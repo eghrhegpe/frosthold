@@ -106,10 +106,10 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 
 | 切片 | 内容 | 验收 |
 |---|---|---|
-| **2.1 铁矿石与工具** | 矿场在岩石露头旁采 `ore`；铁匠铺把 `2 ore + 1 wood` 打成 `1 tools`；生产岗有工具 ×1.0、无工具 ×0.65，每 40 个生产周期耗 1 工具。详见下方任务卡。 | core `T9.1`（矿→工具链）、`T9.2`（倍率与损耗）；audit `s19`（`tests/scenarios/s19_tools.py`） |
-| **2.2 食物分品类** | `resources.food` 仍是总量，新增 `foodTypes={grain,vegetable,protein,fruit}`；所有食品写入走统一入口，消耗优先吃存量最多的品类；农田产谷物、采集小屋春/夏/冬产蔬菜、秋季产水果。详见下方任务卡。 | core `T9.3`（契约与产出路由）、`T9.6`（优先消耗与总量守恒）；audit `s20`（`tests/scenarios/s20_foodtypes.py`） |
-| **2.3 健康与幸福度** | **高层目标（本期只保留目标，不出任务卡）**：`health`、`happiness` 两个 0–100 标量，由食物品类数、木柴覆盖、工具覆盖、狼袭最近是否破防驱动；显示在总览页 `statGrid`；低幸福让工作间隔变长（摸鱼）。待 2.1/2.2/2.4 合入后再拆卡。 | 预留 core `T9.4`；audit 从 `s22+` 起登记 |
-| **2.4 狩猎小屋** | 新建筑 `hunter`（2×2，1 岗位，成本 15 木）：需靠近森林，每 6 s 产 `2.5 protein + 1 leather`（受 2.1 工具倍率影响）；森林砍光后停产。详见下方任务卡。 | core `T9.5`（产 protein 与 leather）；audit `s21`（`tests/scenarios/s21_hunter.py`） |
+| **2.1 铁矿石与工具** | 矿场在岩石露头旁采 `ore`；铁匠铺把 `2 ore + 1 wood` 打成 `1 tools`；生产岗有工具 ×1.0、无工具 ×0.65，每 40 个生产周期耗 1 工具。详见下方任务卡。 | core `T9.1`（矿→工具链）、`T9.2`（倍率与损耗）；audit `s20`（`tests/scenarios/s20_tools.py`） |
+| **2.2 食物分品类** | `resources.food` 仍是总量，新增 `foodTypes={grain,vegetable,protein,fruit}`；所有食品写入走统一入口，消耗优先吃存量最多的品类；农田产谷物、采集小屋春/夏/冬产蔬菜、秋季产水果。详见下方任务卡。 | core `T9.3`（契约与产出路由）、`T9.6`（优先消耗与总量守恒）；audit `s21`（`tests/scenarios/s21_foodtypes.py`） |
+| **2.3 健康与幸福度** | **高层目标（本期只保留目标，不出任务卡）**：`health`、`happiness` 两个 0–100 标量，由食物品类数、木柴覆盖、工具覆盖、狼袭最近是否破防驱动；显示在总览页 `statGrid`；低幸福让工作间隔变长（摸鱼）。待 2.1/2.2/2.4 合入后再拆卡。 | 预留 core `T9.4`；audit 从 `s23+` 起登记 |
+| **2.4 狩猎小屋** | 新建筑 `hunter`（2×2，1 岗位，成本 15 木）：需靠近森林，每 6 s 产 `2.5 protein + 1 leather`（受 2.1 工具倍率影响）；森林砍光后停产。详见下方任务卡。 | core `T9.5`（产 protein 与 leather）；audit `s22`（`tests/scenarios/s22_hunter.py`） |
 
 #### Phase 2 并行写域与前置接入（P2-0，主代理自留，不派子代理）
 
@@ -123,7 +123,7 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
   - `p2.food={add(kind,amt),consume(amt),clamp()}`：默认只加减 `resources.food` 总量；全部食物来源与消耗点（`45` 返程、`50` 耗粮/新居民/狼袭、`30` 扩张/拆除钳制、`10` 食物成本、`60` 离线结算与读档）统一走它；
   - `p2.pages`：建造条按钮、建造页新建行、生产白名单/说明、总览页附加行（**只追加在“中央堆场”行之后，不改该行文案**，保 `s18`）；`p2.meshes[type](g)`：`makeBuilding` 的新体块分支；`p2.afterLoad()`：旧存档回填。
 - **三卡私有写域互不相交**：每卡只新增自己的 `src/1N-p2-*.js` 与 `tests/scenarios/sN*_*.py`，只向 `p2` 注册；唯一共同触碰的是 `tests/core.mjs`，三卡都只在 `T8.3` 后、summary 前**追加**自己的 `T9.x` 块，不改旧断言（合并冲突按编号顺序机械拼接）。
-- **audit 场景文件约定**：`tests/scenarios/s<N>_<name>.py`，文件名数字即场景号（`s19_tools.py` → `s19`），导出 `def scenario(pw, url):`，用 `from audit import check, open_game, launch` 复用审计助手；`python tests\audit.py <html> s19` 可直接单跑。
+- **audit 场景文件约定**：`tests/scenarios/s<N>_<name>.py`，文件名数字即场景号（`s20_tools.py` → `s20`（`s19` 已被 `s19_lowfire.py` 占用）），导出 `def scenario(pw, url):`，用 `from audit import check, open_game, launch` 复用审计助手；`python tests\audit.py <html> s19` 可直接单跑。
 
 #### 2.1 任务卡：铁矿石与铁匠铺（工具）
 
@@ -132,7 +132,7 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 前置：主代理已合入 P2-0（src/11-p2-hooks.js）。若当前分支没有 p2 钩子，停下汇报，不自己改共享文件。
 写入范围（仅这三处）：
   - src/12-p2-tools.js（新增，顶层向 p2 注册）
-  - tests/scenarios/s19_tools.py（新增，导出 scenario(pw, url)）
+  - tests/scenarios/s20_tools.py（新增，导出 scenario(pw, url)）
   - tests/core.mjs（只在 T8.3 之后、summary 之前追加 T9.1/T9.2 两块，不改旧断言）
 先读：docs/phase1-contracts.md、src/10-defs-buildings.js、src/45-villager-ai.js、src/70-pages.js、src/60-persistence-loop.js、tests/core.mjs 的 T8.1–T8.3、tests/audit.py 的 s18。
 
@@ -158,7 +158,7 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 验收断言与回归编号：
   - core T9.1（矿→工具链）：无岩石处 canPlace('mine')===false、岩旁===true；免费建矿场并 fast 至完工，deliveries.ore>0 且 resources.ore 同步增加；清光矿场 2.0 格内 rock 并再 fast，无居民继续挂 mine 岗位；免费建铁匠铺，置 ore=10、wood=100、tools=20，关停其他木/食生产，从首次工具交付到第 2 次交付量得 Δore=-4、Δwood=-2、Δtools=+2；tools=30 时再跑 20 s 不再产工具。
   - core T9.2（倍率与损耗）：tools=0 时采集小屋一次返程 carryAmount≈1.95（3×0.65），tools=1 时≈3；tools=1、toolWear=0 时跑满 40 个生产周期后 tools===0 且 toolWear===0，再跑 40 个周期 tools 仍为 0；tools=20 时跑 40 个周期后 tools===19。
-  - audit S19（tests/scenarios/s19_tools.py）：S19.1 建造条两个按钮与建造页两行存在且点击进入对应 mode；S19.2 矿场荒地拒建/岩旁可建、完工后 ore 与 deliveries.ore 增长；S19.3 铁匠铺 2 ore + 1 wood → 1 tool，tools=30 时停造；S19.4 总览页出现“矿冶与工具”行且“中央堆场”整行仍与 s18 期望一致；S19.5 存档重载后 ore/tools/toolWear 保留；S19.6 无 page error。
+  - audit S20（tests/scenarios/s20_tools.py）：S19.1 建造条两个按钮与建造页两行存在且点击进入对应 mode；S19.2 矿场荒地拒建/岩旁可建、完工后 ore 与 deliveries.ore 增长；S19.3 铁匠铺 2 ore + 1 wood → 1 tool，tools=30 时停造；S19.4 总览页出现“矿冶与工具”行且“中央堆场”整行仍与 s18 期望一致；S19.5 存档重载后 ore/tools/toolWear 保留；S19.6 无 page error。
   - golden：不改 tests/golden.json。工具初始 20、40 周期才耗 1，3 年金脚本内不应跌破 0，旧数值路径应保持；若 T6.2 变红，贴 diff 汇报，不运行 --update-golden。
 
 验证命令：
