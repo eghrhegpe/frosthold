@@ -46,6 +46,8 @@ button:active{transform:translateY(1px) scale(.98)}button.primary{background:lin
 #hint{background:#1b302ceF;border-color:#d7bd7755;color:#f0e4c8}
 @media(max-width:520px){#pagePanel{width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 250px)}.resources{gap:7px;padding:8px 7px}.resources span{font-size:12px}.brand{min-width:94px;padding:8px}.brand strong{font-size:16px}.season{min-width:65px;padding:8px 6px}#navPages button{font-size:10px}#raidAlert{top:72px;font-size:11px;padding:5px 10px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+#food{transition:color .25s,text-shadow .25s}
+#food[data-low="1"]{color:#ff6b5e;text-shadow:0 0 8px rgba(255,80,60,.6)}
 </style>
 </head>
 <body><div id="game"></div><div id="loading">正在生成霜林聚落…</div>
