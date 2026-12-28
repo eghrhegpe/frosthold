@@ -537,6 +537,171 @@ function scriptedRun() {
     { noForestSpot, placeSpot, built, foodBefore, foodAfter, winterCarry, winterDelivered: +winterDelivered.toFixed(2), felled, noGatherJobs });
 }
 
+// ---- T9.3 foodTypes contract + production routing -------------------------------------------------------
+{
+  const sim = boot(); simCount++;
+  const KINDS = ['grain', 'vegetable', 'protein', 'fruit'];
+  const sumT = t => KINDS.reduce((s, k) => s + t[k], 0);
+  const initOk = !!sim.resources.foodTypes
+    && KINDS.every(k => typeof sim.resources.foodTypes[k] === 'number' && Number.isFinite(sim.resources.foodTypes[k]) && sim.resources.foodTypes[k] >= 0);
+  const initSum = initOk ? sumT(sim.resources.foodTypes) : NaN;
+  const initFood = sim.resources.food;
+  let worstDiff = initOk ? Math.abs(initSum - initFood) : Infinity;
+  const tick = () => {
+    sim.stepWorld(0.05);
+    const t = sim.resources.foodTypes;
+    const d = Math.abs(sumT(t) - sim.resources.food);
+    if (!(d < 0.01)) worstDiff = Math.max(worstDiff, d);
+    return t;
+  };
+  // silence every existing producer so food deliveries can only come from the gather hut / farm under test
+  sim.buildings.forEach(b => { if (b.type === 'farm' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false; });
+  let placeSpot = null;
+  for (const t of sim.grid) {
+    if (!t.owned || t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (sim.canPlace('gather', x, z, 0)) { placeSpot = { x, z }; break; }
+  }
+  const placedOk = !!placeSpot && sim.placeBuilding('gather', placeSpot.x, placeSpot.z, 0, true);
+  const hut = placedOk ? sim.buildings[sim.buildings.length - 1] : null;
+  if (hut) for (let i = 0; i < 6000 && hut.progress < 1; i++) tick();
+  const built = !!hut && hut.progress >= 1;
+
+  const setStock = (grain, vegetable, protein, fruit) => {
+    sim.resources.foodTypes = { grain, vegetable, protein, fruit };
+    sim.resources.food = grain + vegetable + protein + fruit;
+  };
+  const waitDelivery = (maxTicks) => {
+    const del0 = sim.deliveries.food;
+    let prev = { ...sim.resources.foodTypes }, prevFood = sim.resources.food;
+    for (let i = 0; i < maxTicks; i++) {
+      const t = tick();
+      if (sim.deliveries.food > del0 + 1e-9) {
+        return { before: prev, after: { ...t }, food0: prevFood, food1: sim.resources.food, del: sim.deliveries.food - del0, ticks: i + 1 };
+      }
+      prev = { ...t }; prevFood = sim.resources.food;
+    }
+    return null;
+  };
+
+  // summer gather -> vegetable
+  setStock(60, 30, 10, 0);
+  sim.seasonIndex = 1; sim.seasonTime = 0;
+  const dSummer = waitDelivery(1600);
+  const summerOk = !!dSummer
+    && near(dSummer.after.vegetable - dSummer.before.vegetable, 3, 1e-6)
+    && near(dSummer.after.fruit, dSummer.before.fruit, 1e-9)
+    && near(dSummer.after.protein, dSummer.before.protein, 1e-9)
+    && near(dSummer.after.grain, dSummer.before.grain, 0.05)
+    && near(dSummer.food1 - dSummer.food0, 3, 0.05)
+    && near(dSummer.del, 3, 1e-6);
+
+  // autumn gather -> fruit
+  setStock(60, 33, 10, 0);
+  sim.seasonIndex = 2; sim.seasonTime = 0;
+  const dAutumn = waitDelivery(1600);
+  const autumnOk = !!dAutumn
+    && near(dAutumn.after.fruit - dAutumn.before.fruit, 3, 1e-6)
+    && near(dAutumn.after.vegetable, dAutumn.before.vegetable, 1e-9)
+    && near(dAutumn.after.protein, dAutumn.before.protein, 1e-9)
+    && near(dAutumn.food1 - dAutumn.food0, 3, 0.05)
+    && near(dAutumn.del, 3, 1e-6);
+
+  // summer farm -> grain (6 * SEASON_YIELD[1] = 7.8)
+  if (hut) hut.active = false;
+  const farm = sim.buildings.find(b => b.type === 'farm');
+  farm.active = true;
+  setStock(60, 33, 10, 0);
+  sim.seasonIndex = 1; sim.seasonTime = 0;
+  const dFarm = waitDelivery(1600);
+  const farmOk = !!dFarm
+    && near(dFarm.after.grain - dFarm.before.grain, 7.8, 0.05)
+    && near(dFarm.after.vegetable, dFarm.before.vegetable, 1e-9)
+    && near(dFarm.after.fruit, dFarm.before.fruit, 1e-9)
+    && near(dFarm.food1 - dFarm.food0, 7.8, 0.05)
+    && near(dFarm.del, 7.8, 0.01);
+
+  const afterT = sim.resources.foodTypes;
+  const finalOk = KINDS.every(k => typeof afterT[k] === 'number' && Number.isFinite(afterT[k]) && afterT[k] >= 0)
+    && Math.abs(sumT(afterT) - sim.resources.food) < 0.01 && sim.resources.food <= sim.foodCap();
+
+  check('T9.3 foodTypes four-key contract, sum===food≈86 at boot; gather routes vegetable (summer)/fruit (autumn), farm routes grain≈7.8',
+    initOk && near(initSum, 86, 1e-6) && near(initFood, 86, 1e-9) && initSum === 86
+    && placedOk && built && summerOk && autumnOk && farmOk && finalOk && worstDiff < 0.01,
+    { initSum, initFood, placedOk, built, spot: placeSpot, summer: dSummer && { dVeg: +(dSummer.after.vegetable - dSummer.before.vegetable).toFixed(4), dFood: +(dSummer.food1 - dSummer.food0).toFixed(4), ticks: dSummer.ticks },
+      autumn: dAutumn && { dFruit: +(dAutumn.after.fruit - dAutumn.before.fruit).toFixed(4), dVeg: +(dAutumn.after.vegetable - dAutumn.before.vegetable).toFixed(4), ticks: dAutumn.ticks },
+      farm: dFarm && { dGrain: +(dFarm.after.grain - dFarm.before.grain).toFixed(4), del: +dFarm.del.toFixed(4), ticks: dFarm.ticks },
+      worstDiff: +worstDiff.toFixed(6), finalFood: +sim.resources.food.toFixed(3) });
+}
+
+// ---- T9.6 priority consumption + total conservation + clamp near cap -------------------------------------
+{
+  const sim = boot(); simCount++;
+  const KINDS = ['grain', 'vegetable', 'protein', 'fruit'];
+  const sumT = t => KINDS.reduce((s, k) => s + t[k], 0);
+  const allOk = t => KINDS.every(k => typeof t[k] === 'number' && Number.isFinite(t[k]) && t[k] >= 0);
+  sim.buildings.forEach(b => b.active = false);
+  sim.popTimer = 999;
+  const pop = sim.villagers.length;
+  const exp = pop * 1 * 0.035;
+
+  // mixed stock in winter: only the largest (vegetable) drops by pop * 1 * 0.035
+  sim.seasonIndex = 3; sim.seasonTime = 0;
+  sim.resources.foodTypes = { grain: 10, vegetable: 40, protein: 20, fruit: 16 };
+  sim.resources.food = 86;
+  const b1 = { ...sim.resources.foodTypes }, f1 = sim.resources.food;
+  sim.fast(1, 0.05);
+  const a1 = { ...sim.resources.foodTypes };
+  const firstOk = near(b1.vegetable - a1.vegetable, exp, 1e-6)
+    && near(a1.grain, b1.grain, 1e-9) && near(a1.protein, b1.protein, 1e-9) && near(a1.fruit, b1.fruit, 1e-9)
+    && near(sumT(a1), sim.resources.food, 0.01) && near(sim.resources.food, f1 - exp, 0.01);
+
+  // make grain the largest: only grain drops by the same amount
+  sim.seasonTime = 0;
+  sim.resources.foodTypes = { grain: 40, vegetable: 10, protein: 20, fruit: 16 };
+  sim.resources.food = 86;
+  const b2 = { ...sim.resources.foodTypes }, f2 = sim.resources.food;
+  sim.fast(1, 0.05);
+  const a2 = { ...sim.resources.foodTypes };
+  const secondOk = near(b2.grain - a2.grain, exp, 1e-6)
+    && near(a2.vegetable, b2.vegetable, 1e-9) && near(a2.protein, b2.protein, 1e-9) && near(a2.fruit, b2.fruit, 1e-9)
+    && near(sumT(a2), sim.resources.food, 0.01) && near(sim.resources.food, f2 - exp, 0.01);
+
+  // fill to foodCap() then demolish the starter farm -> cap drops 270 -> 150 and clamp() spoils 120 by priority
+  const capBefore = sim.foodCap();
+  sim.resources.foodTypes = { grain: 100, vegetable: 80, protein: 50, fruit: 40 };
+  sim.resources.food = 270;
+  const farm = sim.buildings.find(b => b.type === 'farm');
+  sim.inspect(farm);
+  sim.demolish();
+  const capAfter = sim.foodCap();
+  const a3 = { ...sim.resources.foodTypes };
+  const clampOk = near(capBefore, 270, 1e-9) && near(capAfter, 150, 1e-9)
+    && sim.resources.food <= capAfter + 1e-9 && near(sim.resources.food, 150, 0.01)
+    && allOk(a3) && near(sumT(a3), sim.resources.food, 0.01)
+    && near(a3.grain, 0, 1e-9) && near(a3.vegetable, 60, 1e-6)
+    && near(a3.protein, 50, 1e-9) && near(a3.fruit, 40, 1e-9);
+
+  // at the cap, a normal consumption tick still never makes a category negative and keeps sum===food
+  sim.seasonIndex = 3; sim.seasonTime = 0;
+  sim.resources.foodTypes = { grain: 30, vegetable: 60, protein: 30, fruit: 30 };
+  sim.resources.food = 150;
+  sim.fast(1, 0.05);
+  const a4 = { ...sim.resources.foodTypes };
+  const edgeOk = allOk(a4) && Math.abs(sumT(a4) - sim.resources.food) < 0.01
+    && sim.resources.food <= sim.foodCap() + 1e-9
+    && near(a4.grain, 30, 1e-9) && near(a4.vegetable, 60 - exp, 1e-6)
+    && near(a4.protein, 30, 1e-9) && near(a4.fruit, 30, 1e-9);
+
+  check('T9.6 consume takes from the largest category only (winter pop*1*0.035), ties/order respected; clamp near foodCap keeps types non-negative and sum===food',
+    firstOk && secondOk && clampOk && edgeOk,
+    { pop, exp: +exp.toFixed(4),
+      first: { before: b1, after: a1, food: +(f1 - exp).toFixed(3) },
+      second: { before: b2, after: a2 },
+      clamp: { capBefore, capAfter, foodAfterClamp: a3, clampFood: 150 },
+      edge: { after: a4, food: sim.resources.food, ok: edgeOk } });
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);
