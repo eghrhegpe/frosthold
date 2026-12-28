@@ -6,7 +6,7 @@
 
 原始附件是一份"看着完整、其实跑不起来"的原型：**只要时间一走，整个经济就冻结**——村民永远走不到岗位、工地永远停在"清障中"、食物只减不增，10 分钟内从 86 掉到 0。根因是 3 个致命代码缺陷（括号嵌套错误、寻路只取了 x 坐标、工地寻路把远处格子当最近目标）。修掉这 3 个之后，又暴露并补齐了一批"界面写了、逻辑没有"的机制：拆除退款、工地清障入库、人口增长、食物存储上限、哨塔与狼群、采石、存档恢复。
 
-现在：**自动审计 70/70 通过，建筑-地块对齐检查 23/23 通过，真实鼠标点击可完成放置/扩张/采石/铺路，桌面与 390×844 移动端截图均无报错。** 第二轮（第七、八节）补齐了 P0 玩法承诺（道路真实提速、季节真实影响产量、狼群常驻警示条、种子随机）并把渲染从 691 draw calls 压到 131。第三轮（第九、十节）补了无浏览器的 Node 核心回归 `tests/core.mjs`（22/22，约 9 秒），它当场抓出 2 个拆除操作破坏资源/人口上限的真实缺陷并已修复。
+现在：**自动审计 74/74 通过（S1–S13），建筑-地块对齐检查 23/23 通过，真实鼠标点击可完成放置/扩张/采石/铺路，桌面与 390×844 移动端截图均无报错。** 第二轮（第七、八节）补齐了 P0 玩法承诺（道路真实提速、季节真实影响产量、狼群常驻警示条、种子随机）并把渲染从 691 draw calls 压到 131。第三轮（第九、十节）补了无浏览器的 Node 核心回归 `tests/core.mjs`（22/22，约 9 秒），它当场抓出 2 个拆除操作破坏资源/人口上限的真实缺陷并已修复。
 
 ## 怎么运行
 
@@ -24,7 +24,7 @@ node tests\core.mjs --update-golden                  # 仅当你有意改了数�
 ```powershell
 $py = "C:\Users\zhujieling11\AppData\Local\Python\pythoncore-3.14-64\python.exe"
 cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
-& $py tests\audit.py frosthold-threejs.html        # 70 项功能审计（S1–S12，约 40 秒）
+& $py tests\audit.py frosthold-threejs.html        # 74 项功能审计（S1–S13，约 45 秒）
 & $py tests\check_align.py frosthold-threejs.html  # 23 项建筑网格对齐检查
 & $py tests\profile.py frosthold-threejs.html      # 性能画像（draw calls / 模拟耗时）
 & $py tests\shots.py frosthold-threejs.html        # 重新生成 tests\shots\*.png
@@ -120,12 +120,12 @@ cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
 | 文件 | 用途 |
 |---|---|
 | `tests\harness.py` | 起 HTTP 服务、在临时副本注入 `window.__frost`、headless Chromium 启动（自动找 ms-playwright 缓存里的 chromium-1228，SwiftShader WebGL） |
-| `tests\audit.py` | S1–S12 共 70 项功能审计；`python tests\audit.py <html> [s1 s2 …]` |
+| `tests\audit.py` | S1–S13 共 74 项功能审计；`python tests\audit.py <html> [s1 s2 …]` |
 | `tests\check_align.py` | 建筑网格中心 vs 占地格质心；含四个朝向、检视面板旋转 |
 | `tests\profile.py` | 性能画像：`renderer.info`（draw calls/三角面/几何体）、材质数、单步模拟耗时、HUD 耗时、rAF 帧数 |
 | `tests\shots.py` | 生成 7 张截图到 `tests\shots\`（加载、150 s 总览、狼群突袭、土地/采石页、移动端等） |
 | `tests\baseline.html`、`tests\baseline-shot.png` | 原始附件副本与基线截图，仅作对照 |
-| `tests\audit-fixed.log` | 修复版最新一次完整审计输出（70/70） |
+| `tests\audit-fixed.log` | 修复版最新一次完整审计输出（74/74） |
 | `tests\profile-before.log` / `tests\profile-after.log` | 优化前 / 优化后的性能画像原始输出 |
 | `tests\core.mjs` | **新增**：Node `vm` 直接跑 `frosthold-threejs.html` 里的真实 module（去 import、stub THREE/DOM），22 项核心回归，约 9 秒 |
 | `tests\golden.json` | **新增**：T6 三年脚本局的确定性快照基线（食物/木材/石料/人口/建筑/交付累计/村民状态） |
@@ -215,7 +215,7 @@ T0.1 是 `core.mjs` 的第一条检查——构建产物 `frosthold-threejs.html
 | 时机 | 命令 | 耗时 | 覆盖 |
 |---|---|---|---|
 | 改模拟/数值后立刻 | `node tests\core.mjs` | ≈9 s | 构建一致性（T0.1）、经济、建造账本、拆除/岗位、fuzz 不变量、三年金快照 |
-| 改动涉及渲染/UI/点击 | `python tests\audit.py frosthold-threejs.html` | ≈40 s | 70 项真实浏览器点击 + 截图 + 控制台零报错 |
+| 改动涉及渲染/UI/点击 | `python tests\audit.py frosthold-threejs.html` | ≈45 s | 74 项真实浏览器点击 + 截图 + 控制台零报错 |
 | 改动涉及建筑几何 | `python tests\check_align.py …` | ≈15 s | 23 项网格中心 vs 占地格质心 |
 | 改动涉及渲染结构 | `python tests\profile.py …` | ≈10 s | draw calls / 几何 / 材质 / 单步模拟耗时 |
 
@@ -265,7 +265,7 @@ node tests\core.mjs       # 第一条检查 T0.1 就是"html 与 src/ 一致"，
 
 **验证**：拆分后的构建产物与拆分前 `frosthold-threejs.html` 逐字节一致（两条 `import` 必须保留在 html 里：模板里的 importmap 只负责把 `three` 映射到 CDN 地址，真正发起加载的是脚本顶部的 `import`；`tests/core.mjs` 在 Node 里运行脚本时才自己剥掉这两行）。**踩过的坑**：`build.mjs` 最初把两行 `import` 当作构建期可去内容剥掉了，Node 回归 22/22 全绿、逐字节比对也"符合预期"，但浏览器一跑审计就 0/12、页面报 `THREE is not defined`——这正是"改了构建链就必须跑一次浏览器冒烟"的原因。修复后：浏览器审计 70/70、对齐 23/23、Node 核心回归 22/22（含 T0.1 构建一致性检查，约 9 秒）。
 
-**并行开发约定**：改动落在不同文件即可并行（如只动 `70-pages.js` 的页面、只动 `40-pathfinding.js` 的寻路）；跨文件改动（如新增建筑类型要同时动 `10-`/`35-`/`70-`）由一个分支独占。分支各自开 `git worktree`，合并后统一 `node build.mjs` 生成 html 并提交，不要各自提交 html。
+**并行开发约定**：改动落在不同文件即可并行（如只动 `70-pages.js` 的页面、只动 `40-pathfinding.js` 的寻路）；跨文件改动（如新增建筑类型要同时动 `10-`/`35-`/`70-`）由一个分支独占。分支各自开 `git worktree`；**`frosthold-threejs.html` 不入库**（已 `.gitignore`），分支只提交 `src/`、`tests/` 源文件，合并后由整合者统一 `node build.mjs`；浏览器测试有跨 worktree 互斥锁自动排队（见第十四节）。
 
 ## 十三、命令行子代理（doubao CLI）实测记录
 
@@ -299,3 +299,26 @@ Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "…\new-chat-22\_wo
 - **教训**：这套 CLI 并行 + 拆分文件可以跑通，但"任务是否值得并行"取决于写入范围是否不相交；页面/文档/单个模拟函数是天然并行点，跨文件功能（如新增建筑类型）仍应单分支完成。
 
 **收尾**：实验分支已合并，`_worktrees/*` 与 `exp/*` 分支用完即删；`_worktrees/`、`_split/` 均在 `.gitignore` 内。cli-smoke 带来的低粮标记只有在前端有 `#food[data-low="1"]` 样式时才可见——恰好由并发 A 的 CSS 补上，合并后是一条完整的小功能。
+
+## 十四、并发干扰治理与第二轮并发子代理
+
+### 之前并发时真正会互相干扰的 4 处，以及改法
+
+| 干扰点 | 之前的表现 | 现在的做法 |
+|---|---|---|
+| **构建产物 `frosthold-threejs.html` 入库** | 每个分支都提交一份 html，合并时同一文件冲突，或自动合并出一个"看起来合了、其实和 src 对不上"的产物 | **不入库**（`.gitignore` + `git rm --cached`）。分支只交 `src/`、`tests/`；合并后整合者跑一次 `node build.mjs`。新 worktree 没有 html 时 `tests\core.mjs` 与 `build.mjs --check` 都会给出明确中文提示"先运行 node build.mjs" |
+| **多个 headless Chromium 同时跑** | SwiftShader 抢 CPU，`wait_for_function` 30 秒超时，整场审计 0/12（实测一次） | `tests/harness.py` 的 `launch()` 在 **git common dir**（`git rev-parse --git-common-dir`，main 与所有 worktree 共享）里用 `O_EXCL` 锁文件 `.git/frosthold-browser.lock`，串行化 audit / check_align / profile / shots / diag 所有浏览器测试；排队最多 300 秒，超过 10 分钟的锁视为进程已死自动清理，`FROSTHOLD_BROWSER_LOCK=0` 可关闭。`browser.on("disconnected")` + `atexit` 都会释放。实测：持锁 2.0 秒后另一进程在 2.1 秒拿到锁，无残留锁文件 |
+| **共用 `tests/golden.json`** | 任何一方 `--update-golden` 会改掉另一方的基线 | 约定只有"有意改数值"的那一个分支可以更新并在提交说明里写清；本轮三个任务都没碰它，`core.mjs` 22/22 保持 |
+| **共用 `REPORT.md`** | 每个子代理都在末尾追加，合并必冲突 | 约定 `REPORT.md` 只由整合者维护；子代理只改自己划定的文件，汇报写在提交信息与 CLI 输出里 |
+
+### 三个 CLI 子代理并发（同一批启动，各自 worktree / 分支）
+
+| 子代理 | 写入范围（互不相交） | 任务 | 耗时 | 结果 |
+|---|---|---|---|---|
+| A | `src/70-pages.js` | 总览页 `resources.food < 20` 时顶部插入红色「存粮告急：当前存粮 N（低于 20）…」警示条；≥20 时 HTML 与原来完全一致 | ≈42 s | 一次通过：`31b2230`，diff 仅 +2/−1 行 |
+| B | `tests/audit.py` | 新增 `s13 scenario_lowfood`（4 个 check）：默认不红 → food=10 时 `dataset.low='1'` 且 computed color = `rgb(255,107,94)` → food=120 时清除并恢复 → 无 page errors；自己 build + 跑 `audit.py … s13` | ≈75 s（含一次浏览器启动） | 一次通过：`22dada7`，自测 4/4 PASS |
+| C | `README.md`（新建） | 根目录中文 README：玩法/构建/测试命令表/目录结构/并行约定/已知限制，59 行 | ≈42 s | 一次通过：`7e74536` |
+
+- 三个任务同时启动，总墙钟 ≈ 75 s（最慢的 B 决定），A、C 在 42 s 就交卷；文件互不相交，**三次 merge 零冲突**。
+- 合并后主仓统一 `node build.mjs` 重建 html，提交里不再出现 html；`node tests\core.mjs` **22/22**（8.4 s）、`tests\audit.py` **74/74**（S1–S13，S13 的 4 项真实浏览器检查全过）、`tests\check_align.py` **23/23**、`build --check` OK。
+- 本轮把"低粮预警"补成端到端闭环：`35-hud.js` 打标记（第一轮子代理）→ `template.html` 变红（第一轮子代理）→ 总览页警示条（本轮 A）→ `audit.py` S13 浏览器守住（本轮 B）→ README 记录（本轮 C）。
