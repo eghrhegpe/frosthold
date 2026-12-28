@@ -17,8 +17,8 @@ PASS S2.3 no NaN resources
 PASS S2.4 idle villagers only when no post is open | idle=3 openPosts=0
 PASS S2.4b at least 2 villagers are occupied (farm staffed) | {'working': 2, 'idle': 3}
 PASS S2.5 no page errors during run
-  after +900s states: {'working:farm': 2, 'idle': 3} res: {'food': 269.6, 'wood': 168, 'stone': 28, 'firewood': 13.8} removedForest: 24 t: 1200.5
-PASS S2.6 20min run keeps resources finite and non-negative | {'food': 269.60849999999937, 'wood': 168, 'stone': 28, 'firewood': 13.799999999999386}
+  after +900s states: {'working:farm': 2, 'idle': 3} res: {'food': 269.6, 'wood': 168, 'stone': 28, 'firewood': 13.8} removedForest: 24 t: 1200.4
+PASS S2.6 20min run keeps resources finite and non-negative | {'food': 269.6174999999994, 'wood': 168, 'stone': 28, 'firewood': 13.799999999999386}
 PASS S2.7 forest was actually harvested over 20min | 24
 PASS S2.8 food never hits zero over 20min (default setup sustainable) | 269.6
 PASS S2.9 no page errors during 20min run
@@ -27,7 +27,7 @@ PASS S2.9 no page errors during 20min run
   candidate spots: [{'x': -5, 'z': -3, 'forest': 4, 'rock': 0}, {'x': -6, 'z': -3, 'forest': 2, 'rock': 1}, {'x': -6, 'z': -2, 'forest': 1, 'rock': 2}, {'x': -5, 'z': -4, 'forest': 3, 'rock': 0}, {'x': -5, 'z': -2, 'forest': 2, 'rock': 1}]
 PASS S3.1 placeBuilding accepted valid spot
 PASS S3.2 nothing deducted before material pickup | 72 -> 72
-  stages (t: stage, cleared, delivered, progress): {20: ('clearing', 4, 0, 0), 40: ('clearing', 10, 0, 0), 60: ('materials', 12, 15, 0), 80: ('building', 12, 25, 0.36), 100: ('complete', 12, 25, 1), 120: ('complete', 12, 25, 1), 140: ('complete', 12, 25, 1), 160: ('complete', 12, 25, 1), 180: ('complete', 12, 25, 1)}
+  stages (t: stage, cleared, delivered, progress): {20: ('clearing', 3, 0, 0), 40: ('clearing', 10, 0, 0), 60: ('materials', 12, 10, 0), 80: ('building', 12, 25, 0.14), 100: ('building', 12, 25, 0.84), 120: ('complete', 12, 25, 1), 140: ('complete', 12, 25, 1), 160: ('complete', 12, 25, 1), 180: ('complete', 12, 25, 1)}
 PASS S3.3 construction completes within 180s | 1
   clearedForest=12 clearedRock=0 wood 72 -> 71 stone 28 -> 28
 PASS S3.4 site clearing actually happened (trees/rocks removed) | (12, 0)
@@ -55,9 +55,9 @@ PASS S5.3 mode stayed house for repeated placement | house
 PASS S5.4 no page errors
 
 === S6 save / reload persistence ===
-  A buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 15, 25, 0)]
-  B buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 15, 25, 10)]
-  wood A/B: 65 55  removedForest: 3 3
+  A buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 10, 25, 5)]
+  B buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 10, 25, 10)]
+  wood A/B: 65 60  removedForest: 3 3
 PASS S6.1 building count preserved after reload | (4, 4)
 PASS S6.2 construction progress preserved | (0, 0)
 PASS S6.3 loaded construction site finishes after reload | {'type': 'house', 'x': -3, 'z': -3, 'rot': 0, 'progress': 1, 'stage': 'complete', 'obstacles': 0, 'obstacleIndex': 0, 'req': 25, 'del': 25, 'transit': 0, 'workers': 0, 'dworkers': 0, 'active': True, 'staff': 0}
@@ -68,7 +68,7 @@ PASS S6.5 no page errors after reload | ([], [])
   food 103.4 -> 270.0 after 1h offline (cap 270)
 PASS S7.1 1h offline gain is bounded by the food storage cap | gain=166.6
   8h offline -> food 270.0 (cap 270)
-PASS S7.2 8h offline does not inflate stock (bounded) | {'food': 269.95949999999993, 'cap': 270}
+PASS S7.2 8h offline does not inflate stock (bounded) | {'food': 269.9504999999999, 'cap': 270}
 
 === S8 raid / watch tower ===
 PASS S8.1 raid spawns with a visible mesh in the scene graph | {'raid': True, 'meshInWorld': True, 'hp': 16}
@@ -96,11 +96,11 @@ PASS S10.4 no page errors
 === S11 territory tools via real UI clicks (expand / quarry / road) ===
   expand candidates: [(14, 6, 'rock', 798, 375), (6, 9, 'rock', 565, 339), (7, 6, 'grass', 636, 314), (8, 6, 'grass', 658, 322)]
 PASS S11.1 found an adjacent neutral tile to expand onto | 32
-PASS S11.2 click expands territory and costs 15 food | ({'owned': True, 'food': 70.94150000000009, 'mode': 'expand'}, 85.94150000000009)
+PASS S11.2 click expands territory and costs 15 food | ({'owned': True, 'food': 70.95050000000008, 'mode': 'expand'}, 85.95050000000008)
   rock candidates on screen: [(5, 0, 683, 243), (13, 0, 852, 298), (17, 0, 949, 329), (19, 0, 1002, 346)]
 PASS S11.3 found a rock outcrop on screen to quarry | 24
 PASS S11.4 quarry click queues an excavation on the rock tile | ({'stone': 28, 'ex': 0}, {'stone': 28, 'ex': 1, 'type': 'rock'})
-PASS S11.5 rock gets quarried and +5 stone reaches the stockpile | ({'stone': 28, 'ex': 0}, {'stone': 33, 'ex': 0, 'type': 'grass', 'states': ['working', 'idle', 'working', 'working', 'toWork']})
+PASS S11.5 rock gets quarried and +5 stone reaches the stockpile | ({'stone': 28, 'ex': 0}, {'stone': 33, 'ex': 0, 'type': 'grass', 'states': ['working', 'return', 'working', 'working', 'idle']})
   road candidates: 45
 PASS S11.6 road click paves the tile for 2 wood | ({'road': True, 'wood': 134}, 136)
 PASS S11.7 no page errors
@@ -118,8 +118,8 @@ PASS S12.5 raid banner hides once the raid is gone | {'show': False, 'display': 
 PASS S12.6 no page errors
 
 === S13 low-food warning: #food[data-low] toggles with resources.food < 20 ===
-  default HUD: {'food': 85.97300000000004, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
-PASS S13.1 default start has no data-low and is not red | {'food': 85.97300000000004, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
+  default HUD: {'food': 85.95950000000006, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
+PASS S13.1 default start has no data-low and is not red | {'food': 85.95950000000006, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
   food=10 HUD: {'food': 10, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '10'}
 PASS S13.2 food=10 sets dataset.low='1' and red color | {'food': 10, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '10'}
   food=120 HUD: {'food': 120, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '120'}
@@ -133,8 +133,8 @@ PASS S14.2 draw calls do not grow with +23 villagers (after-before <= 2) | befor
 PASS S14.3 no page errors
 
 === S15 safety: pause freezes sim, villagers stay on walkable tiles, no page errors ===
-  pause freeze: {'t0': 0.3, 't1': 0.3, 'dt': 0.0, 'maxMove': 0.0}
-PASS S15.1 gameSpeed=0 freezes gameTime (dt<0.06) and villagers (maxMove<0.02) | t0=0.300 t1=0.300 dt=0.0000 maxMove=0.0000
+  pause freeze: {'t0': 0.25, 't1': 0.25, 'dt': 0.0, 'maxMove': 0.0}
+PASS S15.1 gameSpeed=0 freezes gameTime (dt<0.06) and villagers (maxMove<0.02) | t0=0.250 t1=0.250 dt=0.0000 maxMove=0.0000
   walkable sampling: {'samples': 20, 'checked': 100, 'violations': []}
 PASS S15.2 villagers always occupy walkable tiles (no water/rock/building) | samples=20 checked=100 violations=0 []
 PASS S15.3 no page errors
@@ -157,4 +157,16 @@ PASS S17.2 winter completed farm row shows 当季预计单次收获 ≈ 1.8 (当
 PASS S17.3 yield hint only appears on completed farms (not on non-farm or construction-site rows) | {'cards': ['农田'], 'completedFarms': 1, 'buildingFarms': 1}
 PASS S17.4 no page errors
 
-SUMMARY: 92/92 passed; 0 failed
+=== S18 firewood HUD: winter low-firewood warning + overview stockpile firewood ===
+PASS S18.1 overview 中央堆场 row element shows the current firewood count and 木柴 unit | {'row': '中央堆场 · 已入库 72 木材 / 85 食物 / 28 石料 / 30 木柴', 'expected': '中央堆场 · 已入库 72 木材 / 85 食物 / 28 石料 / 30 木柴'}
+  baseline HUD: {'firewood': 30, 'season': 0, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '30'}
+  winter firewood=0 HUD: {'firewood': 0, 'season': 3, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '0'}
+PASS S18.2 winter firewood=0 sets body.dataset.firewoodLow='1' and #firewood warning color #ff6b5e | {'firewood': 0, 'season': 3, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '0'}
+  winter firewood=30 HUD: {'firewood': 30, 'season': 3, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '30'}
+PASS S18.3 winter firewood=30 clears dataset.firewoodLow and restores baseline color | {'firewood': 30, 'season': 3, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '30'}
+  re-triggered winter firewood=0 HUD: {'firewood': 0, 'season': 3, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '0'}
+  summer firewood=0 HUD: {'firewood': 0, 'season': 1, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '0'}
+PASS S18.4 switching winter->non-winter with firewood held at 0 clears dataset.firewoodLow and restores baseline color | {'warning': {'firewood': 0, 'season': 3, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '0'}, 'after': {'firewood': 0, 'season': 1, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '0'}}
+PASS S18.5 no page errors
+
+SUMMARY: 97/97 passed; 0 failed

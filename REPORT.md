@@ -468,3 +468,49 @@ Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "…\new-chat-22\_wo
 
 - Phase 1 剩余切片：1.2 冬季低柴告警（HUD 变红已就位，还差总览页红条 + audit 场景）、1.3 采集小屋（不靠农田的食物源）、1.4 模型/建造条打磨。
 - 之后进入 Phase 2（矿石→工具链、食物品类、健康幸福、狩猎小屋）。每次派发按 `docs/phase1-contracts.md` 的契约表与任务卡模板执行。
+
+## 十九、第 7 轮：非阻塞流水线 + 审查-发还（review → resume）+ 切片 1.3 采集小屋
+
+> 目标：不再"死等最慢的子代理"；任何子代理一完成就审查、合并、补位下一次派发；审查发现的问题用 `--resume <session_id>` 发回**同一会话**返工。
+
+### 批次与时间线（均为实测）
+
+| 时间 | 事件 | 结果 |
+|---|---|---|
+| 00:03:56 | 并发派发 3 个：`r7-gather`(medium, 切片 1.3 采集小屋)、`r7-audit-s18`(low, 木柴 HUD 回归)、`r7-team-doc`(low, 协作手册) | 三路 worktree/分支，写入范围互不相交 |
+| 00:04:44 | `r7-audit-s18` 完成（52.7 s，`8b96d1a`，5/5 PASS） | 不等其它两路，立刻审查 |
+| 00:05:23 | 审查发现 4 个问题（S18.1 整页文本假阳、颜色 `!= LOW_RED` 太松、缺"冬季正数木柴不告警"边界、临时 `import re`），`--resume` 发回同一会话 | 首次投递时误取了 `r7-gather` 的 session id，把 gather 会话打断（EXIT=1）；立刻 kill、并从 gather worktree 断点 `--resume` 续跑（54.4 s，`06961f3`） |
+| 00:06:34 | `r7-audit-s18` 修订完成（52.4 s，`1783458`，6/6 PASS：行级堆场断言/基线色对比/冬季=1 不告警） | 审查通过，合并 `97265eb` |
+| 00:06:3x | 审查 `r7-gather`：发现"森林砍光后采集小屋仍无限产粮"业务漏洞 | `--resume` 发回同一会话（以问题+期望描述，不写死代码） |
+| 00:0x | `r7-team-doc` 完成（175.6 s，`c34c6c3`，124 行） | 合并 `deb9f7d`；空出槽位立刻派发 `r7-contracts`（更新契约文档） |
+| 00:10:06 | `r7-gather` 修订完成（165.8 s，`02cf55b`）：`gatherForestOk` 复用 `treePositions/removedForest`、`nearestJob` 跳过无树林业小屋、`working` 分支释放岗位并提示；T8.3 加"砍光 19 棵树后无 gather 岗位"断言 | 审查通过，合并 `adf93e4` |
+| 00:10:30 | `r7-contracts` 完成（164.9 s，`9ddb070`，+118/−81 行：1.1/1.3 已落地、1.2 部分、开放问题区分实现事实与待设计） | 合并 `7de4532` |
+| 00:10:58 | 用"精简提示词"重写 s18（五项检查：S18.1 行级匹配、S18.2 冬季 0、S18.3 补柴恢复、S18.4 **已告警状态→非冬季**转移解除、S18.5 无报错） | 中途被中断的 audit 进程留下 stale 浏览器锁（`harness.py` 仅在 >600 s 才破锁），手动确认死 PID 后清锁；00:15:05 完成（253.3 s 含等待，实际测试 5/5 PASS，`0f9eefa`），合并 `1fa611e` |
+
+### 协作机制沉淀
+- **非阻塞轮询**：每 30–45 s 扫各 worktree 的 `git log -1` 与日志末行 `EXIT=`，谁完成先处理谁、合并后立刻把队列下一个任务派进空槽；慢任务继续后台跑。本轮 6 个任务从派发到全部合并共约 12 分钟，没有一个任务因等其它任务而空转。
+- **审查—发还**：两个任务各被打回 1 轮（s18 与 gather），均在 `--resume` 一次后收敛；反馈只写"问题+证据+期望+验证命令"，不再规定函数名/循环/状态赋值顺序。
+- **提示词写法**（同步进 `docs/team-collaboration.md` §6）：少写防御性禁令与微观步骤，多给谓词/状态关系/可观察结果/源码入口；删掉 `git checkout -- .` 这类全局回滚命令。
+- **一个坑**：恢复会话的 `session_id` 必须从该任务自己的日志首行读取，不能复用轮询输出里别家任务的 id；否则会把另一个正在跑的子代理打断。
+
+### 本轮新增代码（切片 1.3 采集小屋）
+- `buildingDefs.gather`：`cost 10木`、`2×2`、`jobs 1`、描述"在森林旁采集食物，不受季节影响"；`canPlace` 要求中心 4.5 格内 ≥3 块未占用森林；`makeBuilding` 增加茅棚+晾晒架+浆果丛体块（复用 `mats.sack/leaf/wood` 与 `roofMesh`）；`#buildbar` 新增 `🧺 采集小屋 · 10木`；建造页新建列表/生产管理/劳动力页白名单均含 `gather`。
+- `45-villager-ai.js`：`gatherForestOk(b)`（4.5 格内存在未砍树）；`nearestJob` 跳过无树采集小屋；`working`：每 6 s 产 3 食物（冬季不变）背粮回堆场；无树时释放工人并 `message('采集小屋附近的森林已被砍光，请保留森林或迁建。')`。
+- 回归：`tests/core.mjs` **T8.3**（空地拒建、邻林可建、冬夏均产 3、砍光 19 棵树后无 gather 岗位）；`tests/audit.py` **s18**（五项检查）。
+
+### 全量验证（main `1fa611e`）
+| 项目 | 结果 |
+|---|---|
+| `node build.mjs` | 11 modules，95,349 bytes |
+| `node tests\core.mjs` | **28/28** passed（T8.3 `{placeSpot:{-3,-3,forest:6}, foodBefore:0, foodAfter:15, winterCarry:3, winterDelivered:3, felled:19, noGatherJobs:true}`；golden 未变） |
+| `tests\audit.py` | **97/97** passed（S1–S18；S18 5 项全 PASS：基线色 `rgb(243, 234, 212)`，低柴红 `rgb(255, 107, 94)`） |
+| `tests\check_align.py` | 23 ok, 0 bad，pageerrors `[]` |
+| `tests\profile.py` | 内存探针不变（geometries=41 textures=1 programs=8）；村民 draw-call 7v→82 / 30v→82（+0.0/人） |
+| `tests\shots.py` + 人工看图 | 8 张重生成；查看 `08-build-page.png`：`#buildbar` 出现「🧺 采集小屋 · 10木」，建造页「新建建筑」出现「采集小屋 10 木材 · 需靠近森林，不受季节影响地生产食物」，顶栏显示「🔥 30 木柴」，无遮挡/溢出 |
+
+### 文档同步
+- `docs/team-collaboration.md`（124 行 + §6 提示词写法）；`docs/phase1-contracts.md` 同步实现值（199 行改动）；README 计数 97/97、28/28、路线图 1.1✅/1.2 部分/1.3✅/1.4⏳。
+
+### 下一步
+- Phase 1 剩余：1.2 总览页低柴红色提示条（+ audit s19）、1.4 模型/建造条打磨；之后 Phase 2 四条命脉。
+- 工具改进建议：`tests/harness.py` 浏览器锁增加 PID 存活检测（现在仅有 >600 s 才破锁，被中断的进程会卡住后来者 10 分钟）。
