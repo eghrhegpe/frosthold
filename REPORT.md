@@ -6,7 +6,7 @@
 
 原始附件是一份"看着完整、其实跑不起来"的原型：**只要时间一走，整个经济就冻结**——村民永远走不到岗位、工地永远停在"清障中"、食物只减不增，10 分钟内从 86 掉到 0。根因是 3 个致命代码缺陷（括号嵌套错误、寻路只取了 x 坐标、工地寻路把远处格子当最近目标）。修掉这 3 个之后，又暴露并补齐了一批"界面写了、逻辑没有"的机制：拆除退款、工地清障入库、人口增长、食物存储上限、哨塔与狼群、采石、存档恢复。
 
-现在：**自动审计 70/70 通过，建筑-地块对齐检查 23/23 通过，真实鼠标点击可完成放置/扩张/采石/铺路，桌面与 390×844 移动端截图均无报错。** 第二轮（第七、八节）补齐了 P0 玩法承诺（道路真实提速、季节真实影响产量、狼群常驻警示条、种子随机）并把渲染从 691 draw calls 压到 131。第三轮（第九、十节）补了无浏览器的 Node 核心回归 `tests/core.mjs`（21/21，约 9 秒），它当场抓出 2 个拆除操作破坏资源/人口上限的真实缺陷并已修复。
+现在：**自动审计 70/70 通过，建筑-地块对齐检查 23/23 通过，真实鼠标点击可完成放置/扩张/采石/铺路，桌面与 390×844 移动端截图均无报错。** 第二轮（第七、八节）补齐了 P0 玩法承诺（道路真实提速、季节真实影响产量、狼群常驻警示条、种子随机）并把渲染从 691 draw calls 压到 131。第三轮（第九、十节）补了无浏览器的 Node 核心回归 `tests/core.mjs`（22/22，约 9 秒），它当场抓出 2 个拆除操作破坏资源/人口上限的真实缺陷并已修复。
 
 ## 怎么运行
 
@@ -15,7 +15,7 @@
 
 ```powershell
 cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
-node tests\core.mjs                                  # 21 项核心回归（约 9 秒）——写逻辑后先跑这个
+node tests\core.mjs                                  # 22 项核心回归（约 9 秒）——写逻辑后先跑这个
 node tests\core.mjs --update-golden                  # 仅当你有意改了数值/平衡，才重写 tests\golden.json
 ```
 
@@ -127,7 +127,7 @@ cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
 | `tests\baseline.html`、`tests\baseline-shot.png` | 原始附件副本与基线截图，仅作对照 |
 | `tests\audit-fixed.log` | 修复版最新一次完整审计输出（70/70） |
 | `tests\profile-before.log` / `tests\profile-after.log` | 优化前 / 优化后的性能画像原始输出 |
-| `tests\core.mjs` | **新增**：Node `vm` 直接跑 `frosthold-threejs.html` 里的真实 module（去 import、stub THREE/DOM），21 项核心回归，约 9 秒 |
+| `tests\core.mjs` | **新增**：Node `vm` 直接跑 `frosthold-threejs.html` 里的真实 module（去 import、stub THREE/DOM），22 项核心回归，约 9 秒 |
 | `tests\golden.json` | **新增**：T6 三年脚本局的确定性快照基线（食物/木材/石料/人口/建筑/交付累计/村民状态） |
 
 ## 七、第二轮：P0 玩法（承诺即兑现）
@@ -179,10 +179,13 @@ cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
 
 **能这么干的前提，是上一轮把模拟和表现拆开了**：`stepWorld` 不碰 DOM、不碰 Three 对象（HUD 10 Hz、阴影 4 Hz 都在渲染循环里），所以 Node 里算出来的数值和浏览器里是同一份。
 
-### 为什么是"最小"：21 项检查覆盖什么
+### 为什么是"最小"：22 项检查覆盖什么
+
+T0.1 是 `core.mjs` 的第一条检查——构建产物 `frosthold-threejs.html` 必须与 `src/*.js` 当前内容一致（改了 `src` 忘了 `node build.mjs` 会直接失败）。
 
 | 组 | 项数 | 验证内容 | 能替代多少浏览器测试 |
 |---|---|---|---|
+| T0 构建一致性 | 1 | T0.1：构建产物 `frosthold-threejs.html` 与 `src/*.js` 当前内容一致 | `node build.mjs --check`，防止改了源码忘构建 |
 | T1 启动健全性 | 4 | 22×22 世界、3 个初始建筑、5 村民；初始占地无岩石；村民不刷在议事厅里；资源有限 | 启动类冒烟基本可省 |
 | T2 默认经济 | 3 | 300 s 伐木 +96 木；农田产粮且不超上限 270；20 分钟默认挂机资源不枯竭、无 NaN | 挂机/经济回归可省 |
 | T3 建造账本 | 3 | 在森林格上建民居：清障 3 棵树 = +6 木、成本 −25、`obstacles/clearedWood` 记在建筑上，账目分毫不差 | 这条最容易回归，浏览器里慢且难查 |
@@ -211,7 +214,7 @@ cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
 
 | 时机 | 命令 | 耗时 | 覆盖 |
 |---|---|---|---|
-| 改模拟/数值后立刻 | `node tests\core.mjs` | ≈9 s | 经济、建造账本、拆除/岗位、fuzz 不变量、三年金快照 |
+| 改模拟/数值后立刻 | `node tests\core.mjs` | ≈9 s | 构建一致性（T0.1）、经济、建造账本、拆除/岗位、fuzz 不变量、三年金快照 |
 | 改动涉及渲染/UI/点击 | `python tests\audit.py frosthold-threejs.html` | ≈40 s | 70 项真实浏览器点击 + 截图 + 控制台零报错 |
 | 改动涉及建筑几何 | `python tests\check_align.py …` | ≈15 s | 23 项网格中心 vs 占地格质心 |
 | 改动涉及渲染结构 | `python tests\profile.py …` | ≈10 s | draw calls / 几何 / 材质 / 单步模拟耗时 |
