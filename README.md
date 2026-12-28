@@ -1,7 +1,7 @@
 # 霜林领地 · Frosthold（Three.js 单文件 3D 即时经营原型）
 
 一款可直接双击运行的 3D 经营小游戏：村民伐木、采石、种田、修路、扩张领地、防狼群突袭。
-当前状态：单文件可双击运行；自动审计 **77/77**（S1–S14）、建筑对齐 **23/23**、Node 核心回归 **25/25**。
+当前状态：单文件可双击运行；自动审计 **80/80**（S1–S15）、建筑对齐 **23/23**、Node 核心回归 **25/25**。
 
 ## 怎么玩
 
@@ -16,7 +16,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 | 命令 | 内容 | 耗时 |
 |---|---|---|
 | `node tests\core.mjs` | Node 核心回归 25 项（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、村民实例容量保护） | 约 9 秒 |
-| `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计 77 项（S1–S14，真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量） | 约 45 秒 |
+| `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计 80 项（S1–S15，真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量 + 暂停静止/可走格） | 约 45 秒 |
 | `python tests\check_align.py frosthold-threejs.html` | 建筑网格对齐 23 项（网格中心 vs 占地格质心） | 约 15 秒 |
 | `python tests\profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时 | 约 10 秒 |
 | `node build.mjs --check` | 只检查磁盘上的 html 是否与当前 `src/` 一致（不写盘） | 瞬间 |
@@ -87,7 +87,12 @@ Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "_worktrees\<任务�
 - low 模式适合 1–3 分钟能收工的小任务：加一个测试场景、单文件小优化、文档更新。
 - 高风险重构不要交给 low，宁可由主代理直接做。
 
-### 5. 收尾
+### 5. 同一会话续接与推理强度
+
+- 续接同一子代理会话：`doubao --resume <session_id> -p - -C "_worktrees\<任务名>" --permission-mode always_allow --effort low --output-format text`。`session_id` 在首次运行输出第一行 JSON 里（`{"type":"session","session_id":"…"}`）；`--export <session_id>` 可只读导出历史（`[{query,response}]`）。实测同一文件两步任务（第 1 步 51.5 s、续接第 2 步 49.4 s）上下文保留、各自提交，适合"先做 A、再在同一文件上基于 A 做 B"的连续优化。
+- `--effort medium`（仍用默认 Flash）：实测 73.9 s（low 约 52 s），适合需要读大量现有代码、自己调浏览器测试的场景；`--effort low` 适合单文件、验收标准明确的小任务。
+
+### 6. 收尾
 
 整合者合并各分支后统一执行：
 
