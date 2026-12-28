@@ -4,7 +4,7 @@ Usage: python tests/audit.py <html> [scenario ...]
 Each scenario runs in a fresh browser context (fresh localStorage) unless it
 tests persistence. Prints PASS/FAIL lines with evidence.
 """
-import sys, json, pathlib
+import sys, json, pathlib, math, time
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from harness import serve, launch
@@ -490,11 +490,68 @@ def scenario_drawcalls(pw, url):
     check("S14.3 no page errors", len(errs) == 0, errs[:3])
     b.close(); ctx.close()
 
+def scenario_safety(pw, url):
+    print("\n=== S15 safety: pause freezes sim, villagers stay on walkable tiles, no page errors ===")
+    b, ctx = launch(pw)
+    page, errs, logs = open_game(ctx, url)
+
+    # S15.1 pause (gameSpeed = 0) freezes gameTime and every villager's position
+    READ_PAUSE = r"""() => { const F = window.__frost;
+      return {t: F.gameTime, v: F.villagers.map(v => [v.x, v.z])};
+    }"""
+    page.evaluate("() => { window.__frost.gameSpeed = 0; }")
+    page.wait_for_timeout(300)  # let any in-flight animation frame finish
+    p0 = page.evaluate(READ_PAUSE)
+    page.wait_for_timeout(1000)
+    p1 = page.evaluate(READ_PAUSE)
+    dt = p1["t"] - p0["t"]
+    n = min(len(p0["v"]), len(p1["v"]))
+    max_move = max((math.hypot(p1["v"][i][0] - p0["v"][i][0], p1["v"][i][1] - p0["v"][i][1]) for i in range(n)), default=0.0)
+    print("  pause freeze:", {"t0": round(p0["t"], 3), "t1": round(p1["t"], 3), "dt": round(dt, 4), "maxMove": round(max_move, 4)})
+    check("S15.1 gameSpeed=0 freezes gameTime (dt<0.06) and villagers (maxMove<0.02)", dt < 0.06 and max_move < 0.02,
+          f"t0={p0['t']:.3f} t1={p1['t']:.3f} dt={dt:.4f} maxMove={max_move:.4f}")
+    page.evaluate("() => { window.__frost.gameSpeed = 1; }")
+
+    # S15.2 sampled over ~6s real time at 4x: every villager must sit on a walkable tile
+    # (same cell mapping as src: gx=Math.floor(x+HALF), grid[gz*SIZE+gx], SIZE=22, HALF=11)
+    SAMPLE_WALK = r"""() => { const F = window.__frost, SIZE = 22, HALF = 11;
+      const states = [], violations = [];
+      for (let i = 0; i < F.villagers.length; i++) {
+        const v = F.villagers[i];
+        const gx = Math.floor(v.x + HALF), gz = Math.floor(v.z + HALF);
+        const t = (gx >= 0 && gz >= 0 && gx < SIZE && gz < SIZE) ? F.grid[gz * SIZE + gx] : null;
+        const ok = !!t && t.type !== 'water' && t.type !== 'rock' && !t.build;
+        states.push([v.x, v.z, v.state]);
+        if (!ok) violations.push({i, x: +v.x.toFixed(3), z: +v.z.toFixed(3), gx, gz,
+          type: t ? t.type : 'out-of-bounds', build: t && t.build ? t.build.type : null, state: v.state});
+      }
+      return {state: states, violations};
+    }"""
+    page.evaluate("() => { window.__frost.gameSpeed = 4; }")
+    samples, checked, violations = 0, 0, []
+    deadline = time.time() + 6.0
+    while True:
+        page.wait_for_timeout(300)
+        r = page.evaluate(SAMPLE_WALK)
+        samples += 1
+        checked += len(r["state"])
+        violations.extend(r["violations"])
+        if time.time() >= deadline or samples >= 24:
+            break
+    page.evaluate("() => { window.__frost.gameSpeed = 1; }")
+    print("  walkable sampling:", {"samples": samples, "checked": checked, "violations": violations[:5]})
+    check("S15.2 villagers always occupy walkable tiles (no water/rock/building)",
+          len(violations) == 0 and samples >= 15 and checked > 0,
+          f"samples={samples} checked={checked} violations={len(violations)} {violations[:5]}")
+
+    check("S15.3 no page errors", len(errs) == 0, errs[:3])
+    b.close(); ctx.close()
+
 SCENARIOS = {
     "s1": scenario_initial, "s2": scenario_default_run, "s3": scenario_build, "s4": scenario_demolish,
     "s5": scenario_ui_click, "s6": scenario_persistence, "s7": scenario_offline, "s8": scenario_raid,
     "s9": scenario_ui_pages, "s10": scenario_staff, "s11": scenario_tools, "s12": scenario_pacing,
-    "s13": scenario_lowfood, "s14": scenario_drawcalls,
+    "s13": scenario_lowfood, "s14": scenario_drawcalls, "s15": scenario_safety,
 }
 
 if __name__ == "__main__":
