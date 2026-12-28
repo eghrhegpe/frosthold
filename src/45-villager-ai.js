@@ -1,3 +1,6 @@
+// Cached free walkable home spots for idle wandering: same candidate set and order as filtering getHomeSpots() directly, but avoids a per-tick allocation. Key tracks building occupancy changes (add/remove/rotate), cleared rocks and save loads.
+let _freeHomeSpots=null,_freeHomeSpotsKey='';
+function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF)*SIZE+Math.floor(s.x+HALF)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
 function nearestJob(v){let jobs=[];for(const b of buildings){if(b.progress<1||b.active===false)continue;if(b.type==='farm'||b.type==='lumber'){const assigned=b.workers.filter(w=>w!==v).length;if(assigned<Math.min(buildingDefs[b.type].jobs,b.staffLimit??buildingDefs[b.type].jobs)){if(b.type==='lumber'&&!treePositions.some((p,i)=>!removedForest.has(i)&&Math.hypot(p.x-b.x,p.z-b.z)<4.8))continue;jobs.push(b)}}}jobs.sort((a,b)=>(b.priority||1)-(a.priority||1)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs[0]||null}
 function moveAlongPath(v,dt,speed){if(!v.path||!v.path.length)return true;let dx=v.tx-v.x,dz=v.tz-v.z,d=Math.hypot(dx,dz);if(d<.09){if(v.pathIndex<v.path.length-1){v.pathIndex++;v.tx=v.path[v.pathIndex].x;v.tz=v.path[v.pathIndex].z;return false}return true}const gx=clamp(Math.floor(v.x+HALF),0,SIZE-1),gz=clamp(Math.floor(v.z+HALF),0,SIZE-1),onRoad=grid[gz*SIZE+gx]?.road;/* roads are a real 35% movement-speed bonus, on top of the lower A* cost that makes villagers prefer them */const step=Math.min(d,speed*dt*(onRoad?1.35:1));v.x+=dx/d*step;v.z+=dz/d*step;v.mesh.rotation.y=Math.atan2(dx,dz);return false}
 function releaseVillager(v,retryDelay=0){if(v.job&&v.job.workers)v.job.workers=v.job.workers.filter(w=>w!==v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
@@ -29,7 +32,7 @@ function stepVillagers(dt){
    if(v.state==='idle'){
     // Slow wander around the stockpile; every target is a free walkable tile so nobody drifts into a building.
     v.wait=(v.wait||0)-dt;const arrived=Math.hypot(v.tx-v.x,v.tz-v.z)<.12;
-    if(v.wait<=0||arrived){const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF)*SIZE+Math.floor(s.x+HALF)];return t&&!t.build});const s=spots.length?spots[Math.floor(rnd()*spots.length)]:{x:v.homeX,z:v.homeZ};v.tx=s.x;v.tz=s.z;v.wait=2.5+rnd()*3}
+    if(v.wait<=0||arrived){const spots=getFreeHomeSpots();const s=spots.length?spots[Math.floor(rnd()*spots.length)]:{x:v.homeX,z:v.homeZ};v.tx=s.x;v.tz=s.z;v.wait=2.5+rnd()*3}
     const dx=v.tx-v.x,dz=v.tz-v.z,d=Math.hypot(dx,dz);if(d>.1){v.x+=dx/d*Math.min(d,.45*dt);v.z+=dz/d*Math.min(d,.45*dt)}
    }
   }
