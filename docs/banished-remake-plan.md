@@ -115,15 +115,15 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 
 三张卡都需要接 `10/30/45/50/60/70` 这几个共享文件；直接让三个子代理同时改必然冲突。**先由主代理合入一次不改变行为的接入层 P2-0**，再并行派三张卡：
 
-- **P2-0 写域**：新增 `src/11-p2-hooks.js`，并一次性接线 `src/10-defs-buildings.js`、`src/30-bootstrap-input.js`、`src/45-villager-ai.js`、`src/50-world-step.js`、`src/60-persistence-loop.js`、`src/70-pages.js`。空钩子时行为与现版一致：`node tests\core.mjs` 28/28、`audit` S1–S19 全绿、`golden.json` 不变。
-- **钩子表**（均挂在全局 `p2` 上，文件按名拼接、同一作用域）：
-  - `p2.placeRules[type](x,z,rot,cells)`：`canPlace` 基检后追加；
-  - `p2.jobs[type]={canAssign(b),work(v,b)}`：并入 `nearestJob` 与 `working`；`p2.deliver[carry](v)` 在 `return` 分支优先处理，配 `p2.finishReturn(v)` 统一清携带并回 `idle`；
-  - `p2.yieldMult(v,b)`（默认返回 1）与 `p2.afterCycle(v,b)`：在每个生产周期结算前后调用（既有 4 种生产建筑和新工种都走）；
-  - `p2.food={add(kind,amt),consume(amt),clamp()}`：默认只加减 `resources.food` 总量；全部食物来源与消耗点（`45` 返程、`50` 耗粮/新居民/狼袭、`30` 扩张/拆除钳制、`10` 食物成本、`60` 离线结算与读档）统一走它；
-  - `p2.pages`：建造条按钮、建造页新建行、生产白名单/说明、总览页附加行（**只追加在“中央堆场”行之后，不改该行文案**，保 `s18`）；`p2.meshes[type](g)`：`makeBuilding` 的新体块分支；`p2.afterLoad()`：旧存档回填。
+- **P2-0 写域（已合入 `6617606`）**：新增 `src/11-p2-hooks.js`，并一次性接线 `src/10-defs-buildings.js`、`src/30-bootstrap-input.js`、`src/45-villager-ai.js`、`src/50-world-step.js`、`src/60-persistence-loop.js`、`src/70-pages.js`。空钩子时行为与现版一致：`node tests\core.mjs` 28/28、`audit` S1–S19 全绿、`golden.json` 不变；非空钩子的自测见 `_split\p2-selftest.py`（15/15）。**钩子签名以 `src/11-p2-hooks.js` 文件头注释为准**（那里有每一项的完整说明）。
+- **钩子表**（均挂在全局 `p2` 上，文件按名拼接、同一作用域；`src/1N-p2-*.js` 在 11 之后、20~70 的顶层代码之前执行）：
+  - `p2.placeRules[type](x,z,rot,cells)`：`canPlace` 基检后追加，返回 false 即不能放；
+  - `p2.jobs[type]={canAssign(b,v),work(v,b)}`：并入 `nearestJob`（`p2.isJobType`）与 `working`（`v.wait>=6` 时调用 `work`；`work` 返回 true 表示完成一个周期，共享层随后自动调用 `p2.afterCycle(v,b)`）；`p2.deliver[carry](v)` 在 `return` 分支优先于内置携带物处理，配 `p2.finishReturn(v)` 统一清携带并回 `idle`（幂等）；
+  - `p2.yieldMult(v,b)`（默认函数返回 1）与 `p2.afterCycle(v,b)`（默认空函数）：内置 4 种生产建筑在产量/周期完成处直接调用；
+  - `p2.food={add(kind,amt),consume(amt),clamp(),kindFor(v)}`：默认只加减 `resources.food` 总量（`add` 返回实际入库量、`consume` 返回实际扣除量、`clamp` 返回损耗量）；全部食物来源与消耗点（`45` 返程、`50` 耗粮/新居民/狼袭、`30` 扩张/拆除钳制、`10` 食物成本、`60` 离线结算与读档）已统一走它；2.2 整体替换 `p2.food` 即可；
+  - `p2.addBuildButton(type,label)` 在 `#buildbar` 的「↻ 旋转」前插按钮（30 随后统一绑定点击）；`p2.pages.newBuild`（`[[type,名称,成本文案,说明],…]`，可改可 push）、`p2.pages.productionTypes`（追加生产白名单，配 `p2.isProductive(type)`）、`p2.pages.productionDesc[type]`（生产行说明）、`p2.pages.overviewLines`（函数数组，返回一行文本，总览页追加在「中央堆场」行之后，**不改该行文案**，保 `s18`）；`p2.meshes[type](g,{box,roofMesh,wood,roof,mats})`：`makeBuilding` 的新体块分支；`p2.afterLoad`（**函数数组，push 注册**）：`load()` 读完存档（含离线结算）后依次调用，做旧存档字段回填；新开局初始值在自己的文件顶部直接写 `resources.*`/`deliveries.*`。
 - **三卡私有写域互不相交**：每卡只新增自己的 `src/1N-p2-*.js` 与 `tests/scenarios/sN*_*.py`，只向 `p2` 注册；唯一共同触碰的是 `tests/core.mjs`，三卡都只在 `T8.3` 后、summary 前**追加**自己的 `T9.x` 块，不改旧断言（合并冲突按合入顺序 2.1→2.2→2.4 机械拼接：T9.1/T9.2 → T9.3/T9.6 → T9.5）。
-- **audit 场景文件约定**：`tests/scenarios/s<N>_<name>.py`，文件名数字即场景号（`s20_tools.py` → `s20`，`s19` 已被 `s19_lowfire.py` 占用），导出 `def scenario(pw, url):`，用 `from audit import check, open_game, launch` 复用审计助手；`python tests\audit.py <html> s20` 可直接单跑。
+- **audit 场景文件约定**：`tests/scenarios/s<N>_<name>.py`，文件名数字即场景号（`s20_tools.py` → `s20`，`s19` 已被 `s19_lowfire.py` 占用），导出 `def scenario(pw, url):`，用 `from audit import check, open_game, launch` 复用审计助手；`python tests\audit.py <html> s20` 可直接单跑。`window.__frost` 由 `tests/harness.py` 注入（含 `resources/deliveries/buildings/villagers/grid/treePositions/removedForest/foodCap/placeBuilding/canPlace/footprintCells/renderPage/fast/save/load` 等；需要新桥接字段时不要改 harness.py，用现有字段与 DOM 断言）。
 
 #### 2.1 任务卡：铁矿石与铁匠铺（工具）
 
@@ -229,7 +229,7 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
   - buildingDefs.hunter：{label:'狩猎小屋',cost:{wood:15},w:2,d:2,desc:'在森林旁狩猎，获得蛋白质与皮革',jobs:1}。
   - p2.placeRules.hunter：与 gather 完全一致——以放置点 (x,z) 为圆心、欧氏距离 <=4.5 内 type==='forest' && !t.build 的地块 >=3。
   - p2.jobs.hunter.canAssign/work：要求 gatherForestOk(b)（4.5 格内至少 1 棵未进 removedForest 的活树）；开工时同样检查，不满足则退岗回 idle 并提示“狩猎小屋附近的森林已被砍光，请保留森林或迁建。”。
-  - 产出：6 s 周期、无投入；携带 v.carry='hunter'、v.carryAmount=+(2.5*mult).toFixed(2)、v.carryLeather=+(1*mult).toFixed(2)，其中 mult=p2.yieldMult(v,b)（2.1 合入且有工具为 1，无工具 0.65；2.1 未合入时默认为 1）；显示背篓货物并返程，完成周期后调用 p2.afterCycle(v,b)。
+  - 产出：6 s 周期、无投入；携带 v.carry='hunter'、v.carryAmount=+(2.5*mult).toFixed(2)、v.carryLeather=+(1*mult).toFixed(2)，其中 mult=p2.yieldMult(v,b)（2.1 合入且有工具为 1，无工具 0.65；2.1 未合入时默认为 1）；显示背篓货物并返程，work 返回 true 时共享层自动调用 p2.afterCycle(v,b)。
   - p2.deliver.hunter(v)：食物部分走 p2.food.add('protein', v.carryAmount)（2.2 合入则进 protein 品类，否则只加 food 总量）；皮革部分 resources.leather += v.carryLeather、deliveries.leather += v.carryLeather；然后 p2.finishReturn(v) 并清 v.carryLeather=0。食品达到 foodCap 时只损失食物增量，皮革照常入库；不受季节系数影响。
   - UI（经 p2.pages/p2.meshes，不改 template.html）：建造条加“🏹 狩猎小屋 · 15木”；建造页新建行/生产管理/人员页白名单纳入 hunter，生产说明为“每 6 秒获得 2.5 蛋白与 1 皮革，需靠近森林，不受季节影响”；总览页在“中央堆场”之后追加独立一行“狩猎与皮革 · 皮革 X”（保留 1 位小数）；makeBuilding 增加狩猎小屋基础体块（小木屋 + 挂晒架/兽皮架）。
 
