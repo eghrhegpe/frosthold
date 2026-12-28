@@ -1,0 +1,237 @@
+# 霜林领地 · 3D 即时经营 —— 原型修复报告
+
+修复后的单文件游戏：`frosthold-threejs.html`（85 KB，原附件 69 KB，原始附件 `Downloads\frosthold-threejs.html` 未改动）。
+
+## 结论
+
+原始附件是一份"看着完整、其实跑不起来"的原型：**只要时间一走，整个经济就冻结**——村民永远走不到岗位、工地永远停在"清障中"、食物只减不增，10 分钟内从 86 掉到 0。根因是 3 个致命代码缺陷（括号嵌套错误、寻路只取了 x 坐标、工地寻路把远处格子当最近目标）。修掉这 3 个之后，又暴露并补齐了一批"界面写了、逻辑没有"的机制：拆除退款、工地清障入库、人口增长、食物存储上限、哨塔与狼群、采石、存档恢复。
+
+现在：**自动审计 70/70 通过，建筑-地块对齐检查 23/23 通过，真实鼠标点击可完成放置/扩张/采石/铺路，桌面与 390×844 移动端截图均无报错。** 第二轮（第七、八节）补齐了 P0 玩法承诺（道路真实提速、季节真实影响产量、狼群常驻警示条、种子随机）并把渲染从 691 draw calls 压到 131。第三轮（第九、十节）补了无浏览器的 Node 核心回归 `tests/core.mjs`（21/21，约 9 秒），它当场抓出 2 个拆除操作破坏资源/人口上限的真实缺陷并已修复。
+
+## 怎么运行
+
+1. 双击 `frosthold-threejs.html`，用 Chrome / Edge 打开即可（首次需联网：`three@0.180.0` 从 jsDelivr CDN 加载）。
+2. **日常改动先跑最快的核心回归（Node，约 9 秒，不需要浏览器/Playwright）**；提交前再跑一遍浏览器审计：
+
+```powershell
+cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
+node tests\core.mjs                                  # 21 项核心回归（约 9 秒）——写逻辑后先跑这个
+node tests\core.mjs --update-golden                  # 仅当你有意改了数值/平衡，才重写 tests\golden.json
+```
+
+3. 重跑浏览器端验证（本机路径，按顺序，**不要并发跑两个 headless Chromium**，SwiftShader 抢 CPU 会互相拖到超时）：
+
+```powershell
+$py = "C:\Users\zhujieling11\AppData\Local\Python\pythoncore-3.14-64\python.exe"
+cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
+& $py tests\audit.py frosthold-threejs.html        # 70 项功能审计（S1–S12，约 40 秒）
+& $py tests\check_align.py frosthold-threejs.html  # 23 项建筑网格对齐检查
+& $py tests\profile.py frosthold-threejs.html      # 性能画像（draw calls / 模拟耗时）
+& $py tests\shots.py frosthold-threejs.html        # 重新生成 tests\shots\*.png
+```
+
+> 测试用 `tests\harness.py` 起本地 HTTP 服务，只在 `_serve\` 的临时副本里注入 `window.__frost` 调试钩子读取模块内变量，磁盘上的游戏文件不被改动。
+
+## 一、3 个致命缺陷（根因 → 修复）
+
+### 1. `stepVillagers` 括号嵌套错误 —— 状态机只对"空闲"村民生效
+
+- **现象**：`toWork` 的 4 个村民 300 秒内一步没走（坐标几乎不动），宅基地/农田不产出，`food` 86 → 44 → 0，`wood` 72 → 72，`removedForest` 0。
+- **根因**：`if(v.state==='idle' && gameTime>=...)` 的代码块一直开到函数结尾，导致移动与工作分支（`toWork / working / toBuild / clearingSite / building / return / toRock / workingRock / toSite / toClearSite`）全部挂在 `else if` 链上、只在 idle 分支条件不成立时才可能进入，实际永远进不去。
+- **修复**（约 215–290 行）：整段重写为 `releaseVillager` / `rockApproach` / `assignIdle` / `stepVillagers` 四个职责清晰的函数，状态机按 `state` 派发，不再嵌套。
+
+### 2. `findPath` 的 `toCell` 只接收 1 个参数
+
+- **现象**：修完第 1 条后村民仍原地打转或走到错误坐标。
+- **根因**：`const toCell = v => ({x: floor(v+HALF), z: floor(v+HALF)})`，调用 `toCell(sx)`、`toCell(tx)` 时 z 也用了 x 的值 → 起点/终点网格化错误。
+- **修复**（第 166 行）：`const toCell = (x,z) => ({...})`，调用改为 `toCell(sx,sz)` / `toCell(tx,tz)`。
+
+### 3. `siteApproach` 把 r=0..5 所有环候选合并后取最近
+
+- **现象**：村民走到堆场旁边就停下"工作"，工地障碍不清、材料不送、进度永远 0。
+- **根因**：村民自己站的格子（堆场 1.5, 1.5 一带）被合并进候选集后成为距离 0 的"最近可达点"。
+- **修复**（第 194 行）：逐环尝试，返回第一个可达环；并补了 gx/gz 边界检查。
+
+## 二、其余修复（界面承诺 vs 实际行为）
+
+| 模块 | 原问题 | 修复 | 验证 |
+|---|---|---|---|
+| 地块生成 | 初始伐木场压着 3 棵树，伐木场/议事厅/农田各压石块，5 个村民出生在议事厅里 | 已拥有领土（\|wx\|,\|wz\|<4.5）中心 9×9 强制为草地；村民移到 `seedBuild` 之后创建 | S1.2/S1.3/S1.5：0 棵树、0 石块、0 人压建筑 |
+| 村民出生/闲逛 | `(rnd()-.5)*2` 出生在原点 | `getHomeSpots()` 取堆场周边可走空地 + `spawnVillager()`；idle 只在和平空地慢速闲逛 | S2.4、S1.5 |
+| 拆除建筑 | 拆了后挂在该建筑上的村民永远停在旧 job；工地/网格残留；不打退料 | `demolish`：释放所有 `job===b` 的工人（返还携带木材）、未完工工地退 `materialsDelivered`、完工建筑退 35% 木材、从 world 移除 `mesh` 与 `site`、标记 `removed`；`stepVillagers` 顶部统一清理 | S4.1–S4.7（退 20 = 10 已送 + 5×2 身背） |
+| 工地清障 | 树/石清了不计入库 | 树 +2 木材、石 +1 石料入账并提示"工地清障 i/n 完成（…入库）" | S3.5/S3.6 精确吻合 72+12−13=71 |
+| 人口增长 | 写了"人口上限 +3 / 吸引新居民"，但没有任何增员逻辑 | `popCap()=5+3×完工民居`；`stepWorld` 里 `popTimer` 计时（默认 12 s，之后 20 s），条件 `villagers.length<popCap() && food>=20` 时扣 10 食物并 `spawnVillager()` | S3.7：5 → 8；S6.4：重载后 8 = 8 |
+| 食物存储上限 | 无上限，离线/放置会无限涨 | `foodCap()=150+120×完工农田`；农田交付、离线收益均被截断；总览显示"当前食物库存 · 上限 X" | S7.1/S7.2：1h/8h 离线均封顶 270 |
+| 离线收益 | 上限 8 小时、农田按满速折算 | 上限收到 30 分钟、农田按 25% 效率、并逐段累计冬季消耗；结果再 `min(foodCap(), …)` | S7 |
+| 存档 | 不存 `popTimer`；重载后不补人 | `save/load` 存读 `popTimer`，`load` 按 `min(人口, popCap())` 补 `spawnVillager()` | S6.1–S6.5 |
+| 哨塔 | `watch` 需要 2 个守卫且射程逻辑对突袭无效；狼群只有倒计时没有实体 | 哨塔 `jobs:0`、自动射击（9 格内 3 dps，每 0.45 s 一根 `THREE.Line` 曳光，存 `effects` 里每帧清理）；`spawnRaid()` 生成 2 只低模狼从西侧逼近（hp 16），到达扣 12 食物，被击退给提示 | S8.1–S8.6：无塔扣 12 食物；有塔"哨塔击退了狼群" |
+| 采石 | 工具栏没有入口，`excavations` 只写不用 | 新增"⛏ 采石"按钮（`data-build="quarry"`）、点击岩石入队、空闲居民 `toRock→workingRock` 开凿 12 s、`removeBoulder` 清任务并释放 worker、完工 +5 石料并运回 | S11.4/S11.5：石料 28 → 33 |
+| 扩张 | 不能扩张到岩石地块（与文案矛盾） | 只排除水域；土地页文案改"相邻中立地块（水域除外）" | S11.2 |
+| 建筑与地块错位 | 3×3 建筑（议事厅/农田）网格中心在 x−0.5，而网格体画在整数 x 上 → 比占地偏出半格、会与相邻建筑视觉重叠 0.5 格 | 新增 `meshOffset(type,rot)`：奇数边长向 −x/−z 平移 0.5 格，`makeBuilding` / `makeConstructionSite` / 放置预览 / 检视面板旋转统一使用 | `check_align.py` 23/23，四个朝向均 dx=dz=0 |
+| 提示噪点 | 每次例行送达都 `message()`，会把"狼群逼近/击退"警告刷掉 | 去掉工地送达、堆场例行送达两条提示，保留清障入库/石料入库/完工/狼群/扩张等关键提示 | 截图 06 复测：击退后状态条保持"哨塔击退了狼群，聚落安全了！" |
+| 页面文案 | 居民页写着"独立劳工清场与工地配送仍待实现"，还引用已不存在的 `toClearSite` 状态 | 删除/改写对应文案 | S9 全页面渲染无报错 |
+
+## 三、实测数据：原始附件 vs 修复版
+
+| 指标 | 原始附件（基线审计） | 修复版（`tests\audit-fixed.log`） |
+|---|---|---|
+| 初始 300 s 砍伐产出 | wood 72 → **72** | 72 → **168** |
+| 初始 300 s 食物 | 86 → **44.4** | 86 → **269.5**（上限 270） |
+| 20 分钟 | food **0**，removedForest **0**，4 人卡 `toWork` | food 269.6，removedForest 24，无人卡死 |
+| 初始世界压建筑 | 3 棵树 + 3 处石块 + 5 人出生在议事厅 | 全部为 0 |
+| 放置工地（含 12 棵障碍树） | 300 s 后 progress 仍 0 / clearing | 20 s clearing → 60 s materials → 100 s building 0.77 → **120 s complete** |
+| 工地清障入库 | 不计入库 | 12 棵树 +24 木；72 + 24 − 25 = 71，与实测 71 一致 |
+| 房屋完工后人口 | 5 → 5 | 5 → **8** |
+| 拆未完工工地 | 只退一半或幽灵进度 | 实测 wood 123 → 143：已交付 10 全额退回，另返还工人身上携带的 10 |
+| 离线 1 h / 8 h | 无上限 | 均截断到 270（上限） |
+| 狼群 | 无实体，仅倒计时文案 | 无塔扣 12 食物；有塔击退（S8.5） |
+| 真实鼠标点击 | 基线里扩张/铺路存在失败项 | S11 7/7：扩张 −15 食物、采石 −0/+5 石、铺路 −2 木 |
+| 审计合计 | 基线中途运行：S1–S2 共 12 项中 5 项 FAIL，S3 施工 300 s 后进度仍为 0 | **64/64 PASS** |
+| 建筑-地块对齐 | 3×3 偏 0.5 格 | **23/23 对齐** |
+| 页面运行时错误 | 无 | 无（仅 favicon 404） |
+
+> 基线数据来自会话中途对原始附件跑的同一套审计（`tests\audit.py tests\baseline.html`）；之后测试钩子新增了修复版才有的变量（`excavations`、`popCap` 等），钩子注入到原始附件上会直接抛 `ReferenceError`，所以现在 `audit-baseline.log` 不能直接重跑出基线结果。
+
+## 四、重点审查位置（`frosthold-threejs.html` 行号）
+
+| 行 | 内容 | 建议关注 |
+|---|---|---|
+| 166 | `findPath` | `toCell(x,z)` 与 8 邻域/代价逻辑 |
+| 194 | `siteApproach` | 逐环尝试、越界检查 |
+| 215–290 | `releaseVillager` / `rockApproach` / `assignIdle` / `stepVillagers` | 状态机派发、岩镐完成顺序（先 `q.worker=null` 再 `removeBoulder`） |
+| 92 | `meshOffset` + `makeBuilding` / `makeConstructionSite`（92、101） | 奇数边长 3×3 的 −0.5 偏移 |
+| 147–148 | `popCap` / `foodCap` | 人口与食物上限公式 |
+| 120–122 | `getHomeSpots` / `spawnVillager` | 出生点只在堆场周边空地 |
+| 136 | 检视面板的旋转/拆除处理器 | 旋转后重算 `meshOffset` 并同步 `site` |
+| 324–327 | `spawnRaid` / `clearRaid` / `watchTowersFire` | 哨塔 9 格半径、3 dps、曳光线入 `effects` |
+| 336–337 | `save` / `load` | `popTimer`、`excavations`、补人口 |
+
+## 五、已知风险 / 未解决项
+
+1. **初始森林是有限资源**：伐木场周围 24 棵近树约 4–5 分钟砍完，之后 `wood` 停在 168、会有 3 个空闲村民——这是"碎石和森林都是有限资源，不会再生"的设计结果，需要靠扩张领土/迁建伐木场继续，不是卡死。目前 4 个测试场景依赖扩张后再放伐木场。
+2. **存档范围**：不存狼群突袭状态（重载后 `raidTimer` 重新从 150 s 计时）、不存村民个体（岗位/携带/坐标，重载后按人口补到堆场周边）。`excavations`、`removedForest`、`clearedRock`、`owned`、`roads`、`popTimer` 均入档。
+3. **玩法取舍（可回退）**：哨塔改为无需守卫自动射击；离线收益从 8 h 收到 30 min、农田 25% 效率并按季节平均产量 0.9 折算（`.225`）。如果希望恢复原设定，改 `buildingDefs.watch.jobs` 和 `load()` 里的 `30*60` / `farmSlots*.225` 两处即可。季节产量系数在 `SEASON_YIELD`，想调冬季难度只改这一个数组。
+4. **移动端工具栏**：总宽约 1069 px，需要横向滑动（可用，但首屏只露出前 3–4 个按钮）。
+5. **性能**：只在 headless SwiftShader 下跑过，不代表真实 GPU 帧率；`document.body.dataset.fps` 可在真实浏览器控制台查看。
+6. **CDN 依赖**：Three.js 走 jsDelivr，断网时打不开；需要离线版可把 three.module.js 内联或放同目录改 importmap。
+
+## 六、测试设施
+
+| 文件 | 用途 |
+|---|---|
+| `tests\harness.py` | 起 HTTP 服务、在临时副本注入 `window.__frost`、headless Chromium 启动（自动找 ms-playwright 缓存里的 chromium-1228，SwiftShader WebGL） |
+| `tests\audit.py` | S1–S12 共 70 项功能审计；`python tests\audit.py <html> [s1 s2 …]` |
+| `tests\check_align.py` | 建筑网格中心 vs 占地格质心；含四个朝向、检视面板旋转 |
+| `tests\profile.py` | 性能画像：`renderer.info`（draw calls/三角面/几何体）、材质数、单步模拟耗时、HUD 耗时、rAF 帧数 |
+| `tests\shots.py` | 生成 7 张截图到 `tests\shots\`（加载、150 s 总览、狼群突袭、土地/采石页、移动端等） |
+| `tests\baseline.html`、`tests\baseline-shot.png` | 原始附件副本与基线截图，仅作对照 |
+| `tests\audit-fixed.log` | 修复版最新一次完整审计输出（70/70） |
+| `tests\profile-before.log` / `tests\profile-after.log` | 优化前 / 优化后的性能画像原始输出 |
+| `tests\core.mjs` | **新增**：Node `vm` 直接跑 `frosthold-threejs.html` 里的真实 module（去 import、stub THREE/DOM），21 项核心回归，约 9 秒 |
+| `tests\golden.json` | **新增**：T6 三年脚本局的确定性快照基线（食物/木材/石料/人口/建筑/交付累计/村民状态） |
+
+## 七、第二轮：P0 玩法（承诺即兑现）
+
+| 改动 | 之前 | 现在 | 验证 |
+|---|---|---|---|
+| 道路提速 | 只改 A* 代价（0.82），实际移动速度固定 → 可能为抄近路反而绕远 | `moveAlongPath` 按村民所在格判断 `t.road`，移速 ×1.35；A* 仍偏好道路 | S12.1：同一条 6 格路，草地 118 步、铺路 89 步（×1.33） |
+| 季节产量 | 农田产量恒 6，季节只影响冬季耗粮 | `SEASON_YIELD=[0.8,1.3,1.2,0.3]`：春 4.8 / 夏 7.8 / 秋 7.2 / 冬 1.8，收获时按当季系数进 `carryAmount`；离线收益按平均 0.9 系数折算（`.225`） | S12.2 夏季实测携带 7.8；S12.3 冬季实测 1.8；S2 20 分钟食物仍不为 0 |
+| 狼群警示 | 只写进 `#status`，几秒就被后续消息覆盖 | 顶部常驻红色警示条 `#raidAlert`："⚠ 狼群自西侧逼近 · 距议事厅 X 格 · 已受创 N%"，`spawnRaid/clearRaid` 立即刷新、渲染循环 10 Hz 更新，狼群消失才隐藏 | S12.4 显示且 1 秒后仍在；S12.5 清除后隐藏；截图 `tests/shots/06-raid.png` |
+| 确定性 | 空闲闲逛用 `Math.random()` | 改用已有种子 PRNG `rnd()`（`seed=719`） | 回归全过 |
+| 文案对齐 | 农田/道路/土地页描述与机制不符 | 农田 desc 写明"夏秋高产、冬季歉收"；道路提示与土地页写明"移速 +35%"；总览"实际交付累计"小数四舍五入显示 | S9/S11.6 仍通过 |
+
+## 八、第二轮：性能（CPU 与 GPU 分工）
+
+**先量再改（`tests/profile.py`，同一台机器 headless Chromium + SwiftShader，1280×800，5 建筑 7 村民的常规局面）：**
+
+| 指标 | 优化前 | 优化后 | 说明 |
+|---|---|---|---|
+| draw calls | **691** | **131** | −81% |
+| 场景内 Mesh 对象 | 703 | 143（其中 11 个 InstancedMesh） | 地形 484→4、料堆 ≤96→3 |
+| 几何体 / 材质数 | 208 / 62 | 38 / 25 | 全部走共享缓存 |
+| 三角面 | 23,474 | 23,404 | 几乎不变（负载在调用数不在面数） |
+| 单步模拟耗时（stepWorld） | 0.0177 ms | 0.0063 ms | ≈3× 更快；20 步/秒 → 0.13 ms/秒 |
+| 单次 `renderer.render`（软件光栅） | 1.68 ms | 1.00 ms | 仅作同环境对照，非 GPU 实测 |
+| rAF 帧数（软件光栅） | 32.5 | 27.5–32 | 噪声范围内，无参考意义 |
+| 阴影贴图刷新 | 只在启动渲染一次（之后新建/拆除建筑、村民移动都不更新阴影） | 结构性变化立即刷新 + 无变化时 4 Hz 节流刷新 | 修复"幽灵阴影"并避免每帧重绘 |
+
+**具体做了什么：**
+
+1. **地形 484 个 Mesh → 4 个 InstancedMesh**（按材质分桶：grass / grass2 / forest / water），矩阵只在启动上传一次；岩石地块本就用草地材质，`removeBoulder` 不再需要改材质。
+2. **堆场料堆 ≤96 个独立 Mesh（每堆还各建一份几何体+材质）→ 3 个 InstancedMesh**（木/食/石各 32 实例），`syncStockpile` 只在可见数量变化时重写矩阵（`userData.n` 缓存），并用 `DynamicDrawUsage`。
+3. **几何/材质缓存**：`boxGeo(w,h,d)`、`coneGeo(r,h)`、`plainConeGeo`、`_edgesGeoCache`、`_siteGeoCache`；建筑（民居/农田/伐木场/哨塔/议事厅）、施工牌、村民（身体/头/兜帽/背包/四肢/工具/货物）、狼、道路全部共享同一批 BufferGeometry 与 Material；农场土壤/作物行、村民外衣 5 色、兜帽、四肢等材质提升到 `mats`。
+4. **阴影**：`renderer.shadowMap.autoUpdate=false` 保留，但补上 `shadowDirty` 脏标记（放置/拆除/完工/砍树/铺路/狼群出现）和"无变化 250 ms 刷新一次"的节流；之前只渲染了一次阴影贴图，新建建筑不投影、拆掉的建筑留影子。
+5. **模拟与表现解耦**：`stepWorld` 内不再写任何 DOM（原来每 0.05s 一次 `refreshHUD` + 季节/时钟文本，快进 300 秒会执行 6000 次）；改为渲染循环里按**真实时间 10 Hz** 刷新 `refreshHUD / refreshSeasonHud / refreshAlert`。快速点击时的即时反馈仍由各按钮处理函数里的 `refreshHUD()` 保证。
+6. **热点缓存**：`getHomeSpots()` 结果按 `_spotsVersion:buildings.length:未完工数:clearedRock.size` 缓存；闲逛时不再每次重算+排序。
+7. **种子随机**：模拟里的 `Math.random()` 全部替换为 `rnd()`。
+
+**设计原则（给后续扩展用）：**
+
+- **CPU 只做"变的数据"**：每个模拟 step 只更新数值状态（坐标、进度、资源），不碰 DOM、不碰 Three 对象；DOM 10 Hz、阴影 4 Hz、模拟固定 20 Hz 各跑各的频率。
+- **GPU 只做"不变的数据"**：地形、树、岩石、料堆全部实例化，矩阵一次性上传；变化才 `needsUpdate`。单个角色由十来个独立 Mesh 组成（约 15 draw call/人），村庄到 30 人时约 +400 draw call——这是下一步真正要 GPU 化的地方（合并成 SkinnedMesh 或 InstancedMesh + 顶点着色器做步行动画）。
+- **动画优先放着色器**：水面、树叶摆动这类不需要 CPU 知道的动画适合用 `onBeforeCompile` 顶点偏移实现（本次未做，风险低但收益也小）。
+- **别把 draw call 当三角面**：本作只有 2.3 万三角面，瓶颈是 691 次调用和 62 个材质切换；先看 `renderer.info.render.calls`、再看 `triangles`。
+## 九、第三轮：最小核心测试（先跑 9 秒的那个）
+
+### 做法：不搬代码，直接把页面里的真模块拉进 Node
+
+`tests\core.mjs` 读取 `frosthold-threejs.html`，取出 `<script type="module">` 全文，去掉两行 `import`，放进 Node 的 `vm` 上下文里执行；`THREE`、`OrbitControls`、`document` 都用自动 Proxy stub。之后通过注入的 `globalThis.__sim` 直接调 `stepWorld / placeBuilding / inspect / demolish / fast …`。
+
+**能这么干的前提，是上一轮把模拟和表现拆开了**：`stepWorld` 不碰 DOM、不碰 Three 对象（HUD 10 Hz、阴影 4 Hz 都在渲染循环里），所以 Node 里算出来的数值和浏览器里是同一份。
+
+### 为什么是"最小"：21 项检查覆盖什么
+
+| 组 | 项数 | 验证内容 | 能替代多少浏览器测试 |
+|---|---|---|---|
+| T1 启动健全性 | 4 | 22×22 世界、3 个初始建筑、5 村民；初始占地无岩石；村民不刷在议事厅里；资源有限 | 启动类冒烟基本可省 |
+| T2 默认经济 | 3 | 300 s 伐木 +96 木；农田产粮且不超上限 270；20 分钟默认挂机资源不枯竭、无 NaN | 挂机/经济回归可省 |
+| T3 建造账本 | 3 | 在森林格上建民居：清障 3 棵树 = +6 木、成本 −25、`obstacles/clearedWood` 记在建筑上，账目分毫不差 | 这条最容易回归，浏览器里慢且难查 |
+| T4 拆除 / 暂停 / 岗位 | 6 | 拆除释放全部工人；退款规则（未完工退已交付，完工退 35% 成本）；无僵尸状态；暂停农场立刻放人；**占满的民居禁止拆除**；**拆农场时存粮压回新上限** | 不变量级别，浏览器 UI 测不到 |
+| T5 随机机器人模糊测试 | 3 | 固定种子 3000 s / 60000 tick，每 5 秒做一次随机合法操作（放置/铺路/扩张/拆除/调岗/改目标/采石），**每个 tick 检查 6 条不变量**：交付后资源不下降、村民状态合法、不在行进中的村民不滞留、不给已拆建筑干活、坐标不越界、人口/食物不超上限 | 覆盖度最高，靠人写用例写不全 |
+| T6 三年脚本局 + 金快照 | 2 | 固定种子 + 固定建造顺序跑满 1080 s，比对 `golden.json`（食物 389.45 / 木材 70 / 石料 18 / 人口 8 / 7 座建筑 / 交付累计 / 砍树 30 / 道路 6 / 领土 64 / 村民状态） | 相当于"玩法没被悄悄改掉"的锁 |
+
+`golden.json` 语义：文件不存在时首次运行自动生成基线；手动跑 `--update-golden` 才覆盖。正常回归只读、只比较，不会写盘。
+
+### 这套测试当场抓到的 2 个真实缺陷（已修，都在 `$('demolish').onclick`）
+
+| 缺陷 | 触发 | 之前 | 现在 |
+|---|---|---|---|
+| 拆掉住满人的民居 → 人口 15 > 住房上限 8 | 3 年随机对局里机器人反复随机拆房 | `popCap()` 直接 −3，多出来的人照样在村里走，HUD 显示 15/8 | 完工且"拆了会让 `popCap()−3 < 村民数`"的民居拒绝拆除，提示"这栋民居里还住着居民"；空置/在建民居仍可正常拆 |
+| 拆掉产满的农场 → 存粮 250 > 新上限 150 | 机器人随机拆农田 | `foodCap()` 从 270 掉到 150，`resources.food` 不回收，直接破上限 | 拆除后若存粮超出新上限，立即压回上限并提示"超出储粮上限的 N 食物已损耗" |
+
+修完再跑：T5 的 `capBust` 从 30731 → 0，`pop>8` 归零。浏览器审计 70/70、对齐 23/23 重跑均未受影响（S4 拆农场时存粮远低于上限，不触发新逻辑）。
+
+### 另外 3 个失败是测试自己的口径错，不是游戏错（已改测试）
+
+- T3 原来在初始 9×9 广场里找"带森林的格"——广场格被强制设成草地，根本没有树；而且没停掉初始伐木场，清障树数和伐木产出混在一起。改成先开出外圈领土、停掉初始伐木场再测，账本正好对上（+3 棵×2 −25 = −19）。
+- T4.2 期望退款按民居成本 25 算 35%（=8），被测建筑其实是 20 木的农田（=7）。改成 20。
+- T5 初始化时测试直接给 `resources.food = 600`（超过初始上限 270），又拿"每 tick 不超上限"判不变量，等于自己制造了 7001 个违规 tick。改成只注入合法余额（`foodCap()−30`）。
+
+### 分层跑法（按频率选）
+
+| 时机 | 命令 | 耗时 | 覆盖 |
+|---|---|---|---|
+| 改模拟/数值后立刻 | `node tests\core.mjs` | ≈9 s | 经济、建造账本、拆除/岗位、fuzz 不变量、三年金快照 |
+| 改动涉及渲染/UI/点击 | `python tests\audit.py frosthold-threejs.html` | ≈40 s | 70 项真实浏览器点击 + 截图 + 控制台零报错 |
+| 改动涉及建筑几何 | `python tests\check_align.py …` | ≈15 s | 23 项网格中心 vs 占地格质心 |
+| 改动涉及渲染结构 | `python tests\profile.py …` | ≈10 s | draw calls / 几何 / 材质 / 单步模拟耗时 |
+
+日常只跑第一行就能拦住绝大部分回归；浏览器三件套留到"表现层真改过"或发版前跑。
+
+## 十、是否要拆成多文件包？
+
+**结论：现在不拆，交付物继续是单文件 HTML；如果还要长大，再拆"源码多文件 + 构建回单文件"。**
+
+证据是这轮测试过程本身：
+- 模拟逻辑确实不依赖浏览器 → 拆成 `sim.js / view.js` 技术上成立（Node 里只跑 `sim.js` 会更快，不用每次从 HTML 里抽 `<script>`）。
+- 但用户交付方式是**双击 HTML 即玩**。`file://` 下 `<script type="module">` 的相对 `import` 会被 CORS 拦，所以拆完必须有个打包步骤把模块内联回单个 HTML——那就是在维护一条构建链，而当前只有 85 KB / 一份文件 / 一个人改。
+- 已经到"痛点值这个价"的临界点只有两种：(a) 模拟逻辑要第二个消费者（平衡调参器、离线挂机模拟、多人对战）；(b) 文件涨到 300 KB+ 或多人并行改动冲突频繁。到时再按 `src\`（每文件一个模块）+ `build.mjs`（拼回 `frosthold-threejs.html`）拆，`tests\core.mjs` 改为直接 import `src\sim.js`，其余测试不变。
+
+现在"不拆"的代价是 `core.mjs` 里那 20 行"抽取 + stub"，一次写好基本不用再动，比维护构建链便宜。
+
+## 十一、第三轮未解决风险
+
+1. T6 金快照对**任何数值改动都敏感**（改平衡、改单价、改产出都会让 T6.2 变红）。这是设计意图——变红时先看 diff 是否是你想要的，再用 `--update-golden` 重写；但不要养成"红了就 update"的习惯。
+2. `core.mjs` 的 DOM stub 只实现了当前 module 用到的那几个接口（`getElementById` 返回带 `style/dataset/textContent/style.setProperty` 的对象）。以后游戏代码新增 DOM 调用（如 `createElement`、`addEventListener` 之外的 API），stub 可能要同步补；缺了会直接抛错，不会静默假过。
+3. 测试里的 `placeBuilding(..., true)` 是免费的；真实流程要扣资源并等村民送货，这条链路由 T3 覆盖。浏览器端 S11 的点击放置仍走真实扣费。
+4. 还没在真机 GPU 上验证性能（见第五节第 5 条）；Node 里的模拟耗时是 V8 同引擎，但浏览器主线程还要和渲染共享帧时间。

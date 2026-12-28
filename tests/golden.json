@@ -1,0 +1,36 @@
+{
+ "t": 1080,
+ "season": 3,
+ "food": 389.45,
+ "wood": 70,
+ "stone": 18,
+ "pop": 8,
+ "buildings": [
+  "farm:1",
+  "farm:1",
+  "hall:1",
+  "house:1",
+  "lumber:1",
+  "lumber:1",
+  "watch:1"
+ ],
+ "deliveries": {
+  "food": 495.83,
+  "wood": 120,
+  "stone": 0
+ },
+ "removedForest": 30,
+ "clearedRock": 0,
+ "roads": 6,
+ "owned": 64,
+ "villagerStates": [
+  "idle",
+  "idle",
+  "idle",
+  "idle",
+  "working",
+  "working",
+  "working",
+  "working"
+ ]
+}

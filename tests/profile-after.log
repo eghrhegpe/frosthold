@@ -1,0 +1,29 @@
+{
+ "info": {
+  "calls": 131,
+  "triangles": 23404,
+  "points": 0,
+  "lines": 64,
+  "geometries": 38,
+  "textures": 1,
+  "programs": 8
+ },
+ "counts": {
+  "meshes": 143,
+  "instanced": 11,
+  "lines": 6,
+  "groups": 52,
+  "materials": 25,
+  "geometriesUsed": 38,
+  "castShadowObjects": 97
+ },
+ "ms": {
+  "simPerStep": 0.0063,
+  "hudPerCall": 0.003,
+  "renderCall": 0.82,
+  "rafFps": 27
+ },
+ "villagers": 7,
+ "buildings": 5
+}
+pageerrors: []

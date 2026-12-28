@@ -1,0 +1,387 @@
+// Minimal, fast "core" verification for frosthold-threejs.html — runs the REAL module script in Node.
+//
+//   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
+//
+// How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
+// lines are stripped, and it is executed inside a vm context where THREE / OrbitControls / DOM are inert
+// auto-stubs (Proxy). None of the simulation math touches THREE or the DOM (stepWorld writes no DOM; meshes are
+// write-only), so every number produced here is the same number the browser produces.
+//
+// One file, a handful of scenarios, ~9 s on a laptop (no browser, no WebGL, no screenshots). Needs only Node:
+//   T1 boot sanity              - world layout, no clutter in footprints, nobody spawns in the hall
+//   T2 default economy 300 s    - wood/food actually move, no NaN, caps respected
+//   T3 construction ledger      - clearing + delivery + paying for a building balances exactly
+//   T4 demolish / pause / staff - refunds balance, no zombie workers, housing + granary caps hold on demolish
+//   T5 seeded random bot fuzz   - 3000 s / 60000 ticks, 264 random actions, invariants asserted every tick
+//   T6 golden scripted run      - fixed seed + fixed build order over 3 game years, compared with golden.json
+// golden.json: written on first run when missing; pass --update-golden ONLY when an intended change moved numbers.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+const args = process.argv.slice(2);
+const updateGolden = args.includes('--update-golden');
+const htmlPath = path.resolve(args.find(a => !a.startsWith('--')) || path.join(root, 'frosthold-threejs.html'));
+const html = fs.readFileSync(htmlPath, 'utf8');
+const scriptMatch = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+if (!scriptMatch) { console.error('module script not found in', htmlPath); process.exit(2); }
+const gameSrc = scriptMatch[1].replace(/^\s*import .*$/gm, '');
+
+// ---- inert auto-stub used for THREE, DOM elements, etc. ----------------------------------------------
+function makeStub() {
+  const target = function () {};
+  const proxy = new Proxy(target, {
+    get(t, p) {
+      if (p === Symbol.toPrimitive) return () => 0;
+      if (p === Symbol.iterator) return function* () {};
+      if (p === 'then') return undefined;
+      if (p === 'length') return 0;
+      if (p in t) return t[p];
+      const v = makeStub();
+      t[p] = v;
+      return v;
+    },
+    set(t, p, v) { t[p] = v; return true; },
+    apply() { return makeStub(); },
+    construct() { return makeStub(); },
+    has() { return true; },
+  });
+  return proxy;
+}
+
+const HOOK = `
+globalThis.__sim = {
+  get resources(){return resources}, set resources(v){resources=v},
+  get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
+  get removedForest(){return removedForest}, get clearedRock(){return clearedRock}, get excavations(){return excavations},
+  get deliveries(){return deliveries}, get gameTime(){return gameTime},
+  get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v}, set seasonTime(v){seasonTime=v},
+  get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},
+  get mode(){return mode}, get builderTarget(){return builderTarget}, set builderTarget(v){builderTarget=v},
+  get selected(){return selected},
+  placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
+  spawnVillager, foodCap, popCap, moveAlongPath, SEASON_YIELD,
+  demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
+  fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
+};`;
+
+function boot() {
+  const els = new Map();
+  const document = {
+    getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },
+    querySelectorAll() { return []; },
+    createElement() { return makeStub(); },
+    addEventListener() {},
+    body: makeStub(),
+  };
+  const store = new Map();
+  const sandbox = {
+    console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, parseFloat, parseInt, performance,
+    setInterval: () => 0, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {},
+    requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
+    addEventListener() {}, removeEventListener() {},
+    innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
+    location: { reload() {} },
+    navigator: { userAgent: 'node' },
+    localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear() },
+    document,
+    THREE: makeStub(),
+    OrbitControls: class { constructor() { this.target = makeStub(); } update() {} },
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  new vm.Script(gameSrc + '\n' + HOOK, { filename: 'frosthold-module.js' }).runInContext(sandbox);
+  if (!sandbox.__sim) throw new Error('module did not expose __sim');
+  return sandbox.__sim;
+}
+
+// ---- tiny test helper ----------------------------------------------------------------------------------
+const results = [];
+function check(name, ok, detail) {
+  results.push({ name, ok: !!ok });
+  console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail !== undefined ? ' | ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : ''));
+}
+const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
+const VALID_STATES = new Set(['idle', 'toWork', 'working', 'toBuild', 'building', 'clearingSite', 'toSupply', 'toSite', 'return', 'toRock', 'workingRock']);
+
+// Invariants that must hold at every simulation tick, whatever the player does.
+function makeInvariantChecker(sim) {
+  const stuck = new Map();        // villager -> {state, since}
+  const maxStuck = { idle: 1e9, toWork: 60, working: 1e9, toBuild: 60, building: 1e9, clearingSite: 1e9, toSupply: 60, toSite: 60, return: 60, toRock: 60, workingRock: 1e9 };
+  const seen = { deliveriesDown: 0, badState: null, stuck: null, jobOnRemoved: null, badPos: null, outOfRange: null, capBust: 0 };
+  let prevDeliv = null;
+  function tick(dt) {
+    // base clock for "stuck" detection is sim.gameTime
+    const now = sim.gameTime;
+    for (const k of ['food', 'wood', 'stone']) {
+      const v = sim.resources[k];
+      if (!Number.isFinite(v) || v < -1e-9) seen.outOfRange = `${k}=${v} @${now.toFixed(2)}`;
+    }
+    if (sim.resources.food > sim.foodCap() + 1e-6) seen.capBust++;
+    if (sim.villagers.length > sim.popCap()) seen.outOfRange = `pop ${sim.villagers.length}>${sim.popCap()}`;
+    const d = sim.deliveries;
+    if (prevDeliv) for (const k of ['food', 'wood', 'stone']) if ((d[k] || 0) < prevDeliv[k] - 1e-9) seen.deliveriesDown++;
+    prevDeliv = { food: d.food || 0, wood: d.wood || 0, stone: d.stone || 0 };
+    for (const b of sim.buildings) {
+      if (!(b.progress >= 0 && b.progress <= 1)) seen.outOfRange = `progress ${b.progress}`;
+      if (b.removed) seen.jobOnRemoved = `removed building still in list (${b.type})`;
+    }
+    for (const v of sim.villagers) {
+      if (!VALID_STATES.has(v.state)) seen.badState = v.state;
+      if (!Number.isFinite(v.x) || !Number.isFinite(v.z) || Math.abs(v.x) > 11.5 || Math.abs(v.z) > 11.5) seen.badPos = [v.x, v.z];
+      const st = stuck.get(v);
+      if (!st || st.state !== v.state) stuck.set(v, { state: v.state, since: now });
+      else if (now - st.since > (maxStuck[v.state] ?? 90)) seen.stuck = `${v.state} for ${(now - st.since).toFixed(1)}s @${now.toFixed(1)}`;
+      if (v.job && v.job.removed) seen.jobOnRemoved = `villager keeps removed job ${v.job.type}`;
+    }
+  }
+  return { tick, seen };
+}
+function clean(seen) { return !seen.deliveriesDown && !seen.badState && !seen.stuck && !seen.jobOnRemoved && !seen.badPos && !seen.outOfRange && !seen.capBust; }
+
+// seeded PRNG for the bot
+function xorshift(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+
+// first valid placement spot for `type` (deterministic scan)
+function firstSpot(sim, type, rot = 0) {
+  for (const t of sim.grid) {
+    if (!t.owned || t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (sim.canPlace(type, x, z, rot)) return [x, z];
+  }
+  return null;
+}
+
+const t0 = performance.now();
+let simCount = 0;
+const sim0 = boot(); simCount++;
+
+// ---- T1 boot sanity ------------------------------------------------------------------------------------
+{
+  const sim = sim0;
+  const rocksIn = [];
+  for (const t of sim.grid) if (t.build && t.type === 'rock') rocksIn.push(t.build.type);
+  const hall = sim.buildings.find(b => b.type === 'hall');
+  const inHall = sim.villagers.filter(v => Math.abs(v.x - hall.x) < 1.5 && Math.abs(v.z - hall.z) < 1.5).length;
+  check('T1.1 world booted: 22x22 tiles, 3 starter buildings, 5 villagers', sim.grid.length === 484 && sim.buildings.length === 3 && sim.villagers.length === 5, { tiles: sim.grid.length, b: sim.buildings.map(b => b.type), pop: sim.villagers.length });
+  check('T1.2 no rock clutter inside starter footprints', rocksIn.length === 0, rocksIn);
+  check('T1.3 no villager spawns inside the hall', inHall === 0, inHall);
+  check('T1.4 starter resources are finite', ['food', 'wood', 'stone'].every(k => Number.isFinite(sim.resources[k])));
+}
+
+// ---- T2 default economy 300 s ---------------------------------------------------------------------------
+{
+  const sim = boot(); simCount++;
+  const w0 = sim.resources.wood, f0 = sim.resources.food;
+  sim.fast(300);
+  check('T2.1 300 s: lumber yard produces wood', sim.resources.wood > w0 + 50, { wood: `${w0} -> ${Math.round(sim.resources.wood)}` });
+  check('T2.2 300 s: farm produces food, never above cap', sim.resources.food > f0 && sim.resources.food <= sim.foodCap() + 1e-6, { food: `${f0.toFixed(1)} -> ${sim.resources.food.toFixed(1)}`, cap: sim.foodCap() });
+
+  // 20 minutes: economy stays finite and non-negative
+  sim.fast(900);
+  const ok = ['food', 'wood', 'stone'].every(k => Number.isFinite(sim.resources[k]) && sim.resources[k] >= 0);
+  check('T2.3 20 min default run stays sustainable and finite', ok && sim.resources.food > 0.0, { food: +sim.resources.food.toFixed(1), wood: sim.resources.wood, removedForest: sim.removedForest.size });
+}
+
+// ---- T3 construction ledger ------------------------------------------------------------------------------
+{
+  const sim = boot(); simCount++;
+  // open a ring of territory so a 2x2 house can sit on tiles that still carry forest, and stop the starter
+  // lumber yard from producing wood during the measurement so the only wood flows are clearing (+) and cost (-)
+  for (const t of sim.grid) if (Math.abs(t.wx) <= 7.5 && Math.abs(t.wz) <= 7.5 && t.type !== 'water') t.owned = true;
+  sim.buildings.find(b => b.type === 'lumber').active = false;
+  let spot = null;
+  for (const t of sim.grid) {
+    if (!t.owned || t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (!sim.canPlace('house', x, z, 0)) continue;
+    const cells = sim.footprintCells('house', x, z, 0);
+    if (cells.filter(c => c.type === 'forest').length >= 1 && cells.every(c => c.type !== 'rock')) { spot = [x, z]; break; }
+  }
+  if (!spot) { console.log('T3 setup: no forest spot found'); }
+  const w0 = sim.resources.wood, rf0 = sim.removedForest.size, cr0 = sim.clearedRock.size;
+  const okPlace = sim.placeBuilding('house', spot[0], spot[1], 0, false);
+  const b = sim.buildings[sim.buildings.length - 1];
+  sim.fast(200);
+  const treesCleared = sim.removedForest.size - rf0, rocksCleared = sim.clearedRock.size - cr0;
+  const expected = w0 + treesCleared * 2 - 25;
+  check('T3.1 house placed on forest tiles completes within 200 s', okPlace && b.progress >= 1 && treesCleared >= 3, { spot, progress: b.progress, obstacles: b.obstacles.length, treesCleared });
+  check('T3.2 wood ledger balances: start + 2 per cleared tree - 25 cost', rocksCleared === 0 && near(sim.resources.wood, expected, 0.001), { observed: sim.resources.wood, expected, treesCleared, rocksCleared });
+  check('T3.3 cleared obstacles are recorded on the building', (b.obstacles || []).length === treesCleared + rocksCleared && b.clearedWood === treesCleared * 2, { clearedWood: b.clearedWood, clearedStone: b.clearedStone });
+}
+
+// ---- T4 demolish / pause / staff ------------------------------------------------------------------------
+{
+  const sim = boot(); simCount++;
+  // place a farm somewhere valid and let it get going
+  const spot = firstSpot(sim, 'farm');
+  sim.resources.wood = 200; sim.resources.stone = 100;
+  sim.placeBuilding('farm', spot[0], spot[1], 0, true);
+  const farm = sim.buildings[sim.buildings.length - 1];
+  sim.fast(90);
+  // buy a real second farm so cost math is non-trivial in T3 only; here test demolish refunds + releases
+  const woodBefore = sim.resources.wood, delBefore = farm.materialsDelivered || 0, prog = farm.progress;
+  sim.inspect(farm); sim.demolish();
+  const gone = !sim.buildings.includes(farm) && farm.removed === true;
+  const stillHired = sim.villagers.filter(v => v.job === farm).length;
+  check('T4.1 demolishing a building removes it and releases every worker', gone && stillHired === 0, { gone, stillHired });
+  // refund: delivered wood returned when incomplete, or 35% cost when complete
+  const refund = sim.resources.wood - woodBefore;
+  const expectRefund = prog >= 1 ? Math.floor(20 * 0.35) : delBefore; // farm costs 20 wood; finished refund = 35%
+  check('T4.2 demolish refund matches rule (unfinished: delivered, finished: 35% of cost)', near(refund, expectRefund, 0.001), { refund, expectRefund, prog });
+  sim.fast(60);
+  check('T4.3 no villager stays stuck in build states after demolish', sim.villagers.every(v => VALID_STATES.has(v.state) && !(v.job && v.job.removed)), sim.villagers.map(v => v.state));
+
+  // pause a productive building with staff -> releases workers
+  const sim2 = boot(); simCount++;
+  sim2.fast(15);
+  const farm2 = sim2.buildings.find(b => b.type === 'farm');
+  farm2.active = false;
+  sim2.fast(1);
+  check('T4.4 deactivating a staffed farm releases its workers immediately', farm2.workers.length === 0 && sim2.villagers.every(v => v.job !== farm2 || v.state === 'idle'), { workers: farm2.workers.length });
+
+  // T4.5 / T4.6 pin the two invariant breaks the fuzz bot found (demolishing an occupied house / a full farm)
+  const sim3 = boot(); simCount++;
+  const hSpot = firstSpot(sim3, 'house');
+  sim3.placeBuilding('house', hSpot[0], hSpot[1], 0, true);
+  const house = sim3.buildings[sim3.buildings.length - 1];
+  sim3.fast(420); // house finishes and settlers move in up to the new cap (5 + 3)
+  const popFull = sim3.villagers.length, capFull = sim3.popCap();
+  sim3.inspect(house); sim3.demolish();
+  check('T4.5 occupied house cannot be demolished (pop would exceed the housing cap)', popFull === capFull && popFull > 5 && sim3.buildings.includes(house) && house.removed !== true && sim3.popCap() === capFull,
+    { pop: popFull, cap: capFull, stillThere: sim3.buildings.includes(house), capAfter: sim3.popCap() });
+
+  const sim4 = boot(); simCount++;
+  const f4 = sim4.buildings.find(b => b.type === 'farm');
+  sim4.fast(300); // farm fills the granary toward the 270 cap
+  const foodBefore = sim4.resources.food, capBefore = sim4.foodCap();
+  sim4.inspect(f4); sim4.demolish();
+  const capAfter = sim4.foodCap();
+  check('T4.6 demolishing a full farm clamps stored food to the smaller granary cap', foodBefore > capAfter && near(sim4.resources.food, capAfter, 0.001),
+    { foodBefore: +foodBefore.toFixed(1), capBefore, capAfter, foodAfter: +sim4.resources.food.toFixed(1) });
+}
+
+// ---- T5 seeded random bot fuzz ----------------------------------------------------------------------------
+{
+  const sim = boot(); simCount++;
+  const rnd = xorshift(0xC0FFEE);
+  const inv = makeInvariantChecker(sim);
+  // give the bot room to act, but never inject illegal values (food must stay within the storage cap —
+  // otherwise the invariant checker would blame the game for a state only the test created)
+  sim.resources.wood = 200; sim.resources.stone = 60; sim.resources.food = sim.foodCap() - 30;
+  const types = ['house', 'farm', 'lumber', 'watch', 'farm', 'house'];
+  let actions = 0, exceptions = 0, lastExc = '';
+  const steps = 60000; // 3000 s of game time at 50 ms
+  try {
+    for (let i = 0; i < steps; i++) {
+      sim.stepWorld(0.05);
+      inv.tick(0.05);
+      if (i % 100 === 0) { // every 5 s: one random legal-ish action
+        const r = rnd();
+        try {
+          if (r < 0.3) {
+            const type = types[Math.floor(rnd() * types.length)];
+            for (let tries = 0; tries < 30; tries++) {
+              const t = sim.grid[Math.floor(rnd() * sim.grid.length)];
+              if (!t || !t.owned || t.type === 'water' || t.build) continue;
+              const x = Math.round(t.wx), z = Math.round(t.wz), rot = Math.floor(rnd() * 4);
+              if (sim.canPlace(type, x, z, rot)) { sim.placeBuilding(type, x, z, rot, false); actions++; break; }
+            }
+          } else if (r < 0.42) { // road
+            const t = sim.grid[Math.floor(rnd() * sim.grid.length)];
+            if (t && t.owned && !t.build && !t.road && sim.resources.wood >= 2) { sim.resources.wood -= 2; t.road = true; actions++; }
+          } else if (r < 0.52) { // expand onto a random adjacent neutral tile
+            const owned = sim.grid.filter(t => t.owned), src = owned[Math.floor(rnd() * owned.length)];
+            const cand = sim.grid.filter(t => !t.owned && t.type !== 'water' && Math.abs(t.x - src.x) + Math.abs(t.z - src.z) === 1);
+            if (cand.length && sim.resources.food >= 15) { const t = cand[Math.floor(rnd() * cand.length)]; t.owned = true; sim.resources.food -= 15; actions++; }
+          } else if (r < 0.62) { // demolish a random non-hall building
+            const cands = sim.buildings.filter(b => b.type !== 'hall');
+            if (cands.length) { const b = cands[Math.floor(rnd() * cands.length)]; sim.inspect(b); sim.demolish(); actions++; }
+          } else if (r < 0.72) { // change staff limit / pause a productive building
+            const cands = sim.buildings.filter(b => b.type === 'farm' || b.type === 'lumber' || b.type === 'watch');
+            if (cands.length) { const b = cands[Math.floor(rnd() * cands.length)]; if (rnd() < 0.5) b.active = !(b.active !== false); else b.staffLimit = Math.floor(rnd() * 4); actions++; }
+          } else if (r < 0.8) { // builder target 0..5
+            sim.builderTarget = Math.floor(rnd() * 6); actions++;
+          } else if (r < 0.9) { // quarry a random rock tile
+            const rocks = sim.grid.filter(t => t.type === 'rock' && !t.build);
+            if (rocks.length) { const t = rocks[Math.floor(rnd() * rocks.length)]; sim.excavations.push({ key: t.z * 22 + t.x, t, progress: 0, workTime: 0, worker: null, stone: 5 }); actions++; }
+          }
+          // else: do nothing this interval
+        } catch (e) { exceptions++; lastExc = String(e && e.stack || e).slice(0, 300); }
+      }
+    }
+  } catch (e) { exceptions++; lastExc = String(e && e.stack || e).slice(0, 300); }
+  check('T5.1 bot fuzz: 3000 s / ' + steps + ' ticks, ' + actions + ' random actions, no exceptions', exceptions === 0, lastExc);
+  check('T5.2 bot fuzz: every invariant held on every tick', clean(inv.seen), inv.seen);
+  check('T5.3 bot fuzz: world still alive at the end (villagers + buildings + finite stock)', sim.villagers.length > 0 && sim.buildings.length >= 1 && ['food', 'wood', 'stone'].every(k => Number.isFinite(sim.resources[k])), { pop: sim.villagers.length, buildings: sim.buildings.length, food: +sim.resources.food.toFixed(1), wood: +sim.resources.wood.toFixed(1) });
+}
+
+// ---- T6 golden scripted run (3 game years) ---------------------------------------------------------------
+function scriptedRun() {
+  const sim = boot();
+  const inv = makeInvariantChecker(sim);
+  const tryPlace = (type, rot, preferForest) => {
+    for (const t of sim.grid) {
+      if (!t.owned || t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (!sim.canPlace(type, x, z, rot)) continue;
+      if (preferForest) {
+        const cells = sim.footprintCells(type, x, z, rot);
+        if (cells.filter(c => c.type === 'forest').length < 1) continue;
+      }
+      if (sim.placeBuilding(type, x, z, rot, false)) return [x, z];
+    }
+    return null;
+  };
+  // year 1: house -> watch tower -> farm -> roads
+  tryPlace('house', 0, true);
+  for (let i = 0; i < 7200; i++) { sim.stepWorld(0.05); inv.tick(0.05); }      // 360 s
+  tryPlace('watch', 0, false);
+  tryPlace('farm', 1, false);
+  for (const t of sim.grid) { if (t.owned && !t.build && !t.road && t.wx > 0.5 && t.wx < 4.6 && Math.abs(t.wz - 2.5) < 2 && sim.resources.wood >= 2) { sim.resources.wood -= 2; t.road = true; } }
+  for (let i = 0; i < 7200; i++) { sim.stepWorld(0.05); inv.tick(0.05); }      // 720 s
+  tryPlace('house', 0, false);
+  tryPlace('lumber', 0, false);
+  sim.raidTimer = 0.05;                                                         // force one raid to exercise combat + banner state
+  for (let i = 0; i < 7200; i++) { sim.stepWorld(0.05); inv.tick(0.05); }      // 1080 s
+  const round = (v, n = 2) => +(+v).toFixed(n);
+  return {
+    invariantsClean: clean(inv.seen), seen: inv.seen,
+    golden: {
+      t: round(sim.gameTime, 1), season: sim.seasonIndex,
+      food: round(sim.resources.food), wood: round(sim.resources.wood), stone: round(sim.resources.stone),
+      pop: sim.villagers.length,
+      buildings: sim.buildings.map(b => `${b.type}:${b.progress >= 1 ? 1 : round(b.progress)}`).sort(),
+      deliveries: { food: round(sim.deliveries.food), wood: round(sim.deliveries.wood), stone: round(sim.deliveries.stone || 0) },
+      removedForest: sim.removedForest.size, clearedRock: sim.clearedRock.size, roads: sim.grid.filter(t => t.road).length,
+      owned: sim.grid.filter(t => t.owned).length,
+      villagerStates: sim.villagers.map(v => v.state).sort(),
+    },
+  };
+}
+{
+  const run = scriptedRun();
+  check('T6.1 scripted 3-year run keeps every invariant', run.invariantsClean, run.seen);
+  const goldenPath = path.join(here, 'golden.json');
+  if (updateGolden || !fs.existsSync(goldenPath)) {
+    fs.writeFileSync(goldenPath, JSON.stringify(run.golden, null, 1));
+    check('T6.2 golden snapshot written (baseline created)', true, run.golden);
+  } else {
+    const golden = JSON.parse(fs.readFileSync(goldenPath, 'utf8'));
+    const diffs = [];
+    for (const k of Object.keys(golden)) {
+      const a = JSON.stringify(golden[k]), b = JSON.stringify(run.golden[k]);
+      if (a !== b) diffs.push(`${k}: golden=${a} now=${b}`);
+    }
+    check('T6.2 scripted 3-year run matches golden.json (deterministic)', diffs.length === 0, diffs.length ? diffs : run.golden);
+  }
+}
+
+// ---- summary ----------------------------------------------------------------------------------------------
+const ms = performance.now() - t0;
+const fails = results.filter(r => !r.ok);
+console.log(`\nCORE SUMMARY: ${results.length - fails.length}/${results.length} passed; booted ${simCount} fresh sims; ${ms.toFixed(0)} ms total`);
+process.exit(fails.length ? 1 : 0);

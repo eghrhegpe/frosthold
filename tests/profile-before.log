@@ -1,0 +1,31 @@
+# Profile of the build right after the bug fixes (79 KB), before instancing / HUD throttling.
+# Captured with tests/profile.py on the same machine / same headless Chromium (SwiftShader), 1280x800.
+# Kept for the before/after table in REPORT.md.
+{
+ "info": {
+  "calls": 691,
+  "triangles": 23474,
+  "points": 0,
+  "lines": 64,
+  "geometries": 208,
+  "textures": 1,
+  "programs": 6
+ },
+ "counts": {
+  "meshes": 703,
+  "instanced": 4,
+  "lines": 6,
+  "groups": 52,
+  "materials": 62,
+  "geometriesUsed": 220,
+  "castShadowObjects": 177
+ },
+ "ms": {
+  "simPerStep": 0.0177,
+  "hudPerCall": 0.002,
+  "renderCall": 1.68,
+  "rafFps": 32.5
+ },
+ "villagers": 7,
+ "buildings": 5
+}

@@ -1,0 +1,85 @@
+"""Capture verification screenshots of the fixed game (desktop + mobile)."""
+import sys, pathlib, json
+from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from harness import serve, launch
+
+HTML = sys.argv[1] if len(sys.argv) > 1 else "frosthold-threejs.html"
+OUT = pathlib.Path(__file__).resolve().parent / "shots"
+OUT.mkdir(exist_ok=True)
+
+httpd, url = serve(HTML)
+with sync_playwright() as pw:
+    # ---------- desktop ----------
+    b, ctx = launch(pw, 1280, 800)
+    page = ctx.new_page()
+    errs = []
+    page.on("pageerror", lambda e: errs.append(str(e)))
+    page.goto(url, wait_until="load", timeout=60000)
+    page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
+    page.evaluate("() => { window.__frost.gameSpeed = 0; }")
+    page.wait_for_timeout(1200)
+    page.screenshot(path=str(OUT / "01-load.png"))
+
+    # start a house and a watch tower, let the economy run 150s, close panel for a clean world shot
+    info = page.evaluate("""() => {
+      const F = window.__frost;
+      F.resources.wood = 200; F.resources.stone = 80;
+      const placed = [];
+      for (const [type, x, z] of [['house', 3, 2], ['watch', -3, -2], ['house', -2, 3]]) {
+        if (F.canPlace(type, x, z, 0)) { F.placeBuilding(type, x, z, 0); placed.push([type, x, z]); }
+      }
+      F.fast(150);
+      return {placed, snap: F.snapshot()};
+    }""")
+    print("placed:", info["placed"])
+    print("after 150s:", {k: round(v, 1) if isinstance(v, float) else v for k, v in info["snap"]["resources"].items()},
+          "pop:", info["snap"]["pop"], "buildings:", [(b["type"], round(b["progress"], 2)) for b in info["snap"]["buildings"]])
+    page.evaluate("() => window.__frost.renderPage()")
+    page.wait_for_timeout(500)
+    page.screenshot(path=str(OUT / "02-overview-after-150s.png"))
+
+    page.click("#pageClose"); page.wait_for_timeout(300)
+    page.screenshot(path=str(OUT / "03-world-clean.png"))
+
+    page.click('[data-page="people"]'); page.wait_for_timeout(400)
+    page.screenshot(path=str(OUT / "04-people.png"))
+
+    # quarry: queue a rock and let one villager work it, then show the land page
+    page.evaluate("""() => {
+      const F = window.__frost;
+      const rocks = F.grid.filter(t => t.type === 'rock');
+      window.__rock = rocks[0] ? [rocks[0].x, rocks[0].z] : null;
+      if (rocks[0]) F.excavations.push({key: rocks[0].z * 22 + rocks[0].x, t: rocks[0], progress: 0, workTime: 0, worker: null, stone: 5});
+      F.fast(8);
+    }""")
+    page.click('[data-page="land"]'); page.wait_for_timeout(400)
+    page.screenshot(path=str(OUT / "05-land-quarry.png"))
+    print("quarry state:", page.evaluate("() => window.__frost.excavations.map(q => ({p: +q.progress.toFixed(2), worker: q.worker ? q.worker.state : null}))"))
+
+    # raid with a tower: show wolves in the world
+    page.click("#pageClose")
+    page.evaluate("() => { const F = window.__frost; F.raidTimer = 1; F.fast(4); }")
+    page.wait_for_timeout(300)
+    page.screenshot(path=str(OUT / "06-raid.png"))
+    print("raid active:", page.evaluate("() => ({raid: !!window.__frost.raid, hp: window.__frost.raid && +window.__frost.raid.hp.toFixed(1), effects: window.__frost.effects.length})"))
+    page.evaluate("() => { const F = window.__frost; F.fast(10); }")
+    print("raid after 10s:", page.evaluate("() => ({raid: !!window.__frost.raid, status: document.getElementById('status').textContent})"))
+    print("desktop errors:", errs)
+    b.close(); ctx.close()
+
+    # ---------- mobile ----------
+    b, ctx = launch(pw, 390, 844)
+    page = ctx.new_page()
+    errs = []
+    page.on("pageerror", lambda e: errs.append(str(e)))
+    page.goto(url, wait_until="load", timeout=60000)
+    page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
+    page.evaluate("() => { window.__frost.gameSpeed = 0; window.__frost.fast(30); }")
+    page.click("#pageClose"); page.wait_for_timeout(600)
+    page.screenshot(path=str(OUT / "07-mobile.png"))
+    # mobile: build bar reachable by horizontal scroll?
+    bar = page.evaluate("""() => { const el = document.getElementById('buildbar'); return {scrollW: el.scrollWidth, clientW: el.clientWidth}; }""")
+    print("mobile buildbar:", bar, "errors:", errs)
+    b.close(); ctx.close()
+httpd.shutdown()

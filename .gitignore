@@ -1,0 +1,7 @@
+# harness 临时目录（每次跑 audit / shots 会重建）
+_serve/
+tests/_serve/
+# 系统杂物
+.DS_Store
+Thumbs.db
+node_modules/
