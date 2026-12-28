@@ -856,6 +856,90 @@ function scriptedRun() {
       edge: { after: a4, food: sim.resources.food, ok: edgeOk } });
 }
 
+// ---- T9.5 hunter lodge: protein + leather, forest adjacency, stops when forest is cleared ------------------
+{
+  const sim = boot(); simCount++;
+  // silence every existing food/wood producer so the hunter lodge is the only delivery source
+  sim.buildings.forEach(b => { if (b.type === 'farm' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false; });
+  if (sim.resources.tools !== undefined) sim.resources.tools = 20; // keep 2.1 yield multiplier at 1 if tools slice is merged
+  sim.raidTimer = 1e9; // no wolf raid stealing food during the measurement window
+  const forestNear = (x, z) => sim.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
+  let noForestSpot = null, placeSpot = null;
+  for (const t of sim.grid) {
+    if (!t.owned || t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    const cells = sim.footprintCells('hunter', x, z, 0);
+    if (!cells.length || cells.some(c => !c || !c.owned || c.type === 'water' || c.build)) continue;
+    if (Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) > 0.42) continue;
+    const n = forestNear(x, z);
+    if (!noForestSpot && n < 3 && sim.canPlace('hunter', x, z, 0) === false) noForestSpot = { x, z, forest: n };
+    if (!placeSpot && n >= 3 && sim.canPlace('hunter', x, z, 0) === true) placeSpot = { x, z, forest: n };
+  }
+  const placedOk = !!placeSpot && sim.placeBuilding('hunter', placeSpot.x, placeSpot.z, 0, true);
+  const hut = sim.buildings[sim.buildings.length - 1];
+  sim.fast(140, 0.05);
+  const built = placedOk && hut.type === 'hunter' && hut.progress >= 1;
+  sim.resources.wood = 0; // no other wood consumer can re-open a producing site during the run
+
+  const awaitDelivery = () => {
+    const dL0 = sim.deliveries.leather, rL0 = sim.resources.leather;
+    let carrySeen = null;
+    for (let i = 0; i < 2400; i++) {
+      const fBefore = sim.resources.food;
+      const ft = sim.resources.foodTypes;
+      const pBefore = ft ? ft.protein : null;
+      sim.stepWorld(0.05);
+      for (const v of sim.villagers) {
+        if (v.job && v.job.type === 'hunter' && v.carry === 'hunter' && v.state === 'return' && v.carryAmount > 0) {
+          carrySeen = { carryAmount: v.carryAmount, carryLeather: v.carryLeather };
+        }
+      }
+      if (sim.deliveries.leather > dL0) {
+        const ftAfter = sim.resources.foodTypes;
+        const sum = ftAfter ? ftAfter.grain + ftAfter.vegetable + ftAfter.protein + ftAfter.fruit : null;
+        return {
+          foodGain: sim.resources.food - fBefore,
+          proteinGain: pBefore != null ? ftAfter.protein - pBefore : null,
+          leatherGain: sim.deliveries.leather - dL0,
+          resLeatherGain: sim.resources.leather - rL0,
+          carrySeen,
+          foodTypesSumOk: ftAfter ? Math.abs(sum - sim.resources.food) < 0.01 : true,
+        };
+      }
+    }
+    return null;
+  };
+
+  // summer: first two deliveries each add ~2.5 food and ~1 leather
+  sim.seasonIndex = 1; sim.seasonTime = 0;
+  const d1 = awaitDelivery();
+  const d2 = awaitDelivery();
+  const nearD = (d) => d && near(d.foodGain, 2.5, 0.1) && near(d.proteinGain ?? 2.5, 2.5, 0.1) && near(d.leatherGain, 1, 0.001) && near(d.resLeatherGain, 1, 0.001) && d.foodTypesSumOk;
+  const summerOk = nearD(d1) && nearD(d2);
+  // winter: no SEASON_YIELD multiplier, carry stays exactly 2.5 food / 1 leather
+  sim.seasonIndex = 3; sim.seasonTime = 0;
+  const dw = awaitDelivery();
+  const winterOk = !!dw && dw.carrySeen && dw.carrySeen.carryAmount === 2.5 && dw.carrySeen.carryLeather === 1 && near(dw.foodGain, 2.5, 0.1) && near(dw.leatherGain, 1, 0.001);
+  // clear every live tree within 4.5 of the lodge -> villagers leave the hunter post and leather stops growing
+  let felled = 0;
+  for (let i = 0; i < sim.treePositions.length; i++) {
+    const p = sim.treePositions[i];
+    if (!sim.removedForest.has(i) && Math.hypot(p.x - hut.x, p.z - hut.z) <= 4.5) {
+      sim.removeTreeInstance(i);
+      const t = sim.grid[p.cell]; if (t) t.type = 'grass';
+      felled++;
+    }
+  }
+  sim.fast(20, 0.05); // walk back any in-flight return + hit the next work check (release)
+  const leatherAtStop = sim.deliveries.leather;
+  const noHunterJobs = sim.villagers.every(v => !v.job || v.job.type !== 'hunter');
+  sim.fast(20, 0.05);
+  const leatherAfter = sim.deliveries.leather;
+  check('T9.5 hunter lodge requires nearby forest, rejects open ground, hauls 2.5 protein + 1 leather in summer and winter, and stops once forest is cleared',
+    !!noForestSpot && placedOk && built && summerOk && winterOk && felled > 0 && noHunterJobs && near(leatherAfter, leatherAtStop, 1e-9),
+    { noForestSpot, placeSpot, built, d1, d2, dw, felled, noHunterJobs, leatherAtStop, leatherAfter, leather: +sim.resources.leather.toFixed(2) });
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);
