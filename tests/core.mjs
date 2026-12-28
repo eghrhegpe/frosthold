@@ -425,6 +425,23 @@ function scriptedRun() {
   }
 }
 
+// ---- T7.1 villager instancing capacity guard (96 rendered slots, overflow simulated not rendered) --------
+{
+  const sim = boot(); simCount++;
+  const n0 = sim.villagers.length;
+  for (let i = 0; i < 120; i++) sim.spawnVillager();
+  const total = sim.villagers.length;
+  const rendered = sim.villagers.filter(v => v.slot >= 0);
+  const hidden = sim.villagers.filter(v => v.slot === -1);
+  const uniqueSlots = new Set(rendered.map(v => v.slot));
+  const countsOk = total === n0 + 120 && rendered.length === 96 && hidden.length === total - 96 && uniqueSlots.size === 96 && rendered.every(v => v.slot < 96);
+  let exc = null;
+  try { sim.fast(5, 0.05); } catch (e) { exc = String(e && e.stack || e).slice(0, 300); }
+  const finitePos = sim.villagers.every(v => Number.isFinite(v.x) && Number.isFinite(v.z));
+  check('T7.1 villager instancing capacity: 96 rendered slots, overflow simulated with slot=-1', countsOk && exc === null && finitePos && sim.villagers.length === total,
+    { n0, total, rendered: rendered.length, hidden: hidden.length, uniqueSlots: uniqueSlots.size, exc, finitePos });
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);
