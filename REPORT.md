@@ -1,12 +1,12 @@
 # 霜林领地 · 3D 即时经营 —— 原型修复报告
 
-修复后的单文件游戏：`frosthold-threejs.html`（85 KB，原附件 69 KB，原始附件 `Downloads\frosthold-threejs.html` 未改动）。
+修复后的单文件游戏：`frosthold-threejs.html`（约 87 KB，原附件 69 KB，原始附件 `Downloads\frosthold-threejs.html` 未改动）。
 
 ## 结论
 
 原始附件是一份"看着完整、其实跑不起来"的原型：**只要时间一走，整个经济就冻结**——村民永远走不到岗位、工地永远停在"清障中"、食物只减不增，10 分钟内从 86 掉到 0。根因是 3 个致命代码缺陷（括号嵌套错误、寻路只取了 x 坐标、工地寻路把远处格子当最近目标）。修掉这 3 个之后，又暴露并补齐了一批"界面写了、逻辑没有"的机制：拆除退款、工地清障入库、人口增长、食物存储上限、哨塔与狼群、采石、存档恢复。
 
-现在：**自动审计 74/74 通过（S1–S13），建筑-地块对齐检查 23/23 通过，真实鼠标点击可完成放置/扩张/采石/铺路，桌面与 390×844 移动端截图均无报错。** 第二轮（第七、八节）补齐了 P0 玩法承诺（道路真实提速、季节真实影响产量、狼群常驻警示条、种子随机）并把渲染从 691 draw calls 压到 131。第三轮（第九、十节）补了无浏览器的 Node 核心回归 `tests/core.mjs`（22/22，约 9 秒），它当场抓出 2 个拆除操作破坏资源/人口上限的真实缺陷并已修复。
+现在：**自动审计 74/74 通过（S1–S13），建筑-地块对齐检查 23/23 通过，真实鼠标点击可完成放置/扩张/采石/铺路，桌面与 390×844 移动端截图均无报错。** 第二轮（第七、八节）补齐了 P0 玩法承诺（道路真实提速、季节真实影响产量、狼群常驻警示条、种子随机）并把渲染从 691 draw calls 压到 131。第三轮（第九、十节）补了无浏览器的 Node 核心回归 `tests/core.mjs`（当时 22 项，现 24 项，约 9 秒），它当场抓出 2 个拆除操作破坏资源/人口上限的真实缺陷并已修复。第四轮（第十五节）把村民部件改为实例化渲染：draw calls 不再随人口增长（7 人 136 → 30 人 365，改后恒定为 82），并补上季节产量回归；当前 `core.mjs` **24/24**、审计 **74/74**、对齐 **23/23**。
 
 ## 怎么运行
 
@@ -15,7 +15,7 @@
 
 ```powershell
 cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
-node tests\core.mjs                                  # 22 项核心回归（约 9 秒）——写逻辑后先跑这个
+node tests\core.mjs                                  # 24 项核心回归（约 9 秒）——写逻辑后先跑这个
 node tests\core.mjs --update-golden                  # 仅当你有意改了数值/平衡，才重写 tests\golden.json
 ```
 
@@ -127,7 +127,7 @@ cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
 | `tests\baseline.html`、`tests\baseline-shot.png` | 原始附件副本与基线截图，仅作对照 |
 | `tests\audit-fixed.log` | 修复版最新一次完整审计输出（74/74） |
 | `tests\profile-before.log` / `tests\profile-after.log` | 优化前 / 优化后的性能画像原始输出 |
-| `tests\core.mjs` | **新增**：Node `vm` 直接跑 `frosthold-threejs.html` 里的真实 module（去 import、stub THREE/DOM），22 项核心回归，约 9 秒 |
+| `tests\core.mjs` | **新增**：Node `vm` 直接跑 `frosthold-threejs.html` 里的真实 module（去 import、stub THREE/DOM），24 项核心回归，约 9 秒 |
 | `tests\golden.json` | **新增**：T6 三年脚本局的确定性快照基线（食物/木材/石料/人口/建筑/交付累计/村民状态） |
 
 ## 七、第二轮：P0 玩法（承诺即兑现）
@@ -179,7 +179,7 @@ cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
 
 **能这么干的前提，是上一轮把模拟和表现拆开了**：`stepWorld` 不碰 DOM、不碰 Three 对象（HUD 10 Hz、阴影 4 Hz 都在渲染循环里），所以 Node 里算出来的数值和浏览器里是同一份。
 
-### 为什么是"最小"：22 项检查覆盖什么
+### 为什么是"最小"：24 项检查覆盖什么
 
 T0.1 是 `core.mjs` 的第一条检查——构建产物 `frosthold-threejs.html` 必须与 `src/*.js` 当前内容一致（改了 `src` 忘了 `node build.mjs` 会直接失败）。
 
@@ -187,7 +187,7 @@ T0.1 是 `core.mjs` 的第一条检查——构建产物 `frosthold-threejs.html
 |---|---|---|---|
 | T0 构建一致性 | 1 | T0.1：构建产物 `frosthold-threejs.html` 与 `src/*.js` 当前内容一致 | `node build.mjs --check`，防止改了源码忘构建 |
 | T1 启动健全性 | 4 | 22×22 世界、3 个初始建筑、5 村民；初始占地无岩石；村民不刷在议事厅里；资源有限 | 启动类冒烟基本可省 |
-| T2 默认经济 | 3 | 300 s 伐木 +96 木；农田产粮且不超上限 270；20 分钟默认挂机资源不枯竭、无 NaN | 挂机/经济回归可省 |
+| T2 默认经济 | 5 | 300 s 伐木 +96 木；农田产粮且不超上限 270；20 分钟默认挂机资源不枯竭、无 NaN；季节产量回归（同一农场夏季收获 7.8 / 冬季 1.8） | 挂机/经济回归可省 |
 | T3 建造账本 | 3 | 在森林格上建民居：清障 3 棵树 = +6 木、成本 −25、`obstacles/clearedWood` 记在建筑上，账目分毫不差 | 这条最容易回归，浏览器里慢且难查 |
 | T4 拆除 / 暂停 / 岗位 | 6 | 拆除释放全部工人；退款规则（未完工退已交付，完工退 35% 成本）；无僵尸状态；暂停农场立刻放人；**占满的民居禁止拆除**；**拆农场时存粮压回新上限** | 不变量级别，浏览器 UI 测不到 |
 | T5 随机机器人模糊测试 | 3 | 固定种子 3000 s / 60000 tick，每 5 秒做一次随机合法操作（放置/铺路/扩张/拆除/调岗/改目标/采石），**每个 tick 检查 6 条不变量**：交付后资源不下降、村民状态合法、不在行进中的村民不滞留、不给已拆建筑干活、坐标不越界、人口/食物不超上限 | 覆盖度最高，靠人写用例写不全 |
@@ -322,3 +322,47 @@ Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "…\new-chat-22\_wo
 - 三个任务同时启动，总墙钟 ≈ 75 s（最慢的 B 决定），A、C 在 42 s 就交卷；文件互不相交，**三次 merge 零冲突**。
 - 合并后主仓统一 `node build.mjs` 重建 html，提交里不再出现 html；`node tests\core.mjs` **22/22**（8.4 s）、`tests\audit.py` **74/74**（S1–S13，S13 的 4 项真实浏览器检查全过）、`tests\check_align.py` **23/23**、`build --check` OK。
 - 本轮把"低粮预警"补成端到端闭环：`35-hud.js` 打标记（第一轮子代理）→ `template.html` 变红（第一轮子代理）→ 总览页警示条（本轮 A）→ `audit.py` S13 浏览器守住（本轮 B）→ README 记录（本轮 C）。
+
+## 十五、第三轮并发：村民实例化 + 画像探针 + 季节回归
+
+### 三个 CLI 子代理并行（写入范围互不相交）
+
+| 子代理 | 分支 / worktree | 写入范围 | 任务 | 结果 |
+|---|---|---|---|---|
+| A | `exp/villager-instancing` | `src/20-villagers.js`、`src/45-villager-ai.js`（+2 行） | 村民部件改为共享 `InstancedMesh`：17 个实例批（外衣 5 色各一批 + 头/兜帽/背包/双腿/双臂/工具柄/刃/3 种货物），容量 96，超限村民 `slot=-1` 只模拟不渲染；每村民保留一个**不进场景**的姿态 rig，沿用原动画代码算 `matrixWorld` 后拷进实例槽位 | 成功：`a075062`，+48/−19 行 |
+| B | `exp/profile-villagers` | `tests/profile.py` | 新增村民 draw-call 探针：默认 7 人 → 连续 `spawnVillager()` 到 30 人，各测一次 `renderer.info.render.calls` 与 `stepWorld` 耗时 | 成功：`65ff8dd` |
+| C | `exp/core-season` | `tests/core.mjs` | 新增 T2.4 / T2.5：同一农田在夏季收获 7.8、冬季收获 1.8，锁住 `SEASON_YIELD` 真实生效 | 成功：`13e522e`，core 22→24 项 |
+
+- 耗时差异：B、C 用默认 Flash low effort 各约 1 分钟；A 用 `person-deepseek-v4-pro-ga` + medium，约 17 分钟——前 7 分钟只思考不落盘（worktree 零改动），随后连续完成编辑、构建、三套测试并提交。慢但一次过，且改动质量高（见下）。
+- 合并零冲突（三者的文件与 main 上彼此都不相交）；合并后主仓 `node build.mjs` 重建 html。
+
+### 性能数字（合并后的 main 实测）
+
+| 指标 | 改前（7 村民 / 30 村民） | 改后（7 村民 / 30 村民） |
+|---|---|---|
+| `renderer.info.render.calls` | 136 / 365（每加 1 人 +10.4） | **82 / 82（每加 1 人 +0.0）** |
+| 三角面 | 24,140 / 39,664 | 28,508 / 58,684（几何本身仍随人口增长，属预期） |
+| `stepWorld` 每步 | 0.0175 / 0.075 ms | 0.0575 / 0.205 ms（每步多算一次 `updateMatrixWorld` + 写实例矩阵；30 人 0.2 ms 仍远低于 16 ms 帧预算） |
+| 默认局总 draw calls（profile 首页） | 131 → 136 | **82** |
+
+命中用户要求"专卡显卡"：CPU 侧每步 < 0.25 ms，GPU 侧指令提交数不再随人口增长（恒定 82 draw calls），增长只剩顶点数。
+
+### 合并后全量验证
+
+| 项 | 结果 |
+|---|---|
+| `node build.mjs` | 11 modules，89,435 bytes |
+| `node tests\core.mjs` | **24/24** passed（10.6 s） |
+| `tests\audit.py` | **74/74** passed（S1–S13） |
+| `tests\check_align.py` | **23 ok, 0 bad**，pageerrors `[]` |
+| `tests\profile.py` | draw-call 探针 7v 82 / 30v 82；step 探针 0.0575 → 0.205 ms；pageerrors `[]` |
+| `tests\shots.py` + 人工看图 | 7 张截图重生成；逐一查看 `01-load`、`02-overview-after-150s`、`04-people`：议事厅前村民的兜帽/外衣/四肢/工具均正常显示，无缺件、无错位 |
+
+### 文档同步
+
+- `README.md` 与 `REPORT.md` 中 `tests/core.mjs` 计数 22/22 → **24/24**；覆盖表 T2 由 3 项改为 5 项并补季节产量说明。
+
+### 已知限制 / 下一步可做
+
+- 村民实例缓冲容量 96：超限村民仍参与模拟但不渲染（不影响数值，纯属极端人口下的保护）。
+- `stepVillagers` 每帧对每个村民调用 `updateMatrixWorld(true)`；若以后人口上百，可只更新有变化的部件或改为直接手算矩阵而不建 Object3D 层级。30 人实测 0.2 ms/step，目前不必动。

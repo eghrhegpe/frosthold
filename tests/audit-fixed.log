@@ -12,7 +12,7 @@ PASS S1.6 owned plaza contains no forest/rock tiles
   resources: {'food': 86.0, 'wood': 72, 'stone': 28} -> {'food': 269.1, 'wood': 168, 'stone': 28}
   villagers: [('working', 'farm', None), ('idle', None, None), ('working', 'farm', None), ('idle', None, None), ('idle', None, None)]
 PASS S2.1 wood increased over 300s (lumber works) | 72->168
-PASS S2.2 food not collapsing (farm works) | 85.98200000000003->269.1
+PASS S2.2 food not collapsing (farm works) | 85.97300000000004->269.1
 PASS S2.3 no NaN resources
 PASS S2.4 idle villagers only when no post is open | idle=3 openPosts=0
 PASS S2.4b at least 2 villagers are occupied (farm staffed) | {'working': 2, 'idle': 3}
@@ -40,9 +40,9 @@ PASS S3.8 no page errors
   after demolish states: [('idle', None, None), ('working', 'lumber', None), ('idle', None, None), ('working', 'lumber', None), ('idle', None, None)]
 PASS S4.1 no villager keeps a demolished building as job
 PASS S4.2 demolished farm produces no more food | food 103.37 -> 99.77
-  site demolish: {'before': 10, 'after': 8, 'woodBefore': 119, 'woodAfter': 139, 'delivered': 10, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
-PASS S4.3 demolishing a construction site removes mesh AND site marker | {'before': 10, 'after': 8, 'woodBefore': 119, 'woodAfter': 139, 'delivered': 10, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
-PASS S4.4 wood delivered to an unfinished site is refunded (no phantom spend) | {'before': 10, 'after': 8, 'woodBefore': 119, 'woodAfter': 139, 'delivered': 10, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
+  site demolish: {'before': 22, 'after': 20, 'woodBefore': 119, 'woodAfter': 139, 'delivered': 10, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
+PASS S4.3 demolishing a construction site removes mesh AND site marker | {'before': 22, 'after': 20, 'woodBefore': 119, 'woodAfter': 139, 'delivered': 10, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
+PASS S4.4 wood delivered to an unfinished site is refunded (no phantom spend) | {'before': 22, 'after': 20, 'woodBefore': 119, 'woodAfter': 139, 'delivered': 10, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
 PASS S4.5 no zombie construction: houses list keeps no phantom progress | [('hall', 1, 0, 0), ('lumber', 1, 0, 0)]
 PASS S4.6 no villager stuck in build states after site demolish
 PASS S4.7 no page errors
@@ -96,11 +96,11 @@ PASS S10.4 no page errors
 === S11 territory tools via real UI clicks (expand / quarry / road) ===
   expand candidates: [(14, 6, 'rock', 798, 375), (6, 9, 'rock', 565, 339), (7, 6, 'grass', 636, 314), (8, 6, 'grass', 658, 322)]
 PASS S11.1 found an adjacent neutral tile to expand onto | 32
-PASS S11.2 click expands territory and costs 15 food | ({'owned': True, 'food': 70.95950000000006, 'mode': 'expand'}, 85.95950000000006)
+PASS S11.2 click expands territory and costs 15 food | ({'owned': True, 'food': 70.94150000000009, 'mode': 'expand'}, 85.94150000000009)
   rock candidates on screen: [(5, 0, 683, 243), (13, 0, 852, 298), (17, 0, 949, 329), (19, 0, 1002, 346)]
 PASS S11.3 found a rock outcrop on screen to quarry | 24
 PASS S11.4 quarry click queues an excavation on the rock tile | ({'stone': 28, 'ex': 0}, {'stone': 28, 'ex': 1, 'type': 'rock'})
-PASS S11.5 rock gets quarried and +5 stone reaches the stockpile | ({'stone': 28, 'ex': 0}, {'stone': 33, 'ex': 0, 'type': 'grass', 'states': ['working', 'return', 'working', 'working', 'idle']})
+PASS S11.5 rock gets quarried and +5 stone reaches the stockpile | ({'stone': 28, 'ex': 0}, {'stone': 33, 'ex': 0, 'type': 'grass', 'states': ['working', 'idle', 'working', 'working', 'toWork']})
   road candidates: 45
 PASS S11.6 road click paves the tile for 2 wood | ({'road': True, 'wood': 134}, 136)
 PASS S11.7 no page errors
@@ -118,8 +118,8 @@ PASS S12.5 raid banner hides once the raid is gone | {'show': False, 'display': 
 PASS S12.6 no page errors
 
 === S13 low-food warning: #food[data-low] toggles with resources.food < 20 ===
-  default HUD: {'food': 85.98200000000003, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
-PASS S13.1 default start has no data-low and is not red | {'food': 85.98200000000003, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
+  default HUD: {'food': 85.98650000000002, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
+PASS S13.1 default start has no data-low and is not red | {'food': 85.98650000000002, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
   food=10 HUD: {'food': 10, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '10'}
 PASS S13.2 food=10 sets dataset.low='1' and red color | {'food': 10, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '10'}
   food=120 HUD: {'food': 120, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '120'}
