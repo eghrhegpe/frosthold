@@ -44,14 +44,16 @@ button:active{transform:translateY(1px) scale(.98)}button.primary{background:lin
 #raidAlert{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:30;display:none;padding:6px 14px;border-radius:8px 8px 8px 2px;background:linear-gradient(180deg,#7c3327,#4a1b14);border:1px solid #ffb08a;color:#ffe6d2;font-size:13px;font-weight:800;letter-spacing:.04em;box-shadow:0 4px 16px #0007;white-space:nowrap;pointer-events:none}
 #raidAlert.show{display:block}
 #hint{background:#1b302ceF;border-color:#d7bd7755;color:#f0e4c8}
-@media(max-width:520px){#pagePanel{width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 250px)}.resources{gap:7px;padding:8px 7px}.resources span{font-size:12px}.brand{min-width:94px;padding:8px}.brand strong{font-size:16px}.season{min-width:65px;padding:8px 6px}#navPages button{font-size:10px}#raidAlert{top:72px;font-size:11px;padding:5px 10px}}
+@media(max-width:520px){#pagePanel{width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 250px)}.resources{gap:4px;padding:8px 5px}.resources span{font-size:12px}.brand{min-width:94px;padding:8px}.brand strong{font-size:16px}.season{min-width:65px;padding:8px 6px}#navPages button{font-size:10px}#raidAlert{top:72px;font-size:11px;padding:5px 10px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 #food{transition:color .25s,text-shadow .25s}
 #food[data-low="1"]{color:#ff6b5e;text-shadow:0 0 8px rgba(255,80,60,.6)}
+#firewood{transition:color .25s,text-shadow .25s}
+body[data-firewood-low="1"] #firewood{color:#ff6b5e;text-shadow:0 0 8px rgba(255,80,60,.6)}
 </style>
 </head>
 <body><div id="game"></div><div id="loading">正在生成霜林聚落…</div>
-<div id="top"><div class="brand"><strong>霜林领地</strong><small>北境 · 聚落纪元</small></div><div class="resources"><span>🍖 <b id="food">86</b><i>食物</i></span><span>🪵 <b id="wood">72</b><i>木材</i></span><span>🪨 <b id="stone">28</b><i>石料</i></span><span>👥 <b id="pop">5/8</b><i>人口</i></span></div><div class="season"><b id="season">春 · 第1年</b><small id="clock">清晨</small></div></div>
+<div id="top"><div class="brand"><strong>霜林领地</strong><small>北境 · 聚落纪元</small></div><div class="resources"><span>🍖 <b id="food">86</b><i>食物</i></span><span>🪵 <b id="wood">72</b><i>木材</i></span><span>🪨 <b id="stone">28</b><i>石料</i></span><span>🔥 <b id="firewood">30</b><i>木柴</i></span><span>👥 <b id="pop">5/8</b><i>人口</i></span></div><div class="season"><b id="season">春 · 第1年</b><small id="clock">清晨</small></div></div>
 <div id="raidAlert" role="status" aria-live="polite"></div>
 
 <div id="navPages">
@@ -60,5 +62,5 @@ button:active{transform:translateY(1px) scale(.98)}button.primary{background:lin
 <section id="pagePanel" class="open"><div class="pageHead"><strong id="pageTitle">聚落总览</strong><button id="pageClose">收起 ×</button></div><div id="pageContent"></div></section>
 <div id="hint">单指拖动旋转 · 双指缩放 · 点击地面选中</div>
 <div id="inspect" class="panel"><div class="inspectrow"><strong id="inspectTitle">建筑</strong><button id="closeInspect">关闭</button></div><div id="inspectText" style="font-size:12px;color:var(--muted);margin:5px 0 8px">状态</div><div class="inspectrow"><button id="rotateInspect">旋转建筑 ↻</button><button id="demolish">拆除</button></div></div>
-<div id="bottom"><div id="status">拖动镜头观察聚落。选择建筑后，在绿色预览位置点击即可放置。</div><div class="panel"><div class="toolbar" id="buildbar"><button data-build="select" class="active">✋ 观察</button><button data-build="house">⌂ 民居 · 25木</button><button data-build="farm">🌾 农田 · 20木</button><button data-build="lumber">🪓 伐木场 · 30木</button><button data-build="watch">🛡 哨塔 · 35木10石</button><button data-build="quarry">⛏ 采石</button><button data-build="road">▰ 道路 · 2木</button><button data-build="expand">⚑ 扩张 · 15食物</button><button id="rotate">↻ 旋转</button><button id="speed">▶ ×1</button><button id="reset">重置存档</button></div></div></div>
+<div id="bottom"><div id="status">拖动镜头观察聚落。选择建筑后，在绿色预览位置点击即可放置。</div><div class="panel"><div class="toolbar" id="buildbar"><button data-build="select" class="active">✋ 观察</button><button data-build="house">⌂ 民居 · 25木</button><button data-build="farm">🌾 农田 · 20木</button><button data-build="lumber">🪓 伐木场 · 30木</button><button data-build="woodcutter">🔥 劈柴场 · 15木</button><button data-build="watch">🛡 哨塔 · 35木10石</button><button data-build="quarry">⛏ 采石</button><button data-build="road">▰ 道路 · 2木</button><button data-build="expand">⚑ 扩张 · 15食物</button><button id="rotate">↻ 旋转</button><button id="speed">▶ ×1</button><button id="reset">重置存档</button></div></div></div>
 <script type="module">/*__FROSTHOLD_MODULE__*/</script></body></html>
