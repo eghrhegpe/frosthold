@@ -537,6 +537,160 @@ function scriptedRun() {
     { noForestSpot, placeSpot, built, foodBefore, foodAfter, winterCarry, winterDelivered: +winterDelivered.toFixed(2), felled, noGatherJobs });
 }
 
+// ---- T9.1 ore -> tool chain: mine rock adjacency / deactivation + blacksmith 2 ore + 1 wood -> 1 tool ----
+{
+  const sim = boot(); simCount++;
+  // 1) mine rejected on owned ground with no rock within 2.0 (initial plaza has no rocks)
+  const noRockSpot = (() => {
+    for (const t of sim.grid) {
+      if (!t.owned || t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (sim.grid.some(c => c.type === 'rock' && Math.hypot(c.wx - x, c.wz - z) <= 2.0)) continue;
+      const cells = sim.footprintCells('mine', x, z, 0);
+      if (cells.length && cells.every(c => c && c.owned && c.type !== 'water' && !c.build)
+        && Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) <= 0.42) return [x, z];
+    }
+    return null;
+  })();
+  const rejectedFar = !!noRockSpot && sim.canPlace('mine', noRockSpot[0], noRockSpot[1], 0) === false;
+
+  // silence other producers so ore can only come from the mine
+  sim.buildings.forEach(b => { if (b.type === 'farm' || b.type === 'lumber' || b.type === 'woodcutter' || b.type === 'gather') b.active = false; });
+  // claim the map so a valid footprint near a rock exists; keep the rock out of the footprint so it is not cleared
+  for (const t of sim.grid) if (t.type !== 'water') t.owned = true;
+  let spot = null;
+  for (let x = -9; x <= 9 && !spot; x++) for (let z = -9; z <= 9 && !spot; z++) {
+    if (!sim.canPlace('mine', x, z, 0)) continue;
+    const cells = sim.footprintCells('mine', x, z, 0);
+    if (cells.some(c => c.type === 'rock')) continue;
+    spot = [x, z];
+  }
+  const nearOk = !!spot && sim.canPlace('mine', spot[0], spot[1], 0) === true;
+  const placedMine = !!spot && sim.placeBuilding('mine', spot[0], spot[1], 0, true);
+  const mine = sim.buildings[sim.buildings.length - 1];
+  sim.fast(220);
+  const mineBuilt = placedMine && mine.type === 'mine' && mine.progress >= 1;
+  const ore0 = sim.resources.ore, delOre0 = sim.deliveries.ore;
+  sim.fast(120);
+  const oreGain = sim.resources.ore - ore0, delOreGain = sim.deliveries.ore - delOre0;
+  const mineDelivered = oreGain > 0 && delOreGain > 0 && near(oreGain, delOreGain, 1e-6);
+
+  // clear every rock within 2.0 of the mine -> miner releases and nobody keeps a mine job
+  let cleared = 0;
+  for (const t of sim.grid) if (t.type === 'rock' && Math.hypot(t.wx - mine.x, t.wz - mine.z) <= 2.0) { t.type = 'grass'; cleared++; }
+  sim.fast(60);
+  const noMineJobs = sim.villagers.every(v => !v.job || v.job.type !== 'mine');
+
+  // 2) blacksmith: 2 ore + 1 wood -> 1 tool, tools cap 30
+  sim.buildings.forEach(b => { b.active = false; });
+  const bsSpot = firstSpot(sim, 'blacksmith');
+  const placedBs = !!bsSpot && sim.placeBuilding('blacksmith', bsSpot[0], bsSpot[1], 0, true);
+  const bs = sim.buildings[sim.buildings.length - 1];
+  let builtTicks = 0;
+  while (placedBs && bs.progress < 1 && builtTicks < 8000) { sim.stepWorld(0.05); builtTicks++; }
+  const bsBuilt = placedBs && bs.type === 'blacksmith' && bs.progress >= 1;
+  const base = { ore: 10, wood: 100, tools: 20 };
+  if (bsBuilt) {
+    sim.resources.ore = base.ore; sim.resources.wood = base.wood; sim.resources.tools = base.tools; sim.resources.toolWear = 0;
+  }
+  const baseDelTools = sim.deliveries.tools;
+  let first = null, second = null;
+  for (let i = 0; i < 8000 && bsBuilt; i++) {
+    sim.stepWorld(0.05);
+    const d = sim.deliveries.tools;
+    if (!first && d >= baseDelTools + 1) first = { ore: sim.resources.ore, wood: sim.resources.wood, tools: sim.resources.tools, d };
+    else if (first && d >= first.d + 1) { second = { ore: sim.resources.ore, wood: sim.resources.wood, tools: sim.resources.tools, d }; break; }
+  }
+  const dOre = second ? second.ore - base.ore : null;
+  const dWood = second ? second.wood - base.wood : null;
+  const dTools = second ? second.tools - base.tools : null;
+  // with tools=30 the blacksmith must idle without consuming inputs or producing tools
+  let capOk = false, capDetail = null;
+  if (second) {
+    sim.resources.tools = 30; sim.resources.ore = 10; sim.resources.wood = 100;
+    const delBefore = sim.deliveries.tools;
+    sim.fast(20);
+    capDetail = { tools: sim.resources.tools, ore: sim.resources.ore, wood: sim.resources.wood, delDelta: sim.deliveries.tools - delBefore };
+    capOk = capDetail.tools === 30 && capDetail.ore === 10 && capDetail.wood === 100 && capDetail.delDelta === 0;
+  }
+  check('T9.1 mine requires rock (reject open ground, accept near rock), hauls ore, stops when rock cleared; blacksmith turns 2 ore + 1 wood into 1 tool and caps at 30',
+    rejectedFar && nearOk && placedMine && mineBuilt && mineDelivered && cleared > 0 && noMineJobs
+    && placedBs && bsBuilt && !!first && !!second && first.ore === 8 && first.wood === 99 && first.tools === 21
+    && dOre === -4 && dWood === -2 && dTools === 2 && capOk,
+    { noRockSpot, rejectedFar, nearOk, spot, placedMine, mineBuilt, oreGain: +oreGain.toFixed(2), delOreGain: +delOreGain.toFixed(2),
+      cleared, noMineJobs, bsSpot, placedBs, bsBuilt, first, second, dOre, dWood, dTools, capDetail });
+}
+
+// ---- T9.2 tool multiplier (0.65 without tools) + 1 tool wear per 40 production cycles -------------------
+{
+  const sim = boot(); simCount++;
+  sim.buildings.forEach(b => { if (b.type === 'farm' || b.type === 'lumber' || b.type === 'woodcutter' || b.type === 'gather') b.active = false; });
+  const forestNear = (x, z) => sim.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
+  let spot = null;
+  for (const t of sim.grid) {
+    if (!t.owned || t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (forestNear(x, z) >= 3 && sim.canPlace('gather', x, z, 0)) { spot = [x, z]; break; }
+  }
+  let built = false;
+  if (spot) {
+    sim.placeBuilding('gather', spot[0], spot[1], 0, true);
+    const hut = sim.buildings[sim.buildings.length - 1];
+    let ticks = 0;
+    while (hut.progress < 1 && ticks < 8000) { sim.stepWorld(0.05); ticks++; }
+    built = hut.progress >= 1;
+  }
+  const stepToGatherReturn = (maxTicks = 4000) => {
+    for (let i = 0; i < maxTicks; i++) {
+      sim.stepWorld(0.05);
+      for (const v of sim.villagers) {
+        if (v.job && v.job.type === 'gather' && v.carry === 'food' && v.state === 'return' && v.carryAmount > 0) return v.carryAmount;
+      }
+    }
+    return null;
+  };
+  const stepToFoodDelivery = (maxTicks = 4000) => {
+    const base = sim.deliveries.food;
+    for (let i = 0; i < maxTicks; i++) { sim.stepWorld(0.05); if (sim.deliveries.food > base + 1e-9) return true; }
+    return false;
+  };
+  const stepDeliveries = (n, maxTicks = 30000) => {
+    let base = sim.deliveries.food, count = 0;
+    for (let i = 0; i < maxTicks && count < n; i++) {
+      sim.stepWorld(0.05);
+      const d = sim.deliveries.food;
+      if (d > base + 1e-9) { count++; base = d; }
+    }
+    return count;
+  };
+  // tools=0 -> gather carries 3 * 0.65 = 1.95; tools=1 -> carries 3
+  if (built) { sim.resources.tools = 0; sim.resources.toolWear = 0; sim.resources.food = 0; }
+  const carryNoTools = built ? stepToGatherReturn() : null;
+  const noToolsDelivered = built ? stepToFoodDelivery() : false;
+  if (built) { sim.resources.tools = 1; sim.resources.toolWear = 0; }
+  const carryWithTool = built ? stepToGatherReturn() : null;
+  const withToolDelivered = built ? stepToFoodDelivery() : false;
+  // clean baseline at the delivery tick (worker idle): tools=1, toolWear=0
+  if (built) { sim.resources.tools = 1; sim.resources.toolWear = 0; sim.resources.food = 0; }
+  const c40a = built ? stepDeliveries(40) : 0;
+  const after40a = { tools: sim.resources.tools, toolWear: sim.resources.toolWear };
+  if (built) sim.resources.food = 0;
+  const c40b = built ? stepDeliveries(40) : 0;
+  const after40b = { tools: sim.resources.tools, toolWear: sim.resources.toolWear };
+  // tools=20 -> 40 cycles -> 19
+  if (built) { sim.resources.tools = 20; sim.resources.toolWear = 0; sim.resources.food = 0; }
+  const c40c = built ? stepDeliveries(40) : 0;
+  const after40c = { tools: sim.resources.tools, toolWear: sim.resources.toolWear };
+  check('T9.2 no tools -> gather yields 3*0.65=1.95; with tools -> 3; 40 cycles wear 1 tool (1->0), then no further wear at 0; 20->19 after 40 cycles',
+    built && carryNoTools !== null && near(carryNoTools, 1.95, 0.01) && noToolsDelivered
+    && carryWithTool !== null && near(carryWithTool, 3, 0.01) && withToolDelivered
+    && c40a === 40 && after40a.tools === 0 && after40a.toolWear === 0
+    && c40b === 40 && after40b.tools === 0 && after40b.toolWear === 0
+    && c40c === 40 && after40c.tools === 19 && after40c.toolWear === 0,
+    { spot, built, carryNoTools, carryWithTool, noToolsDelivered, withToolDelivered,
+      c40a, after40a, c40b, after40b, c40c, after40c });
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);
