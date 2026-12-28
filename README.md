@@ -1,7 +1,7 @@
 # 霜林领地 · Frosthold（Three.js 单文件 3D 即时经营原型）
 
 一款可直接双击运行的 3D 经营小游戏：村民伐木、采石、种田、修路、扩张领地、防狼群突袭。
-当前状态：单文件可双击运行；自动审计 **74/74**（S1–S13）、建筑对齐 **23/23**、Node 核心回归 **24/24**。
+当前状态：单文件可双击运行；自动审计 **77/77**（S1–S14）、建筑对齐 **23/23**、Node 核心回归 **25/25**。
 
 ## 怎么玩
 
@@ -15,8 +15,8 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 | 命令 | 内容 | 耗时 |
 |---|---|---|
-| `node tests\core.mjs` | Node 核心回归 24 项（含 T0.1 构建一致性、经济、拆除、fuzz、金快照） | 约 9 秒 |
-| `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计 74 项（S1–S13，真实点击 + 截图 + 控制台零报错） | 约 45 秒 |
+| `node tests\core.mjs` | Node 核心回归 25 项（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、村民实例容量保护） | 约 9 秒 |
+| `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计 77 项（S1–S14，真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量） | 约 45 秒 |
 | `python tests\check_align.py frosthold-threejs.html` | 建筑网格对齐 23 项（网格中心 vs 占地格质心） | 约 15 秒 |
 | `python tests\profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时 | 约 10 秒 |
 | `node build.mjs --check` | 只检查磁盘上的 html 是否与当前 `src/` 一致（不写盘） | 瞬间 |
@@ -58,7 +58,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 2. **真机 GPU 性能未验证**：只在 headless SwiftShader 下跑过，不代表真实帧率；可在真实浏览器控制台看 `document.body.dataset.fps`。
 3. **金快照对数值敏感**：任何数值/平衡改动都会让 T6.2 变红，先看 diff 是否符合预期，再决定是否更新基线。
 
-## 多子代理并行（low 模式）约定
+## low 模式子代理补充约定（扩展上一节）
 
 ### 1. 模型与成本
 
