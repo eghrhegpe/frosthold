@@ -57,6 +57,20 @@ with sync_playwright() as pw:
     page.screenshot(path=str(OUT / "05-land-quarry.png"))
     print("quarry state:", page.evaluate("() => window.__frost.excavations.map(q => ({p: +q.progress.toFixed(2), worker: q.worker ? q.worker.state : null}))"))
 
+    # build page: construction and production management
+    page.click('[data-page="build"]'); page.wait_for_timeout(400)
+    page.screenshot(path=str(OUT / "08-build-page.png"))
+    print("build page:", page.evaluate("""() => {
+      const c = document.getElementById('pageContent');
+      const t = c ? c.innerText : '';
+      const i = t.indexOf('生产建筑管理');
+      return {
+        title: document.getElementById('pageTitle').textContent,
+        listCards: document.querySelectorAll('#pageContent .listCard').length,
+        section: i >= 0 ? t.slice(i).split('\\n')[0] : null,
+      };
+    }"""))
+
     # raid with a tower: show wolves in the world
     page.click("#pageClose")
     page.evaluate("() => { const F = window.__frost; F.raidTimer = 1; F.fast(4); }")
