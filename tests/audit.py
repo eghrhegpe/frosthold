@@ -471,11 +471,30 @@ def scenario_lowfood(pw, url):
     check("S13.4 no page errors", len(errs) == 0, errs[:3])
     b.close(); ctx.close()
 
+def scenario_drawcalls(pw, url):
+    print("\n=== S14 villager instancing: draw calls stay flat as population grows ===")
+    b, ctx = launch(pw)
+    page, errs, logs = open_game(ctx, url)
+    page.evaluate(r"""() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))""")
+    before = page.evaluate("() => window.__frost.renderer.info.render.calls")
+    check("S14.1 initial draw calls in (0, 120)", 0 < before < 120, f"before={before}")
+    page.evaluate("() => { const F = window.__frost; for (let i = 0; i < 23; i++) F.spawnVillager(); }")
+    after = page.evaluate(r"""async () => {
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const F = window.__frost;
+      return {calls: F.renderer.info.render.calls, villagers: F.villagers.length};
+    }""")
+    print(f"  draw calls before={before} after={after['calls']} villagers={after['villagers']}")
+    check("S14.2 draw calls do not grow with +23 villagers (after-before <= 2)", after["calls"] - before <= 2,
+          f"before={before} after={after['calls']} delta={after['calls'] - before} villagers={after['villagers']}")
+    check("S14.3 no page errors", len(errs) == 0, errs[:3])
+    b.close(); ctx.close()
+
 SCENARIOS = {
     "s1": scenario_initial, "s2": scenario_default_run, "s3": scenario_build, "s4": scenario_demolish,
     "s5": scenario_ui_click, "s6": scenario_persistence, "s7": scenario_offline, "s8": scenario_raid,
     "s9": scenario_ui_pages, "s10": scenario_staff, "s11": scenario_tools, "s12": scenario_pacing,
-    "s13": scenario_lowfood,
+    "s13": scenario_lowfood, "s14": scenario_drawcalls,
 }
 
 if __name__ == "__main__":
