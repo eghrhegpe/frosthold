@@ -605,11 +605,79 @@ def scenario_seasonhint(pw, url):
     check("S16.4 no page errors", len(errs) == 0, errs[:3])
     b.close(); ctx.close()
 
+def scenario_farmhint(pw, url):
+    print("\n=== S17 overview page farm seasonal yield hint ===")
+    b, ctx = launch(pw)
+    page, errs, logs = open_game(ctx, url)
+    page.evaluate("() => { window.__frost.gameSpeed = 0 }")
+    # make sure the overview page is open and rendered
+    opened = page.evaluate("""() => {
+      const F = window.__frost;
+      const panel = document.getElementById('pagePanel');
+      if (!panel.classList.contains('open')) { panel.classList.add('open'); }
+      if (F.activePage !== 'overview') { document.querySelector('[data-page="overview"]').click(); }
+      if (!document.getElementById('pageContent').textContent.trim()) F.renderPage();
+      return {open: panel.classList.contains('open'), page: F.activePage,
+              text: document.getElementById('pageContent').textContent,
+              completedFarms: F.buildings.filter(b => b.type === 'farm' && b.progress >= 1).length};
+    }""")
+    check("S17.0 overview page open and rendered with a completed farm",
+          opened["open"] and opened["page"] == "overview" and len(opened["text"]) > 40 and opened["completedFarms"] >= 1,
+          f"open={opened['open']} page={opened['page']} len={len(opened['text'])} completedFarms={opened['completedFarms']}")
+
+    def page_text():
+        return page.evaluate("() => document.getElementById('pageContent').textContent")
+
+    # S17.1 summer: seasonIndex=1 -> 6 x 1.3 = 7.8
+    page.evaluate("() => { window.__frost.seasonIndex = 1 }")
+    page.wait_for_timeout(1300)
+    t1 = page_text()
+    check("S17.1 summer completed farm row shows 当季预计单次收获 ≈ 7.8 (6 x 1.3)",
+          "当季预计单次收获" in t1 and "7.8" in t1 and "当季系数 1.3" in t1,
+          t1[t1.find("当季预计"):t1.find("当季预计") + 60] if "当季预计" in t1 else t1[:120])
+
+    # S17.2 winter: seasonIndex=3 -> 6 x 0.3 = 1.8
+    page.evaluate("() => { window.__frost.seasonIndex = 3 }")
+    page.wait_for_timeout(1300)
+    t3 = page_text()
+    check("S17.2 winter completed farm row shows 当季预计单次收获 ≈ 1.8 (当季系数 0.3)",
+          "当季预计单次收获" in t3 and "1.8" in t3 and "当季系数 0.3" in t3,
+          t3[t3.find("当季预计"):t3.find("当季预计") + 60] if "当季预计" in t3 else t3[:120])
+
+    # S17.3 only completed farms show the hint: non-farm rows and an unfinished farm site must not
+    placed = page.evaluate("""() => {
+      const F = window.__frost;
+      for (const t of F.grid) if (t.type !== 'water') t.owned = true;
+      F.resources.wood = 300; F.resources.stone = 300;
+      for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) {
+        if (F.canPlace('farm', x, z, 0)) return F.placeBuilding('farm', x, z, 0) ? {x, z} : null;
+      }
+      return null;
+    }""")
+    page.wait_for_timeout(1300)
+    info = page.evaluate("""() => {
+      const F = window.__frost;
+      const cards = [...document.querySelectorAll('#pageContent .listCard')]
+        .filter(c => c.textContent.includes('当季预计单次收获'))
+        .map(c => (c.querySelector('b') || {}).textContent || '');
+      return {cards, completedFarms: F.buildings.filter(b => b.type === 'farm' && b.progress >= 1).length,
+              buildingFarms: F.buildings.filter(b => b.type === 'farm' && b.progress < 1).length};
+    }""")
+    print("  unfinished farm placed:", placed, "| hint cards:", info)
+    ok_place = placed is not None and info["buildingFarms"] == 1
+    ok_hint = len(info["cards"]) == info["completedFarms"] and all("农田" in c for c in info["cards"])
+    check("S17.3 yield hint only appears on completed farms (not on non-farm or construction-site rows)",
+          ok_place and ok_hint, info)
+
+    check("S17.4 no page errors", len(errs) == 0, errs[:3])
+    b.close(); ctx.close()
+
 SCENARIOS = {
     "s1": scenario_initial, "s2": scenario_default_run, "s3": scenario_build, "s4": scenario_demolish,
     "s5": scenario_ui_click, "s6": scenario_persistence, "s7": scenario_offline, "s8": scenario_raid,
     "s9": scenario_ui_pages, "s10": scenario_staff, "s11": scenario_tools, "s12": scenario_pacing,
     "s13": scenario_lowfood, "s14": scenario_drawcalls, "s15": scenario_safety, "s16": scenario_seasonhint,
+    "s17": scenario_farmhint,
 }
 
 if __name__ == "__main__":
