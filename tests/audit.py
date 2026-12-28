@@ -547,11 +547,69 @@ def scenario_safety(pw, url):
     check("S15.3 no page errors", len(errs) == 0, errs[:3])
     b.close(); ctx.close()
 
+def scenario_seasonhint(pw, url):
+    print("\n=== S16 overview page season hints & season switching ===")
+    b, ctx = launch(pw)
+    page, errs, logs = open_game(ctx, url)
+    page.evaluate("() => { window.__frost.gameSpeed = 0 }")
+    # make sure the overview page is open and rendered
+    opened = page.evaluate("""() => {
+      const F = window.__frost;
+      const panel = document.getElementById('pagePanel');
+      if (!panel.classList.contains('open')) { panel.classList.add('open'); }
+      if (F.activePage !== 'overview') { document.querySelector('[data-page="overview"]').click(); }
+      if (!document.getElementById('pageContent').textContent.trim()) F.renderPage();
+      return {open: panel.classList.contains('open'), page: F.activePage,
+              text: document.getElementById('pageContent').textContent};
+    }""")
+    check("S16.0 overview page open and rendered", opened["open"] and opened["page"] == "overview" and len(opened["text"]) > 40,
+          f"open={opened['open']} page={opened['page']} len={len(opened['text'])}")
+
+    def page_text():
+        return page.evaluate("() => document.getElementById('pageContent').textContent")
+
+    def has_farm():
+        return page.evaluate("() => window.__frost.buildings.some(b => b.type === 'farm' && b.progress >= 1)")
+
+    farm_ready = has_farm()
+    print("  completed farm present:", farm_ready)
+
+    # S16.1 spring (default seasonIndex=0)
+    t0 = page_text()
+    check("S16.1 spring overview shows 当季：春 and ×0.8",
+          "当季：春" in t0 and "×0.8" in t0,
+          [s for s in ("当季：春", "×0.8") if s in t0] or t0[:80])
+
+    # S16.2 summer: seasonIndex=1, rely on the 1 Hz page auto-refresh (no manual renderPage)
+    page.evaluate("() => { window.__frost.seasonIndex = 1 }")
+    page.wait_for_timeout(1300)
+    t1 = page_text()
+    check("S16.2 summer overview auto-refreshes to 当季：夏 and ×1.3",
+          "当季：夏" in t1 and "×1.3" in t1,
+          [s for s in ("当季：夏", "×1.3") if s in t1] or t1[:80])
+    check("S16.2b summer completed farm shows 7.8 food yield hint",
+          (not farm_ready) or ("当季预计单次收获 ≈ 7.8 食物（6 × 当季系数 1.3）" in t1),
+          t1[t1.find("当季预计"):t1.find("当季预计") + 50] if "当季预计" in t1 else "no farm row")
+
+    # S16.3 winter: seasonIndex=3
+    page.evaluate("() => { window.__frost.seasonIndex = 3 }")
+    page.wait_for_timeout(1300)
+    t3 = page_text()
+    check("S16.3 winter overview auto-refreshes to 当季：冬 and ×0.3",
+          "当季：冬" in t3 and "×0.3" in t3,
+          [s for s in ("当季：冬", "×0.3") if s in t3] or t3[:80])
+    check("S16.3b winter completed farm shows 1.8 food yield hint（6 × 当季系数 0.3）",
+          (not farm_ready) or ("当季预计单次收获 ≈ 1.8 食物（6 × 当季系数 0.3）" in t3),
+          t3[t3.find("当季预计"):t3.find("当季预计") + 50] if "当季预计" in t3 else "no farm row")
+
+    check("S16.4 no page errors", len(errs) == 0, errs[:3])
+    b.close(); ctx.close()
+
 SCENARIOS = {
     "s1": scenario_initial, "s2": scenario_default_run, "s3": scenario_build, "s4": scenario_demolish,
     "s5": scenario_ui_click, "s6": scenario_persistence, "s7": scenario_offline, "s8": scenario_raid,
     "s9": scenario_ui_pages, "s10": scenario_staff, "s11": scenario_tools, "s12": scenario_pacing,
-    "s13": scenario_lowfood, "s14": scenario_drawcalls, "s15": scenario_safety,
+    "s13": scenario_lowfood, "s14": scenario_drawcalls, "s15": scenario_safety, "s16": scenario_seasonhint,
 }
 
 if __name__ == "__main__":
