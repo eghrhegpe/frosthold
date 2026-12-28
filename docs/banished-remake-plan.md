@@ -123,7 +123,7 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
   - `p2.food={add(kind,amt),consume(amt),clamp()}`：默认只加减 `resources.food` 总量；全部食物来源与消耗点（`45` 返程、`50` 耗粮/新居民/狼袭、`30` 扩张/拆除钳制、`10` 食物成本、`60` 离线结算与读档）统一走它；
   - `p2.pages`：建造条按钮、建造页新建行、生产白名单/说明、总览页附加行（**只追加在“中央堆场”行之后，不改该行文案**，保 `s18`）；`p2.meshes[type](g)`：`makeBuilding` 的新体块分支；`p2.afterLoad()`：旧存档回填。
 - **三卡私有写域互不相交**：每卡只新增自己的 `src/1N-p2-*.js` 与 `tests/scenarios/sN*_*.py`，只向 `p2` 注册；唯一共同触碰的是 `tests/core.mjs`，三卡都只在 `T8.3` 后、summary 前**追加**自己的 `T9.x` 块，不改旧断言（合并冲突按编号顺序机械拼接）。
-- **audit 场景文件约定**：`tests/scenarios/s<N>_<name>.py`，文件名数字即场景号（`s20_tools.py` → `s20`（`s19` 已被 `s19_lowfire.py` 占用）），导出 `def scenario(pw, url):`，用 `from audit import check, open_game, launch` 复用审计助手；`python tests\audit.py <html> s19` 可直接单跑。
+- **audit 场景文件约定**：`tests/scenarios/s<N>_<name>.py`，文件名数字即场景号（`s20_tools.py` → `s20`（s19 已被 `s19_lowfire.py` 占用）），导出 `def scenario(pw, url):`，用 `from audit import check, open_game, launch` 复用审计助手；`python tests\audit.py <html> s19` 可直接单跑。
 
 #### 2.1 任务卡：铁矿石与铁匠铺（工具）
 
@@ -158,13 +158,13 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 验收断言与回归编号：
   - core T9.1（矿→工具链）：无岩石处 canPlace('mine')===false、岩旁===true；免费建矿场并 fast 至完工，deliveries.ore>0 且 resources.ore 同步增加；清光矿场 2.0 格内 rock 并再 fast，无居民继续挂 mine 岗位；免费建铁匠铺，置 ore=10、wood=100、tools=20，关停其他木/食生产，从首次工具交付到第 2 次交付量得 Δore=-4、Δwood=-2、Δtools=+2；tools=30 时再跑 20 s 不再产工具。
   - core T9.2（倍率与损耗）：tools=0 时采集小屋一次返程 carryAmount≈1.95（3×0.65），tools=1 时≈3；tools=1、toolWear=0 时跑满 40 个生产周期后 tools===0 且 toolWear===0，再跑 40 个周期 tools 仍为 0；tools=20 时跑 40 个周期后 tools===19。
-  - audit S20（tests/scenarios/s20_tools.py）：S19.1 建造条两个按钮与建造页两行存在且点击进入对应 mode；S19.2 矿场荒地拒建/岩旁可建、完工后 ore 与 deliveries.ore 增长；S19.3 铁匠铺 2 ore + 1 wood → 1 tool，tools=30 时停造；S19.4 总览页出现“矿冶与工具”行且“中央堆场”整行仍与 s18 期望一致；S19.5 存档重载后 ore/tools/toolWear 保留；S19.6 无 page error。
+  - audit S20（tests/scenarios/s20_tools.py）：S20.1 建造条两个按钮与建造页两行存在且点击进入对应 mode；S20.2 矿场荒地拒建/岩旁可建、完工后 ore 与 deliveries.ore 增长；S20.3 铁匠铺 2 ore + 1 wood → 1 tool，tools=30 时停造；S20.4 总览页出现“矿冶与工具”行且“中央堆场”整行仍与 s18 期望一致；S20.5 存档重载后 ore/tools/toolWear 保留；S20.6 无 page error。
   - golden：不改 tests/golden.json。工具初始 20、40 周期才耗 1，3 年金脚本内不应跌破 0，旧数值路径应保持；若 T6.2 变红，贴 diff 汇报，不运行 --update-golden。
 
 验证命令：
   node build.mjs
   node tests\core.mjs
-  python tests\audit.py frosthold-threejs.html s19
+  python tests\audit.py frosthold-threejs.html s20
   python tests\audit.py frosthold-threejs.html s1 s3 s4 s9 s10 s18
 提交：只 git add 上述三处，commit 说明写清数值与 rnd 调用序列是否变化（本卡不新增 rnd）。
 中文汇报：改动文件、core/audit 输出摘要、新 commit hash、遗留风险。
@@ -290,7 +290,7 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 | 顺序 | 强度 | 写入范围（源码/场景零重叠；core 仅追加） | 任务 | 验收 |
 |---|---|---|---|---|
 | 0（主代理先合） | medium | `src/11-p2-hooks.js` + 共享文件一次性接线 | P2-0 接入层：空钩子保持旧行为，core 28/28、audit S1–S18、golden 不变 | 全量回归通过后再派下面三卡 |
-| 1 | medium | `src/12-p2-tools.js`、`tests/scenarios/s19_tools.py`、`tests/core.mjs`（只追加） | 切片 2.1：矿场 / 铁匠铺 / 工具倍率与损耗 | T9.1/T9.2、audit `s19` |
+| 1 | medium | `src/12-p2-tools.js`、`tests/scenarios/s20_tools.py`、`tests/core.mjs`（只追加） | 切片 2.1：矿场 / 铁匠铺 / 工具倍率与损耗 | T9.1/T9.2、audit `s20` |
 | 2 | medium | `src/13-p2-food-types.js`、`tests/scenarios/s20_foodtypes.py`、`tests/core.mjs`（只追加） | 切片 2.2：`foodTypes` 四品类、统一加减与优先消耗 | T9.3/T9.6、audit `s20` |
 | 3 | low-medium | `src/14-p2-hunter.js`、`tests/scenarios/s21_hunter.py`、`tests/core.mjs`（只追加） | 切片 2.4：狩猎小屋（protein + leather，森林邻接） | T9.5、audit `s21` |
 
