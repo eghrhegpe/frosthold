@@ -1,7 +1,7 @@
 # 霜林领地 · Frosthold（Three.js 单文件 3D 即时经营原型）
 
 一款可直接双击运行的 3D 经营小游戏：村民伐木、采石、种田、修路、扩张领地、防狼群突袭。
-当前状态：单文件可双击运行；自动审计 **97/97**（S1–S18）、建筑对齐 **23/23**、Node 核心回归 **28/28**。
+当前状态：单文件可双击运行；自动审计 **101/101**（S1–S19）、建筑对齐 **23/23**、Node 核心回归 **28/28**。
 
 ## 怎么玩
 
@@ -16,7 +16,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 | 命令 | 内容 | 耗时 |
 |---|---|---|
 | `node tests\core.mjs` | Node 核心回归 28 项（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、村民实例容量保护、木柴与劈柴场 T8.1/T8.2、采集小屋 T8.3） | 约 11 秒 |
-| `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计 97 项（S1–S18，真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量 + 暂停静止/可走格 + 当季提示/农田预计收获/冬季低柴 HUD 回归） | 约 60 秒 |
+| `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计 101 项（S1–S19，其中 S19+ 放在 `tests/scenarios/s<N>_*.py` 自动发现；覆盖真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量 + 暂停静止/可走格 + 当季提示/农田预计收获/冬季低柴 HUD 与总览提示条回归） | 约 60 秒 |
 | `python tests\check_align.py frosthold-threejs.html` | 建筑网格对齐 23 项（网格中心 vs 占地格质心） | 约 15 秒 |
 | `python tests\profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时 | 约 10 秒 |
 | `node build.mjs --check` | 只检查磁盘上的 html 是否与当前 `src/` 一致（不写盘） | 瞬间 |
@@ -49,7 +49,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 - 每个分支各自用 `git worktree`，互不切换目录；**写入范围不相交**（不同文件才并行），跨文件改动由单分支独占。
 - 分支只提交 `src/` 或 `tests/` 源文件，**不要提交 `frosthold-threejs.html`**（不入库）；合并后由整合者统一 `node build.mjs` 生成。
 - 新 worktree 先 `node build.mjs`，再跑 `node tests\core.mjs`（T0.1 会检查 html 与 src 一致）。
-- 浏览器测试（audit / check_align / profile / shots）有跨 worktree 互斥锁，会自动排队，最多等 300 秒；`FROSTHOLD_BROWSER_LOCK=0` 可关闭。
+- 浏览器测试（audit / check_align / profile / shots）有跨 worktree 互斥锁（持有者进程已死时立即破锁），会自动排队，最多等 300 秒；`FROSTHOLD_BROWSER_LOCK=0` 可关闭。
 - `tests/golden.json` 只有有意改数值时才用 `--update-golden` 更新，别"红了就 update"。
 - `REPORT.md` 只由整合者维护，子代理不要改它；`docs/` 与说明类补充写到各自分支即可。
 
@@ -59,7 +59,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 | 阶段 | 目标 | 关键切片 |
 |---|---|---|
-| **Phase 1 过冬** | 冬天真的会冷：木柴来自劈柴场，柴不够会减员/停产 | 1.1 木柴资源与劈柴场 ✅、1.2 冬季取暖与告警（HUD 变红 ✅ / 总览红条 ⏳）、1.3 采集小屋 ✅、1.4 新建筑模型与建造条 ⏳ |
+| **Phase 1 过冬** | 冬天真的会冷：木柴来自劈柴场，柴不够会减员/停产 | 1.1 木柴资源与劈柴场 ✅、1.2 冬季取暖与告警（HUD 变红 + 总览红条 ✅，s18/s19）、1.3 采集小屋 ✅、1.4 新建筑模型与建造条 ⏳ |
 | **Phase 2 四条命脉** | 工具、食物多样性、健康、幸福四条约束同时收紧 | 2.1 铁矿石与铁匠铺（工具）、2.2 食物分品类（`foodTypes`）、2.3 健康与幸福度、2.4 狩猎小屋 |
 | **Phase 3 人** | 人口增长从定时刷人升级为家庭/年龄/教育驱动 | 3.1 年龄阶段与学校、3.2 家庭与住房、3.3 衣物与裁缝铺、3.4 仓储与市集覆盖 |
 | **Phase 4 世界** | 中后期资源循环与外部事件 | 4.1 贸易站、4.2 流民、4.3 早霜冻害、4.4 地形/桥 |

@@ -1,3 +1,4 @@
+discovered scenario s19 <- tests/scenarios/s19_lowfire.py
 
 === S1 initial world sanity ===
 PASS S1.1 no page errors at load
@@ -12,13 +13,13 @@ PASS S1.6 owned plaza contains no forest/rock tiles
   resources: {'food': 86.0, 'wood': 72, 'stone': 28, 'firewood': 30} -> {'food': 269.1, 'wood': 168, 'stone': 28, 'firewood': 28.2}
   villagers: [('working', 'farm', None), ('idle', None, None), ('working', 'farm', None), ('idle', None, None), ('idle', None, None)]
 PASS S2.1 wood increased over 300s (lumber works) | 72->168
-PASS S2.2 food not collapsing (farm works) | 85.97300000000004->269.1
+PASS S2.2 food not collapsing (farm works) | 85.97750000000003->269.1
 PASS S2.3 no NaN resources
 PASS S2.4 idle villagers only when no post is open | idle=3 openPosts=0
 PASS S2.4b at least 2 villagers are occupied (farm staffed) | {'working': 2, 'idle': 3}
 PASS S2.5 no page errors during run
   after +900s states: {'working:farm': 2, 'idle': 3} res: {'food': 269.6, 'wood': 168, 'stone': 28, 'firewood': 13.8} removedForest: 24 t: 1200.4
-PASS S2.6 20min run keeps resources finite and non-negative | {'food': 269.6174999999994, 'wood': 168, 'stone': 28, 'firewood': 13.799999999999386}
+PASS S2.6 20min run keeps resources finite and non-negative | {'food': 269.6129999999994, 'wood': 168, 'stone': 28, 'firewood': 13.799999999999386}
 PASS S2.7 forest was actually harvested over 20min | 24
 PASS S2.8 food never hits zero over 20min (default setup sustainable) | 269.6
 PASS S2.9 no page errors during 20min run
@@ -27,7 +28,7 @@ PASS S2.9 no page errors during 20min run
   candidate spots: [{'x': -5, 'z': -3, 'forest': 4, 'rock': 0}, {'x': -6, 'z': -3, 'forest': 2, 'rock': 1}, {'x': -6, 'z': -2, 'forest': 1, 'rock': 2}, {'x': -5, 'z': -4, 'forest': 3, 'rock': 0}, {'x': -5, 'z': -2, 'forest': 2, 'rock': 1}]
 PASS S3.1 placeBuilding accepted valid spot
 PASS S3.2 nothing deducted before material pickup | 72 -> 72
-  stages (t: stage, cleared, delivered, progress): {20: ('clearing', 3, 0, 0), 40: ('clearing', 10, 0, 0), 60: ('materials', 12, 10, 0), 80: ('building', 12, 25, 0.14), 100: ('building', 12, 25, 0.84), 120: ('complete', 12, 25, 1), 140: ('complete', 12, 25, 1), 160: ('complete', 12, 25, 1), 180: ('complete', 12, 25, 1)}
+  stages (t: stage, cleared, delivered, progress): {20: ('clearing', 4, 0, 0), 40: ('clearing', 10, 0, 0), 60: ('materials', 12, 10, 0), 80: ('building', 12, 25, 0.14), 100: ('building', 12, 25, 0.84), 120: ('complete', 12, 25, 1), 140: ('complete', 12, 25, 1), 160: ('complete', 12, 25, 1), 180: ('complete', 12, 25, 1)}
 PASS S3.3 construction completes within 180s | 1
   clearedForest=12 clearedRock=0 wood 72 -> 71 stone 28 -> 28
 PASS S3.4 site clearing actually happened (trees/rocks removed) | (12, 0)
@@ -39,7 +40,7 @@ PASS S3.8 no page errors
 === S4 demolish semantics ===
   after demolish states: [('idle', None, None), ('working', 'lumber', None), ('idle', None, None), ('working', 'lumber', None), ('idle', None, None)]
 PASS S4.1 no villager keeps a demolished building as job
-PASS S4.2 demolished farm produces no more food | food 103.38 -> 99.78
+PASS S4.2 demolished farm produces no more food | food 103.37 -> 99.76
   site demolish: {'before': 22, 'after': 20, 'woodBefore': 114, 'woodAfter': 139, 'delivered': 15, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
 PASS S4.3 demolishing a construction site removes mesh AND site marker | {'before': 22, 'after': 20, 'woodBefore': 114, 'woodAfter': 139, 'delivered': 15, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
 PASS S4.4 wood delivered to an unfinished site is refunded (no phantom spend) | {'before': 22, 'after': 20, 'woodBefore': 114, 'woodAfter': 139, 'delivered': 15, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
@@ -55,9 +56,9 @@ PASS S5.3 mode stayed house for repeated placement | house
 PASS S5.4 no page errors
 
 === S6 save / reload persistence ===
-  A buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 10, 25, 5)]
-  B buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 10, 25, 10)]
-  wood A/B: 65 60  removedForest: 3 3
+  A buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 15, 25, 0)]
+  B buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 15, 25, 10)]
+  wood A/B: 65 55  removedForest: 3 3
 PASS S6.1 building count preserved after reload | (4, 4)
 PASS S6.2 construction progress preserved | (0, 0)
 PASS S6.3 loaded construction site finishes after reload | {'type': 'house', 'x': -3, 'z': -3, 'rot': 0, 'progress': 1, 'stage': 'complete', 'obstacles': 0, 'obstacleIndex': 0, 'req': 25, 'del': 25, 'transit': 0, 'workers': 0, 'dworkers': 0, 'active': True, 'staff': 0}
@@ -68,7 +69,7 @@ PASS S6.5 no page errors after reload | ([], [])
   food 103.4 -> 270.0 after 1h offline (cap 270)
 PASS S7.1 1h offline gain is bounded by the food storage cap | gain=166.6
   8h offline -> food 270.0 (cap 270)
-PASS S7.2 8h offline does not inflate stock (bounded) | {'food': 269.9504999999999, 'cap': 270}
+PASS S7.2 8h offline does not inflate stock (bounded) | {'food': 269.9865, 'cap': 270}
 
 === S8 raid / watch tower ===
 PASS S8.1 raid spawns with a visible mesh in the scene graph | {'raid': True, 'meshInWorld': True, 'hp': 16}
@@ -96,11 +97,11 @@ PASS S10.4 no page errors
 === S11 territory tools via real UI clicks (expand / quarry / road) ===
   expand candidates: [(14, 6, 'rock', 798, 375), (6, 9, 'rock', 565, 339), (7, 6, 'grass', 636, 314), (8, 6, 'grass', 658, 322)]
 PASS S11.1 found an adjacent neutral tile to expand onto | 32
-PASS S11.2 click expands territory and costs 15 food | ({'owned': True, 'food': 70.95050000000008, 'mode': 'expand'}, 85.95050000000008)
+PASS S11.2 click expands territory and costs 15 food | ({'owned': True, 'food': 70.9325000000001, 'mode': 'expand'}, 85.9325000000001)
   rock candidates on screen: [(5, 0, 683, 243), (13, 0, 852, 298), (17, 0, 949, 329), (19, 0, 1002, 346)]
 PASS S11.3 found a rock outcrop on screen to quarry | 24
 PASS S11.4 quarry click queues an excavation on the rock tile | ({'stone': 28, 'ex': 0}, {'stone': 28, 'ex': 1, 'type': 'rock'})
-PASS S11.5 rock gets quarried and +5 stone reaches the stockpile | ({'stone': 28, 'ex': 0}, {'stone': 33, 'ex': 0, 'type': 'grass', 'states': ['working', 'return', 'working', 'working', 'idle']})
+PASS S11.5 rock gets quarried and +5 stone reaches the stockpile | ({'stone': 28, 'ex': 0}, {'stone': 33, 'ex': 0, 'type': 'grass', 'states': ['working', 'idle', 'working', 'working', 'toWork']})
   road candidates: 45
 PASS S11.6 road click paves the tile for 2 wood | ({'road': True, 'wood': 134}, 136)
 PASS S11.7 no page errors
@@ -118,8 +119,8 @@ PASS S12.5 raid banner hides once the raid is gone | {'show': False, 'display': 
 PASS S12.6 no page errors
 
 === S13 low-food warning: #food[data-low] toggles with resources.food < 20 ===
-  default HUD: {'food': 85.95950000000006, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
-PASS S13.1 default start has no data-low and is not red | {'food': 85.95950000000006, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
+  default HUD: {'food': 85.96850000000005, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
+PASS S13.1 default start has no data-low and is not red | {'food': 85.96850000000005, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
   food=10 HUD: {'food': 10, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '10'}
 PASS S13.2 food=10 sets dataset.low='1' and red color | {'food': 10, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '10'}
   food=120 HUD: {'food': 120, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '120'}
@@ -169,4 +170,13 @@ PASS S18.3 winter firewood=30 clears dataset.firewoodLow and restores baseline c
 PASS S18.4 switching winter->non-winter with firewood held at 0 clears dataset.firewoodLow and restores baseline color | {'warning': {'firewood': 0, 'season': 3, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '0'}, 'after': {'firewood': 0, 'season': 1, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '0'}}
 PASS S18.5 no page errors
 
-SUMMARY: 97/97 passed; 0 failed
+=== S19 overview page winter low-firewood warning bar ===
+  winter firewood=0 food=86: {'open': True, 'page': 'overview', 'season': 3, 'firewood': 0, 'food': 86, 'rendered': True, 'bars': 1, 'barColor': 'rgb(185, 28, 28)'}
+PASS S19.1 winter firewood=0 overview shows the exact low-firewood banner (red) and no low-food banner | {'season': 3, 'firewood': 0, 'food': 86, 'bars': 1, 'barColor': 'rgb(185, 28, 28)', 'lowFood': False}
+  summer firewood=0 food=86: {'open': True, 'page': 'overview', 'season': 1, 'firewood': 0, 'food': 86, 'rendered': True, 'bars': 0, 'barColor': None}
+PASS S19.2 non-winter with firewood kept at 0 clears the low-firewood banner | {'season': 1, 'firewood': 0, 'bars': 0, 'hasMark': False}
+  winter firewood=1 food=86: {'open': True, 'page': 'overview', 'season': 3, 'firewood': 1, 'food': 86, 'rendered': True, 'bars': 0, 'barColor': None}
+PASS S19.3 winter with firewood=1 (>0) does not show the low-firewood banner | {'season': 3, 'firewood': 1, 'bars': 0, 'hasMark': False}
+PASS S19.4 no page errors
+
+SUMMARY: 101/101 passed; 0 failed

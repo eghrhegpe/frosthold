@@ -514,3 +514,40 @@ Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "…\new-chat-22\_wo
 ### 下一步
 - Phase 1 剩余：1.2 总览页低柴红色提示条（+ audit s19）、1.4 模型/建造条打磨；之后 Phase 2 四条命脉。
 - 工具改进建议：`tests/harness.py` 浏览器锁增加 PID 存活检测（现在仅有 >600 s 才破锁，被中断的进程会卡住后来者 10 分钟）。
+## 二十、第 8 轮：用「写域解耦 + 槽位补位」跑通 6 个并行任务（含 1.2 总览低柴提示条）
+
+> 目标：验证上一轮提出的提效方案——把共享测试文件解耦（audit 场景自动发现）、把死锁工具的修复、视觉任务和文档任务全部错开写域并行，空槽立刻补位。
+
+### 批次与时间线（00:26:50 起约 8 分钟墙钟）
+
+| 任务 | 强度 | 写域 | 完成 | 提交 |
+|---|---|---|---|---|
+| `r8-lock` 浏览器锁检测持有者进程存活 | low | `tests/harness.py` | 70.4 s | `f5d4d0c`（合并 `6a6565e`） |
+| `r8-lowfire` 切片 1.2 总览页冬季低柴红色提示条 | low | `src/70-pages.js` | 107.6 s | `8f6d223`（合并 `ad0cb98`） |
+| `r8-auditload` audit 支持 `tests/scenarios/*.py` 自动发现 | medium | `tests/audit.py` | 159.9 s | `3ebb114`（合并 `db4588f`） |
+| `r8-s19` s19 总览低柴提示条回归（空槽补位，独立场景文件） | low | `tests/scenarios/s19_lowfire.py` | 97.5 s | `3ded152`（合并 `788b940`） |
+| `r8-shots` 09-gather-hut 采集小屋截图（首次卡死重启） | low | `tests/shots.py` + `tests/shots/*.png` | 82.7 s | `c881fd0`（合并 `e147831`） |
+| `r8-plancards` Phase 2 任务卡（首次卡死重启） | low | `docs/banished-remake-plan.md` | 约 100 s | `ef4fccf`（合并 + 编号修正 `9140167`/`6f900e3`） |
+
+- 两个首次派发的子代理（plancards、shots）CLI 进程 CPU 仅 0.3–0.4 s、日志 53 字节、7 分钟无产出（疑似上游响应挂起）：确认 worktree 无有效改动后 kill 并以干净 worktree 重派，第二次分别在 ~100 s / 82.7 s 完成。
+- `r8-s19` 是在 `r8-auditload` 合并后立刻派进空槽的任务：只新增一个场景文件、不碰 `tests/audit.py`，与仍在跑的 `r8-shots`/`r8-plancards` 零冲突——验证了"场景文件自动发现"确实把测试从串行瓶颈变成可并行写域。
+
+### 本轮落地
+- **切片 1.2 完成**：`src/70-pages.js` 的 overview 分支新增 `lowFirewood` 提示条（`seasonIndex===3 && (resources.firewood??0)<=0`）：`⚠ 木柴耗尽：冬季居民取暖受影响，请建造劈柴场或保留木材。`，与 `lowFood` 同款红色样式；`tests/scenarios/s19_lowfire.py` 4 项断言（冬季 0 显示红色条/非冬季保持 0 消失/冬季 1 不显示/无报错）。
+- **测试底座解耦**：`tests/audit.py` 启动时自动扫描 `tests/scenarios/s<N>_*.py`（文件名数字即场景号），场景内 `from audit import check, open_game, launch`；坏文件注册为失败桩不拖垮全量；原有 s1–s18 不变。
+- **工具修复**：`tests/harness.py` 新增 `_pid_alive`（Windows 用 `kernel32.OpenProcess` + `GetExitCodeProcess`，错误码 87 判定不存在，其它保守返回 None）与 `_lock_holder_dead`（比对 inode/mtime 防竞争），死进程遗留的浏览器锁 <0.1 s 内破除。
+- **视觉**：`tests/shots.py` 新增 `09-gather-hut.png`：按 T8.3 规则在 `(-1,-3)`（4.5 格内 8 块森林）放置采集小屋，运行 123.4 s、交付食物 +83.9、工人在岗；人工看图：黄色茅草顶小屋位于议事厅右侧，村民在旁工作，无遮挡。
+- **规划**：`docs/banished-remake-plan.md` v1.1 新增 Phase 2 三张任务卡（2.1 矿石/工具、2.2 foodTypes、2.4 狩猎小屋）+ P2-0 钩子层接入设计（`src/11-p2-hooks.js` 与 `placeRules/jobs/deliver/yieldMult/food/pages/meshes` 钩子，先由主代理合入再并行派三卡）；主代理把与新 s19 冲突的编号顺延为 s20/s21/s22 并清干净残留。
+
+### 全量验证（main `6f900e3` 后）
+| 项目 | 结果 |
+|---|---|
+| `node build.mjs` | 11 modules，95,689 bytes |
+| `node tests\core.mjs` | **28/28** passed（golden 未变） |
+| `tests/audit.py` | **101/101** passed（`discovered scenario s19 <- tests/scenarios/s19_lowfire.py`；S1–S19） |
+| `tests/check_align.py` | 23 ok, 0 bad，pageerrors `[]` |
+| `tests\profile.py` | 内存探针不变（41/1/8）；村民 draw-call 7v→82 / 30v→82（+0.0/人） |
+| `tests\shots.py` + 人工看图 | 9 张截图；`09-gather-hut.png` 正常（见上） |
+
+### 下一步
+- 主代理先合入 P2-0 钩子层（`src/11-p2-hooks.js` + 6 个共享文件一次性接线，行为不变、28/28 + 101/101 通过），随后三卡并行：2.1 工具链（`src/12-p2-tools.js` + `tests/scenarios/s20_tools.py`）、2.2 食物品类（`src/13-p2-foodtypes.js` + `s21_foodtypes.py`）、2.4 狩猎小屋（`src/14-p2-hunter.js` + `s22_hunter.py`）。
