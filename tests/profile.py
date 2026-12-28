@@ -89,6 +89,31 @@ PROBE_JS = r"""
 }
 """
 
+MEMORY_JS = r"""
+() => {
+  const F = window.__frost;
+  const r = F.renderer, sc = F.scene, w = F.world;
+  const mem = r.info.memory || {};
+  return {
+    geometries: mem.geometries ?? null,
+    textures: mem.textures ?? null,
+    programs: r.info.programs ? r.info.programs.length : null,
+    sceneChildren: sc && sc.children ? sc.children.length : null,
+    worldChildren: w && w.children ? w.children.length : null,
+  };
+}
+"""
+
+
+def format_memory_probe(m):
+    parts = [f"geometries={m['geometries']}", f"textures={m['textures']}"]
+    if m["programs"] is not None:
+        parts.append(f"programs={m['programs']}")
+    parts.append(f"sceneChildren={m['sceneChildren']}")
+    parts.append(f"worldChildren={m['worldChildren']}")
+    return "memory probe: " + " ".join(parts)
+
+
 if __name__ == "__main__":
     html = sys.argv[1]
     httpd, url = harness.serve(html)
@@ -102,6 +127,7 @@ if __name__ == "__main__":
         page.wait_for_timeout(800)
         out = page.evaluate(JS)
         print(json.dumps(out, ensure_ascii=False, indent=1))
+        print(format_memory_probe(page.evaluate(MEMORY_JS)))
         probe = page.evaluate(PROBE_JS)
         b, a = probe["before"], probe["after"]
         per = "n/a" if probe["perAdded"] is None else f"+{probe['perAdded']:.1f}"
