@@ -26,6 +26,64 @@ def _git_common_dir():
         pass
     return here.parent / ".git"
 
+def _pid_alive(pid):
+    """Return True/False if the PID's liveness can be determined, None if uncertain."""
+    if not isinstance(pid, int) or pid <= 0:
+        return None
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+            STILL_ACTIVE = 259
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+            k32.OpenProcess.restype = wintypes.HANDLE
+            k32.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+            k32.GetExitCodeProcess.restype = wintypes.BOOL
+            k32.CloseHandle.argtypes = [wintypes.HANDLE]
+            k32.CloseHandle.restype = wintypes.BOOL
+            h = k32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+            if not h:
+                # ERROR_INVALID_PARAMETER (87) = no process with this PID; anything else is inconclusive
+                return False if ctypes.get_last_error() == 87 else None
+            try:
+                code = wintypes.DWORD()
+                if not k32.GetExitCodeProcess(h, ctypes.byref(code)):
+                    return None
+                return code.value == STILL_ACTIVE
+            finally:
+                k32.CloseHandle(h)
+        except Exception:
+            return None
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except Exception:
+        return None
+
+def _lock_holder_dead(lock):
+    """True only when the lock file names a PID that is confirmed not running."""
+    try:
+        st = lock.stat()
+        raw = lock.read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return False
+    parts = raw.split()
+    if not parts or not parts[0].isdigit():
+        return False
+    if _pid_alive(int(parts[0])) is not False:
+        return False
+    try:
+        st2 = lock.stat()
+        if (st2.st_ino, st2.st_mtime_ns) != (st.st_ino, st.st_mtime_ns):
+            return False  # lock was replaced while we were checking
+    except OSError:
+        return False
+    return True
+
 def acquire_browser_lock(timeout=300.0):
     """Block until this process owns the single browser slot. Returns a release() callable."""
     global _LOCK_FH, _LOCK_PATH
@@ -45,9 +103,9 @@ def acquire_browser_lock(timeout=300.0):
             atexit.register(release_browser_lock)
             return release_browser_lock
         except FileExistsError:
-            # stale lock (crashed process / >10 min) gets broken once so a dead holder cannot block everyone
+            # stale lock (dead holder / crashed process / >10 min) gets broken so it cannot block everyone
             try:
-                if time.time() - lock.stat().st_mtime > 600:
+                if time.time() - lock.stat().st_mtime > 600 or _lock_holder_dead(lock):
                     lock.unlink(missing_ok=True); continue
             except OSError:
                 pass
