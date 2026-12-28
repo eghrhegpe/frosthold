@@ -105,5 +105,7 @@ function stepVillagers(dt){
   v.armL.rotation.x=-gait*.55;v.armR.rotation.x=gait*.55;
   if(working){const chop=Math.max(0,Math.sin(v.phase*2.1));v.armR.rotation.x=-.3-chop*1.35;v.armL.rotation.x=.35+chop*.25;v.tool.rotation.z=-chop*.45;}
   if(v.cargo.visible){v.cargo.position.y=.04+Math.sin(v.phase*1.65)*.035;v.cargo.rotation.z=moving?Math.sin(v.phase*1.65)*.035:0;}
+  syncVillagerInstance(v);
  }
+ commitVillagerInstances();
 }
