@@ -42,6 +42,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 - `tests/` — `core.mjs`、`audit.py`、`check_align.py`、`profile.py`、`shots.py`、`harness.py`、`golden.json` 及基线截图/日志
 - `build.mjs` — 构建脚本（`--check` 只校验不写盘）
 - `REPORT.md` — 修复/优化报告（问题、改法、实测数据、已知风险）
+- `docs/banished-remake-plan.md` — 放逐之城 Banished 复刻规划书：系统拆解、现状对照、Phase 1–4 路线图与子代理任务卡
 
 ## 并行 / 多子代理开发约定
 
@@ -51,6 +52,19 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 - 浏览器测试（audit / check_align / profile / shots）有跨 worktree 互斥锁，会自动排队，最多等 300 秒；`FROSTHOLD_BROWSER_LOCK=0` 可关闭。
 - `tests/golden.json` 只有有意改数值时才用 `--update-golden` 更新，别"红了就 update"。
 - `REPORT.md` 只由整合者维护，子代理不要改它；`docs/` 与说明类补充写到各自分支即可。
+
+## 路线图（Banished 复刻）
+
+按《放逐之城 Banished》的核心生存循环分四期推进，每期都是一个能玩出差别的垂直切片：
+
+| 阶段 | 目标 | 关键切片 |
+|---|---|---|
+| **Phase 1 过冬** | 冬天真的会冷：木柴来自劈柴场，柴不够会减员/停产 | 1.1 木柴资源与劈柴场、1.2 冬季取暖与告警、1.3 采集小屋、1.4 新建筑模型与建造条 |
+| **Phase 2 四条命脉** | 工具、食物多样性、健康、幸福四条约束同时收紧 | 2.1 铁矿石与铁匠铺（工具）、2.2 食物分品类（`foodTypes`）、2.3 健康与幸福度、2.4 狩猎小屋 |
+| **Phase 3 人** | 人口增长从定时刷人升级为家庭/年龄/教育驱动 | 3.1 年龄阶段与学校、3.2 家庭与住房、3.3 衣物与裁缝铺、3.4 仓储与市集覆盖 |
+| **Phase 4 世界** | 中后期资源循环与外部事件 | 4.1 贸易站、4.2 流民、4.3 早霜冻害、4.4 地形/桥 |
+
+各阶段的详细内容、验收标准与「可派发任务卡模板」见 `docs/banished-remake-plan.md`。
 
 ## 已知限制
 
