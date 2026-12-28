@@ -672,12 +672,77 @@ def scenario_farmhint(pw, url):
     check("S17.4 no page errors", len(errs) == 0, errs[:3])
     b.close(); ctx.close()
 
+def scenario_firewoodhud(pw, url):
+    print("\n=== S18 firewood HUD: winter low-firewood warning + overview stockpile firewood ===")
+    LOW_RED = "rgb(255, 107, 94)"  # src/template.html: body[data-firewood-low="1"] #firewood{color:#ff6b5e}
+    b, ctx = launch(pw)
+    page, errs, logs = open_game(ctx, url)
+    page.evaluate("() => { window.__frost.gameSpeed = 0 }")
+    # S18.1 overview page open, rendered, and the stockpile row includes firewood
+    opened = page.evaluate("""() => {
+      const F = window.__frost;
+      const panel = document.getElementById('pagePanel');
+      if (!panel.classList.contains('open')) panel.classList.add('open');
+      if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
+      if (!document.getElementById('pageContent').textContent.trim()) F.renderPage();
+      const text = document.getElementById('pageContent').textContent;
+      const m = text.match(/中央堆场[^]*?/);
+      return {open: panel.classList.contains('open'), page: F.activePage, text,
+              firewood: F.resources.firewood, row: m ? m[0].slice(0, 60) : ''};
+    }""")
+    import re as _re
+    row_has_30 = ("中央堆场" in opened["text"]) and (f"{int(opened['firewood'])} 木柴" in opened["text"] or _re.search(r"\d+ 木柴", opened["text"]) is not None)
+    check("S18.1 overview stockpile row shows 中央堆场 with '30 木柴'",
+          opened["open"] and opened["page"] == "overview" and "中央堆场" in opened["text"]
+          and f"{int(opened['firewood'])} 木柴" in opened["text"] and row_has_30,
+          opened["row"] or opened["text"][:80])
+
+    probe = r"""() => { const F = window.__frost, el = document.getElementById('firewood');
+      return {firewood: F.resources.firewood, season: F.seasonIndex,
+              low: document.body.dataset.firewoodLow,
+              hasLow: document.body.hasAttribute('data-firewood-low'),
+              color: getComputedStyle(el).color, text: el.textContent};
+    }"""
+    def read_hud():
+        return page.evaluate(probe)
+
+    # S18.2 winter (seasonIndex=3) with 0 firewood -> body[data-firewood-low="1"] + red color
+    page.evaluate("() => { const F = window.__frost; F.seasonIndex = 3; F.resources.firewood = 0; F.refreshHUD(); }")
+    page.wait_for_timeout(400)  # #firewood has transition: color .25s; let the color transition settle
+    w0 = read_hud()
+    print("  winter firewood=0 HUD:", w0)
+    check("S18.2 winter firewood=0 sets body data-firewood-low='1' and turns #firewood red (#ff6b5e)",
+          w0["low"] == "1" and w0["hasLow"] is True and w0["color"] == LOW_RED, w0)
+
+    # S18.3 refill firewood in winter -> attribute removed and color restored
+    page.evaluate("() => { const F = window.__frost; F.resources.firewood = 30; F.refreshHUD(); }")
+    page.wait_for_timeout(400)  # wait out the .25s color transition back to default
+    w1 = read_hud()
+    print("  winter firewood=30 HUD:", w1)
+    check("S18.3 winter firewood=30 clears data-firewood-low and restores color",
+          w1["low"] is None and w1["hasLow"] is False and w1["color"] != LOW_RED, w1)
+
+    # S18.4 non-winter (seasonIndex=1) with 0 firewood -> no warning (winter-only crisis)
+    page.evaluate("() => { const F = window.__frost; F.seasonIndex = 1; F.resources.firewood = 0; F.refreshHUD(); }")
+    page.wait_for_timeout(300)
+    w2 = read_hud()
+    print("  summer firewood=0 HUD:", w2)
+    check("S18.4 summer (seasonIndex=1) firewood=0 has no data-firewood-low and is not red",
+          w2["low"] is None and w2["hasLow"] is False and w2["color"] != LOW_RED, w2)
+
+    # restore state for any later scenario sharing this page
+    page.evaluate("() => { const F = window.__frost; F.seasonIndex = 0; F.resources.firewood = 30; F.refreshHUD(); }")
+    page.wait_for_timeout(300)
+
+    check("S18.5 no page errors", len(errs) == 0, errs[:3])
+    b.close(); ctx.close()
+
 SCENARIOS = {
     "s1": scenario_initial, "s2": scenario_default_run, "s3": scenario_build, "s4": scenario_demolish,
     "s5": scenario_ui_click, "s6": scenario_persistence, "s7": scenario_offline, "s8": scenario_raid,
     "s9": scenario_ui_pages, "s10": scenario_staff, "s11": scenario_tools, "s12": scenario_pacing,
     "s13": scenario_lowfood, "s14": scenario_drawcalls, "s15": scenario_safety, "s16": scenario_seasonhint,
-    "s17": scenario_farmhint,
+    "s17": scenario_farmhint, "s18": scenario_firewoodhud,
 }
 
 if __name__ == "__main__":
