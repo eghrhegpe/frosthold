@@ -8,17 +8,17 @@ PASS S1.5 no villager spawns inside the hall footprint | inHall=0
 PASS S1.6 owned plaza contains no forest/rock tiles
 
 === S2 default economy 300s ===
-  states: {'working': 2, 'idle': 3} | deliveries: {'food': 224.7187500000375, 'wood': 96, 'stone': 0}
-  resources: {'food': 86.0, 'wood': 72, 'stone': 28} -> {'food': 269.1, 'wood': 168, 'stone': 28}
+  states: {'working': 2, 'idle': 3} | deliveries: {'food': 224.7187500000375, 'wood': 96, 'stone': 0, 'firewood': 0}
+  resources: {'food': 86.0, 'wood': 72, 'stone': 28, 'firewood': 30} -> {'food': 269.1, 'wood': 168, 'stone': 28, 'firewood': 28.2}
   villagers: [('working', 'farm', None), ('idle', None, None), ('working', 'farm', None), ('idle', None, None), ('idle', None, None)]
 PASS S2.1 wood increased over 300s (lumber works) | 72->168
-PASS S2.2 food not collapsing (farm works) | 85.98200000000003->269.1
+PASS S2.2 food not collapsing (farm works) | 85.97300000000004->269.1
 PASS S2.3 no NaN resources
 PASS S2.4 idle villagers only when no post is open | idle=3 openPosts=0
 PASS S2.4b at least 2 villagers are occupied (farm staffed) | {'working': 2, 'idle': 3}
 PASS S2.5 no page errors during run
-  after +900s states: {'working:farm': 2, 'idle': 3} res: {'food': 269.6, 'wood': 168, 'stone': 28} removedForest: 24 t: 1200.4
-PASS S2.6 20min run keeps resources finite and non-negative | {'food': 269.6174999999994, 'wood': 168, 'stone': 28}
+  after +900s states: {'working:farm': 2, 'idle': 3} res: {'food': 269.6, 'wood': 168, 'stone': 28, 'firewood': 13.8} removedForest: 24 t: 1200.5
+PASS S2.6 20min run keeps resources finite and non-negative | {'food': 269.60849999999937, 'wood': 168, 'stone': 28, 'firewood': 13.799999999999386}
 PASS S2.7 forest was actually harvested over 20min | 24
 PASS S2.8 food never hits zero over 20min (default setup sustainable) | 269.6
 PASS S2.9 no page errors during 20min run
@@ -27,7 +27,7 @@ PASS S2.9 no page errors during 20min run
   candidate spots: [{'x': -5, 'z': -3, 'forest': 4, 'rock': 0}, {'x': -6, 'z': -3, 'forest': 2, 'rock': 1}, {'x': -6, 'z': -2, 'forest': 1, 'rock': 2}, {'x': -5, 'z': -4, 'forest': 3, 'rock': 0}, {'x': -5, 'z': -2, 'forest': 2, 'rock': 1}]
 PASS S3.1 placeBuilding accepted valid spot
 PASS S3.2 nothing deducted before material pickup | 72 -> 72
-  stages (t: stage, cleared, delivered, progress): {20: ('clearing', 3, 0, 0), 40: ('clearing', 10, 0, 0), 60: ('materials', 12, 10, 0), 80: ('building', 12, 25, 0.11), 100: ('building', 12, 25, 0.81), 120: ('complete', 12, 25, 1), 140: ('complete', 12, 25, 1), 160: ('complete', 12, 25, 1), 180: ('complete', 12, 25, 1)}
+  stages (t: stage, cleared, delivered, progress): {20: ('clearing', 4, 0, 0), 40: ('clearing', 10, 0, 0), 60: ('materials', 12, 15, 0), 80: ('building', 12, 25, 0.36), 100: ('complete', 12, 25, 1), 120: ('complete', 12, 25, 1), 140: ('complete', 12, 25, 1), 160: ('complete', 12, 25, 1), 180: ('complete', 12, 25, 1)}
 PASS S3.3 construction completes within 180s | 1
   clearedForest=12 clearedRock=0 wood 72 -> 71 stone 28 -> 28
 PASS S3.4 site clearing actually happened (trees/rocks removed) | (12, 0)
@@ -39,10 +39,10 @@ PASS S3.8 no page errors
 === S4 demolish semantics ===
   after demolish states: [('idle', None, None), ('working', 'lumber', None), ('idle', None, None), ('working', 'lumber', None), ('idle', None, None)]
 PASS S4.1 no villager keeps a demolished building as job
-PASS S4.2 demolished farm produces no more food | food 103.37 -> 99.77
-  site demolish: {'before': 22, 'after': 20, 'woodBefore': 119, 'woodAfter': 139, 'delivered': 10, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
-PASS S4.3 demolishing a construction site removes mesh AND site marker | {'before': 22, 'after': 20, 'woodBefore': 119, 'woodAfter': 139, 'delivered': 10, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
-PASS S4.4 wood delivered to an unfinished site is refunded (no phantom spend) | {'before': 22, 'after': 20, 'woodBefore': 119, 'woodAfter': 139, 'delivered': 10, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
+PASS S4.2 demolished farm produces no more food | food 103.38 -> 99.78
+  site demolish: {'before': 22, 'after': 20, 'woodBefore': 114, 'woodAfter': 139, 'delivered': 15, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
+PASS S4.3 demolishing a construction site removes mesh AND site marker | {'before': 22, 'after': 20, 'woodBefore': 114, 'woodAfter': 139, 'delivered': 15, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
+PASS S4.4 wood delivered to an unfinished site is refunded (no phantom spend) | {'before': 22, 'after': 20, 'woodBefore': 114, 'woodAfter': 139, 'delivered': 15, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
 PASS S4.5 no zombie construction: houses list keeps no phantom progress | [('hall', 1, 0, 0), ('lumber', 1, 0, 0)]
 PASS S4.6 no villager stuck in build states after site demolish
 PASS S4.7 no page errors
@@ -55,9 +55,9 @@ PASS S5.3 mode stayed house for repeated placement | house
 PASS S5.4 no page errors
 
 === S6 save / reload persistence ===
-  A buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 10, 25, 5)]
-  B buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 10, 25, 10)]
-  wood A/B: 65 60  removedForest: 3 3
+  A buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 15, 25, 0)]
+  B buildings: [('hall', 1, 0, 0, 0), ('farm', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 15, 25, 10)]
+  wood A/B: 65 55  removedForest: 3 3
 PASS S6.1 building count preserved after reload | (4, 4)
 PASS S6.2 construction progress preserved | (0, 0)
 PASS S6.3 loaded construction site finishes after reload | {'type': 'house', 'x': -3, 'z': -3, 'rot': 0, 'progress': 1, 'stage': 'complete', 'obstacles': 0, 'obstacleIndex': 0, 'req': 25, 'del': 25, 'transit': 0, 'workers': 0, 'dworkers': 0, 'active': True, 'staff': 0}
@@ -96,11 +96,11 @@ PASS S10.4 no page errors
 === S11 territory tools via real UI clicks (expand / quarry / road) ===
   expand candidates: [(14, 6, 'rock', 798, 375), (6, 9, 'rock', 565, 339), (7, 6, 'grass', 636, 314), (8, 6, 'grass', 658, 322)]
 PASS S11.1 found an adjacent neutral tile to expand onto | 32
-PASS S11.2 click expands territory and costs 15 food | ({'owned': True, 'food': 70.95050000000008, 'mode': 'expand'}, 85.95050000000008)
+PASS S11.2 click expands territory and costs 15 food | ({'owned': True, 'food': 70.94150000000009, 'mode': 'expand'}, 85.94150000000009)
   rock candidates on screen: [(5, 0, 683, 243), (13, 0, 852, 298), (17, 0, 949, 329), (19, 0, 1002, 346)]
 PASS S11.3 found a rock outcrop on screen to quarry | 24
 PASS S11.4 quarry click queues an excavation on the rock tile | ({'stone': 28, 'ex': 0}, {'stone': 28, 'ex': 1, 'type': 'rock'})
-PASS S11.5 rock gets quarried and +5 stone reaches the stockpile | ({'stone': 28, 'ex': 0}, {'stone': 33, 'ex': 0, 'type': 'grass', 'states': ['working', 'return', 'working', 'working', 'idle']})
+PASS S11.5 rock gets quarried and +5 stone reaches the stockpile | ({'stone': 28, 'ex': 0}, {'stone': 33, 'ex': 0, 'type': 'grass', 'states': ['working', 'idle', 'working', 'working', 'toWork']})
   road candidates: 45
 PASS S11.6 road click paves the tile for 2 wood | ({'road': True, 'wood': 134}, 136)
 PASS S11.7 no page errors
@@ -118,8 +118,8 @@ PASS S12.5 raid banner hides once the raid is gone | {'show': False, 'display': 
 PASS S12.6 no page errors
 
 === S13 low-food warning: #food[data-low] toggles with resources.food < 20 ===
-  default HUD: {'food': 85.95500000000007, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
-PASS S13.1 default start has no data-low and is not red | {'food': 85.95500000000007, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
+  default HUD: {'food': 85.97300000000004, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
+PASS S13.1 default start has no data-low and is not red | {'food': 85.97300000000004, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
   food=10 HUD: {'food': 10, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '10'}
 PASS S13.2 food=10 sets dataset.low='1' and red color | {'food': 10, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '10'}
   food=120 HUD: {'food': 120, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '120'}
@@ -133,10 +133,28 @@ PASS S14.2 draw calls do not grow with +23 villagers (after-before <= 2) | befor
 PASS S14.3 no page errors
 
 === S15 safety: pause freezes sim, villagers stay on walkable tiles, no page errors ===
-  pause freeze: {'t0': 0.45, 't1': 0.45, 'dt': 0.0, 'maxMove': 0.0}
-PASS S15.1 gameSpeed=0 freezes gameTime (dt<0.06) and villagers (maxMove<0.02) | t0=0.450 t1=0.450 dt=0.0000 maxMove=0.0000
+  pause freeze: {'t0': 0.3, 't1': 0.3, 'dt': 0.0, 'maxMove': 0.0}
+PASS S15.1 gameSpeed=0 freezes gameTime (dt<0.06) and villagers (maxMove<0.02) | t0=0.300 t1=0.300 dt=0.0000 maxMove=0.0000
   walkable sampling: {'samples': 20, 'checked': 100, 'violations': []}
 PASS S15.2 villagers always occupy walkable tiles (no water/rock/building) | samples=20 checked=100 violations=0 []
 PASS S15.3 no page errors
 
-SUMMARY: 80/80 passed; 0 failed
+=== S16 overview page season hints & season switching ===
+PASS S16.0 overview page open and rendered | open=True page=overview len=259
+  completed farm present: True
+PASS S16.1 spring overview shows 当季：春 and ×0.8 | ['当季：春', '×0.8']
+PASS S16.2 summer overview auto-refreshes to 当季：夏 and ×1.3 | ['当季：夏', '×1.3']
+PASS S16.2b summer completed farm shows 7.8 food yield hint | 当季预计单次收获 ≈ 7.8 食物（6 × 当季系数 1.3）查看伐木场靠近森林生产木材查看快捷操作
+PASS S16.3 winter overview auto-refreshes to 当季：冬 and ×0.3 | ['当季：冬', '×0.3']
+PASS S16.3b winter completed farm shows 1.8 food yield hint（6 × 当季系数 0.3） | 当季预计单次收获 ≈ 1.8 食物（6 × 当季系数 0.3）查看伐木场靠近森林生产木材查看快捷操作
+PASS S16.4 no page errors
+
+=== S17 overview page farm seasonal yield hint ===
+PASS S17.0 overview page open and rendered with a completed farm | open=True page=overview len=259 completedFarms=1
+PASS S17.1 summer completed farm row shows 当季预计单次收获 ≈ 7.8 (6 x 1.3) | 当季预计单次收获 ≈ 7.8 食物（6 × 当季系数 1.3）查看伐木场靠近森林生产木材查看快捷操作建筑管理整理土地
+PASS S17.2 winter completed farm row shows 当季预计单次收获 ≈ 1.8 (当季系数 0.3) | 当季预计单次收获 ≈ 1.8 食物（6 × 当季系数 0.3）查看伐木场靠近森林生产木材查看快捷操作建筑管理整理土地
+  unfinished farm placed: {'x': -9, 'z': -2} | hint cards: {'cards': ['农田'], 'completedFarms': 1, 'buildingFarms': 1}
+PASS S17.3 yield hint only appears on completed farms (not on non-farm or construction-site rows) | {'cards': ['农田'], 'completedFarms': 1, 'buildingFarms': 1}
+PASS S17.4 no page errors
+
+SUMMARY: 92/92 passed; 0 failed
