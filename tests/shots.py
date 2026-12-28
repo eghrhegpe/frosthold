@@ -96,4 +96,57 @@ with sync_playwright() as pw:
     bar = page.evaluate("""() => { const el = document.getElementById('buildbar'); return {scrollW: el.scrollWidth, clientW: el.clientWidth}; }""")
     print("mobile buildbar:", bar, "errors:", errs)
     b.close(); ctx.close()
+
+    # ---------- gather hut (appended after the original eight shots) ----------
+    b, ctx = launch(pw, 1280, 800)
+    page = ctx.new_page()
+    errs = []
+    page.on("pageerror", lambda e: errs.append(str(e)))
+    page.goto(url, wait_until="load", timeout=60000)
+    page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
+    page.evaluate("() => { window.__frost.gameSpeed = 0; }")
+    page.wait_for_timeout(1200)
+
+    # same settlement as the desktop shots, then place a gather hut on the first spot the T8.3 rule finds
+    gather = page.evaluate("""() => {
+      const F = window.__frost;
+      F.resources.wood = 200; F.resources.stone = 80;
+      for (const [type, x, z] of [['house', 3, 2], ['watch', -3, -2], ['house', -2, 3]]) {
+        if (F.canPlace(type, x, z, 0)) F.placeBuilding(type, x, z, 0);
+      }
+      F.fast(150);
+      const forestNear = (x, z) => F.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
+      let spot = null;
+      for (const t of F.grid) {
+        if (!t.owned || t.type === 'water' || t.build) continue;
+        const x = Math.round(t.wx), z = Math.round(t.wz);
+        const cells = F.footprintCells('gather', x, z, 0);
+        if (!cells.length || cells.some(c => !c || !c.owned || c.type === 'water' || c.build)) continue;
+        if (Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) > 0.42) continue;
+        const n = forestNear(x, z);
+        if (n >= 3 && F.canPlace('gather', x, z, 0) === true) { spot = {x, z, forest: n}; break; }
+      }
+      if (!spot || !F.placeBuilding('gather', spot.x, spot.z, 0)) return {spot, placed: false};
+      const foodBefore = F.deliveries.food, tBefore = F.gameTime;
+      F.fast(120);
+      for (let i = 0; i < 1200; i++) {
+        const h = F.buildings.find(b => b.type === 'gather');
+        const v = F.villagers.find(v => v.job && v.job.type === 'gather');
+        if (h && h.progress >= 1 && v && v.state === 'working' && F.deliveries.food > foodBefore) break;
+        F.step(0.05);
+      }
+      const hut = F.buildings.find(b => b.type === 'gather');
+      const worker = F.villagers.find(v => v.job && v.job.type === 'gather');
+      F.controls.target.set(hut.x + 0.5, 0, hut.z + 1.5);
+      F.camera.position.set(hut.x + 15, 15, hut.z - 18);
+      F.controls.update();
+      return {spot, placed: true, ran: +(F.gameTime - tBefore).toFixed(1), foodDelta: +(F.deliveries.food - foodBefore).toFixed(1),
+        hut: {x: hut.x, z: hut.z, progress: hut.progress, active: hut.active, workers: hut.workers.length},
+        worker: worker ? {state: worker.state, x: +worker.x.toFixed(2), z: +worker.z.toFixed(2)} : null};
+    }""")
+    page.click("#pageClose"); page.wait_for_timeout(500)
+    page.screenshot(path=str(OUT / "09-gather-hut.png"))
+    print("gather hut:", gather)
+    print("gather errors:", errs)
+    b.close(); ctx.close()
 httpd.shutdown()
