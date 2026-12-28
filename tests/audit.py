@@ -3,11 +3,31 @@
 Usage: python tests/audit.py <html> [scenario ...]
 Each scenario runs in a fresh browser context (fresh localStorage) unless it
 tests persistence. Prints PASS/FAIL lines with evidence.
+
+External scenarios (parallel development):
+  Drop a file tests/scenarios/s<N>_<name>.py (e.g. s19_lowfire.py -> scenario "s19").
+  It must define `def scenario(pw, url):` and may reuse audit helpers by importing
+  them from the `audit` module (audit.py registers itself as sys.modules["audit"]
+  before loading scenario files, so there is no circular-import problem):
+
+      from audit import check, open_game, launch, RESULTS
+
+      def scenario(pw, url):
+          b, ctx = launch(pw)
+          page, errs, logs = open_game(ctx, url)
+          check("S19.1 ...", len(errs) == 0, errs[:3])
+          b.close(); ctx.close()
+
+  Scenario files are auto-discovered at startup (sorted by numeric prefix) and
+  merged into SCENARIOS, so `python tests/audit.py <html> s19` works unchanged.
 """
-import sys, json, pathlib, math, time
+import sys, json, pathlib, math, time, re, importlib.util
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from harness import serve, launch
+# Let scenario files do `from audit import check, open_game, launch, ...` and share
+# the same module instance (and therefore the same RESULTS list) as __main__.
+sys.modules.setdefault("audit", sys.modules[__name__])
 
 RESULTS = []
 def check(name, ok, detail=""):
@@ -754,6 +774,50 @@ SCENARIOS = {
     "s13": scenario_lowfood, "s14": scenario_drawcalls, "s15": scenario_safety, "s16": scenario_seasonhint,
     "s17": scenario_farmhint, "s18": scenario_firewoodhud,
 }
+
+SCENARIO_DIR = pathlib.Path(__file__).resolve().parent / "scenarios"
+_SCENARIO_FILE_RE = re.compile(r"^s(\d+)_.+\.py$")
+
+def discover_scenarios(directory=SCENARIO_DIR, existing=SCENARIOS):
+    """Load tests/scenarios/s<N>_*.py and return {name: scenario_fn}.
+
+    A file's scenario name is "s" + its numeric prefix (s19_lowfire.py -> "s19").
+    It must expose a callable scenario(pw, url). Broken files are registered as
+    failing stubs rather than aborting the whole run.
+    """
+    found = {}
+    if not directory.is_dir():
+        return found
+    candidates = []
+    for p in directory.glob("*.py"):
+        m = _SCENARIO_FILE_RE.match(p.name)
+        if m:
+            candidates.append((int(m.group(1)), p))
+    for idx, path in sorted(candidates, key=lambda t: (t[0], t[1].name)):
+        name = f"s{idx}"
+        if name in found or name in existing:
+            print(f"WARN scenario {name} from {path.name} ignored: name already registered")
+            continue
+        modname = f"_frost_scenario_{name}_{path.stem}"
+        try:
+            spec = importlib.util.spec_from_file_location(modname, path)
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules[modname] = mod
+            spec.loader.exec_module(mod)
+            fn = getattr(mod, "scenario", None)
+            if not callable(fn):
+                raise AttributeError(f"{path.name} must define scenario(pw, url)")
+            found[name] = fn
+            print(f"discovered scenario {name} <- tests/scenarios/{path.name}")
+        except Exception as e:
+            err = repr(e)[:400]
+            print(f"WARN failed to load scenario {name} <- {path.name}: {err}")
+            def _broken(pw, url, _name=name, _err=err):
+                check(f"{_name} crashed", False, f"failed to load scenario: {_err}")
+            found[name] = _broken
+    return found
+
+SCENARIOS.update(discover_scenarios())
 
 if __name__ == "__main__":
     html = sys.argv[1]
