@@ -235,3 +235,31 @@ cd "C:\Users\zhujieling11\Doubao\chats\2026-12-28\new-chat-22"
 2. `core.mjs` 的 DOM stub 只实现了当前 module 用到的那几个接口（`getElementById` 返回带 `style/dataset/textContent/style.setProperty` 的对象）。以后游戏代码新增 DOM 调用（如 `createElement`、`addEventListener` 之外的 API），stub 可能要同步补；缺了会直接抛错，不会静默假过。
 3. 测试里的 `placeBuilding(..., true)` 是免费的；真实流程要扣资源并等村民送货，这条链路由 T3 覆盖。浏览器端 S11 的点击放置仍走真实扣费。
 4. 还没在真机 GPU 上验证性能（见第五节第 5 条）；Node 里的模拟耗时是 V8 同引擎，但浏览器主线程还要和渲染共享帧时间。
+
+## 十二、源码拆分与构建（git 仓库已建）
+
+**交付物仍是单文件 `frosthold-threejs.html`，但源码已拆成 `src/` 下 11 个有序片段，由 `build.mjs` 按文件名顺序拼回。** 合并方式是"同一模块作用域的连续片段"（`00-` → `70-` 顺序拼接，片段之间没有 import/export，任何函数或顶层变量对所有片段可见），所以是纯搬移、零语义改动；`src/template.html` 是带 `/*__FROSTHOLD_MODULE__*/` 占位符的页面壳。
+
+```powershell
+node build.mjs            # 拼回 frosthold-threejs.html
+node build.mjs --check    # 只检查磁盘上的 html 是否等于当前 src/ 的构建结果（CI / 提交前用）
+node tests\core.mjs       # 第一条检查 T0.1 就是"html 与 src/ 一致"，改完忘了 build 会直接红
+```
+
+| 文件 | 原脚本行 | 内容 |
+|---|---|---|
+| `src/00-scene.js` | 1–35 | 两条 import、renderer/scene/camera、材质、地形与树木/岩石/矿石实例、溪流、raycaster |
+| `src/10-defs-buildings.js` | 36–57 | `SEASON_YIELD`、`buildingDefs`、资源与全局状态、几何缓存、建筑网格生成、`footprintCells/canPlace/placeBuilding` |
+| `src/20-villagers.js` | 58–76 | 村民几何与外观、`getHomeSpots`（带缓存）、`spawnVillager` |
+| `src/25-stockpile.js` | 77–81 | 堆场 3 个 InstancedMesh 与 `syncStockpile` |
+| `src/30-bootstrap-input.js` | 82–103 | 初始建筑/村民、预览与指针输入、`setMode`、`inspect`、拆除按钮处理、工具栏绑定 |
+| `src/35-hud.js` | 104–109 | `popCap/foodCap`、`refreshHUD`、`refreshSeasonHud`、狼群警示条 |
+| `src/40-pathfinding.js` | 110–172 | `walkable/nearestWalkableCell/findPath/reachableApproach/siteApproach/sendVillager` |
+| `src/45-villager-ai.js` | 173–281 | `nearestJob/moveAlongPath/releaseVillager/assignIdle/stepVillagers`（含步态动画） |
+| `src/50-world-step.js` | 282–295 | 施工外观、狼群 `spawnRaid/clearRaid`、哨塔射击、`stepWorld` |
+| `src/60-persistence-loop.js` | 296–302 | `save/load`、定时存档、resize、rAF 主循环（模拟步 + 10 Hz HUD + 4 Hz 阴影） |
+| `src/70-pages.js` | 303–334 | 四个管理页 `renderPage`、页面点击事件、1 Hz 刷新、启动收尾 |
+
+**验证**：构建产物与拆分前 `frosthold-threejs.html` 逐字符比对——除脚本顶部两行 `import` 被 `build.mjs` 去掉（模板用 importmap 解析）外完全一致；因此已通过的浏览器审计 70/70 与对齐 23/23 仍然有效，Node 核心回归 22/22（新增 T0.1 构建一致性检查，约 9–11 秒）。
+
+**并行开发约定**：改动落在不同文件即可并行（如只动 `70-pages.js` 的页面、只动 `40-pathfinding.js` 的寻路）；跨文件改动（如新增建筑类型要同时动 `10-`/`35-`/`70-`）由一个分支独占。分支各自开 `git worktree`，合并后统一 `node build.mjs` 生成 html 并提交，不要各自提交 html。

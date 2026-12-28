@@ -107,6 +107,18 @@ function check(name, ok, detail) {
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 const VALID_STATES = new Set(['idle', 'toWork', 'working', 'toBuild', 'building', 'clearingSite', 'toSupply', 'toSite', 'return', 'toRock', 'workingRock']);
 
+// ---- T0 build fidelity: the HTML under test must be the current build of src/*.js --------------------------
+{
+  const srcDir = path.join(path.dirname(htmlPath), 'src');
+  if (fs.existsSync(srcDir)) {
+    const norm = s => s.replace(/\r\n/g, '\n').split('\n').filter(l => !/^\s*import\s/.test(l)).map(l => l.trimEnd()).join('\n').trim();
+    const parts = fs.readdirSync(srcDir).filter(f => f.endsWith('.js')).sort();
+    const fromSrc = parts.map(f => fs.readFileSync(path.join(srcDir, f), 'utf8')).join('');
+    check('T0.1 ' + path.basename(htmlPath) + ' matches src/*.js (' + parts.length + ' modules) — run `node build.mjs` after editing src', norm(gameSrc) === norm(fromSrc),
+      norm(gameSrc) === norm(fromSrc) ? parts.length + ' modules in sync' : 'html is stale: src/ was edited without rebuilding');
+  }
+}
+
 // Invariants that must hold at every simulation tick, whatever the player does.
 function makeInvariantChecker(sim) {
   const stuck = new Map();        // villager -> {state, since}

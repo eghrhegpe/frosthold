@@ -1,0 +1,10 @@
+{
+  "name": "frosthold-threejs",
+  "private": true,
+  "description": "霜林领地 3D 经营原型：源码在 src/，构建为单文件 frosthold-threejs.html",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node tests/core.mjs"
+  }
+}

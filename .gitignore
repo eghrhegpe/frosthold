@@ -5,3 +5,4 @@ tests/_serve/
 .DS_Store
 Thumbs.db
 node_modules/
+_worktrees/

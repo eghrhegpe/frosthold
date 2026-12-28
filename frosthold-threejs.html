@@ -60,8 +60,6 @@ button:active{transform:translateY(1px) scale(.98)}button.primary{background:lin
 <div id="inspect" class="panel"><div class="inspectrow"><strong id="inspectTitle">建筑</strong><button id="closeInspect">关闭</button></div><div id="inspectText" style="font-size:12px;color:var(--muted);margin:5px 0 8px">状态</div><div class="inspectrow"><button id="rotateInspect">旋转建筑 ↻</button><button id="demolish">拆除</button></div></div>
 <div id="bottom"><div id="status">拖动镜头观察聚落。选择建筑后，在绿色预览位置点击即可放置。</div><div class="panel"><div class="toolbar" id="buildbar"><button data-build="select" class="active">✋ 观察</button><button data-build="house">⌂ 民居 · 25木</button><button data-build="farm">🌾 农田 · 20木</button><button data-build="lumber">🪓 伐木场 · 30木</button><button data-build="watch">🛡 哨塔 · 35木10石</button><button data-build="quarry">⛏ 采石</button><button data-build="road">▰ 道路 · 2木</button><button data-build="expand">⚑ 扩张 · 15食物</button><button id="rotate">↻ 旋转</button><button id="speed">▶ ×1</button><button id="reset">重置存档</button></div></div></div>
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let shadowDirty=true;/* shadow map is re-rendered at most 5x/s (or immediately after a structural change), never every frame */
