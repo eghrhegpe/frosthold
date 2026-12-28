@@ -51,6 +51,44 @@ async () => {
 }
 """
 
+PROBE_JS = r"""
+() => {
+  const F = window.__frost;
+  F.gameSpeed = 0;
+  const r = F.renderer, sc = F.scene, cam = F.camera;
+  const STEPS = 40, DT = 0.05;                 // 2 s of game time per sampling window
+  const TARGET = 30, MAX_SPAWNS = 40;
+  // fresh render, then read draw calls with the original opening-scene villager count
+  r.render(sc, cam);
+  const before = { villagers: F.villagers.length, calls: r.info.render.calls, triangles: r.info.render.triangles };
+  // baseline sim cost with the original villagers (opening scene)
+  let t0 = performance.now();
+  for (let i = 0; i < STEPS; i++) F.stepWorld(DT);
+  const baseMs = performance.now() - t0;
+  // grow the village via spawnVillager(); judge progress by actual villagers.length
+  let attempts = 0, added = 0, spawnError = null;
+  while (F.villagers.length < TARGET && attempts < MAX_SPAWNS) {
+    const n0 = F.villagers.length;
+    attempts++;
+    try { F.spawnVillager(); } catch (e) { spawnError = String(e && e.message || e); break; }
+    if (F.villagers.length > n0) added += F.villagers.length - n0;
+    // no growth on this call (no free spot): loop retries, bounded by MAX_SPAWNS
+  }
+  // render again and read draw calls with the grown village
+  r.render(sc, cam);
+  const after = { villagers: F.villagers.length, calls: r.info.render.calls, triangles: r.info.render.triangles };
+  // sim cost after the added villagers
+  t0 = performance.now();
+  for (let i = 0; i < STEPS; i++) F.stepWorld(DT);
+  const postMs = performance.now() - t0;
+  return {
+    before, after, added, attempts, spawnError, steps: STEPS,
+    perAdded: added > 0 ? +((after.calls - before.calls) / added).toFixed(2) : null,
+    baseMs, postMs, basePerStep: +(baseMs / STEPS).toFixed(4), postPerStep: +(postMs / STEPS).toFixed(4),
+  };
+}
+"""
+
 if __name__ == "__main__":
     html = sys.argv[1]
     httpd, url = harness.serve(html)
@@ -64,6 +102,15 @@ if __name__ == "__main__":
         page.wait_for_timeout(800)
         out = page.evaluate(JS)
         print(json.dumps(out, ensure_ascii=False, indent=1))
+        probe = page.evaluate(PROBE_JS)
+        b, a = probe["before"], probe["after"]
+        per = "n/a" if probe["perAdded"] is None else f"+{probe['perAdded']:.1f}"
+        print(f"villagers draw-call probe: {b['villagers']} villagers -> {b['calls']} calls; "
+              f"{a['villagers']} villagers -> {a['calls']} calls; per added villager: {per} calls; total after: {a['calls']}")
+        print(f"villagers step probe: {probe['steps']} x 0.05s sim: {probe['basePerStep']} ms/step ({b['villagers']}v) -> "
+              f"{probe['postPerStep']} ms/step ({a['villagers']}v); triangles {b['triangles']} -> {a['triangles']}; "
+              f"spawn attempts {probe['attempts']}, added {probe['added']}"
+              + (f", spawnError {probe['spawnError']}" if probe["spawnError"] else ""))
         print("pageerrors:", errs[:3])
         browser.close()
     httpd.shutdown()
