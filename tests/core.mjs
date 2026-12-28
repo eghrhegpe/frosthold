@@ -204,6 +204,33 @@ const sim0 = boot(); simCount++;
   check('T2.3 20 min default run stays sustainable and finite', ok && sim.resources.food > 0.0, { food: +sim.resources.food.toFixed(1), wood: sim.resources.wood, removedForest: sim.removedForest.size });
 }
 
+// ---- T2.4 / T2.5 seasonal yield on farm harvest ---------------------------------------------------------
+// Drive a clean sim in a fixed season (90 s long, keep the search well inside it) until a farm worker
+// finishes one 6 s work cycle and carries food home; the carried amount is 6 * SEASON_YIELD[seasonIndex].
+function firstFarmHarvest(seasonIdx, maxSec = 80) {
+  const sim = boot(); simCount++;
+  sim.seasonIndex = seasonIdx;
+  sim.seasonTime = 0;
+  const steps = Math.round(maxSec / 0.05);
+  for (let i = 0; i < steps; i++) {
+    sim.stepWorld(0.05);
+    for (const v of sim.villagers) {
+      if (v.job && v.job.type === 'farm' && v.carry === 'food' && v.carryAmount > 0 && v.state === 'return') {
+        return { amount: v.carryAmount, seasonAtHarvest: sim.seasonIndex, t: +sim.gameTime.toFixed(2) };
+      }
+    }
+  }
+  return null;
+}
+{
+  const summer = firstFarmHarvest(1);
+  check('T2.4 summer farm harvest carries 6 * 1.3 = 7.8 food', !!summer && summer.seasonAtHarvest === 1 && near(summer.amount, 7.8, 0.01),
+    summer ? { carryAmount: summer.amount, expected: 7.8, season: summer.seasonAtHarvest, t: summer.t } : 'no farm harvest observed within 80 s');
+  const winter = firstFarmHarvest(3);
+  check('T2.5 winter farm harvest carries 6 * 0.3 = 1.8 food', !!summer && !!winter && summer.amount !== winter.amount && winter.seasonAtHarvest === 3 && near(winter.amount, 1.8, 0.01),
+    winter ? { carryAmount: winter.amount, expected: 1.8, season: winter.seasonAtHarvest, t: winter.t, differsFromSummer: !!summer && summer.amount !== winter.amount } : 'no farm harvest observed within 80 s');
+}
+
 // ---- T3 construction ledger ------------------------------------------------------------------------------
 {
   const sim = boot(); simCount++;
