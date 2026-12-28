@@ -25,6 +25,12 @@ const root = path.resolve(here, '..');
 const args = process.argv.slice(2);
 const updateGolden = args.includes('--update-golden');
 const htmlPath = path.resolve(args.find(a => !a.startsWith('--')) || path.join(root, 'frosthold-threejs.html'));
+// the built html is NOT tracked in git (every branch would otherwise commit its own copy and collide on merge):
+// a fresh clone / fresh worktree has to run `node build.mjs` once before the tests can read the file.
+if (!fs.existsSync(htmlPath)) {
+  console.error(`找不到 ${path.relative(root, htmlPath)} —— 构建产物不入库，请先运行 \`node build.mjs\` 再跑核心回归。`);
+  process.exit(2);
+}
 const html = fs.readFileSync(htmlPath, 'utf8');
 const scriptMatch = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (!scriptMatch) { console.error('module script not found in', htmlPath); process.exit(2); }

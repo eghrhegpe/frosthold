@@ -39,7 +39,8 @@ if (eol === '\r\n') body = body.replace(/\n/g, '\r\n');
 const out = template.replace(MARKER, () => body);
 
 if (process.argv.includes('--check')) {
-  const onDisk = fs.existsSync(outFile) ? fs.readFileSync(outFile, 'utf8') : '';
+  if (!fs.existsSync(outFile)) { console.error('build --check FAILED: frosthold-threejs.html 尚未构建（构建产物不入库）—— 运行 `node build.mjs`'); process.exit(1); }
+  const onDisk = fs.readFileSync(outFile, 'utf8');
   if (onDisk === out) { console.log(`build --check OK: frosthold-threejs.html 与 src/ 一致（${parts.length} 个模块，${Buffer.byteLength(out)} 字节）`); process.exit(0); }
   console.error('build --check FAILED: frosthold-threejs.html 落后于 src/ —— 先运行 `node build.mjs`');
   // point at the first module whose content is not reflected in the file, when possible

@@ -6,7 +6,63 @@ collects console/page errors and exposes module-scope state through an
 injected `window.__frost` hook (only the served copy is instrumented; the
 file on disk is never modified).
 """
-import sys, os, threading, functools, http.server, socketserver, json, time, pathlib
+import sys, os, threading, functools, http.server, socketserver, json, time, pathlib, atexit, subprocess
+
+# ---- cross-worktree browser lock -------------------------------------------------------------------------
+# Headless Chromium + SwiftShader is CPU-bound: two audits running at the same time on one machine slow each
+# other down until the 30 s wait_for_function timeouts fire. Every browser launched through launch() therefore
+# takes an exclusive lock file inside the SHARED git common dir (same file for main and every worktree).
+# Set FROSTHOLD_BROWSER_LOCK=0 to opt out.
+_LOCK_FH = None
+_LOCK_PATH = None
+
+def _git_common_dir():
+    here = pathlib.Path(__file__).resolve().parent
+    try:
+        r = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=str(here), capture_output=True, text=True, timeout=5)
+        if r.returncode == 0 and r.stdout.strip():
+            return (here / r.stdout.strip()).resolve()
+    except Exception:
+        pass
+    return here.parent / ".git"
+
+def acquire_browser_lock(timeout=300.0):
+    """Block until this process owns the single browser slot. Returns a release() callable."""
+    global _LOCK_FH, _LOCK_PATH
+    if os.environ.get("FROSTHOLD_BROWSER_LOCK", "1").strip() in ("0", "false", "off"):
+        return lambda: None
+    if _LOCK_FH is not None:
+        return release_browser_lock
+    lock = _git_common_dir() / "frosthold-browser.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.time(); announced = False
+    while True:
+        try:
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, f"{os.getpid()} {time.time():.0f} {os.environ.get('FROSTHOLD_LOCK_TAG', 'browser')}\n".encode())
+            os.close(fd)
+            _LOCK_FH, _LOCK_PATH = True, lock
+            atexit.register(release_browser_lock)
+            return release_browser_lock
+        except FileExistsError:
+            # stale lock (crashed process / >10 min) gets broken once so a dead holder cannot block everyone
+            try:
+                if time.time() - lock.stat().st_mtime > 600:
+                    lock.unlink(missing_ok=True); continue
+            except OSError:
+                pass
+            if time.time() - t0 > timeout:
+                raise TimeoutError(f"另一个浏览器测试仍占用时段（锁文件 {lock}）；等 {timeout:.0f}s 超时。可在确认无其它 Chromium 后删除该锁文件。")
+            if not announced:
+                print(f"  [browser-lock] 另一个浏览器测试正在运行，本进程排队等待（最多 {timeout:.0f}s）…", flush=True); announced = True
+            time.sleep(1.0)
+
+def release_browser_lock():
+    global _LOCK_FH, _LOCK_PATH
+    if _LOCK_FH is not None and _LOCK_PATH is not None:
+        try: _LOCK_PATH.unlink(missing_ok=True)
+        except OSError: pass
+    _LOCK_FH, _LOCK_PATH = None, None
 
 HOOK = r"""
 window.__frost = {
@@ -90,11 +146,17 @@ def find_chrome():
     return None
 
 def launch(pw, width=1280, height=800):
+    acquire_browser_lock()
     exe = find_chrome()
-    browser = pw.chromium.launch(headless=True, executable_path=exe, args=[
-        "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-        "--ignore-gpu-blocklist", "--disable-gpu-sandbox",
-    ])
+    try:
+        browser = pw.chromium.launch(headless=True, executable_path=exe, args=[
+            "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+            "--ignore-gpu-blocklist", "--disable-gpu-sandbox",
+        ])
+    except Exception:
+        release_browser_lock()
+        raise
+    browser.on("disconnected", lambda *_: release_browser_lock())   # also releases when py stops without close()
     ctx = browser.new_context(viewport={"width": width, "height": height})
     return browser, ctx
 
