@@ -263,6 +263,39 @@ node tests\core.mjs       # 第一条检查 T0.1 就是"html 与 src/ 一致"，
 | `src/60-persistence-loop.js` | 296–302 | `save/load`、定时存档、resize、rAF 主循环（模拟步 + 10 Hz HUD + 4 Hz 阴影） |
 | `src/70-pages.js` | 303–334 | 四个管理页 `renderPage`、页面点击事件、1 Hz 刷新、启动收尾 |
 
-**验证**：构建产物与拆分前 `frosthold-threejs.html` 逐字符比对——除脚本顶部两行 `import` 被 `build.mjs` 去掉（模板用 importmap 解析）外完全一致；因此已通过的浏览器审计 70/70 与对齐 23/23 仍然有效，Node 核心回归 22/22（新增 T0.1 构建一致性检查，约 9–11 秒）。
+**验证**：拆分后的构建产物与拆分前 `frosthold-threejs.html` 逐字节一致（两条 `import` 必须保留在 html 里：模板里的 importmap 只负责把 `three` 映射到 CDN 地址，真正发起加载的是脚本顶部的 `import`；`tests/core.mjs` 在 Node 里运行脚本时才自己剥掉这两行）。**踩过的坑**：`build.mjs` 最初把两行 `import` 当作构建期可去内容剥掉了，Node 回归 22/22 全绿、逐字节比对也"符合预期"，但浏览器一跑审计就 0/12、页面报 `THREE is not defined`——这正是"改了构建链就必须跑一次浏览器冒烟"的原因。修复后：浏览器审计 70/70、对齐 23/23、Node 核心回归 22/22（含 T0.1 构建一致性检查，约 9 秒）。
 
 **并行开发约定**：改动落在不同文件即可并行（如只动 `70-pages.js` 的页面、只动 `40-pathfinding.js` 的寻路）；跨文件改动（如新增建筑类型要同时动 `10-`/`35-`/`70-`）由一个分支独占。分支各自开 `git worktree`，合并后统一 `node build.mjs` 生成 html 并提交，不要各自提交 html。
+
+## 十三、命令行子代理（doubao CLI）实测记录
+
+**安装**：npm 全局包 `@bytedance/doubao-cli@2.42.1` 早已存在，但运行时二进制缺失（`%LOCALAPPDATA%\doubao_cli\app\current` 不存在）。重新安装后可用（约 15 秒，下载 228 MB）：
+
+```powershell
+npm i -g @bytedance/doubao-cli --foreground-scripts   # 必须启用 install scripts，postinstall 才会去下运行时
+doubao --version            # doubao 2.42.1
+doubao auth status          # 已登录（沿用当前账号）
+doubao model list           # 可选模型与推理强度
+```
+
+**用法（无交互、单次任务）**：提示词从管道传入避免中文在 cmd 里乱码，`-C` 指向独立 worktree：
+
+```powershell
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "…\new-chat-22\_worktrees\<任务名>" `
+  --permission-mode always_allow --effort low --output-format text *> log.txt
+```
+
+**实测三轮**：
+
+| 实验 | 任务 | 耗时 | 结果 |
+|---|---|---|---|
+| 冒烟 | 只改 `src/35-hud.js`：`refreshHUD()` 末尾低粮（food<20）时给 `#food` 设 `dataset.low='1'`，否则删除；自行 build + core + commit | 38 s | 一次通过：diff 仅 1 行 JS + 构建产物，commit `35d3b32`，自带 `node build.mjs` 与 `CORE SUMMARY: 22/22 passed` |
+| 并发 A | 只改 `src/template.html`：给 `#food[data-low="1"]` 加红色与微光 CSS | 52.3 s | 一次通过：`45df35d`，只在 `src/template.html` 的 CSS 末尾新增 2 行（+ 由其构建的 html） |
+| 并发 B | 只改 `REPORT.md`：核心回归 21→22 项、补 T0.1 说明 | 51.3 s | 一次通过：`f982f90`，改动点与要求一一对应 |
+
+- A、B 同时在两个独立 worktree / 分支上跑，墙钟 52 s ≈ 单任务耗时（真正并发，不是排队）；两个分支改的文件不相交，merge 到 main 无冲突，`node build.mjs` 重跑后 `git status` 干净（说明自动合并的构建产物与重新构建的一致）。
+- 两个任务的提示词都写死了：**工作目录是 worktree、只允许改哪些文件、必须自己 build + `node tests/core.mjs`、必须 commit、禁止 push/装包/切分支**，并对 `--permission-mode always_allow` 的副作用做了范围约束。
+- **教训**：这套 CLI 并行 + 拆分文件可以跑通，但"任务是否值得并行"取决于写入范围是否不相交；页面/文档/单个模拟函数是天然并行点，跨文件功能（如新增建筑类型）仍应单分支完成。
+
+**收尾**：实验分支已合并，`_worktrees/*` 与 `exp/*` 分支用完即删；`_worktrees/`、`_split/` 均在 `.gitignore` 内。cli-smoke 带来的低粮标记只有在前端有 `#food[data-low="1"]` 样式时才可见——恰好由并发 A 的 CSS 补上，合并后是一条完整的小功能。

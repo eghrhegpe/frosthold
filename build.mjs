@@ -31,8 +31,9 @@ for (const f of parts) {
   if (!text.endsWith('\n')) text += '\n';           // every part closes its own last line
   body += text;
 }
-// importmap handles the browser-side imports: drop the two whole import lines (keeps every other byte)
-body = body.split('\n').filter(l => !/^\s*import\s/.test(l)).join('\n');
+// (the two `import` lines at the top of src/00-scene.js stay in the output: the browser resolves them through
+//  the importmap in the template. tests/core.mjs strips them itself when it runs the file in Node, where the
+//  bare specifiers 'three' / 'three/addons/…' cannot be resolved.)
 const eol = template.includes('\r\n') ? '\r\n' : '\n';   // the template file decides the line-ending style
 if (eol === '\r\n') body = body.replace(/\n/g, '\r\n');
 const out = template.replace(MARKER, () => body);
