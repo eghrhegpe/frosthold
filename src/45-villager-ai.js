@@ -97,7 +97,7 @@ function stepVillagers(dt){
   }
   else if(v.state==='working'&&v.job){
    v.wait+=dt;
-   if(v.wait>=6){
+   if(v.wait>=p2.workInterval(v)){
     const b=v.job,rule=p2.jobs[b.type];
     if(rule){if(rule.work(v,b))p2.afterCycle(v,b)}
     else if(b.type==='woodcutter'){

@@ -940,6 +940,70 @@ function scriptedRun() {
     { noForestSpot, placeSpot, built, d1, d2, dw, felled, noHunterJobs, leatherAtStop, leatherAfter, leather: +sim.resources.leather.toFixed(2) });
 }
 
+
+// ---- T9.4 health & happiness: 0-100 scalars drift toward food-variety / warmth / tools / recent-breach targets; low happiness stretches work 6 s -> 9 s ----
+{
+  const sim = boot(); simCount++;
+  const nearW = (a, b, eps = 0.15) => Math.abs(a - b) <= eps;
+  const setFood = (ft) => { sim.resources.foodTypes = ft; sim.resources.food = Object.values(ft).reduce((s, v) => s + v, 0); };
+  const bootHealth = sim.resources.health, bootHappiness = sim.resources.happiness;
+  // boot: variety 3/4 -> health target 40+45=85; spring + tools 20 -> happiness target 70+10+5=85
+  const bootOk = nearW(bootHealth, 85, 1e-9) && nearW(bootHappiness, 85, 1e-9);
+  // health follows food variety (>=1 in stock counts as a kind): 1 kind -> 55, 4 kinds -> 100; drift 4 pts/s
+  setFood({ grain: 50, vegetable: 0.2, protein: 0, fruit: 0 });
+  sim.fast(8, 0.05);
+  const hLow = sim.resources.health;
+  setFood({ grain: 50, vegetable: 10, protein: 10, fruit: 10 });
+  sim.fast(12, 0.05);
+  const hFull = sim.resources.health;
+  // happiness follows warmth / tools / recent raid breach
+  sim.seasonIndex = 3; sim.seasonTime = 0; sim.resources.firewood = 0; sim.resources.tools = 20;
+  sim.fast(9, 0.05);
+  const pCold = sim.resources.happiness;            // 85 -> 50 (winter, no firewood: 70-25+5)
+  sim.resources.firewood = 10;
+  sim.fast(9, 0.05);
+  const pWarm = sim.resources.happiness;            // 50 -> 85
+  sim.resources.tools = 0;
+  sim.fast(5, 0.05);
+  const pNoTools = sim.resources.happiness;         // 85 -> 65
+  sim.resources.lastBreachAt = sim.gameTime;
+  sim.fast(5, 0.05);
+  const pBreach = sim.resources.happiness;          // 65 -> 45
+  sim.resources.lastBreachAt = sim.gameTime - 121;
+  sim.fast(5, 0.05);
+  const pAfterWindow = sim.resources.happiness;     // 45 -> 65
+  // low happiness (<30) stretches a farm worker's working stint from 6 s to 9 s
+  const measureWorkStint = () => {
+    for (let i = 0; i < 6000; i++) {
+      sim.stepWorld(0.05);
+      const v = sim.villagers.find(q => q.job && q.job.type === 'farm' && q.state === 'working' && q.wait === 0);
+      if (!v) continue;
+      let t = 0;
+      for (let j = 0; j < 400; j++) {
+        sim.stepWorld(0.05); t += 0.05;
+        if (v.state !== 'working') return +t.toFixed(2);
+      }
+      return -1;
+    }
+    return -2;
+  };
+  sim.seasonIndex = 1; sim.seasonTime = 0; sim.resources.firewood = 30; sim.resources.tools = 20; sim.resources.lastBreachAt = -1e9;
+  sim.resources.happiness = 85;
+  const stintNormal = measureWorkStint();
+  sim.seasonIndex = 3; sim.seasonTime = 0; sim.resources.firewood = 0; sim.resources.tools = 0; sim.resources.lastBreachAt = sim.gameTime;
+  sim.resources.happiness = 10;                     // fixed point: target 70-25-15-20=10 (<30)
+  const stintMopey = measureWorkStint();
+  const boundsOk = [bootHealth, bootHappiness, hLow, hFull, pCold, pWarm, pNoTools, pBreach, pAfterWindow].every(v => Number.isFinite(v) && v >= 0 && v <= 100);
+  check('T9.4 health/happiness stay 0-100 and drift toward food-variety / warmth / tools / recent-breach targets; happiness<30 lengthens work 6 s -> 9 s',
+    bootOk && boundsOk
+    && nearW(hLow, 55, 0.05) && nearW(hFull, 100, 0.05)
+    && nearW(pCold, 50, 0.2) && nearW(pWarm, 85, 0.2) && nearW(pNoTools, 65, 0.2) && nearW(pBreach, 45, 0.2) && nearW(pAfterWindow, 65, 0.2)
+    && nearW(stintNormal, 6, 0.15) && nearW(stintMopey, 9, 0.15),
+    { bootHealth, bootHappiness, hLow: +hLow.toFixed(2), hFull: +hFull.toFixed(2),
+      pCold: +pCold.toFixed(2), pWarm: +pWarm.toFixed(2), pNoTools: +pNoTools.toFixed(2), pBreach: +pBreach.toFixed(2), pAfterWindow: +pAfterWindow.toFixed(2),
+      stintNormal, stintMopey });
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);
