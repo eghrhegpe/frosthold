@@ -134,15 +134,15 @@ function makeInvariantChecker(sim) {
   function tick(dt) {
     // base clock for "stuck" detection is sim.gameTime
     const now = sim.gameTime;
-    for (const k of ['food', 'wood', 'stone']) {
+    for (const k of ['food', 'wood', 'stone', 'firewood']) {
       const v = sim.resources[k];
       if (!Number.isFinite(v) || v < -1e-9) seen.outOfRange = `${k}=${v} @${now.toFixed(2)}`;
     }
     if (sim.resources.food > sim.foodCap() + 1e-6) seen.capBust++;
     if (sim.villagers.length > sim.popCap()) seen.outOfRange = `pop ${sim.villagers.length}>${sim.popCap()}`;
     const d = sim.deliveries;
-    if (prevDeliv) for (const k of ['food', 'wood', 'stone']) if ((d[k] || 0) < prevDeliv[k] - 1e-9) seen.deliveriesDown++;
-    prevDeliv = { food: d.food || 0, wood: d.wood || 0, stone: d.stone || 0 };
+    if (prevDeliv) for (const k of ['food', 'wood', 'stone', 'firewood']) if ((d[k] || 0) < prevDeliv[k] - 1e-9) seen.deliveriesDown++;
+    prevDeliv = { food: d.food || 0, wood: d.wood || 0, stone: d.stone || 0, firewood: d.firewood || 0 };
     for (const b of sim.buildings) {
       if (!(b.progress >= 0 && b.progress <= 1)) seen.outOfRange = `progress ${b.progress}`;
       if (b.removed) seen.jobOnRemoved = `removed building still in list (${b.type})`;
@@ -440,6 +440,49 @@ function scriptedRun() {
   const finitePos = sim.villagers.every(v => Number.isFinite(v.x) && Number.isFinite(v.z));
   check('T7.1 villager instancing capacity: 96 rendered slots, overflow simulated with slot=-1', countsOk && exc === null && finitePos && sim.villagers.length === total,
     { n0, total, rendered: rendered.length, hidden: hidden.length, uniqueSlots: uniqueSlots.size, exc, finitePos });
+}
+
+// ---- T8.1 / T8.2 firewood: woodcutter production + winter heating consumption --------------------------
+{
+  // T8.1: free-build a woodcutter, let one villager work it, and verify one delivery turns 2 wood into 4 firewood.
+  const sim = boot(); simCount++;
+  sim.resources.wood = 200; // enough for the site's 15 material wood plus 2 wood per craft cycle
+  sim.buildings.find(b => b.type === 'lumber').active = false; // keep the wood ledger free of lumber income
+  const spot = firstSpot(sim, 'woodcutter');
+  const placedOk = !!spot && sim.placeBuilding('woodcutter', spot[0], spot[1], 0, true);
+  const wc = sim.buildings[sim.buildings.length - 1];
+  sim.fast(200); // clear footprints, haul 15 wood, finish construction
+  const built = wc.progress >= 1;
+  // stay out of winter so heating never drains the firewood we are measuring
+  sim.seasonIndex = 1; sim.seasonTime = 0;
+  // measure across two complete delivery-to-delivery cycles: from the 1st delivery to the 3rd (8 firewood = 2 crafts,
+  // deducting 2 wood each) so an in-flight deduction at the start of the window cannot skew the ledger
+  let firewoodBefore = 0, woodBefore = 0, firewoodAfter = 0, woodAfter = 0, baseDel = -1, prevDel = sim.deliveries.firewood;
+  for (let i = 0; i < 4800; i++) {
+    sim.stepWorld(0.05);
+    const d = sim.deliveries.firewood;
+    if (baseDel < 0 && d > prevDel) { baseDel = d; firewoodBefore = sim.resources.firewood; woodBefore = sim.resources.wood; }
+    else if (baseDel >= 0 && d >= baseDel + 8) { firewoodAfter = sim.resources.firewood; woodAfter = sim.resources.wood; break; }
+    prevDel = d;
+  }
+  const dFire = firewoodAfter - firewoodBefore, dWood = woodBefore - woodAfter;
+  check('T8.1 woodcutter consumes 2 wood per 4 firewood and hauls it to the stockpile', placedOk && built && firewoodAfter > 30 && dFire >= 8 && near(dFire % 4, 0, 1e-6) && near(dWood, dFire / 2, 0.001) && wc.type === 'woodcutter',
+    { spot, built, firewoodBefore, firewoodAfter, woodBefore, woodAfter, deliveriesFirewood: sim.deliveries.firewood });
+}
+{
+  // T8.2: winter burns villagers * dt * 0.012 firewood per second; other seasons burn none.
+  const sim = boot(); simCount++;
+  sim.seasonIndex = 3; sim.seasonTime = 0;
+  const fWinter0 = sim.resources.firewood, pop = sim.villagers.length;
+  sim.fast(10, 0.05);
+  const fWinter1 = sim.resources.firewood;
+  const expectedBurn = pop * 10 * 0.012;
+  sim.seasonIndex = 1; sim.seasonTime = 0;
+  const fSummer0 = sim.resources.firewood;
+  sim.fast(10, 0.05);
+  const fSummer1 = sim.resources.firewood;
+  check('T8.2 winter burns 0.012 firewood per villager per second; summer burns none', fWinter0 - fWinter1 > 0 && near(fWinter0 - fWinter1, expectedBurn, 0.01) && near(fSummer1, fSummer0, 1e-9),
+    { pop, winterBefore: fWinter0, winterAfter: +fWinter1.toFixed(3), expectedBurn: +expectedBurn.toFixed(3), summerBefore: fSummer0, summerAfter: fSummer1 });
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------
