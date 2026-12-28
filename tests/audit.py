@@ -441,10 +441,41 @@ def scenario_pacing(pw, url):
     check("S12.6 no page errors", len(errs) == 0, errs[:3])
     b.close(); ctx.close()
 
+def scenario_lowfood(pw, url):
+    print("\n=== S13 low-food warning: #food[data-low] toggles with resources.food < 20 ===")
+    b, ctx = launch(pw)
+    page, errs, logs = open_game(ctx, url)
+    page.evaluate("() => { window.__frost.gameSpeed = 0 }")
+    probe = r"""() => { const F = window.__frost, el = document.getElementById('food');
+      return {food: F.resources.food, low: el.dataset.low ?? null, hasLow: el.hasAttribute('data-low'),
+              color: getComputedStyle(el).color, text: el.textContent};
+    }"""
+    def read_hud():
+        return page.evaluate(probe)
+    # S13.1 default start: plenty of food, no low warning
+    d0 = read_hud()
+    print("  default HUD:", d0)
+    check("S13.1 default start has no data-low and is not red", d0["hasLow"] is False and d0["low"] is None and d0["color"] != "rgb(255, 107, 94)", d0)
+    # S13.2 drop food below 20: warning attribute + red computed color
+    page.evaluate("() => { window.__frost.resources.food = 10; window.__frost.refreshHUD(); }")
+    page.wait_for_timeout(400)  # #food has transition: color .25s, so let the color transition settle before reading computed style
+    d1 = read_hud()
+    print("  food=10 HUD:", d1)
+    check("S13.2 food=10 sets dataset.low='1' and red color", d1["low"] == "1" and d1["hasLow"] is True and d1["color"] == "rgb(255, 107, 94)", d1)
+    # S13.3 refill above threshold: attribute removed, color restored
+    page.evaluate("() => { window.__frost.resources.food = 120; window.__frost.refreshHUD(); }")
+    page.wait_for_timeout(400)  # same: wait out the .25s color transition back to default
+    d2 = read_hud()
+    print("  food=120 HUD:", d2)
+    check("S13.3 food=120 clears data-low and restores color", d2["hasLow"] is False and d2["low"] is None and d2["color"] != "rgb(255, 107, 94)", d2)
+    check("S13.4 no page errors", len(errs) == 0, errs[:3])
+    b.close(); ctx.close()
+
 SCENARIOS = {
     "s1": scenario_initial, "s2": scenario_default_run, "s3": scenario_build, "s4": scenario_demolish,
     "s5": scenario_ui_click, "s6": scenario_persistence, "s7": scenario_offline, "s8": scenario_raid,
     "s9": scenario_ui_pages, "s10": scenario_staff, "s11": scenario_tools, "s12": scenario_pacing,
+    "s13": scenario_lowfood,
 }
 
 if __name__ == "__main__":
