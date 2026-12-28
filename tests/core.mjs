@@ -485,6 +485,46 @@ function scriptedRun() {
     { pop, winterBefore: fWinter0, winterAfter: +fWinter1.toFixed(3), expectedBurn: +expectedBurn.toFixed(3), summerBefore: fSummer0, summerAfter: fSummer1 });
 }
 
+// ---- T8.3 gather hut: forest adjacency requirement + year-round food production ---------------------------
+{
+  const sim = boot(); simCount++;
+  // silence every existing food/wood producer so deliveries.food can only come from the gather hut
+  sim.buildings.forEach(b => { if (b.type === 'farm' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false; });
+  const forestNear = (x, z) => sim.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
+  let noForestSpot = null, placeSpot = null;
+  for (const t of sim.grid) {
+    if (!t.owned || t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    const cells = sim.footprintCells('gather', x, z, 0);
+    if (!cells.length || cells.some(c => !c || !c.owned || c.type === 'water' || c.build)) continue;
+    if (Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) > 0.42) continue;
+    const n = forestNear(x, z);
+    if (!noForestSpot && n < 3 && sim.canPlace('gather', x, z, 0) === false) noForestSpot = { x, z, forest: n };
+    if (!placeSpot && n >= 3 && sim.canPlace('gather', x, z, 0) === true) placeSpot = { x, z, forest: n };
+  }
+  const placedOk = !!placeSpot && sim.placeBuilding('gather', placeSpot.x, placeSpot.z, 0, true);
+  const hut = sim.buildings[sim.buildings.length - 1];
+  const foodBefore = sim.deliveries.food;
+  sim.fast(140, 0.05);
+  const built = placedOk && hut.type === 'gather' && hut.progress >= 1;
+  const foodAfter = sim.deliveries.food;
+  // winter: production must stay at 3 per 6 s cycle (no SEASON_YIELD multiplier)
+  sim.seasonIndex = 3; sim.seasonTime = 0;
+  const winterBefore = sim.deliveries.food;
+  let winterCarry = -1;
+  for (let i = 0; i < 900; i++) {
+    sim.stepWorld(0.05);
+    for (const v of sim.villagers) {
+      if (v.job && v.job.type === 'gather' && v.carry === 'food' && v.carryAmount > 0 && v.state === 'return') { winterCarry = v.carryAmount; break; }
+    }
+    if (winterCarry > 0 && sim.deliveries.food > winterBefore) break;
+  }
+  const winterDelivered = sim.deliveries.food - winterBefore;
+  check('T8.3 gather hut requires nearby forest, rejects open ground, and hauls 3 food per cycle even in winter',
+    !!noForestSpot && placedOk && built && foodAfter > foodBefore && winterDelivered > 0 && winterCarry === 3,
+    { noForestSpot, placeSpot, built, foodBefore, foodAfter, winterCarry, winterDelivered: +winterDelivered.toFixed(2) });
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);
