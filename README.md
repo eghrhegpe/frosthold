@@ -57,3 +57,51 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 1. **CDN 联网依赖**：Three.js 走 jsDelivr，断网打不开；需离线版可内联 `three.module.js` 或改 importmap。
 2. **真机 GPU 性能未验证**：只在 headless SwiftShader 下跑过，不代表真实帧率；可在真实浏览器控制台看 `document.body.dataset.fps`。
 3. **金快照对数值敏感**：任何数值/平衡改动都会让 T6.2 变红，先看 diff 是否符合预期，再决定是否更新基线。
+
+## 多子代理并行（low 模式）约定
+
+### 1. 模型与成本
+
+- 派 CLI 子代理**只用默认模型 DeepSeek V4.1 Flash + `--effort low`**，**禁止使用 Pro / 高价模型**。
+- 实测成本参考：
+  - Flash + low：一次约 1 分钟，消耗十几到一百多活动额度。
+  - DeepSeek V4 Pro：一次约 17 分钟，消耗 574 活动额度。
+
+### 2. 标准启动命令（PowerShell，UTF-8 管道）
+
+```powershell
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "_worktrees\<任务名>" --permission-mode always_allow --effort low --output-format text *> log.txt
+```
+
+### 3. 并行纪律
+
+- 每个任务一个 `git worktree` + 独立 `exp/<任务名>` 分支。
+- **写入范围互不相交**：一个文件只归一个子代理。
+- 子代理只 `git add` 自己的文件并提交，**不碰 `REPORT.md`、`tests/golden.json`、`frosthold-threejs.html`**。
+- 子代理自己跑 `node build.mjs` + `node tests\core.mjs`（约 9 秒，无浏览器）。
+- 需要浏览器的测试只跑相关场景（如 `python tests\audit.py frosthold-threejs.html s14` 这种子集）：`tests/harness.py` 会用文件锁把浏览器测试串行化，并发排队只会变慢。
+
+### 4. 任务粒度建议
+
+- low 模式适合 1–3 分钟能收工的小任务：加一个测试场景、单文件小优化、文档更新。
+- 高风险重构不要交给 low，宁可由主代理直接做。
+
+### 5. 收尾
+
+整合者合并各分支后统一执行：
+
+```powershell
+node build.mjs
+node tests\core.mjs
+python tests\audit.py frosthold-threejs.html
+python tests\check_align.py frosthold-threejs.html
+python tests\profile.py frosthold-threejs.html
+```
+
+更新 `REPORT.md`，之后清理 worktree 和分支：
+
+```powershell
+git worktree remove --force _worktrees\<任务名>
+git branch -D exp/<任务名>
+```
