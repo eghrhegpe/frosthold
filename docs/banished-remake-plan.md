@@ -115,15 +115,15 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 
 三张卡都需要接 `10/30/45/50/60/70` 这几个共享文件；直接让三个子代理同时改必然冲突。**先由主代理合入一次不改变行为的接入层 P2-0**，再并行派三张卡：
 
-- **P2-0 写域**：新增 `src/11-p2-hooks.js`，并一次性接线 `src/10-defs-buildings.js`、`src/30-bootstrap-input.js`、`src/45-villager-ai.js`、`src/50-world-step.js`、`src/60-persistence-loop.js`、`src/70-pages.js`。空钩子时行为与现版一致：`node tests\core.mjs` 28/28、`audit` S1–S18 全绿、`golden.json` 不变。
+- **P2-0 写域**：新增 `src/11-p2-hooks.js`，并一次性接线 `src/10-defs-buildings.js`、`src/30-bootstrap-input.js`、`src/45-villager-ai.js`、`src/50-world-step.js`、`src/60-persistence-loop.js`、`src/70-pages.js`。空钩子时行为与现版一致：`node tests\core.mjs` 28/28、`audit` S1–S19 全绿、`golden.json` 不变。
 - **钩子表**（均挂在全局 `p2` 上，文件按名拼接、同一作用域）：
   - `p2.placeRules[type](x,z,rot,cells)`：`canPlace` 基检后追加；
   - `p2.jobs[type]={canAssign(b),work(v,b)}`：并入 `nearestJob` 与 `working`；`p2.deliver[carry](v)` 在 `return` 分支优先处理，配 `p2.finishReturn(v)` 统一清携带并回 `idle`；
   - `p2.yieldMult(v,b)`（默认返回 1）与 `p2.afterCycle(v,b)`：在每个生产周期结算前后调用（既有 4 种生产建筑和新工种都走）；
   - `p2.food={add(kind,amt),consume(amt),clamp()}`：默认只加减 `resources.food` 总量；全部食物来源与消耗点（`45` 返程、`50` 耗粮/新居民/狼袭、`30` 扩张/拆除钳制、`10` 食物成本、`60` 离线结算与读档）统一走它；
   - `p2.pages`：建造条按钮、建造页新建行、生产白名单/说明、总览页附加行（**只追加在“中央堆场”行之后，不改该行文案**，保 `s18`）；`p2.meshes[type](g)`：`makeBuilding` 的新体块分支；`p2.afterLoad()`：旧存档回填。
-- **三卡私有写域互不相交**：每卡只新增自己的 `src/1N-p2-*.js` 与 `tests/scenarios/sN*_*.py`，只向 `p2` 注册；唯一共同触碰的是 `tests/core.mjs`，三卡都只在 `T8.3` 后、summary 前**追加**自己的 `T9.x` 块，不改旧断言（合并冲突按编号顺序机械拼接）。
-- **audit 场景文件约定**：`tests/scenarios/s<N>_<name>.py`，文件名数字即场景号（`s20_tools.py` → `s20`（s19 已被 `s19_lowfire.py` 占用）），导出 `def scenario(pw, url):`，用 `from audit import check, open_game, launch` 复用审计助手；`python tests\audit.py <html> s19` 可直接单跑。
+- **三卡私有写域互不相交**：每卡只新增自己的 `src/1N-p2-*.js` 与 `tests/scenarios/sN*_*.py`，只向 `p2` 注册；唯一共同触碰的是 `tests/core.mjs`，三卡都只在 `T8.3` 后、summary 前**追加**自己的 `T9.x` 块，不改旧断言（合并冲突按合入顺序 2.1→2.2→2.4 机械拼接：T9.1/T9.2 → T9.3/T9.6 → T9.5）。
+- **audit 场景文件约定**：`tests/scenarios/s<N>_<name>.py`，文件名数字即场景号（`s20_tools.py` → `s20`，`s19` 已被 `s19_lowfire.py` 占用），导出 `def scenario(pw, url):`，用 `from audit import check, open_game, launch` 复用审计助手；`python tests\audit.py <html> s20` 可直接单跑。
 
 #### 2.1 任务卡：铁矿石与铁匠铺（工具）
 
@@ -165,7 +165,7 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
   node build.mjs
   node tests\core.mjs
   python tests\audit.py frosthold-threejs.html s20
-  python tests\audit.py frosthold-threejs.html s1 s3 s4 s9 s10 s18
+  python tests\audit.py frosthold-threejs.html s1 s3 s4 s9 s10 s18 s19
 提交：只 git add 上述三处，commit 说明写清数值与 rnd 调用序列是否变化（本卡不新增 rnd）。
 中文汇报：改动文件、core/audit 输出摘要、新 commit hash、遗留风险。
 ```
@@ -177,7 +177,7 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 前置：主代理已合入 P2-0（src/11-p2-hooks.js）。若没有 p2 钩子，停下汇报，不自己改共享文件。
 写入范围（仅这三处）：
   - src/13-p2-food-types.js（新增，顶层注册 p2.food 实现并追加总览行）
-  - tests/scenarios/s20_foodtypes.py（新增，导出 scenario(pw, url)）
+  - tests/scenarios/s21_foodtypes.py（新增，导出 scenario(pw, url)）
   - tests/core.mjs（只在 T8.3 之后、summary 之前追加 T9.3/T9.6 两块，不改旧断言）
 先读：docs/phase1-contracts.md、src/10-defs-buildings.js、src/30-bootstrap-input.js、src/45-villager-ai.js、src/50-world-step.js、src/60-persistence-loop.js、src/70-pages.js、tests/core.mjs、tests/audit.py 的 s18。
 
@@ -197,14 +197,14 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 验收断言与回归编号：
   - core T9.3（契约与产出路由）：新 boot 后 foodTypes 四键齐全、均有限非负、sum≈86===resources.food；关停其他生产者，在夏季（seasonIndex=1）让采集小屋完成一次返程，vegetable 与 food 同增 3；切到秋季（seasonIndex=2）再完成一次返程，fruit 与 food 同增 3而 vegetable 不变；让农田（夏季）完成一次返程，grain 增量≈7.8；每 20 tick 断言 sum(foodTypes) 与 resources.food 差 <0.01。
   - core T9.6（优先消耗与总量守恒）：关停所有生产建筑，置 food=86、foodTypes={grain:10,vegetable:40,protein:20,fruit:16}，冬季 fast(1,0.05)，仅 vegetable 减少 pop×1×0.035（其余三类不变），且 sum===resources.food；把最大项改为 grain 再跑同样步长，仅 grain 减少；把 food 直接设到 foodCap 附近再触发消耗/钳制，不出现负品类、总和仍相等。
-  - audit S20（tests/scenarios/s20_foodtypes.py）：S20.1 总览“食物构成”行含四个标签且数值与 F.resources.foodTypes 一致，“中央堆场”整行仍与 s18 期望一致；S20.2 新开局 sum===food≈86；S20.3 旧存档（先写一条无 foodTypes 的 localStorage 存档再 reload）载入后四键齐全、全部记入 vegetable、sum===food；S20.4 关停其他生产建筑后，夏季采集小屋返程只涨 vegetable，切秋季后只涨 fruit；S20.5 关停生产建筑后，冬季混合库存 fast(1) 只扣最大品类且 sum===food；S20.6 无 page error。
+  - audit S21（tests/scenarios/s21_foodtypes.py）：S21.1 总览“食物构成”行含四个标签且数值与 F.resources.foodTypes 一致，“中央堆场”整行仍与 s18 期望一致；S21.2 新开局 sum===food≈86；S21.3 旧存档（先写一条无 foodTypes 的 localStorage 存档再 reload）载入后四键齐全、全部记入 vegetable、sum===food；S21.4 关停其他生产建筑后，夏季采集小屋返程只涨 vegetable，切秋季后只涨 fruit；S21.5 关停生产建筑后，冬季混合库存 fast(1) 只扣最大品类且 sum===food；S21.6 无 page error。
   - golden：不改 tests/golden.json；默认总量消耗逻辑不变，golden 数值应保持（最多出现末位舍入差）。若 T6.2 变红，贴 diff 汇报，不运行 --update-golden。
 
 验证命令：
   node build.mjs
   node tests\core.mjs
-  python tests\audit.py frosthold-threejs.html s20
-  python tests\audit.py frosthold-threejs.html s2 s4 s7 s8 s13 s16 s17 s18
+  python tests\audit.py frosthold-threejs.html s21
+  python tests\audit.py frosthold-threejs.html s2 s4 s7 s8 s13 s16 s17 s18 s19
 提交：只 git add 上述三处，commit 说明写清数值与 rnd 调用序列是否变化（本卡不新增 rnd）。
 中文汇报：改动文件、core/audit 输出摘要、新 commit hash、遗留风险。
 ```
@@ -216,7 +216,7 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 前置：主代理已合入 P2-0（src/11-p2-hooks.js）。若没有 p2 钩子，停下汇报，不自己改共享文件。
 写入范围（仅这三处）：
   - src/14-p2-hunter.js（新增，顶层向 p2 注册）
-  - tests/scenarios/s21_hunter.py（新增，导出 scenario(pw, url)）
+  - tests/scenarios/s22_hunter.py（新增，导出 scenario(pw, url)）
   - tests/core.mjs（只在 T8.3 之后、summary 之前追加 T9.5 一块，不改旧断言）
 先读：docs/phase1-contracts.md 的 gather 实现、src/45-villager-ai.js、src/70-pages.js、tests/core.mjs 的 T8.3、tests/audit.py 的 s18。
 
@@ -235,14 +235,14 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 
 验收断言与回归编号：
   - core T9.5（狩猎小屋）：关停农田/伐木场/劈柴场；荒地 canPlace('hunter')===false、森林旁===true；免费放置并 fast 至完工（约 140 s）；保持 tools=20、夏季，观察第一次与第二次狩猎返程：每次 total food（resources.food）增量≈2.5、leather 与 deliveries.leather 增量≈1；若 resources.foodTypes 存在，同时断言 foodTypes.protein 增量≈2.5 且 sum===food；切冬季再完成一次返程，carryAmount===2.5、carryLeather===1 仍不变；随后清光小屋 4.5 格内所有活树并 fast(20,0.05)，断言没有居民继续挂 hunter 岗位。
-  - audit S21（tests/scenarios/s21_hunter.py）：S21.1 建造条按钮与建造页行存在、点击进入 hunter mode，荒地拒建/森林旁可建；S21.2 免费建狩猎小屋并 fast 完工后，resources.leather 与 deliveries.leather 增长且每次交付≈1；resources.food 增长≈2.5（若存在 foodTypes，则 protein 同步增长≈2.5）；S21.3 冬季观察一次返程仍为 2.5/1；S21.4 清光周围活树并 fast 后无 hunter 在岗且不再新增皮革；S21.5 总览出现“狩猎与皮革”行、“中央堆场”整行仍与 s18 期望一致；S21.6 无 page error。
+  - audit S22（tests/scenarios/s22_hunter.py）：S22.1 建造条按钮与建造页行存在、点击进入 hunter mode，荒地拒建/森林旁可建；S22.2 免费建狩猎小屋并 fast 完工后，resources.leather 与 deliveries.leather 增长且每次交付≈1；resources.food 增长≈2.5（若存在 foodTypes，则 protein 同步增长≈2.5）；S22.3 冬季观察一次返程仍为 2.5/1；S22.4 清光周围活树并 fast 后无 hunter 在岗且不再新增皮革；S22.5 总览出现“狩猎与皮革”行、“中央堆场”整行仍与 s18 期望一致；S22.6 无 page error。
   - golden：不改 tests/golden.json；hunter 不进入 scriptedRun，新增字段不参与 golden，T6.2 应保持全绿。
 
 验证命令：
   node build.mjs
   node tests\core.mjs
-  python tests\audit.py frosthold-threejs.html s21
-  python tests\audit.py frosthold-threejs.html s1 s3 s4 s9 s18
+  python tests\audit.py frosthold-threejs.html s22
+  python tests\audit.py frosthold-threejs.html s1 s3 s4 s9 s18 s19
 提交：只 git add 上述三处，commit 说明写清数值与 rnd 调用序列是否变化（本卡不新增 rnd）。
 中文汇报：改动文件、core/audit 输出摘要、新 commit hash、遗留风险。
 ```
@@ -289,12 +289,12 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 
 | 顺序 | 强度 | 写入范围（源码/场景零重叠；core 仅追加） | 任务 | 验收 |
 |---|---|---|---|---|
-| 0（主代理先合） | medium | `src/11-p2-hooks.js` + 共享文件一次性接线 | P2-0 接入层：空钩子保持旧行为，core 28/28、audit S1–S18、golden 不变 | 全量回归通过后再派下面三卡 |
+| 0（主代理先合） | medium | `src/11-p2-hooks.js` + 共享文件一次性接线 | P2-0 接入层：空钩子保持旧行为，core 28/28、audit S1–S19、golden 不变 | 全量回归通过后再派下面三卡 |
 | 1 | medium | `src/12-p2-tools.js`、`tests/scenarios/s20_tools.py`、`tests/core.mjs`（只追加） | 切片 2.1：矿场 / 铁匠铺 / 工具倍率与损耗 | T9.1/T9.2、audit `s20` |
-| 2 | medium | `src/13-p2-food-types.js`、`tests/scenarios/s20_foodtypes.py`、`tests/core.mjs`（只追加） | 切片 2.2：`foodTypes` 四品类、统一加减与优先消耗 | T9.3/T9.6、audit `s20` |
-| 3 | low-medium | `src/14-p2-hunter.js`、`tests/scenarios/s21_hunter.py`、`tests/core.mjs`（只追加） | 切片 2.4：狩猎小屋（protein + leather，森林邻接） | T9.5、audit `s21` |
+| 2 | medium | `src/13-p2-food-types.js`、`tests/scenarios/s21_foodtypes.py`、`tests/core.mjs`（只追加） | 切片 2.2：`foodTypes` 四品类、统一加减与优先消耗 | T9.3/T9.6、audit `s21` |
+| 3 | low-medium | `src/14-p2-hunter.js`、`tests/scenarios/s22_hunter.py`、`tests/core.mjs`（只追加） | 切片 2.4：狩猎小屋（protein + leather，森林邻接） | T9.5、audit `s22` |
 
-三卡共用 `tests/core.mjs` 时只追加各自 `T9.x` 块（不改旧断言），合并冲突按 `T9.1 → T9.2 → T9.3 → T9.5 → T9.6` 顺序拼接；其余写域零重叠，可三路并行。2.3 健康与幸福待三卡合入后另开一轮。
+三卡共用 `tests/core.mjs` 时只追加各自 `T9.x` 块（不改旧断言），按合入顺序 2.1→2.2→2.4 拼接（T9.1/T9.2 → T9.3/T9.6 → T9.5）；其余写域零重叠，可三路并行。2.3 健康与幸福待三卡合入后另开一轮，编号预留 T9.4 / s23。
 
 ---
 
