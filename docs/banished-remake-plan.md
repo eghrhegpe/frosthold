@@ -2,7 +2,7 @@
 
 > 目标：把单文件 Three.js 原型 Frosthold（霜林领地）按 Shining Rock 的《放逐之城 Banished》核心循环逐步复刻成"能活过冬天、能养大人口、能规划生产链"的聚落生存经营游戏，同时保留本项目已验证的工程底座：`src/` 分片 + `build.mjs` 拼单文件、Node `core.mjs` 核心回归、Playwright `audit.py` 真浏览器审计、`profile.py` 性能画像、`golden.json` 数值锁。
 >
-> 版本：v1（2026-12-28）。本文件是路线图与任务卡，不直接改数值；每切片落地时由主代理统一合并、重建、跑全量测试并更新 `REPORT.md`。
+> 版本：v1.1（2026-12-29）。本文件是路线图与任务卡，不直接改数值；每切片落地时由主代理统一合并、重建、跑全量测试并更新 `REPORT.md`。v1.1 细化 Phase 2 的 2.1 / 2.2 / 2.4 任务卡与并行接入约定，2.3 保留高层目标。
 
 ---
 
@@ -106,10 +106,146 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 
 | 切片 | 内容 | 验收 |
 |---|---|---|
-| **2.1 铁矿石与铁匠铺（工具）** | `resources` 增加 `ore`、`tools`；新建筑 `mine`（采石/矿点，需在岩石露头上或附近，岗位 1）；`blacksmith`（铁匠铺，2×2，1 岗位）：2 铁矿石 + 1 木 → 1 工具/6 s；生产岗位有 `tools` 时效率 ×1.0，无工具 ×0.65；工具缓慢损耗。 | `core.mjs` T9.1：无工具时产能下降、造铁匠铺后产能恢复；T9.2 工具损耗。 |
-| **2.2 食物分品类（`foodTypes`）** | `resources.food` 保留为总量，另存 `foodTypes={grain,vegetable,protein,fruit}`（初始为 0，农田产 grain/vegetable，采集小屋产 vegetable，狩猎小屋产 protein）。消耗优先吃"存量最多"的品类。 | `core.mjs` T9.3：品类和 === 总食物（误差 <0.01）；`golden` 允许更新一次并在提交说明写清。 |
-| **2.3 健康与幸福度** | `health`、`happiness` 两个 0–100 标量：食物品类数、木柴覆盖、工具覆盖、狼袭最近是否破防参与计算；显示在总览页 statGrid。低幸福 → 工作间隔变长（摸鱼）。 | `core.mjs` T9.4：单品类 60 s 后 health 下降、四品类后回升；总览页出现两张卡。 |
-| **2.4 狩猎小屋** | 新建筑 `hunter`（2×2，1 岗位，成本 15 木）：每 6 s 产 2.5 protein + 1 皮革（`leather`）；需附近有森林（鹿群抽象为森林）。 | `core.mjs` T9.5：狩猎屋产 protein 与 leather。 |
+| **2.1 铁矿石与工具** | 矿场在岩石露头旁采 `ore`；铁匠铺把 `2 ore + 1 wood` 打成 `1 tools`；生产岗有工具 ×1.0、无工具 ×0.65，每 40 个生产周期耗 1 工具。详见下方任务卡。 | core `T9.1`（矿→工具链）、`T9.2`（倍率与损耗）；audit `s19`（`tests/scenarios/s19_tools.py`） |
+| **2.2 食物分品类** | `resources.food` 仍是总量，新增 `foodTypes={grain,vegetable,protein,fruit}`；所有食品写入走统一入口，消耗优先吃存量最多的品类；农田产谷物、采集小屋春/夏/冬产蔬菜、秋季产水果。详见下方任务卡。 | core `T9.3`（契约与产出路由）、`T9.6`（优先消耗与总量守恒）；audit `s20`（`tests/scenarios/s20_foodtypes.py`） |
+| **2.3 健康与幸福度** | **高层目标（本期只保留目标，不出任务卡）**：`health`、`happiness` 两个 0–100 标量，由食物品类数、木柴覆盖、工具覆盖、狼袭最近是否破防驱动；显示在总览页 `statGrid`；低幸福让工作间隔变长（摸鱼）。待 2.1/2.2/2.4 合入后再拆卡。 | 预留 core `T9.4`；audit 从 `s22+` 起登记 |
+| **2.4 狩猎小屋** | 新建筑 `hunter`（2×2，1 岗位，成本 15 木）：需靠近森林，每 6 s 产 `2.5 protein + 1 leather`（受 2.1 工具倍率影响）；森林砍光后停产。详见下方任务卡。 | core `T9.5`（产 protein 与 leather）；audit `s21`（`tests/scenarios/s21_hunter.py`） |
+
+#### Phase 2 并行写域与前置接入（P2-0，主代理自留，不派子代理）
+
+三张卡都需要接 `10/30/45/50/60/70` 这几个共享文件；直接让三个子代理同时改必然冲突。**先由主代理合入一次不改变行为的接入层 P2-0**，再并行派三张卡：
+
+- **P2-0 写域**：新增 `src/11-p2-hooks.js`，并一次性接线 `src/10-defs-buildings.js`、`src/30-bootstrap-input.js`、`src/45-villager-ai.js`、`src/50-world-step.js`、`src/60-persistence-loop.js`、`src/70-pages.js`。空钩子时行为与现版一致：`node tests\core.mjs` 28/28、`audit` S1–S18 全绿、`golden.json` 不变。
+- **钩子表**（均挂在全局 `p2` 上，文件按名拼接、同一作用域）：
+  - `p2.placeRules[type](x,z,rot,cells)`：`canPlace` 基检后追加；
+  - `p2.jobs[type]={canAssign(b),work(v,b)}`：并入 `nearestJob` 与 `working`；`p2.deliver[carry](v)` 在 `return` 分支优先处理，配 `p2.finishReturn(v)` 统一清携带并回 `idle`；
+  - `p2.yieldMult(v,b)`（默认返回 1）与 `p2.afterCycle(v,b)`：在每个生产周期结算前后调用（既有 4 种生产建筑和新工种都走）；
+  - `p2.food={add(kind,amt),consume(amt),clamp()}`：默认只加减 `resources.food` 总量；全部食物来源与消耗点（`45` 返程、`50` 耗粮/新居民/狼袭、`30` 扩张/拆除钳制、`10` 食物成本、`60` 离线结算与读档）统一走它；
+  - `p2.pages`：建造条按钮、建造页新建行、生产白名单/说明、总览页附加行（**只追加在“中央堆场”行之后，不改该行文案**，保 `s18`）；`p2.meshes[type](g)`：`makeBuilding` 的新体块分支；`p2.afterLoad()`：旧存档回填。
+- **三卡私有写域互不相交**：每卡只新增自己的 `src/1N-p2-*.js` 与 `tests/scenarios/sN*_*.py`，只向 `p2` 注册；唯一共同触碰的是 `tests/core.mjs`，三卡都只在 `T8.3` 后、summary 前**追加**自己的 `T9.x` 块，不改旧断言（合并冲突按编号顺序机械拼接）。
+- **audit 场景文件约定**：`tests/scenarios/s<N>_<name>.py`，文件名数字即场景号（`s19_tools.py` → `s19`），导出 `def scenario(pw, url):`，用 `from audit import check, open_game, launch` 复用审计助手；`python tests\audit.py <html> s19` 可直接单跑。
+
+#### 2.1 任务卡：铁矿石与铁匠铺（工具）
+
+```text
+【切片 2.1 · 铁矿石与工具】强度：medium
+前置：主代理已合入 P2-0（src/11-p2-hooks.js）。若当前分支没有 p2 钩子，停下汇报，不自己改共享文件。
+写入范围（仅这三处）：
+  - src/12-p2-tools.js（新增，顶层向 p2 注册）
+  - tests/scenarios/s19_tools.py（新增，导出 scenario(pw, url)）
+  - tests/core.mjs（只在 T8.3 之后、summary 之前追加 T9.1/T9.2 两块，不改旧断言）
+先读：docs/phase1-contracts.md、src/10-defs-buildings.js、src/45-villager-ai.js、src/70-pages.js、src/60-persistence-loop.js、tests/core.mjs 的 T8.1–T8.3、tests/audit.py 的 s18。
+
+目标与玩法意义：
+  给聚落补上“矿石 → 工具 → 生产岗位消耗”的第三条链，让玩家为了维持效率去占岩石露头、造矿场和铁匠铺；
+  工具不是一次性解锁，而是会缓慢损耗的库存，为 2.3 的“工具覆盖”提供可读指标。
+
+数据契约（新增字段风格对齐 resources / deliveries / buildingDefs）：
+  - resources.ore：初始 0，下限 0，无上限；旧存档缺省回填 0。
+  - resources.tools：初始 20，范围 0..30（P2_TOOLS_CAP=30）；旧存档缺省回填 20。
+  - resources.toolWear：内部计数，初始 0，取值 0..39；旧存档缺省回填 0（随 resources 自动存档）。
+  - deliveries.ore / deliveries.tools：初始 0，只增不减；旧存档缺省回填 0。
+  - buildingDefs.mine：{label:'矿场',cost:{wood:20,stone:10},w:2,d:2,desc:'靠近岩石露头开采铁矿石',jobs:1}；
+    p2.placeRules：以放置点为圆心、欧氏距离 <=2.0 内至少 1 个 type==='rock' 地块，否则 canPlace=false；
+    6 s 周期、无投入 → 携带 1×工具倍率的 ore 返程；岗位与开工时都要求半径 2.0 内仍有 rock 地块，否则退岗回 idle 并提示“矿场附近的岩石露头已采尽，请保留岩石或另建矿场。”；矿场不消耗岩石地块。
+  - buildingDefs.blacksmith：{label:'铁匠铺',cost:{wood:25,stone:10},w:2,d:2,desc:'把铁矿石与木材锻造成工具',jobs:1}；
+    无放置限制；6 s 周期，开工条件 resources.ore>=2 && resources.wood>=1 && resources.tools<30，满足则扣 2 ore + 1 wood、携带 1 tool 返程（不受无工具 ×0.65 影响）；条件不足留在原地下一 tick 重试；无路可回时退回 2 ore + 1 wood。
+  - 返程：v.carry='ore'/'tool'，经 p2.deliver 入账并累计 deliveries，tools 不超过 30，然后 p2.finishReturn(v)。
+  - 工具倍率：p2.yieldMult(v,b) = resources.tools>0 ? 1 : 0.65；作用于 farm/lumber/woodcutter/gather/mine 的产出量（farm=6×SEASON_YIELD×mult、lumber=4×mult、woodcutter 仍扣 2 木但产 4×mult 木柴、gather=3×mult、mine=1×mult），输入不变；blacksmith 自身不吃 0.65。
+  - 工具损耗（p2.afterCycle）：任何生产岗位每完成 1 个周期，若 resources.tools>0 则 toolWear++；到 40 时 tools-- 且 toolWear 归零（每 40 周期恰好 1 工具）；tools===0 时不再累加、不出现负库存。
+  - UI（经 p2.pages/p2.meshes，不改 template.html）：建造条加“⛏ 矿场 · 20木10石”“🔨 铁匠铺 · 25木10石”；建造页新建行/生产管理/人员页白名单纳入 mine、blacksmith；总览页在“中央堆场”之后追加独立一行“矿冶与工具 · 铁矿石 X / 工具 Y/30”；makeBuilding 增加矿场（矿石堆+井架/棚）与铁匠铺（石炉+烟囱+铁砧）基础体块。
+
+验收断言与回归编号：
+  - core T9.1（矿→工具链）：无岩石处 canPlace('mine')===false、岩旁===true；免费建矿场并 fast 至完工，deliveries.ore>0 且 resources.ore 同步增加；清光矿场 2.0 格内 rock 并再 fast，无居民继续挂 mine 岗位；免费建铁匠铺，置 ore=10、wood=100、tools=20，关停其他木/食生产，从首次工具交付到第 2 次交付量得 Δore=-4、Δwood=-2、Δtools=+2；tools=30 时再跑 20 s 不再产工具。
+  - core T9.2（倍率与损耗）：tools=0 时采集小屋一次返程 carryAmount≈1.95（3×0.65），tools=1 时≈3；tools=1、toolWear=0 时跑满 40 个生产周期后 tools===0 且 toolWear===0，再跑 40 个周期 tools 仍为 0；tools=20 时跑 40 个周期后 tools===19。
+  - audit S19（tests/scenarios/s19_tools.py）：S19.1 建造条两个按钮与建造页两行存在且点击进入对应 mode；S19.2 矿场荒地拒建/岩旁可建、完工后 ore 与 deliveries.ore 增长；S19.3 铁匠铺 2 ore + 1 wood → 1 tool，tools=30 时停造；S19.4 总览页出现“矿冶与工具”行且“中央堆场”整行仍与 s18 期望一致；S19.5 存档重载后 ore/tools/toolWear 保留；S19.6 无 page error。
+  - golden：不改 tests/golden.json。工具初始 20、40 周期才耗 1，3 年金脚本内不应跌破 0，旧数值路径应保持；若 T6.2 变红，贴 diff 汇报，不运行 --update-golden。
+
+验证命令：
+  node build.mjs
+  node tests\core.mjs
+  python tests\audit.py frosthold-threejs.html s19
+  python tests\audit.py frosthold-threejs.html s1 s3 s4 s9 s10 s18
+提交：只 git add 上述三处，commit 说明写清数值与 rnd 调用序列是否变化（本卡不新增 rnd）。
+中文汇报：改动文件、core/audit 输出摘要、新 commit hash、遗留风险。
+```
+
+#### 2.2 任务卡：食物分品类（foodTypes）
+
+```text
+【切片 2.2 · 食物分品类】强度：medium
+前置：主代理已合入 P2-0（src/11-p2-hooks.js）。若没有 p2 钩子，停下汇报，不自己改共享文件。
+写入范围（仅这三处）：
+  - src/13-p2-food-types.js（新增，顶层注册 p2.food 实现并追加总览行）
+  - tests/scenarios/s20_foodtypes.py（新增，导出 scenario(pw, url)）
+  - tests/core.mjs（只在 T8.3 之后、summary 之前追加 T9.3/T9.6 两块，不改旧断言）
+先读：docs/phase1-contracts.md、src/10-defs-buildings.js、src/30-bootstrap-input.js、src/45-villager-ai.js、src/50-world-step.js、src/60-persistence-loop.js、src/70-pages.js、tests/core.mjs、tests/audit.py 的 s18。
+
+目标与玩法意义：
+  resources.food 继续代表总库存，但每一点食物都有品类；玩家必须同时经营农田、采集小屋、狩猎小屋等来源，
+  为 2.3 的“食物多样性 → 健康”提供可信输入，也为 Phase 3 果园/市集打底。
+
+数据契约：
+  - resources.foodTypes：固定四键 {grain,vegetable,protein,fruit}，中文名依次为谷物/蔬菜/蛋白/水果；单值有限且 >=0；总量受现有 foodCap() 约束，不另设品类上限。
+  - 新开局初始值：{grain:36,vegetable:30,protein:20,fruit:0}，四项之和 86 === resources.food。
+  - 旧存档兼容：存档 resources 缺少 foodTypes（或不是完整四键对象）时，先把现有 resources.food 全部记入 vegetable（其余三项 0），再按上限钳制；不因迁移凭空给出多品类。
+  - 统一入口（覆盖 P2-0 的 p2.food）：add(kind,amt) 只加实际入库量（受 foodCap 限制，返回 gain）；consume(amt) 最多扣到 0；clamp() 在超上限时扣掉超出部分。每次 add/consume/clamp 后都满足：foodTypes 四项均 >=0、sum(foodTypes)===resources.food（误差 <0.01）、resources.food<=foodCap()。
+  - 消耗优先：每次 consume 都从当前存量最多的品类扣（并列时固定按 grain → vegetable → protein → fruit 选前者），扣完再选下一个，直到扣满或全部为 0；禁止按固定比例平摊。
+  - 产出路由：农田固定产 grain；采集小屋 seasonIndex===2（秋）产 fruit，其余季节产 vegetable；狩猎小屋经 p2.food.add('protein',…) 入账；离线正收益记 grain、负收益走 consume；扩张 15、新居民 10、狼袭 12、每人日常/冬季耗粮、拆除农田后的上限钳制全部经 p2.food 现有接线走，不新增第二套账。
+  - UI（经 p2.pages）：总览页在“中央堆场”之后追加独立一行“食物构成 · 谷物 X / 蔬菜 X / 蛋白 X / 水果 X”（保留 1 位小数）；不改顶栏、不改“中央堆场”行；建造页农田/采集小屋说明补一句品类（农田→谷物；采集小屋→春/夏/冬蔬菜、秋水果）。
+
+验收断言与回归编号：
+  - core T9.3（契约与产出路由）：新 boot 后 foodTypes 四键齐全、均有限非负、sum≈86===resources.food；关停其他生产者，在夏季（seasonIndex=1）让采集小屋完成一次返程，vegetable 与 food 同增 3；切到秋季（seasonIndex=2）再完成一次返程，fruit 与 food 同增 3而 vegetable 不变；让农田（夏季）完成一次返程，grain 增量≈7.8；每 20 tick 断言 sum(foodTypes) 与 resources.food 差 <0.01。
+  - core T9.6（优先消耗与总量守恒）：关停所有生产建筑，置 food=86、foodTypes={grain:10,vegetable:40,protein:20,fruit:16}，冬季 fast(1,0.05)，仅 vegetable 减少 pop×1×0.035（其余三类不变），且 sum===resources.food；把最大项改为 grain 再跑同样步长，仅 grain 减少；把 food 直接设到 foodCap 附近再触发消耗/钳制，不出现负品类、总和仍相等。
+  - audit S20（tests/scenarios/s20_foodtypes.py）：S20.1 总览“食物构成”行含四个标签且数值与 F.resources.foodTypes 一致，“中央堆场”整行仍与 s18 期望一致；S20.2 新开局 sum===food≈86；S20.3 旧存档（先写一条无 foodTypes 的 localStorage 存档再 reload）载入后四键齐全、全部记入 vegetable、sum===food；S20.4 关停其他生产建筑后，夏季采集小屋返程只涨 vegetable，切秋季后只涨 fruit；S20.5 关停生产建筑后，冬季混合库存 fast(1) 只扣最大品类且 sum===food；S20.6 无 page error。
+  - golden：不改 tests/golden.json；默认总量消耗逻辑不变，golden 数值应保持（最多出现末位舍入差）。若 T6.2 变红，贴 diff 汇报，不运行 --update-golden。
+
+验证命令：
+  node build.mjs
+  node tests\core.mjs
+  python tests\audit.py frosthold-threejs.html s20
+  python tests\audit.py frosthold-threejs.html s2 s4 s7 s8 s13 s16 s17 s18
+提交：只 git add 上述三处，commit 说明写清数值与 rnd 调用序列是否变化（本卡不新增 rnd）。
+中文汇报：改动文件、core/audit 输出摘要、新 commit hash、遗留风险。
+```
+
+#### 2.4 任务卡：狩猎小屋（hunter）
+
+```text
+【切片 2.4 · 狩猎小屋】强度：low-medium
+前置：主代理已合入 P2-0（src/11-p2-hooks.js）。若没有 p2 钩子，停下汇报，不自己改共享文件。
+写入范围（仅这三处）：
+  - src/14-p2-hunter.js（新增，顶层向 p2 注册）
+  - tests/scenarios/s21_hunter.py（新增，导出 scenario(pw, url)）
+  - tests/core.mjs（只在 T8.3 之后、summary 之前追加 T9.5 一块，不改旧断言）
+先读：docs/phase1-contracts.md 的 gather 实现、src/45-villager-ai.js、src/70-pages.js、tests/core.mjs 的 T8.3、tests/audit.py 的 s18。
+
+目标与玩法意义：
+  给聚落一个不靠耕地、只看森林的稳定蛋白+皮革来源；与采集小屋共享“森林邻接、砍光停产”的空间约束，
+  让玩家在砍树扩地与保留猎场之间取舍，并为 Phase 3 裁缝铺提前准备 leather。
+
+数据契约：
+  - resources.leather：初始 0，下限 0，无上限；deliveries.leather：初始 0，只增不减；旧存档两者缺省回填 0。
+  - buildingDefs.hunter：{label:'狩猎小屋',cost:{wood:15},w:2,d:2,desc:'在森林旁狩猎，获得蛋白质与皮革',jobs:1}。
+  - p2.placeRules.hunter：与 gather 完全一致——以放置点 (x,z) 为圆心、欧氏距离 <=4.5 内 type==='forest' && !t.build 的地块 >=3。
+  - p2.jobs.hunter.canAssign/work：要求 gatherForestOk(b)（4.5 格内至少 1 棵未进 removedForest 的活树）；开工时同样检查，不满足则退岗回 idle 并提示“狩猎小屋附近的森林已被砍光，请保留森林或迁建。”。
+  - 产出：6 s 周期、无投入；携带 v.carry='hunter'、v.carryAmount=+(2.5*mult).toFixed(2)、v.carryLeather=+(1*mult).toFixed(2)，其中 mult=p2.yieldMult(v,b)（2.1 合入且有工具为 1，无工具 0.65；2.1 未合入时默认为 1）；显示背篓货物并返程，完成周期后调用 p2.afterCycle(v,b)。
+  - p2.deliver.hunter(v)：食物部分走 p2.food.add('protein', v.carryAmount)（2.2 合入则进 protein 品类，否则只加 food 总量）；皮革部分 resources.leather += v.carryLeather、deliveries.leather += v.carryLeather；然后 p2.finishReturn(v) 并清 v.carryLeather=0。食品达到 foodCap 时只损失食物增量，皮革照常入库；不受季节系数影响。
+  - UI（经 p2.pages/p2.meshes，不改 template.html）：建造条加“🏹 狩猎小屋 · 15木”；建造页新建行/生产管理/人员页白名单纳入 hunter，生产说明为“每 6 秒获得 2.5 蛋白与 1 皮革，需靠近森林，不受季节影响”；总览页在“中央堆场”之后追加独立一行“狩猎与皮革 · 皮革 X”（保留 1 位小数）；makeBuilding 增加狩猎小屋基础体块（小木屋 + 挂晒架/兽皮架）。
+
+验收断言与回归编号：
+  - core T9.5（狩猎小屋）：关停农田/伐木场/劈柴场；荒地 canPlace('hunter')===false、森林旁===true；免费放置并 fast 至完工（约 140 s）；保持 tools=20、夏季，观察第一次与第二次狩猎返程：每次 total food（resources.food）增量≈2.5、leather 与 deliveries.leather 增量≈1；若 resources.foodTypes 存在，同时断言 foodTypes.protein 增量≈2.5 且 sum===food；切冬季再完成一次返程，carryAmount===2.5、carryLeather===1 仍不变；随后清光小屋 4.5 格内所有活树并 fast(20,0.05)，断言没有居民继续挂 hunter 岗位。
+  - audit S21（tests/scenarios/s21_hunter.py）：S21.1 建造条按钮与建造页行存在、点击进入 hunter mode，荒地拒建/森林旁可建；S21.2 免费建狩猎小屋并 fast 完工后，resources.leather 与 deliveries.leather 增长且每次交付≈1；resources.food 增长≈2.5（若存在 foodTypes，则 protein 同步增长≈2.5）；S21.3 冬季观察一次返程仍为 2.5/1；S21.4 清光周围活树并 fast 后无 hunter 在岗且不再新增皮革；S21.5 总览出现“狩猎与皮革”行、“中央堆场”整行仍与 s18 期望一致；S21.6 无 page error。
+  - golden：不改 tests/golden.json；hunter 不进入 scriptedRun，新增字段不参与 golden，T6.2 应保持全绿。
+
+验证命令：
+  node build.mjs
+  node tests\core.mjs
+  python tests\audit.py frosthold-threejs.html s21
+  python tests\audit.py frosthold-threejs.html s1 s3 s4 s9 s18
+提交：只 git add 上述三处，commit 说明写清数值与 rnd 调用序列是否变化（本卡不新增 rnd）。
+中文汇报：改动文件、core/audit 输出摘要、新 commit hash、遗留风险。
+```
 
 ### Phase 3 — 「人」（家庭 / 年龄 / 教育 / 衣物 / 仓储）
 
@@ -149,14 +285,16 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 
 ---
 
-## 五、立即可派发的下一批任务（第 6 轮候选）
+## 五、下一批派发顺序（Phase 2：2.1 / 2.2 / 2.4）
 
-| # | 强度 | 写入范围 | 任务 | 验收 |
+| 顺序 | 强度 | 写入范围（源码/场景零重叠；core 仅追加） | 任务 | 验收 |
 |---|---|---|---|---|
-| 1 | medium | `src/*`（10/30/35/45/50/60/70/20）、`src/template.html`、`tests/core.mjs` | 切片 1.1：木柴资源 + 劈柴场 + 工人产柴 + 冬季耗柴 | core 25→27（新增 T8.1/T8.2）；golden 数值不变或有意更新并说明 |
-| 2 | low | `tests/audit.py` | s16：总览页当季提示数值锁（春/夏/秋/冬切换后文本与 `SEASON_YIELD` 一致） | `audit.py html s16` 全 PASS |
-| 3 | low | `README.md` | 文档：链接本规划书 + 当前阶段 + 资源表 | 只改 README，`git diff --stat` 确认 |
-| 4 | low | `tests/profile.py` | 画像增加 `firewood`/未来资源可扩展的方式（或只统计 draw calls/triangles 对比基线） | 跑 `profile.py` 无报错 |
+| 0（主代理先合） | medium | `src/11-p2-hooks.js` + 共享文件一次性接线 | P2-0 接入层：空钩子保持旧行为，core 28/28、audit S1–S18、golden 不变 | 全量回归通过后再派下面三卡 |
+| 1 | medium | `src/12-p2-tools.js`、`tests/scenarios/s19_tools.py`、`tests/core.mjs`（只追加） | 切片 2.1：矿场 / 铁匠铺 / 工具倍率与损耗 | T9.1/T9.2、audit `s19` |
+| 2 | medium | `src/13-p2-food-types.js`、`tests/scenarios/s20_foodtypes.py`、`tests/core.mjs`（只追加） | 切片 2.2：`foodTypes` 四品类、统一加减与优先消耗 | T9.3/T9.6、audit `s20` |
+| 3 | low-medium | `src/14-p2-hunter.js`、`tests/scenarios/s21_hunter.py`、`tests/core.mjs`（只追加） | 切片 2.4：狩猎小屋（protein + leather，森林邻接） | T9.5、audit `s21` |
+
+三卡共用 `tests/core.mjs` 时只追加各自 `T9.x` 块（不改旧断言），合并冲突按 `T9.1 → T9.2 → T9.3 → T9.5 → T9.6` 顺序拼接；其余写域零重叠，可三路并行。2.3 健康与幸福待三卡合入后另开一轮。
 
 ---
 
