@@ -2,7 +2,7 @@
 
 > 目标：把单文件 Three.js 原型 Frosthold（霜林领地）按 Shining Rock 的《放逐之城 Banished》核心循环逐步复刻成"能活过冬天、能养大人口、能规划生产链"的聚落生存经营游戏，同时保留本项目已验证的工程底座：`src/` 分片 + `build.mjs` 拼单文件、Node `core.mjs` 核心回归、Playwright `audit.py` 真浏览器审计、`profile.py` 性能画像、`golden.json` 数值锁。
 >
-> 版本：v1.1（2026-12-29）。本文件是路线图与任务卡，不直接改数值；每切片落地时由主代理统一合并、重建、跑全量测试并更新 `REPORT.md`。v1.1 细化 Phase 2 的 2.1 / 2.2 / 2.4 任务卡与并行接入约定，2.3 保留高层目标。
+> 版本：v1.2（2026-12-29）。本文件是路线图与任务卡，不直接改数值；每切片落地时由主代理统一合并、重建、跑全量测试并更新 `REPORT.md`。v1.1 细化 Phase 2 的 2.1 / 2.2 / 2.4 任务卡与并行接入约定，2.3 保留高层目标。v1.2 标记 2.1 / 2.2 / 2.4 已落地（P2-0 `6617606`，三卡见第五节执行结果）。
 
 ---
 
@@ -106,10 +106,10 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 
 | 切片 | 内容 | 验收 |
 |---|---|---|
-| **2.1 铁矿石与工具** | 矿场在岩石露头旁采 `ore`；铁匠铺把 `2 ore + 1 wood` 打成 `1 tools`；生产岗有工具 ×1.0、无工具 ×0.65，每 40 个生产周期耗 1 工具。详见下方任务卡。 | core `T9.1`（矿→工具链）、`T9.2`（倍率与损耗）；audit `s20`（`tests/scenarios/s20_tools.py`） |
-| **2.2 食物分品类** | `resources.food` 仍是总量，新增 `foodTypes={grain,vegetable,protein,fruit}`；所有食品写入走统一入口，消耗优先吃存量最多的品类；农田产谷物、采集小屋春/夏/冬产蔬菜、秋季产水果。详见下方任务卡。 | core `T9.3`（契约与产出路由）、`T9.6`（优先消耗与总量守恒）；audit `s21`（`tests/scenarios/s21_foodtypes.py`） |
+| **2.1 铁矿石与工具** ✅ 已落地（`src/12-p2-tools.js`） | 矿场在岩石露头旁采 `ore`；铁匠铺把 `2 ore + 1 wood` 打成 `1 tools`；生产岗有工具 ×1.0、无工具 ×0.65，每 40 个生产周期耗 1 工具。详见下方任务卡。 | core `T9.1`（矿→工具链）、`T9.2`（倍率与损耗）；audit `s20`（`tests/scenarios/s20_tools.py`） |
+| **2.2 食物分品类** ✅ 已落地（`src/13-p2-food-types.js`） | `resources.food` 仍是总量，新增 `foodTypes={grain,vegetable,protein,fruit}`；所有食品写入走统一入口，消耗优先吃存量最多的品类；农田产谷物、采集小屋春/夏/冬产蔬菜、秋季产水果。详见下方任务卡。 | core `T9.3`（契约与产出路由）、`T9.6`（优先消耗与总量守恒）；audit `s21`（`tests/scenarios/s21_foodtypes.py`） |
 | **2.3 健康与幸福度** | **高层目标（本期只保留目标，不出任务卡）**：`health`、`happiness` 两个 0–100 标量，由食物品类数、木柴覆盖、工具覆盖、狼袭最近是否破防驱动；显示在总览页 `statGrid`；低幸福让工作间隔变长（摸鱼）。待 2.1/2.2/2.4 合入后再拆卡。 | 预留 core `T9.4`；audit 从 `s23+` 起登记 |
-| **2.4 狩猎小屋** | 新建筑 `hunter`（2×2，1 岗位，成本 15 木）：需靠近森林，每 6 s 产 `2.5 protein + 1 leather`（受 2.1 工具倍率影响）；森林砍光后停产。详见下方任务卡。 | core `T9.5`（产 protein 与 leather）；audit `s22`（`tests/scenarios/s22_hunter.py`） |
+| **2.4 狩猎小屋** ✅ 已落地（`src/14-p2-hunter.js`） | 新建筑 `hunter`（2×2，1 岗位，成本 15 木）：需靠近森林，每 6 s 产 `2.5 protein + 1 leather`（受 2.1 工具倍率影响）；森林砍光后停产。详见下方任务卡。 | core `T9.5`（产 protein 与 leather）；audit `s22`（`tests/scenarios/s22_hunter.py`） |
 
 #### Phase 2 并行写域与前置接入（P2-0，主代理自留，不派子代理）
 
@@ -295,6 +295,8 @@ Banished 的难度不来自"造兵打架"，而来自**四条同时收紧的约�
 | 3 | low-medium | `src/14-p2-hunter.js`、`tests/scenarios/s22_hunter.py`、`tests/core.mjs`（只追加） | 切片 2.4：狩猎小屋（protein + leather，森林邻接） | T9.5、audit `s22` |
 
 三卡共用 `tests/core.mjs` 时只追加各自 `T9.x` 块（不改旧断言），按合入顺序 2.1→2.2→2.4 拼接（T9.1/T9.2 → T9.3/T9.6 → T9.5）；其余写域零重叠，可三路并行。2.3 健康与幸福待三卡合入后另开一轮，编号预留 T9.4 / s23。
+
+**执行结果（第九轮收口，2026-12-29）**：三卡同时派发（`r9-tools` / `r9-food` / `r9-hunter`，独立 worktree），全部一次成功，无挂起无重派。分支提交：2.1 `38e384a`（合入 `ecf7649`）、2.2 `325532d`（合入 `04f40a1`）、2.4 `e704071`（合入 `6ef85fe`）。合并后统一验证：`node build.mjs` 15 模块 120,571 bytes；`core.mjs` 33/33（新增 T9.1/T9.2/T9.3/T9.5/T9.6，`T6.2` golden 未变）；`audit.py` 120/120（新增 `s20` 7 项、`s21` 6 项、`s22` 6 项）；`check_align.py` 23 ok；`profile.py` 82 calls 不变；`shots.py` 9 张 + 新增 `10-p2-buildings.png` / `11-p2-overview.png` / `12-p2-buildpage.png` 人工看图通过。
 
 ---
 

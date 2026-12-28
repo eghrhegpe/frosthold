@@ -6,7 +6,7 @@
 
 原始附件是一份"看着完整、其实跑不起来"的原型：**只要时间一走，整个经济就冻结**——村民永远走不到岗位、工地永远停在"清障中"、食物只减不增，10 分钟内从 86 掉到 0。根因是 3 个致命代码缺陷（括号嵌套错误、寻路只取了 x 坐标、工地寻路把远处格子当最近目标）。修掉这 3 个之后，又暴露并补齐了一批"界面写了、逻辑没有"的机制：拆除退款、工地清障入库、人口增长、食物存储上限、哨塔与狼群、采石、存档恢复。
 
-现在：**自动审计 74/74 通过（S1–S13），建筑-地块对齐检查 23/23 通过，真实鼠标点击可完成放置/扩张/采石/铺路，桌面与 390×844 移动端截图均无报错。** 第二轮（第七、八节）补齐了 P0 玩法承诺（道路真实提速、季节真实影响产量、狼群常驻警示条、种子随机）并把渲染从 691 draw calls 压到 131。第三轮（第九、十节）补了无浏览器的 Node 核心回归 `tests/core.mjs`（当时 22 项，现 24 项，约 9 秒），它当场抓出 2 个拆除操作破坏资源/人口上限的真实缺陷并已修复。第四轮（第十五节）把村民部件改为实例化渲染：draw calls 不再随人口增长（7 人 136 → 30 人 365，改后恒定为 82），并补上季节产量回归；当前 `core.mjs` **27/27**、审计 **92/92**、对齐 **23/23**。
+现在：**自动审计 74/74 通过（S1–S13），建筑-地块对齐检查 23/23 通过，真实鼠标点击可完成放置/扩张/采石/铺路，桌面与 390×844 移动端截图均无报错。** 第二轮（第七、八节）补齐了 P0 玩法承诺（道路真实提速、季节真实影响产量、狼群常驻警示条、种子随机）并把渲染从 691 draw calls 压到 131。第三轮（第九、十节）补了无浏览器的 Node 核心回归 `tests/core.mjs`（当时 22 项，现 24 项，约 9 秒），它当场抓出 2 个拆除操作破坏资源/人口上限的真实缺陷并已修复。第四轮（第十五节）把村民部件改为实例化渲染：draw calls 不再随人口增长（7 人 136 → 30 人 365，改后恒定为 82），并补上季节产量回归；当前 `core.mjs` **33/33**、审计 **120/120**（S1–S22）、对齐 **23/23**。第七、八轮补齐 Phase 1 全部切片（木柴链、冬季告警 HUD+总览红条、采集小屋森林依赖）与可并行扩展钩子层 P2-0（`src/11-p2-hooks.js`）；第九轮用「P2-0 接入层 + 三卡零冲突并行」一次性落地 Phase 2 的 2.1 工具链、2.2 食物分品类、2.4 狩猎小屋（第二十一节）。
 
 ## 怎么运行
 
@@ -551,3 +551,44 @@ Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "…\new-chat-22\_wo
 
 ### 下一步
 - 主代理先合入 P2-0 钩子层（`src/11-p2-hooks.js` + 6 个共享文件一次性接线，行为不变、28/28 + 101/101 通过），随后三卡并行：2.1 工具链（`src/12-p2-tools.js` + `tests/scenarios/s20_tools.py`）、2.2 食物品类（`src/13-p2-foodtypes.js` + `s21_foodtypes.py`）、2.4 狩猎小屋（`src/14-p2-hunter.js` + `s22_hunter.py`）。
+## 二十一、第 9 轮：P2-0 钩子接入层 + Phase 2 三卡零冲突并行（2.1 / 2.2 / 2.4）
+
+> 目标：用一个不改行为的共享接入层（P2-0）把三张卡的共享写域一次收口，然后让 2.1 工具链、2.2 食物分品类、2.4 狩猎小屋三张卡在独立 worktree 同时开工，唯一冲突点只在 `tests/core.mjs` 的同点追加。
+
+### 步骤 0：P2-0 接入层（主代理自留）
+- 新增 `src/11-p2-hooks.js`：`p2={placeRules, jobs, deliver, yieldMult, afterCycle, food{add,consume,clamp,kindFor}, pages{newBuild,productionTypes,productionDesc,overviewLines}, meshes, afterLoad, baseProductive, finishReturn, isProductive, isJobType, addBuildButton, overviewExtraHtml}`；一次性接线 6 个共享文件（`10-defs-buildings.js`/`30-bootstrap-input.js`/`45-villager-ai.js`/`50-world-step.js`/`60-persistence-loop.js`/`70-pages.js`），空钩子时行为与旧版一致。提交 `6617606`，计划书同步 `7df8483`。
+- 自测（不入库）：`_split/mk-selftest.cjs` 生成带 dummy 卡的 `_split/p2-selftest.html`，`_split/p2-selftest.py` 15/15 通过（按钮顺序与点击、`placeRules` 拒建/可建、`jobs` 招人-产出入账、`yieldMult=0.5`、`meshes` 体块、`food` 覆盖能同时收到 `consume` 与 `add('grain',…)`、总览行紧跟「中央堆场」、build/people 新行、save/load 保留与缺字段回填、无 pageerror）。
+
+### 批次与时间线（01:19:45 同时启动，约 8 分钟墙钟全部完成，零重派）
+| 任务 | 强度 | 写域 | 耗时 | 提交（合入） |
+|---|---|---|---|---|
+| `r9-tools` 2.1 矿场/铁匠铺与工具倍率、周期损耗 | medium | `src/12-p2-tools.js`、`tests/scenarios/s20_tools.py`、`tests/core.mjs` T9.1/T9.2 | 320.3 s | `38e384a`（`ecf7649`） |
+| `r9-food` 2.2 食物四品类 `foodTypes`、统一入口与优先消耗 | medium | `src/13-p2-food-types.js`、`tests/scenarios/s21_foodtypes.py`、`tests/core.mjs` T9.3/T9.6 | 495.1 s | `325532d`（`04f40a1`） |
+| `r9-hunter` 2.4 狩猎小屋（protein + leather，森林邻接，砍光停产） | low | `src/14-p2-hunter.js`、`tests/scenarios/s22_hunter.py`、`tests/core.mjs` T9.5 | 226.7 s | `e704071`（`6ef85fe`） |
+
+- 三卡均一次通过各自验证（各自 worktree 里 build + core + 对应场景）；合并时 2.1 干净合入，2.2 / 2.4 只在 `tests/core.mjs` 的同一插入点（T8.3 之后、`// ---- summary` 之前）冲突，按 2.1 → 2.2 → 2.4 机械拼接三个 `T9.x` 块（2.4 合并时 git 把 T9.5 与已有 T9 块对齐错了，改用脚本取 main 版 + 从 hunter 分支截取 `// ---- T9.5` 到 `// ---- summary` 之间的整段插到 summary 前，`node --check` 通过）。
+- 主代理在子代理运行期间没有改共享源码；三卡完成后统一 `node build.mjs` + 全量验证。
+
+### 本轮落地数值与行为
+- **2.1 工具链**：`resources.ore=0`、`resources.tools=20`（上限 `P2_TOOLS_CAP=30`）、`toolWear` 0..39；`deliveries.ore/tools=0`；每次生产周期 `afterCycle`：`tools>0` 时 `toolWear+1`，满 40 归零并 `tools-1`，`tools=0` 时不再累加；`yieldMult = tools>0 ? 1 : 0.65`（只乘产出）。矿场 2×2 1 岗 cost 20 木 10 石，放置/岗位/开工都要求 2.0 格内仍有 `type==='rock'`，采尽退岗提示「矿场附近的岩石露头已采尽，请保留岩石或另建矿场。」；铁匠铺 2×2 1 岗 cost 25 木 10 石，6 s 消耗 2 ore + 1 木产 1 tool（满 30 原地等，无路退回投入，不吃 0.65 折扣）。总览追加「矿冶与工具 · 铁矿石 X / 工具 Y/30」。
+- **2.2 食物分品类**：`resources.foodTypes={grain:36,vegetable:30,protein:20,fruit:0}`（和 86）；`food` 仍是总量，`add/consume/clamp` 每次同步总量与品类；consume 只从存量最多的一类扣（并列按 grain→vegetable→protein→fruit）；旧存档缺/不完整时把现有 `food` 全记 vegetable 再钳制；农田→grain，采集小屋夏/冬/春→vegetable、秋→fruit；总览追加「食物构成 · 谷物 X / 蔬菜 X / 蛋白 X / 水果 X」（1 位小数）。
+- **2.4 狩猎小屋**：`hunter` 2×2 1 岗 cost 15 木，`placeRules` 4.5 格内 ≥3 未占用森林；岗位/开工用 `gatherForestOk(b)`，砍光退岗提示「狩猎小屋附近的森林已被砍光，请保留森林或迁建。」；6 s 产出 `carry='hunter'`、`carryAmount=+(2.5*mult).toFixed(2)`、`carryLeather=+(1*mult).toFixed(2)`；`p2.deliver.hunter` 做 `p2.food.add('protein', …)` + `deliveries.food += gain` + `resources.leather`/`deliveries.leather`；`resources.leather`、`deliveries.leather` 初 0；总览追加「狩猎与皮革 · 皮革 X」（1 位小数）。
+- **三卡互操作**：2.4 合并后 `p2.deliver.hunter` 的 protein 直接进 2.2 的 foodTypes；2.1 的 `yieldMult` 同时作用于 2.4 与 2.2 的采集小屋/农田产出（`tools=20` 时 ×1，T9.3/T9.5/S21/S22 数字不变）。
+
+### 全量验证（main `6ef85fe` 后）
+| 项目 | 结果 |
+|---|---|
+| `node build.mjs` | 15 modules，120,571 bytes |
+| `node tests\core.mjs` | **33/33** passed（新增 T9.1/T9.2/T9.3/T9.6/T9.5；`T6.2` golden 未改仍一致） |
+| `tests/audit.py` | **120/120** passed（新增 `s20_tools.py` 7 项、`s21_foodtypes.py` 6 项、`s22_hunter.py` 6 项；S1–S22） |
+| `tests/check_align.py` | 23 ok, 0 bad，pageerrors `[]` |
+| `tests\profile.py` | 村民 draw-call 7v→82 / 30v→82（+0.0/人），pageerrors `[]` |
+| `tests\shots.py` | 9 张截图重新生成（底栏与总览出现新建筑/新行） |
+| 新增截图 + 人工看图 | 用 `_split/shots-p2.py` 截 `10-p2-buildings.png`（三座新建筑体块+在岗村民）、`11-p2-overview.png`（中央堆场/矿冶与工具/食物构成/狩猎与皮革四行）、`12-p2-buildpage.png`；看图：总览四行齐全、建造条含 ⛏矿场/🔨铁匠铺/🏹狩猎小屋，无遮挡重叠；无 pageerror |
+| 文档同步 | `docs/banished-remake-plan.md` v1.2（2.1/2.2/2.4 标 ✅ + 第五节执行结果）、`docs/phase1-contracts.md`（1.2 完成、`s18` 5 项、`s19`、2.x 已落地、编号现状到 s22）、`README.md` 路线图、`docs/team-collaboration.md`（`tests/scenarios/s*.py` 约定 + 三路并发实测） |
+
+### 遗留与风险
+- 2.1 子代理指出：铁匠铺作为生产岗也会计入每 40 周期损耗（按字面「任何生产岗」实现）；若希望铁匠铺豁免需另行判断。
+- 2.1 子代理指出：矿场在施工期间岩石被提前清光时，完工后不会招工也不提示（只靠 `canAssign` 静默拒岗）。
+- 2.4 S22.4 在浏览器端用 `F.removedForest` 写桥接字段模拟砍树（harness 未暴露 `removeTreeInstance`），与 core T9.5 的真实 `removeTreeInstance` 路径互为补充。
+- 2.3 健康与幸福尚未开卡（预留 `T9.4` / `s23`）。

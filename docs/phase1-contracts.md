@@ -2,18 +2,18 @@
 
 > 配套 `docs/banished-remake-plan.md`（下称"规划书"）第 3 节 Phase 1/2。本文记录字段名、已落地数值、状态流转与回归编号；状态标记为 **已落地 ✅**、**部分**、**待做 ⏳**。
 >
-> 依据代码：`src/10-defs-buildings.js`、`src/25-stockpile.js`、`src/30-bootstrap-input.js`、`src/35-hud.js`、`src/45-villager-ai.js`、`src/50-world-step.js`、`src/60-persistence-loop.js`、`src/70-pages.js`、`src/template.html`、`tests/core.mjs`、`tests/audit.py`。**本文与代码的差异以代码为准；改契约请同步改本文与对应回归。**
+> 依据代码：`src/10-defs-buildings.js`、`src/11-p2-hooks.js`、`src/12-p2-tools.js`、`src/13-p2-food-types.js`、`src/14-p2-hunter.js`、`src/25-stockpile.js`、`src/30-bootstrap-input.js`、`src/35-hud.js`、`src/45-villager-ai.js`、`src/50-world-step.js`、`src/60-persistence-loop.js`、`src/70-pages.js`、`src/template.html`、`tests/core.mjs`、`tests/audit.py`、`tests/scenarios/s*.py`。**本文与代码的差异以代码为准；改契约请同步改本文与对应回归。**
 
 | 切片 | 状态 | 摘要 |
 |---|---|---|
 | 1.1 木柴资源与劈柴场 | **已落地 ✅** | `T8.1` / `T8.2`、audit `s18` |
-| 1.2 冬季取暖与告警 | **部分** | HUD 顶栏低柴变红已做；总览页低柴红色提示条仍未做 ⏳ |
+| 1.2 冬季取暖与告警 | **已落地 ✅** | HUD 顶栏低柴变红（`s18`）+ 总览页低柴红色提示条（`s19`）；冬季耗柴 `T8.2` |
 | 1.3 采集小屋 | **已落地 ✅** | `T8.3`（audit `s3` / `s9` 仍绿，无新增专项断言） |
 | 1.4 模型与建造条打磨 | **待做 ⏳** | 劈柴场/采集小屋已有基础体块与按钮；专项 UI 断言、截图视觉验收与打磨待做 |
 
 ---
 
-## 1. 资源数据契约表 **已落地 ✅（1.1）；部分（1.2）**
+## 1. 资源数据契约表 **已落地 ✅（1.1 / 1.2）**
 
 全局对象：`resources`、`deliveries`（`src/10-defs-buildings.js` 第 3 行初始化，整对象被 `save()` 序列化）。
 
@@ -32,7 +32,7 @@
 - 总览页"中央堆场"行格式：`中央堆场 · 已入库 W 木材 / F 食物 / S 石料 / C 木柴`；"实际交付累计"行追加 `木柴 <deliveries.firewood 保留 1 位>`。
 - `syncStockpile()`（`src/25-stockpile.js`）仍只遍历 `['wood','food','stone']`，`firewood` 不新增堆场实例，只显示数字。
 - `save()`/`load()` 的离线结算（`netFood`）只算食物，不为 `firewood` 生成离线产出或扣减；离线期间木柴保持原值。
-- 总览页低柴红色提示条：**未做 ⏳**（属切片 1.2）。
+- 总览页低柴红色提示条：**已落地 ✅**（`src/70-pages.js` → `overview` 的 `lowFirewood` 分支，条件同 HUD：`seasonIndex===3 && (resources.firewood??0)<=0`；内联红底 `#b91c1c` 白字，文案「⚠ 木柴耗尽：冬季居民取暖受影响，请建造劈柴场或保留木材。」；非冬季或 `firewood>0` 时不渲染。回归 audit `s19`）。
 
 ---
 
@@ -96,19 +96,19 @@
 - 拆除/释放联动：`src/30-bootstrap-input.js` 在建筑被移除时，若居民正携带 `firewood` 且 `carryAmount>0`，把这部分 `firewood` 退回 `resources.firewood`（不计入 `deliveries.firewood`）。
 - 不新增状态：`woodcutter` 与 `gather` 复用既有 `toWork / working / return / idle`。
 
-### 3.2 HUD、总览与持久化联动 **部分（1.1 / 1.3 已落地；1.2 总览红条待做 ⏳）**
+### 3.2 HUD、总览与持久化联动 **已落地 ✅（1.1 / 1.2 / 1.3）**
 
 | 位置 | 当前实现 / 状态 |
 |---|---|
 | `35-hud.js` → `refreshHUD` | 更新 `#firewood` 文本为 `Math.floor(resources.firewood??0)`；按 `seasonIndex===3 && firewood<=0` 写/删 `body.dataset.firewoodLow`。**已落地 ✅** |
-| `70-pages.js` → `overview` | "中央堆场"行含 `… / N 木柴`；"实际交付累计"行含 `木柴 N`。低柴红色提示条**未做 ⏳**（1.2）。 |
+| `70-pages.js` → `overview` | "中央堆场"行含 `… / N 木柴`；"实际交付累计"行含 `木柴 N`；冬季且 `firewood<=0` 时渲染低柴红色提示条（`lowFirewood`，`#b91c1c` 底），非冬季或有柴时消失。**已落地 ✅**（`s19`） |
 | `70-pages.js` → `build` / `people` | `woodcutter`、`gather` 已进入新建列表、生产管理、人员页 `staffed/assigned` 白名单，并有专属说明文案。**已落地 ✅** |
 | `50-world-step.js` → `stepWorld` | `const winter=seasonIndex===3;` 后执行 `if(winter) resources.firewood=Math.max(0,resources.firewood-villagers.length*dt*.012)`；无额外告警消息或惩罚。**已落地 ✅** |
 | `60-persistence-loop.js` → `load` | 缺省 `resources.firewood` 回填 `30`，缺省 `deliveries.firewood` 回填 `0`；`save()` 整对象序列化无需改。**已落地 ✅** |
 
 ---
 
-## 4. 验证契约 **部分（core T8.1–T8.3、audit s18 已落地；其余待做 ⏳）**
+## 4. 验证契约 **已落地 ✅（core T8.1–T8.3、audit s18/s19；2.x 见规划书 s20–s22）**
 
 ### 4.1 core（`tests/core.mjs`）编号 **已落地 ✅（T8.1–T8.3）；其余待做 ⏳**
 
@@ -119,23 +119,23 @@
 | 1.1 劈柴场 | `T8.1` | **已落地 ✅** | 关停初始伐木场、设 `wood=200`，免费放置 `woodcutter` 并 `fast(200)` 至完工；切到夏季避免耗柴，量取"第 1 次交付到第 3 次交付"两个周期：`firewoodAfter>30`、`dFire>=8`、`dFire%4≈0`、`dWood≈dFire/2`（容差 0.001）。 |
 | 1.1/1.2 冬季耗柴 | `T8.2` | **已落地 ✅** | `seasonIndex=3`、`fast(10,0.05)`，耗柴量约 `pop×10×0.012`（容差 0.01）；切回夏季再 `fast(10)`，木柴不变。 |
 | 1.3 采集小屋 | `T8.3` | **已落地 ✅** | 关停农田/伐木场/劈柴场；荒地（4.5 格内未占用森林 <3）`canPlace('gather',…)===false`，森林旁（≥3）为 `true`；免费放置后 `fast(140,0.05)` 完工且 `deliveries.food` 增加；切到冬季再跑到一次返程，断言 `carryAmount===3` 且 `deliveries.food` 增加；随后清光小屋 4.5 格内所有活树并 `fast(12,0.05)`，断言所有居民都不再挂 `gather` 岗位。 |
-| 1.2 总览红条 / 旧存档兼容 / 1.4 等 | 顺延（`T8.4+`，待定） | **待做 ⏳** | 落地时再登记；不要复用 `T8.3`。 |
-| 2.1 工具链 | `T9.1 / T9.2` | **待做 ⏳** | 规划书已定名：无工具产能下降、铁匠铺后恢复；工具损耗。 |
-| 2.2 食物品类 | `T9.3` | **待做 ⏳** | 规划书已定名：品类和≈总食物。 |
+| 1.2 旧存档兼容 / 1.4 等 | 顺延（`T8.4+`，待定） | **待做 ⏳** | 落地时再登记；不要复用 `T8.3`。 |
+| 2.1 工具链 | `T9.1 / T9.2` | **已落地 ✅** | 矿场/铁匠铺链与工具倍率/损耗。 |
+| 2.2 食物品类 | `T9.3 / T9.6` | **已落地 ✅** | 品类契约与优先消耗。 |
 | 2.3 健康/幸福 | `T9.4` | **待做 ⏳** | 规划书已定名。 |
-| 2.4 狩猎小屋 | `T9.5` | **待做 ⏳** | 规划书已定名：产 protein + leather。 |
+| 2.4 狩猎小屋 | `T9.5` | **已落地 ✅** | protein + leather，森林砍光停产。 |
 
-### 4.2 audit（`tests/audit.py` `SCENARIOS`）编号 **部分（s18 已落地；1.2 红条 / 1.4 待做 ⏳）**
+### 4.2 audit（`tests/audit.py` + `tests/scenarios/s*.py`）编号 **已落地 ✅（s18 / s19 / s20 / s21 / s22；1.4 待做 ⏳）**
 
-编号现状：`s16` 已被 `scenario_seasonhint`（总览页当季提示）占用，`s17` 已被 `scenario_farmhint`（总览页农田当季预计收获）占用；冬季低柴 HUD 回归已登记为 `s18`（`scenario_firewoodhud`）。新增场景从当前最大号之后顺延，不要覆盖已有键。
+编号现状：`s16` 已被 `scenario_seasonhint`（总览页当季提示）占用，`s17` 已被 `scenario_farmhint`（总览页农田当季预计收获）占用；`s18`（`scenario_firewoodhud`，`audit.py` 内）冬季低柴 HUD，`s19_lowfire.py` 总览页低柴红条，`s20_tools.py` / `s21_foodtypes.py` / `s22_hunter.py` 为 Phase 2 的 2.1 / 2.2 / 2.4。新场景从 `s23` 起顺延，不要覆盖已有键。
 
 | 切片 | audit 场景 | 状态 | 断言要点（以实际代码为准） |
 |---|---|---|---|
-| 1.1/1.2 冬季低柴 HUD | `s18`（`scenario_firewoodhud`） | **已落地 ✅** | S18.1 总览页"中央堆场"为唯一 `.pageSection`，行尾为 `N 木柴` 且整行等于期望串；S18.2 冬季 `firewood=0` → `body[data-firewood-low="1"]`、`#firewood` 文本 `0` 且计算色 `rgb(255,107,94)`；S18.3 补到 `30` 后属性移除、颜色回基线；S18.4 夏季 `0` 不告警；S18.5 冬季 `1` 不告警；S18.6 无 page error。 |
-| 1.2 总览页低柴红条 | 未实现，顺延 `s19+` 或扩展 `s18` | **待做 ⏳** | 阈值、文案与断言待 Q4 拍板后登记。 |
+| 1.1/1.2 冬季低柴 HUD | `s18`（`scenario_firewoodhud`，`audit.py` 内） | **已落地 ✅** | S18.1 总览页"中央堆场"为唯一 `.pageSection` 且含当前木柴数与 `木柴` 单位；S18.2 冬季 `firewood=0` → `body[data-firewood-low="1"]`、`#firewood` 文本 `0` 且计算色 `rgb(255,107,94)`；S18.3 冬季补到 `30` 属性移除、颜色回基线；S18.4 再次冬季 `0` 告警后切非冬季并保持 `0` → 告警解除、颜色恢复；S18.5 无 page error。 |
+| 1.2 总览页低柴红条 | `s19`（`s19_lowfire.py`） | **已落地 ✅** | S19.1 冬季 `firewood=0` 显示精确红条文案（`rgb(185,28,28)`）且不显示低食物条；S19.2 非冬季保持 `firewood=0` 红条消失；S19.3 冬季 `firewood=1` 不显示；S19.4 无 page error。 |
 | 1.4 建造条与模型 | 扩展 `s3` / `s9` 或新增场景 | **待做 ⏳** | 两个按钮与基础体块已在；待补 `#buildbar [data-build="woodcutter"]` / `[data-build="gather"]`、点击进入放置模式、放置成功、建造页列表等专项断言及截图人工看图。 |
 | 1.3 采集小屋 | 无新增专项场景 | **已落地 ✅（仅 core T8.3）** | 现有 `s3` / `s9` 保持通过；若补 UI 回归按 1.4 一并登记。 |
-| 2.4 狩猎小屋/2.x | 顺延 `s19+` | **待做 ⏳** | 按切片落地时登记。 |
+| 2.1/2.2/2.4 | `s20` / `s21` / `s22` | **已落地 ✅** | 矿场/铁匠铺、食物四品类、狩猎小屋；详见 `docs/banished-remake-plan.md` Phase 2。 |
 | 3.4 市集/仓库 | 顺延（按登记号） | **待做 ⏳** | `foodCap`/覆盖居民数变化。 |
 
 ### 4.3 golden 与随机序列规则 **约束有效 ✅**

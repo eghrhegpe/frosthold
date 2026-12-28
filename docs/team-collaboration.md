@@ -109,6 +109,7 @@ python tests\profile.py frosthold-threejs.html
 python tests\shots.py frosthold-threejs.html
 ```
 - **浏览器测试**有跨 worktree 文件锁自动排队，串行跑即可；子代理只跑相关子集（如 `python tests\audit.py frosthold-threejs.html s14`）。
+- **audit 场景文件约定**：新场景写到 `tests/scenarios/s<N>_<name>.py`（文件名数字即场景号，如 `s20_tools.py` → `s20`），导出 `def scenario(pw, url):`，`audit.py` 自动发现并按号注册；`s18` 仍在 `audit.py` 内。新增前先 `Get-ChildItem tests\scenarios` 与 `audit.py` 的 `SCENARIOS` 看当前最大号，从下一个号顺延（当前已用到 `s22`，下个是 `s23`）。
 - **人工看截图**：真的打开 `tests\shots\` 的图看（新 HUD / 新建筑 / 新页面行是否遮挡、错位、移动端溢出），不能只看 PASS。
 - **文档同步**：`README.md` 的状态行、测试计数与命令表；`REPORT.md` 顶部结论行 + 新增一节（批次表、全量验证、文档同步、风险）。只由主代理改。
 - **清理**（文档提交之后）：`git worktree remove --force _worktrees\<任务名>`、`git branch -D exp/<任务名>`；`_split\` 的 prompt 与日志是 `.gitignore` 内的复盘证据，确认不需要后再手动删。
@@ -117,6 +118,7 @@ python tests\shots.py frosthold-threejs.html
 |---|---|---|---|
 | Flash + `--effort low` | 单文件改动 / 单个 audit 场景 / 文档 | 30–105 s（第四轮 4 路并发各约 1 分钟；第六轮单文件任务 32–104 s） | 默认选择，多而小并行 |
 | Flash + `--effort medium` | 跨 9 文件新系统（切片 1.1 木柴/劈柴场） | 220 s，一次通过 | 跨文件、写浏览器断言用它 |
+| Flash 三路并发（medium×2 + low×1） | 第九轮 Phase 2 三卡：2.1 工具链（medium 320 s）、2.2 foodTypes（medium 495 s）、2.4 狩猎小屋（low 227 s） | 同时启动，墙钟约 8 分钟全部一次通过（主代理 P2-0 钩子接入后零共享写域） | 私有文件 + 只在 `tests/core.mjs` 同点追加，合并只需拼接 |
 | `--resume` 续接同一会话 | 同一文件两步串行优化 | 续接约 50 s（51.5 s + 49.4 s） | 上下文保留、各自提交 |
 | DeepSeek V4 Pro | 第三轮村民实例化 | 约 17 分钟、574 活动额度 | **已禁用**，任何任务都不用 |
 
