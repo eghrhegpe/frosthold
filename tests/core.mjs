@@ -69,7 +69,7 @@ globalThis.__sim = {
   get mode(){return mode}, get builderTarget(){return builderTarget}, set builderTarget(v){builderTarget=v},
   get selected(){return selected},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
-  spawnVillager, foodCap, popCap, moveAlongPath, SEASON_YIELD,
+  spawnVillager, foodCap, popCap, moveAlongPath, SEASON_YIELD, treePositions, removeTreeInstance,
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
 };`;
@@ -520,9 +520,21 @@ function scriptedRun() {
     if (winterCarry > 0 && sim.deliveries.food > winterBefore) break;
   }
   const winterDelivered = sim.deliveries.food - winterBefore;
-  check('T8.3 gather hut requires nearby forest, rejects open ground, and hauls 3 food per cycle even in winter',
-    !!noForestSpot && placedOk && built && foodAfter > foodBefore && winterDelivered > 0 && winterCarry === 3,
-    { noForestSpot, placeSpot, built, foodBefore, foodAfter, winterCarry, winterDelivered: +winterDelivered.toFixed(2) });
+  // clear every live tree within 4.5 of the hut (same removal path as fellNearestTree: hide instances + removedForest)
+  let felled = 0;
+  for (let i = 0; i < sim.treePositions.length; i++) {
+    const p = sim.treePositions[i];
+    if (!sim.removedForest.has(i) && Math.hypot(p.x - hut.x, p.z - hut.z) <= 4.5) {
+      sim.removeTreeInstance(i);
+      const t = sim.grid[p.cell]; if (t) t.type = 'grass';
+      felled++;
+    }
+  }
+  sim.fast(20, 0.05); // walk back + finish any 6 s cycle and hit the no-forest exit
+  const noGatherJobs = sim.villagers.every(v => !v.job || v.job.type !== 'gather');
+  check('T8.3 gather hut requires nearby forest, rejects open ground, hauls 3 food per cycle even in winter, and stops once forest is cleared',
+    !!noForestSpot && placedOk && built && foodAfter > foodBefore && winterDelivered > 0 && winterCarry === 3 && felled > 0 && noGatherJobs,
+    { noForestSpot, placeSpot, built, foodBefore, foodAfter, winterCarry, winterDelivered: +winterDelivered.toFixed(2), felled, noGatherJobs });
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------
