@@ -2,7 +2,7 @@
 
 > 配套 `docs/banished-remake-plan.md`（下称"规划书"）第 3 节 Phase 1/2。本文记录字段名、已落地数值、状态流转与回归编号；状态标记为 **已落地 ✅**、**部分**、**待做 ⏳**。
 >
-> 依据代码：`src/10-defs-buildings.js`、`src/11-p2-hooks.js`、`src/12-p2-tools.js`、`src/13-p2-food-types.js`、`src/14-p2-hunter.js`、`src/25-stockpile.js`、`src/30-bootstrap-input.js`、`src/35-hud.js`、`src/45-villager-ai.js`、`src/50-world-step.js`、`src/60-persistence-loop.js`、`src/70-pages.js`、`src/template.html`、`tests/core.mjs`、`tests/audit.py`、`tests/scenarios/s*.py`。**本文与代码的差异以代码为准；改契约请同步改本文与对应回归。**
+> 依据代码：`src/10-defs-buildings.js`、`src/11-p2-hooks.js`、`src/12-p2-tools.js`、`src/13-p2-food-types.js`、`src/14-p2-hunter.js`、`src/15-p2-wellbeing.js`、`src/25-stockpile.js`、`src/30-bootstrap-input.js`、`src/35-hud.js`、`src/45-villager-ai.js`、`src/50-world-step.js`、`src/60-persistence-loop.js`、`src/70-pages.js`、`src/template.html`、`tests/core.mjs`、`tests/audit.py`、`tests/scenarios/s*.py`。**本文与代码的差异以代码为准；改契约请同步改本文与对应回归。**
 
 | 切片 | 状态 | 摘要 |
 |---|---|---|
@@ -108,7 +108,7 @@
 
 ---
 
-## 4. 验证契约 **已落地 ✅（core T8.1–T8.3、audit s18/s19；2.x 见规划书 s20–s22）**
+## 4. 验证契约 **已落地 ✅（core T8.1–T8.3、audit s18/s19；2.x 见规划书 s20–s23）**
 
 ### 4.1 core（`tests/core.mjs`）编号 **已落地 ✅（T8.1–T8.3）；其余待做 ⏳**
 
@@ -122,12 +122,12 @@
 | 1.2 旧存档兼容 / 1.4 等 | 顺延（`T8.4+`，待定） | **待做 ⏳** | 落地时再登记；不要复用 `T8.3`。 |
 | 2.1 工具链 | `T9.1 / T9.2` | **已落地 ✅** | 矿场/铁匠铺链与工具倍率/损耗。 |
 | 2.2 食物品类 | `T9.3 / T9.6` | **已落地 ✅** | 品类契约与优先消耗。 |
-| 2.3 健康/幸福 | `T9.4` | **待做 ⏳** | 规划书已定名。 |
+| 2.3 健康/幸福 | `T9.4` | **已落地 ✅** | `health`/`happiness` 0–100、目标与 4 点/秒漂移、幸福 <30 时工作间隔 6→9 秒。 |
 | 2.4 狩猎小屋 | `T9.5` | **已落地 ✅** | protein + leather，森林砍光停产。 |
 
-### 4.2 audit（`tests/audit.py` + `tests/scenarios/s*.py`）编号 **已落地 ✅（s18 / s19 / s20 / s21 / s22；1.4 待做 ⏳）**
+### 4.2 audit（`tests/audit.py` + `tests/scenarios/s*.py`）编号 **已落地 ✅（s18 / s19 / s20 / s21 / s22 / s23；1.4 待做 ⏳）**
 
-编号现状：`s16` 已被 `scenario_seasonhint`（总览页当季提示）占用，`s17` 已被 `scenario_farmhint`（总览页农田当季预计收获）占用；`s18`（`scenario_firewoodhud`，`audit.py` 内）冬季低柴 HUD，`s19_lowfire.py` 总览页低柴红条，`s20_tools.py` / `s21_foodtypes.py` / `s22_hunter.py` 为 Phase 2 的 2.1 / 2.2 / 2.4。新场景从 `s23` 起顺延，不要覆盖已有键。
+编号现状：`s16` 已被 `scenario_seasonhint`（总览页当季提示）占用，`s17` 已被 `scenario_farmhint`（总览页农田当季预计收获）占用；`s18`（`scenario_firewoodhud`，`audit.py` 内）冬季低柴 HUD，`s19_lowfire.py` 总览页低柴红条，`s20_tools.py` / `s21_foodtypes.py` / `s22_hunter.py` / `s23_wellbeing.py` 为 Phase 2 的 2.1 / 2.2 / 2.4 / 2.3。新场景从 `s24` 起顺延，不要覆盖已有键。
 
 | 切片 | audit 场景 | 状态 | 断言要点（以实际代码为准） |
 |---|---|---|---|
@@ -135,7 +135,7 @@
 | 1.2 总览页低柴红条 | `s19`（`s19_lowfire.py`） | **已落地 ✅** | S19.1 冬季 `firewood=0` 显示精确红条文案（`rgb(185,28,28)`）且不显示低食物条；S19.2 非冬季保持 `firewood=0` 红条消失；S19.3 冬季 `firewood=1` 不显示；S19.4 无 page error。 |
 | 1.4 建造条与模型 | 扩展 `s3` / `s9` 或新增场景 | **待做 ⏳** | 两个按钮与基础体块已在；待补 `#buildbar [data-build="woodcutter"]` / `[data-build="gather"]`、点击进入放置模式、放置成功、建造页列表等专项断言及截图人工看图。 |
 | 1.3 采集小屋 | 无新增专项场景 | **已落地 ✅（仅 core T8.3）** | 现有 `s3` / `s9` 保持通过；若补 UI 回归按 1.4 一并登记。 |
-| 2.1/2.2/2.4 | `s20` / `s21` / `s22` | **已落地 ✅** | 矿场/铁匠铺、食物四品类、狩猎小屋；详见 `docs/banished-remake-plan.md` Phase 2。 |
+| 2.1/2.2/2.3/2.4 | `s20` / `s21` / `s22` / `s23` | **已落地 ✅** | 矿场/铁匠铺、食物四品类、狩猎小屋、健康与幸福；详见 `docs/banished-remake-plan.md` Phase 2。 |
 | 3.4 市集/仓库 | 顺延（按登记号） | **待做 ⏳** | `foodCap`/覆盖居民数变化。 |
 
 ### 4.3 golden 与随机序列规则 **约束有效 ✅**
