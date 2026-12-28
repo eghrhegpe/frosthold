@@ -1,0 +1,59 @@
+# 霜林领地 · Frosthold（Three.js 单文件 3D 即时经营原型）
+
+一款可直接双击运行的 3D 经营小游戏：村民伐木、采石、种田、修路、扩张领地、防狼群突袭。
+当前状态：单文件可双击运行；自动审计 **70/70**、建筑对齐 **23/23**、Node 核心回归 **22/22**。
+
+## 怎么玩
+
+```powershell
+node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不入库，已在 .gitignore 中忽略）
+```
+
+双击生成的 `frosthold-threejs.html`，用 Chrome / Edge 打开即可（首次需联网，从 jsDelivr CDN 加载 `three@0.180.0`）。
+
+## 测试命令
+
+| 命令 | 内容 | 耗时 |
+|---|---|---|
+| `node tests\core.mjs` | Node 核心回归 22 项（含 T0.1 构建一致性、经济、拆除、fuzz、金快照） | 约 9 秒 |
+| `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计 70 项（真实点击 + 截图 + 控制台零报错） | 约 40 秒 |
+| `python tests\check_align.py frosthold-threejs.html` | 建筑网格对齐 23 项（网格中心 vs 占地格质心） | 约 15 秒 |
+| `python tests\profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时 | 约 10 秒 |
+| `node build.mjs --check` | 只检查磁盘上的 html 是否与当前 `src/` 一致（不写盘） | 瞬间 |
+| `node tests\core.mjs --update-golden` | 重写 `tests/golden.json`，**仅当有意改数值/平衡时用** | 约 9 秒 |
+
+日常改模拟先跑第一行；浏览器三件套留到改了表现层或发版前再跑。
+
+## 目录结构
+
+- `src/template.html` — 页面壳，模块体位置留占位符 `/*__FROSTHOLD_MODULE__*/`
+- `src/00-scene.js` — 渲染器/场景/相机、材质、地形与树石矿实例、溪流、raycaster
+- `src/10-defs-buildings.js` — 季节系数、建筑定义、全局状态、建筑网格与放置规则
+- `src/20-villagers.js` — 村民外观几何、住所点位缓存、生成村民
+- `src/25-stockpile.js` — 堆场 3 个 InstancedMesh 与同步
+- `src/30-bootstrap-input.js` — 初始建筑/村民、指针输入与预览、检视面板、拆除、工具栏
+- `src/35-hud.js` — 人口/食物上限、HUD 与季节刷新、狼群警示条
+- `src/40-pathfinding.js` — 可行走格、寻路 `findPath`、工地接近点、派遣村民
+- `src/45-villager-ai.js` — 岗位分配、沿路移动、释放/分配空闲村民、村民状态机
+- `src/50-world-step.js` — 施工外观、狼群突袭与清除、哨塔射击、`stepWorld`
+- `src/60-persistence-loop.js` — 存档读档、定时存档、resize、rAF 主循环
+- `src/70-pages.js` — 四个管理页渲染与点击事件、1 Hz 刷新、启动收尾
+- （以上 11 个 `.js` 按文件名顺序拼接进同一模块作用域，片段间无 import/export）
+- `tests/` — `core.mjs`、`audit.py`、`check_align.py`、`profile.py`、`shots.py`、`harness.py`、`golden.json` 及基线截图/日志
+- `build.mjs` — 构建脚本（`--check` 只校验不写盘）
+- `REPORT.md` — 修复/优化报告（问题、改法、实测数据、已知风险）
+
+## 并行 / 多子代理开发约定
+
+- 每个分支各自用 `git worktree`，互不切换目录；**写入范围不相交**（不同文件才并行），跨文件改动由单分支独占。
+- 分支只提交 `src/` 或 `tests/` 源文件，**不要提交 `frosthold-threejs.html`**（不入库）；合并后由整合者统一 `node build.mjs` 生成。
+- 新 worktree 先 `node build.mjs`，再跑 `node tests\core.mjs`（T0.1 会检查 html 与 src 一致）。
+- 浏览器测试（audit / check_align / profile / shots）有跨 worktree 互斥锁，会自动排队，最多等 300 秒；`FROSTHOLD_BROWSER_LOCK=0` 可关闭。
+- `tests/golden.json` 只有有意改数值时才用 `--update-golden` 更新，别"红了就 update"。
+- `REPORT.md` 只由整合者维护，子代理不要改它；`docs/` 与说明类补充写到各自分支即可。
+
+## 已知限制
+
+1. **CDN 联网依赖**：Three.js 走 jsDelivr，断网打不开；需离线版可内联 `three.module.js` 或改 importmap。
+2. **真机 GPU 性能未验证**：只在 headless SwiftShader 下跑过，不代表真实帧率；可在真实浏览器控制台看 `document.body.dataset.fps`。
+3. **金快照对数值敏感**：任何数值/平衡改动都会让 T6.2 变红，先看 diff 是否符合预期，再决定是否更新基线。
