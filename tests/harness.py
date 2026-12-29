@@ -304,11 +304,27 @@ def serve(html_path):
     return httpd, f"http://127.0.0.1:{port}/{name}"
 
 def find_chrome():
-    root = pathlib.Path(os.environ.get("USERPROFILE", "")) / "AppData/Local/ms-playwright"
-    for pat in ["chromium-*/chrome-win64/chrome.exe", "chromium_headless_shell-*/chrome-headless-shell-win64/chrome-headless-shell.exe"]:
-        hits = sorted(root.glob(pat))
-        if hits:
-            return str(hits[-1])
+    if os.name == "nt":
+        root = pathlib.Path(os.environ.get("USERPROFILE", "")) / "AppData/Local/ms-playwright"
+        for pat in ["chromium-*/chrome-win64/chrome.exe", "chromium_headless_shell-*/chrome-headless-shell-win64/chrome-headless-shell.exe"]:
+            hits = sorted(root.glob(pat))
+            if hits:
+                return str(hits[-1])
+        return None
+    # Linux/macOS: Playwright's browsers path (the cached build may differ from the driver's pinned one),
+    # then system Chromium/Chrome binaries.
+    roots = []
+    if os.environ.get("PLAYWRIGHT_BROWSERS_PATH"):
+        roots.append(pathlib.Path(os.environ["PLAYWRIGHT_BROWSERS_PATH"]))
+    roots += [pathlib.Path.home() / ".cache" / "ms-playwright", pathlib.Path("/opt/vm/preinstall/ms-playwright")]
+    for root in roots:
+        for pat in ["chromium-*/chrome-linux*/chrome", "chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell"]:
+            hits = sorted(root.glob(pat))
+            if hits:
+                return str(hits[-1])
+    for cand in ("/usr/local/bin/chromium", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/opt/browser/chrome"):
+        if os.access(cand, os.X_OK):
+            return cand
     return None
 
 import platform
