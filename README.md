@@ -22,7 +22,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 | 命令 | 内容 | 耗时 |
 |---|---|---|
 | `node tests\core.mjs` | Node 核心回归（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、单格耕地连片/水磨/物资守恒、村民实例容量保护、木柴与劈柴场 T8.1/T8.2、采集小屋 T8.3） | 约 11 秒 |
-| `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计 101 项（S1–S19，其中 S19+ 放在 `tests/scenarios/s<N>_*.py` 自动发现；覆盖真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量 + 暂停静止/可走格 + 当季提示/农田预计收获/冬季低柴 HUD 与总览提示条回归） | 约 60 秒 |
+| `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计（S1–S29；`tests/scenarios/s<N>_*.py` 自动发现；覆盖真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量 + 暂停静止/可走格 + 当季提示/农田预计收获/冬季低柴 HUD 与总览提示条回归）。当前 s23–s29 子集 56/56 全绿；S1–S22 仍有历史断言漂移，见 `docs/round4-report.md` | 子集约 1 分钟 |
 | `python tests\test_audit_scenarios.py` | 场景发现纯单测（不启动浏览器）：正常发现、数字撞号、文件名与文件内 `S<N>.` 标签不一致、忽略非场景文件 | 瞬间 |
 | `python tests\check_align.py frosthold-threejs.html` | 建筑网格对齐 23 项（网格中心 vs 占地格质心） | 约 15 秒 |
 | `python tests\profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时 | 约 10 秒 |
@@ -30,6 +30,8 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 | `node tests\core.mjs --update-golden` | 重写 `tests/golden.json`，**仅当有意改数值/平衡时用** | 约 9 秒 |
 
 日常改模拟先跑第一行；浏览器三件套留到改了表现层或发版前再跑。
+
+云端/无缓存环境：浏览器测试的 `tests/harness.py` 会优先用 `tests/vendor/` 里的 Three.js r180 本地镜像（`three.module.js`、`three.core.js`、`addons/controls/OrbitControls.js`，MIT；仅改服务的测试 HTML，生产模板仍走 CDN），避免冷启动从 jsDelivr 拉 2 MB 拖到 30–60 秒超时；删除 `tests/vendor/` 即自动回退 CDN。
 
 浏览器测试会通过 `.git/frosthold-browser.lock` 全机串行（headless SwiftShader 并行会互相拖慢到 30 秒超时）。锁文件记录持有者 PID/tag/目录并每 5 秒续心跳；持有进程退出或被杀后下次自动清理，释放时只删自己的锁。`FROSTHOLD_BROWSER_LOCK_TIMEOUT` 可调排队上限（秒，默认 300），`FROSTHOLD_BROWSER_LOCK=0` 关闭互斥。`tests/audit.py` 一次运行只启动一个 Chromium（每个场景仍是独立 context/localStorage），末尾输出各场景耗时；锁行为回归：`python tests\test_browser_lock.py`。
 
@@ -72,10 +74,18 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 |---|---|---|
 | **Phase 1 过冬** | 冬天真的会冷：木柴来自劈柴场，柴不够会减员/停产 | 1.1 木柴资源与劈柴场 ✅、1.2 冬季取暖与告警（HUD 变红 + 总览红条 ✅，s18/s19）、1.3 采集小屋 ✅、1.4 新建筑模型与建造条 ⏳ |
 | **Phase 2 四条命脉** | 工具、食物多样性、健康、幸福四条约束同时收紧 | 2.1 铁矿石与铁匠铺 ✅（`12-p2-tools.js`，T9.1/T9.2、s20）、2.2 食物分品类 ✅（`13-p2-food-types.js`，T9.3/T9.6、s21）、2.3 健康与幸福度 ✅（`15-p2-wellbeing.js`，T9.4、s23）、2.4 狩猎小屋 ✅（`14-p2-hunter.js`，T9.5、s22） |
-| **Phase 3 人** | 人口增长从定时刷人升级为家庭/年龄/教育驱动 | 3.1 年龄阶段与学校、3.2 家庭与住房、3.3 衣物与裁缝铺、3.4 仓储与市集覆盖 |
+| **Phase 3 人** | 人口增长从定时刷人升级为家庭/年龄/教育驱动 | 3.1 年龄阶段与学校 🧪 实验原型（默认关，`p2.schoolEnable()`）、3.2 家庭与住房 🧪 实验原型（默认关，`p2.familySetEnabled(true)` / `?family=1`）、3.3 衣物与裁缝铺 ✅ 生产原型（s28）、3.4 仓储与市集覆盖 ✅ 最小切片（s29） |
 | **Phase 4 世界** | 中后期资源循环与外部事件 | 4.1 贸易站、4.2 流民、4.3 早霜冻害、4.4 地形/桥 |
 
-各阶段的详细内容、验收标准与「可派发任务卡模板」见 `docs/banished-remake-plan.md`。
+各阶段的详细内容、验收标准与「可派发任务卡模板」见 `docs/banished-remake-plan.md`；R4 整合/验收与云端复现方式见 `docs/round4-report.md`。
+
+### 云主机开发（Linux / bash）
+
+- 项目目录：`/home/user/frosthold`（与 `origin/main` 同步；当前 main 已整合 R2/R3 + R4）。
+- 构建与快速回归：`node build.mjs && node tests/core.mjs`（132/132，约 35 秒）。
+- 浏览器子集：`python3 tests/audit.py frosthold-threejs.html s23 s24 s25 s26 s27 s28 s29`（约 1 分钟，56/56）。
+- 云主机 `git push`：仓库级 credential helper 从 `~/.config/gh/hosts.yml` 读现有 GitHub OAuth token，无需把密钥写入仓库；`git push origin main` 已在云端验证。
+- 浏览器互斥锁在共享 `.git/frosthold-browser.lock`；多个 worktree 的浏览器测试自动排队，不要并发跑全量 audit。
 
 ## 已知限制
 

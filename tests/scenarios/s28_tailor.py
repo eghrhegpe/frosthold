@@ -260,11 +260,14 @@ def scenario(pw, url):
       d.savedAt = Date.now();
       return JSON.stringify(d);
     }""")
-    ctx_legacy = b.new_context()
-    ctx_legacy.add_init_script(
-        "try{localStorage.setItem(%s,%s);}catch(e){}" % (
-            _json.dumps(SAVE_KEY), _json.dumps(legacy_json)))
-    page3, errs3, logs3 = open_game(ctx_legacy, url)
+    page2.close()
+    # Seed the legacy save through a same-context blank page: avoids cold concurrent WebGL contexts
+    # (slow/flaky on SwiftShader) and there is no other open tab left to autosave over it.
+    editor = ctx.new_page()
+    editor.goto(url.rsplit('/', 1)[0] + '/__legacy_tailor_edit__', wait_until="domcontentloaded")
+    editor.evaluate("(raw) => localStorage.setItem(%s, raw)" % _json.dumps(SAVE_KEY), legacy_json)
+    editor.close()
+    page3, errs3, logs3 = open_game(ctx, url)
     old = page3.evaluate(r"""() => {
       const F = window.__frost;
       return {clothes: F.resources.clothes, leatherUsed: F.resources.leatherUsed,
@@ -273,7 +276,6 @@ def scenario(pw, url):
     print("  legacy backfill:", old)
     check("S28.5b legacy save missing clothes/leatherUsed/deliveries.clothes backfills 0",
           old == {"clothes": 0, "leatherUsed": 0, "delClothes": 0}, old)
-    ctx_legacy.close()
 
     check("S28.6 no page errors across all contexts",
           len(errs) == 0 and len(errs2) == 0 and len(errs3) == 0,

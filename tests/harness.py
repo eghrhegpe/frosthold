@@ -6,7 +6,7 @@ collects console/page errors and exposes module-scope state through an
 injected `window.__frost` hook (only the served copy is instrumented; the
 file on disk is never modified).
 """
-import sys, os, threading, functools, http.server, socketserver, json, time, pathlib, atexit, subprocess
+import sys, os, threading, functools, http.server, socketserver, json, time, pathlib, atexit, subprocess, shutil
 
 # ---- cross-worktree browser lock -------------------------------------------------------------------------
 # Headless Chromium + SwiftShader is CPU-bound: two audits running at the same time on one machine slow each
@@ -280,8 +280,16 @@ window.__frost = {
 };
 """
 
+_VENDOR_DIR = pathlib.Path(__file__).resolve().parent / "vendor"
+_CDN_THREE = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+_CDN_ADDONS = "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+
 def instrument(html_path):
     html = pathlib.Path(html_path).read_text(encoding="utf-8")
+    # Tests run against a vendored Three.js copy when present: cloud jsDelivr fetches can take ~30 s and
+    # make cold browser contexts time out. Production build/template still points at the CDN.
+    if (_VENDOR_DIR / "three.module.js").is_file():
+        html = html.replace(_CDN_THREE, "/__vendor/three.module.js").replace(_CDN_ADDONS, "/__vendor/addons/")
     marker = "</script></body></html>"
     idx = html.rfind(marker)
     assert idx != -1, "end marker not found"
@@ -295,10 +303,15 @@ def serve(html_path):
     html = instrument(html_path)
     tmpdir = pathlib.Path(html_path).resolve().parent / "_serve"
     tmpdir.mkdir(exist_ok=True)
+    if _VENDOR_DIR.is_dir():
+        shutil.copytree(_VENDOR_DIR, tmpdir / "__vendor", dirs_exist_ok=True)
     name = pathlib.Path(html_path).stem + ".html"
     (tmpdir / name).write_text(html, encoding="utf-8")
     handler = functools.partial(Quiet, directory=str(tmpdir))
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    class _ThreadedServer(socketserver.ThreadingTCPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+    httpd = _ThreadedServer(("127.0.0.1", 0), handler)
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, f"http://127.0.0.1:{port}/{name}"

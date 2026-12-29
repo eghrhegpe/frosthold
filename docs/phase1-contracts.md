@@ -64,17 +64,23 @@
 - `makeBuilding` 已为 `woodcutter`（劈柴墩、斧、木堆、小棚）与 `gather`（茅草棚、晾架、浆果丛、篮子）加基础体块；切片 1.4 的视觉打磨、专项 UI 断言与截图验收仍 **待做 ⏳**。
 - 新建筑自动继承 `placeBuilding` 的占地清障/工地配送与拆除退款规则：未完工退 `materialsDelivered`，完工退 `Math.floor(cost.wood*0.35)`，不写特例。
 
-### 2.3 Phase 2/3 规划新增 **待做 ⏳（数值仍为草案）**
+### 2.3 Phase 2/3 规划新增 **多数已落地；3.1/3.2 仍为默认关闭的实验原型**
 
 | id | label | cost | w×d | jobs | 周期 | 投入→产出（每次完工） | 放置限制（`canPlace` 追加） | 切片 |
 |---|---|---|---|---|---|---|---|---|
 | `mine` | 矿场 | wood 20, stone 10 | 2×2 | 1 | 6 s | 无投入 → 1 ore（是否消耗岩石地块见 Q7） | 半径 2 格内存在 `type==='rock'` 地块 | 2.1 |
 | `blacksmith` | 铁匠铺 | wood 25, stone 10 | 2×2 | 1 | 6 s | 2 ore + 1 wood → 1 tool | 无 | 2.1 |
 | `hunter` | 狩猎小屋 | wood 15 | 2×2 | 1 | 6 s | 无投入 → 2.5 protein + 1 leather | 同 `gather` 的森林邻接规则（半径内 ≥3 棵树） | 2.4 |
-| `school` | 学校 | wood 30, stone 10 | 3×3 | 1 | — | 无直接产出；16 岁以下儿童入学，毕业 `educated=true` | 无 | 3.1 |
+| `school` | 学校 | wood 30, stone 10 | 3×3 | 1 | — | 无直接产出；16 岁以下儿童入学，毕业 `educated=true`（实验默认关，`p2.schoolEnable()`） | 无 | 3.1 |
 | `tailor` | 裁缝铺 | wood 25 | 2×2 | 1 | 6 s | 2 leather 或 2 wool → 1 clothes | 无 | 3.3 |
 | `barn` | 仓库 | wood 30, stone 10 | 3×3 | 0 | — | 无产出；提高资源上限（是否含木柴见 Q1） | 无 | 3.4 |
-| `market` | 市集 | wood 30, stone 15 | 3×3 | 1 | — | 半径 8 格内居民可取多品类食物，影响 `health/foodCap` 覆盖统计 | 无 | 3.4 |
+| `market` | 市集 | wood 25, stone 5 | 3×3 | 1 | — | 半径 8 格内在岗覆盖居民 `yieldMult ×1.05`，总览统计覆盖人数（生产切片；多品类配送仍待做） | 无 | 3.4 |
+
+> **R4 实现口径（2026-12-29，以代码与实测为准）**
+> - 已落地：`mine` / `blacksmith` / `hunter`、`tailor`（2 皮→1 衣，满覆盖冬柴 ×0.70，s28）、`barn`（实际为 30 容量独立食物仓，不是资源上限；见 `_analysis/r4-market.md`）、`market`（成本 25 木 5 石，半径 8 内覆盖居民产量 ×1.05，s29）。
+> - 实验默认关：`school` 需 `p2.schoolEnable()`；`dorm`/家庭需 `p2.familySetEnabled(true)` 或新开局 `?family=1`（见 `_analysis/r4-school.md`、`_analysis/r4-family.md`）。
+> - 其余 `barn` 木柴/石料上限、市集多品类分发、家庭成长继承仍未做。
+
 
 ---
 

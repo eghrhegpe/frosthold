@@ -109,8 +109,13 @@ def scenario(pw, url):
     # ---- S26.6 tools blocker clear -> one positive status; firewood excluded ------------------
     # Fresh context: the shared ctx carries the S26.4 save, whose afterLoad marks already-resolved
     # tools as fired (no retroactive toast); this case needs a clean first-time edge.
-    ctx4 = b.new_context()
-    page4, errs4, logs4 = open_game(ctx4, url)
+    # Same browser context (warm CDN cache) but wipe the save so afterLoad starts clean;
+    # opening a brand-new context forced a cold jsDelivr fetch and could time out in the cloud.
+    editor4 = ctx.new_page()
+    editor4.goto(url.rsplit('/', 1)[0] + '/__fresh_yb_edit__', wait_until="domcontentloaded")
+    editor4.evaluate("() => localStorage.removeItem('frosthold-three-save')")
+    editor4.close()
+    page4, errs4, logs4 = open_game(ctx, url)
     page4.evaluate("() => { window.__frost.gameSpeed = 0 }")
     tools = page4.evaluate(r"""() => {
       const F = window.__frost;
