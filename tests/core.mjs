@@ -59,7 +59,7 @@ function makeStub() {
 }
 
 const HOOK = `
-globalThis.__sim = {
+globalThis.__sim = { cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, toggleReserve, jobLimit, changeMill, millActive, readyWorker, ledger,
   get resources(){return resources}, set resources(v){resources=v},
   get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
   get removedForest(){return removedForest}, get clearedRock(){return clearedRock}, get excavations(){return excavations},
@@ -68,6 +68,10 @@ globalThis.__sim = {
   get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},
   get mode(){return mode}, get builderTarget(){return builderTarget}, set builderTarget(v){builderTarget=v},
   get selected(){return selected},
+  get popTimer(){return popTimer}, set popTimer(v){popTimer=v}, get year(){return year}, set year(v){year=v},
+  get savedRaw(){return localStorage.getItem('frosthold-three-save')}, set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
+  get p2(){return p2}, removeLastVillager,
+  get buildingDefs(){return buildingDefs},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
   spawnVillager, foodCap, popCap, moveAlongPath, SEASON_YIELD, treePositions, removeTreeInstance,
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
@@ -177,6 +181,32 @@ const t0 = performance.now();
 let simCount = 0;
 const sim0 = boot(); simCount++;
 
+{
+  const sim=boot(); simCount++;
+  const buffer=sim.grid.filter(t=>sim.grid.some(c=>c.build&&Math.max(Math.abs(t.x-c.x),Math.abs(t.z-c.z))<=1));
+  check('Starter footprints and one-cell buffer have no live resources',
+    buffer.every(t=>t.type!=='rock')&&sim.treePositions.every((p,i)=>sim.removedForest.has(i)||!buffer.includes(sim.grid[p.cell])));
+  const farm=sim.buildings.find(b=>b.type==='farm'), cells=sim.grid.filter(t=>t.build===farm);
+  const open=()=>cells.filter(t=>sim.walkable(t.x,t.z));
+  check('Field reserves nine cells with one east-west lane',cells.length===9&&open().length===3&&open().every(t=>t.wz===farm.z-.5));
+  farm.rot=1;
+  check('Quarter turn rotates the lane',open().length===3&&open().every(t=>t.wx===farm.x-.5));
+  farm.progress=.8;
+  check('Unfinished field has no public through route',open().length===0);
+  farm.rot=0;farm.progress=1;sim.seasonIndex=3;
+  for(let i=0;i<500&&!farm.sown;i++)sim.stepWorld(.05);
+  const crop=farm.sown?.find(Boolean);
+  farm.active=false;sim.workOptions.crops=false;
+  sim.fast(2);
+  check('Seedlings grow during work suspension',sim.cropStage(crop)===2);
+  sim.save();
+  const next=boot();simCount++;next.savedRaw=sim.savedRaw;next.load();
+  const saved=next.buildings.find(b=>b.type==='farm').sown?.find(Boolean);
+  check('Load preserves growth and crop visibility',!next.workOptions.crops&&next.cropStage(saved)===2);
+  next.fast(6.1);
+  check('Mature field awaits harvest without delivering on its own',next.cropStage(saved)===4&&next.deliveries.food===0);
+}
+
 // ---- T1 boot sanity ------------------------------------------------------------------------------------
 {
   const sim = sim0;
@@ -190,11 +220,143 @@ const sim0 = boot(); simCount++;
   check('T1.4 starter resources are finite', ['food', 'wood', 'stone'].every(k => Number.isFinite(sim.resources[k])));
 }
 
+{
+  const sim=boot(); simCount++;
+  const [carrier,loader]=sim.villagers;
+  check('Stockpile center stays open for carriers and excludes new buildings',
+    sim.walkable(sim.HALF+1,sim.HALF+1)&&!sim.canPlace('house',2,2,0));
+  const stop=sim.stockpileApproach(carrier);
+  Object.assign(carrier,{state:'return',path:stop.path});
+  Object.assign(loader,{x:carrier.x,z:carrier.z});
+  const pickup=sim.stockpileApproach(loader);
+  check('Returning cargo and incoming builders reserve separate stops',
+    pickup&&Math.hypot(stop.x-pickup.x,stop.z-pickup.z)>=1);
+  const stops=sim.grid.filter(t=>Math.hypot(t.wx-1.8,t.wz-1.8)<=1.65);
+  for(const t of stops)sim.villagers.push({state:'toSupply',path:[{x:t.wx,z:t.wz}]});
+  check('A saturated stockpile still accepts deliveries',!!sim.stockpileApproach(loader));
+}
+{
+  const sim=boot(); simCount++;
+  const farm=sim.buildings.find(b=>b.type==='farm');
+  const tool=(state,type)=>sim.workTool({state,job:{type}});
+  check('Construction overrides industry and haulers put tools away',
+    tool('building','farm')==='hammer'&&tool('working','farm')==='hoe'&&
+    tool('working','lumber')==='axe'&&tool('workingRock')==='pick'&&
+    tool('working','mine')==='pick'&&tool('return','mine')===null);
+  const cells=sim.footprintCells(farm.type,farm.x,farm.z,farm.rot);
+  const edge=sim.grid.filter(t=>cells.some(c=>Math.abs(c.x-t.x)+Math.abs(c.z-t.z)===1)&&!t.build);
+  const v=sim.villagers[0], ap=sim.siteApproach(farm,v);
+  check('Farm approach ends directly beside the field',edge.some(t=>t.wx===ap?.x&&t.wz===ap?.z));
+  const field=sim.buildingApproach(farm,v);
+  check('Hoe station is 0.20 outside the plot and stays on the reachable tile',
+    field.path.at(-1).x===field.x&&field.path.at(-1).z===field.z&&
+    edge.some(t=>near(Math.hypot(t.wx-field.x,t.wz-field.z),.3,.001)));
+  const other=sim.villagers[1];
+  Object.assign(other,{x:v.x,z:v.z});
+  Object.assign(v,{state:'toWork',job:farm,path:ap.path});
+  const second=sim.siteApproach(farm,other);
+  check('Reserve distinct stations before arrival',second&&Math.hypot(second.x-ap.x,second.z-ap.z)>=1);
+  v.state='return';
+  const freed=sim.siteApproach(farm,other);
+  check('Release station on departure',freed?.x===ap.x&&freed?.z===ap.z);
+  const lane=xs=>sim.walkingLane(xs.map(x=>({x,z:0})));
+  const east=lane([0,1,2]),west=lane([2,1,0]);
+  check('Opposite lanes separate walkers and preserve endpoints',
+    Math.abs(east[1].z-west[1].z)>.36&&east[2].z===0&&west[2].z===0);
+  for(const t of edge)t.build=farm;
+  check('Sealed field has no distant fallback workstation',sim.siteApproach(farm,v)===null&&sim.buildingApproach(farm,v)===null);
+}
+{
+  const sim=boot(); simCount++;
+  for(const b of sim.buildings)b.active=false;
+  let safe=true, travel=0;
+  for(let tick=0;tick<1200;tick++){
+    sim.stepWorld(.05);
+    for(const v of sim.villagers)if(v.wandering){
+      travel++;
+      safe &&= sim.walkable(Math.floor(v.x+sim.HALF),Math.floor(v.z+sim.HALF));
+    }
+  }
+  check('Idle walks stay on passable ground',safe&&travel>0,{travel});
+}
+
+{
+  const sim=boot(); simCount++;
+  const v=sim.villagers[0];
+  for(const b of sim.buildings)b.active=false;
+  const start=sim.grid.find(t=>t.wx>=6&&t.wx<9&&Math.abs(t.wz)<3&&sim.walkable(t.x,t.z));
+  v.x=start.wx;v.z=start.wz;v.carry='wood';v.carryAmount=4;v.cargo.visible=true;
+  const before=sim.deliveries.wood;
+  sim.sendVillager(v,1.8,1.8,'return');
+  sim.stepWorld(.05);
+  const tile=p=>sim.grid.find(t=>Math.floor(p.x)===Math.floor(t.wx)&&Math.floor(p.z)===Math.floor(t.wz));
+  const blocked=tile(v.path[v.pathIndex]);
+  blocked.build={};
+  sim.stepWorld(.05);
+  check('Loaded worker replans around a newly occupied waypoint',
+    v.path.length>0&&v.path.every(p=>tile(p)!==blocked)&&v.carryAmount===4);
+  const sealed=sim.grid.filter(t=>!t.build&&Math.hypot(t.wx-1.8,t.wz-1.8)<=1.65);
+  for(const t of sealed)t.build={};
+  sim.fast(12);
+  check('Sealed depot keeps cargo in transit without phantom delivery',
+    !v.path.length&&v.state==='return'&&v.cargo.visible&&v.carryAmount===4&&sim.deliveries.wood===before);
+  for(const t of sealed)t.build=null;
+  sim.fast(15);
+  check('Reopened depot receives the same cargo exactly once',!v.carry&&sim.deliveries.wood===before+4);
+}
+
+{
+  const sim=boot(); simCount++;
+  const v=sim.villagers[0];
+  for(const b of sim.buildings)b.active=false;
+  const site={type:'house',x:6,z:1,rot:0,materialsRequired:5,materialsDelivered:0,
+    materialsInTransit:5,deliveryWorkers:[v]};
+  const cells=sim.footprintCells(site.type,site.x,site.z,0);
+  for(const t of cells)t.build=site;
+  const ap=sim.siteApproach(site,v);
+  v.carry='wood';v.carryAmount=5;v.cargo.visible=true;
+  sim.sendVillager(v,ap.x,ap.z,'toSite',site,ap.path);
+  const ring=sim.grid.filter(t=>!t.build&&cells.some(c=>Math.abs(t.x-c.x)+Math.abs(t.z-c.z)===1));
+  for(const t of ring)t.build={};
+  sim.fast(12);
+  check('Blocked construction delivery retains its reservation',!v.path.length&&v.job===site&&
+    site.materialsInTransit===5&&site.materialsDelivered===0&&site.deliveryWorkers.includes(v));
+  for(const t of ring)t.build=null;
+  sim.fast(15);
+  check('Construction delivery resumes and releases its reservation once',
+    site.materialsInTransit===0&&site.materialsDelivered===5&&!site.deliveryWorkers.length&&!v.carry);
+}
+
 // ---- T2 default economy 300 s ---------------------------------------------------------------------------
 {
   const sim = boot(); simCount++;
   const w0 = sim.resources.wood, f0 = sim.resources.food;
-  sim.fast(300);
+  let valid=true, cuts=0, closePairs=0, blocked=0;
+  for(let tick=0;tick<6000;tick++){
+    const targets=sim.villagers.filter(v=>v.job?.type==='lumber'&&v.state==='working');
+    const ids=new Set(targets.map(v=>v.treeId));
+    valid &&= ids.size===targets.length && targets.every(v=>{
+      const p=sim.treePositions[v.treeId];
+      return p&&!sim.removedForest.has(v.treeId)&&Math.abs(Math.hypot(p.x-v.x,p.z-v.z)-.53)<.006;
+    });
+    const n=sim.removedForest.size;
+    sim.stepWorld(.05);
+    if(tick<2400){
+      for(const [i,v] of sim.villagers.entries()){
+        if(!sim.walkable(Math.floor(v.x+sim.HALF),Math.floor(v.z+sim.HALF)))blocked++;
+        for(let j=0;j<i;j++){
+          const w=sim.villagers[j];
+          if(Math.hypot(v.x-w.x,v.z-w.z)<.36)closePairs++;
+        }
+      }
+    }
+    const count=sim.removedForest.size-n;
+    if(count)valid &&= [...ids].filter(id=>sim.removedForest.has(id)).length===count;
+    cuts+=count;
+  }
+  // At 20 Hz the previous lane-only implementation had 546 close pair samples.
+  check('Two minutes of traffic stay passable and reduce crowding',blocked===0&&closePairs<300,{blocked,closePairs});
+  check('Lumberjacks cut only their own nearby trunk',valid&&cuts>0,{cuts});
   check('T2.1 300 s: lumber yard produces wood', sim.resources.wood > w0 + 50, { wood: `${w0} -> ${Math.round(sim.resources.wood)}` });
   check('T2.2 300 s: farm produces food, never above cap', sim.resources.food > f0 && sim.resources.food <= sim.foodCap() + 1e-6, { food: `${f0.toFixed(1)} -> ${sim.resources.food.toFixed(1)}`, cap: sim.foodCap() });
 
@@ -250,12 +412,72 @@ function firstFarmHarvest(seasonIdx, maxSec = 80) {
   const w0 = sim.resources.wood, rf0 = sim.removedForest.size, cr0 = sim.clearedRock.size;
   const okPlace = sim.placeBuilding('house', spot[0], spot[1], 0, false);
   const b = sim.buildings[sim.buildings.length - 1];
-  sim.fast(200);
+  const seenTrees=new Set();
+  let aligned=true;
+  for(let i=0;i<4000;i++){
+    sim.stepWorld(.05);
+    const v=b.workers.find(w=>w.state==='clearingSite');
+    if(!v)continue;
+    const o=b.obstacles[b.obstacleIndex],p=sim.treePositions[o.id];
+    seenTrees.add(o.id);
+    aligned &&= sim.workTool(v)==='axe' && Math.abs(Math.hypot(v.x-p.x,v.z-p.z)-.53)<.006;
+  }
+  check('T3 clearing crew reaches each trunk with an axe',aligned && seenTrees.size===b.obstacles.length);
   const treesCleared = sim.removedForest.size - rf0, rocksCleared = sim.clearedRock.size - cr0;
   const expected = w0 + treesCleared * 2 - 25;
   check('T3.1 house placed on forest tiles completes within 200 s', okPlace && b.progress >= 1 && treesCleared >= 3, { spot, progress: b.progress, obstacles: b.obstacles.length, treesCleared });
   check('T3.2 wood ledger balances: start + 2 per cleared tree - 25 cost', rocksCleared === 0 && near(sim.resources.wood, expected, 0.001), { observed: sim.resources.wood, expected, treesCleared, rocksCleared });
   check('T3.3 cleared obstacles are recorded on the building', (b.obstacles || []).length === treesCleared + rocksCleared && b.clearedWood === treesCleared * 2, { clearedWood: b.clearedWood, clearedStone: b.clearedStone });
+}
+
+{
+  const sim=boot(); simCount++;
+  for(const t of sim.grid) t.owned=true;
+  let site;
+  for(let x=-10;x<=10&&!site;x++)for(let z=-10;z<=10&&!site;z++){
+    if(!sim.canPlace('house',x,z,0))continue;
+    const cells=sim.footprintCells('house',x,z,0);
+    if(cells.some(t=>t.type==='rock')&&sim.placeBuilding('house',x,z,0,false))site=sim.buildings.at(-1);
+  }
+  let strikes=0,aligned=true;
+  for(let i=0;site&&i<4000&&site.progress<1;i++){
+    sim.stepWorld(.05);
+    const v=site.workers.find(w=>w.state==='clearingSite'),o=site.obstacles[site.obstacleIndex];
+    if(!v||o.kind!=='rock')continue;
+    strikes++;
+    aligned &&= sim.workTool(v)==='pick' && Math.abs(Math.hypot(v.x-o.t.wx,v.z-o.t.wz)-1)<.006;
+  }
+  check('T3 rock crew uses a pick from the adjacent tile and finishes construction',
+    strikes>0 && aligned && site.progress===1 && site.clearedStone===site.obstacles.filter(o=>o.kind==='rock').length);
+}
+
+{
+  const sim=boot();simCount++;
+  const slots=['wood','food','stone'].flatMap(k=>Array.from({length:32},(_,i)=>JSON.stringify(sim.pileSlot(k,i))));
+  check('Stockpile has 96 distinct slots',new Set(slots).size===96);
+  sim.workOptions.move=true;sim.workOptions.grid=false;sim.save();
+  const restored=boot();simCount++;restored.savedRaw=sim.savedRaw;restored.load();
+  check('Work and pile options persist independently',restored.workOptions.move&&!restored.workOptions.grid);
+  let mover;
+  for(let i=0;i<600&&!mover;i++){
+    sim.stepWorld(.05);
+    mover=sim.villagers.find(v=>v.state==='toWork'&&v.path.at(-1)?.resumeWork>0);
+  }
+  sim.workOptions.move=false;
+  const stop=mover?.path.at(-1);
+  sim.fast(1);
+  check('Switching off mid-shift preserves farm work and destination',mover?.state==='working'&&
+    mover.wait>=stop.resumeWork&&Math.hypot(mover.x-stop.x,mover.z-stop.z)<.006);
+  sim.fast(20);
+  check('Farm still delivers with hidden stockpile',sim.deliveries.food>0);
+  sim.workOptions.move=true;
+  sim.placeBuilding('house',...firstSpot(sim,'house'),0,true);
+  const b=sim.buildings.at(-1),stations=new Set();
+  for(let i=0;i<4000&&b.progress<1;i++){
+    sim.stepWorld(.05);
+    for(const w of b.workers)if(w.state==='building')stations.add([Math.floor(w.x),Math.floor(w.z)].join());
+  }
+  check('Builders change stations and finish construction',b.progress===1&&stations.size>=2,{stations:stations.size});
 }
 
 // ---- T4 demolish / pause / staff ------------------------------------------------------------------------
@@ -423,6 +645,65 @@ function scriptedRun() {
     }
     check('T6.2 scripted 3-year run matches golden.json (deterministic)', diffs.length === 0, diffs.length ? diffs : run.golden);
   }
+}
+
+{
+  const sim=boot(); simCount++;
+  const farm=sim.buildings.find(b=>b.type==='farm');
+  for(let i=0;i<400&&!farm.workers.some(v=>v.state==='return');i++)sim.stepWorld(.05);
+  const before=sim.deliveries.food;
+  const cargo=farm.workers.filter(v=>v.state==='return').reduce((n,v)=>n+v.carryAmount,0);
+  sim.adjustStaff(farm,-2);
+  sim.fast(20);
+  check('Manual cuts preserve returning loads',cargo>0 && near(sim.deliveries.food-before,cargo,.001) && !farm.workers.length);
+}
+{
+  const sim=boot(); simCount++;
+  const farm=sim.buildings.find(b=>b.type==='farm');
+  sim.fast(5);
+  sim.p2.food.add('vegetable',240-sim.resources.food);
+  sim.toggleReserve();
+  const before=sim.deliveries.food;
+  sim.fast(35);
+  check('Reserve finishes ongoing harvest before releasing farmers',
+    sim.deliveries.food>before && farm.workers.length===0 && sim.jobLimit(farm)===0);
+  sim.p2.food.consume(sim.resources.food-190);
+  sim.fast(2);
+  sim.save(); sim.load();
+  const reloaded=sim.buildings.find(b=>b.type==='farm');
+  check('Reserve holds between thresholds across reload',sim.jobLimit(reloaded)===0 && sim.resources.autoFarm);
+  sim.p2.food.consume(sim.resources.food-160);
+  sim.fast(20);
+  check('Reserve refills both posts at low stock',reloaded.workers.length===2);
+  sim.p2.food.add('vegetable',100);
+  sim.fast(1);
+  sim.toggleReserve();
+  check('Disabling reserve restores manual staffing',sim.jobLimit(reloaded)===2);
+}
+{
+  const sim=boot(); simCount++;
+  sim.buildings.push({progress:0,materialsRequired:55});
+  sim.changeMill();
+  check('Mill respects committed wood',sim.resources.wood===72 && sim.resources.millReadyAt==null);
+}
+
+{
+  const sim=boot(); simCount++;
+  const farm=sim.buildings.find(b=>b.type==='farm');
+  sim.changeMill();
+  const paid=sim.resources.wood===52 && sim.resources.stone===20;
+  sim.fast(59);
+  const waiting=!sim.millActive();
+  sim.fast(40);
+  check('P0 mill reduces staffing after investment and consumes tools',paid && waiting && sim.millActive() && farm.workers.length===1 && sim.resources.tools<20 && sim.ledger.length===61);
+  sim.changeMill();sim.fast(5);
+  check('P0 manual farming restores second post',!sim.millActive() && farm.workers.length===2);
+  sim.spawnVillager();
+  const newcomer=sim.villagers.at(-1);
+  newcomer.readyAt=sim.gameTime+30;
+  const blocked=!sim.readyWorker(newcomer)&&!sim.assignIdle(newcomer);
+  sim.fast(31);
+  check('P0 settlement delays recruitment',blocked && sim.readyWorker(newcomer));
 }
 
 // ---- T7.1 villager instancing capacity guard (96 rendered slots, overflow simulated not rendered) --------
@@ -946,15 +1227,32 @@ function scriptedRun() {
   const sim = boot(); simCount++;
   const nearW = (a, b, eps = 0.15) => Math.abs(a - b) <= eps;
   const setFood = (ft) => { sim.resources.foodTypes = ft; sim.resources.food = Object.values(ft).reduce((s, v) => s + v, 0); };
+  // 关掉初始生产建筑：否则农田会在「断粮」断言窗口里继续交粮，把饥饿场景污染成温饱场景
+  sim.buildings.forEach(b => { if (['farm', 'lumber', 'woodcutter', 'gather'].includes(b.type)) b.active = false; });
   const bootHealth = sim.resources.health, bootHappiness = sim.resources.happiness;
-  // boot: variety 3/4 -> health target 40+45=85; spring + tools 20 -> happiness target 70+10+5=85
-  const bootOk = nearW(bootHealth, 85, 1e-9) && nearW(bootHappiness, 85, 1e-9);
-  // health follows food variety (>=1 in stock counts as a kind): 1 kind -> 55, 4 kinds -> 100; drift 4 pts/s
-  setFood({ grain: 50, vegetable: 0.2, protein: 0, fruit: 0 });
-  sim.fast(8, 0.05);
-  const hLow = sim.resources.health;
-  setFood({ grain: 50, vegetable: 10, protein: 10, fruit: 10 });
-  sim.fast(12, 0.05);
+  const bootCov = JSON.stringify(sim.resources.nutritionRate);
+  // P1 修订：健康目标 = clamp(40 + 60×人均营养满足率 − 断粮40, 0, 100)，满足率 = 4 品类覆盖（存量/(人口×0.5)，封顶1）的平均、按 τ=20 s EMA 平滑。
+  // boot: coverage [1,1,1,0] -> nutrition .75 -> health target 85; spring + tools 20 -> happiness 85
+  const bootOk = nearW(bootHealth, 85, 1e-9) && nearW(bootHappiness, 85, 1e-9)
+    && bootCov === '{"grain":1,"vegetable":1,"protein":1,"fruit":0}';
+  // 旧模型「每品类库存≥1 即 +15」已废除：1 份/类（共 4 份）只有 64，不再人人 100
+  const setFoodN = (ft) => { setFood(ft); sim.resources.nutritionRate = sim.p2.wellbeing.nutritionCoverage(); };
+  setFoodN({ grain: 50, vegetable: 0.2, protein: 0, fruit: 0 });
+  const tThin = sim.p2.wellbeing.targets();          // cov [1,.08,0,0] -> mean .27 -> 56.2
+  setFoodN({ grain: 1, vegetable: 1, protein: 1, fruit: 1 });
+  const tOne = sim.p2.wellbeing.targets();           // cov all .4 -> 64 (旧模型此处是 100)
+  setFoodN({ grain: 3, vegetable: 3, protein: 3, fruit: 3 });
+  const tFull = sim.p2.wellbeing.targets();          // cov all 1 -> 100
+  // EMA 平滑 + 断粮惩罚：满仓 → 清零后 fast(20)，满足率衰减 ~e^-1，健康目标 40+60·e^-1−40 ≈ 22.07
+  setFoodN({ grain: 0, vegetable: 0, protein: 0, fruit: 0 });
+  sim.resources.nutritionRate = { grain: 1, vegetable: 1, protein: 1, fruit: 1 };
+  sim.resources.health = 100;
+  sim.fast(20, 0.05);
+  const hStarve = sim.resources.health;
+  const fruitAtStarve = sim.resources.nutritionRate.fruit;   // EMA 未归零前捕获（后面会恢复）
+  // 恢复库存，让健康回升，后续幸福断言不受人口流失影响
+  setFoodN({ grain: 50, vegetable: 10, protein: 10, fruit: 10 });
+  sim.fast(20, 0.05);
   const hFull = sim.resources.health;
   // happiness follows warmth / tools / recent raid breach
   sim.seasonIndex = 3; sim.seasonTime = 0; sim.resources.firewood = 0; sim.resources.tools = 20;
@@ -989,19 +1287,106 @@ function scriptedRun() {
   };
   sim.seasonIndex = 1; sim.seasonTime = 0; sim.resources.firewood = 30; sim.resources.tools = 20; sim.resources.lastBreachAt = -1e9;
   sim.resources.happiness = 85;
+  sim.buildings.forEach(b => { if (b.type === 'farm') b.active = true; });   // 摸鱼段需要农田在岗
   const stintNormal = measureWorkStint();
   sim.seasonIndex = 3; sim.seasonTime = 0; sim.resources.firewood = 0; sim.resources.tools = 0; sim.resources.lastBreachAt = sim.gameTime;
   sim.resources.happiness = 10;                     // fixed point: target 70-25-15-20=10 (<30)
   const stintMopey = measureWorkStint();
-  const boundsOk = [bootHealth, bootHappiness, hLow, hFull, pCold, pWarm, pNoTools, pBreach, pAfterWindow].every(v => Number.isFinite(v) && v >= 0 && v <= 100);
-  check('T9.4 health/happiness stay 0-100 and drift toward food-variety / warmth / tools / recent-breach targets; happiness<30 lengthens work 6 s -> 9 s',
+  const boundsOk = [bootHealth, bootHappiness, hStarve, hFull, pCold, pWarm, pNoTools, pBreach, pAfterWindow].every(v => Number.isFinite(v) && v >= 0 && v <= 100);
+  check('T9.4 health follows per-capita nutrition coverage (smoothed EMA, famine -40) while happiness follows warmth / tools / breach; happiness<30 lengthens work 6 s -> 9 s',
     bootOk && boundsOk
-    && nearW(hLow, 55, 0.05) && nearW(hFull, 100, 0.05)
+    && nearW(tThin.nutrition, 0.27, 1e-9) && nearW(tThin.health, 56.2, 0.02)
+    && nearW(tOne.nutrition, 0.4, 1e-9) && nearW(tOne.health, 64, 0.02) && !tOne.starving
+    && nearW(tFull.health, 100, 0.02) && tFull.variety === 4
+    && nearW(hStarve, 40 + 60 * Math.exp(-1) - 40, 0.35) && fruitAtStarve < 0.5
+    && nearW(hFull, 100, 0.05)
     && nearW(pCold, 50, 0.2) && nearW(pWarm, 85, 0.2) && nearW(pNoTools, 65, 0.2) && nearW(pBreach, 45, 0.2) && nearW(pAfterWindow, 65, 0.2)
     && nearW(stintNormal, 6, 0.15) && nearW(stintMopey, 9, 0.15),
-    { bootHealth, bootHappiness, hLow: +hLow.toFixed(2), hFull: +hFull.toFixed(2),
+    { bootHealth, bootHappiness, bootCov, thin: tThin.health, one: tOne.health, full: tFull.health, hStarve: +hStarve.toFixed(2), hFull: +hFull.toFixed(2),
       pCold: +pCold.toFixed(2), pWarm: +pWarm.toFixed(2), pNoTools: +pNoTools.toFixed(2), pBreach: +pBreach.toFixed(2), pAfterWindow: +pAfterWindow.toFixed(2),
       stintNormal, stintMopey });
+}
+
+// ---- T10.1 tool coverage multiplier: η = 0.65 + 0.35·min(1, tools/posts); posts exclude the blacksmith itself; cap = max(30, posts) ----
+{
+  const sim = boot(); simCount++;
+  sim.buildings.forEach(b => { b.active = false; });
+  for (const t of sim.grid) if (t.type !== 'water') t.owned = true;
+  const spot = firstSpot(sim, 'farm');
+  const placed = !!spot && sim.placeBuilding('farm', spot[0], spot[1], 0, true);
+  const farm = sim.buildings[sim.buildings.length - 1];
+  let ticks = 0;
+  while (placed && farm.progress < 1 && ticks < 8000) { sim.stepWorld(0.05); ticks++; }
+  sim.resources.tools = 20; const mFull = sim.p2.yieldMult(null, null);   // 20 >= posts 2 -> 1
+  sim.resources.tools = 1;  const mHalf = sim.p2.yieldMult(null, null);   // 0.65 + 0.35*0.5
+  sim.resources.tools = 0;  const mNone = sim.p2.yieldMult(null, null);   // 0.65, no cliff between 0 and 1
+  sim.resources.tools = 2;  const mEdge = sim.p2.yieldMult(null, null);   // posts covered -> 1
+  const capSmall = sim.p2.tools.cap(), postsSmall = sim.p2.tools.posts();
+  // 岗位规模扩展：把农田岗位容量提到 40（+ 黑匠自身不计入），工具上限必须跟着岗位走
+  sim.buildingDefs.blacksmith.jobs = 5;
+  const bsSpot = firstSpot(sim, 'blacksmith');
+  sim.placeBuilding('blacksmith', bsSpot[0], bsSpot[1], 0, true);
+  const bs = sim.buildings[sim.buildings.length - 1];
+  let ticks2 = 0;
+  while (bs.progress < 1 && ticks2 < 8000) { sim.stepWorld(0.05); ticks2++; }
+  sim.buildingDefs.farm.jobs = 40; farm.staffLimit = 40;
+  const postsBig = sim.p2.tools.posts();                                  // 40 farm + 0 blacksmith
+  const capBig = sim.p2.tools.cap();
+  sim.resources.tools = 20;
+  const mBig = sim.p2.yieldMult(null, null);                              // 0.65 + 0.35*0.5
+  check('T10.1 tool efficiency is continuous in tools/posts (0.65..1, no 0-vs-1 cliff), blacksmith posts do not demand tools, tool cap scales past the old 30 wall',
+    placed && farm.progress >= 1 && bs.progress >= 1
+    && postsSmall === 2 && near(mFull, 1) && near(mHalf, 0.825) && near(mNone, 0.65) && near(mEdge, 1)
+    && capSmall === 30 && postsBig === 40 && capBig === 40 && near(mBig, 0.825),
+    { postsSmall, mFull, mHalf, mNone, mEdge, capSmall, postsBig, capBig, mBig });
+}
+
+// ---- T10.2 offline progression removed: reloading an old save must not move resources, seasons or population ----
+{
+  const sim = boot(); simCount++;
+  sim.fast(120, 0.05);
+  sim.save();
+  const raw = JSON.parse(sim.savedRaw);
+  raw.savedAt = Date.now() - 2 * 3600 * 1000;          // pretend 2 h away (old code would settle up to 30 min here)
+  sim.savedRaw = JSON.stringify(raw);
+  const before = { food: sim.resources.food, year: sim.year, season: sim.seasonIndex, pop: sim.villagers.length, tools: sim.resources.tools, firewood: sim.resources.firewood };
+  sim.load();
+  const after = { food: sim.resources.food, year: sim.year, season: sim.seasonIndex, pop: sim.villagers.length, tools: sim.resources.tools, firewood: sim.resources.firewood };
+  check('T10.2 a 2-hour-old save reloads byte-identical world state: no offline food, no season/year advance, no tool or firewood wear',
+    before.food === after.food && before.year === after.year && before.season === after.season
+    && before.pop === after.pop && before.tools === after.tools && before.firewood === after.firewood,
+    { before, after });
+}
+
+// ---- T10.3 health feeds the population loop: growth needs health >= 50; famine (<= 25) sheds one villager / 40 s ----
+{
+  const sim = boot(); simCount++;
+  // 断粮测试必须隔离生产：关掉初始农田/伐木/采集，否则农田交粮会一直把库存抬回安全线
+  sim.buildings.forEach(b => { if (['farm', 'lumber', 'woodcutter', 'gather'].includes(b.type)) b.active = false; });
+  for (const t of sim.grid) if (t.type !== 'water') t.owned = true;
+  const hs = firstSpot(sim, 'house');
+  sim.placeBuilding('house', hs[0], hs[1], 0, true);
+  const house = sim.buildings[sim.buildings.length - 1];
+  let ticks = 0;
+  while (house.progress < 1 && ticks < 8000) { sim.stepWorld(0.05); ticks++; }
+  const capOk = sim.popCap() === 8 && sim.villagers.length === 5;
+  // 健康 30（<50）：库存充足也不涨人
+  sim.resources.foodTypes = { grain: 60, vegetable: 0, protein: 0, fruit: 0 }; sim.resources.food = 60;
+  sim.resources.nutritionRate = sim.p2.wellbeing.nutritionCoverage();
+  sim.resources.health = 30; sim.popTimer = 0;
+  sim.fast(8, 0.05);
+  const gatedPop = sim.villagers.length;               // health climbs 30 -> ~55, crosses 50 only near the end; popTimer still >= 5 -> nobody arrives
+  sim.fast(15, 0.05);
+  const grewPop = sim.villagers.length;                // healthy + food 30 -> one arrival (consumes 10)
+  const foodAfterGrowth = sim.resources.food;
+  // 断粮：健康跌向 0，跌破 25 后每 40 s 走一人
+  sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 0, fruit: 0 }; sim.resources.food = 0;
+  sim.fast(60, 0.05);
+  const dropPop = sim.villagers.length;
+  check('T10.3 growth is gated by health (>=50) and sustained famine sheds villagers (~1 per 40 s) while never emptying the village',
+    capOk && gatedPop === 5 && grewPop === 6 && foodAfterGrowth <= 50.5 && foodAfterGrowth >= 40
+    && dropPop === 5 && sim.resources.health <= 30,
+    { capOk, gatedPop, grewPop, foodAfterGrowth: +foodAfterGrowth.toFixed(2), dropPop, health: +sim.resources.health.toFixed(2) });
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------

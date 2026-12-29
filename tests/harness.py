@@ -203,17 +203,59 @@ def find_chrome():
             return str(hits[-1])
     return None
 
+import platform
+
+_BASE_GL_ARGS = ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-gpu-sandbox"]
+# Windows/x86 CI 一直走 angle+swiftshader；aarch64 proot（手机 Ubuntu）上该后端配合页面的
+# backdrop-filter 会导致 WebGL 创建失败（复现见 _GL_PROBE），所以按平台排序并逐个探测回退。
+_LAUNCH_CANDIDATES = [
+    ["--use-gl=angle", "--use-angle=swiftshader"] + _BASE_GL_ARGS,
+    ["--use-gl=angle", "--use-angle=swiftshader-webgl"] + _BASE_GL_ARGS,
+    ["--disable-gpu", "--disable-gpu-sandbox"],
+]
+if platform.system() == "Linux" and platform.machine().lower() in ("aarch64", "arm64"):
+    _LAUNCH_CANDIDATES[0], _LAUNCH_CANDIDATES[1] = _LAUNCH_CANDIDATES[1], _LAUNCH_CANDIDATES[0]
+
+# A bare canvas getContext("webgl2") can succeed while a page that composites a
+# backdrop-filter panel still fails to create its GL context (observed on ARM
+# Android proot + ANGLE swiftshader). Probe with the same shape as the game HUD.
+_GL_PROBE = ("<style>#g{position:fixed;inset:0}.p{background:rgba(14,27,34,.91);"
+             "backdrop-filter:blur(12px);position:absolute;top:8px;left:8px}</style>"
+             "<div id='g'></div><div class='p'>x</div>")
+
+def _gl_probe_ok(browser):
+    try:
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        page.set_content(_GL_PROBE)
+        ok = page.evaluate("""() => {
+          const c = document.createElement('canvas'); c.width = 1280; c.height = 800;
+          document.getElementById('g').appendChild(c);
+          return !!c.getContext('webgl2', {alpha:false, antialias:true, powerPreference:'high-performance'});
+        }""")
+        page.close()
+        return bool(ok)
+    except Exception:
+        return False
+
 def launch(pw, width=1280, height=800):
     acquire_browser_lock()
     exe = find_chrome()
-    try:
-        browser = pw.chromium.launch(headless=True, executable_path=exe, args=[
-            "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-            "--ignore-gpu-blocklist", "--disable-gpu-sandbox",
-        ])
-    except Exception:
+    browser = None
+    tried = []
+    for args in _LAUNCH_CANDIDATES:
+        try:
+            b = pw.chromium.launch(headless=True, executable_path=exe, args=args)
+        except Exception as e:
+            tried.append(f"{args[-2] if len(args) > 2 else args[0]}: launch error {e}")
+            continue
+        if _gl_probe_ok(b):
+            browser = b
+            break
+        tried.append(f"{args[1] if len(args) > 1 else args[0]}: no WebGL context")
+        b.close()
+    if browser is None:
         release_browser_lock()
-        raise
+        raise RuntimeError("headless Chromium 无法提供 WebGL 上下文；尝试: " + " | ".join(tried))
     browser.on("disconnected", lambda *_: release_browser_lock())   # also releases when py stops without close()
     ctx = browser.new_context(viewport={"width": width, "height": height})
     return browser, ctx

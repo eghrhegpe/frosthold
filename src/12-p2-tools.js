@@ -1,12 +1,14 @@
 // ===== P2-2.1：铁矿石与工具（矿场 / 铁匠铺） =====
 // 数据契约：
 //   resources.ore        初始 0，下限 0，无上限
-//   resources.tools      初始 20，范围 0..P2_TOOLS_CAP(30)
+//   resources.tools      初始 20，范围 0..p2ToolCap()（下限 30，随需工具岗位数增长）
 //   resources.toolWear   内部损耗计数 0..39，每 40 个生产周期扣 1 件工具
 //   deliveries.ore / deliveries.tools  初始 0，只增不减
 // 矿场：贴岩石露头（圆心半径 2.0 内至少 1 块 rock）才能建；岗位与开工时也要求岩石仍在，否则退岗提示。
-// 铁匠铺：6 s 周期消耗 2 ore + 1 wood 产出 1 tool（tools 上限 30，条件不足原地等下一 tick，不吃 0.65 折扣）。
-// 工具倍率：tools>0 时全部生产岗 ×1；tools=0 时 ×0.65（只乘产出，不减免输入）。
+// 铁匠铺：6 s 周期消耗 2 ore + 1 wood 产出 1 tool（库存上限为 max(30, 需工具岗位数)），条件不足原地等下一 tick，不吃工具折扣。
+// 工具倍率（2026-12-29 P1 修订）：按工具对生产岗位的覆盖率连续计算
+//   η = 0.65 + 0.35 × min(1, tools / 需工具岗位数)（只乘产出，不减免输入）；
+//   岗位数 = 已完工、未关闭、会调用 yieldMult 的岗位格数（排除铁匠铺；无此类岗位时 η=1）。
 // 本卡不新增任何 rnd() 调用，不改变既有随机序列。
 
 const P2_TOOLS_CAP=30;
@@ -30,6 +32,26 @@ Object.assign(buildingDefs,{
 
 function p2MineHasRock(x,z){return grid.some(t=>t&&t.type==='rock'&&Math.hypot(t.wx-x,t.wz-z)<=P2_MINE_ROCK_RADIUS)}
 p2.placeRules.mine=(x,z,rot,cells)=>p2MineHasRock(x,z);
+
+// 需工具的岗位格数：已完工且未关闭的生产建筑（铁匠铺自身不消耗工具，排除）。
+function p2ToolPosts(){
+  let n=0;
+  for(const b of buildings){
+    if(!b||b.progress<1||b.active===false)continue;
+    if(!p2.isJobType(b.type)||b.type==='blacksmith')continue;
+    n+=Math.min(buildingDefs[b.type].jobs??0,b.staffLimit??buildingDefs[b.type].jobs??0);
+  }
+  return n;
+}
+// 工具仓储上限：至少 30，且能覆盖当前全部需工具岗位；岗位增加时上限同步增长。
+function p2ToolCap(){return Math.max(P2_TOOLS_CAP,p2ToolPosts())}
+function p2ToolMult(){
+  const posts=p2ToolPosts();
+  if(posts<=0)return 1;
+  const ratio=Math.min(1,Math.max(0,(resources.tools||0))/posts);
+  return P2_NO_TOOL_MULT+(1-P2_NO_TOOL_MULT)*ratio;
+}
+p2.tools={posts:p2ToolPosts,cap:p2ToolCap,mult:p2ToolMult};
 
 // ── 建筑体块 ────────────────────────────────────────────────────────────────────────
 p2.meshes.mine=(g,{box,roofMesh,wood,roof,mats})=>{
@@ -77,7 +99,7 @@ p2.jobs.mine={
 p2.jobs.blacksmith={
   canAssign(b,v){return true},
   work(v,b){
-    if(!(resources.ore>=P2_BLACKSMITH_ORE_COST&&resources.wood>=P2_BLACKSMITH_WOOD_COST&&resources.tools<P2_TOOLS_CAP))return false;
+    if(!(resources.ore>=P2_BLACKSMITH_ORE_COST&&resources.wood>=P2_BLACKSMITH_WOOD_COST&&resources.tools<p2ToolCap()))return false;
     resources.ore-=P2_BLACKSMITH_ORE_COST;
     resources.wood-=P2_BLACKSMITH_WOOD_COST;
     v.carry='tool';
@@ -102,14 +124,15 @@ p2.deliver.ore=(v)=>{
 };
 p2.deliver.tool=(v)=>{
   const amt=v.carryAmount||1;
-  const gain=Math.min(amt,Math.max(0,P2_TOOLS_CAP-(resources.tools||0)));
-  resources.tools=Math.min(P2_TOOLS_CAP,(resources.tools||0)+gain);
+  const cap=p2ToolCap();
+  const gain=Math.min(amt,Math.max(0,cap-(resources.tools||0)));
+  resources.tools=Math.min(cap,(resources.tools||0)+gain);
   deliveries.tools=(deliveries.tools||0)+gain;
   p2.finishReturn(v);
 };
 
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
-p2.yieldMult=(v,b)=>resources.tools>0?1:P2_NO_TOOL_MULT;
+p2.yieldMult=(v,b)=>p2ToolMult();
 p2.afterCycle=(v,b)=>{
   if(resources.tools>0){
     resources.toolWear=(resources.toolWear||0)+1;
@@ -128,7 +151,7 @@ p2.pages.newBuild.push(['blacksmith','铁匠铺','25 木材 + 10 石料','把铁
 p2.pages.productionTypes.push('mine','blacksmith');
 p2.pages.productionDesc.mine='靠近岩石露头开采铁矿石：每 6 秒产出 1 铁矿石并运回堆场（岩石被采尽后停工）';
 p2.pages.productionDesc.blacksmith='每 6 秒消耗 2 铁矿石 + 1 木材锻造 1 工具并运回堆场（工具上限 30，不受无工具减产影响）';
-p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(resources.ore||0)} / 工具 ${Math.floor(resources.tools||0)}/${P2_TOOLS_CAP}`);
+p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(resources.ore||0)} / 工具 ${Math.floor(resources.tools||0)}/${p2ToolCap()}`);
 
 // ── 读档回填 / 迁移 ─────────────────────────────────────────────────────────────────
 p2.afterLoad.push(()=>{
@@ -138,7 +161,7 @@ p2.afterLoad.push(()=>{
   if(deliveries.ore==null||!Number.isFinite(deliveries.ore))deliveries.ore=0;
   if(deliveries.tools==null||!Number.isFinite(deliveries.tools))deliveries.tools=0;
   resources.ore=Math.max(0,resources.ore);
-  resources.tools=clamp(resources.tools,0,P2_TOOLS_CAP);
+  resources.tools=clamp(resources.tools,0,p2ToolCap());
   resources.toolWear=clamp(Math.floor(resources.toolWear),0,P2_TOOL_WEAR_LIMIT-1);
   deliveries.ore=Math.max(0,deliveries.ore);
   deliveries.tools=Math.max(0,deliveries.tools);

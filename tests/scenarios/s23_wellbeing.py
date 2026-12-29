@@ -1,7 +1,7 @@
 """S23: health & happiness (slice 2.3, src/15-p2-wellbeing.js) — overview statGrid cards, low-mood label, persistence & legacy backfill.
 
 Locks slice 2.3:
-  S23.1 fresh boot overview statGrid shows 健康 card (85 · 食物品类 3/4) and 幸福 card (85 · 正常（工作间隔 6 秒）),
+  S23.1 fresh boot overview statGrid shows 健康 card (85 · 营养 75%) and 幸福 card (85 · 正常（工作间隔 6 秒）),
         and keeps the original four statCards
   S23.2 winter + firewood 0 + tools 0 + recent breach -> target 10: after fast(2) the two cards show 幸福 10 摸鱼中（工作间隔 9 秒）
   S23.3 save + reload preserves resources.health / happiness / lastBreachAt
@@ -47,7 +47,7 @@ def scenario(pw, url):
     orig_labels = [c[1] for c in cards if not c[1].startswith(("健康", "幸福"))]
     check("S23.1 fresh boot overview statGrid shows 健康 85 (食物品类 3/4) and 幸福 85 (正常 工作间隔 6 秒) beside the original four cards",
           len(cards) == 6 and health_card is not None and happy_card is not None
-          and health_card == [str(boot["healthRounded"]), "健康 · 食物品类 3/4"]
+          and health_card == [str(boot["healthRounded"]), "健康 · 营养 75%"]
           and happy_card == [str(boot["happinessRounded"]), "幸福 · 正常（工作间隔 6 秒）"]
           and abs(boot["health"] - 85) < 0.001 and abs(boot["happiness"] - 85) < 0.001
           and len(orig_labels) == 4
@@ -74,7 +74,7 @@ def scenario(pw, url):
           low["happinessRounded"] == 10 and abs(low["happiness"] - 10) < 0.05
           and happy_low == ["10", "幸福 · 摸鱼中（工作间隔 9 秒）"]
           and health_low is not None and health_low[0] == str(low["healthRounded"])
-          and health_low[1].startswith("健康 · 食物品类 "),
+          and health_low[1].startswith("健康 · 营养 "),
           {"low": low, "happyCard": happy_low, "healthCard": health_low, "cards": cards_low})
 
     # ---- S23.3 save + reload preserves health / happiness / lastBreachAt (saved values are a fixed point, so no drift) ----
@@ -82,7 +82,7 @@ def scenario(pw, url):
       const F = window.__frost;
       F.seasonIndex = 1; F.seasonTime = 0; F.resources.firewood = 30; F.resources.tools = 20;
       F.resources.foodTypes = {grain: 50, vegetable: 0.2, protein: 0, fruit: 0}; F.resources.food = 50.2;
-      F.resources.health = 55; F.resources.happiness = 65; F.resources.lastBreachAt = 777.5;   // targets: 55 (1 kind) / 65 (summer, tools, breach)
+      F.resources.health = 56.2; F.resources.happiness = 65; F.resources.lastBreachAt = 777.5;   // targets: 56.2 (per-capita coverage [1,.08,0,0] -> mean .27) / 65 (summer, tools, breach)
       F.save();
       const raw = JSON.parse(localStorage.getItem('frosthold-three-save'));
       raw.savedAt = Date.now() + 100000;          // away = 0: no offline settlement drift
@@ -96,7 +96,7 @@ def scenario(pw, url):
     }""")
     print("  reloaded:", kept)
     check("S23.3 save + reload preserves resources.health / happiness / lastBreachAt",
-          abs(kept["health"] - 55) <= 0.2 and abs(kept["happiness"] - 65) <= 0.2
+          abs(kept["health"] - 56.2) <= 0.2 and abs(kept["happiness"] - 65) <= 0.2
           and abs(kept["lastBreachAt"] - 777.5) < 1e-9,
           kept)
     page2.close()
@@ -105,7 +105,7 @@ def scenario(pw, url):
     page.evaluate(r"""() => {
       const F = window.__frost;
       F.seasonIndex = 1; F.seasonTime = 0; F.resources.firewood = 30; F.resources.tools = 20;   // calm state: 85/85 is a fixed point
-      F.resources.foodTypes = {grain: 36, vegetable: 30, protein: 20, fruit: 0}; F.resources.food = 86;   // 3 kinds -> health target 85
+      F.resources.foodTypes = {grain: 36, vegetable: 30, protein: 20, fruit: 0}; F.resources.food = 86;   // per-capita coverage 3/4 -> health target 85
       F.resources.health = 85; F.resources.happiness = 85;
       F.save();
       const raw = JSON.parse(localStorage.getItem('frosthold-three-save'));
@@ -121,7 +121,7 @@ def scenario(pw, url):
     }""")
     cards_back = _cards(page3)
     print("  legacy backfill:", back, "cards:", cards_back)
-    back_cards_ok = any(c[1] == "健康 · 食物品类 3/4" for c in cards_back) and any(c[1] == "幸福 · 正常（工作间隔 6 秒）" for c in cards_back)
+    back_cards_ok = any(c[1] == "健康 · 营养 75%" for c in cards_back) and any(c[1] == "幸福 · 正常（工作间隔 6 秒）" for c in cards_back)
     check("S23.4 legacy save missing health/happiness/lastBreachAt backfills 85 / 85 / -1e9 and renders 正常 cards",
           abs(back["health"] - 85) <= 1.5 and abs(back["happiness"] - 85) <= 1.5
           and isinstance(back["lastBreachAt"], (int, float)) and back["lastBreachAt"] < -1e6

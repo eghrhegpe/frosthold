@@ -263,21 +263,30 @@ def scenario_persistence(pw, url):
     b.close(); ctx.close()
 
 def scenario_offline(pw, url):
-    print("\n=== S7 offline progression ===")
+    print("\n=== S7 offline progression (P1 fix: offline gains are disabled) ===")
     b, ctx = launch(pw)
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => window.__frost.fast(20)")
-    res0 = page.evaluate("() => { const F = window.__frost; F.save(); const d = JSON.parse(localStorage.getItem('frosthold-three-save')); d.savedAt = Date.now() - 3600 * 1000; localStorage.setItem('frosthold-three-save', JSON.stringify(d)); return F.resources.food; }")
+    # the old settlement granted (2 farm slots x .225) x 1800s ~ +810 food (clamped to cap, i.e. a jump of 100+);
+    # with offline progression removed, the only movement in the reloaded page is the <=1 s of live sim before
+    # the first evaluate -> a few units of consumption at most. Delta < 50 separates the two regimes cleanly.
+    snap0 = page.evaluate("() => { const F = window.__frost; F.save(); return {food: F.resources.food, year: F.year, season: F.seasonIndex, pop: F.villagers.length}; }")
+    page.evaluate("() => { const d = JSON.parse(localStorage.getItem('frosthold-three-save')); d.savedAt = Date.now() - 3600 * 1000; localStorage.setItem('frosthold-three-save', JSON.stringify(d)); }")
     page2, errs2, logs2 = open_game(ctx, url)
-    res1 = page2.evaluate("() => ({food: window.__frost.resources.food, cap: window.__frost.foodCap()})")
-    print(f"  food {res0:.1f} -> {res1['food']:.1f} after 1h offline (cap {res1['cap']})")
-    check("S7.1 1h offline gain is bounded by the food storage cap", res1["food"] - res0 <= res1["cap"] - res0 + 0.01 and res1["food"] - res0 <= 200, f"gain={res1['food'] - res0:.1f}")
-    # 8h offline should give the same bounded result as 1h (cap + 30min offline cap)
+    page2.evaluate("() => { window.__frost.gameSpeed = 0 }")
+    snap1 = page2.evaluate("() => { const F = window.__frost; return {food: F.resources.food, year: F.year, season: F.seasonIndex, pop: F.villagers.length}; }")
+    print("  1h offline:", snap0, "->", snap1)
+    check("S7.1 1h offline grants no offline settlement: food delta < 50 (old model jumped to the storage cap) and season/year/pop are untouched",
+          abs(snap1["food"] - snap0["food"]) < 50 and snap1["year"] == snap0["year"]
+          and snap1["season"] == snap0["season"] and snap1["pop"] == snap0["pop"], {"saved": snap0, "reloaded": snap1})
     page2.evaluate("() => { const F = window.__frost; F.save(); const d = JSON.parse(localStorage.getItem('frosthold-three-save')); d.savedAt = Date.now() - 8 * 3600 * 1000; localStorage.setItem('frosthold-three-save', JSON.stringify(d)); }")
     page3, errs3, logs3 = open_game(ctx, url)
-    res2 = page3.evaluate("() => ({food: window.__frost.resources.food, cap: window.__frost.foodCap()})")
-    print(f"  8h offline -> food {res2['food']:.1f} (cap {res2['cap']})")
-    check("S7.2 8h offline does not inflate stock (bounded)", res2["food"] <= res2["cap"] + 0.01, res2)
+    page3.evaluate("() => { window.__frost.gameSpeed = 0 }")
+    snap2 = page3.evaluate("() => { const F = window.__frost; return {food: F.resources.food, year: F.year, season: F.seasonIndex}; }")
+    print("  8h offline ->", snap2)
+    check("S7.2 8h offline also leaves the world frozen (savedAt kept for diagnostics only)",
+          abs(snap2["food"] - snap0["food"]) < 50 and snap2["year"] == snap0["year"] and snap2["season"] == snap0["season"], {"reloaded": snap2})
+    check("S7.3 no page errors across offline reloads", len(errs) == 0 and len(errs2) == 0 and len(errs3) == 0, (errs + errs2 + errs3)[:3])
     b.close(); ctx.close()
 
 WAIT_RAID = r"""(secs) => {

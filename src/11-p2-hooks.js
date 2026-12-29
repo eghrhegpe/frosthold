@@ -24,7 +24,8 @@
 //      v.state==='return' 且 v.carry 命中该键时，优先于内置的 food/wood/firewood/stone 处理。
 //      记账后调用 p2.finishReturn(v)（共享层在其后还会再调一次，幂等）；额外携带字段（如 v.carryLeather）自行清零。
 // p2.finishReturn(v)   清空 v.carry/v.carryAmount、隐藏 v.cargo、从岗位名册移除并回到 idle。
-// p2.yieldMult(v,b)    生产周期产量倍率。默认 (v,b)=>1。2.1 覆盖为：resources.tools>0 ? 1 : 0.65。
+// p2.yieldMult(v,b)    生产周期产量倍率。默认 (v,b)=>1。2.1 覆盖为按工具覆盖率连续计算：
+//      0.65 + 0.35 × min(1, tools / 需工具岗位数)（无此类岗位时为 1）。
 //      内置 farm/lumber/woodcutter/gather 与新增工种都从这里取倍率（输入消耗不打折，只乘产出）。
 // p2.afterCycle(v,b)   每个完成的生产周期后的副作用，默认空函数。2.1 覆盖为工具损耗。
 //      内置 4 种只在真正产出并返程时调用；p2.jobs 注册的工种在 work 返回 true 时由共享层调用。
@@ -42,7 +43,7 @@
 //      另维护 resources.foodTypes={grain,vegetable,protein,fruit}，每次操作后 sum(foodTypes)===resources.food。
 //      默认实现只加减 resources.food 总量、忽略 kind。
 // 已接线的调用点：45 返程食物、50 日常耗粮/新居民 10/狼袭 12、30 扩张 15 与拆除后钳制、10 建筑食物成本、
-//      60 离线结算（正收益 add('grain',…) / 负收益 consume）。
+//      （60 的离线结算已于 2026-12-29 移除，读档不再补发任何食物。）
 //
 // ── 在 70-pages.js / 30-bootstrap-input.js 生效的钩子 ────────────────────────────────
 // p2.addBuildButton(type,label)   在 #buildbar 的「↻ 旋转」前插入 <button data-build="type">label</button>；

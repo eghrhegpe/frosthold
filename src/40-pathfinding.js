@@ -1,5 +1,5 @@
-// Grid A*: pathfinding is computed only when a villager receives a new destination.
-function walkable(x,z){if(x<0||z<0||x>=SIZE||z>=SIZE)return false;const t=grid[z*SIZE+x];return !!t&&t.type!=='water'&&t.type!=='rock'&&!t.build}
+// Grid A* for point-to-point trips.
+function walkable(x,z){if(x<0||z<0||x>=SIZE||z>=SIZE)return false;const t=grid[z*SIZE+x];return !!t&&t.type!=='water'&&t.type!=='rock'&&(!t.build||buildingLane(t))}
 function nearestWalkableCell(cx,cz,maxRadius=7){
  const sx=clamp(cx,0,SIZE-1),sz=clamp(cz,0,SIZE-1);
  if(walkable(sx,sz))return {x:sx,z:sz};
@@ -29,35 +29,104 @@ function findPath(sx,sz,tx,tz){
 // Multi-target Dijkstra: search once for the nearest reachable work tile.
 // The previous implementation ran a full A* separately for every perimeter tile;
 // several idle villagers doing that every simulation tick could stall the whole page.
-function reachableApproach(v,candidates){
+function reachableApproach(v,candidates,site=null){
+ // Only the clearing crew can cross its own unfinished footprint.
+ function passable(x,z){
+  if(walkable(x,z))return true;
+  if(!site||x<0||z<0||x>=SIZE||z>=SIZE)return false;
+  const t=grid[z*SIZE+x];
+  return t.build===site&&t.type!=='rock'&&t.type!=='water';
+ }
  const goals=new Map();
- for(const p of candidates){const gx=Math.floor(p.x+HALF),gz=Math.floor(p.z+HALF);if(!walkable(gx,gz))continue;const t=grid[gz*SIZE+gx];if(t)goals.set(gz*SIZE+gx,t)}
+ for(const p of candidates){const gx=Math.floor(p.x+HALF),gz=Math.floor(p.z+HALF);if(!passable(gx,gz))continue;const t=grid[gz*SIZE+gx];if(t)goals.set(gz*SIZE+gx,t)}
  if(!goals.size)return null;
  const rawX=clamp(Math.floor(v.x+HALF),0,SIZE-1),rawZ=clamp(Math.floor(v.z+HALF),0,SIZE-1);
- const start=nearestWalkableCell(rawX,rawZ);if(!start)return null;
+ const start=site&&passable(rawX,rawZ)?{x:rawX,z:rawZ}:nearestWalkableCell(rawX,rawZ);if(!start)return null;
  const key=(x,z)=>z*SIZE+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=[{x:start.x,z:start.z,g:0}],closed=new Set();
  while(open.length){open.sort((a,b)=>a.g-b.g);const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
   if(goals.has(nk)){const path=[{x:n.x-HALF+.5,z:n.z-HALF+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF+.5,z:cur.z-HALF+.5})}path.reverse();const t=goals.get(nk);return {x:t.wx,z:t.wz,path,pathCost:dist.get(nk)}}
-  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!walkable(x,z)||closed.has(k))continue;const ng=n.g+(grid[k]?.road?.82:1);if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!passable(x,z)||closed.has(k))continue;const ng=n.g+(grid[k]?.road?.82:1);if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
  }
  return null;
 }
-function siteApproach(b,v){
- const def=buildingDefs[b.type],w=(b.rot%2?def.d:def.w)/2,d=(b.rot%2?def.w:def.d)/2;
- // Try rings outward from the footprint and stop at the first ring that has a reachable cell.
- // (Collecting every ring 0..5 into one goal set let a villager "work" at their own far-away tile, e.g. the stockpile.)
- for(let r=0;r<=5;r++){const spanX=Math.ceil(w)+r+1,spanZ=Math.ceil(d)+r+1,candidates=[];
-  for(let dx=-spanX;dx<=spanX;dx++)for(let dz=-spanZ;dz<=spanZ;dz++)if(Math.abs(dx)===spanX||Math.abs(dz)===spanZ){const gx=Math.floor(b.x+HALF)+dx,gz=Math.floor(b.z+HALF)+dz;if(gx<0||gz<0||gx>=SIZE||gz>=SIZE)continue;const t=grid[gz*SIZE+gx];if(t)candidates.push({x:t.wx,z:t.wz})}
-  const ap=reachableApproach(v,candidates);if(ap)return ap;
+// Reservations live only as long as the trip or work state.
+function workSpots(v){
+ const spots=[];
+ for(const w of villagers){
+  if(w===v)continue;
+  if(['working','building','clearingSite','workingRock'].includes(w.state))spots.push(w);
+  else if(['toWork','toBuild','toRock','toSite'].includes(w.state)&&w.path?.length)spots.push(w.path.at(-1));
  }
- return null;
+ return spots;
 }
-function buildingApproach(b,v){return siteApproach(b,v)}
+function freeStation(spots,x,z){
+ return spots.every(p=>(p.x-x)**2+(p.z-z)**2>=.55**2);
+}
+// Offset intermediate waypoints only. Keep the real work and delivery endpoints.
+function walkingLane(path){
+ for(let i=1;i<path.length-1;i++){
+  const p=path[i],next=path[i+1];
+  const dx=next.x-p.x,dz=next.z-p.z;
+  if(Math.abs(dx)+Math.abs(dz)!==1)continue;
+  p.x+=dz*.21;p.z-=dx*.21;
+ }
+ return path;
+}
+function siteApproach(b,v,exit=false){
+ const candidates=[],spots=workSpots(v);
+ for(const t of footprintCells(b.type,b.x,b.z,b.rot)){
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const x=t.x+dx,z=t.z+dz;
+   if(grid[z*SIZE+x]?.build!==b&&walkable(x,z)&&freeStation(spots,t.wx+dx,t.wz+dz))candidates.push({x:t.wx+dx,z:t.wz+dz});
+  }
+ }
+ return reachableApproach(v,candidates,exit?b:null);
+}
+function buildingApproach(b,v){
+ if(b.type!=='farm')return siteApproach(b,v);
+ // Remain in the accessible tile, .20 outside the plot. Reserve the actual stop.
+ const spots=workSpots(v),stations=new Map();
+ for(const t of footprintCells(b.type,b.x,b.z,b.rot)){
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   if(grid[(t.z+dz)*SIZE+t.x+dx]?.build===b||!walkable(t.x+dx,t.z+dz))continue;
+   const stop={x:t.wx+.7*dx,z:t.wz+.7*dz};
+   if(freeStation(spots,stop.x,stop.z))
+    stations.set((t.z+dz)*SIZE+t.x+dx,{x:t.wx+dx,z:t.wz+dz,stop});
+  }
+ }
+ const ap=reachableApproach(v,stations.values());
+ if(!ap)return null;
+ const stop=stations.get(Math.floor(ap.z+HALF)*SIZE+Math.floor(ap.x+HALF)).stop;
+ ap.path.push(stop);
+ return {...ap,...stop};
+}
 function stockpileApproach(v){
- const candidates=[];for(let z=0;z<SIZE;z++)for(let x=0;x<SIZE;x++){const t=grid[z*SIZE+x];if(t&&Math.hypot(t.wx-1.8,t.wz-1.8)<=2.8)candidates.push({x:t.wx,z:t.wz})}
- return reachableApproach(v,candidates);
+ const spots=workSpots(v);
+ for(const w of villagers){
+  if(w!==v&&['return','toSupply'].includes(w.state)&&w.path?.length)spots.push(w.path.at(-1));
+ }
+ const candidates=[];
+ for(const t of grid){
+  const d=Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z);
+  if(d<=1.65&&d>=.85&&freeStation(spots,t.wx,t.wz))candidates.push({x:t.wx,z:t.wz});
+ }
+ const free=reachableApproach(v,candidates);
+ if(free)return free;
+ // In a packed village allow a shared stop instead of starving construction.
+ return reachableApproach(v,grid.filter(t=>Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z)<=1.65)
+  .map(t=>({x:t.wx,z:t.wz})));
 }
-function sendVillager(v,x,z,state,job=null){
- const path=findPath(v.x,v.z,x,z);if(!path.length){v.job=null;v.state='idle';v.path=[];v.retryAt=gameTime+2;if(job?.workers)job.workers=job.workers.filter(w=>w!==v);if(job?.deliveryWorkers)job.deliveryWorkers=job.deliveryWorkers.filter(w=>w!==v);return false}
- v.job=job;v.state=state;v.path=path;v.pathIndex=0;v.tx=path[0].x;v.tz=path[0].z;return true;
+function sendVillager(v,x,z,state,job=null,route=null){
+ v.wandering=false;
+ v.routeRetryAt=0;
+ if(state==='return'&&!route){
+  route=stockpileApproach(v)?.path;
+  // A sealed depot must not consume cargo or count as a successful delivery.
+  if(!route){
+   v.job=job;v.state=state;v.path=[];v.routeRetryAt=gameTime+1;
+   return true;
+  }
+ }
+ const path=route||findPath(v.x,v.z,x,z);if(!path.length){v.job=null;v.state='idle';v.path=[];v.retryAt=gameTime+2;if(job?.workers)job.workers=job.workers.filter(w=>w!==v);if(job?.deliveryWorkers)job.deliveryWorkers=job.deliveryWorkers.filter(w=>w!==v);return false}
+ v.job=job;v.state=state;v.path=walkingLane(path);v.pathIndex=0;v.tx=path[0].x;v.tz=path[0].z;return true;
 }
