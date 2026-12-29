@@ -28,7 +28,11 @@ function storageRoom(store,except){
  const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-grainStock(store);
  // Leave a two-batch buffer at the central depot for edible deliveries.
  const buffer=first30&&!store&&except?.kind==='rawGrain'?12:0;
- return Math.max(0,Math.min(free-buffer-reservedFood(store,except),foodCap()-resources.food-reservedFood(undefined,except)));
+ // Keep one mill batch of headroom free of raw grain so milling can always
+ // deliver its edible output into storage and let consumption drain it.
+ const rawSlack=except?.kind==='rawGrain'?12:0;
+ const globalRoom=foodCap()-resources.food-totalGrain()-millGrainTotal()-reservedFood(undefined,except)-rawSlack;
+ return Math.max(0,Math.min(free-buffer-reservedFood(store,except),globalRoom));
 }
 function refreshHUD(){syncStockpile();
  if((selected?.type==='granary'||selected?.type==='barn')&&selected.progress===1){

@@ -1,5 +1,13 @@
 // Each batch has one owner at most. Only arrival at the depot credits inventory.
 const groundLots=[],dropMeshes={};
+// Grain inside mills or in transit to them still occupies storage capacity; a mill
+// buffer is not extra storage. Counting it leaves room for the mill's food output.
+function millGrainTotal(){
+ let total=0;
+ for(const b of buildings)if(b.type==='mill')total+=b.millGrain||0;
+ for(const l of groundLots)if(l.mill)total+=l.amount||0;
+ return total;
+}
 function dropShape(kind){
  return kind==='wood'||kind==='firewood'?'wood':kind==='food'||kind==='hunter'||kind==='rawGrain'?'food':'stone';
 }
@@ -162,6 +170,9 @@ function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false){
  if(kind==='hunter')l.foodKind='protein';
  groundLots.push(l);
  if(clearing){clearDropFootprint(true);return}
+ // A drop point can land on a building/field tile that later became unwalkable;
+ // relocate it before anyone tries (and fails) to path to the lot.
+ clearDropFootprint();
  syncDrops();
  if(keepWorker)return;
  releaseVillager(v);

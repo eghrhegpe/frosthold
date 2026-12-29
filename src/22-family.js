@@ -238,16 +238,52 @@ function familyAssignDorms() {
     familyCreatePair(pair.husband, pair.wife, { type: 'dorm', b: dorm });
   }
 }
+function familyNextChildSex() {
+  // Keep the next generation balanced: count minors and unpaired adults by sex.
+  let males = 0, females = 0;
+  for (const v of villagers) {
+    if (!v || (v.sex !== 'M' && v.sex !== 'F')) continue;
+    const minor = typeof peopleIsMinor === 'function' ? peopleIsMinor(v) : v.ageStage === 'child';
+    if (!minor && Number.isInteger(v.familyId)) continue;
+    if (v.sex === 'M') males++; else females++;
+  }
+  return males <= females ? 'M' : 'F';
+}
+function familyGrowChildren(st) {
+  // 家庭成长继承：16 岁成年即退出父母家庭，成为可配对成人；搬入新居后父母可再生育。
+  for (const family of st.families) {
+    if (!Array.isArray(family.children) || !family.children.length) continue;
+    const keep = [];
+    for (const index of family.children) {
+      const v = villagers[index];
+      if (!v) continue;
+      const adult = typeof peopleIsAdult === 'function' ? peopleIsAdult(v) : v.ageStage === 'adult';
+      if (!adult) { keep.push(index); continue; }
+      v.familyId = null;
+      v.spouseIndex = null;
+      v.childOf = null;
+      const p = familyProfileOf(v);
+      p.familyId = null;
+      p.spouseIndex = null;
+      p.childOf = null;
+      if (typeof peopleAgeStage === 'function' && Number.isFinite(v.age)) v.ageStage = peopleAgeStage(v);
+      if (typeof message === 'function') message('孩子长大成人，开始组建自己的家庭。');
+    }
+    family.children = keep;
+  }
+}
 function familyBirth(family, house) {
   if (family.children.length >= FAMILY_MAX_CHILDREN) return false;
   if ((house.occupants || 0) >= FAMILY_HOUSE_CAP) return false;
   if ((resources.food ?? 0) < FAMILY_FOOD_MIN) return false;
+  const childSex = familyNextChildSex();
   p2.food.consume(10, 'growth');
   familySpawnContext = {
     familyId: family.id,
     houseKey: houseKey(house),
     childOf: family.id,
     ageStage: 'child',
+    sex: childSex,
   };
   const child = spawnVillager();
   familySpawnContext = null;
@@ -258,7 +294,7 @@ function familyBirth(family, house) {
   child.age = 0;
   if (typeof peopleInitAge === 'function') peopleInitAge(child, childIndex, { child: true });
   child.ageStage = 'child';
-  child.sex = family.children.length % 2 === 0 ? 'F' : 'M';
+  child.sex = childSex;
   child.familyId = family.id;
   child.childOf = family.id;
   child.spouseIndex = null;
@@ -329,18 +365,42 @@ function familyGrowthReason() {
     return { code: 'housing', text: '民居已满或没有空置民居：每户仅容纳 2 名成人和 1 名儿童，宿舍不能生育。' };
   }
   if (!familyFindPair() && !familyHasBirthInProgress()) {
+    if (familyVacantHouse()) return { code: 'settler', text: '空民居正在等待新家庭迁入。' };
     return { code: 'pair', text: '缺少可配对的成年男女，或所有家庭都已达到实验中的儿童上限。' };
   }
   return { code: 'ready', text: '' };
 }
+let familySettlerTimer = 20;
+function familyAdmitHousehold(dt) {
+  const house = familyVacantHouse();
+  if (!house) { familySettlerTimer = Math.max(familySettlerTimer, 8); return false; }
+  familySettlerTimer -= dt;
+  if (familySettlerTimer > 0) return false;
+  const husband = spawnVillager(), hi = villagers.length - 1;
+  const wife = spawnVillager(), wi = villagers.length - 1;
+  releaseHome(husband);
+  releaseHome(wife);
+  husband.sex = 'M'; wife.sex = 'F';
+  const hp = familyProfileOf(husband), wp = familyProfileOf(wife);
+  hp.sex = 'M'; hp.familyId = null; hp.spouseIndex = null; hp.childOf = null;
+  wp.sex = 'F'; wp.familyId = null; wp.spouseIndex = null; wp.childOf = null;
+  familyCreatePair({ v: husband, i: hi }, { v: wife, i: wi }, { type: 'house', b: house });
+  p2.food.consume(10, 'growth');
+  familySettlerTimer = 20;
+  if (typeof message === 'function') message('一户新家庭迁入聚落。');
+  return true;
+}
 function familyGrowthTick(dt) {
   if (!familyEnabled() || (typeof lesson !== 'undefined' && lesson)) return;
   familyEnsureProfiles();
+  const st = familyState();
+  if (st) familyGrowChildren(st);
   const conditions = familyGrowthConditions();
   if (!conditions.allowed) return;
   familyMoveWaitingDormFamilies();
   familyAssignNewHouseholds();
   familyAssignDorms();
+  familyAdmitHousehold(dt);
   familyAdvanceHouseholds(dt);
   familySerialize();
 }
@@ -625,7 +685,7 @@ spawnVillager = function familySpawnVillager() {
   if (ctx && ctx.ageStage === 'child') {
     if (typeof peopleInitAge === 'function') peopleInitAge(v, villagers.length - 1, { child: true });
     v.ageStage = 'child';
-    v.sex = v.sex === 'M' || v.sex === 'F' ? v.sex : (ctx.childOf != null ? 'F' : 'M');
+    v.sex = ctx.sex === 'M' || ctx.sex === 'F' ? ctx.sex : (v.sex === 'M' || v.sex === 'F' ? v.sex : (ctx.childOf != null ? 'F' : 'M'));
     v.familyId = ctx.familyId ?? null;
     v.childOf = ctx.childOf ?? null;
     v.spouseIndex = null;

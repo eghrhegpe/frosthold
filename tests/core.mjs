@@ -1882,6 +1882,25 @@ function scriptedRun() {
     { capOk, gatedPop, grewPop, foodAfterGrowth: +foodAfterGrowth.toFixed(2), dropPop, health: +sim.resources.health.toFixed(2) });
 }
 
+// ---- T10.4 grain storage reserves mill-output slack and counts mill input against capacity ----
+{
+  const sim = boot(); simCount++;
+  const cap = sim.foodCap();
+  sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 0, fruit: 0 };
+  sim.resources.food = 0;
+  sim.resources.rawGrain = cap - 24;
+  const rawRoomNoMill = sim.storageRoom(null, { kind: 'rawGrain' });   // 24 free - 12 slack
+  const foodRoomNoMill = sim.storageRoom(null, { kind: 'food', foodKind: 'grain' });
+  const mill = { type: 'mill', millGrain: 12 };
+  sim.buildings.push(mill);
+  const rawRoom = sim.storageRoom(null, { kind: 'rawGrain' });         // 0 left: mill occupies 12 + slack 12
+  const foodRoom = sim.storageRoom(null, { kind: 'food', foodKind: 'grain' }); // 12 for mill output
+  sim.buildings.pop();
+  check('T10.4 raw-grain storage keeps one mill batch free and counts mill input, so a full harvest cannot deadlock milling',
+    cap === 270 && near(rawRoomNoMill, 12) && near(foodRoomNoMill, 24) && near(rawRoom, 0) && near(foodRoom, 12),
+    { cap, rawRoomNoMill, foodRoomNoMill, rawRoom, foodRoom });
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);

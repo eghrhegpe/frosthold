@@ -257,25 +257,20 @@ function schoolRestoreState(){
   }
 }
 
-// ---- 教育产量倍率包装（仅启用时安装；工具岗位/磨损排除由 12-p2-tools 共享名单负责）----
-let _schoolYieldBase=null,_schoolHooksInstalled=false;
+// ---- 教育产量因子（由 12-p2-tools 的 p2.yieldMult 显式乘入；不再替换函数）----
+function schoolYieldFactor(v){
+  return peopleEnabled()&&v&&v.educated?SCHOOL_EDUCATED_MULT:1;
+}
+let _schoolHooksInstalled=false;
 function schoolInstallHooks(){
   if(_schoolHooksInstalled)return;
   _schoolHooksInstalled=true;
   schoolInstallSpawnWrap();
-  _schoolYieldBase=p2.yieldMult;
-  p2.yieldMult=function(v,b){
-    const m=_schoolYieldBase(v,b);
-    if(peopleEnabled()&&v&&v.educated)return m*SCHOOL_EDUCATED_MULT;
-    return m;
-  };
 }
 function schoolUninstallHooks(){
   if(!_schoolHooksInstalled)return;
   _schoolHooksInstalled=false;
   schoolUninstallSpawnWrap();
-  if(_schoolYieldBase)p2.yieldMult=_schoolYieldBase;
-  _schoolYieldBase=null;
 }
 
 // ---- UI 注册（仅启用时；关闭时建造页/生产管理/总览/建造条均无学校）----

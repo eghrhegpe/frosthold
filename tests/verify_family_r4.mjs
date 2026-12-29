@@ -352,5 +352,46 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
     { h1: h1.occupants, h2: h2.occupants, occupied: s.totalOccupied(), beds: s.totalBeds(), pop: s.villagers.length });
 }
 
+// 7. R7 家庭自然增长：成年子女退出父母家庭并可配对入住新屋；空民居吸引新家庭迁入。
+{
+  const s = boot();
+  s.p2.peopleEnable();
+  sustain(s);
+  s.placeComplete('house');
+  s.placeComplete('house');
+  s.fast(45);
+  const fams = s.p2.family.families();
+  const kids = fams.flatMap(f => f.children).map(i => s.villagers[i]);
+  check('R7.1 第一代两户各 1 童且性别平衡',
+    fams.length === 2 && kids.length === 2 && new Set(kids.map(v => v.sex)).size === 2,
+    { families: fams.length, sexes: kids.map(v => v.sex) });
+  for (const v of kids) v.age = 5759.99;
+  s.fast(1);
+  check('R7.2 16 岁成年即退出父母家庭，成为可配对成人',
+    s.p2.family.families().every(f => f.children.length === 0) &&
+    kids.every(v => v.ageStage === 'adult' && v.familyId === null && v.childOf === null),
+    kids.map(v => ({ ageStage: v.ageStage, familyId: v.familyId, childOf: v.childOf })));
+  const h3 = s.placeComplete('house');
+  s.fast(8);
+  const f3 = familyAt(s, h3);
+  check('R7.3 成年子女可配对入住新民居',
+    s.p2.family.families().length === 3 && !!f3 && h3.occupants === 2,
+    { families: s.p2.family.families().length, f3: !!f3, occupants: h3.occupants });
+}
+{
+  const s = boot();
+  s.p2.peopleEnable();
+  sustain(s);
+  const h1 = s.placeComplete('house');
+  const h2 = s.placeComplete('house');
+  const h3 = s.placeComplete('house');
+  s.fast(45);
+  const f3 = familyAt(s, h3);
+  check('R7.4 空民居吸引新家庭迁入（3 户 10 人）',
+    s.p2.family.families().length === 3 && !!f3 && f3.children.length === 1 &&
+    h3.occupants === 3 && s.villagers.length === 10,
+    { families: s.p2.family.families().length, f3: !!f3, h3: h3.occupants, pop: s.villagers.length });
+}
+
 console.log(`\nR4 family verification: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

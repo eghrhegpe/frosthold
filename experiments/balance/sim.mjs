@@ -52,7 +52,7 @@ function stub(){
 }
 export function rng(s){return ()=>((s=(Math.imul(1664525,s)+1013904223)>>>0)/4294967296)}
 const hook = [
-  'globalThis.sim={stepWorld,seedBuild,placeBuilding,canPlace,footprintCells,rebuildPlots,spawnVillager,',
+  'globalThis.sim={stepWorld,seedBuild,placeBuilding,canPlace,footprintCells,rebuildPlots,spawnVillager,gatherForestOk,',
   'get buildings(){return buildings},get villagers(){return villagers},resources,groundLots,deliveries,p2,',
   'get season(){return seasonIndex},get time(){return gameTime},get seed(){return seed},set seed(n){seed=n},',
   'set haul(n){haulTarget=n},set builders(n){builderTarget=n},set pop(n){popTimer=n},set raid(n){raidTimer=n},',

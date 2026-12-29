@@ -89,13 +89,10 @@ p2.jobs[MARKET_JOB_TYPE]={
   work(v){if(v)v.wait=0;return true},
 };
 
-// ── 产出加成：仅被在岗市集覆盖的居民 +5%。默认无市集时包装前后严格相等。 ──
-const _r4BaseYieldMult=p2.yieldMult;
-p2.yieldMult=function(v,b){
-  const base=_r4BaseYieldMult(v,b);
-  if(isMarketCovered(v))return base*(1+MARKET_YIELD_BONUS);
-  return base;
-};
+// ── 产出加成：仅被在岗市集覆盖的居民 +5%；由 12-p2-tools 的 p2.yieldMult 显式乘入。 ──
+function marketYieldFactor(v){
+  return isMarketCovered(v)?1+MARKET_YIELD_BONUS:1;
+}
 
 // ── UI：建造条按钮 / 建造页新行 / 生产与人员页白名单 / 总览追加行（不新增 statCard） ──
 p2.addBuildButton('barn','📦 仓库 · 30木10石');

@@ -113,7 +113,14 @@ p2.jobs.blacksmith={
 
 
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
-p2.yieldMult=(v,b)=>p2ToolMult();
+// 显式乘算：工具 × 教育 × 市集 × 霜害；各领域函数未启用时返回 1，不再互相包装/恢复。
+p2.yieldMult=function(v,b){
+  let mult=p2ToolMult();
+  if(typeof schoolYieldFactor==='function')mult*=schoolYieldFactor(v);
+  if(typeof marketYieldFactor==='function')mult*=marketYieldFactor(v);
+  if(typeof frostYieldFactor==='function')mult*=frostYieldFactor(v,b);
+  return mult;
+};
 p2.afterCycle=(v,b)=>{
   if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
   if(resources.tools>0){
