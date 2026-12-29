@@ -18,7 +18,10 @@ const P2_LEDGER_CAUSE_LABELS={
   daily:'日常消耗',growth:'新居民口粮',raid:'狼群破门',season_change:'季节切换',
   winter_no_firewood:'冬季断柴',health_low:'健康过低',wolf:'狼群破门',threshold:'跌破警戒线'
 };
-const P2_LEDGER_COST_NAMES={leather:'皮革',tools:'工具'};
+const P2_LEDGER_COST_NAMES={
+  leather:'皮革',tools:'工具',wood:'木材',stone:'石料',food:'口粮',firewood:'木柴',
+  clothes:'衣物',ore:'铁矿石',grain:'谷物'
+};
 // 每个事件类型的展示契约：label 为账本标题；detail(ev, ctx) 返回该行的可变明细。
 // 19-almanac.js 的早霜/旅商文案也集中在这里，避免生产者只补 label、明细仍为空。
 const P2_LEDGER_TYPES={
@@ -34,9 +37,16 @@ const P2_LEDGER_TYPES={
   // 措辞避开实时横幅独有短语（如「畦作物仍在地里」），因为入冬后横幅摘除、账本历史行仍在，
   // s25.2c 会断言横幅文案已消失。
   frost_warning:{label:'早霜预警',detail:ev=>`秋末 ${ev.amount??0} 畦作物待收（约剩 ${ev.secondsLeft??0} 秒）`},
-  merchant_offer:{label:'行商来访',detail:ev=>`${ev.amount??0} 项换货待决`},
-  merchant_trade:{label:'行商换货',detail:ev=>`${p2LedgerCostName(ev.costKey)} -${ev.cost??0} · 口粮 +${ev.amount??0}`},
-  merchant_decline:{label:'婉拒行商',detail:()=>'婉拒行商，本季不再提示'}
+  merchant_offer:{label:'行商来访',detail:ev=>ev.station?`贸易站商队带来 ${ev.amount??0} 项报价`:`${ev.amount??0} 项换货待决`},
+  merchant_trade:{label:'行商换货',detail:ev=>{
+    const costName=p2LedgerCostName(ev.costKey);
+    const gainName=ev.gainKey?p2LedgerCostName(ev.gainKey):'口粮';
+    const gain=ev.gain??ev.amount??0;
+    const batches=Number(ev.batches)>1?`（${ev.batches} 批）`:'';
+    if(ev.gainKey&&ev.gainKey!=='food')return `${costName} -${ev.cost??0} · ${gainName} +${gain}${batches}`;
+    return `${costName} -${ev.cost??0} · 口粮 +${gain}${batches}`;
+  }},
+  merchant_decline:{label:'婉拒行商',detail:ev=>ev.station?'商队离开贸易站':'婉拒行商，本季不再提示'}
 };
 // 兼容旧全局名；新代码使用 p2.ledgerTypes / p2.ledgerTypeLabel。注册新类型时同步维护此映射。
 const P2_LEDGER_LABELS={};

@@ -55,6 +55,8 @@ function almanacPushLedger(type,cause,extra){
 // 本文件只负责产生结构化事件字段（amount/secondsLeft/costKey/cost）与实时公告文案。
 
 function almanacMakeMerchantOffer(){
+  // R5 贸易站营业时，商队周期由 23-trade.js 的贸易站会话承接；默认无贸易站时本分支不触发。
+  if(typeof p2TradeStationOpen==='function' && p2TradeStationOpen()) return null;
   const options=[];
   if((resources.leather||0)>=ALMANAC_LEATHER_COST){
     options.push({kind:'leather_food', costKey:'leather', cost:ALMANAC_LEATHER_COST, food:ALMANAC_LEATHER_FOOD,
@@ -110,11 +112,12 @@ function almanacOptionAffordable(opt){
 function almanacLineHtml(){
   const w=almanacActiveWarning();
   const o=resources.almanac && resources.almanac.offer;
+  const stationOpen=typeof p2TradeStationOpen==='function' && p2TradeStationOpen();
   let html='';
   if(w){
     html+=`早霜预警 · 还有约 ${w.left} 秒入冬，${w.crops} 畦作物仍在地里，抢收可避免霜冻损失。`;
   }
-  if(o){
+  if(o && !stationOpen){
     const buttons=o.options.map((opt,i)=>{
       const ok=almanacOptionAffordable(opt);
       return `<button type="button" data-almanac-action="trade" data-almanac-opt="${i}"${ok?'':' disabled'}>${opt.label}</button>`;
@@ -136,7 +139,9 @@ const almanacLineFn=function(){ return almanacLineHtml(); };
 function almanacSyncLine(){
   if(!p2.pages || !Array.isArray(p2.pages.overviewLines)) return;
   const idx=p2.pages.overviewLines.indexOf(almanacLineFn);
-  const active=!!(almanacActiveWarning() || (resources.almanac && resources.almanac.offer));
+  const stationOpen=typeof p2TradeStationOpen==='function' && p2TradeStationOpen();
+  const hasLegacyOffer=!!(resources.almanac && resources.almanac.offer) && !stationOpen;
+  const active=!!(almanacActiveWarning() || hasLegacyOffer);
   if(active && idx<0) p2.pages.overviewLines.unshift(almanacLineFn);
   if(!active && idx>=0) p2.pages.overviewLines.splice(idx,1);
 }
