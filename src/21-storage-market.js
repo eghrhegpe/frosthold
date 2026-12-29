@@ -135,10 +135,10 @@ p2.pages.productionDesc[MARKET_JOB_TYPE]='市集小贩在岗时，半径 8 格�
 
 p2.pages.overviewLines.push(function(){
   const c=marketCoverage();
-  let line=`仓储与市集 · 仓库 ${barns().length} · 市集 ${c.markets} · 覆盖居民 ${c.covered}/${c.total}`;
-  // 仅在确有营养分发加成时追加后缀；默认无市集/无工人/无食物时行文本与 R4 完全一致。
+  let line=`<span class="overview-ledger">仓储与市集 · 仓库 ${barns().length} · 市集 ${c.markets} · 覆盖居民 ${c.covered}/${c.total}`;
   const extra=marketNutritionExtra();
   if(extra>0)line+=` · 营养分发 +${(extra*100).toFixed(1)}%`;
+  line+='</span>';
   return line;
 });
 
