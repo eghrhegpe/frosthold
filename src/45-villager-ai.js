@@ -235,6 +235,7 @@ function assignIdle(v){
  if(!readyWorker(v))return false;
  // R4 3.1：学龄儿童不接建设/搬运/生产等任何 idle 派工（实验开关关闭时 schoolIsChild 恒 false）。
  if(typeof p2!=='undefined'&&p2.schoolIsChild&&p2.schoolIsChild(v))return false;
+ if(p2.familyExperiment&&v.ageStage==='child')return false;
  if(lesson&&gameTime<lesson.helpUntil&&!villagers.some(w=>w.lot?.foodKind)){
   if(offerPickup(v,false,true)||offerMillSupply(v))return true;
   if(assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill')))return true;
