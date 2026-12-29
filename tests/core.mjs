@@ -118,6 +118,30 @@ function boot(randomSeed) {
   return sandbox.__sim;
 }
 
+if (args.includes('--farm30')) {
+  for (const water of [false,true]) {
+    const s=boot(12345);
+    // Isolate two reserved farmers supporting five mouths, without raids or construction.
+    s.raidTimer=9999;
+    s.toggleReserve();
+    for(const v of s.villagers.slice(2)) v.readyAt=2000;
+    if(water) s.seedBuild('mill',...firstSpot(s,'mill'));
+    let dry=0;
+    for(let y=1;y<=5;y++){
+      const start=s.deliveries.food;
+      for(let i=0;i<7200;i++){
+        s.stepWorld(.05);
+        if(s.resources.food<=0)dry+=.05;
+      }
+      const delivered=s.deliveries.food-start;
+      console.log({water,year:y,delivered,storedGrain:s.totalGrain(),food:s.resources.food.toFixed(1),dry});
+      if(!(delivered>0 && dry===0 && s.villagers.filter(v=>v.farmPost).length===2))
+        throw new Error('Reserved farmers failed to feed the village');
+    }
+  }
+  process.exit(0);
+}
+
 if (args.includes('--economy')) {
   const { runEconomy } = await import('../experiments/economy-curve.mjs');
   const scenarios = runEconomy(boot, { growthOnly: args.includes('--growth-only') });

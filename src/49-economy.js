@@ -127,7 +127,7 @@ function economyPage(){
  <p class="pageSub">农田收获原粮。搬运工从库房送原粮到水磨，加工完成后再把口粮运入库。没有启用的水磨时，议事厅负责小批量手磨。</p>
  <div class="pageActions"><button data-mode="mill">选址建造水磨 · 20 木 8 石</button></div>
  <div class="pageSection">农田自动调度 · ${reserveStatus}</div>
- <p class="pageSub">连片农田每 5 格设 1 个农职（向上取整）。原班农工负责春播和收割，农闲时可以帮忙搬运。春播照常安排，粮仓满时收获留在地面待运。入秋最后 30 秒优先抢收，入冬仍在田里的作物会受霜损失。</p>
+ <p class="pageSub">连片农田每 5 格设 1 个农职（向上取整）。原班农工负责春播和收割，农闲时可以送料、磨粮和搬运。春播照常安排，粮仓满时收获留在地面待运。入秋最后 30 秒优先抢收，入冬仍在田里的作物会受霜损失。</p>
  <div class="pageActions">${pageButton(resources.autoFarm?'关闭固定农职':'启用固定农职','reserve')}</div>
  <div class="pageSection">库存趋势 · 近 ${Math.round(seconds)} 游戏秒</div>
  <p class="pageSub">交付只计运抵物资，净变包含建设、消耗和损失。曲线各自缩放。</p>${rows}`;

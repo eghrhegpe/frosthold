@@ -232,7 +232,10 @@ function assignIdle(v){
   v.farmPost??=claimFarmPost(v);
   if(v.farmPost){
    if(assignProduction(v,fieldGroup(v.farmPost)))return true;
-   return offerMillSupply(v)||offerPickup(v,false);
+   // Keep the field reservation while covering the rest of the grain chain.
+   if(offerMillSupply(v)||offerPickup(v,true))return true;
+   if(assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill')))return true;
+   return offerPickup(v,false);
   }
  }
  for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
