@@ -8,24 +8,35 @@ function spawnRaid(){const g=new THREE.Group(),fur=mats.fur;for(const off of [-.
 function clearRaid(){if(!raid)return;world.remove(raid.mesh);raid=null;shadowDirty=true;refreshAlert()}
 // Watch towers fire a visible tracer at any wolf pack within 9 tiles; damage is applied per simulation tick.
 function watchTowersFire(dt){if(!raid)return;let dps=0;for(const tw of buildings){if(tw.type!=='watch'||tw.progress<1||tw.active===false)continue;if(Math.hypot(tw.x-raid.x,tw.z-raid.z)>9)continue;dps+=3;if(!raid.nextBolt||gameTime>=raid.nextBolt){raid.nextBolt=gameTime+.45;const line=acquireBoltLine(tw.x,heightAt(tw.x,tw.z)+2.6,tw.z,raid.x,heightAt(raid.x,raid.z)+.45,raid.z);effects.push({line,ttl:.18})}}if(dps>0){raid.hp-=dps*dt;if(raid.hp<=0){clearRaid();message('哨塔击退了狼群，聚落安全了！')}}}
+function advanceSeason(){
+  seasonTime=0;
+  seasonIndex=(seasonIndex+1)%4;
+  if(seasonIndex===0)year++;
+  const lost=seasonIndex===3?frostFields():0;
+  if(lesson)lessonRollover(lost);
+  message(['春天来了，农田开始播种。','夏季到来，庄稼继续生长。','秋季到来，准备收割。',lost?`冬季降临，${lost} 畦未收作物遭霜冻损失。`:'冬季降临，食物消耗增加。'][seasonIndex]);
+ }
 function stepWorld(dt){
+ // The teaching ledger closes after the last 50 ms of the outgoing season.
+ // Keep the timing of existing free games, including their saved fractions.
+ if(lesson&&seasonTime+dt>90+1e-8){
+  const part=90-seasonTime;
+  stepWorld(part);stepWorld(dt-part);return;
+ }
  let remaining=dt;
  while(remaining>0){
   const part=Math.min(remaining,90-seasonTime);
   growFields(part);
   seasonTime+=part;
   remaining-=part;
-  if(seasonTime<90)break;
-  seasonTime=0;
-  seasonIndex=(seasonIndex+1)%4;
-  if(seasonIndex===0)year++;
-  const lost=seasonIndex===3?frostFields():0;
-  message(['春天来了，农田开始播种。','夏季到来，庄稼继续生长。','秋季到来，准备收割。',lost?`冬季降临，${lost} 畦未收作物遭霜冻损失。`:'冬季降临，食物消耗增加。'][seasonIndex]);
+  if(lesson||seasonTime<90)break;
+  advanceSeason();
  }
  gameTime+=dt;
  const winter=seasonIndex===3;
  p2.food.consume(villagers.length*dt*(winter?.035:.018));
  if(winter)resources.firewood=Math.max(0,resources.firewood-villagers.length*dt*.012);
+ if(lesson)lessonTick(dt,winter);
  p2.wellbeingStep(dt);
  for(const b of buildings)if(b.progress<1){
   updateBuildingConstructionVisual(b);
@@ -36,11 +47,13 @@ function stepWorld(dt){
  // Houses raise the population cap; settlers arrive only with spare housing, enough food AND enough public
  // health (health >= 50). Sustained poor health (<= 25) now costs one villager every 40 s — wellbeing feeds
  // back into population instead of being a decorative number.
- if(villagers.length<popCap()&&resources.food>=20&&p2.wellbeing.allowsGrowth()){popTimer-=dt;if(popTimer<=0){p2.food.consume(10);spawnVillager();villagers.at(-1).readyAt=gameTime+30;popTimer=20;message('新居民来到聚落定居，人口增加！')}}else if(popTimer<8)popTimer=8;
+ if(!lesson&&villagers.length<popCap()&&resources.food>=20&&p2.wellbeing.allowsGrowth()){popTimer-=dt;if(popTimer<=0){p2.food.consume(10);spawnVillager();villagers.at(-1).readyAt=gameTime+30;popTimer=20;message('新居民来到聚落定居，人口增加！')}}else if(popTimer<8)popTimer=8;
  p2.wellbeing.declineStep(dt);
- raidTimer-=dt;if(raidTimer<=0&&!raid){spawnRaid();raidTimer=190;message('警告：狼群自西侧逼近聚落！')}
+ if(!lesson)raidTimer-=dt;if(!lesson&&raidTimer<=0&&!raid){spawnRaid();raidTimer=190;message('警告：狼群自西侧逼近聚落！')}
  if(raid){watchTowersFire(dt);if(raid){const dx=0-raid.x,dz=0-raid.z,d=Math.hypot(dx,dz)||1;raid.x+=dx/d*dt*.35;raid.z+=dz/d*dt*.35;raid.mesh.position.set(raid.x,heightAt(raid.x,raid.z)+Math.abs(Math.sin(gameTime*9))*.04,raid.z);raid.mesh.rotation.y=Math.atan2(dx,dz);if(d<1.2){p2.food.consume(12);resources.lastBreachAt=gameTime;clearRaid();message('狼群冲破防线，抢走了 12 食物！')}}}
  for(let i=effects.length-1;i>=0;i--){const fx=effects[i];fx.ttl-=dt;fx.line.material.opacity=Math.max(0,fx.ttl/.18)*.9;if(fx.ttl<=0){releaseBoltLine(fx.line);effects.splice(i,1)}}
+ if(lesson&&seasonTime>=90-1e-8)advanceSeason();
+ if(lesson)lessonCheckStop();
  sampleEconomy();
  /* no DOM writes here: refreshHUD / refreshSeasonHud / refreshAlert run from the render loop at 10 Hz real time, so simulation cost stays independent of the number of viewers (and of fast-forward) */
 }

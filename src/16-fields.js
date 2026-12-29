@@ -130,7 +130,8 @@ function isField(b){return b?.type==='farm'||b?.type==='plot'}
 function fieldGroup(b){return b.region||[b]}
 function groupHead(b){return !b.region||b.region[0]===b}
 function groupWorkers(b){return b.region?b.region.flatMap(t=>t.workers):b.workers}
-function maxJobs(b){return b.region?Math.ceil(b.region.length/5):buildingDefs[b.type].jobs}
+function plotJobs(count){return Math.ceil(count/5)}
+function maxJobs(b){return b.region?plotJobs(b.region.length):buildingDefs[b.type].jobs}
 function farmCrew(b){
  const region=fieldGroup(b);
  return villagers.filter(v=>v.farmPost&&region.includes(v.farmPost));
@@ -159,6 +160,40 @@ function sharePlan(b){
   t.active=b.active;t.priority=b.priority;t.staffLimit=b.staffLimit;t.manual=b.manual;
  }
 }
+function connectedPlots(plots){
+ const remaining=new Map();
+ for(const b of plots)remaining.set(b.x+','+b.z,b);
+ const groups=[];
+ for(const [key,first] of remaining){
+  remaining.delete(key);
+  const group=[first];
+  for(const b of group){
+   for(const [x,z] of [[b.x+1,b.z],[b.x-1,b.z],[b.x,b.z+1],[b.x,b.z-1]]){
+    const k=x+','+z,t=remaining.get(k);
+    if(t){remaining.delete(k);group.push(t)}
+   }
+  }
+  groups.push(group);
+ }
+ return groups;
+}
+// Include blueprints in both the total and the capacity. Do not touch live posts or crops.
+function plotOutlook(cells){
+ const planned=buildings.filter(b=>b.type==='plot');
+ const added=cells.filter(c=>c.ok);
+ const groups=connectedPlots(planned.concat(added));
+ const capacity=groups.reduce((sum,g)=>sum+plotJobs(g.length),0);
+ const paused=groups.filter(g=>g.some(t=>t.active===false)).reduce((n,g)=>n+g.length,0);
+ const count=planned.length+added.length;
+ const crop=cropDefinitions.barley;
+ const springNeeded=(crop.maturity-90*(crop.growth[1]+crop.growth[2]))/crop.growth[0];
+ const sowLeft=seasonIndex===0?Math.max(0,90-seasonTime-springNeeded):0;
+ return {added:added.length,count,capacity,paused,groups:groups.length,yield:(count-paused)*crop.yield,sowLeft};
+}
+function plotOutlookText(f){
+ const timing=f.sowLeft>5?'约 '+Math.floor(f.sowLeft)+' 秒内要播完，还要留抢收时间':'新田按来春播种规划';
+ return '全村 '+f.count+' 格 · 至多 '+f.capacity+' 岗'+(f.paused?' · '+f.paused+' 格暂停':'')+' · 满收 '+f.yield+' 原粮。'+timing;
+}
 function rebuildPlots(){
  // Snapshot existing regional plans before graph changes:
  // merge = pause if any paused, strongest priority, manual posts add up;
@@ -170,21 +205,8 @@ function rebuildPlots(){
   oldSeen.add(b.region);
   oldGroups.push({members:new Set(b.region),active:b.active!==false,priority:b.priority||1,manual:!!b.manual,staffLimit:b.staffLimit??maxJobs(b)});
  }
- const remaining=new Map();
- for(const b of buildings)if(b.type==='plot'&&b.progress>=1)remaining.set(b.x+','+b.z,b);
- const groups=[];
- for(const [key,first] of remaining){
-  remaining.delete(key);
-  const group=[first];
-  for(const b of group){
-   for(const [x,z] of [[b.x+1,b.z],[b.x-1,b.z],[b.x,b.z+1],[b.x,b.z-1]]){
-    const k=x+','+z,t=remaining.get(k);
-    if(t){remaining.delete(k);group.push(t)}
-   }
-  }
-  for(const t of group)Object.defineProperty(t,'region',{value:group,configurable:true});
-  groups.push(group);
- }
+ const groups=connectedPlots(buildings.filter(b=>b.type==='plot'&&b.progress>=1));
+ for(const group of groups)for(const t of group)Object.defineProperty(t,'region',{value:group,configurable:true});
  const inherited=new Map(groups.map(g=>[g,[]]));
  for(const old of oldGroups){
   const parts=groups.filter(g=>g.some(t=>old.members.has(t)));

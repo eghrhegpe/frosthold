@@ -1,6 +1,7 @@
 // Minimal, fast "core" verification for frosthold-threejs.html — runs the REAL module script in Node.
 //
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
+//   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs --economy [--growth-only]
 //
 // How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
@@ -61,6 +62,10 @@ function makeStub() {
 
 const HOOK = `
 globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
+  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
+  lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWelcome,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
+  get paused(){return lessonPaused},get stop(){return lessonStopAt},
+  set routeSeed(v){seed=v},
   get resources(){return resources}, set resources(v){resources=v},
   get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
   get removedForest(){return removedForest}, get clearedRock(){return clearedRock}, get excavations(){return excavations},
@@ -70,7 +75,7 @@ globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, group
   get mode(){return mode}, get builderTarget(){return builderTarget}, set builderTarget(v){builderTarget=v},
   get selected(){return selected}, set haulTarget(v){haulTarget=v}, get haulTarget(){return haulTarget},
   get popTimer(){return popTimer}, set popTimer(v){popTimer=v}, get year(){return year}, set year(v){year=v},
-  get savedRaw(){return localStorage.getItem('frosthold-three-save')}, set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
+  get savedRaw(){return localStorage.getItem(saveSlot)}, set savedRaw(v){localStorage.setItem(saveSlot,v)},
   get p2(){return p2}, removeLastVillager,
   get buildingDefs(){return buildingDefs},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
@@ -82,7 +87,7 @@ globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, group
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
 };`;
 
-function boot(randomSeed) {
+function boot(randomSeed, tutorial=false) {
   const math = randomSeed == null ? Math : Object.create(Math);
   if (randomSeed != null) math.random = () => {
     randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0;
@@ -104,7 +109,7 @@ function boot(randomSeed) {
     addEventListener() {}, removeEventListener() {},
     matchMedia: () => ({matches:false,addEventListener(){}}),
     innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
-    location: { reload() {} },
+    location: { search:tutorial?'?first30':'',reload() {} },
     navigator: { userAgent: 'node' },
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear() },
     document,
@@ -116,6 +121,12 @@ function boot(randomSeed) {
   new vm.Script(gameSrc + '\n' + HOOK, { filename: 'frosthold-module.js' }).runInContext(sandbox);
   if (!sandbox.__sim) throw new Error('module did not expose __sim');
   return sandbox.__sim;
+}
+
+if (args.includes('--lesson30') || args.includes('--mill30') || args.includes('--first30')) {
+  const { run } = await import('../experiments/first-30.mjs');
+  await run(boot, args);
+  process.exit(0);
 }
 
 if (args.includes('--farm30')) {

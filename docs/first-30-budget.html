@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>霜林领地 · 五年预算试算</title>
+<style>
+body{margin:4vw auto;padding:0 5%;max-width:1060px;background:#10262b;color:#e6f1ea;font:16px/1.6 system-ui}small,p,label{color:#aec7c8}h1{margin:0}b,strong{color:#ffc779}select,button{background:#25464b;color:white;border:1px solid #537579;border-radius:6px;padding:8px;font:inherit}label{display:inline-grid;gap:4px;margin:0 14px 12px 0}button{cursor:pointer}section{background:#17343a;padding:16px;border-radius:10px;margin:12px 0}svg{width:100%}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:6px 10px;border-bottom:1px solid #315057}th{color:#b3cece}tr:nth-child(4n){background:#204249}.bad{color:#ff9583}div{overflow:auto}
+fieldset{border:1px solid #426267;border-radius:10px;margin:6px 0 16px;padding:10px 16px}legend{color:#f1d198}#years{display:flex;flex-wrap:wrap}#years label{min-width:70px}#years select{width:100%}#budgetDiff{display:block;margin-top:6px;color:#d0e8e3}button{margin:0 6px 6px 0}button:hover{background:#356468}.blocked{color:#ffc779}thead th:first-child,tbody td:first-child{position:sticky;left:0;background:#17343a}body{font-variant-numeric:tabular-nums}fieldset,form{min-width:0}svg{display:block}
+</style>
+<small>FROSTHOLD　/　首局设计工作区　　预算模型</small><h1>五年预算试算</h1>
+<p><a href="first-30-minutes.html" style="color:#f1d198">回到实测对照</a>　按季估算，缺口跨季累计。先给五个夏末分配名额，再比较照单接人和预留秋粮两种计划。实局还要等粮袋送到仓库。</p>
+<form id="params">
+<label>水磨投产<select name="mill"><option value="5">二年夏</option><option value="8" selected>三年春</option><option value="10">三年秋</option><option value="12">四年春</option><option value="99">全程手磨</option></select></label>
+<label>秋收入仓率<select name="rate"><option value="1">100%</option><option value=".95">95%</option><option value=".9">90%</option><option value=".8">80%</option></select></label>
+<label>水磨交付能力<select name="capacity"><option value="60">60 / 季</option><option value="42">42 / 季</option><option value="30">30 / 季</option></select></label>
+<label>采集至<select name="forest"><option value="0">不开采集</option><option value="8">二年冬</option><option value="12">三年冬</option><option value="16" selected>四年冬</option><option value="20">五年冬</option></select></label>
+<fieldset><legend>夏末想接几人</legend>
+<div id="years"></div>
+<button type="button" data-quota="33333">每年接满</button>
+<button type="button" data-quota="33323">第四年少接 1 人</button>
+<button type="button" data-quota="33332">第五年少接 1 人</button>
+</fieldset>
+<label>入住规则<select name="gate"><option value="0">照计划接人，允许欠粮</option><option value="1">预留秋粮，不够就少接</option></select></label>
+<button type="reset">恢复基准</button></form>
+<small>预留秋粮时，每人先付 10 粮，剩下至少 12 粮并够新人口吃一秋（每人 1.62）。夏末不足，名额作废。</small>
+<section aria-live="polite"><strong id="summary"></strong><span id="budgetDiff"></span><small><span style="color:#75e3c3">━ 季末口粮余额</span>　　 <b>━ 季末原粮</b>　　 虚线为零</small><svg viewBox="0 0 920 235" id="chart"></svg></section>
+<div><table><thead><tr><th>季末</th><th>分钟</th><th>申请</th><th>入住</th><th>人口</th><th>田格</th><th>收粮</th><th>磨出</th><th>采集</th><th>吃掉</th><th>入住费</th><th>余原粮</th><th>余口粮</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>按季汇总，秋季可磨当季收成。假设施工、健康、工具、仓位与用工达标，未模拟季内断供、狼袭、寻路或库存溢出。小数是规划均值。详见同目录 first-30-minutes.md。</p>
+<script>
+const form=document.querySelector('#params');
+document.querySelector('#years').innerHTML=Array.from({length:5},(_,i)=>
+ '<label>第'+(i+1)+'年<select name="q'+i+'"><option>0</option><option>1</option><option>2</option><option selected>3</option></select></label>').join('');
+for(const preset of form.querySelectorAll('[data-quota]'))preset.onclick=()=>{
+ [...preset.dataset.quota].forEach((n,i)=>form.elements['q'+i].value=n);
+ draw();
+};
+function plan({mill=8,growth=3,rate=1,capacity=60,forest=16,gate=0,...quotas}={}){
+ let food=86,raw=0,pop=5;
+ return Array.from({length:20},(_,i)=>{
+  const y=Math.floor(i/4),s=i%4,tiles=[9,15,20,25,30][y],harvest=s===2?tiles*6*rate:0;
+  raw+=harvest;
+  const ground=Math.min(raw,i>=mill?(s===2?Math.min(36,capacity):capacity):s===2?6:12);
+  raw-=ground;
+  const picked=i>0&&i<forest?9:0,eaten=pop*(s===3?3.15:1.62);
+  food+=ground+picked-eaten;
+  const request=s===1?(quotas['q'+y]??growth):0;
+  let newcomers=request;
+  while(gate&&newcomers>0&&food-10*newcomers<Math.max(12,(pop+newcomers)*1.62)-1e-7)newcomers--;
+  pop+=newcomers;
+  food-=10*newcomers;
+  return {season:(y+1)+'年'+'春夏秋冬'[s],minute:(i+1)*1.5,request,newcomers,pop,tiles,harvest,ground,picked,eaten,fee:10*newcomers,raw,food};
+ });
+}
+function draw(){
+ const config=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,+v]));
+ const data=plan(config),other=plan({...config,gate:1-config.gate});
+ const summers=data.filter((_,i)=>i%4===1);
+ const missed=summers.reduce((n,d)=>n+d.request-d.newcomers,0);
+ const end=data.at(-1),comparison=other.at(-1);
+ document.querySelector('#budgetDiff').textContent='各年实接 '+summers.map(d=>d.newcomers).join(' / ')+'，共少接 '+missed+' 人。末冬余额 '+end.food.toFixed(2)+' 粮。改用'+(config.gate?'照计划接人':'预留秋粮')+'，末冬 '+comparison.pop+' 人，余额 '+comparison.food.toFixed(2)+' 粮。';
+ const low=data.reduce((a,b)=>a.food<b.food?a:b),fail=data.find(d=>d.food<0);
+ document.querySelector('#summary').textContent=(fail?'首次季末缺口 '+fail.season:'季末均有余粮')+'　最低 '+low.food.toFixed(1)+'（'+low.season+'）　五年末 '+data.at(-1).pop+' 人';
+ const values=[{food:86,raw:0},...data],all=values.flatMap(d=>[d.food,d.raw]),lo=Math.min(0,...all),hi=Math.max(...all);
+ const x=i=>60+i*42,y=v=>202-180*(v-lo)/(hi-lo);
+ document.querySelector('#chart').innerHTML=[hi,0,...(lo<0?[lo]:[])].map(v=>'<path stroke="#628285" stroke-dasharray="4 5" d="M60 '+y(v)+'h840"/><text fill="white" y="'+(y(v)+4)+'">'+Math.round(v)+'</text>').join('')+
+ [0,4,8,12,16,20].map(i=>'<text fill="#aec7c8" x="'+(x(i)-10)+'" y="230">'+i*1.5+'′</text>').join('')+
+ ['food','raw'].map((k,j)=>'<polyline fill="none" stroke="'+['#75e3c3','#ffc779'][j]+'" stroke-width="3" points="'+values.map((d,i)=>x(i)+','+y(d[k])).join(' ')+'"/>').join('');
+ document.querySelector('#rows').innerHTML=data.map(d=>'<tr>'+Object.entries(d).map(([k,v])=>'<td class="'+(v<0?'bad':k==='newcomers'&&v<d.request?'blocked':'')+'">'+(typeof v==='number'?+v.toFixed(2):v)+'</td>').join('')+'</tr>').join('');
+}
+document.querySelector('form').onchange=draw;
+document.querySelector('form').onreset=()=>setTimeout(draw,0);
+draw();
+</script></html>

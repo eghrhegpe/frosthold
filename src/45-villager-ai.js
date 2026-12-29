@@ -8,7 +8,7 @@ function lumberApproach(b,v){
   (w.state==='toWork'||w.state==='working')).map(w=>w.treeId));
  const trees=[],spots=workSpots(v);
  treePositions.forEach((p,id)=>{
-  if(!removedForest.has(id)&&!busy.has(id)&&Math.hypot(p.x-b.x,p.z-b.z)<4.8)
+  if(!removedForest.has(id)&&!busy.has(id)&&Math.hypot(p.x-b.x,p.z-b.z)<4.8&&(!lesson||!lessonProtected(id)))
    trees.push({x:p.x,z:p.z,id,cell:p.cell});
  });
  const ap=reachableApproach(v,trees);
@@ -83,7 +83,9 @@ function nearestJob(v,skip=null,region=null){
   if(resources.autoFarm&&(!v.farmPost||!fieldGroup(b).includes(v.farmPost)))continue;
   if(availableFieldBed(b,v)==null)continue;
  }
- const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;if(assigned<jobLimit(b)){if(b.type==='lumber'&&!treePositions.some((p,i)=>!removedForest.has(i)&&Math.hypot(p.x-b.x,p.z-b.z)<4.8))continue;if(b.type==='gather'&&!gatherForestOk(b))continue;const rule=p2.jobs[b.type];if(rule&&rule.canAssign&&!rule.canAssign(b,v))continue;jobs.push(b)}}}jobs.sort((a,b)=>jobPriority(b)-jobPriority(a)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs[0]||null}
+ const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;if(assigned<jobLimit(b)){
+  if(lesson&&!lessonJobOpen(b,v))continue;
+  if(b.type==='lumber'&&!treePositions.some((p,i)=>!removedForest.has(i)&&Math.hypot(p.x-b.x,p.z-b.z)<4.8))continue;if(b.type==='gather'&&!gatherForestOk(b))continue;const rule=p2.jobs[b.type];if(rule&&rule.canAssign&&!rule.canAssign(b,v))continue;jobs.push(b)}}}jobs.sort((a,b)=>jobPriority(b)-jobPriority(a)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs[0]||null}
 // Yield to traffic before the worker reaches us. Stay in the current tile
 // so the next path segment remains valid even beside water or a building.
 function yieldToTraffic(v,dt){
@@ -200,7 +202,7 @@ function moveAlongPath(v,dt,speed){
  v.x+=mx;v.z+=mz;
  return false;
 }
-function releaseVillager(v,retryDelay=0){leaveLot(v);v.bed=null;if(v.job&&v.job.workers)v.job.workers=v.job.workers.filter(w=>w!==v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
+function releaseVillager(v,retryDelay=0){if(lesson)v.forage=null;leaveLot(v);v.bed=null;if(v.job&&v.job.workers)v.job.workers=v.job.workers.filter(w=>w!==v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 // Walkable cells around a rock tile, resolved through the shared multi-goal Dijkstra.
 function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF),gz=Math.floor(q.t.wz+HALF),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
 // Choose the next task for an idle villager: quarry orders > construction sites > hauling wood to sites > production jobs.
@@ -210,6 +212,7 @@ function assignProduction(v,region=null){
   const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v);
   if(ap&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
    job.workers.push(v);
+   if(lesson&&(job.type==='gather'||job.type==='hunter'))v.forage=forageTicket(job,v,(job.type==='hunter'?2.5:3)*p2.yieldMult(v,job));
    if(isField(job)){
     v.bed=availableFieldBed(job,v);
     if(v.farmPost)v.farmPost=job;
@@ -228,6 +231,10 @@ function continueFieldWork(v,b){
 }
 function assignIdle(v){
  if(!readyWorker(v))return false;
+ if(lesson&&gameTime<lesson.helpUntil&&!villagers.some(w=>w.lot?.foodKind)){
+  if(offerPickup(v,false,true)||offerMillSupply(v))return true;
+  if(assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill')))return true;
+ }
  if(resources.autoFarm){
   v.farmPost??=claimFarmPost(v);
   if(v.farmPost){
@@ -235,7 +242,9 @@ function assignIdle(v){
    // Keep the field reservation while covering the rest of the grain chain.
    if(offerMillSupply(v)||offerPickup(v,true))return true;
    if(assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill')))return true;
-   return offerPickup(v,false);
+   if(!lesson)return offerPickup(v,false);
+   if(offerPickup(v,false))return true;
+   // The post guarantees first refusal next time. Let idle farmers help build or cut wood.
   }
  }
  for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
@@ -272,7 +281,7 @@ function stepVillagers(dt){
   // Paused or demolished employers release their staff immediately.
   if(v.job&&(v.job.removed||(v.job.active===false&&['toWork','working','toBuild','building','clearingSite','toRock','workingRock'].includes(v.state))))releaseVillager(v);
   if(v.state==='idle'){
-   if(gameTime>=(v.retryAt||0))assignIdle(v);
+   if(gameTime>=(v.retryAt||0)&&!assignIdle(v)&&lesson&&!(v.retryAt>gameTime))v.retryAt=gameTime+.5;
    if(v.state==='idle'){
     // Keep idle trips interruptible so a new job can take priority every tick.
     v.wait=(v.wait||0)-dt;
@@ -356,7 +365,7 @@ function stepVillagers(dt){
     const phase=Math.floor(b.progress*3);
     b.stage='building';b.progress=Math.min(1,b.progress+dt*(b.type==='plot' ? .3 : .035));updateBuildingConstructionVisual(b);
     if(workOptions.move&&b.progress<1&&Math.floor(b.progress*3)>phase)shiftStation(v);
-    if(b.progress>=1){if(b.type==='plot')rebuildPlots();b.stage='complete';b.mesh.scale.y=1;if(b.site){world.remove(b.site);b.site=null}b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';message(isField(b)?'农田建造完成，可在春季播种。':b.type==='house'?'民居建造完成，新居民即将入住！':'建筑施工完成！');refreshHUD()}
+    if(b.progress>=1){if(b.type==='plot')rebuildPlots();b.stage='complete';b.mesh.scale.y=1;if(b.site){world.remove(b.site);b.site=null}b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';message(isField(b)?'农田建造完成，可在春季播种。':b.type==='house'?(lesson?'民居已完工，夏末可接纳居民。':'民居建造完成，新居民即将入住！'):'建筑施工完成！');refreshHUD()}
    }
    else{b.stage='materials';b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';v.retryAt=gameTime+.5}
   }
@@ -394,7 +403,11 @@ function stepVillagers(dt){
      continue;
     }
     const b=v.job,rule=p2.jobs[b.type];
-    if(rule){if(rule.work(v,b))p2.afterCycle(v,b)}
+    if(lesson&&(b.type==='gather'||b.type==='hunter')){
+     if(lessonForage(v,b))p2.afterCycle(v,b);
+    }
+    else if(lesson&&!lessonJobOpen(b,v))releaseVillager(v);
+    else if(rule){if(rule.work(v,b))p2.afterCycle(v,b)}
     else if(b.type==='woodcutter'){
      if(resources.wood>=2){
       resources.wood-=2;dropGoods(v,b,'firewood',+(4*p2.yieldMult(v,b)).toFixed(2));

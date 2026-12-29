@@ -11,6 +11,12 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 双击生成的 `frosthold-threejs.html`，用 Chrome / Edge 打开即可（首次需联网，从 jsDelivr CDN 加载 `three@0.180.0`）。
 
+### 五年挑战 · 前 30 分钟
+
+构建后双击 [play-first-30.html](play-first-30.html) 进入独立存档，或在游戏中切换模式。开局暂停，先看「本季」的采集小屋和第一栋民居。每年夏末自行决定接几人，「粮路」可追踪田边到成品的每一袋粮。「年账」记录实际入库和五冬结算。两页都能看手磨、水磨每送回 60 粮各用了多少人秒，以及扣除施工后的差额。1 倍速共 30 分钟，可三倍速运行到下一次决定。
+
+[设计与实测](docs/first-30-minutes.md) · [离线对照五条路线](docs/first-30-minutes.html) · [按季预算试算](docs/first-30-budget.html)
+
 ## 测试命令
 
 | 命令 | 内容 | 耗时 |

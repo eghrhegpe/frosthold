@@ -23,7 +23,7 @@ const STYLE_MARKER = '/*__FROSTHOLD_STYLES__*/';
 const template = fs.readFileSync(path.join(srcDir, 'template.html'), 'utf8');
 if (!template.includes(MARKER)) { console.error('src/template.html 缺少占位符', MARKER); process.exit(2); }
 if (!template.includes(STYLE_MARKER)) { console.error('src/template.html 缺少占位符', STYLE_MARKER); process.exit(2); }
-const styles = ['base.css', 'mobile.css'].map(file => fs.readFileSync(path.join(srcDir, 'ui', file), 'utf8')).join('\n');
+const styles = ['base.css', 'mobile.css', 'lesson.css'].map(file => fs.readFileSync(path.join(srcDir, 'ui', file), 'utf8')).join('\n');
 
 const parts = fs.readdirSync(srcDir).filter(f => f.endsWith('.js')).sort();
 if (!parts.length) { console.error('src/ 下没有 .js 文件'); process.exit(2); }

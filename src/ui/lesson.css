@@ -1,0 +1,79 @@
+/* Five-year scenario shares the management tray and the map. */
+.teaching #hint { display:none }
+.teaching #bottom {grid-template-columns:minmax(0,1fr)}
+.teaching #buildbar {justify-content:safe center}
+.teaching #buildbar button {flex-shrink:0}
+.fl-commands {display:flex;gap:5px;flex-shrink:0}
+@media (min-width:601px) and (pointer:fine), (min-width:1025px) {
+ .teaching #bottom>.panel {display:flex;gap:8px}
+ .teaching #buildbar {min-width:0;flex:1;scrollbar-width:thin}
+ .teaching #buildbar::-webkit-scrollbar {display:block;height:4px}
+ .teaching #buildbar::-webkit-scrollbar-thumb {background:#a7b39a66;border-radius:4px}
+}
+@media(min-width:700px) {
+ .teaching #bottom {max-width:min(1420px,calc(100vw - 24px))}
+ .teaching #buildbar button {padding-inline:8px}
+}
+#lessonBar:not([hidden]) {
+ position:absolute; right:12px; top:80px; display:flex; gap:4px; z-index:5;
+ padding:4px; background:#15292bfa; border:1px solid var(--line);
+ box-shadow:0 4px 12px #07151277; border-radius:10px;
+}
+#lessonBar button {min-height:34px;font-size:12px;padding:5px 10px}
+#lessonOpen {font-variant-numeric:tabular-nums;background:transparent;box-shadow:none;border:none;color:#fff0cc}
+#lessonOpen[data-level="danger"] {color:#ff957b}
+#lessonOpen[data-level="warn"] {color:#efc574}
+#lessonPause[aria-pressed="true"],.fl-wrap button.main {
+ background:#e6c076;color:#1a2c28;border:1px solid #f8d894;box-shadow:0 2px 4px #0003;
+}
+.fl-wrap {font:12px/1.55 system-ui;color:#ede8d6;font-variant-numeric:tabular-nums}
+.fl-wrap p {font-size:12px;line-height:1.55;color:#c4cec5;margin:5px 0 0}
+.fl-wrap button {font:600 12px system-ui;padding:6px 9px;min-height:34px;border-radius:7px;letter-spacing:0}
+.fl-wrap button:hover,#lessonBar button:hover {filter:brightness(1.12)}
+.fl-wrap button:disabled {opacity:.55;cursor:default}
+.fl-wrap button.quiet {background:none;box-shadow:none;border-color:transparent;color:#babfb6}
+.fl-wrap button.chosen {background:#425c48;color:#fff0bd;border:1px solid #9fac7b}
+.fl-wrap .fl-meta {font-size:11px;margin:8px 0;color:#acbbae}
+.fl-wrap .fl-bad {color:#ffa58e}
+.fl-tabs,.fl-actions {display:flex;align-items:center;gap:5px}
+.fl-tabs {border-radius:9px;padding:3px;background:#0f211ed1}
+.fl-tabs button {flex:1;background:none;border-color:transparent;color:#b7c5b7;box-shadow:none}
+.fl-actions {margin-top:8px;flex-wrap:wrap}
+.fl-actions button {flex:1 0 auto}
+.fl-between,.fl-card header,.fl-row {display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+.fl-between span,.fl-card header span,.fl-row span,.fl-actions span {color:var(--muted);font-size:11px}
+.fl-clock {margin:10px 0 5px}
+.fl-clock b,.fl-sub,.fl-card header span,.fl-row time {color:var(--gold)}
+.fl-track {background:#0f211e;height:4px;border-radius:8px;overflow:hidden}
+.fl-track i {display:block;height:100%;background:#deb96f}
+.fl-sub {letter-spacing:.06em;font-size:11px;margin:13px 0 4px}
+.fl-intro,.fl-card,.fl-advice {margin:10px 0;border-radius:10px;padding:10px}
+.fl-intro {background:linear-gradient(115deg,#415538,#2d4237);border:1px solid #92a37f44}
+.fl-intro>b,.fl-card strong {font-size:15px;color:#ffdfa0}
+.fl-card {border:1px solid #96a69640;background:#ffffff08}
+.fl-card .fl-between {margin-top:7px}
+.fl-card>.fl-between:first-child {margin-top:0}
+.fl-card p+button {margin-top:7px}
+.fl-advice {background:#132725;border-left:3px solid #9ccb9f;padding:7px 9px}
+.fl-advice b {color:#b1d5ae}
+.fl-advice.warn,.fl-advice.danger {border-color:#edaf67;background:#503b2b66}
+.fl-advice.warn b {color:#ffce85}
+.fl-advice.danger b {color:#ff9885}
+.fl-row,.fl-check {padding:6px 0;border-bottom:1px solid #bbc9af25}
+.fl-row b {flex:1;font-weight:500;margin-left:6px}
+.fl-check.met b,.fl-check.met span {color:var(--good)}
+.fl-bins {display:grid;gap:5px;grid-template-columns:repeat(3,1fr)}
+.fl-bins div {background:#142723;border:1px solid #96a69633;border-radius:7px;padding:7px}
+.fl-bins span {font-size:11px;color:#bdcbbb;display:block}
+.fl-bins b {font-size:17px}
+.fl-bins div:last-child {background:#415639;color:#ffdfa0}
+@media (max-width: 600px), (pointer: coarse) and (max-width: 1024px) {
+ #lessonBar:not([hidden]) {top:calc(var(--hud-top) + 94px);right:var(--hud-right);padding:1px}
+ #lessonBar button {min-height:44px}
+ .teaching #pagePanel {max-height:min(62dvh,calc(100dvh - var(--hud-top) - var(--hud-bottom) - 217px))}
+ .fl-wrap button {padding:5px 7px}
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) and (max-width: 1024px) {
+ #lessonBar:not([hidden]) {top:calc(var(--hud-top) + 55px)}
+ .teaching #pagePanel {max-height:calc(100dvh - var(--hud-top) - var(--hud-bottom) - 115px)}
+}

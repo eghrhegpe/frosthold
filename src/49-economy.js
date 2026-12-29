@@ -36,7 +36,10 @@ function grindGrain(v,b){
  if(b.type==='mill'){
   const amount=Math.min(6,b.millGrain);
   b.millGrain-=amount;
-  dropGoods(v,b,'food',amount);
+  // With a second worker to carry, keep milling instead of walking back from town.
+  const stay=lesson&&b.millGrain>1e-7&&villagers.some(w=>w!==v&&readyWorker(w)&&w.state==='idle');
+  dropGoods(v,b,'food',amount,0,false,stay);
+  if(stay)v.wait=0;
  }else{
   let amount=0;
   for(const store of [null,...granaries()]){
@@ -98,8 +101,11 @@ function jobPriority(b){
 function jobLimit(b){
  if(b.active===false)return 0;
  if(b.type==='mill'&&!(b.millGrain>0))return 0;
- if((b.type==='hall'||b.type==='mill')&&fieldLots(b).some(l=>l.kind==='food'&&!l.worker))return 0;
- if(b.type==='hall')return totalGrain()>0&&!workingMills().length?1:0;
+ if(b.type==='hall'||b.type==='mill'){
+  const waiting=fieldLots(b).filter(l=>l.kind==='food'&&!l.worker);
+  if(waiting.length>=(lesson&&b.type==='mill'?2:1))return 0;
+ }
+ if(b.type==='hall')return totalGrain()>0&&(!workingMills().length||lesson&&lesson.waterIdle>=15)?1:0;
  return b.staffLimit??buildingDefs[b.type].jobs;
 }
 function economyPage(){

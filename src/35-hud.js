@@ -14,7 +14,9 @@ function changeGrainStock(store,delta){
 function totalGrain(){return grainStock(null)+granaries().reduce((sum,b)=>sum+grainStock(b),0)}
 function storageRoom(store,except){
  const free=(store?granaryCapacity:depotFoodCapacity)-storedFood(store)-grainStock(store);
- return Math.max(0,Math.min(free-reservedFood(store,except),foodCap()-resources.food-reservedFood(undefined,except)));
+ // Leave a two-batch buffer at the central depot for edible deliveries.
+ const buffer=first30&&!store&&except?.kind==='rawGrain'?12:0;
+ return Math.max(0,Math.min(free-buffer-reservedFood(store,except),foodCap()-resources.food-reservedFood(undefined,except)));
 }
 function refreshHUD(){syncStockpile();
  if(selected?.type==='granary'&&selected.progress===1){

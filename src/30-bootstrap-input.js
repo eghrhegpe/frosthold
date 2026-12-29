@@ -21,10 +21,10 @@ function plotRectangle(a,b){
    cells.push({x,z,ok:canPlace('plot',x,z,rotation)});
  return cells;
 }
-function plantRectangle(a,b){
+function plantRectangle(a,b,limit=Infinity){
  const cells=plotRectangle(a,b);
  let count=0;
- for(const t of cells)if(t.ok&&placeBuilding('plot',t.x,t.z,rotation,false,true))count++;
+ for(const t of cells)if(count<limit&&t.ok&&placeBuilding('plot',t.x,t.z,rotation,false,true))count++;
  if(count){clearDropFootprint();refreshHUD()}
  message('已划定 '+count+' 格耕地，跳过 '+(cells.length-count)+' 格。');
  return count;
@@ -52,7 +52,9 @@ function showRectangle(end){
  plotOverlay.instanceMatrix.needsUpdate=true;
  if(plotOverlay.instanceColor)plotOverlay.instanceColor.needsUpdate=true;
  plotOverlay.visible=true;
- message('耕地可建 '+valid+' 格，跳过 '+(cells.length-valid)+' 格。松开确认，Esc 取消。');
+ const outlook=plotOutlook(cells);
+ plotDrag.outlook=outlook;
+ message('可建 '+valid+' 格，跳过 '+(cells.length-valid)+' 格。'+(valid?plotOutlookText(outlook)+'。':'')+'松开确认，Esc 取消。');
 }
 function cancelPlots(){
  if(!plotDrag)return;
@@ -94,9 +96,10 @@ window.addEventListener('blur',cancelPlots);
 window.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(pendingPlacement||mobileHUD.matches&&mode!=='select')setMode('select');else cancelPlots()}});
 const mobileHUD=matchMedia('(max-width: 600px), (pointer: coarse) and (max-width: 1024px)');
 let pressStart=null,pendingPlacement=null;
- delete document.body.dataset.stagedPlacement;
 const mapPointers=new Set();
 function clearPlacement(){
+ if(first30)lessonMark(null);
+ delete document.body.dataset.stagedPlacement;
  pendingPlacement=null;
  $('mobileConfirm').disabled=true;
  if(preview)preview.visible=false;
@@ -107,7 +110,7 @@ function updatePreview(p){
  preview.position.set(x+ox,heightAt(x+ox,z+oz)+.02,z+oz);
  preview.rotation.y=rotation*Math.PI/2;
  const cost=buildingDefs[mode].cost||{};
- const why=placeBlockReason(mode,x,z,rotation)||((cost.wood||0)>Math.max(0,resources.wood-reservedWood())||(cost.stone||0)>resources.stone||(cost.food||0)>resources.food?"可用资源不足。":"");
+ const why=placeBlockReason(mode,x,z,rotation)||buildingShortage(cost);
  preview.traverse(o=>{if(o.isMesh&&o.material.color)o.material.color.set(why?0xff7777:0x8dff9a)});
  return why;
 }
@@ -118,10 +121,10 @@ function stagePlacement(p){
   if(!pendingPlacement||pendingPlacement.complete){cancelPlots();plotDrag={start:end};}
   const complete=!!pendingPlacement&&!pendingPlacement.complete;
   showRectangle(end);
-  const cells=plotRectangle(plotDrag.start,end),valid=cells.filter(t=>t.ok).length;
+  const f=plotDrag.outlook,valid=f.added;
   pendingPlacement={end,complete};
   $('mobileConfirm').disabled=!valid;
-  message(`可划定 ${valid}/${cells.length} 格 · 免费${complete?'':' · 再点一角可扩大范围'}`);
+  message('可建 '+valid+' 格'+(complete?'。':' · 再点另一角。')+(valid?plotOutlookText(f):'请避开红格。'));
   return;
  }
  pendingPlacement={p};
@@ -130,6 +133,7 @@ function stagePlacement(p){
   ?(!t||t.type==='water'||t.build||t.road||resources.wood<2?'这里不能铺路或木材不足。':'')
   :(!t||t.build||t.type!=='rock'||excavations.some(q=>q.key===t.z*SIZE+t.x)?'请选择尚未开凿且未被占用的岩石。':'');
  $('mobileConfirm').disabled=!!why;
+ if(first30&&mode==='mill'){message(lessonRoutePreview(p,why));return}
  message(why||`${buildingDefs[mode]?.label||(mode==='road'?'道路 · 2 木材':'采石')}：已选址，等待确认。`);
 }
 plotCanvas.addEventListener('pointerdown',ev=>{
@@ -140,7 +144,11 @@ plotCanvas.addEventListener('pointermove',ev=>{
  if(pressStart?.id===ev.pointerId&&Math.hypot(ev.clientX-pressStart.x,ev.clientY-pressStart.y)>9)pressStart=null;
  if(mobileHUD.matches||ev.pointerType==='touch'||mode==='plot'||!preview)return;
  const p=pointerWorld(ev);
- if(p){const why=updatePreview(p);if(why)message('这里无法建造：'+why);else if($('status').textContent.startsWith('这里无法建造'))message('点击绿色预览位置放置建筑。');}
+ if(!p)return;
+ const why=updatePreview(p);
+ if(first30&&mode==='mill')message(lessonRoutePreview(p,why));
+ else if(why)message('这里无法建造：'+why);
+ else if($('status').textContent.startsWith('这里无法建造'))message('点击绿色预览位置放置建筑。');
 });
 window.addEventListener('pointerup',ev=>{
  mapPointers.delete(ev.pointerId);
@@ -149,7 +157,10 @@ window.addEventListener('pointerup',ev=>{
  if(Math.hypot(ev.clientX-start.x,ev.clientY-start.y)>9||document.elementFromPoint(ev.clientX,ev.clientY)!==plotCanvas)return;
  const p=pointerWorld(ev);if(!p)return;
  if((mobileHUD.matches||ev.pointerType==='touch')&&mode!=='select')stagePlacement(p);
- else if(mode!=='plot')applyMapPoint(p);
+ else if(mode!=='plot'){
+  const placed=applyMapPoint(p);
+  if(first30&&mode==='mill'&&placed)lessonMark(null);
+ }
 });
 window.addEventListener('pointercancel',ev=>{mapPointers.delete(ev.pointerId);if(pressStart?.id===ev.pointerId)pressStart=null;});
 window.addEventListener('blur',()=>{mapPointers.clear();pressStart=null;if(pendingPlacement)setMode('select');});
@@ -190,4 +201,4 @@ $('closeInspect').onclick=()=>$('inspect').style.display='none';$('rotateInspect
  }
  syncDrops();
  $('inspect').style.display='none';selected=null;refreshHUD();message('建筑已拆除，回收了部分材料。')};
-document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=()=>{rotation=(rotation+1)%4;if(preview)preview.rotation.y=rotation*Math.PI/2;message('预览建筑旋转90°。')};$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm('确定清除本机存档并重新开始？')){localStorage.removeItem('frosthold-three-save');location.reload()}};
+document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=()=>{rotation=(rotation+1)%4;if(preview)preview.rotation.y=rotation*Math.PI/2;message('预览建筑旋转90°。')};$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm(first30?'只清除五年挑战存档并重开？':'确定清除本机存档并重新开始？')){resettingSave=true;localStorage.removeItem(saveSlot);location.reload()}};
