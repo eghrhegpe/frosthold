@@ -1,5 +1,5 @@
 // Starter buildings placed in the central clearing.
-function seedBuild(type,x,z){let b={id:Math.random(),type,x,z,rot:0,progress:1,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
+function seedBuild(type,x,z){let b={id:Math.random(),type,x,z,rot:0,progress:1,occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
 // Clear the central starter area of decorative trees visually by leaving forest edge outside the plaza.
 seedBuild('hall',0,0);
 for(let z=1;z<=3;z++)for(let x=-4;x<=-2;x++)seedBuild('plot',x,z);
@@ -175,7 +175,7 @@ $('mobileConfirm').onclick=()=>{
 };
 mobileHUD.addEventListener('change',()=>setMode('select'));
 function applyMapPoint(p){let x=mode==='plot'?Math.floor(p.x)+1:Math.round(p.x),z=mode==='plot'?Math.floor(p.z)+1:Math.round(p.z);if(buildingDefs[mode])return placeBuilding(mode,x,z,rotation);let t=cellAt(p.x,p.z);if(!t)return;if(mode==='road'){if(t.type!=='water'&&!t.build&&!t.road&&resources.wood>=2){resources.wood-=2;t.road=true;addRoadMesh(t);shadowDirty=true;message('道路已铺设，经过它的村民移动速度提高 35%。');refreshHUD()}else message('这里不能铺路或木材不足。');return}if(mode==='quarry'){if(t.build){message('这里已被建筑占用，无法开凿。');return}if(t.type!=='rock'){message('请点击岩石露头（灰色碎石地块）。');return}const key=t.z*SIZE+t.x;if(excavations.some(q=>q.key===key)){message('这里已经在开凿中了。');return}excavations.push({key,t,progress:0,workTime:0,worker:null,stone:5});message('已安排空闲居民开凿岩石，完工后运回 5 石料。');refreshHUD();return}const found=t.build;if(found)inspect(found);else{$('inspect').style.display='none';selected=null}}
-function inspect(b){selected=b;$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('inspectText').textContent=b.progress<1?`${b.stage==='clearing'?'工地清障':b.stage==='materials'?'等待材料':'主体施工'} · ${Math.floor(b.progress*100)}% · ${buildingDefs[b.type].desc}`:buildingDefs[b.type].desc;$('demolish').disabled=b.type==='hall'}
+function inspect(b){selected=b;$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('inspectText').textContent=b.progress<1?`${b.stage==='clearing'?'工地清障':b.stage==='materials'?'等待材料':'主体施工'} · ${Math.floor(b.progress*100)}% · ${buildingDefs[b.type].desc}`:(b.type==='house'?`${buildingDefs[b.type].desc} · 入住 ${b.occupants||0}/${HOUSE_BEDS}${(b.occupants||0)>=HOUSE_BEDS?'（已满）':''}`:buildingDefs[b.type].desc);$('demolish').disabled=b.type==='hall'}
 $('closeInspect').onclick=()=>$('inspect').style.display='none';$('rotateInspect').onclick=()=>{if(!selected)return;const b=selected,newRot=(b.rot+1)%4,cells=footprintCells(b.type,b.x,b.z,newRot);if(cells.some(t=>!t||t.type==='water'||(t.build&&t.build!==b))||Math.max(...cells.map(t=>t.y))-Math.min(...cells.map(t=>t.y))>.42){message('无法旋转：新朝向会占用其他地块、进入水域或坡度过大。');return}grid.forEach(t=>{if(t.build===b)t.build=null});b.rot=newRot;cells.forEach(t=>{t.build=b});clearDropFootprint();b.mesh.rotation.y=b.rot*Math.PI/2;b.mesh.userData.rot=b.rot;{const [ox,oz]=meshOffset(b.type,b.rot),hy=heightAt(b.x+ox,b.z+oz);b.mesh.position.set(b.x+ox,hy,b.z+oz);b.mesh.userData.ox=ox;b.mesh.userData.oz=oz;if(b.site){b.site.rotation.y=b.rot*Math.PI/2;b.site.position.set(b.x+ox,hy+.035,b.z+oz)}}message('建筑朝向已旋转。')};$('demolish').onclick=()=>{if(!selected||selected.type==='hall')return;const b=selected;/* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */if(b.type==='house'&&b.progress>=1&&popCap()-3<villagers.length){message('无法拆除：这栋民居里还住着居民（先建好另一栋民居腾出容量）。');return}
  if(b.type==='granary'&&b.progress===1){
   if(storedFood(b)+grainStock(b)>1e-6){message('请先消耗本仓库存，再拆除粮仓。');return}
@@ -191,6 +191,7 @@ $('closeInspect').onclick=()=>$('inspect').style.display='none';$('rotateInspect
  }
  // Release every villager bound to this building: builders, haulers and producers, and return wood still on their backs.
  for(const v of villagers){if(v.job===b){if(v.carry==='wood'&&v.carryAmount>0)resources.wood+=v.carryAmount;else if(v.carry==='firewood'&&v.carryAmount>0)resources.firewood+=v.carryAmount;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;v.job=null;v.state='idle';v.path=[];v.wait=0}}
+ const displacedHomes=(b.type==='house'&&b.progress>=1)?villagers.filter(v=>v.homeHouseKey===houseKey(b)):[];for(const v of displacedHomes)v.homeHouseKey=null; // 先摘出被拆民居的床位归属，建筑移除后再改派
  if(b.progress<1)resources.wood+=(b.materialsDelivered||0); // wood delivered to an unfinished site has not been built into anything yet
  else resources.wood+=Math.floor((buildingDefs[b.type].cost.wood||0)*.35);
  if(b.site){world.remove(b.site);b.site=null}
@@ -199,6 +200,7 @@ $('closeInspect').onclick=()=>$('inspect').style.display='none';$('rotateInspect
   for(const v of villagers)if(v.farmPost===b)v.farmPost=b.region?.find(t=>t!==b)||null;
   if(b.type==='plot')rebuildPlots();
  }
+ if(displacedHomes.length)reassignDisplacedHomes(displacedHomes); // 容量守卫通过后，把被拆民居居民改派到剩余空床
  syncDrops();
  $('inspect').style.display='none';selected=null;refreshHUD();message('建筑已拆除，回收了部分材料。')};
 document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=()=>{rotation=(rotation+1)%4;if(preview)preview.rotation.y=rotation*Math.PI/2;message('预览建筑旋转90°。')};$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm(first30?'只清除五年挑战存档并重开？':'确定清除本机存档并重新开始？')){resettingSave=true;localStorage.removeItem(saveSlot);location.reload()}};
