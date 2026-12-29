@@ -17,7 +17,11 @@ const P2_LEDGER_LABELS={
   winter_start:'入冬',food_short:'口粮不足',food_empty:'断粮',food_low:'存粮告急',
   firewood_empty_winter:'冬季断柴',health_critical:'健康告急',
   villager_grew:'新居民',villager_left:'居民离开',raid_breach:'狼群破门',
+  // 19-almanac.js 也会做一次相同的 Object.assign；这里兜底，保证账本独立加载时文案完整。
+  frost_warning:'早霜预警',merchant_offer:'行商来访',
+  merchant_trade:'行商换货',merchant_decline:'婉拒行商',
 };
+const P2_LEDGER_COST_NAMES={leather:'皮革',tools:'工具'};
 
 resources.eventLog=Array.isArray(resources.eventLog)?resources.eventLog:[];
 function p2LedgerLog(){if(!Array.isArray(resources.eventLog))resources.eventLog=[];return resources.eventLog}
@@ -47,6 +51,15 @@ function p2LedgerText(ev){
   else if(ev.type==='villager_grew')extra=`人口 ${ev.pop} · 口粮 ${Math.floor(ev.food)}`;
   else if(ev.type==='villager_left')extra=`人口 ${ev.pop} · 健康 ${ev.health}`;
   else if(ev.type==='raid_breach')extra=`被抢走 ${ev.amount??12} 口粮`;
+  // 19-almanac 的早霜/旅商事件。措辞避开实时横幅独有短语（如「畦作物仍在地里」），
+  // 因为入冬后横幅摘除、账本历史行仍在，s25 会断言横幅文案已消失。
+  else if(ev.type==='frost_warning')extra=`秋末 ${ev.amount??0} 畦作物待收（约剩 ${ev.secondsLeft??0} 秒）`;
+  else if(ev.type==='merchant_offer')extra=`${ev.amount??0} 项换货待决`;
+  else if(ev.type==='merchant_trade'){
+    const costName=P2_LEDGER_COST_NAMES[ev.costKey]||ev.costKey||'物资';
+    extra=`${costName} -${ev.cost??0} · 口粮 +${ev.amount??0}`;
+  }
+  else if(ev.type==='merchant_decline')extra='婉拒行商，本季不再提示';
   return `${label} · ${when} · ${extra}`;
 }
 
