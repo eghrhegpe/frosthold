@@ -102,7 +102,8 @@ function sharePlan(b){
 function rebuildPlots(){
  // Snapshot existing regional plans before graph changes:
  // merge = pause if any paused, strongest priority, manual posts add up;
- // split = plant-bearing/large fragments first, share old posts without duplicating them.
+ // split = planted fragments take priority and fill up first, then larger/first fragments;
+ // total configured posts never exceed the old limit or the new-capacity sum.
  const oldGroups=[],oldSeen=new Set();
  for(const b of buildings){
   if(b.type!=='plot'||b.progress<1||!b.region||oldSeen.has(b.region))continue;
@@ -131,10 +132,10 @@ function rebuildPlots(){
   const order=parts.map((g,i)=>({i,planted:g.filter(t=>t.sown?.[0]).length})).sort((a,b)=>b.planted-a.planted||parts[b.i].length-parts[a.i].length||a.i-b.i);
   const caps=parts.map(g=>maxJobs(g[0])),allocated=parts.map(()=>0);
   let left=Math.min(old.staffLimit,caps.reduce((n,v)=>n+v,0));
-  while(left>0){
-   let moved=false;
-   for(const {i} of order)if(left>0&&allocated[i]<caps[i]){allocated[i]++;left--;moved=true}
-   if(!moved)break;
+  for(const {i} of order){
+   if(left<=0)break;
+   const take=Math.min(left,caps[i]);
+   allocated[i]=take;left-=take;
   }
   parts.forEach((g,i)=>inherited.get(g).push({active:old.active,priority:old.priority,manual:old.manual,staff:allocated[i]}));
  }

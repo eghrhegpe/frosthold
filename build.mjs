@@ -18,9 +18,12 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const srcDir = path.join(here, 'src');
 const outFile = path.join(here, 'frosthold-threejs.html');
 const MARKER = '/*__FROSTHOLD_MODULE__*/';
+const STYLE_MARKER = '/*__FROSTHOLD_STYLES__*/';
 
 const template = fs.readFileSync(path.join(srcDir, 'template.html'), 'utf8');
 if (!template.includes(MARKER)) { console.error('src/template.html 缺少占位符', MARKER); process.exit(2); }
+if (!template.includes(STYLE_MARKER)) { console.error('src/template.html 缺少占位符', STYLE_MARKER); process.exit(2); }
+const styles = ['base.css', 'mobile.css'].map(file => fs.readFileSync(path.join(srcDir, 'ui', file), 'utf8')).join('\n');
 
 const parts = fs.readdirSync(srcDir).filter(f => f.endsWith('.js')).sort();
 if (!parts.length) { console.error('src/ 下没有 .js 文件'); process.exit(2); }
@@ -36,7 +39,7 @@ for (const f of parts) {
 //  bare specifiers 'three' / 'three/addons/…' cannot be resolved.)
 const eol = template.includes('\r\n') ? '\r\n' : '\n';   // the template file decides the line-ending style
 if (eol === '\r\n') body = body.replace(/\n/g, '\r\n');
-const out = template.replace(MARKER, () => body);
+const out = template.replace(STYLE_MARKER, () => styles).replace(MARKER, () => body);
 
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(outFile)) { console.error('build --check FAILED: frosthold-threejs.html 尚未构建（构建产物不入库）—— 运行 `node build.mjs`'); process.exit(1); }

@@ -83,10 +83,19 @@ function reserveLot(v,l,path){
  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
  v.lot=l;l.worker=v;return true;
 }
+const PICKUP_URGENT_DELAY=6,PICKUP_BACKLOG_DELAY=.75,PICKUP_BACKLOG_LOTS=4;
+function foodLotBacklog(){
+ let n=0;
+ for(const l of groundLots)if((l.kind==='food'||l.kind==='hunter')&&!l.worker?.carry)n++;
+ return n;
+}
 function offerPickup(v,urgent){
  if(!groundLots.length||gameTime<(v.pickupRetry||0))return false;
+ // Under automatic field scheduling, a glut of grain lots shortens the normal 6 s pickup grace
+ // so idle hands haul the backlog before taking more field tasks.
+ const delay=urgent&&resources.autoFarm&&foodLotBacklog()>=PICKUP_BACKLOG_LOTS?PICKUP_BACKLOG_DELAY:PICKUP_URGENT_DELAY;
  for(const l of groundLots){
-  if(l.worker||!hasRoom(l)||urgent&&gameTime-l.since<6)continue;
+  if(l.worker||!hasRoom(l)||urgent&&gameTime-l.since<delay)continue;
   const ap=pickupRoute(v,l);
   if(ap)return reserveLot(v,l,ap.path);
  }

@@ -59,7 +59,7 @@ function makeStub() {
 }
 
 const HOOK = `
-globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, toggleReserve, jobLimit, changeMill, millActive, readyWorker, ledger,
+globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, updateReserve, jobPriority, jobLimit, changeMill, millActive, readyWorker, ledger,
   get resources(){return resources}, set resources(v){resources=v},
   get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
   get removedForest(){return removedForest}, get clearedRock(){return clearedRock}, get excavations(){return excavations},
@@ -73,6 +73,9 @@ globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, group
   get p2(){return p2}, removeLastVillager,
   get buildingDefs(){return buildingDefs},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
+  stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
+  mobileToolPicker,
+  pickMobileTool(page,id){showMobileTool(page,{dataset:{mobileTool:id}});return $('mobileToolInfo').innerHTML;},
   spawnVillager, foodCap, popCap, moveAlongPath, SEASON_YIELD, treePositions, removeTreeInstance,
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
@@ -93,6 +96,7 @@ function boot() {
     setInterval: () => 0, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {},
     requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
     addEventListener() {}, removeEventListener() {},
+    matchMedia: () => ({matches:false,addEventListener(){}}),
     innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
     location: { reload() {} },
     navigator: { userAgent: 'node' },
@@ -180,6 +184,26 @@ function firstSpot(sim, type, rot = 0) {
 const t0 = performance.now();
 let simCount = 0;
 const sim0 = boot(); simCount++;
+{
+ const picker=sim0.mobileToolPicker('land');
+ const road=sim0.pickMobileTool('land','road');
+ const clearing=sim0.pickMobileTool('land','clearing');
+ check('Mobile planning initially shows accessible icons without cost or placement controls',
+  picker.includes('aria-label="铺设道路"')&&!picker.includes('每格 2 木材')&&!picker.includes('data-mode='));
+ check('Selecting a tool reveals its details without changing the map mode',
+  road.includes('每格 2 木材')&&road.includes('data-mode="road"')&&sim0.mode==='select');
+ check('Automatic clearing is informational only',clearing.includes('自动清障')&&!clearing.includes('data-mode='));
+}
+{
+ const sim=boot(); simCount++;
+ const [x,z]=firstSpot(sim,'house'), before=sim.buildings.length;
+ sim.setMode('house');sim.stagePlacement({x,z});
+ check('Mobile house preview does not create a construction site',sim.buildings.length===before);
+ sim.setMode('select');sim.confirmPlacement();
+ check('Cancelling a mobile preview clears the pending site',sim.buildings.length===before);
+ sim.setMode('house');sim.stagePlacement({x,z});sim.confirmPlacement();sim.confirmPlacement();
+ check('Mobile confirmation commits the chosen site exactly once',sim.buildings.length===before+1&&sim.buildings.at(-1).type==='house');
+}
 {
  const sim=boot(); simCount++;
  const carrier={x:-3.5,z:2.5,lot:{foodKind:'grain'}};
@@ -329,20 +353,28 @@ const sim0 = boot(); simCount++;
  for(let gz=15;gz<20;gz++)for(const gx of [8,9])B.push(seed(gx,gz));
  sim.rebuildPlots();
  for(const t of A)Object.assign(t,{active:true,priority:3,manual:true,staffLimit:1});
- for(const t of B)Object.assign(t,{active:false,priority:1,manual:true,staffLimit:2});
+ // B stays automatic (manual=false): merging must still surface one manual plan, and the player can release it later.
+ for(const t of B)Object.assign(t,{active:false,priority:1,manual:false,staffLimit:2});
  const bridge=seed(7,17);
  sim.rebuildPlots();
  const merged=bridge.region;
  const mergedOk=merged.length===21&&merged.every(t=>t.active===false&&t.priority===3&&t.manual===true&&t.staffLimit===3);
+ for(const t of B)t.sown=[{start:0,duration:8}];
  bridge.removed=true;sim.buildings.splice(sim.buildings.indexOf(bridge),1);sim.grid[17*22+7].build=null;
  sim.rebuildPlots();
  const left=A[0].region,right=B[0].region;
  const splitOk=left.length===10&&right.length===10&&left!==right&&
   left.every(t=>t.active===false&&t.priority===3&&t.manual===true)&&
   right.every(t=>t.active===false&&t.priority===3&&t.manual===true)&&
-  left[0].staffLimit+right[0].staffLimit===3&&left[0].staffLimit<=2&&right[0].staffLimit<=2;
- check('Merging fields pauses if any paused, keeps max priority, adds manual posts; splitting redistributes them without duplicating',mergedOk&&splitOk,
+  left[0].staffLimit===1&&right[0].staffLimit===2;
+ check('Merging fields pauses if any paused, keeps max priority, adds manual posts; splitting gives planted fragments first full posts',mergedOk&&splitOk,
   {merged:mergedOk,split:splitOk,left:left[0].staffLimit,right:right[0].staffLimit});
+ for(const t of left)t.active=true;
+ sim.setFieldAuto(left[0]);
+ const autoOk=left.every(t=>t.manual===false&&t.staffLimit===2&&sim.jobLimit(t)===2)&&
+  right.every(t=>t.manual===true&&t.staffLimit===2);
+ check('Restoring automatic management clears inherited manual caps for a connected field only',autoOk,
+  {leftManual:left[0].manual,leftStaff:left[0].staffLimit,rightManual:right[0].manual});
 }
 
 {
@@ -921,12 +953,117 @@ function scriptedRun() {
   const reloaded=sim.buildings.find(b=>b.type==='plot');
   check('Reserve holds between thresholds across reload',sim.jobLimit(reloaded)===0 && sim.resources.autoFarm);
   sim.p2.food.consume(sim.resources.food-160);
-  sim.fast(20);
-  check('Reserve refills both posts at low stock',sim.groupWorkers(reloaded).length===2);
+  let refillPeak=0;
+  for(let i=0;i<400;i++){sim.stepWorld(.05);refillPeak=Math.max(refillPeak,sim.groupWorkers(reloaded).length)}
+  check('Reserve refills dynamic field work beyond the old two-post cap at low stock',refillPeak>2&&sim.groupWorkers(reloaded).length>0,
+   {peak:refillPeak,now:sim.groupWorkers(reloaded).length,limit:sim.jobLimit(reloaded)});
   sim.p2.food.add('vegetable',100);
   sim.fast(1);
   sim.toggleReserve();
-  check('Disabling reserve restores manual staffing',sim.jobLimit(reloaded)===2);
+  check('Disabling automatic scheduling restores the fixed two-post staffing',sim.jobLimit(reloaded)===2);
+}
+
+// ---- Dynamic task-based field scheduling under 农田自动调度 (autoFarm) ---------------------------------
+{
+  const sim=boot(); simCount++;
+  for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
+  sim.workOptions.haul=false;
+  sim.toggleReserve();
+  const farm=sim.buildings.find(b=>b.type==='plot');
+  const readyLimit=sim.jobLimit(farm);
+  let peak=0,multi=false;
+  for(let i=0;i<400;i++){
+    sim.stepWorld(.05);
+    peak=Math.max(peak,sim.groupWorkers(farm).length);
+    if(farm.region.some(t=>t.workers.length>1))multi=true;
+    if(farm.region.every(t=>t.sown?.[0])&&sim.groupWorkers(farm).length===0)break;
+  }
+  const sown=farm.region.filter(t=>t.sown?.[0]).length;
+  check('Automatic field tasks lift the fixed 1-per-5 cap and assign all idle hands to ready plots',
+    readyLimit===9&&peak===5&&!multi&&sown===9,
+    {readyLimit,peak,multi,sown,limit:sim.jobLimit(farm)});
+  check('Sown plots stop hiring so temporary field workers return to the general labor pool',
+    sim.groupWorkers(farm).length===0&&sim.jobLimit(farm)===0,
+    {workers:sim.groupWorkers(farm).length,limit:sim.jobLimit(farm),stages:farm.region.map(t=>sim.cropStage(t.sown?.[0]))});
+}
+{
+  const sim=boot(); simCount++;
+  for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
+  sim.workOptions.haul=false;
+  sim.seasonIndex=1;sim.seasonTime=0;
+  for(const b of sim.buildings)if(b.type==='plot')b.sown=[{start:-100,duration:12}];
+  sim.toggleReserve();
+  const farm=sim.buildings.find(b=>b.type==='plot');
+  let peak=0;let multi=false;
+  for(let i=0;i<200;i++){
+    sim.stepWorld(.05);
+    peak=Math.max(peak,sim.groupWorkers(farm).length);
+    if(farm.region.some(t=>t.workers.length>1))multi=true;
+    if(peak===5)break;
+  }
+  check('A large ripe area temporarily recruits beyond the old post cap with one worker per plot',
+    sim.jobLimit(farm)===9&&peak===5&&!multi,{limit:sim.jobLimit(farm),peak,multi});
+}
+{
+  const sim=boot(); simCount++;
+  for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
+  const farm=sim.buildings.find(b=>b.type==='plot');
+  sim.seasonIndex=1;sim.seasonTime=0;
+  sim.toggleReserve();
+  farm.sown=[null];
+  const empty=sim.jobPriority(farm);
+  farm.sown=[{start:sim.gameTime-100,duration:12}];
+  const summerRipe=sim.jobPriority(farm);
+  sim.seasonIndex=2;sim.seasonTime=30;
+  const autumnRipe=sim.jobPriority(farm);
+  sim.seasonIndex=2;sim.seasonTime=60;
+  const preWinterRipe=sim.jobPriority(farm);
+  check('Ripe harvest outranks sowing and gets a pre-winter priority boost',
+    empty===4&&summerRipe===4.5&&autumnRipe===4.5&&preWinterRipe===5.5&&preWinterRipe>autumnRipe,
+    {empty,summerRipe,autumnRipe,preWinterRipe});
+}
+{
+  const sim=boot(); simCount++;
+  for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
+  sim.seasonIndex=1;sim.seasonTime=0;
+  sim.toggleReserve();
+  const farm=sim.buildings.find(b=>b.type==='plot');
+  const high=Math.floor(sim.foodCap()*.85),yieldNow=6*sim.SEASON_YIELD[1];
+  // projected harvest also reserves pantry room: here all plots are empty, so only stock counts.
+  sim.p2.food.add('vegetable',210-sim.resources.food);
+  sim.updateReserve();
+  const q210=sim.jobLimit(farm);
+  sim.p2.food.add('vegetable',220-sim.resources.food);
+  sim.updateReserve();
+  const q220=sim.jobLimit(farm);
+  sim.p2.food.add('vegetable',230-sim.resources.food);
+  sim.updateReserve();
+  const atHigh=sim.jobLimit(farm);
+  sim.p2.food.consume(sim.resources.food-86);
+  sim.updateReserve();
+  const low=sim.jobLimit(farm);
+  check('Near-full granary thins new sowing quotas and high stock pauses field tasks',
+    q210===Math.floor((high-210)/yieldNow)&&q210===2&&q220===1&&atHigh===0&&low===9,
+    {high,yieldNow,q210,q220,atHigh,low});
+}
+{
+  const sim=boot(); simCount++;
+  while(sim.villagers.length>1)sim.removeLastVillager();
+  for(const b of sim.buildings)b.active=b.type==='plot';
+  const v=sim.villagers[0];v.readyAt=0;
+  sim.toggleReserve();
+  const walk=sim.grid.find(t=>sim.walkable(t.x,t.z));
+  const pushLots=n=>{
+    sim.groundLots.length=0;
+    for(let i=0;i<n;i++)sim.groundLots.push({x:walk.wx,z:walk.wz,amount:1,kind:'food',foodKind:'grain',since:sim.gameTime-1,source:'plot',fx:0,fz:0});
+  };
+  pushLots(3);v.state='idle';v.job=null;v.path=[];v.lot=null;sim.assignIdle(v);
+  const stateAfterThree=v.state,normalFieldJob=stateAfterThree==='toWork'&&!!v.job;
+  pushLots(4);v.state='idle';v.job=null;v.path=[];if(v.lot){delete v.lot.worker;v.lot=null}sim.assignIdle(v);
+  const stateAfterFour=v.state,backlogPickup=stateAfterFour==='toPickup'&&!!v.lot;
+  check('A four-lot grain backlog shortens the 6 s pickup grace and hauls before new field work',
+    normalFieldJob&&backlogPickup,
+    {normalFieldJob,stateAfterThree,backlogPickup,stateAfterFour});
 }
 {
   const sim=boot(); simCount++;

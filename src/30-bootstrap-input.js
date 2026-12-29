@@ -8,8 +8,9 @@ seedBuild('lumber',3,-2);
 // Villagers are created after the starter buildings so their spawn spots can avoid footprints.
 for(let i=0;i<5;i++)spawnVillager();
 function makePreview(){if(preview)scene.remove(preview);preview=makeBuilding(mode,0,0,rotation,1);preview.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.48;o.material.depthWrite=false}});scene.add(preview)}
-function message(s){$('status').textContent=s}
-function setMode(m){cancelPlots();mode=m;selected=null;$('inspect').style.display='none';document.querySelectorAll('[data-build]').forEach(b=>b.classList.toggle('active',b.dataset.build===m));if(buildingDefs[m])makePreview();else if(preview){scene.remove(preview);preview=null}if(m==='plot')message(plotHint);else if(m==='road')message('道路模式：点击岛上空地铺设道路（2 木材），经过道路的村民移动速度提高 35%。');else if(m==='quarry')message('采石模式：点击岛上的岩石露头，空闲居民会前往开凿并在完工后运回 5 石料。');else if(m==='select')message('观察模式：拖动旋转镜头，点击建筑查看信息。');else message(`放置${buildingDefs[m].label}：拖动镜头观察，点击绿色预览位置确认。`)}
+let statusTimer;
+function message(s){const el=$('status');el.textContent=s;el.classList.add('recent');clearTimeout(statusTimer);statusTimer=setTimeout(()=>el.classList.remove('recent'),3200);}
+function setMode(m){cancelPlots();clearPlacement();mode=m;document.body.dataset.buildMode=m;selected=null;$('inspect').style.display='none';document.querySelectorAll('[data-build]').forEach(b=>b.classList.toggle('active',b.dataset.build===m));if(buildingDefs[m]){makePreview();if(mobileHUD.matches)preview.visible=false;}else if(preview){scene.remove(preview);preview=null}if(mobileHUD.matches&&m!=='select')message(m==='plot'?'点地块预览，再点另一角可划定矩形。':'点地图选址，再按确认。');else if(m==='plot')message(plotHint);else if(m==='road')message('道路模式：点击岛上空地铺设道路（2 木材），经过道路的村民移动速度提高 35%。');else if(m==='quarry')message('采石模式：点击岛上的岩石露头，空闲居民会前往开凿并在完工后运回 5 石料。');else if(m==='select')message('观察模式：拖动旋转镜头，点击建筑查看信息。');else message(`放置${buildingDefs[m].label}：拖动镜头观察，点击绿色预览位置确认。`)}
 function pointerWorld(ev){const r=renderer.domElement.getBoundingClientRect();pointer.x=(ev.clientX-r.left)/r.width*2-1;pointer.y=-(ev.clientY-r.top)/r.height*2+1;raycaster.setFromCamera(pointer,camera);return raycaster.ray.intersectPlane(groundPlane,hitPoint)?hitPoint.clone():null}
 const plotHint='单格耕地：左键拖出矩形，松开铺设绿格，跳过红格。Esc 取消。';
 let plotDrag=null,plotOverlay=null;
@@ -63,7 +64,7 @@ function cancelPlots(){
 const plotCanvas=renderer.domElement;
 // Capture the planting gesture before OrbitControls starts rotating.
 plotCanvas.addEventListener('pointerdown',ev=>{
- if(mode!=='plot'||ev.button!==0||!ev.isPrimary)return;
+ if(mode!=='plot'||mobileHUD.matches||ev.pointerType==='touch'||ev.button!==0||!ev.isPrimary)return;
  ev.stopImmediatePropagation();
  const start=dragTile(ev);
  if(!start)return;
@@ -74,7 +75,7 @@ plotCanvas.addEventListener('pointerdown',ev=>{
  showRectangle(start);
 },true);
 plotCanvas.addEventListener('pointermove',ev=>{
- if(!plotDrag)return;
+ if(plotDrag?.id==null)return;
  ev.stopImmediatePropagation();
  if(ev.pointerId===plotDrag.id)showRectangle(dragTile(ev));
 },true);
@@ -90,8 +91,79 @@ for(const name of ['pointercancel','lostpointercapture'])plotCanvas.addEventList
  if(ev.pointerId===plotDrag?.id)cancelPlots();
 });
 window.addEventListener('blur',cancelPlots);
-window.addEventListener('keydown',ev=>{if(ev.key==='Escape')cancelPlots()});
-let pressStart=null;renderer.domElement.addEventListener('pointerdown',ev=>{pressStart={x:ev.clientX,y:ev.clientY,id:ev.pointerId}});renderer.domElement.addEventListener('pointermove',ev=>{if(!buildingDefs[mode]||!preview)return;preview.visible=true;let p=pointerWorld(ev);if(!p)return;let x=mode==='plot'?Math.floor(p.x)+1:Math.round(p.x),z=mode==='plot'?Math.floor(p.z)+1:Math.round(p.z),pox=preview.userData.ox||0,poz=preview.userData.oz||0;preview.position.set(x+pox,heightAt(x+pox,z+poz)+.02,z+poz);preview.rotation.y=rotation*Math.PI/2;let ok=canPlace(mode,x,z,rotation);preview.traverse(o=>{if(o.isMesh&&o.material.color)o.material.color.set(ok?0x8dff9a:0xff7777)});if(!ok){const why=placeBlockReason(mode,x,z,rotation),t='这里无法建造：'+why;if($('status').textContent!==t)message(t)}else if($('status').textContent.startsWith('这里无法建造'))message(mode==='plot'?plotHint:`放置${buildingDefs[mode].label}：拖动镜头观察，点击绿色预览位置确认。`)});renderer.domElement.addEventListener('pointerup',ev=>{if(mode==="plot"||ev.target!==renderer.domElement||!pressStart)return;const moved=pressStart&&pressStart.id===ev.pointerId&&Math.hypot(ev.clientX-pressStart.x,ev.clientY-pressStart.y)>9;pressStart=null;if(moved)return;let p=pointerWorld(ev);if(!p)return;let x=mode==='plot'?Math.floor(p.x)+1:Math.round(p.x),z=mode==='plot'?Math.floor(p.z)+1:Math.round(p.z);if(buildingDefs[mode]){placeBuilding(mode,x,z,rotation);return}let t=cellAt(p.x,p.z);if(!t)return;if(mode==='road'){if(t.type!=='water'&&!t.build&&!t.road&&resources.wood>=2){resources.wood-=2;t.road=true;addRoadMesh(t);shadowDirty=true;message('道路已铺设，经过它的村民移动速度提高 35%。');refreshHUD()}else message('这里不能铺路或木材不足。');return}if(mode==='quarry'){if(t.build){message('这里已被建筑占用，无法开凿。');return}if(t.type!=='rock'){message('请点击岩石露头（灰色碎石地块）。');return}const key=t.z*SIZE+t.x;if(excavations.some(q=>q.key===key)){message('这里已经在开凿中了。');return}excavations.push({key,t,progress:0,workTime:0,worker:null,stone:5});message('已安排空闲居民开凿岩石，完工后运回 5 石料。');refreshHUD();return}const found=t.build;if(found)inspect(found);else{$('inspect').style.display='none';selected=null}});
+window.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(pendingPlacement||mobileHUD.matches&&mode!=='select')setMode('select');else cancelPlots()}});
+const mobileHUD=matchMedia('(max-width: 600px), (pointer: coarse) and (max-width: 1024px)');
+let pressStart=null,pendingPlacement=null;
+ delete document.body.dataset.stagedPlacement;
+const mapPointers=new Set();
+function clearPlacement(){
+ pendingPlacement=null;
+ $('mobileConfirm').disabled=true;
+ if(preview)preview.visible=false;
+}
+function updatePreview(p){
+ const x=Math.round(p.x),z=Math.round(p.z),[ox,oz]=meshOffset(mode,rotation);
+ preview.visible=true;
+ preview.position.set(x+ox,heightAt(x+ox,z+oz)+.02,z+oz);
+ preview.rotation.y=rotation*Math.PI/2;
+ const cost=buildingDefs[mode].cost||{};
+ const why=placeBlockReason(mode,x,z,rotation)||((cost.wood||0)>Math.max(0,resources.wood-reservedWood())||(cost.stone||0)>resources.stone||(cost.food||0)>resources.food?"可用资源不足。":"");
+ preview.traverse(o=>{if(o.isMesh&&o.material.color)o.material.color.set(why?0xff7777:0x8dff9a)});
+ return why;
+}
+function stagePlacement(p){
+ document.body.dataset.stagedPlacement="1";
+ if(mode==='plot'){
+  const end={x:Math.floor(p.x)+1,z:Math.floor(p.z)+1};
+  if(!pendingPlacement||pendingPlacement.complete){cancelPlots();plotDrag={start:end};}
+  const complete=!!pendingPlacement&&!pendingPlacement.complete;
+  showRectangle(end);
+  const cells=plotRectangle(plotDrag.start,end),valid=cells.filter(t=>t.ok).length;
+  pendingPlacement={end,complete};
+  $('mobileConfirm').disabled=!valid;
+  message(`可划定 ${valid}/${cells.length} 格 · 免费${complete?'':' · 再点一角可扩大范围'}`);
+  return;
+ }
+ pendingPlacement={p};
+ const t=cellAt(p.x,p.z);
+ const why=preview?updatePreview(p):mode==='road'
+  ?(!t||t.type==='water'||t.build||t.road||resources.wood<2?'这里不能铺路或木材不足。':'')
+  :(!t||t.build||t.type!=='rock'||excavations.some(q=>q.key===t.z*SIZE+t.x)?'请选择尚未开凿且未被占用的岩石。':'');
+ $('mobileConfirm').disabled=!!why;
+ message(why||`${buildingDefs[mode]?.label||(mode==='road'?'道路 · 2 木材':'采石')}：已选址，等待确认。`);
+}
+plotCanvas.addEventListener('pointerdown',ev=>{
+ mapPointers.add(ev.pointerId);
+ pressStart=mapPointers.size===1&&ev.isPrimary&&ev.button===0?{id:ev.pointerId,x:ev.clientX,y:ev.clientY}:null;
+});
+plotCanvas.addEventListener('pointermove',ev=>{
+ if(pressStart?.id===ev.pointerId&&Math.hypot(ev.clientX-pressStart.x,ev.clientY-pressStart.y)>9)pressStart=null;
+ if(mobileHUD.matches||ev.pointerType==='touch'||mode==='plot'||!preview)return;
+ const p=pointerWorld(ev);
+ if(p){const why=updatePreview(p);if(why)message('这里无法建造：'+why);else if($('status').textContent.startsWith('这里无法建造'))message('点击绿色预览位置放置建筑。');}
+});
+window.addEventListener('pointerup',ev=>{
+ mapPointers.delete(ev.pointerId);
+ if(pressStart?.id!==ev.pointerId)return;
+ const start=pressStart;pressStart=null;
+ if(Math.hypot(ev.clientX-start.x,ev.clientY-start.y)>9||document.elementFromPoint(ev.clientX,ev.clientY)!==plotCanvas)return;
+ const p=pointerWorld(ev);if(!p)return;
+ if((mobileHUD.matches||ev.pointerType==='touch')&&mode!=='select')stagePlacement(p);
+ else if(mode!=='plot')applyMapPoint(p);
+});
+window.addEventListener('pointercancel',ev=>{mapPointers.delete(ev.pointerId);if(pressStart?.id===ev.pointerId)pressStart=null;});
+window.addEventListener('blur',()=>{mapPointers.clear();pressStart=null;if(pendingPlacement)setMode('select');});
+$('mobileCancel').onclick=()=>setMode('select');
+$('mobileRotate').onclick=()=>{rotation=(rotation+1)%4;if(pendingPlacement?.p)stagePlacement(pendingPlacement.p);};
+$('mobileConfirm').onclick=()=>{
+ if(!pendingPlacement)return;
+ if(mode==='plot'){if(plotDrag)plantRectangle(plotDrag.start,pendingPlacement.end);}
+ else if(applyMapPoint(pendingPlacement.p)===false)return;
+ const result=$('status').textContent;
+ setMode('select');message(result);
+};
+mobileHUD.addEventListener('change',()=>setMode('select'));
+function applyMapPoint(p){let x=mode==='plot'?Math.floor(p.x)+1:Math.round(p.x),z=mode==='plot'?Math.floor(p.z)+1:Math.round(p.z);if(buildingDefs[mode])return placeBuilding(mode,x,z,rotation);let t=cellAt(p.x,p.z);if(!t)return;if(mode==='road'){if(t.type!=='water'&&!t.build&&!t.road&&resources.wood>=2){resources.wood-=2;t.road=true;addRoadMesh(t);shadowDirty=true;message('道路已铺设，经过它的村民移动速度提高 35%。');refreshHUD()}else message('这里不能铺路或木材不足。');return}if(mode==='quarry'){if(t.build){message('这里已被建筑占用，无法开凿。');return}if(t.type!=='rock'){message('请点击岩石露头（灰色碎石地块）。');return}const key=t.z*SIZE+t.x;if(excavations.some(q=>q.key===key)){message('这里已经在开凿中了。');return}excavations.push({key,t,progress:0,workTime:0,worker:null,stone:5});message('已安排空闲居民开凿岩石，完工后运回 5 石料。');refreshHUD();return}const found=t.build;if(found)inspect(found);else{$('inspect').style.display='none';selected=null}}
 function inspect(b){selected=b;$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('inspectText').textContent=b.progress<1?`${b.stage==='clearing'?'工地清障':b.stage==='materials'?'等待材料':'主体施工'} · ${Math.floor(b.progress*100)}% · ${buildingDefs[b.type].desc}`:buildingDefs[b.type].desc;$('demolish').disabled=b.type==='hall'}
 $('closeInspect').onclick=()=>$('inspect').style.display='none';$('rotateInspect').onclick=()=>{if(!selected)return;const b=selected,newRot=(b.rot+1)%4,cells=footprintCells(b.type,b.x,b.z,newRot);if(cells.some(t=>!t||t.type==='water'||(t.build&&t.build!==b))||Math.max(...cells.map(t=>t.y))-Math.min(...cells.map(t=>t.y))>.42){message('无法旋转：新朝向会占用其他地块、进入水域或坡度过大。');return}grid.forEach(t=>{if(t.build===b)t.build=null});b.rot=newRot;cells.forEach(t=>{t.build=b});clearDropFootprint();b.mesh.rotation.y=b.rot*Math.PI/2;b.mesh.userData.rot=b.rot;{const [ox,oz]=meshOffset(b.type,b.rot),hy=heightAt(b.x+ox,b.z+oz);b.mesh.position.set(b.x+ox,hy,b.z+oz);b.mesh.userData.ox=ox;b.mesh.userData.oz=oz;if(b.site){b.site.rotation.y=b.rot*Math.PI/2;b.site.position.set(b.x+ox,hy+.035,b.z+oz)}}message('建筑朝向已旋转。')};$('demolish').onclick=()=>{if(!selected||selected.type==='hall')return;const b=selected;/* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */if(b.type==='house'&&b.progress>=1&&popCap()-3<villagers.length){message('无法拆除：这栋民居里还住着居民（先建好另一栋民居腾出容量）。');return}
  if(b.type==='granary'&&b.progress===1){
