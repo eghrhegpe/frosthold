@@ -230,7 +230,7 @@ function continueFieldWork(v,b){
  return assignProduction(v,fieldGroup(b));
 }
 function assignIdle(v){
- if(!readyWorker(v))return false;
+ if(!readyWorker(v)||(p2.familyExperiment&&v.ageStage==='child'))return false;
  if(lesson&&gameTime<lesson.helpUntil&&!villagers.some(w=>w.lot?.foodKind)){
   if(offerPickup(v,false,true)||offerMillSupply(v))return true;
   if(assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill')))return true;
