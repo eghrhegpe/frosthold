@@ -55,12 +55,17 @@ p2.pages.productionTypes.push('mill');
 p2.pages.productionDesc.mill='每批最多加工 6 原粮，成品运入库后计入口粮。';
 function toggleReserve(){
  resources.autoFarm=!resources.autoFarm;
+ if(resources.autoFarm){
+  for(const v of villagers)if(isField(v.job)&&['toWork','working'].includes(v.state))v.farmPost=v.job;
+ }
+ reconcileFarmCrews();
  save();renderPage();
 }
 function adjustStaff(b,delta){
  const max=maxJobs(b)||0;
  b.staffLimit=Math.max(0,Math.min(max,(b.staffLimit??max)+delta));
  if(b.region){b.manual=true;sharePlan(b)}
+ if(isField(b))reconcileFarmCrews();
  // Keep paid-for cargo in transit. Idle input-starved workers can leave immediately.
  for(const v of [...groupWorkers(b)].reverse()){
   if(groupWorkers(b).length<=b.staffLimit)break;
@@ -76,14 +81,7 @@ function setFieldAuto(b){
  sharePlan(head);
  return true;
 }
-// Task-based automatic field scheduling (global 农田自动调度):
-// a plot is a temporary task only while it needs sowing or is ripe; growing plots release their worker.
-// One worker per ready plot, no fixed 1-per-5-tiles cap while automatic scheduling is enabled.
 const FIELD_WINTER_PREP_TIME=60; // seconds into autumn (season length 90)
-function fieldAutoDemand(b){
- if(b.type==='farm')return [0,1].filter(i=>fieldBedReady(b,i)).length;
- return fieldGroup(b).filter(t=>t.active!==false&&fieldBedReady(t,0)).length;
-}
 function jobPriority(b){
  if(resources.autoFarm&&isField(b)){
   const crop=b.sown?.[0];
@@ -99,7 +97,6 @@ function jobPriority(b){
 }
 function jobLimit(b){
  if(b.active===false)return 0;
- if(isField(b)&&resources.autoFarm&&!b.manual)return fieldAutoDemand(b);
  if(b.type==='mill'&&!(b.millGrain>0))return 0;
  if((b.type==='hall'||b.type==='mill')&&fieldLots(b).some(l=>l.kind==='food'&&!l.worker))return 0;
  if(b.type==='hall')return totalGrain()>0&&!workingMills().length?1:0;
@@ -121,7 +118,7 @@ function economyPage(){
  }).join('');
  const trainees=villagers.filter(v=>!readyWorker(v));
  const idle=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
- const reserveStatus=!resources.autoFarm?'关闭':'按农时排工';
+ const reserveStatus=!resources.autoFarm?'关闭':'固定农职';
  return `${pageButton('返回聚落','page:overview',true)}
  <div class="pageSection">人口 ${villagers.length} · 劳动力 ${villagers.length-trainees.length} · 空闲 ${idle}</div>
  <p class="pageSub">安置中 ${trainees.length} 人 · 新居民消耗口粮，30 秒后上岗。</p>
@@ -130,8 +127,8 @@ function economyPage(){
  <p class="pageSub">农田收获原粮。搬运工从库房送原粮到水磨，加工完成后再把口粮运入库。没有启用的水磨时，议事厅负责小批量手磨。</p>
  <div class="pageActions"><button data-mode="mill">选址建造水磨 · 20 木 8 石</button></div>
  <div class="pageSection">农田自动调度 · ${reserveStatus}</div>
- <p class="pageSub">春季播种，生长期间释放劳动力，成熟后收割。春播照常安排，粮仓满时收获留在地面待运。入秋最后 30 秒优先抢收，入冬仍在田里的作物会受霜损失。</p>
- <div class="pageActions">${pageButton(resources.autoFarm?'关闭自动调度':'启用自动调度','reserve')}</div>
+ <p class="pageSub">连片农田每 5 格设 1 个农职（向上取整）。原班农工负责春播和收割，农闲时可以帮忙搬运。春播照常安排，粮仓满时收获留在地面待运。入秋最后 30 秒优先抢收，入冬仍在田里的作物会受霜损失。</p>
+ <div class="pageActions">${pageButton(resources.autoFarm?'关闭固定农职':'启用固定农职','reserve')}</div>
  <div class="pageSection">库存趋势 · 近 ${Math.round(seconds)} 游戏秒</div>
  <p class="pageSub">交付只计运抵物资，净变包含建设、消耗和损失。曲线各自缩放。</p>${rows}`;
 }

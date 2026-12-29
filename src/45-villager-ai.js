@@ -76,10 +76,13 @@ function validTree(v){
  return p&&!removedForest.has(v.treeId)&&!grid[p.cell].build&&
   Math.hypot(v.x-p.x,v.z-p.z)<=.54;
 }
-function nearestJob(v,skip=null){
+function nearestJob(v,skip=null,region=null){
  const jobs=[],counts=new Map();
  for(const w of villagers)if(w!==v&&w.job?.region)counts.set(w.job.region,(counts.get(w.job.region)||0)+1);
- for(const b of buildings){if(skip?.has(b)||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){if(isField(b)&&availableFieldBed(b,v)==null)continue;
+ for(const b of region??buildings){if(skip?.has(b)||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){if(isField(b)){
+  if(resources.autoFarm&&(!v.farmPost||!fieldGroup(b).includes(v.farmPost)))continue;
+  if(availableFieldBed(b,v)==null)continue;
+ }
  const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;if(assigned<jobLimit(b)){if(b.type==='lumber'&&!treePositions.some((p,i)=>!removedForest.has(i)&&Math.hypot(p.x-b.x,p.z-b.z)<4.8))continue;if(b.type==='gather'&&!gatherForestOk(b))continue;const rule=p2.jobs[b.type];if(rule&&rule.canAssign&&!rule.canAssign(b,v))continue;jobs.push(b)}}}jobs.sort((a,b)=>jobPriority(b)-jobPriority(a)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs[0]||null}
 // Yield to traffic before the worker reaches us. Stay in the current tile
 // so the next path segment remains valid even beside water or a building.
@@ -201,8 +204,37 @@ function releaseVillager(v,retryDelay=0){leaveLot(v);v.bed=null;if(v.job&&v.job.
 // Walkable cells around a rock tile, resolved through the shared multi-goal Dijkstra.
 function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF),gz=Math.floor(q.t.wz+HALF),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
 // Choose the next task for an idle villager: quarry orders > construction sites > hauling wood to sites > production jobs.
+function assignProduction(v,region=null){
+ let skip=null;
+ for(let job=nearestJob(v,skip,region);job;job=nearestJob(v,skip,region)){
+  const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v);
+  if(ap&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
+   job.workers.push(v);
+   if(isField(job)){
+    v.bed=availableFieldBed(job,v);
+    if(v.farmPost)v.farmPost=job;
+   }
+   return true;
+  }
+  (skip??=new Set()).add(job);
+ }
+ if(skip){v.retryAt=gameTime+2;v.lastBlockReason='岗位周围没有可达的工作位置'}
+ return false;
+}
+function continueFieldWork(v,b){
+ b.workers=b.workers.filter(w=>w!==v);
+ v.bed=null;
+ return assignProduction(v,fieldGroup(b));
+}
 function assignIdle(v){
  if(!readyWorker(v))return false;
+ if(resources.autoFarm){
+  v.farmPost??=claimFarmPost(v);
+  if(v.farmPost){
+   if(assignProduction(v,fieldGroup(v.farmPost)))return true;
+   return offerMillSupply(v)||offerPickup(v,false);
+  }
+ }
  for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
  const activeBuilders=villagers.filter(q=>q.state==='toBuild'||q.state==='building'||q.state==='clearingSite').length;
  if(activeBuilders<builderTarget){
@@ -225,21 +257,9 @@ function assignIdle(v){
  if(haulTarget>activeHaulers()&&offerPickup(v,false))return true;
  if(offerMillSupply(v))return true;
  if(offerPickup(v,true))return true;
- let skip=null;
- for(let job=nearestJob(v);job;job=nearestJob(v,skip)){
-  const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v);
-  if(ap){
-   job.workers.push(v);
-   if(sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
-    if(isField(job))v.bed=availableFieldBed(job,v);
-    return true;
-   }
-  }
-  (skip??=new Set()).add(job);
- }
+ if(assignProduction(v))return true;
  if(offerPickup(v,false))return true;
- if(!skip&&(excavations.length||buildings.some(b=>b.progress<1)))v.retryAt=gameTime+.5;
- if(skip){v.retryAt=gameTime+2;v.lastBlockReason='岗位周围没有可达的工作位置'}
+ if(!(v.retryAt>gameTime)&&(excavations.length||buildings.some(b=>b.progress<1)))v.retryAt=gameTime+.5;
  return false;
 }
 function stepVillagers(dt){
@@ -351,7 +371,8 @@ function stepVillagers(dt){
     if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}
     if(!v.job.sown?.[v.bed]&&v.wait>=interval){
      sowBed(v.job,v.bed);
-     releaseVillager(v);continue;
+     if(!continueFieldWork(v,v.job))releaseVillager(v);
+     continue;
     }
    }
    if(workOptions.move&&v.job.type==='farm'&&v.wait-dt<interval/2&&v.wait>=interval/2)shiftStation(v);
@@ -359,10 +380,15 @@ function stepVillagers(dt){
    if(v.state==='working'&&v.wait>=interval&&ripe){
     const fieldCrop=isField(v.job)?cropDefinition(v.job.sown[v.bed]):null;
     if(fieldCrop){
-     v.job.sown[v.bed]=null;
-     v.job.sownYears??=[];
-     v.job.sownYears[v.bed]=year;
-     v.bed=null;
+     const b=v.job;
+     b.sown[v.bed]=null;
+     b.sownYears??=[];
+     b.sownYears[v.bed]=year;
+     const amount=+(fieldCrop.yield*p2.yieldMult(v,b)).toFixed(2);
+     p2.afterCycle(v,b);
+     const continuing=continueFieldWork(v,b);
+     dropGoods(v,b,fieldCrop.goods,amount,0,false,continuing);
+     continue;
     }
     const b=v.job,rule=p2.jobs[b.type];
     if(rule){if(rule.work(v,b))p2.afterCycle(v,b)}
@@ -375,8 +401,8 @@ function stepVillagers(dt){
     else if(b.type==='gather'){if(!gatherForestOk(b)){b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';message('采集小屋附近的森林已被砍光，请保留森林或迁建。')}else{dropGoods(v,b,'food',+(3*p2.yieldMult(v,b)).toFixed(2));p2.afterCycle(v,b)}}
     else if(b.type==='lumber'&&(!validTree(v)||!removeTreeInstance(v.treeId))){releaseVillager(v)}
     else{const mult=p2.yieldMult(v,b);
-     const amount=(fieldCrop?.yield??4)*mult;
-     dropGoods(v,b,fieldCrop?.goods??'wood',+amount.toFixed(2));
+     const amount=4*mult;
+     dropGoods(v,b,'wood',+amount.toFixed(2));
      p2.afterCycle(v,b);
     }
    }

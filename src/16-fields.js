@@ -131,6 +131,29 @@ function fieldGroup(b){return b.region||[b]}
 function groupHead(b){return !b.region||b.region[0]===b}
 function groupWorkers(b){return b.region?b.region.flatMap(t=>t.workers):b.workers}
 function maxJobs(b){return b.region?Math.ceil(b.region.length/5):buildingDefs[b.type].jobs}
+function farmCrew(b){
+ const region=fieldGroup(b);
+ return villagers.filter(v=>v.farmPost&&region.includes(v.farmPost));
+}
+function reconcileFarmCrews(){
+ const counts=new Map();
+ for(const v of villagers){
+  const post=v.farmPost;
+  if(!post)continue;
+  const region=post.region||post;
+  const used=counts.get(region)||0;
+  if(!resources.autoFarm||post.removed||used>=(post.staffLimit??maxJobs(post))){
+   v.farmPost=null;
+   if(resources.autoFarm&&isField(v.job)&&['toWork','working'].includes(v.state))releaseVillager(v);
+  }else counts.set(region,used+1);
+ }
+}
+function claimFarmPost(v){
+ const sites=buildings.filter(b=>isField(b)&&groupHead(b)&&b.progress>=1&&b.active!==false&&
+  farmCrew(b).length<(b.staffLimit??maxJobs(b)));
+ return sites.sort((a,b)=>(b.priority||1)-(a.priority||1)||
+  Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0]||null;
+}
 function sharePlan(b){
  for(const t of fieldGroup(b)){
   t.active=b.active;t.priority=b.priority;t.staffLimit=b.staffLimit;t.manual=b.manual;
@@ -191,6 +214,7 @@ function rebuildPlots(){
   }
   sharePlan(head);
  }
+ reconcileFarmCrews();
 }
 // Expand saved fields before creating any meshes. Unfinished sites keep their construction state.
 function migrateField(b){

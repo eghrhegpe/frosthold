@@ -38,7 +38,7 @@
   "idle",
   "idle",
   "idle",
-  "return",
+  "toPickup",
   "working"
  ]
 }

@@ -184,7 +184,10 @@ $('closeInspect').onclick=()=>$('inspect').style.display='none';$('rotateInspect
  else resources.wood+=Math.floor((buildingDefs[b.type].cost.wood||0)*.35);
  if(b.site){world.remove(b.site);b.site=null}
  world.remove(b.mesh);b.removed=true;b.active=false;shadowDirty=true;
- buildings=buildings.filter(q=>q!==b);grid.forEach(t=>{if(t.build===b)t.build=null});if(b.type==='plot')rebuildPlots();
+ buildings=buildings.filter(q=>q!==b);grid.forEach(t=>{if(t.build===b)t.build=null});if(isField(b)){
+  for(const v of villagers)if(v.farmPost===b)v.farmPost=b.region?.find(t=>t!==b)||null;
+  if(b.type==='plot')rebuildPlots();
+ }
  syncDrops();
  $('inspect').style.display='none';selected=null;refreshHUD();message('建筑已拆除，回收了部分材料。')};
 document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=()=>{rotation=(rotation+1)%4;if(preview)preview.rotation.y=rotation*Math.PI/2;message('预览建筑旋转90°。')};$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm('确定清除本机存档并重新开始？')){localStorage.removeItem('frosthold-three-save');location.reload()}};

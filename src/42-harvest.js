@@ -149,15 +149,16 @@ function offerPickup(v,urgent){
  if(!urgent)v.pickupRetry=gameTime+1;
  return false;
 }
-function dropGoods(v,b,kind,amount,leather=0,clearing=false){
+function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false){
  const l={fx:b?.x,fz:b?.z,source:clearing?'clearing':b?.type||'quarry',x:v.x,z:v.z,amount,kind,leather,since:gameTime};
  if(kind==='food')l.foodKind=p2.food.kindFor(v);
  if(kind==='rawGrain')l.foodKind='grain';
  if(kind==='hunter')l.foodKind='protein';
  groundLots.push(l);
  if(clearing){clearDropFootprint(true);return}
- releaseVillager(v);
  syncDrops();
+ if(keepWorker)return;
+ releaseVillager(v);
  if(hasRoom(l)&&(!workOptions.haul||!villagers.some(w=>w!==v&&readyWorker(w)&&w.state==='idle')))
   reserveLot(v,l,[{x:l.x,z:l.z}]);
 }

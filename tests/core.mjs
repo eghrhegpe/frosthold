@@ -1,6 +1,7 @@
 // Minimal, fast "core" verification for frosthold-threejs.html — runs the REAL module script in Node.
 //
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
+//   node tests/core.mjs --economy [--growth-only]
 //
 // How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
 // lines are stripped, and it is executed inside a vm context where THREE / OrbitControls / DOM are inert
@@ -81,7 +82,12 @@ globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, group
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
 };`;
 
-function boot() {
+function boot(randomSeed) {
+  const math = randomSeed == null ? Math : Object.create(Math);
+  if (randomSeed != null) math.random = () => {
+    randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0;
+    return randomSeed / 4294967296;
+  };
   const els = new Map();
   const document = {
     getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },
@@ -92,7 +98,7 @@ function boot() {
   };
   const store = new Map();
   const sandbox = {
-    console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, parseFloat, parseInt, performance,
+    console, Math: math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, parseFloat, parseInt, performance,
     setInterval: () => 0, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {},
     requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
     addEventListener() {}, removeEventListener() {},
@@ -110,6 +116,13 @@ function boot() {
   new vm.Script(gameSrc + '\n' + HOOK, { filename: 'frosthold-module.js' }).runInContext(sandbox);
   if (!sandbox.__sim) throw new Error('module did not expose __sim');
   return sandbox.__sim;
+}
+
+if (args.includes('--economy')) {
+  const { runEconomy } = await import('../experiments/economy-curve.mjs');
+  const scenarios = runEconomy(boot, { growthOnly: args.includes('--growth-only') });
+  fs.writeFileSync(1, JSON.stringify(scenarios, null, 2) + '\n');
+  process.exit(0);
 }
 
 // ---- tiny test helper ----------------------------------------------------------------------------------
@@ -996,7 +1009,7 @@ function scriptedRun() {
   sim.fast(20);
   check('Manual cuts preserve returning loads',cargo>0 && near(sim.deliveries.rawGrain-before,cargo,.001) && !sim.groupWorkers(farm).length);
 }
-// ---- Dynamic task-based field scheduling under 农田自动调度 (autoFarm) ---------------------------------
+// ---- Fixed farm crews under 农田自动调度 (autoFarm) -----------------------------------------------------
 {
   const sim=boot(); simCount++;
   for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
@@ -1005,19 +1018,39 @@ function scriptedRun() {
   const farm=sim.buildings.find(b=>b.type==='plot');
   const readyLimit=sim.jobLimit(farm);
   let peak=0,multi=false;
-  for(let i=0;i<400;i++){
+  for(let i=0;i<1200;i++){
     sim.stepWorld(.05);
     peak=Math.max(peak,sim.groupWorkers(farm).length);
     if(farm.region.some(t=>t.workers.length>1))multi=true;
     if(farm.region.every(t=>t.sown?.[0])&&sim.groupWorkers(farm).length===0)break;
   }
   const sown=farm.region.filter(t=>t.sown?.[0]).length;
-  check('Automatic field tasks lift the fixed 1-per-5 cap and assign all idle hands to ready plots',
-    readyLimit===9&&peak===5&&!multi&&sown===9,
+  check('Automatic spring sowing covers all nine plots with at most two workers',
+    readyLimit===2&&peak===2&&!multi&&sown===9,
     {readyLimit,peak,multi,sown,limit:sim.jobLimit(farm)});
-  check('Sown plots stop hiring so temporary field workers return to the general labor pool',
-    sim.groupWorkers(farm).length===0&&sim.jobLimit(farm)===0,
-    {workers:sim.groupWorkers(farm).length,limit:sim.jobLimit(farm),stages:farm.region.map(t=>sim.cropStage(t.sown?.[0]))});
+  const crew=sim.villagers.map(v=>!!v.farmPost);
+  check('Finished spring sowing keeps two farm posts and leaves three general workers',
+    sim.groupWorkers(farm).length===0&&crew.filter(Boolean).length===2);
+  sim.fast(90);
+  sim.save();
+  const resumed=boot(); simCount++;
+  resumed.savedRaw=sim.savedRaw;
+  resumed.load();
+  const reloadedCrew=resumed.villagers.map(v=>!!v.farmPost);
+  const worked=new Set();
+  let harvested=0;
+  for(let i=0;i<4400;i++){
+    resumed.stepWorld(.05);
+    resumed.villagers.forEach((v,index)=>{
+      if(v.job?.type==='plot')worked.add(index);
+    });
+    harvested=resumed.buildings.filter(b=>b.type==='plot'&&!b.sown?.[0]).length;
+    if(harvested===9)break;
+  }
+  check('The same two farmers survive a summer reload and harvest all nine plots before winter',
+    crew.every((isFarmer,i)=>isFarmer===reloadedCrew[i])&&worked.size===2&&
+    [...worked].every(i=>crew[i])&&harvested===9&&resumed.seasonIndex!==3,
+    {crew,reloadedCrew,worked:[...worked],harvested,season:resumed.seasonIndex});
 }
 {
   const sim=boot(); simCount++;
@@ -1027,15 +1060,20 @@ function scriptedRun() {
   for(const b of sim.buildings)if(b.type==='plot')b.sown=[{start:-100,duration:12}];
   sim.toggleReserve();
   const farm=sim.buildings.find(b=>b.type==='plot');
-  let peak=0;let multi=false;
-  for(let i=0;i<200;i++){
+  const readyLimit=sim.jobLimit(farm);
+  let peak=0,multi=false,continued=false;
+  for(let i=0;i<1200;i++){
+    const working=sim.groupWorkers(farm).filter(v=>v.state==='working').map(v=>[v,v.job]);
     sim.stepWorld(.05);
     peak=Math.max(peak,sim.groupWorkers(farm).length);
     if(farm.region.some(t=>t.workers.length>1))multi=true;
-    if(peak===5)break;
+    if(working.some(([v,plot])=>!plot.sown?.[0]&&v.job!==plot&&farm.region.includes(v.job)))continued=true;
+    if(farm.region.every(t=>!t.sown?.[0]))break;
   }
-  check('A large ripe area temporarily recruits beyond the old post cap with one worker per plot',
-    sim.jobLimit(farm)===9&&peak===5&&!multi,{limit:sim.jobLimit(farm),peak,multi});
+  const remaining=farm.region.filter(t=>t.sown?.[0]).length;
+  check('Two workers harvest nine ripe plots and continue directly to their next plot',
+    readyLimit===2&&peak===2&&!multi&&continued&&remaining===0,
+    {readyLimit,peak,multi,continued,remaining});
 }
 {
   const sim=boot(); simCount++;
@@ -1061,28 +1099,28 @@ function scriptedRun() {
   sim.seasonIndex=1;sim.seasonTime=0;
   sim.toggleReserve();
   const farm=sim.buildings.find(b=>b.type==='plot');
-  check('Empty summer fields have no jobs even at low stock',
-    sim.jobLimit(farm)===0);
+  sim.assignIdle(sim.villagers[0]);
+  check('Empty summer fields keep their farm posts without sending anyone into the field',
+    sim.villagers[0].farmPost&&sim.groupWorkers(farm).length===0);
 }
 
 {
   const sim=boot(); simCount++;
-  while(sim.villagers.length>1)sim.removeLastVillager();
   for(const b of sim.buildings)b.active=b.type==='plot';
-  const v=sim.villagers[0];v.readyAt=0;
   sim.toggleReserve();
+  sim.assignIdle(sim.villagers[0]);
+  sim.assignIdle(sim.villagers[1]);
+  const farm=sim.villagers[0].farmPost;
   const walk=sim.grid.find(t=>sim.walkable(t.x,t.z));
-  const pushLots=n=>{
-    sim.groundLots.length=0;
-    for(let i=0;i<n;i++)sim.groundLots.push({x:walk.wx,z:walk.wz,amount:1,kind:'food',foodKind:'grain',since:sim.gameTime-1,source:'plot',fx:0,fz:0});
-  };
-  pushLots(3);v.state='idle';v.job=null;v.path=[];v.lot=null;sim.assignIdle(v);
-  const stateAfterThree=v.state,normalFieldJob=stateAfterThree==='toWork'&&!!v.job;
-  pushLots(4);v.state='idle';v.job=null;v.path=[];if(v.lot){delete v.lot.worker;v.lot=null}sim.assignIdle(v);
-  const stateAfterFour=v.state,backlogPickup=stateAfterFour==='toPickup'&&!!v.lot;
-  check('A four-lot grain backlog shortens the 6 s pickup grace and hauls before new field work',
-    normalFieldJob&&backlogPickup,
-    {normalFieldJob,stateAfterThree,backlogPickup,stateAfterFour});
+  for(let i=0;i<4;i++)sim.groundLots.push({
+    x:walk.wx,z:walk.wz,amount:1,kind:'food',foodKind:'grain',
+    since:sim.gameTime-1,source:'plot',fx:0,fz:0
+  });
+  const laborer=sim.villagers[2];
+  sim.assignIdle(laborer);
+  check('Grain backlog sends a general worker to haul while the fixed crew stays on spring sowing',
+    !!farm&&sim.villagers.slice(0,2).every(v=>v.farmPost&&v.state==='toWork')&&
+    !laborer.farmPost&&laborer.state==='toPickup');
 }
 {
   const sim=boot(); simCount++;
