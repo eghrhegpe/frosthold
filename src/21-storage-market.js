@@ -6,10 +6,12 @@
 //    与 Phase 3.3 逐位一致。本文件不新增任何 rnd() 调用，也不改 resources/deliveries 初始值。
 //  * barn 不设岗位（jobs:0）：每座完工仓库是容量 30 的独立食物仓，复用 granaries() 存储遍历
 //    （入库/消耗/搬运就近选择/读档迁移/存档 foodStock），foodCap 按仓型 30/120 求和。
-//    仓库不产出、不招人；未完工不计容量，拆除后其存量在存档模型中回归中央堆场余量。
+//    仓库不产出、不招人；未完工不计容量。R5 起拆除前若仍有食物/原粮存量会像粮仓一样拦截
+//    （见 30-bootstrap-input.js），清空后才可拆；旧的「存量回归中央堆场」路径只在空仓时成立。
 //  * market 1 岗位：完工且 workers 名册非空（已分配小贩，含正在前往岗位者）即视为在岗；
 //    半径 MARKET_RADIUS 格内的居民计入覆盖。覆盖居民的采集/生产 yieldMult +MARKET_YIELD_BONUS。
-//    选效率加成而非营养/品类改动：foodTypes 是全局库存、13/15 的营养平滑不在本卡写入范围，
+//    R4 只做效率加成；R5 另经 p2.marketNutritionExtra() 给健康目标加可复算的营养分发项
+//    （覆盖比例×品类多样性，见 _analysis/r5-market.md），不引入按居民的品类分配模型。
 //    yieldMult 是 11 文档明确的生产接线点，且默认无市集时倍率严格为 1。
 //  * 市集不耗工具：12 的 p2ToolPosts 会把所有 isJobType 岗位计入「需工具岗位」、
 //    afterCycle 会给每个周期计工具磨损；本文件在加载后适配这两个函数，把 market 排除。
@@ -19,6 +21,11 @@
 // 每座仓库容量 barnCapacity=30 定义在 35-hud.js（与 granaryCapacity 同处，foodCap 唯一口径）。
 const MARKET_RADIUS=8;           // 市集覆盖半径（格，欧氏距离）
 const MARKET_YIELD_BONUS=0.05;   // 被在岗市集覆盖的居民，采集/生产周期产出 +5%
+// R5 多品类分发：在岗市集按「覆盖人口比例 × 当前食物品类多样性」给全村平均营养满足率
+// 一个小幅加成，上限 MARKET_NUTRITION_BONUS（全覆盖且四类食物都有库存时）。
+// 只作用于 15 的健康目标，不改 foodTypes / nutritionRate 语义；无在岗市集、无覆盖、
+// 或没有任何品类库存时严格为 0（默认开局逐位不变）。
+const MARKET_NUTRITION_BONUS=0.05;
 const MARKET_JOB_TYPE='market';
 
 // ── 建筑查询 ─────────────────────────────────────────────────────────────────────
@@ -44,6 +51,22 @@ function marketCoverage(){
   for(const v of villagers)if(isMarketCovered(v))covered++;
   return {markets:ms.length,staffed:staffed.length,covered,total:villagers.length,radius:MARKET_RADIUS};
 }
+// R5：可复算的「多品类食物分发」营养加成（营养满足率的增量，0..MARKET_NUTRITION_BONUS）。
+//   extra = MARKET_NUTRITION_BONUS × (covered/total) × (有库存品类数/4)
+// 多样性按 resources.foodTypes 中存量 >=1 的品类计数（与 15 的 variety 同口径）；
+// 不按居民拆分（当前 foodTypes 是全局库存，没有按人的分配模型，见 _analysis/r5-market.md）。
+function marketNutritionExtra(){
+  const c=marketCoverage();
+  if(!c||c.staffed<=0||c.covered<=0||c.total<=0)return 0;
+  const ft=resources.foodTypes||{};
+  let kinds=0;
+  for(const k of FOOD_KINDS)if((Number(ft[k])||0)>=1)kinds++;
+  const diversity=kinds/FOOD_KINDS.length;
+  if(diversity<=0)return 0;
+  return MARKET_NUTRITION_BONUS*(c.covered/c.total)*diversity;
+}
+// 供 15-p2-wellbeing 的健康目标调用；缺省/未建市集时为 0。
+p2.marketNutritionExtra=marketNutritionExtra;
 // 建筑定义（barn/market 的 cost/w/d/jobs/desc）统一在 10-defs-buildings.js 的 buildingDefs
 // 中声明；本文件只放覆盖/容量逻辑、体块与 p2 接线，避免两处成本漂移。
 
@@ -104,15 +127,19 @@ p2.addBuildButton('market','🏪 市集 · 25木5石');
 
 p2.pages.newBuild.push(
   ['barn','仓库','30 木材 + 10 石料','3×3 仓库，无需岗位；每座完工提供 30 食物仓容，食物上限同步 +30。'],
-  ['market','市集','25 木材 + 5 石料','3×3 市集，1 个岗位；小贩在岗时半径 8 格内居民采集/生产效率 +5%。']
+  ['market','市集','25 木材 + 5 石料','3×3 市集，1 个岗位；小贩在岗时半径 8 格内居民采集/生产效率 +5%，并按覆盖比例与食物品类多样性小幅提升营养满足。']
 );
 // 并入「生产建筑管理」与居民页「生产岗位分配」白名单（p2.isProductive）。
 p2.pages.productionTypes.push(MARKET_JOB_TYPE);
-p2.pages.productionDesc[MARKET_JOB_TYPE]='市集小贩在岗时，半径 8 格内居民的采集/生产效率 +5%；覆盖居民数见总览「仓储与市集」行。';
+p2.pages.productionDesc[MARKET_JOB_TYPE]='市集小贩在岗时，半径 8 格内居民的采集/生产效率 +5%；并按覆盖人口比例与食物品类多样性小幅提升营养满足（见总览「仓储与市集」行）。';
 
 p2.pages.overviewLines.push(function(){
   const c=marketCoverage();
-  return `仓储与市集 · 仓库 ${barns().length} · 市集 ${c.markets} · 覆盖居民 ${c.covered}/${c.total}`;
+  let line=`仓储与市集 · 仓库 ${barns().length} · 市集 ${c.markets} · 覆盖居民 ${c.covered}/${c.total}`;
+  // 仅在确有营养分发加成时追加后缀；默认无市集/无工人/无食物时行文本与 R4 完全一致。
+  const extra=marketNutritionExtra();
+  if(extra>0)line+=` · 营养分发 +${(extra*100).toFixed(1)}%`;
+  return line;
 });
 
 // 读档迁移：市集工人不持久化（与所有生产建筑一致，load 后 workers=[] 由 AI 重新分配），
