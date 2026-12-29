@@ -19,7 +19,9 @@ const P2_LEDGER_LABELS={
   villager_grew:'新居民',villager_left:'居民离开',raid_breach:'狼群破门',
 };
 
-resources.eventLog=Array.isArray(resources.eventLog)?resources.eventLog:[];
+// 新开局立即补 []，并在 load() 用存档整体替换 resources 后由 p2.ensureResource 再补一次；
+// 旧实现的顶层三元判断与 afterLoad 里的 p2LedgerLog() 兜底收敛到这一处。
+p2.ensureResource('eventLog',()=>[],Array.isArray);
 function p2LedgerLog(){if(!Array.isArray(resources.eventLog))resources.eventLog=[];return resources.eventLog}
 function p2LedgerPush(type,cause,extra){
   const arr=p2LedgerLog(),last=arr[arr.length-1];
@@ -75,12 +77,12 @@ p2.food.consume=function(amt,reason){
 };
 
 // ── 2) 世界推进入口：季节/年切换、冬季断柴、健康临界、人口增减 ──────────────────────────
-const p2LedgerWellbeingStep=p2.wellbeingStep;
+// 健康/幸福漂移（15）先经 p2.onStep 注册，本账本作为后注册观察者在同一 tick 其后执行，
+// 顺序与旧实现「15 内层、17 外层」一致；不再保存/重包 p2.wellbeingStep。
 const p2LedgerDeclineStep=p2.wellbeing.declineStep;
 let p2LedgerYear=year,p2LedgerSeason=seasonIndex,p2LedgerCold=false,p2LedgerSick=false;
 let p2LedgerPopTick=villagers.length,p2LedgerStepSeen=false;
-p2.wellbeingStep=function(dt){
-  p2LedgerWellbeingStep(dt);
+p2.onStep(function(){
   p2LedgerStepSeen=true;
   if(year!==p2LedgerYear||seasonIndex!==p2LedgerSeason){
     p2LedgerYear=year;p2LedgerSeason=seasonIndex;
@@ -95,7 +97,7 @@ p2.wellbeingStep=function(dt){
     if(!p2LedgerSick){p2LedgerSick=true;p2LedgerPush('health_critical','health_low')}
   }else p2LedgerSick=false;
   p2LedgerPopTick=villagers.length;
-};
+});
 p2.wellbeing.declineStep=function(dt){
   const before=villagers.length,out=p2LedgerDeclineStep.call(p2.wellbeing,dt),after=villagers.length;
   // 增长发生在 50 的两次调用之间（wellbeingStep 之后、declineStep 之前），所以用「本次 tick 起始人口」对比
@@ -107,7 +109,7 @@ p2.wellbeing.declineStep=function(dt){
 
 // ── 3) 读档回填：旧存档没有 eventLog 时补空数组（结构兼容），并把边沿状态对齐到当前世界 ──
 p2.afterLoad.push(function(){
-  p2LedgerLog();
+  // eventLog 数组的缺省/类型回填已由文件顶部 p2.ensureResource 注册的 afterLoad 完成（更早执行）。
   p2LedgerYear=year;p2LedgerSeason=seasonIndex;p2LedgerFoodShort=false;
   // 存档时已处于「冬季断柴 / 健康告急」的话，把边沿状态直接对齐，读档后第一个 tick 不重复记同一条
   p2LedgerCold=seasonIndex===3&&(resources.firewood??0)<=0;
