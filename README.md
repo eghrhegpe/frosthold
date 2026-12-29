@@ -22,6 +22,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 | 命令 | 内容 | 耗时 |
 |---|---|---|
 | `node tests\core.mjs` | Node 核心回归（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、单格耕地连片/水磨/物资守恒、村民实例容量保护、木柴与劈柴场 T8.1/T8.2、采集小屋 T8.3） | 约 11 秒 |
+| `node tests\budget.mjs` | 防臃肿预算门禁：src 模块数/字节、构建 HTML 字节、p2 根注册键、场景编号唯一与文件名标签一致；`tests/vendor`、`_analysis`、`experiments` 等本地归档只 WARN 不失败。加 `--report` 打印完整体检报告，`node tools\bloat-report.mjs --json` 输出机器可读 JSON（阈值与调整规则见 `tests/budget.mjs` 顶部、`_analysis/bloat-r5.md`） | 瞬间 |
 | `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计（S1–S29；`tests/scenarios/s<N>_*.py` 自动发现；覆盖真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量 + 暂停静止/可走格 + 当季提示/农田预计收获/冬季低柴 HUD 与总览提示条回归）。当前 s23–s29 子集 56/56 全绿；S1–S22 仍有历史断言漂移，见 `docs/round4-report.md` | 子集约 1 分钟 |
 | `python tests\test_audit_scenarios.py` | 场景发现纯单测（不启动浏览器）：正常发现、数字撞号、文件名与文件内 `S<N>.` 标签不一致、忽略非场景文件 | 瞬间 |
 | `python tests\check_align.py frosthold-threejs.html` | 建筑网格对齐 23 项（网格中心 vs 占地格质心） | 约 15 秒 |
