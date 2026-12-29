@@ -1,5 +1,5 @@
 // Keep one sample per game second. Reloading starts a fresh observation window.
-const flowKeys={food:'食物',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'};
+const flowKeys={food:'口粮',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'};
 const ledger=[];
 function sampleEconomy(){
  const last=ledger.at(-1);
@@ -8,21 +8,53 @@ function sampleEconomy(){
  if(ledger.length>61)ledger.shift();
 }
 function readyWorker(v){return !(v.readyAt>gameTime)}
-function millActive(){return resources.millOn && gameTime>=resources.millReadyAt && resources.tools>=1}
-function reserveBounds(){
- const cap=foodCap();
- return {low:Math.floor(cap*.6),high:Math.floor(cap*.85)};
+function workingMills(){
+ return buildings.filter(b=>b.type==='mill'&&b.progress===1&&b.active!==false&&b.staffLimit>0);
 }
-function updateReserve(){
- if(!resources.autoFarm)return;
- const {low,high}=reserveBounds();
- if(resources.food>=high)resources.farmRest=true;
- else if(resources.food<=low)resources.farmRest=false;
+function offerMillSupply(v){
+ if(totalGrain()<=0)return false;
+ for(const mill of workingMills()){
+  const incoming=groundLots.reduce((sum,l)=>sum+(l.mill===mill?l.amount:0),0);
+  const room=12-(mill.millGrain||0)-incoming;
+  if(room<1e-8||!buildingApproach(mill,v))continue;
+  for(const store of [null,...granaries()]){
+   const amount=Math.min(6,room,grainStock(store));
+   if(amount<1e-8)continue;
+   const source=stockpileApproach({...v,lot:{foodKind:'grain',store}});
+   if(!source)continue;
+   const lot={x:source.x,z:source.z,kind:'rawGrain',foodKind:'grain',amount,since:gameTime-.75,mill};
+   if(!reserveLot(v,lot,source.path))continue;
+   changeGrainStock(store,-amount);
+   groundLots.push(lot);
+   syncDrops();
+   return true;
+  }
+ }
+ return false;
 }
+function grindGrain(v,b){
+ if(b.type==='mill'){
+  const amount=Math.min(6,b.millGrain);
+  b.millGrain-=amount;
+  dropGoods(v,b,'food',amount);
+ }else{
+  let amount=0;
+  for(const store of [null,...granaries()]){
+   const take=Math.min(2-amount,grainStock(store));
+   changeGrainStock(store,-take);
+   amount+=take;
+   if(amount>=2)break;
+  }
+  if(amount>0)dropGoods(v,b,'food',amount);
+ }
+ return false;
+}
+p2.jobs.mill={work:grindGrain};
+p2.jobs.hall={work:grindGrain};
+p2.pages.productionTypes.push('mill');
+p2.pages.productionDesc.mill='每批最多加工 6 原粮，成品运入库后计入口粮。';
 function toggleReserve(){
  resources.autoFarm=!resources.autoFarm;
- resources.farmRest=false;
- updateReserve();
  save();renderPage();
 }
 function adjustStaff(b,delta){
@@ -48,65 +80,17 @@ function setFieldAuto(b){
 // a plot is a temporary task only while it needs sowing or is ripe; growing plots release their worker.
 // One worker per ready plot, no fixed 1-per-5-tiles cap while automatic scheduling is enabled.
 const FIELD_WINTER_PREP_TIME=60; // seconds into autumn (season length 90)
-function fieldYieldNow(){return barley.yield*SEASON_YIELD[seasonIndex]}
-function fieldGroundFoodAmount(){
- let n=0;
- for(const l of groundLots)if(l.kind==='food'||l.kind==='hunter')n+=(l.amount||0);
- return n;
-}
-function fieldProjectedHarvest(){
- let n=0;
- for(const b of buildings){
-  if(b.progress<1||b.active===false||!isField(b)||!groupHead(b))continue;
-  for(const t of fieldGroup(b))if(t.sown?.[0])n+=fieldYieldNow();
- }
- return n;
-}
-// How many empty plots may still be sown before food reaches the reserve's upper band.
-// Existing crops, ground lots and stock all reserve space first; harvest tasks are never blocked by this quota.
-function fieldSowQuota(group){
- const empties=group.filter(t=>!t.sown?.[0]).length;
- if(!empties||!resources.autoFarm)return empties;
- const {high}=reserveBounds();
- const room=Math.max(0,high-(resources.food+fieldGroundFoodAmount()+fieldProjectedHarvest()));
- const allowance=Math.floor((room+1e-9)/Math.max(.001,fieldYieldNow()));
- if(allowance<=0)return 0;
- const peers=[],seen=new Set();
- for(const b of buildings){
-  if(b.progress<1||b.active===false||!isField(b))continue;
-  const g=fieldGroup(b);
-  if(seen.has(g))continue;
-  seen.add(g);
-  if(b.manual)continue;
-  const e=g.filter(t=>!t.sown?.[0]).length;
-  if(e)peers.push({g,e});
- }
- const totalEmpty=peers.reduce((n,p)=>n+p.e,0);
- if(allowance>=totalEmpty)return empties;
- const shares=peers.map((p,i)=>{const exact=allowance*p.e/totalEmpty,base=Math.floor(exact);return {p,i,base,frac:exact-base}});
- let used=shares.reduce((n,x)=>n+x.base,0);
- for(const x of [...shares].sort((a,b)=>b.frac-a.frac||a.i-b.i).slice(0,allowance-used))x.base++;
- const mine=shares.find(x=>x.p.g===group);
- return Math.min(empties,mine?mine.base:0);
-}
 function fieldAutoDemand(b){
- const group=fieldGroup(b);
- let ripe=0,empty=0;
- for(const t of group){
-  const crop=t.sown?.[0];
-  if(!crop)empty++;
-  else if(cropStage(crop)===4)ripe++;
- }
- if(!empty&&!ripe)return 0;
- return Math.min(group.length,ripe+(empty?Math.min(empty,fieldSowQuota(group)):0));
+ if(b.type==='farm')return [0,1].filter(i=>fieldBedReady(b,i)).length;
+ return fieldGroup(b).filter(t=>t.active!==false&&fieldBedReady(t,0)).length;
 }
 function jobPriority(b){
- if(resources.autoFarm&&isField(b)&&!resources.farmRest){
+ if(resources.autoFarm&&isField(b)){
   const crop=b.sown?.[0];
   let extra=0;
   if(crop){
    extra=.5;
-   // Before winter, bring ripe crops in before the seasonal yield drops.
+   // Before winter, bring ripe crops in before frost ends the harvest.
    if(cropStage(crop)===4&&seasonIndex===2&&seasonTime>=FIELD_WINTER_PREP_TIME)extra+=1;
   }
   return 4+extra;
@@ -114,21 +98,12 @@ function jobPriority(b){
  return (b.priority||1)+(b.region&&b.sown?.[0] ? .5 : 0);
 }
 function jobLimit(b){
- if(b.active===false||isField(b)&&resources.autoFarm&&resources.farmRest)return 0;
+ if(b.active===false)return 0;
  if(isField(b)&&resources.autoFarm&&!b.manual)return fieldAutoDemand(b);
- const target=b.staffLimit??buildingDefs[b.type].jobs;
- return isField(b)&&millActive()?Math.min(target,Math.ceil(maxJobs(b)/2)):target;
-}
-function changeMill(){
- if(resources.millReadyAt==null){
-  if(resources.wood-reservedWood()<20||resources.stone<8||!grid.some(t=>t.type==='water')){
-   message('水磨需要水域、20 未预留木材和 8 石料');return;
-  }
-  resources.wood-=20;resources.stone-=8;
-  resources.millReadyAt=gameTime+60;
-  resources.millOn=true;
- }else resources.millOn=!resources.millOn;
- save();renderPage();
+ if(b.type==='mill'&&!(b.millGrain>0))return 0;
+ if((b.type==='hall'||b.type==='mill')&&fieldLots(b).some(l=>l.kind==='food'&&!l.worker))return 0;
+ if(b.type==='hall')return totalGrain()>0&&!workingMills().length?1:0;
+ return b.staffLimit??buildingDefs[b.type].jobs;
 }
 function economyPage(){
  const first=ledger[0],last=ledger.at(-1);
@@ -146,22 +121,16 @@ function economyPage(){
  }).join('');
  const trainees=villagers.filter(v=>!readyWorker(v));
  const idle=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
- const left=Math.ceil(resources.millReadyAt-gameTime);
- const status=resources.millReadyAt==null?'未建设':left>0?'建设中 · '+left+' 秒':!resources.millOn?'手作':millActive()?'水磨运行中':'缺工具 · 暂用手作';
- const farms=buildings.filter(b=>isField(b)&&groupHead(b)&&b.progress>=1&&b.active!==false);
- const saved=millActive()?farms.reduce((n,b)=>n+(resources.autoFarm&&!b.manual?0:Math.max(0,b.staffLimit-Math.ceil(maxJobs(b)/2))),0):0;
- const {low,high}=reserveBounds();
- const reserveStatus=!resources.autoFarm?'关闭':resources.farmRest?'休耕 · 等待复工':'优先补粮';
- const action=resources.millReadyAt==null?'建设水磨 · 20 木 8 石':resources.millOn?'切回手作':'启用水磨';
+ const reserveStatus=!resources.autoFarm?'关闭':'按农时排工';
  return `${pageButton('返回聚落','page:overview',true)}
  <div class="pageSection">人口 ${villagers.length} · 劳动力 ${villagers.length-trainees.length} · 空闲 ${idle}</div>
  <p class="pageSub">安置中 ${trainees.length} 人 · 新居民消耗口粮，30 秒后上岗。</p>
- <div class="pageSection">全村农田 · ${status}</div>
- <p class="pageSub">农田在岗 ${farms.reduce((n,b)=>n+groupWorkers(b).length,0)} 人 · 水磨满产时可节省 ${saved} 个岗位</p>
- <p class="pageSub">手动农田或关闭自动调度时仍是每 5 格一岗、向上取整；开启自动调度后，自动农田按待播/成熟格数逐格临时招工，作物生长时自动离岗，不再受固定比例限制。水磨建设需 60 秒，固定岗位上限减半向上取整，单次收获翻倍，每批另耗 0.1 工具。连片时任一田停用则合并后停用，优先级取最高，手动岗位相加；拆分时有作物的片段先分满原岗位，再按面积顺序分配；手动调整后可点「自动」恢复自动排岗。</p>
- <div class="pageActions">${pageButton(action,'mill')}</div>
+ <div class="pageSection">原粮加工</div>
+ <p class="pageSub">粮仓与堆场原粮 ${totalGrain().toFixed(1)} · 启用水磨 ${workingMills().length} 座</p>
+ <p class="pageSub">农田收获原粮。搬运工从库房送原粮到水磨，加工完成后再把口粮运入库。没有启用的水磨时，议事厅负责小批量手磨。</p>
+ <div class="pageActions"><button data-mode="mill">选址建造水磨 · 20 木 8 石</button></div>
  <div class="pageSection">农田自动调度 · ${reserveStatus}</div>
- <p class="pageSub">食物 ${resources.food.toFixed(1)} / ${foodCap()}。达到 ${high} 后停止新田务、交完本批再转岗，降至 ${low} 时优先从空闲劳动力补员；接近上限会按剩余仓容和当季预计产量减少播种，入秋最后 30 秒提高成熟收割优先级。4 批以上露天粮食会缩短搬运等待并优先抢收。自动农田农闲时可接普通劳工任务，手动农田保留停用和人数上限，采集与狩猎照常。</p>
+ <p class="pageSub">春季播种，生长期间释放劳动力，成熟后收割。春播照常安排，粮仓满时收获留在地面待运。入秋最后 30 秒优先抢收，入冬仍在田里的作物会受霜损失。</p>
  <div class="pageActions">${pageButton(resources.autoFarm?'关闭自动调度':'启用自动调度','reserve')}</div>
  <div class="pageSection">库存趋势 · 近 ${Math.round(seconds)} 游戏秒</div>
  <p class="pageSub">交付只计运抵物资，净变包含建设、消耗和损失。曲线各自缩放。</p>${rows}`;

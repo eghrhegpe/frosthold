@@ -38,7 +38,7 @@ function p2ToolPosts(){
   let n=0;
   for(const b of buildings){
     if(!b||b.progress<1||b.active===false)continue;
-    if(!p2.isJobType(b.type)||b.type==='blacksmith')continue;
+    if(!p2.isJobType(b.type)||['blacksmith','hall','mill'].includes(b.type))continue;
     if(!groupHead(b))continue;
     n+=Math.min(maxJobs(b)??0,b.staffLimit??buildingDefs[b.type].jobs??0);
   }

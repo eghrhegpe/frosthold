@@ -1,6 +1,6 @@
 // Compact tool pickers. Building names, costs and descriptions come from the shared catalog.
 const mobileToolIcons = {
- house:'🏠', plot:'🌾', farm:'🌾', granary:'📦', lumber:'🪓', woodcutter:'🔥',
+ house:'🏠', plot:'🌾', farm:'🌾', granary:'📦', mill:'⚙️', lumber:'🪓', woodcutter:'🔥',
  gather:'🧺', watch:'🛡️', mine:'⛏️', blacksmith:'⚒️', hunter:'🏹',
  road:'🛤️', quarry:'🪨', clearing:'🌲',
 };

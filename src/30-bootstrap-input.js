@@ -167,8 +167,16 @@ function applyMapPoint(p){let x=mode==='plot'?Math.floor(p.x)+1:Math.round(p.x),
 function inspect(b){selected=b;$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('inspectText').textContent=b.progress<1?`${b.stage==='clearing'?'工地清障':b.stage==='materials'?'等待材料':'主体施工'} · ${Math.floor(b.progress*100)}% · ${buildingDefs[b.type].desc}`:buildingDefs[b.type].desc;$('demolish').disabled=b.type==='hall'}
 $('closeInspect').onclick=()=>$('inspect').style.display='none';$('rotateInspect').onclick=()=>{if(!selected)return;const b=selected,newRot=(b.rot+1)%4,cells=footprintCells(b.type,b.x,b.z,newRot);if(cells.some(t=>!t||t.type==='water'||(t.build&&t.build!==b))||Math.max(...cells.map(t=>t.y))-Math.min(...cells.map(t=>t.y))>.42){message('无法旋转：新朝向会占用其他地块、进入水域或坡度过大。');return}grid.forEach(t=>{if(t.build===b)t.build=null});b.rot=newRot;cells.forEach(t=>{t.build=b});clearDropFootprint();b.mesh.rotation.y=b.rot*Math.PI/2;b.mesh.userData.rot=b.rot;{const [ox,oz]=meshOffset(b.type,b.rot),hy=heightAt(b.x+ox,b.z+oz);b.mesh.position.set(b.x+ox,hy,b.z+oz);b.mesh.userData.ox=ox;b.mesh.userData.oz=oz;if(b.site){b.site.rotation.y=b.rot*Math.PI/2;b.site.position.set(b.x+ox,hy+.035,b.z+oz)}}message('建筑朝向已旋转。')};$('demolish').onclick=()=>{if(!selected||selected.type==='hall')return;const b=selected;/* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */if(b.type==='house'&&b.progress>=1&&popCap()-3<villagers.length){message('无法拆除：这栋民居里还住着居民（先建好另一栋民居腾出容量）。');return}
  if(b.type==='granary'&&b.progress===1){
-  if(resources.food+reservedFood()>foodCap()-granaryCapacity+1e-6){message('剩余仓容装不下库存和待送食物，请先消耗食物或另建粮仓。');return}
-  for(const v of villagers)if(v.state==='return'&&v.lot?.foodKind){v.path=[];v.routeRetryAt=0}
+  if(storedFood(b)+grainStock(b)>1e-6){message('请先消耗本仓库存，再拆除粮仓。');return}
+  for(const v of villagers)if(v.lot?.store===b){
+   delete v.lot.store;
+   delete v.lot.reserved;
+   if(v.state==='return'){v.path=[];v.routeRetryAt=0}
+  }
+ }
+ if(b.type==='mill'&&b.millGrain>0){
+  const l={x:b.x,z:b.z,kind:'rawGrain',foodKind:'grain',amount:b.millGrain,since:gameTime};
+  groundLots.push(l);
  }
  // Release every villager bound to this building: builders, haulers and producers, and return wood still on their backs.
  for(const v of villagers){if(v.job===b){if(v.carry==='wood'&&v.carryAmount>0)resources.wood+=v.carryAmount;else if(v.carry==='firewood'&&v.carryAmount>0)resources.firewood+=v.carryAmount;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;v.job=null;v.state='idle';v.path=[];v.wait=0}}
@@ -177,5 +185,6 @@ $('closeInspect').onclick=()=>$('inspect').style.display='none';$('rotateInspect
  if(b.site){world.remove(b.site);b.site=null}
  world.remove(b.mesh);b.removed=true;b.active=false;shadowDirty=true;
  buildings=buildings.filter(q=>q!==b);grid.forEach(t=>{if(t.build===b)t.build=null});if(b.type==='plot')rebuildPlots();
+ syncDrops();
  $('inspect').style.display='none';selected=null;refreshHUD();message('建筑已拆除，回收了部分材料。')};
 document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=()=>{rotation=(rotation+1)%4;if(preview)preview.rotation.y=rotation*Math.PI/2;message('预览建筑旋转90°。')};$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm('确定清除本机存档并重新开始？')){localStorage.removeItem('frosthold-three-save');location.reload()}};

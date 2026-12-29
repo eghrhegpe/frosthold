@@ -1,18 +1,36 @@
 function popCap(){return 5+buildings.filter(b=>b.type==='house'&&b.progress===1).length*3}
 const granaryCapacity=120;
-function foodCap(){return 270+granaryCapacity*buildings.filter(b=>b.type==='granary'&&b.progress===1).length}
+function foodCap(){return depotFoodCapacity+granaryCapacity*granaries().length}
+const depotFoodCapacity=270;
+function granaries(){return buildings.filter(b=>b.type==='granary'&&b.progress===1)}
+function storedFood(store){
+ return store ? store.foodStock||0 : Math.max(0,resources.food-granaries().reduce((sum,b)=>sum+(b.foodStock||0),0));
+}
+function grainStock(store){return store ? store.rawGrain||0 : resources.rawGrain||0}
+function changeGrainStock(store,delta){
+ const stock=store||resources;
+ stock.rawGrain=grainStock(store)+delta;
+}
+function totalGrain(){return grainStock(null)+granaries().reduce((sum,b)=>sum+grainStock(b),0)}
+function storageRoom(store,except){
+ const free=(store?granaryCapacity:depotFoodCapacity)-storedFood(store)-grainStock(store);
+ return Math.max(0,Math.min(free-reservedFood(store,except),foodCap()-resources.food-reservedFood(undefined,except)));
+}
 function refreshHUD(){syncStockpile();
  if(selected?.type==='granary'&&selected.progress===1){
-  const reserved=reservedFood(),cap=foodCap();
-  $('inspectText').textContent='全村食物 '+resources.food.toFixed(1)+' / '+cap+' · 已派人搬运 '+reserved.toFixed(1)+' · 本仓提供 '+granaryCapacity+' 容量。'+(resources.food+reserved>cap-granaryCapacity+1e-6?'拆除后仓容不足。':'可安全拆除。');
+  const reserved=reservedFood(selected);
+  $('inspectText').textContent=`已存 ${storedFood(selected).toFixed(1)} / ${granaryCapacity} · 原粮 ${grainStock(selected).toFixed(1)} · 在途预留 ${reserved.toFixed(1)} · 剩余容量 ${storageRoom(selected).toFixed(1)}`;
+ }
+ if(selected?.type==='mill'&&selected.progress===1){
+  $('inspectText').textContent=`待磨原粮 ${(selected.millGrain||0).toFixed(1)} / 12 · 磨工 ${selected.workers.length}/${selected.staffLimit} 人`;
  }
  if(selected?.type==='plot'&&selected.region){
   const group=selected.region;
-  $('inspectText').textContent='本格 '+barley.stages[cropStage(selected.sown?.[0])]+' · 连片 '+group.length+' 格 · 成熟 '+group.filter(t=>cropStage(t.sown?.[0])===4).length+' 格 · 在岗 '+groupWorkers(selected).length+'/'+jobLimit(selected)+' 人';
+  $('inspectText').textContent='本格 '+fieldBedStatus(selected,0)+' · 连片 '+group.length+' 格 · 成熟待收 '+group.filter(t=>cropStage(t.sown?.[0])===4).length+' 格 · 落地待运 '+fieldHaulStatus(group)+' · 在岗 '+groupWorkers(selected).length+'/'+jobLimit(selected)+' 人';
  }
  if(selected?.type==='farm'&&selected.progress>=1){
-  const status=[0,1].map(i=>barley.stages[cropStage(selected.sown?.[i])]);
-  $('inspectText').textContent=buildingDefs.farm.desc+' · '+status.join(' / ');
+  const status=[0,1].map(i=>fieldBedStatus(selected,i));
+  $('inspectText').textContent=buildingDefs.farm.desc+' · '+status.join(' / ')+' · 落地待运 '+fieldHaulStatus([selected]);
  }
  if(selected?.progress>=1&&isField(selected)){
   const lots=fieldLots(selected);

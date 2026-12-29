@@ -21,24 +21,61 @@ function clearStarterBuffer(){
  treePositions.forEach((p,i)=>{if(protectedCells.has(p.cell))removeTreeInstance(i)});
 }
 
-const barley={yield:6,grow:[5,4,4.5,8],stages:['空畦','播种','青苗','抽穗','成熟']};
+// These rates use the game's 90-second seasons, not real-world growing degree days.
+const cropDefinitions={
+ barley:{goods:'rawGrain',yield:6,maturity:145,growth:[.4,1,.55,0],stages:['空畦','已播种','青苗','抽穗','成熟']}
+};
+function cropDefinition(crop){
+ // Crops saved before crop IDs were introduced are all barley.
+ return cropDefinitions[crop.id??'barley'];
+}
 function cropStage(crop){
- if(crop==null)return 0;
- const age=(gameTime-crop.start+1e-9)/crop.duration;
+ if(!crop)return 0;
+ // Older saves retain their existing crop and its original maturation time.
+ const age=crop.heat==null?(gameTime-crop.start+1e-9)/crop.duration:crop.heat/cropDefinition(crop).maturity;
  return age>=1?4:age>=.65?3:age>=.25?2:1;
 }
-function tendBed(v){
- const b=v.job;
- b.sown??=[null,null];
- if(v.bed==null){
-  const occupied=b.workers.find(w=>w!==v&&w.bed!=null&&['working','toWork'].includes(w.state));
-  const localZ=(v.x-b.x+.5)*Math.sin(b.rot*Math.PI/2)+(v.z-b.z+.5)*Math.cos(b.rot*Math.PI/2);
-  const [first,second]=b.sown;
-  if(occupied)v.bed=1-occupied.bed;
-  else if(!first&&!second)v.bed=localZ>0?1:0;
-  else v.bed=(second?.start??Infinity)<(first?.start??Infinity)?1:0;
+function canSow(b,bed){
+ return seasonIndex===0&&!b.sown?.[bed]&&b.sownYears?.[bed]!==year;
+}
+function fieldBedReady(b,bed){
+ return cropStage(b.sown?.[bed])===4||canSow(b,bed);
+}
+function availableFieldBed(b,v){
+ const beds=b.type==='plot'?[0]:[0,1];
+ return beds.filter(i=>fieldBedReady(b,i)&&!b.workers.some(w=>w!==v&&w.bed===i&&
+  (w.state==='toWork'||w.state==='working')))
+  .sort((a,z)=>cropStage(b.sown?.[z])-cropStage(b.sown?.[a]))[0];
+}
+function sowBed(b,bed){
+ b.sown??=[];
+ b.sownYears??=[];
+ b.sown[bed]={id:'barley',start:gameTime,heat:0};
+ b.sownYears[bed]=year;
+}
+function growFields(dt){
+ for(const b of buildings)if(isField(b)){
+  for(const crop of b.sown||[])if(crop?.heat!=null){
+   const definition=cropDefinition(crop);
+   crop.heat=Math.min(definition.maturity,crop.heat+dt*definition.growth[seasonIndex]);
+  }
  }
- b.sown[v.bed]??={start:gameTime,duration:barley.grow[seasonIndex]};
+}
+function frostFields(){
+ let lost=0;
+ for(const b of buildings)if(isField(b)){
+  b.sown?.forEach((crop,i)=>{
+   if(crop?.heat!=null){b.sown[i]=null;lost++}
+  });
+ }
+ return lost;
+}
+function fieldBedStatus(b,bed){
+ const crop=b.sown?.[bed];
+ const stage=cropStage(crop);
+ if(stage)return cropDefinition(crop).stages[stage];
+ if(canSow(b,bed))return '待春播';
+ return b.sownYears?.[bed]===year?'本年农事结束':'休耕 · 等待春播';
 }
 // Leave both axes clear at each cell centre, including after rotation.
 const cropOffsets=[-1.29,-.71,-.29,.29,.71,1.29];
@@ -162,7 +199,7 @@ function migrateField(b){
  return footprintCells('farm',b.x,b.z,b.rot||0).map(c=>{
   const dx=c.wx+.5-b.x,dz=c.wz+.5-b.z;
   const row=Math.round(dx*Math.sin(angle)+dz*Math.cos(angle));
-  const crop=row&&Math.abs(dx)+Math.abs(dz)===1?b.sown?.[row>0?1:0]:null;
-  return {...b,type:'plot',x:c.wx+.5,z:c.wz+.5,rot:0,manual:b.manual??(b.staffLimit<2),sown:[crop??null]};
+  const bed=row&&Math.abs(dx)+Math.abs(dz)===1?(row>0?1:0):null;
+  return {...b,type:'plot',x:c.wx+.5,z:c.wz+.5,rot:0,manual:b.manual??(b.staffLimit<2),sown:[b.sown?.[bed]??null],sownYears:[b.sownYears?.[bed]??null]};
  });
 }

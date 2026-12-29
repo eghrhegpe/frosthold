@@ -1,7 +1,7 @@
 // Each batch has one owner at most. Only arrival at the depot credits inventory.
 const groundLots=[],dropMeshes={};
 function dropShape(kind){
- return kind==='wood'||kind==='firewood'?'wood':kind==='food'||kind==='hunter'?'food':'stone';
+ return kind==='wood'||kind==='firewood'?'wood':kind==='food'||kind==='hunter'||kind==='rawGrain'?'food':'stone';
 }
 function syncDrops(){
  const counts={wood:0,food:0,stone:0},levels=new Map();
@@ -28,9 +28,18 @@ function syncDrops(){
 function fieldLots(b){
  return groundLots.filter(l=>l.fx===b.x&&l.fz===b.z&&l.source===b.type);
 }
+function fieldHaulStatus(plots){
+ const waiting=plots.flatMap(fieldLots).filter(l=>l.foodKind&&!l.worker?.carry);
+ const total=waiting.reduce((sum,l)=>sum+l.amount,0).toFixed(1);
+ const unassigned=waiting.filter(l=>!l.worker);
+ if(!unassigned.length)return total;
+ return total+(unassigned.some(hasRoom)?' · 等待搬运':' · 可用仓容不足');
+}
 function leaveLot(v){
  if(!v.lot)return;
  delete v.lot.worker;
+ delete v.lot.store;
+ delete v.lot.reserved;
  v.lot=null;
  syncDrops();
 }
@@ -45,9 +54,21 @@ function collectLot(v){
 }
 function finishLot(v){
  const l=v.lot;
+ if(l.mill){
+  if(!l.mill.removed)l.mill.millGrain=(l.mill.millGrain||0)+l.amount;
+  if(!l.mill.removed){groundLots.splice(groundLots.indexOf(l),1);leaveLot(v);return}
+  delete l.mill;
+  delete l.store;
+ }
  const key=l.kind==='hunter'?'food':l.kind==='tool'?'tools':l.kind;
  let gain=l.amount;
- if(key==='food')gain=p2.food.add(l.foodKind,gain);
+ if(key==='food')gain=p2.food.add(l.foodKind,Math.min(gain,l.reserved??gain),l.store,l);
+ else if(key==='rawGrain'){
+  const store=l.store??null;
+  const capacity=store?granaryCapacity:depotFoodCapacity;
+  gain=Math.min(gain,l.reserved??gain,Math.max(0,capacity-storedFood(store)-grainStock(store)));
+  changeGrainStock(l.store,gain);
+ }
  else{
   if(key==='tools')gain=Math.min(gain,Math.max(0,p2ToolCap()-resources.tools));
   resources[key]+=gain;
@@ -69,24 +90,50 @@ function pickupRoute(v,l){
  path.push({x:l.x,z:l.z});
  return {x:l.x,z:l.z,path};
 }
-function reservedFood(){
- return groundLots.reduce((sum,q)=>sum+(q.worker&&q.foodKind?q.amount:0),0);
+function reservedFood(store,except){
+ return groundLots.reduce((sum,l)=>sum+(l!==except&&l.worker&&!l.mill&&l.foodKind&&(store===undefined||l.store===store)?l.reserved||0:0),0);
 }
 function hasRoom(l){
- if(l.kind==='food'||l.kind==='hunter'){
-  const reserved=reservedFood();
-  return foodCap()-resources.food-reserved>=Math.min(l.amount,2)-1e-6;
+ if(l.mill&&!l.mill.removed&&l.mill.active!==false)return true;
+ delete l.mill;
+ if(l.foodKind){
+  return [null,...granaries()].some(store=>storageRoom(store,l)>=Math.min(l.amount,2)-1e-6);
  }
  return l.kind!=='tool'||resources.tools<p2ToolCap();
 }
+function reserveFoodStore(l,store){
+ l.store=store;
+ l.reserved=Math.min(l.amount,storageRoom(store,l));
+}
+function foodDeliveryApproach(v){
+ if(v.lot?.mill){
+  const mill=v.lot.mill;
+  if(!mill.removed&&mill.active!==false)return buildingApproach(mill,v);
+  delete v.lot.mill;
+ }
+ const current=stockpileApproach(v);
+ if(!v.lot?.foodKind)return current;
+ if(current){
+  if(v.lot.store===undefined)reserveFoodStore(v.lot,current.store??null);
+  return current;
+ }
+ const next=stockpileApproach(v,true);
+ if(next)reserveFoodStore(v.lot,next.store??null);
+ return next;
+}
 function reserveLot(v,l,path){
+ const destination=l.mill?buildingApproach(l.mill,v):l.foodKind?stockpileApproach({x:l.x,z:l.z,lot:l}):null;
+ if(l.foodKind&&!destination)return false;
  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
+ if(destination&&!l.mill)reserveFoodStore(l,destination.store??null);
  v.lot=l;l.worker=v;return true;
 }
+let haulTarget=0;
+function activeHaulers(){return villagers.filter(v=>v.lot).length}
 const PICKUP_URGENT_DELAY=6,PICKUP_BACKLOG_DELAY=.75,PICKUP_BACKLOG_LOTS=4;
 function foodLotBacklog(){
  let n=0;
- for(const l of groundLots)if((l.kind==='food'||l.kind==='hunter')&&!l.worker?.carry)n++;
+ for(const l of groundLots)if((l.kind==='food'||l.kind==='hunter'||l.kind==='rawGrain')&&!l.worker?.carry)n++;
  return n;
 }
 function offerPickup(v,urgent){
@@ -97,7 +144,7 @@ function offerPickup(v,urgent){
  for(const l of groundLots){
   if(l.worker||!hasRoom(l)||urgent&&gameTime-l.since<delay)continue;
   const ap=pickupRoute(v,l);
-  if(ap)return reserveLot(v,l,ap.path);
+  if(ap&&reserveLot(v,l,ap.path))return true;
  }
  if(!urgent)v.pickupRetry=gameTime+1;
  return false;
@@ -105,6 +152,7 @@ function offerPickup(v,urgent){
 function dropGoods(v,b,kind,amount,leather=0,clearing=false){
  const l={fx:b?.x,fz:b?.z,source:clearing?'clearing':b?.type||'quarry',x:v.x,z:v.z,amount,kind,leather,since:gameTime};
  if(kind==='food')l.foodKind=p2.food.kindFor(v);
+ if(kind==='rawGrain')l.foodKind='grain';
  if(kind==='hunter')l.foodKind='protein';
  groundLots.push(l);
  if(clearing){clearDropFootprint(true);return}

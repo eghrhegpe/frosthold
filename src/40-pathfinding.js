@@ -44,13 +44,13 @@ function reachableApproach(v,candidates,site=null){
   return t.build===site&&t.type!=='rock'&&t.type!=='water';
  }
  const goals=new Map();
- for(const p of candidates){const gx=Math.floor(p.x+HALF),gz=Math.floor(p.z+HALF);if(!passable(gx,gz))continue;const t=grid[gz*SIZE+gx];if(t)goals.set(gz*SIZE+gx,t)}
+ for(const p of candidates){const gx=Math.floor(p.x+HALF),gz=Math.floor(p.z+HALF);if(!passable(gx,gz))continue;const t=grid[gz*SIZE+gx];if(t)goals.set(gz*SIZE+gx,{...p,x:t.wx,z:t.wz})}
  if(!goals.size)return null;
  const rawX=clamp(Math.floor(v.x+HALF),0,SIZE-1),rawZ=clamp(Math.floor(v.z+HALF),0,SIZE-1);
  const start=site&&passable(rawX,rawZ)?{x:rawX,z:rawZ}:nearestWalkableCell(rawX,rawZ);if(!start)return null;
  const key=(x,z)=>z*SIZE+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=[{x:start.x,z:start.z,g:0}],closed=new Set();
  while(open.length){open.sort((a,b)=>a.g-b.g);const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
-  if(goals.has(nk)){const path=[{x:n.x-HALF+.5,z:n.z-HALF+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF+.5,z:cur.z-HALF+.5})}path.reverse();const t=goals.get(nk);return {x:t.wx,z:t.wz,path,pathCost:dist.get(nk)}}
+  if(goals.has(nk)){const path=[{x:n.x-HALF+.5,z:n.z-HALF+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF+.5,z:cur.z-HALF+.5})}path.reverse();const t=goals.get(nk);return {...t,path,pathCost:dist.get(nk)}}
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!passable(x,z)||closed.has(k))continue;const ng=n.g+(travelCost(grid[k]));if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
  }
  return null;
@@ -112,7 +112,10 @@ function buildingApproach(b,v){
  ap.path.push(stop);
  return {...ap,...stop};
 }
-function stockpileApproach(v){
+function stockpileApproach(v,anyStore=false){
+ const lot=v.lot;
+ const eligible=store=>!lot?.foodKind||(!anyStore&&lot.store!==undefined ? lot.store===store : storageRoom(store,lot)>=Math.min(lot.amount??0,2)-1e-6);
+ const depotEligible=eligible(null);
  const spots=workSpots(v);
  for(const w of villagers){
   if(w!==v&&['return','toSupply'].includes(w.state)&&w.path?.length)spots.push(w.path.at(-1));
@@ -120,28 +123,28 @@ function stockpileApproach(v){
  const candidates=[];
  for(const t of grid){
   const d=Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z);
-  if(d<=1.65&&d>=.85&&freeStation(spots,t.wx,t.wz))candidates.push({x:t.wx,z:t.wz});
+  if(depotEligible&&d<=1.65&&d>=.85&&freeStation(spots,t.wx,t.wz))candidates.push({x:t.wx,z:t.wz});
  }
  // Search all food stops in one weighted traversal, including shared fallback stops.
  const extra=[];
  if(v.lot?.foodKind)for(const b of buildings){
-  if(b.type!=='granary'||b.progress!==1)continue;
+  if(b.type!=='granary'||b.progress!==1||!eligible(b))continue;
   for(const side of [-1,1])for(const offset of [-.5,.5]){
-   extra.push({x:b.x+side*1.5,z:b.z+offset},{x:b.x+offset,z:b.z+side*1.5});
+   extra.push({x:b.x+side*1.5,z:b.z+offset,store:b},{x:b.x+offset,z:b.z+side*1.5,store:b});
   }
  }
  for(const p of extra)if(freeStation(spots,p.x,p.z))candidates.push(p);
  const free=reachableApproach(v,candidates);
  if(free)return free;
  // In a packed village allow a shared stop instead of starving construction.
- return reachableApproach(v,grid.filter(t=>Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z)<=1.65)
+ return reachableApproach(v,grid.filter(t=>depotEligible&&Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z)<=1.65)
   .map(t=>({x:t.wx,z:t.wz})).concat(extra));
 }
 function sendVillager(v,x,z,state,job=null,route=null){
  v.wandering=false;
  v.routeRetryAt=0;
  if(state==='return'&&!route){
-  route=stockpileApproach(v)?.path;
+  route=foodDeliveryApproach(v)?.path;
   // A sealed depot must not consume cargo or count as a successful delivery.
   if(!route){
    v.job=job;v.state=state;v.path=[];v.routeRetryAt=gameTime+1;

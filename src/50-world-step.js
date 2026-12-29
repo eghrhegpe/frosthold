@@ -8,7 +8,31 @@ function spawnRaid(){const g=new THREE.Group(),fur=mats.fur;for(const off of [-.
 function clearRaid(){if(!raid)return;world.remove(raid.mesh);raid=null;shadowDirty=true;refreshAlert()}
 // Watch towers fire a visible tracer at any wolf pack within 9 tiles; damage is applied per simulation tick.
 function watchTowersFire(dt){if(!raid)return;let dps=0;for(const tw of buildings){if(tw.type!=='watch'||tw.progress<1||tw.active===false)continue;if(Math.hypot(tw.x-raid.x,tw.z-raid.z)>9)continue;dps+=3;if(!raid.nextBolt||gameTime>=raid.nextBolt){raid.nextBolt=gameTime+.45;const line=acquireBoltLine(tw.x,heightAt(tw.x,tw.z)+2.6,tw.z,raid.x,heightAt(raid.x,raid.z)+.45,raid.z);effects.push({line,ttl:.18})}}if(dps>0){raid.hp-=dps*dt;if(raid.hp<=0){clearRaid();message('哨塔击退了狼群，聚落安全了！')}}}
-function stepWorld(dt){gameTime+=dt;seasonTime+=dt;let seasonLen=90;if(seasonTime>=seasonLen){seasonTime-=seasonLen;seasonIndex=(seasonIndex+1)%4;if(seasonIndex===0)year++;message(['春天来了，田地开始复苏。','夏季到来，粮食生产旺盛。','秋收开始，储备过冬食物。','冬季降临，食物消耗增加。'][seasonIndex])}const winter=seasonIndex===3;p2.food.consume(villagers.length*dt*(winter?.035:.018));/* winter heating: each villager burns 0.012 firewood per second, only in winter */if(winter)resources.firewood=Math.max(0,resources.firewood-villagers.length*dt*.012);p2.wellbeingStep(dt);for(const b of buildings)if(b.progress<1){updateBuildingConstructionVisual(b);if(b.site)b.site.visible=true}updateReserve();stepVillagers(dt);for(const b of buildings)if(isField(b))syncBeds(b);updateReserve();
+function stepWorld(dt){
+ let remaining=dt;
+ while(remaining>0){
+  const part=Math.min(remaining,90-seasonTime);
+  growFields(part);
+  seasonTime+=part;
+  remaining-=part;
+  if(seasonTime<90)break;
+  seasonTime=0;
+  seasonIndex=(seasonIndex+1)%4;
+  if(seasonIndex===0)year++;
+  const lost=seasonIndex===3?frostFields():0;
+  message(['春天来了，农田开始播种。','夏季到来，庄稼继续生长。','秋季到来，准备收割。',lost?`冬季降临，${lost} 畦未收作物遭霜冻损失。`:'冬季降临，食物消耗增加。'][seasonIndex]);
+ }
+ gameTime+=dt;
+ const winter=seasonIndex===3;
+ p2.food.consume(villagers.length*dt*(winter?.035:.018));
+ if(winter)resources.firewood=Math.max(0,resources.firewood-villagers.length*dt*.012);
+ p2.wellbeingStep(dt);
+ for(const b of buildings)if(b.progress<1){
+  updateBuildingConstructionVisual(b);
+  if(b.site)b.site.visible=true;
+ }
+ stepVillagers(dt);
+ for(const b of buildings)if(isField(b))syncBeds(b);
  // Houses raise the population cap; settlers arrive only with spare housing, enough food AND enough public
  // health (health >= 50). Sustained poor health (<= 25) now costs one villager every 40 s — wellbeing feeds
  // back into population instead of being a decorative number.

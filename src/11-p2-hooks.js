@@ -12,7 +12,7 @@
 //        roofMesh(w,h,d,mat,px,py,pz)  加一个四坡尖顶（userData.stage='roof'，施工进度 <62% 时隐藏）
 //        wood / roof                    常用材质（= mats.wood / mats.roof；其他材质都在 api.mats 里）
 //      建筑占地轮廓线、工地占位由 makeBuilding / makeConstructionSite 统一处理，这里只搭主体。
-// buildingDefs[type] / SEASON_YIELD 等常量直接在自己的文件里 Object.assign / push 即可。
+// buildingDefs[type] 等常量直接在自己的文件里 Object.assign / push 即可。
 //
 // ── 在 45-villager-ai.js 生效的钩子 ──────────────────────────────────────────────────
 // p2.jobs[type] = { canAssign(b,v) => boolean, work(v,b) => boolean }
@@ -75,7 +75,8 @@ const p2={
   pages:{
     newBuild:[
       ['house','民居','25 木材','提高人口上限并吸引新居民'],
-      ['granary','粮仓','20 木材','就近接收食物，全村仓容 +120'],
+      ['granary','粮仓','20 木材','就近接收原粮与口粮，共用 120 仓容'],
+      ['mill','水磨','20 木材 + 8 石料','临水加工原粮，成品由村民运入粮仓'],
       ['plot','单格耕地','免费','紧邻自动连片，逐格播种、收割谷物'],
       ['lumber','伐木场','30 木材','靠近森林布置'],
       ['woodcutter','劈柴场','15 木材','把木材劈成木柴，冬季取暖用'],

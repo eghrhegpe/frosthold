@@ -64,11 +64,18 @@ function syncFoodTypes(){
 
 // 整体替换 P2-0 的默认 p2.food：已有调用点（45 返程、50 耗粮/新居民/狼袭、30 拆除钳制、10 成本、60 离线）全部走这里。
 p2.food={
-  add(kind,amt){
+  add(kind,amt,store,lot){
     const t=syncFoodTypes();
     const amount=Number(amt);
     if(!Number.isFinite(amount)||amount<=0)return 0;
-    const gain=Math.min(amount,Math.max(0,foodCap()-resources.food));
+    let gain=0;
+    for(const dest of store===undefined?[null,...granaries()]:[store]){
+      const room=lot ? (dest?granaryCapacity:depotFoodCapacity)-storedFood(dest)-grainStock(dest) : storageRoom(dest);
+      const placed=Math.min(amount-gain,Math.max(0,room),Math.max(0,foodCap()-resources.food-gain));
+      if(dest&&placed>0)dest.foodStock=(dest.foodStock||0)+placed;
+      gain+=placed;
+      if(gain>=amount)break;
+    }
     if(!(gain>0))return 0;
     const k=FOOD_KINDS.includes(kind)?kind:'vegetable';
     t[k]+=gain;
@@ -80,13 +87,20 @@ p2.food={
     const amount=Number(amt);
     if(!Number.isFinite(amount)||amount<=0)return 0;
     const need=Math.min(amount,resources.food);
+    let fromStores=need;
+    for(const store of granaries()){
+      if(fromStores<=0)break;
+      const take=Math.min(storedFood(store),fromStores);
+      store.foodStock=storedFood(store)-take;
+      fromStores-=take;
+    }
     const took=deductFoodTypes(t,need);
     resources.food=foodTypesSum(t);
     return took;
   },
   kindFor(v){
     const job=v&&v.job;
-    if(isField(job))return 'grain';
+    if(isField(job)||job?.type==='mill'||job?.type==='hall')return 'grain';
     if(job&&job.type==='gather')return seasonIndex===2?'fruit':'vegetable';
     return 'vegetable';
   },
@@ -95,7 +109,12 @@ p2.food={
 // 读档后回填：缺 foodTypes 的旧存档全部记入 vegetable。超仓旧库存保留，消耗至上限以下才能继续入库。
 p2.afterLoad.push(function(){
   syncFoodTypes();
-
+  let surplus=Math.max(0,storedFood(null)-depotFoodCapacity);
+  for(const store of granaries()){
+    if(store.foodStock!==undefined)continue;
+    store.foodStock=Math.min(granaryCapacity,surplus);
+    surplus-=store.foodStock;
+  }
 });
 
 // 总览页「食物构成」独立行（在「中央堆场」之后）。
@@ -108,5 +127,5 @@ p2.pages.overviewLines.push(function(){
 // 建造页农田/采集小屋说明补品类。
 const _gatherRow=p2.pages.newBuild.find(r=>r[0]==='gather');
 if(_gatherRow)_gatherRow[3]='需靠近森林，不受季节影响地生产食物（春/夏/冬产蔬菜，秋季产水果）';
-p2.pages.productionDesc.farm='居民生产谷物（夏秋高产、冬季歉收，受食物储备上限限制）';
+p2.pages.productionDesc.farm='春播秋收，谷物收割后暂放地面等待搬运';
 p2.pages.productionDesc.gather='每 6 秒采集 3 食物并运回堆场（春/夏/冬为蔬菜，秋季为水果）';
