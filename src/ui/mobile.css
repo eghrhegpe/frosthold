@@ -28,6 +28,9 @@ body:is([data-build-mode="plot"], [data-build-mode="road"], [data-build-mode="qu
   .mobileOnly { display: inline-block; }
 
   /* Map overlay */
+  #mapControls { display: flex; gap: 4px; }
+  #mapControls button { min-width: 44px; min-height: 44px; padding: 0 8px; }
+  #mapControls #mobileSpeed { min-width: 56px; }
   #top {
     top: var(--hud-top); left: var(--hud-left); right: var(--hud-right);
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: center;
@@ -40,7 +43,7 @@ body:is([data-build-mode="plot"], [data-build-mode="road"], [data-build-mode="qu
   .resources i { letter-spacing: 0; }
   .season { justify-self: start; display: flex; align-items: center; gap: 6px; padding: 4px 8px; min-width: 0; }
   .season b { font-size: 12px; }
-  #mobileSpeed { pointer-events: auto; padding: 0 12px; }
+  #mapControls { pointer-events: auto; }
   #raidAlert {
     top: calc(var(--hud-top) + 94px); width: max-content;
     max-width: calc(100% - var(--hud-left) - var(--hud-right)); white-space: normal; line-height: 1.3;
@@ -79,8 +82,9 @@ body:is([data-build-mode="plot"], [data-build-mode="road"], [data-build-mode="qu
   #pageContent .buildCatalog { display: none; }
 
   /* Shared tools: icon → single description → explicit map action. */
-  .toolIcons { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 6px; }
-  .toolIcons button { padding: 0; font-size: 21px; background: #233a35; box-shadow: none; border-radius: 8px; }
+  .toolIcons { display: grid; grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); gap: 6px; }
+  .toolIcons small { display: block; font: 11px/1.4 system-ui; }
+  .toolIcons button { padding: 3px 0; font-size: 21px; background: #233a35; box-shadow: none; border-radius: 8px; }
   .toolIcons button[aria-pressed="true"] { border-color: var(--gold); background: #56462c; }
   .toolInfo {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -99,6 +103,12 @@ body:is([data-build-mode="plot"], [data-build-mode="road"], [data-build-mode="qu
   body:not([data-build-mode="select"]) #status, #status.recent { display: block; }
   body:has(#pagePanel.open) #status, body:has(#inspect[style*="block"]) #status { display: none; }
   body:not([data-build-mode="select"]) #mobilePlacement { display: flex; gap: 6px; justify-content: flex-end; pointer-events: auto; }
+  body:has(#pagePanel.open) #mobilePlacement { display: none; }
+  #mobilePlacement { width: fit-content; justify-self: end; padding: 4px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--line); }
+  #mobilePlacement button { min-width: 44px; box-shadow: none; }
+  #mobileCancel, #mobileUndo { background: transparent; border-color: transparent; }
+  #mobileConfirm { background: #a2dfac; color: #12382b; border-color: #c0efb8; padding-inline: 20px; }
   #mobileRotate { min-width: 44px; font-size: 20px; }
   #inspect {
     top: auto; bottom: var(--hud-tray); left: var(--hud-left); right: var(--hud-right);
@@ -109,9 +119,14 @@ body:is([data-build-mode="plot"], [data-build-mode="road"], [data-build-mode="qu
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) and (max-width: 1024px) {
   body { --hud-tray: var(--hud-bottom); }
   #top { right: calc(var(--hud-right) + 54px); grid-template-columns: minmax(0, 360px) auto auto; justify-content: start; }
-  .resources { grid-column: auto; width: min(52vw, 360px); }
+  .resources { grid-column: auto; width: 100%; }
   #navPages { left: auto; top: var(--hud-top); bottom: auto; width: 54px; grid-template-columns: 1fr; }
   #bottom, #pagePanel, #inspect { right: calc(var(--hud-right) + 62px); }
   #pagePanel { max-width: 460px; max-height: calc(100dvh - var(--hud-top) - var(--hud-bottom) - 60px); }
   #raidAlert { top: calc(var(--hud-top) + 48px); }
 }
+
+#inspectActions[hidden], #inspectManage[hidden] { display: none; }
+#pageContent .listCard[aria-current="true"] { outline: 2px solid var(--gold); outline-offset: -2px; }
+#removeLabel, #inspectNotice { color: #ffb39d; font-size: 13px; }
+#removeBuilding { background: #8a322b; border-color: #ec927d; }

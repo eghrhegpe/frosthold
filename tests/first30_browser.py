@@ -14,8 +14,8 @@ renderer.setAnimationLoop(null);
 window.drawLesson = () => {refreshSeasonHud();refreshAlert();controls.update();renderer.render(scene,camera)};
 window.projectTile = (x,z) => {
  controls.update();camera.updateMatrixWorld();
- // pointerWorld intersects the y=0 ground plane.
- const p=new THREE.Vector3(x-.5,0,z-.5).project(camera);
+ const t=cellAt(x-.5,z-.5);
+ const p=new THREE.Vector3(x-.5,t?t.y-.08:0,z-.5).project(camera);
  const r=renderer.domElement.getBoundingClientRect();
  return [r.left+(p.x+1)*r.width/2,r.top+(1-p.y)*r.height/2];
 };

@@ -1,7 +1,12 @@
 
 // --- Focused management UI: overview / construction / land / residents ---
 let activePage=lesson?'lesson':'overview';
-let mobileToolDetails=false;
+let mobileToolDetails=false,managedBuilding=null;
+function managedCard(){
+ if(!managedBuilding||activePage!=='build')return null;
+ const head=managedBuilding.region?.[0]||managedBuilding;
+ return $('pageContent').querySelector('[data-inspect="'+buildings.indexOf(head)+'"]')?.closest('.listCard');
+}
 // R5 UI 降噪：长诊断默认折叠。只保留内存态，不写 resources/localStorage/存档；
 // 1Hz 自动重渲染后按 data-fold 恢复展开状态。
 const overviewFoldState=Object.create(null);
@@ -104,33 +109,59 @@ function renderPage(){
  }
  if(mobileHUD.matches&&mobileToolDetails&&mobileToolPages[activePage]){
   content.insertAdjacentHTML('afterbegin','<button class="toolMore" data-mobile-details="false">‹ 返回工具</button>');
+  managedCard()?.setAttribute('aria-current','true');
  }
  panel.classList.add('open');
 }
 const pagePanel=$('pagePanel');
-function closePage(){pagePanel.classList.remove('open');$('mobileMap').classList.add('active');if(mobileHUD.matches)document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));}
-$('mobileMap').onclick=()=>{closePage();setMode('select');};
+function closePage(){managedBuilding=null;pagePanel.classList.remove('open');$('mobileMap').classList.add('active');if(mobileHUD.matches)document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));}
+$('mobileMap').onclick=()=>{
+ if(!pagePanel.classList.contains('open'))setMode('select');
+ closePage();
+};
 $('mobileSpeed').onclick=()=>{$('speed').click();$('mobileSpeed').textContent=$('speed').textContent;};
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
  if(mobileHUD.matches){
-  setMode('select');
+  closeInspect();
   if(pagePanel.classList.contains('open')&&activePage===b.dataset.page){closePage();return;}
  }
- activePage=b.dataset.page;mobileToolDetails=false;renderPage();resetPageScroll();
+ managedBuilding=null;activePage=b.dataset.page;mobileToolDetails=false;renderPage();resetPageScroll();
 }));
 function resetPageScroll(){pagePanel.scrollTop=0;$('pageContent').scrollTop=0;}
 $('pageClose').addEventListener('click',closePage);
+$('inspectManage').onclick=()=>{
+ if(!selected)return;
+ managedBuilding=selected;
+ closeInspect();
+ activePage='build';mobileToolDetails=true;renderPage();
+ const card=managedCard();
+ if(card){
+  card.scrollIntoView({block:'center'});
+  card.tabIndex=-1;
+  card.focus({preventScroll:true});
+ }
+};
 $('pageContent').addEventListener('click',e=>{
  const tool=e.target.closest('[data-mobile-tool]');
  if(tool){showMobileTool(activePage,tool);return;}
  const more=e.target.closest('[data-mobile-details]');
- if(more){mobileToolDetails=more.dataset.mobileDetails==='true';renderPage();resetPageScroll();}
+ if(more){managedBuilding=null;mobileToolDetails=more.dataset.mobileDetails==='true';renderPage();resetPageScroll();}
 });
 $('pageContent').addEventListener('toggle',e=>{
  const fold=e.target.closest&&e.target.closest('details.overview-fold');
  if(fold&&fold.dataset.fold)overviewFoldState[fold.dataset.fold]=fold.open;
 },true);
-$('pageContent').addEventListener('click',e=>{const m=e.target.closest('[data-mode]'),a=e.target.closest('[data-action]'),v=e.target.closest('[data-inspect]'),w=e.target.closest('[data-villager]');if(m){setMode(m.dataset.mode);closePage();return}if(v){const b=buildings[Number(v.dataset.inspect)];if(b){inspect(b);controls.target.set(b.x,0,b.z);message('已定位：'+buildingDefs[b.type].label)}return}if(w){const vv=villagers[Number(w.dataset.villager)];if(vv){const st=VILLAGER_STATE_LABELS[vv.state]||vv.state,carryLabel={wood:'木材',food:'食物',firewood:'木柴',stone:'石料',grain:'原粮'}[vv.carry]||vv.carry;$('inspectTitle').textContent=villagerName(Number(w.dataset.villager))+' · 居民'+(Number(w.dataset.villager)+1);$('inspectText').innerHTML=`${st}${vv.job?' · '+(vv.job.type?buildingDefs[vv.job.type].label:'施工工地'):''}${carryLabel?` · 携带 ${carryLabel}${vv.carryAmount?` ${Math.round(vv.carryAmount)}`:''}`:''}${vv.farmPost?' · 固定农职':''}`;$('demolish').disabled=true;$('inspect').style.display='block';controls.target.set(vv.x,0,vv.z);message('已定位居民：'+villagerName(Number(w.dataset.villager)))}return}if(a){const act=a.dataset.action;if(act==='work:haul'||act==='work:crops'||act==='work:move'||act==='work:grid'){const key=act.slice(5);workOptions[key]=!workOptions[key];if(key==="crops")for(const b of buildings)if(isField(b))syncBeds(b);shadowDirty=true;syncStockpile();save();renderPage();return}if(act==='reserve'){toggleReserve();return}if(act==='rotate'){$('rotate').click();return}if(act.startsWith('haulers:')){haulTarget=Math.max(0,Math.min(villagers.length,haulTarget+Number(act.split(':')[1])));save();renderPage();return}if(act.startsWith('builder:')){builderTarget=Math.max(0,Math.min(villagers.length,builderTarget+Number(act.split(':')[1])));message(`建筑工目标人数调整为 ${builderTarget} 人。`);save();renderPage();return}if(act.startsWith('staffauto:')){const b=buildings[Number(act.split(':')[1])];if(b){setFieldAuto(b);message(`${buildingDefs[b.type].label}已恢复按面积设置农职人数。`);save();renderPage()}return}if(act.startsWith('staff:')){const [,raw,delta]=act.split(':');const b=buildings[Number(raw)];if(b){adjustStaff(b,Number(delta));message(`${buildingDefs[b.type].label}目标岗位调整为 ${b.staffLimit} 人；已收获的物资仍会送达。`);save();renderPage()}return}if(act.startsWith('toggle:')){const b=buildings[Number(act.split(':')[1])];if(b){b.active=b.active===false;sharePlan(b);message(`${buildingDefs[b.type].label}${b.active?'已恢复生产':'已暂停生产'}`);save();renderPage()}return}if(act.startsWith('priority:')){const b=buildings[Number(act.split(':')[1])];if(b){b.priority=(b.priority||1)%3+1;sharePlan(b);message(`${buildingDefs[b.type].label}优先级调整为${b.priority}`);save();renderPage()}return}if(act.startsWith('page:')){activePage=act.split(':')[1];renderPage()}}});
-// Refresh management readouts at 1 Hz, not every simulation tick (20 Hz).
-setInterval(()=>{if(pagePanel.classList.contains('open')&&!isMobileToolPicker()&&!pagePanel.querySelector('button:active')&&!(activePage==='lesson'&&lessonPaused))renderPage()},1000);
+$('pageContent').addEventListener('click',e=>{const m=e.target.closest('[data-mode]'),a=e.target.closest('[data-action]'),v=e.target.closest('[data-inspect]'),w=e.target.closest('[data-villager]');if(m){setMode(m.dataset.mode);closePage();return}if(v){const b=buildings[Number(v.dataset.inspect)];if(b){if(mobileHUD.matches){closePage();setMode('select')}inspect(b);viewAt(b.x,b.z);message('已定位：'+buildingDefs[b.type].label)}return}if(w){const vv=villagers[Number(w.dataset.villager)];if(vv){if(mobileHUD.matches){closePage();setMode('select')}closeInspect();$('inspectManage').hidden=true;$('rotateInspect').disabled=true;const st=VILLAGER_STATE_LABELS[vv.state]||vv.state,carryLabel={wood:'木材',food:'食物',firewood:'木柴',stone:'石料',grain:'原粮'}[vv.carry]||vv.carry;$('inspectTitle').textContent=villagerName(Number(w.dataset.villager))+' · 居民'+(Number(w.dataset.villager)+1);$('inspectText').innerHTML=`${st}${vv.job?' · '+(vv.job.type?buildingDefs[vv.job.type].label:'施工工地'):''}${carryLabel?` · 携带 ${carryLabel}${vv.carryAmount?` ${Math.round(vv.carryAmount)}`:''}`:''}${vv.farmPost?' · 固定农职':''}`;$('demolish').disabled=true;$('inspect').style.display='block';viewAt(vv.x,vv.z);message('已定位居民：'+villagerName(Number(w.dataset.villager)))}return}if(a){const act=a.dataset.action;if(act==='work:haul'||act==='work:crops'||act==='work:move'||act==='work:grid'){const key=act.slice(5);workOptions[key]=!workOptions[key];if(key==="crops")for(const b of buildings)if(isField(b))syncBeds(b);shadowDirty=true;syncStockpile();save();renderPage();return}if(act==='reserve'){toggleReserve();return}if(act==='rotate'){$('rotate').click();return}if(act.startsWith('haulers:')){haulTarget=Math.max(0,Math.min(villagers.length,haulTarget+Number(act.split(':')[1])));save();renderPage();return}if(act.startsWith('builder:')){builderTarget=Math.max(0,Math.min(villagers.length,builderTarget+Number(act.split(':')[1])));message(`建筑工目标人数调整为 ${builderTarget} 人。`);save();renderPage();return}if(act.startsWith('staffauto:')){const b=buildings[Number(act.split(':')[1])];if(b){setFieldAuto(b);message(`${buildingDefs[b.type].label}已恢复按面积设置农职人数。`);save();renderPage()}return}if(act.startsWith('staff:')){const [,raw,delta]=act.split(':');const b=buildings[Number(raw)];if(b){adjustStaff(b,Number(delta));message(`${buildingDefs[b.type].label}目标岗位调整为 ${b.staffLimit} 人；已收获的物资仍会送达。`);save();renderPage()}return}if(act.startsWith('toggle:')){const b=buildings[Number(act.split(':')[1])];if(b){b.active=b.active===false;sharePlan(b);message(`${buildingDefs[b.type].label}${b.active?'已恢复生产':'已暂停生产'}`);save();renderPage()}return}if(act.startsWith('priority:')){const b=buildings[Number(act.split(':')[1])];if(b){b.priority=(b.priority||1)%3+1;sharePlan(b);message(`${buildingDefs[b.type].label}优先级调整为${b.priority}`);save();renderPage()}return}if(act.startsWith('page:')){activePage=act.split(':')[1];renderPage()}}});
+// The 1 Hz refresh replaces the entire list. Keep its controls stable during
+// touches and inertial scrolling. Explicit actions still update immediately.
+let panelBusyUntil=0;
+for(const event of ['pointerdown','pointerup','scroll','focusin']){
+ pagePanel.addEventListener(event,()=>{
+  if(mobileHUD.matches)panelBusyUntil=performance.now()+1200;
+ },{capture:true,passive:true});
+}
+setInterval(()=>{
+ if(!pagePanel.classList.contains('open')||isMobileToolPicker()||performance.now()<panelBusyUntil)return;
+ if(!pagePanel.querySelector('button:active')&&!(activePage==='lesson'&&lessonPaused))renderPage();
+},1000);
 $('loading').classList.add('hide');setMode('select');if(mobileHUD.matches&&!lesson)closePage();else renderPage();startLessonUI();

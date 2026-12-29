@@ -11,6 +11,19 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 双击生成的 `frosthold-threejs.html`，用 Chrome / Edge 打开即可（首次需联网，从 jsDelivr CDN 加载 `three@0.180.0`）。
 
+### 在手机上规划聚落
+
+单指拖空地平移地图，双指捏合缩放。右上角的两个图标分别旋转视角 45° 和恢复开局视角。编辑预览时加上第二根手指会取消本次拖动，保留原来的选址。
+
+| 目标 | 操作 |
+|---|---|
+| 连建民居 | 点「建造」→「民居」→「选址」。轻点地图出现预览，拖预览微调，点 ↻ 转向 90°。绿格表示可以建造，箭头表示正面。确认后可继续选址。 |
+| 铺路 | 点「规划」→「铺设道路」，依次点起点和终点，或从已选的圆环拖到终点。路径会绕开水域、岩石和建筑。蓝格沿用旧路，新格每格消耗 2 木材。整段确认时会重新核对可用木材，给工地预留的木材不会被扣走。 |
+| 划田 | 在「建造」中选「耕地」。点两个对角或拖动首个圆环，拖角改变两边，拖边调整一边，拖内部整体移动。红格会跳过。预览中的农职上限计入全村已规划的耕地。 |
+| 调整生产 | 轻点生产建筑 →「管理生产」，可调整优先级或暂停。点「定位」回到地图。拆除时先核对标红的占地，再点「确认拆除」或「保留」。 |
+
+「撤回」只回退未确认的规划。「取消」或「退出」返回观察。自由经营中可连续使用同一工具，五年挑战确认后自动返回观察。桌面仍用左键旋转、右键平移、滚轮缩放，在道路和耕地工具中左键拖动选区，松开提交，Esc 放弃。
+
 ### 五年挑战 · 前 30 分钟
 
 构建后双击 [play-first-30.html](play-first-30.html) 进入独立存档，或在游戏中切换模式。开局暂停，先看「本季」的采集小屋和第一栋民居。每年夏末自行决定接几人，「粮路」可追踪田边到成品的每一袋粮。「年账」记录实际入库和五冬结算。两页都能看手磨、水磨每送回 60 粮各用了多少人秒，以及扣除施工后的差额。1 倍速共 30 分钟，可三倍速运行到下一次决定。
@@ -26,6 +39,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 | `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计（S1–S29；`tests/scenarios/s<N>_*.py` 自动发现；覆盖真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量 + 暂停静止/可走格 + 当季提示/农田预计收获/冬季低柴 HUD 与总览提示条回归）。当前 s23–s29 子集 56/56 全绿；S1–S22 仍有历史断言漂移，见 `docs/round4-report.md` | 子集约 1 分钟 |
 | `python tests\test_audit_scenarios.py` | 场景发现纯单测（不启动浏览器）：正常发现、数字撞号、文件名与文件内 `S<N>.` 标签不一致、忽略非场景文件 | 瞬间 |
 | `python tests\check_align.py frosthold-threejs.html` | 建筑网格对齐 23 项（网格中心 vs 占地格质心） | 约 15 秒 |
+| `python tests/touch_browser.py` | Chromium 触屏回放，含三栋民居、20 格道路、九格田、手势切换、材料复核、生产管理、拆除和横竖屏。加 `--shots 目录` 保存画面，或用 `--before 旧版.html` 单跑 R7 对照组。 | 依浏览器而定 |
 | `python tests\profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时 | 约 10 秒 |
 | `node build.mjs --check` | 只检查磁盘上的 html 是否与当前 `src/` 一致（不写盘） | 瞬间 |
 | `node tests/budget.mjs` | 体积/构建/场景门禁（`--report` 看体检；`node tools/bloat-report.mjs` 可 `--json`） | 瞬间 |
@@ -46,14 +60,16 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 - `src/10-defs-buildings.js` — 季节系数、建筑定义、全局状态、建筑网格与放置规则
 - `src/20-villagers.js` — 村民外观几何、住所点位缓存、生成村民
 - `src/25-stockpile.js` — 堆场 3 个 InstancedMesh 与同步
-- `src/30-bootstrap-input.js` — 初始建筑/村民、指针输入与预览、检视面板、拆除、工具栏
+- `src/30-bootstrap-input.js` — 初始建筑/村民、工具切换、检视面板、旋转与拆除
+- `src/31-placement.js` — 网格吸附、道路寻路与计费、耕地预估、预览、撤回与确认
+- `src/32-map-input.js` — 地形拾取、触屏手势、镜头控制、拖动规划和鼠标操作
 - `src/35-hud.js` — 人口/食物上限、HUD 与季节刷新、狼群警示条
 - `src/40-pathfinding.js` — 可行走格、寻路 `findPath`、工地接近点、派遣村民
 - `src/45-villager-ai.js` — 岗位分配、沿路移动、释放/分配空闲村民、村民状态机
 - `src/50-world-step.js` — 施工外观、狼群突袭与清除、哨塔射击、`stepWorld`
 - `src/60-persistence-loop.js` — 存档读档、定时存档、resize、rAF 主循环
 - `src/70-pages.js` — 四个管理页渲染与点击事件、1 Hz 刷新、启动收尾
-- （以上 11 个 `.js` 按文件名顺序拼接进同一模块作用域，片段间无 import/export）
+- （`src/` 下的 `.js` 按文件名顺序拼接进同一模块作用域，片段间无 import/export）
 - `tests/` — `core.mjs`、`audit.py`、`check_align.py`、`profile.py`、`shots.py`、`harness.py`、`golden.json` 及基线截图/日志
 - `build.mjs` — 构建脚本（`--check` 只校验不写盘）
 - `REPORT.md` — 修复/优化报告（问题、改法、实测数据、已知风险）

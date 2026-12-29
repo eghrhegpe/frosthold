@@ -1,0 +1,276 @@
+// Integer placement anchors follow footprintCells: an odd side centres half a cell before its anchor.
+const mobileHUD=matchMedia('(max-width: 600px), (pointer: coarse) and (max-width: 1024px)');
+const isAreaTool=()=>mode==='plot'||mode==='road';
+const planCell=p=>cellAt(p.x-.5,p.z-.5);
+const samePoint=(a,b)=>a.x===b.x&&a.z===b.z;
+function snapPoint(p){
+ const [ox,oz]=buildingDefs[mode]?meshOffset(mode,rotation):[-.5,-.5];
+ return {x:Math.round(p.x-ox),z:Math.round(p.z-oz)};
+}
+function plotRectangle(a,b){
+ const cells=[];
+ for(let z=Math.max(1-HALF,Math.min(a.z,b.z));z<=Math.min(HALF,Math.max(a.z,b.z));z++)
+  for(let x=Math.max(1-HALF,Math.min(a.x,b.x));x<=Math.min(HALF,Math.max(a.x,b.x));x++)
+   cells.push({x,z,ok:canPlace('plot',x,z,rotation)});
+ return cells;
+}
+function plantRectangle(a,b,limit=Infinity){
+ const cells=plotRectangle(a,b);
+ let count=0;
+ for(const t of cells)if(count<limit&&t.ok&&placeBuilding('plot',t.x,t.z,rotation,false,true))count++;
+ if(count){clearDropFootprint();refreshHUD()}
+ message('已划定 '+count+' 格耕地，跳过 '+(cells.length-count)+' 格。');
+ return count;
+}
+// Find a shortest four-connected route. A quarry tile is impassable until cleared.
+// Unlike a walking trip, never substitute a different destination for a blocked end.
+const roadLand=t=>t&&!t.build&&t.type!=='water'&&t.type!=='rock';
+function roadPath(a,b){
+ const start=planCell(a),end=planCell(b);
+ if(!roadLand(start)||!roadLand(end))return [];
+ const queue=[start],parent=new Map([[start,null]]);
+ for(const t of queue){
+  if(t===end){
+   const path=[];
+   for(let n=t;n;n=parent.get(n))path.push(n);
+   return path.reverse();
+  }
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const x=t.x+dx,z=t.z+dz;
+   if(x<0||x>=SIZE)continue;
+   const n=grid[z*SIZE+x];
+   if(roadLand(n)&&!parent.has(n)){queue.push(n);parent.set(n,t)}
+  }
+ }
+ return [];
+}
+function roadQuote(path){
+ const fresh=path.filter(t=>!t.road),wood=fresh.length*2;
+ const why=!path.length||!path.every(roadLand)?'道路不通，请避开水域、岩石和建筑':
+  !wood?'已有道路，可向外延伸':buildingShortage({wood});
+ return {fresh,wood,why};
+}
+function pave(path){
+ const {fresh,wood,why}=roadQuote(path);
+ if(why){message(why);return false}
+ resources.wood-=wood;
+ for(const t of fresh){t.road=true;addRoadMesh(t)}
+ shadowDirty=true;
+ refreshHUD();message('已铺 '+fresh.length+' 格道路，消耗 '+wood+' 木材。');
+ return true;
+}
+
+// Reuse the same overlay for sites, paths, fields and demolition. Draw above trees.
+let tilesOverlay,handlesOverlay;
+const planGood=0x54eb91,planBad=0xff5656;
+function planLayer(geometry,count,opacity,order){
+ const layer=new THREE.InstancedMesh(geometry,new THREE.MeshBasicMaterial({
+  transparent:true,opacity,depthTest:false,depthWrite:false,toneMapped:false
+ }),count);
+ layer.frustumCulled=false;layer.renderOrder=order;
+ scene.add(layer);
+ return layer;
+}
+function showCells(tiles,color,handles=[]){
+ tilesOverlay??=planLayer(new THREE.PlaneGeometry(.92,.92).rotateX(-Math.PI/2),SIZE*SIZE,.55,91);
+ handlesOverlay??=planLayer(new THREE.RingGeometry(.16,.31,24).rotateX(-Math.PI/2),4,1,92);
+ const mat=new THREE.Matrix4(),ink=new THREE.Color();
+ function draw(layer,items,tint){
+  layer.count=0;
+  items.forEach((t,i)=>{
+   if(!t)return;
+   const n=layer.count++;
+   layer.setMatrixAt(n,mat.makeTranslation(t.wx,t.y-.06,t.wz));
+   layer.setColorAt(n,ink.set(tint(t,i)));
+  });
+  layer.instanceMatrix.needsUpdate=true;
+  if(layer.instanceColor)layer.instanceColor.needsUpdate=true;
+  layer.visible=!!layer.count;
+ }
+ draw(tilesOverlay,tiles,color);
+ draw(handlesOverlay,handles,()=>0xfff7cb);
+}
+function hideCells(){
+ if(tilesOverlay)tilesOverlay.visible=false;
+ if(handlesOverlay)handlesOverlay.visible=false;
+}
+const frontArrow=new THREE.BufferGeometry().setFromPoints([
+ new THREE.Vector3(-.35,0,0),new THREE.Vector3(.35,0,0),new THREE.Vector3(0,0,.44)
+]);
+function makePreview(){
+ if(preview){
+  scene.remove(preview);
+  preview.traverse(o=>{if(o.isMesh||o.isLineSegments)o.material.dispose()});
+  preview=null;
+ }
+ if(!buildingDefs[mode]||mode==='plot')return;
+ preview=makeBuilding(mode,0,0,rotation,1);
+ preview.traverse(o=>{
+  if(!o.isMesh&&!o.isLineSegments)return;
+  o.material=o.material.clone();
+  o.userData.baseColor=o.material.color?.clone();
+  o.material.transparent=true;o.material.opacity=o.isMesh ? .88 : 1;o.material.depthWrite=false;
+  o.material.depthTest=false;
+  o.renderOrder=o.isMesh?90:92;
+  o.castShadow=false;
+ });
+ const arrow=new THREE.Mesh(frontArrow,new THREE.MeshBasicMaterial({
+  color:0xfff4b0,side:THREE.DoubleSide,transparent:true,depthTest:false,depthWrite:false,toneMapped:false
+ }));
+ arrow.position.set(0,.09,buildingDefs[mode].d/2+.03);
+ arrow.renderOrder=93;
+ preview.add(arrow);
+ preview.visible=false;
+ scene.add(preview);
+}
+function siteIssue({x,z}){
+ if(mode==='quarry'){
+  const t=planCell({x,z});
+  return t&&!t.build&&t.type==='rock'&&!excavations.some(q=>q.t===t)?'':'请选择尚未开凿且未被占用的岩石。';
+ }
+ return placeBlockReason(mode,x,z,rotation)||buildingShortage(buildingDefs[mode].cost);
+}
+function updatePreview({x,z},why){
+ const [ox,oz]=meshOffset(mode,rotation);
+ preview.visible=true;
+ preview.position.set(x+ox,heightAt(x+ox,z+oz)+.02,z+oz);
+ preview.rotation.y=rotation*Math.PI/2;
+ Object.assign(preview.userData,{x,z,ox,oz,rot:rotation,issue:why});
+ const tint=new THREE.Color(why?planBad:planGood);
+ preview.traverse(o=>{
+  if(o.isLineSegments)o.material.color.set(why?0xffbca8:0xe0ffbd);
+  else if(o.isMesh&&o.userData.baseColor)o.material.color.copy(o.userData.baseColor).lerp(tint,why ? .45 : .08);
+ });
+ showCells(footprintCells(mode,x,z,rotation),()=>why?planBad:planGood);
+}
+function planCorners({start:a,end:b}){
+ if(samePoint(a,b))return [a];
+ if(mode==='road'||a.x===b.x||a.z===b.z)return [a,b];
+ return [a,b,{x:a.x,z:b.z},{x:b.x,z:a.z}];
+}
+function describePlan(plan,touch){
+ const {start,end}=plan;
+ let why='',text='';
+ if(mode==='plot'){
+  const cells=plotRectangle(start,end),f=plotOutlook(cells);
+  showCells(cells.map(planCell),(_,i)=>cells[i].ok?planGood:planBad,planCorners(plan).map(planCell));
+  if(!f.added)why='请避开红格';
+  const size=(Math.abs(end.x-start.x)+1)+'×'+(Math.abs(end.z-start.z)+1);
+  const skipped=cells.length-f.added;
+  text=size+' · 可建 '+f.added+' 格'+(skipped?' · 跳过 '+skipped+' 格':'');
+  if(why)text+=' · '+why;
+  else if(touch&&!first30)text+=' · 全村农职上限 '+plotOutlook([]).capacity+'→'+f.capacity;
+  else text+='。'+plotOutlookText(f);
+  text+=touch?(samePoint(start,end)?' · 点另一角或拖圆环':' · 拖边角调整，拖内部移动'):'。松开确认，Esc 取消。';
+ }else if(mode==='road'){
+  const path=plan.path=roadPath(start,end),{fresh,wood,why:issue}=roadQuote(path);
+  why=issue;
+  const ends=planCorners(plan).map(planCell);
+  showCells(path.length?path:ends,t=>t.road?0x66caff:why?planBad:planGood,ends);
+  text=(path.length?'新铺 '+fresh.length+' 格 · '+wood+' 木材':'')+
+   (path.length>fresh.length?' · 沿用 '+(path.length-fresh.length)+' 格':'');
+  text+=(why?(text?' · ':'')+why:'')+(touch?' · 点终点或拖圆环':' · 松开铺路');
+ }else{
+  why=siteIssue(end);
+  if(preview)updatePreview(end,why);
+  else showCells([planCell(end)],()=>why?planBad:planGood);
+  const name=buildingDefs[mode]?.label||'采石';
+  text=first30&&mode==='mill'?lessonRoutePreview(end,why):
+   why||name+(preview?' · '+rotation*90+'°':'')+(touch?' · 拖动预览微调':' · 点击放置');
+ }
+ plan.issue=why;plan.text=text;
+ if(touch)$('mobileConfirm').disabled=!!why;
+ message(text);
+}
+function applyPlan({start,end,path}){
+ if(mode==='road')return pave(path);
+ if(mode==='plot')return plantRectangle(start,end)>0;
+ if(mode==='quarry'){
+  const why=siteIssue(end);
+  if(why){message(why);return false}
+  const t=planCell(end);
+  excavations.push({key:t.z*SIZE+t.x,t,progress:0,workTime:0,worker:null,stone:5});
+  message('已安排开凿，完工后运回 5 石料。');refreshHUD();return true;
+ }
+ return placeBuilding(mode,end.x,end.z,rotation);
+}
+
+let pendingPlacement=null;
+const edits=[];
+function clearPlacement(){
+ pendingPlacement=null;
+ edits.length=0;
+ if(first30)lessonMark(null);
+ delete document.body.dataset.stagedPlacement;
+ $('mobileCancel').textContent='退出';
+ $('mobileConfirm').disabled=$('mobileUndo').disabled=true;
+ if(preview)preview.visible=false;
+ hideCells();
+}
+function displayPlacement(plan){
+ pendingPlacement=plan;
+ document.body.dataset.stagedPlacement='1';
+ $('mobileCancel').textContent='取消';
+ rotation=plan.rot;
+ describePlan(plan,true);
+ $('mobileUndo').disabled=!edits.length;
+}
+function remember(plan){
+ if(edits.length>=32)edits.shift();
+ edits.push(plan);
+ $('mobileUndo').disabled=false;
+}
+function stagePlacement(p){
+ const end=snapPoint(p);
+ if(!cellAt(p.x,p.z)){message('请在地图内选址');return}
+ let start=isAreaTool()&&pendingPlacement?pendingPlacement.start:end;
+ if(mode==='road'&&!roadLand(planCell(start)))start=end;
+ if(pendingPlacement&&samePoint(end,pendingPlacement.end)&&samePoint(start,pendingPlacement.start))return;
+ remember(pendingPlacement);
+ displayPlacement({start,end,rot:rotation});
+}
+// Inventory or a site condition can change while the finger is off the map.
+function refreshPlacement(){
+ const plan=pendingPlacement;
+ if(!plan){
+  if(preview?.visible){
+   const end=preview.userData;
+   if(siteIssue(end)!==end.issue)describePlan({end},false);
+  }
+  return;
+ }
+ if(mode==='plot')return;
+ const why=mode==='road'?roadQuote(plan.path).why:siteIssue(plan.end);
+ if(why!==plan.issue)describePlan(plan,true);
+}
+function rotatePreview(){
+ rotation=(rotation+1)%4;
+ if(pendingPlacement&&preview){
+  remember(pendingPlacement);
+  displayPlacement({...pendingPlacement,rot:rotation});
+ }else if(preview?.visible){
+  const {x,z}=preview.userData;
+  describePlan({end:{x,z}},false);
+ }else message('建筑朝向 '+rotation*90+'°，点地图选址。');
+}
+// A second finger landing on the tray during a drag must not commit the draft.
+$('mobilePlacement').addEventListener('click',ev=>{
+ if(contacts.size)ev.stopImmediatePropagation();
+},true);
+$('mobileUndo').onclick=()=>{
+ if(!edits.length)return;
+ const previous=edits.pop();
+ if(previous)displayPlacement(previous);
+ else {clearPlacement();message(toolHint())}
+};
+$('mobileCancel').onclick=()=>setMode('select');
+$('mobileRotate').onclick=rotatePreview;
+$('mobileConfirm').onclick=()=>{
+ const plan=pendingPlacement;
+ if(!plan||$('mobileConfirm').disabled)return;
+ if(!applyPlan(plan)){refreshPlacement();return}
+ const result=$('status').textContent;
+ if(first30||!mobileHUD.matches)setMode('select');
+ else clearPlacement();
+ message(mode==='select'?result:result.split('。')[0]+' · 可继续选址');
+};
