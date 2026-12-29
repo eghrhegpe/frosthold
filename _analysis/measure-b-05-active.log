@@ -1,0 +1,3646 @@
+
+===== b1-balanced-fixed =====
+布局: ["house×10","lumber×2","woodcutter×2","gather×2","hunter×1","mine×1","blacksmith×1","mill×2","granary×2","watch×2"]
+初始: {"tileStats":{"grass":342,"forest":63,"rock":30,"water":49,"build":167,"road":0},"buildingCount":81,"types":{"hall":1,"plot":54,"lumber":3,"house":10,"woodcutter":2,"gather":2,"hunter":1,"mine":1,"blacksmith":1,"mill":2,"granary":2,"watch":2},"plotRegions":[{"tiles":9,"posts":2,"staff":2},{"tiles":9,"posts":2,"staff":2},{"tiles":2,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":8,"posts":2,"staff":2},{"tiles":1,"posts":1,"staff":1},{"tiles":7,"posts":2,"staff":2},{"tiles":4,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":3,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":6,"posts":2,"staff":2},{"tiles":1,"posts":1,"staff":1}],"cap":35,"foodCap":510}
+峰值粮/原粮: 108.3 110.3  狼袭: 0
+年   人口       出生   最低粮     断粮s     消耗      口粮入     原粮入     柴入     矿入     工具入    年末粮     年末粮堆     年末柴     健康    幸福   
+--- -------- ---- ------- ------- ------- ------- ------- ------ ------ ------ ------- -------- ------- ----- -----
+1   5→18     13   8.79    0       234.1   208.5   97.5    48.3   25.8   0      60.41   0        60.6    88.1  85   
+2   18→27    9    5.01    0       283     278.4   169.2   115    32.8   0      55.83   31.19    148     82.6  85   
+3   27→35    8    2.86    0       350.1   333.8   158.4   86     31.3   0      39.47   16.12    196.1   66    85   
+4   35→35    0    37.77   0       280.4   342.9   143.4   43.7   31.6   0      102     0        202     98.1  85   
+状态%: {"toWork":8.2,"working":11.4,"toPickup":14.1,"return":17.6,"idle":48.8}
+在岗/岗位: {"hall":{"posts":1,"workers":0,"buildings":1,"active":1},"plot":{"posts":19,"workers":0,"buildings":14,"active":14},"plot(part)":{"posts":74,"workers":0,"buildings":40,"active":40},"lumber":{"posts":6,"workers":0,"buildings":3,"active":3},"house":{"posts":0,"workers":0,"buildings":10,"active":10},"woodcutter":{"posts":2,"workers":1,"buildings":2,"active":2},"gather":{"posts":2,"workers":1,"buildings":2,"active":2},"hunter":{"posts":1,"workers":1,"buildings":1,"active":1},"mine":{"posts":1,"workers":1,"buildings":1,"active":1},"blacksmith":{"posts":1,"workers":0,"buildings":1,"active":1},"mill":{"posts":2,"workers":0,"buildings":2,"active":2},"granary":{"posts":0,"workers":0,"buildings":2,"active":2},"watch":{"posts":0,"workers":0,"buildings":2,"active":2}}
+最终: {"t":1800,"year":5,"season":3,"pop":35,"cap":35,"food":94.45,"grain":0,"wood":0.1,"stone":28,"firewood":164.2,"ore":146.2,"tools":0,"leather":118.2,"health":97,"happy":65,"completed":81,"constructing":0,"usedTiles":167,"types":{"hall":1,"plot":54,"lumber":3,"house":10,"woodcutter":2,"gather":2,"hunter":1,"mine":1,"blacksmith":1,"mill":2,"granary":2,"watch":2},"states":{"idle":26,"toPickup":1,"return":4,"working":4},"deliveries":{"food":1436.2800000000027,"wood":112.08999999999999,"stone":0,"firewood":293.00999999999993,"ore":146.20999999999995,"tools":0,"leather":118.17000000000006,"rawGrain":704.0199999999999},"foodTypes":{"grain":31.333749999993188,"vegetable":26.705899999997044,"protein":21.797149999997742,"fruit":14.615899999999746},"consumedTotal":1427.8}
+
+===== b1-balanced-autofarm =====
+布局: ["house×10","lumber×2","woodcutter×2","gather×2","hunter×1","mine×1","blacksmith×1","mill×2","granary×2","watch×2"]
+初始: {"tileStats":{"grass":342,"forest":63,"rock":30,"water":49,"build":167,"road":0},"buildingCount":81,"types":{"hall":1,"plot":54,"lumber":3,"house":10,"woodcutter":2,"gather":2,"hunter":1,"mine":1,"blacksmith":1,"mill":2,"granary":2,"watch":2},"plotRegions":[{"tiles":9,"posts":2,"staff":2},{"tiles":9,"posts":2,"staff":2},{"tiles":2,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":8,"posts":2,"staff":2},{"tiles":1,"posts":1,"staff":1},{"tiles":7,"posts":2,"staff":2},{"tiles":4,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":3,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":6,"posts":2,"staff":2},{"tiles":1,"posts":1,"staff":1}],"cap":35,"foodCap":510}
+峰值粮/原粮: 85.1 49.5  狼袭: 0
+年   人口       出生   最低粮     断粮s     消耗      口粮入     原粮入     柴入     矿入     工具入    年末粮     年末粮堆     年末柴     健康    幸福   
+--- -------- ---- ------- ------- ------- ------- ------- ------ ------ ------ ------- -------- ------- ----- -----
+1   5→7      6    0       195     86      0       52.5    0      0      0      0       28.5     21.4    0     85   
+2   7→1      0    0       360     0       0       5.3     0      0      0      0       33.75    20.4    0     85   
+3   1→1      0    0       360     0       0       5.3     0      0      0      0       39       19.3    0     85   
+4   1→1      0    0       360     0       0       5.3     0      0      0      0       44.25    18.2    0     85   
+状态%: {"toWork":3.3,"idle":93,"working":1.2,"toPickup":1,"return":1.5}
+在岗/岗位: {"hall":{"posts":1,"workers":0,"buildings":1,"active":1},"plot":{"posts":19,"workers":0,"buildings":14,"active":14},"plot(part)":{"posts":74,"workers":0,"buildings":40,"active":40},"lumber":{"posts":6,"workers":0,"buildings":3,"active":3},"house":{"posts":0,"workers":0,"buildings":10,"active":10},"woodcutter":{"posts":2,"workers":0,"buildings":2,"active":2},"gather":{"posts":2,"workers":0,"buildings":2,"active":2},"hunter":{"posts":1,"workers":0,"buildings":1,"active":1},"mine":{"posts":1,"workers":0,"buildings":1,"active":1},"blacksmith":{"posts":1,"workers":0,"buildings":1,"active":1},"mill":{"posts":2,"workers":0,"buildings":2,"active":2},"granary":{"posts":0,"workers":0,"buildings":2,"active":2},"watch":{"posts":0,"workers":0,"buildings":2,"active":2}}
+最终: {"t":1800,"year":5,"season":3,"pop":1,"cap":35,"food":0,"grain":49.5,"wood":72,"stone":28,"firewood":17.1,"ore":0,"tools":20,"leather":0,"health":0,"happy":85,"completed":81,"constructing":0,"usedTiles":167,"types":{"hall":1,"plot":54,"lumber":3,"house":10,"woodcutter":2,"gather":2,"hunter":1,"mine":1,"blacksmith":1,"mill":2,"granary":2,"watch":2},"states":{"idle":1},"deliveries":{"food":0,"wood":0,"stone":0,"firewood":0,"ore":0,"tools":0,"leather":0,"rawGrain":73.5},"foodTypes":{"grain":0,"vegetable":0,"protein":0,"fruit":0},"consumedTotal":86}
+
+===== b1-dense-fields-fixed =====
+布局: ["house×12","lumber×2","woodcutter×2","gather×2","hunter×1","mine×1","blacksmith×1","mill×3","granary×2","watch×2"]
+初始: {"tileStats":{"grass":342,"forest":63,"rock":30,"water":49,"build":254,"road":0},"buildingCount":159,"types":{"hall":1,"plot":129,"lumber":3,"house":12,"woodcutter":2,"gather":2,"hunter":1,"mine":1,"blacksmith":1,"mill":3,"granary":2,"watch":2},"plotRegions":[{"tiles":78,"posts":16,"staff":16},{"tiles":9,"posts":2,"staff":2},{"tiles":2,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":8,"posts":2,"staff":2},{"tiles":1,"posts":1,"staff":1},{"tiles":7,"posts":2,"staff":2},{"tiles":4,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":3,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1},{"tiles":5,"posts":1,"staff":1},{"tiles":4,"posts":1,"staff":1},{"tiles":1,"posts":1,"staff":1}],"cap":41,"foodCap":510}
+峰值粮/原粮: 266 507.9  狼袭: 9
+年   人口       出生   最低粮     断粮s     消耗      口粮入     原粮入     柴入     矿入     工具入    年末粮     年末粮堆     年末柴     健康    幸福   
+--- -------- ---- ------- ------- ------- ------- ------- ------ ------ ------ ------- -------- ------- ----- -----
+1   5→15     10   0       25.1    197.1   147.6   367.9   28.6   8      3      36.49   271.92   43.4    75.5  85   
+2   15→33    18   36.42   0       404.6   470.1   414.8   63.8   15.2   8      102.02  338.76   74.3    98    85   
+3   33→41    8    101.36  0       420.2   438.9   337.1   83.5   27.6   14     120.72  363.84   113.6   100   85   
+4   41→36    0    0       204.5   126.7   6       150     35.3   26.2   4      0       507.87   108.3   0     84.4 
+状态%: {"toWork":12,"working":14.1,"idle":44.6,"toPickup":13.6,"return":15.7}
+在岗/岗位: {"hall":{"posts":1,"workers":0,"buildings":1,"active":1},"plot":{"posts":36,"workers":0,"buildings":18,"active":18},"plot(part)":{"posts":1287,"workers":0,"buildings":111,"active":111},"lumber":{"posts":6,"workers":0,"buildings":3,"active":3},"house":{"posts":0,"workers":0,"buildings":12,"active":12},"woodcutter":{"posts":2,"workers":1,"buildings":2,"active":2},"gather":{"posts":2,"workers":1,"buildings":2,"active":2},"hunter":{"posts":1,"workers":1,"buildings":1,"active":1},"mine":{"posts":1,"workers":1,"buildings":1,"active":1},"blacksmith":{"posts":1,"workers":1,"buildings":1,"active":1},"mill":{"posts":3,"workers":0,"buildings":3,"active":3},"granary":{"posts":0,"workers":0,"buildings":2,"active":2},"watch":{"posts":0,"workers":0,"buildings":2,"active":2}}
+最终: {"t":1800,"year":5,"season":3,"pop":27,"cap":41,"food":0,"grain":507.87,"wood":0.8,"stone":28,"firewood":77.3,"ore":42.6,"tools":23,"leather":67.9,"health":0,"happy":65,"completed":159,"constructing":0,"usedTiles":254,"types":{"hall":1,"plot":129,"lumber":3,"house":12,"woodcutter":2,"gather":2,"hunter":1,"mine":1,"blacksmith":1,"mill":3,"granary":2,"watch":2},"states":{"idle":18,"working":5,"return":2,"toPickup":2},"deliveries":{"food":1062.559999999999,"wood":85.80000000000004,"stone":0,"firewood":211.26999999999978,"ore":100.56999999999988,"tools":29,"leather":67.94999999999997,"rawGrain":1269.8728000000012},"foodTypes":{"grain":0,"vegetable":0,"protein":0,"fruit":0},"consumedTotal":1148.6}
+
+===== b2 真实施工 =====
+下单: [{"type":"woodcutter","x":-7,"z":-10,"ok":true,"woodAfter":72},{"type":"gather","x":-5,"z":-10,"ok":true,"woodAfter":72},{"type":"house","x":-3,"z":-10,"ok":true,"woodAfter":72},{"type":"house","x":6,"z":-9,"ok":true,"woodAfter":26,"later":true}]
+完工: [{"type":"woodcutter","x":-7,"z":-10,"at":74.6},{"type":"house","x":-3,"z":-10,"at":85.2},{"type":"gather","x":-5,"z":-10,"at":104.1},{"type":"house","x":6,"z":-9,"at":169.1}]
+未完工: []
+最终: {"t":1800,"year":5,"season":3,"pop":11,"cap":11,"food":1.13,"grain":46,"wood":1,"stone":29,"firewood":144.8,"ore":0,"tools":16,"leather":0,"health":44.9,"happy":65,"completed":15,"constructing":0,"usedTiles":38,"types":{"hall":1,"plot":9,"lumber":1,"woodcutter":1,"gather":1,"house":2},"states":{"working":3,"idle":7,"return":1},"deliveries":{"food":425,"wood":90,"stone":1,"firewood":172,"ore":0,"tools":0,"leather":0,"rawGrain":216},"foodTypes":{"grain":1.1337500000000005,"vegetable":0,"protein":0,"fruit":0},"consumedTotal":509.9}
+交付: {"food":425,"wood":90,"stone":1,"firewood":172,"ore":0,"tools":0,"leather":0,"rawGrain":216}
+
+===JSON===
+{
+ "meta": {
+  "script": "measure-b-2-active.mjs",
+  "yearSec": 360,
+  "note": "b1=seedBuild 瞬间完工；b2=真实建造"
+ },
+ "b1a": {
+  "kind": "b1-balanced-fixed",
+  "autoFarm": false,
+  "houses": 10,
+  "plotsTarget": 45,
+  "layout": [
+   {
+    "type": "house",
+    "target": 10,
+    "placed": 10,
+    "sites": [
+     {
+      "x": -7,
+      "z": -10
+     },
+     {
+      "x": -4,
+      "z": -10
+     },
+     {
+      "x": -2,
+      "z": -10
+     },
+     {
+      "x": 6,
+      "z": -9
+     },
+     {
+      "x": 10,
+      "z": -9
+     },
+     {
+      "x": -7,
+      "z": -8
+     },
+     {
+      "x": -4,
+      "z": -8
+     },
+     {
+      "x": 4,
+      "z": -8
+     },
+     {
+      "x": -1,
+      "z": -7
+     },
+     {
+      "x": 10,
+      "z": -7
+     }
+    ]
+   },
+   {
+    "type": "lumber",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -7,
+      "z": -6
+     },
+     {
+      "x": -5,
+      "z": -6
+     }
+    ]
+   },
+   {
+    "type": "woodcutter",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -3,
+      "z": -6
+     },
+     {
+      "x": 4,
+      "z": -6
+     }
+    ]
+   },
+   {
+    "type": "gather",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -1,
+      "z": -5
+     },
+     {
+      "x": 6,
+      "z": -5
+     }
+    ]
+   },
+   {
+    "type": "hunter",
+    "target": 1,
+    "placed": 1,
+    "sites": [
+     {
+      "x": -3,
+      "z": -4
+     }
+    ]
+   },
+   {
+    "type": "mine",
+    "target": 1,
+    "placed": 1,
+    "sites": [
+     {
+      "x": 8,
+      "z": -3
+     }
+    ]
+   },
+   {
+    "type": "blacksmith",
+    "target": 1,
+    "placed": 1,
+    "sites": [
+     {
+      "x": -1,
+      "z": -3
+     }
+    ]
+   },
+   {
+    "type": "mill",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": 10,
+      "z": 3
+     },
+     {
+      "x": 6,
+      "z": 4
+     }
+    ]
+   },
+   {
+    "type": "granary",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": 1,
+      "z": -3
+     },
+     {
+      "x": 5,
+      "z": -3
+     }
+    ]
+   },
+   {
+    "type": "watch",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -3,
+      "z": -2
+     },
+     {
+      "x": -8,
+      "z": -1
+     }
+    ]
+   }
+  ],
+  "before": {
+   "tileStats": {
+    "grass": 342,
+    "forest": 63,
+    "rock": 30,
+    "water": 49,
+    "build": 167,
+    "road": 0
+   },
+   "buildingCount": 81,
+   "types": {
+    "hall": 1,
+    "plot": 54,
+    "lumber": 3,
+    "house": 10,
+    "woodcutter": 2,
+    "gather": 2,
+    "hunter": 1,
+    "mine": 1,
+    "blacksmith": 1,
+    "mill": 2,
+    "granary": 2,
+    "watch": 2
+   },
+   "plotRegions": [
+    {
+     "tiles": 9,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 9,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 2,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 8,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 7,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 4,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 3,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 6,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    }
+   ],
+   "cap": 35,
+   "foodCap": 510
+  },
+  "annual": [
+   {
+    "year": 1,
+    "startFood": 86,
+    "endFood": 60.41,
+    "minFood": 8.79,
+    "foodlessSec": 0,
+    "consumed": 234.1,
+    "foodDelivered": 208.5,
+    "grainDelivered": 97.5,
+    "popStart": 5,
+    "popEnd": 18,
+    "births": 13,
+    "breaches": 0,
+    "woodDelivered": 69.8,
+    "firewoodDelivered": 48.3,
+    "stoneDelivered": 0,
+    "completed": 81,
+    "constructing": 0,
+    "health": 88.1,
+    "happy": 85,
+    "firewoodEnd": 60.6,
+    "grainEnd": 0,
+    "deliv": {
+     "food": 208.5,
+     "wood": 69.8,
+     "stone": 0,
+     "firewood": 48.3,
+     "ore": 25.8,
+     "tools": 0,
+     "leather": 18.1,
+     "rawGrain": 97.5
+    },
+    "foodTypesEnd": {
+     "grain": 23.6172999999998,
+     "vegetable": 20.328300000000024,
+     "protein": 12.75,
+     "fruit": 3.7173999999993224
+    }
+   },
+   {
+    "year": 2,
+    "startFood": 60.41,
+    "endFood": 55.83,
+    "minFood": 5.01,
+    "foodlessSec": 0,
+    "consumed": 283,
+    "foodDelivered": 278.4,
+    "grainDelivered": 169.2,
+    "popStart": 18,
+    "popEnd": 27,
+    "births": 9,
+    "breaches": 0,
+    "woodDelivered": 23.5,
+    "firewoodDelivered": 115,
+    "stoneDelivered": 0,
+    "completed": 81,
+    "constructing": 0,
+    "health": 82.6,
+    "happy": 85,
+    "firewoodEnd": 148,
+    "grainEnd": 31.19,
+    "deliv": {
+     "food": 278.4,
+     "wood": 23.5,
+     "stone": 0,
+     "firewood": 115,
+     "ore": 32.8,
+     "tools": 0,
+     "leather": 30.3,
+     "rawGrain": 169.2
+    },
+    "foodTypesEnd": {
+     "grain": 19.360100000000138,
+     "vegetable": 18.06560000000074,
+     "protein": 17.15879999999979,
+     "fruit": 1.249899999999307
+    }
+   },
+   {
+    "year": 3,
+    "startFood": 55.83,
+    "endFood": 39.47,
+    "minFood": 2.86,
+    "foodlessSec": 0,
+    "consumed": 350.1,
+    "foodDelivered": 333.8,
+    "grainDelivered": 158.4,
+    "popStart": 27,
+    "popEnd": 35,
+    "births": 8,
+    "breaches": 0,
+    "woodDelivered": 18.8,
+    "firewoodDelivered": 86,
+    "stoneDelivered": 0,
+    "completed": 81,
+    "constructing": 0,
+    "health": 66,
+    "happy": 85,
+    "firewoodEnd": 196.1,
+    "grainEnd": 16.12,
+    "deliv": {
+     "food": 333.8,
+     "wood": 18.8,
+     "stone": 0,
+     "firewood": 86,
+     "ore": 31.3,
+     "tools": 0,
+     "leather": 24.5,
+     "rawGrain": 158.4
+    },
+    "foodTypesEnd": {
+     "grain": 16.427249999999898,
+     "vegetable": 12.347400000000894,
+     "protein": 9.595900000000173,
+     "fruit": 1.1006499999992942
+    }
+   },
+   {
+    "year": 4,
+    "startFood": 39.47,
+    "endFood": 102,
+    "minFood": 37.77,
+    "foodlessSec": 0,
+    "consumed": 280.4,
+    "foodDelivered": 342.9,
+    "grainDelivered": 143.4,
+    "popStart": 35,
+    "popEnd": 35,
+    "births": 0,
+    "breaches": 0,
+    "woodDelivered": 0,
+    "firewoodDelivered": 43.7,
+    "stoneDelivered": 0,
+    "completed": 81,
+    "constructing": 0,
+    "health": 98.1,
+    "happy": 85,
+    "firewoodEnd": 202,
+    "grainEnd": 0,
+    "deliv": {
+     "food": 342.9,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 43.7,
+     "ore": 31.6,
+     "tools": 0,
+     "leather": 26.6,
+     "rawGrain": 143.4
+    },
+    "foodTypesEnd": {
+     "grain": 32.09999999999615,
+     "vegetable": 28.579899999999004,
+     "protein": 25.627649999999026,
+     "fruit": 15.693649999999458
+    }
+   }
+  ],
+  "avgStates": {
+   "toWork": 8.2,
+   "working": 11.4,
+   "toPickup": 14.1,
+   "return": 17.6,
+   "idle": 48.8
+  },
+  "end": {
+   "t": 1800,
+   "year": 5,
+   "season": 3,
+   "pop": 35,
+   "cap": 35,
+   "food": 94.45,
+   "grain": 0,
+   "wood": 0.1,
+   "stone": 28,
+   "firewood": 164.2,
+   "ore": 146.2,
+   "tools": 0,
+   "leather": 118.2,
+   "health": 97,
+   "happy": 65,
+   "completed": 81,
+   "constructing": 0,
+   "usedTiles": 167,
+   "types": {
+    "hall": 1,
+    "plot": 54,
+    "lumber": 3,
+    "house": 10,
+    "woodcutter": 2,
+    "gather": 2,
+    "hunter": 1,
+    "mine": 1,
+    "blacksmith": 1,
+    "mill": 2,
+    "granary": 2,
+    "watch": 2
+   },
+   "states": {
+    "idle": 26,
+    "toPickup": 1,
+    "return": 4,
+    "working": 4
+   },
+   "deliveries": {
+    "food": 1436.2800000000027,
+    "wood": 112.08999999999999,
+    "stone": 0,
+    "firewood": 293.00999999999993,
+    "ore": 146.20999999999995,
+    "tools": 0,
+    "leather": 118.17000000000006,
+    "rawGrain": 704.0199999999999
+   },
+   "foodTypes": {
+    "grain": 31.333749999993188,
+    "vegetable": 26.705899999997044,
+    "protein": 21.797149999997742,
+    "fruit": 14.615899999999746
+   },
+   "consumedTotal": 1427.8
+  },
+  "breaches": 0,
+  "maxFood": 108.3,
+  "maxGrain": 110.3,
+  "staffEnd": {
+   "hall": {
+    "posts": 1,
+    "workers": 0,
+    "buildings": 1,
+    "active": 1
+   },
+   "plot": {
+    "posts": 19,
+    "workers": 0,
+    "buildings": 14,
+    "active": 14
+   },
+   "plot(part)": {
+    "posts": 74,
+    "workers": 0,
+    "buildings": 40,
+    "active": 40
+   },
+   "lumber": {
+    "posts": 6,
+    "workers": 0,
+    "buildings": 3,
+    "active": 3
+   },
+   "house": {
+    "posts": 0,
+    "workers": 0,
+    "buildings": 10,
+    "active": 10
+   },
+   "woodcutter": {
+    "posts": 2,
+    "workers": 1,
+    "buildings": 2,
+    "active": 2
+   },
+   "gather": {
+    "posts": 2,
+    "workers": 1,
+    "buildings": 2,
+    "active": 2
+   },
+   "hunter": {
+    "posts": 1,
+    "workers": 1,
+    "buildings": 1,
+    "active": 1
+   },
+   "mine": {
+    "posts": 1,
+    "workers": 1,
+    "buildings": 1,
+    "active": 1
+   },
+   "blacksmith": {
+    "posts": 1,
+    "workers": 0,
+    "buildings": 1,
+    "active": 1
+   },
+   "mill": {
+    "posts": 2,
+    "workers": 0,
+    "buildings": 2,
+    "active": 2
+   },
+   "granary": {
+    "posts": 0,
+    "workers": 0,
+    "buildings": 2,
+    "active": 2
+   },
+   "watch": {
+    "posts": 0,
+    "workers": 0,
+    "buildings": 2,
+    "active": 2
+   }
+  },
+  "samples": [
+   {
+    "t": 10,
+    "year": 1,
+    "season": 0,
+    "pop": 5,
+    "cap": 35,
+    "food": 85.1,
+    "grain": 0,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 30,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 85,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "working": 1,
+     "return": 2,
+     "toWork": 2
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0
+    },
+    "foodTypes": {
+     "grain": 35.099999999999966,
+     "vegetable": 30,
+     "protein": 20,
+     "fruit": 0
+    },
+    "consumedTotal": 0.9
+   },
+   {
+    "t": 190,
+    "year": 1,
+    "season": 2,
+    "pop": 13,
+    "cap": 35,
+    "food": 14.4,
+    "grain": 0,
+    "wood": 129.8,
+    "stone": 28,
+    "firewood": 47.4,
+    "ore": 9.6,
+    "tools": 19,
+    "leather": 7,
+    "health": 69.6,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "toPickup": 3,
+     "working": 4,
+     "idle": 5,
+     "return": 1
+    },
+    "deliveries": {
+     "food": 41.05,
+     "wood": 69.83999999999999,
+     "stone": 0,
+     "firewood": 17.42,
+     "ore": 9.62,
+     "tools": 0,
+     "leather": 7.000000000000001
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 8.198800000000025,
+     "protein": 6.199199999999372,
+     "fruit": 0
+    },
+    "consumedTotal": 112.7
+   },
+   {
+    "t": 370,
+    "year": 2,
+    "season": 0,
+    "pop": 19,
+    "cap": 35,
+    "food": 53.62,
+    "grain": 0,
+    "wood": 107.8,
+    "stone": 28,
+    "firewood": 60.6,
+    "ore": 27.5,
+    "tools": 17,
+    "leather": 18.1,
+    "health": 89.2,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "working": 3,
+     "return": 4,
+     "toWork": 8,
+     "toPickup": 2,
+     "idle": 2
+    },
+    "deliveries": {
+     "food": 215.01999999999998,
+     "wood": 69.83999999999999,
+     "stone": 0,
+     "firewood": 48.32,
+     "ore": 27.480000000000004,
+     "tools": 0,
+     "leather": 18.1,
+     "rawGrain": 97.49000000000002
+    },
+    "foodTypes": {
+     "grain": 14.086699999999723,
+     "vegetable": 23.06270000000013,
+     "protein": 12.75,
+     "fruit": 3.7173999999993224
+    },
+    "consumedTotal": 247.4
+   },
+   {
+    "t": 550,
+    "year": 2,
+    "season": 2,
+    "pop": 25,
+    "cap": 35,
+    "food": 16.18,
+    "grain": 0,
+    "wood": 89.3,
+    "stone": 28,
+    "firewood": 137.1,
+    "ore": 46.5,
+    "tools": 15,
+    "leather": 36.3,
+    "health": 64,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "return": 2,
+     "idle": 16,
+     "toPickup": 3,
+     "working": 2,
+     "toWork": 2
+    },
+    "deliveries": {
+     "food": 310.3999999999999,
+     "wood": 93.33,
+     "stone": 0,
+     "firewood": 124.78999999999994,
+     "ore": 46.529999999999994,
+     "tools": 0,
+     "leather": 36.34999999999999,
+     "rawGrain": 97.49000000000002
+    },
+    "foodTypes": {
+     "grain": 1.2183999999996384,
+     "vegetable": 1.9226000000005214,
+     "protein": 9.320299999999857,
+     "fruit": 3.7173999999993224
+    },
+    "consumedTotal": 380.2
+   },
+   {
+    "t": 730,
+    "year": 3,
+    "season": 0,
+    "pop": 28,
+    "cap": 35,
+    "food": 60.8,
+    "grain": 19.19,
+    "wood": 61.3,
+    "stone": 28,
+    "firewood": 151.1,
+    "ore": 60.2,
+    "tools": 12,
+    "leather": 49.2,
+    "health": 83.7,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "toPickup": 4,
+     "idle": 5,
+     "toWork": 11,
+     "return": 4,
+     "working": 4
+    },
+    "deliveries": {
+     "food": 506.8199999999998,
+     "wood": 93.33,
+     "stone": 0,
+     "firewood": 166.49999999999986,
+     "ore": 60.189999999999976,
+     "tools": 0,
+     "leather": 49.19999999999997,
+     "rawGrain": 266.6799999999999
+    },
+    "foodTypes": {
+     "grain": 23.571999999999914,
+     "vegetable": 17.00720000000067,
+     "protein": 18.96759999999978,
+     "fruit": 1.249899999999307
+    },
+    "consumedTotal": 532
+   },
+   {
+    "t": 910,
+    "year": 3,
+    "season": 2,
+    "pop": 35,
+    "cap": 35,
+    "food": 14.61,
+    "grain": 0,
+    "wood": 48.1,
+    "stone": 28,
+    "firewood": 194.7,
+    "ore": 75.7,
+    "tools": 10,
+    "leather": 61.6,
+    "health": 56.8,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "working": 2,
+     "idle": 23,
+     "return": 4,
+     "toPickup": 4,
+     "toWork": 2
+    },
+    "deliveries": {
+     "food": 635.0900000000012,
+     "wood": 112.08999999999999,
+     "stone": 0,
+     "firewood": 210.12999999999974,
+     "ore": 75.70999999999995,
+     "tools": 0,
+     "leather": 61.60999999999999,
+     "rawGrain": 266.6799999999999
+    },
+    "foodTypes": {
+     "grain": 4.270499999999621,
+     "vegetable": 4.540400000000859,
+     "protein": 4.551900000000161,
+     "fruit": 1.249899999999307
+    },
+    "consumedTotal": 706.5
+   },
+   {
+    "t": 1090,
+    "year": 4,
+    "season": 0,
+    "pop": 35,
+    "cap": 35,
+    "food": 39.2,
+    "grain": 4.12,
+    "wood": 28.1,
+    "stone": 28,
+    "firewood": 196.1,
+    "ore": 91.4,
+    "tools": 8,
+    "leather": 72.9,
+    "health": 69.2,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "toPickup": 6,
+     "return": 4,
+     "toWork": 8,
+     "working": 6,
+     "idle": 11
+    },
+    "deliveries": {
+     "food": 826.6300000000011,
+     "wood": 112.08999999999999,
+     "stone": 0,
+     "firewood": 249.33999999999983,
+     "ore": 91.41999999999993,
+     "tools": 0,
+     "leather": 72.85999999999997,
+     "rawGrain": 425.0899999999995
+    },
+    "foodTypes": {
+     "grain": 16.158749999999735,
+     "vegetable": 12.347400000000894,
+     "protein": 9.595900000000173,
+     "fruit": 1.1006499999992942
+    },
+    "consumedTotal": 873.4
+   },
+   {
+    "t": 1270,
+    "year": 4,
+    "season": 2,
+    "pop": 35,
+    "cap": 35,
+    "food": 53.02,
+    "grain": 0,
+    "wood": 0.1,
+    "stone": 28,
+    "firewood": 236.9,
+    "ore": 108.1,
+    "tools": 6,
+    "leather": 86,
+    "health": 85.9,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 24,
+     "toWork": 3,
+     "return": 4,
+     "toPickup": 3,
+     "working": 1
+    },
+    "deliveries": {
+     "food": 953.850000000002,
+     "wood": 112.08999999999999,
+     "stone": 0,
+     "firewood": 290.13999999999993,
+     "ore": 108.13999999999996,
+     "tools": 0,
+     "leather": 85.98999999999998,
+     "rawGrain": 425.0899999999995
+    },
+    "foodTypes": {
+     "grain": 17.187249999998315,
+     "vegetable": 17.16789999999903,
+     "protein": 17.566899999999233,
+     "fruit": 1.1006499999992942
+    },
+    "consumedTotal": 986.8
+   },
+   {
+    "t": 1450,
+    "year": 5,
+    "season": 0,
+    "pop": 35,
+    "cap": 35,
+    "food": 104.88,
+    "grain": 0,
+    "wood": 0.1,
+    "stone": 28,
+    "firewood": 202,
+    "ore": 122.2,
+    "tools": 3,
+    "leather": 100.1,
+    "health": 98.3,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 17,
+     "toWork": 8,
+     "working": 5,
+     "return": 4,
+     "toPickup": 1
+    },
+    "deliveries": {
+     "food": 1172.6600000000012,
+     "wood": 112.08999999999999,
+     "stone": 0,
+     "firewood": 293.00999999999993,
+     "ore": 122.19999999999997,
+     "tools": 0,
+     "leather": 100.11999999999996,
+     "rawGrain": 568.4799999999994
+    },
+    "foodTypes": {
+     "grain": 31.378999999995948,
+     "vegetable": 30.472399999999,
+     "protein": 27.337649999999027,
+     "fruit": 15.693649999999458
+    },
+    "consumedTotal": 1153.8
+   },
+   {
+    "t": 1630,
+    "year": 5,
+    "season": 2,
+    "pop": 35,
+    "cap": 35,
+    "food": 63.74,
+    "grain": 0,
+    "wood": 0.1,
+    "stone": 28,
+    "firewood": 202,
+    "ore": 134.4,
+    "tools": 2,
+    "leather": 110.3,
+    "health": 96.9,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 29,
+     "toPickup": 1,
+     "toWork": 3,
+     "return": 1,
+     "working": 1
+    },
+    "deliveries": {
+     "food": 1244.9200000000012,
+     "wood": 112.08999999999999,
+     "stone": 0,
+     "firewood": 293.00999999999993,
+     "ore": 134.37999999999997,
+     "tools": 0,
+     "leather": 110.27000000000004,
+     "rawGrain": 568.4799999999994
+    },
+    "foodTypes": {
+     "grain": 15.549499999995147,
+     "vegetable": 15.53639999999699,
+     "protein": 17.116649999997705,
+     "fruit": 15.540149999999405
+    },
+    "consumedTotal": 1267.2
+   }
+  ]
+ },
+ "b1b": {
+  "kind": "b1-balanced-autofarm",
+  "autoFarm": true,
+  "houses": 10,
+  "plotsTarget": 45,
+  "layout": [
+   {
+    "type": "house",
+    "target": 10,
+    "placed": 10,
+    "sites": [
+     {
+      "x": -7,
+      "z": -10
+     },
+     {
+      "x": -4,
+      "z": -10
+     },
+     {
+      "x": -2,
+      "z": -10
+     },
+     {
+      "x": 6,
+      "z": -9
+     },
+     {
+      "x": 10,
+      "z": -9
+     },
+     {
+      "x": -7,
+      "z": -8
+     },
+     {
+      "x": -4,
+      "z": -8
+     },
+     {
+      "x": 4,
+      "z": -8
+     },
+     {
+      "x": -1,
+      "z": -7
+     },
+     {
+      "x": 10,
+      "z": -7
+     }
+    ]
+   },
+   {
+    "type": "lumber",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -7,
+      "z": -6
+     },
+     {
+      "x": -5,
+      "z": -6
+     }
+    ]
+   },
+   {
+    "type": "woodcutter",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -3,
+      "z": -6
+     },
+     {
+      "x": 4,
+      "z": -6
+     }
+    ]
+   },
+   {
+    "type": "gather",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -1,
+      "z": -5
+     },
+     {
+      "x": 6,
+      "z": -5
+     }
+    ]
+   },
+   {
+    "type": "hunter",
+    "target": 1,
+    "placed": 1,
+    "sites": [
+     {
+      "x": -3,
+      "z": -4
+     }
+    ]
+   },
+   {
+    "type": "mine",
+    "target": 1,
+    "placed": 1,
+    "sites": [
+     {
+      "x": 8,
+      "z": -3
+     }
+    ]
+   },
+   {
+    "type": "blacksmith",
+    "target": 1,
+    "placed": 1,
+    "sites": [
+     {
+      "x": -1,
+      "z": -3
+     }
+    ]
+   },
+   {
+    "type": "mill",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": 10,
+      "z": 3
+     },
+     {
+      "x": 6,
+      "z": 4
+     }
+    ]
+   },
+   {
+    "type": "granary",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": 1,
+      "z": -3
+     },
+     {
+      "x": 5,
+      "z": -3
+     }
+    ]
+   },
+   {
+    "type": "watch",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -3,
+      "z": -2
+     },
+     {
+      "x": -8,
+      "z": -1
+     }
+    ]
+   }
+  ],
+  "before": {
+   "tileStats": {
+    "grass": 342,
+    "forest": 63,
+    "rock": 30,
+    "water": 49,
+    "build": 167,
+    "road": 0
+   },
+   "buildingCount": 81,
+   "types": {
+    "hall": 1,
+    "plot": 54,
+    "lumber": 3,
+    "house": 10,
+    "woodcutter": 2,
+    "gather": 2,
+    "hunter": 1,
+    "mine": 1,
+    "blacksmith": 1,
+    "mill": 2,
+    "granary": 2,
+    "watch": 2
+   },
+   "plotRegions": [
+    {
+     "tiles": 9,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 9,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 2,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 8,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 7,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 4,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 3,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 6,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    }
+   ],
+   "cap": 35,
+   "foodCap": 510
+  },
+  "annual": [
+   {
+    "year": 1,
+    "startFood": 86,
+    "endFood": 0,
+    "minFood": 0,
+    "foodlessSec": 195,
+    "consumed": 86,
+    "foodDelivered": 0,
+    "grainDelivered": 52.5,
+    "popStart": 5,
+    "popEnd": 7,
+    "births": 6,
+    "breaches": 0,
+    "woodDelivered": 0,
+    "firewoodDelivered": 0,
+    "stoneDelivered": 0,
+    "completed": 81,
+    "constructing": 0,
+    "health": 0,
+    "happy": 85,
+    "firewoodEnd": 21.4,
+    "grainEnd": 28.5,
+    "deliv": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 52.5
+    },
+    "foodTypesEnd": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    }
+   },
+   {
+    "year": 2,
+    "startFood": 0,
+    "endFood": 0,
+    "minFood": 0,
+    "foodlessSec": 360,
+    "consumed": 0,
+    "foodDelivered": 0,
+    "grainDelivered": 5.3,
+    "popStart": 7,
+    "popEnd": 1,
+    "births": 0,
+    "breaches": 0,
+    "woodDelivered": 0,
+    "firewoodDelivered": 0,
+    "stoneDelivered": 0,
+    "completed": 81,
+    "constructing": 0,
+    "health": 0,
+    "happy": 85,
+    "firewoodEnd": 20.4,
+    "grainEnd": 33.75,
+    "deliv": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 5.3
+    },
+    "foodTypesEnd": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    }
+   },
+   {
+    "year": 3,
+    "startFood": 0,
+    "endFood": 0,
+    "minFood": 0,
+    "foodlessSec": 360,
+    "consumed": 0,
+    "foodDelivered": 0,
+    "grainDelivered": 5.3,
+    "popStart": 1,
+    "popEnd": 1,
+    "births": 0,
+    "breaches": 0,
+    "woodDelivered": 0,
+    "firewoodDelivered": 0,
+    "stoneDelivered": 0,
+    "completed": 81,
+    "constructing": 0,
+    "health": 0,
+    "happy": 85,
+    "firewoodEnd": 19.3,
+    "grainEnd": 39,
+    "deliv": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 5.3
+    },
+    "foodTypesEnd": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    }
+   },
+   {
+    "year": 4,
+    "startFood": 0,
+    "endFood": 0,
+    "minFood": 0,
+    "foodlessSec": 360,
+    "consumed": 0,
+    "foodDelivered": 0,
+    "grainDelivered": 5.3,
+    "popStart": 1,
+    "popEnd": 1,
+    "births": 0,
+    "breaches": 0,
+    "woodDelivered": 0,
+    "firewoodDelivered": 0,
+    "stoneDelivered": 0,
+    "completed": 81,
+    "constructing": 0,
+    "health": 0,
+    "happy": 85,
+    "firewoodEnd": 18.2,
+    "grainEnd": 44.25,
+    "deliv": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 5.3
+    },
+    "foodTypesEnd": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    }
+   }
+  ],
+  "avgStates": {
+   "toWork": 3.3,
+   "idle": 93,
+   "working": 1.2,
+   "toPickup": 1,
+   "return": 1.5
+  },
+  "end": {
+   "t": 1800,
+   "year": 5,
+   "season": 3,
+   "pop": 1,
+   "cap": 35,
+   "food": 0,
+   "grain": 49.5,
+   "wood": 72,
+   "stone": 28,
+   "firewood": 17.1,
+   "ore": 0,
+   "tools": 20,
+   "leather": 0,
+   "health": 0,
+   "happy": 85,
+   "completed": 81,
+   "constructing": 0,
+   "usedTiles": 167,
+   "types": {
+    "hall": 1,
+    "plot": 54,
+    "lumber": 3,
+    "house": 10,
+    "woodcutter": 2,
+    "gather": 2,
+    "hunter": 1,
+    "mine": 1,
+    "blacksmith": 1,
+    "mill": 2,
+    "granary": 2,
+    "watch": 2
+   },
+   "states": {
+    "idle": 1
+   },
+   "deliveries": {
+    "food": 0,
+    "wood": 0,
+    "stone": 0,
+    "firewood": 0,
+    "ore": 0,
+    "tools": 0,
+    "leather": 0,
+    "rawGrain": 73.5
+   },
+   "foodTypes": {
+    "grain": 0,
+    "vegetable": 0,
+    "protein": 0,
+    "fruit": 0
+   },
+   "consumedTotal": 86
+  },
+  "breaches": 0,
+  "maxFood": 85.1,
+  "maxGrain": 49.5,
+  "staffEnd": {
+   "hall": {
+    "posts": 1,
+    "workers": 0,
+    "buildings": 1,
+    "active": 1
+   },
+   "plot": {
+    "posts": 19,
+    "workers": 0,
+    "buildings": 14,
+    "active": 14
+   },
+   "plot(part)": {
+    "posts": 74,
+    "workers": 0,
+    "buildings": 40,
+    "active": 40
+   },
+   "lumber": {
+    "posts": 6,
+    "workers": 0,
+    "buildings": 3,
+    "active": 3
+   },
+   "house": {
+    "posts": 0,
+    "workers": 0,
+    "buildings": 10,
+    "active": 10
+   },
+   "woodcutter": {
+    "posts": 2,
+    "workers": 0,
+    "buildings": 2,
+    "active": 2
+   },
+   "gather": {
+    "posts": 2,
+    "workers": 0,
+    "buildings": 2,
+    "active": 2
+   },
+   "hunter": {
+    "posts": 1,
+    "workers": 0,
+    "buildings": 1,
+    "active": 1
+   },
+   "mine": {
+    "posts": 1,
+    "workers": 0,
+    "buildings": 1,
+    "active": 1
+   },
+   "blacksmith": {
+    "posts": 1,
+    "workers": 0,
+    "buildings": 1,
+    "active": 1
+   },
+   "mill": {
+    "posts": 2,
+    "workers": 0,
+    "buildings": 2,
+    "active": 2
+   },
+   "granary": {
+    "posts": 0,
+    "workers": 0,
+    "buildings": 2,
+    "active": 2
+   },
+   "watch": {
+    "posts": 0,
+    "workers": 0,
+    "buildings": 2,
+    "active": 2
+   }
+  },
+  "samples": [
+   {
+    "t": 10,
+    "year": 1,
+    "season": 0,
+    "pop": 5,
+    "cap": 35,
+    "food": 85.1,
+    "grain": 0,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 30,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 85,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 3,
+     "toWork": 2
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0
+    },
+    "foodTypes": {
+     "grain": 35.099999999999966,
+     "vegetable": 30,
+     "protein": 20,
+     "fruit": 0
+    },
+    "consumedTotal": 0.9
+   },
+   {
+    "t": 190,
+    "year": 1,
+    "season": 2,
+    "pop": 11,
+    "cap": 35,
+    "food": 0,
+    "grain": 0,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 30,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 3.2,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 11
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 86
+   },
+   {
+    "t": 370,
+    "year": 2,
+    "season": 0,
+    "pop": 7,
+    "cap": 35,
+    "food": 0,
+    "grain": 28.5,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 21.4,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 0,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "working": 3,
+     "idle": 3,
+     "toWork": 1
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 52.5
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 86
+   },
+   {
+    "t": 550,
+    "year": 2,
+    "season": 2,
+    "pop": 2,
+    "cap": 35,
+    "food": 0,
+    "grain": 28.5,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 21.4,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 0,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 2
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 52.5
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 86
+   },
+   {
+    "t": 730,
+    "year": 3,
+    "season": 0,
+    "pop": 1,
+    "cap": 35,
+    "food": 0,
+    "grain": 33.75,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 20.4,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 0,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 1
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 57.75
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 86
+   },
+   {
+    "t": 910,
+    "year": 3,
+    "season": 2,
+    "pop": 1,
+    "cap": 35,
+    "food": 0,
+    "grain": 33.75,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 20.4,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 0,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 1
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 57.75
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 86
+   },
+   {
+    "t": 1090,
+    "year": 4,
+    "season": 0,
+    "pop": 1,
+    "cap": 35,
+    "food": 0,
+    "grain": 39,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 19.3,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 0,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 1
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 63
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 86
+   },
+   {
+    "t": 1270,
+    "year": 4,
+    "season": 2,
+    "pop": 1,
+    "cap": 35,
+    "food": 0,
+    "grain": 39,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 19.3,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 0,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 1
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 63
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 86
+   },
+   {
+    "t": 1450,
+    "year": 5,
+    "season": 0,
+    "pop": 1,
+    "cap": 35,
+    "food": 0,
+    "grain": 44.25,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 18.2,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 0,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "working": 1
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 68.25
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 86
+   },
+   {
+    "t": 1630,
+    "year": 5,
+    "season": 2,
+    "pop": 1,
+    "cap": 35,
+    "food": 0,
+    "grain": 44.25,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 18.2,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 0,
+    "happy": 85,
+    "completed": 81,
+    "constructing": 0,
+    "usedTiles": 167,
+    "types": {
+     "hall": 1,
+     "plot": 54,
+     "lumber": 3,
+     "house": 10,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 2,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 1
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 68.25
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 86
+   }
+  ]
+ },
+ "b1c": {
+  "kind": "b1-dense-fields-fixed",
+  "autoFarm": false,
+  "houses": 12,
+  "plotsTarget": 120,
+  "layout": [
+   {
+    "type": "house",
+    "target": 12,
+    "placed": 12,
+    "sites": [
+     {
+      "x": -7,
+      "z": -10
+     },
+     {
+      "x": -4,
+      "z": -10
+     },
+     {
+      "x": -2,
+      "z": -10
+     },
+     {
+      "x": 6,
+      "z": -9
+     },
+     {
+      "x": 10,
+      "z": -9
+     },
+     {
+      "x": -7,
+      "z": -8
+     },
+     {
+      "x": -4,
+      "z": -8
+     },
+     {
+      "x": 4,
+      "z": -8
+     },
+     {
+      "x": -1,
+      "z": -7
+     },
+     {
+      "x": 10,
+      "z": -7
+     },
+     {
+      "x": -7,
+      "z": -6
+     },
+     {
+      "x": -5,
+      "z": -6
+     }
+    ]
+   },
+   {
+    "type": "lumber",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -3,
+      "z": -6
+     },
+     {
+      "x": 4,
+      "z": -6
+     }
+    ]
+   },
+   {
+    "type": "woodcutter",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -1,
+      "z": -5
+     },
+     {
+      "x": 6,
+      "z": -5
+     }
+    ]
+   },
+   {
+    "type": "gather",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -3,
+      "z": -4
+     },
+     {
+      "x": -1,
+      "z": -3
+     }
+    ]
+   },
+   {
+    "type": "hunter",
+    "target": 1,
+    "placed": 1,
+    "sites": [
+     {
+      "x": 1,
+      "z": -3
+     }
+    ]
+   },
+   {
+    "type": "mine",
+    "target": 1,
+    "placed": 1,
+    "sites": [
+     {
+      "x": 8,
+      "z": -3
+     }
+    ]
+   },
+   {
+    "type": "blacksmith",
+    "target": 1,
+    "placed": 1,
+    "sites": [
+     {
+      "x": 5,
+      "z": -3
+     }
+    ]
+   },
+   {
+    "type": "mill",
+    "target": 3,
+    "placed": 3,
+    "sites": [
+     {
+      "x": 10,
+      "z": 3
+     },
+     {
+      "x": 6,
+      "z": 4
+     },
+     {
+      "x": 6,
+      "z": 6
+     }
+    ]
+   },
+   {
+    "type": "granary",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": -3,
+      "z": -2
+     },
+     {
+      "x": -8,
+      "z": -1
+     }
+    ]
+   },
+   {
+    "type": "watch",
+    "target": 2,
+    "placed": 2,
+    "sites": [
+     {
+      "x": 6,
+      "z": -1
+     },
+     {
+      "x": 9,
+      "z": -1
+     }
+    ]
+   }
+  ],
+  "before": {
+   "tileStats": {
+    "grass": 342,
+    "forest": 63,
+    "rock": 30,
+    "water": 49,
+    "build": 254,
+    "road": 0
+   },
+   "buildingCount": 159,
+   "types": {
+    "hall": 1,
+    "plot": 129,
+    "lumber": 3,
+    "house": 12,
+    "woodcutter": 2,
+    "gather": 2,
+    "hunter": 1,
+    "mine": 1,
+    "blacksmith": 1,
+    "mill": 3,
+    "granary": 2,
+    "watch": 2
+   },
+   "plotRegions": [
+    {
+     "tiles": 78,
+     "posts": 16,
+     "staff": 16
+    },
+    {
+     "tiles": 9,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 2,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 8,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 7,
+     "posts": 2,
+     "staff": 2
+    },
+    {
+     "tiles": 4,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 3,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 5,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 4,
+     "posts": 1,
+     "staff": 1
+    },
+    {
+     "tiles": 1,
+     "posts": 1,
+     "staff": 1
+    }
+   ],
+   "cap": 41,
+   "foodCap": 510
+  },
+  "annual": [
+   {
+    "year": 1,
+    "startFood": 86,
+    "endFood": 36.49,
+    "minFood": 0,
+    "foodlessSec": 25.1,
+    "consumed": 197.1,
+    "foodDelivered": 147.6,
+    "grainDelivered": 367.9,
+    "popStart": 5,
+    "popEnd": 15,
+    "births": 10,
+    "breaches": 1,
+    "woodDelivered": 69.9,
+    "firewoodDelivered": 28.6,
+    "stoneDelivered": 0,
+    "completed": 159,
+    "constructing": 0,
+    "health": 75.5,
+    "happy": 85,
+    "firewoodEnd": 43.4,
+    "grainEnd": 271.92,
+    "deliv": {
+     "food": 147.6,
+     "wood": 69.9,
+     "stone": 0,
+     "firewood": 28.6,
+     "ore": 8,
+     "tools": 3,
+     "leather": 17.5,
+     "rawGrain": 367.9
+    },
+    "foodTypesEnd": {
+     "grain": 12.752250000000208,
+     "vegetable": 12.498499999999996,
+     "protein": 11.236500000000001,
+     "fruit": 0
+    }
+   },
+   {
+    "year": 2,
+    "startFood": 36.49,
+    "endFood": 102.02,
+    "minFood": 36.42,
+    "foodlessSec": 0,
+    "consumed": 404.6,
+    "foodDelivered": 470.1,
+    "grainDelivered": 414.8,
+    "popStart": 15,
+    "popEnd": 33,
+    "births": 18,
+    "breaches": 2,
+    "woodDelivered": 15.9,
+    "firewoodDelivered": 63.8,
+    "stoneDelivered": 0,
+    "completed": 159,
+    "constructing": 0,
+    "health": 98,
+    "happy": 85,
+    "firewoodEnd": 74.3,
+    "grainEnd": 338.76,
+    "deliv": {
+     "food": 470.1,
+     "wood": 15.9,
+     "stone": 0,
+     "firewood": 63.8,
+     "ore": 15.2,
+     "tools": 8,
+     "leather": 27.2,
+     "rawGrain": 414.8
+    },
+    "foodTypesEnd": {
+     "grain": 37.75335000000302,
+     "vegetable": 28.988100000000255,
+     "protein": 20.775050000000846,
+     "fruit": 14.5
+    }
+   },
+   {
+    "year": 3,
+    "startFood": 102.02,
+    "endFood": 120.72,
+    "minFood": 101.36,
+    "foodlessSec": 0,
+    "consumed": 420.2,
+    "foodDelivered": 438.9,
+    "grainDelivered": 337.1,
+    "popStart": 33,
+    "popEnd": 41,
+    "births": 8,
+    "breaches": 2,
+    "woodDelivered": 0,
+    "firewoodDelivered": 83.5,
+    "stoneDelivered": 0,
+    "completed": 159,
+    "constructing": 0,
+    "health": 100,
+    "happy": 85,
+    "firewoodEnd": 113.6,
+    "grainEnd": 363.84,
+    "deliv": {
+     "food": 438.9,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 83.5,
+     "ore": 27.6,
+     "tools": 14,
+     "leather": 23.3,
+     "rawGrain": 337.1
+    },
+    "foodTypesEnd": {
+     "grain": 30.291299999997083,
+     "vegetable": 30.30044999999994,
+     "protein": 30.264750000000497,
+     "fruit": 29.859999999999992
+    }
+   },
+   {
+    "year": 4,
+    "startFood": 120.72,
+    "endFood": 0,
+    "minFood": 0,
+    "foodlessSec": 204.5,
+    "consumed": 126.7,
+    "foodDelivered": 6,
+    "grainDelivered": 150,
+    "popStart": 41,
+    "popEnd": 36,
+    "births": 0,
+    "breaches": 2,
+    "woodDelivered": 0,
+    "firewoodDelivered": 35.3,
+    "stoneDelivered": 0,
+    "completed": 159,
+    "constructing": 0,
+    "health": 0,
+    "happy": 84.4,
+    "firewoodEnd": 108.3,
+    "grainEnd": 507.87,
+    "deliv": {
+     "food": 6,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 35.3,
+     "ore": 26.2,
+     "tools": 4,
+     "leather": 0,
+     "rawGrain": 150
+    },
+    "foodTypesEnd": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    }
+   }
+  ],
+  "avgStates": {
+   "toWork": 12,
+   "working": 14.1,
+   "idle": 44.6,
+   "toPickup": 13.6,
+   "return": 15.7
+  },
+  "end": {
+   "t": 1800,
+   "year": 5,
+   "season": 3,
+   "pop": 27,
+   "cap": 41,
+   "food": 0,
+   "grain": 507.87,
+   "wood": 0.8,
+   "stone": 28,
+   "firewood": 77.3,
+   "ore": 42.6,
+   "tools": 23,
+   "leather": 67.9,
+   "health": 0,
+   "happy": 65,
+   "completed": 159,
+   "constructing": 0,
+   "usedTiles": 254,
+   "types": {
+    "hall": 1,
+    "plot": 129,
+    "lumber": 3,
+    "house": 12,
+    "woodcutter": 2,
+    "gather": 2,
+    "hunter": 1,
+    "mine": 1,
+    "blacksmith": 1,
+    "mill": 3,
+    "granary": 2,
+    "watch": 2
+   },
+   "states": {
+    "idle": 18,
+    "working": 5,
+    "return": 2,
+    "toPickup": 2
+   },
+   "deliveries": {
+    "food": 1062.559999999999,
+    "wood": 85.80000000000004,
+    "stone": 0,
+    "firewood": 211.26999999999978,
+    "ore": 100.56999999999988,
+    "tools": 29,
+    "leather": 67.94999999999997,
+    "rawGrain": 1269.8728000000012
+   },
+   "foodTypes": {
+    "grain": 0,
+    "vegetable": 0,
+    "protein": 0,
+    "fruit": 0
+   },
+   "consumedTotal": 1148.6
+  },
+  "breaches": 9,
+  "maxFood": 266,
+  "maxGrain": 507.9,
+  "staffEnd": {
+   "hall": {
+    "posts": 1,
+    "workers": 0,
+    "buildings": 1,
+    "active": 1
+   },
+   "plot": {
+    "posts": 36,
+    "workers": 0,
+    "buildings": 18,
+    "active": 18
+   },
+   "plot(part)": {
+    "posts": 1287,
+    "workers": 0,
+    "buildings": 111,
+    "active": 111
+   },
+   "lumber": {
+    "posts": 6,
+    "workers": 0,
+    "buildings": 3,
+    "active": 3
+   },
+   "house": {
+    "posts": 0,
+    "workers": 0,
+    "buildings": 12,
+    "active": 12
+   },
+   "woodcutter": {
+    "posts": 2,
+    "workers": 1,
+    "buildings": 2,
+    "active": 2
+   },
+   "gather": {
+    "posts": 2,
+    "workers": 1,
+    "buildings": 2,
+    "active": 2
+   },
+   "hunter": {
+    "posts": 1,
+    "workers": 1,
+    "buildings": 1,
+    "active": 1
+   },
+   "mine": {
+    "posts": 1,
+    "workers": 1,
+    "buildings": 1,
+    "active": 1
+   },
+   "blacksmith": {
+    "posts": 1,
+    "workers": 1,
+    "buildings": 1,
+    "active": 1
+   },
+   "mill": {
+    "posts": 3,
+    "workers": 0,
+    "buildings": 3,
+    "active": 3
+   },
+   "granary": {
+    "posts": 0,
+    "workers": 0,
+    "buildings": 2,
+    "active": 2
+   },
+   "watch": {
+    "posts": 0,
+    "workers": 0,
+    "buildings": 2,
+    "active": 2
+   }
+  },
+  "samples": [
+   {
+    "t": 10,
+    "year": 1,
+    "season": 0,
+    "pop": 5,
+    "cap": 41,
+    "food": 85.1,
+    "grain": 0,
+    "wood": 72,
+    "stone": 28,
+    "firewood": 30,
+    "ore": 0,
+    "tools": 20,
+    "leather": 0,
+    "health": 85,
+    "happy": 85,
+    "completed": 159,
+    "constructing": 0,
+    "usedTiles": 254,
+    "types": {
+     "hall": 1,
+     "plot": 129,
+     "lumber": 3,
+     "house": 12,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 3,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "toWork": 3,
+     "working": 2
+    },
+    "deliveries": {
+     "food": 0,
+     "wood": 0,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0
+    },
+    "foodTypes": {
+     "grain": 35.099999999999966,
+     "vegetable": 30,
+     "protein": 20,
+     "fruit": 0
+    },
+    "consumedTotal": 0.9
+   },
+   {
+    "t": 190,
+    "year": 1,
+    "season": 2,
+    "pop": 14,
+    "cap": 41,
+    "food": 8.32,
+    "grain": 0,
+    "wood": 116.2,
+    "stone": 28,
+    "firewood": 36.4,
+    "ore": 1.2,
+    "tools": 20,
+    "leather": 9.6,
+    "health": 65.8,
+    "happy": 65,
+    "completed": 159,
+    "constructing": 0,
+    "usedTiles": 254,
+    "types": {
+     "hall": 1,
+     "plot": 129,
+     "lumber": 3,
+     "house": 12,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 3,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "return": 5,
+     "toWork": 3,
+     "working": 2,
+     "toPickup": 3,
+     "idle": 1
+    },
+    "deliveries": {
+     "food": 57.300000000000004,
+     "wood": 57.18,
+     "stone": 0,
+     "firewood": 6.36,
+     "ore": 3.1900000000000004,
+     "tools": 1,
+     "leather": 9.59
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 2.1002000000000014,
+     "protein": 3.9975999999997693,
+     "fruit": 2.226200000000001
+    },
+    "consumedTotal": 135
+   },
+   {
+    "t": 370,
+    "year": 2,
+    "season": 0,
+    "pop": 15,
+    "cap": 41,
+    "food": 44.14,
+    "grain": 259.92,
+    "wood": 117.9,
+    "stone": 28,
+    "firewood": 46.6,
+    "ore": 0.8,
+    "tools": 19,
+    "leather": 18.3,
+    "health": 79.2,
+    "happy": 65.8,
+    "completed": 159,
+    "constructing": 0,
+    "usedTiles": 254,
+    "types": {
+     "hall": 1,
+     "plot": 129,
+     "lumber": 3,
+     "house": 12,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 3,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "return": 5,
+     "toWork": 6,
+     "working": 3,
+     "idle": 1
+    },
+    "deliveries": {
+     "food": 169.94000000000003,
+     "wood": 69.9,
+     "stone": 0,
+     "firewood": 31.74,
+     "ore": 8.76,
+     "tools": 3,
+     "leather": 18.31,
+     "rawGrain": 367.91999999999973
+    },
+    "foodTypes": {
+     "grain": 16.065750000000108,
+     "vegetable": 14.868499999999997,
+     "protein": 13.206500000000002,
+     "fruit": 0
+    },
+    "consumedTotal": 211.8
+   },
+   {
+    "t": 550,
+    "year": 2,
+    "season": 2,
+    "pop": 24,
+    "cap": 41,
+    "food": 129.92,
+    "grain": 79.92,
+    "wood": 106.8,
+    "stone": 28,
+    "firewood": 81.5,
+    "ore": 0.4,
+    "tools": 21,
+    "leather": 32.7,
+    "health": 85,
+    "happy": 85,
+    "completed": 159,
+    "constructing": 0,
+    "usedTiles": 254,
+    "types": {
+     "hall": 1,
+     "plot": 129,
+     "lumber": 3,
+     "house": 12,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 3,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "toWork": 3,
+     "return": 7,
+     "idle": 5,
+     "working": 4,
+     "toPickup": 5
+    },
+    "deliveries": {
+     "food": 409.70000000000016,
+     "wood": 85.80000000000004,
+     "stone": 0,
+     "firewood": 66.66,
+     "ore": 14.350000000000005,
+     "tools": 6,
+     "leather": 32.68000000000001,
+     "rawGrain": 367.91999999999973
+    },
+    "foodTypes": {
+     "grain": 51.96585000000263,
+     "vegetable": 32.760100000000094,
+     "protein": 45.192899999999895,
+     "fruit": 0
+    },
+    "consumedTotal": 365.8
+   },
+   {
+    "t": 730,
+    "year": 3,
+    "season": 0,
+    "pop": 33,
+    "cap": 41,
+    "food": 138.56,
+    "grain": 320.76,
+    "wood": 82.8,
+    "stone": 28,
+    "firewood": 74.3,
+    "ore": 2,
+    "tools": 22,
+    "leather": 46.3,
+    "health": 98.1,
+    "happy": 85,
+    "completed": 159,
+    "constructing": 0,
+    "usedTiles": 254,
+    "types": {
+     "hall": 1,
+     "plot": 129,
+     "lumber": 3,
+     "house": 12,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 3,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "return": 9,
+     "toWork": 17,
+     "working": 5,
+     "toPickup": 1,
+     "idle": 1
+    },
+    "deliveries": {
+     "food": 660.1399999999999,
+     "wood": 85.80000000000004,
+     "stone": 0,
+     "firewood": 92.42999999999995,
+     "ore": 23.990000000000006,
+     "tools": 11,
+     "leather": 46.309999999999974,
+     "rawGrain": 782.7600000000014
+    },
+    "foodTypes": {
+     "grain": 67.84305000000334,
+     "vegetable": 31.398100000000255,
+     "protein": 24.815050000000845,
+     "fruit": 14.5
+    },
+    "consumedTotal": 607.6
+   },
+   {
+    "t": 910,
+    "year": 3,
+    "season": 2,
+    "pop": 41,
+    "cap": 41,
+    "food": 240.46,
+    "grain": 86.76,
+    "wood": 45.8,
+    "stone": 28,
+    "firewood": 120.3,
+    "ore": 0.5,
+    "tools": 28,
+    "leather": 64.5,
+    "health": 95.7,
+    "happy": 85,
+    "completed": 159,
+    "constructing": 0,
+    "usedTiles": 254,
+    "types": {
+     "hall": 1,
+     "plot": 129,
+     "lumber": 3,
+     "house": 12,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 3,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 20,
+     "working": 2,
+     "return": 10,
+     "toWork": 3,
+     "toPickup": 6
+    },
+    "deliveries": {
+     "food": 976.0799999999995,
+     "wood": 85.80000000000004,
+     "stone": 0,
+     "firewood": 138.41999999999993,
+     "ore": 40.52000000000001,
+     "tools": 19,
+     "leather": 64.52999999999999,
+     "rawGrain": 782.7600000000014
+    },
+    "foodTypes": {
+     "grain": 85.53715000000116,
+     "vegetable": 70.0212,
+     "protein": 70.40505000000087,
+     "fruit": 14.5
+    },
+    "consumedTotal": 821.6
+   },
+   {
+    "t": 1090,
+    "year": 4,
+    "season": 0,
+    "pop": 41,
+    "cap": 41,
+    "food": 113.37,
+    "grain": 373.41,
+    "wood": 21.8,
+    "stone": 28,
+    "firewood": 113.6,
+    "ore": 2.2,
+    "tools": 30,
+    "leather": 67.9,
+    "health": 100,
+    "happy": 85,
+    "completed": 159,
+    "constructing": 0,
+    "usedTiles": 254,
+    "types": {
+     "hall": 1,
+     "plot": 129,
+     "lumber": 3,
+     "house": 12,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 3,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "return": 8,
+     "toWork": 19,
+     "working": 10,
+     "toPickup": 4
+    },
+    "deliveries": {
+     "food": 1056.559999999999,
+     "wood": 85.80000000000004,
+     "stone": 0,
+     "firewood": 175.9799999999998,
+     "ore": 54.22000000000001,
+     "tools": 25,
+     "leather": 67.94999999999997,
+     "rawGrain": 1129.408950000001
+    },
+    "foodTypes": {
+     "grain": 28.33559999999712,
+     "vegetable": 28.34474999999998,
+     "protein": 28.345950000000535,
+     "fruit": 28.347100000000022
+    },
+    "consumedTotal": 1029.2
+   },
+   {
+    "t": 1270,
+    "year": 4,
+    "season": 2,
+    "pop": 41,
+    "cap": 41,
+    "food": 0,
+    "grain": 506.95,
+    "wood": 0.8,
+    "stone": 28,
+    "firewood": 148.9,
+    "ore": 5.9,
+    "tools": 32,
+    "leather": 67.9,
+    "health": 1.4,
+    "happy": 85,
+    "completed": 159,
+    "constructing": 0,
+    "usedTiles": 254,
+    "types": {
+     "hall": 1,
+     "plot": 129,
+     "lumber": 3,
+     "house": 12,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 3,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "toWork": 2,
+     "idle": 32,
+     "return": 4,
+     "working": 3
+    },
+    "deliveries": {
+     "food": 1062.559999999999,
+     "wood": 85.80000000000004,
+     "stone": 0,
+     "firewood": 211.26999999999978,
+     "ore": 63.940000000000026,
+     "tools": 29,
+     "leather": 67.94999999999997,
+     "rawGrain": 1268.9465000000025
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 1148.6
+   },
+   {
+    "t": 1450,
+    "year": 5,
+    "season": 0,
+    "pop": 36,
+    "cap": 41,
+    "food": 0,
+    "grain": 507.87,
+    "wood": 0.8,
+    "stone": 28,
+    "firewood": 108.3,
+    "ore": 19.8,
+    "tools": 28,
+    "leather": 67.9,
+    "health": 0,
+    "happy": 85,
+    "completed": 159,
+    "constructing": 0,
+    "usedTiles": 254,
+    "types": {
+     "hall": 1,
+     "plot": 129,
+     "lumber": 3,
+     "house": 12,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 3,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "toWork": 21,
+     "idle": 7,
+     "working": 7,
+     "toPickup": 1
+    },
+    "deliveries": {
+     "food": 1062.559999999999,
+     "wood": 85.80000000000004,
+     "stone": 0,
+     "firewood": 211.26999999999978,
+     "ore": 77.85000000000001,
+     "tools": 29,
+     "leather": 67.94999999999997,
+     "rawGrain": 1269.8728000000012
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 1148.6
+   },
+   {
+    "t": 1630,
+    "year": 5,
+    "season": 2,
+    "pop": 32,
+    "cap": 41,
+    "food": 0,
+    "grain": 507.87,
+    "wood": 0.8,
+    "stone": 28,
+    "firewood": 108.3,
+    "ore": 30.9,
+    "tools": 27,
+    "leather": 67.9,
+    "health": 0,
+    "happy": 84.2,
+    "completed": 159,
+    "constructing": 0,
+    "usedTiles": 254,
+    "types": {
+     "hall": 1,
+     "plot": 129,
+     "lumber": 3,
+     "house": 12,
+     "woodcutter": 2,
+     "gather": 2,
+     "hunter": 1,
+     "mine": 1,
+     "blacksmith": 1,
+     "mill": 3,
+     "granary": 2,
+     "watch": 2
+    },
+    "states": {
+     "idle": 26,
+     "toWork": 2,
+     "working": 3,
+     "toPickup": 1
+    },
+    "deliveries": {
+     "food": 1062.559999999999,
+     "wood": 85.80000000000004,
+     "stone": 0,
+     "firewood": 211.26999999999978,
+     "ore": 88.90999999999994,
+     "tools": 29,
+     "leather": 67.94999999999997,
+     "rawGrain": 1269.8728000000012
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 1148.6
+   }
+  ]
+ },
+ "b2": {
+  "kind": "b2-real-construction",
+  "started": [
+   {
+    "type": "woodcutter",
+    "x": -7,
+    "z": -10,
+    "ok": true,
+    "woodAfter": 72
+   },
+   {
+    "type": "gather",
+    "x": -5,
+    "z": -10,
+    "ok": true,
+    "woodAfter": 72
+   },
+   {
+    "type": "house",
+    "x": -3,
+    "z": -10,
+    "ok": true,
+    "woodAfter": 72
+   },
+   {
+    "type": "house",
+    "x": 6,
+    "z": -9,
+    "ok": true,
+    "woodAfter": 26,
+    "later": true
+   }
+  ],
+  "completionLog": [
+   {
+    "type": "woodcutter",
+    "x": -7,
+    "z": -10,
+    "at": 74.6
+   },
+   {
+    "type": "house",
+    "x": -3,
+    "z": -10,
+    "at": 85.2
+   },
+   {
+    "type": "gather",
+    "x": -5,
+    "z": -10,
+    "at": 104.1
+   },
+   {
+    "type": "house",
+    "x": 6,
+    "z": -9,
+    "at": 169.1
+   }
+  ],
+  "end": {
+   "t": 1800,
+   "year": 5,
+   "season": 3,
+   "pop": 11,
+   "cap": 11,
+   "food": 1.13,
+   "grain": 46,
+   "wood": 1,
+   "stone": 29,
+   "firewood": 144.8,
+   "ore": 0,
+   "tools": 16,
+   "leather": 0,
+   "health": 44.9,
+   "happy": 65,
+   "completed": 15,
+   "constructing": 0,
+   "usedTiles": 38,
+   "types": {
+    "hall": 1,
+    "plot": 9,
+    "lumber": 1,
+    "woodcutter": 1,
+    "gather": 1,
+    "house": 2
+   },
+   "states": {
+    "working": 3,
+    "idle": 7,
+    "return": 1
+   },
+   "deliveries": {
+    "food": 425,
+    "wood": 90,
+    "stone": 1,
+    "firewood": 172,
+    "ore": 0,
+    "tools": 0,
+    "leather": 0,
+    "rawGrain": 216
+   },
+   "foodTypes": {
+    "grain": 1.1337500000000005,
+    "vegetable": 0,
+    "protein": 0,
+    "fruit": 0
+   },
+   "consumedTotal": 509.9
+  },
+  "deliveries": {
+   "food": 425,
+   "wood": 90,
+   "stone": 1,
+   "firewood": 172,
+   "ore": 0,
+   "tools": 0,
+   "leather": 0,
+   "rawGrain": 216
+  },
+  "constructing": []
+ }
+}

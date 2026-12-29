@@ -1,0 +1,152 @@
+=== 单步耗时（1000 步=50 游戏秒，warmup 200） ===
+┌─────────┬─────┬────────┬────────┬─────────┐
+│ (index) │ pop │ ms     │ msStep │ gameSec │
+├─────────┼─────┼────────┼────────┼─────────┤
+│ 0       │ 5   │ 134.8  │ 0.135  │ 50      │
+│ 1       │ 20  │ 396.8  │ 0.397  │ 50      │
+│ 2       │ 35  │ 1638   │ 1.638  │ 50      │
+│ 3       │ 50  │ 2241.7 │ 2.242  │ 50      │
+│ 4       │ 96  │ 4115.6 │ 4.116  │ 50      │
+└─────────┴─────┴────────┴────────┴─────────┘
+高密度负载: {"buildings":137,"plots":129,"steps":1000,"ms":2179.1,"perStepMs":2.179,"gameSec":50,"stepsPerGameSec":20}
+=== 关键常数 ===
+{
+ "seasonSec": 90,
+ "yearSec": 360,
+ "foodConsumePerSec": {
+  "nonWinter": 0.018,
+  "winter": 0.035
+ },
+ "foodPerPersonYear": 8.01,
+ "firewoodPerPersonWinterSec": 0.012,
+ "firewoodPerPersonWinter": 1.08,
+ "grainYieldPerTile": 6,
+ "cropMaturity": 145,
+ "growthBySeason": [
+  0.4,
+  1,
+  0.55,
+  0
+ ],
+ "fieldPosts": "ceil(regionTiles/5)",
+ "workIntervalNormal": 6,
+ "workIntervalMopey": 9,
+ "housePopBonus": 3,
+ "growthIntervalSec": 20,
+ "growthFoodCost": 10,
+ "growthFoodGate": 20,
+ "growthHealthGate": 50,
+ "declineHealthMax": 25,
+ "declineIntervalSec": 40,
+ "declineMinPop": 1,
+ "foodCapBase": 270,
+ "granaryCap": 120,
+ "villagerRenderCap": 96,
+ "millBatch": 6,
+ "hallBatch": 2,
+ "initial": {
+  "food": 86,
+  "wood": 72,
+  "stone": 28,
+  "firewood": 30,
+  "tools": 20,
+  "pop": 5
+ }
+}
+===JSON===
+{
+ "rows": [
+  {
+   "pop": 5,
+   "steps": 1000,
+   "ms": 134.8,
+   "perStepMs": 0.135,
+   "gameSec": 50,
+   "stepsPerGameSec": 20
+  },
+  {
+   "pop": 20,
+   "steps": 1000,
+   "ms": 396.8,
+   "perStepMs": 0.397,
+   "gameSec": 50,
+   "stepsPerGameSec": 20
+  },
+  {
+   "pop": 35,
+   "steps": 1000,
+   "ms": 1638,
+   "perStepMs": 1.638,
+   "gameSec": 50,
+   "stepsPerGameSec": 20
+  },
+  {
+   "pop": 50,
+   "steps": 1000,
+   "ms": 2241.7,
+   "perStepMs": 2.242,
+   "gameSec": 50,
+   "stepsPerGameSec": 20
+  },
+  {
+   "pop": 96,
+   "steps": 1000,
+   "ms": 4115.6,
+   "perStepMs": 4.116,
+   "gameSec": 50,
+   "stepsPerGameSec": 20
+  }
+ ],
+ "dense": {
+  "buildings": 137,
+  "plots": 129,
+  "steps": 1000,
+  "ms": 2179.1,
+  "perStepMs": 2.179,
+  "gameSec": 50,
+  "stepsPerGameSec": 20
+ },
+ "constants": {
+  "seasonSec": 90,
+  "yearSec": 360,
+  "foodConsumePerSec": {
+   "nonWinter": 0.018,
+   "winter": 0.035
+  },
+  "foodPerPersonYear": 8.01,
+  "firewoodPerPersonWinterSec": 0.012,
+  "firewoodPerPersonWinter": 1.08,
+  "grainYieldPerTile": 6,
+  "cropMaturity": 145,
+  "growthBySeason": [
+   0.4,
+   1,
+   0.55,
+   0
+  ],
+  "fieldPosts": "ceil(regionTiles/5)",
+  "workIntervalNormal": 6,
+  "workIntervalMopey": 9,
+  "housePopBonus": 3,
+  "growthIntervalSec": 20,
+  "growthFoodCost": 10,
+  "growthFoodGate": 20,
+  "growthHealthGate": 50,
+  "declineHealthMax": 25,
+  "declineIntervalSec": 40,
+  "declineMinPop": 1,
+  "foodCapBase": 270,
+  "granaryCap": 120,
+  "villagerRenderCap": 96,
+  "millBatch": 6,
+  "hallBatch": 2,
+  "initial": {
+   "food": 86,
+   "wood": 72,
+   "stone": 28,
+   "firewood": 30,
+   "tools": 20,
+   "pop": 5
+  }
+ }
+}

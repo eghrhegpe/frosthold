@@ -1,0 +1,760 @@
+
+===== default-raids-on =====
+初始地块: {"grass":342,"forest":63,"rock":30,"water":49,"build":22,"road":0}
+初始建筑: [{"type":"hall","x":0,"z":0,"progress":1},{"type":"plot","x":-4,"z":1,"progress":1},{"type":"plot","x":-3,"z":1,"progress":1},{"type":"plot","x":-2,"z":1,"progress":1},{"type":"plot","x":-4,"z":2,"progress":1},{"type":"plot","x":-3,"z":2,"progress":1},{"type":"plot","x":-2,"z":2,"progress":1},{"type":"plot","x":-4,"z":3,"progress":1},{"type":"plot","x":-3,"z":3,"progress":1},{"type":"plot","x":-2,"z":3,"progress":1},{"type":"lumber","x":3,"z":-2,"progress":1}]
+初始资源: {"food":86,"wood":72,"stone":28,"firewood":30,"tools":20,"health":85,"happy":85}
+年   人口起→终     出生   狼袭破门    最低粮     断粮秒     总消耗     口粮入库     原粮入库     年末粮     年末柴     健康    幸福    完工数   
+--- --------- ---- ------- ------- ------- ------- -------- -------- ------- ------- ----- ----- ------
+1   5→5       0    1       47.14   0       52.1    14       54       47.95   24.6    85    85    11    
+2   5→5       0    2       31.9    0       64      48       54       31.9    19.2    85    85    11    
+3   5→5       0    2       18.95   0       64.1    52       54       19.85   13.8    85    85    11    
+4   5→5       0    2       7.8     0       64.1    52       54       7.8     8.4     85    84.4  11    
+状态时间占比%: {"toWork":5.9,"idle":65.8,"working":17.4,"toPickup":6,"return":4.9}
+最终采样: {"t":1800,"year":5,"season":3,"pop":5,"cap":5,"food":0,"grain":52,"wood":156,"stone":28,"firewood":3,"ore":0,"tools":19,"leather":0,"health":30.4,"happy":65,"completed":11,"constructing":0,"usedTiles":22,"types":{"hall":1,"plot":9,"lumber":1},"states":{"idle":3,"toPickup":1,"toWork":1},"deliveries":{"food":216,"wood":84,"stone":0,"firewood":0,"ore":0,"tools":0,"leather":0,"rawGrain":270},"foodTypes":{"grain":0,"vegetable":0,"protein":0,"fruit":0},"consumedTotal":302}
+
+===== raid-free-control =====
+初始地块: {"grass":342,"forest":63,"rock":30,"water":49,"build":22,"road":0}
+初始建筑: [{"type":"hall","x":0,"z":0,"progress":1},{"type":"plot","x":-4,"z":1,"progress":1},{"type":"plot","x":-3,"z":1,"progress":1},{"type":"plot","x":-2,"z":1,"progress":1},{"type":"plot","x":-4,"z":2,"progress":1},{"type":"plot","x":-3,"z":2,"progress":1},{"type":"plot","x":-2,"z":2,"progress":1},{"type":"plot","x":-4,"z":3,"progress":1},{"type":"plot","x":-3,"z":3,"progress":1},{"type":"plot","x":-2,"z":3,"progress":1},{"type":"lumber","x":3,"z":-2,"progress":1}]
+初始资源: {"food":86,"wood":72,"stone":28,"firewood":30,"tools":20,"health":85,"happy":85}
+年   人口起→终     出生   狼袭破门    最低粮     断粮秒     总消耗     口粮入库     原粮入库     年末粮     年末柴     健康    幸福    完工数   
+--- --------- ---- ------- ------- ------- ------- -------- -------- ------- ------- ----- ----- ------
+1   5→5       0    0       59.14   0       40.1    14       54       59.95   24.6    85    85    11    
+2   5→5       0    0       59.19   0       40.1    48       54       67.9    19.2    85    85    11    
+3   5→5       0    0       67.72   0       40      52       54       79.85   13.8    85    85    11    
+4   5→5       0    0       79.77   0       40.1    52       54       91.8    8.4     85    85    11    
+状态时间占比%: {"toWork":5.9,"idle":65.8,"working":17.4,"toPickup":6,"return":4.9}
+最终采样: {"t":1800,"year":5,"season":3,"pop":5,"cap":5,"food":101.75,"grain":52,"wood":156,"stone":28,"firewood":3,"ore":0,"tools":19,"leather":0,"health":85,"happy":85,"completed":11,"constructing":0,"usedTiles":22,"types":{"hall":1,"plot":9,"lumber":1},"states":{"idle":3,"toPickup":1,"toWork":1},"deliveries":{"food":216,"wood":84,"stone":0,"firewood":0,"ore":0,"tools":0,"leather":0,"rawGrain":270},"foodTypes":{"grain":62.3250000000035,"vegetable":19.71374999999985,"protein":19.711250000000028,"fruit":0},"consumedTotal":200.3}
+
+===JSON===
+{
+ "meta": {
+  "script": "measure-b-1-default.mjs",
+  "dt": 0.05,
+  "yearSec": 360,
+  "note": "默认开局；5 游戏年=1800s；食物消耗 非冬0.018/人/秒、冬0.035；冬木柴0.012/人/秒"
+ },
+ "runs": [
+  {
+   "scenario": "default-raids-on",
+   "years": 5,
+   "initial": {
+    "tiles": {
+     "grass": 342,
+     "forest": 63,
+     "rock": 30,
+     "water": 49,
+     "build": 22,
+     "road": 0
+    },
+    "buildings": [
+     "hall",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "lumber"
+    ],
+    "pop": 5,
+    "resources": {
+     "food": 86,
+     "wood": 72,
+     "stone": 28,
+     "firewood": 30,
+     "rawGrain": 0,
+     "ore": 0,
+     "tools": 20,
+     "toolWear": 0,
+     "leather": 0,
+     "health": 85,
+     "happiness": 85,
+     "lastBreachAt": -1000000000,
+     "nutritionRate": {
+      "grain": 0.24572288765839195,
+      "vegetable": 3.967339230396002e-7,
+      "protein": 3.967339230396002e-7,
+      "fruit": 0
+     },
+     "millOn": false,
+     "millReadyAt": null,
+     "autoFarm": false,
+     "farmRest": false
+    }
+   },
+   "sites": [
+    {
+     "type": "hall",
+     "x": 0,
+     "z": 0,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -4,
+     "z": 1,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -3,
+     "z": 1,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -2,
+     "z": 1,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -4,
+     "z": 2,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -3,
+     "z": 2,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -2,
+     "z": 2,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -4,
+     "z": 3,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -3,
+     "z": 3,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -2,
+     "z": 3,
+     "progress": 1
+    },
+    {
+     "type": "lumber",
+     "x": 3,
+     "z": -2,
+     "progress": 1
+    }
+   ],
+   "annual": [
+    {
+     "year": 1,
+     "startFood": 86,
+     "endFood": 47.95,
+     "minFood": 47.14,
+     "foodlessSec": 0,
+     "consumed": 52.1,
+     "foodDelivered": 14,
+     "grainDelivered": 54,
+     "popStart": 5,
+     "popEnd": 5,
+     "births": 0,
+     "breaches": 1,
+     "woodDelivered": 84,
+     "firewoodDelivered": 0,
+     "stoneDelivered": 0,
+     "completed": 11,
+     "constructing": 0,
+     "health": 85,
+     "happy": 85,
+     "firewoodEnd": 24.6,
+     "grainEnd": 38
+    },
+    {
+     "year": 2,
+     "startFood": 47.95,
+     "endFood": 31.9,
+     "minFood": 31.9,
+     "foodlessSec": 0,
+     "consumed": 64,
+     "foodDelivered": 48,
+     "grainDelivered": 54,
+     "popStart": 5,
+     "popEnd": 5,
+     "births": 0,
+     "breaches": 2,
+     "woodDelivered": 0,
+     "firewoodDelivered": 0,
+     "stoneDelivered": 0,
+     "completed": 11,
+     "constructing": 0,
+     "health": 85,
+     "happy": 85,
+     "firewoodEnd": 19.2,
+     "grainEnd": 44
+    },
+    {
+     "year": 3,
+     "startFood": 31.9,
+     "endFood": 19.85,
+     "minFood": 18.95,
+     "foodlessSec": 0,
+     "consumed": 64.1,
+     "foodDelivered": 52,
+     "grainDelivered": 54,
+     "popStart": 5,
+     "popEnd": 5,
+     "births": 0,
+     "breaches": 2,
+     "woodDelivered": 0,
+     "firewoodDelivered": 0,
+     "stoneDelivered": 0,
+     "completed": 11,
+     "constructing": 0,
+     "health": 85,
+     "happy": 85,
+     "firewoodEnd": 13.8,
+     "grainEnd": 46
+    },
+    {
+     "year": 4,
+     "startFood": 19.85,
+     "endFood": 7.8,
+     "minFood": 7.8,
+     "foodlessSec": 0,
+     "consumed": 64.1,
+     "foodDelivered": 52,
+     "grainDelivered": 54,
+     "popStart": 5,
+     "popEnd": 5,
+     "births": 0,
+     "breaches": 2,
+     "woodDelivered": 0,
+     "firewoodDelivered": 0,
+     "stoneDelivered": 0,
+     "completed": 11,
+     "constructing": 0,
+     "health": 85,
+     "happy": 84.4,
+     "firewoodEnd": 8.4,
+     "grainEnd": 48
+    }
+   ],
+   "avgStates": {
+    "toWork": 5.9,
+    "idle": 65.8,
+    "working": 17.4,
+    "toPickup": 6,
+    "return": 4.9
+   },
+   "breaches": 9,
+   "end": {
+    "t": 1800,
+    "year": 5,
+    "season": 3,
+    "pop": 5,
+    "cap": 5,
+    "food": 0,
+    "grain": 52,
+    "wood": 156,
+    "stone": 28,
+    "firewood": 3,
+    "ore": 0,
+    "tools": 19,
+    "leather": 0,
+    "health": 30.4,
+    "happy": 65,
+    "completed": 11,
+    "constructing": 0,
+    "usedTiles": 22,
+    "types": {
+     "hall": 1,
+     "plot": 9,
+     "lumber": 1
+    },
+    "states": {
+     "idle": 3,
+     "toPickup": 1,
+     "toWork": 1
+    },
+    "deliveries": {
+     "food": 216,
+     "wood": 84,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 270
+    },
+    "foodTypes": {
+     "grain": 0,
+     "vegetable": 0,
+     "protein": 0,
+     "fruit": 0
+    },
+    "consumedTotal": 302
+   },
+   "yearlySamples": [
+    {
+     "t": 10,
+     "y": 1,
+     "season": 0,
+     "pop": 5,
+     "cap": 5,
+     "food": 85.1,
+     "grain": 0,
+     "firewood": 30,
+     "health": 85,
+     "happy": 85,
+     "completed": 11,
+     "states": {
+      "working": 1,
+      "return": 2,
+      "toWork": 2
+     }
+    },
+    {
+     "t": 370,
+     "y": 2,
+     "season": 0,
+     "pop": 5,
+     "cap": 5,
+     "food": 37.05,
+     "grain": 38,
+     "firewood": 24.6,
+     "health": 85,
+     "happy": 65.8,
+     "completed": 11,
+     "states": {
+      "idle": 2,
+      "working": 2,
+      "toWork": 1
+     }
+    },
+    {
+     "t": 730,
+     "y": 3,
+     "season": 0,
+     "pop": 5,
+     "cap": 5,
+     "food": 33,
+     "grain": 42,
+     "firewood": 19.2,
+     "health": 85,
+     "happy": 85,
+     "completed": 11,
+     "states": {
+      "working": 2,
+      "toWork": 1,
+      "idle": 1,
+      "toPickup": 1
+     }
+    },
+    {
+     "t": 1090,
+     "y": 4,
+     "season": 0,
+     "pop": 5,
+     "cap": 5,
+     "food": 20.95,
+     "grain": 46,
+     "firewood": 13.8,
+     "health": 85,
+     "happy": 85,
+     "completed": 11,
+     "states": {
+      "working": 2,
+      "toWork": 1,
+      "idle": 2
+     }
+    },
+    {
+     "t": 1450,
+     "y": 5,
+     "season": 0,
+     "pop": 5,
+     "cap": 5,
+     "food": 8.9,
+     "grain": 48,
+     "firewood": 8.4,
+     "health": 85,
+     "happy": 85,
+     "completed": 11,
+     "states": {
+      "working": 3,
+      "idle": 2
+     }
+    }
+   ]
+  },
+  {
+   "scenario": "raid-free-control",
+   "years": 5,
+   "initial": {
+    "tiles": {
+     "grass": 342,
+     "forest": 63,
+     "rock": 30,
+     "water": 49,
+     "build": 22,
+     "road": 0
+    },
+    "buildings": [
+     "hall",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "plot",
+     "lumber"
+    ],
+    "pop": 5,
+    "resources": {
+     "food": 86,
+     "wood": 72,
+     "stone": 28,
+     "firewood": 30,
+     "rawGrain": 0,
+     "ore": 0,
+     "tools": 20,
+     "toolWear": 0,
+     "leather": 0,
+     "health": 85,
+     "happiness": 85,
+     "lastBreachAt": -1000000000,
+     "nutritionRate": {
+      "grain": 1,
+      "vegetable": 1,
+      "protein": 1,
+      "fruit": 0
+     },
+     "millOn": false,
+     "millReadyAt": null,
+     "autoFarm": false,
+     "farmRest": false
+    }
+   },
+   "sites": [
+    {
+     "type": "hall",
+     "x": 0,
+     "z": 0,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -4,
+     "z": 1,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -3,
+     "z": 1,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -2,
+     "z": 1,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -4,
+     "z": 2,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -3,
+     "z": 2,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -2,
+     "z": 2,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -4,
+     "z": 3,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -3,
+     "z": 3,
+     "progress": 1
+    },
+    {
+     "type": "plot",
+     "x": -2,
+     "z": 3,
+     "progress": 1
+    },
+    {
+     "type": "lumber",
+     "x": 3,
+     "z": -2,
+     "progress": 1
+    }
+   ],
+   "annual": [
+    {
+     "year": 1,
+     "startFood": 86,
+     "endFood": 59.95,
+     "minFood": 59.14,
+     "foodlessSec": 0,
+     "consumed": 40.1,
+     "foodDelivered": 14,
+     "grainDelivered": 54,
+     "popStart": 5,
+     "popEnd": 5,
+     "births": 0,
+     "breaches": 0,
+     "woodDelivered": 84,
+     "firewoodDelivered": 0,
+     "stoneDelivered": 0,
+     "completed": 11,
+     "constructing": 0,
+     "health": 85,
+     "happy": 85,
+     "firewoodEnd": 24.6,
+     "grainEnd": 38
+    },
+    {
+     "year": 2,
+     "startFood": 59.95,
+     "endFood": 67.9,
+     "minFood": 59.19,
+     "foodlessSec": 0,
+     "consumed": 40.1,
+     "foodDelivered": 48,
+     "grainDelivered": 54,
+     "popStart": 5,
+     "popEnd": 5,
+     "births": 0,
+     "breaches": 0,
+     "woodDelivered": 0,
+     "firewoodDelivered": 0,
+     "stoneDelivered": 0,
+     "completed": 11,
+     "constructing": 0,
+     "health": 85,
+     "happy": 85,
+     "firewoodEnd": 19.2,
+     "grainEnd": 44
+    },
+    {
+     "year": 3,
+     "startFood": 67.9,
+     "endFood": 79.85,
+     "minFood": 67.72,
+     "foodlessSec": 0,
+     "consumed": 40,
+     "foodDelivered": 52,
+     "grainDelivered": 54,
+     "popStart": 5,
+     "popEnd": 5,
+     "births": 0,
+     "breaches": 0,
+     "woodDelivered": 0,
+     "firewoodDelivered": 0,
+     "stoneDelivered": 0,
+     "completed": 11,
+     "constructing": 0,
+     "health": 85,
+     "happy": 85,
+     "firewoodEnd": 13.8,
+     "grainEnd": 46
+    },
+    {
+     "year": 4,
+     "startFood": 79.85,
+     "endFood": 91.8,
+     "minFood": 79.77,
+     "foodlessSec": 0,
+     "consumed": 40.1,
+     "foodDelivered": 52,
+     "grainDelivered": 54,
+     "popStart": 5,
+     "popEnd": 5,
+     "births": 0,
+     "breaches": 0,
+     "woodDelivered": 0,
+     "firewoodDelivered": 0,
+     "stoneDelivered": 0,
+     "completed": 11,
+     "constructing": 0,
+     "health": 85,
+     "happy": 85,
+     "firewoodEnd": 8.4,
+     "grainEnd": 48
+    }
+   ],
+   "avgStates": {
+    "toWork": 5.9,
+    "idle": 65.8,
+    "working": 17.4,
+    "toPickup": 6,
+    "return": 4.9
+   },
+   "breaches": 0,
+   "end": {
+    "t": 1800,
+    "year": 5,
+    "season": 3,
+    "pop": 5,
+    "cap": 5,
+    "food": 101.75,
+    "grain": 52,
+    "wood": 156,
+    "stone": 28,
+    "firewood": 3,
+    "ore": 0,
+    "tools": 19,
+    "leather": 0,
+    "health": 85,
+    "happy": 85,
+    "completed": 11,
+    "constructing": 0,
+    "usedTiles": 22,
+    "types": {
+     "hall": 1,
+     "plot": 9,
+     "lumber": 1
+    },
+    "states": {
+     "idle": 3,
+     "toPickup": 1,
+     "toWork": 1
+    },
+    "deliveries": {
+     "food": 216,
+     "wood": 84,
+     "stone": 0,
+     "firewood": 0,
+     "ore": 0,
+     "tools": 0,
+     "leather": 0,
+     "rawGrain": 270
+    },
+    "foodTypes": {
+     "grain": 62.3250000000035,
+     "vegetable": 19.71374999999985,
+     "protein": 19.711250000000028,
+     "fruit": 0
+    },
+    "consumedTotal": 200.3
+   },
+   "yearlySamples": [
+    {
+     "t": 10,
+     "y": 1,
+     "season": 0,
+     "pop": 5,
+     "cap": 5,
+     "food": 85.1,
+     "grain": 0,
+     "firewood": 30,
+     "health": 85,
+     "happy": 85,
+     "completed": 11,
+     "states": {
+      "working": 1,
+      "return": 2,
+      "toWork": 2
+     }
+    },
+    {
+     "t": 370,
+     "y": 2,
+     "season": 0,
+     "pop": 5,
+     "cap": 5,
+     "food": 61.05,
+     "grain": 38,
+     "firewood": 24.6,
+     "health": 85,
+     "happy": 85,
+     "completed": 11,
+     "states": {
+      "idle": 2,
+      "working": 2,
+      "toWork": 1
+     }
+    },
+    {
+     "t": 730,
+     "y": 3,
+     "season": 0,
+     "pop": 5,
+     "cap": 5,
+     "food": 69,
+     "grain": 42,
+     "firewood": 19.2,
+     "health": 85,
+     "happy": 85,
+     "completed": 11,
+     "states": {
+      "working": 2,
+      "toWork": 1,
+      "idle": 1,
+      "toPickup": 1
+     }
+    },
+    {
+     "t": 1090,
+     "y": 4,
+     "season": 0,
+     "pop": 5,
+     "cap": 5,
+     "food": 80.95,
+     "grain": 46,
+     "firewood": 13.8,
+     "health": 85,
+     "happy": 85,
+     "completed": 11,
+     "states": {
+      "working": 2,
+      "toWork": 1,
+      "idle": 2
+     }
+    },
+    {
+     "t": 1450,
+     "y": 5,
+     "season": 0,
+     "pop": 5,
+     "cap": 5,
+     "food": 92.9,
+     "grain": 48,
+     "firewood": 8.4,
+     "health": 85,
+     "happy": 85,
+     "completed": 11,
+     "states": {
+      "working": 3,
+      "idle": 2
+     }
+    }
+   ]
+  }
+ ]
+}

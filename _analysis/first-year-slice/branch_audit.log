@@ -1,0 +1,239 @@
+discovered scenario s19 <- tests/scenarios/s19_lowfire.py
+discovered scenario s20 <- tests/scenarios/s20_tools.py
+discovered scenario s21 <- tests/scenarios/s21_foodtypes.py
+discovered scenario s22 <- tests/scenarios/s22_hunter.py
+discovered scenario s23 <- tests/scenarios/s23_wellbeing.py
+discovered scenario s24 <- tests/scenarios/s24_first_year.py
+
+=== S1 initial world sanity ===
+PASS S1.1 no page errors at load
+PASS S1.2 no trees inside starter building footprints
+PASS S1.3 no rock clutter inside starter building footprints
+PASS S1.4 seed lumber yard has trees in reach (>= 6 trees) | nearTrees=21
+PASS S1.5 no villager spawns inside the hall footprint | inHall=0
+PASS S1.6 starter plaza contains no forest/rock tiles
+
+=== S2 default economy 300s ===
+  states: {'idle': 4, 'working': 1} | deliveries: {'food': 6, 'wood': 84, 'stone': 0, 'firewood': 0, 'ore': 0, 'tools': 0, 'leather': 0, 'rawGrain': 54}
+FAIL s2 crashed | TypeError("type dict doesn't define __round__ method")
+
+=== S3 construction flow (house on tiles containing trees/rocks) ===
+  candidate spots: [{'x': -5, 'z': -3, 'forest': 4, 'rock': 0}, {'x': -6, 'z': -3, 'forest': 2, 'rock': 1}, {'x': -6, 'z': -2, 'forest': 1, 'rock': 2}, {'x': -5, 'z': -4, 'forest': 3, 'rock': 0}, {'x': -5, 'z': -2, 'forest': 2, 'rock': 1}]
+PASS S3.1 placeBuilding accepted valid spot
+PASS S3.2 nothing deducted before material pickup | 72 -> 72
+  stages (t: stage, cleared, delivered, progress): {20: ('clearing', 3, 0, 0), 40: ('clearing', 8, 0, 0), 60: ('materials', 12, 0, 0), 80: ('materials', 12, 15, 0), 100: ('materials', 12, 25, 0), 120: ('building', 12, 25, 0.7), 140: ('complete', 12, 25, 1), 160: ('complete', 12, 25, 1), 180: ('complete', 12, 25, 1)}
+PASS S3.3 construction completes within 180s | 1
+  clearedForest=12 clearedRock=0 wood 72 -> 71 stone 28 -> 28
+PASS S3.4 site clearing actually happened (trees/rocks removed) | (12, 0)
+PASS S3.5 cleared wood is credited to stock (land page: 木材入库) | observed 71, expected 71
+PASS S3.6 cleared stone is credited to stock | (28, 28, 0)
+PASS S3.7 population grows after house completes | pop 5 -> 8
+PASS S3.8 no page errors
+
+=== S4 demolish semantics ===
+  after demolish states: [('idle', None, None), ('working', 'lumber', None), ('idle', None, None), ('idle', None, None), ('working', 'lumber', None)]
+PASS S4.1 no villager keeps a demolished building as job
+PASS S4.2 demolished farm produces no more food | food 82.35 -> 78.75
+  site demolish: {'before': 24, 'after': 22, 'woodBefore': 124, 'woodAfter': 124, 'delivered': 0, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
+PASS S4.3 demolishing a construction site removes mesh AND site marker | {'before': 24, 'after': 22, 'woodBefore': 124, 'woodAfter': 124, 'delivered': 0, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
+PASS S4.4 wood delivered to an unfinished site is refunded (no phantom spend) | {'before': 24, 'after': 22, 'woodBefore': 124, 'woodAfter': 124, 'delivered': 0, 'progress': 0, 'hadSite': False, 'siteInWorld': False}
+PASS S4.5 no zombie construction: houses list keeps no phantom progress | [('hall', 1, 0, 0), ('lumber', 1, 0, 0)]
+PASS S4.6 no villager stuck in build states after site demolish
+PASS S4.7 no page errors
+
+=== S5 real pointer UI: place house by clicking canvas ===
+  target screen point: {'x': -4, 'z': -4, 'sx': 617.8220006035147, 'sy': 313.10403867875664}
+PASS S5.1 preview snapped to clicked tile | preview=[-4, -4] target=(-4,-4)
+PASS S5.2 click placed a construction site | [('hall', 1), ('plot', 1), ('plot', 1), ('plot', 1), ('plot', 1), ('plot', 1), ('plot', 1), ('plot', 1), ('plot', 1), ('plot', 1), ('lumber', 1), ('house', 0)]
+PASS S5.3 mode stayed house for repeated placement | house
+PASS S5.4 no page errors
+
+=== S6 save / reload persistence ===
+  A buildings: [('hall', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 0, 25, 0)]
+  B buildings: [('hall', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('plot', 1, 0, 0, 0), ('lumber', 1, 0, 0, 0), ('house', 0, 0, 25, 0)]
+  wood A/B: 80 80  removedForest: 6 6
+PASS S6.1 building count preserved after reload | (12, 12)
+PASS S6.2 construction progress preserved | (0, 0)
+PASS S6.3 loaded construction site finishes after reload | {'type': 'house', 'x': -4, 'z': -4, 'rot': 0, 'progress': 1, 'stage': 'complete', 'obstacles': 5, 'obstacleIndex': 5, 'req': 25, 'del': 25, 'transit': 0, 'workers': 0, 'dworkers': 0, 'active': True, 'staff': 0}
+FAIL S6.4 population is restored after reload | (8, 5)
+PASS S6.5 no page errors after reload | ([], [])
+
+=== S7 offline progression (P1 fix: offline gains are disabled) ===
+  1h offline: {'food': 84.16399999999993, 'year': 1, 'season': 0, 'pop': 5} -> {'food': 84.16399999999993, 'year': 1, 'season': 0, 'pop': 5}
+PASS S7.1 1h offline grants no offline settlement: food delta < 50 (old model jumped to the storage cap) and season/year/pop are untouched | {'saved': {'food': 84.16399999999993, 'year': 1, 'season': 0, 'pop': 5}, 'reloaded': {'food': 84.16399999999993, 'year': 1, 'season': 0, 'pop': 5}}
+  8h offline -> {'food': 84.16399999999993, 'year': 1, 'season': 0}
+PASS S7.2 8h offline also leaves the world frozen (savedAt kept for diagnostics only) | {'reloaded': {'food': 84.16399999999993, 'year': 1, 'season': 0}}
+PASS S7.3 no page errors across offline reloads
+
+=== S8 raid / watch tower ===
+PASS S8.1 raid spawns with a visible mesh in the scene graph | {'raid': True, 'meshInWorld': True, 'hp': 16}
+PASS S8.2 undefended raid reaches the hall and steals food | {'raid': False, 'msg': '狼群冲破防线，抢走了 12 食物！'}
+PASS S8.3 watch tower placement accepted (costs 35 wood + 10 stone)
+PASS S8.4 watch tower completes | [['hall', 1], ['plot', 1], ['plot', 1], ['plot', 1], ['plot', 1], ['plot', 1], ['plot', 1], ['plot', 1], ['plot', 1], ['plot', 1], ['lumber', 1], ['watch', 1]]
+PASS S8.5 watch tower defeats the raid before it reaches the hall | {'raid': False, 'msg': '哨塔击退了狼群，聚落安全了！'}
+PASS S8.6 no page errors
+
+=== S9 management pages render without errors ===
+PASS S9 page 'overview' renders content | 经济趋势 · 原粮加工 当前目标 · 第1年 · 春季开局 · ✓ 备冬柴 30
+PASS S9 page 'build' renders content | 这里管理已放置建筑。生产建筑会自动招募空闲居民；暂停后，居民会退出该岗位并重新寻
+PASS S9 page 'land' renders content | 碎石和森林都是有限的地表资源，不会再生：建筑占地内的障碍由施工队自动清理，掉落物
+PASS S9 page 'people' renders content | 劳动力总账：生产岗位由各建筑目标人数决定；建设队伍由全局目标控制；没有被占用的居
+PASS S9.5 no errors while pages auto-refresh
+
+=== S10 staff limit & pause controls ===
+  workers before/after limit-1: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2] -> [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]
+FAIL S10.1 staff limit decrease frees a farm worker | [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]
+  workers after limit+1: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]
+FAIL S10.2 staff limit increase re-staffs the farm automatically | [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]
+PASS S10.3 pausing the farm releases its workers | [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]
+PASS S10.4 no page errors
+
+=== S11 island tools via real UI clicks (quarry / road) ===
+PASS S11.1 no land purchase tool
+PASS S11.2 island tiles have no ownership flags
+  rock candidates on screen: [(5, 0, 683, 243), (13, 0, 852, 298), (17, 0, 949, 329), (19, 0, 1002, 346)]
+PASS S11.3 found a rock outcrop on screen to quarry | 23
+PASS S11.4 quarry click queues an excavation on the rock tile | ({'stone': 28, 'ex': 0}, {'stone': 28, 'ex': 1, 'type': 'rock'})
+PASS S11.5 rock gets quarried and +5 stone reaches the stockpile | ({'stone': 28, 'ex': 0}, {'stone': 33, 'ex': 0, 'type': 'grass', 'states': ['return', 'toWork', 'idle', 'working', 'return']})
+  road candidates: 262
+PASS S11.6 road click paves the tile for 2 wood | ({'road': True, 'wood': 110}, 112)
+PASS S11.7 no page errors
+
+=== S12 pacing tools: road speed, seasonal yield, persistent raid banner ===
+  road speed test: {'plain': 118, 'road': 89, 'ratio': 1.33}
+PASS S12.1 road tiles really speed up walking (~1.35x) | {'plain': 118, 'road': 89, 'ratio': 1.33}
+  summer food carried: {'seen': [], 'season': 1}
+FAIL S12.2 summer farm yield is 1.3x the 6-food base (7.8) | {'seen': [], 'season': 1}
+  winter food carried: {'seen': [], 'season': 3}
+FAIL S12.3 winter farm yield drops to 0.3x the base (1.8) | {'seen': [], 'season': 3}
+  banner while raid active: {'show': True, 'text': '⚠ 狼群自西侧逼近 · 距议事厅 9.9 格', 'display': 'block', 'raid': True}
+PASS S12.4 raid banner is visible, names the wolves and survives 1s of sim | ({'show': True, 'text': '⚠ 狼群自西侧逼近 · 距议事厅 9.9 格', 'display': 'block', 'raid': True}, {'show': True, 'text': '⚠ 狼群自西侧逼近 · 距议事厅 9.6 格'})
+PASS S12.5 raid banner hides once the raid is gone | {'show': False, 'display': 'none'}
+PASS S12.6 no page errors
+
+=== S13 low-food warning: #food[data-low] toggles with resources.food < 20 ===
+  default HUD: {'food': 85.9685, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
+PASS S13.1 default start has no data-low and is not red | {'food': 85.9685, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '85'}
+  food=10 HUD: {'food': 10, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '10'}
+PASS S13.2 food=10 sets dataset.low='1' and red color | {'food': 10, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '10'}
+  food=120 HUD: {'food': 120, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '120'}
+PASS S13.3 food=120 clears data-low and restores color | {'food': 120, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '120'}
+PASS S13.4 no page errors
+
+=== S14 villager instancing: draw calls stay flat as population grows ===
+PASS S14.1 initial draw calls in (0, 120) | before=80
+  draw calls before=80 after=80 villagers=28
+PASS S14.2 draw calls do not grow with +23 villagers (after-before <= 2) | before=80 after=80 delta=0 villagers=28
+PASS S14.3 no page errors
+
+=== S15 safety: pause freezes sim, villagers stay on walkable tiles, no page errors ===
+  pause freeze: {'t0': 0.35, 't1': 0.35, 'dt': 0.0, 'maxMove': 0.0}
+PASS S15.1 gameSpeed=0 freezes gameTime (dt<0.06) and villagers (maxMove<0.02) | t0=0.350 t1=0.350 dt=0.0000 maxMove=0.0000
+  walkable sampling: {'samples': 19, 'checked': 95, 'violations': [{'i': 2, 'x': -2.465, 'z': 1.029, 'gx': 8, 'gz': 12, 'type': 'grass', 'build': 'plot', 'state': 'toWork'}, {'i': 2, 'x': -2.5, 'z': 0.5, 'gx': 8, 'gz': 11, 'type': 'grass', 'build': 'plot', 'state': 'working'}, {'i': 0, 'x': -2.5, 'z': 1.5, 'gx': 8, 'gz': 12, 'type': 'grass', 'build': 'plot', 'state': 'working'}, {'i': 2, 'x': -3.31, 'z': 0.5, 'gx': 7, 'gz': 11, 'type': 'grass', 'build': 'plot', 'state': 'toWork'}, {'i': 0, 'x': -2.837, 'z': 1.5, 'gx': 8, 'gz': 12, 'type': 'grass', 'build': 'plot', 'state': 'toWork'}]}
+FAIL S15.2 villagers always occupy walkable tiles (no water/rock/building) | samples=19 checked=95 violations=22 [{'i': 2, 'x': -2.465, 'z': 1.029, 'gx': 8, 'gz': 12, 'type': 'grass', 'build': 'plot', 'state': 'toWork'}, {'i': 2, 'x': -2.5, 'z': 0.5, 'gx': 8, 'gz': 11, 'type': 'grass', 'build': 'plot', 'state': 'working'}, {'i': 0, 'x': -2.5, 'z': 1.5, 'gx': 8, 'gz': 12, 'type': 'grass', 'build': 'plot', 'state': 'working'}, {'i': 2, 'x': -3.31, 'z': 0.5, 'gx': 7, 'gz': 11, 'type': 'grass', 'build': 'plot', 'state': 'toWork'}, {'i': 0, 'x': -2.837, 'z': 1.5, 'gx': 8, 'gz': 12, 'type': 'grass', 'build': 'plot', 'state': 'toWork'}]
+PASS S15.3 no page errors
+
+=== S16 overview page season hints & season switching ===
+PASS S16.0 overview page open and rendered | open=True page=overview len=494
+  completed farm present: True
+FAIL S16.1 spring overview shows 当季：春 and ×0.8 | ['当季：春']
+FAIL S16.2 summer overview auto-refreshes to 当季：夏 and ×1.3 | ['当季：夏']
+FAIL S16.2b summer completed farm shows 7.8 food yield hint | 每格收获基准 6 粮查看伐木场靠近森林生产木材查看快捷操作建筑管理整理土地
+FAIL S16.3 winter overview auto-refreshes to 当季：冬 and ×0.3 | ['当季：冬']
+FAIL S16.3b winter completed farm shows 1.8 food yield hint（6 × 当季系数 0.3） | 每格收获基准 6 粮查看伐木场靠近森林生产木材查看快捷操作建筑管理整理土地
+PASS S16.4 no page errors
+
+=== S17 overview page farm seasonal yield hint ===
+PASS S17.0 overview page open and rendered with a completed farm | open=True page=overview len=494 completedFarms=1
+FAIL S17.1 summer completed farm row shows 每格收获基准 7.8 (6 x 1.3) | 每格收获基准 6 粮查看伐木场靠近森林生产木材查看快捷操作建筑管理整理土地
+FAIL S17.2 winter completed farm row shows 每格收获基准 1.8 (当季系数 0.3) | 每格收获基准 6 粮查看伐木场靠近森林生产木材查看快捷操作建筑管理整理土地
+  unfinished farm placed: {'x': -9, 'z': -3} | hint cards: {'cards': ['单格耕地'], 'completedFarms': 1, 'buildingFarms': 1}
+PASS S17.3 yield hint only appears on completed farms (not on non-farm or construction-site rows) | {'cards': ['单格耕地'], 'completedFarms': 1, 'buildingFarms': 1}
+PASS S17.4 no page errors
+
+=== S18 firewood HUD: winter low-firewood warning + overview stockpile firewood ===
+FAIL S18.1 overview 中央堆场 row element shows the current firewood count and 木柴 unit | {'row': '', 'expected': '中央堆场 · 已入库 72 木材 / 85 食物 / 28 石料 / 30 木柴'}
+  baseline HUD: {'firewood': 30, 'season': 0, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '30'}
+  winter firewood=0 HUD: {'firewood': 0, 'season': 3, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '0'}
+PASS S18.2 winter firewood=0 sets body.dataset.firewoodLow='1' and #firewood warning color #ff6b5e | {'firewood': 0, 'season': 3, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '0'}
+  winter firewood=30 HUD: {'firewood': 30, 'season': 3, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '30'}
+PASS S18.3 winter firewood=30 clears dataset.firewoodLow and restores baseline color | {'firewood': 30, 'season': 3, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '30'}
+  re-triggered winter firewood=0 HUD: {'firewood': 0, 'season': 3, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '0'}
+  summer firewood=0 HUD: {'firewood': 0, 'season': 1, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '0'}
+PASS S18.4 switching winter->non-winter with firewood held at 0 clears dataset.firewoodLow and restores baseline color | {'warning': {'firewood': 0, 'season': 3, 'low': '1', 'hasLow': True, 'color': 'rgb(255, 107, 94)', 'text': '0'}, 'after': {'firewood': 0, 'season': 1, 'low': None, 'hasLow': False, 'color': 'rgb(243, 234, 212)', 'text': '0'}}
+PASS S18.5 no page errors
+
+=== S19 overview page winter low-firewood warning bar ===
+  winter firewood=0 food=86: {'open': True, 'page': 'overview', 'season': 3, 'firewood': 0, 'food': 86, 'rendered': False, 'bars': 1, 'barColor': 'rgb(185, 28, 28)'}
+FAIL S19.1 winter firewood=0 overview shows the exact low-firewood banner (red) and no low-food banner | {'season': 3, 'firewood': 0, 'food': 86, 'bars': 1, 'barColor': 'rgb(185, 28, 28)', 'lowFood': False}
+  summer firewood=0 food=86: {'open': True, 'page': 'overview', 'season': 1, 'firewood': 0, 'food': 86, 'rendered': False, 'bars': 0, 'barColor': None}
+FAIL S19.2 non-winter with firewood kept at 0 clears the low-firewood banner | {'season': 1, 'firewood': 0, 'bars': 0, 'hasMark': False}
+  winter firewood=1 food=86: {'open': True, 'page': 'overview', 'season': 3, 'firewood': 1, 'food': 86, 'rendered': False, 'bars': 0, 'barColor': None}
+FAIL S19.3 winter with firewood=1 (>0) does not show the low-firewood banner | {'season': 3, 'firewood': 1, 'bars': 0, 'hasMark': False}
+PASS S19.4 no page errors
+
+=== S20 iron ore & tools (mine / blacksmith / overview / persistence) ===
+  build UI: {'mineBtn': '⛏ 矿场 · 20木10石', 'smithBtn': '🔨 铁匠铺 · 25木10石', 'mineRow': True, 'smithRow': True, 'mineModeBtn': True, 'smithModeBtn': True}
+  click mine -> {'clicked': True, 'mode': 'mine', 'panelOpen': False} | click blacksmith -> {'clicked': True, 'mode': 'blacksmith', 'panelOpen': False}
+PASS S20.1 buildbar buttons (矿场/铁匠铺) + build page rows exist and clicking enters matching mode | {'ui': {'mineBtn': '⛏ 矿场 · 20木10石', 'smithBtn': '🔨 铁匠铺 · 25木10石', 'mineRow': True, 'smithRow': True, 'mineModeBtn': True, 'smithModeBtn': True}, 'mine': {'clicked': True, 'mode': 'mine', 'panelOpen': False}, 'smith': {'clicked': True, 'mode': 'blacksmith', 'panelOpen': False}}
+  mine: {'noRock': None, 'farOk': False, 'spot': {'x': -9, 'z': -2}, 'nearOk': True, 'placed': True, 'built': True, 'ore0': 0, 'ore': 8, 'del0': 0, 'delOre': 8, 'rocksLeftNear': 1}
+FAIL S20.2 mine rejected on open ground, placeable next to rock, completes and delivers ore (resources.ore & deliveries.ore grow together) | {'noRock': None, 'farOk': False, 'spot': {'x': -9, 'z': -2}, 'nearOk': True, 'placed': True, 'built': True, 'ore0': 0, 'ore': 8, 'del0': 0, 'delOre': 8, 'rocksLeftNear': 1}
+  blacksmith: {'spot': {'x': -9, 'z': 0}, 'placed': True, 'built': True, 'first': {'ore': 6, 'wood': 98, 'tools': 21, 'd': 1}, 'second': {'ore': 6, 'wood': 98, 'tools': 22, 'd': 2}, 'dOre': -4, 'dWood': -2, 'dTools': 2, 'cap': {'tools': 30, 'ore': 10, 'wood': 100, 'delDelta': 0}}
+FAIL S20.3 blacksmith turns 2 ore + 1 wood into 1 tool (2 deliveries: -4 ore / -2 wood / +2 tools) and stops at tools=30 | {'spot': {'x': -9, 'z': 0}, 'placed': True, 'built': True, 'first': {'ore': 6, 'wood': 98, 'tools': 21, 'd': 1}, 'second': {'ore': 6, 'wood': 98, 'tools': 22, 'd': 2}, 'dOre': -4, 'dWood': -2, 'dTools': 2, 'cap': {'tools': 30, 'ore': 10, 'wood': 100, 'delDelta': 0}}
+  overview: {'page': 'overview', 'centerCount': 0, 'centerRow': '', 'expectCenter': '中央堆场 · 已入库 100 木材 / 18 食物 / 29 石料 / 24 木柴', 'smeltCount': 1, 'smeltRow': '矿冶与工具 · 铁矿石 7 / 工具 13/30', 'expectSmelt': '矿冶与工具 · 铁矿石 7 / 工具 13/30'}
+FAIL S20.4 overview shows 矿冶与工具 · 铁矿石 X / 工具 Y/30 and keeps the 中央堆场 row identical to s18 | {'page': 'overview', 'centerCount': 0, 'centerRow': '', 'expectCenter': '中央堆场 · 已入库 100 木材 / 18 食物 / 29 石料 / 24 木柴', 'smeltCount': 1, 'smeltRow': '矿冶与工具 · 铁矿石 7 / 工具 13/30', 'expectSmelt': '矿冶与工具 · 铁矿石 7 / 工具 13/30'}
+  after reload: {'ore': 7, 'tools': 13, 'toolWear': 27}
+PASS S20.5 save + reload preserves resources.ore / tools / toolWear (7 / 13 / 27) | {'ore': 7, 'tools': 13, 'toolWear': 27}
+  old-save backfill: {'ore': 7, 'tools': 13, 'toolWear': 27, 'delOre': 9, 'delTools': 2}
+FAIL S20.5b old save missing ore/tools/toolWear backfills 0 / 20 / 0 | {'ore': 7, 'tools': 13, 'toolWear': 27, 'delOre': 9, 'delTools': 2}
+PASS S20.6 no page errors | ([], [], [])
+
+=== S21 foodTypes: overview row / boot defaults / migration / routing / priority consumption ===
+  overview rows: {'stock': '', 'comp': '食物构成 · 谷物 36.0 / 蔬菜 30.0 / 蛋白 20.0 / 水果 0.0', 'foodCount': 1}
+FAIL S21.1 overview 食物构成 row lists all four labels with values matching foodTypes; 中央堆场 row matches s18 | {'stock': '', 'expectStock': '中央堆场 · 已入库 72 木材 / 85 食物 / 28 石料 / 30 木柴', 'comp': '食物构成 · 谷物 36.0 / 蔬菜 30.0 / 蛋白 20.0 / 水果 0.0', 'expectComp': '食物构成 · 谷物 36.0 / 蔬菜 30.0 / 蛋白 20.0 / 水果 0.0'}
+  fresh boot: {'foodTypes': {'grain': 35.973, 'vegetable': 30, 'protein': 20, 'fruit': 0}, 'food': 85.973}
+PASS S21.2 fresh boot has all four foodTypes keys, sum === food ≈ 86 | {'foodTypes': {'grain': 35.973, 'vegetable': 30, 'protein': 20, 'fruit': 0}, 'sum': 85.973, 'food': 85.973}
+  migrated save: {'food': 120, 'foodTypes': {'grain': 0, 'vegetable': 120, 'protein': 0, 'fruit': 0}}
+PASS S21.3 legacy save without foodTypes loads with four keys, all food in vegetable, sum === food | {'food': 120, 'foodTypes': {'grain': 0, 'vegetable': 120, 'protein': 0, 'fruit': 0}, 'sum': 120}
+  routing: {'spot': None, 'placed': None, 'built': None, 'worst': None}
+FAIL S21.4 gather hut summer delivery raises only vegetable (+3), autumn delivery raises only fruit (+3), sum===food throughout | {'summerOk': False, 'autumnOk': False, 'worst': None, 'food': None, 'foodTypes': None, 'foodCap': None}
+  winter consumption: {'pop': 5, 'before': {'grain': 10, 'vegetable': 40, 'protein': 20, 'fruit': 16}, 'after': {'grain': 10, 'vegetable': 39.82500000000002, 'protein': 20, 'fruit': 16}, 'food0': 86, 'food1': 85.82500000000002, 'del': 0, 'worst': 0}
+PASS S21.5 winter mixed stock fast(1) drains only vegetable (largest) by pop*1*0.035; other types unchanged, sum===food | {'pop': 5, 'expectedDrop': 0.17500000000000002, 'actualDrop': 0.17499999999998295, 'before': {'grain': 10, 'vegetable': 40, 'protein': 20, 'fruit': 16}, 'after': {'grain': 10, 'vegetable': 39.82500000000002, 'protein': 20, 'fruit': 16}, 'food0': 86, 'food1': 85.82500000000002, 'worst': 0}
+PASS S21.6 no page errors | ([], [])
+
+=== S22 hunter lodge: protein + leather, forest adjacency, stops when forest cleared ===
+  ui/placement: {'barText': '🏹 狩猎小屋 · 15木', 'row': '狩猎小屋15 木材 · 需靠近森林，不受季节影响地获得蛋白质与皮革放置', 'hasModeBtn': True, 'mode': 'hunter', 'noForestSpot': None, 'placeSpot': None, 'rejected': None, 'accepted': None}
+FAIL S22.1 buildbar button + build page row exist, click enters hunter mode, open ground rejected, forest spot accepted | {'barText': '🏹 狩猎小屋 · 15木', 'row': '狩猎小屋15 木材 · 需靠近森林，不受季节影响地获得蛋白质与皮革放置', 'hasModeBtn': True, 'mode': 'hunter', 'noForestSpot': None, 'placeSpot': None, 'rejected': None, 'accepted': None}
+FAIL s22 crashed | Error("Page.evaluate: TypeError: Cannot read properties of null (reading 'x')\n    at eval (eval at evaluate (:377:30), <anonymous>:7:53)\n    at UtilityScript.evaluate (<anonymous>:384:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)")
+
+=== S23 health & happiness: statGrid cards / low-mood label / persistence / legacy backfill ===
+  fresh boot: {'health': 85, 'happiness': 85, 'healthRounded': 85, 'happinessRounded': 85, 'ft': {'grain': 35.964, 'vegetable': 30, 'protein': 20, 'fruit': 0}} cards: [['5/5', '人口 / 住房容量'], ['11', '已完工建筑'], ['0', '施工中'], ['85', '当前食物库存 · 上限 270'], ['85', '健康 · 营养 75%'], ['85', '幸福 · 正常（工作间隔 6 秒）']]
+PASS S23.1 fresh boot overview statGrid shows 健康 85 (食物品类 3/4) and 幸福 85 (正常 工作间隔 6 秒) beside the original four cards | {'cards': [['5/5', '人口 / 住房容量'], ['11', '已完工建筑'], ['0', '施工中'], ['85', '当前食物库存 · 上限 270'], ['85', '健康 · 营养 75%'], ['85', '幸福 · 正常（工作间隔 6 秒）']], 'health': 85, 'happiness': 85, 'ft': {'grain': 35.964, 'vegetable': 30, 'protein': 20, 'fruit': 0}}
+  low state: {'happiness': 10, 'health': 85, 'healthRounded': 85, 'happinessRounded': 10} cards: [['5/5', '人口 / 住房容量'], ['11', '已完工建筑'], ['0', '施工中'], ['85', '当前食物库存 · 上限 270'], ['85', '健康 · 营养 75%'], ['10', '幸福 · 摸鱼中（工作间隔 9 秒）']]
+PASS S23.2 low-happiness state keeps happiness at 10 and overview shows 幸福 · 摸鱼中（工作间隔 9 秒） | {'low': {'happiness': 10, 'health': 85, 'healthRounded': 85, 'happinessRounded': 10}, 'happyCard': ['10', '幸福 · 摸鱼中（工作间隔 9 秒）'], 'healthCard': ['85', '健康 · 营养 75%'], 'cards': [['5/5', '人口 / 住房容量'], ['11', '已完工建筑'], ['0', '施工中'], ['85', '当前食物库存 · 上限 270'], ['85', '健康 · 营养 75%'], ['10', '幸福 · 摸鱼中（工作间隔 9 秒）']]}
+  reloaded: {'health': 57.800000000000026, 'happiness': 65, 'lastBreachAt': 777.5}
+FAIL S23.3 save + reload preserves resources.health / happiness / lastBreachAt | {'health': 57.800000000000026, 'happiness': 65, 'lastBreachAt': 777.5}
+  legacy backfill: {'health': 85, 'happiness': 83.39999999999998, 'lastBreachAt': 777.5} cards: [['5/5', '人口 / 住房容量'], ['11', '已完工建筑'], ['0', '施工中'], ['85', '当前食物库存 · 上限 270'], ['85', '健康 · 营养 75%'], ['83', '幸福 · 正常（工作间隔 6 秒）']]
+FAIL S23.4 legacy save missing health/happiness/lastBreachAt backfills 85 / 85 / -1e9 and renders 正常 cards | {'backfill': {'health': 85, 'happiness': 83.39999999999998, 'lastBreachAt': 777.5}, 'cards': [['5/5', '人口 / 住房容量'], ['11', '已完工建筑'], ['0', '施工中'], ['85', '当前食物库存 · 上限 270'], ['85', '健康 · 营养 75%'], ['83', '幸福 · 正常（工作间隔 6 秒）']]}
+PASS S23.5 no page errors
+
+=== S24 first-year slice: 当前目标/卡点 guide + 因果事件账本 ===
+  guide line: 当前目标 · 第1年 · 春季开局 · ✓ 备冬柴 30/6 · ○ 水磨磨粮 原粮 0.0 · ● 空余住房 5/5 · ✓ 工具够用 20/4
+  ledger line: 最近事件 · 暂无（入冬、断粮、断柴、减员、狼袭会自动记在这里） | statCards: 6
+PASS S24.1 fresh overview shows 「当前目标」 with 4 step chips, keeps 6 statCards, and shows 「最近事件 · 暂无…」 | {'goal': '当前目标 · 第1年 · 春季开局 · ✓ 备冬柴 30/6 · ○ 水磨磨粮 原粮 0.0 · ● 空余住房 5/5 · ✓ 工具够用 20/4', 'events': '最近事件 · 暂无（入冬、断粮、断柴、减员、狼袭会自动记在这里）', 'statCards': 6}
+  firewood blocker: {'title': '柴火不足', 'detail': '木柴 0，过冬约需 6（5 人每冬约 5.4）', 'mode': 'woodcutter', 'action': None, 'cta': '建劈柴场（15 木）'} | click -> {'mode': 'woodcutter', 'activePage': 'overview'}
+PASS S24.2 autumn + firewood 0 shows 「柴火不足」 blocker (woodcutter build mode / build page) and its button works | {'card': {'title': '柴火不足', 'detail': '木柴 0，过冬约需 6（5 人每冬约 5.4）', 'mode': 'woodcutter', 'action': None, 'cta': '建劈柴场（15 木）'}, 'click': {'mode': 'woodcutter', 'activePage': 'overview'}, 'hasWoodcutter': False}
+  grain blocker: {'title': '原粮积压', 'detail': '15.0 原粮没有水磨加工，口粮只能靠议事厅小批量手磨', 'mode': 'mill', 'action': None, 'cta': '建水磨（20 木 8 石）'} | working mills: 0
+PASS S24.3 raw grain >= 12 with no working mill shows 「原粮积压」 blocker pointing at mill build mode | {'card': {'title': '原粮积压', 'detail': '15.0 原粮没有水磨加工，口粮只能靠议事厅小批量手磨', 'mode': 'mill', 'action': None, 'cta': '建水磨（20 木 8 石）'}, 'mills': 0}
+  housing blocker: {'title': '住房已满', 'detail': '人口 5/5，口粮够、健康达标，但没有空床位，新居民不会来', 'mode': 'house', 'action': None, 'cta': '建民居（25 木）'} | pop/cap: {'pop': 5, 'cap': 5}
+PASS S24.4 pop == popCap with food >= 20 and health >= 50 shows 「住房已满」 blocker pointing at house build mode | {'card': {'title': '住房已满', 'detail': '人口 5/5，口粮够、健康达标，但没有空床位，新居民不会来', 'mode': 'house', 'action': None, 'cta': '建民居（25 木）'}, 'popCap': {'pop': 5, 'cap': 5}}
+  ledger types: ['winter_start', 'firewood_empty_winter', 'food_empty', 'health_critical', 'villager_left']
+  last event: {'id': 5, 't': 56.3, 'year': 1, 'season': 1, 'type': 'villager_left', 'cause': 'health_low', 'pop': 4, 'food': 0, 'firewood': 30, 'health': 2.9, 'happiness': 85, 'amount': 1} | pop: 5 -> 4
+PASS S24.5 ledger records winter_start < firewood_empty_winter < food_empty < health_critical < villager_left, pop - 1, full event shape | {'types': ['winter_start', 'firewood_empty_winter', 'food_empty', 'health_critical', 'villager_left'], 'last': {'id': 5, 't': 56.3, 'year': 1, 'season': 1, 'type': 'villager_left', 'cause': 'health_low', 'pop': 4, 'food': 0, 'firewood': 30, 'health': 2.9, 'happiness': 85, 'amount': 1}, 'popBefore': 5, 'popAfter': 4, 'afterWinter': ['winter_start', 'firewood_empty_winter']}
+  saved log: ['winter_start', 'firewood_empty_winter', 'food_empty', 'health_critical', 'villager_left'] | reloaded: ['winter_start', 'firewood_empty_winter', 'food_empty', 'health_critical', 'villager_left']
+PASS S24.6a save + reload preserves resources.eventLog (same event sequence, same last event) | {'saved': ['winter_start', 'firewood_empty_winter', 'food_empty', 'health_critical', 'villager_left'], 'reloaded': ['winter_start', 'firewood_empty_winter', 'food_empty', 'health_critical', 'villager_left'], 'savedLast': {'id': 5, 't': 56.3, 'year': 1, 'season': 1, 'type': 'villager_left', 'cause': 'health_low', 'pop': 4, 'food': 0, 'firewood': 30, 'health': 2.9, 'happiness': 85, 'amount': 1}, 'keptLast': {'id': 5, 't': 56.3, 'year': 1, 'season': 1, 'type': 'villager_left', 'cause': 'health_low', 'pop': 4, 'food': 0, 'firewood': 30, 'health': 2.9, 'happiness': 85, 'amount': 1}}
+  legacy backfill: {'isArr': True, 'n': 0} | line: 最近事件 · 暂无（入冬、断粮、断柴、减员、狼袭会自动记在这里）
+PASS S24.6b legacy save without resources.eventLog backfills [] and renders 「最近事件 · 暂无…」 | {'legacy': {'isArr': True, 'n': 0}, 'line': '最近事件 · 暂无（入冬、断粮、断柴、减员、狼袭会自动记在这里）'}
+PASS S24.7 no page errors
+
+SUMMARY: 93/121 passed; 28 failed

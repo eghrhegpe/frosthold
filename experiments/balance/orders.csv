@@ -1,0 +1,9 @@
+scene,shuffle,runs,distinct,starved,lost,foodInMin,foodInMax,missingMin,missingMax,emptyMin,emptyMax,firstFrostMin,firstFrostMax,foodMin,foodMax,shufflesMin,shufflesMax
+starter,natural,9,9,9,0,216,222,2.18,4.342,12.3,29.55,0,0,0,1.93875,0,0
+starter,villagers,24,24,24,0,216,222,1.27875,4.381,7.25,36.4,0,0,0,2.17125,1,1
+starter,buildings,24,5,21,0,214,224,0,4.824,0,37.6,0,0,0,1.75,1,1
+starter,groundLots,24,1,24,0,212,212,4.333,4.333,34.75,34.75,0,0,0,0,5,5
+build,natural,9,9,9,9,408,426,9.44685,10.7543,67.15,75.05,5,6,49.38,62.208,0,0
+build,villagers,24,24,19,13,408,432,0,10.48635,0,75.4,3,7,49.7904,69.804,1,1
+build,buildings,24,24,21,17,402,438,0,10.7829,0,76.6,2,7,49.56,72.4877,1,1
+build,groundLots,24,8,24,24,396,414,9.86405,9.86405,71.35,71.35,7,7,44.0136,62.0136,5,5

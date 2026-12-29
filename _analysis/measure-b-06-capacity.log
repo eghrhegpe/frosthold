@@ -1,0 +1,136 @@
+=== c1 地图容量 ===
+{
+ "gridTotal": 484,
+ "terrain": {
+  "grass": 342,
+  "forest": 63,
+  "rock": 30,
+  "water": 49,
+  "build": 22,
+  "road": 0
+ },
+ "houses": {
+  "allFootprint": 104,
+  "capAll": 317,
+  "usedTiles": 416,
+  "grassOnly": 58,
+  "capGrass": 179,
+  "usedTilesGrass": 232
+ },
+ "plots": {
+  "grassOnly": 318,
+  "posts": 64,
+  "regions": 1,
+  "largestRegion": 318,
+  "all": 401,
+  "postsAll": 81,
+  "regionsAll": 1,
+  "largestAll": 401
+ }
+}
+c2 pop=96 hidden=0 392ms/50step err=no
+c2 pop=125 hidden=29 642ms/50step err=no
+c2 pop=250 hidden=154 1929ms/50step err=no
+=== c2 实例压力 ===
+[
+ {
+  "target": 96,
+  "actual": 96,
+  "hidden": 0,
+  "rendered": 96,
+  "steps": 50,
+  "ms2_5s": 391.7,
+  "msPerStep": 7.834,
+  "noException": true,
+  "err": null
+ },
+ {
+  "target": 125,
+  "actual": 125,
+  "hidden": 29,
+  "rendered": 96,
+  "steps": 50,
+  "ms2_5s": 642,
+  "msPerStep": 12.839,
+  "noException": true,
+  "err": null
+ },
+ {
+  "target": 250,
+  "actual": 250,
+  "hidden": 154,
+  "rendered": 96,
+  "steps": 50,
+  "ms2_5s": 1929.3,
+  "msPerStep": 38.586,
+  "noException": true,
+  "err": null
+ }
+]
+===JSON===
+{
+ "capacity": {
+  "gridTotal": 484,
+  "terrain": {
+   "grass": 342,
+   "forest": 63,
+   "rock": 30,
+   "water": 49,
+   "build": 22,
+   "road": 0
+  },
+  "houses": {
+   "allFootprint": 104,
+   "capAll": 317,
+   "usedTiles": 416,
+   "grassOnly": 58,
+   "capGrass": 179,
+   "usedTilesGrass": 232
+  },
+  "plots": {
+   "grassOnly": 318,
+   "posts": 64,
+   "regions": 1,
+   "largestRegion": 318,
+   "all": 401,
+   "postsAll": 81,
+   "regionsAll": 1,
+   "largestAll": 401
+  }
+ },
+ "stress": [
+  {
+   "target": 96,
+   "actual": 96,
+   "hidden": 0,
+   "rendered": 96,
+   "steps": 50,
+   "ms2_5s": 391.7,
+   "msPerStep": 7.834,
+   "noException": true,
+   "err": null
+  },
+  {
+   "target": 125,
+   "actual": 125,
+   "hidden": 29,
+   "rendered": 96,
+   "steps": 50,
+   "ms2_5s": 642,
+   "msPerStep": 12.839,
+   "noException": true,
+   "err": null
+  },
+  {
+   "target": 250,
+   "actual": 250,
+   "hidden": 154,
+   "rendered": 96,
+   "steps": 50,
+   "ms2_5s": 1929.3,
+   "msPerStep": 38.586,
+   "noException": true,
+   "err": null
+  }
+ ]
+}

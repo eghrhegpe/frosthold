@@ -1,0 +1,1997 @@
+{
+  "generated_at": "2026-12-29T17:10:31",
+  "chunk_bytes": 8388608,
+  "files": [
+    {
+      "file": "C:\\Program Files (x86)\\Banished\\Windata\\data0.pkg",
+      "size_bytes": 132041495,
+      "size_mb": 125.92,
+      "path_occurrences": 3358,
+      "unique_paths": 662,
+      "ascii_runs": 1538528,
+      "top_dirs": {
+        "(root)": 262,
+        "audio": 102,
+        "tance": 88,
+        "template": 69,
+        "dialog": 50,
+        "build": 26,
+        "cursor": 12,
+        "s": 12,
+        "": 6,
+        "game": 6,
+        "terrain": 6,
+        "nce": 5,
+        "models": 4,
+        "post": 4,
+        "materialinstance": 3,
+        "environment": 2,
+        "ialinstance": 2,
+        "texture": 2,
+        "ce": 1
+      },
+      "extensions": {
+        "rsc": 360,
+        "png": 230,
+        "wav": 70,
+        "fbx": 1,
+        "sav": 1
+      },
+      "ext_occurrences": {
+        "rsc": 2895,
+        "png": 363,
+        "wav": 96,
+        "fbx": 3,
+        "sav": 1
+      },
+      "prefix_counts": {
+        "Template": 141,
+        "Models/Buildings": 50,
+        "Text": 0,
+        "Dialog": 57,
+        "Audio": 121,
+        "Texture": 5,
+        "Terrain": 28
+      },
+      "prefix_unique": {},
+      "sample_paths": [
+        "audio\\animal\\chicken.rsc",
+        "audio\\animal\\chicken0.wav",
+        "audio\\animal\\chicken1.wav",
+        "audio\\animal\\chicken2.wav",
+        "audio\\animal\\chicken3.wav",
+        "audio\\animal\\cow.rsc",
+        "audio\\animal\\cow0.wav",
+        "audio\\animal\\cow1.wav",
+        "audio\\animal\\cow2.wav",
+        "audio\\animal\\cow3.wav",
+        "audio\\animal\\sheep.rsc",
+        "audio\\animal\\sheep0.wav",
+        "audio\\animal\\sheep1.wav",
+        "audio\\animal\\sheep2.wav",
+        "audio\\animal\\sheep3.wav",
+        "audio\\effects\\crowd.wav",
+        "audio\\effects\\field.wav",
+        "audio\\effects\\forest.wav",
+        "audio\\effects\\wetland.wav",
+        "audio\\effects\\winter.wav",
+        "audio\\effects\\fire.wav",
+        "audio\\effects\\rain.wav",
+        "audio\\effects\\river.wav",
+        "audio\\effects\\tornado.wav",
+        "audio\\effects\\treefall.wav",
+        "audio\\effects\\wind.wav",
+        "audio\\music\\awesomer.wav",
+        "audio\\music\\awesomer.rsc",
+        "audio\\music\\blacksmith.wav",
+        "audio\\music\\blacksmith.rsc",
+        "audio\\music\\calmwaters.wav",
+        "audio\\music\\calmwaters.rsc",
+        "audio\\music\\cemetery.wav",
+        "audio\\music\\cemetery.rsc",
+        "audio\\music\\gatherers.wav",
+        "audio\\music\\gatherers.rsc",
+        "audio\\music\\icestorm.wav",
+        "audio\\music\\icestorm.rsc",
+        "audio\\music\\interlude.wav",
+        "audio\\music\\interlude.rsc",
+        "audio\\music\\zoom.wav",
+        "audio\\music\\menu.rsc",
+        "audio\\music\\merchant.wav",
+        "audio\\music\\merchant.rsc",
+        "audio\\music\\mountain.wav",
+        "audio\\music\\mountain.rsc",
+        "audio\\music\\outbreak.wav",
+        "audio\\music\\outbreak.rsc",
+        "audio\\music\\shiveringpines.rsc",
+        "audio\\music\\snowfall.wav",
+        "audio\\music\\snowfall.rsc",
+        "audio\\music\\tailor.wav",
+        "audio\\music\\tailor.rsc",
+        "audio\\music\\wheat.wav",
+        "audio\\music\\wheat.rsc",
+        "audio\\music\\zoom.rsc",
+        "audio\\tool\\anvileffect.rsc",
+        "audio\\tool\\anvil0.wav",
+        "audio\\tool\\anvil1.wav",
+        "audio\\tool\\anvil2.wav"
+      ],
+      "cjk_utf8_runs": 88,
+      "cjk_utf16_runs": 5115984,
+      "cjk_samples": [
+        {
+          "offset": 350326,
+          "text": "廨拿"
+        },
+        {
+          "offset": 355244,
+          "text": "䴎澋"
+        },
+        {
+          "offset": 602316,
+          "text": "驽痻"
+        },
+        {
+          "offset": 1024838,
+          "text": "英葿"
+        },
+        {
+          "offset": 1453619,
+          "text": "倡䆎"
+        },
+        {
+          "offset": 0,
+          "enc": "u16",
+          "text": "旘蟝"
+        },
+        {
+          "offset": 11,
+          "enc": "u16",
+          "text": "匀嬀"
+        },
+        {
+          "offset": 20,
+          "enc": "u16",
+          "text": "侪耀"
+        },
+        {
+          "offset": 29,
+          "enc": "u16",
+          "text": "蹔琍"
+        },
+        {
+          "offset": 52,
+          "enc": "u16",
+          "text": "耀畁楤屯湁浩污"
+        }
+      ],
+      "keyword_hits": {
+        "Woodcutter": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 41017676,
+              "context": "..`.....T..5..`.... ........ ......Topic.. ..Woodcutter...itle......s. =..Text..... ^vc ^mb . ..jr ^i3`6.C`F...f3 ..l ^c"
+            }
+          ]
+        },
+        "Gatherer": {
+          "ascii": 44,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 6665320,
+              "context": "..........`.....T&E... ... ......Audio\\Music\\Gatherers.wav.bW..o.... @.... .@.....3. ..Q._m@a..str....C@J.D@S.. ... .."
+            },
+            {
+              "offset": 29414197,
+              "context": "+@).5@.....+`1...@3@.@i@..3..+`3.......2.. ..GathererWork.. P.. ..+ ..# .@..(+..@..., ...B2 ...c87.. 9.' ... ..0 .@. P"
+            },
+            {
+              "offset": 41019969,
+              "context": "... ...D.... .@...G.?@... ...#...Audio\\Music\\Gatherers.rsc:r.esource )..7.\"..7.Mountain.'6.erchant..6.$..m.CalmWat...."
+            }
+          ]
+        },
+        "Forester": {
+          "ascii": 34,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29779156,
+              "context": "...`.....T..5..`.... ........ . ...Topic.. ..Forester...itle......s.. ..Text.r... ^vc ^mb . ..jr ^i3`4.F...f3 ..l ^c0 "
+            },
+            {
+              "offset": 41287923,
+              "context": ".. ...; .@... ..| ... ... ... ......Template\\ForesterLodge.rsc  ....`............Z.c......W.......T.L....... ...7 .@.."
+            },
+            {
+              "offset": 50706762,
+              "context": "...p.`.....T0..x. ... ..1...Models\\Buildings\\ForesterLod.ge.....fbx.M.L..... W..&.X..E.&I`n.01Mesh.rsc: r.ource..2@I.a"
+            }
+          ]
+        },
+        "Fisherman": {
+          "ascii": 39,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29128754,
+              "context": "ct&Y.ly@.. dC..tre .AM&..nt new (.ed%..g![@y.FishermansDocka.@.  . `... u@...#@.A..f 9@&.d@7..&@.d.G..d o .. r .&.... ."
+            },
+            {
+              "offset": 41204652,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Fisherman......Tip......Death.X.@.... A...Bd ....`........................"
+            },
+            {
+              "offset": 50150889,
+              "context": ".......@.....T0..x. .@..3...Models\\Buildings\\FishermansD.ock.....fbx._J5..... Y..D.@H N.G.(K`r.01Mesh.rsc:resource..2@K"
+            }
+          ]
+        },
+        "Hunter": {
+          "ascii": 39,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29789706,
+              "context": "..`.....T..5..`.... ........ ......Topic.. ..HunterLodge...itle.....ing Cabins.. ..Text.s... ^vc ^mb . ..jr ^i3`9@N "
+            },
+            {
+              "offset": 41205528,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Hunter......Tip......Death...@.....@...Bd ....`........................"
+            },
+            {
+              "offset": 55054608,
+              "context": "...w.`.....T0..x. ... ..-...Models\\Buildings\\HunterLodge.....fbx.F2...... S..T.T..A.\"E`f.01Mesh.rsc:resource..2@E.a "
+            }
+          ]
+        },
+        "Farmer": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29543295,
+              "context": "%@q@.@q.. m@...q@%@S..%@.@%@q..%BJ.ProfessionFarmer`|.. q.. ... .@. |..@.B..Sunke..B...=!<AD.A ...@$ . .a.Bz../.H`)@"
+            },
+            {
+              "offset": 41204478,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Farmer......Tip......Death.,.@.....A ..Bd ....`........................"
+            }
+          ]
+        },
+        "Blacksmith": {
+          "ascii": 15,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 3085784,
+              "context": "..........`.....T&E... ... ......Audio\\Music\\Blacksmith.wav.:..Li.... A..B.B.....4.!..S._m@d..str...7C K.... ...@. ....."
+            },
+            {
+              "offset": 29316946,
+              "context": "..`.....T..5..`.... ........ ......Topic.. ..Blacksmith...itle......s.. ..Text..... ^vc ^mb . ..jr ^i3`6..J...f3 ..l ^c0"
+            },
+            {
+              "offset": 41020176,
+              "context": ".i. ..i.Tailo..4..k.Ceme!..y..k....k.Whea.'%.Blacksmith..l....Snowfall..6..`........,....K...K.._J..-....S..!...jQ...;.."
+            }
+          ]
+        },
+        "Tailor": {
+          "ascii": 52,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 18514188,
+              "context": "...........`.....T&E..@... ......Audio\\Music\\Tailor.wav....}..... =...@/@.....0....K._m@X..str...pC@D.,@M.. ... ..`."
+            },
+            {
+              "offset": 29519433,
+              "context": "....+`1...@3@...3..+`3...@2@...2@..ProfessionTailor`.BT.. .A.@......@.......!^.. .A... .A.@....`1...@+@3.. ,..3...`3"
+            },
+            {
+              "offset": 41002183,
+              "context": "..`.....T..5..`.... ...J.... ......Topic. ...Tailor...itle......s..@..ext..... ^vc ^mb . ..jr ^i3`2.B...f3 ..l ^c0 ^"
+            }
+          ]
+        },
+        "Miner": {
+          "ascii": 10,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29448502,
+              "context": "@)@.Aa@.....+`1...@3@...3..+`3...@2@...2..!^.MinerWork.. ... ..+ ..& .@..(+..@...) ...B. ...c87.. 6.* ... .@.@. M.."
+            },
+            {
+              "offset": 41205876,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Miner......Tip......Death.@.@. ..@...Ad ....`........................."
+            },
+            {
+              "offset": 109543525,
+              "context": ". ... t`u.O@. ...  -.9.\\SpriteSheet`T..y.. #.Miner`P@... :@... . U`. Y ..............L......@..`.....T.....#..@...."
+            }
+          ]
+        },
+        "Quarry": {
+          "ascii": 38,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 28289396,
+              "context": "..#..`..\".@`E~..``.IronMin..... ..Zf2@ZF2....Quarry.......VF. Vf...>.\"/`..Gat#<=..hel#.....'..aG.@aG.....Tail......."
+            },
+            {
+              "offset": 41007662,
+              "context": "n....M ..U`.@...Q\".@.. dig`..... .. groun..<.Quarry.T......X.q.& ZB$c ..S . ....`............Y...........`.....T..5."
+            },
+            {
+              "offset": 59200851,
+              "context": "source.. =.. ;.diffuse..D ..Models\\Buildings\\Quarry\\M.`.Instance...Texture..X.. G.s ....( ..Terrain\\..@...5@...`...."
+            }
+          ]
+        },
+        "Stone": {
+          "ascii": 278,
+          "utf16le": 2,
+          "samples": [
+            {
+              "offset": 28275195,
+              "context": "ith.png.........&..4.uilder`1....1.-..1.tfromStone`8....`j.'..8.Educated`2....2.*..2.stablish.5....5....Exports`g.%"
+            },
+            {
+              "offset": 40999407,
+              "context": "...`.....T..5..`.... ........ . ...Topic.. ..StoneHouse...itle..... `..s.. ..Text.J... ^vc ^mb . ..jr ^i3`7..K...f3"
+            },
+            {
+              "offset": 46795319,
+              "context": ".Models\\Buildings\\Ceme S.y\\M.Z.Instance\\GraveStonesTexture.._@...`.............j...j...e......WN.V.....uV..@.....T."
+            }
+          ]
+        },
+        "Iron": {
+          "ascii": 97,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 28289370,
+              "context": "...VD.@VD...`.+.M..Po ......#..`..\".@`E~..``.IronMin..... ..Zf2@ZF2....Quarry.......VF. Vf...>.\"/`..Gat#<=..hel#.."
+            },
+            {
+              "offset": 40998222,
+              "context": "tal amC.@F#k.r .#<....one..G`......I P.n!....Iron..I@...H....i 9..F.Firewood..J....N.~....f.B..S.Coal..O@...K.c :."
+            },
+            {
+              "offset": 55810595,
+              "context": ".......@.....T0..x. .@..'...Models\\Buildings\\IronMine.....fbx.Py...... M..|.N..;..?`Z.01Mesh.rsc:resource..2@?.ate"
+            }
+          ]
+        },
+        "Coal": {
+          "ascii": 31,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 28293258,
+              "context": ".L`...Np% Np%..>. D.Ir!;.. ...M@...Lp. Lp..L.Coal..L@...Lo. Lo...jI.Fi;1.oodA........To. To...U....@...Lj. Lj...c."
+            },
+            {
+              "offset": 40998274,
+              "context": "@...H....i 9..F.Firewood..J....N.~....f.B..S.Coal..O@...K.c :..GE...G@...u....tF...I.P!..to..K.F .....f )..I.Herb."
+            },
+            {
+              "offset": 87938286,
+              "context": "5.. 3.diffus ..; ..Models\\R.$.s\\M.Q.Instance\\CoalTexture..O@...`..............Y......M..`.....T..... ... ..-...Mod"
+            }
+          ]
+        },
+        "Tools": {
+          "ascii": 10,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29104231,
+              "context": "..X.Iron % '@..#..X.Fire...`/....Coal`.`+....Tools ....0..X.F..@...X.Herbs`(`,.\"....Clothe..A.....Alcohol`.....Text"
+            },
+            {
+              "offset": 40997390,
+              "context": "ar...itle...... @... ..Text.^... ^f3 ^vc ^dUITools ^i0A.rrowRight`...T. ^s ..@I ;.1 ^n The s`w. b ..shows t ..name "
+            }
+          ]
+        },
+        "Wood": {
+          "ascii": 325,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29097671,
+              "context": "ip`..resource..#..A.ringTable`$.game.\\.s.. &.Wood @... . ...W ....@.... &.2....image@@... ..#.number`$ a ........."
+            },
+            {
+              "offset": 40999623,
+              "context": "@.. h@.. works exactly the sa 4.wa@..at a ^abWood@. . ..9.^ae does. T 4.L.provides`G.occupants with Q.rm ..and she"
+            },
+            {
+              "offset": 44655616,
+              "context": "....qV.`.....T..... ... ..=...Models\\Bridges\\Wood...\\MaterialInstance....1AO.png.M........ H.Texture\\AO....rsc..c."
+            }
+          ]
+        },
+        "Firewood": {
+          "ascii": 28,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29093142,
+              "context": "ip`..resource..#..A.ringTable`$.game.\\.s.. &.Firewood D... . ..._ ....@...Q....image@D.W D...$ R.^....number..( i ...."
+            },
+            {
+              "offset": 40998245,
+              "context": "ne..G`......I P.n!....Iron..I@...H....i 9..F.Firewood..J....N.~....f.B..S.Coal..O@...K.c :..GE...G@...u....tF...I.P!.."
+            },
+            {
+              "offset": 87983648,
+              "context": "5.. 3.diffus ..? ..Models\\R.$.s\\M.Q.Instance\\FirewoodTexture..S@...`............0.a......U..`.....T..... ... ..1...Mod"
+            }
+          ]
+        },
+        "Ale": {
+          "ascii": 22,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 17163516,
+              "context": ",..P..%..)A$+zu..... .=.7........7......KZBO.Ale} T....$6$k....`.@...6.H..J..'..........P...[.\"B...Ya...y.......="
+            },
+            {
+              "offset": 29098001,
+              "context": "@...  ..Dialog\\SpriteSheet.rsc:resource... #.AleSmall`P@. H .............................T.N...... ...3..... .@.@"
+            },
+            {
+              "offset": 83120463,
+              "context": "@.F@J@... ..alemesh..5 .....MaterialInstance\\AleAO.rsc:r..`.@Q..3..A..?... . .... ............@.@. ..>@. ..?!C..."
+            }
+          ]
+        },
+        "Fish": {
+          "ascii": 84,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 28289169,
+              "context": " .;.@dI~`>.Hun..b..9..#..`.@. X `.@. ...k.``.Fisherm)..Dock........&..f..@^ f...`fGh`f@L.Mak8...f..!..\\j. \\j...h.."
+            },
+            {
+              "offset": 41204652,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Fisherman......Tip......Death.X.@.... A...Bd ....`..................."
+            },
+            {
+              "offset": 50150889,
+              "context": ".......@.....T0..x. .@..3...Models\\Buildings\\FishermansD.ock.....fbx._J5..... Y..D.@H N.G.(K`r.01Mesh.rsc:resource"
+            }
+          ]
+        },
+        "Herbs": {
+          "ascii": 23,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29094155,
+              "context": "ip`..resource..#..A.ringTable`$.game.\\.s.. &.Herbs A... . ...Y ....@...  '.3....image`A...!..$.number.% c ........."
+            },
+            {
+              "offset": 79625265,
+              "context": ".....T./...4... ..'...Models\\NaturalResource\\Herbs....fbx...R..... M..o N.&> h.?..... .`... . . ..pB@R..@.F. ..blue"
+            }
+          ]
+        },
+        "Coat": {
+          "ascii": 29,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29098292,
+              "context": "..Dialog\\SpriteSheet.rsc:resource... #.WinterCoatSmall`W@. O .............................T.N...... ...3..... .@.@"
+            },
+            {
+              "offset": 41001551,
+              "context": ".food,@..Herb....h ..s`..Tool....t ....WinterCoat....clothing`6.Leat D....l..., and@m.W I....w ... ^p If ..^abMark"
+            },
+            {
+              "offset": 87968187,
+              "context": "... ..-...Models\\Resources\\MaterialIns.tance\\CoatAO.png.Q....... O..Texture\\AO....rsc..c..@! u.... c ..@..@.@v.. ."
+            }
+          ]
+        },
+        "Clothing": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 22074974,
+              "context": "`%`).'..)@V.Profession...`3.\"..3 ...`...%....Clothing.`ApA.....1`.`,..^.Educated.^@-@....av.2 ..?..-A!.Tool.[@.Bm..+@-"
+            },
+            {
+              "offset": 29110908,
+              "context": "c........t.......T..5...... ...T .@... ......Clothing0.. ..Ragged....1.. ..Fair....2`..Excellent..`............t......"
+            }
+          ]
+        },
+        "Leather": {
+          "ascii": 24,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29101123,
+              "context": "@...  ..Dialog\\SpriteSheet.rsc:resource... #.LeatherSmall`T@. L .............................T.N...... ...3..... .@.@"
+            },
+            {
+              "offset": 41311615,
+              "context": ". . ...9@. ... ..d ..$...Template\\RawM ..rialLeatherCoat.rsc ) ( C .............................T.M.[..... .... .@..."
+            },
+            {
+              "offset": 88044440,
+              "context": "5.. 3.diffus ..> ..Models\\R.$.s\\M.Q.Instance\\LeatherTexture..R@...`.............._......S..`.....T..... ... ..0...Mod"
+            }
+          ]
+        },
+        "Wool": {
+          "ascii": 16,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 41003161,
+              "context": "#.$..^c1 HC.@..sD..requi .\"_.0.,.l.=B.C] \\.U.Wool@<.%.R@...R@..).w 7..L.in#...N.arm.N .....b\"....B. ...p .@sc.\"N ."
+            },
+            {
+              "offset": 88233183,
+              "context": "5.. 3.diffus ..; ..Models\\R.$.s\\M.Q.Instance\\WoolTexture..O@...`..............Y......M..`.....T..... ... ..-...Mod"
+            },
+            {
+              "offset": 109548774,
+              "context": "T,..R..... ...7 .@...&...Template\\RawM ..rialWool.rsc:resource 0.@@. ...`............h................T?........ ."
+            }
+          ]
+        },
+        "School": {
+          "ascii": 35,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 22066712,
+              "context": ".....@E...@O..) 4...Attendance`..textCapacitySchool. . .............................T[.t..... ...3......*@...@......"
+            },
+            {
+              "offset": 29114340,
+              "context": "%7..G. CliD..o..b].cy(.!.&|.gh ..e`?\"X..`....School@wH.......e$.!~....s`1.... .#4.fess .....0 .@..tG....@. {B.e.!..:"
+            },
+            {
+              "offset": 60889077,
+              "context": "source.. N.. A.diffuse..N ..Models\\Buildings\\SchoolHo !.\\M.k.Instance....Texture..b.. Q.d`...., ...]....;.. /.s ...."
+            }
+          ]
+        },
+        "Hospital": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29329440,
+              "context": ".(#`\"..SE0#..G...P...&.g....`j.Sch C. ..._`..Hospital!......B....@.....Chap!v......eme$].y ..F.......F\".&. .#..d...*.."
+            }
+          ]
+        },
+        "Market": {
+          "ascii": 39,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29129156,
+              "context": "@.f..h@+...@c.%..c%..or...show c(..u'..ata...Marketho..@\\..@jH..m.#...@e.P..e.F.a#..c!7.z\".$I...=\"{. colC.!UE.b....f"
+            },
+            {
+              "offset": 40997652,
+              "context": " z e!+.n .`.@..ns,^ae. .ckPil@. .. p ...@. A.Market m`..s.`6.p ^jAf.Dialog.E b ..lAD.If <.y@<.Citizen c...s@=.h .. a"
+            },
+            {
+              "offset": 56888063,
+              "context": "....'..@.....T0..x. .@..#...Models\\Buildings\\Market....fbx..D...... I..2.J..7..;`R.01Mesh.rsc:resource..2@;.aterial\\"
+            }
+          ]
+        },
+        "Chapel": {
+          "ascii": 37,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 22066188,
+              "context": ".....@E...@O..) 4...Attendance`..textCapacityChapel. . ..............n......b..`.....T&2@.....@......Dialog\\SharedEl"
+            },
+            {
+              "offset": 28277139,
+              "context": "..6..O..6.Shee....B.`...I.T...Al/4h.a......4.ChapelW.|....4.....iDd.FieldHarTs`o..I.`......:.Selec.9.S..9.....9....."
+            },
+            {
+              "offset": 41328819,
+              "context": ".... ..Game\\T B.bar`*.services... ..Template\\Chapel`!..L.'@D... ... O..`.............................Tr........ ...."
+            }
+          ]
+        },
+        "Well": {
+          "ascii": 34,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29127616,
+              "context": ". ...b.... ......Citizen..... ..Nomad..... ..Well...@=@..Lwr`..w@....Tip.& 2.Provides water for putting out f.ires"
+            },
+            {
+              "offset": 41009041,
+              "context": "D H.happiness and efficiency of@G.r H.wn. ^p Wells can be`Q.t .. help put o ..fir ..quickly, sch ..Y.hospita .@{.i"
+            },
+            {
+              "offset": 70513805,
+              "context": "source.. N.. A.diffuse..@ ..Models\\Buildings\\Well\\M.d.Instance`..Texture..T.. C.d`t..., ...O....;.. /.s ....( ..Te"
+            }
+          ]
+        },
+        "Farm": {
+          "ascii": 13,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 28275275,
+              "context": "*..2.stablish.5....5....Exports`g.%r.`..%..g.Farm...l..0....Firefight.5..\\...f.oodi.2....0....Go!..nG!5`..:G.`e..."
+            },
+            {
+              "offset": 41204478,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Farmer......Tip......Death.,.@.....A ..Bd ....`......................"
+            }
+          ]
+        },
+        "Orchard": {
+          "ascii": 33,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 22229628,
+              "context": "............ . ...... . =..&..@Q... ..Dialog\\Orchard.rsc:yield. 0 .............................T[.t..... ...3......*@"
+            },
+            {
+              "offset": 29743827,
+              "context": ".5@.....+`1...@3@.@i@..3..+`3.......2..`..ildOrchard`.@.@0@.@.......`............1.W......K..`.....T..k..`.... ...+.."
+            },
+            {
+              "offset": 41214926,
+              "context": "....X.Highl ..t@[.:resource...... -.Template\\Orchard@%@K...`.............................T.M.[. ... ..!...Game\\Scenar"
+            }
+          ]
+        },
+        "Pasture": {
+          "ascii": 41,
+          "utf16le": 1,
+          "samples": [
+            {
+              "offset": 22230331,
+              "context": "...... ... .... . =..- .@...@.`.... ..Dialog\\Pasture.rsc:slider. 7 ............ ...........`.....TV.{l....@......Dial"
+            },
+            {
+              "offset": 29129857,
+              "context": ".K... ))?.raw\")#.,....Ir.,!I.nl..n,.D.....@..Pasture...@...@.@&.p.&...@..) ...../D.L. . .a..az\".F..DirtRo0.B.@.. `.D."
+            },
+            {
+              "offset": 41215121,
+              "context": "....X.Highl ..t@[.:resource...... -.Template\\Pasture@%@K...`............Z.c......W.......T.L....... ...7 .@..] ... .."
+            }
+          ]
+        },
+        "Hunting": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 41240326,
+              "context": "produce food ..r the citizens of you ..own...Hunting, fish`..and ga 3.r .. can be used 2. harvest V@[.rom`\\.environme"
+            }
+          ]
+        },
+        "Gather": {
+          "ascii": 51,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 6665320,
+              "context": "..........`.....T&E... ... ......Audio\\Music\\Gatherers.wav.bW..o.... @.... .@.....3. ..Q._m@a..str....C@J.D@S.. ... "
+            },
+            {
+              "offset": 22230215,
+              "context": "..#  .Dialog\\StringTable`$.game...s.. &.CountGathered \\.. .@. ... w ............g................T...5.... ...3....."
+            },
+            {
+              "offset": 29204641,
+              "context": ".. s..Dialog\\StringTable`$.game...s.. &.CountGathered `.. .@. ... w`x.Q@. ...  0.<.\\SpriteSheet`W..|.. #.Profession0"
+            }
+          ]
+        },
+        "Trading Post": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29120082,
+              "context": ". ......Type0.. ..Items in Storage....1......Trading Posts..$.2....$.Homes..`............\\.#.........`.....T..5..`.... ..."
+            }
+          ]
+        },
+        "Happiness": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 29154864,
+              "context": "ll`E.resource..#  .m.tringT@U`$.game...s.. &.Happiness X.. .@. ... s .............................T[.t..... ...i..... ."
+            }
+          ]
+        },
+        "Student": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 22067210,
+              "context": "ource..#  .Dialog\\StringTable`$.game...s.. &.StudentCount [.. .@... . v ..............0......$..`.....T.d....... ...."
+            },
+            {
+              "offset": 41206812,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Student@e.. .@.`...?@..d@...`.............................TI.s...... ..."
+            },
+            {
+              "offset": 131971404,
+              "context": ".+.Job.*.. *.. &.$ ...*.Location./..../.#../.Student...S.....Year`.....*. ..Y.overviewTab`+.. +.. '.. .....padNone`'."
+            }
+          ]
+        },
+        "Teacher": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 41207142,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Teacher......Tip......Death...@....HB...Bd ....`........................"
+            }
+          ]
+        },
+        "Doctor": {
+          "ascii": 36,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 22066450,
+              "context": ".....@E...@O..) 4...Attendance`..textCapacityDoctor. . ..............n......b..`.....T&2@.....@......Dialog\\SharedEl"
+            },
+            {
+              "offset": 29110463,
+              "context": "..U.c......Heal ... &.visi`..the herbalis....Doctor....,.d`....Ga >.ra... '.g`.@..f!...\".uel..\" ..\"...Too.\"...a!J.o "
+            },
+            {
+              "offset": 41204304,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Doctor......Tip......Death.l. ......A ..Bd@...`........................"
+            }
+          ]
+        },
+        "Yao": {
+          "ascii": 6,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 28789854,
+              "context": "?;H?=:9:86&....p..:@G=OUb.]bp.8>F[..u.!..QYh&Yao.EJS.,/5.W3..cjz.Z^k.O8/.QWe.9?K.!...fjs.z~.... .....vy..d1..DK]."
+            },
+            {
+              "offset": 39409485,
+              "context": ".78..@U\\.AKZ.7)g.AK\\.L?..bjx.\\`+[.T^)..K?..h.Yao.D$o.fn3..DR.FO_.V`o,S.;.#)..!-7<..7..$.9..=.M,[.P(?.9$..A +.#1P."
+            },
+            {
+              "offset": 48593341,
+              "context": "UZ. .....6j.....@...:....C....~i\\..a....]o...Yao~........<........la..Q\\fjov}...6... ........ b....^^ZZad..@.3@A2"
+            }
+          ]
+        }
+      },
+      "ext_token_count": {
+        "rsc": 4159,
+        "png": 436,
+        "wav": 96,
+        "fbx": 653,
+        "sav": 1,
+        "fx": 4
+      },
+      "prefix_unique_names": {
+        "Template": [
+          "animalshelter",
+          "cemetery",
+          "cemeteryg",
+          "chapel",
+          "chapela",
+          "citizen",
+          "clear",
+          "clearbuild",
+          "clearbuildings",
+          "clearcancel",
+          "cleariron",
+          "clearprio",
+          "clearpriority",
+          "clearr",
+          "clearresources",
+          "clearroad",
+          "clearston",
+          "clearstone",
+          "cleartre",
+          "cleartree",
+          "cropfield",
+          "cuttery",
+          "cutteryard",
+          "dirtroad",
+          "doctorhous",
+          "doctorhouse",
+          "fishermansdoca",
+          "fishermansdock",
+          "fo",
+          "foresterlodge",
+          "gatherer",
+          "gatherershelter",
+          "gatherersheltera",
+          "herbalis",
+          "herbalist",
+          "herbalista",
+          "hostel",
+          "hunterlodg",
+          "hunterlodge",
+          "ironmin",
+          "ironmine",
+          "livestockchicken",
+          "livestockcow",
+          "livestocksheep",
+          "mark",
+          "market",
+          "marketa",
+          "naturalresourceapp",
+          "naturalresourcebea",
+          "naturalresourceblu",
+          "naturalresourcecab",
+          "naturalresourceche",
+          "naturalresourcecor",
+          "naturalresourceher",
+          "naturalresourcemus",
+          "naturalresourceoni",
+          "naturalresourceore",
+          "naturalresourcepea",
+          "naturalresourcepec",
+          "naturalresourcepep",
+          "naturalresourceplu",
+          "naturalresourcepot",
+          "naturalresourcepum",
+          "naturalresourceroc",
+          "naturalresourceroo",
+          "naturalresourcesqu",
+          "naturalresourcetre",
+          "naturalresourcetree",
+          "naturalresourcewal",
+          "naturalresourcewhe",
+          "nomad",
+          "orch",
+          "orchard",
+          "pastur",
+          "pasture",
+          "popu",
+          "quarry",
+          "quarrya",
+          "rawm",
+          "sch",
+          "schoolhouse",
+          "stonefencecorner",
+          "stonefenceend",
+          "stonefenceg",
+          "stonefencestraight",
+          "stonehouse",
+          "stoneroad",
+          "storagebarn",
+          "storagecart",
+          "storageyard",
+          "tailor",
+          "tailora",
+          "tavern",
+          "taverna",
+          "tombstone",
+          "toolmaker",
+          "tornado",
+          "townhall",
+          "trad",
+          "traderboat",
+          "tradingpos",
+          "tradingpost",
+          "tunnel",
+          "tunnel1",
+          "tunnel2",
+          "tunnel4",
+          "tunnel8",
+          "tunnelstart",
+          "utility",
+          "utilitycaptur",
+          "utilitycapture",
+          "utilitydebug",
+          "utilityeventlog",
+          "utilityhelp",
+          "utilitylimits",
+          "utilitylimits_l",
+          "utilitymap",
+          "utilitynois",
+          "utilitynoise",
+          "utilitypath",
+          "utilityprofessions",
+          "utilitystatus",
+          "utilitystatusbar",
+          "utilitytutorial",
+          "well",
+          "wildanimaldeer",
+          "woodbridg",
+          "woodbridge",
+          "woodbridge1",
+          "woodbridge2",
+          "woodbridge4",
+          "woodbridge8",
+          "woodbridgestart",
+          "woodfencecorner",
+          "woodfenceend",
+          "woodfenceg",
+          "woodfencestraight",
+          "woodfencestraightl",
+          "woodh",
+          "woodhous",
+          "woodhouse"
+        ],
+        "Models/Buildings": [
+          "animalshel",
+          "animalshelt",
+          "ceme",
+          "cemetery",
+          "chapel",
+          "cut",
+          "cutteryard",
+          "damage",
+          "doctorho",
+          "doctorhous",
+          "doctorhouse",
+          "fishermans",
+          "fishermansd",
+          "fishermansdo",
+          "fishermansdock",
+          "fo",
+          "foresterlo",
+          "foresterlod",
+          "gatherersh",
+          "gatherershe",
+          "gatherershel",
+          "gatherershelter",
+          "herbalist",
+          "ho",
+          "hostel",
+          "hun",
+          "hunterlodg",
+          "hunterlodge",
+          "ironmine",
+          "market",
+          "quar",
+          "quarry",
+          "schoolho",
+          "schoolhous",
+          "schoolhouse",
+          "stoneho",
+          "stonehouse",
+          "stor",
+          "storagebar",
+          "storagebarn",
+          "storagecar",
+          "storagecart",
+          "tailor",
+          "tavern",
+          "toolmaker",
+          "townhall",
+          "tra",
+          "well",
+          "woodho",
+          "woodhouse"
+        ],
+        "Text": [],
+        "Dialog": [
+          "achievement",
+          "autosave",
+          "build",
+          "building",
+          "capture",
+          "citizen",
+          "consumeproduce",
+          "createbar",
+          "crop",
+          "destroy",
+          "eventlog",
+          "eventnotify",
+          "eventpopup",
+          "follow",
+          "goal",
+          "help",
+          "imagestatus",
+          "imagestatusheart",
+          "immigration",
+          "loading",
+          "loadingspritesheet",
+          "mainmenu",
+          "mapparams",
+          "messagebox",
+          "mod",
+          "mod_tab",
+          "moddetails",
+          "modupdate",
+          "newgame",
+          "options",
+          "orchard",
+          "pasture",
+          "production",
+          "profession",
+          "residence",
+          "saveload",
+          "scenario",
+          "sharedelements",
+          "shiningrock",
+          "sprite",
+          "spritesheet",
+          "spritesheetline",
+          "standard",
+          "statusbar",
+          "storage",
+          "stringtabl",
+          "stringtable",
+          "toolbar",
+          "tooltip",
+          "tooltiphotkey",
+          "tooltiptitledesc",
+          "tooltipupgrade",
+          "townhall",
+          "trade",
+          "tutor",
+          "uikeywasd",
+          "work"
+        ],
+        "Audio": [
+          "animal\\chicken.rsc",
+          "animal\\chicken0.wav",
+          "animal\\chicken1.wav",
+          "animal\\chicken2.wav",
+          "animal\\chicken3.wav",
+          "animal\\chicken_event.crs",
+          "animal\\cow.rsc",
+          "animal\\cow0.wav",
+          "animal\\cow1.wav",
+          "animal\\cow2.wav",
+          "animal\\cow3.wav",
+          "animal\\sheep.rsc",
+          "animal\\sheep0.wav",
+          "animal\\sheep1.wav",
+          "animal\\sheep2.wav",
+          "animal\\sheep3.wav",
+          "eff0h",
+          "effects",
+          "effects\\crowd",
+          "effects\\crowd.wav",
+          "effects\\environment",
+          "effects\\environment.r",
+          "effects\\field.wav",
+          "effects\\fire",
+          "effects\\fire.wav",
+          "effects\\forest.wav",
+          "effects\\r",
+          "effects\\rain",
+          "effects\\rain.wav",
+          "effects\\river",
+          "effects\\river.wav",
+          "effects\\tornado",
+          "effects\\tornado.wav",
+          "effects\\treefall",
+          "effects\\treefall.wav",
+          "effects\\wetland.wav",
+          "effects\\wind",
+          "effects\\wind.wav",
+          "effects\\winter.wav",
+          "music\\",
+          "music\\awesomer.rsc",
+          "music\\awesomer.wav",
+          "music\\blacksmith.rsc",
+          "music\\blacksmith.wav",
+          "music\\calmwaters.rsc",
+          "music\\calmwaters.wav",
+          "music\\cemetery.rsc",
+          "music\\cemetery.wav",
+          "music\\gatherers.rsc",
+          "music\\gatherers.wav",
+          "music\\icestorm.rsc",
+          "music\\icestorm.wav",
+          "music\\interlude.rsc",
+          "music\\interlude.wav",
+          "music\\menu.rsc",
+          "music\\merchant.rsc",
+          "music\\merchant.wav",
+          "music\\mountain.rsc",
+          "music\\mountain.wav",
+          "music\\outbreak.rsc",
+          "music\\outbreak.wav",
+          "music\\shiveringpines.rsc",
+          "music\\shiveringpines.w",
+          "music\\snowfall.rsc",
+          "music\\snowfall.wav",
+          "music\\tailor.rsc",
+          "music\\tailor.wav",
+          "music\\wheat.rsc",
+          "music\\wheat.wav",
+          "music\\zoom.rsc",
+          "music\\zoom.wav",
+          "tool\\",
+          "tool\\anvil0.wav",
+          "tool\\anvil1.wav",
+          "tool\\anvil2.wav",
+          "tool\\anvil3.wav",
+          "tool\\anvileffect.rsc",
+          "tool\\axechop0.wav",
+          "tool\\axechop1.wav",
+          "tool\\axechop2.wav",
+          "tool\\axechop3.wav",
+          "tool\\axechopeffect.rs",
+          "tool\\hammer0.wav",
+          "tool\\hammer1.wav",
+          "tool\\hammer2.wav",
+          "tool\\hammer3.wav",
+          "tool\\hammereffect.rsc",
+          "tool\\hoe0.wav",
+          "tool\\hoe1.wav",
+          "tool\\hoe2.wav",
+          "tool\\hoe3.wav",
+          "tool\\hoeeffect",
+          "tool\\hoeeffect.rsc",
+          "tool\\pickaxe0.wav",
+          "tool\\pickaxe1.wav",
+          "tool\\pickaxe2.wav",
+          "tool\\pickaxe3.wav",
+          "tool\\pickaxeeffect.rs",
+          "tool\\saw0.wav",
+          "tool\\saw1.wav",
+          "tool\\saw2.wav",
+          "tool\\saw3.wav",
+          "tool\\saweffect.rsc",
+          "ui\\alert.rsc",
+          "ui\\alert.wav",
+          "ui\\begindrag.rsc",
+          "ui\\begindrag.wav",
+          "ui\\buttondown.rsc",
+          "ui\\buttondown.wav",
+          "ui\\buttonup.rsc",
+          "ui\\buttonup.wav",
+          "ui\\enddrag.rsc",
+          "ui\\enddrag.wav",
+          "ui\\placementerror.rsc",
+          "ui\\placementerror.wav",
+          "ui\\placementmove.rsc",
+          "ui\\placementmove.wav",
+          "ui\\placementthunk.rsc",
+          "ui\\placementthunk.wav",
+          "ui\\warning.rsc",
+          "ui\\warning.wav"
+        ],
+        "Texture": [
+          "ao",
+          "decaltexture.rsc",
+          "modeltexture.rsc",
+          "normalmap",
+          "ui"
+        ],
+        "Terrain": [
+          "lakewater.png",
+          "riverreflect.png",
+          "riverwater.png",
+          "roadtiles.png",
+          "selection",
+          "selection.png",
+          "tileddecals\\buildin",
+          "tileddecals\\building",
+          "tileddecals\\buildingfoot",
+          "tileddecals\\clearare",
+          "tileddecals\\clearareamat",
+          "tileddecals\\cropfie",
+          "tileddecals\\cropfiel",
+          "tileddecals\\damage.p",
+          "tileddecals\\dirtroa",
+          "tileddecals\\dirtroad.png",
+          "tileddecals\\orchard",
+          "tileddecals\\pasture",
+          "tileddecals\\pasturemater",
+          "tileddecals\\selecta",
+          "tileddecals\\selectar",
+          "tileddecals\\stonero",
+          "tileddecals\\stoneroa",
+          "tileddecals\\storage",
+          "tileddecals\\storagey",
+          "tileddecals\\tunnelm",
+          "valleys",
+          "valleys.rsc"
+        ]
+      }
+    },
+    {
+      "file": "C:\\Program Files (x86)\\Banished\\Windata\\data1.pkg",
+      "size_bytes": 40208770,
+      "size_mb": 38.35,
+      "path_occurrences": 784,
+      "unique_paths": 74,
+      "ascii_runs": 298856,
+      "top_dirs": {
+        "template": 31,
+        "(root)": 28,
+        "dialog": 10,
+        "build": 2,
+        "game": 1,
+        "material": 1,
+        "terrain": 1
+      },
+      "extensions": {
+        "rsc": 71,
+        "png": 3
+      },
+      "ext_occurrences": {
+        "rsc": 781,
+        "png": 3
+      },
+      "prefix_counts": {
+        "Template": 32,
+        "Models/Buildings": 1,
+        "Text": 0,
+        "Dialog": 13,
+        "Audio": 0,
+        "Texture": 1,
+        "Terrain": 22
+      },
+      "prefix_unique": {},
+      "sample_paths": [
+        "dialog\\buildid.rsc",
+        "dialog\\spritesheetlogo.rsc",
+        "small.rsc",
+        "dialog\\spritesheet.rsc",
+        "dialog\\sharedelements.rsc",
+        "dialog\\debug.rsc",
+        "dialog\\evaluation.rsc",
+        "medium.rsc",
+        "dialog\\mainmenu.rsc",
+        "dialog\\noise.rsc",
+        "dialog\\pause.rsc",
+        "build\\mainmenubackground.png",
+        "material\\ui\\logo.rsc",
+        "dialog\\sprite\\misc\\logo.png",
+        "build\\spritesheetlogo.png",
+        "list.rsc",
+        "rialsteeltool.rsc",
+        "template\\cemetery.rsc",
+        "template\\chapel.rsc",
+        "template\\cropfield.rsc",
+        "template\\cutteryard.rsc",
+        "template\\doctorhouse.rsc",
+        "template\\fishermansdock.rsc",
+        "template\\foresterlodge.rsc",
+        "template\\gatherershelter.rsc",
+        "template\\herbalist.rsc",
+        "template\\hostel.rsc",
+        "template\\hunterlodge.rsc",
+        "template\\ironmine.rsc",
+        "template\\market.rsc",
+        "template\\orchard.rsc",
+        "template\\pasture.rsc",
+        "template\\quarry.rsc",
+        "template\\schoolhouse.rsc",
+        "template\\stonehouse.rsc",
+        "template\\storagebarn.rsc",
+        "template\\storageyard.rsc",
+        "template\\tailor.rsc",
+        "template\\tavern.rsc",
+        "template\\toolmaker.rsc",
+        "template\\townhall.rsc",
+        "template\\tradingpost.rsc",
+        "template\\well.rsc",
+        "template\\woodbridge.rsc",
+        "template\\woodhouse.rsc",
+        "template\\livestockcow.rsc",
+        "template\\livestockchicken.rsc",
+        "template\\livestocksheep.rsc",
+        "game\\climate\\harsh.rsc",
+        "coat.rsc",
+        "terrain\\river.rsc",
+        "admaterial.rsc",
+        "troadmaterial.rsc",
+        "oadmaterial.rsc",
+        "rageyardmaterial.rsc",
+        "yardmaterial.rsc",
+        "buildingfootprint1material.rsc",
+        "print1material.rsc",
+        "ingfootprint8material.rsc",
+        "ldingfootprint8material.rsc"
+      ],
+      "cjk_utf8_runs": 0,
+      "cjk_utf16_runs": 920493,
+      "cjk_samples": [
+        {
+          "offset": 0,
+          "enc": "u16",
+          "text": "淓艥"
+        },
+        {
+          "offset": 5,
+          "enc": "u16",
+          "text": "尺牐橯捥獴"
+        },
+        {
+          "offset": 16,
+          "enc": "u16",
+          "text": "畂汩祤扜湩坜湩慄慴"
+        },
+        {
+          "offset": 92,
+          "enc": "u16",
+          "text": "吒羸"
+        },
+        {
+          "offset": 148,
+          "enc": "u16",
+          "text": "楄污杯"
+        }
+      ],
+      "keyword_hits": {
+        "Gatherer": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 607107,
+              "context": ". ...... . ...B.... ... ... .`4.. $.Template\\GathererShelter.rsc '...  .@- L ............f.}......q.......T...\"..... ."
+            }
+          ]
+        },
+        "Forester": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 606989,
+              "context": ". ...... . ...@.... ... ... .`4.. $.Template\\ForesterLodge.rsc %...  .@+ J ............l........w.......T...\"..... ..."
+            }
+          ]
+        },
+        "Fisherman": {
+          "ascii": 13,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 606870,
+              "context": ". ...... . ...A.... ... ... .`4.. $.Template\\FishermansDock.rsc &...  .@, K ............j........u.......T...\"..... ..."
+            },
+            {
+              "offset": 8534505,
+              "context": "n..8....\\.Potato..9.$G....0!...<.4..x(.......FishermansD$......DFF....0.FruitCz.s\\Appl.......,...b...`..End..r..j`%..0."
+            },
+            {
+              "offset": 20295421,
+              "context": ".;.Onion..8..\\.Roo....$E.....!R....4...*.....FishermansD$......DE..}....FruitC:.s\\Appl..z....,...b...`..End..r...`%..0."
+            }
+          ]
+        },
+        "Hunter": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 607451,
+              "context": ".. ...... . ...>.... ... ... .`4 ...Template\\HunterLodge.rsc #...  .@) H ............e.|......p.......T...\"..... ..."
+            }
+          ]
+        },
+        "Farmer": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 612169,
+              "context": "... <@...# =.Dialog\\StringTable@/.:a..O... &.Farmer......De U..  ..A.priteShee`q.:resource.. #...E`..& ..... `..live"
+            }
+          ]
+        },
+        "Blacksmith": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 605972,
+              "context": "...@9 ...# =.Dialog\\StringTable@/.:a..O... &.Blacksmith......De ]..  ..I.priteShee`y.:resource.. #....M`... ......$`..po"
+            }
+          ]
+        },
+        "Tailor": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 609136,
+              "context": ". ...... . ...9.... ... ... .`4.. $.Template\\Tailor.rsc ....  .@$ C ............c.z......n.......T...\"..... .... ..."
+            }
+          ]
+        },
+        "Miner": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 621397,
+              "context": "... <@...# =.Dialog\\StringTable@/.:a..O... &.Miner.....De S..  ..?.priteShee`o.:resource.. #...C`..! ....`.`}.m m.s"
+            }
+          ]
+        },
+        "Quarry": {
+          "ascii": 4,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 608015,
+              "context": ". ...... . ...9.... ... ... .`4.. $.Template\\Quarry.rsc ....  .@$ C ........................`.....T..... ... ..%...G"
+            }
+          ]
+        },
+        "Stone": {
+          "ascii": 36,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 9948,
+              "context": "source..%.. .InternalStringTable`,.debug.. (.Stone C... . ...@.@.... .....:commonBut ?.En@X.d../. 2.Dis.3.0. 3.High"
+            },
+            {
+              "offset": 11729341,
+              "context": "..B.......B......8...3...Terrain\\TiledDecals\\StoneRo.adMaterial.rsc:resource.. . >.... .@....... ........ 6.p.a...."
+            },
+            {
+              "offset": 19569948,
+              "context": "..B.......B......8...3...Terrain\\TiledDecals\\StoneRo.adMaterial.rsc:resource.. . >.... .@....... ........ 6.p.a...."
+            }
+          ]
+        },
+        "Iron": {
+          "ascii": 21,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2014,
+              "context": "..Dialog\\Debug.rsc:buttonWood..... .S $.e..B.Iron.. .Fuel.. .Too.. .F`.......Health.....\".Clothes..#.Textile.!J .."
+            },
+            {
+              "offset": 8534770,
+              "context": ".....a'..ne..b..1.0....0..}..c.Firew#[..f....Iron@0..e..V.Roo.......ear....+........P..d.....;...D..Hous..`...;..."
+            },
+            {
+              "offset": 20295640,
+              "context": "..@.c.Pile.....0.0..a.....a'f.ne..b..1..c....Iron@b..0..7.ear..7.+.......Firew#...............;...C..Hous..`...;.."
+            }
+          ]
+        },
+        "Coal": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2204,
+              "context": ". . =..O.Z.4.. .... ..Dialog\\Debug.rsc:buttonCoal..... .Alcoho..#.Custom0..G.#.1..#.2..#.3..#.4..#.5..#.6.!Y ....."
+            }
+          ]
+        },
+        "Wood": {
+          "ascii": 16,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1994,
+              "context": ". . =..@.Z.<.. .... ..Dialog\\Debug.rsc:buttonWood..... .S $.e..B.Iron.. .Fuel.. .Too.. .F`.......Health.....\".Clot"
+            },
+            {
+              "offset": 8534282,
+              "context": "ch..z.2..=.5..=.Crop!..quash@...9B....ridges\\Wood......St!...?..y@..\\Oak@...9.%.../.$l....%z....1..l.Fenc.1`..Stra"
+            },
+            {
+              "offset": 20295199,
+              "context": "....$<.1..<.9..y.Birch..z.2.4=..{U....ridges\\Wood......St!.@...}.5....Oak....9.$2.5.....1....Fenc..`..Straigh....3"
+            }
+          ]
+        },
+        "Firewood": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 16612,
+              "context": "....  ..Dialog\\SpriteSheet.rsc:resource... #.Firewood`P@. H .............................T...5.... ...3....... ...$..."
+            }
+          ]
+        },
+        "Ale": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1142,
+              "context": "9.....  ..Dialog\\SpriteSheet.rsc:resource@K..Ale`K@. C ............|................T.N...... ...3..........@.@.."
+            }
+          ]
+        },
+        "Fish": {
+          "ascii": 13,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 606870,
+              "context": ". ...... . ...A.... ... ... .`4.. $.Template\\FishermansDock.rsc &...  .@, K ............j........u.......T...\"...."
+            },
+            {
+              "offset": 8534505,
+              "context": "n..8....\\.Potato..9.$G....0!...<.4..x(.......FishermansD$......DFF....0.FruitCz.s\\Appl.......,...b...`..End..r..j`"
+            },
+            {
+              "offset": 20295421,
+              "context": ".;.Onion..8..\\.Roo....$E.....!R....4...*.....FishermansD$......DE..}....FruitC:.s\\Appl..z....,...b...`..End..r...`"
+            }
+          ]
+        },
+        "Herbs": {
+          "ascii": 8,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 8534380,
+              "context": ".l.Fenc.1`..Straigh..('..h......Whea..8.3..8.Herbs`..._..p....Cemetery\\Tombston....grave08.'..3..P.7....Mushroom..."
+            },
+            {
+              "offset": 20295275,
+              "context": ".9.$2.5.....1....Fenc..`..Straigh....3..5.. .Herbs`...\"....b....Cemetery\\TombstonbWa\".grave08..8..p.Crop!..hea....%"
+            },
+            {
+              "offset": 28252065,
+              "context": "NaturalR...\\Tree\\Pine@.@:.04....$<.1..<.4..y.Herbs\\Onion@w..8.9..8@..\\Birch@.@;..vC'...ridges\\Wood......St!.@A..}.."
+            }
+          ]
+        },
+        "Coat": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 11514,
+              "context": "..Dialog\\SpriteSheet.rsc:resource... #.WinterCoat`R@. J ............x................T.N...... ...3..........@.@.."
+            }
+          ]
+        },
+        "Wool": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 26826,
+              "context": "....  ..Dialog\\SpriteSheet.rsc:resource... #.Wool`L@. D .............................T[.t..... ...3..`............"
+            }
+          ]
+        },
+        "School": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 608675,
+              "context": ".. ...... . ...>.... ... ... .`4 ...Template\\SchoolHouse.rsc #...  .@) H ............g.~......r.......T...\"..... ..."
+            }
+          ]
+        },
+        "Market": {
+          "ascii": 13,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 607680,
+              "context": ". ...... . ...9.... ... ... .`4.. $.Template\\Market.rsc ....  .@$ C ............d.{......o.......T...\"..... .... ..."
+            },
+            {
+              "offset": 8535272,
+              "context": "11..8.09...@...@..U....Well`...0.,..04..<..i.Market....m..q..4.T..&,....4.-..6..8.1%........Or`......6.....6..m..}.c"
+            },
+            {
+              "offset": 20296157,
+              "context": "..|....Well`...E.'.....^.Beef..+.,..04..<....Market....m..q..4.T.,%.....4.-..6..).....\\..5B..?..1%........Or`...-..6"
+            }
+          ]
+        },
+        "Chapel": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 606415,
+              "context": ". ...... . ...9.... ... ... .`4.. $.Template\\Chapel.rsc ....  .@$ C ............f.}......q.......T...\"..... .... ..."
+            }
+          ]
+        },
+        "Well": {
+          "ascii": 6,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 609700,
+              "context": ". ...... . ...7.... ... ... .`4.. $.Template\\Well.rsc ....  .@\" A ............g.~......r.......T...\"..... .... ..."
+            },
+            {
+              "offset": 8535250,
+              "context": "...q........mD9..k.,Y.11..8.09...@...@..U....Well`...0.,..04..<..i.Market....m..q..4.T..&,....4.-..6..8.1%........"
+            },
+            {
+              "offset": 20296119,
+              "context": ".`*..6.......q........m....,].11..8.09..|....Well`...E.'.....^.Beef..+.,..04..<....Market....m..q..4.T.,%.....4.-."
+            }
+          ]
+        },
+        "Farm": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 605401,
+              "context": ".....Master../....Export....Firefigh _.......Farm..)....Live!..ck..V....PlantVariety../#c..^.Min.....(.aso..s....o"
+            },
+            {
+              "offset": 40206036,
+              "context": ",.coa.... .Ff....[....cT... ...`C..2.AU......FarmHl(.`... ,I.....,\\/\".....V.1..e.1..+.p./..\\./..... 0A...c[..figh'"
+            }
+          ]
+        },
+        "Orchard": {
+          "ascii": 46,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2422,
+              "context": "bug.rsc:buttonCustom7..#.8..#.9.....k.rop..D.Orchard..#.Animals..#.Visible..!....Live ..ck..I.Citizen.![ ............"
+            },
+            {
+              "offset": 11887442,
+              "context": ". ........... ... ...1...Terrain\\TiledDecals\\Orchard.Material.rsc:resource*....Y.... ..g ... ./.$Y M.? ...@...?... .."
+            },
+            {
+              "offset": 19728049,
+              "context": ". ........... ... ...1...Terrain\\TiledDecals\\Orchard.Material.rsc:resource*....Y.... ..g ... ./.$Y M.? ...@...?... .."
+            }
+          ]
+        },
+        "Pasture": {
+          "ascii": 64,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 607903,
+              "context": ". ...... . ...:.... ... ... .`4.. $.Template\\Pasture.rsc ....  .@% D ............c.z......n.......T...\"..... .... ..."
+            },
+            {
+              "offset": 11866465,
+              "context": " +D.@... +.. .D... 5.... .K.K.K.K.D...1 .....Pasture....6!'.&#...#..9 ... .!.A<...? ...@...?... ..... ... 7...\")...!."
+            },
+            {
+              "offset": 19707072,
+              "context": " +D.@... +.. .D... 5.... .K.K.K.K.D...1 .....Pasture....6!'.&#...#..9 ... .!.A<...? ...@...?... ..... ... 7...\")...!."
+            }
+          ]
+        },
+        "Gather": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 607107,
+              "context": ". ...... . ...B.... ... ... .`4.. $.Template\\GathererShelter.rsc '...  .@- L ............f.}......q.......T...\"....."
+            }
+          ]
+        },
+        "Doctor": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 606754,
+              "context": ".. ...... . ...>.... ... ... .`4 ...Template\\DoctorHouse.rsc #...  .@) H ............k........v.......T...\"..... ..."
+            }
+          ]
+        }
+      },
+      "ext_token_count": {
+        "rsc": 807,
+        "png": 5
+      },
+      "prefix_unique_names": {
+        "Template": [
+          "cemetery",
+          "chapel",
+          "cropfield",
+          "cutteryard",
+          "doctorhouse",
+          "fishermansdock",
+          "foresterlodge",
+          "gatherershelter",
+          "herbalist",
+          "hostel",
+          "hunterlodge",
+          "ironmine",
+          "livestockchicken",
+          "livestockcow",
+          "livestocksheep",
+          "market",
+          "orchard",
+          "pasture",
+          "quarry",
+          "rawm",
+          "schoolhouse",
+          "stonehouse",
+          "storagebarn",
+          "storageyard",
+          "tailor",
+          "tavern",
+          "toolmaker",
+          "townhall",
+          "tradingpost",
+          "well",
+          "woodbridge",
+          "woodhouse"
+        ],
+        "Models/Buildings": [
+          "storagecart"
+        ],
+        "Text": [],
+        "Dialog": [
+          "buildid",
+          "buildid_b",
+          "debug",
+          "evaluation",
+          "internalstringtable",
+          "mainmenu",
+          "noise",
+          "pause",
+          "sharedelements",
+          "sprite",
+          "spritesheet",
+          "spritesheetlogo",
+          "stringtable"
+        ],
+        "Audio": [],
+        "Texture": [
+          "ui"
+        ],
+        "Terrain": [
+          "mount",
+          "river.rsc",
+          "tile",
+          "tiled",
+          "tileddecals\\bui",
+          "tileddecals\\build",
+          "tileddecals\\buildin",
+          "tileddecals\\buildingfoo",
+          "tileddecals\\buildingfoot",
+          "tileddecals\\cro",
+          "tileddecals\\cropfie",
+          "tileddecals\\cropfield",
+          "tileddecals\\dir",
+          "tileddecals\\orchard",
+          "tileddecals\\orchardmater",
+          "tileddecals\\pas",
+          "tileddecals\\pasture",
+          "tileddecals\\sto",
+          "tileddecals\\stoner",
+          "tileddecals\\stonero",
+          "tileddecals\\storage",
+          "tileddecals\\storageyard"
+        ]
+      }
+    },
+    {
+      "file": "C:\\Program Files (x86)\\Banished\\Windata\\patch0.pkg",
+      "size_bytes": 49336,
+      "size_mb": 0.05,
+      "path_occurrences": 3,
+      "unique_paths": 3,
+      "ascii_runs": 842,
+      "top_dirs": {
+        "build": 3
+      },
+      "extensions": {
+        "png": 3
+      },
+      "ext_occurrences": {
+        "png": 3
+      },
+      "prefix_counts": {
+        "Template": 0,
+        "Models/Buildings": 0,
+        "Text": 0,
+        "Dialog": 0,
+        "Audio": 0,
+        "Texture": 1,
+        "Terrain": 0
+      },
+      "prefix_unique": {},
+      "sample_paths": [
+        "build\\uifontmediumimage.png",
+        "build\\uifontsmallimage.png",
+        "build\\uifontimage.png"
+      ],
+      "cjk_utf8_runs": 0,
+      "cjk_utf16_runs": 562,
+      "cjk_samples": [
+        {
+          "offset": 62,
+          "enc": "u16",
+          "text": "耀畂汩層極潆瑮敍楤浵浉条"
+        },
+        {
+          "offset": 87,
+          "enc": "u16",
+          "text": "瀮杮"
+        },
+        {
+          "offset": 104,
+          "enc": "u16",
+          "text": "吉硥畴敲啜"
+        },
+        {
+          "offset": 118,
+          "enc": "u16",
+          "text": "爮捳"
+        },
+        {
+          "offset": 123,
+          "enc": "u16",
+          "text": "烋鳃"
+        }
+      ],
+      "keyword_hits": {},
+      "ext_token_count": {
+        "rsc": 3,
+        "png": 3
+      },
+      "prefix_unique_names": {
+        "Template": [],
+        "Models/Buildings": [],
+        "Text": [],
+        "Dialog": [],
+        "Audio": [],
+        "Texture": [
+          "ui"
+        ],
+        "Terrain": []
+      }
+    },
+    {
+      "file": "C:\\Program Files (x86)\\Banished\\Windata\\patch1.pkg",
+      "size_bytes": 7023,
+      "size_mb": 0.01,
+      "path_occurrences": 23,
+      "unique_paths": 3,
+      "ascii_runs": 225,
+      "top_dirs": {
+        "dialog": 3
+      },
+      "extensions": {
+        "rsc": 3
+      },
+      "ext_occurrences": {
+        "rsc": 23
+      },
+      "prefix_counts": {
+        "Template": 0,
+        "Models/Buildings": 0,
+        "Text": 0,
+        "Dialog": 4,
+        "Audio": 0,
+        "Texture": 0,
+        "Terrain": 0
+      },
+      "prefix_unique": {},
+      "sample_paths": [
+        "dialog\\debug.rsc",
+        "dialog\\sharedelements.rsc",
+        "dialog\\spritesheet.rsc"
+      ],
+      "cjk_utf8_runs": 0,
+      "cjk_utf16_runs": 327,
+      "cjk_samples": [
+        {
+          "offset": 29,
+          "enc": "u16",
+          "text": "吒羸"
+        },
+        {
+          "offset": 84,
+          "enc": "u16",
+          "text": "侪媠"
+        },
+        {
+          "offset": 100,
+          "enc": "u16",
+          "text": "楄污杯"
+        },
+        {
+          "offset": 107,
+          "enc": "u16",
+          "text": "敄畢"
+        },
+        {
+          "offset": 112,
+          "enc": "u16",
+          "text": "爮捳戺瑵潴"
+        }
+      ],
+      "keyword_hits": {
+        "Coal": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 123,
+              "context": ". . =..O.Z.4.. .... ..Dialog\\Debug.rsc:buttonCoal..... .Alcoho..#.Custom0..G.#.1..#.2..#.3..#.4..#.5..#.6.!Y ....."
+            }
+          ]
+        },
+        "Wood": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 5559,
+              "context": "!%.easeTip.#@$.tar &. d.. .. the popul`...a..Wood@2Ag.Add w . |. s ..age #..a .@..Ston`^.. ^@+ #.n@.@...,A..I\"...W"
+            }
+          ]
+        },
+        "Orchard": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 341,
+              "context": "bug.rsc:buttonCustom7..#.8..#.9.....k.rop..D.Orchard..#.Animals..#.Visible..!....Live ..ck..I.Citizen.![ ............"
+            }
+          ]
+        }
+      },
+      "ext_token_count": {
+        "rsc": 23
+      },
+      "prefix_unique_names": {
+        "Template": [],
+        "Models/Buildings": [],
+        "Text": [],
+        "Dialog": [
+          "debug",
+          "debug_buttonbar2",
+          "sharedelements",
+          "spritesheet"
+        ],
+        "Audio": [],
+        "Texture": [],
+        "Terrain": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,3281 @@
+{
+  "generated_at": "2026-12-29T17:18:41",
+  "chunk_bytes": 8388608,
+  "files": [
+    {
+      "file": "C:\\Program Files (x86)\\Banished\\Windata\\IdleYao.pkm",
+      "size_bytes": 337528144,
+      "size_mb": 321.89,
+      "path_occurrences": 5808,
+      "unique_paths": 1626,
+      "ascii_runs": 3402128,
+      "top_dirs": {
+        "(root)": 765,
+        "models": 194,
+        "rialinstance": 146,
+        "build": 89,
+        "stance": 78,
+        "": 71,
+        "template": 40,
+        "terialinstance": 33,
+        "alinstance": 30,
+        "tance": 27,
+        "ialinstance": 22,
+        "dialog": 17,
+        "linstance": 15,
+        "instance": 11,
+        "nstance": 11,
+        "s": 11,
+        "erialinstance": 10,
+        "aterialinstance": 8,
+        "e": 6,
+        "materialinstance": 5,
+        "u": 5,
+        "ju": 4,
+        "material": 4,
+        "ui": 4,
+        "game": 3,
+        "ce": 2,
+        "d": 2,
+        "fang": 2,
+        "music": 2,
+        "nce": 2,
+        "ance": 1,
+        "audio": 1,
+        "gju": 1,
+        "ld": 1,
+        "n": 1,
+        "nfang": 1,
+        "texture": 1
+      },
+      "extensions": {
+        "rsc": 838,
+        "png": 734,
+        "fbx": 53,
+        "wav": 1
+      },
+      "ext_occurrences": {
+        "rsc": 4120,
+        "png": 1107,
+        "fbx": 580,
+        "wav": 1
+      },
+      "prefix_counts": {
+        "Template": 31,
+        "Models/Buildings": 26,
+        "Text": 0,
+        "Dialog": 19,
+        "Audio": 6,
+        "Texture": 5,
+        "Terrain": 10
+      },
+      "prefix_unique": {},
+      "sample_paths": [
+        "music\\55op.wav",
+        "build\\fontlargec100.png",
+        "ntlargec25644.png",
+        "material.rsc",
+        "build\\fontlargec23004.png",
+        "d\\fontlargec30717.png",
+        "largematerial.rsc",
+        "build\\fontmediumc100.png",
+        "ld\\fontmediumc25441.png",
+        "33719.png",
+        "build\\fontc100.png",
+        "build\\fontc26580.png",
+        "build\\fontc24577.png",
+        "ontc28378.png",
+        "build\\fontsmallc100.png",
+        "ntsmallc25644.png",
+        "build\\fontsmallc23004.png",
+        "d\\fontsmallc30717.png",
+        "smallmaterial.rsc",
+        "dialog\\build.rsc",
+        "dialog\\sharedelements.rsc",
+        "dialog\\consumeproducefm.rsc",
+        "small.rsc",
+        "dialog\\createbar.rsc",
+        "dialog\\loadingspritesheet.rsc",
+        "dialog\\loading.rsc",
+        "dialog\\loading\\0001.png",
+        "build\\loadingspritesheet.png",
+        "dialog\\production6.rsc",
+        "dialog\\productionyao.rsc",
+        "dialog\\spritesheet.rsc",
+        "ding12.png",
+        "build\\loading12.png",
+        "ding13.png",
+        "build\\loading13.png",
+        "ding14.png",
+        "build\\loading14.png",
+        "ding15.png",
+        "build\\loading15.png",
+        "ding16.png",
+        "build\\loading16.png",
+        "ding17.png",
+        "build\\loading17.png",
+        "ding18.png",
+        "build\\loading18.png",
+        "ding19.png",
+        "build\\loading19.png",
+        "ding20.png",
+        "build\\loading20.png",
+        "ding21.png",
+        "build\\loading21.png",
+        "ding22.png",
+        "build\\loading22.png",
+        "ding23.png",
+        "build\\loading23.png",
+        "ding24.png",
+        "build\\loading24.png",
+        "ding25.png",
+        "build\\loading25.png",
+        "ding26.png"
+      ],
+      "cjk_utf8_runs": 6968,
+      "cjk_utf16_runs": 10832480,
+      "cjk_samples": [
+        {
+          "offset": 122935,
+          "text": "梴脓"
+        },
+        {
+          "offset": 837310,
+          "text": "䈊丩"
+        },
+        {
+          "offset": 1150170,
+          "text": "常駔"
+        },
+        {
+          "offset": 1357396,
+          "text": "榮盹"
+        },
+        {
+          "offset": 1479623,
+          "text": "莉蝑"
+        },
+        {
+          "offset": 45,
+          "enc": "u16",
+          "text": "耀畍楳屣"
+        },
+        {
+          "offset": 55,
+          "enc": "u16",
+          "text": "偏眮癡"
+        },
+        {
+          "offset": 88,
+          "enc": "u16",
+          "text": "畁楤屯"
+        },
+        {
+          "offset": 97,
+          "enc": "u16",
+          "text": "敍畮浟"
+        },
+        {
+          "offset": 106,
+          "enc": "u16",
+          "text": "献牴"
+        }
+      ],
+      "keyword_hits": {
+        "Woodcutter": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 59281563,
+              "context": ".CropField .........b.....i.6...!.......\"w.F.Woodcutter\"T..D-.....G......... .@....`............l...........`.....T..5.."
+            }
+          ]
+        },
+        "Gatherer": {
+          "ascii": 42,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55623472,
+              "context": "e@[.:resource..  '.UI\\IdleStringTabl..$..@#.pGathererShelter Q... . ....@. .... )....:commonButtonEn@g.d../. 2.Dis.3.0"
+            },
+            {
+              "offset": 59258577,
+              "context": "......)...).!& TFu.....u..r ]....*n\"i`....@g.GathererHutC..... jA5 N!.....!..... i . E o... .. .!.......!.....D`(..P(."
+            },
+            {
+              "offset": 334728388,
+              "context": "6.J.`.... ...Q..@... ...E...Models\\Buildings\\GathererSh.elter...`(.01Mesh.rsc:edge.3I.2..I.>.*...B.2@B.a ..ial\\Selecti"
+            }
+          ]
+        },
+        "Forester": {
+          "ascii": 18,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 59252097,
+              "context": "......k..S.Production ..............@Z....@..Forester .._...^p ^vc . ..dUI..[.^i0ArrowRight`...GA+!..a!.A4............"
+            },
+            {
+              "offset": 335147006,
+              "context": "6.J.`.... ...E..@... ...A...Models\\Buildings\\ForesterLo.dge...`$.01Mesh.rsc:e !./E.2..E.:.&...>.2@>.a ..ial\\SelectionM"
+            }
+          ]
+        },
+        "Fisherman": {
+          "ascii": 26,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55588943,
+              "context": "...........'J . .!c.........$...%..... .@.D[.FishermansDock.............@...&....&@..U <.... .....'e....!7............."
+            },
+            {
+              "offset": 335141400,
+              "context": ".0. 3.Highl ..t.#..P!..s@g.6 g.Template\\Yuan\\FishermansDoca..:label@.A..Uncheck.(+.....!(a).=!%@...4.(Z.C`X G ........."
+            },
+            {
+              "offset": 336748518,
+              "context": "nea...............&@.A...)..}....#s....VC.B..Fisherman..X....A.......+......@... C.*......$........ c........Chopp..-.."
+            }
+          ]
+        },
+        "Hunter": {
+          "ascii": 30,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55624386,
+              "context": "e@[.:resource..  '.UI\\IdleStringTabl..$..@#.pHunterLodge M... . ....@. .... %....:commonButtonEn@c.d../. 2.Dis.3.0. "
+            },
+            {
+              "offset": 59279640,
+              "context": "..`.....T..5..`.... ...r.... ......Topic.. ..HunterLodge...itle.. ................ ..Text.(... ^vc ^mb . ..jr ^i3`7@"
+            },
+            {
+              "offset": 335165400,
+              "context": ".0. 3.Highl ..t.#..P!..s@g.5 g.Template\\Yuan\\HunterLodg...labelC ..erA..Uncheck.(+.....!'a(.<!$@...3.'Y.C`W F ......"
+            }
+          ]
+        },
+        "Farmer": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 335472038,
+              "context": ". .@JA!.Orch.. ... ../....8....... p.........Farmer.C.. ...C#.......1a$.....D!.#..$C!c.#....\"kB.%.......\"w 2#.\"....."
+            }
+          ]
+        },
+        "Blacksmith": {
+          "ascii": 15,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 59248949,
+              "context": "P..`.....T..5..`.... ...0.... . ...Topic.. ..Blacksmith...itle.. ............. ..Text..... ^vc ^mb . ..jr ^i3`4..H...f3 "
+            },
+            {
+              "offset": 335371278,
+              "context": "..) a..$....j......@...S..,...3..... .@.A.@..Blacksmith...#?6k5.`...(@...\\..+. ..,@...@.k.....+. ..\\'G...q.z..$u..N...$x"
+            },
+            {
+              "offset": 336710805,
+              "context": "@..I..B.....H.1..2`.........b......B....H.(..Blacksmithb................../A.J..2.....;@..6....A.....+.........B... 9..S"
+            }
+          ]
+        },
+        "Tailor": {
+          "ascii": 42,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55626513,
+              "context": "e@[.:resource..  '.UI\\IdleStringTabl..$..@#.pTailor H... . ....@. ....  ....:commonButtonEn@^.d../. 2.Dis.3.0. 3.Hig"
+            },
+            {
+              "offset": 59258388,
+              "context": "\".B...'....H.....&...$?..Bx....H.... .....B..Tailor ..........&....a.a.'. ......8#...........&..........BDh.!c$...P\""
+            },
+            {
+              "offset": 334634350,
+              "context": "@g.= g.Template\\Build...Lianjinxiaowua'.labelTailorA..Uncheck.(+.....!/a0.D!,@...;./a.C`_ N ..............e......Y.."
+            }
+          ]
+        },
+        "Miner": {
+          "ascii": 15,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 335171741,
+              "context": ". ... t`u.O@. ...  -.9.\\SpriteSheet`T..y.. #.Miner`P@... :@... . U`. Y ..............L......@..`.....T.....#..@...."
+            }
+          ]
+        },
+        "Quarry": {
+          "ascii": 39,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 54681549,
+              "context": "#..`I.@`I.@`....IronMin...a.. ..ZJ@@ZJ@@Z....Quarry.......VJ.@VJ.@V..#.`..Gat#<=..hel#.....'..aK.@aK.@a....Tail....."
+            },
+            {
+              "offset": 59252927,
+              "context": " *.e .....$u\"] ...b . - ..Min\".......,@.`..abQuarry ...@.... .@.\".#\"...?`. ~................ 9 )\".........\".@5...  ."
+            },
+            {
+              "offset": 335144762,
+              "context": "Destroy`1.d.. 3AH@3....s_......5.Upgrade`5.UpQuarry.....u.:...\". ...`............Y.a......U.......T..Br..... ...5 .@"
+            }
+          ]
+        },
+        "Stone": {
+          "ascii": 322,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2001029,
+              "context": "..Iron..... ..............#`........!.(...!..Stone.....................$bY..>....\".(.B>.Food............B>.......#a"
+            },
+            {
+              "offset": 54667220,
+              "context": "cksmith.png..G......&..4.uilder..1.-..1.tfromStone..8.'..8.Educated..2.*..2.stablish..5....Exports..g.%..g.Farm...."
+            },
+            {
+              "offset": 59249091,
+              "context": " 1.0ArrowRight`...;.s ..y.<.f1 ^`4.Log x32@?.Stone x55@..Ir T`..me..@s@{.v ..s A@$ ..fess ..ToolMake ..ab....v ..e "
+            }
+          ]
+        },
+        "Iron": {
+          "ascii": 120,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2000986,
+              "context": "..!.,..Too....................#`........!.,..Iron..... ..............#`........!.(...!..Stone....................."
+            },
+            {
+              "offset": 54681520,
+              "context": "...VHz@VHzB)...+.M{.Po ......#..`I.@`I.@`....IronMin...a.. ..ZJ@@ZJ@@Z....Quarry.......VJ.@VJ.@V..#.`..Gat#<=..hel"
+            },
+            {
+              "offset": 59252811,
+              "context": "sourc#..i0LogSmall\"...\"..,@..Stone.. .`. .@..Iron.. .....A.....\"..... . . .@. . . ..... ......move....F..........."
+            }
+          ]
+        },
+        "Coal": {
+          "ascii": 30,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 54685573,
+              "context": ".L`...NT.@NT.@N.. D.Ir!;.. ...M@...LS.@LS..L.Coal..L@...LS.@LS.@LA..Fi;1.oodA........TS.@TS.@T@.U....@...LS.@LS.@L"
+            },
+            {
+              "offset": 59283902,
+              "context": "\"r .@?.... R!. d ........ $C.C!.Small .2\".$_.Coal...B\".....Work ..l6@..c  ... . .....\"..zB......@. 4@3.e ..`......"
+            },
+            {
+              "offset": 334605657,
+              "context": "..-T`..* U.......F ].w..... ...'`.....1...Ew.Coal..~`..+.....w.Ink..3..p.2...... ..(.a..1....Bluep\"..t....3a.B...."
+            }
+          ]
+        },
+        "Tools": {
+          "ascii": 11,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55564619,
+              "context": "..X.Iron % '@..#..X.Fire...`/....Coal`.`+....Tools ....0..X.F..@...X.Herbs`(`,.\"....Clothe..A.....Alcohol`.....Text"
+            },
+            {
+              "offset": 59254513,
+              "context": "ra...itle`.......... ..Text.%... ^f3 ^vc ^dUITools ^i0A.rrowRight`..M. ^s .B 4.1 ^n ..............................."
+            }
+          ]
+        },
+        "Wood": {
+          "ascii": 315,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55564551,
+              "context": ". ... ... ...... ,.Dialog\\StatusBar.rsc:groupWood`3@... ..+.Stone.....X.Iron % '@..#..X.Fire...`/....Coal`.`+....T"
+            },
+            {
+              "offset": 59251616,
+              "context": "...... ^abDirtA:. ...... :.^a ..p ..~.dDialogWooden.M.ml308 ..c ........n.... q.......... q.... ... .............."
+            },
+            {
+              "offset": 270163531,
+              "context": " ... ..2...Models\\Old\\MaterialInstance\\.SmallWoodHouse2AO.png.....W.... =.Texture\\AO....rsc...g..... z...U.{..@.@."
+            }
+          ]
+        },
+        "Firewood": {
+          "ascii": 17,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55594591,
+              "context": ".Tool.. . (............ ..Steel........... ..Firewood`P .....`..Potato`........`..Wheat........`{.Corn`........`..Cabb"
+            },
+            {
+              "offset": 59299062,
+              "context": "ro@...4.........4....Mi .........A..-......'.Firewood..*.h`..`...\".!.....!*..$.W <.cutA.A.\"....a.!. .....Coal@...B...."
+            },
+            {
+              "offset": 334586480,
+              "context": "plate\\Wupin\\RawM ..rialShihui..:..@6.*..6..0.Firewood..2@m..3..2..i.engs..n.. n.. :.FurnaceRequ c.1.@...0 .....Kuangya"
+            }
+          ]
+        },
+        "Ale": {
+          "ascii": 21,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 23064291,
+              "context": ".. ...w.|Zb/..~x...%..U..7.c....}..ka!(..U.B.Alejh)J.9.../-)%/..~^X( .......A%)...*7.. .....*w..&.~.9.......:...."
+            },
+            {
+              "offset": 54687698,
+              "context": "`_...$`_.. .....b.) ......-..e.C..`e.?. `eB5.Ale....5 %..U....`U..p.`U.. ..Cows....Livestock $..T..9.`T..&.`T.. T"
+            },
+            {
+              "offset": 59306949,
+              "context": ".@................ ...............6.......@..AleSmal ..abResource@..... C . ..p@(!..fess!..Brewe!C.s .......X...."
+            }
+          ]
+        },
+        "Beer": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 335353633,
+              "context": "... .....b. @~..#@n@#.......'\"..........MRootBeer..@j......... \"......Require....&. [...'H.... =.]`i.AleApple.3A.."
+            }
+          ]
+        },
+        "Bread": {
+          "ascii": 5,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 335319974,
+              "context": "K...........`.....T..5..`.... .......& ......Bread.. .......... .`..Hardtack.. ..... ....... .`..fruit.. .........."
+            },
+            {
+              "offset": 336719243,
+              "context": "...I.!. I.7...!v.NMFlour.. .!..NM#...........Bread......... !...... ..>.. . .@6@..4..@)@..NMCake..i.......`2.NMPi.."
+            }
+          ]
+        },
+        "Fish": {
+          "ascii": 68,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55588943,
+              "context": "...........'J . .!c.........$...%..... .@.D[.FishermansDock.............@...&....&@..U <.... .....'e....!7........"
+            },
+            {
+              "offset": 59261309,
+              "context": ".......=.Orch\".. .......da..P$..ure ...!.....Fish#..D!.%i..#..........#.Hun ..LoB].......#)....G#..ererHut ......."
+            },
+            {
+              "offset": 334672120,
+              "context": "...S..6.r..I.%....Egg..H\".....Firewood..:....Fish.*6.Herb.*6.Iro........m....Leat#.....-..P.9\"..t..=....Mushroom.."
+            }
+          ]
+        },
+        "Meat": {
+          "ascii": 4,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 335365443,
+              "context": ".......#a\\.......!......+.A<.Gr3T`....1.#i`..Meat.........`<.Frui...2t....l..Vegetabl...._......`..Clothes`b`....."
+            },
+            {
+              "offset": 336713652,
+              "context": "....6.$E..........6..........6.$E..........6.Meat59.re....&......3..+DdUN..]..7@..N..f....7.........55..../. ./. ."
+            }
+          ]
+        },
+        "Herbs": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55564643,
+              "context": "...`/....Coal`.`+....Tools ....0..X.F..@...X.Herbs`(`,.\"....Clothe..A.....Alcohol`.....Textil......Custom0!....B..."
+            },
+            {
+              "offset": 335325722,
+              "context": "........................................ =...Herbs.. ............. ...)@.. ,@..1 @....r@...u.WildFood.. H.........."
+            }
+          ]
+        },
+        "Coat": {
+          "ascii": 16,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55610027,
+              "context": "{`|.P@. ...  4.@.\\SpriteSheet`[..... #.WinterCoata.@.@... ..... Z ..............e......Y..`.....T.....#`... ...i ."
+            },
+            {
+              "offset": 59304939,
+              "context": ".,@..Herb..........`..Tool..........`..WinterCoat..........`..Leather......... h....@l.W..T........ ^p ......... ."
+            },
+            {
+              "offset": 334635210,
+              "context": "v`w.P@. ...  /.;.\\SpriteSheet`V..{.. #.WinterCoat`.@.@... ..... Z ..............M......A..`.....T.....#..@......Di"
+            }
+          ]
+        },
+        "Clothing": {
+          "ascii": 6,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2003486,
+              "context": "eds`............%..R.Livestock.)........)....Clothing`(............. U`....AlcoholaM............J.Mia..sa.......p..M.C"
+            },
+            {
+              "offset": 55569278,
+              "context": "Fire.. 9............. +.......5 .....!.. !.[.Clothing.. ..............@W....Heal .@..........!.Doctor..@F............."
+            },
+            {
+              "offset": 335355801,
+              "context": ".Seed.........@...C.Livestock`C..............Clothing`..................Alcohol`J.........n.MiA..sls.. ........`V...Cr"
+            }
+          ]
+        },
+        "Leather": {
+          "ascii": 20,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 54687561,
+              "context": "KC.`U.F01`UA..Wool.V...@&..W...*`W...-`W.. ..Leather.Z.% .....)..]...'`]...*`]\"...Win#..Coa...( ...`..,..c.yc$`c.uP'`"
+            },
+            {
+              "offset": 59304956,
+              "context": "..`..Tool..........`..WinterCoat..........`..Leather......... h....@l.W..T........ ^p ......... ........ ^abMarket .."
+            },
+            {
+              "offset": 334648010,
+              "context": "Fuel..(@.@M.Coal..$@...$!&@$.Too..$@...$ JA..Leather.L.. ..Textil...!k ...Winter l.t..-.Clo >.s..X )a..Wh Y.( ...Grai"
+            }
+          ]
+        },
+        "Wool": {
+          "ascii": 15,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 54687530,
+              "context": "`W..z4`W.. ..Egg.V.! .... %..U.KC.`U.F01`UA..Wool.V...@&..W...*`W...-`W.. ..Leather.Z.% .....)..]...'`]...*`]\"...W"
+            },
+            {
+              "offset": 59306421,
+              "context": "oatSmal$..s#..1 ......... .C.....1.-.&c. ..U.Wool..R........R@..O.#..O.int...........Q ..... \".@...m ..p@...L!O..."
+            },
+            {
+              "offset": 334633211,
+              "context": ".............8.Yur\"..f..... ....@..& T..P....Wool....1.....E.Xiux\"F...B........Ca.3.....J$.#..shi....4....JbI.zhil"
+            }
+          ]
+        },
+        "School": {
+          "ascii": 31,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55573276,
+              "context": " 8 G.............@ ...$J'. ;..*I......c.@....School@.AX@-..................i.\"..fess&9...I. 0.....a.... .b...-.Jobs@"
+            },
+            {
+              "offset": 59299956,
+              "context": "..`.....T..5..`.... ........ ......Topic.. ..School...itle`......... 4..Text.D... ^vc ^mb . ..jr ^i3`1.A...f3 . ..c0"
+            },
+            {
+              "offset": 335123764,
+              "context": " 3.... .......0 1.Template\\Yuan\\Chapel.0.ableSchoolWorkButton..*..4.w..(.Config... ..user.>.0....... ....\\@Z`o@:.Pla"
+            }
+          ]
+        },
+        "Hospital": {
+          "ascii": 5,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 59266823,
+              "context": "........\\ e . .!Q .$. ...... .AT...RA....B..bHospital ......AO!4.......!C'. Q........;.......F......@..Trad&|.Po ....."
+            },
+            {
+              "offset": 335454417,
+              "context": "rketa...........I>..1@.A..$4@..m.3...........Hospital...............A#.3.....6.6...c.....!f....Welcomea..............."
+            },
+            {
+              "offset": 336735887,
+              "context": "..@ @.J=..#@..$ T..#.. ^....... U .Ck.G.fieldHospitala...=....\"Z.........D../@.B*.\"2@..Z.....e........................"
+            }
+          ]
+        },
+        "Market": {
+          "ascii": 48,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55589488,
+              "context": "......\"........!.....%;..V%D.......F....@.@..Market`l......`...@.@& ....@.C.#. .\"N!^,.......... ........ .!.'.#....."
+            },
+            {
+              "offset": 59257974,
+              "context": "......\"...!.!. ?. ...D<$H..Gx!e....y :\".%.AH.MarketC.....,AG\"..Well ...... .@..Tavern ...... .`&.TradingPoA....#2..."
+            },
+            {
+              "offset": 335176063,
+              "context": "@| 3.0. 3.Highl ..t.#..P!..s.g.Template\\Yuan\\Marketa..labelC ..erA..Uncheck.(+.....!\"a#.7!.@.a#..T.C`R A ..........."
+            }
+          ]
+        },
+        "Chapel": {
+          "ascii": 28,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 54668870,
+              "context": ".b..:...6..O..6.Shee...8..I.U...Al/4h......4.ChapelW...i.....iDd.FieldHarT...o.....:.Selec..9.....9.....O..7*`.erYar"
+            },
+            {
+              "offset": 59255923,
+              "context": ".7..`.....T..5..`.... ......@......Topic.. ..Chapel...itle`.......... ..Text..... ^vc ^mb . ..jr ^i3`1.A...f3 . ..c0"
+            },
+            {
+              "offset": 335121293,
+              "context": "@~ 3.0. 3.Highl ..t.#..P!..s.g.Template\\Yuan\\Chapela..labelSch!TA..Uncheck.(+.....!\"a#.7!.@.a#..T.C`R A ............"
+            }
+          ]
+        },
+        "Church": {
+          "ascii": 8,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1972841,
+              "context": "..........`.....T..5..... .... .@... ......EBChurch.. .....EB........... ....Lwr..\".Tip.. 2........................."
+            },
+            {
+              "offset": 335353291,
+              "context": "..B...........*@......-@..$...`V .....30#....Church..J.......@.......%@...s@\"..(@..w.....,....20B..........V.4.b.10#"
+            },
+            {
+              "offset": 336701154,
+              "context": "-@......0@..?... ^.........'8.........W\"...C.Church..............'@...C..*@...C.-.....8'...^.........5@%.....(....+."
+            }
+          ]
+        },
+        "Well": {
+          "ascii": 23,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55587666,
+              "context": "....Citizen.. .......... ..Nomad`.....@... ..Well`........`?@..Lwr.. .....Tip.p .................... ............."
+            },
+            {
+              "offset": 59257992,
+              "context": "...D<$H..Gx!e....y :\".%.AH.MarketC.....,AG\"..Well ...... .@..Tavern ...... .`&.TradingPoA....#2.......Cemetery ..."
+            },
+            {
+              "offset": 335309328,
+              "context": "6.J.`.... ...C..@... .../...Models\\Buildings\\Well`.`..01Mesh.rsc:edge..3.2.*3.3..3.(.....,.2@,.aterial\\SelectionMa"
+            }
+          ]
+        },
+        "Farm": {
+          "ascii": 24,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1973093,
+              "context": "..........`.....T..5..... .... .@... ......EBFarmhouses.. .....EB........... ...#.Lwr..&.Tip.. :................ ."
+            },
+            {
+              "offset": 54667282,
+              "context": "cated..2.*..2.stablish..5....Exports..g.%..g.Farm.......Firefight..5..f.oodi..2....Go!..nG!5.......Healthy..1..f.H"
+            },
+            {
+              "offset": 59263775,
+              "context": "..................... &.Q.......@..ProfessionFarme ..s ^ab...@1.... ..e ............... ........@[.^p ..(.dDialogC"
+            }
+          ]
+        },
+        "Orchard": {
+          "ascii": 10,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 59284951,
+              "context": "..`.....T..5..`.... ........ ......Topic. ...Orchard...itle.. .......... ..Text.H... ^vc ^mb . ..jr ^i3`1.B...f3 ..l "
+            },
+            {
+              "offset": 335180545,
+              "context": "..... ...L ....?. ...1...Terrain\\TiledDecals\\Orchard.Material.rsc:resource 7..? ......`............1.=......1.......T"
+            },
+            {
+              "offset": 336768680,
+              "context": "..Yuan\\Toolbar@...rsc:food..# ..Template\\@..\\Orchard`#.resource..@J... ... ...`.............................Tr......."
+            }
+          ]
+        },
+        "Pasture": {
+          "ascii": 15,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 59286482,
+              "context": "..`.....T..5..`.... ........ ......Topic.. ..Pasture...itle.. .......... ..Text..... ^vc ^mb . ..jr ^i3`1.B...f3 ..l "
+            },
+            {
+              "offset": 335118409,
+              "context": ".... ...L .....?. ...1 ..Terrain\\TiledDecals\\PastureMater.ial.rsc:resource 7..? ......`............1.=......1.......T"
+            },
+            {
+              "offset": 336768821,
+              "context": "..Yuan\\Toolbar@...rsc:food..# ..Template\\@..\\Pasture`#.resource..@J... ... ...`............|................Tr......."
+            }
+          ]
+        },
+        "Gather": {
+          "ascii": 50,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55569358,
+              "context": " .@..........!.Doctor..@F...............@I@..Gather`.@l...............\".uel..\"........\"...Tool`.!........@... |.Perf"
+            },
+            {
+              "offset": 59258577,
+              "context": "......)...).!& TFu.....u..r ]....*n\"i`....@g.GathererHutC..... jA5 N!.....!..... i . E o... .. .!.......!.....D`(..P"
+            },
+            {
+              "offset": 334728388,
+              "context": "6.J.`.... ...Q..@... ...E...Models\\Buildings\\GathererSh.elter...`(.01Mesh.rsc:edge.3I.2..I.>.*...B.2@B.a ..ial\\Selec"
+            }
+          ]
+        },
+        "Castle": {
+          "ascii": 124,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55600352,
+              "context": ".T..5..... .... .@... ......King@.........`..Castle.. ..[FT]........ ....Lwr....Tip.( *.......... X................."
+            },
+            {
+              "offset": 59344802,
+              "context": "ble.rsc:reso.urce..$.priteSheet..$.. H.CustomCastleTip.. ..Build...@v...! ..Yao\\Toolbar .`N@..Zhuangshi...@*... ..d "
+            },
+            {
+              "offset": 256061467,
+              "context": "Ab.....5...@.....T0..x. ... ......Models\\Old\\Castle.fbx.....W.... <.....=..*....Build01Mesh.rsc:resource..2@..ateria"
+            }
+          ]
+        },
+        "Doctor": {
+          "ascii": 28,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 55569328,
+              "context": "ing.. ..............@W....Heal .@..........!.Doctor..@F...............@I@..Gather`.@l...............\".uel..\"........"
+            },
+            {
+              "offset": 335137163,
+              "context": "resource..#.. .StringTable`$.game...s`..En@..Doctor H... . ..... i ......K....:commonButton.J.d../. 2.Dis@~ 3.0. 3.H"
+            },
+            {
+              "offset": 336676263,
+              "context": "....!.%.@.... ...............!...`_..1 .d..UpDoctor....k......... ...+......A.........`F.*.\"$....!d.........E!... .."
+            }
+          ]
+        },
+        "MegaMod": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 336728444,
+              "context": "./....... g....6@.........@.. .....c...But'Z.MegaMod....5.........`.E..barBridge`..R.......g!.#.o(4.ing..%........`.."
+            }
+          ]
+        },
+        "IdleYao": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 59345863,
+              "context": "urce..@e... .@o..`....J:\\kit\\BanishedKit\\Yao\\IdleYao\\bin\\...............D#D...I..0.A....D#D...........R\".w......w.`.."
+            }
+          ]
+        },
+        "Yao": {
+          "ascii": 151,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2005923,
+              "context": "der@4 2.. . n... .@....@.@]..& ..Q.ProductionYao`P.textPrevYear..%..*.storageItem.\") . ........................`."
+            },
+            {
+              "offset": 55219737,
+              "context": "?;H?=:9:86&....v..:@G=OUb.]*G.8>F[..u.!..QYh&Yao.EJS.,/5.W9c.cjz.Z^k.O>..QWe.9?K.!...fjs.z~.... .....vy..d7{.DK]."
+            },
+            {
+              "offset": 59340700,
+              "context": "....T..... ... ..+...Game\\StartCondition....sYao.rsc.`...3I.. Q..K.R..  C.UI\\IdleStringTable@/.:resource.. #.OldY"
+            }
+          ]
+        }
+      },
+      "ext_token_count": {
+        "rsc": 6871,
+        "png": 1152,
+        "wav": 1,
+        "fbx": 897
+      },
+      "prefix_unique_names": {
+        "Template": [
+          "animalshelter",
+          "build",
+          "cemeteryg",
+          "citizencore",
+          "citizenhuoshan",
+          "clear",
+          "clearcore",
+          "clearshi",
+          "clearwamu",
+          "crop",
+          "dongwu",
+          "fishfarm",
+          "fishfarma",
+          "huanyuebuild",
+          "naturalresourceher",
+          "naturalresourceoni",
+          "naturalresourceroc",
+          "naturalresourcerock",
+          "naturalresourcetree",
+          "nomad",
+          "nomadcore",
+          "rawm",
+          "tombstone",
+          "traderboat",
+          "tunnelstart",
+          "utilitylimits",
+          "utilitymaplarge",
+          "woodbridgestart",
+          "wupin",
+          "yuan",
+          "yuana"
+        ],
+        "Models/Buildings": [
+          "chapel",
+          "cutteryard",
+          "doctorhous",
+          "doctorhouse",
+          "fishermans",
+          "foresterlo",
+          "gatherersh",
+          "gatherershelter",
+          "herbalist",
+          "ho",
+          "hostel",
+          "hunterlodg",
+          "hunterlodge",
+          "ironmine",
+          "market",
+          "quar",
+          "quarry",
+          "schoolhous",
+          "stonehouse",
+          "storagebar",
+          "tailor",
+          "toolmaker",
+          "townhall",
+          "tra",
+          "well",
+          "woodhouse"
+        ],
+        "Text": [],
+        "Dialog": [
+          "build",
+          "consumeproducefm",
+          "createbar",
+          "loading",
+          "loadingspritesheet",
+          "production6",
+          "productionyao",
+          "sharedelements",
+          "sprite",
+          "spriteshee",
+          "spritesheet",
+          "standard",
+          "statusbar",
+          "storagefm",
+          "stringtable",
+          "tooltip",
+          "townhall",
+          "trade",
+          "work"
+        ],
+        "Audio": [
+          "effect",
+          "effects\\fire",
+          "effects\\r",
+          "music",
+          "music\\gatherers.rsc",
+          "music\\menu_m"
+        ],
+        "Texture": [
+          "ao",
+          "decal",
+          "modeltexture.rsc",
+          "particle",
+          "ui"
+        ],
+        "Terrain": [
+          "tileddecals\\buildin",
+          "tileddecals\\clearareamat",
+          "tileddecals\\cropfie",
+          "tileddecals\\dirtroa",
+          "tileddecals\\orchard",
+          "tileddecals\\pasturemater",
+          "tileddecals\\selecta",
+          "tileddecals\\stonero",
+          "tileddecals\\storage",
+          "tileddecals\\tunnelm"
+        ]
+      }
+    },
+    {
+      "file": "C:\\Program Files (x86)\\Banished\\Windata\\MegaMod.pkm",
+      "size_bytes": 2137317397,
+      "size_mb": 2038.3,
+      "path_occurrences": 49712,
+      "unique_paths": 10116,
+      "ascii_runs": 20744977,
+      "top_dirs": {
+        "(root)": 6974,
+        "models": 1981,
+        "template": 873,
+        "ui": 113,
+        "dialog": 58,
+        "audio": 23,
+        "materialinstance": 18,
+        "build": 17,
+        "s": 10,
+        "linstance": 7,
+        "e": 6,
+        "ialinstance": 5,
+        "nstance": 5,
+        "terrain": 5,
+        "aterialinstance": 4,
+        "material": 4,
+        "game": 3,
+        "nce": 3,
+        "erialinstance": 2,
+        "texture": 2,
+        "": 1,
+        "ce": 1,
+        "te": 1
+      },
+      "extensions": {
+        "rsc": 4541,
+        "png": 4470,
+        "fbx": 1051,
+        "tif": 27,
+        "wav": 18,
+        "jpg": 8,
+        "ksm": 1
+      },
+      "ext_occurrences": {
+        "rsc": 32079,
+        "fbx": 11384,
+        "png": 6188,
+        "tif": 28,
+        "wav": 24,
+        "jpg": 8,
+        "ksm": 1
+      },
+      "prefix_counts": {
+        "Template": 2233,
+        "Models/Buildings": 36,
+        "Text": 0,
+        "Dialog": 78,
+        "Audio": 33,
+        "Texture": 9,
+        "Terrain": 57
+      },
+      "prefix_unique": {},
+      "sample_paths": [
+        "audio\\animal\\duck.rsc",
+        "audio\\animal\\duck0.wav",
+        "audio\\animal\\duck1.wav",
+        "audio\\animal\\duck2.wav",
+        "audio\\animal\\duck3.wav",
+        "audio\\animal\\horse.rsc",
+        "audio\\animal\\horse0.wav",
+        "audio\\animal\\horse1.wav",
+        "audio\\animal\\horse2.wav",
+        "audio\\animal\\horse3.wav",
+        "audio\\animal\\llama.rsc",
+        "audio\\animal\\llama0.wav",
+        "audio\\animal\\llama1.wav",
+        "audio\\animal\\llama2.wav",
+        "audio\\animal\\llama3.wav",
+        "audio\\animal\\swine.rsc",
+        "audio\\animal\\swine0.wav",
+        "audio\\animal\\swine1.wav",
+        "audio\\animal\\swine2.wav",
+        "audio\\animal\\swine3.wav",
+        "audio\\effects\\bell.wav",
+        "audio\\effects\\field.wav",
+        "audio\\tool\\saweffect.rsc",
+        "game\\toolbar.rsc",
+        "colonial.rsc",
+        "stringtable.rsc",
+        "ui\\cityroadsstringtable.rsc",
+        "ui\\colonialstringtable.rsc",
+        "other.rsc",
+        "dialog\\stringtable.rsc",
+        "colorroads.rsc",
+        "table.rsc",
+        "dialog\\work.rsc",
+        "dialog\\sharedelements.rsc",
+        "small.rsc",
+        "dialog\\bltrade.rsc",
+        "dialog\\spritesheet.rsc",
+        "dialog\\tooltip.rsc",
+        "medium.rsc",
+        "dialog\\chootownhall.rsc",
+        "dialog\\imagestatusheart.rsc",
+        "dialog\\clmeetinghouse.rsc",
+        "ui\\colonialhousespritesheet.rsc",
+        "dialog\\cminimize.rsc",
+        "dialog\\consumeproduceleft.rsc",
+        "dialog\\consumeproduce.rsc",
+        "dialog\\cstorage.rsc",
+        "dialog\\dsphconsumeproduce.rsc",
+        "dialog\\dsphstorage.rsc",
+        "bar.rsc",
+        "ade.rsc",
+        "dialog\\dsroadssharedelements.rsc",
+        "dialog\\dssvconsumeproduce.rsc",
+        "dialog\\dssvstorage.rsc",
+        "dialog\\fctownhall.rsc",
+        "dialog\\librarywork.rsc",
+        "dialog\\spritesheetline.rsc",
+        "ui\\colonialspritesheet.rsc",
+        "dialog\\minimize.rsc",
+        "dialog\\newgame.rsc"
+      ],
+      "cjk_utf8_runs": 436,
+      "cjk_utf16_runs": 62052960,
+      "cjk_samples": [
+        {
+          "offset": 170934,
+          "text": "糞鹢"
+        },
+        {
+          "offset": 874573,
+          "text": "摬䋞"
+        },
+        {
+          "offset": 1210309,
+          "text": "跨歴"
+        },
+        {
+          "offset": 1473841,
+          "text": "貁伷"
+        },
+        {
+          "offset": 11,
+          "enc": "u16",
+          "text": "倀堀"
+        },
+        {
+          "offset": 29,
+          "enc": "u16",
+          "text": "蹔琍"
+        },
+        {
+          "offset": 52,
+          "enc": "u16",
+          "text": "耀畁楤屯湁浩污摜捵"
+        },
+        {
+          "offset": 71,
+          "enc": "u16",
+          "text": "爮捳爺獥畯爈散"
+        },
+        {
+          "offset": 125,
+          "enc": "u16",
+          "text": "堗怃"
+        }
+      ],
+      "keyword_hits": {
+        "Gatherer": {
+          "ascii": 164,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1533477,
+              "context": "... ..Colon X`&.husbandry <.ms..&  .Template\\Gatherer U.lter`0..W.(@O... .., Z..`.............................Tr......"
+            },
+            {
+              "offset": 521359174,
+              "context": "..A......A.`.....T0..x. ... ......Models\\DSSVGatherer.fbx....H.G|.. >..Q.?..,..0.Build01Mesh.rsc:resource..2@0.aterial"
+            },
+            {
+              "offset": 678850750,
+              "context": "M......M..@.....T0..x. .@..*...Models\\Flax`..Gatherer.....fbx.H..YU... P..?.Q..>..B.build01Mesh.rsc:resource..2@B.ater"
+            }
+          ]
+        },
+        "Forester": {
+          "ascii": 190,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2002292,
+              "context": "...................Tr........ .... ........FOForesterTip.. ..Build...... ,..  ..Colonial.rsc:wood 7.ourcesitems..! $.T"
+            },
+            {
+              "offset": 314619199,
+              "context": "...e6.....Y6.`.....T0..x. ... ......Models\\CCForester.fbx......o... <....=..*....Build01Mesh.rsc: D.ource..2@..a Q.ial"
+            },
+            {
+              "offset": 682759989,
+              "context": "...V\".....J\".`.....T0..x. ... ......Models\\FOForester.fbx..N.l..... <....=..#....Build01Mesh.rsc: =.ource..2@'.a J.ial"
+            }
+          ]
+        },
+        "Fisherman": {
+          "ascii": 36,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1526635,
+              "context": "@... .... ..Z`&.husbandry <.ms..%  .Template\\FishermansDock`/....&@N... ... ...`.............................Tr........"
+            },
+            {
+              "offset": 1292138821,
+              "context": "rce.. N.. A.diffuse.N.odels\\M.U.Instance\\TinyFishermanTexture..N..@J`n..., ..I.Buildings\\....;.. /.s ....( ..Terrain\\.."
+            },
+            {
+              "offset": 1954879344,
+              "context": ").W......W.`.....T0..x. ... ......Models\\TinyFisherman.fbx.z...F.I.. ?...V - ...-..1.Build01Mesh.rsc:resource..2@1.ater"
+            }
+          ]
+        },
+        "Hunter": {
+          "ascii": 102,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1535578,
+              "context": "... ..Colon X`&.husbandry <.ms..\"  .Template\\HunterLodg.w..S.'@K... ..d ...`.............................Tr........ "
+            },
+            {
+              "offset": 110421654,
+              "context": "`.....T..... ... ..#...Models\\Buildings\\DruidHunter.AO.png....U.... E..Texture\\AO....rsc.q.l..... k.... Y ..@..@.@l."
+            },
+            {
+              "offset": 683079272,
+              "context": "..............`.....T0..x. ... . ...Models\\FOHunter.fbx.....h... :... $@...#..,.Build01Mesh.rsc:resource..2@'.a J.ia"
+            }
+          ]
+        },
+        "Farmer": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2006031,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Farmer......Tip......Death..@. ...A ..Bd ....`........................."
+            }
+          ]
+        },
+        "Blacksmith": {
+          "ascii": 273,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1507847,
+              "context": "olonial.rsc:metalworkitems..%  .Template\\cc17Blacksmith`/.resource.&@N... ..} ...`.............................Tr......."
+            },
+            {
+              "offset": 224831325,
+              "context": "8.s......s.`.....T0..x. ... ......Models\\cc17Blacksmith.fbx....Z..o.. @...r . ......2.Build01Mesh.rsc:resource..2@2.ater"
+            },
+            {
+              "offset": 227621610,
+              "context": "y1.....m.M.@.....T./...4... ......Models\\cc17Blacksmith.fbx....Z..o.. @..' A..1 N.?..... .`... . ..?.@.F@E@... ..mesh..x"
+            }
+          ]
+        },
+        "Tailor": {
+          "ascii": 298,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1567000,
+              "context": " ..Colon X.&.finedtextile A.ms... %.Template\\Tailor.,.S.'@K... ..d ...`.............................Tr........ ...i "
+            },
+            {
+              "offset": 538326228,
+              "context": "ls\\DSSVBlacksmith.fbx.....dG|.. @..;.A..*..2.TailorBuild01Mesh.rsc:resource...2@..aterial\\SelectionMask.....6.6..6.S"
+            },
+            {
+              "offset": 1158261151,
+              "context": ".diffuse..> ..Models\\M.U.Instance\\NewMedievalTailorTextur.e..R.. A.d`r..., ..M.Buildings\\....;.. /.s ....( ..Terrain"
+            }
+          ]
+        },
+        "Miner": {
+          "ascii": 110,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1540854,
+              "context": "ringTable.rsc:.resource..(.priteSheet..(.. P.MineralR.<.sItemsTip.....@..... ..Game\\Toolbar..Y #..@$... ... ...`..."
+            },
+            {
+              "offset": 2055890682,
+              "context": " ..t.#..P!..s@g@..Template\\BLMQuarry2a..labelMinerA..Uncheck.(+.....! a!.5!.@..., ...R.C`P ? ............Q.Y......M"
+            },
+            {
+              "offset": 2136915582,
+              "context": "....(X......editLimiti..e 0.. _.1 .....ena!b.MinerWorkButt...7Y.....m.happ 9.ss`m..Z.z: i..0.ighl ..... 0.. 0......"
+            }
+          ]
+        },
+        "Quarry": {
+          "ascii": 350,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1503660,
+              "context": ".rsc:mineralresourcesite.ms..  '.Template\\BLMQuarry`1.*...@P... ..n ...`.............................Tr........ ...n"
+            },
+            {
+              "offset": 55588404,
+              "context": "|............@.....T0..x@... ......Models\\BLMQuarry.fbx.s....o... ;....<..*..-.2Build01Mesh.rsc:resource..2@..ateria"
+            },
+            {
+              "offset": 59568894,
+              "context": "..$.......$.@.....T./...4... ......Models\\BLMQuarry.fbx.s....o... ;....$.., D.?..... .`... . ..?.@.F@m@... ..meshIro"
+            }
+          ]
+        },
+        "Stone": {
+          "ascii": 2261,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1486039,
+              "context": ".( ...@... .... .@V@.`&.Tracks..* ..Template\\StoneRailroadBridg..|..@K... .. ....`.............................Tr.."
+            },
+            {
+              "offset": 88130858,
+              "context": ".o.. J.....%; b.?..... .`.@. ..?.@.F`. ... ..Stone...1build01..= ....MaterialInstance\\..0.BL1B.2.AO.rsc:resource`.@"
+            },
+            {
+              "offset": 107316645,
+              "context": "source.. I.. ...3..>.MaterialInstance\\DruidicStone2..?..6..7.OldBr H.h..:.7.\":..v@..'..?`....`m.damag . /..-.. . .."
+            }
+          ]
+        },
+        "Iron": {
+          "ascii": 466,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1536359,
+              "context": "..Colonial.rsc:marketitems... ..Template\\CartIron`&.resource..@E... ... n..`.............................Tr......."
+            },
+            {
+              "offset": 55650949,
+              "context": ". <.., D.?..... .`.@4 ..?.@.F`. ... ..build01Iron..8 ....MaterialInstance....B.1.AO.rsc:resource.. ^@...+..D.Scaff"
+            },
+            {
+              "offset": 59568962,
+              "context": "...$.., D.?..... .`... . ..?.@.F@m@... ..meshIronDestroy..2 ....MaterialInstance....2AO.rsc:resource.. Q.. ...+..>"
+            }
+          ]
+        },
+        "Coal": {
+          "ascii": 150,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1564342,
+              "context": "ansparentstoragey.ards..1 ).Template\\S...Y ..CoalT..4`D.resource..@c... ..X....`.............................Tr..."
+            },
+            {
+              "offset": 371220854,
+              "context": "...c.1......%..`.....T0..x. ... ......Models\\CoalShack.fbx.(....@... ;.... ) ...)..-.Build01Mesh.rsc:resource..2@-"
+            },
+            {
+              "offset": 1006830220,
+              "context": "rce.. N.. A.diffuse..6 ..Models\\M.U.Instance\\CoalShackTexture..J.. 9.d`j..., ..E.Buildings\\....;.. /.s ....( ..Ter"
+            }
+          ]
+        },
+        "Tools": {
+          "ascii": 24,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1512675,
+              "context": "..Colonial.rsc:cellaritems..' ..Template\\C`..ToolsShort`..resource..@M... ... X..`.............................Tr.."
+            },
+            {
+              "offset": 99795208,
+              "context": ".+...) >.?..... .`... . ..?.@.F@g@... ..meshBTools... ..{.aterialInstance\\BronzeAO.rsc:res.ource`... L..-..:.LWood2"
+            },
+            {
+              "offset": 2056208803,
+              "context": "T.....`.... ......@... ...!...Template\\CellarToolsShort.r.sc:ui..\"..%.map..#..&.zone..&..'.t ..bar..+..*.cre . ..ce"
+            }
+          ]
+        },
+        "Wood": {
+          "ascii": 2925,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1490629,
+              "context": ".( ...@... .... .@V@.`&.Tracks..) ..Template\\WoodRailroadBridg..{..@J... ..X....`.............................Tr.."
+            },
+            {
+              "offset": 45942433,
+              "context": ",....CAtile..0..(.frame.$(.Bston..dA..+....BLWood.^.damag!. 3..... . ....\"4........6...u..R.J.I@.@?.D@...@\"......`"
+            },
+            {
+              "offset": 54850095,
+              "context": "ce....B...AO.rsc:resource.. [@U..2..E.SWShackWoods..>`:....:...@w.damag.6..... . .... ...............>.......?.6.?"
+            }
+          ]
+        },
+        "Firewood": {
+          "ascii": 150,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1564496,
+              "context": "sc:storageyardToolbar...* $.Template\\S. .Y  .Firewood`8.resource..@W... .., b..`.............................Tr......."
+            },
+            {
+              "offset": 520676654,
+              "context": "..4......4.`.....T0..x. ... .. ...Models\\DSSVFirewoodSplitter..fbx.. RfG|.. F....G..5..8.ABuild01Mesh.rsc:resource..2@"
+            },
+            {
+              "offset": 1160443499,
+              "context": "e.. =.. ;.diffuse..8 ..Models\\M.O.Instance\\NMFirewood1Texture..L.. ;.s u...( ..Terrain\\..@...5@...`.............}...}."
+            }
+          ]
+        },
+        "Ale": {
+          "ascii": 103,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1501923,
+              "context": ".. ..Colonial.rsc:alcoholitems..  ..Template\\Alegarden`(.resource..@G... ..x ...`.............................Tr."
+            },
+            {
+              "offset": 9715170,
+              "context": "..P7.8......8..@.....T..#.. ... ......Models\\Alegarden.fbx.9G...o... ;....<..,.. E.mesh.S..... . c.....?........."
+            },
+            {
+              "offset": 346529681,
+              "context": "...BD*y..BC ..@A.%5.D`...BEA.BFAGAF ... ..l>FAleC.IA!%1.!BIAJA# ... ..#BKAL ..J ..LA%B' .@..'BMA*BNAOAN ..) ..{>N"
+            }
+          ]
+        },
+        "Beer": {
+          "ascii": 21,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2128753,
+              "context": " ..riaY.leyi..resourc!.CP..,.Sorghum..-E...-.Beer..*B...*.Natu\"..R.v!x....-!...0.......Cot\"..\"...0....Hops..[A...."
+            },
+            {
+              "offset": 369445414,
+              "context": "m.........@.....T./...4..@......Models\\CMRootBeer.fbx.L.<..}... <... =..- F.?..... .`... . ..?.@.F@A@... ...l...5 "
+            },
+            {
+              "offset": 889619203,
+              "context": "rce.. =.. ;.diffuse..7 ..Models\\M.O.Instance\\BeerBarrelTexture..K.. :.s t...( ..Terrain\\..@...5@...`.............z"
+            }
+          ]
+        },
+        "Bread": {
+          "ascii": 77,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 85961191,
+              "context": "..52.a......a..@.....T./...4... ......Models\\Breadcheese.fbx..Zf...o.. =..k >... H.?..... .`... . ..?.@.F@B@... ..m"
+            },
+            {
+              "offset": 712529890,
+              "context": " <.., D.?..... .`... . ..?.@.F@@@... ..GingerBread..1 ....MaterialInstance....AO.rsc:resource`.@Q..5..=.NoSnow..A.."
+            },
+            {
+              "offset": 897556475,
+              "context": "rce.. 5.. 3.diffus ..2 ..Models\\M.G.Instance\\BreadTexture..F@...`..............G......;..`.....T..... ... ..$...Mod"
+            }
+          ]
+        },
+        "Fish": {
+          "ascii": 258,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1520485,
+              "context": "..Colonial.rsc:dockitems2a... ..Template\\D ..Fish`&.resource..@E... .......`.............................Tr......."
+            },
+            {
+              "offset": 153189492,
+              "context": ".:.9..n.floorOutside ...=.:.\"=.1x0..|.1..> ..FishPost.......5..h..v.. .anvil..b.0..b.WoodW!..1B..4...b....B5.damag"
+            },
+            {
+              "offset": 160892529,
+              "context": ".:.9..n.floorOutside ...=.:.\"=.1x0..|.1..> ..FishPost.......5..h..v.. .anvil..b.0..b.WoodW!..1B..4...b....B5.damag"
+            }
+          ]
+        },
+        "Meat": {
+          "ascii": 372,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1540064,
+              "context": "... ..Game\\Toolbar.rsc:storage..! ..Template\\MeatLocke.$.resource..@G... ... p..`.............................Tr.."
+            },
+            {
+              "offset": 145130349,
+              "context": "s ..ce...AO.rsc:resource.@.@...-..;..9.....1.MeatCuts..2 ...+..6.<`5.damag f 3..... . ....!..............K...|..b."
+            },
+            {
+              "offset": 546454830,
+              "context": "Jw.....>...@.....T./...4... ......Models\\DuckMeat.fbx..;...o.. :.......+ B.?..... .`... . ..?.@.F@k@... ..mesh..0 "
+            }
+          ]
+        },
+        "Vegetables": {
+          "ascii": 47,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2118070,
+              "context": ".......T...A..... .... ..... ...'...Material\\Vegetables....rsc:normal../..+.AlphaTest.....4.depth..(..3.._.reflect..`..."
+            },
+            {
+              "offset": 51729369,
+              "context": "erialInstance....AO.rsc:resource`... L..0..>.Vegetables..<.1..4.2..5 n... . .... ........,...y._..nK=/..>p._>sK.>!h...l%"
+            },
+            {
+              "offset": 204114977,
+              "context": "erialInstance....AO.rsc:resource`... K..0..>.Vegetables..<.,..4.Leav..0 i... . .... .........V..}..../k..U.>{..>...?!a.."
+            }
+          ]
+        },
+        "Herbs": {
+          "ascii": 13,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1860652,
+              "context": "6`b.Firew..O.7.. O.Material..z.8.K.oo....9`..Herbs.. 5@i.10`W.Clothing......Luxurie../.2`p.Dry G ..s..`............"
+            },
+            {
+              "offset": 2055528225,
+              "context": "............Tr........ .... ........ClearWildHerbsTip........ /... ..NewFlora.rsc:`:.....7 ..Template\\`.@V.Resourc."
+            },
+            {
+              "offset": 2124383756,
+              "context": "e Oil.f....6.. 6.....:.Sal ... .....3A,......Herbs.7..a..7@.....7...8b#.3..8`..:...Ba..bJ.2.. .`...*.Egg]b.._.)@..."
+            }
+          ]
+        },
+        "Coat": {
+          "ascii": 124,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2037174,
+              "context": "ol` ....c.Potato`\".......Firew...$..G.LeatherCoat`L..!..\"..+..j.Wh 0`).#..%.....x..L.Cabbag.*.....'.or....s.Squash"
+            },
+            {
+              "offset": 1320484575,
+              "context": ".... ... ..*...Models\\MaterialInstance\\Win ..Coat2AO.png.~.9..o... 5.Texture\\AO....rsc.q.l..... r...U.s..@.@. .@s."
+            },
+            {
+              "offset": 2039068710,
+              "context": "j........`.....T./...4... ......Models\\WinterCoat2.fbx.Gj~...o.. =... >... H.?..... .`... . ..?.@.F@B@. ...mesh..3"
+            }
+          ]
+        },
+        "Clothing": {
+          "ascii": 32,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1511623,
+              "context": "..Colonial.rsc:cellaritems..* ..Template\\C`..ClothingShort`1.resource..@P... ..X....`.............................Tr.."
+            },
+            {
+              "offset": 366937677,
+              "context": "....\".K......K.`.....T0..x. ... ......Models\\ClothingStall.fbx..\\....o.. ?..B.@..-..1.Build01Mesh.rsc:resource..2@1.at"
+            },
+            {
+              "offset": 833251099,
+              "context": "lInstance...B.*.AO.rsc:resource.. W I...3..A.ClothingStall..?..1..7.MFruit..5.0..5.bread ...j..4.Spice..i./..i.Fish..3"
+            }
+          ]
+        },
+        "Leather": {
+          "ascii": 193,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1985101,
+              "context": "age.rsc: ..VHousing... #.Template\\...e2x4tentLeather`5.resource..@Z... ... ...`.............................Tr......."
+            },
+            {
+              "offset": 142090636,
+              "context": "e..K ..Models\\Buildings\\Tannery\\M.a.Instance\\LeatherCuredText ..._.. N.s ....( ..Terrain\\..@...5@...`..............y."
+            },
+            {
+              "offset": 527464392,
+              "context": "SSVHouseTent2x4.fbx...{.IG|.. B....@1 7.8..4.Leather1Build02Mesh.rsc:resource...2@<.aterial\\SelectionMask.....6.6..6."
+            }
+          ]
+        },
+        "Wool": {
+          "ascii": 51,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 674283801,
+              "context": " ..pB@o..@.F. ..mesh../ ..}.MaterialInstance\\WoolBagAO.rsc:r.esource`.@H..-..;..9..z . ....@..........F..5(..... ."
+            },
+            {
+              "offset": 1324165340,
+              "context": "rce.. 5.. 3.diffus ..4 ..Models\\M.G.Instance\\WoolBagTexture..H@...`..............G......;..`.....T..... ... ..&..."
+            },
+            {
+              "offset": 1936184724,
+              "context": "0....h!V.\"..f!......O.t.V..1....Cr#..T..0..b.WoolBag..1..$...C&.damag#$ 8..... . ....#........D...|.9..... ..?/<.?"
+            }
+          ]
+        },
+        "School": {
+          "ascii": 441,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1557473,
+              "context": "ringTable.rsc:.resource..(.priteSheet..(.. P.SchoolItemsTip.....@w.... ..Game\\T *.bar`E.service \"..@#... ... ...`..."
+            },
+            {
+              "offset": 367826724,
+              "context": ".............`.....T0..x. ... ......Models\\CLSchool.fbx.p....}.. :....;..(..,.Build01Mesh.rsc:resource..2@,.aterial\\"
+            },
+            {
+              "offset": 484998936,
+              "context": " ......Models\\Dock.fbx..P...o.. 6....7..#..(.SchoolMesh.rsc:resource..2@'.aterial\\SelectionMask.....6.6..6.Skin..:.."
+            }
+          ]
+        },
+        "Hospital": {
+          "ascii": 100,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1577161,
+              "context": "...................Tr........ .... ........CLHospitalTip.. ..Build...... ,... ..Colonial.rsc:healthitems..! ..Template"
+            },
+            {
+              "offset": 241777328,
+              "context": "\\cc17BuildingsNew.fbx..7.`..o.. B..1.C..,..4.Hospital`<.01Mesh.rsc:resource..2@0.aterial\\SelectionMask.....6.6..6.Skin"
+            },
+            {
+              "offset": 362270245,
+              "context": ".v...........`.....T0..x. ... ......Models\\CLHospital.fbx._.:..}... <....=..*....Build01Mesh.rsc:resource..2@..aterial"
+            }
+          ]
+        },
+        "Market": {
+          "ascii": 567,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1521682,
+              "context": " ..Colonial.rsc:dockitems2..! ..Template\\D ..Market`'.resource..@F... ... Q..`.............................Tr......."
+            },
+            {
+              "offset": 114148683,
+              "context": ".....@.....T..... ... ..4...Models\\Buildings\\Market ..terialInstance .@...png.{}\\..o... ?.Textur .@G....rsc...m....."
+            },
+            {
+              "offset": 206883228,
+              "context": "$.i.....t...@.....T0..x@... ......Models\\CartMarket.fbx......o... <..2.=..!....FoodMesh.rsc:resource..2@%.aterial\\Se"
+            }
+          ]
+        },
+        "Town Hall": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2130553475,
+              "context": "..antasy ....@....Lwr`!.f.!.c.4..!.Tip.. 0.A Town Hall for the nobility...`........................`.....T..!.. ... ..."
+            }
+          ]
+        },
+        "Chapel": {
+          "ascii": 241,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1579408,
+              "context": "...................Tr........ .... ........CSChapelTip.. ..Build..... (... ..Colonial.rsc:religiousitems...  .Templa"
+            },
+            {
+              "offset": 295613287,
+              "context": "7Shrines.fbx...`...o.. =... .@...... I.pointsChapel@.... ... ..use ...... ...build......... ..3 #... ;.@ . ..`4... /"
+            },
+            {
+              "offset": 344845364,
+              "context": "@....;....../..`.....T0..x. ... ......Models\\ChapelDutch.fbx.......o.. =.... + ...+../.Build01Mesh.rsc:resource..2@/"
+            }
+          ]
+        },
+        "Church": {
+          "ascii": 161,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1508286,
+              "context": "olonial.rsc:religiousitems..!  .Template\\cc17Church.+.so ..e..@J... ... ...`.............................Tr........ "
+            },
+            {
+              "offset": 237422129,
+              "context": "........u..`.....T0..x. ... ......Models\\cc17Church.fbx.l{j..o... <..3.=..*....Build01Mesh.rsc:reso F.e..2@..aterial"
+            },
+            {
+              "offset": 270879010,
+              "context": "uildingspack.fbx.......p.. C....@2 8.-..5.OldChurchB@>.01Mesh.rsc:reso ..e..2@1.aterial\\SelectionMask.....6.6..6.Ski"
+            }
+          ]
+        },
+        "Well": {
+          "ascii": 129,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 543821962,
+              "context": "#.J......J.`.....T0..x. ... ......Models\\DSSVWells.fbx.&g0nG|... ;....<..+..-.1aBuild02Mesh.rsc:resource..2@/.ater"
+            },
+            {
+              "offset": 686982785,
+              "context": "...7......7..@.....T0..x. .@......Models\\FortWell.fbx......o.. :..E.;..(..,.Build01Mesh.rsc:resource..2@,.aterial\\"
+            },
+            {
+              "offset": 1086982335,
+              "context": "..... ... ..'...Models\\MaterialInstance\\Fort.WellAO.png.?....o... 2.Texture\\AO....rsc.q.l..... o.... ] .. ..@.@p.."
+            }
+          ]
+        },
+        "Farm": {
+          "ascii": 150,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1688726,
+              "context": "...............T..5...... .... .@... ......EBFarmhouses.. ....... .....Lwr..!.Tip.G 5.Provides a place for citizen"
+            },
+            {
+              "offset": 551695749,
+              "context": ".](.k........`.....T0..x. ... ......Models\\EBFarmhouses.fbx....L..... >.... , ...,..0.1Build01Mesh.rsc:resource..2"
+            },
+            {
+              "offset": 553887159,
+              "context": "...B.H......H..@.....T..#.. .@......Models\\EBFarmhouses.fbx....L..... >..Q.?../.. K.mesh2.Z..... . o.....?.....`.."
+            }
+          ]
+        },
+        "Orchard": {
+          "ascii": 18,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1546303,
+              "context": ". .... ..Game\\Toolbar.rsc:food... ..Template\\Orchard`..resource..@A... ... L..`.............................Tr......."
+            },
+            {
+              "offset": 2059439780,
+              "context": "j.:resource.. ....StringTable`$.game...s.. &.OrchardCut ].. .@. ... t`u.Q@. ...  -.9.\\SpriteSheet`T..y.. #.Fo ..ter@R"
+            },
+            {
+              "offset": 2124471213,
+              "context": " ..Dialog\\SpriteSheet.rsc:resource... #.BuildOrchard. 4`. L .............................T.N...... ...3..........@.@."
+            }
+          ]
+        },
+        "Pasture": {
+          "ascii": 202,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1550444,
+              "context": ". .... ..Game\\Toolbar.rsc:food... ..Template\\Pasture`..resource..@A... ..X....`.............................Tr......."
+            },
+            {
+              "offset": 515622763,
+              "context": ".%^l.....Rl..@.....T0..x. .@......Models\\DSSVPastureInv.fbx.4b.7MG|.. @....A..-..2.AnimalShelter 8.Mesh.rsc:resource."
+            },
+            {
+              "offset": 537268447,
+              "context": "...........`.....T0..x. ... ......Models\\DSSVPastureInvFence.f.bx.%.9MG|.. E..?.F..2..7`4 <.CornerMesh.rsc:resource.6"
+            }
+          ]
+        },
+        "Hunting": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2059806046,
+              "context": ".. .... .@... ... ...*...Template\\RawM ..rialHuntingGear.rsc:value..(....map.![.model..)..[.work..0..-.rawm.....`...."
+            }
+          ]
+        },
+        "Gather": {
+          "ascii": 191,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1533477,
+              "context": "... ..Colon X`&.husbandry <.ms..&  .Template\\Gatherer U.lter`0..W.(@O... .., Z..`.............................Tr...."
+            },
+            {
+              "offset": 521359174,
+              "context": "..A......A.`.....T0..x. ... ......Models\\DSSVGatherer.fbx....H.G|.. >..Q.?..,..0.Build01Mesh.rsc:resource..2@0.ateri"
+            },
+            {
+              "offset": 678850750,
+              "context": "M......M..@.....T0..x. .@..*...Models\\Flax`..Gatherer.....fbx.H..YU... P..?.Q..>..B.build01Mesh.rsc:resource..2@B.at"
+            }
+          ]
+        },
+        "Cottage": {
+          "ascii": 4,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1542684,
+              "context": "sc:newenglandtoolbar...' #.Template\\NE4x2CapeCottage`4.resource..@S... .., ^..`.............................Tr......."
+            },
+            {
+              "offset": 2058203286,
+              "context": "...`.... ......@... ...!...Template\\NE4x2CapeCottage.r.sc:ui..\"..%.map..#..&.zone..&..'.toolbar..+..*.cre . ..ced..$."
+            },
+            {
+              "offset": 2125153132,
+              "context": "....W.Half`[..s..[. .._M...G. _.+#...>..3....Cottage..3..#..e.H..+.._@eG3....3Double`...3..\"..cC.C.C.....?B^..@.S9J.l"
+            }
+          ]
+        },
+        "Castle": {
+          "ascii": 96,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2001756,
+              "context": "... ..Colonial.rsc:civicitems... ..Template\\FCastle`$.resource..@C... .. ....`.............................Tr......."
+            },
+            {
+              "offset": 667790138,
+              "context": "...G......;...@.....T0..x. ... ......Models\\FCastle.fbx.Q..o.... 9.....:..'..+.build01Mesh.rsc:resource..2@+.aterial"
+            },
+            {
+              "offset": 671215926,
+              "context": ".z............@.....T..#.. ... ......Models\\FCastle.fbx.Q..o.... 9....:..*.. A.:.mesh.V..... . m.....?.....,...._..."
+            }
+          ]
+        },
+        "Happiness": {
+          "ascii": 11,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1614784,
+              "context": "ll`E.resource..#  .m.tringT@U`$.game...s.. &.Happiness i.. .@. ... s .............................T[.t..... ...i..... ."
+            },
+            {
+              "offset": 2106378738,
+              "context": "source.. A.. ?.diffus .@L.C.\\Tiled`I.s\\SelectHappinessTexture..L@...`....................x...y...0.uV.....iV..@.....T.."
+            }
+          ]
+        },
+        "Teacher": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2007955,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Teacher......Tip......Death...@....HB...Bd ....`........................"
+            }
+          ]
+        },
+        "Doctor": {
+          "ascii": 52,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 1524859,
+              "context": ". .... ..Colon X`&.health 9.ms..\" ..Template\\DoctorHous.t..P.%@H... ..d ...`.............................Tr........ "
+            },
+            {
+              "offset": 1352052036,
+              "context": "....Models\\Mini.fbx..2...'.. 6.... $ ...*..(.DoctorBuild01Mesh.rsc:resource...2@..aterial\\SelectionMask.....6.6..6.S"
+            },
+            {
+              "offset": 2056088920,
+              "context": "resource..#.. .StringTable`$.game...s`..En@..Doctor H... . ..... i ......K....:commonButton.J.d../. 2.Dis@~ 3.0. 3.H"
+            }
+          ]
+        },
+        "MegaMod": {
+          "ascii": 11,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 2118169,
+              "context": "(..3.._.reflect..`....C:\\banishedkit\\example\\MegaMod\\bin\\.....>.......0.C..............................&..0&..0!..`G."
+            },
+            {
+              "offset": 2055558630,
+              "context": " ..Game\\Toolbar.*.ports..% ..Template\\UtilityMegaMod.(.y..@K... ..$ ...`.............................Tr........ .... "
+            },
+            {
+              "offset": 2134354611,
+              "context": "......`.....T..!.. ... ......UI\\Sprite\\ButtonMegaMod.png..o.+........'.!.List`%.[.O.m......%.ToolbarBoarding`).TO...."
+            }
+          ]
+        },
+        "Yao": {
+          "ascii": 30,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 297882682,
+              "context": "....@GD.B......] .@......C?@......EG@..\\ '...Yao...Wao...Oao...Sao.. ..G.rb_.E.qb_.L.hb_.M.lb_.P .@'..&..7..ao..'"
+            },
+            {
+              "offset": 336919776,
+              "context": ".*...@......@o....O..I.....'.....;.#.....&..@Yao.j..z...@_.x..*@...^..!..I..z~.!..\\..ZP...x.:_=...\"$./...-K ..I.."
+            },
+            {
+              "offset": 687596581,
+              "context": "aiaGaFaiaSajakaOalaKaOaKaIaTaOaIaYamanaYanaoaYaoa@a?a>aYapaTaiaqara.`sata.`uava.`.`.`wa.`xaya.`zaua.`{a.`|a}a~a~a"
+            }
+          ]
+        }
+      },
+      "ext_token_count": {
+        "rsc": 49289,
+        "png": 6497,
+        "jpg": 8,
+        "tif": 28,
+        "wav": 24,
+        "fbx": 13097,
+        "ksm": 1,
+        "msh": 3,
+        "fx": 4
+      },
+      "prefix_unique_names": {
+        "Template": [
+          "ab",
+          "abandonedrusticabo",
+          "abbey",
+          "abbeya",
+          "alegarden",
+          "animalgrowerbird",
+          "animalgrowercow",
+          "animalgrowercow_ui",
+          "animalgrowerdeer",
+          "animalgrowerhors",
+          "animalgrowerhorse",
+          "animalgrowerpi",
+          "animalgrowerpig",
+          "animalgrowershee",
+          "animalgrowersheep",
+          "animalgrowerwild",
+          "animalpen1",
+          "animalpen1a",
+          "animalpen2",
+          "animalpen2a",
+          "animalpen3",
+          "animalpen3a",
+          "animalshelter",
+          "animalshelterf",
+          "animalshelterfake",
+          "apiary",
+          "apiarya",
+          "apothecary",
+          "apothecarya",
+          "backalley",
+          "backalleya",
+          "bakerycc",
+          "bakerycca",
+          "bank",
+          "bankbarn",
+          "bardseers1",
+          "bardseers1a",
+          "barns",
+          "barnstorage",
+          "barracks",
+          "bedd",
+          "beddingmaker",
+          "bison",
+          "black",
+          "blackroad",
+          "blindsho",
+          "blindshor",
+          "blindshore",
+          "blmquarry",
+          "blmquarry2",
+          "blmquarry2a",
+          "blmquarry2dee",
+          "blmquarry2deep",
+          "blmquarry2deeper",
+          "blmquarry2deepera",
+          "blmquarrya",
+          "blmquarrydee",
+          "blmquarrydeep",
+          "blmquarrydeeper",
+          "blmquarrydeepera",
+          "blockhous",
+          "blockhouse",
+          "blrkcow",
+          "blue",
+          "blueroad",
+          "bostonh",
+          "bostonhouse",
+          "brick",
+          "brickbuild",
+          "brickbuildin",
+          "brickbuilding",
+          "brickbuildingupgra",
+          "brickbuildingupgrade",
+          "brickroad",
+          "brickroad2",
+          "brown",
+          "brownhorse",
+          "brownroad",
+          "build",
+          "buildingpackag",
+          "butcher",
+          "butcherstandsbison",
+          "butcherstandschark",
+          "butcherstandscharki",
+          "butcherstandscheva",
+          "butcherstandscheval",
+          "butcherstandsmutto",
+          "butcherstandsmutton",
+          "butcherstandspork",
+          "butcherstandsvenis",
+          "butcherstandsvenison",
+          "cannon",
+          "cartfood",
+          "cartfooda",
+          "cartfue",
+          "cartfuel",
+          "cartfuela",
+          "cartiron",
+          "cartirona",
+          "carts",
+          "cartstone",
+          "cartwood",
+          "cartwooda",
+          "carver",
+          "carvera",
+          "cc17",
+          "cc17artisanh",
+          "cc17artisanhouse",
+          "cc17bakery",
+          "cc17bakerya",
+          "cc17barnbroken",
+          "cc17barnediblesl",
+          "cc17barnedibleslea",
+          "cc17barnfruitl",
+          "cc17barnfruitlean",
+          "cc17barngrainl",
+          "cc17barngrainlean",
+          "cc17barnl",
+          "cc17barnlean",
+          "cc17barnproteinl",
+          "cc17barnproteinlea",
+          "cc17barnvegl",
+          "cc17barnveglean",
+          "cc17bh",
+          "cc17blacksmith",
+          "cc17blacksmitha",
+          "cc17captainh",
+          "cc17captainhouse",
+          "cc17captaintower",
+          "cc17ch",
+          "cc17church",
+          "cc17clothier",
+          "cc17clothier_decal",
+          "cc17clothiera",
+          "cc17deadbody",
+          "cc17edi",
+          "cc17ediblesm",
+          "cc17ediblesmarket",
+          "cc17gableh",
+          "cc17gablehouse",
+          "cc17hospit",
+          "cc17hospital",
+          "cc17hospitala",
+          "cc17journeymanh",
+          "cc17journeymanhous",
+          "cc17journeymantowe",
+          "cc17journeymantower",
+          "cc17lumbery",
+          "cc17lumberyard",
+          "cc17lumberyarda",
+          "cc17m",
+          "cc17market",
+          "cc17marketa",
+          "cc17oldch",
+          "cc17oldchurch",
+          "cc17rusticabode",
+          "cc17rusticabodealt",
+          "cc17seamst",
+          "cc17seamstressguil",
+          "cc17seamstressguild",
+          "cc17sh",
+          "cc17shrinesgallows",
+          "cc17shrinesseachap",
+          "cc17shrinesseachape",
+          "cc17shrinesseachapel",
+          "cc17st",
+          "cc17stable",
+          "cc17t",
+          "cc17theloc",
+          "cc17thelocal",
+          "cc17trad",
+          "cc17tradingpost",
+          "cc17w",
+          "cc17windmill",
+          "cc17windmilla",
+          "cc17ws",
+          "cc17wsa",
+          "cc17wsgatherer",
+          "cc17wsgatherera",
+          "ccgoldllama",
+          "ccgoldllamaa",
+          "ccsign1",
+          "ccsign1_tracker",
+          "ccsign2",
+          "cctownhal",
+          "cctownhall",
+          "cctownsmal",
+          "cctownsmall",
+          "cellaralcoholshort",
+          "cellarclothingshor",
+          "cellardrygoodsshor",
+          "cellarfoodshort",
+          "cellarfuelshort",
+          "cellarhealthshort",
+          "cellarm",
+          "cellars",
+          "cellartoolsshort",
+          "cemetery",
+          "cemetery2",
+          "cemetery2trans"
+        ],
+        "Models/Buildings": [
+          "animalshel",
+          "cemetery",
+          "chapel",
+          "druidgrove",
+          "druidgrove2",
+          "druidgrove2text",
+          "druidgrovea",
+          "druidgrovefootp",
+          "druidgrovetextu",
+          "druidherba",
+          "druidherbal",
+          "druidherbalistf",
+          "druidherbalistt",
+          "druidhun",
+          "druidhunte",
+          "druidhunter",
+          "druidhunterpoin",
+          "foresterlo",
+          "ga",
+          "garemercha",
+          "garemerchan",
+          "hunterlodg",
+          "hunterlodge",
+          "ironmine",
+          "market",
+          "new",
+          "newmedieva",
+          "newmedieval",
+          "newmedievalwal",
+          "newmedievalwall",
+          "quar",
+          "quarry",
+          "stonehouse",
+          "tannery",
+          "tavern",
+          "well"
+        ],
+        "Text": [],
+        "Dialog": [
+          "bltrade",
+          "chooto",
+          "chootownhall",
+          "clmeetinghouse",
+          "cminimize",
+          "collegework",
+          "consumeproduce",
+          "consumeproduceleft",
+          "cropfield",
+          "cstorage",
+          "dsphconsumeproduce",
+          "dsphstandard",
+          "dsphstorage",
+          "dspickhentooltipupgr",
+          "dsroadssharedelement",
+          "dsroadssharedelements",
+          "dsroadstooltipupgrad",
+          "dssvconsumeproduce",
+          "dssvstorage",
+          "eboilpressstringtabl",
+          "ebwindmillstringtabl",
+          "ebwinerystringtable",
+          "fctownhall",
+          "imagestatus",
+          "imagestatusheart",
+          "librarywork",
+          "mapparam",
+          "minimize",
+          "narrow",
+          "newgame",
+          "nmproduction",
+          "nmtmarketstorage",
+          "nmtresidence",
+          "nmtresstorage",
+          "nmtstorage",
+          "obhproduction",
+          "obhstorage",
+          "productionbl",
+          "productionwide",
+          "professionfn",
+          "professionfs",
+          "professionhn",
+          "professionhs",
+          "professionone",
+          "professionvn",
+          "professionvs",
+          "renewableproduction",
+          "residence",
+          "rktcproduction",
+          "sbvmissionimmigrat",
+          "sh",
+          "sharedelements",
+          "smalltownh",
+          "sprite",
+          "spriteshee",
+          "spritesheet",
+          "spritesheetline",
+          "standard",
+          "statusbar",
+          "storage",
+          "stringtable",
+          "stythproduction",
+          "tavernstorage",
+          "tinytownhall",
+          "tm",
+          "tminimize",
+          "tmstorage",
+          "tooltip",
+          "townhall",
+          "trade",
+          "wbproduction",
+          "whtrade",
+          "wildbeesstandard",
+          "wildrosestandard",
+          "work",
+          "workeboilpress",
+          "workebwindmill",
+          "workebwinery"
+        ],
+        "Audio": [
+          "an a",
+          "animal",
+          "animal\\",
+          "animal\\ r",
+          "animal\\duck.rsc",
+          "animal\\duck0.wav",
+          "animal\\duck1.wav",
+          "animal\\duck2.wav",
+          "animal\\duck3.wav",
+          "animal\\horse.rsc",
+          "animal\\horse0.wav",
+          "animal\\horse1.wav",
+          "animal\\horse2.wav",
+          "animal\\horse3.wav",
+          "animal\\llama.rsc",
+          "animal\\llama0.wav",
+          "animal\\llama1.wav",
+          "animal\\llama2.wav",
+          "animal\\llama3.wav",
+          "animal\\swine.rsc",
+          "animal\\swine0.wav",
+          "animal\\swine1.wav",
+          "animal\\swine2.wav",
+          "animal\\swine3.wav",
+          "effects\\",
+          "effects\\bell",
+          "effects\\bell.wav",
+          "effects\\f8",
+          "effects\\field.wav",
+          "effects\\fire",
+          "effects\\r",
+          "effects\\treefall",
+          "tool\\saweffect.rsc"
+        ],
+        "Texture": [
+          "ao",
+          "aotexture.rsc",
+          "dec",
+          "dec 0",
+          "decal",
+          "modeltexture.rsc",
+          "normalmap",
+          "terrain",
+          "ui"
+        ],
+        "Terrain": [
+          "basicstorageyard.png",
+          "basicstorageyardmat",
+          "bl",
+          "blbattle",
+          "blcoldvalleys",
+          "bldesert2",
+          "blfpl",
+          "bljunglerivers",
+          "blllama",
+          "blmarsh",
+          "blsandlake",
+          "blswamp",
+          "dssvcemeteryft.png",
+          "dssvcemeteryma",
+          "dssvcropfield01.png",
+          "dssvcropfield01mate",
+          "dssvpasture01.png",
+          "dssvpasture01materi",
+          "dssvselectarea.png",
+          "dssvselectareamater",
+          "tileddecals e",
+          "tileddecals\\bltrans",
+          "tileddecals\\bltransp",
+          "tileddecals\\bltransparen",
+          "tileddecals\\buildin",
+          "tileddecals\\building",
+          "tileddecals\\clearare",
+          "tileddecals\\clearareamat",
+          "tileddecals\\dirtroa",
+          "tileddecals\\dirtroad",
+          "tileddecals\\earthro",
+          "tileddecals\\earthroa",
+          "tileddecals\\farmbl.p",
+          "tileddecals\\farmblm",
+          "tileddecals\\farmblsn",
+          "tileddecals\\gardenp",
+          "tileddecals\\gardenpa",
+          "tileddecals\\grassro",
+          "tileddecals\\grassroa",
+          "tileddecals\\gravelr",
+          "tileddecals\\gravelro",
+          "tileddecals\\orchard",
+          "tileddecals\\pasturemater",
+          "tileddecals\\selecta",
+          "tileddecals\\selectd",
+          "tileddecals\\selectde",
+          "tileddecals\\selecth",
+          "tileddecals\\selectha",
+          "tileddecals\\stonero",
+          "tileddecals\\stoneroa",
+          "tileddecals\\storage",
+          "tileddecals\\tunnelm",
+          "tileddecals\\woodchi",
+          "tileddecals\\woodchip",
+          "tileddecals\\woodroa",
+          "tileddecals\\woodroad",
+          "valleys.rsc"
+        ]
+      }
+    },
+    {
+      "file": "C:\\Program Files (x86)\\Banished\\Windata\\MegaModDecoPack.pkm",
+      "size_bytes": 782634451,
+      "size_mb": 746.38,
+      "path_occurrences": 29624,
+      "unique_paths": 4310,
+      "ascii_runs": 6621359,
+      "top_dirs": {
+        "(root)": 2754,
+        "models": 906,
+        "template": 571,
+        "ui": 27,
+        "s": 12,
+        "dialog": 11,
+        "materialinstance": 9,
+        "": 7,
+        "material": 4,
+        "build": 2,
+        "terrain": 2,
+        "texture": 2,
+        "ame": 1,
+        "ialinstance": 1,
+        "te": 1
+      },
+      "extensions": {
+        "rsc": 2988,
+        "png": 1010,
+        "fbx": 301,
+        "jpg": 11
+      },
+      "ext_occurrences": {
+        "rsc": 20426,
+        "fbx": 7991,
+        "png": 1196,
+        "jpg": 11
+      },
+      "prefix_counts": {
+        "Template": 1432,
+        "Models/Buildings": 2,
+        "Text": 0,
+        "Dialog": 17,
+        "Audio": 3,
+        "Texture": 6,
+        "Terrain": 12
+      },
+      "prefix_unique": {},
+      "sample_paths": [
+        "canal.rsc",
+        "ui\\canalstringtable.rsc",
+        "colonial.rsc",
+        "ui\\colonialstringtable.rsc",
+        "dialog\\stringtable.rsc",
+        "covering.rsc",
+        "table.rsc",
+        "plants.rsc",
+        "decoplants.rsc",
+        "ame\\toolbar.rsc",
+        "decowreaths.rsc",
+        "bar.rsc",
+        "dialog\\sharedelements.rsc",
+        "fencestooltipupgrade.rsc",
+        "dialog\\spritesheet.rsc",
+        "ts.rsc",
+        "small.rsc",
+        "dialog\\dssvstorage.rsc",
+        "dialog\\dstooltipupgrade.rsc",
+        "dialog\\productionbl.rsc",
+        "fake.rsc",
+        "medium.rsc",
+        "dialog\\storage.rsc",
+        "dialog\\trade.rsc",
+        "ui\\dsfencesstringtable.rsc",
+        "ui\\dssvstringtable.rsc",
+        "ui\\iseefirestringtable.rsc",
+        "iseefire.rsc",
+        "workplace.rsc",
+        "tequilamod.rsc",
+        "models\\decoanimals.fbx",
+        "blankao.rsc",
+        "models\\apricottree.fbx",
+        "ao.rsc",
+        "mesh.rsc",
+        "models\\bamboo.fbx",
+        "models\\bamboonew.fbx",
+        "models\\materialinstance\\bambootree1ao.rsc",
+        "models\\materialinstance\\bamboonew.rsc",
+        "models\\materialinstance\\bambootree2ao.rsc",
+        "models\\materialinstance\\bambootree3ao.rsc",
+        "models\\materialinstance\\bambootree4ao.rsc",
+        "models\\decofoliage.fbx",
+        "models\\barley.fbx",
+        "models\\beet.fbx",
+        "models\\bench01.fbx",
+        "models\\bench01s.fbx",
+        "models\\bench02.fbx",
+        "models\\bench02s.fbx",
+        "1ao.rsc",
+        "hardmesh.rsc",
+        "models\\cropsmulti.fbx",
+        "materialinstance\\lettuceao.rsc",
+        "models\\bisonb.fbx",
+        "models\\bison.fbx",
+        "models\\blackberry.fbx",
+        "models\\blgraves.fbx",
+        "models\\blrkcowb.fbx",
+        "models\\blrkcow.fbx",
+        "models\\bricks.fbx"
+      ],
+      "cjk_utf8_runs": 82,
+      "cjk_utf16_runs": 22844453,
+      "cjk_samples": [
+        {
+          "offset": 11,
+          "enc": "u16",
+          "text": "瘀蜀"
+        },
+        {
+          "offset": 20,
+          "enc": "u16",
+          "text": "箪耀"
+        },
+        {
+          "offset": 32,
+          "enc": "u16",
+          "text": "堗考"
+        },
+        {
+          "offset": 58,
+          "enc": "u16",
+          "text": "聀耋"
+        },
+        {
+          "offset": 67,
+          "enc": "u16",
+          "text": "耀畁楤屯晅敦瑣屳牔敥慆汬"
+        }
+      ],
+      "keyword_hits": {
+        "Fisherman": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 238503,
+              "context": "essions.. ..'.priteSheet`'.resource.. #.P..4.Fisherman......Tip......Death.@.@.... A...Bd ....`........................"
+            }
+          ]
+        },
+        "Blacksmith": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 781470214,
+              "context": ".Shelter1.4.k.u/.../..4.choice.:...........o.Blacksmith.-...W; h.&..h.BridgeStone2x2.1.w^..=..*..1.Fis.g.O.`n>..g.3.g..."
+            }
+          ]
+        },
+        "Tailor": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 781931241,
+              "context": ".Z`.@i@..b`\"...@e.  1.A `..c.b W.d.c`n..a#.WPTailor.. 0..A...@d@..t.%...@f.4 5.A ...g.cloth!M`..lea ..r,!..ol an ..l"
+            }
+          ]
+        },
+        "Quarry": {
+          "ascii": 4,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 333953271,
+              "context": "AO.rsc:resource.. O.. ...+..D.Scaff..7..0../.QuarryWood..4.2..4.CartIron@...6@.....:.FireDamage`8.d`.`6..'.. . I...!"
+            },
+            {
+              "offset": 634649802,
+              "context": "rce.. =.. ;.diffuse..7 ..Models\\M.O.Instance\\QuarryWoodTexture..K.. :.s t...( ..Terrain\\..@...5@...`.............2.."
+            },
+            {
+              "offset": 781208928,
+              "context": " .!....,%E?B$c. ...../...!.@.`.b...'..od.....Quarry..G.P..G. ..IM..ows G.1\".!......E..G..h.Salt.H l#X .BT@..o.. .)`."
+            }
+          ]
+        },
+        "Stone": {
+          "ascii": 2864,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 41839,
+              "context": ". ..Colonial.rsc:decopiles..  ..Template\\P ..Stone`%.resource..@D... ..^ O..`.............................Tr......."
+            },
+            {
+              "offset": 53729006,
+              "context": "nstance...@+.AO.rsc:resource.. Y.. ......B.BLStone1..:..2.CDmetal..2./..e.pondw@..)f.2..2!.....Statue1grime..8....F"
+            },
+            {
+              "offset": 66289632,
+              "context": "ce\\@!.FountainAO.rsc:resource.. L.. ...@.cc17StoneDirt1..@.....y.bellrust..2./..2.pondw@...3@...j.FireDamage`8.d`.`"
+            }
+          ]
+        },
+        "Iron": {
+          "ascii": 197,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 4480,
+              "context": "nial.rsc:patrioticdeco..$ ..Template\\CCStatueIron1`-.resource..@L... .., W..`.............................Tr......"
+            },
+            {
+              "offset": 57621694,
+              "context": ".Models\\CCStatue1.fbx..:...o... ;....<..-..-.Iron1Build01Mesh.rsc:resource..2@1.aterial\\SelectionMask.....6.6..6.S"
+            },
+            {
+              "offset": 247959214,
+              "context": "ta ....._`;.AO.rsc:resource.. c.. ...=.\"R.BLMIron..I..?.$A.Twood1b..C.>.$C.Stone1..B.#..CCStatu..CA..B.\"...G.grime"
+            }
+          ]
+        },
+        "Coal": {
+          "ascii": 21,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 329268068,
+              "context": "stance\\Deco....3aAO.rsc:resource.. O@T../..D.CoalShack..;`7....7.FireDamage`8.d`.`6..... . .... ............8--..9"
+            },
+            {
+              "offset": 592042930,
+              "context": "rce.. =.. ;.diffuse..6 ..Models\\M.O.Instance\\CoalShackTexture..J.. 9.s s...( ..Terrain\\..@...5@...`........4....w."
+            },
+            {
+              "offset": 773067504,
+              "context": ".Iron.%!8`...$.. q v..Firew!e..(.Fuel..(A.@M.Coal..$@...$!:@$.Too..$@...$ J.. r.Leather.LA..Textil...!k ...Winter "
+            }
+          ]
+        },
+        "Tools": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 781202949,
+              "context": ". < .. .... ..Luxury...A..F -....uel..@... 9.Tools`.@.`t.Cloth ...... ,.Heal@.@r@..th.. ..Laborer....Boxa.....s`(.C"
+            }
+          ]
+        },
+        "Wood": {
+          "ascii": 1942,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 10667,
+              "context": "} ...... .... ...' ..Colonial.rsc:Menu...TallWoodFence.., +.Template\\..#`A.resour 0..@`... ..d ...`..............."
+            },
+            {
+              "offset": 66175009,
+              "context": "tance\\Wa`$.AO.rsc:resource.. F.. ...5..;.cc17WoodPlanks1..A.....9.BLTw 8.4..2.1..2@l.Bucket..h@...l.FireDamage`n.d"
+            },
+            {
+              "offset": 81600593,
+              "context": "sc:resource.. E@.../..9.Dplanks3..;..2..3.artWood@...6 r.....:.FireDamage`8.d`.`6..... . J...!........Pg..U.p...+."
+            }
+          ]
+        },
+        "Firewood": {
+          "ascii": 65,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 31813,
+              "context": ". ..Colonial.rsc:decopiles..# ..Template\\P ..Firewood`(.resource..@G... ... ...`.............................Tr......."
+            },
+            {
+              "offset": 191330075,
+              "context": "...fx.`.....T0..x. ... .. ...Models\\DSSVJettyFirewood2x2..fbx....jG|.. F....G..5..8.1Build01Mesh.rsc:resource..2@9.ate"
+            },
+            {
+              "offset": 773001799,
+              "context": "3.Highl ..t.#..P!..s@g.9 g.Template\\DSSVJettyFirewood2x2a#.labelC ..erA..Uncheck.(+.....!+a,.@!(@...7.+].C`[ J ......."
+            }
+          ]
+        },
+        "Ale": {
+          "ascii": 15,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 60896873,
+              "context": "...BD*y..BC ..@A.%5.D`...BEA.BFAGAF ... ..l>FAleC.IA!%1.!BIAJA# ... ..#BKAL ..J ..LA%B' .@..'BMA*BNAOAN ..) ..{>N"
+            },
+            {
+              "offset": 491211119,
+              "context": "F@<@... ..mesh1ghost..1 ..y.MaterialInstance\\AlegardenAO.rsc.:resource.. K@P../..=..;`7....7.FireDamage`8.d`.`6.."
+            },
+            {
+              "offset": 575111350,
+              "context": "rce.. F.. D.diffuse..6 ..Models\\M.X.Instance\\AlegardenTexture..J.. 9.s |...( ..Terrain\\..@...5@...`....+...\\...v."
+            }
+          ]
+        },
+        "Beer": {
+          "ascii": 6,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 491345311,
+              "context": "egardenAO.rsc.:resource.. K@.../..=..;..0..3.BeerBarrel..4 p.....8.FireDamage`8.d`.`6..... . L...!........L.....y."
+            },
+            {
+              "offset": 578926014,
+              "context": "rce.. =.. ;.diffuse..7 ..Models\\M.O.Instance\\BeerBarrelTexture..K.. :.s t...( ..Terrain\\..@...5@...`.............z"
+            },
+            {
+              "offset": 740199549,
+              "context": "egardenAO.rsc.:resource.. F@.../..=..;..0..3.BeerBarrel..4 p.....8.FireDamage`8.d`.`6..... . G...!........L.....y."
+            }
+          ]
+        },
+        "Bread": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 581360735,
+              "context": "rce.. 5.. 3.diffus ..2 ..Models\\M.G.Instance\\BreadTexture..F@...`............S!.+......+.`.....T..... ... ..\"...Mod"
+            },
+            {
+              "offset": 776232389,
+              "context": "..OF.@.C....O&.F..W ...`6...`...E...e.@.E....Breadqs........O@.@....= .@..E ...`6...`...E...E.@.E...g.^.....w.....Q"
+            }
+          ]
+        },
+        "Fish": {
+          "ascii": 203,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 97898,
+              "context": "l.rsc:ghostlivestock..&  .Template\\G@..AnimalFish`0.resource..@O... ... ...`.............................Tr......."
+            },
+            {
+              "offset": 160200209,
+              "context": "h3.....\\3..@.....T./...4... ......Models\\DSSVFishBasket.fbx....xfG|.. @... A..1 N.?..... .`... . ..?.@.F@E@... ..f"
+            },
+            {
+              "offset": 173747551,
+              "context": ".....@.....T0..x. .@......Models\\DSSVJetty3x3Fish.fbx...R.hG|.. B....@1 7.1..4.1Build01Me @.rsc:resource..2@5.ater"
+            }
+          ]
+        },
+        "Meat": {
+          "ascii": 7,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 776228570,
+              "context": "rley.png...}......... .Small`%.. ~`%....%.earMeat`\"..b..z......\"..J....`'....'.Steak`K.z+8`#....#..L...:`(....(.er"
+            },
+            {
+              "offset": 781226927,
+              "context": "....!@..h 4..@#...e!.. m!N...`..also..a...@..MeatLocke.N@.. ..AN@...@.Ap.m 0. l.1..!@..M ..T .@7.G..`8Ab`....,...i"
+            }
+          ]
+        },
+        "Vegetables": {
+          "ascii": 50,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 244746,
+              "context": ".......T...A..... .... ..... ...'...Material\\Vegetables....rsc:normal../..+.AlphaTest.....4.depth..(..3.._.reflect..`..."
+            },
+            {
+              "offset": 10820676,
+              "context": "erialInstance....AO.rsc:resource`... L..0..>.Vegetables..<.1..4.2..5 n... . .... ........,...y._..nK=/..>p._>sK.>!h...l%"
+            },
+            {
+              "offset": 32446571,
+              "context": "erialInstance....AO.rsc:resource`... K..0..>.Vegetables..<.,..4.Leav..0 i... . .... .........V..}..../k..U.>{..>...?!a.."
+            }
+          ]
+        },
+        "Herbs": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 781256645,
+              "context": ".  ..E@..E!.=..c$FvN.....$.&yE..B .4.@Wa>....Herbs.GF..G&Z. `.b..CrudeT$Y.#B.f.%.=z!..oO.g.'..T@..0.. .`.@.../...S*"
+            }
+          ]
+        },
+        "Coat": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 776479341,
+              "context": "Roc......H..x@$.Spawn*/cG.'.....PR`......G0r.CoatD;.`'....'..@..'..... .a|... T..$..G.$...@$ .-..ll..y.+..'!..nu.^"
+            }
+          ]
+        },
+        "Clothing": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 776524055,
+              "context": "..`Y....`YB!..T`...!.....W.ff.`W....`W..!U`..Clothing.l.! ...... .._..G.`_....`_A...Z`.........]..(.`].ff.`]....Materi"
+            }
+          ]
+        },
+        "Leather": {
+          "ascii": 6,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 773067539,
+              "context": "el..(A.@M.Coal..$@...$!:@$.Too..$@...$ J.. r.Leather.LA..Textil...!k ...Winter l.t..-.Clo >.s..X )a..Wh Y.( ...Grai.."
+            },
+            {
+              "offset": 781722304,
+              "context": "300cap. Requires 8@p.s + ..work to build.....Leather.. ......... ..... @.@5...5`...5@..l T.=..3...2........ o....Canv"
+            }
+          ]
+        },
+        "Wool": {
+          "ascii": 5,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 259268380,
+              "context": " ..pB@o..@.F. ..mesh../ ..}.MaterialInstance\\WoolBagAO.rsc:r.esource`.@H..-..;..9..z . ....@..........F..5(..... ."
+            },
+            {
+              "offset": 653055835,
+              "context": "rce.. 5.. 3.diffus ..4 ..Models\\M.G.Instance\\WoolBagTexture..H@...`..............G......;..`.....T..... ... ..&..."
+            },
+            {
+              "offset": 776456488,
+              "context": "......`!..E....L#..h..P.5-7 ... [7!..... ....Wool..A.A..6-!. .A..3....R.Co......1-2..q@.#_..C@_..w@ .{... @`{@...="
+            }
+          ]
+        },
+        "School": {
+          "ascii": 5,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 775068018,
+              "context": "0.cont 4 (.. X.userButton1......0 ...;.enableSchoolWork.9...*..4.w..(.C@..g..x.0....... C...\\@Z`.@:.Place ... .@..Ti"
+            },
+            {
+              "offset": 782591541,
+              "context": ".F..6..7.N..7....5.....6.. 9... 9.e.pot_labelSchoolWorkUncheck.crs....2.........Template\\RealFirep ;.map`(...2.D $.."
+            }
+          ]
+        },
+        "Hospital": {
+          "ascii": 4,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 203163,
+              "context": "p.....@.`.... ..,`J...!.) ..Template .@..SignHospital`0..... ..... ..Z ...`.............................Tr........ ..."
+            },
+            {
+              "offset": 772692905,
+              "context": "..`.... ...b..@... ...#...Template\\DSDecoSignHospital..rsc:ui..$..'.map..%..(.zone..(..).toolbar..-..,.cre . ..ced..&."
+            }
+          ]
+        },
+        "Market": {
+          "ascii": 100,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 232446,
+              "context": "..@...%...mallVillag.x..F...- ).Template`.`f.Market2x2Food..... ..... ... ...`........................`.....Tr....`."
+            },
+            {
+              "offset": 174153640,
+              "context": "O.rsc:resource.. N.. ...0..=.1..<..4.A..4....Market..j@....!..damage`...*.. . O...!\\........ .aw.O.00 .............."
+            },
+            {
+              "offset": 191476366,
+              "context": "....AO.rsc:resource.. F.. ...0..=.1..<..5..4.MarketProps.&9.W!G.Chopper..9@.....wa....damage`...+.. . G.....?......."
+            }
+          ]
+        },
+        "Chapel": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 776483293,
+              "context": ".c...l.......!..i..+.&....&..%.........LittleChapel.......*..i02-.R..P.&..(..&......D....N.lam.p....n..)@..`...,.Q.."
+            }
+          ]
+        },
+        "Church": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 776525071,
+              "context": "E!....<..=..ka...k`&..k.33.<@k...+=@k...A./..Church..... .._P.@_P.@_..O@>.TheLoca..q.....]P.@]P.@]....SeamstressGQ.."
+            },
+            {
+              "offset": 781214323,
+              "context": "`...[.....`.....2../@..V!...5..xa .$8DFAd.OldChurch.. k .. ..Aj.. @.@#.o #.c.2..#@..n G.An ..J\"..aB..ter$>.o ..e ne\""
+            }
+          ]
+        },
+        "Well": {
+          "ascii": 39,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 237966,
+              "context": "..@...%...mallVillag.x..F...$ ).Template`.`f.Well..... ..... ..d ...`........................`.....Tr....`.... ..."
+            },
+            {
+              "offset": 225872797,
+              "context": "....n...@.....T0..x. .@......Models\\DSSVJettyWells.fbx.@U..mG|.. @..(.A..)..2.11Mesh.rsc:resource..2@-.aterial\\Sel"
+            },
+            {
+              "offset": 226564054,
+              "context": "...IY.`.....T..#.. ... ......Models\\DSSVJettyWells.fbx.@U..mG|.. @....A..1..@O.eshB.^..... . o.....?.............2"
+            }
+          ]
+        },
+        "Farm": {
+          "ascii": 31,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 31258,
+              "context": "al.rsc:decolivestock..( ..Template\\D ..AnimalFarmCow`1.resource..@P... ... ...`.............................Tr...."
+            },
+            {
+              "offset": 236958734,
+              "context": " =... >... H.?..... .`... . . ..pB@B..@.F. ..FarmCow..1 ....MaterialInstance`..BlankAO.rsc:resource`.@M..-..=.b..9"
+            },
+            {
+              "offset": 360896853,
+              "context": " B... C..3 R.?..... .`... . . ..pB@G..@.F. ..FarmCowB..1 ....MaterialInstance`..BlankAO.rsc:resource`.@N..-..=.c.."
+            }
+          ]
+        },
+        "Orchard": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 776476878,
+              "context": ".,.........,....$ .@,...D..Fiel.T.&n.a.....nsOrchard1a7..,...6...Y.Pasture.Y..,.Y.G...Y.7..,.7..*..'........e.\\.W..}."
+            }
+          ]
+        },
+        "Pasture": {
+          "ascii": 25,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 135393,
+              "context": "onial.rsc:groundcorner..* ..Template\\G`..C`..Pasture`2.resource..@Q... ..L z..`.............................Tr......."
+            },
+            {
+              "offset": 624040264,
+              "context": "Q.. D.diffuse..; ..Models\\M.X.Instance\\GroundPasture1Tex@...O.. >.damag J., ..J.Buildings\\D`...;.. /.s ....( ..Terrai"
+            },
+            {
+              "offset": 774672013,
+              "context": "....... ...G .@.`.@...,...Models\\GroundCornerPastureM.esh.rsc:resource@<....`.............................T...m..... "
+            }
+          ]
+        },
+        "Gather": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 781470464,
+              "context": ".`.FlagMak.,..B``......F \\.Market.Z.%.QB{..B.Gather.Y.K.E`Y..B.+.Larg....?J`0..o.0.Singl.1..2P`1..b....@.T`0.#..N.G "
+            }
+          ]
+        },
+        "Cottage": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 776546052,
+              "context": "....W.Half`[..s..[. .._M...G. _.+#...>..3....Cottage..3..#..e.H..+.._@eG3....3Double`...3..\"..cC.C.C.....?B^..@.S9J.l"
+            }
+          ]
+        },
+        "Castle": {
+          "ascii": 1,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 776514662,
+              "context": "`[...T..[.MilMagazine..[.....[N.@.N.@.F.`..OWCastle........UN.@UN.@U..g.ourtHouse..g.....Y.33_`YC.@YJ..ProfessionOff"
+            }
+          ]
+        },
+        "Happiness": {
+          "ascii": 2,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 776215569,
+              "context": "source.. A.. ?.diffus .@L.C.\\Tiled`I.s\\SelectHappinessTexture..L@...`....................x...y...0.uV.....iV..@.....T.."
+            },
+            {
+              "offset": 782632856,
+              "context": "m..B..... A..)..2..A.CE<A-..=...B..M..9..=.l.Happiness......D~..8..D....-.D....3.UI\\CanalSpriteSheet.....5D....O..,...."
+            }
+          ]
+        },
+        "MegaMod": {
+          "ascii": 3,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 244845,
+              "context": "(..3.._.reflect..`....C:\\banishedkit\\example\\MegaMod\\bin\\...................\"....................................A..."
+            },
+            {
+              "offset": 782004308,
+              "context": ".+K....c.%_.....>T..qE...S.......5.QI........MegaMod De.coPack 0.07.. ..Bl ..Liquid Team et al.# .@,.rations `4.for ."
+            }
+          ]
+        },
+        "Yao": {
+          "ascii": 4,
+          "utf16le": 0,
+          "samples": [
+            {
+              "offset": 159675708,
+              "context": ".....}....}v..............z.....,......m^`nbZYao..q\\bvtf]kun|.voq.....................dju.................u.cZmlt"
+            },
+            {
+              "offset": 584598087,
+              "context": "_LAxd.Id.........wW=\\agggty~.....dMUo.....]E:Yao}....|xrw............!.#...,......z},.'..~L...zutwzyzusuxuttts+.."
+            },
+            {
+              "offset": 776816735,
+              "context": ".;AH#S.Mc..,03#..].d\"..ELR#..V.O#..NU\\.NT\\&{.YaoC.@..LT[&[.ffo.R[c.Ya\"..q|!..c(..u.HPY #.].OX`#.._.Zah(..Z.h&'.VZ"
+            }
+          ]
+        }
+      },
+      "ext_token_count": {
+        "rsc": 26127,
+        "png": 1323,
+        "jpg": 11,
+        "fbx": 8888,
+        "fx": 1
+      },
+      "prefix_unique_names": {
+        "Template": [
+          "bench01",
+          "bench02",
+          "benchh",
+          "benchhard",
+          "bromeliad",
+          "buckeyet",
+          "buckeyetree",
+          "bush1",
+          "bush10",
+          "bush2",
+          "bush3",
+          "bush4",
+          "bush5",
+          "bush6",
+          "bush7",
+          "bush8",
+          "bush9",
+          "canal",
+          "canalb",
+          "canale",
+          "canall",
+          "canalt",
+          "canalx",
+          "cart1",
+          "cart2",
+          "cart2_decal",
+          "cc",
+          "cc17shrines",
+          "cc17shrinescw",
+          "cc17shrinesgallows",
+          "ccfountain",
+          "ccpond1",
+          "ccpond2",
+          "ccstatue1",
+          "ccstatue2",
+          "ccstatue3",
+          "ccstatueiron1",
+          "ccstatuejade1",
+          "ccstatuemarble1",
+          "clear",
+          "clearbuild",
+          "colon",
+          "colonialcitywall1x",
+          "colonialcitywall3",
+          "colonialcitywall3w",
+          "colonialcitywall3x",
+          "colonialcitywall4w",
+          "colonialcitywall5",
+          "colonialcitywallbr",
+          "colonialcitywallbridges",
+          "colonialcitywallco",
+          "colonialcitywallde",
+          "colonialcitywalldr",
+          "colonialcitywallen",
+          "colonialcitywallg",
+          "colonialcitywallla",
+          "colonialcitywallsh",
+          "colonialcitywallst",
+          "colonialcitywallti",
+          "colonialcitywallto",
+          "colonialfencesdele",
+          "colonialpicketfenc",
+          "colonialtallwoodfe",
+          "colonialtallwoodfenc",
+          "colonialwall",
+          "colonialwall3",
+          "colonialwall3wide",
+          "colonialwall4",
+          "colonialwall5wide",
+          "colonialwallcorner",
+          "colonialwalldiagon",
+          "colonialwalledge",
+          "colonialwalledge3",
+          "colonialwalledge3w",
+          "colonialwalledge4",
+          "colonialwalledge5w",
+          "colonialwalledgeco",
+          "colonialwalledgedi",
+          "colonialwalledgeg",
+          "colonialwalledgeti",
+          "colonialwalledgetu",
+          "colonialwallg",
+          "colonialwalltight",
+          "colonialwallturn1",
+          "colonialwallturn2",
+          "copperbeecht",
+          "copperbeechtree",
+          "covering1",
+          "covering2",
+          "covering3",
+          "covering4",
+          "covering4_cre",
+          "covering5",
+          "cr",
+          "daffodils1",
+          "deco",
+          "decoanim",
+          "decoanimalalsation",
+          "decoanimalbear",
+          "decoanimalboar",
+          "decoanimalcat",
+          "decoanimalcrab",
+          "decoanimaldeer1",
+          "decoanimaldeer2",
+          "decoanimaldonkey",
+          "decoanimaldonkeyco",
+          "decoanimaldonkeycolt",
+          "decoanimalelephant",
+          "decoanimaleuropean",
+          "decoanimaleuropeanbison",
+          "decoanimalfallowde",
+          "decoanimalfallowdeer",
+          "decoanimalfarmcow",
+          "decoanimalfluffysh",
+          "decoanimalfluffysheep",
+          "decoanimalfox",
+          "decoanimalfr",
+          "decoanimalfrog",
+          "decoanimalgemsbock",
+          "decoanimalgemsbockantel",
+          "decoanimalgiraffe1",
+          "decoanimalgiraffe2",
+          "decoanimalgoat1",
+          "decoanimalgoat2",
+          "decoanimalgoatblac",
+          "decoanimalgoatblack",
+          "decoanimalhare",
+          "decoanimalhorse1",
+          "decoanimalhorse2",
+          "decoanimalimpala",
+          "decoanimalkuduante",
+          "decoanimalkuduantelope",
+          "decoanimallamb",
+          "decoanimalleop",
+          "decoanimalleopard",
+          "decoanimallittlepi",
+          "decoanimalpig1",
+          "decoanimalplainswo",
+          "decoanimalplainswolf",
+          "decoanimalrabbit1",
+          "decoanimalrabbit2",
+          "decoanimalram",
+          "decoanimalredfox",
+          "decoanimalrhino",
+          "decoanimalrooster",
+          "decoanimalsheep1",
+          "decoanimalsheep2",
+          "decoanimalshetl",
+          "decoanimalshetland",
+          "decoanimalsnowwolf",
+          "decoanimaltiger",
+          "decoanimalwalrus",
+          "decoanimalwildebee",
+          "decoanimalwildebeest",
+          "decoanimalwolf",
+          "decoanimalzebra",
+          "decobamboot",
+          "decobambootree",
+          "decoban",
+          "decobarrel",
+          "decobushlarge",
+          "decobushsmall",
+          "decocleaningbucket",
+          "decocleaningfounta",
+          "decocleaningfountain",
+          "decocleaningfountain_de",
+          "decocleaningtub",
+          "decocr",
+          "decocropbamboo",
+          "decocropbarley",
+          "decocropbean",
+          "decocropbeet",
+          "decocropberry1",
+          "decocropblackberry",
+          "decocropblueberry",
+          "decocropbroccoli",
+          "decocropcabbage",
+          "decocropcanola",
+          "decocropcaps1",
+          "decocropcarrot",
+          "decocropcarrot1",
+          "decocropchickpea",
+          "decocropchili1",
+          "decocropchilibe1",
+          "decocropcorn",
+          "decocropcotton",
+          "decocropcucum1",
+          "decocropcucumber",
+          "decocropegg",
+          "decocropflax",
+          "decocropginger",
+          "decocroph",
+          "decocropherb",
+          "decocropkale",
+          "decocropleek1",
+          "decocroplettuce",
+          "decocroplettuce1",
+          "decocroplettuce1_work",
+          "decocroplettuce2",
+          "decocroplettuce3"
+        ],
+        "Models/Buildings": [
+          "cemetery",
+          "well"
+        ],
+        "Text": [],
+        "Dialog": [
+          "colon",
+          "dsfencessharedelemen",
+          "dsfencessharedelements",
+          "dssvstorage",
+          "dstooltipupgrade",
+          "iseefirework",
+          "productionbl",
+          "sharedelements",
+          "sprite",
+          "spriteshee",
+          "spritesheet",
+          "standard",
+          "storage",
+          "stringtable",
+          "tooltip",
+          "trade",
+          "work"
+        ],
+        "Audio": [
+          "effects\\",
+          "effects\\fire",
+          "effects\\treefall"
+        ],
+        "Texture": [
+          "ao",
+          "aotexture.rsc",
+          "dec",
+          "decal",
+          "modeltexture.rsc",
+          "ui"
+        ],
+        "Terrain": [
+          "dssvcemeteryft.png",
+          "dssvcemeteryma",
+          "dssvselectarea.png",
+          "dssvselectareamater",
+          "tileddecals e",
+          "tileddecals\\bltrans",
+          "tileddecals\\bltransp",
+          "tileddecals\\buildin",
+          "tileddecals\\clearare",
+          "tileddecals\\selecta",
+          "tileddecals\\selecth",
+          "tileddecals\\selectha"
+        ]
+      }
+    }
+  ]
+}
