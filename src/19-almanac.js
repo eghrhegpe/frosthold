@@ -115,7 +115,13 @@ function almanacLineHtml(){
   const stationOpen=typeof p2TradeStationOpen==='function' && p2TradeStationOpen();
   let html='';
   if(w){
-    html+=`早霜预警 · 还有约 ${w.left} 秒入冬，${w.crops} 畦作物仍在地里，抢收可避免霜冻损失。`;
+    // 24-frost.js 的实验钩子：默认关闭时返回 null，沿用原文案；开启且已降霜时换成灾损状态。
+    const frostText=(typeof p2!=='undefined'&&typeof p2.frostWarningText==='function')
+      ? p2.frostWarningText(w) : null;
+    html+=frostText||`早霜预警 · 还有约 ${w.left} 秒入冬，${w.crops} 畦作物仍在地里，抢收可避免霜冻损失。`;
+    if(typeof p2!=='undefined'&&typeof p2.frostBannerActions==='function'){
+      try{ html+=p2.frostBannerActions(w); }catch(e){ /* 实验横幅异常不影响年鉴主流程 */ }
+    }
   }
   if(o && !stationOpen){
     const buttons=o.options.map((opt,i)=>{
