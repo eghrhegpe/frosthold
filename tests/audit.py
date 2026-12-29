@@ -40,6 +40,8 @@ _shared = {"pw": None, "browser": None, "ctx": None}
 class _SharedBrowserLease:
     def close(self):
         pass
+    def new_context(self, *args, **kwargs):
+        return _shared["browser"].new_context(*args, **kwargs)
 
 def launch(pw, width=1280, height=800):
     if _shared["browser"] is not None and _shared["pw"] is not pw:
