@@ -29,7 +29,7 @@ function makeVillager(i){
  return {mesh:g,body,head,legL:lL.pivot,legR:lR.pivot,armL:aL.pivot,armR:aR.pivot,tool,cargo,
   _parts:{body,head,hood,pack,legL:lL.mesh,legR:lR.mesh,armL:aL.mesh,armR:aR.mesh,handle,blade,log,sack,stoneCargo},
   colorIndex:i%5,slot:-1,
-  x:0,z:0,tx:0,tz:0,state:'idle',job:null,stride:0,phase:rnd()*6.28,carry:0,wait:rnd()*3,homeX:0,homeZ:0}
+  x:0,z:0,tx:0,tz:0,state:'idle',job:null,stride:0,phase:rnd()*6.28,carry:0,wait:rnd()*3,homeX:0,homeZ:0,homeHouseKey:null}
 }
 function workTool(v){
  if(v.state==='building')return 'hammer';
@@ -71,7 +71,93 @@ function commitVillagerInstances(){const P=villagerParts();for(const k in P){P[k
 // Spawn / idle spots: walkable tiles around the central stockpile, never inside a building footprint.
 let _homeSpotsCache=null,_homeSpotsKey='',_spotsVersion=0;function getHomeSpots(){const key=_spotsVersion+':'+buildings.length+':'+buildings.reduce((n,b)=>n+(b.progress<1?1:0),0)+':'+clearedRock.size;if(_homeSpotsCache&&key===_homeSpotsKey)return _homeSpotsCache;const out=[],cx=Math.floor(1.8+HALF),cz=Math.floor(1.8+HALF);for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&t.type!=='water'&&t.type!=='rock'&&!t.build&&Math.hypot(t.wx-1.8,t.wz-1.8)>.9)out.push({x:t.wx,z:t.wz})}out.sort((a,b)=>Math.hypot(a.x-1.8,a.z-1.8)-Math.hypot(b.x-1.8,b.z-1.8));_homeSpotsCache=out;_homeSpotsKey=key;return out}
 let homeSpotCursor=0;
-function spawnVillager(){const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF)*SIZE+Math.floor(s.x+HALF)];return t&&!t.build});const spot=spots.length?spots[homeSpotCursor++%spots.length]:{x:1.5,z:1.5};const v=makeVillager(villagers.length);v.slot=_nextVillagerSlot<VILLAGER_CAPACITY?_nextVillagerSlot++:-1;v.x=spot.x;v.z=spot.z;v.homeX=spot.x;v.homeZ=spot.z;v.tx=spot.x;v.tz=spot.z;v.mesh.position.set(v.x,heightAt(v.x,v.z),v.z);villagers.push(v);syncVillagerInstance(v);commitVillagerInstances();return v}
+function spawnVillager(){const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF)*SIZE+Math.floor(s.x+HALF)];return t&&!t.build});const spot=spots.length?spots[homeSpotCursor++%spots.length]:{x:1.5,z:1.5};const v=makeVillager(villagers.length);v.slot=_nextVillagerSlot<VILLAGER_CAPACITY?_nextVillagerSlot++:-1;v.x=spot.x;v.z=spot.z;v.homeX=spot.x;v.homeZ=spot.z;v.tx=spot.x;v.tz=spot.z;v.mesh.position.set(v.x,heightAt(v.x,v.z),v.z);villagers.push(v);assignHome(v);syncVillagerInstance(v);commitVillagerInstances();return v}
 // 移除最后一名居民（健康恶化时的流失，不调用 rnd，保持确定性）。
 // 只弹出数组末尾：末尾村民持有最近分配的实例槽位（若有），收缩 _nextVillagerSlot 即可安全隐藏其渲染。
-function removeLastVillager(){if(!villagers.length)return null;const v=villagers[villagers.length-1];releaseVillager(v);if(v.slot>=0){_nextVillagerSlot=Math.max(0,Math.min(_nextVillagerSlot,v.slot));v.slot=-1}villagers.pop();commitVillagerInstances();return v}
+function removeLastVillager(){if(!villagers.length)return null;const v=villagers[villagers.length-1];releaseHome(v);releaseVillager(v);if(v.slot>=0){_nextVillagerSlot=Math.max(0,Math.min(_nextVillagerSlot,v.slot));v.slot=-1}villagers.pop();commitVillagerInstances();return v}
+
+// ===== R3 P1-1 住房入住语义（最小床位账，2026-12-29 实验分支）=====
+// 议事厅承载初始 5 个安置名额，每栋完工民居 3 个床位。homeHouseKey 只做床位归属与对账，
+// 不驱动回家行为、不代表家庭/生育；homeX/homeZ 仍是出生与空闲行走点（见 getHomeSpots）。
+const HALL_BEDS=5, HOUSE_BEDS=3;
+function houseKey(b){return `${b.x},${b.z}`}
+function hallBuilding(){return buildings.find(b=>b.type==='hall')}
+function completedHouses(){return buildings.filter(b=>b.type==='house'&&b.progress===1)}
+function houseBeds(){return completedHouses().length*HOUSE_BEDS}
+function houseOccupants(){return completedHouses().reduce((n,b)=>n+(b.occupants||0),0)}
+function hallOccupants(){const h=hallBuilding();return h?(h.occupants||0):0}
+function totalBeds(){return HALL_BEDS+houseBeds()}
+function totalOccupied(){return hallOccupants()+houseOccupants()}
+// 选床：已入住最少优先；同负载时距村民出生点近者优先；再按 x/z 稳定排序。
+// 无空床（理论上被 popCap 拦截，旧档超员时可能发生）则 key=null，保留村民、不删人。
+function assignHome(v){
+ const cands=[];
+ const hall=hallBuilding();
+ if(hall&&hall.progress===1)cands.push({b:hall,cap:HALL_BEDS});
+ for(const b of completedHouses())cands.push({b,cap:HOUSE_BEDS});
+ const free=cands.filter(c=>(c.b.occupants||0)<c.cap);
+ if(!free.length){v.homeHouseKey=null;return null}
+ free.sort((a,c)=>{
+  const oa=a.b.occupants||0,oc=c.b.occupants||0;
+  if(oa!==oc)return oa-oc;
+  const da=Math.hypot((v.x||0)-a.b.x,(v.z||0)-a.b.z),dc=Math.hypot((v.x||0)-c.b.x,(v.z||0)-c.b.z);
+  if(da!==dc)return da-dc;
+  if(a.b.x!==c.b.x)return a.b.x-c.b.x;
+  return a.b.z-c.b.z;
+ });
+ const b=free[0].b;
+ b.occupants=(b.occupants||0)+1;
+ v.homeHouseKey=houseKey(b);
+ return v.homeHouseKey;
+}
+// 减员释放：只在 removeLastVillager 调用；releaseVillager 仅释放岗位，换工作不应退宿。
+function releaseHome(v){
+ if(!v||!v.homeHouseKey)return;
+ const b=buildings.find(x=>houseKey(x)===v.homeHouseKey);
+ if(b)b.occupants=Math.max(0,(b.occupants||0)-1);
+ v.homeHouseKey=null;
+}
+// 拆房后改派：调用时被拆建筑已从 buildings 移除，传入的是 key 已清空的村民。
+function reassignDisplacedHomes(vs){
+ for(const v of vs)if(!v.homeHouseKey)assignHome(v);
+}
+// 读档对账：有 homeHouses 时按村民下标恢复；旧档缺字段或长度不符时，
+// 按“议事厅 5 床 → 民居按 buildings 存档顺序每栋 ≤3”推断（标注 resources.homeHousesInferred）。
+// 只重建床位账，不增删人口、不改 popCap；无法解析或超床位的 key 置空，绝不抛异常中断读档。
+function migrateHousingOccupancy(savedKeys){
+ for(const b of buildings)if(b.type==='hall'||b.type==='house')b.occupants=0;
+ const hall=hallBuilding();
+ const houses=completedHouses();
+ const validKeys=new Set();
+ if(hall)validKeys.add(houseKey(hall));
+ for(const h of houses)validKeys.add(houseKey(h));
+ let inferred=false;
+ if(Array.isArray(savedKeys)&&savedKeys.length===villagers.length){
+  villagers.forEach((v,i)=>{v.homeHouseKey=validKeys.has(savedKeys[i])?savedKeys[i]:null});
+ }else{
+  inferred=true;
+  villagers.forEach(v=>{v.homeHouseKey=null});
+  let cursor=0;
+  const fill=(b,cap)=>{if(!b)return;const k=houseKey(b);let n=0;while(n<cap&&cursor<villagers.length){villagers[cursor++].homeHouseKey=k;n++}};
+  fill(hall,HALL_BEDS);
+  for(const h of houses)fill(h,HOUSE_BEDS);
+ }
+ let assigned=0;
+ for(const v of villagers){
+  const b=v.homeHouseKey?buildings.find(x=>houseKey(x)===v.homeHouseKey):null;
+  if(!b){v.homeHouseKey=null;continue}
+  const cap=b.type==='hall'?HALL_BEDS:HOUSE_BEDS;
+  if((b.occupants||0)>=cap){v.homeHouseKey=null;continue}
+  b.occupants=(b.occupants||0)+1;
+  assigned++;
+ }
+ if(resources){
+  if(inferred)resources.homeHousesInferred=true;
+  else delete resources.homeHousesInferred;
+ }
+ return {inferred,assigned,unassigned:villagers.length-assigned};
+}
+// 存档解析出的 homeHouses 由 60-persistence-loop 写入 pendingHomeHouses；
+// p2.afterLoad（15-p2-wellbeing 之后注册）在人口补齐与 farmPosts 恢复后执行迁移。
+let pendingHomeHouses=null;
+p2.afterLoad.push(()=>migrateHousingOccupancy(pendingHomeHouses));

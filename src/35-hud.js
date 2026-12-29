@@ -1,4 +1,12 @@
 function popCap(){return 5+buildings.filter(b=>b.type==='house'&&b.progress===1).length*3}
+// 自然增长三态阻断原因（判定顺序与 50-world-step 的复合条件一致：住房→食物→健康）。
+// 只做解释，不改变任何阈值、计时、扣粮与生成延迟。
+function growthBlockReason(){
+ if(villagers.length>=popCap())return {code:'housing',text:`住房已满：${villagers.length}/${popCap()}，完工新民居后才能继续增长。`};
+ if((resources.food??0)<20)return {code:'food',text:`存粮不足：当前 ${Math.floor(resources.food??0)}，自然增长至少需要 20 食物。`};
+ if(!p2.wellbeing.allowsGrowth())return {code:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
+ return {code:'ready',text:''};
+}
 const granaryCapacity=120;
 function foodCap(){return depotFoodCapacity+granaryCapacity*granaries().length}
 const depotFoodCapacity=270;
@@ -36,7 +44,7 @@ function refreshHUD(){syncStockpile();
   const lots=fieldLots(selected);
   if(lots.length)$('inspectText').textContent+=' · 本格待取 '+lots.filter(l=>!l.worker?.carry).length+' 批 · 在途 '+lots.filter(l=>l.worker?.carry).length+' 批';
  }
- $('food').textContent=Math.floor(resources.food);$('wood').textContent=Math.floor(resources.wood);$('stone').textContent=Math.floor(resources.stone);$('firewood').textContent=Math.floor(resources.firewood??0);$('pop').textContent=`${villagers.length}/${popCap()}`;const foodEl=$('food');if(foodEl){if(resources.food<20)foodEl.dataset.low='1';else delete foodEl.dataset.low}const bodyEl=document.body;if(bodyEl){if(seasonIndex===3&&(resources.firewood??0)<=0)bodyEl.dataset.firewoodLow='1';else delete bodyEl.dataset.firewoodLow}}
+ $('food').textContent=Math.floor(resources.food);$('wood').textContent=Math.floor(resources.wood);$('stone').textContent=Math.floor(resources.stone);$('firewood').textContent=Math.floor(resources.firewood??0);$('pop').textContent=`${villagers.length}/${popCap()}`;const _popEl=$('pop');if(_popEl){const _r=growthBlockReason();_popEl.title=`已入住 ${totalOccupied()}/${totalBeds()}（民居 ${houseOccupants()}/${houseBeds()} · 议事厅 ${hallOccupants()}/${HALL_BEDS}）`+(_r.code==='ready'?'':`；${_r.text}`);}const foodEl=$('food');if(foodEl){if(resources.food<20)foodEl.dataset.low='1';else delete foodEl.dataset.low}const bodyEl=document.body;if(bodyEl){if(seasonIndex===3&&(resources.firewood??0)<=0)bodyEl.dataset.firewoodLow='1';else delete bodyEl.dataset.firewoodLow}}
 function refreshSeasonHud(){$('season').textContent=['春','夏','秋','冬'][seasonIndex]+' · 第'+year+'年';$('clock').textContent=`${Math.floor(seasonTime/15)%6+6}:00`}
 // Persistent raid banner: unlike the 3-second status line it stays visible until the wolves are gone.
 function refreshAlert(){const el=$('raidAlert');if(!el)return;if(raid){const d=Math.hypot(raid.x,raid.z);el.textContent=`⚠ 狼群自西侧逼近 · 距议事厅 ${d.toFixed(1)} 格`+(raid.hp<raid.maxHp?` · 已受创 ${Math.max(0,Math.round((1-raid.hp/raid.maxHp)*100))}%`:'');el.classList.add('show')}else el.classList.remove('show')}
