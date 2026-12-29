@@ -1,0 +1,1364 @@
+{
+  "chrome": "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
+  "chromeVersion": "Chromium 136.0.7103.25",
+  "viewports": {
+    "desktop-top": {
+      "viewport": {
+        "w": 1280,
+        "h": 800
+      },
+      "panel": {
+        "x": 10,
+        "y": 124,
+        "w": 340,
+        "h": 558,
+        "right": 350,
+        "bottom": 682,
+        "scrollTop": 0,
+        "scrollHeight": 1885,
+        "clientHeight": 556
+      },
+      "content": {
+        "x": 25,
+        "y": 207,
+        "w": 310,
+        "h": 1789,
+        "right": 335,
+        "bottom": 1996,
+        "scrollTop": 0,
+        "scrollHeight": 1789,
+        "clientHeight": 1789
+      },
+      "overflow": [],
+      "diagnostics": [
+        {
+          "text": "矿冶与工具 · 铁矿石 7 / 工具 12/30",
+          "rect": {
+            "x": 25,
+            "y": 1018.8,
+            "w": 310,
+            "h": 21,
+            "right": 335,
+            "bottom": 1039.8
+          },
+          "scrollWidth": 310,
+          "clientWidth": 310,
+          "scrollHeight": 20,
+          "clientHeight": 20,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "食物构成 · 谷物 2.0 / 蔬菜 3.0 / 蛋白 1.0 / 水果 2.0",
+          "rect": {
+            "x": 25,
+            "y": 1052.8,
+            "w": 310,
+            "h": 36,
+            "right": 335,
+            "bottom": 1088.8
+          },
+          "scrollWidth": 310,
+          "clientWidth": 310,
+          "scrollHeight": 35,
+          "clientHeight": 35,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "狩猎与皮革 · 皮革 5.0",
+          "rect": {
+            "x": 25,
+            "y": 1101.8,
+            "w": 310,
+            "h": 21,
+            "right": 335,
+            "bottom": 1122.8
+          },
+          "scrollWidth": 310,
+          "clientWidth": 310,
+          "scrollHeight": 20,
+          "clientHeight": 20,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "口粮诊断 · 按冬季日常消耗 0.175/秒，现存 8.0 约撑 46 秒（0.5 季；不含新居民/狼袭等一次性支出） · 平滑营养满足率 75%（即时覆盖 谷 80% / 蔬 100% / 蛋 40% / 果 80%） · 最缺蛋白 40%（蛋白靠狩猎小屋）；另有原粮 36.0 尚未加工，若水磨/议事厅产能或搬运跟不上，成品粮会继续见底",
+          "rect": {
+            "x": 25,
+            "y": 1135.8,
+            "w": 310,
+            "h": 96,
+            "right": 335,
+            "bottom": 1231.8
+          },
+          "scrollWidth": 310,
+          "clientWidth": 310,
+          "scrollHeight": 95,
+          "clientHeight": 95,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "衣物与裁缝 · 成衣 3 件（全员覆盖 60%）",
+          "rect": {
+            "x": 25,
+            "y": 1244.8,
+            "w": 310,
+            "h": 21,
+            "right": 335,
+            "bottom": 1265.8
+          },
+          "scrollWidth": 310,
+          "clientWidth": 310,
+          "scrollHeight": 20,
+          "clientHeight": 20,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "工具/皮革台账 · 工具累计入库 10（库存 12/30，磨损 0/40，需岗 4，倍率 1.00）；皮革累计入库 8（库存 5，裁缝消耗 0）",
+          "rect": {
+            "x": 25,
+            "y": 1278.8,
+            "w": 310,
+            "h": 51,
+            "right": 335,
+            "bottom": 1329.8
+          },
+          "scrollWidth": 310,
+          "clientWidth": 310,
+          "scrollHeight": 50,
+          "clientHeight": 50,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "福祉原因分解健康 18 → 目标 85：营养满足 75%（谷物80%/蔬菜100%/蛋白40%/水果80%）；断粮 −40 未触发幸福 22 → 目标 50：取暖 −25（冬季柴尽）；工具 +5；破门 −20 未触发后果：增长门槛 阻断（健康<50）；减员警戒（≤25，持续每 40 秒流失 1 人，至少留 1）；摸鱼中（幸福<30，工作间隔 9 秒）缺柴规则：当前仅把幸福的温暖项由 +10 改为 −25；健康与减员只由营养/断粮驱动，缺柴本身不直接扣健康或劳力。是否增加缺柴硬后果待多 seed 对照标定（R3-D，默认未启用）。",
+          "rect": {
+            "x": 25,
+            "y": 1342.8,
+            "w": 310,
+            "h": 211.6,
+            "right": 335,
+            "bottom": 1554.3
+          },
+          "scrollWidth": 310,
+          "clientWidth": 310,
+          "scrollHeight": 211,
+          "clientHeight": 211,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        }
+      ],
+      "buildbar": {
+        "rect": {
+          "x": 160,
+          "y": 731,
+          "w": 1942.1,
+          "h": 43,
+          "bottom": 774
+        },
+        "scrollWidth": 1942,
+        "clientWidth": 1942,
+        "buttons": [
+          {
+            "text": "✋ 观察",
+            "disabled": false,
+            "rect": {
+              "x": 160,
+              "y": 731,
+              "w": 68.6,
+              "h": 43,
+              "right": 228.6,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "⌂ 民居 · 25木",
+            "disabled": false,
+            "rect": {
+              "x": 234.6,
+              "y": 731,
+              "w": 97.3,
+              "h": 43,
+              "right": 331.8,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "🌾 单格耕地 · 免费",
+            "disabled": false,
+            "rect": {
+              "x": 337.8,
+              "y": 731,
+              "w": 126.6,
+              "h": 43,
+              "right": 464.5,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "粮仓 · 20木",
+            "disabled": false,
+            "rect": {
+              "x": 470.5,
+              "y": 731,
+              "w": 86.5,
+              "h": 43,
+              "right": 557,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "水磨 · 20木8石",
+            "disabled": false,
+            "rect": {
+              "x": 563,
+              "y": 731,
+              "w": 105.7,
+              "h": 43,
+              "right": 668.6,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "🪓 伐木场 · 30木",
+            "disabled": false,
+            "rect": {
+              "x": 674.6,
+              "y": 731,
+              "w": 117,
+              "h": 43,
+              "right": 791.6,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "🔥 劈柴场 · 15木",
+            "disabled": false,
+            "rect": {
+              "x": 797.6,
+              "y": 731,
+              "w": 117,
+              "h": 43,
+              "right": 914.7,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "🧺 采集小屋 · 10木",
+            "disabled": false,
+            "rect": {
+              "x": 920.7,
+              "y": 731,
+              "w": 129,
+              "h": 43,
+              "right": 1049.7,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "🛡 哨塔 · 35木10石",
+            "disabled": false,
+            "rect": {
+              "x": 1055.7,
+              "y": 731,
+              "w": 126.8,
+              "h": 43,
+              "right": 1182.5,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "⛏ 采石",
+            "disabled": false,
+            "rect": {
+              "x": 1188.5,
+              "y": 731,
+              "w": 63.8,
+              "h": 43,
+              "right": 1252.3,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "▰ 道路 · 2木",
+            "disabled": false,
+            "rect": {
+              "x": 1258.3,
+              "y": 731,
+              "w": 92.1,
+              "h": 43,
+              "right": 1350.3,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "⛏ 矿场 · 20木10石",
+            "disabled": false,
+            "rect": {
+              "x": 1356.3,
+              "y": 731,
+              "w": 126.6,
+              "h": 43,
+              "right": 1483,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "🔨 铁匠铺 · 25木10石",
+            "disabled": false,
+            "rect": {
+              "x": 1489,
+              "y": 731,
+              "w": 143.4,
+              "h": 43,
+              "right": 1632.4,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "🏹 狩猎小屋 · 15木",
+            "disabled": false,
+            "rect": {
+              "x": 1638.4,
+              "y": 731,
+              "w": 129,
+              "h": 43,
+              "right": 1767.4,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "🧥 裁缝铺 · 25木",
+            "disabled": false,
+            "rect": {
+              "x": 1773.4,
+              "y": 731,
+              "w": 117,
+              "h": 43,
+              "right": 1890.5,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "↻ 旋转",
+            "disabled": false,
+            "rect": {
+              "x": 1896.5,
+              "y": 731,
+              "w": 63.7,
+              "h": 43,
+              "right": 1960.1,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "▶ ×1",
+            "disabled": false,
+            "rect": {
+              "x": 1966.1,
+              "y": 731,
+              "w": 56,
+              "h": 43,
+              "right": 2022.1,
+              "bottom": 774
+            }
+          },
+          {
+            "text": "重置存档",
+            "disabled": false,
+            "rect": {
+              "x": 2028.1,
+              "y": 731,
+              "w": 74,
+              "h": 43,
+              "right": 2102.1,
+              "bottom": 774
+            }
+          }
+        ]
+      },
+      "fullPanel": {
+        "w": 1262,
+        "h": 1467,
+        "rect": {
+          "x": 8,
+          "y": 8,
+          "width": 1264,
+          "height": 1469.0625,
+          "top": 8,
+          "right": 1272,
+          "bottom": 1477.0625,
+          "left": 8
+        }
+      },
+      "fxWorking": {
+        "points": [
+          {
+            "visible": true,
+            "count": 64,
+            "alive": 4,
+            "opacity": 1,
+            "size": null
+          }
+        ],
+        "buildings": [
+          {
+            "type": "hall",
+            "active": true,
+            "progress": 1,
+            "workerStates": [
+              "working"
+            ],
+            "wheelRotationX": null,
+            "childCount": 8
+          },
+          {
+            "type": "blacksmith",
+            "active": true,
+            "progress": 1,
+            "workerStates": [
+              "working"
+            ],
+            "wheelRotationX": null,
+            "childCount": 10
+          },
+          {
+            "type": "mill",
+            "active": true,
+            "progress": 1,
+            "workerStates": [
+              "working"
+            ],
+            "wheelRotationX": 1.388,
+            "childCount": 13
+          }
+        ]
+      },
+      "fxStopped": {
+        "points": [
+          {
+            "visible": true,
+            "count": 64,
+            "alive": 3,
+            "opacity": 1,
+            "size": null
+          }
+        ],
+        "buildings": [
+          {
+            "type": "hall",
+            "active": false,
+            "progress": 1,
+            "workerStates": [
+              "idle"
+            ],
+            "wheelRotationX": null,
+            "childCount": 8
+          },
+          {
+            "type": "blacksmith",
+            "active": false,
+            "progress": 1,
+            "workerStates": [
+              "idle"
+            ],
+            "wheelRotationX": null,
+            "childCount": 10
+          },
+          {
+            "type": "mill",
+            "active": false,
+            "progress": 1,
+            "workerStates": [
+              "idle"
+            ],
+            "wheelRotationX": 8.67,
+            "childCount": 13
+          }
+        ]
+      },
+      "yearbook": {
+        "year": 2,
+        "season": 0,
+        "marker": 2,
+        "modal": true,
+        "title": "第 1 年回顾"
+      },
+      "merchant": {
+        "year": 2,
+        "season": 2,
+        "seasonTime": 12.05,
+        "offer": {
+          "id": 1,
+          "kind": "merchant",
+          "year": 2,
+          "season": 2,
+          "options": [
+            {
+              "kind": "leather_food",
+              "costKey": "leather",
+              "cost": 2,
+              "food": 12,
+              "label": "2 皮革换 12 口粮"
+            },
+            {
+              "kind": "tools_food",
+              "costKey": "tools",
+              "cost": 1,
+              "food": 14,
+              "label": "1 工具换 14 口粮"
+            }
+          ]
+        },
+        "buttons": [
+          {
+            "action": "trade",
+            "text": "2 皮革换 12 口粮",
+            "disabled": false
+          },
+          {
+            "action": "trade",
+            "text": "1 工具换 14 口粮",
+            "disabled": false
+          },
+          {
+            "action": "decline",
+            "text": "婉拒（本季不再提示）",
+            "disabled": false
+          }
+        ]
+      },
+      "world": {
+        "out": {
+          "blacksmith": {
+            "placed": true,
+            "x": 0,
+            "z": 2,
+            "progress": 1,
+            "workers": 0
+          },
+          "mill": {
+            "placed": true,
+            "x": 6,
+            "z": 4,
+            "progress": 1,
+            "workers": 0
+          },
+          "tailor": {
+            "placed": true,
+            "x": 2,
+            "z": 0,
+            "progress": 1,
+            "workers": 0
+          }
+        },
+        "targets": [
+          {
+            "type": "hall",
+            "x": 0,
+            "z": 0,
+            "workers": 1,
+            "active": true
+          },
+          {
+            "type": "blacksmith",
+            "x": 0,
+            "z": 2,
+            "workers": 1,
+            "active": true
+          },
+          {
+            "type": "mill",
+            "x": 6,
+            "z": 4,
+            "workers": 1,
+            "active": true
+          }
+        ],
+        "camera": {
+          "x": 8.92286645833935,
+          "y": 5.961357228014441,
+          "z": 10.845884918989169
+        },
+        "center": {
+          "cx": 2,
+          "cz": 2
+        }
+      },
+      "tailor": {
+        "ok": true,
+        "x": 2,
+        "z": 0,
+        "workers": 1
+      }
+    },
+    "mobile-top": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "panel": {
+        "x": 8,
+        "y": 258.7,
+        "w": 374,
+        "h": 523.3,
+        "right": 382,
+        "bottom": 782,
+        "scrollTop": 0,
+        "scrollHeight": 521,
+        "clientHeight": 521
+      },
+      "content": {
+        "x": 9,
+        "y": 304.7,
+        "w": 372,
+        "h": 476.3,
+        "right": 381,
+        "bottom": 781,
+        "scrollTop": 0,
+        "scrollHeight": 1738,
+        "clientHeight": 476
+      },
+      "overflow": [],
+      "diagnostics": [
+        {
+          "text": "矿冶与工具 · 铁矿石 7 / 工具 12/30",
+          "rect": {
+            "x": 19,
+            "y": 1087.5,
+            "w": 352,
+            "h": 21,
+            "right": 371,
+            "bottom": 1108.5
+          },
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "scrollHeight": 20,
+          "clientHeight": 20,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "食物构成 · 谷物 2.0 / 蔬菜 3.0 / 蛋白 1.0 / 水果 2.0",
+          "rect": {
+            "x": 19,
+            "y": 1121.5,
+            "w": 352,
+            "h": 21,
+            "right": 371,
+            "bottom": 1142.5
+          },
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "scrollHeight": 20,
+          "clientHeight": 20,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "狩猎与皮革 · 皮革 5.0",
+          "rect": {
+            "x": 19,
+            "y": 1155.5,
+            "w": 352,
+            "h": 21,
+            "right": 371,
+            "bottom": 1176.5
+          },
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "scrollHeight": 20,
+          "clientHeight": 20,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "口粮诊断 · 按冬季日常消耗 0.175/秒，现存 8.0 约撑 46 秒（0.5 季；不含新居民/狼袭等一次性支出） · 平滑营养满足率 75%（即时覆盖 谷 80% / 蔬 100% / 蛋 40% / 果 80%） · 最缺蛋白 40%（蛋白靠狩猎小屋）；另有原粮 36.0 尚未加工，若水磨/议事厅产能或搬运跟不上，成品粮会继续见底",
+          "rect": {
+            "x": 19,
+            "y": 1189.5,
+            "w": 352,
+            "h": 81,
+            "right": 371,
+            "bottom": 1270.5
+          },
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "scrollHeight": 80,
+          "clientHeight": 80,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "衣物与裁缝 · 成衣 3 件（全员覆盖 60%）",
+          "rect": {
+            "x": 19,
+            "y": 1283.5,
+            "w": 352,
+            "h": 21,
+            "right": 371,
+            "bottom": 1304.5
+          },
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "scrollHeight": 20,
+          "clientHeight": 20,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "工具/皮革台账 · 工具累计入库 10（库存 12/30，磨损 0/40，需岗 4，倍率 1.00）；皮革累计入库 8（库存 5，裁缝消耗 0）",
+          "rect": {
+            "x": 19,
+            "y": 1317.5,
+            "w": 352,
+            "h": 51,
+            "right": 371,
+            "bottom": 1368.5
+          },
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "scrollHeight": 50,
+          "clientHeight": 50,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        },
+        {
+          "text": "福祉原因分解健康 18 → 目标 85：营养满足 75%（谷物80%/蔬菜100%/蛋白40%/水果80%）；断粮 −40 未触发幸福 22 → 目标 50：取暖 −25（冬季柴尽）；工具 +5；破门 −20 未触发后果：增长门槛 阻断（健康<50）；减员警戒（≤25，持续每 40 秒流失 1 人，至少留 1）；摸鱼中（幸福<30，工作间隔 9 秒）缺柴规则：当前仅把幸福的温暖项由 +10 改为 −25；健康与减员只由营养/断粮驱动，缺柴本身不直接扣健康或劳力。是否增加缺柴硬后果待多 seed 对照标定（R3-D，默认未启用）。",
+          "rect": {
+            "x": 19,
+            "y": 1381.5,
+            "w": 352,
+            "h": 192.9,
+            "right": 371,
+            "bottom": 1574.4
+          },
+          "scrollWidth": 352,
+          "clientWidth": 352,
+          "scrollHeight": 192,
+          "clientHeight": 192,
+          "whiteSpace": "normal",
+          "overflowWrap": "normal",
+          "wordBreak": "normal"
+        }
+      ],
+      "buildbar": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "scrollWidth": 0,
+        "clientWidth": 0,
+        "buttons": [
+          {
+            "text": "✋ 观察",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "⌂ 民居 · 25木",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "🌾 单格耕地 · 免费",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "粮仓 · 20木",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "水磨 · 20木8石",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "🪓 伐木场 · 30木",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "🔥 劈柴场 · 15木",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "🧺 采集小屋 · 10木",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "🛡 哨塔 · 35木10石",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "⛏ 采石",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "▰ 道路 · 2木",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "⛏ 矿场 · 20木10石",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "🔨 铁匠铺 · 25木10石",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "🏹 狩猎小屋 · 15木",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "🧥 裁缝铺 · 25木",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "↻ 旋转",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "▶ ×1",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          },
+          {
+            "text": "重置存档",
+            "disabled": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "right": 0,
+              "bottom": 0
+            }
+          }
+        ]
+      },
+      "fullPanel": {
+        "w": 372,
+        "h": 1783,
+        "rect": {
+          "x": 8,
+          "y": 8,
+          "width": 374,
+          "height": 1784.5,
+          "top": 8,
+          "right": 382,
+          "bottom": 1792.5,
+          "left": 8
+        }
+      },
+      "fxWorking": {
+        "points": [
+          {
+            "visible": true,
+            "count": 64,
+            "alive": 12,
+            "opacity": 1,
+            "size": null
+          }
+        ],
+        "buildings": [
+          {
+            "type": "hall",
+            "active": true,
+            "progress": 1,
+            "workerStates": [
+              "working"
+            ],
+            "wheelRotationX": null,
+            "childCount": 8
+          },
+          {
+            "type": "blacksmith",
+            "active": true,
+            "progress": 1,
+            "workerStates": [
+              "working"
+            ],
+            "wheelRotationX": null,
+            "childCount": 10
+          },
+          {
+            "type": "mill",
+            "active": true,
+            "progress": 1,
+            "workerStates": [
+              "working"
+            ],
+            "wheelRotationX": 4.76,
+            "childCount": 13
+          }
+        ]
+      },
+      "fxStopped": {
+        "points": [
+          {
+            "visible": true,
+            "count": 64,
+            "alive": 0,
+            "opacity": 1,
+            "size": null
+          }
+        ],
+        "buildings": [
+          {
+            "type": "hall",
+            "active": false,
+            "progress": 1,
+            "workerStates": [
+              "idle"
+            ],
+            "wheelRotationX": null,
+            "childCount": 8
+          },
+          {
+            "type": "blacksmith",
+            "active": false,
+            "progress": 1,
+            "workerStates": [
+              "idle"
+            ],
+            "wheelRotationX": null,
+            "childCount": 10
+          },
+          {
+            "type": "mill",
+            "active": false,
+            "progress": 1,
+            "workerStates": [
+              "idle"
+            ],
+            "wheelRotationX": 14.818,
+            "childCount": 13
+          }
+        ]
+      },
+      "yearbook": {
+        "year": 2,
+        "season": 0,
+        "marker": 2,
+        "modal": true,
+        "title": "第 1 年回顾"
+      },
+      "merchant": {
+        "year": 2,
+        "season": 2,
+        "seasonTime": 12.05,
+        "offer": {
+          "id": 1,
+          "kind": "merchant",
+          "year": 2,
+          "season": 2,
+          "options": [
+            {
+              "kind": "leather_food",
+              "costKey": "leather",
+              "cost": 2,
+              "food": 12,
+              "label": "2 皮革换 12 口粮"
+            },
+            {
+              "kind": "tools_food",
+              "costKey": "tools",
+              "cost": 1,
+              "food": 14,
+              "label": "1 工具换 14 口粮"
+            }
+          ]
+        },
+        "buttons": [
+          {
+            "action": "trade",
+            "text": "2 皮革换 12 口粮",
+            "disabled": false
+          },
+          {
+            "action": "trade",
+            "text": "1 工具换 14 口粮",
+            "disabled": false
+          },
+          {
+            "action": "decline",
+            "text": "婉拒（本季不再提示）",
+            "disabled": false
+          }
+        ]
+      },
+      "world": {
+        "out": {
+          "blacksmith": {
+            "placed": true,
+            "x": 0,
+            "z": 2,
+            "progress": 1,
+            "workers": 0
+          },
+          "mill": {
+            "placed": true,
+            "x": 6,
+            "z": 4,
+            "progress": 1,
+            "workers": 0
+          },
+          "tailor": {
+            "placed": true,
+            "x": 2,
+            "z": 0,
+            "progress": 1,
+            "workers": 0
+          }
+        },
+        "targets": [
+          {
+            "type": "hall",
+            "x": 0,
+            "z": 0,
+            "workers": 1,
+            "active": true
+          },
+          {
+            "type": "blacksmith",
+            "x": 0,
+            "z": 2,
+            "workers": 1,
+            "active": true
+          },
+          {
+            "type": "mill",
+            "x": 6,
+            "z": 4,
+            "workers": 1,
+            "active": true
+          }
+        ],
+        "camera": {
+          "x": 8.92286645833935,
+          "y": 5.961357228014441,
+          "z": 10.845884918989169
+        },
+        "center": {
+          "cx": 2,
+          "cz": 2
+        }
+      },
+      "tailor": {
+        "ok": true,
+        "x": 2,
+        "z": 0,
+        "workers": 1
+      },
+      "mobileWorldNav": {
+        "bottom": {
+          "x": 8,
+          "y": 782,
+          "width": 374,
+          "height": 0,
+          "top": 782,
+          "right": 382,
+          "bottom": 782,
+          "left": 8
+        },
+        "navButtons": [
+          {
+            "text": "",
+            "active": true,
+            "rect": {
+              "x": 12,
+              "y": 790,
+              "width": 71.59375,
+              "height": 44,
+              "top": 790,
+              "right": 83.59375,
+              "bottom": 834,
+              "left": 12
+            }
+          },
+          {
+            "text": "聚落",
+            "active": false,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "text": "建造",
+            "active": false,
+            "rect": {
+              "x": 85.59375,
+              "y": 790,
+              "width": 71.59375,
+              "height": 44,
+              "top": 790,
+              "right": 157.1875,
+              "bottom": 834,
+              "left": 85.59375
+            }
+          },
+          {
+            "text": "",
+            "active": false,
+            "rect": {
+              "x": 159.1875,
+              "y": 790,
+              "width": 71.609375,
+              "height": 44,
+              "top": 790,
+              "right": 230.796875,
+              "bottom": 834,
+              "left": 159.1875
+            }
+          },
+          {
+            "text": "居民",
+            "active": false,
+            "rect": {
+              "x": 232.796875,
+              "y": 790,
+              "width": 71.59375,
+              "height": 44,
+              "top": 790,
+              "right": 304.390625,
+              "bottom": 834,
+              "left": 232.796875
+            }
+          },
+          {
+            "text": "土地",
+            "active": false,
+            "rect": {
+              "x": 306.390625,
+              "y": 790,
+              "width": 71.59375,
+              "height": 44,
+              "top": 790,
+              "right": 377.984375,
+              "bottom": 834,
+              "left": 306.390625
+            }
+          }
+        ]
+      },
+      "mobileBuildCatalog": {
+        "panelOpen": true,
+        "panelRect": {
+          "x": 8,
+          "y": 500,
+          "width": 374,
+          "height": 282,
+          "top": 500,
+          "right": 382,
+          "bottom": 782,
+          "left": 8
+        },
+        "tailor": null,
+        "scrollHeight": 235,
+        "clientHeight": 235
+      }
+    }
+  },
+  "elapsedSec": 144.0,
+  "errors": [
+    {
+      "viewport": "1280x800",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)"
+    },
+    {
+      "viewport": "390x844",
+      "type": "console:error",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)"
+    }
+  ],
+  "screenshots": [
+    "desktop-01-overview-top.png",
+    "desktop-03-overview-full.png",
+    "desktop-04-world-working.png",
+    "desktop-04b-smoke-close.png",
+    "desktop-04c-wheel-close-a.png",
+    "desktop-04d-wheel-close-b.png",
+    "desktop-05-world-stopped.png",
+    "desktop-06-tailor-world.png",
+    "desktop-06b-buildbar-tailor.png",
+    "desktop-07-tailor-overview.png",
+    "desktop-08-yearbook.png",
+    "desktop-09-almanac.png",
+    "desktop-10-almanac-full.png",
+    "mobile-01-overview-top.png",
+    "mobile-02-overview-bottom.png",
+    "mobile-03-overview-full.png",
+    "mobile-04-world-working.png",
+    "mobile-04b-smoke-close.png",
+    "mobile-04c-wheel-close-a.png",
+    "mobile-04d-wheel-close-b.png",
+    "mobile-05-world-stopped.png",
+    "mobile-06-tailor-world.png",
+    "mobile-07-tailor-overview.png",
+    "mobile-08-yearbook.png",
+    "mobile-09-almanac-top.png",
+    "mobile-10-almanac-full.png",
+    "mobile-11-tailor-world-nav.png",
+    "mobile-12-build-catalog.png",
+    "mobile-13-tailor-detail.png"
+  ]
+}
