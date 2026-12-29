@@ -30,12 +30,19 @@ export const factors={
   ready:['readyAt=gameTime+30;',k=>'readyAt=gameTime+30*'+k+';'],
   fuel:['villagers.length*dt*.012',k=>'villagers.length*dt*.012*'+k],
   wear:['P2_TOOL_WEAR_LIMIT=40;',k=>'P2_TOOL_WEAR_LIMIT=40*'+k+';'],
+  // Experiment-only switches for R8 population/school research (never enabled by the game build).
+  noChildLabor:['return !peopleIsMinor(v)||peopleIsEducated(v);',k=>'return !peopleIsMinor(v);'],
+  ageYears:['const PEOPLE_AGE_YEARS=16;',k=>'const PEOPLE_AGE_YEARS='+k+';'],
 };
 export function variant(factor,k){
-  if(!factor)return script;
-  const [needle,replace]=factors[factor];
-  assert.equal(script.split(needle).length,2,factor);
-  return script.replace(needle,replace(k));
+  let src=script;
+  const list=Array.isArray(factor)?factor.map((f,i)=>[f,Array.isArray(k)?k[i]:k]):(factor?[[factor,k]]:[]);
+  for(const [f,val] of list){
+    const [needle,replace]=factors[f];
+    assert.equal(src.split(needle).length,2,f);
+    src=src.replace(needle,replace(val));
+  }
+  return src;
 }
 function stub(){
   const t=function(){};
@@ -56,7 +63,7 @@ const hook = [
   'get buildings(){return buildings},get villagers(){return villagers},resources,groundLots,deliveries,p2,',
   'get season(){return seasonIndex},get time(){return gameTime},get seed(){return seed},set seed(n){seed=n},',
   'set haul(n){haulTarget=n},set builders(n){builderTarget=n},set pop(n){popTimer=n},set raid(n){raidTimer=n},',
-  'foodCap,totalGrain,foodTypesSum,readyWorker,jobLimit,cropStage,grid,popCap,',
+  'foodCap,totalGrain,foodTypesSum,readyWorker,jobLimit,cropStage,grid,popCap,workingMills,fieldLots,buildingApproach,stockpileApproach,',
   'observe(o){const sow=sowBed,drop=dropGoods,frost=frostFields,consume=p2.food.consume;',
   'sowBed=(...a)=>{o.sow();return sow(...a)};',
   'dropGoods=(...a)=>{o.drop(...a);return drop(...a)};',

@@ -82,6 +82,7 @@
 > - R5 更新（2026-12-29）：学校与家庭已合并为单一「人」实验开关 `p2.peopleEnable()` / `resources.peopleExperiment`（旧 `p2.schoolEnable()`、`p2.familySetEnabled()`、`?family=1` 与旧档键保留兼容），年龄以 `v.age` 为唯一真源；`market` 多品类收益为 `营养分发 +0.05 × 覆盖比例 × 有库存品类数/4`，barn 拆除时有食物存量会像粮仓一样拦截；早霜 `frost_warning` 的实际减产/覆盖保温为默认关实验（`p2.frostEnable()`）、贸易站 `tradingPost` 复用旅商/账本（未建站时默认行为不变）。
 > - R6 更新（2026-12-30）：退休旧运行性别名 `p2.school*` / `p2.family*` / `p2.peopleIsChild` 与顶层 `p2.frostEnable` 等，统一为 `p2.people` 与 `p2.frost`；旧存档键 `schoolExperiment` / `familyExperiment` 仅读档迁移并清理，存档只写 `peopleExperiment`。人口谓词拆分为 `isMinor` / `isAdult` / `isEducated` / `canWork`（毕业未成年人可上岗但不可配对）。学校/市集/贸易站的工具岗位与磨损排除集中到 `12-p2-tools.js`，删除多层包装；预算门禁只保留体积、构建一致性与场景冲突检查。
 > - R7 更新（2026-12-30）：家庭成长继承（16 岁子女退出父母家庭、成为可配对成人并入住新民居）与空民居吸引流民家庭迁入已落地（`src/22-family.js`，`verify_family_r4` R7.1–R7.4）；`p2.yieldMult` 改为工具×教育×市集×早霜显式乘算，删除函数包装/恢复链；粮食仓储把磨坊输入/在途计入容量并给原粮留一批磨坊产出余量，修复满仓时「粮仓全是原粮→磨坊成品无位可入→无人磨粮」死锁（`tests/core.mjs` T10.4）。`barn` 木柴/石料上限与流民/地形其它项仍待做。
+> - R8 更新（2026-12-30）：磨坊连续加工修复（`src/49-economy.js`：普通模式磨坊工人可在有另一名空闲村民接运时留在磨坊连续加工，`jobLimit(mill)` 允许地面保留 1 批成品、第 2 批才锁岗）。实验脚本 `experiments/r7-economy.mjs` 现按实际人秒统计食物链劳动（含搬运）、按秒采样磨坊状态/可达性/仓储，并让 `plots-*` 两臂都启用 `peopleEnable`（仅 `educated` 为自变量）；`plots-100` 改为只报告贪心布局实测值，不再断言全局不可行。R8 仅用实验开关验证「未成年不能上岗 / 2 年成年」政策，不改生产契约；采集共享承载力仍为待拍板项。
 
 
 ---

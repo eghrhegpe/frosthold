@@ -36,8 +36,9 @@ function grindGrain(v,b){
  if(b.type==='mill'){
   const amount=Math.min(6,b.millGrain);
   b.millGrain-=amount;
-  // With a second worker to carry, keep milling instead of walking back from town.
-  const stay=lesson&&b.millGrain>1e-7&&villagers.some(w=>w!==v&&readyWorker(w)&&w.state==='idle');
+  // With another ready villager to carry output/supply, keep milling instead of
+  // walking back from town after every 6-grain batch (regular and lesson alike).
+  const stay=b.millGrain>1e-7&&villagers.some(w=>w!==v&&readyWorker(w)&&w.state==='idle');
   dropGoods(v,b,'food',amount,0,false,stay);
   if(stay)v.wait=0;
  }else{
@@ -103,7 +104,9 @@ function jobLimit(b){
  if(b.type==='mill'&&!(b.millGrain>0))return 0;
  if(b.type==='hall'||b.type==='mill'){
   const waiting=fieldLots(b).filter(l=>l.kind==='food'&&!l.worker);
-  if(waiting.length>=(lesson&&b.type==='mill'?2:1))return 0;
+  // A mill may keep one finished batch on the ground while the same worker
+  // starts the next one; a second waiting batch means the carrier is lagging.
+  if(waiting.length>=(b.type==='mill'?2:1))return 0;
  }
  if(b.type==='hall')return totalGrain()>0&&(!workingMills().length||lesson&&lesson.waterIdle>=15)?1:0;
  return b.staffLimit??buildingDefs[b.type].jobs;
