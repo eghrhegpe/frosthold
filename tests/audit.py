@@ -29,6 +29,43 @@ from harness import serve, launch
 # the same module instance (and therefore the same RESULTS list) as __main__.
 sys.modules.setdefault("audit", sys.modules[__name__])
 
+# --- shared browser: one Chromium launch + one browser-lock hold per audit run -----------------------------
+# Scenarios close their own fresh context (ctx.close()) so localStorage stays isolated, while b.close() is a
+# lease no-op. Before this, every scenario launched/closed its own headless browser (23 launches for a full
+# audit, ~4s each) and repeatedly released/re-acquired the machine-wide browser lock.
+import atexit
+_harness_launch = launch
+_shared = {"pw": None, "browser": None, "ctx": None}
+
+class _SharedBrowserLease:
+    def close(self):
+        pass
+
+def launch(pw, width=1280, height=800):
+    if _shared["browser"] is not None and _shared["pw"] is not pw:
+        close_shared_browser()
+    prev = _shared.get("ctx")
+    if prev is not None:
+        try: prev.close()
+        except Exception: pass
+        _shared["ctx"] = None
+    if _shared["browser"] is None:
+        browser, ctx = _harness_launch(pw, width, height)
+        _shared.update(pw=pw, browser=browser, ctx=ctx)
+    else:
+        ctx = _shared["browser"].new_context(viewport={"width": width, "height": height})
+        _shared["ctx"] = ctx
+    return _SharedBrowserLease(), ctx
+
+def close_shared_browser():
+    browser = _shared.get("browser")
+    _shared.update(pw=None, browser=None, ctx=None)
+    if browser is not None:
+        try: browser.close()
+        except Exception: pass
+
+atexit.register(close_shared_browser)
+
 RESULTS = []
 def check(name, ok, detail=""):
     RESULTS.append((name, bool(ok), detail))
@@ -818,12 +855,18 @@ if __name__ == "__main__":
     html = sys.argv[1]
     names = sys.argv[2:] or list(SCENARIOS)
     httpd, url = serve(html)
+    started = time.time()
     with sync_playwright() as pw:
-        for n in names:
-            try:
-                SCENARIOS[n](pw, url)
-            except Exception as e:
-                check(f"{n} crashed", False, repr(e)[:400])
+        try:
+            for n in names:
+                t0 = time.time()
+                try:
+                    SCENARIOS[n](pw, url)
+                except Exception as e:
+                    check(f"{n} crashed", False, repr(e)[:400])
+                print(f"  [{n} {time.time() - t0:.1f}s]", flush=True)
+        finally:
+            close_shared_browser()
     httpd.shutdown()
     fails = [r for r in RESULTS if not r[1]]
-    print(f"\nSUMMARY: {len(RESULTS) - len(fails)}/{len(RESULTS)} passed; {len(fails)} failed")
+    print(f"\nSUMMARY: {len(RESULTS) - len(fails)}/{len(RESULTS)} passed; {len(fails)} failed ({time.time() - started:.1f}s)")

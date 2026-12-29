@@ -12,9 +12,18 @@ import sys, os, threading, functools, http.server, socketserver, json, time, pat
 # Headless Chromium + SwiftShader is CPU-bound: two audits running at the same time on one machine slow each
 # other down until the 30 s wait_for_function timeouts fire. Every browser launched through launch() therefore
 # takes an exclusive lock file inside the SHARED git common dir (same file for main and every worktree).
-# Set FROSTHOLD_BROWSER_LOCK=0 to opt out.
+# Set FROSTHOLD_BROWSER_LOCK=0 to opt out. FROSTHOLD_BROWSER_LOCK_TIMEOUT changes the wait limit (seconds).
+#
+# Lock file format (JSON, one line): {"pid", "token", "tag", "cwd", "started"}. Legacy "pid ts tag" lines are
+# still parsed for liveness. A held lock refreshes its mtime every few seconds, so the 10 min mtime fallback
+# only fires for a frozen/killed holder; release only unlinks the lock carrying this process's own token.
 _LOCK_FH = None
 _LOCK_PATH = None
+_LOCK_TOKEN = None
+_LOCK_STOP = None
+_LOCK_HEARTBEAT = None
+_LOCK_HEARTBEAT_SEC = 5.0
+_LOCK_STALE_SEC = 600.0
 
 def _git_common_dir():
     here = pathlib.Path(__file__).resolve().parent
@@ -64,17 +73,41 @@ def _pid_alive(pid):
     except Exception:
         return None
 
+def _parse_lock(raw):
+    """Parse a lock file body (JSON or legacy 'pid ts tag') into a dict; None if unreadable/empty."""
+    raw = (raw or "").strip()
+    if not raw:
+        return None
+    if raw.startswith("{"):
+        try:
+            d = json.loads(raw)
+            if isinstance(d, dict):
+                pid = d.get("pid")
+                return {"pid": int(pid) if isinstance(pid, (int, float)) and int(pid) > 0 else None,
+                        "token": str(d.get("token") or ""), "tag": str(d.get("tag") or "browser"),
+                        "cwd": str(d.get("cwd") or ""), "started": d.get("started")}
+        except Exception:
+            return None
+    parts = raw.split()
+    if parts and parts[0].isdigit():
+        return {"pid": int(parts[0]), "token": "", "tag": parts[2] if len(parts) > 2 else "browser",
+                "cwd": "", "started": None}
+    return None
+
+def _read_lock(path):
+    try:
+        st = path.stat()
+        raw = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None, None, None
+    return _parse_lock(raw), st, raw
+
 def _lock_holder_dead(lock):
     """True only when the lock file names a PID that is confirmed not running."""
-    try:
-        st = lock.stat()
-        raw = lock.read_text(encoding="utf-8", errors="replace").strip()
-    except OSError:
+    info, st, _ = _read_lock(lock)
+    if not info or not info.get("pid"):
         return False
-    parts = raw.split()
-    if not parts or not parts[0].isdigit():
-        return False
-    if _pid_alive(int(parts[0])) is not False:
+    if _pid_alive(info["pid"]) is not False:
         return False
     try:
         st2 = lock.stat()
@@ -84,43 +117,118 @@ def _lock_holder_dead(lock):
         return False
     return True
 
-def acquire_browser_lock(timeout=300.0):
+def _lock_holder_info(lock):
+    info, st, _ = _read_lock(lock)
+    if not info:
+        return "持有者未知"
+    parts = [f"pid {info['pid'] or '?'}", f"tag {info.get('tag') or 'browser'}"]
+    if info.get("cwd"):
+        parts.append(f"cwd {pathlib.Path(info['cwd']).name}")
+    if info.get("started"):
+        try:
+            parts.append(f"已持有 {max(0, int(time.time() - float(info['started'])))}s")
+        except Exception:
+            pass
+    return " · ".join(parts)
+
+def _try_break_stale_lock(lock):
+    """Unlink a lock whose holder is confirmed dead or which has had no heartbeat for _LOCK_STALE_SEC.
+
+    Re-checks the exact content/inode before unlinking so a freshly acquired lock from another waiter
+    is never deleted by a process that only saw the old stale file.
+    """
+    info, st, raw = _read_lock(lock)
+    if st is None:
+        return False
+    dead = bool(info and info.get("pid") and _pid_alive(info["pid"]) is False)
+    if not (dead or time.time() - st.st_mtime > _LOCK_STALE_SEC):
+        return False
+    try:
+        st2 = lock.stat()
+        if (st2.st_ino, st2.st_mtime_ns) != (st.st_ino, st.st_mtime_ns):
+            return False
+        if lock.read_text(encoding="utf-8", errors="replace") != raw:
+            return False
+        lock.unlink()
+        return True
+    except OSError:
+        return False
+
+def _start_lock_heartbeat(lock, token):
+    global _LOCK_STOP, _LOCK_HEARTBEAT
+    stop = threading.Event()
+    def beat():
+        while not stop.wait(_LOCK_HEARTBEAT_SEC):
+            try:
+                info, _, _ = _read_lock(lock)
+                if not info or info.get("token") != token:
+                    return  # lock was replaced; never touch another process's file
+                os.utime(lock, None)
+            except OSError:
+                return
+    thread = threading.Thread(target=beat, name="frosthold-browser-lock-heartbeat", daemon=True)
+    thread.start()
+    _LOCK_STOP, _LOCK_HEARTBEAT = stop, thread
+
+def acquire_browser_lock(timeout=None):
     """Block until this process owns the single browser slot. Returns a release() callable."""
-    global _LOCK_FH, _LOCK_PATH
+    global _LOCK_FH, _LOCK_PATH, _LOCK_TOKEN
     if os.environ.get("FROSTHOLD_BROWSER_LOCK", "1").strip() in ("0", "false", "off"):
         return lambda: None
     if _LOCK_FH is not None:
         return release_browser_lock
-    lock = _git_common_dir() / "frosthold-browser.lock"
+    if timeout is None:
+        try:
+            timeout = float(os.environ.get("FROSTHOLD_BROWSER_LOCK_TIMEOUT", "300"))
+        except ValueError:
+            timeout = 300.0
+    lock = pathlib.Path(os.environ["FROSTHOLD_BROWSER_LOCK_PATH"]) if os.environ.get("FROSTHOLD_BROWSER_LOCK_PATH") \
+        else _git_common_dir() / "frosthold-browser.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
-    t0 = time.time(); announced = False
+    token = f"{os.getpid()}-{time.time_ns()}-{os.urandom(4).hex()}"
+    payload = json.dumps({"pid": os.getpid(), "token": token,
+                          "tag": os.environ.get("FROSTHOLD_LOCK_TAG") or pathlib.Path(sys.argv[0]).stem or "browser",
+                          "cwd": os.getcwd(), "started": round(time.time(), 3)}, ensure_ascii=False) + "\n"
+    t0 = time.time(); announced_at = 0.0
     while True:
         try:
             fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, f"{os.getpid()} {time.time():.0f} {os.environ.get('FROSTHOLD_LOCK_TAG', 'browser')}\n".encode())
-            os.close(fd)
-            _LOCK_FH, _LOCK_PATH = True, lock
+            try:
+                os.write(fd, payload.encode("utf-8"))
+            finally:
+                os.close(fd)
+            _LOCK_FH, _LOCK_PATH, _LOCK_TOKEN = True, lock, token
+            _start_lock_heartbeat(lock, token)
             atexit.register(release_browser_lock)
             return release_browser_lock
         except FileExistsError:
-            # stale lock (dead holder / crashed process / >10 min) gets broken so it cannot block everyone
-            try:
-                if time.time() - lock.stat().st_mtime > 600 or _lock_holder_dead(lock):
-                    lock.unlink(missing_ok=True); continue
-            except OSError:
-                pass
+            # stale lock (dead holder / crashed process / >10 min without heartbeat) gets broken so it
+            # cannot block everyone
+            if _try_break_stale_lock(lock):
+                continue
             if time.time() - t0 > timeout:
-                raise TimeoutError(f"另一个浏览器测试仍占用时段（锁文件 {lock}）；等 {timeout:.0f}s 超时。可在确认无其它 Chromium 后删除该锁文件。")
-            if not announced:
-                print(f"  [browser-lock] 另一个浏览器测试正在运行，本进程排队等待（最多 {timeout:.0f}s）…", flush=True); announced = True
+                raise TimeoutError(f"另一个浏览器测试仍占用时段（{_lock_holder_info(lock)}；锁文件 {lock}）；"
+                                   f"等 {timeout:g}s 超时。可在确认无其它 Chromium 后删除该锁文件。")
+            now = time.time()
+            if announced_at == 0.0 or now - announced_at > 30.0:
+                print(f"  [browser-lock] 另一个浏览器测试正在运行（{_lock_holder_info(lock)}），"
+                      f"已等 {int(now - t0)}s（最多 {timeout:g}s）…", flush=True); announced_at = now
             time.sleep(1.0)
 
 def release_browser_lock():
-    global _LOCK_FH, _LOCK_PATH
-    if _LOCK_FH is not None and _LOCK_PATH is not None:
-        try: _LOCK_PATH.unlink(missing_ok=True)
-        except OSError: pass
-    _LOCK_FH, _LOCK_PATH = None, None
+    global _LOCK_FH, _LOCK_PATH, _LOCK_TOKEN, _LOCK_STOP, _LOCK_HEARTBEAT
+    lock, token, stop = _LOCK_PATH, _LOCK_TOKEN, _LOCK_STOP
+    if stop is not None:
+        stop.set()
+    _LOCK_FH = _LOCK_PATH = _LOCK_TOKEN = _LOCK_STOP = _LOCK_HEARTBEAT = None
+    if lock is None or token is None:
+        return
+    try:
+        info, _, _ = _read_lock(lock)
+        if info and info.get("token") == token:
+            lock.unlink(missing_ok=True)
+    except OSError:
+        pass
 
 HOOK = r"""
 window.__frost = {
