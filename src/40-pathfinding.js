@@ -14,6 +14,12 @@ function nearestWalkableCell(cx,cz,maxRadius=7){
  }
  return null;
 }
+function travelCost(t){
+ return buildingDefs[t.build?.type]?.walkCost??(t.road?.82:1);
+}
+function inField(x,z){
+ return isField(grid[Math.floor(z+HALF)*SIZE+Math.floor(x+HALF)]?.build);
+}
 function findPath(sx,sz,tx,tz){
  const toCell=(x,z)=>({x:clamp(Math.floor(x+HALF),0,SIZE-1),z:clamp(Math.floor(z+HALF),0,SIZE-1)});
  const rawS=toCell(sx,sz),rawG=toCell(tx,tz),s0=nearestWalkableCell(rawS.x,rawS.z),goal=nearestWalkableCell(rawG.x,rawG.z);
@@ -22,7 +28,7 @@ function findPath(sx,sz,tx,tz){
  while(open.length){open.sort((a,b)=>a.f-b.f);const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;
   if(n.x===goal.x&&n.z===goal.z){const path=[{x:n.x-HALF+.5,z:n.z-HALF+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF+.5,z:cur.z-HALF+.5})}return path.reverse()}
   closed.add(nk);
-  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!walkable(x,z)||closed.has(k))continue;const step=grid[k]?.road?.82:1,ng=n.g+step;if(ng<(cost.get(k)??Infinity)){cost.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng,f:ng+Math.abs(goal.x-x)+Math.abs(goal.z-z)})}}
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!walkable(x,z)||closed.has(k))continue;const step=travelCost(grid[k]),ng=n.g+step;if(ng<(cost.get(k)??Infinity)){cost.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng,f:ng+.82*(Math.abs(goal.x-x)+Math.abs(goal.z-z))})}}
  }
  return [];
 }
@@ -45,7 +51,7 @@ function reachableApproach(v,candidates,site=null){
  const key=(x,z)=>z*SIZE+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=[{x:start.x,z:start.z,g:0}],closed=new Set();
  while(open.length){open.sort((a,b)=>a.g-b.g);const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
   if(goals.has(nk)){const path=[{x:n.x-HALF+.5,z:n.z-HALF+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF+.5,z:cur.z-HALF+.5})}path.reverse();const t=goals.get(nk);return {x:t.wx,z:t.wz,path,pathCost:dist.get(nk)}}
-  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!passable(x,z)||closed.has(k))continue;const ng=n.g+(grid[k]?.road?.82:1);if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!passable(x,z)||closed.has(k))continue;const ng=n.g+(travelCost(grid[k]));if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
  }
  return null;
 }
@@ -66,6 +72,7 @@ function freeStation(spots,x,z){
 function walkingLane(path){
  for(let i=1;i<path.length-1;i++){
   const p=path[i],next=path[i+1];
+  if(inField(p.x,p.z)||inField(next.x,next.z)||inField(path[i-1].x,path[i-1].z))continue;
   const dx=next.x-p.x,dz=next.z-p.z;
   if(Math.abs(dx)+Math.abs(dz)!==1)continue;
   p.x+=dz*.21;p.z-=dx*.21;
@@ -83,6 +90,11 @@ function siteApproach(b,v,exit=false){
  return reachableApproach(v,candidates,exit?b:null);
 }
 function buildingApproach(b,v){
+ if(b.type==='plot'){
+  const x=b.x-.5,z=b.z-.5;
+  if(!freeStation(workSpots(v),x,z))return null;
+  return reachableApproach(v,[{x,z}]);
+ }
  if(b.type!=='farm')return siteApproach(b,v);
  // Remain in the accessible tile, .20 outside the plot. Reserve the actual stop.
  const spots=workSpots(v),stations=new Map();
@@ -110,11 +122,20 @@ function stockpileApproach(v){
   const d=Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z);
   if(d<=1.65&&d>=.85&&freeStation(spots,t.wx,t.wz))candidates.push({x:t.wx,z:t.wz});
  }
+ // Search all food stops in one weighted traversal, including shared fallback stops.
+ const extra=[];
+ if(v.lot?.foodKind)for(const b of buildings){
+  if(b.type!=='granary'||b.progress!==1)continue;
+  for(const side of [-1,1])for(const offset of [-.5,.5]){
+   extra.push({x:b.x+side*1.5,z:b.z+offset},{x:b.x+offset,z:b.z+side*1.5});
+  }
+ }
+ for(const p of extra)if(freeStation(spots,p.x,p.z))candidates.push(p);
  const free=reachableApproach(v,candidates);
  if(free)return free;
  // In a packed village allow a shared stop instead of starving construction.
  return reachableApproach(v,grid.filter(t=>Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z)<=1.65)
-  .map(t=>({x:t.wx,z:t.wz})));
+  .map(t=>({x:t.wx,z:t.wz})).concat(extra));
 }
 function sendVillager(v,x,z,state,job=null,route=null){
  v.wandering=false;

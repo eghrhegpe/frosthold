@@ -12,23 +12,9 @@ p2.jobs.hunter={
   work(v,b){
     if(!gatherForestOk(b)){releaseVillager(v);message('狩猎小屋附近的森林已被砍光，请保留森林或迁建。');return false}
     const mult=p2.yieldMult(v,b);
-    v.carry='hunter';
-    v.carryAmount=+(2.5*mult).toFixed(2);
-    v.carryLeather=+(1*mult).toFixed(2);
-    v.cargo.visible=true;v.cargo.children[0].visible=false;v.cargo.children[1].visible=true;v.cargo.children[2].visible=false;
-    if(!sendVillager(v,1.8,1.8,'return',b)){v.carry=null;v.carryAmount=0;v.carryLeather=0;v.cargo.visible=false;return false}
+    dropGoods(v,b,'hunter',+(2.5*mult).toFixed(2),+(1*mult).toFixed(2));
     return true;
   }
-};
-
-p2.deliver.hunter=v=>{
-  const foodAmt=v.carryAmount||0,leatherAmt=v.carryLeather||0;
-  const gain=p2.food.add('protein',foodAmt);
-  deliveries.food+=gain;
-  resources.leather=(resources.leather||0)+leatherAmt;
-  deliveries.leather=(deliveries.leather||0)+leatherAmt;
-  v.carryLeather=0;
-  p2.finishReturn(v);
 };
 
 p2.meshes.hunter=(g,{box,roofMesh,wood,roof,mats})=>{

@@ -26,21 +26,22 @@ function toggleReserve(){
  save();renderPage();
 }
 function adjustStaff(b,delta){
- const max=buildingDefs[b.type].jobs||0;
+ const max=maxJobs(b)||0;
  b.staffLimit=Math.max(0,Math.min(max,(b.staffLimit??max)+delta));
+ if(b.region){b.manual=true;sharePlan(b)}
  // Keep paid-for cargo in transit. Idle input-starved workers can leave immediately.
- for(const v of [...b.workers].reverse()){
-  if(b.workers.length<=b.staffLimit)break;
+ for(const v of [...groupWorkers(b)].reverse()){
+  if(groupWorkers(b).length<=b.staffLimit)break;
   if(v.state==='working'||v.state==='toWork')releaseVillager(v);
  }
 }
 function jobPriority(b){
- return resources.autoFarm&&b.type==='farm'&&!resources.farmRest?4:(b.priority||1);
+ return (resources.autoFarm&&isField(b)&&!resources.farmRest?4:(b.priority||1))+(b.region&&b.sown?.[0] ? .5 : 0);
 }
 function jobLimit(b){
- if(b.active===false||b.type==='farm'&&resources.autoFarm&&resources.farmRest)return 0;
+ if(b.active===false||isField(b)&&resources.autoFarm&&resources.farmRest)return 0;
  const target=b.staffLimit??buildingDefs[b.type].jobs;
- return b.type==='farm'&&millActive()?Math.min(target,1):target;
+ return isField(b)&&millActive()?Math.min(target,Math.ceil(maxJobs(b)/2)):target;
 }
 function changeMill(){
  if(resources.millReadyAt==null){
@@ -71,8 +72,8 @@ function economyPage(){
  const idle=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
  const left=Math.ceil(resources.millReadyAt-gameTime);
  const status=resources.millReadyAt==null?'未建设':left>0?'建设中 · '+left+' 秒':!resources.millOn?'手作':millActive()?'水磨运行中':'缺工具 · 暂用手作';
- const farms=buildings.filter(b=>b.type==='farm'&&b.progress>=1&&b.active!==false);
- const saved=millActive()?farms.filter(b=>(b.staffLimit??2)>1).length:0;
+ const farms=buildings.filter(b=>isField(b)&&groupHead(b)&&b.progress>=1&&b.active!==false);
+ const saved=millActive()?farms.reduce((n,b)=>n+Math.max(0,b.staffLimit-Math.ceil(maxJobs(b)/2)),0):0;
  const {low,high}=reserveBounds();
  const reserveStatus=!resources.autoFarm?'关闭':resources.farmRest?'休耕 · 等待复工':'优先补粮';
  const action=resources.millReadyAt==null?'建设水磨 · 20 木 8 石':resources.millOn?'切回手作':'启用水磨';
@@ -80,8 +81,8 @@ function economyPage(){
  <div class="pageSection">人口 ${villagers.length} · 劳动力 ${villagers.length-trainees.length} · 空闲 ${idle}</div>
  <p class="pageSub">安置中 ${trainees.length} 人 · 新居民消耗口粮，30 秒后上岗。</p>
  <div class="pageSection">全村农田 · ${status}</div>
- <p class="pageSub">农田在岗 ${farms.reduce((n,b)=>n+b.workers.length,0)} 人 · 水磨满产时可节省 ${saved} 个岗位</p>
- <p class="pageSub">手作每田最多 2 人。水磨建设需 60 秒，启用后每田最多 1 人，单次收获翻倍，每批另耗 0.1 工具。旧班次完成后释放岗位。</p>
+ <p class="pageSub">农田在岗 ${farms.reduce((n,b)=>n+groupWorkers(b).length,0)} 人 · 水磨满产时可节省 ${saved} 个岗位</p>
+ <p class="pageSub">单格耕地每 5 格一岗，向上取整。水磨建设需 60 秒，岗位上限减半向上取整，单次收获翻倍，每批另耗 0.1 工具。旧班次完成后释放岗位。</p>
  <div class="pageActions">${pageButton(action,'mill')}</div>
  <div class="pageSection">农田自动调度 · ${reserveStatus}</div>
  <p class="pageSub">食物 ${resources.food.toFixed(1)} / ${foodCap()}。达到 ${high} 后农民交完本批再转岗，降至 ${low} 时优先从空闲劳动力补员。保留手动停工和人数上限，采集与狩猎照常。</p>

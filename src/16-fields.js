@@ -1,6 +1,7 @@
 // Local rows describe reserved cells. Only '=' is a through lane after completion.
 function buildingLane(t){
  const b=t.build,def=buildingDefs[b?.type];
+ if(def?.walkCost&&b.progress>=1)return true;
  if(!def?.layout||b.progress<1)return false;
  const [ox,oz]=meshOffset(b.type,b.rot);
  let x=t.wx-b.x-ox,z=t.wz-b.z-oz;
@@ -39,15 +40,25 @@ function tendBed(v){
  }
  b.sown[v.bed]??={start:gameTime,duration:barley.grow[seasonIndex]};
 }
-function makeBeds(g,box){
+// Leave both axes clear at each cell centre, including after rotation.
+const cropOffsets=[-1.29,-.71,-.29,.29,.71,1.29];
+const cropRows=cropOffsets.slice(3);
+const plantsPerBed=cropRows.length*cropOffsets.length;
+function makeBeds(g,box,small=false){
+ if(small){
+  box(.98,.12,.98,mats.soil,0,fieldSurface.top-.06,0);
+  for(const z of [-.29,.29])box(.96,.06,.18,mats.cropRow,0,.17,z);
+  const plants=new THREE.InstancedMesh(boxGeo(1,1,1),mats.whiteCrop??=new THREE.MeshStandardMaterial({color:0xffffff}),4);
+  plants.frustumCulled=false;plants.visible=false;g.add(plants);
+  g.userData.beds=[{plants,stage:0}];return;
+ }
  box(fieldSurface.half*2,.12,fieldSurface.half*2,mats.soil,0,fieldSurface.top-.06,0);
- box(2.55,.025,.82,mats.road,0,.15,0);
  g.userData.beds=[-1,1].map(side=>{
-  const plants=new THREE.InstancedMesh(boxGeo(1,1,1),mats.whiteCrop??=new THREE.MeshStandardMaterial({color:0xffffff}),14);
+  const plants=new THREE.InstancedMesh(boxGeo(1,1,1),mats.whiteCrop??=new THREE.MeshStandardMaterial({color:0xffffff}),plantsPerBed);
   plants.frustumCulled=false;
   plants.visible=false;
   g.add(plants);
-  for(const z of [.64,1.04])box(2.35,.06,.22,mats.cropRow,0,.17,z*side);
+  for(const z of cropRows)box(2.74,.06,.18,mats.cropRow,0,.17,z*side);
   return {plants,side,stage:0};
  });
 }
@@ -63,8 +74,9 @@ function syncBeds(b){
 
   if(!stage)return;
   const h=[0,.045,.16,.34,.48][stage],color=new THREE.Color([0,0xa67a47,0x83b947,0x58943a,0xf6bf42][stage]);
-  for(let j=0;j<14;j++){
-   dummy.position.set((j%7-3)*.35,.2+h/2,bed.side*(j<7?.64:1.04));
+  for(let j=0;j<(b.type==='plot'?4:plantsPerBed);j++){
+   if(b.type==='plot')dummy.position.set(j%2 ? .29 : -.29,.2+h/2,j<2?-.29:.29);else
+   dummy.position.set(cropOffsets[j%cropOffsets.length],.2+h/2,bed.side*cropRows[Math.floor(j/cropOffsets.length)]);
    dummy.rotation.set(0,0,j%2?.12:-.12);
    dummy.scale.set(.095,h,.095);
    dummy.updateMatrix();
@@ -73,5 +85,46 @@ function syncBeds(b){
   }
   m.instanceMatrix.needsUpdate=true;
   if(m.instanceColor)m.instanceColor.needsUpdate=true;
+ });
+}
+
+// Rebuild only on completion, removal or load. Crop clocks stay on the tile.
+function isField(b){return b?.type==='farm'||b?.type==='plot'}
+function fieldGroup(b){return b.region||[b]}
+function groupHead(b){return !b.region||b.region[0]===b}
+function groupWorkers(b){return b.region?b.region.flatMap(t=>t.workers):b.workers}
+function maxJobs(b){return b.region?Math.ceil(b.region.length/5):buildingDefs[b.type].jobs}
+function sharePlan(b){
+ for(const t of fieldGroup(b)){
+  t.active=b.active;t.priority=b.priority;t.staffLimit=b.staffLimit;t.manual=b.manual;
+ }
+}
+function rebuildPlots(){
+ const remaining=new Map();
+ for(const b of buildings)if(b.type==='plot'&&b.progress>=1)remaining.set(b.x+','+b.z,b);
+ for(const [key,first] of remaining){
+  remaining.delete(key);
+  const group=[first];
+  for(const b of group){
+   for(const [x,z] of [[b.x+1,b.z],[b.x-1,b.z],[b.x,b.z+1],[b.x,b.z-1]]){
+    const k=x+','+z,t=remaining.get(k);
+    if(t){remaining.delete(k);group.push(t)}
+   }
+  }
+  const plan=group.find(t=>t.region)||first;
+  for(const t of group)Object.defineProperty(t,'region',{value:group,configurable:true});
+  plan.staffLimit=plan.manual?Math.min(maxJobs(plan),plan.staffLimit):maxJobs(plan);
+  sharePlan(plan);
+ }
+}
+// Expand saved fields before creating any meshes. Unfinished sites keep their construction state.
+function migrateField(b){
+ if(b.type!=='farm'||b.progress<1)return [b];
+ const angle=(b.rot||0)*Math.PI/2;
+ return footprintCells('farm',b.x,b.z,b.rot||0).map(c=>{
+  const dx=c.wx+.5-b.x,dz=c.wz+.5-b.z;
+  const row=Math.round(dx*Math.sin(angle)+dz*Math.cos(angle));
+  const crop=row&&Math.abs(dx)+Math.abs(dz)===1?b.sown?.[row>0?1:0]:null;
+  return {...b,type:'plot',x:c.wx+.5,z:c.wz+.5,rot:0,manual:b.manual??(b.staffLimit<2),sown:[crop??null]};
  });
 }

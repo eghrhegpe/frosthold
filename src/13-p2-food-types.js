@@ -62,7 +62,7 @@ function syncFoodTypes(){
   return t;
 }
 
-// 整体替换 P2-0 的默认 p2.food：已有调用点（45 返程、50 耗粮/新居民/狼袭、30 扩张/拆除钳制、10 成本、60 离线）全部走这里。
+// 整体替换 P2-0 的默认 p2.food：已有调用点（45 返程、50 耗粮/新居民/狼袭、30 拆除钳制、10 成本、60 离线）全部走这里。
 p2.food={
   add(kind,amt){
     const t=syncFoodTypes();
@@ -84,29 +84,18 @@ p2.food={
     resources.food=foodTypesSum(t);
     return took;
   },
-  clamp(){
-    const t=syncFoodTypes();
-    const cap=foodCap();
-    if(resources.food>cap){
-      const spoiled=resources.food-cap;
-      deductFoodTypes(t,spoiled);
-      resources.food=foodTypesSum(t);
-      return spoiled;
-    }
-    return 0;
-  },
   kindFor(v){
     const job=v&&v.job;
-    if(job&&job.type==='farm')return 'grain';
+    if(isField(job))return 'grain';
     if(job&&job.type==='gather')return seasonIndex===2?'fruit':'vegetable';
     return 'vegetable';
   },
 };
 
-// 读档后回填：缺 foodTypes 的旧存档全部记入 vegetable，再按 foodCap() 钳制（超限部分按优先消耗规则扣除）。
+// 读档后回填：缺 foodTypes 的旧存档全部记入 vegetable。超仓旧库存保留，消耗至上限以下才能继续入库。
 p2.afterLoad.push(function(){
   syncFoodTypes();
-  p2.food.clamp();
+
 });
 
 // 总览页「食物构成」独立行（在「中央堆场」之后）。
@@ -117,8 +106,6 @@ p2.pages.overviewLines.push(function(){
 });
 
 // 建造页农田/采集小屋说明补品类。
-const _farmRow=p2.pages.newBuild.find(r=>r[0]==='farm');
-if(_farmRow)_farmRow[3]='安排居民生产食物并提高食物储备上限（产出谷物）';
 const _gatherRow=p2.pages.newBuild.find(r=>r[0]==='gather');
 if(_gatherRow)_gatherRow[3]='需靠近森林，不受季节影响地生产食物（春/夏/冬产蔬菜，秋季产水果）';
 p2.pages.productionDesc.farm='居民生产谷物（夏秋高产、冬季歉收，受食物储备上限限制）';

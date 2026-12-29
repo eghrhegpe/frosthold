@@ -37,7 +37,7 @@ function workTool(v){
  if(v.state==='clearingSite')return v.job.obstacles[v.job.obstacleIndex]?.kind==='rock'?'pick':'axe';
  if(v.state!=='working')return null;
  switch(v.job.type){
-  case 'farm':return 'hoe';
+  case 'plot':case 'farm':return 'hoe';
   case 'mine':return 'pick';
   case 'lumber':return 'axe';
   case 'blacksmith':return 'hammer';

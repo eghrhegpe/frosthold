@@ -5,7 +5,7 @@
 //
 // ── 在 10-defs-buildings.js 生效的钩子 ────────────────────────────────────────────────
 // p2.placeRules[type] = (x,z,rot,cells) => boolean
-//      canPlace 完成基础检查（领土/水域/坡度等）后追加的放置条件；返回 false 即不能放。
+//      canPlace 完成基础检查（水域/坡度等）后追加的放置条件；返回 false 即不能放。
 // p2.meshes[type] = (g, api) => void
 //      makeBuilding 的新体块分支（替代默认的通用小屋体块）。api = { box, roofMesh, wood, roof, mats }：
 //        box(w,h,d,mat,px,py,pz)       往建筑组 g 里加一个 Box（自动 cast/receive shadow）
@@ -20,15 +20,12 @@
 //      working 状态里 v.wait>=6 时调用 work(v,b)。work 返回 true 表示完成了一个生产周期，
 //      共享层随后自动调用 p2.afterCycle(v,b)；条件不足返回 false，村民留在原地下一 tick 重试。
 //      开工条件不满足（如森林/岩石被采光）由 work 自己 releaseVillager(v)（或做等价清理）+ message 提示。
-// p2.deliver[carry] = (v) => void
-//      v.state==='return' 且 v.carry 命中该键时，优先于内置的 food/wood/firewood/stone 处理。
-//      记账后调用 p2.finishReturn(v)（共享层在其后还会再调一次，幂等）；额外携带字段（如 v.carryLeather）自行清零。
 // p2.finishReturn(v)   清空 v.carry/v.carryAmount、隐藏 v.cargo、从岗位名册移除并回到 idle。
 // p2.yieldMult(v,b)    生产周期产量倍率。默认 (v,b)=>1。2.1 覆盖为按工具覆盖率连续计算：
 //      0.65 + 0.35 × min(1, tools / 需工具岗位数)（无此类岗位时为 1）。
 //      内置 farm/lumber/woodcutter/gather 与新增工种都从这里取倍率（输入消耗不打折，只乘产出）。
 // p2.afterCycle(v,b)   每个完成的生产周期后的副作用，默认空函数。2.1 覆盖为工具损耗。
-//      内置 4 种只在真正产出并返程时调用；p2.jobs 注册的工种在 work 返回 true 时由共享层调用。
+//      内置 4 种只在实际产出时调用；p2.jobs 注册的工种在 work 返回 true 时由共享层调用。
 // p2.workInterval(v)   完成一个生产周期需要的工作秒数，默认 ()=>6：45 的 working 分支用 v.wait>=p2.workInterval(v) 判定。
 //      2.3 覆盖为：幸福 <30 时 9 秒（摸鱼），否则 6 秒。
 // p2.wellbeingStep(dt) 每 tick 的世界推进钩子，默认空函数：50 在耗粮、耗柴之后调用。2.3 用它让 health/happiness 向目标漂移。
@@ -37,12 +34,12 @@
 // ── 食物统一入口 p2.food（覆盖全部食物加减） ─────────────────────────────────────────
 // p2.food.add(kind,amt) => 实际入库量 gain   上限是 foodCap()，超出上限的部分不入库。
 // p2.food.consume(amt)  => 实际扣除量 took   最多扣到 0。
-// p2.food.clamp()       => 超出食物的损耗量  超上限时扣到上限并返回损耗量，否则 0。
+
 // p2.food.kindFor(v)    => 品类键           返程 'food' 携带物入账时调用：默认 'food'（不分品类）。
 //      2.2 整体替换 p2.food = { add, consume, clamp, kindFor }：resources.food 仍是总量，
 //      另维护 resources.foodTypes={grain,vegetable,protein,fruit}，每次操作后 sum(foodTypes)===resources.food。
 //      默认实现只加减 resources.food 总量、忽略 kind。
-// 已接线的调用点：45 返程食物、50 日常耗粮/新居民 10/狼袭 12、30 扩张 15 与拆除后钳制、10 建筑食物成本、
+// 已接线的调用点：45 返程食物、50 日常耗粮/新居民 10/狼袭 12、30 拆除后钳制、10 建筑食物成本、
 //      （60 的离线结算已于 2026-12-29 移除，读档不再补发任何食物。）
 //
 // ── 在 70-pages.js / 30-bootstrap-input.js 生效的钩子 ────────────────────────────────
@@ -64,7 +61,7 @@
 const p2={
   placeRules:{},
   jobs:{},
-  deliver:{},
+
   yieldMult:(v,b)=>1,
   afterCycle:(v,b)=>{},
   workInterval:(v)=>6,
@@ -72,13 +69,14 @@ const p2={
   food:{
     add(kind,amt){const gain=Math.min(amt,Math.max(0,foodCap()-resources.food));resources.food+=gain;return gain},
     consume(amt){const took=Math.min(resources.food,Math.max(0,amt));resources.food-=took;return took},
-    clamp(){const cap=foodCap();if(resources.food>cap){const spoiled=resources.food-cap;resources.food=cap;return spoiled}return 0},
+
     kindFor(v){return 'food'},
   },
   pages:{
     newBuild:[
       ['house','民居','25 木材','提高人口上限并吸引新居民'],
-      ['farm','农田','20 木材','安排居民生产食物并提高食物储备上限'],
+      ['granary','粮仓','20 木材','就近接收食物，全村仓容 +120'],
+      ['plot','单格耕地','免费','紧邻自动连片，逐格播种、收割谷物'],
       ['lumber','伐木场','30 木材','靠近森林布置'],
       ['woodcutter','劈柴场','15 木材','把木材劈成木柴，冬季取暖用'],
       ['gather','采集小屋','10 木材','需靠近森林，不受季节影响地生产食物'],
@@ -90,7 +88,7 @@ const p2={
   },
   meshes:{},
   afterLoad:[],
-  baseProductive:['farm','lumber','woodcutter','gather'],
+  baseProductive:['plot','farm','lumber','woodcutter','gather'],
 };
 p2.finishReturn=function(v){v.carry=null;v.carryAmount=0;v.cargo.visible=false;if(v.job){v.job.workers=v.job.workers.filter(w=>w!==v);v.job=null}v.state='idle'};
 p2.isProductive=type=>p2.baseProductive.includes(type)||p2.pages.productionTypes.includes(type);

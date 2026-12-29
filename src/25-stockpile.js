@@ -1,7 +1,7 @@
 // Central stockpile: visible piles are a visual projection of delivered inventory.
 const stockpile=new THREE.Group();stockpile.position.set(depotCenter.x,heightAt(depotCenter.x,depotCenter.z),depotCenter.z);world.add(stockpile);
 // Up to 32 visible piles per resource are drawn as 3 InstancedMeshes (3 draw calls instead of up to 96 individual pile meshes).
-const workOptions={move:false,grid:true,crops:true};
+const workOptions={haul:true,move:false,grid:true,crops:true};
 // Eight slots per layer, four layers. Each material occupies two rows.
 function pileSlot(kind,i){
  const row=(kind==='wood'?-2:kind==='food'?0:2)+Math.floor(i%8/4);

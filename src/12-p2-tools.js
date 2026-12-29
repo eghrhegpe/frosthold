@@ -39,7 +39,8 @@ function p2ToolPosts(){
   for(const b of buildings){
     if(!b||b.progress<1||b.active===false)continue;
     if(!p2.isJobType(b.type)||b.type==='blacksmith')continue;
-    n+=Math.min(buildingDefs[b.type].jobs??0,b.staffLimit??buildingDefs[b.type].jobs??0);
+    if(!groupHead(b))continue;
+    n+=Math.min(maxJobs(b)??0,b.staffLimit??buildingDefs[b.type].jobs??0);
   }
   return n;
 }
@@ -89,47 +90,21 @@ p2.jobs.mine={
   canAssign(b,v){return p2MineHasRock(b.x,b.z)},
   work(v,b){
     if(!p2MineHasRock(b.x,b.z)){releaseVillager(v);message('矿场附近的岩石露头已采尽，请保留岩石或另建矿场。');return false}
-    v.carry='ore';
-    v.carryAmount=+(1*p2.yieldMult(v,b)).toFixed(2);
-    v.cargo.visible=true;v.cargo.children[0].visible=false;v.cargo.children[1].visible=false;v.cargo.children[2].visible=true;
-    if(!sendVillager(v,1.8,1.8,'return',b)){v.carry=null;v.carryAmount=0;v.cargo.visible=false}
+    dropGoods(v,b,'ore',+(1*p2.yieldMult(v,b)).toFixed(2));
     return true;
   },
 };
 p2.jobs.blacksmith={
   canAssign(b,v){return true},
   work(v,b){
-    if(!(resources.ore>=P2_BLACKSMITH_ORE_COST&&resources.wood>=P2_BLACKSMITH_WOOD_COST&&resources.tools<p2ToolCap()))return false;
+    if(!(resources.ore>=P2_BLACKSMITH_ORE_COST&&resources.wood>=P2_BLACKSMITH_WOOD_COST&&resources.tools+groundLots.reduce((n,l)=>n+(l.kind==='tool'?l.amount:0),0)<p2ToolCap()))return false;
     resources.ore-=P2_BLACKSMITH_ORE_COST;
     resources.wood-=P2_BLACKSMITH_WOOD_COST;
-    v.carry='tool';
-    v.carryAmount=1;
-    v.cargo.visible=true;v.cargo.children[0].visible=false;v.cargo.children[1].visible=false;v.cargo.children[2].visible=true;
-    if(!sendVillager(v,1.8,1.8,'return',b)){
-      // 无路可回：退回本次投入，避免材料凭空消失
-      resources.ore+=P2_BLACKSMITH_ORE_COST;
-      resources.wood+=P2_BLACKSMITH_WOOD_COST;
-      v.carry=null;v.carryAmount=0;v.cargo.visible=false;
-    }
+    dropGoods(v,b,'tool',1);
     return true;
   },
 };
 
-// ── 返程交付 ────────────────────────────────────────────────────────────────────────
-p2.deliver.ore=(v)=>{
-  const amt=v.carryAmount||0;
-  resources.ore=Math.max(0,(resources.ore||0)+amt);
-  deliveries.ore=(deliveries.ore||0)+amt;
-  p2.finishReturn(v);
-};
-p2.deliver.tool=(v)=>{
-  const amt=v.carryAmount||1;
-  const cap=p2ToolCap();
-  const gain=Math.min(amt,Math.max(0,cap-(resources.tools||0)));
-  resources.tools=Math.min(cap,(resources.tools||0)+gain);
-  deliveries.tools=(deliveries.tools||0)+gain;
-  p2.finishReturn(v);
-};
 
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
 p2.yieldMult=(v,b)=>p2ToolMult();
