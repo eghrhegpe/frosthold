@@ -55,8 +55,9 @@ globalThis.__sim = {
     return null;
   },
   overviewLine(){
-    const lines=p2.pages.overviewLines.map(fn=>fn());
-    return lines.find(s=>typeof s==='string'&&s.startsWith('仓储与市集'))||null;
+    // R5 UI 降噪给台账行包了 <span class="overview-ledger">；测试比较纯文本。
+    const lines=p2.pages.overviewLines.map(fn=>String(fn()).replace(/<[^>]+>/g,''));
+    return lines.find(s=>s.startsWith('仓储与市集'))||null;
   },
   inspectText(){ return document.getElementById('inspectText').textContent; },
 };`;
