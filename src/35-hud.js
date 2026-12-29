@@ -31,9 +31,10 @@ function storageRoom(store,except){
  return Math.max(0,Math.min(free-buffer-reservedFood(store,except),foodCap()-resources.food-reservedFood(undefined,except)));
 }
 function refreshHUD(){syncStockpile();
- if(selected?.type==='granary'&&selected.progress===1){
+ if((selected?.type==='granary'||selected?.type==='barn')&&selected.progress===1){
   const reserved=reservedFood(selected);
-  $('inspectText').textContent=`已存 ${storedFood(selected).toFixed(1)} / ${granaryCapacity} · 原粮 ${grainStock(selected).toFixed(1)} · 在途预留 ${reserved.toFixed(1)} · 剩余容量 ${storageRoom(selected).toFixed(1)}`;
+  // R5：仓容按仓型取（barn 30 / granary 120）；granary 与旧文案逐字一致。
+  $('inspectText').textContent=`已存 ${storedFood(selected).toFixed(1)} / ${storageCapacity(selected)} · 原粮 ${grainStock(selected).toFixed(1)} · 在途预留 ${reserved.toFixed(1)} · 剩余容量 ${storageRoom(selected).toFixed(1)}`;
  }
  if(selected?.type==='mill'&&selected.progress===1){
   $('inspectText').textContent=`待磨原粮 ${(selected.millGrain||0).toFixed(1)} / 12 · 磨工 ${selected.workers.length}/${selected.staffLimit} 人`;

@@ -49,6 +49,16 @@ function p2NutritionInit(){
 }
 p2NutritionInit();
 
+// R5：在岗市集的「多品类分发」营养加成由 21-storage-market.js 注入
+// p2.marketNutritionExtra()（按覆盖人口比例 × 现有食物品类多样性计算）。
+// 未注入、无在岗市集、无覆盖或无食物品类时返回 0；此时健康目标与漂移逐位不变。
+// 注意：本加成只作用于健康目标的有效营养率，不修改 resources.nutritionRate
+// （EMA 平滑口径），也不改变返回对象里的原始 nutrition 均值（core T9.4 锁定）。
+function p2MarketNutritionExtra(){
+  if(typeof p2.marketNutritionExtra!=='function')return 0;
+  const v=Number(p2.marketNutritionExtra());
+  return Number.isFinite(v)&&v>0?v:0;
+}
 function p2WellbeingTargets(){
   const ft=resources.foodTypes||{};
   const rate=p2NutritionInit();
@@ -58,14 +68,18 @@ function p2WellbeingTargets(){
     if((ft[k]||0)>=1)variety++;
   }
   nutrition/=P2_NUTRITION_KINDS.length;
+  // 市集分发加成（R5）：默认 0；clamp 到 1，健康公式其余部分不变。
+  const marketExtra=p2MarketNutritionExtra();
+  const effectiveNutrition=clamp(nutrition+marketExtra,0,1);
   const winter=seasonIndex===3;
   const warm=!winter||(resources.firewood??0)>0;
   const hasTools=(resources.tools??0)>0;
   const breach=gameTime-(resources.lastBreachAt??-1e9)<P2_BREACH_WINDOW;
   const starving=(resources.food??0)<=0;
   return {
-    variety,nutrition,nutritionPct:Math.round(nutrition*100),starving,winter,warm,hasTools,breach,
-    health:clamp(40+60*nutrition-(starving?40:0),0,100),
+    variety,nutrition,nutritionBase:nutrition,marketNutritionExtra:marketExtra,
+    nutritionPct:Math.round(effectiveNutrition*100),starving,winter,warm,hasTools,breach,
+    health:clamp(40+60*effectiveNutrition-(starving?40:0),0,100),
     happiness:clamp(70+(warm?10:-25)+(hasTools?5:-15)-(breach?20:0),0,100),
   };
 }

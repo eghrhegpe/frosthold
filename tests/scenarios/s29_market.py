@@ -4,14 +4,18 @@
   S29.1 建造条出现仓库/市集按钮；点击市集进入放置模式。
   S29.2 建造页「新建建筑」含仓库/市集两行（成本与说明）。
   S29.3 总览页追加唯一一行「仓储与市集 · 仓库 n · 市集 m · 覆盖居民 x/y」，
-        且仍恰 6 张 statCard、既有「食物构成」行不被破坏。
+        且仍恰 6 张 statCard、既有「食物构成」行不被破坏；默认营养 75%、无营养后缀。
   S29.4 免费放置并完工仓库/市集；仓库使食物上限 +30；安排小贩后覆盖居民数变化，
-        生产/人员页白名单出现市集。
-  S29.5 存档→重载后建筑与食物上限仍在，总览行可重新渲染（工人不持久化，读档后由 AI 重新分配）。
+        生产/人员页白名单出现市集；在岗且有品类库存时健康卡营养升至 76%、
+        总览行出现「营养分发 +0.8%」后缀。
+  S29.5 存档→重载后建筑与食物上限仍在，总览行可重新渲染（工人不持久化，读档后由 AI 重新分配），
+        读档瞬间营养加成归零（75%）。
   S29.6 全程无 pageerror。
+  S29.7 有存量的仓库禁止拆除（食物/原粮不丢失），清空后可拆；粮仓既有守卫不回退。
 
 注意：本场景只验证加法切片的可见行为与存档往返；具体数值/容量/覆盖边界由
-tests/verify_market_r4.mjs 锁定，默认不建仓库/市集时的模拟逐位不变由 core 132 项保证。
+tests/verify_market_r4.mjs 与 tests/verify_market_r5.mjs 锁定，默认不建仓库/市集时的
+模拟逐位不变由 core 132 项保证。
 """
 from audit import check, open_game, launch
 import re
@@ -25,11 +29,16 @@ def _overview(page):
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
       const secs = [...document.querySelectorAll('#pageContent .pageSection')].map(el => el.textContent.trim());
+      const cards = [...document.querySelectorAll('#pageContent .statCard')].map(el => el.textContent);
+      const healthCard = cards.find(t => t.includes('健康')) || '';
+      const m = healthCard.match(/营养\s*(\d+)%/);
       return {
         secs,
         line: secs.find(s => s.startsWith('仓储与市集')) || null,
         comp: secs.filter(s => s.startsWith('食物构成')),
         cards: document.querySelectorAll('#pageContent .statCard').length,
+        cardTexts: cards,
+        nutritionPct: m ? parseInt(m[1], 10) : null,
         cap: F.foodCap(),
         barns: F.buildings.filter(b => b.type === 'barn' && b.progress >= 1).length,
         markets: F.buildings.filter(b => b.type === 'market' && b.progress >= 1).length,
@@ -94,6 +103,9 @@ def scenario(pw, url):
           ov0['line'] == '仓储与市集 · 仓库 0 · 市集 0 · 覆盖居民 0/5' and ov0['cards'] == 6,
           ov0)
     check("S29.3b 既有食物构成行保持唯一", len(ov0['comp']) == 1, {"comp": ov0['comp']})
+    check("S29.3c 默认无市集：健康卡营养 75%，总览行无营养分发后缀",
+          ov0['nutritionPct'] == 75 and '营养分发' not in (ov0['line'] or ''),
+          {"pct": ov0['nutritionPct'], "line": ov0['line'], "cards": ov0['cardTexts']})
 
     # ---- S29.4 免费放置完工；容量与覆盖；人员页白名单 -----------------------------------
     barn_spot = _place_complete(page, 'barn')
@@ -120,6 +132,15 @@ def scenario(pw, url):
           and m.group(4) == str(staffed['pop']) and ov1['cards'] == 6,
           {"line": ov1['line'], "staffed": staffed, "cards": ov1['cards']})
 
+    # R5：初始食物为 3 个品类（水果 0）、1/5 居民被覆盖，
+    # extra=0.05×(1/5)×(3/4)=0.0075；营养满足 75%→76%，总览行给可见后缀。
+    check("S29.4e 在岗覆盖且有品类库存：健康卡营养升至 76%",
+          ov1['nutritionPct'] == 76, {"pct": ov1['nutritionPct'], "cards": ov1['cardTexts']})
+    check("S29.4f 总览行出现「营养分发 +0.8%」后缀（前缀与覆盖数不变）",
+          bool(re.match(r"仓储与市集 · 仓库 1 · 市集 1 · 覆盖居民 1/\d+ · 营养分发 \+0\.8%$",
+                        ov1['line'] or '')),
+          {"line": ov1['line']})
+
     # 生产/人员页白名单：市集出现在居民页「生产岗位分配」。
     people = page.evaluate(r"""() => {
       const F = window.__frost;
@@ -141,6 +162,36 @@ def scenario(pw, url):
           ov2['barns'] == 1 and ov2['markets'] == 1 and cap2 == 300 and
           bool(re.match(r"仓储与市集 · 仓库 1 · 市集 1 · 覆盖居民 \d+/\d+", ov2['line'] or '')),
           {"ov": ov2, "cap": cap2})
+    check("S29.5b 读档后市集工人清空、营养加成归零（健康卡回到 75%，无后缀）",
+          ov2['nutritionPct'] == 75 and '营养分发' not in (ov2['line'] or ''),
+          {"pct": ov2['nutritionPct'], "line": ov2['line']})
+
+    # ---- S29.7 仓库存量拆除守卫（R5）：有粮拦截且不丢食物，清空后可拆 ----------------
+    guard = page.evaluate(r"""() => {
+      const F = window.__frost;
+      const barn = F.buildings.find(b => b.type === 'barn' && b.progress >= 1);
+      const foodBefore = F.resources.food;
+      barn.foodStock = 10;
+      F.inspect(barn);
+      document.getElementById('demolish').click();
+      const retained = F.buildings.includes(barn);
+      const stockAfter = barn.foodStock;
+      const blockedMsg = document.getElementById('status').textContent;
+      barn.foodStock = 0;
+      F.inspect(barn);
+      document.getElementById('demolish').click();
+      const removed = !F.buildings.includes(barn);
+      return {
+        retained, stockAfter, foodBefore, foodAfter: F.resources.food,
+        blockedMsg, removed,
+        barnsLeft: F.buildings.filter(b => b.type === 'barn').length,
+      };
+    }""")
+    check("S29.7a 有存量仓库不可拆，存量与总食物不变，并提示先清空",
+          guard['retained'] and guard['stockAfter'] == 10 and
+          guard['foodAfter'] == guard['foodBefore'] and '仓库' in guard['blockedMsg'],
+          guard)
+    check("S29.7b 清空后仓库可拆除", guard['removed'] and guard['barnsLeft'] == 0, guard)
 
     # ---- S29.6 无页面错误 --------------------------------------------------------------
     check("S29.6 全程无 pageerror", len(errs) == 0, errs[:3])

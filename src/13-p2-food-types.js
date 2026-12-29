@@ -70,7 +70,10 @@ p2.food={
     if(!Number.isFinite(amount)||amount<=0)return 0;
     let gain=0;
     for(const dest of store===undefined?[null,...granaries()]:[store]){
-      const room=lot ? (dest?granaryCapacity:depotFoodCapacity)-storedFood(dest)-grainStock(dest) : storageRoom(dest);
+      // R5：lot（田间批次）分支的单仓账面容量统一走 storageCapacity()，
+      // barn=30、granary=120；此前非空 dest 一律按 granaryCapacity=120 计算，
+      // barn 在大批量直送时账面 room 偏松（全局 foodCap 仍兜底，不会超总上限）。
+      const room=lot ? (dest?storageCapacity(dest):depotFoodCapacity)-storedFood(dest)-grainStock(dest) : storageRoom(dest);
       const placed=Math.min(amount-gain,Math.max(0,room),Math.max(0,foodCap()-resources.food-gain));
       if(dest&&placed>0)dest.foodStock=(dest.foodStock||0)+placed;
       gain+=placed;
@@ -112,7 +115,8 @@ p2.afterLoad.push(function(){
   let surplus=Math.max(0,storedFood(null)-depotFoodCapacity);
   for(const store of granaries()){
     if(store.foodStock!==undefined)continue;
-    store.foodStock=Math.min(granaryCapacity,surplus);
+    // R5：按仓型取容量（barn 30 / granary 120），旧逻辑对 barn 也用 120 上限。
+    store.foodStock=Math.min(storageCapacity(store),surplus);
     surplus-=store.foodStock;
   }
 });
