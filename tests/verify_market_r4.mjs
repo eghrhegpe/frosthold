@@ -55,7 +55,7 @@ globalThis.__sim = {
     return null;
   },
   overviewLine(){
-    const lines=p2.pages.overviewLines.map(fn=>fn());
+    const lines=p2.pages.overviewLines.map(fn=>String(fn()).replace(/<[^>]+>/g,''));
     return lines.find(s=>typeof s==='string'&&s.startsWith('仓储与市集'))||null;
   },
 };`;

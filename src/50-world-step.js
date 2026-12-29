@@ -59,7 +59,7 @@ function stepWorld(dt){
  // Houses raise the population cap; settlers arrive only with spare housing, enough food AND enough public
  // health (health >= 50). Sustained poor health (<= 25) now costs one villager every 40 s — wellbeing feeds
  // back into population instead of being a decorative number.
- if(p2.familyExperiment){
+ if(typeof p2.peopleEnabled==='function'&&p2.peopleEnabled()){
   p2.familyGrowthTick(dt);
  }else if(!lesson&&villagers.length<popCap()&&resources.food>=20&&p2.wellbeing.allowsGrowth()){popTimer-=dt;if(popTimer<=0){p2.food.consume(10,'growth');spawnVillager();villagers.at(-1).readyAt=gameTime+30;popTimer=20;message('新居民来到聚落定居，人口增加！')}}else if(popTimer<8)popTimer=8;
  p2.wellbeing.declineStep(dt);

@@ -152,10 +152,17 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   s.p2.schoolEnable();
   check('R4.2a 开启后运行时与持久化开关为 true', s.p2.schoolExperiment === true && s.resources.schoolExperiment === true);
   const ages = s.villagers.map(v => s.p2.schoolAgeYears(v));
-  check('R4.2b 初始年龄分段 [30,25,14,9,6] 岁',
-    ages.length === 5 && ages.every((a, i) => approx(a, [30, 25, 14, 9, 6][i], 1e-6)), ages);
-  const kids = s.villagers.filter(v => s.p2.schoolIsChild(v)).length;
-  check('R4.2c 3 名学龄儿童、2 名成人', kids === 3, { kids });
+  // R5：初始村民与新迁入统一为成年确定性年龄 22..26 岁（旧 R4 开局 3 儿童表已废止，
+  // 儿童改由家庭生育产生）；这里同时保留“年龄可按岁读取”的覆盖。
+  check('R4.2b R5 统一初始成年年龄 22..26 岁',
+    ages.length === 5 && ages.every((a, i) => approx(a, 22 + i, 1e-6)), ages);
+  let kids = s.villagers.filter(v => s.p2.schoolIsChild(v)).length;
+  check('R4.2c 初始 0 名学龄儿童、5 名成人（R5 口径）',
+    kids === 0 && s.villagers.every(v => s.p2.schoolAgeYears(v) >= 16), { kids });
+  // 显式赋龄保留“儿童判定/学龄计数”的原断言强度（旧表 [14,9,6]）。
+  [14, 9, 6].forEach((y, k) => { s.villagers[k + 2].age = y * 360; s.villagers[k + 2].educated = false; });
+  kids = s.villagers.filter(v => s.p2.schoolIsChild(v)).length;
+  check('R4.2c2 赋龄后 3 名学龄儿童、2 名成人', kids === 3, { kids });
 
   setSafe(s);
   const before = s.villagers.map(v => v.age);
@@ -171,8 +178,10 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   s.removeLastVillager();
 
   // 超龄退学：在校儿童满 16 岁未毕业 → enrolled 清除、educated 仍 false。
-  const child = s.villagers.find(v => s.p2.schoolIsChild(v));
-  child.enrolled = true; child.study = 10; child.age = s.p2.schoolConstants.AGE_YEARS * s.p2.schoolConstants.YEAR_SECONDS; // 已到 16 岁
+  // R5：初始无儿童，显式造一个学龄儿童（与 R4 开局赋龄等价）。
+  const child = s.villagers[2];
+  child.educated = false; child.enrolled = true; child.study = 10;
+  child.age = s.p2.schoolConstants.AGE_YEARS * s.p2.schoolConstants.YEAR_SECONDS; // 已到 16 岁
   const gradBefore = s.p2.schoolStats.graduated;
   s.fast(1);
   check('R4.2f 满 16 岁未毕业退学（enrolled=false、educated=false）',
@@ -191,10 +200,13 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   check('R4.3b 学校完工、1 岗位、jobLimit=1',
     school.progress === 1 && s.jobLimit(school) === 1 && s.maxJobs(school) === 1);
 
+  // R5：初始村民全成年；显式造一名学龄儿童用于任教/招生断言。
+  const kid = s.villagers[2];
+  kid.educated = false; kid.enrolled = false; kid.age = 9 * 360;
   const teacher = s.villagers.find(v => !s.p2.schoolIsChild(v));
   check('R4.3c 成人可任教、儿童不可任教',
     s.p2.jobs.school.canAssign(school, teacher) === true &&
-    s.p2.jobs.school.canAssign(school, s.villagers.find(v => s.p2.schoolIsChild(v))) === false);
+    s.p2.jobs.school.canAssign(school, kid) === false);
 
   // 屏蔽其他岗位，nearestJob 应把学校分给教师。
   for (const b of s.buildings) if (b !== school) b.active = false;
@@ -282,6 +294,9 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   const spot = s.findSpot('school');
   s.seedBuild('school', spot[0], spot[1]);
   const school = s.buildings.at(-1);
+  // R5：显式造一名学龄儿童，保证教师周期有学生可招/可毕业。
+  const kid5 = s.villagers[2];
+  kid5.educated = false; kid5.enrolled = false; kid5.age = 9 * 360;
   s.forceWork(school, s.villagers.find(v => !s.p2.schoolIsChild(v)));
   setSafe(s);
   s.fast(30);

@@ -78,8 +78,9 @@ function validTree(v){
 }
 function nearestJob(v,skip=null,region=null){
  const jobs=[],counts=new Map();
- // R4 3.1：实验开启时，未毕业的学龄儿童不进入生产岗位分配（入学由学校教师周期处理）。
- if(typeof p2!=='undefined'&&p2.schoolIsChild&&p2.schoolIsChild(v))return null;
+ // R5 统一「人」实验：未毕业的学龄儿童不进入生产岗位分配（入学由学校教师周期处理）。
+ // 旧 schoolIsChild 与 familyExperiment&&ageStage==='child' 两道门已收敛为 peopleIsChild。
+ if(typeof p2!=='undefined'&&typeof p2.peopleIsChild==='function'&&p2.peopleIsChild(v))return null;
  for(const w of villagers)if(w!==v&&w.job?.region)counts.set(w.job.region,(counts.get(w.job.region)||0)+1);
  for(const b of region??buildings){if(skip?.has(b)||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){if(isField(b)){
   if(resources.autoFarm&&(!v.farmPost||!fieldGroup(b).includes(v.farmPost)))continue;
@@ -233,9 +234,8 @@ function continueFieldWork(v,b){
 }
 function assignIdle(v){
  if(!readyWorker(v))return false;
- // R4 3.1：学龄儿童不接建设/搬运/生产等任何 idle 派工（实验开关关闭时 schoolIsChild 恒 false）。
- if(typeof p2!=='undefined'&&p2.schoolIsChild&&p2.schoolIsChild(v))return false;
- if(p2.familyExperiment&&v.ageStage==='child')return false;
+ // R5：学龄儿童不接建设/搬运/生产等任何 idle 派工（关闭时 peopleIsChild 恒 false）。
+ if(typeof p2!=='undefined'&&typeof p2.peopleIsChild==='function'&&p2.peopleIsChild(v))return false;
  if(lesson&&gameTime<lesson.helpUntil&&!villagers.some(w=>w.lot?.foodKind)){
   if(offerPickup(v,false,true)||offerMillSupply(v))return true;
   if(assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill')))return true;
