@@ -8,9 +8,13 @@ function growthBlockReason(){
  return {code:'ready',text:''};
 }
 const granaryCapacity=120;
-function foodCap(){return depotFoodCapacity+granaryCapacity*granaries().length}
+// Phase 3.4：barn 仓库是容量 30 的独立食物仓（与粮仓同一套存储/搬运/消耗/存档逻辑）。
+// 没有完工 barn 时 granaries() 只含粮仓，foodCap 与旧公式逐位一致。
+const barnCapacity=30;
+function storageCapacity(b){return b&&b.type==='barn'?barnCapacity:granaryCapacity}
+function foodCap(){return depotFoodCapacity+granaries().reduce((sum,b)=>sum+storageCapacity(b),0)}
 const depotFoodCapacity=270;
-function granaries(){return buildings.filter(b=>b.type==='granary'&&b.progress===1)}
+function granaries(){return buildings.filter(b=>(b.type==='granary'||b.type==='barn')&&b.progress===1)}
 function storedFood(store){
  return store ? store.foodStock||0 : Math.max(0,resources.food-granaries().reduce((sum,b)=>sum+(b.foodStock||0),0));
 }
@@ -21,7 +25,7 @@ function changeGrainStock(store,delta){
 }
 function totalGrain(){return grainStock(null)+granaries().reduce((sum,b)=>sum+grainStock(b),0)}
 function storageRoom(store,except){
- const free=(store?granaryCapacity:depotFoodCapacity)-storedFood(store)-grainStock(store);
+ const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-grainStock(store);
  // Leave a two-batch buffer at the central depot for edible deliveries.
  const buffer=first30&&!store&&except?.kind==='rawGrain'?12:0;
  return Math.max(0,Math.min(free-buffer-reservedFood(store,except),foodCap()-resources.food-reservedFood(undefined,except)));
