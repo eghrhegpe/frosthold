@@ -79,7 +79,8 @@
 > **R4 实现口径（2026-12-29，以代码与实测为准）**
 > - 已落地：`mine` / `blacksmith` / `hunter`、`tailor`（2 皮→1 衣，满覆盖冬柴 ×0.70，s28）、`barn`（实际为 30 容量独立食物仓，不是资源上限；见 `_analysis/r4-market.md`）、`market`（成本 25 木 5 石，半径 8 内覆盖居民产量 ×1.05，s29）。
 > - 实验默认关：`school` 需 `p2.schoolEnable()`；`dorm`/家庭需 `p2.familySetEnabled(true)` 或新开局 `?family=1`（见 `_analysis/r4-school.md`、`_analysis/r4-family.md`）。
-> - 其余 `barn` 木柴/石料上限、市集多品类分发、家庭成长继承仍未做。
+> - R5 更新（2026-12-29）：学校与家庭已合并为单一「人」实验开关 `p2.peopleEnable()` / `resources.peopleExperiment`（旧 `p2.schoolEnable()`、`p2.familySetEnabled()`、`?family=1` 与旧档键保留兼容），年龄以 `v.age` 为唯一真源；`market` 多品类收益为 `营养分发 +0.05 × 覆盖比例 × 有库存品类数/4`，barn 拆除时有食物存量会像粮仓一样拦截；早霜 `frost_warning` 的实际减产/覆盖保温为默认关实验（`p2.frostEnable()`）、贸易站 `tradingPost` 复用旅商/账本（未建站时默认行为不变）。
+> - 其余 `barn` 木柴/石料上限、家庭成长继承、流民/地形仍待做。
 
 
 ---

@@ -230,3 +230,22 @@ python3 tests/audit.py frosthold-threejs.html s<N>...   # 改表现层/建筑/�
   确认是「真实功能增量」还是「重复/旧分支/诊断文案」，再决定瘦身或走上调流程。
 - 本提交不修改 `src/`、`tests/core.mjs`、`tests/golden.json`、`REPORT.md`、
   `frosthold-threejs.html`、`tests/vendor/`；只新增体检工具、门禁、本分析与 README 一行。
+
+
+---
+
+## R5 整合后刷新（2026-12-29，main @ 84d3560 + 预算更新提交）
+
+R5 并行合并 6 个工作包（people 合流、market 补全、UI 降噪、trade、frost、budget）后的实测：
+
+| 指标 | R4 基线 (0f072f8) | R5 后 (84d3560) | 变化 |
+|---|---:|---:|---:|
+| src 模块数 | 35 | 37 | +2（+5.7%） |
+| src/*.js 字节 | 339,761 B | 386,395 B | +46,634 B（+13.7%） |
+| 构建 HTML | 364,197 B | 411,723 B | +47,526 B（+13.0%） |
+| p2 根键 | 48 | 64 | +16（镜像/兼容别名为主） |
+| 浏览器场景 | 11（s19–s29） | 14（s19–s32） | +3（s30–s32） |
+
+Top 模块：`22-family.js` 29,397 B、`70-pages.js` 27,918 B、`45-villager-ai.js` 26,999 B、`68-lesson-ui.js` 21,312 B、`21-school.js` 20,657 B、`23-trade.js` 17,622 B。
+
+预算阈值已按 R5 新基线上调一次并留有 ~6–9% 余量：模块 ≤40、src ≤410,000 B、HTML ≤435,000 B、p2 键 ≤70（`tests/budget.mjs` 6/6 PASS）。**R6 起若再超线，优先精简/合并旧模块或退休实验分支，不继续无条件上调。** 可压缩候选：people 旧兼容别名与注释、20+ 份 `p2.*` 门面写法收敛到 `p2.people/p2.trade/p2.frost` 分组、诊断模块懒加载、`tests/vendor` 之外的大文档/截图归档不进构建。

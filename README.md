@@ -28,6 +28,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 | `python tests\check_align.py frosthold-threejs.html` | 建筑网格对齐 23 项（网格中心 vs 占地格质心） | 约 15 秒 |
 | `python tests\profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时 | 约 10 秒 |
 | `node build.mjs --check` | 只检查磁盘上的 html 是否与当前 `src/` 一致（不写盘） | 瞬间 |
+| `node tests/budget.mjs` | 防臃肿门禁：模块数/src 字节/HTML 字节/p2 根键/场景编号与标签（`--report` 看完整报告；`node tools/bloat-report.mjs` 可 `--json`） | 瞬间 |
 | `node tests\core.mjs --update-golden` | 重写 `tests/golden.json`，**仅当有意改数值/平衡时用** | 约 9 秒 |
 
 日常改模拟先跑第一行；浏览器三件套留到改了表现层或发版前再跑。
@@ -75,10 +76,10 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 |---|---|---|
 | **Phase 1 过冬** | 冬天真的会冷：木柴来自劈柴场，柴不够会减员/停产 | 1.1 木柴资源与劈柴场 ✅、1.2 冬季取暖与告警（HUD 变红 + 总览红条 ✅，s18/s19）、1.3 采集小屋 ✅、1.4 新建筑模型与建造条 ⏳ |
 | **Phase 2 四条命脉** | 工具、食物多样性、健康、幸福四条约束同时收紧 | 2.1 铁矿石与铁匠铺 ✅（`12-p2-tools.js`，T9.1/T9.2、s20）、2.2 食物分品类 ✅（`13-p2-food-types.js`，T9.3/T9.6、s21）、2.3 健康与幸福度 ✅（`15-p2-wellbeing.js`，T9.4、s23）、2.4 狩猎小屋 ✅（`14-p2-hunter.js`，T9.5、s22） |
-| **Phase 3 人** | 人口增长从定时刷人升级为家庭/年龄/教育驱动 | 3.1 年龄阶段与学校 🧪 实验原型（默认关，`p2.schoolEnable()`）、3.2 家庭与住房 🧪 实验原型（默认关，`p2.familySetEnabled(true)` / `?family=1`）、3.3 衣物与裁缝铺 ✅ 生产原型（s28）、3.4 仓储与市集覆盖 ✅ 最小切片（s29） |
-| **Phase 4 世界** | 中后期资源循环与外部事件 | 4.1 贸易站、4.2 流民、4.3 早霜冻害、4.4 地形/桥 |
+| **Phase 3 人** | 人口增长从定时刷人升级为家庭/年龄/教育驱动 | 3.1+3.2 统一「人」实验 🧪 默认关（`p2.peopleEnable()` / `?family=1`；学校+家庭+年龄共用 `v.age` 与单一开关）、3.3 衣物与裁缝铺 ✅ 原型（s28）、3.4 仓储与市集 ✅ 补全切片（s29：仓库拆存守卫 + 市集多品类营养加成） |
+| **Phase 4 世界** | 中后期资源循环与外部事件 | 4.1 贸易站 ✅ 原型（复用旅商/账本，s31，默认未建站行为不变）、4.2 流民 ⏳、4.3 早霜冻害 🧪 默认关（`p2.frostEnable()`，s32）、4.4 地形/桥 ⏳ |
 
-各阶段的详细内容、验收标准与「可派发任务卡模板」见 `docs/banished-remake-plan.md`；R4 整合/验收与云端复现方式见 `docs/round4-report.md`。
+各阶段的详细内容、验收标准与「可派发任务卡模板」见 `docs/banished-remake-plan.md`；R4 整合/验收见 `docs/round4-report.md`，R5 收口/防臃肿门禁见 `docs/round5-report.md`。
 
 ### 云主机开发（Linux / bash）
 

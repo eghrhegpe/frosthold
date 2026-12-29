@@ -20,15 +20,16 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const root = path.resolve(here, '..');
 
-// 基线：origin/main 0f072f8（R4 后）。调整规则见 tests/budget.mjs 顶部注释与
+// 基线：origin/main 84d3560（R5 整合后）：37 模块 / src*.js 386,395 B /
+// 构建 HTML 411,723 B / p2 根键 64。调整规则见 tests/budget.mjs 顶部注释与
 // _analysis/bloat-r5.md：超阈值时先审视新增字节/模块/键的价值；确需提高上限，
 // 在 commit message 写明理由与新基线，并同步更新本文件与 bloat-r5.md。
 // 单位：1 KB = 1000 字节（与 build.mjs 打印的原始字节一致；KiB 另列）。
 export const THRESHOLDS = {
-  maxModules: 38,          // 基线 35，余量 +3（约 8.6%）
-  maxSrcJsBytes: 370_000,  // 基线 339,761，余量约 30 KB（8.9%）
-  maxHtmlBytes: 390_000,   // 基线 364,197，余量约 26 KB（7.1%）
-  maxP2RootKeys: 60,       // 基线 48，余量 +12（25%）；p2 键不是复杂度证明，仅作膨胀信号
+  maxModules: 40,          // 基线 37，余量 +3（约 8.1%）
+  maxSrcJsBytes: 410_000,  // 基线 386,395，余量约 24 KB（6.1%）
+  maxHtmlBytes: 435_000,   // 基线 411,723，余量约 23 KB（5.7%）
+  maxP2RootKeys: 70,       // 基线 64，余量 +6（约 9.4%）；p2 键不是复杂度证明，仅作膨胀信号
   warnVendorBytes: 3 * 1024 * 1024,   // tests/vendor 是浏览器测试本地镜像，只 warn 不 fail
   warnAnalysisBytes: 15 * 1024 * 1024, // _analysis 是截图/报告归档，只 warn
   warnExperimentsBytes: 3 * 1024 * 1024,
