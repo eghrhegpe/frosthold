@@ -64,12 +64,17 @@
       ? '<br><span style="color:#f0b429">缺柴规则：当前仅把幸福的温暖项由 +10 改为 −25；健康与减员只由营养/断粮驱动，缺柴本身不直接扣健康或劳力。是否增加缺柴硬后果待多 seed 对照标定（R3-D，默认未启用）。</span>'
       : '';
 
-    return `<span style="text-transform:none;letter-spacing:normal;line-height:1.7">`
+    const body = `<span style="text-transform:none;letter-spacing:normal;line-height:1.7">`
       + `<b>福祉原因分解</b><br>`
       + `健康 ${healthNow} → 目标 ${hTarget}：${healthFactors.join('；')}<br>`
       + `幸福 ${happyNow} → 目标 ${hpTarget}：${[warmFactor, toolFactor, breachFactor].join('；')}<br>`
       + `后果：${consequence}`
       + coldNote
       + `</span>`;
+    return overviewFoldHtml(
+      'wellbeing-diagnostic',
+      `福祉诊断 · 健康 ${healthNow} / 幸福 ${happyNow}`,
+      body
+    );
   });
 })();

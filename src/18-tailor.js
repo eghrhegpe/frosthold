@@ -75,7 +75,7 @@ p2.pages.productionDesc.tailor='每 6 秒消耗 2 皮革缝制 1 成衣并运回
 p2.pages.overviewLines.push(()=>{
   const clothes=Math.floor(resources.clothes||0);
   const pct=Math.round(p2ClothesCoverage()*100);
-  return `衣物与裁缝 · 成衣 ${clothes} 件（全员覆盖 ${pct}%）`;
+  return `<span class="overview-ledger">衣物与裁缝 · 成衣 ${clothes} 件（全员覆盖 ${pct}%）</span>`;
 });
 
 // 工具/皮革归因台账：只增累计入库 + 磨损/消耗计数，回答「工具/皮革去哪了」。
@@ -90,8 +90,8 @@ p2.pages.overviewLines.push(()=>{
   const dTools=Math.round((deliveries.tools||0)*10)/10;
   const dLeather=Math.round((deliveries.leather||0)*10)/10;
   const used=Math.floor(resources.leatherUsed||0);
-  return `工具/皮革台账 · 工具累计入库 ${dTools}（库存 ${tools}/${toolCap}，磨损 ${wear}/40，需岗 ${posts}，倍率 ${mult.toFixed(2)}）`
-    + `；皮革累计入库 ${dLeather}（库存 ${leather}，裁缝消耗 ${used}）`;
+  return `<span class="overview-ledger">工具/皮革台账 · 工具累计入库 ${dTools}（库存 ${tools}/${toolCap}，磨损 ${wear}/40，需岗 ${posts}，倍率 ${mult.toFixed(2)}）`
+    + `；皮革累计入库 ${dLeather}（库存 ${leather}，裁缝消耗 ${used}）</span>`;
 });
 
 // ── 读档回填 / 迁移 ─────────────────────────────────────────────────────────────────

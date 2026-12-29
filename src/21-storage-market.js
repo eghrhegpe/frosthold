@@ -112,7 +112,7 @@ p2.pages.productionDesc[MARKET_JOB_TYPE]='市集小贩在岗时，半径 8 格�
 
 p2.pages.overviewLines.push(function(){
   const c=marketCoverage();
-  return `仓储与市集 · 仓库 ${barns().length} · 市集 ${c.markets} · 覆盖居民 ${c.covered}/${c.total}`;
+  return `<span class="overview-ledger">仓储与市集 · 仓库 ${barns().length} · 市集 ${c.markets} · 覆盖居民 ${c.covered}/${c.total}</span>`;
 });
 
 // 读档迁移：市集工人不持久化（与所有生产建筑一致，load 后 workers=[] 由 AI 重新分配），

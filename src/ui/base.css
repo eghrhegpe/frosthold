@@ -53,7 +53,15 @@ button:disabled{opacity:.4}
 .listCard button{min-height:32px;padding:6px 9px}
 .pageActions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
 .pageActions button{white-space:normal;line-height:1.35}
-.pageSection{font-size:11px;color:var(--gold);margin:13px 0 7px;text-transform:uppercase;letter-spacing:.08em}
+.pageSection{font-size:11px;color:var(--gold);margin:13px 0 7px;text-transform:uppercase;letter-spacing:.08em;overflow-wrap:anywhere}
+.overview-fold{min-width:0;margin:0}
+.overview-fold-head{display:flex;align-items:flex-start;gap:7px;min-width:0;cursor:pointer;list-style:none;line-height:1.5;text-transform:none;letter-spacing:normal;font-weight:800}
+.overview-fold-head::-webkit-details-marker{display:none}
+.overview-fold-head::before{content:"▸";flex:0 0 auto;margin-top:1px;color:var(--gold);transition:transform .15s ease}
+.overview-fold[open]>.overview-fold-head::before{transform:rotate(90deg)}
+.overview-fold-body{margin-top:5px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:normal;line-height:1.65;overflow-wrap:anywhere}
+.overview-ledger{display:block;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:normal;line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:600px){.overview-fold-head{min-height:44px;align-items:center;padding:5px 0}}
 .meter{height:5px;border-radius:9px;background:#ffffff20;margin-top:6px;overflow:hidden}
 .meter i{display:block;height:100%;background:#d5ad5c}
 .tag{font-size:10px;color:#a8d8b8;border:1px solid #6a9b7b66;border-radius:20px;padding:3px 7px;white-space:nowrap}

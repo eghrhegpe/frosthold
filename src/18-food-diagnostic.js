@@ -120,7 +120,11 @@ function foodChainDiagnosticLine(){
   }
 
   const nutrition=d.nutritionPct==null?'--':`${d.nutritionPct}%`;
-  return `${head} · 平滑营养满足率 ${nutrition}（即时覆盖 ${covText}） · ${weak}${backlog}`;
+  const body=`${head} · 平滑营养满足率 ${nutrition}（即时覆盖 ${covText}） · ${weak}${backlog}`;
+  const coverageAvg=Object.values(d.coverage).reduce((sum,v)=>sum+(Number(v)||0),0)/FOOD_KINDS.length;
+  const coveragePct=d.nutritionPct==null?Math.round(coverageAvg*100):d.nutritionPct;
+  const summary=d.starving?'口粮诊断 · 已断粮':`口粮诊断 · 覆盖率 ${coveragePct}%`;
+  return overviewFoldHtml('food-diagnostic',summary,body);
 }
 
 // 注册到共享总览行（11-p2-hooks.js p2.pages.overviewLines）。
