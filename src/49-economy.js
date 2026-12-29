@@ -82,7 +82,7 @@ function economyPage(){
  <p class="pageSub">安置中 ${trainees.length} 人 · 新居民消耗口粮，30 秒后上岗。</p>
  <div class="pageSection">全村农田 · ${status}</div>
  <p class="pageSub">农田在岗 ${farms.reduce((n,b)=>n+groupWorkers(b).length,0)} 人 · 水磨满产时可节省 ${saved} 个岗位</p>
- <p class="pageSub">单格耕地每 5 格一岗，向上取整。水磨建设需 60 秒，岗位上限减半向上取整，单次收获翻倍，每批另耗 0.1 工具。旧班次完成后释放岗位。</p>
+ <p class="pageSub">单格耕地每 5 格一岗，向上取整。水磨建设需 60 秒，岗位上限减半向上取整，单次收获翻倍，每批另耗 0.1 工具。旧班次完成后释放岗位。连片时任一田停用则合并后停用，优先级取最高，手动岗位相加；拆分时按现有作物优先分配原岗位。</p>
  <div class="pageActions">${pageButton(action,'mill')}</div>
  <div class="pageSection">农田自动调度 · ${reserveStatus}</div>
  <p class="pageSub">食物 ${resources.food.toFixed(1)} / ${foodCap()}。达到 ${high} 后农民交完本批再转岗，降至 ${low} 时优先从空闲劳动力补员。保留手动停工和人数上限，采集与狩猎照常。</p>

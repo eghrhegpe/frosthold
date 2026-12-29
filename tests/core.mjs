@@ -59,7 +59,7 @@ function makeStub() {
 }
 
 const HOOK = `
-globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, toggleReserve, jobLimit, changeMill, millActive, readyWorker, ledger,
+globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, toggleReserve, jobLimit, changeMill, millActive, readyWorker, ledger,
   get resources(){return resources}, set resources(v){resources=v},
   get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
   get removedForest(){return removedForest}, get clearedRock(){return clearedRock}, get excavations(){return excavations},
@@ -313,6 +313,86 @@ const sim0 = boot(); simCount++;
  const bridge=tiles[4];
  next.placeBuilding('plot',bridge.x,bridge.z,0);next.fast(60);
  check('Completing a bridge reconnects both regions',tiles[0].region.length===7&&tiles[0].region===tiles[8].region);
+}
+
+{
+ const sim=boot();simCount++;
+ for(const t of sim.grid)if(t.build?.type==='plot')t.build=null;
+ sim.buildings.splice(0,sim.buildings.length,...sim.buildings.filter(b=>b.type!=='plot'));
+ const seed=(gx,gz)=>{
+  const t=sim.grid[gz*22+gx];t.type='grass';
+  sim.seedBuild('plot',t.wx+.5,t.wz+.5);
+  return sim.buildings.at(-1);
+ };
+ const A=[],B=[];
+ for(let gz=15;gz<20;gz++)for(const gx of [5,6])A.push(seed(gx,gz));
+ for(let gz=15;gz<20;gz++)for(const gx of [8,9])B.push(seed(gx,gz));
+ sim.rebuildPlots();
+ for(const t of A)Object.assign(t,{active:true,priority:3,manual:true,staffLimit:1});
+ for(const t of B)Object.assign(t,{active:false,priority:1,manual:true,staffLimit:2});
+ const bridge=seed(7,17);
+ sim.rebuildPlots();
+ const merged=bridge.region;
+ const mergedOk=merged.length===21&&merged.every(t=>t.active===false&&t.priority===3&&t.manual===true&&t.staffLimit===3);
+ bridge.removed=true;sim.buildings.splice(sim.buildings.indexOf(bridge),1);sim.grid[17*22+7].build=null;
+ sim.rebuildPlots();
+ const left=A[0].region,right=B[0].region;
+ const splitOk=left.length===10&&right.length===10&&left!==right&&
+  left.every(t=>t.active===false&&t.priority===3&&t.manual===true)&&
+  right.every(t=>t.active===false&&t.priority===3&&t.manual===true)&&
+  left[0].staffLimit+right[0].staffLimit===3&&left[0].staffLimit<=2&&right[0].staffLimit<=2;
+ check('Merging fields pauses if any paused, keeps max priority, adds manual posts; splitting redistributes them without duplicating',mergedOk&&splitOk,
+  {merged:mergedOk,split:splitOk,left:left[0].staffLimit,right:right[0].staffLimit});
+}
+
+{
+ const sim=boot();simCount++;
+ for(const b of sim.buildings)b.active=false;
+ const custom=[];const coords=new Set();
+ for(let gz=15;gz<=17;gz++)for(let gx=5;gx<=9;gx++){
+  const t=sim.grid[gz*22+gx];t.type='grass';
+  sim.seedBuild('plot',t.wx+.5,t.wz+.5);
+  const p=sim.buildings.at(-1);
+  Object.assign(p,{active:false,priority:3,manual:true,staffLimit:3});
+  custom.push(p);coords.add(p.x+','+p.z);
+ }
+ sim.rebuildPlots();
+ for(const p of custom)p.active=true;
+ const baseLimit=sim.jobLimit(custom[0]);
+ for(const p of custom)p.active=false;
+ sim.changeMill();
+ const waiting=!sim.millActive();
+ sim.fast(61);
+ for(const p of custom){p.active=true;p.sown=[{start:-100,duration:12}]}
+ sim.seasonIndex=1;sim.seasonTime=0;sim.resources.tools=20;sim.resources.food=50;
+ const milled=sim.millActive()&&sim.jobLimit(custom[0])===2;
+ const seen=new Set(),harvests=[];
+ let twoWorkers=false;
+ for(let i=0;i<800&&harvests.length<2;i++){
+  sim.stepWorld(.05);
+  const crew=sim.groupWorkers(custom[0]);
+  if(crew.length===2)twoWorkers=true;
+  for(const l of sim.groundLots)if(l.source==='plot'&&coords.has(l.fx+','+l.fz)&&!seen.has(l)){seen.add(l);harvests.push(l.amount)}
+  if(sim.seasonTime>80)break;
+ }
+ check('Watermill doubles every harvest on a 15-tile, two-post field',baseLimit===3&&waiting&&milled&&twoWorkers&&harvests.length>=2&&harvests.every(a=>near(a,15.6,.02)),
+  {baseLimit,waiting,milled,twoWorkers,harvests});
+}
+
+{
+ const sim=boot();simCount++;
+ for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
+ sim.workOptions.haul=true;sim.seasonIndex=1;sim.seasonTime=0;
+ const seen=new Set(),del0=sim.deliveries.food;let produced=0,delivered=0,held=0,maxDev=0;
+ for(let i=0;i<1400;i++){
+  sim.stepWorld(.05);
+  for(const l of sim.groundLots)if(!seen.has(l)){seen.add(l);produced+=l.amount}
+  delivered=sim.deliveries.food-del0;
+  held=sim.groundLots.reduce((n,l)=>n+l.amount,0);
+  maxDev=Math.max(maxDev,Math.abs(produced-delivered-held));
+ }
+ check('Formal runtime food conservation: cumulative produced = delivered + still on ground/carried',produced>0&&delivered>0&&maxDev<1e-6,
+  {produced:+produced.toFixed(3),delivered:+delivered.toFixed(3),held:+held.toFixed(3),maxDev});
 }
 
 // ---- T1 boot sanity ------------------------------------------------------------------------------------
@@ -868,6 +948,7 @@ function scriptedRun() {
   for(let i=0;i<400&&sim.groupWorkers(farm).length<2;i++)sim.stepWorld(.05);
   check('P0 manual farming restores second post',!sim.millActive() && sim.jobLimit(farm)===2 && sim.groupWorkers(farm).length===2);
   sim.spawnVillager();
+
   const newcomer=sim.villagers.at(-1);
   newcomer.readyAt=sim.gameTime+30;
   const blocked=!sim.readyWorker(newcomer)&&!sim.assignIdle(newcomer);

@@ -1,5 +1,6 @@
+// 仅验证实验原型 experiments/fields.mjs 的设计原理；正式游戏行为由 tests/core.mjs 验证。
 import assert from 'node:assert/strict'
-import {Harvest} from '../experiments/fields.mjs'
+import {Harvest} from './fields.mjs'
 function run(depot,auto,staff=1){
  const f=new Harvest(12,8)
  f.edit([26,27,28,38,39,40,42,43,44,54,55,56],true)

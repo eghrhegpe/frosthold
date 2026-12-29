@@ -1,5 +1,6 @@
+// 仅验证实验原型 experiments/fields.mjs 的设计原理；正式游戏行为由 tests/core.mjs 验证。
 import assert from 'node:assert/strict'
-import {Fields} from '../experiments/fields.mjs'
+import {Fields} from './fields.mjs'
 const f=new Fields(5,3)
 f.edit([0,1,3,4,5,9,12],true)
 assert.equal(f.regions.length,3)

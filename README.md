@@ -15,7 +15,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 | 命令 | 内容 | 耗时 |
 |---|---|---|
-| `node tests\core.mjs` | Node 核心回归 28 项（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、村民实例容量保护、木柴与劈柴场 T8.1/T8.2、采集小屋 T8.3） | 约 11 秒 |
+| `node tests\core.mjs` | Node 核心回归（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、单格耕地连片/水磨/物资守恒、村民实例容量保护、木柴与劈柴场 T8.1/T8.2、采集小屋 T8.3） | 约 11 秒 |
 | `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计 101 项（S1–S19，其中 S19+ 放在 `tests/scenarios/s<N>_*.py` 自动发现；覆盖真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量 + 暂停静止/可走格 + 当季提示/农田预计收获/冬季低柴 HUD 与总览提示条回归） | 约 60 秒 |
 | `python tests\check_align.py frosthold-threejs.html` | 建筑网格对齐 23 项（网格中心 vs 占地格质心） | 约 15 秒 |
 | `python tests\profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时 | 约 10 秒 |

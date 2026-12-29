@@ -345,7 +345,7 @@ function stepVillagers(dt){
     }
     else if(b.type==='gather'){if(!gatherForestOk(b)){b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';message('采集小屋附近的森林已被砍光，请保留森林或迁建。')}else{dropGoods(v,b,'food',+(3*p2.yieldMult(v,b)).toFixed(2));p2.afterCycle(v,b)}}
     else if(b.type==='lumber'&&(!validTree(v)||!removeTreeInstance(v.treeId))){releaseVillager(v)}
-    else{const powered=isField(b)&&millActive()&&groupWorkers(b).length===1;const mult=p2.yieldMult(v,b)*(powered?2:1);if(powered)resources.tools=Math.max(0,resources.tools-.1);
+    else{const powered=isField(b)&&millActive();const mult=p2.yieldMult(v,b)*(powered?2:1);if(powered)resources.tools=Math.max(0,resources.tools-.1);
      const amount=(isField(b)?barley.yield*SEASON_YIELD[seasonIndex]:4)*mult;
      dropGoods(v,b,isField(b)?'food':'wood',+amount.toFixed(2));
      p2.afterCycle(v,b);

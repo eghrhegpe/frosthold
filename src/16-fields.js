@@ -100,8 +100,18 @@ function sharePlan(b){
  }
 }
 function rebuildPlots(){
+ // Snapshot existing regional plans before graph changes:
+ // merge = pause if any paused, strongest priority, manual posts add up;
+ // split = plant-bearing/large fragments first, share old posts without duplicating them.
+ const oldGroups=[],oldSeen=new Set();
+ for(const b of buildings){
+  if(b.type!=='plot'||b.progress<1||!b.region||oldSeen.has(b.region))continue;
+  oldSeen.add(b.region);
+  oldGroups.push({members:new Set(b.region),active:b.active!==false,priority:b.priority||1,manual:!!b.manual,staffLimit:b.staffLimit??maxJobs(b)});
+ }
  const remaining=new Map();
  for(const b of buildings)if(b.type==='plot'&&b.progress>=1)remaining.set(b.x+','+b.z,b);
+ const groups=[];
  for(const [key,first] of remaining){
   remaining.delete(key);
   const group=[first];
@@ -111,10 +121,37 @@ function rebuildPlots(){
     if(t){remaining.delete(k);group.push(t)}
    }
   }
-  const plan=group.find(t=>t.region)||first;
   for(const t of group)Object.defineProperty(t,'region',{value:group,configurable:true});
-  plan.staffLimit=plan.manual?Math.min(maxJobs(plan),plan.staffLimit):maxJobs(plan);
-  sharePlan(plan);
+  groups.push(group);
+ }
+ const inherited=new Map(groups.map(g=>[g,[]]));
+ for(const old of oldGroups){
+  const parts=groups.filter(g=>g.some(t=>old.members.has(t)));
+  if(!parts.length)continue;
+  const order=parts.map((g,i)=>({i,planted:g.filter(t=>t.sown?.[0]).length})).sort((a,b)=>b.planted-a.planted||parts[b.i].length-parts[a.i].length||a.i-b.i);
+  const caps=parts.map(g=>maxJobs(g[0])),allocated=parts.map(()=>0);
+  let left=Math.min(old.staffLimit,caps.reduce((n,v)=>n+v,0));
+  while(left>0){
+   let moved=false;
+   for(const {i} of order)if(left>0&&allocated[i]<caps[i]){allocated[i]++;left--;moved=true}
+   if(!moved)break;
+  }
+  parts.forEach((g,i)=>inherited.get(g).push({active:old.active,priority:old.priority,manual:old.manual,staff:allocated[i]}));
+ }
+ for(const group of groups){
+  const head=group[0],capacity=maxJobs(head),sources=inherited.get(group);
+  if(sources.length){
+   head.active=sources.every(s=>s.active);
+   head.priority=Math.max(...sources.map(s=>s.priority));
+   head.manual=sources.some(s=>s.manual);
+   head.staffLimit=head.manual?Math.min(capacity,sources.reduce((n,s)=>n+s.staff,0)):capacity;
+  }else{
+   head.active=head.active!==false;
+   head.priority=head.priority||1;
+   head.manual=!!head.manual;
+   head.staffLimit=head.manual?Math.min(capacity,Math.max(0,head.staffLimit??0)):capacity;
+  }
+  sharePlan(head);
  }
 }
 // Expand saved fields before creating any meshes. Unfinished sites keep their construction state.
