@@ -52,6 +52,8 @@ function sowBed(b,bed){
  b.sownYears??=[];
  b.sown[bed]={id:'barley',start:gameTime,heat:0};
  b.sownYears[bed]=year;
+ // 上一年未收作物的霜害减产标记随新播种失效（24-frost.js）；默认无此字段时为空操作。
+ if(b.frostLoss)delete b.frostLoss[bed];
 }
 function growFields(dt){
  for(const b of buildings)if(isField(b)){

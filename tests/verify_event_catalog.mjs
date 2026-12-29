@@ -115,9 +115,11 @@ const EXPECTED_TYPES = [
   'winter_start', 'food_short', 'food_empty', 'food_low',
   'firewood_empty_winter', 'health_critical', 'villager_grew', 'villager_left', 'raid_breach',
   'frost_warning', 'merchant_offer', 'merchant_trade', 'merchant_decline',
+  // Phase 4.3 早霜实验（24-frost.js 经 p2.registerLedgerType 注册）
+  'frost_damage', 'frost_cover',
 ];
 
-check('静态扫描到 13 个已知账本写入类型', staticTypes.size === EXPECTED_TYPES.length,
+check(`静态扫描到 ${EXPECTED_TYPES.length} 个已知账本写入类型`, staticTypes.size === EXPECTED_TYPES.length,
   { found: [...staticTypes], expected: EXPECTED_TYPES });
 for (const type of EXPECTED_TYPES) {
   check(`静态写入类型 ${type} 被扫描到`, staticTypes.has(type));
@@ -245,7 +247,7 @@ for (const type of EXPECTED_TYPES) {
   const text = p2LedgerText(ev);
   check(`p2LedgerPush(${type}) 后文本非空`, text.length > 0 && !/undefined|NaN/.test(text), text);
 }
-check('13 个类型均写入 eventLog', resources.eventLog.length === beforeCount + EXPECTED_TYPES.length,
+check(`${EXPECTED_TYPES.length} 个类型均写入 eventLog`, resources.eventLog.length === beforeCount + EXPECTED_TYPES.length,
   { beforeCount, after: resources.eventLog.length });
 
 // 未知类型：label 回退原始 type，无 detail 时不抛错；显式 ev.detail 可作为可选兜底。

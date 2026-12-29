@@ -29,6 +29,10 @@ function stepWorld(dt){
   growFields(part);
   seasonTime+=part;
   remaining-=part;
+  // Phase 4.3 实验早霜：仅 resources.frostExperiment===true 时由 24-frost.js 结算；
+  // 默认关闭时连函数调用都不发生，数值/随机流/golden 不变。大跳步跨过降霜时刻也能在
+  // 换季清作物（advanceSeason→frostFields）之前标记减产。
+  if(p2.frostEnable&&p2.frostEnable())p2.frostCheck();
   if(lesson||seasonTime<90)break;
   advanceSeason();
  }
