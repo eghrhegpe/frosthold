@@ -109,9 +109,9 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
 // ============ 1) 默认关闭 ============
 {
   const s = boot();
-  check('R4.1a 默认开关为 false', s.p2.schoolExperiment === false);
+  check('R4.1a 默认开关为 false', s.p2.people.enabled === false);
   check('R4.1b 关闭时无 age/educated/enrolled 字段', s.villagers.every(v => v.age === undefined && v.educated === undefined && v.enrolled === undefined));
-  check('R4.1c 关闭时无持久化开关与 schoolState', s.resources.schoolExperiment === undefined && s.resources.schoolState === undefined);
+  check('R4.1c 关闭时无持久化开关与 schoolState', s.resources.peopleExperiment === undefined && s.resources.schoolState === undefined);
   check('R4.1d 建造页/生产类型/总览无 school UI',
     !s.p2.pages.newBuild.some(r => r[0] === 'school') &&
     !s.p2.pages.productionTypes.includes('school') &&
@@ -149,19 +149,19 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
 // ============ 2) 开启：年龄初始化/推进/新居民/退学 ============
 {
   const s = boot();
-  s.p2.schoolEnable();
-  check('R4.2a 开启后运行时与持久化开关为 true', s.p2.schoolExperiment === true && s.resources.schoolExperiment === true);
-  const ages = s.villagers.map(v => s.p2.schoolAgeYears(v));
+  s.p2.peopleEnable();
+  check('R4.2a 开启后运行时与持久化开关为 true（旧资源键不写入）', s.p2.people.enabled === true && s.resources.peopleExperiment === true && s.resources.schoolExperiment === undefined && s.resources.familyExperiment === undefined);
+  const ages = s.villagers.map(v => s.p2.people.ageYears(v));
   // R5：初始村民与新迁入统一为成年确定性年龄 22..26 岁（旧 R4 开局 3 儿童表已废止，
   // 儿童改由家庭生育产生）；这里同时保留“年龄可按岁读取”的覆盖。
   check('R4.2b R5 统一初始成年年龄 22..26 岁',
     ages.length === 5 && ages.every((a, i) => approx(a, 22 + i, 1e-6)), ages);
-  let kids = s.villagers.filter(v => s.p2.schoolIsChild(v)).length;
+  let kids = s.villagers.filter(v => (s.p2.peopleIsMinor(v) && !s.p2.peopleIsEducated(v))).length;
   check('R4.2c 初始 0 名学龄儿童、5 名成人（R5 口径）',
-    kids === 0 && s.villagers.every(v => s.p2.schoolAgeYears(v) >= 16), { kids });
+    kids === 0 && s.villagers.every(v => s.p2.people.ageYears(v) >= 16), { kids });
   // 显式赋龄保留“儿童判定/学龄计数”的原断言强度（旧表 [14,9,6]）。
   [14, 9, 6].forEach((y, k) => { s.villagers[k + 2].age = y * 360; s.villagers[k + 2].educated = false; });
-  kids = s.villagers.filter(v => s.p2.schoolIsChild(v)).length;
+  kids = s.villagers.filter(v => (s.p2.peopleIsMinor(v) && !s.p2.peopleIsEducated(v))).length;
   check('R4.2c2 赋龄后 3 名学龄儿童、2 名成人', kids === 3, { kids });
 
   setSafe(s);
@@ -181,18 +181,18 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   // R5：初始无儿童，显式造一个学龄儿童（与 R4 开局赋龄等价）。
   const child = s.villagers[2];
   child.educated = false; child.enrolled = true; child.study = 10;
-  child.age = s.p2.schoolConstants.AGE_YEARS * s.p2.schoolConstants.YEAR_SECONDS; // 已到 16 岁
-  const gradBefore = s.p2.schoolStats.graduated;
+  child.age = s.p2.people.constants.AGE_YEARS * s.p2.people.constants.YEAR_SECONDS; // 已到 16 岁
+  const gradBefore = s.p2.people.stats.graduated;
   s.fast(1);
   check('R4.2f 满 16 岁未毕业退学（enrolled=false、educated=false）',
-    child.enrolled === false && child.educated === false && s.p2.schoolStats.dropout === 1 &&
-    s.p2.schoolStats.graduated === gradBefore);
+    child.enrolled === false && child.educated === false && s.p2.people.stats.dropout === 1 &&
+    s.p2.people.stats.graduated === gradBefore);
 }
 
 // ============ 3) 学校建造/岗位/毕业闭环 ============
 {
   const s = boot();
-  s.p2.schoolEnable();
+  s.p2.peopleEnable();
   const spot = s.findSpot('school');
   check('R4.3a 学校选址可用', !!spot, spot);
   s.seedBuild('school', spot[0], spot[1]);
@@ -203,7 +203,7 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   // R5：初始村民全成年；显式造一名学龄儿童用于任教/招生断言。
   const kid = s.villagers[2];
   kid.educated = false; kid.enrolled = false; kid.age = 9 * 360;
-  const teacher = s.villagers.find(v => !s.p2.schoolIsChild(v));
+  const teacher = s.villagers.find(v => !(s.p2.peopleIsMinor(v) && !s.p2.peopleIsEducated(v)));
   check('R4.3c 成人可任教、儿童不可任教',
     s.p2.jobs.school.canAssign(school, teacher) === true &&
     s.p2.jobs.school.canAssign(school, kid) === false);
@@ -220,8 +220,8 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   s.fast(30);
   const eduAfter = s.villagers.filter(v => v.educated).length;
   check('R4.3e 教师周期招收并毕业至少 1 名儿童，educated 比例上升',
-    eduAfter > eduBefore && s.p2.schoolStats.enrolled >= 1 && s.p2.schoolStats.graduated >= 1,
-    { eduBefore, eduAfter, stats: s.p2.schoolStats });
+    eduAfter > eduBefore && s.p2.people.stats.enrolled >= 1 && s.p2.people.stats.graduated >= 1,
+    { eduBefore, eduAfter, stats: s.p2.people.stats });
   const grad = s.villagers.find(v => v.educated);
   check('R4.3f 毕业生 enrolled 清除、study 清零', grad && grad.enrolled === false && grad.study === 0);
 }
@@ -229,7 +229,7 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
 // ============ 4) 产量叠乘：η工具 ×1.2 ============
 {
   const s = boot();
-  s.p2.schoolEnable();
+  s.p2.peopleEnable();
   const edu = s.villagers[0]; edu.educated = true; edu.age = 30 * 360;
   const plain = s.villagers[1]; plain.educated = false; plain.age = 30 * 360;
   const b = { type: 'gather' };
@@ -246,7 +246,7 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
 
   // 真实木柴周期：4 × 倍率；工具满时毕业生一次掉落 4.8。
   const s2 = boot();
-  s2.p2.schoolEnable();
+  s2.p2.peopleEnable();
   s2.resources.tools = 999;
   const spot = s2.findSpot('woodcutter');
   s2.seedBuild('woodcutter', spot[0], spot[1]);
@@ -262,7 +262,7 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
 
   // 对照：未教育工人 4.0。
   const s3 = boot();
-  s3.p2.schoolEnable();
+  s3.p2.peopleEnable();
   s3.resources.tools = 999;
   const spot3 = s3.findSpot('woodcutter');
   s3.seedBuild('woodcutter', spot3[0], spot3[1]);
@@ -278,7 +278,7 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
 
   // 学校不使用工具：不应计入 12-p2-tools 的“需工具岗位”分母（启用时包装扣除）。
   const s4 = boot();
-  s4.p2.schoolEnable();
+  s4.p2.peopleEnable();
   for (const b of s4.buildings) b.active = false; // 关停初始岗位，分母归零
   const postsBefore = s4.p2.tools.posts();
   const spot4 = s4.findSpot('school');
@@ -290,23 +290,23 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
 // ============ 5) 存档回读 ============
 {
   const s = boot();
-  s.p2.schoolEnable();
+  s.p2.peopleEnable();
   const spot = s.findSpot('school');
   s.seedBuild('school', spot[0], spot[1]);
   const school = s.buildings.at(-1);
   // R5：显式造一名学龄儿童，保证教师周期有学生可招/可毕业。
   const kid5 = s.villagers[2];
   kid5.educated = false; kid5.enrolled = false; kid5.age = 9 * 360;
-  s.forceWork(school, s.villagers.find(v => !s.p2.schoolIsChild(v)));
+  s.forceWork(school, s.villagers.find(v => !(s.p2.peopleIsMinor(v) && !s.p2.peopleIsEducated(v))));
   setSafe(s);
   s.fast(30);
-  s.p2.schoolSync();
+  s.p2.peopleSync();
   const eduCount = s.villagers.filter(v => v.educated).length;
   const agesBefore = s.villagers.map(v => v.age);
   s.save();
   const raw = JSON.parse(s.savedRaw);
-  check('R4.5a 存档含持久开关与 schoolState（age/educated/enrolled/study）',
-    raw.resources.schoolExperiment === true &&
+  check('R4.5a 存档含 peopleExperiment 与 schoolState（age/educated/enrolled/study）',
+    raw.resources.peopleExperiment === true && raw.resources.schoolExperiment === undefined && raw.resources.familyExperiment === undefined &&
     Array.isArray(raw.resources.schoolState.ages) && raw.resources.schoolState.ages.length === s.villagers.length &&
     Array.isArray(raw.resources.schoolState.educated) &&
     raw.resources.schoolState.educated.some(Boolean),
@@ -316,7 +316,7 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   s2.savedRaw = s.savedRaw;
   s2.load();
   check('R4.5b 读档自动启用开关、学校建筑重建、人口一致',
-    s2.p2.schoolExperiment === true && s2.buildings.some(b => b.type === 'school' && b.progress === 1) &&
+    s2.p2.people.enabled === true && s2.buildings.some(b => b.type === 'school' && b.progress === 1) &&
     s2.villagers.length === s.villagers.length);
   check('R4.5c 读档回填 age/educated',
     s2.villagers.every((v, i) => approx(v.age, agesBefore[i], 0.05)) &&
@@ -333,23 +333,23 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   s3.fast(10);
   s3.save();
   const raw3 = JSON.parse(s3.savedRaw);
-  check('R4.5e 默认存档无 school 字段', raw3.resources.schoolExperiment === undefined && raw3.resources.schoolState === undefined);
+  check('R4.5e 默认存档无 people/school 字段', raw3.resources.peopleExperiment === undefined && raw3.resources.schoolExperiment === undefined && raw3.resources.schoolState === undefined);
   const s4 = boot();
   s4.savedRaw = s3.savedRaw;
   s4.load();
-  check('R4.5f 默认档读回仍关闭、无 age 字段', s4.p2.schoolExperiment === false && s4.villagers.every(v => v.age === undefined));
+  check('R4.5f 默认档读回仍关闭、无 age 字段', s4.p2.people.enabled === false && s4.villagers.every(v => v.age === undefined));
 }
 
 // ============ 6) 关闭还原 ============
 {
   const s = boot();
-  s.p2.schoolEnable();
+  s.p2.peopleEnable();
   const v = s.villagers[0]; v.educated = true; v.age = 30 * 360;
   s.resources.tools = 999;
   check('R4.6a 开启时 ×1.2', approx(s.p2.yieldMult(v, { type: 'gather' }), 1.2, 1e-9));
-  s.p2.schoolDisable();
+  s.p2.peopleDisable();
   check('R4.6b 关闭后开关/资源键/UI 还原，产量回到 η=1',
-    s.p2.schoolExperiment === false && s.resources.schoolExperiment === undefined &&
+    s.p2.people.enabled === false && s.resources.peopleExperiment === undefined &&
     !s.p2.pages.newBuild.some(r => r[0] === 'school') &&
     !s.p2.pages.productionTypes.includes('school') &&
     approx(s.p2.yieldMult(v, { type: 'gather' }), 1, 1e-9));
@@ -357,7 +357,7 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   const ok = s.placeBuilding('school', spot[0], spot[1], 0, true);
   check('R4.6c 关闭后再次禁止放置', ok === false);
   // 重新开启幂等且不重复注册。
-  s.p2.schoolEnable();
+  s.p2.peopleEnable();
   check('R4.6d 重复 enable 不重复加 UI 行',
     s.p2.pages.newBuild.filter(r => r[0] === 'school').length === 1 &&
     s.p2.pages.overviewLines.filter(f => f.__schoolLine).length === 1);

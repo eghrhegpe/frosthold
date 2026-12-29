@@ -13,10 +13,8 @@
 //    R4 只做效率加成；R5 另经 p2.marketNutritionExtra() 给健康目标加可复算的营养分发项
 //    （覆盖比例×品类多样性，见 _analysis/r5-market.md），不引入按居民的品类分配模型。
 //    yieldMult 是 11 文档明确的生产接线点，且默认无市集时倍率严格为 1。
-//  * 市集不耗工具：12 的 p2ToolPosts 会把所有 isJobType 岗位计入「需工具岗位」、
-//    afterCycle 会给每个周期计工具磨损；本文件在加载后适配这两个函数，把 market 排除。
-//    这是加法适配，无 market 时减法量为 0，原函数结果不变。后续共享层可把 'market'
-//    直接加进 12 的排除名单，届时删除本文件的两个包装即可（见分析文档「整合注意」）。
+//  * 市集不耗工具：R6 起 'market' 已加入 12-p2-tools.js 的共享排除名单，
+//    本文件不再包装 p2ToolPosts / p2.afterCycle（原多层包装已删除）。
 
 // 每座仓库容量 barnCapacity=30 定义在 35-hud.js（与 granaryCapacity 同处，foodCap 唯一口径）。
 const MARKET_RADIUS=8;           // 市集覆盖半径（格，欧氏距离）
@@ -97,28 +95,6 @@ p2.yieldMult=function(v,b){
   const base=_r4BaseYieldMult(v,b);
   if(isMarketCovered(v))return base*(1+MARKET_YIELD_BONUS);
   return base;
-};
-
-// ── 工具岗位/磨损适配：市集是服务岗位，不消耗工具，也不应抬高「需工具岗位」数。
-//    与 12-p2-tools.p2ToolPosts 同口径统计 market 岗位后从原结果扣除；无 market 时为 0。 ──
-function r4MarketToolPosts(){
-  let n=0;
-  for(const b of buildings){
-    if(!b||b.progress<1||b.active===false||b.type!==MARKET_JOB_TYPE)continue;
-    if(typeof groupHead==='function'&&!groupHead(b))continue;
-    n+=Math.min(maxJobs(b)??0,b.staffLimit??buildingDefs[MARKET_JOB_TYPE].jobs??0);
-  }
-  return n;
-}
-const _r4ToolPosts=p2ToolPosts;
-p2ToolPosts=function(){return Math.max(0,_r4ToolPosts()-r4MarketToolPosts())};
-if(p2.tools&&typeof p2.tools.posts==='function')p2.tools.posts=p2ToolPosts;
-
-// 市集值守周期不计工具磨损（12 的 afterCycle 对所有 p2.jobs 成功周期统一计磨损）。
-const _r4AfterCycle=p2.afterCycle;
-p2.afterCycle=function(v,b){
-  if(b&&b.type===MARKET_JOB_TYPE)return;
-  return _r4AfterCycle(v,b);
 };
 
 // ── UI：建造条按钮 / 建造页新行 / 生产与人员页白名单 / 总览追加行（不新增 statCard） ──

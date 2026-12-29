@@ -316,27 +316,8 @@ p2.jobs.tradingPost = {
   work(v) { if (v) v.wait = 0; return true; },
 };
 
-// 贸易站是服务岗位，不消耗工具，也不抬高需工具岗位数；与 21-market 的适配方式一致。
-function r5TradeToolPosts() {
-  let n = 0;
-  for (const b of buildings) {
-    if (!b || b.type !== 'tradingPost' || b.progress < 1 || b.active === false) continue;
-    if (typeof groupHead === 'function' && !groupHead(b)) continue;
-    n += Math.min(maxJobs(b) ?? 0, b.staffLimit ?? buildingDefs.tradingPost.jobs ?? TRADE_POST_JOBS);
-  }
-  return n;
-}
-const _r5BaseToolPosts = p2ToolPosts;
-p2ToolPosts = function () {
-  return Math.max(0, _r5BaseToolPosts() - r5TradeToolPosts());
-};
-if (p2.tools && typeof p2.tools.posts === 'function') p2.tools.posts = p2ToolPosts;
-
-const _r5BaseAfterCycle = p2.afterCycle;
-p2.afterCycle = function (v, b) {
-  if (b && b.type === 'tradingPost') return;
-  return _r5BaseAfterCycle(v, b);
-};
+// 贸易站是服务岗位：R6 起由 12-p2-tools.js 的共享排除名单处理工具岗位/磨损，
+// 本文件不再叠加 p2ToolPosts / p2.afterCycle 包装。
 
 p2.addBuildButton('tradingPost', '🏪 贸易站 · 35木15石');
 p2.pages.newBuild.push([

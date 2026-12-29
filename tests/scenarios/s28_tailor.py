@@ -261,6 +261,7 @@ def scenario(pw, url):
       return JSON.stringify(d);
     }""")
     page2.close()
+    page.close()  # 关闭原始自动存档页：否则其 5s setInterval 会覆盖下面写入的旧档
     # Seed the legacy save through a same-context blank page: avoids cold concurrent WebGL contexts
     # (slow/flaky on SwiftShader) and there is no other open tab left to autosave over it.
     editor = ctx.new_page()

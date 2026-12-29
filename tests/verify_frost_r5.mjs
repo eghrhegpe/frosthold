@@ -128,8 +128,8 @@ function lastEvent(sim, type) {
     sim.resources.frostExperiment === false &&
     sim.resources.frost && typeof sim.resources.frost.fired === 'object',
     { exp: sim.resources.frostExperiment, frost: sim.resources.frost });
-  check('F0.2 p2.frostEnable()/p2.frost.enable() 关闭',
-    sim.p2.frostEnable() === false && sim.p2.frost.enable() === false);
+  check('F0.2 p2.frost.enable() 关闭，顶层旧别名不存在',
+    sim.p2.frost.enable() === false && sim.p2.frostEnable === undefined && sim.p2.frostCheck === undefined);
   const b = ripePlot(sim);
   sim.seasonIndex = 2; sim.seasonTime = 82; sim.resources.firewood = 30;
   sim.fast(10); // 82 -> 90 入冬，既有 frostFields 清空
@@ -138,7 +138,7 @@ function lastEvent(sim, type) {
   check('F0.4 关闭时建筑无 frostLoss 标记，入冬按既有逻辑清空作物',
     b.frostLoss === undefined && (b.sown?.[0] == null));
   check('F0.5 关闭时横幅钩子返回空（原文案由 19 保留）',
-    sim.p2.frostWarningText() === null && sim.p2.frostBannerActions() === '');
+    sim.p2.frost.warningText() === null && sim.p2.frost.bannerActions() === '');
 }
 
 // ── 2) 开启：预警→降霜时序、幂等 ─────────────────────────────────────────────

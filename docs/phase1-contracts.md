@@ -71,15 +71,16 @@
 | `mine` | 矿场 | wood 20, stone 10 | 2×2 | 1 | 6 s | 无投入 → 1 ore（是否消耗岩石地块见 Q7） | 半径 2 格内存在 `type==='rock'` 地块 | 2.1 |
 | `blacksmith` | 铁匠铺 | wood 25, stone 10 | 2×2 | 1 | 6 s | 2 ore + 1 wood → 1 tool | 无 | 2.1 |
 | `hunter` | 狩猎小屋 | wood 15 | 2×2 | 1 | 6 s | 无投入 → 2.5 protein + 1 leather | 同 `gather` 的森林邻接规则（半径内 ≥3 棵树） | 2.4 |
-| `school` | 学校 | wood 30, stone 10 | 3×3 | 1 | — | 无直接产出；16 岁以下儿童入学，毕业 `educated=true`（实验默认关，`p2.schoolEnable()`） | 无 | 3.1 |
+| `school` | 学校 | wood 30, stone 10 | 3×3 | 1 | — | 无直接产出；16 岁以下儿童入学，毕业 `educated=true`（实验默认关，`p2.peopleEnable()`） | 无 | 3.1 |
 | `tailor` | 裁缝铺 | wood 25 | 2×2 | 1 | 6 s | 2 leather 或 2 wool → 1 clothes | 无 | 3.3 |
 | `barn` | 仓库 | wood 30, stone 10 | 3×3 | 0 | — | 无产出；提高资源上限（是否含木柴见 Q1） | 无 | 3.4 |
 | `market` | 市集 | wood 25, stone 5 | 3×3 | 1 | — | 半径 8 格内在岗覆盖居民 `yieldMult ×1.05`，总览统计覆盖人数（生产切片；多品类配送仍待做） | 无 | 3.4 |
 
 > **R4 实现口径（2026-12-29，以代码与实测为准）**
 > - 已落地：`mine` / `blacksmith` / `hunter`、`tailor`（2 皮→1 衣，满覆盖冬柴 ×0.70，s28）、`barn`（实际为 30 容量独立食物仓，不是资源上限；见 `_analysis/r4-market.md`）、`market`（成本 25 木 5 石，半径 8 内覆盖居民产量 ×1.05，s29）。
-> - 实验默认关：`school` 需 `p2.schoolEnable()`；`dorm`/家庭需 `p2.familySetEnabled(true)` 或新开局 `?family=1`（见 `_analysis/r4-school.md`、`_analysis/r4-family.md`）。
+> - 实验默认关：`school` / `dorm` / 家庭统一用 `p2.peopleEnable()`（或新开局 `?family=1` / `?people=1`；见 `_analysis/r4-school.md`、`_analysis/r4-family.md`）。
 > - R5 更新（2026-12-29）：学校与家庭已合并为单一「人」实验开关 `p2.peopleEnable()` / `resources.peopleExperiment`（旧 `p2.schoolEnable()`、`p2.familySetEnabled()`、`?family=1` 与旧档键保留兼容），年龄以 `v.age` 为唯一真源；`market` 多品类收益为 `营养分发 +0.05 × 覆盖比例 × 有库存品类数/4`，barn 拆除时有食物存量会像粮仓一样拦截；早霜 `frost_warning` 的实际减产/覆盖保温为默认关实验（`p2.frostEnable()`）、贸易站 `tradingPost` 复用旅商/账本（未建站时默认行为不变）。
+> - R6 更新（2026-12-30）：退休旧运行性别名 `p2.school*` / `p2.family*` / `p2.peopleIsChild` 与顶层 `p2.frostEnable` 等，统一为 `p2.people` 与 `p2.frost`；旧存档键 `schoolExperiment` / `familyExperiment` 仅读档迁移并清理，存档只写 `peopleExperiment`。人口谓词拆分为 `isMinor` / `isAdult` / `isEducated` / `canWork`（毕业未成年人可上岗但不可配对）。学校/市集/贸易站的工具岗位与磨损排除集中到 `12-p2-tools.js`，删除多层包装；预算门禁只保留体积、构建一致性与场景冲突检查。
 > - 其余 `barn` 木柴/石料上限、家庭成长继承、流民/地形仍待做。
 
 

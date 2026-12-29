@@ -33,14 +33,18 @@ Object.assign(buildingDefs,{
 function p2MineHasRock(x,z){return grid.some(t=>t&&t.type==='rock'&&Math.hypot(t.wx-x,t.wz-z)<=P2_MINE_ROCK_RADIUS)}
 p2.placeRules.mine=(x,z,rot,cells)=>p2MineHasRock(x,z);
 
-// 需工具的岗位格数：已完工且未关闭的生产建筑（铁匠铺自身不消耗工具，排除）。
+// 需工具的岗位格数：已完工且未关闭的生产建筑。
+// 共享排除名单（R6 收敛）：铁匠铺/大厅/磨坊/裁缝不调用 yieldMult；学校/市集/贸易站是
+// 服务岗位，不消耗工具，也不抬高需工具岗位数。原先分散在 21-school / 21-storage-market /
+// 23-trade 的 p2ToolPosts 多层包装已删除，统一在这里维护。
+const P2_NO_TOOL_POST_TYPES=['blacksmith','hall','mill','tailor','school','market','tradingPost'];
+// 服务岗位的工作周期也不计工具磨损（铁匠铺/裁缝保持既有磨损行为不变）。
+const P2_NO_TOOL_WEAR_TYPES=['school','market','tradingPost'];
 function p2ToolPosts(){
   let n=0;
   for(const b of buildings){
     if(!b||b.progress<1||b.active===false)continue;
-    // tailor 为固定皮革配方（18-tailor.js），不调用 yieldMult，与铁匠铺一样不计入需工具岗位；
-    // 其完工周期仍经全局 afterCycle 计磨损，与 blacksmith 既有行为一致。
-    if(!p2.isJobType(b.type)||['blacksmith','hall','mill','tailor'].includes(b.type))continue;
+    if(!p2.isJobType(b.type)||P2_NO_TOOL_POST_TYPES.includes(b.type))continue;
     if(!groupHead(b))continue;
     n+=Math.min(maxJobs(b)??0,b.staffLimit??buildingDefs[b.type].jobs??0);
   }
@@ -111,6 +115,7 @@ p2.jobs.blacksmith={
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
 p2.yieldMult=(v,b)=>p2ToolMult();
 p2.afterCycle=(v,b)=>{
+  if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
   if(resources.tools>0){
     resources.toolWear=(resources.toolWear||0)+1;
     if(resources.toolWear>=P2_TOOL_WEAR_LIMIT){

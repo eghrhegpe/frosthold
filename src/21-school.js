@@ -1,15 +1,15 @@
 // ===== 学校/年龄模块（R4 原型，R5 起并入统一「人」实验）=====
 // 本文件仍负责：年龄推进、入学/毕业、educated 产量倍率、学校建筑/工种/UI、
 // resources.schoolState 年龄镜像与旧档迁移。开关与年龄真源的 R5 统一说明见下方
-// “R5 统一「人」实验”注释块；旧 p2.schoolEnable()/p2.schoolDisable()/
-// p2.schoolExperiment/resources.schoolExperiment 均为兼容别名。
+// “R5 统一「人」实验”注释块；R6 起旧 p2.school*/p2.family* 运行性别名已退休，
+// 旧资源键仅在 onLoad 读取迁移并删除（规范键只有 resources.peopleExperiment）。
 // 关闭时：年龄不推进、不入学/毕业、产量倍率不包装、不注册建造页/总览/建造条 UI；
 //   buildingDefs.school、p2.jobs.school、体块仍在加载时静态注册（无入口、placeBuilding 拦截），
 //   仅为“开启后即可建”和“读档重建 school 建筑”做准备。默认路径不新增 rnd() 调用。
 //
 // 年龄口径：
 //   v.age 为“已存活的模拟秒数”，与 gameTime 同单位；1 游戏年 = 4 季 × 90s = 360s。
-//   学龄/岗位儿童判定 peopleIsChild = 开启且未毕业且 age<16*360；
+//   年龄 peopleIsMinor/isAdult、劳动资格 peopleCanWork、教育 peopleIsEducated 分开；
 //   毕业条件为在校学习累计 SCHOOL_STUDY_SECONDS（默认 24s，约 4 个默认 6s 工作周期）。
 //   儿童满 16 岁仍未毕业则退学为普通成年劳力（educated 仍为 false）。
 //
@@ -17,8 +17,8 @@
 //   实际产出 = 基础产量 × η工具 × (educated ? 1.2 : 1)
 //   η工具 来自 12-p2-tools.js 的 p2ToolMult（0.65 + 0.35×min(1, tools/需工具岗位数)）。
 //   教育倍率在工具倍率“之后”乘上；乘法可交换，但实现顺序固定为先工具后教育。
-//   学校教师周期不产生货物，也不计工具损耗与工具岗位分母（整合时建议把 'school'
-//   加进 12-p2-tools.js 的排除名单，并删除本文件的工具函数/afterCycle 包装）。
+//   学校教师周期不产生货物，也不计工具损耗与工具岗位分母：R6 起 'school' 已在
+//   12-p2-tools.js 的共享排除名单中，本文件不再包装 p2ToolPosts / p2.afterCycle。
 //
 // 存档：
 //   60-persistence-loop.js 的 save() 不逐人序列化 villager（只存 homeHouses/readyTimes/farmPosts），
@@ -29,10 +29,8 @@
 
 // ===== R5 统一「人」实验：年龄真源 + 学校 + 家庭/生育共用一个开关 =====
 // R5 起，schoolExperiment/familyExperiment 不再是两份独立状态：唯一运行时开关是
-// p2.people.enabled（持久化键 resources.peopleExperiment）。旧 p2.schoolEnable()/
-// p2.schoolDisable()/p2.familySetEnabled(true|false) 与 resources.schoolExperiment/
-// resources.familyExperiment 全部保留为兼容别名（读档迁移、旧测试与旧存档不变），
-// 但模块内部的门控只允许走 peopleEnabled()/peopleIsChild() 等共享谓词。
+// p2.people.enabled（持久化键 resources.peopleExperiment）。R6 退休旧运行性别名，
+// 旧资源键只在读档时识别迁移；模块门控走 peopleEnabled() / peopleCanWork()。
 //
 // 年龄唯一真源是 v.age（存活模拟秒）；v.ageStage 只是由 age 派生的镜像字段，
 // 家庭 profile 里的 ageStage 仅用于旧档读取。初始居民与新迁入者使用同一套成年
@@ -63,7 +61,7 @@ function peopleResourceOn(){
 // onLoad 尚未跑）里旧资源键为 true 也视为开启，保证 load() 内 popCap 等包装正确。
 function peopleEnabled(){return _peopleRuntimeOn||peopleResourceOn();}
 
-p2.schoolStats={enrolled:0,graduated:0,dropout:0};
+const peopleStats={enrolled:0,graduated:0,dropout:0};
 
 // ---- 建筑定义（静态；关闭时无 UI 入口且 placeBuilding 拦截）----
 Object.assign(buildingDefs,{
@@ -85,25 +83,25 @@ p2.meshes.school=(g,{box,roofMesh,wood,roof,mats})=>{
   box(.15,.15,.15,mats.gold,0,2.31,0);
 };
 
-// ---- 年龄 / 学龄判定（v.age 为唯一真源；ageStage 为派生镜像）----
+// ---- 年龄 / 劳动 / 教育判定（三个独立概念；v.age 为唯一真源，ageStage 为派生镜像）----
 function schoolAgeYears(v){return Number.isFinite(v?.age)?v.age/SCHOOL_YEAR_SECONDS:null}
 function peopleAgeYears(v){return schoolAgeYears(v);}
-// 纯年龄口径：未满 16 岁即为未成年（与是否毕业无关；毕业是岗位/学制口径）。
+// 纯年龄：未满 16 岁即未成年，与是否毕业无关。
 function peopleIsMinor(v){
   return !!v&&Number.isFinite(v.age)&&v.age<PEOPLE_AGE_SECONDS;
 }
-// 成年判定：年龄缺失时按成年兜底（旧档/未初始化村民不被误判为儿童）。
+// 成年判定：年龄缺失时按成年兜底（旧档/未初始化村民不被误判为未成年）。
 function peopleIsAdult(v){
   return !!v&&(!Number.isFinite(v.age)||v.age>=PEOPLE_AGE_SECONDS);
 }
-// 学龄/岗位儿童：实验开启、未毕业且未满 16 岁。educated 的未成年人可上岗
-// （R4 既有语义：提前毕业即按工人对待）。家庭旧的 ageStage==='child' 门控
-// 已收敛到本谓词（见 45-villager-ai.js）。
-function peopleIsChild(v){
-  if(!peopleEnabled()||!v||v.educated)return false;
-  return peopleIsMinor(v);
+function peopleIsEducated(v){return !!v&&v.educated===true;}
+// 劳动资格：实验开启时，未成年且未毕业者不能上岗；毕业未成年人可以上岗。
+// 年龄（isMinor/isAdult）、劳动资格（canWork）、教育（isEducated）互不代替。
+function peopleCanWork(v){
+  if(!peopleEnabled())return true;
+  if(!v)return false;
+  return !peopleIsMinor(v)||peopleIsEducated(v);
 }
-function schoolIsChild(v){return peopleIsChild(v);}
 // 派生 ageStage：仅在 age 有限时写入；关闭/未初始化时返回 undefined，
 // 避免默认关闭路径凭空新增 v.ageStage 字段。
 function peopleAgeStage(v){
@@ -161,7 +159,7 @@ function schoolEligibleChild(){
   let pick=null;
   for(let i=0;i<villagers.length;i++){
     const v=villagers[i];
-    if(v.educated||v.enrolled||!schoolIsChild(v))continue;
+    if(!peopleEnabled()||v.educated||v.enrolled||!peopleIsMinor(v))continue;
     if(!pick||v.age>pick.age)pick=v;
   }
   return pick;
@@ -172,13 +170,12 @@ function schoolEligibleChild(){
 p2.jobs.school={
   canAssign(b,v){
     if(!peopleEnabled())return false;
-    if(!v||schoolIsChild(v))return false;
-    return true;
+    return peopleCanWork(v);
   },
   work(v,b){
     if(!peopleEnabled())return false;
     // 优先推进已在校、且仍未满 16 岁的学生。
-    let student=villagers.find(w=>w.enrolled&&!w.educated&&schoolIsChild(w));
+    let student=villagers.find(w=>peopleEnabled()&&w.enrolled&&!w.educated&&peopleIsMinor(w));
     if(!student){
       student=schoolEligibleChild();
       if(student){
@@ -187,7 +184,7 @@ p2.jobs.school={
         student.enrolled=true;
         student.study=0;
         if(b)b.schoolStudent=student;
-        p2.schoolStats.enrolled++;
+        peopleStats.enrolled++;
       }
     }
     if(!student)return false; // 没有可教的孩子：本周期空转（不耗工具、不产生货物）。
@@ -198,7 +195,7 @@ p2.jobs.school={
       student.enrolled=false;
       student.study=0;
       if(b)b.schoolStudent=null;
-      p2.schoolStats.graduated++;
+      peopleStats.graduated++;
     }
     // 教师不随周期释放（无货物运输），手动重置工作计时，避免下一 tick 重复结算。
     v.wait=0;
@@ -219,8 +216,8 @@ p2.onStep(function schoolAgeStep(dt){
     }
     if(v.enrolled&&!v.educated){
       // 满 16 岁仍未毕业：退学，转为普通成年劳力（educated 保持 false）。
-      if(!schoolIsChild(v)){
-        v.enrolled=false;v.study=0;p2.schoolStats.dropout++;
+      if(!peopleIsMinor(v)||peopleIsEducated(v)){
+        v.enrolled=false;v.study=0;peopleStats.dropout++;
       }else if(!hasActiveSchool){
         v.enrolled=false;v.study=0;
       }
@@ -230,6 +227,8 @@ p2.onStep(function schoolAgeStep(dt){
 });
 
 // ---- 存档镜像：resources.schoolState（save 整对象序列化；load 后按下标回填）----
+let _peopleRestoreHadSchoolState=false;
+function peopleRestoreHadSchoolState(){return _peopleRestoreHadSchoolState;}
 function schoolSyncState(){
   if(!peopleEnabled())return; // 默认关闭/已关闭时不写镜像，保证默认存档无新字段
   if(typeof resources==='undefined'||!resources)return;
@@ -242,7 +241,8 @@ function schoolSyncState(){
 }
 function schoolRestoreState(){
   const st=resources&&resources.schoolState;
-  if(st&&Array.isArray(st.ages)){
+  _peopleRestoreHadSchoolState=!!(st&&Array.isArray(st.ages));
+  if(_peopleRestoreHadSchoolState){
     villagers.forEach((v,i)=>{
       if(Number.isFinite(st.ages[i]))v.age=st.ages[i];
       v.educated=!!st.educated?.[i];
@@ -257,9 +257,8 @@ function schoolRestoreState(){
   }
 }
 
-// ---- 工具倍率/损耗/岗位分母包装（仅启用时安装，关闭时完全还原）----
-let _schoolYieldBase=null,_schoolAfterBase=null,_schoolToolPostsBase=null;
-let _schoolToolsPostsApi=null,_schoolHooksInstalled=false;
+// ---- 教育产量倍率包装（仅启用时安装；工具岗位/磨损排除由 12-p2-tools 共享名单负责）----
+let _schoolYieldBase=null,_schoolHooksInstalled=false;
 function schoolInstallHooks(){
   if(_schoolHooksInstalled)return;
   _schoolHooksInstalled=true;
@@ -270,38 +269,13 @@ function schoolInstallHooks(){
     if(peopleEnabled()&&v&&v.educated)return m*SCHOOL_EDUCATED_MULT;
     return m;
   };
-  _schoolAfterBase=p2.afterCycle;
-  p2.afterCycle=function(v,b){
-    if(b&&b.type==='school')return; // 教师授课不消耗工具
-    return _schoolAfterBase(v,b);
-  };
-  if(typeof p2ToolPosts==='function'){
-    _schoolToolPostsBase=p2ToolPosts;
-    p2ToolPosts=function(){
-      let n=_schoolToolPostsBase();
-      for(const b of buildings){
-        if(b&&b.type==='school'&&b.progress>=1&&b.active!==false){
-          const cap=Math.min(maxJobs(b)??0,b.staffLimit??buildingDefs.school.jobs??0);
-          n-=cap;
-        }
-      }
-      return Math.max(0,n);
-    };
-    if(p2.tools&&typeof p2.tools.posts==='function'){
-      _schoolToolsPostsApi=p2.tools.posts;
-      p2.tools.posts=function(){return p2ToolPosts();};
-    }
-  }
 }
 function schoolUninstallHooks(){
   if(!_schoolHooksInstalled)return;
   _schoolHooksInstalled=false;
   schoolUninstallSpawnWrap();
   if(_schoolYieldBase)p2.yieldMult=_schoolYieldBase;
-  if(_schoolAfterBase)p2.afterCycle=_schoolAfterBase;
-  if(_schoolToolPostsBase&&typeof p2ToolPosts==='function')p2ToolPosts=_schoolToolPostsBase;
-  if(_schoolToolsPostsApi&&p2.tools)p2.tools.posts=_schoolToolsPostsApi;
-  _schoolYieldBase=_schoolAfterBase=_schoolToolPostsBase=_schoolToolsPostsApi=null;
+  _schoolYieldBase=null;
 }
 
 // ---- UI 注册（仅启用时；关闭时建造页/生产管理/总览/建造条均无学校）----
@@ -314,7 +288,7 @@ function schoolRegisterUI(){
   p2.pages.productionDesc.school='学校：教师每周期招收或培养一名儿童，累计约 24 秒毕业；毕业工人产量 ×1.2（与工具倍率叠乘）。';
   if(!p2.pages.overviewLines.some(fn=>fn.__schoolLine)){
     const line=function schoolOverviewLine(){
-      const kids=villagers.filter(v=>schoolIsChild(v)).length;
+      const kids=villagers.filter(v=>peopleEnabled()&&peopleIsMinor(v)&&!peopleIsEducated(v)).length;
       const enrolled=villagers.filter(v=>v.enrolled).length;
       const grad=villagers.filter(v=>v.educated).length;
       return `学校（实验）· 在校 ${enrolled} / 学龄儿童 ${kids} / 已毕业 ${grad}（受教育产量 ×1.2）`;
@@ -343,35 +317,37 @@ function schoolUnregisterUI(){
   p2.pages.overviewLines=p2.pages.overviewLines.filter(fn=>!fn.__schoolLine);
 }
 
-// ---- 统一「人」实验开关（R5）----
-// 唯一运行时状态：_peopleRuntimeOn + resources.peopleExperiment（旧键仅作镜像/迁移）。
-// 开启时学校与家庭两套机制同时可用（家庭无民居时自然空转）；关闭时全部还原。
+// ---- 统一「人」实验开关（R5 合流，R6 收敛旧 API/旧键）----
+// 唯一运行时状态：_peopleRuntimeOn + resources.peopleExperiment。
+// 开启时学校与家庭同时可用（家庭无民居时自然空转）；关闭时全部还原。
 function peopleEnable(opts={}){
-  if(peopleEnabled())return true;
+  const wasOn=_peopleRuntimeOn;
   _peopleRuntimeOn=true;
   if(typeof resources!=='undefined'&&resources){
     resources.peopleExperiment=true;
-    // 兼容旧脚本/旧测试：两个旧资源键同步为 true（它们不再是独立开关）。
-    resources.schoolExperiment=true;
-    resources.familyExperiment=true;
+    // 旧 schoolExperiment/familyExperiment 只读不写：读档窗口残留时顺手清掉，避免三份状态并存。
+    delete resources.schoolExperiment;
+    delete resources.familyExperiment;
   }
-  schoolInstallHooks();
-  schoolRegisterUI();
-  // 家庭侧的运行时接线（profile 初始化、宿舍建造按钮）；22 号文件加载后才有定义。
-  if(typeof familyRuntimeEnable==='function'){
-    try{familyRuntimeEnable();}catch(e){if(typeof console!=='undefined')console.error('[people] family enable failed:',e);}
+  if(!wasOn){
+    schoolInstallHooks();
+    schoolRegisterUI();
+    // 家庭侧的运行时接线（profile 初始化、宿舍建造按钮）；22 号文件加载后才有定义。
+    if(typeof familyRuntimeEnable==='function'){
+      try{familyRuntimeEnable();}catch(e){if(typeof console!=='undefined')console.error('[people] family enable failed:',e);}
+    }
+    if(!opts.fromLoad){
+      schoolBackfill(); // 运行时开启：为已存在居民补成年年龄
+    }
   }
-  if(!opts.fromLoad){
-    schoolBackfill(); // 运行时开启：为已存在居民补成年年龄
-  }
-  schoolSyncState();
+  // 读档窗口由调用方在 schoolRestoreState() 之后同步，避免用空村民镜像覆盖旧 schoolState。
+  if(!opts.fromLoad)schoolSyncState();
   return true;
 }
 function peopleDisable(){
   _peopleRuntimeOn=false;
   if(typeof resources!=='undefined'&&resources){
-    // 关闭即删除三个开关键；schoolState/familyState 作为惰性存档数据保留，
-    // 再次开启或读旧档时可恢复（与 R4 行为一致）。
+    // 关闭即删除开关；schoolState/familyState 作为惰性存档数据保留，再次开启可恢复。
     delete resources.peopleExperiment;
     delete resources.schoolExperiment;
     delete resources.familyExperiment;
@@ -385,24 +361,23 @@ function peopleSetEnabled(on){
   if(on===false)return peopleDisable();
   return peopleEnabled();
 }
-// 旧学校 API：保留为别名（继续可用，语义=统一 people 开关）。
-function schoolEnable(opts={}){return peopleEnable(opts);}
-function schoolDisable(){return peopleDisable();}
 
 p2.people={
   get enabled(){return peopleEnabled();},
   enable:peopleEnable,
   setEnabled:peopleSetEnabled,
   disable:peopleDisable,
-  isChild:peopleIsChild,
   isMinor:peopleIsMinor,
   isAdult:peopleIsAdult,
+  isEducated:peopleIsEducated,
+  canWork:peopleCanWork,
   ageYears:peopleAgeYears,
   ageStage:peopleAgeStage,
   initAge:peopleInitAge,
   syncStage:peopleSyncStage,
   sync:schoolSyncState,
   initialAgeYears:peopleInitialAgeYears,
+  stats:peopleStats,
   constants:{
     AGE_YEARS:PEOPLE_AGE_YEARS,
     YEAR_SECONDS:PEOPLE_YEAR_SECONDS,
@@ -411,42 +386,27 @@ p2.people={
     EDUCATED_MULT:SCHOOL_EDUCATED_MULT,
   },
 };
-// 任务指定的等价单入口（顶层函数式 API）。
+// 规范顶层入口（旧 p2.school*/p2.family* 别名已退休；旧存档仍在 onLoad 读取迁移）。
 p2.peopleEnabled=peopleEnabled;
 p2.peopleEnable=peopleEnable;
 p2.peopleSetEnabled=peopleSetEnabled;
 p2.peopleDisable=peopleDisable;
 p2.peopleSync=schoolSyncState;
-p2.peopleIsChild=peopleIsChild;
-// 旧 p2.schoolExperiment 改为只读/可写别名（setter 走统一开关），避免两份状态。
-Object.defineProperty(p2,'schoolExperiment',{
-  configurable:true,enumerable:true,
-  get(){return peopleEnabled();},
-  set(v){peopleSetEnabled(v===true);},
-});
-p2.schoolEnable=schoolEnable;
-p2.schoolDisable=schoolDisable;
-p2.schoolSync=schoolSyncState;
-p2.schoolBackfill=schoolBackfill;
-p2.schoolInitAge=schoolInitAge;
-p2.schoolAgeYears=schoolAgeYears;
-p2.schoolIsChild=peopleIsChild;
-p2.schoolConstants={
-  AGE_YEARS:SCHOOL_AGE_YEARS,
-  YEAR_SECONDS:SCHOOL_YEAR_SECONDS,
-  STUDY_SECONDS:SCHOOL_STUDY_SECONDS,
-  EDUCATED_MULT:SCHOOL_EDUCATED_MULT,
-  // R5：初始与迁入同一套成年公式；保留旧键名但值为函数生成的确定性表。
-  get INITIAL_AGES_YEARS(){return Array.from({length:5},(_,i)=>peopleInitialAgeYears(i));},
-};
+p2.peopleIsMinor=peopleIsMinor;
+p2.peopleIsAdult=peopleIsAdult;
+p2.peopleIsEducated=peopleIsEducated;
+p2.peopleCanWork=peopleCanWork;
 
 // ---- 读档迁移：旧 school/family 键 → people；回填年龄镜像。
 // 家庭儿童年龄的二次修正（旧 family 档无 age）在 22-family.js familyRestore 内完成。
 p2.onLoad(function peopleAfterLoad(){
+  const hasPeople=resources&&resources.peopleExperiment===true;
   const legacySchool=resources&&resources.schoolExperiment===true;
   const legacyFamily=resources&&resources.familyExperiment===true;
-  if(resources&&(resources.peopleExperiment===true||legacySchool||legacyFamily)){
-    if(resources.peopleExperiment!==true)resources.peopleExperiment=true; // 迁移标记
+  if(resources&&(hasPeople||legacySchool||legacyFamily)){
+    resources.peopleExperiment=true;
+    delete resources.schoolExperiment;
+    delete resources.familyExperiment;
     peopleEnable({fromLoad:true});
     schoolRestoreState();
     schoolSyncState();

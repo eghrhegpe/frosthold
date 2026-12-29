@@ -126,16 +126,16 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
 // 1. 默认关闭：无开关字段、无家庭状态、旧人口增长路径仍工作。
 {
   const s = boot();
-  check('R4.0 默认 p2.familyExperiment=false', s.p2.familyExperiment === false);
-  check('R4.0 默认 resources.familyExperiment 不写入', s.resources.familyExperiment === undefined);
+  check('R4.0 默认 p2.people.enabled=false', s.p2.people.enabled === false);
+  check('R4.0 默认 resources.people/school/familyExperiment 均不写入', s.resources.peopleExperiment === undefined && s.resources.schoolExperiment === undefined && s.resources.familyExperiment === undefined);
   check('R4.0 默认 familyState 懒创建为 null', s.p2.family.state() === null);
   check('R4.0 默认 popCap=5', s.popCap() === 5);
 
   s.save();
   const raw = JSON.parse(s.savedRaw);
-  check('R4.0 默认存档不新增 familyExperiment/familyState',
-    raw.resources.familyExperiment === undefined && raw.resources.familyState === undefined,
-    { familyExperiment: raw.resources.familyExperiment, familyState: raw.resources.familyState });
+  check('R4.0 默认存档不新增 people/family 开关与 familyState',
+    raw.resources.peopleExperiment === undefined && raw.resources.schoolExperiment === undefined && raw.resources.familyExperiment === undefined && raw.resources.familyState === undefined,
+    { peopleExperiment: raw.resources.peopleExperiment, familyState: raw.resources.familyState });
 
   sustain(s);
   const house = s.placeComplete('house');
@@ -151,7 +151,7 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
 // 2. 开启后：成年男女配对、一户一民居、约 20s 生子、满员后不继续刷人。
 {
   const s = boot();
-  s.p2.familyExperiment = true;
+  s.p2.peopleEnable();
   sustain(s);
   s.p2.family.ensureInitialized();
   check('R4.1 初始 5 人均为成年且男女交替确定',
@@ -215,7 +215,7 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
 // 3. 食物/健康门与显式关闭。
 {
   const s = boot();
-  s.p2.familyExperiment = true;
+  s.p2.peopleEnable();
   s.placeComplete('house');
   s.resources.food = 19;
   s.resources.health = 100;
@@ -229,17 +229,17 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
   check('R4.4 条件恢复后开始配对计时', s.p2.family.families().length === 1 &&
     s.p2.family.families()[0].formTimer > 0, s.p2.family.families()[0]);
 
-  s.p2.familyExperiment = false;
+  s.p2.peopleDisable();
   const pop = s.villagers.length;
   s.fast(10);
   check('R4.5 运行中关闭开关后家庭 tick 立即停止，人口不增加',
-    s.p2.familyExperiment === false && s.villagers.length === pop);
+    s.p2.people.enabled === false && s.resources.peopleExperiment === undefined && s.villagers.length === pop);
 }
 
 // 4. 宿舍：可住两户、低幸福目标、工作间隔增加、不能生育；有民居后可迁出。
 {
   const s = boot();
-  s.p2.familyExperiment = true;
+  s.p2.peopleEnable();
   sustain(s);
   const dorm = s.placeComplete('dorm');
   check('R4.6 宿舍建筑已注册并可完工', !!dorm && dorm.type === 'dorm' && dorm.occupants === 0);
@@ -288,7 +288,7 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
 // 5. 存档/读档：开关、家庭索引、儿童、床位和计时器一致。
 {
   const s = boot();
-  s.p2.familyExperiment = true;
+  s.p2.peopleEnable();
   sustain(s);
   const house = s.placeComplete('house');
   s.fast(21);
@@ -301,8 +301,8 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
   s.save();
   const rawText = s.savedRaw;
   const raw = JSON.parse(rawText);
-  check('R4.10 存档包含 familyExperiment=true 与 familyState',
-    raw.resources.familyExperiment === true &&
+  check('R4.10 存档包含 peopleExperiment=true 与 familyState（旧键不写入）',
+    raw.resources.peopleExperiment === true && raw.resources.schoolExperiment === undefined && raw.resources.familyExperiment === undefined &&
     Array.isArray(raw.resources.familyState.families) &&
     Array.isArray(raw.resources.familyState.profiles));
 
@@ -311,8 +311,8 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
   s2.load();
   const loadedFamilies = s2.p2.family.families();
   const loadedHouse = s2.buildings.find(b => b.type === 'house' && b.progress === 1);
-  check('R4.11 读档后开关保持开启、人口/民居床位一致',
-    s2.p2.familyExperiment === true &&
+  check('R4.11 读档后开关保持开启、旧键已清理、人口/民居床位一致',
+    s2.p2.people.enabled === true && s2.resources.peopleExperiment === true && s2.resources.schoolExperiment === undefined && s2.resources.familyExperiment === undefined &&
     s2.villagers.length === 6 &&
     loadedHouse.occupants === 3 &&
     loadedFamilies.length === 1,
@@ -340,7 +340,7 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
 // 6. 旧 R3 床位口径在开关开启时仍可复算（实验户均 3 人，与 HOUSE_BEDS=3 一致）。
 {
   const s = boot();
-  s.p2.familyExperiment = true;
+  s.p2.peopleEnable();
   sustain(s);
   const h1 = s.placeComplete('house');
   const h2 = s.placeComplete('house');

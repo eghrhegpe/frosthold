@@ -1,8 +1,7 @@
 // ===== 家庭/生育模块（R4 原型，R5 起并入统一「人」实验）=====
-// R5 起开关不再独立：familyEnabled() 委托 p2.people.enabled（21-school.js）。
-// 默认完全关闭时，所有包装函数都转调原始实现，不推进家庭计时器、不改变
-// popCap/床位/幸福/工作间隔，也不消费 rnd()。旧 resources.familyExperiment 仅作
-// 兼容镜像与旧档迁移键；p2.familySetEnabled/p2.family.setEnabled 走统一入口。
+// 开关委托 p2.people.enabled（21-school.js）；R6 起旧 familyExperiment/familySetEnabled
+// 别名已退休，旧档键只在读档迁移时读取并删除。默认完全关闭时，所有包装函数都转调
+// 原始实现，不推进家庭计时器、不改变 popCap/床位/幸福/工作间隔，也不消费 rnd()。
 //
 // 口径（详见 _analysis/r4-family.md）：
 //   * 民居是“一户”：2 名成年成员 + 最多 1 名儿童，共 3 人；儿童在实验中不进入生产岗位。
@@ -26,16 +25,13 @@ const FAMILY_DORM_CAP = 4;
 const FAMILY_DORM_HAPPINESS_PER_FAMILY = 12;
 const FAMILY_DORM_HAPPINESS_CAP = 24;
 const FAMILY_DORM_WORK_EXTRA = 1;
-const FAMILY_CHILD_READY_SECONDS = 120;
 
 let familySpawnContext = null;
 let familyLoading = false;
 
-// R5：家庭开关不再独立存在。唯一启用状态是 people（21-school.js），
-// resources.familyExperiment 仅作为旧档/旧测试的兼容镜像与迁移键。
+// 唯一启用状态是 people（21-school.js）；这里不再有第二份开关。
 function familyEnabled() {
-  return typeof peopleEnabled === 'function' ? peopleEnabled()
-    : (resources && resources.familyExperiment === true);
+  return typeof peopleEnabled === 'function' ? peopleEnabled() : false;
 }
 function familyCreateState() {
   return { version: 1, nextFamilyId: 1, profiles: [], families: [] };
@@ -266,7 +262,7 @@ function familyBirth(family, house) {
   child.familyId = family.id;
   child.childOf = family.id;
   child.spouseIndex = null;
-  // R5：出生不再额外设 120s 安置延迟——能否上岗统一由 peopleIsChild（年龄/毕业）门控，
+  // 出生不再额外设 120s 安置延迟——能否上岗统一由 peopleCanWork（年龄/毕业）门控，
   // 否则提前毕业的孩子仍会被 readyWorker 挡住。FAMILY_CHILD_READY_SECONDS 保留为兼容导出。
   child.readyAt = gameTime;
   const p = familyProfileOf(child);
@@ -406,6 +402,10 @@ function familyChildBirthAge(index, st) {
 function familyRestore() {
   if (!familyEnabled()) return;
   const st = familyEnsureProfiles();
+  // 迁移例外范围：仅当旧存档没有 schoolState（年龄快照）时，才用 family.birthAt
+  // 纠正被“成年兜底”填出的年龄；有真实 age 快照时年龄仍为唯一真源，不被 profile 覆盖。
+  const hadSchoolSnapshot = typeof peopleRestoreHadSchoolState === 'function'
+    ? peopleRestoreHadSchoolState() : true;
   if (!Array.isArray(st.families)) st.families = [];
   villagers.forEach((v, i) => {
     const p = st.profiles[i] || {};
@@ -415,7 +415,7 @@ function familyRestore() {
       profile.sex = p.sex;
     }
     // 年龄迁移：age 为真源。缺失时旧 child profile 按出生时间回填；
-    // 若 21 号学校回填已把无 schoolState 的旧儿童补成成年年龄，也在此修正。
+    // 仅无 schoolState 的旧家庭档才修正被成年兜底填出的年龄（见 hadSchoolSnapshot）。
     const legacyChild = p.ageStage === 'child';
     if (!Number.isFinite(v.age)) {
       if (legacyChild) {
@@ -424,7 +424,7 @@ function familyRestore() {
       } else if (typeof peopleInitAge === 'function') {
         peopleInitAge(v, i);
       }
-    } else if (legacyChild && Number.isFinite(v.age) &&
+    } else if (!hadSchoolSnapshot && legacyChild && Number.isFinite(v.age) &&
                (typeof PEOPLE_AGE_SECONDS !== 'undefined') && v.age >= PEOPLE_AGE_SECONDS) {
       v.age = familyChildBirthAge(i, st);
     }
@@ -515,38 +515,14 @@ function familyEnsureBuildButton() {
   else if (bar.appendChild) bar.appendChild(btn);
   if (btn.addEventListener) btn.addEventListener('click', () => setMode('dorm'));
 }
-// R5：家庭运行时接线（由统一 peopleEnable 调用，也保留给旧 familySetEnabled）。
+// 家庭运行时接线（由统一 peopleEnable 调用）。
 function familyRuntimeEnable() {
   familyEnsureProfiles();
   familyEnsureBuildButton();
 }
-function familySetEnabled(on) {
-  if (on === true) {
-    // 统一开关：开启 people（学校机制随之可用），并完成家庭侧初始化。
-    if (typeof peopleEnable === 'function') peopleEnable();
-    else {
-      resources.familyExperiment = true;
-      familyRuntimeEnable();
-    }
-  } else {
-    // 单一开关：关闭家庭即关闭整个 people 实验（旧 schoolEnable 别名同理）。
-    if (typeof peopleDisable === 'function') peopleDisable();
-    else resources.familyExperiment = false;
-  }
-  return familyEnabled();
-}
-
-// 显式开关：p2.familyExperiment / resources.familyExperiment 为兼容别名；
-// 规范入口是 p2.people.enable()/setEnabled()。也支持 ?family=1 仅在新开局时打开。
-Object.defineProperty(p2, 'familyExperiment', {
-  configurable: true,
-  enumerable: true,
-  get() { return familyEnabled(); },
-  set(value) { familySetEnabled(value); },
-});
+// 开关只走 p2.peopleEnable()/p2.peopleSetEnabled()；?family=1 是开局快捷方式。
 try {
-  if (typeof location !== 'undefined' && /[?&]family=1(?:&|$)/.test(location.search || '')) {
-    resources.familyExperiment = true;
+  if (typeof location !== 'undefined' && /[?&](?:family|people)=1(?:&|$)/.test(location.search || '')) {
     if (typeof peopleEnable === 'function') peopleEnable();
   }
 } catch (err) { /* 无 location 的 Node 桩忽略 */ }
@@ -658,7 +634,7 @@ spawnVillager = function familySpawnVillager() {
     p.familyId = v.familyId;
     p.childOf = v.childOf;
     p.spouseIndex = null;
-    v.readyAt = gameTime; // R5：岗位门控统一为年龄/毕业（peopleIsChild），不再用 120s 延迟
+    v.readyAt = gameTime; // 岗位门控统一为 peopleCanWork（年龄/毕业），不再用 120s 延迟
     if (ctx.houseKey) {
       const house = familyBuildingAtKey(ctx.houseKey);
       releaseHome(v);
@@ -684,9 +660,6 @@ removeLastVillager = function familyRemoveLastVillager() {
 p2.familyGrowthTick = familyGrowthTick;
 p2.familySerialize = familySerialize;
 p2.familyRestore = familyRestore;
-p2.familySetEnabled = familySetEnabled; // R5：顶层兼容别名（规范入口 p2.peopleSetEnabled）
-p2.familyEnable = function () { return familySetEnabled(true); };
-p2.familyDisable = function () { return familySetEnabled(false); };
 p2.familyLoadBegin = function () { familyLoading = true; };
 p2.familyLoadEnd = function () { familyLoading = false; };
 p2.family = {
@@ -702,10 +675,8 @@ p2.family = {
     dormHappinessPerFamily: FAMILY_DORM_HAPPINESS_PER_FAMILY,
     dormHappinessCap: FAMILY_DORM_HAPPINESS_CAP,
     dormWorkExtra: FAMILY_DORM_WORK_EXTRA,
-    childReadySeconds: FAMILY_CHILD_READY_SECONDS,
   },
   enabled: familyEnabled,
-  setEnabled: familySetEnabled,
   ensureInitialized: familyEnsureProfiles,
   serialize: familySerialize,
   restore: familyRestore,

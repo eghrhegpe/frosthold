@@ -3,7 +3,7 @@
 // 复用 core.mjs 的 vm 惰性 DOM/THREE 桩，执行构建产物里的真实模块。
 // 覆盖：
 //   1) 默认关闭：无 people/旧实验键、无 age/ageStage、儿童谓词恒 false；
-//   2) 兼容别名：p2.schoolEnable() / p2.familySetEnabled(true) 都落到同一 people 状态；
+//   2) 旧运行性别名（school*/family*）已退休；旧档键只读迁移并清理；
 //   3) 组合闭环：成年配对→生子(age=0)→孩子入学→毕业 educated→产量 ×1.2，
 //      同时家庭住房（一户 3 人）与宿舍（两户/幸福惩罚/工作间隔）成立；
 //   4) 存档迁移：旧 R4 school-only / family-only 键迁移为 people，旧家庭儿童补 age；
@@ -132,8 +132,10 @@ const keyOf = b => `${b.x},${b.z}`;
   const s = boot();
   check('R5.1a p2.people.enabled/peopleEnabled 默认 false',
     s.p2.people.enabled === false && s.p2.peopleEnabled() === false);
-  check('R5.1b 旧开关默认 false',
-    s.p2.schoolExperiment === false && s.p2.familyExperiment === false);
+  check('R5.1b 旧运行性别名/旧开关已退休',
+    s.p2.schoolEnable === undefined && s.p2.schoolDisable === undefined &&
+    s.p2.schoolExperiment === undefined && s.p2.familyExperiment === undefined &&
+    s.p2.familySetEnabled === undefined && s.p2.peopleIsChild === undefined);
   check('R5.1c 关闭时无 age/ageStage/educated 字段',
     s.villagers.every(v => v.age === undefined && v.ageStage === undefined && v.educated === undefined));
   s.save();
@@ -145,31 +147,47 @@ const keyOf = b => `${b.x},${b.z}`;
     raw.resources.schoolState === undefined &&
     raw.resources.familyState === undefined,
     Object.keys(raw.resources).filter(k => /experiment|State/.test(k)));
-  // 即使手工赋龄，关闭时儿童谓词仍为 false（岗位门控不生效）。
+  // 年龄/劳动资格分开：手工赋龄 5 岁时 isMinor=true，但实验关闭时 canWork 仍为 true。
   s.villagers[0].age = 5 * 360;
-  check('R5.1e 关闭时 peopleIsChild 恒 false', s.p2.peopleIsChild(s.villagers[0]) === false);
+  check('R5.1e 关闭时：isMinor 仍看年龄，canWork 不拦人',
+    s.p2.peopleIsMinor(s.villagers[0]) === true &&
+    s.p2.peopleIsAdult(s.villagers[0]) === false &&
+    s.p2.peopleCanWork(s.villagers[0]) === true);
 }
 
-// ============ 2) 旧别名落到同一状态 ============
+// ============ 2) 单一规范入口 + 独立谓词 ============
 {
   const s = boot();
-  s.p2.schoolEnable();
-  check('R5.2a schoolEnable → people 开启且三个资源键同步',
+  s.p2.peopleEnable();
+  check('R5.2a peopleEnable → 只写 resources.peopleExperiment，不写旧镜像键',
     s.p2.peopleEnabled() === true && s.p2.people.enabled === true &&
     s.resources.peopleExperiment === true &&
-    s.resources.schoolExperiment === true && s.resources.familyExperiment === true);
+    s.resources.schoolExperiment === undefined && s.resources.familyExperiment === undefined);
   check('R5.2b 统一初始成年年龄（22..26），无儿童',
     s.villagers.every((v, i) => approx(s.p2.people.ageYears(v), 22 + i, 1e-6)) &&
-    s.p2.people.isChild(s.villagers[0]) === false);
+    s.p2.people.isMinor(s.villagers[0]) === false &&
+    s.p2.people.isAdult(s.villagers[0]) === true);
+
+  // 年龄 / 劳动资格 / 教育三个谓词互不代替。
+  const probe = s.villagers[1];
+  probe.age = 10 * 360; probe.educated = false;
+  const minorUneducated = s.p2.people.isMinor(probe) && !s.p2.people.isAdult(probe) &&
+    !s.p2.people.isEducated(probe) && !s.p2.people.canWork(probe);
+  probe.educated = true;
+  const minorEducated = s.p2.people.isMinor(probe) && !s.p2.people.isAdult(probe) &&
+    s.p2.people.isEducated(probe) && s.p2.people.canWork(probe);
+  check('R5.2c 未成年未毕业不能上岗；未成年毕业可上岗且仍非成年',
+    minorUneducated && minorEducated, { minorUneducated, minorEducated });
 
   const s2 = boot();
-  s2.p2.familySetEnabled(true);
-  check('R5.2c familySetEnabled(true) → 同一 people 状态',
+  s2.p2.peopleSetEnabled(true);
+  check('R5.2d peopleSetEnabled(true) → 同一 people 状态且不写旧键',
     s2.p2.peopleEnabled() === true && s2.resources.peopleExperiment === true &&
-    s2.resources.familyExperiment === true);
-  check('R5.2d 家庭开启后初始 5 人均成年、男女确定',
+    s2.resources.familyExperiment === undefined && s2.resources.schoolExperiment === undefined);
+  check('R5.2e 开启后初始 5 人均成年、可工作、男女确定',
     s2.villagers.length === 5 &&
-    s2.villagers.every(v => v.ageStage === 'adult' && (v.sex === 'M' || v.sex === 'F')));
+    s2.villagers.every(v => v.ageStage === 'adult' && s2.p2.peopleCanWork(v) &&
+      s2.p2.peopleIsAdult(v) && (v.sex === 'M' || v.sex === 'F')));
 }
 
 // ============ 3) 组合闭环：生育→年龄→入学→毕业→产量 + 住房/宿舍 ============
@@ -192,8 +210,10 @@ const keyOf = b => `${b.x},${b.z}`;
     Number.isFinite(child.age) && child.age < 1 &&
     child.ageStage === 'child' && child.childOf === f.id,
     { age: child.age, stage: child.ageStage });
-  check('R5.3c2 出生不再叠加 120s 安置延迟（岗位由儿童谓词统一拦截）',
-    child.readyAt <= s.gameTime, { readyAt: child.readyAt, t: s.gameTime });
+  check('R5.3c2 出生不再叠加 120s 安置延迟（岗位由 peopleCanWork 拦截）',
+    child.readyAt <= s.gameTime && !s.p2.peopleCanWork(child) &&
+    s.p2.peopleIsMinor(child) && !s.p2.peopleIsEducated(child),
+    { readyAt: child.readyAt, t: s.gameTime });
   check('R5.3d 家庭住房 occupants=3', house.occupants === 3);
 
   // 年龄随模拟推进。
@@ -208,13 +228,17 @@ const keyOf = b => `${b.x},${b.z}`;
   s.seedBuild('school', spot[0], spot[1]);
   const school = s.buildings.at(-1);
   check('R5.3g 学校完工且 1 岗位', school.progress === 1 && s.p2.jobs.school.canAssign(school, s.villagers[0]) === true);
-  const teacher = s.villagers.find(v => !s.p2.peopleIsChild(v));
+  const teacher = s.villagers.find(v => s.p2.peopleCanWork(v) && s.p2.peopleIsAdult(v));
   s.forceWork(school, teacher);
   s.resources.tools = 999;
   s.fast(30);
   check('R5.3h 孩子入学并毕业（educated=true、enrolled 清除）',
     child.educated === true && child.enrolled === false && child.study === 0,
-    { educated: child.educated, enrolled: child.enrolled, study: child.study, stats: s.p2.schoolStats });
+    { educated: child.educated, enrolled: child.enrolled, study: child.study, stats: s.p2.people.stats });
+  check('R5.3h1 毕业后：still minor + educated + canWork（年龄与劳动资格不混用）',
+    s.p2.peopleIsMinor(child) === true && s.p2.peopleIsAdult(child) === false &&
+    s.p2.peopleIsEducated(child) === true && s.p2.peopleCanWork(child) === true,
+    { age: child.age, minor: s.p2.peopleIsMinor(child), educated: child.educated });
   const multEdu = s.p2.yieldMult(child, { type: 'gather' });
   const plain = s.villagers.find(v => v !== child && !v.educated);
   const multPlain = s.p2.yieldMult(plain, { type: 'gather' });
@@ -243,7 +267,7 @@ const keyOf = b => `${b.x},${b.z}`;
 // ============ 4) 存档：旧 R4 键迁移 + 新档一致 ============
 function legacySchoolSave() {
   const s = boot();
-  s.p2.schoolEnable();
+  s.p2.peopleEnable();
   const spot = s.findSpot('school');
   s.seedBuild('school', spot[0], spot[1]);
   s.villagers[2].age = 9 * 360;
@@ -253,9 +277,10 @@ function legacySchoolSave() {
   s.p2.peopleSync();
   s.save();
   const raw = JSON.parse(s.savedRaw);
-  // 模拟 R4 旧档：无 people 统一键、无 family 镜像。
+  // 模拟 R4 旧档：无 people 统一键，只有 schoolExperiment + schoolState。
   delete raw.resources.peopleExperiment;
   delete raw.resources.familyExperiment;
+  raw.resources.schoolExperiment = true;
   return { raw, edu: s.villagers.filter(v => v.educated).length, ages: s.villagers.map(v => v.age) };
 }
 {
@@ -265,9 +290,9 @@ function legacySchoolSave() {
   const s2 = boot();
   s2.savedRaw = JSON.stringify(raw);
   s2.load();
-  check('R5.4b 读旧 school 档迁移为 people 开启',
+  check('R5.4b 读旧 school 档迁移为 people 开启，旧键清理',
     s2.p2.peopleEnabled() === true && s2.resources.peopleExperiment === true &&
-    s2.p2.schoolExperiment === true);
+    s2.resources.schoolExperiment === undefined && s2.resources.familyExperiment === undefined);
   check('R5.4c 年龄/毕业数回填，学校重建',
     s2.villagers.every((v, i) => approx(v.age, ages[i], 0.05)) &&
     s2.villagers.filter(v => v.educated).length === edu &&
@@ -276,7 +301,7 @@ function legacySchoolSave() {
 
 function legacyFamilySave() {
   const s = boot();
-  s.p2.familySetEnabled(true);
+  s.p2.peopleEnable();
   sustain(s);
   const house = s.placeComplete('house');
   s.fast(21);
@@ -286,6 +311,7 @@ function legacyFamilySave() {
   delete raw.resources.peopleExperiment;
   delete raw.resources.schoolExperiment;
   delete raw.resources.schoolState;
+  raw.resources.familyExperiment = true;
   return { raw, houseKey: keyOf(house), pop: s.villagers.length };
 }
 {
@@ -295,8 +321,9 @@ function legacyFamilySave() {
   const s2 = boot();
   s2.savedRaw = JSON.stringify(raw);
   s2.load();
-  check('R5.4e 读旧 family 档迁移为 people 开启、人口/床位一致',
+  check('R5.4e 读旧 family 档迁移为 people 开启、旧键清理、人口/床位一致',
     s2.p2.peopleEnabled() === true && s2.resources.peopleExperiment === true &&
+    s2.resources.familyExperiment === undefined && s2.resources.schoolExperiment === undefined &&
     s2.villagers.length === pop &&
     s2.buildings.find(b => b.type === 'house' && b.progress === 1)?.occupants === 3);
   const f = s2.p2.family.families()[0];
@@ -319,9 +346,9 @@ function legacyFamilySave() {
   s.fast(21);
   s.save();
   const raw = JSON.parse(s.savedRaw);
-  check('R5.4h 新档含 peopleExperiment 与 school/family 状态',
+  check('R5.4h 新档只含 peopleExperiment，无旧镜像键，school/family 状态齐全',
     raw.resources.peopleExperiment === true &&
-    raw.resources.schoolExperiment === true && raw.resources.familyExperiment === true &&
+    raw.resources.schoolExperiment === undefined && raw.resources.familyExperiment === undefined &&
     Array.isArray(raw.resources.schoolState.ages) &&
     Array.isArray(raw.resources.familyState.families));
   const beforeFamilies = JSON.stringify(raw.resources.familyState.families);
@@ -348,20 +375,20 @@ function legacyFamilySave() {
   s.villagers[0].educated = true; s.villagers[0].age = 30 * 360;
   s.resources.tools = 999;
   check('R5.5a 开启时 ×1.2', approx(s.p2.yieldMult(s.villagers[0], { type: 'gather' }), 1.2, 1e-9));
-  s.p2.schoolDisable();
-  check('R5.5b schoolDisable 关闭统一开关并清资源键、产量还原',
-    s.p2.peopleEnabled() === false && s.p2.schoolExperiment === false &&
-    s.p2.familyExperiment === false &&
+  s.p2.peopleDisable();
+  check('R5.5b peopleDisable 关闭统一开关并清资源键、产量还原',
+    s.p2.peopleEnabled() === false &&
     s.resources.peopleExperiment === undefined && s.resources.schoolExperiment === undefined &&
     s.resources.familyExperiment === undefined &&
     approx(s.p2.yieldMult(s.villagers[0], { type: 'gather' }), 1, 1e-9));
 
   const s2 = boot();
-  s2.p2.familySetEnabled(true);
-  check('R5.5c familySetEnabled(true) 可再开', s2.p2.peopleEnabled() === true);
-  s2.p2.familySetEnabled(false);
-  check('R5.5d familySetEnabled(false) 关闭统一开关',
-    s2.p2.peopleEnabled() === false && s2.p2.familyExperiment === false);
+  s2.p2.peopleEnable();
+  check('R5.5c peopleEnable 可再次开启', s2.p2.peopleEnabled() === true && s2.resources.peopleExperiment === true);
+  s2.p2.peopleDisable();
+  check('R5.5d peopleDisable 再关闭，无旧键残留',
+    s2.p2.peopleEnabled() === false && s2.resources.peopleExperiment === undefined &&
+    s2.resources.schoolExperiment === undefined && s2.resources.familyExperiment === undefined);
 
   const s3 = boot();
   s3.p2.peopleSetEnabled(true);

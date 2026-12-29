@@ -18,7 +18,7 @@
 //
 // 缓解：预警期内（80s<=seasonTime<86s）可花木材「覆盖保温」，每畦 FROST_COVER_WOOD_PER_BED
 // 木材；覆盖的作物霜害时跳过，且收获不减产。点击委托在本文件注册（data-frost-action），
-// 总览横幅由 19-almanac.js 通过 p2.frostWarningText / p2.frostBannerActions 两个钩子渲染，
+// 总览横幅由 19-almanac.js 通过 p2.frost.warningText / p2.frost.bannerActions 两个钩子渲染，
 // 不新增 .statCard。
 //
 // 存档：resources.frostExperiment / resources.frost 随 resources 整体入档；b.frostLoss 是
@@ -146,7 +146,7 @@ p2.yieldMult=function(v,b){
 };
 
 // ── 总览横幅钩子（19-almanac.js 在预警文案处调用；关闭时返回 null/''，原文案逐字保留）──
-p2.frostWarningText=function(){
+function frostWarningText(){
   if(!frostEnabled() || seasonIndex!==2) return null;
   if(!frostHasHit()) return null;
   const last=resources.frost && resources.frost.lastHit;
@@ -157,8 +157,8 @@ p2.frostWarningText=function(){
     return `早霜已降临 · ${damaged} 畦未收作物减产 ${pct}%，尽快抢收；已覆盖的 ${covered} 畦不受影响。`;
   }
   return `早霜已降临 · 已覆盖的 ${covered} 畦作物安然无恙。`;
-};
-p2.frostBannerActions=function(){
+}
+function frostBannerActions(){
   if(!frostEnabled() || seasonIndex!==2) return '';
   if(frostHasHit()) return '';
   const beds=frostCoverableBeds();
@@ -173,7 +173,7 @@ p2.frostBannerActions=function(){
       <button type="button" data-frost-action="cover"${can?'':' disabled'}>覆盖保温（${beds.length} 畦 · 耗 ${cost} 木）</button>
     </div>
     <small style="display:block;margin-top:4px">降霜前覆盖可避免减产；每畦耗 ${FROST_CONFIG.coverWoodPerBed} 木材，霜后不可再覆盖。</small>`;
-};
+}
 
 // 点击委托：与 19-almanac 的 data-almanac-action 监听并存（不 stopPropagation）。
 if(typeof document!=='undefined' && document.addEventListener){
@@ -186,10 +186,6 @@ if(typeof document!=='undefined' && document.addEventListener){
     }
   });
 }
-
-// 50-world-step.js 季节循环的门控入口（默认不存在/返回 false 时零行为变化）。
-p2.frostEnable=frostEnabled;
-p2.frostCheck=frostCheck;
 
 // ── 账本类型（经 r4 的 registerLedgerType 扩展目录，不改动 17 的静态表）──
 p2.registerLedgerType('frost_damage',{
@@ -223,6 +219,6 @@ p2.frost={
   check:frostCheck,
   applyDamage:frostApplyDamage,
   cover:frostCover,
-  bannerText:p2.frostWarningText,
-  bannerActions:p2.frostBannerActions,
+  warningText:frostWarningText,
+  bannerActions:frostBannerActions,
 };
