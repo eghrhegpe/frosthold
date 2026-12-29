@@ -23,6 +23,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 |---|---|---|
 | `node tests\core.mjs` | Node 核心回归（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、单格耕地连片/水磨/物资守恒、村民实例容量保护、木柴与劈柴场 T8.1/T8.2、采集小屋 T8.3） | 约 11 秒 |
 | `python tests\audit.py frosthold-threejs.html` | 浏览器功能审计 101 项（S1–S19，其中 S19+ 放在 `tests/scenarios/s<N>_*.py` 自动发现；覆盖真实点击 + 截图 + 控制台零报错 + 村民 draw-call 不变量 + 暂停静止/可走格 + 当季提示/农田预计收获/冬季低柴 HUD 与总览提示条回归） | 约 60 秒 |
+| `python tests\test_audit_scenarios.py` | 场景发现纯单测（不启动浏览器）：正常发现、数字撞号、文件名与文件内 `S<N>.` 标签不一致、忽略非场景文件 | 瞬间 |
 | `python tests\check_align.py frosthold-threejs.html` | 建筑网格对齐 23 项（网格中心 vs 占地格质心） | 约 15 秒 |
 | `python tests\profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时 | 约 10 秒 |
 | `node build.mjs --check` | 只检查磁盘上的 html 是否与当前 `src/` 一致（不写盘） | 瞬间 |
@@ -31,6 +32,8 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 日常改模拟先跑第一行；浏览器三件套留到改了表现层或发版前再跑。
 
 浏览器测试会通过 `.git/frosthold-browser.lock` 全机串行（headless SwiftShader 并行会互相拖慢到 30 秒超时）。锁文件记录持有者 PID/tag/目录并每 5 秒续心跳；持有进程退出或被杀后下次自动清理，释放时只删自己的锁。`FROSTHOLD_BROWSER_LOCK_TIMEOUT` 可调排队上限（秒，默认 300），`FROSTHOLD_BROWSER_LOCK=0` 关闭互斥。`tests/audit.py` 一次运行只启动一个 Chromium（每个场景仍是独立 context/localStorage），末尾输出各场景耗时；锁行为回归：`python tests\test_browser_lock.py`。
+
+场景文件 `tests/scenarios/s<N>_<name>.py` 启动时会校验编号唯一、且文件名前缀与文件内 `S<N>.` 检查标签一致；数字撞号或标签不一致直接非零退出并列出问题文件（纯扫描函数 `audit.scan_scenario_files`，单测见 `tests/test_audit_scenarios.py`；无 `S<数字>.` 标签的文件不检查）。`open_game` 对导航瞬态超时最多重试一次，仍失败则照常报错，不会放宽任何断言。
 
 ## 目录结构
 

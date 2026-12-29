@@ -78,16 +78,26 @@ def scenario(pw, url):
           {"low": low, "happyCard": happy_low, "healthCard": health_low, "cards": cards_low})
 
     # ---- S23.3 save + reload preserves health / happiness / lastBreachAt (saved values are a fixed point, so no drift) ----
-    page.evaluate(r"""() => {
+    # 必须同步 nutritionRate：health 每 tick 朝「按 nutritionRate 算出的目标」漂移（4 点/秒），
+    # 而 open_game() 到 gameSpeed=0 之间有约 0.3–0.5s 真实加载窗口。只改 health=56.2 却保留旧
+    # EMA（约 0.75 -> 目标 85）会让读档后的 health 在暂停前漂到 57–58，超出 ±0.2 容差。
+    saved33 = page.evaluate(r"""() => {
       const F = window.__frost;
       F.seasonIndex = 1; F.seasonTime = 0; F.resources.firewood = 30; F.resources.tools = 20;
       F.resources.foodTypes = {grain: 50, vegetable: 0.2, protein: 0, fruit: 0}; F.resources.food = 50.2;
+      // 与 src/15-p2-wellbeing.js p2NutritionCoverage 同一公式：存量 / (人口*0.5)，clamp 0..1。
+      const need = Math.max(1, F.villagers.length) * 0.5;
+      F.resources.nutritionRate = {};
+      for (const k of ['grain','vegetable','protein','fruit'])
+        F.resources.nutritionRate[k] = Math.min(1, (F.resources.foodTypes[k] || 0) / need);
       F.resources.health = 56.2; F.resources.happiness = 65; F.resources.lastBreachAt = 777.5;   // targets: 56.2 (per-capita coverage [1,.08,0,0] -> mean .27) / 65 (summer, tools, breach)
       F.save();
       const raw = JSON.parse(localStorage.getItem('frosthold-three-save'));
       raw.savedAt = Date.now() + 100000;          // away = 0: no offline settlement drift
       localStorage.setItem('frosthold-three-save', JSON.stringify(raw));
+      return {need, rate: F.resources.nutritionRate};
     }""")
+    print("  S23.3 saved nutrition coverage:", saved33)
     page2, errs2, logs2 = open_game(ctx, url)
     page2.evaluate("() => { window.__frost.gameSpeed = 0 }")
     kept = page2.evaluate(r"""() => {
@@ -106,12 +116,27 @@ def scenario(pw, url):
       const F = window.__frost;
       F.seasonIndex = 1; F.seasonTime = 0; F.resources.firewood = 30; F.resources.tools = 20;   // calm state: 85/85 is a fixed point
       F.resources.foodTypes = {grain: 36, vegetable: 30, protein: 20, fruit: 0}; F.resources.food = 86;   // per-capita coverage 3/4 -> health target 85
+      // 同步 EMA：S23.3 把 nutritionRate 写成了低覆盖值，这里必须按新库存重置，
+      // 否则旧 EMA 会让读档后的 health 在加载窗口内偏离 85（与 S23.3 同一时序根因）。
+      const need = Math.max(1, F.villagers.length) * 0.5;
+      F.resources.nutritionRate = {};
+      for (const k of ['grain','vegetable','protein','fruit'])
+        F.resources.nutritionRate[k] = Math.min(1, (F.resources.foodTypes[k] || 0) / need);
       F.resources.health = 85; F.resources.happiness = 85;
       F.save();
-      const raw = JSON.parse(localStorage.getItem('frosthold-three-save'));
+      const SLOT = 'frosthold-three-save';
+      const raw = JSON.parse(localStorage.getItem(SLOT));
       raw.savedAt = Date.now() + 100000;
       delete raw.resources.health; delete raw.resources.happiness; delete raw.resources.lastBreachAt;
-      localStorage.setItem('frosthold-three-save', JSON.stringify(raw));
+      // 本页有 5s 定时存档，且开新页会触发旧页 visibilitychange→save()；若在删字段之后、
+      // 新页读档之前再写一次，删掉的字段会被内存现值覆盖，S23.4 的「缺字段回填」就被时序掩盖。
+      // 播种旧档后拦截本页对该槽位的后续写入；新页是独立 JS realm，不受影响。
+      const nativeSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        if (key === SLOT) return;
+        return nativeSetItem.call(this, key, value);
+      };
+      nativeSetItem.call(localStorage, SLOT, JSON.stringify(raw));
     }""")
     page3, errs3, logs3 = open_game(ctx, url)
     page3.evaluate("() => { window.__frost.gameSpeed = 0 }")

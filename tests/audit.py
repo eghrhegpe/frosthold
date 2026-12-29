@@ -22,7 +22,7 @@ External scenarios (parallel development):
   merged into SCENARIOS, so `python tests/audit.py <html> s19` works unchanged.
 """
 import sys, json, pathlib, math, time, re, importlib.util
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from harness import serve, launch
 # Let scenario files do `from audit import check, open_game, launch, ...` and share
@@ -78,7 +78,13 @@ def open_game(ctx, url):
     errs, logs = [], []
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.on("console", lambda m: logs.append(f"[{m.type}] {m.text}") if m.type in ("error", "warning") else None)
-    page.goto(url, wait_until="load", timeout=60000)
+    try:
+        page.goto(url, wait_until="load", timeout=60000)
+    except PlaywrightTimeoutError:
+        # 机器繁忙/浏览器锁排队后的冷启动偶发导航超时：只重试一次；第二次仍失败则照常抛出，
+        # 由场景崩溃计数，不放宽任何断言。
+        print("WARN open_game 首次 goto 超时，重试一次", flush=True)
+        page.goto(url, wait_until="load", timeout=60000)
     page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
     page.wait_for_timeout(300)
     return page, errs, logs
@@ -811,26 +817,82 @@ SCENARIOS = {
 
 SCENARIO_DIR = pathlib.Path(__file__).resolve().parent / "scenarios"
 _SCENARIO_FILE_RE = re.compile(r"^s(\d+)_.+\.py$")
+# 仅匹配「S<数字>.」形式的检查标签（如 S23.3）；注释里不带点的裸引用（如 "from S23"）不会命中。
+_SCENARIO_LABEL_RE = re.compile(r"S(\d+)\.")
+
+def scan_scenario_files(directory):
+    """Pure filesystem scan of a scenarios directory.
+
+    Returns ``(entries, errors)``:
+      entries: sorted list of ``(number, path)`` for every ``s<N>_*.py`` file;
+      errors:  list of human-readable validation errors (duplicate numeric
+               prefix, filename/internal-label number mismatch, unreadable file).
+
+    Does NOT import or execute scenario modules, so it can be unit-tested
+    without a browser.
+    """
+    directory = pathlib.Path(directory)
+    entries = []
+    if not directory.is_dir():
+        return entries, []
+    for p in sorted(directory.glob("*.py")):
+        m = _SCENARIO_FILE_RE.match(p.name)
+        if m:
+            entries.append((int(m.group(1)), p))
+
+    errors = []
+    by_number = {}
+    for num, path in entries:
+        by_number.setdefault(num, []).append(path)
+    for num in sorted(by_number):
+        files = by_number[num]
+        if len(files) > 1:
+            names = "、".join(p.name for p in sorted(files, key=lambda x: x.name))
+            errors.append(
+                f"场景编号 s{num} 撞号：{names} 都使用文件名前缀 s{num}_；"
+                f"每个编号只能有一个场景文件，请改编号或合并场景。"
+            )
+
+    for num, path in entries:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as e:
+            errors.append(f"无法读取场景文件 {path.name}：{e}")
+            continue
+        label_numbers = sorted({int(n) for n in _SCENARIO_LABEL_RE.findall(text)})
+        mismatches = [n for n in label_numbers if n != num]
+        # 仅当文件确实包含 S<数字>. 标签时才校验编号一致；无标签的工具/占位文件跳过。
+        if label_numbers and mismatches:
+            errors.append(
+                f"{path.name} 文件名前缀是 s{num}_，但文件内 S<编号>. 检查标签出现了 "
+                f"{mismatches}（应为 {num}）；请统一文件名编号与检查标签。"
+            )
+    return entries, errors
+
+def format_discovery_errors(errors, directory):
+    lines = [f"场景发现失败（目录：{directory}），共 {len(errors)} 个问题："]
+    lines.extend(f"  - {e}" for e in errors)
+    lines.append("请先修复以上编号冲突/标签不一致，再运行 audit。")
+    return "\n".join(lines)
 
 def discover_scenarios(directory=SCENARIO_DIR, existing=SCENARIOS):
     """Load tests/scenarios/s<N>_*.py and return {name: scenario_fn}.
 
     A file's scenario name is "s" + its numeric prefix (s19_lowfire.py -> "s19").
-    It must expose a callable scenario(pw, url). Broken files are registered as
-    failing stubs rather than aborting the whole run.
+    Duplicate numeric prefixes and filename/internal-label mismatches are hard
+    errors (SystemExit) at startup instead of silently ignoring a file. A file
+    that fails to import is registered as a failing stub so one broken scenario
+    does not abort the whole run.
     """
+    entries, errors = scan_scenario_files(directory)
+    if errors:
+        raise SystemExit(format_discovery_errors(errors, directory))
+
     found = {}
-    if not directory.is_dir():
-        return found
-    candidates = []
-    for p in directory.glob("*.py"):
-        m = _SCENARIO_FILE_RE.match(p.name)
-        if m:
-            candidates.append((int(m.group(1)), p))
-    for idx, path in sorted(candidates, key=lambda t: (t[0], t[1].name)):
+    for idx, path in entries:
         name = f"s{idx}"
-        if name in found or name in existing:
-            print(f"WARN scenario {name} from {path.name} ignored: name already registered")
+        if name in existing:
+            print(f"WARN scenario {name} from {path.name} ignored: name already registered in built-in SCENARIOS")
             continue
         modname = f"_frost_scenario_{name}_{path.stem}"
         try:
