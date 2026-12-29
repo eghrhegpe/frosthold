@@ -1,7 +1,7 @@
 // ===== P2 2.4：狩猎小屋（hunter）— 森林旁产出 protein + leather，砍光停产 =====
-// 新开局初始值与旧存档回填：resources.leather / deliveries.leather 缺省 0（旧存档由 p2.afterLoad 回填）。
-resources.leather=resources.leather??0;
-deliveries.leather=deliveries.leather??0;
+// 新开局初始值与旧存档回填：p2.ensureResource/ensureDelivery 同时覆盖当前会话与读档后重填。
+p2.ensureResource('leather',0,Number.isFinite);
+p2.ensureDelivery('leather',0,Number.isFinite);
 
 buildingDefs.hunter={label:'狩猎小屋',cost:{wood:15},w:2,d:2,desc:'在森林旁狩猎，获得蛋白质与皮革',jobs:1};
 
@@ -38,8 +38,4 @@ p2.pages.productionTypes.push('hunter');
 p2.pages.productionDesc.hunter='每 6 秒获得 2.5 蛋白与 1 皮革，需靠近森林，不受季节影响';
 p2.pages.overviewLines.push(()=>`狩猎与皮革 · 皮革 ${(resources.leather??0).toFixed(1)}`);
 p2.addBuildButton('hunter','🏹 狩猎小屋 · 15木');
-
-p2.afterLoad.push(()=>{
-  if(resources.leather==null||!Number.isFinite(resources.leather))resources.leather=0;
-  if(deliveries.leather==null||!Number.isFinite(deliveries.leather))deliveries.leather=0;
-});
+// leather 的缺省/有限性回填已由文件顶部 p2.ensureResource/ensureDelivery 注册的 afterLoad 完成。

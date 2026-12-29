@@ -24,9 +24,11 @@ const P2_HEALTH_GROWTH_MIN=50;
 const P2_HEALTH_DECLINE_MAX=25;
 const P2_DECLINE_INTERVAL=40;
 
-resources.health=resources.health??P2_WELLBEING_INIT;
-resources.happiness=resources.happiness??P2_WELLBEING_INIT;
-if(resources.lastBreachAt==null||!Number.isFinite(resources.lastBreachAt))resources.lastBreachAt=-1e9;
+// 新开局默认 + 旧存档读档回填：p2.ensureResource 同时负责当前会话与 load() 后的重填
+// （读档时 resources 被存档对象整体替换，见 60-persistence-loop.js）。
+p2.ensureResource('health',P2_WELLBEING_INIT,Number.isFinite);
+p2.ensureResource('happiness',P2_WELLBEING_INIT,Number.isFinite);
+p2.ensureResource('lastBreachAt',-1e9,Number.isFinite);
 
 // 当前库存能支撑的人均营养覆盖（0..1/品类）。人口至少按 1 人算，避免空聚落除零。
 function p2NutritionCoverage(){
@@ -98,14 +100,13 @@ function p2PopulationDeclineStep(dt){
 }
 
 p2.workInterval=p2WorkInterval;
-p2.wellbeingStep=p2WellbeingStep;
+p2.onStep(p2WellbeingStep);
 p2.wellbeing={targets:p2WellbeingTargets,mood:p2WellbeingMood,nutritionCoverage:p2NutritionCoverage,
   allowsGrowth:p2HealthAllowsGrowth,declineStep:p2PopulationDeclineStep};
 
 p2.afterLoad.push(()=>{
-  if(resources.health==null||!Number.isFinite(resources.health))resources.health=P2_WELLBEING_INIT;
-  if(resources.happiness==null||!Number.isFinite(resources.happiness))resources.happiness=P2_WELLBEING_INIT;
-  if(resources.lastBreachAt==null||!Number.isFinite(resources.lastBreachAt))resources.lastBreachAt=-1e9;
+  // health/happiness/lastBreachAt 的缺省与有限性回填由文件顶部 p2.ensureResource 注册的
+  // afterLoad 完成（其注册早于本回调，先填后 clamp）。
   resources.health=clamp(resources.health,0,100);
   resources.happiness=clamp(resources.happiness,0,100);
   p2NutritionInit();
