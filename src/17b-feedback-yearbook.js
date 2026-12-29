@@ -3,7 +3,7 @@
 // 不把 goal_done/blocker_cleared 写进 eventLog（账本保持“故障/压力因果”语义），
 // 不改 rnd()、不改任何模拟数值、不动 golden。
 //
-// 触发：链式包装 p2.wellbeingStep（17-causal-ledger 已包一层，本文件排在 17 之后），
+// 触发：p2.onStep 有序订阅（注册顺序 15 漂移 → 17 账本 → 17b 年度反馈 → 19 年鉴），
 //   在 seasonIndex 3→0 且 year++ 的入春边沿弹一次「第 N 年回顾」，N=刚结束的年份。
 // 去重：resources.yearbookShownYear 记录“最近已弹的入春后新年份”；旧档缺字段时
 //   afterLoad 对齐为当前 year（不补弹往年），模块内 ybFbShownYear 双保险。
@@ -185,29 +185,27 @@ function ybFbShowYearbook(y){
   if(btn)btn.addEventListener('click',ybFbHide);
 }
 
-// 链式观察：入春 year 变化（50-world-step 在 seasonIndex 3→0 时 year++）+ 节流卡点 diff。
-if(p2&&typeof p2.wellbeingStep==='function'){
-  const ybFbOrigWellbeing=p2.wellbeingStep;
-  p2.wellbeingStep=function(dt){
-    ybFbOrigWellbeing(dt);
-    try{
-      if(year!==ybFbLastYear){
-        const prevYear=ybFbLastYear;
-        ybFbLastYear=year;
-        if(seasonIndex===0&&year>prevYear
-          &&year>(resources.yearbookShownYear||0)&&year>ybFbShownYear){
-          const completedYear=year-1;
-          resources.yearbookShownYear=year;
-          ybFbShownYear=year;
-          try{if(typeof save==='function')save();}catch(_){}
-          // 五年挑战/教学关卡有自己的年账与暂停节奏，不叠加自由模式的年度回顾遮罩。
-          if(typeof lesson==='undefined'||!lesson)ybFbShowYearbook(completedYear);
-        }
+// 有序观察：入春 year 变化（50-world-step 在 seasonIndex 3→0 时 year++）+ 节流卡点 diff。
+// 11b 的 dispatcher 已隔离单个订阅异常；这里保留业务 try/catch，避免年度反馈的局部错误
+// 中断同一次 tick 内后续的 19-almanac 订阅。
+p2.onStep(function(){
+  try{
+    if(year!==ybFbLastYear){
+      const prevYear=ybFbLastYear;
+      ybFbLastYear=year;
+      if(seasonIndex===0&&year>prevYear
+        &&year>(resources.yearbookShownYear||0)&&year>ybFbShownYear){
+        const completedYear=year-1;
+        resources.yearbookShownYear=year;
+        ybFbShownYear=year;
+        try{if(typeof save==='function')save();}catch(_){}
+        // 五年挑战/教学关卡有自己的年账与暂停节奏，不叠加自由模式的年度回顾遮罩。
+        if(typeof lesson==='undefined'||!lesson)ybFbShowYearbook(completedYear);
       }
-      if(gameTime-ybFbLastCheck>=0.5){
-        ybFbLastCheck=gameTime;
-        ybFbCheckGoalClears();
-      }
-    }catch(e){/* 反馈层异常不得影响模拟主循环 */}
-  };
-}
+    }
+    if(gameTime-ybFbLastCheck>=0.5){
+      ybFbLastCheck=gameTime;
+      ybFbCheckGoalClears();
+    }
+  }catch(e){/* 反馈层异常不得影响模拟主循环 */}
+});
