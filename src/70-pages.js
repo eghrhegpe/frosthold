@@ -5,6 +5,56 @@ let mobileToolDetails=false;
 const isMobileToolPicker=()=>mobileHUD.matches&&!!mobileToolPages[activePage]&&!mobileToolDetails;
 const pageNames={lesson:'五年挑战',economy:'经济与农业',overview:'聚落总览',build:'建筑与生产',land:'土地开发',people:'居民与劳动力'};
 function pageButton(label,action,secondary=false){return `<button ${secondary?'':'class="primary"'} data-action="${action}">${label}</button>`}
+// P0-3：当前目标 + 可执行卡点。全部从现有状态派生（不新增存档字段、不写 localStorage、不改任何数值/golden），
+// 设计见 docs/frosthold-vs-banished-analysis.md §10 与 _worktrees/first-year-guide/_analysis/feature-first-year-guide.md。
+// 返回 {phase, steps:[{id,label,status,detail}], blockers:[{id,title,detail,attr,cta}]}；
+// status: 'done' 已完成 / 'active' 当前卡点 / 'waiting' 尚未轮到的阶段。动作复用现有 data-mode / data-action 点击代理。
+function goalState(){
+ const pop=villagers.length,cap=popCap(),winterNeed=pop*90*.012,winterLeft=pop*Math.max(0,90-seasonTime)*.012;
+ const firewood=resources.firewood??0,grain=totalGrain(),mills=workingMills().length,food=resources.food||0;
+ const hasWoodcutter=buildings.some(b=>b.type==='woodcutter'&&b.progress>=1);
+ const hasMill=buildings.some(b=>b.type==='mill'&&b.progress>=1);
+ const hasBlacksmith=buildings.some(b=>b.type==='blacksmith'&&b.progress>=1);
+ const posts=p2.tools?p2.tools.posts():0,tools=resources.tools||0;
+ const pendingLots=groundLots.filter(l=>!l.worker&&l.amount>1e-6).length;
+ const idleWorkers=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
+ const blockers=[];
+ // 1) 备冬柴：只在秋（保守按整冬储备）和冬（按本冬剩余）提示，春夏不打扰
+ const firewoodNeed=seasonIndex===3?Math.max(.5,winterLeft):seasonIndex===2?winterNeed:0;
+ if(firewoodNeed>0&&firewood<firewoodNeed)blockers.push({id:'firewood',title:'柴火不足',
+  detail:`木柴 ${Math.floor(firewood)}，${seasonIndex===3?'本冬剩余':'过冬'}约需 ${Math.ceil(firewoodNeed)}（${pop} 人每冬约 ${winterNeed.toFixed(1)}）`,
+  attr:hasWoodcutter?'data-action="page:build"':'data-mode="woodcutter"',cta:hasWoodcutter?'管理劈柴场':'建劈柴场（15 木）'});
+ // 2) 原粮积压无水磨：手磨只够小批量
+ if(grain>=12&&mills===0)blockers.push({id:'grain',title:'原粮积压',
+  detail:`${grain.toFixed(1)} 原粮没有水磨加工，口粮只能靠议事厅小批量手磨`,
+  attr:hasMill?'data-action="page:build"':'data-mode="mill"',cta:hasMill?'管理水磨':'建水磨（20 木 8 石）'});
+ // 3) 住房满：口粮够、健康达标，但没床位
+ if(pop>=cap&&food>=20&&p2.wellbeing.allowsGrowth())blockers.push({id:'housing',title:'住房已满',
+  detail:`人口 ${pop}/${cap}，口粮够、健康达标，但没有空床位，新居民不会来`,
+  attr:'data-mode="house"',cta:'建民居（25 木）'});
+ // 4) 工具低于需工具岗位数
+ if(posts>0&&tools<posts)blockers.push({id:'tools',title:'工具不足',
+  detail:`铁制工具 ${Math.floor(tools)} 把 < 岗位 ${posts} 个，工具倍率降到 ${p2.tools.mult().toFixed(2)}`,
+  attr:hasBlacksmith?'data-action="page:build"':'data-mode="blacksmith"',cta:hasBlacksmith?'管理铁匠铺':'建铁匠铺（25 木 10 石）'});
+ // 5) 有货没人搬
+ if(pendingLots>0&&idleWorkers>0)blockers.push({id:'haul',title:'物资待运',
+  detail:`${pendingLots} 批物资没人搬，${idleWorkers} 名居民空闲`,
+  attr:'data-action="haulers:1"',cta:'搬运目标 +1'});
+ const hit=id=>blockers.some(b=>b.id===id);
+ const steps=[
+  {id:'firewood',label:'备冬柴',status:hit('firewood')?'active':(pop>0&&firewood>=winterNeed?'done':'waiting'),detail:`${Math.floor(firewood)}/${Math.ceil(winterNeed)}`},
+  {id:'grain',label:'水磨磨粮',status:hit('grain')?'active':(mills>0?'done':'waiting'),detail:mills?`水磨 ${mills} 座`:`原粮 ${grain.toFixed(1)}`},
+  {id:'housing',label:'空余住房',status:hit('housing')?'active':(pop<cap?'done':'waiting'),detail:`${pop}/${cap}`},
+  {id:'tools',label:'工具够用',status:hit('tools')?'active':(posts===0||tools>=posts?'done':'waiting'),detail:`${Math.floor(tools)}/${posts}`},
+ ];
+ return {phase:['春季开局','夏季扩张','秋季备冬','冬季求生'][seasonIndex]||'',steps,blockers};
+}
+function goalGuideHtml(){
+ const g=goalState(),mark={done:'✓',active:'●',waiting:'○'};
+ const chips=g.steps.map(s=>`<span style="white-space:nowrap">${mark[s.status]||'○'} ${s.label} ${s.detail}</span>`).join(' · ');
+ const cards=g.blockers.map(b=>`<div class="listCard"><div><b>${b.title}</b><small>${b.detail}</small></div><button ${b.attr}>${b.cta}</button></div>`).join('');
+ return `<div class="pageSection">当前目标 · 第${year}年 · ${g.phase} · ${chips}</div>${cards}`;
+}
 function renderPage(){
  const panel=$('pagePanel'),content=$('pageContent');$('pageTitle').textContent=pageNames[activePage];content.dataset.page=activePage;
  $('mobileMap').classList.remove('active');
@@ -21,7 +71,7 @@ function renderPage(){
   const lowFood=resources.food<20?`<div style="color:#b91c1c;background:rgba(220,38,38,.12);border:1px solid rgba(220,38,38,.5);border-radius:8px;padding:6px 10px;margin-bottom:8px;font-weight:600">⚠ 存粮告急：当前存粮 ${Math.floor(resources.food)}（低于 20），居民将停止增长，请暂停扩建或增建农田。</div>`:'';
   const lowFirewood=seasonIndex===3&&(resources.firewood??0)<=0?`<div style="color:#b91c1c;background:rgba(220,38,38,.12);border:1px solid rgba(220,38,38,.5);border-radius:8px;padding:6px 10px;margin-bottom:8px;font-weight:600">⚠ 木柴耗尽：冬季居民取暖受影响，请建造劈柴场或保留木材。</div>`:'';
   const wellbeing=p2.wellbeing.targets(),mood=p2.wellbeing.mood();
-  content.innerHTML=`<div class="pageActions">${lesson?lessonButton('tab:plan','五年挑战'):lessonButton('enter','五年挑战 · 独立存档')}${pageButton('经济趋势 · 原粮加工','page:economy')}</div>${lowFood}${lowFirewood}<div class="statGrid"><div class="statCard"><b>${villagers.length}/${cap}</b><small>人口 / 住房容量</small></div><div class="statCard"><b>${completed}</b><small>已完工建筑</small></div><div class="statCard"><b>${constructing}</b><small>施工中</small></div><div class="statCard"><b>${Math.floor(resources.food)}</b><small>当前食物库存 · 上限 ${foodCap()}</small></div><div class="statCard"><b>${Math.round(resources.health??85)}</b><small>健康 · 营养 ${wellbeing.nutritionPct}%${wellbeing.starving?' · 断粮':''}</small></div><div class="statCard"><b>${Math.round(mood.value)}</b><small>幸福 · ${mood.low?'摸鱼中':'正常'}（工作间隔 ${mood.interval} 秒）</small></div></div><div class="pageSection">全村库存 · 已入库 ${Math.floor(resources.wood)} 木材 / ${Math.floor(resources.food)} 口粮 / ${totalGrain().toFixed(1)} 原粮 / ${Math.floor(resources.stone)} 石料 / ${Math.floor(resources.firewood??0)} 木柴</div>${p2.overviewExtraHtml()}<div class="pageSection">当季：${['春','夏','秋','冬'][seasonIndex]}</div><div class="listCard"><div><b>实际交付累计</b><small>木材 ${Math.round(deliveries.wood*10)/10} · 食物 ${Math.round(deliveries.food*10)/10} · 石料 ${deliveries.stone||0} · 木柴 ${Math.round((deliveries.firewood||0)*10)/10}；村民必须携带物资送达堆场或粮仓才会增加库存。</small></div><span class="tag">运输中可见</span></div><div class="pageSection">生产与建设</div>${buildings.map((b,i)=>!groupHead(b)?'':`<div class="listCard"><div><b>${buildingDefs[b.type].label}</b><small>${b.progress<1?`运料 ${Math.floor(b.materialsDelivered||0)}/${b.materialsRequired||0} · 施工 ${Math.floor(b.progress*100)}%`:b.region?`连片 ${b.region.length} 格 · 每格收获基准 ${cropDefinitions.barley.yield} 粮`:b.type==='farm'?`每畦收获基准 ${cropDefinitions.barley.yield} 粮`:buildingDefs[b.type].desc}</small></div><button data-inspect="${i}">查看</button></div>`).join('')}<div class="pageSection">快捷操作</div><div class="pageActions">${pageButton('建筑管理','page:build')}${pageButton('整理土地','page:land',true)}</div>`;
+  content.innerHTML=`<div class="pageActions">${lesson?lessonButton('tab:plan','五年挑战'):lessonButton('enter','五年挑战 · 独立存档')}${pageButton('经济趋势 · 原粮加工','page:economy')}</div>${lowFood}${lowFirewood}${goalGuideHtml()}<div class="statGrid"><div class="statCard"><b>${villagers.length}/${cap}</b><small>人口 / 住房容量</small></div><div class="statCard"><b>${completed}</b><small>已完工建筑</small></div><div class="statCard"><b>${constructing}</b><small>施工中</small></div><div class="statCard"><b>${Math.floor(resources.food)}</b><small>当前食物库存 · 上限 ${foodCap()}</small></div><div class="statCard"><b>${Math.round(resources.health??85)}</b><small>健康 · 营养 ${wellbeing.nutritionPct}%${wellbeing.starving?' · 断粮':''}</small></div><div class="statCard"><b>${Math.round(mood.value)}</b><small>幸福 · ${mood.low?'摸鱼中':'正常'}（工作间隔 ${mood.interval} 秒）</small></div></div><div class="pageSection">全村库存 · 已入库 ${Math.floor(resources.wood)} 木材 / ${Math.floor(resources.food)} 口粮 / ${totalGrain().toFixed(1)} 原粮 / ${Math.floor(resources.stone)} 石料 / ${Math.floor(resources.firewood??0)} 木柴</div>${p2.overviewExtraHtml()}<div class="pageSection">当季：${['春','夏','秋','冬'][seasonIndex]}</div><div class="listCard"><div><b>实际交付累计</b><small>木材 ${Math.round(deliveries.wood*10)/10} · 食物 ${Math.round(deliveries.food*10)/10} · 石料 ${deliveries.stone||0} · 木柴 ${Math.round((deliveries.firewood||0)*10)/10}；村民必须携带物资送达堆场或粮仓才会增加库存。</small></div><span class="tag">运输中可见</span></div><div class="pageSection">生产与建设</div>${buildings.map((b,i)=>!groupHead(b)?'':`<div class="listCard"><div><b>${buildingDefs[b.type].label}</b><small>${b.progress<1?`运料 ${Math.floor(b.materialsDelivered||0)}/${b.materialsRequired||0} · 施工 ${Math.floor(b.progress*100)}%`:b.region?`连片 ${b.region.length} 格 · 每格收获基准 ${cropDefinitions.barley.yield} 粮`:b.type==='farm'?`每畦收获基准 ${cropDefinitions.barley.yield} 粮`:buildingDefs[b.type].desc}</small></div><button data-inspect="${i}">查看</button></div>`).join('')}<div class="pageSection">快捷操作</div><div class="pageActions">${pageButton('建筑管理','page:build')}${pageButton('整理土地','page:land',true)}</div>`;
  }else if(activePage==='build'){
   const productive=buildings.filter(b=>groupHead(b)&&p2.isProductive(b.type));
   const productionRows=productive.map((b)=>{const idx=buildings.indexOf(b),def=buildingDefs[b.type],working=groupWorkers(b).filter(v=>v.state==='working'||v.state==='toWork').length;return `<div class="listCard" style="align-items:flex-start"><div style="flex:1;min-width:0"><b>${def.label} · ${b.progress<1?'施工中':b.active===false?'已停用':'运行中'}</b><small>${b.progress<1?`${b.stage==='clearing'?`清障 ${b.obstacleIndex||0}/${b.obstacles?.length||0}`:`材料 ${Math.floor(b.materialsDelivered||0)}/${b.materialsRequired||0} 木材 · 施工 ${Math.floor(b.progress*100)}%`}`:`岗位 ${working}/${isField(b)?jobLimit(b):maxJobs(b)} · 优先级 ${b.priority||1}`}</small><div class="meter"><i style="width:${b.progress<1?b.progress*100:working/Math.max(1,isField(b)?jobLimit(b):maxJobs(b))*100}%"></i></div><small>${(b.region?b.region.length+" 格连片 · 成熟 "+b.region.filter(t=>cropStage(t.sown?.[0])===4).length+" 格":p2.pages.productionDesc[b.type])||(b.type==='farm'?'春季播种，成熟后收割':b.type==='woodcutter'?'每 6 秒消耗 2 木材，产出 4 木柴并运回堆场（冬季取暖）':b.type==='gather'?buildingDefs.gather.desc:'消耗附近有限树木，采伐后运回木材')}</small></div><div style="display:grid;gap:5px"><button data-action="toggle:${idx}">${b.active===false?'启用':'暂停'}</button><button data-action="priority:${idx}">优先级＋</button><button data-inspect="${idx}">定位</button></div></div>`}).join('');

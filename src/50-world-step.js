@@ -34,7 +34,7 @@ function stepWorld(dt){
  }
  gameTime+=dt;
  const winter=seasonIndex===3;
- p2.food.consume(villagers.length*dt*(winter?.035:.018));
+ p2.food.consume(villagers.length*dt*(winter?.035:.018),'daily'); // reason 标签只供 17-causal-ledger 记账，不参与数值
  if(winter)resources.firewood=Math.max(0,resources.firewood-villagers.length*dt*.012);
  if(lesson)lessonTick(dt,winter);
  p2.wellbeingStep(dt);
@@ -47,10 +47,10 @@ function stepWorld(dt){
  // Houses raise the population cap; settlers arrive only with spare housing, enough food AND enough public
  // health (health >= 50). Sustained poor health (<= 25) now costs one villager every 40 s — wellbeing feeds
  // back into population instead of being a decorative number.
- if(!lesson&&villagers.length<popCap()&&resources.food>=20&&p2.wellbeing.allowsGrowth()){popTimer-=dt;if(popTimer<=0){p2.food.consume(10);spawnVillager();villagers.at(-1).readyAt=gameTime+30;popTimer=20;message('新居民来到聚落定居，人口增加！')}}else if(popTimer<8)popTimer=8;
+ if(!lesson&&villagers.length<popCap()&&resources.food>=20&&p2.wellbeing.allowsGrowth()){popTimer-=dt;if(popTimer<=0){p2.food.consume(10,'growth');spawnVillager();villagers.at(-1).readyAt=gameTime+30;popTimer=20;message('新居民来到聚落定居，人口增加！')}}else if(popTimer<8)popTimer=8;
  p2.wellbeing.declineStep(dt);
  if(!lesson)raidTimer-=dt;if(!lesson&&raidTimer<=0&&!raid){spawnRaid();raidTimer=190;message('警告：狼群自西侧逼近聚落！')}
- if(raid){watchTowersFire(dt);if(raid){const dx=0-raid.x,dz=0-raid.z,d=Math.hypot(dx,dz)||1;raid.x+=dx/d*dt*.35;raid.z+=dz/d*dt*.35;raid.mesh.position.set(raid.x,heightAt(raid.x,raid.z)+Math.abs(Math.sin(gameTime*9))*.04,raid.z);raid.mesh.rotation.y=Math.atan2(dx,dz);if(d<1.2){p2.food.consume(12);resources.lastBreachAt=gameTime;clearRaid();message('狼群冲破防线，抢走了 12 食物！')}}}
+ if(raid){watchTowersFire(dt);if(raid){const dx=0-raid.x,dz=0-raid.z,d=Math.hypot(dx,dz)||1;raid.x+=dx/d*dt*.35;raid.z+=dz/d*dt*.35;raid.mesh.position.set(raid.x,heightAt(raid.x,raid.z)+Math.abs(Math.sin(gameTime*9))*.04,raid.z);raid.mesh.rotation.y=Math.atan2(dx,dz);if(d<1.2){p2.food.consume(12,'raid');resources.lastBreachAt=gameTime;clearRaid();message('狼群冲破防线，抢走了 12 食物！')}}}
  for(let i=effects.length-1;i>=0;i--){const fx=effects[i];fx.ttl-=dt;fx.line.material.opacity=Math.max(0,fx.ttl/.18)*.9;if(fx.ttl<=0){releaseBoltLine(fx.line);effects.splice(i,1)}}
  if(lesson&&seasonTime>=90-1e-8)advanceSeason();
  if(lesson)lessonCheckStop();
