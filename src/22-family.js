@@ -1,6 +1,8 @@
-// ===== R4 Phase 3.2 实验原型：家庭、民居一户、宿舍过渡住房 =====
-// 默认完全关闭：resources.familyExperiment 不为 true 时，所有包装函数都转调原始实现，
-// 不推进家庭计时器、不改变 popCap/床位/幸福/工作间隔，也不消费 rnd()。
+// ===== 家庭/生育模块（R4 原型，R5 起并入统一「人」实验）=====
+// R5 起开关不再独立：familyEnabled() 委托 p2.people.enabled（21-school.js）。
+// 默认完全关闭时，所有包装函数都转调原始实现，不推进家庭计时器、不改变
+// popCap/床位/幸福/工作间隔，也不消费 rnd()。旧 resources.familyExperiment 仅作
+// 兼容镜像与旧档迁移键；p2.familySetEnabled/p2.family.setEnabled 走统一入口。
 //
 // 口径（详见 _analysis/r4-family.md）：
 //   * 民居是“一户”：2 名成年成员 + 最多 1 名儿童，共 3 人；儿童在实验中不进入生产岗位。
@@ -29,8 +31,11 @@ const FAMILY_CHILD_READY_SECONDS = 120;
 let familySpawnContext = null;
 let familyLoading = false;
 
+// R5：家庭开关不再独立存在。唯一启用状态是 people（21-school.js），
+// resources.familyExperiment 仅作为旧档/旧测试的兼容镜像与迁移键。
 function familyEnabled() {
-  return resources && resources.familyExperiment === true;
+  return typeof peopleEnabled === 'function' ? peopleEnabled()
+    : (resources && resources.familyExperiment === true);
 }
 function familyCreateState() {
   return { version: 1, nextFamilyId: 1, profiles: [], families: [] };
@@ -72,7 +77,9 @@ function familyDormFamiliesAt(key) {
 function familyUnpairedAdults(sex) {
   const out = [];
   villagers.forEach((v, i) => {
-    if (v.ageStage === 'adult' && v.sex === sex && !Number.isInteger(v.familyId)) {
+    // R5：成年口径与年龄真源统一（age>=16；年龄缺失按成年兜底），不再读 ageStage 字符串。
+    const adult = typeof peopleIsAdult === 'function' ? peopleIsAdult(v) : v.ageStage === 'adult';
+    if (adult && v.sex === sex && !Number.isInteger(v.familyId)) {
       out.push({ v, i });
     }
   });
@@ -100,7 +107,22 @@ function familyEnsureProfiles() {
   villagers.forEach((v, i) => {
     const p = familyProfileOf(v);
     if (p.sex !== 'M' && p.sex !== 'F') p.sex = v.sex === 'F' || v.sex === 'M' ? v.sex : familyDefaultSex(i);
-    if (p.ageStage !== 'adult' && p.ageStage !== 'child') p.ageStage = v.ageStage === 'child' ? 'child' : 'adult';
+    // R5：v.age 是唯一真源。age 缺失时，旧 profile.ageStage==='child' 按 0 岁迁移，
+    // 其余按成年初始化；已有 age 一律派生 ageStage，旧字符串不能反向覆盖年龄。
+    if (!Number.isFinite(v.age)) {
+      if (p.ageStage === 'child') {
+        if (typeof peopleInitAge === 'function') peopleInitAge(v, i, { child: true });
+        else v.age = 0;
+      } else if (typeof peopleInitAge === 'function') {
+        peopleInitAge(v, i);
+      }
+    }
+    const derivedStage = typeof peopleAgeStage === 'function' ? peopleAgeStage(v) : null;
+    if (derivedStage === 'adult' || derivedStage === 'child') {
+      p.ageStage = derivedStage;
+    } else if (p.ageStage !== 'adult' && p.ageStage !== 'child') {
+      p.ageStage = 'adult';
+    }
     if (!Number.isInteger(p.familyId)) p.familyId = Number.isInteger(v.familyId) ? v.familyId : null;
     if (!Number.isInteger(p.spouseIndex)) p.spouseIndex = Number.isInteger(v.spouseIndex) ? v.spouseIndex : null;
     if (!Number.isInteger(p.childOf)) p.childOf = Number.isInteger(v.childOf) ? v.childOf : null;
@@ -145,8 +167,10 @@ function familyCreatePair(husband, wife, location) {
   wv.familyId = id;
   hv.spouseIndex = wife.i;
   wv.spouseIndex = husband.i;
-  hv.ageStage = 'adult';
-  wv.ageStage = 'adult';
+  // 配对者必须是成年人；年龄真源同步派生 ageStage（不再直接写死字符串）。
+  if (typeof peopleInitAge === 'function') { peopleInitAge(hv, husband.i); peopleInitAge(wv, wife.i); }
+  if (typeof peopleSyncStage === 'function') { peopleSyncStage(hv); peopleSyncStage(wv); }
+  else { hv.ageStage = 'adult'; wv.ageStage = 'adult'; }
   familyProfileOf(hv).familyId = id;
   familyProfileOf(wv).familyId = id;
   familyProfileOf(hv).spouseIndex = wife.i;
@@ -234,12 +258,17 @@ function familyBirth(family, house) {
   const childIndex = villagers.length - 1;
   family.children.push(childIndex);
   family.birthAt = gameTime;
+  // R5：新生儿 age 从 0 开始（spawn 包装也会置 0，这里显式兜底），ageStage 派生为 child。
+  child.age = 0;
+  if (typeof peopleInitAge === 'function') peopleInitAge(child, childIndex, { child: true });
   child.ageStage = 'child';
   child.sex = family.children.length % 2 === 0 ? 'F' : 'M';
   child.familyId = family.id;
   child.childOf = family.id;
   child.spouseIndex = null;
-  child.readyAt = gameTime + FAMILY_CHILD_READY_SECONDS;
+  // R5：出生不再额外设 120s 安置延迟——能否上岗统一由 peopleIsChild（年龄/毕业）门控，
+  // 否则提前毕业的孩子仍会被 readyWorker 挡住。FAMILY_CHILD_READY_SECONDS 保留为兼容导出。
+  child.readyAt = gameTime;
   const p = familyProfileOf(child);
   p.ageStage = 'child';
   p.sex = child.sex;
@@ -365,6 +394,15 @@ function familyOnVillagerRemoved(v) {
   }
   familySerialize();
 }
+function familyChildBirthAge(index, st) {
+  // 旧 R4 家庭档儿童没有 age：优先按 family.birthAt 与当前 gameTime 推算存活秒数，
+  // 取不到出生时间（或 gameTime 异常）时回退 0 岁。
+  const fam = (st && st.families || []).find(f => Array.isArray(f.children) && f.children.includes(index));
+  if (fam && Number.isFinite(fam.birthAt) && Number.isFinite(gameTime)) {
+    return Math.max(0, gameTime - fam.birthAt);
+  }
+  return 0;
+}
 function familyRestore() {
   if (!familyEnabled()) return;
   const st = familyEnsureProfiles();
@@ -376,7 +414,25 @@ function familyRestore() {
       v.sex = p.sex;
       profile.sex = p.sex;
     }
-    if (p.ageStage === 'adult' || p.ageStage === 'child') {
+    // 年龄迁移：age 为真源。缺失时旧 child profile 按出生时间回填；
+    // 若 21 号学校回填已把无 schoolState 的旧儿童补成成年年龄，也在此修正。
+    const legacyChild = p.ageStage === 'child';
+    if (!Number.isFinite(v.age)) {
+      if (legacyChild) {
+        if (typeof peopleInitAge === 'function') peopleInitAge(v, i, { child: true });
+        v.age = familyChildBirthAge(i, st);
+      } else if (typeof peopleInitAge === 'function') {
+        peopleInitAge(v, i);
+      }
+    } else if (legacyChild && Number.isFinite(v.age) &&
+               (typeof PEOPLE_AGE_SECONDS !== 'undefined') && v.age >= PEOPLE_AGE_SECONDS) {
+      v.age = familyChildBirthAge(i, st);
+    }
+    const derivedStage = typeof peopleAgeStage === 'function' ? peopleAgeStage(v) : null;
+    if (derivedStage === 'adult' || derivedStage === 'child') {
+      v.ageStage = derivedStage;
+      profile.ageStage = derivedStage;
+    } else if (p.ageStage === 'adult' || p.ageStage === 'child') {
       v.ageStage = p.ageStage;
       profile.ageStage = p.ageStage;
     }
@@ -459,16 +515,29 @@ function familyEnsureBuildButton() {
   else if (bar.appendChild) bar.appendChild(btn);
   if (btn.addEventListener) btn.addEventListener('click', () => setMode('dorm'));
 }
+// R5：家庭运行时接线（由统一 peopleEnable 调用，也保留给旧 familySetEnabled）。
+function familyRuntimeEnable() {
+  familyEnsureProfiles();
+  familyEnsureBuildButton();
+}
 function familySetEnabled(on) {
-  resources.familyExperiment = on === true;
   if (on === true) {
-    familyEnsureProfiles();
-    familyEnsureBuildButton();
+    // 统一开关：开启 people（学校机制随之可用），并完成家庭侧初始化。
+    if (typeof peopleEnable === 'function') peopleEnable();
+    else {
+      resources.familyExperiment = true;
+      familyRuntimeEnable();
+    }
+  } else {
+    // 单一开关：关闭家庭即关闭整个 people 实验（旧 schoolEnable 别名同理）。
+    if (typeof peopleDisable === 'function') peopleDisable();
+    else resources.familyExperiment = false;
   }
   return familyEnabled();
 }
 
-// 显式开关：p2.familyExperiment / resources.familyExperiment；也支持 ?family=1 仅在新开局时打开。
+// 显式开关：p2.familyExperiment / resources.familyExperiment 为兼容别名；
+// 规范入口是 p2.people.enable()/setEnabled()。也支持 ?family=1 仅在新开局时打开。
 Object.defineProperty(p2, 'familyExperiment', {
   configurable: true,
   enumerable: true,
@@ -478,6 +547,7 @@ Object.defineProperty(p2, 'familyExperiment', {
 try {
   if (typeof location !== 'undefined' && /[?&]family=1(?:&|$)/.test(location.search || '')) {
     resources.familyExperiment = true;
+    if (typeof peopleEnable === 'function') peopleEnable();
   }
 } catch (err) { /* 无 location 的 Node 桩忽略 */ }
 
@@ -571,10 +641,13 @@ const familyOriginalSpawnVillager = spawnVillager;
 spawnVillager = function familySpawnVillager() {
   const v = familyOriginalSpawnVillager.apply(this, arguments);
   if (!familyEnabled()) return v;
-  familyEnsureProfiles();
   const ctx = familySpawnContext;
+  // 先于 ensureProfiles 置 age=0，避免被成年初始化覆盖；age 是唯一真源。
+  if (ctx && ctx.ageStage === 'child' && !Number.isFinite(v.age)) v.age = 0;
+  familyEnsureProfiles();
   const p = familyProfileOf(v);
   if (ctx && ctx.ageStage === 'child') {
+    if (typeof peopleInitAge === 'function') peopleInitAge(v, villagers.length - 1, { child: true });
     v.ageStage = 'child';
     v.sex = v.sex === 'M' || v.sex === 'F' ? v.sex : (ctx.childOf != null ? 'F' : 'M');
     v.familyId = ctx.familyId ?? null;
@@ -585,13 +658,14 @@ spawnVillager = function familySpawnVillager() {
     p.familyId = v.familyId;
     p.childOf = v.childOf;
     p.spouseIndex = null;
-    v.readyAt = gameTime + FAMILY_CHILD_READY_SECONDS;
+    v.readyAt = gameTime; // R5：岗位门控统一为年龄/毕业（peopleIsChild），不再用 120s 延迟
     if (ctx.houseKey) {
       const house = familyBuildingAtKey(ctx.houseKey);
       releaseHome(v);
       familySetHome(v, ctx.houseKey, house);
     }
   } else {
+    if (typeof peopleInitAge === 'function') peopleInitAge(v, villagers.length - 1);
     v.ageStage = 'adult';
     p.ageStage = 'adult';
   }
@@ -610,6 +684,9 @@ removeLastVillager = function familyRemoveLastVillager() {
 p2.familyGrowthTick = familyGrowthTick;
 p2.familySerialize = familySerialize;
 p2.familyRestore = familyRestore;
+p2.familySetEnabled = familySetEnabled; // R5：顶层兼容别名（规范入口 p2.peopleSetEnabled）
+p2.familyEnable = function () { return familySetEnabled(true); };
+p2.familyDisable = function () { return familySetEnabled(false); };
 p2.familyLoadBegin = function () { familyLoading = true; };
 p2.familyLoadEnd = function () { familyLoading = false; };
 p2.family = {

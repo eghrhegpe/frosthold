@@ -1,0 +1,374 @@
+// R5 统一「人」实验：学校/年龄 + 家庭/生育收成一套可组合系统。
+// 运行：node tests/verify_people_r5.mjs
+// 复用 core.mjs 的 vm 惰性 DOM/THREE 桩，执行构建产物里的真实模块。
+// 覆盖：
+//   1) 默认关闭：无 people/旧实验键、无 age/ageStage、儿童谓词恒 false；
+//   2) 兼容别名：p2.schoolEnable() / p2.familySetEnabled(true) 都落到同一 people 状态；
+//   3) 组合闭环：成年配对→生子(age=0)→孩子入学→毕业 educated→产量 ×1.2，
+//      同时家庭住房（一户 3 人）与宿舍（两户/幸福惩罚/工作间隔）成立；
+//   4) 存档迁移：旧 R4 school-only / family-only 键迁移为 people，旧家庭儿童补 age；
+//      新 people 存档读回一致、二次存档不漂移；默认档无新字段；
+//   5) 统一关闭：peopleDisable / 旧 disable 别名还原产量与开关。
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+const htmlPath = path.join(root, 'frosthold-threejs.html');
+if (!fs.existsSync(htmlPath)) {
+  console.error('请先运行 node build.mjs（构建产物不入库）。');
+  process.exit(2);
+}
+const html = fs.readFileSync(htmlPath, 'utf8');
+const gameSrc = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import .*$/gm, '');
+
+function makeStub() {
+  const target = function () {};
+  const proxy = new Proxy(target, {
+    get(t, p) {
+      if (p === Symbol.toPrimitive) return () => 0;
+      if (p === Symbol.iterator) return function* () {};
+      if (p === 'then') return undefined;
+      if (p === 'length') return 0;
+      if (p in t) return t[p];
+      const v = makeStub();
+      t[p] = v;
+      return v;
+    },
+    set(t, p, v) { t[p] = v; return true; },
+    apply() { return makeStub(); },
+    construct() { return makeStub(); },
+    has() { return true; },
+  });
+  return proxy;
+}
+
+const HOOK = `
+globalThis.__sim = {
+  get villagers(){return villagers}, get buildings(){return buildings}, get resources(){return resources},
+  get grid(){return grid}, get p2(){return p2}, get gameTime(){return gameTime}, get SIZE(){return SIZE},
+  get buildingDefs(){return buildingDefs},
+  get savedRaw(){return localStorage.getItem('frosthold-three-save')},
+  set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
+  save, load, placeBuilding, canPlace, seedBuild, stepWorld, spawnVillager, nearestJob,
+  popCap, houseKey, releaseVillager,
+  fast(sec, dt){ dt=dt||0.05; for(let i=0,n=Math.round(sec/dt);i<n;i++) stepWorld(dt); return gameTime; },
+  completeBuilding(b){ b.progress=1; return b; },
+  forceWork(b,v){ b.workers=[v]; v.job=b; v.state='working'; v.wait=0; v.x=b.x+1.3; v.z=b.z; return v; },
+  findSpot(type){
+    for(let z=-2;z<=SIZE+1;z++)for(let x=-2;x<=SIZE+1;x++){
+      if(canPlace(type,x,z,0))return [x,z];
+    }
+    return null;
+  },
+  freeSpot(type){
+    type=type||'house';
+    for(const t of grid){
+      if(t.water||t.build) continue;
+      const x=Math.round(t.wx), z=Math.round(t.wz);
+      if(canPlace(type,x,z,0)) return [x,z];
+    }
+    return null;
+  },
+  placeComplete(type){
+    const spot=this.freeSpot(type);
+    if(!spot) return null;
+    this.placeBuilding(type,spot[0],spot[1],0,true);
+    const b=this.buildings.at(-1);
+    this.completeBuilding(b);
+    return b;
+  },
+};`;
+
+function boot() {
+  const els = new Map();
+  const document = {
+    getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },
+    querySelectorAll() { return []; },
+    querySelector() { return makeStub(); },
+    createElement() { return makeStub(); },
+    addEventListener() {},
+    body: makeStub(),
+  };
+  const store = new Map();
+  const sandbox = {
+    console, Math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, parseFloat, parseInt, performance,
+    setInterval: () => 0, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {},
+    requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
+    addEventListener() {}, removeEventListener() {},
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
+    location: { search: '', reload() {} },
+    navigator: { userAgent: 'node' },
+    localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear() },
+    document,
+    THREE: makeStub(),
+    OrbitControls: class { constructor() { this.target = makeStub(); } update() {} },
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  new vm.Script(gameSrc + '\n' + HOOK, { filename: 'r5-people.js' }).runInContext(sandbox);
+  return sandbox.__sim;
+}
+
+let pass = 0, fail = 0;
+function check(name, cond, extra) {
+  if (cond) { pass++; console.log(`PASS ${name}`); }
+  else { fail++; console.error(`FAIL ${name}`, extra ?? ''); }
+}
+const approx = (a, b, eps = 0.05) => Math.abs(a - b) <= eps;
+function sustain(s) {
+  s.resources.food = 100;
+  s.resources.health = 100;
+  s.resources.foodTypes = { grain: 100, vegetable: 0, protein: 0, fruit: 0 };
+  s.resources.nutritionRate = { grain: 1, vegetable: 1, protein: 1, fruit: 1 };
+}
+const keyOf = b => `${b.x},${b.z}`;
+
+// ============ 1) 默认关闭 ============
+{
+  const s = boot();
+  check('R5.1a p2.people.enabled/peopleEnabled 默认 false',
+    s.p2.people.enabled === false && s.p2.peopleEnabled() === false);
+  check('R5.1b 旧开关默认 false',
+    s.p2.schoolExperiment === false && s.p2.familyExperiment === false);
+  check('R5.1c 关闭时无 age/ageStage/educated 字段',
+    s.villagers.every(v => v.age === undefined && v.ageStage === undefined && v.educated === undefined));
+  s.save();
+  const raw = JSON.parse(s.savedRaw);
+  check('R5.1d 默认存档无 people/school/family 键与状态',
+    raw.resources.peopleExperiment === undefined &&
+    raw.resources.schoolExperiment === undefined &&
+    raw.resources.familyExperiment === undefined &&
+    raw.resources.schoolState === undefined &&
+    raw.resources.familyState === undefined,
+    Object.keys(raw.resources).filter(k => /experiment|State/.test(k)));
+  // 即使手工赋龄，关闭时儿童谓词仍为 false（岗位门控不生效）。
+  s.villagers[0].age = 5 * 360;
+  check('R5.1e 关闭时 peopleIsChild 恒 false', s.p2.peopleIsChild(s.villagers[0]) === false);
+}
+
+// ============ 2) 旧别名落到同一状态 ============
+{
+  const s = boot();
+  s.p2.schoolEnable();
+  check('R5.2a schoolEnable → people 开启且三个资源键同步',
+    s.p2.peopleEnabled() === true && s.p2.people.enabled === true &&
+    s.resources.peopleExperiment === true &&
+    s.resources.schoolExperiment === true && s.resources.familyExperiment === true);
+  check('R5.2b 统一初始成年年龄（22..26），无儿童',
+    s.villagers.every((v, i) => approx(s.p2.people.ageYears(v), 22 + i, 1e-6)) &&
+    s.p2.people.isChild(s.villagers[0]) === false);
+
+  const s2 = boot();
+  s2.p2.familySetEnabled(true);
+  check('R5.2c familySetEnabled(true) → 同一 people 状态',
+    s2.p2.peopleEnabled() === true && s2.resources.peopleExperiment === true &&
+    s2.resources.familyExperiment === true);
+  check('R5.2d 家庭开启后初始 5 人均成年、男女确定',
+    s2.villagers.length === 5 &&
+    s2.villagers.every(v => v.ageStage === 'adult' && (v.sex === 'M' || v.sex === 'F')));
+}
+
+// ============ 3) 组合闭环：生育→年龄→入学→毕业→产量 + 住房/宿舍 ============
+{
+  const s = boot();
+  s.p2.peopleEnable();
+  sustain(s);
+  const house = s.placeComplete('house');
+  check('R5.3a 民居完工', !!house);
+  const t0 = s.gameTime;
+  s.fast(21);
+
+  const families = s.p2.family.families();
+  check('R5.3b 约 20s 形成 1 户并生育',
+    families.length === 1 && families[0].status === 'active' && families[0].children.length === 1,
+    { n: families.length, f: families[0] });
+  const f = families[0];
+  const child = s.villagers[f.children[0]];
+  check('R5.3c 孩子出生 age≈0、ageStage=child、childOf 正确',
+    Number.isFinite(child.age) && child.age < 1 &&
+    child.ageStage === 'child' && child.childOf === f.id,
+    { age: child.age, stage: child.ageStage });
+  check('R5.3c2 出生不再叠加 120s 安置延迟（岗位由儿童谓词统一拦截）',
+    child.readyAt <= s.gameTime, { readyAt: child.readyAt, t: s.gameTime });
+  check('R5.3d 家庭住房 occupants=3', house.occupants === 3);
+
+  // 年龄随模拟推进。
+  const ageAtBirth = child.age;
+  s.fast(5);
+  check('R5.3e 孩子年龄随世界推进（+5s 左右）', approx(child.age, ageAtBirth + 5, 0.1),
+    { age: child.age, ageAtBirth });
+
+  // 学校：完工、教师周期招生并毕业。
+  const spot = s.findSpot('school');
+  check('R5.3f 学校选址可用', !!spot);
+  s.seedBuild('school', spot[0], spot[1]);
+  const school = s.buildings.at(-1);
+  check('R5.3g 学校完工且 1 岗位', school.progress === 1 && s.p2.jobs.school.canAssign(school, s.villagers[0]) === true);
+  const teacher = s.villagers.find(v => !s.p2.peopleIsChild(v));
+  s.forceWork(school, teacher);
+  s.resources.tools = 999;
+  s.fast(30);
+  check('R5.3h 孩子入学并毕业（educated=true、enrolled 清除）',
+    child.educated === true && child.enrolled === false && child.study === 0,
+    { educated: child.educated, enrolled: child.enrolled, study: child.study, stats: s.p2.schoolStats });
+  const multEdu = s.p2.yieldMult(child, { type: 'gather' });
+  const plain = s.villagers.find(v => v !== child && !v.educated);
+  const multPlain = s.p2.yieldMult(plain, { type: 'gather' });
+  check('R5.3i 毕业生产量 ×1.2（工具满 η=1），未毕业 ×1',
+    approx(multEdu, 1.2, 1e-9) && approx(multPlain, 1, 1e-9),
+    { multEdu, multPlain });
+
+  // 宿舍：剩余成人可配对入住；幸福惩罚与工作间隔。
+  const dorm = s.placeComplete('dorm');
+  check('R5.3j 宿舍可建（20 木，免费放置）', !!dorm && dorm.type === 'dorm');
+  s.fast(12);
+  const dormFamilies = s.p2.family.dormFamiliesAt(keyOf(dorm));
+  check('R5.3k 宿舍形成 1 户成人家庭（2 人），不能生育',
+    dormFamilies.length === 1 && dorm.occupants === 2 &&
+    dormFamilies.every(x => x.status === 'dorm' && x.children.length === 0),
+    { occ: dorm.occupants, n: dormFamilies.length });
+  check('R5.3l 宿舍幸福惩罚 -12（目标 73）',
+    s.p2.family.dormPenalty() === 12 && s.p2.wellbeing.targets().happiness === 73,
+    { penalty: s.p2.family.dormPenalty(), target: s.p2.wellbeing.targets().happiness });
+  const dormResident = s.villagers.find(v => s.p2.family.isDormResident(v));
+  check('R5.3m 宿舍居民工作间隔 +1s（普通幸福 6→7）',
+    !!dormResident && s.p2.workInterval(dormResident) === 7,
+    { interval: dormResident && s.p2.workInterval(dormResident) });
+}
+
+// ============ 4) 存档：旧 R4 键迁移 + 新档一致 ============
+function legacySchoolSave() {
+  const s = boot();
+  s.p2.schoolEnable();
+  const spot = s.findSpot('school');
+  s.seedBuild('school', spot[0], spot[1]);
+  s.villagers[2].age = 9 * 360;
+  s.resources.food = 9999; s.resources.health = 85;
+  s.forceWork(s.buildings.at(-1), s.villagers[0]);
+  s.fast(30);
+  s.p2.peopleSync();
+  s.save();
+  const raw = JSON.parse(s.savedRaw);
+  // 模拟 R4 旧档：无 people 统一键、无 family 镜像。
+  delete raw.resources.peopleExperiment;
+  delete raw.resources.familyExperiment;
+  return { raw, edu: s.villagers.filter(v => v.educated).length, ages: s.villagers.map(v => v.age) };
+}
+{
+  const { raw, edu, ages } = legacySchoolSave();
+  check('R5.4a 旧 school 档保留 schoolExperiment/schoolState',
+    raw.resources.schoolExperiment === true && Array.isArray(raw.resources.schoolState.ages));
+  const s2 = boot();
+  s2.savedRaw = JSON.stringify(raw);
+  s2.load();
+  check('R5.4b 读旧 school 档迁移为 people 开启',
+    s2.p2.peopleEnabled() === true && s2.resources.peopleExperiment === true &&
+    s2.p2.schoolExperiment === true);
+  check('R5.4c 年龄/毕业数回填，学校重建',
+    s2.villagers.every((v, i) => approx(v.age, ages[i], 0.05)) &&
+    s2.villagers.filter(v => v.educated).length === edu &&
+    s2.buildings.some(b => b.type === 'school' && b.progress === 1));
+}
+
+function legacyFamilySave() {
+  const s = boot();
+  s.p2.familySetEnabled(true);
+  sustain(s);
+  const house = s.placeComplete('house');
+  s.fast(21);
+  s.save();
+  const raw = JSON.parse(s.savedRaw);
+  // 模拟真正的 R4 family-only 档：无 people、无 schoolExperiment、无 schoolState（年龄镜像）。
+  delete raw.resources.peopleExperiment;
+  delete raw.resources.schoolExperiment;
+  delete raw.resources.schoolState;
+  return { raw, houseKey: keyOf(house), pop: s.villagers.length };
+}
+{
+  const { raw, houseKey, pop } = legacyFamilySave();
+  check('R5.4d 旧 family 档保留 familyExperiment/familyState',
+    raw.resources.familyExperiment === true && Array.isArray(raw.resources.familyState.families));
+  const s2 = boot();
+  s2.savedRaw = JSON.stringify(raw);
+  s2.load();
+  check('R5.4e 读旧 family 档迁移为 people 开启、人口/床位一致',
+    s2.p2.peopleEnabled() === true && s2.resources.peopleExperiment === true &&
+    s2.villagers.length === pop &&
+    s2.buildings.find(b => b.type === 'house' && b.progress === 1)?.occupants === 3);
+  const f = s2.p2.family.families()[0];
+  const child = s2.villagers[f.children[0]];
+  check('R5.4f 旧家庭儿童补出 age（0~16 岁）且 ageStage=child、关系恢复',
+    Number.isFinite(child.age) && child.age >= 0 && child.age < 16 * 360 &&
+    child.ageStage === 'child' && child.childOf === f.id &&
+    child.homeHouseKey === houseKey,
+    { age: child.age, stage: child.ageStage });
+  check('R5.4g 旧家庭 profile 数量与村民一致',
+    s2.p2.family.state().profiles.length === s2.villagers.length);
+}
+
+{
+  // 新 people 档：三键/两状态齐全，二次存档不漂移。
+  const s = boot();
+  s.p2.peopleEnable();
+  sustain(s);
+  s.placeComplete('house');
+  s.fast(21);
+  s.save();
+  const raw = JSON.parse(s.savedRaw);
+  check('R5.4h 新档含 peopleExperiment 与 school/family 状态',
+    raw.resources.peopleExperiment === true &&
+    raw.resources.schoolExperiment === true && raw.resources.familyExperiment === true &&
+    Array.isArray(raw.resources.schoolState.ages) &&
+    Array.isArray(raw.resources.familyState.families));
+  const beforeFamilies = JSON.stringify(raw.resources.familyState.families);
+  const beforeProfiles = JSON.stringify(raw.resources.familyState.profiles);
+
+  const s2 = boot();
+  s2.savedRaw = s.savedRaw;
+  s2.load();
+  check('R5.4i 新档读回人口/家庭/儿童一致',
+    s2.p2.peopleEnabled() && s2.villagers.length === 6 &&
+    s2.p2.family.families().length === 1 &&
+    s2.villagers[s2.p2.family.families()[0].children[0]].ageStage === 'child');
+  s2.save();
+  const raw2 = JSON.parse(s2.savedRaw);
+  check('R5.4j 二次存档 family JSON 不漂移',
+    JSON.stringify(raw2.resources.familyState.families) === beforeFamilies &&
+    JSON.stringify(raw2.resources.familyState.profiles) === beforeProfiles);
+}
+
+// ============ 5) 统一关闭 ============
+{
+  const s = boot();
+  s.p2.peopleEnable();
+  s.villagers[0].educated = true; s.villagers[0].age = 30 * 360;
+  s.resources.tools = 999;
+  check('R5.5a 开启时 ×1.2', approx(s.p2.yieldMult(s.villagers[0], { type: 'gather' }), 1.2, 1e-9));
+  s.p2.schoolDisable();
+  check('R5.5b schoolDisable 关闭统一开关并清资源键、产量还原',
+    s.p2.peopleEnabled() === false && s.p2.schoolExperiment === false &&
+    s.p2.familyExperiment === false &&
+    s.resources.peopleExperiment === undefined && s.resources.schoolExperiment === undefined &&
+    s.resources.familyExperiment === undefined &&
+    approx(s.p2.yieldMult(s.villagers[0], { type: 'gather' }), 1, 1e-9));
+
+  const s2 = boot();
+  s2.p2.familySetEnabled(true);
+  check('R5.5c familySetEnabled(true) 可再开', s2.p2.peopleEnabled() === true);
+  s2.p2.familySetEnabled(false);
+  check('R5.5d familySetEnabled(false) 关闭统一开关',
+    s2.p2.peopleEnabled() === false && s2.p2.familyExperiment === false);
+
+  const s3 = boot();
+  s3.p2.peopleSetEnabled(true);
+  check('R5.5e peopleSetEnabled(true) 幂等开启', s3.p2.peopleEnabled() === true);
+  s3.p2.peopleSetEnabled(false);
+  check('R5.5f peopleSetEnabled(false) 关闭', s3.p2.peopleEnabled() === false);
+}
+
+console.log(`\nR5 people verification: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
