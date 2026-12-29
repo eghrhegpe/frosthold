@@ -38,7 +38,9 @@ function p2ToolPosts(){
   let n=0;
   for(const b of buildings){
     if(!b||b.progress<1||b.active===false)continue;
-    if(!p2.isJobType(b.type)||['blacksmith','hall','mill'].includes(b.type))continue;
+    // tailor 为固定皮革配方（18-tailor.js），不调用 yieldMult，与铁匠铺一样不计入需工具岗位；
+    // 其完工周期仍经全局 afterCycle 计磨损，与 blacksmith 既有行为一致。
+    if(!p2.isJobType(b.type)||['blacksmith','hall','mill','tailor'].includes(b.type))continue;
     if(!groupHead(b))continue;
     n+=Math.min(maxJobs(b)??0,b.staffLimit??buildingDefs[b.type].jobs??0);
   }
