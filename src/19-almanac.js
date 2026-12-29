@@ -5,7 +5,7 @@
 // 不依赖 eventLog 容量，也不把待决选择写进只记录历史的流水。
 // 触发全部为纯条件（year/seasonIndex/seasonTime/gameTime/库存/建筑），不用 Math.random/rnd()；
 // 自动触发只写状态与 eventLog，不扣资源、不改人口；资源变动只发生在玩家点击成交时。
-// 挂载：包装 p2.wellbeingStep（50-world-step.js:29，季节切换与耗粮之后），
+// 挂载：p2.onStep 有序订阅（注册在 17 账本、17b 年度反馈之后；50-world-step.js:29 季节切换与耗粮之后），
 //       p2.pages.overviewLines 动态插入总览公告行（无公告时不保留空 pageSection），
 //       点击委托挂 document（data-almanac-action），不改 50/60/70。
 // 读档：resources 整体入档（60-persistence-loop.js:2），p2.afterLoad 回填并清理过期 offer。
@@ -51,12 +51,8 @@ function almanacPushLedger(type,cause,extra){
     if(typeof p2LedgerPush==='function') p2LedgerPush(type,cause,extra);
   }catch(e){ /* 账本不可用时不影响公告状态 */ }
 }
-if(typeof P2_LEDGER_LABELS!=='undefined' && P2_LEDGER_LABELS){
-  Object.assign(P2_LEDGER_LABELS,{
-    frost_warning:'早霜预警', merchant_offer:'行商来访',
-    merchant_trade:'行商换货', merchant_decline:'婉拒行商'
-  });
-}
+// frost_warning / merchant_* 的 label 与明细统一由 17-causal-ledger 的 P2_LEDGER_TYPES 维护；
+// 本文件只负责产生结构化事件字段（amount/secondsLeft/costKey/cost）与实时公告文案。
 
 function almanacMakeMerchantOffer(){
   const options=[];
@@ -74,7 +70,7 @@ function almanacMakeMerchantOffer(){
   return {id:a.nextId, kind:'merchant', year, season:seasonIndex, options};
 }
 
-// 每 tick 推进（在 17-causal-ledger 的 wellbeingStep 包装之后再包一层）。
+// 每 tick 推进；作为最后注册的 step observer，在 17 账本边沿与 17b 年度反馈之后执行。
 function almanacTick(){
   const a=almanacEnsureState();
   // 待决公告只在它出现的那个季节有效；换季（含入冬）后自动过期，过期=无效果、不补结算。
@@ -104,11 +100,7 @@ function almanacTick(){
   almanacSyncLine();
 }
 
-const _almanacWellbeingStep=p2.wellbeingStep;
-p2.wellbeingStep=function(dt){
-  _almanacWellbeingStep(dt);
-  almanacTick();
-};
+p2.onStep(almanacTick);
 
 // ── 总览公告行（无活跃公告时从 overviewLines 摘除，避免空 pageSection）──────────────────────
 function almanacOptionAffordable(opt){
