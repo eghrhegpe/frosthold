@@ -202,3 +202,23 @@ $('closeInspect').onclick=()=>$('inspect').style.display='none';$('rotateInspect
  syncDrops();
  $('inspect').style.display='none';selected=null;refreshHUD();message('建筑已拆除，回收了部分材料。')};
 document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=()=>{rotation=(rotation+1)%4;if(preview)preview.rotation.y=rotation*Math.PI/2;message('预览建筑旋转90°。')};$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm(first30?'只清除五年挑战存档并重开？':'确定清除本机存档并重新开始？')){resettingSave=true;localStorage.removeItem(saveSlot);location.reload()}};
+// exp/hotkeys-batch：桌面快捷键（实验原型）。数字/0 按 buildbar 顺序切模式，Space 暂停/继续，R 旋转，H 总览，F 定位所选。
+let lastSpeedForPause=1;
+document.querySelectorAll('#buildbar [data-build]').forEach((b,i)=>{if(i<=9)b.title=(b.title?b.title+' · ':'')+'快捷键 '+(i===9?'0':String(i+1));});
+window.addEventListener('keydown',ev=>{
+ if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+ const tag=(ev.target&&ev.target.tagName||'').toLowerCase();
+ if(tag==='input'||tag==='textarea'||ev.target&&ev.target.isContentEditable)return;
+ if(ev.key===' '){ev.preventDefault();
+  if(gameSpeed===0)gameSpeed=lastSpeedForPause||1;else{lastSpeedForPause=gameSpeed;gameSpeed=0;}
+  $('speed').textContent=gameSpeed===0?'⏸ 已暂停':`▶ ×${gameSpeed}`;return;}
+ if(/^[0-9]$/.test(ev.key)){
+  const btns=[...document.querySelectorAll('#buildbar [data-build]')];
+  const idx=ev.key==='0'?9:Number(ev.key)-1;
+  if(btns[idx]){if(typeof closePage==='function')closePage();setMode(btns[idx].dataset.build);}
+  return;}
+ const k=ev.key.toLowerCase();
+ if(k==='r'){$('rotate').click();}
+ else if(k==='h'){document.querySelector('[data-page="overview"]')?.click();}
+ else if(k==='f'&&selected){inspect(selected);controls.target.set(selected.x,0,selected.z);}
+});

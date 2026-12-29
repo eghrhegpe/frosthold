@@ -24,7 +24,7 @@ else if(type==='mill'){
  box(1.58,.22,1.72,mats.stone,-.14,.14,0);
  roofMesh(1.7,.8,1.8,roof,-.14,1.55,0);
  box(.18,.18,.18,mats.stone,.76,.62,0);
- for(let i=0;i<8;i++)box(.14,.1,1.05,mats.dark,.86,.62,0).rotation.x=i*Math.PI/8;
+ for(let i=0;i<8;i++){const wheelSpoke=box(.14,.1,1.05,mats.dark,.86,.62,0);wheelSpoke.rotation.x=i*Math.PI/8;wheelSpoke.userData.wheel=true;}
 }
 else if(type==='granary'){
  box(1.8,.24,1.8,wood,0,.16,0);
@@ -35,7 +35,7 @@ else if(type==='granary'){
 else if(type==='watch'){box(1.25,2,1.25,wood,0,1,0);box(1.65,.18,1.65,mats.wood,0,2.05,0);roofMesh(1.9,.9,1.9,roof,0,2.55,0);box(.28,.8,.12,mats.dark,0,1.2,.64)}
 else if(type==='woodcutter'){box(1.7,.08,1.5,mats.soil,0,.05,0);/* chopping block + axe */box(.42,.34,.42,wood,0,.24,.18);box(.06,.52,.06,wood,.11,.58,.2).rotation.z=-.35;box(.2,.09,.1,mats.stone,.2,.78,.2);/* stacked logs */for(let i=0;i<3;i++)box(.95,.11,.14,wood,-.32,.14+i*.11,-.42);/* split firewood pile */for(let i=0;i<2;i++)box(.5,.1,.12,wood,.45,.13+i*.1,-.36);/* small shed post + roof */box(.14,1.05,.14,wood,-.6,.55,.45);box(.14,1.05,.14,wood,.6,.55,.45);box(1.5,.1,.85,roof,0,1.1,.45)}
 else if(type==='gather'){box(1.7,.08,1.5,mats.soil,0,.05,0);/* thatched lean-to shelter */box(.13,1.05,.13,wood,-.55,.55,.3);box(.13,1.05,.13,wood,.55,.55,.3);box(.13,.6,.13,wood,0,.3,-.55);roofMesh(1.55,.7,1.2,mats.sack,0,1.25,.28);/* drying rack with hanging basket */box(.95,.08,.08,wood,0,1.05,-.62);box(.05,.62,.05,wood,-.45,.55,-.62);box(.05,.62,.05,wood,.45,.55,-.62);box(.22,.2,.18,mats.sack,0,.9,-.62);/* berry bushes */for(let i=0;i<3;i++)box(.3,.26,.3,mats.leaf,-.55+i*.3,.18,-.28);/* gathered berry baskets */box(.32,.22,.32,mats.sack,-.38,.18,.45);box(.32,.22,.32,mats.sack,-.02,.18,.45)}
-else {let w=type==='hall'?2.7:1.75,d=type==='hall'?2.5:1.7,h=type==='hall'?1.55:1.15;box(w,h,d,wood,0,h/2,0);box(w+.15,.16,d+.15,mats.gold,0,h*.72,0);roofMesh(w+ .25,.95,d+.25,roof,0,h+ .4,0);box(.42,.8,.12,mats.dark,0,.4,d/2+.015);for(let side of [-1,1])box(.12,.72,.12,mats.gold,side*(w*.34),.52,d/2+.03);if(type==='house'){let chimney=box(.25,.8,.25,mats.stone,-.48,h+.5,-.35);}}
+else {let w=type==='hall'?2.7:1.75,d=type==='hall'?2.5:1.7,h=type==='hall'?1.55:1.15;box(w,h,d,wood,0,h/2,0);box(w+.15,.16,d+.15,mats.gold,0,h*.72,0);roofMesh(w+ .25,.95,d+.25,roof,0,h+ .4,0);box(.42,.8,.12,mats.dark,0,.4,d/2+.015);for(let side of [-1,1])box(.12,.72,.12,mats.gold,side*(w*.34),.52,d/2+.03);if(type==='house'||type==='hall'){const chimneyW=type==='hall'?.3:.25,chimneyH=type==='hall'?.95:.8;box(chimneyW,chimneyH,chimneyW,mats.stone,-.48,h+(type==='hall'?.62:.5),-.35);}}
 // footprint outline / entrance marker (cached EdgesGeometry + shared line material)
 const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE.EdgesGeometry(boxGeo(def.w,.025,def.d));_edgesGeoCache.set(_ek,_eg)}const outline=new THREE.LineSegments(_eg,mats.outline);outline.position.y=.035;g.add(outline);return g}
 function cellAt(x,z){let gx=Math.floor(x+HALF),gz=Math.floor(z+HALF);return grid.find(t=>t.x===gx&&t.z===gz)}
