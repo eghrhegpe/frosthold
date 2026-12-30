@@ -143,7 +143,7 @@ function demolishSelected(){if(!selected||selected.type==='hall')return;const b=
   groundLots.push(l);
  }
  // Release every villager bound to this building: builders, haulers and producers, and return wood still on their backs.
- for(const v of villagers){if(v.job===b){woodPolicy.cancelDelivery(v);if(v.carry==='firewood'&&v.carryAmount>0)resources.firewood+=v.carryAmount;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;v.job=null;v.state='idle';v.path=[];v.wait=0}}
+ for(const v of villagers){if(v.post===b)v.post=null;if(v.job===b){woodPolicy.cancelDelivery(v);if(v.carry==='firewood'&&v.carryAmount>0)resources.firewood+=v.carryAmount;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;v.job=null;v.state='idle';v.path=[];v.wait=0}}
  const displacedHomes=(b.type==='house'&&b.progress>=1)?villagers.filter(v=>v.homeHouseKey===houseKey(b)):[];for(const v of displacedHomes)v.homeHouseKey=null; // 先摘出被拆民居的床位归属，建筑移除后再改派
  if(b.progress<1)resources.wood+=(b.materialsDelivered||0); // wood delivered to an unfinished site has not been built into anything yet
  else resources.wood+=Math.floor((buildingDefs[b.type].cost.wood||0)*.35);

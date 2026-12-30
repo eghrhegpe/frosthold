@@ -116,7 +116,7 @@ function validTree(v){
  return p&&forestTask(v.job,v.treeId)===(v.planting?'plant':'cut')&&
   Math.hypot(v.x-p.x,v.z-p.z)<=.54;
 }
-function productionQueue(v,skip=null,region=null){
+function productionQueue(v,skip=null,region=null,hiring=false){
  const jobs=[],counts=new Map(),roles=new Map();
  for(const w of villagers)if(w!==v&&onProduction(w)){
   const key=roleOf(w.job);
@@ -128,6 +128,10 @@ function productionQueue(v,skip=null,region=null){
  for(const w of villagers)if(w!==v&&w.job?.region)counts.set(w.job.region,(counts.get(w.job.region)||0)+1);
  for(const b of region??buildings){if(skip?.has(b)||b.removed||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){
  const key=roleOf(b);
+ if(key==='lumber'&&workOptions.posts&&!lesson){
+  if((!hiring&&v.post!==b)||v.farmPost)continue;
+  if(!v.post&&(primaryCrew(b).length>=jobLimit(b)||primaryCrew(key).length>=(roleCaps[key]??Infinity)))continue;
+ }
  if((roles.get(key)||0)>=(roleCaps[key]??Infinity))continue;
  if(isField(b)){
   if(resources.autoFarm&&(!v.farmPost||!fieldGroup(b).includes(v.farmPost)))continue;
@@ -398,11 +402,12 @@ function chooseIdleTask(v,board){
  const tried=new Set();
  const help=lesson&&gameTime<lesson.helpUntil&&!villagers.some(w=>w.lot?.foodKind);
  if(help)for(const key of reliefTasks)if(taskOffers[key](v,board,tried))return key;
- if(resources.autoFarm)v.farmPost??=claimFarmPost(v,board.fields);
- const queue=resources.autoFarm&&v.farmPost?farmerTasks:
+ recruit(v,board);
+ if(v.post&&assignProduction(v,[v.post],false,tried))return 'production';
+ const queue=v.post?workerTasks:resources.autoFarm&&v.farmPost?farmerTasks:
   haulTarget>activeHaulers()?haulerTasks:workerTasks;
  for(const key of queue){
-  if(help&&reliefTasks.includes(key))continue;
+  if((v.post&&key==='production')||(help&&reliefTasks.includes(key)))continue;
   if(taskOffers[key](v,board,tried))return key;
  }
  return '';

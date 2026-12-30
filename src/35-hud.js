@@ -131,7 +131,7 @@ function buildingInfo(b){
   meta=b.region?'连片 '+b.region.length+' 格 · 生产设置对整片生效':def.w+' × '+def.d+' 格　·　坐标 '+b.x+'，'+b.z;
   if(productive){
    if(!target)state='岗位关闭';
-   state ||= !crew.length?'等待派工':crew.some(v=>v.state==='working')?'工作中':crew.some(v=>v.state==='toWork')?'前往岗位':'已派工';
+   state ||= !crew.length?'等待派工':crew.some(v=>v.state==='working'&&(!v.post||v.job===b))?'工作中':crew.some(v=>v.state==='toWork'&&(!v.post||v.job===b))?'前往岗位':'已派工';
   }
  }
  if(paused)state=site?'施工暂停':'已暂停';
@@ -149,7 +149,7 @@ function refreshInspect(b){
  if(!site&&b.type==='lumber')refreshForestInspect(b);
  $('inspectProduction').style.display=!site&&productive?'flex':'none';
  if(!site&&productive){
-  $('inspectCrew').textContent='派工 '+crew.length+' / '+target;
+  $('inspectCrew').textContent='派工 '+crew.length+' / '+target+crewDetail(b,crew);
   $('inspectPriority').textContent='优先级 '+(b.priority||1)+' ↻';
   $('inspectToggle').textContent=paused?'恢复生产':'暂停生产';
  }

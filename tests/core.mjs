@@ -19,6 +19,7 @@
 //   T6 golden scripted run      - fixed seed + fixed build order over 3 game years, compared with golden.json
 // golden.json: written on first run when missing; pass --update-golden ONLY when an intended change moved numbers.
 import { intentAudit, auditHook } from './intent-audit.mjs';
+import {replay,postChecks} from './posts.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -123,7 +124,14 @@ function boot(randomSeed, tutorial=false, audit=null) {
   if(audit)sandbox.observeIntent=audit.observe;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  new vm.Script(gameSrc + '\n' + HOOK + (audit?auditHook:''), { filename: 'frosthold-module.js' }).runInContext(sandbox);
+  new vm.Script(gameSrc + '\n' + HOOK + (args.includes('--posts')?`
+  __sim.supporting=supporting;
+  __sim.woodOutput=0;
+  const drop=dropGoods;
+  dropGoods=(v,b,k,n,...rest)=>{
+   if(b?.type==='lumber'&&k==='wood')__sim.woodOutput+=n;
+   return drop(v,b,k,n,...rest);
+  };`:'') + (audit?auditHook:''), { filename: 'frosthold-module.js' }).runInContext(sandbox);
   if (!sandbox.__sim) throw new Error('module did not expose __sim');
   return sandbox.__sim;
 }
@@ -348,8 +356,11 @@ function firstSpot(sim, type, rot = 0) {
   return null;
 }
 
+let postSims=0;
+postChecks(seed=>{postSims++;return boot(seed)},firstSpot,check);
+if(args.includes('--posts')){replay(boot,firstSpot);process.exit(results.some(r=>!r.ok)?1:0)}
 const t0 = performance.now();
-let simCount = 0;
+let simCount = postSims;
 const sim0 = boot(); simCount++;
 {
  const items=sim0.quickItems('land');

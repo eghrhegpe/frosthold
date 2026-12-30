@@ -50,7 +50,7 @@ function refreshSiteStaff(opening=false){
  $('siteToggle').classList.toggle('stopped',paused);
  $('openRemoval').hidden=b.type==='hall';
  $('rotateInspect').hidden=b.type==='plot';
- const limit=b.staffLimit??maxJobs(b),roster=staff?primaryCrew(b):[],count=roster.length,away=roster.filter(v=>!onProduction(v)).length;
+ const limit=b.staffLimit??maxJobs(b),roster=staff?primaryCrew(b):[],count=roster.length;
  if(staff)siteIcon('openStaff','👥',count+'/'+limit,'在岗 / 本地上限');
  if(!opening&&!$('siteInfo').matches(':popover-open'))return;
  const crew=siteView==='staff'&&staff,remove=siteView==='remove',data=!crew&&!remove;
@@ -65,7 +65,7 @@ function refreshSiteStaff(opening=false){
   $('demolish').disabled=!!blocked||b.type==='hall';
  }else if(crew){
   $('siteHeading').textContent=(isField(b)?'田区':'本楼')+'岗位上限';
-  $('inspectText').textContent='在岗 '+count+' · 容量 '+maxJobs(b)+' · 职业全图上限 '+(roleCaps[roleOf(b)]??'不限')+(away?' · 含搬运 '+away+' 人':'');
+  $('inspectText').textContent='在岗 '+count+' · 容量 '+maxJobs(b)+' · 职业全图上限 '+(roleCaps[roleOf(b)]??'不限')+crewDetail(b,roster);
   $('siteLimit').textContent=limit;
   $('siteMinus').disabled=limit<=0;
   $('sitePlus').disabled=limit>=maxJobs(b);

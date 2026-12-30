@@ -71,11 +71,37 @@ function onProduction(v){return v.job&&(v.state==='working'||v.state==='toWork')
 function roleWorkers(key){
  return villagers.filter(v=>onProduction(v)&&roleOf(v.job)===key);
 }
-// 展示派生（只读，不改模拟/存档）：主岗位 = 当前生产工位，或固定农职离岗搬运时的田区；差事 = 搬运等临时任务。
+function recruit(v,board){
+ if(v.post||v.farmPost)return;
+ if(resources.autoFarm)v.farmPost=claimFarmPost(v,board.fields);
+ if(!v.farmPost&&workOptions.posts&&!lesson){
+  const site=productionQueue(v,null,board.production,true)[0];
+  if(site?.type==='lumber')v.post=site;
+ }
+}
+function trimPosts(b,n){
+ const crew=primaryCrew(b).filter(v=>v.post);
+ crew.sort((a,b)=>jobPriority(b.post)-jobPriority(a.post)||Number(b.job===b.post)-Number(a.job===a.post)||retainWorker(a,b));
+ for(const v of crew.slice(n)){
+  if(v.job===v.post&&onProduction(v))interruptTask(v,'staff');
+  v.post=null;
+ }
+}
 const CARRY_NAMES={wood:'木材',food:'粮',rawGrain:'原粮',firewood:'木柴',stone:'石料',tool:'工具',hunter:'肉'};
 const ROLE_LABELS={farm:'农夫',lumber:'伐木工',woodcutter:'劈柴工',gather:'采集工',mill:'磨工',mine:'矿工',blacksmith:'铁匠',hunter:'猎人',stonePit:'采石工',tailor:'裁缝',market:'小贩',tradingPost:'商人',school:'教师'};
 function carryingLot(v){return v.lot&&(v.state==='toPickup'||v.state==='return')?v.lot:null}
+function supporting(v,b){
+ const l=v.lot;
+ return v.job!==b&&v.state!=='idle'&&!(l?.source===b.type&&l.fx===b.x&&l.fz===b.z);
+}
+function crewDetail(b,crew){
+ const n=f=>crew.filter(f).length;
+ return b.type==='lumber'&&workOptions.posts?
+  ' · 生产 '+n(v=>v.job===b&&v.state==='working')+' · 支援 '+n(v=>supporting(v,b)):
+  n(v=>!onProduction(v))?' · 含搬运 '+n(v=>!onProduction(v)):'';
+}
 function primaryPost(v){
+ if(v.post)return v.post;
  if(v.job&&p2.isProductive(v.job.type)&&(v.state==='toWork'||v.state==='working'))return isField(v.job)?fieldGroup(v.job)[0]:v.job;
  if(carryingLot(v)&&resources.autoFarm&&v.farmPost&&!v.farmPost.removed)return fieldGroup(v.farmPost)[0];
  return null;
@@ -112,6 +138,7 @@ function changeRoleCap(key,step){
  const current=roleCaps[key]??sites.reduce((n,b)=>n+(b.staffLimit??maxJobs(b)),0);
  roleCaps[key]=Math.max(0,current+Number(step));
  if(key==='farm')reconcileFarmCrews();
+ if(key==='lumber')trimPosts(key,roleCaps[key]);
  trimProduction(roleWorkers(key),roleCaps[key]);
 }
 function adjustStaff(b,delta){
@@ -119,6 +146,7 @@ function adjustStaff(b,delta){
  b.staffLimit=Math.max(0,Math.min(max,(b.staffLimit??max)+delta));
  if(b.region){b.manual=true;sharePlan(b)}
  if(isField(b))reconcileFarmCrews();
+ if(b.type==='lumber')trimPosts(b,b.staffLimit);
  trimProduction(groupWorkers(b),b.staffLimit);
 }
 // Drop a region's manual cap and resume staffing from its current field capacity.

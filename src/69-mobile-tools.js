@@ -123,6 +123,7 @@ function buildItems(){
    const moving=groundLots.filter(l=>l.worker?.carry).length;
    return `${workOptions.haul?'空闲居民搬运':'生产者自运'} · 待取 ${groundLots.length-moving} 批 · 运输中 ${moving} 批`;
   }),
+  ...(lesson?[]:[setting('posts','🪓','固定伐木岗（实验）','差事结束优先回岗')]),
   setting('crops','🌱','作物显示','田间麦株 · 仅影响显示'),
   setting('move','👣','多点作业','农民沿田边换位 · 建筑工按施工阶段换位'),
   setting('grid','▦','露天堆场点阵','木材、食物、石料库存 · 仅影响显示'),

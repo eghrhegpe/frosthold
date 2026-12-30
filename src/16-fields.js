@@ -167,6 +167,7 @@ function sharePlan(b){
   t.active=b.active;t.priority=b.priority;t.staffLimit=b.staffLimit;t.manual=b.manual;
  }
  // Both pause controls share this path. Keep in-flight deliveries intact.
+ if(b.active===false&&b.type==='lumber')trimPosts(b,0);
  if(b.active===false&&isField(b))for(const v of farmCrew(b))v.farmPost=null;
 }
 function connectedPlots(plots){
