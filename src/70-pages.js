@@ -14,7 +14,7 @@ function overviewFoldHtml(key,summary,body){
  const open=overviewFoldState[key]?' open':'';
  return `<details class="overview-fold" data-fold="${key}"${open}><summary class="overview-fold-head">${summary}</summary><div class="overview-fold-body">${body}</div></details>`;
 }
-const isMobileToolPicker=()=>mobileHUD.matches&&!!mobileToolPages[activePage]&&!mobileToolDetails;
+const isToolPicker=()=>!!mobileToolPages[activePage]&&!mobileToolDetails;
 const pageNames={lesson:'五年挑战',economy:'经济与农业',overview:'聚落总览',build:'建筑与生产',land:'土地开发',people:'居民与劳动力'};
 const VILLAGER_SURNAMES=['石','林','周','陈','赵','吴','郑','王','李','张','刘','杨','黄','何','高','罗'];
 const VILLAGER_GIVEN=['山','木','禾','岩','雪','松','河','田','峰','岚','樵','穗','霜','远','安','宁'];
@@ -83,15 +83,15 @@ function markNav(page){
 }
 function renderPage(){
  const panel=$('pagePanel'),content=$('pageContent'),more=$('toolMore');
- const mobile=mobileHUD.matches, tools=mobile&&mobileToolPages[activePage];
- const section=mobile&&activePage==='overview'?'economy':activePage;
+ const tools=mobileToolPages[activePage];
+ const section=activePage==='overview'?'economy':activePage;
  markNav(section);
  content.dataset.page=activePage;
  more.hidden=!tools;
  if(tools)more.textContent=mobileToolDetails?'‹ 返回'+tools.title:tools.details+' ›';
  const title=tools?(mobileToolDetails?tools.details:tools.title):pageNames[activePage];
- $('pageTitle').innerHTML=(mobile?hudIcon(section==='lesson'?'watch':section):'')+title;
- if(isMobileToolPicker()){
+ $('pageTitle').innerHTML=hudIcon(section==='lesson'?'watch':section)+title;
+ if(isToolPicker()){
   panel.classList.add('open');
   content.innerHTML=mobileToolPicker(activePage);
   return;
@@ -123,7 +123,7 @@ function renderPage(){
   <div class="listCard"><div><b>木材保留 · ${woodPolicy.playerReserve()}</b><small>库存 ${resources.wood} · 施工预留 ${reservedWood()} · 自由可用 ${woodPolicy.available()}<br>保留的木材不用于生产、交易或新建设。</small></div>
   <button data-action="wood:less" aria-label="减少木材保留" ${woodPolicy.playerReserve()?'':'disabled'}>−</button>
   <button data-action="wood:more" aria-label="增加木材保留" ${woodPolicy.available()>=1?'':'disabled'}>＋</button></div>
-  <div class="listCard"><div><b>露天堆场点阵</b><small>按库存显示木材、食物、石料。隐藏后仍可交货。</small></div><button data-action="work:grid" aria-pressed="${workOptions.grid}">${workOptions.grid?'已开启':'已关闭'}</button></div><div class="buildCatalog"><div class="pageSection">新建建筑</div><div class="buildChoices">${(p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild).map(([id,n,c,d])=>`<div class="listCard"><div><b>${n}</b><small>${c} · ${d}</small></div><button data-mode="${id}">放置</button></div>`).join('')}</div></div><div class="pageSection">建造操作</div><div class="listCard"><div><b>旋转建筑</b><small>每次旋转 90°，改变占地朝向</small></div><button data-action="rotate">旋转 ↻</button></div>`;
+  <div class="listCard"><div><b>露天堆场点阵</b><small>按库存显示木材、食物、石料。隐藏后仍可交货。</small></div><button data-action="work:grid" aria-pressed="${workOptions.grid}">${workOptions.grid?'已开启':'已关闭'}</button></div><div class="pageSection">建造操作</div><div class="listCard"><div><b>旋转建筑</b><small>每次旋转 90°，改变占地朝向</small></div><button data-action="rotate">旋转 ↻</button></div>`;
  }else if(activePage==='land'){
   const forests=grid.filter(t=>t.type==='forest').length,rocks=grid.filter(t=>t.type==='rock').length,roads=grid.filter(t=>t.road).length,rockBusy=excavations.length;
   content.innerHTML=`<p class="pageSub">碎石和森林都是有限的地表资源，不会再生：建筑占地内的障碍由施工队自动清理，掉落物运回后入库（每棵树 +2 木材、每块岩石 +1 石料）；也可以用「采石」派人开凿岛上的岩石露头，完工后运回 5 石料。</p><div class="statGrid"><div class="statCard"><b>${forests}</b><small>森林地块</small></div><div class="statCard"><b>${rocks}</b><small>待清理碎石地块</small></div><div class="statCard"><b>${rockBusy}</b><small>开凿任务</small></div></div><div class="pageSection">土地工具</div><div class="listCard"><div><b>建筑自动清障</b><small>建筑占地内的树木和小石块清理后在工地边缘待运；清理后地块永久变为可建造地面。石块不会再生。</small></div><span class="tag">自动</span></div><div class="listCard"><div><b>开凿岩石</b><small>点击岛上的岩石露头，空闲居民前往开凿 12 秒，运回 5 石料${first30?'，可补水磨、矿场或铁匠铺的缺口':'（石料可用于建造哨塔）'}</small></div><button data-mode="quarry">采石</button></div><div class="listCard"><div><b>铺设道路</b><small>每格消耗 2 木材；村民经过道路时移动速度 +35%</small></div><button data-mode="road">开始</button></div>${excavations.length?`<div class="pageSection">进行中的开凿</div>${excavations.map(q=>`<div class="listCard"><div><b>岩石露头 · ${Math.floor(q.progress*100)}%</b><small>施工 ${Math.floor(q.workTime)} / 12 秒 · 完工后运输 ${q.stone} 石料</small><div class="meter"><i style="width:${q.progress*100}%"></i></div></div><span class="tag">${q.worker?(q.worker.state==='workingRock'?'开凿中':'居民前往中'):'等待劳动力'}</span></div>`).join('')}`:''}<div class="pageSection">建筑自动处理</div><div class="listCard"><div><b>树木清理</b><small>建筑占地内自动砍伐，木材入库</small></div><span class="tag">自动</span></div><div class="listCard"><div><b>地形整平</b><small>当前仅允许坡度较小的地块建造</small></div><span class="tag">有限</span></div>`;
@@ -136,17 +136,15 @@ function renderPage(){
  panel.classList.add('open');
 }
 const pagePanel=$('pagePanel');
-function closePage(){managedBuilding=null;pagePanel.classList.remove('open');if(mobileHUD.matches)markNav('map');}
+function closePage(){managedBuilding=null;pagePanel.classList.remove('open');markNav('map');}
 $('mobileMap').onclick=()=>{
  if(!pagePanel.classList.contains('open'))setMode('select');
  closePage();
 };
 $('mobileSpeed').onclick=()=>{$('speed').click();$('mobileSpeed').textContent=$('speed').textContent;};
 document.querySelectorAll('#navPages [data-page]').forEach(b=>b.addEventListener('click',()=>{
- if(mobileHUD.matches){
-  closeInspect();
-  if(pagePanel.classList.contains('open')&&activePage===b.dataset.page){closePage();return;}
- }
+ closeInspect();
+ if(pagePanel.classList.contains('open')&&activePage===b.dataset.page){closePage();return;}
  managedBuilding=null;activePage=b.dataset.page;mobileToolDetails=false;renderPage();resetPageScroll();
 }));
 function resetPageScroll(){pagePanel.scrollTop=0;$('pageContent').scrollTop=0;}
@@ -200,7 +198,7 @@ for(const event of ['pointerdown','pointerup','scroll','focusin']){
  },{capture:true,passive:true});
 }
 setInterval(()=>{
- if(!pagePanel.classList.contains('open')||isMobileToolPicker()||performance.now()<panelBusyUntil)return;
+ if(!pagePanel.classList.contains('open')||isToolPicker()||performance.now()<panelBusyUntil)return;
  if(!pagePanel.querySelector('button:active')&&!(activePage==='lesson'&&lessonPaused))renderPage();
 },1000);
-$('loading').classList.add('hide');setMode('select');if(mobileHUD.matches&&!lesson)closePage();else renderPage();startLessonUI();
+$('loading').classList.add('hide');setMode('select');if(!lesson)closePage();else renderPage();startLessonUI();
