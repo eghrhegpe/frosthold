@@ -73,6 +73,9 @@ function runCampaign(boot,seed,variant,verbose,report,quota){
  if(variant==='noland')for(const p of plans.filter(p=>p.id.startsWith('field')))plans.splice(plans.indexOf(p),1);
  if(variant==='far')plans.find(p=>p.id==='water').id='far';
  if(variant==='hand')plans.splice(plans.findIndex(p=>p.id==='water'),1);
+ if(variant==='agrarian'){
+   for(let i=plans.length-1;i>=0;i--)if(['iron','tools','smith'].includes(plans[i].id))plans.splice(i,1);
+ }
  if(variant==='poor'){
    const fn=s.p2.yieldMult;
    s.p2.yieldMult=(v,b)=>fn(v,b)*(b?.type==='plot'?.9:1);
@@ -156,7 +159,8 @@ function runCampaign(boot,seed,variant,verbose,report,quota){
    assert.equal(row.missed.length,0);
    assert(s.lesson.result.challenge&&row.best>=60);
  }
- if(variant==='hand')assert(!row.won&&row.best===0);
+ if(variant==='hand')assert(row.best===0);
+ if(variant==='agrarian'&&!quota&&seed===11)assert(row.won&&row.tools===0);
  if(!quota&&variant==='late'&&seeds.includes(seed))assert(row.pop>=14&&row.pop<20&&row.won);
  console.log(JSON.stringify(row));
  if(report)report[variant]={row,samples,seasons,mill:JSON.parse(JSON.stringify(m,(k,v)=>typeof v==='number'?n(v):v))};
@@ -182,7 +186,7 @@ export function run(boot,args){
   if(args.includes('--first30')){
     for(const seed of args.includes('--all')?seeds:[Number(args.find(a=>a.startsWith('--seed='))?.slice(7)||11)]){
       const variant=args.find(a=>a.startsWith('--variant='))?.slice(10)||'base';
-      assert(['base','early','late','hand','far','poor','noland','slow','reload'].includes(variant),'unknown variant '+variant);
+      assert(['base','early','late','hand','far','poor','noland','slow','reload','agrarian'].includes(variant),'unknown variant '+variant);
       runCampaign(boot,seed,variant,args.includes('--verbose'),null,quota);
     }
     return;

@@ -82,6 +82,11 @@ body:is([data-build-mode="plot"], [data-build-mode="road"], [data-build-mode="qu
   .toolIcons { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 6px; }
   .toolIcons button { padding: 0; font-size: 21px; background: #233a35; box-shadow: none; border-radius: 8px; }
   .toolIcons button[aria-pressed="true"] { border-color: var(--gold); background: #56462c; }
+  #pagePanel .quickIcons { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  #pagePanel .quickIcons button { display:grid; justify-items:center; gap:3px; padding:6px 0; }
+  .quickIcons small { font: 600 12px system-ui; color:#f4e5bf; }
+  .quickInfo { padding:8px 10px; background:#132a26; border:1px solid var(--line); border-radius:10px; }
+  .quickActions { display:flex; gap:5px; flex:none; }
   .toolInfo {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     min-height: 34px; margin-top: 8px; color: var(--muted); font-size: 12px;

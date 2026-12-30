@@ -18,7 +18,7 @@ function storageRoom(store,except){
  const buffer=first30&&!store&&except?.kind==='rawGrain'?12:0;
  return Math.max(0,Math.min(free-buffer-reservedFood(store,except),foodCap()-resources.food-reservedFood(undefined,except)));
 }
-function refreshHUD(){syncStockpile();
+function refreshHUD(){syncStockpile();if(selected)refreshSiteStaff();
  if(selected?.type==='granary'&&selected.progress===1){
   const reserved=reservedFood(selected);
   $('inspectText').textContent=`已存 ${storedFood(selected).toFixed(1)} / ${granaryCapacity} · 原粮 ${grainStock(selected).toFixed(1)} · 在途预留 ${reserved.toFixed(1)} · 剩余容量 ${storageRoom(selected).toFixed(1)}`;

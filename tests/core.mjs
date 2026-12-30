@@ -61,7 +61,7 @@ function makeStub() {
 }
 
 const HOOK = `
-globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
+globalThis.__sim = { nearestJob, changeRoleCap, roleWorkers, plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWelcome,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
@@ -165,6 +165,20 @@ const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok: !!ok });
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail !== undefined ? ' | ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : ''));
+}
+{
+  const s=boot(11,true);
+  check('Five winters: survival is independent of mill and smith',
+    s.lessonGoals({pop:14,stable:true}).won && !s.lessonGoals({pop:13,stable:true}).won &&
+    !s.lessonGoals({pop:20,stable:false}).won && s.lessonBook().includes('可选成就'));
+  s.lesson.summary={pop:20,stable:true,bestWater:0,tools:0};
+  s.lesson.result={won:false,challenge:false};
+  s.save();
+  const restored=boot(11,true);
+  restored.savedRaw=s.savedRaw;
+  restored.load();
+  check('Five winters: re-score archived winter independently of live population',
+    restored.villagers.length===5 && restored.lesson.result.challenge && restored.lesson.result.won);
 }
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 const VALID_STATES = new Set(['idle','toPickup', 'toWork', 'working', 'toBuild', 'building', 'clearingSite', 'toSupply', 'toSite', 'return', 'toRock', 'workingRock']);
@@ -1883,6 +1897,24 @@ function scriptedRun() {
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------
+{
+ const sim=boot(); simCount++;
+ const a=sim.buildings.find(b=>b.type==='lumber');
+ const b={...a,workers:[],x:a.x+1};
+ sim.buildings.push(b);
+ const [one,two]=sim.villagers;
+ one.job=a; one.state='working'; a.workers.push(one);
+ const capacity=a.staffLimit+b.staffLimit;
+ for(let i=1;i<capacity;i++)sim.changeRoleCap('lumber',-1);
+ const blocked=sim.nearestJob(two,null,[b])===null;
+ sim.changeRoleCap('lumber',1);
+ const open=sim.nearestJob(two,null,[b])===b&&sim.roleWorkers('lumber').length===1;
+ sim.changeRoleCap('lumber',-1);
+ sim.changeRoleCap('lumber',-1);
+ check('Shared lumber cap gates both sites without filling new slots or changing local limits',
+  blocked&&open&&!sim.roleWorkers('lumber').length&&a.staffLimit+b.staffLimit===capacity,
+  {blocked,open,capacity});
+}
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);
 console.log(`\nCORE SUMMARY: ${results.length - fails.length}/${results.length} passed; booted ${simCount} fresh sims; ${ms.toFixed(0)} ms total`);

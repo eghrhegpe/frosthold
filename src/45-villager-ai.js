@@ -77,9 +77,16 @@ function validTree(v){
   Math.hypot(v.x-p.x,v.z-p.z)<=.54;
 }
 function nearestJob(v,skip=null,region=null){
- const jobs=[],counts=new Map();
+ const jobs=[],counts=new Map(),roles=new Map();
+ for(const w of villagers)if(w!==v&&onProduction(w)){
+  const key=roleOf(w.job);
+  roles.set(key,(roles.get(key)||0)+1);
+ }
  for(const w of villagers)if(w!==v&&w.job?.region)counts.set(w.job.region,(counts.get(w.job.region)||0)+1);
- for(const b of region??buildings){if(skip?.has(b)||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){if(isField(b)){
+ for(const b of region??buildings){if(skip?.has(b)||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){
+ const key=roleOf(b);
+ if((roles.get(key)||0)>=(roleCaps[key]??Infinity))continue;
+ if(isField(b)){
   if(resources.autoFarm&&(!v.farmPost||!fieldGroup(b).includes(v.farmPost)))continue;
   if(availableFieldBed(b,v)==null)continue;
  }

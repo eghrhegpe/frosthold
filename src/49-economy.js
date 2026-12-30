@@ -9,6 +9,7 @@ function sampleEconomy(){
 }
 function readyWorker(v){return !(v.readyAt>gameTime)}
 function workingMills(){
+ if(roleCaps.mill===0)return [];
  return buildings.filter(b=>b.type==='mill'&&b.progress===1&&b.active!==false&&b.staffLimit>0);
 }
 function offerMillSupply(v){
@@ -63,6 +64,31 @@ function toggleReserve(){
  }
  reconcileFarmCrews();
  save();renderPage();
+}
+function roleOf(b){return isField(b)?'farm':b.type}
+function onProduction(v){return v.job&&(v.state==='working'||v.state==='toWork')}
+function roleWorkers(key){
+ return villagers.filter(v=>onProduction(v)&&roleOf(v.job)===key);
+}
+function roleRows(sites){
+ const labels={farm:'农夫',lumber:'伐木工',gather:'采集工',woodcutter:'劈柴工',mill:'磨工',hunter:'猎人',mine:'矿工',blacksmith:'铁匠'};
+ return [...new Set(sites.map(roleOf))].map(key=>{
+  const cap=roleCaps[key],local=sites.filter(b=>roleOf(b)===key);
+  const capacity=local.reduce((n,b)=>n+(b.active===false?0:b.staffLimit??maxJobs(b)),0);
+  return `<div class="listCard" style="align-items:center"><div style="flex:1"><b>${labels[key]||buildingDefs[key].label}</b><small>在岗 ${roleWorkers(key).length} · 可用岗位 ${capacity}</small></div>
+   <button data-action="cap:${key}:-1" ${(cap??capacity)<=0?'disabled':''}>−</button>
+   <b>${cap??'∞'}</b><button data-action="cap:${key}:1" ${cap==null?'disabled':''}>＋</button>
+   <button data-action="cap:${key}:reset" ${cap==null?'disabled':''}>不限</button></div>`;
+ }).join('');
+}
+function changeRoleCap(key,step){
+ const sites=buildings.filter(b=>groupHead(b)&&b.progress>=1&&roleOf(b)===key&&b.active!==false);
+ if(step==='reset'){delete roleCaps[key];return}
+ const current=roleCaps[key]??sites.reduce((n,b)=>n+(b.staffLimit??maxJobs(b)),0);
+ roleCaps[key]=Math.max(0,current+Number(step));
+ if(key==='farm')reconcileFarmCrews();
+ const crew=roleWorkers(key).sort((a,b)=>jobPriority(b.job)-jobPriority(a.job));
+ for(const v of crew.slice(roleCaps[key]))releaseVillager(v);
 }
 function adjustStaff(b,delta){
  const max=maxJobs(b)||0;
@@ -127,14 +153,14 @@ function economyPage(){
  const reserveStatus=!resources.autoFarm?'关闭':'固定农职';
  return `${pageButton('返回聚落','page:overview',true)}
  <div class="pageSection">人口 ${villagers.length} · 劳动力 ${villagers.length-trainees.length} · 空闲 ${idle}</div>
- <p class="pageSub">安置中 ${trainees.length} 人 · 新居民消耗口粮，30 秒后上岗。</p>
+ <p class="pageSub">安置中 ${trainees.length} 人 · 安置期 30 秒</p>
  <div class="pageSection">原粮加工</div>
  <p class="pageSub">粮仓与堆场原粮 ${totalGrain().toFixed(1)} · 启用水磨 ${workingMills().length} 座</p>
- <p class="pageSub">农田收获原粮。搬运工从库房送原粮到水磨，加工完成后再把口粮运入库。没有启用的水磨时，议事厅负责小批量手磨。</p>
+
  <div class="pageActions"><button data-mode="mill">选址建造水磨 · 20 木 8 石</button></div>
  <div class="pageSection">农田自动调度 · ${reserveStatus}</div>
- <p class="pageSub">连片农田每 5 格设 1 个农职（向上取整）。原班农工负责春播和收割，农闲时可以送料、磨粮和搬运。春播照常安排，粮仓满时收获留在地面待运。入秋最后 30 秒优先抢收，入冬仍在田里的作物会受霜损失。</p>
+
  <div class="pageActions">${pageButton(resources.autoFarm?'关闭固定农职':'启用固定农职','reserve')}</div>
  <div class="pageSection">库存趋势 · 近 ${Math.round(seconds)} 游戏秒</div>
- <p class="pageSub">交付只计运抵物资，净变包含建设、消耗和损失。曲线各自缩放。</p>${rows}`;
+${rows}`;
 }

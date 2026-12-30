@@ -137,19 +137,21 @@ function farmCrew(b){
  return villagers.filter(v=>v.farmPost&&region.includes(v.farmPost));
 }
 function reconcileFarmCrews(){
+ let remaining=roleCaps.farm??Infinity;
  const counts=new Map();
  for(const v of villagers){
   const post=v.farmPost;
   if(!post)continue;
   const region=post.region||post;
   const used=counts.get(region)||0;
-  if(!resources.autoFarm||post.removed||used>=(post.staffLimit??maxJobs(post))){
+  if(!resources.autoFarm||post.removed||remaining<=0||used>=(post.staffLimit??maxJobs(post))){
    v.farmPost=null;
    if(resources.autoFarm&&isField(v.job)&&['toWork','working'].includes(v.state))releaseVillager(v);
-  }else counts.set(region,used+1);
+  }else {remaining--;counts.set(region,used+1)}
  }
 }
 function claimFarmPost(v){
+ if(roleCaps.farm!=null&&villagers.filter(w=>w.farmPost).length>=roleCaps.farm)return null;
  const sites=buildings.filter(b=>isField(b)&&groupHead(b)&&b.progress>=1&&b.active!==false&&
   farmCrew(b).length<(b.staffLimit??maxJobs(b)));
  return sites.sort((a,b)=>(b.priority||1)-(a.priority||1)||

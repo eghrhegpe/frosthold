@@ -129,9 +129,8 @@ function lessonTick(dt,winter){
  }
  lesson.waterIdle=!milling&&totalGrain()>0&&workingMills().length?lesson.waterIdle+dt:0;
 }
-function lessonGoals(){
- const pop=villagers.length;
- const won=pop>=14&&lesson.stable&&deliveries.tools>=6&&lesson.bestWater>16;
+function lessonGoals({pop=villagers.length,stable=lesson.stable}={}){
+ const won=pop>=14&&stable;
  return {won,challenge:won&&pop>=20};
 }
 
