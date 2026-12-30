@@ -43,10 +43,10 @@ def scenario(pw, url):
       const forestNear = (x, z) => F.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
       let noForestSpot = null, placeSpot = null;
       for (const t of F.grid) {
-        if (!t.owned || t.type === 'water' || t.build) continue;
+        if (t.type === 'water' || t.build) continue;
         const x = Math.round(t.wx), z = Math.round(t.wz);
         const cells = F.footprintCells('hunter', x, z, 0);
-        if (!cells.length || cells.some(c => !c || !c.owned || c.type === 'water' || c.build)) continue;
+        if (!cells.length || cells.some(c => !c || c.type === 'water' || c.build)) continue;
         if (Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) > 0.42) continue;
         const n = forestNear(x, z);
         if (!noForestSpot && n < 3 && F.canPlace('hunter', x, z, 0) === false) noForestSpot = { x, z, forest: n };
