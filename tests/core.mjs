@@ -3,7 +3,7 @@
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
-//   node tests/core.mjs --fields | --scale
+//   node tests/core.mjs --fields | --scale [--compare]
 //   node tests/core.mjs --economy [--growth-only]
 //
 // How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
@@ -132,6 +132,13 @@ function boot(randomSeed, tutorial=false, audit=null) {
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   new vm.Script(gameSrc + '\n' + HOOK + (args.includes('--posts')||args.includes('--scale')?`
+  __sim.comparePlots=compare=>{
+   const cost=travelCost;
+   __sim.costCalls=0;
+   travelCost=t=>{__sim.costCalls++;return cost(t)};
+   compare({productionQueue,workSpots,freeStation,reachableApproach,buildingApproach},
+    (queue,approach)=>{productionQueue=queue;buildingApproach=approach});
+  };
   __sim.supporting=supporting;
   __sim.woodOutput=0;
   const drop=dropGoods;
@@ -366,7 +373,7 @@ function firstSpot(sim, type, rot = 0) {
 let simCount=0;
 if(args.includes("--scale")){
  const {scale}=await import("./scale.mjs");
- scale(boot,check);
+ scale(boot,check,args.includes('--compare'));
  process.exit(results.some(r=>!r.ok)?1:0);
 }
 function fieldDispatch(harvest,trim){
