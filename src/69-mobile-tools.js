@@ -42,7 +42,7 @@ function hudIcon(key){
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',hudIcon(el.dataset.icon)));
 
 const mobileToolPages = {
- build: {title:'建造',items:()=>p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild, details:'生产管理', action:'选址'},
+ build: {title:'建造',items:()=>buildSeqVisibleRows(p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild), details:'生产管理', action:'选址'},
  land:{title:'规划',details:'开发详情'},
  overview:{title:'聚落',details:'聚落详情'},
  economy:{title:'经济',details:'经济详情'}
@@ -107,6 +107,10 @@ function buildItems(){
    actions:`<button data-action="work:${key}" aria-pressed="${on}" aria-label="${label}">${on?'关闭':'开启'}</button>`};
  };
  return [
+  ...(buildSeqActive()&&!buildSeqUnlockedAll?[{
+   key:'stage',icon:'📜',label:'建造阶段',value:(buildSeqState().index+1)+'/'+BUILD_STAGES.length,
+   detail:buildSeqStageHint,actions:buildSeqBannerHtml
+  }]:[]),
   ...groupKeys.map(key=>{
    if(key==='road'||key==='quarry')return quickItems('land').find(i=>i.key===key);
    const [,label,cost,description]=rows.find(row=>row[0]===key);

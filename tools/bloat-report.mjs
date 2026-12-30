@@ -23,8 +23,9 @@ export const root = path.resolve(here, '..');
 // 基线：R5 整合后（84d3560）：src*.js 386,395 B / HTML 411,723 B。
 // 只保留两个总体体积极限，留约 6% 余量；超线先看改动是否值得，再决定精简或说明后调整。
 export const THRESHOLDS = {
-  maxSrcJsBytes: 410_000,
-  maxHtmlBytes: 435_000,
+  // R10：合入 37816e5 + 7167d1a + 6e1721f + a2cfd9b 后基线为 src 421,771 B / HTML 448,734 B，按 R5 先例上调阈值留 ~8 KB 余量。
+  maxSrcJsBytes: 430_000,
+  maxHtmlBytes: 460_000,
 };
 
 const KB = 1000;

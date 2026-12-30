@@ -80,6 +80,7 @@ globalThis.__sim = { pave,roadLand,reservedWood,plantRectangle,plotRectangle,see
   get buildingDefs(){return buildingDefs},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
   regularForageUsed, regularForageLeft, regularForageTake,
+  buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
   spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
@@ -2050,6 +2051,7 @@ function scriptedRun() {
     { forestCells, trunks, trees, total, again, leftAfter, keptAfterLoad, freshSeason });
 }
 
+
 // T11 — wood commitments and physical deliveries
 {
  simCount+=2;
@@ -2091,6 +2093,80 @@ function scriptedRun() {
  a.materialsDelivered=12;a.materialsInTransit=0;
  s.inspect(a);s.demolish();s.inspect(b);s.demolish();
  check('T11.11 Demolition refunds delivered and releases outstanding',r.wood===25&&s.reservedWood()===0&&p.available()===20);
+}
+
+
+// ---- T12.1 build sequence: default start exposes only the stage-1 catalog, locked buildings explain themselves ----
+{
+  const sim = boot(); simCount++;
+  const st = sim.buildSeqState();
+  const unlocked = [...st.unlocked].sort().join(',');
+  const rowTotal = sim.p2.pages.newBuild.length;
+  const rows = sim.buildSeqVisibleRows(sim.p2.pages.newBuild).map(r => r[0]);
+  const allRows = sim.p2.pages.newBuild.map(r => r[0]);
+  const millBlock = sim.buildSeqBlockReason('mill');
+  check('T12.1 fresh settlement is in build stage 1 (settle): only house/plot/lumber/woodcutter/gather are unlocked; locked mill/granary/mine/tailor are hidden from build rows with a stage reason',
+    st.index === 0 && st.def.id === 'settle' && unlocked === 'gather,house,lumber,plot,stonePit,woodcutter'
+    && rows.join(',') === 'house,plot,lumber,woodcutter,gather,stonePit'
+    && allRows.length === rowTotal && allRows.includes('mill') && allRows.includes('tailor')
+    && sim.buildSeqBlockReason('gather') === '' && millBlock.includes('阶段 2') && millBlock.includes('（0/2）'),
+    { index: st.index, unlocked, rows, allRows: allRows.length, millBlock });
+}
+
+// ---- T12.2 stage advance counts only completed buildings of the stage's own list ----
+{
+  const sim = boot(); simCount++;
+  sim.buildings.push({ type: 'house', progress: 1 });
+  let st = sim.buildSeqState();
+  const afterOne = st.index;
+  sim.buildings.push({ type: 'gather', progress: 0.5 });
+  st = sim.buildSeqState();
+  const afterHalf = st.index;
+  sim.buildings.push({ type: 'gather', progress: 1 });
+  st = sim.buildSeqState();
+  const s2 = { index: st.index, has: ['granary', 'mill', 'watch'].every(t => st.unlocked.has(t)), millBlock: sim.buildSeqBlockReason('mill'), mineBlock: sim.buildSeqBlockReason('mine') };
+  sim.buildings.push({ type: 'granary', progress: 1 });
+  st = sim.buildSeqState();
+  const s3 = { index: st.index, crop: st.def.id, has: ['mine', 'blacksmith', 'hunter', 'tailor'].every(t => st.unlocked.has(t)) };
+  sim.buildings.push({ type: 'mine', progress: 1 }, { type: 'blacksmith', progress: 1 });
+  st = sim.buildSeqState();
+  const rows = sim.buildSeqVisibleRows(sim.p2.pages.newBuild).map(r => r[0]);
+  const s4 = { index: st.index, crop: st.def.id, next: st.next, rows, allOpen: ['barn', 'market', 'tradingPost', 'tailor', 'mill', 'mine'].every(t => sim.buildSeqBlockReason(t) === '') };
+  check('T12.2 build stages advance on completed buildings only: 0 (house 1/2, gather half-built) -> 1 after 2 completed -> 2 after a granary/mill/watch -> 3 after 2 craft buildings; stage 4 unlocks every remaining row',
+    afterOne === 0 && afterHalf === 0 && s2.index === 1 && s2.has && s2.millBlock === '' && s2.mineBlock.includes('阶段 3')
+    && s3.index === 2 && s3.crop === 'craft' && s3.has
+    && s4.index === 3 && s4.crop === 'prosper' && s4.next === null && s4.rows.length === sim.p2.pages.newBuild.length && s4.allOpen,
+    { afterOne, afterHalf, s2, s3, s4: { index: s4.index, rows: s4.rows.length, allOpen: s4.allOpen } });
+}
+
+// ---- T12.3 advice prefers an unlocked goalState blocker, otherwise the stage default order ----
+{
+  const sim = boot(); simCount++;
+  const a0 = sim.buildSeqAdvice();
+  sim.buildings.push({ type: 'house', progress: 1 });
+  const a1 = sim.buildSeqAdvice();
+  check('T12.3 build advice reuses goal blockers when the building is unlocked (start: housing full -> house) and falls back to the stage default list once the blocker clears (gather hut first)',
+    a0 && a0.type === 'house' && /民居/.test(a0.title) && a1 && a1.type === 'gather' && /采集小屋/.test(a1.title),
+    { a0: a0 && { type: a0.type, title: a0.title }, a1: a1 && { type: a1.type, title: a1.title } });
+}
+
+// ---- T12.4 unlockAll / setEnabled / first30 bypasses ----
+{
+  const sim = boot(); simCount++;
+  sim.p2.buildSequence.unlockAll(true);
+  const allOpen = ['mill', 'granary', 'mine', 'blacksmith', 'hunter', 'tailor', 'barn', 'market', 'tradingPost'].every(t => sim.buildSeqBlockReason(t) === '');
+  const rowsOpen = sim.buildSeqVisibleRows(sim.p2.pages.newBuild).length;
+  sim.p2.buildSequence.unlockAll(false);
+  const relocked = sim.buildSeqBlockReason('mill').includes('阶段 2');
+  sim.p2.buildSequence.setEnabled(false);
+  const offRows = sim.buildSeqVisibleRows(sim.p2.pages.newBuild).length;
+  const offBlock = sim.buildSeqBlockReason('tailor');
+  sim.p2.buildSequence.setEnabled(true);
+  const simL = boot(null, true); simCount++;
+  const lessonOff = !simL.p2.buildSequence.enabled() && simL.buildSeqBlockReason('tailor') === '' && simL.buildSeqVisibleRows(simL.p2.pages.newBuild).length === simL.p2.pages.newBuild.length;
+  check('T12.4 debug bypasses work: unlockAll shows every building and clears block reasons, setEnabled(false) and ?first30 disable gating entirely, re-enabling restores stage locks',
+    allOpen && rowsOpen === sim.p2.pages.newBuild.length && relocked && offRows === sim.p2.pages.newBuild.length && offBlock === '' && lessonOff,
+    { allOpen, rowsOpen, relocked, offRows, offBlock, lessonOff });
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------

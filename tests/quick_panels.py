@@ -92,6 +92,11 @@ with sync_playwright() as pw:
         p.keyboard.press('Escape')
         p.click('#navPages [data-page="build"]')
         p.click('[data-category="forest"]')
+        assert not p.is_visible('[data-quick="hunter"]')
+        p.click('[data-quick="stage"]')
+        assert p.is_visible('#quickInfo [data-build-stage]')
+        p.keyboard.press('Escape')
+        p.evaluate("() => {window.__frost.p2.buildSequence.unlockAll();window.__frost.renderPage()}")
         for key in ('lumber','gather','hunter','woodcutter'):
             assert p.is_visible(f'[data-quick="{key}"]')
         assert not p.is_visible('[data-quick="house"]')
@@ -115,6 +120,7 @@ with sync_playwright() as pw:
             assert icon.inner_text()!=before
             p.keyboard.press('Escape')
         p.reload()
+        p.evaluate('window.__frost.p2.buildSequence.unlockAll()')
         p.click('#navPages [data-page="build"]')
         assert p.is_visible('[data-category="forest"][aria-pressed=true]')
         assert p.is_visible('[data-quick="hunter"].remembered')

@@ -22,6 +22,7 @@ def scenario(pw, url):
     b, ctx = launch(pw)
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
+    page.evaluate("() => { const F = window.__frost; if (F.p2 && F.p2.buildSequence) { F.p2.buildSequence.unlockAll(true); F.refreshHUD(); } }")
 
     # S22.1 buildbar button, build popover, mode switch, placement rules
     ui = page.evaluate(r"""() => {
