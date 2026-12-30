@@ -191,7 +191,27 @@ function farmInterruptReplay(audit=intentAudit()){
    !lost&&released&&preserved&&seconds<6);
  }
 }
+function regionReplay(resize){
+ const s=boot(12345),plots=s.buildings.filter(b=>b.type==='plot');
+ for(const b of s.buildings){
+  if(b.type==='plot')b.sown=[{start:-100,duration:12}];
+  else b.active=false;
+ }
+ s.resources.autoFarm=true;
+ let cut=null;
+ for(let i=0;i<1200&&plots.some(b=>b.sown[0]);i++){
+  s.stepWorld(.05);
+  const crew=s.groupWorkers(plots[0]);
+  if(cut===null&&crew.length===2&&crew.every(v=>v.state==='working'&&v.wait>=.2)){
+   cut=+s.gameTime.toFixed(2);
+   if(resize){s.adjustStaff(plots[0],-1);s.adjustStaff(plots[0],1)}
+  }
+ }
+ const grain=s.groundLots.reduce((n,l)=>n+(l.kind==='rawGrain'?l.amount:0),s.deliveries.rawGrain||0);
+ return {resize,cut,seconds:+s.gameTime.toFixed(2),harvested:plots.filter(b=>!b.sown[0]).length,grain};
+}
 if(args.includes('--intents')){
+ console.table([regionReplay(false),regionReplay(true)]);
  const audit=intentAudit();
  farmInterruptReplay(audit);
  console.log('Staffing replay',audit.summary());
@@ -2426,17 +2446,22 @@ interruptionReplay();
 const audit=intentAudit();
 farmInterruptReplay(audit);
 const report=audit.summary();
-check('T17 全员减员记录覆盖四组回放，限制总进度损失',
- report.staff===4&&report.lostWork<=1.21&&!report.loaded&&report.interruptedApproach>0,report);
+check('T17 全员减员记录覆盖四组回放，限制清零的个人计时',
+ report.staff===4&&report.resetTimer<=1.21&&!report.loaded&&report.interruptedApproach>0,report);
 {
  const trace=intentAudit(),v={job:{type:'plot'},state:'toWork',bed:0,path:[],x:0,z:0};
  const sample=(time,bed,reason)=>{v.bed=bed;trace.observe(v,time,reason)};
- sample(0,0,'staff');sample(.1,1);sample(.2,1,'staff');sample(.3,0);
+ const region=[];
+ v.job.region=region;
+ sample(0,0,'staff');v.job={type:'plot',region};sample(.1,0);sample(.2,0,'staff');sample(.3,0);
+ const original=v.job,other={type:'plot'};
+ sample(.4,0,'staff');v.job=other;sample(.5,0);sample(.6,0,'staff');
+ v.job=original;sample(.7,0);
  sample(1,0,'staff');sample(1.1,0);
  sample(2,0,'staff');sample(4.1,0);
  sample(5,0,'pause');sample(5.1,0);
- check('T17 区分同田换垄、两秒内折返、超时重领和手动暂停',
-  trace.summary().aba===1&&trace.summary().reclaims===1&&trace.events[0].aba&&trace.events[2].reclaim);
+ check('T17 区分同区换格、两秒内折返、超时重领和手动暂停',
+  trace.summary().aba===1&&trace.summary().reclaims===3&&trace.events[2].aba&&trace.events[4].reclaim);
 }
 {
  const trace=intentAudit(),v={job:{type:'lumber'},treeId:1,state:'toWork',path:[],x:0,z:0};
@@ -2445,9 +2470,15 @@ check('T17 全员减员记录覆盖四组回放，限制总进度损失',
  v.treeId=2;v.x=.25;trace.observe(v,1);
  v.x=2;trace.observe(v,1.5);
  check('T17 同伐木场换树折返只统计实际回走距离',
-  trace.summary().retreat===.75&&!trace.summary().reclaims);
+  trace.summary().retreat===.75&&trace.summary().reclaims===1);
 }
-simCount+=6;
+{
+ const base=regionReplay(false),changed=regionReplay(true);
+ check('T17 九格田短时减员后整组完成收割，产量不变',
+  base.cut!=null&&base.cut===changed.cut&&base.harvested===9&&changed.harvested===9&&
+  base.grain>0&&base.grain===changed.grain&&changed.seconds<=base.seconds+1,{base,changed});
+}
+simCount+=8;
 {
  const s=boot();simCount++;
  s.resources.wood=100;

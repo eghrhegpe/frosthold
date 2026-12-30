@@ -4,8 +4,8 @@ function target(v){
  if(v.lot)return v.lot;
  if(!v.job)return null;
  const j=v.job;
- if(j.type==='lumber')return [j,v.treeId,v.planting?'plant':'cut'];
- if(j.type==='farm'||j.type==='plot')return [j,v.bed];
+ // Changing beds, plots or trees within a post is normal crew work.
+ if(j.type==='farm'||j.type==='plot')return j.region||j;
  return [j,['toSupply','toSite'].includes(v.state)?'supply':'work'];
 }
 function same(a,b){
@@ -69,7 +69,7 @@ export function intentAudit(windowSeconds=2){
   const staff=events.filter(e=>e.reason==='staff');
   const sum=k=>+staff.reduce((n,e)=>n+e[k],0).toFixed(2);
   return {interruptions:events.length,staff:staff.length,reclaims:staff.filter(e=>e.reclaim).length,
-   aba:staff.filter(e=>e.aba).length,lostWork:sum('work'),interruptedApproach:sum('approach'),retreat:sum('retreat'),
+   aba:staff.filter(e=>e.aba).length,resetTimer:sum('work'),interruptedApproach:sum('approach'),retreat:sum('retreat'),
    loaded:events.filter(e=>e.loaded&&e.reason!=='removed').length};
  }
  return {observe,events,summary};
