@@ -52,25 +52,16 @@ const mobileToolPages = {
 // Keep the controls mounted while live counts change.
 let quickKey='';
 function overviewItems(){
- const homes=buildings.filter(b=>b.type==='house'&&b.progress>=1).length;
- const wellbeing=p2.wellbeing.targets(),mood=p2.wellbeing.mood();
+  const wellbeing=p2.wellbeing.targets(),mood=p2.wellbeing.mood();
  const sites=(done,key,icon,label)=>{
   const list=buildings.flatMap((b,i)=>groupHead(b)&&(b.progress>=1)===done?
    [`<button data-inspect="${i}">${buildingDefs[b.type].label} · ${done?(b.region?b.region.length+' 格':b.active===false?'暂停':'查看'):Math.floor(b.progress*100)+'%'}</button>`]:[]);
   return {key,icon,label,value:list.length,detail:list.length?'': '暂无建筑',actions:list.join('')};
  };
  return [
-  {key:'population',icon:'👥',label:'人口 / 住房容量',value:villagers.length+'/'+popCap(),
-   detail:`住宅 ${homes} 座 · 空闲 ${villagers.filter(v=>readyWorker(v)&&v.state==='idle').length} 人`,actions:pageButton('居民与劳动力','page:people')},
   {key:'health',icon:'❤️',label:'健康',value:Math.round(resources.health??85),
    detail:`营养 ${wellbeing.nutritionPct}%${wellbeing.starving?' · 断粮':''}`},
   {key:'mood',icon:'🙂',label:'幸福',value:Math.round(mood.value),detail:`${mood.low?'低落':'正常'} · 工作间隔 ${mood.interval} 秒`},
-  {key:'season',label:'五年挑战',value:'',
-   detail:'独立存档',actions:lesson?lessonButton('tab:plan','五年挑战'):lessonButton('enter','进入挑战')},
-  {key:'food',icon:'🍞',label:'口粮与物资',value:Math.floor(resources.food),alert:resources.food<20?'⚠ 存粮告急':'',
-   detail:`容量 ${foodCap()} · 原粮 ${totalGrain().toFixed(1)}<br>累计交付口粮 ${deliveries.food.toFixed(1)}<br>${p2.pages.overviewLines.map(fn=>fn()).join('<br>')}`,actions:pageButton('经济与农业','page:economy')},
-  {key:'fuel',icon:'🔥',label:'木柴与建材',value:Math.floor(resources.firewood??0),alert:seasonIndex===3&&(resources.firewood??0)<=0?'⚠ 木柴耗尽':'',
-   detail:`木材 ${Math.floor(resources.wood)} · 石料 ${Math.floor(resources.stone)}<br>累计交付木柴 ${(deliveries.firewood||0).toFixed(1)} · 木材 ${deliveries.wood.toFixed(1)} · 石料 ${deliveries.stone||0}`,actions:pageButton('经济与农业','page:economy')},
   sites(true,'completed','🏠','已完工建筑'),
   sites(false,'construction','🔨','施工中'),
   setting('crops','🌱','作物显示','田间麦株 · 仅影响显示'),
@@ -172,20 +163,23 @@ function quickItems(page){
   {key:'grain',icon:'🌾',label:'原粮',value:Math.floor(totalGrain()),detail:`启用水磨 ${workingMills().length} 座 · 20 木 8 石`,actions:'<button data-mode="mill">建水磨</button>'},
   {key:'farm',icon:'🧑‍🌾',label:'固定农职',value:resources.autoFarm?'开':'关',detail:`已固定 ${villagers.filter(v=>v.farmPost).length} 人`,actions:pageButton(resources.autoFarm?'关闭':'启用','reserve')},
   ...Object.entries(flowKeys).map(([key,label])=>({
-   key,label,icon:icons[key],value:Math.floor(resources[key]||0),detail:()=>stockTrend(key)
+    key,label,icon:icons[key],value:Math.floor(resources[key]||0),detail:()=>{
+     const extra=key==='food'?`储存上限 ${foodCap()}${resources.food<20?' · 存粮告急':''}`:
+      key==='firewood'&&seasonIndex===3&&(resources.firewood??0)<=0?'木柴耗尽，冬季取暖受影响':'';
+     return (extra?extra+'<br>':'')+stockTrend(key);
+    }
   })),
   ...(!lesson?[{key:'challenge',icon:'🏆',label:'五年挑战',value:'5年',detail:'独立存档',actions:lessonButton('enter','进入挑战')}]:[])
  ];
 }
-// The overview has visible names even without icons; HUD values are not repeated in its shortcuts.
+// Settlement metrics and display settings stay here; resources and population live where they are managed.
 const overviewGroups=[
  ['概况',[['health','健康'],['mood','幸福'],['completed','已完工'],['construction','施工中']]],
- ['地图显示',[['crops','作物显示'],['grid','堆场点阵']]],
- ['更多详情',[['population','人口'],['food','口粮'],['fuel','木柴'],['season','五年挑战']]]
+ ['地图显示',[['crops','作物显示'],['grid','堆场点阵']]]
 ];
 function overviewQuickGroups(){
- return overviewGroups.map(([title,entries],index)=>`<section class="settlementQuickGroup${index===2?' settlementLinks':''}" aria-label="${title}">
-  <h3>${title}</h3><div>${entries.map(([key,label])=>`<button data-quick="${key}"><span>${label}</span><small${index===2?' hidden':''}></small></button>`).join('')}</div></section>`).join('');
+ return overviewGroups.map(([title,entries])=>`<section class="settlementQuickGroup" aria-label="${title}">
+  <h3>${title}</h3><div>${entries.map(([key,label])=>`<button data-quick="${key}"><span>${label}</span><small></small></button>`).join('')}</div></section>`).join('');
 }
 function quickPanel(content,page){
  const items=quickItems(page),item=items.find(i=>i.key===quickKey)||items[0];
@@ -195,15 +189,25 @@ function quickPanel(content,page){
  if(content.firstElementChild?.dataset.quickPage!==page||content.firstElementChild.dataset.keys!==keys||content.firstElementChild.dataset.categoryId!==category){
   content.innerHTML=`<div data-keys="${keys}" data-quick-page="${page}" data-category-id="${category}">
    ${category?buildTabs():''}
-   <div class="quickAlerts" role="status"></div>
+    <div class="quickAlerts" role="status"></div>
+    ${page==='people'?'<p class="quickPopulation pageSub"></p>':''}
    ${category&&!items.some(i=>i.portrait||i.key==='road')?'<p class="pageSub">本类建筑尚未解锁，完成地图上的阶段目标后再来看看。</p>':''}
     ${settlement?overviewQuickGroups():`<div class="toolIcons quickIcons">${items.filter(i=>i.key!=='stage').map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small>${i.portrait?`<span class="buildCost">${i.cost.replace(/木材/g,'木').replace(/石料/g,'石').replace(/\s/g,'')}</span>`:''}</button>`).join('')}</div>`}
-   ${items.some(i=>i.key==='stage')?'<button class="unlockGuide" data-quick="stage" aria-controls="quickInfo">查看解锁条件 ›</button>':''}
+    ${items.some(i=>i.key==='stage')?'<button class="unlockGuide" data-quick="stage" aria-controls="quickInfo">查看解锁条件 ›</button>':''}
+    ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','五年挑战 ›')}</div>`:''}
    <div class="toolInfo quickInfo" id="quickInfo" popover="auto" aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }
- const alerts=content.querySelector('.quickAlerts'),warning=items.map(i=>i.alert).filter(Boolean).join(' · ');
+ const alerts=content.querySelector('.quickAlerts'),warning=(settlement?[
+  resources.food<20?'存粮告急':'',seasonIndex===3&&(resources.firewood??0)<=0?'木柴耗尽':''
+ ]:items.map(i=>i.alert)).filter(Boolean).join(' · ');
  if(alerts.textContent!==warning)alerts.textContent=warning;
+ const population=content.querySelector('.quickPopulation');
+ if(population){
+  const homes=buildings.filter(b=>b.type==='house'&&b.progress>=1).length;
+  const text=`人口 / 住房容量 ${villagers.length}/${popCap()} · 住宅 ${homes} 座 · 空闲 ${items[0].value} 人`;
+  if(population.textContent!==text)population.textContent=text;
+ }
  const popup=content.querySelector('#quickInfo');
  if(popup)popup.ontoggle=()=>content.querySelectorAll('[data-quick]').forEach(b=>b.setAttribute('aria-pressed',String(popup.matches(':popover-open')&&b.dataset.quick===quickKey)));
  for(const i of items){
@@ -212,10 +216,8 @@ function quickPanel(content,page){
    if(i.key==='stage')continue;
    if(settlement){
     const value=b.querySelector('small');
-    if(!value.hidden){
-     const text=i.on===undefined?String(i.value):i.on?'开启':'关闭';
-     if(value.textContent!==text)value.textContent=text;
-    }
+    const text=i.on===undefined?String(i.value):i.on?'开启':'关闭';
+    if(value.textContent!==text)value.textContent=text;
     b.setAttribute('aria-controls','quickInfo');
     continue;
    }
@@ -228,7 +230,7 @@ function quickPanel(content,page){
   }else if(!category&&icon.textContent!==i.icon)icon.textContent=i.icon;
   b.setAttribute('aria-label',i.label+' '+(i.cost||i.value));
   b.setAttribute('aria-controls','quickInfo');
-  b.querySelector('small').textContent=category?i.label+(i.value===''?'':' · '+i.value):i.value;
+   b.querySelector('small').textContent=category||page==='economy'?i.label+(i.value===''?'':' · '+i.value):i.value;
  }
  content.querySelector('.quickInfo strong').textContent=item.label+(item.value===''?'':' · '+item.value);
  content.querySelector('.quickInfo p').innerHTML=typeof item.detail==='function'?item.detail():item.detail;

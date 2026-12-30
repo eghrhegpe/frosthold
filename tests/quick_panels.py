@@ -35,6 +35,8 @@ with sync_playwright() as pw:
         tap('[data-quick="food"]')
         p.wait_for_timeout(1100)
         assert '口粮' in p.inner_text('.quickInfo')
+        assert '储存上限' in p.inner_text('#quickInfo') and '库存' in p.inner_text('#quickInfo')
+        assert '原粮' not in p.inner_text('#quickInfo') and not p.locator('#quickInfo [data-action^="page:"]').count()
         assert p.eval_on_selector('#pageContent','e=>e.scrollWidth<=e.clientWidth')
         p.locator('#pagePanel').screenshot(path='_serve/econ.png')
         assert p.is_visible('#quickInfo')
@@ -64,18 +66,19 @@ with sync_playwright() as pw:
         assert p.inner_text('[data-quick="lumber"] small').endswith('/∞')
         p.set_viewport_size({"width":1280,"height":800})
         p.reload()
-        # W0：作物显示/露天堆场点阵从建造页移到总览，overview 快捷盘为 10 项。
-        assert p.locator('[data-quick-page="overview"] [data-quick]').count()==10
-        assert p.locator('.settlementQuickGroup h3').all_text_contents()==['概况','地图显示','更多详情']
+        # 聚落不再为居民和资源保留中转卡。
+        assert p.locator('[data-quick-page="overview"] [data-quick]').count()==6
+        assert p.locator('.settlementQuickGroup h3').all_text_contents()==['概况','地图显示']
         for key,label in [('health','健康'),('mood','幸福'),('completed','已完工'),('construction','施工中'),('crops','作物显示'),('grid','堆场点阵')]:
             assert p.locator(f'[data-quick="{key}"] span').inner_text()==label
-        assert not p.locator('.settlementLinks [data-quick="population"] small').is_visible()
+        assert p.locator('.settlementChallenge [data-lesson]').count()==1
         assert p.locator('#pageTitle svg path').get_attribute('d')==p.locator('#navPages [data-page="overview"] svg path').get_attribute('d')
         p.click('[data-quick="completed"]')
         assert p.locator('#quickInfo [data-inspect]').count()>0
         p.keyboard.press('Escape')
-        p.click('[data-quick="population"]')
-        p.click('#quickInfo [data-action="page:people"]')
+        p.click('#navPages [data-page="people"]')
+        assert '人口 / 住房容量' in p.inner_text('.quickPopulation') and '空闲' in p.inner_text('.quickPopulation')
+        assert not p.is_visible('#quickInfo')
         assert p.is_visible('[data-quick="lumber"]')
         # 总览快捷盘可直接切换两个显示开关，aria-pressed 与图标开/关同步。
         p.click('#navPages [data-page="overview"]')
