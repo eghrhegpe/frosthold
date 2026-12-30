@@ -42,6 +42,8 @@ class Session:
         self.page.on('pageerror', lambda e: self.errors.append(str(e)))
         self.page.goto(url, wait_until='domcontentloaded')
         self.page.wait_for_function('()=>!!window.drawMap')
+        # 新建筑默认按阶段解锁（src/33-build-sequence.js）；触屏回归覆盖全部工具，直接解锁全表。
+        self.page.evaluate("()=>{const f=window.__frost;if(f&&f.p2&&f.p2.buildSequence)f.p2.buildSequence.unlockAll(true)}")
         self.page.set_default_timeout(4500)
         self.cdp = self.ctx.new_cdp_session(self.page)
         self.shots = shots

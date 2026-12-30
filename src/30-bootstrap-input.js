@@ -32,6 +32,7 @@ function toolHint(){
  return '放置'+buildingDefs[mode].label+'：点击绿色预览位置确认。';
 }
 function setMode(m){
+ const blocked=buildSeqBlockReason(m);if(blocked){message(blocked);return}
  stopGestures();closeInspect();clearPlacement();
  mode=m;
  document.body.dataset.buildMode=m;
@@ -168,7 +169,7 @@ window.addEventListener('keydown',ev=>{
   if(gameSpeed===0)gameSpeed=lastSpeedForPause||1;else{lastSpeedForPause=gameSpeed;gameSpeed=0;}
   $('speed').textContent=gameSpeed===0?'⏸ 已暂停':`▶ ×${gameSpeed}`;return;}
  if(/^[0-9]$/.test(ev.key)){
-  const btns=[...document.querySelectorAll('#buildbar [data-build]')];
+  const btns=[...document.querySelectorAll('#buildbar [data-build]')].filter(b=>!b.hidden);
   const idx=ev.key==='0'?9:Number(ev.key)-1;
   if(btns[idx]){if(typeof closePage==='function')closePage();setMode(btns[idx].dataset.build);}
   return;}

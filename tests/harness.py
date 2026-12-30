@@ -242,6 +242,7 @@ window.__frost = {
   get excavations(){return excavations},
   get deliveries(){return deliveries},
   get mode(){return mode},
+  get p2(){return p2},
   get rotation(){return rotation}, set rotation(v){rotation=v},
   get builderTarget(){return builderTarget}, set builderTarget(v){builderTarget=v},
   get gameSpeed(){return gameSpeed}, set gameSpeed(v){gameSpeed=v},

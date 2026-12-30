@@ -42,7 +42,7 @@ function hudIcon(key){
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',hudIcon(el.dataset.icon)));
 
 const mobileToolPages = {
- build: {title:'建造',items:()=>p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild, details:'生产管理', action:'选址'},
+ build: {title:'建造',items:()=>buildSeqVisibleRows(p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild), details:'生产管理', action:'选址'},
  land: {items:()=>[
   ['road','铺设道路','每格 2 木材','点起点和终点，自动绕障。已有道路免费沿用，通行提速 35%。'],
   ['quarry','开凿岩石','产出 5 石料','每格 5 石，清障同量。工具齐备 12 秒，徒手 24 秒。'],
@@ -56,10 +56,12 @@ function mobileToolPicker(page){
   <button data-mobile-tool="${id}" aria-label="${label}" aria-pressed="false">
    ${hudIcon(id)}<small>${label.replace('单格','')}</small>
   </button>`).join('');
- return `<div class="toolPicker">
+ const banner=page==='build'?buildSeqBannerHtml():'';
+ const hint=page==='build'&&buildSeqStageHint();
+ return `<div class="toolPicker">${banner}
   <div class="toolIcons">${buttons}</div>
   <div id="mobileToolInfo" class="toolInfo" aria-live="polite">
-   <span>轻点${page==='build'?'建筑':'工具'}查看用途和成本</span>
+   <span>${hint||`轻点${page==='build'?'建筑':'工具'}查看用途和成本`}</span>
   </div>
  </div>`;
 }
