@@ -132,3 +132,9 @@ button.primary{background:linear-gradient(180deg,#a17d42,#76582e);border-color:#
 .quickAlerts:not(:empty){color:#ffbc91;margin-bottom:8px;font-weight:600}
 #quickInfo .quickActions:has([data-inspect]){flex-direction:column}
 #quickInfo p:empty{display:none}
+
+[data-quick-page="build"] .quickIcons small:empty{display:none}
+[data-quick-page="build"] [data-enabled]{margin-top:6px}
+[data-quick-page="build"] [data-enabled=true] small{color:#a6e6bb}
+[data-quick-page="build"] [data-enabled=false] small{color:#c3cbc7}
+[data-quick-page="build"] .quickIcons [data-quick="sites"]{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px}

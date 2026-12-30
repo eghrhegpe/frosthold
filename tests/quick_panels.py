@@ -11,6 +11,15 @@ with sync_playwright() as pw:
         p.on("pageerror",lambda e: errors.append(str(e)))
         p.goto(url)
         tap=lambda sel:p.locator(sel).tap()
+        tap('#navPages [data-page="build"]')
+        tap('[data-quick="haul"]')
+        tap('[data-action="work:haul"]')
+        assert '生产者自运' in p.inner_text('#quickInfo')
+        p.keyboard.press('Escape')
+        tap('[data-quick="house"]')
+        assert '25 木材' in p.inner_text('#quickInfo')
+        tap('#quickInfo [data-mode="house"]')
+        assert p.locator('body').get_attribute('data-build-mode')=='house'
         tap('#navPages [data-page="economy"]')
         tap('[data-quick="food"]')
         p.wait_for_timeout(1100)
@@ -73,7 +82,30 @@ with sync_playwright() as pw:
         assert p.is_enabled('[data-action="cap:lumber:reset"]')
         p.keyboard.press('Escape')
         p.click('#navPages [data-page="build"]')
-        p.locator('.listCard').filter(has_text='伐木').locator('[data-inspect]').click()
+        p.click('[data-quick="hunter"]')
+        assert '15 木材' in p.inner_text('#quickInfo')
+        p.click('#quickInfo [data-mode="hunter"]')
+        assert p.locator('body').get_attribute('data-build-mode')=='hunter'
+        p.click('#navPages [data-page="build"]')
+        for key in ['haul','move','grid','crops']:
+            icon=p.locator('[data-quick="'+key+'"]')
+            before=icon.inner_text()
+            icon.click()
+            p.click('[data-action="work:'+key+'"]')
+            assert icon.inner_text()!=before
+            p.keyboard.press('Escape')
+        p.reload()
+        p.click('#navPages [data-page="build"]')
+        assert p.inner_text('[data-quick="move"] small')=='开'
+        assert p.inner_text('[data-quick="grid"] small')=='关'
+        assert p.inner_text('[data-quick="crops"] small')=='关'
+        p.click('[data-quick="rotate"]')
+        old=p.inner_text('#quickTitle')
+        p.click('[data-action="rotate"]')
+        assert p.inner_text('#quickTitle')!=old
+        p.keyboard.press('Escape')
+        p.click('[data-quick="sites"]')
+        p.locator('#quickInfo [data-inspect]').filter(has_text='伐木').click()
         assert not p.is_visible('#pagePanel')
         p.click('#sitePriority')
         assert '中' in p.inner_text('#sitePriority')

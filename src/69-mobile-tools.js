@@ -24,7 +24,35 @@ function overviewItems(){
   sites(false,'construction','🔨','施工中')
  ];
 }
+function buildItems(){
+ const sites=buildings.flatMap((b,index)=>groupHead(b)&&(b.progress<1||p2.isProductive(b.type))?[{b,index}]:[]);
+ const setting=(key,icon,label,detail)=>{
+  const on=workOptions[key];
+  return {key,icon,label,value:on?'开':'关',on,detail,
+   actions:`<button data-action="work:${key}" aria-pressed="${on}" aria-label="${label}">${on?'关闭':'开启'}</button>`};
+ };
+ return [
+  ...p2.pages.newBuild.map(([key,label,cost,description])=>({
+   key,label,icon:mobileToolIcons[key]||'▦',value:'',detail:cost+'<br>'+description,
+   actions:`<button class="primary" data-mode="${key}">选址</button>`
+  })),
+  {key:'rotate',icon:'↻',label:'建筑朝向',value:rotation*90+'°',detail:'新建建筑',actions:pageButton('旋转 90°','rotate')},
+  setting('haul','🚚','自动搬运',()=>{
+   const moving=groundLots.filter(l=>l.worker?.carry).length;
+   return `${workOptions.haul?'空闲居民搬运':'生产者自运'} · 待取 ${groundLots.length-moving} 批 · 运输中 ${moving} 批`;
+  }),
+  setting('crops','🌱','作物显示','田间麦株 · 仅影响显示'),
+  setting('move','👣','多点作业','农民沿田边换位 · 建筑工按施工阶段换位'),
+  setting('grid','▦','露天堆场点阵','木材、食物、石料库存 · 仅影响显示'),
+  {key:'sites',icon:'🏗️',label:'工地与生产建筑',value:sites.length,detail:sites.length?'':'暂无工地或生产建筑',
+   actions:()=>sites.map(({b,index})=>{
+    const state=b.active===false?'暂停':b.progress<1?'施工中':'生产';
+    return `<button data-inspect="${index}">${buildingDefs[b.type].label} · ${state} · ${['','低','中','高'][b.priority||1]}优先级<br><small>${siteStatus(b)}</small></button>`;
+   }).join('')}
+ ];
+}
 function quickItems(page){
+ if(page==='build')return buildItems();
  if(page==='overview')return overviewItems();
  if(page==='people'){
   const ready=villagers.filter(readyWorker);
@@ -85,18 +113,20 @@ function quickPanel(content,page){
   const b=content.querySelector('[data-quick="'+i.key+'"]');
   b.setAttribute('aria-pressed',String(i===item&&popup.matches(':popover-open')));
   b.title=i.label;
+  if(i.on!==undefined)b.dataset.enabled=String(i.on);
   const icon=b.querySelector('span');
   if(icon.textContent!==i.icon)icon.textContent=i.icon;
   b.setAttribute('aria-label',i.label+' '+i.value);
   b.setAttribute('aria-controls','quickInfo');
-  b.querySelector('small').textContent=i.value;
+  b.querySelector('small').textContent=i.key==='sites'?i.label+' · '+i.value:i.value;
  }
- content.querySelector('.quickInfo strong').textContent=item.label+' · '+item.value;
+ content.querySelector('.quickInfo strong').textContent=item.label+(item.value===''?'':' · '+item.value);
  content.querySelector('.quickInfo p').innerHTML=typeof item.detail==='function'?item.detail():item.detail;
  const actions=content.querySelector('.quickActions');
- if(actions.dataset.source!==(item.actions||'')){
-  actions.dataset.source=item.actions||'';
-  actions.innerHTML=item.actions||'';
+ const html=typeof item.actions==='function'?item.actions():item.actions||'';
+ if(actions.dataset.source!==html){
+  actions.dataset.source=html;
+  actions.innerHTML=html;
  }
 }
 
@@ -106,33 +136,3 @@ const mobileToolIcons = {
  gather:'🧺', watch:'🛡️', mine:'⛏️', blacksmith:'⚒️', hunter:'🏹',
 
 };
-
-const mobileToolPages = {
- build: {items:()=>p2.pages.newBuild, details:'生产管理', action:'选址'},
-};
-
-function mobileToolPicker(page){
- const {items,details}=mobileToolPages[page];
- const buttons=items().map(([id,label])=>`
-  <button data-mobile-tool="${id}" aria-label="${label}" aria-pressed="false">
-   <span aria-hidden="true">${mobileToolIcons[id]||'▦'}</span>
-  </button>`).join('');
- return `<div class="toolPicker">
-  <div class="toolIcons">${buttons}</div>
-  <div id="mobileToolInfo" class="toolInfo" aria-live="polite">点图标查看用途和成本</div>
-  <button class="toolMore" data-mobile-details="true">${details} ›</button>
- </div>`;
-}
-
-function showMobileTool(page,button){
- const id=button.dataset.mobileTool, config=mobileToolPages[page];
- const item=config?.items().find(([key])=>key===id);
- if(!item)return;
- const [,name,cost,description]=item;
- $('pageContent').querySelectorAll('[data-mobile-tool]').forEach(el=>{
-  el.setAttribute('aria-pressed',String(el===button));
- });
- $('mobileToolInfo').innerHTML=`<div class="toolCopy">
-  <strong>${name}</strong>${cost?`<small>${cost}</small>`:''}<p>${description}</p>
- </div><button class="primary" data-mode="${id}">${config.action}</button>`;
-}

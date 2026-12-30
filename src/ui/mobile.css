@@ -76,7 +76,6 @@ body:is([data-build-mode="plot"], [data-build-mode="road"], [data-build-mode="qu
   #pageContent { min-height: 0; padding: 10px; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
   #pageContent > .pageSub:first-child { margin-top: 0; }
   #pageContent .listCard > div { min-width: 0; overflow-wrap: anywhere; }
-  #pageContent .buildCatalog { display: none; }
 
   /* Shared tools: icon → single description → explicit map action. */
   .toolIcons { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 6px; }
