@@ -101,7 +101,12 @@ check('blacksmith 停产线 tools=5：4 未达', reached('blacksmith', 5, 4) ===
 check('blacksmith 停产线 tools=5：5 已达', reached('blacksmith', 5, 5) === true);
 check('mine 停产线 ore=3', reached('mine', 3, 3) === true && reached('mine', 3, 2) === false);
 check('lumber 停产线 wood=10', reached('lumber', 10, 9) === false && reached('lumber', 10, 10) === true);
-check('stopAt=null 永不停产', s.stockReached({ type: 'woodcutter', stopAt: null }) === false);
+s.resources.firewood = 0;
+check('woodcutter stopAt=null 使用自动覆盖目标：库存不足时生产', s.stockReached({ type: 'woodcutter', stopAt: null }) === false);
+s.resources.firewood = s.p2.fuelCover.target() + 1;
+check('woodcutter stopAt=null 使用自动覆盖目标：达到目标后停产', s.stockReached({ type: 'woodcutter', stopAt: null }) === true);
+s.resources.firewood = 0;
+check('woodcutter 手动 stopAt=0 仍停产', s.stockReached({ type: 'woodcutter', stopAt: 0 }) === true);
 check('无键岗位即使有 stopAt 也不判定停产', s.stockReached({ type: 'stonePit', stopAt: 1 }) === false);
 
 // 3) 迁移后的三个岗位都带 work；木材不足时 work 为假值且不扣木材/不产木柴（外层因此不计磨损）。

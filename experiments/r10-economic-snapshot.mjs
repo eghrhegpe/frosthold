@@ -295,13 +295,13 @@ check('p2.jobs.hall 登记 cycle=12/batch=2',
   hallJob?.cycle === 12 && hallJob?.batch === 2,
   JSON.stringify(hallJob));
 
-const demandGap = s.handmillDemand({ pop: 5, food: 20, raw: 240, idleReady: 5, activeCrew: 0 });
+const demandGap = s.handmillDemand({ pop: 5, food: 10, raw: 240, idleReady: 5, activeCrew: 0 });
 const demandBacklog = s.handmillDemand({ pop: 5, food: 100, raw: 240, idleReady: 5, activeCrew: 0 });
-check('手磨缺口示例：5人/粮20/原粮240 → 11批、5人',
-  demandGap.foodGap > 20 && demandGap.gapBatches === 11 && demandGap.rawBatches === 120 && demandGap.desired === 5,
+check('手磨紧急示例：5人/粮10/原粮240 → 覆盖不足两季、16批、5人',
+  demandGap.foodGap > 20 && demandGap.gapBatches === 16 && demandGap.rawBatches === 120 && demandGap.desired === 5 && demandGap.urgent === true && demandGap.reason === 'food-gap',
   JSON.stringify(demandGap));
-check('手磨积压示例：无缺口/原粮240 → 108积压批、5人',
-  demandBacklog.gapBatches === 0 && demandBacklog.backlogBatches === 108 && demandBacklog.desired === 5,
+check('手磨常规积压示例：覆盖充足/原粮240 → 108积压批但仅稳态1人',
+  demandBacklog.gapBatches === 0 && demandBacklog.backlogBatches === 108 && demandBacklog.steadyCrew === 1 && demandBacklog.desired === 1 && demandBacklog.reason === 'backlog-capped',
   JSON.stringify(demandBacklog));
 
 // ── 真实 stepWorld 测量食物/柴速率 ─────────────────────────────────────────
@@ -483,6 +483,11 @@ warnings.push({
   source: 'src/70-pages.js:41-43；src/49-economy.js:14,35',
 });
 warnings.push({
+  title: '手磨常规稳态人数是毛加工吞吐，不含搬运与等待',
+  detail: 'steadyCrew=ceil(rate/(handBatch/handCycle)) 只按磨工周期推导；成品搬运、往返路程、F≈0 极端搬运退化都会降低净吞吐。需要真实开局/世界运行对照，不能把它当作已保证的入库速率。',
+  source: 'src/49-economy.js handmillDemand；docs/r10-converge-handmill-report.md 第 9 节',
+});
+warnings.push({
   title: '季节长度仍有多处字面量 90',
   detail: '16-fields.js 已抽出 FARM_SEASON_SECONDS=90，但 50-world-step.js 的季节推进/课程截断和 70 页面冬柴估算仍直接使用 90。',
   source: 'src/16-fields.js:147-150；src/50-world-step.js:61-77；src/70-pages.js:26',
@@ -539,7 +544,7 @@ const facts = [
   ['秋收抢收窗口', 'farmHarvestWindowSec() / p2.farmCalendar.harvestWindow', `${num(harvestWindow)}s`],
   ['基础农事节拍', 'p2.workInterval(null)；FARM_ACTION_SEC', `${num(baseInterval)}s（默认幸福85、无宿舍修正）`],
   ['工具速度', 'p2.tools.mult()；η=0.65+0.35×min(1,tools/posts)', `无工具 ${num(etaNoTool)} → ${num(actionNoTool)}s；满工具 ${num(etaFullTool)} → ${num(actionFull)}s`],
-  ['手磨', 'GRAIN_PROCESS + p2.jobs.hall', `每批 ${g.handBatch}，周期 ${g.handCycle}s；需求=max(口粮缺口批, 超 ${g.backlogRaw} 原粮积压批)`],
+  ['手磨', 'GRAIN_PROCESS + p2.jobs.hall', `每批 ${g.handBatch}，周期 ${g.handCycle}s；覆盖不足两季时紧急并行，否则积压只保留消耗稳态人数`],
   ['水磨', 'GRAIN_PROCESS + p2.jobs.mill', `每批 ${g.waterBatch}，周期 ${g.waterCycle}s；机内+在途缓冲 ${g.waterInputBuffer}，成品未认领上限 ${g.waterOutputWait}`],
   ['食物年需求', '50-world-step.js 日常耗粮；GRAIN_PROCESS.annualFoodPerPop', `非冬 ${num(nonWinter.foodPerSec)}/人秒，冬 ${num(winter.foodPerSec)}/人秒；3×90×0.018+90×0.035=${num(annualFood)}，与 ${g.annualFoodPerPop} 一致`],
   ['人均冬柴旧口径', 'HOMELESS_HEAT_PER_PERSON_SEC；70 页冬柴预估', `${num(s.p2.housingHeat.perOccupant)}/人秒 ×90=${num(winterWoodPerPerson)}/人冬`],
@@ -586,14 +591,21 @@ foodGap      = max(0, annualNeed - food)
 rawBatches   = floor(raw / ${g.handBatch})
 gapBatches   = ceil(foodGap / ${g.handBatch})
 backlogBatches = max(0, floor((raw - ${g.backlogRaw}) / ${g.handBatch}))
-demandBatches = max(gapBatches, backlogBatches)
+rate          = pop × (冬季 ${g.rationRateWinter} : 其他 ${g.rationRateOther})
+coverageSec   = food / rate
+coverWindow   = 2 × 90s（两个季节；取现有季长，不另设魔法阈值）
+urgent        = coverageSec < coverWindow
+steadyCrew    = ceil(rate / (${g.handBatch}/${g.handCycle}))
+coverageBatches = ceil(max(0, rate × coverWindow - food) / ${g.handBatch})
+urgent 时：demandBatches = max(gapBatches, coverageBatches, backlogBatches)
+常规时：demandBatches = min(backlogBatches, steadyCrew)
 desired      = min(activeCrew + idleReady, rawBatches, demandBatches)
 \`\`\`
 
 示例：
 
-- 5 人、食物 20、原粮 240、5 名空闲劳力：\`foodGap=${num(demandGap.foodGap)}\`、\`gapBatches=${demandGap.gapBatches}\`、\`backlogBatches=${demandGap.backlogBatches}\`、目标人数 \`${demandGap.desired}\`。
-- 5 人、食物 100、原粮 240：缺口为 0，但积压批 \`${demandBacklog.backlogBatches}\`，目标人数 \`${demandBacklog.desired}\`。
+- 5 人、食物 10、原粮 240、5 名空闲劳力：覆盖 \`${num(demandGap.coverageSec)}s\` 不足两季，\`urgent=${demandGap.urgent}\`、\`gapBatches=${demandGap.gapBatches}\`、目标人数 \`${demandGap.desired}\`。
+- 5 人、食物 100、原粮 240：覆盖 \`${num(demandBacklog.coverageSec)}s\` 充足，积压批 \`${demandBacklog.backlogBatches}\`，但只保留稳态 \`${demandBacklog.steadyCrew}\` 人（目标人数 \`${demandBacklog.desired}\`）。
 
 \`p2.jobs.mill\`：\`${JSON.stringify(millJob)}\`
 

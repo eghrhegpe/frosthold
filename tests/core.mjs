@@ -1694,6 +1694,7 @@ function scriptedRun() {
   const spot = firstSpot(sim, 'woodcutter');
   const placedOk = !!spot && sim.placeBuilding('woodcutter', spot[0], spot[1], 0, true);
   const wc = sim.buildings[sim.buildings.length - 1];
+  wc.stopAt = 100; // 本用例只验证 2 木→4 柴换算；自动覆盖停产另见 T8.1b
   sim.fast(200); // clear footprints, haul 15 wood, finish construction
   const built = wc.progress >= 1;
   // stay out of winter so heating never drains the firewood we are measuring
@@ -1713,6 +1714,34 @@ function scriptedRun() {
   check('T8.1 woodcutter consumes 2 wood per 4 firewood and hauls it to the stockpile', placedOk && built && firewoodAfter > 30 && dFire >= 8 && near(dFire % 4, 0, 1e-6) && near(dWood, (dFire+pendingAfter-pendingBefore) / 2, 0.001) && wc.type === 'woodcutter',
     { spot, built, firewoodBefore, firewoodAfter, woodBefore, woodAfter, deliveriesFirewood: sim.deliveries.firewood });
 }
+// ---- T8.1b woodcutter auto fuel coverage target (housing heat × two seasons reserve) --------------------
+{
+  const sim = boot(); simCount++;
+  sim.resources.wood = 200;
+  sim.buildings.find(b => b.type === 'lumber').active = false;
+  const spot = firstSpot(sim, 'woodcutter');
+  const placedOk = !!spot && sim.placeBuilding('woodcutter', spot[0], spot[1], 0, true);
+  const wc = sim.buildings[sim.buildings.length - 1];
+  sim.fast(200);
+  sim.seasonIndex = 1; sim.seasonTime = 0;
+  const target = sim.p2.fuelCover.target();
+  sim.resources.firewood = 0;
+  let maxFuel = 0;
+  for (let i = 0; i < 1600; i++) {
+    sim.stepWorld(0.05);
+    maxFuel = Math.max(maxFuel, sim.p2.fuelCover.stock());
+  }
+  const stoppedAt = sim.p2.fuelCover.stock();
+  // With a manual stopAt the old infinite behaviour remains available.
+  wc.stopAt = 40;
+  sim.resources.firewood = 40;
+  const manualReached = sim.p2.fuelCover.stock() >= 40;
+  const autoReached = stoppedAt >= target - 1e-6;
+  check('T8.1b woodcutter auto target covers one winter heat load; stops adding fuel once stock+lots reach target; manual stopAt still overrides',
+    placedOk && wc.progress >= 1 && near(target, 0.06 * 90, 1e-6) && autoReached && stoppedAt <= target + 4 + 1e-6 && maxFuel <= target + 4 + 1e-6 && manualReached,
+    { placedOk, target: +target.toFixed(3), stoppedAt: +stoppedAt.toFixed(3), maxFuel: +maxFuel.toFixed(3), manualReached });
+}
+
 {
   // T8.2: winter burns villagers * dt * 0.012 firewood per second; other seasons burn none.
   const sim = boot(); simCount++;
@@ -2027,9 +2056,8 @@ function scriptedRun() {
   for(let i=0;i<1600&&sim.groundLots.some(l=>l.source==='gather');i++)tick();
   check('Paused gatherer still delivers all harvested fruit',!sim.groundLots.some(l=>l.source==='gather'));
   for(const b of sim.buildings)if(b.type==='plot')b.active=false;
-  // 总量 39 < 人均年需求 40：存在磨粉缺口；同时让 grain 仍是最大品类，
-  // 使等待窗口内的少量消耗落在 grain 上，不污染 vegetable/fruit 的严格等值断言。
-  setStock(29, 10, 0, 0);
+  // 低口粮（覆盖不足两季）走紧急分支，同时只提供 2 原粮，精确验证每批 2 口粮。
+  setStock(3, 0, 0, 0);
   sim.resources.rawGrain = 2;
   sim.seasonIndex = 1; sim.seasonTime = 0;
   const dFarm = waitDelivery(2400);
@@ -2439,6 +2467,7 @@ function scriptedRun() {
  check('T11.5 Smith preserves ore and wood',!s.p2.jobs.blacksmith.work(v,{type:'blacksmith'})&&r.ore===5&&r.wood===20);
  s.seedBuild('woodcutter',...firstSpot(s,'woodcutter'));
  const cutter=s.buildings.at(-1);
+ cutter.stopAt=100; // 手动目标：只验证应急木材预留，不触发自动覆盖停产
  cutter.workers=[v];Object.assign(v,{state:'working',job:cutter,wait:100});
  // Pause dispatch so no other villager legitimately withdraws wood during this tick.
  a.active=b.active=false;
@@ -2808,6 +2837,31 @@ simCount+=8;
  site.active=false;
  for(let i=0;i<1500&&v.state==='toSite';i++)s.stepWorld(.05);
  check('T15 暂停后已装货的木材仍交付一次',loaded&&site.materialsDelivered===5&&!site.materialsInTransit&&!v.carry&&!v.lastInterrupt);
+}
+
+// ---- T19 runtime snapshot read-only API ---------------------------------------------------------------
+{
+  const sim = boot(); simCount++;
+  const snap = sim.p2.runtimeSnapshot();
+  const serialized = JSON.stringify(snap);
+  const parsed = JSON.parse(serialized);
+  const beforeFood = sim.resources.food;
+  const foodMatches = snap.resources.food === beforeFood;
+  snap.resources.food = 99999;
+  const unchanged = sim.resources.food === beforeFood;
+  sim.fast(2);
+  const later = sim.p2.runtimeSnapshot();
+  check('T19 runtime snapshot exposes resources/pop/jobs/in-transit/tiles/buildings as detached JSON data',
+    typeof sim.p2.runtimeSnapshot === 'function' && snap.version === 1
+    && snap.resources && foodMatches
+    && snap.population === sim.villagers.length && snap.popCap === sim.popCap()
+    && Array.isArray(snap.villagers) && snap.villagers.length === snap.population
+    && Array.isArray(snap.buildings) && snap.buildings.some(b => b.type === 'hall')
+    && Array.isArray(snap.groundLots) && snap.tiles && snap.tiles.size > 0
+    && Array.isArray(snap.tiles.nonDefault) && snap.tiles.nonDefault.length > 0
+    && snap.fuelCover && snap.fuelCover.target >= 0 && snap.diagnostics
+    && parsed.version === 1 && unchanged && later.time > snap.time,
+    {version:snap.version,pop:snap.population,buildings:snap.buildings.length,lots:snap.groundLots.length,tiles:snap.tiles?.nonDefault?.length,unchanged,later:later.time});
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------

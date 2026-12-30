@@ -13,34 +13,45 @@ const GRAIN_PROCESS={
  waterOutputWait:2,     // 水磨地面未被认领的成品批上限；达到后磨工释放去搬运
  backlogRaw:24,         // 无口粮缺口时，原粮超过该储备线才允许按积压加工
  annualFoodPerPop:8.01, // 每名居民全年口粮需求（R10 候选估算）
+ rationRateOther:0.018, // 非冬每人每秒口粮消耗（与 50-world-step 共用）
+ rationRateWinter:0.035,// 冬季每人每秒口粮消耗（与 50-world-step 共用）
  recheckSeconds:5       // 手磨派工目标的滞回重算间隔（秒）
 };
 // 议事厅是公共加工设施。buildingDefs.hall.jobs=1 只是常设厅务岗的默认编制
 // （议事厅未接入生产管理页，也不是并行手磨的人数上限）。手磨是空闲居民可随时
-// 补位的公共劳动，并发由“可用劳力 / 原粮批次 / 口粮缺口或积压批次 / 成品待运
+// 补位的公共劳动，并发由“可用劳力 / 原粮批次 / 口粮覆盖需求 / 成品待运
 // 缓冲”共同决定；物理站位由 buildingApproach 的 freeStation 自然限制，因此
 // 不另设凭空的固定人数上限。
 const handmillPlan={nextAt:-99,target:0,last:null};
 function hallCrewCount(b){return (b.workers||[]).filter(w=>w&&w.job===b).length}
 // 纯计算：给定人口、口粮、原粮、可用劳力，返回手磨需求与目标人数。
-// gapBatches 只描述“补当前口粮缺口”的批次；foodGap=0 时由 backlogBatches
-// （超过储备线的原粮积压）独立驱动，修掉旧公式 ceil(foodGap/2)=0 使积压分支
-// 永远无法触发的矛盾。两种需求取较大者；原粮批次与可用劳力是硬上限。
+// 负反馈原则：原粮积压只说明“有可加工库存”，不等于“现在缺粮”。以两个现有季长
+// 作为覆盖阈值（2×FARM_SEASON_SECONDS）：覆盖不足两季视为紧急，按覆盖缺口/年缺口/
+// 积压批次多人并行；覆盖充足时只保留按当前消耗速率推导的稳态人数，且不允许越过
+// backlogRaw 储备线。steady 是毛加工吞吐（不含搬运损耗），用于常规积压而不是追产。
 function handmillDemand(input){
  const {pop,food,raw,idleReady,activeCrew}=input;
+ const winter=input.winter===true||(input.winter===undefined&&typeof seasonIndex==='number'&&seasonIndex===3);
  const annualNeed=pop*GRAIN_PROCESS.annualFoodPerPop;
  const foodGap=Math.max(0,annualNeed-food);
  const rawBatches=Math.floor(raw/GRAIN_PROCESS.handBatch);
  const gapBatches=Math.ceil(foodGap/GRAIN_PROCESS.handBatch);
  const backlogBatches=Math.max(0,Math.floor((raw-GRAIN_PROCESS.backlogRaw)/GRAIN_PROCESS.handBatch));
- const demandBatches=Math.max(gapBatches,backlogBatches);
+ const rate=pop*(winter?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther);
+ const coverageSec=rate>1e-9?food/rate:Infinity;
+ const season=typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90;
+ const coverWindow=season*2; // 至少覆盖两个季节（跨越一次收获周期），不另设魔法阈值
+ const urgent=coverageSec<coverWindow;
+ const coverageBatches=Math.ceil(Math.max(0,rate*coverWindow-food)/GRAIN_PROCESS.handBatch);
+ const steadyCrew=Math.max(0,Math.ceil(rate/(GRAIN_PROCESS.handBatch/GRAIN_PROCESS.handCycle)));
+ const demandBatches=urgent?Math.max(gapBatches,coverageBatches,backlogBatches):Math.min(backlogBatches,steadyCrew);
  const labor=activeCrew+idleReady;
  let desired=0,reason='no-demand';
  if(rawBatches>0&&demandBatches>0){
   desired=Math.min(labor,rawBatches,demandBatches);
-  reason=foodGap>0?'food-gap':backlogBatches>0?'raw-backlog':'no-demand';
+  reason=urgent?(foodGap>0?'food-gap':backlogBatches>0?'coverage-backlog':'coverage-gap'):'backlog-capped';
  }
- return {annualNeed,foodGap,rawBatches,gapBatches,backlogBatches,demandBatches,labor,desired,reason};
+ return {annualNeed,foodGap,rawBatches,gapBatches,backlogBatches,coverageBatches,steadyCrew,rate,coverageSec,urgent,demandBatches,labor,desired,reason};
 }
 // 带滞回的议事厅派工目标；已在岗人数作为下限，避免目标收缩时打断进行中的批次。
 function handmillTarget(b){
@@ -241,7 +252,26 @@ function jobPriority(b){
 }
 // 停产库存键登记在 p2.jobs[type].stockKey（与地面 lot 的 tool/tools 标识不同）；无停产线的岗位不登记。
 function siteStockKey(type){return p2.jobs[type]?.stockKey||null}
-function stockReached(b){const key=siteStockKey(b.type);return key!=null&&b.stopAt!=null&&resources[key]>=b.stopAt}
+// 木柴自动覆盖目标：按当前已入住住宅的冬季热负荷与一个季节长度推导所需库存。
+// 只读现有状态（housingHeatRate / groundLots），不建立第二套库存或计划器；
+// 已投产但尚未入库的木柴计入覆盖，避免同批反复生产。manual stopAt 始终优先。
+function fuelStockIncludingTransit(){
+ let total=Number(resources.firewood)||0;
+ for(const l of groundLots)if(l.kind==='firewood')total+=Number(l.amount)||0;
+ return total;
+}
+function fuelCoverTarget(){
+ const rate=typeof housingHeatRate==='function'?housingHeatRate():0;
+ const season=typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90;
+ return Math.max(0,rate*season);
+}
+function stockReached(b){
+ const key=siteStockKey(b.type);
+ if(key==null)return false;
+ if(b.type==='woodcutter'&&b.stopAt==null)return fuelStockIncludingTransit()>=fuelCoverTarget();
+ return b.stopAt!=null&&resources[key]>=b.stopAt;
+}
+p2.fuelCover={target:fuelCoverTarget,stock:fuelStockIncludingTransit};
 function jobLimit(b){
  if(stockReached(b))return 0;
  if(b.active===false)return 0;

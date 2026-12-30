@@ -7,7 +7,7 @@
 
 - 通过：**101**
 - 失败：**0**
-- 风险/重复维护提示：**5**
+- 风险/重复维护提示：**6**
 
 所有关键等式与当前 UI 派生检查通过。
 
@@ -22,7 +22,7 @@
 | 秋收抢收窗口 | farmHarvestWindowSec() / p2.farmCalendar.harvestWindow | 45s |
 | 基础农事节拍 | p2.workInterval(null)；FARM_ACTION_SEC | 6s（默认幸福85、无宿舍修正） |
 | 工具速度 | p2.tools.mult()；η=0.65+0.35×min(1,tools/posts) | 无工具 0.65 → 9.2308s；满工具 1 → 6s |
-| 手磨 | GRAIN_PROCESS + p2.jobs.hall | 每批 2，周期 12s；需求=max(口粮缺口批, 超 24 原粮积压批) |
+| 手磨 | GRAIN_PROCESS + p2.jobs.hall | 每批 2，周期 12s；覆盖不足两季时紧急并行，否则积压只保留消耗稳态人数 |
 | 水磨 | GRAIN_PROCESS + p2.jobs.mill | 每批 6，周期 5s；机内+在途缓冲 24，成品未认领上限 2 |
 | 食物年需求 | 50-world-step.js 日常耗粮；GRAIN_PROCESS.annualFoodPerPop | 非冬 0.018/人秒，冬 0.035/人秒；3×90×0.018+90×0.035=8.01，与 8.01 一致 |
 | 人均冬柴旧口径 | HOMELESS_HEAT_PER_PERSON_SEC；70 页冬柴预估 | 0.012/人秒 ×90=1.08/人冬 |
@@ -51,14 +51,21 @@ foodGap      = max(0, annualNeed - food)
 rawBatches   = floor(raw / 2)
 gapBatches   = ceil(foodGap / 2)
 backlogBatches = max(0, floor((raw - 24) / 2))
-demandBatches = max(gapBatches, backlogBatches)
+rate          = pop × (冬季 0.035 : 其他 0.018)
+coverageSec   = food / rate
+coverWindow   = 2 × 90s（两个季节；取现有季长，不另设魔法阈值）
+urgent        = coverageSec < coverWindow
+steadyCrew    = ceil(rate / (2/12))
+coverageBatches = ceil(max(0, rate × coverWindow - food) / 2)
+urgent 时：demandBatches = max(gapBatches, coverageBatches, backlogBatches)
+常规时：demandBatches = min(backlogBatches, steadyCrew)
 desired      = min(activeCrew + idleReady, rawBatches, demandBatches)
 ```
 
 示例：
 
-- 5 人、食物 20、原粮 240、5 名空闲劳力：`foodGap=20.05`、`gapBatches=11`、`backlogBatches=108`、目标人数 `5`。
-- 5 人、食物 100、原粮 240：缺口为 0，但积压批 `108`，目标人数 `5`。
+- 5 人、食物 10、原粮 240、5 名空闲劳力：覆盖 `111.1111s` 不足两季，`urgent=true`、`gapBatches=16`、目标人数 `5`。
+- 5 人、食物 100、原粮 240：覆盖 `1111.1111s` 充足，积压批 `108`，但只保留稳态 `1` 人（目标人数 `1`）。
 
 `p2.jobs.mill`：`{"stockKey":"food","cycle":5,"batch":6,"buffer":24,"outputWait":2}`
 
@@ -156,6 +163,7 @@ desired      = min(activeCrew + idleReady, rawBatches, demandBatches)
 | 人口口径冬柴估算与“按入住整栋”实际热负荷不是同一模型 | 目标页/课程文案中的每人每冬1.08柴来自0.012/s×90s；当前住宅实际按整栋计费：满住木屋3.24/冬（3人时才折合1.08/人），满住石基1.944/冬（折合0.648/人）。单人入住一栋时实际3.24/冬，而人口公式只计1.08/人；空屋不耗柴，也不会被人口公式排除。 | src/50-world-step.js:27-57,83-90；src/70-pages.js:26-39；src/68-lesson-ui.js:60；src/52-lesson-diagnostics.js:51 |
 | 部分按钮/CTA 文案仍硬编码造价，未统一走 buildCostText/buildCostShort | p2.pages.newBuild 与 stoneHouse 动态按钮已由定义派生；但底部模板按钮、除 stoneHouse 外的动态 addBuildButton、经济页、目标阻断和移动工具 CTA 仍有“20 木 8 石”“25 木”等字面量。当前快照核对一致，后续改价时需要同步这些展示点。 | src/template.html:83；src/12-p2-tools.js:140-141；src/12b-stone.js:42；src/14-p2-hunter.js:41；src/18-tailor.js:69；src/21-storage-market.js:98-99；src/23-trade.js:325；src/49-economy.js:288；src/70-pages.js:39-51；src/69-mobile-tools.js:178 |
 | 原粮预警阈值 12 与积压加工线 24 是两个语义不同的数字 | 目标阻断在 grain>=12 且无水磨时提示；GRAIN_PROCESS.backlogRaw=24 是无口粮缺口时允许按积压加工的储备线。二者当前不相等，但代码注释没有明确说明为何不同。 | src/70-pages.js:41-43；src/49-economy.js:14,35 |
+| 手磨常规稳态人数是毛加工吞吐，不含搬运与等待 | steadyCrew=ceil(rate/(handBatch/handCycle)) 只按磨工周期推导；成品搬运、往返路程、F≈0 极端搬运退化都会降低净吞吐。需要真实开局/世界运行对照，不能把它当作已保证的入库速率。 | src/49-economy.js handmillDemand；docs/r10-converge-handmill-report.md 第 9 节 |
 | 季节长度仍有多处字面量 90 | 16-fields.js 已抽出 FARM_SEASON_SECONDS=90，但 50-world-step.js 的季节推进/课程截断和 70 页面冬柴估算仍直接使用 90。 | src/16-fields.js:147-150；src/50-world-step.js:61-77；src/70-pages.js:26 |
 
 ## 6. 复现命令

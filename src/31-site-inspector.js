@@ -28,8 +28,9 @@ function siteFacts(b){
  if(t==='woodcutter')info='每批 2 木材 · 木材库存 '+n(resources.wood);
  if(t==='mill')info=`原粮 ${(b.millGrain||0).toFixed(1)} / ${GRAIN_PROCESS.waterInputBuffer} · 在途 ${groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)} · 每批最多 ${GRAIN_PROCESS.waterBatch}`;
  if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 启用水磨 ${workingMills().length}`;
+ const fuelAuto=t==='woodcutter'&&b.stopAt==null?` · 自动覆盖目标 ${n(fuelCoverTarget())} 柴`:``;
  return [{wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(stockReached(b)?'已达停产线':'库存停产线'),
-  info+'。全村库存 '+stock+' · 本楼停产线 '+(b.stopAt??'不限')];
+  info+'。全村库存 '+stock+' · 本楼停产线 '+(b.stopAt??'自动')+fuelAuto];
 }
 function siteIcon(id,icon,value,label){
  const el=$(id);
@@ -79,8 +80,9 @@ function refreshSiteStaff(opening=false){
   $('siteHeading').textContent=title+(paused?' · '+task+'已关闭':'');
   $('inspectText').textContent=detail;
   $('siteSow').textContent=fieldGroup(b).every(p=>p.fallow)?'恢复春播':'暂停播种';
-  $('targetValue').textContent=b.stopAt??'∞';
+  $('targetValue').textContent=b.stopAt??(b.type==='woodcutter'?`自动 ${n(fuelCoverTarget())}`:'∞');
   $('targetMinus').disabled=b.stopAt===0;
+  $('targetReset').textContent=b.type==='woodcutter'?'自动':'不限';
   $('targetReset').disabled=b.stopAt==null;
  }
 }

@@ -126,7 +126,20 @@ p2.food.add=function(kind,amount,...rest){
   globalThis.__foodStats.rejected+=Math.max(0,(amount||0)-gain);
   return gain;
 };
-const __origDemand=handmillDemand;
+// 历史对照：保留改动前“积压=需求、占满空闲劳力”的旧公式，供 A 表/current 臂复算。
+const __origDemand=function(input){
+ const {pop,food,raw,idleReady,activeCrew}=input;
+ const annualNeed=pop*GRAIN_PROCESS.annualFoodPerPop;
+ const foodGap=Math.max(0,annualNeed-food);
+ const rawBatches=Math.floor(raw/GRAIN_PROCESS.handBatch);
+ const gapBatches=Math.ceil(foodGap/GRAIN_PROCESS.handBatch);
+ const backlogBatches=Math.max(0,Math.floor((raw-GRAIN_PROCESS.backlogRaw)/GRAIN_PROCESS.handBatch));
+ const demandBatches=Math.max(gapBatches,backlogBatches);
+ const labor=activeCrew+idleReady;
+ let desired=0,reason='no-demand';
+ if(rawBatches>0&&demandBatches>0){desired=Math.min(labor,rawBatches,demandBatches);reason=foodGap>0?'food-gap':backlogBatches>0?'raw-backlog':'no-demand';}
+ return {annualNeed,foodGap,rawBatches,gapBatches,backlogBatches,demandBatches,labor,desired,reason};
+};
 // rule: 'current' | 'gate' | 'rate'；参数只影响注入函数。
 globalThis.__setRule=function(name,params){
   const p=Object.assign({

@@ -62,3 +62,11 @@ node tests/budget.mjs
 ```
 
 直接游玩：`frosthold-threejs.html` 用浏览器打开。人工试玩仍按三个场景：5 人无工具开局、水磨+石基住宅发展、25 人聚落。审查分支 `exp/r10-playable` 不修改主工作区。
+
+## R10 运行时收敛（2026-12-31，基线 57427e2 之后）
+
+- 变更：手磨按“两季口粮覆盖”负反馈（`src/49-economy.js`，复用消费率与季长）；木柴 `stopAt=null` 改为按当前住宅冬季热负荷自动覆盖（`fuelCoverTarget`，手动 stopAt 仍优先）；只读快照 `p2.runtimeSnapshot()` / `window.__frostholdSnapshot()`（`src/71-runtime-snapshot.js`）。
+- 测试：`node build.mjs && node tests/core.mjs` → 255/255；`tests/verify_r8_jobs.mjs` 30/30；`experiments/r10-processing-probe.mjs` 32/32；`experiments/r10-economic-snapshot.mjs` 101/101；farm 23、housing 40、smoke 3/3、budget 3/3（2 条体积提示）。
+- 新实验：`node experiments/r10-runtime-convergence.mjs`（交付瓶颈/手磨新旧/木柴自动目标/独立种子）；`node experiments/r10-opening-strategies.mjs --seeds 719,101,202 --duration 360`（真实建造开局策略）。
+- 报告：`docs/r10-runtime-convergence-report.md`、`docs/r10-opening-strategies-report.md`。浏览器快照检查：`node /home/user/Doubao/chats/38462769523347458/browser-audit/verify-runtime-snapshot.mjs`。
+- 遗留：手磨稳态是毛吞吐不含搬运；木柴覆盖不预测扩宅/狼袭；真实开局仅 3 种子；经济快照仍含固定参数断言待后续精简；T18 多区域夹具未做。

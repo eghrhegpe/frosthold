@@ -1,3 +1,5 @@
+> 历史实验基线：本报告记录改动前公式与 VM 内 gate-steady 对照；生产实现已按 `docs/r10-runtime-convergence-report.md` 落地（覆盖窗口取两个季节 180s，复用现有消费率与季长）。
+
 # R10 手磨「积压占满空闲劳力」收敛实验报告
 
 - 分支：`exp/r10-converge-handmill`，基线 `e3d6ee0`，独立 worktree `/home/user/frosthold/_worktrees/r10-converge-handmill`

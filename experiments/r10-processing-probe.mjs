@@ -130,15 +130,15 @@ const D = (pop, food, raw, idleReady, activeCrew = 0) =>
   s0.handmillDemand({ pop, food, raw, idleReady, activeCrew });
 
 {
-  const d = D(5, 20, 240, 5);
-  check('缺口驱动：5人/粮20/原粮240 → 需求11批、人数5',
-    d.foodGap > 20 && d.gapBatches === 11 && d.rawBatches === 120 && d.desired === 5 && d.reason === 'food-gap', d);
+  const d = D(5, 10, 240, 5);
+  check('覆盖不足两季：5人/粮10/原粮240 → 紧急、需求16批、人数5',
+    d.foodGap > 20 && d.gapBatches === 16 && d.rawBatches === 120 && d.desired === 5 && d.reason === 'food-gap' && d.urgent === true, d);
 }
 {
-  // foodGap=0 时积压分支必须独立产出需求（旧实现此处 ceil(0/2)=0）。
+  // 覆盖≥两季：积压仍独立产出需求，但只保留按消耗速率推导的稳态人数，不再占满空闲劳力。
   const d = D(5, 100, 240, 5);
-  check('无缺口+原粮积压：backlogBatches=108、人数5、reason=raw-backlog',
-    d.foodGap === 0 && d.backlogBatches === 108 && d.demandBatches === 108 && d.desired === 5 && d.reason === 'raw-backlog', d);
+  check('覆盖充足+原粮积压：backlogBatches=108、steady=1、desired=1、reason=backlog-capped',
+    d.foodGap === 0 && d.backlogBatches === 108 && d.steadyCrew === 1 && d.demandBatches === 1 && d.desired === 1 && d.reason === 'backlog-capped', d);
 }
 {
   const at24 = D(5, 100, 24, 5);
@@ -246,13 +246,13 @@ function run(s, seconds, dt = 0.05, onTick) {
   return { maxHall, maxMill, maxWait, food: s.resources.food, raw: s.totalGrain(), drops: { ...s.drops } };
 }
 
-// D1 原粮积压（口粮已够）：无缺口也必须加工。
+// D1 原粮积压（口粮已够）：仍加工，但只保留稳态人数，不占满空闲劳力。
 {
   const { s } = setupWorld({ pop: 5, food: 120, raw: 240, mill: false });
   const r = run(s, 120);
   check('积压场景手磨实际产出（hallDropped>0）', r.drops.hall > 0, r);
   check('积压场景原粮被消耗（raw<240）', r.raw < 240, r);
-  check('积压场景至少2名磨工并行', r.maxHall >= 2, r);
+  check('积压场景只保留稳态1名磨工，释放其余劳力', r.maxHall === 1, r);
   console.log('  D1 积压 120s:', JSON.stringify(r));
 }
 

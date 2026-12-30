@@ -77,7 +77,7 @@ function stepWorld(dt){
  }
  gameTime+=dt;
  const winter=seasonIndex===3;
- p2.food.consume(villagers.length*dt*(winter?.035:.018),'daily'); // reason 标签只供 17-causal-ledger 记账，不参与数值
+ p2.food.consume(villagers.length*dt*(winter?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther),'daily'); // reason 标签只供 17-causal-ledger 记账，不参与数值
  // Round3 F：成衣覆盖率只在 clothes>0 时接入冬季柴耗（k 未标定，见 18-tailor.js）；
  // clothes=0（默认/未建裁缝铺）走下方原始表达式，逐位不变。
  if(winter){
