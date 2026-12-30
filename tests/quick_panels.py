@@ -20,6 +20,14 @@ with sync_playwright() as pw:
         assert '25 木材' in p.inner_text('#quickInfo')
         tap('#quickInfo [data-mode="house"]')
         assert p.locator('body').get_attribute('data-build-mode')=='house'
+        for _ in range(2):
+            for x,y in [(85,320),(270,380),(90,450),(180,280),(240,450),(130,380)]:
+                p.touchscreen.tap(x,y)
+                if p.is_visible('#mobileConfirm') and p.is_enabled('#mobileConfirm'):
+                    break
+            tap('#mobileConfirm')
+            assert p.is_disabled('#mobileConfirm')
+            assert p.locator('body').get_attribute('data-build-mode')=='house'
         tap('#navPages [data-page="economy"]')
         tap('[data-quick="food"]')
         p.wait_for_timeout(1100)
@@ -82,10 +90,22 @@ with sync_playwright() as pw:
         assert p.is_enabled('[data-action="cap:lumber:reset"]')
         p.keyboard.press('Escape')
         p.click('#navPages [data-page="build"]')
+        p.click('[data-category="forest"]')
+        for key in ('lumber','gather','hunter','woodcutter'):
+            assert p.is_visible(f'[data-quick="{key}"]')
+        assert not p.is_visible('[data-quick="house"]')
+        for group,key in [('fields','mill'),('industry','mine'),('land','road'),('forest','hunter')]:
+            p.click(f'[data-category="{group}"]')
+            assert p.is_visible(f'[data-quick="{key}"]')
         p.click('[data-quick="hunter"]')
         assert '15 木材' in p.inner_text('#quickInfo')
         p.click('#quickInfo [data-mode="hunter"]')
         assert p.locator('body').get_attribute('data-build-mode')=='hunter'
+        p.mouse.move(560,350)
+        assert '4.5 格' in p.inner_text('#status')
+        p.mouse.click(560,350,button='right')
+        assert p.locator('body').get_attribute('data-build-mode')=='select'
+        assert p.is_visible('[data-quick="hunter"].remembered')
         p.click('#navPages [data-page="build"]')
         for key in ['haul','move','grid','crops']:
             icon=p.locator('[data-quick="'+key+'"]')
@@ -96,6 +116,9 @@ with sync_playwright() as pw:
             p.keyboard.press('Escape')
         p.reload()
         p.click('#navPages [data-page="build"]')
+        assert p.is_visible('[data-category="forest"][aria-pressed=true]')
+        assert p.is_visible('[data-quick="hunter"].remembered')
+        assert p.locator('body').get_attribute('data-build-mode')=='select'
         assert p.inner_text('[data-quick="move"] small')=='开'
         assert p.inner_text('[data-quick="grid"] small')=='关'
         assert p.inner_text('[data-quick="crops"] small')=='关'

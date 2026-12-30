@@ -152,3 +152,8 @@ button.primary{background:linear-gradient(180deg,#a17d42,#76582e);border-color:#
 #siteInfo button{flex:1;min-height:44px}
 #siteInfo b{min-width:32px;text-align:center}
 #inspect [hidden]{display:none}
+.buildTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:9px}
+.buildTabs button{padding:7px 0;font-size:20px}
+.buildTabs [aria-pressed=true]{background:#56462c;border-color:var(--gold)}
+.quickIcons .remembered{box-shadow:inset 0 -3px var(--gold)}
+[data-quick-page="build"] .quickIcons [data-quick="rotate"]{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px;padding:3px}

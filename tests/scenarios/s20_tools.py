@@ -27,6 +27,7 @@ def scenario(pw, url):
       document.querySelector('[data-page="build"]').click();
       F.renderPage();
       const content = document.getElementById('pageContent');
+      content.querySelector('[data-category="industry"]').click();
       const cards = ['mine','blacksmith'].map(key=>{
         content.querySelector('[data-quick="'+key+'"]').click();
         return content.querySelector('#quickInfo:popover-open').textContent;

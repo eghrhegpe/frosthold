@@ -32,6 +32,7 @@ def scenario(pw, url):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       document.querySelector('[data-page="build"]').click();
       const content = document.getElementById('pageContent');
+      content.querySelector('[data-category="forest"]').click();
       content.querySelector('[data-quick="hunter"]').click();
       const info = content.querySelector('#quickInfo:popover-open').textContent;
       const row = info.includes('狩猎小屋') && info.includes('15 木材') ? info : null;

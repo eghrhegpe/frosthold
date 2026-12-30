@@ -10,7 +10,10 @@ for(let i=0;i<5;i++)spawnVillager();
 function makePreview(){if(preview)scene.remove(preview);preview=makeBuilding(mode,0,0,rotation,1);preview.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.48;o.material.depthWrite=false}});scene.add(preview)}
 let statusTimer;
 function message(s){const el=$('status');el.textContent=s;el.classList.add('recent');clearTimeout(statusTimer);statusTimer=setTimeout(()=>el.classList.remove('recent'),3200);}
-function setMode(m){cancelPlots();clearPlacement();mode=m;document.body.dataset.buildMode=m;$('siteInfo').hidePopover?.();selected=null;$('inspect').style.display='none';document.querySelectorAll('[data-build]').forEach(b=>b.classList.toggle('active',b.dataset.build===m));if(buildingDefs[m]){makePreview();if(mobileHUD.matches)preview.visible=false;}else if(preview){scene.remove(preview);preview=null}if(mobileHUD.matches&&m!=='select')message(m==='plot'?'点地块预览，再点另一角可划定矩形。':'点地图选址，再按确认。');else if(m==='plot')message(plotHint);else if(m==='road')message('道路模式：点击岛上空地铺设道路（2 木材），经过道路的村民移动速度提高 35%。');else if(m==='quarry')message('采石模式：点击岛上的岩石露头，空闲居民会前往开凿并在完工后运回 5 石料。');else if(m==='select')message('观察模式：拖动旋转镜头，点击建筑查看信息。');else message(`放置${buildingDefs[m].label}：拖动镜头观察，点击绿色预览位置确认。`)}
+function setMode(m){cancelPlots();clearPlacement();mode=m;document.body.dataset.buildMode=m;$('siteInfo').hidePopover?.();selected=null;$('inspect').style.display='none';document.querySelectorAll('[data-build]').forEach(b=>b.classList.toggle('active',b.dataset.build===m));if(buildingDefs[m]){makePreview();preview.visible=false;}else if(preview){scene.remove(preview);preview=null}
+ message(buildingDefs[m]?.label||({road:'道路',quarry:'采石',select:''})[m]);
+}
+
 function pointerWorld(ev){const r=renderer.domElement.getBoundingClientRect();pointer.x=(ev.clientX-r.left)/r.width*2-1;pointer.y=-(ev.clientY-r.top)/r.height*2+1;raycaster.setFromCamera(pointer,camera);return raycaster.ray.intersectPlane(groundPlane,hitPoint)?hitPoint.clone():null}
 const plotHint='单格耕地：左键拖出矩形，松开铺设绿格，跳过红格。Esc 取消。';
 let plotDrag=null,plotOverlay=null;
@@ -93,11 +96,57 @@ for(const name of ['pointercancel','lostpointercapture'])plotCanvas.addEventList
  if(ev.pointerId===plotDrag?.id)cancelPlots();
 });
 window.addEventListener('blur',cancelPlots);
-window.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(pendingPlacement||mobileHUD.matches&&mode!=='select')setMode('select');else cancelPlots()}});
+window.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(mode!=='select')exitPlacement()}});
 const mobileHUD=matchMedia('(max-width: 600px), (pointer: coarse) and (max-width: 1024px)');
 let pressStart=null,pendingPlacement=null;
 const mapPointers=new Set();
+function exitPlacement(){
+ setMode('select');
+ if(activePage==='build')renderPage();
+}
+plotCanvas.addEventListener('contextmenu',ev=>{
+ if(mode==='select')return;
+ ev.preventDefault();exitPlacement();
+});
+const rangeOverlay=new THREE.Group();
+const rangeStyle={transparent:true,depthTest:false,depthWrite:false};
+const boundary=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({...rangeStyle,color:0xffdb88}));
+const markers=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({...rangeStyle,color:0xffef99,size:6,sizeAttenuation:false}));
+rangeOverlay.add(boundary,markers);
+rangeOverlay.visible=false;
+rangeOverlay.renderOrder=20;
+scene.add(rangeOverlay);
+function showWorkRange(x,z){
+ const mine=mode==='mine',lumber=mode==='lumber';
+ const radius=mine?P2_MINE_ROCK_RADIUS:lumber?4.8:['gather','hunter'].includes(mode)?4.5:0;
+ if(!radius)return '';
+ const footprint=new Set(footprintCells(mode,x,z,rotation).filter(Boolean));
+ const points=[];
+ function add(px,pz,t){
+  if(!t||t.build||footprint.has(t))return;
+  const d=Math.hypot(px-x,pz-z);
+  if(lumber?d<radius:d<=radius)points.push(new THREE.Vector3(px,heightAt(px,pz)+.2,pz));
+ }
+ if(mine)grid.forEach(t=>{if(t.type==='rock')add(t.wx,t.wz,t)});
+ else treePositions.forEach((p,i)=>{
+  if(!removedForest.has(i)&&!(lumber&&lesson&&lessonProtected(i)))add(p.x,p.z,grid[p.cell]);
+ });
+ boundary.geometry.setFromPoints(Array.from({length:96},(_,i)=>{
+  const a=i*Math.PI/48,px=x+radius*Math.cos(a),pz=z+radius*Math.sin(a);
+  return new THREE.Vector3(px,heightAt(px,pz)+.08,pz);
+ }));
+ boundary.geometry.computeBoundingSphere();
+ const geometry=markers.geometry;
+ if(!geometry.attributes.position)geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*Math.max(grid.length,treePositions.length)),3));
+ points.forEach((p,i)=>geometry.attributes.position.setXYZ(i,p.x,p.y,p.z));
+ geometry.attributes.position.needsUpdate=true;
+ geometry.setDrawRange(0,points.length);
+ markers.frustumCulled=false;
+ rangeOverlay.visible=true;
+ return `${mine?'🪨':'🌲'} ${points.length} · 半径 ${radius} 格`;
+}
 function clearPlacement(){
+ rangeOverlay.visible=false;
  if(first30)lessonMark(null);
  delete document.body.dataset.stagedPlacement;
  pendingPlacement=null;
@@ -112,6 +161,8 @@ function updatePreview(p){
  const cost=buildingDefs[mode].cost||{};
  const why=placeBlockReason(mode,x,z,rotation)||buildingShortage(cost);
  preview.traverse(o=>{if(o.isMesh&&o.material.color)o.material.color.set(why?0xff7777:0x8dff9a)});
+ const range=showWorkRange(x,z);
+ message([range,why].filter(Boolean).join(' · ')||buildingDefs[mode].label);
  return why;
 }
 function stagePlacement(p){
@@ -134,6 +185,7 @@ function stagePlacement(p){
   :(!t||t.build||t.type!=='rock'||excavations.some(q=>q.key===t.z*SIZE+t.x)?'请选择尚未开凿且未被占用的岩石。':'');
  $('mobileConfirm').disabled=!!why;
  if(first30&&mode==='mill'){message(lessonRoutePreview(p,why));return}
+ if(preview)return;
  message(why||`${buildingDefs[mode]?.label||(mode==='road'?'道路 · 2 木材':'采石')}：已选址，等待确认。`);
 }
 plotCanvas.addEventListener('pointerdown',ev=>{
@@ -144,11 +196,10 @@ plotCanvas.addEventListener('pointermove',ev=>{
  if(pressStart?.id===ev.pointerId&&Math.hypot(ev.clientX-pressStart.x,ev.clientY-pressStart.y)>9)pressStart=null;
  if(mobileHUD.matches||ev.pointerType==='touch'||mode==='plot'||!preview)return;
  const p=pointerWorld(ev);
- if(!p)return;
+ if(!p){clearPlacement();return}
  const why=updatePreview(p);
  if(first30&&mode==='mill')message(lessonRoutePreview(p,why));
- else if(why)message('这里无法建造：'+why);
- else if($('status').textContent.startsWith('这里无法建造'))message('点击绿色预览位置放置建筑。');
+
 });
 window.addEventListener('pointerup',ev=>{
  mapPointers.delete(ev.pointerId);
@@ -159,19 +210,19 @@ window.addEventListener('pointerup',ev=>{
  if((mobileHUD.matches||ev.pointerType==='touch')&&mode!=='select')stagePlacement(p);
  else if(mode!=='plot'){
   const placed=applyMapPoint(p);
+  if(placed)clearPlacement();
   if(first30&&mode==='mill'&&placed)lessonMark(null);
  }
 });
 window.addEventListener('pointercancel',ev=>{mapPointers.delete(ev.pointerId);if(pressStart?.id===ev.pointerId)pressStart=null;});
 window.addEventListener('blur',()=>{mapPointers.clear();pressStart=null;if(pendingPlacement)setMode('select');});
-$('mobileCancel').onclick=()=>setMode('select');
+$('mobileCancel').onclick=exitPlacement;
 $('mobileRotate').onclick=()=>{rotation=(rotation+1)%4;if(pendingPlacement?.p)stagePlacement(pendingPlacement.p);};
 $('mobileConfirm').onclick=()=>{
  if(!pendingPlacement)return;
  if(mode==='plot'){if(plotDrag)plantRectangle(plotDrag.start,pendingPlacement.end);}
  else if(applyMapPoint(pendingPlacement.p)===false)return;
- const result=$('status').textContent;
- setMode('select');message(result);
+ cancelPlots();clearPlacement();
 };
 mobileHUD.addEventListener('change',()=>{if(!selected)setMode('select')});
 function applyMapPoint(p){let x=mode==='plot'?Math.floor(p.x)+1:Math.round(p.x),z=mode==='plot'?Math.floor(p.z)+1:Math.round(p.z);if(buildingDefs[mode])return placeBuilding(mode,x,z,rotation);let t=cellAt(p.x,p.z);if(!t)return;if(mode==='road'){if(t.type!=='water'&&!t.build&&!t.road&&resources.wood>=2){resources.wood-=2;t.road=true;addRoadMesh(t);shadowDirty=true;message('道路已铺设，经过它的村民移动速度提高 35%。');refreshHUD()}else message('这里不能铺路或木材不足。');return}if(mode==='quarry'){if(t.build){message('这里已被建筑占用，无法开凿。');return}if(t.type!=='rock'){message('请点击岩石露头（灰色碎石地块）。');return}const key=t.z*SIZE+t.x;if(excavations.some(q=>q.key===key)){message('这里已经在开凿中了。');return}excavations.push({key,t,progress:0,workTime:0,worker:null,stone:5});message('已安排空闲居民开凿岩石，完工后运回 5 石料。');refreshHUD();return}const found=t.build;if(found)inspect(found);else{$('inspect').style.display='none';selected=null}}

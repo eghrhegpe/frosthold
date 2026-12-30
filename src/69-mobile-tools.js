@@ -24,6 +24,26 @@ function overviewItems(){
   sites(false,'construction','🔨','施工中')
  ];
 }
+const buildGroups=[
+ ['village','🏘️','聚落',['house','granary','watch']],
+ ['forest','🌲','林业',['lumber','gather','hunter','woodcutter']],
+ ['fields','🌾','农业',['plot','mill']],
+ ['industry','⚒️','矿业',['mine','blacksmith']],
+ ['land','🛤️','基建',['road','quarry']]
+];
+const buildPrefsKey='frosthold.buildMenu.v1';
+let buildPrefs={};
+try{buildPrefs=JSON.parse(localStorage.getItem(buildPrefsKey))||{}}catch{}
+let buildGroup=buildGroups.find(g=>g[0]===buildPrefs.group)||buildGroups[0];
+function rememberBuild(key){
+ if(buildGroup[3].includes(key))buildPrefs[buildGroup[0]]=key;
+ buildPrefs.group=buildGroup[0];
+ try{localStorage.setItem(buildPrefsKey,JSON.stringify(buildPrefs))}catch{}
+}
+function buildTabs(){
+ return '<div class="buildTabs">'+buildGroups.map(([id,icon,label])=>
+  `<button data-category="${id}" title="${label}" aria-label="${label}" aria-pressed="${id===buildGroup[0]}">${icon}</button>`).join('')+'</div>';
+}
 function buildItems(){
  const sites=buildings.flatMap((b,index)=>groupHead(b)&&(b.progress<1||p2.isProductive(b.type))?[{b,index}]:[]);
  const setting=(key,icon,label,detail)=>{
@@ -32,10 +52,13 @@ function buildItems(){
    actions:`<button data-action="work:${key}" aria-pressed="${on}" aria-label="${label}">${on?'关闭':'开启'}</button>`};
  };
  return [
-  ...p2.pages.newBuild.map(([key,label,cost,description])=>({
+  ...buildGroup[3].map(key=>{
+   if(key==='road'||key==='quarry')return quickItems('land').find(i=>i.key===key);
+   const [,label,cost,description]=p2.pages.newBuild.find(row=>row[0]===key);
+   return {
    key,label,icon:mobileToolIcons[key]||'▦',value:'',detail:cost+'<br>'+description,
    actions:`<button class="primary" data-mode="${key}">选址</button>`
-  })),
+  }}),
   {key:'rotate',icon:'↻',label:'建筑朝向',value:rotation*90+'°',detail:'新建建筑',actions:pageButton('旋转 90°','rotate')},
   setting('haul','🚚','自动搬运',()=>{
    const moving=groundLots.filter(l=>l.worker?.carry).length;
@@ -98,8 +121,10 @@ function quickItems(page){
 }
 function quickPanel(content,page){
  const items=quickItems(page),item=items.find(i=>i.key===quickKey)||items[0];
- if(content.firstElementChild?.dataset.quickPage!==page){
-  content.innerHTML=`<div data-quick-page="${page}">
+ const category=page==='build'?buildGroup[0]:'';
+ if(content.firstElementChild?.dataset.quickPage!==page||content.firstElementChild.dataset.categoryId!==category){
+  content.innerHTML=`<div data-quick-page="${page}" data-category-id="${category}">
+   ${category?buildTabs():''}
    <div class="quickAlerts" role="status"></div>
    <div class="toolIcons quickIcons">${items.map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small></button>`).join('')}</div>
    <div class="toolInfo quickInfo" id="quickInfo" popover="auto" aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
@@ -112,6 +137,7 @@ function quickPanel(content,page){
  for(const i of items){
   const b=content.querySelector('[data-quick="'+i.key+'"]');
   b.setAttribute('aria-pressed',String(i===item&&popup.matches(':popover-open')));
+  b.classList.toggle('remembered',!!category&&buildPrefs[category]===i.key);
   b.title=i.label;
   if(i.on!==undefined)b.dataset.enabled=String(i.on);
   const icon=b.querySelector('span');
