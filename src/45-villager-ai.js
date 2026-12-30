@@ -587,9 +587,7 @@ function stepVillagers(dt){
    else if(v.job.type==='hall')interval=12;
    else{
     interval=p2.workInterval(v);
-    const farmLegacy=(typeof R10_FARM_LEGACY!=='undefined'&&R10_FARM_LEGACY);
-    if(farmLegacy){if(v.job.type==='plot')interval*=.25;}
-    else if(isField(v.job)&&typeof farmToolSpeed==='function')interval/=farmToolSpeed();
+    if(typeof isField==='function'&&isField(v.job)&&typeof farmToolSpeed==='function')interval/=farmToolSpeed();
    }
    if(isField(v.job)){
     if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}

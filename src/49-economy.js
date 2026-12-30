@@ -1,12 +1,9 @@
 // Keep one sample per game second. Reloading starts a fresh observation window.
 const flowKeys={food:'口粮',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'};
 const ledger=[];
-// R10 standard playable mode: parallel hand-milling is enabled by default in the
-// playable build; legacy single-hand-mill behavior remains available by setting
-// globalThis.__R10_LEGACY__ = true before load (for old golden/regression runs).
-const R10_LEGACY=typeof globalThis!=='undefined'&&globalThis.__R10_LEGACY__===true;
+// R10 standard playable mode: parallel hand-milling is enabled by default.
 const R10_GRIND={
- enabled:!R10_LEGACY,
+ enabled:true,
  maxWorkers:5,
  cooldown:5,
  targetFoodPerPop:8.01

@@ -23,11 +23,8 @@ function clearStarterBuffer(){
 
 // R10-B 作物日历候选 B：春季不积温（整季播种等价，无晚播热积温惩罚），
 // 夏季满生长，秋季 0.40 速率；H=108 时入秋约 45s 成熟，留约 45s 抢收，冬季仍清未收。
-const R10_FARM_LEGACY=typeof globalThis!=='undefined'&&globalThis.__R10_LEGACY__===true;
 const cropDefinitions={
- barley:R10_FARM_LEGACY
-  ?{goods:'rawGrain',yield:6,maturity:145,growth:[.4,1,.55,0],stages:['空畦','已播种','青苗','抽穗','成熟']}
-  :{goods:'rawGrain',yield:6,maturity:108,growth:[0,1,.40,0],stages:['空畦','已播种','青苗','抽穗','成熟']}
+ barley:{goods:'rawGrain',yield:6,maturity:108,growth:[0,1,.40,0],stages:['空畦','已播种','青苗','抽穗','成熟']}
 };
 function cropDefinition(crop){
  // Crops saved before crop IDs were introduced are all barley.
@@ -204,10 +201,9 @@ function farmLaborNeed(beds,windowSec,speed){
  return Math.max(FARM_MIN_POSTS,Math.min(n,Math.ceil(n*FARM_ACTION_SEC/(w*s*FARM_TRAVEL_FACTOR))));
 }
 // 兼容旧调用：按春季满窗、当前工具速度估算单组容量。
-function plotJobs(count){return R10_FARM_LEGACY?Math.ceil(count/5):farmLaborNeed(count,FARM_SPRING_WINDOW,farmToolSpeed());}
+function plotJobs(count){return farmLaborNeed(count,FARM_SPRING_WINDOW,farmToolSpeed());}
 function maxJobs(b){
  if(!b||!isField(b))return buildingDefs[b?.type]?.jobs??0;
- if(R10_FARM_LEGACY)return b.region?plotJobs(b.region.length):buildingDefs[b.type].jobs;
  const phase=farmPhase();
  if(phase==='spring'||phase==='autumn'){
   const beds=farmGroupBeds(b);
@@ -224,7 +220,6 @@ function maxJobs(b){
 // 仅在 cap 整数变化时 sharePlan/reconcile，避免每秒抢岗抖动。
 let lastFarmCapCheck=-99;
 function updateFarmLaborCaps(){
- if(R10_FARM_LEGACY)return;
  if(typeof gameTime==='number'&&gameTime-lastFarmCapCheck<1)return;
  lastFarmCapCheck=typeof gameTime==='number'?gameTime:0;
  let changed=false;
@@ -315,8 +310,7 @@ function plotOutlook(cells){
  const count=planned.length+added.length;
  const crop=cropDefinitions.barley;
  // R10-B：春季生长系数为 0，整季播种积温相同，不再有“最晚播种”热积温惩罚。
- const springNeeded=R10_FARM_LEGACY?(crop.maturity-90*(crop.growth[1]+crop.growth[2]))/crop.growth[0]:0;
- const sowLeft=seasonIndex===0?(R10_FARM_LEGACY?Math.max(0,90-seasonTime-springNeeded):Math.max(0,FARM_SPRING_WINDOW-seasonTime)):0;
+ const sowLeft=seasonIndex===0?Math.max(0,FARM_SPRING_WINDOW-seasonTime):0;
  return {added:added.length,count,capacity,paused,groups:groups.length,yield:(count-paused)*crop.yield,sowLeft};
 }
 function plotOutlookText(f){

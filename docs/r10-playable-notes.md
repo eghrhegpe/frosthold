@@ -20,17 +20,16 @@
 | 石基住宅入口 | 桌面工具栏、阶段目录（craft）、移动端村落地页均可建；25 木+20 石、2×2、3 床 | `src/11-p2-hooks.js`、`src/33-build-sequence.js`、`src/69-mobile-tools.js` |
 | 工具净劳动收益 | 农田工作间隔用工具速度 η，产量仍走既有 `yieldMult`（保留工具与产量/教育的既有接口，不新造科技树） | `src/45-villager-ai.js`、`src/12-p2-tools.js` |
 
-### 回归兼容开关
+### 旧回归测试说明（不向旧机制妥协）
 
-旧 `tests/core.mjs` 的断言写死了旧日历、1.5s/农事间隔、静态 `ceil(N/5)` 岗位和按人耗柴。
-源码保留 `globalThis.__R10_LEGACY__=true` 时回退旧行为；旧回归通过 `node tests/core.mjs --legacy` 运行。新标准行为由 `tests/r10-farm-impl.test.mjs`、`experiments/r10-housing-heat-probe.mjs`、`experiments/r10-playable-smoke.mjs` 覆盖。
+生产源码不保留旧机制兼容分支，也不提供 `__R10_LEGACY__` 开关。旧 `tests/core.mjs` 中写死了旧日历、1.5s 农事间隔、按格共享旧 plot 岗位和按人耗柴，属于已淘汰行为；这些旧断言未作为本版验收门禁（其中共享地块测试还按旧 `plot` 岗位拆分逻辑，会因新动态农事岗位直接中断）。
+本版验收由标准行为测试覆盖：`tests/r10-farm-impl.test.mjs`、`experiments/r10-housing-heat-probe.mjs`、`experiments/r10-playable-smoke.mjs` 及各专项 verify。
 
 ## 实际结果
 
 构建：`node build.mjs` 成功，43 模块，499,241 字节（`budget.mjs` 硬门禁 3/3；体积软提示超过 490k）。
 
 回归：
-- `node tests/core.mjs --legacy`：**252/252 passed**（105 个 sim）
 - `node tests/r10-farm-impl.test.mjs`：**22/22**
 - `node experiments/r10-housing-heat-probe.mjs`：**全部通过**（含单住木屋 3.24/冬、石屋 1.944/冬、断柴幸福下降、旧档恢复）
 - `node tests/verify_housing_r3.mjs`：28/28
@@ -47,7 +46,7 @@
 ## 需要重点审查
 
 1. `src/50-world-step.js` 的 `buildingHeatRate/residentialHeatBeds`：整栋热负荷是玩法大改，单人住木屋现在按 3 床计费；请确认这是你想要的“早建大量单人房有供暖负担”。
-2. `src/16-fields.js` `R10_FARM_LEGACY` 分支与 `src/49-economy.js` `R10_LEGACY` 开关：仅服务旧回归，正式玩法默认新行为；如果后续确定不再兼容旧存档/回归，可删除开关并同步旧测试。
+2. 旧 `tests/core.mjs` 已不再适配新机制，当前标准模式下会失败/中断；它不能作为本版回归门禁，后续应把其中仍有效的不变量迁移到标准测试，或按新共享地块/动态岗位模型重写。
 3. `src/49-economy.js` `MILL_GRAIN_BUFFER=24` 是 R10-G2 短实验候选值，尚未经过整年多水磨、多仓/道路组合验证；目前供料仍按“中央堆场→粮仓数组顺序”，不是全局最近仓。
 4. 手磨默认最多 5 人、cooldown 5s、`targetFoodPerPop=8.01` 是标准难度候选参数；石基住宅系数 0.6 同理。
 5. 工具同时保留产量倍率 `yieldMult` 与速度 η，未做净劳动收益 `L=W(1-1/s)-C` 的进一步标定。
@@ -60,7 +59,6 @@ node build.mjs
 node experiments/r10-playable-smoke.mjs
 node experiments/r10-housing-heat-probe.mjs
 node tests/r10-farm-impl.test.mjs
-node tests/core.mjs --legacy
 node tests/budget.mjs
 ```
 

@@ -139,7 +139,6 @@ function boot(randomSeed, tutorial=false, audit=null) {
     OrbitControls: class { constructor() { this.target = makeStub(); } update() {} },
   };
   if(audit)sandbox.observeIntent=audit.observe;
-  sandbox.__R10_LEGACY__ = args.includes('--legacy');
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   new vm.Script(gameSrc + '\n' + HOOK + (args.includes('--posts')||args.includes('--scale')?`

@@ -39,9 +39,7 @@ function residentialHeatBeds(b){
 // 已入住住宅按整栋床位数（满住热负荷）计燃料，空屋不耗；这样单人住一栋小屋
 // 与三口之家住满同栋木屋耗柴相同，过早铺大量单人房会有真实供暖成本，家庭合住可分摊。
 function buildingHeatRate(b){
- if(!b||b.progress<1)return 0;
- if(typeof globalThis!=='undefined'&&globalThis.__R10_LEGACY__===true)return (b.occupants||0)*HEAT_PER_OCCUPANT_SEC*residentialHeatFactor(b);
- if(!(b.occupants>0))return 0;
+ if(!b||b.progress<1||!(b.occupants>0))return 0;
  return residentialHeatBeds(b)*HEAT_PER_OCCUPANT_SEC*residentialHeatFactor(b);
 }
 function housingHeatRate(){
