@@ -47,6 +47,8 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 想回旧的全量菜单：网址加 `?buildseq=0`，或控制台 `__frost.p2.buildSequence.setEnabled(false)`；`setEnabled(true)` 恢复，`unlockAll(true)` 临时全解锁（调试/回归用，不写存档）。详见 [docs/build-sequence.md](docs/build-sequence.md)。
 
+起始建筑按「墙体轮廓 + 地面道具」建模（伐木场露天木垛、民居半木墙亮窗、粮仓架空板肋、议事厅双层金旗……不再靠屋顶颜色认楼），详见 [docs/building-visuals.md](docs/building-visuals.md)。
+
 ### 居民与劳动力口径
 
 - 岗位与居民行按「主岗位 + 当前差事」派生：固定农职农夫农闲去搬运/拾取时仍算田区在岗（田区行标「含搬运 N」），居民行显示如「农夫 · 正在搬运（原粮 6） · 固定农职」。

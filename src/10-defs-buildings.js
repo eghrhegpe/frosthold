@@ -28,15 +28,38 @@ else if(type==='mill'){
  for(let i=0;i<8;i++){const wheelSpoke=box(.14,.1,1.05,mats.dark,.86,.62,0);wheelSpoke.rotation.x=i*Math.PI/8;wheelSpoke.userData.wheel=true;}
 }
 else if(type==='granary'){
- box(1.8,.24,1.8,wood,0,.16,0);
- for(const x of [-.77,.77])for(const z of [-.77,.77])box(.12,1.18,.12,wood,x,.83,z);
- for(const x of [-.48,0,.48])for(const z of [-.4,.15,.62])box(.41,.52,.4,mats.sack,x,.55,z);
- box(1.88,.14,1.88,mats.gold,0,1.4,0);roofMesh(1.84,.62,1.84,roof,0,1.77,0);
+ /* 粮仓：石墩架空 + 竖向板肋 + 前靠木梯，墙体就能认出「储粮」，不靠屋顶 */
+ for(const x of[-.7,.7])for(const z of[-.7,.7])box(.26,.34,.26,mats.stone,x,.17,z);
+ box(1.8,.9,1.8,wood,0,.79,0);
+ for(const rx of[-.55,0,.55])box(.1,.9,.06,mats.dark,rx,.79,.9);
+ box(1.9,.12,1.9,mats.gold,0,1.3,0);
+ roofMesh(1.9,.6,1.9,roof,0,1.68,0);
+ const lad=box(.44,.06,.72,mats.wood,0,.42,.92);lad.rotation.x=-.62;
+ box(.34,.24,.34,mats.sack,.55,.2,1.02);box(.3,.2,.3,mats.sack,.55,.42,1.02);
 }
-else if(type==='watch'){box(1.25,2,1.25,wood,0,1,0);box(1.65,.18,1.65,mats.wood,0,2.05,0);roofMesh(1.9,.9,1.9,roof,0,2.55,0);box(.28,.8,.12,mats.dark,0,1.2,.64)}
-else if(type==='woodcutter'){box(1.7,.08,1.5,mats.soil,0,.05,0);/* chopping block + axe */box(.42,.34,.42,wood,0,.24,.18);box(.06,.52,.06,wood,.11,.58,.2).rotation.z=-.35;box(.2,.09,.1,mats.stone,.2,.78,.2);/* stacked logs */for(let i=0;i<3;i++)box(.95,.11,.14,wood,-.32,.14+i*.11,-.42);/* split firewood pile */for(let i=0;i<2;i++)box(.5,.1,.12,wood,.45,.13+i*.1,-.36);/* small shed post + roof */box(.14,1.05,.14,wood,-.6,.55,.45);box(.14,1.05,.14,wood,.6,.55,.45);box(1.5,.1,.85,roof,0,1.1,.45)}
-else if(type==='gather'){box(1.7,.08,1.5,mats.soil,0,.05,0);/* thatched lean-to shelter */box(.13,1.05,.13,wood,-.55,.55,.3);box(.13,1.05,.13,wood,.55,.55,.3);box(.13,.6,.13,wood,0,.3,-.55);roofMesh(1.55,.7,1.2,mats.sack,0,1.25,.28);/* drying rack with hanging basket */box(.95,.08,.08,wood,0,1.05,-.62);box(.05,.62,.05,wood,-.45,.55,-.62);box(.05,.62,.05,wood,.45,.55,-.62);box(.22,.2,.18,mats.sack,0,.9,-.62);/* berry bushes */for(let i=0;i<3;i++)box(.3,.26,.3,mats.leaf,-.55+i*.3,.18,-.28);/* gathered berry baskets */box(.32,.22,.32,mats.sack,-.38,.18,.45);box(.32,.22,.32,mats.sack,-.02,.18,.45)}
-else {let w=type==='hall'?2.7:1.75,d=type==='hall'?2.5:1.7,h=type==='hall'?1.55:1.15;box(w,h,d,wood,0,h/2,0);box(w+.15,.16,d+.15,mats.gold,0,h*.72,0);roofMesh(w+ .25,.95,d+.25,roof,0,h+ .4,0);box(.42,.8,.12,mats.dark,0,.4,d/2+.015);for(let side of [-1,1])box(.12,.72,.12,mats.gold,side*(w*.34),.52,d/2+.03);if(type==='house'||type==='hall'){const chimneyW=type==='hall'?.3:.25,chimneyH=type==='hall'?.95:.8;box(chimneyW,chimneyH,chimneyW,mats.stone,-.48,h+(type==='hall'?.62:.5),-.35);}}
+else if(type==='watch'){box(1.25,2,1.25,wood,0,1,0);box(1.65,.18,1.65,mats.wood,0,2.05,0);roofMesh(1.9,.9,1.9,roof,0,2.55,0);box(.28,.8,.12,mats.dark,0,1.2,.64);/* 顶上一杆金旗：远距也能认出防御塔 */const wp=box(.05,.6,.05,mats.dark,0,3.2,0);wp.userData.stage='roof';const wf=box(.3,.2,.04,mats.gold,.17,3.35,0);wf.userData.stage='roof'}
+else if(type==='lumber'){/* 伐木场：露天木料场——斜顶棚屋 + 三层整木垛 + 锯木架 + 新锯树桩，轮廓一眼区别于封闭民居 */box(1.86,.08,1.86,mats.soil,0,.05,0);box(.14,1.05,.14,wood,-.6,.55,-.5);box(.14,1.05,.14,wood,.6,.55,-.5);box(1.5,.55,.1,wood,0,.5,-.78);const shed=box(1.72,.1,1.25,roof,0,1.18,-.3);shed.rotation.x=.34;shed.userData.stage='roof';for(let i=0;i<3;i++)box(1,.16,.16,wood,-.42,.13,.3+i*.19);for(let i=0;i<2;i++)box(1,.16,.16,wood,-.42,.29,.395+i*.19);box(1,.16,.16,wood,-.42,.45,.49);box(.1,.44,.1,wood,.3,.22,.45);box(.1,.44,.1,wood,.7,.22,.45);box(.85,.16,.16,wood,.5,.55,.45);box(.28,.36,.28,wood,.72,.18,-.15);box(.18,.06,.18,mats.pileFood,.72,.37,-.15)}
+else if(type==='woodcutter'){box(1.7,.08,1.5,mats.soil,0,.05,0);/* chopping block + axe（斧头加大、劈口塞楔，道具可读） */box(.42,.34,.42,wood,0,.24,.18);box(.06,.52,.06,wood,.11,.58,.2).rotation.z=-.35;box(.26,.12,.12,mats.stone,.21,.8,.2);box(.07,.12,.07,mats.stone,.14,.44,.18);/* stacked logs */for(let i=0;i<3;i++)box(.95,.11,.14,wood,-.32,.14+i*.11,-.42);/* split firewood pile */for(let i=0;i<2;i++)box(.5,.1,.12,wood,.45,.13+i*.1,-.36);/* small shed post + roof */box(.14,1.05,.14,wood,-.6,.55,.45);box(.14,1.05,.14,wood,.6,.55,.45);box(1.5,.1,.85,roof,0,1.1,.45)}
+else if(type==='gather'){box(1.7,.08,1.5,mats.soil,0,.05,0);/* thatched lean-to shelter */box(.13,1.05,.13,wood,-.55,.55,.3);box(.13,1.05,.13,wood,.55,.55,.3);box(.13,.6,.13,wood,0,.3,-.55);roofMesh(1.55,.7,1.2,mats.sack,0,1.25,.28);/* drying rack with hanging basket */box(.95,.08,.08,wood,0,1.05,-.62);box(.05,.62,.05,wood,-.45,.55,-.62);box(.05,.62,.05,wood,.45,.55,-.62);box(.22,.2,.18,mats.sack,0,.9,-.62);/* berry bushes + 红浆果点，近看也读得出「采果」 */for(let i=0;i<3;i++){box(.3,.26,.3,mats.leaf,-.55+i*.3,.18,-.28);box(.1,.1,.1,mats.berry,-.55+i*.3,.34,-.28);}box(.1,.1,.1,mats.berry,-.4,.3,.22);/* gathered berry baskets */box(.32,.22,.32,mats.sack,-.38,.18,.45);box(.32,.22,.32,mats.sack,-.02,.18,.45);box(.08,.08,.08,mats.berry,-.2,.3,.45)}
+else if(type==='hall'){/* 主据点：石台基 + 双层楼身 + 脊上金旗，轮廓全图唯一 */
+ box(2.9,.16,2.7,mats.stone,0,.08,0);box(1.5,.08,.44,mats.stone,0,.06,1.4);
+ box(2.5,1.06,2.3,wood,0,.69,0);box(2.62,.13,2.42,mats.gold,0,1.16,0);
+ box(.78,.92,.1,mats.dark,0,.62,1.16);box(.08,.92,.12,mats.gold,0,.62,1.17);box(.95,.13,.16,mats.gold,0,1.24,1.17);
+ for(const sx of[-.75,.75])box(.26,.24,.05,mats.gold,sx,.66,1.16);
+ box(1.62,.78,1.5,wood,0,1.61,0);
+ for(const sx of[-.45,.45])box(.24,.22,.05,mats.gold,sx,1.82,.76);
+ roofMesh(1.95,.9,1.8,roof,0,2.45,0);
+ box(.32,1.15,.32,mats.stone,-.5,2.5,-.3);
+ const hp=box(.06,.95,.06,mats.dark,0,3.15,0);hp.userData.stage='roof';const hf=box(.46,.28,.05,mats.gold,.26,3.4,0);hf.userData.stage='roof';
+ for(const sx of[-1.3,1.3]){box(.15,.66,.15,mats.stone,sx,.49,1.28);box(.19,.1,.19,mats.gold,sx,.85,1.28)}
+}
+else {let w=1.75,d=1.7,h=1.15;box(w,h,d,wood,0,h/2,0);box(w+.15,.16,d+.15,mats.gold,0,h*.72,0);roofMesh(w+.25,.95,d+.25,roof,0,h+.4,0);box(.42,.8,.12,mats.dark,0,.4,d/2+.015);
+ /* 民居：深色角柱 + 门侧露梁（半木墙）+ 亮窗 + 石阶 + 水桶，认「住人」看墙不看房顶 */
+ for(const sx of[-.82,.82])for(const sz of[-.78,.78])box(.12,.98,.12,mats.dark,sx,.49,sz);
+ for(const sx of[-.33,.33])box(.09,.86,.05,mats.dark,sx,.5,.86);
+ for(const sx of[-.58,.58])box(.26,.24,.05,mats.gold,sx,.66,.86);
+ box(.5,.07,.18,mats.stone,0,.04,.95);box(.22,.3,.22,mats.hood,-.74,.15,.4);
+ box(.25,.8,.25,mats.stone,-.48,1.65,-.35);}
 // footprint outline / entrance marker (cached EdgesGeometry + shared line material)
 const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE.EdgesGeometry(boxGeo(def.w,.025,def.d));_edgesGeoCache.set(_ek,_eg)}const outline=new THREE.LineSegments(_eg,mats.outline);outline.position.y=.035;g.add(outline);return g}
 function cellAt(x,z){let gx=Math.floor(x+HALF),gz=Math.floor(z+HALF);return grid.find(t=>t.x===gx&&t.z===gz)}

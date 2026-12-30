@@ -74,12 +74,21 @@ p2.meshes.barn=(g,{box,wood,mats})=>{
   box(2.05,.6,1.85,mats.sack,0,.46,0);
   box(2.18,.1,1.98,mats.gold,0,.8,0);
   for(const [x,z] of [[-.72,-.55],[.72,-.55],[-.72,.55],[.72,.55]])box(.4,.4,.4,mats.wood,x,.28,z);
+  /* 仓库：深色大双门 + 门外草垛与栅栏桩，读「储物」不靠顶 */
+  box(.9,.66,.08,mats.dark,0,.42,.96);box(.06,.66,.1,mats.gold,0,.42,.97);
+  box(.5,.34,.5,mats.pileFood,1.08,.17,.72);box(.3,.2,.3,mats.cropRow,1.08,.42,.72);
+  for(const x of[-1.15,-.75,-.35])box(.08,.5,.08,mats.wood,x,.25,1.18);
+  box(.95,.07,.07,mats.wood,-.75,.5,1.18);
 };
-p2.meshes.market=(g,{box,roofMesh,wood,roof})=>{
+p2.meshes.market=(g,{box,roofMesh,wood,roof,mats})=>{
   box(2.4,.14,2.2,wood,0,.07,0);
   box(1.9,.5,.6,wood,0,.39,-.55);
+  box(1.9,.12,.66,mats.gold,0,.68,-.55);
   for(const x of [-.95,.95])for(const z of [-.82,.82])box(.12,1.5,.12,wood,x,.82,z);
-  roofMesh(2.45,.55,2.25,roof,0,1.7,0);
+  /* 市集：斜板雨棚（非尖顶）+ 金边 + 货箱，摊位轮廓 */
+  const aw=box(2.3,.12,1.9,mats.roof,0,1.62,-.1);aw.rotation.x=.18;aw.userData.stage='roof';
+  box(2.3,.1,.2,mats.gold,0,1.44,.86);
+  box(.4,.3,.4,mats.sack,-.6,.22,.5);box(.36,.26,.36,mats.pileFood,.55,.2,.55);
 };
 
 // ── 工种：市集小贩。work 是无产出的值守周期；手动把 wait 归零，避免无 dropGoods 释放

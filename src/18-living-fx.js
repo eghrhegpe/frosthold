@@ -6,7 +6,7 @@ const LIVING_FX_MAX=64;
 // 劈柴场没有火源/烟囱几何，本轮不做烟；水磨的反馈是水车轮，不是烟。
 const LIVING_SMOKE_ANCHORS={
  blacksmith:[-.62,2.12,-.24],
- hall:[-.48,2.68,-.35]
+ hall:[-.5,3.08,-.3]
 };
 let livingFxState=null;
 function livingFxEnsure(){

@@ -307,6 +307,10 @@ p2.meshes.tradingPost = (g, { box, roofMesh, wood, roof, mats }) => {
   box(2.55, .16, 2.35, mats.soil, 0, .08, 0);
   box(1.55, .88, 1.22, wood, -.36, .52, -.12);
   roofMesh(1.86, .64, 1.54, roof, -.36, 1.25, -.12);
+  /* 贸易站：蓝布幌 + 前摊台 + 货箱，「交易」看幌子和摊台 */
+  box(.5, .7, .05, mats.cloth, -1.17, .62, -.12);
+  box(.9, .4, .5, mats.wood, .55, .2, .6);
+  box(.95, .08, .55, mats.gold, .55, .44, .6);
   box(.48, .42, .48, mats.wood, .68, .29, .48);
   box(.4, .34, .4, mats.sack, .78, .25, -.36);
   box(.34, .3, .34, mats.sack, .38, .23, -.58);
