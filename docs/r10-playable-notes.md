@@ -1,77 +1,64 @@
-# R10 标准难度可玩版（exp/r10-playable）
+# R10 标准难度可玩版：审查收尾说明
 
-## 问题与目标
+## 问题
 
-此前 R10 拆成农业日历、手磨并行、水磨物流、住宅供暖四条研究线，各自有实验报告，但玩家还拿不到一套可亲自试玩的完整体验：
-- 农业仍按旧季历成熟，无法在春季整季播种、秋季抢收；
-- 手磨固定 1 人，水磨在途粮只有 12 造成大量等料时间；
-- 冬季柴耗只按总人数计，单住一栋木屋没有额外供暖负担，也没有木屋→石基住宅的升级选择；
-- 每个研究线单独验证时都通过，合在一起后旧回归会暴露行为冲突。
+R10 可玩版 `c9b87b5` 已把农业日历、手磨并行、水磨缓冲、两级住宅拼起来，但审查发现整合没有真正完成：
+- 手磨仍有 `R10_GRIND.enabled` 旧路径、`p2.r10Grind.force/setWorkers` 实验接口和固定 5 人上限；`raw-backlog` 条件被 `foodGap=0` 锁死。
+- 水磨连续加工依赖“全村恰好有别的 idle 居民”，把设施生产状态绑到无关居民状态。
+- 农业收获窗口固定 45s，和作物 `maturity/growth` 双源；岗位估算用 `FARM_ACTION_SEC=6`，实际执行用 `p2.workInterval(v)/farmToolSpeed()`，低幸福时会脱节。
+- 石基住宅用 `b.stone` + `resources.stoneHouseKeys` 坐标镜像双源存档；热负荷绑定床位数，未归属建筑定义。
+- `tests/core.mjs` 因旧断言失效被整体移出验收门禁；这是不可接受的。
+- 建筑造价、保温文案、作物成熟说明在定义/UI 多处重复。
 
-本版把这些已验证改动收敛成**一套标准难度**，不再新增研究分支和大型参数矩阵。
+## 解决方法
 
-## 解决方法（玩法—劳动时间反推）
-
-| 模块 | 标准难度行为 | 实现位置 |
-|---|---|---|
-| 农业 | 春季 `growth=0` 整季可播种；夏秋两季积温成熟；春季窗口 90s、秋收窗口 45s；岗位数按 `ceil(N×6/(窗口×工具速度×0.75))` 动态编制，手动编制不被覆盖 | `src/16-fields.js`、`src/45-villager-ai.js` |
-| 手磨/水磨 | 默认启用多人手磨（最多 5 人，动态补位），水磨负责连续大批量加工、手磨补峰值缺口；水磨在途缓冲 12→24 | `src/49-economy.js` |
-| 住宅供暖 | 已入住的整栋住宅按床位热负荷计费：木屋 3 床、石基住宅 3 床×0.6、宿舍 4 床、议事厅 5 床。空屋不耗燃料；单人住木屋按整栋负担，合住分摊；石基住宅省 40% 但不免疫断柴 | `src/50-world-step.js`、`src/10-defs-buildings.js` |
-| 石基住宅入口 | 桌面工具栏、阶段目录（craft）、移动端村落地页均可建；25 木+20 石、2×2、3 床 | `src/11-p2-hooks.js`、`src/33-build-sequence.js`、`src/69-mobile-tools.js` |
-| 工具净劳动收益 | 农田工作间隔用工具速度 η，产量仍走既有 `yieldMult`（保留工具与产量/教育的既有接口，不新造科技树） | `src/45-villager-ai.js`、`src/12-p2-tools.js` |
-
-### 旧回归测试说明（不向旧机制妥协）
-
-生产源码不保留旧机制兼容分支，也不提供 `__R10_LEGACY__` 开关。旧 `tests/core.mjs` 中写死了旧日历、1.5s 农事间隔、按格共享旧 plot 岗位和按人耗柴，属于已淘汰行为；这些旧断言未作为本版验收门禁（其中共享地块测试还按旧 `plot` 岗位拆分逻辑，会因新动态农事岗位直接中断）。
-本版验收由标准行为测试覆盖：`tests/r10-farm-impl.test.mjs`、`experiments/r10-housing-heat-probe.mjs`、`experiments/r10-playable-smoke.mjs` 及各专项 verify。
+1. **核心门禁恢复**：迁移 `tests/core.mjs` / `tests/posts.mjs` 的旧经济断言到 R10 标准机制，保留地图/占地/建造守恒/拆除/库存容量/任务状态/随机不变量；`T6` golden 按当前标准重新生成。`tests/core.mjs` 重新作为验收门禁。
+2. **住宅存档与热负荷**：石基住宅仍为 `type='house'`，变体改为建筑自身持久字段 `b.variant='stone'` 并加入 `save()` 建筑字段白名单；删除 `resources.stoneHouseKeys` 双源，旧档 `stoneHouseKeys` 仅做一次读取迁移后删除。热负荷归 `buildingDefs.heatBase/insulation`（木屋 0.036/s、石基×0.6、议事厅 0.06、宿舍 0.048），入住状态决定是否供暖。
+3. **加工链路清理**：删除 `R10_GRIND` / 实验强制接口 / 旧单人排他路径；手磨人数由 `min(可用劳力, 原粮批次, 需求批次)` 驱动，需求取 `max(口粮缺口批次, 积压批次)`，积压线 24 独立生效；水磨连续加工由机内粮与未认领成品批上限决定，不再看其他居民是否 idle；批量/周期/缓冲统一登记在 `GRAIN_PROCESS` 与 `p2.jobs.mill/hall`，45 状态机读取定义周期。
+4. **农业知识统一**：删除独立 `FARM_HARVEST_WINDOW=45` 事实，成熟偏移/收获窗口从 `cropDefinitions`（maturity 108、growth `[0,1,.40,0]`）与季长 90s 推导；岗位估算和 45 实际执行共用 `farmActionDuration(v)`；代码和测试明确当前标准锚点为“满工具 6s/畦、无工具 η=.65≈9.23s”，不回退旧候选“无工具6s/满工具3.9s”。
+5. **UI 单一来源**：`p2.pages.newBuild` 与石基按钮造价/保温描述从 `buildingDefs` 派生；农田描述/经济页成熟抢收文案从作物日历派生；总览石基住宅显示其变体描述。
+6. **经济事实快照**：新增 `experiments/r10-economic-snapshot.mjs` 与 `docs/r10-economic-snapshot.md`，从真实运行时定义读取作物、工时、加工、住宅热负荷、食物/柴需求、建筑造价并与 UI 文本校验，101 项断言。
 
 ## 实际结果
 
-构建：`node build.mjs` 成功，43 模块，499,241 字节（`budget.mjs` 硬门禁 3/3；体积软提示超过 490k）。
+构建：`node build.mjs` 成功，43 模块；HTML **509,228 字节**（基线 c9b87b5 498,172，+11,056，约 +2.2%）；源码 464,970→**476,026 字节**（+11,056）。`budget.mjs` 硬门禁 3/3；体积软提示超出参考阈值（非阻断）。
 
-回归：
-- `node tests/r10-farm-impl.test.mjs`：**22/22**
-- `node experiments/r10-housing-heat-probe.mjs`：**全部通过**（含单住木屋 3.24/冬、石屋 1.944/冬、断柴幸福下降、旧档恢复）
-- `node tests/verify_housing_r3.mjs`：28/28
-- `node tests/verify_family_r4.mjs`：44/44
-- `node tests/verify_people_r5.mjs`：41/41
-- `node tests/verify_frost_r5.mjs`：28/28（收获等待改为 20s 以匹配 6s 农事节奏）
-- `node tests/verify_market_r5.mjs`：23/23
-- `node tests/verify_r8_jobs.mjs`：28/28
+回归（全部真实运行）：
+- `node tests/core.mjs`：**253/253 passed**，105 个 sim（含 1 条显式 SKIP，见风险）— 核心门禁已恢复
+- `node tests/posts.mjs`：exit 0（原 L72 崩溃已消除）
+- `node tests/r10-farm-impl.test.mjs`：**23/23**
+- `node experiments/r10-housing-heat-probe.mjs`：**47 PASS / 0 FAIL**
+- `node experiments/r10-processing-probe.mjs`：**32 PASS / 0 FAIL**
+- `node experiments/r10-economic-snapshot.mjs`：**101 PASS / 0 FAIL**（5 条风险提示）
+- `node tests/verify_housing_r3.mjs`：**40/40**（新增持久化/拆建回归）
+- `node tests/verify_family_r4.mjs` 44/44、`verify_people_r5.mjs` 41/41、`verify_frost_r5.mjs` 28/28、`verify_market_r5.mjs` 23/23、`verify_r8_jobs.mjs` 28/28
 - `node experiments/r10-playable-smoke.mjs`：**3/3**
-  - 5 人开局 720s：四季口粮 `[20, 36, 0, 20]`、末口粮 19.6、柴 221.2、人口 6（无管理造房扩到 8 人后出现一次断粮，说明食物压力真实存在）
-  - 25 人聚落 360s：12 住宅、45 畦田、1 水磨、末口粮 40.7、原粮 78、人口 22（约 1.5s 跑完）
-  - 水磨+手磨 180s：水磨 1 人、手磨 1 人并行；水磨机内粮 24；口粮 20→79.8、原粮 240→128（含在途/机内）
+  - 5 人开局 720s：四季口粮 `[20, 36, 0, 25]`，末口粮 24.7、柴 220.6、人口 6
+  - 25 人聚落 360s：12 住宅、45 畦田、1 水磨，末口粮 63.7、原粮 44、人口 22（约 1.5s）
+  - 水磨+手磨 180s：口粮 20→109.8、原粮 240→98、水磨机内粮 24、水磨 1 人+手磨 2 人并行
+- 加工探针实测：纯积压 120s 可启动 5 名手磨（积压线独立生效）；25 人局 120s 手磨在岗峰值 8–10，不再被固定 5 人限制。
 
 ## 需要重点审查
 
-1. `src/50-world-step.js` 的 `buildingHeatRate/residentialHeatBeds`：整栋热负荷是玩法大改，单人住木屋现在按 3 床计费；请确认这是你想要的“早建大量单人房有供暖负担”。
-2. 旧 `tests/core.mjs` 已不再适配新机制，当前标准模式下会失败/中断；它不能作为本版回归门禁，后续应把其中仍有效的不变量迁移到标准测试，或按新共享地块/动态岗位模型重写。
-3. `src/49-economy.js` `MILL_GRAIN_BUFFER=24` 是 R10-G2 短实验候选值，尚未经过整年多水磨、多仓/道路组合验证；目前供料仍按“中央堆场→粮仓数组顺序”，不是全局最近仓。
-4. 手磨默认最多 5 人、cooldown 5s、`targetFoodPerPop=8.01` 是标准难度候选参数；石基住宅系数 0.6 同理。
-5. 工具同时保留产量倍率 `yieldMult` 与速度 η，未做净劳动收益 `L=W(1-1/s)-C` 的进一步标定。
+1. **T6 golden 新基线人口 5**：固定脚本 3 年（2 栋民居、未持续扩田）在标准难度下从 5 人经历口粮压力留在 5 人，`deliveries.food=154`。T6.1 通用不变量通过，但人口未增长是否符合预期需要人工试玩判断。
+2. **T18 一条显式 SKIP**：“暂停整片田后另一块独立田自动抢收”旧 `seedBuild` 远置夹具在 R10 派工下无人认领；暂停释放农职/存档不占岗/旧暂停田不占编的不变量仍强断言。跨区自动抢收需用真实 `placeBuilding` 多区域夹具补测，或排查该派工路径。
+3. **候选平衡值仍未锁死**：手磨 batch2/cycle12、水磨 batch6/cycle5/buffer24、积压线24、年需求 8.01、石基保温 0.6、农田满工具 6s/无工具 9.23s 都仍是候选标准数值。
+4. **剩余多源/技术债**（见快照报告）：冬季“1.08 柴/人”是无家可归兜底口径，住宅按整栋计费；`p2.farmCalendar.actionSec=6` 是正常幸福值（低幸福实际 9s）；模板/P2 动态按钮/经济页 CTA 仍有少量造价字面量；`12`（无水磨预警线）与 `24`（积压加工线）语义不同需注释；季长 90 仍在世界推进/课程截断/冬柴估算中重复；宿舍 `heatBase` 目前在 `50-world-step.js` 运行时补齐。
+5. 尚未做真机浏览器视觉审查（云 VM 无浏览器）；HTML/无头模拟已覆盖逻辑。
 
 ## 复现方式
 
 ```bash
 cd /home/user/frosthold/_worktrees/r10-playable
 node build.mjs
+node tests/core.mjs
+node tests/posts.mjs
+node experiments/r10-economic-snapshot.mjs
 node experiments/r10-playable-smoke.mjs
+node experiments/r10-processing-probe.mjs
 node experiments/r10-housing-heat-probe.mjs
 node tests/r10-farm-impl.test.mjs
 node tests/budget.mjs
 ```
 
-直接游玩：构建产物 `frosthold-threejs.html` 用浏览器打开；本版不修改主工作区、不 push。
-
-人工试玩建议按三场景：
-1. 5 人无工具开局：先别急着造房扩人口，观察春夏播种/秋收、柴与口粮曲线；
-2. 造 1 座水磨并建石基住宅：观察手磨补位、水磨 24 缓冲、冬季柴耗差；
-3. 25 人聚落：观察 12 户住宅 + 45 畦田 + 单水磨的运输与季节性瓶颈。
-
-## 未解决风险
-
-- 5 人短跑在 540s 出现一次口粮归零（无管理扩到 8 人），需要人工试玩判断是设计压力还是开局过紧。
-- G2 的“就近粮仓供料/独立成品搬运”未实现；只改了缓冲深度。
-- 尚未做真机浏览器抽帧/视觉审查（本轮仅无头与构建验证）。
-- `frosthold-threejs.html` 约 499k，超过 490k 软阈值但硬门禁通过。
+直接游玩：`frosthold-threejs.html` 用浏览器打开。人工试玩仍按三个场景：5 人无工具开局、水磨+石基住宅发展、25 人聚落。审查分支 `exp/r10-playable` 不修改主工作区。
