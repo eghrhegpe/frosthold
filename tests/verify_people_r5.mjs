@@ -148,7 +148,7 @@ const keyOf = b => `${b.x},${b.z}`;
     raw.resources.familyState === undefined,
     Object.keys(raw.resources).filter(k => /experiment|State/.test(k)));
   // 年龄/劳动资格分开：手工赋龄 5 岁时 isMinor=true，但实验关闭时 canWork 仍为 true。
-  s.villagers[0].age = 5 * 360;
+  s.villagers[0].age = 360;
   check('R5.1e 关闭时：isMinor 仍看年龄，canWork 不拦人',
     s.p2.peopleIsMinor(s.villagers[0]) === true &&
     s.p2.peopleIsAdult(s.villagers[0]) === false &&
@@ -170,13 +170,13 @@ const keyOf = b => `${b.x},${b.z}`;
 
   // 年龄 / 劳动资格 / 教育三个谓词互不代替。
   const probe = s.villagers[1];
-  probe.age = 10 * 360; probe.educated = false;
+  probe.age = 360; probe.educated = false;
   const minorUneducated = s.p2.people.isMinor(probe) && !s.p2.people.isAdult(probe) &&
     !s.p2.people.isEducated(probe) && !s.p2.people.canWork(probe);
   probe.educated = true;
   const minorEducated = s.p2.people.isMinor(probe) && !s.p2.people.isAdult(probe) &&
-    s.p2.people.isEducated(probe) && s.p2.people.canWork(probe);
-  check('R5.2c 未成年未毕业不能上岗；未成年毕业可上岗且仍非成年',
+    s.p2.people.isEducated(probe) && !s.p2.people.canWork(probe);
+  check('R5.2c 未成年无论是否毕业都不能上岗，且仍非成年',
     minorUneducated && minorEducated, { minorUneducated, minorEducated });
 
   const s2 = boot();
@@ -235,9 +235,9 @@ const keyOf = b => `${b.x},${b.z}`;
   check('R5.3h 孩子入学并毕业（educated=true、enrolled 清除）',
     child.educated === true && child.enrolled === false && child.study === 0,
     { educated: child.educated, enrolled: child.enrolled, study: child.study, stats: s.p2.people.stats });
-  check('R5.3h1 毕业后：still minor + educated + canWork（年龄与劳动资格不混用）',
+  check('R5.3h1 毕业后：仍未成年 + educated，但不能上岗（成年后才成为劳力）',
     s.p2.peopleIsMinor(child) === true && s.p2.peopleIsAdult(child) === false &&
-    s.p2.peopleIsEducated(child) === true && s.p2.peopleCanWork(child) === true,
+    s.p2.peopleIsEducated(child) === true && s.p2.peopleCanWork(child) === false,
     { age: child.age, minor: s.p2.peopleIsMinor(child), educated: child.educated });
   const multEdu = s.p2.yieldMult(child, { type: 'gather' });
   const plain = s.villagers.find(v => v !== child && !v.educated);
@@ -270,7 +270,7 @@ function legacySchoolSave() {
   s.p2.peopleEnable();
   const spot = s.findSpot('school');
   s.seedBuild('school', spot[0], spot[1]);
-  s.villagers[2].age = 9 * 360;
+  s.villagers[2].age = 360;
   s.resources.food = 9999; s.resources.health = 85;
   s.forceWork(s.buildings.at(-1), s.villagers[0]);
   s.fast(30);
@@ -328,8 +328,8 @@ function legacyFamilySave() {
     s2.buildings.find(b => b.type === 'house' && b.progress === 1)?.occupants === 3);
   const f = s2.p2.family.families()[0];
   const child = s2.villagers[f.children[0]];
-  check('R5.4f 旧家庭儿童补出 age（0~16 岁）且 ageStage=child、关系恢复',
-    Number.isFinite(child.age) && child.age >= 0 && child.age < 16 * 360 &&
+  check('R5.4f 旧家庭儿童补出 age（未成年区间）且 ageStage=child、关系恢复',
+    Number.isFinite(child.age) && child.age >= 0 && child.age < s2.p2.people.constants.AGE_SECONDS &&
     child.ageStage === 'child' && child.childOf === f.id &&
     child.homeHouseKey === houseKey,
     { age: child.age, stage: child.ageStage });

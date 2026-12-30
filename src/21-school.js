@@ -11,7 +11,8 @@
 //   v.age 为“已存活的模拟秒数”，与 gameTime 同单位；1 游戏年 = 4 季 × 90s = 360s。
 //   年龄 peopleIsMinor/isAdult、劳动资格 peopleCanWork、教育 peopleIsEducated 分开；
 //   毕业条件为在校学习累计 SCHOOL_STUDY_SECONDS（默认 24s，约 4 个默认 6s 工作周期）。
-//   儿童满 16 岁仍未毕业则退学为普通成年劳力（educated 仍为 false）。
+//   R9 正式规则：2 个游戏年（720s / 12 分钟）成年；未成年一律不得上岗，毕业只影响产量。
+//   儿童满成年年龄仍未毕业则退学为普通成年劳力（educated 仍为 false）。
 //
 // 产量叠乘（p2.yieldMult 包装，仅在启用时安装）：
 //   实际产出 = 基础产量 × η工具 × (educated ? 1.2 : 1)
@@ -35,7 +36,7 @@
 // 年龄唯一真源是 v.age（存活模拟秒）；v.ageStage 只是由 age 派生的镜像字段，
 // 家庭 profile 里的 ageStage 仅用于旧档读取。初始居民与新迁入者使用同一套成年
 // 初始化（peopleInitialAgeYears）；家庭生育的孩子在出生时 age=0，随 age 推进成长。
-const PEOPLE_AGE_YEARS=16;
+const PEOPLE_AGE_YEARS=2;
 const PEOPLE_YEAR_SECONDS=360;          // 1 游戏年 = 四季 × 90s
 const PEOPLE_AGE_SECONDS=PEOPLE_AGE_YEARS*PEOPLE_YEAR_SECONDS;
 const SCHOOL_AGE_YEARS=PEOPLE_AGE_YEARS;
@@ -66,7 +67,7 @@ const peopleStats={enrolled:0,graduated:0,dropout:0};
 // ---- 建筑定义（静态；关闭时无 UI 入口且 placeBuilding 拦截）----
 Object.assign(buildingDefs,{
   school:{label:'学校',cost:{wood:30,stone:10},w:3,d:3,
-    desc:'3×3，1 个教师岗位。16 岁以下儿童入学，累计学习后毕业；受教育工人产量 +20%（实验原型，默认关闭）。',
+    desc:'3×3，1 个教师岗位。未成年人入学，累计学习后毕业；未成年不能上岗，受教育成年工人产量 +20%。',
     jobs:1},
 });
 
@@ -86,7 +87,7 @@ p2.meshes.school=(g,{box,roofMesh,wood,roof,mats})=>{
 // ---- 年龄 / 劳动 / 教育判定（三个独立概念；v.age 为唯一真源，ageStage 为派生镜像）----
 function schoolAgeYears(v){return Number.isFinite(v?.age)?v.age/SCHOOL_YEAR_SECONDS:null}
 function peopleAgeYears(v){return schoolAgeYears(v);}
-// 纯年龄：未满 16 岁即未成年，与是否毕业无关。
+// 纯年龄：未满 2 个游戏年即未成年，与是否毕业无关。
 function peopleIsMinor(v){
   return !!v&&Number.isFinite(v.age)&&v.age<PEOPLE_AGE_SECONDS;
 }
@@ -95,12 +96,12 @@ function peopleIsAdult(v){
   return !!v&&(!Number.isFinite(v.age)||v.age>=PEOPLE_AGE_SECONDS);
 }
 function peopleIsEducated(v){return !!v&&v.educated===true;}
-// 劳动资格：实验开启时，未成年且未毕业者不能上岗；毕业未成年人可以上岗。
+// 劳动资格：人口系统开启时，未成年一律不能上岗（毕业只提高成年后的产量）。
 // 年龄（isMinor/isAdult）、劳动资格（canWork）、教育（isEducated）互不代替。
 function peopleCanWork(v){
   if(!peopleEnabled())return true;
   if(!v)return false;
-  return !peopleIsMinor(v)||peopleIsEducated(v);
+  return !peopleIsMinor(v);
 }
 // 派生 ageStage：仅在 age 有限时写入；关闭/未初始化时返回 undefined，
 // 避免默认关闭路径凭空新增 v.ageStage 字段。
@@ -174,7 +175,7 @@ p2.jobs.school={
   },
   work(v,b){
     if(!peopleEnabled())return false;
-    // 优先推进已在校、且仍未满 16 岁的学生。
+    // 优先推进已在校、且仍未成年的学生。
     let student=villagers.find(w=>peopleEnabled()&&w.enrolled&&!w.educated&&peopleIsMinor(w));
     if(!student){
       student=schoolEligibleChild();
@@ -212,10 +213,10 @@ p2.onStep(function schoolAgeStep(dt){
   for(const v of villagers){
     if(Number.isFinite(v.age)){
       v.age+=dt;
-      peopleSyncStage(v); // age 是唯一真源，跨 16 岁时同步派生 ageStage
+      peopleSyncStage(v); // age 是唯一真源，跨成年年龄时同步派生 ageStage
     }
     if(v.enrolled&&!v.educated){
-      // 满 16 岁仍未毕业：退学，转为普通成年劳力（educated 保持 false）。
+      // 满成年年龄仍未毕业：退学，转为普通成年劳力（educated 保持 false）。
       if(!peopleIsMinor(v)||peopleIsEducated(v)){
         v.enrolled=false;v.study=0;peopleStats.dropout++;
       }else if(!hasActiveSchool){
@@ -277,16 +278,16 @@ function schoolUninstallHooks(){
 function schoolRegisterUI(){
   if(!p2.pages.newBuild.some(r=>r[0]==='school')){
     p2.pages.newBuild.push(['school','学校','30 木材 + 10 石料',
-      '3×3，1 个教师岗位。16 岁以下儿童入学，累计学习约 24 秒后毕业；受教育工人产量 +20%（实验功能，默认关闭）。']);
+      '3×3，1 个教师岗位。2 年成年，未成年不能上岗；儿童入学累计学习约 24 秒后毕业，受教育成年工人产量 +20%。']);
   }
   if(!p2.pages.productionTypes.includes('school'))p2.pages.productionTypes.push('school');
-  p2.pages.productionDesc.school='学校：教师每周期招收或培养一名儿童，累计约 24 秒毕业；毕业工人产量 ×1.2（与工具倍率叠乘）。';
+  p2.pages.productionDesc.school='学校：教师每周期招收或培养一名儿童，累计约 24 秒毕业；未成年不能上岗，受教育成年工人产量 ×1.2（与工具倍率叠乘）。';
   if(!p2.pages.overviewLines.some(fn=>fn.__schoolLine)){
     const line=function schoolOverviewLine(){
       const kids=villagers.filter(v=>peopleEnabled()&&peopleIsMinor(v)&&!peopleIsEducated(v)).length;
       const enrolled=villagers.filter(v=>v.enrolled).length;
       const grad=villagers.filter(v=>v.educated).length;
-      return `学校（实验）· 在校 ${enrolled} / 学龄儿童 ${kids} / 已毕业 ${grad}（受教育产量 ×1.2）`;
+      return `学校 · 在校 ${enrolled} / 学龄儿童 ${kids} / 已毕业 ${grad}（受教育成年产量 ×1.2，2 年成年）`;
     };
     line.__schoolLine=true;
     p2.pages.overviewLines.push(line);

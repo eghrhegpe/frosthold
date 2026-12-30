@@ -108,11 +108,10 @@ function setupFixed(n, layout, opts = {}) {
   if (delta > 0) s.p2.food.add('grain', delta);
   if (delta < 0) s.p2.food.consume(-delta, 'test');
 
-  // Plots education comparison: both arms enable the same people/family rules;
-  // only the `educated` flag differs. Gather-only arms stay on the default rules.
-  if (layout === 'plots') s.p2.peopleEnable();
+  // All fixed scenarios share the same people/family policy, so gather vs plots
+  // comparisons differ only in food production; education arms then toggle only `educated`.
+  s.p2.peopleEnable();
   if (opts.educated) {
-    if (!s.p2.people.enabled) s.p2.peopleEnable();
     for (const v of s.villagers) { v.educated = true; }
   }
   return s;
@@ -151,11 +150,13 @@ function runFixed(n, name, layout, opts = {}) {
       popSeconds += popNow * DT;
       for (const v of s.villagers) {
         const jt = v.job?.type;
+        let counted = false;
         if (jt && FOOD_JOBS.has(jt)) {
-          if (v.state === 'working') labor['work_' + jt] = (labor['work_' + jt] || 0) + DT;
-          else if (v.state === 'toWork' || v.state === 'return') labor['travel_' + jt] = (labor['travel_' + jt] || 0) + DT;
+          if (v.state === 'working') { labor['work_' + jt] = (labor['work_' + jt] || 0) + DT; counted = true; }
+          else if (v.state === 'toWork' || v.state === 'return') { labor['travel_' + jt] = (labor['travel_' + jt] || 0) + DT; counted = true; }
         }
-        if (v.lot && isFoodLot(v.lot)) {
+        // A villager counts at most one food-chain activity per tick (never job + hauling twice).
+        if (!counted && v.lot && isFoodLot(v.lot)) {
           if (v.state === 'toPickup') labor.haul_pickup = (labor.haul_pickup || 0) + DT;
           else if (v.state === 'return') labor.haul_return = (labor.haul_return || 0) + DT;
         }
@@ -166,7 +167,7 @@ function runFixed(n, name, layout, opts = {}) {
           const w = m.workers?.[0];
           const state = w
             ? (w.state === 'working' ? 'processing' : 'worker_enroute')
-            : ((m.millGrain || 0) <= 0 ? 'waiting_grain' : waitingOutput > 0 ? 'blocked_output' : 'waiting_worker');
+            : ((m.millGrain || 0) <= 0 ? 'waiting_grain' : waitingOutput >= 2 ? 'blocked_output' : 'waiting_worker');
           millStates[state] = (millStates[state] || 0) + 1;
           const key = `${m.x},${m.z}`;
           const entry = millStatesByMill[key] || (millStatesByMill[key] = {});

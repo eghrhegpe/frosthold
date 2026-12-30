@@ -2,6 +2,32 @@
 let _freeHomeSpots=null,_freeHomeSpotsKey='';
 function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF)*SIZE+Math.floor(s.x+HALF)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
 function gatherForestOk(b){return treePositions.some((p,i)=>!removedForest.has(i)&&Math.hypot(p.x-b.x,p.z-b.z)<=4.5)}
+// Regular gathering shares live trunks per season (1.5 food per trunk per season).
+// The lesson keeps its own additionally capped ticket ledger in 48-first-30.js.
+// Stored on resources so season usage survives save/load (older saves start empty).
+function regularForageUsed(){
+ const key=year*4+seasonIndex;
+ let state=resources.forestForage;
+ if(!state||typeof state!=='object'||state.key!==key||!state.used||typeof state.used!=='object')
+  state=resources.forestForage={key,used:{}};
+ return state.used;
+}
+function regularForageLeft(b){
+ if(lesson)return 0;
+ const used=regularForageUsed();
+ for(const i of forestTrees(b))if(1.5-(used[i]||0)>1e-7)return true;
+ return false;
+}
+function regularForageTake(b,amount){
+ const used=regularForageUsed();
+ let left=amount,taken=0;
+ for(const i of forestTrees(b)){
+  if(left<=1e-7)break;
+  const have=used[i]||0,can=Math.min(left,1.5-have);
+  if(can>1e-7){used[i]=have+can;taken+=can;left-=can}
+ }
+ return taken;
+}
 // Reserve one actual trunk per active trip. Forest cells contain several trunks.
 function lumberApproach(b,v){
  const busy=new Set(villagers.filter(w=>w.job?.type==='lumber'&&
@@ -87,7 +113,8 @@ function nearestJob(v,skip=null,region=null){
  }
  const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;if(assigned<jobLimit(b)){
   if(lesson&&!lessonJobOpen(b,v))continue;
-  if(b.type==='lumber'&&!treePositions.some((p,i)=>!removedForest.has(i)&&Math.hypot(p.x-b.x,p.z-b.z)<4.8))continue;if(b.type==='gather'&&!gatherForestOk(b))continue;const rule=p2.jobs[b.type];if(rule&&rule.canAssign&&!rule.canAssign(b,v))continue;jobs.push(b)}}}jobs.sort((a,b)=>jobPriority(b)-jobPriority(a)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs[0]||null}
+  if(b.type==='lumber'&&!treePositions.some((p,i)=>!removedForest.has(i)&&Math.hypot(p.x-b.x,p.z-b.z)<4.8))continue;
+  if(b.type==='gather'&&(lesson?!gatherForestOk(b):!regularForageLeft(b)))continue;const rule=p2.jobs[b.type];if(rule&&rule.canAssign&&!rule.canAssign(b,v))continue;jobs.push(b)}}}jobs.sort((a,b)=>jobPriority(b)-jobPriority(a)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs[0]||null}
 // Yield to traffic before the worker reaches us. Stay in the current tile
 // so the next path segment remains valid even beside water or a building.
 function yieldToTraffic(v,dt){
@@ -418,7 +445,14 @@ function stepVillagers(dt){
       p2.afterCycle(v,b);
      }/* fewer than 2 wood in stock: stay at the block and retry next tick instead of deadlocking */
     }
-    else if(b.type==='gather'){if(!gatherForestOk(b)){b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';message('采集小屋附近的森林已被砍光，请保留森林或迁建。')}else{dropGoods(v,b,'food',+(3*p2.yieldMult(v,b)).toFixed(2));p2.afterCycle(v,b)}}
+    else if(b.type==='gather'){
+     if(!gatherForestOk(b)){b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';message('采集小屋附近的森林已被砍光，请保留森林或迁建。')}
+     else{
+      const want=+(3*p2.yieldMult(v,b)).toFixed(2),got=regularForageTake(b,want);
+      if(got>1e-7){dropGoods(v,b,'food',+got.toFixed(2));p2.afterCycle(v,b)}
+      else{b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle'}
+     }
+    }
     else if(b.type==='lumber'&&(!validTree(v)||!removeTreeInstance(v.treeId))){releaseVillager(v)}
     else{const mult=p2.yieldMult(v,b);
      const amount=4*mult;

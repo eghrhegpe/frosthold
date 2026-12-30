@@ -75,11 +75,36 @@ function foodChainDiagnostic(){
   const lowFinished=food<FOOD_DIAG_LOW_FOOD;
   const processingBacklog=lowFinished&&rawGrain>1e-6;
 
+  // 运输/磨坊只读快照：让玩家分清“地里有原粮没搬”“水磨缺料”还是“成品积压”。
+  let groundRawAmount=0,groundRawLots=0,rawInTransit=0;
+  try{
+    for(const l of groundLots||[]){
+      if(l.kind!=='rawGrain')continue;
+      if(l.worker?.carry)rawInTransit++;
+      else{groundRawLots++;groundRawAmount+=Number(l.amount)||0;}
+    }
+  }catch(e){/* 诊断永不阻断渲染 */}
+  let millTotal=0,millProcessing=0,millWaitingGrain=0,millWaitingWorker=0,millBlocked=0;
+  try{
+    for(const b of buildings||[]){
+      if(b.type!=='mill'||b.progress!==1||b.active===false)continue;
+      millTotal++;
+      const w=(b.workers||[])[0];
+      const waitingOut=typeof fieldLots==='function'?fieldLots(b).filter(l=>l.kind==='food'&&!l.worker).length:0;
+      if(w&&w.state==='working')millProcessing++;
+      else if((b.millGrain||0)<=0)millWaitingGrain++;
+      else if(waitingOut>=2)millBlocked++;
+      else millWaitingWorker++;
+    }
+  }catch(e){/* 诊断永不阻断渲染 */}
+
   return {
     pop,winter,rate,food,seconds,seasons:seconds/FOOD_DIAG_SEASON_SECONDS,
     coverage,nutritionPct,
     weakestKey,weakestValue,missingKinds,
     rawGrain,lowFinished,processingBacklog,
+    groundRawAmount,groundRawLots,rawInTransit,
+    millTotal,millProcessing,millWaitingGrain,millWaitingWorker,millBlocked,
     starving:food<=1e-9
   };
 }
@@ -119,8 +144,16 @@ function foodChainDiagnosticLine(){
     backlog=`；仓内还有原粮 ${d.rawGrain.toFixed(1)}，需水磨/议事厅加工`;
   }
 
+  let logistics='';
+  if(d.groundRawLots>0||d.groundRawAmount>1e-6||d.rawInTransit>0){
+    logistics+=`；地面待运原粮 ${d.groundRawLots} 批 ${d.groundRawAmount.toFixed(1)}（在运 ${d.rawInTransit} 批）→ 增加搬运或靠近粮仓修路`;
+  }
+  if(d.millTotal>0){
+    logistics+=`；水磨 ${d.millTotal} 座：加工 ${d.millProcessing} / 等原粮 ${d.millWaitingGrain} / 等工人 ${d.millWaitingWorker}${d.millBlocked?` / 成品积压 ${d.millBlocked}`:''}`;
+  }
+
   const nutrition=d.nutritionPct==null?'--':`${d.nutritionPct}%`;
-  const body=`${head} · 平滑营养满足率 ${nutrition}（即时覆盖 ${covText}） · ${weak}${backlog}`;
+  const body=`${head} · 平滑营养满足率 ${nutrition}（即时覆盖 ${covText}） · ${weak}${backlog}${logistics}`;
   const coverageAvg=Object.values(d.coverage).reduce((sum,v)=>sum+(Number(v)||0),0)/FOOD_KINDS.length;
   const coveragePct=d.nutritionPct==null?Math.round(coverageAvg*100):d.nutritionPct;
   const summary=d.starving?'口粮诊断 · 已断粮':`口粮诊断 · 覆盖率 ${coveragePct}%`;

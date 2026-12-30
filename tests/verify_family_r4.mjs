@@ -365,9 +365,9 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
   check('R7.1 第一代两户各 1 童且性别平衡',
     fams.length === 2 && kids.length === 2 && new Set(kids.map(v => v.sex)).size === 2,
     { families: fams.length, sexes: kids.map(v => v.sex) });
-  for (const v of kids) v.age = 5759.99;
+  for (const v of kids) v.age = s.p2.people.constants.AGE_SECONDS - 0.01;
   s.fast(1);
-  check('R7.2 16 岁成年即退出父母家庭，成为可配对成人',
+  check('R7.2 达到成年年龄即退出父母家庭，成为可配对成人',
     s.p2.family.families().every(f => f.children.length === 0) &&
     kids.every(v => v.ageStage === 'adult' && v.familyId === null && v.childOf === null),
     kids.map(v => ({ ageStage: v.ageStage, familyId: v.familyId, childOf: v.childOf })));
