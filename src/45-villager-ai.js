@@ -580,7 +580,15 @@ function stepVillagers(dt){
   else if(v.state==='working'&&v.job){
    if(stockReached(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){releaseVillager(v);continue}
    v.wait+=v.job.type==='stonePit'?dt*6/stoneSeconds():dt;
-   const interval=v.job.type==='mill'?5:v.job.type==='hall'?12:p2.workInterval(v)*(v.job.type==='plot' ? .25 : 1);
+   // R10-B：农田单畦播种/收割基准 6s（原 plot 的 .25 加速系数移除），
+   // 再按工具速度 η 折算（无工具约 9.23s、满工具 6s）；其它工种仍走 workInterval。
+   let interval;
+   if(v.job.type==='mill')interval=5;
+   else if(v.job.type==='hall')interval=12;
+   else{
+    interval=p2.workInterval(v);
+    if(isField(v.job)&&typeof farmToolSpeed==='function')interval/=farmToolSpeed();
+   }
    if(isField(v.job)){
     if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}
     if(!v.job.sown?.[v.bed]&&v.wait>=interval){
