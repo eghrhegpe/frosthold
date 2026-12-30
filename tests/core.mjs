@@ -2301,6 +2301,23 @@ function scriptedRun() {
  check('T14.5 堆场封闭时改接生产，清除失败冷却',!sim.stockpileApproach(v)&&sim.assignIdle(v)&&v.state==='toWork'&&!v.retryAt&&!v.lastBlockReason);
 }
 
+{
+ const sim=boot();simCount++;
+ sim.resources.wood=100;
+ const sites=[];
+ for(const priority of [1,3]){
+  sim.placeBuilding('house',...firstSpot(sim,'house'),0,false);
+  sites.push(Object.assign(sim.buildings.at(-1),{priority,obstacles:[],materialsRequired:5,materialsDelivered:0}));
+ }
+ const [low,high]=sites,[a,b,c]=sim.villagers,board={};
+ sim.assignIdle(a,board);
+ sim.assignIdle(b,board);
+ check('T14.6 共用工地队列按优先级领单并实时扣除预约',a.job===high&&b.job===low&&a.lastClaim==='construction');
+ sim.releaseVillager(a);
+ sim.assignIdle(c,board);
+ check('T14.7 释放预约后同轮可重新认领',c.job===high&&high.deliveryWorkers.length===1&&high.deliveryWorkers[0]===c);
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);

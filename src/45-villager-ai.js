@@ -116,7 +116,7 @@ function validTree(v){
  return p&&forestTask(v.job,v.treeId)===(v.planting?'plant':'cut')&&
   Math.hypot(v.x-p.x,v.z-p.z)<=.54;
 }
-function nearestJob(v,skip=null,region=null){
+function productionQueue(v,skip=null,region=null){
  const jobs=[],counts=new Map(),roles=new Map();
  for(const w of villagers)if(w!==v&&onProduction(w)){
   const key=roleOf(w.job);
@@ -124,7 +124,7 @@ function nearestJob(v,skip=null,region=null){
  }
 
  // 劳动资格：peopleCanWork 把年龄/教育分开判定（关闭时恒 true；毕业未成年人可上岗）。
- if(typeof p2!=='undefined'&&typeof p2.peopleCanWork==='function'&&!p2.peopleCanWork(v))return null;
+ if(typeof p2!=='undefined'&&typeof p2.peopleCanWork==='function'&&!p2.peopleCanWork(v))return [];
  for(const w of villagers)if(w!==v&&w.job?.region)counts.set(w.job.region,(counts.get(w.job.region)||0)+1);
  for(const b of region??buildings){if(skip?.has(b)||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){
  const key=roleOf(b);
@@ -136,7 +136,8 @@ function nearestJob(v,skip=null,region=null){
  const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;if(assigned<jobLimit(b)){
   if(lesson&&!lessonJobOpen(b,v))continue;
   if(b.type==='lumber'&&!treePositions.some((p,i)=>forestTask(b,i)))continue;
-  if(b.type==='gather'&&(lesson?!gatherForestOk(b):!regularForageLeft(b)))continue;const rule=p2.jobs[b.type];if(rule&&rule.canAssign&&!rule.canAssign(b,v))continue;jobs.push(b)}}}jobs.sort((a,b)=>jobPriority(b)-jobPriority(a)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs[0]||null}
+  if(b.type==='gather'&&(lesson?!gatherForestOk(b):!regularForageLeft(b)))continue;const rule=p2.jobs[b.type];if(rule&&rule.canAssign&&!rule.canAssign(b,v))continue;jobs.push(b)}}}jobs.sort((a,b)=>jobPriority(b)-jobPriority(a)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs}
+function nearestJob(v,skip=null,region=null){return productionQueue(v,skip,region)[0]||null}
 // Yield to traffic before the worker reaches us. Stay in the current tile
 // so the next path segment remains valid even beside water or a building.
 function yieldToTraffic(v,dt){
@@ -266,8 +267,8 @@ function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(lesson)
 // Walkable cells around a rock tile, resolved through the shared multi-goal Dijkstra.
 function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF),gz=Math.floor(q.t.wz+HALF),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
 function assignProduction(v,region=null,recall=false){
- let skip=null;
- for(let job=nearestJob(v,skip,region);job;job=nearestJob(v,skip,region)){
+ const jobs=productionQueue(v,null,region);
+ for(const job of jobs){
   const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v);
   if(recall&&ap?.path?.length)releaseVillager(v);
   if(ap&&(!recall||ap.path?.length)&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
@@ -279,9 +280,8 @@ function assignProduction(v,region=null,recall=false){
    }
    return true;
   }
-  (skip??=new Set()).add(job);
  }
- if(skip){v.retryAt=gameTime+2;v.lastBlockReason='岗位周围没有可达的工作位置'}
+ if(jobs.length&&!recall){v.retryAt=gameTime+2;v.lastBlockReason='岗位周围没有可达的工作位置'}
  return false;
 }
 function continueFieldWork(v,b){
@@ -296,9 +296,20 @@ function needsCarrier(site){
  // Loaded trips already count in materialsInTransit. Only reserve pending pickups here.
  return crew.length<2&&woodPolicy.deliverable(site)>WOOD_LOAD*crew.filter(w=>w.state==='toSupply').length;
 }
-function offerSiteSupply(v){
+// Share only stable ordering within a step. Check vacancies and stock at claim time.
+function siteQueue(){
+ return buildings.filter(b=>b.progress<1&&!b.removed&&b.active!==false)
+  .sort((a,b)=>(b.priority||1)-(a.priority||1));
+}
+function offerSiteSupply(v,sites){
  if(resources.wood<=0)return false;
- const site=buildings.filter(needsCarrier).sort((a,b)=>(b.priority||1)-(a.priority||1)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];
+ let site,distance=Infinity;
+ for(const b of sites){
+  if(site&&(b.priority||1)<(site.priority||1))break;
+  if(!needsCarrier(b))continue;
+  const d=Math.hypot(b.x-v.x,b.z-v.z);
+  if(d<distance){distance=d;site=b}
+ }
  if(!site)return false;
  const sp=stockpileApproach(v);
  if(!sp){v.retryAt=gameTime+3;v.lastBlockReason='堆场周围没有可通行位置';return false}
@@ -306,12 +317,13 @@ function offerSiteSupply(v){
  (site.deliveryWorkers??=[]).push(v);
  return true;
 }
-function offerConstruction(v){
+function offerConstruction(v,board){
  for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
+ const sites=board.sites??=siteQueue();
  const activeBuilders=builderCount();
  if(activeBuilders<builderTarget){
-  for(const site of buildings.filter(b=>b.progress<1).sort((a,b)=>(b.priority||1)-(a.priority||1))){
-   if(site.active===false||site.workers.length)continue;
+  for(const site of sites){
+   if(site.progress>=1||site.removed||site.active===false||site.workers.length)continue;
    const clearing=(site.obstacleIndex||0)<(site.obstacles?.length||0);
    if(!clearing&&(site.materialsDelivered||0)<(site.materialsRequired||0))continue;
    const ap=clearing?clearingApproach(site,v):siteApproach(site,v);
@@ -322,31 +334,43 @@ function offerConstruction(v){
    site.workers=site.workers.filter(w=>w!==v);
   }
  }
- return offerSiteSupply(v);
+ return offerSiteSupply(v,sites);
 }
 function offerGrainWork(v){
  return assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill'));
 }
-function chooseIdleTask(v){
+// First successful claim wins. Keep policy separate from routing and reservations.
+const taskOffers={
+ food:v=>offerPickup(v,false,true),
+ mill:offerMillSupply,
+ grain:offerGrainWork,
+ field:v=>assignProduction(v,fieldGroup(v.farmPost)),
+ urgent:v=>offerPickup(v,true),
+ haul:v=>offerPickup(v,false),
+ construction:offerConstruction,
+ production:v=>assignProduction(v)
+};
+const reliefTasks=['food','mill','grain'];
+const workerTasks=['construction','mill','urgent','production','haul'];
+const haulerTasks=['construction','haul','mill','production'];
+const farmerTasks=['field','mill','urgent','grain','haul','construction','production'];
+function chooseIdleTask(v,board){
  const help=lesson&&gameTime<lesson.helpUntil&&!villagers.some(w=>w.lot?.foodKind);
- if(help&&(offerPickup(v,false,true)||offerMillSupply(v)||offerGrainWork(v)))return true;
+ if(help)for(const key of reliefTasks)if(taskOffers[key](v,board))return key;
  if(resources.autoFarm)v.farmPost??=claimFarmPost(v);
- const posted=resources.autoFarm&&v.farmPost;
- if(posted){
-  if(assignProduction(v,fieldGroup(posted)))return true;
-  if(!help&&offerMillSupply(v))return true;
-  if(offerPickup(v,true)||(!help&&offerGrainWork(v))||offerPickup(v,false))return true;
+ const queue=resources.autoFarm&&v.farmPost?farmerTasks:
+  haulTarget>activeHaulers()?haulerTasks:workerTasks;
+ for(const key of queue){
+  if(help&&reliefTasks.includes(key))continue;
+  if(taskOffers[key](v,board))return key;
  }
- if(offerConstruction(v))return true;
- const haul=!posted&&haulTarget>activeHaulers();
- if(haul&&offerPickup(v,false))return true;
- if(!posted&&!help&&offerMillSupply(v))return true;
- if(!posted&&!haul&&offerPickup(v,true))return true;
- return assignProduction(v)||(!posted&&!haul&&offerPickup(v,false));
+ return '';
 }
-function assignIdle(v){
+function assignIdle(v,board={}){
  if(v.state!=='idle'||!readyWorker(v)||(p2.peopleCanWork&&!p2.peopleCanWork(v)))return false;
- if(chooseIdleTask(v)){
+ const task=chooseIdleTask(v,board);
+ if(task){
+  v.lastClaim=task;
   v.retryAt=0;v.lastBlockReason='';
   return true;
  }
@@ -354,6 +378,7 @@ function assignIdle(v){
  return false;
 }
 function stepVillagers(dt){
+ const board={};
  for(const v of villagers){
   const oldX=v.x,oldZ=v.z;
   v.phase+=dt*6;
@@ -366,7 +391,7 @@ function stepVillagers(dt){
   // Paused or demolished employers release their staff immediately.
   if(v.job&&(v.job.removed||(v.job.active===false&&['toSupply','toWork','working','toBuild','building','clearingSite','toRock','workingRock'].includes(v.state))))releaseVillager(v);
   if(v.state==='idle'){
-   if(gameTime>=(v.retryAt||0)&&!assignIdle(v)&&lesson&&!(v.retryAt>gameTime))v.retryAt=gameTime+.5;
+   if(gameTime>=(v.retryAt||0)&&!assignIdle(v,board)&&lesson&&!(v.retryAt>gameTime))v.retryAt=gameTime+.5;
    if(v.state==='idle'){
     // Keep idle trips interruptible so a new job can take priority every tick.
     v.wait=(v.wait||0)-dt;
