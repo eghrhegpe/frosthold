@@ -33,6 +33,8 @@ export const factors={
   // Experiment-only switches for R8 population/school research (never enabled by the game build).
   noChildLabor:['return !peopleIsMinor(v)||peopleIsEducated(v);',k=>'return !peopleIsMinor(v);'],
   ageYears:['const PEOPLE_AGE_YEARS=16;',k=>'const PEOPLE_AGE_YEARS='+k+';'],
+  // R10-G experiment switch. Never enabled by the normal game build.
+  r10Grind:['const ledger=[];',()=>'const ledger=[];globalThis.__R10_GRIND__=true;'],
 };
 export function variant(factor,k){
   let src=script;

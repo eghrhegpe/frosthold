@@ -1,0 +1,4 @@
+id,variant,n,seed,missingPct,empty,harvest,millSupply,hallFoodDrop,millFoodDrop,foodDelivered,winterEndFood,end.food,end.rawStore,end.millGrain,end.rawLoose,end.foodLoose,detailPct.work_hall,detailPct.work_mill,labourPct.haul,grindState.target,grindState.batches
+"r10g-n50-legacy","legacy",50,101,10.611735330831875,24.25000000000021,540,108,0,84,72,"0",0,432,12,12,12,"",0.4044444444444334,17.892500000016394,"",""
+"r10g-n50-hand3","parallel-hand3",50,101,0.9956304619165361,2.25,540,114,46,90,122,"11.487499999999972",11.487499999999972,380,6,18,14,1.6300000000001802,0.4436111111110978,18.82194444446422,3,23
+"r10g-n50-hand5","parallel-hand5",50,101,0,0,540,120,72,96,130,"15.500000000025125",15.500000000025125,348,6,18,38,2.4280555555559173,0.4488888888888753,19.21194444446564,5,36

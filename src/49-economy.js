@@ -1,6 +1,49 @@
 // Keep one sample per game second. Reloading starts a fresh observation window.
 const flowKeys={food:'口粮',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'};
 const ledger=[];
+// R10-G experiment only. The shipped default is legacy single-hand-mill behavior.
+// Headless runners enable it by setting globalThis.__R10_GRIND__ before the game script runs.
+const R10_GRIND={
+ enabled:typeof globalThis!=='undefined'&&globalThis.__R10_GRIND__===true,
+ maxWorkers:3,
+ cooldown:5,
+ targetFoodPerPop:8.01
+};
+const r10GrindState={nextAt:-99,target:0,forced:null,batches:0,foodDropped:0,lastReason:'disabled'};
+if(R10_GRIND.enabled&&typeof p2!=='undefined'){
+ p2.r10Grind={
+  state:r10GrindState,
+  setWorkers(n){R10_GRIND.maxWorkers=Math.max(1,Math.min(8,Math.floor(n)));r10GrindState.nextAt=-99},
+  force(n){r10GrindState.forced=Math.max(0,Math.min(8,Math.floor(n)));r10GrindState.nextAt=-99},
+  clearForce(){r10GrindState.forced=null;r10GrindState.nextAt=-99}
+ };
+}
+function r10HallCrew(b){return (b.workers||[]).filter(w=>w&&w.job===b).length}
+function r10HallTarget(b){
+ if(!R10_GRIND.enabled)return 1;
+ const st=r10GrindState;
+ const active=r10HallCrew(b);
+ if(st.forced!=null)return Math.max(active,Math.min(R10_GRIND.maxWorkers,st.forced));
+ if(gameTime<st.nextAt)return Math.max(active,st.target);
+ const n=villagers.length;
+ const raw=totalGrain();
+ const food=resources.food||0;
+ const annualNeed=n*R10_GRIND.targetFoodPerPop;
+ const foodGap=Math.max(0,annualNeed-food);
+ const rawBatches=Math.floor(raw/2);
+ const idle=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
+ let desired=0,reason='no-gap';
+ if(rawBatches>0&&(foodGap>0||raw>=24)){
+  // A 2-food batch is the hand-mill unit. Keep the cap small and hysteretic;
+  // idle farmers are included because they are already eligible in farmerTasks.
+  desired=Math.min(R10_GRIND.maxWorkers,rawBatches,Math.ceil(foodGap/2),active+idle);
+  reason=foodGap>0?'food-gap':'raw-backlog';
+ }
+ st.target=Math.max(active,desired);
+ st.nextAt=gameTime+R10_GRIND.cooldown;
+ st.lastReason=reason;
+ return st.target;
+}
 function sampleEconomy(){
  const last=ledger.at(-1);
  if(last&&gameTime-last.time<.99999)return;
@@ -50,7 +93,13 @@ function grindGrain(v,b){
    amount+=take;
    if(amount>=2)break;
   }
-  if(amount>0)dropGoods(v,b,'food',amount);
+  if(amount>0){
+   dropGoods(v,b,'food',amount);
+   if(R10_GRIND.enabled){
+    r10GrindState.batches++;
+    r10GrindState.foodDropped+=amount;
+   }
+  }
  }
  return false;
 }
@@ -180,9 +229,18 @@ function jobLimit(b){
   const waiting=fieldLots(b).filter(l=>l.kind==='food'&&!l.worker);
   // A mill may keep one finished batch on the ground while the same worker
   // starts the next one; a second waiting batch means the carrier is lagging.
-  if(waiting.length>=(b.type==='mill'?2:1))return 0;
+  // R10-G: parallel hand milling may have one unreserved output lot per active
+  // grinder; reserved lots already have a carrier and must not block the next batch.
+  const hallWaitLimit=R10_GRIND.enabled?Math.max(1,r10HallTarget(b)):1;
+  if(waiting.length>=(b.type==='mill'?2:hallWaitLimit))return 0;
  }
- if(b.type==='hall')return totalGrain()>0&&(!workingMills().length||lesson&&lesson.waterIdle>=15)?1:0;
+ if(b.type==='hall'){
+  if(R10_GRIND.enabled){
+   if(totalGrain()<=0)return 0;
+   return r10HallTarget(b);
+  }
+  return totalGrain()>0&&(!workingMills().length||lesson&&lesson.waterIdle>=15)?1:0;
+ }
  return b.staffLimit??buildingDefs[b.type].jobs;
 }
 function economyPage(){
