@@ -71,7 +71,9 @@ function overviewItems(){
   {key:'fuel',icon:'🔥',label:'木柴与建材',value:Math.floor(resources.firewood??0),alert:seasonIndex===3&&(resources.firewood??0)<=0?'⚠ 木柴耗尽':'',
    detail:`木材 ${Math.floor(resources.wood)} · 石料 ${Math.floor(resources.stone)}<br>累计交付木柴 ${(deliveries.firewood||0).toFixed(1)} · 木材 ${deliveries.wood.toFixed(1)} · 石料 ${deliveries.stone||0}`,actions:pageButton('经济与农业','page:economy')},
   sites(true,'completed','🏠','已完工建筑'),
-  sites(false,'construction','🔨','施工中')
+  sites(false,'construction','🔨','施工中'),
+  setting('crops','🌱','作物显示','田间麦株 · 仅影响显示'),
+  setting('grid','▦','露天堆场点阵','木材、食物、石料库存 · 仅影响显示')
  ];
 }
 const buildGroups=[
@@ -94,6 +96,11 @@ function buildTabs(){
  return '<div class="buildTabs">'+buildGroups.map(([id,icon,label])=>
   `<button data-category="${id}" title="${label}" aria-label="${label}" aria-pressed="${id===buildGroup[0]}">${icon}</button>`).join('')+'</div>';
 }
+function setting(key,icon,label,detail){
+ const on=workOptions[key];
+ return {key,icon,label,value:on?'开':'关',on,detail,
+  actions:`<button data-action="work:${key}" aria-pressed="${on}" aria-label="${label}">${on?'关闭':'开启'}</button>`};
+}
 function buildItems(){
  const rows=mobileToolPages.build.items();
  const groupKeys=buildGroup[3].filter(k=>['road','quarry'].includes(k)||rows.some(row=>row[0]===k));
@@ -101,11 +108,6 @@ function buildItems(){
   if(!buildGroups.some(g=>g[3].includes(key)))groupKeys.push(key);
  }
  const sites=buildings.flatMap((b,index)=>groupHead(b)&&(b.progress<1||p2.isProductive(b.type))?[{b,index}]:[]);
- const setting=(key,icon,label,detail)=>{
-  const on=workOptions[key];
-  return {key,icon,label,value:on?'开':'关',on,detail,
-   actions:`<button data-action="work:${key}" aria-pressed="${on}" aria-label="${label}">${on?'关闭':'开启'}</button>`};
- };
  return [
   ...(buildSeqActive()&&!buildSeqUnlockedAll?[{
    key:'stage',icon:'📜',label:'建造阶段',value:(buildSeqState().index+1)+'/'+BUILD_STAGES.length,
@@ -124,9 +126,7 @@ function buildItems(){
    return `${workOptions.haul?'空闲居民搬运':'生产者自运'} · 待取 ${groundLots.length-moving} 批 · 运输中 ${moving} 批`;
   }),
   ...(lesson?[]:[setting('posts','🪓','固定伐木岗（实验）','差事结束优先回岗')]),
-  setting('crops','🌱','作物显示','田间麦株 · 仅影响显示'),
   setting('move','👣','多点作业','农民沿田边换位 · 建筑工按施工阶段换位'),
-  setting('grid','▦','露天堆场点阵','木材、食物、石料库存 · 仅影响显示'),
   {key:'sites',icon:'🏗️',label:'工地与生产建筑',value:sites.length,detail:sites.length?'':'暂无工地或生产建筑',
    actions:()=>sites.map(({b,index})=>{
     const state=b.active===false?'暂停':b.progress<1?'施工中':stockReached(b)?'已达停产线':'生产';
