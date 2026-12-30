@@ -62,13 +62,50 @@ with sync_playwright() as pw:
         assert p.inner_text('[data-quick="lumber"] small').endswith('/∞')
         p.set_viewport_size({"width":1280,"height":800})
         p.reload()
-        assert p.locator('[data-quick-page="overview"] [data-quick]').count()==8
+        # W0：作物显示/露天堆场点阵从建造页移到总览，overview 快捷盘为 10 项。
+        assert p.locator('[data-quick-page="overview"] [data-quick]').count()==10
         p.click('[data-quick="completed"]')
         assert p.locator('#quickInfo [data-inspect]').count()>0
         p.keyboard.press('Escape')
         p.click('[data-quick="population"]')
         p.click('#quickInfo [data-action="page:people"]')
         assert p.is_visible('[data-quick="lumber"]')
+        # 总览快捷盘可直接切换两个显示开关，aria-pressed 与图标开/关同步。
+        p.click('#navPages [data-page="overview"]')
+        for key in ('crops','grid'):
+            icon=p.locator('[data-quick="'+key+'"]')
+            before=icon.inner_text()
+            icon.click()
+            btn=p.locator('#quickInfo [data-action="work:'+key+'"]')
+            assert btn.is_visible()
+            pressed=btn.get_attribute('aria-pressed')
+            btn.click()
+            assert btn.get_attribute('aria-pressed')!=pressed
+            assert icon.inner_text()!=before
+            p.keyboard.press('Escape')
+        # 建造页快捷盘与完整作业页都不再出现这两个显示开关。
+        p.click('#navPages [data-page="build"]')
+        assert p.locator('[data-quick="crops"]').count()==0
+        assert p.locator('[data-quick="grid"]').count()==0
+        p.evaluate("document.getElementById('toolMore').click()")
+        assert p.locator('#pageContent [data-action="work:crops"]').count()==0
+        assert p.locator('#pageContent [data-action="work:grid"]').count()==0
+        assert p.locator('#pageContent b', has_text='作物显示').count()==0
+        assert p.locator('#pageContent b', has_text='露天堆场点阵').count()==0
+        p.evaluate("document.getElementById('toolMore').click()")
+        # 总览完整页底部有独立「显示设置」区，listCard 可点击切换并回写状态。
+        p.click('#navPages [data-page="overview"]')
+        p.evaluate("document.getElementById('toolMore').click()")
+        assert p.locator('#pageContent .pageSection', has_text='显示设置').count()==1
+        assert p.locator('#pageContent [data-action="work:crops"]').count()==1
+        assert p.locator('#pageContent [data-action="work:grid"]').count()==1
+        crops_btn=p.locator('#pageContent [data-action="work:crops"]')
+        pressed=crops_btn.get_attribute('aria-pressed')
+        crops_btn.click()
+        assert crops_btn.get_attribute('aria-pressed')!=pressed
+        crops_btn.click()
+        assert crops_btn.get_attribute('aria-pressed')==pressed
+        p.evaluate("document.getElementById('toolMore').click()")
         for panel,key in [('land','quarry'),('economy','wood')]:
             p.click('#navPages [data-page="'+panel+'"]')
             assert not p.is_visible('#quickInfo')
@@ -122,7 +159,7 @@ with sync_playwright() as pw:
         p.mouse.click(560,350,button='right')
         assert p.locator('body').get_attribute('data-build-mode')=='select'
         assert p.is_visible('[data-quick="hunter"].remembered')
-        for key in ['haul','move','grid','crops']:
+        for key in ['haul','move']:
             icon=p.locator('[data-quick="'+key+'"]')
             before=icon.inner_text()
             icon.click()
@@ -136,8 +173,11 @@ with sync_playwright() as pw:
         assert p.is_visible('[data-quick="hunter"].remembered')
         assert p.locator('body').get_attribute('data-build-mode')=='select'
         assert p.inner_text('[data-quick="move"] small')=='开'
+        # 显示开关已移到总览；重载后保持此前切换的关闭态。
+        p.click('#navPages [data-page="overview"]')
         assert p.inner_text('[data-quick="grid"] small')=='关'
         assert p.inner_text('[data-quick="crops"] small')=='关'
+        p.click('#navPages [data-page="build"]')
         p.click('[data-quick="rotate"]')
         old=p.inner_text('#quickTitle')
         p.click('[data-action="rotate"]')

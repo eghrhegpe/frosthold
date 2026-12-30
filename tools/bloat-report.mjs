@@ -21,7 +21,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const root = path.resolve(here, '..');
 
 // 基线：R5 整合后（84d3560）：src*.js 386,395 B / HTML 411,723 B。
-// 只保留两个总体体积极限，留约 6% 余量；超线先看改动是否值得，再决定精简或说明后调整。
+// 两个总体体积阈值只作增长提示（tests/budget.mjs 超出时 WARN，不阻断），不是性能临界值；
+// 仅作为参考基线提醒复查增长，不再靠反复上调阈值或压缩源码掩盖。
 export const THRESHOLDS = {
   // R10：上游 867c1c1（建造/总览/经济/土地图标浮层重构）合入后基线为 src 445,606 B / HTML 477,341 B，按 R5 先例上调阈值留约 10 KB 余量。
   maxSrcJsBytes: 455_000,
@@ -113,9 +114,9 @@ export function formatHuman(m) {
   const add = s => lines.push(s);
   add('# Frosthold 体积与构建体检');
   add('');
-  add(`- src/*.js：${m.src.moduleCount} 个模块，${fmtBytes(m.src.jsBytes)}（上限 ${fmtBytes(m.thresholds.maxSrcJsBytes)}）`);
+  add(`- src/*.js：${m.src.moduleCount} 个模块，${fmtBytes(m.src.jsBytes)}（参考阈值 ${fmtBytes(m.thresholds.maxSrcJsBytes)}${m.src.jsBytes > m.thresholds.maxSrcJsBytes ? '，已超出仅提示' : ''}）`);
   if (m.html.exists) {
-    add(`- 构建 HTML：${fmtBytes(m.html.bytes)}（上限 ${fmtBytes(m.thresholds.maxHtmlBytes)}）`);
+    add(`- 构建 HTML：${fmtBytes(m.html.bytes)}（参考阈值 ${fmtBytes(m.thresholds.maxHtmlBytes)}${m.html.bytes > m.thresholds.maxHtmlBytes ? '，已超出仅提示' : ''}）`);
   } else {
     add('- 构建 HTML：不存在（先运行 `node build.mjs`）');
   }

@@ -28,6 +28,25 @@ function regularForageTake(b,amount){
  }
  return taken;
 }
+// R8：劈柴/采集/伐木周期迁入 p2.jobs；仅实际产出返回 true（外层计磨损），不足/采尽/补种/树失则等待或退岗。
+function woodcutterWork(v,b){if(woodPolicy.spend(2)){dropGoods(v,b,'firewood',+(4*p2.yieldMult(v,b)).toFixed(2));return true}}
+function gatherWork(v,b){
+ if(!gatherForestOk(b)){b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';message('采集小屋附近的森林已被砍光，请保留森林或迁建。');return}
+ const want=+(3*p2.yieldMult(v,b)).toFixed(2),got=regularForageTake(b,want);
+ if(got>1e-7){dropGoods(v,b,'food',+got.toFixed(2));return true}
+ b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle'; // 本季采尽：静默退岗，无产出无磨损
+}
+function lumberWork(v,b){
+ if(v.planting){stumps.delete(v.treeId);saplings.set(v.treeId,6);drawRegrowth(v.treeId,6);releaseVillager(v);return}
+ if(!removeTreeInstance(v.treeId)){releaseVillager(v);return}
+ const mult=p2.yieldMult(v,b);stumps.add(v.treeId);
+ dropGoods(v,b,'wood',+(4*mult).toFixed(2));return true;
+}
+Object.assign(p2.jobs,{
+ woodcutter:{stockKey:'firewood',work:woodcutterWork},
+ gather:{stockKey:'food',work:gatherWork},
+ lumber:{stockKey:'wood',work:lumberWork},
+});
 // Reserve one actual trunk per active trip. Forest cells contain several trunks.
 const forestModes=['采伐','种植园','轮伐'];
 function forestRange(b,id){
@@ -586,36 +605,13 @@ function stepVillagers(dt){
      continue;
     }
     const b=v.job,rule=p2.jobs[b.type];
+    // 课程票据优先：gather/hunter 先过 lessonForage，未开放的课程岗位退岗。
     if(lesson&&(b.type==='gather'||b.type==='hunter')){
      if(lessonForage(v,b))p2.afterCycle(v,b);
     }
     else if(lesson&&!lessonJobOpen(b,v))releaseVillager(v);
+    // 仅 work() 返回 true（实际产出）时计周期磨损；stonePit 每批 4 点，其余 1 点。
     else if(rule){if(rule.work(v,b))p2.afterCycle(v,b,b.type==='stonePit'?4:1)}
-    else if(b.type==='woodcutter'){
-     if(woodPolicy.spend(2)){
-      dropGoods(v,b,'firewood',+(4*p2.yieldMult(v,b)).toFixed(2));
-      p2.afterCycle(v,b);
-     }/* fewer than 2 wood in stock: stay at the block and retry next tick instead of deadlocking */
-    }
-    else if(b.type==='gather'){
-     if(!gatherForestOk(b)){b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';message('采集小屋附近的森林已被砍光，请保留森林或迁建。')}
-     else{
-      const want=+(3*p2.yieldMult(v,b)).toFixed(2),got=regularForageTake(b,want);
-      if(got>1e-7){dropGoods(v,b,'food',+got.toFixed(2));p2.afterCycle(v,b)}
-      else{b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle'}
-     }
-    }
-    else if(b.type==='lumber'&&v.planting){
-     stumps.delete(v.treeId);saplings.set(v.treeId,6);drawRegrowth(v.treeId,6);
-     releaseVillager(v);
-    }
-    else if(b.type==='lumber'&&!removeTreeInstance(v.treeId))releaseVillager(v);
-    else{const mult=p2.yieldMult(v,b);
-     if(b.type==='lumber')stumps.add(v.treeId);
-     const amount=4*mult;
-     dropGoods(v,b,'wood',+amount.toFixed(2));
-     p2.afterCycle(v,b);
-    }
    }
   }
   const tile=grid[Math.floor(v.z+HALF)*SIZE+Math.floor(v.x+HALF)];

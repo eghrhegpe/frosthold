@@ -67,13 +67,12 @@ function lessonSaving(m){
  if(m.saved===null)return m.water.food?'等两边各送回 24 粮再估算':'水磨还没送回口粮';
  return '扣掉施工，估计'+(m.saved>=0?'省下':'多用')+Math.round(Math.abs(m.saved))+' 人秒';
 }
-function lessonLabor(m){
+function lessonLabor(m,key){
  if(!m)return '';
  const line=(name,l)=>`<p>${name}入库 ${lessonN(l.food)} 粮${l.per60===null?'':' · 每 60 粮约 '+Math.round(l.per60)+' 人秒'}<br>磨制 ${Math.round(l.work)} · 到岗 ${Math.round(l.walk)} · 运粮 ${Math.round(l.haul)}</p>`;
- return `<div class="fl-sub">磨粮用工 · 累计人秒</div>
- <section class="fl-card"><b>${lessonSaving(m)}</b>
- ${line('手磨',m.hand)}${m.build||m.water.total||m.water.food?line('水磨',m.water):''}
- <p>${m.first===null?'':'水磨首批 '+lessonTime(m.first+1e-6)+' 入库。'}水磨施工含送料 ${Math.round(m.build)} 人秒。用本局手磨平均工时估算同量口粮。计已派工的在途时间，材料、种田和收粮另算。</p></section>`;
+ const first=m.first===null?'':`<p>水磨首批 ${lessonTime(m.first+1e-6)} 入库。</p>`;
+ const detail=`${line('手磨',m.hand)}${m.build||m.water.total||m.water.food?line('水磨',m.water):''}<p>水磨施工含送料 ${Math.round(m.build)} 人秒。用本局手磨平均工时估算同量口粮。计已派工的在途时间，材料、种田和收粮另算。</p>`;
+ return `<section class="fl-card"><b>${lessonSaving(m)}</b>${first}${overviewFoldHtml(key,'磨粮用工 · 累计人秒',detail)}</section>`;
 }
 function lessonPlanView(f,c){
  const next=lessonPending(),p=next[0],last=lesson.lastWelcome;
@@ -119,18 +118,18 @@ function lessonGrainView(f,c){
  const pool=[...trees].reduce((n,i)=>n+1.5-(lesson.forestUsed[i]||0),0);
  const foodIn=t=>`手磨 ${lessonN(t.hand)} · 水磨 ${lessonN(t.water)} · 林食 ${lessonN(t.forest)}`;
  return `${lessonPrompt(f,c)}
- <div class="fl-bins">${bins.map(([label,n])=>`<div><span>${label}</span><b>${lessonN(n)}</b></div>`).join('')}</div>
+ ${overviewFoldHtml('lesson-bins','粮路库存桶',`<div class="fl-bins">${bins.map(([label,n])=>`<div><span>${label}</span><b>${lessonN(n)}</b></div>`).join('')}</div>`)}
  <p class="fl-meta">在田 ${c.growing} 畦 · 已熟 ${c.ripe} 畦 · ${Number.isFinite(c.eta)?'最早 '+Math.ceil(c.eta)+' 秒后成熟':'暂无可预报收成'}。${c.late?c.late+' 畦来不及在初霜前成熟。':''}原粮要磨制，成品要送达。</p>
  <div class="fl-actions">${lessonButton('help',remaining?'优先运粮 · '+remaining+' 秒':'优先运粮 90 秒','main',remaining?'disabled':'')}<button data-action="page:people">调人手</button></div>
  <p class="fl-meta">下一位空闲者优先接粮、供磨或磨粮。已有运粮员时按常规分工。</p>
- ${lesson.millLog.build||lesson.millLog.water.food?lessonLabor(lessonMillReport()):''}
+ ${lesson.millLog.build||lesson.millLog.water.food?lessonLabor(lessonMillReport(),'lesson-labor-flow'):''}
  <div class="fl-sub">只种小麦，一年要多少田</div>
  <section class="fl-card"><b>${villagers.length} 人年吃 ${lessonN(area.need)} 粮 · 至少 ${area.minimum} 格</b>
  <p>已成田 ${area.ready} 格，整地中 ${area.queued} 格。按每格 ${cropDefinitions.barley.yield} 原粮，现有成田满收 ${area.harvest}。${area.short?'还差 '+area.short+' 格，或靠林食补足。':'再看能不能收完、磨完、运到。'}不计入住和霜损。</p></section>
- ${lesson.millLog.build||lesson.millLog.water.food?'':lessonLabor(lessonMillReport())}
+ ${lesson.millLog.build||lesson.millLog.water.food?'':lessonLabor(lessonMillReport(),'lesson-labor-flow')}
  <div class="fl-sub">到账记录</div>
  <section class="fl-card"><b>本季　${foodIn(a)}</b>
- <p>实收 ${lessonN(a.raw)} 原粮，磨工连路程 ${Math.round(a.grinding)} 人秒，粮食运输 ${Math.round(a.hauling)} 人秒。</p>
+ ${overviewFoldHtml('lesson-arrival','实收与工时明细',`<p>实收 ${lessonN(a.raw)} 原粮，磨工连路程 ${Math.round(a.grinding)} 人秒，粮食运输 ${Math.round(a.hauling)} 人秒。</p>`)}
  ${last?`<p>上季　${foodIn(last)}<br>霜损 ${last.lost} 畦 · 断粮 ${lessonN(last.dry)} 秒 · 缺柴 ${lessonN(last.cold)} 秒</p>`:''}
  <p>水磨连续 90 秒最高送回 ${lessonN(lesson.bestWater)} 粮。单人手磨每批 2 粮要 12 秒，超过 16 可解锁可选成就。</p></section>
  <div class="fl-sub">林地和冬储</div>
@@ -158,7 +157,7 @@ function lessonBook(){
  ${checks(goals)}
  <div class="fl-sub">可选成就 · 不影响通关</div>
  ${checks(bonuses)}
- ${s?lessonLabor(s.mill):''}
+ ${s?lessonLabor(s.mill,'lesson-labor-book'):''}
  ${s&&gameTime<=1800+1e-6?'':`<section class="fl-card"><b>第 ${year} 年至今</b><p>收 ${lessonN(a.raw)} 原粮，送回 ${lessonN(a.water+a.hand+a.forest)} 口粮。安家付了 ${a.paid} 粮。<br>断粮 ${lessonN(a.dry)} 秒 · 缺柴 ${lessonN(a.cold)} 秒 · 霜损 ${a.lost} 畦</p>
  <p>铁矿 ${lessonN(resources.ore)} · 工具库存 ${lessonN(resources.tools)} · 订单 ${lesson.order} 件</p>
  ${deliveries.tools>=6?'六件工具已交齐':lessonButton('tools',lesson.order?'暂停工具订单':'订制 6 件工具')}</section>`}

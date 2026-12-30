@@ -8,6 +8,7 @@ buildingDefs.hunter={label:'狩猎小屋',cost:{wood:15},w:2,d:2,desc:'在森林
 p2.placeRules.hunter=(x,z,rot,cells)=>grid.filter(t=>t.type==='forest'&&!t.build&&Math.hypot(t.wx-x,t.wz-z)<=4.5).length>=3;
 
 p2.jobs.hunter={
+  stockKey:'food',
   canAssign(b,v){return gatherForestOk(b)},
   work(v,b){
     if(!gatherForestOk(b)){releaseVillager(v);message('狩猎小屋附近的森林已被砍光，请保留森林或迁建。');return false}

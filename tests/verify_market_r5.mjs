@@ -18,6 +18,10 @@ const gameSrc = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].repl
 
 function makeStub() {
   const target = function () {};
+  target.querySelector = (selector) => {
+    const key = `__query:${selector}`;
+    return target[key] || (target[key] = makeStub());
+  };
   const proxy = new Proxy(target, {
     get(t, p) {
       if (p === Symbol.toPrimitive) return () => 0;
@@ -60,6 +64,11 @@ globalThis.__sim = {
     return lines.find(s=>s.startsWith('仓储与市集'))||null;
   },
   inspectText(){ return document.getElementById('inspectText').textContent; },
+  openSiteData(){ document.getElementById('siteData').onclick(); },
+  siteData(){
+    const el=document.getElementById('siteData');
+    return { value: el.querySelector('small').textContent, title: el.title, detail: document.getElementById('inspectText').textContent };
+  },
 };`;
 
 function boot() {
@@ -280,15 +289,23 @@ const scatter = (s, x, z, dist = 40) => {
   const barn = placeComplete(s, 'barn');
   barn.foodStock = 10;
   s.inspect(barn); s.refreshHUD();
-  const txtB = s.inspectText();
-  check('R5.6a barn 检视行显示 /30 与已存 10.0', /已存 10\.0 \/ 30/.test(txtB), { txt: txtB });
+  s.openSiteData();
+  const dataB = s.siteData();
+  check('R5.6a barn 检视显示 10/30、库存标题与口粮明细',
+    dataB.value === '10/30' && dataB.title === '本仓库存' &&
+    /口粮 10\.0/.test(dataB.detail) && /原粮 0\.0/.test(dataB.detail) &&
+    /在途预留 0\.0/.test(dataB.detail), dataB);
 
   const g = boot();
   const granary = placeComplete(g, 'granary');
   granary.foodStock = 10;
   g.inspect(granary); g.refreshHUD();
-  const txtG = g.inspectText();
-  check('R5.6b granary 检视行仍显示 /120 与已存 10.0', /已存 10\.0 \/ 120/.test(txtG), { txt: txtG });
+  g.openSiteData();
+  const dataG = g.siteData();
+  check('R5.6b granary 检视显示 10/120、库存标题与口粮明细',
+    dataG.value === '10/120' && dataG.title === '本仓库存' &&
+    /口粮 10\.0/.test(dataG.detail) && /原粮 0\.0/.test(dataG.detail) &&
+    /在途预留 0\.0/.test(dataG.detail), dataG);
 }
 
 console.log(`\nR5 MARKET COMPLETE VERIFY SUMMARY: ${pass} passed, ${fail} failed`);
