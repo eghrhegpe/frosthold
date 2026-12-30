@@ -16,6 +16,47 @@ function advanceSeason(){
   if(lesson)lessonRollover(lost);
   message(['春天来了，农田开始播种。','夏季到来，庄稼继续生长。','秋季到来，准备收割。',lost?`冬季降临，${lost} 畦未收作物遭霜冻损失。`:'冬季降临，食物消耗增加。'][seasonIndex]);
  }
+// ===== R10-E：按已入住住宅供暖（替代按总人口平摊）=====
+// 口径：每栋已完工住宅按实际入住人数耗柴；空屋不耗。满住 3 人木屋对齐旧口径
+// 0.012 柴/人·秒（90s 冬季 = 1.08/人、3.24/栋）。议事厅/宿舍同为按人头折算。
+// 石基住宅 b.stone=true 时乘 STONE_HOUSE_HEAT_FACTOR（候选 0.6，即约省 40%，未标定）。
+// 无家可归/占用账缺失的村民走人均兜底，避免旧档或超容时漏算；断柴后幸福/健康链路不变。
+const HEAT_PER_OCCUPANT_SEC=0.012;
+const STONE_HOUSE_HEAT_FACTOR=0.6;
+const HEAT_RESIDENTIAL_TYPES=new Set(['house','hall','dorm']);
+function residentialHeatFactor(b){
+ if(b&&b.type==='house'&&b.stone)return STONE_HOUSE_HEAT_FACTOR;
+ return 1;
+}
+function buildingHeatRate(b){
+ if(!b||b.progress<1)return 0;
+ return (b.occupants||0)*HEAT_PER_OCCUPANT_SEC*residentialHeatFactor(b);
+}
+function housingHeatRate(){
+ let rate=0,housed=0;
+ for(const b of buildings){
+  if(HEAT_RESIDENTIAL_TYPES.has(b.type)){
+   rate+=buildingHeatRate(b);
+   housed+=b.occupants||0;
+  }
+ }
+ rate+=Math.max(0,villagers.length-housed)*HEAT_PER_OCCUPANT_SEC;
+ return rate;
+}
+p2.housingHeat={
+ perOccupant:HEAT_PER_OCCUPANT_SEC,
+ stoneFactor:STONE_HOUSE_HEAT_FACTOR,
+ rate:housingHeatRate,
+ building:buildingHeatRate,
+ factor:residentialHeatFactor,
+};
+// 旧档/读档恢复：save() 的建筑字段白名单不含 stone，用 resources.stoneHouseKeys 补回。
+p2.afterLoad.push(()=>{
+ const keys=new Set((resources&&resources.stoneHouseKeys)||[]);
+ for(const b of buildings){
+  if(b.type==='house'&&keys.has(`${b.x},${b.z}`))b.stone=true;
+ }
+});
 function stepWorld(dt){
  // The teaching ledger closes after the last 50 ms of the outgoing season.
  // Keep the timing of existing free games, including their saved fractions.
@@ -42,11 +83,12 @@ function stepWorld(dt){
  // Round3 F：成衣覆盖率只在 clothes>0 时接入冬季柴耗（k 未标定，见 18-tailor.js）；
  // clothes=0（默认/未建裁缝铺）走下方原始表达式，逐位不变。
  if(winter){
+  // R10-E：按已入住住宅（含议事厅/宿舍）+ 无家可归兜底计算；衣物系数仍在最外层叠加。
+  let heatRate=housingHeatRate();
   if(resources.clothes>0&&typeof p2.clothesFuelMult==='function'){
-   resources.firewood=Math.max(0,resources.firewood-villagers.length*dt*.012*p2.clothesFuelMult());
-  }else{
-   resources.firewood=Math.max(0,resources.firewood-villagers.length*dt*.012);
+   heatRate*=p2.clothesFuelMult();
   }
+  resources.firewood=Math.max(0,resources.firewood-heatRate*dt);
  }
  if(lesson)lessonTick(dt,winter);
  p2.wellbeingStep(dt);

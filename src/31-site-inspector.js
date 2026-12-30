@@ -9,7 +9,7 @@ function siteFacts(b){
   return ['🌾',planted+'/'+beds.length,'大麦 · '+(paused===plots.length?'休耕':paused?'部分休耕':'春播'),
    '已播 '+planted+' / '+beds.length+' · 成熟 '+ripe+' · 待运 '+fieldHaulStatus(plots)];
  }
- if(t==='house')return ['🛏️',b.active===false?'0':'+3','住宅床位','全村入住 '+villagers.length+' / '+popCap()+' · 木柴 '+n(resources.firewood)+(b.active!==false&&popCap()-3<villagers.length?' · 剩余床位不足以关闭':'')];
+ if(t==='house')return ['🛏️',b.active===false?'0':'+3',b.stone?'石基住宅床位':'住宅床位','全村入住 '+villagers.length+' / '+popCap()+' · 木柴 '+n(resources.firewood)+(b.stone?' · 石基保温，冬季柴耗约 -40%（仍会断柴）':'')+(b.active!==false&&popCap()-3<villagers.length?' · 剩余床位不足以关闭':'')];
  if(t==='watch')return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒','射程 9 格 · 每秒伤害 3 · '+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')];
  if(t==='granary'||t==='barn')return ['📦',n(storedFood(b)+grainStock(b))+'/'+storageCapacity(b),'本仓库存','口粮 '+storedFood(b).toFixed(1)+' · 原粮 '+grainStock(b).toFixed(1)+' · 在途预留 '+reservedFood(b).toFixed(1)];
  const key=siteStockKey[t],stock=n(resources[key]||0);

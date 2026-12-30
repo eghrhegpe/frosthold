@@ -94,4 +94,6 @@ p2.finishReturn=function(v){v.carry=null;v.carryAmount=0;v.cargo.visible=false;i
 p2.isProductive=type=>p2.baseProductive.includes(type)||p2.pages.productionTypes.includes(type);
 p2.isJobType=type=>p2.baseProductive.includes(type)||!!p2.jobs[type];
 p2.addBuildButton=(type,label)=>{$('buildbar').querySelector('#rotate').insertAdjacentHTML('beforebegin',`<button data-build="${type}">${label}</button>`)};
+// R10-E：二级石基住宅入口（type 仍是 house 的保温变体；不进建造阶段表，始终可建）。
+p2.addBuildButton('stoneHouse','石基住宅 · 25木20石');
 p2.overviewExtraHtml=()=>p2.pages.overviewLines.map(fn=>{const line=typeof fn==='function'?fn():'';return line?`<div class="pageSection">${line}</div>`:'';}).join('');
