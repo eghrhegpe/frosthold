@@ -1476,14 +1476,16 @@ function scriptedRun() {
     sim.resources.ore = base.ore; sim.resources.wood = base.wood; sim.resources.tools = base.tools; sim.resources.toolWear = 0;
   }
   const baseDelTools = sim.deliveries.tools;
+  // Inputs are spent at production, before the carrier reaches storage.
+  const pendingTools=()=>sim.groundLots.filter(l=>l.kind==='tool').reduce((n,l)=>n+l.amount,0);
   let first = null, second = null;
   for (let i = 0; i < 8000 && bsBuilt; i++) {
     sim.stepWorld(0.05);
     const d = sim.deliveries.tools;
-    if (!first && d >= baseDelTools + 1) first = { ore: sim.resources.ore, wood: sim.resources.wood, tools: sim.resources.tools, d };
+    if (!first && d >= baseDelTools + 1) first = { pending:pendingTools(), ore: sim.resources.ore, wood: sim.resources.wood, tools: sim.resources.tools, d };
     else if (first && d >= first.d + 1) { second = { ore: sim.resources.ore, wood: sim.resources.wood, tools: sim.resources.tools, d }; break; }
   }
-  const outstanding = sim.groundLots.filter(l=>l.kind==='tool').reduce((n,l)=>n+l.amount,0);
+  const outstanding = pendingTools();
   const dOre = second ? second.ore - base.ore : null;
   const dWood = second ? second.wood - base.wood : null;
   const dTools = second ? second.tools - base.tools : null;
@@ -1498,7 +1500,7 @@ function scriptedRun() {
   }
   check('T9.1 mine requires rock (reject open ground, accept near rock), hauls ore, stops when rock cleared; blacksmith turns 2 ore + 1 wood into 1 tool and caps at 30',
     rejectedFar && nearOk && placedMine && mineBuilt && mineDelivered && cleared > 0 && noMineJobs
-    && placedBs && bsBuilt && !!first && !!second && first.ore === 8 && first.wood === 99 && first.tools === 21
+    && placedBs && bsBuilt && !!first && !!second && first.ore === base.ore-2*(1+first.pending) && first.wood === base.wood-(1+first.pending) && first.tools === 21
     && dOre === -2*(2+outstanding) && dWood === -(2+outstanding) && dTools === 2 && capOk,
     { noRockSpot, rejectedFar, nearOk, spot, placedMine, mineBuilt, oreGain: +oreGain.toFixed(2), delOreGain: +delOreGain.toFixed(2),
       cleared, noMineJobs, bsSpot, placedBs, bsBuilt, first, second, outstanding, dOre, dWood, dTools, capDetail });
@@ -2266,6 +2268,37 @@ function scriptedRun() {
   for(let i=0;i<22;i++)sim.stepWorld(.05);
   check('T13.5 成熟后固定农夫归田并释放工地',farmer.job===field&&field.workers.includes(farmer)&&!site.workers.includes(farmer),{state:farmer.state});
 
+}
+
+{
+ const sim=boot();simCount++;
+ sim.resources.wood=100;
+ const spot=firstSpot(sim,'house');
+ sim.placeBuilding('house',...spot,0,false);
+ const site=sim.buildings.at(-1);
+ Object.assign(site,{obstacles:[],materialsRequired:5,materialsDelivered:0});
+ const [a,b,c]=sim.villagers;
+ sim.assignIdle(a);
+ check('T14.1 已派出的村民不能重复接单',a.state==='toSupply'&&!sim.assignIdle(a)&&site.deliveryWorkers.length===1);
+ sim.assignIdle(b);
+ check('T14.2 一趟木材只派一人',site.deliveryWorkers.length===1&&b.job!==site);
+ site.materialsRequired=6;
+ sim.assignIdle(c);
+ check('T14.3 超过一趟仍可并行送料',site.deliveryWorkers.length===2&&c.job===site);
+ site.active=false;
+ sim.stepWorld(.05);
+ check('T14.4 暂停工地取消未取货的差事',!site.deliveryWorkers.length&&a.job!==site&&c.job!==site);
+}
+
+{
+ const sim=boot();simCount++;
+ sim.resources.wood=100;
+ sim.placeBuilding('house',...firstSpot(sim,'house'),0,false);
+ const site=sim.buildings.at(-1);
+ Object.assign(site,{obstacles:[],materialsRequired:5,materialsDelivered:0});
+ for(const t of sim.grid)if(Math.hypot(t.wx-1.8,t.wz-1.8)<=1.65)t.type='water';
+ const v=sim.villagers[0];
+ check('T14.5 堆场封闭时改接生产，清除失败冷却',!sim.stockpileApproach(v)&&sim.assignIdle(v)&&v.state==='toWork'&&!v.retryAt&&!v.lastBlockReason);
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------

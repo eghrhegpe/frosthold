@@ -265,7 +265,6 @@ function moveAlongPath(v,dt,speed){
 function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(lesson)v.forage=null;leaveLot(v);v.bed=null;if(v.job&&v.job.workers)v.job.workers=v.job.workers.filter(w=>w!==v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 // Walkable cells around a rock tile, resolved through the shared multi-goal Dijkstra.
 function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF),gz=Math.floor(q.t.wz+HALF),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
-// Choose the next task for an idle villager: quarry orders > construction sites > hauling wood to sites > production jobs.
 function assignProduction(v,region=null,recall=false){
  let skip=null;
  for(let job=nearestJob(v,skip,region);job;job=nearestJob(v,skip,region)){
@@ -290,30 +289,29 @@ function continueFieldWork(v,b){
  v.bed=null;
  return assignProduction(v,fieldGroup(b));
 }
-function assignIdle(v){
- if(!readyWorker(v))return false;
- // 劳动资格不足者不接建设/搬运/生产等任何 idle 派工（关闭时 peopleCanWork 恒 true）。
- if(typeof p2!=='undefined'&&typeof p2.peopleCanWork==='function'&&!p2.peopleCanWork(v))return false;
- if(lesson&&gameTime<lesson.helpUntil&&!villagers.some(w=>w.lot?.foodKind)){
-  if(offerPickup(v,false,true)||offerMillSupply(v))return true;
-  if(assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill')))return true;
- }
- if(resources.autoFarm){
-  v.farmPost??=claimFarmPost(v);
-  if(v.farmPost){
-   if(assignProduction(v,fieldGroup(v.farmPost)))return true;
-   // Keep the field reservation while covering the rest of the grain chain.
-   if(offerMillSupply(v)||offerPickup(v,true))return true;
-   if(assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill')))return true;
-   if(offerPickup(v,false))return true;
-   // The post guarantees first refusal next time. Let idle farmers help build or cut wood.
-  }
- }
+const WOOD_LOAD=5;
+function needsCarrier(site){
+ if(site.progress>=1||site.active===false||(site.obstacleIndex||0)<(site.obstacles?.length||0))return false;
+ const crew=site.deliveryWorkers||[];
+ // Loaded trips already count in materialsInTransit. Only reserve pending pickups here.
+ return crew.length<2&&woodPolicy.deliverable(site)>WOOD_LOAD*crew.filter(w=>w.state==='toSupply').length;
+}
+function offerSiteSupply(v){
+ if(resources.wood<=0)return false;
+ const site=buildings.filter(needsCarrier).sort((a,b)=>(b.priority||1)-(a.priority||1)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];
+ if(!site)return false;
+ const sp=stockpileApproach(v);
+ if(!sp){v.retryAt=gameTime+3;v.lastBlockReason='堆场周围没有可通行位置';return false}
+ if(!sendVillager(v,sp.x,sp.z,'toSupply',site,sp.path))return false;
+ (site.deliveryWorkers??=[]).push(v);
+ return true;
+}
+function offerConstruction(v){
  for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
  const activeBuilders=builderCount();
  if(activeBuilders<builderTarget){
   for(const site of buildings.filter(b=>b.progress<1).sort((a,b)=>(b.priority||1)-(a.priority||1))){
-   if(site.progress>=1||site.active===false||site.workers.length)continue;
+   if(site.active===false||site.workers.length)continue;
    const clearing=(site.obstacleIndex||0)<(site.obstacles?.length||0);
    if(!clearing&&(site.materialsDelivered||0)<(site.materialsRequired||0))continue;
    const ap=clearing?clearingApproach(site,v):siteApproach(site,v);
@@ -324,15 +322,34 @@ function assignIdle(v){
    site.workers=site.workers.filter(w=>w!==v);
   }
  }
- if(resources.wood>0){
-  const supplySite=buildings.filter(b=>b.progress<1&&b.active!==false&&woodPolicy.deliverable(b)>0&&(b.deliveryWorkers||[]).length<2&&(!b.obstacles||(b.obstacleIndex||0)>=b.obstacles.length)).sort((a,b)=>(b.priority||1)-(a.priority||1)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0];
-  if(supplySite){const sp=stockpileApproach(v);if(sp){supplySite.deliveryWorkers=supplySite.deliveryWorkers||[];supplySite.deliveryWorkers.push(v);if(sendVillager(v,sp.x,sp.z,'toSupply',supplySite,sp.path))return true;supplySite.deliveryWorkers=supplySite.deliveryWorkers.filter(w=>w!==v)}else{v.retryAt=gameTime+3;v.lastBlockReason='堆场周围没有可通行位置';return false}}
+ return offerSiteSupply(v);
+}
+function offerGrainWork(v){
+ return assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill'));
+}
+function chooseIdleTask(v){
+ const help=lesson&&gameTime<lesson.helpUntil&&!villagers.some(w=>w.lot?.foodKind);
+ if(help&&(offerPickup(v,false,true)||offerMillSupply(v)||offerGrainWork(v)))return true;
+ if(resources.autoFarm)v.farmPost??=claimFarmPost(v);
+ const posted=resources.autoFarm&&v.farmPost;
+ if(posted){
+  if(assignProduction(v,fieldGroup(posted)))return true;
+  if(!help&&offerMillSupply(v))return true;
+  if(offerPickup(v,true)||(!help&&offerGrainWork(v))||offerPickup(v,false))return true;
  }
- if(haulTarget>activeHaulers()&&offerPickup(v,false))return true;
- if(offerMillSupply(v))return true;
- if(offerPickup(v,true))return true;
- if(assignProduction(v))return true;
- if(offerPickup(v,false))return true;
+ if(offerConstruction(v))return true;
+ const haul=!posted&&haulTarget>activeHaulers();
+ if(haul&&offerPickup(v,false))return true;
+ if(!posted&&!help&&offerMillSupply(v))return true;
+ if(!posted&&!haul&&offerPickup(v,true))return true;
+ return assignProduction(v)||(!posted&&!haul&&offerPickup(v,false));
+}
+function assignIdle(v){
+ if(v.state!=='idle'||!readyWorker(v)||(p2.peopleCanWork&&!p2.peopleCanWork(v)))return false;
+ if(chooseIdleTask(v)){
+  v.retryAt=0;v.lastBlockReason='';
+  return true;
+ }
  if(!(v.retryAt>gameTime)&&(excavations.length||buildings.some(b=>b.progress<1)))v.retryAt=gameTime+.5;
  return false;
 }
@@ -347,7 +364,7 @@ function stepVillagers(dt){
    if(ripe.length)assignProduction(v,ripe,true);
   }
   // Paused or demolished employers release their staff immediately.
-  if(v.job&&(v.job.removed||(v.job.active===false&&['toWork','working','toBuild','building','clearingSite','toRock','workingRock'].includes(v.state))))releaseVillager(v);
+  if(v.job&&(v.job.removed||(v.job.active===false&&['toSupply','toWork','working','toBuild','building','clearingSite','toRock','workingRock'].includes(v.state))))releaseVillager(v);
   if(v.state==='idle'){
    if(gameTime>=(v.retryAt||0)&&!assignIdle(v)&&lesson&&!(v.retryAt>gameTime))v.retryAt=gameTime+.5;
    if(v.state==='idle'){
@@ -373,7 +390,7 @@ function stepVillagers(dt){
     if(v.state==='toPickup')collectLot(v);
     else if(v.state==='toSupply'){
      const job=v.job;if(!job||job.removed){v.job=null;v.state='idle';continue}
-     v.carry='wood';v.carryAmount=woodPolicy.withdrawForBuilding(job,5);
+     v.carry='wood';v.carryAmount=woodPolicy.withdrawForBuilding(job,WOOD_LOAD);
      if(v.carryAmount<=0){job.deliveryWorkers=(job.deliveryWorkers||[]).filter(w=>w!==v);v.carry=null;v.carryAmount=0;v.job=null;v.state='idle';v.retryAt=gameTime+1;continue}
      v.cargo.visible=true;v.cargo.children[0].visible=true;v.cargo.children[1].visible=false;v.cargo.children[2].visible=false;
      const ap=siteApproach(job,v);
