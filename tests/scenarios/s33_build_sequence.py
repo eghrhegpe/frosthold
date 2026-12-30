@@ -92,6 +92,29 @@ BUILD_TWO_JS = r"""() => {
 }"""
 
 
+HUD_JS = r"""() => {
+  const hud = document.getElementById('taskHud');
+  if (!hud) return {exists: false};
+  const card = hud.querySelector('.taskHudCard');
+  const r = card ? card.getBoundingClientRect() : null;
+  const probe = r ? document.elementFromPoint(r.left + 12, r.top + 12) : null;
+  const btn = hud.querySelector('[data-build-advice]');
+  const stage = hud.querySelector('[data-build-stage]');
+  const prog = hud.querySelector('[data-build-progress]');
+  return {exists: true, hidden: !!hud.hidden, title: stage ? stage.textContent.trim() : null,
+    prog: prog ? prog.textContent.trim() : null, text: hud.textContent.replace(/\s+/g, ' ').trim(),
+    btnMode: btn ? btn.dataset.mode : null, btnText: btn ? btn.textContent.trim() : null,
+    box: r ? {left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom)} : null,
+    hitSelf: !!(probe && hud.contains(probe))};
+}"""
+
+BACKDROP_JS = r"""() => {
+  const pop = document.getElementById('quickInfo');
+  const cs = getComputedStyle(pop, '::backdrop');
+  return {bg: cs.backgroundColor, pe: cs.pointerEvents};
+}"""
+
+
 def _hidden(bar):
     return {it["id"] for it in bar["items"] if it["hidden"]}
 
@@ -116,8 +139,17 @@ def scenario(pw, url):
           hidden == {'granary', 'mill', 'watch', 'mine', 'blacksmith', 'hunter', 'tailor', 'barn', 'market', 'tradingPost'}
           and _build_keys(cats) == STAGE1 and cats["hasStage"], {"hidden": sorted(hidden), "keys": cats["all"]})
 
+    hud1 = page.evaluate(HUD_JS)
+    print("  task hud:", {k: hud1.get(k) for k in ("exists", "hidden", "title", "prog", "btnMode", "btnText", "hitSelf", "box")})
+    check("S33.1a persistent task HUD in the corner shows stage 1/4 title, 0/2 progress, advice with cost and a gold 建民居 button; its card "
+          "is pointer-transparent (elementFromPoint passes through to the map panel/canvas underneath)",
+          hud1.get("exists") and hud1.get("hidden") is False and hud1.get("title") == "📜 1/4 · 站稳脚跟" and hud1.get("prog") == "0/2"
+          and "建议：民居 · 25 木材" in hud1.get("text", "") and hud1.get("btnMode") == "house" and hud1.get("btnText") == "建民居"
+          and hud1.get("hitSelf") is False, hud1)
+
     pop1 = page.evaluate(OPEN_STAGE_JS)
-    print("  stage popover:", {k: pop1.get(k) for k in ("open", "title", "stage", "text", "btnMode", "btnText", "btnPrimary", "next")})
+    bd = page.evaluate(BACKDROP_JS)
+    print("  stage popover:", {k: pop1.get(k) for k in ("open", "title", "stage", "text", "btnMode", "btnText", "btnPrimary", "next")}, "backdrop:", bd)
     check("S33.1b 建造阶段 popover: title 建造阶段 · 1/4, four plain text lines (stage line, goal 0/2, advice with cost, next stage "
           "unlock), and one gold primary action button 建民居 (data-build-advice=house)",
           pop1.get("open") is True and pop1["title"] == "建造阶段 · 1/4" and pop1["stage"] == "阶段 1/4 · 站稳脚跟"
@@ -136,7 +168,28 @@ def scenario(pw, url):
       F.setMode('select');
       return {mode};
     }""")
-    check("S33.1c clicking the gold 建民居 button enters that building mode directly", entered["mode"] == "house", entered)
+    check("S33.1c clicking the gold 建民居 button in the quick popover enters that building mode directly", entered["mode"] == "house", entered)
+
+    # S33.1d: non-modal popover has no dim scrim, and an outside control stays clickable in one go.
+    outside = page.evaluate(r"""() => {
+      const F = window.__frost;
+      document.querySelector('#navPages [data-page="build"]').click();
+      document.querySelector('#pageContent [data-quick="stage"]')?.click();
+      return F.mode;
+    }""")
+    page.click('#navPages [data-page="economy"]')
+    after_out = page.evaluate(r"""() => ({page: window.__frost.activePage, pop: document.getElementById('quickInfo').matches(':popover-open')})""")
+    page.click('#navPages [data-page="build"]')
+    page.click('[data-category="village"]')
+    hud_click = page.evaluate(r"""() => { const F = window.__frost; F.setMode('select'); return F.mode; }""")
+    page.locator('#taskHud [data-build-advice]').click()
+    mode_from_hud = page.evaluate("() => window.__frost.mode")
+    page.evaluate("() => window.__frost.setMode('select')")
+    print("  outside click while popover open:", after_out, "hud button ->", mode_from_hud)
+    check("S33.1d quick popover backdrop is transparent (no global dim), an outside nav button stays one-click usable while the popover is "
+          "open (popover light-dismisses), and the persistent HUD's gold button is really clickable and enters house mode",
+          bd["bg"] in ("rgba(0, 0, 0, 0)", "transparent") and after_out["page"] == "economy" and after_out["pop"] is False
+          and mode_from_hud == "house", {"backdrop": bd, "after_out": after_out, "mode_from_hud": mode_from_hud})
 
     # ---- S33.2 locked mode is refused with a stage-aware reason --------------------------------
     denied = page.evaluate(r"""() => {
@@ -161,7 +214,8 @@ def scenario(pw, url):
     hidden2 = _hidden(bar2)
     cats2 = page.evaluate(CATS_JS)
     pop2 = page.evaluate(OPEN_STAGE_JS)
-    print("  stage2 popover:", {k: pop2.get(k) for k in ("title", "stage", "text", "btnMode", "btnText", "next")})
+    hud2 = page.evaluate(HUD_JS)
+    print("  stage2 popover:", {k: pop2.get(k) for k in ("title", "stage", "text", "btnMode", "btnText", "next")}, "hud2:", {k: hud2.get(k) for k in ("title", "prog", "btnMode", "btnText")})
     check("S33.3 after a completed house + gather hut the stage advances to 2: build categories add granary/mill/watch icons, the "
           "status bar announces the unlock, the popover reads 2/4 with goal 0/1 and next stage 分工; mine/tailor stay locked",
           prog["built"] == 2 and prog["stage"] == 1
@@ -171,9 +225,11 @@ def scenario(pw, url):
           and pop2["title"] == "建造阶段 · 2/4" and pop2["stage"] == "阶段 2/4 · 加工与防御"
           and "目标：建成任意 1 座 粮仓/水磨/哨塔（0/1）" in pop2["text"]
           and ("建议：" in pop2["text"]) and pop2["btnMode"] in STAGE2 and pop2["btnText"].startswith("建")
-          and pop2["next"] and "下一阶段 · 分工" in pop2["next"],
+          and pop2["next"] and "下一阶段 · 分工" in pop2["next"]
+          and hud2.get("hidden") is False and hud2.get("title") == "📜 2/4 · 加工与防御" and hud2.get("prog") == "0/1"
+          and hud2.get("btnMode") in STAGE2 and hud2.get("btnText", "").startswith("建"),
           {"prog": prog, "hidden": sorted(hidden2), "keys": cats2["all"], "title": pop2["title"], "text": pop2["text"],
-           "btn": [pop2["btnMode"], pop2["btnText"]], "next": pop2["next"]})
+           "btn": [pop2["btnMode"], pop2["btnText"]], "next": pop2["next"], "hud": hud2})
 
     # ---- S33.4 unlockAll debug switch ---------------------------------------------------------
     dbg = page.evaluate(r"""() => {
@@ -184,6 +240,7 @@ def scenario(pw, url):
       const shownAll = bar.filter(b => !b.hidden).map(b => b.dataset.build);
       F.renderPage();
       const stageWhile = !!document.querySelector('#pageContent [data-quick="stage"]');
+      const hudWhile = !!document.getElementById('taskHud')?.hidden;
       const keys = new Set();
       const ids = [...document.querySelectorAll('#pageContent [data-category]')].map(t => t.dataset.category);
       for (const id of ids) {
@@ -193,17 +250,20 @@ def scenario(pw, url):
       document.querySelector('#pageContent [data-category="village"]')?.click();
       F.p2.buildSequence.unlockAll(false);
       F.renderPage();
-      return {shownAll, barTotal: bar.length, stageWhile, allKeys: [...keys],
+      return {shownAll, barTotal: bar.length, stageWhile, hudWhile, allKeys: [...keys],
               hasStageBack: !!document.querySelector('#pageContent [data-quick="stage"]')};
     }""")
+    hud_off = page.evaluate(HUD_JS)
     print("  unlockAll:", {"shown": len(dbg["shownAll"]), "bar": dbg["barTotal"], "keys": len(dbg["allKeys"]), "stageWhile": dbg["stageWhile"],
+                            "hudWhile": dbg.get("hudWhile"), "hudAfter": hud_off.get("hidden"),
                             "unmatched": sorted(set(dbg["allKeys"]) - set(ALL_BUILDINGS)),
                             "missing": sorted(set(ALL_BUILDINGS) - set(dbg["allKeys"]))})
     check("S33.4 unlockAll shows every buildbar button and every building icon across categories (16) and removes the 建造阶段 tile; "
           "turning it off restores the stage tile and the stage-2 lock state",
           len(dbg["shownAll"]) == dbg["barTotal"] and dbg["barTotal"] >= 19
           and dbg["stageWhile"] is False and sorted(k for k in dbg["allKeys"] if k in ALL_BUILDINGS) == ALL_BUILDINGS
-          and dbg["hasStageBack"] is True, {k: (len(v) if isinstance(v, list) else v) for k, v in dbg.items()})
+          and dbg["hasStageBack"] is True and dbg.get("hudWhile") is True and hud_off.get("hidden") is False,
+          {k: (len(v) if isinstance(v, list) else v) for k, v in dbg.items()})
     check("S33.4b unlockAll(false) restores the exact stage-2 lock set in the buildbar",
           {it["id"] for it in page.evaluate(BAR_JS)["items"] if not it["hidden"]} == {it["id"] for it in bar2["items"] if not it["hidden"]},
           "barBack differs")
@@ -227,12 +287,14 @@ def scenario(pw, url):
       return {index: st.index, id: st.def.id,
               built: F.buildings.filter(b => (b.type === 'house' || b.type === 'gather') && b.progress >= 1).length};
     }""")
-    print("  reload:", reloaded, "keys:", _build_keys(cats_r))
+    hud_r = page.evaluate(HUD_JS)
+    print("  reload:", reloaded, "keys:", _build_keys(cats_r), "hud:", {k: hud_r.get(k) for k in ("hidden", "title", "prog", "btnMode")})
     check("S33.5 reload keeps stage 2 derived from completed buildings (no build-sequence fields written to the save); the build "
           "categories and popover show stage 2 again",
           saved["hasSeq"] is False and reloaded["built"] == 2 and reloaded["index"] == 1 and reloaded["id"] == "process"
-          and _build_keys(cats_r) == STAGE2 and pop_r.get("title") == "建造阶段 · 2/4",
-          {"saved": saved, "reloaded": reloaded, "keys": _build_keys(cats_r), "title": pop_r.get("title")})
+          and _build_keys(cats_r) == STAGE2 and pop_r.get("title") == "建造阶段 · 2/4"
+          and hud_r.get("hidden") is False and hud_r.get("title") == "📜 2/4 · 加工与防御" and hud_r.get("prog") == "0/1",
+          {"saved": saved, "reloaded": reloaded, "keys": _build_keys(cats_r), "title": pop_r.get("title"), "hud": hud_r})
     check("S33.5b desktop session produced no page errors", len(errs) == 0, errs[:3])
 
     # ---- S33.6 mobile 390x844: same quick panel, popover fits the viewport ---------------------
@@ -251,4 +313,13 @@ def scenario(pw, url):
           and mp["btnMode"] == "house" and mp["btnText"] == "建民居" and mp["btnPrimary"] is True
           and pb.get("left", -1) >= 0 and pb.get("right", 999) <= 390 and pb.get("top", -1) >= 0 and pb.get("bottom", 999) <= 844
           and mp["overflowX"] <= 0, mp)
+    mhud = mpage.evaluate(HUD_JS)
+    print("  mobile hud:", {k: mhud.get(k) for k in ("hidden", "title", "prog", "btnMode", "hitSelf", "box")})
+    mb = mhud.get("box") or {}
+    check("S33.6a mobile persistent HUD sits inside the 390x844 viewport, shows the same stage-1 progress and 建民居 button, and does "
+          "not intercept pointer hits on its card area",
+          mhud.get("hidden") is False and mhud.get("title") == "📜 1/4 · 站稳脚跟" and mhud.get("prog") == "0/2"
+          and mhud.get("btnMode") == "house" and mhud.get("btnText") == "建民居" and mhud.get("hitSelf") is False
+          and mb.get("left", -1) >= 0 and mb.get("right", 999) <= 390 and mb.get("top", -1) >= 0 and mb.get("bottom", 999) <= 844,
+          mhud)
     check("S33.6b mobile session produced no page errors", len(merrs) == 0, merrs[:3])

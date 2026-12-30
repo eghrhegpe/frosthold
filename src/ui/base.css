@@ -201,7 +201,8 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 [data-quick-page] [aria-pressed="true"] { border-color:var(--gold); background:#56462c }
 #quickInfo:not(:popover-open) { display:none }
 #quickInfo:popover-open { display:grid; gap:12px; margin:auto; padding:16px; width:min(260px,78vw); color:#f3ead4; background:#19332d; border:1px solid #947e4d; border-radius:12px; box-shadow:0 10px 32px #0008 }
-#quickInfo::backdrop { background:#08191555 }
+/* 非模态浮层不压暗全局：全屏遮罩会让人误以为页面不可点；点浮层外仍由 popover=auto 自动收起。 */
+#quickInfo::backdrop { background:transparent }
 #quickInfo p { font-size:13px; margin:6px 0 0 }
 #quickInfo .quickActions { display:flex; gap:8px }
 #quickInfo button { flex:1; min-height:44px }
@@ -228,7 +229,7 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 .siteIcons small{font:600 13px system-ui;color:#f4e5bf}
 .siteIcons .stopped,#demolish{background:#693a30;border-color:#bd7555}
 #siteInfo:popover-open{margin:auto;width:min(260px,78vw);padding:16px;background:#19332d;color:#f3ead4;border:1px solid #947e4d;border-radius:12px;box-shadow:0 10px 32px #0008;line-height:1.6}
-#siteInfo::backdrop{background:#08191555}
+#siteInfo::backdrop{background:transparent}
 #siteInfo p{font-size:13px;margin:6px 0 12px}
 #siteInfo div{display:flex;gap:8px;align-items:center}
 #siteInfo button{flex:1;min-height:44px}
@@ -246,3 +247,14 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #pageTopic { margin-left:auto; color:var(--gold); font-size:18px; background:transparent; border:none; box-shadow:none; }
 #pageHelp { max-width:min(300px,75vw); padding:16px; color:#f3ead4; background:#19332d; border:1px solid #947e4d; border-radius:12px; line-height:1.7; font-size:14px; box-shadow:0 10px 32px #0008; }
 
+
+/* 常驻任务进度（建造阶段）：贴在右上角，不压暗不挡点击——容器 pointer-events:none，只有建议按钮可点。 */
+#taskHud{position:absolute;right:12px;top:122px;z-index:6;width:min(232px,calc(100vw - 24px));pointer-events:none;font-size:12px;color:var(--muted)}
+#taskHud[hidden]{display:none}
+.taskHudCard{display:grid;gap:5px;padding:8px 10px;background:var(--bar);border:1px solid var(--edge);border-radius:var(--radius);box-shadow:var(--shadow)}
+.taskHudHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.taskHudHead b{color:var(--ink);font-size:14px;letter-spacing:.02em;white-space:nowrap}
+.taskHudProg{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.taskHudRow{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.4}
+.taskHudRow span{min-width:0;overflow-wrap:anywhere}
+#taskHud button{pointer-events:auto;flex:none;min-height:34px;padding:5px 11px;font-size:12px}

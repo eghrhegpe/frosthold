@@ -48,14 +48,43 @@ function buildSeqBannerHtml(){
  const adv=buildSeqAdvice();
  return adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}">建${buildingDefs[adv.type].label}</button>`:'';
 }
+function buildSeqHudEnsure(){
+ let hud=document.getElementById('taskHud');
+ if(hud)return hud;
+ if(typeof document==='undefined'||!document.body)return null;
+ hud=document.createElement('div');
+ hud.id='taskHud';hud.hidden=true;hud.setAttribute('role','region');hud.setAttribute('aria-label','建造阶段进度');
+ document.body.appendChild(hud);
+ hud.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-build-advice]');if(!b)return;
+  setMode(b.dataset.mode);if(typeof closePage==='function')closePage();
+ });
+ return hud;
+}
+function buildSeqHudHtml(s,adv,prog){
+  const rows=p2.pages&&p2.pages.newBuild||[],row=adv?rows.find(r=>r[0]===adv.type):null;
+  return `<div class="taskHudCard">`+
+   `<div class="taskHudHead"><b data-build-stage="${s.def.id}">📜 ${s.index+1}/${BUILD_STAGES.length} · ${s.def.name}</b>`+
+   (prog?`<span class="taskHudProg" data-build-progress>${prog.done}/${prog.need}</span>`:'')+`</div>`+
+   `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${row[2]}`:''}`:'本阶段建筑已齐全，继续发展聚落'}</span>`+
+   (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}">建${buildingDefs[adv.type].label}</button>`:'')+
+   `</div></div>`;
+}
 function buildSeqRefresh(){
  const active=buildSeqActive(),s=buildSeqState(),unlockAll=buildSeqUnlockedAll;
  if(buildSeqSeenStage<0||!active||unlockAll)buildSeqSeenStage=s.index;
  else if(s.index>buildSeqSeenStage){
   const st=s.def;message(`进入阶段 ${s.index+1}「${st.name}」：解锁 ${st.unlocks.map(t=>buildingDefs[t].label).join('、')}`);buildSeqSeenStage=s.index;
  }else buildSeqSeenStage=s.index;
+ const adv=active&&!unlockAll?buildSeqAdvice(s):null,prog=s.progress;
+ const hud=buildSeqHudEnsure();
+ const hudHtml=active&&!unlockAll?buildSeqHudHtml(s,adv,prog):'';
+ if(hud){
+  hud.hidden=!hudHtml;
+  if(hud.dataset.source!==hudHtml){hud.dataset.source=hudHtml;hud.innerHTML=hudHtml;}
+ }
  const all=[...document.querySelectorAll('#buildbar [data-build]')];
- const sig=(active?'1':'0')+(unlockAll?'a':'l')+s.index+'|'+[...s.unlocked].join(',')+'|'+all.length;
+ const sig=(active?'1':'0')+(unlockAll?'a':'l')+s.index+'|'+[...s.unlocked].join(',')+'|'+(prog?prog.done+'/'+prog.need:'-')+'|'+(adv?adv.type:'-')+'|'+all.length;
  if(sig===buildSeqSig)return;
  buildSeqSig=sig;
  for(const b of all){

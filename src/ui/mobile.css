@@ -30,6 +30,8 @@
  #mapControls button+button::before{content:"";position:absolute;left:0;top:12px;height:20px;border-left:1px solid #cadece35}
  #mapControls #mobileSpeed{color:var(--gold);min-width:55px;padding:0 7px}
  #raidAlert{top:calc(var(--hud-top) + 104px);font-size:12px}
+ #taskHud{top:calc(var(--hud-top) + 96px);right:var(--hud-right);width:min(218px,calc(100vw - 24px))}
+ #taskHud button{min-height:44px}
 
  /* Each tab carries its own visible, accessible label. */
  #navPages{
@@ -101,6 +103,7 @@
  .toolIcons small{font-size:11px}
  .toolInfo{min-height:66px;padding:6px 10px}
  #raidAlert{top:calc(var(--hud-top) + 50px)}
+ #taskHud{top:calc(var(--hud-top) + 50px);right:calc(var(--hud-right) + 66px);width:min(218px,44vw)}
 }
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse) and (max-width:710px){
  .season .uiIcon,.resources .uiIcon{display:none}
