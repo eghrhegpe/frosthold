@@ -54,8 +54,8 @@ function grindGrain(v,b){
  }
  return false;
 }
-p2.jobs.mill={work:grindGrain};
-p2.jobs.hall={work:grindGrain};
+p2.jobs.mill={stockKey:'food',work:grindGrain};
+p2.jobs.hall={stockKey:'food',work:grindGrain};
 p2.pages.productionTypes.push('mill');
 p2.pages.productionDesc.mill='每批最多加工 6 原粮，成品运入库后计入口粮。';
 function toggleReserve(){
@@ -169,10 +169,9 @@ function jobPriority(b){
  }
  return (b.priority||1)+(b.region&&b.sown?.[0] ? .5 : 0);
 }
-const siteOutputs={lumber:'wood',woodcutter:'firewood',hunter:'food',gather:'food',mill:'food',hall:'food',mine:'ore',blacksmith:'tools'};
-function stockReached(b){
- return b.stopAt!=null&&resources[siteOutputs[b.type]]>=b.stopAt;
-}
+// 停产库存键登记在 p2.jobs[type].stockKey（与地面 lot 的 tool/tools 标识不同）；无停产线的岗位不登记。
+function siteStockKey(type){return p2.jobs[type]?.stockKey||null}
+function stockReached(b){const key=siteStockKey(b.type);return key!=null&&b.stopAt!=null&&resources[key]>=b.stopAt}
 function jobLimit(b){
  if(stockReached(b))return 0;
  if(b.active===false)return 0;
