@@ -158,9 +158,10 @@ function tradeOutputRoom(q) {
   return Infinity;
 }
 
+function tradeAvailable(key){return key==='wood'?woodPolicy.available():tradeResourceAmount(key)}
 function tradeMaxBatches(q) {
   if (!q) return 0;
-  let n = Math.floor(tradeResourceAmount(q.fromKey) / q.fromCost);
+  let n = Math.floor(tradeAvailable(q.fromKey) / q.fromCost);
   n = Math.min(n, Number.isFinite(q.remaining) ? q.remaining : 0);
   const room = tradeOutputRoom(q);
   if (Number.isFinite(room)) n = Math.min(n, Math.floor(room / q.toAmount));
@@ -181,7 +182,7 @@ function tradeExecute(quoteId, requestedBatches) {
 
   const inputCost = q.fromCost * batches;
   const outputAmount = q.toAmount * batches;
-  if (tradeResourceAmount(q.fromKey) + 1e-6 < inputCost) {
+  if (tradeAvailable(q.fromKey) + 1e-6 < inputCost) {
     return { ok: false, reason: `${tradeResourceName(q.fromKey)}不足，需要 ${inputCost}。` };
   }
   const room = tradeOutputRoom(q);
@@ -202,7 +203,9 @@ function tradeExecute(quoteId, requestedBatches) {
       return { ok: false, reason: '口粮扣除失败，交易未完成。' };
     }
   } else {
-    resources[q.fromKey] = tradeResourceAmount(q.fromKey) - inputCost;
+    if(q.fromKey==='wood'){
+      if(!woodPolicy.spend(inputCost))return {ok:false,reason:'可用木材不足。'};
+    }else resources[q.fromKey] = tradeResourceAmount(q.fromKey) - inputCost;
   }
 
   let gained = outputAmount;
@@ -266,7 +269,7 @@ function tradePanelHtml() {
     const rows = visit.quotes.map(q => {
       const max = tradeMaxBatches(q);
       const disabled = max < qty;
-      const fromNow = Math.floor(tradeResourceAmount(q.fromKey) * 10) / 10;
+      const fromNow = Math.floor(tradeAvailable(q.fromKey) * 10) / 10;
       const toNow = Math.floor(tradeResourceAmount(q.toKey) * 10) / 10;
       return `<div class="listCard" style="align-items:flex-start;gap:8px">
         <div style="flex:1;min-width:0">

@@ -53,7 +53,7 @@ function roadQuote(path){
 function pave(path){
  const {fresh,wood,why}=roadQuote(path);
  if(why){message(why);return false}
- resources.wood-=wood;
+ if(!woodPolicy.spend(wood))return false;
  clearRegrowth(new Set(fresh.map(t=>t.z*SIZE+t.x)));for(const t of fresh){t.road=true;addRoadMesh(t)}
  shadowDirty=true;
  refreshHUD();message('已铺 '+fresh.length+' 格道路，消耗 '+wood+' 木材。');

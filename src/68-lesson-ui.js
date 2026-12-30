@@ -44,7 +44,7 @@ function lessonCard(p){
   <header><strong>${title}</strong><span>${due?'建议现在':'建议 '+lessonTime(p.at)}</span></header>
   <p>${note}</p>
   ${p.quota?lessonQuota():`
-   ${p.type?`<div class="fl-between"><b>${lessonCost(p)}</b><span>可用 ${Math.floor(resources.wood-reservedWood())} 木 · ${Math.floor(resources.stone)} 石</span></div>`:''}
+   ${p.type?`<div class="fl-between"><b>${lessonCost(p)}</b><span>可用 ${Math.floor(woodPolicy.available())} 木 · ${Math.floor(resources.stone)} 石</span></div>`:''}
    ${p.id==='water'?`<p>${placeBlockReason('mill',target.x,target.z,0)?'':lessonRouteText(lessonMillRoute(target.x,target.z))}延后两季可能错过第三次接人。</p>
    <div class="fl-actions">${gameTime<830-1e-6?lessonButton('delay',lesson.lateWater?'恢复冬初计划':'改到第三年夏 · 13:50'):''}${lessonButton('pin:far',far?'取消远岸':'看远岸对照')}</div>`:''}
    ${block?`<p class="fl-bad">${block}</p>`:''}

@@ -114,11 +114,11 @@ function frostCover(){
   const beds=frostCoverableBeds();
   if(beds.length<=0) return;
   const cost=beds.length*FROST_CONFIG.coverWoodPerBed;
-  if((resources.wood||0)<cost){
-    if(typeof message==='function') message(`木材不足，覆盖 ${beds.length} 畦作物需要 ${cost} 木材。`);
+  if(!woodPolicy.spend(cost)){
+    if(typeof message==='function') message(`可用木材不足，覆盖 ${beds.length} 畦作物需要 ${cost} 木材。`);
     return;
   }
-  resources.wood-=cost;
+
   for(const {crop} of beds) crop.covered=true;
   try{
     p2LedgerPush('frost_cover','frost_cover',{amount:beds.length,cost});
@@ -165,7 +165,7 @@ function frostBannerActions(){
     return standing>0 ? '<small style="display:block;margin-top:4px">在田作物均已覆盖保温，等待霜期过去。</small>' : '';
   }
   const cost=beds.length*FROST_CONFIG.coverWoodPerBed;
-  const can=(resources.wood||0)>=cost;
+  const can=woodPolicy.canSpend(cost);
   return `<div class="pageActions" style="margin-top:6px">
       <button type="button" data-frost-action="cover"${can?'':' disabled'}>覆盖保温（${beds.length} 畦 · 耗 ${cost} 木）</button>
     </div>

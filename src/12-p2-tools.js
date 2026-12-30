@@ -103,9 +103,10 @@ p2.jobs.mine={
 p2.jobs.blacksmith={
   canAssign(b,v){return true},
   work(v,b){
-    if(!(resources.ore>=P2_BLACKSMITH_ORE_COST&&resources.wood>=P2_BLACKSMITH_WOOD_COST&&resources.tools+groundLots.reduce((n,l)=>n+(l.kind==='tool'?l.amount:0),0)<p2ToolCap()))return false;
+    if(!(resources.ore>=P2_BLACKSMITH_ORE_COST&&resources.tools+groundLots.reduce((n,l)=>n+(l.kind==='tool'?l.amount:0),0)<p2ToolCap()))return false;
+    if(!woodPolicy.spend(P2_BLACKSMITH_WOOD_COST))return false;
     resources.ore-=P2_BLACKSMITH_ORE_COST;
-    resources.wood-=P2_BLACKSMITH_WOOD_COST;
+
     dropGoods(v,b,'tool',1);
     return true;
   },

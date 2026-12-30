@@ -188,10 +188,10 @@ function lessonJobOpen(b,v){
  switch(b.type){
   case 'gather':case 'hunter':return forageTicket(b,v).length>0;
   case 'woodcutter':return resources.firewood+pendingGoods('firewood')<lessonFuelTarget()&&
-   resources.wood-reservedWood()-lessonToolNeed()>=2;
+   woodPolicy.available()-lessonToolNeed()>=2;
   case 'mine':return resources.ore+pendingGoods('ore')+1e-7<lessonToolNeed()*P2_BLACKSMITH_ORE_COST;
   case 'blacksmith':return lessonToolNeed()>0&&resources.ore>=P2_BLACKSMITH_ORE_COST&&
-   resources.wood-reservedWood()>=P2_BLACKSMITH_WOOD_COST&&resources.tools+pendingGoods('tool')<p2ToolCap();
+   woodPolicy.available()>=P2_BLACKSMITH_WOOD_COST&&resources.tools+pendingGoods('tool')<p2ToolCap();
   default:return true;
  }
 }

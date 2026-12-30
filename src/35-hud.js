@@ -88,11 +88,11 @@ function buildingDetails(b){
   const reserved=villagers.some(v=>v.job===b&&v.forage?.length);
   return [!ids.length?'缺少森林':left>1e-7||reserved?'':'等待换季',`附近成树 ${ids.length} 棵 · 本季尚可分配 ${n(left)}\n相邻小屋共享同一棵树的采集量。`];
  }
- case 'woodcutter':return [resources.wood<2?'缺木材':'',`每批消耗 2 木材，基础产出 4 木柴。\n全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
+ case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴。\n全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'mine':return [p2MineHasRock(b.x,b.z)?'':'附近无岩石','依靠附近岩石开采铁矿石。全村铁矿石 '+n(resources.ore)+'。'];
  case 'blacksmith':{
   const cap=p2ToolCap(),pending=groundLots.reduce((a,l)=>a+(l.kind==='tool'?l.amount:0),0);
-  return [resources.tools+pending>=cap?'工具已满':resources.ore<P2_BLACKSMITH_ORE_COST?'缺铁矿石':resources.wood<P2_BLACKSMITH_WOOD_COST?'缺木材':'',
+  return [resources.tools+pending>=cap?'工具已满':resources.ore<P2_BLACKSMITH_ORE_COST?'缺铁矿石':woodPolicy.shortage(P2_BLACKSMITH_WOOD_COST),
    `每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(resources.ore)} · 木材 ${n(resources.wood)}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)}`];
  }
  case 'tailor':return [resources.leather<P2_TAILOR_LEATHER_COST?'缺皮革':'',`每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];

@@ -61,7 +61,7 @@ function makeStub() {
 }
 
 const HOOK = `
-globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
+globalThis.__sim = { pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWelcome,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
@@ -1962,6 +1962,49 @@ function scriptedRun() {
     forestCells === 63 && trunks === 189 && trees > 0 && near(total, 1.5 * trees, 1e-6) && perTreeOk
     && near(again, 0, 1e-9) && leftAfter === false && keptAfterLoad && freshSeason === true,
     { forestCells, trunks, trees, total, again, leftAfter, keptAfterLoad, freshSeason });
+}
+
+// T11 — wood commitments and physical deliveries
+{
+ simCount+=2;
+ const s=boot(12345),p=s.p2.woodPolicy,r=s.resources;
+ const [a,b]=[12,8].map(materialsRequired=>{
+  s.placeBuilding('house',...firstSpot(s,'house'),0,true);
+  return Object.assign(s.buildings.at(-1),{materialsRequired});
+ });
+ Object.assign(r,{wood:30,woodReserve:5});
+ check('T11.1 Two commitments leave five free',s.reservedWood()===20&&p.available()===5);
+ check('T11.2 Reject six atomically, accept five',!p.spend(6)&&r.wood===30&&p.spend(5)&&r.wood===25);
+ check('T11.3 Emergency bypasses only player reserve',!p.spend(6,{emergency:true})&&p.spend(5,{emergency:true})&&r.wood===20);
+ r.woodReserve=0;
+ const road=s.grid.find(t=>!t.road&&s.roadLand(t));
+ check('T11.4 Road respects sites',!s.pave([road])&&!road.road&&r.wood===20);
+ r.ore=5;r.tools=0;
+ const v=s.villagers[0];
+ check('T11.5 Smith preserves ore and wood',!s.p2.jobs.blacksmith.work(v,{type:'blacksmith'})&&r.ore===5&&r.wood===20);
+ s.seedBuild('woodcutter',...firstSpot(s,'woodcutter'));
+ const cutter=s.buildings.at(-1);
+ cutter.workers=[v];Object.assign(v,{state:'working',job:cutter,wait:100});
+ // Pause dispatch so no other villager legitimately withdraws wood during this tick.
+ a.active=b.active=false;
+ s.stepWorld(.05);
+ check('T11.6 Cutter respects sites',r.wood===20&&!s.groundLots.some(l=>l.kind==='firewood'));
+ r.wood=22;v.wait=100;s.stepWorld(.05);
+ check('T11.6b Cutter consumes only the two free units',r.wood===20&&s.groundLots.some(l=>l.kind==='firewood'));
+ a.active=b.active=true;
+ r.wood=25;r.woodReserve=5;
+ const carrier=s.villagers.at(-1);
+ Object.assign(carrier,{state:'toSite',job:a,carry:'wood',carryAmount:p.withdrawForBuilding(a,5)});
+ check('T11.7 Shipment leaves free stock unchanged',r.wood===20&&a.materialsInTransit===5&&s.reservedWood()===15&&p.available()===0);
+ s.save();
+ const next=boot(12345);next.savedRaw=s.savedRaw;next.load();
+ check('T11.8 Load refunds transit and rebuilds commitments',next.resources.wood===25&&next.reservedWood()===20&&next.p2.woodPolicy.playerReserve()===5);
+ s.removeLastVillager();
+ check('T11.9 Interrupted shipment refunded once',r.wood===25&&!a.materialsInTransit&&s.reservedWood()===20);
+ check('T11.10 Site cannot take other commitments',p.withdrawForBuilding(a,99)===12&&r.wood===13&&s.reservedWood()===8);
+ a.materialsDelivered=12;a.materialsInTransit=0;
+ s.inspect(a);s.demolish();s.inspect(b);s.demolish();
+ check('T11.11 Demolition refunds delivered and releases outstanding',r.wood===25&&s.reservedWood()===0&&p.available()===20);
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------
