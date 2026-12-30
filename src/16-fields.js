@@ -22,7 +22,8 @@ function clearStarterBuffer(){
 }
 
 // R10-B 作物日历候选 B：春季不积温（整季播种等价，无晚播热积温惩罚），
-// 夏季满生长，秋季 0.40 速率；H=108 时入秋约 45s 成熟，留约 45s 抢收，冬季仍清未收。
+// 夏季满生长，秋季 0.40 速率；H=108 时秋季成熟偏移与抢收窗均由日历推导为约 45s，
+// 冬季仍清未收。
 const cropDefinitions={
  barley:{goods:'rawGrain',yield:6,maturity:108,growth:[0,1,.40,0],stages:['空畦','已播种','青苗','抽穗','成熟']}
 };
@@ -135,13 +136,18 @@ function isField(b){return b?.type==='farm'||b?.type==='plot'}
 function fieldGroup(b){return b.region||[b]}
 function groupHead(b){return !b.region||b.region[0]===b}
 function groupWorkers(b){return b.region?b.region.flatMap(t=>t.workers):b.workers}
-// R10-B 动态田区用工：单畦播种/收割基准 6s（满工具 speed=1），工具速度用
-// p2.tools.mult()（无工具 η≈0.65 → 约 9.23s/畦）。春窗 90s；入秋约 45s 成熟后
-// 抢收窗 45s；travelFactor=.75 扣除搬运/走路。需求是软上限：min1、不超过畦数，
+// R10-B 动态田区用工：当前标准节拍是“满工具 6s/畦、无工具约 9.23s/畦”。
+// 这里的 6s 是 p2.workInterval() 在正常幸福、无宿舍修正时的基础周期；工具速度用
+// p2.tools.mult()（η=0.65 时 6/0.65≈9.23s）。旧候选曾是无工具 6s、满工具约 3.90s，
+// 本轮有意不回退；snapshot 时请同时记录 actionSec/baseSec 与 toolSpeed。
+// 春窗等于季长；秋收窗由 cropDefinitions 的 maturity/growth 与季长推导，不再另写固定 45s。
+// travelFactor=.75 扣除搬运/走路。需求是软上限：min1、不超过畦数，
 // 全局岗位/可用工人仍由 49 的 roleCaps/jobLimit 与 claimFarmPost 约束。
 const FARM_ACTION_SEC=6;
-const FARM_SPRING_WINDOW=90;
-const FARM_HARVEST_WINDOW=45;
+// 与 50-world-step.js advanceSeason() 的 90s 季长保持一致；若未来抽公共季节常量，
+// 应让 50 与这里共同引用，而不是继续复制。
+const FARM_SEASON_SECONDS=90;
+const FARM_SPRING_WINDOW=FARM_SEASON_SECONDS;
 const FARM_TRAVEL_FACTOR=.75;
 const FARM_MIN_POSTS=1;
 
@@ -152,6 +158,28 @@ function farmBeds(b){
 }
 function farmGroupBeds(b){
  return fieldGroup(b).reduce((n,t)=>n+farmBeds(t),0);
+}
+function farmSeasonLength(){return FARM_SEASON_SECONDS;}
+// 目标季节内从季初到成熟所需的秒数；若在该季结束前仍不能成熟，返回 Infinity。
+// 春季 growth=0 时不积温，因此从春季任意时刻播种都不会改变入秋时已积累的热量。
+function farmMaturityOffsetSec(def=cropDefinitions.barley,seasonIndex=2,seasonLength=FARM_SEASON_SECONDS){
+ const crop=def||cropDefinitions.barley;
+ const length=Number.isFinite(seasonLength)&&seasonLength>0?seasonLength:FARM_SEASON_SECONDS;
+ const target=Number.isInteger(seasonIndex)?seasonIndex:2;
+ let heatBefore=0;
+ for(let i=0;i<target;i++)heatBefore+=length*(Number(crop.growth?.[i])||0);
+ if(heatBefore>=crop.maturity-1e-9)return 0;
+ const remaining=crop.maturity-heatBefore;
+ const rate=Number(crop.growth?.[target])||0;
+ if(!(rate>0))return Infinity;
+ const offset=remaining/rate;
+ return offset<=length+1e-9?Math.max(0,offset):Infinity;
+}
+// 成熟后到季末可抢收的总窗口；未在秋季成熟时为 0，由季节切换/霜害逻辑处理。
+function farmHarvestWindowSec(def=cropDefinitions.barley,seasonIndex=2,seasonLength=FARM_SEASON_SECONDS){
+ const length=Number.isFinite(seasonLength)&&seasonLength>0?seasonLength:FARM_SEASON_SECONDS;
+ const offset=farmMaturityOffsetSec(def,seasonIndex,length);
+ return Number.isFinite(offset)?Math.max(0,length-offset):0;
 }
 let farmSpeedCache=1;
 let farmSpeedComputing=false;
@@ -167,6 +195,51 @@ function farmToolSpeed(){
   }
  }catch(e){farmSpeedComputing=false;}
  return farmSpeedCache;
+}
+// 农田动作的基础节拍：始终走 p2.workInterval(v)，因此幸福度（6↔9）、宿舍额外工时，
+// 以及未来移入该钩子的其他个人修正都会自动进入估算。v 为空时取全局当前状态；
+// 家庭宿舍包装对空村民返回 false，所以不会误加宿舍修正。
+function farmBaseWorkInterval(v){
+ try{
+  if(typeof p2!=='undefined'&&p2&&typeof p2.workInterval==='function'){
+   const interval=Number(p2.workInterval(v));
+   if(Number.isFinite(interval)&&interval>0)return interval;
+  }
+ }catch(e){}
+ return FARM_ACTION_SEC;
+}
+// 实际执行与岗位估算共用的周期公式：基础工作间隔 / 工具速度 η。
+// 教育当前只通过 p2.yieldMult 影响产出，不改变周期；不要在这里再乘教育速度，
+// 否则会与现有产出倍率重复。若后续教育改为工作速度，应迁入 p2.workInterval(v)。
+function farmActionDuration(v,speed=farmToolSpeed(),baseSec){
+ const base=Number.isFinite(baseSec)&&baseSec>0?baseSec:farmBaseWorkInterval(v);
+ const eta=Number(speed);
+ const safeSpeed=Number.isFinite(eta)&&eta>0?eta:1;
+ return base/safeSpeed;
+}
+// 自动编制是容量上限，不是平均节拍：已分配时取该田区最慢在岗村民；尚未分配时，
+// 取当前可上岗村民中的最慢者（幸福档相同，主要覆盖宿舍等逐人修正）。没有村民时回退
+// p2.workInterval(null) 的全局当前状态。实际执行仍逐人计算，因此不会把估算值强加给快工人。
+function farmEstimateCandidates(b){
+ if(b&&typeof farmCrew==='function'){
+  const crew=farmCrew(b);
+  if(crew.length)return crew;
+ }
+ let eligible=villagers;
+ if(typeof p2!=='undefined'&&p2&&typeof p2.peopleCanWork==='function'){
+  eligible=villagers.filter(v=>{
+   try{return p2.peopleCanWork(v);}catch(e){return true;}
+  });
+ }
+ if(eligible.length)return eligible;
+ return [null];
+}
+function farmEstimateWorker(b){
+ const candidates=farmEstimateCandidates(b);
+ return candidates.reduce((slow,v)=>farmBaseWorkInterval(v)>=farmBaseWorkInterval(slow)?v:slow,candidates[0]);
+}
+function farmEstimateBaseSec(b){
+ return farmBaseWorkInterval(farmEstimateWorker(b));
 }
 function farmPhase(){
  if(seasonIndex===0)return 'spring';
@@ -186,22 +259,27 @@ function farmPendingBeds(b,phase){
  return n;
 }
 function farmWindowSec(phase){
- if(phase==='spring'&&seasonIndex===0)return Math.max(1,FARM_SPRING_WINDOW-seasonTime);
+ const seasonLength=farmSeasonLength();
+ if(phase==='spring'&&seasonIndex===0)return Math.max(1,seasonLength-seasonTime);
  if(phase==='autumn'&&seasonIndex===2){
-  // 成熟在入秋约 45s：成熟前抢收窗尚未开始，成熟后按季末剩余时间，上限 45s。
-  return Math.min(FARM_HARVEST_WINDOW,Math.max(1,FARM_SPRING_WINDOW-seasonTime));
+  // 成熟前不计抢收窗；总抢收窗由作物日历推导，当前候选 B 为 45s。
+  // 季内已消耗的时间只缩短实际剩余窗口，窗口上限仍取日历总窗。
+  const remaining=Math.max(1,seasonLength-seasonTime);
+  return Math.min(farmHarvestWindowSec(cropDefinitions.barley,2,seasonLength),remaining);
  }
  return 0;
 }
-function farmLaborNeed(beds,windowSec,speed){
+function farmLaborNeed(beds,windowSec,speed,baseSec){
  const n=Math.max(0,beds|0);
  if(n<=0)return 0;
  const w=windowSec>0?windowSec:1;
- const s=speed>0?speed:1;
- return Math.max(FARM_MIN_POSTS,Math.min(n,Math.ceil(n*FARM_ACTION_SEC/(w*s*FARM_TRAVEL_FACTOR))));
+ const duration=farmActionDuration(null,speed,baseSec);
+ return Math.max(FARM_MIN_POSTS,Math.min(n,Math.ceil(n*duration/(w*FARM_TRAVEL_FACTOR))));
 }
-// 兼容旧调用：按春季满窗、当前工具速度估算单组容量。
-function plotJobs(count){return farmLaborNeed(count,FARM_SPRING_WINDOW,farmToolSpeed());}
+// 兼容旧调用：按春季满窗、当前工具速度和全局工作节拍估算单组容量。
+function plotJobs(count){
+ return farmLaborNeed(count,FARM_SPRING_WINDOW,farmToolSpeed(),farmBaseWorkInterval(null));
+}
 function maxJobs(b){
  if(!b||!isField(b))return buildingDefs[b?.type]?.jobs??0;
  const phase=farmPhase();
@@ -211,7 +289,12 @@ function maxJobs(b){
   // 本季动作已做完（无待办）时保留 1 个软岗，避免换季瞬间清空/抖动；
   // 真正的农闲释放由 updateFarmLaborCaps 按季节把自动编制下调。
   if(pending<=0)return FARM_MIN_POSTS;
-  return farmLaborNeed(pending,farmWindowSec(phase),farmToolSpeed());
+  return farmLaborNeed(
+   pending,
+   farmWindowSec(phase),
+   farmToolSpeed(),
+   farmEstimateBaseSec(b)
+  );
  }
  // 夏/冬无播种与抢收窗口：自动编制降到最低软岗；手动编制不受此覆盖。
  return FARM_MIN_POSTS;
@@ -236,9 +319,18 @@ function updateFarmLaborCaps(){
 }
 if(typeof p2!=='undefined'){
  p2.farmCalendar={
-  actionSec:FARM_ACTION_SEC,springWindow:FARM_SPRING_WINDOW,harvestWindow:FARM_HARVEST_WINDOW,
+  // actionSec/baseSec 是无个人修正时的标准基础节拍；当前正常幸福下两者均为 6s。
+  actionSec:FARM_ACTION_SEC,baseSec:FARM_ACTION_SEC,
+  seasonLength:FARM_SEASON_SECONDS,springWindow:FARM_SPRING_WINDOW,
+  get harvestWindow(){return farmHarvestWindowSec(cropDefinitions.barley,2,FARM_SEASON_SECONDS);},
   travelFactor:FARM_TRAVEL_FACTOR,minPosts:FARM_MIN_POSTS,
-  farmBeds,farmGroupBeds,farmPendingBeds,farmWindowSec,farmLaborNeed,farmPhase,maxJobs,updateFarmLaborCaps
+  farmBeds,farmGroupBeds,farmPendingBeds,farmSeasonLength,farmMaturityOffsetSec,farmHarvestWindowSec,
+  maturityOffsetSec:farmMaturityOffsetSec,harvestWindowSec:farmHarvestWindowSec,
+  farmBaseWorkInterval,farmActionDuration,farmEstimateWorker,farmEstimateBaseSec,
+  baseWorkInterval:farmBaseWorkInterval,actionDuration:farmActionDuration,
+  estimateCandidates:farmEstimateCandidates,estimateWorker:farmEstimateWorker,estimateBaseSec:farmEstimateBaseSec,
+  toolSpeed:farmToolSpeed,
+  farmWindowSec,farmLaborNeed,farmPhase,maxJobs,updateFarmLaborCaps
  };
  if(typeof p2.wellbeingStep==='function'){
   const __farmOriginalWellbeing=p2.wellbeingStep;
