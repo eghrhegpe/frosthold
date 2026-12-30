@@ -28,7 +28,7 @@
 <div id="raidAlert" role="status" aria-live="polite"></div>
 <nav id="navPages" aria-label="游戏功能">
  <button id="mobileMap" class="active" data-icon="map">地图</button>
- <button data-page="overview">聚落</button>
+ <button data-page="overview" data-icon="house">聚落</button>
  <button data-page="build" data-icon="build">建造</button>
  <button data-page="economy" data-icon="economy">经济</button>
  <button data-page="people" data-icon="people">居民</button>
@@ -48,8 +48,13 @@
  <header class="inspectrow">
   <svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M18 1 35 18 18 35 1 18Z" opacity=".42"/><path d="m7 19 11-10 11 10M11 16v9h14v-9M16 25v-6h4v6"/></svg>
   <strong id="inspectTitle"></strong><span id="inspectState"></span>
+  <button id="inspectMore" class="mobileOnly" popovertarget="inspectMorePanel" aria-label="更多建筑操作">⋯</button>
   <button id="closeInspect" aria-label="关闭建筑面板">×</button>
  </header>
+ <div id="inspectMorePanel" popover="auto" aria-label="更多建筑操作">
+  <button id="mobileInspectRotate">旋转建筑 90°</button>
+  <button id="mobileInspectRemove">拆除建筑…</button>
+ </div>
  <div id="inspectMeta"></div><div id="residentText"></div>
  <div id="inspectProgress"><i id="inspectFill"></i></div>
  <button id="openRemoval" aria-label="拆除建筑">🗑</button>

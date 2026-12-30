@@ -48,6 +48,7 @@ function cancelDemolition(){
  $('inspectActions').hidden=false;
 }
 function closeInspect(){
+ $('inspectMorePanel').hidePopover();
  $('siteInfo').hidePopover?.();
  $('inspect').classList.remove('building');
  cancelDemolition();selected=null;$('inspect').style.display='none';
@@ -67,6 +68,7 @@ $('demolish').onclick=()=>{
 };
 function inspect(b){
  $('inspect').classList.add('building');
+ $('inspectMorePanel').hidePopover();
  $('siteInfo').hidePopover?.();
  if(typeof pagePanel!=='undefined'&&pagePanel.classList.contains('open'))closePage();
  cancelDemolition();
@@ -105,6 +107,13 @@ function setForestMode(b,index){
 }
 for(let i=0;i<3;i++)$('forest'+i).onclick=()=>setForestMode(selected,i);
 $('closeInspect').onclick=closeInspect;
+for(const [mobile,original] of [['mobileInspectRotate','rotateInspect'],['mobileInspectRemove','openRemoval']]){
+ $(mobile).onclick=()=>{
+  $('inspectMorePanel').hidePopover();
+  const button=$(original);
+  if(!button.hidden&&!button.disabled)button.click();
+ };
+}
 $('rotateInspect').onclick=()=>{
  if(!selected||demolitionTarget)return;
  const b=selected,newRot=(b.rot+1)%4,cells=footprintCells(b.type,b.x,b.z,newRot);

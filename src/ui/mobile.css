@@ -55,6 +55,40 @@
  #pageContent .listCard>div{overflow-wrap:anywhere}
  .pageSub,.listCard small,#inspectText{font-size:13px}
  #inspect{max-height:min(52dvh,var(--hud-limit))}
+ #inspect.building{padding:8px 10px}
+ #inspect header>svg{width:24px;height:24px;flex:none}
+ #inspect #inspectTitle{font-size:16px;letter-spacing:0;min-width:0;overflow-wrap:anywhere}
+ #inspect #inspectMore{margin-left:auto;background:transparent;font-size:20px;padding:0}
+ #inspect #inspectMore:not([hidden])+#closeInspect{margin-left:0}
+ #inspect:not(.building) #inspectMore,#inspect #openRemoval,#inspect #rotateInspect{display:none}
+ #inspect:has(#openRemoval[hidden]) #mobileInspectRemove,
+ #inspect:has(#rotateInspect[hidden]) #mobileInspectRotate,
+ #inspect:has(#openRemoval[hidden]):has(#rotateInspect[hidden]) #inspectMore{display:none}
+ #inspectMorePanel:popover-open{
+  display:grid;gap:6px;margin:auto;padding:8px;width:min(240px,78vw);
+  background:#19332d;color:#f3ead4;border:1px solid var(--edge);border-radius:12px;box-shadow:var(--shadow);
+ }
+ #mobileInspectRemove{color:var(--bad)}
+ #inspectMeta{margin:0 0 4px}
+ #inspect .siteIcons{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:4px}
+ #inspect .siteIcons button:not([hidden]){
+  display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;
+  gap:2px 5px;font-size:13px;padding:3px 2px;
+ }
+ #inspect .siteIcons button>span{display:none}
+ #inspect .siteIcons small{font-size:12px}
+ #inspect .siteIcons em{font-size:11px}
+ #inspect .siteIcons button:not(:has(em))::after{font-size:11px;color:var(--muted)}
+ #siteData:not(:has(em))::after{content:'详情'}
+ #sitePriority:not(:has(em))::after{content:'优先级'}
+ #siteToggle:not(:has(em))::after{content:'开关'}
+ #openStaff:not(:has(em))::after{content:'在岗'}
+ #inspect #openStaff{grid-column:1/-1;grid-row:1;background:#314943}
+ #inspect #openStaff:not([hidden])>span{display:inline}
+ #inspect.building #inspectActions{display:none}
+ #forestTitle{margin-top:6px}
+ #forestControls{margin-top:4px}
+ #forestHelp{margin-top:3px}
  #inspectActions:has(#rotateInspect:disabled){display:none}
  .inspectrow button{padding:6px}
  #demolish{background:#482e2a;border-color:#804c42}
