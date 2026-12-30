@@ -24,7 +24,7 @@ const treeInst=new THREE.InstancedMesh(treeGeo,mats.leaf,treePositions.length);c
 // Scatter a few stones and tufts as cheap instances.
 // Small, scattered surface stones: they read as ordinary ground clutter, not giant mineable boulders.
 // Rock tiles remain a finite, non-regenerating obstacle/resource record in the simulation.
-const stoneYield={clear:1,quarry:5};
+const SURFACE_STONE=5;
 // One cluster per resource tile. Keep every mesh inside its cell, even during excavation.
 const stoneLayout=[[0,0,1.32],[-.23,-.19,.86],[.22,-.2,.73],[-.19,.22,.65],[.23,.18,.9]];
 const boulderGeo=new THREE.DodecahedronGeometry(.15,0),boulderCells=grid.filter(t=>t.type==='rock'),boulderInst=new THREE.InstancedMesh(boulderGeo,mats.stone,boulderCells.length*stoneLayout.length);

@@ -68,7 +68,7 @@ globalThis.__sim = { pave,roadLand,reservedWood,plantRectangle,plotRectangle,see
   set routeSeed(v){seed=v},
   get resources(){return resources}, set resources(v){resources=v},
   get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
-  get removedForest(){return removedForest}, get clearedRock(){return clearedRock}, get excavations(){return excavations},
+  get removedForest(){return removedForest}, stoneSeconds,pitStock,get clearedRock(){return clearedRock}, get excavations(){return excavations},
   get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v}, set seasonTime(v){seasonTime=v},
   get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},
@@ -364,6 +364,38 @@ const sim0 = boot(); simCount++;
 
 {
  const sim=boot();
+ sim.resources.tools=0;
+ check('Hand mining takes 24 seconds',sim.stoneSeconds()===24);
+ sim.resources.tools=20;
+ check('Equipped mining takes 12 seconds',sim.stoneSeconds()===12);
+ const [x,z]=firstSpot(sim,'stonePit');
+ const cells=sim.footprintCells('stonePit',x,z,0);
+ for(const b of sim.buildings)b.active=false;
+ sim.placeBuilding('stonePit',x,z,0,true);
+ const pit=sim.buildings.at(-1);
+ sim.fast(90);
+ const left=sim.pitStock(cells);
+ check('Pit depletes only on real output',left<60&&60-left===sim.deliveries.stone+sim.groundLots.filter(l=>l.source==='stonePit').reduce((n,l)=>n+l.amount,0),{left,stone:sim.deliveries.stone});
+ sim.save();
+ const restored=boot();restored.savedRaw=sim.savedRaw;restored.load();
+ check('Underground stock survives reload',restored.pitStock(restored.footprintCells('stonePit',x,z,0))===left);
+ for(const t of cells)sim.resources.pitLeft[sim.grid.indexOf(t)]=0;
+ check('Exhausted pit stops hiring',!sim.p2.jobs.stonePit.canAssign(pit));
+ sim.inspect(pit);sim.demolish();
+ check('Rebuild cannot reset depleted cells',!sim.buildings.includes(pit)&&!sim.canPlace('stonePit',x,z,0));
+}
+{
+ for(const tools of [0,20]){
+  const s=boot();
+  s.resources.tools=tools;
+  for(const b of s.buildings)b.active=false;
+  const t=s.grid.find(t=>t.type==='rock'&&!t.build&&Math.hypot(t.wx,t.wz)<7);
+  const q={t,key:s.grid.indexOf(t),progress:0,workTime:0};
+  s.excavations.push(q);
+  s.fast(75);
+  check('Surface mining fixed yield and work time, tools='+tools,t.type==='grass'&&s.deliveries.stone===5&&Math.abs(q.workTime-(tools?12:24))<.1,{time:q.workTime,stone:s.deliveries.stone});
+ }
+ const sim=boot();
  const t=sim.grid.find(t=>t.type==='rock'&&!t.build&&Math.hypot(t.wx,t.wz)<7);
  const a={x:t.wx+.5,z:t.wz+.5};
  const q={t};
@@ -375,7 +407,7 @@ const sim0 = boot(); simCount++;
  sim.fast(6);
  check('No cultivation before stone clearance',t.type==='rock'&&b.progress<1&&!b.region&&!b.sown?.[0]);
  sim.fast(70);
- check('Cleared plot joins farmland and yields stone once',t.type==='grass'&&b.progress===1&&b.region.includes(b)&&b.clearedStone===1);
+ check('Cleared plot joins farmland and yields stone once',t.type==='grass'&&b.progress===1&&b.region.includes(b)&&b.clearedStone===5);
 }
 
 {
@@ -861,7 +893,7 @@ const sim0 = boot(); simCount++;
     aligned &&= sim.workTool(v)==='pick' && Math.abs(Math.hypot(v.x-o.t.wx,v.z-o.t.wz)-1)<.006;
   }
   check('T3 rock crew uses a pick from the adjacent tile and finishes construction',
-    strikes>0 && aligned && site.progress===1 && site.clearedStone===site.obstacles.filter(o=>o.kind==='rock').length);
+    strikes>0 && aligned && site.progress===1 && site.clearedStone===5*site.obstacles.filter(o=>o.kind==='rock').length);
 }
 
 {

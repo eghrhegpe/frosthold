@@ -45,6 +45,7 @@ function fieldHaulStatus(plots){
 }
 function leaveLot(v){
  if(!v.lot)return;
+ delete v.blockedHaulSince;
  delete v.lot.worker;
  delete v.lot.store;
  delete v.lot.reserved;

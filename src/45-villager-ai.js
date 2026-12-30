@@ -174,9 +174,18 @@ function rerouteTrip(v){
   case 'toRock':ap=rockApproach(b,v);break;
   case 'toWork':ap=b.type==='lumber'?lumberApproach(b,v):buildingApproach(b,v);break;
  }
- if(ap)sendVillager(v,ap.x,ap.z,v.state,b,ap.path);
+ if(ap){delete v.blockedHaulSince;sendVillager(v,ap.x,ap.z,v.state,b,ap.path)}
  else if(v.state==='return'||v.state==='toSite'){
-  // Retain loaded goods and any materialsInTransit reservation until delivery.
+  // A long closure must not tie up the same hauler indefinitely. The lot
+  // remains the sole owner of the cargo. Never release construction supplies.
+  if(v.state==='return'&&v.lot){
+   v.blockedHaulSince??=gameTime;
+   if(gameTime-v.blockedHaulSince>=20){
+    Object.assign(v.lot,{x:v.x,z:v.z,since:gameTime});
+    v.carry=null;v.carryAmount=v.carryLeather=0;v.cargo.visible=false;
+    releaseVillager(v,1);clearDropFootprint(true);return;
+   }
+  }
   v.path=[];v.routeRetryAt=gameTime+1;
  }else releaseVillager(v,1);
 }
@@ -398,9 +407,9 @@ function stepVillagers(dt){
    const b=v.job,o=b.obstacles[b.obstacleIndex];
    const target=o&&clearingTarget(o);
    if(!o||Math.hypot(target.x-v.x,target.z-v.z)>(o.kind==='tree'?.54:1.01))nextSiteTrip(v,b);
-   else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?8:3.2));b.clearProgress=o.progress;
+   else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?stoneSeconds():3.2));b.clearProgress=o.progress;
     if(o.kind==='rock'){const t=o.t;if(t&&t.type==='rock')setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
-    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&removeBoulder(o.t)){b.clearedStone=(b.clearedStone||0)+stoneYield.clear;dropGoods(v,b,'stone',stoneYield.clear,0,true);gain='石料 ×'+stoneYield.clear}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);if(b.obstacleIndex>=b.obstacles.length){b.stage='materials';message('工地障碍已清理，开始准备材料配送。')}
+    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&removeBoulder(o.t)){p2.afterCycle(v,b,20);b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);if(b.obstacleIndex>=b.obstacles.length){b.stage='materials';message('工地障碍已清理，开始准备材料配送。')}
      nextSiteTrip(v,b);
     }
    }
@@ -419,12 +428,12 @@ function stepVillagers(dt){
   else if(v.state==='workingRock'&&v.job){
    const q=v.job;
    if(q.t.type!=='rock'){releaseVillager(v)}
-   else{q.workTime=(q.workTime||0)+dt;q.progress=Math.min(1,q.workTime/12);setBoulderProgress(q.t,q.progress);
-    if(q.progress>=1){q.worker=null;removeBoulder(q.t)/* also splices q from excavations */;dropGoods(v,null,'stone',q.stone||stoneYield.quarry);message('岩石已凿开，石料待运。');refreshHUD()}}
+   else{q.workTime=(q.workTime||0)+dt;q.progress=Math.min(1,(q.progress||0)+dt/stoneSeconds());setBoulderProgress(q.t,q.progress);
+    if(q.progress>=1){q.worker=null;p2.afterCycle(v,null,20);removeBoulder(q.t)/* also splices q from excavations */;dropGoods(v,null,'stone',SURFACE_STONE);message('岩石已凿开，石料待运。');refreshHUD()}}
   }
   else if(v.state==='working'&&v.job){
    if((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job)){releaseVillager(v);continue}
-   v.wait+=dt;
+   v.wait+=v.job.type==='stonePit'?dt*6/stoneSeconds():dt;
    const interval=v.job.type==='mill'?5:v.job.type==='hall'?12:p2.workInterval(v)*(v.job.type==='plot' ? .25 : 1);
    if(isField(v.job)){
     if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}
@@ -454,7 +463,7 @@ function stepVillagers(dt){
      if(lessonForage(v,b))p2.afterCycle(v,b);
     }
     else if(lesson&&!lessonJobOpen(b,v))releaseVillager(v);
-    else if(rule){if(rule.work(v,b))p2.afterCycle(v,b)}
+    else if(rule){if(rule.work(v,b))p2.afterCycle(v,b,b.type==='stonePit'?4:1)}
     else if(b.type==='woodcutter'){
      if(woodPolicy.spend(2)){
       dropGoods(v,b,'firewood',+(4*p2.yieldMult(v,b)).toFixed(2));

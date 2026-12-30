@@ -22,6 +22,7 @@ const hudPaths={
  woodcutter:'M3 18l18 3m0-3L3 21M11 2c1 4-4 5-4 9a5 5 0 1 0 10 0l-2-4-1 3z',
  gather:'M3 10h18l-2 10H5zM6 10l4-7m8 7-4-7M9 14v3m6-3v3',
  watch:'M3 8l9-6 9 6zM6 8v5h12V8M8 13l-2 8m10-8 2 8M8 14l9 7m-10 0 9-7',
+ stonePit:'M2 5h20v14H2zM2 9h5v4h5v3h10M17 5v5h5',
  mine:'m3 19 12-12 2 2L5 21zM4 4q6 0 11 6t5 10q2-9-5-14Q9 2 4 4z',
  blacksmith:'M3 19h18m-14 0 2-6h7l2 6M3 7h12V4h6v6l-5 3H9zM9 7V4H4v3',
  hunter:'M5 4q15-1 15 15L5 4zM3 21 20 4m-5 0h5v5M4 17l3 3',
@@ -44,7 +45,7 @@ const mobileToolPages = {
  build: {title:'建造',items:()=>p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild, details:'生产管理', action:'选址'},
  land: {items:()=>[
   ['road','铺设道路','每格 2 木材','点起点和终点，自动绕障。已有道路免费沿用，通行提速 35%。'],
-  ['quarry','开凿岩石','产出 5 石料','选择岩石露头，由空闲居民前往开凿。'],
+  ['quarry','开凿岩石','产出 5 石料','每格 5 石，清障同量。工具齐备 12 秒，徒手 24 秒。'],
   ['clearing','自动清障','','工地上的树木和碎石由建筑工自动清理，不用手动操作。'],
  ], title:'规划', details:'开发详情', action:'选地'},
 };

@@ -63,7 +63,7 @@ function pave(path){
 // Reuse the same overlay for sites, paths, fields and demolition. Draw above trees.
 let tilesOverlay,handlesOverlay;
 function stoneQuote(count){
- return count?' · 金色岩格 '+count+' · 自动清障 +'+count*stoneYield.clear+' 石料，先采石可得 '+count*stoneYield.quarry+' 石料':'';
+ return count?' · 金色岩格 '+count+' · 自动清障 +'+count*SURFACE_STONE+' 石料 · 每格 '+stoneSeconds()+' 秒':'';
 }
 const planRock=0xffba36,planGood=0x54eb91,planBad=0xff5656;
 function planLayer(geometry,count,opacity,order){
@@ -144,7 +144,11 @@ function updatePreview({x,z},why){
   if(o.isLineSegments)o.material.color.set(why?0xffbca8:0xe0ffbd);
   else if(o.isMesh&&o.userData.baseColor)o.material.color.copy(o.userData.baseColor).lerp(tint,why ? .45 : .08);
  });
- showCells(footprintCells(mode,x,z,rotation),t=>why?planBad:t.type==='rock'?planRock:planGood);
+ const cells=footprintCells(mode,x,z,rotation);
+ if(mode==='mine'){
+  const sites=grid.filter(t=>ironSite(t)&&!cells.includes(t));
+  showCells([...cells,...sites],t=>cells.includes(t)?(why?planBad:planGood):planRock);
+ }else showCells(cells,t=>why?planBad:t.type==='rock'?planRock:planGood);
 }
 function planCorners({start:a,end:b}){
  if(samePoint(a,b))return [a];
@@ -182,7 +186,8 @@ function describePlan(plan,touch){
   const cost=buildingDefs[mode]?.cost;
   const quote=touch&&cost?[(cost.wood||0)+' 木材',cost.stone&&cost.stone+' 石料'].filter(Boolean).join(' + '):'';
   text=first30&&mode==='mill'?lessonRoutePreview(end,why):
-   why||name+(preview?' · '+rotation*90+'°':'')+(quote?' · '+quote:'')+(touch?(preview?' · 拖动微调':' · 产出 5 石料'):mode==='quarry'?' · 开凿 12 秒 · +5 石料':' · 点击放置');
+   why||name+(preview?' · '+rotation*90+'°':'')+(quote?' · '+quote:'')+(touch?(preview?' · 拖动微调':' · '+stoneSeconds()+' 秒 · +5 石料'):mode==='quarry'?' · 开凿 '+stoneSeconds()+' 秒 · +5 石料':' · 点击放置');
+  if(!why&&mode==='stonePit')text+=' · 地下剩余 '+pitStock(footprintCells(mode,end.x,end.z,rotation))+' 石料';
   if(!why&&preview)text+=stoneQuote(footprintCells(mode,end.x,end.z,rotation).filter(t=>t.type==='rock').length);
  }
  plan.issue=why;plan.text=text;
@@ -196,7 +201,7 @@ function applyPlan({start,end,path}){
   const why=siteIssue(end);
   if(why){message(why);return false}
   const t=planCell(end);
-  excavations.push({key:t.z*SIZE+t.x,t,progress:0,workTime:0,worker:null,stone:stoneYield.quarry});
+  excavations.push({key:t.z*SIZE+t.x,t,progress:0,workTime:0,worker:null,stone:SURFACE_STONE});
   message('已安排开凿，完工后运回 5 石料。');refreshHUD();return true;
  }
  return placeBuilding(mode,end.x,end.z,rotation);

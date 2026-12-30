@@ -38,7 +38,7 @@ function workTool(v){
  if(v.state!=='working')return null;
  switch(v.job.type){
   case 'plot':case 'farm':return 'hoe';
-  case 'mine':return 'pick';
+  case 'stonePit':case 'mine':return 'pick';
   case 'lumber':return 'axe';
   case 'blacksmith':return 'hammer';
   default:return null;

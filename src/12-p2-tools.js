@@ -4,7 +4,7 @@
 //   resources.tools      初始 20，范围 0..p2ToolCap()（下限 30，随需工具岗位数增长）
 //   resources.toolWear   内部损耗计数 0..39，每 40 个生产周期扣 1 件工具
 //   deliveries.ore / deliveries.tools  初始 0，只增不减
-// 矿场：贴岩石露头（圆心半径 2.0 内至少 1 块 rock）才能建；岗位与开工时也要求岩石仍在，否则退岗提示。
+// 矿场：贴岩石露头（圆心半径 2.0 内至少 1 块原岩格）才能建；岗位与开工时也检查原岩格，否则退岗提示。
 // 铁匠铺：6 s 周期消耗 2 ore + 1 wood 产出 1 tool（库存上限为 max(30, 需工具岗位数)），条件不足原地等下一 tick，不吃工具折扣。
 // 工具倍率（2026-12-29 P1 修订）：按工具对生产岗位的覆盖率连续计算
 //   η = 0.65 + 0.35 × min(1, tools / 需工具岗位数)（只乘产出，不减免输入）；
@@ -26,11 +26,12 @@ deliveries.ore=0;
 deliveries.tools=0;
 
 Object.assign(buildingDefs,{
-  mine:{label:'矿场',cost:{wood:20,stone:10},w:2,d:2,desc:'靠近岩石露头开采铁矿石',jobs:1},
-  blacksmith:{label:'铁匠铺',cost:{wood:25,stone:10},w:2,d:2,desc:'把铁矿石与木材锻造成工具',jobs:1},
+  mine:{label:'矿场',cost:{wood:20,stone:10},w:2,d:2,desc:'靠近金色岩格采铁，清障后仍可采铁',jobs:1},
+  blacksmith:{label:'铁匠铺',cost:{wood:25,stone:10},w:2,d:2,desc:'铁矿石与木材锻造工具，配齐后采石工时减半',jobs:1},
 });
 
-function p2MineHasRock(x,z){return grid.some(t=>t&&t.type==='rock'&&Math.hypot(t.wx-x,t.wz-z)<=P2_MINE_ROCK_RADIUS)}
+function ironSite(t){return t&&(t.type==='rock'||clearedRock.has(t.z*SIZE+t.x))}
+function p2MineHasRock(x,z){return grid.some(t=>ironSite(t)&&Math.hypot(t.wx-x,t.wz-z)<=P2_MINE_ROCK_RADIUS)}
 p2.placeRules.mine=(x,z,rot,cells)=>p2MineHasRock(x,z);
 
 // 需工具的岗位格数：已完工且未关闭的生产建筑。
@@ -95,7 +96,7 @@ p2.meshes.blacksmith=(g,{box,roofMesh,wood,roof,mats})=>{
 p2.jobs.mine={
   canAssign(b,v){return p2MineHasRock(b.x,b.z)},
   work(v,b){
-    if(!p2MineHasRock(b.x,b.z)){releaseVillager(v);message('矿场附近的岩石露头已采尽，请保留岩石或另建矿场。');return false}
+    if(!p2MineHasRock(b.x,b.z)){releaseVillager(v);message('矿场附近的岩石露头已采尽，请靠近原岩格建造。');return false}
     dropGoods(v,b,'ore',+(1*p2.yieldMult(v,b)).toFixed(2));
     return true;
   },
@@ -122,12 +123,12 @@ p2.yieldMult=function(v,b){
   if(typeof frostYieldFactor==='function')mult*=frostYieldFactor(v,b);
   return mult;
 };
-p2.afterCycle=(v,b)=>{
+p2.afterCycle=(v,b,wear=1)=>{
   if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
   if(resources.tools>0){
-    resources.toolWear=(resources.toolWear||0)+1;
+    resources.toolWear=(resources.toolWear||0)+wear;
     if(resources.toolWear>=P2_TOOL_WEAR_LIMIT){
-      resources.toolWear=0;
+      resources.toolWear-=P2_TOOL_WEAR_LIMIT;
       resources.tools=Math.max(0,resources.tools-1);
     }
   }
@@ -136,10 +137,10 @@ p2.afterCycle=(v,b)=>{
 // ── UI 注册 ─────────────────────────────────────────────────────────────────────────
 p2.addBuildButton('mine','⛏ 矿场 · 20木10石');
 p2.addBuildButton('blacksmith','🔨 铁匠铺 · 25木10石');
-p2.pages.newBuild.push(['mine','矿场','20 木材 + 10 石料','靠近岩石露头开采铁矿石']);
-p2.pages.newBuild.push(['blacksmith','铁匠铺','25 木材 + 10 石料','把铁矿石与木材锻造成工具']);
+p2.pages.newBuild.push(['mine','矿场','20 木材 + 10 石料','靠近金色岩格采铁，清障后仍可采铁']);
+p2.pages.newBuild.push(['blacksmith','铁匠铺','25 木材 + 10 石料','铁矿石与木材锻造工具，配齐后采石工时减半']);
 p2.pages.productionTypes.push('mine','blacksmith');
-p2.pages.productionDesc.mine='靠近岩石露头开采铁矿石：每 6 秒产出 1 铁矿石并运回堆场（岩石被采尽后停工）';
+p2.pages.productionDesc.mine='靠近金色岩格采铁，清障后仍可采铁：每 6 秒产出 1 铁矿石并运回堆场（清过的岩格仍可采铁）';
 p2.pages.productionDesc.blacksmith='每 6 秒消耗 2 铁矿石 + 1 木材锻造 1 工具并运回堆场（工具上限 30，不受无工具减产影响）';
 p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(resources.ore||0)} / 工具 ${Math.floor(resources.tools||0)}/${p2ToolCap()}`);
 
