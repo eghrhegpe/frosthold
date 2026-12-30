@@ -66,6 +66,11 @@ with sync_playwright() as pw:
         p.reload()
         # W0：作物显示/露天堆场点阵从建造页移到总览，overview 快捷盘为 10 项。
         assert p.locator('[data-quick-page="overview"] [data-quick]').count()==10
+        assert p.locator('.settlementQuickGroup h3').all_text_contents()==['概况','地图显示','更多详情']
+        for key,label in [('health','健康'),('mood','幸福'),('completed','已完工'),('construction','施工中'),('crops','作物显示'),('grid','堆场点阵')]:
+            assert p.locator(f'[data-quick="{key}"] span').inner_text()==label
+        assert not p.locator('.settlementLinks [data-quick="population"] small').is_visible()
+        assert p.locator('#pageTitle svg path').get_attribute('d')==p.locator('#navPages [data-page="overview"] svg path').get_attribute('d')
         p.click('[data-quick="completed"]')
         assert p.locator('#quickInfo [data-inspect]').count()>0
         p.keyboard.press('Escape')

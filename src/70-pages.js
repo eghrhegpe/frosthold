@@ -84,7 +84,6 @@ function markNav(page){
 function renderPage(){
  const panel=$('pagePanel'),content=$('pageContent'),more=$('toolMore');
  const tools=mobileToolPages[activePage];
- const section=activePage==='overview'?'economy':activePage;
  const help=$('pageHelp'),topic=$('pageTopic');
  const showHelp=activePage==='people';
  topic.hidden=!showHelp;
@@ -98,7 +97,7 @@ function renderPage(){
  more.hidden=!tools;
  if(tools)more.textContent=mobileToolDetails?'‹ 返回'+tools.title:tools.details+' ›';
  const title=tools?(mobileToolDetails?tools.details:tools.title):pageNames[activePage];
- $('pageTitle').innerHTML=hudIcon(section==='lesson'?'watch':section)+title;
+ $('pageTitle').innerHTML=hudIcon(activePage==='lesson'?'watch':activePage)+title;
  if(isToolPicker()){
   panel.classList.add('open');
   quickPanel(content,activePage);
