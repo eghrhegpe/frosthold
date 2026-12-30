@@ -69,7 +69,7 @@ p2.marketNutritionExtra=marketNutritionExtra;
 // 中声明；本文件只放覆盖/容量逻辑、体块与 p2 接线，避免两处成本漂移。
 
 // ── 简易体块（不依赖额外材质；失败也不影响放置，makeBuilding 有通用兜底） ──
-p2.meshes.barn=(g,{box,roofMesh,wood,roof,mats})=>{
+p2.meshes.barn=(g,{box,gable,roofPart,wood,mats})=>{
   box(2.7,.14,2.5,mats.soil,0,.07,0);
   box(2.5,.2,2.3,mats.stone,0,.17,0);
   /* 木仓身 + 正面竖向板条 */
@@ -80,7 +80,11 @@ p2.meshes.barn=(g,{box,roofMesh,wood,roof,mats})=>{
   box(.06,.95,.1,mats.gold,0,.68,1.13);
   box(1.26,.1,.12,mats.gold,0,1.2,1.12);
   /* 高陡大屋顶，与民居/粮仓区别开 */
-  roofMesh(2.85,1.5,2.55,roof,0,2.18,0);
+  gable(2.3,2.1,1.43,1.62,.24);
+  roofPart(box(.85,.78,.08,mats.dark,0,1.94,1.08));
+  for(const x of[-.18,.18])roofPart(box(.32,.64,.06,wood,x,1.94,1.14));
+  roofPart(box(.12,.13,.76,mats.dark,0,2.43,1.09));
+  box(1.28,.16,.4,wood,0,.16,1.31);
   /* 门外草垛、粮袋与三桩栅栏 */
   box(.58,.34,.45,mats.pileFood,1.02,.18,1.26);
   box(.5,.28,.4,mats.cropRow,1.02,.54,1.26);

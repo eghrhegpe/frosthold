@@ -18,7 +18,29 @@ function coneGeo(r,h){const k=r+'|'+h;let g=_coneGeoCache.get(k);if(!g){g=new TH
 function addRoadMesh(t){const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);return m}
 const _plainConeCache=new Map();function plainConeGeo(r,h){const k='p'+r+'|'+h;let g=_plainConeCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);_plainConeCache.set(k,g)}return g}
 function makeBuilding(type,x,z,rot=0,progress=1){const def=buildingDefs[type],g=new THREE.Group(),[ox,oz]=meshOffset(type,rot);g.position.set(x+ox,heightAt(x+ox,z+oz),z+oz);g.rotation.y=rot*Math.PI/2;g.userData={type,x,z,rot,progress,ox,oz};const wood=mats.wood,roof=type==='hall'?mats.roofBlue:mats.roof;function box(w,h,d,mat,px,py,pz){let m=new THREE.Mesh(boxGeo(w,h,d),mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}function roofMesh(w,h,d,mat,px,py,pz){let geo=coneGeo(Math.max(w,d)*.76,h);let m=new THREE.Mesh(geo,mat);m.scale.z=d/w;m.position.set(px,py,pz);m.castShadow=true;m.userData.stage='roof';g.add(m)}
-if(p2.meshes[type]){p2.meshes[type](g,{box,roofMesh,wood,roof,mats})}
+function roofPart(m){m.userData.stage='roof';return m}
+// 双坡顶：山墙与墙身齐平，坡面沿同一斜率伸出挑檐。
+function gable(w,d,y,rise,overhang){
+ const key=`gable:${w}:${d}:${rise}`;
+ let geo=_boxGeoCache.get(key);
+ if(!geo){
+  const shape=new THREE.Shape();
+  shape.moveTo(-w/2,0);shape.lineTo(w/2,0);shape.lineTo(0,rise);shape.closePath();
+  geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false});
+  _boxGeoCache.set(key,geo);
+ }
+ const wall=roofPart(new THREE.Mesh(geo,wood));
+ wall.position.set(0,y,-d/2);wall.castShadow=wall.receiveShadow=true;g.add(wall);
+ const run=w/2+overhang,drop=rise*run/(w/2),depth=d+2*overhang;
+ for(const side of[-1,1]){
+  const slope=roofPart(box(Math.hypot(run,drop),.12,depth,roof,side*run/2,y+rise-drop/2+.055,0));
+  slope.rotation.z=-side*Math.atan2(drop,run);
+  roofPart(box(.09,.12,depth,mats.dark,side*(run-.04),y+rise-drop,0));
+ }
+ roofPart(box(.16,.14,depth+.04,mats.dark,0,y+rise+.1,0));
+ roofPart(box(w+.04,.11,d+.05,mats.dark,0,y,0));
+}
+if(p2.meshes[type]){p2.meshes[type](g,{box,roofMesh,gable,roofPart,wood,roof,mats})}
 else if(type==='farm'||type==='plot')makeBeds(g,box,type==='plot');
 else if(type==='mill'){
  box(1.5,1.15,1.65,wood,-.14,.65,0);
@@ -57,9 +79,10 @@ else if(type==='granary'){
  }
  /* 金色箍带 + 大坡顶 + 屋脊通风楼 */
  box(1.74,.12,1.74,mats.gold,0,1.46,0);
- roofMesh(1.9,.8,1.9,roof,0,1.96,0);
- const gv1=box(.34,.28,.34,mats.wood,0,2.38,0);gv1.userData.stage='roof';
- const gv2=box(.42,.08,.42,mats.dark,0,2.58,0);gv2.userData.stage='roof';
+ gable(1.6,1.6,1.54,1.08,.15);
+ roofPart(box(.54,.54,.54,wood,0,2.65,0));
+ for(const y of[2.78,2.88])roofPart(box(.56,.055,.56,mats.dark,0,y,0));
+ roofMesh(.65,.32,.65,roof,0,3.08,0);
  /* 侧面真梯子 */
  for(const lz of[-.14,.24])box(.05,1.45,.05,mats.wood,-.84,.74,lz);
  for(let i=0;i<5;i++)box(.04,.05,.42,mats.wood,-.86,.3+i*.24,.05);
@@ -149,14 +172,27 @@ else if(type==='hall'){/* 主据点：石台基 + 双层楼身 + 脊上金旗，
  box(2.5,1.06,2.3,wood,0,.69,0);box(2.62,.13,2.42,mats.gold,0,1.16,0);
  box(.78,.92,.1,mats.dark,0,.62,1.16);box(.08,.92,.12,mats.gold,0,.62,1.17);box(.95,.13,.16,mats.gold,0,1.24,1.17);
  for(const sx of[-.75,.75])box(.26,.24,.05,mats.gold,sx,.66,1.16);
- box(1.62,.78,1.5,wood,0,1.61,0);
- for(const sx of[-.45,.45])box(.24,.22,.05,mats.gold,sx,1.82,.76);
- roofMesh(1.95,.9,1.8,roof,0,2.45,0);
- box(.32,1.15,.32,mats.stone,-.5,2.5,-.3);
- const hp=box(.06,.95,.06,mats.dark,0,3.15,0);hp.userData.stage='roof';const hf=box(.46,.28,.05,mats.gold,.26,3.4,0);hf.userData.stage='roof';
+ box(2.5,.72,2.3,wood,0,1.58,0);
+ for(const x of[-1.2,1.2])for(const z of[-1.1,1.1])box(.14,1.78,.14,mats.dark,x,1.05,z);
+ for(const x of[-.75,0,.75])box(.28,.31,.07,mats.gold,x,1.58,1.16);
+ gable(2.5,2.3,1.94,1.12,.18);
+ roofPart(box(.32,.99,.32,mats.stone,-.5,2.64,-.3));
+ // 镂空钟楼，金钟悬在四柱之间。
+ roofPart(box(.82,.58,.82,wood,0,2.98,0));
+ roofPart(box(.94,.1,.94,mats.dark,0,3.29,0));
+ for(const x of[-.34,.34])for(const z of[-.34,.34])roofPart(box(.1,.68,.1,mats.dark,x,3.65,z));
+ roofPart(box(.29,.37,.29,mats.gold,0,3.79,0));
+ roofPart(box(.44,.1,.44,mats.gold,0,3.58,0));
+ roofMesh(1.04,.64,1.04,roof,0,4.28,0);
+ roofPart(box(.06,.8,.06,mats.dark,0,4.8,0));
+ roofPart(box(.56,.31,.05,mats.gold,.3,5,0));
  for(const sx of[-1.3,1.3]){box(.15,.66,.15,mats.stone,sx,.49,1.28);box(.19,.1,.19,mats.gold,sx,.85,1.28)}
 }
-else {let w=1.75,d=1.7,h=1.55;const baseY=.16;box(w+.12,baseY,d+.12,mats.stone,0,baseY/2,0);box(w,h,d,wood,0,baseY+h/2,0);box(w+.17,.16,d+.17,mats.gold,0,baseY+h*.78,0);roofMesh(w+.32,1.3,d+.32,roof,0,baseY+h+1.3/2-.08,0);
+else {let w=1.75,d=1.7,h=1.55;const baseY=.16;box(w+.12,baseY,d+.12,mats.stone,0,baseY/2,0);box(w,h,d,wood,0,baseY+h/2,0);
+ gable(w,d,baseY+h,1.26,.12);
+ roofPart(box(.46,.48,.08,mats.dark,0,2.11,.87));
+ roofPart(box(.3,.32,.06,mats.gold,0,2.11,.92));
+ roofPart(box(.05,.34,.05,mats.dark,0,2.11,.96));
  /* 民居：加高到接近两层的小屋（石基 + 高墙 + 陡顶 + 高烟囱），深色角柱、门侧露梁（半木墙）、亮窗、石门阶与水桶 */
  box(.5,.98,.12,mats.dark,0,baseY+.49,d/2+.015);box(.62,.1,.14,mats.gold,0,baseY+1.03,d/2+.015);
  for(const sx of[-.82,.82])for(const sz of[-.78,.78])box(.12,h,.12,mats.dark,sx,baseY+h/2,sz);
