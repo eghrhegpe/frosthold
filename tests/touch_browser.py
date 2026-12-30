@@ -196,9 +196,13 @@ def gestures(s):
     assert plan() == [1, -4, 1, -4] and s.read('f.buildings.length') == 11
     assert s.read('f.camera.position.distanceTo(f.controls.target)') < 30
     s.tap('#turnMap')
-    assert abs(offset()[0]) > 1
+    turned = offset()
+    assert abs(turned[0]) > 1 and abs(abs(turned[0]) - abs(turned[2])) < 0.01, turned
+    s.tap('#turnMap')
+    squared = offset()
+    assert abs(squared[0]) < 0.01 and squared[2] < 0, squared
     s.tap('#resetMap')
-    assert position() == [0, 0, 0] and offset() == [17, 20, 23]
+    assert position() == [0, 0, 0] and offset() == [0, 20, 29]
     assert plan() == [1, -4, 1, -4]
     s.tap('#navPages [data-page="people"]')
     assert not s.page.locator('#mobilePlacement').is_visible()

@@ -50,12 +50,16 @@ function cameraGesture(before,after){
  const now=flatPoint(centre(after));
  if(anchor&&now)viewAt(controls.target.x+anchor.x-now.x,controls.target.z+anchor.z-now.z);
 }
-$('turnMap').onclick=()=>{
- const offset=camera.position.sub(controls.target);
- offset.applyAxisAngle(camera.up,Math.PI/4).add(controls.target);
+const TURN_STEP=Math.PI/4;
+function turnMap(){
+ const dx=camera.position.x-controls.target.x,dz=camera.position.z-controls.target.z;
+ const r=Math.hypot(dx,dz),a=(Math.floor(Math.atan2(dx,dz)/TURN_STEP+1e-6)+1)*TURN_STEP;
+ camera.position.x=controls.target.x+Math.sin(a)*r;
+ camera.position.z=controls.target.z+Math.cos(a)*r;
  controls.update();
-};
-$('resetMap').onclick=()=>{controls.target.set(0,0,0);camera.position.set(17,20,23);controls.update()};
+}
+$('turnMap').onclick=turnMap;
+$('resetMap').onclick=()=>{controls.target.set(0,0,0);camera.position.set(...CAMERA_HOME);controls.update()};
 // Ignore hidden construction stages and footprint lines. A line's default
 // raycast tolerance would grab touches up to a whole tile outside the model.
 function hitModel(models){
