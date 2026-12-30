@@ -1,3 +1,49 @@
+function exitPlacement(){
+ setMode('select');
+ if(activePage==='build')renderPage();
+}
+renderer.domElement.addEventListener('contextmenu',ev=>{
+ if(mode==='select')return;
+ ev.preventDefault();exitPlacement();
+});
+const rangeOverlay=new THREE.Group();
+const rangeStyle={transparent:true,depthTest:false,depthWrite:false};
+const boundary=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({...rangeStyle,color:0xffdb88}));
+const markers=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({...rangeStyle,color:0xffef99,size:6,sizeAttenuation:false}));
+rangeOverlay.add(boundary,markers);
+rangeOverlay.visible=false;
+rangeOverlay.renderOrder=20;
+scene.add(rangeOverlay);
+function showWorkRange(x,z){
+ const mine=mode==='mine',lumber=mode==='lumber';
+ const radius=mine?P2_MINE_ROCK_RADIUS:lumber?4.8:['gather','hunter'].includes(mode)?4.5:0;
+ if(!radius)return '';
+ const footprint=new Set(footprintCells(mode,x,z,rotation).filter(Boolean));
+ const points=[];
+ function add(px,pz,t){
+  if(!t||t.build||footprint.has(t))return;
+  const d=Math.hypot(px-x,pz-z);
+  if(lumber?d<radius:d<=radius)points.push(new THREE.Vector3(px,heightAt(px,pz)+.2,pz));
+ }
+ if(mine)grid.forEach(t=>{if(ironSite(t))add(t.wx,t.wz,t)});
+ else treePositions.forEach((p,i)=>{
+  if(!removedForest.has(i)&&!(lumber&&lesson&&lessonProtected(i)))add(p.x,p.z,grid[p.cell]);
+ });
+ boundary.geometry.setFromPoints(Array.from({length:96},(_,i)=>{
+  const a=i*Math.PI/48,px=x+radius*Math.cos(a),pz=z+radius*Math.sin(a);
+  return new THREE.Vector3(px,heightAt(px,pz)+.08,pz);
+ }));
+ boundary.geometry.computeBoundingSphere();
+ const geometry=markers.geometry;
+ if(!geometry.attributes.position)geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*Math.max(grid.length,treePositions.length)),3));
+ points.forEach((p,i)=>geometry.attributes.position.setXYZ(i,p.x,p.y,p.z));
+ geometry.attributes.position.needsUpdate=true;
+ geometry.setDrawRange(0,points.length);
+ markers.frustumCulled=false;
+ rangeOverlay.visible=true;
+ return `${mine?'🪨':'🌲'} ${points.length} · 半径 ${radius} 格`;
+}
+
 // Integer placement anchors follow footprintCells: an odd side centres half a cell before its anchor.
 const mobileHUD=matchMedia('(max-width: 600px), (pointer: coarse) and (max-width: 1024px)');
 const isAreaTool=()=>mode==='plot'||mode==='road';
@@ -190,6 +236,11 @@ function describePlan(plan,touch){
   if(!why&&mode==='stonePit')text+=' · 地下剩余 '+pitStock(footprintCells(mode,end.x,end.z,rotation))+' 石料';
   if(!why&&preview)text+=stoneQuote(footprintCells(mode,end.x,end.z,rotation).filter(t=>t.type==='rock').length);
  }
+ rangeOverlay.visible=false;
+ if(preview){
+  const range=showWorkRange(end.x,end.z);
+  if(range)text+=' · '+range;
+ }
  plan.issue=why;plan.text=text;
  if(touch)$('mobileConfirm').disabled=!!why;
  message(text);
@@ -210,6 +261,7 @@ function applyPlan({start,end,path}){
 let pendingPlacement=null;
 const edits=[];
 function clearPlacement(){
+ rangeOverlay.visible=false;
  pendingPlacement=null;
  edits.length=0;
  if(first30)lessonMark(null);
@@ -282,7 +334,7 @@ $('mobileConfirm').onclick=()=>{
  if(!plan||$('mobileConfirm').disabled)return;
  if(!applyPlan(plan)){refreshPlacement();return}
  const result=$('status').textContent;
- if(first30||!mobileHUD.matches)setMode('select');
+ if(first30)setMode('select');
  else clearPlacement();
  message(mode==='select'?result:result.split('。')[0]+' · 可继续选址');
 };

@@ -47,6 +47,8 @@ function cancelDemolition(){
  $('inspectActions').hidden=false;
 }
 function closeInspect(){
+ $('siteInfo').hidePopover?.();
+ $('inspect').classList.remove('building');
  cancelDemolition();selected=null;$('inspect').style.display='none';
 }
 $('keepBuilding').onclick=cancelDemolition;
@@ -59,15 +61,12 @@ $('removeBuilding').onclick=()=>{
  }
 };
 $('demolish').onclick=()=>{
- if(!selected||selected.type==='hall')return;
- if(!mobileHUD.matches)return demolishSelected();
- demolitionTarget=selected;
- $('removeLabel').textContent='拆除标红的'+buildingDefs[selected.type].label+'？此操作无法撤销。';
- $('inspectActions').hidden=true;
- $('removePrompt').hidden=false;
- showCells(footprintCells(selected.type,selected.x,selected.z,selected.rot),()=>planBad);
+ $('siteInfo').hidePopover?.();
+ return demolishSelected();
 };
 function inspect(b){
+ $('inspect').classList.add('building');
+ $('siteInfo').hidePopover?.();
  if(typeof pagePanel!=='undefined'&&pagePanel.classList.contains('open'))closePage();
  cancelDemolition();
  $('inspectManage').hidden=!p2.isProductive(b.type);
@@ -124,7 +123,7 @@ $('rotateInspect').onclick=()=>{
  message('建筑朝向已旋转。');
  if(mobileHUD.matches)$('rotateInspect').textContent='旋转 ↻ '+b.rot*90+'°';
 };
-function demolishSelected(){if(!selected||selected.type==='hall')return;const b=selected;/* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */if(b.type==='house'&&b.progress>=1&&popCap()-3<villagers.length){message('无法拆除：这栋民居里还住着居民（先建好另一栋民居腾出容量）。');return}
+function demolishSelected(){if(!selected||selected.type==='hall')return;const b=selected;/* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */if(b.type==='house'&&b.progress>=1&&b.active!==false&&popCap()-3<villagers.length){message('无法拆除：这栋民居里还住着居民（先建好另一栋民居腾出容量）。');return}
  if((b.type==='granary'||b.type==='barn')&&b.progress===1){
   // R5：barn 与粮仓同口径——有食物/原粮存量时禁止拆除，避免存量在拆除后超中央堆场上限或丢失。
   // 粮仓提示文案保持历史原文；barn 使用「仓库」。

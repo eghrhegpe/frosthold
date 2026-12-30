@@ -1,4 +1,4 @@
-function popCap(){return 5+buildings.filter(b=>b.type==='house'&&b.progress===1).length*3}
+function popCap(){return 5+buildings.filter(b=>b.type==='house'&&b.active!==false&&b.progress===1).length*3}
 // 自然增长三态阻断原因（判定顺序与 50-world-step 的复合条件一致：住房→食物→健康）。
 // 只做解释，不改变任何阈值、计时、扣粮与生成延迟。
 function growthBlockReason(){
@@ -25,6 +25,7 @@ function changeGrainStock(store,delta){
 }
 function totalGrain(){return grainStock(null)+granaries().reduce((sum,b)=>sum+grainStock(b),0)}
 function storageRoom(store,except){
+ if(store?.active===false)return 0;
  const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-grainStock(store);
  // Leave a two-batch buffer at the central depot for edible deliveries.
  const buffer=first30&&!store&&except?.kind==='rawGrain'?12:0;
@@ -140,7 +141,7 @@ function refreshInspect(b){
  $('inspectState').textContent=state;
  $('inspectState').className=site||paused||/^(等待|缺|无|附近无|暂不|岗位关闭)/.test(state)?'pending':'';
  $('inspectMeta').textContent=meta;
- $('inspectText').textContent=detail;
+ refreshSiteStaff();
  $('inspectProgress').hidden=!site;
  if(site)$('inspectFill').style.width=progress*100+'%';
  $('forestControls').style.display=!site&&b.type==='lumber'?'flex':'none';

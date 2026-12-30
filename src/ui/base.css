@@ -135,6 +135,7 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #inspect button:enabled:hover,#inspect button:focus-visible{border-color:var(--gold)}
 #inspect button:disabled{cursor:default}
 #inspect #closeInspect{margin-left:auto;font-size:21px;line-height:1;background:transparent;border:0;min-width:44px}
+.building #residentText,#inspect:not(.building) #inspectMeta{display:none}
 #inspectMeta{color:#afc1c3;font-size:11px;margin:6px 0 10px}
 #inspectProgress{background:#09191e;border-radius:5px;margin-bottom:8px}
 #inspectFill{display:block;background:var(--gold);height:4px;border-radius:5px}
@@ -193,3 +194,55 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
  .toolCopy small{font-size:12px;color:var(--gold)}
  .toolCopy p{margin:3px 0 0}
  #mobileToolInfo button{min-width:68px}
+
+[data-quick-page] .quickIcons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+[data-quick-page] .quickIcons button { display:grid; justify-items:center; gap:4px; font-size:22px; padding:8px 0 }
+[data-quick-page] .quickIcons small { font:600 13px system-ui; color:#f4e5bf }
+[data-quick-page] [aria-pressed="true"] { border-color:var(--gold); background:#56462c }
+#quickInfo:not(:popover-open) { display:none }
+#quickInfo:popover-open { display:grid; gap:12px; margin:auto; padding:16px; width:min(260px,78vw); color:#f3ead4; background:#19332d; border:1px solid #947e4d; border-radius:12px; box-shadow:0 10px 32px #0008 }
+#quickInfo::backdrop { background:#08191555 }
+#quickInfo p { font-size:13px; margin:6px 0 0 }
+#quickInfo .quickActions { display:flex; gap:8px }
+#quickInfo button { flex:1; min-height:44px }
+
+[data-quick-page] .quickIcons button[aria-pressed=true]{border-color:var(--gold);background:#56462c}
+#quickInfo:popover-open{max-height:70dvh;overflow:auto;line-height:1.6}
+#quickInfo .quickActions:empty{display:none}
+#quickInfo svg{display:block;margin-top:10px;background:#102720;border-radius:6px}
+
+.quickAlerts:not(:empty){color:#ffbc91;margin-bottom:8px;font-weight:600}
+#quickInfo .quickActions:has([data-inspect]){flex-direction:column}
+#quickInfo p:empty{display:none}
+
+[data-quick-page="build"] .quickIcons small:empty{display:none}
+[data-quick-page="build"] [data-enabled]{margin-top:6px}
+[data-quick-page="build"] [data-enabled=true] small{color:#a6e6bb}
+[data-quick-page="build"] [data-enabled=false] small{color:#c3cbc7}
+[data-quick-page="build"] .quickIcons [data-quick="sites"]{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px}
+
+#inspect .inspectrow strong{flex:1}
+#inspect .inspectrow button{min-width:44px;min-height:44px;padding:4px;font-size:18px}
+.siteIcons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:8px}
+.siteIcons button{display:grid;justify-items:center;gap:4px;padding:7px 0;font-size:22px}
+.siteIcons small{font:600 13px system-ui;color:#f4e5bf}
+.siteIcons .stopped,#demolish{background:#693a30;border-color:#bd7555}
+#siteInfo:popover-open{margin:auto;width:min(260px,78vw);padding:16px;background:#19332d;color:#f3ead4;border:1px solid #947e4d;border-radius:12px;box-shadow:0 10px 32px #0008;line-height:1.6}
+#siteInfo::backdrop{background:#08191555}
+#siteInfo p{font-size:13px;margin:6px 0 12px}
+#siteInfo div{display:flex;gap:8px;align-items:center}
+#siteInfo button{flex:1;min-height:44px}
+#siteInfo b{min-width:32px;text-align:center}
+#inspect [hidden]{display:none}
+.buildTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:9px}
+.buildTabs button{padding:7px 0;font-size:20px}
+.buildTabs [aria-pressed=true]{background:#56462c;border-color:var(--gold)}
+.quickIcons .remembered{box-shadow:inset 0 -3px var(--gold)}
+[data-quick-page="build"] .quickIcons [data-quick="rotate"]{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px;padding:3px}
+
+#inspect.building #inspectProduction,#inspect.building #inspectManage,#inspect:not(.building) .siteIcons,#inspect:not(.building) #openRemoval{display:none!important}
+
+#pageTopic[hidden], #pageHelp:not(:popover-open) { display:none; }
+#pageTopic { margin-left:auto; color:var(--gold); font-size:18px; background:transparent; border:none; box-shadow:none; }
+#pageHelp { max-width:min(300px,75vw); padding:16px; color:#f3ead4; background:#19332d; border:1px solid #947e4d; border-radius:12px; line-height:1.7; font-size:14px; box-shadow:0 10px 32px #0008; }
+

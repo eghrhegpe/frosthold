@@ -14,7 +14,8 @@ function overviewFoldHtml(key,summary,body){
  const open=overviewFoldState[key]?' open':'';
  return `<details class="overview-fold" data-fold="${key}"${open}><summary class="overview-fold-head">${summary}</summary><div class="overview-fold-body">${body}</div></details>`;
 }
-const isToolPicker=()=>!!mobileToolPages[activePage]&&!mobileToolDetails;
+const quickPage=()=>['overview','build','people','economy','land'].includes(activePage);
+const isToolPicker=()=>quickPage()&&!mobileToolDetails;
 const pageNames={lesson:'五年挑战',economy:'经济与农业',overview:'聚落总览',build:'建筑与生产',land:'土地开发',people:'居民与劳动力'};
 const VILLAGER_SURNAMES=['石','林','周','陈','赵','吴','郑','王','李','张','刘','杨','黄','何','高','罗'];
 const VILLAGER_GIVEN=['山','木','禾','岩','雪','松','河','田','峰','岚','樵','穗','霜','远','安','宁'];
@@ -85,7 +86,15 @@ function renderPage(){
  const panel=$('pagePanel'),content=$('pageContent'),more=$('toolMore');
  const tools=mobileToolPages[activePage];
  const section=activePage==='overview'?'economy':activePage;
- markNav(section);
+ const help=$('pageHelp'),topic=$('pageTopic');
+ const showHelp=activePage==='people';
+ topic.hidden=!showHelp;
+ if(!showHelp||help.dataset.topic!==activePage){
+  help.hidePopover?.();
+  help.dataset.topic=activePage;
+  help.textContent='全图上限由同职业建筑共享。高优先级岗位先招工，同级就近分配。';
+ }
+ markNav(activePage);
  content.dataset.page=activePage;
  more.hidden=!tools;
  if(tools)more.textContent=mobileToolDetails?'‹ 返回'+tools.title:tools.details+' ›';
@@ -93,7 +102,7 @@ function renderPage(){
  $('pageTitle').innerHTML=hudIcon(section==='lesson'?'watch':section)+title;
  if(isToolPicker()){
   panel.classList.add('open');
-  content.innerHTML=mobileToolPicker(activePage);
+  quickPanel(content,activePage);
   return;
  }
  const cap=5+buildings.filter(b=>b.type==='house'&&b.progress===1).length*3;
@@ -136,7 +145,7 @@ function renderPage(){
  panel.classList.add('open');
 }
 const pagePanel=$('pagePanel');
-function closePage(){managedBuilding=null;pagePanel.classList.remove('open');markNav('map');}
+function closePage(){$('quickInfo')?.hidePopover?.();managedBuilding=null;pagePanel.classList.remove('open');markNav('map');}
 $('mobileMap').onclick=()=>{
  if(!pagePanel.classList.contains('open'))setMode('select');
  closePage();
@@ -145,7 +154,8 @@ $('mobileSpeed').onclick=()=>{$('speed').click();$('mobileSpeed').textContent=$(
 document.querySelectorAll('#navPages [data-page]').forEach(b=>b.addEventListener('click',()=>{
  closeInspect();
  if(pagePanel.classList.contains('open')&&activePage===b.dataset.page){closePage();return;}
- managedBuilding=null;activePage=b.dataset.page;mobileToolDetails=false;renderPage();resetPageScroll();
+ if(mode!=='select')setMode('select');
+ quickKey='';managedBuilding=null;activePage=b.dataset.page;mobileToolDetails=false;renderPage();resetPageScroll();
 }));
 function resetPageScroll(){pagePanel.scrollTop=0;$('pageContent').scrollTop=0;}
 $('pageClose').addEventListener('click',closePage);
@@ -162,8 +172,16 @@ $('inspectManage').onclick=()=>{
  }
 };
 $('pageContent').addEventListener('click',e=>{
- const tool=e.target.closest('[data-mobile-tool]');
- if(tool)showMobileTool(activePage,tool);
+ const tab=e.target.closest('[data-category]');
+ if(tab){
+  buildGroup=buildGroups.find(g=>g[0]===tab.dataset.category);
+  rememberBuild();quickKey=buildPrefs[buildGroup[0]]||'';
+  renderPage();resetPageScroll();return;
+ }
+ const quick=e.target.closest('[data-quick]');
+ if(quick){quickKey=quick.dataset.quick;if(activePage==="build")rememberBuild(quickKey);renderPage();$('quickInfo')?.showPopover();return;}
+ const more=e.target.closest('[data-mobile-details]');
+ if(more){mobileToolDetails=more.dataset.mobileDetails==='true';renderPage();resetPageScroll();}
 });
 $('toolMore').onclick=()=>{
  managedBuilding=null;
@@ -174,13 +192,14 @@ $('pageContent').addEventListener('toggle',e=>{
  const fold=e.target.closest&&e.target.closest('details.overview-fold');
  if(fold&&fold.dataset.fold)overviewFoldState[fold.dataset.fold]=fold.open;
 },true);
-$('pageContent').addEventListener('click',e=>{const m=e.target.closest('[data-mode]'),a=e.target.closest('[data-action]'),v=e.target.closest('[data-inspect]'),w=e.target.closest('[data-villager]');if(m){setMode(m.dataset.mode);closePage();return}if(v){const b=buildings[Number(v.dataset.inspect)];if(b){if(mobileHUD.matches){closePage();setMode('select')}inspect(b);viewAt(b.x,b.z);message('已定位：'+buildingDefs[b.type].label)}return}if(w){const vv=villagers[Number(w.dataset.villager)];if(vv){if(mobileHUD.matches){closePage();setMode('select')}closeInspect();$('inspectManage').hidden=true;$('rotateInspect').disabled=true;const st=VILLAGER_STATE_LABELS[vv.state]||vv.state,carryLabel={wood:'木材',food:'食物',firewood:'木柴',stone:'石料',grain:'原粮'}[vv.carry]||vv.carry;$('inspectTitle').textContent=villagerName(Number(w.dataset.villager))+' · 居民'+(Number(w.dataset.villager)+1);$('inspectText').innerHTML=`${st}${vv.job?' · '+(vv.job.type?buildingDefs[vv.job.type].label:'施工工地'):''}${carryLabel?` · 携带 ${carryLabel}${vv.carryAmount?` ${Math.round(vv.carryAmount)}`:''}`:''}${vv.farmPost?' · 固定农职':''}`;$('demolish').disabled=true;$('inspect').style.display='block';viewAt(vv.x,vv.z);message('已定位居民：'+villagerName(Number(w.dataset.villager)))}return}if(a){const act=a.dataset.action;
+$('pageContent').addEventListener('click',e=>{const m=e.target.closest('[data-mode]'),a=e.target.closest('[data-action]'),v=e.target.closest('[data-inspect]'),w=e.target.closest('[data-villager]');if(m){setMode(m.dataset.mode);closePage();return}if(v){const b=buildings[Number(v.dataset.inspect)];if(b){if(mobileHUD.matches){closePage();setMode('select')}inspect(b);viewAt(b.x,b.z);message('已定位：'+buildingDefs[b.type].label)}return}if(w){const vv=villagers[Number(w.dataset.villager)];if(vv){if(mobileHUD.matches){closePage();setMode('select')}closeInspect();$('inspectManage').hidden=true;$('rotateInspect').disabled=true;const st=VILLAGER_STATE_LABELS[vv.state]||vv.state,carryLabel={wood:'木材',food:'食物',firewood:'木柴',stone:'石料',grain:'原粮'}[vv.carry]||vv.carry;$('inspectTitle').textContent=villagerName(Number(w.dataset.villager))+' · 居民'+(Number(w.dataset.villager)+1);$('residentText').textContent=`${st}${vv.job?' · '+(vv.job.type?buildingDefs[vv.job.type].label:'施工工地'):''}${carryLabel?` · 携带 ${carryLabel}${vv.carryAmount?` ${Math.round(vv.carryAmount)}`:''}`:''}${vv.farmPost?' · 固定农职':''}`;$('demolish').disabled=true;$('inspect').style.display='block';viewAt(vv.x,vv.z);message('已定位居民：'+villagerName(Number(w.dataset.villager)))}return}if(a){const act=a.dataset.action;
+ if(act.startsWith('cap:')){const [,key,step]=act.split(':');changeRoleCap(key,step);save();renderPage();return}
  if(act==='wood:more'||act==='wood:less'){
   const delta=act==='wood:more'?1:-1;
   if(delta<0||woodPolicy.canSpend(1))resources.woodReserve=Math.max(0,woodPolicy.playerReserve()+delta);
   save();renderPage();return;
  }
- if(act==='work:haul'||act==='work:crops'||act==='work:move'||act==='work:grid'){const key=act.slice(5);workOptions[key]=!workOptions[key];if(key==="crops")for(const b of buildings)if(isField(b))syncBeds(b);shadowDirty=true;syncStockpile();save();renderPage();return}if(act==='reserve'){toggleReserve();return}if(act==='rotate'){$('rotate').click();return}if(act.startsWith('haulers:')){haulTarget=Math.max(0,Math.min(villagers.length,haulTarget+Number(act.split(':')[1])));save();renderPage();return}if(act.startsWith('builder:')){builderTarget=Math.max(0,Math.min(villagers.length,builderTarget+Number(act.split(':')[1])));message(`建筑工目标人数调整为 ${builderTarget} 人。`);save();renderPage();return}if(act.startsWith('staffauto:')){const b=buildings[Number(act.split(':')[1])];if(b){setFieldAuto(b);message(`${buildingDefs[b.type].label}已恢复按面积设置农职人数。`);save();renderPage()}return}if(act.startsWith('staff:')){const [,raw,delta]=act.split(':');const b=buildings[Number(raw)];if(b){adjustStaff(b,Number(delta));message(`${buildingDefs[b.type].label}目标岗位调整为 ${b.staffLimit} 人；已收获的物资仍会送达。`);save();renderPage()}return}if(act.startsWith('forest:')){
+ if(act==='work:haul'||act==='work:crops'||act==='work:move'||act==='work:grid'){const key=act.slice(5);workOptions[key]=!workOptions[key];if(key==="crops")for(const b of buildings)if(isField(b))syncBeds(b);shadowDirty=true;syncStockpile();save();renderPage();return}if(act==='reserve'){toggleReserve();return}if(act==='rotate'){$('rotate').click();renderPage();return}if(act.startsWith('haulers:')){haulTarget=Math.max(0,Math.min(villagers.length,haulTarget+Number(act.split(':')[1])));save();renderPage();return}if(act.startsWith('builder:')){builderTarget=Math.max(0,Math.min(villagers.length,builderTarget+Number(act.split(':')[1])));message(`建筑工目标人数调整为 ${builderTarget} 人。`);save();renderPage();return}if(act.startsWith('staffauto:')){const b=buildings[Number(act.split(':')[1])];if(b){setFieldAuto(b);message(`${buildingDefs[b.type].label}已恢复按面积设置农职人数。`);save();renderPage()}return}if(act.startsWith('staff:')){const [,raw,delta]=act.split(':');const b=buildings[Number(raw)];if(b){adjustStaff(b,Number(delta));message(`${buildingDefs[b.type].label}目标岗位调整为 ${b.staffLimit} 人；已收获的物资仍会送达。`);save();renderPage()}return}if(act.startsWith('forest:')){
  const b=buildings[Number(act.split(':')[1])];
  if(b?.type==='lumber')setForestMode(b,((b.forestMode||0)+1)%forestModes.length);
  return
@@ -198,7 +217,7 @@ for(const event of ['pointerdown','pointerup','scroll','focusin']){
  },{capture:true,passive:true});
 }
 setInterval(()=>{
- if(!pagePanel.classList.contains('open')||isToolPicker()||performance.now()<panelBusyUntil)return;
+ if(!pagePanel.classList.contains('open')||performance.now()<panelBusyUntil)return;
  if(!pagePanel.querySelector('button:active')&&!(activePage==='lesson'&&lessonPaused))renderPage();
 },1000);
-$('loading').classList.add('hide');setMode('select');if(!lesson)closePage();else renderPage();startLessonUI();
+$('loading').classList.add('hide');setMode('select');if(!lesson&&mobileHUD.matches)closePage();else renderPage();startLessonUI();

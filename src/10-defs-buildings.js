@@ -8,6 +8,7 @@ if(first30){
  buildingDefs.house.desc='提供 3 张床，夏末按名额和余粮入住。';
  buildingDefs.gather.desc='首夏起按活树采集，每季每树 1.5 粮，每屋最多 9 粮。';
 }
+let roleCaps={};
 let resources={food:86,wood:28,woodReserve:0,stone:28,firewood:12,rawGrain:0},deliveries={food:0,wood:0,stone:0,firewood:0},builderTarget=2,seasonIndex=0,year=1,seasonTime=0,gameSpeed=1,mode='select',rotation=0,preview=null,selected=null,buildings=[],villagers=[],elapsed=0,raidTimer=150,raid=null,gameTime=0,popTimer=12,effects=[];
 function meshOffset(type,rot=0){const def=buildingDefs[type],w=rot%2?def.d:def.w,d=rot%2?def.w:def.d;return [w%2?-.5:0,d%2?-.5:0]/* world-space offset: tiles are centred on half-integers, so an odd-sized footprint (hall/farm 3x3) ends up centred half a cell toward -x/-z of the integer placement point; shift the mesh by the same amount so walls line up with the tiles they occupy */}
 // Shared geometry caches: every building/villager/road reuses the same BufferGeometry + material objects instead of allocating a new one per mesh (fewer GPU buffers, fewer shader state switches).

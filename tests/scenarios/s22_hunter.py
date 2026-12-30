@@ -1,7 +1,7 @@
 """S22: hunter lodge (slice 2.4).
 
 Locks the hunter building end to end:
-  S22.1 buildbar button + build page row, click enters hunter mode, open ground rejected / forest spot accepted
+  S22.1 buildbar button + build popover, click enters hunter mode, open ground rejected / forest spot accepted
   S22.2 free-build + fast completion -> each delivery adds ~2.5 food + ~1 leather (foodTypes.protein too if present)
   S22.3 winter delivery still carries exactly 2.5 food / 1 leather (no seasonal multiplier)
   S22.4 clearing every live tree within 4.5 tiles stops the job (no hunter workers) and leather stops growing
@@ -23,7 +23,7 @@ def scenario(pw, url):
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
 
-    # S22.1 buildbar button, build page row, mode switch, placement rules
+    # S22.1 buildbar button, build popover, mode switch, placement rules
     ui = page.evaluate(r"""() => {
       const F = window.__frost;
       const btn = document.querySelector('#buildbar [data-build="hunter"]');
@@ -32,11 +32,13 @@ def scenario(pw, url):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       document.querySelector('[data-page="build"]').click();
       const content = document.getElementById('pageContent');
-      const cards = [...content.querySelectorAll('.listCard')].map(el => el.textContent);
-      const row = cards.find(t => t.includes('狩猎小屋') && t.includes('15 木材')) || null;
+      content.querySelector('[data-category="forest"]').click();
+      content.querySelector('[data-quick="hunter"]').click();
+      const info = content.querySelector('#quickInfo:popover-open').textContent;
+      const row = info.includes('狩猎小屋') && info.includes('15 木材') ? info : null;
       const modeBtn = content.querySelector('[data-mode="hunter"]');
       if (!btn) return { barText: null };
-      btn.click();
+      modeBtn.click();
       const mode = F.mode;
       const forestNear = (x, z) => F.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
       let noForestSpot = null, placeSpot = null;
@@ -57,7 +59,7 @@ def scenario(pw, url):
       };
     }""")
     print("  ui/placement:", ui)
-    check("S22.1 buildbar button + build page row exist, click enters hunter mode, open ground rejected, forest spot accepted",
+    check("S22.1 buildbar button + build popover exist, click enters hunter mode, open ground rejected, forest spot accepted",
           ui.get("barText") == HUNTER_BTN and ui.get("row") is not None and ui.get("hasModeBtn")
           and ui.get("mode") == "hunter" and ui.get("noForestSpot") is not None
           and ui.get("rejected") is False and ui.get("placeSpot") is not None and ui.get("accepted") is True,

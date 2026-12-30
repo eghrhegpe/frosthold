@@ -1,7 +1,7 @@
 """S20: iron ore & tools -- mine / blacksmith / overview line / save-load.
 
 Locks slice 2.1 (src/12-p2-tools.js):
-  S20.1 build bar buttons + build page rows exist and enter the matching placement mode
+  S20.1 build bar buttons + build popovers exist and enter the matching placement mode
   S20.2 mine rejected on open ground, placeable next to rock, hauls ore after completion
   S20.3 blacksmith turns 2 ore + 1 wood into 1 tool, stops at tools=30
   S20.4 overview adds the 矿冶与工具 line while the 中央堆场 row stays identical to s18
@@ -17,7 +17,7 @@ def scenario(pw, url):
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
 
-    # ---- S20.1 build bar buttons + build page rows + click into mode -------------------------------
+    # ---- S20.1 build bar buttons + build popovers + click into mode -------------------------------
     ui = page.evaluate("""() => {
       const F = window.__frost;
       const mb = document.querySelector('#buildbar [data-build="mine"]');
@@ -27,14 +27,18 @@ def scenario(pw, url):
       document.querySelector('[data-page="build"]').click();
       F.renderPage();
       const content = document.getElementById('pageContent');
-      const cards = [...content.querySelectorAll('.listCard')].map(el => el.textContent.replace(/\\s+/g, ' '));
+      content.querySelector('[data-category="industry"]').click();
+      const cards = ['mine','blacksmith'].map(key=>{
+        content.querySelector('[data-quick="'+key+'"]').click();
+        return content.querySelector('#quickInfo:popover-open').textContent;
+      });
       return {
         mineBtn: mb ? mb.textContent.trim() : null,
         smithBtn: bb ? bb.textContent.trim() : null,
         mineRow: cards.some(t => t.includes('矿场') && t.includes('20 木材 + 10 石料') && t.includes('靠近岩石露头开采铁矿石')),
         smithRow: cards.some(t => t.includes('铁匠铺') && t.includes('25 木材 + 10 石料') && t.includes('把铁矿石与木材锻造成工具')),
-        mineModeBtn: !!content.querySelector('[data-mode="mine"]'),
-        smithModeBtn: !!content.querySelector('[data-mode="blacksmith"]'),
+        mineModeBtn: !!content.querySelector('[data-quick="mine"]'),
+        smithModeBtn: !!content.querySelector('[data-quick="blacksmith"]'),
       };
     }""")
     print("  build UI:", ui)
@@ -46,6 +50,7 @@ def scenario(pw, url):
           if (!panel.classList.contains('open')) panel.classList.add('open');
           document.querySelector('[data-page="build"]').click();
           F.renderPage();
+          document.querySelector('#pageContent [data-quick="' + mode + '"]').click();
           const btn = document.querySelector('#pageContent [data-mode="' + mode + '"]');
           if (!btn) return {clicked: false, mode: F.mode};
           btn.click();
@@ -55,7 +60,7 @@ def scenario(pw, url):
     m_mine = click_mode("mine")
     m_smith = click_mode("blacksmith")
     print("  click mine ->", m_mine, "| click blacksmith ->", m_smith)
-    check("S20.1 buildbar buttons (矿场/铁匠铺) + build page rows exist and clicking enters matching mode",
+    check("S20.1 buildbar buttons (矿场/铁匠铺) + build popovers exist and clicking enters matching mode",
           ui["mineBtn"] == "⛏ 矿场 · 20木10石" and ui["smithBtn"] == "🔨 铁匠铺 · 25木10石"
           and ui["mineRow"] and ui["smithRow"] and ui["mineModeBtn"] and ui["smithModeBtn"]
           and m_mine["clicked"] and m_mine["mode"] == "mine"

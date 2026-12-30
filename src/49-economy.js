@@ -9,7 +9,8 @@ function sampleEconomy(){
 }
 function readyWorker(v){return !(v.readyAt>gameTime)}
 function workingMills(){
- return buildings.filter(b=>b.type==='mill'&&b.progress===1&&b.active!==false&&b.staffLimit>0);
+ if(roleCaps.mill===0)return [];
+ return buildings.filter(b=>b.type==='mill'&&b.progress===1&&!stockReached(b)&&b.active!==false&&b.staffLimit>0);
 }
 function offerMillSupply(v){
  if(totalGrain()<=0)return false;
@@ -65,6 +66,20 @@ function toggleReserve(){
  reconcileFarmCrews();
  save();renderPage();
 }
+function roleOf(b){return isField(b)?'farm':b.type}
+function onProduction(v){return v.job&&(v.state==='working'||v.state==='toWork')}
+function roleWorkers(key){
+ return villagers.filter(v=>onProduction(v)&&roleOf(v.job)===key);
+}
+function changeRoleCap(key,step){
+ const sites=buildings.filter(b=>groupHead(b)&&b.progress>=1&&roleOf(b)===key&&b.active!==false);
+ if(step==='reset'){delete roleCaps[key];return}
+ const current=roleCaps[key]??sites.reduce((n,b)=>n+(b.staffLimit??maxJobs(b)),0);
+ roleCaps[key]=Math.max(0,current+Number(step));
+ if(key==='farm')reconcileFarmCrews();
+ const crew=roleWorkers(key).sort((a,b)=>jobPriority(b.job)-jobPriority(a.job));
+ for(const v of crew.slice(roleCaps[key]))releaseVillager(v);
+}
 function adjustStaff(b,delta){
  const max=maxJobs(b)||0;
  b.staffLimit=Math.max(0,Math.min(max,(b.staffLimit??max)+delta));
@@ -99,7 +114,12 @@ function jobPriority(b){
  }
  return (b.priority||1)+(b.region&&b.sown?.[0] ? .5 : 0);
 }
+const siteOutputs={lumber:'wood',woodcutter:'firewood',hunter:'food',gather:'food',mill:'food',hall:'food',mine:'ore',blacksmith:'tools'};
+function stockReached(b){
+ return b.stopAt!=null&&resources[siteOutputs[b.type]]>=b.stopAt;
+}
 function jobLimit(b){
+ if(stockReached(b))return 0;
  if(b.active===false)return 0;
  if(b.type==='mill'&&!(b.millGrain>0))return 0;
  if(b.type==='hall'||b.type==='mill'){
@@ -140,4 +160,21 @@ function economyPage(){
  <div class="pageActions">${pageButton(resources.autoFarm?'关闭固定农职':'启用固定农职','reserve')}</div>
  <div class="pageSection">库存趋势 · 近 ${Math.round(seconds)} 游戏秒</div>
  <p class="pageSub">交付只计运抵物资，净变包含建设、消耗和损失。曲线各自缩放。</p>${rows}`;
+}
+
+function stockTrend(k){
+ const first=ledger[0],last=ledger.at(-1);
+ const seconds=first?last.time-first.time:0;
+  const stock=resources[k]||0;
+  const delta=(last?.stock[k]||0)-(first?.stock[k]||0);
+  const received=(last?.received[k]||0)-(first?.received[k]||0);
+  const net=Math.abs(delta)<.005?0:delta;
+  const series=ledger.map(s=>s.stock[k]||0);
+  const low=Math.min(...series),range=Math.max(...series)-low;
+  const points=series.map((n,i)=>[i*80/Math.max(1,series.length-1),range?22-20*(n-low)/range:12].join(',')).join(' ');
+  const color=net<0?'#ffaf82':'#95e5b1';
+  if(series.length<2)return '库存 '+stock.toFixed(1)+' · 等待采样';
+  return `库存 ${stock.toFixed(1)} · 近 ${Math.round(seconds)} 秒<br>
+   交付 ${received.toFixed(1)} · 净变 <span style="color:${color}">${net>0?'+':''}${net.toFixed(1)}</span>
+   <svg viewBox="0 0 80 24" width="100%" role="img" aria-label="库存趋势"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="1"/></svg>`;
 }

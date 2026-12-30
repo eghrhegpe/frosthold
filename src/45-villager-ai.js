@@ -117,11 +117,19 @@ function validTree(v){
   Math.hypot(v.x-p.x,v.z-p.z)<=.54;
 }
 function nearestJob(v,skip=null,region=null){
- const jobs=[],counts=new Map();
+ const jobs=[],counts=new Map(),roles=new Map();
+ for(const w of villagers)if(w!==v&&onProduction(w)){
+  const key=roleOf(w.job);
+  roles.set(key,(roles.get(key)||0)+1);
+ }
+
  // 劳动资格：peopleCanWork 把年龄/教育分开判定（关闭时恒 true；毕业未成年人可上岗）。
  if(typeof p2!=='undefined'&&typeof p2.peopleCanWork==='function'&&!p2.peopleCanWork(v))return null;
  for(const w of villagers)if(w!==v&&w.job?.region)counts.set(w.job.region,(counts.get(w.job.region)||0)+1);
- for(const b of region??buildings){if(skip?.has(b)||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){if(isField(b)){
+ for(const b of region??buildings){if(skip?.has(b)||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){
+ const key=roleOf(b);
+ if((roles.get(key)||0)>=(roleCaps[key]??Infinity))continue;
+ if(isField(b)){
   if(resources.autoFarm&&(!v.farmPost||!fieldGroup(b).includes(v.farmPost)))continue;
   if(availableFieldBed(b,v)==null)continue;
  }
@@ -304,7 +312,7 @@ function assignIdle(v){
  for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
  const activeBuilders=villagers.filter(q=>q.state==='toBuild'||q.state==='building'||q.state==='clearingSite').length;
  if(activeBuilders<builderTarget){
-  for(const site of buildings){
+  for(const site of buildings.filter(b=>b.progress<1).sort((a,b)=>(b.priority||1)-(a.priority||1))){
    if(site.progress>=1||site.active===false||site.workers.length)continue;
    const clearing=(site.obstacleIndex||0)<(site.obstacles?.length||0);
    if(!clearing&&(site.materialsDelivered||0)<(site.materialsRequired||0))continue;
@@ -432,7 +440,7 @@ function stepVillagers(dt){
     if(q.progress>=1){q.worker=null;p2.afterCycle(v,null,20);removeBoulder(q.t)/* also splices q from excavations */;dropGoods(v,null,'stone',SURFACE_STONE);message('岩石已凿开，石料待运。');refreshHUD()}}
   }
   else if(v.state==='working'&&v.job){
-   if((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job)){releaseVillager(v);continue}
+   if(stockReached(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){releaseVillager(v);continue}
    v.wait+=v.job.type==='stonePit'?dt*6/stoneSeconds():dt;
    const interval=v.job.type==='mill'?5:v.job.type==='hall'?12:p2.workInterval(v)*(v.job.type==='plot' ? .25 : 1);
    if(isField(v.job)){

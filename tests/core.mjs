@@ -81,8 +81,7 @@ globalThis.__sim = { pave,roadLand,reservedWood,plantRectangle,plotRectangle,see
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
   regularForageUsed, regularForageLeft, regularForageTake,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
-  mobileToolPicker,
-  pickMobileTool(page,id){showMobileTool(page,{dataset:{mobileTool:id}});return $('mobileToolInfo').innerHTML;},
+  nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
   spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
@@ -248,14 +247,53 @@ const t0 = performance.now();
 let simCount = 0;
 const sim0 = boot(); simCount++;
 {
- const picker=sim0.mobileToolPicker('land');
- const road=sim0.pickMobileTool('land','road');
- const clearing=sim0.pickMobileTool('land','clearing');
- check('Mobile planning initially shows accessible icons without cost or placement controls',
-  picker.includes('aria-label="铺设道路"')&&!picker.includes('每格 2 木材')&&!picker.includes('data-mode='));
- check('Selecting a tool reveals its details without changing the map mode',
-  road.includes('每格 2 木材')&&road.includes('data-mode="road"')&&sim0.mode==='select');
- check('Automatic clearing is informational only',clearing.includes('自动清障')&&!clearing.includes('data-mode='));
+ const items=sim0.quickItems('land');
+ const road=items.find(i=>i.key==='road'), clearing=items.find(i=>i.key==='clearing');
+ check('Land tools have distinct icons, labels and current totals',
+  new Set(items.map(i=>i.icon)).size===4&&items.every(i=>i.label&&Number.isInteger(i.value)));
+ check('Reading road costs and action leaves the map in select mode',
+  road.detail.includes('每格 2 木材')&&road.actions.includes('data-mode="road"')&&sim0.mode==='select');
+ check('Automatic clearing is informational only',clearing.detail.includes('自动清障')&&!clearing.actions);}
+
+{
+ const sim=boot(); simCount++;
+ const a=sim.buildings.find(b=>b.type==='lumber');
+ const b={...a,workers:[],x:a.x+1};
+ sim.buildings.push(b);
+ const [one,two]=sim.villagers;
+ one.job=a; one.state='working'; a.workers.push(one);
+ const capacity=a.staffLimit+b.staffLimit;
+ for(let i=1;i<capacity;i++)sim.changeRoleCap('lumber',-1);
+ const blocked=sim.nearestJob(two,null,[b])===null;
+ sim.changeRoleCap('lumber',1);
+ const open=sim.nearestJob(two,null,[b])===b&&sim.roleWorkers('lumber').length===1;
+ sim.changeRoleCap('lumber',-1);
+ sim.changeRoleCap('lumber',-1);
+ check('Shared lumber cap gates both sites without filling new slots or changing local limits',
+  blocked&&open&&!sim.roleWorkers('lumber').length&&a.staffLimit+b.staffLimit===capacity,
+  {blocked,open,capacity});
+}
+{
+ const sim=boot(); simCount++;
+ const mill=sim.buildings.find(b=>b.type==='lumber');
+ const other={...mill};
+ mill.stopAt=sim.resources.wood;
+ const gated=sim.jobLimit(mill)===0&&sim.jobLimit(other)>0;
+ sim.resources.wood--;
+ check('Only the selected producer stops at its stock threshold and reopens below it',gated&&sim.jobLimit(mill)>0);
+ const store={active:false,foodStock:4,rawGrain:6};
+ check('Closed granary keeps inventory and refuses new reservations',sim.storageRoom(store)===0&&sim.storedFood(store)===4&&store.rawGrain===6);
+ const plot=sim.buildings.find(b=>b.type==='plot');
+ plot.fallow=true;
+ const blocked=!sim.canSow(plot,0);
+ plot.fallow=false;
+ check('Spring sowing respects the local fallow switch',blocked&&sim.canSow(plot,0));
+ const beds=sim.popCap();
+ const house={type:'house',progress:1,active:false};
+ sim.buildings.push(house);
+ const closed=sim.popCap()===beds;
+ house.active=true;
+ check('Reopening a house restores three beds',closed&&sim.popCap()===beds+3);
 }
 {
  const sim=boot(); simCount++;

@@ -82,7 +82,7 @@ function removeLastVillager(){if(!villagers.length)return null;const v=villagers
 const HALL_BEDS=5, HOUSE_BEDS=3;
 function houseKey(b){return `${b.x},${b.z}`}
 function hallBuilding(){return buildings.find(b=>b.type==='hall')}
-function completedHouses(){return buildings.filter(b=>b.type==='house'&&b.progress===1)}
+function completedHouses(){return buildings.filter(b=>b.type==='house'&&b.progress===1&&b.active!==false)}
 function houseBeds(){return completedHouses().length*HOUSE_BEDS}
 function houseOccupants(){return completedHouses().reduce((n,b)=>n+(b.occupants||0),0)}
 function hallOccupants(){const h=hallBuilding();return h?(h.occupants||0):0}

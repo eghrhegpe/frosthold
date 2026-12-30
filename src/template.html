@@ -28,7 +28,7 @@
 <div id="raidAlert" role="status" aria-live="polite"></div>
 <nav id="navPages" aria-label="游戏功能">
  <button id="mobileMap" class="active" data-icon="map">地图</button>
- <button data-page="overview" hidden>聚落</button>
+ <button data-page="overview">聚落</button>
  <button data-page="build" data-icon="build">建造</button>
  <button data-page="economy" data-icon="economy">经济</button>
  <button data-page="people" data-icon="people">居民</button>
@@ -37,7 +37,7 @@
 <section id="pagePanel" class="open" aria-labelledby="pageTitle">
  <header class="pageHead">
   <strong id="pageTitle">聚落总览</strong>
-  <button id="toolMore" hidden></button>
+  <button hidden id="pageTopic" popovertarget="pageHelp" aria-label="查看规则">ⓘ</button><div id="pageHelp" popover></div><button id="toolMore" hidden></button>
   <button id="pageClose" aria-label="收起面板" data-icon="close"></button>
  </header>
  <div id="pageContent"></div>
@@ -50,14 +50,26 @@
   <strong id="inspectTitle"></strong><span id="inspectState"></span>
   <button id="closeInspect" aria-label="关闭建筑面板">×</button>
  </header>
- <div id="inspectMeta"></div>
+ <div id="inspectMeta"></div><div id="residentText"></div>
  <div id="inspectProgress"><i id="inspectFill"></i></div>
- <div id="inspectText"></div>
+ <button id="openRemoval" aria-label="拆除建筑">🗑</button>
+ <div class="siteIcons">
+  <button id="siteData"><span></span><small></small></button>
+  <button id="openStaff"><span>👥</span><small></small></button>
+  <button id="sitePriority"><span>⇈</span><small></small></button>
+  <button id="siteToggle"><span></span><small></small></button>
+ </div>
+ <div id="siteInfo" popover="auto" aria-labelledby="siteHeading">
+  <strong id="siteHeading"></strong><p id="inspectText"></p>
+  <div id="siteStaff"><button id="siteMinus" aria-label="降低本地上限">−</button><b id="siteLimit"></b><button id="sitePlus" aria-label="提高本地上限">＋</button><button id="siteAuto">自动</button></div>
+  <div id="siteTarget"><button id="targetMinus" aria-label="降低停产线">−</button><b id="targetValue"></b><button id="targetPlus" aria-label="提高停产线">＋</button><button id="targetReset">不限</button></div>
+  <button id="siteSow"></button><button id="demolish">确认拆除</button>
+ </div>
  <div id="forestControls" role="group" aria-label="林业模式">
   <button id="forest0">采伐</button><button id="forest1">种植园</button><button id="forest2">轮伐</button>
  </div>
  <div id="inspectProduction" class="inspectrow"><span id="inspectCrew"></span><button id="inspectPriority"></button><button id="inspectToggle"></button></div>
- <footer class="inspectrow" id="inspectActions"><button id="inspectManage" class="mobileOnly" hidden>管理生产</button><button id="rotateInspect">旋转建筑 ↻</button><button id="demolish">拆除</button></footer>
+ <footer class="inspectrow" id="inspectActions"><button id="inspectManage" class="mobileOnly" hidden>管理生产</button><button id="rotateInspect">旋转建筑 ↻</button></footer>
 <div id="removePrompt" hidden><p id="removeLabel" role="alert"></p><div class="inspectrow"><button id="removeBuilding">确认拆除</button><button id="keepBuilding">保留</button></div></div>
 <div id="inspectNotice" role="status"></div></section>
 <div id="bottom">

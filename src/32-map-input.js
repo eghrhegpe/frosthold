@@ -242,7 +242,7 @@ window.addEventListener('blur',()=>{
 window.addEventListener('keydown',ev=>{
  if(ev.key!=='Escape')return;
  if(demolitionTarget)cancelDemolition();
- else if(pendingPlacement||mobileHUD.matches&&mode!=='select')setMode('select');
+ else if(mode!=='select')exitPlacement();
  else if(mousePress?.start){stopGestures();hideCells();message(toolHint())}
 });
-mobileHUD.addEventListener('change',()=>setMode('select'));
+mobileHUD.addEventListener('change',()=>{if(mode!=='select')setMode('select')});
