@@ -10,7 +10,7 @@ function sampleEconomy(){
 function readyWorker(v){return !(v.readyAt>gameTime)}
 function workingMills(){
  if(roleCaps.mill===0)return [];
- return buildings.filter(b=>b.type==='mill'&&b.progress===1&&b.active!==false&&b.staffLimit>0);
+ return buildings.filter(b=>b.type==='mill'&&b.progress===1&&!stockReached(b)&&b.active!==false&&b.staffLimit>0);
 }
 function offerMillSupply(v){
  if(totalGrain()<=0)return false;
@@ -113,7 +113,13 @@ function jobPriority(b){
  }
  return (b.priority||1)+(b.region&&b.sown?.[0] ? .5 : 0);
 }
+// Local stop lines use delivered village stock. Existing deliveries still arrive.
+const siteOutputs={lumber:'wood',woodcutter:'firewood',hunter:'food',gather:'food',mill:'food',hall:'food',mine:'ore',blacksmith:'tools'};
+function stockReached(b){
+ return b.stopAt!=null&&resources[siteOutputs[b.type]]>=b.stopAt;
+}
 function jobLimit(b){
+ if(stockReached(b))return 0;
  if(b.active===false)return 0;
  if(b.type==='mill'&&!(b.millGrain>0))return 0;
  if(b.type==='hall'||b.type==='mill'){

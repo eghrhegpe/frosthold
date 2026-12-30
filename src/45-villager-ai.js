@@ -382,7 +382,7 @@ function stepVillagers(dt){
     if(q.progress>=1){q.worker=null;removeBoulder(q.t)/* also splices q from excavations */;dropGoods(v,null,'stone',q.stone||5);message('岩石已凿开，石料待运。');refreshHUD()}}
   }
   else if(v.state==='working'&&v.job){
-   if((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job)){releaseVillager(v);continue}
+   if(stockReached(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){releaseVillager(v);continue}
    v.wait+=dt;
    const interval=v.job.type==='mill'?5:v.job.type==='hall'?12:p2.workInterval(v)*(v.job.type==='plot' ? .25 : 1);
    if(isField(v.job)){

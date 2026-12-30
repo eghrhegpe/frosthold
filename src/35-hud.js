@@ -1,4 +1,4 @@
-function popCap(){return 5+buildings.filter(b=>b.type==='house'&&b.progress===1).length*3}
+function popCap(){return 5+buildings.filter(b=>b.type==='house'&&b.progress===1&&b.active!==false).length*3}
 const granaryCapacity=120;
 function foodCap(){return depotFoodCapacity+granaryCapacity*granaries().length}
 const depotFoodCapacity=270;
@@ -13,6 +13,7 @@ function changeGrainStock(store,delta){
 }
 function totalGrain(){return grainStock(null)+granaries().reduce((sum,b)=>sum+grainStock(b),0)}
 function storageRoom(store,except){
+ if(store?.active===false)return 0;
  const free=(store?granaryCapacity:depotFoodCapacity)-storedFood(store)-grainStock(store);
  // Leave a two-batch buffer at the central depot for edible deliveries.
  const buffer=first30&&!store&&except?.kind==='rawGrain'?12:0;

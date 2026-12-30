@@ -36,7 +36,7 @@ function cropStage(crop){
  return age>=1?4:age>=.65?3:age>=.25?2:1;
 }
 function canSow(b,bed){
- return seasonIndex===0&&!b.sown?.[bed]&&b.sownYears?.[bed]!==year;
+ return !b.fallow&&seasonIndex===0&&!b.sown?.[bed]&&b.sownYears?.[bed]!==year;
 }
 function fieldBedReady(b,bed){
  return cropStage(b.sown?.[bed])===4||canSow(b,bed);

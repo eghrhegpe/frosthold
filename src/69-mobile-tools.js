@@ -46,7 +46,7 @@ function buildItems(){
   setting('grid','▦','露天堆场点阵','木材、食物、石料库存 · 仅影响显示'),
   {key:'sites',icon:'🏗️',label:'工地与生产建筑',value:sites.length,detail:sites.length?'':'暂无工地或生产建筑',
    actions:()=>sites.map(({b,index})=>{
-    const state=b.active===false?'暂停':b.progress<1?'施工中':'生产';
+    const state=b.active===false?'暂停':b.progress<1?'施工中':stockReached(b)?'已达停产线':'生产';
     return `<button data-inspect="${index}">${buildingDefs[b.type].label} · ${state} · ${['','低','中','高'][b.priority||1]}优先级<br><small>${siteStatus(b)}</small></button>`;
    }).join('')}
  ];

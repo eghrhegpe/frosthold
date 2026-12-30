@@ -62,7 +62,7 @@ function makeStub() {
 
 const HOOK = `
 globalThis.__sim = { nearestJob, changeRoleCap, roleWorkers, plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
-  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
+  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,canSow,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWelcome,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
   set routeSeed(v){seed=v},
@@ -1912,6 +1912,28 @@ function scriptedRun() {
  check('Shared lumber cap gates both sites without filling new slots or changing local limits',
   blocked&&open&&!sim.roleWorkers('lumber').length&&a.staffLimit+b.staffLimit===capacity,
   {blocked,open,capacity});
+}
+{
+ const sim=boot(); simCount++;
+ const mill=sim.buildings.find(b=>b.type==='lumber');
+ const other={...mill};
+ mill.stopAt=sim.resources.wood;
+ const gated=sim.jobLimit(mill)===0&&sim.jobLimit(other)>0;
+ sim.resources.wood--;
+ check('Only the selected producer stops at its stock threshold and reopens below it',gated&&sim.jobLimit(mill)>0);
+ const store={active:false,foodStock:4,rawGrain:6};
+ check('Closed granary keeps inventory and refuses new reservations',sim.storageRoom(store)===0&&sim.storedFood(store)===4&&store.rawGrain===6);
+ const plot=sim.buildings.find(b=>b.type==='plot');
+ plot.fallow=true;
+ const blocked=!sim.canSow(plot,0);
+ plot.fallow=false;
+ check('Spring sowing respects the local fallow switch',blocked&&sim.canSow(plot,0));
+ const beds=sim.popCap();
+ const house={type:'house',progress:1,active:false};
+ sim.buildings.push(house);
+ const closed=sim.popCap()===beds;
+ house.active=true;
+ check('Reopening a house restores three beds',closed&&sim.popCap()===beds+3);
 }
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);
