@@ -3,24 +3,62 @@
 // "pose rig" (a normal Object3D hierarchy that is NOT added to the scene) computes every part's world matrix,
 // which is then copied into the shared instance buffers. The rig keeps the exact same limb/head/tool/cargo
 // animation code working unchanged; only the final copy-into-InstancedMesh step is new.
-const _vGeo={};function villagerGeos(){if(_vGeo.ready)return _vGeo;_vGeo.ready=true;_vGeo.body=new THREE.CapsuleGeometry(.18,.38,4,7);_vGeo.head=new THREE.SphereGeometry(.145,10,8);_vGeo.hood=new THREE.SphereGeometry(.153,8,6,0,Math.PI*2,0,Math.PI*.55);_vGeo.pack=new THREE.BoxGeometry(.24,.28,.17);_vGeo.leg=new THREE.CapsuleGeometry(.055,.38*.48,3,5);_vGeo.arm=new THREE.CapsuleGeometry(.055,.34*.48,3,5);_vGeo.handle=new THREE.CylinderGeometry(.025,.03,.48,5);_vGeo.blade=new THREE.BoxGeometry(.2,.11,.035);_vGeo.pick=new THREE.CylinderGeometry(.006,.052,.39,5);_vGeo.log=new THREE.CylinderGeometry(.07,.07,.48,6);_vGeo.sack=new THREE.SphereGeometry(.17,7,6);_vGeo.stone=new THREE.DodecahedronGeometry(.15,0);return _vGeo}
+// Bake rigid details into their animated parent once, rather than adding draw calls per accessory.
+function villagerShape(...pieces){
+ const positions=[],normals=[],colors=[];
+ for(const [geometry,hex,x,y,z] of pieces){
+  const geo=geometry.toNonIndexed(),color=new THREE.Color(hex);
+  geo.translate(x,y,z);
+  positions.push(...geo.attributes.position.array);normals.push(...geo.attributes.normal.array);
+  for(let i=0;i<geo.attributes.position.count;i++)colors.push(color.r,color.g,color.b);
+ }
+ const result=new THREE.BufferGeometry();
+ for(const [name,data] of Object.entries({position:positions,normal:normals,color:colors}))
+  result.setAttribute(name,new THREE.Float32BufferAttribute(data,3));
+ return result;
+}
+const _vGeo={};function villagerGeos(){
+ if(_vGeo.ready)return _vGeo;
+ const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+ const band=(top,bottom,h)=>new THREE.CylinderGeometry(top,bottom,h,8).scale(1,1,.86);
+ const fur=0xead6ac,boot=0x392b28,hide=0x855038,brass=0xe4af55;
+ _vGeo.cloth=new THREE.MeshStandardMaterial({roughness:.95,flatShading:true,vertexColors:true});
+ _vGeo.body=villagerShape([band(.19,.155,.24),0xffffff,0,.07,0],
+  [band(.155,.205,.18),0xe6e6e6,0,-.14,0]);
+ _vGeo.head=villagerShape([new THREE.SphereGeometry(.163,10,7),0xeab18a,0,0,0],
+  ...[-1,1].map(side=>[box(.028,.04,.025),0x322322,side*.061,0,.145]),
+  [box(.043,.043,.036),0xce8263,0,-.033,.159]);
+ _vGeo.hood=villagerShape([band(.114,.183,.125),0x633f33,0,.081,-.024],
+  [band(.19,.192,.061),fur,0,.018,0],
+  ...[-1,1].map(side=>[box(.055,.138,.15),hide,side*.153,-.066,-.025]));
+ // Pack, belt and shearling collar share the torso transform.
+ _vGeo.pack=villagerShape([box(.26,.27,.144),hide,0,.026,-.191],
+  [box(.276,.099,.162),0xae7040,0,.112,-.194],
+  [box(.052,.084,.018),brass,0,.05,-.279],
+  [band(.168,.173,.056),boot,0,-.052,0],[box(.063,.044,.022),brass,0,-.052,.147],
+  [band(.167,.222,.083),fur,0,.205,0]);
+ _vGeo.leg=villagerShape([band(.074,.062,.205),0x49434a,0,.064,0],
+  [band(.079,.069,.135),boot,0,-.088,0],[box(.134,.089,.191),boot,0,-.158,.027]);
+ _vGeo.arm=villagerShape([band(.084,.068,.225),0x654739,0,.03,0],
+  [band(.078,.076,.047),fur,0,-.08,0],[new THREE.SphereGeometry(.067,7,5),boot,0,-.137,0]);
+ _vGeo.handle=new THREE.CylinderGeometry(.025,.03,.48,5);_vGeo.blade=new THREE.BoxGeometry(.2,.11,.035);_vGeo.pick=new THREE.CylinderGeometry(.006,.052,.39,5);_vGeo.log=new THREE.CylinderGeometry(.07,.07,.48,6);_vGeo.sack=new THREE.SphereGeometry(.17,7,6);_vGeo.stone=new THREE.DodecahedronGeometry(.15,0);_vGeo.ready=true;return _vGeo}
 // Population only grows (housing cap); 96 slots is generous headroom. Villagers past the cap are simulated
 // but not rendered (slot = -1), so a huge population can never index the instance buffers out of bounds.
 const VILLAGER_CAPACITY=96;const _hideMatrix=new THREE.Matrix4().makeScale(0,0,0);
 let _villagerParts=null,_nextVillagerSlot=0;
 function villagerParts(){if(_villagerParts)return _villagerParts;const G=villagerGeos(),P={};
- // One InstancedMesh per part (geometry + material). Body keeps one InstancedMesh per tunic colour (an
- // InstancedMesh can only carry one material); a villager writes a real matrix only into its own colour's
- // buffer and leaves a zero-scale (hidden) matrix in the other four.
- const defs=[['body0',G.body,mats.tunic[0],1],['body1',G.body,mats.tunic[1],1],['body2',G.body,mats.tunic[2],1],['body3',G.body,mats.tunic[3],1],['body4',G.body,mats.tunic[4],1],['head',G.head,mats.skin,1],['hood',G.hood,mats.hood,1],['pack',G.pack,mats.wood,0],['legL',G.leg,mats.limb,1],['legR',G.leg,mats.limb,1],['armL',G.arm,mats.limb,1],['armR',G.arm,mats.limb,1],['handle',G.handle,mats.wood,0],['blade',G.blade,mats.stone,0],['pick',G.pick,mats.stone,0],['log',G.log,mats.wood,0],['sack',G.sack,mats.sack,0],['stone',G.stone,mats.stone,0]];
- for(const [name,geo,mat,cast] of defs){const im=new THREE.InstancedMesh(geo,mat,VILLAGER_CAPACITY);im.count=0;im.castShadow=!!cast;im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<VILLAGER_CAPACITY;i++)im.setMatrixAt(i,_hideMatrix);world.add(im);P[name]=im}
+ // Per-instance dye lets all five coat colours share a single batch.
+ const defs=[['body',G.body,G.cloth,1],['head',G.head,G.cloth,1],['hood',G.hood,G.cloth,1],
+  ['pack',G.pack,G.cloth,0],['legL',G.leg,G.cloth,1],['legR',G.leg,G.cloth,1],
+  ['armL',G.arm,G.cloth,1],['armR',G.arm,G.cloth,1],['handle',G.handle,mats.wood,0],['blade',G.blade,mats.stone,0],['pick',G.pick,mats.stone,0],['log',G.log,mats.wood,0],['sack',G.sack,mats.sack,0],['stone',G.stone,mats.stone,0]];
+ for(const [name,geo,mat,cast] of defs){const im=new THREE.InstancedMesh(geo,mat,VILLAGER_CAPACITY);if(name==='body')for(let i=0;i<VILLAGER_CAPACITY;i++)im.setColorAt(i,mats.tunic[i%5].color);im.count=0;im.castShadow=!!cast;im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<VILLAGER_CAPACITY;i++)im.setMatrixAt(i,_hideMatrix);world.add(im);P[name]=im}
  _villagerParts=P;return P}
 function makeVillager(i){
  const G=villagerGeos(),g=new THREE.Group();
  const body=new THREE.Mesh(G.body,mats.tunic[i%5]);body.position.y=.62;g.add(body);
  const head=new THREE.Mesh(G.head,mats.skin);head.position.y=.99;g.add(head);
- const hood=new THREE.Mesh(G.hood,mats.hood);hood.position.y=1.04;g.add(hood);
- const pack=new THREE.Mesh(G.pack,mats.wood);pack.position.set(0,.64,-.18);g.add(pack);
+ const hood=new THREE.Mesh(G.hood,mats.hood);hood.position.y=.05;head.add(hood);
+ const pack=new THREE.Mesh(G.pack,mats.wood);body.add(pack);
  function limb(px,py,pz,len,geo){const pivot=new THREE.Group();pivot.position.set(px,py,pz);const mesh=new THREE.Mesh(geo,mats.limb);mesh.position.y=-len*.43;pivot.add(mesh);g.add(pivot);return{pivot,mesh}}
  const lL=limb(-.095,.43,0,.38,G.leg),lR=limb(.095,.43,0,.38,G.leg),aL=limb(-.235,.78,0,.34,G.arm),aR=limb(.235,.78,0,.34,G.arm);
  const tool=new THREE.Group();const handle=new THREE.Mesh(G.handle,mats.wood);handle.rotation.z=-.45;tool.add(handle);const blade=new THREE.Mesh(G.blade,mats.stone);blade.position.set(.12,.18,0);blade.rotation.z=-.5;tool.add(blade);tool.position.set(.28,-.2,.02);aR.pivot.add(tool);
@@ -65,7 +103,7 @@ function syncVillagerInstance(v){if(v.slot<0)return;const P=villagerParts(),p=v.
  P.handle.setMatrixAt(s,kind?p.handle.matrixWorld:_hideMatrix);
  P.blade.setMatrixAt(s,kind&&kind!=='pick'?p.blade.matrixWorld:_hideMatrix);
  P.pick.setMatrixAt(s,kind==='pick'?p.blade.matrixWorld:_hideMatrix);
- for(let c=0;c<5;c++)P['body'+c].setMatrixAt(s,c===v.colorIndex?p.body.matrixWorld:_hideMatrix);
+ P.body.setMatrixAt(s,p.body.matrixWorld);
  const on=v.cargo.visible;P.log.setMatrixAt(s,on&&p.log.visible?p.log.matrixWorld:_hideMatrix);P.sack.setMatrixAt(s,on&&p.sack.visible?p.sack.matrixWorld:_hideMatrix);P.stone.setMatrixAt(s,on&&p.stoneCargo.visible?p.stoneCargo.matrixWorld:_hideMatrix)}
 function commitVillagerInstances(){const P=villagerParts();for(const k in P){P[k].count=_nextVillagerSlot;P[k].instanceMatrix.needsUpdate=true}}
 // Spawn / idle spots: walkable tiles around the central stockpile, never inside a building footprint.
