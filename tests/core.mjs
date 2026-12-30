@@ -3,7 +3,7 @@
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
-//   node tests/core.mjs --fields | --scale [--reach | --compare] [--tail --verbose] [--handoff | --longest]
+//   node tests/core.mjs --fields | --scale [--batch | --reach | --compare] [--tail --verbose] [--handoff | --longest]
 //   node tests/core.mjs --economy [--growth-only]
 //
 // How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
@@ -141,6 +141,38 @@ function boot(randomSeed, tutorial=false, audit=null) {
     (queue,approach)=>{productionQueue=queue;buildingApproach=approach});
   };
   __sim.supporting=supporting;
+  // Test-only tool widths. Reserve a straight strip around the assigned center.
+  __sim.batchHarvest=width=>{
+   const available=availableFieldBed,assign=assignProduction,next=continueFieldWork;
+   availableFieldBed=(b,v)=>villagers.some(w=>onProduction(w)&&w.strip?.includes(b))?null:available(b,v);
+   assignProduction=(v,...args)=>{
+    if(!assign(v,...args))return false;
+    const b=v.job;
+    if(b.type==='plot'){
+     const sides=(dx,dz)=>b.region.filter(t=>t.active!==false&&!t.removed&&
+      Math.abs(t.x-b.x)===dx&&Math.abs(t.z-b.z)===dz&&
+      cropStage(t.sown?.[0])===4&&availableFieldBed(t,v)===0);
+     const row=sides(1,0),col=sides(0,1);
+     v.strip=(row.length>=col.length?row:col).slice(0,width-1);
+    }
+    return true;
+   };
+   const leave=leaveStation;
+   leaveStation=v=>{v.strip=null;leave(v)};
+   continueFieldWork=(v,b)=>{
+    if(v.state==='working'&&!b.sown[0])for(const t of v.strip||[]){
+     if(t.active===false||t.removed||cropStage(t.sown?.[0])!==4)continue;
+     const crop=cropDefinition(t.sown[0]);
+     t.sown[0]=null;
+     t.sownYears??=[];
+     t.sownYears[0]=year;
+     const amount=+(crop.yield*p2.yieldMult(v,t)).toFixed(2);
+     p2.afterCycle(v,t);
+     dropGoods(v,t,crop.goods,amount,0,false,true);
+    }
+    return next(v,b);
+   };
+  };
   __sim.harvests=new Map();
   __sim.woodOutput=0;
   const drop=dropGoods;
@@ -376,7 +408,8 @@ function firstSpot(sim, type, rot = 0) {
 let simCount=0;
 if(args.includes("--scale")){
  const {scale}=await import("./scale.mjs");
- if(args.includes('--reach'))scale(boot,check,'reach');
+ if(args.includes('--batch'))scale(boot,check,'batch');
+ else if(args.includes('--reach'))scale(boot,check,'reach');
  else scale(boot,check,args.includes('--compare'),args.includes('--tail'),args.includes('--longest')?'longest':args.includes('--handoff'));
  process.exit(results.some(r=>!r.ok)?1:0);
 }

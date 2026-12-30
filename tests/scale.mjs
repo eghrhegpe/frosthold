@@ -1,8 +1,8 @@
 // Controlled spring workload. Extend the starting plots and flatten only the test footprint.
 export function scale(boot,check,compare=false,tail=false,handoff=false){
  const totals={};
- const harvest=compare==='reach',baseline=new Map();
- const strategies=harvest?['nearest','reach']:compare?['nearest','edge','cost','spread','far','local','adjacent','continue']:['nearest'];
+ const batch=compare==='batch',harvest=batch||compare==='reach',baseline=new Map();
+ const strategies=batch?['nearest','double','triple']:harvest?['nearest','reach']:compare?['nearest','edge','cost','spread','far','local','adjacent','continue']:['nearest'];
  for(const startAt of compare||tail||handoff?['home','west','east']:['home'])
  for(const strategy of strategies)
  for(const shape of [3,5,10,'compact','openU','U','overlap']){
@@ -47,7 +47,7 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
    for(const b of sites)b.sown=[{start:-100,duration:12}];
   }
   const done=b=>Boolean(b.sown?.[0])!==harvest;
-  const labor=new Map();
+  const labor=new Map(),sizes=[0,0,0];
   let inPlace=0;
   while(s.villagers.length<crew)s.spawnVillager();
   const people=s.villagers.slice(-crew);
@@ -57,7 +57,9 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
    const order=[...sites].sort((a,b)=>(startAt==='west'?a.x-b.x:b.x-a.x)||b.z-a.z);
    people.forEach((v,i)=>{v.x=order[i].x-.5;v.z=order[i].z-.5});
   }
-  if(compare&&!forest)s.comparePlots(plotStrategy(strategy));
+  if(compare&&!forest)s.comparePlots(plotStrategy(batch?'nearest':strategy));
+  const width=strategies.indexOf(strategy)+1;
+  if(batch&&width>1)s.batchHarvest(width);
   let earlyIdle=0,walk=0,idle=0,duplicates=0,peak=0,steps=0;
   const seen=new Set(),claims=new Map();
   let transfer;
@@ -67,6 +69,7 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
    const before=people.map(v=>[v.x,v.z]);
    const previous=trace&&people.map(v=>v.job);
    if(harvest)for(const v of people)if(v.state==='working'){
+    if(batch&&!labor.has(v.job))sizes[v.strip?.length||0]++;
     labor.set(v.job,(labor.get(v.job)||0)+1);
     const d=tileDistance(v,v.job);
     if(d>1)throw Error('Out of reach');
@@ -108,6 +111,11 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
     const key=forest?v.treeId:v.job;
     if(key==null||targets.has(key))duplicates++;
     targets.add(key);
+    if(batch)for(const t of v.strip||[]){
+     if(targets.has(t)||v.strip.length>=width)duplicates++;
+     targets.add(t);
+     seen.add(t);
+    }
    }
    // Counterfactual: one transfer after all plots are claimed, before work begins.
    if(handoff&&!forest&&!transfer&&seen.size===sites.length){
@@ -128,26 +136,51 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
      break;
     }
    }
-   peak=Math.max(peak,targets.size);
+   peak=Math.max(peak,batch?people.filter(v=>sites.includes(v.job)).length:targets.size);
    if(!forest&&sites.every(done))break;
   }
   const output=forest?s.woodOutput:sites.filter(done).length;
   if(harvest){
    const key=shape+' '+startAt,amounts=sites.map(b=>s.harvests.get(b));
-   const result=JSON.stringify([sites.map(b=>labor.get(b)),amounts]);
+   const result=JSON.stringify([batch?null:sites.map(b=>labor.get(b)),amounts,s.resources.toolWear,s.resources.tools]);
    if(strategy==='nearest')baseline.set(key,result);
    // Two full columns advance in lockstep by two tiles, leaving no adjacent work.
    const lockstep=startAt!=='home'&&(shape===10||shape==='U');
+   if(batch)check('Action coverage '+key+' '+strategy,
+    sizes.reduce((n,count,i)=>n+count*(i+1),0)===sites.length&&
+    [...labor.values()].every(ticks=>ticks===30),{sizes});
    check('Harvest '+key+' '+strategy,amounts.every(n=>n>0)&&baseline.get(key)===result&&
-    (strategy==='nearest'||lockstep?inPlace===0:inPlace>0),{inPlaceTicks:inPlace,amount:amounts.reduce((a,b)=>a+b,0)});
+    (batch||strategy==='nearest'||lockstep?inPlace===0:inPlace>0),{inPlaceTicks:inPlace,amount:amounts.reduce((a,b)=>a+b,0)});
   }
   if(compare&&!forest){
    const t=totals[strategy]??={runs:0,seconds:0,walk:0,searches:0,costCalls:0};
+   if(batch){
+    t.actions=(t.actions||0)+labor.size;
+    t.fullTriples=(t.fullTriples||0)+sizes[2];
+   }
    t.runs++;
    t.seconds+=steps/20;
    t.walk+=walk;
    t.searches+=s.searches;
    t.costCalls+=s.costCalls;
+  }
+  const searches=s.searches,costCalls=s.costCalls;
+  if(batch&&shape===3){
+   // Same material-ready public work order after harvesting. Observe to t=60s.
+   if(!s.placeBuilding('house',3,4,0,false))throw Error('House placement failed');
+   const house=s.buildings.at(-1);
+   house.materialsDelivered=house.materialsRequired;
+   s.builderTarget=1;
+   let started,work=0;
+   for(let i=steps;i<1200;i++){
+    s.stepWorld(.05);
+    if(people.some(v=>v.job===house&&['clearingSite','building'].includes(v.state))){
+     started??=(i+1)/20;
+     work+=.05;
+    }
+    if(house.progress===1)break;
+   }
+   check('House '+startAt+' '+strategy,!!started&&house.progress>0,{started,work:+work.toFixed(2),progress:house.progress});
   }
   let finish;
   if(trace){
@@ -158,9 +191,9 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
     walk:+r.walk.toFixed(2),withIdle:r.alone/20,closer:r.closer/20}))
     .filter(r=>r.claim>sites.length-crew||r.end===steps/20);
   }
-  check('Scale '+shape+' '+startAt+' '+strategy,!duplicates&&s.searches<=(forest?30:sites.length*2)&&peak===crew&&seen.size===sites.length&&
+  check('Scale '+shape+' '+startAt+' '+strategy,!duplicates&&searches<=(forest?30:sites.length*2)&&peak===crew&&seen.size===sites.length&&
    (forest?output>0:output===sites.length&&sites[0].region.length===sites.length),
-   {transfer,finish,crew,sites:sites.length,peak,output,seconds:steps/20,walk:+walk.toFixed(2),idlePct:+(100*idle/steps/crew).toFixed(2),earlyIdleSeconds:forest?undefined:earlyIdle/20,duplicates,searches:s.searches,costCalls:s.costCalls});
+   {transfer,finish,crew,sites:sites.length,peak,output,seconds:steps/20,walk:+walk.toFixed(2),idlePct:+(100*idle/steps/crew).toFixed(2),earlyIdleSeconds:forest?undefined:earlyIdle/20,duplicates,searches,costCalls,actions:batch?labor.size:undefined});
  }
  if(compare)console.table(totals);
 }
