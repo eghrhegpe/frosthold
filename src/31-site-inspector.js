@@ -12,7 +12,7 @@ function siteFacts(b){
  if(t==='house')return ['🛏️',b.active===false?'0':'+3','住宅床位','全村入住 '+villagers.length+' / '+popCap()+' · 木柴 '+n(resources.firewood)+(b.active!==false&&popCap()-3<villagers.length?' · 剩余床位不足以关闭':'')];
  if(t==='watch')return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒','射程 9 格 · 每秒伤害 3 · '+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')];
  if(t==='granary'||t==='barn')return ['📦',n(storedFood(b)+grainStock(b))+'/'+storageCapacity(b),'本仓库存','口粮 '+storedFood(b).toFixed(1)+' · 原粮 '+grainStock(b).toFixed(1)+' · 在途预留 '+reservedFood(b).toFixed(1)];
- const key=siteOutputs[t],stock=n(resources[key]||0);
+ const key=siteStockKey[t],stock=n(resources[key]||0);
  if(!key)return ['⚙️','—',buildingDefs[t].label,buildingInfo(b).detail];
  let info='';
  if(['lumber','hunter','gather'].includes(t)){
@@ -55,7 +55,7 @@ function refreshSiteStaff(opening=false){
  if(!opening&&!$('siteInfo').matches(':popover-open'))return;
  const crew=siteView==='staff'&&staff,remove=siteView==='remove',data=!crew&&!remove;
  $('siteStaff').hidden=!crew;
- $('siteTarget').hidden=!(data&&done&&siteOutputs[b.type]);
+ $('siteTarget').hidden=!(data&&done&&siteStockKey[b.type]);
  $('siteSow').hidden=!(data&&done&&isField(b));
  $('demolish').hidden=!remove;
  if(remove){
@@ -85,7 +85,7 @@ for(const [id,view] of Object.entries({siteData:'data',openStaff:'staff',openRem
 }
 for(const [id,delta] of Object.entries({targetMinus:-1,targetPlus:1,targetReset:0})){
  $(id).onclick=()=>{
-  const b=selected,key=siteOutputs[b.type],step=key==='tools'?1:5;
+  const b=selected,key=siteStockKey[b.type],step=key==='tools'?1:5;
   b.stopAt=delta?Math.max(0,(b.stopAt??Math.floor(resources[key]||0))+delta*step):undefined;
   refreshSiteStaff();save();
  };

@@ -94,6 +94,7 @@ p2.meshes.blacksmith=(g,{box,roofMesh,wood,roof,mats})=>{
 
 // ── 生产工种：矿场 / 铁匠铺 ─────────────────────────────────────────────────────────
 p2.jobs.mine={
+  stockKey:'ore',
   canAssign(b,v){return p2MineHasRock(b.x,b.z)},
   work(v,b){
     if(!p2MineHasRock(b.x,b.z)){releaseVillager(v);message('矿场附近的岩石露头已采尽，请靠近原岩格建造。');return false}
@@ -102,6 +103,7 @@ p2.jobs.mine={
   },
 };
 p2.jobs.blacksmith={
+  stockKey:'tools',
   canAssign(b,v){return true},
   work(v,b){
     if(!(resources.ore>=P2_BLACKSMITH_ORE_COST&&resources.tools+groundLots.reduce((n,l)=>n+(l.kind==='tool'?l.amount:0),0)<p2ToolCap()))return false;
