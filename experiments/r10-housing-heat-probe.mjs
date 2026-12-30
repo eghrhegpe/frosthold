@@ -46,7 +46,7 @@ console.log('# R10-E 住宅供暖最小验证\n');
   check('空屋+无人：热耗 0', s.p2.housingHeat.rate() === 0);
 
   setPop(s, 1); h.occupants = 1;
-  check('单人木屋：0.012/s（1.08/冬）', approx(s.p2.housingHeat.rate(), 0.012), `rate=${s.p2.housingHeat.rate()}`);
+  check('单人住整栋木屋：按整栋热负荷 0.036/s（3.24/冬，合住可分摊）', approx(s.p2.housingHeat.rate(), 0.036), `rate=${s.p2.housingHeat.rate()}`);
 
   h.occupants = 3;
   check('满住木屋：0.036/s（3.24/冬）', approx(s.p2.housingHeat.rate(), 0.036), `rate=${s.p2.housingHeat.rate()}`);
@@ -87,7 +87,7 @@ console.log('# R10-E 住宅供暖最小验证\n');
   h.occupants = 1; setPop(s,1);
   await advanceToWinter(s);
   const r = await runWinter(s);
-  check('真实冬季：单人木屋耗柴≈1.08', approx(r.used, 1.08, 0.03), `used=${r.used.toFixed(3)}`);
+  check('真实冬季：单人住木屋耗柴≈3.24（整栋热负荷，合住分摊）', approx(r.used, 3.24, 0.03), `used=${r.used.toFixed(3)}`);
 }
 {
   const s = fresh(0); setPop(s,0);

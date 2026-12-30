@@ -1,14 +1,20 @@
 // Keep one sample per game second. Reloading starts a fresh observation window.
 const flowKeys={food:'口粮',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'};
 const ledger=[];
-// R10-G experiment only. The shipped default is legacy single-hand-mill behavior.
-// Headless runners enable it by setting globalThis.__R10_GRIND__ before the game script runs.
+// R10 standard playable mode: parallel hand-milling is enabled by default in the
+// playable build; legacy single-hand-mill behavior remains available by setting
+// globalThis.__R10_LEGACY__ = true before load (for old golden/regression runs).
+const R10_LEGACY=typeof globalThis!=='undefined'&&globalThis.__R10_LEGACY__===true;
 const R10_GRIND={
- enabled:typeof globalThis!=='undefined'&&globalThis.__R10_GRIND__===true,
- maxWorkers:3,
+ enabled:!R10_LEGACY,
+ maxWorkers:5,
  cooldown:5,
  targetFoodPerPop:8.01
 };
+// R10-G2 logistics probe: 12 raw grain buffer was filled by in-flight deliveries;
+// standard playable candidate raises the mill input buffer to 24 (still a probe
+// parameter, evaluate in full-year playtest before locking).
+const MILL_GRAIN_BUFFER=24;
 const r10GrindState={nextAt:-99,target:0,forced:null,batches:0,foodDropped:0,lastReason:'disabled'};
 if(R10_GRIND.enabled&&typeof p2!=='undefined'){
  p2.r10Grind={
@@ -59,7 +65,7 @@ function offerMillSupply(v,mills){
  if(totalGrain()<=0)return false;
  for(const mill of workingMills(mills)){
   const incoming=groundLots.reduce((sum,l)=>sum+(l.mill===mill?l.amount:0),0);
-  const room=12-(mill.millGrain||0)-incoming;
+  const room=MILL_GRAIN_BUFFER-(mill.millGrain||0)-incoming;
   if(room<1e-8||!buildingApproach(mill,v))continue;
   for(const store of [null,...granaries()]){
    const amount=Math.min(6,room,grainStock(store));
@@ -265,10 +271,10 @@ function economyPage(){
  <p class="pageSub">未成年或安置中 ${trainees.length} 人</p>
  <div class="pageSection">原粮加工</div>
  <p class="pageSub">粮仓与堆场原粮 ${totalGrain().toFixed(1)} · 启用水磨 ${workingMills().length} 座</p>
- <p class="pageSub">农田收获原粮。搬运工从库房送原粮到水磨，加工完成后再把口粮运入库。没有启用的水磨时，议事厅负责小批量手磨。</p>
+ <p class="pageSub">农田收获原粮。搬运工从库房送原粮到水磨，加工完成后再把口粮运入库。水磨与议事厅手磨可同时工作：水磨连续加工更省劳动，手磨在秋收峰值或缺料时由空闲居民并行补位。</p>
  <div class="pageActions"><button data-mode="mill">选址建造水磨 · 20 木 8 石</button></div>
  <div class="pageSection">农田自动调度 · ${reserveStatus}</div>
- <p class="pageSub">连片农田每 5 格设 1 个农职（向上取整）。原班农工负责春播和收割，农闲时可以送料、磨粮和搬运。春播照常安排，粮仓满时收获留在地面待运。入秋最后 30 秒优先抢收，入冬仍在田里的作物会受霜损失。</p>
+ <p class="pageSub">农田按当季工作量动态估算用工（春播整季、入秋约 45 秒成熟后约 45 秒抢收；工具越好单格用时越短），农闲时可送料、磨粮和搬运。粮仓满时收获留在地面待运，入冬仍在田里的作物会受霜损失。</p>
  <div class="pageActions">${pageButton(resources.autoFarm?'关闭固定农职':'启用固定农职','reserve')}</div>
  <div class="pageSection">库存趋势 · 近 ${Math.round(seconds)} 游戏秒</div>
  <p class="pageSub">交付只计运抵物资，净变包含建设、消耗和损失。曲线各自缩放。</p>${rows}`;

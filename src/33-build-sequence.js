@@ -3,7 +3,7 @@ const BUILD_SEQ_OFF=/(?:^|[?&])buildseq=0(?:&|$)/.test(typeof location!=='undefi
 const BUILD_STAGES=[
  {id:'settle',name:'站稳脚跟',unlocks:['gather','woodcutter','house','plot','lumber','stonePit'],advance:{of:['house','gather','woodcutter'],need:2}},
  {id:'process',name:'加工与防御',unlocks:['granary','mill','watch'],advance:{of:['granary','mill','watch'],need:1}},
- {id:'craft',name:'分工',unlocks:['mine','blacksmith','hunter','tailor'],advance:{of:['mine','blacksmith','hunter','tailor'],need:2}},
+ {id:'craft',name:'分工',unlocks:['mine','blacksmith','hunter','tailor','stoneHouse'],advance:{of:['mine','blacksmith','hunter','tailor'],need:2}},
  {id:'prosper',name:'丰足与贸易',unlocks:['market','barn','tradingPost','school','dorm'],advance:null},
 ];
 const BUILD_STAGE_TYPES=new Set(BUILD_STAGES.flatMap(s=>s.unlocks));
