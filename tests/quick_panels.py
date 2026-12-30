@@ -177,6 +177,7 @@ with sync_playwright() as pw:
         p.click('#navPages [data-page="overview"]')
         assert p.inner_text('[data-quick="grid"] small')=='关'
         assert p.inner_text('[data-quick="crops"] small')=='关'
+        p.click('#navPages [data-page="build"]')
         p.click('[data-quick="rotate"]')
         old=p.inner_text('#quickTitle')
         p.click('[data-action="rotate"]')

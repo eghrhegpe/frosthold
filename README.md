@@ -63,7 +63,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 | 命令 | 内容 | 耗时 / 结果 |
 |---|---|---|
 | `node tests/core.mjs` | Node 核心回归（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、单格耕地连片/水磨/物资守恒、村民实例容量保护、木柴与劈柴场 T8.1/T8.2、采集小屋 T8.3、工具/食物/健康/狩猎 T9.1–T9.6 等）；本次启动 105 个全新模拟 | **252/252 通过，约 49 秒**（脚本内统计 49,030 ms，墙钟约 50 s） |
-| `node tests/budget.mjs` | 体积/构建/场景门禁（共 5 项）：`src/*.js` 与 HTML 字节上限、HTML 是否由当前 src 构建（`build.mjs --check`，旧产物或缺失直接失败）、浏览器场景撞号、文件名与文件内 `S<N>.` 标签一致；不限制模块数/p2 键，也不做静态解析。`--report` 看体检，`node tools/bloat-report.mjs --json` 输出 JSON。需先 `node build.mjs` | **5/5 通过，瞬间** |
+| `node tests/budget.mjs` | 体积提示 + 构建/场景硬门禁：**硬门禁 3 项**（HTML 是否由当前 src 构建 `build.mjs --check`，旧产物或缺失直接失败；浏览器场景撞号；文件名与文件内 `S<N>.` 标签一致）。`src/*.js` 与 HTML 的字节阈值（参考阈值 455,000 / 490,000 B，历史基线留余量，非性能临界值）**只作增长提示，超出输出 WARN、不影响退出码**；摘要格式 `BUDGET SUMMARY: N/3 hard gates passed; M size warning(s)`。不限制模块数/p2 键，也不做静态解析。`--report` 看体检，`node tools/bloat-report.mjs --json` 输出 JSON。需先 `node build.mjs` | **3/3 硬门禁通过、0 个体积警告，瞬间** |
 | `python3 tests/audit.py frosthold-threejs.html [s1 …]` | 浏览器功能审计：内置场景 S1–S18（写在 `tests/audit.py`），并自动发现 `tests/scenarios/s<N>_*.py`；当前外部场景为 **s19–s33 共 15 个文件，源码静态合计 126 处 `check()` 断言**。覆盖真实点击、截图、控制台零报错、村民 draw-call 不变量、暂停静止/可走格、当季提示/农田预计收获/冬季低柴 HUD 与总览提示条等。不传场景名时跑全部（S1–S33），传名字只跑指定场景。**本次未跑浏览器，通过数与耗时未复测**；旧文档「s23–s29 56/56」「S1–S22 漂移」是历史结果，不代表当前主干，实际以运行末尾 `SUMMARY: x/y passed` 为准 | 浏览器耗时随场景；未复测 |
 | `python3 tests/test_audit_scenarios.py` | 场景发现纯单测（不启动浏览器）：正常发现、数字撞号、文件名与文件内 `S<N>.` 标签不一致、忽略非场景文件等 | **10/10 通过，瞬间** |
 | `python3 tests/check_align.py frosthold-threejs.html` | 建筑网格对齐（网格中心 vs 占地格质心），逐项打印，末尾输出 `ALIGN SUMMARY` 统计 ok/bad。**本次未跑浏览器，旧写「23 项 / 约 15 秒」未复测**，实际检查项数以运行输出为准 | 浏览器；未复测 |
