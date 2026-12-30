@@ -1,7 +1,7 @@
 // Controlled spring workload. Extend the starting plots and flatten only the test footprint.
 export function scale(boot,check,compare=false,tail=false,handoff=false){
  const totals={};
- const strategies=compare?['nearest','edge','cost','spread','far','local']:['nearest'];
+ const strategies=compare?['nearest','edge','cost','spread','far','local','adjacent','continue']:['nearest'];
  for(const startAt of compare||tail||handoff?['home','west','east']:['home'])
  for(const strategy of strategies)
  for(const shape of [3,5,10,'compact','openU','U','overlap']){
@@ -140,6 +140,7 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
 function plotStrategy(strategy){
  return ({productionQueue,workSpots,freeStation,reachableApproach,buildingApproach},install)=>{
   if(strategy==='nearest')return;
+  const adjacent=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)===1;
   let route;
   install((v,...args)=>{
    const jobs=productionQueue(v,...args);
@@ -154,9 +155,18 @@ function plotStrategy(strategy){
     if(index>0)jobs.unshift(...jobs.splice(index,1));
     return jobs;
    }
+   // Compare routing on entry with routing only after a local patch runs out.
+   if(strategy==='adjacent'||strategy==='continue'){
+    if(v.job?.type==='plot'){
+     const next=jobs.findIndex(j=>adjacent(j.job,v.job));
+     if(next>=0){
+      if(next)jobs.unshift(...jobs.splice(next,1));
+      return jobs;
+     }
+    }else if(strategy==='continue')return jobs;
+   }
    if(strategy==='edge'){
     // Finish adjacent tips before entering a patch with many exits.
-    const adjacent=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)===1;
     for(const j of jobs)j.exits=adjacent(j.job,v.job??{})?
      jobs.filter(k=>adjacent(j.job,k.job)).length:Infinity;
     return jobs.sort((a,b)=>a.exits-b.exits||a.d-b.d);
