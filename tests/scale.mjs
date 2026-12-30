@@ -2,7 +2,7 @@
 export function scale(boot,check,compare=false,tail=false,handoff=false){
  const totals={};
  const batch=compare==='batch',harvest=batch||compare==='reach',baseline=new Map();
- const strategies=batch?['nearest','double','triple']:harvest?['nearest','reach']:compare?['nearest','edge','cost','spread','far','local','adjacent','continue']:['nearest'];
+ const strategies=batch?['nearest','double','triple','planned']:harvest?['nearest','reach']:compare?['nearest','edge','cost','spread','far','local','adjacent','continue']:['nearest'];
  for(const startAt of compare||tail||handoff?['home','west','east']:['home'])
  for(const strategy of strategies)
  for(const shape of [3,5,10,'compact','openU','U','overlap']){
@@ -58,8 +58,8 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
    people.forEach((v,i)=>{v.x=order[i].x-.5;v.z=order[i].z-.5});
   }
   if(compare&&!forest)s.comparePlots(plotStrategy(batch?'nearest':strategy));
-  const width=strategies.indexOf(strategy)+1;
-  if(batch&&width>1)s.batchHarvest(width);
+  const width=strategy==='double'?2:3;
+  if(batch&&strategy!=='nearest')s.batchHarvest(width,strategy==='planned'?planStrips(sites,width):null);
   let earlyIdle=0,walk=0,idle=0,duplicates=0,peak=0,steps=0;
   const seen=new Set(),claims=new Map();
   let transfer;
@@ -146,6 +146,7 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
    if(strategy==='nearest')baseline.set(key,result);
    // Two full columns advance in lockstep by two tiles, leaving no adjacent work.
    const lockstep=startAt!=='home'&&(shape===10||shape==='U');
+   if(strategy==='planned'&&shape===3)check('Three complete rows '+key,sizes[2]===3,{sizes});
    if(batch)check('Action coverage '+key+' '+strategy,
     sizes.reduce((n,count,i)=>n+count*(i+1),0)===sites.length&&
     [...labor.values()].every(ticks=>ticks===30),{sizes});
@@ -268,4 +269,24 @@ function plotStrategy(strategy){
    return ap;
   });
  };
+}
+
+// Snapshot the ripe test plots before dispatch. Split at gaps and region boundaries.
+function planStrips(sites,width){
+ function split(axis,line){
+  const strips=[];
+  let last;
+  for(const b of [...sites].sort((a,b)=>a[line]-b[line]||a[axis]-b[axis])){
+   if(!last||last.region!==b.region||last[line]!==b[line]||last[axis]+1!==b[axis]||
+      strips.at(-1).length===width)strips.push([]);
+   strips.at(-1).push(b);
+   last=b;
+  }
+  return strips;
+ }
+ const rows=split('x','z'),cols=split('z','x'),plan=new Map();
+ for(const strip of rows.length<=cols.length?rows:cols){
+  for(const b of strip)plan.set(b,strip);
+ }
+ return plan;
 }

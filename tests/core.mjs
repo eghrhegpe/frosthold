@@ -142,14 +142,26 @@ function boot(randomSeed, tutorial=false, audit=null) {
   };
   __sim.supporting=supporting;
   // Test-only tool widths. Reserve a straight strip around the assigned center.
-  __sim.batchHarvest=width=>{
+  __sim.batchHarvest=(width,plan)=>{
+   if(plan){
+    // Keep outer tiles as fallback when a three-tile center cannot be reached.
+    const queue=productionQueue;
+    productionQueue=(...args)=>{
+     const jobs=queue(...args),open=new Set(jobs.map(j=>j.job));
+     const fallback=({job})=>{
+      const strip=plan.get(job);
+      return +(strip?.length===3&&strip[1]!==job&&open.has(strip[1]));
+     };
+     return jobs.sort((a,b)=>b.rank-a.rank||fallback(a)-fallback(b));
+    };
+   }
    const available=availableFieldBed,assign=assignProduction,next=continueFieldWork;
    availableFieldBed=(b,v)=>villagers.some(w=>onProduction(w)&&w.strip?.includes(b))?null:available(b,v);
    assignProduction=(v,...args)=>{
     if(!assign(v,...args))return false;
     const b=v.job;
     if(b.type==='plot'){
-     const sides=(dx,dz)=>b.region.filter(t=>t.active!==false&&!t.removed&&
+     const sides=(dx,dz)=>(plan?.get(b)??b.region).filter(t=>t.active!==false&&!t.removed&&
       Math.abs(t.x-b.x)===dx&&Math.abs(t.z-b.z)===dz&&
       cropStage(t.sown?.[0])===4&&availableFieldBed(t,v)===0);
      const row=sides(1,0),col=sides(0,1);
