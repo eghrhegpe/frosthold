@@ -80,8 +80,7 @@ globalThis.__sim = { nearestJob, changeRoleCap, roleWorkers, plantRectangle,plot
   get buildingDefs(){return buildingDefs},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
-  mobileToolPicker,
-  pickMobileTool(page,id){showMobileTool(page,{dataset:{mobileTool:id}});return $('mobileToolInfo').innerHTML;},
+  quickItems,
   spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance,
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
@@ -247,14 +246,13 @@ const t0 = performance.now();
 let simCount = 0;
 const sim0 = boot(); simCount++;
 {
- const picker=sim0.mobileToolPicker('land');
- const road=sim0.pickMobileTool('land','road');
- const clearing=sim0.pickMobileTool('land','clearing');
- check('Mobile planning initially shows accessible icons without cost or placement controls',
-  picker.includes('aria-label="铺设道路"')&&!picker.includes('每格 2 木材')&&!picker.includes('data-mode='));
- check('Selecting a tool reveals its details without changing the map mode',
-  road.includes('每格 2 木材')&&road.includes('data-mode="road"')&&sim0.mode==='select');
- check('Automatic clearing is informational only',clearing.includes('自动清障')&&!clearing.includes('data-mode='));
+ const items=sim0.quickItems('land');
+ const road=items.find(i=>i.key==='road'), clearing=items.find(i=>i.key==='clearing');
+ check('Land tools have distinct icons, labels and current totals',
+  new Set(items.map(i=>i.icon)).size===4&&items.every(i=>i.label&&Number.isInteger(i.value)));
+ check('Reading road costs and action leaves the map in select mode',
+  road.detail.includes('每格 2 木材')&&road.actions.includes('data-mode="road"')&&sim0.mode==='select');
+ check('Automatic clearing is informational only',clearing.detail.includes('自动清障')&&!clearing.actions);
 }
 {
  const sim=boot(); simCount++;

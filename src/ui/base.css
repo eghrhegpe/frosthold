@@ -113,13 +113,18 @@ button.primary{background:linear-gradient(180deg,#a17d42,#76582e);border-color:#
 #pageHelp { max-width:min(300px,75vw); padding:16px; color:#f3ead4; background:#19332d; border:1px solid #947e4d; border-radius:12px; line-height:1.7; font-size:14px; box-shadow:0 10px 32px #0008; }
 #pageHelp::backdrop { background:#08191555; }
 
-[data-quick-page="people"] .quickIcons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
-[data-quick-page="people"] .quickIcons button { display:grid; justify-items:center; gap:4px; font-size:22px; padding:8px 0 }
-[data-quick-page="people"] .quickIcons small { font:600 13px system-ui; color:#f4e5bf }
-[data-quick-page="people"] [aria-pressed="true"] { border-color:var(--gold); background:#56462c }
-#roleInfo:not(:popover-open) { display:none }
-#roleInfo:popover-open { display:grid; gap:12px; margin:auto; padding:16px; width:min(260px,78vw); color:#f3ead4; background:#19332d; border:1px solid #947e4d; border-radius:12px; box-shadow:0 10px 32px #0008 }
-#roleInfo::backdrop { background:#08191555 }
-#roleInfo p { font-size:13px; margin:6px 0 0 }
-#roleInfo .quickActions { display:flex; gap:8px }
-#roleInfo button { flex:1; min-height:44px }
+[data-quick-page] .quickIcons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+[data-quick-page] .quickIcons button { display:grid; justify-items:center; gap:4px; font-size:22px; padding:8px 0 }
+[data-quick-page] .quickIcons small { font:600 13px system-ui; color:#f4e5bf }
+[data-quick-page] [aria-pressed="true"] { border-color:var(--gold); background:#56462c }
+#quickInfo:not(:popover-open) { display:none }
+#quickInfo:popover-open { display:grid; gap:12px; margin:auto; padding:16px; width:min(260px,78vw); color:#f3ead4; background:#19332d; border:1px solid #947e4d; border-radius:12px; box-shadow:0 10px 32px #0008 }
+#quickInfo::backdrop { background:#08191555 }
+#quickInfo p { font-size:13px; margin:6px 0 0 }
+#quickInfo .quickActions { display:flex; gap:8px }
+#quickInfo button { flex:1; min-height:44px }
+
+[data-quick-page] .quickIcons button[aria-pressed=true]{border-color:var(--gold);background:#56462c}
+#quickInfo:popover-open{max-height:70dvh;overflow:auto;line-height:1.6}
+#quickInfo .quickActions:empty{display:none}
+#quickInfo svg{display:block;margin-top:10px;background:#102720;border-radius:6px}

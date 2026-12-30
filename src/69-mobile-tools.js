@@ -23,16 +23,24 @@ function quickItems(page){
    })
   ];
  }
- const first=ledger[0],last=ledger.at(-1);
+ if(page==='land'){
+  const count=test=>grid.filter(test).length;
+  return [
+   {key:'road',icon:'🛤️',label:'道路',value:count(t=>t.road),detail:'每格 2 木材 · 移速 +35%',actions:'<button data-mode="road">铺路</button>'},
+   {key:'quarry',icon:'🪨',label:'岩石露头',value:count(t=>t.type==='rock'),detail:'开凿 12 秒 · 每块 5 石料 · 不再生',actions:'<button data-mode="quarry">采石</button>'},
+   {key:'clearing',icon:'🌲',label:'森林地块',value:count(t=>t.type==='forest'),detail:'工地自动清障 · 每棵树 2 木材 · 每块岩石 1 石料'},
+   {key:'tasks',icon:'⛏️',label:'开凿任务',value:excavations.length,
+    detail:excavations.map(q=>`(${q.t.x}, ${q.t.z}) · ${q.worker?(q.worker.state==='workingRock'?'开凿中':'前往中'):'待工'} · ${Math.floor(q.progress*100)}%`).join('<br>')||'暂无任务'}
+  ];
+ }
  const icons={food:'🍞',wood:'🪵',stone:'🪨',firewood:'🔥',tools:'⚒️',ore:'⛏️'};
  return [
   {key:'grain',icon:'🌾',label:'原粮',value:Math.floor(totalGrain()),detail:`启用水磨 ${workingMills().length} 座 · 20 木 8 石`,actions:'<button data-mode="mill">建水磨</button>'},
   {key:'farm',icon:'🧑‍🌾',label:'固定农职',value:resources.autoFarm?'开':'关',detail:`已固定 ${villagers.filter(v=>v.farmPost).length} 人`,actions:pageButton(resources.autoFarm?'关闭':'启用','reserve')},
-  ...Object.entries(flowKeys).map(([key,label])=>{
-   const change=(last?.stock[key]||0)-(first?.stock[key]||0);
-   return {key,label,icon:icons[key],value:Math.floor(resources[key]||0),
-    detail:ledger.length<2?'等待库存采样':`近 ${Math.round(last.time-first.time)} 秒 · 净变 ${change>0?'+':''}${change.toFixed(1)}`};
-  })
+  ...Object.entries(flowKeys).map(([key,label])=>({
+   key,label,icon:icons[key],value:Math.floor(resources[key]||0),detail:()=>stockTrend(key)
+  })),
+  ...(!lesson?[{key:'challenge',icon:'🏆',label:'五年挑战',value:'5年',detail:'独立存档',actions:lessonButton('enter','进入挑战')}]:[])
  ];
 }
 function quickPanel(content,page){
@@ -40,19 +48,21 @@ function quickPanel(content,page){
  if(content.firstElementChild?.dataset.quickPage!==page){
   content.innerHTML=`<div data-quick-page="${page}">
    <div class="toolIcons quickIcons">${items.map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small></button>`).join('')}</div>
-   <div class="toolInfo quickInfo" ${page==='people'?'id="roleInfo" popover="auto"':''}><div class="toolCopy"><strong></strong><p></p></div><div class="quickActions"></div></div>
-   <button class="toolMore" data-mobile-details="true">${page==='people'?'居民详情':'库存趋势'} ›</button>
-   ${page==='economy'&&!lesson?lessonButton('enter','五年挑战'):''}</div>`;
+   <div class="toolInfo quickInfo" id="quickInfo" popover="auto" aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
+   ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }
- const popup=content.querySelector('#roleInfo');
+ const popup=content.querySelector('#quickInfo');
  if(popup)popup.ontoggle=()=>content.querySelectorAll('[data-quick]').forEach(b=>b.setAttribute('aria-pressed',String(popup.matches(':popover-open')&&b.dataset.quick===quickKey)));
  for(const i of items){
   const b=content.querySelector('[data-quick="'+i.key+'"]');
-  b.setAttribute('aria-pressed',String(i===item&&(page!=='people'||content.querySelector('#roleInfo').matches(':popover-open'))));
+  b.setAttribute('aria-pressed',String(i===item&&popup.matches(':popover-open')));
+  b.title=i.label;
+  b.setAttribute('aria-label',i.label+' '+i.value);
+  b.setAttribute('aria-controls','quickInfo');
   b.querySelector('small').textContent=i.value;
  }
  content.querySelector('.quickInfo strong').textContent=item.label+' · '+item.value;
- content.querySelector('.quickInfo p').textContent=item.detail;
+ content.querySelector('.quickInfo p').innerHTML=typeof item.detail==='function'?item.detail():item.detail;
  const actions=content.querySelector('.quickActions');
  if(actions.dataset.source!==(item.actions||'')){
   actions.dataset.source=item.actions||'';
@@ -64,16 +74,11 @@ function quickPanel(content,page){
 const mobileToolIcons = {
  house:'🏠', plot:'🌾', farm:'🌾', granary:'📦', mill:'⚙️', lumber:'🪓', woodcutter:'🔥',
  gather:'🧺', watch:'🛡️', mine:'⛏️', blacksmith:'⚒️', hunter:'🏹',
- road:'🛤️', quarry:'🪨', clearing:'🌲',
+
 };
 
 const mobileToolPages = {
  build: {items:()=>p2.pages.newBuild, details:'生产管理', action:'选址'},
- land: {items:()=>[
-  ['road','铺设道路','每格 2 木材','村民经过道路时，移动速度提高 35%。'],
-  ['quarry','开凿岩石','产出 5 石料','选择岩石露头，由空闲居民前往开凿。'],
-  ['clearing','自动清障','','工地上的树木和碎石由建筑工自动清理，不用手动操作。'],
- ], details:'开发详情', action:'去地图选择'},
 };
 
 function mobileToolPicker(page){
@@ -99,5 +104,5 @@ function showMobileTool(page,button){
  });
  $('mobileToolInfo').innerHTML=`<div class="toolCopy">
   <strong>${name}</strong>${cost?`<small>${cost}</small>`:''}<p>${description}</p>
- </div>${id==='clearing'?'':`<button class="primary" data-mode="${id}">${config.action}</button>`}`;
+ </div><button class="primary" data-mode="${id}">${config.action}</button>`;
 }

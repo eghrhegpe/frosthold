@@ -123,10 +123,9 @@ function jobLimit(b){
  if(b.type==='hall')return totalGrain()>0&&(!workingMills().length||lesson&&lesson.waterIdle>=15)?1:0;
  return b.staffLimit??buildingDefs[b.type].jobs;
 }
-function economyPage(){
+function stockTrend(k){
  const first=ledger[0],last=ledger.at(-1);
  const seconds=first?last.time-first.time:0;
- const rows=Object.entries(flowKeys).map(([k,label])=>{
   const stock=resources[k]||0;
   const delta=(last?.stock[k]||0)-(first?.stock[k]||0);
   const received=(last?.received[k]||0)-(first?.received[k]||0);
@@ -135,21 +134,8 @@ function economyPage(){
   const low=Math.min(...series),range=Math.max(...series)-low;
   const points=series.map((n,i)=>[i*80/Math.max(1,series.length-1),range?22-20*(n-low)/range:12].join(',')).join(' ');
   const color=net<0?'#ffaf82':'#95e5b1';
-  return `<div class="listCard"><div><b>${label}　${stock.toFixed(1)}</b><small>交付 ${received.toFixed(1)} · 净变 <span style="color:${color}">${net>0?'+':''}${net.toFixed(1)}</span></small></div><svg width="82" height="24"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2"/></svg></div>`;
- }).join('');
- const trainees=villagers.filter(v=>!readyWorker(v));
- const idle=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
- const reserveStatus=!resources.autoFarm?'关闭':'固定农职';
- return `${pageButton('返回聚落','page:overview',true)}
- <div class="pageSection">人口 ${villagers.length} · 劳动力 ${villagers.length-trainees.length} · 空闲 ${idle}</div>
- <p class="pageSub">安置中 ${trainees.length} 人 · 安置期 30 秒</p>
- <div class="pageSection">原粮加工</div>
- <p class="pageSub">粮仓与堆场原粮 ${totalGrain().toFixed(1)} · 启用水磨 ${workingMills().length} 座</p>
-
- <div class="pageActions"><button data-mode="mill">选址建造水磨 · 20 木 8 石</button></div>
- <div class="pageSection">农田自动调度 · ${reserveStatus}</div>
-
- <div class="pageActions">${pageButton(resources.autoFarm?'关闭固定农职':'启用固定农职','reserve')}</div>
- <div class="pageSection">库存趋势 · 近 ${Math.round(seconds)} 游戏秒</div>
-${rows}`;
+  if(series.length<2)return '库存 '+stock.toFixed(1)+' · 等待采样';
+  return `库存 ${stock.toFixed(1)} · 近 ${Math.round(seconds)} 秒<br>
+   交付 ${received.toFixed(1)} · 净变 <span style="color:${color}">${net>0?'+':''}${net.toFixed(1)}</span>
+   <svg viewBox="0 0 80 24" width="100%" role="img" aria-label="库存趋势"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="1"/></svg>`;
 }
