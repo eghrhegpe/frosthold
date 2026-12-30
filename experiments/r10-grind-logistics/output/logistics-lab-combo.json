@@ -1,0 +1,380 @@
+{
+  "tag": "combo",
+  "factors": [
+    "r10Grind",
+    "g2Buffer",
+    "g2Stay",
+    "g2SelfOutput"
+  ],
+  "seed": 101,
+  "seconds": 180,
+  "granaries": 10,
+  "mill": {
+    "x": 6,
+    "z": 4
+  },
+  "theoreticalFood": 216,
+  "foodDropped": 108,
+  "foodDelivered": 108,
+  "batches": 18,
+  "rawReceivedToMill": 114,
+  "rawSupplyTrips": 22,
+  "rawSupplyDistanceAvg": 5.700000000000002,
+  "rawSupplyDistanceMax": 5.7,
+  "releaseCount": 0,
+  "releaseReasons": {},
+  "phaseSeconds": {
+    "process": 94.5,
+    "rawSupply": 85.4,
+    "outputHaul": 0,
+    "walkToMill": 0,
+    "sourceWait": 0,
+    "outputBlock": 0,
+    "noRawAnywhere": 0,
+    "other": 0
+  },
+  "personStateSeconds": {
+    "rawSupply_toPickup": 323,
+    "rawSupply_return": 156.4,
+    "toWork": 108.7,
+    "idle": 1184.1,
+    "working": 108,
+    "foodOutput_toPickup": 250.6,
+    "foodOutput_return": 29.2
+  },
+  "end": {
+    "rawStore": 108,
+    "millGrain": 6,
+    "incomingAmount": 18,
+    "incomingLots": 3,
+    "rawLooseAmount": 0,
+    "rawUnreservedAmount": 0,
+    "rawReservedAmount": 0,
+    "rawInTransitAmount": 18,
+    "foodWaitLots": 0,
+    "foodWaitAmount": 0,
+    "foodReservedLots": 0,
+    "foodReservedAmount": 0
+  },
+  "rawDeliveredToStorage": 0,
+  "conservation": {
+    "startRaw": 240,
+    "stored": 108,
+    "millBuffer": 24,
+    "groundRaw": 0,
+    "consumedToFood": 108,
+    "accounted": 240,
+    "unaccounted": 0
+  },
+  "events": {
+    "supply": [
+      {
+        "t": 0.05,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 0.05,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 0.05,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 0.05,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 15.95,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 21,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 26.05,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 31.1,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 36.2,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 46.65,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 58.35,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 80.8,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 85.85,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 90.9,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 95.95,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 122,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 127.1,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 132.15,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 137.2,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 151.2,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 164.55,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      },
+      {
+        "t": 169.6,
+        "amount": 6,
+        "sourceX": 1.5,
+        "sourceZ": 0.5,
+        "distance": 5.7
+      }
+    ],
+    "output": [
+      {
+        "t": 15.95,
+        "amount": 6
+      },
+      {
+        "t": 21,
+        "amount": 6
+      },
+      {
+        "t": 26.05,
+        "amount": 6
+      },
+      {
+        "t": 31.1,
+        "amount": 6
+      },
+      {
+        "t": 36.15,
+        "amount": 6
+      },
+      {
+        "t": 46.6,
+        "amount": 6
+      },
+      {
+        "t": 58.3,
+        "amount": 6
+      },
+      {
+        "t": 80.8,
+        "amount": 6
+      },
+      {
+        "t": 85.85,
+        "amount": 6
+      },
+      {
+        "t": 90.9,
+        "amount": 6
+      },
+      {
+        "t": 95.95,
+        "amount": 6
+      },
+      {
+        "t": 122,
+        "amount": 6
+      },
+      {
+        "t": 127.05,
+        "amount": 6
+      },
+      {
+        "t": 132.1,
+        "amount": 6
+      },
+      {
+        "t": 137.15,
+        "amount": 6
+      },
+      {
+        "t": 151.2,
+        "amount": 6
+      },
+      {
+        "t": 164.55,
+        "amount": 6
+      },
+      {
+        "t": 169.6,
+        "amount": 6
+      }
+    ],
+    "releases": [],
+    "millReceipts": [
+      {
+        "t": 7.7,
+        "amount": 6
+      },
+      {
+        "t": 9.2,
+        "amount": 6
+      },
+      {
+        "t": 10.4,
+        "amount": 6
+      },
+      {
+        "t": 11.1,
+        "amount": 6
+      },
+      {
+        "t": 24.55,
+        "amount": 6
+      },
+      {
+        "t": 39.7,
+        "amount": 6
+      },
+      {
+        "t": 50.9,
+        "amount": 6
+      },
+      {
+        "t": 60.35,
+        "amount": 6
+      },
+      {
+        "t": 61.25,
+        "amount": 6
+      },
+      {
+        "t": 82.9,
+        "amount": 6
+      },
+      {
+        "t": 89.05,
+        "amount": 6
+      },
+      {
+        "t": 102.15,
+        "amount": 6
+      },
+      {
+        "t": 103.05,
+        "amount": 6
+      },
+      {
+        "t": 122.25,
+        "amount": 6
+      },
+      {
+        "t": 126.6,
+        "amount": 6
+      },
+      {
+        "t": 139.65,
+        "amount": 6
+      },
+      {
+        "t": 159.35,
+        "amount": 6
+      },
+      {
+        "t": 159.65,
+        "amount": 6
+      },
+      {
+        "t": 172.2,
+        "amount": 6
+      }
+    ]
+  }
+}

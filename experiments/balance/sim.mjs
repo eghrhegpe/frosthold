@@ -35,6 +35,10 @@ export const factors={
   ageYears:['const PEOPLE_AGE_YEARS=16;',k=>'const PEOPLE_AGE_YEARS='+k+';'],
   // R10-G experiment switch. Never enabled by the normal game build.
   r10Grind:['const ledger=[];',()=>'const ledger=[];globalThis.__R10_GRIND__=true;'],
+  // R10-G2 logistics probes. Experimental only; default source behavior is unchanged.
+  g2Buffer:['const room=12-(mill.millGrain||0)-incoming;',()=>'const room=24-(mill.millGrain||0)-incoming;'],
+  g2Stay:['b.millGrain>1e-7&&villagers.some(w=>w!==v&&readyWorker(w)&&w.state===\'idle\')',()=>'b.millGrain>1e-7'],
+  g2SelfOutput:['if(hasRoom(l)&&(!workOptions.haul||!villagers.some(w=>w!==v&&readyWorker(w)&&w.state===\'idle\')))',()=>'if(hasRoom(l)&&(l.source===\'mill\'||!workOptions.haul||!villagers.some(w=>w!==v&&readyWorker(w)&&w.state===\'idle\')))'],
 };
 export function variant(factor,k){
   let src=script;
