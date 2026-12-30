@@ -45,6 +45,13 @@ with sync_playwright() as pw:
         assert p.inner_text('[data-quick="lumber"] small').endswith('/∞')
         p.set_viewport_size({"width":1280,"height":800})
         p.reload()
+        assert p.locator('[data-quick-page="overview"] [data-quick]').count()==8
+        p.click('[data-quick="completed"]')
+        assert p.locator('#quickInfo [data-inspect]').count()>0
+        p.keyboard.press('Escape')
+        p.click('[data-quick="population"]')
+        p.click('#quickInfo [data-action="page:people"]')
+        assert p.is_visible('[data-quick="lumber"]')
         for panel,key in [('land','quarry'),('economy','wood')]:
             p.click('#navPages [data-page="'+panel+'"]')
             assert not p.is_visible('#quickInfo')

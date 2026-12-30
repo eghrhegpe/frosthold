@@ -1,6 +1,31 @@
 // Keep the controls mounted while live counts change.
 let quickKey='';
+function overviewItems(){
+ const homes=buildings.filter(b=>b.type==='house'&&b.progress>=1).length;
+ const wellbeing=p2.wellbeing.targets(),mood=p2.wellbeing.mood();
+ const sites=(done,key,icon,label)=>{
+  const list=buildings.flatMap((b,i)=>groupHead(b)&&(b.progress>=1)===done?
+   [`<button data-inspect="${i}">${buildingDefs[b.type].label} · ${done?(b.region?b.region.length+' 格':b.active===false?'暂停':'查看'):Math.floor(b.progress*100)+'%'}</button>`]:[]);
+  return {key,icon,label,value:list.length,detail:list.length?'': '暂无建筑',actions:list.join('')};
+ };
+ return [
+  {key:'population',icon:'👥',label:'人口 / 住房容量',value:villagers.length+'/'+(5+homes*3),
+   detail:`住宅 ${homes} 座 · 空闲 ${villagers.filter(v=>readyWorker(v)&&v.state==='idle').length} 人`,actions:pageButton('居民与劳动力','page:people')},
+  {key:'health',icon:'❤️',label:'健康',value:Math.round(resources.health??85),
+   detail:`营养 ${wellbeing.nutritionPct}%${wellbeing.starving?' · 断粮':''}`},
+  {key:'mood',icon:'🙂',label:'幸福',value:Math.round(mood.value),detail:`${mood.low?'低落':'正常'} · 工作间隔 ${mood.interval} 秒`},
+  {key:'season',icon:['🌱','☀️','🍂','❄️'][seasonIndex],label:'当季',value:['春','夏','秋','冬'][seasonIndex],
+   detail:'五年挑战 · 独立存档',actions:lesson?lessonButton('tab:plan','五年挑战'):lessonButton('enter','进入挑战')},
+  {key:'food',icon:'🍞',label:'口粮与物资',value:Math.floor(resources.food),alert:resources.food<20?'⚠ 存粮告急':'',
+   detail:`容量 ${foodCap()} · 原粮 ${totalGrain().toFixed(1)}<br>累计交付口粮 ${deliveries.food.toFixed(1)}<br>${p2.pages.overviewLines.map(fn=>fn()).join('<br>')}`,actions:pageButton('经济与农业','page:economy')},
+  {key:'fuel',icon:'🔥',label:'木柴与建材',value:Math.floor(resources.firewood??0),alert:seasonIndex===3&&(resources.firewood??0)<=0?'⚠ 木柴耗尽':'',
+   detail:`木材 ${Math.floor(resources.wood)} · 石料 ${Math.floor(resources.stone)}<br>累计交付木柴 ${(deliveries.firewood||0).toFixed(1)} · 木材 ${deliveries.wood.toFixed(1)} · 石料 ${deliveries.stone||0}`,actions:pageButton('经济与农业','page:economy')},
+  sites(true,'completed','🏠','已完工建筑'),
+  sites(false,'construction','🔨','施工中')
+ ];
+}
 function quickItems(page){
+ if(page==='overview')return overviewItems();
  if(page==='people'){
   const ready=villagers.filter(readyWorker);
   const crew=(key,icon,label,current,target)=>({
@@ -47,16 +72,21 @@ function quickPanel(content,page){
  const items=quickItems(page),item=items.find(i=>i.key===quickKey)||items[0];
  if(content.firstElementChild?.dataset.quickPage!==page){
   content.innerHTML=`<div data-quick-page="${page}">
+   <div class="quickAlerts" role="status"></div>
    <div class="toolIcons quickIcons">${items.map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small></button>`).join('')}</div>
    <div class="toolInfo quickInfo" id="quickInfo" popover="auto" aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }
+ const alerts=content.querySelector('.quickAlerts'),warning=items.map(i=>i.alert).filter(Boolean).join(' · ');
+ if(alerts.textContent!==warning)alerts.textContent=warning;
  const popup=content.querySelector('#quickInfo');
  if(popup)popup.ontoggle=()=>content.querySelectorAll('[data-quick]').forEach(b=>b.setAttribute('aria-pressed',String(popup.matches(':popover-open')&&b.dataset.quick===quickKey)));
  for(const i of items){
   const b=content.querySelector('[data-quick="'+i.key+'"]');
   b.setAttribute('aria-pressed',String(i===item&&popup.matches(':popover-open')));
   b.title=i.label;
+  const icon=b.querySelector('span');
+  if(icon.textContent!==i.icon)icon.textContent=i.icon;
   b.setAttribute('aria-label',i.label+' '+i.value);
   b.setAttribute('aria-controls','quickInfo');
   b.querySelector('small').textContent=i.value;

@@ -128,3 +128,7 @@ button.primary{background:linear-gradient(180deg,#a17d42,#76582e);border-color:#
 #quickInfo:popover-open{max-height:70dvh;overflow:auto;line-height:1.6}
 #quickInfo .quickActions:empty{display:none}
 #quickInfo svg{display:block;margin-top:10px;background:#102720;border-radius:6px}
+
+.quickAlerts:not(:empty){color:#ffbc91;margin-bottom:8px;font-weight:600}
+#quickInfo .quickActions:has([data-inspect]){flex-direction:column}
+#quickInfo p:empty{display:none}
