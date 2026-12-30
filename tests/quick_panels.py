@@ -18,10 +18,8 @@ with sync_playwright() as pw:
         tap('[data-action="work:haul"]')
         assert '生产者自运' in p.inner_text('[data-action="work:haul"]')
         tap('#toolMore')
-        assert p.locator('[data-quick="house"]').evaluate('b=>b.scrollHeight<=b.clientHeight && b.textContent.includes("民居") && b.textContent.includes("25木")')
-        tap('[data-quick="house"]')
-        assert '25 木材' in p.inner_text('#quickInfo')
-        tap('#quickInfo [data-mode="house"]')
+        assert p.locator('[data-build-card="house"]').evaluate('b=>b.scrollHeight<=b.clientHeight && b.textContent.includes("民居") && b.textContent.includes("25 木材")')
+        tap('[data-build-card="house"]')
         assert p.locator('body').get_attribute('data-build-mode')=='house'
         for _ in range(2):
             for x,y in [(85,320),(270,380),(90,450),(180,280),(240,450),(130,380)]:
@@ -149,26 +147,25 @@ with sync_playwright() as pw:
         p.keyboard.press('Escape')
         p.click('#navPages [data-page="build"]')
         p.click('[data-category="forest"]')
-        assert not p.is_visible('[data-quick="hunter"]')
-        p.click('[data-quick="stage"]')
-        assert p.is_visible('#quickInfo [data-build-stage]')
-        p.keyboard.press('Escape')
+        assert p.is_disabled('[data-build-card="hunter"]')
+        assert '第 3 阶段解锁' in p.inner_text('[data-build-card="hunter"]')
+        assert not p.locator('#pageContent #quickInfo,[data-quick="sites"],.unlockGuide').count()
         p.evaluate("() => {window.__frost.p2.buildSequence.unlockAll();window.__frost.renderPage()}")
         for key in ('lumber','gather','hunter','woodcutter'):
-            assert p.is_visible(f'[data-quick="{key}"]')
-        assert not p.is_visible('[data-quick="house"]')
+            assert p.is_visible(f'[data-build-card="{key}"]')
+        assert not p.is_visible('[data-build-card="house"]')
         for group,key in [('fields','mill'),('industry','mine'),('land','road'),('forest','hunter')]:
             p.click(f'[data-category="{group}"]')
-            assert p.is_visible(f'[data-quick="{key}"]')
-        p.click('[data-quick="hunter"]')
-        assert '15 木材' in p.inner_text('#quickInfo')
-        p.click('#quickInfo [data-mode="hunter"]')
+            assert p.is_visible(f'[data-build-card="{key}"]')
+        assert '15 木材' in p.inner_text('[data-build-card="hunter"]')
+        p.evaluate('window.__frost.resources.wood=100;window.__frost.renderPage()')
+        p.click('[data-build-card="hunter"]')
         assert p.locator('body').get_attribute('data-build-mode')=='hunter'
         p.mouse.move(560,350)
         assert '4.5 格' in p.inner_text('#status')
         p.mouse.click(560,350,button='right')
         assert p.locator('body').get_attribute('data-build-mode')=='select'
-        assert p.is_visible('[data-quick="hunter"].remembered')
+        assert p.is_visible('[data-build-card="hunter"].remembered')
         p.click('#toolMore')
         for key in ['haul','move']:
             icon=p.locator('[data-action="work:'+key+'"]')
@@ -179,7 +176,7 @@ with sync_playwright() as pw:
         p.evaluate('window.__frost.p2.buildSequence.unlockAll()')
         p.click('#navPages [data-page="build"]')
         assert p.is_visible('[data-category="forest"][aria-pressed=true]')
-        assert p.is_visible('[data-quick="hunter"].remembered')
+        assert p.is_visible('[data-build-card="hunter"]')
         assert p.locator('body').get_attribute('data-build-mode')=='select'
         p.click('#toolMore')
         assert p.get_attribute('[data-action="work:move"]','aria-pressed')=='true'
@@ -189,8 +186,8 @@ with sync_playwright() as pw:
         assert p.inner_text('[data-quick="crops"] small')=='关'
         p.click('#navPages [data-page="build"]')
         assert not p.locator('[data-quick="rotate"]').count()
-        p.click('[data-quick="sites"]')
-        p.locator('#quickInfo [data-inspect]').filter(has_text='伐木').click()
+        p.click('#toolMore')
+        p.locator('.productionRow').filter(has_text='伐木场').locator('[data-inspect]').click()
         assert not p.is_visible('#pagePanel')
         p.click('#sitePriority')
         assert '中' in p.inner_text('#sitePriority')
