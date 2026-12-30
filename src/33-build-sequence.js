@@ -45,10 +45,8 @@ function buildSeqVisibleRows(rows){
 }
 function buildSeqBannerHtml(){
  if(!buildSeqActive()||buildSeqUnlockedAll)return '';
- const s=buildSeqState(),adv=buildSeqAdvice(s),prog=s.progress,goal=prog?`本阶段目标：${prog.text}（${prog.done}/${prog.need}）`:'';
- const card=adv?`<div class="listCard" style="margin:5px 10px 0" data-build-advice="${adv.type}"><div><b>建议：${adv.title}</b><small>${adv.reason}${goal?'；'+goal:''}</small></div><button data-mode="${adv.type}">放置</button></div>`:`<div class="listCard" style="margin:5px 10px 0" data-build-advice=""><div><b>本阶段建筑已齐</b><small>${goal||'继续扩建'}</small></div></div>`;
- const next=s.next?`<div class="listCard" style="margin:5px 10px 0" data-build-next><div><b>下一阶段 · ${s.next.name}</b><small>解锁：${s.next.unlocks.map(t=>buildingDefs[t].label).join('、')}</small></div></div>`:'';
- return `<div class="pageSection" style="margin:9px 10px 0" data-build-stage="${s.def.id}">建造阶段 ${s.index+1}/${BUILD_STAGES.length} · ${s.def.name}</div>${card}${next}`;
+ const adv=buildSeqAdvice();
+ return adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}">建${buildingDefs[adv.type].label}</button>`:'';
 }
 function buildSeqRefresh(){
  const active=buildSeqActive(),s=buildSeqState(),unlockAll=buildSeqUnlockedAll;
@@ -73,8 +71,12 @@ function buildSeqRefresh(){
 }
 function buildSeqStageHint(){
  if(!buildSeqActive()||buildSeqUnlockedAll)return '';
- const s=buildSeqState(),adv=buildSeqAdvice(s);
- return `阶段 ${s.index+1}/${BUILD_STAGES.length} · ${s.def.name}${adv?` · 建议：${adv.title}`:''}`;
+ const s=buildSeqState(),adv=buildSeqAdvice(s),prog=s.progress,row=adv&&p2.pages.newBuild?p2.pages.newBuild.find(r=>r[0]===adv.type):null;
+ let out=`<b data-build-stage="${s.def.id}">阶段 ${s.index+1}/${BUILD_STAGES.length} · ${s.def.name}</b>`;
+ if(prog)out+=`<br>目标：${prog.text}（${prog.done}/${prog.need}）`;
+ if(adv)out+=`<br>建议：${buildingDefs[adv.type].label}${row?` · ${row[2]}`:''}`;
+ if(s.next)out+=`<br><span data-build-next>下一阶段 · ${s.next.name}：解锁 ${s.next.unlocks.map(t=>buildingDefs[t].label).join('、')}</span>`;
+ return out;
 }
 p2.buildSequence={state:buildSeqState,visibleRows:buildSeqVisibleRows,blockReason:buildSeqBlockReason,enabled:buildSeqActive,
  unlockAll(on=true){buildSeqUnlockedAll=!!on;buildSeqSig='';buildSeqRefresh()},

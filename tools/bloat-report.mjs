@@ -23,9 +23,9 @@ export const root = path.resolve(here, '..');
 // 基线：R5 整合后（84d3560）：src*.js 386,395 B / HTML 411,723 B。
 // 只保留两个总体体积极限，留约 6% 余量；超线先看改动是否值得，再决定精简或说明后调整。
 export const THRESHOLDS = {
-  // R10：合入 37816e5 + 7167d1a + 6e1721f + a2cfd9b 后基线为 src 421,771 B / HTML 448,734 B，按 R5 先例上调阈值留 ~8 KB 余量。
-  maxSrcJsBytes: 430_000,
-  maxHtmlBytes: 460_000,
+  // R10：上游 867c1c1（建造/总览/经济/土地图标浮层重构）合入后基线为 src 445,606 B / HTML 477,341 B，按 R5 先例上调阈值留约 10 KB 余量。
+  maxSrcJsBytes: 455_000,
+  maxHtmlBytes: 490_000,
 };
 
 const KB = 1000;

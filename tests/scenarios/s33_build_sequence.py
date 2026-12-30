@@ -1,19 +1,28 @@
-"""S33: 建造阶段序列 —— 建造菜单按聚落进度分阶段解锁，并给出本阶段先造什么。
+"""S33: 建造阶段序列 —— 建造菜单按聚落进度分阶段解锁，建造进度与建议放进「建造阶段」图标浮层。
 
-UI 现状（上游 6e1721f 起）：桌面与手机共用「建造」工具盘（.toolPicker：#pageContent 内 data-mobile-tool 图标 + #mobileToolInfo 文案），
-建造页不再有长列表；阶段横幅/建议卡/下一阶段卡由 buildSeqBannerHtml() 插在工具盘顶部。
+UI 现状（上游 867c1c1 起）：建造页是分类页签 + 4 列图标（[data-quick]），点图标弹出 #quickInfo 浮层：
+  <strong>标题 · 数值</strong> + <p>多行说明</p> + .quickActions 按钮。本模块贡献第一个图标（📜 建造阶段 · 1/4），
+  浮层说明由 buildSeqStageHint() 生成（阶段/目标/建议/下一阶段），按钮由 buildSeqBannerHtml() 生成（金色「建民居」）。
 
 覆盖：
-  S33.1 自由经营开局（第 1 阶段）：工具盘只列 5 个已解锁建筑图标（民居/耕地/伐木场/劈柴场/采集小屋）；
-        底部 #buildbar 里后期建筑仍在 DOM 里但 hidden；工具盘顶部有「建造阶段 1/4 · 站稳脚跟」、建议卡（带放置按钮）、下一阶段预告。
+  S33.1 自由经营开局（第 1 阶段）：各分类里能见到的建筑图标只有 6 个已解锁建筑（house/plot/lumber/woodcutter/gather/stonePit）；
+        底部 #buildbar 后期建筑仍在 DOM 里但 hidden。
+  S33.1b 建造阶段浮层：标题「建造阶段 · 1/4」，正文四行（阶段 1/4 · 站稳脚跟 / 目标 0/2 / 建议：民居 · 25 木材 / 下一阶段：加工与防御），
+        动作为金色 primary 按钮「建民居」（data-build-advice=house）。
+  S33.1c 点「建民居」直接进入该建筑模式。
   S33.2 试图进入未解锁建筑（setMode('mill')）被拒绝并在状态条说明属于哪个阶段、还差什么；已解锁的正常进入。
-  S33.3 建成民居 + 采集小屋后进入阶段 2：图标变为 8 个（多出粮仓/水磨/哨塔），状态条提示解锁内容，
-        横幅变成「建造阶段 2/4 · 加工与防御」，下一阶段提示「分工」；矿场/裁缝铺仍不出现。
-  S33.4 unlockAll() 调试开关：15 个图标全部出现、横幅隐藏；关掉后回到阶段 2。
+  S33.3 建成民居 + 采集小屋后进入阶段 2：建筑图标多出粮仓/水磨/哨塔，状态条提示解锁内容，
+        浮层变成「建造阶段 · 2/4」、目标 0/1、下一阶段「分工」；矿场/裁缝铺仍不出现。
+  S33.4 unlockAll() 调试开关：阶段图标隐藏、16 个建筑图标全开；关掉后回到阶段 2。
   S33.5 刷新重载后阶段由已完工建筑重新推导（无新存档字段）：仍为阶段 2。
-  S33.6 移动端 390x844 同一工具盘：5 个图标、横幅可见、信息行有阶段+建议。
+  S33.6 移动端 390x844 同一流程：浮层完整落在视口内（不越界、不被裁切），正文可读。
 """
 from audit import check, open_game, launch
+
+STAGE1 = ["gather", "house", "lumber", "plot", "stonePit", "woodcutter"]
+STAGE2 = sorted(STAGE1 + ["granary", "mill", "watch"])
+# 建造页图标盘里实际出现的 16 个建筑（school/dorm 不在建造页 build.items() 里，不参与断言）
+ALL_BUILDINGS = sorted(STAGE2 + ["mine", "blacksmith", "hunter", "tailor", "barn", "market", "tradingPost"])
 
 BAR_JS = r"""() => {
   const items = [...document.querySelectorAll('#buildbar [data-build]')].map(b => ({
@@ -25,35 +34,36 @@ BAR_JS = r"""() => {
   return {items, mode: window.__frost.mode, status: document.getElementById('status').textContent};
 }"""
 
-PAGE_JS = r"""() => {
+CATS_JS = r"""() => {
   const F = window.__frost;
-  const panel = document.getElementById('pagePanel');
-  if (!panel.classList.contains('open')) panel.classList.add('open');
-  if (F.activePage !== 'build' || F.mobileToolDetails) {
-    const nav = document.querySelector('#navPages [data-page="build"]');
-    if (F.activePage !== 'build') nav.click(); else { F.mobileToolDetails = false; F.renderPage(); }
+  if (F.activePage !== 'build') document.querySelector('#navPages [data-page="build"]').click();
+  const keys = new Set();
+  const ids = [...document.querySelectorAll('#pageContent [data-category]')].map(t => t.dataset.category);
+  for (const id of ids) {
+    document.querySelector(`#pageContent [data-category="${id}"]`)?.click();   // re-query: each click re-renders the panel
+    for (const b of document.querySelectorAll('#pageContent [data-quick]')) keys.add(b.dataset.quick);
   }
-  F.renderPage();
-  const content = document.getElementById('pageContent');
-  const picker = content.querySelector('.toolPicker');
-  const stage = content.querySelector('[data-build-stage]');
-  const advice = content.querySelector('[data-build-advice]');
-  const next = content.querySelector('[data-build-next]');
-  const advBtn = advice ? advice.querySelector('button[data-mode]') : null;
-  const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return {w: r.width, h: r.height}; };
-  return {
-    stage: stage ? stage.textContent.replace(/\s+/g, ' ').trim() : null,
-    stageBox: box(stage),
-    adviceType: advice ? advice.getAttribute('data-build-advice') : null,
-    adviceText: advice && advice.querySelector('b') ? advice.querySelector('b').textContent.trim() : null,
-    adviceDetail: advice && advice.querySelector('small') ? advice.querySelector('small').textContent.replace(/\s+/g, ' ').trim() : null,
-    adviceBtn: advBtn ? advBtn.dataset.mode : null,
-    adviceBox: box(advice),
-    next: next ? next.textContent.replace(/\s+/g, ' ').trim() : null,
-    icons: [...content.querySelectorAll('[data-mobile-tool]')].map(b => b.dataset.mobileTool),
-    info: (document.getElementById('mobileToolInfo') || {}).textContent ? document.getElementById('mobileToolInfo').textContent.replace(/\s+/g, ' ').trim() : '',
-    toolPicker: !!picker,
-  };
+  document.querySelector('#pageContent [data-category="village"]')?.click();
+  return {all: [...keys], hasStage: !!document.querySelector('#pageContent [data-quick="stage"]')};
+}"""
+
+OPEN_STAGE_JS = r"""() => {
+  const F = window.__frost;
+  if (F.activePage !== 'build') document.querySelector('#navPages [data-page="build"]').click();
+  const b = document.querySelector('#pageContent [data-quick="stage"]');
+  if (!b) return {missing: true};
+  b.click();
+  const pop = document.getElementById('quickInfo');
+  const stage = pop.querySelector('[data-build-stage]');
+  const next = pop.querySelector('[data-build-next]');
+  const adv = pop.querySelector('[data-build-advice]');
+  const p = pop.querySelector('p');
+  const box = (el) => { if (!el) return null; const x = el.getBoundingClientRect(); return {w: Math.round(x.width), h: Math.round(x.height), left: Math.round(x.left), top: Math.round(x.top), right: Math.round(x.right), bottom: Math.round(x.bottom)}; };
+  return {open: pop.matches(':popover-open'), title: pop.querySelector('strong').textContent.replace(/\s+/g, ' ').trim(),
+    text: p.textContent.replace(/\s+/g, ' ').trim(), stage: stage ? stage.textContent.trim() : null,
+    stageBox: box(stage), popBox: box(pop), btnMode: adv ? adv.dataset.mode : null, btnText: adv ? adv.textContent.trim() : null,
+    btnPrimary: adv ? adv.classList.contains('primary') : false, next: next ? next.textContent.trim() : null,
+    overflowX: document.documentElement.scrollWidth - window.innerWidth};
 }"""
 
 BUILD_TWO_JS = r"""() => {
@@ -82,54 +92,51 @@ BUILD_TWO_JS = r"""() => {
 }"""
 
 
-def _ids(bar, key='hidden'):
-    return [it['id'] for it in bar['items'] if it[key]]
+def _hidden(bar):
+    return {it["id"] for it in bar["items"] if it["hidden"]}
+
+
+def _build_keys(cats):
+    return sorted(k for k in cats["all"] if k in ALL_BUILDINGS)
 
 
 def scenario(pw, url):
-    print("\n=== S33 build stage sequence ===")
+    print("\n=== S33 build stage sequence (quick-panel UI) ===")
     b, ctx = launch(pw, 1280, 800)
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
 
     # ---- S33.1 default free-play start: stage 1 only ------------------------------------------
     bar = page.evaluate(BAR_JS)
-    hidden = _ids(bar, 'hidden')
-    page1 = page.evaluate(PAGE_JS)
-    print("  start bar hidden:", hidden)
-    print("  start picker:", page1)
-    check("S33.1 fresh settlement locks late buildings in the buildbar (hidden) and the shared build tool picker lists only "
-          "the 6 stage-1 icons: house/plot/lumber/woodcutter/gather/stonePit",
-          set(hidden) == {'granary', 'mill', 'watch', 'mine', 'blacksmith', 'hunter', 'tailor', 'barn', 'market', 'tradingPost'}
-          and page1["toolPicker"] and page1["icons"] == ["house", "plot", "lumber", "woodcutter", "gather", "stonePit"],
-          {"hidden": hidden, "icons": page1["icons"]})
-    check("S33.1b picker header: stage 1/4 banner, advice card with one-click place button, next-stage tease, and the info line "
-          "carries stage + advice; all three blocks have real height on desktop",
-          page1["stage"] == "建造阶段 1/4 · 站稳脚跟"
-          and page1["adviceType"] == "house" and page1["adviceBtn"] == "house"
-          and page1["adviceText"].startswith("建议：") and "民居" in page1["adviceText"]
-          and "阶段目标" in (page1["adviceDetail"] or "")
-          and page1["next"] is not None and "下一阶段 · 加工与防御" in page1["next"]
-          and all(n in page1["next"] for n in ["粮仓", "水磨", "哨塔"])
-          and "阶段 1/4 · 站稳脚跟" in page1["info"] and "建议：" in page1["info"]
-          and all(page1[k] and page1[k]["h"] > 10 for k in ("stageBox", "adviceBox")),
-          page1)
+    hidden = _hidden(bar)
+    cats = page.evaluate(CATS_JS)
+    print("  start hidden:", sorted(hidden), "category keys:", cats["all"])
+    check("S33.1 fresh settlement hides late buildings in the buildbar and across all build categories only the 6 stage-1 building "
+          "icons are reachable (house/plot/lumber/woodcutter/gather/stonePit) plus the 建造阶段 tile",
+          hidden == {'granary', 'mill', 'watch', 'mine', 'blacksmith', 'hunter', 'tailor', 'barn', 'market', 'tradingPost'}
+          and _build_keys(cats) == STAGE1 and cats["hasStage"], {"hidden": sorted(hidden), "keys": cats["all"]})
 
-    # tapping an icon shows its cost + a 放置 button that enters that mode
-    picked = page.evaluate(r"""() => {
+    pop1 = page.evaluate(OPEN_STAGE_JS)
+    print("  stage popover:", {k: pop1.get(k) for k in ("open", "title", "stage", "text", "btnMode", "btnText", "btnPrimary", "next")})
+    check("S33.1b 建造阶段 popover: title 建造阶段 · 1/4, four plain text lines (stage line, goal 0/2, advice with cost, next stage "
+          "unlock), and one gold primary action button 建民居 (data-build-advice=house)",
+          pop1.get("open") is True and pop1["title"] == "建造阶段 · 1/4" and pop1["stage"] == "阶段 1/4 · 站稳脚跟"
+          and "目标：建成任意 2 座 民居/采集小屋/劈柴场（0/2）" in pop1["text"]
+          and "建议：民居 · 25 木材" in pop1["text"]
+          and pop1["next"] and "下一阶段 · 加工与防御：解锁 粮仓、水磨、哨塔" in pop1["next"]
+          and pop1["btnMode"] == "house" and pop1["btnText"] == "建民居" and pop1["btnPrimary"] is True
+          and pop1["stageBox"] and pop1["stageBox"]["h"] > 10 and pop1["popBox"] and pop1["popBox"]["h"] > 80,
+          pop1)
+
+    entered = page.evaluate(r"""() => {
       const F = window.__frost;
-      const btn = document.querySelector('#pageContent [data-mobile-tool="house"]');
+      const btn = document.querySelector('#quickInfo [data-build-advice]');
       btn.click();
-      const info = document.getElementById('mobileToolInfo');
-      const pub = info.querySelector('button[data-mode]');
-      const modeBtn = pub ? pub.dataset.mode : null;
-      if (pub) pub.click();
       const mode = F.mode;
       F.setMode('select');
-      return {text: info.textContent.replace(/\s+/g, ' ').trim(), modeBtn, mode};
+      return {mode};
     }""")
-    check("S33.1c tapping a stage-1 icon shows its name/cost and the 放置 button enters that building mode",
-          picked["modeBtn"] == "house" and picked["mode"] == "house" and "民居" in picked["text"] and "木材" in picked["text"], picked)
+    check("S33.1c clicking the gold 建民居 button enters that building mode directly", entered["mode"] == "house", entered)
 
     # ---- S33.2 locked mode is refused with a stage-aware reason --------------------------------
     denied = page.evaluate(r"""() => {
@@ -151,52 +158,55 @@ def scenario(pw, url):
     prog = page.evaluate(BUILD_TWO_JS)
     print("  progression:", prog)
     bar2 = page.evaluate(BAR_JS)
-    page2 = page.evaluate(PAGE_JS)
-    hidden2 = _ids(bar2, 'hidden')
-    print("  stage2 bar hidden:", hidden2)
-    print("  stage2 picker:", page2)
-    check("S33.3 after a completed house + gather hut the stage advances to 2: the picker grows to 8 icons (granary/mill/watch "
-          "appear), the status bar announces the unlock, the banner shows 加工与防御 and next-stage tease is 分工; mine/tailor stay out",
+    hidden2 = _hidden(bar2)
+    cats2 = page.evaluate(CATS_JS)
+    pop2 = page.evaluate(OPEN_STAGE_JS)
+    print("  stage2 popover:", {k: pop2.get(k) for k in ("title", "stage", "text", "btnMode", "btnText", "next")})
+    check("S33.3 after a completed house + gather hut the stage advances to 2: build categories add granary/mill/watch icons, the "
+          "status bar announces the unlock, the popover reads 2/4 with goal 0/1 and next stage 分工; mine/tailor stay locked",
           prog["built"] == 2 and prog["stage"] == 1
-          and set(hidden2) == {'mine', 'blacksmith', 'hunter', 'tailor', 'barn', 'market', 'tradingPost'}
+          and hidden2 == {'mine', 'blacksmith', 'hunter', 'tailor', 'barn', 'market', 'tradingPost'}
           and "进入阶段 2「加工与防御」" in prog["unlockMsg"] and "粮仓、水磨、哨塔" in prog["unlockMsg"]
-          and page2["stage"] == "建造阶段 2/4 · 加工与防御"
-          and page2["adviceType"] is not None and page2["adviceType"] in page2["icons"]
-          and page2["next"] is not None and "下一阶段 · 分工" in page2["next"]
-          and page2["icons"] == ["house", "granary", "mill", "plot", "lumber", "woodcutter", "gather", "watch", "stonePit"]
-          and "阶段 2/4 · 加工与防御" in page2["info"],
-          {"prog": prog, "hidden": hidden2, "icons": page2["icons"], "stage": page2["stage"], "advice": page2["adviceType"],
-           "next": page2["next"], "info": page2["info"], "unlockMsg": prog["unlockMsg"]})
+          and _build_keys(cats2) == STAGE2 and cats2["hasStage"]
+          and pop2["title"] == "建造阶段 · 2/4" and pop2["stage"] == "阶段 2/4 · 加工与防御"
+          and "目标：建成任意 1 座 粮仓/水磨/哨塔（0/1）" in pop2["text"]
+          and ("建议：" in pop2["text"]) and pop2["btnMode"] in STAGE2 and pop2["btnText"].startswith("建")
+          and pop2["next"] and "下一阶段 · 分工" in pop2["next"],
+          {"prog": prog, "hidden": sorted(hidden2), "keys": cats2["all"], "title": pop2["title"], "text": pop2["text"],
+           "btn": [pop2["btnMode"], pop2["btnText"]], "next": pop2["next"]})
 
     # ---- S33.4 unlockAll debug switch ---------------------------------------------------------
     dbg = page.evaluate(r"""() => {
       const F = window.__frost;
       F.p2.buildSequence.unlockAll(true);
-      const rowTotal = F.p2.pages.newBuild.length;
+      document.getElementById('quickInfo')?.hidePopover?.();
       const bar = [...document.querySelectorAll('#buildbar [data-build]')];
-      const barTotal = bar.length;
       const shownAll = bar.filter(b => !b.hidden).map(b => b.dataset.build);
       F.renderPage();
-      const content = document.getElementById('pageContent');
-      const banner = !!content.querySelector('[data-build-stage]');
-      const iconsAll = [...content.querySelectorAll('[data-mobile-tool]')].map(b => b.dataset.mobileTool);
-      const infoAll = document.getElementById('mobileToolInfo').textContent.replace(/\s+/g, ' ').trim();
+      const stageWhile = !!document.querySelector('#pageContent [data-quick="stage"]');
+      const keys = new Set();
+      const ids = [...document.querySelectorAll('#pageContent [data-category]')].map(t => t.dataset.category);
+      for (const id of ids) {
+        document.querySelector(`#pageContent [data-category="${id}"]`)?.click();
+        for (const b of document.querySelectorAll('#pageContent [data-quick]')) keys.add(b.dataset.quick);
+      }
+      document.querySelector('#pageContent [data-category="village"]')?.click();
       F.p2.buildSequence.unlockAll(false);
       F.renderPage();
-      const iconsBack = [...content.querySelectorAll('[data-mobile-tool]')].map(b => b.dataset.mobileTool);
-      const barBack = [...document.querySelectorAll('#buildbar [data-build]')].filter(b => !b.hidden).map(b => b.dataset.build);
-      return {shownAll, barTotal, rowTotal, banner, iconsAll, infoAll, iconsBack, barBack};
+      return {shownAll, barTotal: bar.length, stageWhile, allKeys: [...keys],
+              hasStageBack: !!document.querySelector('#pageContent [data-quick="stage"]')};
     }""")
-    print("  unlockAll:", {k: (len(v) if isinstance(v, list) else v) for k, v in dbg.items()})
-    check("S33.4 unlockAll shows every buildbar button and every picker icon (same totals as the catalog) and hides the banner "
-          "(info line returns to the neutral hint); turning it off returns to the stage-2 lock state",
+    print("  unlockAll:", {"shown": len(dbg["shownAll"]), "bar": dbg["barTotal"], "keys": len(dbg["allKeys"]), "stageWhile": dbg["stageWhile"],
+                            "unmatched": sorted(set(dbg["allKeys"]) - set(ALL_BUILDINGS)),
+                            "missing": sorted(set(ALL_BUILDINGS) - set(dbg["allKeys"]))})
+    check("S33.4 unlockAll shows every buildbar button and every building icon across categories (16) and removes the 建造阶段 tile; "
+          "turning it off restores the stage tile and the stage-2 lock state",
           len(dbg["shownAll"]) == dbg["barTotal"] and dbg["barTotal"] >= 19
-          and dbg["banner"] is False and len(dbg["iconsAll"]) == dbg["rowTotal"] and dbg["rowTotal"] >= 16
-          and dbg["infoAll"].startswith("轻点建筑查看用途和成本")
-          and dbg["iconsBack"] == page2["icons"], dbg)
-    # barBack 与 hidden2 互补：hidden2 里没有的都在 barBack 里
+          and dbg["stageWhile"] is False and sorted(k for k in dbg["allKeys"] if k in ALL_BUILDINGS) == ALL_BUILDINGS
+          and dbg["hasStageBack"] is True, {k: (len(v) if isinstance(v, list) else v) for k, v in dbg.items()})
     check("S33.4b unlockAll(false) restores the exact stage-2 lock set in the buildbar",
-          set(dbg["barBack"]) == set(it['id'] for it in bar2['items'] if not it['hidden']), dbg["barBack"])
+          {it["id"] for it in page.evaluate(BAR_JS)["items"] if not it["hidden"]} == {it["id"] for it in bar2["items"] if not it["hidden"]},
+          "barBack differs")
 
     # ---- S33.5 reload: stage is derived, no new save field --------------------------------------
     saved = page.evaluate(r"""() => {
@@ -209,43 +219,36 @@ def scenario(pw, url):
     page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
     page.wait_for_timeout(300)
     page.evaluate("() => { window.__frost.gameSpeed = 0; window.__frost.refreshHUD() }")
+    cats_r = page.evaluate(CATS_JS)
+    pop_r = page.evaluate(OPEN_STAGE_JS)
     reloaded = page.evaluate(r"""() => {
       const F = window.__frost;
       const st = F.p2.buildSequence.state();
-      const shown = [...document.querySelectorAll('#buildbar [data-build]')].filter(b => !b.hidden).map(b => b.dataset.build);
-      if (F.activePage !== 'build') document.querySelector('#navPages [data-page="build"]').click();
-      const icons = [...document.querySelectorAll('#pageContent [data-mobile-tool]')].map(b => b.dataset.mobileTool);
-      return {index: st.index, id: st.def.id, shown, icons, built: F.buildings.filter(b => (b.type === 'house' || b.type === 'gather') && b.progress >= 1).length};
+      return {index: st.index, id: st.def.id,
+              built: F.buildings.filter(b => (b.type === 'house' || b.type === 'gather') && b.progress >= 1).length};
     }""")
-    print("  reload:", reloaded, "save fields:", saved)
-    check("S33.5 reload keeps stage 2 derived from completed buildings (no build-sequence fields written to the save); "
-          "the picker hides tailor again",
+    print("  reload:", reloaded, "keys:", _build_keys(cats_r))
+    check("S33.5 reload keeps stage 2 derived from completed buildings (no build-sequence fields written to the save); the build "
+          "categories and popover show stage 2 again",
           saved["hasSeq"] is False and reloaded["built"] == 2 and reloaded["index"] == 1 and reloaded["id"] == "process"
-          and "mill" in reloaded["shown"] and "tailor" not in reloaded["shown"] and "granary" in reloaded["shown"]
-          and reloaded["icons"] == page2["icons"],
-          {"saved": saved, "reloaded": reloaded})
+          and _build_keys(cats_r) == STAGE2 and pop_r.get("title") == "建造阶段 · 2/4",
+          {"saved": saved, "reloaded": reloaded, "keys": _build_keys(cats_r), "title": pop_r.get("title")})
     check("S33.5b desktop session produced no page errors", len(errs) == 0, errs[:3])
 
-    # ---- S33.6 mobile 390x844: same picker, banner visible, info line carries stage + advice ---
+    # ---- S33.6 mobile 390x844: same quick panel, popover fits the viewport ---------------------
     b2, ctx2 = launch(pw, 390, 844)
     mpage, merrs, mlogs = open_game(ctx2, url)
     mpage.evaluate("() => { window.__frost.gameSpeed = 0 }")
-    mob = mpage.evaluate(r"""() => {
-      document.querySelector('#navPages [data-page="build"]').click();
-      const content = document.getElementById('pageContent');
-      const stage = content.querySelector('[data-build-stage]');
-      const advice = content.querySelector('[data-build-advice]');
-      const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return {w: Math.round(b.width), h: Math.round(b.height), top: Math.round(b.top)}; };
-      const info = document.getElementById('mobileToolInfo');
-      return {tools: [...content.querySelectorAll('[data-mobile-tool]')].map(b => b.dataset.mobileTool),
-              stage: stage ? stage.textContent.trim() : null, stageBox: r(stage), adviceBox: r(advice),
-              info: info ? info.textContent.replace(/\s+/g, ' ').trim() : ''};
-    }""")
-    print("  mobile:", mob)
-    check("S33.6 mobile (390x844) build picker lists only the 6 unlocked stage-1 icons, the stage/advice cards render with real "
-          "size (not clipped) and the info line shows stage 1 + advice",
-          mob["tools"] == ["house", "plot", "lumber", "woodcutter", "gather", "stonePit"]
-          and mob["stage"] == "建造阶段 1/4 · 站稳脚跟"
-          and mob["stageBox"] and mob["stageBox"]["h"] > 10 and mob["adviceBox"] and mob["adviceBox"]["h"] > 20
-          and "阶段 1/4 · 站稳脚跟" in mob["info"] and "建议：" in mob["info"], mob)
+    mc = mpage.evaluate(CATS_JS)
+    mp = mpage.evaluate(OPEN_STAGE_JS)
+    print("  mobile popover:", {k: mp.get(k) for k in ("open", "title", "stage", "popBox", "overflowX")})
+    pb = mp.get("popBox") or {}
+    check("S33.6 mobile (390x844) shows only the 6 stage-1 building icons + stage tile; the stage popover is open, fits inside the "
+          "390px viewport without horizontal overflow, and carries the same four lines + gold button",
+          _build_keys(mc) == STAGE1 and mc["hasStage"]
+          and mp.get("open") is True and mp["title"] == "建造阶段 · 1/4" and mp["stage"] == "阶段 1/4 · 站稳脚跟"
+          and "建议：民居 · 25 木材" in mp["text"] and "下一阶段 · 加工与防御" in (mp["next"] or "")
+          and mp["btnMode"] == "house" and mp["btnText"] == "建民居" and mp["btnPrimary"] is True
+          and pb.get("left", -1) >= 0 and pb.get("right", 999) <= 390 and pb.get("top", -1) >= 0 and pb.get("bottom", 999) <= 844
+          and mp["overflowX"] <= 0, mp)
     check("S33.6b mobile session produced no page errors", len(merrs) == 0, merrs[:3])
