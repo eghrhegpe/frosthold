@@ -57,6 +57,24 @@
 // p2.afterLoad = [fn, …]           load() 读完存档（含建筑恢复与离线结算）后依次调用：旧存档缺省字段回填。
 //      注意：resources 对象在 load() 里会被存档对象整体替换，所以「新开局初始值」要在自己文件顶部直接写
 //      resources.xxx / deliveries.xxx；p2.afterLoad 只负责读档后的回填与迁移。save() 原样保存 resources/deliveries。
+function buildCostText(type){
+ const c=buildingDefs[type]?.cost||{};
+ const parts=[];
+ if(c.wood)parts.push(`${c.wood} 木材`);
+ if(c.stone)parts.push(`${c.stone} 石料`);
+ if(c.food)parts.push(`${c.food} 口粮`);
+ return parts.length?parts.join(' + '):'免费';
+}
+function buildCostShort(type){
+ const c=buildingDefs[type]?.cost||{};
+ return `${c.wood?`${c.wood}木`:''}${c.stone?`${c.stone}石`:''}${c.food?`${c.food}粮`:''}`||'免费';
+}
+function buildShortDesc(type){
+ if(type==='stoneHouse'){
+  return `人口上限 +3；按整栋保温，${insulationText({type:'house',variant:'stone'})}，不免疫断柴`;
+ }
+ return {house:'提高人口上限并吸引新居民',granary:'就近接收原粮与口粮，共用 120 仓容',mill:'临水加工原粮，成品由村民运入粮仓',plot:'紧邻自动连片，逐格播种、收割谷物',lumber:'可切换补种和轮伐',woodcutter:'把木材劈成木柴，冬季取暖用',gather:'需靠近森林，不受季节影响地生产食物',watch:'自动射击靠近聚落的狼群'}[type]||buildingDefs[type]?.desc||'';
+}
 const p2={
   placeRules:{},
   jobs:{},
@@ -72,17 +90,9 @@ const p2={
     kindFor(v){return 'food'},
   },
   pages:{
-    newBuild:[
-      ['house','民居','25 木材','提高人口上限并吸引新居民'],
-      ['stoneHouse','石基住宅','25 木材 + 20 石料','人口上限 +3；按整栋保温，冬季柴耗约降 40%，不免疫断柴'],
-      ['granary','粮仓','20 木材','就近接收原粮与口粮，共用 120 仓容'],
-      ['mill','水磨','20 木材 + 8 石料','临水加工原粮，成品由村民运入粮仓'],
-      ['plot','单格耕地','免费','紧邻自动连片，逐格播种、收割谷物'],
-      ['lumber','伐木场','15 木材','可切换补种和轮伐'],
-      ['woodcutter','劈柴场','15 木材','把木材劈成木柴，冬季取暖用'],
-      ['gather','采集小屋','10 木材','需靠近森林，不受季节影响地生产食物'],
-      ['watch','哨塔','35 木材 + 10 石料','自动射击靠近聚落的狼群'],
-    ],
+    newBuild:['house','stoneHouse','granary','mill','plot','lumber','woodcutter','gather','watch'].map(type=>[
+      type,buildingDefs[type].label,buildCostText(type),buildShortDesc(type)
+    ]),
     productionTypes:[],
     productionDesc:{},
     overviewLines:[],
@@ -96,5 +106,5 @@ p2.isProductive=type=>p2.baseProductive.includes(type)||p2.pages.productionTypes
 p2.isJobType=type=>p2.baseProductive.includes(type)||!!p2.jobs[type];
 p2.addBuildButton=(type,label)=>{$('buildbar').querySelector('#rotate').insertAdjacentHTML('beforebegin',`<button data-build="${type}">${label}</button>`)};
 // R10-E：二级石基住宅入口（type 仍是 house 的保温变体；不进建造阶段表，始终可建）。
-p2.addBuildButton('stoneHouse','石基住宅 · 25木20石');
+p2.addBuildButton('stoneHouse',`${buildingDefs.stoneHouse.label} · ${buildCostShort('stoneHouse')}`);
 p2.overviewExtraHtml=()=>p2.pages.overviewLines.map(fn=>{const line=typeof fn==='function'?fn():'';return line?`<div class="pageSection">${line}</div>`:'';}).join('');

@@ -258,6 +258,14 @@ function farmPendingBeds(b,phase){
  }
  return n;
 }
+function farmCalendarSummary(){
+ const offset=Math.round(farmMaturityOffsetSec(cropDefinitions.barley,2,FARM_SEASON_SECONDS));
+ const window=Math.round(farmHarvestWindowSec(cropDefinitions.barley,2,FARM_SEASON_SECONDS));
+ return `入秋约 ${offset} 秒成熟后约 ${window} 秒抢收`;
+}
+if(typeof buildingDefs!=='undefined'&&buildingDefs.plot){
+ buildingDefs.plot.desc='四邻连片；春季整季播种、'+farmCalendarSummary()+'。用工按当季播种/抢收量动态估算，工具越好用时越短。';
+}
 function farmWindowSec(phase){
  const seasonLength=farmSeasonLength();
  if(phase==='spring'&&seasonIndex===0)return Math.max(1,seasonLength-seasonTime);
@@ -324,7 +332,7 @@ if(typeof p2!=='undefined'){
   seasonLength:FARM_SEASON_SECONDS,springWindow:FARM_SPRING_WINDOW,
   get harvestWindow(){return farmHarvestWindowSec(cropDefinitions.barley,2,FARM_SEASON_SECONDS);},
   travelFactor:FARM_TRAVEL_FACTOR,minPosts:FARM_MIN_POSTS,
-  farmBeds,farmGroupBeds,farmPendingBeds,farmSeasonLength,farmMaturityOffsetSec,farmHarvestWindowSec,
+  summary:farmCalendarSummary,farmBeds,farmGroupBeds,farmPendingBeds,farmSeasonLength,farmMaturityOffsetSec,farmHarvestWindowSec,
   maturityOffsetSec:farmMaturityOffsetSec,harvestWindowSec:farmHarvestWindowSec,
   farmBaseWorkInterval,farmActionDuration,farmEstimateWorker,farmEstimateBaseSec,
   baseWorkInterval:farmBaseWorkInterval,actionDuration:farmActionDuration,
