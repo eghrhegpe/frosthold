@@ -4,9 +4,9 @@ const lessonTime=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'
 const lessonN=n=>Number(n.toFixed(1));
 const lessonButton=(cmd,label,cls='',attrs='')=>`<button class="${cls}" data-lesson="${cmd}" ${attrs}>${label}</button>`;
 const lessonNote={
- forest:'留住林边 6 棵树，从首夏起每季最多采 9 粮。填上麦熟前的缺口。',
- fuel:'开局 30 柴够撑过第一冬。备到冬耗再多 4 柴，劈柴场会停工省木。',
- timber:'第一片林地的木材撑不起五座民居。趁还有 30 木，去南边开第二处林场。',
+ forest:'开局 28 木，建完采集屋要等伐木工送木才能盖房。留住林边 6 棵树，从首夏起每季最多采 9 粮。填上麦熟前的缺口。',
+ fuel:'开局 12 柴够撑过第一冬。备到冬耗再多 4 柴，劈柴场会停工省木。',
+ timber:'留 15 木开南林场。「建筑与生产」可切换轮伐，补种后六季成材。',
  water:'先看搬运距离。同样磨完 60 粮并送回，近岸约用 180 人秒，远岸超过 500 人秒。',
  iron:'先采 12 铁矿。开局 28 石刚够矿场、水磨和铁匠铺，挪用后得补石。',
  tools:'预订 6 件工具，每件 2 矿 1 木。矿场按单备料，铁匠铺完工后才开始锻造。',
@@ -93,7 +93,7 @@ function lessonPlanView(f,c){
  const constructing=buildings.filter(b=>b.progress<1);
  const under=constructing.filter(b=>b.type!=='plot');
  const plots=constructing.length-under.length;
- return `${first?`<div class="fl-intro"><b>五个人，五个冬天</b><p>第五年全年至少 14 人，不断粮、不缺柴，送回 6 件新工具，让水磨在 90 秒内送回超过 16 粮。想冲高分就接到 20 人。</p>
+ return `${first?`<div class="fl-intro"><b>五个人，五个冬天</b><p>先建采集小屋和民居，夏末再决定接几人。第五年全年守住 14 人，全年不断粮，冬天不断柴。</p>
  <div class="fl-actions">${lessonButton('pause','开始第一春','main')}<span>独立存档 · 无狼袭</span></div></div>`:''}
  ${!first?lessonPrompt(f,c):''}
  ${recent?report:''}
@@ -132,7 +132,7 @@ function lessonGrainView(f,c){
  <section class="fl-card"><b>本季　${foodIn(a)}</b>
  <p>实收 ${lessonN(a.raw)} 原粮，磨工连路程 ${Math.round(a.grinding)} 人秒，粮食运输 ${Math.round(a.hauling)} 人秒。</p>
  ${last?`<p>上季　${foodIn(last)}<br>霜损 ${last.lost} 畦 · 断粮 ${lessonN(last.dry)} 秒 · 缺柴 ${lessonN(last.cold)} 秒</p>`:''}
- <p>水磨连续 90 秒最高送回 ${lessonN(lesson.bestWater)} 粮。单人手磨每批 2 粮要 12 秒，先争取超过 16。</p></section>
+ <p>水磨连续 90 秒最高送回 ${lessonN(lesson.bestWater)} 粮。单人手磨每批 2 粮要 12 秒，超过 16 可解锁可选成就。</p></section>
  <div class="fl-sub">林地和冬储</div>
  <section class="fl-card"><b>活树 ${trees.size} 棵 · 本季至多再派采 ${lessonN(Math.min(spots,pool))} 粮</b><p>首春休采。每屋最多 9 粮，相邻小屋共享每棵树的 1.5 粮。留树只约束伐木工，施工仍会清障。</p>
  ${lessonButton('protect',lesson.protect?'每屋保留 6 棵 · 已开启':'恢复每屋留 6 棵',lesson.protect?'chosen':'')}
@@ -145,15 +145,19 @@ function lessonBook(){
  const recap=s?`<section class="fl-card"><header><b>五年总账 · ${s.pop} 人</b><span>余 ${lessonN(s.food)} 口粮</span></header>
  <p>收 ${lessonN(s.raw)} 原粮，磨成 ${lessonN(s.hand+s.water)} 粮入库。压仓 ${lessonN(s.grain)}，仓外 ${lessonN(s.outside)}。<br>林食 ${lessonN(s.forest)} · 安家 ${lessonN(s.paid)} · 断粮 ${lessonN(s.dry)} 秒 · 缺柴 ${lessonN(s.cold)} 秒</p>
  <strong>${lessonVerdict(s)}</strong></section>`:'';
- const goals=[[pop>=14,'聚落人口',pop+' / 14 人'],[stable,'第五年 ≥14 人，粮柴不断',status],[tools>=6,'新工具入库',tools+' / 6 件'],[bestWater>16,'水磨 90 秒内入库',lessonN(bestWater)+' / >16 粮']];
+ const goals=[[pop>=14,'聚落人口',pop+' / 14 人'],[stable,'第五年全年达标',status]];
+ const bonuses=[[pop>=20,'聚落扩至 20 人',pop+' / 20 人'],[tools>=6,'新工具入库',tools+' / 6 件'],[bestWater>16,'水磨 90 秒内入库',lessonN(bestWater)+' / >16 粮']];
+ const checks=rows=>rows.map(([ok,key,value])=>`<div class="fl-between fl-check ${ok?'met':''}"><span>${ok?'✓':'○'}　${key}</span><b>${value}</b></div>`).join('');
  const archive=lesson.years.slice().reverse().map(y=>`<section class="fl-card"><header><b>第 ${y.year} 年 · ${y.pop} 人</b><span>年底 ${lessonN(y.food)} 口粮</span></header>
  <p>收 ${lessonN(y.raw)} 原粮 · 手磨 ${lessonN(y.hand)} · 水磨 ${lessonN(y.water)} · 林食 ${lessonN(y.forest)}<br>安家 ${y.paid} 粮 · 交工具 ${y.tools} · 年底压仓 ${lessonN(y.grain)} 原粮${y.outside==null?'':' · 仓外待转口粮 '+lessonN(y.outside)}<br>最低 ${lessonN(y.minFood)} 粮 · 断粮 ${lessonN(y.dry)} 秒 · 缺柴 ${lessonN(y.cold)} 秒 · 霜损 ${y.lost} 畦</p></section>`).join('');
  return `<div class="fl-intro"><b>${r?(r.challenge?'五冬结算 · 二十人达成':r.won?'五冬结算 · 聚落立足':'五冬结算 · 未达成'):'第五年冬末结算'}</b>
- <p>${r?'五年成绩已保留，继续经营不会改变这次结果。':'在第五年整年维持 14 人以上，全年不断粮、不缺柴。满足四项后，冲刺 20 人。'}</p>
+ <p>${r?'五年成绩已保留，继续经营不会改变这次结果。':'第五年全年至少 14 人，全年不断粮，冬天不断柴。产业路线由你决定。'}</p>
  ${r&&lessonPaused?lessonButton('pause','继续经营','main'):''}</div>
  ${recap}
  <div class="fl-sub">${r?'结算时的目标':'当前进度'}</div>
- ${goals.map(([ok,key,value])=>`<div class="fl-between fl-check ${ok?'met':''}"><span>${ok?'✓':'○'}　${key}</span><b>${value}</b></div>`).join('')}
+ ${checks(goals)}
+ <div class="fl-sub">可选成就 · 不影响通关</div>
+ ${checks(bonuses)}
  ${s?lessonLabor(s.mill):''}
  ${s&&gameTime<=1800+1e-6?'':`<section class="fl-card"><b>第 ${year} 年至今</b><p>收 ${lessonN(a.raw)} 原粮，送回 ${lessonN(a.water+a.hand+a.forest)} 口粮。安家付了 ${a.paid} 粮。<br>断粮 ${lessonN(a.dry)} 秒 · 缺柴 ${lessonN(a.cold)} 秒 · 霜损 ${a.lost} 畦</p>
  <p>铁矿 ${lessonN(resources.ore)} · 工具库存 ${lessonN(resources.tools)} · 订单 ${lesson.order} 件</p>

@@ -83,7 +83,7 @@ globalThis.__sim = { plantRectangle,plotRectangle,seedBuild, rebuildPlots, group
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   mobileToolPicker,
   pickMobileTool(page,id){showMobileTool(page,{dataset:{mobileTool:id}});return $('mobileToolInfo').innerHTML;},
-  spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance,
+  spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
 };`;
@@ -166,6 +166,20 @@ const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok: !!ok });
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail !== undefined ? ' | ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)) : ''));
+}
+{
+  const s=boot(11,true);
+  check('Five winters: survival is independent of mill and smith',
+    s.lessonGoals({pop:14,stable:true}).won && !s.lessonGoals({pop:13,stable:true}).won &&
+    !s.lessonGoals({pop:20,stable:false}).won && s.lessonBook().includes('可选成就'));
+  s.lesson.summary={pop:20,stable:true,bestWater:0,tools:0};
+  s.lesson.result={won:false,challenge:false};
+  s.save();
+  const restored=boot(11,true);
+  restored.savedRaw=s.savedRaw;
+  restored.load();
+  check('Five winters: re-score archived winter independently of live population',
+    restored.villagers.length===5 && restored.lesson.result.challenge && restored.lesson.result.won);
 }
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 const VALID_STATES = new Set(['idle','toPickup', 'toWork', 'working', 'toBuild', 'building', 'clearingSite', 'toSupply', 'toSite', 'return', 'toRock', 'workingRock']);
@@ -974,6 +988,29 @@ const sim0 = boot(); simCount++;
   check('T5.3 bot fuzz: world still alive at the end (villagers + buildings + finite stock)', sim.villagers.length > 0 && sim.buildings.length >= 1 && ['food', 'wood', 'stone'].every(k => Number.isFinite(sim.resources[k])), { pop: sim.villagers.length, buildings: sim.buildings.length, food: +sim.resources.food.toFixed(1), wood: +sim.resources.wood.toFixed(1) });
 }
 
+{
+  const sim=boot(11,true); simCount++;
+  const yard=sim.buildings.find(b=>b.type==='lumber');
+  check('Starter timber covers a hut but not a hut plus house',sim.resources.wood===28&&sim.resources.firewood===12&&
+    sim.buildingDefs.gather.cost.wood+sim.buildingDefs.house.cost.wood>sim.resources.wood);
+  sim.fast(180);
+  const before=sim.stumps.size;
+  yard.forestMode=1;
+  sim.fast(120);
+  check('Planting converts logged stumps into immature trees without cutting',before>0&&sim.saplings.size>0&&
+    sim.stumps.size+sim.saplings.size===before);
+  sim.save();
+  const next=boot(11,true); simCount++;
+  next.savedRaw=sim.savedRaw;next.load();
+  const [id,left]=sim.saplings.entries().next().value||[];
+  check('Nursery mode, stumps and growth survive reload',next.buildings.find(b=>b.type==='lumber').forestMode===1&&
+    next.stumps.size===sim.stumps.size&&next.saplings.get(id)===left&&next.removedForest.has(id));
+  for(let i=1;i<left;i++)next.growForest();
+  const immature=next.removedForest.has(id);
+  next.growForest();
+  check('Only mature trees return to the harvest pool',immature&&!next.removedForest.has(id)&&!next.saplings.has(id));
+}
+
 // ---- T6 golden scripted run (3 game years) ---------------------------------------------------------------
 function scriptedRun() {
   const sim = boot();
@@ -1160,6 +1197,7 @@ function scriptedRun() {
 }
 {
   const sim=boot(); simCount++;
+  sim.resources.wood=72; // enough for a mill before reservations
   sim.buildings.push({progress:0,materialsRequired:55});
   const spot=firstSpot(sim,'mill');
   check('Mill respects committed wood',!!spot&&!sim.placeBuilding('mill',...spot,0)&&sim.resources.wood===72);
@@ -1296,6 +1334,7 @@ function scriptedRun() {
 // ---- T9.1 ore -> tool chain: mine rock adjacency / deactivation + blacksmith 2 ore + 1 wood -> 1 tool ----
 {
   const sim = boot(); simCount++;
+  sim.resources.wood=72; // fund both construction sites with logging disabled
   // 1) mine rejected on ground with no rock within 2.0 (initial plaza has no rocks)
   const noRockSpot = (() => {
     for (const t of sim.grid) {

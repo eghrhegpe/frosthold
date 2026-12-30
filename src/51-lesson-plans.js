@@ -2,7 +2,7 @@
 // at is a suggested time, never an automatic trigger or an unlock.
 const lessonPlans=[
  {id:'forest',at:0,type:'gather',x:-3,z:-1},
- {id:'home1',at:5,type:'house',count:1,x:3,z:4},
+ {id:'home1',at:35,type:'house',count:1,x:3,z:4},
  {id:'join1',at:120,quota:3},
  {id:'field15',at:230,type:'plot',count:15,x:-6,z:1,x2:-5,z2:3},
  {id:'home2',at:360,type:'house',count:2,x:3,z:0},

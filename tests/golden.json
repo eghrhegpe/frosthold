@@ -2,14 +2,13 @@
  "t": 1080,
  "season": 3,
  "food": 0,
- "wood": 119,
+ "wood": 9,
  "stone": 19,
  "pop": 8,
  "buildings": [
   "hall:1",
   "house:1",
   "house:1",
-  "lumber:1",
   "lumber:1",
   "plot:1",
   "plot:1",
@@ -24,11 +23,11 @@
   "watch:1"
  ],
  "deliveries": {
-  "food": 118,
-  "wood": 186,
+  "food": 120,
+  "wood": 90,
   "stone": 1
  },
- "removedForest": 54,
+ "removedForest": 27,
  "clearedRock": 2,
  "roads": 12,
  "villagerStates": [
@@ -38,7 +37,7 @@
   "idle",
   "idle",
   "idle",
-  "toPickup",
+  "idle",
   "working"
  ]
 }

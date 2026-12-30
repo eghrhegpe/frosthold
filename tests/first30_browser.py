@@ -34,7 +34,7 @@ window.score = () => ({
 });
 """
 STEPS = {
-    0: 'forest', 5: 'home1', 120: 'join1', 230: 'field15',
+    0: 'forest', 35: 'home1', 120: 'join1', 230: 'field15',
     360: 'home2', 365: 'fuel', 410: 'timber', 480: 'join2', 605: 'field20',
     650: 'water', 720: 'home3', 740: 'iron', 750: 'tools', 840: 'join3',
     965: 'field25', 1080: 'home4', 1090: 'smith', 1200: 'join4',

@@ -68,12 +68,42 @@ $('demolish').onclick=()=>{
  showCells(footprintCells(selected.type,selected.x,selected.z,selected.rot),()=>planBad);
 };
 function inspect(b){
- if(mobileHUD.matches&&pagePanel.classList.contains('open'))closePage();
+ if(typeof pagePanel!=='undefined'&&pagePanel.classList.contains('open'))closePage();
  cancelDemolition();
  $('inspectManage').hidden=!p2.isProductive(b.type);
  $('rotateInspect').disabled=false;
  $('rotateInspect').textContent=mobileHUD.matches?'旋转 ↻ '+b.rot*90+'°':'旋转建筑 ↻';
- selected=b;$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('inspectText').textContent=b.progress<1?`${b.stage==='clearing'?'工地清障':b.stage==='materials'?'等待材料':'主体施工'} · ${Math.floor(b.progress*100)}% · ${buildingDefs[b.type].desc}`:(b.type==='house'?`${buildingDefs[b.type].desc} · 入住 ${b.occupants||0}/${HOUSE_BEDS}${(b.occupants||0)>=HOUSE_BEDS?'（已满）':''}`:buildingDefs[b.type].desc);$('demolish').disabled=b.type==='hall'}
+ selected=b;$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('demolish').disabled=b.type==='hall';
+ $('inspect').scrollTop=0;
+ refreshInspect(b);
+}
+function manageProduction(b,action){
+ if(!b||!p2.isProductive(b.type))return;
+ if(action==='toggle')b.active=b.active===false;
+ else b.priority=(b.priority||1)%3+1;
+ sharePlan(b);
+ message(buildingDefs[b.type].label+(action==='toggle'?(b.active?'已恢复生产':'已暂停生产'):'优先级调整为 '+b.priority));
+ if(selected===b)refreshInspect(b);
+ save();
+}
+$('inspectToggle').onclick=()=>manageProduction(selected,'toggle');
+$('inspectPriority').onclick=()=>manageProduction(selected,'priority');
+function refreshForestInspect(b){
+ const mode=b.forestMode||0;
+ for(let i=0;i<forestModes.length;i++){
+  const button=$('forest'+i);
+  button.className=i===mode?'active':'';
+  button.setAttribute('aria-pressed',String(i===mode));
+ }
+}
+function setForestMode(b,index){
+ if(b?.type!=='lumber')return;
+ b.forestMode=index;
+ if(selected===b)refreshInspect(b);
+ save();
+ if($('pagePanel').classList.contains('open'))renderPage();
+}
+for(let i=0;i<3;i++)$('forest'+i).onclick=()=>setForestMode(selected,i);
 $('closeInspect').onclick=closeInspect;
 $('rotateInspect').onclick=()=>{
  if(!selected||demolitionTarget)return;

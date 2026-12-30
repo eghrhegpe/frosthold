@@ -28,6 +28,26 @@ const boulderGeo=new THREE.DodecahedronGeometry(.15,0),boulderCells=grid.filter(
 let rockInstanceCursor=0;for(const t of boulderCells){t.boulderIndices=[];const count=4+Math.floor(rnd()*3);for(let k=0;k<count;k++){const i=rockInstanceCursor++,a=rnd()*Math.PI*2,r=.12+rnd()*.29,s=.55+rnd()*.75;dummy.position.set(t.wx+Math.cos(a)*r,t.y+.045+s*.075,t.wz+Math.sin(a)*r);dummy.scale.set(s,s*(.55+rnd()*.35),s*(.75+rnd()*.4));dummy.rotation.set(rnd()*.25,rnd()*6,rnd()*.2);dummy.updateMatrix();boulderInst.setMatrixAt(i,dummy.matrix);t.boulderIndices.push(i)}}boulderInst.count=rockInstanceCursor;boulderInst.instanceMatrix.needsUpdate=true;boulderInst.castShadow=true;deco.add(boulderInst);const clearedRock=new Set(),excavations=[];
 function hideRockInstances(t){if(!t)return;for(const i of (t.boulderIndices||[])){dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();boulderInst.setMatrixAt(i,dummy.matrix)}boulderInst.instanceMatrix.needsUpdate=true}
 function removeBoulder(t){if(!t||t.type!=='rock')return false;hideRockInstances(t);clearedRock.add(t.z*SIZE+t.x);t.type='grass';/* rock tiles already live in the 'grass' terrain instance bucket, so the ground colour is identical without touching the instanced mesh; a rock tile can also be removed by a construction crew: drop any quarry job pointing at it and free its worker */for(let i=excavations.length-1;i>=0;i--){const q=excavations[i];if(q.key===t.z*SIZE+t.x||q.t===t){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0;}}excavations.splice(i,1);}}return true;}function setTreeClearProgress(i,progress){if(i==null||removedForest.has(i))return;const p=treePositions[i];if(!p)return;dummy.position.set(p.x,heightAt(p.x,p.z)+p.s*.5*(1-progress*.7),p.z);dummy.scale.set(p.s,p.s*(1-progress*.72),p.s);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);dummy.position.set(p.x,heightAt(p.x,p.z)+.22,p.z);dummy.scale.set(.85,1-progress*.65,.85);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true}
+// Only logged trunks are eligible for replanting. Clearing land never creates a nursery.
+const stumps=new Set(),saplings=new Map();
+function drawRegrowth(id,left){
+ const p=treePositions[id],s=1-left*.13,h=heightAt(p.x,p.z);
+ dummy.rotation.set(0,0,0);
+ dummy.position.set(p.x,h+p.s*s*.5,p.z);
+ dummy.scale.set(p.s*s,p.s*s,p.s*s);
+ dummy.updateMatrix();treeInst.setMatrixAt(id,dummy.matrix);
+ dummy.position.y=h+.22*s;dummy.scale.set(.85*s,s,.85*s);
+ dummy.updateMatrix();trunkInst.setMatrixAt(id,dummy.matrix);
+ treeInst.instanceMatrix.needsUpdate=trunkInst.instanceMatrix.needsUpdate=true;
+ shadowDirty=true;
+}
+function growForest(){
+ for(const [id,left] of saplings){
+  if(left>1)saplings.set(id,left-1);
+  else{saplings.delete(id);removedForest.delete(id)}
+  drawRegrowth(id,left-1);
+ }
+}
 function removeTreeInstance(i){if(i==null||removedForest.has(i))return false;dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);trunkInst.setMatrixAt(i,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;removedForest.add(i);shadowDirty=true;return true}
 function setBoulderProgress(t,progress){if(!t||t.type!=='rock')return;const ids=t.boulderIndices||[];for(let n=0;n<ids.length;n++){const i=ids[n],a=n*2.399;const fade=Math.max(.025,1-progress*.96),shrink=1-progress*.78;dummy.position.set(t.wx+Math.cos(a)*.18*progress,t.y+.045+(.12*(1-progress)),t.wz+Math.sin(a)*.18*progress);dummy.scale.set(shrink,shrink*.75,shrink);dummy.rotation.set(.08+progress*.25,a+progress*2,.04);dummy.updateMatrix();boulderInst.setMatrixAt(i,dummy.matrix)}boulderInst.instanceMatrix.needsUpdate=true;}const pebGeo=new THREE.DodecahedronGeometry(.18,0),peb=new THREE.InstancedMesh(pebGeo,mats.stone,90);for(let i=0;i<90;i++){let x=(rnd()-.5)*20,z=(rnd()-.5)*20;dummy.position.set(x,heightAt(x,z)+.08,z);let s=.5+rnd()*1.4;dummy.scale.set(s,s*.65,s);dummy.rotation.set(rnd(),rnd()*6,rnd());dummy.updateMatrix();peb.setMatrixAt(i,dummy.matrix)}deco.add(peb);
 // A winding shallow stream and a few shoreline details.

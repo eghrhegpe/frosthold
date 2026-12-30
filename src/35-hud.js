@@ -35,27 +35,116 @@ function storageRoom(store,except){
  return Math.max(0,Math.min(free-buffer-reservedFood(store,except),globalRoom));
 }
 function refreshHUD(){syncStockpile();
- if((selected?.type==='granary'||selected?.type==='barn')&&selected.progress===1){
-  const reserved=reservedFood(selected);
-  // R5：仓容按仓型取（barn 30 / granary 120）；granary 与旧文案逐字一致。
-  $('inspectText').textContent=`已存 ${storedFood(selected).toFixed(1)} / ${storageCapacity(selected)} · 原粮 ${grainStock(selected).toFixed(1)} · 在途预留 ${reserved.toFixed(1)} · 剩余容量 ${storageRoom(selected).toFixed(1)}`;
- }
- if(selected?.type==='mill'&&selected.progress===1){
-  $('inspectText').textContent=`待磨原粮 ${(selected.millGrain||0).toFixed(1)} / 12 · 磨工 ${selected.workers.length}/${selected.staffLimit} 人`;
- }
- if(selected?.type==='plot'&&selected.region){
-  const group=selected.region;
-  $('inspectText').textContent='本格 '+fieldBedStatus(selected,0)+' · 连片 '+group.length+' 格 · 成熟待收 '+group.filter(t=>cropStage(t.sown?.[0])===4).length+' 格 · 落地待运 '+fieldHaulStatus(group)+' · 在岗 '+groupWorkers(selected).length+'/'+jobLimit(selected)+' 人';
- }
- if(selected?.type==='farm'&&selected.progress>=1){
-  const status=[0,1].map(i=>fieldBedStatus(selected,i));
-  $('inspectText').textContent=buildingDefs.farm.desc+' · '+status.join(' / ')+' · 落地待运 '+fieldHaulStatus([selected]);
- }
- if(selected?.progress>=1&&isField(selected)){
-  const lots=fieldLots(selected);
-  if(lots.length)$('inspectText').textContent+=' · 本格待取 '+lots.filter(l=>!l.worker?.carry).length+' 批 · 在途 '+lots.filter(l=>l.worker?.carry).length+' 批';
- }
+ if(selected&&$('inspect').style.display==='block')refreshInspect(selected);
  $('food').textContent=Math.floor(resources.food);$('wood').textContent=Math.floor(resources.wood);$('stone').textContent=Math.floor(resources.stone);$('firewood').textContent=Math.floor(resources.firewood??0);$('pop').textContent=`${villagers.length}/${popCap()}`;const _popEl=$('pop');if(_popEl){const _r=growthBlockReason();_popEl.title=`已入住 ${totalOccupied()}/${totalBeds()}（民居 ${houseOccupants()}/${houseBeds()} · 议事厅 ${hallOccupants()}/${HALL_BEDS}）`+(_r.code==='ready'?'':`；${_r.text}`);}const foodEl=$('food');if(foodEl){if(resources.food<20)foodEl.dataset.low='1';else delete foodEl.dataset.low}const bodyEl=document.body;if(bodyEl){if(seasonIndex===3&&(resources.firewood??0)<=0)bodyEl.dataset.firewoodLow='1';else delete bodyEl.dataset.firewoodLow}}
 function refreshSeasonHud(){$('season').textContent=['春','夏','秋','冬'][seasonIndex]+' · 第'+year+'年';$('clock').textContent=`${Math.floor(seasonTime/15)%6+6}:00`}
 // Persistent raid banner: unlike the 3-second status line it stays visible until the wolves are gone.
 function refreshAlert(){const el=$('raidAlert');if(!el)return;if(raid){const d=Math.hypot(raid.x,raid.z);el.textContent=`⚠ 狼群自西侧逼近 · 距议事厅 ${d.toFixed(1)} 格`+(raid.hp<raid.maxHp?` · 已受创 ${Math.max(0,Math.round((1-raid.hp/raid.maxHp)*100))}%`:'');el.classList.add('show')}else el.classList.remove('show')}
+
+
+// Read-only inspection. Empty state labels defer to crew and activity below.
+function buildingDetails(b){
+ const def=buildingDefs[b.type],n=x=>Number((x||0).toFixed(1));
+ switch(b.type){
+ case 'house':case 'hall':case 'dorm':{
+  const cap=b.type==='house'?HOUSE_BEDS:b.type==='hall'?HALL_BEDS:FAMILY_DORM_CAP;
+  const beds='入住 '+(b.occupants||0)+' / '+cap+' 人';
+  if(b.type==='hall')return ['',beds+' · '+(jobLimit(b)?'可安排手磨':'手磨待命')+'。全村原粮 '+n(totalGrain())+'。'];
+  return [(b.occupants||0)>=cap?'已住满':'有空床',beds+'。'+(b.type==='dorm'?def.desc:'全村人口 '+villagers.length+' / '+popCap()+'。')];
+ }
+ case 'granary':case 'barn':{
+  const food=storedFood(b),grain=grainStock(b),room=storageRoom(b);
+  return [room<=0?'暂不可收货':'可收货',`已存 ${(food+grain).toFixed(1)} / ${storageCapacity(b)} · 口粮 ${n(food)} · 原粮 ${n(grain)}\n在途预留 ${n(reservedFood(b))} · 可收口粮 ${n(room)}`];
+ }
+ case 'plot':case 'farm':{
+  const group=fieldGroup(b),lots=group.flatMap(fieldLots);
+  const crop=b.type==='plot'?'本格 '+fieldBedStatus(b,0)+' · 连片成熟 '+group.filter(t=>cropStage(t.sown?.[0])===4).length+' / '+group.length+' 格':
+   [0,1].map(i=>'地块 '+(i+1)+' · '+fieldBedStatus(b,i)).join('　');
+  return ['',crop+'\n待运 '+fieldHaulStatus(group)+' · 在途 '+lots.filter(l=>l.worker?.carry).length+' 批'];
+ }
+ case 'mill':{
+  const waiting=fieldLots(b).filter(l=>l.kind==='food'&&!l.worker).length;
+  return [waiting>=2?'等待搬运':b.millGrain>0?'':'等待原粮',`待磨原粮 ${n(b.millGrain)} / 12 · 口粮待取 ${waiting} 批\n全村仓储原粮 ${n(totalGrain())}`];
+ }
+ case 'lumber':{
+  const mode=b.forestMode||0;
+  let cut=0,stump=0,young=0,next=Infinity;
+  treePositions.forEach((p,i)=>{
+   if(!forestRange(b,i))return;
+   if(stumps.has(i))stump++;
+   else if(saplings.has(i)){young++;next=Math.min(next,saplings.get(i))}
+   else if(!removedForest.has(i)&&(!lesson||!lessonProtected(i)))cut++;
+  });
+  const ready=mode!==1&&cut||mode!==0&&stump;
+  const hint=ready?['只砍成树','只补种树桩','优先补种，再采伐'][mode]:
+   mode===1?'没有树桩可补种':stump?'切换轮伐可补种树桩':'范围内没有可砍的成树';
+  return [ready?'':mode===1?'无树桩':'无树可砍',`可砍 ${cut} · 树桩 ${stump} · 幼树 ${young}`+'\n'+hint+'。'+(next<Infinity?'最快 '+next+' 季后成材。':'幼树六季成材。')];
+ }
+ case 'hunter':case 'gather':{
+  if(!lesson&&b.type==='hunter')return [gatherForestOk(b)?'':'缺少森林','需要 4.5 格内有成树。狩猎获得蛋白和皮革。'];
+  const ids=forestTrees(b),used=resources.forestForage;
+  const left=lesson?forageTicket(b,null).reduce((a,t)=>a+t.amount,0):
+   ids.reduce((a,i)=>a+Math.max(0,1.5-(used?.key===year*4+seasonIndex?used.used?.[i]||0:0)),0);
+  const reserved=villagers.some(v=>v.job===b&&v.forage?.length);
+  return [!ids.length?'缺少森林':left>1e-7||reserved?'':'等待换季',`附近成树 ${ids.length} 棵 · 本季尚可分配 ${n(left)}\n相邻小屋共享同一棵树的采集量。`];
+ }
+ case 'woodcutter':return [resources.wood<2?'缺木材':'',`每批消耗 2 木材，基础产出 4 木柴。\n全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
+ case 'mine':return [p2MineHasRock(b.x,b.z)?'':'附近无岩石','依靠附近岩石开采铁矿石。全村铁矿石 '+n(resources.ore)+'。'];
+ case 'blacksmith':{
+  const cap=p2ToolCap(),pending=groundLots.reduce((a,l)=>a+(l.kind==='tool'?l.amount:0),0);
+  return [resources.tools+pending>=cap?'工具已满':resources.ore<P2_BLACKSMITH_ORE_COST?'缺铁矿石':resources.wood<P2_BLACKSMITH_WOOD_COST?'缺木材':'',
+   `每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(resources.ore)} · 木材 ${n(resources.wood)}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)}`];
+ }
+ case 'tailor':return [resources.leather<P2_TAILOR_LEATHER_COST?'缺皮革':'',`每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];
+ case 'watch':return [raid&&Math.hypot(b.x-raid.x,b.z-raid.z)<=9?'射击中':'警戒中','射程 9 格，自动攻击狼群，无需派人。'];
+ case 'market':{
+  const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=MARKET_RADIUS).length;
+  return ['',`半径 ${MARKET_RADIUS} 格内现有 ${count} 人。小贩在岗时，范围内居民采集和生产的产量提高 ${Math.round(MARKET_YIELD_BONUS*100)}%。`];
+ }
+ case 'tradingPost':{
+  const visit=tradeActiveVisit();
+  return [visit?'商队驻留':'等待商队',visit?'在总览查看报价并交易。':'商队抵达后可在总览交易。贸易站不生产物资。'];
+ }
+ case 'school':return ['',`全村在读 ${villagers.filter(v=>v.enrolled).length} 人 · 已受教育 ${villagers.filter(v=>v.educated).length} 人。教师负责招收和培养儿童。`];
+ default:return ['',def.desc];
+ }
+}
+function buildingInfo(b){
+ const def=buildingDefs[b.type],site=b.progress<1,productive=p2.isProductive(b.type),paused=b.active===false;
+ const crew=productive&&!site?groupWorkers(b):[],target=b.staffLimit??maxJobs(b);
+ let state,detail,meta,progress;
+ if(site){
+  const obstacles=b.obstacles||[],done=b.obstacleIndex||0,required=b.materialsRequired||0,got=b.materialsDelivered||0,transit=b.materialsInTransit||0;
+  const clearing=done<obstacles.length,supply=!clearing&&got<required;
+  state=clearing?'清理地块':supply?'等待材料':'主体施工';
+  progress=clearing?(done+(obstacles[done].progress||0))/obstacles.length:supply?got/required:b.progress;
+  meta=clearing?'已清理 '+done+' / '+obstacles.length+' 处':supply?'木材送达 '+got+' / '+required+' · 在途 '+transit:'主体进度 '+Math.floor(progress*100)+'%';
+  detail=clearing?'当前障碍为'+(obstacles[done].kind==='rock'?'岩石':'树木')+'。清障完成后才能施工。':supply?'还需派送 '+Math.max(0,required-got-transit)+' 木材。全村库存 '+Math.floor(resources.wood)+'。':def.desc;
+ }else{
+  [state,detail]=buildingDetails(b);
+  meta=b.region?'连片 '+b.region.length+' 格 · 生产设置对整片生效':def.w+' × '+def.d+' 格　·　坐标 '+b.x+'，'+b.z;
+  if(productive){
+   if(!target)state='岗位关闭';
+   state ||= !crew.length?'等待派工':crew.some(v=>v.state==='working')?'工作中':crew.some(v=>v.state==='toWork')?'前往岗位':'已派工';
+  }
+ }
+ if(paused)state=site?'施工暂停':'已暂停';
+ return {state:state||'已建成',site,paused,productive,crew,target,meta,detail,progress};
+}
+function refreshInspect(b){
+ const {state,site,paused,productive,crew,target,meta,detail,progress}=buildingInfo(b);
+ $('inspectState').textContent=state;
+ $('inspectState').className=site||paused||/^(等待|缺|无|附近无|暂不|岗位关闭)/.test(state)?'pending':'';
+ $('inspectMeta').textContent=meta;
+ $('inspectText').textContent=detail;
+ $('inspectProgress').hidden=!site;
+ if(site)$('inspectFill').style.width=progress*100+'%';
+ $('forestControls').style.display=!site&&b.type==='lumber'?'flex':'none';
+ if(!site&&b.type==='lumber')refreshForestInspect(b);
+ $('inspectProduction').style.display=!site&&productive?'flex':'none';
+ if(!site&&productive){
+  $('inspectCrew').textContent='派工 '+crew.length+' / '+target;
+  $('inspectPriority').textContent='优先级 '+(b.priority||1)+' ↻';
+  $('inspectToggle').textContent=paused?'恢复生产':'暂停生产';
+ }
+}

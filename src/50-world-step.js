@@ -10,7 +10,7 @@ function clearRaid(){if(!raid)return;world.remove(raid.mesh);raid=null;shadowDir
 function watchTowersFire(dt){if(!raid)return;let dps=0;for(const tw of buildings){if(tw.type!=='watch'||tw.progress<1||tw.active===false)continue;if(Math.hypot(tw.x-raid.x,tw.z-raid.z)>9)continue;dps+=3;if(!raid.nextBolt||gameTime>=raid.nextBolt){raid.nextBolt=gameTime+.45;const line=acquireBoltLine(tw.x,heightAt(tw.x,tw.z)+2.6,tw.z,raid.x,heightAt(raid.x,raid.z)+.45,raid.z);effects.push({line,ttl:.18})}}if(dps>0){raid.hp-=dps*dt;if(raid.hp<=0){clearRaid();message('哨塔击退了狼群，聚落安全了！')}}}
 function advanceSeason(){
   seasonTime=0;
-  seasonIndex=(seasonIndex+1)%4;
+  seasonIndex=(seasonIndex+1)%4;growForest();
   if(seasonIndex===0)year++;
   const lost=seasonIndex===3?frostFields():0;
   if(lesson)lessonRollover(lost);

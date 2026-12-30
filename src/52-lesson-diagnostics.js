@@ -49,12 +49,10 @@ function lessonSummary(){
 }
 function lessonVerdict(s){
  if(s.lastCold>0)return '最后一冬断了柴。冬前按每人 1.08 柴再留 4 柴，提前给劈柴场留木。';
- if(s.lastRaw+1e-6<s.pop*8.01)return '最后一年只收了 '+Math.round(s.lastRaw)+' 原粮。按现在的人口，单靠小麦至少要 '+Math.ceil(s.pop*8.01/6)+' 格满收。先补春播或恢复采集。';
- if(s.bestWater<=16)return s.grain>=24?'压仓粮足够多，水磨却没超过手磨上限。检查近岸水磨、磨工与送粮人手。':'水磨未达到 90 秒送回超过 16 粮的目标。先攒一批原粮，再检查水磨两头的运输。';
+ if(s.lastDry>0&&s.grain>=24)return '第五年断过粮，年末仍有原粮压仓。先调人磨粮、搬运成品，再考虑扩田。';
  if(s.lastDry>0)return '最后一年粮食断供。少接一批人，提前磨完旧粮，把成品运回仓库再接人。';
- if(s.minPop<14)return '第五年开春前还没站稳 14 人。第四年夏末前备够床位和安家粮。';
- if(s.tools<6)return '工具没交齐。核对订单、12 份铁矿和 6 木，再看成品有没有送到堆场。';
- if(s.grain>=s.pop*6&&s.food<s.pop*1.62)return '压仓原粮多，口粮却撑不满一个秋天。缩短水磨来回的路，优先送成品。';
+ if(s.minPop<14)return '第五年人口曾低于 14 人。第四年夏末前备够床位和安家粮。';
+ if(s.grain>=s.pop*6&&s.food<s.pop*1.62)return '压仓原粮多，口粮却撑不满一个秋天。缩短磨粮和送货的路程，优先送成品。';
  if(s.pop<20)return '聚落立足了。想接满 20 人，每次夏末都要留出 3 张床和付完 30 粮后的一秋口粮。';
  return '五个夏末全接满了。下一冬前，留意新增人口的柴耗和运磨距离。';
 }

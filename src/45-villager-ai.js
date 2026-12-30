@@ -29,15 +29,29 @@ function regularForageTake(b,amount){
  return taken;
 }
 // Reserve one actual trunk per active trip. Forest cells contain several trunks.
+const forestModes=['采伐','种植园','轮伐'];
+function forestRange(b,id){
+ const p=treePositions[id],t=grid[p.cell];
+ return !t.build&&!t.road&&Math.hypot(p.x-b.x,p.z-b.z)<4.8;
+}
+function forestTask(b,id){
+ if(!forestRange(b,id))return '';
+ if(stumps.has(id))return b.forestMode?'plant':'';
+ return b.forestMode!==1&&!removedForest.has(id)&&(!lesson||!lessonProtected(id))?'cut':'';
+}
 function lumberApproach(b,v){
  const busy=new Set(villagers.filter(w=>w.job?.type==='lumber'&&
   (w.state==='toWork'||w.state==='working')).map(w=>w.treeId));
- const trees=[],spots=workSpots(v);
+ const cuts=[],plants=[],spots=workSpots(v);
  treePositions.forEach((p,id)=>{
-  if(!removedForest.has(id)&&!busy.has(id)&&Math.hypot(p.x-b.x,p.z-b.z)<4.8&&(!lesson||!lessonProtected(id)))
-   trees.push({x:p.x,z:p.z,id,cell:p.cell});
+  if(busy.has(id))return;
+  const task=forestTask(b,id);
+  if(task)(task==='plant'?plants:cuts).push({x:p.x,z:p.z,id,cell:p.cell});
  });
- const ap=reachableApproach(v,trees);
+ let trees=plants.length?plants:cuts;
+ let ap=reachableApproach(v,trees);
+ if(!ap&&trees===plants){trees=cuts;ap=reachableApproach(v,trees)}
+ v.planting=trees===plants;
  if(!ap)return null;
  const from=ap.path.at(-2)||v;
  const cell=Math.floor(ap.z+HALF)*SIZE+Math.floor(ap.x+HALF);
@@ -99,7 +113,7 @@ function nextSiteTrip(v,b){
 }
 function validTree(v){
  const p=treePositions[v.treeId];
- return p&&!removedForest.has(v.treeId)&&!grid[p.cell].build&&
+ return p&&forestTask(v.job,v.treeId)===(v.planting?'plant':'cut')&&
   Math.hypot(v.x-p.x,v.z-p.z)<=.54;
 }
 function nearestJob(v,skip=null,region=null){
@@ -113,7 +127,7 @@ function nearestJob(v,skip=null,region=null){
  }
  const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;if(assigned<jobLimit(b)){
   if(lesson&&!lessonJobOpen(b,v))continue;
-  if(b.type==='lumber'&&!treePositions.some((p,i)=>!removedForest.has(i)&&Math.hypot(p.x-b.x,p.z-b.z)<4.8))continue;
+  if(b.type==='lumber'&&!treePositions.some((p,i)=>forestTask(b,i)))continue;
   if(b.type==='gather'&&(lesson?!gatherForestOk(b):!regularForageLeft(b)))continue;const rule=p2.jobs[b.type];if(rule&&rule.canAssign&&!rule.canAssign(b,v))continue;jobs.push(b)}}}jobs.sort((a,b)=>jobPriority(b)-jobPriority(a)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs[0]||null}
 // Yield to traffic before the worker reaches us. Stay in the current tile
 // so the next path segment remains valid even beside water or a building.
@@ -453,8 +467,13 @@ function stepVillagers(dt){
       else{b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle'}
      }
     }
-    else if(b.type==='lumber'&&(!validTree(v)||!removeTreeInstance(v.treeId))){releaseVillager(v)}
+    else if(b.type==='lumber'&&v.planting){
+     stumps.delete(v.treeId);saplings.set(v.treeId,6);drawRegrowth(v.treeId,6);
+     releaseVillager(v);
+    }
+    else if(b.type==='lumber'&&!removeTreeInstance(v.treeId))releaseVillager(v);
     else{const mult=p2.yieldMult(v,b);
+     if(b.type==='lumber')stumps.add(v.treeId);
      const amount=4*mult;
      dropGoods(v,b,'wood',+amount.toFixed(2));
      p2.afterCycle(v,b);
