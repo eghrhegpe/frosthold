@@ -171,7 +171,6 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
    if(!s.placeBuilding('house',3,4,0,false))throw Error('House placement failed');
    const house=s.buildings.at(-1);
    house.materialsDelivered=house.materialsRequired;
-   s.builderTarget=1;
    let started,work=0;
    for(let i=steps;i<1200;i++){
     s.stepWorld(.05);

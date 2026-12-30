@@ -393,19 +393,16 @@ function offerSiteSupply(v,sites){
 function offerConstruction(v,board){
  for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
  const sites=board.sites;
- const activeBuilders=builderCount();
- if(activeBuilders<builderTarget){
-  for(const site of sites){
-   if(site.progress>=1||site.removed||site.active===false||site.workers.length)continue;
-   const clearing=(site.obstacleIndex||0)<(site.obstacles?.length||0);
-   if(!clearing&&(site.materialsDelivered||0)<(site.materialsRequired||0))continue;
-   const ap=clearing?clearingApproach(site,v):siteApproach(site,v);
-   // A rectangular field may temporarily enclose its own interior sites.
-   if(!ap)continue;
-   site.workers.push(v);
-   if(sendVillager(v,ap.x,ap.z,'toBuild',site,ap.path))return true;
-   site.workers=site.workers.filter(w=>w!==v);
-  }
+ for(const site of sites){
+  if(site.progress>=1||site.removed||site.active===false||site.workers.length)continue;
+  const clearing=(site.obstacleIndex||0)<(site.obstacles?.length||0);
+  if(!clearing&&(site.materialsDelivered||0)<(site.materialsRequired||0))continue;
+  const ap=clearing?clearingApproach(site,v):siteApproach(site,v);
+  // A rectangular field may temporarily enclose its own interior sites.
+  if(!ap)continue;
+  site.workers.push(v);
+  if(sendVillager(v,ap.x,ap.z,'toBuild',site,ap.path))return true;
+  site.workers=site.workers.filter(w=>w!==v);
  }
  return offerSiteSupply(v,sites);
 }
@@ -423,7 +420,6 @@ const taskOffers={
 };
 const reliefTasks=['food','mill','grain'];
 const workerTasks=['construction','mill','urgent','production','haul'];
-const haulerTasks=['construction','haul','mill','production'];
 const farmerTasks=['field','mill','urgent','grain','haul','construction','production'];
 function chooseIdleTask(v,board){
  if(!board.sites)publishTasks(board);
@@ -432,8 +428,9 @@ function chooseIdleTask(v,board){
  if(help)for(const key of reliefTasks)if(taskOffers[key](v,board,tried))return key;
  recruit(v,board);
  if(v.post&&assignProduction(v,[v.post],false,tried))return 'production';
- const queue=v.post?workerTasks:resources.autoFarm&&v.farmPost?farmerTasks:
-  haulTarget>activeHaulers()?haulerTasks:workerTasks;
+ // Keep a burst of construction orders from consuming the entire autumn harvest window.
+ if(!v.post&&!resources.autoFarm&&seasonIndex===2&&board.sites.length&&assignProduction(v,board.fields,false,tried))return 'field';
+ const queue=resources.autoFarm&&v.farmPost?farmerTasks:workerTasks;
  for(const key of queue){
   if((v.post&&key==='production')||(help&&reliefTasks.includes(key)))continue;
   if(taskOffers[key](v,board,tried))return key;

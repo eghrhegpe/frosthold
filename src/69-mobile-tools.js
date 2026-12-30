@@ -139,20 +139,24 @@ function quickItems(page){
  if(page==='overview')return overviewItems();
  if(page==='people'){
   const ready=villagers.filter(readyWorker),builders=builderCount();
-  const crew=(key,icon,label,current,target,detail)=>({
-   key,icon,label,value:key==='builder'?current+'/'+target:target,detail,
-   actions:[-1,1].map(n=>`<button data-action="${key}:${n}" aria-label="${n<0?'减少':'增加'}${label}" ${target+n<0||target+n>villagers.length?'disabled':''}>${n<0?'−':'＋'}</button>`).join('')
-  });
+  const sites=buildings.filter(b=>b.progress<1&&b.active!==false);
+  const waiting=groundLots.filter(l=>!l.worker);
+  const full=waiting.filter(l=>!hasRoom({...l})).length;
+  const blocked=waiting.filter(l=>!walkable(Math.floor(l.x+HALF),Math.floor(l.z+HALF))).length;
+  const ripe=buildings.filter(b=>isField(b)&&b.active!==false&&b.sown?.some(c=>cropStage(c)===4)).length;
+  const exhausted=buildings.some(b=>b.type==='lumber'&&b.progress>=1&&b.active!==false&&!b.forestMode&&!forestWork(b)&&[...stumps].some(i=>forestRange(b,i)));
   return [
    {key:'idle',icon:'👥',label:'空闲居民',value:ready.filter(v=>v.state==='idle').length,
-    detail:`全村 ${villagers.length} 人 · 可上岗 ${ready.length} · 未成年或安置中 ${villagers.length-ready.length}`},
-   crew('builder','🔨','并行工地上限',builders,builderTarget,`空闲居民接工 · 每处工地 1 人 · 0 暂停派工`),
-   crew('haulers','📦','优先搬运人数',activeHaulers(),haulTarget,`正在搬运 ${activeHaulers()} 人 · 0 也会搬，可超目标`),
+    detail:`全村 ${villagers.length} 人 · 可上岗 ${ready.length} · 未成年或安置中 ${villagers.length-ready.length}${exhausted?" · 林场无树可砍，切换轮伐补种":""}`},
+   {key:'builder',icon:'🔨',label:'正在施工',value:builders,
+    detail:'每处工地 1 人 · '+sites.length+' 处未完工 · 送材 '+ready.filter(v=>v.state==='toSupply'||v.state==='toSite').length+' 人'+(sites.length?' · '+siteStatus(sites.find(b=>!b.workers.length)||sites[0]):'')},
+   {key:'haulers',icon:'📦',label:'正在搬运',value:activeHaulers(),
+    detail:'待取 '+waiting.length+' 批'+(full?' · '+full+' 批缺仓容，腾出库存':'')+(blocked?' · '+blocked+' 批取货点受阻，清理通道':'')},
    ...Object.entries({farm:'农夫',lumber:'伐木工',woodcutter:'劈柴工',gather:'采集工',mill:'磨工',mine:'矿工',blacksmith:'铁匠',hunter:'猎人'}).map(([key,label])=>{
     const cap=roleCaps[key],current=primaryCrew(key).length;
     const capacity=buildings.reduce((n,b)=>groupHead(b)&&b.progress>=1&&b.active!==false&&roleOf(b)===key?n+(b.staffLimit??maxJobs(b)):n,0);
     return {key,label,icon:mobileToolIcons[key],value:current+'/'+(cap??'∞'),
-     detail:`在岗 ${current} · 全图上限 ${cap??'不限'} · 可用岗位 ${capacity}`,
+     detail:`在岗 ${current} · 全图上限 ${cap??'不限'} · 可用岗位 ${capacity}${key==="farm"?" · 成熟待收 "+ripe+" 格":""}`,
      actions:`<button data-action="cap:${key}:-1" aria-label="降低上限" ${cap===0?'disabled':''}>−</button>
       <button data-action="cap:${key}:1" aria-label="提高上限" ${cap==null?'disabled':''}>＋</button>
       <button data-action="cap:${key}:reset" ${cap==null?'disabled':''}>不限</button>`};

@@ -49,9 +49,8 @@ with sync_playwright() as pw:
         assert p.locator('body').get_attribute('data-build-mode')=='road'
         tap('#navPages [data-page="people"]')
         tap('[data-quick="builder"]')
-        before=p.inner_text('.quickInfo strong')
-        tap('[data-action="builder:1"]')
-        assert before!=p.inner_text('.quickInfo strong')
+        assert '每处工地 1 人' in p.inner_text('#quickInfo')
+        assert not p.locator('[data-action^="builder:"],[data-action^="haulers:"]').count()
         p.keyboard.press('Escape')
         tap('[data-quick="lumber"]')
         tap('[data-action="cap:lumber:-1"]')
@@ -84,11 +83,12 @@ with sync_playwright() as pw:
         assert '招工' in p.inner_text('#pageHelp')
         p.keyboard.press('Escape')
         p.click('[data-quick="builder"]')
-        assert '施工上限' in p.inner_text('.quickInfo strong') and '每处工地 1 人' in p.inner_text('#quickInfo')
+        assert '正在施工' in p.inner_text('.quickInfo strong') and '每处工地 1 人' in p.inner_text('#quickInfo')
         p.keyboard.press('Escape')
         p.click('[data-mobile-details="true"]')
         people_text=p.inner_text('#pageContent')
-        assert '同时施工工地上限' in people_text and '安置中 / 待上岗' in people_text and '合计' in people_text
+        assert '每处工地 1 人' in people_text and '暂不能上岗' in people_text and '合计' in people_text
+        assert '同时施工工地上限' not in people_text and '全局控制' not in people_text
         assert p.locator('#pageContent [data-villager]').count()>=5
         p.click('#navPages [data-page="build"]')
         p.click('#navPages [data-page="people"]')

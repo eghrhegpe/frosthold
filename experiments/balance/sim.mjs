@@ -62,7 +62,7 @@ const hook = [
   'globalThis.sim={stepWorld,seedBuild,placeBuilding,canPlace,footprintCells,rebuildPlots,spawnVillager,gatherForestOk,',
   'get buildings(){return buildings},get villagers(){return villagers},resources,groundLots,deliveries,p2,',
   'get season(){return seasonIndex},get time(){return gameTime},get seed(){return seed},set seed(n){seed=n},',
-  'set haul(n){haulTarget=n},set builders(n){builderTarget=n},set pop(n){popTimer=n},set raid(n){raidTimer=n},',
+  'set pop(n){popTimer=n},set raid(n){raidTimer=n},',
   'foodCap,totalGrain,foodTypesSum,readyWorker,jobLimit,cropStage,grid,popCap,workingMills,fieldLots,buildingApproach,stockpileApproach,',
   'observe(o){const sow=sowBed,drop=dropGoods,frost=frostFields,consume=p2.food.consume;',
   'sowBed=(...a)=>{o.sow();return sow(...a)};',
@@ -132,8 +132,6 @@ export function setup(s,c){
   if(option==='mill'&&!scale)add('mill',6,4);
   if(option==='peace')s.raid=Infinity;
   if(option==='reserve')s.resources.autoFarm=true;
-  if(option==='haul')s.haul=1;
-  if(option==='builder')s.builders=1;
   if(option==='noLumber')s.buildings.find(b=>b.type==='lumber').active=false;
   if(option==='pauseCutter')s.buildings.find(b=>b.type==='woodcutter').active=false;
   if(option==='stock')s.p2.food.add('grain',Math.max(0,6*n-s.resources.food));

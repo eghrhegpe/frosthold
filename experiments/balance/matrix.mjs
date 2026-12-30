@@ -5,8 +5,8 @@ const withOptions=(c,options)=>options.map(option=>({...c,option}));
 matrix.scale=sizes.flatMap(n=>['fixed','scaled'].map(scene=>({scene,n})));
 matrix.base=[{scene:'starter'},{scene:'build'}];
 matrix.actions=[
-  ...withOptions({scene:'starter'},['paidWatch','paidMill','paidBoth','paidGather','peace','noLumber','reserve','haul']),
-  ...withOptions({scene:'build'},['noHouse','noCutter','hand','reserve','builder','haul','pauseCutter','peace','noLumber'])
+  ...withOptions({scene:'starter'},['paidWatch','paidMill','paidBoth','paidGather','peace','noLumber','reserve']),
+  ...withOptions({scene:'build'},['noHouse','noCutter','hand','reserve','pauseCutter','peace','noLumber'])
 ];
 matrix.capacity=[20,40].flatMap(n=>withOptions({scene:'scaled',n},['stock','two','four']));
 

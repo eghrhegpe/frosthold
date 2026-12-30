@@ -244,7 +244,6 @@ window.__frost = {
   get mode(){return mode},
   get p2(){return p2},
   get rotation(){return rotation}, set rotation(v){rotation=v},
-  get builderTarget(){return builderTarget}, set builderTarget(v){builderTarget=v},
   get gameSpeed(){return gameSpeed}, set gameSpeed(v){gameSpeed=v},
   get gameTime(){return gameTime},
   get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v},
@@ -268,7 +267,7 @@ window.__frost = {
   step(dt){stepWorld(dt||0.05)},
   snapshot(){return {
     t:gameTime, resources:{...resources}, food:resources.food, wood:resources.wood, stone:resources.stone,
-    pop:villagers.length, builderTarget, mode, season:seasonIndex, year, raid:!!raid,
+    pop:villagers.length, mode, season:seasonIndex, year, raid:!!raid,
     buildings:buildings.map(b=>({type:b.type,x:b.x,z:b.z,rot:b.rot,progress:b.progress,stage:b.stage,
       obstacles:b.obstacles?b.obstacles.length:0,obstacleIndex:b.obstacleIndex||0,
       req:b.materialsRequired,del:b.materialsDelivered,transit:b.materialsInTransit,

@@ -66,6 +66,16 @@ function makeStub() {
 
 const HOOK = `
 globalThis.__sim = {
+  forestRange,forestTask,productionQueue,hasRoom,pickupRoute,needsCarrier,setForestMode,clearingApproach,
+  get legacyQuotas(){return typeof builderTarget!=='undefined'},
+  addBuilder(){builderTarget++},
+  countRoutes(){
+   const frost=frostFields,find=findPath;
+   this.lost=0;
+   frostFields=()=>{const n=frost();this.lost+=n;return n};
+   this.countSearches();
+   findPath=(...a)=>{this.searches++;return find(...a)};
+  },
   countSearches(){
    const search=reachableApproach;
    this.searches=0;
@@ -82,8 +92,8 @@ globalThis.__sim = {
   get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v}, set seasonTime(v){seasonTime=v},
   get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},
-  get mode(){return mode}, get builderTarget(){return builderTarget}, set builderTarget(v){builderTarget=v},
-  get selected(){return selected}, set haulTarget(v){haulTarget=v}, get haulTarget(){return haulTarget},
+  get mode(){return mode},
+  get selected(){return selected},
   get popTimer(){return popTimer}, set popTimer(v){popTimer=v}, get year(){return year}, set year(v){year=v},
   get savedRaw(){return localStorage.getItem(saveSlot)}, set savedRaw(v){localStorage.setItem(saveSlot,v)},
   get p2(){return p2}, removeLastVillager,
@@ -418,6 +428,7 @@ function firstSpot(sim, type, rot = 0) {
 }
 
 let simCount=0;
+if(args.includes("--labor")){(await import("./labor.mjs")).run(boot,firstSpot,args.includes("--verbose"));process.exit()}
 if(args.includes("--scale")){
  const {scale}=await import("./scale.mjs");
  if(args.includes('--batch'))scale(boot,check,'batch');
@@ -477,7 +488,6 @@ for(const harvest of [false,true])for(const trim of [false,true])fieldDispatch(h
   s.groundLots.length>0&&alert?.title==='可用仓容不足',{bucket,alert});
  s.resources.food=40;
  s.adjustStaff(plots[0],1);
- s.builderTarget=0;
  if(!s.placeBuilding('house',3,4,0,false))throw Error('House placement failed');
  const house=s.buildings.at(-1);
  let haul=false,pair=false,supply=false;
@@ -487,11 +497,10 @@ for(const harvest of [false,true])for(const trim of [false,true])fieldDispatch(h
   pair||=s.villagers.filter(v=>plots.includes(v.job)).length===2;
   supply||=house.deliveryWorkers?.length>0;
  }
- check('Free capacity and second post restart hauling and field work while construction capped',
-  haul&&pair&&supply&&s.siteStatus(house).includes('施工达上限'),{haul,pair,supply,status:s.siteStatus(house)});
- s.builderTarget=1;
+ check('Free capacity and second post restart hauling and field work during construction',
+  haul&&pair&&supply&&house.progress>0,{haul,pair,supply,status:s.siteStatus(house)});
  s.fast(45);
- check('Idle crew finishes supplied house after cap lifted',house.progress===1);
+ check('Idle crew finishes supplied house automatically',house.progress===1);
  const v=s.villagers.find(v=>v.state==='idle');
  s.resources.peopleExperiment=true;
  v.age=0;
@@ -1039,7 +1048,7 @@ const sim0 = boot(); simCount++;
  const field=sim.buildings.find(b=>b.type==='plot');
  const lot={kind:'food',foodKind:'grain',source:field.type,fx:field.x,fz:field.z,x:-3.5,z:2.5,amount:6,since:sim.gameTime};
  sim.groundLots.push(lot);
- sim.haulTarget=1;
+ lot.since=-7;
  sim.assignIdle(sim.villagers[0]);
  check('Autumn batch reserves the farther granary when nearby storage is full',
   lot.store===farStore&&sim.reservedFood(farStore)===6&&sim.storedFood(farStore)===0);
@@ -1048,9 +1057,11 @@ const sim0 = boot(); simCount++;
  check('Autumn batch is credited to the reserved granary on arrival',
   !sim.groundLots.includes(lot)&&sim.storedFood(farStore)>0&&sim.reservedFood(farStore)===0);
  const stock=sim.storedFood(farStore);
- sim.save();sim.load();
- check('Granary stock and seasonal hauling target survive reload',
-  sim.haulTarget===1&&near(sim.storedFood(sim.buildings.at(-1)),stock));
+ sim.save();
+ sim.savedRaw=JSON.stringify({...JSON.parse(sim.savedRaw),builderTarget:0,haulTarget:5});
+ sim.load();sim.save();
+ check('Legacy quotas ignored on reload while granary stock survives',
+  !/builderTarget|haulTarget/.test(sim.savedRaw)&&near(sim.storedFood(sim.buildings.at(-1)),stock));
 }
 {
  const sim=boot(); simCount++;
@@ -1062,9 +1073,9 @@ const sim0 = boot(); simCount++;
  sim.assignIdle(worker);
  check('Fresh autumn grain waits when the next worker takes a production job',
   worker.state==='toWork'&&!lot.worker&&sim.storedFood(null)<270);
- sim.haulTarget=1;
+ lot.since=-7;
  sim.assignIdle(sim.villagers[1]);
- check('Hauling target sends the next idle worker to clear autumn grain',
+ check('Aged batch sends the next idle worker to clear autumn grain',
   lot.worker===sim.villagers[1]&&sim.reservedFood(null)===6);
  sim.buildings.forEach(b=>b.active=false);
  sim.fast(15);
@@ -1328,8 +1339,9 @@ const sim0 = boot(); simCount++;
           } else if (r < 0.72) { // change staff limit / pause a productive building
             const cands = sim.buildings.filter(b => b.type === 'plot' || b.type === 'lumber' || b.type === 'watch');
             if (cands.length) { const b = cands[Math.floor(rnd() * cands.length)]; if (rnd() < 0.5) b.active = !(b.active !== false); else b.staffLimit = Math.floor(rnd() * 4); actions++; }
-          } else if (r < 0.8) { // builder target 0..5
-            sim.builderTarget = Math.floor(rnd() * 6); actions++;
+          } else if (r < 0.8) { // pause or resume a construction site
+            const site=sim.buildings.find(b=>b.progress<1);
+            if(site){site.active=site.active===false;actions++;}
           } else if (r < 0.9) { // quarry a random rock tile
             const rocks = sim.grid.filter(t => t.type === 'rock' && !t.build);
             if (rocks.length) { const t = rocks[Math.floor(rnd() * rocks.length)]; sim.excavations.push({ key: t.z * 22 + t.x, t, progress: 0, workTime: 0, worker: null, stone: 5 }); actions++; }
@@ -2462,7 +2474,7 @@ function scriptedRun() {
     { allOpen, rowsOpen, relocked, offRows, offBlock, lessonOff });
 }
 
-// ---- T13: 劳动力展示口径（主岗位 + 差事、去向分桶、施工上限） -------------------------------------------
+// ---- T13: 劳动力展示口径（主岗位 + 差事、去向分桶、施工统计） -------------------------------------------
 {
   const sim=boot(); simCount++;
   sim.raidTimer=9999;
@@ -2504,8 +2516,8 @@ function scriptedRun() {
     if(crew.length){seen=true;bucketOk=bk.working>=crew.length&&sim.builderCount()>=crew.length&&site.workers.length===crew.length;}
   }
   const item=sim.quickItems('people').find(i=>i.key==='builder');
-  check('T13.3 工地清障计入“正在工作/施工”与建筑工统计，施工上限文案注明每处工地 1 人',
-    seen&&bucketOk&&sumOk&&sim.builderCount()>=1&&item.value===sim.builderCount()+'/'+sim.builderTarget&&/每处工地 1 人/.test(item.detail),
+  check('T13.3 工地清障计入“正在工作/施工”与建筑工统计，自动施工文案注明每处工地 1 人',
+    seen&&bucketOk&&sumOk&&sim.builderCount()>=1&&item.value===sim.builderCount()&&!item.actions&&/每处工地 1 人/.test(item.detail),
     {seen,bucketOk,sumOk,value:item&&item.value,detail:item&&item.detail});
 }
 {
@@ -2601,7 +2613,7 @@ function scriptedRun() {
  const point=sim.stockpileApproach(d);
  const lot={x:point.x,z:point.z,amount:2,kind:'wood',since:0};
  sim.groundLots.push(lot);
- sim.haulTarget=2;
+ lot.since=-7;
  sim.assignIdle(d,board);
  sim.assignIdle(a,board);
  check('T14.10 同轮新增货物可见且只能领取一次',d.lot===lot&&lot.worker===d&&!a.lot);

@@ -138,7 +138,6 @@ function reserveLot(v,l,path){
  if(destination&&!l.mill)reserveFoodStore(l,destination.store??null);
  v.lot=l;l.worker=v;return true;
 }
-let haulTarget=0;
 function activeHaulers(){return villagers.filter(v=>v.lot).length}
 const PICKUP_URGENT_DELAY=6,PICKUP_BACKLOG_DELAY=.75,PICKUP_BACKLOG_LOTS=4;
 function foodLotBacklog(){

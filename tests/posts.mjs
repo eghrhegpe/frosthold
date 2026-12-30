@@ -4,7 +4,7 @@ export function replay(boot,firstSpot){
  for(const mode of ['normal','haul','short'])for(const posts of [false,true]){
   const s=boot(seed),yard=s.buildings.find(b=>b.type==='lumber');
   s.workOptions.posts=posts;
-  if(mode==='haul')s.haulTarget=2;
+  if(mode==='haul')s.workOptions.haul=false;
   if(mode==='short')s.removeLastVillager();
   const tracks=new Map(),sites=[];
   let distance=0,working=0,busy=0,total=0,changes=0,switches=0,interrupts=0,support=0;

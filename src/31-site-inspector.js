@@ -102,7 +102,7 @@ function siteStatus(b){
   const wait=b.active===false?'已暂停':b.workers.length?'施工中':
    !clearing&&remainingWood(b)?
    (b.deliveryWorkers?.length?'运料中':woodPolicy.deliverable(b)?'等运料':'木材不足或已预留'):
-   b.materialsInTransit?'运料中':builderCount()>=builderTarget?'施工达上限':'等施工';
+   b.materialsInTransit?'运料中':'等施工';
   return wait+' · '+stage+' · '+Math.floor(b.progress*100)+'%';
  }
  return '在岗 '+primaryCrew(b).length+'/'+(b.staffLimit??maxJobs(b))+(b.region?' · '+b.region.length+' 格':'');

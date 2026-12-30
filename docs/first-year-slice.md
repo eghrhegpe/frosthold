@@ -46,7 +46,7 @@
 | 原粮积压 | `totalGrain() >= 12` 且无运行中的水磨（`workingMills().length === 0`） | 无完工水磨：`data-mode="mill"`；有：`page:build` |
 | 住房已满 | `pop >= popCap()` 且 `food >= 20` 且 `health >= 50` | `data-mode="house"` 建民居 |
 | 工具不足 | `p2.tools.posts() > 0` 且 `resources.tools < posts` | 无完工铁匠铺：`data-mode="blacksmith"`；有：`page:build` |
-| 物资待运 | `groundLots` 中未指派搬运的批次 > 0 且有 `readyWorker && state==='idle'` 的居民 | `data-action="haulers:1"` 搬运目标 +1 |
+| 物资待运 | `groundLots` 中未指派搬运的批次 > 0 且有 `readyWorker && state==='idle'` 的居民 | 查看分工，仓容不足时查看建筑 |
 
 ## 怎么复现（Windows / PowerShell）
 
