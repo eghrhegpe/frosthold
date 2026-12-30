@@ -146,6 +146,7 @@ function reconcileFarmCrews(){
  farmers.sort((a,b)=>jobPriority(b.farmPost)-jobPriority(a.farmPost)||retainWorker(a,b));
  for(const v of farmers){
   const post=v.farmPost;
+  if(post.active===false){v.farmPost=null;continue}
   const region=post.region||post;
   const used=counts.get(region)||0;
   if(!resources.autoFarm||post.removed||remaining<=0||used>=(post.staffLimit??maxJobs(post))){
@@ -165,6 +166,8 @@ function sharePlan(b){
  for(const t of fieldGroup(b)){
   t.active=b.active;t.priority=b.priority;t.staffLimit=b.staffLimit;t.manual=b.manual;
  }
+ // Both pause controls share this path. Keep in-flight deliveries intact.
+ if(b.active===false&&isField(b))for(const v of farmCrew(b))v.farmPost=null;
 }
 function connectedPlots(plots){
  const remaining=new Map();

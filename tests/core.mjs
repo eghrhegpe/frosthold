@@ -63,7 +63,7 @@ function makeStub() {
 }
 
 const HOOK = `
-globalThis.__sim = { pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
+globalThis.__sim = { manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWelcome,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
@@ -2479,6 +2479,33 @@ check('T17 全员减员记录覆盖四组回放，限制清零的个人计时',
   base.grain>0&&base.grain===changed.grain&&changed.seconds<=base.seconds+1,{base,changed});
 }
 simCount+=8;
+{
+ const s=boot(12345);simCount++;
+ const plots=s.buildings.filter(b=>b.type==='plot');
+ for(const b of s.buildings)b.active=b.type==='plot';
+ s.resources.autoFarm=true;
+ s.adjustStaff(plots[0],-1);
+ s.changeRoleCap('farm',0);
+ s.stepWorld(.05);
+ const farmer=s.villagers.find(v=>plots.includes(v.farmPost));
+ s.seedBuild('farm',6,6);
+ const next=s.buildings.at(-1);
+ next.sown=[{start:-100,duration:12}];
+ s.manageProduction(plots[1],'toggle');
+ const saved=JSON.parse(s.savedRaw);
+ const released=saved.farmPosts.every(post=>!post);
+ saved.farmPosts[0]=[plots[0].x,plots[0].z];
+ const loaded=boot();simCount++;
+ loaded.savedRaw=JSON.stringify(saved);
+ loaded.load();
+ check('T18 暂停时存档释放农职，旧档暂停田不再占岗',
+  released&&loaded.buildings.some(b=>b.type==='plot'&&b.active===false)&&
+  loaded.resources.autoFarm&&!loaded.villagers.some(v=>v.farmPost));
+ s.fast(25);
+ check('T18 暂停整片田释放唯一农职，另一块田能收完',
+  farmer&&plots.every(b=>!b.active)&&!s.villagers.some(v=>plots.includes(v.farmPost))&&!next.sown[0],
+  {reserved:s.villagers.filter(v=>plots.includes(v.farmPost)).length,ripe:!!next.sown[0]});
+}
 {
  const s=boot();simCount++;
  s.resources.wood=100;
