@@ -3,7 +3,7 @@
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
-//   node tests/core.mjs --fields | --scale [--compare] [--tail --verbose] [--handoff | --longest]
+//   node tests/core.mjs --fields | --scale [--reach | --compare] [--tail --verbose] [--handoff | --longest]
 //   node tests/core.mjs --economy [--growth-only]
 //
 // How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
@@ -141,9 +141,11 @@ function boot(randomSeed, tutorial=false, audit=null) {
     (queue,approach)=>{productionQueue=queue;buildingApproach=approach});
   };
   __sim.supporting=supporting;
+  __sim.harvests=new Map();
   __sim.woodOutput=0;
   const drop=dropGoods;
   dropGoods=(v,b,k,n,...rest)=>{
+   if(b?.type==='plot')__sim.harvests.set(b,(__sim.harvests.get(b)||0)+n);
    if(b?.type==='lumber'&&k==='wood')__sim.woodOutput+=n;
    return drop(v,b,k,n,...rest);
   };`:'') + (audit?auditHook:''), { filename: 'frosthold-module.js' }).runInContext(sandbox);
@@ -374,7 +376,8 @@ function firstSpot(sim, type, rot = 0) {
 let simCount=0;
 if(args.includes("--scale")){
  const {scale}=await import("./scale.mjs");
- scale(boot,check,args.includes('--compare'),args.includes('--tail'),args.includes('--longest')?'longest':args.includes('--handoff'));
+ if(args.includes('--reach'))scale(boot,check,'reach');
+ else scale(boot,check,args.includes('--compare'),args.includes('--tail'),args.includes('--longest')?'longest':args.includes('--handoff'));
  process.exit(results.some(r=>!r.ok)?1:0);
 }
 function fieldDispatch(harvest,trim){

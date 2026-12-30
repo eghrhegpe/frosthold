@@ -1,11 +1,12 @@
 // Controlled spring workload. Extend the starting plots and flatten only the test footprint.
 export function scale(boot,check,compare=false,tail=false,handoff=false){
  const totals={};
- const strategies=compare?['nearest','edge','cost','spread','far','local','adjacent','continue']:['nearest'];
+ const harvest=compare==='reach',baseline=new Map();
+ const strategies=harvest?['nearest','reach']:compare?['nearest','edge','cost','spread','far','local','adjacent','continue']:['nearest'];
  for(const startAt of compare||tail||handoff?['home','west','east']:['home'])
  for(const strategy of strategies)
  for(const shape of [3,5,10,'compact','openU','U','overlap']){
-  if(shape==='overlap'&&(strategy!=='nearest'||startAt!=='home'))continue;
+  if(shape==='overlap'&&(harvest||strategy!=='nearest'||startAt!=='home'))continue;
   const s=boot(12345),forest=shape==='overlap';
   for(const b of s.buildings)b.active=forest?b.type==='lumber':b.type==='plot';
   s.workOptions.haul=false;
@@ -40,6 +41,14 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
    s.toggleReserve();
   }
   const sites=s.buildings.filter(b=>b.active),crew=forest?4:Math.ceil(sites.length/5);
+  if(harvest){
+   s.seasonIndex=1;
+   s.resources.tools=30;
+   for(const b of sites)b.sown=[{start:-100,duration:12}];
+  }
+  const done=b=>Boolean(b.sown?.[0])!==harvest;
+  const labor=new Map();
+  let inPlace=0;
   while(s.villagers.length<crew)s.spawnVillager();
   const people=s.villagers.slice(-crew);
   for(const v of s.villagers)if(!people.includes(v))v.readyAt=999;
@@ -54,9 +63,15 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
   let transfer;
   const trace=tail&&!forest&&!handoff;
   for(;steps<(forest?600:1100);){
-   const pending=!forest&&sites.some(b=>!b.sown?.[0]&&!b.workers.length);
+   const pending=!forest&&sites.some(b=>!done(b)&&!b.workers.length);
    const before=people.map(v=>[v.x,v.z]);
    const previous=trace&&people.map(v=>v.job);
+   if(harvest)for(const v of people)if(v.state==='working'){
+    labor.set(v.job,(labor.get(v.job)||0)+1);
+    const d=tileDistance(v,v.job);
+    if(d>1)throw Error('Out of reach');
+    if(d===1)inPlace++;
+   }
    s.stepWorld(.05);steps++;
    if(trace){
     for(const [i,v] of people.entries()){
@@ -79,11 +94,16 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
      if(idlePeers.some(w=>distance(w)+1<distance(v)))record.closer++;
     }
    }
-   const targets=new Set();
+   const targets=new Set(),stops=new Set();
    for(const [i,v] of people.entries()){
     walk+=Math.hypot(v.x-before[i][0],v.z-before[i][1]);
     if(v.state==='idle'){idle++;if(pending)earlyIdle++}
     if(!sites.includes(v.job)||!['working','toWork'].includes(v.state))continue;
+    if(harvest){
+     const p=v.state==='working'?v:v.path.at(-1),stop=[p.x,p.z].join(',');
+     if(stops.has(stop))throw Error('Shared station');
+     stops.add(stop);
+    }
     seen.add(v.job);
     const key=forest?v.treeId:v.job;
     if(key==null||targets.has(key))duplicates++;
@@ -109,9 +129,18 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
     }
    }
    peak=Math.max(peak,targets.size);
-   if(!forest&&sites.every(b=>b.sown?.[0]))break;
+   if(!forest&&sites.every(done))break;
   }
-  const output=forest?s.woodOutput:sites.filter(b=>b.sown?.[0]).length;
+  const output=forest?s.woodOutput:sites.filter(done).length;
+  if(harvest){
+   const key=shape+' '+startAt,amounts=sites.map(b=>s.harvests.get(b));
+   const result=JSON.stringify([sites.map(b=>labor.get(b)),amounts]);
+   if(strategy==='nearest')baseline.set(key,result);
+   // Two full columns advance in lockstep by two tiles, leaving no adjacent work.
+   const lockstep=startAt!=='home'&&(shape===10||shape==='U');
+   check('Harvest '+key+' '+strategy,amounts.every(n=>n>0)&&baseline.get(key)===result&&
+    (strategy==='nearest'||lockstep?inPlace===0:inPlace>0),{inPlaceTicks:inPlace,amount:amounts.reduce((a,b)=>a+b,0)});
+  }
   if(compare&&!forest){
    const t=totals[strategy]??={runs:0,seconds:0,walk:0,searches:0,costCalls:0};
    t.runs++;
@@ -137,9 +166,22 @@ export function scale(boot,check,compare=false,tail=false,handoff=false){
 }
 
 // Bench only. All plots here have equal priority and belong to one region.
+function tileDistance(v,b){return Math.abs(Math.floor(v.x)+1-b.x)+Math.abs(Math.floor(v.z)+1-b.z)}
 function plotStrategy(strategy){
  return ({productionQueue,workSpots,freeStation,reachableApproach,buildingApproach},install)=>{
   if(strategy==='nearest')return;
+  if(strategy==='reach'){
+   install(productionQueue,(b,v)=>{
+    // Only extend an ongoing harvest from a plot center, never chain across two tiles.
+    if(v.state==='working'&&v.job?.type==='plot'&&b.type==='plot'&&v.job.region===b.region&&
+       tileDistance(v,b)===1&&freeStation(workSpots(v),v.x,v.z)){
+     const {x,z}=v;
+     return {x,z,path:[{x,z}]};
+    }
+    return buildingApproach(b,v);
+   });
+   return;
+  }
   const adjacent=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)===1;
   let route;
   install((v,...args)=>{
