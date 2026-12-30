@@ -263,6 +263,29 @@ function moveAlongPath(v,dt,speed){
  v.x+=mx;v.z+=mz;
  return false;
 }
+// Voluntary interruptions only. Completion and failed routes settle separately.
+const helperStates=new Set(['toBuild','building','clearingSite','toRock','workingRock','toSupply']);
+function canInterrupt(v,reason){
+ if(reason==='removed')return true; // releaseVillager refunds construction wood
+ if(v.carry||v.state==='return'||v.state==='toSite')return false;
+ if(reason==='staff')return onProduction(v);
+ if(reason==='harvest')return helperStates.has(v.state);
+ return reason==='pause'&&(onProduction(v)||helperStates.has(v.state));
+}
+function interruptTask(v,reason){
+ if(!canInterrupt(v,reason))return false;
+ v.lastInterrupt={reason,time:gameTime,state:v.state,x:v.job?.x,z:v.job?.z,work:v.state==='working'?v.wait:0};
+ releaseVillager(v);
+ return true;
+}
+function trimProduction(crew,limit){
+ // Keep higher priority jobs, then invested work. Never rank walking by idle wait.
+ const work=v=>v.state==='working'?1+v.wait:0;
+ const staff=crew.filter(v=>canInterrupt(v,'staff'));
+ if(staff.length<=limit)return;
+ staff.sort((a,b)=>jobPriority(b.job)-jobPriority(a.job)||work(b)-work(a));
+ for(const v of staff.slice(limit))interruptTask(v,'staff');
+}
 function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(lesson)v.forage=null;leaveLot(v);v.bed=null;if(v.job&&v.job.workers)v.job.workers=v.job.workers.filter(w=>w!==v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 // Walkable cells around a rock tile, resolved through the shared multi-goal Dijkstra.
 function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF),gz=Math.floor(q.t.wz+HALF),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
@@ -271,8 +294,8 @@ function assignProduction(v,region=null,recall=false,tried=null){
  for(const job of jobs){
   tried?.add(job);
   const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v);
-  if(recall&&ap?.path?.length)releaseVillager(v);
-  if(ap&&(!recall||ap.path?.length)&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
+  if(recall&&(!ap?.path?.length||!interruptTask(v,'harvest')))continue;
+  if(ap&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
    job.workers.push(v);
    if(lesson&&(job.type==='gather'||job.type==='hunter'))v.forage=forageTicket(job,v,(job.type==='hunter'?2.5:3)*p2.yieldMult(v,job));
    if(isField(job)){
@@ -394,13 +417,13 @@ function stepVillagers(dt){
   const oldX=v.x,oldZ=v.z;
   v.phase+=dt*6;
   // Return from interruptible work only after finding a reachable ripe bed.
-  if(!lesson&&resources.autoFarm&&v.farmPost&&['toBuild','building','clearingSite','toRock','workingRock','toSupply'].includes(v.state)&&gameTime>=(v.checkHarvestAt||0)){
+  if(!lesson&&resources.autoFarm&&v.farmPost&&canInterrupt(v,'harvest')&&gameTime>=(v.checkHarvestAt||0)){
    v.checkHarvestAt=gameTime+1;
    const ripe=fieldGroup(v.farmPost).filter(b=>b.active!==false&&cropStage(b.sown?.[availableFieldBed(b,v)])===4);
    if(ripe.length)assignProduction(v,ripe,true);
   }
-  // Paused or demolished employers release their staff immediately.
-  if(v.job&&(v.job.removed||(v.job.active===false&&['toSupply','toWork','working','toBuild','building','clearingSite','toRock','workingRock'].includes(v.state))))releaseVillager(v);
+  if(v.job?.removed)interruptTask(v,'removed');
+  else if(v.job?.active===false)interruptTask(v,'pause');
   if(v.state==='idle'){
    if(gameTime>=(v.retryAt||0)&&!assignIdle(v,board)&&lesson&&!(v.retryAt>gameTime))v.retryAt=gameTime+.5;
    if(v.state==='idle'){

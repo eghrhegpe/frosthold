@@ -125,6 +125,39 @@ function boot(randomSeed, tutorial=false) {
   return sandbox.__sim;
 }
 
+// Replay a staffing change while the second lumberjack is still walking.
+// Run against a previous build with node tests/core.mjs old.html --interrupts.
+function interruptionReplay(delay=0){
+ for(const kind of ['role','site']){
+  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
+  for(const b of s.buildings)b.active=b===yard;
+  yard.staffLimit=2;
+  const [a,b]=s.villagers;
+  s.assignIdle(a);s.assignIdle(b);
+  for(let i=0;i<500&&!yard.workers.some(v=>v.state==='working'&&v.wait>.1);i++)s.stepWorld(.05);
+  const started=yard.workers.find(v=>v.state==='working');
+  const incoming=yard.workers.find(v=>v.state==='toWork');
+  if(!started||!incoming)throw Error('expected one working and one incoming lumberjack');
+  const before=s.gameTime,progress=started.wait;
+  const resize=n=>kind==='role'?s.changeRoleCap('lumber',n):s.adjustStaff(yard,n);
+  resize(-1);
+  const lost=started.job!==yard,kept=started.wait===progress&&incoming.job!==yard;
+  if(delay)s.fast(delay);
+  resize(1);
+  s.stepWorld(.05);
+  const reclaimed=lost&&started.job===yard;
+  while(s.gameTime-before<20&&!s.groundLots.some(l=>l.kind==='wood'))s.stepWorld(.05);
+  const seconds=+(s.gameTime-before).toFixed(2);
+  console.log('T15',kind,{delay,lost,reclaimed,seconds});
+  if(!args.includes('--interrupts'))check('T15 '+kind+' 同优先级减员保留在岗进度',
+   !lost&&kept&&incoming.lastInterrupt?.reason==='staff'&&seconds<20);
+ }
+}
+if(args.includes('--interrupts')){
+ for(const delay of [0,.25,.5,1,2,4])interruptionReplay(delay);
+ process.exit(0);
+}
+
 if (args.includes('--lesson30') || args.includes('--mill30') || args.includes('--first30')) {
   const { run } = await import('../experiments/first-30.mjs');
   await run(boot, args);
@@ -2337,6 +2370,22 @@ function scriptedRun() {
  sim.assignIdle(d,board);
  sim.assignIdle(a,board);
  check('T14.10 同轮新增货物可见且只能领取一次',d.lot===lot&&lot.worker===d&&!a.lot);
+}
+
+interruptionReplay();
+simCount+=2;
+{
+ const s=boot();simCount++;
+ s.resources.wood=100;
+ s.placeBuilding('house',...firstSpot(s,'house'),0,false);
+ const site=Object.assign(s.buildings.at(-1),{obstacles:[],materialsRequired:5,materialsDelivered:0});
+ const v=s.villagers[0];
+ s.assignIdle(v);
+ for(let i=0;i<400&&v.state==='toSupply';i++)s.stepWorld(.05);
+ const loaded=v.state==='toSite'&&v.carryAmount===5;
+ site.active=false;
+ for(let i=0;i<1500&&v.state==='toSite';i++)s.stepWorld(.05);
+ check('T15 暂停后已装货的木材仍交付一次',loaded&&site.materialsDelivered===5&&!site.materialsInTransit&&!v.carry&&!v.lastInterrupt);
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------

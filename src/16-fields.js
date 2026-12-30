@@ -148,7 +148,7 @@ function reconcileFarmCrews(){
   const used=counts.get(region)||0;
   if(!resources.autoFarm||post.removed||remaining<=0||used>=(post.staffLimit??maxJobs(post))){
    v.farmPost=null;
-   if(resources.autoFarm&&isField(v.job)&&['toWork','working'].includes(v.state))releaseVillager(v);
+   if(resources.autoFarm&&isField(v.job))interruptTask(v,'staff');
   }else {remaining--;counts.set(region,used+1)}
  }
 }

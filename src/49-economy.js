@@ -112,19 +112,14 @@ function changeRoleCap(key,step){
  const current=roleCaps[key]??sites.reduce((n,b)=>n+(b.staffLimit??maxJobs(b)),0);
  roleCaps[key]=Math.max(0,current+Number(step));
  if(key==='farm')reconcileFarmCrews();
- const crew=roleWorkers(key).sort((a,b)=>jobPriority(b.job)-jobPriority(a.job));
- for(const v of crew.slice(roleCaps[key]))releaseVillager(v);
+ trimProduction(roleWorkers(key),roleCaps[key]);
 }
 function adjustStaff(b,delta){
  const max=maxJobs(b)||0;
  b.staffLimit=Math.max(0,Math.min(max,(b.staffLimit??max)+delta));
  if(b.region){b.manual=true;sharePlan(b)}
  if(isField(b))reconcileFarmCrews();
- // Keep paid-for cargo in transit. Idle input-starved workers can leave immediately.
- for(const v of [...groupWorkers(b)].reverse()){
-  if(groupWorkers(b).length<=b.staffLimit)break;
-  if(v.state==='working'||v.state==='toWork')releaseVillager(v);
- }
+ trimProduction(groupWorkers(b),b.staffLimit);
 }
 // Drop a region's manual cap and resume staffing from its current field capacity.
 // This is also the way out of a merge that inherited manual management from one side.
