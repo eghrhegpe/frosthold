@@ -110,3 +110,6 @@
  .season{padding:5px;font-size:12px}
  .resources span{display:flex;flex-direction:column}
 }
+[data-portrait]{display:grid;place-items:center;width:clamp(36px,13vw,58px);aspect-ratio:1;pointer-events:none}
+[data-portrait] img{display:block;width:100%;filter:drop-shadow(0 2px 2px #0007)}
+@media (max-height:500px){[data-portrait]{width:34px}}

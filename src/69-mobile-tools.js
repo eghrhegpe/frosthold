@@ -117,7 +117,7 @@ function buildItems(){
    if(key==='road'||key==='quarry')return quickItems('land').find(i=>i.key===key);
    const [,label,cost,description]=rows.find(row=>row[0]===key);
    return {
-   key,label,icon:mobileToolIcons[key]||'▦',value:'',detail:cost+'<br>'+description,
+   key,label,portrait:true,icon:mobileToolIcons[key]||'▦',value:'',detail:cost+'<br>'+description,
    actions:`<button class="primary" data-mode="${key}">选址</button>`
   }}),
   {key:'rotate',icon:'↻',label:'建筑朝向',value:rotation*90+'°',detail:'新建建筑',actions:pageButton('旋转 90°','rotate')},
@@ -206,10 +206,12 @@ function quickPanel(content,page){
   b.title=i.label;
   if(i.on!==undefined)b.dataset.enabled=String(i.on);
   const icon=b.querySelector('span');
-  if(icon.textContent!==i.icon)icon.textContent=i.icon;
+  if(i.portrait){
+   if(!icon.dataset.portrait){icon.dataset.portrait=i.key;showBuildingPortrait(icon,i.key)}
+  }else if(icon.textContent!==i.icon)icon.textContent=i.icon;
   b.setAttribute('aria-label',i.label+' '+i.value);
   b.setAttribute('aria-controls','quickInfo');
-  b.querySelector('small').textContent=i.key==='sites'?i.label+' · '+i.value:i.value;
+  b.querySelector('small').textContent=i.portrait?i.label:i.key==='sites'?i.label+' · '+i.value:i.value;
  }
  content.querySelector('.quickInfo strong').textContent=item.label+(item.value===''?'':' · '+item.value);
  content.querySelector('.quickInfo p').innerHTML=typeof item.detail==='function'?item.detail():item.detail;
