@@ -1,7 +1,7 @@
 // Controlled spring workload. Extend the starting plots and flatten only the test footprint.
 export function scale(boot,check,compare=false){
  const totals={};
- const strategies=compare?['nearest','edge','cost']:['nearest'];
+ const strategies=compare?['nearest','edge','cost','spread']:['nearest'];
  for(const startAt of compare?['home','west','east']:['home'])
  for(const strategy of strategies)
  for(const shape of [3,5,10,'compact','openU','U','overlap']){
@@ -93,6 +93,15 @@ function plotStrategy(strategy){
    const jobs=productionQueue(v,...args);
    route=null;
    if(!jobs.length||jobs.some(j=>j.job.type!=='plot'))return jobs;
+   if(strategy==='spread'){
+    // Only the initial assignment may detour by up to one tile.
+    if(v.job?.type==='plot')return jobs;
+    const occupied=jobs[0].job.region.filter(b=>b.workers.length);
+    const index=jobs.findIndex(({job,d})=>d<=jobs[0].d+1&&
+     occupied.every(b=>Math.abs(b.x-job.x)+Math.abs(b.z-job.z)>1));
+    if(index>0)jobs.unshift(...jobs.splice(index,1));
+    return jobs;
+   }
    if(strategy==='edge'){
     // Finish adjacent tips before entering a patch with many exits.
     const adjacent=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)===1;
