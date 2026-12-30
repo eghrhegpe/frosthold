@@ -70,17 +70,6 @@ function onProduction(v){return v.job&&(v.state==='working'||v.state==='toWork')
 function roleWorkers(key){
  return villagers.filter(v=>onProduction(v)&&roleOf(v.job)===key);
 }
-function roleRows(sites){
- const labels={farm:'农夫',lumber:'伐木工',gather:'采集工',woodcutter:'劈柴工',mill:'磨工',hunter:'猎人',mine:'矿工',blacksmith:'铁匠'};
- return [...new Set(sites.map(roleOf))].map(key=>{
-  const cap=roleCaps[key],local=sites.filter(b=>roleOf(b)===key);
-  const capacity=local.reduce((n,b)=>n+(b.active===false?0:b.staffLimit??maxJobs(b)),0);
-  return `<div class="listCard" style="align-items:center"><div style="flex:1"><b>${labels[key]||buildingDefs[key].label}</b><small>在岗 ${roleWorkers(key).length} · 可用岗位 ${capacity}</small></div>
-   <button data-action="cap:${key}:-1" ${(cap??capacity)<=0?'disabled':''}>−</button>
-   <b>${cap??'∞'}</b><button data-action="cap:${key}:1" ${cap==null?'disabled':''}>＋</button>
-   <button data-action="cap:${key}:reset" ${cap==null?'disabled':''}>不限</button></div>`;
- }).join('');
-}
 function changeRoleCap(key,step){
  const sites=buildings.filter(b=>groupHead(b)&&b.progress>=1&&roleOf(b)===key&&b.active!==false);
  if(step==='reset'){delete roleCaps[key];return}

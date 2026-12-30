@@ -370,6 +370,7 @@ def scenario_staff(pw, url):
     page.evaluate("() => window.__frost.fast(15)")
     page.click('[data-page="people"]'); page.wait_for_timeout(150)
     s0 = page.evaluate("() => window.__frost.snapshot()")
+    page.click('[data-quick="farm"]')
     page.click('[data-action="cap:farm:-1"]'); page.wait_for_timeout(150)
     page.evaluate("() => window.__frost.fast(15)")
     s1 = page.evaluate("() => window.__frost.snapshot()")

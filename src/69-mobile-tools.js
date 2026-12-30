@@ -12,8 +12,15 @@ function quickItems(page){
     detail:`全村 ${villagers.length} 人 · 可上岗 ${ready.length} · 安置中 ${villagers.length-ready.length}`},
    crew('builder','🔨','建筑工',villagers.filter(v=>['building','toBuild'].includes(v.state)).length,builderTarget),
    crew('haulers','📦','搬运工',activeHaulers(),haulTarget),
-   {key:'posts',icon:'🛠️',label:'生产岗位',value:villagers.filter(v=>onProduction(v)&&p2.isProductive(v.job.type)).length,
-    detail:'当前分配人数',actions:'<button data-mobile-details="true" data-posts>全图上限</button>'}
+   ...Object.entries({farm:'农夫',lumber:'伐木工',woodcutter:'劈柴工',gather:'采集工',mill:'磨工',mine:'矿工',blacksmith:'铁匠',hunter:'猎人'}).map(([key,label])=>{
+    const cap=roleCaps[key],current=roleWorkers(key).length;
+    const capacity=buildings.reduce((n,b)=>groupHead(b)&&b.progress>=1&&b.active!==false&&roleOf(b)===key?n+(b.staffLimit??maxJobs(b)):n,0);
+    return {key,label,icon:mobileToolIcons[key],value:current+'/'+(cap??'∞'),
+     detail:`在岗 ${current} · 全图上限 ${cap??'不限'} · 可用岗位 ${capacity}`,
+     actions:`<button data-action="cap:${key}:-1" aria-label="降低上限" ${cap===0?'disabled':''}>−</button>
+      <button data-action="cap:${key}:1" aria-label="提高上限" ${cap==null?'disabled':''}>＋</button>
+      <button data-action="cap:${key}:reset" ${cap==null?'disabled':''}>不限</button>`};
+   })
   ];
  }
  const first=ledger[0],last=ledger.at(-1);
@@ -33,13 +40,15 @@ function quickPanel(content,page){
  if(content.firstElementChild?.dataset.quickPage!==page){
   content.innerHTML=`<div data-quick-page="${page}">
    <div class="toolIcons quickIcons">${items.map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small></button>`).join('')}</div>
-   <div class="toolInfo quickInfo"><div class="toolCopy"><strong></strong><p></p></div><div class="quickActions"></div></div>
-   <button class="toolMore" data-mobile-details="true">${page==='people'?'岗位与居民':'库存趋势'} ›</button>
+   <div class="toolInfo quickInfo" ${page==='people'?'id="roleInfo" popover="auto"':''}><div class="toolCopy"><strong></strong><p></p></div><div class="quickActions"></div></div>
+   <button class="toolMore" data-mobile-details="true">${page==='people'?'居民详情':'库存趋势'} ›</button>
    ${page==='economy'&&!lesson?lessonButton('enter','五年挑战'):''}</div>`;
  }
+ const popup=content.querySelector('#roleInfo');
+ if(popup)popup.ontoggle=()=>content.querySelectorAll('[data-quick]').forEach(b=>b.setAttribute('aria-pressed',String(popup.matches(':popover-open')&&b.dataset.quick===quickKey)));
  for(const i of items){
   const b=content.querySelector('[data-quick="'+i.key+'"]');
-  b.setAttribute('aria-pressed',String(i===item));
+  b.setAttribute('aria-pressed',String(i===item&&(page!=='people'||content.querySelector('#roleInfo').matches(':popover-open'))));
   b.querySelector('small').textContent=i.value;
  }
  content.querySelector('.quickInfo strong').textContent=item.label+' · '+item.value;
