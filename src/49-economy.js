@@ -8,13 +8,13 @@ function sampleEconomy(){
  if(ledger.length>61)ledger.shift();
 }
 function readyWorker(v){return !(v.readyAt>gameTime)}
-function workingMills(){
+function workingMills(candidates=buildings){
  if(roleCaps.mill===0)return [];
- return buildings.filter(b=>b.type==='mill'&&b.progress===1&&!stockReached(b)&&b.active!==false&&b.staffLimit>0);
+ return candidates.filter(b=>!b.removed&&b.type==='mill'&&b.progress===1&&!stockReached(b)&&b.active!==false&&b.staffLimit>0);
 }
-function offerMillSupply(v){
+function offerMillSupply(v,mills){
  if(totalGrain()<=0)return false;
- for(const mill of workingMills()){
+ for(const mill of workingMills(mills)){
   const incoming=groundLots.reduce((sum,l)=>sum+(l.mill===mill?l.amount:0),0);
   const room=12-(mill.millGrain||0)-incoming;
   if(room<1e-8||!buildingApproach(mill,v))continue;

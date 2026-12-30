@@ -146,15 +146,17 @@ function foodLotBacklog(){
  for(const l of groundLots)if((l.kind==='food'||l.kind==='hunter'||l.kind==='rawGrain')&&!l.worker?.carry)n++;
  return n;
 }
-function offerPickup(v,urgent,foodOnly=false){
- if(!groundLots.length||gameTime<(v.pickupRetry||0))return false;
+function offerPickup(v,lots,tried,urgent,foodOnly=false){
+ if(!lots.length||gameTime<(v.pickupRetry||0))return false;
  // Under automatic field scheduling, a glut of grain lots shortens the normal 6 s pickup grace
  // so idle hands haul the backlog before taking more field tasks.
  const delay=urgent&&resources.autoFarm&&foodLotBacklog()>=PICKUP_BACKLOG_LOTS?PICKUP_BACKLOG_DELAY:PICKUP_URGENT_DELAY;
- const queue=lesson?[...groundLots].sort((a,b)=>Number(b.kind==='food')-Number(a.kind==='food')):groundLots;
+ const queue=lesson?[...lots].sort((a,b)=>Number(b.kind==='food')-Number(a.kind==='food')):lots;
  for(const l of queue){
   if(foodOnly&&!l.foodKind)continue;
-  if(l.worker||!hasRoom(l)||urgent&&gameTime-l.since<delay)continue;
+  if(l.worker||tried.has(l)||urgent&&gameTime-l.since<delay)continue;
+  tried.add(l);
+  if(!hasRoom(l))continue;
   const ap=pickupRoute(v,l);
   if(ap&&reserveLot(v,l,ap.path))return true;
  }

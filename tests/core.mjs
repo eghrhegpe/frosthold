@@ -2318,6 +2318,27 @@ function scriptedRun() {
  check('T14.7 释放预约后同轮可重新认领',c.job===high&&high.deliveryWorkers.length===1&&high.deliveryWorkers[0]===c);
 }
 
+{
+ const sim=boot();simCount++;
+ const [a,b,c,d]=sim.villagers,board={};
+ const yard=sim.buildings.find(j=>j.type==='lumber');
+ for(const j of sim.buildings)j.active=j===yard;
+ yard.staffLimit=1;
+ sim.assignIdle(a,board);
+ sim.assignIdle(b,board);
+ check('T14.8 同轮生产岗位只接受一人',a.job===yard&&b.job!==yard&&yard.workers.length===1);
+ sim.releaseVillager(a);
+ sim.assignIdle(c,board);
+ check('T14.9 岗位释放后同轮可重新认领',c.job===yard&&yard.workers.length===1);
+ const point=sim.stockpileApproach(d);
+ const lot={x:point.x,z:point.z,amount:2,kind:'wood',since:0};
+ sim.groundLots.push(lot);
+ sim.haulTarget=2;
+ sim.assignIdle(d,board);
+ sim.assignIdle(a,board);
+ check('T14.10 同轮新增货物可见且只能领取一次',d.lot===lot&&lot.worker===d&&!a.lot);
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);

@@ -126,7 +126,7 @@ function productionQueue(v,skip=null,region=null){
  // 劳动资格：peopleCanWork 把年龄/教育分开判定（关闭时恒 true；毕业未成年人可上岗）。
  if(typeof p2!=='undefined'&&typeof p2.peopleCanWork==='function'&&!p2.peopleCanWork(v))return [];
  for(const w of villagers)if(w!==v&&w.job?.region)counts.set(w.job.region,(counts.get(w.job.region)||0)+1);
- for(const b of region??buildings){if(skip?.has(b)||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){
+ for(const b of region??buildings){if(skip?.has(b)||b.removed||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){
  const key=roleOf(b);
  if((roles.get(key)||0)>=(roleCaps[key]??Infinity))continue;
  if(isField(b)){
@@ -266,9 +266,10 @@ function moveAlongPath(v,dt,speed){
 function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(lesson)v.forage=null;leaveLot(v);v.bed=null;if(v.job&&v.job.workers)v.job.workers=v.job.workers.filter(w=>w!==v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 // Walkable cells around a rock tile, resolved through the shared multi-goal Dijkstra.
 function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF),gz=Math.floor(q.t.wz+HALF),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
-function assignProduction(v,region=null,recall=false){
- const jobs=productionQueue(v,null,region);
+function assignProduction(v,region=null,recall=false,tried=null){
+ const jobs=productionQueue(v,tried,region);
  for(const job of jobs){
+  tried?.add(job);
   const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v);
   if(recall&&ap?.path?.length)releaseVillager(v);
   if(ap&&(!recall||ap.path?.length)&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
@@ -296,10 +297,20 @@ function needsCarrier(site){
  // Loaded trips already count in materialsInTransit. Only reserve pending pickups here.
  return crew.length<2&&woodPolicy.deliverable(site)>WOOD_LOAD*crew.filter(w=>w.state==='toSupply').length;
 }
-// Share only stable ordering within a step. Check vacancies and stock at claim time.
-function siteQueue(){
- return buildings.filter(b=>b.progress<1&&!b.removed&&b.active!==false)
-  .sort((a,b)=>(b.priority||1)-(a.priority||1));
+// Index stable targets once per step, including unfinished workplaces that may
+// open mid-step. Lots change on every drop and pickup, so keep the live list.
+function publishTasks(board){
+ const sites=[],production=[],fields=[],grain=[],mills=[];
+ for(const b of buildings){
+  if(b.removed)continue;
+  if(b.progress<1)sites.push(b);
+  if(p2.isJobType(b.type))production.push(b);
+  if(isField(b))fields.push(b);
+  if(b.type==='mill'||b.type==='hall')grain.push(b);
+  if(b.type==='mill')mills.push(b);
+ }
+ sites.sort((a,b)=>(b.priority||1)-(a.priority||1));
+ Object.assign(board,{sites,production,fields,grain,mills,lots:groundLots});
 }
 function offerSiteSupply(v,sites){
  if(resources.wood<=0)return false;
@@ -319,7 +330,7 @@ function offerSiteSupply(v,sites){
 }
 function offerConstruction(v,board){
  for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
- const sites=board.sites??=siteQueue();
+ const sites=board.sites;
  const activeBuilders=builderCount();
  if(activeBuilders<builderTarget){
   for(const site of sites){
@@ -336,33 +347,33 @@ function offerConstruction(v,board){
  }
  return offerSiteSupply(v,sites);
 }
-function offerGrainWork(v){
- return assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill'));
-}
-// First successful claim wins. Keep policy separate from routing and reservations.
+// One attempt per target per worker, even when multiple priorities overlap.
+// Failed routes never suppress a different worker's claim.
 const taskOffers={
- food:v=>offerPickup(v,false,true),
- mill:offerMillSupply,
- grain:offerGrainWork,
- field:v=>assignProduction(v,fieldGroup(v.farmPost)),
- urgent:v=>offerPickup(v,true),
- haul:v=>offerPickup(v,false),
+ food:(v,b,t)=>offerPickup(v,b.lots,t,false,true),
+ mill:(v,b)=>offerMillSupply(v,b.mills),
+ grain:(v,b,t)=>assignProduction(v,b.grain,false,t),
+ field:(v,b,t)=>assignProduction(v,fieldGroup(v.farmPost),false,t),
+ urgent:(v,b,t)=>offerPickup(v,b.lots,t,true),
+ haul:(v,b,t)=>offerPickup(v,b.lots,t,false),
  construction:offerConstruction,
- production:v=>assignProduction(v)
+ production:(v,b,t)=>assignProduction(v,b.production,false,t)
 };
 const reliefTasks=['food','mill','grain'];
 const workerTasks=['construction','mill','urgent','production','haul'];
 const haulerTasks=['construction','haul','mill','production'];
 const farmerTasks=['field','mill','urgent','grain','haul','construction','production'];
 function chooseIdleTask(v,board){
+ if(!board.sites)publishTasks(board);
+ const tried=new Set();
  const help=lesson&&gameTime<lesson.helpUntil&&!villagers.some(w=>w.lot?.foodKind);
- if(help)for(const key of reliefTasks)if(taskOffers[key](v,board))return key;
- if(resources.autoFarm)v.farmPost??=claimFarmPost(v);
+ if(help)for(const key of reliefTasks)if(taskOffers[key](v,board,tried))return key;
+ if(resources.autoFarm)v.farmPost??=claimFarmPost(v,board.fields);
  const queue=resources.autoFarm&&v.farmPost?farmerTasks:
   haulTarget>activeHaulers()?haulerTasks:workerTasks;
  for(const key of queue){
   if(help&&reliefTasks.includes(key))continue;
-  if(taskOffers[key](v,board))return key;
+  if(taskOffers[key](v,board,tried))return key;
  }
  return '';
 }
@@ -374,7 +385,7 @@ function assignIdle(v,board={}){
   v.retryAt=0;v.lastBlockReason='';
   return true;
  }
- if(!(v.retryAt>gameTime)&&(excavations.length||buildings.some(b=>b.progress<1)))v.retryAt=gameTime+.5;
+ if(!(v.retryAt>gameTime)&&(excavations.length||board.sites.some(b=>b.progress<1)))v.retryAt=gameTime+.5;
  return false;
 }
 function stepVillagers(dt){

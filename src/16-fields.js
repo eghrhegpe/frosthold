@@ -152,9 +152,9 @@ function reconcileFarmCrews(){
   }else {remaining--;counts.set(region,used+1)}
  }
 }
-function claimFarmPost(v){
+function claimFarmPost(v,fields){
  if(roleCaps.farm!=null&&villagers.filter(w=>w.farmPost).length>=roleCaps.farm)return null;
- const sites=buildings.filter(b=>isField(b)&&groupHead(b)&&b.progress>=1&&b.active!==false&&
+ const sites=fields.filter(b=>!b.removed&&groupHead(b)&&b.progress>=1&&b.active!==false&&
   farmCrew(b).length<(b.staffLimit??maxJobs(b)));
  return sites.sort((a,b)=>(b.priority||1)-(a.priority||1)||
   Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z))[0]||null;
