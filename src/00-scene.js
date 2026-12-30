@@ -24,8 +24,19 @@ const treeInst=new THREE.InstancedMesh(treeGeo,mats.leaf,treePositions.length);c
 // Scatter a few stones and tufts as cheap instances.
 // Small, scattered surface stones: they read as ordinary ground clutter, not giant mineable boulders.
 // Rock tiles remain a finite, non-regenerating obstacle/resource record in the simulation.
-const boulderGeo=new THREE.DodecahedronGeometry(.15,0),boulderCells=grid.filter(t=>t.type==='rock'),boulderInst=new THREE.InstancedMesh(boulderGeo,mats.stone,boulderCells.length*6);
-let rockInstanceCursor=0;for(const t of boulderCells){t.boulderIndices=[];const count=4+Math.floor(rnd()*3);for(let k=0;k<count;k++){const i=rockInstanceCursor++,a=rnd()*Math.PI*2,r=.12+rnd()*.29,s=.55+rnd()*.75;dummy.position.set(t.wx+Math.cos(a)*r,t.y+.045+s*.075,t.wz+Math.sin(a)*r);dummy.scale.set(s,s*(.55+rnd()*.35),s*(.75+rnd()*.4));dummy.rotation.set(rnd()*.25,rnd()*6,rnd()*.2);dummy.updateMatrix();boulderInst.setMatrixAt(i,dummy.matrix);t.boulderIndices.push(i)}}boulderInst.count=rockInstanceCursor;boulderInst.instanceMatrix.needsUpdate=true;boulderInst.castShadow=true;deco.add(boulderInst);const clearedRock=new Set(),excavations=[];
+const stoneYield={clear:1,quarry:5};
+// One cluster per resource tile. Keep every mesh inside its cell, even during excavation.
+const stoneLayout=[[0,0,1.32],[-.23,-.19,.86],[.22,-.2,.73],[-.19,.22,.65],[.23,.18,.9]];
+const boulderGeo=new THREE.DodecahedronGeometry(.15,0),boulderCells=grid.filter(t=>t.type==='rock'),boulderInst=new THREE.InstancedMesh(boulderGeo,mats.stone,boulderCells.length*stoneLayout.length);
+let rockInstanceCursor=0;
+for(const t of boulderCells){
+ // Preserve the legacy seeded stream for downstream simulation and saves.
+ const oldCount=4+Math.floor(rnd()*3);
+ for(let k=0;k<oldCount*8;k++)rnd();
+ t.boulderIndices=stoneLayout.map(()=>rockInstanceCursor++);
+ setBoulderProgress(t,0);
+}
+boulderInst.count=rockInstanceCursor;boulderInst.instanceMatrix.needsUpdate=true;boulderInst.castShadow=true;deco.add(boulderInst);const clearedRock=new Set(),excavations=[];
 function hideRockInstances(t){if(!t)return;for(const i of (t.boulderIndices||[])){dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();boulderInst.setMatrixAt(i,dummy.matrix)}boulderInst.instanceMatrix.needsUpdate=true}
 function removeBoulder(t){if(!t||t.type!=='rock')return false;hideRockInstances(t);clearedRock.add(t.z*SIZE+t.x);t.type='grass';/* rock tiles already live in the 'grass' terrain instance bucket, so the ground colour is identical without touching the instanced mesh; a rock tile can also be removed by a construction crew: drop any quarry job pointing at it and free its worker */for(let i=excavations.length-1;i>=0;i--){const q=excavations[i];if(q.key===t.z*SIZE+t.x||q.t===t){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0;}}excavations.splice(i,1);}}return true;}function setTreeClearProgress(i,progress){if(i==null||removedForest.has(i))return;const p=treePositions[i];if(!p)return;dummy.position.set(p.x,heightAt(p.x,p.z)+p.s*.5*(1-progress*.7),p.z);dummy.scale.set(p.s,p.s*(1-progress*.72),p.s);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);dummy.position.set(p.x,heightAt(p.x,p.z)+.22,p.z);dummy.scale.set(.85,1-progress*.65,.85);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true}
 // Only logged trunks are eligible for replanting. Clearing land never creates a nursery.
@@ -49,7 +60,20 @@ function growForest(){
  }
 }
 function removeTreeInstance(i){if(i==null||removedForest.has(i))return false;dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);trunkInst.setMatrixAt(i,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;removedForest.add(i);shadowDirty=true;return true}
-function setBoulderProgress(t,progress){if(!t||t.type!=='rock')return;const ids=t.boulderIndices||[];for(let n=0;n<ids.length;n++){const i=ids[n],a=n*2.399;const fade=Math.max(.025,1-progress*.96),shrink=1-progress*.78;dummy.position.set(t.wx+Math.cos(a)*.18*progress,t.y+.045+(.12*(1-progress)),t.wz+Math.sin(a)*.18*progress);dummy.scale.set(shrink,shrink*.75,shrink);dummy.rotation.set(.08+progress*.25,a+progress*2,.04);dummy.updateMatrix();boulderInst.setMatrixAt(i,dummy.matrix)}boulderInst.instanceMatrix.needsUpdate=true;}const pebGeo=new THREE.DodecahedronGeometry(.18,0),peb=new THREE.InstancedMesh(pebGeo,mats.stone,90);for(let i=0;i<90;i++){let x=(rnd()-.5)*20,z=(rnd()-.5)*20;dummy.position.set(x,heightAt(x,z)+.08,z);let s=.5+rnd()*1.4;dummy.scale.set(s,s*.65,s);dummy.rotation.set(rnd(),rnd()*6,rnd());dummy.updateMatrix();peb.setMatrixAt(i,dummy.matrix)}deco.add(peb);
+function setBoulderProgress(t,progress){
+ if(t?.type!=='rock')return;
+ stoneLayout.forEach(([dx,dz,size],n)=>{
+  const scale=size*(1-progress*.85);
+  dummy.position.set(t.wx+dx,t.y+.045+scale*.075,t.wz+dz);
+  dummy.scale.set(scale,scale*.74,scale*.9);
+  dummy.rotation.set(.1,n*2.4+t.x+t.z,.12);
+  dummy.updateMatrix();
+  boulderInst.setMatrixAt(t.boulderIndices[n],dummy.matrix);
+ });
+ boulderInst.instanceMatrix.needsUpdate=true;
+}
+// Former uncollectable scenery consumed six draws per pebble.
+for(let i=0;i<90*6;i++)rnd();
 // A winding shallow stream and a few shoreline details.
 const streamMat=new THREE.MeshStandardMaterial({color:0x4b8992,roughness:.25,metalness:.08});const stream=new THREE.Mesh(new THREE.PlaneGeometry(4.3,2.1),streamMat);stream.rotation.x=-Math.PI/2;stream.position.set(-8,-.025,-6.8);stream.rotation.z=-.18;scene.add(stream);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPoint=new THREE.Vector3();

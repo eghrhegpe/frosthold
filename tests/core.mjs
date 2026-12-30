@@ -364,6 +364,22 @@ const sim0 = boot(); simCount++;
 
 {
  const sim=boot();
+ const t=sim.grid.find(t=>t.type==='rock'&&!t.build&&Math.hypot(t.wx,t.wz)<7);
+ const a={x:t.wx+.5,z:t.wz+.5};
+ const q={t};
+ sim.excavations.push(q);
+ check('Active quarry excludes competing plot',!sim.plotRectangle(a,a)[0].ok);
+ sim.excavations.pop();
+ check('Rock preview matches a single plot',sim.plotRectangle(a,a)[0].rock&&sim.plantRectangle(a,a)===1);
+ const b=t.build;
+ sim.fast(6);
+ check('No cultivation before stone clearance',t.type==='rock'&&b.progress<1&&!b.region&&!b.sown?.[0]);
+ sim.fast(70);
+ check('Cleared plot joins farmland and yields stone once',t.type==='grass'&&b.progress===1&&b.region.includes(b)&&b.clearedStone===1);
+}
+
+{
+ const sim=boot();
  const square=sim.grid.map(t=>({x:t.wx+.5,z:t.wz+.5})).find(a=>{
   const cells=sim.plotRectangle(a,{x:a.x+2,z:a.z+2});
   return cells.length===9&&cells.every(t=>t.ok);

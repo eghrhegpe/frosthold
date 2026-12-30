@@ -400,7 +400,7 @@ function stepVillagers(dt){
    if(!o||Math.hypot(target.x-v.x,target.z-v.z)>(o.kind==='tree'?.54:1.01))nextSiteTrip(v,b);
    else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?8:3.2));b.clearProgress=o.progress;
     if(o.kind==='rock'){const t=o.t;if(t&&t.type==='rock')setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
-    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'){removeBoulder(o.t);b.clearedStone=(b.clearedStone||0)+1;dropGoods(v,b,'stone',1,0,true);gain='石料 ×1'}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);if(b.obstacleIndex>=b.obstacles.length){b.stage='materials';message('工地障碍已清理，开始准备材料配送。')}
+    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&removeBoulder(o.t)){b.clearedStone=(b.clearedStone||0)+stoneYield.clear;dropGoods(v,b,'stone',stoneYield.clear,0,true);gain='石料 ×'+stoneYield.clear}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);if(b.obstacleIndex>=b.obstacles.length){b.stage='materials';message('工地障碍已清理，开始准备材料配送。')}
      nextSiteTrip(v,b);
     }
    }
@@ -420,7 +420,7 @@ function stepVillagers(dt){
    const q=v.job;
    if(q.t.type!=='rock'){releaseVillager(v)}
    else{q.workTime=(q.workTime||0)+dt;q.progress=Math.min(1,q.workTime/12);setBoulderProgress(q.t,q.progress);
-    if(q.progress>=1){q.worker=null;removeBoulder(q.t)/* also splices q from excavations */;dropGoods(v,null,'stone',q.stone||5);message('岩石已凿开，石料待运。');refreshHUD()}}
+    if(q.progress>=1){q.worker=null;removeBoulder(q.t)/* also splices q from excavations */;dropGoods(v,null,'stone',q.stone||stoneYield.quarry);message('岩石已凿开，石料待运。');refreshHUD()}}
   }
   else if(v.state==='working'&&v.job){
    if((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job)){releaseVillager(v);continue}

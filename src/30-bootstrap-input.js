@@ -25,7 +25,7 @@ function toolHint(){
   if(mode==='quarry')return '采石 · 点选岩石，确认后开凿。';
   return buildingDefs[mode].label+' · 点地图选址，拖预览调整，拖空地平移。';
  }
- if(mode==='plot')return '左键拖出矩形，松开铺设绿格，跳过红格。Esc 取消。';
+ if(mode==='plot')return '左键拖出矩形，绿格直接施工，金格先清石再耕种，跳过红格。Esc 取消。';
  if(mode==='road')return '左键拖出道路，松开铺设，每格 2 木材。Esc 取消。';
  if(mode==='quarry')return '点击岩石露头，开凿后运回 5 石料。';
  if(mode==='select')return '左键旋转视角，右键平移，点击建筑查看信息。';
