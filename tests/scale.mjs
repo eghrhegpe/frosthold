@@ -1,7 +1,7 @@
 // Controlled spring workload. Extend the starting plots and flatten only the test footprint.
 export function scale(boot,check,compare=false,tail=false,handoff=false){
  const totals={};
- const strategies=compare?['nearest','edge','cost','spread']:['nearest'];
+ const strategies=compare?['nearest','edge','cost','spread','far','local']:['nearest'];
  for(const startAt of compare||tail||handoff?['home','west','east']:['home'])
  for(const strategy of strategies)
  for(const shape of [3,5,10,'compact','openU','U','overlap']){
@@ -160,6 +160,16 @@ function plotStrategy(strategy){
     for(const j of jobs)j.exits=adjacent(j.job,v.job??{})?
      jobs.filter(k=>adjacent(j.job,k.job)).length:Infinity;
     return jobs.sort((a,b)=>a.exits-b.exits||a.d-b.d);
+   }
+   // Keep adjacent work unchanged. Only compare routes for distant claims.
+   if(strategy==='far'&&jobs[0].d<3)return jobs;
+   if(strategy==='local'){
+    if(jobs[0].d<3)return jobs;
+    const busy=jobs[0].job.region.filter(b=>b.workers.some(w=>w!==v&&w.state==='working'));
+    if(jobs.length>busy.length)return jobs;
+    // Leave distant plots to a nearby active worker, allowing three tiles
+    // for finishing the current job. No reservations or mid-trip swaps.
+    return jobs.filter(({job,d})=>!busy.some(b=>Math.hypot(job.x-b.x,job.z-b.z)+3<d));
    }
    const spots=workSpots(v);
    const goals=jobs.map(item=>({item,x:item.job.x-.5,z:item.job.z-.5}))
