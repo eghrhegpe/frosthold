@@ -156,13 +156,16 @@ else if(type==='hall'){/* 主据点：石台基 + 双层楼身 + 脊上金旗，
  const hp=box(.06,.95,.06,mats.dark,0,3.15,0);hp.userData.stage='roof';const hf=box(.46,.28,.05,mats.gold,.26,3.4,0);hf.userData.stage='roof';
  for(const sx of[-1.3,1.3]){box(.15,.66,.15,mats.stone,sx,.49,1.28);box(.19,.1,.19,mats.gold,sx,.85,1.28)}
 }
-else {let w=1.75,d=1.7,h=1.15;box(w,h,d,wood,0,h/2,0);box(w+.15,.16,d+.15,mats.gold,0,h*.72,0);roofMesh(w+.25,.95,d+.25,roof,0,h+.4,0);box(.42,.8,.12,mats.dark,0,.4,d/2+.015);
- /* 民居：深色角柱 + 门侧露梁（半木墙）+ 亮窗 + 石阶 + 水桶，认「住人」看墙不看房顶 */
- for(const sx of[-.82,.82])for(const sz of[-.78,.78])box(.12,.98,.12,mats.dark,sx,.49,sz);
- for(const sx of[-.33,.33])box(.09,.86,.05,mats.dark,sx,.5,.86);
- for(const sx of[-.58,.58])box(.26,.24,.05,mats.gold,sx,.66,.86);
- box(.5,.07,.18,mats.stone,0,.04,.95);box(.22,.3,.22,mats.hood,-.74,.15,.4);
- box(.25,.8,.25,mats.stone,-.48,1.65,-.35);}
+else {let w=1.75,d=1.7,h=1.55;const baseY=.16;box(w+.12,baseY,d+.12,mats.stone,0,baseY/2,0);box(w,h,d,wood,0,baseY+h/2,0);box(w+.17,.16,d+.17,mats.gold,0,baseY+h*.78,0);roofMesh(w+.32,1.3,d+.32,roof,0,baseY+h+1.3/2-.08,0);
+ /* 民居：加高到接近两层的小屋（石基 + 高墙 + 陡顶 + 高烟囱），深色角柱、门侧露梁（半木墙）、亮窗、石门阶与水桶 */
+ box(.5,.98,.12,mats.dark,0,baseY+.49,d/2+.015);box(.62,.1,.14,mats.gold,0,baseY+1.03,d/2+.015);
+ for(const sx of[-.82,.82])for(const sz of[-.78,.78])box(.12,h,.12,mats.dark,sx,baseY+h/2,sz);
+ for(const sx of[-.33,.33])box(.09,1.02,.05,mats.dark,sx,baseY+.51,d/2+.02);
+ for(const sx of[-.58,.58]){box(.34,.32,.05,mats.dark,sx,baseY+h*.6,d/2+.02);box(.25,.23,.05,mats.gold,sx,baseY+h*.6,d/2+.045);}
+ box(.62,.08,.2,mats.stone,0,.04,d/2+.22);box(.5,.2,.18,mats.stone,0,baseY/2+.2,d/2+.2);
+ box(.22,.3,.22,mats.hood,-.76,.16,.42);
+ /* 高出屋脊的石烟囱 + 烟囱帽 */
+ box(.28,1.05,.28,mats.stone,-.5,2.5,-.32);const hcap=box(.36,.09,.36,mats.dark,-.5,3.06,-.32);hcap.userData.stage='roof';}
 // footprint outline / entrance marker (cached EdgesGeometry + shared line material)
 const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE.EdgesGeometry(boxGeo(def.w,.025,def.d));_edgesGeoCache.set(_ek,_eg)}const outline=new THREE.LineSegments(_eg,mats.outline);outline.position.y=.035;g.add(outline);return g}
 function cellAt(x,z){let gx=Math.floor(x+HALF),gz=Math.floor(z+HALF);return grid.find(t=>t.x===gx&&t.z===gz)}
