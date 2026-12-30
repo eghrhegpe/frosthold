@@ -40,25 +40,28 @@ function forestTask(b,id){
  return b.forestMode!==1&&!removedForest.has(id)&&(!lesson||!lessonProtected(id))?'cut':'';
 }
 function lumberApproach(b,v){
- const busy=new Set(villagers.filter(w=>w.job?.type==='lumber'&&
-  (w.state==='toWork'||w.state==='working')).map(w=>w.treeId));
+ const busy=new Set(villagers.filter(w=>w!==v&&w.job?.type==='lumber'&&onProduction(w)).map(w=>w.treeId));
  const cuts=[],plants=[],spots=workSpots(v);
  treePositions.forEach((p,id)=>{
   if(busy.has(id))return;
   const task=forestTask(b,id);
-  if(task)(task==='plant'?plants:cuts).push({x:p.x,z:p.z,id,cell:p.cell});
+  if(task)(task==='plant'?plants:cuts).push({...p,id});
  });
- let trees=plants.length?plants:cuts;
- let ap=reachableApproach(v,trees);
- if(!ap&&trees===plants){trees=cuts;ap=reachableApproach(v,trees)}
- v.planting=trees===plants;
- if(!ap)return null;
- const from=ap.path.at(-2)||v;
- const cell=Math.floor(ap.z+HALF)*SIZE+Math.floor(ap.x+HALF);
- const tree=trees.filter(p=>p.cell===cell).sort((a,b)=>
-  Math.hypot(a.x-from.x,a.z-from.z)-Math.hypot(b.x-from.x,b.z-from.z))[0];
- v.treeId=tree.id;
- return treeStation(ap,tree,from,spots);
+ for(const pool of [plants,cuts]){
+  let trees=pool,ap;
+  while(trees.length&&(ap=reachableApproach(v,trees))){
+   const from=ap.path.at(-2)||v;
+   const dist=p=>Math.hypot(p.x-from.x,p.z-from.z);
+   for(const tree of trees.filter(p=>p.cell===ap.cell).sort((a,b)=>dist(a)-dist(b))){
+    if(!treeStation(ap,tree,from,spots))continue;
+    v.planting=pool===plants;
+    v.treeId=tree.id;
+    return ap;
+   }
+   trees=trees.filter(p=>p.cell!==ap.cell);
+  }
+ }
+ return null;
 }
 function treeStation(ap,tree,from,spots){
  // Finish inside the reachable cell, on the approach side if there is room.

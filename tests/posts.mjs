@@ -43,6 +43,24 @@ export function replay(boot,firstSpot){
 export function postChecks(boot,firstSpot,check){
  {
   const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
+  for(const b of s.buildings)b.active=b===yard;
+  s.buildingDefs.lumber.jobs=yard.staffLimit=3;
+  const crew=s.villagers.slice(-3);
+  for(const v of crew)s.assignIdle(v);
+  const ids=crew.map(v=>v.treeId);
+  s.treePositions.forEach((_,i)=>{if(!ids.includes(i))s.removedForest.add(i)});
+  check('Three loggers reserve separate trees',new Set(ids).size===3&&crew.every(v=>v.job===yard&&v.state==='toWork'),ids);
+  for(const v of crew)s.rerouteTrip(v);
+  check('Rerouting keeps the last three claims',crew.every((v,i)=>v.job===yard&&v.treeId===ids[i]&&v.path.length)&&yard.workers.length===3);
+  for(const v of crew)s.releaseVillager(v);
+  const [a,blocker]=crew,p=s.treePositions[ids[0]];
+  Object.assign(blocker,{state:'building',x:p.x,z:p.z});
+  s.assignIdle(a);
+  check('Skip a reachable tree with no standing room',a.job===yard&&ids.slice(1).includes(a.treeId)&&a.path.length>0);
+
+ }
+ {
+  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
   const [a,b]=s.villagers.slice(-2);
   s.workOptions.posts=true;
   for(const site of s.buildings)site.active=site===yard;
