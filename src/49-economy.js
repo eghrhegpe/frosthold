@@ -72,12 +72,8 @@ function roleWorkers(key){
  return villagers.filter(v=>onProduction(v)&&roleOf(v.job)===key);
 }
 function recruit(v,board){
- if(v.post||v.farmPost)return;
- if(resources.autoFarm)v.farmPost=claimFarmPost(v,board.fields);
- if(!v.farmPost&&workOptions.posts&&!lesson){
-  const site=productionQueue(v,null,board.production,true)[0];
-  if(site?.type==='lumber')v.post=site;
- }
+ if(v.post&&!forestWork(v.post))v.post=null;
+ if(!v.post&&!v.farmPost&&resources.autoFarm)v.farmPost=claimFarmPost(v,board.fields);
 }
 function trimPosts(b,n){
  const crew=primaryCrew(b).filter(v=>v.post);

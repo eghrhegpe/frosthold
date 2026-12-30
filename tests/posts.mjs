@@ -41,6 +41,28 @@ export function replay(boot,firstSpot){
 }
 
 export function postChecks(boot,firstSpot,check){
+ {
+  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
+  const [a,b]=s.villagers.slice(-2);
+  s.workOptions.posts=true;
+  for(const site of s.buildings)site.active=site===yard;
+  yard.staffLimit=2;
+  s.assignIdle(a);
+  const id=a.treeId;
+  s.treePositions.forEach((_,i)=>{if(i!==id)s.removedForest.add(i)});
+  s.assignIdle(b);
+  check('T19 最后一棵树已被认领，不再招人',a.post===yard&&a.job===yard&&!b.post&&s.primaryCrew(yard).length===1);
+  s.releaseVillager(a);
+  s.assignIdle(b);
+  check('T19 同一人等到树可用才入岗',b.post===yard&&b.treeId===id);
+  s.assignIdle(a);
+  check('T19 同伴暂占目标时保留原岗',a.post===yard&&!a.job);
+  s.releaseVillager(b);
+  s.removedForest.add(id);
+  s.assignIdle(a);
+  s.assignIdle(b);
+  check('T19 采伐区耗尽后空闲时释放岗位',!a.post&&!b.post&&!s.primaryCrew(yard).length);
+ }
  for(const action of ['pause','site','role','remove','death','resume']){
   const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber'),v=s.villagers.at(-1);
   s.workOptions.posts=true;

@@ -116,7 +116,8 @@ function validTree(v){
  return p&&forestTask(v.job,v.treeId)===(v.planting?'plant':'cut')&&
   Math.hypot(v.x-p.x,v.z-p.z)<=.54;
 }
-function productionQueue(v,skip=null,region=null,hiring=false){
+function forestWork(b){return treePositions.some((p,i)=>forestTask(b,i))}
+function productionQueue(v,skip=null,region=null){
  const jobs=[],counts=new Map(),roles=new Map();
  for(const w of villagers)if(w!==v&&onProduction(w)){
   const key=roleOf(w.job);
@@ -129,7 +130,7 @@ function productionQueue(v,skip=null,region=null,hiring=false){
  for(const b of region??buildings){if(skip?.has(b)||b.removed||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){
  const key=roleOf(b);
  if(key==='lumber'&&workOptions.posts&&!lesson){
-  if((!hiring&&v.post!==b)||v.farmPost)continue;
+  if((v.post&&v.post!==b)||v.farmPost)continue;
   if(!v.post&&(primaryCrew(b).length>=jobLimit(b)||primaryCrew(key).length>=(roleCaps[key]??Infinity)))continue;
  }
  if((roles.get(key)||0)>=(roleCaps[key]??Infinity))continue;
@@ -139,7 +140,7 @@ function productionQueue(v,skip=null,region=null,hiring=false){
  }
  const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;if(assigned<jobLimit(b)){
   if(lesson&&!lessonJobOpen(b,v))continue;
-  if(b.type==='lumber'&&!treePositions.some((p,i)=>forestTask(b,i)))continue;
+  if(b.type==='lumber'&&!forestWork(b))continue;
   if(b.type==='gather'&&(lesson?!gatherForestOk(b):!regularForageLeft(b)))continue;const rule=p2.jobs[b.type];if(rule&&rule.canAssign&&!rule.canAssign(b,v))continue;jobs.push(b)}}}jobs.sort((a,b)=>jobPriority(b)-jobPriority(a)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs}
 function nearestJob(v,skip=null,region=null){return productionQueue(v,skip,region)[0]||null}
 // Yield to traffic before the worker reaches us. Stay in the current tile
@@ -308,6 +309,7 @@ function assignProduction(v,region=null,recall=false,tried=null){
   if(recall&&(!ap?.path?.length||!interruptTask(v,'harvest')))continue;
   if(ap&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
    job.workers.push(v);
+   if(job.type==='lumber'&&workOptions.posts&&!lesson)v.post=job;
    if(lesson&&(job.type==='gather'||job.type==='hunter'))v.forage=forageTicket(job,v,(job.type==='hunter'?2.5:3)*p2.yieldMult(v,job));
    if(isField(job)){
     v.bed=availableFieldBed(job,v);
