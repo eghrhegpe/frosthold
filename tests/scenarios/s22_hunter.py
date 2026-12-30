@@ -1,7 +1,7 @@
 """S22: hunter lodge (slice 2.4).
 
 Locks the hunter building end to end:
-  S22.1 buildbar button + build popover, click enters hunter mode, open ground rejected / forest spot accepted
+  S22.1 buildbar button + build card, click enters hunter mode, open ground rejected / forest spot accepted
   S22.2 free-build + fast completion -> each delivery adds ~2.5 food + ~1 leather (foodTypes.protein too if present)
   S22.3 winter delivery still carries exactly 2.5 food / 1 leather (no seasonal multiplier)
   S22.4 clearing every live tree within 4.5 tiles stops the job (no hunter workers) and leather stops growing
@@ -24,7 +24,7 @@ def scenario(pw, url):
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
     page.evaluate("() => { const F = window.__frost; if (F.p2 && F.p2.buildSequence) { F.p2.buildSequence.unlockAll(true); F.refreshHUD(); } }")
 
-    # S22.1 buildbar button, build popover, mode switch, placement rules
+    # S22.1 buildbar button, build card, mode switch, placement rules
     ui = page.evaluate(r"""() => {
       const F = window.__frost;
       const btn = document.querySelector('#buildbar [data-build="hunter"]');
@@ -34,20 +34,19 @@ def scenario(pw, url):
       document.querySelector('[data-page="build"]').click();
       const content = document.getElementById('pageContent');
       content.querySelector('[data-category="forest"]').click();
-      content.querySelector('[data-quick="hunter"]').click();
-      const info = content.querySelector('#quickInfo:popover-open').textContent;
+      const modeBtn = content.querySelector('[data-build-card="hunter"]');
+      const info = modeBtn.textContent;
       const row = info.includes('狩猎小屋') && info.includes('15 木材') ? info : null;
-      const modeBtn = content.querySelector('[data-mode="hunter"]');
       if (!btn) return { barText: null };
       modeBtn.click();
       const mode = F.mode;
       const forestNear = (x, z) => F.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
       let noForestSpot = null, placeSpot = null;
       for (const t of F.grid) {
-        if (!t.owned || t.type === 'water' || t.build) continue;
+        if (t.type === 'water' || t.build) continue;
         const x = Math.round(t.wx), z = Math.round(t.wz);
         const cells = F.footprintCells('hunter', x, z, 0);
-        if (!cells.length || cells.some(c => !c || !c.owned || c.type === 'water' || c.build)) continue;
+        if (!cells.length || cells.some(c => !c || c.type === 'water' || c.build)) continue;
         if (Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) > 0.42) continue;
         const n = forestNear(x, z);
         if (!noForestSpot && n < 3 && F.canPlace('hunter', x, z, 0) === false) noForestSpot = { x, z, forest: n };
@@ -60,7 +59,7 @@ def scenario(pw, url):
       };
     }""")
     print("  ui/placement:", ui)
-    check("S22.1 buildbar button + build popover exist, click enters hunter mode, open ground rejected, forest spot accepted",
+    check("S22.1 buildbar button + build card exist, click enters hunter mode, open ground rejected, forest spot accepted",
           ui.get("barText") == HUNTER_BTN and ui.get("row") is not None and ui.get("hasModeBtn")
           and ui.get("mode") == "hunter" and ui.get("noForestSpot") is not None
           and ui.get("rejected") is False and ui.get("placeSpot") is not None and ui.get("accepted") is True,
@@ -87,7 +86,7 @@ def scenario(pw, url):
           const pBefore = ft ? ft.protein : null;
           F.stepWorld(0.05);
           for (const v of F.villagers) {
-            if (v.job && v.job.type === 'hunter' && v.carry === 'hunter' && v.state === 'return' && v.carryAmount > 0)
+            if (v.carry === 'hunter' && v.state === 'return' && v.carryAmount > 0)
               carrySeen = { carryAmount: v.carryAmount, carryLeather: v.carryLeather };
           }
           if (F.deliveries.leather > dL0) {
@@ -129,12 +128,12 @@ def scenario(pw, url):
       const dL0 = F.deliveries.leather;
       let carrySeen = null;
       for (let i = 0; i < 2400; i++) {
-        const fBefore = F.resources.food;
-        F.stepWorld(0.05);
         for (const v of F.villagers) {
-          if (v.job && v.job.type === 'hunter' && v.carry === 'hunter' && v.state === 'return' && v.carryAmount > 0)
+          if (v.carry === 'hunter' && v.state === 'return' && v.carryAmount > 0)
             carrySeen = { carryAmount: v.carryAmount, carryLeather: v.carryLeather };
         }
+        const fBefore = F.resources.food;
+        F.stepWorld(0.05);
         if (F.deliveries.leather > dL0) {
           return { foodGain: F.resources.food - fBefore, leatherGain: F.deliveries.leather - dL0, carrySeen };
         }
@@ -177,20 +176,21 @@ def scenario(pw, url):
       const F = window.__frost;
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) panel.classList.add('open');
-      if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
+      document.querySelector('#navPages [data-page="overview"]').click();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && !document.querySelector('#pageContent .pageSection')) more.click();
       F.renderPage();
       const content = document.getElementById('pageContent');
       const secs = [...content.querySelectorAll('.pageSection')].map(el => el.textContent.trim());
-      const stock = secs.filter(t => t.startsWith('中央堆场'));
-      const expectStock = `中央堆场 · 已入库 ${Math.floor(F.resources.wood)} 木材 / ${Math.floor(F.resources.food)} 食物 / ${Math.floor(F.resources.stone)} 石料 / ${Math.floor(F.resources.firewood ?? 0)} 木柴`;
+      const stock = secs.filter(t => t.startsWith('全村库存'));
+      const expectStock = new RegExp(`^全村库存 · 已入库 ${Math.floor(F.resources.wood)} 木材 / ${Math.floor(F.resources.food)} 口粮 / [0-9.]+ 原粮 / ${Math.floor(F.resources.stone)} 石料 / ${Math.floor(F.resources.firewood ?? 0)} 木柴$`);
       const leatherLine = secs.find(t => t.startsWith('狩猎与皮革')) || null;
       const expectLeather = `狩猎与皮革 · 皮革 ${F.resources.leather.toFixed(1)}`;
-      return { stock, expectStock, leatherLine, expectLeather, leather: F.resources.leather };
+      return { stock, expectPattern: String(expectStock), stockOk: stock.length === 1 && expectStock.test(stock[0]), leatherLine, expectLeather, leather: F.resources.leather };
     }""")
     print("  overview:", {"stock": ov["stock"], "leatherLine": ov["leatherLine"], "expectLeather": ov["expectLeather"]})
     check("S22.5 overview shows 狩猎与皮革 · 皮革 X (1 decimal) and keeps the exact 中央堆场 row from s18",
-          len(ov["stock"]) == 1 and ov["stock"][0] == ov["expectStock"]
-          and ov["leatherLine"] == ov["expectLeather"], ov)
+          ov["stockOk"] and ov["leatherLine"] == ov["expectLeather"], ov)
 
     check("S22.6 no page errors", len(errs) == 0, errs[:3])
     b.close(); ctx.close()

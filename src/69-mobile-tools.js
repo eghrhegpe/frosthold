@@ -43,7 +43,7 @@ function hudIcon(key){
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',hudIcon(el.dataset.icon)));
 
 const mobileToolPages = {
- build: {title:'建造',items:()=>buildSeqVisibleRows(p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild), details:'生产管理', action:'选址'},
+ build: {title:'建造',details:'生产管理'},
  land:{title:'规划',details:'开发详情'},
  overview:{title:'聚落',details:'聚落详情'},
  economy:{title:'经济',details:'经济详情'}
@@ -69,7 +69,7 @@ function overviewItems(){
  ];
 }
 const buildGroups=[
- ['village','house','聚落',['house','stoneHouse','granary','watch']],
+ ['village','house','聚落',['house','stoneHouse','granary','watch','barn','market','tradingPost','school','dorm']],
  ['forest','wood','林业',['lumber','gather','hunter','woodcutter']],
  ['fields','food','农业',['plot','mill']],
  ['industry','build','工业',['mine','blacksmith','stonePit','tailor']],
@@ -94,33 +94,53 @@ function setting(key,icon,label,detail){
   actions:`<button data-action="work:${key}" aria-pressed="${on}" aria-label="${label}">${on?'关闭':'开启'}</button>`};
 }
 function buildItems(){
- const rows=mobileToolPages.build.items();
+ const rows=p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild;
  const groupKeys=buildGroup[3].filter(k=>['road','quarry'].includes(k)||rows.some(row=>row[0]===k));
  if(buildGroup[0]==='village')for(const [key] of rows){
   if(!buildGroups.some(g=>g[3].includes(key)))groupKeys.push(key);
  }
- const sites=buildings.flatMap((b,index)=>groupHead(b)&&(b.progress<1||p2.isProductive(b.type))?[{b,index}]:[]);
- return [
-   ...groupKeys.map(key=>{
-    if(key==='road'||key==='quarry')return {...quickItems('land').find(i=>i.key===key),icon:hudIcon(key)};
-   const [,label,cost,description]=rows.find(row=>row[0]===key);
-   return {
-   key,label,portrait:true,icon:hudIcon(key),cost,value:'',detail:cost+'<br>'+description,
-   actions:`<button class="primary" data-mode="${key}">选址</button>`
-  }}),
-   ...(buildSeqActive()&&!buildSeqUnlockedAll?[{
-    key:'stage',label:'建造阶段',value:(buildSeqState().index+1)+'/'+BUILD_STAGES.length,
-    detail:buildSeqStageHint,actions:buildSeqBannerHtml
-   }]:[]),
-   {key:'sites',icon:hudIcon('build'),label:'工地与生产建筑',value:sites.length,detail:sites.length?'':'暂无工地或生产建筑',
-   actions:()=>sites.map(({b,index})=>{
-    const state=b.active===false?'暂停':b.progress<1?'施工中':stockReached(b)?'已达停产线':'生产';
-    return `<button data-inspect="${index}">${buildingDefs[b.type].label} · ${state} · ${['','低','中','高'][b.priority||1]}优先级<br><small>${siteStatus(b)}</small></button>`;
-   }).join('')}
- ];
+ return groupKeys.map(key=>{
+  if(key==='road')return {key,label:'道路',cost:'每格 2 木材',description:'移速 +35%'};
+  if(key==='quarry')return {key,label:'开凿岩石',cost:'产出 5 石料',description:'在地图上选择岩石露头'};
+  const [,label,cost,description]=rows.find(row=>row[0]===key);
+  return {key,label,cost,description,portrait:true};
+ });
+}
+function buildCardStatus(key){
+ const locked=buildSeqBlockReason(key);
+ const shortage=buildingShortage(key==='road'?{wood:2}:buildingDefs[key]?.cost||{});
+ if(!locked)return {reason:shortage,condition:''};
+ const stage=BUILD_STAGES.findIndex(s=>s.unlocks.includes(key))+1;
+ const progress=buildSeqState().progress;
+ return {reason:[`第 ${stage} 阶段解锁`,shortage].filter(Boolean).join(' · '),
+  condition:progress?`当前：${progress.text}（${progress.done}/${progress.need}）`:''};
+}
+function buildCatalog(content){
+ const items=buildItems(),keys=items.map(i=>i.key).join(',');
+ const current=content.firstElementChild?.dataset;
+ if(current?.quickPage!=='build'||current.categoryId!==buildGroup[0]||current.keys!==keys){
+  content.innerHTML=`<div data-quick-page="build" data-category-id="${buildGroup[0]}" data-keys="${keys}">
+   ${buildTabs()}<div class="toolIcons quickIcons">${items.map(i=>`<button type="button" data-build-card="${i.key}" title="${i.description}">
+    <span class="buildPicture" aria-hidden="true">${i.portrait?'':hudIcon(i.key)}</span><small>${i.label}</small>
+    <span class="buildCost">${i.cost}</span><span class="buildStatus"></span><span class="buildCondition"></span></button>`).join('')}</div></div>`;
+  items.filter(i=>i.portrait).forEach(i=>{
+   const icon=content.querySelector(`[data-build-card="${i.key}"] .buildPicture`);
+   icon.dataset.portrait=i.key;
+   showBuildingPortrait(icon,i.key);
+  });
+ }
+ for(const {key} of items){
+  const button=content.querySelector(`[data-build-card="${key}"]`);
+  const {reason,condition}=buildCardStatus(key);
+  button.disabled=!!reason;
+  button.classList.toggle('remembered',!reason&&buildPrefs[buildGroup[0]]===key);
+  for(const [selector,text] of [['.buildStatus',reason||'可选址'],['.buildCondition',condition]]){
+   const node=button.querySelector(selector);
+   if(node.textContent!==text)node.textContent=text;
+  }
+ }
 }
 function quickItems(page){
- if(page==='build')return buildItems();
  if(page==='overview')return overviewItems();
  if(page==='people'){
   const ready=villagers.filter(readyWorker),builders=builderCount();
@@ -182,18 +202,15 @@ function overviewQuickGroups(){
   <h3>${title}</h3><div>${entries.map(([key,label])=>`<button data-quick="${key}"><span>${label}</span><small></small></button>`).join('')}</div></section>`).join('');
 }
 function quickPanel(content,page){
+ if(page==='build')return buildCatalog(content);
  const items=quickItems(page),item=items.find(i=>i.key===quickKey)||items[0];
  const settlement=page==='overview';
- const category=page==='build'?buildGroup[0]:'';
  const keys=items.map(i=>i.key).join(',');
- if(content.firstElementChild?.dataset.quickPage!==page||content.firstElementChild.dataset.keys!==keys||content.firstElementChild.dataset.categoryId!==category){
-  content.innerHTML=`<div data-keys="${keys}" data-quick-page="${page}" data-category-id="${category}">
-   ${category?buildTabs():''}
+ if(content.firstElementChild?.dataset.quickPage!==page||content.firstElementChild.dataset.keys!==keys){
+   content.innerHTML=`<div data-keys="${keys}" data-quick-page="${page}">
     <div class="quickAlerts" role="status"></div>
     ${page==='people'?'<p class="quickPopulation pageSub"></p>':''}
-   ${category&&!items.some(i=>i.portrait||i.key==='road')?'<p class="pageSub">本类建筑尚未解锁，完成地图上的阶段目标后再来看看。</p>':''}
-    ${settlement?overviewQuickGroups():`<div class="toolIcons quickIcons">${items.filter(i=>i.key!=='stage').map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small>${i.portrait?`<span class="buildCost">${i.cost.replace(/木材/g,'木').replace(/石料/g,'石').replace(/\s/g,'')}</span>`:''}</button>`).join('')}</div>`}
-    ${items.some(i=>i.key==='stage')?'<button class="unlockGuide" data-quick="stage" aria-controls="quickInfo">查看解锁条件 ›</button>':''}
+     ${settlement?overviewQuickGroups():`<div class="toolIcons quickIcons">${items.map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small></button>`).join('')}</div>`}
     ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','五年挑战 ›')}</div>`:''}
    <div class="toolInfo quickInfo" id="quickInfo" popover="auto" aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
@@ -213,24 +230,20 @@ function quickPanel(content,page){
  for(const i of items){
   const b=content.querySelector('[data-quick="'+i.key+'"]');
   b.setAttribute('aria-pressed',String(i===item&&popup.matches(':popover-open')));
-   if(i.key==='stage')continue;
    if(settlement){
     const value=b.querySelector('small');
-    const text=i.on===undefined?String(i.value):i.on?'开启':'关闭';
+    const text=i.on===undefined?String(i.value):i.on?'开':'关';
     if(value.textContent!==text)value.textContent=text;
     b.setAttribute('aria-controls','quickInfo');
     continue;
    }
-  b.classList.toggle('remembered',!!category&&buildPrefs[category]===i.key);
   b.title=i.label;
   if(i.on!==undefined)b.dataset.enabled=String(i.on);
   const icon=b.querySelector('span');
-  if(i.portrait){
-   if(!icon.dataset.portrait){icon.dataset.portrait=i.key;showBuildingPortrait(icon,i.key)}
-  }else if(!category&&icon.textContent!==i.icon)icon.textContent=i.icon;
+   if(icon.textContent!==i.icon)icon.textContent=i.icon;
   b.setAttribute('aria-label',i.label+' '+(i.cost||i.value));
   b.setAttribute('aria-controls','quickInfo');
-   b.querySelector('small').textContent=category||page==='economy'?i.label+(i.value===''?'':' · '+i.value):i.value;
+    b.querySelector('small').textContent=page==='economy'?i.label+(i.value===''?'':' · '+i.value):i.value;
  }
  content.querySelector('.quickInfo strong').textContent=item.label+(item.value===''?'':' · '+item.value);
  content.querySelector('.quickInfo p').innerHTML=typeof item.detail==='function'?item.detail():item.detail;

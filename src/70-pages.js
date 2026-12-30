@@ -171,11 +171,18 @@ $('pageContent').addEventListener('click',e=>{
  const tab=e.target.closest('[data-category]');
  if(tab){
   buildGroup=buildGroups.find(g=>g[0]===tab.dataset.category);
-  rememberBuild();quickKey=buildPrefs[buildGroup[0]]||'';
+   rememberBuild();
   renderPage();resetPageScroll();return;
  }
- const quick=e.target.closest('[data-quick]');
- if(quick){quickKey=quick.dataset.quick;if(activePage==="build")rememberBuild(quickKey);renderPage();$('quickInfo')?.showPopover();return;}
+  const card=e.target.closest('[data-build-card]');
+  if(card){
+   const key=card.dataset.buildCard;
+   if(!buildCardStatus(key).reason){rememberBuild(key);setMode(key);closePage();}
+   else renderPage();
+   return;
+  }
+  const quick=e.target.closest('[data-quick]');
+  if(quick){quickKey=quick.dataset.quick;renderPage();$('quickInfo')?.showPopover();return;}
  const more=e.target.closest('[data-mobile-details]');
  if(more){mobileToolDetails=more.dataset.mobileDetails==='true';renderPage();resetPageScroll();}
 });
