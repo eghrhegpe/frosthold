@@ -69,26 +69,25 @@ p2.marketNutritionExtra=marketNutritionExtra;
 // 中声明；本文件只放覆盖/容量逻辑、体块与 p2 接线，避免两处成本漂移。
 
 // ── 简易体块（不依赖额外材质；失败也不影响放置，makeBuilding 有通用兜底） ──
-p2.meshes.barn=(g,{box,wood,mats})=>{
-  box(2.5,.16,2.3,wood,0,.08,0);
-  box(2.05,.6,1.85,mats.sack,0,.46,0);
-  box(2.18,.1,1.98,mats.gold,0,.8,0);
-  for(const [x,z] of [[-.72,-.55],[.72,-.55],[-.72,.55],[.72,.55]])box(.4,.4,.4,mats.wood,x,.28,z);
-  /* 仓库：深色大双门 + 门外草垛与栅栏桩，读「储物」不靠顶 */
-  box(.9,.66,.08,mats.dark,0,.42,.96);box(.06,.66,.1,mats.gold,0,.42,.97);
-  box(.5,.34,.5,mats.pileFood,1.08,.17,.72);box(.3,.2,.3,mats.cropRow,1.08,.42,.72);
-  for(const x of[-1.15,-.75,-.35])box(.08,.5,.08,mats.wood,x,.25,1.18);
-  box(.95,.07,.07,mats.wood,-.75,.5,1.18);
-};
-p2.meshes.market=(g,{box,roofMesh,wood,roof,mats})=>{
-  box(2.4,.14,2.2,wood,0,.07,0);
-  box(1.9,.5,.6,wood,0,.39,-.55);
-  box(1.9,.12,.66,mats.gold,0,.68,-.55);
-  for(const x of [-.95,.95])for(const z of [-.82,.82])box(.12,1.5,.12,wood,x,.82,z);
-  /* 市集：斜板雨棚（非尖顶）+ 金边 + 货箱，摊位轮廓 */
-  const aw=box(2.3,.12,1.9,mats.roof,0,1.62,-.1);aw.rotation.x=.18;aw.userData.stage='roof';
-  box(2.3,.1,.2,mats.gold,0,1.44,.86);
-  box(.4,.3,.4,mats.sack,-.6,.22,.5);box(.36,.26,.36,mats.pileFood,.55,.2,.55);
+p2.meshes.barn=(g,{box,roofMesh,wood,roof,mats})=>{
+  box(2.7,.14,2.5,mats.soil,0,.07,0);
+  box(2.5,.2,2.3,mats.stone,0,.17,0);
+  /* 木仓身 + 正面竖向板条 */
+  box(2.3,1.15,2.1,wood,0,.85,0);
+  for(const rx of[-.85,-.42,0,.42,.85])box(.08,1.15,.05,mats.dark,rx,.85,1.07);
+  /* 深色大双门 + 金门缝 + 门楣 */
+  box(1.12,.95,.08,mats.dark,0,.68,1.12);
+  box(.06,.95,.1,mats.gold,0,.68,1.13);
+  box(1.26,.1,.12,mats.gold,0,1.2,1.12);
+  /* 高陡大屋顶，与民居/粮仓区别开 */
+  roofMesh(2.85,1.5,2.55,roof,0,2.18,0);
+  /* 门外草垛、粮袋与三桩栅栏 */
+  box(.58,.34,.45,mats.pileFood,1.02,.18,1.26);
+  box(.5,.28,.4,mats.cropRow,1.02,.54,1.26);
+  box(.34,.28,.3,mats.sack,-1.0,.16,1.22);
+  box(.3,.24,.28,mats.sack,-.62,.14,1.24);
+  for(const x of[-1.38,-.98,-.58])box(.08,.5,.08,mats.wood,x,.25,1.42);
+  box(.95,.07,.07,mats.wood,-.98,.5,1.42);
 };
 
 // ── 工种：市集小贩。work 是无产出的值守周期；手动把 wait 归零，避免无 dropGoods 释放
