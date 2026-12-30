@@ -9,7 +9,11 @@ function siteFacts(b){
   return ['🌾',planted+'/'+beds.length,'大麦 · '+(paused===plots.length?'休耕':paused?'部分休耕':'春播'),
    '已播 '+planted+' / '+beds.length+' · 成熟 '+ripe+' · 待运 '+fieldHaulStatus(plots)];
  }
- if(t==='house')return ['🛏️',b.active===false?'0':'+3',b.stone?'石基住宅床位':'住宅床位','全村入住 '+villagers.length+' / '+popCap()+' · 木柴 '+n(resources.firewood)+(b.stone?' · 石基保温，冬季柴耗约 -40%（仍会断柴）':'')+(b.active!==false&&popCap()-3<villagers.length?' · 剩余床位不足以关闭':'')];
+ if(t==='house'){
+  const stone=houseVariant(b)==='stone';
+  const heatNote=stone?` · 石基保温，${insulationText(b)}（仍会断柴）`:'';
+  return ['🛏️',b.active===false?'0':'+'+HOUSE_BEDS,stone?'石基住宅床位':'住宅床位','全村入住 '+villagers.length+' / '+popCap()+' · 木柴 '+n(resources.firewood)+heatNote+(b.active!==false&&popCap()-HOUSE_BEDS<villagers.length?' · 剩余床位不足以关闭':'')];
+ }
  if(t==='watch')return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒','射程 9 格 · 每秒伤害 3 · '+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')];
  if(t==='granary'||t==='barn')return ['📦',n(storedFood(b)+grainStock(b))+'/'+storageCapacity(b),'本仓库存','口粮 '+storedFood(b).toFixed(1)+' · 原粮 '+grainStock(b).toFixed(1)+' · 在途预留 '+reservedFood(b).toFixed(1)];
  const key=siteStockKey[t],stock=n(resources[key]||0);
@@ -46,7 +50,7 @@ function refreshSiteStaff(opening=false){
  siteIcon('sitePriority','⇈',rank,(done?'招工':'施工')+'优先级 · '+rank);
  const task=done?({house:'床位',granary:'收储',watch:'警戒',hall:'手磨'}[b.type]||'生产'):'施工';
  siteIcon('siteToggle',paused?'▶':'Ⅱ',paused?'关':task,(paused?'恢复':'暂停')+task);
- $('siteToggle').disabled=done&&b.type==='house'&&!paused&&popCap()-3<villagers.length;
+ $('siteToggle').disabled=done&&b.type==='house'&&!paused&&popCap()-HOUSE_BEDS<villagers.length;
  $('siteToggle').classList.toggle('stopped',paused);
  $('openRemoval').hidden=b.type==='hall';
  $('rotateInspect').hidden=b.type==='plot';
@@ -112,7 +116,7 @@ for(const id of ['siteToggle','sitePriority']){
   const b=selected?.region?.[0]??selected;
   if(!b||b.removed)return;
   if(id==='siteToggle'){
-   if(b.type==='house'&&b.progress>=1&&b.active!==false&&popCap()-3<villagers.length)return;
+   if(b.type==='house'&&b.progress>=1&&b.active!==false&&popCap()-HOUSE_BEDS<villagers.length)return;
    const displaced=b.type==='house'&&b.active!==false&&b.progress>=1?villagers.filter(v=>v.homeHouseKey===houseKey(b)):[];
    for(const v of displaced)releaseHome(v);
    b.active=b.active===false;

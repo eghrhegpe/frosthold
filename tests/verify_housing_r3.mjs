@@ -273,5 +273,87 @@ function invariant(s, label) {
   check('R3.7d 条件齐备 → ready', s.growthBlockReason().code === 'ready');
 }
 
+// ---- 8. R10 变体持久化：b.variant 随建筑白名单存档；旧 stoneHouseKeys 一次性迁移 ----
+{
+  const approx = (a, b, tol = 0.03) => Math.abs(a - b) <= b * tol + 1e-9;
+
+  // 8a 新档直接持久化 variant，读档后石基供暖系数生效。
+  {
+    const s = boot();
+    const [x, z] = s.freeHouseSpot();
+    s.placeBuilding('stoneHouse', x, z, 0, true);
+    const b = s.completeHouse(s.buildings.at(-1));
+    check('R10.8a 石基住宅 type=house 且 b.variant=stone', b.type === 'house' && b.variant === 'stone');
+    s.villagers.length = 0;
+    s.save();
+    const raw = JSON.parse(s.savedRaw);
+    check('R10.8a 存档建筑含 variant=stone', raw.buildings.some(bb => bb.type === 'house' && bb.variant === 'stone'));
+    check('R10.8a 新档不再写 resources.stoneHouseKeys', !('stoneHouseKeys' in raw.resources));
+
+    const next = boot();
+    next.savedRaw = s.savedRaw;
+    next.load();
+    const b2 = next.buildings.find(bb => bb.type === 'house' && bb.x === x && bb.z === z);
+    check('R10.8a 读档恢复 variant=stone', b2?.variant === 'stone');
+    for (const bb of next.buildings) if (['house', 'hall', 'dorm'].includes(bb.type)) bb.occupants = 0;
+    b2.occupants = 3; next.villagers.length = 3;
+    check('R10.8a 读档石屋按 0.6 计费（0.0216/s）', approx(next.p2.housingHeat.rate(), 0.0216),
+      `rate=${next.p2.housingHeat.rate()}`);
+  }
+
+  // 8b 旧档：stoneHouseKeys 坐标数组一次性迁移为 variant，迁移后删除并行状态。
+  {
+    const s = boot();
+    const [x, z] = s.freeHouseSpot();
+    s.placeBuilding('stoneHouse', x, z, 0, true);
+    s.completeHouse(s.buildings.at(-1));
+    s.villagers.length = 0;
+    s.save();
+    const legacy = JSON.parse(s.savedRaw);
+    for (const bb of legacy.buildings) if (bb.type === 'house') delete bb.variant;
+    legacy.resources.stoneHouseKeys = [`${x},${z}`];
+
+    const old = boot();
+    old.savedRaw = JSON.stringify(legacy);
+    old.load();
+    const b = old.buildings.find(bb => bb.type === 'house' && bb.x === x && bb.z === z);
+    check('R10.8b 旧坐标数组迁移为 variant=stone', b?.variant === 'stone', b?.variant);
+    check('R10.8b 迁移后删除 stoneHouseKeys', !Array.isArray(old.resources.stoneHouseKeys));
+    old.save();
+    const raw2 = JSON.parse(old.savedRaw);
+    check('R10.8b 二次存档无 stoneHouseKeys 且 variant 保留',
+      !('stoneHouseKeys' in raw2.resources) &&
+      raw2.buildings.some(bb => bb.type === 'house' && bb.variant === 'stone'));
+  }
+
+  // 8c 拆石屋→同坐标建木屋→存读档仍是木屋（旧坐标数组误标回归）。
+  {
+    const s = boot();
+    const [x, z] = s.freeHouseSpot();
+    s.placeBuilding('stoneHouse', x, z, 0, true);
+    const stone = s.completeHouse(s.buildings.at(-1));
+    s.villagers.length = 0;
+    s.inspect(stone);
+    s.demolish();
+    check('R10.8c 石屋已拆除', !s.buildings.includes(stone));
+
+    s.placeBuilding('house', x, z, 0, true);
+    const wood = s.completeHouse(s.buildings.at(-1));
+    check('R10.8c 同坐标新木屋无 variant', wood.variant == null);
+    wood.occupants = 3;
+    s.save();
+
+    const next = boot();
+    next.savedRaw = s.savedRaw;
+    next.load();
+    const b2 = next.buildings.find(bb => bb.type === 'house' && bb.x === x && bb.z === z);
+    check('R10.8c 存读档后同坐标仍是木屋', b2?.variant == null && b2.type === 'house', b2?.variant);
+    for (const bb of next.buildings) if (['house', 'hall', 'dorm'].includes(bb.type)) bb.occupants = 0;
+    b2.occupants = 3; next.villagers.length = 3;
+    check('R10.8c 木屋按整栋 0.036/s（非石基 0.0216）', approx(next.p2.housingHeat.rate(), 0.036),
+      `rate=${next.p2.housingHeat.rate()}`);
+  }
+}
+
 console.log(`\nR3 housing verification: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

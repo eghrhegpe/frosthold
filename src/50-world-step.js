@@ -16,31 +16,26 @@ function advanceSeason(){
   if(lesson)lessonRollover(lost);
   message(['春天来了，农田开始播种。','夏季到来，庄稼继续生长。','秋季到来，准备收割。',lost?`冬季降临，${lost} 畦未收作物遭霜冻损失。`:'冬季降临，食物消耗增加。'][seasonIndex]);
  }
-// ===== R10-E：按已入住住宅供暖（替代按总人口平摊）=====
-// 口径：每栋已完工住宅按实际入住人数耗柴；空屋不耗。满住 3 人木屋对齐旧口径
-// 0.012 柴/人·秒（90s 冬季 = 1.08/人、3.24/栋）。议事厅/宿舍同为按人头折算。
-// 石基住宅 b.stone=true 时乘 STONE_HOUSE_HEAT_FACTOR（候选 0.6，即约省 40%，未标定）。
-// 无家可归/占用账缺失的村民走人均兜底，避免旧档或超容时漏算；断柴后幸福/健康链路不变。
-const HEAT_PER_OCCUPANT_SEC=0.012;
-const STONE_HOUSE_HEAT_FACTOR=0.6;
+// ===== R10-E：按已入住住宅供暖（建筑自身基础热负荷 + 变体保温系数）=====
+// 口径：已完工且有人入住的住宅按整栋基础热负荷耗柴，空屋不耗；单人住一栋与满住同栋
+// 耗柴相同（家庭合住分摊），过早铺大量单人房会有真实供暖成本。基础热负荷在
+// buildingDefs.heatBase（木屋 0.036/s，90s 冬季=3.24，即旧口径 3 床×0.012），
+// 保温系数在 buildingDefs.insulation；石基变体为 0.6（约省 40%，候选未标定）。
+// 是否启用供暖只看入住状态（occupants>0），热负荷不再与床位数永久绑定。
+// 无家可归/占用账缺失的村民走人均兜底，避免旧档或超容时漏算；断柴后幸福/健康链路不变，
+// 石基住宅也不免疫断柴。
+const HOMELESS_HEAT_PER_PERSON_SEC=0.012;
 const HEAT_RESIDENTIAL_TYPES=new Set(['house','hall','dorm']);
-function residentialHeatFactor(b){
- if(b&&b.type==='house'&&b.stone)return STONE_HOUSE_HEAT_FACTOR;
- return 1;
+// 宿舍定义由 22-family.js 注册（4 名成人床位口径），注册后把整栋热负荷补到 buildingDefs：
+// 0.048/s（4×0.012，90s 冬季约 4.32），保温默认 1。
+if(buildingDefs.dorm&&typeof buildingDefs.dorm.heatBase!=='number'){
+ buildingDefs.dorm.heatBase=0.048;
+ if(typeof buildingDefs.dorm.insulation!=='number')buildingDefs.dorm.insulation=1;
 }
-function residentialHeatBeds(b){
- if(!b)return 0;
- if(b.type==='house')return HOUSE_BEDS;
- if(b.type==='hall')return HALL_BEDS;
- if(b.type==='dorm')return typeof FAMILY_DORM_CAP==='number'?FAMILY_DORM_CAP:4;
- return 0;
-}
-// R10-E 修订：按“建筑实际热损失”计费，而不是按入住人数线性计费。
-// 已入住住宅按整栋床位数（满住热负荷）计燃料，空屋不耗；这样单人住一栋小屋
-// 与三口之家住满同栋木屋耗柴相同，过早铺大量单人房会有真实供暖成本，家庭合住可分摊。
 function buildingHeatRate(b){
  if(!b||b.progress<1||!(b.occupants>0))return 0;
- return residentialHeatBeds(b)*HEAT_PER_OCCUPANT_SEC*residentialHeatFactor(b);
+ const spec=residentialHeatSpec(b);
+ return spec?spec.heatBase*spec.insulation:0;
 }
 function housingHeatRate(){
  let rate=0,housed=0;
@@ -50,23 +45,16 @@ function housingHeatRate(){
    housed+=b.occupants||0;
   }
  }
- rate+=Math.max(0,villagers.length-housed)*HEAT_PER_OCCUPANT_SEC;
+ rate+=Math.max(0,villagers.length-housed)*HOMELESS_HEAT_PER_PERSON_SEC;
  return rate;
 }
 p2.housingHeat={
- perOccupant:HEAT_PER_OCCUPANT_SEC,
- stoneFactor:STONE_HOUSE_HEAT_FACTOR,
+ perOccupant:HOMELESS_HEAT_PER_PERSON_SEC, // 无家可归兜底人均（旧键名保留）
  rate:housingHeatRate,
  building:buildingHeatRate,
- factor:residentialHeatFactor,
+ factor:b=>residentialHeatSpec(b)?.insulation??1,
+ spec:residentialHeatSpec,
 };
-// 旧档/读档恢复：save() 的建筑字段白名单不含 stone，用 resources.stoneHouseKeys 补回。
-p2.afterLoad.push(()=>{
- const keys=new Set((resources&&resources.stoneHouseKeys)||[]);
- for(const b of buildings){
-  if(b.type==='house'&&keys.has(`${b.x},${b.z}`))b.stone=true;
- }
-});
 function stepWorld(dt){
  // The teaching ledger closes after the last 50 ms of the outgoing season.
  // Keep the timing of existing free games, including their saved fractions.

@@ -3,8 +3,35 @@ const first30=/(?:^|[?&])first30(?:=1)?(?:&|$)/.test(location.search||'');
 const saveSlot=first30?'frosthold-first30-v1':'frosthold-three-save';
 const depotCenter={x:1.8,z:1.8};
 const fieldSurface={half:1.42,top:.14};
-const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮加工为口粮。",jobs:1},granary:{label:'粮仓',cost:{wood:20},w:2,d:2,desc:'本仓可储存合计 120 原粮与口粮。搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{},w:1,d:1,desc:'四邻连片；春季整季播种、入秋约 45 秒成熟后抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',cost:{wood:25},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0},
- stoneHouse:{label:'石基住宅',cost:{wood:25,stone:20},w:2,d:2,desc:'人口上限 +3。石基保温，冬季柴耗约降 40%（候选数值，未标定）；无柴时仍会受冻，不免疫断柴。',jobs:0},farm:{walkCost:1.6,label:'农田',cost:{},w:3,d:3,desc:'全田种植，行间可抄近路。先清障再整地，春播秋收',jobs:2},lumber:{label:'伐木场',cost:{wood:15},w:2,d:2,desc:'可采伐成树、补种树桩或轮伐',jobs:2},woodcutter:{label:'劈柴场',cost:{wood:15},w:2,d:2,desc:'把木材劈成木柴，冬季取暖用',jobs:1},gather:{label:'采集小屋',cost:{wood:10},w:2,d:2,desc:'在森林旁采集食物，不受季节影响',jobs:1},watch:{label:'哨塔',cost:{wood:35,stone:10},w:2,d:2,desc:'自动射击靠近聚落的狼群（无需守卫）',jobs:0},hall:{label:'议事厅',cost:{},w:3,d:3,desc:'聚落中心，可手磨原粮。',jobs:1},barn:{label:'仓库',cost:{wood:30,stone:10},w:3,d:3,desc:'3×3 仓库，无需岗位。每座完工后食物上限与中央堆场可用空间 +30。',jobs:0},market:{label:'市集',cost:{wood:25,stone:5},w:3,d:3,desc:'3×3 市集，安排 1 名小贩。在岗时覆盖半径 8 格内居民，使其采集/生产效率 +5%；覆盖人数见总览。',jobs:1},tradingPost:{label:'贸易站',cost:{wood:35,stone:15},w:3,d:3,desc:'3×3 贸易站，安排 1 名商人。商队驻留时可按固定报价批量交换木、石、食物、皮革、衣物与工具；未建成时旅商仍按原规则到访。',jobs:1}};
+const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮加工为口粮。",jobs:1},granary:{label:'粮仓',cost:{wood:20},w:2,d:2,desc:'本仓可储存合计 120 原粮与口粮。搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{},w:1,d:1,desc:'四邻连片；春季整季播种、入秋约 45 秒成熟后抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',cost:{wood:25},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
+ stoneHouse:{label:'石基住宅',cost:{wood:25,stone:20},w:2,d:2,desc:'人口上限 +3。石基保温；无柴时仍会受冻，不免疫断柴。',jobs:0,insulation:0.6},farm:{walkCost:1.6,label:'农田',cost:{},w:3,d:3,desc:'全田种植，行间可抄近路。先清障再整地，春播秋收',jobs:2},lumber:{label:'伐木场',cost:{wood:15},w:2,d:2,desc:'可采伐成树、补种树桩或轮伐',jobs:2},woodcutter:{label:'劈柴场',cost:{wood:15},w:2,d:2,desc:'把木材劈成木柴，冬季取暖用',jobs:1},gather:{label:'采集小屋',cost:{wood:10},w:2,d:2,desc:'在森林旁采集食物，不受季节影响',jobs:1},watch:{label:'哨塔',cost:{wood:35,stone:10},w:2,d:2,desc:'自动射击靠近聚落的狼群（无需守卫）',jobs:0},hall:{label:'议事厅',cost:{},w:3,d:3,desc:'聚落中心，可手磨原粮。',jobs:1,heatBase:0.06,insulation:1},barn:{label:'仓库',cost:{wood:30,stone:10},w:3,d:3,desc:'3×3 仓库，无需岗位。每座完工后食物上限与中央堆场可用空间 +30。',jobs:0},market:{label:'市集',cost:{wood:25,stone:5},w:3,d:3,desc:'3×3 市集，安排 1 名小贩。在岗时覆盖半径 8 格内居民，使其采集/生产效率 +5%；覆盖人数见总览。',jobs:1},tradingPost:{label:'贸易站',cost:{wood:35,stone:15},w:3,d:3,desc:'3×3 贸易站，安排 1 名商人。商队驻留时可按固定报价批量交换木、石、食物、皮革、衣物与工具；未建成时旅商仍按原规则到访。',jobs:1}};
+// R10 住宅热负荷：heatBase 是“有人入住时整栋”的每秒柴耗（90s 冬季口径；木屋 0.036/s = 3.24/冬，
+// 即旧口径 3 床×0.012），insulation 是保温系数。石基与木屋同体量，基础热负荷相同，差异只在
+// insulation=0.6（约省 40%，候选数值未标定）。是否供暖只看入住状态，不再按床位数线性乘算。
+buildingDefs.stoneHouse.heatBase=buildingDefs.house.heatBase;
+buildingDefs.stoneHouse.desc=`人口上限 +3。石基保温，冬季柴耗约降 ${Math.round((1-buildingDefs.stoneHouse.insulation)*100)}%（候选数值，未标定）；无柴时仍会受冻，不免疫断柴。`;
+// 住宅变体：石基住宅 type 仍是 house，变体是建筑自身持久字段 b.variant（兼容旧内存态 b.stone）。
+function houseVariant(b){if(!b)return undefined;return b.variant||(b.stone===true?'stone':undefined)}
+function residentialHeatSpec(b){
+ if(!b)return null;
+ const def=buildingDefs[b.type];
+ if(!def||typeof def.heatBase!=='number')return null;
+ let heatBase=def.heatBase,insulation=typeof def.insulation==='number'?def.insulation:1;
+ if(houseVariant(b)==='stone'){
+  const stone=buildingDefs.stoneHouse;
+  if(stone){
+   if(typeof stone.heatBase==='number')heatBase=stone.heatBase;
+   if(typeof stone.insulation==='number')insulation=stone.insulation;
+  }
+ }
+ return {heatBase,insulation};
+}
+// 由保温系数派生 UI 文案，避免“约降 40%”在定义/探针/面板各写一份。
+function insulationText(b){
+ const spec=residentialHeatSpec(b);
+ if(!spec||spec.insulation>=1)return '';
+ return `冬季柴耗约降 ${Math.round((1-spec.insulation)*100)}%`;
+}
 if(first30){
  buildingDefs.house.desc='提供 3 张床，夏末按名额和余粮入住。';
  buildingDefs.gather.desc='首夏起按活树采集，每季每树 1.5 粮，每屋最多 9 粮。';
@@ -18,7 +45,7 @@ function boxGeo(w,h,d){const k=w+'|'+h+'|'+d;let g=_boxGeoCache.get(k);if(!g){g=
 function coneGeo(r,h){const k=r+'|'+h;let g=_coneGeoCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);g.rotateY(Math.PI/4);_coneGeoCache.set(k,g)}return g}
 function addRoadMesh(t){const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);return m}
 const _plainConeCache=new Map();function plainConeGeo(r,h){const k='p'+r+'|'+h;let g=_plainConeCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);_plainConeCache.set(k,g)}return g}
-function makeBuilding(type,x,z,rot=0,progress=1){const def=buildingDefs[type],g=new THREE.Group(),[ox,oz]=meshOffset(type,rot);g.position.set(x+ox,heightAt(x+ox,z+oz),z+oz);g.rotation.y=rot*Math.PI/2;g.userData={type,x,z,rot,progress,ox,oz};const wood=mats.wood,roof=type==='hall'?mats.roofBlue:mats.roof;function box(w,h,d,mat,px,py,pz){let m=new THREE.Mesh(boxGeo(w,h,d),mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}function roofMesh(w,h,d,mat,px,py,pz){let geo=coneGeo(Math.max(w,d)*.76,h);let m=new THREE.Mesh(geo,mat);m.scale.z=d/w;m.position.set(px,py,pz);m.castShadow=true;m.userData.stage='roof';g.add(m)}
+function makeBuilding(type,x,z,rot=0,progress=1,variant){const def=buildingDefs[type],g=new THREE.Group(),[ox,oz]=meshOffset(type,rot);g.position.set(x+ox,heightAt(x+ox,z+oz),z+oz);g.rotation.y=rot*Math.PI/2;g.userData={type,x,z,rot,progress,ox,oz};const wood=mats.wood,roof=type==='hall'?mats.roofBlue:mats.roof;function box(w,h,d,mat,px,py,pz){let m=new THREE.Mesh(boxGeo(w,h,d),mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}function roofMesh(w,h,d,mat,px,py,pz){let geo=coneGeo(Math.max(w,d)*.76,h);let m=new THREE.Mesh(geo,mat);m.scale.z=d/w;m.position.set(px,py,pz);m.castShadow=true;m.userData.stage='roof';g.add(m)}
 if(p2.meshes[type]){p2.meshes[type](g,{box,roofMesh,wood,roof,mats})}
 else if(type==='farm'||type==='plot')makeBeds(g,box,type==='plot');
 else if(type==='mill'){
@@ -38,6 +65,7 @@ else if(type==='watch'){box(1.25,2,1.25,wood,0,1,0);box(1.65,.18,1.65,mats.wood,
 else if(type==='woodcutter'){box(1.7,.08,1.5,mats.soil,0,.05,0);/* chopping block + axe */box(.42,.34,.42,wood,0,.24,.18);box(.06,.52,.06,wood,.11,.58,.2).rotation.z=-.35;box(.2,.09,.1,mats.stone,.2,.78,.2);/* stacked logs */for(let i=0;i<3;i++)box(.95,.11,.14,wood,-.32,.14+i*.11,-.42);/* split firewood pile */for(let i=0;i<2;i++)box(.5,.1,.12,wood,.45,.13+i*.1,-.36);/* small shed post + roof */box(.14,1.05,.14,wood,-.6,.55,.45);box(.14,1.05,.14,wood,.6,.55,.45);box(1.5,.1,.85,roof,0,1.1,.45)}
 else if(type==='gather'){box(1.7,.08,1.5,mats.soil,0,.05,0);/* thatched lean-to shelter */box(.13,1.05,.13,wood,-.55,.55,.3);box(.13,1.05,.13,wood,.55,.55,.3);box(.13,.6,.13,wood,0,.3,-.55);roofMesh(1.55,.7,1.2,mats.sack,0,1.25,.28);/* drying rack with hanging basket */box(.95,.08,.08,wood,0,1.05,-.62);box(.05,.62,.05,wood,-.45,.55,-.62);box(.05,.62,.05,wood,.45,.55,-.62);box(.22,.2,.18,mats.sack,0,.9,-.62);/* berry bushes */for(let i=0;i<3;i++)box(.3,.26,.3,mats.leaf,-.55+i*.3,.18,-.28);/* gathered berry baskets */box(.32,.22,.32,mats.sack,-.38,.18,.45);box(.32,.22,.32,mats.sack,-.02,.18,.45)}
 else {let w=type==='hall'?2.7:1.75,d=type==='hall'?2.5:1.7,h=type==='hall'?1.55:1.15;box(w,h,d,wood,0,h/2,0);box(w+.15,.16,d+.15,mats.gold,0,h*.72,0);roofMesh(w+ .25,.95,d+.25,roof,0,h+ .4,0);box(.42,.8,.12,mats.dark,0,.4,d/2+.015);for(let side of [-1,1])box(.12,.72,.12,mats.gold,side*(w*.34),.52,d/2+.03);if(type==='house'||type==='hall'){const chimneyW=type==='hall'?.3:.25,chimneyH=type==='hall'?.95:.8;box(chimneyW,chimneyH,chimneyW,mats.stone,-.48,h+(type==='hall'?.62:.5),-.35);}}
+if(variant==='stone'){const plinth=new THREE.Mesh(new THREE.BoxGeometry(1.88,.2,1.88),mats.stone);plinth.position.y=.1;g.add(plinth)}
 // footprint outline / entrance marker (cached EdgesGeometry + shared line material)
 const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE.EdgesGeometry(boxGeo(def.w,.025,def.d));_edgesGeoCache.set(_ek,_eg)}const outline=new THREE.LineSegments(_eg,mats.outline);outline.position.y=.035;g.add(outline);return g}
 function cellAt(x,z){let gx=Math.floor(x+HALF),gz=Math.floor(z+HALF);return grid.find(t=>t.x===gx&&t.z===gz)}
@@ -65,21 +93,14 @@ function buildingShortage(cost){
  return needs.join('，');
 }
 function placeBuilding(type,x,z,rot,free=false,batch=false){let def=buildingDefs[type];
- // R10-E：石基住宅是民居的保温变体（type 仍为 house，b.stone=true），
- // 这样床位/家庭/入住/拆除/存档等所有按 type==='house' 的判定无需分叉。
+ // R10-E：石基住宅是民居的保温变体（type 仍为 house，b.variant='stone'），
+ // 这样床位/家庭/入住/拆除等所有按 type==='house' 的判定无需分叉；变体随建筑自身存档。
  const stoneVariant=type==='stoneHouse';
  const buildType=stoneVariant?'house':type;
  if(!canPlace(type,x,z,rot)){message('这里无法建造：'+placeBlockReason(type,x,z,rot)+'。');return false}
  // 学校放置拦截统一走 people 开关。
  if(type==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())){message('学校是实验功能，当前默认关闭；可在控制台执行 p2.peopleEnable() 开启。');return false}
- const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}const cells=footprintCells(type,x,z,rot);const cellIds=new Set(cells.map(t=>t.z*SIZE+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=cells.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*SIZE+t.x,t,progress:0}))];const requiredWood=def.cost.wood||0;let b={id:Date.now()+Math.random(),type:buildType,x,z,rot,progress:0,occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,stone:stoneVariant||undefined,stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);
- if(stoneVariant){
-  // 石基外观：屋脚一圈石砌台基（不改变民居几何体与碰撞）。
-  const plinth=new THREE.Mesh(new THREE.BoxGeometry(1.88,.2,1.88),mats.stone);plinth.position.y=.1;b.mesh.add(plinth);
-  // 存档白名单不含 b.stone，改用整体保存的 resources 数组记录石基住宅坐标。
-  resources.stoneHouseKeys=resources.stoneHouseKeys||[];
-  const stoneKey=`${x},${z}`;if(!resources.stoneHouseKeys.includes(stoneKey))resources.stoneHouseKeys.push(stoneKey);
- }
+ const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}const cells=footprintCells(type,x,z,rot);const cellIds=new Set(cells.map(t=>t.z*SIZE+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=cells.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*SIZE+t.x,t,progress:0}))];const requiredWood=def.cost.wood||0;let b={id:Date.now()+Math.random(),type:buildType,x,z,rot,progress:0,occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,variant:stoneVariant?'stone':undefined,stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0,stoneVariant?'stone':undefined),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);
  cells.forEach(t=>t.build=b);if(batch)return true;clearDropFootprint();message(`${def.label}施工场已划定。劳动力将先清理占地内的树木和岩石，再配送材料并逐步建造。`);refreshHUD();return true}
 function clearRegrowth(cellIds){
 for(const id of stumps)if(cellIds.has(treePositions[id].cell))stumps.delete(id);
