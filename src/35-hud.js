@@ -66,7 +66,7 @@ function buildingDetails(b){
  }
  case 'mill':{
   const waiting=fieldLots(b).filter(l=>l.kind==='food'&&!l.worker).length;
-  return [waiting>=2?'等待搬运':b.millGrain>0?'':'等待原粮',`待磨原粮 ${n(b.millGrain)} / 12 · 口粮待取 ${waiting} 批\n全村仓储原粮 ${n(totalGrain())}`];
+  return [waiting>=GRAIN_PROCESS.waterOutputWait?'等待搬运':b.millGrain>0?'':'等待原粮',`待磨原粮 ${n(b.millGrain)} / ${GRAIN_PROCESS.waterInputBuffer} · 口粮待取 ${waiting} 批\n全村仓储原粮 ${n(totalGrain())}`];
  }
  case 'lumber':{
   const mode=b.forestMode||0;

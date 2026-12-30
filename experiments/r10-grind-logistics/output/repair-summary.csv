@@ -1,0 +1,8 @@
+tag,factors,foodDropped,foodDelivered,batches,rawReceived,supplyTrips,avgSourceDistance,processWallSec,rawSupplyWallSec,outputHaulWallSec,walkWallSec,endRawStore,endMillGrain,endIncoming,foodWaitLots,foodReservedLots,rawConservationUnaccounted
+baseline,r10Grind,54,54,9,60,11,5.70,45.4,122.1,7.7,4.7,174,6,6,0,0,0
+buffer,r10Grind|g2Buffer,132,126,22,132,26,5.70,111.1,68.9,0,0,84,0,24,0,1,0
+stay,r10Grind|g2Stay,54,54,9,60,11,5.70,45.4,122.1,7.7,4.7,174,6,6,0,0,0
+self,r10Grind|g2SelfOutput,54,54,9,60,11,5.70,45.4,122.1,7.7,4.7,174,6,6,0,0,0
+bufferstay,r10Grind|g2Buffer|g2Stay,132,126,22,132,26,5.70,111.1,68.9,0,0,84,0,24,0,1,0
+bufferself,r10Grind|g2Buffer|g2SelfOutput,108,108,18,114,22,5.70,94.5,85.4,0,0,108,6,18,0,0,0
+combo,r10Grind|g2Buffer|g2Stay|g2SelfOutput,108,108,18,114,22,5.70,94.5,85.4,0,0,108,6,18,0,0,0

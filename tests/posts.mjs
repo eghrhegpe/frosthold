@@ -62,16 +62,32 @@ export function postChecks(boot,firstSpot,check){
  {
   const s=boot(12345);
   for(const b of s.buildings)b.active=b.type==='plot';
+  // R10-B 动态用工：无工具 η≈.65 时，9 畦春窗（90s）需求为 ceil(54/(90*.65*.75))=2；
+  // 再把地块组钉成手动 2 岗，避免季节/积温刷新改变本用例的双人前提。
+  s.resources.tools=0;
   s.toggleReserve();
+  const head=s.buildings.find(b=>b.type==='plot');
+  s.adjustStaff(head,1);
   s.stepWorld(.05);
-  const [a,b]=s.villagers.filter(v=>v.job?.type==='plot'),first=a.job;
+  let farmers=s.villagers.filter(v=>v.job?.type==='plot');
+  if(farmers.length<2){ // 兜底：若首拍尚未派工，再给一个 tick 让动态岗位认领
+   s.stepWorld(.05);
+   farmers=s.villagers.filter(v=>v.job?.type==='plot');
+  }
+  const [a,b]=farmers;
+  check('Dynamic farm crew reserves two distinct beds in the shared group',
+   !!a&&!!b&&a.job!==b.job&&a.job.region===b.job.region&&a.bed===0&&b.bed===0,
+   {n:farmers.length,cap:head.staffLimit,region:head.region?.length});
+  const first=a.job;
   s.rerouteTrip(a);
   check('Rerouting retains ready plot',a.job===first&&a.bed===0);
   first.fallow=true;
   s.rerouteTrip(a);
   check('Invalid bed switches within group without stealing',a.job?.region===first.region&&a.job!==first&&a.job!==b.job&&!first.workers.includes(a));
-  const blocked=a.job,obstacle=s.villagers.find(v=>!v.job);
-  Object.assign(obstacle,{state:'building',x:blocked.x-.5,z:blocked.z-.5});
+  const blocked=a.job;
+  // 用“该畦已在作业/不可播”的确定性占用模拟挡路（旧实现用村民站到工位上），
+  // 等价于 availableFieldBed 不再把这一畦当作可派床；不得抢 b 已占的床。
+  blocked.sown??=[];blocked.sown[0]={id:'barley',start:s.gameTime,heat:1};
   s.rerouteTrip(a);
   check('Blocked plot redirects to another free bed',a.job?.region===first.region&&a.job!==blocked&&a.job!==b.job&&!blocked.workers.includes(a));
   const plot=b.job;

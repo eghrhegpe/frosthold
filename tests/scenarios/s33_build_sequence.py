@@ -136,7 +136,7 @@ def scenario(pw, url):
     print("  start hidden:", sorted(hidden), "category keys:", cats["all"])
     check("S33.1 fresh settlement hides late buildings in the buildbar and across all build categories only the 6 stage-1 building "
           "icons are reachable (house/plot/lumber/woodcutter/gather/stonePit) plus the 建造阶段 tile",
-          hidden == {'granary', 'mill', 'watch', 'mine', 'blacksmith', 'hunter', 'tailor', 'barn', 'market', 'tradingPost'}
+          hidden == {'granary', 'mill', 'watch', 'mine', 'blacksmith', 'hunter', 'tailor', 'stoneHouse', 'barn', 'market', 'tradingPost'}
           and _build_keys(cats) == STAGE1 and cats["hasStage"], {"hidden": sorted(hidden), "keys": cats["all"]})
 
     hud1 = page.evaluate(HUD_JS)
@@ -219,7 +219,7 @@ def scenario(pw, url):
     check("S33.3 after a completed house + gather hut the stage advances to 2: build categories add granary/mill/watch icons, the "
           "status bar announces the unlock, the popover reads 2/4 with goal 0/1 and next stage 分工; mine/tailor stay locked",
           prog["built"] == 2 and prog["stage"] == 1
-          and hidden2 == {'mine', 'blacksmith', 'hunter', 'tailor', 'barn', 'market', 'tradingPost'}
+          and hidden2 == {'mine', 'blacksmith', 'hunter', 'tailor', 'stoneHouse', 'barn', 'market', 'tradingPost'}
           and "进入阶段 2「加工与防御」" in prog["unlockMsg"] and "粮仓、水磨、哨塔" in prog["unlockMsg"]
           and _build_keys(cats2) == STAGE2 and cats2["hasStage"]
           and pop2["title"] == "建造阶段 · 2/4" and pop2["stage"] == "阶段 2/4 · 加工与防御"
@@ -273,7 +273,7 @@ def scenario(pw, url):
       const F = window.__frost;
       F.save();
       const raw = localStorage.getItem('frosthold-three-save') || '';
-      return {hasSeq: /buildSeq|buildStage|buildSeqSeenStage/.test(raw), len: raw.length};
+      return {hasSeq: /buildSeq|buildStageSeen|buildSeqSeen/.test(raw), len: raw.length};
     }""")
     page.reload(wait_until="load")
     page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
@@ -289,7 +289,7 @@ def scenario(pw, url):
     }""")
     hud_r = page.evaluate(HUD_JS)
     print("  reload:", reloaded, "keys:", _build_keys(cats_r), "hud:", {k: hud_r.get(k) for k in ("hidden", "title", "prog", "btnMode")})
-    check("S33.5 reload keeps stage 2 derived from completed buildings (no build-sequence fields written to the save); the build "
+    check("S33.5 reload keeps stage 2 derived from completed buildings (save has no transient build-sequence fields beyond buildStage); the build "
           "categories and popover show stage 2 again",
           saved["hasSeq"] is False and reloaded["built"] == 2 and reloaded["index"] == 1 and reloaded["id"] == "process"
           and _build_keys(cats_r) == STAGE2 and pop_r.get("title") == "建造阶段 · 2/4"

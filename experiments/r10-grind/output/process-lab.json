@@ -1,0 +1,332 @@
+[
+  {
+    "id": "hand1",
+    "mill": 0,
+    "workers": 1,
+    "force": 1,
+    "granaries": 10,
+    "grainAdded": 240,
+    "start": {
+      "food": 86,
+      "raw": 240,
+      "deliveries": {
+        "food": 0,
+        "wood": 0,
+        "stone": 0,
+        "firewood": 0,
+        "ore": 0,
+        "tools": 0,
+        "leather": 0,
+        "clothes": 0
+      }
+    },
+    "end": {
+      "food": 67.11999999999901,
+      "rawStore": 218,
+      "millGrain": 0,
+      "rawLoose": 0,
+      "foodLoose": 2,
+      "hallCrew": 1,
+      "millCrew": 0
+    },
+    "hallDropped": 22,
+    "millDropped": 0,
+    "foodDelivered": 20,
+    "hallWorkSeconds": 135.8,
+    "millWorkSeconds": 0,
+    "haulSeconds": 91.8,
+    "personSeconds": 2160,
+    "hallWorkPct": 6.29,
+    "millWorkPct": 0,
+    "haulPct": 4.25,
+    "queueAvg": {
+      "rawWaiting": 0,
+      "foodWaiting": 0.02,
+      "millIncoming": 0,
+      "waitingLots": 0.01
+    },
+    "grindState": {
+      "nextAt": -99,
+      "target": 0,
+      "forced": 1,
+      "batches": 11,
+      "foodDropped": 22,
+      "lastReason": "disabled"
+    }
+  },
+  {
+    "id": "hand3",
+    "mill": 0,
+    "workers": 3,
+    "force": 3,
+    "granaries": 10,
+    "grainAdded": 240,
+    "start": {
+      "food": 86,
+      "raw": 240,
+      "deliveries": {
+        "food": 0,
+        "wood": 0,
+        "stone": 0,
+        "firewood": 0,
+        "ore": 0,
+        "tools": 0,
+        "leather": 0,
+        "clothes": 0
+      }
+    },
+    "end": {
+      "food": 113.1199999999883,
+      "rawStore": 170,
+      "millGrain": 0,
+      "rawLoose": 0,
+      "foodLoose": 4,
+      "hallCrew": 3,
+      "millCrew": 0
+    },
+    "hallDropped": 70,
+    "millDropped": 0,
+    "foodDelivered": 66,
+    "hallWorkSeconds": 426.8,
+    "millWorkSeconds": 0,
+    "haulSeconds": 163.8,
+    "personSeconds": 2160,
+    "hallWorkPct": 19.76,
+    "millWorkPct": 0,
+    "haulPct": 7.58,
+    "queueAvg": {
+      "rawWaiting": 0,
+      "foodWaiting": 0.02,
+      "millIncoming": 0,
+      "waitingLots": 0.01
+    },
+    "grindState": {
+      "nextAt": -99,
+      "target": 0,
+      "forced": 3,
+      "batches": 35,
+      "foodDropped": 70,
+      "lastReason": "disabled"
+    }
+  },
+  {
+    "id": "hand5",
+    "mill": 0,
+    "workers": 5,
+    "force": 5,
+    "granaries": 10,
+    "grainAdded": 240,
+    "start": {
+      "food": 86,
+      "raw": 240,
+      "deliveries": {
+        "food": 0,
+        "wood": 0,
+        "stone": 0,
+        "firewood": 0,
+        "ore": 0,
+        "tools": 0,
+        "leather": 0,
+        "clothes": 0
+      }
+    },
+    "end": {
+      "food": 155.1199999999883,
+      "rawStore": 128,
+      "millGrain": 0,
+      "rawLoose": 0,
+      "foodLoose": 4,
+      "hallCrew": 5,
+      "millCrew": 0
+    },
+    "hallDropped": 112,
+    "millDropped": 0,
+    "foodDelivered": 108,
+    "hallWorkSeconds": 683.4,
+    "millWorkSeconds": 0,
+    "haulSeconds": 237.9,
+    "personSeconds": 2160,
+    "hallWorkPct": 31.64,
+    "millWorkPct": 0,
+    "haulPct": 11.01,
+    "queueAvg": {
+      "rawWaiting": 0,
+      "foodWaiting": 0.04,
+      "millIncoming": 0,
+      "waitingLots": 0.02
+    },
+    "grindState": {
+      "nextAt": -99,
+      "target": 0,
+      "forced": 5,
+      "batches": 56,
+      "foodDropped": 112,
+      "lastReason": "disabled"
+    }
+  },
+  {
+    "id": "hand3-auto",
+    "mill": 0,
+    "workers": 3,
+    "force": null,
+    "granaries": 10,
+    "grainAdded": 240,
+    "start": {
+      "food": 86,
+      "raw": 240,
+      "deliveries": {
+        "food": 0,
+        "wood": 0,
+        "stone": 0,
+        "firewood": 0,
+        "ore": 0,
+        "tools": 0,
+        "leather": 0,
+        "clothes": 0
+      }
+    },
+    "end": {
+      "food": 113.1199999999883,
+      "rawStore": 170,
+      "millGrain": 0,
+      "rawLoose": 0,
+      "foodLoose": 4,
+      "hallCrew": 3,
+      "millCrew": 0
+    },
+    "hallDropped": 70,
+    "millDropped": 0,
+    "foodDelivered": 66,
+    "hallWorkSeconds": 426.8,
+    "millWorkSeconds": 0,
+    "haulSeconds": 163.8,
+    "personSeconds": 2160,
+    "hallWorkPct": 19.76,
+    "millWorkPct": 0,
+    "haulPct": 7.58,
+    "queueAvg": {
+      "rawWaiting": 0,
+      "foodWaiting": 0.02,
+      "millIncoming": 0,
+      "waitingLots": 0.01
+    },
+    "grindState": {
+      "nextAt": 181.05000000000578,
+      "target": 3,
+      "forced": null,
+      "batches": 35,
+      "foodDropped": 70,
+      "lastReason": "raw-backlog"
+    }
+  },
+  {
+    "id": "water1",
+    "mill": 1,
+    "workers": 1,
+    "force": 0,
+    "granaries": 10,
+    "grainAdded": 240,
+    "start": {
+      "food": 86,
+      "raw": 240,
+      "deliveries": {
+        "food": 0,
+        "wood": 0,
+        "stone": 0,
+        "firewood": 0,
+        "ore": 0,
+        "tools": 0,
+        "leather": 0,
+        "clothes": 0
+      }
+    },
+    "end": {
+      "food": 101.11999999998909,
+      "rawStore": 174,
+      "millGrain": 6,
+      "rawLoose": 6,
+      "foodLoose": 0,
+      "hallCrew": 0,
+      "millCrew": 1
+    },
+    "hallDropped": 0,
+    "millDropped": 54,
+    "foodDelivered": 54,
+    "hallWorkSeconds": 0,
+    "millWorkSeconds": 45.4,
+    "haulSeconds": 338.9,
+    "personSeconds": 2160,
+    "hallWorkPct": 0,
+    "millWorkPct": 2.1,
+    "haulPct": 15.69,
+    "queueAvg": {
+      "rawWaiting": 0,
+      "foodWaiting": 0.07,
+      "millIncoming": 7.73,
+      "waitingLots": 0.01
+    },
+    "grindState": {
+      "nextAt": -99,
+      "target": 0,
+      "forced": 0,
+      "batches": 0,
+      "foodDropped": 0,
+      "lastReason": "disabled"
+    }
+  },
+  {
+    "id": "water+hand3",
+    "mill": 1,
+    "workers": 3,
+    "force": 3,
+    "granaries": 10,
+    "grainAdded": 240,
+    "start": {
+      "food": 86,
+      "raw": 240,
+      "deliveries": {
+        "food": 0,
+        "wood": 0,
+        "stone": 0,
+        "firewood": 0,
+        "ore": 0,
+        "tools": 0,
+        "leather": 0,
+        "clothes": 0
+      }
+    },
+    "end": {
+      "food": 185.11999999998974,
+      "rawStore": 88,
+      "millGrain": 0,
+      "rawLoose": 12,
+      "foodLoose": 2,
+      "hallCrew": 3,
+      "millCrew": 0
+    },
+    "hallDropped": 62,
+    "millDropped": 78,
+    "foodDelivered": 138,
+    "hallWorkSeconds": 386.4,
+    "millWorkSeconds": 65.6,
+    "haulSeconds": 537.1,
+    "personSeconds": 2160,
+    "hallWorkPct": 17.89,
+    "millWorkPct": 3.04,
+    "haulPct": 24.87,
+    "queueAvg": {
+      "rawWaiting": 0,
+      "foodWaiting": 0.13,
+      "millIncoming": 7.47,
+      "waitingLots": 0.02
+    },
+    "grindState": {
+      "nextAt": -99,
+      "target": 0,
+      "forced": 3,
+      "batches": 31,
+      "foodDropped": 62,
+      "lastReason": "disabled"
+    }
+  }
+]

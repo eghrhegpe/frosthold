@@ -16,6 +16,45 @@ function advanceSeason(){
   if(lesson)lessonRollover(lost);
   message(['春天来了，农田开始播种。','夏季到来，庄稼继续生长。','秋季到来，准备收割。',lost?`冬季降临，${lost} 畦未收作物遭霜冻损失。`:'冬季降临，食物消耗增加。'][seasonIndex]);
  }
+// ===== R10-E：按已入住住宅供暖（建筑自身基础热负荷 + 变体保温系数）=====
+// 口径：已完工且有人入住的住宅按整栋基础热负荷耗柴，空屋不耗；单人住一栋与满住同栋
+// 耗柴相同（家庭合住分摊），过早铺大量单人房会有真实供暖成本。基础热负荷在
+// buildingDefs.heatBase（木屋 0.036/s，90s 冬季=3.24，即旧口径 3 床×0.012），
+// 保温系数在 buildingDefs.insulation；石基变体为 0.6（约省 40%，候选未标定）。
+// 是否启用供暖只看入住状态（occupants>0），热负荷不再与床位数永久绑定。
+// 无家可归/占用账缺失的村民走人均兜底，避免旧档或超容时漏算；断柴后幸福/健康链路不变，
+// 石基住宅也不免疫断柴。
+const HOMELESS_HEAT_PER_PERSON_SEC=0.012;
+const HEAT_RESIDENTIAL_TYPES=new Set(['house','hall','dorm']);
+// 宿舍定义由 22-family.js 注册（4 名成人床位口径），注册后把整栋热负荷补到 buildingDefs：
+// 0.048/s（4×0.012，90s 冬季约 4.32），保温默认 1。
+if(buildingDefs.dorm&&typeof buildingDefs.dorm.heatBase!=='number'){
+ buildingDefs.dorm.heatBase=0.048;
+ if(typeof buildingDefs.dorm.insulation!=='number')buildingDefs.dorm.insulation=1;
+}
+function buildingHeatRate(b){
+ if(!b||b.progress<1||!(b.occupants>0))return 0;
+ const spec=residentialHeatSpec(b);
+ return spec?spec.heatBase*spec.insulation:0;
+}
+function housingHeatRate(){
+ let rate=0,housed=0;
+ for(const b of buildings){
+  if(HEAT_RESIDENTIAL_TYPES.has(b.type)){
+   rate+=buildingHeatRate(b);
+   housed+=b.occupants||0;
+  }
+ }
+ rate+=Math.max(0,villagers.length-housed)*HOMELESS_HEAT_PER_PERSON_SEC;
+ return rate;
+}
+p2.housingHeat={
+ perOccupant:HOMELESS_HEAT_PER_PERSON_SEC, // 无家可归兜底人均（旧键名保留）
+ rate:housingHeatRate,
+ building:buildingHeatRate,
+ factor:b=>residentialHeatSpec(b)?.insulation??1,
+ spec:residentialHeatSpec,
+};
 function stepWorld(dt){
  // The teaching ledger closes after the last 50 ms of the outgoing season.
  // Keep the timing of existing free games, including their saved fractions.
@@ -38,15 +77,16 @@ function stepWorld(dt){
  }
  gameTime+=dt;
  const winter=seasonIndex===3;
- p2.food.consume(villagers.length*dt*(winter?.035:.018),'daily'); // reason 标签只供 17-causal-ledger 记账，不参与数值
+ p2.food.consume(villagers.length*dt*(winter?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther),'daily'); // reason 标签只供 17-causal-ledger 记账，不参与数值
  // Round3 F：成衣覆盖率只在 clothes>0 时接入冬季柴耗（k 未标定，见 18-tailor.js）；
  // clothes=0（默认/未建裁缝铺）走下方原始表达式，逐位不变。
  if(winter){
+  // R10-E：按已入住住宅（含议事厅/宿舍）+ 无家可归兜底计算；衣物系数仍在最外层叠加。
+  let heatRate=housingHeatRate();
   if(resources.clothes>0&&typeof p2.clothesFuelMult==='function'){
-   resources.firewood=Math.max(0,resources.firewood-villagers.length*dt*.012*p2.clothesFuelMult());
-  }else{
-   resources.firewood=Math.max(0,resources.firewood-villagers.length*dt*.012);
+   heatRate*=p2.clothesFuelMult();
   }
+  resources.firewood=Math.max(0,resources.firewood-heatRate*dt);
  }
  if(lesson)lessonTick(dt,winter);
  p2.wellbeingStep(dt);

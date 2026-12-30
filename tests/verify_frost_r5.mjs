@@ -110,7 +110,7 @@ function ripePlot(sim, idx = 0) {
 }
 function harvestOne(sim, b) {
   const v = sim.villagers[0];
-  v.job = b; v.bed = 0; v.state = 'working'; v.wait = 2;
+  v.job = b; v.bed = 0; v.state = 'working'; v.wait = 20;
   v.x = b.x; v.z = b.z; v.path = [];
   sim.stepWorld(0.05);
   return sim.groundLots.find(l => l.kind === 'rawGrain' && Math.abs(l.fx - b.x) < 0.01 && Math.abs(l.fz - b.z) < 0.01);
