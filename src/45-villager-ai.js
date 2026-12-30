@@ -121,28 +121,40 @@ function productionQueue(v,skip=null,region=null){
  const jobs=[],counts=new Map(),roles=new Map();
  for(const w of villagers)if(w!==v&&onProduction(w)){
   const key=roleOf(w.job);
+  const group=w.job.region;
+  if(group)counts.set(group,(counts.get(group)||0)+1);
   roles.set(key,(roles.get(key)||0)+1);
  }
 
  // 劳动资格：peopleCanWork 把年龄/教育分开判定（关闭时恒 true；毕业未成年人可上岗）。
  if(typeof p2!=='undefined'&&typeof p2.peopleCanWork==='function'&&!p2.peopleCanWork(v))return [];
- for(const w of villagers)if(w!==v&&w.job?.region)counts.set(w.job.region,(counts.get(w.job.region)||0)+1);
- for(const b of region??buildings){if(skip?.has(b)||b.removed||b.progress<1||b.active===false)continue;if(p2.isJobType(b.type)){
- const key=roleOf(b);
- if(key==='lumber'&&workOptions.posts&&!lesson){
-  if((v.post&&v.post!==b)||v.farmPost)continue;
-  if(!v.post&&(primaryCrew(b).length>=jobLimit(b)||primaryCrew(key).length>=(roleCaps[key]??Infinity)))continue;
- }
- if((roles.get(key)||0)>=(roleCaps[key]??Infinity))continue;
- if(isField(b)){
-  if(resources.autoFarm&&(!v.farmPost||!fieldGroup(b).includes(v.farmPost)))continue;
-  if(availableFieldBed(b,v)==null)continue;
- }
- const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;if(assigned<jobLimit(b)){
+ for(const b of region??buildings){
+  if(skip?.has(b)||b.removed||b.progress<1||b.active===false||!p2.isJobType(b.type))continue;
+  const key=roleOf(b);
+  if(key==='lumber'&&workOptions.posts&&!lesson){
+   if((v.post&&v.post!==b)||v.farmPost)continue;
+   if(!v.post&&(primaryCrew(b).length>=jobLimit(b)||primaryCrew(key).length>=(roleCaps[key]??Infinity)))continue;
+  }
+  if((roles.get(key)||0)>=(roleCaps[key]??Infinity))continue;
+  let bed;
+  if(isField(b)){
+   if(resources.autoFarm&&(b.region||b)!==(v.farmPost?.region||v.farmPost))continue;
+   bed=availableFieldBed(b,v);
+   if(bed==null)continue;
+  }
+  const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;
+  if(assigned>=(jobLimit(b)??0))continue;
   if(lesson&&!lessonJobOpen(b,v))continue;
   if(b.type==='lumber'&&!forestWork(b))continue;
-  if(b.type==='gather'&&(lesson?!gatherForestOk(b):!regularForageLeft(b)))continue;const rule=p2.jobs[b.type];if(rule&&rule.canAssign&&!rule.canAssign(b,v))continue;jobs.push(b)}}}jobs.sort((a,b)=>jobPriority(b)-jobPriority(a)||Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));return jobs}
-function nearestJob(v,skip=null,region=null){return productionQueue(v,skip,region)[0]||null}
+  if(b.type==='gather'&&(lesson?!gatherForestOk(b):!regularForageLeft(b)))continue;
+  const rule=p2.jobs[b.type];
+  if(rule?.canAssign&&!rule.canAssign(b,v))continue;
+  const offset=b.type==='plot' ? .5 : 0;
+  jobs.push({job:b,bed,rank:jobPriority(b),d:Math.hypot(b.x-offset-v.x,b.z-offset-v.z)});
+ }
+ return jobs.sort((a,b)=>b.rank-a.rank||a.d-b.d);
+}
+function nearestJob(v,skip,region){return productionQueue(v,skip,region)[0]?.job||null}
 // Yield to traffic before the worker reaches us. Stay in the current tile
 // so the next path segment remains valid even beside water or a building.
 function yieldToTraffic(v,dt){
@@ -298,12 +310,16 @@ function trimProduction(crew,limit){
  staff.sort((a,b)=>jobPriority(b.job)-jobPriority(a.job)||retainWorker(a,b));
  for(const v of staff.slice(limit))interruptTask(v,'staff');
 }
-function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(lesson)v.forage=null;leaveLot(v);v.bed=null;if(v.job&&v.job.workers)v.job.workers=v.job.workers.filter(w=>w!==v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
+function leaveStation(v){
+ v.bed=null;
+ if(v.job?.workers)v.job.workers=v.job.workers.filter(w=>w!==v);
+}
+function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(lesson)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 // Walkable cells around a rock tile, resolved through the shared multi-goal Dijkstra.
 function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF),gz=Math.floor(q.t.wz+HALF),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
 function assignProduction(v,region=null,recall=false,tried=null){
  const jobs=productionQueue(v,tried,region);
- for(const job of jobs){
+ for(const {job,bed} of jobs){
   tried?.add(job);
   const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v);
   if(recall&&(!ap?.path?.length||!interruptTask(v,'harvest')))continue;
@@ -312,7 +328,7 @@ function assignProduction(v,region=null,recall=false,tried=null){
    if(job.type==='lumber'&&workOptions.posts&&!lesson)v.post=job;
    if(lesson&&(job.type==='gather'||job.type==='hunter'))v.forage=forageTicket(job,v,(job.type==='hunter'?2.5:3)*p2.yieldMult(v,job));
    if(isField(job)){
-    v.bed=availableFieldBed(job,v);
+    v.bed=bed;
     if(v.farmPost)v.farmPost=job;
    }
    return true;
@@ -322,8 +338,7 @@ function assignProduction(v,region=null,recall=false,tried=null){
  return false;
 }
 function continueFieldWork(v,b){
- b.workers=b.workers.filter(w=>w!==v);
- v.bed=null;
+ leaveStation(v);
  return assignProduction(v,fieldGroup(b));
 }
 const WOOD_LOAD=5;

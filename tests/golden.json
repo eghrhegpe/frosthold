@@ -1,7 +1,7 @@
 {
  "t": 1080,
  "season": 3,
- "food": 1.55,
+ "food": 1.78,
  "wood": 9,
  "stone": 23,
  "pop": 8,
@@ -23,7 +23,7 @@
   "watch:1"
  ],
  "deliveries": {
-  "food": 118,
+  "food": 120,
   "wood": 90,
   "stone": 5
  },

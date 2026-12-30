@@ -3,6 +3,7 @@
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
+//   node tests/core.mjs --fields
 //   node tests/core.mjs --economy [--growth-only]
 //
 // How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
@@ -356,11 +357,49 @@ function firstSpot(sim, type, rot = 0) {
   return null;
 }
 
-let postSims=0;
-postChecks(seed=>{postSims++;return boot(seed)},firstSpot,check);
+let simCount=0;
+function fieldDispatch(harvest,trim){
+ simCount++;
+ const s=boot(),plots=s.buildings.filter(b=>b.type==='plot');
+ for(const b of s.buildings)if(b.type!=='plot')b.active=false;
+ s.workOptions.haul=false;
+ if(harvest){
+  s.seasonIndex=1;
+  for(const b of plots)b.sown=[{start:-100,duration:12}];
+ }
+ s.toggleReserve();
+ const routes=new Map();
+ let distance=0,freed,steps=0,duplicate=false;
+ for(;steps<1200;){
+  const before=s.villagers.map(v=>[v.x,v.z]);
+  s.stepWorld(.05);steps++;
+  for(const [i,v] of s.villagers.entries()){
+   if(!plots.includes(v.job))continue;
+   distance+=Math.hypot(v.x-before[i][0],v.z-before[i][1]);
+   if(!routes.has(v))routes.set(v,[]);
+   const route=routes.get(v);
+   if(route.at(-1)!==v.job)route.push(v.job);
+  }
+  if(plots.some(b=>b.workers.length>1||b.workers.some(v=>v.job!==b||v.bed!==0)))duplicate=true;
+  if(trim&&!freed&&routes.size===2){
+   s.adjustStaff(plots[0],-1);
+   freed=plots.find(b=>!b.workers.length&&[...routes.values()].some(r=>r.includes(b)));
+  }
+  if(plots.every(b=>!!b.sown?.[0]!==harvest))break;
+ }
+ const split=[...routes.values()].map(r=>r.length);
+ const takeover=!trim||freed&&[...routes.values()].every(r=>r.includes(freed));
+ const stats={harvest,trim,steps,distance:+distance.toFixed(2),split};
+
+ check('Shared plots reserve distinct beds and finish '+(harvest?'harvest':'sowing')+(trim?' after downsizing':''),
+  steps<=(trim?500:320)&&distance<=(trim?14:21)&&!duplicate&&routes.size===2&&takeover&&split[0]+split[1]===9+Number(trim),stats);
+}
+for(const harvest of [false,true])for(const trim of [false,true])fieldDispatch(harvest,trim);
+if(args.includes('--fields'))process.exit(results.some(r=>!r.ok)?1:0);
+
+postChecks(seed=>{simCount++;return boot(seed)},firstSpot,check);
 if(args.includes('--posts')){replay(boot,firstSpot);process.exit(results.some(r=>!r.ok)?1:0)}
 const t0 = performance.now();
-let simCount = postSims;
 const sim0 = boot(); simCount++;
 {
  const items=sim0.quickItems('land');
