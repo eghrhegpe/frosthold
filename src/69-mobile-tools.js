@@ -1,6 +1,7 @@
 // All icons share a 24-unit grid. Only known keys are interpolated into SVG.
 const hudPaths={
  map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15',
+ overview:'M2 21h20M4 21v-7l4-4 4 4v7m0-7 4-4 4 4v7M9 11V7l3-4 3 4v4m-3-3v1m4 12v-4h2v4',
  build:'M10 10 3 17a2 2 0 0 0 3 3l7-7M6 7l5-5 4 1 7 7-4 4-7-7z',
  economy:'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
  people:'M5 8a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 20a6.5 6 0 0 1 13 0M16 5a3 3 0 0 1 0 6m1 3a6 6 0 0 1 5 6',
@@ -77,11 +78,11 @@ function overviewItems(){
  ];
 }
 const buildGroups=[
- ['village','🏘️','聚落',['house','granary','watch']],
- ['forest','🌲','林业',['lumber','gather','hunter','woodcutter']],
- ['fields','🌾','农业',['plot','mill']],
- ['industry','⚒️','矿业',['mine','blacksmith','stonePit','tailor']],
- ['land','🛤️','基建',['road','quarry']]
+ ['village','house','聚落',['house','granary','watch']],
+ ['forest','wood','林业',['lumber','gather','hunter','woodcutter']],
+ ['fields','food','农业',['plot','mill']],
+ ['industry','build','工业',['mine','blacksmith','stonePit','tailor']],
+ ['land','road','基建',['road','quarry']]
 ];
 const buildPrefsKey='frosthold.buildMenu.v1';
 let buildPrefs={};
@@ -94,7 +95,7 @@ function rememberBuild(key){
 }
 function buildTabs(){
  return '<div class="buildTabs">'+buildGroups.map(([id,icon,label])=>
-  `<button data-category="${id}" title="${label}" aria-label="${label}" aria-pressed="${id===buildGroup[0]}">${icon}</button>`).join('')+'</div>';
+   `<button data-category="${id}" title="${label}" aria-label="${label}" aria-pressed="${id===buildGroup[0]}">${hudIcon(icon)}${label}</button>`).join('')+'</div>';
 }
 function setting(key,icon,label,detail){
  const on=workOptions[key];
@@ -109,25 +110,18 @@ function buildItems(){
  }
  const sites=buildings.flatMap((b,index)=>groupHead(b)&&(b.progress<1||p2.isProductive(b.type))?[{b,index}]:[]);
  return [
-  ...(buildSeqActive()&&!buildSeqUnlockedAll?[{
-   key:'stage',icon:'📜',label:'建造阶段',value:(buildSeqState().index+1)+'/'+BUILD_STAGES.length,
-   detail:buildSeqStageHint,actions:buildSeqBannerHtml
-  }]:[]),
-  ...groupKeys.map(key=>{
-   if(key==='road'||key==='quarry')return quickItems('land').find(i=>i.key===key);
+   ...groupKeys.map(key=>{
+    if(key==='road'||key==='quarry')return {...quickItems('land').find(i=>i.key===key),icon:hudIcon(key)};
    const [,label,cost,description]=rows.find(row=>row[0]===key);
    return {
-   key,label,portrait:true,icon:mobileToolIcons[key]||'▦',value:'',detail:cost+'<br>'+description,
+   key,label,portrait:true,icon:hudIcon(key),cost,value:'',detail:cost+'<br>'+description,
    actions:`<button class="primary" data-mode="${key}">选址</button>`
   }}),
-  {key:'rotate',icon:'↻',label:'建筑朝向',value:rotation*90+'°',detail:'新建建筑',actions:pageButton('旋转 90°','rotate')},
-  setting('haul','🚚','自动搬运',()=>{
-   const moving=groundLots.filter(l=>l.worker?.carry).length;
-   return `${workOptions.haul?'空闲居民搬运':'生产者自运'} · 待取 ${groundLots.length-moving} 批 · 运输中 ${moving} 批`;
-  }),
-  ...(lesson?[]:[setting('posts','🪓','固定伐木岗（实验）','差事结束优先回岗')]),
-  setting('move','👣','多点作业','农民沿田边换位 · 建筑工按施工阶段换位'),
-  {key:'sites',icon:'🏗️',label:'工地与生产建筑',value:sites.length,detail:sites.length?'':'暂无工地或生产建筑',
+   ...(buildSeqActive()&&!buildSeqUnlockedAll?[{
+    key:'stage',label:'建造阶段',value:(buildSeqState().index+1)+'/'+BUILD_STAGES.length,
+    detail:buildSeqStageHint,actions:buildSeqBannerHtml
+   }]:[]),
+   {key:'sites',icon:hudIcon('build'),label:'工地与生产建筑',value:sites.length,detail:sites.length?'':'暂无工地或生产建筑',
    actions:()=>sites.map(({b,index})=>{
     const state=b.active===false?'暂停':b.progress<1?'施工中':stockReached(b)?'已达停产线':'生产';
     return `<button data-inspect="${index}">${buildingDefs[b.type].label} · ${state} · ${['','低','中','高'][b.priority||1]}优先级<br><small>${siteStatus(b)}</small></button>`;
@@ -183,15 +177,28 @@ function quickItems(page){
   ...(!lesson?[{key:'challenge',icon:'🏆',label:'五年挑战',value:'5年',detail:'独立存档',actions:lessonButton('enter','进入挑战')}]:[])
  ];
 }
+// The overview has visible names even without icons; HUD values are not repeated in its shortcuts.
+const overviewGroups=[
+ ['概况',[['health','健康'],['mood','幸福'],['completed','已完工'],['construction','施工中']]],
+ ['地图显示',[['crops','作物显示'],['grid','堆场点阵']]],
+ ['更多详情',[['population','人口'],['food','口粮'],['fuel','木柴'],['season','五年挑战']]]
+];
+function overviewQuickGroups(){
+ return overviewGroups.map(([title,entries],index)=>`<section class="settlementQuickGroup${index===2?' settlementLinks':''}" aria-label="${title}">
+  <h3>${title}</h3><div>${entries.map(([key,label])=>`<button data-quick="${key}"><span>${label}</span><small${index===2?' hidden':''}></small></button>`).join('')}</div></section>`).join('');
+}
 function quickPanel(content,page){
  const items=quickItems(page),item=items.find(i=>i.key===quickKey)||items[0];
+ const settlement=page==='overview';
  const category=page==='build'?buildGroup[0]:'';
  const keys=items.map(i=>i.key).join(',');
  if(content.firstElementChild?.dataset.quickPage!==page||content.firstElementChild.dataset.keys!==keys||content.firstElementChild.dataset.categoryId!==category){
   content.innerHTML=`<div data-keys="${keys}" data-quick-page="${page}" data-category-id="${category}">
    ${category?buildTabs():''}
    <div class="quickAlerts" role="status"></div>
-   <div class="toolIcons quickIcons">${items.map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small></button>`).join('')}</div>
+   ${category&&!items.some(i=>i.portrait||i.key==='road')?'<p class="pageSub">本类建筑尚未解锁，完成地图上的阶段目标后再来看看。</p>':''}
+    ${settlement?overviewQuickGroups():`<div class="toolIcons quickIcons">${items.filter(i=>i.key!=='stage').map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small>${i.portrait?`<span class="buildCost">${i.cost.replace(/木材/g,'木').replace(/石料/g,'石').replace(/\s/g,'')}</span>`:''}</button>`).join('')}</div>`}
+   ${items.some(i=>i.key==='stage')?'<button class="unlockGuide" data-quick="stage" aria-controls="quickInfo">查看解锁条件 ›</button>':''}
    <div class="toolInfo quickInfo" id="quickInfo" popover="auto" aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }
@@ -202,16 +209,26 @@ function quickPanel(content,page){
  for(const i of items){
   const b=content.querySelector('[data-quick="'+i.key+'"]');
   b.setAttribute('aria-pressed',String(i===item&&popup.matches(':popover-open')));
+   if(i.key==='stage')continue;
+   if(settlement){
+    const value=b.querySelector('small');
+    if(!value.hidden){
+     const text=i.on===undefined?String(i.value):i.on?'开启':'关闭';
+     if(value.textContent!==text)value.textContent=text;
+    }
+    b.setAttribute('aria-controls','quickInfo');
+    continue;
+   }
   b.classList.toggle('remembered',!!category&&buildPrefs[category]===i.key);
   b.title=i.label;
   if(i.on!==undefined)b.dataset.enabled=String(i.on);
   const icon=b.querySelector('span');
   if(i.portrait){
    if(!icon.dataset.portrait){icon.dataset.portrait=i.key;showBuildingPortrait(icon,i.key)}
-  }else if(icon.textContent!==i.icon)icon.textContent=i.icon;
-  b.setAttribute('aria-label',i.label+' '+i.value);
+  }else if(!category&&icon.textContent!==i.icon)icon.textContent=i.icon;
+  b.setAttribute('aria-label',i.label+' '+(i.cost||i.value));
   b.setAttribute('aria-controls','quickInfo');
-  b.querySelector('small').textContent=i.portrait?i.label:i.key==='sites'?i.label+' · '+i.value:i.value;
+  b.querySelector('small').textContent=category?i.label+(i.value===''?'':' · '+i.value):i.value;
  }
  content.querySelector('.quickInfo strong').textContent=item.label+(item.value===''?'':' · '+item.value);
  content.querySelector('.quickInfo p').innerHTML=typeof item.detail==='function'?item.detail():item.detail;

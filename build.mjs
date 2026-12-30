@@ -12,6 +12,7 @@
 // in the template; tests/core.mjs drops the same two lines when it runs the built file in Node.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -39,7 +40,9 @@ for (const f of parts) {
 //  bare specifiers 'three' / 'three/addons/…' cannot be resolved.)
 const eol = template.includes('\r\n') ? '\r\n' : '\n';   // the template file decides the line-ending style
 if (eol === '\r\n') body = body.replace(/\n/g, '\r\n');
-const out = template.replace(STYLE_MARKER, () => styles).replace(MARKER, () => body);
+const assembled = template.replace(STYLE_MARKER, () => styles).replace(MARKER, () => body);
+const revision = createHash('sha256').update(assembled).digest('hex').slice(0,8);
+const out = assembled.replace('</title>', ` · ${revision}</title>`);
 
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(outFile)) { console.error('build --check FAILED: frosthold-threejs.html 尚未构建（构建产物不入库）—— 运行 `node build.mjs`'); process.exit(1); }
@@ -56,4 +59,13 @@ if (process.argv.includes('--check')) {
 }
 
 fs.writeFileSync(outFile, out);
+// Keep the local phone server's normal entry current. Never touch scenario pages.
+const serveDir = path.join(here, '_serve');
+if (fs.existsSync(path.join(serveDir, '__vendor', 'three.module.js')) &&
+    fs.existsSync(path.join(serveDir, '__vendor', 'addons', 'controls', 'OrbitControls.js'))) {
+  const local = out.replace('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js', './__vendor/three.module.js')
+                   .replace('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/', './__vendor/addons/');
+  fs.writeFileSync(path.join(serveDir, path.basename(outFile)), local);
+  console.log(`phone preview: frosthold-threejs.html?v=${revision}`);
+}
 console.log(`built frosthold-threejs.html: ${parts.length} modules (${parts.join(', ')}), ${Buffer.byteLength(out)} bytes`);

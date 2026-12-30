@@ -53,6 +53,17 @@
  #pageContent{padding:10px;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
  #pageContent>:last-child{margin-bottom:0}
  #pageContent .listCard>div{overflow-wrap:anywhere}
+ .settlementQuickGroup{margin:0 0 8px}
+ .settlementQuickGroup:last-of-type{margin-bottom:0}
+ .settlementQuickGroup h3{margin:0 0 4px;color:var(--muted);font-size:12px}
+ .settlementQuickGroup>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ #pagePanel .settlementQuickGroup button{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px;
+  min-width:0;font-size:13px;text-align:left;
+ }
+ .settlementQuickGroup button small{font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
+ .settlementLinks>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #pagePanel .settlementLinks button{justify-content:center;padding-inline:2px;text-align:center;background:transparent}
  .pageSub,.listCard small,#inspectText{font-size:13px}
  #inspect{max-height:min(52dvh,var(--hud-limit))}
  #inspect.building{padding:8px 10px}
@@ -144,6 +155,13 @@
  .season{padding:5px;font-size:12px}
  .resources span{display:flex;flex-direction:column}
 }
-[data-portrait]{display:grid;place-items:center;width:clamp(36px,13vw,58px);aspect-ratio:1;pointer-events:none}
+[data-quick-page=build] .buildTabs button{display:grid;justify-items:center;gap:3px;font-size:13px}
+[data-quick-page=build] .buildTabs .uiIcon{width:19px;height:19px}
+[data-quick-page=build] .quickIcons{grid-template-columns:repeat(3,minmax(0,1fr));padding:2px;overflow:visible}
+[data-quick-page=build] .quickIcons button{height:auto;min-height:44px;min-width:0;gap:2px;padding:6px 1px 8px;white-space:normal}
+[data-quick-page=build] .quickIcons small{line-height:1.35}
+.unlockGuide{display:block;margin:4px auto 0;padding:8px 12px;border:none;background:transparent;color:var(--gold);font-size:13px}
+.buildCost{font:12px/1.35 system-ui;color:#bbcec3;overflow-wrap:anywhere}
+[data-portrait]{display:grid;place-items:center;width:clamp(52px,17vw,76px);aspect-ratio:1;pointer-events:none}
 [data-portrait] img{display:block;width:100%;filter:drop-shadow(0 2px 2px #0007)}
 @media (max-height:500px){[data-portrait]{width:34px}}

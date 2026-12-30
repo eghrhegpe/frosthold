@@ -13,10 +13,12 @@ with sync_playwright() as pw:
         p.evaluate("window.__frost.resources.wood=72")  # fund two houses
         tap=lambda sel:p.locator(sel).tap()
         tap('#navPages [data-page="build"]')
-        tap('[data-quick="haul"]')
+        assert not p.locator('.quickIcons [data-quick="stage"],[data-quick="haul"],[data-quick="rotate"]').count()
+        tap('#toolMore')
         tap('[data-action="work:haul"]')
-        assert '生产者自运' in p.inner_text('#quickInfo')
-        p.keyboard.press('Escape')
+        assert '生产者自运' in p.inner_text('[data-action="work:haul"]')
+        tap('#toolMore')
+        assert p.locator('[data-quick="house"]').evaluate('b=>b.scrollHeight<=b.clientHeight && b.textContent.includes("民居") && b.textContent.includes("25木")')
         tap('[data-quick="house"]')
         assert '25 木材' in p.inner_text('#quickInfo')
         tap('#quickInfo [data-mode="house"]')
@@ -159,30 +161,26 @@ with sync_playwright() as pw:
         p.mouse.click(560,350,button='right')
         assert p.locator('body').get_attribute('data-build-mode')=='select'
         assert p.is_visible('[data-quick="hunter"].remembered')
+        p.click('#toolMore')
         for key in ['haul','move']:
-            icon=p.locator('[data-quick="'+key+'"]')
+            icon=p.locator('[data-action="work:'+key+'"]')
             before=icon.inner_text()
             icon.click()
-            p.click('[data-action="work:'+key+'"]')
             assert icon.inner_text()!=before
-            p.keyboard.press('Escape')
         p.reload()
         p.evaluate('window.__frost.p2.buildSequence.unlockAll()')
         p.click('#navPages [data-page="build"]')
         assert p.is_visible('[data-category="forest"][aria-pressed=true]')
         assert p.is_visible('[data-quick="hunter"].remembered')
         assert p.locator('body').get_attribute('data-build-mode')=='select'
-        assert p.inner_text('[data-quick="move"] small')=='开'
+        p.click('#toolMore')
+        assert p.get_attribute('[data-action="work:move"]','aria-pressed')=='true'
         # 显示开关已移到总览；重载后保持此前切换的关闭态。
         p.click('#navPages [data-page="overview"]')
         assert p.inner_text('[data-quick="grid"] small')=='关'
         assert p.inner_text('[data-quick="crops"] small')=='关'
         p.click('#navPages [data-page="build"]')
-        p.click('[data-quick="rotate"]')
-        old=p.inner_text('#quickTitle')
-        p.click('[data-action="rotate"]')
-        assert p.inner_text('#quickTitle')!=old
-        p.keyboard.press('Escape')
+        assert not p.locator('[data-quick="rotate"]').count()
         p.click('[data-quick="sites"]')
         p.locator('#quickInfo [data-inspect]').filter(has_text='伐木').click()
         assert not p.is_visible('#pagePanel')
