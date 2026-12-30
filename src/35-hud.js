@@ -24,11 +24,11 @@ function refreshHUD(){syncStockpile();if(selected)refreshSiteStaff();
   $('inspectText').textContent=`已存 ${storedFood(selected).toFixed(1)} / ${granaryCapacity} · 原粮 ${grainStock(selected).toFixed(1)} · 在途预留 ${reserved.toFixed(1)} · 剩余容量 ${storageRoom(selected).toFixed(1)}`;
  }
  if(selected?.type==='mill'&&selected.progress===1){
-  $('inspectText').textContent=`待磨原粮 ${(selected.millGrain||0).toFixed(1)} / 12 · 磨工 ${selected.workers.length}/${selected.staffLimit} 人`;
+  $('inspectText').textContent=`待磨原粮 ${(selected.millGrain||0).toFixed(1)} / 12`;
  }
  if(selected?.type==='plot'&&selected.region){
   const group=selected.region;
-  $('inspectText').textContent='本格 '+fieldBedStatus(selected,0)+' · 连片 '+group.length+' 格 · 成熟待收 '+group.filter(t=>cropStage(t.sown?.[0])===4).length+' 格 · 落地待运 '+fieldHaulStatus(group)+' · 在岗 '+groupWorkers(selected).length+'/'+jobLimit(selected)+' 人';
+  $('inspectText').textContent='本格 '+fieldBedStatus(selected,0)+' · 连片 '+group.length+' 格 · 成熟待收 '+group.filter(t=>cropStage(t.sown?.[0])===4).length+' 格 · 落地待运 '+fieldHaulStatus(group);
  }
  if(selected?.type==='farm'&&selected.progress>=1){
   const status=[0,1].map(i=>fieldBedStatus(selected,i));

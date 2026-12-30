@@ -381,9 +381,10 @@ def scenario_staff(pw, url):
     s2 = page.evaluate("() => window.__frost.snapshot()")
     print("  workers after limit+1:", [bb["workers"] for bb in s2["buildings"]])
     check("S10.2 staff limit increase re-staffs the farm automatically", sum(t["workers"] for t in s2["buildings"] if t["type"]=="plot") == 2, [bb["workers"] for bb in s2["buildings"]])
-    # pause a production building via build page toggle and confirm workers are released
+    # pause a production building via site controls and confirm workers are released
     page.click('[data-page="build"]'); page.wait_for_timeout(150)
-    page.click('[data-action="toggle:1"]'); page.wait_for_timeout(150)
+    page.click('[data-inspect="1"]')
+    page.click("#siteToggle"); page.wait_for_timeout(150)
     page.evaluate("() => window.__frost.fast(10)")
     s3 = page.evaluate("() => window.__frost.snapshot()")
     check("S10.3 pausing the farm releases its workers", sum(t["workers"] for t in s3["buildings"] if t["type"]=="plot") == 0 and any(v["job"] is None for v in s3["villagers"]), [bb["workers"] for bb in s3["buildings"]])

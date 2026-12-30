@@ -257,8 +257,7 @@ function assignIdle(v){
  for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
  const activeBuilders=villagers.filter(q=>q.state==='toBuild'||q.state==='building'||q.state==='clearingSite').length;
  if(activeBuilders<builderTarget){
-  for(const site of buildings){
-   if(site.progress>=1||site.active===false||site.workers.length)continue;
+  for(const site of buildings.filter(b=>b.progress<1&&b.active!==false&&!b.workers.length).sort((a,b)=>(b.priority||1)-(a.priority||1))){
    const clearing=(site.obstacleIndex||0)<(site.obstacles?.length||0);
    if(!clearing&&(site.materialsDelivered||0)<(site.materialsRequired||0))continue;
    const ap=clearing?clearingApproach(site,v):siteApproach(site,v);

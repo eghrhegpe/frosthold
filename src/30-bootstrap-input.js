@@ -175,9 +175,34 @@ $('mobileConfirm').onclick=()=>{
 };
 mobileHUD.addEventListener('change',()=>setMode('select'));
 function applyMapPoint(p){let x=mode==='plot'?Math.floor(p.x)+1:Math.round(p.x),z=mode==='plot'?Math.floor(p.z)+1:Math.round(p.z);if(buildingDefs[mode])return placeBuilding(mode,x,z,rotation);let t=cellAt(p.x,p.z);if(!t)return;if(mode==='road'){if(t.type!=='water'&&!t.build&&!t.road&&resources.wood>=2){resources.wood-=2;t.road=true;addRoadMesh(t);shadowDirty=true;message('道路已铺设，经过它的村民移动速度提高 35%。');refreshHUD()}else message('这里不能铺路或木材不足。');return}if(mode==='quarry'){if(t.build){message('这里已被建筑占用，无法开凿。');return}if(t.type!=='rock'){message('请点击岩石露头（灰色碎石地块）。');return}const key=t.z*SIZE+t.x;if(excavations.some(q=>q.key===key)){message('这里已经在开凿中了。');return}excavations.push({key,t,progress:0,workTime:0,worker:null,stone:5});message('已安排空闲居民开凿岩石，完工后运回 5 石料。');refreshHUD();return}const found=t.build;if(found)inspect(found);else{$('inspect').style.display='none';selected=null}}
+function siteStatus(b){
+ if(b.progress<1){
+  const stage=b.stage==='clearing'?'清障 '+(b.obstacleIndex||0)+'/'+(b.obstacles?.length||0):'木材 '+Math.floor(b.materialsDelivered||0)+'/'+(b.materialsRequired||0);
+  return stage+' · 施工 '+Math.floor(b.progress*100)+'%';
+ }
+ return '在岗 '+groupWorkers(b).filter(onProduction).length+'/'+(b.staffLimit??maxJobs(b))+(b.region?' · '+b.region.length+' 格':'');
+}
+for(const id of ['siteToggle','sitePriority']){
+ $(id).onclick=()=>{
+  const b=selected?.region?.[0]??selected;
+  if(!b||b.removed)return;
+  if(id==='siteToggle')b.active=b.active===false;
+  else b.priority=(b.priority||1)%3+1;
+  sharePlan(b);
+  refreshSiteStaff();save();
+ };
+}
 function refreshSiteStaff(){
  const b=selected?.region?.[0]??selected;
  const show=b&&b.progress>=1&&p2.isProductive(b.type);
+ const construction=b&&b.progress<1;
+ $('sitePlan').style.display=show||construction?'flex':'none';
+ if(!b)return;
+ $('inspectText').textContent=construction?siteStatus(b):buildingDefs[b.type].desc;
+ if(show||construction){
+  $('siteToggle').textContent=(b.active===false?'恢复':'暂停')+(construction?'施工':b.region?'田区':'生产');
+  $('sitePriority').textContent=(construction?'施工':'招工')+'优先级 '+['','低','中','高'][b.priority||1]+' ↻';
+ }
  $('siteStaff').style.display=show?'flex':'none';
  if(!show)return;
  const limit=b.staffLimit??maxJobs(b);
@@ -196,7 +221,7 @@ for(const [id,delta] of [['siteMinus',-1],['sitePlus',1],['siteAuto',0]]){
   refreshSiteStaff();save();
  };
 }
-function inspect(b){selected=b;refreshSiteStaff();$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('inspectText').textContent=b.progress<1?`${b.stage==='clearing'?'工地清障':b.stage==='materials'?'等待材料':'主体施工'} · ${Math.floor(b.progress*100)}% · ${buildingDefs[b.type].desc}`:buildingDefs[b.type].desc;$('demolish').disabled=b.type==='hall'}
+function inspect(b){closePage();selected=b;refreshHUD();$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('demolish').disabled=b.type==='hall'}
 $('closeInspect').onclick=()=>$('inspect').style.display='none';$('rotateInspect').onclick=()=>{if(!selected)return;const b=selected,newRot=(b.rot+1)%4,cells=footprintCells(b.type,b.x,b.z,newRot);if(cells.some(t=>!t||t.type==='water'||(t.build&&t.build!==b))||Math.max(...cells.map(t=>t.y))-Math.min(...cells.map(t=>t.y))>.42){message('无法旋转：新朝向会占用其他地块、进入水域或坡度过大。');return}grid.forEach(t=>{if(t.build===b)t.build=null});b.rot=newRot;cells.forEach(t=>{t.build=b});clearDropFootprint();b.mesh.rotation.y=b.rot*Math.PI/2;b.mesh.userData.rot=b.rot;{const [ox,oz]=meshOffset(b.type,b.rot),hy=heightAt(b.x+ox,b.z+oz);b.mesh.position.set(b.x+ox,hy,b.z+oz);b.mesh.userData.ox=ox;b.mesh.userData.oz=oz;if(b.site){b.site.rotation.y=b.rot*Math.PI/2;b.site.position.set(b.x+ox,hy+.035,b.z+oz)}}message('建筑朝向已旋转。')};$('demolish').onclick=()=>{if(!selected||selected.type==='hall')return;const b=selected;/* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */if(b.type==='house'&&b.progress>=1&&popCap()-3<villagers.length){message('无法拆除：这栋民居里还住着居民（先建好另一栋民居腾出容量）。');return}
  if(b.type==='granary'&&b.progress===1){
   if(storedFood(b)+grainStock(b)>1e-6){message('请先消耗本仓库存，再拆除粮仓。');return}
