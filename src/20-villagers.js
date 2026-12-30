@@ -41,6 +41,35 @@ const _vGeo={};function villagerGeos(){
   [band(.079,.069,.135),boot,0,-.088,0],[box(.134,.089,.191),boot,0,-.158,.027]);
  _vGeo.arm=villagerShape([band(.084,.068,.225),0x654739,0,.03,0],
   [band(.078,.076,.047),fur,0,-.08,0],[new THREE.SphereGeometry(.067,7,5),boot,0,-.137,0]);
+ // Head and torso bob together. Bake each outfit around the hat pivot.
+ const iron=0x53616a,straw=0xe3b958,pine=0x365643;
+ _vGeo.outfits={
+  hood:_vGeo.hood,
+  farmer:villagerShape([band(.09,.171,.134),straw,0,.093,0],
+   [band(.162,.318,.063),straw,0,.002,0],[band(.154,.17,.035),hide,0,.045,0]),
+  miner:villagerShape([band(.106,.195,.145),iron,0,.086,0],
+   [band(.207,.211,.04),0x87979c,0,.017,0],[box(.09,.084,.05),brass,0,.059,.166],
+   [box(.057,.052,.015),0xffeba3,0,.059,.196]),
+  logger:villagerShape([band(.143,.185,.129),0xb5412c,0,.105,0],
+   [band(.207,.204,.083),0x513325,0,.025,0],
+   ...[-1,1].map(s=>[box(.066,.15,.16),0x513325,s*.164,-.068,-.015]),
+   [band(.197,.277,.093),0xb78155,0,-.217,0]),
+  builder:villagerShape([band(.105,.18,.115),0xcd762f,0,.08,0],
+   [band(.189,.19,.043),boot,0,.024,0],[box(.29,.03,.108),hide,0,.016,.159],
+   [box(.212,.32,.029),hide,0,-.411,.165],[box(.154,.088,.029),0xb27546,0,-.461,.19]),
+  hunter:villagerShape([band(.023,.192,.208),pine,0,.127,-.037],
+   [band(.19,.2,.053),0x658158,0,.034,-.014],[band(.139,.242,.32),pine,0,-.094,-.105],
+   [box(.095,.314,.087),hide,.145,-.293,-.249],
+   ...[0,1,2].map(i=>[box(.016,.181,.016),straw,.115+i*.03,-.09+i*.023,-.249]),
+   [new THREE.TorusGeometry(.277,.016,4,12,Math.PI).rotateZ(Math.PI/2),hide,.044,-.29,-.307],
+   [box(.009,.554,.009),fur,.044,-.29,-.307]),
+  porter:villagerShape([band(.103,.178,.119),0x357b80,0,.088,0],
+   [band(.194,.191,.061),0x62aaa3,0,.022,0],
+   ...[-1,1].map(s=>[box(.034,.472,.039),hide,s*.156,-.334,-.269]),
+   [box(.38,.045,.195),hide,0,-.552,-.25],
+   [new THREE.CylinderGeometry(.074,.074,.39,8).rotateZ(Math.PI/2),straw,0,-.176,-.246],
+   ...[-1,1].map(s=>[box(.031,.16,.15),boot,s*.1,-.176,-.246]))
+ };
  _vGeo.handle=new THREE.CylinderGeometry(.025,.03,.48,5);_vGeo.blade=new THREE.BoxGeometry(.2,.11,.035);_vGeo.pick=new THREE.CylinderGeometry(.006,.052,.39,5);_vGeo.log=new THREE.CylinderGeometry(.07,.07,.48,6);_vGeo.sack=new THREE.SphereGeometry(.17,7,6);_vGeo.stone=new THREE.DodecahedronGeometry(.15,0);_vGeo.ready=true;return _vGeo}
 // Population only grows (housing cap); 96 slots is generous headroom. Villagers past the cap are simulated
 // but not rendered (slot = -1), so a huge population can never index the instance buffers out of bounds.
@@ -48,7 +77,8 @@ const VILLAGER_CAPACITY=96;const _hideMatrix=new THREE.Matrix4().makeScale(0,0,0
 let _villagerParts=null,_nextVillagerSlot=0;
 function villagerParts(){if(_villagerParts)return _villagerParts;const G=villagerGeos(),P={};
  // Per-instance dye lets all five coat colours share a single batch.
- const defs=[['body',G.body,G.cloth,1],['head',G.head,G.cloth,1],['hood',G.hood,G.cloth,1],
+ const defs=[['body',G.body,G.cloth,1],['head',G.head,G.cloth,1],
+  ...Object.entries(G.outfits).map(([name,geo])=>[name,geo,G.cloth,1]),
   ['pack',G.pack,G.cloth,0],['legL',G.leg,G.cloth,1],['legR',G.leg,G.cloth,1],
   ['armL',G.arm,G.cloth,1],['armR',G.arm,G.cloth,1],['handle',G.handle,mats.wood,0],['blade',G.blade,mats.stone,0],['pick',G.pick,mats.stone,0],['log',G.log,mats.wood,0],['sack',G.sack,mats.sack,0],['stone',G.stone,mats.stone,0]];
  for(const [name,geo,mat,cast] of defs){const im=new THREE.InstancedMesh(geo,mat,VILLAGER_CAPACITY);if(name==='body')for(let i=0;i<VILLAGER_CAPACITY;i++)im.setColorAt(i,mats.tunic[i%5].color);im.count=0;im.castShadow=!!cast;im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<VILLAGER_CAPACITY;i++)im.setMatrixAt(i,_hideMatrix);world.add(im);P[name]=im}
@@ -97,7 +127,7 @@ function poseTool(v,kind){
 function syncVillagerInstance(v){if(v.slot<0)return;const P=villagerParts(),p=v._parts,s=v.slot;const kind=workTool(v);
  if(kind)poseTool(v,kind);
  v.mesh.updateMatrixWorld(true);
- P.head.setMatrixAt(s,p.head.matrixWorld);P.hood.setMatrixAt(s,p.hood.matrixWorld);P.pack.setMatrixAt(s,p.pack.matrixWorld);
+ P.head.setMatrixAt(s,p.head.matrixWorld);P.pack.setMatrixAt(s,p.pack.matrixWorld);
  P.legL.setMatrixAt(s,p.legL.matrixWorld);P.legR.setMatrixAt(s,p.legR.matrixWorld);
  P.armL.setMatrixAt(s,p.armL.matrixWorld);P.armR.setMatrixAt(s,p.armR.matrixWorld);
  P.handle.setMatrixAt(s,kind?p.handle.matrixWorld:_hideMatrix);
@@ -105,7 +135,32 @@ function syncVillagerInstance(v){if(v.slot<0)return;const P=villagerParts(),p=v.
  P.pick.setMatrixAt(s,kind==='pick'?p.blade.matrixWorld:_hideMatrix);
  P.body.setMatrixAt(s,p.body.matrixWorld);
  const on=v.cargo.visible;P.log.setMatrixAt(s,on&&p.log.visible?p.log.matrixWorld:_hideMatrix);P.sack.setMatrixAt(s,on&&p.sack.visible?p.sack.matrixWorld:_hideMatrix);P.stone.setMatrixAt(s,on&&p.stoneCargo.visible?p.stoneCargo.matrixWorld:_hideMatrix)}
-function commitVillagerInstances(){const P=villagerParts();for(const k in P){P[k].count=_nextVillagerSlot;P[k].instanceMatrix.needsUpdate=true}}
+function villagerOutfit(v){
+ switch(v.state){
+  case 'toPickup':case 'toSupply':case 'toSite':return 'porter';
+  case 'building':case 'toBuild':case 'clearingSite':return 'builder';
+  case 'workingRock':case 'toRock':return 'miner';
+ }
+ switch(v.job?.type??v.post?.type){
+  case 'plot':case 'farm':return 'farmer';
+  case 'lumber':return 'logger';
+  case 'stonePit':case 'mine':return 'miner';
+  case 'hunter':return 'hunter';
+  case 'blacksmith':return 'builder';
+ }
+ return v.cargo.visible?'porter':v.farmPost?'farmer':'hood';
+}
+function commitVillagerInstances(){
+ const P=villagerParts(),outfits=villagerGeos().outfits;
+ // Compact only the active outfits; no invisible copies of every hat per villager.
+ for(const k in P)P[k].count=Object.hasOwn(outfits,k)?0:_nextVillagerSlot;
+ for(const v of villagers){
+  if(v.slot<0)continue;
+  const batch=P[villagerOutfit(v)];
+  batch.setMatrixAt(batch.count++,v._parts.hood.matrixWorld);
+ }
+ for(const k in P)if(P[k].count)P[k].instanceMatrix.needsUpdate=true;
+}
 // Spawn / idle spots: walkable tiles around the central stockpile, never inside a building footprint.
 let _homeSpotsCache=null,_homeSpotsKey='',_spotsVersion=0;function getHomeSpots(){const key=_spotsVersion+':'+buildings.length+':'+buildings.reduce((n,b)=>n+(b.progress<1?1:0),0)+':'+clearedRock.size;if(_homeSpotsCache&&key===_homeSpotsKey)return _homeSpotsCache;const out=[],cx=Math.floor(1.8+HALF),cz=Math.floor(1.8+HALF);for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&t.type!=='water'&&t.type!=='rock'&&!t.build&&Math.hypot(t.wx-1.8,t.wz-1.8)>.9)out.push({x:t.wx,z:t.wz})}out.sort((a,b)=>Math.hypot(a.x-1.8,a.z-1.8)-Math.hypot(b.x-1.8,b.z-1.8));_homeSpotsCache=out;_homeSpotsKey=key;return out}
 let homeSpotCursor=0;
