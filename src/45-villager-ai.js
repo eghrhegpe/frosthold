@@ -441,7 +441,7 @@ function chooseIdleTask(v,board){
  return '';
 }
 function assignIdle(v,board={}){
- if(v.state!=='idle'||!readyWorker(v)||(p2.peopleCanWork&&!p2.peopleCanWork(v)))return false;
+ if(v.state!=='idle'||!readyWorker(v))return false;
  const task=chooseIdleTask(v,board);
  if(task){
   v.lastClaim=task;

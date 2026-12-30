@@ -7,7 +7,7 @@ function sampleEconomy(){
  ledger.push({time:gameTime,stock:{...resources},received:{...deliveries}});
  if(ledger.length>61)ledger.shift();
 }
-function readyWorker(v){return !(v.readyAt>gameTime)}
+function readyWorker(v){return !(v.readyAt>gameTime)&&p2.peopleCanWork(v)}
 function workingMills(candidates=buildings){
  if(roleCaps.mill===0)return [];
  return candidates.filter(b=>!b.removed&&b.type==='mill'&&b.progress===1&&!stockReached(b)&&b.active!==false&&b.staffLimit>0);
@@ -113,6 +113,7 @@ function villagerDuty(v){
  return VILLAGER_STATE_LABELS[v.state]||v.state;
 }
 function villagerLine(v){
+ if(!p2.peopleCanWork(v))return '未成年';
  if(!readyWorker(v))return '安置中 · '+Math.ceil(v.readyAt-gameTime)+' 秒';
  const post=primaryPost(v);
  return [post?ROLE_LABELS[roleOf(post)]||buildingDefs[post.type].label:'',villagerDuty(v),v.farmPost?'固定农职':''].filter(Boolean).join(' · ');
@@ -204,7 +205,7 @@ function economyPage(){
  const reserveStatus=!resources.autoFarm?'关闭':'固定农职';
  return `<div class="pageActions">${pageButton('聚落总览','page:overview',true)}${mobileHUD.matches&&!lesson?lessonButton('enter','五年挑战 · 独立存档'):''}</div>
  <div class="pageSection">人口 ${villagers.length} · 劳动力 ${villagers.length-trainees.length} · 空闲 ${idle}</div>
- <p class="pageSub">安置中 ${trainees.length} 人 · 新居民消耗口粮，30 秒后上岗。</p>
+ <p class="pageSub">未成年或安置中 ${trainees.length} 人</p>
  <div class="pageSection">原粮加工</div>
  <p class="pageSub">粮仓与堆场原粮 ${totalGrain().toFixed(1)} · 启用水磨 ${workingMills().length} 座</p>
  <p class="pageSub">农田收获原粮。搬运工从库房送原粮到水磨，加工完成后再把口粮运入库。没有启用的水磨时，议事厅负责小批量手磨。</p>

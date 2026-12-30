@@ -98,8 +98,12 @@ $('siteSow').onclick=()=>{
 
 function siteStatus(b){
  if(b.progress<1){
-  const stage=b.stage==='clearing'?'清障 '+(b.obstacleIndex||0)+'/'+(b.obstacles?.length||0):'木材 '+Math.floor(b.materialsDelivered||0)+'/'+(b.materialsRequired||0);
-  return stage+' · 施工 '+Math.floor(b.progress*100)+'%';
+  const clearing=(b.obstacleIndex||0)<(b.obstacles?.length||0),stage=clearing?'清障 '+(b.obstacleIndex||0)+'/'+(b.obstacles?.length||0):'木材 '+Math.floor(b.materialsDelivered||0)+'/'+(b.materialsRequired||0);
+  const wait=b.active===false?'已暂停':b.workers.length?'施工中':
+   !clearing&&remainingWood(b)?
+   (b.deliveryWorkers?.length?'运料中':woodPolicy.deliverable(b)?'等运料':'木材不足或已预留'):
+   b.materialsInTransit?'运料中':builderCount()>=builderTarget?'施工达上限':'等施工';
+  return wait+' · '+stage+' · '+Math.floor(b.progress*100)+'%';
  }
  return '在岗 '+primaryCrew(b).length+'/'+(b.staffLimit??maxJobs(b))+(b.region?' · '+b.region.length+' 格':'');
 }

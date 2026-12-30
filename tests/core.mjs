@@ -93,7 +93,7 @@ globalThis.__sim = {
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
-  primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
+  goalState,siteStatus,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
   spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
@@ -462,6 +462,42 @@ function fieldDispatch(harvest,trim){
   plots.every(b=>!b.workers.length)&&[...routes.keys()].every(v=>v.bed==null)&&steps<=(trim?500:320)&&distance<=(trim?14:21)&&!duplicate&&routes.size===2&&takeover&&split[0]+split[1]===9+Number(trim),stats);
 }
 for(const harvest of [false,true])for(const trim of [false,true])fieldDispatch(harvest,trim);
+{
+ const s=boot(12345);
+ while(s.villagers.length<9)s.spawnVillager();
+ const plots=s.buildings.filter(b=>b.type==='plot');
+ for(const b of s.buildings)b.active=plots.includes(b);
+ s.seasonIndex=1;
+ for(const b of plots)b.sown=[{start:-100,duration:12}];
+ s.adjustStaff(plots[0],-1);
+ s.resources.food=s.foodCap();
+ s.fast(10);
+ const bucket=s.laborBuckets(),alert=s.goalState().blockers.find(b=>b.id==='haul');
+ check('Nine residents: one farmer, full storage leaves eight idle',bucket.idle===8&&
+  s.groundLots.length>0&&alert?.title==='可用仓容不足',{bucket,alert});
+ s.resources.food=40;
+ s.adjustStaff(plots[0],1);
+ s.builderTarget=0;
+ if(!s.placeBuilding('house',3,4,0,false))throw Error('House placement failed');
+ const house=s.buildings.at(-1);
+ let haul=false,pair=false,supply=false;
+ for(let i=0;i<600;i++){
+  s.stepWorld(.05);
+  haul||=s.villagers.some(v=>v.lot);
+  pair||=s.villagers.filter(v=>plots.includes(v.job)).length===2;
+  supply||=house.deliveryWorkers?.length>0;
+ }
+ check('Free capacity and second post restart hauling and field work while construction capped',
+  haul&&pair&&supply&&s.siteStatus(house).includes('施工达上限'),{haul,pair,supply,status:s.siteStatus(house)});
+ s.builderTarget=1;
+ s.fast(45);
+ check('Idle crew finishes supplied house after cap lifted',house.progress===1);
+ const v=s.villagers.find(v=>v.state==='idle');
+ s.resources.peopleExperiment=true;
+ v.age=0;
+ check('Children excluded from available idle labor',!s.readyWorker(v)&&!s.assignIdle(v)&&
+  s.quickItems('people')[0].value===s.villagers.filter(w=>w!==v&&w.state==='idle'&&s.readyWorker(w)).length);
+}
 if(args.includes('--fields'))process.exit(results.some(r=>!r.ok)?1:0);
 
 postChecks(seed=>{simCount++;return boot(seed)},firstSpot,check);
