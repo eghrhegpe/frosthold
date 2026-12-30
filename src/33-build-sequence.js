@@ -1,4 +1,4 @@
-// 建造阶段序列：按已完工建筑解锁建筑并给出阶段建议；不写存档、不改数值。?first30 不接管，?buildseq=0 或 p2.buildSequence.setEnabled(false) 关闭。
+// 建造阶段序列：按已完工建筑解锁建筑并给出阶段建议；按存档保留最高阶段、不改数值。?first30 不接管，?buildseq=0 或 p2.buildSequence.setEnabled(false) 关闭。
 const BUILD_SEQ_OFF=/(?:^|[?&])buildseq=0(?:&|$)/.test(typeof location!=='undefined'&&location.search||'');
 const BUILD_STAGES=[
  {id:'settle',name:'站稳脚跟',unlocks:['gather','woodcutter','house','plot','lumber','stonePit'],advance:{of:['house','gather','woodcutter'],need:2}},
@@ -7,16 +7,17 @@ const BUILD_STAGES=[
  {id:'prosper',name:'丰足与贸易',unlocks:['market','barn','tradingPost','school','dorm'],advance:null},
 ];
 const BUILD_STAGE_TYPES=new Set(BUILD_STAGES.flatMap(s=>s.unlocks));
-let buildSeqDisabled=BUILD_SEQ_OFF,buildSeqUnlockedAll=false,buildSeqSig='',buildSeqSeenStage=-1;
+let buildSeqPeak=0,buildSeqDisabled=BUILD_SEQ_OFF,buildSeqUnlockedAll=false,buildSeqSig='',buildSeqSeenStage=-1;
 const buildSeqActive=()=>!first30&&!buildSeqDisabled;
 const buildSeqDone=type=>buildings.filter(b=>b.type===type&&b.progress>=1).length;
 const buildSeqAdvText=adv=>`建成任意 ${adv.need} 座 ${adv.of.map(t=>buildingDefs[t].label).join('/')}`;
 function buildSeqState(){
- let index=0;
- for(let i=0;i<BUILD_STAGES.length-1;i++){
+ let index=buildSeqPeak;
+ for(let i=index;i<BUILD_STAGES.length-1;i++){
   const adv=BUILD_STAGES[i].advance;
   if(adv.of.reduce((n,t)=>n+buildSeqDone(t),0)>=adv.need)index=i+1;else break;
  }
+ buildSeqPeak=index;
  const def=BUILD_STAGES[index],adv=def.advance,unlocked=new Set();
  for(let i=0;i<=index;i++)for(const t of BUILD_STAGES[i].unlocks)unlocked.add(t);
  return {index,def,unlocked,next:BUILD_STAGES[index+1]||null,progress:adv?{done:adv.of.reduce((n,t)=>n+buildSeqDone(t),0),need:adv.need,text:buildSeqAdvText(adv)}:null};

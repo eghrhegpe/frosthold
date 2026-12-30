@@ -2140,6 +2140,28 @@ function scriptedRun() {
     { afterOne, afterHalf, s2, s3, s4: { index: s4.index, rows: s4.rows.length, allOpen: s4.allOpen } });
 }
 
+{
+ const sim=boot();simCount++;
+ sim.buildings.push({type:'house',progress:1},{type:'house',progress:1});
+ const unlocked=sim.buildSeqState().index;
+ sim.buildings.splice(-2);
+ sim.save();
+ const restored=boot();simCount++;restored.savedRaw=sim.savedRaw;restored.load();
+ const retained=restored.buildSeqState().index;
+ restored.buildings.push({type:'mill',progress:1});
+ check('T12.5 拆除前置建筑并读档后保留阶段，仍能继续晋升',unlocked===1&&retained===1&&restored.buildSeqState().index===2);
+}
+
+{
+ const sim=boot();simCount++;
+ sim.seedBuild('granary',...firstSpot(sim,'granary'));
+ sim.save();
+ const legacy=JSON.parse(sim.savedRaw);
+ delete legacy.buildStage;
+ const restored=boot();simCount++;restored.savedRaw=JSON.stringify(legacy);restored.load();
+ check('T12.6 旧档缺前置建筑时按已完工粮仓恢复阶段',restored.buildSeqState().index===2);
+}
+
 // ---- T12.3 advice prefers an unlocked goalState blocker, otherwise the stage default order ----
 {
   const sim = boot(); simCount++;
@@ -2234,6 +2256,16 @@ function scriptedRun() {
   check('T13.4 普通模式固定农夫农闲时能接下工地施工（不再被早退拦下）',
     placed&&posted&&farmer.job===site&&['toBuild','building'].includes(farmer.state),
     {posted,job:farmer.job===site,state:farmer.state});
+  const field=farmer.farmPost;
+  field.staffLimit=1;
+  field.sown=[{id:'barley',heat:145}];
+  field.active=false;
+  sim.stepWorld(.05);
+  check('T13.6 暂停的田块不召回农夫',farmer.job===site&&site.workers.includes(farmer));
+  field.active=true;
+  for(let i=0;i<22;i++)sim.stepWorld(.05);
+  check('T13.5 成熟后固定农夫归田并释放工地',farmer.job===field&&field.workers.includes(farmer)&&!site.workers.includes(farmer),{state:farmer.state});
+
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------

@@ -32,7 +32,7 @@
 
 ## 设计约束
 
-- 阶段完全从现有世界状态派生（`buildings[].type/progress`），**不新增存档字段**、不改数值、不加随机数、不写 localStorage；旧存档按已有建筑直接落到对应阶段。
+- 存档字段 `buildStage` 记录最高阶段（从 0 开始）。拆除不会重新上锁。旧存档按已完工建筑所属的最高阶段起算，再检查晋升条件。
 - 未列入任何阶段的建筑类型不算锁（后续模块通过 `p2.addBuildButton` / `p2.pages.newBuild.push` 加的建筑不会被误藏）。
 - 五年挑战 `?first30` 由课件自己排顺序，**不接管**。
 - 关闭：`?buildseq=0` 或控制台 `p2.buildSequence.setEnabled(false)`；调试全开：`p2.buildSequence.unlockAll(true)`（此时 📜 阶段图标隐藏、全部建筑图标与底栏按钮可见）。
