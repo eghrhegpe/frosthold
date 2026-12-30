@@ -67,6 +67,7 @@
 .fl-bins span {font-size:11px;color:#bdcbbb;display:block}
 .fl-bins b {font-size:17px}
 .fl-bins div:last-child {background:#415639;color:#ffdfa0}
+.fl-wrap .overview-fold-head{margin-top:8px;color:var(--gold);font-size:11px;letter-spacing:.06em}
 @media (max-width: 600px), (pointer: coarse) and (max-width: 1024px) {
  #lessonBar:not([hidden]) {top:calc(var(--hud-top) + 94px);right:var(--hud-right);padding:1px}
  #lessonBar button {min-height:44px}

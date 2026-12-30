@@ -148,7 +148,27 @@ def play(page, url, route='near', shots=None, manual=False, mobile=False):
             click('order:retire')
         if t == 720:
             click('tab:flow')
-            assert '磨粮用工' in page.locator('#pageContent').inner_text()
+            content = page.locator('#pageContent')
+            assert '磨粮用工' in content.inner_text()
+
+            def fold_opens(key, hidden_text):
+                fold = content.locator(f'details[data-fold="{key}"]')
+                assert fold.count() == 1, key
+                assert not fold.evaluate('el => el.open'), key
+                assert not fold.locator('.overview-fold-body').is_visible(), key
+                assert hidden_text not in content.inner_text(), key
+                fold.locator('summary').click()
+                assert fold.evaluate('el => el.open'), key
+                assert fold.locator('.overview-fold-body').is_visible(), key
+                assert hidden_text in content.inner_text(), key
+                return fold
+
+            fold_opens('lesson-labor-flow', '到岗')
+            bins = fold_opens('lesson-bins', '田边及回仓')
+            bins.locator('summary').focus()
+            page.keyboard.press('Enter')
+            assert not bins.evaluate('el => el.open')
+            fold_opens('lesson-arrival', '磨工连路程')
             snap('flow')
             click('tab:plan')
         click('next')
@@ -161,8 +181,16 @@ def play(page, url, route='near', shots=None, manual=False, mobile=False):
     print(route, result)
     assert '五冬结算' in page.locator('#pageContent').inner_text()
     book = page.locator('#pageContent').inner_text()
-    assert '磨粮用工' in book and '人秒' in book
+    labor_book = page.locator('details[data-fold="lesson-labor-book"]')
+    assert labor_book.count() == 1
+    assert not labor_book.evaluate('el => el.open')
+    assert '磨粮用工' in book
+    assert '到岗' not in book and '粮食运输' not in book
     assert ('水磨首批' in book) == (route != 'hand')
+    labor_book.locator('summary').click()
+    assert labor_book.evaluate('el => el.open')
+    book = page.locator('#pageContent').inner_text()
+    assert '到岗' in book and '运粮' in book and '人秒' in book
     assert result['tools'] == 6
     if route in ('noland', 'hand'):
         assert not result['won'] and result['dry'] > 0
