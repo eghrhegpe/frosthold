@@ -71,6 +71,41 @@ function onProduction(v){return v.job&&(v.state==='working'||v.state==='toWork')
 function roleWorkers(key){
  return villagers.filter(v=>onProduction(v)&&roleOf(v.job)===key);
 }
+// 展示派生（只读，不改模拟/存档）：主岗位 = 当前生产工位，或固定农职离岗搬运时的田区；差事 = 搬运等临时任务。
+const CARRY_NAMES={wood:'木材',food:'粮',rawGrain:'原粮',firewood:'木柴',stone:'石料',tool:'工具',hunter:'肉'};
+const ROLE_LABELS={farm:'农夫',lumber:'伐木工',woodcutter:'劈柴工',gather:'采集工',mill:'磨工',mine:'矿工',blacksmith:'铁匠',hunter:'猎人',stonePit:'采石工',tailor:'裁缝',market:'小贩',tradingPost:'商人',school:'教师'};
+function carryingLot(v){return v.lot&&(v.state==='toPickup'||v.state==='return')?v.lot:null}
+function primaryPost(v){
+ if(v.job&&p2.isProductive(v.job.type)&&(v.state==='toWork'||v.state==='working'))return isField(v.job)?fieldGroup(v.job)[0]:v.job;
+ if(carryingLot(v)&&resources.autoFarm&&v.farmPost&&!v.farmPost.removed)return fieldGroup(v.farmPost)[0];
+ return null;
+}
+function primaryCrew(b){
+ const group=typeof b==='string'?null:isField(b)?fieldGroup(b):null;
+ return villagers.filter(v=>{const p=primaryPost(v);return p&&(typeof b==='string'?roleOf(p)===b:group?group.includes(p):p===b)});
+}
+function villagerDuty(v){
+ const lot=carryingLot(v),returning=v.state==='return'&&v.carry;
+ const kind=returning?v.carry:lot?.kind,amount=returning?v.carryAmount:lot?.amount;
+ if((lot||returning)&&amount>0)return '正在搬运（'+(CARRY_NAMES[kind]||'物资')+' '+Math.round(amount*10)/10+'）';
+ return VILLAGER_STATE_LABELS[v.state]||v.state;
+}
+function villagerLine(v){
+ if(!readyWorker(v))return '安置中 · '+Math.ceil(v.readyAt-gameTime)+' 秒';
+ const post=primaryPost(v);
+ return [post?ROLE_LABELS[roleOf(post)]||buildingDefs[post.type].label:'',villagerDuty(v),v.farmPost?'固定农职':''].filter(Boolean).join(' · ');
+}
+function laborBuckets(){
+ const b={working:0,traveling:0,idle:0,settling:0};
+ for(const v of villagers){
+  if(!readyWorker(v)){b.settling++;continue}
+  if(['working','building','workingRock','clearingSite'].includes(v.state))b.working++;
+  else if(['toPickup','toWork','toBuild','toSupply','toSite','toRock','return'].includes(v.state))b.traveling++;
+  else b.idle++;
+ }
+ return b;
+}
+function builderCount(){return villagers.filter(v=>['toBuild','building','clearingSite'].includes(v.state)).length}
 function changeRoleCap(key,step){
  const sites=buildings.filter(b=>groupHead(b)&&b.progress>=1&&roleOf(b)===key&&b.active!==false);
  if(step==='reset'){delete roleCaps[key];return}

@@ -47,6 +47,15 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 想回旧的全量菜单：网址加 `?buildseq=0`，或控制台 `__frost.p2.buildSequence.setEnabled(false)`；`setEnabled(true)` 恢复，`unlockAll(true)` 临时全解锁（调试/回归用，不写存档）。详见 [docs/build-sequence.md](docs/build-sequence.md)。
 
+### 居民与劳动力口径
+
+- 岗位与居民行按「主岗位 + 当前差事」派生：固定农职农夫农闲去搬运/拾取时仍算田区在岗（田区行标「含搬运 N」），居民行显示如「农夫 · 正在搬运（原粮 6） · 固定农职」。
+- 「劳动力实时去向」四张卡按人划分（正在工作/施工、正在移动、未分配劳动力、安置中），合计恒等于人口；工地清障计入「正在工作/施工」，工地待清障/待材料座数写在标题行。
+- 「同时施工工地上限」即原「建筑工目标人数」：实际是同时施工（含前往、清障）的工地数上限，每处工地 1 人；居民页与快捷面板文案一致。
+- 普通模式（非五年挑战）开启固定农职后，农闲农夫也会接采石、工地清障/施工与送木料，不再停在空闲。
+
+详见 [docs/labor-clarity.md](docs/labor-clarity.md)。
+
 ## 测试命令
 
 | 命令 | 内容 | 耗时 |
@@ -91,6 +100,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 - `build.mjs` — 构建脚本（`--check` 只校验不写盘）
 - `REPORT.md` — 修复/优化报告（问题、改法、实测数据、已知风险）
 - `docs/banished-remake-plan.md` — 放逐之城 Banished 复刻规划书：系统拆解、现状对照、Phase 1–4 路线图与子代理任务卡
+- `docs/labor-clarity.md` — 劳动力展示口径（主岗位 + 差事）、四桶去向、施工上限文案与固定农职农闲协助的改动说明
 
 ## 并行 / 多子代理开发约定
 

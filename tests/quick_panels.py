@@ -83,6 +83,16 @@ with sync_playwright() as pw:
         p.click('#pageTopic')
         assert '招工' in p.inner_text('#pageHelp')
         p.keyboard.press('Escape')
+        p.click('[data-quick="builder"]')
+        assert '施工上限' in p.inner_text('.quickInfo strong') and '每处工地 1 人' in p.inner_text('#quickInfo')
+        p.keyboard.press('Escape')
+        p.click('[data-mobile-details="true"]')
+        people_text=p.inner_text('#pageContent')
+        assert '同时施工工地上限' in people_text and '安置中 / 待上岗' in people_text and '合计' in people_text
+        assert p.locator('#pageContent [data-villager]').count()>=5
+        p.click('#navPages [data-page="build"]')
+        p.click('#navPages [data-page="people"]')
+        assert p.is_visible('[data-quick="lumber"]')
         p.click('[data-quick="lumber"]')
         p.click('[data-action="cap:lumber:-1"]')
         p.reload()

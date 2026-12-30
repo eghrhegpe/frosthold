@@ -137,18 +137,18 @@ function quickItems(page){
  if(page==='build')return buildItems();
  if(page==='overview')return overviewItems();
  if(page==='people'){
-  const ready=villagers.filter(readyWorker);
-  const crew=(key,icon,label,current,target)=>({
-   key,icon,label,value:current+'/'+target,detail:'在岗或前往 '+current+' · 目标 '+target,
+  const ready=villagers.filter(readyWorker),builders=builderCount();
+  const crew=(key,icon,label,current,target,detail)=>({
+   key,icon,label,value:current+'/'+target,detail:detail||'在岗或前往 '+current+' · 目标 '+target,
    actions:[-1,1].map(n=>`<button data-action="${key}:${n}" aria-label="${n<0?'减少':'增加'}${label}" ${target+n<0||target+n>villagers.length?'disabled':''}>${n<0?'−':'＋'}</button>`).join('')
   });
   return [
    {key:'idle',icon:'👥',label:'空闲居民',value:ready.filter(v=>v.state==='idle').length,
     detail:`全村 ${villagers.length} 人 · 可上岗 ${ready.length} · 安置中 ${villagers.length-ready.length}`},
-   crew('builder','🔨','建筑工',villagers.filter(v=>['building','toBuild'].includes(v.state)).length,builderTarget),
+   crew('builder','🔨','施工上限',builders,builderTarget,`前往/清障/施工 ${builders} 处 · 每处工地 1 人 · 上限 ${builderTarget}`),
    crew('haulers','📦','搬运工',activeHaulers(),haulTarget),
    ...Object.entries({farm:'农夫',lumber:'伐木工',woodcutter:'劈柴工',gather:'采集工',mill:'磨工',mine:'矿工',blacksmith:'铁匠',hunter:'猎人'}).map(([key,label])=>{
-    const cap=roleCaps[key],current=roleWorkers(key).length;
+    const cap=roleCaps[key],current=primaryCrew(key).length;
     const capacity=buildings.reduce((n,b)=>groupHead(b)&&b.progress>=1&&b.active!==false&&roleOf(b)===key?n+(b.staffLimit??maxJobs(b)):n,0);
     return {key,label,icon:mobileToolIcons[key],value:current+'/'+(cap??'∞'),
      detail:`在岗 ${current} · 全图上限 ${cap??'不限'} · 可用岗位 ${capacity}`,

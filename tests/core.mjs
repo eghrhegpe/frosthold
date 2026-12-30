@@ -83,6 +83,7 @@ globalThis.__sim = { pave,roadLand,reservedWood,plantRectangle,plotRectangle,see
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
+  primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
   spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
@@ -2167,6 +2168,72 @@ function scriptedRun() {
   check('T12.4 debug bypasses work: unlockAll shows every building and clears block reasons, setEnabled(false) and ?first30 disable gating entirely, re-enabling restores stage locks',
     allOpen && rowsOpen === sim.p2.pages.newBuild.length && relocked && offRows === sim.p2.pages.newBuild.length && offBlock === '' && lessonOff,
     { allOpen, rowsOpen, relocked, offRows, offBlock, lessonOff });
+}
+
+// ---- T13: 劳动力展示口径（主岗位 + 差事、去向分桶、施工上限） -------------------------------------------
+{
+  const sim=boot(); simCount++;
+  sim.raidTimer=9999;
+  for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
+  sim.workOptions.haul=false;
+  sim.seasonIndex=1;sim.seasonTime=0;
+  for(const b of sim.buildings)if(b.type==='plot')b.sown=[{start:-100,duration:12}];
+  sim.toggleReserve();
+  const farm=sim.buildings.find(b=>b.type==='plot');
+  let carried=null,sumOk=true;
+  for(let i=0;i<1500&&!carried;i++){
+    sim.stepWorld(.05);
+    const bk=sim.laborBuckets();
+    sumOk&&=bk.working+bk.traveling+bk.idle+bk.settling===sim.villagers.length;
+    carried=sim.villagers.find(v=>v.farmPost&&v.lot&&(v.state==='toPickup'||v.state==='return'));
+  }
+  const line=carried?sim.villagerLine(carried):'';
+  const farmItem=sim.quickItems('people').find(i=>i.key==='farm');
+  check('T13.1 固定农职农夫搬运时仍算田区在岗，居民行显示“农夫 · 正在搬运（…）”',
+    !!carried&&sim.primaryCrew(farm).length===2&&sim.groupWorkers(farm).length<2&&
+    line.startsWith('农夫 · 正在搬运（')&&line.includes('固定农职')&&farmItem.value.startsWith('2/'),
+    {line,primary:sim.primaryCrew(farm).length,workers:sim.groupWorkers(farm).length,farmItem:farmItem.value});
+  check('T13.2 劳动力去向四桶之和等于人口',sumOk);
+}
+{
+  const sim=boot(); simCount++;
+  let site=null;
+  for(let x=-10;x<=10&&!site;x++)for(let z=-10;z<=10&&!site;z++){
+    if(!sim.canPlace('house',x,z,0))continue;
+    const cells=sim.footprintCells('house',x,z,0);
+    if(cells.some(t=>t.type==='forest')&&cells.every(t=>t.type!=='rock')&&sim.placeBuilding('house',x,z,0,false))site=sim.buildings.at(-1);
+  }
+  let seen=false,sumOk=true,bucketOk=false;
+  for(let i=0;site&&i<4000&&site.progress<1&&!seen;i++){
+    sim.stepWorld(.05);
+    const bk=sim.laborBuckets();
+    sumOk&&=bk.working+bk.traveling+bk.idle+bk.settling===sim.villagers.length;
+    const crew=sim.villagers.filter(v=>v.state==='clearingSite');
+    if(crew.length){seen=true;bucketOk=bk.working>=crew.length&&sim.builderCount()>=crew.length&&site.workers.length===crew.length;}
+  }
+  const item=sim.quickItems('people').find(i=>i.key==='builder');
+  check('T13.3 工地清障计入“正在工作/施工”与建筑工统计，施工上限文案注明每处工地 1 人',
+    seen&&bucketOk&&sumOk&&sim.builderCount()>=1&&item.value===sim.builderCount()+'/'+sim.builderTarget&&/每处工地 1 人/.test(item.detail),
+    {seen,bucketOk,sumOk,value:item&&item.value,detail:item&&item.detail});
+}
+{
+  const sim=boot(); simCount++;
+  sim.raidTimer=9999;
+  for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
+  sim.seasonIndex=1;sim.seasonTime=0;
+  sim.toggleReserve();
+  const farmer=sim.villagers[0];
+  sim.assignIdle(farmer);
+  const posted=!!farmer.farmPost&&farmer.state==='idle';
+  sim.resources.wood=100;
+  const spot=firstSpot(sim,'house');
+  const placed=!!spot&&sim.placeBuilding('house',spot[0],spot[1],0,false);
+  const site=sim.buildings.at(-1);
+  if(placed&&site&&site.progress<1){site.obstacles=[];site.obstacleIndex=0;site.materialsRequired=0;site.materialsDelivered=0;}
+  sim.assignIdle(farmer);
+  check('T13.4 普通模式固定农夫农闲时能接下工地施工（不再被早退拦下）',
+    placed&&posted&&farmer.job===site&&['toBuild','building'].includes(farmer.state),
+    {posted,job:farmer.job===site,state:farmer.state});
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------

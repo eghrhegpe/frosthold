@@ -117,7 +117,7 @@ function buildingDetails(b){
 }
 function buildingInfo(b){
  const def=buildingDefs[b.type],site=b.progress<1,productive=p2.isProductive(b.type),paused=b.active===false;
- const crew=productive&&!site?groupWorkers(b):[],target=b.staffLimit??maxJobs(b);
+ const crew=productive&&!site?primaryCrew(b):[],target=b.staffLimit??maxJobs(b);
  let state,detail,meta,progress;
  if(site){
   const obstacles=b.obstacles||[],done=b.obstacleIndex||0,required=b.materialsRequired||0,got=b.materialsDelivered||0,transit=b.materialsInTransit||0;

@@ -304,13 +304,12 @@ function assignIdle(v){
    // Keep the field reservation while covering the rest of the grain chain.
    if(offerMillSupply(v)||offerPickup(v,true))return true;
    if(assignProduction(v,buildings.filter(b=>b.type==='hall'||b.type==='mill')))return true;
-   if(!lesson)return offerPickup(v,false);
    if(offerPickup(v,false))return true;
    // The post guarantees first refusal next time. Let idle farmers help build or cut wood.
   }
  }
  for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
- const activeBuilders=villagers.filter(q=>q.state==='toBuild'||q.state==='building'||q.state==='clearingSite').length;
+ const activeBuilders=builderCount();
  if(activeBuilders<builderTarget){
   for(const site of buildings.filter(b=>b.progress<1).sort((a,b)=>(b.priority||1)-(a.priority||1))){
    if(site.progress>=1||site.active===false||site.workers.length)continue;
