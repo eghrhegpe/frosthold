@@ -55,8 +55,9 @@ if(!freeGrass(s,'mill',6,4))throw new Error('mill site unavailable');
 s.seedBuild('mill',6,4);
 const granaries=placeNear(s,'granary',10);
 while(s.villagers.length<12)s.spawnVillager();
-s.p2.r10Grind.setWorkers(1);
-s.p2.r10Grind.force(0);
+// R10-review：强制人数接口已移除；水磨连续性改由本机原料/成品缓冲决定。
+if(s.p2.r10Grind){s.p2.r10Grind.setWorkers?.(1);s.p2.r10Grind.force?.(0)}
+else console.warn('[logistics-lab] p2.r10Grind 已移除，按当前生产规则运行');
 s.resources.rawGrain=240;
 const mill=s.buildings.find(b=>b.type==='mill');
 const start={food:s.resources.food,raw:s.totalGrain(),deliveries:{...s.deliveries}};

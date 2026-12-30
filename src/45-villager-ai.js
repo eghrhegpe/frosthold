@@ -584,13 +584,12 @@ function stepVillagers(dt){
    // p2.workInterval(v)（幸福/宿舍等个人修正）/工具速度 η。
    // 当前标准锚点：满工具 6s，无工具 η=.65 时约 9.23s；其它工种仍走 workInterval。
    let interval;
-   if(v.job.type==='mill')interval=5;
-   else if(v.job.type==='hall')interval=12;
-   else if(typeof isField==='function'&&isField(v.job)&&typeof farmActionDuration==='function'){
-    interval=farmActionDuration(v);
-   }else{
-    interval=p2.workInterval(v);
-   }
+   // 水磨/议事厅手磨周期登记在 p2.jobs.mill/hall.cycle（49-economy.js）；
+   // 农田周期与 16-fields.js 岗位估算共用 farmActionDuration(v)。
+   const processingRule=p2.jobs[v.job.type];
+   if(processingRule?.cycle)interval=processingRule.cycle;
+   else if(typeof isField==='function'&&isField(v.job)&&typeof farmActionDuration==='function')interval=farmActionDuration(v);
+   else interval=p2.workInterval(v);
    if(isField(v.job)){
     if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}
     if(!v.job.sown?.[v.bed]&&v.wait>=interval){

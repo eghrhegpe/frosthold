@@ -1,51 +1,63 @@
 // Keep one sample per game second. Reloading starts a fresh observation window.
 const flowKeys={food:'口粮',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'};
 const ledger=[];
-// R10 standard playable mode: parallel hand-milling is enabled by default.
-const R10_GRIND={
- enabled:true,
- maxWorkers:5,
- cooldown:5,
- targetFoodPerPop:8.01
+// 原粮加工事实的唯一来源：批量、周期、缓冲、积压线、年人均需求、派工滞回。
+// 45-villager-ai 的加工周期、本文件的取料/派工/成品缓冲与无头探针都读这里，
+// 不再在状态机里散落 5/12/2/6/24/8.01 这类重复数字。
+const GRAIN_PROCESS={
+ handBatch:2,           // 议事厅手磨：每批消耗的原粮与产出的口粮
+ waterBatch:6,          // 水磨：每批最多加工的原粮
+ handCycle:12,          // 手磨一个加工周期（秒）
+ waterCycle:5,          // 水磨一个加工周期（秒）
+ waterInputBuffer:24,   // 水磨机内+在途原粮缓冲（R10-G2 候选值，全年实测前集中保留）
+ waterOutputWait:2,     // 水磨地面未被认领的成品批上限；达到后磨工释放去搬运
+ backlogRaw:24,         // 无口粮缺口时，原粮超过该储备线才允许按积压加工
+ annualFoodPerPop:8.01, // 每名居民全年口粮需求（R10 候选估算）
+ recheckSeconds:5       // 手磨派工目标的滞回重算间隔（秒）
 };
-// R10-G2 logistics probe: 12 raw grain buffer was filled by in-flight deliveries;
-// standard playable candidate raises the mill input buffer to 24 (still a probe
-// parameter, evaluate in full-year playtest before locking).
-const MILL_GRAIN_BUFFER=24;
-const r10GrindState={nextAt:-99,target:0,forced:null,batches:0,foodDropped:0,lastReason:'disabled'};
-if(R10_GRIND.enabled&&typeof p2!=='undefined'){
- p2.r10Grind={
-  state:r10GrindState,
-  setWorkers(n){R10_GRIND.maxWorkers=Math.max(1,Math.min(8,Math.floor(n)));r10GrindState.nextAt=-99},
-  force(n){r10GrindState.forced=Math.max(0,Math.min(8,Math.floor(n)));r10GrindState.nextAt=-99},
-  clearForce(){r10GrindState.forced=null;r10GrindState.nextAt=-99}
- };
-}
-function r10HallCrew(b){return (b.workers||[]).filter(w=>w&&w.job===b).length}
-function r10HallTarget(b){
- if(!R10_GRIND.enabled)return 1;
- const st=r10GrindState;
- const active=r10HallCrew(b);
- if(st.forced!=null)return Math.max(active,Math.min(R10_GRIND.maxWorkers,st.forced));
- if(gameTime<st.nextAt)return Math.max(active,st.target);
- const n=villagers.length;
- const raw=totalGrain();
- const food=resources.food||0;
- const annualNeed=n*R10_GRIND.targetFoodPerPop;
+// 议事厅是公共加工设施。buildingDefs.hall.jobs=1 只是常设厅务岗的默认编制
+// （议事厅未接入生产管理页，也不是并行手磨的人数上限）。手磨是空闲居民可随时
+// 补位的公共劳动，并发由“可用劳力 / 原粮批次 / 口粮缺口或积压批次 / 成品待运
+// 缓冲”共同决定；物理站位由 buildingApproach 的 freeStation 自然限制，因此
+// 不另设凭空的固定人数上限。
+const handmillPlan={nextAt:-99,target:0,last:null};
+function hallCrewCount(b){return (b.workers||[]).filter(w=>w&&w.job===b).length}
+// 纯计算：给定人口、口粮、原粮、可用劳力，返回手磨需求与目标人数。
+// gapBatches 只描述“补当前口粮缺口”的批次；foodGap=0 时由 backlogBatches
+// （超过储备线的原粮积压）独立驱动，修掉旧公式 ceil(foodGap/2)=0 使积压分支
+// 永远无法触发的矛盾。两种需求取较大者；原粮批次与可用劳力是硬上限。
+function handmillDemand(input){
+ const {pop,food,raw,idleReady,activeCrew}=input;
+ const annualNeed=pop*GRAIN_PROCESS.annualFoodPerPop;
  const foodGap=Math.max(0,annualNeed-food);
- const rawBatches=Math.floor(raw/2);
- const idle=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
- let desired=0,reason='no-gap';
- if(rawBatches>0&&(foodGap>0||raw>=24)){
-  // A 2-food batch is the hand-mill unit. Keep the cap small and hysteretic;
-  // idle farmers are included because they are already eligible in farmerTasks.
-  desired=Math.min(R10_GRIND.maxWorkers,rawBatches,Math.ceil(foodGap/2),active+idle);
-  reason=foodGap>0?'food-gap':'raw-backlog';
+ const rawBatches=Math.floor(raw/GRAIN_PROCESS.handBatch);
+ const gapBatches=Math.ceil(foodGap/GRAIN_PROCESS.handBatch);
+ const backlogBatches=Math.max(0,Math.floor((raw-GRAIN_PROCESS.backlogRaw)/GRAIN_PROCESS.handBatch));
+ const demandBatches=Math.max(gapBatches,backlogBatches);
+ const labor=activeCrew+idleReady;
+ let desired=0,reason='no-demand';
+ if(rawBatches>0&&demandBatches>0){
+  desired=Math.min(labor,rawBatches,demandBatches);
+  reason=foodGap>0?'food-gap':backlogBatches>0?'raw-backlog':'no-demand';
  }
- st.target=Math.max(active,desired);
- st.nextAt=gameTime+R10_GRIND.cooldown;
- st.lastReason=reason;
- return st.target;
+ return {annualNeed,foodGap,rawBatches,gapBatches,backlogBatches,demandBatches,labor,desired,reason};
+}
+// 带滞回的议事厅派工目标；已在岗人数作为下限，避免目标收缩时打断进行中的批次。
+function handmillTarget(b){
+ const active=hallCrewCount(b);
+ if(gameTime<handmillPlan.nextAt)return Math.max(active,handmillPlan.target);
+ const idleReady=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
+ const d=handmillDemand({
+  pop:villagers.length,
+  food:resources.food||0,
+  raw:totalGrain(),
+  idleReady,
+  activeCrew:active
+ });
+ handmillPlan.last=d;
+ handmillPlan.target=Math.max(active,d.desired);
+ handmillPlan.nextAt=gameTime+GRAIN_PROCESS.recheckSeconds;
+ return handmillPlan.target;
 }
 function sampleEconomy(){
  const last=ledger.at(-1);
@@ -62,10 +74,10 @@ function offerMillSupply(v,mills){
  if(totalGrain()<=0)return false;
  for(const mill of workingMills(mills)){
   const incoming=groundLots.reduce((sum,l)=>sum+(l.mill===mill?l.amount:0),0);
-  const room=MILL_GRAIN_BUFFER-(mill.millGrain||0)-incoming;
+  const room=GRAIN_PROCESS.waterInputBuffer-(mill.millGrain||0)-incoming;
   if(room<1e-8||!buildingApproach(mill,v))continue;
   for(const store of [null,...granaries()]){
-   const amount=Math.min(6,room,grainStock(store));
+   const amount=Math.min(GRAIN_PROCESS.waterBatch,room,grainStock(store));
    if(amount<1e-8)continue;
    const source=stockpileApproach({...v,lot:{foodKind:'grain',store}});
    if(!source)continue;
@@ -79,37 +91,43 @@ function offerMillSupply(v,mills){
  }
  return false;
 }
+// 水磨地面上尚未被搬运工认领的成品批数（l.worker 存在表示已被认领/在途）。
+function millUnclaimedOutput(b){
+ return fieldLots(b).filter(l=>l.kind==='food'&&!l.worker).length;
+}
+// 水磨是否留在机旁连续加工：机内仍有原粮，且成品地面批数未到搬运上限。
+// 不再绑定“恰好有另一个居民 idle”——没有其他人可搬时，成品批到上限后磨工
+// 自己走 dropGoods 的既有自领逻辑去搬运，因此不会无人搬运却无限加工爆仓，
+// 也不会只因某个居民瞬时不空闲就在还有原料时停工。在途原粮由 offerMillSupply
+// 按 waterInputBuffer 计入缓冲，不属于本批次的连续判定。
+function millShouldStay(b,produced){
+ if((b.millGrain||0)<=1e-7)return false;
+ return millUnclaimedOutput(b)+(produced>0?1:0)<GRAIN_PROCESS.waterOutputWait;
+}
 function grindGrain(v,b){
  if(b.type==='mill'){
-  const amount=Math.min(6,b.millGrain);
+  const amount=Math.min(GRAIN_PROCESS.waterBatch,b.millGrain);
   b.millGrain-=amount;
-  // With another ready villager to carry output/supply, keep milling instead of
-  // walking back from town after every 6-grain batch (regular and lesson alike).
-  const stay=b.millGrain>1e-7&&villagers.some(w=>w!==v&&readyWorker(w)&&w.state==='idle');
+  const stay=amount>0&&millShouldStay(b,amount);
   dropGoods(v,b,'food',amount,0,false,stay);
   if(stay)v.wait=0;
  }else{
   let amount=0;
   for(const store of [null,...granaries()]){
-   const take=Math.min(2-amount,grainStock(store));
+   const take=Math.min(GRAIN_PROCESS.handBatch-amount,grainStock(store));
    changeGrainStock(store,-take);
    amount+=take;
-   if(amount>=2)break;
+   if(amount>=GRAIN_PROCESS.handBatch)break;
   }
-  if(amount>0){
-   dropGoods(v,b,'food',amount);
-   if(R10_GRIND.enabled){
-    r10GrindState.batches++;
-    r10GrindState.foodDropped+=amount;
-   }
-  }
+  if(amount>0)dropGoods(v,b,'food',amount);
  }
  return false;
 }
-p2.jobs.mill={stockKey:'food',work:grindGrain};
-p2.jobs.hall={stockKey:'food',work:grindGrain};
+// 周期/批量随工种定义登记：45 状态机读 rule.cycle，避免 5s/12s 写在 AI 里。
+p2.jobs.mill={stockKey:'food',work:grindGrain,cycle:GRAIN_PROCESS.waterCycle,batch:GRAIN_PROCESS.waterBatch,buffer:GRAIN_PROCESS.waterInputBuffer,outputWait:GRAIN_PROCESS.waterOutputWait};
+p2.jobs.hall={stockKey:'food',work:grindGrain,cycle:GRAIN_PROCESS.handCycle,batch:GRAIN_PROCESS.handBatch};
 p2.pages.productionTypes.push('mill');
-p2.pages.productionDesc.mill='每批最多加工 6 原粮，成品运入库后计入口粮。';
+p2.pages.productionDesc.mill=`每批最多加工 ${GRAIN_PROCESS.waterBatch} 原粮，成品运入库后计入口粮。`;
 function toggleReserve(){
  resources.autoFarm=!resources.autoFarm;
  if(resources.autoFarm){
@@ -228,21 +246,19 @@ function jobLimit(b){
  if(stockReached(b))return 0;
  if(b.active===false)return 0;
  if(b.type==='mill'&&!(b.millGrain>0))return 0;
+ const hallTarget=b.type==='hall'?handmillTarget(b):0;
  if(b.type==='hall'||b.type==='mill'){
   const waiting=fieldLots(b).filter(l=>l.kind==='food'&&!l.worker);
-  // A mill may keep one finished batch on the ground while the same worker
-  // starts the next one; a second waiting batch means the carrier is lagging.
-  // R10-G: parallel hand milling may have one unreserved output lot per active
-  // grinder; reserved lots already have a carrier and must not block the next batch.
-  const hallWaitLimit=R10_GRIND.enabled?Math.max(1,r10HallTarget(b)):1;
-  if(waiting.length>=(b.type==='mill'?2:hallWaitLimit))return 0;
+  // 水磨：地面未认领成品达到 waterOutputWait 批即停，等搬运工腾位。
+  // 手磨：每名在产磨工最多对应 1 批未认领成品（随目标人数伸缩，而非固定 1 或 5）；
+  // 已被搬运者 reserve 的批次带 l.worker，不占用该等待额度。
+  const waitCap=b.type==='mill'?GRAIN_PROCESS.waterOutputWait:Math.max(1,hallTarget);
+  if(waiting.length>=waitCap)return 0;
  }
  if(b.type==='hall'){
-  if(R10_GRIND.enabled){
-   if(totalGrain()<=0)return 0;
-   return r10HallTarget(b);
-  }
-  return totalGrain()>0&&(!workingMills().length||lesson&&lesson.waterIdle>=15)?1:0;
+  // 手磨是公共劳动：与水磨并行，不再以“没有水磨/水磨闲置”为排他前提。
+  if(totalGrain()<=0)return 0;
+  return hallTarget;
  }
  return b.staffLimit??buildingDefs[b.type].jobs;
 }
@@ -268,7 +284,7 @@ function economyPage(){
  <p class="pageSub">未成年或安置中 ${trainees.length} 人</p>
  <div class="pageSection">原粮加工</div>
  <p class="pageSub">粮仓与堆场原粮 ${totalGrain().toFixed(1)} · 启用水磨 ${workingMills().length} 座</p>
- <p class="pageSub">农田收获原粮。搬运工从库房送原粮到水磨，加工完成后再把口粮运入库。水磨与议事厅手磨可同时工作：水磨连续加工更省劳动，手磨在秋收峰值或缺料时由空闲居民并行补位。</p>
+ <p class="pageSub">农田收获原粮。搬运工从库房送原粮到水磨，加工完成后再把口粮运入库。水磨与议事厅手磨可同时工作：水磨连续加工更省劳动，手磨由空闲居民按口粮缺口与原粮积压量并行补位，人数随可用劳力和待加工批次伸缩。</p>
  <div class="pageActions"><button data-mode="mill">选址建造水磨 · 20 木 8 石</button></div>
  <div class="pageSection">农田自动调度 · ${reserveStatus}</div>
  <p class="pageSub">农田按当季工作量动态估算用工（春播整季、入秋约 45 秒成熟后约 45 秒抢收；工具越好单格用时越短），农闲时可送料、磨粮和搬运。粮仓满时收获留在地面待运，入冬仍在田里的作物会受霜损失。</p>

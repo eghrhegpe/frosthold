@@ -26,8 +26,8 @@ function siteFacts(b){
  if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · 铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();
  if(t==='woodcutter')info='每批 2 木材 · 木材库存 '+n(resources.wood);
- if(t==='mill')info='原粮 '+(b.millGrain||0).toFixed(1)+' / 12 · 在途 '+groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)+' · 每批最多 6';
- if(t==='hall')info='手磨每批最多 2 · 全村原粮 '+n(totalGrain())+' · 启用水磨 '+workingMills().length;
+ if(t==='mill')info=`原粮 ${(b.millGrain||0).toFixed(1)} / ${GRAIN_PROCESS.waterInputBuffer} · 在途 ${groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)} · 每批最多 ${GRAIN_PROCESS.waterBatch}`;
+ if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 启用水磨 ${workingMills().length}`;
  return [{wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(stockReached(b)?'已达停产线':'库存停产线'),
   info+'。全村库存 '+stock+' · 本楼停产线 '+(b.stopAt??'不限')];
 }

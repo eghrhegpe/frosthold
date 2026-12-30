@@ -53,8 +53,9 @@ function runVariant(v){
  }
  const granaries=placeNear(s,'granary',10);
  while(s.villagers.length<12)s.spawnVillager();
- s.p2.r10Grind.setWorkers(v.workers);
- if(v.force!=null)s.p2.r10Grind.force(v.force);
+ // R10-review：强制人数接口已移除，手磨改由工作量/劳力驱动；此处仅保留历史脚本可运行性。
+ if(s.p2.r10Grind){s.p2.r10Grind.setWorkers?.(v.workers);if(v.force!=null)s.p2.r10Grind.force?.(v.force)}
+ else console.warn(`[process-lab] p2.r10Grind 已移除，${v.id} 变体按自动工作量规则运行`);
  // p2.food.add('grain') books edible grain/food types; the hand-mill input is
  // the rawGrain ledger. Set it directly for this controlled supply test.
  s.resources.rawGrain=240;
@@ -103,7 +104,7 @@ function runVariant(v){
   millWorkPct:+(100*millWork/personSeconds).toFixed(2),
   haulPct:+(100*haulSeconds/personSeconds).toFixed(2),
   queueAvg:Object.fromEntries(Object.entries(q).map(([k,x])=>[k,+(x/Math.max(1,samples)).toFixed(2)])),
-  grindState:s.p2.r10Grind.state
+  grindState:s.p2.r10Grind?.state??null
  };
 }
 const variants=[
