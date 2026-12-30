@@ -3,7 +3,7 @@
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
-//   node tests/core.mjs --fields | --scale [--compare]
+//   node tests/core.mjs --fields | --scale [--compare] [--tail --verbose] [--handoff | --longest]
 //   node tests/core.mjs --economy [--growth-only]
 //
 // How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
@@ -132,6 +132,7 @@ function boot(randomSeed, tutorial=false, audit=null) {
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   new vm.Script(gameSrc + '\n' + HOOK + (args.includes('--posts')||args.includes('--scale')?`
+  __sim.assignProduction=assignProduction;
   __sim.comparePlots=compare=>{
    const cost=travelCost;
    __sim.costCalls=0;
@@ -373,7 +374,7 @@ function firstSpot(sim, type, rot = 0) {
 let simCount=0;
 if(args.includes("--scale")){
  const {scale}=await import("./scale.mjs");
- scale(boot,check,args.includes('--compare'));
+ scale(boot,check,args.includes('--compare'),args.includes('--tail'),args.includes('--longest')?'longest':args.includes('--handoff'));
  process.exit(results.some(r=>!r.ok)?1:0);
 }
 function fieldDispatch(harvest,trim){

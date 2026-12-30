@@ -1,8 +1,8 @@
 // Controlled spring workload. Extend the starting plots and flatten only the test footprint.
-export function scale(boot,check,compare=false){
+export function scale(boot,check,compare=false,tail=false,handoff=false){
  const totals={};
  const strategies=compare?['nearest','edge','cost','spread']:['nearest'];
- for(const startAt of compare?['home','west','east']:['home'])
+ for(const startAt of compare||tail||handoff?['home','west','east']:['home'])
  for(const strategy of strategies)
  for(const shape of [3,5,10,'compact','openU','U','overlap']){
   if(shape==='overlap'&&(strategy!=='nearest'||startAt!=='home'))continue;
@@ -50,11 +50,35 @@ export function scale(boot,check,compare=false){
   }
   if(compare&&!forest)s.comparePlots(plotStrategy(strategy));
   let earlyIdle=0,walk=0,idle=0,duplicates=0,peak=0,steps=0;
-  const seen=new Set();
+  const seen=new Set(),claims=new Map();
+  let transfer;
+  const trace=tail&&!forest&&!handoff;
   for(;steps<(forest?600:1100);){
    const pending=!forest&&sites.some(b=>!b.sown?.[0]&&!b.workers.length);
    const before=people.map(v=>[v.x,v.z]);
+   const previous=trace&&people.map(v=>v.job);
    s.stepWorld(.05);steps++;
+   if(trace){
+    for(const [i,v] of people.entries()){
+     const b=previous[i],record=claims.get(b);
+     if(record&&b.sown?.[0]&&!record.end)record.end=steps;
+     if(v.job!==b&&sites.includes(v.job)){
+      claims.set(v.job,{worker:i+1,start:steps,walk:0,alone:0,closer:0});
+     }
+    }
+    for(const [i,v] of people.entries()){
+     const b=previous[i],record=claims.get(b);
+     if(!record||record.end)continue;
+     const delta=Math.hypot(v.x-before[i][0],v.z-before[i][1]);
+     record.walk+=delta;
+     if(delta<1e-6||claims.size!==sites.length)continue;
+     const idlePeers=people.filter(w=>w!==v&&w.state==='idle');
+     if(idlePeers.length)record.alone++;
+     // Straight-line comparison only. No extra searches or reassignment.
+     const distance=w=>Math.hypot(w.x-b.x+.5,w.z-b.z+.5);
+     if(idlePeers.some(w=>distance(w)+1<distance(v)))record.closer++;
+    }
+   }
    const targets=new Set();
    for(const [i,v] of people.entries()){
     walk+=Math.hypot(v.x-before[i][0],v.z-before[i][1]);
@@ -64,6 +88,25 @@ export function scale(boot,check,compare=false){
     const key=forest?v.treeId:v.job;
     if(key==null||targets.has(key))duplicates++;
     targets.add(key);
+   }
+   // Counterfactual: one transfer after all plots are claimed, before work begins.
+   if(handoff&&!forest&&!transfer&&seen.size===sites.length){
+    const remaining=v=>v.path.slice(v.pathIndex).reduce((sum,p,i,path)=>{
+     const prev=path[i-1]??v;
+     return sum+Math.hypot(p.x-prev.x,p.z-prev.z);
+    },0);
+    const walking=people.filter(v=>v.state==='toWork');
+    const candidates=handoff==='longest'?walking.sort((a,b)=>remaining(b)-remaining(a)).slice(0,1):walking;
+    for(const v of candidates){
+     const b=v.job,distance=w=>Math.hypot(w.x-b.x+.5,w.z-b.z+.5);
+     const peer=people.filter(w=>w.state==='idle'&&distance(w)+1<distance(v))
+      .sort((a,c)=>distance(a)-distance(c))[0];
+     if(!peer)continue;
+     s.releaseVillager(v);
+     if(!s.assignProduction(peer,[b]))throw Error('Transfer failed');
+     transfer={at:steps/20,from:people.indexOf(v)+1,to:people.indexOf(peer)+1};
+     break;
+    }
    }
    peak=Math.max(peak,targets.size);
    if(!forest&&sites.every(b=>b.sown?.[0]))break;
@@ -77,9 +120,18 @@ export function scale(boot,check,compare=false){
    t.searches+=s.searches;
    t.costCalls+=s.costCalls;
   }
+  let finish;
+  if(trace){
+   const records=[...claims.values()];
+   check('Tail accounting '+shape+' '+startAt+' '+strategy,records.length===sites.length&&
+    records.every(r=>r.end>r.start)&&records.some(r=>r.end===steps));
+   finish=records.map((r,i)=>({claim:i+1,worker:r.worker,start:r.start/20,end:r.end/20,
+    walk:+r.walk.toFixed(2),withIdle:r.alone/20,closer:r.closer/20}))
+    .filter(r=>r.claim>sites.length-crew||r.end===steps/20);
+  }
   check('Scale '+shape+' '+startAt+' '+strategy,!duplicates&&s.searches<=(forest?30:sites.length*2)&&peak===crew&&seen.size===sites.length&&
    (forest?output>0:output===sites.length&&sites[0].region.length===sites.length),
-   {crew,sites:sites.length,peak,output,seconds:steps/20,walk:+walk.toFixed(2),idlePct:+(100*idle/steps/crew).toFixed(2),earlyIdleSeconds:forest?undefined:earlyIdle/20,duplicates,searches:s.searches,costCalls:s.costCalls});
+   {transfer,finish,crew,sites:sites.length,peak,output,seconds:steps/20,walk:+walk.toFixed(2),idlePct:+(100*idle/steps/crew).toFixed(2),earlyIdleSeconds:forest?undefined:earlyIdle/20,duplicates,searches:s.searches,costCalls:s.costCalls});
  }
  if(compare)console.table(totals);
 }
