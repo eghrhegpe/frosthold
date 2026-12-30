@@ -44,6 +44,44 @@ export function postChecks(boot,firstSpot,check){
  {
   const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
   for(const b of s.buildings)b.active=b===yard;
+  yard.staffLimit=2;
+  const [a,b]=s.villagers.slice(-2);
+  s.assignIdle(a);
+  s.assignIdle(b);
+  const original=a.treeId,other=b.treeId,p=s.treePositions[other];
+  s.releaseVillager(b);
+  a.x=p.x;a.z=p.z;
+  s.rerouteTrip(a);
+  check('Open forest keeps reachable claim beside a closer free tree',original!==other&&a.treeId===original&&a.job===yard,{original,other,actual:a.treeId});
+  s.removedForest.add(original);
+  s.rerouteTrip(a);
+  check('Lost tree switches to a reachable alternative',a.job===yard&&a.treeId!==original);
+  s.inspect(yard);s.demolish();
+  check('Demolition releases tree',!a.job&&a.treeId==null&&!yard.workers.includes(a));
+ }
+ {
+  const s=boot(12345);
+  for(const b of s.buildings)b.active=b.type==='plot';
+  s.toggleReserve();
+  s.stepWorld(.05);
+  const [a,b]=s.villagers.filter(v=>v.job?.type==='plot'),first=a.job;
+  s.rerouteTrip(a);
+  check('Rerouting retains ready plot',a.job===first&&a.bed===0);
+  first.fallow=true;
+  s.rerouteTrip(a);
+  check('Invalid bed switches within group without stealing',a.job?.region===first.region&&a.job!==first&&a.job!==b.job&&!first.workers.includes(a));
+  const blocked=a.job,obstacle=s.villagers.find(v=>!v.job);
+  Object.assign(obstacle,{state:'building',x:blocked.x-.5,z:blocked.z-.5});
+  s.rerouteTrip(a);
+  check('Blocked plot redirects to another free bed',a.job?.region===first.region&&a.job!==blocked&&a.job!==b.job&&!blocked.workers.includes(a));
+  const plot=b.job;
+  s.inspect(plot);s.demolish();
+  check('Demolition releases bed',!b.job&&b.bed==null&&!plot.workers.includes(b));
+ }
+
+ {
+  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
+  for(const b of s.buildings)b.active=b===yard;
   s.buildingDefs.lumber.jobs=yard.staffLimit=3;
   const crew=s.villagers.slice(-3);
   for(const v of crew)s.assignIdle(v);
@@ -53,11 +91,29 @@ export function postChecks(boot,firstSpot,check){
   for(const v of crew)s.rerouteTrip(v);
   check('Rerouting keeps the last three claims',crew.every((v,i)=>v.job===yard&&v.treeId===ids[i]&&v.path.length)&&yard.workers.length===3);
   for(const v of crew)s.releaseVillager(v);
-  const [a,blocker]=crew,p=s.treePositions[ids[0]];
-  Object.assign(blocker,{state:'building',x:p.x,z:p.z});
+ }
+ {
+  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
+  for(const b of s.buildings)b.active=b===yard;
+  const [a,...blockers]=s.villagers.slice(-4),ids=[];
+  // Discover four reachable cells in search order, keeping one trunk per cell.
+  for(let i=0;i<4;i++){
+   s.assignIdle(a);
+   const id=a.treeId;
+   ids.push(id);
+   s.releaseVillager(a);
+   s.treePositions.forEach((p,k)=>{if(p.cell===s.treePositions[id].cell)s.removedForest.add(k)});
+  }
+  s.treePositions.forEach((_,k)=>s.removedForest.add(k));
+  for(const id of ids)s.removedForest.delete(id);
+  blockers.forEach((v,i)=>{
+   const {x,z}=s.treePositions[ids[i]];
+   Object.assign(v,{state:'building',x,z});
+  });
+  s.countSearches();
   s.assignIdle(a);
-  check('Skip a reachable tree with no standing room',a.job===yard&&ids.slice(1).includes(a.treeId)&&a.path.length>0);
-
+  check('Three blocked cells use one search',s.searches===1,s.searches);
+  check('Skip blocked trees for the fourth cell',a.job===yard&&a.treeId===ids[3]&&a.path.length>0);
  }
  {
   const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');

@@ -35,7 +35,7 @@ function findPath(sx,sz,tx,tz){
 // Multi-target Dijkstra: search once for the nearest reachable work tile.
 // The previous implementation ran a full A* separately for every perimeter tile;
 // several idle villagers doing that every simulation tick could stall the whole page.
-function reachableApproach(v,candidates,site=null){
+function reachableApproach(v,candidates,site=null,accept=null){
  // Only the clearing crew can cross its own unfinished footprint.
  function passable(x,z){
   if(walkable(x,z))return true;
@@ -50,7 +50,7 @@ function reachableApproach(v,candidates,site=null){
  const start=site&&passable(rawX,rawZ)?{x:rawX,z:rawZ}:nearestWalkableCell(rawX,rawZ);if(!start)return null;
  const key=(x,z)=>z*SIZE+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=[{x:start.x,z:start.z,g:0}],closed=new Set();
  while(open.length){open.sort((a,b)=>a.g-b.g);const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
-  if(goals.has(nk)){const path=[{x:n.x-HALF+.5,z:n.z-HALF+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF+.5,z:cur.z-HALF+.5})}path.reverse();const t=goals.get(nk);return {...t,path,pathCost:dist.get(nk)}}
+  if(goals.has(nk)){const path=[{x:n.x-HALF+.5,z:n.z-HALF+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF+.5,z:cur.z-HALF+.5})}path.reverse();const t=goals.get(nk);const ap={...t,path,pathCost:dist.get(nk)};if(!accept||accept(ap))return ap}
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!passable(x,z)||closed.has(k))continue;const ng=n.g+(travelCost(grid[k]));if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
  }
  return null;

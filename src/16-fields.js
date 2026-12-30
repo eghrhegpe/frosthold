@@ -41,10 +41,12 @@ function canSow(b,bed){
 function fieldBedReady(b,bed){
  return cropStage(b.sown?.[bed])===4||canSow(b,bed);
 }
+function claims(crew,v,key){
+ return new Set(crew.filter(w=>w!==v&&onProduction(w)).map(w=>w[key]));
+}
 function availableFieldBed(b,v){
- const beds=b.type==='plot'?[0]:[0,1];
- return beds.filter(i=>fieldBedReady(b,i)&&!b.workers.some(w=>w!==v&&w.bed===i&&
-  (w.state==='toWork'||w.state==='working')))
+ const busy=claims(b.workers,v,'bed');
+ return (b.type==='plot'?[0]:[0,1]).filter(i=>fieldBedReady(b,i)&&!busy.has(i))
   .sort((a,z)=>cropStage(b.sown?.[z])-cropStage(b.sown?.[a]))[0];
 }
 function sowBed(b,bed){

@@ -65,7 +65,13 @@ function makeStub() {
 }
 
 const HOOK = `
-globalThis.__sim = { rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
+globalThis.__sim = {
+  countSearches(){
+   const search=reachableApproach;
+   this.searches=0;
+   reachableApproach=(...args)=>{this.searches++;return search(...args)};
+  },
+  rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWelcome,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
@@ -392,12 +398,13 @@ function fieldDispatch(harvest,trim){
  const stats={harvest,trim,steps,distance:+distance.toFixed(2),split};
 
  check('Shared plots reserve distinct beds and finish '+(harvest?'harvest':'sowing')+(trim?' after downsizing':''),
-  steps<=(trim?500:320)&&distance<=(trim?14:21)&&!duplicate&&routes.size===2&&takeover&&split[0]+split[1]===9+Number(trim),stats);
+  plots.every(b=>!b.workers.length)&&[...routes.keys()].every(v=>v.bed==null)&&steps<=(trim?500:320)&&distance<=(trim?14:21)&&!duplicate&&routes.size===2&&takeover&&split[0]+split[1]===9+Number(trim),stats);
 }
 for(const harvest of [false,true])for(const trim of [false,true])fieldDispatch(harvest,trim);
 if(args.includes('--fields'))process.exit(results.some(r=>!r.ok)?1:0);
 
 postChecks(seed=>{simCount++;return boot(seed)},firstSpot,check);
+if(args.includes('--claims'))process.exit(results.some(r=>!r.ok)?1:0);
 if(args.includes('--posts')){replay(boot,firstSpot);process.exit(results.some(r=>!r.ok)?1:0)}
 const t0 = performance.now();
 const sim0 = boot(); simCount++;
@@ -980,7 +987,7 @@ const sim0 = boot(); simCount++;
       }
     }
     const count=sim.removedForest.size-n;
-    if(count)valid &&= [...ids].filter(id=>sim.removedForest.has(id)).length===count;
+    if(count)valid &&= targets.every(v=>!sim.removedForest.has(v.treeId))&&[...ids].filter(id=>sim.removedForest.has(id)).length===count;
     cuts+=count;
   }
   // At 20 Hz the previous lane-only implementation had 546 close pair samples.

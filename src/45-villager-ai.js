@@ -1,4 +1,4 @@
-// Cached free walkable home spots for idle wandering: same candidate set and order as filtering getHomeSpots() directly, but avoids a per-tick allocation. Key tracks building occupancy changes (add/remove/rotate), cleared rocks and save loads.
+// Cache idle destinations until terrain or occupancy changes.
 let _freeHomeSpots=null,_freeHomeSpotsKey='';
 function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF)*SIZE+Math.floor(s.x+HALF)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
 function gatherForestOk(b){return treePositions.some((p,i)=>!removedForest.has(i)&&Math.hypot(p.x-b.x,p.z-b.z)<=4.5)}
@@ -40,26 +40,28 @@ function forestTask(b,id){
  return b.forestMode!==1&&!removedForest.has(id)&&(!lesson||!lessonProtected(id))?'cut':'';
 }
 function lumberApproach(b,v){
- const busy=new Set(villagers.filter(w=>w!==v&&w.job?.type==='lumber'&&onProduction(w)).map(w=>w.treeId));
- const cuts=[],plants=[],spots=workSpots(v);
+ const busy=claims(villagers.filter(w=>w.job?.type==='lumber'),v,'treeId');
+ const cuts=[],plants=[],own=[],spots=workSpots(v);
  treePositions.forEach((p,id)=>{
   if(busy.has(id))return;
   const task=forestTask(b,id);
-  if(task)(task==='plant'?plants:cuts).push({...p,id});
+  if(!task)return;
+  const plant=task==='plant';
+  (v.job===b&&id===v.treeId&&plant===v.planting?own:plant?plants:cuts).push({...p,id,plant});
  });
- for(const pool of [plants,cuts]){
-  let trees=pool,ap;
-  while(trees.length&&(ap=reachableApproach(v,trees))){
+ for(const pool of [own,plants,cuts]){
+  if(!pool.length)continue;
+  const route=reachableApproach(v,pool,null,ap=>{
    const from=ap.path.at(-2)||v;
    const dist=p=>Math.hypot(p.x-from.x,p.z-from.z);
-   for(const tree of trees.filter(p=>p.cell===ap.cell).sort((a,b)=>dist(a)-dist(b))){
+   for(const tree of pool.filter(p=>p.cell===ap.cell).sort((a,b)=>dist(a)-dist(b))){
     if(!treeStation(ap,tree,from,spots))continue;
-    v.planting=pool===plants;
+    v.planting=tree.plant;
     v.treeId=tree.id;
-    return ap;
+    return true;
    }
-   trees=trees.filter(p=>p.cell!==ap.cell);
-  }
+  });
+  if(route)return route;
  }
  return null;
 }
@@ -129,7 +131,7 @@ function productionQueue(v,skip=null,region=null){
   roles.set(key,(roles.get(key)||0)+1);
  }
 
- // 劳动资格：peopleCanWork 把年龄/教育分开判定（关闭时恒 true；毕业未成年人可上岗）。
+
  if(typeof p2!=='undefined'&&typeof p2.peopleCanWork==='function'&&!p2.peopleCanWork(v))return [];
  for(const b of region??buildings){
   if(skip?.has(b)||b.removed||b.progress<1||b.active===false||!p2.isJobType(b.type))continue;
@@ -201,7 +203,13 @@ function rerouteTrip(v){
   case 'toSite':ap=siteApproach(b,v);break;
   case 'toBuild':nextSiteTrip(v,b);return;
   case 'toRock':ap=rockApproach(b,v);break;
-  case 'toWork':ap=b.type==='lumber'?lumberApproach(b,v):buildingApproach(b,v);break;
+  case 'toWork':
+   if(b.type==='lumber')ap=lumberApproach(b,v);
+   else if(isField(b)){
+    if(v.bed!=null&&fieldBedReady(b,v.bed)&&!claims(b.workers,v,'bed').has(v.bed))ap=buildingApproach(b,v);
+    if(!ap&&continueFieldWork(v,b))return;
+   }else ap=buildingApproach(b,v);
+   break;
  }
  if(ap){delete v.blockedHaulSince;sendVillager(v,ap.x,ap.z,v.state,b,ap.path)}
  else if(v.state==='return'||v.state==='toSite'){
@@ -314,11 +322,11 @@ function trimProduction(crew,limit){
  for(const v of staff.slice(limit))interruptTask(v,'staff');
 }
 function leaveStation(v){
- v.bed=null;
+ v.treeId=v.bed=null;
  if(v.job?.workers)v.job.workers=v.job.workers.filter(w=>w!==v);
 }
 function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(lesson)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
-// Walkable cells around a rock tile, resolved through the shared multi-goal Dijkstra.
+
 function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF),gz=Math.floor(q.t.wz+HALF),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
 function assignProduction(v,region=null,recall=false,tried=null){
  const jobs=productionQueue(v,tried,region);
