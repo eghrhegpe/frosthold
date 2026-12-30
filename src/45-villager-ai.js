@@ -272,18 +272,25 @@ function canInterrupt(v,reason){
  if(reason==='harvest')return helperStates.has(v.state);
  return reason==='pause'&&(onProduction(v)||helperStates.has(v.state));
 }
+// A station shift is part of the same production cycle.
+function investedWork(v){
+ return v.state==='working'?v.wait:v.state==='toWork'?(v.path?.at(-1)?.resumeWork??0):0;
+}
+function retainWorker(a,b){
+ const rank=v=>investedWork(v)+(v.state==='working'||investedWork(v)>0?1:0);
+ return rank(b)-rank(a);
+}
 function interruptTask(v,reason){
  if(!canInterrupt(v,reason))return false;
- v.lastInterrupt={reason,time:gameTime,state:v.state,x:v.job?.x,z:v.job?.z,work:v.state==='working'?v.wait:0};
+ v.lastInterrupt={reason,time:gameTime,state:v.state,x:v.job?.x,z:v.job?.z,work:investedWork(v)};
  releaseVillager(v);
  return true;
 }
 function trimProduction(crew,limit){
  // Keep higher priority jobs, then invested work. Never rank walking by idle wait.
- const work=v=>v.state==='working'?1+v.wait:0;
  const staff=crew.filter(v=>canInterrupt(v,'staff'));
  if(staff.length<=limit)return;
- staff.sort((a,b)=>jobPriority(b.job)-jobPriority(a.job)||work(b)-work(a));
+ staff.sort((a,b)=>jobPriority(b.job)-jobPriority(a.job)||retainWorker(a,b));
  for(const v of staff.slice(limit))interruptTask(v,'staff');
 }
 function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(lesson)v.forage=null;leaveLot(v);v.bed=null;if(v.job&&v.job.workers)v.job.workers=v.job.workers.filter(w=>w!==v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}

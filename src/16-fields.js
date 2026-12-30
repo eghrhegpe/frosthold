@@ -141,9 +141,11 @@ function farmCrew(b){
 function reconcileFarmCrews(){
  let remaining=roleCaps.farm??Infinity;
  const counts=new Map();
- for(const v of villagers){
+ // Reserve posts before trimming active crews, using the same retention order.
+ const farmers=villagers.filter(v=>v.farmPost);
+ farmers.sort((a,b)=>jobPriority(b.farmPost)-jobPriority(a.farmPost)||retainWorker(a,b));
+ for(const v of farmers){
   const post=v.farmPost;
-  if(!post)continue;
   const region=post.region||post;
   const used=counts.get(region)||0;
   if(!resources.autoFarm||post.removed||remaining<=0||used>=(post.staffLimit??maxJobs(post))){

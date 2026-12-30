@@ -153,7 +153,43 @@ function interruptionReplay(delay=0){
    !lost&&kept&&incoming.lastInterrupt?.reason==='staff'&&seconds<20);
  }
 }
+function farmInterruptReplay(){
+ for(const kind of ['role','site'])for(const shifting of [false,true]){
+  const s=boot(12345);
+  s.buildings.forEach(b=>b.active=false);
+  s.seedBuild('farm',6,6);
+  const farm=s.buildings.at(-1);
+  farm.sown=[{start:-100,duration:12},{start:-100,duration:12}];
+  s.resources.autoFarm=true;
+  s.workOptions.move=true;
+  // The second reserved farmer reaches the crop first.
+  const [a,b]=s.villagers;
+  [a.x,a.z,b.x,b.z]=[b.x,b.z,a.x,a.z];
+  const progress=v=>v.state==='working'?v.wait:v.path.at(-1)?.resumeWork||0;
+  for(let i=0;i<300;i++){
+   s.stepWorld(.05);
+   if(shifting?b.state==='toWork'&&progress(b)>0:b.state==='working'&&progress(b)>=2)break;
+  }
+  const work=progress(b),bed=b.bed;
+  if(!a.farmPost||b.job!==farm||work<=progress(a)||shifting!==(b.state==='toWork'))throw Error('farm replay setup');
+  const resize=n=>kind==='role'?s.changeRoleCap('farm',n):s.adjustStaff(farm,n);
+  resize(-1);
+  const lost=b.job!==farm||b.bed!==bed||progress(b)!==work;
+  const released=!a.farmPost&&a.lastInterrupt?.reason==='staff';
+  resize(1);
+  s.stepWorld(.05);
+  const reclaimed=lost&&b.job===farm&&b.bed===bed;
+  const preserved=b.job===farm&&b.bed===bed&&progress(b)>=work;
+  const start=s.gameTime;
+  while(!s.groundLots.some(l=>l.kind==='rawGrain')&&s.gameTime-start<12)s.stepWorld(.05);
+  const seconds=+(s.gameTime-start).toFixed(2);
+  console.log('T16',kind,{shifting,lost,reclaimed,work:+work.toFixed(2),seconds});
+  if(!args.includes('--interrupts'))check('T16 '+kind+' 固定农职减员保留'+(shifting?'换位':'在岗')+'进度',
+   !lost&&released&&preserved&&seconds<6);
+ }
+}
 if(args.includes('--interrupts')){
+ farmInterruptReplay();
  for(const delay of [0,.25,.5,1,2,4])interruptionReplay(delay);
  process.exit(0);
 }
@@ -2373,6 +2409,7 @@ function scriptedRun() {
 }
 
 interruptionReplay();
+farmInterruptReplay();
 simCount+=2;
 {
  const s=boot();simCount++;
