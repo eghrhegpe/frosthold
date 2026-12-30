@@ -1,10 +1,10 @@
 {
  "t": 1080,
  "season": 3,
- "food": 1.78,
+ "food": 22.54,
  "wood": 9,
  "stone": 23,
- "pop": 8,
+ "pop": 6,
  "buildings": [
   "hall:1",
   "house:1",
@@ -23,7 +23,7 @@
   "watch:1"
  ],
  "deliveries": {
-  "food": 120,
+  "food": 164,
   "wood": 90,
   "stone": 5
  },
@@ -32,12 +32,10 @@
  "roads": 12,
  "villagerStates": [
   "idle",
-  "idle",
-  "idle",
-  "idle",
-  "idle",
-  "idle",
-  "idle",
+  "return",
+  "toWork",
+  "working",
+  "working",
   "working"
  ]
 }
