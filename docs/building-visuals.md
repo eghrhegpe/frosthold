@@ -51,3 +51,7 @@
 改动文件：`src/10-defs-buildings.js`（hall 独立分支、house/granary/watch 重写）、`src/18-living-fx.js`（hall 烟囱锚点）、
 `src/21-storage-market.js`（barn/market）、`src/23-trade.js`（tradingPost）。
 验证同前：build 通过、`tests/core.mjs` 252/252；`_serve/test-models.html` 改为自动摆 10 栋（含粮仓/哨塔/仓库/市集/贸易站）供真机核对。
+
+## 背景口径
+
+本文所谓「伐木场/民居/粮仓」等原型只按**功能与构造**参考真实传统乡村建筑，不限定国家、民族或历史年代。整体风格定位见 [art-direction.md](art-direction.md)：架空传统乡村；半木墙、金色点缀等现有做法保留，除非在实际缩略视角下影响协调或辨识。
