@@ -36,9 +36,8 @@
 // p2.food.consume(amt)  => 实际扣除量 took   最多扣到 0。
 
 // p2.food.kindFor(v)    => 品类键           返程 'food' 携带物入账时调用：默认 'food'（不分品类）。
-//      2.2 整体替换 p2.food = { add, consume, clamp, kindFor }：resources.food 仍是总量，
-//      另维护 resources.foodTypes={grain,vegetable,protein,fruit}，每次操作后 sum(foodTypes)===resources.food。
-//      默认实现只加减 resources.food 总量、忽略 kind。
+//      2.2 整体替换 p2.food = { add, consume, kindFor }：唯一账本为 resources.foodTypes，
+//      resources.food 是求和的派生总量视图（旧存档在 load() 边界迁移）。默认实现忽略 kind。
 // 已接线的调用点：45 返程食物、50 日常耗粮/新居民 10/狼袭 12、30 拆除后钳制、10 建筑食物成本、
 //      （60 的离线结算已于 2026-12-29 移除，读档不再补发任何食物。）
 //

@@ -603,6 +603,17 @@ const sim0 = boot(); simCount++;
 }
 
 {
+ const sim=boot(); simCount++;
+ const store={type:'barn',active:true,foodStock:0,rawGrain:0};
+ const lot={kind:'rawGrain',amount:50,store};
+ sim.groundLots.push(lot);
+ const v={lot};
+ sim.finishLot(v);
+ check('Raw grain delivery respects barn storageCapacity (30), not granary capacity (120)',
+  near(store.rawGrain,30,1e-9)&&near(lot.amount,20,1e-9));
+}
+
+{
   const sim=boot(); simCount++;
   const buffer=sim.grid.filter(t=>sim.grid.some(c=>c.build&&Math.max(Math.abs(t.x-c.x),Math.abs(t.z-c.z))<=1));
   check('Starter footprints and one-cell buffer have no live resources',

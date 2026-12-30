@@ -74,7 +74,7 @@ function finishLot(v){
  if(key==='food')gain=p2.food.add(l.foodKind,Math.min(gain,l.reserved??gain),l.store,l);
  else if(key==='rawGrain'){
   const store=l.store??null;
-  const capacity=store?granaryCapacity:depotFoodCapacity;
+  const capacity=store?storageCapacity(store):depotFoodCapacity;
   gain=Math.min(gain,l.reserved??gain,Math.max(0,capacity-storedFood(store)-grainStock(store)));
   changeGrainStock(l.store,gain);
  }

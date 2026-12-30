@@ -14,7 +14,7 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(saveSlot));buil
   // Re-score old campaigns from the frozen fifth winter, never the live village.
   if(lesson.result&&lesson.summary)lesson.result=lessonGoals(lesson.summary);
  }
- groundLots.splice(0,groundLots.length,...(d.groundLots||d.grainLots?.map(l=>({...l,kind:'food',foodKind:'grain',source:'farm'}))||[]));haulTarget=d.haulTarget??0;workOptions.posts=!lesson&&d.workOptions?.posts===true;workOptions.haul=d.workOptions?.haul!==false;workOptions.crops=d.workOptions?.crops!==false;workOptions.move=d.workOptions?.move===true;workOptions.grid=d.workOptions?.grid!==false;if(typeof p2.familyLoadBegin==='function')p2.familyLoadBegin();roleCaps=d.roleCaps||{};resources=d.resources||resources;pendingHomeHouses=Array.isArray(d.homeHouses)?d.homeHouses:null;
+ groundLots.splice(0,groundLots.length,...(d.groundLots||d.grainLots?.map(l=>({...l,kind:'food',foodKind:'grain',source:'farm'}))||[]));haulTarget=d.haulTarget??0;workOptions.posts=!lesson&&d.workOptions?.posts===true;workOptions.haul=d.workOptions?.haul!==false;workOptions.crops=d.workOptions?.crops!==false;workOptions.move=d.workOptions?.move===true;workOptions.grid=d.workOptions?.grid!==false;if(typeof p2.familyLoadBegin==='function')p2.familyLoadBegin();roleCaps=d.roleCaps||{};resources=d.resources||resources;if(typeof foodLedgerNormalize==='function')foodLedgerNormalize(resources);pendingHomeHouses=Array.isArray(d.homeHouses)?d.homeHouses:null;
  if(resources.millReadyAt!=null){
   resources.wood+=20;resources.stone+=8;
   delete resources.millReadyAt;delete resources.millOn;
