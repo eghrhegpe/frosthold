@@ -127,7 +127,11 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 ### 云主机开发（Linux / bash）
 
 - 项目目录：`/home/user/frosthold`（与 `origin/main` 同步；当前 main 已整合 R2/R3 + R4）。
-- 构建与快速回归：`node build.mjs && node tests/core.mjs`（132/132，约 35 秒）。
+- 构建与核心回归可运行 `node build.mjs && node tests/core.mjs`。
+- 村民意图回放可运行 `node tests/core.mjs --intents --verbose`。在脚本名后加旧版 HTML 路径可对照支持 `interruptTask` 的旧构建。四次减员回放统计全员，另跑 300 秒自由经营。
+  - `reclaims` 记录减员后两秒内重领同一目标的次数。`aba` 记录两秒内连续两次减员中断后从 A 转到 B 又回到 A 的次数。调整人数后立即恢复也会触发重领，需结合进度损失判断。
+  - `lostWork` 累加减员清掉的生产计时器进度。`interruptedApproach` 是被中断前采样到的赴岗距离，其中可能有大量有效行程。`retreat` 按最后一段行进方向估算两秒内最大回退距离并累加，单位为地图格。
+  - 仅监测通过 `interruptTask` 接受的中断。寻路失败、直接拆除等绕过该入口的情况不计入报告。
 - 浏览器子集：`python3 tests/audit.py frosthold-threejs.html s23 s24 s25 s26 s27 s28 s29`（约 1 分钟，56/56）。
 - 云主机 `git push`：仓库级 credential helper 从 `~/.config/gh/hosts.yml` 读现有 GitHub OAuth token，无需把密钥写入仓库；`git push origin main` 已在云端验证。
 - 浏览器互斥锁在共享 `.git/frosthold-browser.lock`；多个 worktree 的浏览器测试自动排队，不要并发跑全量 audit。

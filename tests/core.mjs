@@ -2,6 +2,7 @@
 //
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
+//   node tests/core.mjs [old.html] --intents [--verbose]
 //   node tests/core.mjs --economy [--growth-only]
 //
 // How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
@@ -17,6 +18,7 @@
 //   T5 seeded random bot fuzz   - 3000 s / 60000 ticks, 264 random actions, invariants asserted every tick
 //   T6 golden scripted run      - fixed seed + fixed build order over 3 game years, compared with golden.json
 // golden.json: written on first run when missing; pass --update-golden ONLY when an intended change moved numbers.
+import { intentAudit, auditHook } from './intent-audit.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -89,7 +91,7 @@ globalThis.__sim = { pave,roadLand,reservedWood,plantRectangle,plotRectangle,see
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
 };`;
 
-function boot(randomSeed, tutorial=false) {
+function boot(randomSeed, tutorial=false, audit=null) {
   const math = randomSeed == null ? Math : Object.create(Math);
   if (randomSeed != null) math.random = () => {
     randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0;
@@ -118,9 +120,10 @@ function boot(randomSeed, tutorial=false) {
     THREE: makeStub(),
     OrbitControls: class { constructor() { this.target = makeStub(); } update() {} },
   };
+  if(audit)sandbox.observeIntent=audit.observe;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  new vm.Script(gameSrc + '\n' + HOOK, { filename: 'frosthold-module.js' }).runInContext(sandbox);
+  new vm.Script(gameSrc + '\n' + HOOK + (audit?auditHook:''), { filename: 'frosthold-module.js' }).runInContext(sandbox);
   if (!sandbox.__sim) throw new Error('module did not expose __sim');
   return sandbox.__sim;
 }
@@ -153,9 +156,9 @@ function interruptionReplay(delay=0){
    !lost&&kept&&incoming.lastInterrupt?.reason==='staff'&&seconds<20);
  }
 }
-function farmInterruptReplay(){
+function farmInterruptReplay(audit=intentAudit()){
  for(const kind of ['role','site'])for(const shifting of [false,true]){
-  const s=boot(12345);
+  const s=boot(12345,false,audit);
   s.buildings.forEach(b=>b.active=false);
   s.seedBuild('farm',6,6);
   const farm=s.buildings.at(-1);
@@ -184,9 +187,20 @@ function farmInterruptReplay(){
   while(!s.groundLots.some(l=>l.kind==='rawGrain')&&s.gameTime-start<12)s.stepWorld(.05);
   const seconds=+(s.gameTime-start).toFixed(2);
   console.log('T16',kind,{shifting,lost,reclaimed,work:+work.toFixed(2),seconds});
-  if(!args.includes('--interrupts'))check('T16 '+kind+' 固定农职减员保留'+(shifting?'换位':'在岗')+'进度',
+  if(!args.includes('--interrupts')&&!args.includes('--intents'))check('T16 '+kind+' 固定农职减员保留'+(shifting?'换位':'在岗')+'进度',
    !lost&&released&&preserved&&seconds<6);
  }
+}
+if(args.includes('--intents')){
+ const audit=intentAudit();
+ farmInterruptReplay(audit);
+ console.log('Staffing replay',audit.summary());
+ if(args.includes('--verbose'))console.table(audit.events);
+ const natural=intentAudit(),s=boot(12345,false,natural);
+ s.fast(300);
+ console.log('Free play 300s',natural.summary());
+ if(args.includes('--verbose'))console.table(natural.events);
+ process.exit(0);
 }
 if(args.includes('--interrupts')){
  farmInterruptReplay();
@@ -2409,8 +2423,31 @@ function scriptedRun() {
 }
 
 interruptionReplay();
-farmInterruptReplay();
-simCount+=2;
+const audit=intentAudit();
+farmInterruptReplay(audit);
+const report=audit.summary();
+check('T17 全员减员记录覆盖四组回放，限制总进度损失',
+ report.staff===4&&report.lostWork<=1.21&&!report.loaded&&report.interruptedApproach>0,report);
+{
+ const trace=intentAudit(),v={job:{type:'plot'},state:'toWork',bed:0,path:[],x:0,z:0};
+ const sample=(time,bed,reason)=>{v.bed=bed;trace.observe(v,time,reason)};
+ sample(0,0,'staff');sample(.1,1);sample(.2,1,'staff');sample(.3,0);
+ sample(1,0,'staff');sample(1.1,0);
+ sample(2,0,'staff');sample(4.1,0);
+ sample(5,0,'pause');sample(5.1,0);
+ check('T17 区分同田换垄、两秒内折返、超时重领和手动暂停',
+  trace.summary().aba===1&&trace.summary().reclaims===1&&trace.events[0].aba&&trace.events[2].reclaim);
+}
+{
+ const trace=intentAudit(),v={job:{type:'lumber'},treeId:1,state:'toWork',path:[],x:0,z:0};
+ trace.observe(v,0);
+ v.x=1;trace.observe(v,.5,'staff');
+ v.treeId=2;v.x=.25;trace.observe(v,1);
+ v.x=2;trace.observe(v,1.5);
+ check('T17 同伐木场换树折返只统计实际回走距离',
+  trace.summary().retreat===.75&&!trace.summary().reclaims);
+}
+simCount+=6;
 {
  const s=boot();simCount++;
  s.resources.wood=100;
