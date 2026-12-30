@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101c22">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#11282b">
 <title>霜林领地 · 3D 即时经营</title>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
@@ -9,29 +9,37 @@
 <style>/*__FROSTHOLD_STYLES__*/</style>
 </head>
 <body><div id="game"></div><div id="loading">正在生成霜林聚落…</div>
-<div id="top"><div class="brand"><strong>霜林领地</strong><small>北境 · 聚落纪元</small></div><div class="resources"><span>🍖 <b id="food">86</b><i>食物</i></span><span>🪵 <b id="wood">72</b><i>木材</i></span><span>🪨 <b id="stone">28</b><i>石料</i></span><span>🔥 <b id="firewood">30</b><i>木柴</i></span><span>👥 <b id="pop">5/8</b><i>人口</i></span></div><div class="season"><b id="season">春 · 第1年</b><small id="clock">清晨</small></div><div id="mapControls" class="mobileOnly">
-<button id="turnMap" aria-label="旋转视角 45 度"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 9a8 8 0 1 0 0 6M19 4v5h-5"/><path d="m10 15 2-6 2 6-2-1z"/></svg></button>
-<button id="resetMap" aria-label="复位视角"><svg class="uiIcon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
-<button id="mobileSpeed" class="mobileOnly" aria-label="切换游戏速度">▶ ×1</button></div></div>
+<div id="top">
+ <div class="brand"><strong>霜林领地</strong><small>北境 · 聚落纪元</small></div>
+ <div class="resources">
+  <span data-icon="food"><b id="food">86</b><i>食物</i></span>
+  <span data-icon="wood"><b id="wood">72</b><i>木材</i></span>
+  <span data-icon="stone"><b id="stone">28</b><i>石料</i></span>
+  <span data-icon="firewood"><b id="firewood">30</b><i>木柴</i></span>
+  <span data-icon="people"><b id="pop">5/5</b><i>人口</i></span>
+ </div>
+ <div class="season" data-icon="sun"><b id="season">春 · 第1年</b><small id="clock">6:00</small></div>
+ <div id="mapControls" class="mobileOnly">
+  <button id="turnMap" aria-label="旋转视角 45 度" data-icon="compass"></button>
+  <button id="resetMap" aria-label="复位视角" data-icon="target"></button>
+  <button id="mobileSpeed" aria-label="切换游戏速度">▶ ×1</button>
+ </div>
+</div>
 <div id="raidAlert" role="status" aria-live="polite"></div>
-
-<svg class="iconLibrary" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
- <symbol id="icon-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></symbol>
- <symbol id="icon-build" viewBox="0 0 24 24"><path d="m14 5 5 5 2-2-5-5zm1 3L4 19l1 1L16 9M8 8l4-4 2 1"/></symbol>
- <symbol id="icon-economy" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 4 16 4 16 0V6M4 12v6c0 4 16 4 16 0v-6"/></symbol>
- <symbol id="icon-people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2zm13-16a3 3 0 0 1 0 6m1 4a5 5 0 0 1 4 5v1"/></symbol>
- <symbol id="icon-plan" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
-</svg>
 <nav id="navPages" aria-label="游戏功能">
- <button id="mobileMap" class="mobileOnly active" aria-label="地图"><svg class="uiIcon" aria-hidden="true"><use href="#icon-map"/></svg></button>
+ <button id="mobileMap" class="mobileOnly active" data-icon="map">地图</button>
  <button data-page="overview" class="desktopOnly active">聚落</button>
- <button data-page="build" aria-label="建造"><span class="desktopOnly">建造</span><svg class="mobileOnly uiIcon" aria-hidden="true"><use href="#icon-build"/></svg></button>
- <button data-page="economy" class="mobileOnly" aria-label="经济"><svg class="uiIcon" aria-hidden="true"><use href="#icon-economy"/></svg></button>
- <button data-page="people" aria-label="居民"><span class="desktopOnly">居民</span><svg class="mobileOnly uiIcon" aria-hidden="true"><use href="#icon-people"/></svg></button>
- <button data-page="land" aria-label="规划"><span class="desktopOnly">土地</span><svg class="mobileOnly uiIcon" aria-hidden="true"><use href="#icon-plan"/></svg></button>
+ <button data-page="build" data-icon="build">建造</button>
+ <button data-page="economy" class="mobileOnly" data-icon="economy">经济</button>
+ <button data-page="people" data-icon="people">居民</button>
+ <button data-page="land" data-icon="land">规划</button>
 </nav>
 <section id="pagePanel" class="open" aria-labelledby="pageTitle">
- <header class="pageHead"><strong id="pageTitle">聚落总览</strong><button id="pageClose" aria-label="收起面板"><span class="desktopOnly">收起 </span>×</button></header>
+ <header class="pageHead">
+  <strong id="pageTitle">聚落总览</strong>
+  <button id="toolMore" hidden></button>
+  <button id="pageClose" aria-label="收起面板" data-icon="close"></button>
+ </header>
  <div id="pageContent"></div>
 </section>
 <div id="lessonBar" hidden><button id="lessonOpen" aria-label="打开五年挑战"></button><button id="lessonPause"></button></div>
@@ -52,5 +60,13 @@
  <footer class="inspectrow" id="inspectActions"><button id="inspectManage" class="mobileOnly" hidden>管理生产</button><button id="rotateInspect">旋转建筑 ↻</button><button id="demolish">拆除</button></footer>
 <div id="removePrompt" hidden><p id="removeLabel" role="alert"></p><div class="inspectrow"><button id="removeBuilding">确认拆除</button><button id="keepBuilding">保留</button></div></div>
 <div id="inspectNotice" role="status"></div></section>
-<div id="bottom"><div id="status">拖动镜头观察聚落。选择建筑后，在绿色预览位置点击即可放置。</div><div id="mobilePlacement"><button id="mobileCancel">取消</button><button id="mobileUndo" aria-label="撤回上一步规划" disabled>撤回</button><button id="mobileRotate" aria-label="旋转建筑">↻</button><button id="mobileConfirm" class="primary" disabled>确认</button></div><div class="panel"><div class="toolbar" id="buildbar"><button data-build="select" class="active">✋ 观察</button><button data-build="house">⌂ 民居 · 25木</button><button data-build="plot">🌾 单格耕地 · 免费</button><button data-build="granary">粮仓 · 20木</button><button data-build="mill">水磨 · 20木8石</button><button data-build="lumber">🪓 伐木场 · 15木</button><button data-build="woodcutter">🔥 劈柴场 · 15木</button><button data-build="gather">🧺 采集小屋 · 10木</button><button data-build="watch">🛡 哨塔 · 35木10石</button><button data-build="quarry">⛏ 采石</button><button data-build="road">▰ 道路 · 2木</button><button id="rotate">↻ 旋转</button><button id="speed">▶ ×1</button><button id="reset">重置存档</button></div></div></div>
+<div id="bottom">
+ <div id="status" role="status">拖动镜头观察聚落。</div>
+ <div id="mobilePlacement">
+  <button id="mobileCancel">取消</button>
+  <button id="mobileUndo" aria-label="撤回上一步规划" disabled>撤回</button>
+  <button id="mobileRotate" aria-label="旋转建筑" data-icon="rotate">旋转</button>
+  <button id="mobileConfirm" disabled>确认</button>
+ </div>
+ <div class="panel"><div class="toolbar" id="buildbar"><button data-build="select" class="active">观察</button><button data-build="house">民居 · 25木</button><button data-build="plot">单格耕地 · 免费</button><button data-build="granary">粮仓 · 20木</button><button data-build="mill">水磨 · 20木8石</button><button data-build="lumber">伐木场 · 15木</button><button data-build="woodcutter">劈柴场 · 15木</button><button data-build="gather">采集小屋 · 10木</button><button data-build="watch">哨塔 · 35木10石</button><button data-build="quarry">采石</button><button data-build="road">道路 · 2木</button><button id="rotate">↻ 旋转</button><button id="speed">▶ ×1</button><button id="reset">重置存档</button></div></div></div>
 <script type="module">/*__FROSTHOLD_MODULE__*/</script></body></html>

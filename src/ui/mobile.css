@@ -1,132 +1,134 @@
-/* Phone HUD, touch targets and compact tool panels. */
-.mobileOnly, #mobilePlacement { display: none; }
-.iconLibrary { position: absolute; width: 0; height: 0; overflow: hidden; }
-.uiIcon {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vertical-align: middle;
+@media (max-width:600px), (pointer:coarse) and (max-width:1024px) {
+ body{
+  position:relative;height:100dvh;
+  --hud-left:max(8px,env(safe-area-inset-left));
+  --hud-right:max(8px,env(safe-area-inset-right));
+  --hud-top:max(6px,env(safe-area-inset-top));
+  --hud-bottom:max(6px,env(safe-area-inset-bottom));
+  --hud-tray:calc(var(--hud-bottom) + 62px);
+  --hud-end:var(--hud-right);
+  --hud-limit:calc(100dvh - var(--hud-top) - var(--hud-tray) - 105px);
+ }
+ .desktopOnly,.brand,#hint,#bottom>.panel,.buildCatalog{display:none!important}
+ .mobileOnly{display:inline-block}
+ button,select,#pagePanel button,.overview-fold-head{min-height:44px;min-width:44px}
+ #top,#navPages,#bottom,#inspect,#pagePanel{left:var(--hud-left);right:var(--hud-end);width:auto}
+ #top{
+  top:var(--hud-top);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;
+ }
+ .resources{grid-column:1/-1;padding:5px 0}
+ .resources span{column-gap:4px}
+ .resources b{font-size:clamp(13px,3.8vw,15px)}
+ .resources .uiIcon{width:16px;height:16px;stroke-width:2}
+ .season{display:flex;justify-self:start;gap:6px;align-items:center;padding:7px 10px;font-size:13px}
+ .season .uiIcon{width:16px}
+ .season small{font-size:12px}
+ #mapControls{
+  display:flex;align-items:center;pointer-events:auto;overflow:hidden;
+ }
+ #mapControls button{padding:0;min-width:46px;position:relative}
+ #mapControls button+button::before{content:"";position:absolute;left:0;top:12px;height:20px;border-left:1px solid #cadece35}
+ #mapControls #mobileSpeed{color:var(--gold);min-width:55px;padding:0 7px}
+ #raidAlert{top:calc(var(--hud-top) + 104px);font-size:12px}
+
+ /* Each tab carries its own visible, accessible label. */
+ #navPages{
+  top:auto;bottom:var(--hud-bottom);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;
+ }
+ #navPages button{
+  min-width:0;min-height:48px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:11px;padding:0;
+ }
+ #navPages .uiIcon{display:block;width:21px;height:21px}
+ #pagePanel,#inspect{
+  top:auto;bottom:var(--hud-tray);max-height:min(64dvh,var(--hud-limit));margin:auto;max-width:540px;
+ }
+ #pagePanel{overflow:hidden}
+ #pagePanel.open{display:flex;flex-direction:column}
+ .pageHead{flex:none;padding:0 4px 0 12px}
+ .pageHead strong{font-size:16px}
+ .pageHead strong .uiIcon{width:19px;height:19px}
+ #pageContent{padding:10px;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+ #pageContent>:last-child{margin-bottom:0}
+ #pageContent .listCard>div{overflow-wrap:anywhere}
+ .pageSub,.listCard small,#inspectText{font-size:13px}
+ #inspect{max-height:min(52dvh,var(--hud-limit))}
+ #inspectActions:has(#rotateInspect:disabled){display:none}
+ .inspectrow button{padding:6px}
+ #demolish{background:#482e2a;border-color:#804c42}
+ #demolish:disabled{display:none}
+
+ /* Only the icon grid scrolls on short screens. Keep the quote and action in reach. */
+ #pageContent:has(.toolPicker),.toolPicker{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
+ .toolIcons{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:10px;
+  overflow:auto;overscroll-behavior:contain;
+ }
+ [data-page=land] .toolIcons{grid-template-columns:repeat(3,1fr)}
+ .toolIcons button{
+  padding:3px 0;display:grid;justify-items:center;align-content:center;gap:4px;height:57px;
+  background:var(--card);border:var(--rim);font-weight:500;
+ }
+ .toolIcons .uiIcon{width:24px;height:24px;stroke-width:1.65;color:#c6ddd0}
+ .toolIcons small{font-size:12px}
+ .toolIcons button[aria-pressed=true]{background:var(--selected);border-color:#dbb76f;color:var(--gold)}
+ .toolIcons button[aria-pressed=true] .uiIcon{color:inherit}
+ .toolInfo{
+  flex:none;display:flex;align-items:center;gap:8px;min-height:80px;
+  border-top:var(--rim);padding:8px 11px;background:#1b3334;color:var(--muted);font-size:12px;
+ }
+ .toolInfo>span{margin:auto;font-size:13px}
+ .toolCopy{flex:1;min-width:0}
+ .toolCopy strong{color:var(--ink);font-size:15px;margin-right:9px}
+ .toolCopy small{font-size:12px;color:var(--gold)}
+ .toolCopy p{margin:3px 0 0}
+ #mobileToolInfo button{min-width:68px}
+
+ /* Instructions and actions form one tray. Its background never intercepts map gestures. */
+ #bottom{bottom:var(--hud-tray);max-width:540px;gap:5px}
+ #status{display:none;text-align:center;line-height:1.45}
+ #status.recent{display:block}
+ body:not([data-build-mode=select]) #bottom{
+  padding:7px;background:var(--panel);border:1px solid var(--edge);
+  box-shadow:var(--shadow);border-radius:var(--radius);
+ }
+ body:not([data-build-mode=select]) #status{display:block;padding:1px 4px;background:none}
+ body:not([data-build-mode=select]) #mobilePlacement{display:flex;gap:5px}
+ body[data-staged-placement] #bottom:has(#mobileConfirm:disabled) #status{color:var(--bad)}
+ body:has(#pagePanel.open) #bottom,body:has(#inspect[style*="block"]) #bottom{display:none}
+ #mobilePlacement button{flex:1;padding:0 4px}
+ #mobilePlacement #mobileCancel{background:transparent;border-color:transparent;color:var(--muted)}
+ #mobilePlacement #mobileConfirm{flex:1.4}
+ #mobileRotate .uiIcon{width:17px;height:17px;margin-right:3px}
 }
-body[data-staged-placement] #mobilePlacement { display: flex; gap: 6px; justify-content: flex-end; }
-body:is([data-build-mode="plot"], [data-build-mode="road"], [data-build-mode="quarry"]) #mobileRotate { display: none; }
-
-@media (max-width: 600px), (pointer: coarse) and (max-width: 1024px) {
-  body {
-    height: 100dvh;
-    position: relative;
-    --hud-left: max(8px, env(safe-area-inset-left));
-    --hud-right: max(8px, env(safe-area-inset-right));
-    --hud-top: max(6px, env(safe-area-inset-top));
-    --hud-bottom: max(6px, env(safe-area-inset-bottom));
-    --hud-tray: calc(var(--hud-bottom) + 56px);
-  }
-  .desktopOnly, .brand, #hint { display: none !important; }
-  .mobileOnly { display: inline-block; }
-
-  /* Map overlay */
-  #mapControls { display: flex; gap: 4px; }
-  #mapControls button { min-width: 44px; min-height: 44px; padding: 0 8px; }
-  #mapControls #mobileSpeed { min-width: 56px; }
-  #top {
-    top: var(--hud-top); left: var(--hud-left); right: var(--hud-right);
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: center;
-  }
-  .resources {
-    grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 2px; padding: 5px 3px; text-align: center;
-  }
-  .resources span { display: block; min-width: 0; letter-spacing: -.02em; font-size: clamp(10px, 3.3vw, 13px); }
-  .resources i { letter-spacing: 0; }
-  .season { justify-self: start; display: flex; align-items: center; gap: 6px; padding: 4px 8px; min-width: 0; }
-  .season b { font-size: 12px; }
-  #mapControls { pointer-events: auto; }
-  #raidAlert {
-    top: calc(var(--hud-top) + 94px); width: max-content;
-    max-width: calc(100% - var(--hud-left) - var(--hud-right)); white-space: normal; line-height: 1.3;
-  }
-
-  /* Icon navigation: expand the hitboxes, not their visual ornaments. */
-  #navPages {
-    top: auto; bottom: var(--hud-bottom); left: var(--hud-left); right: var(--hud-right);
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
-    overflow: visible; padding: 3px; background: #17292a; border: 1px solid var(--line); border-radius: 10px;
-  }
-  #navPages button, #mobileSpeed, #mobilePlacement button, #pagePanel button, #inspect button { min-height: 44px; }
-  #navPages button {
-    padding: 0; border: 1px solid transparent; border-radius: 7px;
-    background: none; box-shadow: none; color: #dedfca;
-  }
-  #navPages button.active { background: #4a402a; color: #ffdf94; border-color: #997a45; }
-
-  /* A fixed header and one scrolling body; small pickers need no scroll. */
-  #pagePanel {
-    top: auto; bottom: var(--hud-tray); left: var(--hud-left); right: var(--hud-right); width: auto;
-    max-height: min(62dvh, calc(100dvh - var(--hud-top) - var(--hud-bottom) - 134px));
-    overflow: hidden; padding: 0;
-  }
-  #pagePanel.open { display: flex; flex-direction: column; }
-  #pagePanel .pageHead {
-    position: static; flex: none; margin: 0; padding: 0 8px 0 12px;
-    background: #20332f; border-bottom: 1px solid var(--line);
-  }
-  #pagePanel .pageHead strong { font: 700 15px system-ui; }
-  #pageClose, #pagePanel .toolMore { border: 0; background: none; box-shadow: none; }
-  #pageClose { width: 44px; padding: 0; font-size: 22px; }
-  #pageContent { min-height: 0; padding: 10px; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
-  #pageContent > .pageSub:first-child { margin-top: 0; }
-  #pageContent .listCard > div { min-width: 0; overflow-wrap: anywhere; }
-  #pageContent .buildCatalog { display: none; }
-
-  /* Shared tools: icon → single description → explicit map action. */
-  .toolIcons { display: grid; grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); gap: 6px; }
-  .toolIcons small { display: block; font: 11px/1.4 system-ui; }
-  .toolIcons button { padding: 3px 0; font-size: 21px; background: #233a35; box-shadow: none; border-radius: 8px; }
-  .toolIcons button[aria-pressed="true"] { border-color: var(--gold); background: #56462c; }
-  .toolInfo {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    min-height: 34px; margin-top: 8px; color: var(--muted); font-size: 12px;
-  }
-  .toolCopy { min-width: 0; }
-  .toolCopy strong { color: #f3ead4; font-size: 14px; }
-  .toolCopy small { display: block; color: var(--gold); }
-  .toolCopy p { margin: 3px 0 0; }
-  .toolMore { color: var(--gold); padding-inline: 2px 12px; }
-
-  /* Placement: leave Cancel and Confirm explicit; Rotate is an icon. */
-  #bottom { bottom: var(--hud-tray); left: var(--hud-left); right: var(--hud-right); pointer-events: none; gap: 4px; }
-  #bottom > .panel { display: none; }
-  #status { display: none; justify-self: start; max-width: 100%; }
-  body:not([data-build-mode="select"]) #status, #status.recent { display: block; }
-  body:has(#pagePanel.open) #status, body:has(#inspect[style*="block"]) #status { display: none; }
-  body:not([data-build-mode="select"]) #mobilePlacement { display: flex; gap: 6px; justify-content: flex-end; pointer-events: auto; }
-  body:has(#pagePanel.open) #mobilePlacement { display: none; }
-  #mobilePlacement { width: fit-content; justify-self: end; padding: 4px; border-radius: 12px;
-    background: var(--panel); border: 1px solid var(--line); }
-  #mobilePlacement button { min-width: 44px; box-shadow: none; }
-  #mobileCancel, #mobileUndo { background: transparent; border-color: transparent; }
-  #mobileConfirm { background: #a2dfac; color: #12382b; border-color: #c0efb8; padding-inline: 20px; }
-  #mobileRotate { min-width: 44px; font-size: 20px; }
-  #inspect {
-    top: auto; bottom: var(--hud-tray); left: var(--hud-left); right: var(--hud-right);
-    width: auto; max-width: 360px; max-height: 45dvh; overflow: auto;
-  }
+@media (max-width:360px){
+ .season{padding:5px 7px;gap:4px;font-size:12px}
+ .season .uiIcon{display:none}
+ .resources span{column-gap:2px}
+ .resources .uiIcon{width:14px;height:14px}
+ .toolIcons{gap:4px;padding:7px}
+ .toolIcons small{font-size:11px}
+ #mobileRotate .uiIcon{display:none}
 }
-
-@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) and (max-width: 1024px) {
-  body { --hud-tray: var(--hud-bottom); }
-  #top { right: calc(var(--hud-right) + 54px); grid-template-columns: minmax(0, 360px) auto auto; justify-content: start; }
-  .resources { grid-column: auto; width: 100%; }
-  #navPages { left: auto; top: var(--hud-top); bottom: auto; width: 54px; grid-template-columns: 1fr; }
-  #bottom, #pagePanel, #inspect { right: calc(var(--hud-right) + 62px); }
-  #pagePanel { max-width: 460px; max-height: calc(100dvh - var(--hud-top) - var(--hud-bottom) - 60px); }
-  #raidAlert { top: calc(var(--hud-top) + 48px); }
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse) and (max-width:1024px){
+ body{
+  --hud-tray:var(--hud-bottom);--hud-end:calc(var(--hud-right) + 66px);
+  --hud-limit:calc(100dvh - var(--hud-top) - var(--hud-bottom) - 54px);
+ }
+ #top{grid-template-columns:minmax(0,365px) auto auto;justify-content:start}
+ .resources{grid-column:auto}
+ .resources b{font-size:13px}
+ #navPages{left:auto;right:var(--hud-right);top:var(--hud-top);bottom:auto;width:58px;grid-template-columns:1fr}
+ #pagePanel,#inspect{max-height:var(--hud-limit);margin-left:0}
+ #bottom{margin-right:0}
+ .toolIcons{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:7px}
+ .toolIcons button{height:49px;gap:2px}
+ .toolIcons small{font-size:11px}
+ .toolInfo{min-height:66px;padding:6px 10px}
+ #raidAlert{top:calc(var(--hud-top) + 50px)}
 }
-
-#inspectActions[hidden], #inspectManage[hidden] { display: none; }
-#pageContent .listCard[aria-current="true"] { outline: 2px solid var(--gold); outline-offset: -2px; }
-#removeLabel, #inspectNotice { color: #ffb39d; font-size: 13px; }
-#removeBuilding { background: #8a322b; border-color: #ec927d; }
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse) and (max-width:710px){
+ .season .uiIcon,.resources .uiIcon{display:none}
+ .season{padding:5px;font-size:12px}
+ .resources span{display:flex;flex-direction:column}
+}

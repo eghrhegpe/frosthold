@@ -122,13 +122,13 @@ function economyPage(){
   const series=ledger.map(s=>s.stock[k]||0);
   const low=Math.min(...series),range=Math.max(...series)-low;
   const points=series.map((n,i)=>[i*80/Math.max(1,series.length-1),range?22-20*(n-low)/range:12].join(',')).join(' ');
-  const color=net<0?'#ffaf82':'#95e5b1';
+  const color=net<0?'var(--bad)':'var(--good)';
   return `<div class="listCard"><div><b>${label}　${stock.toFixed(1)}</b><small>交付 ${received.toFixed(1)} · 净变 <span style="color:${color}">${net>0?'+':''}${net.toFixed(1)}</span></small></div><svg width="82" height="24"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2"/></svg></div>`;
  }).join('');
  const trainees=villagers.filter(v=>!readyWorker(v));
  const idle=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
  const reserveStatus=!resources.autoFarm?'关闭':'固定农职';
- return `${pageButton('返回聚落','page:overview',true)}
+ return `<div class="pageActions">${pageButton('聚落总览','page:overview',true)}${mobileHUD.matches&&!lesson?lessonButton('enter','五年挑战 · 独立存档'):''}</div>
  <div class="pageSection">人口 ${villagers.length} · 劳动力 ${villagers.length-trainees.length} · 空闲 ${idle}</div>
  <p class="pageSub">安置中 ${trainees.length} 人 · 新居民消耗口粮，30 秒后上岗。</p>
  <div class="pageSection">原粮加工</div>

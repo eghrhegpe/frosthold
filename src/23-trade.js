@@ -280,8 +280,8 @@ function tradePanelHtml() {
       </div>`;
     }).join('');
     body = `<div class="pageActions" style="grid-template-columns:1fr auto">
-        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#c9d6e2">每单批次
-          <select data-trade-qty" style="background:#17222e;color:#e8f1f8;border:1px solid #34465a;border-radius:6px;padding:4px 6px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">每单批次
+          <select data-trade-qty>
             ${TRADE_BATCH_OPTIONS.map(n => `<option value="${n}"${n === qty ? ' selected' : ''}>${n}</option>`).join('')}
           </select>
         </label>

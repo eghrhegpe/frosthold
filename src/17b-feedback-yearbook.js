@@ -21,29 +21,6 @@ const YB_FB_MESSAGES={
   tools:'目标达成：工具已配齐，生产效率恢复。',
   haul:'目标达成：待运物资已全部安排搬运。',
 };
-const YB_FB_CSS=`
-.yb-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(15,20,24,.62);}
-.yb-overlay.show{display:flex;}
-.yb-card{width:min(480px,94vw);max-height:86vh;overflow:auto;background:#f4efe3;color:#2b2620;border:1px solid #c9bfa8;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:18px 20px;box-sizing:border-box;font-size:13px;line-height:1.55;}
-.yb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
-.yb-head h2{margin:0;font-size:18px;}
-.yb-close{border:0;background:transparent;font-size:22px;line-height:1;color:#6b6151;cursor:pointer;padding:2px 8px;}
-.yb-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 12px;}
-.yb-stat{background:#fff8ea;border:1px solid #ddd2ba;border-radius:9px;padding:7px 4px;text-align:center;}
-.yb-stat b{display:block;font-size:16px;}
-.yb-stat small{color:#7a6f5d;font-size:11px;}
-.yb-sec{font-weight:700;margin:12px 0 5px;}
-.yb-events{margin:0;padding-left:18px;}
-.yb-events li{margin:2px 0;}
-.yb-muted{color:#8a7f6c;}
-.yb-chips{display:flex;flex-wrap:wrap;gap:6px;}
-.yb-chip{white-space:nowrap;border-radius:999px;padding:3px 9px;background:#e7ddc8;color:#5b5140;font-size:12px;}
-.yb-chip.done{background:#dcefe0;color:#2f6b43;}
-.yb-chip.active{background:#fbe6c6;color:#8a5a17;}
-.yb-ok{width:100%;margin-top:14px;padding:9px;border:0;border-radius:9px;background:#3f6b4f;color:#fff;font-weight:700;cursor:pointer;}
-@media(max-width:480px){.yb-grid{grid-template-columns:repeat(3,1fr);}.yb-card{padding:14px;}}
-`;
-
 let ybFbLastYear=year;
 let ybFbShownYear=Number.isFinite(resources.yearbookShownYear)?resources.yearbookShownYear:year;
 let ybFbLastCheck=-1;
@@ -133,12 +110,6 @@ function ybFbEnsureModal(){
   if(ybFbModal)return ybFbModal;
   try{
     if(typeof document==='undefined'||!document.createElement)return null;
-    if(!document.getElementById('yb-style')){
-      const style=document.createElement('style');
-      style.id='yb-style';
-      style.textContent=YB_FB_CSS;
-      (document.head||document.body).appendChild(style);
-    }
     const ov=document.createElement('div');
     ov.id='yearbookModal';
     ov.className='yb-overlay';
@@ -166,7 +137,7 @@ function ybFbShowYearbook(y){
     :'<div class="yb-muted">本年没有记录到的大事。</div>';
   ov.innerHTML=`
     <div class="yb-card" role="dialog" aria-modal="true" aria-label="第${d.y}年回顾">
-      <div class="yb-head"><h2>第 ${d.y} 年回顾</h2><button class="yb-close" data-yb-close aria-label="关闭">×</button></div>
+      <div class="yb-head pageHead"><h2>第 ${d.y} 年回顾</h2><button class="yb-close" data-yb-close aria-label="关闭">×</button></div>
       <div class="yb-grid">
         <div class="yb-stat"><b>${d.pop}</b><small>人口</small></div>
         <div class="yb-stat"><b>${d.food}</b><small>口粮</small></div>
@@ -178,7 +149,7 @@ function ybFbShowYearbook(y){
       ${events}
       <div class="yb-sec">下一年目标</div>
       <div class="yb-chips">${chips||'<span class="yb-muted">暂无</span>'}</div>
-      <button class="yb-ok" data-yb-close>继续经营</button>
+      <button class="yb-ok primary" data-yb-close>继续经营</button>
     </div>`;
   ov.classList.add('show');
   const btn=ov.querySelector('[data-yb-close]');

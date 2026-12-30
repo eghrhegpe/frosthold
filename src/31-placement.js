@@ -175,8 +175,10 @@ function describePlan(plan,touch){
   if(preview)updatePreview(end,why);
   else showCells([planCell(end)],()=>why?planBad:planGood);
   const name=buildingDefs[mode]?.label||'采石';
+  const cost=buildingDefs[mode]?.cost;
+  const quote=touch&&cost?[(cost.wood||0)+' 木材',cost.stone&&cost.stone+' 石料'].filter(Boolean).join(' + '):'';
   text=first30&&mode==='mill'?lessonRoutePreview(end,why):
-   why||name+(preview?' · '+rotation*90+'°':'')+(touch?' · 拖动预览微调':' · 点击放置');
+   why||name+(preview?' · '+rotation*90+'°':'')+(quote?' · '+quote:'')+(touch?(preview?' · 拖动微调':' · 产出 5 石料'):' · 点击放置');
  }
  plan.issue=why;plan.text=text;
  if(touch)$('mobileConfirm').disabled=!!why;
