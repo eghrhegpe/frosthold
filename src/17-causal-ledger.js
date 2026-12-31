@@ -112,7 +112,7 @@ function p2LedgerPush(type,cause,extra){
     :Math.round((resources.food||0)*10)/10;
   const ev={id:(last&&Number.isFinite(last.id)?last.id:0)+1,t:Math.round(gameTime*100)/100,
     year:year,season:seasonIndex,type:type,cause:cause||type,pop:villagers.length,
-    food:foodValue,firewood:Math.round((resources.firewood??0)*10)/10,
+    food:foodValue,firewood:Math.round((typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))*10)/10,
     health:Math.round((resources.health??P2_WELLBEING_INIT)*10)/10,
     happiness:Math.round((resources.happiness??P2_WELLBEING_INIT)*10)/10};
   if(extra)Object.assign(ev,extra);
@@ -163,8 +163,8 @@ p2.onStep(function(){
     p2LedgerYear=year;p2LedgerSeason=seasonIndex;
     if(seasonIndex===3)p2LedgerPush('winter_start','season_change');
   }
-  const winter=seasonIndex===3,firewood=resources.firewood??0;
-  if(winter&&firewood<=0){
+  const winter=seasonIndex===3,firewood=typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0);
+  if(winter&&firewood<=1e-8){
     if(!p2LedgerCold){p2LedgerCold=true;p2LedgerPush('firewood_empty_winter','winter_no_firewood')}
   }else p2LedgerCold=false;
   const health=resources.health??P2_WELLBEING_INIT;
@@ -187,7 +187,7 @@ p2.afterLoad.push(function(){
   // eventLog 数组的缺省/类型回填已由文件顶部 p2.ensureResource 注册的 afterLoad 完成（更早执行）。
   p2LedgerYear=year;p2LedgerSeason=seasonIndex;p2LedgerFoodShort=false;
   // 存档时已处于「冬季断柴 / 健康告急」的话，把边沿状态直接对齐，读档后第一个 tick 不重复记同一条
-  p2LedgerCold=seasonIndex===3&&(resources.firewood??0)<=0;
+  p2LedgerCold=seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8;
   p2LedgerSick=(resources.health??P2_WELLBEING_INIT)<=P2_HEALTH_DECLINE_MAX;
   p2LedgerPopTick=villagers.length;p2LedgerStepSeen=false;
 });

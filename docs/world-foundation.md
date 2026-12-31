@@ -105,7 +105,7 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `src/60-persistence-loop.js`：`world` + `rngState` 存档与种子校验。
 - `tests/core.mjs`（T63.1–T63.5）、`tests/world_lifecycle.py`。
 
-第二阶段（本轮未提交，提交前以 git 为准）：
+第二阶段（已合并 `origin/main` 的住宅柴垛/面粉缓冲修复，提交 `ba62dbf` + 合并提交）：
 
 - `src/00-scenario.js`：单一 `SCENARIO` 基线、统一槽 `frosthold-three-save`、旧挑战槽只读启动、`WORLD_BOOT.fromLegacy`、`first30` 运行时状态、`cleanChallengeQuery` / `consumeFreshBootQuery`。
 - `src/30-bootstrap-input.js`：删除挑战布局分支，统一初始建筑/耕地/道路。
@@ -139,15 +139,16 @@ for f in tests/verify_*.mjs; do node "$f" || break; done
 本轮实测（2026-12-31，`exp/scenario-phase55` 工作树）：
 
 - `node build.mjs`：80 modules 同步，构建 HTML 约 688 KB。
-- `node tests/core.mjs`：**463/463 passed; booted 352 fresh sims**（见提交前最终一次运行日志）。
-- `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`，逐 tick 资源/引用/状态不变量与每年末存读重绑通过；建筑按真实资源积累依次建成（1 年 5 座、5/10 年 7 座）。
+- `node tests/core.mjs`（合并 `origin/main` 的住宅柴垛/面粉缓冲修复后）：**469/469 passed; booted 359 fresh sims**（145,695 ms，含新增 T62.10 无面包房不磨粉与 T64 住宅柴垛）。
+- `node tests/core.mjs --longrun --years=1,5,10`（合并后）：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`，逐 tick 资源/引用/状态不变量与每年末存读重绑通过；建筑按真实资源积累依次建成（1 年 5 座、5/10 年 7 座；三档耗时约 3.9s / 40.4s / 90.8s）。
 - `node tests/core.mjs --lesson30`：PASS（`lesson30 OK · attached task shares world/save, detach keeps world, legacy lesson save loads`）。
 - `python3 tests/first30_browser.py`：PASS（同世界附加/刷新/解除、全新 `?first30` 与自由入口同初始布局、旧槽只读迁移、迁移保存后正常加载）。
 - `python3 tests/world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py`：全部 PASS。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates（体积为既有提示项）。
 - 全部 `tests/verify_*.mjs`（10 个）：通过（event catalog 133、family 44、frost 28、housing 40、market r4 27、market r5 23、people 41、jobs 30、school 37、trade 28）。
 - 审计专项 `s33/s34/s36`：建造阶段序列与面包房功能断言通过；`s34` 的 console 404 `__frost-report` 属于测试服务器无该端点，非页面逻辑错误。
-- `tests/audit.py` 全量老场景存在历史漂移（如 S5 直接点击折叠菜单里的 `[data-build="house"]`、S8 起始木材 28 不足以建 35 木哨塔、S9 文案断言）；已在基线提交 `e51e1d7` 的临时工作树复现 S5/S8/S9 同样的失败，不是第二阶段引入；本轮未顺手重写这批老审计场景。
+- `python3 tests/audit.py frosthold-threejs.html`（合并 `origin/main` 的场景迁移修复后）：**254/254 passed; 0 failed（204.9s）**，覆盖 S1–S36 全量浏览器场景。
+- 挑战基准已按合并后的统一基线重生成：seed 3（pop 20 / tools 23 / food 80.02 / won+challenge）、seed 11（pop 19 / tools 23 / food 87.25 / won 但未达 20 人成就）、seed 19（pop 20 / tools 23 / food 75.57 / won+challenge）。
 
 ## 8. 剩余风险与待办
 
@@ -156,4 +157,4 @@ for f in tests/verify_*.mjs; do node "$f" || break; done
 3. 旧挑战槽迁移是“统一槽为空时一次性只读迁移”；若用户先用统一槽开了新世界，再打开 `?first30` 只会在新世界附加任务，不会加载旧挑战世界（符合“新建与加载分离”的约定，但旧世界需在统一槽为空时迁移）。
 4. 挑战目标/金色数值已按统一基线重标定：取消工具订单后工具自然补到岗位容量，`challenge_golden.json` 中 seeds 3/11/19 的结果已更新；后续若重新设计教学任务目标，需要再次评估 `won/challenge` 判定与 UI 文案。
 5. `src/46-scenario-engine.js` 的空 `scenarioRun={}` 与 `src/45-villager-ai.js` / `src/48-first-30.js` 的 `teachingReliefActive()/lessonProtected()` 只作为旧测试/投影兼容读取点保留，不参与模拟；后续可连同测试一起彻底删除。
-6. `tests/audit.py` 老浏览器场景与新 UI/世界基线存在历史漂移，需单独一轮清理；本轮只保证核心回归、世界/挑战专项浏览器回归、长期等价与 10 个 verify 脚本通过。
+6. 本轮合并了 `origin/main` 的住宅柴垛本地实体缓存、无面包房不磨粉（面粉缓冲目标 12/2 批）与审计场景迁移；后续修改燃料/面粉/审计 UI 时需同时跑核心、`--longrun` 与 `tests/audit.py`，避免两侧再次漂移。

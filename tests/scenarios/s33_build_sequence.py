@@ -23,7 +23,7 @@ CATS_JS = r"""() => {
   for (const id of [...document.querySelectorAll('#pageContent [data-category]')].map(t => t.dataset.category)) {
     document.querySelector(`#pageContent [data-category="${id}"]`).click();
     for (const b of document.querySelectorAll('#pageContent [data-build-card]')) {
-      cards[b.dataset.buildCard] = {disabled: b.disabled, text: b.textContent.trim()};
+      cards[b.dataset.buildCard] = {disabled: b.disabled, text: b.textContent.trim(), title: b.title || ''};
     }
   }
   document.querySelector('#pageContent [data-category="village"]')?.click();
@@ -73,8 +73,8 @@ HUD_JS = r"""() => {
     hitSelf: !!(probe && hud.contains(probe))};
 }"""
 
-def _hidden(bar):
-    return {it["id"] for it in bar["items"] if it["hidden"]}
+def _locked(cats):
+    return sorted(k for k, card in cats["cards"].items() if k in ALL_BUILDINGS and card["disabled"])
 
 
 def _enabled(cats):
@@ -88,11 +88,9 @@ def scenario(pw, url):
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
 
     # ---- S33.1 default free-play start: stage 1 only ------------------------------------------
-    bar = page.evaluate(BAR_JS)
-    hidden = _hidden(bar)
     cats = page.evaluate(CATS_JS)
-    check("S33.1 legacy toolbar hides locked buildings; catalog shows all with only stage-1 cards enabled",
-          hidden == set(ALL_BUILDINGS) - set(STAGE1) and set(ALL_BUILDINGS) <= cats["cards"].keys()
+    check("S33.1 catalog shows all buildings with only stage-1 cards enabled and stage-2+ cards locked",
+          _locked(cats) == sorted(set(ALL_BUILDINGS) - set(STAGE1)) and set(ALL_BUILDINGS) <= cats["cards"].keys()
           and _enabled(cats) == STAGE1 and not cats["popover"], cats)
     check("S33.1b watermill has an inline stage and current requirement",
           "第 2 阶段解锁" in cats["cards"]["mill"]["text"] and "（0/2）" in cats["cards"]["mill"]["text"], cats["cards"]["mill"])
@@ -131,12 +129,10 @@ def scenario(pw, url):
     # ---- S33.3 completing 2 stage-1 buildings advances to stage 2 ------------------------------
     prog = page.evaluate(BUILD_TWO_JS)
     print("  progression:", prog)
-    bar2 = page.evaluate(BAR_JS)
-    hidden2 = _hidden(bar2)
     cats2 = page.evaluate(CATS_JS)
     hud2 = page.evaluate(HUD_JS)
     check("S33.3 after the house and hut finish, stage-2 cards become enabled and stage-3 cards remain gray",
-          prog["built"] == 2 and prog["stage"] == 1 and hidden2 == set(ALL_BUILDINGS) - set(STAGE2)
+          prog["built"] == 2 and prog["stage"] == 1 and _locked(cats2) == sorted(set(ALL_BUILDINGS) - set(STAGE2))
           and "进入阶段 2「加工与防御」" in prog["unlockMsg"] and _enabled(cats2) == STAGE2
           and "第 3 阶段解锁" in cats2["cards"]["mine"]["text"]
           and hud2.get("title") == "📜 2/4 · 加工与防御" and hud2.get("prog") == "0/1", {"prog": prog, "hud": hud2})
@@ -146,7 +142,7 @@ def scenario(pw, url):
     check("S33.4 unlockAll enables every catalog building and hides HUD", _enabled(unlocked) == ALL_BUILDINGS
           and page.evaluate(HUD_JS).get("hidden") is True, unlocked)
     page.evaluate("window.__frost.p2.buildSequence.unlockAll(false)")
-    check("S33.4b turning off unlockAll restores stage-2 locks", _hidden(page.evaluate(BAR_JS)) == hidden2
+    check("S33.4b turning off unlockAll restores stage-2 locks", _locked(page.evaluate(CATS_JS)) == sorted(set(ALL_BUILDINGS) - set(STAGE2))
           and _enabled(page.evaluate(CATS_JS)) == STAGE2)
 
     # ---- S33.5 reload: persisted stage --------------------------------------

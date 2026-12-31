@@ -178,15 +178,16 @@ def scenario(pw, url):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       document.querySelector('#navPages [data-page="overview"]').click();
       const more = document.getElementById('toolMore');
-      if (more && !more.hidden && !document.querySelector('#pageContent .pageSection')) more.click();
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) more.click();
       F.renderPage();
       const content = document.getElementById('pageContent');
       const secs = [...content.querySelectorAll('.pageSection')].map(el => el.textContent.trim());
-      const stock = secs.filter(t => t.startsWith('全村库存'));
-      const expectStock = new RegExp(`^全村库存 · 已入库 ${Math.floor(F.resources.wood)} 木材 / ${Math.floor(F.resources.food)} 口粮 / [0-9.]+ 原粮 / ${Math.floor(F.resources.stone)} 石料 / ${Math.floor(F.resources.firewood ?? 0)} 木柴$`);
+      const stockEls = [...content.querySelectorAll('[data-overview-row="stock"]')];
+      const stock = stockEls.map(el => el.textContent.trim());
+      const expectStock = new RegExp(`^全村库存 · 已入库 ${Math.floor(F.resources.wood)} 木材 / ${Math.floor(F.resources.food)} 即食口粮（原粮 [0-9.]+ · 面包 [0-9.]+） / [0-9.]+ 面粉（非即食） / ${Math.floor(F.resources.stone)} 石料 / ${Math.floor(F.resources.firewood ?? 0)} 木柴$`);
       const leatherLine = secs.find(t => t.startsWith('狩猎与皮革')) || null;
       const expectLeather = `狩猎与皮革 · 皮革 ${F.resources.leather.toFixed(1)}`;
-      return { stock, expectPattern: String(expectStock), stockOk: stock.length === 1 && expectStock.test(stock[0]), leatherLine, expectLeather, leather: F.resources.leather };
+      return { stock, expectPattern: String(expectStock), stockOk: stockEls.length === 1 && expectStock.test(stock[0]), leatherLine, expectLeather, leather: F.resources.leather };
     }""")
     print("  overview:", {"stock": ov["stock"], "leatherLine": ov["leatherLine"], "expectLeather": ov["expectLeather"]})
     check("S22.5 overview shows 狩猎与皮革 · 皮革 X (1 decimal) and keeps the exact 中央堆场 row from s18",

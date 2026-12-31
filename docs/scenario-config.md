@@ -78,11 +78,11 @@ node tests/budget.mjs
 for f in tests/verify_*.mjs; do node "$f" || break; done
 ```
 
-当前实测：核心回归 **463/463 passed**（提交前最终日志）；`--longrun --years=1,5,10` 全部 PASS 且 `diffs:0 / loadDiffs:0`；`--lesson30` PASS；`first30_browser.py`、`world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` PASS；`check_align` 31/31；`budget` 3/3 硬门禁；10 个 `verify_*.mjs` 全过。旧 `tests/audit.py` 全量中的老场景存在历史漂移，已确认基线上既有失败，不属于本轮改动。
+当前实测（合并 `origin/main` 后）：核心回归 **469/469 passed**（145,695 ms，booted 359 fresh sims）；`--longrun --years=1,5,10` 全部 PASS 且 `diffs:0 / loadDiffs:0`；`--lesson30` PASS；`first30_browser.py`、`world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` PASS；`check_align` 31/31；`budget` 3/3 硬门禁；10 个 `verify_*.mjs` 全过；`tests/audit.py` 全量 **254/254 passed**（204.9s）。挑战 golden 已更新：seed 3 pop20/tools23/food80.02（won+challenge）、seed 11 pop19/tools23/food87.25（won，未达 20 人成就）、seed 19 pop20/tools23/food75.57（won+challenge）。
 
 ## 未解决风险 / 后续
 
 - 地图尺寸仍固定 22×22（P2）；旧档既有空间重叠不强制清理。
 - `scenarioRun={}` 与 `teachingReliefActive()/lessonProtected()` 仅作为旧测试/投影兼容只读占位保留，不参与模拟。
 - 挑战 golden 与 `won/challenge` 判词已按统一基线重新生成；若后续重新设计任务目标或教学节奏，需再评估数值并用 `--update-challenge-golden` 重标定（需确认后再改）。
-- `tests/audit.py` 老场景需单独清理（本轮只跑与改动相关的新场景 s33/s34/s36 与专项脚本）。
+- 后续若上游继续改住宅柴垛/面粉缓冲/审计 UI，需要重跑 `--longrun` 与 `tests/audit.py`，避免核心、长期与浏览器基线再次漂移。

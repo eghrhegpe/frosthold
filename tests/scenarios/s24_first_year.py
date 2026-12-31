@@ -26,6 +26,8 @@ def _overview(page):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
       const secs = [...document.querySelectorAll('#pageContent .pageSection')].map(el => el.textContent.trim());
       const cards = [...document.querySelectorAll('#pageContent .listCard')].map(el => {
         const b = el.querySelector('b'), s = el.querySelector('small'), btn = el.querySelector('button');
@@ -85,19 +87,21 @@ def scenario(pw, url):
           and ok_fire_btn,
           {"card": fire, "click": fire_click, "hasWoodcutter": has_woodcutter})
 
-    # ---- S24.3 grain backlog without a working mill -> 原粮积压 ---------------------------------
+    # ---- S24.3 surplus raw grain without a working mill -> 原粮富余 · 可选加工 --------------------
     grain_ctx = page.evaluate(r"""() => {
       const F = window.__frost;
       F.setMode('select');
-      F.seasonIndex = 1; F.seasonTime = 0; F.resources.firewood = 30; F.resources.rawGrain = 15;
+      F.seasonIndex = 1; F.seasonTime = 0; F.resources.firewood = 30;
+      F.resources.foodTypes = {grain: 30, vegetable: 0, protein: 0, fruit: 0};
+      F.resources.food = 30;
       return {mills: F.buildings.filter(b => b.type === 'mill' && b.progress === 1 && b.active !== false && b.staffLimit > 0).length};
     }""")
     ov = _overview(page)
-    grain = next((c for c in ov["cards"] if c["title"] == "原粮积压"), None)
+    grain = next((c for c in ov["cards"] if c["title"] == "原粮富余 · 可选加工"), None)
     print("  grain blocker:", grain, "| working mills:", grain_ctx["mills"])
-    check("S24.3 raw grain >= 12 with no working mill shows 「原粮积压」 blocker pointing at mill build mode",
-          grain is not None and "15.0" in grain["detail"] and (grain["mode"] == "mill" or grain["action"] == "page:build")
-          and (grain_ctx["mills"] > 0 or grain["mode"] == "mill"),
+    check("S24.3 surplus raw grain >= threshold with no working mill shows optional 「原粮富余 · 可选加工」 pointing at mill build mode",
+          grain is not None and "30.0 原粮已可直接食用" in grain["detail"] and grain["mode"] == "mill"
+          and "建水磨" in grain["cta"] and grain_ctx["mills"] == 0,
           {"card": grain, "mills": grain_ctx["mills"]})
 
     # ---- S24.4 full housing with food & health ok -> 住房已满 ---------------------------------

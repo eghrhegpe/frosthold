@@ -473,7 +473,7 @@ function needsCarrier(site){
 // Index stable targets once per step, including unfinished workplaces that may
 // open mid-step. Lots change on every drop and pickup, so keep the live list.
 function publishTasks(board){
- const sites=[],production=[],fields=[],grain=[],mills=[],supply=[];
+ const sites=[],production=[],fields=[],grain=[],mills=[],supply=[],heating=[];
  for(const b of buildings){
   if(b.removed)continue;
   if(b.progress<1)sites.push(b);
@@ -482,9 +482,10 @@ function publishTasks(board){
   if(b.type==='mill'||b.type==='hall')grain.push(b);
   if(b.type==='mill')mills.push(b);
   if(b.type!=='mill'&&buildingHasInputBuffer(b))supply.push(b);
+  if(isResidentialHeatBuilding(b)&&b.progress>=1&&b.active!==false&&(b.occupants||0)>0)heating.push(b);
  }
  sites.sort((a,b)=>(b.priority||1)-(a.priority||1));
- Object.assign(board,{sites,production,fields,grain,mills,supply,lots:groundLots});
+ Object.assign(board,{sites,production,fields,grain,mills,supply,heating,lots:groundLots});
 }
 function offerSiteSupply(v,sites){
  if(resources.wood<=0)return false;
@@ -530,11 +531,13 @@ const taskOffers={
  urgent:(v,b,t)=>offerPickup(v,b.lots,t,true),
  haul:(v,b,t)=>offerPickup(v,b.lots,t,false),
  construction:offerConstruction,
+ heating:(v,b,t)=>offerResidentialFuelSupply(v,b.heating,t),
  production:(v,b,t)=>assignProduction(v,b.production,false,t)
 };
 const reliefTasks=['food','mill','grain'];
-const workerTasks=['construction','mill','refill','urgent','production','supply','haul'];
-const farmerTasks=['field','mill','refill','urgent','grain','supply','haul','construction','production'];
+const workerTasks=['construction','mill','refill','urgent','production','supply','haul','heating'];
+const farmerTasks=['field','mill','refill','urgent','grain','supply','haul','construction','production','heating'];
+// 第二阶段统一基线后不存在挑战教学救济；保留占位供旧测试/投影只读引用。
 function teachingReliefActive(){return false}
 function chooseIdleTask(v,board){
  if(!board.sites)publishTasks(board);

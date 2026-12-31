@@ -86,7 +86,9 @@ function makeLongRunChecker(sim) {
         const spec = sim.p2?.buildingBuffers?.[b.type];
         for (const [k, v] of Object.entries(b.inputs)) {
           if (!Number.isFinite(Number(v)) || Number(v) < -1e-9) seen.ledger = `inputs ${b.type}.${k}=${v} @${now.toFixed(2)}`;
-          if (spec && spec.key === k && Number(v) > spec.capacity + 1e-6) seen.ledger = `inputs ${b.type}.${k}=${v}>${spec.capacity} @${now.toFixed(2)}`;
+          const cap = (k === 'firewood' && typeof sim.residentialFuelCapacity === 'function' && typeof sim.isResidentialHeatBuilding === 'function' && sim.isResidentialHeatBuilding(b))
+            ? sim.residentialFuelCapacity(b) : (spec && spec.key === k ? spec.capacity : null);
+          if (cap != null && Number(v) > cap + 1e-6) seen.ledger = `inputs ${b.type}.${k}=${v}>${cap} @${now.toFixed(2)}`;
         }
       }
       // 完工、启用且当前确实有岗位需求的生产建筑长期无工人，同时村里有可派工的空闲村民。
@@ -120,8 +122,9 @@ function makeLongRunChecker(sim) {
         if (dur > 360 && !seen.idleTooLong) seen.idleTooLong = `idle ${dur.toFixed(0)}s @${now.toFixed(1)}`;
       } else idleSince.set(v, now);
     }
-    if (sim.seasonIndex === 3 && sim.villagers.length > 0 && (sim.resources.food <= 1e-6 || sim.resources.firewood <= 1e-6) && !seen.winterEmpty)
-      seen.winterEmpty = `food=${sim.resources.food.toFixed(2)} firewood=${sim.resources.firewood.toFixed(2)} @${now.toFixed(1)}`;
+    const heatPool = typeof sim.firewoodHousingStock === 'function' ? sim.firewoodHousingStock() : sim.resources.firewood;
+    if (sim.seasonIndex === 3 && sim.villagers.length > 0 && (sim.resources.food <= 1e-6 || heatPool <= 1e-6) && !seen.winterEmpty)
+      seen.winterEmpty = `food=${sim.resources.food.toFixed(2)} firewoodPool=${heatPool.toFixed(2)} (全村 ${sim.resources.firewood.toFixed(2)}) @${now.toFixed(1)}`;
   }
 
   function refsOk() {
@@ -188,7 +191,7 @@ function runScale(boot, years, seed) {
     }
     if (free.seasonIndex === 3 && free.villagers.length > 0) {
       winterMin.food = Math.min(winterMin.food, free.resources.food);
-      winterMin.firewood = Math.min(winterMin.firewood, free.resources.firewood);
+      winterMin.firewood = Math.min(winterMin.firewood, typeof free.firewoodHousingStock === 'function' ? free.firewoodHousingStock() : free.resources.firewood);
     }
     // 每年末做存档读档，检查引用重绑与读档后继续模拟一致。
     if ((i + 1) % TICKS_PER_YEAR === 0) {

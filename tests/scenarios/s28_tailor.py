@@ -27,10 +27,9 @@ def _find_spot(page, want_forest=None):
     """Expand ownership and scan for a 2x2 tailor footprint; returns a dict of candidates."""
     return page.evaluate(r"""() => {
       const F = window.__frost;
-      for (const t of F.grid) if (t.type !== 'water') t.owned = true;
       const footOk = (x, z) => {
         const cells = F.footprintCells('tailor', x, z, 0);
-        return cells.length >= 4 && cells.every(c => c && c.owned && c.type !== 'water' && !c.build)
+        return cells.length >= 4 && cells.every(c => c && c.type !== 'water' && !c.build)
           && Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) <= 0.42;
       };
       let grass = null, forest = null;
@@ -69,32 +68,32 @@ def scenario(pw, url):
     # ---- S28.1 build UI + mode + default placement rules ----------------------------------------
     ui = page.evaluate(r"""() => {
       const F = window.__frost;
-      const btn = document.querySelector('#buildbar [data-build="tailor"]');
-      const barText = btn ? btn.textContent.trim() : null;
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) panel.classList.add('open');
       document.querySelector('[data-page="build"]').click();
       F.renderPage();
       const content = document.getElementById('pageContent');
-      const cards = [...content.querySelectorAll('.listCard')]
-        .map(el => el.textContent.replace(/\s+/g, ' ').trim());
-      const row = cards.find(t => t.includes('裁缝铺') && t.includes('25 木材')) || null;
-      const rowLeather = row ? row.includes('2 皮革') : false;
-      const modeBtn = content.querySelector('[data-mode="tailor"]');
-      let modeAfterClick = null, panelClosed = null;
-      if (modeBtn) {
-        modeBtn.click();
+      const cat = content.querySelector('[data-category="industry"]');
+      if (cat) cat.click();
+      const card = content.querySelector('[data-build-card="tailor"]');
+      const cardText = card ? card.textContent.replace(/\s+/g, ' ').trim() : null;
+      const cardTitle = card ? card.title : null;
+      let clicked = false, modeAfterClick = null, panelClosed = null;
+      if (card && !card.disabled) {
+        card.click();
+        clicked = true;
         modeAfterClick = F.mode;
         panelClosed = !panel.classList.contains('open');
       }
-      return {barText, row, rowLeather, hasModeBtn: !!modeBtn, modeAfterClick, panelClosed};
+      return {cardText, cardTitle, clicked, modeAfterClick, panelClosed};
     }""")
     spots = _find_spot(page)
     print("  build UI:", ui)
     print("  placement:", spots)
-    check("S28.1 buildbar button exact label + build-page row (25 wood / 2 leather) and 放置 enters tailor mode",
-          ui["barText"] == TAILOR_BTN and ui["row"] is not None and ui["rowLeather"]
-          and ui["hasModeBtn"] and ui["modeAfterClick"] == "tailor" and ui["panelClosed"] is True,
+    check("S28.1 build page industry card for 裁缝铺 (25 wood; craft consumes 2 leather) enters tailor mode and closes panel",
+          ui["cardText"] is not None and "裁缝铺" in ui["cardText"] and "25 木材" in ui["cardText"]
+          and ui["cardTitle"] is not None and "每 6 秒消耗 2 皮革" in ui["cardTitle"]
+          and ui["clicked"] and ui["modeAfterClick"] == "tailor" and ui["panelClosed"] is True,
           {"ui": ui, "spots": spots})
     check("S28.1b default placement: open grass accepted; water and occupied footprints rejected "
           "(no tailor-specific forest requirement; forest is cleared as obstacles)",
@@ -167,6 +166,8 @@ def scenario(pw, url):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
       const secs = [...document.querySelectorAll('#pageContent .pageSection')]
         .map(el => el.textContent.replace(/\s+/g, ' ').trim());
       const clothesLine = secs.find(s => s.startsWith('衣物与裁缝')) || null;

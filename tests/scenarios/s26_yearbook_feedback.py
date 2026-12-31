@@ -40,6 +40,8 @@ def scenario(pw, url):
       const F = window.__frost;
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
       return {
         statCards: document.querySelectorAll('#pageContent .statCard').length,
         goal: [...document.querySelectorAll('#pageContent .pageSection')].map(e => e.textContent.trim())
@@ -122,6 +124,8 @@ def scenario(pw, url):
       F.resources.tools = 0;
       F.fast(1, 0.05);                 // 0.5s throttle: blocker becomes active
       F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
       const blocker = [...document.querySelectorAll('#pageContent .listCard b')]
         .some(b => b.textContent.trim() === '工具不足');
       F.resources.tools = 99;
