@@ -2,7 +2,7 @@
 import pathlib
 from audit import check, open_game, launch
 
-SHOT = pathlib.Path(__file__).resolve().parent.parent / "shots" / "s38-bridge.png"
+SHOT = pathlib.Path(__file__).resolve().parent.parent / "shots" / "s39-bridge.png"
 
 
 def scenario(pw, url):
