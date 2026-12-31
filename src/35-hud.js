@@ -169,10 +169,5 @@ function refreshInspect(b){
  if(!site&&b.type==='lumber')refreshForestInspect(b);
  $('cropControls').style.display=!site&&isField(b)?'flex':'none';
  if(!site&&isField(b))refreshCropInspect(b);
- $('inspectProduction').style.display=!site&&productive?'flex':'none';
- if(!site&&productive){
-  $('inspectCrew').textContent='派工 '+crew.length+' / '+target+crewDetail(b,crew);
-  $('inspectPriority').textContent='优先级 '+(b.priority||1)+' ↻';
-  $('inspectToggle').textContent=paused?'恢复生产':'暂停生产';
- }
+
 }

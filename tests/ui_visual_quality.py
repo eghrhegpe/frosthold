@@ -94,21 +94,23 @@ def check_viewport(page, url, viewport, shots):
     assert not page.locator('#inspectDetail').is_visible()
     assert page.locator('#siteInfo').count() == 0, '旧居中 #siteInfo popover 应已移除'
 
-    # 岗位设置内联
-    page.click('#openStaff')
-    assert_contextual(page, '#inspectStaff', '#inspect', '#inspectTitle')
-    assert page.get_attribute('#openStaff', 'aria-expanded') == 'true'
-    assert page.get_attribute('#inspectStaff', 'data-scope') == 'local-building'
+    # 岗位：在岗/上限直接显示在同一个步进器里，不再另起“在岗”行
+    assert page.locator('#openStaff,#inspectStaff,#siteStaffScope').count() == 0
+    assert page.locator('#staffSetting').is_visible()
+    assert page.get_attribute('#staffSetting', 'data-scope') == 'local-building'
+    assert page.get_attribute('#staffSetting', 'title') and '全图职业上限' in page.get_attribute('#staffSetting', 'title')
+    assert '/' in page.inner_text('#siteLimit')
     assert page.locator('#sitePlantOak,#sitePlantPine,#sitePlant').count() == 0
     assert page.locator('[role="dialog"][aria-modal="true"]').count() == 0
     for sel in ('#siteMinus', '#sitePlus'):
         assert_touch(page, sel)
-    r_inspect, r_staff = rect(page, '#inspect'), rect(page, '#inspectStaff')
+    r_inspect, r_staff = rect(page, '#inspect'), rect(page, '#staffSetting')
     assert inside(r_staff, r_inspect), (viewport, r_staff, r_inspect)
-    assert page.locator('#inspectStaff').evaluate("e=>e.scrollWidth<=e.clientWidth")
+    assert page.locator('#staffSetting').evaluate("e=>e.scrollWidth<=e.clientWidth")
     shots.append(screenshot(page, viewport, 'lumber_staff_expanded'))
-    page.click('#openStaff')
-    assert not page.locator('#inspectStaff').is_visible()
+    # 库存摘要只是标题行里的紧凑 chip，不占一整行
+    chip, panel = rect(page, '#siteData'), rect(page, '#inspect')
+    assert chip['width'] < panel['width'] * 0.7, (viewport, chip, panel)
 
     # 检查面板详情内联 + 无居中 popover
     page.click('#siteData')
@@ -148,10 +150,11 @@ def check_viewport(page, url, viewport, shots):
     saved = page.evaluate("window.__frost.selected.plantSpecies || 'oak'")
     page.evaluate("document.getElementById('forestPine').click();document.getElementById('forestOak').click()")
     assert page.evaluate("window.__frost.selected.plantSpecies || 'oak'") == saved
-    forest_help = page.inner_text('#forestHelp')
-    assert ('补种已关闭' in forest_help) or ('采伐和种植均已关闭' in forest_help), forest_help
-    assert '补种 松树' not in forest_help
-    assert '可采伐' in page.inner_text('#forestCounts') and '附近可种植位置' in page.inner_text('#forestCounts')
+    assert page.locator('#forestHelp,#forestCounts,#cropHelp').count() == 0, '常驻说明小字应砍掉，改用 tooltip'
+    forest_title = page.get_attribute('#forestSubhead', 'title')
+    assert forest_title and '可采伐' in forest_title and '可种植' in forest_title, forest_title
+    species_title = page.get_attribute('#forestSpecies', 'title')
+    assert species_title and '种植已关闭' in species_title, species_title
     shots.append(screenshot(page, viewport, 'lumber_plant_off'))
     plant.click()
     paint_enabled = page.eval_on_selector('#forestPine', 'e=>{const s=getComputedStyle(e);return [s.opacity,s.color,s.backgroundColor].join("|")}')
@@ -183,7 +186,7 @@ def check_viewport(page, url, viewport, shots):
     assert toggle.get_attribute('aria-checked') == 'true'
 
     # 更多操作内联，不弹 popover
-    if w <= 600 or h <= 500:
+    if page.locator('#inspectMore').is_visible():
         page.click('#inspectMore')
         assert_contextual(page, '#inspectMorePanel', '#inspect', '#inspectTitle')
         page.click('#inspectMore')
@@ -235,11 +238,10 @@ def check_viewport(page, url, viewport, shots):
 
     # ---------- 5) 视觉状态截图对比 + 模态/上下文规则 ----------
     inspect_lumber(page)
-    page.click('#openStaff')
-    before = page.locator('#inspectStaff').screenshot()
-    limit = int(page.inner_text('#siteLimit'))
+    before = page.locator('#staffSetting').screenshot()
+    limit = int(page.inner_text('#siteLimit').split('/')[-1])
     page.click('#siteMinus' if limit > 0 else '#sitePlus')
-    after = page.locator('#inspectStaff').screenshot()
+    after = page.locator('#staffSetting').screenshot()
     assert before != after, '岗位上限调整后界面截图应发生变化'
     # 上下文层允许覆盖地图（不要求重叠 0）；仅校验可见层分类合法，modal 必须完整模态语义
     layers = page.evaluate("""() => [...document.querySelectorAll('[data-ui-surface]')].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed').map(e=>({id:e.id,surface:e.dataset.uiSurface,role:e.getAttribute('role'),modal:e.getAttribute('aria-modal')}))""")
@@ -255,14 +257,13 @@ def main():
     try:
         with sync_playwright() as pw:
             browser, _ = harness.launch(pw)
-            page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
-            page.set_default_timeout(8000)
-            page.on('pageerror', lambda e: errors.append(str(e)))
-            page.goto(url, wait_until='load')
-            page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
-            page.evaluate("() => { localStorage.clear(); }")
             for viewport in VIEWPORTS:
+                ctx = browser.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, is_mobile=viewport[0] <= 500, has_touch=viewport[0] <= 500)
+                page = ctx.new_page()
+                page.set_default_timeout(8000)
+                page.on('pageerror', lambda e: errors.append(str(e)))
                 check_viewport(page, url, viewport, shots)
+                page.close(); ctx.close()
                 print(f'PASS viewport {TAG[viewport[0]]}', flush=True)
             assert not errors, errors
             browser.close()

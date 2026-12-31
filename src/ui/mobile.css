@@ -79,19 +79,19 @@
  #inspect:has(#openRemoval[hidden]):has(#rotateInspect[hidden]) #inspectMore{display:none}
  #inspectMorePanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px;padding:7px;border:1px solid #3a5354;border-radius:10px;background:#07151c99}
  #mobileInspectRemove{color:var(--bad)}
- #inspectMeta{margin:0 0 4px}
+ #inspectMeta{margin:0}
  #inspect .inspect-section{padding:7px 8px;margin-top:6px}
  #inspect .inspect-setting-row{min-height:44px;margin-top:6px}
  #inspect #sitePriority button{min-height:44px}
- #inspect #siteData,#inspect #openStaff,#inspect #siteToggle{min-height:44px;padding:6px 8px}
- #inspect #inspectStaff .stepper button{min-height:44px}
+ #inspect #siteData{min-height:36px;padding:4px 7px}
+ #inspect #siteToggle{min-height:44px;padding:6px 8px}
+ #inspect #staffSetting .stepper button{min-height:44px}
  #inspect .inspect-switch-row button,#inspect .inspect-radio-row button{min-height:44px}
- #inspect #inspectDetail,#inspect #inspectStaff{padding:8px}
+ #inspect #inspectDetail{padding:8px}
  #inspect #siteCrop button{min-height:44px}
  #inspect.building #inspectActions{display:none}
  #forestTitle{margin-top:6px}
  #forestControls{margin-top:4px}
- #forestHelp{margin-top:3px}
  #inspectActions:has(#rotateInspect:disabled){display:none}
  .inspectrow button{padding:6px}
  #demolish{background:#482e2a;border-color:#804c42}

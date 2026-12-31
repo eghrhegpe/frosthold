@@ -1,5 +1,4 @@
 let siteView='';
-let siteStaffOpen=false;
 function siteFacts(b){
  const n=Math.floor,t=b.type;
  if(b.progress<1)return ['🔨',n(b.progress*100)+'%','施工进度',siteStatus(b)+' · 在途木材 '+(b.materialsInTransit||0)+' · 施工人员 '+b.workers.length];
@@ -59,14 +58,13 @@ function refreshSiteStaff(){
  const b=selected?.region?.[0]??selected;
  if(!b)return;
  const done=b.progress>=1,staff=done&&p2.isProductive(b.type),paused=b.active===false;
- if(!staff)siteStaffOpen=false;
  const [icon,value,title,detail]=siteFacts(b);
  const dataLabel=title.includes('库存')?'库存':title.includes('进度')?'进度':title.includes('床位')?'床位':title.includes('警戒')?'警戒':(title.includes('大麦')||title.includes('豆类')||title.includes('混种'))?'农田':'说明';
  siteIcon('siteData',icon,value,title,dataLabel);
  $('siteData').classList.toggle('stopped',done&&stockReached(b));
  const detailOpen=siteView==='data'||siteView==='remove';
  $('siteData').setAttribute('aria-expanded',String(siteView==='data'));
- $('openStaff').hidden=!staff;
+ $('staffSetting').hidden=!staff;
  $('prioritySetting').hidden=done&&!staff&&b.type!=='hall';
  const rank=b.priority||1;
  for(const button of document.querySelectorAll('#sitePriority [role="radio"]'))setRadioState(button,Number(button.dataset.priority)===rank);
@@ -80,13 +78,18 @@ function refreshSiteStaff(){
  $('openRemoval').hidden=b.type==='hall';
  $('rotateInspect').hidden=b.type==='plot';
  const limit=b.staffLimit??maxJobs(b),roster=staff?primaryCrew(b):[],count=roster.length;
- if(staff)siteIcon('openStaff','👥',count+'/'+limit,'本楼在岗 / 本楼岗位上限','本楼在岗');
- $('openStaff').setAttribute('aria-expanded',String(siteStaffOpen&&staff));
+ if(staff){
+  $('siteLimit').textContent=count+' / '+limit;
+  $('siteLimit').setAttribute('aria-label','在岗 '+count+'，岗位上限 '+limit);
+  $('siteMinus').disabled=limit<=0;
+  $('sitePlus').disabled=limit>=maxJobs(b);
+  $('siteAuto').hidden=!isField(b);
+  $('siteAuto').disabled=!b.manual;
+ }
  const cropControlsVisible=done&&isField(b);
  if(cropControlsVisible)refreshSiteCrop(b);
 
- const crew=siteStaffOpen&&staff,remove=siteView==='remove',data=detailOpen&&!remove;
- $('inspectStaff').hidden=!crew;
+ const remove=siteView==='remove',data=detailOpen&&!remove;
  $('inspectDetail').hidden=!detailOpen;
  $('siteTarget').hidden=!(data&&done&&siteStockKey(b.type));
  $('siteSow').hidden=!(data&&done&&isField(b));
@@ -106,27 +109,13 @@ function refreshSiteStaff(){
   $('siteHeading').textContent=title+(paused?' · '+task+'已关闭':'');
   $('inspectText').textContent=detail;
  }
- if(crew){
-  $('siteLimit').textContent=limit;
-  $('siteMinus').disabled=limit<=0;
-  $('sitePlus').disabled=limit>=maxJobs(b);
-  $('siteAuto').hidden=!isField(b);
-  $('siteAuto').disabled=!b.manual;
- }
 }
 function setSiteView(view){
- siteView=view;siteStaffOpen=false;refreshSiteStaff();
+ siteView=view;refreshSiteStaff();
  if(view)$('inspectDetail').scrollIntoView?.({block:'nearest'});
 }
 $('siteData').onclick=()=>setSiteView(siteView==='data'?'':'data');
 $('openRemoval').onclick=()=>setSiteView('remove');
-$('openStaff').onclick=()=>{
- const b=selected?.region?.[0]??selected;
- if(!b||!p2.isProductive(b.type)||b.progress<1)return;
- siteStaffOpen=!siteStaffOpen;if(siteStaffOpen)siteView='';
- refreshSiteStaff();
- if(siteStaffOpen)$('inspectStaff').scrollIntoView?.({block:'nearest'});
-};
 for(const [id,delta] of Object.entries({targetMinus:-1,targetPlus:1,targetReset:0})){
  $(id).onclick=()=>{
   const b=selected;if(!b)return;
