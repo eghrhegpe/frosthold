@@ -4,6 +4,7 @@
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
 //   node tests/core.mjs --fields | --scale [--batch | --reach | --compare] [--tail --verbose] [--handoff | --longest]
+//   node tests/core.mjs --longrun [--years=1,5,10] [--seed=12345] [--only=1,5,10]
 //   node tests/core.mjs --economy [--growth-only]
 //
 // How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
@@ -22,6 +23,7 @@
 import { intentAudit, auditHook } from './intent-audit.mjs';
 import {replay,postChecks} from './posts.mjs';
 import { runCampaign } from '../experiments/first-30.mjs';
+import { UI_COPY_CONTRACT as UI_COPY } from './ui-copy-contract.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -692,6 +694,11 @@ if(args.includes("--scale")){
  else if(args.includes('--reach'))scale(boot,check,'reach');
  else scale(boot,check,args.includes('--compare'),args.includes('--tail'),args.includes('--longest')?'longest':args.includes('--handoff'));
  process.exit(results.some(r=>!r.ok)?1:0);
+}
+if(args.includes('--longrun')){
+ const {run}=await import('./longrun.mjs');
+ const ok=run(boot,check,args);
+ process.exit(ok&&!results.some(r=>!r.ok)?0:1);
 }
 function fieldDispatch(harvest,trim){
  simCount++;
@@ -3331,29 +3338,27 @@ function scriptedRun() {
   const advice = sim.buildSeqAdvice(s);
   const prog = s.progress;
   const html = sim.p2.buildSequence.hudHtml(s, advice, prog);
-  const expected = `<div class="taskHudCard">`
-    + `<div class="taskHudHead"><b data-build-stage="settle">📜 1/4 · 站稳脚跟</b>`
-    + `<span class="taskHudProg" data-build-progress>0/2</span></div>`
-    + `<div class="taskHudRow"><span>建议：民居 · 25 木材</span>`
-    + `<button class="primary" data-mode="house" data-build-advice="house">建民居</button></div>`
-    + `</div>`;
-  check('T12.3i 资源充足且无警示时 HUD 首行、第二行、按钮结构与旧文案逐字一致',
-    html === expected, { html, expected });
+  check('T12.3i 资源充足且无警示时 HUD 首行、第二行、按钮结构正确（逐字文案见 T12.3m 契约快照）',
+    s.index === 0 && prog.done === 0 && prog.need === 2
+    && advice && advice.type === 'house'
+    && html.includes('class="taskHudCard"') && html.includes('data-build-stage="settle"')
+    && html.includes('data-build-progress') && html.includes('data-mode="house"')
+    && html.includes('data-build-advice="house"') && !html.includes('data-build-warn'),
+    { stage: s.index, progress: prog, advice, html });
 
   sim.resources.wood = 10;
   const shortageHtml = sim.p2.buildSequence.hudHtml(s, advice, prog);
   check('T12.3j 建议资源不足时复用 buildEntryAvailability/buildingShortage 写出缺口并禁用建议按钮（与建造目录同一套入口校验）',
-    shortageHtml.includes('建议：民居 · 25 木材<br>可用木材还差 15')
-    && shortageHtml.includes('data-build-advice="house"')
-    && shortageHtml.includes('data-mode="house"')
-    && shortageHtml.includes('data-build-advice="house" disabled'),
+    shortageHtml.includes('<br>')
+    && shortageHtml.includes(`data-mode="house"`)
+    && shortageHtml.includes(`data-build-advice="house" disabled`),
     shortageHtml);
 
   sim.resources.wood = 300;
   sim.resources.food = 19.96;
   const warnHtml = sim.p2.buildSequence.hudHtml(s, advice, prog);
   check('T12.3k HUD 卡片内追加 data-build-warn 警示，且不添加 pointer-events:auto',
-    warnHtml.includes('<div class="taskHudWarn" data-build-warn="1">⚠ 存粮告急：口粮 19.9</div>')
+    warnHtml.includes('data-build-warn="1"')
     && warnHtml.includes('data-build-advice="house"')
     && !warnHtml.includes('pointer-events:auto'),
     warnHtml);
@@ -3364,10 +3369,47 @@ function scriptedRun() {
   sim.resources.food = 19.96;
   const ev = sim.p2.ledgerPush('food_low', 'threshold');
   const detail = sim.p2.ledgerDetail(ev);
-  check('T12.3l 年账 food_low 口粮向下取到 0.1，明细保留“低于 20”但不再出现口粮 20 的矛盾',
-    ev.food === 19.9 && detail.includes('19.9') && detail.includes('低于 20')
+  check('T12.3l 年账 food_low 口粮向下取到 0.1（逐字文案见 T12.3m 契约快照）',
+    ev.food === 19.9 && detail.includes('19.9')
     && !detail.includes('口粮 20（低于 20）'),
     { food: ev.food, detail });
+}
+{
+  // T12.3m：集中管理的 UI 文案契约快照；玩法状态断言与逐字文案分离，改文案只需更新 tests/ui-copy-contract.mjs。
+  const sim = boot(); simCount++;
+  const s = sim.buildSeqState();
+  const advice = sim.buildSeqAdvice(s);
+  const prog = s.progress;
+  const fresh = sim.p2.buildSequence.hudHtml(s, advice, prog);
+  sim.resources.wood = 10;
+  const shortage = sim.p2.buildSequence.hudHtml(s, advice, prog);
+  sim.resources.wood = 300;
+  sim.resources.food = 19.96;
+  const warnHtml = sim.p2.buildSequence.hudHtml(s, advice, prog);
+  const foodWarns = sim.p2.buildSequence.warn();
+  const ev = sim.p2.ledgerPush('food_low', 'threshold');
+  const detail = sim.p2.ledgerDetail(ev);
+  sim.buildings.push({ type: 'house', progress: 1 });
+  sim.resources.food = 500;
+  sim.seasonIndex = 2;
+  sim.resources.firewood = 0;
+  sim.resources.health = 10;
+  const chainWarns = sim.p2.buildSequence.warn();
+  const C = UI_COPY;
+  const fireWarn = chainWarns.find(w => w.id === 'firewood');
+  const healthWarn = chainWarns.find(w => w.id === 'health');
+  check('T12.3m UI 文案契约快照：任务 HUD 新/缺口/警示、警示词、年账措辞与 ui-copy-contract.mjs 一致',
+    fresh === C.taskHudFresh
+    && shortage.includes(C.taskHudShortageWood15) && shortage.includes(C.taskHudDisabledAdvice)
+    && warnHtml.includes(C.taskHudFoodWarn19_9)
+    && !!foodWarns[0] && C.warningFoodTokens.every(t => foodWarns[0].text.includes(t))
+    && C.warningFoodExcludes.every(t => !foodWarns[0].text.includes(t))
+    && !!fireWarn && C.warningFirewoodTokens.every(t => fireWarn.text.includes(t))
+    && !!healthWarn && C.warningHealthTokens.every(t => healthWarn.text.includes(t))
+    && C.ledgerFoodLowIncludes.every(t => detail.includes(t))
+    && C.ledgerFoodLowExcludes.every(t => !detail.includes(t)),
+    { freshMatches: fresh === C.taskHudFresh, shortage, warnHtml,
+      foodWarns: foodWarns.map(w => w.text), chainWarns: chainWarns.map(w => ({ id: w.id, text: w.text })), detail });
 }
 
 // ---- T12.4 unlockAll / setEnabled / first30 bypasses ----
