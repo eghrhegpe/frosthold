@@ -216,9 +216,23 @@ for (const t of VIEWER_TYPES) {
   opt.value = t; opt.textContent = viewerDef(t).label + (t === 'stoneHouse' ? '' : `（${t}）`);
   selType.appendChild(opt);
 }
+// 变体下拉完全由注册表驱动（getBuildingVariants），不再在预览器里硬编码；默认项是「基础」。
+let variantOptionsKey = '';
+function syncVariantOptions(type) {
+  if (variantOptionsKey === type) return;
+  variantOptionsKey = type;
+  const baseLabel = type === 'house' ? '木屋' : '基础';
+  const opts = [{ key: '', label: baseLabel }, ...getBuildingVariants(type)];
+  selVariant.replaceChildren(...opts.map(o => {
+    const el = document.createElement('option');
+    el.value = o.key; el.textContent = o.label;
+    return el;
+  }));
+  $('variantField').style.display = (getBuildingVariants(type).length > 0) ? '' : 'none';
+}
 function syncUI() {
   selType.value = viewerState.type;
-  $('variantField').style.display = viewerState.type === 'house' ? '' : 'none';
+  syncVariantOptions(viewerState.type);
   selVariant.value = viewerState.variant || '';
   selSeason.value = viewerState.season;
   $('rngProgress').value = String(Math.round(viewerState.progress * 100));
@@ -317,6 +331,7 @@ loop();
 window.__viewer = {
   ready: true,
   types: VIEWER_TYPES,
+  variants: (type) => getBuildingVariants(type),
   set: (opts, refit) => { setOptions(opts, { refit: refit === undefined ? null : refit }); return viewerState; },
   getState: () => ({ ...viewerState, stats: modelStats(), render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } }),
   exportPNG: () => exportPNG(),

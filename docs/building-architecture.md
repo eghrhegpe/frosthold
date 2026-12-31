@@ -49,9 +49,11 @@ src/buildings/
 ## 3. 建筑注册表 API（`core/registry.js`）
 
 ```js
-registerBuildingModel(type, factory)   // 注册/覆盖；返回 factory
-getBuildingModel(type)                // 未注册返回 null
-listBuildingModels()                  // 已注册 type（排序数组；当前 20 个）
+registerBuildingModel(type, factory)          // 注册/覆盖；返回 factory
+getBuildingModel(type)                        // 未注册返回 null
+listBuildingModels()                          // 已注册 type（排序数组；当前 20 个）
+registerBuildingVariant(type, key, meta)      // 登记变体（须先注册 type）；meta = { label, def?, ... }
+getBuildingVariants(type)                     // 变体数组（按 key 排序；无变体返回 []）
 ```
 
 工厂签名：
@@ -62,11 +64,14 @@ function buildingFactory(g, ctx) {
 }
 ```
 
-`makeBuilding()` 的查找优先级（`src/10-defs-buildings.js`）：
+`makeBuilding()` 只查**注册表**（`src/10-defs-buildings.js`）：`stoneHouse` 先归一化成 `house`，取 `getBuildingModel(key)`；
+**找不到直接在函数入口抛错**（`建筑模型未注册：…`），不再静默回退到通用小屋。`market` 的通用小屋由 `core/generic.js`
+显式 `registerBuildingModel('market', genericBuildingModel)`，所以正式建筑漏注册会在 `tests/core.mjs` T12.8/T12.9
+和游戏运行时立刻暴露。旧 `p2.meshes` 扩展点已彻底移除（`11-p2-hooks.js` 不再有 `p2.meshes` 字段）。
 
-1. **注册表**：`getBuildingModel(type)`；`stoneHouse` 先在 `makeBuilding` 里归一化成 `house`；
-2. **旧扩展钩子** `p2.meshes[type](g, api)`（保留为外部/实验扩展点；阶段 4 后 src 内已无注册）；
-3. **通用兜底** `genericBuildingModel(g, ctx)`（`core/generic.js`）。
+**契约断言（T12.9 / T12.10）**：`buildingDefs` 每个 key（`stoneHouse` 归一化为 `house`）都必须命中注册表；
+注册表不能有 `buildingDefs` 之外的孤儿模型；`makeBuilding('__unregistered_building__')` 必须抛带类型名的错；
+预览器 `VIEWER_SUPPLEMENT_DEFS` 的 7 个运行期 def 与游戏真实标题/占地逐项一致；`house` 变体表为 `stone`（标签「石基住宅」、def 指针 `stoneHouse`）。
 
 `ctx` 内容：
 
@@ -118,7 +123,9 @@ function buildingFactory(g, ctx) {
   - 旧 `p2.meshes` 钩子：`mine`、`blacksmith`、`stonePit`、`hunter`、`tailor`、`school`、`barn`、`dorm`、`tradingPost`。
   - 旧文件里的钩子赋值与轮子常量已删除；`10-defs-buildings.js` 不再有 per-type 分支。
 - **阶段 5（已完成）**：独立建筑预览器（见第 8 节）。
-- **阶段 6（未做）**：程序化住宅变体。
+- **契约收紧（已完成）**：注册表成为 makeBuilding 唯一模型来源（漏注册抛错）、`p2.meshes` 扩展点移除、变体注册表
+  `registerBuildingVariant/getBuildingVariants`（预览器变体下拉由注册表驱动，不再硬编码）。
+- **阶段 6（未做）**：程序化住宅变体；建筑资产生产效率工具（批量联系表/对比图）。
 
 ## 7. 与旧钩子 / 存档 / 逻辑的边界
 
@@ -161,7 +168,8 @@ python3 tests/building_viewer.py --shot house /tmp/house.png --variant stone --p
   四季背景/地面/光照、轮廓线/占地网格/地面/阴影开关、面数/网格/绘制调用统计、重置视角、导出透明底 PNG。
 - URL 参数：`?type=house&variant=stone&rot=1&progress=1&season=winter&grid=1&ground=1&outline=1&ui=0&bg=transparent`。
 - `window.__viewer` API：`set(opts)`、`getState()`、`exportPNG()`、`fit()`；`tests/building_viewer.py --shot` 用它做无 UI 截图。
-- 预览器不加载 p2 模块，`app.js` 的 `VIEWER_SUPPLEMENT_DEFS` 只读补齐 7 个运行期 buildingDefs（标题 + w/d）；新增建筑若 def 在 p2 文件里，记得同步。
+- 预览器不加载 p2 模块，`app.js` 的 `VIEWER_SUPPLEMENT_DEFS` 只读补齐 7 个运行期 buildingDefs（标题 + w/d，T12.9b 会与游戏真实 def 逐项核对）；新增建筑若 def 在 p2 文件里，记得同步。
+- 变体下拉完全由 `getBuildingVariants(type)` 生成（`house` 默认「木屋」+ 注册表变体「石基住宅」），新增变体只需在模型文件里调用 `registerBuildingVariant`。
 
 ## 9. 提交约定
 

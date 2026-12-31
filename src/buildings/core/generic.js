@@ -1,6 +1,6 @@
 // 通用小屋兜底模型（阶段 4 从 10-defs-buildings.js 的 else 分支迁出）。
-// market 没有专用模型，显式注册到它；makeBuilding 遇到未注册/未挂钩的类型也回退到这里。
-registerBuildingModel('market', function (g, ctx) {
+// market 没有专用模型，显式注册到它；makeBuilding 不再自动回退到这里（漏注册会直接抛错）。
+function genericBuildingModel(g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
  let w=1.75,d=1.7,h=1.55;const baseY=.16;box(w+.12,baseY,d+.12,mats.stone,0,baseY/2,0);box(w,h,d,wood,0,baseY+h/2,0);
   gable(w,d,baseY+h,1.26,.12);
@@ -15,4 +15,5 @@ registerBuildingModel('market', function (g, ctx) {
   box(.62,.08,.2,mats.stone,0,.04,d/2+.22);box(.5,.2,.18,mats.stone,0,baseY/2+.2,d/2+.2);
   /* 高出屋脊的石烟囱 + 烟囱帽 */
   box(.28,1.05,.28,mats.stone,-.5,2.5,-.32);const hcap=box(.36,.09,.36,mats.dark,-.5,3.06,-.32);hcap.userData.stage='roof';
-});
+}
+registerBuildingModel('market', genericBuildingModel);

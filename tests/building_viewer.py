@@ -103,6 +103,11 @@ def smoke(args):
             ok = st["stats"]["triangles"] > 0 and st["stats"]["meshes"] > 0 and st["type"] == t
             print(f"  {'PASS' if ok else 'FAIL'} {t:14s} tris={st['stats']['triangles']:6d} meshes={st['stats']['meshes']:3d} calls={st['render']['calls']:3d}")
             if not ok: failures.append(t)
+        # 变体由注册表驱动：house 至少列出 stone，下拉里能看到「石基住宅」
+        vars_house = page.evaluate("() => window.__viewer.variants('house')")
+        var_ok = any(v.get("key") == "stone" and v.get("label") == "石基住宅" for v in vars_house)
+        print("variants(house):", "PASS" if var_ok else "FAIL", vars_house)
+        if not var_ok: failures.append("variants")
         # 变体 + 进度阶段 + 透明导出
         page.evaluate("() => window.__viewer.set({type:'house', variant:'stone', rot:1, progress:1, season:'winter'}, true)")
         st_stone = page.evaluate("() => window.__viewer.getState()")

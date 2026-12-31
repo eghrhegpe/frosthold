@@ -47,23 +47,14 @@ function addRoadMesh(t){const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m
 const _plainConeCache=new Map();function plainConeGeo(r,h){const k='p'+r+'|'+h;let g=_plainConeCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);_plainConeCache.set(k,g)}return g}
 // 配色/共享材质与各建筑模型在 src/buildings/ 下（core/palette.js、core/materials.js、parts/*、<分类>/*.js）；
 // 这些模块随 buildings 子树在本文件之后、11-p2-hooks.js 之前加载，makeBuilding 运行时可见。
-function makeBuilding(type,x,z,rot=0,progress=1,variant){const def=buildingDefs[type],g=new THREE.Group(),[ox,oz]=meshOffset(type,rot);g.position.set(x+ox,heightAt(x+ox,z+oz),z+oz);g.rotation.y=rot*Math.PI/2;g.userData={type,x,z,rot,progress,ox,oz,variant};const wood=mats.wood,roof=type==='hall'?mats.roofBlue:mats.roof;function box(w,h,d,mat,px,py,pz){let m=new THREE.Mesh(boxGeo(w,h,d),mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}function roofMesh(w,h,d,mat,px,py,pz){let geo=coneGeo(Math.max(w,d)*.76,h);let m=new THREE.Mesh(geo,mat);m.scale.z=d/w;m.position.set(px,py,pz);m.castShadow=true;m.userData.stage='roof';g.add(m)}
+function makeBuilding(type,x,z,rot=0,progress=1,variant){const def=buildingDefs[type],registryKey=type==='stoneHouse'?'house':type,buildingModelFactory=getBuildingModel(registryKey);if(!buildingModelFactory) throw new Error(`建筑模型未注册：${type}（查找 key=${registryKey}）——检查 src/buildings/ 是否调用 registerBuildingModel`);const g=new THREE.Group(),[ox,oz]=meshOffset(type,rot);g.position.set(x+ox,heightAt(x+ox,z+oz),z+oz);g.rotation.y=rot*Math.PI/2;g.userData={type,x,z,rot,progress,ox,oz,variant};const wood=mats.wood,roof=type==='hall'?mats.roofBlue:mats.roof;function box(w,h,d,mat,px,py,pz){let m=new THREE.Mesh(boxGeo(w,h,d),mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}function roofMesh(w,h,d,mat,px,py,pz){let geo=coneGeo(Math.max(w,d)*.76,h);let m=new THREE.Mesh(geo,mat);m.scale.z=d/w;m.position.set(px,py,pz);m.castShadow=true;m.userData.stage='roof';g.add(m)}
 function roofPart(m){m.userData.stage='roof';return m}
 // 双坡顶零件已抽到 src/buildings/parts/roofs.js（createGable）。默认材质按当前楼栋捕获：
 // hall 的瓦是 roofBlue，其余是 mats.roof——与旧内联闭包的默认参数完全一致。
 const gable=createGable({g,box,roofPart,wood,roof,mats});
-// 模型查找优先级：建筑注册表（src/buildings，阶段 4 起全部内置建筑与旧 p2.meshes 钩子都已迁入）
-// → 旧 p2.meshes 扩展钩子（保留为外部/实验扩展点，当前 src 内无注册）→ 通用兜底 genericBuildingModel。
-// stoneHouse 是 house 的石基变体，注册表只注册 house。
-const registryKey=type==='stoneHouse'?'house':type;
-const registeredModel=getBuildingModel(registryKey);
-const modelCtx={box,roofMesh,roofPart,gable,wood,roof,mats,x,z,rot,progress,variant,type,def};
-if(registeredModel){
- registeredModel(g,modelCtx);
-}
-else if(p2.meshes[type]){p2.meshes[type](g,{box,roofMesh,gable,roofPart,wood,roof,mats})}
-else genericBuildingModel(g,modelCtx);
-// 各建筑的模型（含 house/stoneHouse、farm/plot、market 通用兜底）都在 src/buildings/ 下注册。
+// 模型分派：建筑注册表是唯一来源（阶段 4 起全部建筑都在 src/buildings/ 注册；p2.meshes 旧扩展点已移除）。
+// 漏注册在函数入口就抛错（见上），不再静默回退到通用小屋；market 的通用小屋由 core/generic.js 显式注册。
+buildingModelFactory(g,{box,roofMesh,roofPart,gable,wood,roof,mats,x,z,rot,progress,variant,type,def});
 // footprint outline / entrance marker (cached EdgesGeometry + shared line material)
 const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE.EdgesGeometry(boxGeo(def.w,.025,def.d));_edgesGeoCache.set(_ek,_eg)}const outline=new THREE.LineSegments(_eg,mats.outline);outline.position.y=.035;g.add(outline);return g}
 function cellAt(x,z){let gx=Math.floor(x+HALF),gz=Math.floor(z+HALF);return grid.find(t=>t.x===gx&&t.z===gz)}
