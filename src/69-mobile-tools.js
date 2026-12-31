@@ -231,7 +231,7 @@ function quickGridHtml(page,items){
 function quickPanel(content,page){
  if(page==='build')return buildCatalog(content);
  const economy=page==='economy',activeKey=economy?economyKey:quickKey;
- const items=quickItems(page),item=items.find(i=>i.key===activeKey)||items[0];
+ const items=quickItems(page),selected=items.find(i=>i.key===activeKey)||null,item=economy?(selected||items[0]):selected;
  const detailId=economy?'economyDetail':'quickInfo';
  const settlement=page==='overview';
  const keys=items.map(i=>i.key).join(',');
@@ -240,9 +240,9 @@ function quickPanel(content,page){
     <div class="quickAlerts" role="status"></div>
     ${page==='people'?'<p class="quickPopulation pageSub"></p>':''}
      ${settlement?overviewQuickGroups():quickGridHtml(page,items)}
+     <div class="toolInfo quickInfo" id="${detailId}" role="region" data-ui-surface="contextual" aria-labelledby="quickTitle" ${economy?'':'hidden'}><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
     ${settlement?`<div class="settlementChallenge"><button data-action="world:manage" data-world-quick>当前：${worldEsc(WORLD.name||'世界')} · 管理世界 ›</button></div>`:''}
     ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','附加五年挑战 ›')}</div>`:''}
-     <div class="toolInfo quickInfo" id="${detailId}" ${economy?'role="region"':'popover="auto" role="dialog"'} aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }
  const spatialWarn=settlement&&typeof worldSpatialDiagnostics==='object'&&worldSpatialDiagnostics&&worldSpatialDiagnostics.count?'空间冲突 '+worldSpatialDiagnostics.count:'';
@@ -256,11 +256,11 @@ function quickPanel(content,page){
   const text=`人口 / 住房容量 ${villagers.length}/${popCap()} · 住宅 ${homes} 座 · 空闲 ${items[0].value} 人`;
   if(population.textContent!==text)population.textContent=text;
  }
- const popup=content.querySelector('#quickInfo');
- if(popup)popup.ontoggle=()=>content.querySelectorAll('[data-quick]').forEach(b=>b.setAttribute('aria-pressed',String(popup.matches(':popover-open')&&b.dataset.quick===quickKey)));
+ const detailEl=content.querySelector('#'+detailId);
+ if(detailEl)detailEl.hidden=!item;
  for(const i of items){
   const b=content.querySelector('[data-quick="'+i.key+'"]');
-   b.setAttribute('aria-pressed',String(i===item&&(economy||popup.matches(':popover-open'))));
+   b.setAttribute('aria-pressed',String(i===item&&(economy||!!selected)));
    if(settlement){
     const value=b.querySelector('small');
     const text=i.on===undefined?String(i.value):i.on?'开':'关';
@@ -284,6 +284,7 @@ function quickPanel(content,page){
   const valueText=i.value===''?'':String(i.value);
   if(valueNode.textContent!==valueText)valueNode.textContent=valueText;
  }
+ if(!item)return;
  content.querySelector('.quickInfo strong').textContent=item.label+(item.value===''?'':' · '+item.value);
   const copy=content.querySelector('.quickInfo p'),detail=typeof item.detail==='function'?item.detail():item.detail;
   if(copy.dataset.source!==detail){copy.dataset.source=detail;copy.innerHTML=detail;}

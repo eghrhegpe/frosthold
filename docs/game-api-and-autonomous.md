@@ -29,6 +29,8 @@
 3. **参数契约与拒绝原子性**：缺失参数、错误类型、越界数值、不存在/状态不允许的建筑、冲突参数（如 `setStaff` 同时给 `limit` 和 `delta`）、未知角色/作物/树种、无合法选址都会被拒绝；拒绝路径在调用任何写操作前返回，比较完整原生存档、live 资源/建筑/村民/地面批次后必须完全一致。
 4. **批量语义**：`executeBatch` 明确为顺序部分成功（`mode:'partial_sequential'`, `rolledBack:false`）：逐条执行，遇到失败立即停止并返回 `completed`、`failedAt`、`results`、`code`；之前成功的步骤保留，不回滚。
 5. **步进精度**：`advance(seconds)` 必须为 0.05 的整数倍（0.06 直接拒绝 `badArguments`），单次最多 3600 秒（超出返回 `outOfRange`）；不再静默用 `Math.round` 把 0.06 吞成 0.05。
+6. **`setActive` 双目标描述**：每座建筑列出 `active:true` 与 `active:false` 两条目标状态，各自带 `allowed/reasons/reason`；入住的启用民居会返回启用可用、暂停不可用（`reasons:["resident_guard"]`），Agent 不必猜测目标是否合法。
+7. **选址扫描与缓存**：`siteCount` 与 `sites` 共用一次全图扫描（同时产出精确数量与排序后的全部合法位置）；按状态指纹缓存，指纹包含地图格类型/占用/道路、建筑几何、已清理岩石、待挖岩石、`removedForest`（仅 `gather/hunter`）与 `pitLeft`（仅 `stonePit`），不依赖 `gameTime` 或库存。
 
 ### 与浏览器入口的关系
 
@@ -36,7 +38,7 @@
 
 ## CLI（`experiments/play-cli.mjs` v2）
 
-底层加载器 `experiments/game-api.mjs` 用 `?new=1&seed=N` 启动真实世界，保证不同种子确实是不同地图。CLI 每条命令读写状态文件，状态文件只保存 `{format, seed, worldSeed, actions, history}`，通过动作账本从种子确定性重放；**不再保存不参与恢复的原生 `snapshot` 字段**（旧状态文件若带该字段，读取后在下一次写入或 `fork` 时清掉）。已验证连续 `advance 120` 与 `60+60` 的完整存档/后续观察一致。
+底层加载器 `experiments/game-api.mjs` 用 `?new=1&seed=N` 启动真实世界，保证不同种子确实是不同地图。CLI 每条命令读写状态文件，状态文件只保存 `{format, seed, worldSeed, actions, history}`，通过动作账本从种子确定性重放；**不再保存不参与恢复的原生 `snapshot` 字段**（旧状态文件若带该字段：读取时在内存中删除；对同一状态文件执行下一次写操作时原子移除；`fork` 只清理新分支目标文件，不改写源文件，也不因清理旧字段增加额外写入）。已验证连续 `advance 120` 与 `60+60` 的完整存档/后续观察一致。
 
 ```bash
 node build.mjs
@@ -117,7 +119,7 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 | 项目 | 结果 |
 |---|---|
 | `node build.mjs` | 通过，产物含 `src/61-game-api.js` |
-| `node tests/game-api.mjs` | **14/14 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致） |
+| `node tests/game-api.mjs` | **15/15 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行含 setActive 双目标、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致、GA15 选址缓存失效与整图直接扫描一致） |
 | `node tests/core.mjs` | **477/477 passed**（含主线新增多世界/存档可靠性用例） |
 | `node tests/economy-conservation.mjs` | **12/12 passed** |
 | `node tests/persistence-robustness.mjs` | **14/14 passed** |
@@ -129,9 +131,9 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 ## 未解决风险
 
 - 浏览器 UI 仍直接调用 `placeBuilding` 等底层命令，尚未全部改走 `GameAPI.execute`；S37 已验证浏览器底层路径与 GameAPI/CLI 在合法动作上状态投影一致，但浏览器按钮路径没有统一的参数校验层（Phase B 收口）。
-- 旧 CLI 状态文件若带 `snapshot`，只读命令（如 `status`）不会自动改写文件；执行下一次写操作或 `fork` 时才会移除。
+- 旧 CLI 状态文件若带 `snapshot`，只读命令不会自动改写源文件，`fork` 也只清理新分支目标文件；只有对源文件执行下一次成功写操作时才会移除旧字段。
 - 动作账本重放不是快速的瞬态分支快照；做 Beam/MCTS 前需要解决分支复制成本。
-- `legalActions` 的 `siteCount` 为整图精确计数后，单次调用约 0.13–0.18 秒；三种子 15 组自主实验总模拟时间由 262 秒升至 353 秒（结果除耗时外与旧基线一致），后续做 50 人/搜索前应缓存或优化选址计数。
+- `legalActions` 首次全图扫描约 0.17 秒，同状态缓存命中约 1 毫秒；120 秒推进后因伐木改变 `removedForest` 只重算 `gather/hunter`，约 28 毫秒。种子 11 五条路线总模拟时间由 Phase A 精确计数版的 134.5 秒降至 92.9 秒；三种子 15 组总模拟时间由 352.6 秒降至 283.5 秒（合并最新主线后复跑；旧截断基线 262.0 秒，结果除耗时外与两者一致）。当前剩余差距主要来自状态变化后的首次扫描、`legalActions` 每次计算状态指纹以及 `sites()` 调用。
 - 规则策略的“仓容≥85% 扩仓”在种子 11/23 没成功扩仓，原因是当时木材不够；这符合真实资源约束，但也说明规则没有提前为粮仓留木材（观察到最终仓容 96% 才停在 20 木门槛附近，是下一轮可改进的策略点，不是经济规则问题）。
 - 时间/随机事件验收只覆盖 5 年；50 人、10 年、多季节/多霜冻序列尚未跑。
 - 旧实验 loader 的世界种子问题已记录但未回修；引用旧 `docs/village-depth.md` 结果时需要注意“种子 11/23”并非两个不同世界。

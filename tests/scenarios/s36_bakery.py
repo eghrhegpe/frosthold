@@ -213,7 +213,7 @@ def scenario(pw, url):
       const stateText = stateEl ? stateEl.textContent.trim() : null;
       document.getElementById('siteData').click();
       const detail = document.getElementById('inspectText').textContent.replace(/\s+/g, ' ').trim();
-      document.getElementById('siteInfo').hidePopover?.();
+      document.getElementById('siteData').click();
       // 2) 总览：快速面板 -> 点击“聚落详情”进入完整总览，读取 p2.pages.overviewLines 渲染的面包房账本行
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) panel.classList.add('open');

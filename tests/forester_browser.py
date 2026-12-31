@@ -26,13 +26,30 @@ try:
         cut = page.locator('#forestCut')
         plant = page.locator('#forestPlant')
         assert '护林小屋' in page.locator('#inspectTitle').inner_text()
-        assert cut.get_attribute('aria-pressed') == 'true' and plant.get_attribute('aria-pressed') == 'false'
+        if cut.get_attribute('aria-checked') != 'true':
+            cut.tap()
+        if plant.get_attribute('aria-checked') != 'true':
+            plant.tap()
+        assert cut.get_attribute('aria-checked') == 'true' and plant.get_attribute('aria-checked') == 'true'
         plant.tap()
-        assert cut.get_attribute('aria-pressed') == 'true' and plant.get_attribute('aria-pressed') == 'true'
+        assert cut.get_attribute('aria-checked') == 'true' and plant.get_attribute('aria-checked') == 'false'
+        assert page.evaluate("JSON.parse(localStorage.getItem('frosthold-three-save')).buildings.some(b=>b.type==='lumber'&&b.forestCut&&!b.forestPlant)")
+        # 种植关闭：树种禁用，脚本 click 不生效，帮助文案说明补种已关闭。
+        assert page.locator('#forestOak').is_disabled() and page.locator('#forestPine').is_disabled()
+        saved = page.evaluate("window.__frost.selected.plantSpecies || 'oak'")
+        page.evaluate("document.getElementById('forestPine').click()")
+        assert page.evaluate("window.__frost.selected.plantSpecies || 'oak'") == saved
+        assert '补种已关闭' in page.locator('#forestHelp').inner_text()
+        plant.tap()
+        assert not page.locator('#forestOak').is_disabled() and not page.locator('#forestPine').is_disabled()
+        page.locator('#forestPine').tap()
+        assert page.locator('#forestPine').get_attribute('aria-checked') == 'true'
+        assert page.locator('#forestOak').get_attribute('aria-checked') == 'false'
         cut.tap()
-        assert cut.get_attribute('aria-pressed') == 'false' and plant.get_attribute('aria-pressed') == 'true'
+        assert cut.get_attribute('aria-checked') == 'false' and plant.get_attribute('aria-checked') == 'true'
         assert page.evaluate("JSON.parse(localStorage.getItem('frosthold-three-save')).buildings.some(b=>b.type==='lumber'&&!b.forestCut&&b.forestPlant)")
         plant.tap()
+        assert page.locator('#forestOak').is_disabled() and page.locator('#forestPine').is_disabled()
         assert '均已关闭' in page.locator('#forestHelp').inner_text()
         assert not errors, errors
         print('PASS forester preview and all four independent switch combinations')

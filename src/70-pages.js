@@ -160,7 +160,7 @@ function renderPage(){
  panel.classList.add('open');
 }
 const pagePanel=$('pagePanel');
-function closePage(){$('quickInfo')?.hidePopover?.();managedBuilding=null;pagePanel.classList.remove('open');markNav('map');}
+function closePage(){quickKey='';managedBuilding=null;pagePanel.classList.remove('open');markNav('map');}
 // 地图是默认背景：面板打开时收起面板，否则退出放置/检查并回到地图交互。
 function returnToMap(){
  if(!pagePanel.classList.contains('open'))setMode('select');
@@ -169,15 +169,16 @@ function returnToMap(){
 $('mobileSpeed').onclick=()=>{$('speed').click();$('mobileSpeed').textContent=$('speed').textContent;};
 function openManagementPage(page,item){
  closeInspect();
- $('quickInfo')?.hidePopover?.();
  if(mode!=='select')setMode('select');
  if(page==='economy'&&item)economyKey=item;
  quickKey='';managedBuilding=null;activePage=page;mobileToolDetails=false;renderPage();resetPageScroll();
 }
 function openQuickItem(key){
- if(activePage==='economy')economyKey=key;else quickKey=key;
+ if(activePage==='economy'){economyKey=key;renderPage();return;}
+ quickKey=quickKey===key?'':key;
  renderPage();
- $('quickInfo')?.showPopover();
+ const detail=$('quickInfo');
+ if(detail&&!detail.hidden)detail.scrollIntoView({block:'nearest'});
 }
 document.querySelectorAll('#navPages [data-page]').forEach(b=>b.addEventListener('click',()=>{
  if(pagePanel.classList.contains('open')&&activePage===b.dataset.page){closePage();return;}
