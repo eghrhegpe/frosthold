@@ -84,6 +84,7 @@ p2.ledgerCostNames=P2_LEDGER_COST_NAMES;
 p2.ledgerLabels=P2_LEDGER_LABELS;
 p2.ledgerTypeLabel=p2LedgerTypeLabel;
 p2.ledgerDetail=p2LedgerDetail;
+p2.ledgerPush=p2LedgerPush;
 // 后续切片可用 p2.registerLedgerType('new_type',{label,detail,costNames,causeLabels}) 扩展目录。
 p2.registerLedgerType=function(type,spec){
   if(typeof type!=='string'||!type)throw new TypeError('ledger type must be a non-empty string');
@@ -104,9 +105,14 @@ p2.ensureResource('eventLog',()=>[],Array.isArray);
 function p2LedgerLog(){if(!Array.isArray(resources.eventLog))resources.eventLog=[];return resources.eventLog}
 function p2LedgerPush(type,cause,extra){
   const arr=p2LedgerLog(),last=arr[arr.length-1];
+  // food_low 的明细固定写“低于 20”，事件口粮必须向下取到 0.1；
+  // 四舍五入会把 19.95~19.99 记成 20，造成“口粮 20（低于 20）”的矛盾。
+  const foodValue=type==='food_low'
+    ?Math.floor((resources.food||0)*10)/10
+    :Math.round((resources.food||0)*10)/10;
   const ev={id:(last&&Number.isFinite(last.id)?last.id:0)+1,t:Math.round(gameTime*100)/100,
     year:year,season:seasonIndex,type:type,cause:cause||type,pop:villagers.length,
-    food:Math.round((resources.food||0)*10)/10,firewood:Math.round((resources.firewood??0)*10)/10,
+    food:foodValue,firewood:Math.round((resources.firewood??0)*10)/10,
     health:Math.round((resources.health??P2_WELLBEING_INIT)*10)/10,
     happiness:Math.round((resources.happiness??P2_WELLBEING_INIT)*10)/10};
   if(extra)Object.assign(ev,extra);

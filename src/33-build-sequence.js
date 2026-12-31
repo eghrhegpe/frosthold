@@ -22,16 +22,46 @@ function buildSeqState(){
  for(let i=0;i<=index;i++)for(const t of BUILD_STAGES[i].unlocks)unlocked.add(t);
  return {index,def,unlocked,next:BUILD_STAGES[index+1]||null,progress:adv?{done:adv.of.reduce((n,t)=>n+buildSeqDone(t),0),need:adv.need,text:buildSeqAdvText(adv)}:null};
 }
+function buildSeqCandidateTypes(s){
+ const types=[];
+ const add=type=>{
+  if(typeof type==='string'&&buildingDefs[type]&&s.unlocked.has(type)&&!types.includes(type))types.push(type);
+ };
+ if(s.def.advance)for(const type of s.def.advance.of)add(type);
+ for(const type of s.def.unlocks)add(type);
+ return types;
+}
 function buildSeqAdvice(s){
  s=s||buildSeqState();
+ try{
+  for(const type of buildSeqCandidateTypes(s)){
+   if(buildSeqDone(type)===0)return {type,title:buildingDefs[type].label,reason:buildingDefs[type].desc};
+  }
+ }catch(e){}
  try{
   if(typeof goalState==='function')for(const b of goalState().blockers||[]){
    const m=/data-mode="([A-Za-z]+)"/.exec(b.attr||'');
    if(m&&buildingDefs[m[1]]&&s.unlocked.has(m[1]))return {type:m[1],title:b.cta,reason:b.title+'：'+b.detail};
   }
  }catch(e){}
- for(const type of s.def.unlocks)if(buildingDefs[type]&&buildSeqDone(type)===0)return {type,title:buildingDefs[type].label,reason:buildingDefs[type].desc};
  return null;
+}
+function buildSeqWarn(){
+ const warns=[];
+ const add=(id,text)=>{if(text!==undefined&&text!==null&&String(text))warns.push({id,text:String(text)});};
+ try{
+  const food=Math.floor((resources.food||0)*10)/10;
+  if(food<P2_LEDGER_LOW_FOOD)add('food',`存粮告急：口粮 ${food}`);
+ }catch(e){}
+ try{
+  const firewood=(goalState().blockers||[]).find(b=>b&&b.id==='firewood');
+  if(firewood)add('firewood',`${firewood.title}：${firewood.detail}`);
+ }catch(e){}
+ try{
+  const health=growthBlockReason();
+  if(health&&health.code==='health')add('health',health.text);
+ }catch(e){}
+ return warns.slice(0,2);
 }
 function buildSeqBlockReason(type){
  if(!buildSeqActive()||buildSeqUnlockedAll||!buildingDefs[type]||!BUILD_STAGE_TYPES.has(type))return '';
@@ -76,12 +106,13 @@ function buildSeqHudEnsure(){
 function buildSeqHudHtml(s,adv,prog){
   const rows=p2.pages&&p2.pages.newBuild||[],row=adv?rows.find(r=>r[0]===adv.type):null;
   const shortage=adv?buildEntryAvailability(adv.type).shortage:'';
+  const warnHtml=buildSeqWarn().map(w=>`<div class="taskHudWarn" data-build-warn="1">⚠ ${w.text}</div>`).join('');
   return `<div class="taskHudCard">`+
    `<div class="taskHudHead"><b data-build-stage="${s.def.id}">📜 ${s.index+1}/${BUILD_STAGES.length} · ${s.def.name}</b>`+
    (prog?`<span class="taskHudProg" data-build-progress>${prog.done}/${prog.need}</span>`:'')+`</div>`+
    `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${row[2]}`:''}`:'本阶段建筑已齐全，继续发展聚落'}${shortage?`<br>${shortage}`:''}</span>`+
    (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}" ${shortage?'disabled':''}>建${buildingDefs[adv.type].label}</button>`:'')+
-   `</div></div>`;
+   `</div>${warnHtml}</div>`;
 }
 function buildSeqRefresh(){
  const active=buildSeqActive(),s=buildSeqState(),unlockAll=buildSeqUnlockedAll;
@@ -90,6 +121,7 @@ function buildSeqRefresh(){
   const st=s.def;message(`进入阶段 ${s.index+1}「${st.name}」：解锁 ${st.unlocks.map(t=>buildingDefs[t].label).join('、')}`);buildSeqSeenStage=s.index;
  }else buildSeqSeenStage=s.index;
  const adv=active&&!unlockAll?buildSeqAdvice(s):null,prog=s.progress;
+ const warns=active&&!unlockAll?buildSeqWarn():[];
  const hud=buildSeqHudEnsure();
  const hudHtml=active&&!unlockAll?buildSeqHudHtml(s,adv,prog):'';
  if(hud){
@@ -97,7 +129,8 @@ function buildSeqRefresh(){
   if(hud.dataset.source!==hudHtml){hud.dataset.source=hudHtml;hud.innerHTML=hudHtml;}
  }
  const all=[...document.querySelectorAll('#buildbar [data-build]')];
- const sig=(active?'1':'0')+(unlockAll?'a':'l')+s.index+'|'+[...s.unlocked].join(',')+'|'+(prog?prog.done+'/'+prog.need:'-')+'|'+(adv?adv.type:'-')+'|'+all.length;
+ const warnSig=warns.map(w=>`${w.id}:${w.text}`).join('|');
+ const sig=(active?'1':'0')+(unlockAll?'a':'l')+s.index+'|'+[...s.unlocked].join(',')+'|'+(prog?prog.done+'/'+prog.need:'-')+'|'+(adv?adv.type:'-')+'|'+warnSig+'|'+all.length;
  if(sig===buildSeqSig)return;
  buildSeqSig=sig;
  for(const b of all){
@@ -121,5 +154,6 @@ function buildSeqStageHint(){
  return out;
 }
 p2.buildSequence={state:buildSeqState,visibleRows:buildSeqVisibleRows,blockReason:buildSeqBlockReason,enabled:buildSeqActive,
+ advice:buildSeqAdvice,warn:buildSeqWarn,hudHtml:buildSeqHudHtml,
  unlockAll(on=true){buildSeqUnlockedAll=!!on;buildSeqSig='';buildSeqRefresh()},
  setEnabled(on=true){buildSeqDisabled=!on;buildSeqSig='';buildSeqRefresh()}};

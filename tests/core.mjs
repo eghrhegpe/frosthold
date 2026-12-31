@@ -2557,15 +2557,179 @@ function scriptedRun() {
  check('T12.6 旧档缺前置建筑时按已完工粮仓恢复阶段',restored.buildSeqState().index===2);
 }
 
-// ---- T12.3 advice prefers an unlocked goalState blocker, otherwise the stage default order ----
+// ---- T12.3 阶段目标优先；阶段候选齐全后才回退 goal blocker ----
 {
   const sim = boot(); simCount++;
   const a0 = sim.buildSeqAdvice();
   sim.buildings.push({ type: 'house', progress: 1 });
   const a1 = sim.buildSeqAdvice();
-  check('T12.3 build advice reuses goal blockers when the building is unlocked (start: housing full -> house) and falls back to the stage default list once the blocker clears (gather hut first)',
+  check('T12.3 开局阶段建议先给民居；建成 1 栋民居后按阶段顺序改给采集小屋，不被住房 blocker 抢先',
     a0 && a0.type === 'house' && /民居/.test(a0.title) && a1 && a1.type === 'gather' && /采集小屋/.test(a1.title),
     { a0: a0 && { type: a0.type, title: a0.title }, a1: a1 && { type: a1.type, title: a1.title } });
+}
+
+{
+  const sim = boot(); simCount++;
+  sim.buildings.push({ type: 'house', progress: 1 }, { type: 'gather', progress: 1 });
+  const s = sim.buildSeqState();
+  for (let i = 0; i < 3; i++) sim.spawnVillager();
+  sim.resources.food = 50;
+  sim.resources.health = 85;
+  const housing = sim.goalState().blockers.find(b => b.id === 'housing');
+  const advice = sim.buildSeqAdvice(s);
+  check('T12.3a 阶段 2 即使住房已满，也优先建议尚未建成的粮仓，而不是回退到民居 blocker',
+    s.index === 1 && s.def.id === 'process'
+    && !!housing && /data-mode="house"/.test(housing.attr || '')
+    && advice && advice.type === 'granary' && /粮仓/.test(advice.title),
+    { index: s.index, housing: housing && { id: housing.id, attr: housing.attr, cta: housing.cta }, advice });
+}
+
+{
+  const sim = boot(); simCount++;
+  sim.buildings.push(
+    { type: 'house', progress: 1 }, { type: 'gather', progress: 1 },
+    { type: 'granary', progress: 1 }, { type: 'mill', progress: 1 }
+  );
+  const s = sim.buildSeqState();
+  const advice = sim.buildSeqAdvice(s);
+  check('T12.3b 阶段 3 分工进度 0/2 时建议矿场；已建成的水磨不在当前阶段候选中，也不会被重复建议',
+    s.index === 2 && s.def.id === 'craft' && s.progress.done === 0 && s.progress.need === 2
+    && advice && advice.type === 'mine'
+    && advice.type !== 'mill' && advice.type !== 'house',
+    { index: s.index, progress: s.progress, advice });
+}
+
+{
+  const sim = boot(); simCount++;
+  sim.buildings.push(
+    { type: 'house', progress: 1 }, { type: 'gather', progress: 1 },
+    { type: 'granary', progress: 1 },
+    { type: 'mine', progress: 1 }, { type: 'blacksmith', progress: 1 }
+  );
+  const s = sim.buildSeqState();
+  for (const type of s.def.unlocks) {
+    if (sim.buildingDefs[type] && sim.buildSeqDone(type) === 0) {
+      sim.buildings.push({ type, progress: 1 });
+    }
+  }
+  sim.seasonIndex = 0;
+  sim.resources.food = 50;
+  sim.resources.firewood = 999;
+  sim.resources.stone = 999;
+  sim.resources.tools = 999;
+  sim.resources.rawGrain = 0;
+  sim.groundLots.length = 0;
+  const blockers = sim.goalState().blockers;
+  const adviceWhenClear = sim.buildSeqAdvice(s);
+  check('T12.3c 空阶段且当前候选全部建成、没有已解锁 goal blocker 时返回 null',
+    s.index === 3 && s.def.id === 'prosper' && !s.def.advance
+    && adviceWhenClear === null
+    && blockers.every(b => !/data-mode="([A-Za-z]+)"/.test(b.attr || '')),
+    { index: s.index, adviceWhenClear, blockers: blockers.map(b => ({ id: b.id, attr: b.attr })) });
+
+  for (let i = 0; i < 3; i++) sim.spawnVillager();
+  const housing = sim.goalState().blockers.find(b => b.id === 'housing');
+  const adviceWhenBlocked = sim.buildSeqAdvice(s);
+  check('T12.3d 空阶段候选齐全后，可回退到已解锁且带 data-mode 的 goal blocker，并使用 cta/title/detail',
+    !!housing && adviceWhenBlocked
+    && adviceWhenBlocked.type === 'house'
+    && adviceWhenBlocked.title === housing.cta
+    && adviceWhenBlocked.reason === `${housing.title}：${housing.detail}`,
+    { housing: housing && { id: housing.id, cta: housing.cta, title: housing.title, detail: housing.detail }, adviceWhenBlocked });
+}
+
+{
+  const sim = boot(); simCount++;
+  sim.resources.food = 19.96;
+  const before = { food: sim.resources.food, firewood: sim.resources.firewood, seasonIndex: sim.seasonIndex };
+  const warns = sim.p2.buildSequence.warn();
+  check('T12.3e buildSeqWarn 口粮 19.96 向下取一位小数，只给存粮告急且不出现“20（低于”的矛盾文案',
+    Array.isArray(warns) && warns.length === 1 && warns[0].id === 'food'
+    && warns[0].text.includes('存粮告急') && warns[0].text.includes('19.9')
+    && !warns[0].text.includes('20（低于')
+    && sim.resources.food === before.food && sim.resources.firewood === before.firewood
+    && sim.seasonIndex === before.seasonIndex,
+    { warns, before });
+}
+
+{
+  const sim = boot(); simCount++;
+  sim.resources.food = 50;
+  const warns = sim.p2.buildSequence.warn();
+  check('T12.3f 口粮不低于 20 时不产生存粮警示',
+    Array.isArray(warns) && !warns.some(w => w.id === 'food'), warns);
+}
+
+{
+  const sim = boot(); simCount++;
+  sim.resources.food = 19.96;
+  sim.seasonIndex = 2;
+  sim.resources.firewood = 0;
+  sim.resources.health = 10;
+  const warns = sim.p2.buildSequence.warn();
+  check('T12.3g 警示按存粮→柴火→健康排序，最多保留 2 条；口粮低时健康原因不抢先',
+    warns.length === 2 && warns[0].id === 'food' && warns[1].id === 'firewood'
+    && warns[0].text.includes('19.9') && warns[1].text.includes('柴火不足')
+    && warns[1].text.includes('木柴 0'),
+    warns);
+}
+
+{
+  const sim = boot(); simCount++;
+  sim.buildings.push({ type: 'house', progress: 1 });
+  sim.resources.food = 50;
+  sim.resources.health = 10;
+  sim.seasonIndex = 2;
+  sim.resources.firewood = 0;
+  const warns = sim.p2.buildSequence.warn();
+  check('T12.3h 柴火警示之后追加健康警示，健康文案沿用 growthBlockReason',
+    warns.length === 2 && warns[0].id === 'firewood' && warns[1].id === 'health'
+    && warns[1].text.includes('健康不足'),
+    warns);
+}
+
+{
+  const sim = boot(); simCount++;
+  const s = sim.buildSeqState();
+  const advice = sim.buildSeqAdvice(s);
+  const prog = s.progress;
+  const html = sim.p2.buildSequence.hudHtml(s, advice, prog);
+  const expected = `<div class="taskHudCard">`
+    + `<div class="taskHudHead"><b data-build-stage="settle">📜 1/4 · 站稳脚跟</b>`
+    + `<span class="taskHudProg" data-build-progress>0/2</span></div>`
+    + `<div class="taskHudRow"><span>建议：民居 · 25 木材</span>`
+    + `<button class="primary" data-mode="house" data-build-advice="house">建民居</button></div>`
+    + `</div>`;
+  check('T12.3i 资源充足且无警示时 HUD 首行、第二行、按钮结构与旧文案逐字一致',
+    html === expected, { html, expected });
+
+  sim.resources.wood = 10;
+  const shortageHtml = sim.p2.buildSequence.hudHtml(s, advice, prog);
+  check('T12.3j 建议资源不足时在原成本后追加 buildingShortage 括号文案，不另造扣料计算',
+    shortageHtml.includes('建议：民居 · 25 木材（可用木材还差 15）')
+    && shortageHtml.includes('data-build-advice="house"')
+    && shortageHtml.includes('data-mode="house"'),
+    shortageHtml);
+
+  sim.resources.wood = 300;
+  sim.resources.food = 19.96;
+  const warnHtml = sim.p2.buildSequence.hudHtml(s, advice, prog);
+  check('T12.3k HUD 卡片内追加 data-build-warn 警示，且不添加 pointer-events:auto',
+    warnHtml.includes('<div class="taskHudWarn" data-build-warn="1">⚠ 存粮告急：口粮 19.9</div>')
+    && warnHtml.includes('data-build-advice="house"')
+    && !warnHtml.includes('pointer-events:auto'),
+    warnHtml);
+}
+
+{
+  const sim = boot(); simCount++;
+  sim.resources.food = 19.96;
+  const ev = sim.p2.ledgerPush('food_low', 'threshold');
+  const detail = sim.p2.ledgerDetail(ev);
+  check('T12.3l 年账 food_low 口粮向下取到 0.1，明细保留“低于 20”但不再出现口粮 20 的矛盾',
+    ev.food === 19.9 && detail.includes('19.9') && detail.includes('低于 20')
+    && !detail.includes('口粮 20（低于 20）'),
+    { food: ev.food, detail });
 }
 
 // ---- T12.4 unlockAll / setEnabled / first30 bypasses ----
