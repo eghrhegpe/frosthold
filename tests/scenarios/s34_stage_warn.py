@@ -1,0 +1,237 @@
+"""S34: 阶段建议与生存卡点拆层：低粮只警告，不顶替建造目标。"""
+from audit import check, open_game, launch
+
+BUILD_TWO_JS = r"""() => {
+  const F = window.__frost;
+  F.gameSpeed = 0;
+  for (const t of F.grid) if (t.type !== 'water') t.owned = true;
+  const spot = (type) => {
+    for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) {
+      if (F.canPlace(type, x, z, 0) === true) return {x, z};
+    }
+    return null;
+  };
+  F.resources.wood = 300; F.resources.stone = 300; F.resources.food = 500;
+  F.raidTimer = 1e9; F.popTimer = 1e9;
+  const hs = spot('house');
+  const hp = hs ? F.placeBuilding('house', hs.x, hs.z, 0, true) : false;
+  const gs = spot('gather');
+  const gp = gs ? F.placeBuilding('gather', gs.x, gs.z, 0, true) : false;
+  const built = () => F.buildings.filter(b => (b.type === 'house' || b.type === 'gather') && b.progress >= 1).length;
+  let steps = 0;
+  for (; steps < 12000 && built() < 2; steps++) F.stepWorld(0.05);
+  F.refreshHUD();
+  F.setMode('select');
+  return {
+    hp, gp, built: built(), steps,
+    stage: F.p2.buildSequence.state().index,
+    pop: F.villagers.length, cap: F.popCap(),
+  };
+}"""
+
+FILL_POP_JS = r"""() => {
+  const F = window.__frost;
+  F.gameSpeed = 0;
+  F.raidTimer = 1e9; F.popTimer = 1e9;
+  F.resources.food = 500;
+  let guard = 0;
+  while (F.villagers.length < F.popCap() && guard < 100) {
+    F.spawnVillager();
+    guard++;
+  }
+  F.refreshHUD();
+  return {pop: F.villagers.length, cap: F.popCap(), food: F.resources.food};
+}"""
+
+HUD_JS = r"""() => {
+  const hud = document.getElementById('taskHud');
+  if (!hud) return {exists: false};
+  const card = hud.querySelector('.taskHudCard');
+  const r = card ? card.getBoundingClientRect() : null;
+  const probe = r ? document.elementFromPoint(r.left + 12, r.top + 12) : null;
+  const btn = hud.querySelector('[data-build-advice]');
+  const stage = hud.querySelector('[data-build-stage]');
+  const prog = hud.querySelector('[data-build-progress]');
+  const warns = [...hud.querySelectorAll('[data-build-warn]')].map(w => ({
+    text: w.textContent.replace(/\s+/g, ' ').trim(),
+    visible: !!(w.offsetWidth || w.offsetHeight || w.getClientRects().length),
+  }));
+  return {
+    exists: true,
+    hidden: !!hud.hidden,
+    title: stage ? stage.textContent.trim() : null,
+    prog: prog ? prog.textContent.trim() : null,
+    text: hud.textContent.replace(/\s+/g, ' ').trim(),
+    adviceAttr: btn ? btn.dataset.buildAdvice : null,
+    btnMode: btn ? btn.dataset.mode : null,
+    btnText: btn ? btn.textContent.trim() : null,
+    disabled: btn ? btn.disabled : null,
+    warns,
+    box: r ? {left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom)} : null,
+    card: card ? {
+      scrollWidth: card.scrollWidth, clientWidth: card.clientWidth,
+      scrollHeight: card.scrollHeight, clientHeight: card.clientHeight,
+    } : null,
+    doc: {scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth},
+    hitSelf: !!(probe && hud.contains(probe)),
+    probe: probe ? `${probe.tagName}.${String(probe.className || '')}` : null,
+  };
+}"""
+
+
+def _console_errors(logs):
+    return [x for x in logs if x.startswith("[error]")]
+
+
+def scenario(pw, url):
+    print("\n=== S34 stage advice vs survival warning split ===")
+
+    # ---- S34.1 桌面开局：建议行正常，口粮充足时没有警告 ---------------------------------------
+    b, ctx = launch(pw, 1360, 800)
+    bad_responses = []
+    failed_requests = []
+    console_errors = []
+
+    def _on_response(response):
+        if response.status >= 400:
+            bad_responses.append((response.status, response.url))
+
+    def _on_request_failed(request):
+        failed_requests.append((request.failure, request.url))
+
+    def _on_console(message):
+        if message.type == "error":
+            console_errors.append({
+                "text": message.text,
+                "url": (message.location or {}).get("url", ""),
+            })
+
+    ctx.on("response", _on_response)
+    ctx.on("requestfailed", _on_request_failed)
+    ctx.on("console", _on_console)
+    page, errs, logs = open_game(ctx, url)
+    page.evaluate("() => { window.__frost.gameSpeed = 0; window.__frost.refreshHUD(); }")
+    hud = page.evaluate(HUD_JS)
+    print("  desktop initial:", {k: hud.get(k) for k in ("title", "prog", "btnMode", "btnText", "warns", "box", "hitSelf")})
+    check("S34.1 desktop initial HUD keeps stage-1 house advice and has no survival warning",
+          hud.get("exists") and not hud.get("hidden")
+          and hud.get("title") == "📜 1/4 · 站稳脚跟" and hud.get("prog") == "0/2"
+          and "建议：民居 · 25 木材" in hud.get("text", "")
+          and hud.get("adviceAttr") == "house" and hud.get("btnMode") == "house"
+          and hud.get("btnText") == "建民居" and hud.get("warns") == []
+          and hud.get("hitSelf") is False, hud)
+
+    # ---- S34.2 低粮只追加生存警示，不顶替阶段建议；卡片仍点击穿透 -------------------------------
+    page.evaluate(r"""() => {
+      const F = window.__frost;
+      F.resources.food = 19;
+      F.refreshHUD();
+    }""")
+    low = page.evaluate(HUD_JS)
+    print("  desktop low food:", {k: low.get(k) for k in ("text", "adviceAttr", "btnMode", "warns", "box", "hitSelf", "probe")})
+    check("S34.2 low food adds a 存粮告急 row while house advice and button mode stay unchanged",
+          len(low.get("warns", [])) == 1
+          and "存粮告急" in low["warns"][0]["text"] and "口粮 19" in low["warns"][0]["text"]
+          and "口粮 20" not in low.get("text", "")
+          and "建议：民居" in low.get("text", "")
+          and low.get("adviceAttr") == "house" and low.get("btnMode") == "house"
+          and low.get("hitSelf") is False, low)
+
+    # ---- S34.3 恢复口粮后警示消失，建议仍在 ---------------------------------------------------
+    page.evaluate(r"""() => {
+      const F = window.__frost;
+      F.resources.food = 100;
+      F.refreshHUD();
+    }""")
+    recovered = page.evaluate(HUD_JS)
+    check("S34.3 restoring food to >=20 removes the warning and keeps the stage advice",
+          recovered.get("warns") == [] and "建议：民居" in recovered.get("text", "")
+          and recovered.get("btnMode") == "house", recovered)
+
+    # ---- S34.4 阶段 2 住房满：goal blocker 不抢占粮仓建议 -------------------------------------
+    progress = page.evaluate(BUILD_TWO_JS)
+    print("  stage advance:", progress)
+    filled = page.evaluate(FILL_POP_JS)
+    print("  population fill:", filled)
+    stage2 = page.evaluate(HUD_JS)
+    print("  stage2 full housing:", {k: stage2.get(k) for k in ("title", "prog", "text", "btnMode", "warns", "box")})
+    check("S34.4 after house+gather and population reaches cap, advice remains granary and no food warning appears",
+          progress.get("built") == 2 and progress.get("stage") == 1
+          and filled.get("pop") == filled.get("cap")
+          and stage2.get("title") == "📜 2/4 · 加工与防御"
+          and "建议：粮仓" in stage2.get("text", "")
+          and stage2.get("adviceAttr") == "granary" and stage2.get("btnMode") == "granary"
+          and stage2.get("btnText") == "建粮仓" and stage2.get("warns") == []
+          and stage2.get("hitSelf") is False,
+          {"progress": progress, "filled": filled, "hud": stage2})
+
+    page.locator('#taskHud [data-build-advice="granary"]').click(timeout=5000)
+    check("S34.4b granary advice button is actually clickable and enters granary placement",
+          page.evaluate("() => window.__frost.mode") == "granary",
+          page.evaluate("() => window.__frost.mode"))
+    page.evaluate("() => window.__frost.setMode('select')")
+
+    # ---- S34.5 资源不足文案来自 buildingShortage，按钮仍可进入放置模式 ---------------------------
+    page.evaluate(r"""() => {
+      const F = window.__frost;
+      F.resources.wood = 3;
+      F.refreshHUD();
+    }""")
+    shortage = page.evaluate(HUD_JS)
+    print("  wood shortage:", {k: shortage.get(k) for k in ("text", "btnMode", "disabled", "warns")})
+    check("S34.5 insufficient wood appends the shortage wording but does not disable the real granary button",
+          "建议：粮仓" in shortage.get("text", "")
+          and "可用木材还差" in shortage.get("text", "")
+          and any(ch.isdigit() for ch in shortage.get("text", "").split("可用木材还差", 1)[1])
+          and shortage.get("adviceAttr") == "granary" and shortage.get("btnMode") == "granary"
+          and shortage.get("disabled") is False, shortage)
+    page.locator('#taskHud [data-build-advice="granary"]').click(timeout=5000)
+    check("S34.5b shortage does not prevent clicking the advice button",
+          page.evaluate("() => window.__frost.mode") == "granary",
+          page.evaluate("() => window.__frost.mode"))
+    page.evaluate("() => window.__frost.setMode('select')")
+
+    # 仓库未提供 favicon；浏览器自动探测产生的资源加载错误是环境噪声，不是应用脚本错误。
+    network_failures = bad_responses + failed_requests
+    unexpected_network = [item for item in network_failures if "favicon.ico" not in str(item)]
+    app_console_errors = [
+        item for item in console_errors
+        if not (item["text"].startswith("Failed to load resource")
+                and item["url"].endswith("/favicon.ico"))
+    ]
+    check("S34.6 desktop session has no pageerror or application console error",
+          len(errs) == 0 and len(app_console_errors) == 0 and len(unexpected_network) == 0,
+          {"pageerrors": errs[:3], "consoleErrors": console_errors[:3],
+           "badResponses": bad_responses[:5], "failedRequests": failed_requests[:5],
+           "unexpectedNetwork": unexpected_network[:5]})
+
+    # ---- S34.7 手机 360x740：低粮警示完整落在视口内且不横向溢出 --------------------------------
+    b2, ctx2 = launch(pw, 360, 740)
+    mpage, merrs, mlogs = open_game(ctx2, url)
+    mpage.evaluate("() => { window.__frost.gameSpeed = 0; window.__frost.refreshHUD(); }")
+    mobile_before = mpage.evaluate(HUD_JS)
+    mpage.evaluate(r"""() => {
+      const F = window.__frost;
+      F.resources.food = 19;
+      F.refreshHUD();
+    }""")
+    mobile = mpage.evaluate(HUD_JS)
+    mb = mobile.get("box") or {}
+    mc = mobile.get("card") or {}
+    print("  mobile low food:", {k: mobile.get(k) for k in ("title", "btnMode", "warns", "box", "card", "doc", "hitSelf")})
+    check("S34.7 mobile HUD shows advice and low-food warning inside 360x740 without horizontal overflow",
+          mobile_before.get("exists") and not mobile_before.get("hidden")
+          and mobile_before.get("adviceAttr") == "house"
+          and mobile.get("title") == "📜 1/4 · 站稳脚跟"
+          and mobile.get("adviceAttr") == "house" and mobile.get("btnMode") == "house"
+          and len(mobile.get("warns", [])) == 1
+          and "存粮告急" in mobile["warns"][0]["text"]
+          and mb.get("left", -1) >= 0 and mb.get("top", -1) >= 0
+          and mb.get("right", -1) <= 360 and mb.get("bottom", -1) <= 740
+          and mc.get("scrollWidth", 0) <= mc.get("clientWidth", 0) + 1
+          and mobile.get("doc", {}).get("scrollWidth", 999) <= 360
+          and mobile.get("hitSelf") is False, mobile)
+    m_console_errors = _console_errors(mlogs)
+    check("S34.8 mobile session has no pageerror or console error",
+          len(merrs) == 0 and len(m_console_errors) == 0,
+          {"pageerrors": merrs[:3], "consoleErrors": m_console_errors[:3]})
