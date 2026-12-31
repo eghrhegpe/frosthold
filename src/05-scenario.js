@@ -24,7 +24,10 @@ const SCENARIO_DEFS={
     toolTarget:'cap',                  // 工具目标：cap 补满工具岗位容量；order 按场景订单件数
     fuel:{perPerson:0,reserve:0,housingHeat:true,trackWinterRemaining:false,includePlannedArrivals:false,ceil:false},
    },
-   storage:{depotRawGrainBuffer:0},   // 中央堆场为原粮交付预留的容量
+   storage:{
+    depotRawGrainBuffer:0,            // 中央堆场为成品口粮交付保留的容量（原粮不能占）
+    millOutputHeadroom:12,            // 全局为磨坊成品保留的容量余量 = waterBatch(6) × waterOutputWait(2)，契约见 T35
+   },
   },
   features:{family:true,buildSequence:true,yearbook:true}, // 家庭实验/阶段建议/年度回顾
   guidance:{mode:'free-play',catalog:'default'},
@@ -38,7 +41,10 @@ const SCENARIO_DEFS={
    forage:{perTreeSeasonYield:1.5,perBuildingSeasonCap:9,firstSeasonAvailable:false,reserveOnAssign:true,protectForageTrees:true},
    labor:{fixedPosts:false,autoFarmHarvest:false},
    production:{toolTarget:'order',fuel:{perPerson:0.012,reserve:4,housingHeat:false,trackWinterRemaining:true,includePlannedArrivals:true,ceil:true}},
-   storage:{depotRawGrainBuffer:12},
+   storage:{
+    depotRawGrainBuffer:12,           // 五年挑战：中央堆场为成品口粮预留 12 容量
+    millOutputHeadroom:12,            // 生产链容量要求（两场景同值，不是场景差异）；契约见 T35
+   },
   },
   features:{family:false,buildSequence:false,yearbook:false},
   guidance:{mode:'five-year',catalog:'challenge'},

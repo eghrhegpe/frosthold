@@ -83,6 +83,7 @@ globalThis.__sim = {
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
   rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
+  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
@@ -3423,7 +3424,8 @@ simCount+=8;
     && cfg.features.buildSequence === true && cfg.features.yearbook === true && cfg.policies.labor.fixedPosts === true
     && cfg.policies.forage.perTreeSeasonYield === 1.5 && cfg.policies.forage.perBuildingSeasonCap === null
     && cfg.policies.forage.firstSeasonAvailable === true && cfg.policies.forage.reserveOnAssign === false
-    && cfg.policies.forage.protectForageTrees === false && cfg.policies.production.toolTarget === 'cap' && cfg.policies.production.fuel.housingHeat === true,
+    && cfg.policies.forage.protectForageTrees === false && cfg.policies.production.toolTarget === 'cap' && cfg.policies.production.fuel.housingHeat === true
+    && cfg.policies.storage.depotRawGrainBuffer === 0 && cfg.policies.storage.millOutputHeadroom === 12,
     cfg);
   // 换季对所有场景统一：跨 90 s 边界当步换季、余量按新季节继续结算（旧自由经营因浮点累积会晚一拍）。
   sim.seasonTime = 90 - 0.01; sim.stepWorld(0.02);
@@ -3439,6 +3441,7 @@ simCount+=8;
     && cfg.policies.forage.perBuildingSeasonCap === 9 && cfg.policies.forage.firstSeasonAvailable === false
     && cfg.policies.forage.reserveOnAssign === true && cfg.policies.forage.protectForageTrees === true
     && cfg.policies.production.toolTarget === 'order' && cfg.policies.production.fuel.perPerson === 0.012 && cfg.policies.labor.autoFarmHarvest === false
+    && cfg.policies.storage.depotRawGrainBuffer === 12 && cfg.policies.storage.millOutputHeadroom === 12
     && cfg.starting.defaultAutoFarm === true && sim.resources.autoFarm === true, cfg);
   // 五年挑战的狼袭关闭走 SCENARIO.events.raids：计时不启动，普通狼袭永不触发。
   sim.raidTimer = 0.01; sim.fast(2);
@@ -3739,6 +3742,186 @@ simCount+=8;
   check('T34 非生产岗位（农田/采集/护林）的派工与退岗检查不计算生产目标；木柴/矿场/铁匠铺才触发',
     other.n === 0 && other.r === true && prod.n === 1 && prodStopped.n === 1,
     { other, prod, prodStopped });
+}
+
+// ---- T35–T39 仓储容量策略参数化（Phase 5A）：两个 12 分别归属场景策略与生产链容量要求 ----
+{
+  // T35：参数契约 + 两个参数各自影响正确的容量边界（预期值由仓容/库存独立推导，不调用 storageRoom 反推）。
+  const free = boot(); simCount++;
+  const chal = boot(null, true); simCount++;
+  const gp = free.GRAIN_PROCESS;
+  const contractOk = free.SCENARIO.policies.storage.depotRawGrainBuffer === 0
+    && chal.SCENARIO.policies.storage.depotRawGrainBuffer === 12
+    && free.SCENARIO.policies.storage.millOutputHeadroom === 12
+    && chal.SCENARIO.policies.storage.millOutputHeadroom === 12
+    && free.GRAIN_PROCESS.waterBatch === 6 && gp.waterOutputWait === 2
+    && free.SCENARIO.policies.storage.millOutputHeadroom === gp.waterBatch * gp.waterOutputWait;
+  // 加一座空粮仓，让全局容量 390 大于中央堆场本地容量，隔离 depotRawGrainBuffer 的影响。
+  const addGranary = sim => { const g = { type: 'granary', progress: 1, foodStock: 0, rawGrain: 0, active: true, x: 0, z: 0 }; sim.buildings.push(g); return g; };
+  const reset = sim => { sim.groundLots.splice(0, sim.groundLots.length); sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 0, fruit: 0 }; sim.resources.rawGrain = 0; };
+  const gf = addGranary(free), gc = addGranary(chal);
+  reset(free); reset(chal);
+  // 中央堆场 258 原粮 / 粮仓 0（总容量 390）：
+  // free 本地只剩 12 且无 buffer → room 12；challenge 本地只剩 12 但 buffer=12 → room 0。
+  free.resources.rawGrain = 258; chal.resources.rawGrain = 258;
+  const freeDepotRoom = free.storageRoom(null, { kind: 'rawGrain' });
+  const chalDepotRoom = chal.storageRoom(null, { kind: 'rawGrain' });
+  // 成品口粮不受 depotRawGrainBuffer 限制（buffer 只针对 rawGrain）：本地 12 可用。
+  const chalFoodRoom = chal.storageRoom(null, { kind: 'food', foodKind: 'grain' });
+  // 粮仓内原粮 246、中央堆场 0：全局容量 390，扣原粮 246 与 millOutputHeadroom 12 → 132；本地 150 → 132。
+  // 临时把 millOutputHeadroom 改 0 → 390-246=144，证明第二个参数独立影响全局原粮边界。
+  reset(free);
+  free.resources.rawGrain = 0; gf.rawGrain = 246;
+  const headroom12Room = free.storageRoom(null, { kind: 'rawGrain' });
+  const savedHeadroom = free.SCENARIO.policies.storage.millOutputHeadroom;
+  free.SCENARIO.policies.storage.millOutputHeadroom = 0;
+  const headroom0Room = free.storageRoom(null, { kind: 'rawGrain' });
+  free.SCENARIO.policies.storage.millOutputHeadroom = savedHeadroom;
+  check('T35 仓储契约与容量边界：millOutputHeadroom=waterBatch×waterOutputWait；depotRawGrainBuffer 只限制中央堆场原粮、millOutputHeadroom 限制全局原粮预留',
+    contractOk && freeDepotRoom === 12 && chalDepotRoom === 0 && chalFoodRoom === 12
+      && headroom12Room === 132 && headroom0Room === 144,
+    { contractOk, freeDepotRoom, chalDepotRoom, chalFoodRoom, headroom12Room, headroom0Room });
+  free.buildings.splice(free.buildings.indexOf(gf), 1); chal.buildings.splice(chal.buildings.indexOf(gc), 1);
+}
+{
+  // T36：成品、原粮、磨坊机内、去磨坊在途、已预留批次各自只计一次容量（独立账本推导预期）。
+  const sim = boot(); simCount++;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.resources.rawGrain = 40;
+  sim.resources.foodTypes = { grain: 30, vegetable: 10, protein: 10, fruit: 0 }; // 成品 50
+  const mill = { type: 'mill', x: 0, z: 0, progress: 1, active: true, millGrain: 10, workers: [], staffLimit: 1 };
+  sim.buildings.push(mill);
+  const transit = { kind: 'rawGrain', foodKind: 'grain', amount: 6, mill, x: 0, z: 0 };
+  const reservedWorker = { x: 0, z: 0, state: 'toPickup' };
+  const reservedLot = { kind: 'rawGrain', foodKind: 'grain', amount: 8, store: null, reserved: 5, worker: reservedWorker, x: 0, z: 0 };
+  reservedWorker.lot = reservedLot;
+  sim.groundLots.push(transit, reservedLot);
+  // 独立账本：全局已占 = 成品 50 + 仓储原粮 40 + 磨坊机内 10 + 去磨坊在途 6 + 其它在途预留 5 = 111；总容量 270 → 159。
+  // 原粮预留还要扣 millOutputHeadroom 12 → 147；本地堆场 = 270 - 成品(堆场)50 - 仓储原粮40 - 预留5 = 175，取较小值。
+  const foodRoom = sim.storageRoom(null, { kind: 'food', foodKind: 'grain' });
+  const rawRoom = sim.storageRoom(null, { kind: 'rawGrain' });
+  // 验证 totalGrain 只含仓储原粮 40，不含磨坊机内/在途（没有重复计入）。
+  const totalGrainOk = sim.totalGrain() === 40;
+  check('T36 容量账本不重复计数：成品 50 + 原粮 40 + 磨坊机内 10 + 去磨坊在途 6 + 已预留 5 = 111；成品余量 159，原粮余量再扣 12 为 147',
+    totalGrainOk && foodRoom === 159 && rawRoom === 147,
+    { totalGrainOk, totalGrain: sim.totalGrain(), foodRoom, rawRoom });
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.buildings.pop();
+}
+{
+  // T37：搬运预留的取消、部分交付、完整交付各自只释放/结算一次，容量守恒。
+  const sim = boot(); simCount++;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.resources.rawGrain = 100;
+  sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 0, fruit: 0 };
+  const probe = { kind: 'rawGrain' };
+  const baseRoom = sim.storageRoom(null, probe); // 270 - 100 - 12 = 158
+  const deliveries0 = sim.deliveries.rawGrain || 0;
+  // 取消：预留 10 后减少 10；leaveLot 只释放一次（重复调用不再增加）。
+  const vA = { x: 0, z: 0, state: 'toPickup' };
+  const lotA = { kind: 'rawGrain', foodKind: 'grain', amount: 10, x: 0, z: 0 };
+  sim.groundLots.push(lotA);
+  sim.reserveFoodStore(lotA, null);
+  vA.lot = lotA; lotA.worker = vA;
+  const reservedRoom = sim.storageRoom(null, probe); // 148
+  sim.leaveLot(vA);
+  const afterCancelRoom = sim.storageRoom(null, probe);
+  sim.leaveLot(vA); // 幂等，不应再次释放
+  const afterCancelTwiceRoom = sim.storageRoom(null, probe);
+  const cancelOk = baseRoom === 158 && reservedRoom === 148 && afterCancelRoom === 158 && afterCancelTwiceRoom === 158
+    && !('reserved' in lotA) && !('store' in lotA) && !lotA.worker && vA.lot === null;
+  // 部分交付：预留 10，实际容量只允许/结算 4 → 余 6 留在原地并清掉预留；账面从预留 4 变库存 4，余量不变。
+  const vB = { x: 0, z: 0, state: 'return' };
+  const lotB = { kind: 'rawGrain', foodKind: 'grain', amount: 10, x: 0, z: 0 };
+  sim.groundLots.push(lotB);
+  sim.reserveFoodStore(lotB, null);
+  vB.lot = lotB; lotB.worker = vB; lotB.reserved = 4;
+  const beforePartialRoom = sim.storageRoom(null, probe); // 270 - 100 - 预留4 - 12 = 154
+  sim.finishLot(vB);
+  const afterPartialRoom = sim.storageRoom(null, probe); // 270 - 104 - 12 = 154
+  const partialOk = beforePartialRoom === 154 && afterPartialRoom === 154 && sim.resources.rawGrain === 104
+    && lotB.amount === 6 && sim.groundLots.includes(lotB) && !lotB.worker && !('reserved' in lotB)
+    && (sim.deliveries.rawGrain || 0) === deliveries0 + 4;
+  // 完整交付余下 6：重新预留，再结算；批次从 groundLots 移除，交付累计只加 6。
+  vB.lot = lotB; lotB.worker = vB;
+  sim.reserveFoodStore(lotB, null);
+  const beforeFullRoom = sim.storageRoom(null, probe); // 270 - 104 - 6 - 12 = 148
+  sim.finishLot(vB);
+  const afterFullRoom = sim.storageRoom(null, probe); // 270 - 110 - 12 = 148
+  sim.leaveLot(vB);
+  const fullOk = beforeFullRoom === 148 && afterFullRoom === 148 && sim.resources.rawGrain === 110
+    && !sim.groundLots.includes(lotB) && sim.villagers.every(v => v.lot !== lotB)
+    && (sim.deliveries.rawGrain || 0) === deliveries0 + 10;
+  check('T37 原粮搬运预留释放与结算：取消只释放一次；部分交付 4 且余 6 原地保留、预留清空；完整交付余 6 后批次移除且交付只累计一次',
+    baseRoom === 158 && cancelOk && partialOk && fullOk,
+    { baseRoom, reservedRoom, afterCancelRoom, afterCancelTwiceRoom, cancelOk, beforePartialRoom, afterPartialRoom, partialOk, beforeFullRoom, afterFullRoom, fullOk, raw: sim.resources.rawGrain, deliveries: sim.deliveries.rawGrain });
+}
+{
+  // T38：原粮预留/库存压到只剩 millOutputHeadroom 后，磨坊加工出的成品仍有空间预留并完成入库。
+  const sim = boot(); simCount++;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 0, fruit: 0 };
+  const cap = sim.foodCap();
+  const mill = { type: 'mill', x: 0, z: 0, progress: 1, active: true, millGrain: 6, workers: [], staffLimit: 1 };
+  sim.buildings.push(mill);
+  // 仓储原粮 252 + 磨坊机内 6 = 258 = 270 - 12，已用满除 millOutputHeadroom 外的全部容量。
+  sim.resources.rawGrain = cap - 12 - 6;
+  const rawBlocked = sim.storageRoom(null, { kind: 'rawGrain' }) === 0;
+  // 磨坊磨完这批 6：millGrain 清零，产出 food 批次（6）落在地面，应可预留并入库。
+  const v = { x: 0, z: 0, state: 'working', job: mill }; // 磨工岗位 → p2.food.kindFor 返回 grain
+  const foodDeliv0 = sim.deliveries.food || 0;
+  sim.grindGrain(v, mill);
+  const outLot = sim.groundLots.find(l => l.kind === 'food' && l.foodKind === 'grain' && l.amount === 6);
+  const outputRoom = outLot ? sim.storageRoom(null, outLot) : -1;
+  const canReserve = !!outLot && sim.hasRoom(outLot);
+  if (outLot) { sim.reserveFoodStore(outLot, null); v.lot = outLot; outLot.worker = v; }
+  if (outLot) sim.finishLot(v);
+  const foodAfter = sim.resources.food;
+  const totalAfter = sim.resources.food + sim.totalGrain() + (mill.millGrain || 0);
+  check('T38 磨坊成品入库不死锁：原粮 252+机内 6 占满除余量外的容量时原粮不可再预留；磨出 6 成品可预留并交付，总占用不超过仓容',
+    cap === 270 && rawBlocked && outputRoom >= 6 && canReserve && foodAfter === 6 && totalAfter <= cap
+      && (sim.deliveries.food || 0) === foodDeliv0 + 6 && !sim.groundLots.includes(outLot),
+    { cap, rawBlocked, outputRoom, canReserve, foodAfter, totalAfter, millGrain: mill.millGrain, foodDelivDelta: (sim.deliveries.food || 0) - foodDeliv0 });
+  sim.buildings.pop();
+}
+{
+  // T39：临时对齐两场景的 storage 政策后，同一库存/批次状态下仓储容量行为完全一致；
+  // 恢复默认后差异只来自 depotRawGrainBuffer（挑战 12 vs 自由 0）。
+  const free = boot(); simCount++;
+  const chal = boot(null, true); simCount++;
+  const addGranary = sim => { const g = { type: 'granary', progress: 1, foodStock: 0, rawGrain: 0, active: true, x: 0, z: 0 }; sim.buildings.push(g); return g; };
+  const gf = addGranary(free), gc = addGranary(chal);
+  const setup = (sim, g) => {
+    sim.groundLots.splice(0, sim.groundLots.length);
+    sim.resources.rawGrain = 258; g.rawGrain = 0;
+    sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 0, fruit: 0 };
+  };
+  setup(free, gf); setup(chal, gc);
+  const roomSeq = (sim, g) => {
+    const out = [];
+    for (const raw of [0, 10, 30, 48, 49]) {
+      sim.resources.rawGrain = 258 - raw; g.rawGrain = raw;
+      out.push(sim.storageRoom(null, { kind: 'rawGrain' }), sim.storageRoom(null, { kind: 'food', foodKind: 'grain' }));
+    }
+    return out;
+  };
+  const freeDefault = roomSeq(free, gf), chalDefault = roomSeq(chal, gc);
+  const defaultsDiffer = freeDefault[0] === 12 && chalDefault[0] === 0;
+  const pf = free.SCENARIO.policies.storage, pc = chal.SCENARIO.policies.storage;
+  const savedChal = { ...pc };
+  Object.assign(pc, pf);
+  const freeAligned = roomSeq(free, gf), chalAligned = roomSeq(chal, gc);
+  Object.assign(pc, savedChal);
+  const alignedEqual = freeAligned.length === chalAligned.length && freeAligned.every((v, i) => v === chalAligned[i]);
+  // 再把自由经营的 buffer 调成 12（等价于挑战参数），free 的默认序列也应对齐挑战默认序列。
+  const savedFree = { ...pf };
+  pf.depotRawGrainBuffer = 12;
+  const freeWithChalPolicy = roomSeq(free, gf);
+  Object.assign(pf, savedFree);
+  check('T39 跨场景同参数等价：storage 政策对齐后两场景原粮/成品余量逐项一致；默认差异仅由 depotRawGrainBuffer 解释',
+    defaultsDiffer && alignedEqual && freeWithChalPolicy.every((v, i) => v === chalDefault[i]),
+    { freeDefault, chalDefault, freeAligned, chalAligned, freeWithChalPolicy, defaultsDiffer, alignedEqual });
+  free.buildings.splice(free.buildings.indexOf(gf), 1); chal.buildings.splice(chal.buildings.indexOf(gc), 1);
 }
 
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------
