@@ -8,7 +8,7 @@ const BUILD_STAGES=[
 ];
 const BUILD_STAGE_TYPES=new Set(BUILD_STAGES.flatMap(s=>s.unlocks));
 let buildSeqPeak=0,buildSeqDisabled=BUILD_SEQ_OFF,buildSeqUnlockedAll=false,buildSeqSig='',buildSeqSeenStage=-1;
-const buildSeqActive=()=>SCENARIO.rules.buildSequence&&!buildSeqDisabled;
+const buildSeqActive=()=>SCENARIO.features.buildSequence&&!buildSeqDisabled;
 const buildSeqDone=type=>buildings.filter(b=>b.type===type&&b.progress>=1).length;
 const buildSeqAdvText=adv=>`建成任意 ${adv.need} 座 ${adv.of.map(t=>buildingDefs[t].label).join('/')}`;
 function buildSeqState(){

@@ -24,7 +24,7 @@ function insulationText(b){
  if(!spec||spec.insulation>=1)return '';
  return `冬季柴耗约降 ${Math.round((1-spec.insulation)*100)}%`;
 }
-if(SCENARIO.rules.challengeCatalogText){
+if(SCENARIO.guidance.catalog==='challenge'){
  buildingDefs.house.desc='提供 3 张床，夏末按名额和余粮入住。';
  buildingDefs.gather.desc='首夏起按活树采集，每季每树 1.5 粮，每屋最多 9 粮。';
 }

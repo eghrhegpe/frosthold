@@ -51,7 +51,7 @@ function storageRoom(store,except){
  if(store?.active===false)return 0;
  const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-grainStock(store);
  // Leave a two-batch buffer at the central depot for edible deliveries.
- const buffer=SCENARIO.rules.depotRawGrainBuffer&&!store&&except?.kind==='rawGrain'?12:0;
+ const buffer=SCENARIO.policies.storage.depotRawGrainBuffer&&!store&&except?.kind==='rawGrain'?SCENARIO.policies.storage.depotRawGrainBuffer:0;
  // Keep one mill batch of headroom free of raw grain so milling can always
  // deliver its edible output into storage and let consumption drain it.
  const rawSlack=except?.kind==='rawGrain'?12:0;
@@ -98,12 +98,10 @@ function buildingDetails(b){
   return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}`];
  }
  case 'hunter':case 'gather':{
-  if(!lesson&&b.type==='hunter')return [gatherForestOk(b)?'':'缺少森林','需要 4.5 格内有成树。狩猎获得蛋白和皮革。'];
-  const ids=forestTrees(b),used=resources.forestForage;
-  const left=lesson?forageTicket(b,null).reduce((a,t)=>a+t.amount,0):
-   ids.reduce((a,i)=>a+Math.max(0,1.5-(used?.key===year*4+seasonIndex?used.used?.[i]||0:0)),0);
-  const reserved=villagers.some(v=>v.job===b&&v.forage?.length);
-  return [!ids.length?'缺少森林':left>1e-7||reserved?'':'等待换季',`附近成树 ${ids.length} 棵 · 本季尚可分配 ${n(left)}\n相邻小屋共享同一棵树的采集量。`];
+  const ids=forestTrees(b);
+  const left=forageTicket(b,null,Infinity).reduce((a,t)=>a+t.amount,0);
+  const reserved=SCENARIO.policies.forage.reserveOnAssign&&villagers.some(v=>v.job===b&&v.forage?.length);
+  return [!ids.length?'缺少森林':left>1e-7||reserved?'':'等待换季',`附近成树 ${ids.length} 棵 · 本季尚可分配 ${n(left)}\n相邻小屋共享同一棵树的采集量${b.type==='hunter'?'，狩猎另得皮革':''}。`];
  }
  case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴。\n全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'stonePit':{

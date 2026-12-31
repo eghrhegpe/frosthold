@@ -3,12 +3,12 @@ function seedBuild(type,x,z){let b={id:Math.random(),type,x,z,rot:0,progress:1,o
 // Free play reserves the center for circulation and separates fields from forestry.
 // Keep the tutorial's starting geography so its placement and timing lessons stay intact.
 seedBuild('hall',0,0);
-const starterFieldX=SCENARIO.starting.challengeLayout?-4:-5;
+const starterFieldX=SCENARIO.starting.layout==='challenge'?-4:-5;
 for(let z=1;z<=3;z++)for(let x=starterFieldX;x<starterFieldX+3;x++)seedBuild('plot',x,z);
 rebuildPlots();
-if(SCENARIO.starting.challengeLayout)seedBuild('lumber',3,-2);else seedBuild('lumber',8,-3);
+if(SCENARIO.starting.layout==='challenge')seedBuild('lumber',3,-2);else seedBuild('lumber',8,-3);
 function seedStarterRoads(){
- if(SCENARIO.starting.challengeLayout)return;
+ if(SCENARIO.starting.layout==='challenge')return;
  // The ring surrounds both the hall and stockpile. The east spur reaches the
  // lumber yard, leaving 2×2 sites on either side for gathering and firewood.
  const add=(x,z)=>{

@@ -6,11 +6,16 @@ function lessonPeriod(){
 }
 let lessonPaused=first30,lessonRecap=false;
 const lesson=first30?{
- quota:0,arrivals:0,order:0,protect:true,forestUsed:{},huts:{},
+ arrivals:0,order:0,protect:true,forestUsed:{},huts:{},forestForageState:null,
  season:lessonPeriod(),annual:lessonPeriod(),years:[],lastSeason:null,
  millLog:{hand:{work:0,walk:0,haul:0,food:0},water:{work:0,walk:0,haul:0,food:0},build:0,first:null},
  waterDeliveries:[],bestWater:0,waterIdle:0,stable:false,helpUntil:0
 }:null;
+// 计划式移民配额由场景引擎持有，教学习账本只保留同名只读镜像/写入入口。
+if(lesson)Object.defineProperties(lesson,{
+ quota:{get:()=>scenarioRun.quota,set:v=>{scenarioRun.quota=v}},
+ quotaYear:{get:()=>scenarioRun.quotaYear,set:v=>{scenarioRun.quotaYear=v}},
+});
 // The full catalog and mobile tray both read the rows assembled by the P2 modules.
 if(lesson){
  const info={
@@ -46,38 +51,26 @@ function lessonReceipt(l,gain){
   }
  }
 }
-function welcomePlan(request=lesson.quota){
- const pop=villagers.length,space=Math.max(0,popCap()-pop);
- let count=Math.min(request,space),reason=space<request?'空床不足':'';
- if(!p2.wellbeing.allowsGrowth()){count=0;reason='健康低于 50'}
- // Do not pledge unharvested crops or grain still in the mill.
- while(count>0&&resources.food-count*10<Math.max(12,(pop+count)*90*.018)-1e-7){
-  count--;reason='安家后须留下至少 12 粮并够吃一秋';
- }
- return {count,reason,cost:10*count,food:resources.food-count*10};
-}
-function lessonSetQuota(count){
- if(!lesson||!Number.isInteger(count)||count<0||count>3)return false;
- lesson.quota=count;lesson.quotaYear=year+(seasonIndex>=2?1:0);
- return true;
-}
-function lessonWelcome(){
- const plan=welcomePlan();
- for(let i=0;i<plan.count;i++){
-  p2.food.consume(10);spawnVillager();villagers.at(-1).readyAt=gameTime+30;
- }
+function lessonSetQuota(count){return setImmigrationQuota(count)}
+// 教学习账本只记录结果；真正的人口接纳走场景引擎 admissionPlan/admitVillagers。
+function lessonRecordAdmission({quota,plan}){
  lessonAdd('paid',plan.cost);
  lesson.arrivals=plan.count;
  lesson.lastWelcome={year,...plan};
- if(lesson.quota)message('夏末入住 '+plan.count+' 人，安家用粮 '+plan.cost+'。'+plan.reason);
- lesson.quota=0;
+ if(quota)message('夏末入住 '+plan.count+' 人，安家用粮 '+plan.cost+'。'+plan.reason);
+}
+function lessonWelcome(){
+ const quota=scenarioRun.quota,plan=admissionPlan(quota);
+ admitVillagers(plan);scenarioRun.quota=0;
+ lessonRecordAdmission({quota,plan});
+ return plan;
 }
 function lessonRollover(lost){
  const yearEnd=seasonIndex===0;
  lessonAdd('lost',lost);
  lesson.lastSeason={...lesson.season,year:year-(yearEnd?1:0),index:(seasonIndex+3)%4};
  lesson.season=lessonPeriod();
- lesson.forestUsed={};lesson.huts={};
+ lesson.forestUsed={};lesson.huts={};lesson.forestForageState=null;
  for(const v of villagers)v.forage=null;
  if(yearEnd){
   const a=lesson.annual,f=lessonFlow();
@@ -93,7 +86,6 @@ function lessonRollover(lost){
   }
   lesson.annual=lessonPeriod();
  }
- if(seasonIndex===2)lessonWelcome();
 }
 function lessonTick(dt,winter){
  if(resources.food<=1e-8)lessonAdd('dry',dt);
@@ -150,30 +142,10 @@ function forestHabitatCount(x,z){return new Set(forestTrees({x,z}).map(i=>treePo
 function lessonProtected(id){
  return lesson.protect&&buildings.some(b=>['gather','hunter'].includes(b.type)&&b.active!==false&&forestTrees(b).slice(0,6).includes(id));
 }
-function forageTicket(b,v,limit=9){
- if(year===1&&seasonIndex===0)return [];
- const hut=b.x+','+b.z;
- const tickets=villagers.filter(w=>w!==v&&w.forage).flatMap(w=>w.forage);
- let left=Math.min(limit,9-(lesson.huts[hut]||0)-tickets.reduce((n,t)=>n+(t.hut===hut?t.amount:0),0));
- const parts=[];
- for(const i of forestTrees(b)){
-  if(left<=1e-7)break;
-  const amount=Math.min(left,1.5-(lesson.forestUsed[i]||0)-tickets.reduce((n,t)=>n+(t.i===i?t.amount:0),0));
-  if(amount>1e-7){parts.push({hut,i,amount});left-=amount}
- }
- return parts;
-}
+// 采集/狩猎共用场景引擎的公共林食账本（见 46-scenario-engine.js）。
 function lessonForage(v,b){
  const hunt=b.type==='hunter',max=(hunt?2.5:3)*p2.yieldMult(v,b);
- let amount=0;
- for(const part of v.forage||forageTicket(b,v,max)){
-  if(removedForest.has(part.i)||grid[treePositions[part.i].cell].build)continue;
-  const take=Math.min(part.amount,max-amount);
-  lesson.forestUsed[part.i]=(lesson.forestUsed[part.i]||0)+take;
-  lesson.huts[part.hut]=(lesson.huts[part.hut]||0)+take;
-  amount+=take;
- }
- v.forage=null;
+ const amount=forageConsume(v,b,max);
  if(amount<=1e-7){releaseVillager(v);return false}
  dropGoods(v,b,hunt?'hunter':'food',amount,hunt?amount/2.5:0);
  return true;

@@ -1,36 +1,43 @@
 // 场景配置（Scenario）：一套统一模拟引擎 + 每局一份场景参数。
-// 原则见 docs/scenario-config.md：场景只声明 起始条件 / 目标 / 接纳居民的事件调度 / 事件开关 / 引导与账本，
-// 不复制人口、粮食、林业、建造等模拟公式。?first30 是五年挑战教学场景，其余入口是自由经营。
-// SCENARIO.rules 里每一项都对应一个尚未（或不能）统一为公共规则的行为开关；新增开关前先问它是不是规则分叉。
+// 原则见 docs/scenario-config.md：场景只声明 起始条件 / 环境事件 / 经营政策 / 功能 / 引导，
+// 不复制人口、粮食、林业、采集、建造等模拟公式。?first30 是五年挑战教学场景，其余入口是自由经营。
+// 模拟引擎只读 policies / environment / features 中的参数，不读场景 id。
 const SCENARIO_DEFS={
  free:{
   id:'free',label:'自由经营',saveSlot:'frosthold-three-save',
-  starting:{challengeLayout:false,defaultAutoFarm:false},
-  immigration:{mode:'growth'},        // 自然增长：住房/口粮(≥20 且够撑到下茬收获)/健康 达标后按 20 s 定时接纳 1 人
-  events:{raids:true},
-  rules:{
-   buildSequence:true,                // 阶段解锁与建议 HUD
-   yearbook:true,                     // 年度回顾模态
-   family:true,                       // 家庭/people 实验（还要求 peopleEnabled()）
-   fixedPosts:true,                   // 固定伐木岗（workOptions.posts）
-   forageQuota:false,                 // 采集/狩猎用公共林食规则（1.5/树/季）；五年挑战用 48-first-30 的票据账本
-   protectForageTrees:false,          // 采集/狩猎屋旁 6 棵树禁止采伐
-   challengeDispatch:false,           // 五年挑战计划式派工（lessonJobOpen：按工具订单/柴火目标开关岗位）
-   autoFarmHarvest:true,              // 固定农职在秋收窗口可中断去抢收
-   depotRawGrainBuffer:false,         // 中央堆场为原粮交付预留 12 容量
-   challengeCatalogText:false,        // 建筑说明按五年挑战口径改写
+  starting:{layout:'default',defaultAutoFarm:false},
+  environment:{events:{raids:true}},
+  policies:{
+   immigration:{mode:'growth'},      // growth 自然增长：住房/口粮(≥20 且够撑到下茬收获)/健康 达标后按 20 s 定时接纳 1 人
+   forage:{                           // 公共林食账本：采集小屋与狩猎小屋共享每棵树每季的额度
+    perTreeSeasonYield:1.5,
+    perBuildingSeasonCap:null,        // 单屋每季上限；null = 不设上限
+    firstSeasonAvailable:true,        // 第 1 年春天即可采集
+    reserveOnAssign:false,            // 派工途中不预留树（走到才扣额度）
+    protectForageTrees:false,         // 采集/狩猎屋旁 6 棵树禁止采伐
+   },
+   labor:{
+    fixedPosts:true,                  // 固定伐木岗（workOptions.posts）
+    challengeDispatch:false,          // 过渡：五年挑战计划式派工（lessonJobOpen）。待迁移为统一生产目标
+    autoFarmHarvest:true,             // 固定农职在秋收窗口可中断去抢收
+   },
+   storage:{depotRawGrainBuffer:0},   // 中央堆场为原粮交付预留的容量
   },
+  features:{family:true,buildSequence:true,yearbook:true}, // 家庭实验/阶段建议/年度回顾
+  guidance:{mode:'free-play',catalog:'default'},
  },
  'five-year':{
   id:'five-year',label:'五年挑战',saveSlot:'frosthold-first30-v1',
-  starting:{challengeLayout:true,defaultAutoFarm:true},
-  immigration:{mode:'scheduled'},     // 夏末按配额接人（仍是同一个 spawnVillager、同一份 10 口粮 + 日常消耗公式）
-  events:{raids:false},
-  rules:{
-   buildSequence:false,yearbook:false,family:false,fixedPosts:false,
-   forageQuota:true,protectForageTrees:true,challengeDispatch:true,autoFarmHarvest:false,
-   depotRawGrainBuffer:true,challengeCatalogText:true,
+  starting:{layout:'challenge',defaultAutoFarm:true},
+  environment:{events:{raids:false}},
+  policies:{
+   immigration:{mode:'scheduled',arrivalSeason:2}, // 夏末（换季进入秋季时）按配额接人；仍走同一个 admissionPlan + spawnVillager
+   forage:{perTreeSeasonYield:1.5,perBuildingSeasonCap:9,firstSeasonAvailable:false,reserveOnAssign:true,protectForageTrees:true},
+   labor:{fixedPosts:false,challengeDispatch:true,autoFarmHarvest:false},
+   storage:{depotRawGrainBuffer:12},
   },
+  features:{family:false,buildSequence:false,yearbook:false},
+  guidance:{mode:'five-year',catalog:'challenge'},
  },
 };
 const SCENARIO_ID=/(?:^|[?&])first30(?:=1)?(?:&|$)/.test(typeof location!=='undefined'&&location.search||'')?'five-year':'free';

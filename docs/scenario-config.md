@@ -47,19 +47,26 @@ five-year: { immigration:{mode:'scheduled'}, events:{raids:false}, rules:{buildS
 | `30-bootstrap-input` `starterFieldX=first30?-4:-5`、护林小屋 `seedBuild` 位置、`seedStarterRoads` 跳过 | `SCENARIO.starting.challengeLayout` | 起始条件 |
 | `10-defs-buildings` `if(first30){ house/gather 说明改写 }` | `SCENARIO.rules.challengeCatalogText` | 文案 |
 
+## Phase 2/3 已完成（分支 exp/scenario-phase2）
+
+- **统一人口接纳**（`src/46-scenario-engine.js`）：`admissionPlan`（空床/健康≥50/留下至少 12 粮并够吃一秋）+ `admitVillagers`（扣 10 粮、`spawnVillager`、`readyAt=+30`）。
+  `immigration.mode` 只决定何时调用：`growth` 由 `stepWorld` 定时检查，`scheduled` 由 `advanceSeason` 在换季进入 `arrivalSeason`（2=夏末）时调用 `scheduledAdmission()`，不依赖 `lesson` 是否存在。
+  `lesson.quota/quotaYear` 改为 `scenarioRun` 的访问器；`lessonRollover` 只剩账本，接人结果由 `lessonRecordAdmission` 记录。
+- **统一公共林食账本**：`forageTicket/forageConsume/forageLeft/forageDebit` 一套算法；采集小屋与狩猎小屋共享每棵活树每季 1.5 的额度。
+  五年挑战参数：单屋每季上限 9、首春禁采、派工预留票据（走进途中别人不能抢同一份额）、采集/狩猎保护屋旁 6 棵树；
+  自由经营：无单屋上限、首季可采、不预留、不保护。五年挑战的账本仍存放在 `lesson.forestUsed/huts`（UI/测试兼容），
+  自由经营持久化在 `resources.forestForage`（按季 key，读档保留）。`regularForage*` 变为这层账本的别名；`p2.jobs.gather/hunter.work` 统一走 `forageConsume`。
+- **行为差异说明**：自由经营的狩猎小屋现在也从同一片林食额度扣（此前不扣树、无上限），采集不再对单次产量做 2 位小数取整；
+  自由经营 golden 脚本不建采集/狩猎小屋，数值未变。五年挑战 `--first30` seed 11/3/19 输出与 main(365cc67) 逐字节一致。
+
 ## 仍然存在的分叉 / 下一步要统一的
 
-1. **采集/狩猎产量规则（最大的一处）**：五年挑战用 `48-first-30.js` 的票据账本（每树每季 1.5、每屋每季上限 9、首春禁采、狩猎小屋与采集小屋共享同一份「林食」），
-   自由经营用 `45-villager-ai.js` 的公共林食（每树每季 1.5，无每屋上限、无首春禁采）。
-   下一步：把「每屋每季上限 / 首春禁采 / 共享池」并进公共林食实现，用 `buildingDefs` 或 `SCENARIO.forage` 数据描述，
-   五年挑战只改参数不改公式；标定后再删掉 `lessonForage/forageTicket` 这套平行实现。
+1. ~~采集/狩猎产量规则~~（Phase 3 已统一为公共林食账本）。
 2. **派工策略 `lessonJobOpen`**：五年挑战按工具订单、柴火目标、矿铁需求开关岗位；自由经营用停产线/优先级/固定岗。
    下一步：把「工具订单 / 柴火目标」表达成 `stopAt`/自动停产目标（自由经营已有 `fuelCoverTarget` 与工具目标概念），两模式共用同一份派工筛选。
 3. **固定农职秋收中断**：五年挑战 `defaultAutoFarm=true` 但 `autoFarmHarvest=false`，即打开了固定农职又不让它抢收；应统一为同一行为或显式场景参数并标定。
 4. **仓储预留**：五年挑战中央堆场为原粮预留 12 容量（`depotRawGrainBuffer`）；应统一或并入 `storage` 规则。
 5. **教学账本钩子**（`lessonTick/lessonRollover/lessonReceipt/lessonCheckStop/lessonAdd`）与 **教学救济任务**（`helpUntil`、空闲 0.5 s 重试）：只统计/只引导，保留在 `48-first-30.js` 里，不再决定资源数值。
-6. **夏末接人**：目前挂在 `lessonRollover`（`if(seasonIndex===2)lessonWelcome()`）。下一步把「scheduled 调度」拆成 `SCENARIO.immigration` 的引擎实现（配额、10 粮/人、空床与余粮校验），
-   让 `lessonRollover` 只剩账本。
 7. **纯 UI/预览**：`68-lesson-ui.js`、`70-pages.js`、`51/52-lesson-*.js`、`31-placement/32-map-input` 的 `lessonMark/lessonRoutePreview`、`69-mobile-tools`、`49-economy` 的入口按钮，继续用 `lesson` 对象是否存在判断，不涉及模拟规则。
 
 ## 验证与影响
@@ -97,7 +104,7 @@ node tests/core.mjs --first30            # 五年挑战 seed 11：pop 20 / tools
 
 ## 未做 / 风险
 
-- 已合入 main，定位为 Phase 1；`forageQuota`、`challengeDispatch`、`scheduled` 移民、`depotRawGrainBuffer`、`autoFarmHarvest` 仍是过渡开关或未迁移。
+- main 目前是 Phase 1（365cc67）；Phase 2/3 在 `exp/scenario-phase2` 待评审合并。`challengeDispatch`、`depotRawGrainBuffer`、`autoFarmHarvest` 仍是过渡策略或未迁移。
 - 未改 `48-first-30.js` 内部（票据账本、rollover 接人、派工 gate 仍在原处），只是把调用点从 `lesson` 换成 `SCENARIO` 配置，行为等价。
 - `--lesson30` 与 `--first30 --all` 在改造前就失败（`--lesson30` 报错、`--all` 对 seed 3/19 的 `lost` 断言失败），本次未修。
-- 测试缺口（评审提出）：T22 同参数等价、T23 无 lesson 时的 scheduled 移民、T24 林食公共账本、T25 跨季存档不重复触发换季/移民/采收。
+- 测试：Phase 2/3 新增 T22（同参数林食账本等价）、T23（无 lesson 时 scheduled 移民）、T24（采集/狩猎共享林食账本）、T25（跨季存档不重复换季），核心 330/330。

@@ -9,16 +9,16 @@ p2.placeRules.hunter=(x,z)=>forestHabitatCount(x,z)>=3;
 
 p2.jobs.hunter={
   stockKey:'food',
-  canAssign(b,v){return gatherForestOk(b)},
+  canAssign(b,v){return gatherForestOk(b)&&forageLeft(b)},
+  // 与采集小屋共用公共林食账本：每季从附近活树扣 2.5*倍率 的额度，每 2.5 粮折 1 皮革。
   work(v,b){
     if(!gatherForestOk(b)){releaseVillager(v);message('狩猎小屋附近的森林已被砍光，请保留森林或迁建。');return false}
-    const mult=p2.yieldMult(v,b);
-    dropGoods(v,b,'hunter',+(2.5*mult).toFixed(2),+(1*mult).toFixed(2));
+    const amount=forageConsume(v,b,2.5*p2.yieldMult(v,b));
+    if(amount<=1e-7){releaseVillager(v);return false}
+    dropGoods(v,b,'hunter',amount,amount/2.5);
     return true;
   }
 };
-
-
 
 p2.pages.newBuild.push(['hunter','狩猎小屋','15 木材','需靠近森林，不受季节影响地获得蛋白质与皮革']);
 p2.pages.productionTypes.push('hunter');

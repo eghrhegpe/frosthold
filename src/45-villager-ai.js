@@ -2,39 +2,13 @@
 let _freeHomeSpots=null,_freeHomeSpotsKey='';
 function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF)*SIZE+Math.floor(s.x+HALF)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
 function gatherForestOk(b){return forestTrees(b).length>0}
-// Regular gathering shares live trunks per season (1.5 food per trunk per season).
-// The lesson keeps its own additionally capped ticket ledger in 48-first-30.js.
-// Stored on resources so season usage survives save/load (older saves start empty).
-function regularForageUsed(){
- const key=year*4+seasonIndex;
- let state=resources.forestForage;
- if(!state||typeof state!=='object'||state.key!==key||!state.used||typeof state.used!=='object')
-  state=resources.forestForage={key,used:{}};
- return state.used;
-}
-function regularForageLeft(b){
- if(SCENARIO.rules.forageQuota)return 0;
- const used=regularForageUsed();
- for(const i of forestTrees(b))if(1.5-(used[i]||0)>1e-7)return true;
- return false;
-}
-function regularForageTake(b,amount){
- const used=regularForageUsed();
- let left=amount,taken=0;
- for(const i of forestTrees(b)){
-  if(left<=1e-7)break;
-  const have=used[i]||0,can=Math.min(left,1.5-have);
-  if(can>1e-7){used[i]=have+can;taken+=can;left-=can}
- }
- return taken;
-}
 // R8：劈柴/采集/伐木周期迁入 p2.jobs；仅实际产出返回 true（外层计磨损），不足/采尽/补种/树失则等待或退岗。
 function woodcutterWork(v,b){if(woodPolicy.spend(2)){dropGoods(v,b,'firewood',+(4*p2.yieldMult(v,b)).toFixed(2));return true}}
 function gatherWork(v,b){
- if(!gatherForestOk(b)){b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';message('采集小屋附近的森林已被砍光，请保留森林或迁建。');return}
- const want=+(3*p2.yieldMult(v,b)).toFixed(2),got=regularForageTake(b,want);
- if(got>1e-7){dropGoods(v,b,'food',+got.toFixed(2));return true}
- b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle'; // 本季采尽：静默退岗，无产出无磨损
+ if(!gatherForestOk(b)){releaseVillager(v);message('采集小屋附近的森林已被砍光，请保留森林或迁建。');return false}
+ const got=forageConsume(v,b,3*p2.yieldMult(v,b));
+ if(got>1e-7){dropGoods(v,b,'food',got);return true}
+ releaseVillager(v);return false; // 本季采尽：静默退岗，无产出无磨损
 }
 function lumberWork(v,b){
  if(!validTree(v)||(!v.planting&&stockReached(b))){releaseVillager(v);return}
@@ -74,7 +48,7 @@ function forestTask(b,id,{cut,plant}=forestOptions(b),occupied){
  if(!forestRange(b,id))return '';
  if(id<0)return plant&&!(occupied?occupied.has(~id):treePositions.some((p,i)=>p.cell===~id&&(!removedForest.has(i)||stumps.has(i)||saplings.has(i))))?'plant':'';
  if(stumps.has(id))return plant?'plant':'';
- return cut&&!removedForest.has(id)&&(!SCENARIO.rules.protectForageTrees||!lessonProtected(id))?'cut':'';
+ return cut&&!removedForest.has(id)&&(!SCENARIO.policies.forage.protectForageTrees||!lessonProtected(id))?'cut':'';
 }
 function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOptions(b).plant}={}){
  const result={cut:[],plant:[]};
@@ -194,7 +168,7 @@ function productionQueue(v,skip=null,region=null){
  for(const b of region??buildings){
   if(skip?.has(b)||b.removed||b.progress<1||b.active===false||!p2.isJobType(b.type))continue;
   const key=roleOf(b);
-  if(key==='lumber'&&workOptions.posts&&SCENARIO.rules.fixedPosts){
+  if(key==='lumber'&&workOptions.posts&&SCENARIO.policies.labor.fixedPosts){
    if((v.post&&v.post!==b)||v.farmPost)continue;
    if(!v.post&&(primaryCrew(b).length>=jobLimit(b)||primaryCrew(key).length>=(roleCaps[key]??Infinity)))continue;
   }
@@ -207,9 +181,9 @@ function productionQueue(v,skip=null,region=null){
   }
   const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;
   if(assigned>=(jobLimit(b)??0))continue;
-  if(SCENARIO.rules.challengeDispatch&&!lessonJobOpen(b,v))continue;
+  if(SCENARIO.policies.labor.challengeDispatch&&!lessonJobOpen(b,v))continue;
   if(b.type==='lumber'&&!forestWork(b))continue;
-  if(b.type==='gather'&&(SCENARIO.rules.forageQuota?!gatherForestOk(b):!regularForageLeft(b)))continue;
+  if(b.type==='gather'&&!forageLeft(b))continue;
   const rule=p2.jobs[b.type];
   if(rule?.canAssign&&!rule.canAssign(b,v))continue;
   const offset=b.type==='plot' ? .5 : 0;
@@ -383,7 +357,7 @@ function leaveStation(v){
  v.treeId=v.bed=null;
  if(v.job?.workers)v.job.workers=v.job.workers.filter(w=>w!==v);
 }
-function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(SCENARIO.rules.forageQuota)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
+function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 
 function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF),gz=Math.floor(q.t.wz+HALF),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
 function assignProduction(v,region=null,recall=false,tried=null){
@@ -394,8 +368,8 @@ function assignProduction(v,region=null,recall=false,tried=null){
   if(recall&&(!ap?.path?.length||!interruptTask(v,'harvest')))continue;
   if(ap&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
    job.workers.push(v);
-   if(job.type==='lumber'&&workOptions.posts&&SCENARIO.rules.fixedPosts)v.post=job;
-   if(SCENARIO.rules.forageQuota&&(job.type==='gather'||job.type==='hunter'))v.forage=forageTicket(job,v,(job.type==='hunter'?2.5:3)*p2.yieldMult(v,job));
+   if(job.type==='lumber'&&workOptions.posts&&SCENARIO.policies.labor.fixedPosts)v.post=job;
+   if(SCENARIO.policies.forage.reserveOnAssign&&(job.type==='gather'||job.type==='hunter'))v.forage=forageTicket(job,v,(job.type==='hunter'?2.5:3)*p2.yieldMult(v,job));
    if(isField(job)){
     v.bed=bed;
     if(v.farmPost)v.farmPost=job;
@@ -512,7 +486,7 @@ function stepVillagers(dt){
   const oldX=v.x,oldZ=v.z;
   v.phase+=dt*6;
   // Return from interruptible work only after finding a reachable ripe bed.
-  if(SCENARIO.rules.autoFarmHarvest&&resources.autoFarm&&v.farmPost&&canInterrupt(v,'harvest')&&gameTime>=(v.checkHarvestAt||0)){
+  if(SCENARIO.policies.labor.autoFarmHarvest&&resources.autoFarm&&v.farmPost&&canInterrupt(v,'harvest')&&gameTime>=(v.checkHarvestAt||0)){
    v.checkHarvestAt=gameTime+1;
    const ripe=fieldGroup(v.farmPost).filter(b=>b.active!==false&&cropStage(b.sown?.[availableFieldBed(b,v)])===4);
    if(ripe.length)assignProduction(v,ripe,true);
@@ -653,11 +627,8 @@ function stepVillagers(dt){
      continue;
     }
     const b=v.job,rule=p2.jobs[b.type];
-    // 课程票据优先：gather/hunter 先过 lessonForage，未开放的课程岗位退岗。
-    if(SCENARIO.rules.forageQuota&&(b.type==='gather'||b.type==='hunter')){
-     if(lessonForage(v,b))p2.afterCycle(v,b);
-    }
-    else if(SCENARIO.rules.challengeDispatch&&!lessonJobOpen(b,v))releaseVillager(v);
+    // 采集/狩猎与其它岗位一样走 p2.jobs[*].work（内部读同一份公共林食账本）。
+    if(SCENARIO.policies.labor.challengeDispatch&&!lessonJobOpen(b,v))releaseVillager(v);
     // 仅 work() 返回 true（实际产出）时计周期磨损；stonePit 每批 4 点，其余 1 点。
     else if(rule){if(rule.work(v,b))p2.afterCycle(v,b,b.type==='stonePit'?4:1)}
    }
