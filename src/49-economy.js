@@ -9,7 +9,7 @@ const GRAIN_PROCESS={
  waterBatch:6,          // 水磨：每批最多加工的原粮
  handCycle:12,          // 手磨一个加工周期（秒）
  waterCycle:5,          // 水磨一个加工周期（秒）
- waterInputBuffer:24,   // 水磨机内+在途原粮缓冲（R10-G2 候选值，全年实测前集中保留）
+ waterInputBuffer:12,   // 水磨机内+在途原粮缓冲：与 flourBuffer 对齐（2 批×6，避免配置24但实际只到12）
  waterOutputWait:2,     // 水磨地面未被认领的成品批上限；达到后磨工释放去搬运
  backlogRaw:24,         // 旧口径残留字段：仅保留兼容性读取；水磨/手磨派工改用下面的面粉缓冲与安全储备
  flourBuffer:12,        // 面粉加工目标缓冲（库存+地面/在途+磨坊机内在途，可调平衡参数）

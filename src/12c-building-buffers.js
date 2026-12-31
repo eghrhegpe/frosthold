@@ -8,7 +8,7 @@
 // 它们和主原料一样先扣全村库存、经村民在途送达，拆除时一并退回。
 // 水磨的 grain 仍走原有 millGrain 字段。
 const BUILDING_BUFFERS = {
-  mill:       { key: 'grain',    batch: 6, capacity: 24, outputWait: 2, label: '原粮' },
+  mill:       { key: 'grain',    batch: 6, capacity: 12, outputWait: 2, label: '原粮' },
   bakery:     { key: 'flour',    batch: 2, capacity: 8,  outputWait: 2, label: '面粉',
                 fuel: { key: 'firewood', batch: 2, capacity: 4, need: 1, label: '木柴' } },
   blacksmith: { key: 'ore',      batch: 2, capacity: 8,  outputWait: 2, label: '铁矿石',

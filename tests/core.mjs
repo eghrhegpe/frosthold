@@ -2085,7 +2085,7 @@ function scriptedRun() {
   const spot = firstSpot(sim, 'woodcutter');
   const placedOk = !!spot && sim.placeBuilding('woodcutter', spot[0], spot[1], 0, true);
   const wc = sim.buildings[sim.buildings.length - 1];
-  wc.stopAt = 100; // 本用例只验证 2 木→4 柴换算；自动覆盖停产另见 T8.1b
+  wc.stopAt = 1000; // 本用例只验证 2 木→4 柴换算；自动覆盖停产另见 T8.1b（库存起点已接近 100，不能把停止线设在 100）
   sim.fast(200); // clear footprints, haul 15 wood, finish construction
   const built = wc.progress >= 1;
   // stay out of winter so heating never drains the firewood we are measuring
@@ -2098,6 +2098,8 @@ function scriptedRun() {
   const woodTotal=()=>sim.resources.wood+(wc.inputs?.wood||0)+sim.groundLots.reduce((n,l)=>n+(l.dest===wc&&l.kind==='wood'?l.amount:0),0);
   let firewoodBefore = 0, woodBefore = 0, firewoodAfter = 0, woodAfter = 0, baseDel = -1, prevDel = sim.deliveries.firewood;
   for (let i = 0; i < 4800; i++) {
+    // 夹具只测 2木→4柴换算：夏季起步但 240 秒窗口会跨入冬季，入冬即拨回夏季避免取暖消耗混入差值。
+    if (sim.seasonIndex === 3) { sim.seasonIndex = 1; sim.seasonTime = 0; }
     sim.stepWorld(0.05);
     const d = sim.deliveries.firewood;
     if (baseDel < 0 && d > prevDel) { baseDel = d; pendingBefore=pendingFuel(); firewoodBefore = sim.resources.firewood; woodBefore = woodTotal(); }
@@ -6194,7 +6196,7 @@ simCount+=8;
 {
   const sim=boot(); simCount++;
   const table=sim.p2.buildingBuffers;
-  const expected={mill:['grain',6,24,2],bakery:['flour',2,8,2],blacksmith:['ore',2,8,2],tailor:['leather',2,4,2],woodcutter:['wood',2,6,2]};
+  const expected={mill:['grain',6,12,2],bakery:['flour',2,8,2],blacksmith:['ore',2,8,2],tailor:['leather',2,4,2],woodcutter:['wood',2,6,2]};
   const inputsOk=Object.entries(expected).every(([type,[key,batch,capacity,out]])=>{
     const t=table[type]; return t&&t.key===key&&t.batch===batch&&t.capacity===capacity&&t.capacity/t.batch===Math.round(t.capacity/t.batch)&&t.outputWait===out;
   });
@@ -6203,7 +6205,7 @@ simCount+=8;
   const fuelOk=Object.entries(fuelExpected).every(([type,[key,batch,capacity,need]])=>{
     const f=table[type]?.fuel; return f&&f.key===key&&f.batch===batch&&f.capacity===capacity&&f.need===need;
   });
-  check('T62.1 建筑缓存表：水磨4批/面包房4批/铁匠铺4批/裁缝2批/劈柴场3批主原料，面包房木柴与铁匠铺木材各1批燃料缓存，采集类0输入、成品等待上限2批',
+  check('T62.1 建筑缓存表：水磨2批/面包房4批/铁匠铺4批/裁缝2批/劈柴场3批主原料，面包房木柴与铁匠铺木材各1批燃料缓存，采集类0输入、成品等待上限2批',
     inputsOk&&collectorsOk&&fuelOk,{table});
 }
 {

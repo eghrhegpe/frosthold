@@ -81,11 +81,10 @@
   - 若定位为“缺粮时的应急回填”：保留现有目标，但应把面粉缓冲降到很小（例如 2~6），且无面包房/目标已满足时不要先磨；
   - 若定位为“常驻加工产线”：给面包设独立库存目标（如按人口/天数），只要面粉、燃料余量和仓容满足就烘，不再用即食谷物总量一刀切。
 
-### P1-2 `waterInputBuffer=24` 配置与实际管线不一致（仍在）
+### P1-2 `waterInputBuffer` 配置与实际管线不一致（本分支已修：统一为 12 / 2 批）
 
-- `flourCommitted = flour + buildingInputTotal('flour') + pendingFlour + millGrainPipeline`，派工上限是 `flourBuffer=12`，所以机内+在途原粮总管线最多 12；探针实测水磨机内原粮最大 12，从未到达 24。
-- 合并后水磨仍走 `offerMillSupply`（不进入 `buildingWantsInputSupply` 的 supply 列表），检视面板显示“原粮缓存 x/24”，与 `flourBuffer=12` 的实际闸门不一致。
-- 建议：统一成一个明确口径；如果保留面粉缓冲 12，则水磨输入缓冲不应大于 12，或拆成“机内输入缓冲 12 + 成品缓冲 12”并分别校验。
+- `flourCommitted = flour + buildingInputTotal('flour') + pendingFlour + millGrainPipeline`，派工上限是 `flourBuffer=12`，机内+在途原粮总管线最多 12。
+- 已把 `waterInputBuffer` 与 `BUILDING_BUFFERS.mill.capacity` 统一为 12（2 批×6），检视/机内缓存上限不再显示不可达的 24；T62.1 与 `docs/grain-flour-bread.md` 同步更新。
 
 ### P1-3 地面批次与食物仓容（`9e82d48` 已缓解，非无限漏洞）
 
