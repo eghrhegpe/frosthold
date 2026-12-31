@@ -4508,7 +4508,7 @@ simCount+=8;
   const got = sim.p2.food.add('grain', 60);
   const afterTotal = sim.resources.food + sim.totalGrain() + mill.millGrain;
   const sharedRoom = cap - beforeOpen;
-  check('T46.1 P4 共享容量多仓入账：中央堆场与粮仓合计最多只能吃满共享余量，food+rawGrain+millGrain≤foodCap',
+  check('T51.1 P4 共享容量多仓入账：中央堆场与粮仓合计最多只能吃满共享余量，food+rawGrain+millGrain≤foodCap',
     near(cap, 390, 1e-6) && near(beforeOpen, 350, 1e-6) && near(sharedRoom, 40, 1e-6)
     && got <= sharedRoom + 1e-6 && afterTotal <= cap + 1e-6
     && granary.foodStock <= 120 + 1e-6
@@ -4531,7 +4531,7 @@ simCount+=8;
   sim.almanacAccept(0);
   const after = captureAccountProjection(sim);
   const diff = projectionDiff(before, after);
-  check('T47.1 P5 旅商口粮容量不足回滚原子性：四个 foodTypes、粮仓 foodStock 与全部库存恢复为操作前状态',
+  check('T52.1 P5 旅商口粮容量不足回滚原子性：四个 foodTypes、粮仓 foodStock 与全部库存恢复为操作前状态',
     sameProjection(before, after) && near(sim.resources.leather, 2, 1e-6),
     { diff, leather: sim.resources.leather, offerKept: !!sim.resources.almanac?.offer });
 }
@@ -4552,7 +4552,7 @@ simCount+=8;
   const r = sim.p2.trade.execute('leather_to_food', 1);
   const after = captureAccountProjection(sim);
   const diff = projectionDiff(before, after);
-  check('T47.2 P5 贸易站口粮部分入账回滚原子性：交易失败后 foodTypes/粮仓/皮革/库存/贸易统计全部与操作前一致',
+  check('T52.2 P5 贸易站口粮部分入账回滚原子性：交易失败后 foodTypes/粮仓/皮革/库存/贸易统计全部与操作前一致',
     r && r.ok === false && sameProjection(before, after) && JSON.stringify(sim.p2.trade.state()) === tradeBefore,
     { result: r, diff, leather: sim.resources.leather, food: sim.resources.food, tradeState: sim.p2.trade.state() });
 }
@@ -4623,7 +4623,7 @@ simCount+=8;
     && pEnd.foodTypes.grain - p0.foodTypes.grain >= 11.99
     && near((pEnd.deliveries.food || 0) - (p0.deliveries.food || 0), 12, 1e-6)
     && near((pEnd.deliveries.rawGrain || 0), (p0.deliveries.rawGrain || 0), 1e-6);
-  check('T48.1 P1 水磨完整转化链：原粮12→供料批次6+6→机内12→加工6+6→成品批次→foodTypes.grain与deliveries.food逐笔结算，deliveries.rawGrain不因内部供料误增',
+  check('T53.1 P1 水磨完整转化链：原粮12→供料批次6+6→机内12→加工6+6→成品批次→foodTypes.grain与deliveries.food逐笔结算，deliveries.rawGrain不因内部供料误增',
     chainOk,
     { source1, dest1, source2, dest2, arrived1, arrived2, milled, productLot, delivered1, del1, delivered2, del2,
       rawEnd: pEnd.resources.rawGrain, millEnd: pEnd.millGrain, foodDelta: pEnd.resources.food - p0.resources.food,
@@ -4656,7 +4656,7 @@ simCount+=8;
     && sameProjection(after.deliveries, before.deliveries)
     && after.groundLots.length === 1
     && !after.groundLots.some(l => l.kind === 'rawGrain' && !l.mill);
-  check('T48.2 P1 粮仓原粮供料：来源为对应 granary.rawGrain，扣6并生成带 mill 引用的原粮批次6，中央堆场与其他账户不变',
+  check('T53.2 P1 粮仓原粮供料：来源为对应 granary.rawGrain，扣6并生成带 mill 引用的原粮批次6，中央堆场与其他账户不变',
     placedMill && placedGranary && ok && near(before.granaries[0]?.rawGrain, 6, 1e-6) && near(granAfter, 0, 1e-6)
     && near(lotAmount, 6, 1e-6) && unchangedExceptSource,
     { placedMill, placedGranary, ok, beforeGranary: before.granaries, granAfter, lotAmount, afterRaw: after.resources.rawGrain, afterLots: after.groundLots, afterMillLots: after.millLots });
@@ -4683,7 +4683,7 @@ simCount+=8;
   v.lot = lot; lot.worker = v; v.carry = 'rawGrain'; v.carryAmount = lot.amount;
   sim.finishLot(v);
   const afterDeliver = captureAccountProjection(sim);
-  check('T49.1 P2 磨坊拆除机内原粮回地面批次：拆除不丢原粮、不直接记交付；随后入库 rawGrain+6 且 deliveries.rawGrain+6',
+  check('T54.1 P2 磨坊拆除机内原粮回地面批次：拆除不丢原粮、不直接记交付；随后入库 rawGrain+6 且 deliveries.rawGrain+6',
     placed && !!mill && !sim.buildings.includes(mill) && !!lot && near(spilledAmount, 6, 1e-6)
     && spilledFoodKind === 'grain' && !spilledHasMill
     && near(afterDemolish.resources.rawGrain, before.resources.rawGrain, 1e-6)
@@ -4714,7 +4714,7 @@ simCount+=8;
   v.lot = inTransit; v.carry = 'rawGrain'; v.carryAmount = inTransit.amount;
   sim.finishLot(v);
   const after = captureAccountProjection(sim);
-  check('T49.2 P2 磨坊拆除时在途原粮批次不丢失：批次改判为普通原粮入库，rawGrain=6 且 deliveries.rawGrain=6，不进入已拆除磨坊',
+  check('T54.2 P2 磨坊拆除时在途原粮批次不丢失：批次改判为普通原粮入库，rawGrain=6 且 deliveries.rawGrain=6，不进入已拆除磨坊',
     placed && supplied && !!inTransit && stillThere && wasRemovedMill
     && near(after.resources.rawGrain, 6, 1e-6) && near(after.millInternal, 0, 1e-6)
     && near(after.deliveries.rawGrain || 0, 6, 1e-6) && after.groundLots.length === 0,
@@ -4755,7 +4755,7 @@ simCount+=8;
   const del1 = sim.deliveries.food || 0;
   sim.finishLot(v3);
   const pEnd = captureAccountProjection(sim);
-  check('T50.1 P3 手磨完整转化与部分交付：原粮2→成品批次2（deliveries不变）；容量只剩1时入库1/余1留批次，腾出空间后余量再入1，全程总量守恒',
+  check('T55.1 P3 手磨完整转化与部分交付：原粮2→成品批次2（deliveries不变）；容量只剩1时入库1/余1留批次，腾出空间后余量再入1，全程总量守恒',
     groundOk && near(firstGain, 1, 1e-6) && near(firstDel, 1, 1e-6) && near(remaining, 1, 1e-6)
     && near(p2.resources.food, 270, 1e-6)
     && near((sim.deliveries.food || 0) - del1, 1, 1e-6)
