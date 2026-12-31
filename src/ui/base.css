@@ -264,8 +264,11 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #inspect .inspectrow strong{flex:1}
 #inspect .inspectrow button{min-width:44px;min-height:44px;padding:4px;font-size:18px}
 .siteIcons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:8px}
-.siteIcons button{display:grid;justify-items:center;gap:4px;padding:7px 0;font-size:22px}
+.siteIcons button{display:grid;justify-items:center;gap:3px;padding:7px 2px;font-size:22px}
 .siteIcons small{font:600 13px system-ui;color:#f4e5bf}
+.siteIcons em{font:600 11px system-ui;color:#a9bdb9;font-style:normal;line-height:1.2}
+.siteIcons button:disabled em{color:#829490}
+#forestHelp{margin:6px 0 0;font-size:12px;line-height:1.6;color:#b8ccc6}
 .siteIcons .stopped,#demolish{background:#693a30;border-color:#bd7555}
 #siteInfo:popover-open{margin:auto;width:min(260px,78vw);padding:16px;background:#19332d;color:#f3ead4;border:1px solid #947e4d;border-radius:12px;box-shadow:0 10px 32px #0008;line-height:1.6}
 #siteInfo::backdrop{background:transparent}

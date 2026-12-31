@@ -57,12 +57,12 @@
  </div>
  <div id="inspectMeta"></div><div id="residentText"></div>
  <div id="inspectProgress"><i id="inspectFill"></i></div>
- <button id="openRemoval" aria-label="拆除建筑">🗑</button>
+ <button id="openRemoval" aria-label="拆除建筑">🗑 拆除</button>
  <div class="siteIcons">
-  <button id="siteData"><span></span><small></small></button>
-  <button id="openStaff"><span>👥</span><small></small></button>
-  <button id="sitePriority"><span>⇈</span><small></small></button>
-  <button id="siteToggle"><span></span><small></small></button>
+  <button id="siteData"><span></span><small></small><em></em></button>
+  <button id="openStaff"><span>👥</span><small></small><em>在岗</em></button>
+  <button id="sitePriority"><span>⇈</span><small></small><em>优先级</em></button>
+  <button id="siteToggle"><span></span><small></small><em>生产开关</em></button>
  </div>
  <div id="siteInfo" popover="auto" aria-labelledby="siteHeading">
   <strong id="siteHeading"></strong><p id="inspectText"></p>
@@ -87,4 +87,68 @@
   <button id="mobileConfirm" disabled>确认</button>
  </div>
  <div class="panel"><div class="toolbar" id="buildbar"><button data-build="select" class="active">观察</button><button data-build="house">民居 · 25木</button><button data-build="plot">单格耕地 · 免费</button><button data-build="granary">粮仓 · 20木</button><button data-build="mill">水磨 · 20木8石</button><button data-build="lumber">护林小屋 · 15木</button><button data-build="woodcutter">劈柴场 · 15木</button><button data-build="gather">采集小屋 · 10木</button><button data-build="watch">哨塔 · 35木10石</button><button data-build="quarry">采石</button><button data-build="road">道路 · 2木</button><button id="rotate">↻ 旋转</button><button id="speed">▶ ×1</button><button id="reset">重置存档</button></div></div></div>
+<script>
+(function(){
+ var info={ua:navigator.userAgent,webgl2:false,reason:'',vendor:'',renderer:'',version:'',errors:[]};
+ window.__frostGLInfo=info;
+ function addError(m){if(m&&info.errors.length<6){var s=String(m).slice(0,240);if(info.errors.indexOf(s)<0)info.errors.push(s)}}
+ window.__frostRecordError=addError;
+ function fillGLInfo(gl){
+  info.webgl2=true;
+  try{var dbg=gl.getExtension('WEBGL_debug_renderer_info');
+   info.vendor=String((dbg?gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR))||'');
+   info.renderer=String((dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER))||'');
+   info.version=String(gl.getParameter(gl.VERSION)||'');
+  }catch(e){info.reason=(e&&e.message)||String(e)}
+ }
+ window.__frostFillGLInfo=fillGLInfo;
+ function detailText(){
+  return ['地址: '+location.href,'画面: '+innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1),
+   'WebGL2: '+(info.webgl2?'可用':'不可用'),info.reason?'探测原因: '+info.reason:'',
+   info.renderer?'渲染器: '+info.renderer:'',info.vendor?'厂商: '+info.vendor:'',
+   info.version?'版本: '+info.version:'',info.errors.length?'错误: '+info.errors.join(' | '):'',
+   'UA: '+info.ua].filter(Boolean).join('\n');
+ }
+ function report(status){
+  if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
+  try{var data={status:status,ready:!!window.__frostReady,ua:info.ua,w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1,
+   webgl2:info.webgl2,reason:info.reason,vendor:info.vendor,renderer:info.renderer,version:info.version,errors:info.errors};
+   var enc=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+   new Image().src='/__frost-report?d='+encodeURIComponent(enc);
+  }catch(_){}
+ }
+ window.__frostReport=report;
+ function fatal(title,detail){
+  if(window.__fatalShown)return;window.__fatalShown=true;
+  var box=document.getElementById('loading');if(!box)return;
+  box.classList.remove('hide');box.textContent='';
+  var wrap=document.createElement('div');
+  wrap.style.cssText='max-width:min(440px,90vw);margin:auto;text-align:left;background:var(--panel,#12292bfa);border:1px solid var(--line,#3a5351);border-radius:14px;padding:18px;color:var(--ink,#f7f2e5);font:14px/1.55 system-ui,sans-serif';
+  var h=document.createElement('strong');h.textContent=title;h.style.cssText='display:block;font-size:17px;margin-bottom:8px';wrap.appendChild(h);
+  var p=document.createElement('p');
+  p.textContent=info.webgl2
+   ?'3D 画面没有启动，但界面仍然能显示。页面脚本或渲染初始化失败，具体信息见下。若这是内置网页预览，请改用系统 Chrome / Edge 打开。'
+   :'3D 画面没有启动，但界面仍然能显示。当前内置网页预览没有 WebGL2，Three.js 无法创建渲染器。请用手机 Chrome / Edge 打开本页（或点「在浏览器打开」）。';
+  p.style.cssText='margin:0 0 10px';wrap.appendChild(p);
+  var pre=document.createElement('pre');pre.textContent=detail;
+  pre.style.cssText='white-space:pre-wrap;word-break:break-all;background:#1a3336;border:1px solid var(--line,#3a5351);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,monospace;max-height:38vh;overflow:auto;margin:0 0 10px';wrap.appendChild(pre);
+  var btn=document.createElement('button');btn.textContent='复制本页地址';
+  btn.style.cssText='min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--gold,#ffda90);color:#12292b;font-weight:600';
+  btn.onclick=function(){try{navigator.clipboard.writeText(location.href)}catch(_){}btn.textContent='已复制';};
+  wrap.appendChild(btn);box.appendChild(wrap);report('fatal');
+ }
+ window.__frostFatal=fatal;
+ window.__frostFatalFromError=function(){fatal('3D 渲染启动失败',detailText())};
+ addEventListener('error',function(e){var m=(e&&e.error&&e.error.message)||(e&&e.message)||'script error';
+  addError(m);if(!window.__frostReady&&!window.__fatalShown)fatal('启动失败',detailText());report('error');
+ });
+ addEventListener('unhandledrejection',function(e){var r=e&&e.reason;var m=(r&&r.message)||String(r||'');
+  addError(m);if(!window.__frostReady&&!window.__fatalShown)fatal('启动失败',detailText());report('rejection');
+ });
+ ['error','warn'].forEach(function(k){var orig=console[k];console[k]=function(){
+  try{addError(Array.prototype.join.call(arguments,' '))}catch(_){}
+  return orig.apply(console,arguments);
+ }});
+})();
+</script>
 <script type="module">/*__FROSTHOLD_MODULE__*/</script></body></html>
