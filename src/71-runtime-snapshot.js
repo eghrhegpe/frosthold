@@ -29,7 +29,7 @@ function runtimeSnapshot(){
   const build=t.build&&!t.build.removed?t.build:null;
   if(t.type==='grass'&&!t.road&&!build)continue;
   tiles.push({
-   x:t.x,z:t.z,wx:round(t.wx,3),wz:round(t.wz,3),type:t.type,road:!!t.road,
+   x:t.x,z:t.z,wx:round(t.wx,3),wz:round(t.wz,3),type:t.type,road:!!t.road,bridge:!!t.bridge,
    build:build?{type:build.type,variant:build.variant??null,progress:round(build.progress,3)}:null
   });
  }

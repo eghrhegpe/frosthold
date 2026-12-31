@@ -41,12 +41,12 @@ function toolHint(){
  if(mobileHUD.matches){
   if(mode==='select')return '单指平移 · 双指缩放 · 轻点建筑查看';
   if(mode==='plot')return '耕地 · 点第一角，再点另一角或拖动圆环。';
-  if(mode==='road')return '道路 · 点起点，再点终点或拖圆环，每格 2 木材。';
+  if(mode==='road')return '道路 · 点起点，再点终点或拖圆环，每格 2 木材（跨水架桥每格 6 木材）。';
   if(mode==='quarry')return '采石 · 点选岩石，确认后开凿。';
   return buildingDefs[mode].label+' · 点地图选址，拖预览调整，拖空地平移。';
  }
  if(mode==='plot')return '左键拖出矩形，绿格直接施工，金格先清石再耕种，跳过红格。Esc 取消。';
- if(mode==='road')return '左键拖出道路，松开铺设，每格 2 木材。Esc 取消。';
+ if(mode==='road')return '左键拖出道路，松开铺设，每格 2 木材（跨水架桥每格 6 木材）。Esc 取消。';
  if(mode==='quarry')return '点击岩石露头，开凿后运回 5 石料。';
  if(mode==='select')return '左键旋转视角，右键平移，点击建筑查看信息。';
  return '放置'+buildingDefs[mode].label+'：点击绿色预览位置确认。';

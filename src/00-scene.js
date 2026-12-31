@@ -27,7 +27,7 @@ function generateWorldTerrain(worldSeed,width,height){
   const plaza=Math.abs(wx)<4.5&&Math.abs(wz)<4.5;/* the central plaza is always clean grass: starter buildings, spawn points and the stockpile never share a tile with trees or boulders */
   const waterCorner=(x<3&&z<7)||(x>=width-4&&z>=height-7); // 22×22 时与原 x>17 && z>14 完全等价，大/小地图按角部缩放
   if(plaza)type='grass';else if(waterCorner)type='water';else if(r<.19&&Math.hypot(wx+5,wz-2)>4)type='forest';else if(r<.25)type='rock';
-  const y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,y};
+  const y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,bridge:false,y};
   cells.push(t);buckets.push(type==='water'?'water':type==='forest'?'forest':(type==='rock'||r>.5)?'grass':'grass2');
  }
  const trees=[];

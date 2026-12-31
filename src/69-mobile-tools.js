@@ -102,7 +102,7 @@ function buildItems(){
   if(!buildGroups.some(g=>g[3].includes(key)))groupKeys.push(key);
  }
  return groupKeys.map(key=>{
-  if(key==='road')return {key,label:'道路',cost:'每格 2 木材',description:'移速 +35%'};
+  if(key==='road')return {key,label:'道路',cost:'每格 2 木材 · 跨水架桥 6 木材',description:'移速 +35%，桥梁可跨水域'};
   if(key==='quarry')return {key,label:'开凿岩石',cost:'产出 5 石料',description:'在地图上选择岩石露头'};
   const [,label,cost,description]=rows.find(row=>row[0]===key);
   return {key,label,cost,description,portrait:true};
@@ -178,7 +178,7 @@ function quickItems(page){
  if(page==='land'){
   const count=test=>grid.filter(test).length;
   return [
-   {key:'road',icon:'🛤️',label:'道路',short:'道路',value:count(t=>t.road),detail:'每格 2 木材 · 移速 +35%',actions:'<button data-mode="road">铺路</button>'},
+   {key:'road',icon:'🛤️',label:'道路',short:'道路',value:count(t=>t.road),detail:'每格 2 木材 · 跨水架桥 6 木材 · 移速 +35%',actions:'<button data-mode="road">铺路</button>'},
    {key:'quarry',icon:'🪨',label:'岩石露头',short:'岩石',value:count(t=>t.type==='rock'),detail:'开凿 '+stoneSeconds()+' 秒 · 每块 5 石料 · 不再生',actions:'<button data-mode="quarry">采石</button>'},
    {key:'clearing',icon:'🌲',label:'森林地块',short:'森林',value:count(t=>t.type==='forest'),detail:'工地自动清障 · 每棵树 2 木材 · 每块岩石 5 石料'},
    {key:'tasks',icon:'⛏️',label:'开凿任务',short:'开凿',value:excavations.length,

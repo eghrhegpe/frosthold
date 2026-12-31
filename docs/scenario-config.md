@@ -69,6 +69,7 @@ node tests/core.mjs
 node tests/core.mjs --longrun --years=1,5,10
 node tests/core.mjs --lesson30
 python3 tests/world_manager.py
+python3 tests/audit.py frosthold-threejs.html s39
 python3 tests/first30_browser.py
 python3 tests/world_lifecycle.py
 python3 tests/starter_layout.py
@@ -83,11 +84,12 @@ node tests/economy-conservation.mjs
 node tests/material-conservation.mjs
 ```
 
-当前实测（P2 可变地图尺寸 + 占位清理，合并最新 origin/main 后，2026-12-31）：核心回归 **480/480 passed**（183,646 ms，booted 400 fresh sims），含 28×18 矩形世界、30×20 / 26×26 / 18×18 与非法尺寸闭锁；`--longrun --years=1,5,10` 全部 PASS 且 `diffs:0 / loadDiffs:0`（5.0s / 50.0s / 120.8s）；`--lesson30` PASS；`persistence-robustness` 14/14、`save-reliability` 15/15、`economy-conservation` 12/12、`material-conservation` 27/27、`game-api` 14/14、`persistence-building-id` 18/18、`t64-worker` 1/1；`world_manager.py`（含界面选择 28×18 新建与 22×22 切换/删除）、`hud_menu_routes.py`、`first30_browser.py`、`world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` PASS；`check_align` 31 ok / 0 bad；`budget` 3/3 硬门禁；10 个 `verify_*.mjs` 全过；`tests/audit.py` 合并最新 origin/main（含 Game API 收口与 S37）后全量隔离运行 **261/261 passed; 0 failed**（334.5s；并行重负载下曾出现 2 例偶发失败，单跑复现均 PASS）。挑战 golden 保持：seed 3 pop20/tools23/food80.02（won+challenge）、seed 11 pop19/tools23/food87.25（won，未达 20 人成就）、seed 19 pop20/tools23/food75.57（won+challenge）。
+当前实测（P3 桥梁，2026-12-31）：核心回归 **484/484 passed**（177,913 ms，booted 404 fresh sims），含 T65 桥梁报价/存读档/旧档边界/寻路与 P2 可变尺寸；`--longrun --years=1,5,10` 全部 PASS 且 `diffs:0 / loadDiffs:0`（4.8s / 48.7s / 120.2s）；`--lesson30` PASS；`persistence-robustness` 14/14、`save-reliability` 15/15、`economy-conservation` 12/12、`material-conservation` 27/27、`game-api` 17/17、`persistence-building-id` 18/18、`t64-worker` 1/1；`world_manager.py`（含界面选择 28×18 新建与 22×22 切换/删除）、`hud_menu_routes.py`、`s39_bridges.py` 4/4（原拟 S38，因主线占用改号 S39）、`first30_browser.py`、`world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py`、`ui_visual_quality.py`、`forester_browser.py` PASS；`check_align` 31 ok / 0 bad；`budget` 3/3 硬门禁；10 个 `verify_*.mjs` 全过；`tests/audit.py` 最终合并后隔离全量 **273/273 passed; 0 failed**（371.2s；并行重负载下曾出现 2 例偶发失败，单跑复现均 PASS）。挑战 golden 保持：seed 3 pop20/tools23/food80.02（won+challenge）、seed 11 pop19/tools23/food87.25（won，未达 20 人成就）、seed 19 pop20/tools23/food75.57（won+challenge）。
 
 ## 未解决风险 / 后续
 
 - 地图尺寸改为宽高可独立为 18~36 整数（默认 22×22 保持旧档/旧种子一致）；旧档既有空间重叠仍不强制清理，只做只读诊断。`?new=1` 缺档新建支持 `w/h/size`，非法尺寸闭锁且不创建世界，`consumeFreshBootQuery()` 清理新世界参数并保留 `seed`。
 - `scenarioRun={}`、`teachingReliefActive()`、`lessonProtected()` 占位已删除；旧档 `lesson` 字段仍由 `attachChallengeTask`/`cleanChallenge` 正常升级，若外部脚本引用这些只读占位名需同步移除。
+- 桥梁（P3）：道路工具跨水按水面 6 木材、陆地 2 木材自动架桥；桥格 `bridge=true` 可通行并写入存档 `bridges`；旧档没有 `bridges` 的穿水道路仍报 `road-on-water`，不静默升级。
 - 挑战 golden 与 `won/challenge` 判词已按统一基线重新生成；若后续重新设计任务目标或教学节奏，需再评估数值并用 `--update-challenge-golden` 重标定（需确认后再改）。
 - 后续若上游继续改住宅柴垛/面粉缓冲/审计 UI，需要重跑 `--longrun` 与 `tests/audit.py`，避免核心、长期与浏览器基线再次漂移。

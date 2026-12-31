@@ -85,7 +85,16 @@ function meshOffset(type,rot=0){const def=buildingDefs[type],w=rot%2?def.d:def.w
 const _boxGeoCache=new Map(),_coneGeoCache=new Map(),_edgesGeoCache=new Map(),_siteGeoCache=new Map();
 function boxGeo(w,h,d){const k=w+'|'+h+'|'+d;let g=_boxGeoCache.get(k);if(!g){g=new THREE.BoxGeometry(w,h,d);_boxGeoCache.set(k,g)}return g}
 function coneGeo(r,h){const k=r+'|'+h;let g=_coneGeoCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);g.rotateY(Math.PI/4);_coneGeoCache.set(k,g)}return g}
-function addRoadMesh(t){const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);t.roadMesh=m;return m}
+function addRoadMesh(t){
+ if(t.bridge){
+  // 桥梁（P3）：水面保持可行走，道路以木桥面+四角桩呈现；不复制水面地形实例，不修改 tile.type。
+  const g=new THREE.Group();g.userData={road:true,bridge:true};
+  const deck=new THREE.Mesh(boxGeo(.98,.08,.98),mats.road);deck.position.y=.09;deck.castShadow=true;deck.receiveShadow=true;g.add(deck);
+  for(const sx of [-1,1])for(const sz of [-1,1]){const post=new THREE.Mesh(boxGeo(.075,.24,.075),mats.wood);post.position.set(sx*.43,.16,sz*.43);post.castShadow=true;g.add(post)}
+  for(const s of [-1,1]){const beam=new THREE.Mesh(boxGeo(.98,.05,.07),mats.wood);beam.position.set(0,.02,s*.31);beam.castShadow=true;g.add(beam)}
+  g.position.set(t.wx,t.y,t.wz);world.add(g);t.roadMesh=g;return g;
+ }
+ const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);t.roadMesh=m;return m}
 const _plainConeCache=new Map();function plainConeGeo(r,h){const k='p'+r+'|'+h;let g=_plainConeCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);_plainConeCache.set(k,g)}return g}
 // 配色/共享材质与各建筑模型在 src/buildings/ 下（core/palette.js、core/materials.js、parts/*、<分类>/*.js）；
 // 这些模块随 buildings 子树在本文件之后、11-p2-hooks.js 之前加载，makeBuilding 运行时可见。
@@ -139,7 +148,7 @@ function diagnoseWorldSpatialConflicts(){
   }
  }
  for(const t of grid){
-  if(t.road&&t.type==='water')push('road-on-water',`道路穿过水域 (${t.wx},${t.wz})`,t,[]);
+  if(t.road&&t.type==='water'&&!t.bridge)push('road-on-water',`道路穿过水域 (${t.wx},${t.wz})`,t,[]);
  }
  worldSpatialDiagnostics={count:items.length,items:items.slice(0,20),truncated:items.length>20,checkedAt:Date.now()};
  return worldSpatialDiagnostics;
