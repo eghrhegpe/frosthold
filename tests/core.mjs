@@ -103,7 +103,7 @@ globalThis.__sim = {
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, resolveBuilding, genericBuildingModel,
   residentialHeatSpec, houseVariant, normalizeSavedBuilding,
-  regularForageUsed, regularForageLeft, regularForageTake, forageLeft, setImmigrationQuota, admissionPlan, scheduledAdmission, runScheduledAdmission, forageConsume,
+  regularForageUsed, regularForageLeft, regularForageTake, forageLeft, setImmigrationQuota, admissionPlan, scheduledAdmission, runScheduledAdmission, forageConsume, productionTargets, productionJobOpen, productionJobStopped,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
@@ -3413,7 +3413,7 @@ simCount+=8;
     && cfg.features.buildSequence === true && cfg.features.yearbook === true && cfg.policies.labor.fixedPosts === true
     && cfg.policies.forage.perTreeSeasonYield === 1.5 && cfg.policies.forage.perBuildingSeasonCap === null
     && cfg.policies.forage.firstSeasonAvailable === true && cfg.policies.forage.reserveOnAssign === false
-    && cfg.policies.forage.protectForageTrees === false && cfg.policies.labor.challengeDispatch === false,
+    && cfg.policies.forage.protectForageTrees === false && cfg.policies.production.toolTarget === 'cap' && cfg.policies.production.fuel.housingHeat === true,
     cfg);
   // 换季对所有场景统一：跨 90 s 边界当步换季、余量按新季节继续结算（旧自由经营因浮点累积会晚一拍）。
   sim.seasonTime = 90 - 0.01; sim.stepWorld(0.02);
@@ -3428,7 +3428,7 @@ simCount+=8;
     && cfg.features.buildSequence === false && cfg.features.yearbook === false && cfg.policies.labor.fixedPosts === false
     && cfg.policies.forage.perBuildingSeasonCap === 9 && cfg.policies.forage.firstSeasonAvailable === false
     && cfg.policies.forage.reserveOnAssign === true && cfg.policies.forage.protectForageTrees === true
-    && cfg.policies.labor.challengeDispatch === true && cfg.policies.labor.autoFarmHarvest === false
+    && cfg.policies.production.toolTarget === 'order' && cfg.policies.production.fuel.perPerson === 0.012 && cfg.policies.labor.autoFarmHarvest === false
     && cfg.starting.defaultAutoFarm === true && sim.resources.autoFarm === true, cfg);
   // 五年挑战的狼袭关闭走 SCENARIO.events.raids：计时不启动，普通狼袭永不触发。
   sim.raidTimer = 0.01; sim.fast(2);
@@ -3628,6 +3628,56 @@ simCount+=8;
     blockedSpring && v1Parts.length > 0 && v2take.length > 0 && reservedOnFirst === 0
     && totalReserved <= 9 + 1e-6 && near(got, 1.5, 1e-6) && deadDebit === 0 && near(liveDebit, 1.5, 1e-9),
     { blockedSpring, totalReserved, reservedOnFirst, got, deadDebit, liveDebit });
+}
+
+// ---- T31–T32 生产目标（Phase 4）：统一库存缺口驱动派工与退岗，场景只改目标口径 ----
+{
+  // T31：自由经营目标口径 = 工具补到岗位容量、木柴按住宅热负荷、矿石只备剩余工具所需。
+  const sim = boot(); simCount++;
+  const cap = sim.p2.tools.cap();
+  sim.resources.tools = 20; sim.resources.ore = 0;
+  const t0 = sim.productionTargets();
+  const expectDemand = Math.max(0, cap - 20);
+  const capOk = t0.tools.demand === expectDemand && t0.ore.target === expectDemand * 2;
+  const mine = { type: 'mine' };
+  const mineOpen = sim.productionJobOpen(mine);
+  sim.resources.ore = t0.ore.target;
+  const mineClosed = !sim.productionJobOpen(mine) && sim.productionJobStopped(mine);
+  sim.resources.tools = cap;
+  const smithClosed = !sim.productionJobOpen({ type: 'blacksmith' }) && sim.productionJobStopped({ type: 'blacksmith' });
+  const wc = { type: 'woodcutter', stopAt: 100 };
+  sim.resources.firewood = 0;
+  const wcOpen = sim.productionJobOpen(wc);
+  sim.resources.firewood = 100;
+  const wcStopped = sim.productionJobStopped(wc);
+  check('T31 自由经营生产目标：工具缺口=容量-库存、矿石=2×工具缺口，矿场/铁匠铺到目标即停，木柴尊重单栋手动停产线',
+    capOk && mineOpen && mineClosed && smithClosed && wcOpen && wcStopped,
+    { cap, demand: t0.tools.demand, oreTarget: t0.ore.target, mineOpen, mineClosed, smithClosed, wcOpen, wcStopped });
+}
+{
+  // T32：五年挑战目标口径 = 工具按玩家订单、木柴按人数预算+4 储备；同一 productionJobOpen/Stopped 驱动派工与退岗。
+  const sim = boot(null, true); simCount++;
+  sim.lesson.order = 6; sim.deliveries.tools = 0; sim.resources.ore = 10;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  const t0 = sim.productionTargets();
+  const orderOk = t0.tools.demand === 6 && t0.tools.orderDemand === 6 && t0.ore.target === 12
+    && t0.firewood.target === sim.lessonFuelTarget();
+  const mineOpen = sim.productionJobOpen({ type: 'mine' }) && sim.lessonJobOpen({ type: 'mine' });
+  sim.resources.ore = 12;
+  const mineClosed = !sim.productionJobOpen({ type: 'mine' }) && sim.productionJobStopped({ type: 'mine' });
+  sim.deliveries.tools = 6; sim.groundLots.push({ kind: 'tool', amount: 0 });
+  // 订单交齐（deliveries.tools=6）后工具缺口归零，铁匠铺/矿场都不再开岗
+  const done = sim.productionTargets();
+  const closedAfterOrder = done.tools.demand === 0 && done.ore.target === 0
+    && sim.productionJobStopped({ type: 'blacksmith' }) === true
+    && sim.productionJobOpen({ type: 'mine' }) === false;
+  // 已下明确订单且矿石/木材不足时，作业中的矿场/铁匠铺/木柴岗位退岗（与旧 lessonJobOpen 一致）
+  sim.deliveries.tools = 0; sim.resources.ore = 10;
+  const stoppedByInput = sim.productionJobStopped({ type: 'woodcutter', stopAt: 999 }) === true
+    || (() => { sim.resources.wood = 0; const r = sim.productionJobStopped({ type: 'woodcutter', stopAt: 999 }); sim.resources.wood = 100; return r; })();
+  check('T32 五年挑战生产目标：工具缺口=订单-已交-在途、矿石=2×缺口、木柴=人数预算目标，到目标/订单完成/订料不足时统一退岗',
+    orderOk && mineOpen && mineClosed && closedAfterOrder && stoppedByInput,
+    { orderOk, mineOpen, mineClosed, closedAfterOrder, stoppedByInput, t0, done });
 }
 
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------
