@@ -1,7 +1,5 @@
 // 经营引擎层：唯一一套人口接纳与公共林食机制。
 // 五年挑战任务只观察这些结果，不再拥有配额移民、林食上限、预留或工具订单等第二套规则。
-// scenarioRun 仅为旧存档/旧调用保留空对象，不参与任何模拟计算。
-const scenarioRun={};
 // 粮食预测链：作物成熟 → 收割/搬运入库原粮 → 磨坊加工 → 成品搬运入仓，只有当每一批预计
 // 产出真正变成可食用口粮后才进入口粮到账时间表；预留/计划期内的库存最低点必须不低于安全下限。
 const FOOD_FORECAST={minWindow:180,harvestHaul:18,millOutputHaul:6,fallbackWindow:360,buffer:30,reserveMin:1e-6};

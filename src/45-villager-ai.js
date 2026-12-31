@@ -1,6 +1,6 @@
 // Cache idle destinations until terrain or occupancy changes.
 let _freeHomeSpots=null,_freeHomeSpotsKey='';
-function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF)*SIZE+Math.floor(s.x+HALF)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
+function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF_H)*GRID_W+Math.floor(s.x+HALF_W)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
 function gatherForestOk(b){return forestTrees(b).length>0}
 // R8：劈柴/采集/伐木周期迁入 p2.jobs；仅实际产出返回 true（外层计磨损），不足/采尽/补种/树失则等待或退岗。
 function woodcutterWork(v,b){if(buildingOutputFull(b))return false;if(buildingConsumeInput(b,'wood',2)){dropGoods(v,b,'firewood',+(4*p2.yieldMult(v,b)).toFixed(2));return true}}
@@ -42,7 +42,7 @@ function forestTarget(id){
 }
 function forestLand(t){
  return t&&!t.road&&!t.build&&(t.type==='grass'||t.type==='forest')&&
-  (t.x!==Math.floor(depotCenter.x+HALF)||t.z!==Math.floor(depotCenter.z+HALF));
+  (t.x!==Math.floor(depotCenter.x+HALF_W)||t.z!==Math.floor(depotCenter.z+HALF_H));
 }
 function forestRange(b,id){
  const p=forestTarget(id);
@@ -209,7 +209,7 @@ function clearingTarget(o){
 }
 function hasSiteAccess(v,b){
  return b.obstacleIndex<b.obstacles.length||
-  grid[Math.floor(v.z+HALF)*SIZE+Math.floor(v.x+HALF)]?.build===b;
+  grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)]?.build===b;
 }
 function nextSiteTrip(v,b){
  const ap=b.obstacleIndex<b.obstacles.length?clearingApproach(b,v):siteApproach(b,v,hasSiteAccess(v,b));
@@ -267,7 +267,7 @@ function nearestJob(v,skip,region){return productionQueue(v,skip,region)[0]?.job
 // Yield to traffic before the worker reaches us. Stay in the current tile
 // so the next path segment remains valid even beside water or a building.
 function yieldToTraffic(v,dt){
- const cx=Math.floor(v.x+HALF)-HALF+.5,cz=Math.floor(v.z+HALF)-HALF+.5;
+ const cx=Math.floor(v.x+HALF_W)-HALF_W+.5,cz=Math.floor(v.z+HALF_H)-HALF_H+.5;
  let nearest=.85,sideX=0,sideZ=0;
  for(const w of villagers){
   if(w===v||w.state==='idle'||!w.path?.length||!['toSupply','toSite','toBuild','toWork','toRock','return'].includes(w.state))continue;
@@ -291,9 +291,9 @@ function yieldToTraffic(v,dt){
 // enter its own footprint, including the final trip back to the perimeter.
 function routeOpen(v){
  if(!v.path?.length)return false;
- const x=Math.floor(v.tx+HALF),z=Math.floor(v.tz+HALF);
+ const x=Math.floor(v.tx+HALF_W),z=Math.floor(v.tz+HALF_H);
  if(walkable(x,z))return true;
- const t=grid[z*SIZE+x];
+ const t=grid[z*GRID_W+x];
  return v.state==='toBuild'&&t?.build===v.job&&hasSiteAccess(v,v.job)&&t.type!=='rock'&&t.type!=='water';
 }
 function rerouteTrip(v){
@@ -351,7 +351,7 @@ function shiftStation(v){
  for(const dir of [1,-1]){
   if(Math.abs(along+dir)>=limit)continue;
   const x=v.x+(side?0:dir),z=v.z+(side?dir:0);
-  if(!walkable(Math.floor(x+HALF),Math.floor(z+HALF))||!freeStation(spots,x,z))continue;
+  if(!walkable(Math.floor(x+HALF_W),Math.floor(z+HALF_H))||!freeStation(spots,x,z))continue;
   const state=v.state==='building'?'toBuild':'toWork';
   return sendVillager(v,x,z,state,b,[{x,z,resumeWork:v.wait}]);
  }
@@ -368,8 +368,8 @@ function moveAlongPath(v,dt,speed){
   v.tx=next.x;v.tz=next.z;
   return false;
  }
- const gx=Math.floor(v.x+HALF),gz=Math.floor(v.z+HALF);
- const step=Math.min(d,speed*dt*(grid[gz*SIZE+gx]?.road?1.35:1));
+ const gx=Math.floor(v.x+HALF_W),gz=Math.floor(v.z+HALF_H);
+ const step=Math.min(d,speed*dt*(grid[gz*GRID_W+gx]?.road?1.35:1));
  const ux=dx/d,uz=dz/d;
  let turn=0;
  // Maintain forward progress and converge on the original waypoint.
@@ -439,7 +439,7 @@ function leaveStation(v){
 }
 function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 
-function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF),gz=Math.floor(q.t.wz+HALF),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=SIZE||z>=SIZE)continue;const t=grid[z*SIZE+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
+function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF_W),gz=Math.floor(q.t.wz+HALF_H),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;const t=grid[z*GRID_W+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
 function assignProduction(v,region=null,recall=false,tried=null){
  const jobs=productionQueue(v,tried,region);
  for(const {job,bed} of jobs){
@@ -537,8 +537,6 @@ const taskOffers={
 const reliefTasks=['food','mill','grain'];
 const workerTasks=['construction','mill','refill','urgent','production','supply','haul','heating'];
 const farmerTasks=['field','mill','refill','urgent','grain','supply','haul','construction','production','heating'];
-// 第二阶段统一基线后不存在挑战教学救济；保留占位供旧测试/投影只读引用。
-function teachingReliefActive(){return false}
 function chooseIdleTask(v,board){
  if(!board.sites)publishTasks(board);
  const tried=new Set();
@@ -582,7 +580,7 @@ function stepVillagers(dt){
    if(v.state==='idle'){
     // Keep idle trips interruptible so a new job can take priority every tick.
     v.wait=(v.wait||0)-dt;
-    if(v.wandering&&!walkable(Math.floor(v.tx+HALF),Math.floor(v.tz+HALF))){
+    if(v.wandering&&!walkable(Math.floor(v.tx+HALF_W),Math.floor(v.tz+HALF_H))){
      v.wandering=false;v.wait=0;
     }
     if(!v.wandering&&v.wait<=0){
@@ -717,7 +715,7 @@ function stepVillagers(dt){
     else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b))p2.afterCycle(v,b,b.type==='stonePit'?4:1)}
    }
   }
-  const tile=grid[Math.floor(v.z+HALF)*SIZE+Math.floor(v.x+HALF)];
+  const tile=grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)];
   const field=tile?.build;
   const floorY=isField(field)&&buildingLane(tile)?heightAt(field.x-.5,field.z-.5)+fieldSurface.top:heightAt(v.x,v.z);
   v.mesh.position.set(v.x,floorY,v.z);

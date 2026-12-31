@@ -23,16 +23,21 @@ function villagerName(i){return VILLAGER_SURNAMES[i%VILLAGER_SURNAMES.length]+VI
 const VILLAGER_STATE_LABELS={idle:'空闲',toRock:'前往开凿',workingRock:'开凿岩石',clearingSite:'清理工地',toPickup:'拾取物资',toSupply:'前往堆场取料',toSite:'向工地运料',toBuild:'前往施工',building:'施工中',toWork:'前往岗位',working:'工作中',return:'运输返程'};
 function pageButton(label,action,secondary=false){return `<button ${secondary?'':'class="primary"'} data-action="${action}">${label}</button>`}
 function worldEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let worldNewWidth=WORLD_DEFAULT_WIDTH,worldNewHeight=WORLD_DEFAULT_HEIGHT;
+const WORLD_SIZE_OPTIONS=[18,20,22,24,26,28,30,32,34,36];
+function worldSizeOptionsHtml(key,selected){
+ return WORLD_SIZE_OPTIONS.map(n=>`<option value="${n}"${n===selected?' selected':''}>${n}×${n}</option>`).join('');
+}
 function worldsOverviewHtml(){
  const data=typeof listWorlds==='function'?listWorlds():{worlds:[],activeId:null};
  const activeId=data.activeId||WORLD.id;
  const rows=(data.worlds||[]).map(w=>{
   const current=w.id===activeId||w.id===WORLD.id;
-  const meta=`种子 ${w.seed} · 第 ${w.year||1} 年 · 人口 ${w.population||0} · 建筑 ${w.buildings||0}${w.challenge?' · 五年挑战':''}${w.hasSave?'':' · 尚未保存'}`;
+  const meta=`${w.width||WORLD_DEFAULT_WIDTH}×${w.height||WORLD_DEFAULT_HEIGHT} · 种子 ${w.seed} · 第 ${w.year||1} 年 · 人口 ${w.population||0} · 建筑 ${w.buildings||0}${w.challenge?' · 五年挑战':''}${w.hasSave?'':' · 尚未保存'}`;
   const actions=current?'<span class="tag">当前</span>':`<button data-action="world:switch:${encodeURIComponent(w.id)}">切换</button><button data-action="world:delete:${encodeURIComponent(w.id)}">删除</button>`;
   return `<div class="listCard" data-world-id="${worldEsc(w.id)}"><div><b>${worldEsc(w.name||'未命名世界')}${current?' · 当前世界':''}</b><small>${meta}</small></div><div class="rowActions">${actions}</div></div>`;
  }).join('');
- return `<div class="pageSection" data-world-manager>世界管理 · ${(data.worlds||[]).length} 个世界</div>${rows||'<small>还没有世界。</small>'}<div class="pageActions"><button data-action="world:new">新建世界</button></div>`;
+ return `<div class="pageSection" data-world-manager>世界管理 · ${(data.worlds||[]).length} 个世界</div>${rows||'<small>还没有世界。</small>'}<div class="pageActions" data-world-new-form><label>宽 <select data-world-new-width aria-label="新世界宽度">${worldSizeOptionsHtml('width',worldNewWidth)}</select></label><label>高 <select data-world-new-height aria-label="新世界高度">${worldSizeOptionsHtml('height',worldNewHeight)}</select></label><button data-action="world:new">新建世界</button></div>`;
 }
 function goalState(){
  const pop=villagers.length,cap=popCap(),winterNeed=pop*90*.012,winterLeft=pop*Math.max(0,90-seasonTime)*.012;
@@ -219,13 +224,18 @@ $('toolMore').onclick=()=>{
  mobileToolDetails=!mobileToolDetails;
  renderPage();resetPageScroll();
 };
+$('pageContent').addEventListener('change',e=>{
+ const w=e.target.closest&&e.target.closest('[data-world-new-width]'),h=e.target.closest&&e.target.closest('[data-world-new-height]');
+ if(w)worldNewWidth=clamp(Number(w.value)||WORLD_DEFAULT_WIDTH,WORLD_MIN_SIZE,WORLD_MAX_SIZE);
+ if(h)worldNewHeight=clamp(Number(h.value)||WORLD_DEFAULT_HEIGHT,WORLD_MIN_SIZE,WORLD_MAX_SIZE);
+});
 $('pageContent').addEventListener('toggle',e=>{
  const fold=e.target.closest&&e.target.closest('details.overview-fold');
  if(fold&&fold.dataset.fold)overviewFoldState[fold.dataset.fold]=fold.open;
 },true);
 $('pageContent').addEventListener('click',e=>{const m=e.target.closest('[data-mode]'),a=e.target.closest('[data-action]'),v=e.target.closest('[data-inspect]'),w=e.target.closest('[data-villager]');if(m){setMode(m.dataset.mode);closePage();return}if(v){const b=buildings[Number(v.dataset.inspect)];if(b){if(mobileHUD.matches||v.hasAttribute('data-forestry')){closePage();setMode('select')}inspect(b);viewAt(b.x,b.z);message('已定位：'+buildingDefs[b.type].label)}return}if(w){const vv=villagers[Number(w.dataset.villager)];if(vv){if(mobileHUD.matches){closePage();setMode('select')}closeInspect();$('inspectManage').hidden=true;$('rotateInspect').disabled=true;$('inspectTitle').textContent=villagerName(Number(w.dataset.villager))+' · 居民'+(Number(w.dataset.villager)+1);$('residentText').textContent=villagerLine(vv);$('demolish').disabled=true;$('inspect').style.display='block';viewAt(vv.x,vv.z);message('已定位居民：'+villagerName(Number(w.dataset.villager)))}return}if(a){const act=a.dataset.action;
  if(act==='world:manage'){mobileToolDetails=true;renderPage();const c=$('pageContent'),el=c.querySelector('[data-world-manager]');if(el)c.scrollTop=Math.max(0,el.offsetTop-8);return}
- if(act==='world:new'){if(confirm('生成新种子并开始一张全新地形？'))newWorld();return}
+ if(act==='world:new'){if(confirm(`保存并归档当前世界，再生成新种子开始一张 ${worldNewWidth}×${worldNewHeight} 的全新地形？`))newWorld(undefined,worldNewWidth,worldNewHeight);return}
  if(act.startsWith('world:switch:')){const id=decodeURIComponent(act.slice('world:switch:'.length));if(!switchWorld(id))message('无法切换世界：目标世界不存在或存档不可用。');return}
  if(act.startsWith('world:delete:')){const id=decodeURIComponent(act.slice('world:delete:'.length));if(confirm('确定删除这个世界的存档？此操作不可恢复。')){if(deleteWorld(id)){message('世界已删除。');renderPage()}else message('当前世界不能删除，请先切换到其他世界。')}return}
  if(act.startsWith('cap:')){const [,key,step]=act.split(':');changeRoleCap(key,step);save();renderPage();return}

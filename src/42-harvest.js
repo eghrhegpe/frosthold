@@ -124,7 +124,7 @@ function finishLot(v){
  leaveLot(v);
 }
 function pickupRoute(v,l){
- const x=Math.floor(l.x+HALF),z=Math.floor(l.z+HALF);
+ const x=Math.floor(l.x+HALF_W),z=Math.floor(l.z+HALF_H);
  if(!walkable(x,z))return null;
  const path=findPath(v.x,v.z,l.x,l.z);
  if(!path.length)return null;
@@ -230,11 +230,11 @@ function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false,foo
 // the nearest free edge, including the recovery point of an in-flight lot.
 function clearDropFootprint(changed=false){
  for(const l of groundLots){
-  const x=Math.floor(l.x+HALF),z=Math.floor(l.z+HALF);
+  const x=Math.floor(l.x+HALF_W),z=Math.floor(l.z+HALF_H);
   if(walkable(x,z))continue;
   const spot=nearestWalkableCell(x,z);
   if(!spot)continue;
-  l.x=spot.x-HALF+.5;l.z=spot.z-HALF+.5;
+  l.x=spot.x-HALF_W+.5;l.z=spot.z-HALF_H+.5;
   if(l.worker?.state==='toPickup')l.worker.path=[];
   changed=true;
  }

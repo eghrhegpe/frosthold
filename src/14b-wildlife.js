@@ -36,7 +36,7 @@ function ensureWildlife(){
  const cells=[];
  for(const t of grid){
   if(cells.length>=12)break;
-  if((t.type==='forest'||t.type==='grass')&&!t.build&&Math.hypot(t.x-seed.x,t.z-seed.z)<=4.5)cells.push(t.z*SIZE+t.x);
+  if((t.type==='forest'||t.type==='grass')&&!t.build&&Math.hypot(t.x-seed.x,t.z-seed.z)<=4.5)cells.push(t.z*GRID_W+t.x);
  }
  if(cells.length>=4)createHerd('deer',cells,12);
  return herds;

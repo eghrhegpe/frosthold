@@ -35,6 +35,9 @@ let persistenceLoadBlocked=false;
 // 其他世界归档在 `frosthold-world-v1:<id>`；目录 `frosthold-worlds-v1` 记录世界列表与最近激活 id。
 // 这样旧存档/旧测试仍从统一槽恢复，同时多个世界可以独立保存、切换和继续经营。
 const WORLD_DEFAULT_SEED=719, WORLD_DEFAULT_WIDTH=22, WORLD_DEFAULT_HEIGHT=22;
+const WORLD_MIN_SIZE=18, WORLD_MAX_SIZE=36;
+function validWorldDimension(v){return Number.isInteger(v)&&v>=WORLD_MIN_SIZE&&v<=WORLD_MAX_SIZE}
+function validWorldDimensions(w,h){return validWorldDimension(w)&&validWorldDimension(h)}
 const WORLD_STORE_KEY='frosthold-worlds-v1';
 const WORLD_ARCHIVE_PREFIX='frosthold-world-v1:';
 function parseWorldSeed(raw){
@@ -51,8 +54,8 @@ function parseStoredWorld(raw){
  if(d.world!==undefined){
   if(!object(d.world))throw new Error('存档世界元数据无效');
   if(d.world.seed!==undefined&&(!Number.isInteger(d.world.seed)||d.world.seed<0||d.world.seed>0xffffffff))throw new Error('存档世界种子无效');
-  if((d.world.width!==undefined&&d.world.width!==WORLD_DEFAULT_WIDTH)||(d.world.height!==undefined&&d.world.height!==WORLD_DEFAULT_HEIGHT))
-   throw new Error('存档地图尺寸不受当前版本支持');
+  if((d.world.width!==undefined&&!validWorldDimension(d.world.width))||(d.world.height!==undefined&&!validWorldDimension(d.world.height)))
+   throw new Error(`存档地图尺寸不受当前版本支持（支持 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE}）`);
  }
  return d;
 }
@@ -68,7 +71,7 @@ function readWorldStore(){
  if(!parsed||typeof parsed!=='object')parsed={};
  const worlds=Array.isArray(parsed.worlds)?parsed.worlds
   .filter(w=>w&&typeof w.id==='string'&&w.id&&parseWorldSeed(w.seed)!==null)
-  .map(w=>({...w,seed:parseWorldSeed(w.seed),width:Number.isInteger(w.width)?w.width:WORLD_DEFAULT_WIDTH,height:Number.isInteger(w.height)?w.height:WORLD_DEFAULT_HEIGHT})):[];
+  .map(w=>({...w,seed:parseWorldSeed(w.seed),width:validWorldDimension(w.width)?w.width:WORLD_DEFAULT_WIDTH,height:validWorldDimension(w.height)?w.height:WORLD_DEFAULT_HEIGHT})):[];
  const activeId=typeof parsed.activeId==='string'&&worlds.some(w=>w.id===parsed.activeId)?parsed.activeId:null;
  return {version:1,activeId,worlds};
 }
@@ -106,8 +109,8 @@ function syncWorldSaveMeta(data){
   id,
   name:(typeof data.world.name==='string'&&data.world.name)?data.world.name:(prev?.name||nextWorldName(store)),
   seed:seed===null?(prev?.seed??WORLD_DEFAULT_SEED):seed,
-  width:Number.isInteger(data.world.width)?data.world.width:(prev?.width??WORLD_DEFAULT_WIDTH),
-  height:Number.isInteger(data.world.height)?data.world.height:(prev?.height??WORLD_DEFAULT_HEIGHT),
+  width:validWorldDimension(data.world.width)?data.world.width:(prev?.width??WORLD_DEFAULT_WIDTH),
+  height:validWorldDimension(data.world.height)?data.world.height:(prev?.height??WORLD_DEFAULT_HEIGHT),
   updatedAt:Number.isFinite(data.savedAt)?data.savedAt:Date.now(),
   savedAt:Number.isFinite(data.savedAt)?data.savedAt:null,
   hasSave:true,
@@ -152,6 +155,18 @@ const WORLD_BOOT=(()=>{
  const wm=search.match(/(?:^|[?&])world=([^&]+)(?:&|$)/);
  let queryWorldId=null;
  if(wm){try{queryWorldId=decodeURIComponent(wm[1])}catch(e){queryWorldId=wm[1]}}
+ let queryDims=null,queryDimError=null;
+ {
+  const sm=search.match(/(?:^|[?&])size=(\d+)(?:&|$)/);
+  const qw=search.match(/(?:^|[?&])w=(\d+)(?:&|$)/);
+  const qh=search.match(/(?:^|[?&])h=(\d+)(?:&|$)/);
+  if(sm||qw||qh){
+   const sw=sm?Number(sm[1]):WORLD_DEFAULT_WIDTH,sh=sm?Number(sm[1]):WORLD_DEFAULT_HEIGHT;
+   const width=qw?Number(qw[1]):sw,height=qh?Number(qh[1]):sh;
+   if(!validWorldDimensions(width,height))queryDimError=`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数（收到 ${width}×${height}）`;
+   else queryDims={width,height};
+  }
+ }
  let saved=null,fromLegacy=false,error=null;
  try{
   const raw=localStorage.getItem(saveSlot);
@@ -168,26 +183,32 @@ const WORLD_BOOT=(()=>{
  const savedSeed=savedWorld?parseWorldSeed(savedWorld.seed):null;
  const store=readWorldStore();
  let seed=WORLD_DEFAULT_SEED,width=WORLD_DEFAULT_WIDTH,height=WORLD_DEFAULT_HEIGHT,id=null,name=null;
+ if(!error&&!saved&&!fresh){
+  const activeRec=store.activeId?store.worlds.find(w=>w.id===store.activeId):null;
+  if(activeRec){seed=activeRec.seed;width=activeRec.width;height=activeRec.height;id=activeRec.id;name=activeRec.name;}
+ }
+ if(!error&&queryDimError&&(fresh||(!saved&&!id)))error=queryDimError;
  if(saved){
   if(savedSeed!==null)seed=savedSeed;
-  width=savedWorld&&Number.isInteger(savedWorld.width)?savedWorld.width:WORLD_DEFAULT_WIDTH;
-  height=savedWorld&&Number.isInteger(savedWorld.height)?savedWorld.height:WORLD_DEFAULT_HEIGHT;
+  width=savedWorld&&validWorldDimension(savedWorld.width)?savedWorld.width:WORLD_DEFAULT_WIDTH;
+  height=savedWorld&&validWorldDimension(savedWorld.height)?savedWorld.height:WORLD_DEFAULT_HEIGHT;
   id=savedWorld&&typeof savedWorld.id==='string'&&savedWorld.id?savedWorld.id:makeWorldInstanceId(seed);
   name=savedWorld&&typeof savedWorld.name==='string'&&savedWorld.name?savedWorld.name:null;
+ }else if(error){
+  if(querySeed!==null)seed=querySeed;
+  if(id===null)id=makeWorldInstanceId(seed);
  }else if(fresh){
   const rec=queryWorldId?store.worlds.find(w=>w.id===queryWorldId):null;
   if(rec){seed=rec.seed;width=rec.width;height=rec.height;id=rec.id;name=rec.name;}
-  else{seed=querySeed!==null?querySeed:WORLD_DEFAULT_SEED;id=makeWorldInstanceId(seed);}
- }else if(error){
-  if(querySeed!==null)seed=querySeed;
-  id=makeWorldInstanceId(seed);
- }else{
-  const activeRec=store.activeId?store.worlds.find(w=>w.id===store.activeId):null;
-  if(activeRec){seed=activeRec.seed;width=activeRec.width;height=activeRec.height;id=activeRec.id;name=activeRec.name;}
   else{
-   if(querySeed!==null)seed=querySeed;
+   seed=querySeed!==null?querySeed:WORLD_DEFAULT_SEED;
+   width=queryDims?queryDims.width:WORLD_DEFAULT_WIDTH;height=queryDims?queryDims.height:WORLD_DEFAULT_HEIGHT;
    id=makeWorldInstanceId(seed);
   }
+ }else if(id===null){
+  if(querySeed!==null)seed=querySeed;
+  width=queryDims?queryDims.width:WORLD_DEFAULT_WIDTH;height=queryDims?queryDims.height:WORLD_DEFAULT_HEIGHT;
+  id=makeWorldInstanceId(seed);
  }
  if(!error){
   name=ensureBootWorldRecord(store,saved,{id,seed,width,height,name});
@@ -203,7 +224,7 @@ function consumeFreshBootQuery(){
  freshBootConsumed=true;
  if(typeof history==='undefined'||!history.replaceState||typeof location==='undefined')return;
  try{
-  const kept=String(location.search||'').replace(/^\?/,'').split('&').filter(p=>p&&p!=='new'&&p!=='new=1'&&!p.startsWith('world='));
+  const kept=String(location.search||'').replace(/^\?/,'').split('&').filter(p=>p&&!/^(new|world|w|h|size)(=|$)/.test(p));
   const cleaned=kept.length?'?'+kept.join('&'):'';
   history.replaceState(null,'',(location.pathname||'')+cleaned+(location.hash||''));
  }catch(e){}

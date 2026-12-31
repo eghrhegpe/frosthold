@@ -9,7 +9,7 @@ function lessonMillRoute(x,z,rot=0){
  if(lastMillRoute?.key===key)return lastMillRoute.route;
  const ends=[];
  for(const t of cells)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
-  if(walkable(t.x+dx,t.z+dz)&&!cells.includes(grid[(t.z+dz)*SIZE+t.x+dx]))
+  if(walkable(t.x+dx,t.z+dz)&&!cells.includes(grid[(t.z+dz)*GRID_W+t.x+dx]))
    ends.push({x:t.wx+dx,z:t.wz+dz});
  }
  let route=null;

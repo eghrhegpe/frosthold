@@ -80,6 +80,7 @@ const HOOK = `
 globalThis.__sim = {
    forestRange,forestTask,forestTrees,forestryCandidates,forestOptions,productionQueue,hasRoom,pickupRoute,needsCarrier,setForestOption,clearingApproach,
   get legacyQuotas(){return typeof builderTarget!=='undefined'},
+  get GRID_W(){return GRID_W}, get GRID_H(){return GRID_H}, get HALF_W(){return HALF_W}, get HALF_H(){return HALF_H},
   addBuilder(){builderTarget++},
   countRoutes(){
    const frost=frostFields,find=findPath;
@@ -94,12 +95,12 @@ globalThis.__sim = {
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
 rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
-  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,
+  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
   attachChallengeTask,detachChallengeTask,lessonSpot,get challengeActive(){return first30},
   almanacAccept,
-  lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
+  lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
   set routeSeed(v){seed=v},
   // 模拟 RNG 状态就是世界存读档里的 rngState（内部 seed 变量）；此前接到测试沙箱 Math.random 的 randomSeed 上，导致存档 RNG 断言测不到真值。
@@ -110,7 +111,6 @@ rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRec
   get removedForest(){return removedForest}, stoneSeconds,pitStock,get clearedRock(){return clearedRock}, get excavations(){return excavations},
   get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v}, get seasonTime(){return seasonTime}, set seasonTime(v){seasonTime=v},
-  get scenarioRun(){return typeof scenarioRun!=='undefined'?scenarioRun:null},
   get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},
   get mode(){return mode},
   get selected(){return selected},
@@ -3963,7 +3963,7 @@ simCount+=8;
   const ft = target(free), ct = target(chal);
   check('T48a 生产目标同基线：工具只补到岗位容量，不读订单/任务字段',
     ft.demand === ct.demand && ft.target === ct.target && ft.orderDemand === 0 && ct.orderDemand === 0
-    && free.scenarioRun.toolOrder === undefined && free.lesson === null,
+    && !('toolOrder' in free) && free.lesson === null,
     { ft, ct });
   check('T48b 挑战任务不暴露旧订单/配额别名，任务对象不含 quota/order/protect/helpUntil',
     chal.lesson.quota === undefined && chal.lesson.order === undefined && chal.lesson.protect === undefined
@@ -3991,7 +3991,7 @@ simCount+=8;
     near(got, 1.5, 1e-9) && near(after - before, 1.5, 1e-9) && v.forage == null, { got, delta: after - before });
   free.save();
   const raw = JSON.parse(free.savedRaw);
-  check('T49c 存档只写世界/挑战二选一字段：无任务不带 challenge/lesson/scenarioRun 旧任务块',
+  check('T49c 存档只写世界/挑战二选一字段：无任务不带 challenge/lesson/scenarioRun 旧任务块（占位对象已删除）',
     !Object.prototype.hasOwnProperty.call(raw, 'challenge') && !Object.prototype.hasOwnProperty.call(raw, 'lesson')
     && !Object.prototype.hasOwnProperty.call(raw, 'scenarioRun'), Object.keys(raw));
 }
@@ -6027,12 +6027,14 @@ simCount+=8;
   const gridSig=w=>w.grid.map(t=>t.type).join('');
   const treeSig=w=>w.treePositions.map(p=>[p.x.toFixed(6),p.z.toFixed(6),p.s.toFixed(6),p.rot.toFixed(6)].join(',')).join(';');
   let rejected=false;
-  try{sim.createWorld({seed:719,width:20,height:22})}catch(e){rejected=/只支持 22/.test(String(e.message||e))}
-  check('T63.1 世界创建是确定性过程：同种子同参数重现同地图/同树位，不同种子产生不同有效地图，尺寸限制显式拒绝',
+  try{sim.createWorld({seed:719,width:12,height:22})}catch(e){rejected=/地图尺寸必须为 18~36/.test(String(e.message||e))}
+  const wide=sim.createWorld({seed:719,width:28,height:18});
+  check('T63.1 世界创建是确定性过程：同种子同参数重现同地图/同树位，不同种子产生不同有效地图，超出 18~36 的尺寸显式拒绝',
     gridSig(a)===gridSig(b)&&treeSig(a)===treeSig(b)&&a.rngState===b.rngState&&
     (gridSig(c)!==gridSig(a)||treeSig(c)!==treeSig(a))&&rejected&&
-    sim.world.seed===719&&sim.world.width===22&&sim.world.height===22,
-    {sameMap:gridSig(a)===gridSig(b),sameTrees:treeSig(a)===treeSig(b),diffSeed:(gridSig(c)!==gridSig(a)||treeSig(c)!==treeSig(a)),rejected,world:sim.world});
+    sim.world.seed===719&&sim.world.width===22&&sim.world.height===22&&
+    wide.width===28&&wide.height===18&&wide.grid.length===28*18&&wide.grid.every(t=>t.x>=0&&t.x<28&&t.z>=0&&t.z<18),
+    {sameMap:gridSig(a)===gridSig(b),sameTrees:treeSig(a)===treeSig(b),diffSeed:(gridSig(c)!==gridSig(a)||treeSig(c)!==treeSig(a)),rejected,world:sim.world,wide:{w:wide.width,h:wide.height,tiles:wide.grid.length}});
 }
 {
   const seed=24680;
@@ -6164,6 +6166,51 @@ simCount+=8;
  check('T63.8 旧存档空间冲突只读诊断：检测建筑压道路/建筑重叠/道路穿水域，不阻止读档、不重写坐标且新档无冲突',
   built&&d.count>=3&&kinds.includes('building-over-road')&&kinds.includes('building-over-building')&&kinds.includes('road-on-water')&&loaded.buildings.filter(b=>b.type==='house').length>=2&&clean.spatialDiagnostics.count===0,
   {built,count:d.count,kinds,items:d.items.slice(0,4),clean:clean.spatialDiagnostics.count});
+}
+{
+ const store=new Map();
+ const wide=boot(null,false,null,{search:'?new=1&seed=24681&w=28&h=18',store}); simCount++;
+ const w=wide.world;
+ const starterOk=wide.buildings.length>0&&wide.buildings.every(b=>wide.footprintCells(b.type,b.x,b.z,b.rot||0).every(Boolean));
+ const roadCount=wide.grid.filter(t=>t.road).length;
+ for(let i=0;i<600;i++)wide.stepWorld(.05);
+ wide.resources.wood=234;wide.save();
+ const raw=wide.savedRaw;
+ const reloaded=boot(null,false,null,{savedRaw:raw,store}); simCount++;
+ const loadedOk=reloaded.load();
+ const reloadedGrid=reloaded.grid.map(t=>t.type).join('');
+ const reloadedOk=reloaded.world.width===28&&reloaded.world.height===18&&reloaded.grid.length===28*18&&reloaded.GRID_W===28&&reloaded.GRID_H===18&&loadedOk&&reloaded.resources.wood===234&&reloadedGrid===wide.grid.map(t=>t.type).join('');
+ check('T63.9 可变地图尺寸：URL w/h 创建 28×18 矩形世界，格子宽高/坐标/初始布局正确，居民模拟正常运行，存档读档保持尺寸与地图',
+  wide.locationSearch==='?seed=24681'&&w.width===28&&w.height===18&&wide.grid.length===504&&wide.GRID_W===28&&wide.GRID_H===18&&wide.HALF_W===14&&wide.HALF_H===9&&
+  wide.grid.every(t=>t.x>=0&&t.x<28&&t.z>=0&&t.z<18&&t.wx>=-14&&t.wx<14&&t.wz>=-9&&t.wz<9)&&starterOk&&roadCount===24&&reloadedOk,
+  {search:wide.locationSearch,world:{w:w.width,h:w.height},tiles:wide.grid.length,starterOk,roadCount,loadedOk,reloadedOk});
+ {
+  const queryBefore=wide.locationSearch;
+  const badNew=wide.newWorld(123,12,22);
+  const badQuery=wide.locationSearch===queryBefore;
+  const created=wide.newWorld(777,30,20);
+  const newRec=wide.listWorlds().worlds.find(r=>r.seed===777);
+  const b=boot(null,false,null,{store}); simCount++;
+  const newOk=b.world.width===30&&b.world.height===20&&b.grid.length===600&&/w=30&h=20/.test(wide.locationSearch);
+  const switched=b.switchWorld(w.id);
+  const back=boot(null,false,null,{store}); simCount++;
+  const backOk=back.load()&&back.world.width===28&&back.world.height===18&&back.grid.length===504&&back.resources.wood===234;
+  check('T63.10 多世界不同尺寸共存：拒绝越界新尺寸且不导航；new=28×18→30×20 后切换回旧世界仍恢复原尺寸/地图/资源',
+   badNew===false&&badQuery&&created===777&&newRec&&newRec.width===30&&newRec.height===20&&newOk&&switched&&backOk,
+   {badNew,badQuery,created,newRec:newRec&&{w:newRec.width,h:newRec.height},newOk,switched,backOk});
+ }
+}
+{
+ const sqStore=new Map();
+ const sq=boot(null,false,null,{search:'?new=1&seed=24682&size=26',store:sqStore}); simCount++;
+ const sqOk=sq.world.width===26&&sq.world.height===26&&sq.grid.length===676&&sq.locationSearch==='?seed=24682';
+ const badStore=new Map();
+ const tiny=boot(null,false,null,{search:'?new=1&seed=24684&size=18',store:new Map()}); simCount++;
+ const tinyOk=tiny.world.width===18&&tiny.world.height===18&&tiny.grid.length===324&&tiny.buildings.length>0&&tiny.buildings.every(b=>tiny.footprintCells(b.type,b.x,b.z,b.rot||0).every(Boolean));
+ const bad=boot(null,false,null,{search:'?new=1&seed=24683&w=99&h=18',store:badStore}); simCount++;
+ check('T63.11 方形尺寸快捷参数 size 与非法尺寸闭锁：?size=26 创建 26×26；最小 18×18 仍能放下初始布局；w=99 读出显式尺寸错误且不创建世界、不留下存档',
+  sqOk&&tinyOk&&!!bad.worldBoot.error&&/地图尺寸必须为 18~36/.test(bad.worldBoot.error)&&bad.savedRaw===null&&bad.listWorlds().worlds.length===0,
+  {sq:sq.world,search:sq.locationSearch,sqOk,tinyOk,badError:bad.worldBoot.error,badWorlds:bad.listWorlds().worlds.length,badRaw:bad.savedRaw});
 }
 }
 
