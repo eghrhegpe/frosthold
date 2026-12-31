@@ -6,7 +6,7 @@ function lessonPeriod(){
 }
 let lessonPaused=first30,lessonRecap=false;
 const lesson=first30?{
- arrivals:0,order:0,protect:true,forestUsed:{},huts:{},forestForageState:null,
+ arrivals:0,order:0,protect:true,forestUsed:{},huts:{},forestForageKey:null,
  season:lessonPeriod(),annual:lessonPeriod(),years:[],lastSeason:null,
  millLog:{hand:{work:0,walk:0,haul:0,food:0},water:{work:0,walk:0,haul:0,food:0},build:0,first:null},
  waterDeliveries:[],bestWater:0,waterIdle:0,stable:false,helpUntil:0
@@ -59,18 +59,12 @@ function lessonRecordAdmission({quota,plan}){
  lesson.lastWelcome={year,...plan};
  if(quota)message('夏末入住 '+plan.count+' 人，安家用粮 '+plan.cost+'。'+plan.reason);
 }
-function lessonWelcome(){
- const quota=scenarioRun.quota,plan=admissionPlan(quota);
- admitVillagers(plan);scenarioRun.quota=0;
- lessonRecordAdmission({quota,plan});
- return plan;
-}
 function lessonRollover(lost){
  const yearEnd=seasonIndex===0;
  lessonAdd('lost',lost);
  lesson.lastSeason={...lesson.season,year:year-(yearEnd?1:0),index:(seasonIndex+3)%4};
  lesson.season=lessonPeriod();
- lesson.forestUsed={};lesson.huts={};lesson.forestForageState=null;
+ lesson.forestUsed={};lesson.huts={};lesson.forestForageKey=null;
  for(const v of villagers)v.forage=null;
  if(yearEnd){
   const a=lesson.annual,f=lessonFlow();

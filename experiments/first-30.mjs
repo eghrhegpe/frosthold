@@ -310,7 +310,7 @@ function contracts(boot){
   close(s.lessonSettlement().min,42.96);
   close(s.lessonSettlement().gap,16.2);
   s.seasonIndex=2;
-  s.lessonWelcome();
+  s.scheduledAdmission();
   close(s.resources.food,12.96);
   assert.equal(s.villagers.length,8);assert.equal(s.lesson.quota,0);
   assert.equal(s.lesson.annual.paid,30);

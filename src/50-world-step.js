@@ -14,8 +14,7 @@ function advanceSeason(){
   if(seasonIndex===0)year++;
   const lost=seasonIndex===3?frostFields():0;
   if(lesson)lessonRollover(lost);
-  const arrival=scheduledAdmission();
-  if(lesson&&arrival)lessonRecordAdmission(arrival);
+  scheduledAdmission();
   message(['春天来了，农田开始播种。','夏季到来，庄稼继续生长。','秋季到来，准备收割。',lost?`冬季降临，${lost} 畦未收作物遭霜冻损失。`:'冬季降临，食物消耗增加。'][seasonIndex]);
  }
 // ===== R10-E：按已入住住宅供暖（建筑自身基础热负荷 + 变体保温系数）=====
@@ -97,7 +96,15 @@ function stepWorld(dt){
  // back into population instead of being a decorative number.
  if(typeof p2.peopleEnabled==='function'&&p2.peopleEnabled()){
   p2.familyGrowthTick(dt);
- }else if(SCENARIO.policies.immigration.mode==='growth'&&villagers.length<popCap()&&resources.food>=20&&growthFoodSafe()&&p2.wellbeing.allowsGrowth()){popTimer-=dt;if(popTimer<=0){p2.food.consume(10,'growth');spawnVillager();villagers.at(-1).readyAt=gameTime+30;popTimer=20;message('新居民来到聚落定居，人口增加！')}}else if(popTimer<8)popTimer=8;
+ }else if(SCENARIO.policies.immigration.mode==='growth'&&villagers.length<popCap()&&resources.food>=20&&growthFoodSafe()&&p2.wellbeing.allowsGrowth()){
+  popTimer-=dt;
+  if(popTimer<=0){
+   // 自然增长只决定「何时尝试」，真正接纳仍走统一的 admissionPlan + admitVillagers。
+   const plan=admissionPlan(1);
+   if(plan.count>0){admitVillagers(plan);popTimer=20;message('新居民来到聚落定居，人口增加！')}
+   else if(popTimer<8)popTimer=8;
+  }
+ }else if(popTimer<8)popTimer=8;
  p2.wellbeing.declineStep(dt);
  if(SCENARIO.environment.events.raids)raidTimer-=dt;if(SCENARIO.environment.events.raids&&raidTimer<=0&&!raid){spawnRaid();raidTimer=190;message('警告：狼群自西侧逼近聚落！')}
  if(raid){watchTowersFire(dt);if(raid){const dx=0-raid.x,dz=0-raid.z,d=Math.hypot(dx,dz)||1;raid.x+=dx/d*dt*.35;raid.z+=dz/d*dt*.35;raid.mesh.position.set(raid.x,heightAt(raid.x,raid.z)+Math.abs(Math.sin(gameTime*9))*.04,raid.z);raid.mesh.rotation.y=Math.atan2(dx,dz);if(d<1.2){p2.food.consume(12,'raid');resources.lastBreachAt=gameTime;clearRaid();message('狼群冲破防线，抢走了 12 食物！')}}}

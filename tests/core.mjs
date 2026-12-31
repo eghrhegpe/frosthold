@@ -84,7 +84,7 @@ globalThis.__sim = {
   },
   rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
-  lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWelcome,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
+  lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
   set routeSeed(v){seed=v},
   get resources(){return resources}, set resources(v){resources=v},
@@ -102,7 +102,7 @@ globalThis.__sim = {
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, resolveBuilding, genericBuildingModel,
-  regularForageUsed, regularForageLeft, regularForageTake, forageLeft, setImmigrationQuota, admissionPlan, scheduledAdmission,
+  regularForageUsed, regularForageLeft, regularForageTake, forageLeft, setImmigrationQuota, admissionPlan, scheduledAdmission, runScheduledAdmission, forageConsume,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
@@ -3300,34 +3300,25 @@ simCount+=8;
 
 // ---- T22–T25 场景机制等价 / 计划式移民脱离 lesson / 公共林食账本 / 跨季存档 ----------------
 {
-  // T22：相同参数下，两场景走同一套林食与接纳机制（自由经营无单屋上限/首季可采，五年挑战有上限/首季禁采）。
+  // T22：由系统配置驱动的差异，在相同参数下完全等价 —— 把五年挑战的林食政策临时改成自由经营参数后，
+  // 两个场景走同一套 forageTicket/regularForageTake 得到逐次一致的额度；恢复各自默认参数则额度不同。
   const free = boot(); simCount++;
-  free.seasonIndex = 1; free.seasonTime = 0; // 避开首春禁采，保证两场景从同一可用季节比
   const chal = boot(null, true); simCount++;
-  chal.seasonIndex = 1; chal.seasonTime = 0;
-  const pick = (sim) => {
-    const t0 = sim.treePositions[0], b = { x: t0.x, z: t0.z, type: 'gather' };
-    sim.resources.food = 120; sim.resources.health = 85;
-    // 把两份账本重置为同一初始状态（树木/季节完全一致种子的前提下）
-    return { b, trees: sim.forestTrees(b).length, ticket: sim.forageTicket(b, null, Infinity).reduce((n, t) => n + t.amount, 0) };
-  };
-  const a = pick(free), c = pick(chal);
-  // 两场景默认林食参数不同：自由经营首个查询额度=整季每树1.5；五年挑战受单屋上限9约束
-  const freePerTree = 1.5, chalCap = 9;
-  const freeTotal = free.forageTicket(a.b, null, Infinity).reduce((n, t) => n + t.amount, 0);
-  const chalTotal = chal.forageTicket(c.b, null, Infinity).reduce((n, t) => n + t.amount, 0);
-  // 用同一份账本直接验证公式：两个场景都由 forageTicket 按 perTreeSeasonYield=1.5 逐树分配
-  const sim2 = boot(); simCount++;
-  sim2.seasonIndex = 1;
-  const t0 = sim2.treePositions[0], b2 = { x: t0.x, z: t0.z, type: 'gather' };
-  const treeCount = sim2.forestTrees(b2).length;
-  const take1 = sim2.regularForageTake(b2, 3);
-  const usedAfter = sim2.regularForageUsed();
-  const shared = sim2.forageTicket(b2, null, Infinity).reduce((n, t) => n + t.amount, 0);
-  check('T22 同参数林食账本等价：单次扣 3 粮、逐树不超 1.5、剩余额度=1.5×树数-已用（自由经营无单屋上限）',
-    near(take1, 3, 1e-6) && Object.values(usedAfter).every(v => v <= 1.5 + 1e-9)
-    && near(shared, 1.5 * treeCount - 3, 1e-5) && a.trees === c.trees && freeTotal > chalTotal && near(chalTotal, chalCap, 1e-6),
-    { take1, shared, treeCount, freeTotal, chalTotal, aT: a.trees, cT: c.trees });
+  const tFree = free.treePositions[0], tChal = chal.treePositions[0];
+  const bFree = { x: tFree.x, z: tFree.z, type: 'gather' }, bChal = { x: tChal.x, z: tChal.z, type: 'gather' };
+  const seqFree = () => { free.seasonIndex = 1; free.seasonTime = 0; free.resources.forestForage = null; return [3, 1.5, 2].map(n => free.regularForageTake(bFree, n)).concat([free.forageTicket(bFree, null, Infinity).reduce((n, t) => n + t.amount, 0)]); };
+  const seqChal = () => { chal.seasonIndex = 1; chal.seasonTime = 0; chal.lesson.forestUsed = {}; chal.lesson.huts = {}; chal.lesson.forestForageKey = null; return [3, 1.5, 2].map(n => chal.regularForageTake(bChal, n)).concat([chal.forageTicket(bChal, null, Infinity).reduce((n, t) => n + t.amount, 0)]); };
+  const defaultChal = seqChal();
+  const pf = chal.SCENARIO.policies.forage;
+  const savedPolicy = { ...pf };
+  Object.assign(pf, { perBuildingSeasonCap: null, firstSeasonAvailable: true, reserveOnAssign: false, protectForageTrees: false });
+  const freeRun = seqFree(), chalRun = seqChal();
+  Object.assign(pf, savedPolicy);
+  const sameParamsEqual = freeRun.length === chalRun.length && freeRun.every((v, i) => near(v, chalRun[i], 1e-9));
+  const defaultsDiffer = defaultChal[3] < freeRun[3] - 1e-6;
+  check('T22 相同参数等价：挑战林食参数改成自由经营参数后，两场景逐次采集额度完全一致；默认参数（单屋上限9）确实不同',
+    sameParamsEqual && defaultsDiffer && freeRun[0] === 3 && chalRun[0] === 3 && free.forestTrees(bFree).length === chal.forestTrees(bChal).length,
+    { freeRun, chalRun, defaultChal, sameParamsEqual, defaultsDiffer });
 }
 {
   // T23：计划式移民脱离 lesson —— 自由经营（lesson 为 null）切到 scheduled 后，换季仍按配额接人。
@@ -3389,6 +3380,117 @@ simCount+=8;
   check('T25 跨季节存档：季末前读档保留本季已用额度，继续模拟只换季一次并清零额度，换季后读档不重复换季',
     restoredUsed > 0 && seasonAfter === 2 && newKeyFresh && stillSeason,
     { restoredUsed, seasonAfter, newKeyFresh, stillSeason });
+}
+
+{
+  // T26：五年挑战的移民配额进入存档：设定 → 保存/读取 → 夏末接人；接完再保存/读取不重复接人。
+  const sim = boot(null, true); simCount++;
+  sim.buildings.push({ type: 'house', x: 3, z: 4, rot: 0, progress: 1 }, { type: 'house', x: 3, z: 0, rot: 0, progress: 1 });
+  sim.resources.food = 300; sim.resources.health = 85;
+  const pop0 = sim.villagers.length;
+  const setOk = sim.setImmigrationQuota(2);
+  sim.save();
+  const raw = JSON.parse(sim.savedRaw);
+  const savedQuota = raw.scenarioRun?.immigration?.quota;
+  const savedYear = raw.scenarioRun?.immigration?.quotaYear;
+  // 模拟“关闭页面重开”：清空内存配额后读档恢复
+  sim.setImmigrationQuota(0);
+  sim.savedRaw = JSON.stringify(raw); sim.load();
+  const restoredQuota = sim.lesson.quota, restoredYear = sim.lesson.quotaYear;
+  sim.seasonIndex = 1; sim.seasonTime = 90 - 0.001; sim.stepWorld(0.002);
+  const pop1 = sim.villagers.length;
+  const quotaAfter = sim.lesson.quota;
+  sim.save(); sim.load();
+  sim.seasonIndex = 1; sim.seasonTime = 90 - 0.001; sim.stepWorld(0.002);
+  const pop2 = sim.villagers.length;
+  check('T26 五年挑战移民配额入档：保存/重载后配额仍在并在夏末接 2 人；接完清空，再次读档重过夏末不重复接人',
+    setOk && savedQuota === 2 && savedYear === 1 && restoredQuota === 2 && restoredYear === 1
+    && pop1 === pop0 + 2 && quotaAfter === 0 && pop2 === pop1 && sim.lesson.quota === 0,
+    { savedQuota, savedYear, restoredQuota, restoredYear, pop0, pop1, pop2, quotaAfter });
+}
+{
+  // T27：五年挑战林食账本读取后引擎与 UI 仍是同一份字段（不出现引用分离），本季额度不丢、换季清零。
+  const sim = boot(null, true); simCount++;
+  sim.seasonIndex = 1; sim.seasonTime = 0;
+  const t0 = sim.treePositions[0], b = { x: t0.x, z: t0.z, type: 'gather' };
+  const taken = sim.regularForageTake(b, 1.5);
+  const leftBefore = sim.forageTicket(b, null, Infinity).reduce((n, t) => n + t.amount, 0);
+  sim.save(); sim.load();
+  const engineUsed = sim.regularForageUsed();
+  const sameUsed = engineUsed === sim.lesson.forestUsed;
+  const sumUsed = Object.values(sim.lesson.forestUsed).reduce((n, v) => n + v, 0);
+  const leftAfter = sim.forageTicket(b, null, Infinity).reduce((n, t) => n + t.amount, 0);
+  const another = sim.regularForageTake(b, 1.5);
+  const afterWrite = Object.values(sim.lesson.forestUsed).reduce((n, v) => n + v, 0);
+  check('T27 五年挑战林食账本读档后引擎与 UI 字段同一引用：已采额度保留、剩余一致、继续采写回同一份 lesson.forestUsed',
+    near(taken, 1.5, 1e-9) && sameUsed && near(sumUsed, 1.5, 1e-9) && near(leftBefore, leftAfter, 1e-9)
+    && near(another, 1.5, 1e-9) && near(afterWrite, 3, 1e-9),
+    { taken, sameUsed, sumUsed, leftBefore, leftAfter, another, afterWrite });
+}
+{
+  // T28：相同参数下，两场景的狩猎扣额（forageConsume）与准入计划（admissionPlan）完全一致。
+  const free = boot(); simCount++;
+  const chal = boot(null, true); simCount++;
+  const pf = chal.SCENARIO.policies.forage;
+  Object.assign(pf, { perBuildingSeasonCap: null, firstSeasonAvailable: true, reserveOnAssign: false, protectForageTrees: false });
+  for (const sim of [free, chal]) { sim.seasonIndex = 1; sim.seasonTime = 0; sim.resources.food = 200; sim.resources.health = 85; }
+  const tF = free.treePositions[0], tC = chal.treePositions[0];
+  const vF = free.villagers[0], vC = chal.villagers[0];
+  const aF = free.forageConsume(vF, { x: tF.x, z: tF.z, type: 'hunter' }, 2.5);
+  const aC = chal.forageConsume(vC, { x: tC.x, z: tC.z, type: 'hunter' }, 2.5);
+  const planF = free.admissionPlan(2), planC = chal.admissionPlan(2);
+  chal.buildings.push({ type: 'house', progress: 1 }, { type: 'house', progress: 1 });
+  free.buildings.push({ type: 'house', progress: 1 }, { type: 'house', progress: 1 });
+  const planF2 = free.admissionPlan(2), planC2 = chal.admissionPlan(2);
+  check('T28 相同参数下两场景 forageConsume 与 admissionPlan 结果一致（同一机制，不同政策）',
+    near(aF, 2.5, 1e-9) && near(aC, aF, 1e-9) && JSON.stringify(planF) === JSON.stringify(planC)
+    && planF2.count === 2 && planC2.count === 2 && planF2.cost === planC2.cost && near(planF2.food, planC2.food, 1e-9),
+    { aF, aC, planF, planC, planF2, planC2 });
+}
+{
+  // T29：自然增长与计划接纳共用 admitVillagers：扣粮、人口 +1、readyAt=gameTime+30 一致。
+  const free = boot(); simCount++;
+  free.buildings.push({ type: 'house', progress: 1 });
+  free.resources.food = 500; free.resources.health = 85; free.popTimer = 0;
+  const pop0 = free.villagers.length, food0 = free.resources.food, t0 = free.gameTime;
+  free.stepWorld(0.05);
+  const g = { pop: free.villagers.length - pop0, food: food0 - free.resources.food, ready: free.villagers.at(-1).readyAt - free.gameTime };
+  const chal = boot(null, true); simCount++;
+  chal.buildings.push({ type: 'house', progress: 1 });
+  chal.resources.food = 500; chal.resources.health = 85; chal.seasonIndex = 2;
+  const cpop0 = chal.villagers.length, cfood0 = chal.resources.food;
+  chal.setImmigrationQuota(1);
+  const r = chal.runScheduledAdmission();
+  const c = { pop: chal.villagers.length - cpop0, food: cfood0 - chal.resources.food, ready: chal.villagers.at(-1).readyAt - chal.gameTime };
+  // 自由经营 stepWorld 同一 tick 还有日常口粮消耗（极少量），两者都按每人 10 扣安家粮、readyAt = gameTime + 30
+  check('T29 growth 与 scheduled 共用 admitVillagers：各接 1 人/扣 10 粮（growth 另含同 tick 日常消耗）/就绪时间同为 +30 s',
+    g.pop === 1 && c.pop === 1 && r.plan.count === 1 && near(c.food, 10, 1e-9) && g.food > 10 && g.food < 10.05
+    && near(c.ready, 30, 1e-9) && g.ready > 29.9 && g.ready <= 30 && near(free.villagers.at(-1).readyAt, t0 + 0.05 + 30, 1e-9),
+    { g, c, r });
+}
+{
+  // T30：公共林食账本的边界：多村民派工预留不重复占用同一棵树；被伐除树上的票据不产生资源；首春禁采仅五年挑战生效。
+  const sim = boot(null, true); simCount++; // 五年挑战：reserveOnAssign=true, 单屋上限9, 首春禁采
+  const t0 = sim.treePositions[0], b = { x: t0.x, z: t0.z, type: 'gather' };
+  const blockedSpring = sim.forageTicket(b, sim.villagers[0], 3).length === 0;
+  sim.seasonIndex = 1; sim.seasonTime = 0;
+  const v1 = sim.villagers[0], v2 = sim.villagers[1];
+  v1.forage = sim.forageTicket(b, v1, 3);
+  const v1Parts = v1.forage.slice();
+  const v2take = sim.forageTicket(b, v2, 9);
+  const firstTree = v1Parts[0].i, secondTree = v1Parts[1].i;
+  const reservedOnFirst = v2take.filter(p => p.i === firstTree).reduce((n, p) => n + p.amount, 0);
+  const totalReserved = [...v1Parts, ...v2take].reduce((n, p) => n + p.amount, 0);
+  // 把 v1 票据里的第一棵树砍掉，再到岗结算：只剩第二棵的额度，被砍树不扣账本
+  sim.removedForest.add(firstTree);
+  const got = sim.forageConsume(v1, b, 3);
+  const used = sim.regularForageUsed();
+  const deadDebit = used[firstTree] || 0;
+  const liveDebit = used[secondTree] || 0;
+  check('T30 公共林食边界：首春禁采；双人派工预留合计不超额且同一棵树不重复占额；树被伐除后票据只结算存活树',
+    blockedSpring && v1Parts.length > 0 && v2take.length > 0 && reservedOnFirst === 0
+    && totalReserved <= 9 + 1e-6 && near(got, 1.5, 1e-6) && deadDebit === 0 && near(liveDebit, 1.5, 1e-9),
+    { blockedSpring, totalReserved, reservedOnFirst, got, deadDebit, liveDebit });
 }
 
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------

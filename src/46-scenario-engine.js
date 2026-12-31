@@ -26,25 +26,34 @@ function setImmigrationQuota(count){
  scenarioRun.quota=count;scenarioRun.quotaYear=year+(seasonIndex>=2?1:0);
  return true;
 }
+// 执行一次计划式接纳（不检查季节）。由 scheduledAdmission 或测试/事件调用；只改人口与粮食，
+// 教学场景的统计由 lessonRecordAdmission 记录（教学习账本不持有第二套接人逻辑）。
+function runScheduledAdmission(){
+ const quota=scenarioRun.quota,plan=admissionPlan(quota);
+ admitVillagers(plan);scenarioRun.quota=0;
+ const result={quota,plan};
+ if(typeof lesson!=='undefined'&&lesson)lessonRecordAdmission(result);
+ return result;
+}
 // 换季时由 advanceSeason 调用（与 lesson 是否存在无关）。
 function scheduledAdmission(){
  const pol=SCENARIO.policies.immigration;
  if(pol.mode!=='scheduled'||seasonIndex!==(pol.arrivalSeason??2))return null;
- const quota=scenarioRun.quota,plan=admissionPlan(quota);
- admitVillagers(plan);scenarioRun.quota=0;
- return {quota,plan};
+ return runScheduledAdmission();
 }
 
 // ===== 公共林食账本 =====
 function foragePolicy(){return SCENARIO.policies.forage}
-// 五年挑战沿用 lesson.forestUsed/huts（教学习账本与测试直接读写它们），其余场景持久化在
-// resources.forestForage 上（按 year*4+seasonIndex 分季，读档后保留本季已采额度）。
+// 五年挑战沿用 lesson.forestUsed/huts（教学习账本与测试直接读写它们），按季 key 判断是否过期；
+// 不持有独立账本对象，存档读回后引擎与 UI 读写的始终是 lesson 上的同一份字段。
+// 其余场景持久化在 resources.forestForage 上（按 year*4+seasonIndex 分季，读档后保留本季已采额度）。
 function forageSeasonState(){
  const key=year*4+seasonIndex;
  if(typeof lesson!=='undefined'&&lesson){
-  if(!lesson.forestForageState||lesson.forestForageState.key!==key)
-   lesson.forestForageState={key,used:lesson.forestUsed,huts:lesson.huts};
-  return lesson.forestForageState;
+  if(lesson.forestForageKey!==key){
+   lesson.forestForageKey=key;lesson.forestUsed={};lesson.huts={};
+  }
+  return {key,used:lesson.forestUsed,huts:lesson.huts};
  }
  let st=resources.forestForage;
  if(!st||typeof st!=='object'||st.key!==key||!st.used||typeof st.used!=='object')
