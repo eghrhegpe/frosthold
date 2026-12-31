@@ -45,8 +45,23 @@ function flourCommitted(){return flourPipeline()+millGrainPipeline();}
 function activeBakeryExists(){
  return buildings.some(b=>b&&!b.removed&&b.type==='bakery'&&b.progress>=1&&b.active!==false);
 }
+// 方案 A（缺粮应急加工）：面粉目标不再只看“有没有面包房”，而是看面包房是否真的还缺面粉：
+// 即食谷物（原粮+面包+待运面包）加上已承诺面粉/机内原粮全部烤成面包后的投影，若仍低于
+// bakeryTarget()，才按缺口补磨；已达目标时返回当前 committed（不再新磨，但已进机/在途的原粮可走完）。
+// 每批 2 面粉→3 面包会把已从即食口粮扣走的原粮净增 1 单位，因此缺口 d 需要 ceil(d) 批面粉；
+// 目标封顶 GRAIN_PROCESS.flourBuffer（12），并随 committed 一起推进，避免“越磨越缺”的追赶循环。
 function flourBufferTarget(){
- return activeBakeryExists()?GRAIN_PROCESS.flourBuffer:0;
+ if(!activeBakeryExists())return 0;
+ const committed=flourCommitted();
+ const ready=readyGrainFood()+bakeryPendingBread();
+ const flourPerBatch=P2_BAKERY_FLOUR_COST,breadPerBatch=P2_BAKERY_BREAD_PER_CYCLE;
+ const yieldPerFlour=breadPerBatch/flourPerBatch;
+ const projected=ready+committed*yieldPerFlour;
+ const deficit=bakeryTarget()-projected;
+ if(deficit<=1e-7)return committed;
+ const batches=Math.ceil(deficit/(yieldPerFlour-1)/flourPerBatch-1e-9);
+ const flourNeeded=Math.max(flourPerBatch,batches*flourPerBatch);
+ return Math.min(GRAIN_PROCESS.flourBuffer,committed+flourNeeded);
 }
 // 议事厅是公共加工设施。buildingDefs.hall.jobs=1 只是常设厅务岗的默认编制
 // （议事厅未接入生产管理页，也不是并行手磨的人数上限）。手磨是空闲居民可随时

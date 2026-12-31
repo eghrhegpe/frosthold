@@ -1136,8 +1136,11 @@ const sim0 = boot(); simCount++;
  check('Watermill uses construction materials',placed&&mill.progress===1&&mill.materialsDelivered===20);
  mill.staffLimit=1;
  enableActiveBakery(sim);
+ // 方案 A：只有面包房实际缺面粉才磨。把即食原粮压到 30（目标 48 下方），再加 12 原粮后缺口足够触发上限 12 面粉。
+ sim.resources.foodTypes={grain:30,vegetable:0,protein:0,fruit:0,bread:0};
+ sim.resources.flour=0;
  const grain0=sim.resources.foodTypes.grain;
- sim.resources.foodTypes.grain=grain0+12; // 新增可磨原粮（面粉缓冲 12，预计只磨 12）
+ sim.resources.foodTypes.grain=grain0+12; // 30+12=42<48，目标缓冲封顶 12，预计只磨 12
  const beforeFlour=sim.deliveries.flour||0;
  let sawTransport=false,sawBuffer=false;
  for(let i=0;i<1800&&sim.deliveries.flour-beforeFlour<12-1e-9;i++){
@@ -4644,6 +4647,8 @@ simCount+=8;
 {
   // T38：可食原粮+磨坊机内压到只剩 millOutputHeadroom 后，磨坊加工产出的面粉（不可食中间品）仍有空间预留并入库。
   const sim = boot(); simCount++;
+  // 方案 A：高库存只有在面包房目标也随人口抬高时才真缺面粉；45 人目标=min(foodCap,45×6)=270。
+  for (let i = 0; i < 40; i++) sim.spawnVillager();
   enableActiveBakery(sim);
   sim.groundLots.splice(0, sim.groundLots.length);
   sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 0, fruit: 0, bread: 0 };
@@ -5173,7 +5178,8 @@ simCount+=8;
   const placedGranary = !!gspot && sim.placeBuilding('granary', gspot[0], gspot[1], 0, true);
   const granary = sim.buildings.find(b => b.type === 'granary');
   if (granary) { granary.progress = 1; granary.active = true; granary.foodStock = 50; granary.flourStock = 0; }
-  sim.resources.foodTypes = { grain: 50, vegetable: 0, protein: 0, fruit: 0, bread: 0 };
+  // 总仓容仍 50，但即食谷物里只有 40 原粮（低于面包房目标 48），方案 A 下才会真的需要磨面粉。
+  sim.resources.foodTypes = { grain: 40, vegetable: 10, protein: 0, fruit: 0, bread: 0 };
   sim.resources.flour = 0;
   const v = sim.villagers[0]; sim.releaseVillager(v);
   const before = captureAccountProjection(sim);
@@ -5267,7 +5273,8 @@ simCount+=8;
   sim.buildings.push(hall);
   sim.buildings.push({ type: 'bakery', progress: 1, active: true, removed: false, x: 1, z: 1, staffLimit: 0, inputs: {} });
   sim.groundLots.splice(0, sim.groundLots.length);
-  sim.resources.foodTypes = { grain: 269, vegetable: 0, protein: 0, fruit: 0, bread: 0 };
+  // 总口粮仍 269 占满仓容，但只有 40 原粮（低于面包房目标 48），方案 A 下才允许磨粉。
+  sim.resources.foodTypes = { grain: 40, vegetable: 229, protein: 0, fruit: 0, bread: 0 };
   sim.resources.flour = 0;
   const v1 = sim.villagers[0], v2 = sim.villagers[1], v3 = sim.villagers[2];
   [v1, v2, v3].forEach(v => sim.releaseVillager(v));
@@ -5302,7 +5309,7 @@ simCount+=8;
     && near(foodAfterFirst, 269, 1e-6)
     && near((sim.deliveries.flour || 0) - del1, 1, 1e-6)
     && near(pEnd.resources.flour, 2, 1e-6) && pEnd.groundLots.length === 0
-    && near(pEnd.foodTypes.grain, 266, 1e-6) && near(pEnd.resources.food, 268, 1e-6)
+    && near(pEnd.foodTypes.grain, 38, 1e-6) && near(pEnd.resources.food, 268, 1e-6)
     && near(pEnd.resources.food + pEnd.resources.flour + 1 - 2, p0.resources.food, 1e-6),
     { groundOk, firstGain, firstDel, remaining, foodAfterFirst, secondDel: (sim.deliveries.flour || 0) - del1,
       flourEnd: pEnd.resources.flour, foodEnd: pEnd.resources.food, grainEnd: pEnd.foodTypes.grain, groundEnd: pEnd.groundLots });
@@ -6664,7 +6671,7 @@ simCount+=8;
 }
 
 {
-  // T62.10 无面包房不磨面粉：面粉缓冲目标视为 0，磨坊/手磨不开工；有启用面包房后恢复。
+  // T62.10 无启用面包房不磨面粉；启用面包房但即食目标已达成也不磨；目标不足时恢复自适应面粉目标。
   const sim=boot(); simCount++;
   for(const b of sim.buildings)b.active=false;
   sim.groundLots.splice(0, sim.groundLots.length);
@@ -6676,12 +6683,44 @@ simCount+=8;
     && sim.jobLimit(mill)===0 && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired===0;
   const v=sim.villagers[0];
   const noSupply=sim.offerMillSupply(v,[mill])===false;
+  mill.millGrain=0; // 机内已无在制原粮，才能单独观察“目标已达成 → 面粉目标为 0”
   const marker={type:'bakery',x:1,z:1,progress:1,active:true,removed:false,inputs:{}};
   sim.buildings.push(marker);
+  // 启用面包房但即食谷物 60≥目标48：不应继续磨粉。
+  const met=sim.activeBakeryExists()===true && sim.flourBufferTarget()===0
+    && sim.jobLimit(mill)===0 && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired===0;
+  // 低于目标：42→目标48，缺口 6 需要 12 面粉，达到缓冲上限 12。
+  sim.resources.foodTypes={grain:42,vegetable:0,protein:0,fruit:0,bread:0};
   const withBakery=sim.activeBakeryExists()===true && sim.flourBufferTarget()===12
     && sim.jobLimit(mill)===1 && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired>0;
-  check('T62.10 无启用面包房时面粉缓冲目标为0：水磨/手磨不磨面粉、不供料；有启用面包房后恢复缓冲12',
-    noBakery&&noSupply&&withBakery,{noBakery,noSupply,withBakery,millGrain:mill.millGrain});
+  check('T62.10 无启用面包房不磨粉；有启用面包房但即食目标已达成也不磨粉；目标不足时恢复自适应面粉目标（缺口6→12）',
+    noBakery&&noSupply&&met&&withBakery,{noBakery,noSupply,met,withBakery,millGrain:mill.millGrain});
+}
+{
+  // T62.11 P1-1 方案 A：有启用面包房但成品已够时不磨粉；缺口存在时目标随已承诺量保持不变（不越磨越缺）。
+  const sim=boot(); simCount++;
+  for(const b of sim.buildings)b.active=false;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.resources.flour=0;
+  sim.buildings.push({type:'bakery',x:1,z:1,progress:1,active:true,removed:false,staffLimit:0,inputs:{}});
+  const mill={type:'mill',x:0,z:0,progress:1,active:true,millGrain:0,workers:[],staffLimit:1,inputs:{}};
+  sim.buildings.push(mill);
+  // 有面包房但即食谷物 60≥48：目标为0，磨坊空机不派工、手磨不派工。
+  sim.resources.foodTypes={grain:60,vegetable:0,protein:0,fruit:0,bread:0};
+  const metStops=sim.flourBufferTarget()===0 && sim.jobLimit(mill)===0
+    && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired===0;
+  // 缺口 6（原粮 42/目标 48）：需要 6 批面包=12 面粉；随着原粮进入机内/已承诺，目标保持 12。
+  sim.resources.foodTypes={grain:42,vegetable:0,protein:0,fruit:0,bread:0};
+  const need12=sim.flourBufferTarget()===12;
+  sim.resources.foodTypes.grain=36; mill.millGrain=6; // 6 原粮已承诺进磨坊
+  const stableWithMill=sim.flourBufferTarget()===12;
+  mill.millGrain=0; sim.resources.foodTypes.grain=44; sim.resources.flour=4; // 已有 4 面粉
+  // 44 原粮 + 4 面粉×1.5=50≥48：不再新磨，但保留已承诺的 4 面粉让面包房完成。
+  const existingCovers=sim.flourBufferTarget()===4 && sim.jobLimit(mill)===0
+    && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired===0;
+  check('T62.11 P1-1 面包房目标已达成时面粉目标为0不再新磨；仍缺粮时按缺口给出目标且不随已承诺量膨胀；已有面粉够用时只保留存量不再新磨',
+    metStops&&need12&&stableWithMill&&existingCovers,
+    {metStops,need12,stableWithMill,existingCovers,targetNow:sim.flourBufferTarget()});
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------
