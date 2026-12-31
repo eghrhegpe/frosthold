@@ -1,6 +1,6 @@
 # 世界实体第三阶段交接：稳定树木身份、第二树种与鹿群区域种群
 
-状态：首版已实现并纳入核心回归（合并最新 main 后 425/425）。仍不做 ECS / WorldEntity 基类 / 统一对象注册表 / 动物个体 AI。
+状态：首版已实现并纳入核心回归（合并最新 main 后 446/446）。仍不做 ECS / WorldEntity 基类 / 统一对象注册表 / 动物个体 AI。
 
 ## 改动清单
 
@@ -25,10 +25,10 @@
 - 存档读写 `herds/herdIdSeq/wildlifeLedger`；读档阶段 1 校验鹿群 ID 唯一与栖息地有效，阶段 2 恢复并重建 `herdById`；旧档无 `herds` 时按场景开关决定是否初始化，不重复生成。
 
 ## 测试结果（2026-12-31，构建基于当前分支）
-- `node tests/core.mjs`：**425/425 passed**，312 fresh sims，约 130 s（含合并 main 新测试与 PHASE3 新增 11 条）
+- `node tests/core.mjs`：**446/446 passed**，334 fresh sims，约 130 s（含合并 main 新测试与 PHASE3 新增 11 条）
   - TREE3：槽位重排不改 `treeId`/坐标；旧档迁移与只写 `trees`；5 次存读稳定；橡/松树差异；松树 4 季长成、存读保持、采伐产出 5×倍率木材批次。
   - HERD：默认关闭且存档 `herds=[]`；开启生成区域种群；代表槽位 6/2 不改记录；狩猎扣 1 头并走 `dropGoods`；换季种群守恒；存读保持且不重复生成。
-- `node tests/budget.mjs`：3/3 硬门禁通过；2 个体积 WARN（仅提示）：`src/*.js 604,977/455,000 B`、构建 HTML `653,537/490,000 B`。
+- `node tests/budget.mjs`：3/3 硬门禁通过；2 个体积 WARN（仅提示）：`src/*.js 608,885/455,000 B`、构建 HTML `657,445/490,000 B`。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok, 0 bad, pageerrors: []。
 - `python3 tests/inspect_browser.py`：PASS（1360/360/320）。
 - `python3 tests/quick_panels.py`：PASS（mobile management）。

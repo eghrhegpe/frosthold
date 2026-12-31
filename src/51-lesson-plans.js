@@ -40,7 +40,7 @@ function lessonOrder(id){
  const p=lessonPlans.find(t=>t.id===id);
  if(!lesson||!p||lessonPlanDone(p))return false;
  if(p.quota)return Math.floor(p.at/360)+1===year+(seasonIndex>=2?1:0)&&lessonSetQuota(p.quota);
- if(id==='tools'){lesson.order=6;return true}
+ if(id==='tools'){setToolOrder(6);return true}
  if(id==='retire'){
   for(const b of buildings)if(b.type==='gather')b.active=false;
   return true;

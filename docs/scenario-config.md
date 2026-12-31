@@ -110,12 +110,25 @@ five-year: { immigration:{mode:'scheduled'}, events:{raids:false}, rules:{buildS
 - 新增 T40–T44：T40 成熟作物触发抢收；T41 未成熟不触发；T42 `canInterrupt('harvest')` 逐状态矩阵（六类帮工状态可中断；携带货物、`return/toSite`、`toWork/working`、`idle/toPickup` 均不可；无农职或关闭固定农职也不允许）；T43 抢收后 `farmPost` 保留并继续收割同组下一块成熟田（验证重新参与田务，不要求恢复原帮工任务）；T44 临时对齐政策后两场景行为一致、默认差异仅由 `autoFarmHarvest` 解释。
 - 验证：核心 371/371；预算 3/3；对齐 31/31；五年挑战 seed 11/3/19 与自由经营 golden 均未变。
 
+## Phase 5.5 已完成：清除模拟引擎残留的场景隐性分叉（分支 exp/scenario-phase55）
+
+按独立提交逐项迁移（不 squash），每项新增契约/行为测试，默认难度、golden 与五年挑战 seed 11/3/19 基线保持不变：
+
+1. **5.5-1 伐木场默认补种/采伐规划参数化** — `policies.forestry.defaultPlant`（自由经营 `true`、五年挑战 `false`）控制新建筑默认值；读档缺少 `forestPlant` 时按场景默认迁移，显式玩家选择优先。P1 移植合入后新增的 `forestryPlan()` 中 `typeof lesson` 分叉一并显式化为 `policies.forestry.cutPlan`（自由经营 `'spatial'`、五年挑战 `'legacy'`，保留五年挑战原林业基线；`legacy` 是否退场留给后续单独决策）。
+2. **5.5-2 工具订单迁入运行时状态** — 统一订单状态为 `scenarioRun.toolOrder`，`setToolOrder()` 写入；`47-production-targets.js` 直接读取，`lesson.order` 仅保留为兼容访问器；UI、存档与旧档 `lesson.order` 迁移同步。自由经营无 `lesson` 对象也可按订单生产工具。
+3. **5.5-3 林木保护拆为政策 + 运行状态** — `policies.forage.protectForageTrees` 决定机制是否启用，`scenarioRun.protectForage` 保存玩家当前开关；`lessonProtected()` 不再依赖教学对象，`lesson.protect` 保留兼容访问器，旧档从 `lesson.protect` 迁移。覆盖自由经营 policy=true 且无 `lesson` 时空引用检查。
+4. **5.5-4 林食票据跨季生命周期统一** — 票据带 `seasonKey = year*4+seasonIndex`；`advanceSeason()` 在换季时对所有场景调用 `resetForageTickets()` 释放村民旧票据；`forageSeasonState/forageTicket/forageConsume` 忽略过期票据并按当前季重新计量，旧票不占新季额度；换季前后存档读档不重复扣额度。
+5. **5.5-5 教学救济与空闲重试节奏参数化** — `policies.labor.teachingRelief` 与 `policies.labor.idleRetryInterval`（自由经营 `false/0`、五年挑战 `true/0.5`），`scenarioRun.helpUntil` 迁移运行时截止时间，`lesson.helpUntil` 保留兼容访问器；同参数对齐时两场景救济优先级与重试节奏一致。
+6. **Phase 6 等价测试底座（独立提交）** — 新增 `tests/equivalence.mjs` 与 T52a–T52d：从自由经营与 `?first30` 两个入口分别启动，装载同一份规范化存档 S（保留开局清障地形，统一资源/建筑/道路/时间/随机种子），深度套用同一份政策 P（`COMMON_POLICY`）并关闭狼袭；建立规范化投影，用逻辑 ID 表达 `lot.worker/store/mill`、`v.job/post/farmPost`、建筑工人、林食账本与树木槽位等关系，不依赖对象引用或对象键插入顺序。T52a 校验 S 投影一致；T52b 同 S/P/E 运行 180 s（跨两次换季、强制工具订单、关闭保护、设置救济截止）各检查点投影一致；T52c 换季点存读后继续运行仍一致；T52d 注入岗位/农职/建筑工人/林食账本差异验证 diff 能定位到具体路径。
+
+**相关但未在 5.5 改动的结构差异**：`forageSeasonState()` 仍按是否存在 `lesson` 选择持久化位置（`lesson.forestUsed/huts` 或 `resources.forestForage`），行为与有效账本已统一，等价投影按有效账本比较；是否把存储位置也统一留待后续评估。
+
 ## 仍然存在的分叉 / 下一步要统一的
 
 1. ~~采集/狩猎产量规则~~（Phase 3 已统一为公共林食账本）。
 3. ~~**固定农职秋收中断**~~（Phase 5B 已统一为 `harvestRecallAllowed(v)`；默认五年挑战仍为 `autoFarmHarvest=false`，属显式场景参数与兼容基线，后续是否开启另行标定）。
 4. ~~**仓储预留**~~（Phase 5A 已显式化为 `storage.depotRawGrainBuffer` + `storage.millOutputHeadroom`，T35–T39 覆盖）。
-5. **教学账本钩子**（`lessonTick/lessonRollover/lessonReceipt/lessonCheckStop/lessonAdd`）与 **教学救济任务**（`helpUntil`、空闲 0.5 s 重试）：只统计/只引导，保留在 `48-first-30.js` 里，不再决定资源数值。
+5. **教学账本钩子**（`lessonTick/lessonRollover/lessonReceipt/lessonCheckStop/lessonAdd`）只统计/只引导，保留在 `48-first-30.js` 里；**教学救济任务**已参数化为 `policies.labor.teachingRelief` + `scenarioRun.helpUntil`，**空闲重试节奏**已参数化为 `policies.labor.idleRetryInterval`（Phase 5.5-5）。
 7. **纯 UI/预览**：`68-lesson-ui.js`、`70-pages.js`、`51/52-lesson-*.js`、`31-placement/32-map-input` 的 `lessonMark/lessonRoutePreview`、`69-mobile-tools`、`49-economy` 的入口按钮，继续用 `lesson` 对象是否存在判断，不涉及模拟规则。
 
 ## 验证与影响
