@@ -147,14 +147,15 @@ $('mobileMap').onclick=()=>{
  closePage();
 };
 $('mobileSpeed').onclick=()=>{$('speed').click();$('mobileSpeed').textContent=$('speed').textContent;};
-function openManagementPage(page){
+function openManagementPage(page,item){
  closeInspect();
  $('quickInfo')?.hidePopover?.();
  if(mode!=='select')setMode('select');
+ if(page==='economy'&&item)economyKey=item;
  quickKey='';managedBuilding=null;activePage=page;mobileToolDetails=false;renderPage();resetPageScroll();
 }
 function openQuickItem(key){
- quickKey=key;
+ if(activePage==='economy')economyKey=key;else quickKey=key;
  renderPage();
  $('quickInfo')?.showPopover();
 }
@@ -163,8 +164,7 @@ document.querySelectorAll('#navPages [data-page]').forEach(b=>b.addEventListener
  openManagementPage(b.dataset.page);
 }));
 document.querySelectorAll('[data-hud-page]').forEach(b=>b.addEventListener('click',()=>{
- openManagementPage(b.dataset.hudPage);
- if(b.dataset.hudItem)openQuickItem(b.dataset.hudItem);
+ openManagementPage(b.dataset.hudPage,b.dataset.hudItem);
 }));
 function resetPageScroll(){pagePanel.scrollTop=0;$('pageContent').scrollTop=0;}
 $('pageClose').addEventListener('click',closePage);

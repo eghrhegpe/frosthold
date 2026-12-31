@@ -51,6 +51,7 @@ const mobileToolPages = {
 
 // Keep the controls mounted while live counts change.
 let quickKey='';
+let economyKey='food';
 function overviewItems(){
   const wellbeing=p2.wellbeing.targets(),mood=p2.wellbeing.mood();
  const sites=(done,key,icon,label)=>{
@@ -177,10 +178,8 @@ function quickItems(page){
     detail:excavations.map(q=>`(${q.t.x}, ${q.t.z}) · ${q.worker?(q.worker.state==='workingRock'?'开凿中':'前往中'):'待工'} · ${Math.floor(q.progress*100)}%`).join('<br>')||'暂无任务'}
   ];
  }
- const icons={food:'🍞',wood:'🪵',stone:'🪨',firewood:'🔥',tools:'⚒️',ore:'⛏️'};
+  const icons={food:'🍞',wood:'🪵',stone:'🪨',firewood:'🔥',tools:'⚒️',ore:'⛏️'};
  return [
-  {key:'grain',icon:'🌾',label:'原粮',value:Math.floor(totalGrain()),detail:`启用水磨 ${workingMills().length} 座 · 20 木 8 石`,actions:'<button data-mode="mill">建水磨</button>'},
-  {key:'farm',icon:'🧑‍🌾',label:'固定农职',value:resources.autoFarm?'开':'关',detail:`已固定 ${villagers.filter(v=>v.farmPost).length} 人`,actions:pageButton(resources.autoFarm?'关闭':'启用','reserve')},
   ...Object.entries(flowKeys).map(([key,label])=>({
     key,label,icon:icons[key],value:Math.floor(resources[key]||0),detail:()=>{
      const extra=key==='food'?`储存上限 ${foodCap()}${resources.food<20?' · 存粮告急':''}`:
@@ -188,7 +187,8 @@ function quickItems(page){
      return (extra?extra+'<br>':'')+stockTrend(key);
     }
   })),
-  ...(!lesson?[{key:'challenge',icon:'🏆',label:'五年挑战',value:'5年',detail:'独立存档',actions:lessonButton('enter','进入挑战')}]:[])
+   {key:'grain',icon:'🌾',label:'原粮',value:Math.floor(totalGrain()),detail:`启用水磨 ${workingMills().length} 座 · 20 木 8 石`,actions:'<button data-mode="mill">建水磨</button>'},
+   {key:'farm',icon:'🧑‍🌾',label:'固定农职',value:resources.autoFarm?'开':'关',detail:`已固定 ${villagers.filter(v=>v.farmPost).length} 人`,actions:pageButton(resources.autoFarm?'关闭':'启用','reserve')}
  ];
 }
 // Settlement metrics and display settings stay here; resources and population live where they are managed.
@@ -202,7 +202,9 @@ function overviewQuickGroups(){
 }
 function quickPanel(content,page){
  if(page==='build')return buildCatalog(content);
- const items=quickItems(page),item=items.find(i=>i.key===quickKey)||items[0];
+ const economy=page==='economy',activeKey=economy?economyKey:quickKey;
+ const items=quickItems(page),item=items.find(i=>i.key===activeKey)||items[0];
+ const detailId=economy?'economyDetail':'quickInfo';
  const settlement=page==='overview';
  const keys=items.map(i=>i.key).join(',');
  if(content.firstElementChild?.dataset.quickPage!==page||content.firstElementChild.dataset.keys!==keys){
@@ -211,7 +213,7 @@ function quickPanel(content,page){
     ${page==='people'?'<p class="quickPopulation pageSub"></p>':''}
      ${settlement?overviewQuickGroups():`<div class="toolIcons quickIcons">${items.map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small></button>`).join('')}</div>`}
     ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','五年挑战 ›')}</div>`:''}
-    <div class="toolInfo quickInfo" id="quickInfo" popover="auto" role="dialog" aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
+     <div class="toolInfo quickInfo" id="${detailId}" ${economy?'role="region"':'popover="auto" role="dialog"'} aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }
  const alerts=content.querySelector('.quickAlerts'),warning=(settlement?[
@@ -228,7 +230,7 @@ function quickPanel(content,page){
  if(popup)popup.ontoggle=()=>content.querySelectorAll('[data-quick]').forEach(b=>b.setAttribute('aria-pressed',String(popup.matches(':popover-open')&&b.dataset.quick===quickKey)));
  for(const i of items){
   const b=content.querySelector('[data-quick="'+i.key+'"]');
-  b.setAttribute('aria-pressed',String(i===item&&popup.matches(':popover-open')));
+   b.setAttribute('aria-pressed',String(i===item&&(economy||popup.matches(':popover-open'))));
    if(settlement){
     const value=b.querySelector('small');
     const text=i.on===undefined?String(i.value):i.on?'开':'关';
@@ -241,11 +243,13 @@ function quickPanel(content,page){
   const icon=b.querySelector('span');
    if(icon.textContent!==i.icon)icon.textContent=i.icon;
   b.setAttribute('aria-label',i.label+' '+(i.cost||i.value));
-  b.setAttribute('aria-controls','quickInfo');
-    b.querySelector('small').textContent=page==='economy'?i.label+(i.value===''?'':' · '+i.value):i.value;
+   b.setAttribute('aria-controls',detailId);
+   const value=b.querySelector('small'),text=economy?i.label+' · '+i.value:String(i.value);
+   if(value.textContent!==text)value.textContent=text;
  }
  content.querySelector('.quickInfo strong').textContent=item.label+(item.value===''?'':' · '+item.value);
- content.querySelector('.quickInfo p').innerHTML=typeof item.detail==='function'?item.detail():item.detail;
+  const copy=content.querySelector('.quickInfo p'),detail=typeof item.detail==='function'?item.detail():item.detail;
+  if(copy.dataset.source!==detail){copy.dataset.source=detail;copy.innerHTML=detail;}
  const actions=content.querySelector('.quickActions');
  const html=typeof item.actions==='function'?item.actions():item.actions||'';
  if(actions.dataset.source!==html){

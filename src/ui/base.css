@@ -217,6 +217,13 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #quickInfo .quickActions:has([data-inspect]){flex-direction:column}
 #quickInfo p:empty{display:none}
 
+[data-quick-page=economy] .quickIcons button{min-width:0;min-height:44px;gap:2px;padding:4px 2px;font-size:16px;line-height:1.15;white-space:normal}
+[data-quick-page=economy] .quickIcons small{font-size:clamp(11px,3vw,13px)}
+#economyDetail{min-height:160px;margin-top:8px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:#19332d;font-size:13px;line-height:1.5}
+#economyDetail p{margin:4px 0 0}
+#economyDetail svg{display:block;width:100%;height:54px;margin-top:5px;background:#102720;border-radius:6px}
+#economyDetail .quickActions:not(:empty){display:flex;gap:8px;margin-top:8px}
+
 [data-quick-page="build"] .quickIcons small:empty{display:none}
 [data-quick-page="build"] [data-enabled]{margin-top:6px}
 [data-quick-page="build"] [data-enabled=true] small{color:#a6e6bb}
