@@ -62,7 +62,7 @@ function measureMill(boot,seed,route,harvest,scenario){
   return {seed,route,harvest,first,at90,at60,grind:n(grind),walk:n(walk),haul:n(transport),labor:n(grind+transport+walk),
     foodIn:n(s.deliveries.food),rawIn:n(s.deliveries.rawGrain||0),grain:n(s.totalGrain()),low:n(low),dry:n(dry)};
 }
-function runCampaign(boot,seed,variant,verbose,report,quota){
+export function runCampaign(boot,seed,variant,verbose,report,quota,quiet=false){
  let s=boot(seed,true);
  if(seed)s.routeSeed=seed;
  if(variant==='late')assert(s.lessonDelayWater(true));
@@ -162,7 +162,7 @@ function runCampaign(boot,seed,variant,verbose,report,quota){
  if(variant==='hand')assert(row.best===0);
  if(variant==='agrarian'&&!quota&&seed===11)assert(row.won&&row.tools===0);
  if(!quota&&variant==='late'&&seeds.includes(seed))assert(row.pop>=14&&row.pop<20&&row.won);
- console.log(JSON.stringify(row));
+ if(!quiet)console.log(JSON.stringify(row));
  if(report)report[variant]={row,samples,seasons,mill:JSON.parse(JSON.stringify(m,(k,v)=>typeof v==='number'?n(v):v))};
  if(verbose)console.table(years.map(y=>Object.fromEntries(Object.entries(y).map(([k,v])=>[k,n(v)]))));
  return row;

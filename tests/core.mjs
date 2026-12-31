@@ -21,6 +21,7 @@
 // golden.json: written on first run when missing; pass --update-golden ONLY when an intended change moved numbers.
 import { intentAudit, auditHook } from './intent-audit.mjs';
 import {replay,postChecks} from './posts.mjs';
+import { runCampaign } from '../experiments/first-30.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -1586,6 +1587,32 @@ function scriptedRun() {
     check('T6.3 golden 比较器双向检查键集合：新增/缺失/变化都报告 diff',
       probe.some(d => d.startsWith('extra:')) && probeMissing.some(d => d.startsWith('b:')) && probeChanged.some(d => d.startsWith('a:')),
       { probe, probeMissing, probeChanged });
+  }
+}
+
+{
+  // T6.4 五年挑战基线：三个固定种子跑完整 5 年（36000 tick），与 challenge_golden.json 精确比对。
+  // 精确基线用于挑战平衡/胜负回归，不是设计参数来源；仅显式 --update-challenge-golden 时更新。
+  const cgPath = path.join(here, 'challenge_golden.json');
+  const seeds = [11, 3, 19];
+  const actual = {};
+  for (const seed of seeds) actual[String(seed)] = runCampaign(boot, seed, 'base', false, null, null, true);
+  const updateChallengeGolden = args.includes('--update-challenge-golden');
+  if (updateChallengeGolden || !fs.existsSync(cgPath)) {
+    fs.writeFileSync(cgPath, JSON.stringify({ seeds: actual }, null, 1));
+    check('T6.4 五年挑战基线已写入 challenge_golden.json', true, { seeds });
+  } else {
+    const golden = JSON.parse(fs.readFileSync(cgPath, 'utf8'));
+    const diffs = [];
+    for (const seed of seeds) {
+      const g = golden.seeds?.[String(seed)];
+      if (!g) { diffs.push(`seed ${seed}: golden=<missing>`); continue; }
+      for (const d of compareGolden(g, actual[String(seed)])) diffs.push(`seed ${seed} ${d}`);
+    }
+    const extra = Object.keys(golden.seeds || {}).filter(k => !seeds.includes(Number(k)));
+    for (const k of extra) diffs.push(`seed ${k}: golden 多出未在测试中运行的种子`);
+    check('T6.4 五年挑战 seed 11/3/19 完整 5 年结果与 challenge_golden.json 逐字段一致（含人口/工具/粮情/霜损/胜负）',
+      diffs.length === 0, diffs.length ? diffs : { seeds });
   }
 }
 
