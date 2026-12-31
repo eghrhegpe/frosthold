@@ -107,8 +107,7 @@ function buildItems(){
  });
 }
 function buildCardStatus(key){
- const locked=buildSeqBlockReason(key);
- const shortage=buildingShortage(key==='road'?{wood:2}:buildingDefs[key]?.cost||{});
+ const {locked,shortage}=buildEntryAvailability(key);
  if(!locked)return {reason:shortage,condition:''};
  const stage=BUILD_STAGES.findIndex(s=>s.unlocks.includes(key))+1;
  const progress=buildSeqState().progress;
@@ -212,7 +211,7 @@ function quickPanel(content,page){
     ${page==='people'?'<p class="quickPopulation pageSub"></p>':''}
      ${settlement?overviewQuickGroups():`<div class="toolIcons quickIcons">${items.map(i=>`<button data-quick="${i.key}" aria-label="${i.label}"><span aria-hidden="true">${i.icon}</span><small></small></button>`).join('')}</div>`}
     ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','五年挑战 ›')}</div>`:''}
-   <div class="toolInfo quickInfo" id="quickInfo" popover="auto" aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
+    <div class="toolInfo quickInfo" id="quickInfo" popover="auto" role="dialog" aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }
  const alerts=content.querySelector('.quickAlerts'),warning=(settlement?[

@@ -37,8 +37,9 @@ button:disabled{opacity:.52;cursor:default}
 .brand strong{letter-spacing:.08em;font-size:20px;color:var(--gold)}
 .brand small,.season small,.resources i{color:var(--muted);font:500 11px/1.4 system-ui}
 .resources{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 0;flex:1}
-.resources span{display:grid;grid-template-columns:auto auto;column-gap:5px;align-items:center;justify-content:center}
-.resources span+span{border-left:1px solid #d2eee11c}
+.resources button{display:grid;grid-template-columns:auto auto;column-gap:5px;align-items:center;justify-content:center;pointer-events:auto;background:transparent;border:0;border-radius:0;padding:0;min-width:0;color:var(--ink)}
+.resources button+button{border-left:1px solid #d2eee11c}
+.resources button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .resources b{font-size:16px;line-height:1.3}
 .resources i{grid-column:1/-1;text-align:center}
 .resources .uiIcon,.season .uiIcon{color:var(--gold);width:18px;height:18px}

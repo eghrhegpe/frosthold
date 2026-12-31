@@ -147,11 +147,24 @@ $('mobileMap').onclick=()=>{
  closePage();
 };
 $('mobileSpeed').onclick=()=>{$('speed').click();$('mobileSpeed').textContent=$('speed').textContent;};
-document.querySelectorAll('#navPages [data-page]').forEach(b=>b.addEventListener('click',()=>{
+function openManagementPage(page){
  closeInspect();
- if(pagePanel.classList.contains('open')&&activePage===b.dataset.page){closePage();return;}
+ $('quickInfo')?.hidePopover?.();
  if(mode!=='select')setMode('select');
- quickKey='';managedBuilding=null;activePage=b.dataset.page;mobileToolDetails=false;renderPage();resetPageScroll();
+ quickKey='';managedBuilding=null;activePage=page;mobileToolDetails=false;renderPage();resetPageScroll();
+}
+function openQuickItem(key){
+ quickKey=key;
+ renderPage();
+ $('quickInfo')?.showPopover();
+}
+document.querySelectorAll('#navPages [data-page]').forEach(b=>b.addEventListener('click',()=>{
+ if(pagePanel.classList.contains('open')&&activePage===b.dataset.page){closePage();return;}
+ openManagementPage(b.dataset.page);
+}));
+document.querySelectorAll('[data-hud-page]').forEach(b=>b.addEventListener('click',()=>{
+ openManagementPage(b.dataset.hudPage);
+ if(b.dataset.hudItem)openQuickItem(b.dataset.hudItem);
 }));
 function resetPageScroll(){pagePanel.scrollTop=0;$('pageContent').scrollTop=0;}
 $('pageClose').addEventListener('click',closePage);
@@ -177,12 +190,12 @@ $('pageContent').addEventListener('click',e=>{
   const card=e.target.closest('[data-build-card]');
   if(card){
    const key=card.dataset.buildCard;
-   if(!buildCardStatus(key).reason){rememberBuild(key);setMode(key);closePage();}
+   if(startBuildEntry(key))rememberBuild(key);
    else renderPage();
    return;
   }
   const quick=e.target.closest('[data-quick]');
-  if(quick){quickKey=quick.dataset.quick;renderPage();$('quickInfo')?.showPopover();return;}
+  if(quick){openQuickItem(quick.dataset.quick);return;}
  const more=e.target.closest('[data-mobile-details]');
  if(more){mobileToolDetails=more.dataset.mobileDetails==='true';renderPage();resetPageScroll();}
 });

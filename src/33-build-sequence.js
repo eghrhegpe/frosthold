@@ -44,6 +44,17 @@ function buildSeqVisibleRows(rows){
  const s=buildSeqState();
  return rows.filter(([type])=>!BUILD_STAGE_TYPES.has(type)||s.unlocked.has(type));
 }
+// Keep instructions and catalog cards on the same rules as placement.
+function buildEntryAvailability(key){
+ return {locked:buildSeqBlockReason(key),shortage:buildingShortage(key==='road'?{wood:2}:buildingDefs[key]?.cost||{})};
+}
+function startBuildEntry(key){
+ const {locked,shortage}=buildEntryAvailability(key);
+ if(locked||shortage){message(locked||shortage+'。');return false;}
+ setMode(key);
+ if(typeof closePage==='function')closePage();
+ return true;
+}
 function buildSeqBannerHtml(){
  if(!buildSeqActive()||buildSeqUnlockedAll)return '';
  const adv=buildSeqAdvice();
@@ -58,17 +69,18 @@ function buildSeqHudEnsure(){
  document.body.appendChild(hud);
  hud.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-build-advice]');if(!b)return;
-  setMode(b.dataset.mode);if(typeof closePage==='function')closePage();
+  startBuildEntry(b.dataset.mode);
  });
  return hud;
 }
 function buildSeqHudHtml(s,adv,prog){
   const rows=p2.pages&&p2.pages.newBuild||[],row=adv?rows.find(r=>r[0]===adv.type):null;
+  const shortage=adv?buildEntryAvailability(adv.type).shortage:'';
   return `<div class="taskHudCard">`+
    `<div class="taskHudHead"><b data-build-stage="${s.def.id}">📜 ${s.index+1}/${BUILD_STAGES.length} · ${s.def.name}</b>`+
    (prog?`<span class="taskHudProg" data-build-progress>${prog.done}/${prog.need}</span>`:'')+`</div>`+
-   `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${row[2]}`:''}`:'本阶段建筑已齐全，继续发展聚落'}</span>`+
-   (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}">建${buildingDefs[adv.type].label}</button>`:'')+
+   `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${row[2]}`:''}`:'本阶段建筑已齐全，继续发展聚落'}${shortage?`<br>${shortage}`:''}</span>`+
+   (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}" ${shortage?'disabled':''}>建${buildingDefs[adv.type].label}</button>`:'')+
    `</div></div>`;
 }
 function buildSeqRefresh(){

@@ -17,7 +17,7 @@
   top:var(--hud-top);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;
  }
  .resources{grid-column:1/-1;padding:5px 0}
- .resources span{column-gap:4px}
+ .resources button{column-gap:4px;min-height:44px}
  .resources b{font-size:clamp(13px,3.8vw,15px)}
  .resources .uiIcon{width:16px;height:16px;stroke-width:2}
  .season{display:flex;justify-self:start;gap:6px;align-items:center;padding:7px 10px;font-size:13px}
@@ -127,7 +127,7 @@
 @media (max-width:360px){
  .season{padding:5px 7px;gap:4px;font-size:12px}
  .season .uiIcon{display:none}
- .resources span{column-gap:2px}
+ .resources button{column-gap:2px}
  .resources .uiIcon{width:14px;height:14px}
  .toolIcons{gap:4px;padding:7px}
  .toolIcons small{font-size:11px}
@@ -154,7 +154,7 @@
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse) and (max-width:710px){
  .season .uiIcon,.resources .uiIcon{display:none}
  .season{padding:5px;font-size:12px}
- .resources span{display:flex;flex-direction:column}
+ .resources button{display:flex;flex-direction:column;min-height:32px}
 }
 [data-quick-page=build] .buildTabs button{display:grid;justify-items:center;gap:3px;font-size:13px}
 [data-quick-page=build] .buildTabs .uiIcon{width:19px;height:19px}
