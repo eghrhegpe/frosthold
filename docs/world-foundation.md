@@ -231,14 +231,14 @@ python3 tests/audit.py frosthold-threejs.html s38   # 桥梁浏览器场景（�
 
 P3（桥梁）实测（2026-12-31，`exp/world-dimensions` 工作树，基于 `4e349df`）：
 
-- `node build.mjs`：81 modules 同步，构建 HTML 764,027 字节。
-- `node tests/core.mjs`：**484/484 passed; booted 404 fresh sims**（177,883 ms），含新增 T65.1–T65.4 桥梁报价/存读档/边界/寻路，以及既有 T63 可变尺寸与主线 T64 用例。
+- `node build.mjs`：81 modules 同步，构建 HTML 773,275 字节（合并最新 UI 语义与 Game API 修复后）。
+- `node tests/core.mjs`：**484/484 passed; booted 404 fresh sims**（176,399 ms，合并最新主线后重跑），含新增 T65.1–T65.4 桥梁报价/存读档/边界/寻路，以及既有 T63 可变尺寸与主线 T64 用例。
 - `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；三档耗时 4.8s / 48.7s / 120.2s；默认 22×22 种子地形与长期基线未改变。
 - `node tests/core.mjs --lesson30`：PASS。
-- 存档/经济/材料与主线新增回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27、`game-api.mjs` 14/14、`persistence-building-id.mjs` 18/18、`t64-worker.test.mjs` 1/1 全 PASS。
-- 浏览器回归（最终构建）：`world_manager.py`（含界面选择 28×18 新建、504 格与坐标校验、切换回 22×22 恢复、删除归档清理、重置与旧档冲突提示）、`hud_menu_routes.py`、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` 全部 PASS；新增 `s38_bridges.py` **4/4 PASS**（含 `tests/shots/s38-bridge.png` 截图）。
+- 存档/经济/材料与主线新增回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27、`game-api.mjs` 15/15、`persistence-building-id.mjs` 18/18、`t64-worker.test.mjs` 1/1 全 PASS。
+- 浏览器回归（最终构建）：`world_manager.py`（含界面选择 28×18 新建、504 格与坐标校验、切换回 22×22 恢复、删除归档清理、重置与旧档冲突提示）、`hud_menu_routes.py`、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py`、`ui_visual_quality.py`（5 视口 30 截图）、`forester_browser.py` 全部 PASS；新增 `s38_bridges.py` **4/4 PASS**（含 `tests/shots/s38-bridge.png` 截图）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates；全部 `tests/verify_*.mjs`（10 个）通过。
-- `python3 tests/audit.py frosthold-threejs.html`：加入 S38 后最终隔离全量 **265/265 passed; 0 failed**（344.1s）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。
+- `python3 tests/audit.py frosthold-threejs.html`：合并最新 UI 语义/Game API 后隔离全量 **265/265 passed; 0 failed**（339.6s）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。
 
 P1 合并基线（保留记录，2026-12-31）：core 477/477、longrun 1/5/10 PASS、lesson30 PASS、persistence-robustness 14/14、save-reliability 15/15、economy-conservation 12/12、material-conservation 27/27、check_align 31/0、verify_* 10 个通过、浏览器回归全 PASS、audit 254/254。
 
