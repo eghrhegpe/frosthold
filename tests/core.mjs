@@ -159,7 +159,7 @@ rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRec
   countProductionTargets(fn){const orig=productionTargets;let n=0;productionTargets=()=>{n++;return orig()};try{const r=fn();return {n,r}}finally{productionTargets=orig}},
   regularForageUsed, regularForageLeft, regularForageTake, forageLeft, admissionPlan, forageConsume, productionTargets, productionJobOpen, productionJobStopped,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
-  stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
+  stagePlacement, houseOrderBudgetText, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
   goalState,siteStatus,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
   foodOutlook,fieldHarvestForecast,admissionPlan,spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
@@ -866,6 +866,8 @@ const sim0 = boot(); simCount++;
  const [x,z]=firstSpot(sim,'house'), before=sim.buildings.length;
  sim.setMode('house');sim.stagePlacement({x,z});
  check('Mobile house preview does not create a construction site',sim.buildings.length===before);
+ const budget=sim.houseOrderBudgetText();
+ check('House placement preview shows beds, settling food and annual food cost',budget.includes('+3 人')&&budget.includes('安家 30 粮')&&budget.includes('每年约多吃 24 粮'));
  sim.setMode('select');sim.confirmPlacement();
  check('Cancelling a mobile preview clears the pending site',sim.buildings.length===before);
  sim.setMode('house');sim.stagePlacement({x,z});sim.confirmPlacement();sim.confirmPlacement();
