@@ -6335,6 +6335,103 @@ simCount+=8;
     {metStops,need12,stableWithMill,existingCovers,targetNow:sim.flourBufferTarget()});
 }
 
+{
+  // T62.11 补料扣减失败不得删除无关地面批次：lot 在 push 前失败时不能对 index=-1 做 splice。
+  const sim=boot(); simCount++;
+  const spot=firstSpot(sim,'bakery'); const okSpot=!!spot;
+  if(okSpot)sim.seedBuild('bakery',spot[0],spot[1]);
+  const bakery=sim.buildings.at(-1);
+  for(const b of sim.buildings)if(b!==bakery)b.active=false;
+  for(const v of sim.villagers){v.job=null;v.state='idle';v.path=[];v.carry=null;v.carryAmount=0;v.lot=null;v.wait=0;v.retryAt=0}
+  sim.workOptions.haul=false;
+  sim.groundLots.length=0;
+  bakery.inputs={flour:0,firewood:0};
+  sim.resources.flour=2;
+  const keep={id:99201,x:0,z:0,kind:'wood',amount:7,since:0};
+  sim.groundLots.push(keep);
+  const origConsume=sim.p2.flour.consume; let consumeCalls=0;
+  sim.p2.flour.consume=()=>{consumeCalls++;return 0};
+  const v=sim.villagers[0];
+  const lot=okSpot?sim.offerBuildingInputLot(v,bakery,'flour'):null;
+  sim.p2.flour.consume=origConsume;
+  const kept=sim.groundLots.includes(keep)&&near(keep.amount,7,1e-6)&&sim.groundLots.length===1;
+  const cleaned=!v.lot&&v.state==='idle'&&near(sim.resources.flour,2,1e-6);
+  check('T62.11 补料扣减失败不得删除无关地面批次（lot 尚未入列，无 splice(-1) 副作用）',
+    okSpot&&consumeCalls===1&&lot===null&&kept&&cleaned,
+    {consumeCalls,lot:!!lot,groundLots:sim.groundLots.map(l=>({id:l.id,kind:l.kind,amount:l.amount})),state:v.state,vLot:!!v.lot,flour:sim.resources.flour});
+}
+{
+  // T62.12 目标拆除时的面粉退款：排除自身预留并按可用仓容入账，剩余批次保留并可再次入库。
+  const sim=boot(); simCount++;
+  const spot=firstSpot(sim,'bakery'); const okSpot=!!spot;
+  if(okSpot)sim.seedBuild('bakery',spot[0],spot[1]);
+  const bakery=sim.buildings.at(-1);
+  for(const b of sim.buildings)if(b!==bakery)b.active=false;
+  for(const v of sim.villagers){v.job=null;v.state='idle';v.path=[];v.carry=null;v.carryAmount=0;v.lot=null;v.wait=0;v.retryAt=0}
+  sim.workOptions.haul=false;
+  sim.groundLots.length=0;
+  sim.resources.foodTypes={grain:268,vegetable:0,protein:0,fruit:0,bread:0};
+  sim.resources.flour=2;
+  const v=sim.villagers[0];
+  const lot=okSpot?sim.offerBuildingInputLot(v,bakery,'flour'):null;
+  const offered=!!lot&&near(lot.amount,2,1e-6)&&near(sim.resources.flour,0,1e-6)&&lot.dest===bakery;
+  // 模拟预留信息丢失（旧档/异常状态）后，其他食物多占 1 容量：退款只能先入 1，剩 1 必须留在实体批次里。
+  if(lot)delete lot.reserved;
+  sim.resources.foodTypes.grain=269;
+  if(bakery)bakery.removed=true;
+  const physical=()=>sim.resources.food+sim.resources.flour+sim.buildingInputTotal('flour')+sim.groundLots.reduce((n,l)=>n+((l.kind==='flour'||l.foodKind==='flour')?(Number(l.amount)||0):0),0);
+  const before=physical();
+  sim.finishLot(v);
+  const after=physical();
+  const kept=!!lot&&sim.groundLots.includes(lot)&&near(lot.amount,1,1e-6)&&!lot.dest&&!lot.destKey&&!lot.worker&&!v.lot&&near(sim.resources.flour,1,1e-6)&&near(before,after,1e-6);
+  // 腾出容量后，剩余批次还能被重新认领并完整入库，不丢失也不重复。
+  sim.resources.foodTypes.grain=267;
+  const beforeRetry=physical();
+  const v2=sim.villagers[1];
+  if(kept){v2.lot=lot;lot.worker=v2;v2.state='return';sim.finishLot(v2)}
+  const finalTotal=physical();
+  const done=kept&&!sim.groundLots.includes(lot)&&near(sim.resources.flour,2,1e-6)&&near(beforeRetry,finalTotal,1e-6);
+  check('T62.12 拆除目标的面粉退款排除自身预留并按容量入账：满仓边界剩余批次保留，腾位后可继续入库，总量守恒',
+    okSpot&&offered&&kept&&done,
+    {offered,before,after,beforeRetry,finalTotal,kept,done,lotAmount:lot?.amount,flour:sim.resources.flour});
+}
+{
+  // T62.13 读档目标重绑：同坐标换成不接受该物资的建筑后，批次不能错绑，也不能把面粉锁进错误 inputs。
+  const sim=boot(); simCount++;
+  const spot=firstSpot(sim,'bakery'); const okSpot=!!spot;
+  if(okSpot)sim.seedBuild('bakery',spot[0],spot[1]);
+  const bakery=sim.buildings.at(-1);
+  for(const b of sim.buildings)if(b!==bakery)b.active=false;
+  for(const v of sim.villagers){v.job=null;v.state='idle';v.path=[];v.carry=null;v.carryAmount=0;v.lot=null;v.wait=0;v.retryAt=0}
+  sim.workOptions.haul=false;
+  sim.groundLots.length=0;
+  sim.resources.foodTypes={grain:44,vegetable:0,protein:0,fruit:0,bread:0};
+  sim.resources.flour=2;
+  const v=sim.villagers[0];
+  const lot=okSpot?sim.offerBuildingInputLot(v,bakery,'flour'):null;
+  const offered=!!lot&&lot.dest===bakery;
+  sim.save();
+  const data=JSON.parse(sim.savedRaw);
+  const savedLot=data.groundLots.find(l=>l.id===lot?.id);
+  const hasDestType=savedLot?.destType==='bakery';
+  const sb=data.buildings.find(b=>b.type==='bakery'&&b.x===bakery.x&&b.z===bakery.z);
+  if(sb){sb.type='granary';sb.inputs={};sb.foodStock=0;sb.flourStock=0;}
+  const next=boot(); simCount++;
+  next.savedRaw=JSON.stringify(data); next.load();
+  const live=next.groundLots.find(l=>l.id===lot?.id);
+  const granary=next.buildings.find(b=>b.type==='granary'&&b.x===bakery.x&&b.z===bakery.z);
+  const unbound=!!live&&live.dest===undefined&&live.destKey===undefined&&!!granary&&!Number(granary.inputs?.flour);
+  const physical=()=>next.resources.flour+next.buildingInputTotal('flour')+next.groundLots.reduce((n,l)=>n+((l.kind==='flour'||l.foodKind==='flour')?(Number(l.amount)||0):0),0);
+  const totalBefore=physical();
+  const v2=next.villagers[0];
+  if(live){v2.lot=live;live.worker=v2;v2.state='return';next.finishLot(v2)}
+  const totalAfter=physical();
+  const refunded=!!live&&!next.groundLots.includes(live)&&near(next.resources.flour,2,1e-6)&&!Number(granary?.inputs?.flour)&&near(totalBefore,totalAfter,1e-6);
+  check('T62.13 读档目标重绑校验建筑类型与接收槽位：旧面包房位置变成粮仓时面粉批次不绑定、不锁进错误 inputs，按可入库口径退回',
+    okSpot&&offered&&hasDestType&&unbound&&refunded,
+    {offered,hasDestType,unbound,refunded,totalBefore,totalAfter,destType:savedLot?.destType,flour:next.resources.flour,granaryInputs:granary?.inputs});
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);

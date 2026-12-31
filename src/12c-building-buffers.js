@@ -48,6 +48,12 @@ function buildingInputEntry(b, key) {
   }
   return buildingInputEntries(b?.type).find(e => e.key === key) || null;
 }
+// 目标建筑能否接收某类输入：必须未拆除、已完工，且该建筑（含住宅燃料槽）确实有对应缓存槽位。
+// 读档重绑与 finishLot 交付都用它做最后一道校验，避免同坐标换了建筑类型后把物资锁进错误 inputs。
+function buildingAcceptsInput(b, key) {
+  if (!b || b.removed || !(b.progress >= 1)) return false;
+  return !!buildingInputEntry(b, key);
+}
 function ensureBuildingInputs(b) {
   if (!b || !b.type) return {};
   if (!b.inputs || typeof b.inputs !== 'object') b.inputs = {};
@@ -197,10 +203,10 @@ function offerBuildingInputLot(v, b, key) {
     const took = p2.flour.consume(amount, store);
     if (took + 1e-9 < amount) {
       lot.amount = Math.max(0, took);
-      if (!(lot.amount > 1e-8)) { groundLots.splice(groundLots.indexOf(lot), 1); leaveLot(v); return null; }
+      if (!(lot.amount > 1e-8)) { leaveLot(v); v.state = 'idle'; v.path = []; return null; }
     }
   } else if (key === 'wood') {
-    if (!woodPolicy.spend(amount)) { groundLots.splice(groundLots.indexOf(lot), 1); leaveLot(v); return null; }
+    if (!woodPolicy.spend(amount)) { leaveLot(v); v.state = 'idle'; v.path = []; return null; }
   } else {
     resources[key] = Math.max(0, (Number(resources[key]) || 0) - amount);
   }

@@ -66,15 +66,24 @@ function finishLot(v){
  // 建筑主原料缓存：送货批次抵达后存入建筑内部，不经过全村库存二次入库。
  if(l.dest){
   const dest=l.dest;
-  if(dest&&!dest.removed&&dest.progress>=1){
+  // 交付前再次校验目标仍存在、类型/槽位能接收该物资，且 destKey 与批次物资一致。
+  if(dest&&buildingAcceptsInput(dest,l.kind)&&(!l.destKey||l.destKey===l.kind)){
    ensureBuildingInputs(dest);
    dest.inputs[l.kind]=(Number(dest.inputs[l.kind])||0)+l.amount;
    groundLots.splice(groundLots.indexOf(l),1);leaveLot(v);return;
   }
-  // 目标建筑被拆除/不存在：批次退回全村库存，不制造也不吞掉物资。
+  // 目标建筑被拆除/不存在/类型不再匹配：批次退回全村库存，不制造也不吞掉物资。
+  // 先解除失效目标引用，否则部分退回的剩余批次仍会被当作“送往旧目标”，无法重新认领。
+  delete l.dest;delete l.destKey;
   const key=l.kind==='hunter'?'food':l.kind==='tool'?'tools':l.kind;
-  if(key==='flour')p2.flour.add(l.amount);
-  else resources[key]=(Number(resources[key])||0)+l.amount;
+  if(key==='flour'){
+   // 与普通面粉入库同口径：排除自身容量预留、按可用仓容部分入库；放不下的留在原地等待再次搬运。
+   const gain=p2.flour.add(Math.min(l.amount,l.reserved??l.amount),l.store,l);
+   l.amount=Math.max(0,l.amount-gain);
+   if(l.amount<1e-8){groundLots.splice(groundLots.indexOf(l),1);leaveLot(v);return}
+   leaveLot(v);return;
+  }
+  resources[key]=(Number(resources[key])||0)+l.amount;
   groundLots.splice(groundLots.indexOf(l),1);leaveLot(v);return;
  }
  if(l.mill){
