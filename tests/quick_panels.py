@@ -34,7 +34,7 @@ with sync_playwright() as pw:
         p.wait_for_timeout(1100)
         assert '口粮' in p.inner_text('#economyDetail')
         assert '储存上限' in p.inner_text('#economyDetail') and '库存' in p.inner_text('#economyDetail')
-        assert '原粮' not in p.inner_text('#economyDetail') and not p.locator('#economyDetail [data-action^="page:"]').count()
+        assert '口粮（含原粮/面包等即食）' in p.inner_text('#economyDetail') and not p.locator('#economyDetail [data-action^="page:"]').count()
         assert p.eval_on_selector('#pageContent','e=>e.scrollWidth<=e.clientWidth')
         p.locator('#pagePanel').screenshot(path='_serve/econ.png')
         assert p.is_visible('#economyDetail') and not p.locator('#quickInfo').count()

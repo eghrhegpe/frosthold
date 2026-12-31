@@ -20,7 +20,7 @@ function siteFacts(b){
  const key=siteStockKey(t),stock=n(resources[key]||0);
  if(!key)return ['📖','查看',buildingDefs[t].label,buildingInfo(b).detail];
  let info='';
- if(t==='lumber')info=forestCandidateText(forestryCandidates(b,{cut:true,plant:true}));
+ if(t==='lumber')info=forestCandidateText(forestryCandidates(b,{cut:true,plant:true}))+' · 补种 '+((treeSpecies[b.plantSpecies||'oak']||treeSpecies.oak).label);
  if(t==='hunter'||t==='gather')info='范围内成树 '+forestTrees(b).length+(t==='hunter'?' · 皮革库存 '+n(resources.leather):'');
  if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · 铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();
@@ -40,6 +40,8 @@ function siteIcon(id,icon,value,label,visibleLabel){
  if(em&&visibleLabel&&em.textContent!==visibleLabel)em.textContent=visibleLabel;
 }
 const siteCropControls={barley:'siteCropBarley',beans:'siteCropBeans'};
+const sitePlantControls={oak:'sitePlantOak',pine:'sitePlantPine'};
+function refreshSitePlant(b){const active=b.plantSpecies||'oak';for(const [species,id] of Object.entries(sitePlantControls)){const button=$(id);button.classList.toggle('active',active===species);button.setAttribute('aria-pressed',String(active===species))}}
 function refreshSiteCrop(b){
  const active=fieldCropId(b);
  for(const [cropId,id] of Object.entries(siteCropControls)){
@@ -70,12 +72,15 @@ function refreshSiteStaff(opening=false){
  if(staff)siteIcon('openStaff','👥',count+'/'+limit,'在岗 / 本地上限','在岗');
  const cropControlsVisible=done&&isField(b);
  if(cropControlsVisible)refreshSiteCrop(b);
+ const plantControlsVisible=done&&b.type==='lumber';
+ if(plantControlsVisible)refreshSitePlant(b);
  if(!opening&&!$('siteInfo').matches(':popover-open'))return;
  const crew=siteView==='staff'&&staff,remove=siteView==='remove',data=!crew&&!remove;
  $('siteStaff').hidden=!crew;
  $('siteTarget').hidden=!(data&&done&&siteStockKey(b.type));
  $('siteSow').hidden=!(data&&done&&isField(b));
  $('siteCrop').hidden=!(data&&done&&isField(b));
+ $('sitePlant').hidden=!(data&&done&&b.type==='lumber');
  $('demolish').hidden=!remove;
  if(remove){
   $('siteHeading').textContent='拆除 · '+buildingDefs[b.type].label;
@@ -115,6 +120,12 @@ $('siteSow').onclick=()=>{
  for(const p of plots)p.fallow=pause;
  refreshSiteStaff();save();
 };
+for(const [species,id] of Object.entries(sitePlantControls)){
+ $(id).onclick=()=>{
+  const b=selected?.region?.[0]??selected;
+  setForestPlantSpecies(b,species);
+ };
+}
 for(const [cropId,id] of Object.entries(siteCropControls)){
  $(id).onclick=()=>{
   const b=selected?.region?.[0]??selected;

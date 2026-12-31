@@ -217,7 +217,7 @@ function quickButtonHtml(i){
 }
 // 经济页把库存资源和设置/入口分成两组，避免开关、挑战入口与数字资源混排。
 const ECON_QUICK_GROUPS=[
- {id:'stock',title:'库存资源',keys:['grain','food','wood','stone','firewood','tools','ore']},
+ {id:'stock',title:'库存资源',keys:['grain','food','flour','wood','stone','firewood','tools','ore']},
  {id:'manage',title:'设置与入口',keys:['farm','challenge']}
 ];
 function quickGridHtml(page,items){

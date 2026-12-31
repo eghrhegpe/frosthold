@@ -4,10 +4,10 @@ import first30_browser as ui
 harness = ui.harness
 harness.HOOK += """
 window.checkDetails=()=>{
- const b={type:'barn',progress:1,foodStock:7,rawGrain:4,workers:[]};
+ const b={type:'barn',progress:1,foodStock:11,flourStock:0,workers:[]};
  const check=(expected,actual)=>{if(!actual.includes(expected))throw Error(expected+' / '+actual)};
  check('已存 11.0 / 30',buildingInfo(b).detail);
- Object.assign(b,{progress:0,obstacles:[{kind:'rock',progress:.5}],materialsRequired:12,
+ Object.assign(b,{type:'house',progress:0,obstacles:[{kind:'rock',progress:.5}],materialsRequired:12,
                   materialsDelivered:3,materialsInTransit:4});
  if(buildingInfo(b).progress!==.5)throw Error('clearing progress');
  b.obstacleIndex=1;
@@ -70,8 +70,20 @@ if __name__ == '__main__':
             fc = page.get_attribute('#forestCut', 'aria-pressed')
             page.click('#forestCut')
             assert page.get_attribute('#forestCut', 'aria-pressed') != fc
+            page.click('#forestPine')
+            assert page.get_attribute('#forestPine', 'aria-pressed') == 'true'
+            assert page.get_attribute('#forestOak', 'aria-pressed') == 'false'
+            page.click('#forestOak')
+            assert page.get_attribute('#forestOak', 'aria-pressed') == 'true'
             page.click('#forestPlant')
             page.click('#forestCut')
+            page.click('#siteData')
+            page.click('#sitePlantPine')
+            assert page.get_attribute('#sitePlantPine', 'aria-pressed') == 'true'
+            assert page.get_attribute('#sitePlantOak', 'aria-pressed') == 'false'
+            page.click('#sitePlantOak')
+            assert page.get_attribute('#sitePlantOak', 'aria-pressed') == 'true'
+            page.keyboard.press('Escape')
             page.click('#closeInspect')
             page.mouse.click(*page.evaluate('plotPoint()'))
             page.click('#siteData')
@@ -84,6 +96,13 @@ if __name__ == '__main__':
             for width, height in [(1360,800),(360,740),(320,568)]:
                 page.set_viewport_size(dict(width=width,height=height))
                 print(width, page.evaluate('inspectAll()'))
+            wp = ctx.new_page()
+            wp.goto(url + '?wildlife=1', wait_until='load', timeout=60000)
+            wp.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
+            wild = wp.evaluate("() => { const r=window.__frost.scene.getObjectByName('wildlife-herds'); return {root:!!r,count:r?r.children.length:0}; }")
+            assert wild['root'] and wild['count'] == 6, wild
+            print('wildlife visual', wild)
+            wp.close()
             browser.close()
     finally:
         server.shutdown()

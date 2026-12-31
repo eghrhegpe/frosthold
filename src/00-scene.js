@@ -68,23 +68,23 @@ function hideRockInstances(t){if(!t)return;for(const i of (t.boulderIndices||[])
 function removeBoulder(t){if(!t||t.type!=='rock')return false;hideRockInstances(t);clearedRock.add(t.z*SIZE+t.x);t.type='grass';/* rock tiles already live in the 'grass' terrain instance bucket, so the ground colour is identical without touching the instanced mesh; a rock tile can also be removed by a construction crew: drop any quarry job pointing at it and free its worker */for(let i=excavations.length-1;i>=0;i--){const q=excavations[i];if(q.key===t.z*SIZE+t.x||q.t===t){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0;}}excavations.splice(i,1);}}return true;}function setTreeClearProgress(i,progress){if(i==null||removedForest.has(i))return;const p=treeRecord(i);if(!p)return;const slot=p.renderSlot;dummy.position.set(p.x,heightAt(p.x,p.z)+p.s*.5*(1-progress*.7),p.z);dummy.scale.set(p.s,p.s*(1-progress*.72),p.s);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();treeInst.setMatrixAt(slot,dummy.matrix);dummy.position.set(p.x,heightAt(p.x,p.z)+.22,p.z);dummy.scale.set(.85,1-progress*.65,.85);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();trunkInst.setMatrixAt(slot,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true}
 // Meadow, grass, understory, river and canopy swatches. No simulation RNG calls.
 const countrysideSeasons=[
- [0xa4c779,0xadc97f,0x7ca15d,0x73acb2,[0x75a755,0x92b960,0x61964d,0x87b55d,0xe8b7b0]],
- [0x91b265,0x99b96d,0x64864e,0x669eaa,[0x48784e,0x659448,0x528958,0x799e4b,0x3e704c]],
- [0xb5ac65,0xc1b672,0x96824c,0x72989b,[0xc87937,0xe0ac46,0xaa5234,0x8c944c,0xd3923b]],
- [0xd6dfd8,0xe1e8e1,0xa6b6af,0x89aeb9,[0x95afa4,0xb8c9bc,0x829b91,0xd0d9ce,0x8ca099]]
+ [0xa4c779,0xadc97f,0x7ca15d,0x73acb2,[0x75a755,0x92b960,0x61964d,0x87b55d,0xe8b7b0],[0x2f6148,0x356b50,0x28523f,0x3f7558]],
+ [0x91b265,0x99b96d,0x64864e,0x669eaa,[0x48784e,0x659448,0x528958,0x799e4b,0x3e704c],[0x244f3d,0x2d5b46,0x214737,0x34654b]],
+ [0xb5ac65,0xc1b672,0x96824c,0x72989b,[0xc87937,0xe0ac46,0xaa5234,0x8c944c,0xd3923b],[0x355c46,0x3e634a,0x2c4e3d,0x4a6d50]],
+ [0xd6dfd8,0xe1e8e1,0xa6b6af,0x89aeb9,[0x95afa4,0xb8c9bc,0x829b91,0xd0d9ce,0x8ca099],[0x5d7a6d,0x6b887a,0x527064,0x7a9486]]
 ];
 let landscapeSeason=-1;
 function syncCountryside(season){
  if(landscapeSeason===season)return;
- const [meadow,grass,understory,water,leaves]=countrysideSeasons[season];
+ const [meadow,grass,understory,water,leaves,pineLeaves]=countrysideSeasons[season];
  mats.grass.color.setHex(meadow);mats.grass2.color.setHex(grass);
  mats.forest.color.setHex(understory);mats.water.color.setHex(water);
  const tint=new THREE.Color();
  treePositions.forEach((p,i)=>{
   // Sparse spring blossom; related tones cluster within a stand.
   const key=(Math.imul(p.cell+1,2654435761)>>>0)>>>16;
-  const shade=season===0&&key%13===0?4:(key+p.id%3)%(season===0?4:5);
-  treeInst.setColorAt(p.renderSlot,tint.setHex(leaves[shade]));
+  if(p.species==='pine')treeInst.setColorAt(p.renderSlot,tint.setHex(pineLeaves[(key+p.id)%pineLeaves.length]));
+  else{const shade=season===0&&key%13===0?4:(key+p.id%3)%(season===0?4:5);treeInst.setColorAt(p.renderSlot,tint.setHex(leaves[shade]))}
  });
  if(treeInst.instanceColor)treeInst.instanceColor.needsUpdate=true;
  landscapeSeason=season;
