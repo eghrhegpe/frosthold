@@ -127,8 +127,8 @@
   var h=document.createElement('strong');h.textContent=title;h.style.cssText='display:block;font-size:17px;margin-bottom:8px';wrap.appendChild(h);
   var p=document.createElement('p');
   p.textContent=info.webgl2
-   ?'3D 画面没有启动，但界面仍然能显示。页面脚本或渲染初始化失败，具体信息见下。若这是内置网页预览，请改用系统 Chrome / Edge 打开。'
-   :'3D 画面没有启动，但界面仍然能显示。当前内置网页预览没有 WebGL2，Three.js 无法创建渲染器。请用手机 Chrome / Edge 打开本页（或点「在浏览器打开」）。';
+   ?'3D 画面没有启动，但界面仍然能显示。页面脚本或渲染初始化失败，具体信息见下。若这是 DSH 内置网页预览，请复制本页地址，改用手机 Chrome / Edge 打开。'
+   :'3D 画面没有启动，但界面仍然能显示。当前内置网页预览没有 WebGL2，Three.js 无法创建渲染器。请复制本页地址，改用手机 Chrome / Edge 打开。';
   p.style.cssText='margin:0 0 10px';wrap.appendChild(p);
   var pre=document.createElement('pre');pre.textContent=detail;
   pre.style.cssText='white-space:pre-wrap;word-break:break-all;background:#1a3336;border:1px solid var(--line,#3a5351);border-radius:10px;padding:10px;font:12px/1.45 ui-monospace,monospace;max-height:38vh;overflow:auto;margin:0 0 10px';wrap.appendChild(pre);
