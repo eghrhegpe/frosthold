@@ -1,7 +1,7 @@
 """S31: R5 Phase 4.1 贸易站最小可运行原型。
 
 锁定：
-  S31.1 建造条/建造页有贸易站入口与 35木15石成本。
+  S31.1 当前建造目录「聚落」分类有贸易站卡片与 35 木材 + 15 石料成本，点击进入放置模式。
   S31.2 免费放置并完工 3×3 贸易站；商队周期到达后总览出现报价/库存/批次 UI。
   S31.3 真实点击成交按钮会扣木材、加石料、递减库存并写入 merchant_trade 账本。
   S31.4 总览仍恰有 6 张 statCard，未新增卡片；存档重载后贸易站与报价恢复。
@@ -20,6 +20,8 @@ def _overview(page):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
       const trade = document.querySelector('[data-trade-panel]');
       const deal = document.querySelector('[data-trade-action="deal"][data-trade-id="wood_to_stone"]');
       return {
@@ -60,25 +62,34 @@ def scenario(pw, url):
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
     page.evaluate("() => { const F = window.__frost; if (F.p2 && F.p2.buildSequence) { F.p2.buildSequence.unlockAll(true); F.refreshHUD(); } }")
 
-    # ---- S31.1 建造入口与成本 -------------------------------------------------------------
-    bar = page.evaluate(r"""() => [...document.querySelectorAll('#buildbar [data-build]')]
-      .map(el => ({type: el.dataset.build, text: el.textContent.replace(/\s+/g, ' ').trim()}))""")
-    trade_btn = next((x for x in bar if x['type'] == 'tradingPost'), None)
-    check("S31.1a 建造条出现贸易站按钮并标明 35木15石",
-          trade_btn is not None and '35木15石' in trade_btn['text'],
-          {"bar": bar, "trade": trade_btn})
-
-    build_catalog = page.evaluate(r"""() => {
+    # ---- S31.1 当前建造目录入口与成本 -------------------------------------------------------
+    card = page.evaluate(r"""() => {
       const F = window.__frost;
-      if (F.activePage !== 'build') document.querySelector('[data-page="build"]').click();
+      F.resources.wood = 100; F.resources.stone = 50;
+      const panel = document.getElementById('pagePanel');
+      if (!panel.classList.contains('open')) panel.classList.add('open');
+      if (F.activePage !== 'build') document.querySelector('#navPages [data-page="build"]').click();
+      const tab = document.querySelector('#pageContent [data-category="village"]');
+      if (tab) tab.click();
       F.renderPage();
-      const cat = document.querySelector('.buildChoices');
-      return cat ? cat.textContent.replace(/\s+/g, ' ').trim() : '';
+      const btn = document.querySelector('#pageContent [data-build-card="tradingPost"]');
+      if (!btn) return null;
+      const out = {text: btn.textContent.replace(/\s+/g, ' ').trim(), title: btn.title,
+                   disabled: btn.disabled, mode: null, closed: null};
+      btn.click();
+      out.mode = F.mode; out.closed = !panel.classList.contains('open');
+      F.setMode('select');
+      return out;
     }""")
-    check("S31.1b 建造页出现贸易站新建行、成本、尺寸与岗位",
-          '贸易站' in build_catalog and '35 木材 + 15 石料' in build_catalog
-          and '3×3' in build_catalog and '1 个商人岗位' in build_catalog,
-          {"catalog": build_catalog[:500]})
+    print("  tradingPost card:", card)
+    check("S31.1a 建造目录「聚落」分类出现贸易站卡片并标明 35 木材 + 15 石料",
+          card is not None and not card['disabled'] and '贸易站' in card['text']
+          and '35 木材 + 15 石料' in card['text'],
+          card)
+    check("S31.1b 贸易站卡片说明含 3×3 与 1 个商人岗位，点击进入放置模式并关闭面板",
+          card is not None and '3×3' in card['title'] and '1 个商人岗位' in card['title']
+          and card['mode'] == 'tradingPost' and card['closed'] is True,
+          card)
 
     # ---- S31.2 免费放置、完工、等待商队 ----------------------------------------------------
     spot = _place_complete(page)
@@ -141,6 +152,12 @@ def scenario(pw, url):
         timeout=30000)
     reloaded = page.evaluate(r"""() => {
       const F = window.__frost;
+      const panel = document.getElementById('pagePanel');
+      if (!panel.classList.contains('open')) panel.classList.add('open');
+      if (F.activePage !== 'overview') document.querySelector('#navPages [data-page="overview"]').click();
+      F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
       const b = F.buildings.find(x => x.type === 'tradingPost' && x.progress >= 1);
       return {
         hasPost: !!b,

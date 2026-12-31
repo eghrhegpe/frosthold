@@ -259,7 +259,8 @@ window.__frost = {
   get activePage(){return activePage},
   get preview(){return preview},
   get selected(){return selected},
-  get scene(){return scene}, get world(){return world}, get camera(){return camera},
+  get scene(){return scene}, get world(){return world}, get worldMeta(){return WORLD}, get camera(){return camera},
+  placeBlockReason, spaceCompatReason, newWorld,
   get renderer(){return renderer}, get controls(){return controls},
   setMode, placeBuilding, canPlace, footprintCells, cellAt, findPath, inspect, renderPage,
   refreshHUD, save, load, makePreview, siteApproach, stockpileApproach, reservedWood,
@@ -300,6 +301,13 @@ def instrument(html_path):
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
+    def do_GET(self):
+        # 模板里的 /__frost-report 是 WebGL 诊断信标；测试静态服务器只返回 204，避免控制台 404 噪声。
+        if self.path.startswith("/__frost-report"):
+            self.send_response(204)
+            self.end_headers()
+            return
+        super().do_GET()
 
 def serve(html_path):
     html = instrument(html_path)

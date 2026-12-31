@@ -68,7 +68,7 @@
 - 面包房已加燃料安全线：本地有柴且总木柴扣掉本批 1 柴后仍不低于 `productionTargets().firewood.target`（冬季取暖储备）才开岗/工作（T46.4）；面包房补料也不会把全村木柴搬到低于取暖储备，本地柴垛消耗不减少全村取暖库存。
 - 参考依据：Anno 1800 工厂成品仓约等于 8/4/2/1 批（产量越快批数越少），模组输入仓常见 3–6 批、输出 4–6 批；Banished 没有建筑级输入缓存，物资放在料堆/仓库/集市。Frosthold 取连续加工输入 4–6 批、成品 2–4 批的折中，并按单建筑加工节奏微调为上表。
 
-## 住宅冬季柴垛（T63 原型）
+## 住宅冬季柴垛（T64 原型）
 
 生产建筑本地缓存之后，住宅（house / stoneHouse / hall / dorm）也在秋冬把木柴搬进自己门口的真实柴垛，冬季逐栋只烧本地柴，不再从全村库存虚空扣柴：
 
@@ -89,7 +89,7 @@
 ## 实际结果
 
 - `node build.mjs`：通过，重建 `frosthold-threejs.html`。
-- `node tests/core.mjs`：`472/472 passed`（含建筑缓存 T62.1–T62.7、住宅柴垛 T63.1–T63.5、取暖总池口径适配 T8.2/T9.4 与更新后的五年挑战基线）。
+- `node tests/core.mjs`：`472/472 passed`（含建筑缓存 T62.1–T62.7、住宅柴垛 T64.1–T64.5、取暖总池口径适配 T8.2/T9.4 与更新后的五年挑战基线）。
 - 浏览器场景 `python3 tests/audit.py frosthold-threejs.html s36`：`7/7 passed`，覆盖面包房解锁、付费施工、水磨→独立面粉→面包链、目标停产、缓存摘要文案、截图、存读档。
 - `node tests/budget.mjs`：3/3 硬门槛通过（HTML 与 src 一致，有既有体积提示）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 项对齐全部通过，无页面错误。

@@ -106,7 +106,7 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 .listCard,.inspectrow,.rowActions{display:flex;align-items:center;gap:7px}
 .listCard{justify-content:space-between;margin-bottom:7px}
 .listCard>div{min-width:0}
-.listCard button{padding:6px 9px;min-height:34px}
+.listCard button{padding:6px 9px;min-height:34px;white-space:normal;max-width:140px}
 .listCard [aria-pressed=true]{background:#244c3d;color:var(--good);border-color:#628b74}
 .listCard[aria-current=true]{border-color:var(--gold);outline:none;background:#293f38}
 .productionRow{display:block}

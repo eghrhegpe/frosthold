@@ -35,6 +35,13 @@ function p2ClothesFuelMult(){
 }
 p2.clothesCoverage=p2ClothesCoverage;
 p2.clothesFuelMult=p2ClothesFuelMult;
+// 裁缝是否需要继续做衣服：成衣库存+在途达到人口（全员覆盖）后停自动生产，避免把皮革耗成多余成衣。
+function tailorNeedsClothes(){
+  const pop=Math.max(1,villagers.length);
+  const pending=typeof pendingGoods==='function'?pendingGoods('clothes'):0;
+  return (resources.clothes||0)+pending+1e-9<pop;
+}
+p2.tailor={needsClothes:tailorNeedsClothes};
 
 // ── 建筑体块：木屋 + 晾晒/缝制架（成衣挂在架上） ─────────────────────────────────────
 
@@ -44,6 +51,7 @@ p2.jobs.tailor={
   canAssign(b,v){return true},
   work(v,b){
     if(buildingOutputFull(b))return false;
+    if(!tailorNeedsClothes())return false;
     if(!buildingConsumeInput(b,'leather',P2_TAILOR_LEATHER_COST))return false;
     resources.leatherUsed=(resources.leatherUsed||0)+P2_TAILOR_LEATHER_COST;
     dropGoods(v,b,'clothes',P2_TAILOR_CLOTHES_PER_CYCLE);

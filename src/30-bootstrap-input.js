@@ -176,8 +176,8 @@ for(const [mobile,original] of [['mobileInspectRotate','rotateInspect'],['mobile
 $('rotateInspect').onclick=()=>{
  if(!selected||demolitionTarget)return;
  const b=selected,newRot=(b.rot+1)%4,cells=footprintCells(b.type,b.x,b.z,newRot);
- if(cells.some(t=>!t||t.type==='water'||(t.build&&t.build!==b))||Math.max(...cells.map(t=>t.y))-Math.min(...cells.map(t=>t.y))>.42){
-  message('无法旋转：新朝向会占用其他地块、进入水域或坡度过大。');
+ if(cells.some(t=>spaceCompatReason(buildingSpaceKind(b.type),t,b))||Math.max(...cells.map(t=>t.y))-Math.min(...cells.map(t=>t.y))>.42){
+  message('无法旋转：新朝向会占用其他地块、道路、水域或坡度过大。');
   if(mobileHUD.matches)$('inspectNotice').textContent=$('status').textContent;
   return;
  }
@@ -233,7 +233,27 @@ function demolishSelected(){if(!selected||selected.type==='hall')return;const b=
  if(displacedHomes.length)reassignDisplacedHomes(displacedHomes); // 容量守卫通过后，把被拆民居居民改派到剩余空床
  syncDrops();
  closeInspect();refreshHUD();message('建筑已拆除，回收了部分材料。')}
-document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=rotatePreview;$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm(first30?'只清除五年挑战存档并重开？':'确定清除本机存档并重新开始？')){resettingSave=true;localStorage.removeItem(saveSlot);location.reload()}};
+// 世界生命周期（P0）：重置=同种子重新开始；新建世界=新种子/新地形。二者都清空当前存档再由启动阶段生成世界。
+function worldBootQuery(seed){
+ const parts=[];if(first30)parts.push('first30=1');if(WILDLIFE_QUERY)parts.push('wildlife=1');
+ parts.push('new=1','seed='+((seed>>>0)));
+ return '?'+parts.join('&');
+}
+function freshWorldSeed(){
+ const mixed=(((Date.now()&0x7fffffff)^Math.imul(++worldInstanceSeq,2654435761))>>>0);
+ return mixed||1;
+}
+function startFreshWorld(seed){
+ resettingSave=true;
+ try{localStorage.removeItem(saveSlot)}catch(e){}
+ location.search=worldBootQuery(seed);
+}
+function newWorld(seed){
+ const s=seed==null?freshWorldSeed():parseWorldSeed(seed);
+ if(s===null){message('世界种子必须是 0~4294967295 的整数。');return false;}
+ startFreshWorld(s);return s;
+}
+document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=rotatePreview;$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm(first30?'只清除五年挑战存档并按当前世界种子重开？':'确定清除本机存档并按当前世界种子重开？'))startFreshWorld(WORLD.seed)};$('newWorld').onclick=()=>{if(confirm('生成新种子并开始一张全新地形？'))newWorld()};
 // exp/hotkeys-batch：桌面快捷键（实验原型）。数字/0 按 buildbar 顺序切模式，Space 暂停/继续，R 旋转，H 总览，F 定位所选。
 let lastSpeedForPause=1;
 document.querySelectorAll('#buildbar [data-build]').forEach((b,i)=>{if(i<=9)b.title=(b.title?b.title+' · ':'')+'快捷键 '+(i===9?'0':String(i+1));});

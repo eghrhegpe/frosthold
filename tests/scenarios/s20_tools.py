@@ -1,10 +1,10 @@
-"""S20: iron ore & tools -- mine / blacksmith / overview line / save-load.
+"""S20: iron ore & tools -- build cards / mine / blacksmith / overview line / save-load.
 
-Locks slice 2.1 (src/12-p2-tools.js):
-  S20.1 build bar buttons + build popovers exist and enter the matching placement mode
+Migrated to the current quick-panel UI and local input buffers (src/12c-building-buffers.js):
+  S20.1 build page industry cards for mine + blacksmith exist and enter the matching placement mode
   S20.2 mine rejected on open ground, placeable next to rock, hauls ore after completion
-  S20.3 blacksmith turns 2 ore + 1 wood into 1 tool, stops at tools=30
-  S20.4 overview adds the 矿冶与工具 line while the 中央堆场 row stays identical to s18
+  S20.3 blacksmith turns 2 local ore + 1 local wood into 1 tool (2 crafts) and stops at tools=30
+  S20.4 overview detail rows: semantic stock row stays present and 矿冶与工具 line matches state
   S20.5 ore/tools/toolWear survive save+reload (old saves missing them backfill defaults)
   S20.6 no page errors
 """
@@ -12,80 +12,62 @@ from audit import check, open_game, launch
 
 
 def scenario(pw, url):
-    print("\n=== S20 iron ore & tools (mine / blacksmith / overview / persistence) ===")
+    print("\n=== S20 iron ore & tools (build cards / mine / blacksmith / overview / persistence) ===")
     b, ctx = launch(pw)
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
     page.evaluate("() => { const F = window.__frost; if (F.p2 && F.p2.buildSequence) { F.p2.buildSequence.unlockAll(true); F.refreshHUD(); } }")
 
-    # ---- S20.1 build bar buttons + build popovers + click into mode -------------------------------
-    ui = page.evaluate("""() => {
-      const F = window.__frost;
-      const mb = document.querySelector('#buildbar [data-build="mine"]');
-      const bb = document.querySelector('#buildbar [data-build="blacksmith"]');
-      const panel = document.getElementById('pagePanel');
-      if (!panel.classList.contains('open')) panel.classList.add('open');
-      document.querySelector('[data-page="build"]').click();
-      F.renderPage();
-      const content = document.getElementById('pageContent');
-      content.querySelector('[data-category="industry"]').click();
-      const cards = ['mine','blacksmith'].map(key=>{
-        content.querySelector('[data-quick="'+key+'"]').click();
-        return content.querySelector('#quickInfo:popover-open').textContent;
-      });
-      return {
-        mineBtn: mb ? mb.textContent.trim() : null,
-        smithBtn: bb ? bb.textContent.trim() : null,
-        mineRow: cards.some(t => t.includes('矿场') && t.includes('20 木材 + 10 石料') && t.includes('靠近岩石露头开采铁矿石')),
-        smithRow: cards.some(t => t.includes('铁匠铺') && t.includes('25 木材 + 10 石料') && t.includes('把铁矿石与木材锻造成工具')),
-        mineModeBtn: !!content.querySelector('[data-quick="mine"]'),
-        smithModeBtn: !!content.querySelector('[data-quick="blacksmith"]'),
-      };
-    }""")
-    print("  build UI:", ui)
-
-    def click_mode(mode):
-        return page.evaluate("""(mode) => {
-          const F = window.__frost;
+    # ---- S20.1 build page cards + click into mode ------------------------------------------------
+    def open_build_category():
+        page.evaluate("""() => {
           const panel = document.getElementById('pagePanel');
           if (!panel.classList.contains('open')) panel.classList.add('open');
           document.querySelector('[data-page="build"]').click();
-          F.renderPage();
-          document.querySelector('#pageContent [data-quick="' + mode + '"]').click();
-          const btn = document.querySelector('#pageContent [data-mode="' + mode + '"]');
-          if (!btn) return {clicked: false, mode: F.mode};
-          btn.click();
-          return {clicked: true, mode: F.mode, panelOpen: panel.classList.contains('open')};
-        }""", mode)
+          window.__frost.renderPage();
+        }""")
+        page.wait_for_timeout(120)
+        if page.locator('[data-mobile-details="true"]').count():
+            page.click('[data-mobile-details="true"]'); page.wait_for_timeout(120)
+        cat = page.locator('[data-category="industry"]')
+        if cat.count():
+            cat.click(); page.wait_for_timeout(120)
 
-    m_mine = click_mode("mine")
-    m_smith = click_mode("blacksmith")
+    open_build_category()
+    ui = page.evaluate("""() => {
+      const mine = document.querySelector('#pageContent [data-build-card="mine"]');
+      const smith = document.querySelector('#pageContent [data-build-card="blacksmith"]');
+      const read = el => el ? {text: el.textContent.replace(/\\s+/g, ' ').trim(), title: el.title, disabled: el.disabled} : null;
+      return {mine: read(mine), smith: read(smith)};
+    }""")
+    print("  build cards:", ui)
+    m_mine = {"clicked": False, "mode": None}
+    m_smith = {"clicked": False, "mode": None}
+    if ui["mine"] and not ui["mine"]["disabled"]:
+        page.locator('#pageContent [data-build-card="mine"]').click(); page.wait_for_timeout(120)
+        m_mine = {"clicked": True, "mode": page.evaluate("() => window.__frost.mode")}
+    open_build_category()
+    if ui["smith"] and not ui["smith"]["disabled"]:
+        page.locator('#pageContent [data-build-card="blacksmith"]').click(); page.wait_for_timeout(120)
+        m_smith = {"clicked": True, "mode": page.evaluate("() => window.__frost.mode")}
     print("  click mine ->", m_mine, "| click blacksmith ->", m_smith)
-    check("S20.1 buildbar buttons (矿场/铁匠铺) + build popovers exist and clicking enters matching mode",
-          ui["mineBtn"] == "⛏ 矿场 · 20木10石" and ui["smithBtn"] == "🔨 铁匠铺 · 25木10石"
-          and ui["mineRow"] and ui["smithRow"] and ui["mineModeBtn"] and ui["smithModeBtn"]
+    check("S20.1 build page industry cards (矿场/铁匠铺) exist and clicking enters matching mode",
+          bool(ui["mine"]) and "矿场" in ui["mine"]["text"] and "靠近金色岩格采铁" in ui["mine"]["title"]
+          and bool(ui["smith"]) and "铁匠铺" in ui["smith"]["text"] and "铁矿石与木材锻造工具" in ui["smith"]["title"]
           and m_mine["clicked"] and m_mine["mode"] == "mine"
           and m_smith["clicked"] and m_smith["mode"] == "blacksmith",
           {"ui": ui, "mine": m_mine, "smith": m_smith})
 
-    # ---- S20.2 mine placement rule + ore delivery ---------------------------------------------------
+    # ---- S20.2 mine placement rule + ore delivery -----------------------------------------------
     mine = page.evaluate("""() => {
       const F = window.__frost;
-      const footOk = (x, z) => {
-        const cells = F.footprintCells('mine', x, z, 0);
-        return cells.length && cells.every(c => c && c.owned && c.type !== 'water' && !c.build)
-          && Math.max(...cells.map(c => c.y)) - Math.min(...cells.map(c => c.y)) <= 0.42;
-      };
       const noRockNear = (x, z) => !F.grid.some(t => t.type === 'rock' && Math.hypot(t.wx - x, t.wz - z) <= 2.0);
+      // Find ground where an ordinary 2x2 house is legal but the mine rule rejects it because no rock is nearby.
       let noRock = null;
-      for (const t of F.grid) {
-        if (!t.owned || t.type === 'water' || t.build) continue;
-        const x = Math.round(t.wx), z = Math.round(t.wz);
-        if (footOk(x, z) && noRockNear(x, z)) { noRock = {x, z}; break; }
+      for (let x = -8; x <= 8 && !noRock; x++) for (let z = -8; z <= 8 && !noRock; z++) {
+        if (F.canPlace('house', x, z, 0) && !F.canPlace('mine', x, z, 0) && noRockNear(x, z)) noRock = {x, z};
       }
-      const farOk = !!noRock && F.canPlace('mine', noRock.x, noRock.z, 0) === false;
-      // expand territory to the whole non-water map, then find a valid 2x2 footprint next to a rock
-      for (const t of F.grid) if (t.type !== 'water') t.owned = true;
+      const farOk = !!noRock;
       let spot = null;
       for (let x = -9; x <= 9 && !spot; x++) for (let z = -9; z <= 9 && !spot; z++) {
         if (!F.canPlace('mine', x, z, 0)) continue;
@@ -94,8 +76,8 @@ def scenario(pw, url):
         spot = {x, z};
       }
       const nearOk = !!spot && F.canPlace('mine', spot.x, spot.z, 0) === true;
-      // silence other producers so ore can only come from the mine
       for (const b of F.buildings) if (['farm', 'lumber', 'woodcutter', 'gather'].includes(b.type)) b.active = false;
+      F.resources.wood = Math.max(F.resources.wood, 100); F.resources.stone = Math.max(F.resources.stone, 100);
       let placed = false;
       if (spot) placed = F.placeBuilding('mine', spot.x, spot.z, 0, true) === true;
       const mineB = F.buildings[F.buildings.length - 1];
@@ -116,10 +98,11 @@ def scenario(pw, url):
           and abs((mine["ore"] - mine["ore0"]) - (mine["delOre"] - mine["del0"])) < 1e-6,
           mine)
 
-    # ---- S20.3 blacksmith conversion + tools cap ----------------------------------------------------
+    # ---- S20.3 blacksmith conversion + tools cap (uses local ore input buffer) --------------------
     smith = page.evaluate("""() => {
       const F = window.__frost;
       for (const b of F.buildings) b.active = false; // only the new blacksmith will run
+      F.resources.wood = Math.max(F.resources.wood, 150); F.resources.stone = Math.max(F.resources.stone, 100);
       let spot = null;
       for (let x = -9; x <= 9 && !spot; x++) for (let z = -9; z <= 9 && !spot; z++) {
         if (F.canPlace('blacksmith', x, z, 0)) spot = {x, z};
@@ -131,38 +114,72 @@ def scenario(pw, url):
       while (placed && bs.progress < 1 && t < 600) { F.fast(1); t++; }
       const built = placed && bs.type === 'blacksmith' && bs.progress >= 1;
       if (!built) return {spot, placed, built};
-      const base = {ore: 10, wood: 100, tools: 20};
-      F.resources.ore = base.ore; F.resources.wood = base.wood; F.resources.tools = base.tools; F.resources.toolWear = 0;
+      // 8 ore + 2 wood already sit inside the blacksmith's two local buffers; clear leftover ore/wood
+      // lots and carriers from the earlier mine run so no refill batch can alter the local buffers mid-measurement.
+      for (const l of [...F.groundLots]) {
+        if (l.kind !== 'ore' && l.kind !== 'wood') continue;
+        for (const v of F.villagers) {
+          if (v.lot === l) {
+            delete l.worker;
+            v.lot = null; v.state = 'idle'; v.job = null; v.carry = null; v.carryAmount = 0;
+            if (v.cargo) v.cargo.visible = false;
+          }
+        }
+        const idx = F.groundLots.indexOf(l); if (idx >= 0) F.groundLots.splice(idx, 1);
+      }
+      for (const v of F.villagers) {
+        if (v.carry === 'ore' || v.carry === 'wood') {
+          v.carry = null; v.carryAmount = 0; v.state = 'idle'; v.job = null;
+          if (v.cargo) v.cargo.visible = false;
+        }
+      }
+      F.resources.ore = 0; F.resources.wood = 0; F.resources.tools = 20; F.resources.toolWear = 0;
+      if (!bs.inputs) bs.inputs = {};
+      bs.inputs.ore = 8; bs.inputs.wood = 2;
       const baseDel = F.deliveries.tools || 0;
       let first = null, second = null;
       for (let i = 0; i < 8000; i++) {
         F.step(0.05);
         const d = F.deliveries.tools || 0;
-        if (!first && d >= baseDel + 1) first = {ore: F.resources.ore, wood: F.resources.wood, tools: F.resources.tools, d};
-        else if (first && d >= first.d + 1) { second = {ore: F.resources.ore, wood: F.resources.wood, tools: F.resources.tools, d}; break; }
+        if (!first && d >= baseDel + 1) first = {localOre: bs.inputs.ore, localWood: bs.inputs.wood, ore: F.resources.ore, wood: F.resources.wood, tools: F.resources.tools, d};
+        else if (first && d >= first.d + 1) { second = {localOre: bs.inputs.ore, localWood: bs.inputs.wood, ore: F.resources.ore, wood: F.resources.wood, tools: F.resources.tools, d}; break; }
       }
-      // tools=30: must stop crafting without consuming ore/wood
-      F.resources.tools = 30; F.resources.ore = 10; F.resources.wood = 100;
+      // tools=30: must stop crafting without consuming local ore/local wood or global wood
+      bs.inputs.ore = 4; bs.inputs.wood = 2;
+      F.resources.tools = 30; F.resources.ore = 0; F.resources.wood = 100;
       const delBefore = F.deliveries.tools || 0;
       F.fast(20);
       return {
-        spot, placed, built, first, second,
-        dOre: second ? second.ore - base.ore : null,
-        dWood: second ? second.wood - base.wood : null,
-        dTools: second ? second.tools - base.tools : null,
-        cap: {tools: F.resources.tools, ore: F.resources.ore, wood: F.resources.wood, delDelta: (F.deliveries.tools || 0) - delBefore},
+        spot, placed, built, first, second, baseDel,
+        dOreLocal: second ? second.localOre - 8 : null,
+        dWoodLocal: second ? second.localWood - 2 : null,
+        dTools: second ? second.tools - 20 : null,
+        cap: {tools: F.resources.tools, ore: F.resources.ore, localOre: bs.inputs.ore, localWood: bs.inputs.wood, wood: F.resources.wood, delDelta: (F.deliveries.tools || 0) - delBefore},
       };
     }""")
     print("  blacksmith:", smith)
-    check("S20.3 blacksmith turns 2 ore + 1 wood into 1 tool (2 deliveries: -4 ore / -2 wood / +2 tools) and stops at tools=30",
+    def craft_snapshot_ok(snap, base_del):
+        if not snap: return False
+        consumed_ore = 8 - snap["localOre"]
+        consumed_wood = 2 - snap["localWood"]
+        if consumed_ore < 0 or consumed_ore % 2 != 0 or consumed_wood < 0: return False
+        crafts = consumed_ore // 2
+        delivered = snap["d"] - base_del
+        # Each craft consumes exactly 2 local ore + 1 local wood (both global stocks are 0, so no refill);
+        # delivery may lag by up to outputWait=2.
+        return (snap["ore"] == 0 and snap["wood"] == 0 and consumed_wood == crafts
+                and delivered >= 1 and 0 <= crafts - delivered <= 2
+                and snap["tools"] == 20 + delivered)
+    base_del = smith.get("baseDel")
+    check("S20.3 blacksmith turns 2 local ore + 1 local wood into 1 tool (deliveries lag crafts by <= outputWait=2) and stops at tools=30",
           smith.get("built") is True and smith.get("first") is not None and smith.get("second") is not None
-          and smith["first"]["ore"] == 8 and smith["first"]["wood"] == 99 and smith["first"]["tools"] == 21
-          and smith["dOre"] == -4 and smith["dWood"] == -2 and smith["dTools"] == 2
-          and smith["cap"]["tools"] == 30 and smith["cap"]["ore"] == 10 and smith["cap"]["wood"] == 100
-          and smith["cap"]["delDelta"] == 0,
+          and craft_snapshot_ok(smith["first"], base_del) and craft_snapshot_ok(smith["second"], base_del)
+          and smith["second"]["d"] == base_del + 2
+          and smith["cap"]["tools"] == 30 and smith["cap"]["ore"] == 0 and smith["cap"]["localOre"] == 4
+          and smith["cap"]["localWood"] == 2 and smith["cap"]["wood"] == 100 and smith["cap"]["delDelta"] == 0,
           smith)
 
-    # ---- S20.4 overview line + unchanged 中央堆场 row ------------------------------------------------
+    # ---- S20.4 overview detail row + semantic stock row -------------------------------------------
     overview = page.evaluate("""() => {
       const F = window.__frost;
       F.resources.ore = 7; F.resources.tools = 13; F.resources.toolWear = 27;
@@ -170,28 +187,34 @@ def scenario(pw, url):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       document.querySelector('[data-page="overview"]').click();
       F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden) { more.click(); F.renderPage(); }
       const rows = [...document.querySelectorAll('#pageContent .pageSection')].map(el => el.textContent.trim());
-      const center = rows.filter(t => t.startsWith('中央堆场'));
+      const stockEls = [...document.querySelectorAll('#pageContent [data-overview-row="stock"]')];
       const smelt = rows.filter(t => t.startsWith('矿冶与工具'));
-      const expectCenter = `中央堆场 · 已入库 ${Math.floor(F.resources.wood)} 木材 / ${Math.floor(F.resources.food)} 食物 / ${Math.floor(F.resources.stone)} 石料 / ${Math.floor(F.resources.firewood ?? 0)} 木柴`;
       const expectSmelt = '矿冶与工具 · 铁矿石 7 / 工具 13/30';
       return {
-        page: F.activePage, centerCount: center.length, centerRow: center[0] || '', expectCenter,
+        page: F.activePage, stockCount: stockEls.length, stockRow: stockEls[0] ? stockEls[0].textContent.trim() : '',
         smeltCount: smelt.length, smeltRow: smelt[0] || '', expectSmelt,
       };
     }""")
     print("  overview:", overview)
-    check("S20.4 overview shows 矿冶与工具 · 铁矿石 X / 工具 Y/30 and keeps the 中央堆场 row identical to s18",
-          overview["page"] == "overview" and overview["centerCount"] == 1
-          and overview["centerRow"] == overview["expectCenter"]
+    check("S20.4 overview shows 矿冶与工具 · 铁矿石 X / 工具 Y/30 and keeps one semantic stock row",
+          overview["page"] == "overview" and overview["stockCount"] == 1
+          and overview["stockRow"].startswith("全村库存 · 已入库 ")
           and overview["smeltCount"] == 1 and overview["smeltRow"] == overview["expectSmelt"],
           overview)
 
     # ---- S20.5 save / reload persistence ------------------------------------------------------------
     page.evaluate("""() => {
       const F = window.__frost;
+      F.gameSpeed = 0;
+      for (const b of F.buildings) b.active = false;
       F.resources.ore = 7; F.resources.tools = 13; F.resources.toolWear = 27;
       F.save();
+      // Freeze page1's 5s autosave so it cannot overwrite the fixture while later pages load.
+      const orig = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(k, v) { if (k === 'frosthold-three-save') return; return orig.call(this, k, v); };
     }""")
     page2, errs2, logs2 = open_game(ctx, url)
     saved = page2.evaluate("""() => { const F = window.__frost;
@@ -206,7 +229,10 @@ def scenario(pw, url):
       delete d.resources.ore; delete d.resources.tools; delete d.resources.toolWear;
       delete d.deliveries.ore; delete d.deliveries.tools;
       d.savedAt = Date.now();
-      localStorage.setItem('frosthold-three-save', JSON.stringify(d));
+      const orig = Storage.prototype.setItem;
+      orig.call(localStorage, 'frosthold-three-save', JSON.stringify(d));
+      // Freeze page2 autosave after writing the legacy fixture.
+      Storage.prototype.setItem = function(k, v) { if (k === 'frosthold-three-save') return; return orig.call(this, k, v); };
     }""")
     page3, errs3, logs3 = open_game(ctx, url)
     old = page3.evaluate("""() => { const F = window.__frost;

@@ -39,7 +39,7 @@ function productionTargets(){
 function productionJobOpen(b,v){
  if(buildingOutputFull(b))return false;
  switch(b.type){
-  case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':break;
+  case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':case 'tailor':break;
   default:return true;
  }
  const t=productionTargets();
@@ -62,6 +62,7 @@ function productionJobOpen(b,v){
     buildingInputReady(b,'flour',P2_BAKERY_FLOUR_COST)&&
     buildingInputReady(b,'firewood',P2_BAKERY_FIREWOOD_COST)&&
     bakeryFuelReady(b,t.firewood.target)&&bakeryHasFoodRoom();
+  case 'tailor':return tailorNeedsClothes();
  }
  return true;
 }
@@ -71,7 +72,7 @@ function productionJobOpen(b,v){
 function productionJobStopped(b){
  if(buildingOutputFull(b))return true;
  switch(b.type){
-  case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':break;
+  case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':case 'tailor':break;
   default:return false;
  }
  const t=productionTargets();
@@ -92,6 +93,7 @@ function productionJobStopped(b){
     buildingInputReady(b,'flour',P2_BAKERY_FLOUR_COST)===false||
     buildingInputReady(b,'firewood',P2_BAKERY_FIREWOOD_COST)===false||
     !bakeryFuelReady(b,t.firewood.target);
+  case 'tailor':return !tailorNeedsClothes();
  }
  return false;
 }

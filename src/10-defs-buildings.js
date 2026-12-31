@@ -1,4 +1,4 @@
-// 场景（first30 / saveSlot）在 05-scenario.js 里统一声明；这里只定义建筑数据。
+// 场景（first30 / saveSlot）在 00-scenario.js 里统一声明；这里只定义建筑数据。
 const depotCenter={x:1.8,z:1.8};
 const fieldSurface={half:1.42,top:.14};
 const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮加工为口粮。",jobs:1},granary:{label:'粮仓',cost:{wood:20},w:2,d:2,desc:'本仓可储存合计 120 原粮与口粮。搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',cost:{wood:25},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
@@ -103,7 +103,41 @@ resolved.model(g,{box,roofMesh,roofPart,gable,wood,roof,mats,x,z,rot,progress,va
 const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE.EdgesGeometry(boxGeo(def.w,.025,def.d));_edgesGeoCache.set(_ek,_eg)}const outline=new THREE.LineSegments(_eg,mats.outline);outline.position.y=.035;g.add(outline);return g}
 function cellAt(x,z){let gx=Math.floor(x+HALF),gz=Math.floor(z+HALF);return grid.find(t=>t.x===gx&&t.z===gz)}
 function footprintCells(type,x,z,rot){const d=buildingDefs[type],w=rot%2?d.d:d.w,dep=rot%2?d.w:d.d;let arr=[];for(let ix=0;ix<w;ix++)for(let iz=0;iz<dep;iz++){let wx=Math.floor(x+HALF-w/2)+ix,wz=Math.floor(z+HALF-dep/2)+iz;arr.push(wx<0||wx>=SIZE?undefined:grid[wz*SIZE+wx])}return arr}
-function placeBlockReason(type,x,z,rot){const cells=footprintCells(type,x,z,rot);if(!cells.length||cells.some(t=>!t))return '超出地图边界';if(cells.some(t=>t.type==='water'))return '不能建在水域上';if(cells.some(t=>t.build))return '与已有建筑或工地重叠';if(cells.some(t=>t.x===Math.floor(depotCenter.x+HALF)&&t.z===Math.floor(depotCenter.z+HALF)))return '这里被中央堆场占用';if(excavations.some(q=>cells.includes(q.t)))return '请等待采石完成';if(type==='mill'&&!cells.some(c=>grid.some(t=>t.type==='water'&&Math.abs(t.x-c.x)+Math.abs(t.z-c.z)===1)))return '水磨需要紧邻水域';if(type==='plot'&&cells.some(t=>t.road))return '道路上不能种植';if(type==='gather'&&forestHabitatCount(x,z)<3)return '采集小屋需要附近有至少 3 片森林';let heights=cells.map(c=>c.y);if(Math.max(...heights)-Math.min(...heights)>.42)return '地面坡度过大（高差超过 0.42）';if(p2.placeRules[type]&&!p2.placeRules[type](x,z,rot,cells))return type==='mine'?'需要靠近岩石或已清理的岩格':type==='stonePit'?'此处地下石料已耗尽':'选址不满足该建筑的条件';return ''}
+// 统一空间占用规则（P0）：建筑/道路/资源/水域的关系只由这一张表和 spaceCompatReason 定义，
+// 不在各建筑类型里散落道路判断。树木与可清障岩石的“清障后允许”由施工清障/铺路清林流程执行。
+const SPACE_RULES={
+ building:{building:'forbid',road:'forbid',tree:'clear',rock:'clear',water:'forbid'},
+ road:{building:'forbid',road:'allow',tree:'clear',rock:'forbid',water:'forbid'},
+ bridge:{building:'forbid',road:'allow',tree:'clear',rock:'forbid',water:'allow'},
+};
+const SPACE_REASONS={
+ building:{building:'与已有建筑或工地重叠',road:'道路上不能建造',water:'不能建在水域上'},
+ road:{building:'道路不能穿过建筑或工地',rock:'道路需要避开岩石',water:'道路不能穿过水域'},
+};
+function buildingSpaceKind(type){return buildingDefs[type]?.spaceKind||'building'}
+function spaceCompatReason(kind,t,ignore=null){
+ if(!t)return '超出地图边界';
+ const rule=SPACE_RULES[kind]||SPACE_RULES.building;
+ if(t.type==='water'&&rule.water==='forbid')return SPACE_REASONS[kind]?.water||'不能占用水域';
+ if(t.build&&t.build!==ignore&&rule.building==='forbid')return SPACE_REASONS[kind]?.building||'与已有建筑或工地重叠';
+ if(t.road&&rule.road==='forbid')return SPACE_REASONS[kind]?.road||'与已有道路重叠';
+ if(t.type==='rock'&&rule.rock==='forbid')return SPACE_REASONS[kind]?.rock||'需要先清理岩石';
+ return '';
+}
+function placeBlockReason(type,x,z,rot){
+ const cells=footprintCells(type,x,z,rot);
+ if(!cells.length||cells.some(t=>!t))return '超出地图边界';
+ const kind=buildingSpaceKind(type);
+ for(const t of cells){const why=spaceCompatReason(kind,t);if(why)return why}
+ if(cells.some(t=>t.x===Math.floor(depotCenter.x+HALF)&&t.z===Math.floor(depotCenter.z+HALF)))return '这里被中央堆场占用';
+ if(excavations.some(q=>cells.includes(q.t)))return '请等待采石完成';
+ if(type==='mill'&&!cells.some(c=>grid.some(t=>t.type==='water'&&Math.abs(t.x-c.x)+Math.abs(t.z-c.z)===1)))return '水磨需要紧邻水域';
+ if(type==='gather'&&forestHabitatCount(x,z)<3)return '采集小屋需要附近有至少 3 片森林';
+ let heights=cells.map(c=>c.y);
+ if(Math.max(...heights)-Math.min(...heights)>.42)return '地面坡度过大（高差超过 0.42）';
+ if(p2.placeRules[type]&&!p2.placeRules[type](x,z,rot,cells))return type==='mine'?'需要靠近岩石或已清理的岩格':type==='stonePit'?'此处地下石料已耗尽':'选址不满足该建筑的条件';
+ return '';
+}
 function canPlace(type,x,z,rot){return !placeBlockReason(type,x,z,rot)}
 function makeConstructionSite(type,x,z,rot){const def=buildingDefs[type],g=new THREE.Group(),[ox,oz]=meshOffset(type,rot);g.position.set(x+ox,heightAt(x+ox,z+oz)+.035,z+oz);g.rotation.y=rot*Math.PI/2;const w=def.w,d=def.d;const k=w+'|'+d;let c=_siteGeoCache.get(k);if(!c){const padGeo=new THREE.PlaneGeometry(w,d);const pts=[[-w/2,0,-d/2],[w/2,0,-d/2],[w/2,0,d/2],[-w/2,0,d/2],[-w/2,0,-d/2]].map(v=>new THREE.Vector3(...v));c={padGeo,lineGeo:new THREE.BufferGeometry().setFromPoints(pts),stakeGeo:new THREE.CylinderGeometry(.035,.045,.55,5)};_siteGeoCache.set(k,c)}const pad=new THREE.Mesh(c.padGeo,mats.sitePad);pad.rotation.x=-Math.PI/2;g.add(pad);g.add(new THREE.Line(c.lineGeo,mats.siteLine));for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const stake=new THREE.Mesh(c.stakeGeo,mats.wood);stake.position.set(sx*w*.46,.27,sz*d*.46);g.add(stake)}
  // The group already rotates the local footprint. Rails sit on its four edges.
