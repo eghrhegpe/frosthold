@@ -250,9 +250,9 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   s2.resources.tools = 999;
   const spot = s2.findSpot('woodcutter');
   s2.seedBuild('woodcutter', spot[0], spot[1]);
-  const wc = s2.buildings.at(-1);
+  const wc = s2.buildings.at(-1); wc.inputs = { wood: 6 }; // 新本地输入缓存：给定一批木材才允许木柴周期
   const w = s2.villagers[0]; w.educated = true; w.age = 30 * 360;
-  s2.resources.wood = 100;
+  s2.resources.wood = 100; s2.resources.firewood = 0; // 自动目标下默认木柴已满会立即停产，压低木柴才能验证单周期倍率
   s2.forceWork(wc, w);
   let captured = null;
   const restore = s2.setDropSpy((vv, bb, kind, amount) => { if (vv === w && kind === 'firewood') captured = amount; });
@@ -266,9 +266,9 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   s3.resources.tools = 999;
   const spot3 = s3.findSpot('woodcutter');
   s3.seedBuild('woodcutter', spot3[0], spot3[1]);
-  const wc3 = s3.buildings.at(-1);
+  const wc3 = s3.buildings.at(-1); wc3.inputs = { wood: 6 }; // 新本地输入缓存：给定一批木材才允许木柴周期
   const w3 = s3.villagers[0]; w3.educated = false; w3.age = 30 * 360;
-  s3.resources.wood = 100;
+  s3.resources.wood = 100; s3.resources.firewood = 0; // 同上：压低木柴避免自动停产
   s3.forceWork(wc3, w3);
   let captured3 = null;
   const restore3 = s3.setDropSpy((vv, bb, kind, amount) => { if (vv === w3 && kind === 'firewood') captured3 = amount; });

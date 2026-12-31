@@ -102,7 +102,15 @@ if __name__ == '__main__':
             wild = wp.evaluate("() => { const r=window.__frost.scene.getObjectByName('wildlife-herds'); return {root:!!r,count:r?r.children.length:0}; }")
             assert wild['root'] and wild['count'] == 6, wild
             print('wildlife visual', wild)
+            wp.evaluate('() => window.__frost.save()')
             wp.close()
+            dp = ctx.new_page()
+            dp.goto(url, wait_until='load', timeout=60000)
+            dp.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
+            wildDefault = dp.evaluate("() => { const r=window.__frost.scene.getObjectByName('wildlife-herds'); return {root:!!r,count:r?r.children.length:0}; }")
+            assert wildDefault['root'] and wildDefault['count'] == 6, wildDefault
+            print('wildlife default-url reload', wildDefault)
+            dp.close()
             browser.close()
     finally:
         server.shutdown()

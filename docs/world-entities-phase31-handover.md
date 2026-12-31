@@ -47,6 +47,7 @@ Phase 3.1 不增加第四种自然对象，不引入 ECS / WorldEntity 基类 / 
 
 ### P2 鹿群场景入口与 3D 代表性鹿
 - `src/05-scenario.js`：`?wildlife=1` 查询入口（`WILDLIFE_QUERY`）将 `SCENARIO.features.wildlife` 置为 true；默认场景仍关闭。
+- `src/60-persistence-loop.js`：存档写入 `features.wildlife`；以 wildlife 模式存档后，即使从默认地址重开也会恢复开关并按鹿群狩猎；旧档有非空 `herds` 但无 `features` 字段时推断启用；`?wildlife=1` 对空存档仍可原地开启。
 - `src/14b-wildlife.js`：`herdVisualRoot` 命名为 `wildlife-herds`，每个鹿群最多渲染 6 只简单几何鹿，命名为 `deer-<herdId>-<idx>`；创建、恢复、换季与狩猎后重建；仅做表现，不改变 `HerdRecord`。兼容 Node stub 的 `.name` 赋值异常用 try/catch 包裹。
 
 ### 测试与文档
@@ -74,7 +75,7 @@ python3 tests/quick_panels.py
 ```
 
 结果：
-- `node tests/core.mjs`：`CORE SUMMARY: 453/453 passed; booted 345 fresh sims; 159455 ms total`
+- `node tests/core.mjs`：`CORE SUMMARY: 460/460 passed; booted 351 fresh sims; 176336 ms total`
 - `node tests/budget.mjs`：`3/3 hard gates passed; 2 size warning(s)`（源码/构建 HTML 体积提示为既有 WARN，不阻断）
 - `check_align.py`：`ALIGN SUMMARY: 31 ok, 0 bad, pageerrors: []`
 - `inspect_browser.py`：通过；输出 `wildlife visual {'root': True, 'count': 6}`，1360/360/320 全部建筑检查通过
@@ -87,7 +88,7 @@ python3 tests/quick_panels.py
 
 1. **树木 ID 与数组下标仍相等**：当前仅支持“身份与渲染槽位分离”，不支持稀疏 ID、实体销毁后数组重排。已在设计文档身份契约中写明，未来做稀疏/销毁时必须先把所有 `treePositions[index]` 读取改为 `treeRecord(id)`。
 2. **鹿群 `foodReserve` 是繁殖储备**：不模拟草料消耗、树苗啃食、冬季食物短缺或栖息地退化；不要把它当生态食物库存，也不要再并列建立第二套动物食物账本。
-3. **wildlife 默认关闭，无正式 HUD/管理面板**：目前只有 `?wildlife=1` 查询入口与 3D 表现，没有鹿群管理、狩猎按钮或正式 HUD 入口；不应在正式经济平衡中默认打开。
+3. **wildlife 默认关闭，无正式 HUD/管理面板**：新档默认关闭；已有本局存档后开关随 `features.wildlife` 保存并在默认地址恢复。目前仍只有 `?wildlife=1` 作为新档开启入口与 3D 表现，没有鹿群管理、狩猎按钮或正式 HUD 入口；不应在正式经济平衡中默认打开。
 4. **松树视觉仅针叶配色 + 尺寸倍率**：没有独立松树几何模型；后续加模型不得改林业算法。
 5. **护林 UI 只设单建筑 Default 树种**：没有混交林/区域树种配置；`plantSpecies` 只存在 building 存档。
 6. **既有基线噪声**：`budget` 体积 WARN、`tests/audit.py frosthold-threejs.html s33 s34` 的 `__frost-report` 404、`--first30 --all` 的 `dry+cold+lost` 断言为既有基线问题，非本轮新增。
@@ -102,7 +103,7 @@ cd /home/user/frosthold/_worktrees/p1-port
 git status --short
 git log --oneline -3
 node build.mjs                         # 生成不入库的 frosthold-threejs.html
-node tests/core.mjs                    # 核心回归，约 160s，期望 453/453
+node tests/core.mjs                    # 核心回归，约 180s，期望 460/460
 node tests/budget.mjs                  # 3/3 hard gates
 python3 tests/check_align.py frosthold-threejs.html
 python3 tests/inspect_browser.py       # 浏览器 UI + ?wildlife=1 鹿群断言

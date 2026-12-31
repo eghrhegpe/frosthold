@@ -6021,8 +6021,8 @@ simCount+=8;
  // 鹿群区域种群：默认关闭不改变旧经济；开启后狩猎扣种群、繁殖/死亡守恒、存读不重复。
  const sim=boot(7);simCount++;
  sim.save();const empty=JSON.parse(sim.savedRaw);
- check('HERD 默认场景不启用鹿群：存档 herds 为空，旧狩猎经济口径不变',sim.herds.length===0&&Array.isArray(empty.herds)&&empty.herds.length===0,
-  {herds:sim.herds.length,saved:empty.herds?.length});
+ check('HERD 默认场景不启用鹿群：存档 herds 为空且保存 wildlife=false，旧狩猎经济口径不变',sim.herds.length===0&&Array.isArray(empty.herds)&&empty.herds.length===0&&empty.features?.wildlife===false,
+  {herds:sim.herds.length,saved:empty.herds?.length,wildlife:empty.features?.wildlife});
  sim.SCENARIO.features.wildlife=true;
  sim.ensureWildlife();
  const h=sim.herds[0];
@@ -6102,6 +6102,17 @@ simCount+=8;
  check('HERD3.1 旧空存档开启 wildlife 入口后读档自动初始化一个鹿群且再次 ensure 不重复',
   w.herds.length===1&&w.herds[0].population===12&&w.wildlifeBalanced(),
   {herds:w.herds.length,pop:w.herds[0]?.population,balanced:w.wildlifeBalanced()});
+ const keep=boot(7);simCount++;keep.savedRaw=sim.savedRaw;keep.load();
+ const kh=keep.herds[0],kcell=kh?keep.grid[kh.habitatCellKeys[0]]:null,kbefore=kh?.population,hbefore=keep.wildlifeLedger.harvests;
+ const kHunt=!!kh&&keep.p2.jobs.hunter.work(keep.villagers[0],{x:kcell.wx,z:kcell.wz,type:'hunter',progress:1,active:true});
+ check('HERD3.1 默认地址重开 wildlife 存档会恢复开关并按鹿群狩猎，不混用森林林食账本',
+  keep.SCENARIO.features.wildlife===true&&keep.herds.length===1&&kHunt&&kh.population===kbefore-1&&keep.wildlifeLedger.harvests===hbefore+1&&keep.wildlifeBalanced(),
+  {wildlife:keep.SCENARIO.features.wildlife,herds:keep.herds.length,hunt:kHunt,pop:kh?.population,harvests:keep.wildlifeLedger.harvests});
+ const legacy=JSON.parse(sim.savedRaw);delete legacy.features;
+ const lw=boot(7);simCount++;lw.savedRaw=JSON.stringify(legacy);lw.load();
+ check('HERD3.1 旧档有 herds 但无 features 字段时读档推断为 wildlife 启用，不改写鹿群与账本',
+  lw.SCENARIO.features.wildlife===true&&lw.herds.length===1&&lw.herds[0].population===sim.herds[0].population&&lw.wildlifeBalanced(),
+  {wildlife:lw.SCENARIO.features.wildlife,herds:lw.herds.length,pop:lw.herds[0]?.population,balanced:lw.wildlifeBalanced()});
 }
 
 
