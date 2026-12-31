@@ -111,7 +111,7 @@ function buildSeqHudHtml(s,adv,prog){
    `<div class="taskHudHead"><b data-build-stage="${s.def.id}">📜 ${s.index+1}/${BUILD_STAGES.length} · ${s.def.name}</b>`+
    (prog?`<span class="taskHudProg" data-build-progress>${prog.done}/${prog.need}</span>`:'')+`</div>`+
    `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${row[2]}`:''}`:'本阶段建筑已齐全，继续发展聚落'}${shortage?`<br>${shortage}`:''}</span>`+
-   (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}" ${shortage?'disabled':''}>建${buildingDefs[adv.type].label}</button>`:'')+
+   (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}"${shortage?' disabled':''}>建${buildingDefs[adv.type].label}</button>`:'')+
    `</div>${warnHtml}</div>`;
 }
 function buildSeqRefresh(){

@@ -2705,10 +2705,11 @@ function scriptedRun() {
 
   sim.resources.wood = 10;
   const shortageHtml = sim.p2.buildSequence.hudHtml(s, advice, prog);
-  check('T12.3j 建议资源不足时在原成本后追加 buildingShortage 括号文案，不另造扣料计算',
-    shortageHtml.includes('建议：民居 · 25 木材（可用木材还差 15）')
+  check('T12.3j 建议资源不足时复用 buildEntryAvailability/buildingShortage 写出缺口并禁用建议按钮（与建造目录同一套入口校验）',
+    shortageHtml.includes('建议：民居 · 25 木材<br>可用木材还差 15')
     && shortageHtml.includes('data-build-advice="house"')
-    && shortageHtml.includes('data-mode="house"'),
+    && shortageHtml.includes('data-mode="house"')
+    && shortageHtml.includes('data-build-advice="house" disabled'),
     shortageHtml);
 
   sim.resources.wood = 300;

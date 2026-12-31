@@ -171,7 +171,7 @@ def scenario(pw, url):
           page.evaluate("() => window.__frost.mode"))
     page.evaluate("() => window.__frost.setMode('select')")
 
-    # ---- S34.5 资源不足文案来自 buildingShortage，按钮仍可进入放置模式 ---------------------------
+    # ---- S34.5 资源不足文案来自 buildingShortage；沿用入口守卫：缺口直接写出且按钮禁用 ---------------------------
     page.evaluate(r"""() => {
       const F = window.__frost;
       F.resources.wood = 3;
@@ -179,14 +179,23 @@ def scenario(pw, url):
     }""")
     shortage = page.evaluate(HUD_JS)
     print("  wood shortage:", {k: shortage.get(k) for k in ("text", "btnMode", "disabled", "warns")})
-    check("S34.5 insufficient wood appends the shortage wording but does not disable the real granary button",
+    check("S34.5 insufficient wood shows the shortage wording from buildingShortage and disables the granary advice button",
           "建议：粮仓" in shortage.get("text", "")
           and "可用木材还差" in shortage.get("text", "")
           and any(ch.isdigit() for ch in shortage.get("text", "").split("可用木材还差", 1)[1])
           and shortage.get("adviceAttr") == "granary" and shortage.get("btnMode") == "granary"
-          and shortage.get("disabled") is False, shortage)
+          and shortage.get("disabled") is True, shortage)
+    page.locator('#taskHud [data-build-advice="granary"]').click(force=True, timeout=5000)
+    check("S34.5b a disabled advice button cannot enter placement while wood is short",
+          page.evaluate("() => window.__frost.mode") != "granary",
+          page.evaluate("() => window.__frost.mode"))
+    page.evaluate(r"""() => {
+      const F = window.__frost;
+      F.resources.wood = 300;
+      F.refreshHUD();
+    }""")
     page.locator('#taskHud [data-build-advice="granary"]').click(timeout=5000)
-    check("S34.5b shortage does not prevent clicking the advice button",
+    check("S34.5c once wood is available the advice button enters granary placement again",
           page.evaluate("() => window.__frost.mode") == "granary",
           page.evaluate("() => window.__frost.mode"))
     page.evaluate("() => window.__frost.setMode('select')")
