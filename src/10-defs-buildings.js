@@ -15,7 +15,10 @@ function houseVariant(b){if(!b)return undefined;return b.variant||(b.stone===tru
 function normalizeSavedBuilding(b){
  if(!b||typeof b!=='object')return b;
  let variant=b.variant;
- if((variant===undefined||variant===null||variant==='')&&b.stone===true)variant='stone';
+ if(b.stone===true){
+  if(variant===undefined||variant===null||variant==='')variant='stone';
+  else if(variant!=='stone')throw new Error(`建筑身份冲突：${b.type} 的 variant=${variant} 与旧字段 stone=true 表达不同身份`);
+ }
  const resolved=resolveBuilding(b.type,variant);
  const out={...b,type:resolved.canonicalType,variant:resolved.variant||undefined};
  delete out.stone;

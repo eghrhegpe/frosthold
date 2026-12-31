@@ -2821,6 +2821,79 @@ function scriptedRun() {
  check('T12.12 placeBuilding 拒绝未登记变体',!!placeBad&&/建筑变体未登记/.test(placeBad),placeBad);
 }
 
+// ---- T12.13 存档预验证先于状态修改 + 旧字段冲突检测 ----
+{
+ const sim=boot();simCount++;
+ sim.registerBuildingVariant('house','brick',{label:'砖屋',def:'stoneHouse'});
+ let same=null,sameErr=null;
+ try{ same=sim.normalizeSavedBuilding({type:'house',variant:'stone',stone:true}); }catch(e){ sameErr=String(e&&e.message||e); }
+ check('T12.13 variant=stone 与旧字段 stone=true 表达同一身份：允许迁移并移除旧字段',
+   !!same&&!sameErr&&same.type==='house'&&same.variant==='stone'&&!('stone' in same),{same,err:sameErr});
+ let conflict=null;
+ try{ sim.normalizeSavedBuilding({type:'house',variant:'brick',stone:true}); }
+ catch(e){ conflict=String(e&&e.message||e); }
+ check('T12.13 variant 与旧字段 stone=true 表达不同身份：拒绝迁移并报冲突',
+   !!conflict&&/建筑身份冲突/.test(conflict),conflict);
+}
+
+{
+ // 旧档三种表达在预验证边界迁移后都能正常读档
+ const sim=boot();simCount++;
+ sim.resources.wood=200;sim.resources.stone=100;
+ const spot=firstSpot(sim,'house');
+ sim.placeBuilding('stoneHouse',spot[0],spot[1],0,true);
+ const findStone=()=>sim.buildings.find(b=>b.type==='house'&&b.variant==='stone'&&b.x===spot[0]&&b.z===spot[1]);
+ sim.save();
+ let d=JSON.parse(sim.savedRaw);
+ let hb=d.buildings.find(b=>b.x===spot[0]&&b.z===spot[1]);
+ hb.type='stoneHouse';delete hb.variant;
+ sim.savedRaw=JSON.stringify(d);sim.load();
+ check('T12.13 旧档 type=stoneHouse 读档后归一化为 house+stone',!!findStone());
+
+ sim.save();
+ d=JSON.parse(sim.savedRaw);
+ hb=d.buildings.find(b=>b.x===spot[0]&&b.z===spot[1]);
+ hb.type='house';delete hb.variant;hb.stone=true;
+ sim.savedRaw=JSON.stringify(d);sim.load();
+ const legacyLoaded=findStone();
+ check('T12.13 旧档 b.stone=true 读档后归一化为 variant=stone 且不保留 stone 字段',
+   !!legacyLoaded&&legacyLoaded.stone===undefined,legacyLoaded&&{type:legacyLoaded.type,variant:legacyLoaded.variant,stone:legacyLoaded.stone});
+
+ sim.save();
+ d=JSON.parse(sim.savedRaw);
+ hb=d.buildings.find(b=>b.x===spot[0]&&b.z===spot[1]);
+ hb.type='house';delete hb.variant;delete hb.stone;
+ d.resources.stoneHouseKeys=[`${hb.x},${hb.z}`];
+ sim.savedRaw=JSON.stringify(d);sim.load();
+ check('T12.13 旧版 resources.stoneHouseKeys 坐标迁移在预验证阶段完成读档后生效，并删除旧字段',
+   !!findStone()&&sim.resources.stoneHouseKeys===undefined);
+}
+
+{
+ // 预验证失败：拒绝整次加载，不修改任何运行时状态，也不继续人口/家庭恢复
+ const sim=boot();simCount++;
+ sim.resources.wood=200;sim.resources.stone=100;
+ const spot=firstSpot(sim,'house');
+ sim.placeBuilding('house',spot[0],spot[1],0,true);
+ sim.save();
+ const d=JSON.parse(sim.savedRaw);
+ d.buildings.find(b=>b.x===spot[0]&&b.z===spot[1]).variant='gold';
+ d.year=99;d.seasonIndex=3;d.resources.wood=777;d.population=12;
+ sim.savedRaw=JSON.stringify(d);
+ const snap=()=>({
+  wood:sim.resources.wood,stone:sim.resources.stone,food:sim.resources.firewood,
+  buildings:sim.buildings.length,bType:sim.buildings[0]&&sim.buildings[0].type,bVariant:sim.buildings[0]&&sim.buildings[0].variant,
+  villagers:sim.villagers.length,year:sim.year,season:sim.seasonIndex,stage:sim.buildSeqState().index,
+  roads:sim.grid.filter(t=>t.road).length
+ });
+ const before=JSON.stringify(snap());
+ const oldWarn=console.warn;let warned='';console.warn=(...a)=>{warned+=a.map(String).join(' ')};
+ try{ sim.load(); }finally{ console.warn=oldWarn; }
+ const after=JSON.stringify(snap());
+ check('T12.13 未登记变体存档在预验证阶段被拒绝：load 提前返回，运行时状态零修改',
+   before===after&&/建筑变体未登记/.test(warned),{before:JSON.parse(before),after:JSON.parse(after),warned:warned.slice(0,80)});
+}
+
 // ---- T12.3 阶段目标优先；阶段候选齐全后才回退 goal blocker ----
 {
   const sim = boot(); simCount++;
