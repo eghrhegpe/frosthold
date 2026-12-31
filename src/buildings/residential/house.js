@@ -28,7 +28,7 @@ function createHouseBuilder(g, ctx) {
 
   // 石台基（石基住宅更高）+ 墙身。
   function foundation() {
-    box(1.84, base, 1.8, mats.stone, 0, base / 2, 0);
+    g.add(createStonePlinth({ width: 1.84, depth: 1.8, height: base, material: mats.stone }));
   }
   function walls() {
     box(w, eaves - base, d, plaster, 0, (eaves + base) / 2, 0);
@@ -39,22 +39,27 @@ function createHouseBuilder(g, ctx) {
 
   // 正立面：角柱、前墙竖梁、窗（框/玻璃/窗台）与斜撑。
   function facade() {
+    g.add(createCornerPosts({ width: .105, depth: .105, height: eaves - base, spanX: 1.668, spanZ: 1.634, baseY: base, material: timber }));
     for (const s of [-1, 1]) {
-      for (const end of [-1, 1]) box(.105, eaves - base, .105, timber, s * .834, (eaves + base) / 2, end * .817);
-      box(.085, eaves - base, .07, timber, s * .315, (eaves + base) / 2, .86);
-      box(.34, .43, .08, timber, s * .574, .83, .865);
-      box(.255, .33, .04, mats.gold, s * .574, .83, .92);
-      box(.4, .056, .15, wood, s * .574, .603, .905);
-      const brace = box(.068, .91, .105, timber, s * .872, .83, 0);
+      const stud = createTimberBrace({ width: .085, length: eaves - base, depth: .07, material: timber });
+      stud.position.set(s * .315, (eaves + base) / 2, .86); g.add(stud);
+      const win = createWindow({ width: .34, height: .43, depth: .08, frameMaterial: timber,
+        glassMaterial: mats.gold, glassWidth: .255, glassHeight: .33, glassDepth: .04, glassZ: .055,
+        sillMaterial: wood, sillWidth: .4, sillHeight: .056, sillDepth: .15, sillY: -.227, sillZ: .04 });
+      win.position.set(s * .574, .83, .865); g.add(win);
+      const brace = createTimberBrace({ width: .068, length: .91, depth: .105, material: timber });
+      brace.position.set(s * .872, .83, 0);
       if (style !== 2) brace.rotation.x = s * .68;
+      g.add(brace);
     }
   }
 
   // 正门：门框、门板、门把手。
   function doorPart() {
-    box(.54, 1, .1, timber, 0, .65, .865);
-    box(.438, .914, .06, door, 0, .615, .938);
-    box(.052, .052, .045, mats.gold, .145, .585, .982);
+    const d = createDoor({ width: .54, height: 1, depth: .1, slabMaterial: timber,
+      panelMaterial: door, panelWidth: .438, panelHeight: .914, panelDepth: .06, panelY: .465, panelZ: .073,
+      handleMaterial: mats.gold, handleSize: .052, handleDepth: .045, handleX: .145, handleY: .435, handleZ: .117 });
+    d.position.set(0, .15, .865); g.add(d);
   }
   // 门前石阶。
   function step() {

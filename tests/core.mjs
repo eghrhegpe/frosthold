@@ -2658,9 +2658,10 @@ function scriptedRun() {
  const roofStaged=children.filter(c=>c.userData&&c.userData.stage==='roof').length;
  const recessed=children.filter(c=>typeof c.scale.z==='number'&&Math.abs(c.scale.z-.68)<1e-9);
  const last=children[children.length-1];
- check('T12.7 house 工厂组合出足量屋身子节点（foundation/walls/门窗/烟囱等，含庭院）',children.length>=20,{count:children.length});
+ // 门窗/基础/木框架已抽成嵌套零件组，直接子节点数量比旧版内联时少，但仍应包含各组成部分与庭院。
+ check('T12.7 house 工厂组合出足量屋身子节点（含嵌套零件组：基础/门窗/框架/烟囱/庭院）',children.length>=12,{count:children.length});
  check('T12.7 存在 roof 阶段标记子节点（屋顶/山墙构件）',roofStaged>=3,{roofStaged});
- check('T12.7 Recess 内收作用于屋身：多个子节点 scale.z≈0.68、门前方向 z 被平移',recessed.length>=10&&children.some(c=>Math.abs(c.position.z+.295)<1e-9),{recessed:recessed.length});
+ check('T12.7 Recess 内收作用于屋身：多个子节点/零件组 scale.z≈0.68、门前方向 z 被平移',recessed.length>=5&&children.some(c=>Math.abs(c.position.z+.295)<1e-9),{recessed:recessed.length});
  check('T12.7 庭院作为最后一个子节点加入且未被 Recess 缩放（vertex-color yard）',
    !!last&&last.userData&&last.userData.stage==='roof'&&typeof last.scale.z!=='number');
  // x=3,z=4 时 (floor(3/2)+floor(4/2))=1+2=3 为奇数，庭院水平翻转。

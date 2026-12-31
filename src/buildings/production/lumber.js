@@ -1,7 +1,7 @@
 // 护林小屋（阶段 4 从 10-defs-buildings.js 内置分支迁出；几何/顺序不变）。
 registerBuildingModel('lumber', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
-  box(1.86,.08,1.86,mats.soil,0,.05,0);
+  const pad=createSoilPad({width:1.86,depth:1.86,thickness:0.08,material:mats.soil});pad.position.set(0,0.01,0);g.add(pad);
   /* 敞棚 + 横梁 */
   box(.14,1.08,.14,wood,-.6,.56,-.5);box(.14,1.08,.14,wood,.6,.56,-.5);
   box(1.5,.14,.1,wood,0,.5,-.78);

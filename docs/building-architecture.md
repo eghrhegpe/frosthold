@@ -195,3 +195,31 @@ python3 tools/building_sheets.py export out_dir --types all --baseline old_dir  
 - `variants`：同一建筑全部已登记变体并排（默认 + 注册表变体），标注面数与哈希前缀。
 - `export`：批量透明底 PNG + `manifest.json`（sha256 / 面数 / 网格数 / 绘制调用）；`--baseline` 逐图比对哈希。
 - 所有图由页面 `__viewer.exportPNG()` 导出，Pillow 仅负责排版加标签；同参数重复运行哈希一致。
+
+## 建筑零件库（第一批：门窗 / 基础 / 木框架）
+
+目录 `src/buildings/parts/architecture/`，只抽真实多建筑复用的基础构造；生产道具通用库暂缓。
+零件统一约定：
+
+- 返回 `THREE.Group`，局部坐标：X=宽、Y=高、Z=正面（+Z），零件不决定建筑整体旋转/放置，由调用者 `position/rotation` 后加入建筑 Group。
+- 材质全部由参数注入（`*Material`），零件文件不读取 `mats.*` / `cottagePaint`，也不修改传入材质；需要换色时调用者传入另一份材质。
+- 几何参数决定构造（尺寸/厚度/是否有把手/门楣/玻璃/窗台等），不用 `style` 隐形分支。
+- 复用现有 `boxGeo` 几何缓存与 `THREE.Group`，不新增几何抽象层。
+
+| 文件 | 函数 | 局部原点 / 约定 | 当前调用建筑 |
+|---|---|---|---|
+| `architecture/doors.js` | `createDoor(opts)` | 门底中心，+Z 正面；可选门板/把手/门楣 | house、market(generic)、mill、hunter、tailor、school、dorm、granary |
+| `architecture/windows.js` | `createWindow(opts)` | 窗框中心，+Z 正面；可选玻璃/窗台 | house、generic、mill、school、dorm、hall |
+| `architecture/foundations.js` | `createSoilPad(opts)` / `createStonePlinth(opts)` / `createStonePiers(opts)` | 三者是独立几何函数；垫层/台基原点在底面中心，石墩原点在四墩底面中心；垫层支持厚度、材质、x/z 偏移 | 垫层 11 文件、台基 house/generic/barn/hall/mill、石墩 granary |
+| `architecture/frame.js` | `createCornerPosts(opts)` / `createTimberBrace(opts)` | 角柱原点在四柱底面中心；斜撑原点在构件中心，旋转由调用者设置 | house、generic、granary、hall、watch（含斜撑） |
+
+验证命令：
+
+```bash
+node build.mjs && node tools/build-viewer.mjs
+python3 tests/building_parts.py        # 材质注入/尺寸/可选部件/局部坐标/多建筑复用
+# 外观不变：先跑基线，再对比 21 张（20 类型 + house/stone）PNG 的 sha256
+python3 tools/building_sheets.py export /tmp/base --types all --include-variants
+# 改代码后
+python3 tools/building_sheets.py export /tmp/after --types all --include-variants --baseline /tmp/base
+```

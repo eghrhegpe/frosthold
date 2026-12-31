@@ -1,10 +1,10 @@
 // 裁缝铺（阶段 4 从 18-tailor.js 的 p2.meshes 钩子原样迁出；几何/顺序不变）。
 registerBuildingModel('tailor', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
-    box(1.72,.08,1.52,mats.soil,0,.05,0);
+    const pad=createSoilPad({width:1.72,depth:1.52,thickness:0.08,material:mats.soil});pad.position.set(0,0.01,0);g.add(pad);
     box(1.06,.82,.92,wood,-.3,.46,-.14);
     roofMesh(1.32,.55,1.12,roof,-.3,.95,-.14);
-    box(.3,.56,.08,mats.dark,-.3,.29,.33);
+    const tailorDoor=createDoor({width:.3,height:.56,depth:.08,slabMaterial:mats.dark});tailorDoor.position.set(-.3,.01,.33);g.add(tailorDoor);
     /* 缝制桌 + 彩色布卷 */
     box(.55,.08,.36,wood,.42,.48,.28);
     box(.12,.06,.3,mats.cloth,.28,.55,.28);

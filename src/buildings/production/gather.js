@@ -1,7 +1,7 @@
 // 采集小屋（阶段 4 从 10-defs-buildings.js 内置分支迁出；几何/顺序不变）。
 registerBuildingModel('gather', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
-  box(1.7,.08,1.5,mats.soil,0,.05,0);
+  const pad=createSoilPad({width:1.7,depth:1.5,thickness:0.08,material:mats.soil});pad.position.set(0,0.01,0);g.add(pad);
   /* 草顶敞棚 */
   box(.13,1.05,.13,wood,-.55,.55,.3);box(.13,1.05,.13,wood,.55,.55,.3);box(.13,.6,.13,wood,0,.3,-.55);
   roofMesh(1.55,.7,1.2,mats.sack,0,1.25,.28);

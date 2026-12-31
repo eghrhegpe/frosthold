@@ -330,6 +330,8 @@ loop();
 
 window.__viewer = {
   ready: true,
+  // 建筑套件零件函数（tests/building_parts.py 用真实 THREE 验证材质注入/尺寸/可选部件）
+  parts: { createDoor, createWindow, createSoilPad, createStonePlinth, createStonePiers, createCornerPosts, createTimberBrace },
   types: VIEWER_TYPES,
   variants: (type) => getBuildingVariants(type),
   set: (opts, refit) => { setOptions(opts, { refit: refit === undefined ? null : refit }); return viewerState; },

@@ -3,7 +3,7 @@
 const MINE_WHEEL_GEO = new THREE.CylinderGeometry(.15,.15,.08,8);
 registerBuildingModel('mine', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
-    box(1.72,.08,1.52,mats.soil,0,.05,0);
+    const pad=createSoilPad({width:1.72,depth:1.52,thickness:0.08,material:mats.soil});pad.position.set(0,0.01,0);g.add(pad);
     /* 矿石堆与散落矿石 */
     box(.78,.3,.66,mats.rock,-.36,.22,.1);
     box(.55,.24,.5,mats.rock,-.42,.46,.06);

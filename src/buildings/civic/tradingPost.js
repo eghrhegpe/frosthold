@@ -3,7 +3,7 @@
 const TRADE_WHEEL_GEO = new THREE.CylinderGeometry(.2, .2, .09, 8);
 registerBuildingModel('tradingPost', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
-    box(2.55, .16, 2.35, mats.soil, 0, .08, 0);
+    const pad=createSoilPad({width:2.55,depth:2.35,thickness:0.16,material:mats.soil});pad.position.set(0,0,0);g.add(pad);
     box(1.55, .88, 1.22, wood, -.36, .52, -.12);
     roofMesh(1.86, .64, 1.54, roof, -.36, 1.25, -.12);
     /* 贸易站：蓝布幌 + 前摊台 + 货箱 + 手推货车，「交易」看幌子、摊台和车 */
