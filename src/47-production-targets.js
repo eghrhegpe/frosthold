@@ -39,7 +39,7 @@ function productionTargets(){
 function productionJobOpen(b,v){
  if(buildingOutputFull(b))return false;
  switch(b.type){
-  case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':break;
+  case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':case 'tailor':break;
   default:return true;
  }
  const t=productionTargets();
@@ -60,7 +60,8 @@ function productionJobOpen(b,v){
   case 'bakery':
    return t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target&&
     p2.flour.total()+1e-9>=P2_BAKERY_FLOUR_COST&&
-    (resources.firewood||0)+1e-9>=P2_BAKERY_FIREWOOD_COST&&bakeryHasFoodRoom();
+    bakeryHasFuel()&&bakeryHasFoodRoom();
+  case 'tailor':return tailorNeedsClothes();
  }
  return true;
 }
@@ -70,7 +71,7 @@ function productionJobOpen(b,v){
 function productionJobStopped(b){
  if(buildingOutputFull(b))return true;
  switch(b.type){
-  case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':break;
+  case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':case 'tailor':break;
   default:return false;
  }
  const t=productionTargets();
@@ -88,6 +89,7 @@ function productionJobStopped(b){
    return buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)===false||(t.tools.orderDemand>0&&woodPolicy.available()<P2_BLACKSMITH_WOOD_COST);
   case 'bakery':
    return !(t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target);
+  case 'tailor':return !tailorNeedsClothes();
  }
  return false;
 }

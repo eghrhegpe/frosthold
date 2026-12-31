@@ -24,6 +24,17 @@ Object.assign(buildingDefs,{
 function bakeryTarget(){
   return Math.min(foodCap(),Math.max(48,Math.ceil(villagers.length*6)));
 }
+// 冬季住宅取暖安全线：当前冬季剩余时间还要烧掉的木柴，面包房不能动用这部分。
+function bakeryHeatingReserve(){
+ if(typeof seasonIndex==='undefined'||seasonIndex!==3)return 0;
+ const season=typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90;
+ const remaining=Math.max(0,season-(Number(seasonTime)||0));
+ const heat=typeof housingHeatRate==='function'?housingHeatRate():0;
+ return Math.ceil(heat*remaining);
+}
+function bakeryHasFuel(){
+ return (resources.firewood||0)-bakeryHeatingReserve()+1e-9>=P2_BAKERY_FIREWOOD_COST;
+}
 // 面包房待运面包：作为在途产出计入目标，避免磨工在成品未入库时连续超产。
 function bakeryPendingBread(){
   let n=0;
@@ -36,14 +47,14 @@ function bakeryHasFoodRoom(){
 }
 
 // 只读诊断入口：供 HUD、离线/浏览器测试查询目标与在途产出，不承担调度。
-p2.bakery={target:bakeryTarget,pending:bakeryPendingBread,hasFoodRoom:bakeryHasFoodRoom,flour:()=>p2.flour.total(),bread:()=>Math.max(0,Number(resources.foodTypes?.bread)||0),ready:()=>readyGrainFood()};
+p2.bakery={target:bakeryTarget,pending:bakeryPendingBread,hasFoodRoom:bakeryHasFoodRoom,heatingReserve:bakeryHeatingReserve,hasFuel:bakeryHasFuel,flour:()=>p2.flour.total(),bread:()=>Math.max(0,Number(resources.foodTypes?.bread)||0),ready:()=>readyGrainFood()};
 
 // ── 生产工种：面粉 + 木柴 → 面包（先扣输入，再走通用 dropGoods 运回堆场） ──────────────
 p2.jobs.bakery={
   canAssign(b,v){return true},
   work(v,b){
     if(buildingOutputFull(b))return false;
-    if((resources.firewood||0)+1e-9<P2_BAKERY_FIREWOOD_COST)return false;
+    if(!bakeryHasFuel())return false;
     if(!bakeryHasFoodRoom())return false;
     if(!buildingConsumeInput(b,'flour',P2_BAKERY_FLOUR_COST))return false;
     resources.firewood=Math.max(0,resources.firewood-P2_BAKERY_FIREWOOD_COST);

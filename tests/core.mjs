@@ -89,7 +89,7 @@ globalThis.__sim = {
   },
 rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,setToolOrder,
-  buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,
+  buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   almanacAccept,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
@@ -6190,6 +6190,76 @@ simCount+=8;
   check('T62.3 建筑本地缓存跨存读保留且不计入全村库存；拆除时 4 皮革作为地面批次退回，不凭空消失',
     okSpot&&savedOk&&!!refund&&near(refund.amount,4,1e-6)&&!loaded.buildings.includes(lt),
     {savedOk,refund:refund&&{kind:refund.kind,amount:refund.amount},inputAfter:lt?.inputs?.leather});
+}
+
+{
+  // T62.4 劈柴场补料不能吃掉工具订单预留木材：订单 1 件=预留1木，可用木材只有1时不得补第2木。
+  const sim=boot(12345, true); simCount++;
+  const spot=firstSpot(sim,'woodcutter');
+  const okSpot=!!spot;
+  if(okSpot)sim.seedBuild('woodcutter',spot[0],spot[1]);
+  const wc=sim.buildings.find(b=>b.type==='woodcutter'&&b.x===spot?.[0]&&b.z===spot?.[1]) || sim.buildings.at(-1);
+  for(const b of sim.buildings)if(b!==wc)b.active=false;
+  for(const v of sim.villagers){v.job=null;v.state='idle';v.path=[];v.carry=null;v.carryAmount=0;v.lot=null;v.wait=0}
+  sim.scenarioRun.toolOrder=1;
+  sim.resources.tools=0; sim.deliveries.tools=0; sim.resources.ore=0;
+  sim.resources.foodTypes={grain:100,vegetable:0,protein:0,fruit:0,bread:0};
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.resources.firewood=Math.max(0, sim.p2.fuelCover.target()-1e-6);
+  const reserve=sim.productionTargets().tools.orderDemand*(sim.P2_BLACKSMITH_WOOD_COST||1);
+  const base=sim.reservedWood()+(sim.resources.woodReserve||0);
+  sim.resources.wood=base+reserve+1; // 预留之外只剩 1 木，不够补一批 2 木
+  const lowOpen=sim.buildingWantsInputSupply(wc);
+  const availLow=sim.params?.available;
+  sim.resources.wood=base+reserve+2; // 预留之外有 2 木，可以补一批
+  const okOpen=sim.buildingWantsInputSupply(wc);
+  check('T62.4 劈柴场补料尊重工具订单木材预留：订单预留1木时，可用1木不补料、可用2木才补料',
+    okSpot&&wc&&wc.type==='woodcutter'&&reserve===1&&lowOpen===false&&okOpen===true,
+    {spot,reserve,availableLow:base+reserve+1-base-reserve,lowOpen,okOpen,orderDemand:sim.productionTargets().tools.orderDemand});
+}
+{
+  // T62.5 面包房燃料安全线：冬季剩余取暖木柴不能被烤炉烧掉。
+  const sim=boot(); simCount++;
+  const spot=firstSpot(sim,'bakery');
+  const okSpot=!!spot;
+  if(okSpot)sim.seedBuild('bakery',spot[0],spot[1]);
+  const bakery=sim.buildings.at(-1);
+  for(const b of sim.buildings)if(b!==bakery)b.active=false;
+  for(const v of sim.villagers){v.job=null;v.state='idle';v.path=[];v.carry=null;v.carryAmount=0;v.lot=null;v.wait=0}
+  sim.resources.foodTypes={grain:0,vegetable:30,protein:0,fruit:0,bread:0};
+  sim.resources.flour=0; sim.resources.firewood=0;
+  bakery.inputs={flour:8};
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.seasonIndex=3; sim.seasonTime=0;
+  const reserve=sim.p2.bakery.heatingReserve();
+  const v=sim.villagers[0];
+  sim.resources.firewood=reserve;
+  const blocked=sim.p2.bakery.hasFuel()===false && sim.p2.jobs.bakery.work(v,bakery)===false && sim.resources.firewood===reserve;
+  sim.resources.firewood=reserve+1;
+  const allowed=sim.p2.bakery.hasFuel()===true && sim.p2.jobs.bakery.work(v,bakery)===true && sim.resources.firewood>=reserve-1e-9;
+  check('T62.5 面包房冬季为住宅取暖留柴：只有安全线时不开炉，安全线+1木才烘一批且不低于安全线',
+    okSpot&&reserve>0&&blocked&&allowed,
+    {spot,reserve,blocked,allowed,firewood:sim.resources.firewood});
+}
+{
+  // T62.6 裁缝成衣覆盖满后停自动生产和补料；未满时恢复。
+  const sim=boot(); simCount++;
+  const spot=firstSpot(sim,'tailor');
+  const okSpot=!!spot;
+  if(okSpot)sim.seedBuild('tailor',spot[0],spot[1]);
+  const tailor=sim.buildings.at(-1);
+  for(const b of sim.buildings)if(b!==tailor)b.active=false;
+  for(const v of sim.villagers){v.job=null;v.state='idle';v.path=[];v.carry=null;v.carryAmount=0;v.lot=null;v.wait=0}
+  tailor.inputs={leather:2};
+  sim.resources.leather=0;
+  sim.resources.clothes=sim.villagers.length;
+  const v=sim.villagers[0];
+  const stopped=sim.p2.tailor.needsClothes()===false && sim.p2.jobs.tailor.work(v,tailor)===false && sim.buildingWantsInputSupply(tailor)===false && sim.productionJobStopped(tailor)===true;
+  sim.resources.clothes=0;
+  const resumed=sim.p2.tailor.needsClothes()===true && sim.buildingWantsInputSupply(tailor)===true && sim.productionJobOpen(tailor)!==false && sim.p2.jobs.tailor.work(v,tailor)===true;
+  check('T62.6 裁缝铺成衣覆盖满后停止自动生产与补皮革，覆盖不足时恢复',
+    okSpot&&stopped&&resumed,
+    {stopped,resumed,clothes:sim.resources.clothes,leatherLocal:tailor.inputs.leather});
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------
