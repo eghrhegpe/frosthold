@@ -56,11 +56,12 @@ function productionJobOpen(b,v){
   }
   case 'mine':return t.ore.stock+1e-7<t.ore.target;
   case 'blacksmith':return t.tools.demand>0&&buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)&&
-   woodPolicy.available()>=P2_BLACKSMITH_WOOD_COST&&resources.tools+pendingGoods('tool')<p2ToolCap();
+   buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)&&resources.tools+pendingGoods('tool')<p2ToolCap();
   case 'bakery':
    return t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target&&
-    p2.flour.total()+1e-9>=P2_BAKERY_FLOUR_COST&&
-    bakeryFuelReady(t.firewood.target)&&bakeryHasFoodRoom();
+    buildingInputReady(b,'flour',P2_BAKERY_FLOUR_COST)&&
+    buildingInputReady(b,'firewood',P2_BAKERY_FIREWOOD_COST)&&
+    bakeryFuelReady(b,t.firewood.target)&&bakeryHasFoodRoom();
  }
  return true;
 }
@@ -85,10 +86,12 @@ function productionJobStopped(b){
   case 'mine':return !(t.ore.stock+1e-7<t.ore.target);
   case 'blacksmith':
    if(t.tools.demand<=0)return true;
-   return buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)===false||(t.tools.orderDemand>0&&woodPolicy.available()<P2_BLACKSMITH_WOOD_COST);
+   return buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)===false||buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)===false||(b.inputs?false:t.tools.orderDemand>0&&woodPolicy.available()<P2_BLACKSMITH_WOOD_COST);
   case 'bakery':
    return !(t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target)||
-    p2.flour.total()+1e-9<P2_BAKERY_FLOUR_COST||!bakeryFuelReady(t.firewood.target);
+    buildingInputReady(b,'flour',P2_BAKERY_FLOUR_COST)===false||
+    buildingInputReady(b,'firewood',P2_BAKERY_FIREWOOD_COST)===false||
+    !bakeryFuelReady(b,t.firewood.target);
  }
  return false;
 }
