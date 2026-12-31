@@ -339,8 +339,11 @@ window.__viewer = {
   def: (type) => viewerDef(type),
   set: (opts, refit) => { setOptions(opts, { refit: refit === undefined ? null : refit }); return viewerState; },
   getState: () => ({ ...viewerState, stats: modelStats(), render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } }),
-  geometry: () => {
+  // geometry() 默认返回模型局部坐标（刚体旋转/平移前的构件相对关系）；
+  // geometry({world:true}) 返回世界坐标并附带模型原点，供四向占地边界检查。
+  geometry: (opts) => {
     if (!model) return null;
+    const world = !!(opts && opts.world);
     model.updateMatrixWorld(true);
     const inv = new THREE.Matrix4().copy(model.matrixWorld).invert();
     const meshes = [];
@@ -352,7 +355,7 @@ window.__viewer = {
       let role = null;
       for (let n = o; n; n = n.parent) if (n.userData && n.userData.auditPart) { role = n.userData.auditPart; break; }
       if (!role) role = 'other';
-      M.multiplyMatrices(inv, o.matrixWorld);
+      if (world) M.copy(o.matrixWorld); else M.multiplyMatrices(inv, o.matrixWorld);
       const pos = o.geometry.attributes.position, idx = o.geometry.index;
       const count = idx ? idx.count : pos.count;
       const tris = [];
@@ -367,7 +370,8 @@ window.__viewer = {
       triangles += tris.length;
       meshes.push({ role, stage: o.userData.stage || 'body', tris });
     });
-    return { meshes, triangles };
+    if (world) return { meshes, triangles, space: 'world', rotation: viewerState.rot, origin: { x: model.position.x, z: model.position.z } };
+    return { meshes, triangles, space: 'local' };
   },
   structure: () => {
     if (!model) return null;

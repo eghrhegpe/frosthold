@@ -17,11 +17,19 @@ def main():
     bga.synthetic_self_test()
     rep = bga.run_audit('bakery')
     assert rep['allPassed'], '面包房几何审查未通过'
-    r0 = rep['rotations'][0]
+    assert rep['localPassed'] and rep['worldPassed'], rep
+    r0 = rep['local']
     assert r0['roofCenter']['absMax'] <= 0.01, r0['roofCenter']
+    rc = r0['roofComponents']
+    assert rc['count'] == 6 and all(c['mirrorXMatched'] for c in rc['components']), rc
+    assert all(abs(c['dzFromWall']) <= 0.01 for c in rc['components']), rc
+    gc = r0['gableComponents']
+    assert gc['count'] >= 1 and all(c['aligned'] for c in gc['components']), gc
     assert all(c['trianglePairsIntersecting'] == 0 for c in r0['collisions']), r0['collisions']
     assert r0['connections']['chimneyOven']['trianglePairsIntersecting'] > 0, r0['connections']
-    assert all(r['passed'] for r in rep['rotations'])
+    worlds = rep['worldOrientations']
+    assert [w['rotation'] for w in worlds] == [0, 1, 2, 3], worlds
+    assert all(w['passed'] for w in worlds), worlds
     print('BUILDING GEOMETRY TESTS: PASS')
 
 
