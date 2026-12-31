@@ -112,28 +112,34 @@ for(const [id,view] of Object.entries({siteData:'data',openStaff:'staff',openRem
 }
 for(const [id,delta] of Object.entries({targetMinus:-1,targetPlus:1,targetReset:0})){
  $(id).onclick=()=>{
-  const b=selected,key=siteStockKey(b.type),step=key==='tools'?1:5;
-  b.stopAt=delta?Math.max(0,(b.stopAt??Math.floor(resources[key]||0))+delta*step):undefined;
+  const b=selected;if(!b)return;
+  const key=siteStockKey(b.type),step=key==='tools'?1:5;
+  const value=delta?Math.max(0,(b.stopAt??Math.floor(resources[key]||0))+delta*step):null;
+  const r=uiGameAction({type:'setStopAt',buildingId:b.id,value});
+  if(!r.ok)return;
   refreshSiteStaff();save();
  };
 }
 $('siteSow').onclick=()=>{
- const plots=fieldGroup(selected),pause=!plots.every(p=>p.fallow);
- for(const p of plots)p.fallow=pause;
+ const b=selected;if(!b)return;
+ const plots=fieldGroup(b),pause=!plots.every(p=>p.fallow);
+ const r=uiGameAction({type:'setFallow',buildingId:b.id,fallow:pause});
+ if(!r.ok)return;
  refreshSiteStaff();save();
 };
 for(const [species,id] of Object.entries(sitePlantControls)){
  $(id).onclick=()=>{
   const b=selected?.region?.[0]??selected;
-  setForestPlantSpecies(b,species);
+  if(!b)return;
+  uiGameAction({type:'setForestSpecies',buildingId:b.id,species});
  };
 }
 for(const [cropId,id] of Object.entries(siteCropControls)){
  $(id).onclick=()=>{
   const b=selected?.region?.[0]??selected;
   if(!b||b.removed||!isField(b)||!cropDefinitions[cropId])return;
-  b.crop=cropId;
-  sharePlan(b);
+  const r=uiGameAction({type:'setFieldCrop',buildingId:b.id,crop:cropId});
+  if(!r.ok)return;
   refreshSiteStaff();
   if(selected)refreshInspect(selected);
   save();
@@ -155,15 +161,10 @@ for(const id of ['siteToggle','sitePriority']){
  $(id).onclick=()=>{
   const b=selected?.region?.[0]??selected;
   if(!b||b.removed)return;
-  if(id==='siteToggle'){
-   if(b.type==='house'&&b.progress>=1&&b.active!==false&&popCap()-HOUSE_BEDS<villagers.length)return;
-   const displaced=b.type==='house'&&b.active!==false&&b.progress>=1?villagers.filter(v=>v.homeHouseKey===houseKey(b)):[];
-   for(const v of displaced)releaseHome(v);
-   b.active=b.active===false;
-   if(displaced.length)reassignDisplacedHomes(displaced);
-  }
-  else b.priority=(b.priority||1)%3+1;
-  sharePlan(b);
+  const r=uiGameAction(id==='siteToggle'
+   ?{type:'setActive',buildingId:b.id,active:b.active===false}
+   :{type:'setPriority',buildingId:b.id,priority:(b.priority||1)%3+1});
+  if(!r.ok)return;
   refreshSiteStaff();save();
  };
 }
@@ -171,7 +172,8 @@ for(const [id,delta] of [['siteMinus',-1],['sitePlus',1],['siteAuto',0]]){
  $(id).onclick=()=>{
   const b=selected?.region?.[0]??selected;
   if(!b)return;
-  if(delta)adjustStaff(b,delta);else setFieldAuto(b);
+  const r=uiGameAction(delta?{type:'setStaff',buildingId:b.id,delta}:{type:'setFieldAuto',buildingId:b.id});
+  if(!r.ok)return;
   refreshSiteStaff();save();
  };
 }

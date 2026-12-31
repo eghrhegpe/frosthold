@@ -42,7 +42,7 @@ function gameApiSiteBaseSignature(){
 function gameApiSiteDependencySignature(type,base){
  let s=base;
  if(type==='gather'||type==='hunter'){
-  s+='|F';const ids=[];for(const id of removedForest)ids.push(id);ids.sort((a,b)=>a-b);s+=ids.join(',');
+  s+='|FV'+forestPositionsVersion+'|F';const ids=[];for(const id of removedForest)ids.push(id);ids.sort((a,b)=>a-b);s+=ids.join(',');
  }
  if(type==='stonePit'){
   s+='|P';const pit=resources.pitLeft||{};const keys=Object.keys(pit);keys.sort((a,b)=>Number(a)-Number(b));
@@ -374,7 +374,7 @@ function gameApiExecute(action){
   const why=gameApiDemolishReason(v.b);
   if(why)return gameApiFail(why,'blocked');
   const old=selected;selected=v.b;
-  try{demolishSelected()}finally{selected=old}
+  try{demolishSelected()}finally{selected=old&&!old.removed?old:null}
   const ok=!buildings.includes(v.b);
   return ok?{ok:true,result:{removed:v.b.id}}:gameApiFail('拆除失败','rejected');
  }

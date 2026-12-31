@@ -1,6 +1,9 @@
 // GameAPI 契约回归：只通过核心 GameAPI 验证观察、合法动作、真实成本/解锁、统一入口、拒绝无副作用与解释。
 // 运行：node build.mjs && node tests/game-api.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { bootGame } from '../experiments/game-api.mjs';
 
 let passed = 0;
@@ -544,5 +547,90 @@ test('GA15 选址缓存随世界变化失效，siteCount/sites 与整图直接�
   const d = api.execute({ type: 'demolish', buildingId: g.result.buildingId });
   assert.equal(d.ok, true);
   check('拆除后');
+});
+
+test('GA16 森林种植会增加 forestPositionsVersion，gather 选址缓存随之失效', () => {
+  const { sim, api } = bootGame(11);
+  const directCount = type => {
+    let count = 0; const seen = new Set();
+    for (const t of sim.grid) {
+      if (!t || t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz), k = x + ',' + z;
+      if (seen.has(k)) continue; seen.add(k);
+      for (const rot of [0, 1, 2, 3]) if (sim.canPlace(type, x, z, rot)) { count++; break; }
+    }
+    return count;
+  };
+  const before = api.siteCount('gather');
+  assert.equal(before, directCount('gather'));
+  let target = null;
+  for (const tile of sim.grid) {
+    if (!tile || tile.type === 'water') continue;
+    const x = Math.round(tile.wx), z = Math.round(tile.wz);
+    for (let rot = 0; rot < 4; rot++) {
+      const why = sim.placeBlockReason('gather', x, z, rot);
+      if (why && why.includes('森林')) { target = { x, z, rot }; break; }
+    }
+    if (target) break;
+  }
+  assert.ok(target, '应能找到仅因森林不足而不能建采集小屋的位置');
+  assert.equal(sim.canPlace('gather', target.x, target.z, target.rot), false);
+  const blocked = new Set(sim.footprintCells('gather', target.x, target.z, target.rot));
+  const plantable = sim.grid
+    .map(tile => ({ tile, d: Math.hypot(tile.wx - target.x, tile.wz - target.z) }))
+    .filter(o => o.tile && o.tile.type === 'grass' && !o.tile.build && !blocked.has(o.tile))
+    .filter(o => o.d <= 4.4)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 4);
+  assert.ok(plantable.length >= 3, '目标附近应有可种植的新树位');
+  let planted = 0;
+  for (const o of plantable) {
+    const id = sim.plantedTreeSlot(sim.grid.indexOf(o.tile));
+    if (id != null) planted++;
+  }
+  assert.ok(planted >= 3, '应能种下至少 3 棵新树');
+  assert.equal(sim.canPlace('gather', target.x, target.z, target.rot), true, '种树后原本缺森林的选址应变为合法');
+  const after = api.siteCount('gather');
+  assert.equal(after, directCount('gather'), '种植后 siteCount 必须重算并与整图直接扫描一致');
+  assert.ok(after > before, '新增森林应增加合法采集小屋选址数量');
+  const sites = api.sites('gather', 5);
+  assert.ok(sites.length > 0);
+  for (const [x, z, rot] of sites) assert.equal(sim.canPlace('gather', x, z, rot), true);
+});
+
+test('GA17 浏览器玩家 UI 生产写操作统一走 GameAPI，无绕过入口', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
+  const files = ['30-bootstrap-input.js', '31-placement.js', '31-site-inspector.js', '32-map-input.js', '35-hud.js', '69-mobile-tools.js', '70-pages.js'];
+  const allowedLegacy = {
+    '30-bootstrap-input.js': ['demolishSelected', 'setForestOption', 'setForestPlantSpecies', 'setFieldCrop'],
+  };
+  const stripFunction = (src, name) => {
+    const re = new RegExp(`function\\s+${name}\\s*\\([^)]*\\)\\s*\\{`);
+    const m = re.exec(src);
+    if (!m) return src;
+    let i = m.index + m[0].length, depth = 1;
+    while (i < src.length && depth) {
+      if (src[i] === '{') depth++;
+      else if (src[i] === '}') depth--;
+      i++;
+    }
+    return src.slice(0, m.index) + src.slice(i);
+  };
+  const forbidden = /\b(placeBuilding|demolishSelected|adjustStaff|changeRoleCap|setFieldAuto|setForestOption|setForestPlantSpecies|setFieldCrop)\s*\(/;
+  const directWrite = /\b(?:b|head|selected)\.(?:active|priority|stopAt|fallow|crop|plantSpecies|staffLimit|manual)\s*(?:=(?!=)|\+=|-=)/;
+  for (const file of files) {
+    let text = fs.readFileSync(path.join(root, file), 'utf8');
+    for (const name of allowedLegacy[file] || []) text = stripFunction(text, name);
+    text = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+    const lines = text.split('\n');
+    lines.forEach((line, i) => {
+      assert.ok(!forbidden.test(line), `${file}:${i + 1} 仍有绕过 GameAPI 的生产写调用: ${line.trim()}`);
+      assert.ok(!directWrite.test(line), `${file}:${i + 1} 仍有直接状态写入: ${line.trim()}`);
+    });
+  }
+  const uiText = files.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+  for (const action of ['build', 'demolish', 'setActive', 'setPriority', 'setStaff', 'setRoleCap', 'setStopAt', 'setFieldCrop', 'setFallow', 'setFieldAuto', 'setForestOption', 'setForestSpecies', 'setWorkOption']) {
+    assert.ok(new RegExp(`type\\s*:\\s*'${action}'`).test(uiText), `玩家 UI 未接入 GameAPI 动作 ${action}`);
+  }
 });
 console.log(`GAME-API: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);

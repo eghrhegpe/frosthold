@@ -80,7 +80,10 @@ function plotRectangle(a,b){
 function plantRectangle(a,b,limit=Infinity){
  const cells=plotRectangle(a,b);
  let count=0;
- for(const t of cells)if(count<limit&&t.ok&&placeBuilding('plot',t.x,t.z,rotation,false,true))count++;
+ for(const t of cells)if(count<limit&&t.ok){
+  const r=GameAPI.execute({type:'build',building:'plot',x:t.x,z:t.z,rot:rotation});
+  if(r.ok)count++;
+ }
  if(count){clearDropFootprint();refreshHUD()}
  message('已划定 '+count+' 格耕地，跳过 '+(cells.length-count)+' 格。');
  return count;
@@ -279,7 +282,9 @@ function applyPlan({start,end,path}){
   excavations.push({key:t.z*GRID_W+t.x,t,progress:0,workTime:0,worker:null,stone:SURFACE_STONE});
   message('已安排开凿，完工后运回 5 石料。');refreshHUD();return true;
  }
- return placeBuilding(mode,end.x,end.z,rotation);
+ const r=GameAPI.execute({type:'build',building:mode,x:end.x,z:end.z,rot:rotation});
+ if(!r.ok){if(r.error)message(r.error);return false}
+ return true;
 }
 
 let pendingPlacement=null;

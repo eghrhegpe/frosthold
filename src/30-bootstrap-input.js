@@ -32,6 +32,11 @@ function message(s){
   if(pendingPlacement)el.textContent=pendingPlacement.text;
  },3200);
 }
+function uiGameAction(action){
+ const r=GameAPI.execute(action);
+ if(!r.ok&&r.error)message(r.error);
+ return r;
+}
 function toolHint(){
  if(mobileHUD.matches){
   if(mode==='select')return '单指平移 · 双指缩放 · 轻点建筑查看';
@@ -73,13 +78,16 @@ $('removeBuilding').onclick=()=>{
  const b=demolitionTarget;
  cancelDemolition();
  if(b&&b===selected&&buildings.includes(b)){
-  demolishSelected();
+  const r=uiGameAction({type:'demolish',buildingId:b.id});
   if(selected)$('inspectNotice').textContent=$('status').textContent;
+  return r.ok;
  }
+ return false;
 };
 $('demolish').onclick=()=>{
  $('siteInfo').hidePopover?.();
- return demolishSelected();
+ if(!selected)return false;
+ return uiGameAction({type:'demolish',buildingId:selected.id}).ok;
 };
 function inspect(b){
  $('inspect').classList.add('building');
@@ -96,10 +104,11 @@ function inspect(b){
 }
 function manageProduction(b,action){
  if(!b||!p2.isProductive(b.type))return;
- if(action==='toggle')b.active=b.active===false;
- else b.priority=(b.priority||1)%3+1;
- sharePlan(b);
- message(buildingDefs[b.type].label+(action==='toggle'?(b.active?'已恢复生产':'已暂停生产'):'优先级调整为 '+b.priority));
+ const r=uiGameAction(action==='toggle'
+  ?{type:'setActive',buildingId:b.id,active:b.active===false}
+  :{type:'setPriority',buildingId:b.id,priority:(b.priority||1)%3+1});
+ if(!r.ok)return;
+ message(buildingDefs[b.type].label+(action==='toggle'?(r.result.active?'已恢复生产':'已暂停生产'):'优先级调整为 '+r.result.priority));
  if(selected===b)refreshInspect(b);
  save();
 }
@@ -130,7 +139,7 @@ function setForestOption(b,key,enabled){
  if($('pagePanel').classList.contains('open'))renderPage();
 }
 for(const [key,id] of Object.entries(forestControls))$(id).onclick=()=>{
- if(selected?.type==='lumber')setForestOption(selected,key,!forestOptions(selected)[key]);
+ if(selected?.type==='lumber')uiGameAction({type:'setForestOption',buildingId:selected.id,key,enabled:!forestOptions(selected)[key]});
 };
 function setForestPlantSpecies(b,species){
  if(b?.type!=='lumber'||b.removed||!treeSpecies[species])return;
@@ -140,7 +149,7 @@ function setForestPlantSpecies(b,species){
  if($('pagePanel')?.classList.contains('open'))renderPage();
 }
 for(const [species,id] of Object.entries(forestSpeciesControls))$(id).onclick=()=>{
- if(selected?.type==='lumber')setForestPlantSpecies(selected,species);
+ if(selected?.type==='lumber')uiGameAction({type:'setForestSpecies',buildingId:selected.id,species});
 };
 const cropControls={barley:'cropBarley',beans:'cropBeans'};
 function refreshCropInspect(b){
@@ -161,7 +170,7 @@ function setFieldCrop(b,cropId){
  if($('pagePanel')?.classList.contains('open'))renderPage();
 }
 for(const [cropId,id] of Object.entries(cropControls))$(id).onclick=()=>{
- if(selected&&isField(selected))setFieldCrop(selected,cropId);
+ if(selected&&isField(selected))uiGameAction({type:'setFieldCrop',buildingId:selected.id,crop:cropId});
 };
 $('closeInspect').onclick=closeInspect;
 for(const [mobile,original] of [['mobileInspectRotate','rotateInspect'],['mobileInspectRemove','openRemoval']]){

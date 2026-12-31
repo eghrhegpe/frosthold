@@ -30,11 +30,18 @@
 4. **批量语义**：`executeBatch` 明确为顺序部分成功（`mode:'partial_sequential'`, `rolledBack:false`）：逐条执行，遇到失败立即停止并返回 `completed`、`failedAt`、`results`、`code`；之前成功的步骤保留，不回滚。
 5. **步进精度**：`advance(seconds)` 必须为 0.05 的整数倍（0.06 直接拒绝 `badArguments`），单次最多 3600 秒（超出返回 `outOfRange`）；不再静默用 `Math.round` 把 0.06 吞成 0.05。
 6. **`setActive` 双目标描述**：每座建筑列出 `active:true` 与 `active:false` 两条目标状态，各自带 `allowed/reasons/reason`；入住的启用民居会返回启用可用、暂停不可用（`reasons:["resident_guard"]`），Agent 不必猜测目标是否合法。
-7. **选址扫描与缓存**：`siteCount` 与 `sites` 共用一次全图扫描（同时产出精确数量与排序后的全部合法位置）；按状态指纹缓存，指纹包含地图格类型/占用/道路、建筑几何、已清理岩石、待挖岩石、`removedForest`（仅 `gather/hunter`）与 `pitLeft`（仅 `stonePit`），不依赖 `gameTime` 或库存。
+7. **选址扫描与缓存**：`siteCount` 与 `sites` 共用一次全图扫描（同时产出精确数量与排序后的全部合法位置），并按状态指纹缓存。指纹包含地图格类型/占用/道路、建筑几何、已清理岩石、待挖岩石、`forestPositionsVersion`（仅 `gather/hunter`，覆盖护林种树/恢复树木造成的森林空间变化）、排序后的 `removedForest`（仅 `gather/hunter`）与 `pitLeft`（仅 `stonePit`），不依赖 `gameTime` 或库存。
 
-### 与浏览器入口的关系
+### Phase B：浏览器入口统一（已完成）
 
-浏览器 UI 的按钮目前仍直接调用底层命令（如 `placeBuilding`、`adjustStaff`），`GameAPI.execute` 调用的是同一批底层函数并额外做阶段/守卫校验。因此现在三端规则一致，但浏览器控件还没全部改成 `GameAPI.execute` 的薄封装；这是下一步收口点。
+目标：浏览器按钮、CLI、Agent 共用同一套命令契约；GameAPI 决定动作能否执行，UI 只负责选择、预览、动画和呈现。
+
+- **B1 建造入口**：建造卡片经地图/地块确认后，放置调用 `GameAPI.execute({type:'build', building, x, z, rot})`，单格耕地与连片划定也逐格走该入口；原有预览、选址、旋转、动画、HUD 和阶段锁定保持不变。
+- **B2 建筑管理入口**：检查面板、站点信息面板、建筑管理页和农田/护林控件全部改为 `GameAPI.execute` 薄封装，覆盖 `demolish`、`setActive`、`setPriority`、`setStaff`、`setRoleCap`、`setStopAt`、`setFieldCrop`、`setFallow`、`setFieldAuto`、`setForestOption`、`setForestSpecies`、`setWorkOption`。底层实现函数仍是 GameAPI 的后端，不再由按钮直接调用；`demolish` 修正了 API 临时选中目标后不恢复已拆除对象的问题。
+- **B3 等价验证**：`tests/scenarios/s38_ui_management_equivalence.py` 用真实 UI 按钮（建造卡片+地图点击、检查面板优先级/暂停/恢复/拆除、建筑管理页自动搬运）与 CLI 同种子同动作序列对照，验证完整 `observe()` 投影一致，并且去掉 `savedAt`/随机 `world.id` 后的原生存档 JSON 一致。
+- **B4 入口覆盖检查**：`GA17` 静态扫描玩家 UI 模块，禁止 `placeBuilding`、`demolishSelected`、`adjustStaff`、`changeRoleCap`、`setFieldAuto`、`setForestOption`、`setForestPlantSpecies`、`setFieldCrop` 等生产写入绕过 GameAPI，并确认 13 类动作均在 UI 中接入；列入允许例外的只有 GameAPI 自己调用的底层实现函数。
+
+当前仍未纳入 GameAPI 的玩家操作：道路铺设、开凿岩石、建筑旋转、木材保留策略、`work:grid` 显示开关，以及教学脚本 `src/51-lesson-plans.js` 的自动演示建造。它们不属于本轮 B2 的生产建筑管理清单，保持原有行为；后续若纳入需先扩展动作目录与契约测试。
 
 ## CLI（`experiments/play-cli.mjs` v2）
 
@@ -119,18 +126,20 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 | 项目 | 结果 |
 |---|---|
 | `node build.mjs` | 通过，产物含 `src/61-game-api.js` |
-| `node tests/game-api.mjs` | **15/15 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行含 setActive 双目标、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致、GA15 选址缓存失效与整图直接扫描一致） |
-| `node tests/core.mjs` | **477/477 passed**（含主线新增多世界/存档可靠性用例） |
+| `node tests/game-api.mjs` | **17/17 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行含 setActive 双目标、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致、GA15 选址缓存失效与整图直接扫描一致、GA16 森林种植使选址缓存失效、GA17 玩家 UI 无绕过 GameAPI 的生产写操作） |
+| `node tests/core.mjs` | **480/480 passed**（400 fresh sims，230.4s） |
 | `node tests/economy-conservation.mjs` | **12/12 passed** |
 | `node tests/persistence-robustness.mjs` | **14/14 passed** |
-| `python3 tests/audit.py frosthold-threejs.html s1 s37` | **13/13 passed**（S1 6/6 + S37 浏览器/CLI 状态投影等价 7/7） |
+| `node tests/persistence-building-id.mjs` | **18/18 passed** |
+| `python3 tests/audit.py frosthold-threejs.html` | **269/269 passed**（402.2s；含 S37 浏览器/CLI 等价 7/7 与 S38 真实 UI/CLI 管理与存档等价 8/8） |
 | `node tests/budget.mjs` | **3/3 hard gates passed**，2 条体积提醒 |
 | `python3 tests/check_align.py frosthold-threejs.html` | **31 ok, 0 bad** |
 | `node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json` | 15 组全部完成，无异常退出 |
 
 ## 未解决风险
 
-- 浏览器 UI 仍直接调用 `placeBuilding` 等底层命令，尚未全部改走 `GameAPI.execute`；S37 已验证浏览器底层路径与 GameAPI/CLI 在合法动作上状态投影一致，但浏览器按钮路径没有统一的参数校验层（Phase B 收口）。
+- Phase B 已覆盖建造与 B2 清单内管理动作；道路/采石/旋转/木材保留/`work:grid` 和教学自动建造仍在 GameAPI 外，已在文档和 GA17 例外中明确列出。
+- 浏览器的建造/管理动作现在统一经过 GameAPI 参数校验；S38 已用真实 UI 按钮验证建造、优先级、暂停/恢复、自动搬运开关、拆除与 CLI 的 observe/存档一致，其余管理控件由 GA17 静态检查和 API 单测覆盖，尚未逐个做真实按钮等价测试。
 - 旧 CLI 状态文件若带 `snapshot`，只读命令不会自动改写源文件，`fork` 也只清理新分支目标文件；只有对源文件执行下一次成功写操作时才会移除旧字段。
 - 动作账本重放不是快速的瞬态分支快照；做 Beam/MCTS 前需要解决分支复制成本。
 - `legalActions` 首次全图扫描约 0.17 秒，同状态缓存命中约 1 毫秒；120 秒推进后因伐木改变 `removedForest` 只重算 `gather/hunter`，约 28 毫秒。种子 11 五条路线总模拟时间由 Phase A 精确计数版的 134.5 秒降至 92.9 秒；三种子 15 组总模拟时间由 352.6 秒降至 283.5 秒（合并最新主线后复跑；旧截断基线 262.0 秒，结果除耗时外与两者一致）。当前剩余差距主要来自状态变化后的首次扫描、`legalActions` 每次计算状态指纹以及 `sites()` 调用。
