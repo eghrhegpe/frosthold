@@ -1,4 +1,6 @@
 // Grid A* for point-to-point trips.
+// 猎猎批次原子交付：肉与皮革必须整批同进同出，不能只凭 1 格仓容拆走肉再提前记皮革。
+function lotDeliveryNeed(l){return l&&l.kind==='hunter'?(l.amount||0):Math.min(l?.amount??0,2)}
 function walkable(x,z){if(x<0||z<0||x>=SIZE||z>=SIZE)return false;const t=grid[z*SIZE+x];return !!t&&t.type!=='water'&&t.type!=='rock'&&(!t.build||buildingLane(t))}
 function nearestWalkableCell(cx,cz,maxRadius=7){
  const sx=clamp(cx,0,SIZE-1),sz=clamp(cz,0,SIZE-1);
@@ -114,7 +116,7 @@ function buildingApproach(b,v){
 }
 function stockpileApproach(v,anyStore=false){
  const lot=v.lot;
- const eligible=store=>!lot?.foodKind||(!anyStore&&lot.store!==undefined ? lot.store===store : storageRoom(store,lot)>=Math.min(lot.amount??0,2)-1e-6);
+ const eligible=store=>!lot?.foodKind||(!anyStore&&lot.store!==undefined ? lot.store===store : storageRoom(store,lot)>=lotDeliveryNeed(lot)-1e-6);
  const depotEligible=eligible(null);
  const spots=workSpots(v);
  for(const w of villagers){

@@ -130,7 +130,7 @@ function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  if(f.edible<=1e-7)return ['断粮了','先抢运成品，暂停下一次入住。林边采集能绕过磨坊。','danger'];
  if(f.oldest>=15){
   const full=groundLots.some(l=>!l.worker&&l.foodKind&&!l.mill&&gameTime-l.since>=15&&
-   ![null,...granaries()].some(s=>storageRoom(s,l)>=Math.min(l.amount,2)-1e-6));
+   ![null,...granaries()].some(s=>storageRoom(s,l)>=lotDeliveryNeed(l)-1e-6));
   if(full)return ['仓位不够','先磨掉库存，或在田边增建粮仓。堆场保留 12 格给口粮。','danger'];
   return ['有粮等人搬','有 '+Math.floor(f.waiting)+' 粮待取，最久已等 '+Math.floor(f.oldest)+' 秒。先调人运粮，检查道路。','warn'];
  }
