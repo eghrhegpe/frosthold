@@ -231,7 +231,7 @@ python3 tests/audit.py frosthold-threejs.html s39   # 桥梁浏览器场景（�
 
 P3（桥梁）实测（2026-12-31，`exp/world-dimensions` 工作树，基于 `4e349df`）：
 
-- `node build.mjs`：81 modules 同步，构建 HTML 774,216 字节（合并最新 UI 语义、Game API Phase B 与主线 S38 后）。
+- `node build.mjs`：81 modules 同步，构建 HTML 772,159 字节（合并最新 UI 语义、Game API Phase B 与主线 S38 后）。
 - `node tests/core.mjs`：**484/484 passed; booted 404 fresh sims**（177,913 ms，最终合并后重跑），含新增 T65.1–T65.4 桥梁报价/存读档/边界/寻路，以及既有 T63 可变尺寸与主线 T64 用例。
 - `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；三档耗时 4.8s / 48.7s / 120.2s；默认 22×22 种子地形与长期基线未改变。
 - `node tests/core.mjs --lesson30`：PASS。
