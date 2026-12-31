@@ -9,13 +9,15 @@ registerBuildingModel('bakery', function (g, ctx) {
   const flour = mats.flour;
 
   // 地面与主屋石台基
-  g.add(createSoilPad({ width: 2.84, depth: 2.66, thickness: .12, material: mats.soil, x: 0, z: .03 }));
+  const pad = createSoilPad({ width: 2.84, depth: 2.66, thickness: .12, material: mats.soil, x: 0, z: .03 });
+  pad.userData.auditPart = 'pad'; g.add(pad);
   const plinth = createStonePlinth({ width: 2.16, depth: 1.9, height: .2, material: mats.stone });
-  plinth.position.set(-.32, .03, -.2); g.add(plinth);
+  plinth.position.set(-.32, .03, -.2); plinth.userData.auditPart = 'foundation'; g.add(plinth);
 
   // 主屋墙身与正立面木框
   const mx = -.32, mz = -.2, base = .23, wallH = 1.32, wallTop = base + wallH;
-  box(1.96, wallH, 1.7, plaster, mx, base + wallH / 2, mz);
+  const mainWall = box(1.96, wallH, 1.7, plaster, mx, base + wallH / 2, mz);
+  mainWall.userData.auditPart = 'wall';
   const frame = createCornerPosts({ width: .105, depth: .105, height: wallH, spanX: 1.83, spanZ: 1.57, baseY: base, material: timber });
   frame.position.set(mx, 0, mz); g.add(frame);
   // 正立面横梁 + 门两侧立柱
@@ -58,7 +60,8 @@ registerBuildingModel('bakery', function (g, ctx) {
   }
 
   // 屋顶（双坡顶，正面山墙留小圆窗与斜撑）
-  gable(1.96, 1.7, wallTop, .95, .16, plaster, roofTile, timber);
+  // 屋顶必须以主屋四墙中心 (mx, mz) 为原点，否则山墙/屋脊/檐口会整体偏离墙体。
+  gable(1.96, 1.7, wallTop, .95, .16, plaster, roofTile, timber, mx, mz);
   const attic = createWindow({ width: .28, height: .28, depth: .07, frameMaterial: timber, glassMaterial: mats.gold,
     glassWidth: .18, glassHeight: .18, glassDepth: .035, glassZ: .045 });
   attic.position.set(mx, wallTop + .28, mz + .86); g.add(attic);
@@ -67,20 +70,25 @@ registerBuildingModel('bakery', function (g, ctx) {
     strut.position.set(mx + s * .25, wallTop + .26, mz + .86); strut.rotation.z = s * .72; g.add(strut);
   }
 
-  // 右侧石砌烤炉：台基、炉身、收分炉顶、炉口火光与拱楣
-  g.add(createStonePlinth({ width: .92, depth: .88, height: .16, material: mats.stone, x: .98, z: .12 }));
-  box(.86, .42, .84, mats.stone, .98, .37, .12);
-  box(.78, .3, .76, mats.stone, .98, .73, .1);
-  box(.6, .24, .58, mats.stone, .98, 1.0, .08);
-  box(.38, .14, .38, mats.stone, .98, 1.19, .06);
-  box(.34, .24, .06, mats.dark, .98, .68, .51);
-  box(.17, .1, .04, mats.fire, .98, .66, .545);
-  box(.42, .075, .1, mats.stone, .98, .82, .52);
-  // 高烟囱（压在炉顶后侧，高于屋脊）
-  box(.38, .32, .38, mats.stone, 1.12, 1.43, -.1);
-  box(.3, 1.08, .3, mats.stone, 1.12, 2.1, -.1);
-  roofPart(box(.4, .09, .4, mats.dark, 1.12, 2.66, -.1));
-  roofPart(box(.26, .07, .26, mats.stone, 1.12, 2.73, -.1));
+  // 右侧石砌烤炉：台基、炉身、收分炉顶、炉口火光与拱楣（auditPart='oven'）
+  const ovenPlinth = createStonePlinth({ width: .92, depth: .88, height: .16, material: mats.stone, x: .98, z: .12 });
+  ovenPlinth.userData.auditPart = 'oven'; g.add(ovenPlinth);
+  for (const m of [
+    box(.86, .42, .84, mats.stone, .98, .37, .12),
+    box(.78, .3, .76, mats.stone, .98, .73, .1),
+    box(.6, .24, .58, mats.stone, .98, 1.0, .08),
+    box(.38, .14, .38, mats.stone, .98, 1.19, .06),
+    box(.34, .24, .06, mats.dark, .98, .68, .51),
+    box(.17, .1, .04, mats.fire, .98, .66, .545),
+    box(.42, .075, .1, mats.stone, .98, .82, .52),
+  ]) m.userData.auditPart = 'oven';
+  // 高烟囱（压在炉顶后侧，高于屋脊）：肩部嵌入炉顶 0.08，保证烟囱与烤炉实体连通。
+  for (const m of [
+    box(.38, .4, .38, mats.stone, 1.12, 1.38, -.1),
+    box(.3, 1.08, .3, mats.stone, 1.12, 2.1, -.1),
+    roofPart(box(.4, .09, .4, mats.dark, 1.12, 2.66, -.1)),
+    roofPart(box(.26, .07, .26, mats.stone, 1.12, 2.73, -.1)),
+  ]) m.userData.auditPart = 'chimney';
 
   // 左侧墙与后墙小窗，让四个方向的立面都完整可读
   const sideWin = createWindow({ width: .36, height: .42, depth: .07, frameMaterial: timber,

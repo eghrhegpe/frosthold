@@ -225,9 +225,9 @@ python3 tools/building_sheets.py export /tmp/after --types all --include-variant
 ```
 
 
-## 建筑作品库第一件：面包房（预览候选，v1）
+## 建筑作品库第一件：面包房（预览候选，v1 · 几何修正版）
 
-位置 `src/buildings/production/bakery.js`，当前只完成模型与预览验收，**尚未写入 `buildingDefs` / 建造菜单 / 生产链**（下一阶段接入）。
+位置 `src/buildings/production/bakery.js`，当前完成模型与预览验收（含建筑构造正确性审查），**尚未写入 `buildingDefs` / 建造菜单 / 生产链**（游戏接入暂停，待几何验收通过后再启动）。
 状态机：`VIEWER_SUPPLEMENT_DEFS.bakery` 提供预览所需标题与 3×3 占地；`tests/core.mjs` T12.9 把 `bakery` 作为唯一允许的「已注册模型、暂无 buildingDefs」预览候选，防止悄悄绕过契约。
 
 设计要点：
@@ -239,14 +239,48 @@ python3 tools/building_sheets.py export /tmp/after --types all --include-variant
 
 统计（`window.__viewer.structure()`，春季 rot 0，含占地轮廓线）：**79 网格 / 944 三角形 / 屋顶阶段 16 网格**；包围盒 3.01×2.765×3.00（落在 3×3 占地内）；四向旋转面数一致。
 
+### 屋顶/烟囱几何修正（v1.1）
+
+问题：`gable()` 默认把双坡顶放在 `(0,0)`，而面包房主屋墙体中心是 `(-0.32, -0.20)`，屋顶整体偏移 0.32×0.20；右侧烟囱与偏移后的屋面相交（64 对三角面命中），且旧烟囱肩部只与炉顶差 0.01 接触，未形成实体连接。
+
+修复：
+- `createGable(ctx)` 新增**可选**参数 `(..., cx=0, cz=0)`，将山墙、两片坡面、檐口、屋脊整体对齐到墙身中心；旧调用不传时输出逐位不变。面包房调用改为 `gable(..., timber, mx, mz)`。
+- 屋顶/山墙网格打语义标记 `userData.auditPart='roof'|'gableWall'`；面包房主墙 `wall`、石台基 `foundation`、垫层 `pad`、烤炉 `oven`、烟囱 `chimney`。这些标记只服务离线审查，不影响渲染。
+- 烟囱肩部改为 `box(.38,.4,.38, stone, 1.12, 1.38, -.1)`：与炉顶嵌入约 0.08，与上段烟囱重叠 0.02，保证烟囱—烤炉实体连通，同时不移动烟囱中心/建筑逻辑。
+
+| 指标（0°/90°/180°/270° 四向一致） | 修正前 | 修正后 |
+|---|---|---|
+| 屋顶 vs 墙体中心偏差 (dx,dz) | (0.32000, 0.20000) | (0.00000, 0.00000) |
+| 屋顶三角面 × 烟囱三角面相交对数 | 64 | 0 |
+| 屋顶三角面 × 烤炉三角面相交对数 | 0 | 0 |
+| 烟囱 × 烤炉实体相交对数 | 0（间隙 0.01） | 13（实体连通） |
+| 山墙—墙顶间隙 / 墙—台基间隙 / 炉—垫层间隙 | 山墙偏移失败 | 0.000 / 0.000 / −0.120（嵌入垫层） |
+| 整体网格边界（3×3 占地 ±1.50） | 通过（但屋顶偏心） | 通过（X∈[-1.51,1.44], Z∈[-1.30,1.36], Y∈[0,2.765]） |
+
+### 离线建筑几何审查（Architectural Geometry Integrity V1）
+
+工具 `tools/building_geometry_audit.py`，仅用于开发/测试/作品验收，**不接入游戏运行时**。通过 `window.__viewer.geometry()` 提取模型局部坐标的真实 THREE 三角网格，Python 侧做不依赖物理引擎的检查：
+
+1. **中心对齐**：`roof` / `gableWall` 包围盒中心与 `wall` 比对，容差 0.01。
+2. **实体碰撞**：采用三角面 SAT（2 个面法线 + 9 个边叉积，11 分离轴），不用整体 AABB 近似；检查屋面 × 烟囱、屋面 × 烤炉，不允许相交。
+3. **连接关系**：烟囱 × 烤炉三角面相交数 > 0；墙体落在台基上（竖向间隙 ≤ 0.02）；烤炉接触垫层；屋顶覆盖墙体且山墙底贴合墙顶。
+4. **空间边界**：全部网格包围盒不越出 `w×d` 占地与地面。
+5. **四向验证**：0°/90°/180°/270° 每次重新提取真实几何并重跑全部检查。
+6. **SAT 自检**：`--self-test` 用合成盒子验证相交必报、分离不误报、0.32 屋顶偏移必被检出。
+
+角色约定：模型给关键结构网格写 `userData.auditPart`（`wall` / `roof` / `gableWall` / `oven` / `chimney` / `foundation` / `pad`）；未标注网格归为 `other`。后续旅店/教堂沿用同名角色即可复用同一审查工具，不需要在游戏运行时执行碰撞检测。
+
 验证命令：
 
 ```bash
 node build.mjs && node tools/build-viewer.mjs
+python3 tools/building_geometry_audit.py bakery --self-test
+python3 tools/building_geometry_audit.py bakery --json /tmp/bakery_geo_audit.json   # 四向 PASS 才返回 0
+python3 tests/building_geometry.py          # SAT 自检 + 面包房四向几何回归
 python3 tests/building_composition.py      # 面包房静态复用 + 四向/尺寸/材质/施工阶段/透明导出
 python3 tests/test_building_baseline.py    # 22 张透明 PNG（21 旧 + bakery）逐张 SHA-256 比对 tests/building_golden.json
 ```
 
-外观基线：`tests/building_golden.json` 固定 22 张图（spring / rot 0 / progress 1），其中 `bakery.png` 首次基线
-`sha256 999bc91a21788108…`（944 tri / 79 mesh / 82 calls）；21 张旧建筑哈希与零件库阶段完全一致。
-未来单个建筑做 V2 改造时只更新该建筑自己的基线条目，不整体刷新。
+外观基线：`tests/building_golden.json` 固定 22 张图（spring / rot 0 / progress 1）。几何修正只更新 `bakery.png` 自己的基线
+`sha256 9f25d162f02c85f9…`（944 tri / 79 mesh）；**其余 21 张旧建筑哈希不变**。
+未来单个建筑做 V2 改造时只更新该建筑自己的基线条目，不整体刷新；外观哈希与几何正确性分别验证，互不替代。

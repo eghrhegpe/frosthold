@@ -8,10 +8,15 @@
 // 以及 residential/house.js 都能拿到同一个签名与完全一致的几何：
 //   gable(w, d, y, rise, overhang, plaster?, tiles?, trim?)
 // 山墙与墙身齐平，坡面沿同一斜率伸出挑檐；几何缓存仍复用 10 号文件的 _boxGeoCache。
+//
+// 位置约定（几何审查用）：默认原点在 (0,0)，可传可选参数 cx,cz 把整套双坡顶
+// （山墙、两片坡面、檐口、屋脊）一次性对齐到墙身中心；旧调用不传时输出不变。
+// 同时给网格打 auditPart 语义标记（gableWall / roof），供离线几何审查识别屋面与山墙，
+// 不改变节点数量、几何缓存或渲染结果。
 
 function createGable(ctx) {
   const { g, box, roofPart, wood, roof, mats } = ctx;
-  return function gable(w, d, y, rise, overhang, plaster, tiles, trim) {
+  return function gable(w, d, y, rise, overhang, plaster, tiles, trim, cx = 0, cz = 0) {
     if (plaster === undefined) plaster = wood;
     if (tiles === undefined) tiles = roof;
     if (trim === undefined) trim = mats.dark;
@@ -24,14 +29,17 @@ function createGable(ctx) {
       _boxGeoCache.set(key, geo);
     }
     const wall = roofPart(new THREE.Mesh(geo, plaster));
-    wall.position.set(0, y, -d / 2); wall.castShadow = wall.receiveShadow = true; g.add(wall);
+    wall.position.set(cx, y, cz - d / 2); wall.castShadow = wall.receiveShadow = true;
+    wall.userData.auditPart = 'gableWall'; g.add(wall);
     const run = w / 2 + overhang, drop = rise * run / (w / 2), depth = d + 2 * overhang;
+    const tagRoof = m => { m.userData.auditPart = 'roof'; return m; };
     for (const side of [-1, 1]) {
-      const slope = roofPart(box(Math.hypot(run, drop), .12, depth, tiles, side * run / 2, y + rise - drop / 2 + .055, 0));
+      const slope = roofPart(box(Math.hypot(run, drop), .12, depth, tiles, cx + side * run / 2, y + rise - drop / 2 + .055, cz));
       slope.rotation.z = -side * Math.atan2(drop, run);
-      roofPart(box(.09, .12, depth, trim, side * (run - .04), y + rise - drop, 0));
+      tagRoof(slope);
+      tagRoof(roofPart(box(.09, .12, depth, trim, cx + side * (run - .04), y + rise - drop, cz)));
     }
-    roofPart(box(.16, .14, depth + .04, trim, 0, y + rise + .1, 0));
-    roofPart(box(w + .04, .11, d + .05, trim, 0, y, 0));
+    tagRoof(roofPart(box(.16, .14, depth + .04, trim, cx, y + rise + .1, cz)));
+    tagRoof(roofPart(box(w + .04, .11, d + .05, trim, cx, y, cz)));
   };
 }

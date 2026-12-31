@@ -22,7 +22,7 @@
     "bakery.png": {
       "type": "bakery",
       "variant": null,
-      "sha256": "999bc91a217881085e5739024c5ed0061a03a8e0e2920eec8763722505f107b3",
+      "sha256": "9f25d162f02c85f909daefd5decefe175b21dce2e9c19b9d0c09144a91de08b4",
       "triangles": 944,
       "meshes": 79,
       "calls": 82
