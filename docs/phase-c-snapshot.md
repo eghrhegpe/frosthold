@@ -61,14 +61,14 @@ Three.js 网格、地图 `tile.build` 指针、村民 `job/post/lot` 对象引�
 
 | 方式 | 中位耗时 | 备注 |
 |---|---:|---|
-| 动作账本重放（冷启动 + 真实执行动作 + 推进 450s） | 3235.9 ms | n=3 复测 |
+| 动作账本重放（冷启动 + 真实执行动作 + 推进 450s） | 3698.1 ms | n=3 复测（合并最新主线后） |
 | 原生 JSON save | 0.65 ms | 仅基准对照，不保证瞬态 |
-| 原生 JSON load | 2.48 ms | 仅基准对照 |
-| 结构化快照 capture | 4.93 ms | 含 full state + runtime 深拷贝与冻结 |
-| 结构化快照 restore | 2.72 ms | loadOnce 重建 + runtime 回填 |
-| 快照 JSON.parse + restore | 2.66 ms | 跨进程文本形式 |
+| 原生 JSON load | 2.43 ms | 仅基准对照 |
+| 结构化快照 capture | 5.16 ms | 含 full state + runtime 深拷贝与冻结 |
+| 结构化快照 restore | 3.21 ms | loadOnce 重建 + runtime 回填 |
+| 快照 JSON.parse + restore | 2.59 ms | 跨进程文本形式 |
 
-- 结构化快照恢复相对重放约 **1189×** 加速。
+- 结构化快照恢复相对重放约 **1152×** 加速。
 - 观察投影逐项一致率：结构化快照 15/15；快照 JSON 15/15；原生 save/load 在该无在途施工的基线上也是 15/15，但 SN4 覆盖的在途/施工场景下原生读档会改变 `resources.wood`、`materialsInTransit` 与岗位状态。
 - 内存/体积：快照 JSON 文本约 157 KB（含 5 村民完整任务路径、12 建筑、61 条观察账本），原生存档约 46 KB；快照约 3.4 倍体积换来完整任务/计时器/事件状态。
 
@@ -77,14 +77,14 @@ Three.js 网格、地图 `tile.build` 指针、村民 `job/post/lot` 对象引�
 `experiments/beam-search.mjs --width 2 --depth 3 --interval 60 --seed 11`（真实 GameAPI 合法动作，每步建造或跳过并推进 60 秒）：
 
 ```
-expanded=27 restores=32 captures=27 duplicates=0 elapsed=7.29s
+expanded=27 restores=32 captures=27 duplicates=0 elapsed=8.19s
 best score=257.77 actions=[build house@(2,4), build gather@(4,2), build plot@(-3,0)]
 best final: time=180s year=1 season=秋 pop=8 food=39.45 wood=21 firewood=12 buildings=14
 fresh replay matches snapshot final: true
 beam top scores: 257.77, 256.37
 ```
 
-- 搜索 27 个候选节点只用了 32 次快照恢复（捕获 27 个分支）；耗时主要花在 27 次 × 60 秒真实模拟推进，快照本身开销很小。
+- 搜索 27 个候选节点只用了 32 次快照恢复（捕获 27 个分支）；耗时（8.19 秒）主要花在 27 次 × 60 秒真实模拟推进，快照本身开销很小。
 - 用全新世界按最优动作账本逐步重放，终局 `observe()` 与快照搜索终局一致，证明搜索基于真实规则而非“作弊状态”。
 - 当前只做有限宽度 Beam；是否采用 MCTS 取决于后续状态动作空间与评估成本，先以本基准说明快照层已足够支撑 Beam，不急于引入 MCTS。
 

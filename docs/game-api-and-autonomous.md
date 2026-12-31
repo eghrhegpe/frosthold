@@ -133,8 +133,8 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 | `node tests/persistence-building-id.mjs` | **18/18 passed** |
 | `python3 tests/audit.py frosthold-threejs.html` | 合并 UI-1 前全量 **269/269 passed**（402.2s，含 S37 7/7、S38 8/8）；合并 `origin/main` UI-1 后定向 s10/s11/s33/s37 **33/33**、s38 **8/8**，另 `inspect_browser.py` / `forester_browser.py` / `quick_panels.py` / `ui_visual_quality.py` 全过 |
 | `node tests/snapshot.mjs` | **8/8 passed**（Phase C 快照捕获/恢复、在途施工、狼群事件、分支隔离、拒绝安全性、比较/摘要） |
-| `node experiments/snapshot-benchmark.mjs --rounds 15` | 通过：恢复中位 2.72ms，对比动作账本重放 3235.9ms（约 1189×） |
-| `node experiments/beam-search.mjs --width 2 --depth 3 --interval 60 --seed 11` | 通过：27 候选/32 恢复/7.29s，最优路线重放终局一致 |
+| `node experiments/snapshot-benchmark.mjs --rounds 15` | 通过：恢复中位 3.21ms，对比动作账本重放 3698.1ms（约 1152×） |
+| `node experiments/beam-search.mjs --width 2 --depth 3 --interval 60 --seed 11` | 通过：27 候选/32 恢复/8.19s，最优路线重放终局一致 |
 | `node tests/budget.mjs` | **3/3 hard gates passed**，2 条体积提醒 |
 | `python3 tests/check_align.py frosthold-threejs.html` | **31 ok, 0 bad** |
 | `node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json` | 15 组全部完成，无异常退出 |
