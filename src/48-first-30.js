@@ -6,22 +6,25 @@ function lessonPeriod(){
 }
 let lessonPaused=first30,lessonRecap=false;
 const lesson=first30?{
- arrivals:0,order:0,protect:true,forestUsed:{},huts:{},forestForageKey:null,
+ arrivals:0,forestUsed:{},huts:{},forestForageKey:null,
  season:lessonPeriod(),annual:lessonPeriod(),years:[],lastSeason:null,
  millLog:{hand:{work:0,walk:0,haul:0,food:0},water:{work:0,walk:0,haul:0,food:0},build:0,first:null},
- waterDeliveries:[],bestWater:0,waterIdle:0,stable:false,helpUntil:0
+ waterDeliveries:[],bestWater:0,waterIdle:0,stable:false
 }:null;
-// 计划式移民配额由场景引擎持有，教学习账本只保留同名只读镜像/写入入口。
+// 经营运行时状态由场景引擎持有；教学习账本只保留同名兼容访问器，供旧 UI/测试读写。
 if(lesson)Object.defineProperties(lesson,{
  quota:{get:()=>scenarioRun.quota,set:v=>{scenarioRun.quota=v}},
  quotaYear:{get:()=>scenarioRun.quotaYear,set:v=>{scenarioRun.quotaYear=v}},
+ order:{get:()=>scenarioRun.toolOrder,set:v=>{scenarioRun.toolOrder=v}},
+ protect:{get:()=>scenarioRun.protectForage,set:v=>{scenarioRun.protectForage=!!v}},
+ helpUntil:{get:()=>scenarioRun.helpUntil,set:v=>{const n=Number(v);scenarioRun.helpUntil=Number.isFinite(n)?n:0}},
 });
 // The full catalog and mobile tray both read the rows assembled by the P2 modules.
 if(lesson){
  const info={
   house:buildingDefs.house.desc,
   gather:buildingDefs.gather.desc,
-  hunter:'首夏起猎取蛋白与皮革，和采集小屋共享林食，每屋每季最多 9 粮。',
+  hunter:'首夏起猎取肉类与皮革，和采集小屋共享林食，每屋每季最多 9 粮。',
   woodcutter:'2 木劈成基准 4 柴。备够冬耗和 4 柴余量后停工，给工具订单留木。',
   mine:'金色岩格附近可采铁，清障后仍有效。按工具订单采铁，每件工具需要 2 矿。',
   blacksmith:'每件工具消耗 2 矿和 1 木，在「年账」下单。配齐工具后采石工时减半。成品送到堆场才计数。',
@@ -72,7 +75,7 @@ function lessonRollover(lost){
  lesson.lastSeason={...lesson.season,year:year-(yearEnd?1:0),index:(seasonIndex+3)%4};
  lesson.season=lessonPeriod();
  lesson.forestUsed={};lesson.huts={};lesson.forestForageKey=null;
- for(const v of villagers)v.forage=null;
+ // 旧季林食票据由公共换季流程 resetForageTickets() 统一释放（见 46-scenario-engine.js / 50-world-step.js）。
  if(yearEnd){
   const a=lesson.annual,f=lessonFlow();
   const outside=f.field+f.supply+f.inside+f.milled;
@@ -141,7 +144,7 @@ function forestTrees(b){
 }
 function forestHabitatCount(x,z){return new Set(forestTrees({x,z}).map(i=>treePositions[i].cell)).size}
 function lessonProtected(id){
- return lesson.protect&&buildings.some(b=>['gather','hunter'].includes(b.type)&&b.active!==false&&forestTrees(b).slice(0,6).includes(id));
+ return !!(SCENARIO.policies.forage.protectForageTrees&&scenarioRun.protectForage&&buildings.some(b=>['gather','hunter'].includes(b.type)&&b.active!==false&&forestTrees(b).slice(0,6).includes(id)));
 }
 // 采集/狩猎共用场景引擎的公共林食账本（见 46-scenario-engine.js）。
 function lessonForage(v,b){

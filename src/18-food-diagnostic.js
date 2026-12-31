@@ -21,7 +21,7 @@ const FOOD_DIAG_LOW_FOOD=20;
 const FOOD_DIAG_SOURCE_HINT={
   grain:'原粮靠农田收割，可直接食用；也可磨面粉做面包',
   vegetable:'蔬菜靠采集小屋（春/夏/冬）',
-  protein:'蛋白靠狩猎小屋',
+  protein:'肉类靠狩猎小屋',
   fruit:'水果靠采集小屋（秋季）'
 };
 

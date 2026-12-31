@@ -12,10 +12,10 @@ function productionTargets(){
  const raw=heat*seconds+fuel.reserve;
  const firewoodTarget=Math.max(0,fuel.ceil?Math.ceil(raw):raw);
  const firewoodStock=fuelStockIncludingTransit();
- // 工具目标：free 按工具岗位容量补满（cap）；五年挑战按玩家下的订单件数（order）。
+ // 工具目标：cap 按工具岗位容量补满；order 按统一运行时订单 scenarioRun.toolOrder（不依赖 lesson）。
  const pendingTool=pendingGoods('tool');
  const orderMode=pol.toolTarget==='order';
- const toolTarget=orderMode?(typeof lesson!=='undefined'&&lesson?lesson.order:0):p2ToolCap();
+ const toolTarget=orderMode?(scenarioRun.toolOrder||0):p2ToolCap();
  const toolDemand=orderMode
   ?Math.max(0,toolTarget-deliveries.tools-pendingTool)
   :Math.max(0,toolTarget-resources.tools-pendingTool);

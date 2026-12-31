@@ -6,7 +6,7 @@
 // 面粉是独立物理库存 resources.flour（每仓 flourStock），占仓容但不能吃。
 // 旧存档（food 标量、旧 foodTypes 无 bread、旧 rawGrain 库存、旧 breadStock 标记）只在 load() 边界迁移。
 const FOOD_KINDS=['grain','vegetable','protein','fruit','bread'];
-const FOOD_KIND_LABELS={grain:'原粮',vegetable:'蔬菜',protein:'蛋白',fruit:'水果',bread:'面包'};
+const FOOD_KIND_LABELS={grain:'原粮',vegetable:'蔬菜',protein:'肉类',fruit:'水果',bread:'面包'};
 const FOOD_TYPES_INITIAL={grain:36,vegetable:30,protein:20,fruit:0,bread:0};
 
 function foodTypesComplete(t){
@@ -103,14 +103,15 @@ p2.food={
     if(!Number.isFinite(amount)||amount<=0)return 0;
     let gain=0;
     for(const dest of store===undefined?[null,...granaries()]:[store]){
+      // 共享容量必须把其他成品/面粉/机内/在途预留与本次已入账的 gain 一并扣除；
+      // 多仓循环里不能每个仓都拿到同一份未扣 gain 的 globalLeft。
       const cap=dest?storageCapacity(dest):depotFoodCapacity;
       const room=lot
         ? cap-storedFood(dest)-storedFlour(dest)-reservedFood(dest,lot)
         : storageRoom(dest);
-      const globalRoom=foodCap()-resources.food-(resources.flour||0)-millGrainTotal()-reservedFood(undefined,lot);
-      const placed=Math.min(amount-gain,Math.max(0,room),Math.max(0,globalRoom));
-      if(placed<=1e-12)continue;
-      if(dest)dest.foodStock=(dest.foodStock||0)+placed;
+      const globalLeft=Math.max(0,foodCap()-resources.food-(resources.flour||0)-millGrainTotal()-reservedFood(undefined,lot)-gain);
+      const placed=Math.min(amount-gain,Math.max(0,room),globalLeft);
+      if(dest&&placed>0)dest.foodStock=(dest.foodStock||0)+placed;
       gain+=placed;
       if(gain>=amount-1e-12)break;
     }
@@ -185,7 +186,7 @@ p2.flour={
       const room=lot
         ? cap-storedFood(dest)-storedFlour(dest)-reservedFood(dest,lot)
         : storageRoom(dest);
-      const globalRoom=foodCap()-resources.food-(resources.flour||0)-millGrainTotal()-reservedFood(undefined,lot);
+      const globalRoom=foodCap()-resources.food-(resources.flour||0)-millGrainTotal()-reservedFood(undefined,lot)-gain;
       const placed=Math.min(amount-gain,Math.max(0,room),Math.max(0,globalRoom));
       if(placed<=1e-12)continue;
       if(dest)dest.flourStock=(dest.flourStock||0)+placed;
@@ -246,7 +247,7 @@ p2.pages.overviewLines.push(function(){
   const t=resources.foodTypes;
   const show=k=>Number.isFinite(t[k])?Math.max(0,t[k]).toFixed(1):'0.0';
   const flour=Math.max(0,Number(resources.flour)||0).toFixed(1);
-  return `食物构成 · 原粮 ${show('grain')} / 面包 ${show('bread')} / 蔬菜 ${show('vegetable')} / 蛋白 ${show('protein')} / 水果 ${show('fruit')} · 面粉 ${flour}（非即食）`;
+  return `食物构成 · ${FOOD_KINDS.map(k=>`${FOOD_KIND_LABELS[k]} ${show(k)}`).join(' / ')} · 面粉 ${flour}（非即食）`;
 });
 
 // 建造页农田/采集小屋说明补品类。

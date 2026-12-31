@@ -49,7 +49,7 @@
 ## 实际结果
 
 - `node build.mjs`：通过，重建 `frosthold-threejs.html`。
-- `node tests/core.mjs`：`390/390 passed`，包含新增 T47 / T47.2 旧档迁移测试。
+- `node tests/core.mjs`：`437/437 passed`，包含新增 T47 / T47.2 旧档迁移测试，并在合并最新 main 后把 T51–T60 资源账户测试同步到三层语义。
 - 浏览器场景 `python3 tests/audit.py frosthold-threejs.html s36`：`7/7 passed`，覆盖面包房解锁、付费施工、水磨→独立面粉→面包链、目标停产、检视/总览/生产管理文案、截图、存读档。
 - `node tests/budget.mjs`：3/3 硬门槛通过（HTML 体积 642,913 B，有既有体积提示）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 项对齐全部通过，无页面错误。
@@ -70,6 +70,7 @@
 - 面包作为第五个可食品类，但营养仍为四维：`p2NutritionKindStock` 将面包计入 `grain` 覆盖与市集多样性，均值仍除以 4。
 - 挑战/教学当前没有面包房计划：手磨会先填满面粉缓冲，导致水磨建成后无派工（`bestWater=0`）；挑战仍可通关。是否为挑战/教学增加面包房或调整水磨计划尚未决定。
 - 旧浏览器场景 `s21/s24/s27` 的页面读取基于重构前的完整总览 DOM，当前处在既有快速面板路由形态，相关失败沿用分支基线问题；本轮只重写了直接覆盖新经济的 `s36`。
+- 已合并最新主线（含豆类作物、世界实体身份与 T51–T61 资源/存档/随机压力测试），Food 构成行文案沿用主线的「肉类」标签。
 - 本轮不包含幸福度、贸易、居民阶层系统。
 
 ## 复现

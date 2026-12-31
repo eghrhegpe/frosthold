@@ -110,7 +110,7 @@ function lessonPlanView(f,c){
 function lessonGrainView(f,c){
  const bins=[['田边及回仓',f.field],['仓内原粮',f.store],['送往水磨',f.supply],['磨内原粮',f.inside],['成品待入库',f.finished],['可吃口粮',f.edible]];
  const last=lesson.lastSeason,a=lesson.season;
- const remaining=Math.max(0,Math.ceil(lesson.helpUntil-gameTime));
+ const remaining=Math.max(0,Math.ceil((scenarioRun.helpUntil||0)-gameTime));
  const area=lessonAcreage();
  const huts=buildings.filter(b=>['gather','hunter'].includes(b.type)&&b.active!==false);
  const trees=new Set(huts.flatMap(b=>forestTrees(b)));
@@ -134,7 +134,7 @@ function lessonGrainView(f,c){
  <p>水磨连续 90 秒最高送回 ${lessonN(lesson.bestWater)} 粮。单人手磨每批 2 粮要 12 秒，超过 16 可解锁可选成就。</p></section>
  <div class="fl-sub">林地和冬储</div>
  <section class="fl-card"><b>活树 ${trees.size} 棵 · 本季至多再派采 ${lessonN(Math.min(spots,pool))} 粮</b><p>首春休采。每屋最多 9 粮，相邻小屋共享每棵树的 1.5 粮。留树只约束伐木工，施工仍会清障。</p>
- ${lessonButton('protect',lesson.protect?'每屋保留 6 棵 · 已开启':'恢复每屋留 6 棵',lesson.protect?'chosen':'')}
+ ${lessonButton('protect',scenarioRun.protectForage?'每屋保留 6 棵 · 已开启':'恢复每屋留 6 棵',scenarioRun.protectForage?'chosen':'')}
  <p>冬柴已存 ${lessonN(resources.firewood)} / 计划 ${lessonFuelTarget()}。按现有人数与当年名额，另备 4 柴。</p></section>`;
 }
 function lessonBook(){
@@ -255,9 +255,9 @@ function lessonClick(cmd){
   lessonMark(lessonPin===arg?null:lessonPlans.find(p=>p.id===arg));
   if(lessonPin&&mobileHUD.matches)closePage();
  }else if(act==='restore')lesson.skipped={};
- else if(act==='tools')lesson.order=lesson.order?0:6;
- else if(act==='help')lesson.helpUntil=gameTime+90;
- else if(act==='protect')lesson.protect=!lesson.protect;
+ else if(act==='tools')setToolOrder(lesson.order?0:6);
+ else if(act==='help')scenarioRun.helpUntil=gameTime+90;
+ else if(act==='protect')scenarioRun.protectForage=!scenarioRun.protectForage;
  if(['order','quota','delay','skip','restore','tools','help','protect'].includes(act))save();
  if(act==='tab'||pagePanel.classList.contains('open'))renderPage();
  lessonBar();refreshHUD();

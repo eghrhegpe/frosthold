@@ -1,5 +1,5 @@
 // Starter buildings placed in the central clearing.
-function seedBuild(type,x,z){let b={id:Math.random(),type,x,z,rot:0,progress:1,occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
+function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
 // Free play reserves the center for circulation and separates fields from forestry.
 // Keep the tutorial's starting geography so its placement and timing lessons stay intact.
 seedBuild('hall',0,0);
@@ -129,6 +129,27 @@ function setForestOption(b,key,enabled){
 }
 for(const [key,id] of Object.entries(forestControls))$(id).onclick=()=>{
  if(selected?.type==='lumber')setForestOption(selected,key,!forestOptions(selected)[key]);
+};
+const cropControls={barley:'cropBarley',beans:'cropBeans'};
+function refreshCropInspect(b){
+ const active=fieldCropId(b);
+ for(const [cropId,id] of Object.entries(cropControls)){
+  const button=$(id);
+  button.classList.toggle('active',active===cropId);
+  button.setAttribute('aria-pressed',String(active===cropId));
+ }
+ $('cropHelp').textContent='全片统一品种；已播种的作物保持原品种，新播种按当前选择。';
+}
+function setFieldCrop(b,cropId){
+ if(!isField(b)||!cropDefinitions[cropId]||b.removed)return;
+ b.crop=cropId;
+ sharePlan(b);
+ if(selected===b)refreshInspect(b);
+ save();
+ if($('pagePanel')?.classList.contains('open'))renderPage();
+}
+for(const [cropId,id] of Object.entries(cropControls))$(id).onclick=()=>{
+ if(selected&&isField(selected))setFieldCrop(selected,cropId);
 };
 $('closeInspect').onclick=closeInspect;
 for(const [mobile,original] of [['mobileInspectRotate','rotateInspect'],['mobileInspectRemove','openRemoval']]){
