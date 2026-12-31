@@ -1,6 +1,6 @@
 # exp/p1-port 交接：把 P1 研究成果迁到最新 main
 
-分支 `exp/p1-port`，起点 `origin/main@0d0ffaf`。**未合并 main**；这是一次以最新 main 为唯一基线的选择性迁移，保留已完成的场景配置（SCENARIO）、统一人口接纳 `admissionPlan` 与公共林食账本架构。旧研究分支 `exp/freeplay-p1@5857688` 只作参考，未整体合并，也未用旧 golden 覆盖新基线。
+分支 `exp/p1-port`，起点 `origin/main@0d0ffaf`；已合入最新 `origin/main@8079476`（合并提交 `cedd740`），**未合并进 main**。这是一次以最新 main 为唯一基线的选择性迁移，保留场景配置（SCENARIO）、统一人口接纳 `admissionPlan`、公共林食账本与 Phase 4 生产目标架构。旧研究分支 `exp/freeplay-p1@5857688` 只作参考，未整体合并，也未用旧 golden 覆盖新基线。
 
 ## 改动清单
 
@@ -39,17 +39,20 @@
   - `admissionPlan(1)`：无在地作物时 50 粮拒绝增员（原因“新居民安家后口粮撑不到下一批可食用收成”），60 粮放行。
 
 ### 4. 长期经营策略实验 — `tests/core.mjs --strategy`、`docs/strategy-curves.json`
-- 命令：`node tests/core.mjs --strategy --years=5,10 --write=docs/strategy-curves.json`
+- 命令：`node tests/core.mjs --strategy --years=5,10 --write=docs/strategy-curves.json
+node tools/build-viewer.mjs && python3 tests/building_geometry.py
+python3 tests/test_building_baseline.py && python3 tests/building_composition.py`
 - 六条策略：`baseline`（无操作）、`forage`（林业+采集+柴火）、`agri`（林业+农业+水磨）、`expansion`（农业+人口扩张，2 民居+2 采集+水磨+农田）、`mixed`（采集+柴火+水磨+矿+铁匠+狩猎+粮仓+3 民居）、`overexpand`（只造 5 座民居、不扩食物）。
-- 约束：不注入免费粮食、不强制消耗木材、不自动救济；建造经 `buildSeqBlockReason` 解锁检查并真实支付石料/口粮/木材（`placeBuilding(...,false,true)`），一次只建一座等完工。
+- 约束：不注入免费粮食、不强制消耗木材、不自动救济；建造经 `buildSeqBlockReason` 解锁检查并真实支付石料/口粮/木材（`placeBuilding(...,false,true)`），一次只建一座等完工。本表已在合入 `origin/main@8079476` 后重跑。
 
 ### 5. 集成验收
-- `node build.mjs && node tests/core.mjs`：**367/367 passed**（150 fresh sims，约 46 s）。
+- `node build.mjs && node tests/core.mjs`（同步 `8079476` 后）：**372/372 passed**（154 fresh sims，约 45 s，含 main 新增 T31–T34 生产目标测试）。
 - `node tests/core.mjs --update-golden` 在新基线上更新 `tests/golden.json`（T6.2 旧基准来自 0d0ffaf，林业配额与粮食预测会改变 3 年脚本结果，属于预期改动）；随后复跑 367/367。
 - `node tests/budget.mjs`：**3/3 hard gates passed**；仅源码/HTML 体积 WARN（非阻断）。
 - `python3 tests/check_align.py frosthold-threejs.html`：**31 ok, 0 bad, pageerrors: []**。
 - `python3 tests/audit.py frosthold-threejs.html s33 s34`：**23/25 passed**；2 个失败均为 `__frost-report` 404 控制台噪声，在未改动的 `origin/main@0d0ffaf` 上同样失败（已对照）。
 - `node tests/core.mjs --first30`（seed 11）：`pop 20 / tools 6 / toolTime 1172 / food 146.9 / wood 480 / won true`，与 main 基线逐项一致。
+- 建筑几何审计（合并 `8079476` 后）：`tools/building_geometry_audit.py bakery --self-test` PASS；`tests/building_geometry.py` 面包房 4 向全部 PASS（中心偏差 0、屋面与烟囱/烤炉碰撞 0、墙体/台基/垫层连接通过）；`tests/test_building_baseline.py` 22 张 PNG SHA-256 全部一致；`tests/building_composition.py` PASS（944 tri / 79 mesh）。
 - 已知既有问题（非本次引入）：`node tests/core.mjs --first30 --all` 在 `origin/main@0d0ffaf` 上同样断言失败（seed 后续 `dry+cold+lost` 为 2），未在本次范围修复。
 
 ## 经济曲线结果（seed 12345，单位游戏秒/资源）
@@ -64,8 +67,8 @@
 | agri 林业+农业+水磨 | 10 | 5 | 5 | 86 | 261.53 | 800.23 | 5.72 | 4 | 3 | 0 | true（工具磨损待补） |
 | expansion 农业+人口扩张 | 5 | 11 | 11 | 86 | 265.98 | 289 | 10.32 | 11 | 3 | 2 | true |
 | expansion 农业+人口扩张 | 10 | 11 | 11 | 86 | 255.95 | 667.02 | 11.77 | 0 | 3 | 2 | true（工具耗尽，需补工业） |
-| mixed 混合产业 | 5 | 14 | 14 | 86 | 331.65 | 119 | 7.08 | 30 | 4 | 3 | true |
-| mixed 混合产业 | 10 | 14 | 14 | 86 | 368.55 | 533 | 7.48 | 30 | 4 | 3 | true |
+| mixed 混合产业 | 5 | 14 | 14 | 86 | 342.23 | 130 | 7.08 | 29 | 4 | 3 | true |
+| mixed 混合产业 | 10 | 14 | 14 | 86 | 369.18 | 544 | 7.48 | 30 | 4 | 3 | true |
 | overexpand 只扩住房 | 5 | 5 | 8 | 0 | 1.35 | 259 | 0 | 17 | 2 | 5 | false（饥荒减员、15 空床） |
 | overexpand 只扩住房 | 10 | 5 | 8 | 0 | 0 | 711 | 0 | 13 | 2 | 5 | false（解释:不扩食物） |
 
@@ -73,7 +76,7 @@
 - 无操作基线 10 年终局 3 人、口粮 4.62、柴火 0；这是经营模拟的因果结果，不作为 bug 或通过“救济”修复。
 - 采集/农业 5→10 年可维持 5 人、口粮安全，但工具从 20 磨损到 4，说明纯农牧尚未形成工具闭环。
 - 人口扩张把人口从 5 提到 11，累计口粮入库从农业 804 提到 1261（10 年 +57%），但 10 年工具耗尽到 0：新增人口贡献了净产出，同时暴露需要工业产能。
-- 混合产业 14 人、阶段 4、工具 30（有铁匠产出）、口粮 368，是唯一 10 年仍保持工具与燃料正库存的策略。
+- 混合产业 14 人、阶段 4、工具 30（有铁匠产出）、口粮 369.18，是唯一 10 年仍保持工具与燃料正库存的策略（合入 Phase 4 生产目标后重跑，5 年口粮 342.23、工具 29，10 年关键结论不变）。
 - 过度扩张（5 座民居、不扩食物）峰值 8 人、最终跌回 5 人、口粮归零、柴火归零、15 张空床，与“只扩住房不扩食物”的操作完全可解释。
 
 ## 剩余风险与审查重点
@@ -88,12 +91,14 @@
 ```bash
 cd /home/user/frosthold/_worktrees/p1-port
 node build.mjs
-node tests/core.mjs                         # 367/367
+node tests/core.mjs                         # 372/372
 node tests/budget.mjs                        # 3/3 hard gates
 python3 tests/check_align.py frosthold-threejs.html
 node tests/core.mjs --first30                # 五年挑战 seed 11 基准
 node tests/core.mjs --strategy --years=5,10 --write=docs/strategy-curves.json
+node tools/build-viewer.mjs && python3 tests/building_geometry.py
+python3 tests/test_building_baseline.py && python3 tests/building_composition.py
 # 可选浏览器审计（s34 已知 2 个 404 噪声，与 main 相同）
 python3 tests/audit.py frosthold-threejs.html s33 s34
 ```
-当前分支仅提交、推送 `exp/p1-port`，是否合入 main 由用户验收后决定。
+当前分支仅提交、推送 `exp/p1-port`（含 `origin/main@8079476` 合并），是否合入 main 由用户验收后决定。
