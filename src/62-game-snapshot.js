@@ -29,6 +29,7 @@ function gameSnapshotCaptureRuntime(){
   if(!j||typeof j!=='object')return null;
   if(Number.isFinite(j.id)&&buildingIds.has(j.id))return {kind:'building',id:j.id};
   if(j.key!==undefined&&exKeys.has(j.key))return {kind:'excavation',key:j.key};
+  if(Number.isFinite(j.x)&&Number.isFinite(j.z)&&roadJobs.includes(j))return {kind:'road',x:j.x,z:j.z};
   return null;
  };
  const lotState=l=>{
@@ -58,6 +59,7 @@ function gameSnapshotCaptureRuntime(){
    workers:(b.workers||[]).map(w=>vIndex.get(w)).filter(i=>i!==undefined),
    deliveryWorkers:(b.deliveryWorkers||[]).map(w=>vIndex.get(w)).filter(i=>i!==undefined),
    worker:b.worker?vIndex.get(b.worker)??-1:-1})),
+  roadJobs:roadJobs.map(j=>({x:j.x,z:j.z,worker:j.worker?vIndex.get(j.worker)??-1:-1})),
   lots:groundLots.map(l=>({id:l.id,...lotState(l)})),
   timers:{
    handmillPlan:{nextAt:handmillPlan.nextAt,target:handmillPlan.target,last:handmillPlan.last?gameSnapshotClone(handmillPlan.last):null},
@@ -147,6 +149,7 @@ function gameSnapshotApplyRuntime(root,rt){
  }
  // 3) 村民：任务引用 + 任务进度/路径/计时器逐个还原；这些字段不是观察投影，而是下一 tick 的输入。
  for(const q of excavations)q.worker=null;
+ for(const rj of rt.roadJobs||[]){const j=roadJobs.find(q=>q.x===rj.x&&q.z===rj.z);if(j)j.worker=rj.worker>=0&&villagers[rj.worker]?villagers[rj.worker]:null}
  if(villagers.length!==rt.villagers.length)throw new Error(`快照村民数量不一致：存档 ${rt.villagers.length}，运行时 ${villagers.length}`);
  rt.villagers.forEach((rv,i)=>{
   const p=villagers[i];
@@ -163,8 +166,10 @@ function gameSnapshotApplyRuntime(root,rt){
   const j=rv.job;
   if(j&&j.kind==='building')p.job=bById.get(j.id)||null;
   else if(j&&j.kind==='excavation')p.job=excavations.find(q=>q.key===j.key)||null;
+  else if(j&&j.kind==='road')p.job=roadJobs.find(q=>q.x===j.x&&q.z===j.z)||null;
   else p.job=null;
   if(p.job&&p.job.key!==undefined&&p.job.t)p.job.worker=p;
+  if(p.job&&roadJobs.includes(p.job))p.job.worker=p;
   p.post=rv.postId!==null?bById.get(rv.postId)||null:null;
   p.farmPost=rv.farmPostId!==null?bById.get(rv.farmPostId)||null:null;
   p.lot=rv.lotId!==null?lotById.get(rv.lotId)||null:null;

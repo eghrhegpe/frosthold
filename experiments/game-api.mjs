@@ -34,7 +34,7 @@ globalThis.__sim = {
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld,
   totalGrain, totalFlour, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot,
   get rotation(){return rotation}, set rotation(v){rotation=v},
-  plotRectangle, plantRectangle,
+  plotRectangle, plantRectangle, pave, roadLand, get roadJobs(){return roadJobs},
 };`;
 
 export function bootGame(seed = 11) {

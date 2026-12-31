@@ -168,4 +168,34 @@ test('SN8 compare/digest 能定位分支差异并识别同一状态', () => {
   assert.notEqual(snapshot.digest(s), snapshot.digest(other));
 });
 
+test('SN9 待建道路与施工中的村民任务可精确恢复，恢复后继续推进轨迹一致', () => {
+  const { sim, api, snapshot } = bootGame(11);
+  const W = sim.grid.length ? 22 : 22, grid = sim.grid;
+  let a = null, b = null;
+  for (const t of grid) {
+    if (a || !sim.roadLand(t) || t.road || t.build || t.type === 'forest') continue;
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => grid[(t.z + dz) * W + (t.x + dx)])
+      .find(n => n && sim.roadLand(n) && !n.road && !n.build && n.type === 'grass');
+    if (nb && t.x !== Math.floor(W / 2)) { a = t; b = nb; break; }
+  }
+  assert.ok(a && b, '应找到相邻可铺路陆地格');
+  sim.resources.wood = 100;
+  assert.equal(sim.pave([a, b]), true);
+  assert.equal(sim.roadJobs.length, 2);
+  api.advance(3);
+  assert.ok(sim.villagers.some(v => v.job && sim.roadJobs.includes(v.job)), '场景应有村民已接道路任务');
+  const s = snapshot.capture();
+  assert.equal(s.state.roadJobs.length, 2);
+  assert.ok(s.runtime.roadJobs && s.runtime.roadJobs.length === 2);
+  assert.ok(s.runtime.villagers.some(v => v.job && v.job.kind === 'road'));
+  assert.equal(snapshot.restore(s).ok, true);
+  const cmp = snapshot.compare(s, snapshot.capture());
+  assert.equal(cmp.equal, true, JSON.stringify(cmp.differences));
+  api.advance(90);
+  const expected = api.observe();
+  assert.equal(snapshot.restore(s).ok, true);
+  api.advance(90);
+  assert.equal(same(api.observe(), expected), true, '道路施工恢复后的未来轨迹应一致');
+});
+
 console.log(`SNAPSHOT: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);

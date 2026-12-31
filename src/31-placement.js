@@ -100,8 +100,13 @@ let roadJobs=[];
 const roadJobAt=t=>roadJobs.find(j=>j.x===t.x&&j.z===t.z);
 function addRoadSiteMesh(t){
  if(t.roadSiteMesh||t.road)return;
- const m=new THREE.Mesh(boxGeo(.86,.03,.86),mats.wood);
- m.position.set(t.wx,t.y+.035,t.wz);m.receiveShadow=true;m.userData={roadSite:true};world.add(m);t.roadSiteMesh=m;
+ // 工地先用建筑工地同款半透明金色地垫+描边+四角木桩，避免和已完工的棕色路面混淆。
+ const g=new THREE.Group();g.userData={roadSite:true};
+ const pad=new THREE.Mesh(new THREE.PlaneGeometry(.84,.84),mats.sitePad);pad.rotation.x=-Math.PI/2;pad.position.y=.042;g.add(pad);
+ const pts=[[-.42,-.42],[.42,-.42],[.42,.42],[-.42,.42],[-.42,-.42]].map(([x,z])=>new THREE.Vector3(x,.052,z));
+ g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mats.siteLine));
+ for(const sx of [-1,1])for(const sz of [-1,1]){const peg=new THREE.Mesh(boxGeo(.055,.18,.055),mats.wood);peg.position.set(sx*.36,.09,sz*.36);peg.castShadow=true;g.add(peg)}
+ g.position.set(t.wx,t.y,t.wz);world.add(g);t.roadSiteMesh=g;
 }
 function removeRoadSiteMesh(t){if(t.roadSiteMesh){world.remove(t.roadSiteMesh);t.roadSiteMesh=null}}
 function finishRoadTile(t){
