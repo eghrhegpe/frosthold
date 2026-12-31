@@ -150,6 +150,10 @@ globalThis.__sim = {
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
   goalState,siteStatus,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
   foodOutlook,fieldHarvestForecast,admissionPlan,spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
+  treeRecord, treeSpecies, repackTreeRenderSlots, serializeTreeRecords, plantedTreeSlot, treeLumberYield, treeStateOf,
+  get treeIdSeq(){return treeIdSeq}, get plantedTreeIds(){return plantedTreeIds},
+  herds, herdById, herdSpecies, ensureWildlife, harvestWildlife, advanceWildlifeSeason, herdCapacity, herdRepresentativeSlots, harvestableHerd, serializedHerds:serializeHerds,
+  get wildlifeLedger(){return wildlifeLedger}, get herdIdSeq(){return herdIdSeq},
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
 };`;
@@ -4711,6 +4715,115 @@ simCount+=8;
   resumed.resources.foodTypes.vegetable>0,
   {gained:+gained.toFixed(2),sawVegetableLot,rawGrain:resumed.resources.rawGrain||0,deliveriesFood:resumed.deliveries.food});
 }
+
+// ---- PHASE3: stable tree identity, second species, herd populations -------------------------
+{
+ const sim=boot(7,true);simCount++;
+ const before=sim.treePositions.map(p=>({id:p.id,cell:p.cell,x:p.x,z:p.z,s:p.s,species:p.species,slot:p.renderSlot}));
+ const reversed=before.map(p=>p.id).reverse();
+ const repacked=sim.repackTreeRenderSlots(reversed);
+ const slotChanged=before.some(p=>sim.treeRecord(p.id).renderSlot!==p.renderSlot);
+ const identityKept=before.every(p=>{const r=sim.treeRecord(p.id);return r&&r.id===p.id&&r.cell===p.cell&&r.x===p.x&&r.s===p.s&&r.species===p.species});
+ check('TREE3 稳定 treeId 与 renderSlot 分离：重排渲染槽位不改变模拟身份与坐标',
+  slotChanged&&identityKept&&new Set(repacked.map(x=>x.renderSlot)).size===repacked.length,
+  {trees:before.length,slotChanged,identityKept});
+ // 准备四种状态 + 新补种树，检查旧档迁移与五轮存读。
+ const cutId=3,sapId=4,removedId=5;
+ sim.removeTreeInstance(cutId);sim.stumps.add(cutId);sim.treeRecord(cutId).state='stump';
+ sim.removeTreeInstance(sapId);sim.saplings.set(sapId,3);sim.treeRecord(sapId).state='sapling';sim.treeRecord(sapId).growLeft=3;
+ sim.removeTreeInstance(removedId);
+ const plantCell=sim.grid.findIndex(t=>t.type==='grass'&&!t.build&&!t.road);
+ const planted=sim.plantedTreeSlot(plantCell,'oak');
+ sim.removeTreeInstance(planted);sim.saplings.set(planted,6);sim.treeRecord(planted).state='sapling';sim.treeRecord(planted).growLeft=6;
+ const records=sim.serializeTreeRecords();
+ const legacy=JSON.parse(sim.savedRaw||'{}');
+ sim.save();
+ const raw=JSON.parse(sim.savedRaw);
+ const old={...raw,plantedTrees:raw.trees.filter(t=>t.planted).map(t=>t.cell),stumps:[...sim.stumps],saplings:[...sim.saplings],removedForest:[...sim.removedForest]};
+ delete old.trees;delete old.treeIdSeq;
+ const migrated=boot(7,true);simCount++;migrated.savedRaw=JSON.stringify(old);migrated.load();
+ const migratedRecords=migrated.serializeTreeRecords();
+ const sameState=records.length===migratedRecords.length&&records.every(r=>{const m=migratedRecords.find(x=>x.id===r.id);return m&&m.state===r.state&&m.cell===r.cell&&m.species===r.species&&(r.state!=='sapling'||m.growLeft===r.growLeft)});
+ migrated.save();const savedNew=JSON.parse(migrated.savedRaw);
+ check('TREE3 旧档（无 trees 字段）读档把砍伐/树桩/树苗/补种映射到稳定 TreeRecord，迁移后再存只写 trees',
+  sameState&&Array.isArray(savedNew.trees)&&savedNew.trees.length===records.length&&savedNew.treeIdSeq>=planted+1&&!('removedForest' in savedNew),
+  {count:records.length,migrated:savedNew.trees?.length,seq:savedNew.treeIdSeq,planted});
+ let cur=sim,stable=true;const idsKey=records.map(r=>`${r.id}:${r.cell}:${r.species}`).join('|');
+ for(let i=0;i<5;i++){cur.save();const n=boot(7,true);simCount++;n.savedRaw=cur.savedRaw;n.load();if(n.serializeTreeRecords().map(r=>`${r.id}:${r.cell}:${r.species}`).join('|')!==idsKey)stable=false;cur=n;}
+ check('TREE3 连续 5 次存读树 ID/位置/状态不重复不丢失',stable&&cur.stumps.has(cutId)&&cur.saplings.get(planted)===6&&cur.treeRecord(sapId)?.species==='oak',
+  {stable,stumps:cur.stumps.size,saplings:cur.saplings.size,nextId:cur.treeIdSeq});
+}
+{
+ // 第二树种：松树树苗周期 4 季，采伐产量高于橡树；仍走同一 lumberWork→dropGoods 物流链。
+ const sim=boot(11,true);simCount++;
+ const yard=sim.buildings.find(b=>b.type==='lumber');
+ const oak=sim.treeSpecies.oak,pine=sim.treeSpecies.pine;
+ check('TREE3 第二树种松树与橡树的树苗成熟季数和采伐产量不同',
+  pine.saplingSeasons===4&&oak.saplingSeasons===6&&pine.lumberYield===5&&oak.lumberYield===4,
+  {oak,pine});
+ const original=sim.treePositions.length;
+ yard.forestCut=false;yard.forestPlant=true;yard.stopAt=0;yard.plantSpecies='pine';
+ sim.fast(120);
+ const pineId=sim.treePositions.findIndex((p,i)=>i>=original&&p.species==='pine');
+ const pineRec=sim.treeRecord(pineId);
+ const pineLeft=sim.saplings.get(pineId);
+ if(pineId>=0){for(let i=0;i<(pineLeft||4);i++)sim.growForest();}
+ const pineMature=pineId>=0&&!sim.saplings.has(pineId)&&!sim.removedForest.has(pineId)&&pineRec?.state==='mature';
+ let cutLot=null,pineSaved=false;
+ if(pineMature){
+  sim.save();const pr=boot(11,true);simCount++;pr.savedRaw=sim.savedRaw;pr.load();
+  pineSaved=pr.treeRecord(pineId)?.species==='pine'&&!pr.saplings.has(pineId);
+  yard.forestCut=true;yard.forestPlant=false;yard.stopAt=null;yard.forestCutTokens=2;
+  const v=sim.villagers[0];
+  v.job=yard;v.planting=false;v.treeId=pineId;v.x=pineRec.x;v.z=pineRec.z;v.path=[];v.state='toWork';
+  if(!sim.p2.yieldMult)cutLot=null;
+  const mult=sim.p2.yieldMult(v,yard);
+  const ok=sim.p2.jobs.lumber.work(v,yard);
+  cutLot=ok?sim.groundLots.find(l=>l.kind==='wood'&&Math.abs(l.amount-5*mult)<1e-6):null;
+ }
+ check('TREE3 松树按 4 季树苗周期长成，采伐经 dropGoods 产出高于橡树的 5×倍率木材批次',
+  pineId>=0&&pineLeft>=1&&pineLeft<=4&&pineMature&&pineSaved&&!!cutLot&&sim.treeLumberYield(pineRec)===5,
+  {pineId,pineLeft,pineMature,pineSaved,cutLot:cutLot?{amount:cutLot.amount,kind:cutLot.kind}:null,yield:pineRec?sim.treeLumberYield(pineRec):null});
+}
+{
+ // 鹿群区域种群：默认关闭不改变旧经济；开启后狩猎扣种群、繁殖/死亡守恒、存读不重复。
+ const sim=boot(7);simCount++;
+ sim.save();const empty=JSON.parse(sim.savedRaw);
+ check('HERD 默认场景不启用鹿群：存档 herds 为空，旧狩猎经济口径不变',sim.herds.length===0&&Array.isArray(empty.herds)&&empty.herds.length===0,
+  {herds:sim.herds.length,saved:empty.herds?.length});
+ sim.SCENARIO.features.wildlife=true;
+ sim.ensureWildlife();
+ const h=sim.herds[0];
+ check('HERD 启用后生成一个稳定鹿群区域种群（无个体 AI），区域承载量可计算',
+  sim.herds.length===1&&h?.id===1&&h.population===12&&h.adults+h.juveniles===h.population&&h.habitatCellKeys.length>=4&&sim.herdCapacity(h)>=4,
+  {id:h?.id,pop:h?.population,habitat:h?.habitatCellKeys?.length,capacity:h?sim.herdCapacity(h):0});
+ const snap=JSON.stringify(sim.serializedHerds());
+ const reps6=sim.herdRepresentativeSlots(h,6),reps2=sim.herdRepresentativeSlots(h,2);
+ check('HERD 表现槽位数量(6/2)与模拟身份分离，改变代表个体数不改 HerdRecord',
+  reps6.length===6&&reps2.length===2&&JSON.stringify(sim.serializedHerds())===snap,{reps6:reps6.length,reps2:reps2.length});
+ const cell=sim.grid[h.habitatCellKeys[0]];
+ const hunter={x:cell.wx,z:cell.wz,type:'hunter',progress:1,active:true};
+ const v=sim.villagers[0];
+ const popBefore=h.population,foodBefore=sim.resources.food,leatherBefore=sim.resources.leather||0,lotsBefore=sim.groundLots.length;
+ const huntOk=sim.p2.jobs.hunter.work(v,hunter);
+ const lot=sim.groundLots.find(l=>l.kind==='hunter');
+ const harvested=h.population===popBefore-1&&sim.wildlifeLedger.harvests===1&&huntOk&&!!lot&&Math.abs(lot.amount-2.5)<1e-6&&Math.abs(lot.leather-1)<1e-6&&lot.foodKind==='protein';
+ check('HERD 狩猎直接扣减最近鹿群 1 头并走 dropGoods 产生蛋白/皮革地面批次',harvested,
+  {huntOk,pop:h.population,lot:lot?{amount:lot.amount,leather:lot.leather,kind:lot.kind}:null,harvests:sim.wildlifeLedger.harvests});
+ const lg0={...sim.wildlifeLedger},pop0=h.population;
+ sim.seasonIndex=(sim.seasonIndex+1)%4;sim.advanceWildlifeSeason();
+ const births=sim.wildlifeLedger.births-lg0.births,deaths=sim.wildlifeLedger.deaths-lg0.deaths;
+ check('HERD 按季确定性推进并保持种群守恒：初始+出生-死亡-捕猎=当前',
+  h.population===pop0+births-deaths&&sim.wildlifeLedger.harvests===lg0.harvests&&h.adults+h.juveniles===h.population,
+  {pop0,births,deaths,pop:h.population,harvests:sim.wildlifeLedger.harvests});
+ sim.save();
+ const next=boot(7);simCount++;next.savedRaw=sim.savedRaw;next.load();
+ const nh=next.herdById.get(h.id);
+ check('HERD 鹿群 ID、人口、栖息地与捕猎账本跨存读保持，开启场景重新载入不重复生成',
+  !!nh&&next.herds.length===1&&nh.population===h.population&&nh.adults===h.adults&&nh.juveniles===h.juveniles&&JSON.stringify(nh.habitatCellKeys)===JSON.stringify(h.habitatCellKeys)&&next.herdIdSeq===sim.herdIdSeq&&next.wildlifeLedger.harvests===sim.wildlifeLedger.harvests&&(next.SCENARIO.features.wildlife=true,next.ensureWildlife(),next.herds.length===1),
+  {loaded:!!nh,herds:next.herds.length,pop:nh?.population,seq:next.herdIdSeq,ledger:next.wildlifeLedger});
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);

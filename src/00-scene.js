@@ -33,14 +33,21 @@ for(let i=0;i<crownVertices.count;i++){
  crownVertices.setXYZ(i,x*width+y*.14,.205+y*1.11+x*.13,z*width*.91);
 }
 treeGeo.computeVertexNormals();
-const trunkGeo=new THREE.CylinderGeometry(.09,.13,.48,5);const treePositions=[];for(const t of grid)if(t.type==='forest'){for(let k=0;k<3;k++)treePositions.push({x:t.wx+(rnd()-.5)*.65,z:t.wz+(rnd()-.5)*.65,s:.75+rnd()*.55,cell:t.z*SIZE+t.x});}
+const treeSpecies={
+ oak:{label:'橡树',saplingSeasons:6,lumberYield:4,scale:1},
+ pine:{label:'松树',saplingSeasons:4,lumberYield:5,scale:1.12},
+};
+const trunkGeo=new THREE.CylinderGeometry(.09,.13,.48,5);
+const treePositions=[];for(const t of grid)if(t.type==='forest'){for(let k=0;k<3;k++){const id=treePositions.length;treePositions.push({id,species:'oak',x:t.wx+(rnd()-.5)*.65,z:t.wz+(rnd()-.5)*.65,s:.75+rnd()*.55,cell:t.z*SIZE+t.x,ageSeasons:8,health:1,state:'mature',planted:false,renderSlot:id});}}
+const treeById=new Map(treePositions.map(p=>[p.id,p]));let treeIdSeq=treePositions.length;
+function treeRecord(id){if(!Number.isInteger(id)||id<0)return null;const rec=treePositions[id];return rec&&rec.id===id?rec:(treeById.get(id)||null)}
 // Separate foliage from the crop and building materials. A single batch still draws the forest.
 const canopyMat=mats.leaf.clone();
 canopyMat.color.setHex(0xffffff);
 const originalTreeCount=treePositions.length;
 const treeCapacity=originalTreeCount+grid.length;
 const treeInst=new THREE.InstancedMesh(treeGeo,canopyMat,treeCapacity);
-const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCapacity);treeInst.count=trunkInst.count=originalTreeCount;treePositions.forEach((p,i)=>{dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=rnd()*6.28;dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix)});treeInst.frustumCulled=trunkInst.frustumCulled=false;treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*SIZE+t.x)),felled=0;for(let i=0;i<treePositions.length;i++)if(ids.has(treePositions[i].cell)&&removeTreeInstance(i))felled++;return felled;}
+const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCapacity);treeInst.count=trunkInst.count=originalTreeCount;treePositions.forEach((p,i)=>{p.rot=rnd()*6.28;dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=p.rot;dummy.updateMatrix();treeInst.setMatrixAt(p.renderSlot,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(p.renderSlot,dummy.matrix)});treeInst.frustumCulled=trunkInst.frustumCulled=false;treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*SIZE+t.x)),felled=0;for(let i=0;i<treePositions.length;i++)if(ids.has(treePositions[i].cell)&&removeTreeInstance(i))felled++;return felled;}
 // Scatter a few stones and tufts as cheap instances.
 // Small, scattered surface stones: they read as ordinary ground clutter, not giant mineable boulders.
 // Rock tiles remain a finite, non-regenerating obstacle/resource record in the simulation.
@@ -58,7 +65,7 @@ for(const t of boulderCells){
 }
 boulderInst.count=rockInstanceCursor;boulderInst.instanceMatrix.needsUpdate=true;boulderInst.castShadow=true;deco.add(boulderInst);const clearedRock=new Set(),excavations=[];
 function hideRockInstances(t){if(!t)return;for(const i of (t.boulderIndices||[])){dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();boulderInst.setMatrixAt(i,dummy.matrix)}boulderInst.instanceMatrix.needsUpdate=true}
-function removeBoulder(t){if(!t||t.type!=='rock')return false;hideRockInstances(t);clearedRock.add(t.z*SIZE+t.x);t.type='grass';/* rock tiles already live in the 'grass' terrain instance bucket, so the ground colour is identical without touching the instanced mesh; a rock tile can also be removed by a construction crew: drop any quarry job pointing at it and free its worker */for(let i=excavations.length-1;i>=0;i--){const q=excavations[i];if(q.key===t.z*SIZE+t.x||q.t===t){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0;}}excavations.splice(i,1);}}return true;}function setTreeClearProgress(i,progress){if(i==null||removedForest.has(i))return;const p=treePositions[i];if(!p)return;dummy.position.set(p.x,heightAt(p.x,p.z)+p.s*.5*(1-progress*.7),p.z);dummy.scale.set(p.s,p.s*(1-progress*.72),p.s);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);dummy.position.set(p.x,heightAt(p.x,p.z)+.22,p.z);dummy.scale.set(.85,1-progress*.65,.85);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true}
+function removeBoulder(t){if(!t||t.type!=='rock')return false;hideRockInstances(t);clearedRock.add(t.z*SIZE+t.x);t.type='grass';/* rock tiles already live in the 'grass' terrain instance bucket, so the ground colour is identical without touching the instanced mesh; a rock tile can also be removed by a construction crew: drop any quarry job pointing at it and free its worker */for(let i=excavations.length-1;i>=0;i--){const q=excavations[i];if(q.key===t.z*SIZE+t.x||q.t===t){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0;}}excavations.splice(i,1);}}return true;}function setTreeClearProgress(i,progress){if(i==null||removedForest.has(i))return;const p=treeRecord(i);if(!p)return;const slot=p.renderSlot;dummy.position.set(p.x,heightAt(p.x,p.z)+p.s*.5*(1-progress*.7),p.z);dummy.scale.set(p.s,p.s*(1-progress*.72),p.s);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();treeInst.setMatrixAt(slot,dummy.matrix);dummy.position.set(p.x,heightAt(p.x,p.z)+.22,p.z);dummy.scale.set(.85,1-progress*.65,.85);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();trunkInst.setMatrixAt(slot,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true}
 // Meadow, grass, understory, river and canopy swatches. No simulation RNG calls.
 const countrysideSeasons=[
  [0xa4c779,0xadc97f,0x7ca15d,0x73acb2,[0x75a755,0x92b960,0x61964d,0x87b55d,0xe8b7b0]],
@@ -76,8 +83,8 @@ function syncCountryside(season){
  treePositions.forEach((p,i)=>{
   // Sparse spring blossom; related tones cluster within a stand.
   const key=(Math.imul(p.cell+1,2654435761)>>>0)>>>16;
-  const shade=season===0&&key%13===0?4:(key+i%3)%(season===0?4:5);
-  treeInst.setColorAt(i,tint.setHex(leaves[shade]));
+  const shade=season===0&&key%13===0?4:(key+p.id%3)%(season===0?4:5);
+  treeInst.setColorAt(p.renderSlot,tint.setHex(leaves[shade]));
  });
  if(treeInst.instanceColor)treeInst.instanceColor.needsUpdate=true;
  landscapeSeason=season;
@@ -87,12 +94,14 @@ syncCountryside(0);
  // append order is saved so saplings, stumps, and per-tree foraging remain compatible.
  const plantedTreeIds=new Map();
  let forestPositionsVersion=0;
- function plantedTreeSlot(cell){
+ function plantedTreeSlot(cell,species='oak'){
   if(plantedTreeIds.has(cell))return plantedTreeIds.get(cell);
   const t=grid[cell];
   if(!t)return null;
-  const id=treePositions.length;
-  treePositions.push({x:t.wx,z:t.wz,s:.96,cell});
+  const sp=treeSpecies[species]?species:'oak';
+  const id=treeIdSeq++;
+  const rec={id,species:sp,x:t.wx,z:t.wz,s:.96*(treeSpecies[sp].scale||1),cell,ageSeasons:0,health:1,state:'mature',planted:true,renderSlot:treePositions.length,rot:0};
+  treePositions.push(rec);treeById.set(id,rec);
   plantedTreeIds.set(cell,id);
   treeInst.count=trunkInst.count=treePositions.length;
   forestPositionsVersion++;
@@ -100,7 +109,9 @@ syncCountryside(0);
   return id;
  }
  function restorePlantedTreeSlots(cells){
-  plantedTreeIds.clear();treePositions.length=originalTreeCount;
+  plantedTreeIds.clear();treePositions.length=originalTreeCount;treeById.clear();
+  for(const rec of treePositions)if(rec)treeById.set(rec.id,rec);
+  treeIdSeq=originalTreeCount;
   treeInst.count=trunkInst.count=originalTreeCount;
   forestPositionsVersion++;landscapeSeason=-1;
   for(const cell of cells||[])if(Number.isInteger(cell)&&grid[cell]){
@@ -110,24 +121,85 @@ syncCountryside(0);
  }
  const stumps=new Set(),saplings=new Map();
 function drawRegrowth(id,left){
- const p=treePositions[id],s=1-left*.13,h=heightAt(p.x,p.z);
+ const p=treeRecord(id);if(!p)return;
+ const slot=p.renderSlot,s=1-left*.13,h=heightAt(p.x,p.z);
  dummy.rotation.set(0,0,0);
  dummy.position.set(p.x,h+p.s*s*.5,p.z);
  dummy.scale.set(p.s*s,p.s*s,p.s*s);
- dummy.updateMatrix();treeInst.setMatrixAt(id,dummy.matrix);
+ dummy.updateMatrix();treeInst.setMatrixAt(slot,dummy.matrix);
  dummy.position.y=h+.22*s;dummy.scale.set(.85*s,s,.85*s);
- dummy.updateMatrix();trunkInst.setMatrixAt(id,dummy.matrix);
+ dummy.updateMatrix();trunkInst.setMatrixAt(slot,dummy.matrix);
  treeInst.instanceMatrix.needsUpdate=trunkInst.instanceMatrix.needsUpdate=true;
  shadowDirty=true;
 }
+function hideTreeRenderSlot(p){
+ if(!p)return;
+ dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();
+ treeInst.setMatrixAt(p.renderSlot,dummy.matrix);trunkInst.setMatrixAt(p.renderSlot,dummy.matrix);
+}
+function drawTreeFull(p){
+ if(!p)return;
+ const h=heightAt(p.x,p.z);
+ dummy.rotation.set(0,0,0);dummy.rotation.y=p.rot||0;
+ dummy.position.set(p.x,p.s*.5+h,p.z);dummy.scale.set(p.s,p.s,p.s);dummy.updateMatrix();treeInst.setMatrixAt(p.renderSlot,dummy.matrix);
+ dummy.position.set(p.x,h+.22,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(p.renderSlot,dummy.matrix);
+}
+function redrawTreeRecord(p){
+ if(!p)return;
+ if(removedForest.has(p.id))hideTreeRenderSlot(p);
+ else if(saplings.has(p.id))drawRegrowth(p.id,saplings.get(p.id));
+ else drawTreeFull(p);
+}
+function repackTreeRenderSlots(order=null){
+ const ids=(order||treePositions.map(p=>p.id)).filter(id=>treeRecord(id));
+ const seen=new Set();
+ for(const id of ids){const p=treeRecord(id);if(!seen.has(id)){p.renderSlot=seen.size;seen.add(id)}}
+ for(const p of treePositions){if(p&&!seen.has(p.id)){p.renderSlot=seen.size;seen.add(p.id)}}
+ treeInst.count=trunkInst.count=treePositions.length;
+ for(const p of treePositions)redrawTreeRecord(p);
+ treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;
+ landscapeSeason=-1;syncCountryside(seasonIndex);shadowDirty=true;
+ return treePositions.map(p=>({id:p.id,renderSlot:p.renderSlot}));
+}
+function treeLumberYield(p){return (treeSpecies[p?.species]||treeSpecies.oak).lumberYield||4}
+function treeStateOf(p){
+ if(!p)return 'removed';
+ if(saplings.has(p.id))return 'sapling';
+ if(stumps.has(p.id))return 'stump';
+ if(removedForest.has(p.id))return 'removed';
+ return 'mature';
+}
+function serializeTreeRecords(){
+ return treePositions.filter(Boolean).map(p=>({id:p.id,species:p.species||'oak',cell:p.cell,x:p.x,z:p.z,s:p.s,ageSeasons:p.ageSeasons||0,health:p.health??1,state:treeStateOf(p),growLeft:saplings.get(p.id)??0,planted:!!p.planted}));
+}
+function restoreTreeRecords(records,seq){
+ treePositions.length=0;treeById.clear();plantedTreeIds.clear();removedForest.clear();stumps.clear();saplings.clear();
+ const sorted=records.slice().sort((a,b)=>a.id-b.id);
+ for(const raw of sorted){
+  const sp=treeSpecies[raw.species]?raw.species:'oak';
+  const p={...raw,species:sp,renderSlot:treePositions.length};
+  treePositions.push(p);treeById.set(p.id,p);
+  if(p.planted)plantedTreeIds.set(p.cell,p.id);
+  if(p.state==='sapling'){removedForest.add(p.id);saplings.set(p.id,Math.max(1,p.growLeft??treeSpecies[sp].saplingSeasons))}
+  else if(p.state==='stump'){removedForest.add(p.id);stumps.add(p.id)}
+  else if(p.state==='removed')removedForest.add(p.id);
+ }
+ treeIdSeq=Math.max(Number.isFinite(seq)?seq:0,treePositions.reduce((m,p)=>Math.max(m,p.id+1),0));
+ treeInst.count=trunkInst.count=treePositions.length;
+ for(const p of treePositions){if(!removedForest.has(p.id)&&!saplings.has(p.id)&&!stumps.has(p.id))p.state='mature'}
+ for(const p of treePositions)redrawTreeRecord(p);
+ treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;
+ forestPositionsVersion++;landscapeSeason=-1;syncCountryside(seasonIndex);shadowDirty=true;
+}
 function growForest(){
  for(const [id,left] of saplings){
-  if(left>1)saplings.set(id,left-1);
-  else{saplings.delete(id);removedForest.delete(id)}
+  const p=treeRecord(id);
+  if(left>1){saplings.set(id,left-1);if(p){p.growLeft=left-1;p.state='sapling'}}
+  else{saplings.delete(id);removedForest.delete(id);if(p){p.growLeft=0;p.state='mature';p.ageSeasons=(p.ageSeasons||0)+1}}
   drawRegrowth(id,left-1);
  }
 }
-function removeTreeInstance(i){if(i==null||removedForest.has(i))return false;dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);trunkInst.setMatrixAt(i,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;removedForest.add(i);shadowDirty=true;return true}
+function removeTreeInstance(i){if(i==null||removedForest.has(i))return false;const p=treeRecord(i);if(!p)return false;hideTreeRenderSlot(p);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;removedForest.add(i);p.state='removed';shadowDirty=true;return true}
 function setBoulderProgress(t,progress){
  if(t?.type!=='rock')return;
  stoneLayout.forEach(([dx,dz,size],n)=>{
