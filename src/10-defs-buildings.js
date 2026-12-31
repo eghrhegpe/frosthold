@@ -43,7 +43,7 @@ function meshOffset(type,rot=0){const def=buildingDefs[type],w=rot%2?def.d:def.w
 const _boxGeoCache=new Map(),_coneGeoCache=new Map(),_edgesGeoCache=new Map(),_siteGeoCache=new Map();
 function boxGeo(w,h,d){const k=w+'|'+h+'|'+d;let g=_boxGeoCache.get(k);if(!g){g=new THREE.BoxGeometry(w,h,d);_boxGeoCache.set(k,g)}return g}
 function coneGeo(r,h){const k=r+'|'+h;let g=_coneGeoCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);g.rotateY(Math.PI/4);_coneGeoCache.set(k,g)}return g}
-function addRoadMesh(t){const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);return m}
+function addRoadMesh(t){const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);t.roadMesh=m;return m}
 const _plainConeCache=new Map();function plainConeGeo(r,h){const k='p'+r+'|'+h;let g=_plainConeCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);_plainConeCache.set(k,g)}return g}
 // Wall, roof, door, eaves, rise, chimney side. Plot coordinates survive save/load.
 const cottageStyles=[

@@ -1,10 +1,27 @@
 // Starter buildings placed in the central clearing.
 function seedBuild(type,x,z){let b={id:Math.random(),type,x,z,rot:0,progress:1,occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
-// Clear the central starter area of decorative trees visually by leaving forest edge outside the plaza.
+// Free play reserves the center for circulation and separates fields from forestry.
+// Keep the tutorial's starting geography so its placement and timing lessons stay intact.
 seedBuild('hall',0,0);
-for(let z=1;z<=3;z++)for(let x=-4;x<=-2;x++)seedBuild('plot',x,z);
+const starterFieldX=first30?-4:-5;
+for(let z=1;z<=3;z++)for(let x=starterFieldX;x<starterFieldX+3;x++)seedBuild('plot',x,z);
 rebuildPlots();
-seedBuild('lumber',3,-2);
+if(first30)seedBuild('lumber',3,-2);else seedBuild('lumber',8,-3);
+function seedStarterRoads(){
+ if(first30)return;
+ // The ring surrounds both the hall and stockpile. The east spur reaches the
+ // lumber yard, leaving 2×2 sites on either side for gathering and firewood.
+ const add=(x,z)=>{
+  const t=grid[(z+HALF)*SIZE+x+HALF];
+  if(!roadLand(t)||t.road)return;
+  t.road=true;
+  addRoadMesh(t);
+ };
+ for(let z=-3;z<=2;z++)for(let x=-3;x<=2;x++){
+  if(x===-3||x===2||z===-3||z===2)add(x,z);
+ }
+ for(let x=3;x<=6;x++)add(x,-3);
+}
 // Villagers are created after the starter buildings so their spawn spots can avoid footprints.
 for(let i=0;i<5;i++)spawnVillager();
 let statusTimer,demolitionTarget=null;

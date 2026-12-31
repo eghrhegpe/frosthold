@@ -653,16 +653,19 @@ const sim0 = boot(); simCount++;
   check('All nine planted tiles allow crossing without a road',cells.length===9&&open().length===9&&cells.every(t=>!t.road&&sim.travelCost(t)>1));
   farm.rot=1;
   check('Rotation preserves passage between crops',open().length===9&&[-1,0,1].every(x=>sim.cropOffsets.filter(p=>Math.abs(x-p)<.5&&Math.abs(x-p)>.25).length===2));
-  const x=-3.5,z=1.5;
+   const x=farm.x+.5,z=farm.z+.5;
   const cross=sim.walkingLane(sim.findPath(x-1,z,x+1,z));
   check('Field shortcut keeps walkers between rows',cross.length===3&&cross.every(p=>p.z===z));
-  const route=()=>sim.findPath(x-1,z-2,x-1,z+2);
+   const starterRoads=sim.grid.filter(t=>t.road);
+   starterRoads.forEach(t=>t.road=false);
+   const route=()=>sim.findPath(x-1,z-2,x-1,z+2);
   const beforeRoad=route();
   const verge=sim.grid.filter(t=>t.wx===x-2&&Math.abs(t.wz-z)<=2);
   const roads=verge.map(t=>t.road);
   verge.forEach(t=>t.road=true);
   const withRoad=route();
-  verge.forEach((t,i)=>t.road=roads[i]);
+   verge.forEach((t,i)=>t.road=roads[i]);
+   starterRoads.forEach(t=>t.road=true);
   check('A short road detour wins over crossing three planted tiles',
     beforeRoad.length===5&&withRoad.length===7&&withRoad.slice(1,-1).every(p=>p.x===x-2));
   farm.progress=.8;
@@ -792,7 +795,7 @@ const sim0 = boot(); simCount++;
  sim.save();const next=boot();next.savedRaw=sim.savedRaw;next.load();
  const tiles=next.buildings.filter(b=>b.type==='plot');
  check('Load restores region cap and individual crops',tiles.length===9&&tiles.every((b,i)=>b.region.length===9&&next.jobLimit(b)===1&&b.sown?.[0]?.start===plots[i].sown?.[0]?.start));
- for(const t of tiles.filter(b=>b.x===-3)){next.inspect(t);next.demolish()}
+  for(const t of tiles.filter(b=>b.x===tiles[4].x)){next.inspect(t);next.demolish()}
  check('Remove central column to split independent regions',tiles[0].region.length===3&&tiles[8].region.length===3&&tiles[0].region!==tiles[8].region);
  const bridge=tiles[4];
  next.placeBuilding('plot',bridge.x,bridge.z,0);next.fast(60);

@@ -8,7 +8,7 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(saveSlot));buil
   for(const b of d.buildings||[])if(b.progress>=1)
    buildSeqPeak=Math.max(buildSeqPeak,BUILD_STAGES.findIndex(s=>s.unlocks.includes(b.type)));
  }
- if(!d){clearStarterBuffer();if(lesson)resources.autoFarm=true;return;}
+ if(!d){clearStarterBuffer();seedStarterRoads();if(lesson)resources.autoFarm=true;return;}
  if(lesson&&d.lesson){
   Object.assign(lesson,d.lesson);
   // Re-score old campaigns from the frozen fifth winter, never the live village.
@@ -43,7 +43,9 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(saveSlot));buil
   lot.mill=buildings.find(b=>b.type==='mill'&&b.x===x&&b.z===z&&b.progress===1);
   delete lot.millSite;
  }
- rebuildPlots();syncDrops();for(const [x,z] of (d.roads||[])){let t=grid[z*SIZE+x];if(t){t.road=true;addRoadMesh(t)}}shadowDirty=true;_spotsVersion++;}catch(e){console.warn('存档读取失败',e)}if(d){while(villagers.length<Math.min(d.population||5,popCap()))spawnVillager();villagers.forEach((v,i)=>{
+ rebuildPlots();syncDrops();
+ for(const t of grid){t.road=false;if(t.roadMesh){world.remove(t.roadMesh);t.roadMesh=null;}}
+ for(const [x,z] of (d.roads||[])){let t=grid[z*SIZE+x];if(t&&!t.road){t.road=true;addRoadMesh(t)}}shadowDirty=true;_spotsVersion++;}catch(e){console.warn('存档读取失败',e)}if(d){while(villagers.length<Math.min(d.population||5,popCap()))spawnVillager();villagers.forEach((v,i)=>{
  v.readyAt=d.readyTimes?.[i]||0;
  const xy=d.posts?.[i],p=xy&&buildings.find(b=>b.x===xy[0]&&b.z===xy[1]);
  v.post=workOptions.posts&&p?.type==='lumber'&&p.progress>=1&&p.active!==false?p:null;
