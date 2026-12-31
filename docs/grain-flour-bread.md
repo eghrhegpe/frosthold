@@ -31,8 +31,8 @@
 
 - `readyFoodReserve() = max(12, pop × 8.01 × 0.5)`，当前 5 人时为 20.025。
 - `millableGrain() = min(foodTypes.grain, resources.food - readyFoodReserve())`。
-- 水磨和手磨只有在“原粮高于安全储备、且面粉未达到缓冲目标”时才派工；面粉缓冲当前为 12。
-- 面包房目标沿用 `bakeryTarget() = min(foodCap(), max(48, pop × 6))`，按即食口粮（原粮 + 面包 + 在途面包）判断是否继续开岗。
+- 水磨和手磨只有在“原粮高于安全储备、且面粉未达到缓冲目标”时才派工。面粉缓冲目标由 `flourBufferTarget()` 统一给出：没有已完工且启用（`active !== false`）的面包房时为 0，不磨面粉、不补料、手动磨粉也不启动；有启用面包房时恢复为 12（2 批 × 6，与 `waterInputBuffer`、`BUILDING_BUFFERS.mill.capacity` 一致）。原粮因此留在可食账本。
+- 面包房目标沿用 `bakeryTarget() = min(foodCap(), max(48, pop × 6))`，按即食口粮（原粮 + 面包 + 在途面包）判断是否继续开岗；面包房定位为“缺粮应急加工”（方案 A）：原粮优先直接食用，面包房只在即食口粮目标未满足时启动。当前 `flourBufferTarget()` 只判断面包房是否存在、尚未判断其是否真的需要面粉；后续按方案 A 落代码时应让面粉目标跟随面包房实际需求，避免高库存时先占仓磨粉。
 - 水磨批次 6 原粮 → 6 面粉；手磨批次 2 原粮 → 2 面粉；面包房 `2 面粉 + 1 木柴 → 3 面包`（当前版本平衡参数，保留可调）。
 
 ### 账本与迁移
@@ -89,11 +89,11 @@
 ## 实际结果
 
 - `node build.mjs`：通过，重建 `frosthold-threejs.html`。
-- `node tests/core.mjs`：`478/478 passed`（含建筑缓存 T62.1–T62.7、住宅柴垛 T64.1–T64.5、取暖总池口径适配 T8.2/T9.4 与更新后的五年挑战基线）。
-- 浏览器场景 `python3 tests/audit.py frosthold-threejs.html s36`：`7/7 passed`，覆盖面包房解锁、付费施工、水磨→独立面粉→面包链、目标停产、缓存摘要文案、截图、存读档。
+- `node tests/core.mjs`：`479/479 passed`（含建筑缓存 T62.1–T62.10、住宅柴垛 T64.1–T64.5、取暖总池口径适配 T8.2/T9.4 与更新后的五年挑战基线）。
+- 浏览器完整场景审计 `python3 tests/audit.py frosthold-threejs.html`（不指定场景，共 34 个场景）：**254/254 passed，0 failed，耗时 282.1s**，覆盖基础经济/施工/拆建/存读档/离线/袭击/页面/工人/工具/教学/食品/健康/贸易/霜冻/建造阶段/移动端与面包房 s36 等；s21/s24/s27 等旧场景也已恢复通过。
 - `node tests/budget.mjs`：3/3 硬门槛通过（HTML 与 src 一致，有既有体积提示）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 项对齐全部通过，无页面错误。
-- `tests/golden.json`、`tests/challenge_golden.json` 已更新到新经济基线；住宅柴垛加入后五年挑战种子 11/3/19 均保持 `pop 20 / tools 6 / won true / challenge true`（`lost` 分别 2/3/3，`food` 128.9/122.9/122.9）。
+- `tests/golden.json`、`tests/challenge_golden.json` 已更新到新经济基线；五年挑战种子 3/11/19 均保持 `pop 20 / tools 6 / won true / challenge true`（`lost` 分别为 1/4/1，`food` 分别为 140.9/116.9/134.9）。
 - `node tests/core.mjs --longrun --years=1,5,10`：三档 PASS，`diffs:0`、`loadDiffs:0`，`winterEmpty:null` 且住宅柴垛不超过容量（长期夹具含面包房与两座木屋）。
 
 ## 重点审查位置
@@ -110,8 +110,9 @@
 
 - 面粉缓冲 12、安全储备公式/下限 12 是本轮工程假设，尚未逐值拍定。
 - 面包作为第五个可食品类，但营养仍为四维：`p2NutritionKindStock` 将面包计入 `grain` 覆盖与市集多样性，均值仍除以 4。
-- 挑战/教学当前没有面包房计划：手磨会先填满面粉缓冲，导致水磨建成后无派工（`bestWater=0`）；挑战仍可通关。是否为挑战/教学增加面包房或调整水磨计划尚未决定。
-- 旧浏览器场景 `s21/s24/s27` 的页面读取基于重构前的完整总览 DOM，当前处在既有快速面板路由形态，相关失败沿用分支基线问题；本轮只重写了直接覆盖新经济的 `s36`。
+- 挑战/教学当前没有面包房计划：启用 P0-1 后，没有已完工且启用的面包房时 `flourBufferTarget()=0`，手磨不再填充面粉缓冲、水磨也无面粉派工，原粮保留为可直接食用的口粮；挑战仍可通关，golden 已按新规则更新。是否为挑战/教学增加面包房或调整水磨计划尚未决定。
+- 地面未认领成品批次不计入 `foodCap()`，定位为每栋建筑最多 2 批的“建筑生产暂存区”；农田季节性待运继续豁免。暂不改为全局仓容，避免“仓满 → 无法入库 → 暂存满 → 停产”的死循环。
+- 旧浏览器场景 `s21/s24/s27` 已在本次完整审计中全部通过（254/254）；后续若调整总览 DOM，仍需同步维护这些场景的页面读取契约。
 - 已合并最新主线（含豆类作物、世界实体身份与 T51–T61 资源/存档/随机压力测试），Food 构成行文案沿用主线的「肉类」标签。
 - 本轮不包含幸福度、贸易、居民阶层系统。
 
