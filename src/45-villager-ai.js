@@ -252,7 +252,7 @@ function productionQueue(v,skip=null,region=null){
   }
   const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;
   if(assigned>=(jobLimit(b)??0))continue;
-  if(SCENARIO.policies.labor.challengeDispatch&&!lessonJobOpen(b,v))continue;
+  if(!productionJobOpen(b,v))continue;
   if(b.type==='lumber'&&!forestWork(b))continue;
   if(b.type==='gather'&&!forageLeft(b))continue;
   const rule=p2.jobs[b.type];
@@ -699,7 +699,7 @@ function stepVillagers(dt){
     }
     const b=v.job,rule=p2.jobs[b.type];
     // 采集/狩猎与其它岗位一样走 p2.jobs[*].work（内部读同一份公共林食账本）。
-    if(SCENARIO.policies.labor.challengeDispatch&&!lessonJobOpen(b,v))releaseVillager(v);
+    if(productionJobStopped(b))releaseVillager(v);
     // 仅 work() 返回 true（实际产出）时计周期磨损；stonePit 每批 4 点，其余 1 点。
     else if(rule){if(rule.work(v,b))p2.afterCycle(v,b,b.type==='stonePit'?4:1)}
    }

@@ -70,11 +70,26 @@ five-year: { immigration:{mode:'scheduled'}, events:{raids:false}, rules:{buildS
 - 测试：T22 改为同参数等价（临时对齐两场景林食政策后逐次结果一致）；新增 T26 配额存档、T27 挑战林食读档引用一致、
   T28 同参数狩猎/准入等价、T29 growth/scheduled 共用接纳、T30 派工预留不超额/被伐树票据不出资源/首春禁采。核心 356/356。
 
+## Phase 4 已完成（分支 exp/scenario-phase4）
+
+- 新增 `src/47-production-targets.js`：`productionTargets()` 把场景政策翻译成统一库存缺口：
+  - `firewood.{stock,target}`：自由经营按已入住住宅热负荷（housingHeatRate×90，不取整）；五年挑战按人数预算 `ceil(人数×0.012×季节时长+4)`（含当年计划入住名额、冬季按剩余时长）。
+  - `tools.{demand,orderDemand,target,stock}`：`policies.production.toolTarget='cap'`（自由经营补满工具岗位容量）或 `'order'`（五年挑战按玩家订单件数，扣已交+在途）。
+  - `ore.{stock,target}`：为剩余工具需求备 2 矿/件。
+- 统一岗位开关 `productionJobOpen()`：木柴（目标缺口、手动 stopAt 优先、只对已下的明确工具订单预留 1 木/件）、矿场（矿石缺口）、铁匠铺（工具缺口+矿/木齐备+未满容）；`productionQueue` 与作业中检查共用。
+- 作业中 `productionJobStopped()`：目标完成即退岗；已下明确工具订单且原料被预留/不足时也退岗（与旧 `lessonJobOpen` 一致）；自由经营无订单时原料暂缺保留岗位等待下一周期，避免来回退岗（保持 T11 木材预留语义）。
+- 删除 `SCENARIO.policies.labor.challengeDispatch` 与 `lessonJobOpen` 的独立逻辑；`lessonFuelTarget/lessonToolNeed/lessonJobOpen` 变为生产目标的读取别名（教学 UI/诊断/测试继续可用）。
+- **两道木柴停产线的职责分工**（审查后明确并锁定）：
+  - 建筑级物理停产线 `fuelCoverTarget/stockReached`（住宅热负荷口径）→ `jobLimit(b)=0`，**阻止新的村民被派入木柴岗位**；自由经营的派工燃料目标与之一致。
+  - 场景生产目标 `productionJobStopped(b)`（自由经营=同口径；五年挑战=人数预算 `ceil(人数×0.012×季节时长+4)`）→ **约束已有岗位的村民是否继续劈柴**。当物理目标低于场景目标（五年挑战通常如此，如供热物理目标 5.4、人数预算目标 10）时，库存到物理目标后新派工停止，但在岗村民会继续工作到场景目标才退岗。两道线各司其职、不强行合并，五年挑战数值基线因此不变；T33 固定这一边界。
+- `productionJobOpen/productionJobStopped` 先按 `b.type` 分流，只有 `woodcutter/mine/blacksmith` 才计算 `productionTargets()`，农田/采集/护林等其它岗位直接返回（T34 验证不触发目标扫描）。
+- `productionJobStopped()` 的原料不足退岗仅针对已下明确工具订单（`orderDemand>0`）的木材预留/铁矿/木材缺口；自由经营无订单时原料暂缺保留岗位等待下一周期，匹配 T11.6b 木材预留语义。
+- T32 逐项覆盖：订单/矿石/木柴公式；木柴开工/木材不足退岗/目标达到退岗；矿场开工/矿石达标退岗/订单交齐归零退岗；铁匠铺开工/铁矿不足退岗/木材不足退岗/订单完成退岗。
+- 测试：新增 T31（自由经营工具/矿石/木柴目标与停产）、T32（五年挑战订单口径与统一退岗）；核心 358/358，五年挑战 `--first30` seed 11/3/19 与基线一致，自由经营 golden 未变。
+
 ## 仍然存在的分叉 / 下一步要统一的
 
 1. ~~采集/狩猎产量规则~~（Phase 3 已统一为公共林食账本）。
-2. **派工策略 `lessonJobOpen`**：五年挑战按工具订单、柴火目标、矿铁需求开关岗位；自由经营用停产线/优先级/固定岗。
-   下一步：把「工具订单 / 柴火目标」表达成 `stopAt`/自动停产目标（自由经营已有 `fuelCoverTarget` 与工具目标概念），两模式共用同一份派工筛选。
 3. **固定农职秋收中断**：五年挑战 `defaultAutoFarm=true` 但 `autoFarmHarvest=false`，即打开了固定农职又不让它抢收；应统一为同一行为或显式场景参数并标定。
 4. **仓储预留**：五年挑战中央堆场为原粮预留 12 容量（`depotRawGrainBuffer`）；应统一或并入 `storage` 规则。
 5. **教学账本钩子**（`lessonTick/lessonRollover/lessonReceipt/lessonCheckStop/lessonAdd`）与 **教学救济任务**（`helpUntil`、空闲 0.5 s 重试）：只统计/只引导，保留在 `48-first-30.js` 里，不再决定资源数值。
@@ -115,7 +130,7 @@ node tests/core.mjs --first30            # 五年挑战 seed 11：pop 20 / tools
 
 ## 未做 / 风险
 
-- main 目前已含 Phase 1 与上游 1b2165c；Phase 2/3 修复版在 `exp/scenario-phase2` 待评审合并。`challengeDispatch`、`depotRawGrainBuffer`、`autoFarmHarvest` 仍是过渡策略或未迁移。
+- main 已含 Phase 1/2/3（09d0f6a）；Phase 4（原始提交 773487a + 审查修订提交）已按审查意见完成小幅修订并合入 main，保留原始提交未 squash。审查修订：岗位类型前置分流、两道停产线职责文档化 + T33 边界、T32 原料不足逐项拆分 + T34 非生产岗位不计算目标；核心 360/360、预算 3/3、对齐 31/31、五年挑战 seed 11/3/19 与修订前逐字节一致。剩余过渡项：`depotRawGrainBuffer`、`autoFarmHarvest`（Phase 5）。
 - 未改 `48-first-30.js` 内部（票据账本、rollover 接人、派工 gate 仍在原处），只是把调用点从 `lesson` 换成 `SCENARIO` 配置，行为等价。
 - `--lesson30` 与 `--first30 --all` 在改造前就失败（`--lesson30` 报错、`--all` 对 seed 3/19 的 `lost` 断言失败），本次未修。
 - 测试：Phase 2/3 新增 T22（同参数林食等价）、T23（无 lesson 时 scheduled 移民）、T24（采集/狩猎共享林食账本）、T25（跨季存档不重复换季）、T26–T30（配额存档/挑战林食读档/同参数准入狩猎/共用接纳/林食边界），核心 356/356。

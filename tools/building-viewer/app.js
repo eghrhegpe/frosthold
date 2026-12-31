@@ -12,6 +12,8 @@ const VIEWER_SUPPLEMENT_DEFS = {
   tailor: { label: '裁缝铺', w: 2, d: 2 },
   school: { label: '学校', w: 3, d: 3 },
   dorm: { label: '宿舍', w: 2, d: 2 },
+  // 建筑作品库候选：模型与预览已就绪，游戏内 buildingDefs/生产接入下一阶段再做。
+  bakery: { label: '面包房', w: 3, d: 3 },
 };
 for (const [t, d] of Object.entries(VIEWER_SUPPLEMENT_DEFS)) if (!buildingDefs[t]) buildingDefs[t] = d;
 function viewerDef(type) {
@@ -334,8 +336,59 @@ window.__viewer = {
   parts: { createDoor, createWindow, createSoilPad, createStonePlinth, createStonePiers, createCornerPosts, createTimberBrace },
   types: VIEWER_TYPES,
   variants: (type) => getBuildingVariants(type),
+  def: (type) => viewerDef(type),
   set: (opts, refit) => { setOptions(opts, { refit: refit === undefined ? null : refit }); return viewerState; },
   getState: () => ({ ...viewerState, stats: modelStats(), render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } }),
+  geometry: () => {
+    if (!model) return null;
+    model.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(model.matrixWorld).invert();
+    const meshes = [];
+    let triangles = 0;
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    const M = new THREE.Matrix4();
+    model.traverse(o => {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      let role = null;
+      for (let n = o; n; n = n.parent) if (n.userData && n.userData.auditPart) { role = n.userData.auditPart; break; }
+      if (!role) role = 'other';
+      M.multiplyMatrices(inv, o.matrixWorld);
+      const pos = o.geometry.attributes.position, idx = o.geometry.index;
+      const count = idx ? idx.count : pos.count;
+      const tris = [];
+      const r = n => Math.round(n * 1e5) / 1e5;
+      for (let i = 0; i < count; i += 3) {
+        const ia = idx ? idx.getX(i) : i, ib = idx ? idx.getX(i + 1) : i + 1, ic = idx ? idx.getX(i + 2) : i + 2;
+        a.fromBufferAttribute(pos, ia).applyMatrix4(M);
+        b.fromBufferAttribute(pos, ib).applyMatrix4(M);
+        c.fromBufferAttribute(pos, ic).applyMatrix4(M);
+        tris.push([r(a.x), r(a.y), r(a.z), r(b.x), r(b.y), r(b.z), r(c.x), r(c.y), r(c.z)]);
+      }
+      triangles += tris.length;
+      meshes.push({ role, stage: o.userData.stage || 'body', tris });
+    });
+    return { meshes, triangles };
+  },
+  structure: () => {
+    if (!model) return null;
+    model.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(model);
+    const colors = {}, stages = {};
+    let meshes = 0, triangles = 0;
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      meshes++;
+      const g = o.geometry, n = g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0);
+      triangles += Math.round(n / 3);
+      const c = o.material && o.material.color ? o.material.color.getHexString() : 'none';
+      colors[c] = (colors[c] || 0) + 1;
+      const st = o.userData.stage || 'body';
+      stages[st] = (stages[st] || 0) + 1;
+    });
+    return { meshes, triangles, colors, stages,
+      size: { x: b.max.x - b.min.x, y: b.max.y - b.min.y, z: b.max.z - b.min.z },
+      min: { x: b.min.x, y: b.min.y, z: b.min.z }, max: { x: b.max.x, y: b.max.y, z: b.max.z } };
+  },
   exportPNG: () => exportPNG(),
   render: () => renderFrame(),
   fit: () => { fitCamera(); renderFrame(); },

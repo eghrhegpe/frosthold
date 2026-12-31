@@ -148,21 +148,7 @@ function lessonForage(v,b){
 function pendingGoods(kind){
  return groundLots.reduce((n,l)=>n+(l.kind===kind?l.amount:0),0);
 }
-function lessonFuelTarget(){
- const n=villagers.length+(seasonIndex<2?lesson.quota:0);
- return Math.ceil(n*.012*(seasonIndex===3?90-seasonTime:90)+4);
-}
-function lessonToolNeed(){
- return Math.max(0,lesson.order-deliveries.tools-pendingGoods('tool'));
-}
-function lessonJobOpen(b,v){
- switch(b.type){
-  case 'gather':case 'hunter':return forageTicket(b,v).length>0;
-  case 'woodcutter':return resources.firewood+pendingGoods('firewood')<lessonFuelTarget()&&
-   woodPolicy.available()-lessonToolNeed()>=2;
-  case 'mine':return resources.ore+pendingGoods('ore')+1e-7<lessonToolNeed()*P2_BLACKSMITH_ORE_COST;
-  case 'blacksmith':return lessonToolNeed()>0&&resources.ore>=P2_BLACKSMITH_ORE_COST&&
-   woodPolicy.available()>=P2_BLACKSMITH_WOOD_COST&&resources.tools+pendingGoods('tool')<p2ToolCap();
-  default:return true;
- }
-}
+// 生产目标统一在 47-production-targets.js；以下保留给教学习账本 UI/诊断/测试使用的同名读取接口。
+function lessonFuelTarget(){return productionTargets().firewood.target}
+function lessonToolNeed(){return productionTargets().tools.demand}
+function lessonJobOpen(b,v){return productionJobOpen(b,v)}

@@ -105,7 +105,8 @@ globalThis.__sim = {
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, resolveBuilding, genericBuildingModel,
   residentialHeatSpec, houseVariant, normalizeSavedBuilding,
-  regularForageUsed, regularForageLeft, regularForageTake, forageLeft, setImmigrationQuota, admissionPlan, scheduledAdmission, runScheduledAdmission, forageConsume,
+  countProductionTargets(fn){const orig=productionTargets;let n=0;productionTargets=()=>{n++;return orig()};try{const r=fn();return {n,r}}finally{productionTargets=orig}},
+  regularForageUsed, regularForageLeft, regularForageTake, forageLeft, setImmigrationQuota, admissionPlan, scheduledAdmission, runScheduledAdmission, forageConsume, productionTargets, productionJobOpen, productionJobStopped,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
@@ -2785,8 +2786,10 @@ function scriptedRun() {
  const sim=boot();simCount++;
  const expected=['barn','blacksmith','dorm','farm','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','watch','woodcutter'];
  const registered=sim.listBuildingModels();
- check('T12.8 注册表包含全部 20 个建筑类型（含原 p2.meshes 钩子与 farm/plot/通用兜底）',
-   expected.every(t=>registered.includes(t))&&registered.length===expected.length,registered);
+ // 20 个正式建筑之外，允许建筑作品库的预览候选（当前：面包房，buildingDefs 接入在后续阶段）注册模型。
+ const previewCandidates=registered.filter(t=>!expected.includes(t));
+ check('T12.8 注册表包含全部 20 个正式建筑类型 + 预览候选 bakery（含原 p2.meshes 钩子与 farm/plot/通用兜底）',
+   expected.every(t=>registered.includes(t))&&registered.length===expected.length+1&&previewCandidates.join(',')==='bakery',registered);
  check('T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）',sim.p2.meshes===undefined,typeof (sim.p2.meshes));
  const failures=[];
  for(const t of expected.concat(['stoneHouse'])){
@@ -2809,8 +2812,13 @@ function scriptedRun() {
  const missing=defs.filter(t=>!sim.getBuildingModel(norm(t)));
  check('T12.9 buildingDefs 里的每个正式建筑（stoneHouse 归一化为 house）都命中注册表，不漏注册',missing.length===0,missing);
  const registered=sim.listBuildingModels();
- const orphan=registered.filter(t=>!defs.some(d=>norm(d)===t));
- check('T12.9 注册表里没有 buildingDefs 之外的孤儿模型（预览器/游戏类型集合一致）',orphan.length===0,orphan);
+ const viewerSrc=fs.readFileSync(path.join(root,'tools/building-viewer/app.js'),'utf8');
+ const sup={};
+ for(const m of viewerSrc.matchAll(/^  (\w+): \{ label: '([^']+)', w: (\d+), d: (\d+) \},$/gm)) sup[m[1]]={label:m[2],w:+m[3],d:+m[4]};
+ const orphan=registered.filter(t=>!defs.some(d=>norm(d)===t)&&!sup[t]);
+ check('T12.9 注册表里没有孤儿模型：每个已注册类型要么有 buildingDefs，要么在预览器候选中显式登记',orphan.length===0,orphan);
+ const previewOnly=registered.filter(t=>!defs.some(d=>norm(d)===t));
+ check('T12.9 当前仅 bakery 是预览候选（有模型、无 buildingDefs，预览器可看但游戏内不可建造）',previewOnly.join(',')==='bakery',previewOnly);
  check('T12.9 market 的通用小屋是显式注册：getBuildingModel("market") === genericBuildingModel',
    sim.getBuildingModel('market')===sim.genericBuildingModel);
  // 未知类型不再静默生成通用小屋，而是抛出带类型名的错误。
@@ -2821,12 +2829,13 @@ function scriptedRun() {
  let err2=null;
  try{ sim.makeBuilding('mill',3,4,0,1); }catch(e){ err2=String(e&&e.message||e); }
  check('T12.9 已注册建筑 mill 正常产出（对照组）',err2===null,err2);
- // 预览器只读补齐的 7 个运行期 def 必须与游戏真实 buildingDefs 一致（标题/占地），防止单一事实源漂移。
- const viewerSrc=fs.readFileSync(path.join(root,'tools/building-viewer/app.js'),'utf8');
- const sup={};
- for(const m of viewerSrc.matchAll(/^  (\w+): \{ label: '([^']+)', w: (\d+), d: (\d+) \},$/gm)) sup[m[1]]={label:m[2],w:+m[3],d:+m[4]};
- const mismatch=Object.entries(sup).filter(([t,d])=>!sim.buildingDefs[t]||sim.buildingDefs[t].w!==d.w||sim.buildingDefs[t].d!==d.d||sim.buildingDefs[t].label!==d.label);
- check('T12.9b 预览器补齐的 buildingDefs 与游戏定义逐项一致（7 个）',Object.keys(sup).length===7&&mismatch.length===0,{count:Object.keys(sup).length,mismatch});
+ // 预览器补齐的 8 个条目里，7 个是运行期 buildingDefs（必须与游戏一致），1 个是预览候选 bakery（游戏内尚无 def）。
+ const withDef=Object.keys(sup).filter(t=>sim.buildingDefs[t]);
+ const mismatch=withDef.filter(t=>sim.buildingDefs[t].w!==sup[t].w||sim.buildingDefs[t].d!==sup[t].d||sim.buildingDefs[t].label!==sup[t].label);
+ const pending=Object.keys(sup).filter(t=>!sim.buildingDefs[t]);
+ check('T12.9b 预览器补齐的 7 个运行期 def 与游戏定义逐项一致，其余 1 个为预览候选 bakery',
+   Object.keys(sup).length===8&&withDef.length===7&&pending.join(',')==='bakery'&&mismatch.length===0,
+   {count:Object.keys(sup).length,withDef:withDef.length,pending,mismatch});
 }
 
 // ---- T12.10 变体契约：house 的 stone 变体登记在注册表，工具可自动列出 ----
@@ -3526,7 +3535,7 @@ simCount+=8;
     && cfg.features.buildSequence === true && cfg.features.yearbook === true && cfg.policies.labor.fixedPosts === true
     && cfg.policies.forage.perTreeSeasonYield === 1.5 && cfg.policies.forage.perBuildingSeasonCap === null
     && cfg.policies.forage.firstSeasonAvailable === true && cfg.policies.forage.reserveOnAssign === false
-    && cfg.policies.forage.protectForageTrees === false && cfg.policies.labor.challengeDispatch === false,
+    && cfg.policies.forage.protectForageTrees === false && cfg.policies.production.toolTarget === 'cap' && cfg.policies.production.fuel.housingHeat === true,
     cfg);
   // 换季对所有场景统一：跨 90 s 边界当步换季、余量按新季节继续结算（旧自由经营因浮点累积会晚一拍）。
   sim.seasonTime = 90 - 0.01; sim.stepWorld(0.02);
@@ -3541,7 +3550,7 @@ simCount+=8;
     && cfg.features.buildSequence === false && cfg.features.yearbook === false && cfg.policies.labor.fixedPosts === false
     && cfg.policies.forage.perBuildingSeasonCap === 9 && cfg.policies.forage.firstSeasonAvailable === false
     && cfg.policies.forage.reserveOnAssign === true && cfg.policies.forage.protectForageTrees === true
-    && cfg.policies.labor.challengeDispatch === true && cfg.policies.labor.autoFarmHarvest === false
+    && cfg.policies.production.toolTarget === 'order' && cfg.policies.production.fuel.perPerson === 0.012 && cfg.policies.labor.autoFarmHarvest === false
     && cfg.starting.defaultAutoFarm === true && sim.resources.autoFarm === true, cfg);
   // 五年挑战的狼袭关闭走 SCENARIO.events.raids：计时不启动，普通狼袭永不触发。
   sim.raidTimer = 0.01; sim.fast(2);
@@ -3741,6 +3750,107 @@ simCount+=8;
     blockedSpring && v1Parts.length > 0 && v2take.length > 0 && reservedOnFirst === 0
     && totalReserved <= 9 + 1e-6 && near(got, 1.5, 1e-6) && deadDebit === 0 && near(liveDebit, 1.5, 1e-9),
     { blockedSpring, totalReserved, reservedOnFirst, got, deadDebit, liveDebit });
+}
+
+// ---- T31–T32 生产目标（Phase 4）：统一库存缺口驱动派工与退岗，场景只改目标口径 ----
+{
+  // T31：自由经营目标口径 = 工具补到岗位容量、木柴按住宅热负荷、矿石只备剩余工具所需。
+  const sim = boot(); simCount++;
+  const cap = sim.p2.tools.cap();
+  sim.resources.tools = 20; sim.resources.ore = 0;
+  const t0 = sim.productionTargets();
+  const expectDemand = Math.max(0, cap - 20);
+  const capOk = t0.tools.demand === expectDemand && t0.ore.target === expectDemand * 2;
+  const mine = { type: 'mine' };
+  const mineOpen = sim.productionJobOpen(mine);
+  sim.resources.ore = t0.ore.target;
+  const mineClosed = !sim.productionJobOpen(mine) && sim.productionJobStopped(mine);
+  sim.resources.tools = cap;
+  const smithClosed = !sim.productionJobOpen({ type: 'blacksmith' }) && sim.productionJobStopped({ type: 'blacksmith' });
+  const wc = { type: 'woodcutter', stopAt: 100 };
+  sim.resources.firewood = 0;
+  const wcOpen = sim.productionJobOpen(wc);
+  sim.resources.firewood = 100;
+  const wcStopped = sim.productionJobStopped(wc);
+  check('T31 自由经营生产目标：工具缺口=容量-库存、矿石=2×工具缺口，矿场/铁匠铺到目标即停，木柴尊重单栋手动停产线',
+    capOk && mineOpen && mineClosed && smithClosed && wcOpen && wcStopped,
+    { cap, demand: t0.tools.demand, oreTarget: t0.ore.target, mineOpen, mineClosed, smithClosed, wcOpen, wcStopped });
+}
+{
+  // T32：五年挑战目标口径 = 工具按玩家订单、木柴按人数预算+4 储备；开工/停工/原料不足逐项校验。
+  const sim = boot(null, true); simCount++;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.lesson.order = 6; sim.deliveries.tools = 0; sim.resources.ore = 10; sim.resources.wood = 100;
+  const t0 = sim.productionTargets();
+  const orderOk = t0.tools.demand === 6 && t0.tools.orderDemand === 6 && t0.ore.target === 12
+    && t0.firewood.target === sim.lessonFuelTarget();
+  const wc = { type: 'woodcutter' };
+  // 木柴岗位：目标未达时可开工；木材不足（被 6 件工具订单预留 6 木）或目标达到时退岗
+  sim.resources.firewood = 0;
+  const wcOpen = sim.productionJobOpen(wc) && !sim.productionJobStopped(wc);
+  sim.resources.wood = 6; // available=6, 扣订单预留 6 后只剩 0 < 2
+  const wcStoppedByWood = !sim.productionJobOpen(wc) && sim.productionJobStopped(wc);
+  sim.resources.wood = 100; sim.resources.firewood = t0.firewood.target;
+  const wcStoppedByTarget = !sim.productionJobOpen(wc) && sim.productionJobStopped(wc);
+  // 矿场：矿石 10 < 12 可开工；达到 12 退岗；订单交齐后目标归零同样退岗
+  sim.resources.firewood = 0; sim.resources.ore = 10;
+  const mine = { type: 'mine' };
+  const mineOpen = sim.productionJobOpen(mine) && !sim.productionJobStopped(mine);
+  sim.resources.ore = 12;
+  const mineStoppedByTarget = !sim.productionJobOpen(mine) && sim.productionJobStopped(mine);
+  // 铁匠铺：订单有缺口且矿/木齐备可开工；铁矿不足、木材不足、订单交齐三种情况退岗
+  sim.resources.ore = 10; sim.resources.wood = 100;
+  const bs = { type: 'blacksmith' };
+  const bsOpen = sim.productionJobOpen(bs) && !sim.productionJobStopped(bs);
+  sim.resources.ore = 1;
+  const bsStoppedByOre = !sim.productionJobOpen(bs) && sim.productionJobStopped(bs);
+  sim.resources.ore = 10; sim.resources.wood = 0;
+  const bsStoppedByWood = !sim.productionJobOpen(bs) && sim.productionJobStopped(bs);
+  sim.resources.wood = 100; sim.deliveries.tools = 6;
+  const done = sim.productionTargets();
+  const closedAfterOrder = done.tools.demand === 0 && done.ore.target === 0
+    && !sim.productionJobOpen(bs) && sim.productionJobStopped(bs)
+    && !sim.productionJobOpen(mine) && sim.productionJobStopped(mine);
+  check('T32 五年挑战生产目标：订单/矿石/木柴公式正确；开工、原料不足退岗、目标达到与订单交齐退岗逐项成立',
+    orderOk && wcOpen && wcStoppedByWood && wcStoppedByTarget && mineOpen && mineStoppedByTarget
+    && bsOpen && bsStoppedByOre && bsStoppedByWood && closedAfterOrder,
+    { orderOk, wcOpen, wcStoppedByWood, wcStoppedByTarget, mineOpen, mineStoppedByTarget, bsOpen, bsStoppedByOre, bsStoppedByWood, closedAfterOrder, t0, done });
+}
+{
+  // T33：两道木柴停产线的职责边界 —— 建筑级自动停产线（住宅热负荷）阻止新派工，
+  // 已有岗位的村民按场景生产目标继续工作，直到场景目标达成才退岗。
+  const sim = boot(null, true); simCount++;
+  sim.resources.wood = 200; sim.resources.firewood = 0;
+  sim.lesson.order = 0; sim.deliveries.tools = 0;
+  const wc = { type: 'woodcutter', x: 0, z: 0, rot: 0, active: true, progress: 1, workers: [] };
+  sim.buildings.push(wc);
+  const physical = sim.p2.fuelCover.target();
+  const scenario = sim.lessonFuelTarget();
+  sim.resources.firewood = Math.min(physical + 0.5, scenario - 0.5);
+  const mid = sim.resources.firewood;
+  const newBlocked = sim.jobLimit(wc) === 0;
+  const existingContinues = sim.productionJobOpen(wc) === true && sim.productionJobStopped(wc) === false && physical < scenario && mid >= physical && mid < scenario;
+  sim.resources.firewood = scenario;
+  const existingStops = sim.productionJobStopped(wc) === true && sim.jobLimit(wc) === 0;
+  check('T33 物理停产线约束新派工、场景目标约束已有岗位：库存介于两目标之间时 jobLimit=0 但已有木柴岗位仍继续，到场景目标才退岗',
+    newBlocked && existingContinues && existingStops,
+    { physical, scenario, mid, newBlocked, existingContinues, existingStops });
+}
+{
+  // T34：非生产岗位的派工/作业检查不触发生产目标扫描（先按岗位类型分流，再算目标）。
+  const sim = boot(); simCount++;
+  const other = sim.countProductionTargets(() => {
+    const open = sim.productionJobOpen({ type: 'plot' });
+    const stopped = sim.productionJobStopped({ type: 'plot' });
+    const gatherOpen = sim.productionJobOpen({ type: 'gather' });
+    const lumberStopped = sim.productionJobStopped({ type: 'lumber' });
+    return open === true && stopped === false && gatherOpen === true && lumberStopped === false;
+  });
+  const prod = sim.countProductionTargets(() => sim.productionJobOpen({ type: 'mine' }));
+  const prodStopped = sim.countProductionTargets(() => sim.productionJobStopped({ type: 'blacksmith' }));
+  check('T34 非生产岗位（农田/采集/护林）的派工与退岗检查不计算生产目标；木柴/矿场/铁匠铺才触发',
+    other.n === 0 && other.r === true && prod.n === 1 && prodStopped.n === 1,
+    { other, prod, prodStopped });
 }
 
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------

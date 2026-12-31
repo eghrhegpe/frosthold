@@ -18,8 +18,11 @@ const SCENARIO_DEFS={
    },
    labor:{
     fixedPosts:true,                  // 固定伐木岗（workOptions.posts）
-    challengeDispatch:false,          // 过渡：五年挑战计划式派工（lessonJobOpen）。待迁移为统一生产目标
     autoFarmHarvest:true,             // 固定农职在秋收窗口可中断去抢收
+   },
+   production:{                        // 统一生产目标口径（缺口公式见 47-production-targets.js）
+    toolTarget:'cap',                  // 工具目标：cap 补满工具岗位容量；order 按场景订单件数
+    fuel:{perPerson:0,reserve:0,housingHeat:true,trackWinterRemaining:false,includePlannedArrivals:false,ceil:false},
    },
    storage:{depotRawGrainBuffer:0},   // 中央堆场为原粮交付预留的容量
   },
@@ -33,7 +36,8 @@ const SCENARIO_DEFS={
   policies:{
    immigration:{mode:'scheduled',arrivalSeason:2}, // 夏末（换季进入秋季时）按配额接人；仍走同一个 admissionPlan + spawnVillager
    forage:{perTreeSeasonYield:1.5,perBuildingSeasonCap:9,firstSeasonAvailable:false,reserveOnAssign:true,protectForageTrees:true},
-   labor:{fixedPosts:false,challengeDispatch:true,autoFarmHarvest:false},
+   labor:{fixedPosts:false,autoFarmHarvest:false},
+   production:{toolTarget:'order',fuel:{perPerson:0.012,reserve:4,housingHeat:false,trackWinterRemaining:true,includePlannedArrivals:true,ceil:true}},
    storage:{depotRawGrainBuffer:12},
   },
   features:{family:false,buildSequence:false,yearbook:false},
