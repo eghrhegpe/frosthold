@@ -13,13 +13,17 @@ function gatherWork(v,b){
 function lumberWork(v,b){
  if(!validTree(v)||(!v.planting&&stockReached(b))){releaseVillager(v);return}
  if(v.planting){
-  const id=v.treeId<0?plantedTreeSlot(~v.treeId):v.treeId;
-  stumps.delete(id);removedForest.add(id);saplings.set(id,6);drawRegrowth(id,6);
+  const id=v.treeId<0?plantedTreeSlot(~v.treeId,b.plantSpecies||'oak'):v.treeId;
+  const rec=treeRecord(id),sp=treeSpecies[rec?.species]||treeSpecies.oak,dur=sp.saplingSeasons||6;
+  stumps.delete(id);removedForest.add(id);saplings.set(id,dur);
+  if(rec){rec.state='sapling';rec.growLeft=dur;rec.ageSeasons=0}
+  drawRegrowth(id,dur);
   releaseVillager(v);return;
  }
+ const rec=treeRecord(v.treeId),sp=treeSpecies[rec?.species]||treeSpecies.oak;
  if(!removeTreeInstance(v.treeId)){releaseVillager(v);return}
- const mult=p2.yieldMult(v,b);stumps.add(v.treeId);
- dropGoods(v,b,'wood',+(4*mult).toFixed(2));return true;
+ const mult=p2.yieldMult(v,b);stumps.add(v.treeId);if(rec)rec.state='stump';
+ dropGoods(v,b,'wood',+(treeLumberYield(rec)*mult).toFixed(2));return true;
 }
 Object.assign(p2.jobs,{
  woodcutter:{stockKey:'firewood',work:woodcutterWork},
@@ -32,7 +36,7 @@ const FORESTRY_RADIUS=4.8;
 function forestOptions(b){return {cut:b.forestCut!==false,plant:b.forestPlant!==false}}
 // Empty-cell work uses a negative target ID until it creates an actual tree.
 function forestTarget(id){
- if(id>=0)return treePositions[id];
+ if(id>=0)return treeRecord(id);
  const cell=~id,t=grid[cell];
  return t&&{x:t.wx,z:t.wz,cell};
 }
