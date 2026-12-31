@@ -45,8 +45,10 @@ try:
         assert base["roads"] == 24, base
         assert base["roadReason"] == "道路上不能建造", base
 
+        page.click("#settings")
+        page.wait_for_function("document.getElementById('pagePanel').classList.contains('open') && document.getElementById('pageContent').innerText.includes('已保存世界')", timeout=5000)
         with page.expect_navigation():
-            page.click("#newWorld")
+            page.click('[data-action="world:new"]')
         ready(page)
         fresh = page.evaluate("""() => {
           const f = window.__frost;
@@ -73,8 +75,10 @@ try:
         assert reloaded["world"]["seed"] == fresh["world"]["seed"], reloaded
         assert reloaded["terrain"] == fresh["terrain"], "reload must restore the saved world's terrain"
 
+        page.click("#settings")
+        page.wait_for_function("document.getElementById('pagePanel').classList.contains('open') && document.getElementById('pageContent').innerText.includes('已保存世界')", timeout=5000)
         with page.expect_navigation():
-            page.click("#reset")
+            page.click('[data-action="world:reset"]')
         ready(page)
         reset = page.evaluate("""() => {
           const f = window.__frost;

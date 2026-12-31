@@ -53,7 +53,9 @@ try:
         assert first["world"]["seed"] == 719 and first["registry"]["activeId"] == a_id, first
         assert len(first["registry"]["worlds"]) == 1 and first["registry"]["worlds"][0]["seed"] == 719, first
 
-        page.click("#worlds")
+        toolbar = page.evaluate("() => ({old: document.querySelectorAll('#buildbar #reset,#buildbar #newWorld,#buildbar #worlds').length, settings: !!document.querySelector('#buildbar #settings')})")
+        assert toolbar == {"old": 0, "settings": True}, toolbar
+        page.click("#settings")
         page.wait_for_function("document.getElementById('pagePanel').classList.contains('open') && document.getElementById('pageContent').innerText.includes('已保存世界')", timeout=5000)
         panel = state(page)
         assert panel["panelOpen"] and f"种子 {a_seed}" in panel["panel"] and "当前世界" in panel["panel"], panel["panel"]
@@ -76,7 +78,7 @@ try:
         b_entry = next(w for w in second["registry"]["worlds"] if w["id"] == b_id)
         assert b_entry["challenge"] is True, b_entry
 
-        page.click("#worlds")
+        page.click("#settings")
         page.wait_for_function("document.getElementById('pagePanel').classList.contains('open') && document.getElementById('pageContent').innerText.includes('已保存世界 · 2 个')", timeout=5000)
         list2 = state(page)
         assert f"种子 {a_seed}" in list2["panel"] and f"种子 {second['seed']}" in list2["panel"], list2["panel"]
@@ -104,8 +106,10 @@ try:
         assert reloaded["registry"]["activeId"] == a_id, reloaded["registry"]
 
         page.evaluate("() => { const f = window.__frost; f.gameSpeed = 0; f.resources.wood = 123; }")
+        page.click("#settings")
+        page.wait_for_function("document.getElementById('pagePanel').classList.contains('open') && document.getElementById('pageContent').innerText.includes('已保存世界 · 2 个')", timeout=5000)
         with page.expect_navigation():
-            page.click("#reset")
+            page.click('[data-action="world:reset"]')
         ready(page)
         reset = state(page)
         assert reset["world"]["id"] == a_id and reset["seed"] == a_seed, reset
@@ -113,7 +117,7 @@ try:
         assert len(reset["registry"]["worlds"]) == 2 and reset["registry"]["activeId"] == a_id, reset["registry"]
         assert f"frosthold-world-{b_id}" in reset["archives"], reset["archives"]
 
-        page.click("#worlds")
+        page.click("#settings")
         page.wait_for_function("document.getElementById('pagePanel').classList.contains('open') && document.getElementById('pageContent').innerText.includes('已保存世界 · 2 个')", timeout=5000)
         page.click(f'[data-world-row="{b_id}"] [data-action="world:delete:{b_id}"]')
         page.wait_for_function(f"!document.querySelector('[data-world-row=\"{b_id}\"]') && document.getElementById('pageContent').innerText.includes('已保存世界 · 1 个')", timeout=5000)

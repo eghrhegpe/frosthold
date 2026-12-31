@@ -89,7 +89,7 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - **归档槽** `frosthold-world-<id>`：保存非活动世界的完整存档原文。切换时活动档与目标档在归档区间交换，目标档随后成为唯一活动槽；不复制或改写模拟状态。
 - **启动解析**：`WORLD_BOOT` 先读索引；普通 `?world=<id>` 先完成归档交换；`?new=1&world=<id>&seed=N`（重置）复用同 id 且不归档旧状态；`?new=1&seed=N`（新建）先归档当前活动世界再创建新 id；启动后 `consumeFreshBootQuery()` 清理 `new` 与 `world` 参数，保留 `seed`/其它开关。
 - **任务隔离**：五年挑战 `challenge` 仍随各自世界档保存；切换、重置、删除不会把任务状态串到另一个世界，旧挑战槽迁移只落到当前统一槽。
-- **UI**：工具栏新增 `#worlds`（世界管理页），显示已保存世界、当前标记、任务标记，支持新建、切换、删除未激活世界、重置当前世界；保留原有 `#newWorld` / `#reset` 工具栏按钮。
+- **UI**：底部工具栏只保留一个 `#settings`“设置”按钮，打开设置页中的“世界与存档”分区；列表显示已保存世界、当前标记、任务标记，支持新建、切换、删除未激活世界、重置当前世界。原先的 `#worlds` / `#reset` / `#newWorld` 工具栏按钮已收纳，避免继续挤占建造栏。
 
 ## 5. 五年挑战：附属于世界的任务
 
@@ -145,7 +145,7 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `src/00-scenario.js`：世界注册表 `frosthold-worlds-v1`、归档键 `frosthold-world-<id>`、`WORLD_BOOT` 的 `?world=<id>` 启动切换与新建/重置归档解析、启动参数清理。
 - `src/30-bootstrap-input.js`：`archiveActiveWorldEdge()`、`startFreshWorld()` / `newWorld()` / `resetCurrentWorld()`、`listWorlds()` / `switchWorld()` / `deleteWorld()`。
 - `src/60-persistence-loop.js`：`save()` 同步注册表元数据；活动槽仍是 `frosthold-three-save`。
-- `src/template.html`、`src/70-pages.js`：工具栏 `#worlds` 按钮、世界管理页与新建/切换/删除/重置操作。
+- `src/template.html`、`src/70-pages.js`：精简底部工具栏，仅保留 `#settings`“设置”按钮；设置页承载世界列表与新建/切换/删除/重置操作。
 - `tests/core.mjs`（新增 T63.7，并扩展 `boot` 支持共享存储与存储检查钩子）、`tests/harness.py`、`tests/world_manager.py`：核心与浏览器级多世界生命周期验收。
 
 ## 7. 验证方式与实测
@@ -183,13 +183,13 @@ for f in tests/verify_*.mjs; do node "$f" || break; done
 
 P1 多世界切片实测（2026-12-31，`exp/world-multi` 工作树，基于 `origin/main` `835a698`）：
 
-- `node build.mjs`：80 modules 同步，构建 HTML 710,512 字节。
+- `node build.mjs`：80 modules 同步，构建 HTML 710,202 字节。
 - `node tests/core.mjs`：**475/475 passed; booted 370 fresh sims**（177,063 ms，新增 T63.7 多世界归档/切换/重置/任务隔离/删除/旧槽回填）。
 - `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`，耗时约 4.8s / 49.2s / 117.7s。
 - `node tests/core.mjs --lesson30`：PASS。
 - `python3 tests/first30_browser.py`：PASS（同世界任务附加/解除、旧挑战槽只读迁移）。
-- `python3 tests/world_lifecycle.py`：PASS（默认 719 地图、新建种子/地形、刷新、重置保持种子）。
-- `python3 tests/world_manager.py`：PASS（新建归档旧世界并列出两个世界、切换恢复 A 的 777 木材且不串入 B 的挑战任务、刷新保持 A、重置复用同 id 不重复、删除未激活 B 只保留一个世界）。
+- `python3 tests/world_lifecycle.py`：PASS（从设置页新建/重置；默认 719 地图、新建种子/地形、刷新、重置保持种子）。
+- `python3 tests/world_manager.py`：PASS（校验工具栏仅剩“设置”入口；从设置页新建归档旧世界并列出两个世界、切换恢复 A 的 777 木材且不串入 B 的挑战任务、刷新保持 A、重置复用同 id 不重复、删除未激活 B 只保留一个世界）。
 - `python3 tests/starter_layout.py`、`inspect_browser.py`（首次运行两标签页共用活动槽竞态失败，复跑 PASS）、`quick_panels.py`：PASS。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates（源码/HTML 体积为既有提示项）。
 - 全部 `tests/verify_*.mjs`（10 个）：通过。

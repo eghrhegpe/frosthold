@@ -16,7 +16,7 @@ function overviewFoldHtml(key,summary,body){
 }
 const quickPage=()=>['overview','build','people','economy','land'].includes(activePage);
 const isToolPicker=()=>quickPage()&&!mobileToolDetails;
-const pageNames={lesson:'五年挑战',economy:'经济与农业',overview:'聚落总览',build:'建筑与生产',land:'土地开发',people:'居民与劳动力',worlds:'世界管理'};
+const pageNames={lesson:'五年挑战',economy:'经济与农业',overview:'聚落总览',build:'建筑与生产',land:'土地开发',people:'居民与劳动力',settings:'设置'};
 const VILLAGER_SURNAMES=['石','林','周','陈','赵','吴','郑','王','李','张','刘','杨','黄','何','高','罗'];
 const VILLAGER_GIVEN=['山','木','禾','岩','雪','松','河','田','峰','岚','樵','穗','霜','远','安','宁'];
 function villagerName(i){return VILLAGER_SURNAMES[i%VILLAGER_SURNAMES.length]+VILLAGER_GIVEN[Math.floor(i/VILLAGER_SURNAMES.length)%VILLAGER_GIVEN.length]+(i>=VILLAGER_SURNAMES.length*VILLAGER_GIVEN.length?i+1:'')}
@@ -83,7 +83,7 @@ function markNav(page){
  });
 }
 
-function worldsPageHtml(){
+function settingsPageHtml(){
  const {activeId,worlds}=listWorlds();
  const rows=worlds.map(w=>{
   const active=w.id===activeId;
@@ -117,7 +117,7 @@ function renderPage(){
   return;
  }
  const cap=5+buildings.filter(b=>b.type==='house'&&b.progress===1).length*3;
- if(activePage==='worlds'){content.innerHTML=worldsPageHtml()}else if(lesson&&activePage==='lesson'){renderLesson(content)}else if(activePage==='economy'){content.innerHTML=economyPage()}else if(activePage==='overview'){
+ if(activePage==='settings'){content.innerHTML=settingsPageHtml()}else if(lesson&&activePage==='lesson'){renderLesson(content)}else if(activePage==='economy'){content.innerHTML=economyPage()}else if(activePage==='overview'){
   const completed=buildings.filter(b=>b.progress>=1).length,constructing=buildings.filter(b=>b.progress<1).length;
   const lowFood=resources.food<20?`<div class="overview-alert overview-alert-food">⚠ 存粮告急：当前存粮 ${Math.floor(resources.food)}（低于 20），居民将停止增长，请暂停扩建或增建农田。</div>`:'';
   const lowFirewood=seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8?`<div class="overview-alert overview-alert-firewood">⚠ 木柴耗尽：冬季居民取暖受影响，请建造劈柴场或保留木材。</div>`:'';
@@ -180,7 +180,7 @@ document.querySelectorAll('[data-hud-page]').forEach(b=>b.addEventListener('clic
 }));
 function resetPageScroll(){pagePanel.scrollTop=0;$('pageContent').scrollTop=0;}
 $('pageClose').addEventListener('click',closePage);
-$('worlds').onclick=()=>{if(pagePanel.classList.contains('open')&&activePage==='worlds'){closePage();return}openManagementPage('worlds')};
+$('settings').onclick=()=>{if(pagePanel.classList.contains('open')&&activePage==='settings'){closePage();return}openManagementPage('settings')};
 $('inspectManage').onclick=()=>{
  if(!selected)return;
  managedBuilding=selected;
