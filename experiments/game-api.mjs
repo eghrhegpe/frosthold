@@ -33,6 +33,8 @@ globalThis.__sim = {
   get saveSlot(){return saveSlot},
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld,
   totalGrain, totalFlour, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot,
+  get rotation(){return rotation}, set rotation(v){rotation=v},
+  plotRectangle, plantRectangle,
 };`;
 
 export function bootGame(seed = 11) {

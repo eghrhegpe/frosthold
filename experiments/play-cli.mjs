@@ -40,7 +40,9 @@ function usage(exitCode = 1) {
   stopat <id> <value|auto>         设置库存停产线；auto 恢复自动
   crop <id> <crop>                 设置农田品种（barley/beans）
   fallow <id> <on|off>             暂停/恢复播种
+  fieldauto <id>                   农田岗位恢复按面积自动分配
   forest <id> <cut|plant> <on|off> 开关护林小屋采伐/种植
+  species <id> <oak|pine>          设置护林小屋补种树种
   work <posts|haul|crops|move> <on|off> 切换作业开关
   step <秒> / advance <秒>         推进模拟时间（0.05s 的整数倍，单次最多 3600 秒）
 
@@ -216,10 +218,19 @@ if (cmd === 'fork') {
   const id = parseNumber(cmdArgs[0], 'buildingId'), fallow = parseOnOff(cmdArgs[1]);
   const r = commitAction(api, state, { type: 'setFallow', buildingId: id, fallow }, `fallow ${id} ${fallow}`);
   console.log(JSON.stringify({ ok: r.ok, ...r }, null, 2)); if (!r.ok) process.exitCode = 2;
+} else if (cmd === 'fieldauto') {
+  const id = parseNumber(cmdArgs[0], 'buildingId');
+  const r = commitAction(api, state, { type: 'setFieldAuto', buildingId: id }, `fieldauto ${id}`);
+  console.log(JSON.stringify({ ok: r.ok, ...r }, null, 2)); if (!r.ok) process.exitCode = 2;
 } else if (cmd === 'forest') {
   const id = parseNumber(cmdArgs[0], 'buildingId'), key = cmdArgs[1], enabled = parseOnOff(cmdArgs[2]);
   if (key !== 'cut' && key !== 'plant') throw new Error('forest key 需要 cut|plant');
   const r = commitAction(api, state, { type: 'setForestOption', buildingId: id, key, enabled }, `forest ${id} ${key} ${enabled}`);
+  console.log(JSON.stringify({ ok: r.ok, ...r }, null, 2)); if (!r.ok) process.exitCode = 2;
+} else if (cmd === 'species') {
+  const id = parseNumber(cmdArgs[0], 'buildingId'), species = cmdArgs[1];
+  if (species !== 'oak' && species !== 'pine') throw new Error('species 需要 oak|pine');
+  const r = commitAction(api, state, { type: 'setForestSpecies', buildingId: id, species }, `species ${id} ${species}`);
   console.log(JSON.stringify({ ok: r.ok, ...r }, null, 2)); if (!r.ok) process.exitCode = 2;
 } else if (cmd === 'work') {
   const key = cmdArgs[0], enabled = parseOnOff(cmdArgs[1]);
