@@ -3,6 +3,8 @@
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
+//   node tests/core.mjs --parallel-core [--profile-core]   (opt-in one T6.4 background worker)
+//   node tests/core.mjs --serial-core [--profile-core]     (original full suite, no worker)
 //   node tests/core.mjs --fields | --scale [--batch | --reach | --compare] [--tail --verbose] [--handoff | --longest]
 //   node tests/core.mjs --longrun [--years=1,5,10] [--seed=12345] [--only=1,5,10]
 //   node tests/core.mjs --economy [--growth-only]
@@ -27,10 +29,13 @@ import { UI_COPY_CONTRACT as UI_COPY } from './ui-copy-contract.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { inputIdentity, selectParallel, runRows, sealReceipt, validateReceipt, startT64, sha256, seeds as challengeSeeds } from './t64-worker.mjs';
 import { fileURLToPath } from 'node:url';
 import { listSourceModules, readSourceModule } from '../tools/src-modules.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const suiteStart = performance.now();
+const corePath = fileURLToPath(import.meta.url);
+const here = path.dirname(corePath);
 const root = path.resolve(here, '..');
 const args = process.argv.slice(2);
 const updateGolden = args.includes('--update-golden');
@@ -41,7 +46,8 @@ if (!fs.existsSync(htmlPath)) {
   console.error(`找不到 ${path.relative(root, htmlPath)} —— 构建产物不入库，请先运行 \`node build.mjs\` 再跑核心回归。`);
   process.exit(2);
 }
-const html = fs.readFileSync(htmlPath, 'utf8');
+const htmlBytes = fs.readFileSync(htmlPath);
+const html = htmlBytes.toString('utf8');
 const scriptMatch = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (!scriptMatch) { console.error('module script not found in', htmlPath); process.exit(2); }
 const gameSrc = scriptMatch[1].replace(/^\s*import .*$/gm, '');
@@ -171,6 +177,7 @@ rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRec
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
 };`;
 
+let actualBoots = 0;
 function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
   const bootSearch=bootOpts.search!==undefined?bootOpts.search:(tutorial?'?first30':'');
   const math = randomSeed == null ? Math : Object.create(Math);
@@ -273,8 +280,58 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
    return drop(v,b,k,n,...rest);
   };`:'') + (audit?auditHook:''), { filename: 'frosthold-module.js' }).runInContext(sandbox);
   if (!sandbox.__sim) throw new Error('module did not expose __sim');
+  actualBoots++;
   return sandbox.__sim;
 }
+
+// The internal worker exits before any CLI scenario dispatch or top-level smoke tests.
+const goldenPath = path.join(here, 'golden.json');
+const challengePath = path.join(here, 'challenge_golden.json');
+const identity = () => inputIdentity({ htmlPath, htmlBytes, goldenPath: challengePath, primaryGoldenPath: goldenPath,
+  corePath, campaignPath: path.join(root, 'experiments/first-30.mjs') });
+const workerArg = args.find(a => a.startsWith('--internal-t64-worker='));
+if (workerArg) {
+  const token = workerArg.slice('--internal-t64-worker='.length);
+  if (!process.send || !/^[a-f0-9]{32}$/.test(token) ||
+      args.filter(a => a.startsWith('--')).length !== 1 || args.length !== 2) {
+    throw new Error('T6.4 worker requires the internal IPC-only entry point');
+  }
+  const workerIdentity = identity(); // requires an existing golden, read-only
+  const parentPid = process.ppid;
+  let finished = false;
+  process.once('disconnect', () => { if (!finished) process.exit(1); });
+  const alive = () => {
+    if (!process.connected || process.ppid !== parentPid) throw new Error('T6.4 worker parent gone');
+  };
+  const start = performance.now();
+  const records = runRows(boot, runCampaign, alive);
+  alive();
+  const receipt = sealReceipt(token, workerIdentity, records, {
+    wallMs: performance.now() - start,
+    resourceUsage: process.resourceUsage(),
+    actualBoots,
+  });
+  // Wait for IPC transfer before exit; the parent also waits for clean close.
+  await new Promise((resolve, reject) => process.send(receipt, error => error ? reject(error) : resolve()));
+  finished = true;
+  process.disconnect();
+  process.exit(0);
+}
+const parallelPlan = selectParallel(args, goldenPath, challengePath);
+const t64Job = parallelPlan.enabled ? startT64(corePath, identity()) : null;
+if (args.includes('--parallel-core') && !parallelPlan.enabled) {
+  console.log('T6.4 parallel disabled: '+parallelPlan.reason);
+}
+let challengeMetrics = null;
+if (args.includes('--profile-core')) process.on('exit', () => {
+  console.log('CORE PROFILE '+JSON.stringify({
+    mode: t64Job ? 'parallel' : 'serial',
+    parentBoots: actualBoots,
+    suiteMs: performance.now() - suiteStart,
+    parentResourceUsage: process.resourceUsage(),
+    challengeMetrics,
+  }));
+});
 
 // Replay a staffing change while the second lumberjack is still walking.
 // Run against a previous build with node tests/core.mjs old.html --interrupts.
@@ -808,7 +865,6 @@ if(args.includes('--fields'))process.exit(results.some(r=>!r.ok)?1:0);
 postChecks(seed=>{simCount++;return boot(seed)},firstSpot,check);
 if(args.includes('--claims'))process.exit(results.some(r=>!r.ok)?1:0);
 if(args.includes('--posts')){replay(boot,firstSpot);process.exit(results.some(r=>!r.ok)?1:0)}
-const t0 = performance.now();
 const sim0 = boot(); simCount++;
 {
  const items=sim0.quickItems('land');
@@ -1846,6 +1902,7 @@ function scriptedRun() {
   const run = scriptedRun();
   check('T6.1 scripted 3-year run keeps every invariant', run.invariantsClean && run.seen.settlements > 0, run.seen);
   const goldenPath = path.join(here, 'golden.json');
+  if (t64Job && (updateGolden || !fs.existsSync(goldenPath))) throw new Error('parallel golden write forbidden');
   if (updateGolden || !fs.existsSync(goldenPath)) {
     fs.writeFileSync(goldenPath, JSON.stringify(run.golden, null, 1));
     check('T6.2 golden snapshot written (baseline created)', true, run.golden);
@@ -1866,11 +1923,31 @@ function scriptedRun() {
 {
   // T6.4 五年挑战基线：三个固定种子跑完整 5 年（36000 tick），与 challenge_golden.json 精确比对。
   // 精确基线用于挑战平衡/胜负回归，不是设计参数来源；仅显式 --update-challenge-golden 时更新。
-  const cgPath = path.join(here, 'challenge_golden.json');
-  const seeds = [11, 3, 19];
-  const actual = {};
-  for (const seed of seeds) actual[String(seed)] = runCampaign(boot, seed, 'base', false, null, null, true);
+  const cgPath = challengePath;
+  const seeds = challengeSeeds;
+  let records;
+  if (t64Job) {
+    const terminal = await t64Job.done;
+    if (!terminal.ok) throw new Error(terminal.error);
+    // Re-read baseline bytes before accepting to reject any concurrent edit.
+    // The parent still performs its original full golden comparison below.
+    if (JSON.stringify(identity()) !== JSON.stringify(t64Job.identity)) {
+      throw new Error('T6.4 parent inputs changed during parallel run');
+    }
+    records = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
+    challengeMetrics = { mode: 'parallel', ...terminal.receipt.payload.metrics,
+      records: records.map(({seed,ticks,boots,wallMs})=>({seed,ticks,boots,wallMs})),
+      receiptSha256: terminal.receipt.sha256 };
+  } else {
+    const start = performance.now();
+    records = runRows(boot, runCampaign);
+    challengeMetrics = { mode: 'serial', wallMs: performance.now() - start,
+      records: records.map(({seed,ticks,boots,wallMs})=>({seed,ticks,boots,wallMs})) };
+  }
+  const actual = Object.fromEntries(records.map(r => [String(r.seed), r.row]));
+  challengeMetrics.rowsSha256 = sha256(JSON.stringify(actual));
   const updateChallengeGolden = args.includes('--update-challenge-golden');
+  if (t64Job && (updateChallengeGolden || !fs.existsSync(cgPath))) throw new Error('parallel golden write forbidden');
   if (updateChallengeGolden || !fs.existsSync(cgPath)) {
     fs.writeFileSync(cgPath, JSON.stringify({ seeds: actual }, null, 1));
     check('T6.4 五年挑战基线已写入 challenge_golden.json', true, { seeds });
@@ -6552,7 +6629,7 @@ simCount+=8;
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------
-const ms = performance.now() - t0;
+const ms = performance.now() - suiteStart;
 const fails = results.filter(r => !r.ok);
-console.log(`\nCORE SUMMARY: ${results.length - fails.length}/${results.length} passed; booted ${simCount} fresh sims; ${ms.toFixed(0)} ms total`);
+console.log(`\nCORE SUMMARY: ${results.length - fails.length}/${results.length} passed; booted ${actualBoots + (challengeMetrics?.mode === 'parallel' ? challengeMetrics.actualBoots : 0)} fresh sims; ${ms.toFixed(0)} ms total`);
 process.exit(fails.length ? 1 : 0);

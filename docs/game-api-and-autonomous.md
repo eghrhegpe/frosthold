@@ -1,0 +1,127 @@
+# 统一 Game API 与 5→11 人自主经营实验
+
+2026-12-31 · 基线 `7a2f540`（已并入本轮改动） · 不改生产经济规则 · 真实模拟模块无头运行
+
+## 问题
+
+上一轮的 `experiments/play-cli.mjs` 只是建造/步进/查看库存的命令行包装，AI 无法知道“现在能做什么、为什么不能做、未来会不会断粮”，而且脚本各自拼装模块、各自寻找入口，容易出现三个入口三套规则。
+
+本轮把游戏能力收敛为一套 **Game API**，让浏览器、CLI 和自主经营代理调用同一批核心命令，并固定三个真实世界种子做 5→11 人自主经营实验。
+
+## 统一接口（`src/61-game-api.js`）
+
+`node build.mjs` 会把它拼进 `frosthold-threejs.html`，并挂到 `globalThis.GameAPI`。浏览器与 CLI 共用同一个游戏世界、同一套 `placeBuilding` / `adjustStaff` / `changeRoleCap` / `stepWorld` 等核心函数；`GameAPI` 不提供改库存、跳过成本、跳过建造阶段解锁的特权。
+
+| 能力 | 调用 | 说明 |
+|---|---|---|
+| 观察 | `GameAPI.observe()` | 三层信息：①现状（人口、资源、建筑、仓容、劳动力、事件）；②需求/能力（年口粮需求、食物覆盖秒数、最近生产窗口折算的年入库）；③未来风险（口粮展望 `needs.foodOutlook`、木柴覆盖与缺口、工具磨损与覆盖、仓容利用率、成长阻断、建造阶段） |
+| 合法行动 | `GameAPI.legalActions({sites, siteLimit})` | 全部可建造建筑（含成本、阶段锁定原因、缺料、合法选址数量与 1–12 个合法点、床位/岗位/新增年口粮需求）；已有建筑的启停、优先级、拆除、岗位、库存停产线、农田作物/休耕/自动、护林选项；全局职业上限与工作开关 `posts/haul/crops/move` |
+| 执行 | `GameAPI.execute(action)` 或 `GameAPI.advance(seconds)` | `build` 走 `placeBuilding`（先校验阶段锁定、选址合法、材料充足）；`demolish` 走 `demolishSelected` 并保留议事厅/在住民居/有库存粮仓守卫；`setActive/setPriority/setStaff/setRoleCap/setStopAt/setFieldCrop/setFallow/setFieldAuto/setForestOption/setForestSpecies/setWorkOption` 走对应真实玩家入口；`advance` 固定 0.05 秒步进 `stepWorld` |
+| 解释 | `GameAPI.explain()` / `explain({building:'granary'})` / `explain({buildingId:12})` | 无参数返回当前问题清单（口粮/木柴/工具/仓容/生产/建筑阻塞/成长）；按建筑类型返回解锁、成本、缺料、合法选址、效果；按建筑 ID 返回当前阻塞。`annualFoodDemandDelta` 明确标注为静态新增需求，**不是**扩建后的净余量预测 |
+| 选址 | `GameAPI.sites(type, limit)` / `siteCount(type)` | 按距中央堆场距离排序；农田优先邻接已有耕地，方便连片 |
+
+动作失败统一返回 `{ok:false, error, code}`，不会悄悄改状态。
+
+### 与浏览器入口的关系
+
+浏览器 UI 的按钮目前仍直接调用底层命令（如 `placeBuilding`、`adjustStaff`），`GameAPI.execute` 调用的是同一批底层函数并额外做阶段/守卫校验。因此现在三端规则一致，但浏览器控件还没全部改成 `GameAPI.execute` 的薄封装；这是下一步收口点。
+
+## CLI（`experiments/play-cli.mjs` v2）
+
+底层加载器 `experiments/game-api.mjs` 用 `?new=1&seed=N` 启动真实世界，保证不同种子确实是不同地图。CLI 每条命令读写状态文件，状态文件保存 `{seed, worldSeed, actions, history, snapshot}`，通过动作账本从种子确定性重放；已验证 `advance 720` 与 `360+360` 的 `observe()` 完全一致。
+
+```bash
+node build.mjs
+node experiments/play-cli.mjs --file /tmp/play.json init --seed=11
+node experiments/play-cli.mjs --file /tmp/play.json observe
+node experiments/play-cli.mjs --file /tmp/play.json legal --sites
+node experiments/play-cli.mjs --file /tmp/play.json explain
+node experiments/play-cli.mjs --file /tmp/play.json explain build granary
+node experiments/play-cli.mjs --file /tmp/play.json build gather
+node experiments/play-cli.mjs --file /tmp/play.json build woodcutter
+node experiments/play-cli.mjs --file /tmp/play.json advance 720
+node experiments/play-cli.mjs --file /tmp/play.json explain building 12
+node experiments/play-cli.mjs --file /tmp/play.json staff 12 0
+node experiments/play-cli.mjs --file /tmp/play.json rolecap gather 2
+node experiments/play-cli.mjs --file /tmp/play.json history
+node experiments/play-cli.mjs --file /tmp/play.json fork /tmp/play-b.json
+```
+
+支持的命令：`init / status / observe / legal / explain [build <type>|building <id>] / build / demolish / pause / resume / toggle / priority / staff / rolecap / stopat / crop / fallow / forest / work / step / advance / spots / fork / history / reset`。错误命令返回非零退出码且不写入动作账本。
+
+已知边界：`fork` 只是复制动作账本，不是瞬态运行分支；以后做 Beam Search/MCTS 需要更快的可验证分支快照，否则每个分支都要从头重放。`legalActions` 每次只给每类建筑最多 12 个示例选址，不是全部地图坐标。尚未包装所有建筑相关操作（例如部分实验功能/学校默认关闭）。
+
+## 5→11 人自主经营实验（`experiments/autonomous-5-11.mjs`）
+
+固定真实世界种子 `11 / 23 / 37`，从五人开局运行 5 年（1800 秒），只通过 `GameAPI.observe / legalActions / execute / advance` 行动，不设预设建造顺序。每 15 秒做一次“观察→决策”；等待或拒绝扩建时记录原因。
+
+对比路线：
+
+- `人工路线`：0 秒采集+劈柴，90 秒后尽早建第一栋民居，180 秒后尽早建第二栋（木材不足时自动等待）。
+- `规则-少田9 / 规则-适田12 / 规则-多田15`：同一启发式规则只改田地预算（9/12/15 块）。规则按局势决策：先补无采集/劈柴来源 → 口粮展望安全、木柴不紧且人口近上限才扩房 → 仓容≥85% 且可付时扩仓 → 口粮覆盖低或人口≥8 且有空闲劳动力时扩田（不超过预算）→ 工具低于岗位时补工具链。
+- `规则-先房后恢复`：0 秒强制先建民居（故意跳过口粮与木柴来源），之后交回“多田15”规则自动恢复。
+
+复现：
+
+```bash
+node build.mjs
+node tests/game-api.mjs
+node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/auto-full.json
+```
+
+### 结果
+
+| 种子 | 路线 | 最终人口 | 粮（年末） | 木 | 柴 | 工具 | 仓容 | 最低粮 | 最低健康 | 最终健康 | 田地 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 11 | 人工路线 | 11/11 | 257.9 | 249 | 11.1 | 12 | 96% | 80.6 | 85.0 | 100 | 9 |
+| 23 | 人工路线 | 11/11 | 259.7 | 367 | 14.0 | 11 | 96% | 80.5 | 85.0 | 100 | 9 |
+| 37 | 人工路线 | 11/11 | 71.5 | 319 | 12.6 | 14 | 26% | 34.4 | 85.0 | 98 | 9 |
+| 11 | 规则-少田9 | 11/11 | 258.0 | 253 | 11.1 | 12 | 96% | 77.6 | 85.0 | 100 | 9 |
+| 23 | 规则-少田9 | 11/11 | 257.4 | 367 | 12.8 | 11 | 95% | 80.6 | 85.0 | 100 | 9 |
+| 37 | 规则-少田9 | 11/11 | 76.1 | 319 | 12.6 | 14 | 28% | 35.9 | 85.0 | 100 | 9 |
+| 11 | 规则-适田12 | 11/11 | 254.6 | 253 | 11.1 | 12 | 94% | 75.5 | 85.0 | 100 | 12 |
+| 23 | 规则-适田12 | 11/11 | 258.8 | 363 | 12.8 | 11 | 96% | 80.5 | 85.0 | 100 | 12 |
+| 37 | 规则-适田12 | 11/11 | 149.4 | 323 | 12.6 | 13 | 55% | 34.3 | 85.0 | 89 | 12 |
+| 11 | 规则-多田15 | 11/11 | 257.9 | 253 | 11.1 | 12 | 96% | 77.6 | 85.0 | 100 | 15 |
+| 23 | 规则-多田15 | 11/11 | 258.8 | 367 | 12.8 | 11 | 96% | 78.3 | 85.0 | 100 | 15 |
+| 37 | 规则-多田15 | 11/11 | 221.1 | 327 | 12.6 | 13 | 82% | 34.0 | 85.0 | 100 | 15 |
+| 11 | 规则-先房后恢复 | 11/11 | 251.0 | 261 | 11.1 | 13 | 93% | 42.5 | 85.0 | 100 | 15 |
+| 23 | 规则-先房后恢复 | 11/11 | 124.7 | 377 | 11.8 | 14 | 46% | 8.9 | **62.2** | 85 | 15 |
+| 37 | 规则-先房后恢复 | 11/11 | 251.6 | 331 | 10.4 | 12 | 93% | 27.8 | 85.0 | 100 | 15 |
+
+15 组最终均达到 11/11 人，事件计数中均未出现 `food_empty`、`firewood_empty_winter`、`villager_left`。各世界共有的背景事件为 `raid_breach:9`、`villager_grew:6`、`winter_start:5`、`frost_warning:4~5`、`merchant_offer:4`。
+
+### 读出来的结论
+
+1. **自主规则在三个真实世界种子都能找到可行路线**：规则策略只用公开观察和合法动作，三种田地预算下均在 5 年内达到 11 人并维持健康 89–100、无断粮断柴。不同种子差别明显：种子 37 土地/食物更紧，人工路线 9 块田年末只剩粮 71.5、仓容 26%；同一种子把规则田地预算从 9 提到 12、15，年末粮为 76.1 → 149.4 → 221.1，仓容 28% → 55% → 82%。种子 11/23 则无论 9/12/15 块田，年末粮都在 255–259、仓容 94–96%，因为口粮上限先卡住库存——这直接复现了上一轮“扩田后撞仓容”的结论，也说明**不是田越多越好，盲目加田在丰粮世界会被仓容吃掉**。
+2. **规则代理能识别扩张风险并等待**：种子 11 的“多田15”日志中，315 秒因“木柴 7.7 低于冬季目标 8.6”暂缓扩房；630 秒和 750 秒仓容到 93%/95% 想扩仓，但“可用木材还差 8 / 13”而等待。这些解释来自 `observe/legalActions/explain` 的公开信息，不是硬编码时刻。
+3. **扩张风险可被观察并在失误后恢复，但会留下代价**：`规则-先房后恢复` 在 0 秒先建民居后，三个种子仍都在 5 年内回到 11/11 人；种子 23 一度把粮打到 8.9、健康最低 62.2（触发一次 `food_low`），最终健康 85、粮 124.7，明显差于正常规则的健康 100、粮 258.8。种子 11/37 也留下更低粮食或仓容差异。说明错误扩张不是“必死”，但会被真实模拟记录为健康/库存代价。
+4. **5→11 人阶段的约束不是单一产能**：人工路线和规则路线最终工具均在 11–14、仓容成为丰粮世界的紧约束；在这个规模下工具磨损尚未造成断链，木柴在冬季前会短暂压过扩房决策。50 人规模是否放大为工具/物流/仓储死锁，需要下一阶段 20/35/50 人十年验收继续验证。
+
+### 尚未完成的部分
+
+- 本轮搜索层只做到**规则策略 + 三种参数扫描 + 失误恢复**，尚未实现 Beam Search / 蒙特卡洛树搜索；原因是当前 `fork` 还需从头重放动作账本，做树搜索成本高。先把统一 API、观察/行动/解释契约和规则基线跑通。
+- 未做强化学习，符合“先可解释策略搜索”的约定。
+- 世界种子修复：旧 `experiments/village-depth.mjs` 和 `experiments/five-village-experience.mjs` 的 loader 仍使用 `location.search=''`，`seed` 参数没有注入 `?new=1&seed=`（旧实验的 11/23 实际是默认 719 世界的两次重复运行）；新 `experiments/game-api.mjs` 已修正，旧脚本暂未改。
+
+## 验证状态
+
+| 项目 | 结果 |
+|---|---|
+| `node build.mjs` | 通过，产物含 `src/61-game-api.js` |
+| `node tests/game-api.mjs` | **7/7 passed**（观察三层、阶段锁定/选址、执行同规则、确定性步进、管理动作、解释区分静态需求、CLI 重放一致） |
+| `node tests/core.mjs` | **477/477 passed**（含主线新增多世界/存档可靠性用例） |
+| `node tests/economy-conservation.mjs` | **12/12 passed** |
+| `node tests/persistence-robustness.mjs` | **14/14 passed** |
+| `python3 tests/audit.py frosthold-threejs.html s1` | **6/6 passed** |
+| `node tests/budget.mjs` | **3/3 hard gates passed**，2 条体积提醒 |
+| `python3 tests/check_align.py frosthold-threejs.html` | **31 ok, 0 bad** |
+| `node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json` | 15 组全部完成，无异常退出 |
+
+## 未解决风险
+
+- 浏览器 UI 尚未全部改走 `GameAPI.execute`，目前只是共用底层核心函数；若后续有人绕过底层函数另写按钮逻辑，仍可能分叉。
+- 动作账本重放不是快速的瞬态分支快照；做 Beam/MCTS 前需要解决分支复制成本。
+- 规则策略的“仓容≥85% 扩仓”在种子 11/23 没成功扩仓，原因是当时木材不够；这符合真实资源约束，但也说明规则没有提前为粮仓留木材（观察到最终仓容 96% 才停在 20 木门槛附近，是下一轮可改进的策略点，不是经济规则问题）。
+- 时间/随机事件验收只覆盖 5 年；50 人、10 年、多季节/多霜冻序列尚未跑。
+- 旧实验 loader 的世界种子问题已记录但未回修；引用旧 `docs/village-depth.md` 结果时需要注意“种子 11/23”并非两个不同世界。

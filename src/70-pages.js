@@ -94,7 +94,7 @@ function goalBlockersHtml(){
 }
 function markNav(page){
  document.querySelectorAll('#navPages button').forEach(b=>{
-  const active=b.id==='mobileMap'?page==='map':b.dataset.page===page;
+  const active=page!=='map'&&b.dataset.page===page;
   b.classList.toggle('active',active);
   b.setAttribute('aria-pressed',String(active));
  });
@@ -161,10 +161,11 @@ function renderPage(){
 }
 const pagePanel=$('pagePanel');
 function closePage(){$('quickInfo')?.hidePopover?.();managedBuilding=null;pagePanel.classList.remove('open');markNav('map');}
-$('mobileMap').onclick=()=>{
+// 地图是默认背景：面板打开时收起面板，否则退出放置/检查并回到地图交互。
+function returnToMap(){
  if(!pagePanel.classList.contains('open'))setMode('select');
  closePage();
-};
+}
 $('mobileSpeed').onclick=()=>{$('speed').click();$('mobileSpeed').textContent=$('speed').textContent;};
 function openManagementPage(page,item){
  closeInspect();
@@ -186,7 +187,7 @@ document.querySelectorAll('[data-hud-page]').forEach(b=>b.addEventListener('clic
  openManagementPage(b.dataset.hudPage,b.dataset.hudItem);
 }));
 function resetPageScroll(){pagePanel.scrollTop=0;$('pageContent').scrollTop=0;}
-$('pageClose').addEventListener('click',closePage);
+$('pageClose').addEventListener('click',returnToMap);
 $('inspectManage').onclick=()=>{
  if(!selected)return;
  managedBuilding=selected;

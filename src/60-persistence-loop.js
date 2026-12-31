@@ -71,7 +71,7 @@ function restoreForestOptions(b){
 function collectSaveData(){
  if(typeof p2.familySerialize==='function')p2.familySerialize();
  if(typeof p2.peopleSync==='function')p2.peopleSync();
- return {world:{id:WORLD.id,name:WORLD.name||null,seed:WORLD.seed,width:WORLD.width,height:WORLD.height},rngState:seed>>>0,cropBatchSeq,buildStage:buildSeqState().index,roleCaps,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millSite:mill?[mill.x,mill.z]:undefined,destSite:dest?[dest.x,dest.z]:undefined,destType:dest?dest.type:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime}))};
+ return {world:{id:WORLD.id,name:WORLD.name||null,seed:WORLD.seed,width:WORLD.width,height:WORLD.height},rngState:seed>>>0,buildingIdSeq,cropBatchSeq,buildStage:buildSeqState().index,roleCaps,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millId:mill?mill.id:undefined,destId:dest?dest.id:undefined,destType:dest?dest.type:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime}))};
 }
 function save(){
  if(resettingSave||persistenceLoading||persistenceLoadBlocked||persistenceWriteBlocked)return false;
@@ -84,7 +84,7 @@ function save(){
  }catch(e){reportPersistenceWriteError(e);return false;}
 }
 function loadOnce(rawOverride=null){
- let d=null,normalizedBuildings=null,restoredCropBatchSeq=0,normalizedTrees=null,restoredTreeSeq=0,normalizedHerds=null,restoredHerdSeq=0,restoredWildlifeLedger=null,savedWildlifeFlag=null;
+ let d=null,normalizedBuildings=null,restoredBuildingIdSeq=0,restoredCropBatchSeq=0,normalizedTrees=null,restoredTreeSeq=0,normalizedHerds=null,restoredHerdSeq=0,restoredWildlifeLedger=null,savedWildlifeFlag=null;
  // 阶段 1（只解析/迁移/预验证，不写任何游戏状态）：失败直接拒绝整次加载。
  try{
   let rawSave=rawOverride!=null?rawOverride:localStorage.getItem(saveSlot);
@@ -107,6 +107,7 @@ function loadOnce(rawOverride=null){
    }
    normalizedBuildings=ensureUniqueBuildingIds((d.buildings||[]).flatMap(migrateField).map(normalizeSavedBuilding));
    if(!buildingIdsUnique(normalizedBuildings))throw new Error('建筑 ID 归一化失败');
+   restoredBuildingIdSeq=Math.max(Number.isFinite(d.buildingIdSeq)?d.buildingIdSeq:0,...normalizedBuildings.map(b=>Number.isFinite(b.id)?b.id:0));
    const maxCropBatch=ensureUniqueCropBatchIds(normalizedBuildings);
    if(!cropBatchIdsUnique(normalizedBuildings))throw new Error('作物批次 ID 归一化失败');
    restoredCropBatchSeq=Math.max(Number.isFinite(d.cropBatchSeq)?d.cropBatchSeq:0,maxCropBatch);
@@ -165,7 +166,7 @@ function loadOnce(rawOverride=null){
   }
   if(Number.isInteger(d.rngState))seed=d.rngState>>>0;
   if(savedWildlifeFlag===true&&!(SCENARIO.features&&SCENARIO.features.wildlife))SCENARIO.features.wildlife=true;
-  buildSeqSeenStage=-1;cropBatchSeq=Math.max(cropBatchSeq,restoredCropBatchSeq);
+  buildSeqSeenStage=-1;buildingIdSeq=restoredBuildingIdSeq;cropBatchSeq=Math.max(cropBatchSeq,restoredCropBatchSeq);
   buildSeqPeak=Number.isInteger(d?.buildStage)&&BUILD_STAGES[d.buildStage]?d.buildStage:0;
   if(d.buildStage==null){
    // Older settlements may have demolished prerequisites.
@@ -197,19 +198,27 @@ function loadOnce(rawOverride=null){
  (d.clearedRock||[]).forEach(i=>{let t=grid[i];if(t&&t.type==='rock')removeBoulder(t)});(d.excavations||[]).forEach(q=>{let t=grid[q.key];if(t&&t.type==='rock'){let job={key:q.key,t,progress:q.progress||0,workTime:q.workTime||0,worker:null,stone:5};excavations.push(job);setBoulderProgress(t,job.progress)}});seasonIndex=d.seasonIndex||0;year=d.year||1;seasonTime=d.seasonTime||0;gameTime=d.gameTime||0;grid.forEach(t=>{t.build=null});buildings.forEach(b=>world.remove(b.mesh));buildings=[];for(const b of normalizedBuildings){let cells=footprintCells(b.type,b.x,b.z,b.rot),cellIds=new Set(cells.filter(Boolean).map(t=>t.z*GRID_W+t.x));let currentObstacles=(b.obstacles||[]).map(o=>o.kind==='tree'?({kind:'tree',id:o.id,progress:o.progress||0}):({kind:'rock',id:o.id,t:grid[o.id],progress:o.progress||0})).filter(o=>o.kind==='tree'?!removedForest.has(o.id):o.t&&o.t.type==='rock');currentObstacles.forEach(o=>{if(o.kind==='tree')setTreeClearProgress(o.id,o.progress);else setBoulderProgress(o.t,o.progress)});let obj={inputs:b.inputs&&typeof b.inputs==='object'?{...b.inputs}:{},active:b.active!==false,priority:b.priority||1,staffLimit:b.staffLimit??buildingDefs[b.type].jobs??0,materialsRequired:b.materialsRequired??(b.progress>=1?0:(buildingDefs[b.type].cost.wood||0)),materialsDelivered:b.materialsDelivered??(b.progress>=1?0:0),...b,...restoreForestOptions(b),staffLimit:b.type==="hall"?1:b.staffLimit??buildingDefs[b.type].jobs??0,obstacles:currentObstacles,obstacleIndex:0,stage:b.stage||'clearing',id:Number.isFinite(b.id)?b.id:Math.random(),mesh:makeBuilding(b.type,b.x,b.z,b.rot,b.progress,b.variant),site:b.progress<1?makeConstructionSite(b.type,b.x,b.z,b.rot):null,workers:[],deliveryWorkers:[],materialsInTransit:0};delete obj.forestMode;world.add(obj.mesh);if(obj.site)world.add(obj.site);buildings.push(obj);if(isField(obj))syncBeds(obj);cells.forEach(t=>{if(t)t.build=obj});if(obj.progress<1)updateBuildingConstructionVisual(obj)}
  for(const lot of groundLots){
   if(!Number.isFinite(lot.id))lot.id=groundLotId();else groundLotSeq=Math.max(groundLotSeq,lot.id);
-  if(lot.destSite){
+  const wantKey=lot.destKey||lot.kind;
+  if(lot.destId!==undefined){
+   // 新档以建筑稳定 ID 作为运输目标身份；同坐标重建的新建筑不会继承旧目标。
+   const dest=buildings.find(b=>b.id===lot.destId&&b.progress===1&&(!lot.destType||b.type===lot.destType)&&(!lot.destKey||lot.destKey===lot.kind)&&buildingAcceptsInput(b,wantKey));
+   if(dest)lot.dest=dest;else{delete lot.dest;delete lot.destKey}
+   delete lot.destId;delete lot.destType;delete lot.destSite;
+  }else if(lot.destSite){
+   // 旧档兼容：没有 destId 时才按坐标 + 类型 + 接收槽位兜底重绑。
    const [x,z]=lot.destSite;
-   const wantKey=lot.destKey||lot.kind;
-   // 新档保存 destType；旧档没有 destType 时按“该建筑是否有对应输入槽位”兜底校验。
-   // destKey 与 kind 不一致，或同坐标建筑类型/接收能力不匹配时，不绑定目标，批次退化为普通地面批次重新认领。
    const dest=buildings.find(b=>b.x===x&&b.z===z&&b.progress===1&&(!lot.destType||b.type===lot.destType)&&(!lot.destKey||lot.destKey===lot.kind)&&buildingAcceptsInput(b,wantKey));
    if(dest)lot.dest=dest;else{delete lot.dest;delete lot.destKey}
    delete lot.destSite;delete lot.destType;
   }
-  if(!lot.millSite)continue;
-  const [x,z]=lot.millSite;
-  lot.mill=buildings.find(b=>b.type==='mill'&&b.x===x&&b.z===z&&b.progress===1);
-  delete lot.millSite;
+  if(lot.millId!==undefined){
+   lot.mill=buildings.find(b=>b.id===lot.millId&&b.type==='mill'&&b.progress===1);
+   delete lot.millId;delete lot.millSite;
+  }else if(lot.millSite){
+   const [x,z]=lot.millSite;
+   lot.mill=buildings.find(b=>b.type==='mill'&&b.x===x&&b.z===z&&b.progress===1);
+   delete lot.millSite;
+  }
  }
  rebuildPlots();syncDrops();
  for(const t of grid){t.road=false;if(t.roadMesh){world.remove(t.roadMesh);t.roadMesh=null;}}
