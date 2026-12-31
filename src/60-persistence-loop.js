@@ -87,12 +87,14 @@ function loadOnce(rawOverride=null){
  let d=null,normalizedBuildings=null,restoredBuildingIdSeq=0,restoredCropBatchSeq=0,normalizedTrees=null,restoredTreeSeq=0,normalizedHerds=null,restoredHerdSeq=0,restoredWildlifeLedger=null,savedWildlifeFlag=null;
  // 阶段 1（只解析/迁移/预验证，不写任何游戏状态）：失败直接拒绝整次加载。
  try{
+  const overrideIsObject=rawOverride!=null&&typeof rawOverride==='object';
   let rawSave=rawOverride!=null?rawOverride:localStorage.getItem(saveSlot);
   // 旧挑战存档只在统一槽为空时只读载入；下一步保存会写入统一槽，旧槽原样保留。
   if(rawSave==null&&rawOverride==null&&WORLD_BOOT.fromLegacy)rawSave=localStorage.getItem(LEGACY_CHALLENGE_SLOT);
   // An address bar query alone cannot authorize deleting any existing save.
   if(rawOverride==null&&rawSave!==null&&WORLD_BOOT.fresh&&!freshBootConsumed)throw new Error('新世界链接不能覆盖已有存档');
   d=parseStoredWorld(rawSave);
+  if(overrideIsObject&&d===rawSave){/* 解析对象直接复用；下面预验证/恢复会修改 d，调用方必须传独立副本 */}
   if(d&&d.world&&Number.isInteger(d.world.seed)&&(d.world.seed>>>0)!==WORLD.seed)throw new Error(`存档世界种子 ${d.world.seed} 与当前地图种子 ${WORLD.seed} 不一致`);
   if(d){
    // 场景功能开关随本局存档恢复：明确保存的 wildlife 优先；旧档有鹿群但无 features 时推断启用。

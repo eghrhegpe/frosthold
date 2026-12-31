@@ -66,7 +66,7 @@ node experiments/play-cli.mjs --file /tmp/play.json fork /tmp/play-b.json
 
 支持的命令：`init / status / observe / legal / explain [build <type>|building <id>] / build / demolish / pause / resume / toggle / priority / staff / rolecap / stopat / crop / fallow / forest / work / step / advance / spots / fork / history / reset`。错误命令返回非零退出码且不写入动作账本。
 
-已知边界：`fork` 只是复制动作账本，不是瞬态运行分支；以后做 Beam Search/MCTS 需要更快的可验证分支快照，否则每个分支都要从头重放。`legalActions` 的 `siteCount` 是整图精确计数，`sites` 每次只给每类建筑最多 12 个示例坐标。尚未包装所有建筑相关操作（例如部分实验功能/学校默认关闭）。
+已知边界：`fork` 只是复制动作账本，不是瞬态运行分支；Phase C 已补上内存分支快照 `GameSnapshot`（见 `docs/phase-c-snapshot.md`，`tests/snapshot.mjs`），恢复基于模拟状态契约 + runtime 精确回填，不再需要每个分支从头重放。`legalActions` 的 `siteCount` 是整图精确计数，`sites` 每次只给每类建筑最多 12 个示例坐标。尚未包装所有建筑相关操作（例如部分实验功能/学校默认关闭）。
 
 ## 5→11 人自主经营实验（`experiments/autonomous-5-11.mjs`）
 
@@ -132,6 +132,9 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 | `node tests/persistence-robustness.mjs` | **14/14 passed** |
 | `node tests/persistence-building-id.mjs` | **18/18 passed** |
 | `python3 tests/audit.py frosthold-threejs.html` | 合并 UI-1 前全量 **269/269 passed**（402.2s，含 S37 7/7、S38 8/8）；合并 `origin/main` UI-1 后定向 s10/s11/s33/s37 **33/33**、s38 **8/8**，另 `inspect_browser.py` / `forester_browser.py` / `quick_panels.py` / `ui_visual_quality.py` 全过 |
+| `node tests/snapshot.mjs` | **8/8 passed**（Phase C 快照捕获/恢复、在途施工、狼群事件、分支隔离、拒绝安全性、比较/摘要） |
+| `node experiments/snapshot-benchmark.mjs --rounds 15` | 通过：恢复中位 2.72ms，对比动作账本重放 3235.9ms（约 1189×） |
+| `node experiments/beam-search.mjs --width 2 --depth 3 --interval 60 --seed 11` | 通过：27 候选/32 恢复/7.29s，最优路线重放终局一致 |
 | `node tests/budget.mjs` | **3/3 hard gates passed**，2 条体积提醒 |
 | `python3 tests/check_align.py frosthold-threejs.html` | **31 ok, 0 bad** |
 | `node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json` | 15 组全部完成，无异常退出 |
@@ -141,7 +144,7 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 - Phase B 已覆盖建造与 B2 清单内管理动作；道路/采石/旋转/木材保留/`work:grid` 和教学自动建造仍在 GameAPI 外，已在文档和 GA17 例外中明确列出。
 - 浏览器的建造/管理动作现在统一经过 GameAPI 参数校验；S38 已用真实 UI 按钮验证建造、优先级、暂停/恢复、自动搬运开关、拆除与 CLI 的 observe/存档一致，其余管理控件由 GA17 静态检查和 API 单测覆盖，尚未逐个做真实按钮等价测试。
 - 旧 CLI 状态文件若带 `snapshot`，只读命令不会自动改写源文件，`fork` 也只清理新分支目标文件；只有对源文件执行下一次成功写操作时才会移除旧字段。
-- 动作账本重放不是快速的瞬态分支快照；做 Beam/MCTS 前需要解决分支复制成本。
+- 动作账本重放仍不是瞬时分支方案；Phase C 的快照为内存分支提供 2–4ms 级恢复，但浏览器真实渲染下的重建成本与新增模块级状态的覆盖仍需持续审查。
 - `legalActions` 首次全图扫描约 0.17 秒，同状态缓存命中约 1 毫秒；120 秒推进后因伐木改变 `removedForest` 只重算 `gather/hunter`，约 28 毫秒。种子 11 五条路线总模拟时间由 Phase A 精确计数版的 134.5 秒降至 92.9 秒；三种子 15 组总模拟时间由 352.6 秒降至 283.5 秒（合并最新主线后复跑；旧截断基线 262.0 秒，结果除耗时外与两者一致）。当前剩余差距主要来自状态变化后的首次扫描、`legalActions` 每次计算状态指纹以及 `sites()` 调用。
 - 规则策略的“仓容≥85% 扩仓”在种子 11/23 没成功扩仓，原因是当时木材不够；这符合真实资源约束，但也说明规则没有提前为粮仓留木材（观察到最终仓容 96% 才停在 20 木门槛附近，是下一轮可改进的策略点，不是经济规则问题）。
 - 时间/随机事件验收只覆盖 5 年；50 人、10 年、多季节/多霜冻序列尚未跑。

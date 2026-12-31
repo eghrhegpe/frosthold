@@ -62,5 +62,5 @@ export function bootGame(seed = 11) {
   new vm.Script(gameSrc + '\n' + HOOK, { filename: 'tianyuan-game-module.js' }).runInContext(sandbox);
   const sim = sandbox.__sim;
   if (!sim || !sim.api) throw new Error('构建产物中未找到 GameAPI；请先执行 node build.mjs');
-  return { sim, api: sim.api, worldSeed };
+  return { sim, api: sim.api, snapshot: sandbox.GameSnapshot, worldSeed };
 }

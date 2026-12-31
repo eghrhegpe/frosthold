@@ -1,0 +1,171 @@
+// Phase C 分支快照回归：模拟状态契约、即时观察、未来轨迹、在途/施工、事件计时、分支隔离与拒绝安全性。
+// 运行：node build.mjs && node tests/snapshot.mjs
+import assert from 'node:assert/strict';
+import { bootGame } from '../experiments/game-api.mjs';
+
+let passed = 0;
+function test(name, fn) {
+  try { fn(); console.log('PASS', name); passed++; }
+  catch (e) { console.log('FAIL', name, '-', e.message); process.exitCode = 1; }
+}
+const stable = v => Array.isArray(v) ? v.map(stable)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, stable(v[k])])) : v;
+const same = (a, b) => JSON.stringify(stable(a)) === JSON.stringify(stable(b));
+function buildFirst(api, type) {
+  const a = api.legalActions({ types: ['build'] }).actions.find(a => a.building === type);
+  const site = a?.sites?.[0];
+  return site ? api.execute({ type: 'build', building: type, x: site[0], z: site[1], rot: site[2] || 0 }) : null;
+}
+
+test('SN1 快照是冻结的模拟状态对象，捕获后不被外部修改', () => {
+  const { sim, api, snapshot } = bootGame(11);
+  api.advance(120);
+  const s = snapshot.capture();
+  const before = snapshot.digest(s);
+  assert.equal(s.format, 'frosthold-snapshot-v1');
+  assert.equal(Object.isFrozen(s), true);
+  assert.equal(Object.isFrozen(s.state), true);
+  assert.equal(Object.isFrozen(s.runtime), true);
+  assert.ok(s.state.rngState !== undefined && s.state.buildings && s.state.trees && s.state.groundLots);
+  assert.ok(Array.isArray(s.runtime.villagers) && s.runtime.villagers.length === sim.villagers.length);
+  assert.throws(() => { 'use strict'; s.state.gameTime = 0; });
+  assert.equal(snapshot.digest(s), before);
+});
+
+test('SN2 捕获→恢复→再捕获：观察投影与完整快照状态一致', () => {
+  const { api, snapshot } = bootGame(11);
+  api.advance(450);
+  const s = snapshot.capture();
+  const obs = api.observe();
+  const restored = snapshot.restore(s);
+  assert.equal(restored.ok, true, restored.error);
+  assert.equal(same(api.observe(), obs), true, '恢复后 observe() 应与捕获时一致');
+  const c = snapshot.capture();
+  const cmp = snapshot.compare(s, c);
+  assert.equal(cmp.equal, true, JSON.stringify(cmp.differences));
+  assert.equal(snapshot.digest(s), snapshot.digest(c));
+});
+
+test('SN3 恢复后继续推进 300 秒，观察投影与原分支逐字节一致（含 RNG）', () => {
+  const { api, snapshot } = bootGame(11);
+  api.advance(600);
+  const s = snapshot.capture();
+  api.advance(300);
+  const expected = api.observe();
+  const r = snapshot.restore(s);
+  assert.equal(r.ok, true, r.error);
+  assert.equal(snapshot.capture().state.rngState, s.state.rngState, '恢复瞬间 RNG 状态应回到快照值');
+  api.advance(300);
+  assert.equal(same(api.observe(), expected), true, '未来轨迹应与原分支一致');
+});
+
+test('SN4 施工中的在途木材与运料工批次原样恢复，未来建造轨迹一致', () => {
+  const { sim, api, snapshot } = bootGame(11);
+  Object.assign(sim.resources, { wood: 200, stone: 100, food: 150 });
+  for (const type of ['gather', 'lumber', 'woodcutter', 'house', 'lumber']) {
+    const r = buildFirst(api, type);
+    assert.ok(r && r.ok !== false, `应能真实建造 ${type}`);
+  }
+  api.advance(25);
+  assert.ok(sim.buildings.some(b => b.progress < 1 && b.materialsInTransit > 0), '场景应存在施工中且在途木材');
+  const s = snapshot.capture();
+  const obs = api.observe();
+  const wood = sim.resources.wood;
+  const transit = sim.buildings.filter(b => b.materialsInTransit > 0).map(b => [b.id, b.materialsInTransit]);
+  const r = snapshot.restore(s);
+  assert.equal(r.ok, true, r.error);
+  assert.equal(same(api.observe(), obs), true);
+  assert.equal(sim.resources.wood, wood, '在途木材不能被原生读档的退款规则多退');
+  assert.deepEqual(sim.buildings.filter(b => b.materialsInTransit > 0).map(b => [b.id, b.materialsInTransit]), transit);
+  api.advance(180);
+  const expected = api.observe();
+  snapshot.restore(s);
+  api.advance(180);
+  assert.equal(same(api.observe(), expected), true, '施工完成顺序与结果应一致');
+});
+
+test('SN5 狼群事件进行中捕获：狼群位置/血量/计时与后续轨迹一致', () => {
+  const { sim, api, snapshot } = bootGame(11);
+  let s = null;
+  for (let t = 0; t < 220; t += 5) {
+    api.advance(5);
+    const c = snapshot.capture();
+    if (c.runtime.timers.raid) { s = c; break; }
+  }
+  assert.ok(s, '应能在狼群出现后捕获快照');
+  const raid = { ...s.runtime.timers.raid };
+  const obs = api.observe();
+  const r = snapshot.restore(s);
+  assert.equal(r.ok, true, r.error);
+  assert.equal(same(api.observe(), obs), true);
+  assert.equal(same(snapshot.capture().runtime.timers.raid, raid), true);
+  api.advance(120);
+  const expected = api.observe();
+  snapshot.restore(s);
+  api.advance(120);
+  assert.equal(same(api.observe(), expected), true, '事件后续轨迹应一致');
+});
+
+test('SN6 从高人口分支回档到早期快照：裁剪多余村民，分支互不污染', () => {
+  const { sim, api, snapshot } = bootGame(11);
+  Object.assign(sim.resources, { wood: 200, stone: 100, food: 300 });
+  const early = snapshot.capture();
+  const earlyObs = api.observe();
+  for (const type of ['house', 'house', 'house']) assert.ok(buildFirst(api, type)?.ok !== false);
+  api.advance(400);
+  assert.ok(sim.villagers.length > early.runtime.villagers.length, '后续分支人口应多于早期快照');
+  const later = snapshot.capture();
+  const laterDigest = snapshot.digest(later);
+  const laterObs = api.observe();
+  let r = snapshot.restore(early);
+  assert.equal(r.ok, true, r.error);
+  assert.equal(sim.villagers.length, early.runtime.villagers.length);
+  assert.equal(same(api.observe(), earlyObs), true);
+  // 两个分支做不同动作
+  assert.ok(buildFirst(api, 'gather')?.ok !== false);
+  api.advance(60);
+  const branchA = snapshot.capture();
+  assert.equal(snapshot.restore(early).ok, true);
+  api.advance(120);
+  const branchB = snapshot.capture();
+  assert.notEqual(snapshot.digest(branchA), snapshot.digest(branchB));
+  assert.equal(snapshot.restore(early).ok, true);
+  assert.equal(same(api.observe(), earlyObs), true);
+  assert.equal(snapshot.digest(later), laterDigest, '原始快照不可变');
+  assert.equal(snapshot.restore(later).ok, true);
+  assert.equal(same(api.observe(), laterObs), true, '高人口分支可重新恢复');
+});
+
+test('SN7 非法快照拒绝且不改变当前世界', () => {
+  const a = bootGame(11), b = bootGame(37);
+  a.api.advance(60); b.api.advance(60);
+  const s = a.snapshot.capture();
+  const before = a.snapshot.digest(a.snapshot.capture());
+  const beforeObs = a.api.observe();
+  for (const bad of [null, {}, { format: 'x' }, { ...s, version: 99 }, { ...s, runtime: {} },
+    b.snapshot.capture(), { ...s, state: { ...s.state, world: { ...s.state.world, seed: 999 } } }]) {
+    const r = a.snapshot.restore(bad);
+    assert.equal(r.ok, false);
+    assert.ok(r.error);
+  }
+  assert.equal(a.snapshot.digest(a.snapshot.capture()), before);
+  assert.equal(same(a.api.observe(), beforeObs), true);
+});
+
+test('SN8 compare/digest 能定位分支差异并识别同一状态', () => {
+  const { api, snapshot } = bootGame(11);
+  api.advance(100);
+  const s = snapshot.capture();
+  const sameCmp = snapshot.compare(s, snapshot.capture());
+  assert.equal(sameCmp.equal, true);
+  snapshot.restore(s);
+  api.advance(30);
+  const other = snapshot.capture();
+  const cmp = snapshot.compare(s, other);
+  assert.equal(cmp.ok, true);
+  assert.equal(cmp.equal, false);
+  assert.ok(cmp.differences.some(d => d.path === 'state.gameTime'), JSON.stringify(cmp.differences));
+  assert.notEqual(snapshot.digest(s), snapshot.digest(other));
+});
+
+console.log(`SNAPSHOT: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);
