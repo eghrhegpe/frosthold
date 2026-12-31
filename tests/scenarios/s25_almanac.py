@@ -25,6 +25,8 @@ def _overview(page):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
       const secs = [...document.querySelectorAll('#pageContent .pageSection')].map(el => el.textContent.trim());
       const almBtns = [...document.querySelectorAll('#pageContent [data-almanac-action]')].map(b => ({
         act: b.dataset.almanacAction, opt: b.dataset.almanacOpt ?? null,

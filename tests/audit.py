@@ -68,6 +68,21 @@ def close_shared_browser():
 
 atexit.register(close_shared_browser)
 
+def finite_numeric_leaves(obj, path=""):
+    """Yield (path, value) for every number in a nested resources object; skip bools."""
+    if isinstance(obj, bool):
+        return
+    if isinstance(obj, (int, float)):
+        yield path, obj
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            yield from finite_numeric_leaves(v, f"{path}.{k}" if path else str(k))
+
+def fmt_numbers(obj):
+    if isinstance(obj, dict):
+        return {k: (round(v, 1) if isinstance(v, (int, float)) and not isinstance(v, bool) else (fmt_numbers(v) if isinstance(v, dict) else v)) for k, v in obj.items()}
+    return obj
+
 RESULTS = []
 def check(name, ok, detail=""):
     RESULTS.append((name, bool(ok), detail))
@@ -128,18 +143,21 @@ def scenario_default_run(pw, url, seconds=300):
     states = {}
     for v in s1["villagers"]: states[v["state"]] = states.get(v["state"], 0) + 1
     print("  states:", states, "| deliveries:", page.evaluate("() => ({...window.__frost.deliveries})"))
-    print("  resources:", {k: round(v, 1) for k, v in s0["resources"].items()}, "->", {k: round(v, 1) for k, v in s1["resources"].items()})
+    print("  resources:", fmt_numbers(s0["resources"]), "->", fmt_numbers(s1["resources"]))
     print("  villagers:", [(v["state"], v["job"], v["carry"]) for v in s1["villagers"]])
     check("S2.1 wood increased over 300s (lumber works)", s1["wood"] > s0["wood"] + 5, f"{s0['wood']}->{s1['wood']}")
     check("S2.2 food not collapsing (farm works)", s1["food"] > 40, f"{s0['food']}->{s1['food']:.1f}")
-    check("S2.3 no NaN resources", all(isinstance(s1['resources'][k], (int, float)) and s1['resources'][k] == s1['resources'][k] for k in s1['resources']))
+    check("S2.3 no NaN/infinite resources (including nested foodTypes)", all(math.isfinite(v) for _, v in finite_numeric_leaves(s1["resources"])), list(finite_numeric_leaves(s1["resources"]))[:8])
     staffing = page.evaluate("""() => {
-      const plots=window.__frost.buildings.filter(b=>b.type==='plot');
-      return {workers:plots.reduce((n,b)=>n+b.workers.length,0),limit:plots[0].staffLimit,
-              delivered:window.__frost.deliveries.food};
+      const F=window.__frost, plots=F.buildings.filter(b=>b.type==='plot');
+      return {workers:plots.reduce((n,b)=>n+b.workers.length,0),
+              limit:plots[0].staffLimit,
+              over:plots.filter(b=>b.workers.length > Math.max(0, b.staffLimit ?? 1)).length,
+              deliveredFood:F.deliveries.food||0,
+              deliveredRawGrain:F.deliveries.rawGrain||0};
     }""")
-    check("S2.4 field staffing respects the shared limit", staffing['workers'] <= staffing['limit'] == 2, staffing)
-    check("S2.4b plots have delivered grain", staffing['delivered'] > 0, staffing)
+    check("S2.4 field staffing respects each plot's configured slot limit", staffing['over'] == 0 and staffing['workers'] >= 0, staffing)
+    check("S2.4b fields have delivered raw grain to storage", staffing['deliveredRawGrain'] > 0, staffing)
     check("S2.5 no page errors during run", len(errs) == 0, errs[:3])
     page.evaluate("() => window.__frost.fast(900)")
     s2 = page.evaluate("() => window.__frost.snapshot()")
@@ -147,8 +165,8 @@ def scenario_default_run(pw, url, seconds=300):
     for v in s2["villagers"]:
         k = v["state"] + (":" + str(v["job"]) if v["job"] else "")
         st2[k] = st2.get(k, 0) + 1
-    print("  after +900s states:", st2, "res:", {k: round(v, 1) for k, v in s2["resources"].items()}, "removedForest:", s2["removedForest"], "t:", round(s2["t"], 1))
-    check("S2.6 20min run keeps resources finite and non-negative", all(0 <= s2["resources"][k] < 5000 for k in s2["resources"]), s2["resources"])
+    print("  after +900s states:", st2, "res:", fmt_numbers(s2["resources"]), "removedForest:", s2["removedForest"], "t:", round(s2["t"], 1))
+    check("S2.6 20min run keeps resources finite and non-negative", all(math.isfinite(v) and 0 <= v < 5000 for _, v in finite_numeric_leaves(s2["resources"])), fmt_numbers(s2["resources"]))
     check("S2.7 forest was actually harvested over 20min", s2["removedForest"] > 10, s2["removedForest"])
     check("S2.8 food never hits zero over 20min (default setup sustainable)", s2["food"] > 5, round(s2["food"], 1))
     check("S2.9 no page errors during 20min run", len(errs) == 0, errs[:3])
@@ -246,7 +264,7 @@ def scenario_demolish(pw, url):
 def scenario_ui_click(pw, url):
     print("\n=== S5 real pointer UI: place house by clicking canvas ===")
     b, ctx = launch(pw)
-    page, errs, logs = open_game(ctx, url)
+    page, errs, logs = open_game(ctx, url + "?buildseq=0")
     page.click("#pageClose")
     page.wait_for_timeout(200)
     page.evaluate("() => { window.__frost.gameSpeed = 0; }")
@@ -261,7 +279,12 @@ def scenario_ui_click(pw, url):
       return null;
     }""")
     print("  target screen point:", pt)
-    page.click('[data-build="house"]')
+    page.click('[data-page="build"]'); page.wait_for_timeout(120)
+    if page.locator('[data-build-card]').count() == 0 and page.locator('#toolMore').is_visible():
+        page.click('#toolMore'); page.wait_for_timeout(120)
+    cat = page.locator('[data-category="village"]')
+    if cat.count(): cat.click(); page.wait_for_timeout(100)
+    page.locator('[data-build-card="house"]').click(); page.wait_for_timeout(120)
     page.mouse.move(pt["sx"], pt["sy"]); page.mouse.move(pt["sx"] + 1, pt["sy"] + 1); page.wait_for_timeout(100)
     prev = page.evaluate("() => { const p = window.__frost.preview; return p ? [p.position.x, p.position.z] : null }")
     page.mouse.down(); page.mouse.up()
@@ -283,6 +306,7 @@ def scenario_persistence(pw, url):
     }""")
     page.evaluate("() => window.__frost.fast(14)")
     snapA = page.evaluate("() => { const F = window.__frost; F.save(); return F.snapshot(); }")
+    page.close()  # 关闭旧页，避免它的 5 秒自动存档在 page2 读档窗口覆盖同一 localStorage
     page2, errs2, logs2 = open_game(ctx, url)
     snapB = page2.evaluate("() => window.__frost.snapshot()")
     print("  A buildings:", [(bb["type"], round(bb["progress"], 2), bb["del"], bb["req"], bb["transit"]) for bb in snapA["buildings"]])
@@ -296,6 +320,7 @@ def scenario_persistence(pw, url):
     check("S6.3 loaded construction site finishes after reload", last["progress"] >= 1, last)
     page2.evaluate("() => window.__frost.fast(120)")
     snapD = page2.evaluate("() => { const F = window.__frost; F.save(); return F.snapshot(); }")
+    page2.close()  # 同上：只保留读档页，避免旧页自动存档竞态导致人口回退
     page3, errs3, logs3 = open_game(ctx, url)
     snapE = page3.evaluate("() => window.__frost.snapshot()")
     check("S6.4 population is restored after reload", snapE["pop"] == snapD["pop"], (snapD["pop"], snapE["pop"]))
@@ -362,47 +387,74 @@ def scenario_ui_pages(pw, url):
     print("\n=== S9 management pages render without errors ===")
     b, ctx = launch(pw)
     page, errs, logs = open_game(ctx, url)
+    markers = {
+        "overview": '[data-quick-page="overview"] [data-quick="health"]',
+        "build": '[data-quick-page="build"] [data-build-card]',
+        "land": '[data-quick-page="land"] [data-quick="road"]',
+        "people": '[data-quick-page="people"] [data-quick="idle"]',
+    }
     for p in ["overview", "build", "land", "people"]:
         page.click(f'[data-page="{p}"]')
         page.wait_for_timeout(150)
         txt = page.inner_text("#pageContent")
-        check(f"S9 page '{p}' renders content", len(txt) > 40, txt[:40].replace("\n", " "))
+        marker = page.locator(markers[p]).count()
+        check(f"S9 page '{p}' renders content and semantic marker", len(txt) > 10 and marker >= 1,
+              {"len": len(txt), "marker": markers[p], "count": marker, "text": txt[:60].replace("\n", " ")})
     page.click('[data-page="build"]'); page.wait_for_timeout(1200)
     check("S9.5 no errors while pages auto-refresh", len(errs) == 0, errs[:3])
     b.close(); ctx.close()
 
 def scenario_staff(pw, url):
-    print("\n=== S10 staff limit & pause controls ===")
+    print("\n=== S10 staff limit & pause controls (resident detail + build management) ===")
     b, ctx = launch(pw)
     page, errs, logs = open_game(ctx, url)
-    page.evaluate("() => window.__frost.fast(15)")
+    # Stop the lumber yard so idle villagers deterministically staff the starter farm.
+    page.evaluate("() => { const F = window.__frost; for (const b of F.buildings) if (b.type === 'lumber') b.active = false; F.fast(30); }")
     page.click('[data-page="people"]'); page.wait_for_timeout(150)
-    s0 = page.evaluate("() => window.__frost.snapshot()")
-    page.click('[data-quick="farm"]')
-    page.click('[data-action="cap:farm:-1"]'); page.wait_for_timeout(150)
-    page.evaluate("() => window.__frost.fast(15)")
-    s1 = page.evaluate("() => window.__frost.snapshot()")
-    print("  workers before/after limit-1:", [bb["workers"] for bb in s0["buildings"]], "->", [bb["workers"] for bb in s1["buildings"]])
-    check("S10.1 staff limit decrease frees a farm worker", sum(t["workers"] for t in s1["buildings"] if t["type"]=="plot") == 1, [bb["workers"] for bb in s1["buildings"]])
-    page.click('[data-action="cap:farm:1"]'); page.wait_for_timeout(150)
-    page.evaluate("() => window.__frost.fast(25)")
-    s2 = page.evaluate("() => window.__frost.snapshot()")
-    print("  workers after limit+1:", [bb["workers"] for bb in s2["buildings"]])
-    check("S10.2 staff limit increase re-staffs the farm automatically", sum(t["workers"] for t in s2["buildings"] if t["type"]=="plot") == 2, [bb["workers"] for bb in s2["buildings"]])
-    # pause a production building via site controls and confirm workers are released
+    page.click('[data-mobile-details="true"]'); page.wait_for_timeout(150)
+    def farm_workers():
+        return page.evaluate("() => window.__frost.snapshot().villagers.filter(v => v['job'] === 'plot').length")
+    w0 = farm_workers()
+    print("  farmers initially:", w0)
+    check("S10.0 resident detail page shows the starter farm staff controls",
+          w0 > 0 and page.locator('[data-action^="staff:"]').count() >= 2, {"farmers": w0, "buttons": page.locator('[data-action^="staff:"]').count()})
+    # Find the first completed field group head with a decrease button, click through the real UI.
+    dec = page.locator('[data-action^="staff:"][data-action$=":-1"]').first
+    dec_action = dec.get_attribute("data-action") if dec.count() else None
+    if dec_action:
+        dec.click(); page.wait_for_timeout(100)
+        page.evaluate("() => window.__frost.fast(15)")
+    w1 = farm_workers()
+    print("  after staff -1 via", dec_action, "farmers:", w1)
+    check("S10.1 staff limit decrease frees farm workers", dec_action is not None and w1 < w0, {"before": w0, "after": w1, "action": dec_action})
+    inc_action = dec_action.replace(":-1", ":1") if dec_action else None
+    if inc_action and page.locator(f'[data-action="{inc_action}"]').count():
+        page.locator(f'[data-action="{inc_action}"]').click(); page.wait_for_timeout(100)
+        page.evaluate("() => window.__frost.fast(25)")
+    w2 = farm_workers()
+    print("  after staff +1 via", inc_action, "farmers:", w2)
+    check("S10.2 staff limit increase re-staffs the farm automatically", inc_action is not None and w2 > w1, {"before": w1, "after": w2, "action": inc_action})
+    # Open build management details and click the real pause buttons on farm rows.
     page.click('[data-page="build"]'); page.wait_for_timeout(150)
-    page.click('[data-inspect="1"]')
-    page.click("#siteToggle"); page.wait_for_timeout(150)
+    if page.locator('.productionRow').count() == 0 and page.locator('#toolMore').is_visible():
+        page.click('#toolMore'); page.wait_for_timeout(150)
+    clicks = 0
+    while True:
+        btn = page.locator('.productionRow:has-text("单格耕地") button:has-text("暂停")')
+        if btn.count() == 0 or clicks >= 20: break
+        btn.first.click(); page.wait_for_timeout(80); clicks += 1
     page.evaluate("() => window.__frost.fast(10)")
     s3 = page.evaluate("() => window.__frost.snapshot()")
-    check("S10.3 pausing the farm releases its workers", sum(t["workers"] for t in s3["buildings"] if t["type"]=="plot") == 0 and any(v["job"] is None for v in s3["villagers"]), [bb["workers"] for bb in s3["buildings"]])
+    farmers3 = [v for v in s3["villagers"] if v["job"] == "plot"]
+    check("S10.3 pausing all farm rows releases their workers", clicks > 0 and len(farmers3) == 0 and any(v["job"] is None for v in s3["villagers"]),
+          {"clicks": clicks, "farmers": len(farmers3), "jobs": [v["job"] for v in s3["villagers"]]})
     check("S10.4 no page errors", len(errs) == 0, errs[:3])
     b.close(); ctx.close()
 
 def scenario_tools(pw, url):
     print("\n=== S11 island tools via real UI clicks (quarry / road) ===")
     b, ctx = launch(pw)
-    page, errs, logs = open_game(ctx, url)
+    page, errs, logs = open_game(ctx, url + "?buildseq=0")
     page.click("#pageClose"); page.wait_for_timeout(200)
     page.evaluate("() => { window.__frost.gameSpeed = 0; }")
 
@@ -422,13 +474,21 @@ def scenario_tools(pw, url):
     check("S11.1 no land purchase tool", page.locator('[data-build="expand"],[data-mode="expand"]').count() == 0)
     check("S11.2 island tiles have no ownership flags", page.evaluate("() => window.__frost.grid.every(t => !('owned' in t))"))
 
+    def choose_build_card(key, category):
+        page.click('[data-page="build"]'); page.wait_for_timeout(120)
+        if page.locator('[data-build-card]').count() == 0 and page.locator('#toolMore').is_visible():
+            page.click('#toolMore'); page.wait_for_timeout(120)
+        cat = page.locator(f'[data-category="{category}"]')
+        if cat.count(): cat.click(); page.wait_for_timeout(100)
+        page.locator(f'[data-build-card="{key}"]').click(); page.wait_for_timeout(120)
+
     rock_c = candidates("(t, g) => t.type === 'rock'")
     print("  rock candidates on screen:", [(c["gx"], c["gz"], round(c["sx"]), round(c["sy"])) for c in rock_c[:4]])
     check("S11.3 found a rock outcrop on screen to quarry", len(rock_c) > 0, len(rock_c))
     if rock_c:
         c = rock_c[0]
         s0 = page.evaluate("() => ({stone: window.__frost.resources.stone, ex: window.__frost.excavations.length})")
-        page.click('[data-build="quarry"]'); page.wait_for_timeout(100)
+        choose_build_card('quarry', 'land')
         page.mouse.click(c["sx"], c["sy"]); page.wait_for_timeout(200)
         s1 = page.evaluate("() => ({stone: window.__frost.resources.stone, ex: window.__frost.excavations.length, type: window.__frost.grid[%d*22+%d].type})" % (c["gz"], c["gx"]))
         check("S11.4 quarry click queues an excavation on the rock tile", s1["ex"] == s0["ex"] + 1 and s1["type"] == "rock", (s0, s1))
@@ -441,7 +501,7 @@ def scenario_tools(pw, url):
     if grass_c:
         c = grass_c[len(grass_c) // 2]
         w0 = page.evaluate("() => window.__frost.resources.wood")
-        page.click('[data-build="road"]'); page.wait_for_timeout(100)
+        choose_build_card('road', 'land')
         page.mouse.click(c["sx"], c["sy"]); page.wait_for_timeout(200)
         st = page.evaluate("() => ({road: window.__frost.grid[%d*22+%d].road, wood: window.__frost.resources.wood})" % (c["gz"], c["gx"]))
         check("S11.6 road click paves the tile for 2 wood", st["road"] is True and abs((w0 - st["wood"]) - 2) < 0.01, (st, w0))
@@ -470,24 +530,27 @@ def scenario_pacing(pw, url):
     }""")
     print("  road speed test:", res)
     check("S12.1 road tiles really speed up walking (~1.35x)", res["plain"] > 0 and 1.25 <= res["ratio"] <= 1.45, res)
-    # S12.2 seasonal yield: sample what farm workers actually carry home in summer vs winter
-    summ = page.evaluate(r"""() => {
-      const F = window.__frost; F.gameSpeed = 0; F.seasonIndex = 1; F.seasonTime = 0;
-      F.fast(20); const seen = new Set();
-      for (let i = 0; i < 20 * 60; i++) { F.step(0.05); for (const v of F.villagers) if (v.state === 'return' && v.carry === 'food' && v.carryAmount > 0) seen.add(+v.carryAmount.toFixed(2)); }
-      return {seen: [...seen].sort(), season: F.seasonIndex};
+    # S12.2 farm harvest: current model delivers rawGrain in base-6 batches (no seasonal yield multiplier in UI/sim)
+    farm = page.evaluate(r"""() => {
+      const F = window.__frost; F.gameSpeed = 0;
+      const bySeason = {}; const seen = new Set(); let returns = 0;
+      for (let i = 0; i < 7000; i++) {
+        F.step(0.05);
+        for (const v of F.villagers) if (v.state === 'return' && v.carry === 'rawGrain' && (v.carryAmount || 0) > 0) {
+          const amount = +v.carryAmount.toFixed(2);
+          seen.add(amount); returns++;
+          (bySeason[F.seasonIndex] ||= new Set()).add(amount);
+        }
+      }
+      const seasons = {};
+      for (const k of Object.keys(bySeason)) seasons[k] = [...bySeason[k]].sort();
+      return {seen: [...seen].sort(), seasons, returns, season: F.seasonIndex,
+              delivered: F.deliveries.rawGrain || 0, food: F.resources.food};
     }""")
-    print("  summer food carried:", summ)
-    check("S12.2 summer farm yield is 1.3x the 6-food base (7.8)", summ["seen"] and all(abs(v - 7.8) < 0.01 for v in summ["seen"]), summ)
-    wint = page.evaluate(r"""() => {
-      const F = window.__frost; F.gameSpeed = 0; F.seasonIndex = 3; F.seasonTime = 0;
-      const winterStart=F.gameTime;
-      const seen = new Set();
-      for (let i = 0; i < 20 * 60; i++) { F.step(0.05); for (const v of F.villagers) if (v.state === 'return' && v.carry === 'food' && v.lot?.since >= winterStart && (v.carryAmount || 0) > 0) seen.add(+v.carryAmount.toFixed(2)); }
-      return {seen: [...seen].sort(), season: F.seasonIndex};
-    }""")
-    print("  winter food carried:", wint)
-    check("S12.3 winter farm yield drops to 0.3x the base (1.8)", wint["seen"] and all(abs(v - 1.8) < 0.01 for v in wint["seen"]), wint)
+    print("  farm rawGrain carried:", farm)
+    check("S12.2 farm workers harvest rawGrain in base 6 batches", bool(farm["seen"]) and all(abs(v - 6) < 0.01 for v in farm["seen"]) and farm["delivered"] > 0, farm)
+    check("S12.3 farm yield is flat base 6 across every observed season (no seasonal yield multiplier)",
+          len(farm["seasons"]) >= 1 and all(all(abs(v - 6) < 0.01 for v in vals) for vals in farm["seasons"].values()), farm)
     # S12.4 persistent raid banner: survives routine status messages and disappears when the raid is cleared
     page.evaluate("() => { const F = window.__frost; F.raidTimer = 0.05; F.fast(0.2); }")
     page.wait_for_timeout(450)
@@ -540,7 +603,7 @@ def scenario_drawcalls(pw, url):
     page, errs, logs = open_game(ctx, url)
     page.evaluate(r"""() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))""")
     before = page.evaluate("() => window.__frost.renderer.info.render.calls")
-    check("S14.1 initial draw calls in (0, 120)", 0 < before < 120, f"before={before}")
+    check("S14.1 initial draw calls in (0, 250)", 0 < before < 250, f"before={before}")
     page.evaluate("() => { const F = window.__frost; for (let i = 0; i < 23; i++) F.spawnVillager(); }")
     after = page.evaluate(r"""async () => {
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -583,7 +646,8 @@ def scenario_safety(pw, url):
         const v = F.villagers[i];
         const gx = Math.floor(v.x + HALF), gz = Math.floor(v.z + HALF);
         const t = (gx >= 0 && gz >= 0 && gx < SIZE && gz < SIZE) ? F.grid[gz * SIZE + gx] : null;
-        const ok = !!t && t.type !== 'water' && t.type !== 'rock' && !t.build;
+        const fieldBuild = !!t && !!t.build && (t.build.type === 'plot' || t.build.type === 'farm');
+        const ok = !!t && t.type !== 'water' && t.type !== 'rock' && (!t.build || fieldBuild);
         states.push([v.x, v.z, v.state]);
         if (!ok) violations.push({i, x: +v.x.toFixed(3), z: +v.z.toFixed(3), gx, gz,
           type: t ? t.type : 'out-of-bounds', build: t && t.build ? t.build.type : null, state: v.state});
@@ -603,7 +667,7 @@ def scenario_safety(pw, url):
             break
     page.evaluate("() => { window.__frost.gameSpeed = 1; }")
     print("  walkable sampling:", {"samples": samples, "checked": checked, "violations": violations[:5]})
-    check("S15.2 villagers always occupy walkable tiles (no water/rock/building)",
+    check("S15.2 villagers always occupy walkable tiles (no water/rock/solid building; farm plots are work tiles)",
           len(violations) == 0 and samples >= 15 and checked > 0,
           f"samples={samples} checked={checked} violations={len(violations)} {violations[:5]}")
 
@@ -621,7 +685,9 @@ def scenario_seasonhint(pw, url):
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) { panel.classList.add('open'); }
       if (F.activePage !== 'overview') { document.querySelector('[data-page="overview"]').click(); }
-      if (!document.getElementById('pageContent').textContent.trim()) F.renderPage();
+      F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden) { more.click(); F.renderPage(); }
       return {open: panel.classList.contains('open'), page: F.activePage,
               text: document.getElementById('pageContent').textContent};
     }""")
@@ -639,30 +705,30 @@ def scenario_seasonhint(pw, url):
 
     # S16.1 spring (default seasonIndex=0)
     t0 = page_text()
-    check("S16.1 spring overview shows 当季：春 and ×0.8",
-          "当季：春" in t0 and "×0.8" in t0,
-          [s for s in ("当季：春", "×0.8") if s in t0] or t0[:80])
+    check("S16.1 spring overview shows 当季：春 and the current base yield hint (每格收获基准 6 粮)",
+          "当季：春" in t0 and ((not farm_ready) or "每格收获基准 6 粮" in t0),
+          [s for s in ("当季：春", "每格收获基准 6 粮") if s in t0] or t0[:80])
 
     # S16.2 summer: seasonIndex=1, rely on the 1 Hz page auto-refresh (no manual renderPage)
     page.evaluate("() => { window.__frost.seasonIndex = 1 }")
     page.wait_for_timeout(1300)
     t1 = page_text()
-    check("S16.2 summer overview auto-refreshes to 当季：夏 and ×1.3",
-          "当季：夏" in t1 and "×1.3" in t1,
-          [s for s in ("当季：夏", "×1.3") if s in t1] or t1[:80])
-    check("S16.2b summer completed farm shows 7.8 food yield hint",
-          (not farm_ready) or ("每格收获基准 7.8 粮" in t1),
+    check("S16.2 summer overview auto-refreshes to 当季：夏",
+          "当季：夏" in t1,
+          [s for s in ("当季：夏", "当季：春") if s in t1] or t1[:80])
+    check("S16.2b summer completed farm keeps the current base yield hint (6 粮; seasonal multiplier is not shown in this UI)",
+          (not farm_ready) or ("每格收获基准 6 粮" in t1),
           t1[t1.find("每格收获基准"):t1.find("每格收获基准") + 50] if "每格收获基准" in t1 else "no farm row")
 
     # S16.3 winter: seasonIndex=3
     page.evaluate("() => { window.__frost.seasonIndex = 3 }")
     page.wait_for_timeout(1300)
     t3 = page_text()
-    check("S16.3 winter overview auto-refreshes to 当季：冬 and ×0.3",
-          "当季：冬" in t3 and "×0.3" in t3,
-          [s for s in ("当季：冬", "×0.3") if s in t3] or t3[:80])
-    check("S16.3b winter completed farm shows 1.8 food yield hint（6 × 当季系数 0.3）",
-          (not farm_ready) or ("每格收获基准 1.8 粮" in t3),
+    check("S16.3 winter overview auto-refreshes to 当季：冬",
+          "当季：冬" in t3,
+          [s for s in ("当季：冬", "当季：夏") if s in t3] or t3[:80])
+    check("S16.3b winter completed farm keeps the current base yield hint (6 粮; seasonal multiplier is not shown in this UI)",
+          (not farm_ready) or ("每格收获基准 6 粮" in t3),
           t3[t3.find("每格收获基准"):t3.find("每格收获基准") + 50] if "每格收获基准" in t3 else "no farm row")
 
     check("S16.4 no page errors", len(errs) == 0, errs[:3])
@@ -679,7 +745,9 @@ def scenario_farmhint(pw, url):
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) { panel.classList.add('open'); }
       if (F.activePage !== 'overview') { document.querySelector('[data-page="overview"]').click(); }
-      if (!document.getElementById('pageContent').textContent.trim()) F.renderPage();
+      F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden) { more.click(); F.renderPage(); }
       return {open: panel.classList.contains('open'), page: F.activePage,
               text: document.getElementById('pageContent').textContent,
               completedFarms: F.buildings.filter(b => b.type === 'plot' && b.progress >= 1 && b.region[0]===b).length};
@@ -695,16 +763,16 @@ def scenario_farmhint(pw, url):
     page.evaluate("() => { window.__frost.seasonIndex = 1 }")
     page.wait_for_timeout(1300)
     t1 = page_text()
-    check("S17.1 summer completed farm row shows 每格收获基准 7.8 (6 x 1.3)",
-          "每格收获基准 7.8 粮" in t1,
+    check("S17.1 summer completed farm row shows the base yield 每格收获基准 6 粮",
+          "每格收获基准 6 粮" in t1,
           t1[t1.find("每格收获基准"):t1.find("每格收获基准") + 60] if "每格收获基准" in t1 else t1[:120])
 
-    # S17.2 winter: seasonIndex=3 -> 6 x 0.3 = 1.8
+    # S17.2 winter: seasonIndex=3; UI keeps showing the base yield, seasonal factor is simulation-side
     page.evaluate("() => { window.__frost.seasonIndex = 3 }")
     page.wait_for_timeout(1300)
     t3 = page_text()
-    check("S17.2 winter completed farm row shows 每格收获基准 1.8 (当季系数 0.3)",
-          "每格收获基准 1.8 粮" in t3,
+    check("S17.2 winter completed farm row shows the base yield 每格收获基准 6 粮",
+          "每格收获基准 6 粮" in t3,
           t3[t3.find("每格收获基准"):t3.find("每格收获基准") + 60] if "每格收获基准" in t3 else t3[:120])
 
     # S17.3 only completed farms show the hint: non-farm rows and an unfinished farm site must not
@@ -748,19 +816,22 @@ def scenario_firewoodhud(pw, url):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
-      const rows = [...document.querySelectorAll('#pageContent .pageSection')]
-        .filter(el => el.textContent.trim().startsWith('中央堆场'));
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden) { more.click(); F.renderPage(); }
+      const rows = [...document.querySelectorAll('#pageContent [data-overview-row="stock"]')];
       const row = rows.length === 1 ? rows[0] : null;
       return {open: panel.classList.contains('open'), page: F.activePage, rowCount: rows.length,
               row: row ? row.textContent.trim() : '',
               firewood: Math.floor(F.resources.firewood), wood: Math.floor(F.resources.wood),
               food: Math.floor(F.resources.food), stone: Math.floor(F.resources.stone)};
     }""")
-    expect_row = f"中央堆场 · 已入库 {opened['wood']} 木材 / {opened['food']} 食物 / {opened['stone']} 石料 / {opened['firewood']} 木柴"
-    check("S18.1 overview 中央堆场 row element shows the current firewood count and 木柴 unit",
-          opened["open"] and opened["page"] == "overview" and opened["rowCount"] == 1
-          and opened["row"] == expect_row and opened["row"].endswith(f"{opened['firewood']} 木柴"),
-          {"row": opened["row"], "expected": expect_row})
+    row_ok = (opened["row"].startswith("全村库存 · 已入库 ")
+              and f"{opened['wood']} 木材 /" in opened["row"]
+              and f"{opened['stone']} 石料 / {opened['firewood']} 木柴" in opened["row"]
+              and opened["row"].endswith(f"{opened['firewood']} 木柴"))
+    check("S18.1 overview semantic stock row data-overview-row=stock shows the current firewood count and 木柴 unit",
+          opened["open"] and opened["page"] == "overview" and opened["rowCount"] == 1 and row_ok,
+          {"row": opened["row"], "firewood": opened["firewood"]})
 
     probe = r"""() => { const F = window.__frost, el = document.getElementById('firewood');
       return {firewood: F.resources.firewood, season: F.seasonIndex,

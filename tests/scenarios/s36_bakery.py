@@ -15,15 +15,21 @@ def scenario(pw, url):
 
     # ---- S36.1 初始锁阶段；解锁后按钮/目录/放置模式 ------------------------------------------------
     init = page.evaluate(r"""() => {
-      const btn = document.querySelector('#buildbar [data-build="bakery"]');
-      return {hidden: btn ? !!btn.hidden : null, locked: btn ? btn.getAttribute('data-locked') : null,
-              text: btn ? btn.textContent.trim() : null};
+      const F = window.__frost;
+      const panel = document.getElementById('pagePanel');
+      if (!panel.classList.contains('open')) panel.classList.add('open');
+      if (F.activePage !== 'build') document.querySelector('#navPages [data-page="build"]').click();
+      const fieldsTab = document.querySelector('#pageContent [data-category="fields"]');
+      if (fieldsTab) fieldsTab.click();
+      F.renderPage();
+      const btn = document.querySelector('#pageContent [data-build-card="bakery"]');
+      return {disabled: btn ? btn.disabled : null, stageLocked: btn ? btn.dataset.stageLocked : null,
+              text: btn ? btn.textContent.replace(/\s+/g, ' ').trim() : null};
     }""")
     ui = page.evaluate(r"""() => {
       const F = window.__frost;
       F.p2.buildSequence.unlockAll(true); F.refreshHUD();
       F.resources.wood = 200; F.resources.stone = 100;
-      const btn = document.querySelector('#buildbar [data-build="bakery"]');
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) panel.classList.add('open');
       document.querySelector('#navPages [data-page="build"]').click();
@@ -36,17 +42,15 @@ def scenario(pw, url):
       let mode = null, closed = null;
       if (card) { card.click(); mode = F.mode; closed = !panel.classList.contains('open'); }
       F.setMode('select');
-      return {hidden: btn ? !!btn.hidden : null, text: btn ? btn.textContent.trim() : null,
-              cardText, disabled, mode, closed,
+      return {cardText, disabled, mode, closed,
               isProd: F.p2.pages.productionTypes.includes('bakery'),
               hasDesc: !!F.p2.pages.productionDesc.bakery,
               kindBakery: F.p2.food.kindFor({job:{type:'bakery'}})};
     }""")
     print("  initial:", init, "\n  ui:", ui)
-    check("S36.1 未解锁阶段 4 时建造条隐藏/锁定；解锁后出现精确按钮「%s」、农业分类卡片可点进入放置模式并关闭面板（p2.food.kindFor=bakery→bread）" % BTN,
-          init["hidden"] is True and init["locked"] in ("1", "true", True)
-          and ui["hidden"] is False and ui["text"] == BTN
-          and ui["cardText"] is not None and "30 木材" in ui["cardText"] and "12 石料" in ui["cardText"]
+    check("S36.1 未解锁阶段 4 时农业分类卡片锁定；解锁后面包房卡片可点进入放置模式并关闭面板（p2.food.kindFor=bakery→bread）",
+          init["disabled"] is True and init["stageLocked"] == "1" and "第 4 阶段解锁" in (init["text"] or "")
+          and ui["cardText"] is not None and "面包房" in ui["cardText"] and "30 木材" in ui["cardText"] and "12 石料" in ui["cardText"]
           and ui["disabled"] is False and ui["mode"] == "bakery" and ui["closed"] is True
           and ui["isProd"] and ui["hasDesc"] and ui["kindBakery"] == "bread",
           {"init": init, "ui": ui})

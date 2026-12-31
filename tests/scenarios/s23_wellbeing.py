@@ -19,6 +19,8 @@ def _cards(page):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
       return [...document.querySelectorAll('#pageContent .statCard')].map(el => {
         const b = el.querySelector('b'), s = el.querySelector('small');
         return [b ? b.textContent.trim() : '', s ? s.textContent.trim() : ''];
