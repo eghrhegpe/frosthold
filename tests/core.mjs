@@ -5169,8 +5169,8 @@ simCount+=8;
     { placed, woodRefund, stoneBefore, stoneAfter: sim.resources.stone, foodBefore, foodAfter: sim.resources.food });
 }
 {
-  // T58.1（P8）：狩猎批次（蛋白 2 + 皮革 0.5）部分入库时，皮革只记一次完整交付；
-  // 余下 1 蛋白后再入库时不重复累计皮革。部分入库时皮革是否应按比例分摊仍属待确认契约，
+  // T58.1（P8）：狩猎批次（肉类 2 + 皮革 0.5）部分入库时，皮革只记一次完整交付；
+  // 余下 1 肉类后再入库时不重复累计皮革。部分入库时皮革是否应按比例分摊仍属待确认契约，
   // 这里只锁定“不重复入账、不丢皮革”的可观测守恒。
   const sim = boot(); simCount++;
   sim.buildings.splice(0, sim.buildings.length);
@@ -5197,7 +5197,7 @@ simCount+=8;
   const end = { food: sim.resources.food, protein: sim.resources.foodTypes.protein,
     lotGone: !sim.groundLots.includes(lot), leather: sim.resources.leather,
     delFood: (sim.deliveries.food || 0) - delFood0, delLeather: (sim.deliveries.leather || 0) - delLeather0 };
-  check('T58.1 P8 皮革批次结算：蛋白容量只剩1时先入1/余1留批次；皮革0.5只入账一次，余下蛋白再入库不重复累计皮革，deliveries.food与protein各+2',
+  check('T58.1 P8 皮革批次结算：肉类容量只剩1时先入1/余1留批次；皮革0.5只入账一次，余下肉类再入库不重复累计皮革，deliveries.food与protein各+2',
     near(first.food, 270, 1e-6) && near(first.protein, 270, 1e-6) && near(first.lotAmount, 1, 1e-6) && first.lotStillThere
     && near(first.delFood, 1, 1e-6) && near(first.leather, 0.5, 1e-6) && near(first.delLeather, 0.5, 1e-6)
     && near(end.food, 270, 1e-6) && near(end.protein, 270, 1e-6) && end.lotGone
