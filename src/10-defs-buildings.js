@@ -1,6 +1,4 @@
-// Optional five-year scenario. Its state and save slot are independent of free play.
-const first30=/(?:^|[?&])first30(?:=1)?(?:&|$)/.test(location.search||'');
-const saveSlot=first30?'frosthold-first30-v1':'frosthold-three-save';
+// 场景（first30 / saveSlot）在 05-scenario.js 里统一声明；这里只定义建筑数据。
 const depotCenter={x:1.8,z:1.8};
 const fieldSurface={half:1.42,top:.14};
 const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮加工为口粮。",jobs:1},granary:{label:'粮仓',cost:{wood:20},w:2,d:2,desc:'本仓可储存合计 120 原粮与口粮。搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',cost:{wood:25},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
@@ -32,7 +30,7 @@ function insulationText(b){
  if(!spec||spec.insulation>=1)return '';
  return `冬季柴耗约降 ${Math.round((1-spec.insulation)*100)}%`;
 }
-if(first30){
+if(SCENARIO.rules.challengeCatalogText){
  buildingDefs.house.desc='提供 3 张床，夏末按名额和余粮入住。';
  buildingDefs.gather.desc='首夏起按活树采集，每季每树 1.5 粮，每屋最多 9 粮。';
 }

@@ -56,25 +56,19 @@ p2.housingHeat={
  spec:residentialHeatSpec,
 };
 function stepWorld(dt){
- // The teaching ledger closes after the last 50 ms of the outgoing season.
- // Keep the timing of existing free games, including their saved fractions.
- if(lesson&&seasonTime+dt>90+1e-8){
+ // 换季切分对所有场景统一：一次 stepWorld 不跨季节边界，跨过时按「到季节末的余量 + 剩余量」
+ // 递归结算（因此每个小段的口粮/柴耗都按它所在的季节口径计），到 90 秒的末尾再 advanceSeason()。
+ // 五年挑战的教学账本要求末段 50 ms 也对齐季节边界，旧实现只有 lesson 做了切分，现在共用。
+ if(seasonTime+dt>90+1e-8){
   const part=90-seasonTime;
   stepWorld(part);stepWorld(dt-part);return;
  }
- let remaining=dt;
- while(remaining>0){
-  const part=Math.min(remaining,90-seasonTime);
-  growFields(part);
-  seasonTime+=part;
-  remaining-=part;
-  // Phase 4.3 实验早霜：仅 resources.frostExperiment===true 时由 24-frost.js 结算；
-  // 默认关闭时连函数调用都不发生，数值/随机流/golden 不变。大跳步跨过降霜时刻也能在
-  // 换季清作物（advanceSeason→frostFields）之前标记减产。
-  if(p2.frost&&typeof p2.frost.enable==='function'&&p2.frost.enable()&&typeof p2.frost.check==='function')p2.frost.check();
-  if(lesson||seasonTime<90)break;
-  advanceSeason();
- }
+ growFields(dt);
+ seasonTime+=dt;
+ // Phase 4.3 实验早霜：仅 resources.frostExperiment===true 时由 24-frost.js 结算；
+ // 默认关闭时连函数调用都不发生，数值/随机流/golden 不变。大跳步跨过降霜时刻也能在
+ // 换季清作物（advanceSeason→frostFields）之前标记减产。
+ if(p2.frost&&typeof p2.frost.enable==='function'&&p2.frost.enable()&&typeof p2.frost.check==='function')p2.frost.check();
  gameTime+=dt;
  const winter=seasonIndex===3;
  p2.food.consume(villagers.length*dt*(winter?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther),'daily'); // reason 标签只供 17-causal-ledger 记账，不参与数值
@@ -101,12 +95,12 @@ function stepWorld(dt){
  // back into population instead of being a decorative number.
  if(typeof p2.peopleEnabled==='function'&&p2.peopleEnabled()){
   p2.familyGrowthTick(dt);
- }else if(!lesson&&villagers.length<popCap()&&resources.food>=20&&growthFoodSafe()&&p2.wellbeing.allowsGrowth()){popTimer-=dt;if(popTimer<=0){p2.food.consume(10,'growth');spawnVillager();villagers.at(-1).readyAt=gameTime+30;popTimer=20;message('新居民来到聚落定居，人口增加！')}}else if(popTimer<8)popTimer=8;
+ }else if(SCENARIO.immigration.mode==='growth'&&villagers.length<popCap()&&resources.food>=20&&growthFoodSafe()&&p2.wellbeing.allowsGrowth()){popTimer-=dt;if(popTimer<=0){p2.food.consume(10,'growth');spawnVillager();villagers.at(-1).readyAt=gameTime+30;popTimer=20;message('新居民来到聚落定居，人口增加！')}}else if(popTimer<8)popTimer=8;
  p2.wellbeing.declineStep(dt);
- if(!lesson)raidTimer-=dt;if(!lesson&&raidTimer<=0&&!raid){spawnRaid();raidTimer=190;message('警告：狼群自西侧逼近聚落！')}
+ if(SCENARIO.events.raids)raidTimer-=dt;if(SCENARIO.events.raids&&raidTimer<=0&&!raid){spawnRaid();raidTimer=190;message('警告：狼群自西侧逼近聚落！')}
  if(raid){watchTowersFire(dt);if(raid){const dx=0-raid.x,dz=0-raid.z,d=Math.hypot(dx,dz)||1;raid.x+=dx/d*dt*.35;raid.z+=dz/d*dt*.35;raid.mesh.position.set(raid.x,heightAt(raid.x,raid.z)+Math.abs(Math.sin(gameTime*9))*.04,raid.z);raid.mesh.rotation.y=Math.atan2(dx,dz);if(d<1.2){p2.food.consume(12,'raid');resources.lastBreachAt=gameTime;clearRaid();message('狼群冲破防线，抢走了 12 食物！')}}}
  for(let i=effects.length-1;i>=0;i--){const fx=effects[i];fx.ttl-=dt;fx.line.material.opacity=Math.max(0,fx.ttl/.18)*.9;if(fx.ttl<=0){releaseBoltLine(fx.line);effects.splice(i,1)}}
- if(lesson&&seasonTime>=90-1e-8)advanceSeason();
+ if(seasonTime>=90-1e-8)advanceSeason();
  if(lesson)lessonCheckStop();
  sampleEconomy();
  /* no DOM writes here: refreshHUD / refreshSeasonHud / refreshAlert run from the render loop at 10 Hz real time, so simulation cost stays independent of the number of viewers (and of fast-forward) */

@@ -1,6 +1,6 @@
 {
  "t": 1080,
- "season": 3,
+ "season": 0,
  "food": 1.93,
  "wood": 280,
  "stone": 23,
@@ -28,7 +28,7 @@
   "wood": 370,
   "stone": 5
  },
- "removedForest": 82,
+ "removedForest": 81,
  "clearedRock": 4,
  "roads": 33,
  "villagerStates": [

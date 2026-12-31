@@ -91,7 +91,7 @@ globalThis.__sim = {
   get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
   get removedForest(){return removedForest}, stoneSeconds,pitStock,get clearedRock(){return clearedRock}, get excavations(){return excavations},
   get deliveries(){return deliveries}, get gameTime(){return gameTime},
-  get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v}, set seasonTime(v){seasonTime=v},
+  get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v}, get seasonTime(){return seasonTime}, set seasonTime(v){seasonTime=v},
   get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},
   get mode(){return mode},
   get selected(){return selected},
@@ -103,7 +103,7 @@ globalThis.__sim = {
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, genericBuildingModel,
   regularForageUsed, regularForageLeft, regularForageTake,
-  buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason,
+  buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
   goalState,siteStatus,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
@@ -3237,6 +3237,33 @@ simCount+=8;
   const ok = sim.growthBlockReason();
   sim.popTimer = 0; sim.fast(1);
   check('T20j 口粮充足后恢复自然增长', ok.code === 'ready' && sim.villagers.length > pop0, { ok, pop: sim.villagers.length });
+}
+
+// ---- T21 场景配置（Scenario）：两套入口共用同一模拟引擎，场景只声明调度/事件/引导开关 ----------------
+{
+  const sim = boot(); simCount++;
+  const cfg = sim.SCENARIO;
+  check('T21a 自由经营场景配置：自然增长、狼袭开、阶段建议/年册/固定岗开、公共林食、不保护采集树',
+    cfg.id === 'free' && cfg.immigration.mode === 'growth' && cfg.events.raids === true
+    && cfg.rules.buildSequence === true && cfg.rules.yearbook === true && cfg.rules.fixedPosts === true
+    && cfg.rules.forageQuota === false && cfg.rules.protectForageTrees === false && cfg.rules.challengeDispatch === false,
+    cfg);
+  // 换季对所有场景统一：跨 90 s 边界当步换季、余量按新季节继续结算（旧自由经营因浮点累积会晚一拍）。
+  sim.seasonTime = 90 - 0.01; sim.stepWorld(0.02);
+  check('T21b 自由经营跨 90 s 边界当步换季并保留余量', sim.seasonIndex === 1 && Math.abs(sim.seasonTime - 0.01) < 1e-6, { season: sim.seasonIndex, t: sim.seasonTime });
+}
+{
+  const sim = boot(null, true); simCount++;
+  const cfg = sim.SCENARIO;
+  check('T21c 五年挑战场景配置：夏末配额接人、关狼袭、票据林食+计划派工、关阶段建议/年册/固定岗、默认固定农职',
+    cfg.id === 'five-year' && cfg.immigration.mode === 'scheduled' && cfg.events.raids === false
+    && cfg.rules.buildSequence === false && cfg.rules.yearbook === false && cfg.rules.fixedPosts === false
+    && cfg.rules.forageQuota === true && cfg.rules.protectForageTrees === true && cfg.rules.challengeDispatch === true
+    && cfg.rules.autoFarmHarvest === false && cfg.starting.defaultAutoFarm === true
+    && sim.resources.autoFarm === true, cfg);
+  // 五年挑战的狼袭关闭走 SCENARIO.events.raids：计时不启动，普通狼袭永不触发。
+  sim.raidTimer = 0.01; sim.fast(2);
+  check('T21d 五年挑战不触发普通狼袭（场景事件开关）', !sim.raid, { raid: !!sim.raid });
 }
 
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------

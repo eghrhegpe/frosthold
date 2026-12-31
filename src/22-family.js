@@ -391,7 +391,7 @@ function familyAdmitHousehold(dt) {
   return true;
 }
 function familyGrowthTick(dt) {
-  if (!familyEnabled() || (typeof lesson !== 'undefined' && lesson)) return;
+  if (!familyEnabled() || !SCENARIO.rules.family) return;
   familyEnsureProfiles();
   const st = familyState();
   if (st) familyGrowChildren(st);

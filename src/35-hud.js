@@ -51,7 +51,7 @@ function storageRoom(store,except){
  if(store?.active===false)return 0;
  const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-grainStock(store);
  // Leave a two-batch buffer at the central depot for edible deliveries.
- const buffer=first30&&!store&&except?.kind==='rawGrain'?12:0;
+ const buffer=SCENARIO.rules.depotRawGrainBuffer&&!store&&except?.kind==='rawGrain'?12:0;
  // Keep one mill batch of headroom free of raw grain so milling can always
  // deliver its edible output into storage and let consumption drain it.
  const rawSlack=except?.kind==='rawGrain'?12:0;

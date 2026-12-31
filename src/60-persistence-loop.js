@@ -14,13 +14,13 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(saveSlot));buil
   for(const b of d.buildings||[])if(b.progress>=1)
    buildSeqPeak=Math.max(buildSeqPeak,BUILD_STAGES.findIndex(s=>s.unlocks.includes(b.type)));
  }
- if(!d){clearStarterBuffer();seedStarterRoads();if(lesson)resources.autoFarm=true;return;}
+ if(!d){clearStarterBuffer();seedStarterRoads();if(SCENARIO.starting.defaultAutoFarm)resources.autoFarm=true;return;}
  if(lesson&&d.lesson){
   Object.assign(lesson,d.lesson);
   // Re-score old campaigns from the frozen fifth winter, never the live village.
   if(lesson.result&&lesson.summary)lesson.result=lessonGoals(lesson.summary);
  }
- groundLots.splice(0,groundLots.length,...(d.groundLots||d.grainLots?.map(l=>({...l,kind:'food',foodKind:'grain',source:'farm'}))||[]));workOptions.posts=!lesson&&d.workOptions?.posts===true;workOptions.haul=d.workOptions?.haul!==false;workOptions.crops=d.workOptions?.crops!==false;workOptions.move=d.workOptions?.move===true;workOptions.grid=d.workOptions?.grid!==false;if(typeof p2.familyLoadBegin==='function')p2.familyLoadBegin();roleCaps=d.roleCaps||{};resources=d.resources||resources;if(typeof foodLedgerNormalize==='function')foodLedgerNormalize(resources);
+ groundLots.splice(0,groundLots.length,...(d.groundLots||d.grainLots?.map(l=>({...l,kind:'food',foodKind:'grain',source:'farm'}))||[]));workOptions.posts=SCENARIO.rules.fixedPosts&&d.workOptions?.posts===true;workOptions.haul=d.workOptions?.haul!==false;workOptions.crops=d.workOptions?.crops!==false;workOptions.move=d.workOptions?.move===true;workOptions.grid=d.workOptions?.grid!==false;if(typeof p2.familyLoadBegin==='function')p2.familyLoadBegin();roleCaps=d.roleCaps||{};resources=d.resources||resources;if(typeof foodLedgerNormalize==='function')foodLedgerNormalize(resources);
  // R10 旧档一次性迁移：石基住宅曾因建筑白名单不含变体，把坐标数组写在
  // resources.stoneHouseKeys。读到旧数组时，仅在内存给“当前同坐标的民居”补 variant，
  // 随后删除该并行状态；之后变体随建筑自身保存，不再依赖坐标。旧档若经历过

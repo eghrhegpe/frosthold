@@ -150,7 +150,8 @@ function offerPickup(v,lots,tried,urgent,foodOnly=false){
  // Under automatic field scheduling, a glut of grain lots shortens the normal 6 s pickup grace
  // so idle hands haul the backlog before taking more field tasks.
  const delay=urgent&&resources.autoFarm&&foodLotBacklog()>=PICKUP_BACKLOG_LOTS?PICKUP_BACKLOG_DELAY:PICKUP_URGENT_DELAY;
- const queue=lesson?[...lots].sort((a,b)=>Number(b.kind==='food')-Number(a.kind==='food')):lots;
+ // 抢收/搬运排序对所有场景统一：成品口粮批次优先于其它地面货（原先只有五年挑战这么排）。
+ const queue=[...lots].sort((a,b)=>Number(b.kind==='food')-Number(a.kind==='food'));
  for(const l of queue){
   if(foodOnly&&!l.foodKind)continue;
   if(l.worker||tried.has(l)||urgent&&gameTime-l.since<delay)continue;
