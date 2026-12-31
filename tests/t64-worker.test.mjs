@@ -1,0 +1,87 @@
+// Transport/merge/lifecycle controls; full actual T6.4 still runs in core.mjs.
+import assert from 'node:assert/strict';
+import { fork } from 'node:child_process';
+import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
+import { launchWorker, sealReceipt, validateReceipt, selectParallel, runRows, seeds } from './t64-worker.mjs';
+
+const self = fileURLToPath(import.meta.url);
+const token = '1'.repeat(32);
+const identity = { htmlPath: '/fixture', htmlSha256: 'abc', goldenSha256: 'def',
+  primaryGoldenSha256: 'ghi', coreSha256: 'jkl', campaignSha256: 'mno' };
+const records = seeds.map(seed => ({ seed, ticks: 36000, boots: 1, row: { seed, food: 1 } }));
+const metrics = { actualBoots: 3 };
+const good = () => sealReceipt(token, identity, records, metrics);
+const send = msg => new Promise((resolve,reject) => process.send(msg,err=>err?reject(err):resolve()));
+const fault = process.argv.find(v=>v.startsWith('--fault='))?.split('=')[1];
+if (fault) {
+  if (fault === 'supervisor') {
+    const job = launchWorker(self,['--fault=hang'],{timeoutMs:30000});
+    await send({pid:job.pid});
+    await job.done;
+    process.exit(0);
+  }
+  if (fault === 'hang') { setInterval(()=>{},1000); }
+  else if (fault === 'missing') process.exit(0);
+  else if (fault === 'throw') throw new Error('fixture worker failure');
+  else if (fault === 'nonzero') { await send(good()); process.exit(7); }
+  else if (fault === 'duplicate') { await send(good()); await send(good()); process.exit(0); }
+  else if (fault === 'signal') { process.kill(process.pid,'SIGTERM'); }
+  else if (fault === 'malformed') { await send({payload:{}}); process.exit(0); }
+  else if (fault === 'good') { await send(good()); process.exit(0); }
+} else {
+  let passed=0;
+  const pass = name => { passed++; console.log('PASS '+name); };
+  const rejects = (receipt, expectedToken=token, expectedIdentity=identity) => {
+    assert.throws(()=>validateReceipt(receipt,expectedToken,expectedIdentity));
+  };
+  assert.deepEqual(validateReceipt(good(),token,identity),records);
+  pass('sealed receipt accepts exact three full seeds');
+  rejects({...good(),sha256:'tampered'}); pass('checksum mismatch rejects');
+  rejects(good(),'wrong'); pass('wrong launch token rejects');
+  rejects(good(),token,{...identity,htmlSha256:'stale'}); pass('stale HTML SHA rejects');
+  rejects(good(),token,{...identity,goldenSha256:'stale'}); pass('stale challenge golden SHA rejects');
+  rejects(good(),token,{...identity,primaryGoldenSha256:'stale'}); pass('stale primary golden SHA rejects');
+  rejects(sealReceipt(token,identity,records.slice(1),metrics)); pass('missing seed rejects');
+  rejects(sealReceipt(token,identity,[records[0],records[0],records[2]],metrics)); pass('duplicate seed rejects');
+  rejects(sealReceipt(token,identity,[...records,{seed:99}],metrics)); pass('extra seed rejects');
+  rejects(sealReceipt(token,identity,[{...records[0],ticks:35999},...records.slice(1)],metrics)); pass('shortened tick count rejects');
+  rejects(sealReceipt(token,identity,[{...records[0],row:{seed:3}},...records.slice(1)],metrics)); pass('row identity mismatch rejects');
+  rejects(sealReceipt(token,identity,records,{actualBoots:2})); pass('wrong boot count rejects');
+  const exists=self, absent=self+'.missing-baseline';
+  assert.equal(selectParallel(['--parallel-core'],exists,exists).enabled,true);
+  assert.equal(selectParallel(['--parallel-core','--update-golden'],exists,exists).enabled,false);
+  assert.equal(selectParallel(['--parallel-core','--update-challenge-golden'],exists,exists).enabled,false);
+  assert.equal(selectParallel(['--parallel-core','--intents'],exists,exists).enabled,false);
+  assert.equal(selectParallel(['--parallel-core','--serial-core'],exists,exists).enabled,false);
+  assert.equal(selectParallel(['--parallel-core'],exists,absent).enabled,false);
+  assert.equal(selectParallel([],exists,exists).enabled,false);
+  pass('serial and all golden update/specialized/missing modes stay serial');
+  const fakeBoot=()=>({stepWorld(dt){ assert.equal(dt,.05); }});
+  const fakeRun=(boot,seed)=>{const sim=boot();for(let n=0;n<36000;n++)sim.stepWorld(.05);return {seed};};
+  assert.equal(runRows(fakeBoot,fakeRun).reduce((n,r)=>n+r.ticks,0),108000);
+  assert.throws(()=>runRows(fakeBoot,(boot,seed)=>{boot().stepWorld(.05);return {seed};}));
+  pass('actual tick wrapper rejects shortened synthetic campaign');
+  for(const variant of ['good','missing','throw','nonzero','duplicate','signal','malformed','hang']){
+    const job=launchWorker(self,['--fault='+variant],{timeoutMs:variant==='hang'?500:10000});
+    const terminal=await job.done;
+    if(variant==='good') {
+      assert.equal(terminal.ok,true);
+      assert.deepEqual(validateReceipt(terminal.receipt,token,identity),records);
+    } else if(variant==='malformed') {
+      assert.equal(terminal.ok,true); rejects(terminal.receipt);
+    } else assert.equal(terminal.ok,false);
+    assert.throws(()=>process.kill(job.pid,0),{code:'ESRCH'});
+    pass('real child '+variant+' terminal receipt and no leftover process');
+  }
+  // Parent termination kills and joins the live worker, not just its own exit.
+  const supervisor=fork(self,['--fault=supervisor'],{stdio:['ignore','inherit','inherit','ipc']});
+  const closed=once(supervisor,'close');
+  const [{pid:workerPid}]=await once(supervisor,'message');
+  supervisor.kill('SIGTERM');
+  const [code]=await closed;
+  assert.equal(code,143);
+  assert.throws(()=>process.kill(workerPid,0),{code:'ESRCH'});
+  pass('supervisor SIGTERM leaves no worker orphan');
+  console.log('T64 WORKER CONTROLS: '+passed+'/'+passed+' passed');
+}

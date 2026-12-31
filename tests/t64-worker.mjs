@@ -1,0 +1,138 @@
+// Only T6.4: run complete five-year challenge seeds in one background process.
+// A receipt is transport evidence, not a substitute for the parent's original golden comparison.
+import { fork } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
+import { readFileSync, realpathSync, existsSync } from 'node:fs';
+
+export const seeds = Object.freeze([11, 3, 19]);
+export const ticksPerSeed = 36000;
+export const sha256 = value => createHash('sha256').update(value).digest('hex');
+
+export function inputIdentity({ htmlPath, htmlBytes, goldenPath, primaryGoldenPath, corePath, campaignPath }) {
+  return {
+    htmlPath: realpathSync(htmlPath),
+    htmlSha256: sha256(htmlBytes),
+    goldenSha256: sha256(readFileSync(goldenPath)),
+    primaryGoldenSha256: sha256(readFileSync(primaryGoldenPath)),
+    coreSha256: sha256(readFileSync(corePath)),
+    campaignSha256: sha256(readFileSync(campaignPath)),
+  };
+}
+
+export function selectParallel(args, goldenPath, challengePath) {
+  if (!args.includes('--parallel-core')) return { enabled: false, reason: 'serial' };
+  const compatible = new Set(['--parallel-core', '--profile-core']);
+  if (args.some(a => a.startsWith('--') && !compatible.has(a))) {
+    return { enabled: false, reason: 'specialized, serial or golden-update mode' };
+  }
+  if (!existsSync(goldenPath) || !existsSync(challengePath)) {
+    return { enabled: false, reason: 'missing golden: serial generation only' };
+  }
+  return { enabled: true, reason: 'parallel T6.4' };
+}
+
+// This wrapper counts actual calls; no shortened/replayed ticks, no shared context.
+export function runRows(boot, runCampaign, checkParent = () => {}) {
+  const records = [];
+  for (const seed of seeds) {
+    let ticks = 0, boots = 0;
+    const countedBoot = (...opts) => {
+      const sim = boot(...opts);
+      boots++;
+      const original = sim.stepWorld;
+      sim.stepWorld = function (dt) {
+        if (dt !== .05) throw new Error('T6.4 unexpected tick delta '+dt);
+        if ((ticks & 255) === 0) checkParent();
+        ticks++;
+        return original.call(sim, dt);
+      };
+      return sim;
+    };
+    const start = performance.now();
+    const row = runCampaign(countedBoot, seed, 'base', false, null, null, true);
+    if (ticks !== ticksPerSeed || boots !== 1 || row.seed !== seed) {
+      throw new Error('T6.4 incomplete seed '+JSON.stringify({seed,ticks,boots,rowSeed:row.seed}));
+    }
+    records.push({ seed, ticks, boots, row, wallMs: performance.now() - start });
+  }
+  return records;
+}
+
+export function sealReceipt(token, identity, records, metrics) {
+  const payload = { version: 1, kind: 'T6.4', token, identity, records, metrics };
+  return { payload, sha256: sha256(JSON.stringify(payload)) };
+}
+
+export function validateReceipt(receipt, token, identity) {
+  const p = receipt?.payload;
+  if (!p || typeof p !== 'object' || receipt.sha256 !== sha256(JSON.stringify(p))) {
+    throw new Error('invalid T6.4 receipt checksum');
+  }
+  if (p.version !== 1 || p.kind !== 'T6.4' || p.token !== token ||
+      JSON.stringify(p.identity) !== JSON.stringify(identity)) {
+    throw new Error('T6.4 receipt input identity mismatch');
+  }
+  if (!Array.isArray(p.records) || p.records.length !== seeds.length) {
+    throw new Error('T6.4 receipt missing or extra seeds');
+  }
+  for (let i = 0; i < seeds.length; i++) {
+    const record = p.records[i], seed = seeds[i];
+    if (!record || record.seed !== seed || record.ticks !== ticksPerSeed ||
+        record.boots !== 1 || !record.row || record.row.seed !== seed) {
+      throw new Error('T6.4 receipt bad seed, duplicate, incomplete ticks or row '+seed);
+    }
+  }
+  if (p.metrics?.actualBoots !== seeds.length) throw new Error('T6.4 receipt invalid actual boot count');
+  return p.records;
+}
+
+// Always resolve to a terminal result (including on error); the parent may be
+// synchronously executing another long scenario while the worker exits.
+export function launchWorker(scriptPath, args, { timeoutMs = 10*60*1000 } = {}) {
+  const child = fork(scriptPath, args, { stdio: ['ignore','inherit','inherit','ipc'] });
+  let closed = false, messages = 0, receipt, error = null, exit;
+  const kill = signal => {
+    if (!closed) { try { child.kill(signal); } catch {} }
+  };
+  const onExit = () => kill('SIGKILL');
+  const onSignal = signal => {
+    kill('SIGTERM');
+    // Do not abandon the child on a handled signal; wait briefly for its close.
+    const exitCode = signal === 'SIGINT' ? 130 : 143;
+    child.once('close', () => process.exit(exitCode));
+    setTimeout(() => { kill('SIGKILL'); process.exit(exitCode); }, 1500).unref();
+  };
+  const onInt = () => onSignal('SIGINT'), onTerm = () => onSignal('SIGTERM');
+  process.once('exit', onExit);
+  process.once('SIGINT', onInt);
+  process.once('SIGTERM', onTerm);
+  const timer = setTimeout(() => {
+    error = 'T6.4 worker timed out';
+    kill('SIGKILL');
+  }, timeoutMs);
+  const done = new Promise(resolve => { exit = resolve; });
+  child.on('message', message => {
+    if (++messages === 1) receipt = message;
+    else { error = 'T6.4 worker sent duplicate receipts'; kill('SIGKILL'); }
+  });
+  child.on('error', err => { error = String(err?.message || err); });
+  // close follows exit and IPC/stdIO closure. Never accept a message alone.
+  child.once('close', (code, signal) => {
+    closed = true;
+    clearTimeout(timer);
+    process.removeListener('exit', onExit);
+    process.removeListener('SIGINT', onInt);
+    process.removeListener('SIGTERM', onTerm);
+    if (error || code !== 0 || signal || messages !== 1) {
+      exit({ ok: false, error: error || ('T6.4 worker code='+code+' signal='+signal+' receiptCount='+messages),
+        code, signal, messages });
+    } else exit({ ok: true, receipt, code, signal, messages });
+  });
+  return { done, pid: child.pid, stop: () => kill('SIGKILL') };
+}
+
+export function startT64(corePath, identity) {
+  const token = randomBytes(16).toString('hex');
+  const job = launchWorker(corePath, [identity.htmlPath, '--internal-t64-worker='+token]);
+  return { ...job, token, identity };
+}
