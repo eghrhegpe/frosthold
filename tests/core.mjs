@@ -2659,9 +2659,10 @@ function scriptedRun() {
  const roofStaged=children.filter(c=>c.userData&&c.userData.stage==='roof').length;
  const recessed=children.filter(c=>typeof c.scale.z==='number'&&Math.abs(c.scale.z-.68)<1e-9);
  const last=children[children.length-1];
- check('T12.7 house 工厂组合出足量屋身子节点（foundation/walls/门窗/烟囱等，含庭院）',children.length>=20,{count:children.length});
+ // 门窗/基础/木框架已抽成嵌套零件组，直接子节点数量比旧版内联时少，但仍应包含各组成部分与庭院。
+ check('T12.7 house 工厂组合出足量屋身子节点（含嵌套零件组：基础/门窗/框架/烟囱/庭院）',children.length>=12,{count:children.length});
  check('T12.7 存在 roof 阶段标记子节点（屋顶/山墙构件）',roofStaged>=3,{roofStaged});
- check('T12.7 Recess 内收作用于屋身：多个子节点 scale.z≈0.68、门前方向 z 被平移',recessed.length>=10&&children.some(c=>Math.abs(c.position.z+.295)<1e-9),{recessed:recessed.length});
+ check('T12.7 Recess 内收作用于屋身：多个子节点/零件组 scale.z≈0.68、门前方向 z 被平移',recessed.length>=5&&children.some(c=>Math.abs(c.position.z+.295)<1e-9),{recessed:recessed.length});
  check('T12.7 庭院作为最后一个子节点加入且未被 Recess 缩放（vertex-color yard）',
    !!last&&last.userData&&last.userData.stage==='roof'&&typeof last.scale.z!=='number');
  // x=3,z=4 时 (floor(3/2)+floor(4/2))=1+2=3 为奇数，庭院水平翻转。
@@ -2673,8 +2674,10 @@ function scriptedRun() {
  const sim=boot();simCount++;
  const expected=['barn','blacksmith','dorm','farm','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','watch','woodcutter'];
  const registered=sim.listBuildingModels();
- check('T12.8 注册表包含全部 20 个建筑类型（含原 p2.meshes 钩子与 farm/plot/通用兜底）',
-   expected.every(t=>registered.includes(t))&&registered.length===expected.length,registered);
+ // 20 个正式建筑之外，允许建筑作品库的预览候选（当前：面包房，buildingDefs 接入在后续阶段）注册模型。
+ const previewCandidates=registered.filter(t=>!expected.includes(t));
+ check('T12.8 注册表包含全部 20 个正式建筑类型 + 预览候选 bakery（含原 p2.meshes 钩子与 farm/plot/通用兜底）',
+   expected.every(t=>registered.includes(t))&&registered.length===expected.length+1&&previewCandidates.join(',')==='bakery',registered);
  check('T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）',sim.p2.meshes===undefined,typeof (sim.p2.meshes));
  const failures=[];
  for(const t of expected.concat(['stoneHouse'])){
@@ -2697,8 +2700,13 @@ function scriptedRun() {
  const missing=defs.filter(t=>!sim.getBuildingModel(norm(t)));
  check('T12.9 buildingDefs 里的每个正式建筑（stoneHouse 归一化为 house）都命中注册表，不漏注册',missing.length===0,missing);
  const registered=sim.listBuildingModels();
- const orphan=registered.filter(t=>!defs.some(d=>norm(d)===t));
- check('T12.9 注册表里没有 buildingDefs 之外的孤儿模型（预览器/游戏类型集合一致）',orphan.length===0,orphan);
+ const viewerSrc=fs.readFileSync(path.join(root,'tools/building-viewer/app.js'),'utf8');
+ const sup={};
+ for(const m of viewerSrc.matchAll(/^  (\w+): \{ label: '([^']+)', w: (\d+), d: (\d+) \},$/gm)) sup[m[1]]={label:m[2],w:+m[3],d:+m[4]};
+ const orphan=registered.filter(t=>!defs.some(d=>norm(d)===t)&&!sup[t]);
+ check('T12.9 注册表里没有孤儿模型：每个已注册类型要么有 buildingDefs，要么在预览器候选中显式登记',orphan.length===0,orphan);
+ const previewOnly=registered.filter(t=>!defs.some(d=>norm(d)===t));
+ check('T12.9 当前仅 bakery 是预览候选（有模型、无 buildingDefs，预览器可看但游戏内不可建造）',previewOnly.join(',')==='bakery',previewOnly);
  check('T12.9 market 的通用小屋是显式注册：getBuildingModel("market") === genericBuildingModel',
    sim.getBuildingModel('market')===sim.genericBuildingModel);
  // 未知类型不再静默生成通用小屋，而是抛出带类型名的错误。
@@ -2709,12 +2717,13 @@ function scriptedRun() {
  let err2=null;
  try{ sim.makeBuilding('mill',3,4,0,1); }catch(e){ err2=String(e&&e.message||e); }
  check('T12.9 已注册建筑 mill 正常产出（对照组）',err2===null,err2);
- // 预览器只读补齐的 7 个运行期 def 必须与游戏真实 buildingDefs 一致（标题/占地），防止单一事实源漂移。
- const viewerSrc=fs.readFileSync(path.join(root,'tools/building-viewer/app.js'),'utf8');
- const sup={};
- for(const m of viewerSrc.matchAll(/^  (\w+): \{ label: '([^']+)', w: (\d+), d: (\d+) \},$/gm)) sup[m[1]]={label:m[2],w:+m[3],d:+m[4]};
- const mismatch=Object.entries(sup).filter(([t,d])=>!sim.buildingDefs[t]||sim.buildingDefs[t].w!==d.w||sim.buildingDefs[t].d!==d.d||sim.buildingDefs[t].label!==d.label);
- check('T12.9b 预览器补齐的 buildingDefs 与游戏定义逐项一致（7 个）',Object.keys(sup).length===7&&mismatch.length===0,{count:Object.keys(sup).length,mismatch});
+ // 预览器补齐的 8 个条目里，7 个是运行期 buildingDefs（必须与游戏一致），1 个是预览候选 bakery（游戏内尚无 def）。
+ const withDef=Object.keys(sup).filter(t=>sim.buildingDefs[t]);
+ const mismatch=withDef.filter(t=>sim.buildingDefs[t].w!==sup[t].w||sim.buildingDefs[t].d!==sup[t].d||sim.buildingDefs[t].label!==sup[t].label);
+ const pending=Object.keys(sup).filter(t=>!sim.buildingDefs[t]);
+ check('T12.9b 预览器补齐的 7 个运行期 def 与游戏定义逐项一致，其余 1 个为预览候选 bakery',
+   Object.keys(sup).length===8&&withDef.length===7&&pending.join(',')==='bakery'&&mismatch.length===0,
+   {count:Object.keys(sup).length,withDef:withDef.length,pending,mismatch});
 }
 
 // ---- T12.10 变体契约：house 的 stone 变体登记在注册表，工具可自动列出 ----

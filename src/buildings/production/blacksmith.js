@@ -1,7 +1,7 @@
 // 铁匠铺（阶段 4 从 12-p2-tools.js 的 p2.meshes 钩子原样迁出；几何/顺序不变）。
 registerBuildingModel('blacksmith', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
-    box(1.78,.08,1.58,mats.soil,0,.05,0);
+    const pad=createSoilPad({width:1.78,depth:1.58,thickness:0.08,material:mats.soil});pad.position.set(0,0.01,0);g.add(pad);
     /* 石炉 + 烟囱 + 炉口 + 炉火 */
     box(.98,.9,.86,mats.stone,-.38,.49,.02);
     box(.62,.32,.5,mats.dark,-.38,.22,.48);

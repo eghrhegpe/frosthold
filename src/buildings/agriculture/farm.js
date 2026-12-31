@@ -8,13 +8,13 @@
  const plantsPerBed=cropRows.length*cropOffsets.length;
  function makeBeds(g,box,small=false){
   if(small){
-   box(.98,.12,.98,mats.soil,0,fieldSurface.top-.06,0);
+   const sp=createSoilPad({width:.98,depth:.98,thickness:.12,material:mats.soil});sp.position.set(0,fieldSurface.top-.12,0);g.add(sp);
    for(const z of [-.29,.29])box(.96,.06,.18,mats.cropRow,0,.17,z);
    const plants=new THREE.InstancedMesh(boxGeo(1,1,1),mats.whiteCrop??=new THREE.MeshStandardMaterial({color:0xffffff}),4);
    plants.frustumCulled=false;plants.visible=false;g.add(plants);
    g.userData.beds=[{plants,stage:0}];return;
   }
-  box(fieldSurface.half*2,.12,fieldSurface.half*2,mats.soil,0,fieldSurface.top-.06,0);
+  const sp=createSoilPad({width:fieldSurface.half*2,depth:fieldSurface.half*2,thickness:.12,material:mats.soil});sp.position.set(0,fieldSurface.top-.12,0);g.add(sp);
   g.userData.beds=[-1,1].map(side=>{
    const plants=new THREE.InstancedMesh(boxGeo(1,1,1),mats.whiteCrop??=new THREE.MeshStandardMaterial({color:0xffffff}),plantsPerBed);
    plants.frustumCulled=false;

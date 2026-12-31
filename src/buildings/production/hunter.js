@@ -1,11 +1,11 @@
 // 狩猎小屋（阶段 4 从 14-p2-hunter.js 的 p2.meshes 钩子原样迁出；几何/顺序不变）。
 registerBuildingModel('hunter', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
-    box(1.7,.08,1.5,mats.soil,0,.05,0);
+    const pad=createSoilPad({width:1.7,depth:1.5,thickness:0.08,material:mats.soil});pad.position.set(0,0.01,0);g.add(pad);
     /* 小木屋：木墙 + 四坡顶 + 小门 + 门旁兽皮 */
     box(1.1,.85,.95,wood,-.28,.47,-.12);
     roofMesh(1.35,.55,1.15,roof,-.28,.98,-.12);
-    box(.32,.58,.08,mats.dark,-.28,.3,.37);
+    const hunterDoor=createDoor({width:.32,height:.58,depth:.08,slabMaterial:mats.dark});hunterDoor.position.set(-.28,.01,.37);g.add(hunterDoor);
     box(.24,.3,.05,mats.sack,.12,.5,.37);
     /* 门楣鹿角：猎人小屋的标志 */
     for(const sg of[-1,1]){

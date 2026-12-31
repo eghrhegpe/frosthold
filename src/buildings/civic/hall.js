@@ -1,13 +1,13 @@
 // 议事厅（阶段 4 从 10-defs-buildings.js 内置分支迁出；几何/顺序不变；屋顶用 hall 专属 roofBlue）。
 registerBuildingModel('hall', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
-  box(2.9,.16,2.7,mats.stone,0,.08,0);box(1.5,.08,.44,mats.stone,0,.06,1.4);
+  g.add(createStonePlinth({width:2.9,depth:2.7,height:.16,material:mats.stone}));box(1.5,.08,.44,mats.stone,0,.06,1.4);
   box(2.5,1.06,2.3,wood,0,.69,0);box(2.62,.13,2.42,mats.gold,0,1.16,0);
   box(.78,.92,.1,mats.dark,0,.62,1.16);box(.08,.92,.12,mats.gold,0,.62,1.17);box(.95,.13,.16,mats.gold,0,1.24,1.17);
-  for(const sx of[-.75,.75])box(.26,.24,.05,mats.gold,sx,.66,1.16);
+  for(const sx of[-.75,.75]){const w=createWindow({width:.26,height:.24,depth:.05,frameMaterial:mats.gold});w.position.set(sx,.66,1.16);g.add(w);}
   box(2.5,.72,2.3,wood,0,1.58,0);
-  for(const x of[-1.2,1.2])for(const z of[-1.1,1.1])box(.14,1.78,.14,mats.dark,x,1.05,z);
-  for(const x of[-.75,0,.75])box(.28,.31,.07,mats.gold,x,1.58,1.16);
+  g.add(createCornerPosts({width:.14,depth:.14,height:1.78,spanX:2.4,spanZ:2.2,baseY:.16,material:mats.dark}));
+  for(const x of[-.75,0,.75]){const w=createWindow({width:.28,height:.31,depth:.07,frameMaterial:mats.gold});w.position.set(x,1.58,1.16);g.add(w);}
   gable(2.5,2.3,1.94,1.12,.18);
   roofPart(box(.32,.99,.32,mats.stone,-.5,2.64,-.3));
   // 镂空钟楼，金钟悬在四柱之间。

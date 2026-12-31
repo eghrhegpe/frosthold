@@ -1,8 +1,8 @@
 // 仓库（阶段 4 从 21-storage-market.js 的 p2.meshes 钩子原样迁出；几何/顺序不变）。
 registerBuildingModel('barn', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
-    box(2.7,.14,2.5,mats.soil,0,.07,0);
-    box(2.5,.2,2.3,mats.stone,0,.17,0);
+    g.add(createSoilPad({width:2.7,depth:2.5,thickness:.14,material:mats.soil}));
+    const barnPlinth=createStonePlinth({width:2.5,depth:2.3,height:.2,material:mats.stone});barnPlinth.position.set(0,.07,0);g.add(barnPlinth);
     /* 木仓身 + 正面竖向板条 */
     box(2.3,1.15,2.1,wood,0,.85,0);
     for(const rx of[-.85,-.42,0,.42,.85])box(.08,1.15,.05,mats.dark,rx,.85,1.07);

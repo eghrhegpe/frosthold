@@ -1,7 +1,7 @@
 // 劈柴场（阶段 4 从 10-defs-buildings.js 内置分支迁出；几何/顺序不变）。
 registerBuildingModel('woodcutter', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
-  box(1.7,.08,1.5,mats.soil,0,.05,0);
+  const pad=createSoilPad({width:1.7,depth:1.5,thickness:0.08,material:mats.soil});pad.position.set(0,0.01,0);g.add(pad);
   /* 劈柴墩 + 大斧 + 木楔 */
   box(.42,.34,.42,wood,0,.24,.18);
   const wcaxe=box(.06,.55,.06,wood,.11,.6,.2);wcaxe.rotation.z=-.35;

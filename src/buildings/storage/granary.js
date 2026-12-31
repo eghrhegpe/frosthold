@@ -2,11 +2,11 @@
 registerBuildingModel('granary', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
   /* 粮仓：高脚石墩 + 仓身 + 正面金色麦穗 + 粮袋 + 屋脊通风楼，不靠屋顶认 */
-  for(const x of[-.68,.68])for(const z of[-.68,.68])box(.28,.42,.28,mats.stone,x,.21,z);
+  g.add(createStonePiers({spanX:1.36,spanZ:1.36,width:.28,depth:.28,height:.42,material:mats.stone}));
   box(1.6,1.0,1.6,wood,0,.92,0);
-  for(const x of[-.76,.76])for(const z of[-.76,.76])box(.12,1.0,.12,mats.dark,x,.92,z);
+  g.add(createCornerPosts({width:.12,depth:.12,height:1.0,spanX:1.52,spanZ:1.52,baseY:.42,material:mats.dark}));
   /* 正面仓门 */
-  box(.38,.62,.06,mats.dark,0,.7,.83);
+  const granaryDoor=createDoor({width:.38,height:.62,depth:.06,slabMaterial:mats.dark});granaryDoor.position.set(0,.39,.83);g.add(granaryDoor);
   /* 麦穗徽记：茎 + 穗粒 */
   for(const sx of[-.42,.42]){
    box(.06,.58,.05,mats.gold,sx,.76,.84);

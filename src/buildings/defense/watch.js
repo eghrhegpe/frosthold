@@ -2,9 +2,9 @@
 registerBuildingModel('watch', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
   /* 瞭望塔：四柱脚手架 + 斜撑 + 平台护栏 + 顶棚 + 梯子 + 火盆 + 旗，剪影就是塔 */
-  for(const sx of[-.5,.5])for(const sz of[-.5,.5])box(.14,2.1,.14,wood,sx,1.05,sz);
-  for(const sz of[-.5,.5])for(const sg of[-1,1]){const br=box(.1,1.5,.08,wood,0,1.02,sz);br.rotation.z=sg*.68;}
-  for(const sx of[-.5,.5])for(const sg of[-1,1]){const br=box(.08,1.5,.1,wood,sx,1.02,0);br.rotation.x=sg*.68;}
+  g.add(createCornerPosts({width:.14,depth:.14,height:2.1,spanX:1.0,spanZ:1.0,material:wood}));
+  for(const sz of[-.5,.5])for(const sg of[-1,1]){const br=createTimberBrace({width:.1,length:1.5,depth:.08,material:wood});br.position.set(0,1.02,sz);br.rotation.z=sg*.68;g.add(br);}
+  for(const sx of[-.5,.5])for(const sg of[-1,1]){const br=createTimberBrace({width:.08,length:1.5,depth:.1,material:wood});br.position.set(sx,1.02,0);br.rotation.x=sg*.68;g.add(br);}
   box(1.45,.16,1.45,wood,0,2.1,0);
   /* 护栏 */
   for(const sx of[-.65,.65])box(.07,.5,.07,wood,sx,2.4,.65);

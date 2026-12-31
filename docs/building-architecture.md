@@ -158,7 +158,7 @@ python3 tests/audit.py frosthold-threejs.html s34
 ```bash
 node tools/build-viewer.mjs                       # 生成 building-viewer.html（产物不入库）
 node tools/build-viewer.mjs --check               # 校验产物与模型源码一致
-python3 tests/building_viewer.py                  # 冒烟：20 个建筑逐个渲染、变体、阶段、透明导出
+python3 tests/building_viewer.py                  # 冒烟：21 个建筑（20 正式 + 面包房预览候选）逐个渲染、变体、阶段、透明导出
 python3 tests/building_viewer.py --shot hall /tmp/hall.png --rot 1 --season autumn --w 1200 --h 800
 python3 tests/building_viewer.py --shot house /tmp/house.png --variant stone --progress 1 --transparent
 ```
@@ -167,8 +167,8 @@ python3 tests/building_viewer.py --shot house /tmp/house.png --variant stone --p
 - 页面能力：选建筑/变体（house 木屋/石基，stoneHouse 单独列出）、方向 0/90/180/270°、施工进度滑块（屋顶 <62% 隐藏、整体压扁）、
   四季背景/地面/光照、轮廓线/占地网格/地面/阴影开关、面数/网格/绘制调用统计、重置视角、导出透明底 PNG。
 - URL 参数：`?type=house&variant=stone&rot=1&progress=1&season=winter&grid=1&ground=1&outline=1&ui=0&bg=transparent`。
-- `window.__viewer` API：`set(opts)`、`getState()`、`exportPNG()`、`fit()`；`tests/building_viewer.py --shot` 用它做无 UI 截图。
-- 预览器不加载 p2 模块，`app.js` 的 `VIEWER_SUPPLEMENT_DEFS` 只读补齐 7 个运行期 buildingDefs（标题 + w/d，T12.9b 会与游戏真实 def 逐项核对）；新增建筑若 def 在 p2 文件里，记得同步。
+- `window.__viewer` API：`set(opts)`、`getState()`、`exportPNG()`、`fit()`、`structure()`（网格/面数/材质色计数/包围盒/屋顶阶段统计）；`tests/building_viewer.py --shot` 用它做无 UI 截图。
+- 预览器不加载 p2 模块，`app.js` 的 `VIEWER_SUPPLEMENT_DEFS` 只读补齐 7 个运行期 buildingDefs（标题 + w/d，T12.9b 会与游戏真实 def 逐项核对）与 1 个预览候选 `bakery`（模型与预览已就绪，buildingDefs/生产接入尚未做）；新增建筑若 def 在 p2 文件里，记得同步。
 - 变体下拉完全由 `getBuildingVariants(type)` 生成（`house` 默认「木屋」+ 注册表变体「石基住宅」），新增变体只需在模型文件里调用 `registerBuildingVariant`。
 
 ## 9. 提交约定
@@ -195,3 +195,58 @@ python3 tools/building_sheets.py export out_dir --types all --baseline old_dir  
 - `variants`：同一建筑全部已登记变体并排（默认 + 注册表变体），标注面数与哈希前缀。
 - `export`：批量透明底 PNG + `manifest.json`（sha256 / 面数 / 网格数 / 绘制调用）；`--baseline` 逐图比对哈希。
 - 所有图由页面 `__viewer.exportPNG()` 导出，Pillow 仅负责排版加标签；同参数重复运行哈希一致。
+
+## 建筑零件库（第一批：门窗 / 基础 / 木框架）
+
+目录 `src/buildings/parts/architecture/`，只抽真实多建筑复用的基础构造；生产道具通用库暂缓。
+零件统一约定：
+
+- 返回 `THREE.Group`，局部坐标：X=宽、Y=高、Z=正面（+Z），零件不决定建筑整体旋转/放置，由调用者 `position/rotation` 后加入建筑 Group。
+- 材质全部由参数注入（`*Material`），零件文件不读取 `mats.*` / `cottagePaint`，也不修改传入材质；需要换色时调用者传入另一份材质。
+- 几何参数决定构造（尺寸/厚度/是否有把手/门楣/玻璃/窗台等），不用 `style` 隐形分支。
+- 复用现有 `boxGeo` 几何缓存与 `THREE.Group`，不新增几何抽象层。
+
+| 文件 | 函数 | 局部原点 / 约定 | 当前调用建筑 |
+|---|---|---|---|
+| `architecture/doors.js` | `createDoor(opts)` | 门底中心，+Z 正面；可选门板/把手/门楣 | house、market(generic)、mill、hunter、tailor、school、dorm、granary |
+| `architecture/windows.js` | `createWindow(opts)` | 窗框中心，+Z 正面；可选玻璃/窗台 | house、generic、mill、school、dorm、hall |
+| `architecture/foundations.js` | `createSoilPad(opts)` / `createStonePlinth(opts)` / `createStonePiers(opts)` | 三者是独立几何函数；垫层/台基原点在底面中心，石墩原点在四墩底面中心；垫层支持厚度、材质、x/z 偏移 | 垫层 11 文件、台基 house/generic/barn/hall/mill、石墩 granary |
+| `architecture/frame.js` | `createCornerPosts(opts)` / `createTimberBrace(opts)` | 角柱原点在四柱底面中心；斜撑原点在构件中心，旋转由调用者设置 | house、generic、granary、hall、watch（含斜撑） |
+
+验证命令：
+
+```bash
+node build.mjs && node tools/build-viewer.mjs
+python3 tests/building_parts.py        # 材质注入/尺寸/可选部件/局部坐标/多建筑复用
+# 外观不变：先跑基线，再对比 21 张（20 类型 + house/stone）PNG 的 sha256
+python3 tools/building_sheets.py export /tmp/base --types all --include-variants
+# 改代码后
+python3 tools/building_sheets.py export /tmp/after --types all --include-variants --baseline /tmp/base
+```
+
+
+## 建筑作品库第一件：面包房（预览候选，v1）
+
+位置 `src/buildings/production/bakery.js`，当前只完成模型与预览验收，**尚未写入 `buildingDefs` / 建造菜单 / 生产链**（下一阶段接入）。
+状态机：`VIEWER_SUPPLEMENT_DEFS.bakery` 提供预览所需标题与 3×3 占地；`tests/core.mjs` T12.9 把 `bakery` 作为唯一允许的「已注册模型、暂无 buildingDefs」预览候选，防止悄悄绕过契约。
+
+设计要点：
+
+- 主屋：暖色灰泥墙 + 深色木框双坡顶；正面偏左入口、宽面包展示窗、条纹雨棚、窗外三只面包与挂架招牌。
+- 右侧附属石砌烤炉：台基、炉身、收分炉顶、炉口火光（`mats.fire` 独有 1 盏）、高烟囱（高于屋脊）。
+- 四周立面完整：正面入口/展示窗/招牌，左侧小窗与柴垛，背面小窗与斜撑；右侧为烤炉。
+- 共享零件复用：`createSoilPad`、`createStonePlinth`、`createCornerPosts`、`createTimberBrace`、`createDoor`、`createWindow`；烤炉、烟囱、雨棚、招牌、面包陈列保留为建筑独有构造，未提前抽成新零件。
+
+统计（`window.__viewer.structure()`，春季 rot 0，含占地轮廓线）：**79 网格 / 944 三角形 / 屋顶阶段 16 网格**；包围盒 3.01×2.765×3.00（落在 3×3 占地内）；四向旋转面数一致。
+
+验证命令：
+
+```bash
+node build.mjs && node tools/build-viewer.mjs
+python3 tests/building_composition.py      # 面包房静态复用 + 四向/尺寸/材质/施工阶段/透明导出
+python3 tests/test_building_baseline.py    # 22 张透明 PNG（21 旧 + bakery）逐张 SHA-256 比对 tests/building_golden.json
+```
+
+外观基线：`tests/building_golden.json` 固定 22 张图（spring / rot 0 / progress 1），其中 `bakery.png` 首次基线
+`sha256 999bc91a21788108…`（944 tri / 79 mesh / 82 calls）；21 张旧建筑哈希与零件库阶段完全一致。
+未来单个建筑做 V2 改造时只更新该建筑自己的基线条目，不整体刷新。

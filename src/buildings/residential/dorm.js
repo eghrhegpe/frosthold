@@ -4,8 +4,6 @@ registerBuildingModel('dorm', function (g, ctx) {
     box(1.86, 1.02, 1.54, wood, 0, .51, 0);
     box(1.96, .14, 1.64, mats.gold, 0, .70, 0);
     roofMesh(2.06, .70, 1.74, roof, 0, 1.38, 0);
-    box(.36, .66, .10, mats.dark, -.43, .33, .79);
-    box(.36, .66, .10, mats.dark, .43, .33, .79);
-    box(.34, .30, .08, mats.gold, -.43, .72, .80);
-    box(.34, .30, .08, mats.gold, .43, .72, .80);
+    for(const sx of[-.43,.43]){const d=createDoor({width:.36,height:.66,depth:.10,slabMaterial:mats.dark});d.position.set(sx,0,.79);g.add(d);}
+    for(const sx of[-.43,.43]){const w=createWindow({width:.34,height:.30,depth:.08,frameMaterial:mats.gold});w.position.set(sx,.72,.80);g.add(w);}
 });

@@ -2,10 +2,10 @@
 registerBuildingModel('mill', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
   box(1.5,1.15,1.65,wood,-.14,.65,0);
-  box(1.58,.22,1.72,mats.stone,-.14,.14,0);
+  const millPlinth=createStonePlinth({width:1.58,depth:1.72,height:.22,material:mats.stone});millPlinth.position.set(-.14,.03,0);g.add(millPlinth);
   roofMesh(1.7,.8,1.8,roof,-.14,1.55,0);
-  box(.34,.66,.06,mats.dark,-.14,.45,.85);
-  box(.2,.2,.05,mats.gold,.42,.78,.85);
+  const millDoor=createDoor({width:.34,height:.66,depth:.06,slabMaterial:mats.dark});millDoor.position.set(-.14,.12,.85);g.add(millDoor);
+  const millWin=createWindow({width:.2,height:.2,depth:.05,frameMaterial:mats.gold});millWin.position.set(.42,.78,.85);g.add(millWin);
   /* 引水槽 + 水闸：木轮旁一条明确的水路 */
   box(.28,.045,1.95,mats.water,.94,.035,0);
   box(.07,.26,1.95,mats.wood,.80,.13,0);
