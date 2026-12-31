@@ -9,9 +9,9 @@ function restoreForestOptions(b){
  if(Number.isFinite(b.forestCutClock))out.forestCutClock=b.forestCutClock;
  return out;
 }
-function save(){if(resettingSave)return;if(typeof p2.familySerialize==='function')p2.familySerialize();if(typeof p2.peopleSync==='function')p2.peopleSync();const data={buildStage:buildSeqState().index,roleCaps,lesson:lesson||undefined,scenarioRun:{immigration:{quota:scenarioRun.quota,quotaYear:scenarioRun.quotaYear}},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,...lot})=>({...lot,millSite:mill?[mill.x,mill.z]:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,rawGrain,millGrain,foodStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,rawGrain,millGrain,foodStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),plantedTrees:[...plantedTreeIds.keys()],stumps:[...stumps],saplings:[...saplings],removedForest:[...removedForest],clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime}))};try{localStorage.setItem(saveSlot,JSON.stringify(data))}catch(e){}}
+function save(){if(resettingSave)return;if(typeof p2.familySerialize==='function')p2.familySerialize();if(typeof p2.peopleSync==='function')p2.peopleSync();const data={cropBatchSeq,buildStage:buildSeqState().index,roleCaps,lesson:lesson||undefined,scenarioRun:{immigration:{quota:scenarioRun.quota,quotaYear:scenarioRun.quotaYear}},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,...lot})=>({...lot,millSite:mill?[mill.x,mill.z]:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,rawGrain,millGrain,foodStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,rawGrain,millGrain,foodStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),plantedTrees:[...plantedTreeIds.keys()],stumps:[...stumps],saplings:[...saplings],removedForest:[...removedForest],clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime}))};try{localStorage.setItem(saveSlot,JSON.stringify(data))}catch(e){}}
 function load(){
- let d=null,normalizedBuildings=null;
+ let d=null,normalizedBuildings=null,restoredCropBatchSeq=0;
  // 阶段 1（只解析/迁移/预验证，不写任何游戏状态）：失败直接拒绝整次加载。
  try{
   d=JSON.parse(localStorage.getItem(saveSlot));
@@ -23,14 +23,18 @@ function load(){
      if(sb&&sb.type==='house'&&!sb.variant&&stoneKeys.has(`${sb.x},${sb.z}`))sb.variant='stone';
     }
    }
-   normalizedBuildings=(d.buildings||[]).flatMap(migrateField).map(normalizeSavedBuilding);
+   normalizedBuildings=ensureUniqueBuildingIds((d.buildings||[]).flatMap(migrateField).map(normalizeSavedBuilding));
+   if(!buildingIdsUnique(normalizedBuildings))throw new Error('建筑 ID 归一化失败');
+   const maxCropBatch=ensureUniqueCropBatchIds(normalizedBuildings);
+   if(!cropBatchIdsUnique(normalizedBuildings))throw new Error('作物批次 ID 归一化失败');
+   restoredCropBatchSeq=Math.max(Number.isFinite(d.cropBatchSeq)?d.cropBatchSeq:0,maxCropBatch);
    if(d.resources){d.resources={...d.resources};delete d.resources.stoneHouseKeys;}
   }
  }catch(e){console.warn('存档读取失败',e);return;}
  if(!d){clearStarterBuffer();seedStarterRoads();if(SCENARIO.starting.defaultAutoFarm)resources.autoFarm=true;return;}
  // 阶段 2：预验证通过后再正式恢复；恢复中途失败也中止，不进入后续人口/家庭收尾。
  try{
-  buildSeqSeenStage=-1;
+  buildSeqSeenStage=-1;cropBatchSeq=Math.max(cropBatchSeq,restoredCropBatchSeq);
   buildSeqPeak=Number.isInteger(d?.buildStage)&&BUILD_STAGES[d.buildStage]?d.buildStage:0;
   if(d.buildStage==null){
    // Older settlements may have demolished prerequisites.
@@ -78,7 +82,7 @@ function load(){
  v.farmPost=site?buildings.find(b=>isField(b)&&b.progress>=1&&b.x===site[0]&&b.z===site[1]):null;
   if(v.job){
    const oldJob=v.job;
-   const nb=buildings.find(b=>b.id===oldJob.id)||buildings.find(b=>b.type===oldJob.type&&b.x===oldJob.x&&b.z===oldJob.z);
+   const nb=buildings.find(b=>b.type===oldJob.type&&b.x===oldJob.x&&b.z===oldJob.z)||buildings.find(b=>b.id===oldJob.id);
    if(nb&&nb.type===oldJob.type&&nb.progress>=1){
     v.job=nb;if(!nb.workers.includes(v))nb.workers.push(v);
     if(typeof fieldBedReady==='function'&&isField(nb)&&v.bed&&!nb.region?.some(bed=>bed===v.bed))v.bed=null;

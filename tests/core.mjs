@@ -83,7 +83,7 @@ globalThis.__sim = {
    this.searches=0;
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
-  rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
+  rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, cropDefinitions, fieldCropId, sowBed, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
@@ -4619,6 +4619,97 @@ simCount+=8;
   blocked.count===0&&/预测|可食用收成/.test(blocked.reason||'')&&allowed.count===1,
   {blocked,allowed});
  sim.buildings.pop();
+}
+// ---- 身份完整性：旧农田展开 ID 唯一、重复旧档修复、引用按地块重绑 ----
+{
+ const sim=boot(12345); simCount++;
+ sim.save();
+ const data=JSON.parse(sim.savedRaw);
+ data.buildings=data.buildings.filter(b=>b.type!=='plot');
+ data.buildings.push({id:777,type:'farm',x:-3,z:2,rot:1,progress:1,active:false,priority:3,staffLimit:1,
+  sown:[{start:-4,duration:8},{start:-2,duration:8}]});
+ sim.savedRaw=JSON.stringify(data);sim.load();
+ const plots=sim.buildings.filter(b=>b.type==='plot');
+ const ids=plots.map(b=>b.id);
+ const unique=ids.every(Number.isFinite)&&new Set(ids).size===ids.length;
+ sim.save();const savedIds=JSON.parse(sim.savedRaw).buildings.map(b=>b.id);
+ sim.load();const reloadedIds=sim.buildings.map(b=>b.id);
+ check('IDENTITY 旧农田展开的 9 格 plot 各自持有唯一有限 ID，存读后保持稳定',
+  plots.length===9&&unique&&new Set(savedIds).size===savedIds.length&&JSON.stringify(savedIds.slice().sort())===JSON.stringify(reloadedIds.slice().sort()),
+  {ids:ids.slice(0,3),unique,stable:JSON.stringify(savedIds.slice().sort())===JSON.stringify(reloadedIds.slice().sort())});
+ // 已经由旧版本存档迁移出的重复 plot ID：读档预验证必须修复，且不改变地块坐标顺序。
+ const broken=JSON.parse(sim.savedRaw);
+ const p=broken.buildings.filter(b=>b.type==='plot');
+ for(const b of p)b.id=42;
+ const beforeXY=p.map(b=>`${b.x},${b.z}`).join('|');
+ sim.savedRaw=JSON.stringify(broken);sim.load();
+ const fixed=sim.buildings.filter(b=>b.type==='plot');
+ const fixedIds=fixed.map(b=>b.id);
+ const fixedCrops=fixed.flatMap(b=>(b.sown||[]).filter(Boolean));
+ const fixedCropIds=fixedCrops.map(c=>c.batchId);
+ check('IDENTITY 已保存的重复建筑 ID 读档自动修复，地块坐标与引用不丢失；旧作物批次获得独立 ID',
+  fixed.length===9&&fixed.every(b=>Number.isFinite(b.id))&&new Set(fixedIds).size===fixedIds.length&&
+  fixed.map(b=>`${b.x},${b.z}`).join('|')===beforeXY&&fixedCrops.length===2&&
+  fixedCropIds.every(Number.isFinite)&&new Set(fixedCropIds).size===fixedCropIds.length,
+  {ids:fixedIds.slice(0,3),unique:new Set(fixedIds).size,cropBatchIds:fixedCropIds});
+}
+// ---- 第二种作物：豆类（春播、夏季成熟、直接产蔬菜口粮）完整垂直切片 ----
+{
+ const sim=boot(12345);simCount++;
+ for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
+ const plots=sim.buildings.filter(b=>b.type==='plot');
+ for(const b of plots)b.crop='beans';
+ sim.resources.tools=20;sim.resources.food=300;
+ sim.toggleReserve();
+ // 固定农职按作物选择播种；直到九格全部播下豆类。
+ let guard=0;
+ while(plots.some(b=>!b.sown?.[0])&&guard++<2400)sim.stepWorld(.05);
+ const sownAll=plots.every(b=>b.sown?.[0]?.id==='beans');
+ const batchIds=plots.map(b=>b.sown?.[0]?.batchId);
+ check('CROP2 春播按地块品种种下豆类，并分配独立稳定的作物批次 ID',
+  sownAll&&plots.every(b=>b.crop==='beans')&&batchIds.every(Number.isFinite)&&new Set(batchIds).size===plots.length,
+  {guard,ids:plots.map(b=>b.sown?.[0]?.id),batchIds});
+ // 夏季：豆类 72 积温成熟；同积温下大麦仍未成熟，证明生长周期确实不同。
+ sim.seasonIndex=1;sim.seasonTime=0;
+ sim.fast(75);
+ const beanStages=plots.map(b=>sim.cropStage(b.sown?.[0]));
+ const barleyStage=sim.cropStage({id:'barley',start:sim.gameTime,heat:72});
+ check('CROP2 豆类在夏季 75 秒内成熟，而大麦在相同积温下未成熟',
+  sim.seasonIndex===1&&beanStages.every(s=>s===4)&&barleyStage<4,
+  {season:sim.seasonIndex,stages:beanStages,barleyStage});
+ const forecast=sim.foodOutlook(50,5);
+ check('CROP2 预测把豆类当作直接可食用蔬菜：18 秒后到账，不经过磨坊',
+  Math.abs(forecast.nextArrival-18)<1e-6&&Math.abs(forecast.expectedEdible-plots.length*5)<1e-6&&
+  forecast.arrivals.every(a=>a.source==='ready'),
+  {nextArrival:forecast.nextArrival,expectedEdible:forecast.expectedEdible,batches:forecast.arrivals.length});
+ // 存档再读：作物 id、地块品种与成熟度都要恢复。
+ sim.save();
+ const resumed=boot(12345);simCount++;
+ resumed.savedRaw=sim.savedRaw;resumed.load();
+ const restored=resumed.buildings.filter(b=>b.type==='plot');
+ const restoredSown=restored.every(b=>b.sown?.[0]?.id==='beans'&&resumed.cropStage(b.sown[0])===4&&b.crop==='beans');
+ const restoredBatchIds=restored.map(b=>b.sown?.[0]?.batchId);
+ const batchIdsStable=JSON.stringify(restoredBatchIds.slice().sort((a,b)=>a-b))===JSON.stringify(batchIds.slice().sort((a,b)=>a-b));
+ check('CROP2 豆类地块、成熟状态与独立批次 ID 跨存读保持，田间品种选择也能恢复',restoredSown&&batchIdsStable,
+  {crop:restored[0]?.crop,ids:restored.map(b=>b.sown?.[0]?.id),stages:restored.map(b=>resumed.cropStage(b.sown?.[0])),batchIdsStable});
+ // 秋收链路：收割→地面批次→搬运→仓储→可食用蔬菜，原粮与磨坊均不参与。
+ // 只保留三格成熟豆类，确保单农职也能在入冬前收完，不测成“冬霜清地”。
+ for(const b of restored.slice(3)){b.sown=[null];b.sownYears=[1];}
+ resumed.resources.food=120;
+ const rawBefore=resumed.resources.rawGrain||0;
+ const deliveriesBefore=resumed.deliveries.food||0;
+ const targetYield=3*5;
+ resumed.seasonIndex=2;resumed.seasonTime=0;
+ let sawVegetableLot=false,harvestGuard=0;
+ while(resumed.deliveries.food-deliveriesBefore<targetYield-1e-6&&harvestGuard++<2400){
+  resumed.stepWorld(.05);
+  if(resumed.groundLots.some(l=>l.kind==='food'&&l.foodKind==='vegetable'&&l.source==='plot'))sawVegetableLot=true;
+ }
+ const gained=resumed.deliveries.food-deliveriesBefore;
+ check('CROP2 豆类秋收经地面批次入仓为蔬菜口粮：资源到账、原粮不变、不依赖磨坊',
+  gained>=targetYield-1e-6&&sawVegetableLot&&Math.abs((resumed.resources.rawGrain||0)-rawBefore)<1e-9&&
+  resumed.resources.foodTypes.vegetable>0,
+  {gained:+gained.toFixed(2),sawVegetableLot,rawGrain:resumed.resources.rawGrain||0,deliveriesFood:resumed.deliveries.food});
 }
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;

@@ -6,7 +6,8 @@ function siteFacts(b){
   const plots=fieldGroup(b),beds=plots.flatMap(p=>p.type==='farm'?[p.sown?.[0],p.sown?.[1]]:[p.sown?.[0]]);
   const planted=beds.filter(Boolean).length,ripe=beds.filter(c=>cropStage(c)===4).length;
   const paused=plots.filter(p=>p.fallow).length;
-  return ['🌾',planted+'/'+beds.length,'大麦 · '+(paused===plots.length?'休耕':paused?'部分休耕':'春播'),
+  const cropLabel=fieldCropLabel(b);
+  return ['🌾',planted+'/'+beds.length,cropLabel+' · '+(paused===plots.length?'休耕':paused?'部分休耕':'春播'),
    '已播 '+planted+' / '+beds.length+' · 成熟 '+ripe+' · 待运 '+fieldHaulStatus(plots)];
  }
  if(t==='house'){
@@ -38,12 +39,21 @@ function siteIcon(id,icon,value,label,visibleLabel){
  const em=el.querySelector('em');
  if(em&&visibleLabel&&em.textContent!==visibleLabel)em.textContent=visibleLabel;
 }
+const siteCropControls={barley:'siteCropBarley',beans:'siteCropBeans'};
+function refreshSiteCrop(b){
+ const active=fieldCropId(b);
+ for(const [cropId,id] of Object.entries(siteCropControls)){
+  const button=$(id);
+  button.classList.toggle('active',active===cropId);
+  button.setAttribute('aria-pressed',String(active===cropId));
+ }
+}
 function refreshSiteStaff(opening=false){
  const b=selected?.region?.[0]??selected;
  if(!b)return;
  const done=b.progress>=1,staff=done&&p2.isProductive(b.type),paused=b.active===false;
  const [icon,value,title,detail]=siteFacts(b);
- const dataLabel=title.includes('库存')?'库存':title.includes('进度')?'进度':title.includes('床位')?'床位':title.includes('警戒')?'警戒':title.includes('大麦')?'农田':'说明';
+ const dataLabel=title.includes('库存')?'库存':title.includes('进度')?'进度':title.includes('床位')?'床位':title.includes('警戒')?'警戒':(title.includes('大麦')||title.includes('豆类')||title.includes('混种'))?'农田':'说明';
  siteIcon('siteData',icon,value,title,dataLabel);
  $('siteData').classList.toggle('stopped',done&&stockReached(b));
  $('openStaff').hidden=!staff;
@@ -58,11 +68,14 @@ function refreshSiteStaff(opening=false){
  $('rotateInspect').hidden=b.type==='plot';
  const limit=b.staffLimit??maxJobs(b),roster=staff?primaryCrew(b):[],count=roster.length;
  if(staff)siteIcon('openStaff','👥',count+'/'+limit,'在岗 / 本地上限','在岗');
+ const cropControlsVisible=done&&isField(b);
+ if(cropControlsVisible)refreshSiteCrop(b);
  if(!opening&&!$('siteInfo').matches(':popover-open'))return;
  const crew=siteView==='staff'&&staff,remove=siteView==='remove',data=!crew&&!remove;
  $('siteStaff').hidden=!crew;
  $('siteTarget').hidden=!(data&&done&&siteStockKey(b.type));
  $('siteSow').hidden=!(data&&done&&isField(b));
+ $('siteCrop').hidden=!(data&&done&&isField(b));
  $('demolish').hidden=!remove;
  if(remove){
   $('siteHeading').textContent='拆除 · '+buildingDefs[b.type].label;
@@ -102,6 +115,17 @@ $('siteSow').onclick=()=>{
  for(const p of plots)p.fallow=pause;
  refreshSiteStaff();save();
 };
+for(const [cropId,id] of Object.entries(siteCropControls)){
+ $(id).onclick=()=>{
+  const b=selected?.region?.[0]??selected;
+  if(!b||b.removed||!isField(b)||!cropDefinitions[cropId])return;
+  b.crop=cropId;
+  sharePlan(b);
+  refreshSiteStaff();
+  if(selected)refreshInspect(selected);
+  save();
+ };
+}
 
 function siteStatus(b){
  if(b.progress<1){

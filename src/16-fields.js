@@ -24,12 +24,49 @@ function clearStarterBuffer(){
 // R10-B 作物日历候选 B：春季不积温（整季播种等价，无晚播热积温惩罚），
 // 夏季满生长，秋季 0.40 速率；H=108 时秋季成熟偏移与抢收窗均由日历推导为约 45s，
 // 冬季仍清未收。
+const DEFAULT_CROP_ID='barley';
+let cropBatchSeq=0;
+function nextCropBatchId(){return ++cropBatchSeq}
+function ensureUniqueCropBatchIds(list){
+ let max=0,next=1;
+ for(const b of list||[])for(const c of b?.sown||[])if(c&&Number.isFinite(c.batchId)&&c.batchId>max)max=c.batchId;
+ next=max+1;
+ const used=new Set();
+ for(const b of list||[])for(const c of b?.sown||[]){
+  if(!c)continue;
+  if(!Number.isFinite(c.batchId)||used.has(c.batchId))c.batchId=next++;
+  used.add(c.batchId);
+ }
+ return next-1;
+}
+function cropBatchIdsUnique(list){
+ const seen=new Set();
+ for(const b of list||[])for(const c of b?.sown||[]){
+  if(!c)continue;
+  if(!Number.isFinite(c.batchId)||seen.has(c.batchId))return false;
+  seen.add(c.batchId);
+ }
+ return true;
+}
 const cropDefinitions={
- barley:{goods:'rawGrain',yield:6,maturity:108,growth:[0,1,.40,0],stages:['空畦','已播种','青苗','抽穗','成熟']}
+ // 大麦：春播、秋初成熟，收原粮，需磨坊/手磨加工成口粮。
+ barley:{label:'大麦',goods:'rawGrain',yield:6,maturity:108,growth:[0,1,.40,0],stages:['空畦','已播种','青苗','抽穗','成熟']},
+ // 豆类：同一套畦与农事执行器，但更快成熟（夏季）、直接产蔬菜口粮，不经磨坊。
+ beans:{label:'豆类',goods:'food',foodKind:'vegetable',yield:5,maturity:72,growth:[0,1,.25,0],stages:['空畦','已播种','豆苗','开花','豆荚成熟'],colorByStage:[0,0xa67a47,0x8fbf57,0x6fa84a,0xa9c95a]}
 };
 function cropDefinition(crop){
  // Crops saved before crop IDs were introduced are all barley.
- return cropDefinitions[crop.id??'barley'];
+ return cropDefinitions[crop?.id]||cropDefinitions.barley;
+}
+function fieldCropId(b){
+ return cropDefinitions[b?.crop]?b.crop:DEFAULT_CROP_ID;
+}
+function fieldCropDefinition(b){
+ return cropDefinitions[fieldCropId(b)];
+}
+function fieldCropLabel(b){
+ const ids=[...new Set(fieldGroup(b).map(fieldCropId))];
+ return ids.length===1?cropDefinitions[ids[0]].label:'混种';
 }
 function cropStage(crop){
  if(!crop)return 0;
@@ -54,7 +91,7 @@ function availableFieldBed(b,v){
 function sowBed(b,bed){
  b.sown??=[];
  b.sownYears??=[];
- b.sown[bed]={id:'barley',start:gameTime,heat:0};
+ b.sown[bed]={id:fieldCropId(b),batchId:nextCropBatchId(),start:gameTime,heat:0};
  b.sownYears[bed]=year;
  // 上一年未收作物的霜害减产标记随新播种失效（24-frost.js）；默认无此字段时为空操作。
  if(b.frostLoss)delete b.frostLoss[bed];
@@ -96,7 +133,9 @@ function syncBeds(b){
   const m=bed.plants;
 
   if(!stage)return;
-  const h=[0,.045,.16,.34,.48][stage],color=new THREE.Color([0,0xa67a47,0x83b947,0x58943a,0xf6bf42][stage]);
+  const h=[0,.045,.16,.34,.48][stage],color=new THREE.Color(
+   cropDefinition(b.sown?.[i])?.colorByStage?.[stage]??[0,0xa67a47,0x83b947,0x58943a,0xf6bf42][stage]
+  );
   for(let j=0;j<(b.type==='plot'?4:plantsPerBed);j++){
    if(b.type==='plot')dummy.position.set(j%2 ? .29 : -.29,.2+h/2,j<2?-.29:.29);else
    dummy.position.set(cropOffsets[j%cropOffsets.length],.2+h/2,bed.side*cropRows[Math.floor(j/cropOffsets.length)]);
@@ -142,7 +181,7 @@ function farmGroupBeds(b){
 function farmSeasonLength(){return FARM_SEASON_SECONDS;}
 // 目标季节内从季初到成熟所需的秒数；若在该季结束前仍不能成熟，返回 Infinity。
 // 春季 growth=0 时不积温，因此从春季任意时刻播种都不会改变入秋时已积累的热量。
-function farmMaturityOffsetSec(def=cropDefinitions.barley,seasonIndex=2,seasonLength=FARM_SEASON_SECONDS){
+function farmMaturityOffsetSec(def=null,seasonIndex=2,seasonLength=FARM_SEASON_SECONDS){
  const crop=def||cropDefinitions.barley;
  const length=Number.isFinite(seasonLength)&&seasonLength>0?seasonLength:FARM_SEASON_SECONDS;
  const target=Number.isInteger(seasonIndex)?seasonIndex:2;
@@ -156,7 +195,7 @@ function farmMaturityOffsetSec(def=cropDefinitions.barley,seasonIndex=2,seasonLe
  return offset<=length+1e-9?Math.max(0,offset):Infinity;
 }
 // 成熟后到季末可抢收的总窗口；未在秋季成熟时为 0，由季节切换/霜害逻辑处理。
-function farmHarvestWindowSec(def=cropDefinitions.barley,seasonIndex=2,seasonLength=FARM_SEASON_SECONDS){
+function farmHarvestWindowSec(def=null,seasonIndex=2,seasonLength=FARM_SEASON_SECONDS){
  const length=Number.isFinite(seasonLength)&&seasonLength>0?seasonLength:FARM_SEASON_SECONDS;
  const offset=farmMaturityOffsetSec(def,seasonIndex,length);
  return Number.isFinite(offset)?Math.max(0,length-offset):0;
@@ -246,14 +285,16 @@ function farmCalendarSummary(){
 if(typeof buildingDefs!=='undefined'&&buildingDefs.plot){
  buildingDefs.plot.desc='四邻连片；春季整季播种、'+farmCalendarSummary()+'。用工按当季播种/抢收量动态估算，工具越好用时越短。';
 }
-function farmWindowSec(phase){
+function farmWindowSec(phase,defs=null){
  const seasonLength=farmSeasonLength();
  if(phase==='spring'&&seasonIndex===0)return Math.max(1,seasonLength-seasonTime);
  if(phase==='autumn'&&seasonIndex===2){
-  // 成熟前不计抢收窗；总抢收窗由作物日历推导，当前候选 B 为 45s。
+  // 成熟前不计抢收窗；总抢收窗由当前在田作物日历推导（混合田取最短窗，保守估计）。
   // 季内已消耗的时间只缩短实际剩余窗口，窗口上限仍取日历总窗。
+  const list=(Array.isArray(defs)?defs:(defs?[defs]:[])).filter(Boolean);
+  const window=Math.min(...(list.length?list:[cropDefinitions.barley]).map(d=>farmHarvestWindowSec(d,2,seasonLength)));
   const remaining=Math.max(1,seasonLength-seasonTime);
-  return Math.min(farmHarvestWindowSec(cropDefinitions.barley,2,seasonLength),remaining);
+  return Math.min(window,remaining);
  }
  return 0;
 }
@@ -277,9 +318,11 @@ function maxJobs(b){
   // 本季动作已做完（无待办）时保留 1 个软岗，避免换季瞬间清空/抖动；
   // 真正的农闲释放由 updateFarmLaborCaps 按季节把自动编制下调。
   if(pending<=0)return FARM_MIN_POSTS;
+  const standing=[];
+  for(const t of fieldGroup(b))for(const c of t.sown||[])if(c)standing.push(cropDefinition(c));
   return farmLaborNeed(
    pending,
-   farmWindowSec(phase),
+   farmWindowSec(phase,standing),
    farmToolSpeed(),
    farmEstimateBaseSec(b)
   );
@@ -358,6 +401,7 @@ function claimFarmPost(v,fields){
 function sharePlan(b){
  for(const t of fieldGroup(b)){
   t.active=b.active;t.priority=b.priority;t.staffLimit=b.staffLimit;t.manual=b.manual;
+  if(b.crop&&cropDefinitions[b.crop])t.crop=b.crop;
  }
  // Both pause controls share this path. Keep in-flight deliveries intact.
  if(b.active===false&&b.type==='lumber')trimPosts(b,0);
@@ -389,13 +433,15 @@ function plotOutlook(cells){
  const paused=groups.filter(g=>g.some(t=>t.active===false)).reduce((n,g)=>n+g.length,0);
  const count=planned.length+added.length;
  const crop=cropDefinitions.barley;
+ const plannedYield=planned.filter(b=>!fieldGroup(b).some(t=>t.active===false)).reduce((n,b)=>n+fieldCropDefinition(b).yield,0);
+ const yieldLabel=planned.length&&planned.some(b=>fieldCropDefinition(b).goods!=='rawGrain')?'食物':'原粮';
  // R10-B：春季生长系数为 0，整季播种积温相同，不再有“最晚播种”热积温惩罚。
  const sowLeft=seasonIndex===0?Math.max(0,FARM_SPRING_WINDOW-seasonTime):0;
- return {added:added.length,count,capacity,paused,groups:groups.length,yield:(count-paused)*crop.yield,sowLeft};
+ return {added:added.length,count,capacity,paused,groups:groups.length,yield:plannedYield+added.length*crop.yield,yieldLabel,sowLeft};
 }
 function plotOutlookText(f){
  const timing=f.sowLeft>5?'约 '+Math.floor(f.sowLeft)+' 秒内要播完，还要留抢收时间':'新田按来春播种规划';
- return '全村 '+f.count+' 格 · 至多 '+f.capacity+' 岗'+(f.paused?' · '+f.paused+' 格暂停':'')+' · 满收 '+f.yield+' 原粮。'+timing;
+ return '全村 '+f.count+' 格 · 至多 '+f.capacity+' 岗'+(f.paused?' · '+f.paused+' 格暂停':'')+' · 满收 '+f.yield+' '+(f.yieldLabel||'原粮')+'。'+timing;
 }
 function rebuildPlots(){
  // Snapshot existing regional plans before graph changes:
@@ -445,10 +491,11 @@ function rebuildPlots(){
 function migrateField(b){
  if(b.type!=='farm'||b.progress<1)return [b];
  const angle=(b.rot||0)*Math.PI/2;
- return footprintCells('farm',b.x,b.z,b.rot||0).map(c=>{
+ return footprintCells('farm',b.x,b.z,b.rot||0).map((c,idx)=>{
   const dx=c.wx+.5-b.x,dz=c.wz+.5-b.z;
   const row=Math.round(dx*Math.sin(angle)+dz*Math.cos(angle));
   const bed=row&&Math.abs(dx)+Math.abs(dz)===1?(row>0?1:0):null;
-  return {...b,type:'plot',x:c.wx+.5,z:c.wz+.5,rot:0,manual:b.manual??(b.staffLimit<2),sown:[b.sown?.[bed]??null],sownYears:[b.sownYears?.[bed]??null]};
+  // 旧 farm 的 ID 只能留给第一格；其余格在读档预验证阶段由 ensureUniqueBuildingIds 分配新 ID。
+  return {...b,...(idx?{id:undefined}:{}),type:'plot',x:c.wx+.5,z:c.wz+.5,rot:0,manual:b.manual??(b.staffLimit<2),sown:[b.sown?.[bed]??null],sownYears:[b.sownYears?.[bed]??null]};
  });
 }

@@ -146,7 +146,10 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #inspectFill{display:block;background:var(--gold);height:4px;border-radius:5px}
 #inspectText{white-space:pre-line;font-size:13px;line-height:1.65;color:#d8e4df;padding:10px 12px;border-radius:9px;background:#07151c66}
 #forestControls{gap:4px;margin-top:8px;flex-wrap:wrap}
-#inspect:not(.building) #forestControls{display:none!important}
+#cropControls{gap:4px;margin-top:8px;flex-wrap:wrap}
+#inspect:not(.building) #forestControls,#inspect:not(.building) #cropControls{display:none!important}
+#cropHelp{flex-basis:100%;color:var(--muted)}
+#cropControls button{flex:1;padding-inline:3px}
 #forestHelp{flex-basis:100%;color:var(--muted)}
 #inspect button.active{color:#251e11;background:#e5c477;border-color:#ffdea0}
 #inspectProduction{margin-top:10px;font-size:12px;color:#bfd4cd}
@@ -274,6 +277,10 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #siteInfo::backdrop{background:transparent}
 #siteInfo p{font-size:13px;margin:6px 0 12px}
 #siteInfo div{display:flex;gap:8px;align-items:center}
+#siteInfo #siteCrop{gap:4px;margin-bottom:8px;flex-wrap:wrap}
+#siteInfo #siteCrop button{min-height:38px;padding:4px 6px;font-size:12px}
+#siteInfo #siteCrop button[aria-pressed=true]{background:#e5c477;color:#251e11;border-color:#ffdea0}
+#siteInfo[hidden] div{display:none}
 #siteInfo button{flex:1;min-height:44px}
 #siteInfo b{min-width:32px;text-align:center}
 #inspect [hidden]{display:none}
