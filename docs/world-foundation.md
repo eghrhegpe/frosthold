@@ -105,7 +105,7 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `src/60-persistence-loop.js`：`world` + `rngState` 存档与种子校验。
 - `tests/core.mjs`（T63.1–T63.5）、`tests/world_lifecycle.py`。
 
-第二阶段（已合并 `origin/main` 的住宅柴垛/面粉缓冲修复，提交 `ba62dbf` + 合并提交）：
+第二阶段（已合并 `origin/main` 的住宅柴垛/面粉缓冲修复与后续 P1-1 自适应面粉目标/建筑缓存守恒修复，提交 `ba62dbf` + 合并提交 `db58e6c` / `dc508b4`）：
 
 - `src/00-scenario.js`：单一 `SCENARIO` 基线、统一槽 `frosthold-three-save`、旧挑战槽只读启动、`WORLD_BOOT.fromLegacy`、`first30` 运行时状态、`cleanChallengeQuery` / `consumeFreshBootQuery`。
 - `src/30-bootstrap-input.js`：删除挑战布局分支，统一初始建筑/耕地/道路。
@@ -118,7 +118,7 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `tests/core.mjs`、`tests/equivalence.mjs`、`tests/longrun.mjs`、`tests/first30_browser.py`、`tests/harness.py`、`experiments/first-30.mjs`、`tests/challenge_golden.json`：单基线等价、真入口长期运行、任务附加/解除/旧槽迁移浏览器回归与新挑战 golden。
 - `docs/scenario-config.md`、`docs/world-foundation.md`：同步为第二阶段口径。
 
-存档生命周期测试补齐（P0，本轮）：
+存档生命周期测试补齐（P0，本轮，提交 `f9fda90`，已随 `dc508b4` 合入最新 `origin/main`）：
 
 - `tests/core.mjs`：测试钩子的 `rngState` 改为读写游戏内部模拟 `seed`（此前误接测试沙箱的 `Math.random` 状态，导致存档 RNG 断言测不到真实值）；T59c 在 `load()` 前毒化内存 RNG，验证两入口各自从存档精确恢复；新增 T59e 证明 `normalizePersistence` 白名单只忽略派生字段，真实资源/状态差异仍被检出。
 - `tests/equivalence.mjs`：新增 `normalizePersistence`，只归一化 `resources.yearbookShownYear`（年鉴弹窗 UI 去重标记，读档按当前年份对齐）与批次 `reserved`（不存档、读档按工人/仓库重算的派生缓存，含 `groundLots` 与 `villagers[].lot` 引用副本）。
@@ -146,16 +146,16 @@ for f in tests/verify_*.mjs; do node "$f" || break; done
 
 本轮实测（2026-12-31，`exp/scenario-phase55` 工作树）：
 
-- `node build.mjs`：80 modules 同步，构建 HTML 696,754 字节。
-- `node tests/core.mjs`（补齐存档 RNG/守恒测试后）：**470/470 passed; booted 359 fresh sims**（147,071 ms，含新增 T59e 归一化白名单自证与 T59c RNG 毒化恢复）。
-- `node tests/core.mjs --longrun --years=1,5,10`（补齐后）：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；每年末分别验证存档内 `rngState`、内存 RNG 毒化后读档精确恢复、每入口自身存前/读后守恒（仅归一化年鉴 UI 标记与批次派生 `reserved`）及两入口读后等价；三档耗时约 3.8s / 41.0s / 89.5s。
+- `node build.mjs`：80 modules 同步，构建 HTML 699,545 字节。
+- `node tests/core.mjs`（合并 P1-1 自适应面粉目标/建筑缓存守恒修复后）：**474/474 passed; booted 364 fresh sims**（146,564 ms，含新增 T59e 归一化白名单自证、T59c RNG 毒化恢复与上游 T62.11–T62.13 守恒回归）。
+- `node tests/core.mjs --longrun --years=1,5,10`（合并后）：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；每年末分别验证存档内 `rngState`、内存 RNG 毒化后读档精确恢复、每入口自身存前/读后守恒（仅归一化年鉴 UI 标记与批次派生 `reserved`）及两入口读后等价；三档耗时约 4.2s / 45.6s / 110.4s。
 - `node tests/core.mjs --lesson30`：PASS（`lesson30 OK · attached task shares world/save, detach keeps world, legacy lesson save loads`）。
 - `python3 tests/first30_browser.py`：PASS（同世界附加/刷新/解除、全新 `?first30` 与自由入口同初始布局、旧槽只读迁移、迁移保存后正常加载）。
 - `python3 tests/world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py`：全部 PASS。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates（体积为既有提示项）。
 - 全部 `tests/verify_*.mjs`（10 个）：通过（event catalog 133、family 44、frost 28、housing 40、market r4 27、market r5 23、people 41、jobs 30、school 37、trade 28）。
 - 审计专项 `s33/s34/s36`：建造阶段序列与面包房功能断言通过；`s34` 的 console 404 `__frost-report` 属于测试服务器无该端点，非页面逻辑错误。
-- `python3 tests/audit.py frosthold-threejs.html`（修复 S1.5 出生点检查口径后）：**254/254 passed; 0 failed（214.3s）**，覆盖 S1–S36 全量浏览器场景。
+- `python3 tests/audit.py frosthold-threejs.html`（合并后，含 S1.5 出生点检查口径修复）：**254/254 passed; 0 failed（216.6s）**，覆盖 S1–S36 全量浏览器场景。
 - 挑战基准已按合并后的统一基线重生成：seed 3（pop 20 / tools 23 / food 80.02 / won+challenge）、seed 11（pop 19 / tools 23 / food 87.25 / won 但未达 20 人成就）、seed 19（pop 20 / tools 23 / food 75.57 / won+challenge）。
 
 ## 8. 剩余风险与待办
@@ -165,5 +165,5 @@ for f in tests/verify_*.mjs; do node "$f" || break; done
 3. 旧挑战槽迁移是“统一槽为空时一次性只读迁移”；若用户先用统一槽开了新世界，再打开 `?first30` 只会在新世界附加任务，不会加载旧挑战世界（符合“新建与加载分离”的约定，但旧世界需在统一槽为空时迁移）。
 4. 挑战目标/金色数值已按统一基线重标定：取消工具订单后工具自然补到岗位容量，`challenge_golden.json` 中 seeds 3/11/19 的结果已更新；后续若重新设计教学任务目标，需要再次评估 `won/challenge` 判定与 UI 文案。
 5. `src/46-scenario-engine.js` 的空 `scenarioRun={}` 与 `src/45-villager-ai.js` / `src/48-first-30.js` 的 `teachingReliefActive()/lessonProtected()` 只作为旧测试/投影兼容读取点保留，不参与模拟；后续可连同测试一起彻底删除。
-6. 本轮合并了 `origin/main` 的住宅柴垛本地实体缓存、无面包房不磨粉（面粉缓冲目标 12/2 批）与审计场景迁移；后续修改燃料/面粉/审计 UI 时需同时跑核心、`--longrun` 与 `tests/audit.py`，避免两侧再次漂移。
+6. 本轮合并了 `origin/main` 的住宅柴垛本地实体缓存、无面包房不磨粉（面粉缓冲目标 12/2 批）与审计场景迁移；后续修改燃料/面粉/审计 UI 时需同时跑核心、`--longrun` 与 `tests/audit.py`，避免两侧再次漂移；本次又将 P1-1 自适应面粉目标与建筑缓存守恒修复（T62.11–T62.13）一并纳入基线。
 7. P0 存档生命周期测试已补齐并全量通过；按既定优先级，下一步依次为 P1 多世界管理与世界切换、P1 旧存档空间冲突诊断，P2 可变地图尺寸与清理 `scenarioRun`/`teachingReliefActive()`/`lessonProtected()` 兼容占位，P3 桥梁等更多空间类型。当前暂不重写模拟引擎。
