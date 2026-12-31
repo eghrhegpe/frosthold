@@ -74,7 +74,7 @@ function p2WellbeingTargets(){
   const marketExtra=p2MarketNutritionExtra();
   const effectiveNutrition=clamp(nutrition+marketExtra,0,1);
   const winter=seasonIndex===3;
-  const warm=!winter||(resources.firewood??0)>0;
+  const warm=!winter||(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))>0;
   const hasTools=(resources.tools??0)>0;
   const breach=gameTime-(resources.lastBreachAt??-1e9)<P2_BREACH_WINDOW;
   const starving=(resources.food??0)<=0;

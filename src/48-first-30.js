@@ -93,7 +93,7 @@ function lessonRollover(lost){
 }
 function lessonTick(dt,winter){
  if(resources.food<=1e-8)lessonAdd('dry',dt);
- if(winter&&resources.firewood<=1e-8)lessonAdd('cold',dt);
+ if(winter&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():resources.firewood)<=1e-8)lessonAdd('cold',dt);
  for(const a of [lesson.season,lesson.annual]){
   a.minPop=Math.min(a.minPop??villagers.length,villagers.length);
   a.minFood=Math.min(a.minFood,resources.food);

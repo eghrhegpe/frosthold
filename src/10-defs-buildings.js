@@ -31,6 +31,18 @@ function residentialHeatSpec(b){
  const heatBase=def.heatBase,insulation=typeof def.insulation==='number'?def.insulation:1;
  return {heatBase,insulation};
 }
+// 住宅燃料：只有真正供暖的住宅（民居/议事厅/宿舍，且已入住）才有本地柴垛。
+// 容量按整冬热负荷向上取到 2 柴的整数倍，避免柴垛大到等于第二个全村仓库。
+const HEAT_RESIDENTIAL_TYPES=new Set(['house','hall','dorm']);
+function isResidentialHeatBuilding(b){return !!(b&&HEAT_RESIDENTIAL_TYPES.has(b.type));}
+function residentialFuelCapacity(b){
+ if(!isResidentialHeatBuilding(b))return 0;
+ const spec=residentialHeatSpec(b);
+ if(!spec)return 0;
+ const season=typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90;
+ const winterNeed=spec.heatBase*spec.insulation*season;
+ return Math.max(2,Math.ceil(winterNeed/2-1e-9)*2);
+}
 // 由保温系数派生 UI 文案，避免“约降 40%”在定义/探针/面板各写一份。
 function insulationText(b){
  const spec=residentialHeatSpec(b);

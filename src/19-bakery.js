@@ -41,9 +41,11 @@ function bakeryHasFoodRoom(){
 function bakeryFuelReady(b,reserveTarget){
  const reserve=reserveTarget!=null?reserveTarget:(typeof productionTargets==='function'?productionTargets().firewood.target:0);
  const local=b&&b.inputs?Math.max(0,Number(b.inputs.firewood)||0):null;
- const total=(Number(resources.firewood)||0)+(typeof buildingInputTotal==='function'?buildingInputTotal('firewood'):0);
- if(local!=null)return local+1e-9>=P2_BAKERY_FIREWOOD_COST&&total+1e-9>=reserve+P2_BAKERY_FIREWOOD_COST;
- return total+1e-9>=reserve+P2_BAKERY_FIREWOOD_COST;
+ const housing=typeof firewoodHousingStock==='function'?firewoodHousingStock():(Number(resources.firewood)||0);
+ // 真实面包房：本地至少 1 柴，且取暖总池（全村+已入住住宅柴垛+在途）不低于储备线；
+ // 旧测试桩没有 inputs 时会直接扣全村库存，因此要求扣掉本批后仍不低于储备。
+ if(local!=null)return local+1e-9>=P2_BAKERY_FIREWOOD_COST&&housing+1e-9>=reserve;
+ return housing+1e-9>=reserve+P2_BAKERY_FIREWOOD_COST;
 }
 
 // 只读诊断入口：供 HUD、离线/浏览器测试查询目标与在途产出，不承担调度。

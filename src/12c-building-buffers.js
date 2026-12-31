@@ -39,6 +39,13 @@ function buildingInputEntries(type) {
   return entries;
 }
 function buildingInputEntry(b, key) {
+  // 住宅没有生产输入缓存，只有燃料柴垛：key 固定为 firewood，容量随住宅类型/保温变体。
+  if (typeof isResidentialHeatBuilding === 'function' && isResidentialHeatBuilding(b)) {
+    if (key !== 'firewood') return null;
+    const capacity = residentialFuelCapacity(b);
+    if (!(capacity > 0)) return null;
+    return { key: 'firewood', batch: 2, capacity, need: 1, label: '木柴', primary: false, housing: true };
+  }
   return buildingInputEntries(b?.type).find(e => e.key === key) || null;
 }
 function ensureBuildingInputs(b) {
@@ -107,15 +114,40 @@ function buildingWoodReady(b, need) {
   const local = buildingInputStock(b, 'wood');
   return local != null ? local + 1e-9 >= need : woodPolicy.available() + 1e-9 >= need;
 }
+// 取暖可用木柴：全村库存 + 已入住住宅的本地柴垛 + 送往这些住宅的在途柴批。
+// 面包房等生产建筑的本地木柴不算取暖可用（避免把取暖柴锁进窑里）；
+// 空置住宅里的存柴保留在实体里，但不算作当前有人取暖的保障。
+function firewoodHousingStock() {
+  let total = Number(resources.firewood) || 0;
+  for (const b of buildings) {
+    if (!b || b.removed || !b.inputs || !isResidentialHeatBuilding(b)) continue;
+    if (b.progress < 1 || b.active === false || !(b.occupants > 0)) continue;
+    total += Math.max(0, Number(b.inputs.firewood) || 0);
+  }
+  for (const l of groundLots) {
+    if (!l || l.kind !== 'firewood' || !l.dest || !isResidentialHeatBuilding(l.dest)) continue;
+    const d = l.dest;
+    if (d.removed || d.progress < 1 || d.active === false || !(d.occupants > 0)) continue;
+    total += Number(l.amount) || 0;
+  }
+  return total;
+}
+function firewoodHousingReserve() {
+  return typeof productionTargets === 'function' ? (productionTargets().firewood?.target || 0) : 0;
+}
+// 某座建筑能否从全村库存再拿一份输入：
+// - 住宅柴垛：只检查堆场物理库存；从全村搬到住宅不改变取暖总池。
+// - 生产建筑（面包房）的木柴：搬入后会退出取暖总池，因此必须留下取暖储备。
+function buildingCanTakeGlobalInput(b, key, amount) {
+  if (key !== 'firewood') return buildingGlobalInputAvailable(key, amount);
+  if ((Number(resources.firewood) || 0) + 1e-9 < amount) return false;
+  if (typeof isResidentialHeatBuilding === 'function' && isResidentialHeatBuilding(b)) return true;
+  return firewoodHousingStock() - amount + 1e-9 >= firewoodHousingReserve();
+}
 function buildingGlobalInputAvailable(key, amount) {
   if (key === 'flour') return p2.flour.total() + 1e-9 >= amount;
   if (key === 'wood') return woodPolicy.available() + 1e-9 >= amount;
-  if (key === 'firewood') {
-    // 冬季取暖储备是硬底线：补料不能把全村木柴搬到建筑里而让居民无柴可烧。
-    // （本地木柴缓存不计入居民取暖；后续住宅柴垛另走专门配送规则。）
-    const reserve = typeof productionTargets === 'function' ? (productionTargets().firewood?.target || 0) : 0;
-    return (Number(resources.firewood) || 0) - amount + 1e-9 >= reserve;
-  }
+  if (key === 'firewood') return firewoodHousingStock() - amount + 1e-9 >= firewoodHousingReserve();
   return (Number(resources[key]) || 0) + 1e-9 >= amount;
 }
 // 真实建筑从本地缓存扣一批原料；没有 inputs 的测试桩直接扣全村库存（旧行为）。
@@ -136,9 +168,9 @@ function buildingConsumeInput(b, key, amount) {
 // 把一批主原料从全村库存搬到建筑。返回实际创建的地面批次；失败返回 null。
 function offerBuildingInputLot(v, b, key) {
   const entry = buildingInputEntry(b, key);
-  if (!entry || !buildingHasInputBuffer(b) && !entry.primary) return null;
+  if (!entry || !(buildingHasInputBuffer(b) || entry.housing)) return null;
   const amount = Math.min(entry.batch, buildingInputRoom(b, key));
-  if (!(amount > 1e-8) || !buildingGlobalInputAvailable(key, amount)) return null;
+  if (!(amount > 1e-8) || !buildingCanTakeGlobalInput(b, key, amount)) return null;
   if (b.removed || b.progress < 1 || b.active === false) return null;
   if (!buildingApproach(b, v)) return null;
   // 选择真实有库存的来源点：面粉可能在某座粮仓或中央堆场，其他资源都从堆场取。
@@ -211,7 +243,7 @@ function offerBuildingInputSupply(v, targets, tried, urgent = false) {
       if (urgent && have + 1e-9 >= entry.need) continue;
       const room = buildingInputRoom(b, entry.key);
       if (room + 1e-9 < entry.batch) continue;
-      if (!buildingGlobalInputAvailable(entry.key, Math.min(entry.batch, room))) continue;
+      if (!buildingCanTakeGlobalInput(b, entry.key, Math.min(entry.batch, room))) continue;
       candidates.push({ b, entry, d: Math.hypot(b.x - v.x, b.z - v.z) });
     }
   }
@@ -219,6 +251,70 @@ function offerBuildingInputSupply(v, targets, tried, urgent = false) {
   for (const { b, entry } of candidates) {
     // 成功才标记 tried：补料失败不能把同一栋楼的生产岗位也挡掉。
     if (offerBuildingInputLot(v, b, entry.key)) { tried?.add(b); return true; }
+  }
+  return false;
+}
+
+// ===== 住宅冬季柴垛 =====
+// 秋冬两季，空闲村民把木柴从中央堆场以实体批次（每批 2 柴）送到已入住住宅；
+// 柴垛满额 = 该住宅整冬热负荷（向上取 2 柴整数倍）。冬天每栋住宅只烧自己的柴垛，
+// 无家可归者仍从全村库存兜底扣柴。空屋不补柴，拆除时柴垛随 inputs 退回地面。
+function residentialFuelIncoming(b) {
+  return buildingInputIncoming(b, 'firewood');
+}
+// 秋季把柴垛一次备到整冬容量；冬季只按“本冬剩余热负荷”补到不浪费的整数批，
+// 避免整个冬天每烧掉 2 柴就反复往返搬运。
+function residentialFuelTarget(b) {
+  const cap = residentialFuelCapacity(b);
+  if (!(cap > 0)) return 0;
+  if (seasonIndex === 2) return cap;
+  if (seasonIndex !== 3) return 0;
+  const rate = buildingHeatRate(b);
+  if (!(rate > 0)) return 0;
+  const heatMult = resources.clothes > 0 && typeof p2.clothesFuelMult === 'function' ? p2.clothesFuelMult() : 1;
+  const season = typeof FARM_SEASON_SECONDS === 'number' ? FARM_SEASON_SECONDS : 90;
+  const remaining = rate * heatMult * Math.max(0, season - seasonTime);
+  return Math.min(cap, Math.max(0, Math.ceil(remaining / 2 - 1e-9) * 2));
+}
+function residentialFuelWants(b) {
+  if (!b || b.removed || b.progress < 1 || b.active === false) return false;
+  if (!isResidentialHeatBuilding(b) || !(b.occupants > 0)) return false;
+  if (seasonIndex !== 2 && seasonIndex !== 3) return false;
+  if (buildingHeatRate(b) <= 0) return false;
+  return residentialFuelTarget(b) > 0;
+}
+function residentialFuelSummary(b) {
+  const cap = residentialFuelTarget(b);
+  if (!(cap > 0)) return '';
+  const local = Math.max(0, Number(b.inputs?.firewood) || 0);
+  const inc = residentialFuelIncoming(b);
+  const rate = buildingHeatRate(b);
+  const season = typeof FARM_SEASON_SECONDS === 'number' ? FARM_SEASON_SECONDS : 90;
+  const need = rate * season;
+  return `柴垛 ${local.toFixed(1)}/${cap}${inc > 1e-6 ? `（在途 ${inc.toFixed(1)}）` : ''}` + (rate > 0 ? ` · 整冬约需 ${need.toFixed(1)}` : '');
+}
+function offerResidentialFuelSupply(v, homes, tried) {
+  if (!v || !Array.isArray(homes) || !homes.length) return false;
+  if (seasonIndex !== 2 && seasonIndex !== 3) return false;
+  const candidates = [];
+  for (const b of homes) {
+    if (!residentialFuelWants(b) || tried?.has(b)) continue;
+    if (!Number.isFinite(b.x) || !Number.isFinite(b.z)) continue;
+    const entry = buildingInputEntry(b, 'firewood');
+    if (!entry) continue;
+    const local = buildingInputStock(b, 'firewood') || 0;
+    const have = local + residentialFuelIncoming(b);
+    const target = residentialFuelTarget(b);
+    const room = buildingInputRoom(b, 'firewood');
+    if (room + 1e-9 < entry.batch) continue;
+    if (target - have + 1e-9 < entry.batch) continue;
+    if (!buildingCanTakeGlobalInput(b, 'firewood', Math.min(entry.batch, room))) continue;
+    candidates.push({ b, d: Math.hypot(b.x - v.x, b.z - v.z), fill: entry.capacity > 0 ? have / entry.capacity : 0 });
+  }
+  candidates.sort((a, c) => a.fill - c.fill || a.d - c.d);
+  for (const { b } of candidates) {
+    if (!buildingApproach(b, v)) continue;
+    if (offerBuildingInputLot(v, b, 'firewood')) { tried?.add(b); return true; }
   }
   return false;
 }
