@@ -104,6 +104,13 @@ function buildingDetails(b){
   return [!ids.length?'缺少森林':left>1e-7||reserved?'':'等待换季',`附近成树 ${ids.length} 棵 · 本季尚可分配 ${n(left)}\n相邻小屋共享同一棵树的采集量${b.type==='hunter'?'，狩猎另得皮革':''}。`];
  }
  case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴。\n全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
+ case 'bakery':{
+  const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),bread=n(t.bread),fuel=n(resources.firewood||0);
+  const lack=flour<2?'缺少面粉':fuel<1?'缺少木柴':'';
+  const done=eff+1e-7>=t.target;
+  const state=lack||(done?'储备达标':'');
+  return [state,`每 6 秒消耗 2 面粉 + 1 木柴烘焙 3 面包；面包不能再当面粉。\n可用面粉 ${flour} · 面包 ${bread} · 待运 ${n(t.pending)} / 谷物合计目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
+ }
  case 'stonePit':{
   const left=pitStock(footprintCells(b.type,b.x,b.z,b.rot));
   return [left?'':'石料已采尽',`地下剩余 ${left} / 60 石料 · 拆建不恢复。\n每批 1 石，基准 ${stoneSeconds()} 秒。工具齐备 12 秒，徒手 24 秒。`];

@@ -4,7 +4,7 @@ from audit import check, open_game, launch
 STAGE1 = ["gather", "house", "lumber", "plot", "stonePit", "woodcutter"]
 STAGE2 = sorted(STAGE1 + ["granary", "mill", "watch"])
 # 只断言默认建筑；可选学校和宿舍不计入。
-ALL_BUILDINGS = sorted(STAGE2 + ["mine", "blacksmith", "hunter", "tailor", "stoneHouse", "barn", "market", "tradingPost"])
+ALL_BUILDINGS = sorted(STAGE2 + ["mine", "blacksmith", "hunter", "tailor", "stoneHouse", "barn", "market", "tradingPost", "bakery"])
 
 BAR_JS = r"""() => {
   const items = [...document.querySelectorAll('#buildbar [data-build]')].map(b => ({

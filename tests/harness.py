@@ -241,6 +241,8 @@ window.__frost = {
   get clearedRock(){return clearedRock},
   get excavations(){return excavations},
   get deliveries(){return deliveries},
+  get groundLots(){return groundLots},
+  get workOptions(){return workOptions},
   get mode(){return mode},
   get p2(){return p2},
   get rotation(){return rotation}, set rotation(v){rotation=v},

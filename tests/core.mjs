@@ -2813,12 +2813,12 @@ function scriptedRun() {
 // ---- T12.8 阶段 4：全部建筑迁入 src/buildings 注册表（旧 p2.meshes 钩子清空，makeBuilding 全类型可建）----
 {
  const sim=boot();simCount++;
- const expected=['barn','blacksmith','dorm','farm','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','watch','woodcutter'];
+ const expected=['bakery','barn','blacksmith','dorm','farm','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','watch','woodcutter'];
  const registered=sim.listBuildingModels();
- // 20 个正式建筑之外，允许建筑作品库的预览候选（当前：面包房，buildingDefs 接入在后续阶段）注册模型。
+ // 面包房已转入正式建筑：不再有“只有模型、没有 buildingDefs”的预览候选。
  const previewCandidates=registered.filter(t=>!expected.includes(t));
- check('T12.8 注册表包含全部 20 个正式建筑类型 + 预览候选 bakery（含原 p2.meshes 钩子与 farm/plot/通用兜底）',
-   expected.every(t=>registered.includes(t))&&registered.length===expected.length+1&&previewCandidates.join(',')==='bakery',registered);
+ check('T12.8 注册表包含全部 21 个正式建筑类型（含面包房 bakery，无预览候选）',
+   expected.every(t=>registered.includes(t))&&registered.length===expected.length&&previewCandidates.length===0,registered);
  check('T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）',sim.p2.meshes===undefined,typeof (sim.p2.meshes));
  const failures=[];
  for(const t of expected.concat(['stoneHouse'])){
@@ -2847,7 +2847,7 @@ function scriptedRun() {
  const orphan=registered.filter(t=>!defs.some(d=>norm(d)===t)&&!sup[t]);
  check('T12.9 注册表里没有孤儿模型：每个已注册类型要么有 buildingDefs，要么在预览器候选中显式登记',orphan.length===0,orphan);
  const previewOnly=registered.filter(t=>!defs.some(d=>norm(d)===t));
- check('T12.9 当前仅 bakery 是预览候选（有模型、无 buildingDefs，预览器可看但游戏内不可建造）',previewOnly.join(',')==='bakery',previewOnly);
+ check('T12.9 已无预览候选（bakery 已接入 buildingDefs，所有注册模型均可建造）',previewOnly.length===0,previewOnly);
  check('T12.9 market 的通用小屋是显式注册：getBuildingModel("market") === genericBuildingModel',
    sim.getBuildingModel('market')===sim.genericBuildingModel);
  // 未知类型不再静默生成通用小屋，而是抛出带类型名的错误。
@@ -2858,12 +2858,12 @@ function scriptedRun() {
  let err2=null;
  try{ sim.makeBuilding('mill',3,4,0,1); }catch(e){ err2=String(e&&e.message||e); }
  check('T12.9 已注册建筑 mill 正常产出（对照组）',err2===null,err2);
- // 预览器补齐的 8 个条目里，7 个是运行期 buildingDefs（必须与游戏一致），1 个是预览候选 bakery（游戏内尚无 def）。
+ // 预览器补齐的 8 个条目现在全部是运行期 buildingDefs（含 bakery），必须与游戏定义逐项一致。
  const withDef=Object.keys(sup).filter(t=>sim.buildingDefs[t]);
  const mismatch=withDef.filter(t=>sim.buildingDefs[t].w!==sup[t].w||sim.buildingDefs[t].d!==sup[t].d||sim.buildingDefs[t].label!==sup[t].label);
  const pending=Object.keys(sup).filter(t=>!sim.buildingDefs[t]);
- check('T12.9b 预览器补齐的 7 个运行期 def 与游戏定义逐项一致，其余 1 个为预览候选 bakery',
-   Object.keys(sup).length===8&&withDef.length===7&&pending.join(',')==='bakery'&&mismatch.length===0,
+ check('T12.9b 预览器补齐的 8 个运行期 def（含 bakery）与游戏定义逐项一致，无预览候选',
+   Object.keys(sup).length===8&&withDef.length===8&&pending.length===0&&mismatch.length===0,
    {count:Object.keys(sup).length,withDef:withDef.length,pending,mismatch});
 }
 
@@ -4272,6 +4272,88 @@ simCount+=8;
       defaultsDiffer && alignedEqual && policyExplains,
       { freeDef, chalDef, chalAligned, freeAgain, saved, defaultsDiffer, alignedEqual, policyExplains });
   }
+// ---- T46 面包房游戏接入：定义、生产/燃料/面粉消耗、目标停产、存档恢复 ---------------------------
+{
+  const sim = boot(); simCount++;
+  const def = sim.buildingDefs.bakery;
+  const st1 = sim.buildSeqBlockReason('bakery');
+  const stageOk = def && def.label === '面包房' && def.w === 3 && def.d === 3 && def.jobs === 1
+    && def.cost && def.cost.wood === 30 && def.cost.stone === 12
+    && sim.buildSeqState().index === 0 && st1.includes('阶段 4');
+  let spot = null;
+  for (const t of sim.grid) {
+    if (t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (sim.canPlace('bakery', x, z, 0)) { spot = [x, z]; break; }
+  }
+  const placed = !!spot && sim.placeBuilding('bakery', spot[0], spot[1], 0, true);
+  const bakery = sim.buildings.at(-1);
+  check('T46.0 面包房已注册 buildingDefs：3×3 / 30木12石 / 1 岗，属于阶段 4 解锁且可放置',
+    stageOk && placed && bakery && bakery.type === 'bakery', {def, st1, spot, placed});
+  for (const b of sim.buildings) if (b !== bakery) b.active = false;
+  for (const v of sim.villagers) { v.job = null; v.state = 'idle'; v.path = []; v.carry = null; v.carryAmount = 0; v.lot = null; v.wait = 0; }
+  sim.workOptions.haul = false;
+  sim.seasonIndex = 1; sim.seasonTime = 0; sim.raidTimer = 1e9; sim.popTimer = 1e9;
+  sim.resources.foodTypes = { grain: 46, vegetable: 100, protein: 0, fruit: 0 };
+  sim.resources.firewood = 5;
+  const tBefore = sim.productionTargets().bakery;
+  const openAt46 = sim.productionJobOpen(bakery) && !sim.productionJobStopped(bakery);
+  const delBefore = sim.deliveries.food || 0;
+  const fw0 = sim.resources.firewood;
+  let carrySeen = false;
+  for (let i = 0; i < 6000 && !(sim.resources.breadBaked >= 6 && sim.deliveries.food - delBefore >= 6 && !sim.groundLots.some(l => l.source === 'bakery')); i++) {
+    sim.seasonIndex = 1; sim.seasonTime = 0; // 固定夏季，排除冬季取暖耗柴干扰
+    sim.stepWorld(0.05);
+    if (sim.villagers.some(v => v.carry === 'food')) carrySeen = true;
+  }
+  const prod = {
+    grain: sim.resources.foodTypes.grain, vegetable: sim.resources.foodTypes.vegetable,
+    firewood: sim.resources.firewood, firewood0: fw0,
+    baked: sim.resources.breadBaked || 0, flourUsed: sim.resources.flourUsed || 0,
+    fuelUsed: sim.resources.bakeryFuelUsed || 0,
+    dFood: (sim.deliveries.food || 0) - delBefore,
+    carrySeen, target: tBefore.target, stock0: tBefore.stock, pending0: tBefore.pending,
+    openAt46, stoppedAt48: !sim.productionJobOpen(bakery) && sim.productionJobStopped(bakery),
+    lots: sim.groundLots.filter(l => l.source === 'bakery').length,
+    foodCap: sim.foodCap()
+  };
+  const prodOk = prod.baked === 6 && prod.flourUsed === 4 && prod.fuelUsed === 2
+    && Math.abs(prod.grain - 48) < 1e-6 && Math.abs(prod.firewood - 3) < 1e-6
+    && Math.abs(prod.dFood - 6) < 1e-6 && prod.carrySeen && prod.target === 48
+    && prod.stock0 === 46 && prod.pending0 === 0 && prod.openAt46 && prod.stoppedAt48 && prod.lots === 0;
+  check('T46.1 每批消耗 2 面粉（foodTypes.grain）+ 1 木柴产出 3 面包：2 批后谷物 46→48、木柴 5→3、交付+6、累计炉数/耗料正确且达目标停产',
+    prodOk, prod);
+  // 原料不足：不开岗；目标达成：退岗；手动恢复后仍可按新目标重新开岗。
+  sim.resources.foodTypes = { grain: 20, vegetable: 100, protein: 0, fruit: 0 };
+  sim.resources.firewood = 0;
+  const noFuel = !sim.productionJobOpen(bakery);
+  sim.resources.firewood = 4;
+  const hasFuel = sim.productionJobOpen(bakery) && !sim.productionJobStopped(bakery);
+  // 存档恢复：累计统计与建筑状态保留，旧档缺字段回填 0。
+  sim.resources.firewood = 3;
+  sim.save();
+  const loaded = boot(); simCount++; loaded.savedRaw = sim.savedRaw; loaded.load();
+  const lb = loaded.buildings.find(b => b.type === 'bakery');
+  const savedOk = !!lb && loaded.resources.breadBaked === 6 && loaded.resources.flourUsed === 4
+    && loaded.resources.bakeryFuelUsed === 2 && loaded.resources.firewood === 3
+    && loaded.resources.foodTypes.grain === sim.resources.foodTypes.grain;
+  const legacy = JSON.parse(sim.savedRaw);
+  delete legacy.resources.breadBaked; delete legacy.resources.flourUsed; delete legacy.resources.bakeryFuelUsed; delete legacy.resources.breadStock;
+  const oldBoot = boot(); simCount++; oldBoot.savedRaw = JSON.stringify(legacy); oldBoot.load();
+  const legacyOk = oldBoot.resources.breadBaked === 0 && oldBoot.resources.flourUsed === 0 && oldBoot.resources.bakeryFuelUsed === 0 && oldBoot.resources.breadStock === 0;
+  const noLoopSim = boot(); simCount++;
+  const noLoopSpot = (() => { for (const t of noLoopSim.grid) { const x=Math.round(t.wx),z=Math.round(t.wz); if (noLoopSim.canPlace('bakery',x,z,0)) return [x,z]; } return null; })();
+  if (noLoopSpot) noLoopSim.seedBuild('bakery', ...noLoopSpot, 0);
+  const noLoopBakery = noLoopSim.buildings.find(b => b.type === 'bakery');
+  noLoopSim.resources.foodTypes = { grain: 5, vegetable: 100, protein: 0, fruit: 0 };
+  noLoopSim.resources.breadStock = 5; noLoopSim.resources.firewood = 10;
+  const noLoop = !!noLoopBakery && !noLoopSim.productionJobOpen(noLoopBakery) && noLoopSim.p2.food.flourAvailable() === 0;
+  noLoopSim.resources.foodTypes = { grain: 8, vegetable: 100, protein: 0, fruit: 0 };
+  noLoopSim.resources.breadStock = 5;
+  const flour3 = noLoopSim.p2.food.flourAvailable() === 3;
+  check('T46.2 缺木柴不开岗、有料且未达目标正常开岗；存档保留面包房与累计统计，旧档缺字段回填 0；面包不能当面粉回炉（grain=bread 时不开岗）',
+    noFuel && hasFuel && savedOk && legacyOk && noLoop && flour3, {noFuel, hasFuel, savedOk, legacyOk, noLoop, flour3});
+}
 }
 
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------

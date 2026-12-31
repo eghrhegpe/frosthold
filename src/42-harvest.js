@@ -71,7 +71,10 @@ function finishLot(v){
  }
  const key=l.kind==='hunter'?'food':l.kind==='tool'?'tools':l.kind;
  let gain=l.amount;
- if(key==='food')gain=p2.food.add(l.foodKind,Math.min(gain,l.reserved??gain),l.store,l);
+ if(key==='food'){
+  gain=p2.food.add(l.foodKind,Math.min(gain,l.reserved??gain),l.store,l);
+  if(l.source==='bakery'&&gain>0){resources.breadStock=Math.min(resources.foodTypes.grain||0,(resources.breadStock||0)+gain);l.bread=gain;}
+ }
  else if(key==='rawGrain'){
   const store=l.store??null;
   const capacity=store?storageCapacity(store):depotFoodCapacity;
