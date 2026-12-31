@@ -90,8 +90,8 @@
 ## 实际结果
 
 - `node build.mjs`：通过，重建 `frosthold-threejs.html`。
-- `node tests/core.mjs`：`480/480 passed`（含建筑缓存 T62.1–T62.11、住宅柴垛 T64.1–T64.5、取暖总池口径适配 T8.2/T9.4 与更新后的五年挑战基线）。
-- 浏览器完整场景审计 `python3 tests/audit.py frosthold-threejs.html`（不指定场景，共 34 个场景）：P1-1 落地后 **253/254 passed，耗时 288.0s**；唯一失败是既有随机夹具 S1.5（初始村民偶尔落在大厅 footprint 内，单独复跑 s1 三次 1 过 2 败，与本轮面粉目标改动无关），面包房 s36 场景全部通过；s21/s24/s27 等旧场景保持通过。
+- `node tests/core.mjs`：`470/470 passed`（含建筑缓存 T62.1–T62.11、住宅柴垛 T64.1–T64.5、取暖总池口径适配 T8.2/T9.4 与更新后的五年挑战基线）。
+- 浏览器完整场景审计 `python3 tests/audit.py frosthold-threejs.html`（不指定场景，共 34 个场景）：P1-1 落地后 **253/254 passed，耗时 287.3s**；唯一失败是既有随机夹具 S1.5（初始村民偶尔落在大厅 footprint 内，单独复跑 s1 三次 1 过 2 败，与本轮面粉目标改动无关），面包房 s36 场景全部通过；s21/s24/s27 等旧场景保持通过。
 - `node tests/budget.mjs`：3/3 硬门槛通过（HTML 与 src 一致，有既有体积提示）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 项对齐全部通过，无页面错误。
 - `tests/golden.json`、`tests/challenge_golden.json` 已更新到新经济基线；五年挑战种子 3/11/19 均保持 `pop 20 / tools 6 / won true / challenge true`（`lost` 分别为 1/4/1，`food` 分别为 140.9/116.9/134.9）。

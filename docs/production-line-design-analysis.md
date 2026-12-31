@@ -72,10 +72,10 @@
 
 ## 验证结果（P1-1 落地后）
 
-- `node tests/core.mjs`：480/480 passed
+- `node tests/core.mjs`：470/470 passed
 - `node tests/budget.mjs`：3/3 硬门禁通过
 - `python3 tests/check_align.py frosthold-threejs.html`：31/31 通过
-- 浏览器完整场景审计 `python3 tests/audit.py frosthold-threejs.html`：253/254 passed（34 个场景，288.0s）；唯一失败为既有随机夹具 S1.5「初始村民偶尔落在大厅 footprint 内」（单独复跑 s1 三次 1 过 2 败，与面粉目标改动无关）；面包房 s36 场景全部通过
+- 浏览器完整场景审计 `python3 tests/audit.py frosthold-threejs.html`：253/254 passed（34 个场景，287.3s）；唯一失败为既有随机夹具 S1.5「初始村民偶尔落在大厅 footprint 内」（单独复跑 s1 三次 1 过 2 败，与面粉目标改动无关）；面包房 s36 场景全部通过
 - 长期运行 `node tests/core.mjs --longrun --years=1,5,10`：三档 PASS，diffs/loadDiffs 均为 0，winterEmpty 为 null
 - 产线探针：A（目标已达成）0 输出、B 0 输出、C/D 紧平衡不变、E 无面包房 0 面粉
 
