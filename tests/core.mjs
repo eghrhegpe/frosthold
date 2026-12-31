@@ -873,7 +873,49 @@ const sim0 = boot(); simCount++;
   new Set(items.map(i=>i.icon)).size===4&&items.every(i=>i.label&&Number.isInteger(i.value)));
  check('Reading road costs and action leaves the map in select mode',
   road.detail.includes('每格 2 木材')&&road.actions.includes('data-mode="road"')&&sim0.mode==='select');
- check('Automatic clearing is informational only',clearing.detail.includes('自动清障')&&!clearing.actions);}
+ check('Land tools expose logging and mixed clearing',clearing.actions.includes('data-mode="fell"')&&clearing.actions.includes('data-mode="clearLand"'));
+}
+{
+ const s=boot();simCount++;
+ const start={x:-s.GRID_W/2+.5,z:-s.GRID_H/2+.5},end={x:s.GRID_W/2-.5,z:s.GRID_H/2-.5};
+ const order=tool=>{s.setMode(tool);s.stagePlacement(start);s.stagePlacement(end);s.confirmPlacement()};
+ const rocks=s.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road);
+ const forest=new Set(s.treePositions.filter(p=>!s.removedForest.has(p.id)&&!s.grid[p.cell].build&&!s.grid[p.cell].road).map(p=>p.cell));
+ order('quarry');
+ check('Area mining selects every free rock only',rocks.length>1&&s.excavations.length===rocks.length&&s.excavations.every(q=>rocks.includes(q.t)));
+ order('fell');
+ order('clearLand');
+ check('Area logging and overlapping orders reserve each resource tile once',forest.size>1&&s.excavations.length===rocks.length+forest.size&&new Set(s.excavations.map(q=>q.key)).size===s.excavations.length);
+}
+{
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ s.setMode('clearLand');
+ s.stagePlacement({x:s.GRID_W/2-.5,z:s.GRID_H/2-.5});
+ s.stagePlacement({x:-s.GRID_W/2+.5,z:-s.GRID_H/2+.5});
+ s.confirmPlacement();
+ const initial=s.clearedRock.size,total=s.excavations.length,rocks=s.excavations.filter(q=>!q.trees).length;
+ const trees=s.excavations.flatMap(q=>q.trees||[]);
+ s.fast(500);
+ check('Reverse mixed selection clears the full starting map with five free workers',
+  rocks>0&&total>rocks&&trees.length>0&&!s.excavations.length&&s.clearedRock.size===initial+rocks&&
+  s.treePositions.every(p=>s.removedForest.has(p.id))&&!s.grid.some(t=>t.type==='rock'||t.clearing),{initial,total,rocks,left:s.excavations.length,cleared:s.clearedRock.size,live:s.treePositions.length-s.removedForest.size});
+}
+{
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ const near=type=>s.grid.filter(t=>!t.build&&!t.road&&t.type===type).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz))[0];
+ const trees=near('forest'),rock=near('rock');
+ const wood=s.resources.wood;
+ check('Road reserves trees and rock without deleting either',s.pave([trees])&&s.pave([rock])&&s.excavations.length===2&&!trees.road&&!rock.road&&s.resources.wood===wood-4);
+ check('Pending road blocks competing roads and fields',!s.pave([trees])&&!s.canPlace('plot',rock.wx+.5,rock.wz+.5,0)&&s.resources.wood===wood-4);
+ s.fast(4);s.save();
+ const next=boot();simCount++;next.savedRaw=s.savedRaw;next.load();
+ const jobs=next.excavations.slice(),ids=jobs.find(q=>q.trees)?.trees.slice();
+ check('Road work survives reload',jobs.length===2&&jobs.every(q=>q.t.roadSite)&&next.roadJobs.every(j=>j.progress===0)&&ids?.length);
+ next.fast(100);
+ check('Workers finish both roads and remove the actual obstacles',jobs.every(q=>q.t.road&&!q.t.roadSite)&&!next.roadJobs.length&&ids?.every(id=>next.removedForest.has(id))&&next.excavations.length===0&&jobs.some(q=>next.clearedRock.has(q.key)));
+}
 
 {
  const sim=boot(); simCount++;
@@ -6275,7 +6317,7 @@ simCount+=8;
 }
 
 {
- // T65.4 道路工具的实际寻路路线可跨水域：用岩石堵住池塘拐角陆地绕行后，roadPath 必须改经水面桥到达对岸。
+ // T65.4 道路工具的实际寻路路线可跨水域：等长路线优先走无需清障的一侧。
  const sim=boot(); simCount++;
  const W=sim.GRID_W;
  const w=sim.grid[6*W+2], a=sim.grid[6*W+3], b=sim.grid[7*W+2], corner=sim.grid[7*W+3];
@@ -6289,7 +6331,7 @@ simCount+=8;
  const a0=sim.resources.wood;
  const paved=valid?sim.pave(route,true):false;
  const bridgeTiles=route.filter(t=>t.type==='water');
- check('T65.4 道路工具寻路可跨水成桥：陆地拐角被岩石堵住时 roadPath 改经池塘水面，quote 按 6/2 计价，铺设后水路全为桥',
+ check('T65.4 道路工具寻路可跨水成桥：等长路径优先避开需清障的岩格，quote 按 6/2 计价，铺设后水路全为桥',
   valid&&route.length===3&&route[0]===a&&route[1]===w&&route[2]===b&&bridgeTiles.length===1&&quote.why===''&&quote.bridges===waterCount&&quote.wood===expectedWood&&
   paved===true&&sim.resources.wood===a0-expectedWood&&w.road&&w.bridge&&w.roadMesh&&w.roadMesh.userData&&w.roadMesh.userData.bridge===true,
   {valid,route:route.map(t=>[t.x,t.z]),water:waterCount,quoteWood:quote.wood,expectedWood,paved,woodAfter:sim.resources.wood});

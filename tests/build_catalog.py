@@ -23,7 +23,7 @@ try:
             assert page.locator('#toolMore').is_visible()
             for group, keys in [('forest', ('lumber', 'gather', 'hunter', 'woodcutter')),
                                 ('fields', ('plot', 'mill')), ('industry', ('stonePit', 'mine')),
-                                ('land', ('road', 'quarry'))]:
+                                ('land', ('road', 'quarry', 'fell', 'clearLand'))]:
                 tab(group).tap()
                 for key in keys:
                     assert card(key).is_visible(), (width, key)

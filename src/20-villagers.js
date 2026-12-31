@@ -105,7 +105,7 @@ function makeVillager(i){
 }
 function workTool(v){
  if(v.state==='building')return 'hammer';
- if(v.state==='workingRock')return 'pick';
+ if(v.state==='workingRock')return v.job?.trees?'axe':'pick';
  if(v.state==='workingRoad')return 'hammer';
  if(v.state==='clearingSite')return v.job.obstacles[v.job.obstacleIndex]?.kind==='rock'?'pick':'axe';
  if(v.state!=='working')return null;
@@ -144,7 +144,7 @@ function villagerOutfit(v){
  switch(v.state){
   case 'toPickup':case 'toSupply':case 'toSite':return 'porter';
   case 'building':case 'toBuild':case 'clearingSite':case 'toRoad':case 'workingRoad':return 'builder';
-  case 'workingRock':case 'toRock':return 'miner';
+  case 'workingRock':case 'toRock':return v.job?.trees?'logger':'miner';
  }
  switch(v.job?.type??v.post?.type){
   case 'plot':case 'farm':return 'farmer';

@@ -111,15 +111,15 @@ const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE
 function cellAt(x,z){let gx=Math.floor(x+HALF_W),gz=Math.floor(z+HALF_H);return grid.find(t=>t.x===gx&&t.z===gz)}
 function footprintCells(type,x,z,rot){const d=buildingDefs[type],w=rot%2?d.d:d.w,dep=rot%2?d.w:d.d;let arr=[];for(let ix=0;ix<w;ix++)for(let iz=0;iz<dep;iz++){let wx=Math.floor(x+HALF_W-w/2)+ix,wz=Math.floor(z+HALF_H-dep/2)+iz;arr.push(wx<0||wx>=GRID_W||wz<0||wz>=GRID_H?undefined:grid[wz*GRID_W+wx])}return arr}
 // 统一空间占用规则（P0）：建筑/道路/资源/水域的关系只由这一张表和 spaceCompatReason 定义，
-// 不在各建筑类型里散落道路判断。树木与可清障岩石的“清障后允许”由施工清障/铺路清林流程执行。
+// 不在各建筑类型里散落道路判断。树木与可清障岩石的“清障后允许”由建筑与道路的清障流程执行。
 const SPACE_RULES={
  building:{building:'forbid',road:'forbid',tree:'clear',rock:'clear',water:'forbid'},
- road:{building:'forbid',road:'allow',tree:'clear',rock:'forbid',water:'forbid'},
+ road:{building:'forbid',road:'allow',tree:'clear',rock:'clear',water:'forbid'},
  bridge:{building:'forbid',road:'allow',tree:'clear',rock:'forbid',water:'allow'},
 };
 const SPACE_REASONS={
  building:{building:'与已有建筑或工地重叠',road:'道路上不能建造',water:'不能建在水域上'},
- road:{building:'道路不能穿过建筑或工地',rock:'道路需要避开岩石',water:'道路不能穿过水域'},
+ road:{building:'道路不能穿过建筑或工地',water:'道路不能穿过水域'},
 };
 function buildingSpaceKind(type){return buildingDefs[type]?.spaceKind||'building'}
 let worldSpatialDiagnostics={count:0,items:[],truncated:false,checkedAt:null};
@@ -168,7 +168,7 @@ function placeBlockReason(type,x,z,rot){
  const kind=buildingSpaceKind(type);
  for(const t of cells){const why=spaceCompatReason(kind,t);if(why)return why}
  if(cells.some(t=>t.x===Math.floor(depotCenter.x+HALF_W)&&t.z===Math.floor(depotCenter.z+HALF_H)))return '这里被中央堆场占用';
- if(excavations.some(q=>cells.includes(q.t)))return '请等待采石完成';
+ if(excavations.some(q=>cells.includes(q.t)))return '请等待清障完成';
  if(type==='mill'&&!cells.some(c=>grid.some(t=>t.type==='water'&&Math.abs(t.x-c.x)+Math.abs(t.z-c.z)===1)))return '水磨需要紧邻水域';
  if(type==='gather'&&forestHabitatCount(x,z)<3)return '采集小屋需要附近有至少 3 片森林';
  let heights=cells.map(c=>c.y);

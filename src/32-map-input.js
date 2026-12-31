@@ -90,13 +90,11 @@ function editGrip(p,plan){
   preview.updateMatrixWorld(true);
   if(hitModel([preview])||
     t&&footprintCells(mode,plan.end.x,plan.end.z,rotation).includes(t))return {move:true};
- }else if(mode==='quarry'){
-  if(t&&t===planCell(plan.end))return {move:true};
  }else{
   const {start:a,end:b}=plan;
   const corner=planCorners(plan).find(c=>t&&planCell(c)===t);
   if(corner)return {corner,fixed:{x:a.x+b.x-corner.x,z:a.z+b.z-corner.z}};
-  if(mode==='plot'&&t){
+  if(isRectangleTool()&&t){
    const q=snapPoint(p);
    if((q.x-a.x)*(q.x-b.x)>0||(q.z-a.z)*(q.z-b.z)>0)return null;
    // Narrow strips have no interior. Leave their middle cells available to move the strip.
@@ -128,7 +126,7 @@ function dragPreview(g,p){
   end=grip.side==='end'?adjusted:plan.end;
  }else{
   start=shift(plan.start);end=shift(plan.end);
-  if(mode==='plot'&&(end.x-start.x!==plan.end.x-plan.start.x||end.z-start.z!==plan.end.z-plan.start.z))return;
+  if(isRectangleTool()&&(end.x-start.x!==plan.end.x-plan.start.x||end.z-start.z!==plan.end.z-plan.start.z))return;
  }
  if(samePoint(start,pendingPlacement.start)&&samePoint(end,pendingPlacement.end))return;
  displayPlacement({start,end,rot:rotation});
@@ -180,7 +178,7 @@ function touchEnd(ev){
    if(pendingPlacement!==g.plan)remember(g.plan);
   }
  }else if(g.panel)closePage();
- else if(!g.grip||mode==='plot'&&!g.grip.corner){
+ else if(!g.grip||isRectangleTool()&&!g.grip.corner){
   const p=pointerWorld(ev);
   if(p)mapTap(p);
  }

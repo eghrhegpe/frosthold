@@ -72,7 +72,7 @@ button:disabled{opacity:.52;cursor:default}
 #navPages button[hidden],#buildbar [data-build]{display:none}
 #navPages .uiIcon{width:19px;height:19px}
 #bottom>.panel{justify-self:end}
-body:is([data-build-mode=select],[data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) #rotate{display:none}
+body:is([data-build-mode=select],[data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry],[data-build-mode=fell],[data-build-mode=clearLand]) #rotate{display:none}
 #pagePanel:has(.toolPicker) .pageHead{flex:none}
 @media(max-width:950px){#hint{display:none}}
 #bottom{bottom:calc(12px + env(safe-area-inset-bottom));max-width:1440px;display:grid;grid-template-columns:minmax(0,1fr)}
@@ -82,7 +82,7 @@ body:is([data-build-mode=select],[data-build-mode=plot],[data-build-mode=road],[
 .toolbar button{font-size:12px;padding:8px}
 #status{color:#ffedc8;justify-self:center;max-width:100%}
 body[data-staged-placement] #mobilePlacement{display:flex;justify-content:flex-end;gap:6px}
-body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) #mobileRotate{display:none}
+body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry],[data-build-mode=fell],[data-build-mode=clearLand]) #mobileRotate{display:none}
 #mobileConfirm{background:var(--good);color:#103326;border-color:transparent}
 
 /* Shared sheets and management rows */
