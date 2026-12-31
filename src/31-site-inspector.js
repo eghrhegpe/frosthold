@@ -94,7 +94,7 @@ function refreshSiteStaff(opening=false){
   $('siteHeading').textContent=title+(paused?' · '+task+'已关闭':'');
   $('inspectText').textContent=detail;
   $('siteSow').textContent=fieldGroup(b).every(p=>p.fallow)?'恢复春播':'暂停播种';
-  $('targetValue').textContent=b.stopAt??(b.type==='woodcutter'?`自动 ${n(fuelCoverTarget())}`:'∞');
+  $('targetValue').textContent=b.stopAt??(b.type==='woodcutter'?`自动 ${Math.floor(fuelCoverTarget())}`:'∞');
   $('targetMinus').disabled=b.stopAt===0;
   $('targetReset').textContent=b.type==='woodcutter'?'自动':'不限';
   $('targetReset').disabled=b.stopAt==null;
