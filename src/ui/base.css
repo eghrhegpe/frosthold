@@ -185,7 +185,8 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #inspect #sitePriority button{border-color:transparent;background:transparent;color:#b8ccc6;min-height:38px;padding:4px 6px;font-size:12px}
 #inspect #sitePriority button[aria-checked="true"]{background:var(--selected);border-color:#c29b5d;color:var(--gold)}
 #inspect #siteToggle{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;text-align:left}
-#inspect #siteToggle b{font:700 12px system-ui;color:var(--gold);margin-left:6px;white-space:nowrap}
+#inspect #siteToggle b{font:700 12px system-ui;color:var(--gold);margin-left:auto;white-space:nowrap}
+#inspect #siteToggle[aria-checked="true"] small,#inspect #siteToggle[aria-checked="true"] b{color:#251e11}
 #inspect #siteToggle.stopped{border-color:#bd7555;background:#5b342c}
 #inspect #siteToggle.stopped b{color:#ffcdbb}
 #inspect #forestControls{flex-direction:column;gap:0;margin-top:8px;padding:9px 10px;border:1px solid #ffffff1c;border-radius:10px;background:#0d232566}
