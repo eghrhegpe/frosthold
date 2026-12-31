@@ -175,7 +175,7 @@ p2.food={
 
 // 面粉独立物理库存（不可直接食用）。占仓容，由水磨/手磨产出，只供面包房消耗。
 p2.flour={
-  total(){return Math.max(0,Number(resources.flour)||0)+buildingInputTotal('flour')},
+  total(){return Math.max(0,Number(resources.flour)||0)+buildingInputTotal('flour')+buildingInputIncomingTotal('flour')},
   pending(){return pendingFlourAmount()},
   add(amt,store,lot){
     const amount=Number(amt);

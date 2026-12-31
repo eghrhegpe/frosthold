@@ -114,6 +114,7 @@ def scenario(pw, url):
       for (const b of F.buildings) b.active = false;
       F.groundLots.splice(0, F.groundLots.length);
       for (const v of F.villagers) { v.job = null; v.state = 'idle'; v.path = []; v.carry = null; v.carryAmount = 0; v.lot = null; v.wait = 0; }
+      if (bakery) bakery.inputs = {};
       F.resources.foodTypes = {grain: 6, vegetable: 150, protein: 0, fruit: 0, bread: 0};
       F.resources.flour = 0;
       F.resources.rawGrain = 0;
@@ -129,7 +130,7 @@ def scenario(pw, url):
         F.stepWorld(0.05);
         if (F.villagers.some(v => v.carry === 'food')) carryFood = true;
         if (F.groundLots.some(l => l.kind === 'flour' || l.foodKind === 'flour')) sawFlourLot = true;
-        const lotsLeft = F.groundLots.some(l => l.kind === 'food' || l.kind === 'rawGrain' || l.kind === 'flour');
+        const lotsLeft = F.groundLots.some(l => l.kind === 'food' || l.kind === 'rawGrain' || l.kind === 'flour' || l.kind === 'firewood');
         if ((F.resources.breadBaked || 0) - baked0 >= 9 && (F.resources.foodTypes.bread || 0) >= 9 - 1e-6
             && (F.resources.foodTypes.grain || 0) <= 1e-9 && (F.resources.flour || 0) <= 1e-9
             && (!mill || (mill.millGrain || 0) <= 1e-9) && !lotsLeft) break;
@@ -142,7 +143,7 @@ def scenario(pw, url):
               fuel: (F.resources.bakeryFuelUsed || 0) - fuel0,
               dFood: (F.deliveries.food || 0) - delFood0,
               dFlour: (F.deliveries.flour || 0) - delFlour0,
-              fuelLeft: F.resources.firewood, carryFood, sawFlourLot,
+              fuelLeft: F.resources.firewood + (bakery.inputs?.firewood || 0) + F.groundLots.reduce((n,l)=>n+(l.dest && l.kind === 'firewood' ? l.amount : 0), 0), carryFood, sawFlourLot,
               target: F.p2.bakery.target(), pending: F.p2.bakery.pending(),
               millGrainIn: mill ? mill.millGrain || 0 : null,
               lots: F.groundLots.filter(l => l.kind === 'food' || l.kind === 'rawGrain' || l.kind === 'flour').length};
@@ -169,10 +170,12 @@ def scenario(pw, url):
       bakery.active = true;
       F.groundLots.splice(0, F.groundLots.length);
       for (const v of F.villagers) { v.job = null; v.state = 'idle'; v.path = []; v.carry = null; v.carryAmount = 0; v.lot = null; v.wait = 0; }
+      bakery.inputs = {};
       F.seasonIndex = 1; F.seasonTime = 0; F.raidTimer = 1e9; F.popTimer = 1e9;
       F.resources.foodTypes = {grain: 44, vegetable: 150, protein: 0, fruit: 0, bread: 0};
       F.resources.flour = 4;
-      F.resources.firewood = 5;
+      const fuelReserve = F.productionTargets().firewood.target;
+      F.resources.firewood = fuelReserve + 5;
       const baked0 = F.resources.breadBaked || 0, used0 = F.resources.flourUsed || 0, fuel0 = F.resources.bakeryFuelUsed || 0;
       const del0 = F.deliveries.food || 0;
       let sawWorking = false, sawStoppedIdle = false;
@@ -183,17 +186,18 @@ def scenario(pw, url):
         if ((F.resources.breadBaked || 0) - baked0 >= 6 && bakery.workers.length === 0) { sawStoppedIdle = true; break; }
       }
       F.fast(25, 0.05);
+      const fuelTotal = F.resources.firewood + (bakery.inputs?.firewood || 0) + F.groundLots.reduce((n,l)=>n+(l.dest && l.kind === 'firewood' ? l.amount : 0), 0);
       return {grain: F.resources.foodTypes.grain, bread: F.resources.foodTypes.bread, flour: F.resources.flour,
-              firewood: F.resources.firewood,
+              firewood: fuelTotal, fuelReserve, fireMinusReserve: fuelTotal - fuelReserve,
               baked: (F.resources.breadBaked || 0) - baked0, used: (F.resources.flourUsed || 0) - used0,
               fuel: (F.resources.bakeryFuelUsed || 0) - fuel0, dFood: (F.deliveries.food || 0) - del0,
               workers: bakery.workers.length, sawWorking, sawStoppedIdle,
               pending: F.p2.bakery.pending(), lots: F.groundLots.filter(l => l.source === 'bakery').length};
     }""")
     print("  target stop:", stop)
-    check("S36.4 生产目标停产：原粮 44/目标 48 时开工，恰好烘焙 2 批后原粮 44、面包 6（即食谷物 50≥48）、面粉 4→0、木柴 5→3、面包+6、耗面粉+4/木柴+2，面包房工人退岗停止再产",
+    check("S36.4 生产目标停产：原粮 44/目标 48 时开工，恰好烘焙 2 批后原粮 44、面包 6（即食谷物 50≥48）、面粉 4→0、总木柴安全线+5→安全线+3、面包+6、耗面粉+4/木柴+2，面包房工人退岗停止再产",
           abs(stop["grain"] - 44) < 1e-6 and abs(stop["bread"] - 6) < 1e-6 and abs(stop["flour"]) < 1e-6
-          and abs(stop["firewood"] - 3) < 1e-6
+          and abs(stop["fireMinusReserve"] - 3) < 1e-6
           and stop["baked"] == 6 and stop["used"] == 4 and stop["fuel"] == 2
           and abs(stop["dFood"] - 6) < 1e-6 and stop["workers"] == 0
           and stop["sawWorking"] and stop["sawStoppedIdle"] and stop["pending"] == 0 and stop["lots"] == 0,
@@ -267,16 +271,17 @@ def scenario(pw, url):
       const b = F.buildings.find(x => x.type === 'bakery');
       return {has: !!b, built: !!b && b.progress >= 1, grain: F.resources.foodTypes.grain,
               bread: F.resources.foodTypes.bread, flour: F.resources.flour,
-              firewood: F.resources.firewood, baked: F.resources.breadBaked,
+              firewood: F.resources.firewood + F.buildings.reduce((n,b)=>n+(b.inputs?.firewood || 0),0) + F.groundLots.reduce((n,l)=>n+(l.dest && l.kind === 'firewood' ? l.amount : 0),0),
+              fuelReserve: F.productionTargets().firewood.target, baked: F.resources.breadBaked,
               used: F.resources.flourUsed, fuel: F.resources.bakeryFuelUsed,
               workers: b ? b.workers.length : null, target: F.p2.bakery.target()};
     }""")
     print("  reload:", saved)
     all_errs = errs + errs2
-    check("S36.7 存档读取后面包房仍在（3×3 已完工）、原粮 44/独立面包 6/面粉 0/木柴 3/累计面包 15/耗面粉 10/耗木柴 5 保留，且无页面错误",
+    check("S36.7 存档读取后面包房仍在（3×3 已完工）、原粮 44/独立面包 6/面粉 0/总木柴=安全线+3/累计面包 15/耗面粉 10/耗木柴 5 保留，且无页面错误",
           saved["has"] and saved["built"] and abs(saved["grain"] - 44) < 1e-6 and abs(saved["bread"] - 6) < 1e-6
           and abs(saved["flour"]) < 1e-6
-          and abs(saved["firewood"] - 3) < 1e-6 and saved["baked"] == 15 and saved["used"] == 10
+          and abs(saved["firewood"] - saved["fuelReserve"] - 3) < 1e-6 and saved["baked"] == 15 and saved["used"] == 10
           and saved["fuel"] == 5 and saved["workers"] == 0 and len(all_errs) == 0,
           {"saved": saved, "errs": all_errs[:3]})
     b.close(); ctx.close()
