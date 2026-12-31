@@ -4765,6 +4765,406 @@ simCount+=8;
     { groundOk, firstGain, firstDel, remaining, foodAfterFirst: p2.resources.food, secondDel: (sim.deliveries.food || 0) - del1,
       foodEnd: pEnd.resources.food, groundEnd: pEnd.groundLots, rawEnd: pEnd.resources.rawGrain });
 }
+// ---- Phase T3 第二批：剩余资源路径与跨季/随机压力（P6–P11） ------------------------------------------
+{
+  // T56.1（P6）：工具全链路：铁匠铺 2 矿+1 木 ->  pending 工具批次 1 -> 入库 +1；
+  // 工具满仓时在途批次保留余额不丢失；磨损每 40 周期扣 1 件；贸易站补满最后一个工具格后，
+  // 待入库批次仍留在原地，等磨损腾出空间后再结算，deliveries.tools 只在真正入库时累计。
+  const sim = boot(); simCount++;
+  sim.buildings.splice(0, sim.buildings.length);
+  sim.groundLots.splice(0, sim.groundLots.length);
+  const v1 = sim.villagers[0], v2 = sim.villagers[1], v3 = sim.villagers[2], v4 = sim.villagers[3];
+  sim.villagers.forEach(v => sim.releaseVillager(v));
+  sim.resources.tools = 29;
+  sim.resources.ore = 8;
+  sim.resources.wood = 10;
+  sim.resources.toolWear = 0;
+  const delTools0 = sim.deliveries.tools || 0;
+  const smith = { type: 'blacksmith', x: 3, z: 3, rot: 0, progress: 1, active: true, staffLimit: 1 };
+  const ok1 = sim.p2.jobs.blacksmith.work(v1, smith);
+  const lot1 = sim.groundLots.find(l => l.kind === 'tool');
+  const afterWork1 = { tools: sim.resources.tools, ore: sim.resources.ore, wood: sim.resources.wood, lot: lot1?.amount || 0, del: (sim.deliveries.tools || 0) - delTools0 };
+  if (lot1?.worker) sim.leaveLot(lot1.worker);
+  v2.lot = lot1; lot1.worker = v2; v2.carry = 'tool'; v2.carryAmount = lot1.amount;
+  sim.finishLot(v2);
+  const afterFirst = { tools: sim.resources.tools, del: (sim.deliveries.tools || 0) - delTools0, lots: sim.groundLots.filter(l => l.kind === 'tool').length };
+  // 40 个生产周期磨损 1 件工具，腾出 1 格。
+  for (let i = 0; i < 39; i++) sim.p2.afterCycle(v2, null, 1);
+  const wearMid = { wear: sim.resources.toolWear, tools: sim.resources.tools };
+  sim.p2.afterCycle(v2, null, 1);
+  const wearAfter1 = { wear: sim.resources.toolWear, tools: sim.resources.tools };
+  const ok2 = sim.p2.jobs.blacksmith.work(v1, smith);
+  const lot2 = sim.groundLots.find(l => l.kind === 'tool');
+  if (lot2?.worker) sim.leaveLot(lot2.worker);
+  // 贸易站补上最后 1 件工具：此时 tools=29, 在途批次 pending=1，贸易输出 room=1 允许成交。
+  sim.buildings.push({ type: 'tradingPost', x: 4, z: 4, rot: 0, progress: 1, active: true, staffLimit: 1, workers: [] });
+  sim.resources.trade = {};
+  sim.p2.trade.openVisit();
+  const tradeRes = sim.p2.trade.execute('ore_to_tools', 1);
+  const afterTrade = { ok: tradeRes?.ok === true, tools: sim.resources.tools, ore: sim.resources.ore };
+  v3.lot = lot2; lot2.worker = v3; v3.carry = 'tool'; v3.carryAmount = lot2.amount;
+  const delBeforeBlocked = sim.deliveries.tools || 0;
+  sim.finishLot(v3);
+  const blocked = { tools: sim.resources.tools, lotStillThere: sim.groundLots.includes(lot2), lotAmount: lot2.amount, delDelta: (sim.deliveries.tools || 0) - delBeforeBlocked };
+  // 再次磨损 1 件后，余下的在途工具才入账。
+  for (let i = 0; i < 40; i++) sim.p2.afterCycle(v3, null, 1);
+  const beforeSecondFinish = { tools: sim.resources.tools, wear: sim.resources.toolWear };
+  if (lot2.worker) sim.leaveLot(lot2.worker);
+  v4.lot = lot2; lot2.worker = v4; v4.carry = 'tool'; v4.carryAmount = lot2.amount;
+  sim.finishLot(v4);
+  const end = { tools: sim.resources.tools, ore: sim.resources.ore, wood: sim.resources.wood, wear: sim.resources.toolWear,
+    del: (sim.deliveries.tools || 0) - delTools0, toolLots: sim.groundLots.filter(l => l.kind === 'tool').length };
+  check('T56.1 P6 工具全链路：2矿+1木→工具批次1→入库+1；满仓时批次余额不丢失；40周期磨损-1；贸易补满最后格后批次等待腾位再入账，deliveries.tools只随入库+2',
+    ok1 && ok2 && !!lot1 && !!lot2 && tradeRes?.ok === true
+    && near(afterWork1.tools, 29, 1e-6) && near(afterWork1.ore, 6, 1e-6) && near(afterWork1.wood, 9, 1e-6)
+    && near(afterWork1.lot, 1, 1e-6) && near(afterWork1.del, 0, 1e-6)
+    && near(afterFirst.tools, 30, 1e-6) && near(afterFirst.del, 1, 1e-6) && afterFirst.lots === 0
+    && near(wearMid.wear, 39, 1e-6) && near(wearMid.tools, 30, 1e-6)
+    && near(wearAfter1.wear, 0, 1e-6) && near(wearAfter1.tools, 29, 1e-6)
+    && near(afterTrade.tools, 30, 1e-6) && near(afterTrade.ore, 0, 1e-6)
+    && near(blocked.tools, 30, 1e-6) && blocked.lotStillThere && near(blocked.lotAmount, 1, 1e-6) && near(blocked.delDelta, 0, 1e-6)
+    && near(beforeSecondFinish.tools, 29, 1e-6) && near(beforeSecondFinish.wear, 0, 1e-6)
+    && near(end.tools, 30, 1e-6) && near(end.ore, 0, 1e-6) && near(end.wood, 8, 1e-6) && near(end.wear, 0, 1e-6)
+    && near(end.del, 2, 1e-6) && end.toolLots === 0,
+    { ok1, ok2, afterWork1, afterFirst, wearMid, wearAfter1, tradeRes, afterTrade, blocked, beforeSecondFinish, end });
+}
+{
+  // T57.1（P7）：未完工拆除只退已送达木材；石料在开工时一次性扣除且不退款；口粮不变。
+  const sim = boot(); simCount++;
+  const spot = firstSpot(sim, 'stoneHouse');
+  const stone0 = sim.resources.stone, wood0 = sim.resources.wood, food0 = sim.resources.food;
+  const placed = !!spot && sim.placeBuilding('stoneHouse', spot[0], spot[1], 0, false);
+  const site = placed ? sim.buildings.at(-1) : null;
+  const stoneAfterPlace = sim.resources.stone;
+  const woodAfterPlace = sim.resources.wood;
+  if (site) { sim.resources.wood -= 10; site.materialsDelivered = 10; }
+  const woodBeforeDemolish = sim.resources.wood;
+  if (site) { sim.inspect(site); sim.demolish(); }
+  const woodRefund = sim.resources.wood - woodBeforeDemolish;
+  check('T57.1 P7 未完工拆除矩阵：石基住宅开工即扣石料20且不退款；已送达木材10原额退回，木材初始不预扣，口粮不变',
+    placed && !!site && !sim.buildings.includes(site)
+    && near(stone0 - stoneAfterPlace, 20, 1e-6) && near(woodAfterPlace, wood0, 1e-6)
+    && near(woodRefund, 10, 1e-6) && near(sim.resources.stone, stone0 - 20, 1e-6)
+    && near(sim.resources.food, food0, 1e-6),
+    { placed, stone0, stoneAfterPlace, stoneAfterDemolish: sim.resources.stone, wood0, woodAfterPlace, woodRefund, food0, foodAfter: sim.resources.food });
+}
+{
+  // T57.2（P7）：完工拆除退 35% 成本（向下取整）；石料同样不退款，口粮不变。
+  const sim = boot(); simCount++;
+  const spot = firstSpot(sim, 'house');
+  const placed = !!spot && sim.placeBuilding('house', spot[0], spot[1], 0, false);
+  const house = placed ? sim.buildings.at(-1) : null;
+  if (house) { house.progress = 1; house.stage = 'complete'; house.materialsDelivered = 25; house.active = true; }
+  const woodBefore = sim.resources.wood, stoneBefore = sim.resources.stone, foodBefore = sim.resources.food;
+  if (house) { sim.inspect(house); sim.demolish(); }
+  const woodRefund = sim.resources.wood - woodBefore;
+  check('T57.2 P7 完工拆除退款：民居完工后拆除退 floor(25×35%)=8 木材，石料与口粮账户不变',
+    placed && !!house && !sim.buildings.includes(house)
+    && near(woodRefund, 8, 1e-6) && near(sim.resources.stone, stoneBefore, 1e-6) && near(sim.resources.food, foodBefore, 1e-6),
+    { placed, woodRefund, stoneBefore, stoneAfter: sim.resources.stone, foodBefore, foodAfter: sim.resources.food });
+}
+{
+  // T58.1（P8）：狩猎批次（蛋白 2 + 皮革 0.5）部分入库时，皮革只记一次完整交付；
+  // 余下 1 蛋白后再入库时不重复累计皮革。部分入库时皮革是否应按比例分摊仍属待确认契约，
+  // 这里只锁定“不重复入账、不丢皮革”的可观测守恒。
+  const sim = boot(); simCount++;
+  sim.buildings.splice(0, sim.buildings.length);
+  sim.groundLots.splice(0, sim.groundLots.length);
+  const v1 = sim.villagers[0], v2 = sim.villagers[1];
+  [v1, v2].forEach(v => sim.releaseVillager(v));
+  sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 269, fruit: 0 };
+  sim.resources.food = 269;
+  sim.resources.rawGrain = 0;
+  sim.resources.leather = 0;
+  const delFood0 = sim.deliveries.food || 0, delLeather0 = sim.deliveries.leather || 0;
+  const lot = { id: 9001, kind: 'hunter', foodKind: 'protein', amount: 2, leather: 0.5, source: 'hunter',
+    x: 0, z: 0, since: 0, reserved: 1, store: null };
+  sim.groundLots.push(lot);
+  v1.lot = lot; lot.worker = v1; v1.carry = 'hunter'; v1.carryAmount = 2; v1.carryLeather = 0.5;
+  sim.finishLot(v1);
+  const first = { food: sim.resources.food, protein: sim.resources.foodTypes.protein, lotAmount: lot.amount,
+    lotStillThere: sim.groundLots.includes(lot), leather: sim.resources.leather,
+    delFood: (sim.deliveries.food || 0) - delFood0, delLeather: (sim.deliveries.leather || 0) - delLeather0 };
+  sim.p2.food.consume(1);
+  if (lot.worker) sim.leaveLot(lot.worker);
+  v2.lot = lot; lot.worker = v2; v2.carry = 'hunter'; v2.carryAmount = lot.amount; v2.carryLeather = lot.leather || 0;
+  sim.finishLot(v2);
+  const end = { food: sim.resources.food, protein: sim.resources.foodTypes.protein,
+    lotGone: !sim.groundLots.includes(lot), leather: sim.resources.leather,
+    delFood: (sim.deliveries.food || 0) - delFood0, delLeather: (sim.deliveries.leather || 0) - delLeather0 };
+  check('T58.1 P8 皮革批次结算：蛋白容量只剩1时先入1/余1留批次；皮革0.5只入账一次，余下蛋白再入库不重复累计皮革，deliveries.food与protein各+2',
+    near(first.food, 270, 1e-6) && near(first.protein, 270, 1e-6) && near(first.lotAmount, 1, 1e-6) && first.lotStillThere
+    && near(first.delFood, 1, 1e-6) && near(first.leather, 0.5, 1e-6) && near(first.delLeather, 0.5, 1e-6)
+    && near(end.food, 270, 1e-6) && near(end.protein, 270, 1e-6) && end.lotGone
+    && near(end.leather, 0.5, 1e-6) && near(end.delLeather, 0.5, 1e-6) && near(end.delFood, 2, 1e-6),
+    { first, end });
+}
+{
+  // T58.2（P8）：裁缝铺 2 皮革 -> 成衣批次 1 -> 入库成衣 +1 / deliveries.clothes +1；
+  // 皮革与 deliveries.leather 不在生产时回退；皮革不足时不再开新批次。
+  const sim = boot(); simCount++;
+  sim.buildings.splice(0, sim.buildings.length);
+  sim.groundLots.splice(0, sim.groundLots.length);
+  const v1 = sim.villagers[0], v2 = sim.villagers[1];
+  [v1, v2].forEach(v => sim.releaseVillager(v));
+  sim.resources.leather = 3;
+  sim.resources.leatherUsed = 4;
+  sim.resources.clothes = 0;
+  const delClothes0 = sim.deliveries.clothes || 0;
+  const delLeather0 = sim.deliveries.leather || 0;
+  const tailor = { type: 'tailor', x: 3, z: 3, rot: 0, progress: 1, active: true, staffLimit: 1 };
+  const worked = sim.p2.jobs.tailor.work(v1, tailor);
+  const clothLot = sim.groundLots.find(l => l.kind === 'clothes');
+  const afterWork = { leather: sim.resources.leather, used: sim.resources.leatherUsed, lot: clothLot?.amount || 0, clothes: sim.resources.clothes };
+  if (clothLot?.worker) sim.leaveLot(clothLot.worker);
+  v2.lot = clothLot; clothLot.worker = v2; v2.carry = 'clothes'; v2.carryAmount = clothLot.amount;
+  sim.finishLot(v2);
+  const afterFinish = { clothes: sim.resources.clothes, delClothes: (sim.deliveries.clothes || 0) - delClothes0,
+    delLeather: (sim.deliveries.leather || 0) - delLeather0, leather: sim.resources.leather, used: sim.resources.leatherUsed };
+  sim.releaseVillager(v1);
+  const secondWork = sim.p2.jobs.tailor.work(v1, tailor);
+  const end = { leather: sim.resources.leather, used: sim.resources.leatherUsed, lots: sim.groundLots.filter(l => l.kind === 'clothes').length };
+  check('T58.2 P8 裁缝衣物批次：2皮革→成衣批次1（生产时只扣皮革2、leatherUsed+2，deliveries不变）→入库成衣+1/deliveries.clothes+1；余皮革1时不能开第二批次',
+    worked && !!clothLot && !secondWork
+    && near(afterWork.leather, 1, 1e-6) && near(afterWork.used, 6, 1e-6) && near(afterWork.lot, 1, 1e-6) && near(afterWork.clothes, 0, 1e-6)
+    && near(afterFinish.clothes, 1, 1e-6) && near(afterFinish.delClothes, 1, 1e-6)
+    && near(afterFinish.delLeather, 0, 1e-6) && near(afterFinish.leather, 1, 1e-6) && near(afterFinish.used, 6, 1e-6)
+    && near(end.leather, 1, 1e-6) && near(end.used, 6, 1e-6) && end.lots === 0,
+    { worked, secondWork, afterWork, afterFinish, end });
+}
+{
+  // T59.1（P9）：贸易站逐报价账本：9 个报价逐一成交 1 批，检查来源-成本、目标+产出、
+  // 其他库存不变、deliveries 不误增、剩余批数与成交统计更新、eventLog 写入对应 quoteId/costKey/gainKey。
+  const sim = boot(); simCount++;
+  sim.buildings.splice(0, sim.buildings.length);
+  sim.buildings.push({ type: 'tradingPost', x: 2, z: 2, rot: 0, progress: 1, active: true, staffLimit: 1, workers: [] });
+  sim.groundLots.splice(0, sim.groundLots.length);
+  const RES_KEYS = ['wood', 'stone', 'food', 'firewood', 'leather', 'clothes', 'tools', 'ore'];
+  const failures = [];
+  let checked = 0;
+  for (const spec of sim.p2.trade.quotes) {
+    for (const k of RES_KEYS) sim.resources[k] = k === 'tools' ? 5 : (k === 'food' ? 10 : 1000);
+    sim.resources.foodTypes = { grain: 10, vegetable: 0, protein: 0, fruit: 0 };
+    sim.resources.rawGrain = 0;
+    sim.resources.trade = {};
+    sim.p2.trade.openVisit();
+    const q = sim.resources.trade.visit.quotes.find(x => x.id === spec.id);
+    const before = Object.fromEntries(RES_KEYS.map(k => [k, sim.resources[k]]));
+    const delBefore = JSON.stringify(sim.deliveries);
+    const r = sim.p2.trade.execute(spec.id, 1);
+    const foodSum = Object.values(sim.resources.foodTypes).reduce((n, v) => n + (Number(v) || 0), 0);
+    let sourceOk, destOk;
+    if (spec.fromKey === 'food') sourceOk = near(sim.resources.food, before.food - spec.fromCost, 1e-6) && near(foodSum, sim.resources.food, 1e-6);
+    else sourceOk = near(sim.resources[spec.fromKey], before[spec.fromKey] - spec.fromCost, 1e-6);
+    if (spec.toKey === 'food') destOk = near(sim.resources.food, before.food + spec.toAmount, 1e-6) && near(foodSum, sim.resources.food, 1e-6) && near(sim.resources.foodTypes.grain, before.food + spec.toAmount, 1e-6);
+    else destOk = near(sim.resources[spec.toKey], before[spec.toKey] + spec.toAmount, 1e-6);
+    const othersOk = RES_KEYS.every(k => k === spec.fromKey || k === spec.toKey || near(sim.resources[k], before[k], 1e-6));
+    const ev = Array.isArray(sim.resources.eventLog) ? sim.resources.eventLog.at(-1) : null;
+    const state = sim.p2.trade.state();
+    const eventOk = !!ev && ev.type === 'merchant_trade' && ev.quoteId === spec.id && ev.costKey === spec.fromKey
+      && ev.gainKey === spec.toKey && near(ev.cost, spec.fromCost, 1e-6) && near(ev.gain, spec.toAmount, 1e-6)
+      && (ev.batches === undefined || ev.batches === 1);
+    const quoteOk = !!q && near(q.remaining, spec.maxBatches - 1, 1e-9);
+    const tradeStatsOk = state && state.deals === 1 && state.totalBatches === 1;
+    const deliveriesOk = JSON.stringify(sim.deliveries) === delBefore;
+    if (!(r?.ok === true && sourceOk && destOk && othersOk && eventOk && quoteOk && tradeStatsOk && deliveriesOk)) {
+      failures.push({ quote: spec.id, r, foodSum, sourceOk, destOk, othersOk, eventOk, quoteOk, tradeStatsOk, deliveriesOk,
+        before, after: Object.fromEntries(RES_KEYS.map(k => [k, sim.resources[k]])), q, ev });
+    }
+    checked++;
+  }
+  check('T59.1 P9 贸易站逐报价账本：9 个报价各成交1批，来源扣成本/目标加产出/其他库存不变，deliveries不误增，剩余批数与deals/totalBatches正确，eventLog带quoteId记录',
+    checked === 9 && failures.length === 0, { checked, failures });
+}
+{
+  // T59.2（P9）：工具输出上限边界：tools=30/30 时 ore_to_tools 应拒绝且不扣矿石、不改统计/报价剩余。
+  const sim = boot(); simCount++;
+  sim.buildings.splice(0, sim.buildings.length);
+  sim.buildings.push({ type: 'tradingPost', x: 2, z: 2, rot: 0, progress: 1, active: true, staffLimit: 1, workers: [] });
+  sim.resources.ore = 8;
+  sim.resources.tools = 30;
+  sim.resources.trade = {};
+  sim.p2.trade.openVisit();
+  const q = sim.resources.trade.visit.quotes.find(x => x.id === 'ore_to_tools');
+  const r = sim.p2.trade.execute('ore_to_tools', 1);
+  const st = sim.p2.trade.state();
+  check('T59.2 P9 贸易工具上限：工具已满30时 4矿石→1工具 被拒绝，矿石/工具/成交统计/报价剩余均保持原值',
+    r?.ok === false && near(sim.resources.ore, 8, 1e-6) && near(sim.resources.tools, 30, 1e-6)
+    && st.deals === 0 && st.totalBatches === 0 && near(q.remaining, q.maxBatches, 1e-9)
+    && /上限/.test(String(r?.reason || '')),
+    { result: r, ore: sim.resources.ore, tools: sim.resources.tools, state: st, remaining: q.remaining });
+}
+{
+  // T60.1（P10）：存档跨季/在途投影：磨坊机内原粮、磨坊在途批次、地面原粮/狩猎批次、
+  // 粮仓/仓库库存、foodTypes、工具磨损与皮革消耗计数全部精确往返；旧档读档不补发、不扣减。
+  const sim = boot(); simCount++;
+  for (const b of sim.buildings) b.active = false;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  // 在任意不重叠地块上放置三座完工库存/加工建筑（测试夹具直接入列，存档由真实 load 重建）。
+  const p10Spot = (type) => {
+    for (const t of sim.grid) {
+      if (t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (sim.canPlace(type, x, z, 0)) return [x, z];
+    }
+    return null;
+  };
+  const addP10Building = (type, id, extra) => {
+    const spot = p10Spot(type);
+    if (!spot) return null;
+    const b = { id, type, x: spot[0], z: spot[1], rot: 0, progress: 1, active: false, stage: 'complete',
+      staffLimit: type === 'mill' ? 1 : 0, materialsRequired: 0, materialsDelivered: 0, ...extra };
+    const tmp = {};
+    for (const t of sim.footprintCells(type, b.x, b.z, 0)) if (t) t.build = tmp;
+    sim.buildings.push(b);
+    return b;
+  };
+  const mill = addP10Building('mill', 1001, { millGrain: 7, foodStock: 0, rawGrain: 0 });
+  const granary = addP10Building('granary', 1002, { millGrain: 0, foodStock: 12, rawGrain: 3 });
+  const barn = addP10Building('barn', 1003, { millGrain: 0, foodStock: 5, rawGrain: 2 });
+  const placedMill = !!mill, placedGranary = !!granary, placedBarn = !!barn;
+  if (!placedMill || !placedGranary || !placedBarn) throw Error('P10 setup placement failed');
+  const v = sim.villagers[0];
+  const px = v.x, pz = v.z;
+  sim.groundLots.push(
+    { id: 9101, fx: mill.x, fz: mill.z, source: 'mill', kind: 'rawGrain', foodKind: 'grain', amount: 4, leather: 0, x: px, z: pz, since: 2, mill },
+    { id: 9102, source: 'hunter', kind: 'hunter', foodKind: 'protein', amount: 2, leather: 0.5, x: px, z: pz, since: 3, reserved: 2, store: null },
+    { id: 9103, source: 'farm', kind: 'rawGrain', foodKind: 'grain', amount: 3, leather: 0, x: px, z: pz, since: 4 }
+  );
+  Object.assign(sim.resources, { food: 100, wood: 120, stone: 60, firewood: 30, ore: 12, tools: 18, rawGrain: 10,
+    leather: 2.5, clothes: 1.5, toolWear: 39, leatherUsed: 4 });
+  sim.resources.foodTypes = { grain: 40, vegetable: 20, protein: 30, fruit: 10 };
+  Object.assign(sim.deliveries, { food: 11, rawGrain: 22, leather: 33, tools: 2, clothes: 1 });
+  sim.seasonIndex = 2; sim.seasonTime = 89.9; sim.year = 2;
+  const before = captureAccountProjection(sim);
+  const meta = JSON.stringify({ seasonIndex: sim.seasonIndex, seasonTime: sim.seasonTime, year: sim.year, gameTime: sim.gameTime,
+    toolWear: sim.resources.toolWear, leatherUsed: sim.resources.leatherUsed });
+  sim.save();
+  const next = boot(); simCount++;
+  next.savedRaw = sim.savedRaw;
+  next.load();
+  const after = captureAccountProjection(next);
+  const metaAfter = JSON.stringify({ seasonIndex: next.seasonIndex, seasonTime: next.seasonTime, year: next.year, gameTime: next.gameTime,
+    toolWear: next.resources.toolWear, leatherUsed: next.resources.leatherUsed });
+  const loadedMillLot = next.groundLots.find(l => l.id === 9101);
+  const millLotRelinked = !!loadedMillLot?.mill && loadedMillLot.mill.type === 'mill';
+  check('T60.1 P10 存档在途投影：磨坊机内7、磨坊在途批次4、地面原粮3、狩猎批次2+皮革0.5、粮仓/仓库库存、foodTypes、工具磨损39与皮革消耗4精确往返，磨坊引用重连',
+    sameProjection(before, after) && metaAfter === meta && millLotRelinked
+    && near(next.resources.rawGrain, 10, 1e-6) && near(next.resources.toolWear, 39, 1e-6) && near(next.resources.leatherUsed, 4, 1e-6),
+    { diff: projectionDiff(before, after), meta, metaAfter, millLotRelinked,
+      millLotMill: loadedMillLot?.mill ? { type: loadedMillLot.mill.type, x: loadedMillLot.mill.x, z: loadedMillLot.mill.z } : null });
+}
+{
+  // T60.2（P10）：跨季（秋末保存→读档→入冬）不丢在途/机内原粮与磨坊批次；foodTypes 与总口粮一致；二次往返仍稳定。
+  const sim = boot(); simCount++;
+  for (const b of sim.buildings) b.active = false;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  const mspot = firstSpot(sim, 'mill');
+  const placed = !!mspot && sim.placeBuilding('mill', mspot[0], mspot[1], 0, true);
+  const mill = placed ? sim.buildings.at(-1) : null;
+  if (mill) { mill.progress = 1; mill.active = false; mill.stage = 'complete'; mill.millGrain = 7; }
+  const v = sim.villagers[0];
+  sim.groundLots.push({ id: 9201, fx: mill?.x || 0, fz: mill?.z || 0, source: 'mill', kind: 'rawGrain', foodKind: 'grain',
+    amount: 4, leather: 0, x: v.x, z: v.z, since: 2, mill });
+  sim.resources.foodTypes = { grain: 40, vegetable: 20, protein: 30, fruit: 10 };
+  sim.resources.food = 100;
+  sim.resources.rawGrain = 10;
+  sim.seasonIndex = 2; sim.seasonTime = 89.9; sim.year = 2;
+  sim.save();
+  const next = boot(); simCount++;
+  next.savedRaw = sim.savedRaw;
+  next.load();
+  for (const b of next.buildings) b.active = false;
+  const rawBefore = next.resources.rawGrain + next.buildings.reduce((n, b) => n + (b.rawGrain || 0), 0)
+    + next.groundLots.filter(l => l.kind === 'rawGrain').reduce((n, l) => n + l.amount, 0);
+  const millBefore = next.buildings.reduce((n, b) => n + (b.millGrain || 0), 0);
+  next.fast(0.2);
+  const rawAfter = next.resources.rawGrain + next.buildings.reduce((n, b) => n + (b.rawGrain || 0), 0)
+    + next.groundLots.filter(l => l.kind === 'rawGrain').reduce((n, l) => n + l.amount, 0);
+  const millAfter = next.buildings.reduce((n, b) => n + (b.millGrain || 0), 0);
+  const foodSum = Object.values(next.resources.foodTypes).reduce((n, x) => n + (Number(x) || 0), 0);
+  const invAfter = captureAccountProjection(next);
+  next.save();
+  const third = boot(); simCount++;
+  third.savedRaw = next.savedRaw;
+  third.load();
+  const invThird = captureAccountProjection(third);
+  check('T60.2 P10 跨季在途守恒：秋末读档后0.2s入冬（season→3），地面/机内原粮与磨坊机内7不丢失，foodTypes=口粮，二次存读投影一致',
+    placed && next.seasonIndex === 3 && near(rawAfter, rawBefore, 1e-6) && near(millAfter, millBefore, 1e-6)
+    && near(foodSum, next.resources.food, 1e-5) && sameProjection(invAfter, invThird),
+    { placed, seasonIndex: next.seasonIndex, seasonTime: next.seasonTime, rawBefore, rawAfter, millBefore, millAfter,
+      food: next.resources.food, foodSum, diff: projectionDiff(invAfter, invThird) });
+}
+{
+  // T61.1（P11）：100 seed 随机挑战不变量压力测试：每个 seed 进入 first30 挑战，跑 60s 模拟并按种子做随机合法操作，
+  // 每 tick 检查库存非负/有限、foodTypes 与 food 一致、容量/人口上限、deliveries 只增、批次与施工材料账本、居民状态/位置/岗位。
+  const failures = [];
+  let totalActions = 0, totalTicks = 0;
+  const started = Date.now();
+  const actionTypes = ['gather', 'lumber', 'house', 'plot', 'woodcutter', 'granary'];
+  for (let seed = 1; seed <= 100; seed++) {
+    const sim = boot(seed, true); simCount++;
+    const rnd = xorshift((seed * 2654435761) >>> 0 || 1);
+    const inv = makeInvariantChecker(sim);
+    let exc = '';
+    try {
+      for (let i = 0; i < 1200; i++) {
+        sim.stepWorld(0.05);
+        inv.tick(0.05);
+        totalTicks++;
+        if (i % 100 === 0) {
+          const r = rnd();
+          try {
+            if (r < 0.34) {
+              const type = actionTypes[Math.floor(rnd() * actionTypes.length)];
+              for (let tries = 0; tries < 12; tries++) {
+                const t = sim.grid[Math.floor(rnd() * sim.grid.length)];
+                if (!t || t.type === 'water' || t.build) continue;
+                const x = Math.round(t.wx), z = Math.round(t.wz), rot = Math.floor(rnd() * 4);
+                if (sim.canPlace(type, x, z, rot)) { sim.placeBuilding(type, x, z, rot, false); totalActions++; break; }
+              }
+            } else if (r < 0.54) {
+              const cands = sim.buildings.filter(b => b.type !== 'hall');
+              if (cands.length) {
+                const b = cands[Math.floor(rnd() * cands.length)];
+                if (rnd() < 0.5) b.active = !(b.active !== false);
+                else b.staffLimit = Math.floor(rnd() * 3);
+                totalActions++;
+              }
+            } else if (r < 0.7) {
+              sim.toggleReserve(); totalActions++;
+            } else if (r < 0.85) {
+              const cands = sim.buildings.filter(b => b.type !== 'hall');
+              if (cands.length) { const b = cands[Math.floor(rnd() * cands.length)]; sim.inspect(b); sim.demolish(); totalActions++; }
+            } else {
+              sim.workOptions.haul = !sim.workOptions.haul; totalActions++;
+            }
+          } catch (e) { exc = String(e && e.stack || e).slice(0, 240); throw e; }
+        }
+      }
+    } catch (e) { exc = String(e && e.stack || e).slice(0, 240); }
+    const finite = ['food', 'wood', 'stone'].every(k => Number.isFinite(sim.resources[k]));
+    if (exc || !clean(inv.seen) || !finite) {
+      failures.push({ seed, exc, seen: inv.seen, finite, pop: sim.villagers.length, buildings: sim.buildings.length });
+    }
+  }
+  check('T61.1 P11 100 seed 随机挑战不变量压力：100 seed × 60s（' + totalTicks + ' ticks，' + totalActions + ' 次随机操作）全部无异常且不变量通过',
+    failures.length === 0, { seeds: 100, totalTicks, totalActions, elapsedMs: Date.now() - started, failures: failures.slice(0, 5) });
+}
+
+{
+  // T61.2（P11 回归）：木柴场详情抽屉读取“自动目标”时不能再引用未定义变量；P11 随机 inspect 暴露的真实缺陷。
+  const sim = boot(); simCount++;
+  const spot = firstSpot(sim, 'woodcutter');
+  const placed = !!spot && sim.placeBuilding('woodcutter', spot[0], spot[1], 0, true);
+  const b = placed ? sim.buildings.at(-1) : null;
+  if (b) { b.progress = 1; b.stage = 'complete'; b.active = true; b.stopAt = undefined; }
+  let exc = '';
+  try { if (b) sim.inspect(b); } catch (e) { exc = String(e && e.message || e); }
+  check('T61.2 木柴场详情检查不抛未定义变量：自动覆盖目标文案正常计算',
+    placed && !!b && exc === '' && sim.selected === b,
+    { placed, exc, selected: sim.selected?.type || null });
+}
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------
 {
   const sim = boot(); simCount++;
