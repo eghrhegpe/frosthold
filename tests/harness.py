@@ -260,7 +260,7 @@ window.__frost = {
   get preview(){return preview},
   get selected(){return selected},
   get scene(){return scene}, get world(){return world}, get worldMeta(){return WORLD}, get worldBoot(){return WORLD_BOOT}, get spatialDiagnostics(){return worldSpatialDiagnostics}, get camera(){return camera},
-  get lesson(){return lesson}, get challengeActive(){return first30}, get lessonPaused(){return lessonPaused},
+  get lesson(){return lesson}, get challengeActive(){return first30}, get lessonPaused(){return lessonPaused}, get roadJobs(){return roadJobs},
   get lessonPlans(){return lessonPlans}, get saveSlot(){return saveSlot},
   attachChallengeTask, detachChallengeTask, lessonOrder, lessonPending, cleanChallengeQuery, lessonSpot,
   placeBlockReason, spaceCompatReason, newWorld, switchWorld, deleteWorld, listWorlds, resetCurrentWorld,

@@ -97,7 +97,7 @@ globalThis.__sim = {
 rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
-  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
+  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},get roadJobs(){return roadJobs},saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
   attachChallengeTask,detachChallengeTask,lessonSpot,get challengeActive(){return first30},
   almanacAccept,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonToolNeed,releaseVillager,
@@ -6042,7 +6042,7 @@ simCount+=8;
   const mapBefore=s.grid.map(t=>t.type).join('');
   s.resources.wood=100;
   const freeTile=s.grid.find(t=>t.type==='grass'&&!t.road&&!t.build&&Math.abs(t.x-11)>4&&Math.abs(t.z-11)>4);
-  const paved=!!freeTile&&s.pave([freeTile]);
+  const paved=!!freeTile&&s.pave([freeTile],true);
   s.save();
   const raw=s.savedRaw;
   const saved=JSON.parse(raw);
@@ -6230,7 +6230,7 @@ simCount+=8;
  const path=tri?[tri.a,tri.w,tri.b]:[];
  const quote=sim.roadQuote(path);
  sim.resources.wood=50;
- const paved=sim.pave(path);
+ const paved=sim.pave(path,true);
  const woodAfter=sim.resources.wood;
  const wp=tri?sim.findPath(tri.w.wx,tri.w.wz,tri.a.wx,tri.a.wz):[];
  const wp2=tri?sim.findPath(tri.a.wx,tri.a.wz,tri.w.wx,tri.w.wz):[];
@@ -6287,12 +6287,78 @@ simCount+=8;
  const expectedWood=quote.fresh.reduce((n,t)=>n+(t.type==='water'?6:2),0);
  sim.resources.wood=200;
  const a0=sim.resources.wood;
- const paved=valid?sim.pave(route):false;
+ const paved=valid?sim.pave(route,true):false;
  const bridgeTiles=route.filter(t=>t.type==='water');
  check('T65.4 道路工具寻路可跨水成桥：陆地拐角被岩石堵住时 roadPath 改经池塘水面，quote 按 6/2 计价，铺设后水路全为桥',
   valid&&route.length===3&&route[0]===a&&route[1]===w&&route[2]===b&&bridgeTiles.length===1&&quote.why===''&&quote.bridges===waterCount&&quote.wood===expectedWood&&
   paved===true&&sim.resources.wood===a0-expectedWood&&w.road&&w.bridge&&w.roadMesh&&w.roadMesh.userData&&w.roadMesh.userData.bridge===true,
   {valid,route:route.map(t=>[t.x,t.z]),water:waterCount,quoteWood:quote.wood,expectedWood,paved,woodAfter:sim.resources.wood});
+}
+
+// ---- T66 道路施工实体化：规划先扣木材并标工地，村民到场施工后才成为可通行道路/桥 ----------------
+{
+  const sim=boot(); simCount++;
+  const W=sim.GRID_W;
+  let a=null,b=null;
+  for(const t of sim.grid){
+    if(a||!sim.roadLand(t)||t.road||t.build||t.type==='forest')continue;
+    const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>sim.grid[(t.z+dz)*W+(t.x+dx)]).find(n=>n&&sim.roadLand(n)&&!n.road&&!n.build&&n.type==='grass');
+    if(nb&&t.x!==Math.floor(W/2)){a=t;b=nb;break}
+  }
+  const quote=a&&b?sim.roadQuote([a,b]):{fresh:[],wood:0,why:'no fixture'};
+  sim.resources.wood=50;
+  const woodBefore=sim.resources.wood;
+  const planned=!!a&&sim.pave([a,b]);
+  const pendingOk=planned&&quote.why===''&&quote.wood>0&&a.roadSite&&b.roadSite&&!a.road&&!b.road&&!a.roadMesh&&!b.roadMesh&&!!a.roadSiteMesh&&
+    sim.roadJobs.length===2&&sim.resources.wood===woodBefore-quote.wood&&sim.travelCost(a)===1&&
+    /在建道路/.test(sim.spaceCompatReason('building',a))&&sim.roadQuote([a,b]).why!=='';
+  let mid=null;
+  for(let i=0;i<4800&&!mid;i++){
+    sim.stepWorld(.05);
+    const j=sim.roadJobs.find(q=>q.progress>.05);
+    if(j)mid={x:j.x,z:j.z,progress:j.progress,remaining:sim.roadJobs.length};
+  }
+  sim.save();
+  const raw=sim.savedRaw||'';
+  const parsed=raw?JSON.parse(raw):{};
+  const savedJobs=Array.isArray(parsed.roadJobs)?parsed.roadJobs:[];
+  const loaded=boot(null,false,null,{savedRaw:raw}); simCount++;
+  const loadOk=loaded.load();
+  const la=loaded.grid[a.z*W+a.x],lb=loaded.grid[b.z*W+b.x];
+  const restoredMid=!!mid&&loaded.roadJobs.length===sim.roadJobs.length&&loaded.roadJobs.some(j=>j.x===mid.x&&j.z===mid.z&&Math.abs(j.progress-mid.progress)<1e-6)&&
+    loaded.roadJobs.every(j=>j.t&&j.worker===null);
+  const loadPending=loadOk&&!!mid&&savedJobs.length>=1&&savedJobs.some(j=>j.x===mid.x&&j.z===mid.z&&Math.abs(j.progress-mid.progress)<1e-6)&&
+    la&&lb&&(la.roadSite||lb.roadSite)&&!!(la.roadSiteMesh||lb.roadSiteMesh)&&loaded.resources.wood===sim.resources.wood&&loaded.spatialDiagnostics.count===0;
+  loaded.fast(180);
+  const done=loaded.roadJobs.length===0&&la.road&&lb.road&&!la.roadSite&&!lb.roadSite&&!la.roadSiteMesh&&!lb.roadSiteMesh&&
+    !!la.roadMesh&&!!lb.roadMesh&&la.bridge===false&&lb.bridge===false&&
+    loaded.travelCost(la)===.82&&loaded.spatialDiagnostics.count===0;
+  loaded.save();
+  const doneSaved=JSON.parse(loaded.savedRaw||'{}');
+  check('T66.1 铺路需居民施工：规划先扣木材并留下工地与不可建造标记，施工中存档恢复进度，完工后成为真实道路且默认存档不写空任务字段',
+    pendingOk&&!!mid&&savedJobs.length>=1&&loadPending&&restoredMid&&done&&!(('roadJobs') in doneSaved),
+    {pendingOk,quote:{wood:quote.wood},planned,mid,savedJobs:savedJobs.length,loadOk,loadPending,restoredMid,done,hasEmptyJobs:('roadJobs') in doneSaved,woodLoad:loaded.resources.wood});
+}
+{
+  // 待建桥梁在水面格完工前不可通行；居民只能站岸上施工，完工后才可走上桥面。
+  const sim=boot(); simCount++;
+  const W=sim.GRID_W;
+  const w=sim.grid[6*W+2],a=sim.grid[6*W+3],b=sim.grid[7*W+2],corner=sim.grid[7*W+3];
+  const valid=w&&a&&b&&corner&&w.type==='water'&&!w.road&&sim.roadLand(a)&&sim.roadLand(b)&&!a.road&&!b.road;
+  if(valid)corner.type='rock';
+  const route=valid?sim.roadPath({x:a.wx,z:a.wz},{x:b.wx,z:b.wz}):[];
+  const quote=valid?sim.roadQuote(route):{fresh:[],wood:0,why:'invalid'};
+  sim.resources.wood=60;
+  const ok=valid&&route.length===3&&sim.pave(route);
+  const pendingBridge=ok&&w.roadSite&&!w.road&&!w.bridge&&!w.roadMesh&&!sim.walkable(w.x,w.z)&&!!w.roadSiteMesh&&sim.roadJobs.length===3&&sim.resources.wood===60-quote.wood;
+  let midWorker=null;
+  for(let i=0;i<2400&&!midWorker;i++){sim.stepWorld(.05);const v=sim.villagers.find(v=>v.state==='workingRoad');if(v)midWorker={x:v.x,z:v.z,tx:v.job?.x,tz:v.job?.z}}
+  const shoreWork=!!midWorker&&Math.abs(midWorker.x-w.wx)+Math.abs(midWorker.z-w.wz)>1e-6;
+  sim.fast(180);
+  const bridgeDone=w.road&&w.bridge&&!w.roadSite&&w.roadMesh?.userData?.bridge===true&&sim.walkable(w.x,w.z)&&sim.travelCost(w)===.82&&sim.roadJobs.length===0;
+  check('T66.2 待建桥梁施工：完工前水面不可通行，施工者站岸边而非水面，完工后生成桥面并恢复可通行',
+    valid&&route.length===3&&ok&&pendingBridge&&!!midWorker&&shoreWork&&bridgeDone,
+    {valid,route:route.map(t=>[t.x,t.z]),ok,pendingBridge,midWorker,shoreWork,bridgeDone,walkable:sim.walkable(w.x,w.z)});
 }
 
 {

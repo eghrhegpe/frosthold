@@ -158,7 +158,7 @@ function spaceCompatReason(kind,t,ignore=null){
  const rule=SPACE_RULES[kind]||SPACE_RULES.building;
  if(t.type==='water'&&rule.water==='forbid')return SPACE_REASONS[kind]?.water||'不能占用水域';
  if(t.build&&t.build!==ignore&&rule.building==='forbid')return SPACE_REASONS[kind]?.building||'与已有建筑或工地重叠';
- if(t.road&&rule.road==='forbid')return SPACE_REASONS[kind]?.road||'与已有道路重叠';
+ if((t.road||t.roadSite)&&rule.road==='forbid')return t.roadSite?'与在建道路重叠，请等待完工':SPACE_REASONS[kind]?.road||'与已有道路重叠';
  if(t.type==='rock'&&rule.rock==='forbid')return SPACE_REASONS[kind]?.rock||'需要先清理岩石';
  return '';
 }

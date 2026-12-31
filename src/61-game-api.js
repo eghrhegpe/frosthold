@@ -31,7 +31,7 @@ function gameApiSiteBaseSignature(){
  for(let i=0;i<grid.length;i++){
   const t=grid[i];
   if(!t){s+='0';continue;}
-  s+=(t.type||'')+(t.build?'1':'0')+(t.road?'1':'0')+';';
+  s+=(t.type||'')+(t.build?'1':'0')+(t.road?'1':'0')+(t.roadSite?'s':'0')+';';
  }
  s+='|B';
  for(const b of buildings)if(b&&!b.removed)s+=b.id+','+b.type+','+b.x+','+b.z+','+(b.rot||0)+';';

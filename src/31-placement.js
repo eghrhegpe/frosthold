@@ -95,6 +95,22 @@ const roadBridgeLand=t=>!!t&&t.type==='water'&&!spaceCompatReason('bridge',t);
 const roadTraversable=t=>roadLand(t)||roadBridgeLand(t);
 const roadEndpoint=t=>!!t&&(roadLand(t)||!!(t.road&&t.type==='water'&&roadBridgeLand(t)));
 const roadTileCost=t=>t.type==='water'?6:2;
+// 道路施工任务：玩家铺路时先扣木材、标出工地，空闲村民到场施工后才成为可通行道路/桥。
+let roadJobs=[];
+const roadJobAt=t=>roadJobs.find(j=>j.x===t.x&&j.z===t.z);
+function addRoadSiteMesh(t){
+ if(t.roadSiteMesh||t.road)return;
+ const m=new THREE.Mesh(boxGeo(.86,.03,.86),mats.wood);
+ m.position.set(t.wx,t.y+.035,t.wz);m.receiveShadow=true;m.userData={roadSite:true};world.add(m);t.roadSiteMesh=m;
+}
+function removeRoadSiteMesh(t){if(t.roadSiteMesh){world.remove(t.roadSiteMesh);t.roadSiteMesh=null}}
+function finishRoadTile(t){
+ if(!t)return;
+ removeRoadSiteMesh(t);t.roadSite=false;
+ roadJobs=roadJobs.filter(j=>j.x!==t.x||j.z!==t.z);
+ if(!t.road){t.bridge=t.type==='water';t.road=true;addRoadMesh(t)}
+ _spotsVersion++;
+}
 function roadPath(a,b){
  const start=planCell(a),end=planCell(b);
  if(!roadEndpoint(start)||!roadEndpoint(end))return [];
@@ -118,21 +134,30 @@ function roadQuote(path){
  const endpointsOk=path.length>=1&&roadEndpoint(path[0])&&roadEndpoint(path[path.length-1]);
  const traversable=path.length>0&&path.every(roadTraversable);
  const contiguous=path.length>0&&path.every((t,i)=>i===0||Math.abs(t.x-path[i-1].x)+Math.abs(t.z-path[i-1].z)===1);
- const fresh=traversable&&contiguous?path.filter(t=>!t.road):[];
+ const fresh=traversable&&contiguous?path.filter(t=>!t.road&&!t.roadSite):[];
  const bridgeCount=fresh.filter(t=>t.type==='water').length;
  const wood=fresh.reduce((n,t)=>n+roadTileCost(t),0);
  const why=!endpointsOk||!traversable?'道路不通：起点和终点需在陆地或已有道路上，并避开岩石与建筑':
   !contiguous?'道路不通：路径需要连续相邻的格子':
-  !wood?'已有道路，可向外延伸':buildingShortage({wood});
+  !wood?(path.some(t=>t.roadSite)&&path.every(t=>t.road||t.roadSite)?'这些格已有道路或在施工中，可向外延伸':'已有道路，可向外延伸'):buildingShortage({wood});
  return {fresh,wood,bridges:bridgeCount,why};
 }
-function pave(path){
+function pave(path,instant=false){
  const {fresh,wood,bridges,why}=roadQuote(path);
  if(why){message(why);return false}
  if(!woodPolicy.spend(wood))return false;
- clearRegrowth(new Set(fresh.map(t=>t.z*GRID_W+t.x)));clearForestCells(fresh);for(const t of fresh){t.bridge=t.type==='water';t.road=true;addRoadMesh(t)}
- shadowDirty=true;
- refreshHUD();message('已铺 '+fresh.length+' 格道路'+(bridges?'（含 '+bridges+' 格桥梁）':'')+'，消耗 '+wood+' 木材。');
+ clearRegrowth(new Set(fresh.map(t=>t.z*GRID_W+t.x)));clearForestCells(fresh);
+ if(instant){
+  for(const t of fresh)finishRoadTile(t);
+  shadowDirty=true;refreshHUD();message('已铺 '+fresh.length+' 格道路'+(bridges?'（含 '+bridges+' 格桥梁）':'')+'，消耗 '+wood+' 木材。');
+  return true;
+ }
+ for(const t of fresh){
+  const job={x:t.x,z:t.z,t,progress:0,workTime:t.type==='water'?3:1.5,bridge:t.type==='water',worker:null};
+  roadJobs.push(job);t.roadSite=true;addRoadSiteMesh(t);
+ }
+ shadowDirty=true;refreshHUD();
+ message('已规划 '+fresh.length+' 格道路'+(bridges?'（含 '+bridges+' 格桥梁）':'')+'，消耗 '+wood+' 木材；空闲居民将到场施工。');
  return true;
 }
 
@@ -256,9 +281,9 @@ function describePlan(plan,touch){
   const path=plan.path=roadPath(start,end),{fresh,wood,bridges,why:issue}=roadQuote(path);
   why=issue;
   const ends=planCorners(plan).map(planCell);
-  showCells(path.length?path:ends,t=>t.road?0x66caff:why?planBad:planGood,ends);
+  showCells(path.length?path:ends,t=>(t.road||t.roadSite)?0x66caff:why?planBad:planGood,ends);
   text=(path.length?'新铺 '+fresh.length+' 格 · '+wood+' 木材'+(bridges?'（含桥 '+bridges+' 格）':''):'')+
-   (path.length>fresh.length?' · 沿用 '+(path.length-fresh.length)+' 格':'');
+   (path.length>fresh.length?' · 沿用/在建 '+(path.length-fresh.length)+' 格':'');
   text+=(why?(text?' · ':'')+why:'')+(touch?' · 点终点或拖圆环':' · 松开铺路');
  }else{
   why=siteIssue(end);

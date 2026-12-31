@@ -106,6 +106,7 @@ function makeVillager(i){
 function workTool(v){
  if(v.state==='building')return 'hammer';
  if(v.state==='workingRock')return 'pick';
+ if(v.state==='workingRoad')return 'hammer';
  if(v.state==='clearingSite')return v.job.obstacles[v.job.obstacleIndex]?.kind==='rock'?'pick':'axe';
  if(v.state!=='working')return null;
  switch(v.job.type){
@@ -142,7 +143,7 @@ function syncVillagerInstance(v){if(v.slot<0)return;const P=villagerParts(),p=v.
 function villagerOutfit(v){
  switch(v.state){
   case 'toPickup':case 'toSupply':case 'toSite':return 'porter';
-  case 'building':case 'toBuild':case 'clearingSite':return 'builder';
+  case 'building':case 'toBuild':case 'clearingSite':case 'toRoad':case 'workingRoad':return 'builder';
   case 'workingRock':case 'toRock':return 'miner';
  }
  switch(v.job?.type??v.post?.type){
