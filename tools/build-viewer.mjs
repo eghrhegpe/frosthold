@@ -29,7 +29,8 @@ if (!template.includes(MARKER)) { console.error('building-viewer/template.html �
 
 // 模型运行时 = 10-defs-buildings.js + buildings 子树（listSourceModules 里的相对 src 路径）。
 const all = listSourceModules(srcDir);
-const modelParts = ['10-defs-buildings.js', ...all.filter(f => f.startsWith('buildings/'))];
+// 05-scenario.js 提供 10-defs-buildings.js 依赖的 SCENARIO（挑战目录文案开关），只含纯配置不含模拟。
+const modelParts = ['05-scenario.js', '10-defs-buildings.js', ...all.filter(f => f.startsWith('buildings/'))];
 if (!modelParts.length) { console.error('未找到建筑模型模块'); process.exit(2); }
 
 let body = "import * as THREE from 'three';\nimport { OrbitControls } from 'three/addons/controls/OrbitControls.js';\n";

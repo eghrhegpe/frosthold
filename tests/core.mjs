@@ -102,6 +102,7 @@ globalThis.__sim = {
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, resolveBuilding, genericBuildingModel,
+  residentialHeatSpec, houseVariant, normalizeSavedBuilding,
   regularForageUsed, regularForageLeft, regularForageTake,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
@@ -2755,6 +2756,69 @@ function scriptedRun() {
  check('T12.11 未知类型报错',!!e3&&/建筑模型未注册/.test(e3),e3);
  check('T12.11 makeBuilding 传入未登记变体直接抛错',!!e4&&/建筑变体未登记/.test(e4),e4);
  check('T12.11 保留变体名 default 不可登记',!!e5&&/default/.test(e5),e5);
+}
+
+// ---- T12.12 身份契约最后收敛：保温严格消费 resolveBuilding、旧档迁移边界、放置与别名一致 ----
+{
+ const sim=boot();simCount++;
+ const wood=sim.residentialHeatSpec({type:'house'});
+ check('T12.12 木屋保温：heatBase 来自 house，insulation=1',
+   wood&&wood.heatBase===sim.buildingDefs.house.heatBase&&wood.insulation===1,wood);
+ const stone=sim.residentialHeatSpec({type:'house',variant:'stone'});
+ check('T12.12 石基住宅保温：definition 走 stoneHouse，insulation=0.6 且 heatBase 一致',
+   stone&&stone.heatBase===wood.heatBase&&stone.insulation===0.6,stone);
+ const legacyStone=sim.residentialHeatSpec({type:'house',stone:true});
+ check('T12.12 旧内存态 b.stone=true 等价 stone 变体保温',
+   legacyStone&&legacyStone.heatBase===stone.heatBase&&legacyStone.insulation===stone.insulation,legacyStone);
+ let heatBadVar=null,heatBadType=null;
+ try{ sim.residentialHeatSpec({type:'house',variant:'gold'}); }catch(e){ heatBadVar=String(e&&e.message||e); }
+ try{ sim.residentialHeatSpec({type:'__no_such__'}); }catch(e){ heatBadType=String(e&&e.message||e); }
+ check('T12.12 residentialHeatSpec 对未登记变体不再吞异常回退，直接报错',!!heatBadVar&&/建筑变体未登记/.test(heatBadVar),heatBadVar);
+ check('T12.12 residentialHeatSpec 对未知建筑身份直接报错',!!heatBadType&&/建筑模型未注册/.test(heatBadType),heatBadType);
+
+ const n1=sim.normalizeSavedBuilding({type:'stoneHouse',x:1,z:2});
+ check('T12.12 旧档 type=stoneHouse 在读档边界迁移为 house+stone 并移除 legacy 字段',
+   n1.type==='house'&&n1.variant==='stone'&&!('stone' in n1),n1);
+ const n2=sim.normalizeSavedBuilding({type:'house',stone:true,x:1,z:2});
+ check('T12.12 旧档 b.stone=true 在读档边界迁移为 variant=stone 并移除 stone 字段',
+   n2.type==='house'&&n2.variant==='stone'&&!('stone' in n2),n2);
+ const n3=sim.normalizeSavedBuilding({type:'house',variant:'stone'});
+ check('T12.12 已是规范身份的建筑保持不变（幂等）',
+   n3.type==='house'&&n3.variant==='stone'&&!('stone' in n3),n3);
+ let nBadVar=null,nBadType=null;
+ try{ sim.normalizeSavedBuilding({type:'house',variant:'gold'}); }catch(e){ nBadVar=String(e&&e.message||e); }
+ try{ sim.normalizeSavedBuilding({type:'__no_such__'}); }catch(e){ nBadType=String(e&&e.message||e); }
+ check('T12.12 读档边界拒绝未登记变体',!!nBadVar&&/建筑变体未登记/.test(nBadVar),nBadVar);
+ check('T12.12 读档边界拒绝未知建筑身份',!!nBadType&&/建筑模型未注册/.test(nBadType),nBadType);
+
+ const spot=firstSpot(sim,'house');
+ const simA=boot(),simB=boot();simCount+=2;
+ for(const s of [simA,simB]){ s.resources.wood=200; s.resources.stone=100; }
+ const spotA=firstSpot(simA,'house');
+ const okA=simA.placeBuilding('stoneHouse',spotA[0],spotA[1],0);
+ const okB=simB.placeBuilding('house',spotA[0],spotA[1],0,false,false,'stone');
+ const bA=okA?simA.buildings.at(-1):null,bB=okB?simB.buildings.at(-1):null;
+ check('T12.12 历史别名 stoneHouse 与规范身份 house+stone 都可放置且落到同一规范身份',
+   !!okA&&!!okB&&bA&&bB&&bA.type==='house'&&bB.type==='house'&&bA.variant==='stone'&&bB.variant==='stone'&&
+   bA.mesh.userData.type===bB.mesh.userData.type&&bA.mesh.userData.variant===bB.mesh.userData.variant,
+   {okA,okB,a:bA&&bA.type+'/'+bA.variant,b:bB&&bB.type+'/'+bB.variant});
+ const defA=simA.resolveBuilding('stoneHouse').definition,defB=simA.resolveBuilding('house','stone').definition;
+ check('T12.12 两种写法解析到同一份 buildingDefs.stoneHouse 定义（成本/占地/岗位/保温共享）',
+   defA===defB&&defA===simA.buildingDefs.stoneHouse&&
+   simA.footprintCells('house',spotA[0],spotA[1],0).length===simB.footprintCells('house',spotA[0],spotA[1],0).length,
+   {sameDef:defA===defB});
+ check('T12.12 两种写法扣费一致（木材/石料/食物与施工材料需求一致）',
+   !!bA&&!!bB&&simA.resources.wood===simB.resources.wood&&simA.resources.stone===simB.resources.stone&&
+   simA.resources.food===simB.resources.food&&bA.materialsRequired===bB.materialsRequired&&bA.staffLimit===bB.staffLimit,
+   {a:simA.resources.stone,b:simB.resources.stone});
+ const uA=bA.mesh.userData,uB=bB.mesh.userData;
+ check('T12.12 两种写法生成的模型分派一致（同一 house+stone 工厂与位置/阶段参数）',
+   uA.type==='house'&&uB.type==='house'&&uA.variant==='stone'&&uB.variant==='stone'&&
+   uA.x===uB.x&&uA.z===uB.z&&uA.rot===uB.rot&&uA.progress===uB.progress&&uA.ox===uB.ox&&uA.oz===uB.oz,
+   {a:uA,b:uB});
+ let placeBad=null;
+ try{ simA.placeBuilding('house',spotA[0],spotA[1],0,true,false,'gold'); }catch(e){ placeBad=String(e&&e.message||e); }
+ check('T12.12 placeBuilding 拒绝未登记变体',!!placeBad&&/建筑变体未登记/.test(placeBad),placeBad);
 }
 
 // ---- T12.3 阶段目标优先；阶段候选齐全后才回退 goal blocker ----
