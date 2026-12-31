@@ -6,7 +6,7 @@ function lessonPeriod(){
 }
 let lessonPaused=first30,lessonRecap=false;
 const lesson=first30?{
- arrivals:0,protect:true,forestUsed:{},huts:{},forestForageKey:null,
+ arrivals:0,forestUsed:{},huts:{},forestForageKey:null,
  season:lessonPeriod(),annual:lessonPeriod(),years:[],lastSeason:null,
  millLog:{hand:{work:0,walk:0,haul:0,food:0},water:{work:0,walk:0,haul:0,food:0},build:0,first:null},
  waterDeliveries:[],bestWater:0,waterIdle:0,stable:false,helpUntil:0
@@ -16,6 +16,7 @@ if(lesson)Object.defineProperties(lesson,{
  quota:{get:()=>scenarioRun.quota,set:v=>{scenarioRun.quota=v}},
  quotaYear:{get:()=>scenarioRun.quotaYear,set:v=>{scenarioRun.quotaYear=v}},
  order:{get:()=>scenarioRun.toolOrder,set:v=>{scenarioRun.toolOrder=v}},
+ protect:{get:()=>scenarioRun.protectForage,set:v=>{scenarioRun.protectForage=!!v}},
 });
 // The full catalog and mobile tray both read the rows assembled by the P2 modules.
 if(lesson){
@@ -135,7 +136,7 @@ function forestTrees(b){
 }
 function forestHabitatCount(x,z){return new Set(forestTrees({x,z}).map(i=>treePositions[i].cell)).size}
 function lessonProtected(id){
- return lesson.protect&&buildings.some(b=>['gather','hunter'].includes(b.type)&&b.active!==false&&forestTrees(b).slice(0,6).includes(id));
+ return !!(SCENARIO.policies.forage.protectForageTrees&&scenarioRun.protectForage&&buildings.some(b=>['gather','hunter'].includes(b.type)&&b.active!==false&&forestTrees(b).slice(0,6).includes(id)));
 }
 // 采集/狩猎共用场景引擎的公共林食账本（见 46-scenario-engine.js）。
 function lessonForage(v,b){

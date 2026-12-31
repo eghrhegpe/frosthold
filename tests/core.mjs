@@ -3747,6 +3747,64 @@ simCount+=8;
     chal.scenarioRun.toolOrder === 4 && chal.lesson.order === 4 && chal.productionTargets().tools.target === 4,
     { toolOrder: chal.scenarioRun.toolOrder, target: chal.productionTargets().tools.target });
 }
+// ---- T49 Phase 5.5-3 林木保护拆成政策机制 + scenarioRun.protectForage 运行状态；无 lesson 不空引用 ----
+{
+  const free = boot(12345); simCount++;
+  const yard = free.buildings.find(b => b.type === 'lumber');
+  let treeId = -1;
+  for (let i = 0; i < free.treePositions.length; i++) {
+    if (free.treePositions[i].cell !== undefined && !free.removedForest.has(i) && free.forestRange(yard, i)) { treeId = i; break; }
+  }
+  const tree = free.treePositions[treeId];
+  const fakeGather = { type: 'gather', x: tree.x, z: tree.z, progress: 1, active: true };
+  free.buildings.push(fakeGather);
+  const pf = free.SCENARIO.policies.forage, savedProtect = pf.protectForageTrees;
+  const oldRuntime = free.scenarioRun.protectForage;
+  let err = '', protectedOn = null, taskOn = '', protectedOff = null, taskOff = '';
+  try {
+    pf.protectForageTrees = true; free.scenarioRun.protectForage = true;
+    protectedOn = free.lessonProtected(treeId);
+    taskOn = free.forestTask(yard, treeId, { cut: true, plant: false });
+    free.scenarioRun.protectForage = false;
+    protectedOff = free.lessonProtected(treeId);
+    taskOff = free.forestTask(yard, treeId, { cut: true, plant: false });
+  } catch (e) { err = String(e && e.message || e); }
+  pf.protectForageTrees = savedProtect; free.scenarioRun.protectForage = oldRuntime;
+  free.buildings.pop();
+  check('T49a 自由经营无 lesson 时 policy=true 不抛错：运行时开=保护并禁止采伐，运行时关=恢复可采；policy=false 时机制关闭',
+    free.lesson === null && !err && protectedOn === true && taskOn === '' && protectedOff === false && taskOff === 'cut'
+    && (() => { pf.protectForageTrees = false; free.scenarioRun.protectForage = true; const r = free.lessonProtected(treeId); pf.protectForageTrees = savedProtect; free.scenarioRun.protectForage = oldRuntime; return r === false; })(),
+    { err, protectedOn, taskOn, protectedOff, taskOff });
+  const chal = boot(12345, true); simCount++;
+  const cDefault = chal.lesson.protect === true && chal.scenarioRun.protectForage === true && chal.lessonProtected(treeId) === false;
+  chal.lesson.protect = false;
+  const cAlias = chal.scenarioRun.protectForage === false;
+  chal.lesson.protect = true;
+  const cAliasBack = chal.scenarioRun.protectForage === true;
+  check('T49b 五年挑战默认运行状态为开；lesson.protect 兼容访问器读写 scenarioRun.protectForage',
+    cDefault && cAlias && cAliasBack, { cDefault, cAlias, cAliasBack });
+  chal.scenarioRun.protectForage = false;
+  chal.save();
+  const raw = JSON.parse(chal.savedRaw);
+  const savedNew = raw.scenarioRun?.protectForage === false && !Object.prototype.hasOwnProperty.call(raw.lesson || {}, 'protect');
+  chal.scenarioRun.protectForage = true; chal.savedRaw = JSON.stringify(raw); chal.load();
+  const loadedNew = chal.scenarioRun.protectForage === false && chal.lesson.protect === false;
+  const legacy = JSON.parse(JSON.stringify(raw));
+  delete legacy.scenarioRun.protectForage; legacy.lesson.protect = true;
+  chal.savedRaw = JSON.stringify(legacy); chal.load();
+  const migratedTrue = chal.scenarioRun.protectForage === true && chal.lesson.protect === true;
+  legacy.lesson.protect = false;
+  chal.savedRaw = JSON.stringify(legacy); chal.load();
+  const migratedFalse = chal.scenarioRun.protectForage === false && chal.lesson.protect === false;
+  free.save();
+  const freeRaw = JSON.parse(free.savedRaw);
+  delete freeRaw.scenarioRun.protectForage;
+  free.scenarioRun.protectForage = false; free.savedRaw = JSON.stringify(freeRaw); free.load();
+  const freeLegacyDefault = free.scenarioRun.protectForage === true;
+  check('T49c protectForage 入档：新档读写 scenarioRun；旧档从 lesson.protect 迁移；自由经营旧档缺省为开',
+    savedNew && loadedNew && migratedTrue && migratedFalse && freeLegacyDefault,
+    { savedNew, loadedNew, migratedTrue, migratedFalse, freeLegacyDefault });
+}
 {
   const sim = boot(); simCount++;
   sim.buildings.push({ type: 'house', progress: 1 });
