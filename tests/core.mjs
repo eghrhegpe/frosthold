@@ -88,7 +88,7 @@ globalThis.__sim = {
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
 rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
-  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,setToolOrder,
+  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,setToolOrder,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   almanacAccept,
@@ -695,6 +695,15 @@ function firstSpot(sim, type, rot = 0) {
   }
   return null;
 }
+// 磨坊试验夹具：无面包房时按 P0-1 不磨面粉；只有测试水磨/手磨本身机制时才放一座不出工的启用面包房。
+function enableActiveBakery(sim) {
+  const spot=firstSpot(sim,'bakery');
+  if(!spot) return null;
+  sim.seedBuild('bakery',spot[0],spot[1]);
+  const b=sim.buildings.at(-1);
+  b.active=true; b.progress=1; b.materialsRequired=0; b.materialsDelivered=0; b.staffLimit=0; b.inputs=b.inputs||{};
+  return b;
+}
 
 let simCount=0;
 if(args.includes("--labor")){(await import("./labor.mjs")).run(boot,firstSpot,args.includes("--verbose"));process.exit()}
@@ -1126,6 +1135,7 @@ const sim0 = boot(); simCount++;
  sim.fast(100);
  check('Watermill uses construction materials',placed&&mill.progress===1&&mill.materialsDelivered===20);
  mill.staffLimit=1;
+ enableActiveBakery(sim);
  const grain0=sim.resources.foodTypes.grain;
  sim.resources.foodTypes.grain=grain0+12; // 新增可磨原粮（面粉缓冲 12，预计只磨 12）
  const beforeFlour=sim.deliveries.flour||0;
@@ -2019,6 +2029,7 @@ function scriptedRun() {
 {
   const sim=boot(); simCount++;
   for(const b of sim.buildings)if(b.type!=='hall')b.active=false;
+  enableActiveBakery(sim);
   // 三层语义：手磨不再“变出即食口粮”，只把超过原粮安全储备的富余原粮磨成不可直接食用的面粉；
   // 没有原粮/只有安全储备内口粮时不磨。
   sim.resources.food=0;
@@ -2382,6 +2393,7 @@ function scriptedRun() {
   };
   // silence every existing producer so food deliveries can only come from the gather hut / farm under test
   sim.buildings.forEach(b => { if (b.type === 'plot' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false; });
+  enableActiveBakery(sim);
   let placeSpot = null;
   for (const t of sim.grid) {
     if (Math.abs(t.wx)>4 || Math.abs(t.wz)>4 || t.type === 'water' || t.build) continue;
@@ -4617,6 +4629,7 @@ simCount+=8;
 {
   // T38：可食原粮+磨坊机内压到只剩 millOutputHeadroom 后，磨坊加工产出的面粉（不可食中间品）仍有空间预留并入库。
   const sim = boot(); simCount++;
+  enableActiveBakery(sim);
   sim.groundLots.splice(0, sim.groundLots.length);
   sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 0, fruit: 0, bread: 0 };
   const cap = sim.foodCap();
@@ -5061,6 +5074,7 @@ simCount+=8;
   const placed = !!spot && sim.placeBuilding('mill', spot[0], spot[1], 0, true);
   const mill = sim.buildings.find(b => b.type === 'mill');
   if (mill) { mill.progress = 1; mill.active = true; mill.stage = 'complete'; mill.materialsDelivered = mill.materialsRequired || 0; }
+  enableActiveBakery(sim);
   const v1 = sim.villagers[0], v2 = sim.villagers[1], v3 = sim.villagers[2], v4 = sim.villagers[3];
   [v1, v2, v3, v4].forEach(v => sim.releaseVillager(v));
   sim.resources.foodTypes = { grain: 40, vegetable: 60, protein: 0, fruit: 0, bread: 0 };
@@ -5139,6 +5153,7 @@ simCount+=8;
   const placedMill = !!mspot && sim.placeBuilding('mill', mspot[0], mspot[1], 0, true);
   const mill = sim.buildings.find(b => b.type === 'mill');
   if (mill) { mill.progress = 1; mill.active = true; mill.stage = 'complete'; }
+  enableActiveBakery(sim);
   const gspot = firstSpot(sim, 'granary');
   const placedGranary = !!gspot && sim.placeBuilding('granary', gspot[0], gspot[1], 0, true);
   const granary = sim.buildings.find(b => b.type === 'granary');
@@ -5210,6 +5225,7 @@ simCount+=8;
   const placed = !!spot && sim.placeBuilding('mill', spot[0], spot[1], 0, true);
   const mill = sim.buildings.find(b => b.type === 'mill');
   if (mill) { mill.progress = 1; mill.active = true; mill.stage = 'complete'; }
+  enableActiveBakery(sim);
   sim.resources.foodTypes = { grain: 40, vegetable: 60, protein: 0, fruit: 0, bread: 0 };
   sim.resources.flour = 0;
   const v = sim.villagers[0]; sim.releaseVillager(v);
@@ -5234,6 +5250,7 @@ simCount+=8;
   sim.buildings.splice(0, sim.buildings.length);
   const hall = { type: 'hall', progress: 1, active: true, x: 0, z: 0, staffLimit: 1 };
   sim.buildings.push(hall);
+  sim.buildings.push({ type: 'bakery', progress: 1, active: true, removed: false, x: 1, z: 1, staffLimit: 0, inputs: {} });
   sim.groundLots.splice(0, sim.groundLots.length);
   sim.resources.foodTypes = { grain: 269, vegetable: 0, protein: 0, fruit: 0, bread: 0 };
   sim.resources.flour = 0;
@@ -6499,6 +6516,27 @@ simCount+=8;
   check('T62.9 裁缝铺成衣覆盖满后停止自动生产与补皮革，覆盖不足时恢复',
     okSpot&&stopped&&resumed,
     {stopped,resumed,clothes:sim.resources.clothes,leatherLocal:tailor.inputs.leather});
+}
+
+{
+  // T62.10 无面包房不磨面粉：面粉缓冲目标视为 0，磨坊/手磨不开工；有启用面包房后恢复。
+  const sim=boot(); simCount++;
+  for(const b of sim.buildings)b.active=false;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.resources.foodTypes={grain:60,vegetable:0,protein:0,fruit:0,bread:0};
+  sim.resources.flour=0;
+  const mill={type:'mill',x:0,z:0,progress:1,active:true,millGrain:6,workers:[],staffLimit:1,inputs:{}};
+  sim.buildings.push(mill);
+  const noBakery=sim.activeBakeryExists()===false && sim.flourBufferTarget()===0
+    && sim.jobLimit(mill)===0 && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired===0;
+  const v=sim.villagers[0];
+  const noSupply=sim.offerMillSupply(v,[mill])===false;
+  const marker={type:'bakery',x:1,z:1,progress:1,active:true,removed:false,inputs:{}};
+  sim.buildings.push(marker);
+  const withBakery=sim.activeBakeryExists()===true && sim.flourBufferTarget()===12
+    && sim.jobLimit(mill)===1 && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired>0;
+  check('T62.10 无启用面包房时面粉缓冲目标为0：水磨/手磨不磨面粉、不供料；有启用面包房后恢复缓冲12',
+    noBakery&&noSupply&&withBakery,{noBakery,noSupply,withBakery,millGrain:mill.millGrain});
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------

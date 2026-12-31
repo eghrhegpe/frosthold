@@ -181,6 +181,7 @@ function offerBuildingInputLot(v, b, key) {
 // 这座建筑当前是否还值得补料（只看“产物是否还缺”，不看本地原料是否为空）。
 function buildingWantsInputSupply(b) {
   if (!b || b.removed || b.progress < 1 || b.active === false || !buildingHasInputBuffer(b)) return false;
+  if ((b.staffLimit ?? 1) <= 0) return false;
   if (buildingOutputFull(b)) return false;
   if (b.type === 'bakery') {
     const t = typeof productionTargets === 'function' ? productionTargets().bakery : null;
