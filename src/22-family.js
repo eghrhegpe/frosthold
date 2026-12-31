@@ -596,16 +596,7 @@ buildingDefs.dorm = {
   desc: '过渡住房：每栋最多 2 户成年家庭、4 名成人；不能生育，宿舍住户幸福目标降低。',
   jobs: 0,
 };
-p2.meshes.dorm = (g, api) => {
-  const { box, roofMesh, wood, roof, mats } = api;
-  box(1.86, 1.02, 1.54, wood, 0, .51, 0);
-  box(1.96, .14, 1.64, mats.gold, 0, .70, 0);
-  roofMesh(2.06, .70, 1.74, roof, 0, 1.38, 0);
-  box(.36, .66, .10, mats.dark, -.43, .33, .79);
-  box(.36, .66, .10, mats.dark, .43, .33, .79);
-  box(.34, .30, .08, mats.gold, -.43, .72, .80);
-  box(.34, .30, .08, mats.gold, .43, .72, .80);
-};
+
 p2.familyBuildRows = function () {
   const rows = p2.pages.newBuild;
   if (!familyEnabled()) return rows;

@@ -45,185 +45,25 @@ function boxGeo(w,h,d){const k=w+'|'+h+'|'+d;let g=_boxGeoCache.get(k);if(!g){g=
 function coneGeo(r,h){const k=r+'|'+h;let g=_coneGeoCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);g.rotateY(Math.PI/4);_coneGeoCache.set(k,g)}return g}
 function addRoadMesh(t){const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);t.roadMesh=m;return m}
 const _plainConeCache=new Map();function plainConeGeo(r,h){const k='p'+r+'|'+h;let g=_plainConeCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);_plainConeCache.set(k,g)}return g}
-// 民居配色/共享材质已迁到 src/buildings/core/palette.js（cottageStyles/cottagePaints/cottagePaint）。
-// 民居庭院顶点色几何已迁到 src/buildings/parts/gardens.js（cottageYard）。
+// 配色/共享材质与各建筑模型在 src/buildings/ 下（core/palette.js、core/materials.js、parts/*、<分类>/*.js）；
 // 这些模块随 buildings 子树在本文件之后、11-p2-hooks.js 之前加载，makeBuilding 运行时可见。
 function makeBuilding(type,x,z,rot=0,progress=1,variant){const def=buildingDefs[type],g=new THREE.Group(),[ox,oz]=meshOffset(type,rot);g.position.set(x+ox,heightAt(x+ox,z+oz),z+oz);g.rotation.y=rot*Math.PI/2;g.userData={type,x,z,rot,progress,ox,oz,variant};const wood=mats.wood,roof=type==='hall'?mats.roofBlue:mats.roof;function box(w,h,d,mat,px,py,pz){let m=new THREE.Mesh(boxGeo(w,h,d),mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}function roofMesh(w,h,d,mat,px,py,pz){let geo=coneGeo(Math.max(w,d)*.76,h);let m=new THREE.Mesh(geo,mat);m.scale.z=d/w;m.position.set(px,py,pz);m.castShadow=true;m.userData.stage='roof';g.add(m)}
 function roofPart(m){m.userData.stage='roof';return m}
 // 双坡顶零件已抽到 src/buildings/parts/roofs.js（createGable）。默认材质按当前楼栋捕获：
 // hall 的瓦是 roofBlue，其余是 mats.roof——与旧内联闭包的默认参数完全一致。
 const gable=createGable({g,box,roofPart,wood,roof,mats});
-// 模型查找优先级：建筑注册表（src/buildings，阶段 3 起）→ p2.meshes 旧扩展钩子
-// → 下方内置 if/else 链 → 通用兜底。stoneHouse 是 house 的石基变体，注册表只注册 house。
+// 模型查找优先级：建筑注册表（src/buildings，阶段 4 起全部内置建筑与旧 p2.meshes 钩子都已迁入）
+// → 旧 p2.meshes 扩展钩子（保留为外部/实验扩展点，当前 src 内无注册）→ 通用兜底 genericBuildingModel。
+// stoneHouse 是 house 的石基变体，注册表只注册 house。
 const registryKey=type==='stoneHouse'?'house':type;
 const registeredModel=getBuildingModel(registryKey);
+const modelCtx={box,roofMesh,roofPart,gable,wood,roof,mats,x,z,rot,progress,variant,type,def};
 if(registeredModel){
- registeredModel(g,{box,roofMesh,roofPart,gable,wood,roof,mats,x,z,rot,progress,variant,type,def});
+ registeredModel(g,modelCtx);
 }
 else if(p2.meshes[type]){p2.meshes[type](g,{box,roofMesh,gable,roofPart,wood,roof,mats})}
-else if(type==='farm'||type==='plot')makeBeds(g,box,type==='plot');
-else if(type==='mill'){
- box(1.5,1.15,1.65,wood,-.14,.65,0);
- box(1.58,.22,1.72,mats.stone,-.14,.14,0);
- roofMesh(1.7,.8,1.8,roof,-.14,1.55,0);
- box(.34,.66,.06,mats.dark,-.14,.45,.85);
- box(.2,.2,.05,mats.gold,.42,.78,.85);
- /* 引水槽 + 水闸：木轮旁一条明确的水路 */
- box(.28,.045,1.95,mats.water,.94,.035,0);
- box(.07,.26,1.95,mats.wood,.80,.13,0);
- box(.07,.26,1.95,mats.wood,1.08,.13,0);
- box(.09,.7,.09,mats.wood,.80,.4,.95);box(.09,.7,.09,mats.wood,1.08,.4,.95);
- box(.42,.09,.14,mats.wood,.94,.74,.95);
- /* 水轮 + 轮轴 */
- box(.18,.18,.18,mats.stone,.76,.62,0);
- for(let i=0;i<8;i++){const wheelSpoke=box(.14,.1,1.05,mats.dark,.86,.62,0);wheelSpoke.rotation.x=i*Math.PI/8;wheelSpoke.userData.wheel=true;}
- /* 门前粉袋、原粮袋与磨盘 */
- box(.34,.32,.3,mats.flour,.35,.16,.78);
- box(.3,.24,.28,mats.sack,-.55,.15,.8);
- box(.38,.08,.38,mats.stone,.58,.07,.7);
-}
-else if(type==='granary'){
- /* 粮仓：高脚石墩 + 仓身 + 正面金色麦穗 + 粮袋 + 屋脊通风楼，不靠屋顶认 */
- for(const x of[-.68,.68])for(const z of[-.68,.68])box(.28,.42,.28,mats.stone,x,.21,z);
- box(1.6,1.0,1.6,wood,0,.92,0);
- for(const x of[-.76,.76])for(const z of[-.76,.76])box(.12,1.0,.12,mats.dark,x,.92,z);
- /* 正面仓门 */
- box(.38,.62,.06,mats.dark,0,.7,.83);
- /* 麦穗徽记：茎 + 穗粒 */
- for(const sx of[-.42,.42]){
-  box(.06,.58,.05,mats.gold,sx,.76,.84);
-  box(.2,.09,.06,mats.gold,sx,.8,.85);
-  box(.17,.08,.06,mats.gold,sx,.94,.85);
-  box(.17,.08,.06,mats.gold,sx,1.06,.85);
-  box(.1,.1,.06,mats.gold,sx,1.2,.85);
- }
- /* 金色箍带 + 大坡顶 + 屋脊通风楼 */
- box(1.74,.12,1.74,mats.gold,0,1.46,0);
- gable(1.6,1.6,1.54,1.08,.15);
- roofPart(box(.54,.54,.54,wood,0,2.65,0));
- for(const y of[2.78,2.88])roofPart(box(.56,.055,.56,mats.dark,0,y,0));
- roofMesh(.65,.32,.65,roof,0,3.08,0);
- /* 侧面真梯子 */
- for(const lz of[-.14,.24])box(.05,1.45,.05,mats.wood,-.84,.74,lz);
- for(let i=0;i<5;i++)box(.04,.05,.42,mats.wood,-.86,.3+i*.24,.05);
- /* 门外粮袋堆 + 撒出的粮 */
- box(.36,.26,.28,mats.sack,.42,.13,.92);box(.3,.22,.24,mats.sack,.42,.38,.92);
- box(.28,.2,.24,mats.flour,-.4,.1,.93);box(.2,.07,.18,mats.pileFood,-.4,.25,.93);
-}
-else if(type==='watch'){
- /* 瞭望塔：四柱脚手架 + 斜撑 + 平台护栏 + 顶棚 + 梯子 + 火盆 + 旗，剪影就是塔 */
- for(const sx of[-.5,.5])for(const sz of[-.5,.5])box(.14,2.1,.14,wood,sx,1.05,sz);
- for(const sz of[-.5,.5])for(const sg of[-1,1]){const br=box(.1,1.5,.08,wood,0,1.02,sz);br.rotation.z=sg*.68;}
- for(const sx of[-.5,.5])for(const sg of[-1,1]){const br=box(.08,1.5,.1,wood,sx,1.02,0);br.rotation.x=sg*.68;}
- box(1.45,.16,1.45,wood,0,2.1,0);
- /* 护栏 */
- for(const sx of[-.65,.65])box(.07,.5,.07,wood,sx,2.4,.65);
- box(1.36,.07,.07,wood,0,2.6,.65);
- for(const sx of[-.65,.65])box(.07,.07,.07,wood,sx,2.56,.65);
- roofMesh(1.85,.85,1.85,roof,0,2.95,0);
- /* 正面的梯子 */
- for(const sx of[-.16,.16])box(.05,1.9,.06,wood,sx,1.0,.72);
- for(let i=0;i<5;i++)box(.32,.05,.05,wood,0,.4+i*.35,.76);
- /* 火盆 + 旗 */
- box(.3,.12,.3,mats.dark,.42,2.24,.42);box(.2,.12,.2,mats.fire,.42,2.35,.42);
- const wp=box(.05,.7,.05,mats.dark,0,3.45,0);wp.userData.stage='roof';
- const wf=box(.34,.22,.04,mats.gold,.19,3.65,0);wf.userData.stage='roof';
-}
-else if(type==='lumber'){
- box(1.86,.08,1.86,mats.soil,0,.05,0);
- /* 敞棚 + 横梁 */
- box(.14,1.08,.14,wood,-.6,.56,-.5);box(.14,1.08,.14,wood,.6,.56,-.5);
- box(1.5,.14,.1,wood,0,.5,-.78);
- const lshed=box(1.74,.1,1.25,roof,0,1.19,-.1);lshed.rotation.x=.34;lshed.userData.stage='roof';
- for(const sx of[-.6,.6])box(.1,1.0,.1,wood,sx,.52,.55);
- /* 整木垛：三层原木 */
- for(let i=0;i<3;i++)box(1.05,.16,.16,wood,-.38,.13,.25+i*.19);
- for(let i=0;i<2;i++)box(1.05,.16,.16,wood,-.38,.29,.345+i*.19);
- box(1.05,.16,.16,wood,-.38,.45,.44);
- /* 锯坑：暗槽 + 架上原木 + 大锯 */
- box(.7,.05,.9,mats.dark,.48,.03,.2);
- box(1.0,.18,.18,wood,.48,.22,.2);
- const lblad=box(.04,.5,.16,mats.stone,.48,.48,.42);lblad.rotation.z=.12;
- box(.14,.08,.22,mats.dark,.48,.7,.42);
- /* 新伐树桩与放倒的带枝原木 */
- box(.28,.36,.28,wood,.72,.18,-.5);box(.18,.06,.18,mats.pileFood,.72,.37,-.5);
- box(.9,.16,.16,wood,.1,.12,.74);
-}
-else if(type==='woodcutter'){
- box(1.7,.08,1.5,mats.soil,0,.05,0);
- /* 劈柴墩 + 大斧 + 木楔 */
- box(.42,.34,.42,wood,0,.24,.18);
- const wcaxe=box(.06,.55,.06,wood,.11,.6,.2);wcaxe.rotation.z=-.35;
- box(.26,.12,.12,mats.stone,.21,.82,.2);
- box(.07,.12,.07,mats.stone,.14,.44,.18);
- /* 劈好的柴垛两堆 */
- for(let i=0;i<3;i++)box(.95,.11,.14,wood,-.32,.14+i*.11,-.42);
- for(let i=0;i<2;i++)box(.5,.1,.12,wood,.45,.13+i*.1,-.36);
- /* 单坡柴棚 + 棚下新劈的柴 */
- box(.14,1.1,.14,wood,-.6,.55,.45);box(.14,1.1,.14,wood,.6,.55,.45);
- const wcs=box(1.55,.1,.95,roof,0,1.14,.45);wcs.rotation.x=.1;wcs.userData.stage='roof';
- box(.85,.12,.12,wood,0,.12,.48);box(.6,.1,.12,wood,0,.24,.48);
-}
-else if(type==='gather'){
- box(1.7,.08,1.5,mats.soil,0,.05,0);
- /* 草顶敞棚 */
- box(.13,1.05,.13,wood,-.55,.55,.3);box(.13,1.05,.13,wood,.55,.55,.3);box(.13,.6,.13,wood,0,.3,-.55);
- roofMesh(1.55,.7,1.2,mats.sack,0,1.25,.28);
- /* 晾晒架 + 挂篮 */
- box(.95,.08,.08,wood,0,1.05,-.62);
- box(.05,.62,.05,wood,-.45,.55,-.62);box(.05,.62,.05,wood,.45,.55,-.62);
- box(.22,.2,.18,mats.sack,0,.9,-.62);
- /* 浆果丛：四丛，红点更大更多 */
- for(let i=0;i<4;i++){
-  const bx=-.62+i*.34;
-  box(.3,.28,.3,mats.leaf,bx,.19,-.28);
-  for(const d of[[-.06,.1],[.07,.08],[0,.18]])box(.11,.11,.11,mats.berry,bx+d[0],.33+d[1],-.28);
- }
- /* 两只满篮红浆果 */
- for(const bx of[-.42,.05]){
-  box(.34,.22,.32,mats.sack,bx,.18,.5);
-  for(let j=0;j<3;j++)box(.1,.1,.1,mats.berry,bx-.1+j*.1,.32,.46);
- }
- /* 晾着的香草束 */
- for(const hx of[-.2,.2])box(.08,.22,.08,mats.leaf,hx,.85,-.66);
-}
-else if(type==='hall'){/* 主据点：石台基 + 双层楼身 + 脊上金旗，轮廓全图唯一 */
- box(2.9,.16,2.7,mats.stone,0,.08,0);box(1.5,.08,.44,mats.stone,0,.06,1.4);
- box(2.5,1.06,2.3,wood,0,.69,0);box(2.62,.13,2.42,mats.gold,0,1.16,0);
- box(.78,.92,.1,mats.dark,0,.62,1.16);box(.08,.92,.12,mats.gold,0,.62,1.17);box(.95,.13,.16,mats.gold,0,1.24,1.17);
- for(const sx of[-.75,.75])box(.26,.24,.05,mats.gold,sx,.66,1.16);
- box(2.5,.72,2.3,wood,0,1.58,0);
- for(const x of[-1.2,1.2])for(const z of[-1.1,1.1])box(.14,1.78,.14,mats.dark,x,1.05,z);
- for(const x of[-.75,0,.75])box(.28,.31,.07,mats.gold,x,1.58,1.16);
- gable(2.5,2.3,1.94,1.12,.18);
- roofPart(box(.32,.99,.32,mats.stone,-.5,2.64,-.3));
- // 镂空钟楼，金钟悬在四柱之间。
- roofPart(box(.82,.58,.82,wood,0,2.98,0));
- roofPart(box(.94,.1,.94,mats.dark,0,3.29,0));
- for(const x of[-.34,.34])for(const z of[-.34,.34])roofPart(box(.1,.68,.1,mats.dark,x,3.65,z));
- roofPart(box(.29,.37,.29,mats.gold,0,3.79,0));
- roofPart(box(.44,.1,.44,mats.gold,0,3.58,0));
- roofMesh(1.04,.64,1.04,roof,0,4.28,0);
- roofPart(box(.06,.8,.06,mats.dark,0,4.8,0));
- roofPart(box(.56,.31,.05,mats.gold,.3,5,0));
- for(const sx of[-1.3,1.3]){box(.15,.66,.15,mats.stone,sx,.49,1.28);box(.19,.1,.19,mats.gold,sx,.85,1.28)}
-}
-// house / stoneHouse 分支已迁到 src/buildings/residential/house.js（经建筑注册表调用）。
-else {let w=1.75,d=1.7,h=1.55;const baseY=.16;box(w+.12,baseY,d+.12,mats.stone,0,baseY/2,0);box(w,h,d,wood,0,baseY+h/2,0);
- gable(w,d,baseY+h,1.26,.12);
- roofPart(box(.46,.48,.08,mats.dark,0,2.11,.87));
- roofPart(box(.3,.32,.06,mats.gold,0,2.11,.92));
- roofPart(box(.05,.34,.05,mats.dark,0,2.11,.96));
- /* 民居：加高到接近两层的小屋（石基 + 高墙 + 陡顶 + 高烟囱），深色角柱、门侧露梁（半木墙）、亮窗、石门阶与水桶 */
- box(.5,.98,.12,mats.dark,0,baseY+.49,d/2+.015);box(.62,.1,.14,mats.gold,0,baseY+1.03,d/2+.015);
- for(const sx of[-.82,.82])for(const sz of[-.78,.78])box(.12,h,.12,mats.dark,sx,baseY+h/2,sz);
- for(const sx of[-.33,.33])box(.09,1.02,.05,mats.dark,sx,baseY+.51,d/2+.02);
- for(const sx of[-.58,.58]){box(.34,.32,.05,mats.dark,sx,baseY+h*.6,d/2+.02);box(.25,.23,.05,mats.gold,sx,baseY+h*.6,d/2+.045);}
- box(.62,.08,.2,mats.stone,0,.04,d/2+.22);box(.5,.2,.18,mats.stone,0,baseY/2+.2,d/2+.2);
- /* 高出屋脊的石烟囱 + 烟囱帽 */
- box(.28,1.05,.28,mats.stone,-.5,2.5,-.32);const hcap=box(.36,.09,.36,mats.dark,-.5,3.06,-.32);hcap.userData.stage='roof';}
-// 民居的 Recess 内收与庭院翻转已随 house 模型迁到 src/buildings/residential/house.js
-// （在 outline 之前、庭院加入之前执行）。
+else genericBuildingModel(g,modelCtx);
+// 各建筑的模型（含 house/stoneHouse、farm/plot、market 通用兜底）都在 src/buildings/ 下注册。
 // footprint outline / entrance marker (cached EdgesGeometry + shared line material)
 const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE.EdgesGeometry(boxGeo(def.w,.025,def.d));_edgesGeoCache.set(_ek,_eg)}const outline=new THREE.LineSegments(_eg,mats.outline);outline.position.y=.035;g.add(outline);return g}
 function cellAt(x,z){let gx=Math.floor(x+HALF),gz=Math.floor(z+HALF);return grid.find(t=>t.x===gx&&t.z===gz)}

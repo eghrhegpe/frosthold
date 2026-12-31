@@ -1,211 +1,172 @@
-# 建筑建模架构（阶段 1–3）
+# 建筑建模架构（阶段 1–5）
 
-> 面向之后接手「建筑模型重构」的会话。阶段 1（共享模块列表/目录）、阶段 2（通用零件抽取）、
-> 阶段 3（民居作为第一个独立建筑迁入 `src/buildings/`）已落地。
-> 原则：**现有外观、存档字段、游戏逻辑完全不变**；不迁移其它建筑（阶段 4 起），不做预览工具（阶段 5）。
+> 阶段 1（共享模块列表/目录）、阶段 2（通用零件抽取）、阶段 3（民居迁入）、阶段 4（其余 19 个建筑全部迁入）、
+> 阶段 5（独立纯 three.js 预览器）均已落地。原则：**现有外观、存档字段、游戏逻辑不变**。
 
 ## 1. 目录结构
 
 ```
 src/buildings/
 ├── core/
-│   ├── registry.js      # 建筑模型注册表：register/get/list
-│   └── palette.js       # 民居配色 cottageStyles/cottagePaint（共享材质缓存）
+│   ├── registry.js      # 建筑注册表：register/get/list（最先加载）
+│   ├── materials.js     # createMats()：共享材质表（00-scene.js 与预览器共用这一个来源）
+│   ├── palette.js       # 民居配色 cottageStyles/cottagePaints/cottagePaint
+│   └── generic.js       # 通用小屋兜底 genericBuildingModel，同时注册 market
 ├── parts/
 │   ├── roofs.js         # createGable(ctx)：双坡屋顶零件（原 makeBuilding 内的 gable）
-│   └── gardens.js       # cottageYard()：顶点色庭院（围栏/菜畦/晾衣绳/木箱/菜丛/布衣）
-└── residential/
-    └── house.js         # registerBuildingModel('house', …)，木屋 + 石基变体
+│   └── gardens.js       # cottageYard()：顶点色庭院
+├── agriculture/farm.js  # farm + plot（makeBeds、作物行列常量也迁到这里）
+├── civic/               # hall / school / tradingPost
+├── defense/watch.js
+├── production/          # mill / lumber / woodcutter / gather / mine / blacksmith / stonePit / tailor / hunter
+├── residential/         # house（木屋 + 石基变体）、dorm
+└── storage/             # granary / barn
 ```
 
-- `core/`：与具体建筑无关的基础设施（注册表、配色/材质）。
-- `parts/`：可被多个建筑复用的几何零件（屋顶、庭院、以后的墙/门/窗/烟囱等）。
-- `<分类>/`：按功能分类的建筑模型，如 `residential/`、`production/`、`defense/`。
-- 目前**没有** `core/materials.js`：`boxGeo/coneGeo/_boxGeoCache` 等共享几何缓存仍留在
-  `src/10-defs-buildings.js`（被大量非建筑代码共用，搬出收益小、重名风险高）；民居专用材质
-  集中在 `palette.js`。后续若出现第二个需要集中材质/几何缓存的建筑，再新建 `core/materials.js`，
-  注意不要与 10 号文件的 `boxGeo/coneGeo/_boxGeoCache` 等重名。
+- `00-scene.js` 顶层的 `mats` 改为 `const mats=createMats();`：`createMats` 是函数声明，跨文件拼接后在
+  同一模块作用域里提升，因此可以写在 `buildings/core/materials.js`，00-scene.js 先执行也没问题；
+  这里只放纯函数，不依赖其它顶层 const。
+- `boxGeo/coneGeo/_boxGeoCache/_edgesGeoCache`、`buildingDefs`、`meshOffset`、`makeBuilding`、`makeConstructionSite`、
+  `heightAt` 等仍在 `src/10-defs-buildings.js`（被大量非建筑代码共用）。
+- `16-fields.js` 的 `makeBeds` 与 `cropOffsets/cropRows/plantsPerBed` 已迁到 `agriculture/farm.js`，同一作用域内
+  `syncBeds` 继续引用它们。
 
-所有 `src/buildings/**/*.js` 与其它 src 文件一样，是**拼进同一个脚本作用域的普通脚本**
-（没有 ES module 的 import/export），顶层 `function`/`const` 对后续文件可见；新增文件只需放对目录，
-不需要在任何地方手动登记文件名。
+所有 `src/buildings/**/*.js` 是**拼进同一个脚本作用域的普通脚本**（无 import/export），新增文件只需放对目录。
 
 ## 2. 模块加载顺序（单一事实来源）
 
-`tools/src-modules.mjs` 导出 `listSourceModules(srcDir)` 与 `readSourceModule(srcDir, relPath)`，
-规则：
+`tools/src-modules.mjs` 的 `listSourceModules(srcDir)` / `readSourceModule(srcDir, relPath)`：
 
-1. `src/` 顶层 `*.js` 按文件名排序（`00-`、`10-`、`11-` … `71-`）；
-2. `src/buildings/**/*.js` 按相对 `src` 的 **posix 路径**排序（`core/…` → `parts/…` → `residential/…`），
-   作为一整组插入到 **`10-defs-buildings.js` 之后、`11-p2-hooks.js` 之前**。
-
-这样注册表与零件在 `11-p2-hooks.js` 注册 `p2.meshes`、以及 `60-persistence-loop.js`
-末尾 `load()`（会调用 `makeBuilding`）之前全部就绪。
-
-`build.mjs`、`tests/core.mjs` 的 T0.1、`tools/bloat-report.mjs`、
-`tests/verify_event_catalog.mjs` 全部改用该函数，**不要再写第二套 `readdirSync().sort()`**。
+1. `src/` 顶层 `*.js` 按文件名排序；
+2. `src/buildings/**/*.js` 作为一整组插到 `10-defs-buildings.js` 之后、`11-p2-hooks.js` 之前，组内顺序：
+   - `buildings/core/registry.js`（必须最先：注册表 `const buildingModelRegistry` 先初始化）
+   - 其它 `core/*`（generic/materials/palette）
+   - `parts/*`
+   - 其余分类目录按 posix 路径排序
+3. `build.mjs`、`tests/core.mjs` 的 T0.1、`tools/bloat-report.mjs`、`tests/verify_event_catalog.mjs`、
+   `tools/build-viewer.mjs` 全部走这个函数，**不要再写第二套目录枚举**。
 
 ## 3. 建筑注册表 API（`core/registry.js`）
 
 ```js
 registerBuildingModel(type, factory)   // 注册/覆盖；返回 factory
 getBuildingModel(type)                // 未注册返回 null
-listBuildingModels()                  // 已注册 type（排序数组）
+listBuildingModels()                  // 已注册 type（排序数组；当前 20 个）
 ```
 
 工厂签名：
 
 ```js
 function buildingFactory(g, ctx) {
-  // g: 已设置 position/rotation/userData 的 THREE.Group（makeBuilding 已就位）
-  // ctx: 见下
+  // g: 已设置 position/rotation/userData 的 THREE.Group
 }
 ```
 
 `makeBuilding()` 的查找优先级（`src/10-defs-buildings.js`）：
 
-1. **注册表**：`getBuildingModel(type)`；`stoneHouse` 会先归一化成 `house` 再查；
-2. **旧扩展钩子**：`p2.meshes[type](g, api)`（`11-p2-hooks.js` 起，阶段 4 前保留）；
-3. **内置 if/else 链**：`farm/plot`、`mill`、`granary`、`watch`、`lumber`、`woodcutter`、
-   `gather`、`hall`；
-4. **通用兜底模型**（`else` 分支；`market` 等没有专用模型的类型也走这里）。
+1. **注册表**：`getBuildingModel(type)`；`stoneHouse` 先在 `makeBuilding` 里归一化成 `house`；
+2. **旧扩展钩子** `p2.meshes[type](g, api)`（保留为外部/实验扩展点；阶段 4 后 src 内已无注册）；
+3. **通用兜底** `genericBuildingModel(g, ctx)`（`core/generic.js`）。
 
-`ctx` 由 `makeBuilding` 注入，当前包含：
+`ctx` 内容：
 
 ```js
 { box, roofMesh, roofPart, gable, wood, roof, mats,
   x, z, rot, progress, variant, type, def }
 ```
 
-- `box(w,h,d,mat,px,py,pz)`：建一个带阴影的 Mesh 并加入 `g`（返回 mesh，可再设 `rotation`）。
-- `roofPart(m)`：把 `m.userData.stage='roof'` 并返回 `m`。
-- `gable(w,d,y,rise,overhang,plaster?,tiles?,trim?)`：双坡屋顶，默认材质按当前楼栋捕获
-  （`hall` 用 `mats.roofBlue`，其余 `mats.roof`；`trim` 默认 `mats.dark`）。
-- `wood`/`roof`/`mats`：与旧闭包一致的材质快捷方式。
-- `x,z,rot,variant,type`：地块坐标、旋转、存档变体与原始类型（`stoneHouse` 直调时 `type==='stoneHouse'`）。
+- `box(w,h,d,mat,px,py,pz)`：带阴影 Mesh 并加入 `g`（返回 mesh，可再设 rotation）。
+- `roofMesh(w,h,d,mat,px,py,pz)`：四坡尖顶，`userData.stage='roof'`（施工进度 <62% 时隐藏）。
+- `roofPart(m)`：标记 `m.userData.stage='roof'` 并返回。
+- `gable(w,d,y,rise,overhang,plaster?,tiles?,trim?)`：双坡屋顶，默认材质按当前楼栋捕获（`hall` 用 `mats.roofBlue`）。
+- `wood`/`roof`/`mats`：材质快捷方式；`x,z,rot,variant,type,def`：地块/变体/原始定义。
 
 `outline` 轮廓线由 `makeBuilding` 在工厂返回后统一追加，**工厂不要自己加 outline**。
 
-## 4. 零件 API 与民居组合方式
+## 4. 零件与组合要点
 
-### 屋顶 `parts/roofs.js`
-
-```js
-const gable = createGable({ g, box, roofPart, wood, roof, mats });
-```
-
-`createGable` 返回的函数与旧内联 `gable` 同签名、同几何缓存 key（`gable:<w>:<d>:<rise>`，
-缓存在 10 号文件的 `_boxGeoCache`）。`21-storage-market.js` 的 barn 仍通过 `p2.meshes`
-回调拿到同一个 `gable`，不要改它的调用方式。
-
-### 庭院 `parts/gardens.js`
-
-```js
-const yard = cottageYard();   // 顶点色共享几何，自带 userData.stage='roof'
-g.add(yard);
-```
-
-庭院几何/材质是模块级单例（`cottageYardGeo/cottageYardMat`），所有民居共享。
-
-### 民居 `residential/house.js`
-
-`registerBuildingModel('house', houseBuildingModel)` 同时服务：
-
-- 木屋：`variant` 非 `stone`，按 `((floor(x/2)-floor(z/2))%3+3)%3` 从 4 套 `cottageStyles` 选色；
-- 石基住宅：`variant==='stone'` 或直接 `type==='stoneHouse'`，固定第 4 套配色、更高石基、石材烟囱。
-
-内部用 `createHouseBuilder(g, ctx)` 提供 ctx 风格的组合方法，`build()` 严格按旧代码顺序调用：
-
-```
-foundation → walls → roof(gable) → facade(角柱/窗/斜撑)
-→ door → step → dormer(山墙上部) → chimney → recess → garden
-```
-
-其中：
-
-- `recess()` 复刻旧的「Recess the cottage」：遍历**当时** `g.children`（只含屋身，不含庭院），
-  `z = z*.68-.295`、`scale.z*=.68`、`x*=.94`、`scale.x*=.94`；
-- `garden()` 在 recess **之后**加入庭院，并按
-  `(floor(x/2)+floor(z/2))%2` 决定 `yard.scale.x=-1`。
-
-> 注意顺序约束：庭院必须在 recess 之后 add（否则会被一起内收）；outline 由 makeBuilding
-> 在工厂返回后追加，也不会被 recess 缩放。
+- **屋顶** `createGable({ g, box, roofPart, wood, roof, mats })`，几何缓存 key `gable:<w>:<d>:<rise>` 仍在 `_boxGeoCache`。
+- **庭院** `cottageYard()` 顶点色单例几何，`userData.stage='roof'`。
+- **民居** `residential/house.js`：`createHouseBuilder` 按 `foundation → walls → roof → facade → door → step → dormer → chimney → recess → garden` 顺序组合；
+  `recess()` 只内收当时 `g.children` 的屋身，`garden()` 之后加入且按 `(floor(x/2)+floor(z/2))%2` 翻转 `scale.x`。
+- **农田** `agriculture/farm.js`：`registerBuildingModel('farm'|'plot', …)` 调 `makeBeds(g, ctx.box, small)`，生成 `g.userData.beds` 供 `16-fields.js` 的 `syncBeds` 使用。
+- **矿场/贸易站轮子**：`MINE_WHEEL_GEO`、`TRADE_WHEEL_GEO` 随模型迁到各自文件顶层（`buildings` 子树里 THREE 可用）。
+- 完整注册表（20 个）：`barn blacksmith dorm farm gather granary hall house hunter lumber market mill mine plot school stonePit tailor tradingPost watch woodcutter`。
 
 ## 5. 如何新增一种建筑 / 一个变体
 
-1. 在 `src/buildings/<分类>/<id>.js` 新建文件（会被自动收录，无需改模块列表）。
+1. 在 `src/buildings/<分类>/<id>.js` 新建文件（自动收录，无需改模块列表）。
 2. 顶层调用：
 
    ```js
    registerBuildingModel('myBuilding', function (g, ctx) {
-     // 用 ctx.box / ctx.gable / ctx.roofPart 等搭积木；
-     // 只往 g 加网格；需要屋顶阶段标记就包一层 ctx.roofPart。
+     const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
+     // 用积木搭模型，只往 g 加网格
    });
    ```
 
-3. 若只是**变体**（像 stone 那样不新增 `type`、复用同一套逻辑）：
-   - 在 `makeBuilding` 里把原始类型归一化到注册 key（参考 `stoneHouse → house`）；
-   - 工厂内用 `ctx.variant`（或 `ctx.type`）分叉；
-   - 存档仍只存 `type` + `variant`，不要改存档字段与 `buildingDefs`。
-4. 若该建筑已有 `p2.meshes` 钩子（如 mine/barn），迁移时把注册放到 `p2.meshes` 之前即可，
-   但要确认旧钩子没有别的调用方依赖；阶段 4 再批量迁移，避免一次性大改。
-5. 新增后在 `tests/core.mjs` 的 T12.7 附近补注册表/结构断言；几何一致性靠浏览器截图回归
-   （见第 8 节），不要只靠 Node 桩环境数 children（THREE 在 core 测试里是惰性 Proxy）。
+3. 变体（像 stone 那样不新增 `type`）：在 `makeBuilding` 里归一化原始类型到注册 key，工厂内用 `ctx.variant`/`ctx.type` 分叉，存档只存 `type` + `variant`。
+4. 若模型需要 `buildingDefs[type]`（`makeBuilding` 的 `meshOffset`/outline 会读 `w/d`），必须确保定义先于建模存在；
+   `tests/building_viewer.py` 会核对预览器补齐的 7 个运行期 def（mine/blacksmith/stonePit/hunter/tailor/school/dorm）。
+5. 在 `tests/core.mjs` 的 T12.8 预期类型列表里补上，并跑 `node tests/core.mjs` 与 `tests/building_viewer.py`。
 
-## 6. 当前迁移清单
+## 6. 迁移状态
 
-**已迁入注册表（阶段 3）：**
-
-- `house`（木屋 + `variant==='stone'` 石基住宅；`makeBuilding('stoneHouse',…)` 也归一化到它）。
-
-**尚未迁移（阶段 4 及以后）：**
-
-- 内置 if/else 链：`farm`/`plot`（`makeBeds`）、`mill`、`granary`、`watch`、`lumber`、
-  `woodcutter`、`gather`、`hall`，以及通用兜底（`market` 等无专用模型的类型）。
-- `p2.meshes` 旧钩子：`mine`、`blacksmith`、`stonePit`、`hunter`、`tailor`、`school`、
-  `barn`、`dorm`、`tradingPost`。
-- 这些建筑的分支/钩子一行未改；`gable` 仍被 `granary`、`hall`、通用兜底与 `21-storage-market.js`
-  的 barn 使用，迁移时保持 `createGable` 产出的闭包语义。
+- **阶段 3**：`house`（木屋 + `variant==='stone'`；`makeBuilding('stoneHouse')` 归一化到它）。
+- **阶段 4（已完成）**：
+  - 内置 if/else 链：`farm`/`plot`、`mill`、`granary`、`watch`、`lumber`、`woodcutter`、`gather`、`hall`、通用兜底（注册为 `market`）。
+  - 旧 `p2.meshes` 钩子：`mine`、`blacksmith`、`stonePit`、`hunter`、`tailor`、`school`、`barn`、`dorm`、`tradingPost`。
+  - 旧文件里的钩子赋值与轮子常量已删除；`10-defs-buildings.js` 不再有 per-type 分支。
+- **阶段 5（已完成）**：独立建筑预览器（见第 8 节）。
+- **阶段 6（未做）**：程序化住宅变体。
 
 ## 7. 与旧钩子 / 存档 / 逻辑的边界
 
-- `buildingDefs` 的成本、占地、desc、`heatBase/insulation` 等数值与字段未改；
-  `placeBuilding` 的 `stoneHouse → house + variant:'stone'` 转换、占地校验、施工场、
-  资源扣除、`b.variant` 存档均未改。
-- `makeConstructionSite`、`meshOffset`、`outline`、`heightAt` 等仍在 10 号文件。
+- `buildingDefs` 数值、`placeBuilding` 的 `stoneHouse → house + variant:'stone'` 转换、占地校验、施工场、资源扣除、
+  `b.variant` 存档均未改；`makeConstructionSite`、`meshOffset`、`outline`、`heightAt` 仍在 10 号文件。
 - 注册表只决定「用哪个模型建网格」，不参与经济、岗位、建造流程。
-- 不要为了重构改 `tests/golden.json`、`tests/scenarios/`；模拟数值不变时 golden 应保持通过。
+- 不要为重构改 `tests/golden.json`、`tests/scenarios/`。
 
-## 8. 构建、测试与视觉回归
+## 8. 构建、测试、视觉回归与预览器
 
 ```bash
-node build.mjs                 # 拼接 src/（含 buildings 子树）到 frosthold-threejs.html（产物不入库）
-node build.mjs --check         # 只校验产物是否最新
-node tests/core.mjs            # T0.1 模块一致性 + 全部模拟/结构断言（当前 281/281）
-node tests/budget.mjs          # 构建一致性 + 场景编号硬门禁（体积仅 WARN）
+node build.mjs                  # 拼 frosthold-threejs.html（产物不入库）
+node build.mjs --check
+node tests/core.mjs             # T0.1 + 全部模拟/结构断言（当前 291/291，含 T12.7/T12.8）
+node tests/budget.mjs           # 构建一致性 + 场景编号硬门禁（体积仅 WARN）
 node tests/verify_event_catalog.mjs
 python3 tests/audit.py frosthold-threejs.html s33
 python3 tests/audit.py frosthold-threejs.html s34
-python3 tests/quick_panels.py
-python3 tests/hud_menu_routes.py
 ```
 
-视觉回归（无头浏览器确定性截图，Pillow 逐像素比对）：
+**确定性视觉回归（推荐）**：`/tmp/base_shot_det.py <html> <输出目录>` 用真实建造流程建 house + stoneHouse，
+`fast(260)` 后隐藏 20 个村民实例网格与 `#hint` 胶囊再拍 `village / house-closeup / stone-closeup`。
+阶段 4 前后（`313dd92` → 本次）三图逐像素 0 差异、SHA-256 完全一致：
+`house 0729056a9293…`、`stone e8b1146ada4a…`、`village 96857edc0fe2…`。
+原始 `base_shot2.py` 因村民站位与 HUD 提示淡入相位不同不会哈希全等（差异区域只在人物/HUD），
+比较建筑几何时用上面的隐藏动效版本。
+
+**独立建筑预览器（阶段 5，纯 three.js，不含模拟/HUD）**：
 
 ```bash
-python3 /tmp/base_shot2.py <输出目录>
-# 与 shots/refactor/before 对比 house-closeup.png / stone-closeup.png / village.png
+node tools/build-viewer.mjs                       # 生成 building-viewer.html（产物不入库）
+node tools/build-viewer.mjs --check               # 校验产物与模型源码一致
+python3 tests/building_viewer.py                  # 冒烟：20 个建筑逐个渲染、变体、阶段、透明导出
+python3 tests/building_viewer.py --shot hall /tmp/hall.png --rot 1 --season autumn --w 1200 --h 800
+python3 tests/building_viewer.py --shot house /tmp/house.png --variant stone --progress 1 --transparent
 ```
 
-阶段 3 结果：`house-closeup.png`、`village.png` 与基线 SHA-256 完全一致（0 差异像素）；
-`stone-closeup.png` 仅右上角「左键旋转…」操作提示 DOM 胶囊的淡入相位不同
-（5968 像素、最大通道差 19，全部位于 y<125 的 HUD 区域），3D 视口 y≥125 零差异，
-屋体几何与旧实现一致。
+- 源码组成：`src/10-defs-buildings.js` + `src/buildings/**/*.js`（同一份模型/材质）+ `tools/building-viewer/{viewer-runtime.js,app.js}` + `template.html`。
+- 页面能力：选建筑/变体（house 木屋/石基，stoneHouse 单独列出）、方向 0/90/180/270°、施工进度滑块（屋顶 <62% 隐藏、整体压扁）、
+  四季背景/地面/光照、轮廓线/占地网格/地面/阴影开关、面数/网格/绘制调用统计、重置视角、导出透明底 PNG。
+- URL 参数：`?type=house&variant=stone&rot=1&progress=1&season=winter&grid=1&ground=1&outline=1&ui=0&bg=transparent`。
+- `window.__viewer` API：`set(opts)`、`getState()`、`exportPNG()`、`fit()`；`tests/building_viewer.py --shot` 用它做无 UI 截图。
+- 预览器不加载 p2 模块，`app.js` 的 `VIEWER_SUPPLEMENT_DEFS` 只读补齐 7 个运行期 buildingDefs（标题 + w/d）；新增建筑若 def 在 p2 文件里，记得同步。
 
 ## 9. 提交约定
 
-- 只 `git add` 本次写域内文件（`build.mjs`、`tools/src-modules.mjs`、`tools/bloat-report.mjs`、
-  `tests/core.mjs`、`tests/verify_event_catalog.mjs`、`src/10-defs-buildings.js`、
-  `src/buildings/**`、`docs/building-architecture.md`）。
-- 不 `git add -f` 构建产物 `frosthold-threejs.html`（未跟踪、不入库）；不 force push。
-- 提交到 `exp/building-system-phase1`；集成到 `main` 由整合者统一处理。
+- 只 `git add` 本次写域内文件：`src/00-scene.js`、`src/10-defs-buildings.js`、`src/12-p2-tools.js`、`src/12b-stone.js`、
+  `src/14-p2-hunter.js`、`src/16-fields.js`、`src/18-tailor.js`、`src/21-school.js`、`src/21-storage-market.js`、
+  `src/22-family.js`、`src/23-trade.js`、`src/buildings/**`、`tools/src-modules.mjs`、`tools/build-viewer.mjs`、
+  `tools/building-viewer/**`、`tests/core.mjs`、`tests/building_viewer.py`、`docs/building-architecture.md`、`.gitignore`。
+- 不 `git add -f` 构建产物 `frosthold-threejs.html`、`building-viewer.html`（未跟踪、不入库）；不 force push。

@@ -83,28 +83,8 @@ function fieldBedStatus(b,bed){
  if(canSow(b,bed))return '待春播';
  return b.sownYears?.[bed]===year?'本年农事结束':'休耕 · 等待春播';
 }
-// Leave both axes clear at each cell centre, including after rotation.
-const cropOffsets=[-1.29,-.71,-.29,.29,.71,1.29];
-const cropRows=cropOffsets.slice(3);
-const plantsPerBed=cropRows.length*cropOffsets.length;
-function makeBeds(g,box,small=false){
- if(small){
-  box(.98,.12,.98,mats.soil,0,fieldSurface.top-.06,0);
-  for(const z of [-.29,.29])box(.96,.06,.18,mats.cropRow,0,.17,z);
-  const plants=new THREE.InstancedMesh(boxGeo(1,1,1),mats.whiteCrop??=new THREE.MeshStandardMaterial({color:0xffffff}),4);
-  plants.frustumCulled=false;plants.visible=false;g.add(plants);
-  g.userData.beds=[{plants,stage:0}];return;
- }
- box(fieldSurface.half*2,.12,fieldSurface.half*2,mats.soil,0,fieldSurface.top-.06,0);
- g.userData.beds=[-1,1].map(side=>{
-  const plants=new THREE.InstancedMesh(boxGeo(1,1,1),mats.whiteCrop??=new THREE.MeshStandardMaterial({color:0xffffff}),plantsPerBed);
-  plants.frustumCulled=false;
-  plants.visible=false;
-  g.add(plants);
-  for(const z of cropRows)box(2.74,.06,.18,mats.cropRow,0,.17,z*side);
-  return {plants,side,stage:0};
- });
-}
+// 作物行列常量与 makeBeds 模型已迁到 src/buildings/agriculture/farm.js（阶段 4）；
+// syncBeds（本文件）继续引用同一作用域里的 cropOffsets/cropRows/plantsPerBed。
 function syncBeds(b){
  const beds=b.mesh.userData.beds;
  if(!Array.isArray(beds))return;

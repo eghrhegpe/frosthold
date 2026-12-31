@@ -10,6 +10,8 @@ _split/
 
 # 构建产物不入库：由 node build.mjs 从 src/ 生成（避免每个分支各提交一份 html 在合并时冲突/过期）
 frosthold-threejs.html
+building-viewer.html
+_serve_viewer/
 
 # Python 缓存
 __pycache__/

@@ -30,6 +30,18 @@ function walkJs(dir, relPrefix, out) {
   }
 }
 
+// 建筑子树内部顺序：core/（注册表/材质/配色）→ parts/（共享零件）→ 其余分类目录按名排序。
+// 分类目录里的模型文件在顶层就调用 registerBuildingModel()，必须先于它们执行 core/。
+const BUILDING_GROUP_ORDER = { core: 1, parts: 2 };
+function compareBuildingModules(a, b) {
+  const group = p => p.split('/')[1] || '';
+  const rank = p => (p === 'buildings/core/registry.js' ? 0
+    : (group(p) in BUILDING_GROUP_ORDER ? BUILDING_GROUP_ORDER[group(p)] : 3));
+  const d = rank(a) - rank(b);
+  if (d) return d;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 // 返回相对 src 的模块路径数组（posix 分隔符），顺序即拼接/加载顺序。
 export function listSourceModules(srcDir) {
   const top = fs.readdirSync(srcDir, { withFileTypes: true })
@@ -42,7 +54,7 @@ export function listSourceModules(srcDir) {
   if (fs.existsSync(buildingsDir)) {
     walkJs(buildingsDir, 'buildings', sub);
   }
-  sub.sort();
+  sub.sort(compareBuildingModules);
 
   let insertAt = top.findIndex(f => f === TOP_ANCHOR);
   if (insertAt === -1) {

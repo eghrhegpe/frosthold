@@ -2658,6 +2658,26 @@ function scriptedRun() {
  check('T12.7 棋盘格翻转：(floor(x/2)+floor(z/2)) 为奇数时庭院 scale.x=-1',last&&last.scale&&last.scale.x===-1,{x:last&&last.scale&&last.scale.x});
 }
 
+// ---- T12.8 阶段 4：全部建筑迁入 src/buildings 注册表（旧 p2.meshes 钩子清空，makeBuilding 全类型可建）----
+{
+ const sim=boot();simCount++;
+ const expected=['barn','blacksmith','dorm','farm','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','watch','woodcutter'];
+ const registered=sim.listBuildingModels();
+ check('T12.8 注册表包含全部 20 个建筑类型（含原 p2.meshes 钩子与 farm/plot/通用兜底）',
+   expected.every(t=>registered.includes(t))&&registered.length===expected.length,registered);
+ check('T12.8 旧 p2.meshes 钩子已清空（模型不再走旧扩展点）',Object.keys(sim.p2.meshes||{}).length===0,Object.keys(sim.p2.meshes||{}));
+ const failures=[];
+ for(const t of expected.concat(['stoneHouse'])){
+  for(const [type,variant] of (t==='house'?[[t,undefined],[t,'stone']]:[[t,undefined]])){
+   try{
+    const g=sim.makeBuilding(type,3,4,0,1,variant);
+    if(!g||!g.userData||g.userData.type!==type||g.userData.variant!==variant)failures.push(type+' bad userData');
+   }catch(e){failures.push(type+(variant?'/'+variant:'')+': '+String(e&&e.message||e));}
+  }
+ }
+ check('T12.8 makeBuilding 对全部建筑类型（含 house 石基变体、stoneHouse 归一化）不抛错且 userData 正确',failures.length===0,failures);
+}
+
 // ---- T12.3 阶段目标优先；阶段候选齐全后才回退 goal blocker ----
 {
   const sim = boot(); simCount++;

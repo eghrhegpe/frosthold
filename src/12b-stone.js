@@ -28,17 +28,7 @@ p2.jobs.stonePit={
   return false;
  }
 };
-p2.meshes.stonePit=(g,{box,mats,wood})=>{
- box(1.86,.09,1.86,mats.dark,0,.05,0);
- for(let i=0;i<3;i++){
-  box(1.75,.22,1.66-i*.44,mats.rock,0,.18+i*.21,-i*.22);
-  box(.48,.22,.33,mats.stone,.58-i*.53,.2,.65);
- }
- box(.12,1.5,.12,wood,-.68,.75,.18);
- box(1.2,.12,.12,wood,-.18,1.45,.18);
- box(.04,.6,.04,mats.dark,.3,1.15,.18);
- box(.38,.26,.36,mats.stone,.3,.8,.18);
-};
+
 p2.addBuildButton('stonePit','采石场 · 25木');
 p2.pages.newBuild.push(['stonePit','采石场','25 木材',pitDesc]);
 p2.pages.productionTypes.push('stonePit');
