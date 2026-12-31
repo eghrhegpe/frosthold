@@ -5631,7 +5631,7 @@ simCount+=8;
  loadCanonicalFixture(chal, fixture, 1234567);
  const baseFree = projectSimulation(free), baseChal = projectSimulation(chal);
  const baseDiff = diffSnapshots(baseFree, baseChal);
- check('T57a 规范化世界 S 对齐：自由经营与五年挑战入口装载同一存档/同政策后投影逐字段一致，且投影含逻辑 ID、林食账本与 RNG',
+ check('T59a 规范化世界 S 对齐：自由经营与五年挑战入口装载同一存档/同政策后投影逐字段一致，且投影含逻辑 ID、林食账本与 RNG',
   baseDiff.length === 0
   && baseFree.rngState === 1234567 && baseChal.rngState === 1234567
   && baseFree.scenarioRun && baseFree.scenarioRun.toolOrder === 0
@@ -5665,7 +5665,7 @@ simCount+=8;
  const sFree = projectSimulation(free), sChal = projectSimulation(chal);
  const endDiff = diffSnapshots(sFree, sChal);
  const refsPresent = sFree.villagers.some(v => v.job !== null) && sFree.buildings.every(b => Array.isArray(b.workers));
- check('T57b 同 S/P/E 两入口运行180s（含强制订单6、关闭林木保护、教学救济截止、换季两次）各检查点规范化投影一致，逻辑引用与RNG一致',
+ check('T59b 同 S/P/E 两入口运行180s（含强制订单6、关闭林木保护、教学救济截止、换季两次）各检查点规范化投影一致，逻辑引用与RNG一致',
   endDiff.length === 0 && checkpointFailures.length === 0 && next === script.length
   && Math.abs(free.gameTime - 180) < 1e-6 && sFree.time.seasonIndex === 2 && refsPresent,
   { endDiffs: endDiff.slice(0, 6), checkpointFailures: checkpointFailures.slice(0, 4), time: free.gameTime,
@@ -5680,7 +5680,7 @@ simCount+=8;
  const afterLoadDiff = diffSnapshots(projectSimulation(free), projectSimulation(chal));
  for (let i = 0; i < 100; i++) { free.stepWorld(0.05); chal.stepWorld(0.05); }
  const postLoadDiff = diffSnapshots(projectSimulation(free), projectSimulation(chal));
- check('T57c 换季点存档读档后两入口投影一致，继续5s仍一致（对象引用重绑后逻辑 ID 不变）',
+ check('T59c 换季点存档读档后两入口投影一致，继续5s仍一致（对象引用重绑后逻辑 ID 不变）',
   afterLoadDiff.length === 0 && postLoadDiff.length === 0,
   { afterLoad: afterLoadDiff.slice(0, 4), postLoad: postLoadDiff.slice(0, 4) });
 
@@ -5691,7 +5691,7 @@ simCount+=8;
  tampered.buildings[0].workers = [99];
  tampered.forestLedger.used = [['999', 1]];
  const td = diffSnapshots(sFree, tampered);
- check('T57d diff 工具不是自证：注入村民岗位/农职、建筑工人引用和林食账本差异都能被定位到具体路径',
+ check('T59d diff 工具不是自证：注入村民岗位/农职、建筑工人引用和林食账本差异都能被定位到具体路径',
   td.some(d => d.path.includes('villagers[0].job'))
   && td.some(d => d.path.includes('villagers[1].farmPost'))
   && td.some(d => d.path.includes('buildings[0].workers'))
