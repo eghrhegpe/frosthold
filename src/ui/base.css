@@ -220,9 +220,9 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #quickInfo svg{display:block;margin-top:10px;background:#102720;border-radius:6px}
 
 /* 经济页分组：库存资源 vs 设置/入口，后者弱化但仍可点。 */
-.quickGroup{margin:0 0 10px}
+.quickGroup{margin:0 0 4px}
 .quickGroup:last-child{margin-bottom:0}
-.quickGroup h4{margin:0 2px 5px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.quickGroup h4{margin:0 2px 1px;font-size:10px;font-weight:700;line-height:1.25;letter-spacing:.08em;color:var(--muted)}
 .quickGroup[data-group="manage"] .quickIcons button{background:#192e2f;border-color:#304744}
 
 /* 聚落页：概况是可点 chip（右侧箭头提示），地图显示是拨动开关，两类一眼分开。 */
@@ -243,11 +243,14 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #quickInfo .quickActions:has([data-inspect]){flex-direction:column}
 #quickInfo p:empty{display:none}
 
-[data-quick-page=economy] .quickIcons button{min-width:0;min-height:44px;gap:2px;padding:4px 2px;font-size:16px;line-height:1.15;white-space:normal}
-[data-quick-page=economy] .quickIcons small{font-size:clamp(11px,3vw,13px)}
-#economyDetail{min-height:160px;margin-top:8px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:#19332d;font-size:13px;line-height:1.5}
-#economyDetail p{margin:4px 0 0}
-#economyDetail svg{display:block;width:100%;height:54px;margin-top:5px;background:#102720;border-radius:6px}
+[data-quick-page=economy] .quickIcons{gap:4px}
+[data-quick-page=economy] .quickIcons button{min-width:0;min-height:44px;height:44px;gap:0;padding:1px 2px;font-size:13px;line-height:1.05;white-space:normal}
+[data-quick-page=economy] .quickIcons .quickIcon{font-size:15px;line-height:1}
+[data-quick-page=economy] .quickIcons .quickLabel{font-size:11px;line-height:1.15}
+[data-quick-page=economy] .quickIcons small{font-size:11px;line-height:1.15}
+#economyDetail{min-height:120px;margin-top:4px;padding:6px 10px;border:1px solid var(--edge);border-radius:12px;background:#19332d;font-size:12px;line-height:1.4}
+#economyDetail p{margin:2px 0 0}
+#economyDetail svg{display:block;width:100%;height:40px;margin-top:4px;background:#102720;border-radius:6px}
 #economyDetail .quickActions:not(:empty){display:flex;gap:8px;margin-top:8px}
 
 [data-quick-page="build"] .quickIcons small:empty{display:none}

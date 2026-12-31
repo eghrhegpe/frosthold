@@ -129,9 +129,13 @@ def scenario(pw, url):
     }""")
     low = page.evaluate(HUD_JS)
     print("  desktop low food:", {k: low.get(k) for k in ("text", "adviceAttr", "btnMode", "warns", "box", "hitSelf", "probe")})
+    import re
+    warn_low = low["warns"][0]["text"] if len(low.get("warns", [])) == 1 else ""
+    m_low = re.search(r"口粮 (\d+(?:\.\d+)?)", warn_low)
+    # 实时循环在两次 evaluate 之间可能再扣一点口粮（19 -> 18.9），只要求显示值 < 20 且向下取到 0.1。
     check("S34.2 low food adds a 存粮告急 row while house advice and button mode stay unchanged",
           len(low.get("warns", [])) == 1
-          and "存粮告急" in low["warns"][0]["text"] and "口粮 19" in low["warns"][0]["text"]
+          and "存粮告急" in warn_low and m_low is not None and 18 <= float(m_low.group(1)) < 20
           and "口粮 20" not in low.get("text", "")
           and "建议：民居" in low.get("text", "")
           and low.get("adviceAttr") == "house" and low.get("btnMode") == "house"
