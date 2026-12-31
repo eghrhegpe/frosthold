@@ -238,7 +238,7 @@ P3（桥梁）实测（2026-12-31，`exp/world-dimensions` 工作树，基于 `4
 - 存档/经济/材料与主线新增回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27、`game-api.mjs` 17/17、`persistence-building-id.mjs` 18/18、`t64-worker.test.mjs` 1/1 全 PASS。
 - 浏览器回归（最终构建）：`world_manager.py`（含界面选择 28×18 新建、504 格与坐标校验、切换回 22×22 恢复、删除归档清理、重置与旧档冲突提示）、`hud_menu_routes.py`、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py`、`ui_visual_quality.py`（5 视口 30 截图）、`forester_browser.py` 全部 PASS；新增 `s39_bridges.py` **4/4 PASS**（原拟 S38，合并时主线已占用 S38，故改号 S39；主线 S38 UI 等价场景 8 项也通过）（含 `tests/shots/s39-bridge.png` 截图）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates；全部 `tests/verify_*.mjs`（10 个）通过。
-- `python3 tests/audit.py frosthold-threejs.html`：最终合并后隔离全量 **273/273 passed; 0 failed**（369.1s，含主线 S38 UI 等价 8 项与桥梁 S39 4 项）；此前合并前为 265/265；并行重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。并行重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。
+- `python3 tests/audit.py frosthold-threejs.html`：最终合并后隔离全量 **273/273 passed; 0 failed**（371.2s，含主线 S38 UI 等价 8 项与桥梁 S39 4 项）；此前合并前为 265/265；并行重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。并行重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。
 
 P1 合并基线（保留记录，2026-12-31）：core 477/477、longrun 1/5/10 PASS、lesson30 PASS、persistence-robustness 14/14、save-reliability 15/15、economy-conservation 12/12、material-conservation 27/27、check_align 31/0、verify_* 10 个通过、浏览器回归全 PASS、audit 254/254。
 
