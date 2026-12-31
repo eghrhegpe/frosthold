@@ -67,7 +67,7 @@ function lessonRollover(lost){
  lesson.lastSeason={...lesson.season,year:year-(yearEnd?1:0),index:(seasonIndex+3)%4};
  lesson.season=lessonPeriod();
  lesson.forestUsed={};lesson.huts={};lesson.forestForageKey=null;
- for(const v of villagers)v.forage=null;
+ // 旧季林食票据由公共换季流程 resetForageTickets() 统一释放（见 46-scenario-engine.js / 50-world-step.js）。
  if(yearEnd){
   const a=lesson.annual,f=lessonFlow();
   const outside=f.field+f.supply+f.inside+f.milled;

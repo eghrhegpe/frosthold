@@ -3805,6 +3805,62 @@ simCount+=8;
     savedNew && loadedNew && migratedTrue && migratedFalse && freeLegacyDefault,
     { savedNew, loadedNew, migratedTrue, migratedFalse, freeLegacyDefault });
 }
+// ---- T50 Phase 5.5-4 林食票据跨季统一失效：票据携带 seasonKey，换季由公共流程释放，旧票不占新季额度 ----
+{
+  const free = boot(12345); simCount++;
+  const pf = free.SCENARIO.policies.forage, saved = { ...pf };
+  Object.assign(pf, { perBuildingSeasonCap: null, firstSeasonAvailable: true, reserveOnAssign: true, protectForageTrees: false });
+  for (const b of free.buildings) b.active = false;
+  free.seasonIndex = 1; free.seasonTime = 0;
+  const tp = free.treePositions.find(p => p.cell !== undefined);
+  const b = { x: tp.x, z: tp.z, type: 'gather' };
+  const v0 = free.villagers[0], v1 = free.villagers[1];
+  const key1 = free.year * 4 + free.seasonIndex;
+  const ticket = free.forageTicket(b, v0, 3);
+  const ticketHasSeason = ticket.length > 0 && ticket.every(t => t.season === key1);
+  v0.forage = ticket;
+  free.seasonTime = 90 - 0.001; free.stepWorld(0.002);
+  const key2 = free.year * 4 + free.seasonIndex;
+  const clearedOnRollover = key2 === key1 + 1 && v0.forage === null;
+  // 旧季票据即使残留也不应占新季额度；同季有效期才计入预留。
+  v0.forage = ticket; v1.forage = null;
+  const staleQuery = free.forageTicket(b, v1, 3);
+  v0.forage = null;
+  const cleanQuery = free.forageTicket(b, v1, 3);
+  const sumAmt = parts => parts.reduce((n, t) => n + t.amount, 0);
+  const staleIgnored = near(sumAmt(staleQuery), sumAmt(cleanQuery), 1e-9) && sumAmt(cleanQuery) > 0;
+  // 作业结算遇到旧季票据时不沿用旧票，而是按新季账本现场分配并扣一次新季额度。
+  const sumUsed = () => Object.values(free.regularForageUsed()).reduce((n, v) => n + v, 0);
+  const used0 = sumUsed();
+  v0.forage = ticket;
+  const consumed = free.forageConsume(v0, b, 1.5);
+  const used1 = sumUsed();
+  check('T50a 自由经营（无 lesson）票据带季 key：换季公共流程清空旧票；旧票不占新季预留，consume 按新季重算并只扣一次',
+    free.lesson === null && ticketHasSeason && clearedOnRollover && staleIgnored
+    && near(consumed, 1.5, 1e-9) && near(used1 - used0, 1.5, 1e-9) && v0.forage === null,
+    { ticketHasSeason, key1, key2, clearedOnRollover, staleSum: sumAmt(staleQuery), cleanSum: sumAmt(cleanQuery), consumed, usedDelta: used1 - used0 });
+  Object.assign(pf, saved);
+  const chal = boot(12345, true); simCount++;
+  chal.seasonIndex = 1; chal.seasonTime = 0;
+  const tc = chal.treePositions.find(p => p.cell !== undefined);
+  const bc = { x: tc.x, z: tc.z, type: 'gather' };
+  const taken = chal.regularForageTake(bc, 1.5);
+  chal.save();
+  const restored = boot(12345, true); simCount++;
+  restored.savedRaw = chal.savedRaw; restored.load();
+  const keptUsed = Object.values(restored.regularForageUsed()).reduce((n, v) => n + v, 0);
+  restored.seasonTime = 90 - 0.001; restored.stepWorld(0.002);
+  const afterRoll = Object.values(restored.regularForageUsed()).reduce((n, v) => n + v, 0);
+  const rolledSeason = restored.seasonIndex === 2;
+  restored.save();
+  const again = boot(12345, true); simCount++;
+  again.savedRaw = restored.savedRaw; again.load();
+  const afterReloadUsed = Object.values(again.regularForageUsed()).reduce((n, v) => n + v, 0);
+  check('T50b 五年挑战跨季存档：读档保留本季已用额度；跨季只清一次并按新季恢复额度；换季后读档不重复结算',
+    near(taken, 1.5, 1e-9) && near(keptUsed, 1.5, 1e-9) && rolledSeason && near(afterRoll, 0, 1e-9)
+    && again.seasonIndex === 2 && near(afterReloadUsed, 0, 1e-9),
+    { taken, keptUsed, rolledSeason, afterRoll, againSeason: again.seasonIndex, afterReloadUsed });
+}
 {
   const sim = boot(); simCount++;
   sim.buildings.push({ type: 'house', progress: 1 });

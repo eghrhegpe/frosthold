@@ -122,32 +122,42 @@ function scheduledAdmission(){
 
 // ===== 公共林食账本 =====
 function foragePolicy(){return SCENARIO.policies.forage}
+function forageSeasonKey(){return year*4+seasonIndex}
+// 林食票据带季节归属：换季时旧票据统一失效（所有场景共用，不再只依赖教学账本换季）。
+function resetForageTickets(){
+ for(const v of villagers)if(v.forage)v.forage=null;
+}
 // 五年挑战沿用 lesson.forestUsed/huts（教学习账本与测试直接读写它们），按季 key 判断是否过期；
 // 不持有独立账本对象，存档读回后引擎与 UI 读写的始终是 lesson 上的同一份字段。
 // 其余场景持久化在 resources.forestForage 上（按 year*4+seasonIndex 分季，读档后保留本季已采额度）。
 function forageSeasonState(){
- const key=year*4+seasonIndex;
+ const key=forageSeasonKey();
  if(typeof lesson!=='undefined'&&lesson){
   if(lesson.forestForageKey!==key){
    lesson.forestForageKey=key;lesson.forestUsed={};lesson.huts={};
+   resetForageTickets();
   }
   return {key,used:lesson.forestUsed,huts:lesson.huts};
  }
  let st=resources.forestForage;
- if(!st||typeof st!=='object'||st.key!==key||!st.used||typeof st.used!=='object')
-  st=resources.forestForage={key,used:{},huts:{}};
+ if(!st||typeof st!=='object'||st.key!==key||!st.used||typeof st.used!=='object'){
+  resources.forestForage={key,used:{},huts:{}};
+  resetForageTickets();
+ }
+ st=resources.forestForage;
  if(!st.huts||typeof st.huts!=='object')st.huts={};
  return st;
 }
-// 社区林食票据：按照离小屋由近到远的活树依次分配，返回待采片段 [{hut,i,amount}]。
+// 社区林食票据：按照离小屋由近到远的活树依次分配，返回待采片段 [{hut,i,amount,season}]。
 // limit 默认 9 只是 UI/派工的默认查询上限；真正额度由 foragePolicy 参数决定。
 function forageTicket(b,v,limit=9){
  const pol=foragePolicy();
  if(pol.firstSeasonAvailable===false&&year===1&&seasonIndex===0)return [];
  const state=forageSeasonState();
+ const key=state.key;
  const hut=b.x+','+b.z;
  const cap=pol.perBuildingSeasonCap??Infinity;
- const tickets=pol.reserveOnAssign?villagers.filter(w=>w!==v&&w.forage).flatMap(w=>w.forage):[];
+ const tickets=pol.reserveOnAssign?villagers.filter(w=>w!==v&&Array.isArray(w.forage)).flatMap(w=>w.forage.filter(t=>t&&t.season===key)):[];
  const pendingHut=tickets.reduce((n,t)=>n+(t.hut===hut?t.amount:0),0);
  let left=Math.min(limit,cap-(state.huts[hut]||0)-pendingHut);
  const parts=[];
@@ -155,7 +165,7 @@ function forageTicket(b,v,limit=9){
   if(left<=1e-7)break;
   const reserved=tickets.reduce((n,t)=>n+(t.i===i?t.amount:0),0);
   const amount=Math.min(left,(pol.perTreeSeasonYield??1.5)-(state.used[i]||0)-reserved);
-  if(amount>1e-7){parts.push({hut,i,amount});left-=amount}
+  if(amount>1e-7){parts.push({hut,i,amount,season:key});left-=amount}
  }
  return parts;
 }
@@ -175,9 +185,10 @@ function forageDebit(parts,limit){
  }
  return taken;
 }
-// 村民作业周期内扣林食：reserveOnAssign 时优先用派工时预留的票据，否则现场按额度分配。
+// 村民作业周期内扣林食：reserveOnAssign 时优先用本季预留票据，缺票或旧季票据则现场按本季额度分配。
 function forageConsume(v,b,limit){
- const parts=v.forage||forageTicket(b,v,limit);
+ const key=forageSeasonKey();
+ const parts=v.forage&&v.forage.every(t=>t&&t.season===key)?v.forage:forageTicket(b,v,limit);
  if(v.forage)v.forage=null;
  return forageDebit(parts,limit);
 }
