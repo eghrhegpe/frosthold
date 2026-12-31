@@ -6,14 +6,6 @@
 // ── 在 10-defs-buildings.js 生效的钩子 ────────────────────────────────────────────────
 // p2.placeRules[type] = (x,z,rot,cells) => boolean
 //      canPlace 完成基础检查（水域/坡度等）后追加的放置条件；返回 false 即不能放。
-// p2.meshes[type] = (g, api) => void
-//      makeBuilding 的新体块分支（替代默认的通用小屋体块）。api = { box, roofMesh, wood, roof, mats }：
-//        box(w,h,d,mat,px,py,pz)       往建筑组 g 里加一个 Box（自动 cast/receive shadow）
-//        roofMesh(w,h,d,mat,px,py,pz)  加一个四坡尖顶（userData.stage='roof'，施工进度 <62% 时隐藏）
-//        wood / roof                    常用材质（= mats.wood / mats.roof；其他材质都在 api.mats 里）
-//      建筑占地轮廓线、工地占位由 makeBuilding / makeConstructionSite 统一处理，这里只搭主体。
-// buildingDefs[type] 等常量直接在自己的文件里 Object.assign / push 即可。
-//
 // ── 在 45-villager-ai.js 生效的钩子 ──────────────────────────────────────────────────
 // p2.jobs[type] = { canAssign(b,v) => boolean, work(v,b) => boolean }
 //      注册后该 type 自动成为生产工种：nearestJob 会考虑它（canAssign 返回 false 的岗位不招人），
@@ -97,7 +89,6 @@ const p2={
     productionDesc:{},
     overviewLines:[],
   },
-  meshes:{},
   afterLoad:[],
   baseProductive:['plot','farm','lumber','woodcutter','gather'],
 };

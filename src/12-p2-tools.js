@@ -62,55 +62,8 @@ function p2ToolMult(){
 p2.tools={posts:p2ToolPosts,cap:p2ToolCap,mult:p2ToolMult};
 
 // ── 建筑体块 ────────────────────────────────────────────────────────────────────────
-const MINE_WHEEL_GEO = new THREE.CylinderGeometry(.15,.15,.08,8);
-p2.meshes.mine=(g,{box,roofMesh,wood,roof,mats})=>{
-  box(1.72,.08,1.52,mats.soil,0,.05,0);
-  /* 矿石堆与散落矿石 */
-  box(.78,.3,.66,mats.rock,-.36,.22,.1);
-  box(.55,.24,.5,mats.rock,-.42,.46,.06);
-  box(.42,.2,.38,mats.stone,.38,.16,-.28);
-  /* 矿石轨道 + 矿车 */
-  box(1.3,.05,.06,mats.dark,-.05,.09,.56);box(1.3,.05,.06,mats.dark,-.05,.09,.72);
-  for(let i=0;i<4;i++)box(.07,.05,.26,mats.wood,-.55+i*.36,.09,.64);
-  box(.52,.26,.32,mats.dark,.35,.36,.64);
-  box(.44,.12,.24,mats.rock,.35,.55,.64);
-  const mw1=new THREE.Mesh(MINE_WHEEL_GEO,mats.dark);mw1.position.set(.22,.18,.78);mw1.rotation.z=Math.PI/2;mw1.castShadow=true;g.add(mw1);
-  const mw2=new THREE.Mesh(MINE_WHEEL_GEO,mats.dark);mw2.position.set(.48,.18,.78);mw2.rotation.z=Math.PI/2;mw2.castShadow=true;g.add(mw2);
-  /* 井架 + 棚顶 + 吊桶 */
-  box(.14,1.28,.14,wood,-.5,.64,.42);
-  box(.14,1.28,.14,wood,.5,.64,.42);
-  box(1.16,.1,.12,wood,0,1.26,.42);
-  box(.14,1.02,.14,wood,-.5,.51,-.42);
-  box(.14,1.02,.14,wood,.5,.51,-.42);
-  box(1.16,.08,.08,wood,0,1.0,-.42);
-  box(.04,1.0,.04,mats.dark,0,.82,.42);
-  box(.24,.22,.24,mats.wood,0,.3,.42);
-  roofMesh(1.55,.72,1.15,roof,0,1.48,.12);
-  /* 靠在矿堆上的十字镐 */
-  const pick=box(.05,.8,.05,wood,.62,.42,.18);pick.rotation.z=-.3;
-  box(.34,.07,.07,mats.stone,.52,.8,.18);
-};
-p2.meshes.blacksmith=(g,{box,roofMesh,wood,roof,mats})=>{
-  box(1.78,.08,1.58,mats.soil,0,.05,0);
-  /* 石炉 + 烟囱 + 炉口 + 炉火 */
-  box(.98,.9,.86,mats.stone,-.38,.49,.02);
-  box(.62,.32,.5,mats.dark,-.38,.22,.48);
-  box(.42,.14,.06,mats.fire,-.38,.24,.75);
-  box(.34,1.15,.34,mats.stone,-.62,1.48,-.24);
-  /* 风箱：两块木板夹皮囊 */
-  box(.4,.05,.5,wood,.52,.54,-.34);
-  box(.36,.05,.46,wood,.52,.34,-.34);
-  box(.3,.16,.4,mats.dark,.52,.44,-.34);
-  box(.05,.3,.05,mats.dark,.78,.44,-.34);
-  /* 铁砧 + 台面上待打的铁件 */
-  box(.44,.34,.34,mats.dark,.48,.21,.18);
-  box(.66,.14,.26,mats.dark,.48,.44,.18);
-  box(.24,.05,.05,mats.gold,.48,.53,.18);
-  /* 简易棚架与屋顶 */
-  box(.13,1.08,.13,wood,.56,.54,-.5);
-  box(.13,1.08,.13,wood,-.06,.54,-.5);
-  roofMesh(1.72,.74,1.25,roof,.12,1.32,-.32);
-};
+
+
 
 // ── 生产工种：矿场 / 铁匠铺 ─────────────────────────────────────────────────────────
 p2.jobs.mine={

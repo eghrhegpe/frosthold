@@ -101,7 +101,7 @@ globalThis.__sim = {
   get buildingDefs(){return buildingDefs},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
-  makeBuilding, getBuildingModel, listBuildingModels,
+  makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, genericBuildingModel,
   regularForageUsed, regularForageLeft, regularForageTake,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
@@ -2664,6 +2664,69 @@ function scriptedRun() {
    !!last&&last.userData&&last.userData.stage==='roof'&&typeof last.scale.z!=='number');
  // x=3,z=4 时 (floor(3/2)+floor(4/2))=1+2=3 为奇数，庭院水平翻转。
  check('T12.7 棋盘格翻转：(floor(x/2)+floor(z/2)) 为奇数时庭院 scale.x=-1',last&&last.scale&&last.scale.x===-1,{x:last&&last.scale&&last.scale.x});
+}
+
+// ---- T12.8 阶段 4：全部建筑迁入 src/buildings 注册表（旧 p2.meshes 钩子清空，makeBuilding 全类型可建）----
+{
+ const sim=boot();simCount++;
+ const expected=['barn','blacksmith','dorm','farm','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','watch','woodcutter'];
+ const registered=sim.listBuildingModels();
+ check('T12.8 注册表包含全部 20 个建筑类型（含原 p2.meshes 钩子与 farm/plot/通用兜底）',
+   expected.every(t=>registered.includes(t))&&registered.length===expected.length,registered);
+ check('T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）',sim.p2.meshes===undefined,typeof (sim.p2.meshes));
+ const failures=[];
+ for(const t of expected.concat(['stoneHouse'])){
+  for(const [type,variant] of (t==='house'?[[t,undefined],[t,'stone']]:[[t,undefined]])){
+   try{
+    const g=sim.makeBuilding(type,3,4,0,1,variant);
+    if(!g||!g.userData||g.userData.type!==type||g.userData.variant!==variant)failures.push(type+' bad userData');
+   }catch(e){failures.push(type+(variant?'/'+variant:'')+': '+String(e&&e.message||e));}
+  }
+ }
+ check('T12.8 makeBuilding 对全部建筑类型（含 house 石基变体、stoneHouse 归一化）不抛错且 userData 正确',failures.length===0,failures);
+}
+
+// ---- T12.9 P0 契约：注册表与 buildingDefs 一一对应；正式建筑漏注册必须抛错，不能静默兜底 ----
+{
+ const sim=boot();simCount++;
+ const defs=Object.keys(sim.buildingDefs);
+ const norm=t=>t==='stoneHouse'?'house':t;
+ const missing=defs.filter(t=>!sim.getBuildingModel(norm(t)));
+ check('T12.9 buildingDefs 里的每个正式建筑（stoneHouse 归一化为 house）都命中注册表，不漏注册',missing.length===0,missing);
+ const registered=sim.listBuildingModels();
+ const orphan=registered.filter(t=>!defs.some(d=>norm(d)===t));
+ check('T12.9 注册表里没有 buildingDefs 之外的孤儿模型（预览器/游戏类型集合一致）',orphan.length===0,orphan);
+ check('T12.9 market 的通用小屋是显式注册：getBuildingModel("market") === genericBuildingModel',
+   sim.getBuildingModel('market')===sim.genericBuildingModel);
+ // 未知类型不再静默生成通用小屋，而是抛出带类型名的错误。
+ let err=null;
+ try{ sim.makeBuilding('__unregistered_building__',3,4,0,1); }catch(e){ err=String(e&&e.message||e); }
+ check('T12.9 makeBuilding 对未注册类型直接抛错（不静默走 genericBuildingModel）',!!err&&/未注册/.test(err)&&/__unregistered_building__/.test(err),err);
+ // 对照组：已注册建筑正常产出。
+ let err2=null;
+ try{ sim.makeBuilding('mill',3,4,0,1); }catch(e){ err2=String(e&&e.message||e); }
+ check('T12.9 已注册建筑 mill 正常产出（对照组）',err2===null,err2);
+ // 预览器只读补齐的 7 个运行期 def 必须与游戏真实 buildingDefs 一致（标题/占地），防止单一事实源漂移。
+ const viewerSrc=fs.readFileSync(path.join(root,'tools/building-viewer/app.js'),'utf8');
+ const sup={};
+ for(const m of viewerSrc.matchAll(/^  (\w+): \{ label: '([^']+)', w: (\d+), d: (\d+) \},$/gm)) sup[m[1]]={label:m[2],w:+m[3],d:+m[4]};
+ const mismatch=Object.entries(sup).filter(([t,d])=>!sim.buildingDefs[t]||sim.buildingDefs[t].w!==d.w||sim.buildingDefs[t].d!==d.d||sim.buildingDefs[t].label!==d.label);
+ check('T12.9b 预览器补齐的 buildingDefs 与游戏定义逐项一致（7 个）',Object.keys(sup).length===7&&mismatch.length===0,{count:Object.keys(sup).length,mismatch});
+}
+
+// ---- T12.10 变体契约：house 的 stone 变体登记在注册表，工具可自动列出 ----
+{
+ const sim=boot();simCount++;
+ const houseVariants=sim.getBuildingVariants('house');
+ check('T12.10 house 变体表只有 stone，且带展示名与 def 指针',
+   houseVariants.length===1&&houseVariants[0].key==='stone'&&houseVariants[0].label==='石基住宅'&&houseVariants[0].def==='stoneHouse',houseVariants);
+ check('T12.10 无变体建筑 getBuildingVariants 返回空数组',Array.isArray(sim.getBuildingVariants('mill'))&&sim.getBuildingVariants('mill').length===0);
+ let err=null;
+ try{ sim.registerBuildingVariant('__no_model__','x',{label:'x'}); }catch(e){ err=String(e&&e.message||e); }
+ check('T12.10 未先注册模型就登记变体会抛错',!!err&&/先 registerBuildingModel/.test(err),err);
+ let err2=null;
+ try{ sim.registerBuildingVariant('mill','',{label:'x'}); }catch(e){ err2=String(e&&e.message||e); }
+ check('T12.10 空变体名会抛错',!!err2&&/variant/.test(err2),err2);
 }
 
 // ---- T12.3 阶段目标优先；阶段候选齐全后才回退 goal blocker ----

@@ -91,7 +91,7 @@ function inspect(b){
  cancelDemolition();
  $('inspectManage').hidden=!p2.isProductive(b.type);
  $('rotateInspect').disabled=false;
- $('rotateInspect').textContent=mobileHUD.matches?'旋转 ↻ '+b.rot*90+'°':'旋转建筑 ↻';
+ $('rotateInspect').textContent=mobileHUD.matches?'旋转 90°（当前 '+b.rot*90+'°）':'旋转建筑 90°';
  selected=b;$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('demolish').disabled=b.type==='hall';
  $('inspect').scrollTop=0;
  refreshInspect(b);
@@ -155,7 +155,7 @@ $('rotateInspect').onclick=()=>{
  if(b.site){b.site.rotation.y=b.rot*Math.PI/2;b.site.position.set(b.x+ox,hy+.035,b.z+oz)}
  shadowDirty=true;
  message('建筑朝向已旋转。');
- if(mobileHUD.matches)$('rotateInspect').textContent='旋转 ↻ '+b.rot*90+'°';
+ if(mobileHUD.matches)$('rotateInspect').textContent='旋转 90°（当前 '+b.rot*90+'°）';
 };
 function demolishSelected(){if(!selected||selected.type==='hall')return;const b=selected;/* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */if(b.type==='house'&&b.progress>=1&&b.active!==false&&popCap()-3<villagers.length){message('无法拆除：这栋民居里还住着居民（先建好另一栋民居腾出容量）。');return}
  if((b.type==='granary'||b.type==='barn')&&b.progress===1){

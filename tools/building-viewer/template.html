@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>霜林领地 · 建筑预览器</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<style>
+  :root { color-scheme: light; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #23282b; color: #eef1ec; }
+  #app { display: flex; height: 100%; }
+  #panel { width: 236px; flex: none; padding: 14px 14px 10px; background: #1d2326; border-right: 1px solid #323a3e; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  #panel h1 { margin: 0 0 2px; font-size: 15px; letter-spacing: .02em; }
+  #panel .sub { font-size: 11px; color: #9aa8a0; margin-bottom: 4px; }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #b9c6bd; }
+  select, input[type=range], button { font: inherit; }
+  select { background: #2a3236; color: #eef1ec; border: 1px solid #3d484d; border-radius: 6px; padding: 6px 8px; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .row > * { flex: 1; min-width: 0; }
+  .rot-btns button { flex: 1; background: #2a3236; color: #eef1ec; border: 1px solid #3d484d; border-radius: 6px; padding: 6px 0; cursor: pointer; font-size: 11px; }
+  .rot-btns button.on { background: #3f5a48; border-color: #6fa07c; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; font-size: 12px; color: #c8d4cc; }
+  .checks label { display: flex; align-items: center; gap: 5px; }
+  #stats { background: #232b2f; border: 1px solid #333e43; border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.65; color: #cfd9d2; }
+  #stats b { color: #f2d99a; font-weight: 600; }
+  #panel .actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
+  #panel .actions button { flex: 1; padding: 8px 0; border-radius: 7px; border: 1px solid #3d484d; background: #2a3236; color: #eef1ec; cursor: pointer; font-size: 12px; }
+  #panel .actions button.primary { background: #c79a4e; border-color: #e0b86c; color: #201a0c; font-weight: 600; }
+  #stage { flex: 1; position: relative; min-width: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+  #badge { position: absolute; left: 14px; bottom: 12px; padding: 6px 10px; border-radius: 8px; background: rgba(24, 30, 33, .72); color: #eef1ec; font-size: 12px; pointer-events: none; }
+  body.no-ui #panel, body.no-ui #badge { display: none; }
+  body.no-ui #stage { position: fixed; inset: 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <h1>建筑预览器</h1>
+    <div class="sub">纯 three.js · 模型来自 src/buildings</div>
+    <label class="field">建筑
+      <select id="selType"></select>
+    </label>
+    <label class="field" id="variantField">变体
+      <select id="selVariant"></select>
+    </label>
+    <div class="field">方向
+      <div class="row rot-btns" id="rotBtns">
+        <button type="button" data-rot="0">0°</button>
+        <button type="button" data-rot="1">90°</button>
+        <button type="button" data-rot="2">180°</button>
+        <button type="button" data-rot="3">270°</button>
+      </div>
+    </div>
+    <label class="field">施工进度 <span id="progressVal">100%</span>
+      <input id="rngProgress" type="range" min="0" max="100" step="1" value="100">
+    </label>
+    <label class="field">季节
+      <select id="selSeason">
+        <option value="spring">春</option>
+        <option value="summer">夏</option>
+        <option value="autumn">秋</option>
+        <option value="winter">冬</option>
+      </select>
+    </label>
+    <div class="checks">
+      <label><input type="checkbox" id="chkOutline" checked>轮廓线</label>
+      <label><input type="checkbox" id="chkGrid" checked>占地网格</label>
+      <label><input type="checkbox" id="chkGround" checked>地面</label>
+      <label><input type="checkbox" id="chkShadow" checked>阴影</label>
+    </div>
+    <div id="stats"></div>
+    <div class="actions">
+      <button type="button" id="btnReset">重置视角</button>
+      <button type="button" id="btnExport" class="primary">导出透明 PNG</button>
+    </div>
+  </aside>
+  <main id="stage"><div id="badge"></div></main>
+</div>
+<script type="module">
+/*__VIEWER_SCRIPT__*/
+</script>
+</body>
+</html>
