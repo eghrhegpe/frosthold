@@ -119,9 +119,17 @@ five-year: { immigration:{mode:'scheduled'}, events:{raids:false}, rules:{buildS
 3. **5.5-3 林木保护拆为政策 + 运行状态** — `policies.forage.protectForageTrees` 决定机制是否启用，`scenarioRun.protectForage` 保存玩家当前开关；`lessonProtected()` 不再依赖教学对象，`lesson.protect` 保留兼容访问器，旧档从 `lesson.protect` 迁移。覆盖自由经营 policy=true 且无 `lesson` 时空引用检查。
 4. **5.5-4 林食票据跨季生命周期统一** — 票据带 `seasonKey = year*4+seasonIndex`；`advanceSeason()` 在换季时对所有场景调用 `resetForageTickets()` 释放村民旧票据；`forageSeasonState/forageTicket/forageConsume` 忽略过期票据并按当前季重新计量，旧票不占新季额度；换季前后存档读档不重复扣额度。
 5. **5.5-5 教学救济与空闲重试节奏参数化** — `policies.labor.teachingRelief` 与 `policies.labor.idleRetryInterval`（自由经营 `false/0`、五年挑战 `true/0.5`），`scenarioRun.helpUntil` 迁移运行时截止时间，`lesson.helpUntil` 保留兼容访问器；同参数对齐时两场景救济优先级与重试节奏一致。
-6. **Phase 6 等价测试底座（独立提交）** — 新增 `tests/equivalence.mjs` 与 T52a–T52d：从自由经营与 `?first30` 两个入口分别启动，装载同一份规范化存档 S（保留开局清障地形，统一资源/建筑/道路/时间/随机种子），深度套用同一份政策 P（`COMMON_POLICY`）并关闭狼袭；建立规范化投影，用逻辑 ID 表达 `lot.worker/store/mill`、`v.job/post/farmPost`、建筑工人、林食账本与树木槽位等关系，不依赖对象引用或对象键插入顺序。T52a 校验 S 投影一致；T52b 同 S/P/E 运行 180 s（跨两次换季、强制工具订单、关闭保护、设置救济截止）各检查点投影一致；T52c 换季点存读后继续运行仍一致；T52d 注入岗位/农职/建筑工人/林食账本差异验证 diff 能定位到具体路径。
+6. **Phase 6 等价测试底座（独立提交）** — 新增 `tests/equivalence.mjs` 与 T59a–T59d：从自由经营与 `?first30` 两个入口分别启动，装载同一份规范化存档 S（保留开局清障地形，统一资源/建筑/道路/时间/随机种子），深度套用同一份政策 P（`COMMON_POLICY`）并关闭狼袭；建立规范化投影，用逻辑 ID 表达 `lot.worker/store/mill`、`v.job/post/farmPost`、建筑工人、林食账本与树木槽位等关系，不依赖对象引用或对象键插入顺序。T52a 校验 S 投影一致；T52b 同 S/P/E 运行 180 s（跨两次换季、强制工具订单、关闭保护、设置救济截止）各检查点投影一致；T52c 换季点存读后继续运行仍一致；T52d 注入岗位/农职/建筑工人/林食账本差异验证 diff 能定位到具体路径。
 
 **相关但未在 5.5 改动的结构差异**：`forageSeasonState()` 仍按是否存在 `lesson` 选择持久化位置（`lesson.forestUsed/huts` 或 `resources.forestForage`），行为与有效账本已统一，等价投影按有效账本比较；是否把存储位置也统一留待后续评估。
+
+## Phase 6 长期运行验证（`--longrun`）
+
+- 新增 `tests/longrun.mjs`，入口为 `node tests/core.mjs --longrun [--years=1,5,10] [--seed=12345] [--only=1,5,10]`，报告 T62 short（1 年）/ medium（5 年）/ long（10 年）。
+- 每组成对启动自由经营与 `?first30` 两个入口，套用同一规范化存档 S、同一 `COMMON_POLICY` 与同一种子，开局以相同位置/顺序建造 `gather/woodcutter/mill/house×2/granary`，每年春初向统一移民队列发 1 个名额。
+- 逐 tick 检查：资源有限/非负与容量上限、`foodTypes` 与口粮合计、`deliveries` 只增、木材预留/批次/施工材料/携带账本、村民状态/位置/卡死、`v.job/post/farmPost/lot` 与 `lot.worker/store/mill`、建筑工人引用；冬季 `food/firewood` 不得见底；连续 idle 与“有岗位但长期无工人”各设 360 s 阈值。
+- 每 10 s 及每年末比较两入口规范化投影；每年末做保存→读取循环，检查引用全部重绑到当前对象、两入口读回后投影一致，并继续下一年验证读档后的状态迁移。
+- 长跑额外发现并修正投影口径：自由经营会把上一季 `resources.forestForage` 留到下次采集懒重置，而五年挑战在换季时立即清空 `lesson` 账本；`projectSimulation` 现在按当前 `year*4+seasonIndex` 判定，过期账本统一投影为空账本，不再把存储时机差异误报为行为分叉。
 
 ## 仍然存在的分叉 / 下一步要统一的
 

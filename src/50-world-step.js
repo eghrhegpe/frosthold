@@ -12,6 +12,7 @@ function advanceSeason(){
   seasonTime=0;
   seasonIndex=(seasonIndex+1)%4;growForest();
   if(seasonIndex===0)year++;
+  if(typeof advanceWildlifeSeason==='function')advanceWildlifeSeason();
   resetForageTickets();
   const lost=seasonIndex===3?frostFields():0;
   if(lesson)lessonRollover(lost);

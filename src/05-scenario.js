@@ -35,7 +35,7 @@ const SCENARIO_DEFS={
     millOutputHeadroom:12,            // 全局为磨坊成品保留的容量余量 = waterBatch(6) × waterOutputWait(2)，契约见 T35
    },
   },
-  features:{family:true,buildSequence:true,yearbook:true}, // 家庭实验/阶段建议/年度回顾
+  features:{family:true,buildSequence:true,yearbook:true,wildlife:false}, // 家庭实验/阶段建议/年度回顾
   guidance:{mode:'free-play',catalog:'default'},
  },
  'five-year':{
@@ -53,7 +53,7 @@ const SCENARIO_DEFS={
     millOutputHeadroom:12,            // 生产链容量要求（两场景同值，不是场景差异）；契约见 T35
    },
   },
-  features:{family:false,buildSequence:false,yearbook:false},
+  features:{family:false,buildSequence:false,yearbook:false,wildlife:false},
   guidance:{mode:'five-year',catalog:'challenge'},
  },
 };

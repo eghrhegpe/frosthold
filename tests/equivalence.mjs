@@ -195,11 +195,18 @@ export function projectSimulation(sim) {
     rngState: sim.rngState,
     resources,
     deliveries: { ...sim.deliveries },
-    forestLedger: {
-      seasonKey: sim.year * 4 + sim.seasonIndex,
-      storedKey: ledger.storedKey,
-      used: sortedPairs(ledger.used), huts: sortedPairs(ledger.huts),
-    },
+    forestLedger: (() => {
+      // 过期账本等价于空账本：自由经营把旧季账本留在 resources.forestForage 直到下次采集懒重置，
+      // 五年挑战在换季时立即清空 lesson 账本；规范化投影必须忽略已过期存储，只比较有效当前季账本。
+      const seasonKey = sim.year * 4 + sim.seasonIndex;
+      const valid = ledger.storedKey === seasonKey;
+      return {
+        seasonKey,
+        storedKey: valid ? ledger.storedKey : null,
+        used: valid ? sortedPairs(ledger.used) : [],
+        huts: valid ? sortedPairs(ledger.huts) : [],
+      };
+    })(),
     resourcesAutoFarm: sim.resources.autoFarm,
     groundLots: lots,
     buildings,
