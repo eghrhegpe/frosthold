@@ -92,6 +92,7 @@ globalThis.__sim = {
   get removedForest(){return removedForest}, stoneSeconds,pitStock,get clearedRock(){return clearedRock}, get excavations(){return excavations},
   get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v}, get seasonTime(){return seasonTime}, set seasonTime(v){seasonTime=v},
+  get scenarioRun(){return typeof scenarioRun!=='undefined'?scenarioRun:null},
   get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},
   get mode(){return mode},
   get selected(){return selected},
@@ -432,6 +433,20 @@ function makeInvariantChecker(sim) {
   return { tick, seen };
 }
 function clean(seen) { return !seen.deliveriesDown && !seen.badState && !seen.stuck && !seen.jobOnRemoved && !seen.badPos && !seen.outOfRange && !seen.capBust; }
+
+// golden 比较：键集合双向对齐（golden 有而结果缺、结果新增而 golden 无都算 diff），值按 JSON 精确比较。
+function compareGolden(golden, current) {
+  const diffs = [];
+  const keys = [...new Set([...Object.keys(golden || {}), ...Object.keys(current || {})])].sort();
+  for (const k of keys) {
+    const hasA = Object.prototype.hasOwnProperty.call(golden || {}, k);
+    const hasB = Object.prototype.hasOwnProperty.call(current || {}, k);
+    const a = hasA ? JSON.stringify(golden[k]) : '<missing>';
+    const b = hasB ? JSON.stringify(current[k]) : '<missing>';
+    if (a !== b) diffs.push(`${k}: golden=${a} now=${b}`);
+  }
+  return diffs;
+}
 
 // seeded PRNG for the bot
 function xorshift(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
@@ -1562,12 +1577,15 @@ function scriptedRun() {
     check('T6.2 golden snapshot written (baseline created)', true, run.golden);
   } else {
     const golden = JSON.parse(fs.readFileSync(goldenPath, 'utf8'));
-    const diffs = [];
-    for (const k of Object.keys(golden)) {
-      const a = JSON.stringify(golden[k]), b = JSON.stringify(run.golden[k]);
-      if (a !== b) diffs.push(`${k}: golden=${a} now=${b}`);
-    }
+    const diffs = compareGolden(golden, run.golden);
     check('T6.2 scripted 3-year run matches golden.json (deterministic)', diffs.length === 0, diffs.length ? diffs : run.golden);
+    // 比较器自检：运行结果新增字段、缺失字段、数值变化都必须报 diff（防止只遍历 golden 漏掉新字段）。
+    const probe = compareGolden({ a: 1, b: [1, 2] }, { a: 1, b: [1, 2], extra: 3 });
+    const probeMissing = compareGolden({ a: 1, b: [1, 2] }, { a: 1 });
+    const probeChanged = compareGolden({ a: 1 }, { a: 2 });
+    check('T6.3 golden 比较器双向检查键集合：新增/缺失/变化都报告 diff',
+      probe.some(d => d.startsWith('extra:')) && probeMissing.some(d => d.startsWith('b:')) && probeChanged.some(d => d.startsWith('a:')),
+      { probe, probeMissing, probeChanged });
   }
 }
 
@@ -3670,8 +3688,24 @@ simCount+=8;
   sim.groundLots.splice(0, sim.groundLots.length);
   sim.lesson.order = 6; sim.deliveries.tools = 0; sim.resources.ore = 10; sim.resources.wood = 100;
   const t0 = sim.productionTargets();
+  // 独立预期：从场景配置参数 + 当前人口/季节手工推导，不调用 productionTargets/lessonFuelTarget。
+  const fuelCfg = sim.SCENARIO.policies.production.fuel;
+  const plannedPop = sim.villagers.length + (fuelCfg.includePlannedArrivals && sim.seasonIndex < 2 ? sim.scenarioRun.quota : 0);
+  const expectedSpringFuel = Math.max(0, fuelCfg.ceil
+    ? Math.ceil(plannedPop * fuelCfg.perPerson * 90 + fuelCfg.reserve)
+    : plannedPop * fuelCfg.perPerson * 90 + fuelCfg.reserve);
+  // 冬季按剩余时长折算，也必须与独立公式一致。
+  const savedSeason = sim.seasonIndex, savedSeasonTime = sim.seasonTime;
+  sim.seasonIndex = 3; sim.seasonTime = 30;
+  const winterPop = sim.villagers.length + (fuelCfg.includePlannedArrivals ? sim.scenarioRun.quota : 0);
+  const expectedWinterFuel = Math.max(0, fuelCfg.ceil
+    ? Math.ceil(winterPop * fuelCfg.perPerson * 60 + fuelCfg.reserve)
+    : winterPop * fuelCfg.perPerson * 60 + fuelCfg.reserve);
+  const winterFuel = sim.productionTargets().firewood.target;
+  sim.seasonIndex = savedSeason; sim.seasonTime = savedSeasonTime;
   const orderOk = t0.tools.demand === 6 && t0.tools.orderDemand === 6 && t0.ore.target === 12
-    && t0.firewood.target === sim.lessonFuelTarget();
+    && t0.firewood.target === expectedSpringFuel && winterFuel === expectedWinterFuel
+    && sim.lessonFuelTarget() === expectedSpringFuel && t0.tools.demand === 6;
   const wc = { type: 'woodcutter' };
   // 木柴岗位：目标未达时可开工；木材不足（被 6 件工具订单预留 6 木）或目标达到时退岗
   sim.resources.firewood = 0;
@@ -3702,7 +3736,7 @@ simCount+=8;
   check('T32 五年挑战生产目标：订单/矿石/木柴公式正确；开工、原料不足退岗、目标达到与订单交齐退岗逐项成立',
     orderOk && wcOpen && wcStoppedByWood && wcStoppedByTarget && mineOpen && mineStoppedByTarget
     && bsOpen && bsStoppedByOre && bsStoppedByWood && closedAfterOrder,
-    { orderOk, wcOpen, wcStoppedByWood, wcStoppedByTarget, mineOpen, mineStoppedByTarget, bsOpen, bsStoppedByOre, bsStoppedByWood, closedAfterOrder, t0, done });
+    { orderOk, expectedSpringFuel, expectedWinterFuel, winterFuel, wcOpen, wcStoppedByWood, wcStoppedByTarget, mineOpen, mineStoppedByTarget, bsOpen, bsStoppedByOre, bsStoppedByWood, closedAfterOrder, t0, done });
 }
 {
   // T33：两道木柴停产线的职责边界 —— 建筑级自动停产线（住宅热负荷）阻止新派工，
