@@ -197,6 +197,16 @@ function loadOnce(rawOverride=null){
   for(const id of d.stumps||[])if(removedForest.has(id)){stumps.add(id);const rec=treeRecord(id);if(rec)rec.state='stump'}
   for(const [id,left] of d.saplings||[])if(removedForest.has(id)){saplings.set(id,left);const rec=treeRecord(id);if(rec){rec.state='sapling';rec.growLeft=left}drawRegrowth(id,left)}
  }
+ // 同一进程内读档/分支回档：先恢复初始岩石与清空挖掘任务，再按存档重放已清除/进行中的项。
+ // 否则后续分支清掉的岩石或开凿任务会泄漏到更早的存档/快照。
+ if(typeof clearedRock!=='undefined'&&typeof setBoulderProgress==='function'){
+  clearedRock.clear();
+  for(const t of grid)if(t&&t.boulderIndices&&t.boulderIndices.length){t.type='rock';setBoulderProgress(t,0)}
+ }
+ if(typeof excavations!=='undefined'){
+  for(const q of excavations){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0}}}
+  excavations.length=0;
+ }
  (d.clearedRock||[]).forEach(i=>{let t=grid[i];if(t&&t.type==='rock')removeBoulder(t)});(d.excavations||[]).forEach(q=>{let t=grid[q.key];if(t&&t.type==='rock'){let job={key:q.key,t,progress:q.progress||0,workTime:q.workTime||0,worker:null,stone:5};excavations.push(job);setBoulderProgress(t,job.progress)}});seasonIndex=d.seasonIndex||0;year=d.year||1;seasonTime=d.seasonTime||0;gameTime=d.gameTime||0;grid.forEach(t=>{t.build=null});buildings.forEach(b=>world.remove(b.mesh));buildings=[];for(const b of normalizedBuildings){let cells=footprintCells(b.type,b.x,b.z,b.rot),cellIds=new Set(cells.filter(Boolean).map(t=>t.z*GRID_W+t.x));let currentObstacles=(b.obstacles||[]).map(o=>o.kind==='tree'?({kind:'tree',id:o.id,progress:o.progress||0}):({kind:'rock',id:o.id,t:grid[o.id],progress:o.progress||0})).filter(o=>o.kind==='tree'?!removedForest.has(o.id):o.t&&o.t.type==='rock');currentObstacles.forEach(o=>{if(o.kind==='tree')setTreeClearProgress(o.id,o.progress);else setBoulderProgress(o.t,o.progress)});let obj={inputs:b.inputs&&typeof b.inputs==='object'?{...b.inputs}:{},active:b.active!==false,priority:b.priority||1,staffLimit:b.staffLimit??buildingDefs[b.type].jobs??0,materialsRequired:b.materialsRequired??(b.progress>=1?0:(buildingDefs[b.type].cost.wood||0)),materialsDelivered:b.materialsDelivered??(b.progress>=1?0:0),...b,...restoreForestOptions(b),staffLimit:b.type==="hall"?1:b.staffLimit??buildingDefs[b.type].jobs??0,obstacles:currentObstacles,obstacleIndex:0,stage:b.stage||'clearing',id:Number.isFinite(b.id)?b.id:Math.random(),mesh:makeBuilding(b.type,b.x,b.z,b.rot,b.progress,b.variant),site:b.progress<1?makeConstructionSite(b.type,b.x,b.z,b.rot):null,workers:[],deliveryWorkers:[],materialsInTransit:0};delete obj.forestMode;world.add(obj.mesh);if(obj.site)world.add(obj.site);buildings.push(obj);if(isField(obj))syncBeds(obj);cells.forEach(t=>{if(t)t.build=obj});if(obj.progress<1)updateBuildingConstructionVisual(obj)}
  for(const lot of groundLots){
   if(!Number.isFinite(lot.id))lot.id=groundLotId();else groundLotSeq=Math.max(groundLotSeq,lot.id);
