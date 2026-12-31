@@ -251,11 +251,11 @@ P3（桥梁）实测（2026-12-31，`exp/world-dimensions` 工作树，基于 `4
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates；全部 `tests/verify_*.mjs`（10 个）通过。
 - `python3 tests/audit.py frosthold-threejs.html`：最终合并后隔离全量 **273/273 passed; 0 failed**（371.2s，含主线 S38 UI 等价 8 项与桥梁 S39 4 项）；此前合并前为 265/265；并行重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。并行重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。
 
-P4（道路施工实体化）实测（2027-01-01，`exp/world-dimensions` 工作树，基于合并 `origin/main` 3efadc4 后的 572d336）：
+P4（道路施工实体化）实测（2027-01-01，`exp/world-dimensions` 工作树，基于合并 `origin/main` 3efadc4 后的 572d336，并合入最新 `3f12665` 快照清障修复）：
 
-- `node build.mjs --check`：82 个模块，797,427 字节，与 src 一致。
-- `node tests/core.mjs`：**486/486 passed; booted 407 fresh sims**（177,840 ms），含 T66.1/T66.2 与既有 T63/T64/T65；`--longrun --years=1,5,10` 全 PASS、`diffs:0 / loadDiffs:0`（4.8s / 49.3s / 119.6s）；`--lesson30` PASS。
-- `tests/snapshot.mjs` 9/9（新增 SN9 待建道路与施工中村民任务快照恢复）；`game-api.mjs` 17/17；`persistence-robustness.mjs` 14/14；`save-reliability.mjs` 15/15；`economy-conservation.mjs` 12/12；`material-conservation.mjs` 27/27；`check_align` 31 ok / 0 bad；`budget` 3/3 硬门禁（22 个浏览器场景编号 19–41，无撞号）；全部 10 个 `verify_*.mjs` 通过。
+- `node build.mjs --check`：82 个模块，798,067 字节（合入 3f12665 后），与 src 一致。
+- `node tests/core.mjs`：**486/486 passed; booted 407 fresh sims**（合入 3f12665 后 176,651 ms；此前 177,840 ms），含 T66.1/T66.2 与既有 T63/T64/T65；`--longrun --years=1,5,10` 全 PASS、`diffs:0 / loadDiffs:0`（4.8s / 49.3s / 119.6s）；`--lesson30` PASS。
+- `tests/snapshot.mjs` 10/10（新增 SN10 待建道路与施工中村民任务快照恢复，并含主线 SN9 清障回档）；`game-api.mjs` 17/17；`persistence-robustness.mjs` 14/14；`save-reliability.mjs` 15/15；`economy-conservation.mjs` 12/12；`material-conservation.mjs` 27/27；`check_align` 31 ok / 0 bad；`budget` 3/3 硬门禁（22 个浏览器场景编号 19–41，无撞号）；全部 10 个 `verify_*.mjs` 通过。
 - 浏览器：`s39_bridges.py` 4/4、新增 `s41_road_construction.py` 4/4 PASS；已人工查看 `s41-road-site/work/done.png`，工地金色垫/角桩、居民锤击施工与完工棕色路面区分清楚；`tests/shots/s39-bridge.png` 随本次重跑更新。
 - 全量隔离审计：**291/291 passed; 0 failed**（433.0s）；S11 道路点击断言已同步为“扣 2 木材生成工地、空闲居民施工后成为真实道路”，全量通过。
 

@@ -197,7 +197,7 @@ test('SN8 compare/digest 能定位分支差异并识别同一状态', () => {
   assert.notEqual(snapshot.digest(s), snapshot.digest(other));
 });
 
-test('SN9 待建道路与施工中的村民任务可精确恢复，恢复后继续推进轨迹一致', () => {
+test('SN10 待建道路与施工中的村民任务可精确恢复，恢复后继续推进轨迹一致', () => {
   const { sim, api, snapshot } = bootGame(11);
   const W = sim.grid.length ? 22 : 22, grid = sim.grid;
   let a = null, b = null;
