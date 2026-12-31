@@ -84,7 +84,7 @@ globalThis.__sim = {
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
   rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
-  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,
+  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,setToolOrder,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
@@ -3860,6 +3860,94 @@ simCount+=8;
     near(taken, 1.5, 1e-9) && near(keptUsed, 1.5, 1e-9) && rolledSeason && near(afterRoll, 0, 1e-9)
     && again.seasonIndex === 2 && near(afterReloadUsed, 0, 1e-9),
     { taken, keptUsed, rolledSeason, afterRoll, againSeason: again.seasonIndex, afterReloadUsed });
+}
+// ---- T51 Phase 5.5-5 教学救济参数化：政策开关 + 运行时 helpUntil，空闲重试节奏由策略描述 ----
+{
+  const free = boot(12345), chal = boot(12345, true); simCount += 2;
+  const fl = free.SCENARIO.policies.labor, cl = chal.SCENARIO.policies.labor;
+  const defaults = fl.teachingRelief === false && fl.idleRetryInterval === 0
+    && cl.teachingRelief === true && cl.idleRetryInterval === 0.5;
+  free.scenarioRun.helpUntil = free.gameTime + 90;
+  const freeDefaultOff = free.teachingReliefActive() === false;
+  chal.scenarioRun.helpUntil = chal.gameTime + 90;
+  const chalDefaultOn = chal.teachingReliefActive() === true;
+  const chalV = chal.villagers[0], oldLot = chalV.lot;
+  chalV.lot = { foodKind: 'grain' };
+  const blockedByFoodLot = chal.teachingReliefActive() === false;
+  chalV.lot = oldLot;
+  chal.scenarioRun.helpUntil = 0;
+  const expired = chal.teachingReliefActive() === false;
+  // 同参数对齐：自由经营显式开启 teachingRelief + 相同 helpUntil 后，与挑战判定一致。
+  const savedRelief = fl.teachingRelief;
+  fl.teachingRelief = true;
+  free.scenarioRun.helpUntil = 500; chal.scenarioRun.helpUntil = 500;
+  const alignedActive = free.teachingReliefActive() === true && chal.teachingReliefActive() === true;
+  fl.teachingRelief = savedRelief; free.scenarioRun.helpUntil = 0; chal.scenarioRun.helpUntil = 0;
+  check('T51a 教学救济默认值：free=false、five-year=true；运行时 helpUntil 过期/有食物批次时不激活，同参数对齐后两场景一致',
+    defaults && freeDefaultOff && chalDefaultOn && blockedByFoodLot && expired && alignedActive,
+    { fl: { teachingRelief: fl.teachingRelief, idleRetryInterval: fl.idleRetryInterval }, cl: { teachingRelief: cl.teachingRelief, idleRetryInterval: cl.idleRetryInterval }, freeDefaultOff, chalDefaultOn, blockedByFoodLot, expired, alignedActive });
+  const foodLot = (sim, v) => ({ id: 900001, fx: v.x, fz: v.z, source: 'farm', x: v.x, z: v.z, amount: 3, kind: 'food', foodKind: 'grain', leather: 0, since: sim.gameTime - 20 });
+  const reliefTask = (sim, aligned) => {
+    for (const b of sim.buildings) b.active = false;
+    const saved = sim.SCENARIO.policies.labor.teachingRelief;
+    if (aligned) sim.SCENARIO.policies.labor.teachingRelief = true;
+    sim.scenarioRun.helpUntil = sim.gameTime + 90;
+    const v = sim.villagers[0];
+    v.state = 'idle'; v.job = null; v.retryAt = 0; v.pickupRetry = 0;
+    sim.groundLots.push(foodLot(sim, v));
+    const task = sim.chooseIdleTask(v, {});
+    sim.groundLots.pop();
+    sim.SCENARIO.policies.labor.teachingRelief = saved;
+    return task;
+  };
+  const fOff = reliefTask(boot(12345), false); simCount++;
+  const fOn = reliefTask(boot(12345), true); simCount++;
+  const cOn = reliefTask(boot(12345, true), false); simCount++;
+  check('T51b 救济优先级由政策开关控制：对齐开启时两场景都优先领取食物批次（food），自由经营默认关闭不领救济分支',
+    fOn === 'food' && cOn === 'food' && fOff !== 'food', { fOff, fOn, cOn });
+  const retryAfterIdle = (sim, intervalOverride) => {
+    const savedInterval = sim.SCENARIO.policies.labor.idleRetryInterval;
+    if (intervalOverride != null) sim.SCENARIO.policies.labor.idleRetryInterval = intervalOverride;
+    for (const b of sim.buildings) b.active = false;
+    sim.resources.autoFarm = false;
+    for (const v of sim.villagers) {
+      v.state = 'idle'; v.job = null; v.lot = null; v.path = []; v.retryAt = 0; v.readyAt = 0; v.wait = 1e9;
+    }
+    const v = sim.villagers[0];
+    sim.stepWorld(0.05);
+    const result = { retryAt: v.retryAt, delta: v.retryAt - sim.gameTime, state: v.state };
+    sim.SCENARIO.policies.labor.idleRetryInterval = savedInterval;
+    return result;
+  };
+  const rFreeDefault = retryAfterIdle(boot(12345)); simCount++;
+  const rChalDefault = retryAfterIdle(boot(12345, true)); simCount++;
+  const rFreeAligned = retryAfterIdle(boot(12345), 0.5); simCount++;
+  const rFreeDisabled = retryAfterIdle(boot(12345), 0); simCount++;
+  const rChalDisabled = retryAfterIdle(boot(12345, true), 0); simCount++;
+  check('T51c 空闲重试节奏由 idleRetryInterval 控制：自由默认 0 保持 retryAt=0；挑战默认 0.5s；自由对齐 0.5 后与挑战一致',
+    rFreeDefault.retryAt === 0 && Math.abs(rChalDefault.delta - 0.5) < 1e-9
+    && Math.abs(rFreeAligned.delta - 0.5) < 1e-9 && Math.abs(rFreeAligned.delta - rChalDefault.delta) < 1e-9
+    && rFreeDisabled.retryAt === 0 && rChalDisabled.retryAt === 0,
+    { rFreeDefault, rChalDefault, rFreeAligned, rFreeDisabled, rChalDisabled });
+  // 运行时状态 helpUntil 入档：新档 scenarioRun；旧档回退 lesson.helpUntil；自由旧档缺省 0。
+  chal.scenarioRun.helpUntil = 1234.5;
+  chal.save();
+  const raw = JSON.parse(chal.savedRaw);
+  const savedNew = raw.scenarioRun?.helpUntil === 1234.5 && !Object.prototype.hasOwnProperty.call(raw.lesson || {}, 'helpUntil');
+  chal.scenarioRun.helpUntil = 0; chal.savedRaw = JSON.stringify(raw); chal.load();
+  const loadedNew = chal.scenarioRun.helpUntil === 1234.5 && chal.lesson.helpUntil === 1234.5;
+  const legacy = JSON.parse(JSON.stringify(raw));
+  delete legacy.scenarioRun.helpUntil; legacy.lesson.helpUntil = 777;
+  chal.savedRaw = JSON.stringify(legacy); chal.load();
+  const migrated = chal.scenarioRun.helpUntil === 777 && chal.lesson.helpUntil === 777;
+  free.save();
+  const freeRaw = JSON.parse(free.savedRaw);
+  delete freeRaw.scenarioRun.helpUntil;
+  free.scenarioRun.helpUntil = 99; free.savedRaw = JSON.stringify(freeRaw); free.load();
+  const freeLegacyDefault = free.scenarioRun.helpUntil === 0;
+  check('T51d helpUntil 入档：新档写 scenarioRun 并读回；旧档从 lesson.helpUntil 迁移；自由经营旧档缺省 0',
+    savedNew && loadedNew && migrated && freeLegacyDefault,
+    { savedNew, loadedNew, migrated, freeLegacyDefault });
 }
 {
   const sim = boot(); simCount++;

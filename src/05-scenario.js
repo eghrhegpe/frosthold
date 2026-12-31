@@ -23,6 +23,8 @@ const SCENARIO_DEFS={
    labor:{
     fixedPosts:true,                  // 固定伐木岗（workOptions.posts）
     autoFarmHarvest:true,             // 固定农职在秋收窗口可中断去抢收
+    teachingRelief:false,             // 教学救济优先队列（默认关，保持自由经营原有派工顺序）
+    idleRetryInterval:0,              // 空闲派工失败后的额外重试上限；0 = 不额外限流（保持原有每 tick 尝试）
    },
    production:{                        // 统一生产目标口径（缺口公式见 47-production-targets.js）
     toolTarget:'cap',                  // 工具目标：cap 补满工具岗位容量；order 按场景订单件数
@@ -44,7 +46,7 @@ const SCENARIO_DEFS={
    forestry:{defaultPlant:false,cutPlan:'legacy'},
    immigration:{mode:'scheduled',arrivalSeason:2}, // 夏末（换季进入秋季时）按配额接人；仍走同一个 admissionPlan + spawnVillager
    forage:{perTreeSeasonYield:1.5,perBuildingSeasonCap:9,firstSeasonAvailable:false,reserveOnAssign:true,protectForageTrees:true},
-   labor:{fixedPosts:false,autoFarmHarvest:false},
+   labor:{fixedPosts:false,autoFarmHarvest:false,teachingRelief:true,idleRetryInterval:0.5},
    production:{toolTarget:'order',fuel:{perPerson:0.012,reserve:4,housingHeat:false,trackWinterRemaining:true,includePlannedArrivals:true,ceil:true}},
    storage:{
     depotRawGrainBuffer:12,           // 五年挑战：中央堆场为成品口粮预留 12 容量

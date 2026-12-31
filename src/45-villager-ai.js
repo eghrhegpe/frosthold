@@ -532,10 +532,15 @@ const taskOffers={
 const reliefTasks=['food','mill','grain'];
 const workerTasks=['construction','mill','urgent','production','haul'];
 const farmerTasks=['field','mill','urgent','grain','haul','construction','production'];
+function teachingReliefActive(){
+ return SCENARIO.policies.labor.teachingRelief
+  && gameTime<(scenarioRun.helpUntil||0)
+  && !villagers.some(w=>w.lot?.foodKind);
+}
 function chooseIdleTask(v,board){
  if(!board.sites)publishTasks(board);
  const tried=new Set();
- const help=lesson&&gameTime<lesson.helpUntil&&!villagers.some(w=>w.lot?.foodKind);
+ const help=teachingReliefActive();
  if(help)for(const key of reliefTasks)if(taskOffers[key](v,board,tried))return key;
  recruit(v,board);
  if(v.post&&assignProduction(v,[v.post],false,tried))return 'production';
@@ -561,6 +566,7 @@ function assignIdle(v,board={}){
 }
 function stepVillagers(dt){
  const board={};
+ const idleRetryInterval=SCENARIO.policies.labor.idleRetryInterval||0;
  for(const v of villagers){
   const oldX=v.x,oldZ=v.z;
   v.phase+=dt*6;
@@ -573,7 +579,7 @@ function stepVillagers(dt){
   if(v.job?.removed)interruptTask(v,'removed');
   else if(v.job?.active===false)interruptTask(v,'pause');
   if(v.state==='idle'){
-   if(gameTime>=(v.retryAt||0)&&!assignIdle(v,board)&&lesson&&!(v.retryAt>gameTime))v.retryAt=gameTime+.5;
+   if(gameTime>=(v.retryAt||0)&&!assignIdle(v,board)&&idleRetryInterval>0&&!(v.retryAt>gameTime))v.retryAt=gameTime+idleRetryInterval;
    if(v.state==='idle'){
     // Keep idle trips interruptible so a new job can take priority every tick.
     v.wait=(v.wait||0)-dt;

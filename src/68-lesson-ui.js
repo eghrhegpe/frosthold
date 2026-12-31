@@ -110,7 +110,7 @@ function lessonPlanView(f,c){
 function lessonGrainView(f,c){
  const bins=[['田边及回仓',f.field],['仓内原粮',f.store],['送往水磨',f.supply],['磨内原粮',f.inside],['成品待入库',f.finished],['可吃口粮',f.edible]];
  const last=lesson.lastSeason,a=lesson.season;
- const remaining=Math.max(0,Math.ceil(lesson.helpUntil-gameTime));
+ const remaining=Math.max(0,Math.ceil((scenarioRun.helpUntil||0)-gameTime));
  const area=lessonAcreage();
  const huts=buildings.filter(b=>['gather','hunter'].includes(b.type)&&b.active!==false);
  const trees=new Set(huts.flatMap(b=>forestTrees(b)));
@@ -256,7 +256,7 @@ function lessonClick(cmd){
   if(lessonPin&&mobileHUD.matches)closePage();
  }else if(act==='restore')lesson.skipped={};
  else if(act==='tools')setToolOrder(lesson.order?0:6);
- else if(act==='help')lesson.helpUntil=gameTime+90;
+ else if(act==='help')scenarioRun.helpUntil=gameTime+90;
  else if(act==='protect')scenarioRun.protectForage=!scenarioRun.protectForage;
  if(['order','quota','delay','skip','restore','tools','help','protect'].includes(act))save();
  if(act==='tab'||pagePanel.classList.contains('open'))renderPage();

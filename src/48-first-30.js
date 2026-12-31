@@ -9,7 +9,7 @@ const lesson=first30?{
  arrivals:0,forestUsed:{},huts:{},forestForageKey:null,
  season:lessonPeriod(),annual:lessonPeriod(),years:[],lastSeason:null,
  millLog:{hand:{work:0,walk:0,haul:0,food:0},water:{work:0,walk:0,haul:0,food:0},build:0,first:null},
- waterDeliveries:[],bestWater:0,waterIdle:0,stable:false,helpUntil:0
+ waterDeliveries:[],bestWater:0,waterIdle:0,stable:false
 }:null;
 // 经营运行时状态由场景引擎持有；教学习账本只保留同名兼容访问器，供旧 UI/测试读写。
 if(lesson)Object.defineProperties(lesson,{
@@ -17,6 +17,7 @@ if(lesson)Object.defineProperties(lesson,{
  quotaYear:{get:()=>scenarioRun.quotaYear,set:v=>{scenarioRun.quotaYear=v}},
  order:{get:()=>scenarioRun.toolOrder,set:v=>{scenarioRun.toolOrder=v}},
  protect:{get:()=>scenarioRun.protectForage,set:v=>{scenarioRun.protectForage=!!v}},
+ helpUntil:{get:()=>scenarioRun.helpUntil,set:v=>{const n=Number(v);scenarioRun.helpUntil=Number.isFinite(n)?n:0}},
 });
 // The full catalog and mobile tray both read the rows assembled by the P2 modules.
 if(lesson){
