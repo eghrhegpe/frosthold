@@ -43,9 +43,11 @@ function makeLongRunChecker(sim) {
       const v = sim.resources[k];
       if (typeof v === 'number' && (!Number.isFinite(v) || v < -1e-9)) seen.outOfRange = `${k}=${v} @${now.toFixed(2)}`;
     }
-    // 面粉总账 = 全村库存 + 建筑本地缓存；在途补料批次另加（从库存扣出但尚未入缓存）。
-    const flourInLots = sim.groundLots.reduce((n, l) => n + ((l.kind === 'flour' || l.foodKind === 'flour') ? (Number(l.amount) || 0) : 0), 0);
-    const totalFlour = (sim.p2?.flour?.total ? sim.p2.flour.total() : (Number(sim.resources.flour) || 0)) + flourInLots;
+    // 面粉总账唯一口径：p2.flour.total() = 全村库存 + 建筑本地缓存 + 送往建筑的在途补料批次。
+    // 这里只额外计入未绑定目的地的地面面粉批次（磨粉成品/掉落/拆除退回），不能把所有面粉批次
+    // 再加一遍，否则 dest 在途批次会被重复统计，容量门禁失真。
+    const looseFlourInLots = sim.groundLots.reduce((n, l) => n + (((l.kind === 'flour' || l.foodKind === 'flour') && !l.dest) ? (Number(l.amount) || 0) : 0), 0);
+    const totalFlour = (sim.p2?.flour?.total ? sim.p2.flour.total() : (Number(sim.resources.flour) || 0)) + looseFlourInLots;
     if (sim.resources.food + totalFlour > sim.foodCap() + 1e-6) seen.capBust++;
     if (sim.villagers.length > sim.popCap()) seen.outOfRange = `pop ${sim.villagers.length}>${sim.popCap()}`;
     if (sim.resources.foodTypes) {
