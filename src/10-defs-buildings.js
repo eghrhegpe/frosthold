@@ -10,11 +10,24 @@ buildingDefs.stoneHouse.heatBase=buildingDefs.house.heatBase;
 buildingDefs.stoneHouse.desc=`人口上限 +3。石基保温，冬季柴耗约降 ${Math.round((1-buildingDefs.stoneHouse.insulation)*100)}%（候选数值，未标定）；无柴时仍会受冻，不免疫断柴。`;
 // 住宅变体：石基住宅 type 仍是 house，变体是建筑自身持久字段 b.variant（兼容旧内存态 b.stone）。
 function houseVariant(b){if(!b)return undefined;return b.variant||(b.stone===true?'stone':undefined)}
+// 旧存档兼容边界：读档时一次性把历史表达（type:'stoneHouse' 或 b.stone=true）
+// 归一化为规范身份（type + variant），之后运行时只认规范字段；未知类型/变体直接报错，不静默回退。
+function normalizeSavedBuilding(b){
+ if(!b||typeof b!=='object')return b;
+ let variant=b.variant;
+ if(b.stone===true){
+  if(variant===undefined||variant===null||variant==='')variant='stone';
+  else if(variant!=='stone')throw new Error(`建筑身份冲突：${b.type} 的 variant=${variant} 与旧字段 stone=true 表达不同身份`);
+ }
+ const resolved=resolveBuilding(b.type,variant);
+ const out={...b,type:resolved.canonicalType,variant:resolved.variant||undefined};
+ delete out.stone;
+ return out;
+}
 function residentialHeatSpec(b){
  if(!b)return null;
- let def;
- try{ def=resolveBuilding(b.type,houseVariant(b)).definition; }catch(e){ def=buildingDefs[b.type]; }
- if(!def||typeof def.heatBase!=='number')return null;
+ const def=resolveBuilding(b.type,houseVariant(b)).definition;
+ if(typeof def.heatBase!=='number')return null;
  const heatBase=def.heatBase,insulation=typeof def.insulation==='number'?def.insulation:1;
  return {heatBase,insulation};
 }
@@ -73,16 +86,17 @@ function buildingShortage(cost){
  if(cost.food>resources.food)needs.push('口粮还差 '+Math.ceil(cost.food-resources.food));
  return needs.join('，');
 }
-function placeBuilding(type,x,z,rot,free=false,batch=false){let def=buildingDefs[type];
+function placeBuilding(type,x,z,rot,free=false,batch=false,variant){
  // R10-E：石基住宅是民居的保温变体（type 仍为 house，b.variant='stone'），
  // 这样床位/家庭/入住/拆除等所有按 type==='house' 的判定无需分叉；变体随建筑自身存档。
- const resolvedPlace=resolveBuilding(type);
- const buildType=resolvedPlace.canonicalType,buildVariant=resolvedPlace.variant||undefined;
+ // 身份、定义、占地、名称全部从 resolveBuilding 的同一结果派生。
+ const resolvedPlace=resolveBuilding(type,variant);
+ const buildType=resolvedPlace.canonicalType,buildVariant=resolvedPlace.variant||undefined,def=resolvedPlace.definition;
  const stoneVariant=buildVariant==='stone';
- if(!canPlace(type,x,z,rot)){message('这里无法建造：'+placeBlockReason(type,x,z,rot)+'。');return false}
+ if(!canPlace(buildType,x,z,rot)){message('这里无法建造：'+placeBlockReason(buildType,x,z,rot)+'。');return false}
  // 学校放置拦截统一走 people 开关。
- if(type==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())){message('学校是实验功能，当前默认关闭；可在控制台执行 p2.peopleEnable() 开启。');return false}
- const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}const cells=footprintCells(type,x,z,rot);const cellIds=new Set(cells.map(t=>t.z*SIZE+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=cells.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*SIZE+t.x,t,progress:0}))];const requiredWood=def.cost.wood||0;let b={id:Date.now()+Math.random(),type:buildType,x,z,rot,progress:0,...(buildType==='lumber'?{forestCut:true,forestPlant:!first30}:{}),occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,variant:buildVariant,stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0,buildVariant),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);
+ if(buildType==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())){message('学校是实验功能，当前默认关闭；可在控制台执行 p2.peopleEnable() 开启。');return false}
+ const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}const cells=footprintCells(buildType,x,z,rot);const cellIds=new Set(cells.map(t=>t.z*SIZE+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=cells.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*SIZE+t.x,t,progress:0}))];const requiredWood=def.cost.wood||0;let b={id:Date.now()+Math.random(),type:buildType,x,z,rot,progress:0,...(buildType==='lumber'?{forestCut:true,forestPlant:!first30}:{}),occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,variant:buildVariant,stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0,buildVariant),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);
  cells.forEach(t=>t.build=b);if(batch)return true;clearDropFootprint();message(`${def.label}施工场已划定。劳动力将先清理占地内的树木和岩石，再配送材料并逐步建造。`);refreshHUD();return true}
 function clearRegrowth(cellIds){
 for(const id of stumps)if(cellIds.has(treePositions[id].cell))stumps.delete(id);
