@@ -38,7 +38,7 @@ p2.placeRules.mine=(x,z,rot,cells)=>p2MineHasRock(x,z);
 // 共享排除名单（R6 收敛）：铁匠铺/大厅/磨坊/裁缝不调用 yieldMult；学校/市集/贸易站是
 // 服务岗位，不消耗工具，也不抬高需工具岗位数。原先分散在 21-school / 21-storage-market /
 // 23-trade 的 p2ToolPosts 多层包装已删除，统一在这里维护。
-const P2_NO_TOOL_POST_TYPES=['blacksmith','hall','mill','tailor','school','market','tradingPost'];
+const P2_NO_TOOL_POST_TYPES=['blacksmith','hall','mill','tailor','bakery','school','market','tradingPost'];
 // 服务岗位的工作周期也不计工具磨损（铁匠铺/裁缝保持既有磨损行为不变）。
 const P2_NO_TOOL_WEAR_TYPES=['school','market','tradingPost'];
 function p2ToolPosts(){

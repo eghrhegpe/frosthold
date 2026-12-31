@@ -44,11 +44,11 @@ function totalGrain(){return grainStock(null)+granaries().reduce((sum,b)=>sum+gr
 function storageRoom(store,except){
  if(store?.active===false)return 0;
  const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-grainStock(store);
- // Leave a two-batch buffer at the central depot for edible deliveries.
- const buffer=SCENARIO.policies.storage.depotRawGrainBuffer&&!store&&except?.kind==='rawGrain'?SCENARIO.policies.storage.depotRawGrainBuffer:0;
- // Keep one mill batch of headroom free of raw grain so milling can always
- // deliver its edible output into storage and let consumption drain it.
- const rawSlack=except?.kind==='rawGrain'?12:0;
+ // 场景策略：中央堆场为成品口粮交付保留的容量（原粮不能占）。
+ const storagePolicy=SCENARIO.policies.storage;
+ const buffer=storagePolicy.depotRawGrainBuffer&&!store&&except?.kind==='rawGrain'?storagePolicy.depotRawGrainBuffer:0;
+ // 生产链容量要求：全局为磨坊成品保留余量，避免原粮占满后磨完无处入库。
+ const rawSlack=except?.kind==='rawGrain'?storagePolicy.millOutputHeadroom:0;
  const globalRoom=foodCap()-resources.food-totalGrain()-millGrainTotal()-reservedFood(undefined,except)-rawSlack;
  return Math.max(0,Math.min(free-buffer-reservedFood(store,except),globalRoom));
 }
@@ -98,6 +98,13 @@ function buildingDetails(b){
   return [!ids.length?'缺少森林':left>1e-7||reserved?'':'等待换季',`附近成树 ${ids.length} 棵 · 本季尚可分配 ${n(left)}\n相邻小屋共享同一棵树的采集量${b.type==='hunter'?'，狩猎另得皮革':''}。`];
  }
  case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴。\n全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
+ case 'bakery':{
+  const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),bread=n(t.bread),fuel=n(resources.firewood||0);
+  const lack=flour<2?'缺少面粉':fuel<1?'缺少木柴':'';
+  const done=eff+1e-7>=t.target;
+  const state=lack||(done?'储备达标':'');
+  return [state,`每 6 秒消耗 2 面粉 + 1 木柴烘焙 3 面包；面包不能再当面粉。\n可用面粉 ${flour} · 面包 ${bread} · 待运 ${n(t.pending)} / 谷物合计目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
+ }
  case 'stonePit':{
   const left=pitStock(footprintCells(b.type,b.x,b.z,b.rot));
   return [left?'':'石料已采尽',`地下剩余 ${left} / 60 石料 · 拆建不恢复。\n每批 1 石，基准 ${stoneSeconds()} 秒。工具齐备 12 秒，徒手 24 秒。`];

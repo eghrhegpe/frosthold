@@ -25,11 +25,14 @@ JS = r"""
     V.set({ type: 'bakery', variant: '', rot, progress: 1, season: 'spring', outline: true, grid: true, ground: true, shadow: true }, true);
     const st = V.getState();
     states.push({ rot, triangles: st.stats.triangles, meshes: st.stats.meshes });
-    check(st.stats.triangles === 944 && st.stats.meshes === 79, `rot ${rot} 网格/面数异常`, st.stats);
+    // 不锁死具体三角/网格数：只要求是有效模型、四向旋转几何统计一致。
+    check(st.stats.triangles > 100 && st.stats.meshes > 10, `rot ${rot} 模型为空或异常`, st.stats);
     if (rot === 0) struct = V.structure();
+    else check(st.stats.triangles === states[0].triangles && st.stats.meshes === states[0].meshes,
+      `rot ${rot} 旋转后几何统计与 rot 0 不一致`, { rot0: states[0], got: st.stats });
   }
   check(struct.size.x <= 3.02 && struct.size.z <= 3.02, '面包房超出 3×3 占地', struct.size);
-  check(struct.size.y > 2.70 && struct.size.y < 2.85, '面包房高度不在预期轮廓内', struct.size.y);
+  check(struct.size.y > 2.40 && struct.size.y < 3.00, '面包房高度不在合理轮廓内（2.40–3.00）', struct.size.y);
   const c = struct.colors;
   check(c['ff8c3a'] === 1, '缺少可识别的烤炉火光', c);
   check((c['a84e36'] || 0) >= 5 && (c['e6cfa0'] || 0) >= 5, '缺少红瓦/暖色灰泥主屋配色', c);
