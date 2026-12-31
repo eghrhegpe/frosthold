@@ -32,7 +32,7 @@ globalThis.__sim = {
   get savedRaw(){return localStorage.getItem(saveSlot)},
   get saveSlot(){return saveSlot},
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld,
-  totalGrain, totalFlour, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff,
+  totalGrain, totalFlour, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot,
 };`;
 
 export function bootGame(seed = 11) {
