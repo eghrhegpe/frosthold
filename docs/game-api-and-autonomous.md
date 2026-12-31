@@ -1,6 +1,6 @@
 # 统一 Game API 与 5→11 人自主经营实验
 
-2026-12-31 · 基线 `629337c` · 不改生产经济规则 · 真实模拟模块无头运行
+2026-12-31 · 基线 `7a2f540`（已并入本轮改动） · 不改生产经济规则 · 真实模拟模块无头运行
 
 ## 问题
 
@@ -110,7 +110,7 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 |---|---|
 | `node build.mjs` | 通过，产物含 `src/61-game-api.js` |
 | `node tests/game-api.mjs` | **7/7 passed**（观察三层、阶段锁定/选址、执行同规则、确定性步进、管理动作、解释区分静态需求、CLI 重放一致） |
-| `node tests/core.mjs` | **475/475 passed** |
+| `node tests/core.mjs` | **477/477 passed**（含主线新增多世界/存档可靠性用例） |
 | `node tests/economy-conservation.mjs` | **12/12 passed** |
 | `node tests/persistence-robustness.mjs` | **14/14 passed** |
 | `python3 tests/audit.py frosthold-threejs.html s1` | **6/6 passed** |
