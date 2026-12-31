@@ -1,6 +1,6 @@
 # Phase 3.1 交接文档 — 多物种生态底座的边界加固与玩家入口
 
-> 对应分支：`exp/world-phase31`（基线 `main/e1f199d`，Phase 3 首版）
+> 对应分支：`exp/world-phase31`（基线 `main/e1f199d`，Phase 3 首版；合并时同步了当时最新 `origin/main` 的 Phase 6 / T3 改动）
 > 状态：P0/P1/P2 全部落地；默认场景仍 `wildlife:false`，不改变既有经济、golden 与策略曲线。
 
 ## 1. 这次解决了什么
@@ -68,11 +68,12 @@ python3 tests/quick_panels.py
 ```
 
 结果：
-- `node tests/core.mjs`：`CORE SUMMARY: 450/450 passed; booted 340 fresh sims; 130126 ms total`
+- `node tests/core.mjs`：`CORE SUMMARY: 451/451 passed; booted 341 fresh sims; 159462 ms total`
 - `node tests/budget.mjs`：`3/3 hard gates passed; 2 size warning(s)`（源码/构建 HTML 体积提示为既有 WARN，不阻断）
 - `check_align.py`：`ALIGN SUMMARY: 31 ok, 0 bad, pageerrors: []`
 - `inspect_browser.py`：通过；输出 `wildlife visual {'root': True, 'count': 6}`，1360/360/320 全部建筑检查通过
 - `quick_panels.py`：`PASS mobile management`
+- `node tests/ui-copy-contract.mjs`、`node tests/equivalence.mjs`：退出码 0（主线新增测试同步后通过）
 
 临时视觉审查（未入库、非正式交付）：`?wildlife=1` 页面可见 6 只棕色低多边形鹿；护林小屋设 `plantSpecies='pine'` 快进 4 个 75s 后，冬季松树呈深绿偏青针叶色，与雪白落叶树明显区分；两次 pageerror 均为 `[]`。
 
@@ -95,7 +96,7 @@ cd /home/user/frosthold/_worktrees/p1-port
 git status --short
 git log --oneline -3
 node build.mjs                         # 生成不入库的 frosthold-threejs.html
-node tests/core.mjs                    # 核心回归，约 130s，期望 450/450
+node tests/core.mjs                    # 核心回归，约 160s，期望 451/451
 node tests/budget.mjs                  # 3/3 hard gates
 python3 tests/check_align.py frosthold-threejs.html
 python3 tests/inspect_browser.py       # 浏览器 UI + ?wildlife=1 鹿群断言
