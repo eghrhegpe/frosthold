@@ -244,6 +244,7 @@ window.addEventListener('blur',()=>{
  stopGestures();
 });
 window.addEventListener('keydown',ev=>{
+ if(persistenceLoadBlocked)return;
  if(ev.key!=='Escape')return;
  if(demolitionTarget)cancelDemolition();
  else if(mode!=='select')exitPlacement();

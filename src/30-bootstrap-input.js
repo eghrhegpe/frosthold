@@ -241,21 +241,24 @@ function freshWorldSeed(){
  const mixed=(((Date.now()&0x7fffffff)^Math.imul(++worldInstanceSeq,2654435761))>>>0);
  return mixed||1;
 }
-function startFreshWorld(seed){
+function startFreshWorld(seed,confirmedRecovery=false){
+ if(persistenceLoading||(persistenceLoadBlocked&&!confirmedRecovery))return false;
+ try{localStorage.removeItem(saveSlot)}catch(e){reportPersistenceWriteError(e,"clear");return false;}
  resettingSave=true;
- try{localStorage.removeItem(saveSlot)}catch(e){}
  location.search=worldBootQuery(seed);
+ return true;
 }
 function newWorld(seed){
  const s=seed==null?freshWorldSeed():parseWorldSeed(seed);
  if(s===null){message('世界种子必须是 0~4294967295 的整数。');return false;}
- startFreshWorld(s);return s;
+ return startFreshWorld(s)?s:false;
 }
-document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=rotatePreview;$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm('确定清除当前世界存档并按当前世界种子重开？'))startFreshWorld(WORLD.seed)};$('newWorld').onclick=()=>{if(confirm('生成新种子并开始一张全新地形？'))newWorld()};
+document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=rotatePreview;$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm('确定清除当前世界存档并按当前世界种子重开？'))startFreshWorld(WORLD.seed)};$('newWorld').onclick=()=>{if(confirm('清除当前统一世界存档，并生成新种子开始一张全新地形？'))newWorld()};
 // exp/hotkeys-batch：桌面快捷键（实验原型）。数字/0 按 buildbar 顺序切模式，Space 暂停/继续，R 旋转，H 总览，F 定位所选。
 let lastSpeedForPause=1;
 document.querySelectorAll('#buildbar [data-build]').forEach((b,i)=>{if(i<=9)b.title=(b.title?b.title+' · ':'')+'快捷键 '+(i===9?'0':String(i+1));});
 window.addEventListener('keydown',ev=>{
+ if(persistenceLoadBlocked)return;
  if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;
  const tag=(ev.target&&ev.target.tagName||'').toLowerCase();
  if(tag==='input'||tag==='textarea'||ev.target&&ev.target.isContentEditable)return;

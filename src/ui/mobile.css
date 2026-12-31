@@ -120,6 +120,13 @@
  body:not([data-build-mode=select]) #mobilePlacement{display:flex;gap:5px}
  body[data-staged-placement] #bottom:has(#mobileConfirm:disabled) #status{color:var(--bad)}
  body:has(#pagePanel.open) #bottom,body:has(#inspect[style*="block"]) #bottom{display:none}
+ /* A persistent storage failure must remain visible while browsing mobile panels. */
+ body:has(#pagePanel.open) #bottom:has(#saveStatus[data-state="error"]),
+ body:has(#inspect[style*="block"]) #bottom:has(#saveStatus[data-state="error"]){display:grid;z-index:7}
+ body:has(#pagePanel.open) #bottom:has(#saveStatus[data-state="error"])>:not(#saveStatusRow),
+ body:has(#inspect[style*="block"]) #bottom:has(#saveStatus[data-state="error"])>:not(#saveStatusRow){display:none!important}
+ #saveRetry{min-height:44px}
+
  #mobilePlacement button{flex:1;padding:0 4px}
  #mobilePlacement #mobileCancel{background:transparent;border-color:transparent;color:var(--muted)}
  #mobilePlacement #mobileConfirm{flex:1.4}

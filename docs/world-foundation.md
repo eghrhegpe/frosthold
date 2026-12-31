@@ -31,7 +31,7 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 | 操作 | 语义 | 对世界种子的影响 |
 | --- | --- | --- |
 | 新建世界 `newWorld(seed)` | 清空当前入口存档，用新种子创建新世界实例 | 新种子（未指定时随机生成） |
-| `?new=1&seed=N` | 启动时忽略旧存档，创建新世界并清理 `new` 参数 | N |
+| `?new=1&seed=N` | 仅统一档缺键时创建新世界；已有档则闭锁且保留原字节，不能把 URL 当删除授权 | N（仅缺档时） |
 | `?seed=N` | 没有存档时作为新世界种子；已有存档时存档世界优先 | 新世界时为 N |
 | 重置存档 `#reset` | 清空当前存档，用当前世界种子重开新实例 | 保持当前种子/地形 |
 | 保存 `save()` | 写入世界身份、种子、尺寸、随机状态与模拟快照；任务存在时写 `challenge` | 不改 |
@@ -59,7 +59,7 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 
 - 统一槽 `frosthold-three-save` 优先；
 - 统一槽为空且地址带 `?first30` 或 `?legacy=first30` 时，读取旧挑战槽 `frosthold-first30-v1`（只读，`WORLD_BOOT.fromLegacy=true`）；
-- `?new=1` 忽略旧存档；`?new=1&seed=N` 指定新种子，启动后清理 `new` 保留 `seed`；
+- `?new=1` 只允许统一档确实缺键时启动；`?new=1&seed=N` 指定新种子，成功启动后清理 `new` 保留 `seed`。显式确认的新建/重置按钮只有在清除统一档成功后才导航；读档、写档及删除失败会保留失败反馈。
 - `?first30` 在启动时附加挑战任务（若当前无任务）并立即保存，然后清理 `first30` 参数，不留在地址栏。
 
 默认初始化（`src/30-bootstrap-input.js`）已删除按模式切换的布局分支，两个入口完全一致：

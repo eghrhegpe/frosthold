@@ -229,7 +229,7 @@ for(const event of ['pointerdown','pointerup','scroll','focusin']){
  },{capture:true,passive:true});
 }
 setInterval(()=>{
- if(!pagePanel.classList.contains('open')||performance.now()<panelBusyUntil)return;
+ if(persistenceLoadBlocked||!pagePanel.classList.contains('open')||performance.now()<panelBusyUntil)return;
  if(!pagePanel.querySelector('button:active')&&!(activePage==='lesson'&&lessonPaused))renderPage();
 },1000);
-$('loading').classList.add('hide');setMode('select');if(!lesson&&mobileHUD.matches)closePage();else renderPage();startLessonUI();window.__frostReady=true;window.__frostReport?.('ok');
+if(persistenceBootOK){$('loading').classList.add('hide');setMode('select');if(!lesson&&mobileHUD.matches)closePage();else renderPage();startLessonUI();window.__frostReady=true;window.__frostReport?.('ok');}

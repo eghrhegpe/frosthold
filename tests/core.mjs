@@ -6000,18 +6000,21 @@ simCount+=8;
   const s=boot(null,false,null,{search:'?seed=333'}); simCount++;
   s.save();
   const oldRaw=s.savedRaw;
-  const fresh=boot(null,false,null,{search:'?new=1&seed=444',savedRaw:oldRaw}); simCount++;
+  const blocked=boot(null,false,null,{search:'?new=1&seed=444',savedRaw:oldRaw}); simCount++;
+  const preserved=!!blocked.worldBoot.error&&blocked.save()===false&&blocked.savedRaw===oldRaw&&blocked.locationSearch==='?new=1&seed=444';
+  const fresh=boot(null,false,null,{search:'?new=1&seed=444'}); simCount++;
   const freshSeed=fresh.world.seed, freshId=fresh.world.id;
   const oldId=JSON.parse(oldRaw).world.id;
   const reset=boot(); simCount++;
+  reset.save();
   const returned=reset.newWorld(98765);
-  const query=reset.locationSearch;
+  const query=reset.locationSearch,deleted=reset.savedRaw===null;
   const bad=reset.newWorld('not-a-seed');
-  check('T63.4 新建世界/新种子与加载旧世界分离：new=1 忽略旧存档并从指定种子生成；newWorld(seed) 只负责切到新世界地址',
-    freshSeed===444&&freshId!==oldId&&fresh.worldBoot.fresh===true&&fresh.worldBoot.hadSave===false&&fresh.savedRaw===null&&fresh.locationSearch==='?seed=444'&&
+  check('T63.4 URL 不含删除授权：已有存档时 new=1 闭锁保留原档；缺键时新世界正常初始化；明确 newWorld 成功清除才导航',
+    preserved&&freshSeed===444&&freshId!==oldId&&fresh.worldBoot.fresh===true&&fresh.worldBoot.hadSave===false&&fresh.savedRaw===null&&fresh.locationSearch==='?seed=444'&&
     fresh.grid.map(t=>t.type).join('')!==(()=>{const q=boot(null,false,null,{search:'?seed=333'});simCount++;return q.grid.map(t=>t.type).join('')})()&&
-    returned===98765&&/new=1/.test(query)&&/seed=98765/.test(query)&&bad===false,
-    {freshSeed,freshIdDiff:freshId!==oldId,fresh:!!fresh.worldBoot.fresh,afterFresh:fresh.locationSearch,query,returned,bad});
+    returned===98765&&deleted&&/new=1/.test(query)&&/seed=98765/.test(query)&&bad===false,
+    {preserved,freshSeed,freshIdDiff:freshId!==oldId,fresh:!!fresh.worldBoot.fresh,afterFresh:fresh.locationSearch,query,returned,deleted,bad});
 }
 {
   const sim=boot(); simCount++;
