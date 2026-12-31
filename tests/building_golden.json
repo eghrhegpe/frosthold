@@ -1,0 +1,183 @@
+{
+  "season": "spring",
+  "rot": 0,
+  "progress": 1.0,
+  "files": {
+    "house.png": {
+      "type": "house",
+      "variant": null,
+      "sha256": "c7b414b2779b9015b31fa0039478edcad5534f993545f5a0ea1e908bc5e5ccd5",
+      "triangles": 728,
+      "meshes": 32,
+      "calls": 35
+    },
+    "house__stone.png": {
+      "type": "house",
+      "variant": "stone",
+      "sha256": "a7b8821e659837cfa07910d7d3a40185292c2239c245deeb65c50549cbb9048f",
+      "triangles": 728,
+      "meshes": 32,
+      "calls": 35
+    },
+    "bakery.png": {
+      "type": "bakery",
+      "variant": null,
+      "sha256": "999bc91a217881085e5739024c5ed0061a03a8e0e2920eec8763722505f107b3",
+      "triangles": 944,
+      "meshes": 79,
+      "calls": 82
+    },
+    "barn.png": {
+      "type": "barn",
+      "variant": null,
+      "sha256": "26c4398a5577a5ec01fa66430636ce19f9b09435748ae1b57ef6330bfa256722",
+      "triangles": 368,
+      "meshes": 31,
+      "calls": 34
+    },
+    "blacksmith.png": {
+      "type": "blacksmith",
+      "variant": null,
+      "sha256": "534334d89cf0b1ecfde0579784660d0311c5a0c5106bb97163f108f2011dd856",
+      "triangles": 176,
+      "meshes": 15,
+      "calls": 18
+    },
+    "dorm.png": {
+      "type": "dorm",
+      "variant": null,
+      "sha256": "38905cdfe3c909af6c00af335ee5e5c5437e2ef8a857974e6f77234f34a57471",
+      "triangles": 80,
+      "meshes": 7,
+      "calls": 10
+    },
+    "farm.png": {
+      "type": "farm",
+      "variant": null,
+      "sha256": "c661bbd8af9586dd0838366b56de03f61eb2bb779ea33918e608c33ca3bf7617",
+      "triangles": 84,
+      "meshes": 7,
+      "calls": 10
+    },
+    "gather.png": {
+      "type": "gather",
+      "variant": null,
+      "sha256": "d0863094fee4009bdf2f85b274706fabcb0b00223c41a0d425561e3af288ea8e",
+      "triangles": 416,
+      "meshes": 35,
+      "calls": 38
+    },
+    "granary.png": {
+      "type": "granary",
+      "variant": null,
+      "sha256": "2fe8ca7fa30d10e08a71c3c8662f10a8a7278d6b453a48dd28152cc41bffe88f",
+      "triangles": 508,
+      "meshes": 43,
+      "calls": 46
+    },
+    "hall.png": {
+      "type": "hall",
+      "variant": null,
+      "sha256": "c2f09c4746cd11d95e6b5b8f1a2d842c343f115230c9604e99c1437818783b0c",
+      "triangles": 472,
+      "meshes": 40,
+      "calls": 43
+    },
+    "hunter.png": {
+      "type": "hunter",
+      "variant": null,
+      "sha256": "0c5ad887e9abb76904048e0c3a1b94cf172e46800532e5f76c3abcbcd2206345",
+      "triangles": 224,
+      "meshes": 19,
+      "calls": 22
+    },
+    "lumber.png": {
+      "type": "lumber",
+      "variant": null,
+      "sha256": "6aedf722d087a9405303cda68630a07a8d7d02c32041d793f1110cf463c3173b",
+      "triangles": 240,
+      "meshes": 20,
+      "calls": 23
+    },
+    "market.png": {
+      "type": "market",
+      "variant": null,
+      "sha256": "ca7c6dfa88b717a37f8487bb25f6250a7752f4c52dde9276fc6766a7d8381d74",
+      "triangles": 332,
+      "meshes": 28,
+      "calls": 31
+    },
+    "mill.png": {
+      "type": "mill",
+      "variant": null,
+      "sha256": "94e5aa5000cf10223388af524576c03f999c74cbb8d6bd513093ee5aa1705862",
+      "triangles": 272,
+      "meshes": 23,
+      "calls": 26
+    },
+    "mine.png": {
+      "type": "mine",
+      "variant": null,
+      "sha256": "048acd92d8cedb25f9f7fd8e15d067cebf7e31852927158b07cff98cc79a9e54",
+      "triangles": 336,
+      "meshes": 25,
+      "calls": 28
+    },
+    "plot.png": {
+      "type": "plot",
+      "variant": null,
+      "sha256": "702081f6e8c13962e6dba845fa1da89bbd2c5eed4c2e0232d63888189b0cb242",
+      "triangles": 36,
+      "meshes": 3,
+      "calls": 6
+    },
+    "school.png": {
+      "type": "school",
+      "variant": null,
+      "sha256": "2acce2bb0173630963e96521f3f0cae462ceec0cac75150fa9b6ed5473c42f07",
+      "triangles": 116,
+      "meshes": 10,
+      "calls": 13
+    },
+    "stonePit.png": {
+      "type": "stonePit",
+      "variant": null,
+      "sha256": "086f6c51d61c2deb743a0b8f0e7db50ebea7a6a407722d8eafd2ba67a43eda9c",
+      "triangles": 132,
+      "meshes": 11,
+      "calls": 14
+    },
+    "tailor.png": {
+      "type": "tailor",
+      "variant": null,
+      "sha256": "602b8ff255a10ded4ecd89b0a6339ddc65135f60109dfe47e85542d4a12e452d",
+      "triangles": 200,
+      "meshes": 17,
+      "calls": 20
+    },
+    "tradingPost.png": {
+      "type": "tradingPost",
+      "variant": null,
+      "sha256": "ea0c9effbb2c61a8140d268f5d6715e1d004c3813e9977955cec867a5efd1b3b",
+      "triangles": 240,
+      "meshes": 17,
+      "calls": 20
+    },
+    "watch.png": {
+      "type": "watch",
+      "variant": null,
+      "sha256": "70fa03f90d1acf797021ae21c00e5b635e31a3c6fc5bcbafc7a69f9c3454991b",
+      "triangles": 356,
+      "meshes": 30,
+      "calls": 33
+    },
+    "woodcutter.png": {
+      "type": "woodcutter",
+      "variant": null,
+      "sha256": "7568006951993decc10948640b94c8222b69f8976daefe30b12eded64ccc3961",
+      "triangles": 180,
+      "meshes": 15,
+      "calls": 18
+    }
+  }
+}
