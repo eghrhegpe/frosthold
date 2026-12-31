@@ -16,7 +16,7 @@ function overviewFoldHtml(key,summary,body){
 }
 const quickPage=()=>['overview','build','people','economy','land'].includes(activePage);
 const isToolPicker=()=>quickPage()&&!mobileToolDetails;
-const pageNames={lesson:'五年挑战',economy:'经济与农业',overview:'聚落总览',build:'建筑与生产',land:'土地开发',people:'居民与劳动力'};
+const pageNames={lesson:'五年挑战',economy:'经济与农业',overview:'聚落总览',build:'建筑与生产',land:'土地开发',people:'居民与劳动力',worlds:'世界管理'};
 const VILLAGER_SURNAMES=['石','林','周','陈','赵','吴','郑','王','李','张','刘','杨','黄','何','高','罗'];
 const VILLAGER_GIVEN=['山','木','禾','岩','雪','松','河','田','峰','岚','樵','穗','霜','远','安','宁'];
 function villagerName(i){return VILLAGER_SURNAMES[i%VILLAGER_SURNAMES.length]+VILLAGER_GIVEN[Math.floor(i/VILLAGER_SURNAMES.length)%VILLAGER_GIVEN.length]+(i>=VILLAGER_SURNAMES.length*VILLAGER_GIVEN.length?i+1:'')}
@@ -82,6 +82,18 @@ function markNav(page){
   b.setAttribute('aria-pressed',String(active));
  });
 }
+
+function worldsPageHtml(){
+ const {activeId,worlds}=listWorlds();
+ const rows=worlds.map(w=>{
+  const active=w.id===activeId;
+  return `<div class="listCard" data-world-row="${w.id}"><div><b>种子 ${w.seed} · 第 ${w.year||1} 年${active?' · 当前世界':''}${w.challenge?' · 五年挑战':''}</b><small>${w.width||WORLD_DEFAULT_WIDTH}×${w.height||WORLD_DEFAULT_HEIGHT} · 人口 ${w.population??'—'} · 编号 ${w.id}</small></div><div class="rowActions">${active?'<span class="tag">当前</span>':`<button data-action="world:switch:${w.id}">切换</button><button data-action="world:delete:${w.id}">删除</button>`}</div></div>`;
+ }).join('');
+ return `<div class="pageSection">已保存世界 · ${worlds.length} 个</div>
+ <p class="pageSub">每个世界有独立存档与地形。切换只更换当前世界，不会重置其它世界；删除只移除未激活的归档世界，当前世界不能删除。</p>
+ ${rows||'<small>尚无世界记录。</small>'}
+ <div class="pageActions"><button class="primary" data-action="world:new">新建世界</button><button data-action="world:reset">重置当前世界</button></div>`;
+}
 function renderPage(){
  const panel=$('pagePanel'),content=$('pageContent'),more=$('toolMore');
  const tools=mobileToolPages[activePage];
@@ -105,7 +117,7 @@ function renderPage(){
   return;
  }
  const cap=5+buildings.filter(b=>b.type==='house'&&b.progress===1).length*3;
- if(lesson&&activePage==='lesson'){renderLesson(content)}else if(activePage==='economy'){content.innerHTML=economyPage()}else if(activePage==='overview'){
+ if(activePage==='worlds'){content.innerHTML=worldsPageHtml()}else if(lesson&&activePage==='lesson'){renderLesson(content)}else if(activePage==='economy'){content.innerHTML=economyPage()}else if(activePage==='overview'){
   const completed=buildings.filter(b=>b.progress>=1).length,constructing=buildings.filter(b=>b.progress<1).length;
   const lowFood=resources.food<20?`<div class="overview-alert overview-alert-food">⚠ 存粮告急：当前存粮 ${Math.floor(resources.food)}（低于 20），居民将停止增长，请暂停扩建或增建农田。</div>`:'';
   const lowFirewood=seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8?`<div class="overview-alert overview-alert-firewood">⚠ 木柴耗尽：冬季居民取暖受影响，请建造劈柴场或保留木材。</div>`:'';
@@ -168,6 +180,7 @@ document.querySelectorAll('[data-hud-page]').forEach(b=>b.addEventListener('clic
 }));
 function resetPageScroll(){pagePanel.scrollTop=0;$('pageContent').scrollTop=0;}
 $('pageClose').addEventListener('click',closePage);
+$('worlds').onclick=()=>{if(pagePanel.classList.contains('open')&&activePage==='worlds'){closePage();return}openManagementPage('worlds')};
 $('inspectManage').onclick=()=>{
  if(!selected)return;
  managedBuilding=selected;
@@ -219,7 +232,7 @@ $('pageContent').addEventListener('click',e=>{const m=e.target.closest('[data-mo
  const [action,index]=act.split(':');
  manageProduction(buildings[Number(index)],action);
  renderPage();return
-}if(act.startsWith('page:')){activePage=act.split(':')[1];mobileToolDetails=false;renderPage();resetPageScroll()}}});
+}if(act==='world:new'){if(confirm('生成新种子并开始一张全新地形？'))newWorld();return}if(act==='world:reset'){if(confirm('确定清除当前世界存档并按当前世界种子重开？'))resetCurrentWorld();return}if(act.startsWith('world:switch:')){const id=act.slice('world:switch:'.length);if(!switchWorld(id))message('无法切换到该世界：归档不存在。');return}if(act.startsWith('world:delete:')){const id=act.slice('world:delete:'.length);if(confirm('删除这个世界？此操作不可撤销。')){if(deleteWorld(id)){message('世界已删除。');renderPage()}else message('当前世界不能删除。')}return}if(act.startsWith('page:')){activePage=act.split(':')[1];mobileToolDetails=false;renderPage();resetPageScroll()}}});
 // The 1 Hz refresh replaces the entire list. Keep its controls stable during
 // touches and inertial scrolling. Explicit actions still update immediately.
 let panelBusyUntil=0;

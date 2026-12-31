@@ -11,6 +11,7 @@
 - **一个统一空间占用表**：`SPACE_RULES` / `spaceCompatReason(kind,tile)` 判定建筑、道路、森林、岩石、水域之间的兼容关系，建筑不能压道路，旋转与铺路复用同一判定。
 - **一个世界存档 + 可附加任务**：五年挑战是附加在当前世界存档上的任务对象（存档字段 `challenge`），可在同一世界随时附加/解除，只记录目标、成绩、教学提示与年账；它不切换世界、不切换存档槽，也不再拥有第二套模拟规则。
 - **真实旧档保留**：旧挑战槽 `frosthold-first30-v1` 只在统一槽为空且通过 `?first30` / `?legacy=first30` 进入时只读载入；旧 `lesson` 字段可读成 `challenge` 任务，旧 `scenarioRun` 忽略；保存只写统一槽，不改旧槽。
+- **多世界共用唯一活动槽**：所有世界仍只通过 `frosthold-three-save` 这一活动槽进入模拟；其它世界归档到 `frosthold-world-<id>`，索引键 `frosthold-worlds-v1` 记录列表与当前 `activeId`。新建世界先归档旧世界，切换只换活动槽，重置复用当前世界 `id`，删除只允许删未激活世界。
 
 ## 2. 目标模型
 
@@ -30,13 +31,15 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 
 | 操作 | 语义 | 对世界种子的影响 |
 | --- | --- | --- |
-| 新建世界 `newWorld(seed)` | 清空当前入口存档，用新种子创建新世界实例 | 新种子（未指定时随机生成） |
+| 新建世界 `newWorld(seed)` | 先保存并归档当前世界，再清空活动槽，用新种子创建新世界实例；旧世界保留在归档区 | 新种子（未指定时随机生成） |
 | `?new=1&seed=N` | 启动时忽略旧存档，创建新世界并清理 `new` 参数 | N |
 | `?seed=N` | 没有存档时作为新世界种子；已有存档时存档世界优先 | 新世界时为 N |
-| 重置存档 `#reset` | 清空当前存档，用当前世界种子重开新实例 | 保持当前种子/地形 |
+| 重置存档 `#reset` | 用当前世界 `id` 与种子重开（`?new=1&world=<id>&seed=N`），不新增世界条目 | 保持当前种子/地形 |
 | 保存 `save()` | 写入世界身份、种子、尺寸、随机状态与模拟快照；任务存在时写 `challenge` | 不改 |
 | 加载 `load()` | 启动时先按存档世界种子生成同一张地图，再恢复快照与任务 | 采用存档种子 |
 | 附加/解除挑战 | `attachChallengeTask()` / `detachChallengeTask()`，只增删任务对象并保存 | 不改世界身份/地形/建筑/道路 |
+| 切换世界 `switchWorld(id)` / `?world=<id>` | 当前活动档归档到 `frosthold-world-<旧id>`，目标归档载入活动槽并从归档区移除；启动后清理 `world` 参数 | 恢复目标世界种子/地形 |
+| 删除世界 `deleteWorld(id)` | 只删除未激活的注册表条目与归档档；当前世界拒绝删除 | 不改当前世界 |
 
 ## 3. 空间占用：一张共享表
 
@@ -76,6 +79,17 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 3. 旧存档没有 `world` 字段时按真实状态加载，首次再保存补写身份，不迁移建筑坐标、不重新生成地形；
 4. 旧挑战档里的 `lesson` 读成 `challenge` 任务，删除 `quota/quotaYear/order/protect/helpUntil/forestUsed/huts/forestForageKey` 等已废弃字段；旧 `scenarioRun` 忽略；
 5. 读档已有任务时先解除再按存档附加，避免残留上一世界的任务状态。
+
+### 4.1 多世界存储与切换（P1，本轮实验切片）
+
+存储布局（`src/00-scenario.js`、`src/30-bootstrap-input.js`、`src/60-persistence-loop.js`）：
+
+- **活动槽**仍是 `frosthold-three-save`，`save()` / `load()` 与既有存档格式不变，模拟层只感知一个世界。
+- **世界索引** `frosthold-worlds-v1`：`{version:1, activeId, worlds:[{id,seed,width,height,createdAt,updatedAt,year,seasonIndex,population,challenge}]}`；`save()` 每次同步当前世界元数据，旧单槽存档首次启动时自动回填一条记录。
+- **归档槽** `frosthold-world-<id>`：保存非活动世界的完整存档原文。切换时活动档与目标档在归档区间交换，目标档随后成为唯一活动槽；不复制或改写模拟状态。
+- **启动解析**：`WORLD_BOOT` 先读索引；普通 `?world=<id>` 先完成归档交换；`?new=1&world=<id>&seed=N`（重置）复用同 id 且不归档旧状态；`?new=1&seed=N`（新建）先归档当前活动世界再创建新 id；启动后 `consumeFreshBootQuery()` 清理 `new` 与 `world` 参数，保留 `seed`/其它开关。
+- **任务隔离**：五年挑战 `challenge` 仍随各自世界档保存；切换、重置、删除不会把任务状态串到另一个世界，旧挑战槽迁移只落到当前统一槽。
+- **UI**：工具栏新增 `#worlds`（世界管理页），显示已保存世界、当前标记、任务标记，支持新建、切换、删除未激活世界、重置当前世界；保留原有 `#newWorld` / `#reset` 工具栏按钮。
 
 ## 5. 五年挑战：附属于世界的任务
 
@@ -126,6 +140,14 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `src/20-villagers.js`、`src/30-bootstrap-input.js`：新村民显式 `readyAt:0`，初始护林小屋显式 `forestCut:true / forestPlant:SCENARIO.policies.forestry.defaultPlant`，让新世界初始字段与读档默认归一保持一致（行为等价，消除存读前后默认值差异）。
 - `tests/audit.py`：S1.5 改为按出生点 `homeX/homeZ` 所在格是否属于议事厅占地判断（旧断言读 300 ms 后实时位置，会把村民从厅外出生点走向工地的正常行走误报为出生在厅内）。
 
+第三阶段 P1 多世界管理（本轮实验分支 `exp/world-multi`，尚未合并 `main`）：
+
+- `src/00-scenario.js`：世界注册表 `frosthold-worlds-v1`、归档键 `frosthold-world-<id>`、`WORLD_BOOT` 的 `?world=<id>` 启动切换与新建/重置归档解析、启动参数清理。
+- `src/30-bootstrap-input.js`：`archiveActiveWorldEdge()`、`startFreshWorld()` / `newWorld()` / `resetCurrentWorld()`、`listWorlds()` / `switchWorld()` / `deleteWorld()`。
+- `src/60-persistence-loop.js`：`save()` 同步注册表元数据；活动槽仍是 `frosthold-three-save`。
+- `src/template.html`、`src/70-pages.js`：工具栏 `#worlds` 按钮、世界管理页与新建/切换/删除/重置操作。
+- `tests/core.mjs`（新增 T63.7，并扩展 `boot` 支持共享存储与存储检查钩子）、`tests/harness.py`、`tests/world_manager.py`：核心与浏览器级多世界生命周期验收。
+
 ## 7. 验证方式与实测
 
 ```bash
@@ -136,6 +158,7 @@ node tests/core.mjs --longrun --years=1,5,10
 node tests/core.mjs --lesson30             # 同世界五年挑战教学实验与契约
 python3 tests/first30_browser.py
 python3 tests/world_lifecycle.py
+python3 tests/world_manager.py
 python3 tests/starter_layout.py
 python3 tests/inspect_browser.py
 python3 tests/quick_panels.py
@@ -158,6 +181,20 @@ for f in tests/verify_*.mjs; do node "$f" || break; done
 - `python3 tests/audit.py frosthold-threejs.html`（合并后，含 S1.5 出生点检查口径修复）：**254/254 passed; 0 failed（216.6s）**，覆盖 S1–S36 全量浏览器场景。
 - 挑战基准已按合并后的统一基线重生成：seed 3（pop 20 / tools 23 / food 80.02 / won+challenge）、seed 11（pop 19 / tools 23 / food 87.25 / won 但未达 20 人成就）、seed 19（pop 20 / tools 23 / food 75.57 / won+challenge）。
 
+P1 多世界切片实测（2026-12-31，`exp/world-multi` 工作树，基于 `origin/main` `835a698`）：
+
+- `node build.mjs`：80 modules 同步，构建 HTML 710,512 字节。
+- `node tests/core.mjs`：**475/475 passed; booted 370 fresh sims**（177,063 ms，新增 T63.7 多世界归档/切换/重置/任务隔离/删除/旧槽回填）。
+- `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`，耗时约 4.8s / 49.2s / 117.7s。
+- `node tests/core.mjs --lesson30`：PASS。
+- `python3 tests/first30_browser.py`：PASS（同世界任务附加/解除、旧挑战槽只读迁移）。
+- `python3 tests/world_lifecycle.py`：PASS（默认 719 地图、新建种子/地形、刷新、重置保持种子）。
+- `python3 tests/world_manager.py`：PASS（新建归档旧世界并列出两个世界、切换恢复 A 的 777 木材且不串入 B 的挑战任务、刷新保持 A、重置复用同 id 不重复、删除未激活 B 只保留一个世界）。
+- `python3 tests/starter_layout.py`、`inspect_browser.py`（首次运行两标签页共用活动槽竞态失败，复跑 PASS）、`quick_panels.py`：PASS。
+- `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates（源码/HTML 体积为既有提示项）。
+- 全部 `tests/verify_*.mjs`（10 个）：通过。
+- `python3 tests/audit.py frosthold-threejs.html`：**254/254 passed; 0 failed（321.2s）**。
+
 ## 8. 剩余风险与待办
 
 1. 地图尺寸仍固定 `22×22`；`WORLD.width/height` 只是元数据护栏，真正支持其它尺寸需要把 `SIZE/HALF` 及固定坐标设施一起参数化（P2 待做）。
@@ -166,4 +203,5 @@ for f in tests/verify_*.mjs; do node "$f" || break; done
 4. 挑战目标/金色数值已按统一基线重标定：取消工具订单后工具自然补到岗位容量，`challenge_golden.json` 中 seeds 3/11/19 的结果已更新；后续若重新设计教学任务目标，需要再次评估 `won/challenge` 判定与 UI 文案。
 5. `src/46-scenario-engine.js` 的空 `scenarioRun={}` 与 `src/45-villager-ai.js` / `src/48-first-30.js` 的 `teachingReliefActive()/lessonProtected()` 只作为旧测试/投影兼容读取点保留，不参与模拟；后续可连同测试一起彻底删除。
 6. 本轮合并了 `origin/main` 的住宅柴垛本地实体缓存、无面包房不磨粉（面粉缓冲目标 12/2 批）与审计场景迁移；后续修改燃料/面粉/审计 UI 时需同时跑核心、`--longrun` 与 `tests/audit.py`，避免两侧再次漂移；本次又将 P1-1 自适应面粉目标与建筑缓存守恒修复（T62.11–T62.13）一并纳入基线。
-7. P0 存档生命周期测试已补齐并全量通过；按既定优先级，下一步依次为 P1 多世界管理与世界切换、P1 旧存档空间冲突诊断，P2 可变地图尺寸与清理 `scenarioRun`/`teachingReliefActive()`/`lessonProtected()` 兼容占位，P3 桥梁等更多空间类型。当前暂不重写模拟引擎。
+7. P0 存档生命周期测试与 P1 多世界管理切片已通过实验分支验证；当前世界切换采用“唯一活动槽 + 按键归档”实现，同一浏览器多个标签页同时打开不同世界时仍可能互相覆盖活动槽（后续如需并发多标签页支持，应改为每世界独立槽 + 当前指针并加 `storage` 事件同步）。下一步优先级为 P1 旧存档空间冲突诊断，P2 可变地图尺寸与清理 `scenarioRun`/`teachingReliefActive()`/`lessonProtected()` 兼容占位，P3 桥梁等更多空间类型。当前暂不重写模拟引擎。
+8. 多世界切片只提供列表/切换/新建/重置/删除；暂未提供重命名、导出/导入或世界间复制，也没有限制归档存储总量。旧挑战槽 `frosthold-first30-v1` 仍按原规则只读迁移到当前统一槽；如果用户已有多个统一槽世界，旧挑战档只能在一个空活动槽入口时迁入。

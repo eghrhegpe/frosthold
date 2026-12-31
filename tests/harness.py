@@ -263,7 +263,7 @@ window.__frost = {
   get lesson(){return lesson}, get challengeActive(){return first30}, get lessonPaused(){return lessonPaused},
   get lessonPlans(){return lessonPlans}, get saveSlot(){return saveSlot},
   attachChallengeTask, detachChallengeTask, lessonOrder, lessonPending, cleanChallengeQuery, lessonSpot,
-  placeBlockReason, spaceCompatReason, newWorld,
+  placeBlockReason, spaceCompatReason, newWorld, resetCurrentWorld, listWorlds, switchWorld, deleteWorld, worldArchiveKey, worldRegistryKey: WORLD_INDEX_KEY,
   get renderer(){return renderer}, get controls(){return controls},
   setMode, placeBuilding, canPlace, footprintCells, cellAt, findPath, inspect, renderPage,
   refreshHUD, save, load, makePreview, siteApproach, stockpileApproach, reservedWood,

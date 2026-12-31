@@ -110,8 +110,9 @@ rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRec
   get selected(){return selected},
   get popTimer(){return popTimer}, set popTimer(v){popTimer=v}, get year(){return year}, set year(v){year=v},
   get savedRaw(){return localStorage.getItem(saveSlot)}, set savedRaw(v){localStorage.setItem(saveSlot,v)},
+  storageRaw(k){return __store.has(k)?__store.get(k):null}, storageKeys(){return [...__store.keys()]},
   get world(){return WORLD}, get worldBoot(){return WORLD_BOOT},
-  createWorld, generateWorldTerrain, spaceCompatReason, placeBlockReason, buildingSpaceKind, SPACE_RULES, newWorld,
+  createWorld, generateWorldTerrain, spaceCompatReason, placeBlockReason, buildingSpaceKind, SPACE_RULES, newWorld, resetCurrentWorld, listWorlds, switchWorld, deleteWorld, worldArchiveKey,
   get locationSearch(){return typeof location!=='undefined'?location.search:''},
   get p2(){return p2}, removeLastVillager,
   get buildingDefs(){return buildingDefs},
@@ -189,10 +190,11 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
     addEventListener() {},
     body: makeStub(),
   };
-  const store = new Map();
+  const store = bootOpts.store || new Map();
   if(bootOpts.savedRaw!=null)store.set(bootOpts.slot||'frosthold-three-save',String(bootOpts.savedRaw));
   if(bootOpts.legacyChallengeRaw!=null)store.set('frosthold-first30-v1',String(bootOpts.legacyChallengeRaw));
   const sandbox = {
+    __store: store,
     console, Math: math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, parseFloat, parseInt, performance,
     setInterval: () => 0, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {},
     requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
@@ -6299,6 +6301,68 @@ simCount+=8;
   check('T63.6 旧挑战存档兼容：统一槽为空时从旧槽读取真实世界/任务并保存到统一槽；统一槽已有世界时 ?first30 只附加任务不切世界',
     migrated && loadedLegacy && wroteUnified && stayedUnified,
     { migrated, loadedLegacy, wroteUnified, stayedUnified, worldBoot: fromLegacy.worldBoot, gameTime: fromLegacy.gameTime });
+
+  // T63.7 多世界管理与切换：唯一活动槽 + 归档槽 + 注册表；新建归档旧世界、切换换存档、重置同 id、任务随世界隔离、删除只删非活动。
+  {
+    const store = new Map();
+    const a = boot(11, false, null, { search: '?seed=111', store }); simCount++;
+    a.fast(2); a.resources.wood = 777; a.save();
+    const aId = a.world.id;
+    const regA = JSON.parse(a.storageRaw('frosthold-worlds-v1') || '{}');
+    const initial = a.world.seed === 111 && regA.activeId === aId && regA.worlds.length === 1
+      && regA.worlds[0].seed === 111 && a.storageRaw(a.worldArchiveKey(aId)) === null;
+
+    const returned = a.newWorld(222), newQuery = a.locationSearch;
+    const archivedA = a.storageRaw(a.worldArchiveKey(aId));
+    const b = boot(12, false, null, { search: newQuery, store }); simCount++;
+    b.resources.wood = 55; b.attachChallengeTask(); b.save();
+    const bId = b.world.id;
+    const regB = JSON.parse(b.storageRaw('frosthold-worlds-v1') || '{}');
+    const created = returned === 222 && bId !== aId && b.world.seed === 222
+      && !!archivedA && regB.worlds.length === 2 && regB.activeId === bId
+      && regB.worlds.some(w => w.id === aId && w.challenge === false)
+      && regB.worlds.some(w => w.id === bId && w.challenge === true)
+      && !newQuery.includes('world=') && b.locationSearch === '?seed=222';
+
+    const switched = b.switchWorld(aId), switchQuery = b.locationSearch;
+    const archivedB = b.storageRaw(b.worldArchiveKey(bId));
+    const a2 = boot(13, false, null, { search: switchQuery, store }); simCount++;
+    const regAfter = JSON.parse(a2.storageRaw('frosthold-worlds-v1') || '{}');
+    const restored = switched && switchQuery === '?world=' + aId && !!archivedB
+      && a2.world.id === aId && a2.world.seed === 111 && a2.resources.wood === 777
+      && !a2.lesson && a2.gameTime > 0 && regAfter.activeId === aId && regAfter.worlds.length === 2
+      && a2.locationSearch === '' && a2.listWorlds().activeId === aId && a2.listWorlds().worlds.length === 2;
+
+    a2.save();
+    const a3 = boot(14, false, null, { search: '', store }); simCount++;
+    const reloadStays = a3.world.id === aId && a3.resources.wood === 777 && !a3.lesson;
+
+    a3.resources.wood = 123; a3.resetCurrentWorld();
+    const resetQuery = a3.locationSearch;
+    const resetBoot = boot(15, false, null, { search: resetQuery, store }); simCount++;
+    const regReset = JSON.parse(resetBoot.storageRaw('frosthold-worlds-v1') || '{}');
+    const resetOk = resetBoot.world.id === aId && resetBoot.world.seed === 111
+      && resetBoot.gameTime === 0 && resetBoot.resources.wood !== 123 && resetBoot.resources.wood !== 777
+      && regReset.worlds.length === 2 && regReset.worlds.filter(w => w.id === aId).length === 1
+      && resetBoot.storageRaw(resetBoot.worldArchiveKey(bId)) !== null;
+
+    const activeDeleteRefused = resetBoot.deleteWorld(aId) === false;
+    const deletedOther = resetBoot.deleteWorld(bId) === true
+      && resetBoot.storageRaw(resetBoot.worldArchiveKey(bId)) === null;
+    const regFinal = JSON.parse(resetBoot.storageRaw('frosthold-worlds-v1') || '{}');
+
+    const oldStore = new Map([['frosthold-three-save', JSON.stringify({ world: { id: 'world-legacy-single', seed: 719, width: 22, height: 22 }, gameTime: 1 })]]);
+    const oldBoot = boot(16, false, null, { store: oldStore }); simCount++;
+    const oldReg = JSON.parse(oldBoot.storageRaw('frosthold-worlds-v1') || '{}');
+    const oldBackfill = oldBoot.world.id === 'world-legacy-single' && oldReg.activeId === 'world-legacy-single'
+      && oldReg.worlds.length === 1 && oldReg.worlds[0].seed === 719;
+
+    check('T63.7 多世界管理：新建归档旧世界、切换恢复独立存档且任务不串世界、刷新保持当前世界、重置复用同 id 不重复、仅删除非活动世界、旧单槽回填注册表',
+      initial && created && restored && reloadStays && resetOk && activeDeleteRefused && deletedOther
+        && regFinal.worlds.length === 1 && regFinal.activeId === aId && oldBackfill,
+      { initial, created, restored, reloadStays, resetOk, activeDeleteRefused, deletedOther, oldBackfill,
+        aId, bId, worldsAfterReset: regReset.worlds.length, finalWorlds: regFinal.worlds.length });
+  }
 
   // T62.10 无启用面包房不磨面粉；启用面包房但即食目标已达成也不磨；目标不足时恢复自适应面粉目标。
 

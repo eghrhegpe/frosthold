@@ -231,9 +231,11 @@ function demolishSelected(){if(!selected||selected.type==='hall')return;const b=
  if(displacedHomes.length)reassignDisplacedHomes(displacedHomes); // 容量守卫通过后，把被拆民居居民改派到剩余空床
  syncDrops();
  closeInspect();refreshHUD();message('建筑已拆除，回收了部分材料。')}
-// 世界生命周期（P0）：重置=同种子重新开始；新建世界=新种子/新地形。二者都清空当前存档再由启动阶段生成世界。
-function worldBootQuery(seed){
+// 世界生命周期（P1）：所有世界共用唯一活动槽 saveSlot；其它世界按 id 归档到 frosthold-world-<id>，
+// 注册表记录列出与激活项。重置=同 id/同种子重开；新建世界=归档旧世界后生成新 id/种子/地形。
+function worldBootQuery(seed,worldId){
  const parts=[];if(first30)parts.push('first30=1');if(WILDLIFE_QUERY)parts.push('wildlife=1');
+ if(worldId)parts.push('world='+encodeURIComponent(worldId));
  parts.push('new=1','seed='+((seed>>>0)));
  return '?'+parts.join('&');
 }
@@ -241,17 +243,58 @@ function freshWorldSeed(){
  const mixed=(((Date.now()&0x7fffffff)^Math.imul(++worldInstanceSeq,2654435761))>>>0);
  return mixed||1;
 }
-function startFreshWorld(seed){
+function archiveActiveWorldEdge(){
+ const raw=readStorageRaw(saveSlot);if(!raw)return null;
+ const d=parseWorldSave(raw),id=parseWorldId(d?.world?.id)||WORLD.id;
+ if(!id)return null;
+ return writeStorageRaw(worldArchiveKey(id),raw)?id:null;
+}
+function startFreshWorld(seed,worldId){
+ save();
+ const keep=worldId===true?WORLD.id:(typeof worldId==='string'?parseWorldId(worldId):null);
  resettingSave=true;
- try{localStorage.removeItem(saveSlot)}catch(e){}
- location.search=worldBootQuery(seed);
+ if(!keep)archiveActiveWorldEdge();
+ removeStorageRaw(saveSlot);
+ location.search=worldBootQuery(seed,keep);
 }
 function newWorld(seed){
  const s=seed==null?freshWorldSeed():parseWorldSeed(seed);
  if(s===null){message('世界种子必须是 0~4294967295 的整数。');return false;}
  startFreshWorld(s);return s;
 }
-document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=rotatePreview;$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm('确定清除当前世界存档并按当前世界种子重开？'))startFreshWorld(WORLD.seed)};$('newWorld').onclick=()=>{if(confirm('生成新种子并开始一张全新地形？'))newWorld()};
+function resetCurrentWorld(){startFreshWorld(WORLD.seed,WORLD.id)}
+function listWorlds(){
+ const reg=readWorldRegistry(),active=reg.activeId||WORLD.id;
+ return {activeId:active,worlds:reg.worlds.slice().sort((a,b)=>{
+  if(a.id===active||b.id===active)return a.id===active?-1:1;
+  return (b.updatedAt||0)-(a.updatedAt||0);
+ })};
+}
+function switchWorld(id){
+ const target=parseWorldId(id);if(!target||target===WORLD.id)return false;
+ save();
+ const reg=readWorldRegistry();
+ if(!reg.worlds.some(w=>w.id===target))return false;
+ const targetRaw=readStorageRaw(worldArchiveKey(target));if(!targetRaw)return false;
+ const currentRaw=readStorageRaw(saveSlot);
+ if(currentRaw)writeStorageRaw(worldArchiveKey(WORLD.id),currentRaw);
+ if(!writeStorageRaw(saveSlot,targetRaw))return false;
+ removeStorageRaw(worldArchiveKey(target));
+ reg.activeId=target;writeWorldRegistry(reg);
+ resettingSave=true;
+ location.search='?world='+encodeURIComponent(target);
+ return true;
+}
+function deleteWorld(id){
+ const target=parseWorldId(id);if(!target||target===WORLD.id)return false;
+ const reg=readWorldRegistry();
+ if(target===reg.activeId)return false;
+ const idx=reg.worlds.findIndex(w=>w.id===target);if(idx<0)return false;
+ reg.worlds.splice(idx,1);
+ writeWorldRegistry(reg);removeStorageRaw(worldArchiveKey(target));
+ return true;
+}
+document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=rotatePreview;$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm('确定清除当前世界存档并按当前世界种子重开？'))resetCurrentWorld()};$('newWorld').onclick=()=>{if(confirm('生成新种子并开始一张全新地形？'))newWorld()};
 // exp/hotkeys-batch：桌面快捷键（实验原型）。数字/0 按 buildbar 顺序切模式，Space 暂停/继续，R 旋转，H 总览，F 定位所选。
 let lastSpeedForPause=1;
 document.querySelectorAll('#buildbar [data-build]').forEach((b,i)=>{if(i<=9)b.title=(b.title?b.title+' · ':'')+'快捷键 '+(i===9?'0':String(i+1));});

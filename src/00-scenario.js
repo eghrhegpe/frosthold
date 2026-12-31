@@ -32,12 +32,84 @@ let first30=false;
 // 页面启动顺序：00-scenario.js → 00-scene.js。所有入口共用同一个存档槽；
 // 若统一槽还没有存档，而玩家从旧挑战入口进入且旧挑战槽仍存在，则只读载入旧世界并在下次保存时写入统一槽。
 const WORLD_DEFAULT_SEED=719, WORLD_DEFAULT_WIDTH=22, WORLD_DEFAULT_HEIGHT=22;
+const WORLD_INDEX_KEY='frosthold-worlds-v1';
+const WORLD_ARCHIVE_PREFIX='frosthold-world-';
 function parseWorldSeed(raw){
  const n=Number(raw);
  return Number.isInteger(n)&&n>=0&&n<=0xffffffff?n>>>0:null;
 }
-function readBootSave(slot){
- try{const raw=localStorage.getItem(slot);const d=raw?JSON.parse(raw):null;return d&&typeof d==='object'?d:null}catch(e){return null}
+function parseWorldId(raw){
+ try{const s=decodeURIComponent(String(raw||''));return /^[A-Za-z0-9_-]{1,160}$/.test(s)?s:null}catch(e){return null}
+}
+function worldArchiveKey(id){return WORLD_ARCHIVE_PREFIX+id}
+function readStorageRaw(key){try{return localStorage.getItem(key)}catch(e){return null}}
+function writeStorageRaw(key,value){try{localStorage.setItem(key,value);return true}catch(e){return false}}
+function removeStorageRaw(key){try{localStorage.removeItem(key);return true}catch(e){return false}}
+function parseWorldSave(raw){try{const d=raw?JSON.parse(raw):null;return d&&typeof d==='object'?d:null}catch(e){return null}}
+function readBootSave(slot){return parseWorldSave(readStorageRaw(slot))}
+function emptyWorldRegistry(){return {version:1,activeId:null,worlds:[]}}
+function readWorldRegistry(){
+ const d=parseWorldSave(readStorageRaw(WORLD_INDEX_KEY));
+ if(!d||typeof d!=='object')return emptyWorldRegistry();
+ const seen=new Set(),worlds=[];
+ for(const raw of Array.isArray(d.worlds)?d.worlds:[]){
+  if(!raw||typeof raw!=='object')continue;
+  const id=parseWorldId(raw.id);if(!id||seen.has(id))continue;
+  const seed=parseWorldSeed(raw.seed);
+  seen.add(id);
+  worlds.push({
+   id,seed:seed===null?WORLD_DEFAULT_SEED:seed,
+   width:Number.isInteger(raw.width)?raw.width:WORLD_DEFAULT_WIDTH,
+   height:Number.isInteger(raw.height)?raw.height:WORLD_DEFAULT_HEIGHT,
+   name:typeof raw.name==='string'&&raw.name?raw.name:undefined,
+   createdAt:Number.isFinite(raw.createdAt)?raw.createdAt:0,
+   updatedAt:Number.isFinite(raw.updatedAt)?raw.updatedAt:0,
+   year:Number.isInteger(raw.year)?raw.year:1,
+   seasonIndex:Number.isInteger(raw.seasonIndex)?raw.seasonIndex:0,
+   population:Number.isInteger(raw.population)?raw.population:5,
+   challenge:!!raw.challenge,
+  });
+ }
+ return {version:1,activeId:parseWorldId(d.activeId),worlds};
+}
+function writeWorldRegistry(reg){
+ const out={version:1,activeId:parseWorldId(reg?.activeId),worlds:(reg?.worlds||[]).filter(w=>parseWorldId(w?.id)).map(w=>({
+  id:w.id,seed:w.seed>>>0,width:w.width|0,height:w.height|0,...(w.name?{name:w.name}:{}),
+  createdAt:w.createdAt||0,updatedAt:w.updatedAt||0,year:w.year||1,seasonIndex:w.seasonIndex||0,
+  population:Number.isInteger(w.population)?w.population:5,challenge:!!w.challenge,
+ }))};
+ return writeStorageRaw(WORLD_INDEX_KEY,JSON.stringify(out));
+}
+function upsertWorldEntry(reg,entry){
+ if(!reg||!entry||!parseWorldId(entry.id))return null;
+ const i=reg.worlds.findIndex(w=>w.id===entry.id), old=i>=0?reg.worlds[i]:null;
+ const merged={
+  ...entry,
+  ...(old?.name&&!entry.name?{name:old.name}:{}),
+  createdAt:old?.createdAt||entry.createdAt||Date.now(),
+  updatedAt:Math.max(old?.updatedAt||0,entry.updatedAt||0),
+ };
+ if(i>=0)reg.worlds[i]=merged;else reg.worlds.push(merged);
+ return merged;
+}
+function worldEntryFromSave(d,fallback={}){
+ const w=d&&d.world&&typeof d.world==='object'?d.world:{};
+ const id=parseWorldId(w.id)||parseWorldId(fallback.id);if(!id)return null;
+ const now=Date.now();
+ const seed=parseWorldSeed(w.seed), fallbackSeed=parseWorldSeed(fallback.seed);
+ return {
+  id,
+  seed:seed===null?(fallbackSeed===null?WORLD_DEFAULT_SEED:fallbackSeed):seed,
+  width:Number.isInteger(w.width)?w.width:(Number.isInteger(fallback.width)?fallback.width:WORLD_DEFAULT_WIDTH),
+  height:Number.isInteger(w.height)?w.height:(Number.isInteger(fallback.height)?fallback.height:WORLD_DEFAULT_HEIGHT),
+  name:fallback.name,
+  createdAt:Number.isFinite(fallback.createdAt)?fallback.createdAt:now,
+  updatedAt:Number.isFinite(d?.savedAt)?d.savedAt:(Number.isFinite(fallback.updatedAt)?fallback.updatedAt:now),
+  year:Number.isInteger(d?.year)?d.year:(Number.isInteger(fallback.year)?fallback.year:1),
+  seasonIndex:Number.isInteger(d?.seasonIndex)?d.seasonIndex:(Number.isInteger(fallback.seasonIndex)?fallback.seasonIndex:0),
+  population:Number.isInteger(d?.population)?d.population:(Number.isInteger(fallback.population)?fallback.population:5),
+  challenge:!!(d?.challenge||d?.lesson||fallback.challenge),
+ };
 }
 let worldInstanceSeq=0;
 let bootSaveSlot=saveSlot;
@@ -50,31 +122,76 @@ const WORLD_BOOT=(()=>{
  const fresh=/(?:^|[?&])new(?:=1)?(?:&|$)/.test(search);
  const m=search.match(/(?:^|[?&])seed=(\d+)(?:&|$)/);
  const querySeed=m?parseWorldSeed(m[1]):null;
+ const wm=search.match(/(?:^|[?&])world=([^&]+)(?:&|$)/);
+ const queryWorldId=wm?parseWorldId(wm[1]):null;
+ const reg=readWorldRegistry();
+ let switched=false,worldMissing=false;
+ // 普通 ?world=<id> 是世界切换入口：先保存当前活动槽到归档，再把目标世界放入唯一活动槽。
+ if(queryWorldId&&!fresh){
+  const activeRaw=readStorageRaw(saveSlot), activeDoc=parseWorldSave(activeRaw);
+  const activeId=parseWorldId(activeDoc?.world?.id)||reg.activeId;
+  if(queryWorldId!==activeId){
+   if(activeRaw&&activeId){
+    if(writeStorageRaw(worldArchiveKey(activeId),activeRaw)){const e=worldEntryFromSave(activeDoc,{id:activeId});if(e)upsertWorldEntry(reg,e)}
+   }
+   const targetRaw=readStorageRaw(worldArchiveKey(queryWorldId));
+   if(targetRaw&&writeStorageRaw(saveSlot,targetRaw)){
+    removeStorageRaw(worldArchiveKey(queryWorldId));
+    const td=parseWorldSave(targetRaw);const te=worldEntryFromSave(td,{id:queryWorldId});if(te)upsertWorldEntry(reg,te);
+    reg.activeId=queryWorldId;switched=true;
+   }else worldMissing=true;
+  }else if(activeId){reg.activeId=activeId}
+  writeWorldRegistry(reg);
+ }
+ // 新建/重置世界：?new=1 会丢弃活动槽里的旧状态；除了显式重置同一 world id 外，先把旧世界归档保留。
+ if(fresh){
+  const rawNow=readStorageRaw(saveSlot), docNow=parseWorldSave(rawNow);
+  const oldId=parseWorldId(docNow?.world?.id)||reg.activeId;
+  if(rawNow&&oldId&&oldId!==queryWorldId){
+   if(writeStorageRaw(worldArchiveKey(oldId),rawNow)){const e=worldEntryFromSave(docNow,{id:oldId});if(e)upsertWorldEntry(reg,e)}
+  }
+ }
  let saved=fresh?null:readBootSave(saveSlot);
  let fromLegacy=false;
- if(!saved&&!fresh&&(BOOT_CHALLENGE_QUERY||BOOT_LEGACY_QUERY)){
+ if(!saved&&!fresh&&!queryWorldId&&(BOOT_CHALLENGE_QUERY||BOOT_LEGACY_QUERY)){
   const legacy=readBootSave(LEGACY_CHALLENGE_SLOT);
   if(legacy){saved=legacy;fromLegacy=true;bootSaveSlot=LEGACY_CHALLENGE_SLOT;}
  }
  const savedWorld=saved&&saved.world&&typeof saved.world==='object'?saved.world:null;
  const savedSeed=savedWorld?parseWorldSeed(savedWorld.seed):null;
+ const resetEntry=fresh&&queryWorldId?reg.worlds.find(w=>w.id===queryWorldId):null;
  let seed=WORLD_DEFAULT_SEED;
  if(savedSeed!==null)seed=savedSeed;
- else if((fresh||!saved)&&querySeed!==null)seed=querySeed;
- const width=savedWorld&&Number.isInteger(savedWorld.width)?savedWorld.width:WORLD_DEFAULT_WIDTH;
- const height=savedWorld&&Number.isInteger(savedWorld.height)?savedWorld.height:WORLD_DEFAULT_HEIGHT;
- const savedId=savedWorld&&typeof savedWorld.id==='string'&&savedWorld.id?savedWorld.id:null;
- return {seed,width,height,id:savedId||makeWorldInstanceId(seed),fresh,hadSave:!!saved,fromLegacy};
+ else if(querySeed!==null&&(fresh||!saved))seed=querySeed;
+ else if(resetEntry&&parseWorldSeed(resetEntry.seed)!==null)seed=resetEntry.seed>>>0;
+ const width=savedWorld&&Number.isInteger(savedWorld.width)?savedWorld.width:(resetEntry?.width||WORLD_DEFAULT_WIDTH);
+ const height=savedWorld&&Number.isInteger(savedWorld.height)?savedWorld.height:(resetEntry?.height||WORLD_DEFAULT_HEIGHT);
+ let id=parseWorldId(savedWorld?.id);
+ if(!id&&fresh&&queryWorldId)id=queryWorldId;
+ if(!id&&!fresh&&!saved&&!fromLegacy&&reg.activeId){
+  const cand=reg.worlds.find(w=>w.id===reg.activeId);
+  if(cand&&(cand.seed>>>0)===(seed>>>0))id=cand.id;
+ }
+ if(!id)id=makeWorldInstanceId(seed);
+ const existing=reg.worlds.find(w=>w.id===id);
+ const entry=worldEntryFromSave(saved,{
+  id,seed,width,height,createdAt:existing?.createdAt||Date.now(),updatedAt:existing?.updatedAt||Date.now(),
+  year:existing?.year??1,seasonIndex:existing?.seasonIndex??0,population:existing?.population??5,
+  challenge:existing?.challenge??false,
+ });
+ if(entry){entry.seed=seed;entry.width=width;entry.height=height;upsertWorldEntry(reg,entry)}
+ reg.activeId=id;writeWorldRegistry(reg);
+ return {seed,width,height,id,fresh,hadSave:!!saved,fromLegacy,worldQuery:!!queryWorldId,switched,worldMissing};
 })();
 let freshBootConsumed=false;
-// 新世界启动参数只消费一次：进入游戏后把 ?new=1 从地址栏拿掉（保留 seed），
-// 这样玩家之后刷新页面是加载已有世界，而不是再次清档重建。
+// 启动参数只消费一次：进入游戏后把 ?new=1 与世界切换用的 ?world= 从地址栏拿掉，保留 seed/其它开关，
+// 这样玩家之后刷新页面是加载当前活动世界，而不是再次清档或重复切换。
 function consumeFreshBootQuery(){
- if(!WORLD_BOOT.fresh||freshBootConsumed)return;
+ if((!WORLD_BOOT.fresh&&!WORLD_BOOT.worldQuery)||freshBootConsumed)return;
  freshBootConsumed=true;
  if(typeof history==='undefined'||!history.replaceState||typeof location==='undefined')return;
  try{
-  const kept=String(location.search||'').replace(/^\?/,'').split('&').filter(p=>p&&p!=='new'&&p!=='new=1');
+  const kept=String(location.search||'').replace(/^\?/,'').split('&').filter(p=>p&&p!=='new'&&p!=='new=1'&&!p.startsWith('world='));
   const cleaned=kept.length?'?'+kept.join('&'):'';
   history.replaceState(null,'',(location.pathname||'')+cleaned+(location.hash||''));
  }catch(e){}
