@@ -99,8 +99,8 @@ function buildingDetails(b){
  }
  case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
-  const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),grain=n(resources.foodTypes.grain),bread=n(t.bread),fuel=n(resources.firewood||0);
-  const lack=flour<2?'缺少面粉':fuel<1?'缺少木柴':'';
+  const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),grain=n(resources.foodTypes.grain),bread=n(t.bread),fuel=n((resources.firewood||0)+(buildingInputTotal('firewood')||0));
+  const lack=!buildingInputReady(b,'flour',2)?'缺少面粉':!buildingInputReady(b,'firewood',1)?'缺少木柴':!bakeryFuelReady(b)?'木柴留作取暖':'';
   const done=eff+1e-7>=t.target;
   const state=lack||(done?'储备达标':'');
   return [state,`每 6 秒消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库。\n${buildingCacheSummary(b)} · 可用面粉 ${flour}（含建筑缓存） · 原粮 ${grain} + 面包 ${bread} · 待运 ${n(t.pending)} / 即食谷物目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
@@ -112,7 +112,8 @@ function buildingDetails(b){
  case 'mine':return [p2MineHasRock(b.x,b.z)?'':'附近无岩石','岩格清理后仍可采铁。全村铁矿石 '+n(resources.ore)+'。'];
  case 'blacksmith':{
   const cap=p2ToolCap(),pending=groundLots.reduce((a,l)=>a+(l.kind==='tool'?l.amount:0),0);
-  return [resources.tools+pending>=cap?'工具已满':resources.ore<P2_BLACKSMITH_ORE_COST?'缺铁矿石':woodPolicy.shortage(P2_BLACKSMITH_WOOD_COST),
+  const state=resources.tools+pending>=cap?'工具已满':!buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)?'缺铁矿石':!buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)?'缺木材':'';
+  return [state,
    `${buildingCacheSummary(b)} · 每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(resources.ore)} · 木材 ${n(resources.wood)}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)}。工具配齐可将采石工时从 24 秒降至 12 秒`];
  }
  case 'tailor':return [resources.leather<P2_TAILOR_LEATHER_COST?'缺皮革':'',`${buildingCacheSummary(b)} · 每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];

@@ -265,7 +265,7 @@ window.__frost = {
   setMode, placeBuilding, canPlace, footprintCells, cellAt, findPath, inspect, renderPage,
   refreshHUD, save, load, makePreview, siteApproach, stockpileApproach, reservedWood,
   moveAlongPath, stepVillagers, stepWorld, nearestJob, sendVillager,
-  foodCap, popCap, spawnVillager, getHomeSpots, assignIdle, releaseVillager, clearRaid,
+  foodCap, popCap, spawnVillager, getHomeSpots, assignIdle, releaseVillager, clearRaid, productionTargets,
   fast(seconds, dt){dt=dt||0.05;const n=Math.round(seconds/dt);for(let i=0;i<n;i++)stepWorld(dt);return gameTime},
   step(dt){stepWorld(dt||0.05)},
   snapshot(){return {
