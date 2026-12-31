@@ -138,7 +138,6 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #inspect{padding:10px}
 #inspectText{margin:0}
 #inspect header button{flex:none}
-#inspectProduction button{flex:0 0 auto}
 .rowActions{flex-wrap:wrap}
 .rowActions [data-action^="forest:"]{flex-basis:100%}
 #inspect header{color:var(--gold)}
@@ -150,7 +149,7 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #inspect button:disabled{cursor:default}
 #inspect #closeInspect{margin-left:auto;font-size:21px;line-height:1;background:transparent;border:0;min-width:44px}
 .building #residentText,#inspect:not(.building) #inspectMeta{display:none}
-#inspectMeta{color:#afc1c3;font-size:11px;margin:6px 0 10px}
+#inspectMeta{color:#afc1c3;font-size:11px;margin:0;flex:1 1 auto;min-width:0}
 #inspectProgress{background:#09191e;border-radius:5px;margin-bottom:8px}
 #inspectFill{display:block;background:var(--gold);height:4px;border-radius:5px}
 #inspectProgressText{color:var(--muted);font-size:11px;line-height:1.4;margin:-4px 0 6px}
@@ -158,28 +157,28 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #forestControls{gap:4px;margin-top:8px;flex-wrap:wrap}
 #cropControls{gap:4px;margin-top:8px;flex-wrap:wrap}
 #inspect:not(.building) #forestControls,#inspect:not(.building) #cropControls{display:none!important}
-#cropHelp{flex-basis:100%;color:var(--muted)}
 #cropControls button{flex:1;padding-inline:3px}
-#forestHelp{flex-basis:100%;color:var(--muted)}
 #inspect button.active,#inspect button[aria-checked="true"]{color:#251e11;background:#e5c477;border-color:#ffdea0}
 #inspect .inspect-section{padding:9px 10px;margin-top:8px;border:1px solid #ffffff1c;border-radius:10px;background:#0d232566}
 #inspect .inspect-status{background:#0a1c2366}
 #inspect .inspect-section-title{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
 #inspect .inspect-subhead{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin:0 0 4px}
 #inspect .inspect-subsection{margin-top:6px}
-#inspect #siteData,#inspect #openStaff{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;text-align:left;background:#203b3a;border-color:#3e5c58}
-#inspect #siteData span,#inspect #openStaff span,#inspect #siteToggle span{font-size:17px;flex:none}
-#inspect #siteData small,#inspect #openStaff small,#inspect #siteToggle small{font:700 13px system-ui;color:#f4e5bf;margin-left:auto}
-#inspect #siteData em,#inspect #openStaff em,#inspect #siteToggle em{font:600 11px system-ui;color:var(--muted);font-style:normal}
+#inspect .inspect-status-section{margin-top:2px}
+#inspect .inspect-meta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:36px}
+#inspect #siteData{display:inline-flex;align-items:center;gap:5px;flex:0 1 auto;width:auto;max-width:100%;min-height:34px;padding:3px 7px;margin:0;text-align:left;background:#203b3a;border-color:#3e5c58;border-radius:7px}
+#inspect #siteData span,#inspect #siteToggle span{font-size:15px;flex:none}
+#inspect #siteData small,#inspect #siteToggle small{font:700 13px system-ui;color:#f4e5bf;margin-left:0}
+#inspect #siteData em,#inspect #siteToggle em{font:600 11px system-ui;color:var(--muted);font-style:normal}
 #inspect #siteData::after{content:"⌄";color:var(--muted);font-size:14px;line-height:1}
 #inspect #siteData[aria-expanded="true"]::after{transform:rotate(180deg)}
-#inspect #inspectDetail,#inspect #inspectStaff{padding:10px;margin-top:6px;border:1px solid #3a5354;border-radius:9px;background:#07151c99;line-height:1.6}
+#inspect #inspectDetail{padding:10px;margin-top:6px;border:1px solid #3a5354;border-radius:9px;background:#07151c99;line-height:1.6}
 #inspect #inspectDetail strong{color:var(--ink);font-size:14px}
-#inspect #siteStaffScope{display:block;margin-top:5px;color:var(--muted);font-size:12px}
-#inspect #inspectStaff .stepper{display:flex;align-items:center;gap:8px;margin-top:7px}
-#inspect #inspectStaff .stepper button{flex:1;min-width:44px}
-#inspect #inspectStaff output{min-width:34px;text-align:center;font-weight:700;font-size:17px;color:var(--ink)}
 #inspect .inspect-setting-row{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px}
+#inspect #staffSetting .stepper{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+#inspect #staffSetting .stepper button{flex:1;min-width:44px;padding:4px 8px}
+#inspect #staffSetting output{min-width:54px;text-align:center;font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap}
+#inspect #staffSetting #siteAuto{flex:0 0 auto;min-width:52px}
 #inspect .inspect-setting-label{font-size:12px;color:var(--muted);flex:none;min-width:52px}
 #inspect #sitePriority{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:1;padding:3px;border:1px solid #385451;border-radius:9px;background:#0c2024}
 #inspect #sitePriority button{border-color:transparent;background:transparent;color:#b8ccc6;min-height:38px;padding:4px 6px;font-size:12px}
@@ -198,17 +197,12 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #inspect .inspect-radio-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #inspect .inspect-radio-row button{padding:6px 8px;font-size:12px}
 #inspect #forestSpecies.disabled{opacity:.72}
-#inspect #forestSpecies.disabled .inspect-subhead::after{content:" · 种植关闭时不可选";font-weight:400;color:var(--muted)}
-#inspect #forestStatus{display:grid;gap:2px;margin-top:5px;color:var(--muted);font-size:12px;line-height:1.55}
-#inspect #forestCounts{color:#a9bdb9}
 #inspect #inspectMorePanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;padding:8px;border:1px solid #3a5354;border-radius:10px;background:#07151c99}
 #inspect #inspectMorePanel button{min-width:0}
 #inspect .inspect-commands{display:grid;gap:6px}
 #inspect .inspect-commands .inspect-section-title{margin-bottom:0}
 #inspect #rotateInspect{background:transparent;color:#d2e1e0}
 #inspect #openRemoval{color:#f2a594;background:#a744321a;border-color:#e58c783b;width:100%;margin-top:6px}
-#inspectProduction{margin-top:10px;font-size:12px;color:#bfd4cd}
-#inspectCrew{margin-right:auto}
 #inspect #demolish{color:#f2a594;background:#a744321a;border-color:#e58c783b}
 #demolish,#removeLabel,#inspectNotice{color:var(--bad)}
 #removeBuilding{background:#8c3429;border-color:#ec927d}
@@ -321,7 +315,6 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 .siteIcons small{font:600 13px system-ui;color:#f4e5bf}
 .siteIcons em{font:600 11px system-ui;color:#a9bdb9;font-style:normal;line-height:1.2}
 .siteIcons button:disabled em{color:#829490}
-#forestHelp{margin:0;font-size:12px;line-height:1.6;color:#b8ccc6}
 #inspect #inspectDetail p{font-size:13px;margin:6px 0 10px}
 #inspect #siteTarget{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 #inspect #siteCrop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:8px}
@@ -336,7 +329,7 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 .quickIcons .remembered{box-shadow:inset 0 -3px var(--gold)}
 [data-quick-page="build"] .quickIcons [data-quick="rotate"]{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px;padding:3px}
 
-#inspect.building #inspectProduction,#inspect.building #inspectManage,#inspect:not(.building) .inspect-status,#inspect:not(.building) .inspect-settings,#inspect:not(.building) .inspect-commands,#inspect:not(.building) #forestControls,#inspect:not(.building) #cropControls,#inspect:not(.building) #inspectMorePanel{display:none!important}
+#inspect.building #inspectManage,#inspect:not(.building) .inspect-status-section,#inspect:not(.building) .inspect-settings,#inspect:not(.building) .inspect-commands,#inspect:not(.building) #forestControls,#inspect:not(.building) #cropControls,#inspect:not(.building) #inspectMorePanel{display:none!important}
 
 #pageTopic[hidden], #pageHelp:not(:popover-open) { display:none; }
 #pageTopic { margin-left:auto; color:var(--gold); font-size:18px; background:transparent; border:none; box-shadow:none; }

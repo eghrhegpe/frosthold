@@ -69,7 +69,7 @@ function hideInspectMore(){
 }
 function closeInspect(){
  hideInspectMore();
- siteView='';siteStaffOpen=false;
+ siteView='';
  $('inspect').classList.remove('building');
  cancelDemolition();selected=null;$('inspect').style.display='none';
 }
@@ -86,7 +86,7 @@ $('demolish').onclick=()=>demolishSelected();
 function inspect(b){
  $('inspect').classList.add('building');
  hideInspectMore();
- siteView='';siteStaffOpen=false;
+ siteView='';
  if(typeof pagePanel!=='undefined'&&pagePanel.classList.contains('open'))closePage();
  cancelDemolition();
  $('inspectManage').hidden=!p2.isProductive(b.type);
@@ -105,8 +105,6 @@ function manageProduction(b,action){
  if(selected===b)refreshInspect(b);
  save();
 }
-$('inspectToggle').onclick=()=>manageProduction(selected,'toggle');
-$('inspectPriority').onclick=()=>manageProduction(selected,'priority');
 const forestControls={cut:'forestCut',plant:'forestPlant'};
 const forestSpeciesControls={oak:'forestOak',pine:'forestPine'};
 function setSwitchState(button,checked){
@@ -130,15 +128,11 @@ function refreshForestInspect(b){
   const state=button.querySelector('small');
   if(state)state.textContent=options[key]?'已开启':'已关闭';
  }
- // 候选数按「两个开关都打开」的潜力显示，开关本身表达当前是否启用。
- const label=(treeSpecies[activeSpecies]||treeSpecies.oak).label;
- const help=!options.cut&&!options.plant?'采伐和种植均已关闭':!options.plant?`采伐${options.cut?'已开启':'已关闭'} · 补种已关闭`:!options.cut?`采伐已关闭 · 种植已开启 · 补种 ${label}`:`采伐已开启 · 种植已开启 · 补种 ${label}`;
- $('forestHelp').textContent=help;
- const counts=$('forestCounts');
- if(counts){
-  const all=forestryCandidates(b,{cut:true,plant:true}),cutOnly=forestryCandidates(b,{cut:true,plant:false});
-  counts.textContent=`可采伐 ${cutOnly.cut.length} 棵 · 附近可种植位置 ${all.plant.length} 处`;
- }
+ // 候选数放在分区标题的 tooltip 里，不再常驻两行小字；开关本身已显示开/关与禁用。
+ const all=forestryCandidates(b,{cut:true,plant:true}),cutOnly=forestryCandidates(b,{cut:true,plant:false});
+ const head=$('forestSubhead');
+ if(head)head.title=`可采伐 ${cutOnly.cut.length} 棵 · 可种植 ${all.plant.length} 处 · 采伐与种植可分别开关`;
+ if(speciesGroup)speciesGroup.title=options.plant?'选择补种树种':'种植已关闭，树种不可选';
 }
 function setForestOption(b,key,enabled){
  if(b?.type!=='lumber'||b.removed||(key!=='cut'&&key!=='plant'))return;
@@ -165,7 +159,6 @@ const cropControls={barley:'cropBarley',beans:'cropBeans'};
 function refreshCropInspect(b){
  const active=fieldCropId(b);
  for(const [cropId,id] of Object.entries(cropControls))setRadioState($(id),active===cropId);
- $('cropHelp').textContent='全片统一品种；已播种的作物保持原品种，新播种按当前选择。';
 }
 function setFieldCrop(b,cropId){
  if(!isField(b)||!cropDefinitions[cropId]||b.removed)return;

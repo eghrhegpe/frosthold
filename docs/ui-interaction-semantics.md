@@ -32,7 +32,8 @@
 
 ## 本轮已落地的契约点
 
-- `#openStaff` → `#inspectStaff` 内联步进器（`data-scope="local-building"`），仅管理本楼岗位上限；全局上限在「居民」页。
+- 岗位不再单独占一行“在岗”或展开面板：`#staffSetting` 直接显示步进器（`data-scope="local-building"`），`#siteLimit` 同一控件内显示“在岗 / 上限”；全局上限只在「居民」页调整，说明放在 `title`/`aria-label`。
 - `#forestCut` / `#forestPlant`：`role="switch"`；`#forestOak` / `#forestPine`：`role="radiogroup"` 内 `role="radio"`。关闭种植时树种真实 `disabled`，保留已选值但不可执行；只有一个补种树种入口。
-- `#inspect` 分区：`object-status`（只读状态 + 详情 disclosure）→ `object-settings`（在岗、优先级分段、生产开关、林业/作物设置）→ `object-commands`（命令/次级操作）；`#siteData` 与 `#inspectMore` 控制内联详情/更多操作。
+- `#inspect` 分区：`object-status`（`#inspectMeta` 同行放紧凑 `#siteData` 详情 chip，打开后才展开 `#inspectDetail`）→ `object-settings`（岗位步进、优先级分段、生产开关、林业/作物设置）→ `object-commands`（命令/次级操作）；`#inspectMore` 控制内联更多操作。库存摘要不单独占一整行。
+- 不常驻解释性小字：岗位范围、优先级含义、林业候选数与禁用原因、作物规则都通过 `title` / `aria-label` / `aria-disabled` 提供；关闭种植后只在控件自身呈现禁用与 tooltip，不再额外堆两行提示。
 - `#quickInfo` 为 `#pagePanel` 内的 `role="region"` 内联详情（聚落/居民/规划共用）；点击同一切换收起，不产生居中层；经济 `#economyDetail` 保持原内联模式。

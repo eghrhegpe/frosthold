@@ -199,13 +199,11 @@ with sync_playwright() as pw:
         p.click('#siteData')
         assert p.inner_text('#targetValue')==threshold
         p.click('#targetReset')
-        p.click('#openStaff')
-        limit=int(p.inner_text('#siteLimit'))
+        limit=int(p.inner_text('#siteLimit').split('/')[-1])
         p.click('#siteMinus')
-        assert int(p.inner_text('#siteLimit'))==limit-1
+        assert int(p.inner_text('#siteLimit').split('/')[-1])==limit-1
         p.click('#sitePlus')
-        assert int(p.inner_text('#siteLimit'))==limit
-        p.click('#openStaff')
+        assert int(p.inner_text('#siteLimit').split('/')[-1])==limit
         p.set_viewport_size({"width":360,"height":740})
         p.evaluate("() => window.__frost.inspect(window.__frost.buildings.find(b=>b.type==='plot'))")
         assert p.eval_on_selector('#inspect','e=>e.scrollWidth<=e.clientWidth')
