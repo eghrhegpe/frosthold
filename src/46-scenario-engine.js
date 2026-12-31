@@ -33,27 +33,18 @@ function fieldHarvestForecast(){
  return {eta,ready,growing,yield:ready+growing,late,beds,items};
 }
 function foodArrivalSchedule(){
+ // 新三层语义：原粮收获入库后即可直接食用；水磨/手磨把原粮变成不可直接吃的面粉，
+ // 面包房才有 2→3 的净增口粮。为避免二次预测/把面粉当口粮，这里只预测“成熟→收割搬运入库”的
+ // 可食原粮到账；加工链带来的增量按保守忽略（面包依赖面粉/木柴/劳力，不作为默认救命粮）。
  const arrivals=[];
  const activeMills=buildings.filter(b=>b.type==='mill'&&b.progress===1&&b.active!==false);
  const water=activeMills.length>0;
  const batch=water?GRAIN_PROCESS.waterBatch:GRAIN_PROCESS.handBatch;
  const cycle=water?GRAIN_PROCESS.waterCycle:GRAIN_PROCESS.handCycle;
- let millFree=0;
- const convert=(rawAt,amount,source)=>{
-  if(!(amount>1e-7))return;
-  const batches=Math.max(1,Math.ceil(amount/batch-1e-9));
-  const start=Math.max(rawAt,millFree);
-  millFree=start+batches*cycle;
-  arrivals.push({t:millFree+FOOD_FORECAST.millOutputHaul,amount,source});
- };
- // 已收获的原粮（库存 + 磨坊机内）也要经过加工与成品搬运才能入口，不能按成熟/入库即口粮算。
- convert(0,Math.max(0,resources.rawGrain||0),'storedRaw');
- let inMill=0;for(const b of buildings)if(b.type==='mill'&&b.millGrain>0)inMill+=b.millGrain;
- convert(water?GRAIN_PROCESS.waterCycle:0,inMill,'millQueue');
  const field=fieldHarvestForecast();
  for(const it of field.items.slice().sort((a,b)=>a.eta-b.eta)){
-  if(it.goods==='food')arrivals.push({t:it.eta+FOOD_FORECAST.harvestHaul,amount:it.raw,source:it.source});
-  else convert(it.eta+FOOD_FORECAST.harvestHaul,it.raw,it.source);
+  // 新三层语义：原粮/豆类收获搬运入库后都可直接食用，不再经过“必须磨成粉才能吃”的二次转换。
+  arrivals.push({t:it.eta+FOOD_FORECAST.harvestHaul,amount:it.raw,source:it.source});
  }
  return {arrivals:arrivals.sort((a,b)=>a.t-b.t),field,water,batch,cycle};
 }

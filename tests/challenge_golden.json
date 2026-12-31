@@ -1,7 +1,58 @@
 {
  "seeds": {
-  "11": {"seed":11,"variant":"base","pop":20,"tools":6,"toolTime":1172,"best":114,"dry":0,"cold":0,"lost":0,"food":146.9,"low":31.22,"grain":0,"wood":480,"missed":[],"won":true,"challenge":true},
-  "3": {"seed":3,"variant":"base","pop":20,"tools":6,"toolTime":1169,"best":114,"dry":0,"cold":0,"lost":4,"food":122.9,"low":20.35,"grain":0,"wood":480,"missed":[],"won":true,"challenge":true},
-  "19": {"seed":19,"variant":"base","pop":20,"tools":6,"toolTime":1164,"best":110,"dry":0,"cold":0,"lost":4,"food":122.9,"low":17.62,"grain":0,"wood":472,"missed":[],"won":true,"challenge":true}
+  "3": {
+   "seed": 3,
+   "variant": "base",
+   "pop": 20,
+   "tools": 6,
+   "toolTime": 1160,
+   "best": 0,
+   "dry": 0,
+   "cold": 0,
+   "lost": 3,
+   "food": 116.9,
+   "low": 16.27,
+   "grain": 104.7,
+   "wood": 508,
+   "missed": [],
+   "won": true,
+   "challenge": true
+  },
+  "11": {
+   "seed": 11,
+   "variant": "base",
+   "pop": 20,
+   "tools": 6,
+   "toolTime": 1160,
+   "best": 0,
+   "dry": 0,
+   "cold": 0,
+   "lost": 2,
+   "food": 128.9,
+   "low": 22.07,
+   "grain": 112.34,
+   "wood": 508,
+   "missed": [],
+   "won": true,
+   "challenge": true
+  },
+  "19": {
+   "seed": 19,
+   "variant": "base",
+   "pop": 20,
+   "tools": 6,
+   "toolTime": 1157,
+   "best": 0,
+   "dry": 0,
+   "cold": 0,
+   "lost": 3,
+   "food": 116.9,
+   "low": 26.59,
+   "grain": 96.96,
+   "wood": 492,
+   "missed": [],
+   "won": true,
+   "challenge": true
+  }
  }
 }

@@ -49,10 +49,10 @@ function lessonSummary(){
 }
 function lessonVerdict(s){
  if(s.lastCold>0)return '最后一冬断了柴。冬前按每人 1.08 柴再留 4 柴，提前给劈柴场留木。';
- if(s.lastDry>0&&s.grain>=24)return '第五年断过粮，年末仍有原粮压仓。先调人磨粮、搬运成品，再考虑扩田。';
- if(s.lastDry>0)return '最后一年粮食断供。少接一批人，提前磨完旧粮，把成品运回仓库再接人。';
+ if(s.lastDry>0&&s.grain>=24)return '第五年断过粮，年末仍有原粮库存。原粮可直接食用，先查搬运为何没把口粮送进堆场或粮仓，再考虑扩田。';
+ if(s.lastDry>0)return '最后一年粮食断供。少接一批人，提前把原粮和面包运回仓库，再接人。';
  if(s.minPop<14)return '第五年人口曾低于 14 人。第四年夏末前备够床位和安家粮。';
- if(s.grain>=s.pop*6&&s.food<s.pop*1.62)return '压仓原粮多，口粮却撑不满一个秋天。缩短磨粮和送货的路程，优先送成品。';
+ if(s.grain>=s.pop*6&&s.food<s.pop*1.62)return '原粮很多，即食口粮却撑不满一个秋天。原粮可直接食用，先查搬运是否及时，以及是否被水磨占用。';
  if(s.pop<20)return '聚落立足了。想接满 20 人，每次夏末都要留出 3 张床和付完 30 粮后的一秋口粮。';
  return '五个夏末全接满了。下一冬前，留意新增人口的柴耗和运磨距离。';
 }
@@ -152,6 +152,6 @@ function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  if(f.supply+f.inside>0)return ['水磨正在接粮','看成品送回的速度。磨工需要有人送原粮、接成品。','ok'];
  if(f.store>=2)return ['原粮已到仓','议事厅可手磨。等原粮持续积压，再考虑水磨。','ok'];
  if(c.ripe)return ['麦熟了','先收，再搬到仓里。原粮还要经过磨制。','ok'];
- if(c.growing)return ['麦子正在长','最早成熟后还要收割、搬运和磨粮。','ok'];
+ if(c.growing)return ['麦子正在长','最早成熟后还要收割和搬运。','ok'];
  return ['先看口粮够吃多久','春播、秋收。第一次收成之前，靠存粮和林边采集。','ok'];
 }
