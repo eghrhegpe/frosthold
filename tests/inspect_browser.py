@@ -66,40 +66,41 @@ if __name__ == '__main__':
             page.wait_for_function('!!window.inspectAll')
             page.evaluate('checkDetails()')
             page.mouse.click(*page.evaluate('lumberPoint()'))
-            page.click('#sitePriority')
-            assert '中' in page.inner_text('#sitePriority')
+            page.click('#sitePriority [data-priority="2"]')
+            assert page.get_attribute('#sitePriority [data-priority="2"]', 'aria-checked') == 'true'
+            assert page.evaluate('window.__frost.selected.priority') == 2
             page.click('#siteToggle')
-            assert '恢复' in page.get_attribute('#siteToggle', 'aria-label')
+            assert page.get_attribute('#siteToggle', 'aria-checked') == 'false'
             page.click('#siteToggle')
-            fp = page.get_attribute('#forestPlant', 'aria-pressed')
+            assert page.get_attribute('#siteToggle', 'aria-checked') == 'true'
+            fp = page.get_attribute('#forestPlant', 'aria-checked')
             page.click('#forestPlant')
-            assert page.get_attribute('#forestPlant', 'aria-pressed') != fp
-            fc = page.get_attribute('#forestCut', 'aria-pressed')
+            assert page.get_attribute('#forestPlant', 'aria-checked') != fp
+            if page.get_attribute('#forestPlant', 'aria-checked') != 'true':
+                page.click('#forestPlant')
+            assert page.get_attribute('#forestPlant', 'aria-checked') == 'true'
+            fc = page.get_attribute('#forestCut', 'aria-checked')
             page.click('#forestCut')
-            assert page.get_attribute('#forestCut', 'aria-pressed') != fc
+            assert page.get_attribute('#forestCut', 'aria-checked') != fc
+            if page.get_attribute('#forestCut', 'aria-checked') != 'true':
+                page.click('#forestCut')
             page.click('#forestPine')
-            assert page.get_attribute('#forestPine', 'aria-pressed') == 'true'
-            assert page.get_attribute('#forestOak', 'aria-pressed') == 'false'
+            assert page.get_attribute('#forestPine', 'aria-checked') == 'true'
+            assert page.get_attribute('#forestOak', 'aria-checked') == 'false'
             page.click('#forestOak')
-            assert page.get_attribute('#forestOak', 'aria-pressed') == 'true'
-            page.click('#forestPlant')
-            page.click('#forestCut')
+            assert page.get_attribute('#forestOak', 'aria-checked') == 'true'
+            assert page.locator('#sitePlantPine,#sitePlantOak,#sitePlant').count() == 0
             page.click('#siteData')
-            page.click('#sitePlantPine')
-            assert page.get_attribute('#sitePlantPine', 'aria-pressed') == 'true'
-            assert page.get_attribute('#sitePlantOak', 'aria-pressed') == 'false'
-            page.click('#sitePlantOak')
-            assert page.get_attribute('#sitePlantOak', 'aria-pressed') == 'true'
-            page.keyboard.press('Escape')
+            assert page.get_attribute('#siteData', 'aria-expanded') == 'true'
+            assert page.locator('#inspectDetail').is_visible()
             page.click('#closeInspect')
             page.mouse.click(*page.evaluate('plotPoint()'))
             page.click('#siteData')
             page.click('#siteCropBeans')
-            assert page.get_attribute('#siteCropBeans', 'aria-pressed') == 'true'
-            assert page.get_attribute('#siteCropBarley', 'aria-pressed') == 'false'
+            assert page.get_attribute('#siteCropBeans', 'aria-checked') == 'true'
+            assert page.get_attribute('#siteCropBarley', 'aria-checked') == 'false'
             page.click('#siteCropBarley')
-            assert page.get_attribute('#siteCropBarley', 'aria-pressed') == 'true'
-            page.keyboard.press('Escape')
+            assert page.get_attribute('#siteCropBarley', 'aria-checked') == 'true'
             for width, height in [(1360,800),(360,740),(320,568)]:
                 page.set_viewport_size(dict(width=width,height=height))
                 print(width, page.evaluate('inspectAll()'))

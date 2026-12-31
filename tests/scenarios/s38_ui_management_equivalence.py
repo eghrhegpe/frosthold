@@ -114,7 +114,7 @@ def main(pw, url):
     # 2) 检查面板：优先级、暂停、恢复
     page.evaluate("""(id) => { const F = window.__frost; F.inspect(F.buildings.find(b => b.id === id)); }""", gather["id"])
     page.wait_for_timeout(120)
-    page.click("#sitePriority"); page.wait_for_timeout(120)
+    page.click("#sitePriority [data-priority=\"2\"]"); page.wait_for_timeout(120)
     p_after = page.evaluate("(id) => window.__frost.buildings.find(b => b.id === id).priority", gather["id"])
     page.click("#siteToggle"); page.wait_for_timeout(120)
     a1 = page.evaluate("(id) => window.__frost.buildings.find(b => b.id === id).active", gather["id"])

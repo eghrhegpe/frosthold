@@ -1,4 +1,5 @@
-let siteView='data';
+let siteView='';
+let siteStaffOpen=false;
 function siteFacts(b){
  const n=Math.floor,t=b.type;
  if(b.progress<1)return ['🔨',n(b.progress*100)+'%','施工进度',siteStatus(b)+' · 在途木材 '+(b.materialsInTransit||0)+' · 施工人员 '+b.workers.length];
@@ -20,7 +21,10 @@ function siteFacts(b){
  const key=siteStockKey(t),stock=n(resources[key]||0);
  if(!key)return ['📖','查看',buildingDefs[t].label,buildingInfo(b).detail];
  let info='';
- if(t==='lumber')info=forestCandidateText(forestryCandidates(b,{cut:true,plant:true}))+' · 补种 '+((treeSpecies[b.plantSpecies||'oak']||treeSpecies.oak).label);
+ if(t==='lumber'){
+  const opts=forestOptions(b),species=(treeSpecies[b.plantSpecies||'oak']||treeSpecies.oak).label;
+  info=forestCandidateText(forestryCandidates(b,{cut:true,plant:true}))+' · 补种 '+(opts.plant?species:'已关闭（保存选择：'+species+'）');
+ }
  if(t==='hunter'||t==='gather')info='范围内成树 '+forestTrees(b).length+(t==='hunter'?' · 皮革库存 '+n(resources.leather):'');
  if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · '+buildingCacheSummary(b)+' · 全村铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();
@@ -42,74 +46,87 @@ function siteIcon(id,icon,value,label,visibleLabel){
  if(em&&visibleLabel&&em.textContent!==visibleLabel)em.textContent=visibleLabel;
 }
 const siteCropControls={barley:'siteCropBarley',beans:'siteCropBeans'};
-const sitePlantControls={oak:'sitePlantOak',pine:'sitePlantPine'};
-function refreshSitePlant(b){const active=b.plantSpecies||'oak';for(const [species,id] of Object.entries(sitePlantControls)){const button=$(id);button.classList.toggle('active',active===species);button.setAttribute('aria-pressed',String(active===species))}}
+function setRadioState(button,checked){
+ if(!button)return;
+ button.classList.toggle('active',!!checked);
+ button.setAttribute('aria-checked',String(!!checked));
+}
 function refreshSiteCrop(b){
  const active=fieldCropId(b);
- for(const [cropId,id] of Object.entries(siteCropControls)){
-  const button=$(id);
-  button.classList.toggle('active',active===cropId);
-  button.setAttribute('aria-pressed',String(active===cropId));
- }
+ for(const [cropId,id] of Object.entries(siteCropControls))setRadioState($(id),active===cropId);
 }
-function refreshSiteStaff(opening=false){
+function refreshSiteStaff(){
  const b=selected?.region?.[0]??selected;
  if(!b)return;
  const done=b.progress>=1,staff=done&&p2.isProductive(b.type),paused=b.active===false;
+ if(!staff)siteStaffOpen=false;
  const [icon,value,title,detail]=siteFacts(b);
  const dataLabel=title.includes('库存')?'库存':title.includes('进度')?'进度':title.includes('床位')?'床位':title.includes('警戒')?'警戒':(title.includes('大麦')||title.includes('豆类')||title.includes('混种'))?'农田':'说明';
  siteIcon('siteData',icon,value,title,dataLabel);
  $('siteData').classList.toggle('stopped',done&&stockReached(b));
+ const detailOpen=siteView==='data'||siteView==='remove';
+ $('siteData').setAttribute('aria-expanded',String(siteView==='data'));
  $('openStaff').hidden=!staff;
- $('sitePriority').hidden=done&&!staff&&b.type!=='hall';
- const rank=['','低','中','高'][b.priority||1];
- siteIcon('sitePriority','⇈',rank,(done?'招工':'施工')+'优先级 · '+rank,'优先级');
+ $('prioritySetting').hidden=done&&!staff&&b.type!=='hall';
+ const rank=b.priority||1;
+ for(const button of document.querySelectorAll('#sitePriority [role="radio"]'))setRadioState(button,Number(button.dataset.priority)===rank);
  const task=done?({house:'床位',granary:'收储',watch:'警戒',hall:'手磨'}[b.type]||'生产'):'施工';
- siteIcon('siteToggle',paused?'▶':'Ⅱ',paused?'已暂停':task,(paused?'恢复':'暂停')+task,paused?'点击恢复':'点击暂停');
+ siteIcon('siteToggle',paused?'▶':'Ⅱ',paused?'已暂停':task,(paused?'恢复':'暂停')+task,'生产开关');
+ $('siteToggle').setAttribute('aria-checked',String(!paused));
  $('siteToggle').disabled=done&&b.type==='house'&&!paused&&popCap()-HOUSE_BEDS<villagers.length;
  $('siteToggle').classList.toggle('stopped',paused);
+ const toggleState=$('siteToggleState');
+ if(toggleState)toggleState.textContent=paused?'已暂停':(done?'开启':'施工中');
  $('openRemoval').hidden=b.type==='hall';
  $('rotateInspect').hidden=b.type==='plot';
  const limit=b.staffLimit??maxJobs(b),roster=staff?primaryCrew(b):[],count=roster.length;
- if(staff)siteIcon('openStaff','👥',count+'/'+limit,'在岗 / 本地上限','在岗');
+ if(staff)siteIcon('openStaff','👥',count+'/'+limit,'本楼在岗 / 本楼岗位上限','本楼在岗');
+ $('openStaff').setAttribute('aria-expanded',String(siteStaffOpen&&staff));
  const cropControlsVisible=done&&isField(b);
  if(cropControlsVisible)refreshSiteCrop(b);
- const plantControlsVisible=done&&b.type==='lumber';
- if(plantControlsVisible)refreshSitePlant(b);
- if(!opening&&!$('siteInfo').matches(':popover-open'))return;
- const crew=siteView==='staff'&&staff,remove=siteView==='remove',data=!crew&&!remove;
- $('siteStaff').hidden=!crew;
+
+ const crew=siteStaffOpen&&staff,remove=siteView==='remove',data=detailOpen&&!remove;
+ $('inspectStaff').hidden=!crew;
+ $('inspectDetail').hidden=!detailOpen;
  $('siteTarget').hidden=!(data&&done&&siteStockKey(b.type));
  $('siteSow').hidden=!(data&&done&&isField(b));
  $('siteCrop').hidden=!(data&&done&&isField(b));
- $('sitePlant').hidden=!(data&&done&&b.type==='lumber');
  $('demolish').hidden=!remove;
+ $('siteSow').textContent=fieldGroup(b).every(p=>p.fallow)?'恢复春播':'暂停播种';
+ $('targetValue').textContent=b.stopAt??(b.type==='woodcutter'?`自动 ${Math.floor(fuelCoverTarget())}`:'∞');
+ $('targetMinus').disabled=b.stopAt===0;
+ $('targetReset').textContent=b.type==='woodcutter'?'自动':'不限';
+ $('targetReset').disabled=b.stopAt==null;
  if(remove){
   $('siteHeading').textContent='拆除 · '+buildingDefs[b.type].label;
   const blocked=done&&(b.type==='granary'||b.type==='barn')&&storedFood(b)+storedFlour(b)>1e-6?(b.type==='barn'?'仓库仍有库存':'粮仓仍有库存'):$('siteToggle').disabled?'剩余床位不足':'';
   $('inspectText').textContent=blocked||(b.region?'仅拆除所选地格':'回收木材 '+(done?Math.floor((buildingDefs[b.type].cost.wood||0)*.35):b.materialsDelivered||0));
   $('demolish').disabled=!!blocked||b.type==='hall';
- }else if(crew){
-  $('siteHeading').textContent=(isField(b)?'田区':'本楼')+'岗位上限';
-  $('inspectText').textContent='在岗 '+count+' · 容量 '+maxJobs(b)+' · 职业全图上限 '+(roleCaps[roleOf(b)]??'不限')+crewDetail(b,roster);
+ }else if(data){
+  $('siteHeading').textContent=title+(paused?' · '+task+'已关闭':'');
+  $('inspectText').textContent=detail;
+ }
+ if(crew){
   $('siteLimit').textContent=limit;
   $('siteMinus').disabled=limit<=0;
   $('sitePlus').disabled=limit>=maxJobs(b);
   $('siteAuto').hidden=!isField(b);
   $('siteAuto').disabled=!b.manual;
- }else{
-  $('siteHeading').textContent=title+(paused?' · '+task+'已关闭':'');
-  $('inspectText').textContent=detail;
-  $('siteSow').textContent=fieldGroup(b).every(p=>p.fallow)?'恢复春播':'暂停播种';
-  $('targetValue').textContent=b.stopAt??(b.type==='woodcutter'?`自动 ${Math.floor(fuelCoverTarget())}`:'∞');
-  $('targetMinus').disabled=b.stopAt===0;
-  $('targetReset').textContent=b.type==='woodcutter'?'自动':'不限';
-  $('targetReset').disabled=b.stopAt==null;
  }
 }
-for(const [id,view] of Object.entries({siteData:'data',openStaff:'staff',openRemoval:'remove'})){
- $(id).onclick=()=>{siteView=view;refreshSiteStaff(true);$('siteInfo').showPopover()};
+function setSiteView(view){
+ siteView=view;siteStaffOpen=false;refreshSiteStaff();
+ if(view)$('inspectDetail').scrollIntoView?.({block:'nearest'});
 }
+$('siteData').onclick=()=>setSiteView(siteView==='data'?'':'data');
+$('openRemoval').onclick=()=>setSiteView('remove');
+$('openStaff').onclick=()=>{
+ const b=selected?.region?.[0]??selected;
+ if(!b||!p2.isProductive(b.type)||b.progress<1)return;
+ siteStaffOpen=!siteStaffOpen;if(siteStaffOpen)siteView='';
+ refreshSiteStaff();
+ if(siteStaffOpen)$('inspectStaff').scrollIntoView?.({block:'nearest'});
+};
 for(const [id,delta] of Object.entries({targetMinus:-1,targetPlus:1,targetReset:0})){
  $(id).onclick=()=>{
   const b=selected;if(!b)return;
@@ -127,13 +144,6 @@ $('siteSow').onclick=()=>{
  if(!r.ok)return;
  refreshSiteStaff();save();
 };
-for(const [species,id] of Object.entries(sitePlantControls)){
- $(id).onclick=()=>{
-  const b=selected?.region?.[0]??selected;
-  if(!b)return;
-  uiGameAction({type:'setForestSpecies',buildingId:b.id,species});
- };
-}
 for(const [cropId,id] of Object.entries(siteCropControls)){
  $(id).onclick=()=>{
   const b=selected?.region?.[0]??selected;
@@ -157,17 +167,26 @@ function siteStatus(b){
  }
  return '在岗 '+primaryCrew(b).length+'/'+(b.staffLimit??maxJobs(b))+(b.region?' · '+b.region.length+' 格':'');
 }
-for(const id of ['siteToggle','sitePriority']){
- $(id).onclick=()=>{
+for(const button of document.querySelectorAll('#sitePriority [role="radio"]')){
+ button.onclick=()=>{
   const b=selected?.region?.[0]??selected;
   if(!b||b.removed)return;
-  const r=uiGameAction(id==='siteToggle'
-   ?{type:'setActive',buildingId:b.id,active:b.active===false}
-   :{type:'setPriority',buildingId:b.id,priority:(b.priority||1)%3+1});
+  const next=Number(button.dataset.priority);
+  if(![1,2,3].includes(next)||(b.priority||1)===next)return;
+  const r=uiGameAction({type:'setPriority',buildingId:b.id,priority:next});
   if(!r.ok)return;
   refreshSiteStaff();save();
  };
 }
+$('siteToggle').onclick=()=>{
+ const b=selected?.region?.[0]??selected;
+ if(!b||b.removed)return;
+ const r=uiGameAction({type:'setActive',buildingId:b.id,active:b.active===false});
+ if(!r.ok)return;
+ refreshInspect(b);
+ refreshSiteStaff();
+ save();
+};
 for(const [id,delta] of [['siteMinus',-1],['sitePlus',1],['siteAuto',0]]){
  $(id).onclick=()=>{
   const b=selected?.region?.[0]??selected;

@@ -67,9 +67,14 @@ function cancelDemolition(){
  $('removePrompt').hidden=true;
  $('inspectActions').hidden=false;
 }
+function hideInspectMore(){
+ const panel=$('inspectMorePanel'),more=$('inspectMore');
+ if(panel)panel.hidden=true;
+ if(more)more.setAttribute('aria-expanded','false');
+}
 function closeInspect(){
- $('inspectMorePanel').hidePopover();
- $('siteInfo').hidePopover?.();
+ hideInspectMore();
+ siteView='';siteStaffOpen=false;
  $('inspect').classList.remove('building');
  cancelDemolition();selected=null;$('inspect').style.display='none';
 }
@@ -85,14 +90,13 @@ $('removeBuilding').onclick=()=>{
  return false;
 };
 $('demolish').onclick=()=>{
- $('siteInfo').hidePopover?.();
  if(!selected)return false;
  return uiGameAction({type:'demolish',buildingId:selected.id}).ok;
 };
 function inspect(b){
  $('inspect').classList.add('building');
- $('inspectMorePanel').hidePopover();
- $('siteInfo').hidePopover?.();
+ hideInspectMore();
+ siteView='';siteStaffOpen=false;
  if(typeof pagePanel!=='undefined'&&pagePanel.classList.contains('open'))closePage();
  cancelDemolition();
  $('inspectManage').hidden=!p2.isProductive(b.type);
@@ -116,20 +120,36 @@ $('inspectToggle').onclick=()=>manageProduction(selected,'toggle');
 $('inspectPriority').onclick=()=>manageProduction(selected,'priority');
 const forestControls={cut:'forestCut',plant:'forestPlant'};
 const forestSpeciesControls={oak:'forestOak',pine:'forestPine'};
+function setSwitchState(button,checked){
+ if(!button)return;
+ button.classList.toggle('active',!!checked);
+ button.setAttribute('aria-checked',String(!!checked));
+}
 function refreshForestInspect(b){
  const options=forestOptions(b),activeSpecies=b.plantSpecies||'oak';
+ const speciesGroup=$('forestSpecies');
  for(const [species,id] of Object.entries(forestSpeciesControls)){
-  const button=$(id);button.classList.toggle('active',activeSpecies===species);button.setAttribute('aria-pressed',String(activeSpecies===species));
+  const button=$(id);setRadioState(button,activeSpecies===species);
+  button.disabled=!options.plant;
  }
- // 候选数按「两个开关都打开」的潜力显示，按钮本身表示当前开关；否则种植关着时
- // 总是显示「可种植 0 处」，玩家会误以为附近没地方可种（开关一开其实是 68 处）。
- const candidates=forestryCandidates(b,{cut:true,plant:true});
+ if(speciesGroup){
+  speciesGroup.classList.toggle('disabled',!options.plant);
+  speciesGroup.setAttribute('aria-disabled',String(!options.plant));
+ }
  for(const [key,id] of Object.entries(forestControls)){
-  const button=$(id);
-  button.classList.toggle('active',options[key]);
-  button.setAttribute('aria-pressed',String(options[key]));
+  const button=$(id);setSwitchState(button,options[key]);
+  const state=button.querySelector('small');
+  if(state)state.textContent=options[key]?'已开启':'已关闭';
  }
- $('forestHelp').textContent=(options.cut||options.plant?forestCandidateText(candidates):'采伐和种植均已关闭')+' · 补种 '+(treeSpecies[activeSpecies]||treeSpecies.oak).label;
+ // 候选数按「两个开关都打开」的潜力显示，开关本身表达当前是否启用。
+ const label=(treeSpecies[activeSpecies]||treeSpecies.oak).label;
+ const help=!options.cut&&!options.plant?'采伐和种植均已关闭':!options.plant?`采伐${options.cut?'已开启':'已关闭'} · 补种已关闭`:!options.cut?`采伐已关闭 · 种植已开启 · 补种 ${label}`:`采伐已开启 · 种植已开启 · 补种 ${label}`;
+ $('forestHelp').textContent=help;
+ const counts=$('forestCounts');
+ if(counts){
+  const all=forestryCandidates(b,{cut:true,plant:true}),cutOnly=forestryCandidates(b,{cut:true,plant:false});
+  counts.textContent=`可采伐 ${cutOnly.cut.length} 棵 · 附近可种植位置 ${all.plant.length} 处`;
+ }
 }
 function setForestOption(b,key,enabled){
  if(b?.type!=='lumber'||b.removed||(key!=='cut'&&key!=='plant'))return;
@@ -149,16 +169,13 @@ function setForestPlantSpecies(b,species){
  if($('pagePanel')?.classList.contains('open'))renderPage();
 }
 for(const [species,id] of Object.entries(forestSpeciesControls))$(id).onclick=()=>{
- if(selected?.type==='lumber')uiGameAction({type:'setForestSpecies',buildingId:selected.id,species});
+ const b=selected?.type==='lumber'?selected:null;
+ if(b&&forestOptions(b).plant)uiGameAction({type:'setForestSpecies',buildingId:b.id,species});
 };
 const cropControls={barley:'cropBarley',beans:'cropBeans'};
 function refreshCropInspect(b){
  const active=fieldCropId(b);
- for(const [cropId,id] of Object.entries(cropControls)){
-  const button=$(id);
-  button.classList.toggle('active',active===cropId);
-  button.setAttribute('aria-pressed',String(active===cropId));
- }
+ for(const [cropId,id] of Object.entries(cropControls))setRadioState($(id),active===cropId);
  $('cropHelp').textContent='全片统一品种；已播种的作物保持原品种，新播种按当前选择。';
 }
 function setFieldCrop(b,cropId){
@@ -173,9 +190,15 @@ for(const [cropId,id] of Object.entries(cropControls))$(id).onclick=()=>{
  if(selected&&isField(selected))uiGameAction({type:'setFieldCrop',buildingId:selected.id,crop:cropId});
 };
 $('closeInspect').onclick=closeInspect;
+$('inspectMore').onclick=()=>{
+ const panel=$('inspectMorePanel'),open=panel.hidden;
+ panel.hidden=!open;
+ $('inspectMore').setAttribute('aria-expanded',String(open));
+ if(open)panel.scrollIntoView({block:'nearest'});
+};
 for(const [mobile,original] of [['mobileInspectRotate','rotateInspect'],['mobileInspectRemove','openRemoval']]){
  $(mobile).onclick=()=>{
-  $('inspectMorePanel').hidePopover();
+  hideInspectMore();
   const button=$(original);
   if(!button.hidden&&!button.disabled)button.click();
  };
