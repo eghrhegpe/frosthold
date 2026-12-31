@@ -27,7 +27,7 @@ function bakeryTarget(){
 // 面包房待运面包：作为在途产出计入目标，避免磨工在成品未入库时连续超产。
 function bakeryPendingBread(){
   let n=0;
-  for(const l of groundLots)if(l.kind==='food'&&l.foodKind==='grain'&&l.source==='bakery')n+=Number(l.amount)||0;
+  for(const l of groundLots)if(l.kind==='food'&&l.foodKind==='bread'&&l.source==='bakery')n+=Number(l.amount)||0;
   return n;
 }
 function bakeryHasFoodRoom(){

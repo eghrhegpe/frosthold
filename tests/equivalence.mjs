@@ -27,7 +27,7 @@ export const COMMON_POLICY = {
   },
   storage: { depotRawGrainBuffer: 12, millOutputHeadroom: 12 },
 };
-export const COMMON_FEATURES = { family: false, buildSequence: false, yearbook: false };
+export const COMMON_FEATURES = { family: false, buildSequence: false, yearbook: false, wildlife: false };
 
 export function applyCommonConfig(sim) {
   const pol = JSON.parse(JSON.stringify(COMMON_POLICY));
@@ -68,8 +68,19 @@ export function makeCanonicalFixture(freeSim) {
   f.resources = { ...f.resources };
   delete f.resources.forestForage;
   delete f.resources.stoneHouseKeys;
+  // 三层食物语义：直接写明五类即食账本（原粮在旧夹具里的 20 份加成保留为 grain），不依赖已删除的 rawGrain 迁移。
+  const seedTypes = f.resources.foodTypes || {};
+  f.resources.foodTypes = {
+    grain: (Number(seedTypes.grain) || 0) + 20,
+    vegetable: Number(seedTypes.vegetable) || 0,
+    protein: Number(seedTypes.protein) || 0,
+    fruit: Number(seedTypes.fruit) || 0,
+    bread: Number(seedTypes.bread) || 0,
+  };
+  delete f.resources.rawGrain; delete f.resources.breadStock; delete f.resources.food;
+  f.resources.flour = 0;
   Object.assign(f.resources, {
-    wood: 180, stone: 60, food: 120, rawGrain: 20, firewood: 40,
+    wood: 180, stone: 60, firewood: 40,
     tools: 6, ore: 4, health: 85, autoFarm: true,
   });
   f.deliveries = { ...f.deliveries };
@@ -168,6 +179,7 @@ export function projectSimulation(sim) {
     materialsRequired: round(b.materialsRequired ?? 0), materialsDelivered: round(b.materialsDelivered ?? 0),
     materialsInTransit: round(b.materialsInTransit ?? 0),
     rawGrain: round(b.rawGrain ?? 0), millGrain: round(b.millGrain ?? 0), foodStock: round(b.foodStock ?? 0),
+    flourStock: round(b.flourStock ?? 0), plantSpecies: b.plantSpecies ?? null, crop: b.crop ?? null,
     sown: (b.sown || []).map(c => c ? JSON.parse(JSON.stringify(c)) : null),
     sownYears: Array.isArray(b.sownYears) ? b.sownYears.slice() : null,
     regionCount: Array.isArray(b.region) ? b.region.length : null,
@@ -212,12 +224,25 @@ export function projectSimulation(sim) {
     buildings,
     villagers,
     trees: {
+      records: (typeof sim.serializeTreeRecords === 'function' ? sim.serializeTreeRecords() : []).map(r => ({
+        id: r.id, species: r.species || 'oak', cell: r.cell,
+        x: round(r.x), z: round(r.z), s: round(r.s), ageSeasons: r.ageSeasons ?? 0,
+        health: round(r.health ?? 1), state: r.state ?? null, growLeft: r.growLeft ?? 0, planted: !!r.planted,
+      })).sort((a, b) => a.id - b.id),
+      nextId: sim.treeIdSeq ?? null,
       removed: sortedNumbers(sim.removedForest),
       stumps: sortedNumbers(sim.stumps),
       saplings: [...(sim.saplings || new Map())].map(([id, left]) => [id, round(left)]).sort((a, b) => a[0] - b[0]),
       planted: [...(sim.plantedTreeIds || new Map())].sort((a, b) => a[0] - b[0]).map(([cell, id]) => [cell, id]),
     },
     workOptions: { ...sim.workOptions },
+    wildlife: {
+      herds: (typeof sim.serializedHerds === 'function' ? sim.serializedHerds() : [])
+        .map(h => ({ ...h, habitatCellKeys: [...(h.habitatCellKeys || [])].sort((a, b) => a - b) }))
+        .sort((a, b) => a.id - b.id),
+      nextHerdId: sim.herdIdSeq ?? null,
+      ledger: sim.wildlifeLedger ? { ...sim.wildlifeLedger } : null,
+    },
   };
 }
 

@@ -137,7 +137,7 @@ const scatter = (s, x, z, dist = 40) => {
     approx(gainG, 100, 1e-6) && approx(granary.foodStock || 0, 100, 1e-6) && approx(g.resources.food, 300, 1e-6),
     { gainG, stock: granary.foodStock, food: g.resources.food });
 
-  // 读档迁移：旧档 barn 缺 foodStock 且中央堆场超 270 时，按 barn=30 分摊（而非 120）。
+  // 单账本语义：缺失的仓库存量默认 0，读档保留遗留超存总量（300）不丢失、不偷偷按仓型重分摊。
   const m = boot();
   const b2 = placeComplete(m, 'barn');
   m.resources.food = 300;
@@ -147,8 +147,8 @@ const scatter = (s, x, z, dist = 40) => {
   next.savedRaw = m.savedRaw;
   next.load();
   const loadedBarn = next.barns()[0];
-  check('R5.1c 读档迁移超存食物按 barn 30 分摊且总量守恒（300）',
-    approx(loadedBarn.foodStock || 0, 30, 1e-6) && approx(next.resources.food, 300, 1e-6),
+  check('R5.1c 读档保留遗留超存食物总量（300），缺失的 barn 存量保持 0（单账本不按仓型重分摊）',
+    approx(loadedBarn.foodStock || 0, 0, 1e-6) && approx(next.resources.food, 300, 1e-6),
     { stock: loadedBarn.foodStock, food: next.resources.food });
 }
 
@@ -163,11 +163,11 @@ const scatter = (s, x, z, dist = 40) => {
     s.buildings.includes(barn) && approx(barn.foodStock, 10) && approx(s.resources.food, foodBefore),
     { exists: s.buildings.includes(barn), stock: barn.foodStock });
 
-  barn.foodStock = 0; barn.rawGrain = 5;
+  barn.foodStock = 0; barn.flourStock = 5;
   s.inspect(barn); s.demolish();
-  check('R5.2b barn 有原粮存量时同样禁止拆除', s.buildings.includes(barn) && approx(barn.rawGrain, 5));
+  check('R5.2b barn 有面粉存量时同样禁止拆除', s.buildings.includes(barn) && approx(barn.flourStock, 5));
 
-  barn.rawGrain = 0;
+  barn.flourStock = 0;
   s.inspect(barn); s.demolish();
   check('R5.2c 清空后 barn 可拆除，foodCap 回落 270', !s.buildings.includes(barn) && s.foodCap() === 270);
 
@@ -291,9 +291,9 @@ const scatter = (s, x, z, dist = 40) => {
   s.inspect(barn); s.refreshHUD();
   s.openSiteData();
   const dataB = s.siteData();
-  check('R5.6a barn 检视显示 10/30、库存标题与口粮明细',
+  check('R5.6a barn 检视显示 10/30、库存标题与三层食物明细',
     dataB.value === '10/30' && dataB.title === '本仓库存' &&
-    /口粮 10\.0/.test(dataB.detail) && /原粮 0\.0/.test(dataB.detail) &&
+    /口粮 10\.0/.test(dataB.detail) && /面粉 0\.0（非即食）/.test(dataB.detail) &&
     /在途预留 0\.0/.test(dataB.detail), dataB);
 
   const g = boot();
@@ -302,9 +302,9 @@ const scatter = (s, x, z, dist = 40) => {
   g.inspect(granary); g.refreshHUD();
   g.openSiteData();
   const dataG = g.siteData();
-  check('R5.6b granary 检视显示 10/120、库存标题与口粮明细',
+  check('R5.6b granary 检视显示 10/120、库存标题与三层食物明细',
     dataG.value === '10/120' && dataG.title === '本仓库存' &&
-    /口粮 10\.0/.test(dataG.detail) && /原粮 0\.0/.test(dataG.detail) &&
+    /口粮 10\.0/.test(dataG.detail) && /面粉 0\.0（非即食）/.test(dataG.detail) &&
     /在途预留 0\.0/.test(dataG.detail), dataG);
 }
 

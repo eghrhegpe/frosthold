@@ -6,7 +6,7 @@ const YEAR_SECONDS = 360;
 const DT = 0.05;
 const TICKS_PER_YEAR = Math.round(YEAR_SECONDS / DT);
 const PRODUCTION_TYPES = new Set(['lumber', 'woodcutter', 'gather', 'hunter', 'mill', 'mine', 'blacksmith', 'stonePit', 'tailor', 'bakery', 'market', 'tradingPost', 'school']);
-const RES_KEYS = ['food', 'wood', 'stone', 'firewood', 'ore', 'tools', 'rawGrain', 'leather', 'clothes'];
+const RES_KEYS = ['food', 'flour', 'wood', 'stone', 'firewood', 'ore', 'tools', 'rawGrain', 'leather', 'clothes'];
 
 function findSpot(sim, type, rot = 0) {
   for (let r = 0; r <= 11; r++) for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
@@ -43,10 +43,10 @@ function makeLongRunChecker(sim) {
       const v = sim.resources[k];
       if (typeof v === 'number' && (!Number.isFinite(v) || v < -1e-9)) seen.outOfRange = `${k}=${v} @${now.toFixed(2)}`;
     }
-    if (sim.resources.food > sim.foodCap() + 1e-6) seen.capBust++;
+    if (sim.resources.food + (Number(sim.resources.flour) || 0) > sim.foodCap() + 1e-6) seen.capBust++;
     if (sim.villagers.length > sim.popCap()) seen.outOfRange = `pop ${sim.villagers.length}>${sim.popCap()}`;
     if (sim.resources.foodTypes) {
-      const t = sim.resources.foodTypes, sum = ['grain', 'vegetable', 'protein', 'fruit'].reduce((s, k) => s + (Number(t[k]) || 0), 0);
+      const t = sim.resources.foodTypes, sum = Object.values(t).reduce((s, v) => s + (Number(v) || 0), 0);
       if (Object.values(t).some(v => !Number.isFinite(v) || v < -1e-9) || Math.abs(sum - sim.resources.food) > 0.02)
         seen.foodTypes = `sum=${sum.toFixed(3)} food=${sim.resources.food.toFixed(3)} @${now.toFixed(2)}`;
     }
@@ -77,8 +77,10 @@ function makeLongRunChecker(sim) {
       }
       for (const w of b.workers || []) if (!vSet.has(w)) seen.refs = `building ${b.type} stale worker @${now.toFixed(2)}`;
       for (const w of b.deliveryWorkers || []) if (!vSet.has(w)) seen.refs = `building ${b.type} stale deliveryWorker @${now.toFixed(2)}`;
-      // 完工、启用、有岗位的生产建筑长期无工人，同时村里有可派工的空闲村民。
-      if (PRODUCTION_TYPES.has(b.type) && b.progress >= 1 && b.active !== false && (b.staffLimit || 0) > 0) {
+      // 完工、启用且当前确实有岗位需求的生产建筑长期无工人，同时村里有可派工的空闲村民。
+      // jobLimit 已吸收目标停产/原料不足/工位已满等合法停产（例如面粉缓冲满时水磨释放磨工）。
+      const wantsStaff = typeof sim.jobLimit === 'function' ? sim.jobLimit(b) > 0 : (b.staffLimit || 0) > 0;
+      if (PRODUCTION_TYPES.has(b.type) && b.progress >= 1 && b.active !== false && wantsStaff) {
         const working = sim.villagers.some(v => v.job === b && (v.state === 'working' || v.state === 'toWork'));
         const hasIdle = sim.villagers.some(v => v.state === 'idle' && (v.readyAt || 0) <= now);
         if (!working && hasIdle) {

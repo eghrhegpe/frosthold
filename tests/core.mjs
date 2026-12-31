@@ -4860,6 +4860,19 @@ simCount+=8;
   const flour3 = noLoopSim.p2.flour.total() === 3 && noLoopSim.productionJobOpen(noLoopBakery) && !noLoopSim.productionJobStopped(noLoopBakery);
   check('T46.2 缺木柴不开岗、独立面粉+木柴且未达目标正常开岗；存档保留面包房与三层库存/累计统计，旧档缺字段回填 0 且 breadStock/rawGrain 迁移移除；面包本身不能当面粉回炉',
     noFuel && hasFuel && savedOk && legacyOk && noLoop && flour3, {noFuel, hasFuel, savedOk, legacyOk, noLoop, flour3, legacyRes: oldBoot.resources&&{baked:oldBoot.resources.breadBaked,used:oldBoot.resources.flourUsed,fuel:oldBoot.resources.bakeryFuelUsed,flour:oldBoot.resources.flour,raw:oldBoot.resources.rawGrain,breadStock:oldBoot.resources.breadStock,ft:oldBoot.resources.foodTypes}});
+  // 在途面包必须计入即食谷物目标：45 原粮 + 3 待运面包（foodKind=bread，source=bakery）已达目标 48，不能再开岗。
+  sim.resources.foodTypes = { grain: 45, vegetable: 0, protein: 0, fruit: 0, bread: 0 };
+  sim.resources.flour = 2; sim.resources.firewood = 2;
+  sim.groundLots.length = 0;
+  const pendingBreadLot = { id: 90001, fx: bakery.x, fz: bakery.z, source: 'bakery', x: bakery.x, z: bakery.z, amount: 3, kind: 'food', foodKind: 'bread', leather: 0, since: sim.gameTime };
+  sim.groundLots.push(pendingBreadLot);
+  const pendingTarget = sim.productionTargets().bakery;
+  const pendingOpen = sim.productionJobOpen(bakery);
+  const pendingStops = !!pendingBreadLot && pendingTarget.pending === 3 && pendingTarget.stock === 45 && pendingTarget.target === 48
+    && !pendingOpen && sim.productionJobStopped(bakery);
+  sim.groundLots.length = 0;
+  check('T46.3 待运面包（foodKind=bread，source=bakery）计入面包房在途：原粮45+在途3=目标48时停产，不再按原粮/错误的 grain 口径超产',
+    pendingStops, { pending: pendingTarget.pending, stock: pendingTarget.stock, target: pendingTarget.target, open: pendingOpen });
 }
 }
 // ---- T47 三层食品经济旧档迁移：旧 foodTypes/rawGrain/breadStock/粮仓原粮/旧批次不丢失、不重复 ----------
@@ -5764,7 +5777,10 @@ simCount+=8;
   && baseFree.scenarioRun && baseFree.scenarioRun.toolOrder === 0
   && Array.isArray(baseFree.forestLedger.used) && baseFree.forestLedger.seasonKey === 4
   && baseFree.buildings.length > 0 && baseFree.villagers.length === 5
-  && baseFree.buildings.some(b => /^lumber@/.test(b.key)),
+  && baseFree.buildings.some(b => /^lumber@/.test(b.key))
+  && 'flour' in baseFree.resources && baseFree.buildings.every(b => 'flourStock' in b)
+  && baseFree.trees.records.length > 0 && baseFree.trees.nextId === baseChal.trees.nextId
+  && baseFree.wildlife && Array.isArray(baseFree.wildlife.herds),
   { diffs: baseDiff.slice(0, 5), rng: baseFree.rngState, buildings: baseFree.buildings.length, villagers: baseFree.villagers.length });
 
  const script = [
@@ -5817,12 +5833,16 @@ simCount+=8;
  tampered.villagers[1].farmPost = '<broken-post>';
  tampered.buildings[0].workers = [99];
  tampered.forestLedger.used = [['999', 1]];
+ tampered.buildings[0].flourStock = 7.5;
+ tampered.trees.records[0].species = 'pine';
  const td = diffSnapshots(sFree, tampered);
- check('T59d diff 工具不是自证：注入村民岗位/农职、建筑工人引用和林食账本差异都能被定位到具体路径',
+ check('T59d diff 工具不是自证：注入村民岗位/农职、建筑工人引用、林食账本、面粉库存与树木记录差异都能被定位到具体路径',
   td.some(d => d.path.includes('villagers[0].job'))
   && td.some(d => d.path.includes('villagers[1].farmPost'))
   && td.some(d => d.path.includes('buildings[0].workers'))
-  && td.some(d => d.path.includes('forestLedger.used')),
+  && td.some(d => d.path.includes('forestLedger.used'))
+  && td.some(d => d.path.includes('buildings[0].flourStock'))
+  && td.some(d => d.path.includes('trees.records[0].species')),
   { paths: td.slice(0, 8).map(d => d.path) });
 }
 

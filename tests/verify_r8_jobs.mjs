@@ -78,10 +78,10 @@ function check(name, cond, extra) {
 
 const s = boot();
 
-// 1) 停产库存键只登记在 p2.jobs，且与历史 siteOutputs 精确集合一致。
+// 1) 停产库存键只登记在 p2.jobs，且与三层食物语义（水磨/手磨停产看独立面粉库存 flour）精确集合一致。
 const expected = {
   lumber: 'wood', woodcutter: 'firewood', hunter: 'food', gather: 'food',
-  mill: 'food', hall: 'food', mine: 'ore', blacksmith: 'tools',
+  mill: 'flour', hall: 'flour', mine: 'ore', blacksmith: 'tools',
 };
 for (const [type, key] of Object.entries(expected)) {
   check(`stockKey ${type}=${key}`, s.p2.jobs[type]?.stockKey === key, s.p2.jobs[type]?.stockKey);
