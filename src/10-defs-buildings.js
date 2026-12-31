@@ -12,16 +12,10 @@ buildingDefs.stoneHouse.desc=`人口上限 +3。石基保温，冬季柴耗约�
 function houseVariant(b){if(!b)return undefined;return b.variant||(b.stone===true?'stone':undefined)}
 function residentialHeatSpec(b){
  if(!b)return null;
- const def=buildingDefs[b.type];
+ let def;
+ try{ def=resolveBuilding(b.type,houseVariant(b)).definition; }catch(e){ def=buildingDefs[b.type]; }
  if(!def||typeof def.heatBase!=='number')return null;
- let heatBase=def.heatBase,insulation=typeof def.insulation==='number'?def.insulation:1;
- if(houseVariant(b)==='stone'){
-  const stone=buildingDefs.stoneHouse;
-  if(stone){
-   if(typeof stone.heatBase==='number')heatBase=stone.heatBase;
-   if(typeof stone.insulation==='number')insulation=stone.insulation;
-  }
- }
+ const heatBase=def.heatBase,insulation=typeof def.insulation==='number'?def.insulation:1;
  return {heatBase,insulation};
 }
 // 由保温系数派生 UI 文案，避免“约降 40%”在定义/探针/面板各写一份。
@@ -45,14 +39,14 @@ function addRoadMesh(t){const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m
 const _plainConeCache=new Map();function plainConeGeo(r,h){const k='p'+r+'|'+h;let g=_plainConeCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);_plainConeCache.set(k,g)}return g}
 // 配色/共享材质与各建筑模型在 src/buildings/ 下（core/palette.js、core/materials.js、parts/*、<分类>/*.js）；
 // 这些模块随 buildings 子树在本文件之后、11-p2-hooks.js 之前加载，makeBuilding 运行时可见。
-function makeBuilding(type,x,z,rot=0,progress=1,variant){const def=buildingDefs[type],registryKey=type==='stoneHouse'?'house':type,buildingModelFactory=getBuildingModel(registryKey);if(!buildingModelFactory) throw new Error(`建筑模型未注册：${type}（查找 key=${registryKey}）——检查 src/buildings/ 是否调用 registerBuildingModel`);const g=new THREE.Group(),[ox,oz]=meshOffset(type,rot);g.position.set(x+ox,heightAt(x+ox,z+oz),z+oz);g.rotation.y=rot*Math.PI/2;g.userData={type,x,z,rot,progress,ox,oz,variant};const wood=mats.wood,roof=type==='hall'?mats.roofBlue:mats.roof;function box(w,h,d,mat,px,py,pz){let m=new THREE.Mesh(boxGeo(w,h,d),mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}function roofMesh(w,h,d,mat,px,py,pz){let geo=coneGeo(Math.max(w,d)*.76,h);let m=new THREE.Mesh(geo,mat);m.scale.z=d/w;m.position.set(px,py,pz);m.castShadow=true;m.userData.stage='roof';g.add(m)}
+function makeBuilding(type,x,z,rot=0,progress=1,variant){const resolved=resolveBuilding(type,variant);const canonicalType=resolved.canonicalType,def=resolved.definition,modelVariant=resolved.variant||undefined;const g=new THREE.Group(),[ox,oz]=meshOffset(resolved.defKey,rot);g.position.set(x+ox,heightAt(x+ox,z+oz),z+oz);g.rotation.y=rot*Math.PI/2;g.userData={type:canonicalType,x,z,rot,progress,ox,oz,variant:modelVariant};const wood=mats.wood,roof=canonicalType==='hall'?mats.roofBlue:mats.roof;function box(w,h,d,mat,px,py,pz){let m=new THREE.Mesh(boxGeo(w,h,d),mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}function roofMesh(w,h,d,mat,px,py,pz){let geo=coneGeo(Math.max(w,d)*.76,h);let m=new THREE.Mesh(geo,mat);m.scale.z=d/w;m.position.set(px,py,pz);m.castShadow=true;m.userData.stage='roof';g.add(m)}
 function roofPart(m){m.userData.stage='roof';return m}
 // 双坡顶零件已抽到 src/buildings/parts/roofs.js（createGable）。默认材质按当前楼栋捕获：
 // hall 的瓦是 roofBlue，其余是 mats.roof——与旧内联闭包的默认参数完全一致。
 const gable=createGable({g,box,roofPart,wood,roof,mats});
 // 模型分派：建筑注册表是唯一来源（阶段 4 起全部建筑都在 src/buildings/ 注册；p2.meshes 旧扩展点已移除）。
 // 漏注册在函数入口就抛错（见上），不再静默回退到通用小屋；market 的通用小屋由 core/generic.js 显式注册。
-buildingModelFactory(g,{box,roofMesh,roofPart,gable,wood,roof,mats,x,z,rot,progress,variant,type,def});
+resolved.model(g,{box,roofMesh,roofPart,gable,wood,roof,mats,x,z,rot,progress,variant:modelVariant,type:canonicalType,def});
 // footprint outline / entrance marker (cached EdgesGeometry + shared line material)
 const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE.EdgesGeometry(boxGeo(def.w,.025,def.d));_edgesGeoCache.set(_ek,_eg)}const outline=new THREE.LineSegments(_eg,mats.outline);outline.position.y=.035;g.add(outline);return g}
 function cellAt(x,z){let gx=Math.floor(x+HALF),gz=Math.floor(z+HALF);return grid.find(t=>t.x===gx&&t.z===gz)}
@@ -82,12 +76,13 @@ function buildingShortage(cost){
 function placeBuilding(type,x,z,rot,free=false,batch=false){let def=buildingDefs[type];
  // R10-E：石基住宅是民居的保温变体（type 仍为 house，b.variant='stone'），
  // 这样床位/家庭/入住/拆除等所有按 type==='house' 的判定无需分叉；变体随建筑自身存档。
- const stoneVariant=type==='stoneHouse';
- const buildType=stoneVariant?'house':type;
+ const resolvedPlace=resolveBuilding(type);
+ const buildType=resolvedPlace.canonicalType,buildVariant=resolvedPlace.variant||undefined;
+ const stoneVariant=buildVariant==='stone';
  if(!canPlace(type,x,z,rot)){message('这里无法建造：'+placeBlockReason(type,x,z,rot)+'。');return false}
  // 学校放置拦截统一走 people 开关。
  if(type==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())){message('学校是实验功能，当前默认关闭；可在控制台执行 p2.peopleEnable() 开启。');return false}
- const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}const cells=footprintCells(type,x,z,rot);const cellIds=new Set(cells.map(t=>t.z*SIZE+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=cells.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*SIZE+t.x,t,progress:0}))];const requiredWood=def.cost.wood||0;let b={id:Date.now()+Math.random(),type:buildType,x,z,rot,progress:0,...(buildType==='lumber'?{forestCut:true,forestPlant:!first30}:{}),occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,variant:stoneVariant?'stone':undefined,stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0,stoneVariant?'stone':undefined),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);
+ const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}const cells=footprintCells(type,x,z,rot);const cellIds=new Set(cells.map(t=>t.z*SIZE+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=cells.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*SIZE+t.x,t,progress:0}))];const requiredWood=def.cost.wood||0;let b={id:Date.now()+Math.random(),type:buildType,x,z,rot,progress:0,...(buildType==='lumber'?{forestCut:true,forestPlant:!first30}:{}),occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,variant:buildVariant,stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0,buildVariant),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);
  cells.forEach(t=>t.build=b);if(batch)return true;clearDropFootprint();message(`${def.label}施工场已划定。劳动力将先清理占地内的树木和岩石，再配送材料并逐步建造。`);refreshHUD();return true}
 function clearRegrowth(cellIds){
 for(const id of stumps)if(cellIds.has(treePositions[id].cell))stumps.delete(id);

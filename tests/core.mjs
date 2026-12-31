@@ -101,7 +101,7 @@ globalThis.__sim = {
   get buildingDefs(){return buildingDefs},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
-  makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, genericBuildingModel,
+  makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, resolveBuilding, genericBuildingModel,
   regularForageUsed, regularForageLeft, regularForageTake,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
@@ -2637,12 +2637,12 @@ function scriptedRun() {
  check('T12.7 未注册类型 getBuildingModel 返回 null',sim.getBuildingModel('__not_a_building__')===null);
 
  // 真实 makeBuilding 路径（THREE 在本测试里是惰性桩，只验证不抛错与 userData 分发）。
- for(const [type,variant] of [['house',undefined],['house','stone'],['stoneHouse',undefined]]){
+ for(const [type,variant,expType,expVariant] of [['house',undefined,'house',undefined],['house','stone','house','stone'],['stoneHouse',undefined,'house','stone']]){
   let g=null,err=null;
   try{ g=sim.makeBuilding(type,3,4,0,1,variant); }catch(e){ err=String(e&&e.message||e); }
   check(`T12.7 makeBuilding(${type}${variant?','+variant:''}) 正常产出 Group`,!!g&&!err,err);
-  check(`T12.7 产出 Group 的 userData.type/variant 正确（${type}/${variant||'wood'}）`,
-    !!g&&g.userData&&g.userData.type===type&&g.userData.variant===variant,g&&g.userData);
+  check(`T12.7 产出 Group 的 userData 归一化为规范身份（${type}/${variant||'default'} → ${expType}/${expVariant||'default'}）`,
+    !!g&&g.userData&&g.userData.type===expType&&g.userData.variant===expVariant,g&&g.userData);
  }
 
  // 用记录型 group 直接驱动注册工厂：验证屋身/屋顶阶段标记、Recess 内收与庭院加入。
@@ -2679,7 +2679,8 @@ function scriptedRun() {
   for(const [type,variant] of (t==='house'?[[t,undefined],[t,'stone']]:[[t,undefined]])){
    try{
     const g=sim.makeBuilding(type,3,4,0,1,variant);
-    if(!g||!g.userData||g.userData.type!==type||g.userData.variant!==variant)failures.push(type+' bad userData');
+    const expType=type==='stoneHouse'?'house':type,expVar=type==='stoneHouse'?'stone':variant;
+    if(!g||!g.userData||g.userData.type!==expType||g.userData.variant!==expVar)failures.push(type+' bad userData');
    }catch(e){failures.push(type+(variant?'/'+variant:'')+': '+String(e&&e.message||e));}
   }
  }
@@ -2727,6 +2728,33 @@ function scriptedRun() {
  let err2=null;
  try{ sim.registerBuildingVariant('mill','',{label:'x'}); }catch(e){ err2=String(e&&e.message||e); }
  check('T12.10 空变体名会抛错',!!err2&&/variant/.test(err2),err2);
+}
+
+// ---- T12.11 统一身份入口 resolveBuilding + 变体有效性（未知变体必须拒绝） ----
+{
+ const sim=boot();simCount++;
+ const base=sim.resolveBuilding('house');
+ check('T12.11 resolveBuilding("house") 返回规范默认身份（variant=null，definition=buildingDefs.house）',
+   base.canonicalType==='house'&&base.variant===null&&base.definition===sim.buildingDefs.house&&typeof base.model==='function'&&base.legacyAlias===false,{canonicalType:base.canonicalType,variant:base.variant});
+ const st=sim.resolveBuilding('house','stone');
+ check('T12.11 resolveBuilding("house","stone") 返回 stone 变体定义（definition=buildingDefs.stoneHouse）',
+   st.canonicalType==='house'&&st.variant==='stone'&&st.definition===sim.buildingDefs.stoneHouse&&st.legacyAlias===false);
+ const legacy=sim.resolveBuilding('stoneHouse');
+ check('T12.11 旧别名 stoneHouse 归一化为 house+stone（legacyAlias=true）',
+   legacy.canonicalType==='house'&&legacy.variant==='stone'&&legacy.definition===sim.buildingDefs.stoneHouse&&legacy.legacyAlias===true);
+ check('T12.11 默认变体始终有效（变体省略/空串/default 都等价）',
+   sim.resolveBuilding('house','').variant===null&&sim.resolveBuilding('house','default').variant===null&&sim.resolveBuilding('mill','default').variant===null);
+ let e1=null,e2=null,e3=null,e4=null,e5=null;
+ try{ sim.resolveBuilding('house','gold'); }catch(e){ e1=String(e&&e.message||e); }
+ try{ sim.resolveBuilding('stoneHouse','gold'); }catch(e){ e2=String(e&&e.message||e); }
+ try{ sim.resolveBuilding('__no_such__'); }catch(e){ e3=String(e&&e.message||e); }
+ try{ sim.makeBuilding('house',3,4,0,1,'gold'); }catch(e){ e4=String(e&&e.message||e); }
+ try{ sim.registerBuildingVariant('house','default',{label:'x'}); }catch(e){ e5=String(e&&e.message||e); }
+ check('T12.11 未登记变体在 resolveBuilding 报错并列出可用项',!!e1&&/建筑变体未登记/.test(e1)&&/stone/.test(e1),e1);
+ check('T12.11 旧别名+冲突变体报错',!!e2&&/建筑变体冲突/.test(e2),e2);
+ check('T12.11 未知类型报错',!!e3&&/建筑模型未注册/.test(e3),e3);
+ check('T12.11 makeBuilding 传入未登记变体直接抛错',!!e4&&/建筑变体未登记/.test(e4),e4);
+ check('T12.11 保留变体名 default 不可登记',!!e5&&/default/.test(e5),e5);
 }
 
 // ---- T12.3 阶段目标优先；阶段候选齐全后才回退 goal blocker ----
