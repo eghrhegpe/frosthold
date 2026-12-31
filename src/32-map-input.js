@@ -76,7 +76,11 @@ function mapTap(p){
   // A roof may project well outside its footprint at a low viewing angle.
   const obj=hitModel(buildings.flatMap(b=>b.site?[b.mesh,b.site]:[b.mesh]));
   const b=(obj&&buildings.find(b=>b.mesh===obj||b.site===obj))||cellAt(p.x,p.z)?.build;
-  if(b)inspect(b);else closeInspect();
+  if(b)inspect(b);
+  else{
+   closeInspect();
+   if(typeof pagePanel!=='undefined'&&pagePanel.classList.contains('open'))closePage();
+  }
  }else stagePlacement(p);
 }
 function editGrip(p,plan){
