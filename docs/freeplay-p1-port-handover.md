@@ -1,6 +1,6 @@
 # exp/p1-port 交接：把 P1 研究成果迁到最新 main
 
-分支 `exp/p1-port`，起点 `origin/main@0d0ffaf`；已合入最新 `origin/main@8079476`（合并提交 `cedd740`），**未合并进 main**。这是一次以最新 main 为唯一基线的选择性迁移，保留场景配置（SCENARIO）、统一人口接纳 `admissionPlan`、公共林食账本与 Phase 4 生产目标架构。旧研究分支 `exp/freeplay-p1@5857688` 只作参考，未整体合并，也未用旧 golden 覆盖新基线。
+分支 `exp/p1-port`，起点 `origin/main@0d0ffaf`；已合入最新 `origin/main@84d6b61`（合并提交 `a2a6df9`；此前已合入 `8079476`/`cedd740`），**未合并进 main**。这是一次以最新 main 为唯一基线的选择性迁移，保留场景配置（SCENARIO）、统一人口接纳 `admissionPlan`、公共林食账本与 Phase 4 生产目标架构。旧研究分支 `exp/freeplay-p1@5857688` 只作参考，未整体合并，也未用旧 golden 覆盖新基线。
 
 ## 改动清单
 
@@ -43,16 +43,17 @@
 node tools/build-viewer.mjs && python3 tests/building_geometry.py
 python3 tests/test_building_baseline.py && python3 tests/building_composition.py`
 - 六条策略：`baseline`（无操作）、`forage`（林业+采集+柴火）、`agri`（林业+农业+水磨）、`expansion`（农业+人口扩张，2 民居+2 采集+水磨+农田）、`mixed`（采集+柴火+水磨+矿+铁匠+狩猎+粮仓+3 民居）、`overexpand`（只造 5 座民居、不扩食物）。
-- 约束：不注入免费粮食、不强制消耗木材、不自动救济；建造经 `buildSeqBlockReason` 解锁检查并真实支付石料/口粮/木材（`placeBuilding(...,false,true)`），一次只建一座等完工。本表已在合入 `origin/main@8079476` 后重跑。
+- 约束：不注入免费粮食、不强制消耗木材、不自动救济；建造经 `buildSeqBlockReason` 解锁检查并真实支付石料/口粮/木材（`placeBuilding(...,false,true)`），一次只建一座等完工。本表已在合入 `origin/main@8079476` 后重跑；`84d6b61` 未改运行时，曲线保持不变。
 
 ### 5. 集成验收
-- `node build.mjs && node tests/core.mjs`（同步 `8079476` 后）：**372/372 passed**（154 fresh sims，约 45 s，含 main 新增 T31–T34 生产目标测试）。
-- `node tests/core.mjs --update-golden` 在新基线上更新 `tests/golden.json`（T6.2 旧基准来自 0d0ffaf，林业配额与粮食预测会改变 3 年脚本结果，属于预期改动）；随后复跑 367/367。
+- `node build.mjs && node tests/core.mjs`（同步 `84d6b61` 后）：**372/372 passed**（154 fresh sims，约 45 s，含 main 新增 T31–T34 生产目标测试）。
+- `node tests/core.mjs --update-golden` 在新基线上更新 `tests/golden.json`（T6.2 旧基准来自 0d0ffaf，林业配额与粮食预测会改变 3 年脚本结果，属于预期改动）；随后复跑 372/372。
 - `node tests/budget.mjs`：**3/3 hard gates passed**；仅源码/HTML 体积 WARN（非阻断）。
 - `python3 tests/check_align.py frosthold-threejs.html`：**31 ok, 0 bad, pageerrors: []**。
 - `python3 tests/audit.py frosthold-threejs.html s33 s34`：**23/25 passed**；2 个失败均为 `__frost-report` 404 控制台噪声，在未改动的 `origin/main@0d0ffaf` 上同样失败（已对照）。
 - `node tests/core.mjs --first30`（seed 11）：`pop 20 / tools 6 / toolTime 1172 / food 146.9 / wood 480 / won true`，与 main 基线逐项一致。
-- 建筑几何审计（合并 `8079476` 后）：`tools/building_geometry_audit.py bakery --self-test` PASS；`tests/building_geometry.py` 面包房 4 向全部 PASS（中心偏差 0、屋面与烟囱/烤炉碰撞 0、墙体/台基/垫层连接通过）；`tests/test_building_baseline.py` 22 张 PNG SHA-256 全部一致；`tests/building_composition.py` PASS（944 tri / 79 mesh）。
+- 建筑几何审计（合并 `84d6b61` 后）：`tools/building_geometry_audit.py bakery --self-test` PASS（含共面分离/接触/退化、3D SAT、逐屋面构件对称性、0.32 屋顶偏移、四向世界占地）；`tests/building_geometry.py` **1 项本地几何审查 + 4 个世界朝向全部 PASS**（中心偏差 0、6 个屋面构件、屋面与烟囱/烤炉碰撞 0、占地 3×3）；`tests/test_building_baseline.py` 22 张 PNG SHA-256 全部一致；`tests/building_composition.py` PASS（944 tri / 79 mesh）。
+- `docs/strategy-curves.json` 在 `84d6b61` 同步后与 `86c7e83` 逐字节一致（本次只改几何审计脚本/docs/tests，未改 `src/`、`tests/core.mjs`、`tests/golden.json`）。
 - 已知既有问题（非本次引入）：`node tests/core.mjs --first30 --all` 在 `origin/main@0d0ffaf` 上同样断言失败（seed 后续 `dry+cold+lost` 为 2），未在本次范围修复。
 
 ## 经济曲线结果（seed 12345，单位游戏秒/资源）
@@ -84,7 +85,7 @@ python3 tests/test_building_baseline.py && python3 tests/building_composition.py
 2. **预测窗口是单段到账**：`horizon` 只延伸到“最早到账 +30 s”；如果有多批到账但第一批后第二批间隔超过窗口，目前不会把后续多批全部纳入窗口（admission 每次用当前快照，问题不大，但报告里要明确）。
 3. **林业预留/令牌边界**：预留按 `v.treeId` 与 `v.job.type==='lumber'` 识别；若村民在采伐途中被打断，树 ID 预留自动释放，但已扣令牌不退回（偏保守、不会刷资源）。`forestTreeAllowed` 每次候选都遍历同屋圈内树，属于 O(候选×树×屋)，当前规模可接受，更大森林可缓存。
 4. **存档重绑回退键**：`v.job` 回退 `type,x,z`，`v.lot` 回退 `kind,since,x,z,amount`；正常新档都用稳定 id，只有极旧档缺 id 时才走回退，理论上同位置同时间同量批次可能碰撞，但旧档本身无更好身份可用。
-5. **策略实验是研究脚本，不进入默认 367 项回归**：它每次重跑约 2.5 分钟（12 个 5/10 年运行），所以放在 `--strategy` 门控下；如需进 CI 可只保留 1 年快速烟雾版或在夜间跑。
+5. **策略实验是研究脚本，不进入默认 372 项回归**：它每次重跑约 2.5 分钟（12 个 5/10 年运行），所以放在 `--strategy` 门控下；如需进 CI 可只保留 1 年快速烟雾版或在夜间跑。
 6. **既有基线问题**：`--first30 --all` 与 s34 的 `__frost-report` 404 在 `origin/main@0d0ffaf` 上已存在，本次未动；合并前需决定是否另开修复。
 
 ## 可复现运行方式（给明天的自己）
@@ -101,4 +102,4 @@ python3 tests/test_building_baseline.py && python3 tests/building_composition.py
 # 可选浏览器审计（s34 已知 2 个 404 噪声，与 main 相同）
 python3 tests/audit.py frosthold-threejs.html s33 s34
 ```
-当前分支仅提交、推送 `exp/p1-port`（含 `origin/main@8079476` 合并），是否合入 main 由用户验收后决定。
+当前分支仅提交、推送 `exp/p1-port`（含 `origin/main@84d6b61` 合并），是否合入 main 由用户验收后决定。
