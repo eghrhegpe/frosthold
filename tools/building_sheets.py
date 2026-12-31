@@ -94,8 +94,14 @@ def _compose(cells, cols, cell_w, cell_h, title, transparent, labelsize=20):
         y = title_h + pad + r * (cell_h + label_h + pad)
         im = Image.open(io.BytesIO(png_bytes)).convert("RGBA")
         if im.size != (cell_w, cell_h):
-            im = im.resize((cell_w, cell_h), Image.LANCZOS)
-        sheet.alpha_composite(im, (x, y))
+            # 等比例 contain：绝不拉伸改宽高比；剩余空间留给底色
+            scale = min(cell_w / im.width, cell_h / im.height)
+            nw, nh = max(1, round(im.width * scale)), max(1, round(im.height * scale))
+            im = im.resize((nw, nh), Image.LANCZOS)
+            dx, dy = (cell_w - nw) // 2, (cell_h - nh) // 2
+        else:
+            dx = dy = 0
+        sheet.alpha_composite(im, (x + dx, y + dy))
         draw.text((x + 4, y + cell_h + 6), label, font=f_label, fill=(225, 228, 232, 255) if not transparent else (30, 30, 30, 255))
     return sheet
 
@@ -105,8 +111,8 @@ def cmd_sheet(args):
     httpd, url = serve_viewer(html)
     with sync_playwright() as pw:
         w, h = args.cell
-        b, ctx = launch(pw, w + 220, h + 120)
-        page, errors = open_viewer(ctx, url + "?ui=0", w + 220, h + 120)
+        b, ctx = launch(pw, w, h)
+        page, errors = open_viewer(ctx, url + "?ui=0", w, h)
         page.evaluate("() => { window.__viewer.set({ui:0}, true); }")
         types, all_types = _parse_types(page, args.types)
         cells = []
@@ -134,8 +140,8 @@ def cmd_variants(args):
     httpd, url = serve_viewer(html)
     with sync_playwright() as pw:
         w, h = args.cell
-        b, ctx = launch(pw, w + 220, h + 120)
-        page, errors = open_viewer(ctx, url + "?ui=0", w + 220, h + 120)
+        b, ctx = launch(pw, w, h)
+        page, errors = open_viewer(ctx, url + "?ui=0", w, h)
         variants = [""] + [v["key"] for v in page.evaluate("(t) => window.__viewer.variants(t)", args.type)]
         cells = []
         for v in variants:
