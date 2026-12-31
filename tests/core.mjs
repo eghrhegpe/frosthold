@@ -3901,7 +3901,7 @@ simCount+=8;
     { other, prodOpen, prodStopped });
 }
 {
-  // T35：生产目标性质测试（固定随机种子、五百组输入）。验证关系而非单组数字：
+  // T45：生产目标性质测试（固定随机种子、五百组输入）。验证关系而非单组数字：
   // 库存↑缺口不增；在途↑缺口不增；缺口非负；库存+在途达目标归零；矿石=2×缺口；已交付与在途各只结算一次。
   const rnd = xorshift(20261231);
   const ri = n => Math.floor(rnd() * n);
@@ -3958,7 +3958,7 @@ simCount+=8;
     if (got !== want || got > prev || got < fuelCfg.reserve) fuelProps.push({ time, got, want, prev });
     prev = got;
   }
-  check('T35 生产目标性质：库存/在途单调性、缺口非负、目标归零、矿石=2×缺口、交付与在途各结算一次、冬季剩余时长单调',
+  check('T45 生产目标性质：库存/在途单调性、缺口非负、目标归零、矿石=2×缺口、交付与在途各结算一次、冬季剩余时长单调',
     failFree.length === 0 && failChal.length === 0 && fuelProps.length === 0,
     { failFree, failChal, fuelProps });
 }
