@@ -47,7 +47,8 @@ function parseWorldSeed(raw){
 function parseStoredWorld(raw){
  // 只有真的缺键才是空档；"null"、损坏 JSON、数组、空壳都不是新世界。
  if(raw===null)return null;
- const d=JSON.parse(raw);
+ // 原生读档传字符串；内存快照恢复允许传已解析的对象（调用方负责持有独立副本）。
+ const d=typeof raw==='string'?JSON.parse(raw):raw;
  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
  if(!object(d)||!object(d.resources)||!Array.isArray(d.buildings)||!d.buildings.length)
   throw new Error('存档缺少有效的世界资源或建筑列表');
