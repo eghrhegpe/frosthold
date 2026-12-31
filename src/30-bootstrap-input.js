@@ -182,7 +182,7 @@ function demolishSelected(){if(!selected||selected.type==='hall')return;const b=
  if((b.type==='granary'||b.type==='barn')&&b.progress===1){
   // R5：barn 与粮仓同口径——有食物/原粮存量时禁止拆除，避免存量在拆除后超中央堆场上限或丢失。
   // 粮仓提示文案保持历史原文；barn 使用「仓库」。
-  if(storedFood(b)+grainStock(b)>1e-6){
+  if(storedFood(b)+storedFlour(b)>1e-6){
    message(b.type==='barn'?'请先消耗本仓库库存，再拆除仓库。':'请先消耗本仓库存，再拆除粮仓。');
    return;
   }

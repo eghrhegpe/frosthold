@@ -41,23 +41,27 @@ def scenario(pw, url):
         foodCount: foodRows.length, comp: foodRows[0] || '',
         wood: Math.floor(F.resources.wood), food: Math.floor(F.resources.food),
         stone: Math.floor(F.resources.stone), firewood: Math.floor(F.resources.firewood || 0),
+        flour: F.resources.flour || 0,
         foodTypes: F.resources.foodTypes ? {...F.resources.foodTypes} : null,
         text: document.getElementById('pageContent').textContent,
       };
     }""")
     print("  overview rows:", {k: info[k] for k in ("stock", "comp", "foodCount")})
     ft = info["foodTypes"] or {}
-    expect_stock_prefix = f"全村库存 · 已入库 {info['wood']} 木材 / {info['food']} 口粮 /"
+    expect_stock_prefix = (f"全村库存 · 已入库 {info['wood']} 木材 / {info['food']} 即食口粮"
+                          f"（原粮 {max(0, ft.get('grain', 0)):.1f} · 面包 {max(0, ft.get('bread', 0)):.1f}）"
+                          f" / {max(0, info['flour']):.1f} 面粉（非即食） /")
     expect_stock_tail = f"{info['stone']} 石料 / {info['firewood']} 木柴"
     expect_comp = None
     if all(isinstance(ft.get(k), (int, float)) for k in KINDS):
-        expect_comp = (f"食物构成 · 谷物 {max(0, ft['grain']):.1f} / 蔬菜 {max(0, ft['vegetable']):.1f}"
-                       f" / 肉类 {max(0, ft['protein']):.1f} / 水果 {max(0, ft['fruit']):.1f}")
+        expect_comp = (f"食物构成 · 原粮 {max(0, ft['grain']):.1f} / 蔬菜 {max(0, ft['vegetable']):.1f}"
+                       f" / 肉类 {max(0, ft['protein']):.1f} / 水果 {max(0, ft['fruit']):.1f}"
+                       f" / 面包 {max(0, ft.get('bread', 0)):.1f} · 面粉 {max(0, info['flour']):.1f}（非即食）")
     check("S21.1 overview 详细视图语义行 data-overview-row=stock/food-types 唯一且值匹配 foodTypes",
           info["page"] == "overview" and info["stockCount"] == 1
           and info["stock"].startswith(expect_stock_prefix) and info["stock"].endswith(expect_stock_tail)
           and info["foodCount"] == 1 and expect_comp is not None and info["comp"] == expect_comp
-          and all(lbl in info["comp"] for lbl in ("谷物", "蔬菜", "肉类", "水果")),
+          and all(lbl in info["comp"] for lbl in ("原粮", "蔬菜", "肉类", "水果", "面包", "面粉")),
           {"stock": info["stock"], "expectPrefix": expect_stock_prefix, "expectTail": expect_stock_tail, "comp": info["comp"], "expectComp": expect_comp})
 
     # ---- S21.2 fresh boot defaults ---------------------------------------------------------

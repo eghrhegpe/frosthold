@@ -9,7 +9,7 @@ function millGrainTotal(){
  return total;
 }
 function dropShape(kind){
- return kind==='wood'||kind==='firewood'?'wood':kind==='food'||kind==='hunter'||kind==='rawGrain'?'food':'stone';
+ return kind==='wood'||kind==='firewood'?'wood':kind==='food'||kind==='flour'||kind==='hunter'||kind==='rawGrain'?'food':'stone';
 }
 function syncDrops(){
  const counts={wood:0,food:0,stone:0},levels=new Map();
@@ -73,19 +73,23 @@ function finishLot(v){
  let gain=l.amount;
  if(key==='food'){
   gain=p2.food.add(l.foodKind,Math.min(gain,l.reserved??gain),l.store,l);
-  if(l.source==='bakery'&&gain>0){resources.breadStock=Math.min(resources.foodTypes.grain||0,(resources.breadStock||0)+gain);l.bread=gain;}
+  deliveries.food=(deliveries.food||0)+gain;
+ }
+ else if(key==='flour'){
+  gain=p2.flour.add(Math.min(gain,l.reserved??gain),l.store,l);
+  deliveries.flour=(deliveries.flour||0)+gain;
  }
  else if(key==='rawGrain'){
-  const store=l.store??null;
-  const capacity=store?storageCapacity(store):depotFoodCapacity;
-  gain=Math.min(gain,l.reserved??gain,Math.max(0,capacity-storedFood(store)-grainStock(store)));
-  changeGrainStock(l.store,gain);
+  // 原粮可直接食用：收获入库直接进即食 grain 账本，不再有独立 rawGrain 库存。
+  gain=p2.food.add('grain',Math.min(gain,l.reserved??gain),l.store,l);
+  // 交付账本各键必须可加总（不变量：结算量=各键增量之和）；原粮记 rawGrain，不再同时记 food。
+  deliveries.rawGrain=(deliveries.rawGrain||0)+gain;
  }
  else{
   if(key==='tools')gain=Math.min(gain,Math.max(0,p2ToolCap()-resources.tools));
   resources[key]+=gain;
+  deliveries[key]=(deliveries[key]||0)+gain;
  }
- deliveries[key]=(deliveries[key]||0)+gain;
  if(lesson)lessonReceipt(l,gain);
  if(l.leather){
   resources.leather+=l.leather;deliveries.leather+=l.leather;l.leather=0;
@@ -145,7 +149,7 @@ function activeHaulers(){return villagers.filter(v=>v.lot).length}
 const PICKUP_URGENT_DELAY=6,PICKUP_BACKLOG_DELAY=.75,PICKUP_BACKLOG_LOTS=4;
 function foodLotBacklog(){
  let n=0;
- for(const l of groundLots)if((l.kind==='food'||l.kind==='hunter'||l.kind==='rawGrain')&&!l.worker?.carry)n++;
+ for(const l of groundLots)if((l.kind==='food'||l.kind==='flour'||l.kind==='hunter'||l.kind==='rawGrain')&&!l.worker?.carry)n++;
  return n;
 }
 function offerPickup(v,lots,tried,urgent,foodOnly=false){
@@ -169,6 +173,7 @@ function offerPickup(v,lots,tried,urgent,foodOnly=false){
 function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false,foodKind=null){
  const l={id:groundLotId(),fx:b?.x,fz:b?.z,source:clearing?'clearing':b?.type||'quarry',x:v.x,z:v.z,amount,kind,leather,since:gameTime};
  if(kind==='food')l.foodKind=foodKind||p2.food.kindFor(v);
+ if(kind==='flour')l.foodKind='flour';
  if(kind==='rawGrain'){
   l.foodKind='grain';
   if(lesson&&isField(b))lessonAdd('raw',amount);

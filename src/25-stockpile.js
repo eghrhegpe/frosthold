@@ -14,7 +14,7 @@ function syncStockpile(){
  if(!stockpile.visible)return;
  for(const kind of ['wood','food','stone']){
   const im=stockInst[kind],units=kind==='wood'?5:kind==='food'?6:4;
-  const count=Math.min(PILE_MAX,Math.ceil(Math.max(0,kind==='food'?storedFood(null)+grainStock(null):resources[kind])/units));
+  const count=Math.min(PILE_MAX,Math.ceil(Math.max(0,kind==='food'?storedFood(null)+storedFlour(null):resources[kind])/units));
   if(im.userData.n===count)continue;
   for(let i=0;i<count;i++){
    const {x,y,z}=pileSlot(kind,i);

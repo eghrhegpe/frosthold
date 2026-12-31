@@ -19,7 +19,7 @@ function runtimeSnapshot(){
   stockReached:typeof stockReached==='function'?!!stockReached(b):false,
   workers:(b.workers||[]).map(v=>villagerIndex.get(v)).filter(i=>i!=null),
   occupants:b.occupants??0,millGrain:round(b.millGrain,2),
-  grainStock:round(b.rawGrain,2),foodStock:round(b.foodStock,2),
+  flourStock:round(b.flourStock,2),foodStock:round(b.foodStock,2),
   sownCount:Array.isArray(b.sown)?b.sown.filter(Boolean).length:null,
   region:b.region?b.region.length:null
  }));
