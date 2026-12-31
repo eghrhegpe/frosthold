@@ -103,7 +103,7 @@ globalThis.__sim = {
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels,
   regularForageUsed, regularForageLeft, regularForageTake,
-  buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone,
+  buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
   goalState,siteStatus,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
@@ -571,6 +571,8 @@ const sim0 = boot(); simCount++;
  const sim=boot(); simCount++;
  const mill=sim.buildings.find(b=>b.type==='lumber');
  const other={...mill};
+ // 护林小屋种植默认开启时停产线只停采伐、工人仍会补种，岗位数不为 0；这里测的是“到线停产”，先把补种关掉
+ mill.forestPlant=other.forestPlant=false;
  mill.stopAt=sim.resources.wood;
  const gated=sim.jobLimit(mill)===0&&sim.jobLimit(other)>0;
  sim.resources.wood--;
@@ -1137,13 +1139,15 @@ const sim0 = boot(); simCount++;
   const w0 = sim.resources.wood, f0 = sim.resources.food;
   let valid=true, cuts=0, closePairs=0, blocked=0;
   for(let tick=0;tick<6000;tick++){
-    const targets=sim.villagers.filter(v=>v.job?.type==='lumber'&&v.state==='working');
+    // 种植默认开启后，护林工砍完会去补种（planting：树桩或空地、treeId 可为负）；这里只看采伐动作
+    const targets=sim.villagers.filter(v=>v.job?.type==='lumber'&&v.state==='working'&&!v.planting);
     const ids=new Set(targets.map(v=>v.treeId));
     valid &&= ids.size===targets.length && targets.every(v=>{
       const p=sim.treePositions[v.treeId];
       return p&&!sim.removedForest.has(v.treeId)&&Math.abs(Math.hypot(p.x-v.x,p.z-v.z)-.53)<.006;
     });
-    const n=sim.removedForest.size;
+    // 补种树桩完成时也会把树桩计入 removedForest（标记“已补种”），不算采伐；先区分两者的来源
+    const removedBefore=new Set(sim.removedForest),stumpsBefore=new Set(sim.stumps),sapBefore=new Set(sim.saplings),treesBefore=sim.treePositions.length;
     sim.stepWorld(.05);
     if(tick<2400){
       for(const [i,v] of sim.villagers.entries()){
@@ -1154,7 +1158,11 @@ const sim0 = boot(); simCount++;
         }
       }
     }
-    const count=sim.removedForest.size-n;
+    const fresh=[...sim.removedForest].filter(id=>!removedBefore.has(id));
+    const planted=fresh.filter(id=>id>=treesBefore||stumpsBefore.has(id)||sapBefore.has(id)); // 空地新树位或树桩/幼苗补种
+    const felled=fresh.filter(id=>!planted.includes(id));
+    valid &&= planted.every(id=>targets.every(v=>v.treeId!==id));
+    const count=felled.length;
     if(count)valid &&= targets.every(v=>!sim.removedForest.has(v.treeId))&&[...ids].filter(id=>sim.removedForest.has(id)).length===count;
     cuts+=count;
   }
@@ -2778,7 +2786,7 @@ function scriptedRun() {
 {
   const sim = boot(); simCount++;
   sim.buildings.push({ type: 'house', progress: 1 });
-  sim.resources.food = 50;
+  sim.resources.food = 500; // 口粮充足到能过增长门槛（新增人口需撑到下茬收获），才能测到健康阻断
   sim.resources.health = 10;
   sim.seasonIndex = 2;
   sim.resources.firewood = 0;
@@ -3103,6 +3111,69 @@ simCount+=8;
  site.active=false;
  for(let i=0;i<1500&&v.state==='toSite';i++)s.stepWorld(.05);
  check('T15 暂停后已装货的木材仍交付一次',loaded&&site.materialsDelivered===5&&!site.materialsInTransit&&!v.carry&&!v.lastInterrupt);
+}
+
+// ---- T20 自由经营引导修正：建议优先级 / 林业默认轮伐 / 人口增长口粮门槛 -------------------------------
+{
+  const sim = boot(); simCount++;
+  sim.seasonIndex = 2; sim.resources.firewood = 0;
+  const fire = sim.goalState().blockers.find(b => b.id === 'firewood');
+  const adv = sim.buildSeqAdvice();
+  check('T20a 秋季缺柴且未建劈柴场时建议劈柴场，不被阶段候选（民居）抢先',
+    !!fire && /data-mode="woodcutter"/.test(fire.attr) && adv && adv.type === 'woodcutter' && adv.title === fire.cta, { fire, adv });
+  sim.seasonIndex = 0;
+  check('T20b 春夏无柴火 blocker，阶段建议仍从民居开始', sim.buildSeqAdvice()?.type === 'house');
+  sim.resources.wood = 12;
+  const adv2 = sim.buildSeqAdvice();
+  check('T20c 民居付不起时改建议付得起的阶段候选（采集小屋）', adv2 && adv2.type === 'gather', { adv2 });
+  sim.resources.wood = 2;
+  const adv3 = sim.buildSeqAdvice();
+  const s3 = sim.buildSeqState();
+  check('T20d 候选都付不起时保留首个阶段目标（民居），HUD 写出缺口并禁用按钮',
+    adv3 && adv3.type === 'house' && sim.p2.buildSequence.hudHtml(s3, adv3, s3.progress).includes('data-build-advice="house" disabled'), { adv3 });
+}
+{
+  const sim = boot(); simCount++;
+  const yard = sim.buildings.find(b => b.type === 'lumber');
+  const opts = sim.forestOptions(yard);
+  check('T20e 护林小屋默认采伐与补种都开', opts.cut === true && opts.plant === true, opts);
+  sim.save();
+  const raw = JSON.parse(sim.savedRaw), idx = raw.buildings.findIndex(b => b.type === 'lumber');
+  for (const [mode, cut, plant] of [[0, true, false], [1, false, true], [2, true, true]]) {
+    const d = JSON.parse(JSON.stringify(raw));
+    delete d.buildings[idx].forestCut; delete d.buildings[idx].forestPlant; d.buildings[idx].forestMode = mode;
+    sim.savedRaw = JSON.stringify(d); sim.load();
+    const y = sim.buildings.find(b => b.type === 'lumber'), o = sim.forestOptions(y);
+    check(`T20f 旧档 forestMode=${mode} 迁移为 cut=${cut} plant=${plant}`, o.cut === cut && o.plant === plant && y.forestCut === cut && y.forestPlant === plant, { mode, o });
+  }
+  {
+    const d = JSON.parse(JSON.stringify(raw));
+    delete d.buildings[idx].forestCut; delete d.buildings[idx].forestPlant; delete d.buildings[idx].forestMode;
+    sim.savedRaw = JSON.stringify(d); sim.load();
+    const o = sim.forestOptions(sim.buildings.find(b => b.type === 'lumber'));
+    check('T20g 新格式存档缺省（没有 forestMode/开关字段）恢复为采伐+补种都开', o.cut === true && o.plant === true, o);
+  }
+  {
+    const d = JSON.parse(JSON.stringify(raw));
+    d.buildings[idx].forestCut = false; d.buildings[idx].forestPlant = false;
+    sim.savedRaw = JSON.stringify(d); sim.load();
+    const o = sim.forestOptions(sim.buildings.find(b => b.type === 'lumber'));
+    check('T20h 存档里显式关闭的开关读档仍尊重（都关）', o.cut === false && o.plant === false, o);
+  }
+}
+{
+  const sim = boot(); simCount++;
+  sim.buildings.push({ type: 'house', progress: 1 });
+  sim.seasonIndex = 2; sim.seasonTime = 0; sim.resources.food = 55; sim.resources.health = 85;
+  const blocked = sim.growthBlockReason();
+  sim.popTimer = 0; const pop0 = sim.villagers.length;
+  sim.fast(30);
+  check('T20i 秋季无在长作物且口粮撑不到下茬收获时，自然增长暂停并给出原因',
+    blocked.code === 'food' && /撑不到下茬/.test(blocked.text) && sim.villagers.length === pop0, { blocked, pop: sim.villagers.length });
+  sim.resources.food = 900;
+  const ok = sim.growthBlockReason();
+  sim.popTimer = 0; sim.fast(1);
+  check('T20j 口粮充足后恢复自然增长', ok.code === 'ready' && sim.villagers.length > pop0, { ok, pop: sim.villagers.length });
 }
 
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------

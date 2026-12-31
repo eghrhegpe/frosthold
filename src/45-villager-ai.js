@@ -53,7 +53,9 @@ Object.assign(p2.jobs,{
  lumber:{stockKey:'wood',work:lumberWork},
 });
 const FORESTRY_RADIUS=4.8;
-function forestOptions(b){return {cut:b.forestCut!==false,plant:b.forestPlant===true}}
+// 默认采伐与补种都开：先砍完成熟树，再补种树桩与空地，树苗 6 季后重新可砍。存档里的
+// forestCut/forestPlant=false 仍按玩家选择关闭（旧档 forestMode 由 60-persistence-loop 迁移）。
+function forestOptions(b){return {cut:b.forestCut!==false,plant:b.forestPlant!==false}}
 // Empty-cell work uses a negative target ID until it creates an actual tree.
 function forestTarget(id){
  if(id>=0)return treePositions[id];
@@ -93,13 +95,15 @@ function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOp
 }
 function lumberApproach(b,v){
  const busy=claims(villagers.filter(w=>w.job?.type==='lumber'),v,'treeId');
- const work=forestryCandidates(b),own=[],stump=[],other=[],spots=workSpots(v);
- for(const task of ['plant','cut'])for(const p of work[task]){
+ const work=forestryCandidates(b),own=[],cut=[],stump=[],grow=[],spots=workSpots(v);
+ // 先砍成熟树、再在树桩上补种、最后才是空地上的新树位：采伐与补种都开时不会因为
+ // 一口气种满整圈空地而让成熟树闲着（旧顺序 plant→cut 会让工人先种完 60 多棵再砍）。
+ for(const task of ['cut','plant'])for(const p of work[task]){
   if(busy.has(p.id))continue;
   const plant=task==='plant';
-  (v.job===b&&p.id===v.treeId&&plant===v.planting?own:plant&&p.id>=0?stump:other).push({...p,plant});
+  (v.job===b&&p.id===v.treeId&&plant===v.planting?own:!plant?cut:plant&&p.id>=0?stump:grow).push({...p,plant});
  }
- for(const pool of [own,stump,other]){
+ for(const pool of [own,cut,stump,grow]){
   if(!pool.length)continue;
   const route=reachableApproach(v,pool,null,ap=>{
    const from=ap.path.at(-2)||v;

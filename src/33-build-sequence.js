@@ -31,20 +31,31 @@ function buildSeqCandidateTypes(s){
  for(const type of s.def.unlocks)add(type);
  return types;
 }
+function buildSeqAdviceOptions(s){
+ const out=[],seen=new Set();
+ const add=a=>{if(a&&buildingDefs[a.type]&&!seen.has(a.type)){seen.add(a.type);out.push(a)}};
+ const blockerAdvice=b=>{
+  const m=/data-mode="([A-Za-z]+)"/.exec(b?.attr||'');
+  return m&&buildingDefs[m[1]]&&s.unlocked.has(m[1])?{type:m[1],title:b.cta,reason:b.title+'：'+b.detail,blocker:b.id}:null;
+ };
+ let blockers=[];
+ try{blockers=(typeof goalState==='function'&&goalState().blockers)||[]}catch(e){}
+ // 秋/冬缺柴且还没劈柴场是季节性硬卡点，排在阶段目标前：否则阶段建议会把木料一直推去扩张，
+ // 错过入冬前建劈柴场（15 木）的窗口。住房/工具等发展类 blocker 仍排在阶段候选之后。
+ for(const b of blockers)if(b&&b.id==='firewood')add(blockerAdvice(b));
+ try{for(const type of buildSeqCandidateTypes(s))if(buildSeqDone(type)===0)add({type,title:buildingDefs[type].label,reason:buildingDefs[type].desc});}catch(e){}
+ for(const b of blockers)if(b&&b.id!=='firewood')add(blockerAdvice(b));
+ return out;
+}
+// 零成本地块（耕地/农田）永远“买得起”，不能当下一步；其余候选取造价真能付得起的，按钮才是可点的。
+function buildSeqAffordable(type){
+ const cost=buildingDefs[type]?.cost||{};
+ return ((cost.wood||0)+(cost.stone||0)>0)&&!buildingShortage(cost);
+}
 function buildSeqAdvice(s){
  s=s||buildSeqState();
- try{
-  for(const type of buildSeqCandidateTypes(s)){
-   if(buildSeqDone(type)===0)return {type,title:buildingDefs[type].label,reason:buildingDefs[type].desc};
-  }
- }catch(e){}
- try{
-  if(typeof goalState==='function')for(const b of goalState().blockers||[]){
-   const m=/data-mode="([A-Za-z]+)"/.exec(b.attr||'');
-   if(m&&buildingDefs[m[1]]&&s.unlocked.has(m[1]))return {type:m[1],title:b.cta,reason:b.title+'：'+b.detail};
-  }
- }catch(e){}
- return null;
+ const options=buildSeqAdviceOptions(s);
+ return options.find(a=>buildSeqAffordable(a.type))||options[0]||null;
 }
 function buildSeqWarn(){
  const warns=[];

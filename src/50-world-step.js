@@ -101,7 +101,7 @@ function stepWorld(dt){
  // back into population instead of being a decorative number.
  if(typeof p2.peopleEnabled==='function'&&p2.peopleEnabled()){
   p2.familyGrowthTick(dt);
- }else if(!lesson&&villagers.length<popCap()&&resources.food>=20&&p2.wellbeing.allowsGrowth()){popTimer-=dt;if(popTimer<=0){p2.food.consume(10,'growth');spawnVillager();villagers.at(-1).readyAt=gameTime+30;popTimer=20;message('新居民来到聚落定居，人口增加！')}}else if(popTimer<8)popTimer=8;
+ }else if(!lesson&&villagers.length<popCap()&&resources.food>=20&&growthFoodSafe()&&p2.wellbeing.allowsGrowth()){popTimer-=dt;if(popTimer<=0){p2.food.consume(10,'growth');spawnVillager();villagers.at(-1).readyAt=gameTime+30;popTimer=20;message('新居民来到聚落定居，人口增加！')}}else if(popTimer<8)popTimer=8;
  p2.wellbeing.declineStep(dt);
  if(!lesson)raidTimer-=dt;if(!lesson&&raidTimer<=0&&!raid){spawnRaid();raidTimer=190;message('警告：狼群自西侧逼近聚落！')}
  if(raid){watchTowersFire(dt);if(raid){const dx=0-raid.x,dz=0-raid.z,d=Math.hypot(dx,dz)||1;raid.x+=dx/d*dt*.35;raid.z+=dz/d*dt*.35;raid.mesh.position.set(raid.x,heightAt(raid.x,raid.z)+Math.abs(Math.sin(gameTime*9))*.04,raid.z);raid.mesh.rotation.y=Math.atan2(dx,dz);if(d<1.2){p2.food.consume(12,'raid');resources.lastBreachAt=gameTime;clearRaid();message('狼群冲破防线，抢走了 12 食物！')}}}

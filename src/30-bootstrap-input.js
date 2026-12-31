@@ -109,7 +109,10 @@ $('inspectToggle').onclick=()=>manageProduction(selected,'toggle');
 $('inspectPriority').onclick=()=>manageProduction(selected,'priority');
 const forestControls={cut:'forestCut',plant:'forestPlant'};
 function refreshForestInspect(b){
- const options=forestOptions(b),candidates=forestryCandidates(b,options);
+ const options=forestOptions(b);
+ // 候选数按「两个开关都打开」的潜力显示，按钮本身表示当前开关；否则种植关着时
+ // 总是显示「可种植 0 处」，玩家会误以为附近没地方可种（开关一开其实是 68 处）。
+ const candidates=forestryCandidates(b,{cut:true,plant:true});
  for(const [key,id] of Object.entries(forestControls)){
   const button=$(id);
   button.classList.toggle('active',options[key]);

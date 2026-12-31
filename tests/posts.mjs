@@ -137,6 +137,7 @@ export function postChecks(boot,firstSpot,check){
   s.workOptions.posts=true;
   for(const site of s.buildings)site.active=site===yard;
   yard.staffLimit=2;
+  s.setForestOption(yard,'plant',false); // 种植默认开启；本段测“只采伐的林区砍光后释放岗位”，需先把补种关掉
   s.assignIdle(a);
   const id=a.treeId;
   s.treePositions.forEach((_,i)=>{if(i!==id)s.removedForest.add(i)});
@@ -158,6 +159,7 @@ export function postChecks(boot,firstSpot,check){
   s.workOptions.posts=true;
   for(const b of s.buildings)b.active=b===yard;
   yard.staffLimit=1;
+  s.setForestOption(yard,'plant',false); // 停产线只停采伐；关掉补种让 stopAt=0 时护林小屋彻底无活
   s.assignIdle(v);
   check('T19 '+action+' 独立岗位与生产任务',v.post===yard&&v.job===yard);
   s.releaseVillager(v);
