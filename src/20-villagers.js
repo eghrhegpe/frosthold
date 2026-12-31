@@ -28,18 +28,23 @@ const _vGeo={};function villagerGeos(){
  _vGeo.head=villagerShape([new THREE.SphereGeometry(.163,10,7),0xeab18a,0,0,0],
   ...[-1,1].map(side=>[box(.028,.04,.025),0x322322,side*.061,0,.145]),
   [box(.043,.043,.036),0xce8263,0,-.033,.159]);
- _vGeo.hood=villagerShape([band(.114,.183,.125),0x633f33,0,.081,-.024],
+ _vGeo.hood=villagerShape([band(.096,.174,.102),0x613d2a,0,.062,-.012],
+  [band(.167,.144,.115),0x503326,0,-.035,-.066],
+  [box(.118,.042,.074).rotateZ(-.22),0x71462f,-.055,.026,.107]);
+ _vGeo.winterHood=villagerShape([band(.114,.183,.125),0x633f33,0,.081,-.024],
   [band(.19,.192,.061),fur,0,.018,0],
   ...[-1,1].map(side=>[box(.055,.138,.15),hide,side*.153,-.066,-.025]));
- // Pack, belt and shearling collar share the torso transform.
- _vGeo.pack=villagerShape([box(.26,.27,.144),hide,0,.026,-.191],
-  [box(.276,.099,.162),0xae7040,0,.112,-.194],
-  [box(.052,.084,.018),brass,0,.05,-.279],
-  [band(.168,.173,.056),boot,0,-.052,0],[box(.063,.044,.022),brass,0,-.052,.147],
-  [band(.167,.222,.083),fur,0,.205,0]);
+ // Keep the torso slot; carrying frames belong to porters, not every resident.
+ const belt=[[band(.168,.173,.056),boot,0,-.052,0],[box(.063,.044,.022),brass,0,-.052,.147]];
+ _vGeo.pack=villagerShape(...belt,[band(.111,.154,.039),0xf1e3c3,0,.192,0]);
+ _vGeo.winterPack=villagerShape(...belt,[band(.167,.222,.083),fur,0,.205,0]);
  _vGeo.leg=villagerShape([band(.074,.062,.205),0x49434a,0,.064,0],
   [band(.079,.069,.135),boot,0,-.088,0],[box(.134,.089,.191),boot,0,-.158,.027]);
- _vGeo.arm=villagerShape([band(.084,.068,.225),0x654739,0,.03,0],
+ _vGeo.arm=villagerShape([band(.082,.068,.157),0xf1e3c3,0,.064,0],
+  [band(.079,.077,.038),0xdac399,0,-.021,0],
+  [band(.054,.046,.093),0xeab18a,0,-.081,0],
+  [new THREE.SphereGeometry(.059,7,5),0xeab18a,0,-.137,0]);
+ _vGeo.winterArm=villagerShape([band(.084,.068,.225),0x654739,0,.03,0],
   [band(.078,.076,.047),fur,0,-.08,0],[new THREE.SphereGeometry(.067,7,5),boot,0,-.137,0]);
  // Head and torso bob together. Bake each outfit around the hat pivot.
  const iron=0x53616a,straw=0xe3b958,pine=0x365643;
@@ -50,10 +55,9 @@ const _vGeo={};function villagerGeos(){
   miner:villagerShape([band(.106,.195,.145),iron,0,.086,0],
    [band(.207,.211,.04),0x87979c,0,.017,0],[box(.09,.084,.05),brass,0,.059,.166],
    [box(.057,.052,.015),0xffeba3,0,.059,.196]),
-  logger:villagerShape([band(.143,.185,.129),0xb5412c,0,.105,0],
-   [band(.207,.204,.083),0x513325,0,.025,0],
-   ...[-1,1].map(s=>[box(.066,.15,.16),0x513325,s*.164,-.068,-.015]),
-   [band(.197,.277,.093),0xb78155,0,-.217,0]),
+  logger:villagerShape([band(.104,.18,.112),0xb65537,0,.073,0],
+   [band(.185,.185,.047),0x893d29,0,.022,0],
+   [box(.076,.126,.054).rotateZ(.38),0xb65537,.067,-.047,-.157]),
   builder:villagerShape([band(.105,.18,.115),0xcd762f,0,.08,0],
    [band(.189,.19,.043),boot,0,.024,0],[box(.29,.03,.108),hide,0,.016,.159],
    [box(.212,.32,.029),hide,0,-.411,.165],[box(.154,.088,.029),0xb27546,0,-.461,.19]),
@@ -151,7 +155,14 @@ function villagerOutfit(v){
  return v.cargo.visible?'porter':v.farmPost?'farmer':'hood';
 }
 function commitVillagerInstances(){
- const P=villagerParts(),outfits=villagerGeos().outfits;
+ const P=villagerParts(),G=villagerGeos(),outfits=G.outfits;
+ const winter=seasonIndex===3;
+ if(G.winter!==winter){
+  G.winter=winter;
+  P.hood.geometry=winter?G.winterHood:G.hood;
+  P.pack.geometry=winter?G.winterPack:G.pack;
+  P.armL.geometry=P.armR.geometry=winter?G.winterArm:G.arm;
+ }
  // Compact only the active outfits; no invisible copies of every hat per villager.
  for(const k in P)P[k].count=Object.hasOwn(outfits,k)?0:_nextVillagerSlot;
  for(const v of villagers){
