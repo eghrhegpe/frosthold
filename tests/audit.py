@@ -370,9 +370,19 @@ def scenario_raid(pw, url):
     check("S8.1 raid spawns with a visible mesh in the scene graph", s1["raid"] and s1["meshInWorld"], s1)
     r = page.evaluate(WAIT_RAID, 45)
     check("S8.2 undefended raid reaches the hall and steals food", (not r["raid"]) and r["msg"] and "抢走" in r["msg"], r)
-    # --- with a watch tower near the western approach
-    placed = page.evaluate("""() => { const F = window.__frost; F.resources.wood = 300; F.resources.stone = 300; return F.placeBuilding('watch', -3, -1, 0); }""")
-    check("S8.3 watch tower placement accepted (costs 35 wood + 10 stone)", placed is True)
+    # --- with a watch tower near the western approach (scan a legal spot: starter plots depend on world seed)
+    placed = page.evaluate("""() => {
+      const F = window.__frost; F.resources.wood = 300; F.resources.stone = 300;
+      let best = null, score = Infinity;
+      for (let x = -8; x <= 8; x++) for (let z = -8; z <= 8; z++) {
+        if (!F.canPlace('watch', x, z, 0)) continue;
+        const s = Math.hypot(x + 3, z + 1) + 0.25 * Math.hypot(x, z);
+        if (s < score) { score = s; best = {x, z}; }
+      }
+      if (!best) return {ok: false};
+      return {ok: F.placeBuilding('watch', best.x, best.z, 0) === true, x: best.x, z: best.z};
+    }""")
+    check("S8.3 watch tower placement accepted (costs 35 wood + 10 stone)", placed.get("ok") is True, placed)
     st0 = page.evaluate("() => ({...window.__frost.resources})")
     page.evaluate("() => window.__frost.fast(200)")
     st = page.evaluate("() => window.__frost.snapshot().buildings.map(b => [b.type, b.progress])")
