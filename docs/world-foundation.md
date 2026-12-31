@@ -1,18 +1,16 @@
-# Frosthold 基础世界架构研究与第一阶段重构（2026-12-31）
+# Frosthold 基础世界架构研究与两阶段重构（2026-12-31）
 
-> 本轮目标：暂停新增玩法，先补齐世界创建、地形/种子、空间占用、世界身份与存档生命周期。先研究现状与依赖，再按可验证的切片实施。本文记录现状判断、目标模型、已完成的第一阶段，以及尚未实施部分的真实依赖。
+> 目标：暂停新增玩法，先补齐世界创建、地形/种子、空间占用、世界身份、存档生命周期与挑战任务化。本文记录最终落地结构、验证方式、实测结果与遗留风险。
 
 ## 1. 结论先行
 
-此前的问题不是测试太少，而是**世界还没有成为独立于入口、存档槽和教学任务的实例**：
+现在世界是一个独立于入口、存档槽和教学任务的实例：
 
-- 地图生成是 `src/00-scene.js` 顶层隐式执行的一段代码，种子固定为 `719`、尺寸固定为 `22×22`；页面刷新同时承担世界创建职责。
-- 自由经营与五年挑战各自定义起始布局、起始道路、默认农事，甚至各自使用一个存档槽；切换任务等于切换世界。
-- 空间占用判定散落在 `placeBlockReason`、`roadLand`、`rotateInspect` 中，农田曾经单独检查道路，普通建筑可以覆盖道路（铺好的路被建筑压住就是这个洞）。
-- 存档没有世界身份和地图种子；读档默认当前页面已经由同一套隐式地形生成，无法区分“加载已有世界”和“新建世界”。
-- 挑战专属经济/生态规则通过 `SCENARIO` 和 `lesson` 侵入模拟主循环；现有等价性测试又用共享夹具覆盖掉了入口差异，只能证明模拟引擎“可统一”，不能证明产品统一。
-
-因此本轮按以下顺序推进：**先把世界本身做成可创建、可识别、可保存/恢复的底座，再统一入口初始化，最后把挑战降为附加任务并删除挑战专属模拟规则。**
+- **一个统一世界基线**：`src/00-scenario.js` 只保留一份 `SCENARIO`（`id:'free'`），自由经营与五年挑战共用同一套经济、生态、生产、劳动、林食、仓储规则与同一个存档槽 `frosthold-three-save`。
+- **一个确定性世界创建过程**：`createWorld({seed,width,height})` / `generateWorldTerrain()` 接受种子参数，同参数产生同一张地图与同一批树位，不同种子产生不同的有效地图；默认种子仍是 `719`、尺寸仍固定 `22×22`。
+- **一个统一空间占用表**：`SPACE_RULES` / `spaceCompatReason(kind,tile)` 判定建筑、道路、森林、岩石、水域之间的兼容关系，建筑不能压道路，旋转与铺路复用同一判定。
+- **一个世界存档 + 可附加任务**：五年挑战是附加在当前世界存档上的任务对象（存档字段 `challenge`），可在同一世界随时附加/解除，只记录目标、成绩、教学提示与年账；它不切换世界、不切换存档槽，也不再拥有第二套模拟规则。
+- **真实旧档保留**：旧挑战槽 `frosthold-first30-v1` 只在统一槽为空且通过 `?first30` / `?legacy=first30` 进入时只读载入；旧 `lesson` 字段可读成 `challenge` 任务，旧 `scenarioRun` 忽略；保存只写统一槽，不改旧槽。
 
 ## 2. 目标模型
 
@@ -23,9 +21,9 @@ World =
   entities   trees / rocks / buildings / roads / villagers
   state      resources / deliveries / clock / rng state ...
 
-Save       = World identity + world snapshot (one world, one save)
-Task/Quest = attaches to a World; observes state, defines goals/tutorial/score,
-             must not redefine terrain, economy, ecology or simulation rules.
+Save       = World identity + world snapshot + optional Challenge task
+Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
+             never redefines terrain, economy, ecology or simulation rules.
 ```
 
 生命周期约定：
@@ -33,17 +31,16 @@ Task/Quest = attaches to a World; observes state, defines goals/tutorial/score,
 | 操作 | 语义 | 对世界种子的影响 |
 | --- | --- | --- |
 | 新建世界 `newWorld(seed)` | 清空当前入口存档，用新种子创建新世界实例 | 新种子（未指定时随机生成） |
+| `?new=1&seed=N` | 启动时忽略旧存档，创建新世界并清理 `new` 参数 | N |
+| `?seed=N` | 没有存档时作为新世界种子；已有存档时存档世界优先 | 新世界时为 N |
 | 重置存档 `#reset` | 清空当前存档，用当前世界种子重开新实例 | 保持当前种子/地形 |
-| 保存 `save()` | 写入世界身份、种子、尺寸、随机状态与模拟快照 | 不改 |
-| 加载 `load()` | 启动时先按存档世界种子生成同一张地图，再恢复快照 | 采用存档种子 |
-
-地图生成被整理为 `createWorld({seed,width,height})` / `generateWorldTerrain()`：相同种子与参数产生相同地形和树位，不同种子产生不同有效地图。`seed=719` 仍是标准测试地图，并保留原来的随机流消耗顺序（地形 → 树位 → 树朝向 → 岩石旧抽样 → 岸边装饰），所以既有 golden 与长期测试数值不变。
-
-当前仍固定 `22×22`（`createWorld` 对其它尺寸显式报错）；地图尺寸选择属于后续 P2，不把尺寸变量半途扩散到全项目。
+| 保存 `save()` | 写入世界身份、种子、尺寸、随机状态与模拟快照；任务存在时写 `challenge` | 不改 |
+| 加载 `load()` | 启动时先按存档世界种子生成同一张地图，再恢复快照与任务 | 采用存档种子 |
+| 附加/解除挑战 | `attachChallengeTask()` / `detachChallengeTask()`，只增删任务对象并保存 | 不改世界身份/地形/建筑/道路 |
 
 ## 3. 空间占用：一张共享表
 
-`src/10-defs-buildings.js` 现在定义唯一一份 `SPACE_RULES` 与 `spaceCompatReason(kind, tile, ignoreBuilding)`：
+`src/10-defs-buildings.js` 定义唯一一份 `SPACE_RULES` 与 `spaceCompatReason(kind, tile, ignoreBuilding)`：
 
 | 占用者 | 建筑 | 道路 | 树木 | 岩石 | 水域 |
 | --- | --- | --- | --- | --- | --- |
@@ -51,80 +48,113 @@ Task/Quest = attaches to a World; observes state, defines goals/tutorial/score,
 | 普通道路 | 禁止 | 允许连接 | 清障后允许 | 禁止（需先开采） | 禁止 |
 | 桥梁（预留） | 禁止 | 允许连接 | 清障后允许 | 禁止 | 允许 |
 
-- `placeBlockReason` 对建筑占地统一调用该表，不再只给 `plot` 单独查道路；普通建筑不能压在道路上。
+- `placeBlockReason` 对建筑占地统一调用该表，不再只给 `plot` 单独查道路。
 - `roadLand` 直接复用 `spaceCompatReason('road', tile)`；道路不能穿过建筑/工地、岩石和水域，但可以连接已有道路、穿过可清障的森林。
 - 旋转建筑 `rotateInspect` 使用同一判定（忽略自身建筑），不能转到道路/其他建筑/水域上。
 - 建筑施工清障、铺路清林继续复用既有流程，把“清障后允许”落成实际删树/清石动作；旧存档已有的重叠状态原样保留，不强制重写。
 
-## 4. 世界身份、种子与存档
+## 4. 世界创建、身份与存档
 
-`src/00-scenario.js` 提前到场景入口第一位，在 `00-scene.js` 生成地形之前解析：
+`src/00-scenario.js` 在 `00-scene.js` 生成地形之前解析启动配置：
 
-- 当前入口（`?first30` 为挑战槽，否则自由槽）；
-- 该槽已有存档里的 `world.seed/id/width/height`；
-- 没有存档时，`?seed=N` 作为新世界入口；`?new=1&seed=N` 表示显式新世界并丢弃旧状态。
+- 统一槽 `frosthold-three-save` 优先；
+- 统一槽为空且地址带 `?first30` 或 `?legacy=first30` 时，读取旧挑战槽 `frosthold-first30-v1`（只读，`WORLD_BOOT.fromLegacy=true`）；
+- `?new=1` 忽略旧存档；`?new=1&seed=N` 指定新种子，启动后清理 `new` 保留 `seed`；
+- `?first30` 在启动时附加挑战任务（若当前无任务）并立即保存，然后清理 `first30` 参数，不留在地址栏。
 
-`src/00-scene.js` 用解析出的世界配置调用 `createWorld`；`WORLD = {id, seed, width, height}` 成为唯一世界身份。`save()` 写入 `world` 与 `rngState`，`load()`：
+默认初始化（`src/30-bootstrap-input.js`）已删除按模式切换的布局分支，两个入口完全一致：
 
-1. `world.seed` 与当前生成地图不一致时在阶段 1 直接拒绝，不把存档状态套到错误地形上；
-2. 采用存档的 `world.id` 与随机状态，保证第二次存读档幂等；
-3. 旧存档没有 `world` 字段时按真实状态加载（默认种子 719 的地形不变），首次再保存补写世界身份，不迁移建筑坐标、不重新生成地形；
-4. `new=1` 启动时忽略并清理旧存档，从空的初始状态开始。
+- 议事厅 `(0,0)`；
+- 初始耕地 `x=-5..-3, z=1..3`（9 格）；
+- 护林小屋 `(8,-3)`；
+- 24 格起始道路（`x/z ∈ [-3,2]` 外环 + 东侧 `x=3..6, z=-3`）。
 
-界面与接口：底部工具栏保留 `#reset`（按当前种子重置存档），新增 `#newWorld`（新种子生成全新地形）；同时暴露 `newWorld(seed)`，种子非法时拒绝。当前两个入口仍沿用各自存档槽与起始布局，**这属于下一阶段**：需要和挑战任务解耦、教学坐标与挑战 golden 一起改，不能只改一半。
+`save()` 写入 `world:{id,seed,width,height}`、`rngState`、`challenge`（任务存在时）与模拟快照；不再写 `lesson` / `scenarioRun`。`load()`：
 
-## 5. 为什么统一入口初始化与挑战解耦放到下一阶段
+1. `world.seed` 与当前生成地图不一致时直接拒绝；
+2. 采用存档的 `world.id` 与随机状态；
+3. 旧存档没有 `world` 字段时按真实状态加载，首次再保存补写身份，不迁移建筑坐标、不重新生成地形；
+4. 旧挑战档里的 `lesson` 读成 `challenge` 任务，删除 `quota/quotaYear/order/protect/helpUntil/forestUsed/huts/forestForageKey` 等已废弃字段；旧 `scenarioRun` 忽略；
+5. 读档已有任务时先解除再按存档附加，避免残留上一世界的任务状态。
 
-真实依赖关系不是“改一个 if”：
+## 5. 五年挑战：附属于世界的任务
 
-- 起始布局：`30-bootstrap-input.js` 当前按 `SCENARIO.starting.layout` 分裂——自由经营农田 `x=-5..-3`、护林小屋 `(8,-3)`、24 格起始道路；挑战农田 `x=-4..-2`、护林小屋 `(3,-2)`、无起始道路。统一后 `tests/starter_layout.py`、核心 T1、挑战教程计划坐标（`51-lesson-plans.js` 的 `forest(-3,-1)`、`field15/20/25/30` 等）、`experiments/first-30.mjs`、挑战 golden 与多组挑战测试夹具都会改变。
-- 模拟规则：`00-scenario.js` 里挑战仍有专属 `production.toolTarget:'order'`、燃料 perPerson/reserve/housingHeat、`forage` 单屋上限 9/首春禁采/预留/保护、`labor` 固定岗位/抢收/教学救济、`immigration` 定时配额、仓储预留。它们被 `46-scenario-engine.js`、`47-production-targets.js`、`60-persistence-loop.js` 等直接读取，并被现有挑战回归（T61 100 seed 压力、T60/T57 等）与教程战役依赖。
-- `lesson` 仍侵入主循环：`50-world-step.js` 的换季/停止检查、`42-harvest.js` 物资回执、`46-scenario-engine.js` 的林食账本位置、`60-persistence-loop.js` 的动画暂停、`60` 中 `scenarioRun` 与 `lesson` 双写。
-- 存档槽与任务绑定：`lessonSwitch`/`lessonButton('enter')` 目前会先保存再切到 `?first30`，也就是另一个存档槽；要实现“同一世界附加/解除挑战”，需要把挑战状态挂在统一世界存档上，并给旧挑战档提供只读兼容路径。
+`src/48-first-30.js` 中任务对象只保存：`startYear`、`arrivals`、`season/annual/years`、`millLog`、`waterDeliveries`、`bestWater`、`waterIdle`、`stable`、`result/summary/skipped` 等观察与教学数据。挑战专属规则已全部删除：
 
-所以下一步按一个完整切片做：**统一为自由经营基线初始化 + 把挑战改成同一世界上的任务对象 + 去掉挑战专属规则并重设目标/教学 + 重写依赖旧布局/旧平衡的教程与挑战回归**。在此之前保留现有挑战行为，避免产生“布局已统一但规则/教程/存档互相打架”的半成品。
+- 取消配额移民 / `runScheduledAdmission` / `scenarioRun` 配额；
+- 取消工具订单、木材预留、燃料人秒预算；
+- 取消林食单屋上限 9、首春禁采、派工预留、护树与 `lessonProtected` 生效分支；
+- 取消教学救济 `teachingRelief`、空闲重试、施工派工优先级等挑战分支；
+- 统一基线：自然增长、公共林食账本 `resources.forestForage`、木柴按已入住住宅热负荷备一季、工具自动补到岗位容量、`millOutputHeadroom=12`、`depotRawGrainBuffer=0`。
 
-## 6. 第一阶段已落地文件
+任务生命周期：
 
-- `src/00-scenario.js`（由 `05-scenario.js` 前移）：入口解析 + `WORLD_BOOT`（存档世界种子优先、`?seed`/`?new` 新世界入口）+ 世界实例 ID。
-- `src/00-scene.js`：`generateWorldTerrain` / `createWorld` 确定性生成；全局 `grid`/`treePositions`/`seed` 由世界实例装配；719 随机流保持。
-- `src/10-defs-buildings.js`：`SPACE_RULES` / `spaceCompatReason` / `buildingSpaceKind`；`placeBlockReason` 接入统一表。
-- `src/31-placement.js`：`roadLand` 复用统一表。
-- `src/30-bootstrap-input.js`、`src/template.html`：重置/新建世界生命周期与入口按钮。
-- `src/60-persistence-loop.js`：`world` + `rngState` 存档，读档世界种子校验、身份/随机状态恢复、旧档兼容、`new=1` 清理。
-- `tools/build-viewer.mjs`：场景模块路径更新到 `00-scenario.js`。
-- `tests/core.mjs`：新增 T63.1–T63.5；`firstSpot` 在中心无合法地块时回退全场合法地块；猎人预热半批测试改用新年度配额；boot 支持 `search/savedRaw` 以从存档种子启动同一世界。
-- `tests/world_lifecycle.py`、`tests/harness.py`：浏览器级验证 719 标准地图 → 新建世界生成不同种子/地形 → 刷新恢复同一世界身份与地形 → 重置保留种子；并暴露 `worldMeta`/`placeBlockReason` 等只读/测试入口。
+- 附加：`attachChallengeTask(saved?, {pause})`，默认从当前 `year` 起算；第五年冬末（`year === startYear + 5`）结算；
+- 解除：`detachChallengeTask()`，保留世界与存档，只去掉任务并保存；
+- 目标：第五年全年 `minPop>=14 && dry===0 && cold===0`；可选成就 `pop>=20`、`tools>=6`、`bestWater>16`；
+- 教学计划（`src/51-lesson-plans.js`、`src/68-lesson-ui.js`）改用动态合法选址，只调用正常放置/施工/工人/交付系统；不再硬编码旧挑战坐标或配额/订单按钮。
 
-## 7. 验证方式
+## 6. 已落地文件
+
+第一阶段（提交 `09bd972`，合并 `origin/main` 为 `4b09951`，文档 `e51e1d7`）：
+
+- `src/00-scenario.js`、`src/00-scene.js`：种子参数化、`createWorld`、`generateWorldTerrain`、世界身份、`WORLD_BOOT`。
+- `src/10-defs-buildings.js`：`SPACE_RULES` / `spaceCompatReason`。
+- `src/31-placement.js`：铺路/旋转接入统一空间表。
+- `src/30-bootstrap-input.js`、`src/template.html`：重置/新建世界入口。
+- `src/60-persistence-loop.js`：`world` + `rngState` 存档与种子校验。
+- `tests/core.mjs`（T63.1–T63.5）、`tests/world_lifecycle.py`。
+
+第二阶段（已合并 `origin/main` 的住宅柴垛/面粉缓冲修复，提交 `ba62dbf` + 合并提交）：
+
+- `src/00-scenario.js`：单一 `SCENARIO` 基线、统一槽 `frosthold-three-save`、旧挑战槽只读启动、`WORLD_BOOT.fromLegacy`、`first30` 运行时状态、`cleanChallengeQuery` / `consumeFreshBootQuery`。
+- `src/30-bootstrap-input.js`：删除挑战布局分支，统一初始建筑/耕地/道路。
+- `src/46-scenario-engine.js`：删除配额移民/工具订单/林食上限与预留，保留公共林食账本与单一接纳机制。
+- `src/45-villager-ai.js`、`src/47-production-targets.js`、`src/12c-building-buffers.js`、`src/35-hud.js`：删除挑战专属护树/采伐/救济/预留/仓储缓冲，统一生产目标。
+- `src/48-first-30.js`：挑战任务化、动态截止年、旧字段清理、`attach/detach`。
+- `src/51-lesson-plans.js`、`src/52-lesson-diagnostics.js`、`src/68-lesson-ui.js`：新教学计划与动态选址、同世界附加/解除面板与年账。
+- `src/60-persistence-loop.js`：`challenge` 存档字段、旧槽兼容载入、读档任务恢复、首次 `?first30` 立即保存。
+- `src/70-pages.js`、`src/69-mobile-tools.js`、`src/49-economy.js`、`src/31-placement.js`、`src/10-defs-buildings.js`：入口文案与旧挑战模式分支清理。
+- `tests/core.mjs`、`tests/equivalence.mjs`、`tests/longrun.mjs`、`tests/first30_browser.py`、`tests/harness.py`、`experiments/first-30.mjs`、`tests/challenge_golden.json`：单基线等价、真入口长期运行、任务附加/解除/旧槽迁移浏览器回归与新挑战 golden。
+- `docs/scenario-config.md`、`docs/world-foundation.md`：同步为第二阶段口径。
+
+## 7. 验证方式与实测
 
 ```bash
+cd /home/user/frosthold/_worktrees/play-main
 node build.mjs
-node tests/core.mjs                        # 核心回归（含 T63.1–T63.5）
+node tests/core.mjs                        # 核心回归（含 T63 世界/旧档/真入口等价）
 node tests/core.mjs --longrun --years=1,5,10
+node tests/core.mjs --lesson30             # 同世界五年挑战教学实验与契约
+python3 tests/first30_browser.py
 python3 tests/world_lifecycle.py
 python3 tests/starter_layout.py
-python3 tests/check_align.py frosthold-threejs.html
 python3 tests/inspect_browser.py
 python3 tests/quick_panels.py
+python3 tests/check_align.py frosthold-threejs.html
 node tests/budget.mjs
+for f in tests/verify_*.mjs; do node "$f" || break; done
 ```
 
-本轮实测（2026-12-31，当前工作树）：
+本轮实测（2026-12-31，`exp/scenario-phase55` 工作树）：
 
-- `node tests/core.mjs`（合并 `origin/main` 最新生产修复后）：**473/473 passed**（新增 T63.1–T63.5 全过；合并后的 golden 保持不变）。
-- `node tests/core.mjs --longrun --years=1,5,10`（合并后）：1/5/10 年三档全部 PASS，`diffs:0 / loadDiffs:0`。
-- `python3 tests/world_lifecycle.py`：PASS（719 标准图、新世界新种子/新地形、刷新恢复同世界、重置保持种子）。
-- `python3 tests/starter_layout.py`、`inspect_browser.py`、`quick_panels.py`：全部 PASS。
+- `node build.mjs`：80 modules 同步，构建 HTML 约 688 KB。
+- `node tests/core.mjs`（合并 `origin/main` 的住宅柴垛/面粉缓冲修复后）：**469/469 passed; booted 359 fresh sims**（145,695 ms，含新增 T62.10 无面包房不磨粉与 T64 住宅柴垛）。
+- `node tests/core.mjs --longrun --years=1,5,10`（合并后）：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`，逐 tick 资源/引用/状态不变量与每年末存读重绑通过；建筑按真实资源积累依次建成（1 年 5 座、5/10 年 7 座；三档耗时约 3.9s / 40.4s / 90.8s）。
+- `node tests/core.mjs --lesson30`：PASS（`lesson30 OK · attached task shares world/save, detach keeps world, legacy lesson save loads`）。
+- `python3 tests/first30_browser.py`：PASS（同世界附加/刷新/解除、全新 `?first30` 与自由入口同初始布局、旧槽只读迁移、迁移保存后正常加载）。
+- `python3 tests/world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py`：全部 PASS。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates（体积为既有提示项）。
-- 全部 `tests/verify_*.mjs`（event/family/frost/housing/market r4/r5/people/jobs/school/trade）通过；贸易专项夹具的 `firstSpot` 同样加了中心区无合法地块时回退全场的逻辑，以适配“建筑不能压道路”的新规则。
-
-手工验证新世界：清空站点数据后打开页面 → 默认 719 标准地图；工具栏“新建世界”生成随机种子并重载；打开 `?seed=24680` 生成不同地图并写入存档；刷新页面/重新打开应恢复同一张地图与同一世界 ID；“重置存档”保留种子、只重开进度。`?new=1` 只消费一次，进入游戏后会从地址栏移除但保留 `seed`，避免之后刷新时再次清档。
+- 全部 `tests/verify_*.mjs`（10 个）：通过（event catalog 133、family 44、frost 28、housing 40、market r4 27、market r5 23、people 41、jobs 30、school 37、trade 28）。
+- 审计专项 `s33/s34/s36`：建造阶段序列与面包房功能断言通过；`s34` 的 console 404 `__frost-report` 属于测试服务器无该端点，非页面逻辑错误。
+- `python3 tests/audit.py frosthold-threejs.html`（合并 `origin/main` 的场景迁移修复后）：**254/254 passed; 0 failed（204.9s）**，覆盖 S1–S36 全量浏览器场景。
+- 挑战基准已按合并后的统一基线重生成：seed 3（pop 20 / tools 23 / food 80.02 / won+challenge）、seed 11（pop 19 / tools 23 / food 87.25 / won 但未达 20 人成就）、seed 19（pop 20 / tools 23 / food 75.57 / won+challenge）。
 
 ## 8. 剩余风险与待办
 
-1. **未完成**：统一入口初始布局、挑战任务对象化、挑战专属规则退场、旧挑战档迁移/兼容、对应的教程坐标与挑战 golden/回归重写（见第 5 节）。
-2. 地图尺寸仍固定 22×22；`WORLD.width/height` 目前只是元数据护栏，真正支持其它尺寸需要把 `SIZE/HALF` 及固定坐标设施一起参数化（P2）。
-3. 空间规则对旧存档中的既有重叠不做强制清理；只保证新放置/旋转/铺路不再制造新重叠。
-4. 挑战槽仍是独立存档槽，因此切换 `?first30` 仍会切换存档世界；这是下一阶段要消除的入口分叉。
-5. 新世界按钮的种子为时间/计数器混合，不消费模拟 RNG；若需要可复现分享，可在控制台调用 `newWorld(12345)` 或直接访问 `?seed=12345`。
+1. 地图尺寸仍固定 `22×22`；`WORLD.width/height` 只是元数据护栏，真正支持其它尺寸需要把 `SIZE/HALF` 及固定坐标设施一起参数化（P2 待做）。
+2. 空间规则对旧存档中的既有重叠不做强制清理；只保证新放置/旋转/铺路不再制造新重叠。桥梁仍在空间表中预留，尚未提供可建造桥梁建筑。
+3. 旧挑战槽迁移是“统一槽为空时一次性只读迁移”；若用户先用统一槽开了新世界，再打开 `?first30` 只会在新世界附加任务，不会加载旧挑战世界（符合“新建与加载分离”的约定，但旧世界需在统一槽为空时迁移）。
+4. 挑战目标/金色数值已按统一基线重标定：取消工具订单后工具自然补到岗位容量，`challenge_golden.json` 中 seeds 3/11/19 的结果已更新；后续若重新设计教学任务目标，需要再次评估 `won/challenge` 判定与 UI 文案。
+5. `src/46-scenario-engine.js` 的空 `scenarioRun={}` 与 `src/45-villager-ai.js` / `src/48-first-30.js` 的 `teachingReliefActive()/lessonProtected()` 只作为旧测试/投影兼容读取点保留，不参与模拟；后续可连同测试一起彻底删除。
+6. 本轮合并了 `origin/main` 的住宅柴垛本地实体缓存、无面包房不磨粉（面粉缓冲目标 12/2 批）与审计场景迁移；后续修改燃料/面粉/审计 UI 时需同时跑核心、`--longrun` 与 `tests/audit.py`，避免两侧再次漂移。

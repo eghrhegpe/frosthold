@@ -3,6 +3,13 @@ import first30_browser as ui
 
 harness = ui.harness
 harness.HOOK += """
+window.projectTile = (x,z) => {
+ controls.update();camera.updateMatrixWorld();
+ const t=cellAt(x-.5,z-.5);
+ const p=new THREE.Vector3(x-.5,t?t.y-.08:0,z-.5).project(camera);
+ const r=renderer.domElement.getBoundingClientRect();
+ return [r.left+(p.x+1)*r.width/2,r.top+(1-p.y)*r.height/2];
+};
 window.checkDetails=()=>{
  const b={type:'barn',progress:1,foodStock:11,flourStock:0,workers:[]};
  const check=(expected,actual)=>{if(!actual.includes(expected))throw Error(expected+' / '+actual)};

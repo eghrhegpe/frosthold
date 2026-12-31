@@ -230,7 +230,7 @@ function describePlan(plan,touch){
   text=size+' · 可建 '+f.added+' 格'+(skipped?' · 跳过 '+skipped+' 格':'');
   text+=stoneQuote(cells.filter(c=>c.ok&&c.rock).length);
   if(why)text+=' · '+why;
-  else if(touch&&!first30)text+=' · 全村农职上限 '+plotOutlook([]).capacity+'→'+f.capacity;
+  else if(touch)text+=' · 全村农职上限 '+plotOutlook([]).capacity+'→'+f.capacity;
   else text+='。'+plotOutlookText(f);
   text+=touch?(samePoint(start,end)?' · 点另一角或拖圆环':' · 拖边角调整，拖内部移动'):'。松开确认，Esc 取消。';
  }else if(mode==='road'){
@@ -351,7 +351,6 @@ $('mobileConfirm').onclick=()=>{
  if(!plan||$('mobileConfirm').disabled)return;
  if(!applyPlan(plan)){refreshPlacement();return}
  const result=$('status').textContent;
- if(first30)setMode('select');
- else clearPlacement();
+ clearPlacement();
  message(mode==='select'?result:result.split('。')[0]+' · 可继续选址');
 };

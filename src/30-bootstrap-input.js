@@ -1,14 +1,12 @@
 // Starter buildings placed in the central clearing.
 function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
-// Free play reserves the center for circulation and separates fields from forestry.
-// Keep the tutorial's starting geography so its placement and timing lessons stay intact.
+// 所有世界共用同一套默认初始化：议事厅、九格田、护林小屋与起始道路。
+// 自由经营和附加的五年挑战任务必须从完全相同的世界开始，任务不得另设开局模板。
 seedBuild('hall',0,0);
-const starterFieldX=SCENARIO.starting.layout==='challenge'?-4:-5;
-for(let z=1;z<=3;z++)for(let x=starterFieldX;x<starterFieldX+3;x++)seedBuild('plot',x,z);
+for(let z=1;z<=3;z++)for(let x=-5;x<-2;x++)seedBuild('plot',x,z);
 rebuildPlots();
-if(SCENARIO.starting.layout==='challenge')seedBuild('lumber',3,-2);else seedBuild('lumber',8,-3);
+seedBuild('lumber',8,-3);
 function seedStarterRoads(){
- if(SCENARIO.starting.layout==='challenge')return;
  // The ring surrounds both the hall and stockpile. The east spur reaches the
  // lumber yard, leaving 2×2 sites on either side for gathering and firewood.
  const add=(x,z)=>{
@@ -253,7 +251,7 @@ function newWorld(seed){
  if(s===null){message('世界种子必须是 0~4294967295 的整数。');return false;}
  startFreshWorld(s);return s;
 }
-document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=rotatePreview;$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm(first30?'只清除五年挑战存档并按当前世界种子重开？':'确定清除本机存档并按当前世界种子重开？'))startFreshWorld(WORLD.seed)};$('newWorld').onclick=()=>{if(confirm('生成新种子并开始一张全新地形？'))newWorld()};
+document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=rotatePreview;$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm('确定清除当前世界存档并按当前世界种子重开？'))startFreshWorld(WORLD.seed)};$('newWorld').onclick=()=>{if(confirm('生成新种子并开始一张全新地形？'))newWorld()};
 // exp/hotkeys-batch：桌面快捷键（实验原型）。数字/0 按 buildbar 顺序切模式，Space 暂停/继续，R 旋转，H 总览，F 定位所选。
 let lastSpeedForPause=1;
 document.querySelectorAll('#buildbar [data-build]').forEach((b,i)=>{if(i<=9)b.title=(b.title?b.title+' · ':'')+'快捷键 '+(i===9?'0':String(i+1));});

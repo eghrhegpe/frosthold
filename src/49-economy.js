@@ -369,7 +369,7 @@ function economyPage(){
  const trainees=villagers.filter(v=>!readyWorker(v));
  const idle=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
  const reserveStatus=!resources.autoFarm?'关闭':'固定农职';
- return `<div class="pageActions">${pageButton('聚落总览','page:overview',true)}${mobileHUD.matches&&!lesson?lessonButton('enter','五年挑战 · 独立存档'):''}</div>
+ return `<div class="pageActions">${pageButton('聚落总览','page:overview',true)}${!lesson?lessonButton('enter','附加五年挑战任务'):''}</div>
  <div class="pageSection">人口 ${villagers.length} · 劳动力 ${villagers.length-trainees.length} · 空闲 ${idle}</div>
  <p class="pageSub">未成年或安置中 ${trainees.length} 人</p>
  <div class="pageSection">原粮 → 面粉 → 面包加工</div>

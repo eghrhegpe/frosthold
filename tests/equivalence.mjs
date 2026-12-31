@@ -1,105 +1,7 @@
-// Phase 6 跨场景等价测试底座：统一场景政策、规范化世界状态投影与差异定位。
-// 目标不是比较两场景“默认开局”，而是比较：
-//   同初始世界状态 S + 同政策 P + 同随机种子/事件 E + 同一步长
-// 从自由经营与五年挑战入口启动时，模拟引擎产生的规范化状态迁移是否一致。
-export const COMMON_POLICY = {
-  forestry: { defaultPlant: true, cutPlan: 'spatial' },
-  immigration: { mode: 'scheduled', arrivalSeason: 2 },
-  forage: {
-    perTreeSeasonYield: 1.5,
-    perBuildingSeasonCap: 9,
-    firstSeasonAvailable: true,
-    reserveOnAssign: true,
-    protectForageTrees: true,
-  },
-  labor: {
-    fixedPosts: false,
-    autoFarmHarvest: true,
-    teachingRelief: true,
-    idleRetryInterval: 0.5,
-  },
-  production: {
-    toolTarget: 'order',
-    fuel: {
-      perPerson: 0.012, reserve: 4, housingHeat: false,
-      trackWinterRemaining: true, includePlannedArrivals: true, ceil: true,
-    },
-  },
-  storage: { depotRawGrainBuffer: 12, millOutputHeadroom: 12 },
-};
-export const COMMON_FEATURES = { family: false, buildSequence: false, yearbook: false, wildlife: false };
-
-export function applyCommonConfig(sim) {
-  const pol = JSON.parse(JSON.stringify(COMMON_POLICY));
-  for (const k of Object.keys(sim.SCENARIO.policies)) delete sim.SCENARIO.policies[k];
-  Object.assign(sim.SCENARIO.policies, pol);
-  sim.SCENARIO.environment.events.raids = false;
-  for (const k of Object.keys(sim.SCENARIO.features)) delete sim.SCENARIO.features[k];
-  Object.assign(sim.SCENARIO.features, COMMON_FEATURES);
-  return pol;
-}
-
-// 用一份不依赖入口布局的标准存档作为规范化初始世界 S，再分别 load 进两个场景。
-export function makeCanonicalFixture(freeSim) {
-  freeSim.save();
-  const f = JSON.parse(freeSim.savedRaw);
-  delete f.lesson;
-  f.scenarioRun = {
-    immigration: { quota: 0, quotaYear: 0 },
-    toolOrder: 0, protectForage: true, helpUntil: 0,
-  };
-  f.buildStage = 0;
-  f.seasonIndex = 0; f.year = 1; f.seasonTime = 0; f.gameTime = 0;
-  f.popTimer = 12; f.population = 5;
-  f.readyTimes = [0, 0, 0, 0, 0];
-  f.posts = [null, null, null, null, null];
-  f.farmPosts = [null, null, null, null, null];
-  f.homeHouses = [null, null, null, null, null];
-  f.roleCaps = {};
-  f.workOptions = { posts: false, haul: true, crops: true, move: false, grid: true };
-  f.groundLots = [];
-  f.roads = Array.isArray(f.roads) ? f.roads : [];
-  f.plantedTrees = []; f.stumps = []; f.saplings = [];
-  // 保留装修/开局建筑清障产生的地形修改（例如自由经营初始伐木场地基清掉的岩石），
-  // 否则另一入口加载同一建筑时仍会保留岩石格，导致同一格在两边分别是草地和岩石。
-  f.removedForest = Array.isArray(f.removedForest) ? f.removedForest : [];
-  f.clearedRock = Array.isArray(f.clearedRock) ? f.clearedRock : [];
-  f.excavations = Array.isArray(f.excavations) ? f.excavations : [];
-  f.resources = { ...f.resources };
-  delete f.resources.forestForage;
-  delete f.resources.stoneHouseKeys;
-  // 三层食物语义：直接写明五类即食账本（原粮在旧夹具里的 20 份加成保留为 grain），不依赖已删除的 rawGrain 迁移。
-  const seedTypes = f.resources.foodTypes || {};
-  f.resources.foodTypes = {
-    grain: (Number(seedTypes.grain) || 0) + 20,
-    vegetable: Number(seedTypes.vegetable) || 0,
-    protein: Number(seedTypes.protein) || 0,
-    fruit: Number(seedTypes.fruit) || 0,
-    bread: Number(seedTypes.bread) || 0,
-  };
-  delete f.resources.rawGrain; delete f.resources.breadStock; delete f.resources.food;
-  f.resources.flour = 0;
-  Object.assign(f.resources, {
-    wood: 180, stone: 60, firewood: 40,
-    tools: 6, ore: 4, health: 85, autoFarm: true,
-  });
-  f.deliveries = { ...f.deliveries };
-  // 初始伐木场把两个开关都显式写死，避免入口默认差异伪装成政策差异。
-  for (const b of f.buildings || []) {
-    if (b.type === 'lumber') {
-      b.forestCut = true; b.forestPlant = true;
-      delete b.forestCutTokens; delete b.forestCutClock;
-    }
-  }
-  return f;
-}
-
-export function loadCanonicalFixture(sim, fixture, seed = 1234567) {
-  sim.savedRaw = JSON.stringify(fixture);
-  sim.load();
-  sim.rngState = seed;
-}
-
+// 跨入口等价测试底座：规范化世界状态投影与差异定位。
+// 自由经营入口与附加五年挑战任务的真入口从同一世界创建路径、同一基线配置启动；
+// 不覆盖政策、不使用共享夹具或借另一入口存档制造等价条件。
+// projectSimulation 只投影世界与模拟核心状态（不含任务进度、世界实例 id），任务对象有无不影响结果。
 const round = (n, d = 4) => Number.isFinite(Number(n)) ? Number(Number(n).toFixed(d)) : null;
 
 function sortedPairs(obj, digits = 4) {
@@ -157,13 +59,9 @@ export function projectSimulation(sim) {
   const resources = { ...sim.resources };
   delete resources.forestForage;
 
-  let ledger;
-  if (sim.lesson) {
-    ledger = { storedKey: sim.lesson.forestForageKey ?? null, used: sim.lesson.forestUsed, huts: sim.lesson.huts };
-  } else {
-    const st = sim.resources.forestForage;
-    ledger = st ? { storedKey: st.key ?? null, used: st.used, huts: st.huts } : { storedKey: null, used: {}, huts: {} };
-  }
+  // 公共林食账本只有世界库存这一份，与 challenge 任务是否存在无关。
+  const st = sim.resources.forestForage;
+  const ledger = st ? { storedKey: st.key ?? null, used: st.used, huts: st.huts } : { storedKey: null, used: {}, huts: {} };
 
   const lots = sim.groundLots.map(projectLot).sort((a, b) =>
     String(a.kind).localeCompare(String(b.kind)) || (a.logicalId ?? 0) - (b.logicalId ?? 0)
@@ -210,8 +108,7 @@ export function projectSimulation(sim) {
     resources,
     deliveries: { ...sim.deliveries },
     forestLedger: (() => {
-      // 过期账本等价于空账本：自由经营把旧季账本留在 resources.forestForage 直到下次采集懒重置，
-      // 五年挑战在换季时立即清空 lesson 账本；规范化投影必须忽略已过期存储，只比较有效当前季账本。
+      // 过期账本等价于空账本：采集账本在换季后可能保留到下次访问才重置，规范化投影只比较当前季有效账本。
       const seasonKey = sim.year * 4 + sim.seasonIndex;
       const valid = ledger.storedKey === seasonKey;
       return {
