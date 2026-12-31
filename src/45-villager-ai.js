@@ -3,7 +3,7 @@ let _freeHomeSpots=null,_freeHomeSpotsKey='';
 function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF)*SIZE+Math.floor(s.x+HALF)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
 function gatherForestOk(b){return forestTrees(b).length>0}
 // R8：劈柴/采集/伐木周期迁入 p2.jobs；仅实际产出返回 true（外层计磨损），不足/采尽/补种/树失则等待或退岗。
-function woodcutterWork(v,b){if(woodPolicy.spend(2)){dropGoods(v,b,'firewood',+(4*p2.yieldMult(v,b)).toFixed(2));return true}}
+function woodcutterWork(v,b){if(buildingOutputFull(b))return false;if(buildingConsumeInput(b,'wood',2)){dropGoods(v,b,'firewood',+(4*p2.yieldMult(v,b)).toFixed(2));return true}}
 function gatherWork(v,b){
  if(!gatherForestOk(b)){releaseVillager(v);message('采集小屋附近的森林已被砍光，请保留森林或迁建。');return false}
  const got=forageConsume(v,b,3*p2.yieldMult(v,b));
@@ -477,7 +477,7 @@ function needsCarrier(site){
 // Index stable targets once per step, including unfinished workplaces that may
 // open mid-step. Lots change on every drop and pickup, so keep the live list.
 function publishTasks(board){
- const sites=[],production=[],fields=[],grain=[],mills=[];
+ const sites=[],production=[],fields=[],grain=[],mills=[],supply=[];
  for(const b of buildings){
   if(b.removed)continue;
   if(b.progress<1)sites.push(b);
@@ -485,9 +485,10 @@ function publishTasks(board){
   if(isField(b))fields.push(b);
   if(b.type==='mill'||b.type==='hall')grain.push(b);
   if(b.type==='mill')mills.push(b);
+  if(b.type!=='mill'&&buildingHasInputBuffer(b))supply.push(b);
  }
  sites.sort((a,b)=>(b.priority||1)-(a.priority||1));
- Object.assign(board,{sites,production,fields,grain,mills,lots:groundLots});
+ Object.assign(board,{sites,production,fields,grain,mills,supply,lots:groundLots});
 }
 function offerSiteSupply(v,sites){
  if(resources.wood<=0)return false;
@@ -526,6 +527,8 @@ function offerConstruction(v,board){
 const taskOffers={
  food:(v,b,t)=>offerPickup(v,b.lots,t,false,true),
  mill:(v,b)=>offerMillSupply(v,b.mills),
+ refill:(v,b,t)=>offerBuildingInputSupply(v,b.supply,t,true),
+ supply:(v,b,t)=>offerBuildingInputSupply(v,b.supply,t,false),
  grain:(v,b,t)=>assignProduction(v,b.grain,false,t),
  field:(v,b,t)=>assignProduction(v,fieldGroup(v.farmPost),false,t),
  urgent:(v,b,t)=>offerPickup(v,b.lots,t,true),
@@ -534,8 +537,8 @@ const taskOffers={
  production:(v,b,t)=>assignProduction(v,b.production,false,t)
 };
 const reliefTasks=['food','mill','grain'];
-const workerTasks=['construction','mill','urgent','production','haul'];
-const farmerTasks=['field','mill','urgent','grain','haul','construction','production'];
+const workerTasks=['construction','mill','refill','urgent','production','supply','haul'];
+const farmerTasks=['field','mill','refill','urgent','grain','supply','haul','construction','production'];
 function teachingReliefActive(){
  return SCENARIO.policies.labor.teachingRelief
   && gameTime<(scenarioRun.helpUntil||0)
@@ -719,7 +722,7 @@ function stepVillagers(dt){
     // 采集/狩猎与其它岗位一样走 p2.jobs[*].work（内部读同一份公共林食账本）。
     if(productionJobStopped(b))releaseVillager(v);
     // 仅 work() 返回 true（实际产出）时计周期磨损；stonePit 每批 4 点，其余 1 点。
-    else if(rule){if(rule.work(v,b))p2.afterCycle(v,b,b.type==='stonePit'?4:1)}
+    else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b))p2.afterCycle(v,b,b.type==='stonePit'?4:1)}
    }
   }
   const tile=grid[Math.floor(v.z+HALF)*SIZE+Math.floor(v.x+HALF)];

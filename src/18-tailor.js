@@ -43,8 +43,8 @@ p2.clothesFuelMult=p2ClothesFuelMult;
 p2.jobs.tailor={
   canAssign(b,v){return true},
   work(v,b){
-    if((resources.leather??0)<P2_TAILOR_LEATHER_COST)return false;
-    resources.leather-=P2_TAILOR_LEATHER_COST;
+    if(buildingOutputFull(b))return false;
+    if(!buildingConsumeInput(b,'leather',P2_TAILOR_LEATHER_COST))return false;
     resources.leatherUsed=(resources.leatherUsed||0)+P2_TAILOR_LEATHER_COST;
     dropGoods(v,b,'clothes',P2_TAILOR_CLOTHES_PER_CYCLE);
     return true;

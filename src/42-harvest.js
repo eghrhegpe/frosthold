@@ -63,6 +63,20 @@ function collectLot(v){
 }
 function finishLot(v){
  const l=v.lot;
+ // 建筑主原料缓存：送货批次抵达后存入建筑内部，不经过全村库存二次入库。
+ if(l.dest){
+  const dest=l.dest;
+  if(dest&&!dest.removed&&dest.progress>=1){
+   ensureBuildingInputs(dest);
+   dest.inputs[l.kind]=(Number(dest.inputs[l.kind])||0)+l.amount;
+   groundLots.splice(groundLots.indexOf(l),1);leaveLot(v);return;
+  }
+  // 目标建筑被拆除/不存在：批次退回全村库存，不制造也不吞掉物资。
+  const key=l.kind==='hunter'?'food':l.kind==='tool'?'tools':l.kind;
+  if(key==='flour')p2.flour.add(l.amount);
+  else resources[key]=(Number(resources[key])||0)+l.amount;
+  groundLots.splice(groundLots.indexOf(l),1);leaveLot(v);return;
+ }
  if(l.mill){
   if(!l.mill.removed)l.mill.millGrain=(l.mill.millGrain||0)+l.amount;
   if(!l.mill.removed){groundLots.splice(groundLots.indexOf(l),1);leaveLot(v);return}
@@ -112,6 +126,7 @@ function reservedFood(store,except){
  return groundLots.reduce((sum,l)=>sum+(l!==except&&l.worker&&!l.mill&&l.foodKind&&(store===undefined||l.store===store)?l.reserved||0:0),0);
 }
 function hasRoom(l){
+ if(l.dest&&!l.dest.removed&&l.dest.progress>=1&&l.dest.active!==false)return true;
  if(l.mill&&!l.mill.removed&&l.mill.active!==false)return true;
  delete l.mill;
  if(l.foodKind){
@@ -124,6 +139,11 @@ function reserveFoodStore(l,store){
  l.reserved=Math.min(l.amount,storageRoom(store,l));
 }
 function foodDeliveryApproach(v){
+ if(v.lot?.dest){
+  const dest=v.lot.dest;
+  if(!dest.removed&&dest.progress>=1&&dest.active!==false)return buildingApproach(dest,v);
+  delete v.lot.dest;
+ }
  if(v.lot?.mill){
   const mill=v.lot.mill;
   if(!mill.removed&&mill.active!==false)return buildingApproach(mill,v);
@@ -140,6 +160,12 @@ function foodDeliveryApproach(v){
  return next;
 }
 function reserveLot(v,l,path){
+ if(l.dest){
+  const destination=buildingApproach(l.dest,v);
+  if(!destination)return false;
+  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
+  v.lot=l;l.worker=v;return true;
+ }
  const destination=l.mill?buildingApproach(l.mill,v):l.foodKind?stockpileApproach({x:l.x,z:l.z,lot:l}):null;
  if(l.foodKind&&!destination)return false;
  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;

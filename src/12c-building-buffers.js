@@ -1,0 +1,214 @@
+// ===== 建筑本地缓存（输入批缓存 + 成品等待搬运上限） =====
+// 原则：缓存不是虚空仓库。输入原料先从全村实体库存扣出，再由村民以实体批次
+// 送到建筑内部；建筑只有本地原料够一批时才开岗。原料不足时由空闲/顺路村民补料，
+// 成品暂存达到上限就停产，等搬运工腾位。面粉仍计入真实仓容，木材/矿石/皮革仍从
+// 全村库存扣除，任何时刻都不能凭空多出一份物资。
+//
+// 第一版只缓存“主原料”，燃料/辅料（面包房木柴、铁匠铺木材）保持全村直接消耗，
+// 避免把冬季取暖木柴或建设木材锁在建筑里。水磨的 grain 仍走原有 millGrain 字段。
+const BUILDING_BUFFERS = {
+  mill:       { key: 'grain',    batch: 6, capacity: 24, outputWait: 2, label: '原粮' },
+  bakery:     { key: 'flour',    batch: 2, capacity: 8,  outputWait: 2, label: '面粉' },
+  blacksmith: { key: 'ore',      batch: 2, capacity: 8,  outputWait: 2, label: '铁矿石' },
+  tailor:     { key: 'leather',  batch: 2, capacity: 4,  outputWait: 2, label: '皮革' },
+  woodcutter: { key: 'wood',     batch: 2, capacity: 6,  outputWait: 2, label: '木材' },
+  gather:     { outputWait: 2 },
+  hunter:     { outputWait: 2 },
+  mine:       { outputWait: 2 },
+  stonePit:   { outputWait: 2 },
+  hall:       { outputWait: 2 },
+};
+p2.buildingBuffers = BUILDING_BUFFERS;
+
+function buildingBufferSpec(type) {
+  return BUILDING_BUFFERS[type] || null;
+}
+function buildingHasInputBuffer(b) {
+  const spec = buildingBufferSpec(b?.type);
+  return !!(spec && spec.key && spec.batch > 0);
+}
+function ensureBuildingInputs(b) {
+  if (!b || !b.type) return {};
+  if (!b.inputs || typeof b.inputs !== 'object') b.inputs = {};
+  return b.inputs;
+}
+// 建筑内部原料量。旧档/单元测试里的临时建筑没有 inputs 字段时返回 null，
+// 调用方仍走旧的“直接从全村库存扣”的回退路径；所有真实建筑在放置/读档时都会带 inputs。
+function buildingInputStock(b, key) {
+  if (!b || !b.inputs) return null;
+  return Math.max(0, Number(b.inputs[key]) || 0);
+}
+function buildingInputIncoming(b, key) {
+  let total = 0;
+  for (const l of groundLots) {
+    if (l && l.dest === b && l.kind === key && !l.worker?.carry) total += Number(l.amount) || 0;
+  }
+  return total;
+}
+function buildingInputRoom(b, key) {
+  const spec = buildingBufferSpec(b?.type);
+  if (!spec || spec.key !== key) return 0;
+  const local = buildingInputStock(b, key) || 0;
+  return Math.max(0, spec.capacity - local - buildingInputIncoming(b, key));
+}
+// 所有建筑本地原料合计；目前只有面粉需要计入真实仓容（其他资源没有仓库容量上限）。
+function buildingInputTotal(key) {
+  let total = 0;
+  for (const b of buildings) {
+    if (!b || b.removed || !b.inputs) continue;
+    total += Math.max(0, Number(b.inputs[key]) || 0);
+  }
+  return total;
+}
+function buildingInputIncomingTotal(key) {
+  let total = 0;
+  for (const l of groundLots) {
+    if (l && l.dest && l.kind === key && !l.worker?.carry) total += Number(l.amount) || 0;
+  }
+  return total;
+}
+function buildingFlourCached() {
+  // 在途补料批已通过 reservedFood 计入占用，这里只算真正躺在建筑里的部分。
+  return buildingInputTotal('flour');
+}
+// 建筑门口尚未被搬运工认领的成品批数（每批一条 groundLot）。补料在途批次没有 fx/fz，
+// 不会误算成产物。
+function buildingUnclaimedOutput(b) {
+  return fieldLots(b).filter(l => l && !l.worker).length;
+}
+function buildingOutputFull(b) {
+  const spec = buildingBufferSpec(b?.type);
+  if (!spec || !(spec.outputWait > 0)) return false;
+  return buildingUnclaimedOutput(b) >= spec.outputWait;
+}
+// 本地原料是否够启动一批。没有 inputs 的旧对象/测试桩回退为看全村库存。
+function buildingInputReady(b, key, need) {
+  const local = buildingInputStock(b, key);
+  if (local != null) return local + 1e-9 >= need;
+  return buildingGlobalInputAvailable(key, need);
+}
+function buildingWoodReady(b, need) {
+  const local = buildingInputStock(b, 'wood');
+  return local != null ? local + 1e-9 >= need : woodPolicy.available() + 1e-9 >= need;
+}
+function buildingGlobalInputAvailable(key, amount) {
+  if (key === 'flour') return p2.flour.total() + 1e-9 >= amount;
+  if (key === 'wood') return woodPolicy.available() + 1e-9 >= amount;
+  return (Number(resources[key]) || 0) + 1e-9 >= amount;
+}
+// 真实建筑从本地缓存扣一批原料；没有 inputs 的测试桩直接扣全村库存（旧行为）。
+function buildingConsumeInput(b, key, amount) {
+  if (!b || !(amount > 0)) return false;
+  if (b.inputs) {
+    const local = Math.max(0, Number(b.inputs[key]) || 0);
+    if (local + 1e-9 < amount) return false;
+    b.inputs[key] = Math.max(0, local - amount);
+    return true;
+  }
+  if (key === 'flour') return p2.flour.consume(amount) + 1e-9 >= amount;
+  if (key === 'wood') return woodPolicy.spend(amount);
+  if ((Number(resources[key]) || 0) + 1e-9 < amount) return false;
+  resources[key] -= amount;
+  return true;
+}
+// 把一批主原料从全村库存搬到建筑。返回实际创建的地面批次；失败返回 null。
+function offerBuildingInputLot(v, b, key) {
+  const spec = buildingBufferSpec(b?.type);
+  if (!spec || spec.key !== key || !buildingHasInputBuffer(b)) return null;
+  const amount = Math.min(spec.batch, buildingInputRoom(b, key));
+  if (!(amount > 1e-8) || !buildingGlobalInputAvailable(key, amount)) return null;
+  if (b.removed || b.progress < 1 || b.active === false) return null;
+  if (!buildingApproach(b, v)) return null;
+  // 选择真实有库存的来源点：面粉可能在某座粮仓或中央堆场，其他资源都从堆场取。
+  let source = null, store;
+  if (key === 'flour') {
+    for (const candidate of [null, ...granaries()]) {
+      if (storedFlour(candidate) + 1e-9 < amount) continue;
+      const ap = candidate ? buildingApproach(candidate, v) : stockpileApproach(v);
+      if (ap) { source = ap; store = candidate; break; }
+    }
+  } else {
+    source = stockpileApproach(v);
+  }
+  if (!source) return null;
+  const lot = {
+    id: groundLotId(), x: source.x, z: source.z, amount, kind: key,
+    foodKind: key === 'flour' ? 'flour' : key === 'grain' ? 'grain' : undefined,
+    since: gameTime - .75, dest: b, destKey: key,
+  };
+  if (key === 'flour') lot.kind = 'flour';
+  if (!reserveLot(v, lot, source.path)) return null;
+  // 从全村库存扣除（此时物资已在实体批次/搬运途中，不是凭空消失）。
+  if (key === 'flour') {
+    const took = p2.flour.consume(amount, store);
+    if (took + 1e-9 < amount) {
+      lot.amount = Math.max(0, took);
+      if (!(lot.amount > 1e-8)) { groundLots.splice(groundLots.indexOf(lot), 1); leaveLot(v); return null; }
+    }
+  } else if (key === 'wood') {
+    if (!woodPolicy.spend(amount)) { groundLots.splice(groundLots.indexOf(lot), 1); leaveLot(v); return null; }
+  } else {
+    resources[key] = Math.max(0, (Number(resources[key]) || 0) - amount);
+  }
+  lot.reserved = lot.amount;
+  groundLots.push(lot);
+  syncDrops();
+  return lot;
+}
+
+// 这座建筑当前是否还值得补料（只看“产物是否还缺”，不看本地原料是否为空）。
+function buildingWantsInputSupply(b) {
+  if (!b || b.removed || b.progress < 1 || b.active === false || !buildingHasInputBuffer(b)) return false;
+  if (buildingOutputFull(b)) return false;
+  if (b.type === 'bakery') {
+    const t = typeof productionTargets === 'function' ? productionTargets().bakery : null;
+    if (t && t.stock + t.pending + 1e-7 >= t.target) return false;
+  } else if (b.type === 'blacksmith') {
+    const t = typeof productionTargets === 'function' ? productionTargets() : null;
+    if (t && t.tools.demand <= 0) return false;
+    if ((Number(resources.tools) || 0) + (typeof pendingGoods === 'function' ? pendingGoods('tool') : 0) >= p2ToolCap()) return false;
+  } else if (b.type === 'woodcutter') {
+    if (typeof stockReached === 'function' && stockReached(b)) return false;
+  }
+  return true;
+}
+// 空闲村民/搬运工给有主原料缓存的建筑补料，一次只接一批，优先最近且缺料最多的建筑。
+function offerBuildingInputSupply(v, targets, tried, urgent = false) {
+  if (!v || !Array.isArray(targets) || !targets.length) return false;
+  const candidates = [];
+  for (const b of targets) {
+    if (!b || b.removed || b.progress < 1 || b.active === false || !buildingHasInputBuffer(b)) continue;
+    if (tried?.has(b)) continue;
+    // 成品已满或生产目标已达成时不再往楼里搬原料，避免把库存锁在停工的缓存里。
+    // 注意不能直接调用 productionJobStopped：铁匠铺/面包房缺本地原料时它也会返回 true，
+    // 那会让“缺料→不补料→永远缺料”形成死循环。
+    if (!buildingWantsInputSupply(b)) continue;
+    const spec = buildingBufferSpec(b.type);
+    // urgent=true 只给“本地不够开一批”的建筑补料；false 才把缓存补到容量上限。
+    if (urgent && (buildingInputStock(b, spec.key) || 0) + 1e-9 >= spec.batch) continue;
+    const room = buildingInputRoom(b, spec.key);
+    if (room + 1e-9 < spec.batch) continue;
+    if (!buildingGlobalInputAvailable(spec.key, Math.min(spec.batch, room))) continue;
+    candidates.push({ b, d: Math.hypot(b.x - v.x, b.z - v.z) });
+  }
+  candidates.sort((a, b) => a.d - b.d);
+  for (const { b } of candidates) {
+    const spec = buildingBufferSpec(b.type);
+    // 成功才标记 tried：补料失败不能把同一栋楼的生产岗位也挡掉。
+    if (offerBuildingInputLot(v, b, spec.key)) { tried?.add(b); return true; }
+  }
+  return false;
+}
+
+// 检视/提示共用的缓存摘要。没有输入缓存的采集类只显示成品暂存上限。
+function buildingCacheSummary(b) {
+  const spec = buildingBufferSpec(b?.type);
+  if (!spec) return '';
+  const out = `${buildingUnclaimedOutput(b)}/${spec.outputWait} 批`;
+  if (!spec.key) return `成品暂存 ${out}`;
+  if (b.type === 'mill') return `原粮缓存 ${(b.millGrain || 0).toFixed(1)}/${spec.capacity} · 成品待运 ${out}`;
+  const local = buildingInputStock(b, spec.key) || 0;
+  const batches = Math.floor((local + 1e-9) / spec.batch);
+  const capBatches = Math.round(spec.capacity / spec.batch);
+  return `${spec.label}缓存 ${local.toFixed(1)}/${spec.capacity}（${batches}/${capBatches} 批） · 成品待运 ${out}`;
+}
