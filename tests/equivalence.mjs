@@ -145,6 +145,19 @@ export function projectSimulation(sim) {
   };
 }
 
+// 存档守恒比较只归一化「明确不持久化/读档按默认补齐」的派生字段：
+// - resources.yearbookShownYear：年鉴弹窗去重 UI 标记，读档缺字段时按当前年份对齐，不参与模拟事实；
+// - groundLots[].reserved：在途批次的暂定预留量，存档本来就不保存，读档后由工人/仓库重新计算，旧值只是缓存。
+// 其他任何差异都必须原样暴露，不能在这里过滤。
+export function normalizePersistence(snapshot) {
+  const out = structuredClone(snapshot);
+  if (out.resources) delete out.resources.yearbookShownYear;
+  for (const lot of out.groundLots || []) lot.reserved = null;
+  // 村民投影里的 v.lot 是同一个批次的引用副本，同样不比较派生 reserved。
+  for (const v of out.villagers || []) if (v.lot) v.lot.reserved = null;
+  return out;
+}
+
 // 对象键排序、undefined 归一，使比较不依赖对象插入顺序或引用地址。
 export function canonicalize(value) {
   if (Array.isArray(value)) return value.map(canonicalize);

@@ -1,5 +1,5 @@
 // Starter buildings placed in the central clearing.
-function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
+function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},...(type==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
 // 所有世界共用同一套默认初始化：议事厅、九格田、护林小屋与起始道路。
 // 自由经营和附加的五年挑战任务必须从完全相同的世界开始，任务不得另设开局模板。
 seedBuild('hall',0,0);

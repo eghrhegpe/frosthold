@@ -68,7 +68,7 @@ function makeStub() {
   return proxy;
 }
 
-import { projectSimulation, diffSnapshots, snapshotJSON } from './equivalence.mjs';
+import { projectSimulation, diffSnapshots, snapshotJSON, normalizePersistence } from './equivalence.mjs';
 
 const HOOK = `
 globalThis.__sim = {
@@ -96,7 +96,8 @@ rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRec
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
   set routeSeed(v){seed=v},
-  get rngState(){return typeof __getRngState==='function'?__getRngState():null}, set rngState(v){if(typeof __setRngState==='function')__setRngState(v)},
+  // 模拟 RNG 状态就是世界存读档里的 rngState（内部 seed 变量）；此前接到测试沙箱 Math.random 的 randomSeed 上，导致存档 RNG 断言测不到真值。
+  get rngState(){return seed}, set rngState(v){seed=v>>>0},
   get plantedTreeIds(){return plantedTreeIds}, get groundLots(){return groundLots}, get workOptions(){return workOptions},
   get resources(){return resources}, set resources(v){resources=v},
   get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
@@ -5498,16 +5499,18 @@ simCount+=8;
     seasonIndex: sFree.time.seasonIndex, rngEqual: sFree.rngState === sChal.rngState,
     lots: sFree.groundLots.length, villagers: sFree.villagers.length });
 
- // 各自保存/读回自己的世界（不借另一入口存档），继续走相同 tick 后投影仍一致。
- const savedRng = free.rngState;
+ // 各自保存/读回自己的世界（不借另一入口存档）；读档前故意改写内存 RNG，确保真的从存档恢复。
+ const savedRng = free.rngState, savedRngC = chal.rngState;
  free.save(); chal.save();
+ free.rngState = (savedRng ^ 0x5bd1e995) >>> 0; chal.rngState = (savedRngC ^ 0x5bd1e995) >>> 0;
  free.load(); chal.load();
+ const rngBack = free.rngState === savedRng && chal.rngState === savedRngC;
  const afterLoadDiff = diffSnapshots(projectSimulation(free), projectSimulation(chal));
  for (let i = 0; i < 100; i++) { free.stepWorld(0.05); chal.stepWorld(0.05); }
  const postLoadDiff = diffSnapshots(projectSimulation(free), projectSimulation(chal));
- check('T59c 两入口各自存读档后核心投影一致（挑战任务随世界存档恢复），继续 5 s 仍一致',
-  afterLoadDiff.length === 0 && postLoadDiff.length === 0 && !!chal.lesson && free.lesson === null,
-  { afterLoad: afterLoadDiff.slice(0, 4), postLoad: postLoadDiff.slice(0, 4), challengeRestored: !!chal.lesson });
+ check('T59c 两入口各自存读档后 RNG 精确恢复、核心投影一致（挑战任务随世界存档恢复），继续 5 s 仍一致',
+  rngBack && afterLoadDiff.length === 0 && postLoadDiff.length === 0 && !!chal.lesson && free.lesson === null,
+  { rng: [savedRng, free.rngState, savedRngC, chal.rngState], rngBack, afterLoad: afterLoadDiff.slice(0, 4), postLoad: postLoadDiff.slice(0, 4), challengeRestored: !!chal.lesson });
 
  // 防止等价测试自证：人为破坏引用/数值时差异定位必须报出具体路径
  const tampered = JSON.parse(JSON.stringify(sFree));
@@ -5526,8 +5529,23 @@ simCount+=8;
   && td.some(d => d.path.includes('buildings[0].flourStock'))
   && td.some(d => d.path.includes('trees.records[0].species')),
   { paths: td.slice(0, 8).map(d => d.path) });
-}
 
+ // T59e 归一化白名单不是万能过滤器：年鉴 UI 标记/批次派生 reserved 可以被归一化，真实资源或状态差异必须保留。
+ const withDerived = JSON.parse(JSON.stringify(sFree));
+ withDerived.resources.yearbookShownYear = (withDerived.resources.yearbookShownYear || 0) + 1;
+ const withReal = JSON.parse(JSON.stringify(sFree));
+ withReal.resources.food = (withReal.resources.food || 0) + 1.25;
+ withReal.villagers[0].state = 'broken-state';
+ const derivedDiffBefore = diffSnapshots(sFree, withDerived).length;
+ const derivedDiffAfter = diffSnapshots(normalizePersistence(sFree), normalizePersistence(withDerived)).length;
+ const realDiffAfter = diffSnapshots(normalizePersistence(sFree), normalizePersistence(withReal));
+ check('T59e normalizePersistence 只归一化明确派生字段（年鉴 UI 标记/批次 reserved），真实资源与村民状态变化仍被检出',
+  derivedDiffBefore > 0 && derivedDiffAfter === 0
+  && realDiffAfter.some(d => d.path === '$.resources.food')
+  && realDiffAfter.some(d => d.path === '$.villagers[0].state'),
+  { derivedDiffBefore, derivedDiffAfter, realPaths: realDiffAfter.map(d => d.path) });
+
+}
 // ---- 身份完整性：旧农田展开 ID 唯一、重复旧档修复、引用按地块重绑 ----
 {
  const sim=boot(12345); simCount++;

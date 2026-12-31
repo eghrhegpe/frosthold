@@ -118,6 +118,14 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `tests/core.mjs`、`tests/equivalence.mjs`、`tests/longrun.mjs`、`tests/first30_browser.py`、`tests/harness.py`、`experiments/first-30.mjs`、`tests/challenge_golden.json`：单基线等价、真入口长期运行、任务附加/解除/旧槽迁移浏览器回归与新挑战 golden。
 - `docs/scenario-config.md`、`docs/world-foundation.md`：同步为第二阶段口径。
 
+存档生命周期测试补齐（P0，本轮）：
+
+- `tests/core.mjs`：测试钩子的 `rngState` 改为读写游戏内部模拟 `seed`（此前误接测试沙箱的 `Math.random` 状态，导致存档 RNG 断言测不到真实值）；T59c 在 `load()` 前毒化内存 RNG，验证两入口各自从存档精确恢复；新增 T59e 证明 `normalizePersistence` 白名单只忽略派生字段，真实资源/状态差异仍被检出。
+- `tests/equivalence.mjs`：新增 `normalizePersistence`，只归一化 `resources.yearbookShownYear`（年鉴弹窗 UI 去重标记，读档按当前年份对齐）与批次 `reserved`（不存档、读档按工人/仓库重算的派生缓存，含 `groundLots` 与 `villagers[].lot` 引用副本）。
+- `tests/longrun.mjs`：删除读档后强制把两入口 `rngState` 写回 `savedRng` 的掩盖逻辑；每年末分别断言存档内 `rngState` 与存前一致、毒化内存 RNG 后读档精确恢复、每个入口自身存前/读后 `normalizePersistence` 投影守恒，再保留两入口读后互相等价检查。
+- `src/20-villagers.js`、`src/30-bootstrap-input.js`：新村民显式 `readyAt:0`，初始护林小屋显式 `forestCut:true / forestPlant:SCENARIO.policies.forestry.defaultPlant`，让新世界初始字段与读档默认归一保持一致（行为等价，消除存读前后默认值差异）。
+- `tests/audit.py`：S1.5 改为按出生点 `homeX/homeZ` 所在格是否属于议事厅占地判断（旧断言读 300 ms 后实时位置，会把村民从厅外出生点走向工地的正常行走误报为出生在厅内）。
+
 ## 7. 验证方式与实测
 
 ```bash
@@ -138,16 +146,16 @@ for f in tests/verify_*.mjs; do node "$f" || break; done
 
 本轮实测（2026-12-31，`exp/scenario-phase55` 工作树）：
 
-- `node build.mjs`：80 modules 同步，构建 HTML 约 688 KB。
-- `node tests/core.mjs`（合并 `origin/main` 的住宅柴垛/面粉缓冲修复后）：**469/469 passed; booted 359 fresh sims**（145,695 ms，含新增 T62.10 无面包房不磨粉与 T64 住宅柴垛）。
-- `node tests/core.mjs --longrun --years=1,5,10`（合并后）：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`，逐 tick 资源/引用/状态不变量与每年末存读重绑通过；建筑按真实资源积累依次建成（1 年 5 座、5/10 年 7 座；三档耗时约 3.9s / 40.4s / 90.8s）。
+- `node build.mjs`：80 modules 同步，构建 HTML 696,754 字节。
+- `node tests/core.mjs`（补齐存档 RNG/守恒测试后）：**470/470 passed; booted 359 fresh sims**（147,071 ms，含新增 T59e 归一化白名单自证与 T59c RNG 毒化恢复）。
+- `node tests/core.mjs --longrun --years=1,5,10`（补齐后）：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；每年末分别验证存档内 `rngState`、内存 RNG 毒化后读档精确恢复、每入口自身存前/读后守恒（仅归一化年鉴 UI 标记与批次派生 `reserved`）及两入口读后等价；三档耗时约 3.8s / 41.0s / 89.5s。
 - `node tests/core.mjs --lesson30`：PASS（`lesson30 OK · attached task shares world/save, detach keeps world, legacy lesson save loads`）。
 - `python3 tests/first30_browser.py`：PASS（同世界附加/刷新/解除、全新 `?first30` 与自由入口同初始布局、旧槽只读迁移、迁移保存后正常加载）。
 - `python3 tests/world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py`：全部 PASS。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates（体积为既有提示项）。
 - 全部 `tests/verify_*.mjs`（10 个）：通过（event catalog 133、family 44、frost 28、housing 40、market r4 27、market r5 23、people 41、jobs 30、school 37、trade 28）。
 - 审计专项 `s33/s34/s36`：建造阶段序列与面包房功能断言通过；`s34` 的 console 404 `__frost-report` 属于测试服务器无该端点，非页面逻辑错误。
-- `python3 tests/audit.py frosthold-threejs.html`（合并 `origin/main` 的场景迁移修复后）：**254/254 passed; 0 failed（204.9s）**，覆盖 S1–S36 全量浏览器场景。
+- `python3 tests/audit.py frosthold-threejs.html`（修复 S1.5 出生点检查口径后）：**254/254 passed; 0 failed（214.3s）**，覆盖 S1–S36 全量浏览器场景。
 - 挑战基准已按合并后的统一基线重生成：seed 3（pop 20 / tools 23 / food 80.02 / won+challenge）、seed 11（pop 19 / tools 23 / food 87.25 / won 但未达 20 人成就）、seed 19（pop 20 / tools 23 / food 75.57 / won+challenge）。
 
 ## 8. 剩余风险与待办
@@ -158,3 +166,4 @@ for f in tests/verify_*.mjs; do node "$f" || break; done
 4. 挑战目标/金色数值已按统一基线重标定：取消工具订单后工具自然补到岗位容量，`challenge_golden.json` 中 seeds 3/11/19 的结果已更新；后续若重新设计教学任务目标，需要再次评估 `won/challenge` 判定与 UI 文案。
 5. `src/46-scenario-engine.js` 的空 `scenarioRun={}` 与 `src/45-villager-ai.js` / `src/48-first-30.js` 的 `teachingReliefActive()/lessonProtected()` 只作为旧测试/投影兼容读取点保留，不参与模拟；后续可连同测试一起彻底删除。
 6. 本轮合并了 `origin/main` 的住宅柴垛本地实体缓存、无面包房不磨粉（面粉缓冲目标 12/2 批）与审计场景迁移；后续修改燃料/面粉/审计 UI 时需同时跑核心、`--longrun` 与 `tests/audit.py`，避免两侧再次漂移。
+7. P0 存档生命周期测试已补齐并全量通过；按既定优先级，下一步依次为 P1 多世界管理与世界切换、P1 旧存档空间冲突诊断，P2 可变地图尺寸与清理 `scenarioRun`/`teachingReliefActive()`/`lessonProtected()` 兼容占位，P3 桥梁等更多空间类型。当前暂不重写模拟引擎。

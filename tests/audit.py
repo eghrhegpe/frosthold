@@ -116,7 +116,13 @@ WORLD_SCAN = r"""() => {
   if (lb) for (let i = 0; i < tp.length; i++) if (!rf.has(i) && Math.hypot(tp[i].x - lb.x, tp[i].z - lb.z) < 4.8) nearTrees++;
   const plazaBad = grid.filter(t => Math.abs(t.wx)<4.5 && Math.abs(t.wz)<4.5 && (t.type === 'forest' || t.type === 'rock')).length;
   const hall = F.buildings.find(b => b.type === 'hall');
-  const inHall = F.villagers.filter(v => hall && Math.abs(v.x - hall.x) < 1.5 && Math.abs(v.z - hall.z) < 1.5).length;
+  // 检查出生点（homeX/homeZ）所在格是否属于议事厅占地，而不是 300ms 后正在走向岗位的实时位置：
+  // 村民从议事厅外出生点走向工地合理经过厅前，旧断言会把正常行走误报为“出生在厅内”。
+  const inHall = F.villagers.filter(v => {
+    const tx = Math.floor(v.homeX + 11), tz = Math.floor(v.homeZ + 11);
+    const tile = grid[tz * 22 + tx];
+    return hall && tile && tile.build === hall;
+  }).length;
   return {treesIn, rocksIn, nearTrees, inHall, plazaBad};
 }"""
 
