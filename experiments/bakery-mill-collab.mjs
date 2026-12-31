@@ -174,7 +174,7 @@ function summarize(label, s, mill, bakery, duration, track, extra = {}) {
     end: {
       grain: n2(s.resources.foodTypes?.grain || 0),
       breadStock: n2(s.resources.foodTypes?.bread || 0),
-      flourAvailable: n2(s.resources.flour || 0),
+      flourAvailable: n2((s.p2.flour.total ? s.p2.flour.total() : s.resources.flour || 0) + (s.p2.flour.pending ? s.p2.flour.pending() : 0)),
       food: n2(s.resources.food || 0),
       firewood: n2(s.resources.firewood || 0),
       flourUsed: n2(s.resources.flourUsed || 0),
