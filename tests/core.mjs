@@ -4,6 +4,7 @@
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
 //   node tests/core.mjs --fields | --scale [--batch | --reach | --compare] [--tail --verbose] [--handoff | --longest]
+//   node tests/core.mjs --longrun [--years=1,5,10] [--seed=12345] [--only=1,5,10]
 //   node tests/core.mjs --economy [--growth-only]
 //
 // How it works: the <script type="module"> block is extracted from the single-file HTML, its two `import`
@@ -688,6 +689,11 @@ if(args.includes("--scale")){
  else if(args.includes('--reach'))scale(boot,check,'reach');
  else scale(boot,check,args.includes('--compare'),args.includes('--tail'),args.includes('--longest')?'longest':args.includes('--handoff'));
  process.exit(results.some(r=>!r.ok)?1:0);
+}
+if(args.includes('--longrun')){
+ const {run}=await import('./longrun.mjs');
+ const ok=run(boot,check,args);
+ process.exit(ok&&!results.some(r=>!r.ok)?0:1);
 }
 function fieldDispatch(harvest,trim){
  simCount++;
