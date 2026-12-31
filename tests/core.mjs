@@ -103,6 +103,7 @@ globalThis.__sim = {
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, resolveBuilding, genericBuildingModel,
   residentialHeatSpec, houseVariant, normalizeSavedBuilding,
+  countProductionTargets(fn){const orig=productionTargets;let n=0;productionTargets=()=>{n++;return orig()};try{const r=fn();return {n,r}}finally{productionTargets=orig}},
   regularForageUsed, regularForageLeft, regularForageTake, forageLeft, setImmigrationQuota, admissionPlan, scheduledAdmission, runScheduledAdmission, forageConsume, productionTargets, productionJobOpen, productionJobStopped,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
@@ -3655,29 +3656,80 @@ simCount+=8;
     { cap, demand: t0.tools.demand, oreTarget: t0.ore.target, mineOpen, mineClosed, smithClosed, wcOpen, wcStopped });
 }
 {
-  // T32：五年挑战目标口径 = 工具按玩家订单、木柴按人数预算+4 储备；同一 productionJobOpen/Stopped 驱动派工与退岗。
+  // T32：五年挑战目标口径 = 工具按玩家订单、木柴按人数预算+4 储备；开工/停工/原料不足逐项校验。
   const sim = boot(null, true); simCount++;
-  sim.lesson.order = 6; sim.deliveries.tools = 0; sim.resources.ore = 10;
   sim.groundLots.splice(0, sim.groundLots.length);
+  sim.lesson.order = 6; sim.deliveries.tools = 0; sim.resources.ore = 10; sim.resources.wood = 100;
   const t0 = sim.productionTargets();
   const orderOk = t0.tools.demand === 6 && t0.tools.orderDemand === 6 && t0.ore.target === 12
     && t0.firewood.target === sim.lessonFuelTarget();
-  const mineOpen = sim.productionJobOpen({ type: 'mine' }) && sim.lessonJobOpen({ type: 'mine' });
+  const wc = { type: 'woodcutter' };
+  // 木柴岗位：目标未达时可开工；木材不足（被 6 件工具订单预留 6 木）或目标达到时退岗
+  sim.resources.firewood = 0;
+  const wcOpen = sim.productionJobOpen(wc) && !sim.productionJobStopped(wc);
+  sim.resources.wood = 6; // available=6, 扣订单预留 6 后只剩 0 < 2
+  const wcStoppedByWood = !sim.productionJobOpen(wc) && sim.productionJobStopped(wc);
+  sim.resources.wood = 100; sim.resources.firewood = t0.firewood.target;
+  const wcStoppedByTarget = !sim.productionJobOpen(wc) && sim.productionJobStopped(wc);
+  // 矿场：矿石 10 < 12 可开工；达到 12 退岗；订单交齐后目标归零同样退岗
+  sim.resources.firewood = 0; sim.resources.ore = 10;
+  const mine = { type: 'mine' };
+  const mineOpen = sim.productionJobOpen(mine) && !sim.productionJobStopped(mine);
   sim.resources.ore = 12;
-  const mineClosed = !sim.productionJobOpen({ type: 'mine' }) && sim.productionJobStopped({ type: 'mine' });
-  sim.deliveries.tools = 6; sim.groundLots.push({ kind: 'tool', amount: 0 });
-  // 订单交齐（deliveries.tools=6）后工具缺口归零，铁匠铺/矿场都不再开岗
+  const mineStoppedByTarget = !sim.productionJobOpen(mine) && sim.productionJobStopped(mine);
+  // 铁匠铺：订单有缺口且矿/木齐备可开工；铁矿不足、木材不足、订单交齐三种情况退岗
+  sim.resources.ore = 10; sim.resources.wood = 100;
+  const bs = { type: 'blacksmith' };
+  const bsOpen = sim.productionJobOpen(bs) && !sim.productionJobStopped(bs);
+  sim.resources.ore = 1;
+  const bsStoppedByOre = !sim.productionJobOpen(bs) && sim.productionJobStopped(bs);
+  sim.resources.ore = 10; sim.resources.wood = 0;
+  const bsStoppedByWood = !sim.productionJobOpen(bs) && sim.productionJobStopped(bs);
+  sim.resources.wood = 100; sim.deliveries.tools = 6;
   const done = sim.productionTargets();
   const closedAfterOrder = done.tools.demand === 0 && done.ore.target === 0
-    && sim.productionJobStopped({ type: 'blacksmith' }) === true
-    && sim.productionJobOpen({ type: 'mine' }) === false;
-  // 已下明确订单且矿石/木材不足时，作业中的矿场/铁匠铺/木柴岗位退岗（与旧 lessonJobOpen 一致）
-  sim.deliveries.tools = 0; sim.resources.ore = 10;
-  const stoppedByInput = sim.productionJobStopped({ type: 'woodcutter', stopAt: 999 }) === true
-    || (() => { sim.resources.wood = 0; const r = sim.productionJobStopped({ type: 'woodcutter', stopAt: 999 }); sim.resources.wood = 100; return r; })();
-  check('T32 五年挑战生产目标：工具缺口=订单-已交-在途、矿石=2×缺口、木柴=人数预算目标，到目标/订单完成/订料不足时统一退岗',
-    orderOk && mineOpen && mineClosed && closedAfterOrder && stoppedByInput,
-    { orderOk, mineOpen, mineClosed, closedAfterOrder, stoppedByInput, t0, done });
+    && !sim.productionJobOpen(bs) && sim.productionJobStopped(bs)
+    && !sim.productionJobOpen(mine) && sim.productionJobStopped(mine);
+  check('T32 五年挑战生产目标：订单/矿石/木柴公式正确；开工、原料不足退岗、目标达到与订单交齐退岗逐项成立',
+    orderOk && wcOpen && wcStoppedByWood && wcStoppedByTarget && mineOpen && mineStoppedByTarget
+    && bsOpen && bsStoppedByOre && bsStoppedByWood && closedAfterOrder,
+    { orderOk, wcOpen, wcStoppedByWood, wcStoppedByTarget, mineOpen, mineStoppedByTarget, bsOpen, bsStoppedByOre, bsStoppedByWood, closedAfterOrder, t0, done });
+}
+{
+  // T33：两道木柴停产线的职责边界 —— 建筑级自动停产线（住宅热负荷）阻止新派工，
+  // 已有岗位的村民按场景生产目标继续工作，直到场景目标达成才退岗。
+  const sim = boot(null, true); simCount++;
+  sim.resources.wood = 200; sim.resources.firewood = 0;
+  sim.lesson.order = 0; sim.deliveries.tools = 0;
+  const wc = { type: 'woodcutter', x: 0, z: 0, rot: 0, active: true, progress: 1, workers: [] };
+  sim.buildings.push(wc);
+  const physical = sim.p2.fuelCover.target();
+  const scenario = sim.lessonFuelTarget();
+  sim.resources.firewood = Math.min(physical + 0.5, scenario - 0.5);
+  const mid = sim.resources.firewood;
+  const newBlocked = sim.jobLimit(wc) === 0;
+  const existingContinues = sim.productionJobOpen(wc) === true && sim.productionJobStopped(wc) === false && physical < scenario && mid >= physical && mid < scenario;
+  sim.resources.firewood = scenario;
+  const existingStops = sim.productionJobStopped(wc) === true && sim.jobLimit(wc) === 0;
+  check('T33 物理停产线约束新派工、场景目标约束已有岗位：库存介于两目标之间时 jobLimit=0 但已有木柴岗位仍继续，到场景目标才退岗',
+    newBlocked && existingContinues && existingStops,
+    { physical, scenario, mid, newBlocked, existingContinues, existingStops });
+}
+{
+  // T34：非生产岗位的派工/作业检查不触发生产目标扫描（先按岗位类型分流，再算目标）。
+  const sim = boot(); simCount++;
+  const other = sim.countProductionTargets(() => {
+    const open = sim.productionJobOpen({ type: 'plot' });
+    const stopped = sim.productionJobStopped({ type: 'plot' });
+    const gatherOpen = sim.productionJobOpen({ type: 'gather' });
+    const lumberStopped = sim.productionJobStopped({ type: 'lumber' });
+    return open === true && stopped === false && gatherOpen === true && lumberStopped === false;
+  });
+  const prod = sim.countProductionTargets(() => sim.productionJobOpen({ type: 'mine' }));
+  const prodStopped = sim.countProductionTargets(() => sim.productionJobStopped({ type: 'blacksmith' }));
+  check('T34 非生产岗位（农田/采集/护林）的派工与退岗检查不计算生产目标；木柴/矿场/铁匠铺才触发',
+    other.n === 0 && other.r === true && prod.n === 1 && prodStopped.n === 1,
+    { other, prod, prodStopped });
 }
 
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------

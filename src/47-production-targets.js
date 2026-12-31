@@ -30,7 +30,12 @@ function productionTargets(){
  };
 }
 // 统一岗位开关：目标已满足/原料不足则不开岗（作业中同样检查，不满足就退岗等待再派工）。
+// 只有木柴/矿场/铁匠铺需要生产目标；其它岗位直接返回，不触发生产目标扫描。
 function productionJobOpen(b,v){
+ switch(b.type){
+  case 'woodcutter':case 'mine':case 'blacksmith':break;
+  default:return true;
+ }
  const t=productionTargets();
  switch(b.type){
   case 'woodcutter':{
@@ -44,13 +49,17 @@ function productionJobOpen(b,v){
   case 'mine':return t.ore.stock+1e-7<t.ore.target;
   case 'blacksmith':return t.tools.demand>0&&resources.ore>=P2_BLACKSMITH_ORE_COST&&
    woodPolicy.available()>=P2_BLACKSMITH_WOOD_COST&&resources.tools+pendingGoods('tool')<p2ToolCap();
-  default:return true;
  }
+ return true;
 }
-
 // 作业中检查：目标不再需要该岗位时退岗；此外若玩家已下明确工具订单而原料被订单预留/不足，
 // 岗位也先退下（自由经营没有订单，原料暂缺时保留岗位等下一周期重试，避免来回退岗重派）。
+// 建筑级自动停产线（stockReached/jobLimit）约束新派工；这里约束已有岗位的持续工作。
 function productionJobStopped(b){
+ switch(b.type){
+  case 'woodcutter':case 'mine':case 'blacksmith':break;
+  default:return false;
+ }
  const t=productionTargets();
  switch(b.type){
   case 'woodcutter':{
@@ -63,6 +72,6 @@ function productionJobStopped(b){
   case 'blacksmith':
    if(t.tools.demand<=0)return true;
    return t.tools.orderDemand>0&&(resources.ore<P2_BLACKSMITH_ORE_COST||woodPolicy.available()<P2_BLACKSMITH_WOOD_COST);
-  default:return false;
  }
+ return false;
 }
