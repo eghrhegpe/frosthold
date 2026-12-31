@@ -138,8 +138,8 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - 铺路报价：`roadTileCost(t)` 陆地 2 木材、水面 6 木材；`roadEndpoint(t)` 要求起点/终点在陆地或已有道路（孤立水面、水面到水面直接拒绝且不扣木材）；`roadQuote` 额外校验路径四连通连续，防止非相邻格列表绕过报价。
 - 铺设与通行：`pave` 对新增水面格写 `t.bridge=true`、`t.road=true`，陆地格 `bridge=false`；`addRoadMesh` 为桥生成木桥面 + 四角桩 + 两道纵梁的独立组，`userData={road:true,bridge:true}`；`walkable` 允许 `t.bridge` 水面（`travelCost` 仍为道路 0.82），放置/铺路高亮与寻路共用同一格。
 - 存读档：`collectSaveData()` 写 `bridges:[[x,z],...]`；`load()` 先清 `road/bridge` 再按 `bridges` 恢复桥格并重建桥网格；旧档没有 `bridges` 时穿水道路保持 `bridge=false`，仍由只读诊断报告 `road-on-water`。`runtimeSnapshot` 的 `tiles.nonDefault` 增加 `bridge` 字段。
-- 界面：道路模式状态/提示、土地快捷面板、完整土地页均标注跨水架桥 6 木材；`S38` 输出 `tests/shots/s38-bridge.png` 供视觉审查（桥面与四角桩清晰可辨）。
-- 测试：核心新增 `T65.1`（报价/桥旗/桥网格/寻路可走上桥面）、`T65.2`（bridges 存读档且新档无冲突）、`T65.3`（孤立/纯水面/不连续路径拒绝，旧档缺 bridges 仍报冲突）、`T65.4`（陆地拐角被岩石挡住时 `roadPath` 改经池塘成桥）；浏览器新增 `tests/scenarios/s38_bridges.py`（真实浏览器报价、桥网格、快照、存读档、面板文案与截图，4 项断言）。
+- 界面：道路模式状态/提示、土地快捷面板、完整土地页均标注跨水架桥 6 木材；`S39` 输出 `tests/shots/s39-bridge.png` 供视觉审查（桥面与四角桩清晰可辨）。
+- 测试：核心新增 `T65.1`（报价/桥旗/桥网格/寻路可走上桥面）、`T65.2`（bridges 存读档且新档无冲突）、`T65.3`（孤立/纯水面/不连续路径拒绝，旧档缺 bridges 仍报冲突）、`T65.4`（陆地拐角被岩石挡住时 `roadPath` 改经池塘成桥）；浏览器新增 `tests/scenarios/s39_bridges.py`（真实浏览器报价、桥网格、快照、存读档、面板文案与截图，4 项断言）。
 
 ## 6. 已落地文件
 
@@ -193,7 +193,7 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `src/60-persistence-loop.js`：存档 `bridges` 写入/恢复。
 - `src/71-runtime-snapshot.js`：快照暴露 `bridge`。
 - `src/30-bootstrap-input.js`、`src/69-mobile-tools.js`、`src/70-pages.js`：道路/桥梁成本与说明文案。
-- `tests/core.mjs`、`tests/harness.py`、`tests/scenarios/s38_bridges.py`：T65.1–T65.4、浏览器测试钩子与 S38 场景。
+- `tests/core.mjs`、`tests/harness.py`、`tests/scenarios/s39_bridges.py`：T65.1–T65.4、浏览器测试钩子与 S39 场景。
 
 可变地图尺寸与兼容占位清理（P2，本轮）：
 
@@ -226,19 +226,19 @@ node tests/persistence-robustness.mjs
 node tests/save-reliability.mjs
 node tests/economy-conservation.mjs
 python3 tests/audit.py frosthold-threejs.html
-python3 tests/audit.py frosthold-threejs.html s38   # 桥梁浏览器场景（全量 audit 也会自动发现）
+python3 tests/audit.py frosthold-threejs.html s39   # 桥梁浏览器场景（全量 audit 也会自动发现）
 ```
 
 P3（桥梁）实测（2026-12-31，`exp/world-dimensions` 工作树，基于 `4e349df`）：
 
-- `node build.mjs`：81 modules 同步，构建 HTML 773,275 字节（合并最新 UI 语义与 Game API 修复后）。
-- `node tests/core.mjs`：**484/484 passed; booted 404 fresh sims**（176,399 ms，合并最新主线后重跑），含新增 T65.1–T65.4 桥梁报价/存读档/边界/寻路，以及既有 T63 可变尺寸与主线 T64 用例。
+- `node build.mjs`：81 modules 同步，构建 HTML 774,216 字节（合并最新 UI 语义、Game API Phase B 与主线 S38 后）。
+- `node tests/core.mjs`：**484/484 passed; booted 404 fresh sims**（177,913 ms，最终合并后重跑），含新增 T65.1–T65.4 桥梁报价/存读档/边界/寻路，以及既有 T63 可变尺寸与主线 T64 用例。
 - `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；三档耗时 4.8s / 48.7s / 120.2s；默认 22×22 种子地形与长期基线未改变。
 - `node tests/core.mjs --lesson30`：PASS。
-- 存档/经济/材料与主线新增回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27、`game-api.mjs` 15/15、`persistence-building-id.mjs` 18/18、`t64-worker.test.mjs` 1/1 全 PASS。
-- 浏览器回归（最终构建）：`world_manager.py`（含界面选择 28×18 新建、504 格与坐标校验、切换回 22×22 恢复、删除归档清理、重置与旧档冲突提示）、`hud_menu_routes.py`、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py`、`ui_visual_quality.py`（5 视口 30 截图）、`forester_browser.py` 全部 PASS；新增 `s38_bridges.py` **4/4 PASS**（含 `tests/shots/s38-bridge.png` 截图）。
+- 存档/经济/材料与主线新增回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27、`game-api.mjs` 17/17、`persistence-building-id.mjs` 18/18、`t64-worker.test.mjs` 1/1 全 PASS。
+- 浏览器回归（最终构建）：`world_manager.py`（含界面选择 28×18 新建、504 格与坐标校验、切换回 22×22 恢复、删除归档清理、重置与旧档冲突提示）、`hud_menu_routes.py`、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py`、`ui_visual_quality.py`（5 视口 30 截图）、`forester_browser.py` 全部 PASS；新增 `s39_bridges.py` **4/4 PASS**（原拟 S38，合并时主线已占用 S38，故改号 S39；主线 S38 UI 等价场景 8 项也通过）（含 `tests/shots/s39-bridge.png` 截图）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates；全部 `tests/verify_*.mjs`（10 个）通过。
-- `python3 tests/audit.py frosthold-threejs.html`：合并最新 UI 语义/Game API 后隔离全量 **265/265 passed; 0 failed**（339.6s）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。
+- `python3 tests/audit.py frosthold-threejs.html`：最终合并后隔离全量 **273/273 passed; 0 failed**（369.1s，含主线 S38 UI 等价 8 项与桥梁 S39 4 项）；此前合并前为 265/265；并行重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。并行重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。
 
 P1 合并基线（保留记录，2026-12-31）：core 477/477、longrun 1/5/10 PASS、lesson30 PASS、persistence-robustness 14/14、save-reliability 15/15、economy-conservation 12/12、material-conservation 27/27、check_align 31/0、verify_* 10 个通过、浏览器回归全 PASS、audit 254/254。
 

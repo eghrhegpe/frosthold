@@ -1,4 +1,4 @@
-"""S38: 桥梁（P3）——道路跨水架桥、渲染、通行与存档，以及旧档穿水道路诊断。"""
+"""S39: 桥梁（P3）——道路跨水架桥、渲染、通行与存档，以及旧档穿水道路诊断。"""
 import pathlib
 from audit import check, open_game, launch
 
@@ -6,7 +6,7 @@ SHOT = pathlib.Path(__file__).resolve().parent.parent / "shots" / "s38-bridge.pn
 
 
 def scenario(pw, url):
-    print("\n=== S38 bridges (P3): road crosses water as bridge ===")
+    print("\n=== S39 bridges (P3): road crosses water as bridge ===")
     SHOT.parent.mkdir(exist_ok=True)
     b, ctx = launch(pw, 1280, 800)
     page, errs, logs = open_game(ctx, url + "?new=1&seed=719")
@@ -53,12 +53,12 @@ def scenario(pw, url):
         tile: {road: lw.road, bridge: lw.bridge, mesh: !!lw.roadMesh && lw.roadMesh.userData && lw.roadMesh.userData.bridge === true},
         tsnap: tsnap && {road: tsnap.road, bridge: tsnap.bridge, type: tsnap.type}, saved, afterLoad};
     }""")
-    check("S38.1 桥梁报价与铺设：水面格 6 木材、陆地格 2 木材；桥面生成桥网格并可寻路走上桥面",
+    check("S39.1 桥梁报价与铺设：水面格 6 木材、陆地格 2 木材；桥面生成桥网格并可寻路走上桥面",
           res["quote"]["why"] == "" and res["quote"]["bridges"] == 1 and res["quote"]["fresh"] == 3
           and res["quote"]["wood"] == 10 and res["ok"] is True and res["before"] == 60 and res["after"] == 50
           and res["tile"]["road"] and res["tile"]["bridge"] and res["tile"]["mesh"] and res["startsOnBridge"],
           res)
-    check("S38.2 运行时快照与存读档保留桥面：snapshot 标 bridge，存档写 bridges，读档后桥网格仍在且无空间冲突",
+    check("S39.2 运行时快照与存读档保留桥面：snapshot 标 bridge，存档写 bridges，读档后桥网格仍在且无空间冲突",
           res["tsnap"] and res["tsnap"]["road"] and res["tsnap"]["bridge"] and res["saved"]
           and res["afterLoad"]["ok"] and res["afterLoad"]["road"] and res["afterLoad"]["bridge"]
           and res["afterLoad"]["mesh"] and res["afterLoad"]["diag"] == 0 and res["afterLoad"]["wood"] == 50,
@@ -71,11 +71,11 @@ def scenario(pw, url):
     page.wait_for_timeout(250)
     land_text = page.text_content("#pageContent")
     road_entries = page.locator('#pageContent [data-mode="road"]').count()
-    check("S38.3 土地面板道路说明告知跨水架桥 6 木材且保留铺路入口",
+    check("S39.3 土地面板道路说明告知跨水架桥 6 木材且保留铺路入口",
           "跨水架桥" in land_text and "6 木材" in land_text and road_entries >= 1,
           {"hasBridgeCost": "跨水架桥" in land_text and "6 木材" in land_text, "roadEntry": road_entries})
     page.click("#pageClose")
     page.wait_for_timeout(350)
     page.screenshot(path=str(SHOT))
-    check("S38.4 浏览器无页面错误且已输出桥面截图", len(errs) == 0 and SHOT.is_file(), {"errs": errs[:3], "shot": str(SHOT)})
+    check("S39.4 浏览器无页面错误且已输出桥面截图", len(errs) == 0 and SHOT.is_file(), {"errs": errs[:3], "shot": str(SHOT)})
     b.close(); ctx.close()
