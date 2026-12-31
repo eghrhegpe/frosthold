@@ -91,7 +91,8 @@ function finishLot(v){
   deliveries[key]=(deliveries[key]||0)+gain;
  }
  if(lesson)lessonReceipt(l,gain);
- if(l.leather){
+ // 狩猎批次整批交付：只有肉类全部入库的同一笔结算才发皮革；异常部分入库时皮革留在批次里下次结清。
+ if(l.leather&&(l.kind!=='hunter'||l.amount-gain<1e-8)){
   resources.leather+=l.leather;deliveries.leather+=l.leather;l.leather=0;
  }
  v.carryLeather=0;
@@ -114,7 +115,7 @@ function hasRoom(l){
  if(l.mill&&!l.mill.removed&&l.mill.active!==false)return true;
  delete l.mill;
  if(l.foodKind){
-  return [null,...granaries()].some(store=>storageRoom(store,l)>=Math.min(l.amount,2)-1e-6);
+  return [null,...granaries()].some(store=>storageRoom(store,l)>=lotDeliveryNeed(l)-1e-6);
  }
  return l.kind!=='tool'||resources.tools<p2ToolCap();
 }

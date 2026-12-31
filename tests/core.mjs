@@ -5294,15 +5294,14 @@ simCount+=8;
     { placed, woodRefund, stoneBefore, stoneAfter: sim.resources.stone, foodBefore, foodAfter: sim.resources.food });
 }
 {
-  // T58.1（P8）：狩猎批次（肉类 2 + 皮革 0.5）部分入库时，皮革只记一次完整交付；
-  // 余下 1 肉类后再入库时不重复累计皮革。部分入库时皮革是否应按比例分摊仍属待确认契约，
-  // 这里只锁定“不重复入账、不丢皮革”的可观测守恒。
+  // T58.1（P8）：狩猎批次原子交付——肉 2 + 皮革 0.5 必须整批入库；
+  // 仓容只剩 1 时不能只搬走肉，皮革也不得提前入账；异常部分结算只先入肉、皮革留在批次里，补齐肉类后才一起发。
   const sim = boot(); simCount++;
   sim.buildings.splice(0, sim.buildings.length);
   sim.groundLots.splice(0, sim.groundLots.length);
   const v1 = sim.villagers[0], v2 = sim.villagers[1];
   [v1, v2].forEach(v => sim.releaseVillager(v));
-  sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 269, fruit: 0 };
+  sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 269, fruit: 0, bread: 0 };
   sim.resources.food = 269;
   sim.resources.rawGrain = 0;
   sim.resources.leather = 0;
@@ -5310,6 +5309,7 @@ simCount+=8;
   const lot = { id: 9001, kind: 'hunter', foodKind: 'protein', amount: 2, leather: 0.5, source: 'hunter',
     x: 0, z: 0, since: 0, reserved: 1, store: null };
   sim.groundLots.push(lot);
+  const blocked = sim.hasRoom(lot) === false;
   v1.lot = lot; lot.worker = v1; v1.carry = 'hunter'; v1.carryAmount = 2; v1.carryLeather = 0.5;
   sim.finishLot(v1);
   const first = { food: sim.resources.food, protein: sim.resources.foodTypes.protein, lotAmount: lot.amount,
@@ -5322,12 +5322,12 @@ simCount+=8;
   const end = { food: sim.resources.food, protein: sim.resources.foodTypes.protein,
     lotGone: !sim.groundLots.includes(lot), leather: sim.resources.leather,
     delFood: (sim.deliveries.food || 0) - delFood0, delLeather: (sim.deliveries.leather || 0) - delLeather0 };
-  check('T58.1 P8 皮革批次结算：肉类容量只剩1时先入1/余1留批次；皮革0.5只入账一次，余下肉类再入库不重复累计皮革，deliveries.food与protein各+2',
-    near(first.food, 270, 1e-6) && near(first.protein, 270, 1e-6) && near(first.lotAmount, 1, 1e-6) && first.lotStillThere
-    && near(first.delFood, 1, 1e-6) && near(first.leather, 0.5, 1e-6) && near(first.delLeather, 0.5, 1e-6)
+  check('T58.1 P8 狩猎批次原子交付：仓容只剩1时禁止搬整批；异常部分入库不提前发皮革，肉类补齐后皮革0.5与deliveries.food/protein各+2一起结清',
+    blocked && near(first.food, 270, 1e-6) && near(first.protein, 270, 1e-6) && near(first.lotAmount, 1, 1e-6) && first.lotStillThere
+    && near(first.delFood, 1, 1e-6) && near(first.leather, 0, 1e-6) && near(first.delLeather, 0, 1e-6)
     && near(end.food, 270, 1e-6) && near(end.protein, 270, 1e-6) && end.lotGone
     && near(end.leather, 0.5, 1e-6) && near(end.delLeather, 0.5, 1e-6) && near(end.delFood, 2, 1e-6),
-    { first, end });
+    { blocked, first, end });
 }
 {
   // T58.2（P8）：裁缝铺 2 皮革 -> 成衣批次 1 -> 入库成衣 +1 / deliveries.clothes +1；
