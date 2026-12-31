@@ -45,6 +45,18 @@ function boxGeo(w,h,d){const k=w+'|'+h+'|'+d;let g=_boxGeoCache.get(k);if(!g){g=
 function coneGeo(r,h){const k=r+'|'+h;let g=_coneGeoCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);g.rotateY(Math.PI/4);_coneGeoCache.set(k,g)}return g}
 function addRoadMesh(t){const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);return m}
 const _plainConeCache=new Map();function plainConeGeo(r,h){const k='p'+r+'|'+h;let g=_plainConeCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);_plainConeCache.set(k,g)}return g}
+// Wall, roof, door, eaves, rise, chimney side. Plot coordinates survive save/load.
+const cottageStyles=[
+ [0xf2dfb6,0xb95134,0x3f7468,1.43,.68,-1],
+ [0xf0cf94,0xc98b42,0x815032,1.36,.78,1],
+ [0xe7dfc5,0x728054,0x436875,1.49,.58,1],
+ [0xe3d7bd,0x536e7a,0x904e34,1.48,.72,-1]
+];
+const cottagePaints=new Map();
+function cottagePaint(color){
+ if(!cottagePaints.has(color))cottagePaints.set(color,new THREE.MeshStandardMaterial({color,roughness:.95}));
+ return cottagePaints.get(color);
+}
 // One shared, vertex-coloured mesh for all the small yard props.
 let cottageYardGeo,cottageYardMat;
 function cottageYard(){
@@ -84,7 +96,7 @@ function cottageYard(){
 function makeBuilding(type,x,z,rot=0,progress=1,variant){const def=buildingDefs[type],g=new THREE.Group(),[ox,oz]=meshOffset(type,rot);g.position.set(x+ox,heightAt(x+ox,z+oz),z+oz);g.rotation.y=rot*Math.PI/2;g.userData={type,x,z,rot,progress,ox,oz,variant};const wood=mats.wood,roof=type==='hall'?mats.roofBlue:mats.roof;function box(w,h,d,mat,px,py,pz){let m=new THREE.Mesh(boxGeo(w,h,d),mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}function roofMesh(w,h,d,mat,px,py,pz){let geo=coneGeo(Math.max(w,d)*.76,h);let m=new THREE.Mesh(geo,mat);m.scale.z=d/w;m.position.set(px,py,pz);m.castShadow=true;m.userData.stage='roof';g.add(m)}
 function roofPart(m){m.userData.stage='roof';return m}
 // 双坡顶：山墙与墙身齐平，坡面沿同一斜率伸出挑檐。
-function gable(w,d,y,rise,overhang){
+function gable(w,d,y,rise,overhang,plaster=wood,tiles=roof,trim=mats.dark){
  const key=`gable:${w}:${d}:${rise}`;
  let geo=_boxGeoCache.get(key);
  if(!geo){
@@ -93,16 +105,16 @@ function gable(w,d,y,rise,overhang){
   geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false});
   _boxGeoCache.set(key,geo);
  }
- const wall=roofPart(new THREE.Mesh(geo,wood));
+ const wall=roofPart(new THREE.Mesh(geo,plaster));
  wall.position.set(0,y,-d/2);wall.castShadow=wall.receiveShadow=true;g.add(wall);
  const run=w/2+overhang,drop=rise*run/(w/2),depth=d+2*overhang;
  for(const side of[-1,1]){
-  const slope=roofPart(box(Math.hypot(run,drop),.12,depth,roof,side*run/2,y+rise-drop/2+.055,0));
+  const slope=roofPart(box(Math.hypot(run,drop),.12,depth,tiles,side*run/2,y+rise-drop/2+.055,0));
   slope.rotation.z=-side*Math.atan2(drop,run);
-  roofPart(box(.09,.12,depth,mats.dark,side*(run-.04),y+rise-drop,0));
+  roofPart(box(.09,.12,depth,trim,side*(run-.04),y+rise-drop,0));
  }
- roofPart(box(.16,.14,depth+.04,mats.dark,0,y+rise+.1,0));
- roofPart(box(w+.04,.11,d+.05,mats.dark,0,y,0));
+ roofPart(box(.16,.14,depth+.04,trim,0,y+rise+.1,0));
+ roofPart(box(w+.04,.11,d+.05,trim,0,y,0));
 }
 if(p2.meshes[type]){p2.meshes[type](g,{box,roofMesh,gable,roofPart,wood,roof,mats})}
 else if(type==='farm'||type==='plot')makeBeds(g,box,type==='plot');
@@ -252,6 +264,40 @@ else if(type==='hall'){/* 主据点：石台基 + 双层楼身 + 脊上金旗，
  roofPart(box(.56,.31,.05,mats.gold,.3,5,0));
  for(const sx of[-1.3,1.3]){box(.15,.66,.15,mats.stone,sx,.49,1.28);box(.19,.1,.19,mats.gold,sx,.85,1.28)}
 }
+else if(type==='house'||type==='stoneHouse'){
+ const stone=variant==='stone'||type==='stoneHouse';
+ const style=stone?3:((Math.floor(x/2)-Math.floor(z/2))%3+3)%3;
+ const [wallColor,tileColor,doorColor,eaves,rise,side]=cottageStyles[style];
+ const plaster=cottagePaint(wallColor),timber=cottagePaint(0x65402d),door=cottagePaint(doorColor);
+ const base=stone?.34:.15,w=1.72,d=1.68;
+ box(1.84,base,1.8,mats.stone,0,base/2,0);
+ box(w,eaves-base,d,plaster,0,(eaves+base)/2,0);
+ gable(w,d,eaves,rise,.14,plaster,cottagePaint(tileColor),timber);
+ for(const s of [-1,1]){
+  for(const end of [-1,1])box(.105,eaves-base,.105,timber,s*.834,(eaves+base)/2,end*.817);
+  box(.085,eaves-base,.07,timber,s*.315,(eaves+base)/2,.86);
+  box(.34,.43,.08,timber,s*.574,.83,.865);
+  box(.255,.33,.04,mats.gold,s*.574,.83,.92);
+  box(.4,.056,.15,wood,s*.574,.603,.905);
+  const brace=box(.068,.91,.105,timber,s*.872,.83,0);
+  if(style!==2)brace.rotation.x=s*.68;
+ }
+ box(.54,1,.1,timber,0,.65,.865);box(.438,.914,.06,door,0,.615,.938);
+ box(.052,.052,.045,mats.gold,.145,.585,.982);
+ box(.61,.16,.25,mats.stone,0,.08,1.02);
+ if(style===1||style===3){
+  for(const s of [-1,1]){
+   const strut=roofPart(box(.075,.52,.06,timber,s*.28,eaves+.223,.87));
+   strut.rotation.z=s*.8;
+  }
+ }else{
+  roofPart(box(.32,.262,.075,timber,0,eaves+.214,.868));
+  roofPart(box(.226,.177,.04,door,0,eaves+.214,.925));
+ }
+ const top=eaves+rise+.215;
+ roofPart(box(.235,top-eaves,.29,stone?mats.stone:cottagePaint(0xa75b40),side*.47,(top+eaves)/2,-.37));
+ roofPart(box(.32,.084,.39,timber,side*.47,top,-.37));
+}
 else {let w=1.75,d=1.7,h=1.55;const baseY=.16;box(w+.12,baseY,d+.12,mats.stone,0,baseY/2,0);box(w,h,d,wood,0,baseY+h/2,0);
  gable(w,d,baseY+h,1.26,.12);
  roofPart(box(.46,.48,.08,mats.dark,0,2.11,.87));
@@ -265,7 +311,6 @@ else {let w=1.75,d=1.7,h=1.55;const baseY=.16;box(w+.12,baseY,d+.12,mats.stone,0
  box(.62,.08,.2,mats.stone,0,.04,d/2+.22);box(.5,.2,.18,mats.stone,0,baseY/2+.2,d/2+.2);
  /* 高出屋脊的石烟囱 + 烟囱帽 */
  box(.28,1.05,.28,mats.stone,-.5,2.5,-.32);const hcap=box(.36,.09,.36,mats.dark,-.5,3.06,-.32);hcap.userData.stage='roof';}
-if(variant==='stone'){const plinth=new THREE.Mesh(new THREE.BoxGeometry(1.88,.2,1.88),mats.stone);plinth.position.y=.1;g.add(plinth)}
 if(type==='house'||type==='stoneHouse'){
  // Recess the cottage, not the footprint or the construction scaffold.
  for(const part of g.children){
