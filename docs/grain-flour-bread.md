@@ -63,17 +63,20 @@
 - 面粉总账 `p2.flour.total()` = 全村 `resources.flour` + 所有建筑本地缓存 + 在途补料预留；`storageRoom()` 与 `p2.flour.add` / `p2.food.add` 都扣除建筑缓存，所以缓存不会突破 270 仓容。木材/矿石/皮革直接从全村库存扣出，补料途中同样占原库存或预留。
 - 生产开工前检查本地至少 1 批原料和成品未达 `outputWait`；扣料只扣本地缓存，不重复扣全村库存。铁匠铺按“工具上限 → 成品上限 → 本地矿 → 木材 → 本地扣矿”顺序，避免木材不足时白扣矿石。
 - 存档保存各建筑 `inputs`，地面补料批次保存 `destSite` 坐标并在读档时按坐标恢复目的建筑；拆除建筑时本地缓存作为地面批次退还。
-- 第一版只缓存主原料：面包房木柴、铁匠铺木材等燃料/辅料仍由全村库存直接消耗，尚未本地缓存。
+- 在途补料（包括已被工人抱起 carry 的批次）在送达前始终计入本地缓存占用量，避免并发补料把缓存撑破（T62.4）。
+- 面粉总账 `p2.flour.total()` 包含在途补料批次，补料途中面粉既不消失也不重复（T62.5）；同会话读档后批次的 `store` 引用会重绑到新建筑实例（T62.6）。
+- 第一版只缓存主原料：面包房木柴、铁匠铺木材等燃料/辅料仍由全村库存直接消耗，尚未本地缓存；但面包房已加燃料安全线：只有扣掉本批 1 木柴后仍不低于 `productionTargets().firewood.target`（冬季取暖储备）才开岗/工作（T46.4），不再和居民取暖争最后一份柴。
 - 参考依据：Anno 1800 工厂成品仓约等于 8/4/2/1 批（产量越快批数越少），模组输入仓常见 3–6 批、输出 4–6 批；Banished 没有建筑级输入缓存，物资放在料堆/仓库/集市。Frosthold 取连续加工输入 4–6 批、成品 2–4 批的折中，并按单建筑加工节奏微调为上表。
 
 ## 实际结果
 
 - `node build.mjs`：通过，重建 `frosthold-threejs.html`。
-- `node tests/core.mjs`：`458/458 passed`（含建筑缓存 T62.1–T62.3 与更新后的五年挑战基线）。
+- `node tests/core.mjs`：`464/464 passed`（含建筑缓存 T62.1–T62.6、面包房燃料安全线 T46.4 与更新后的五年挑战基线）。
 - 浏览器场景 `python3 tests/audit.py frosthold-threejs.html s36`：`7/7 passed`，覆盖面包房解锁、付费施工、水磨→独立面粉→面包链、目标停产、缓存摘要文案、截图、存读档。
 - `node tests/budget.mjs`：3/3 硬门槛通过（HTML 与 src 一致，有既有体积提示）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 项对齐全部通过，无页面错误。
-- `tests/golden.json`、`tests/challenge_golden.json` 已更新到新经济基线。
+- `tests/golden.json`、`tests/challenge_golden.json` 已更新到新经济基线；后续修复在途补料容量后，按显式 `--update-challenge-golden` 刷新了挑战种子 11/3/19 的数值字段（胜负/存活字段未变）。
+- `node tests/core.mjs --longrun --years=1,5,10`：三档 PASS，`diffs:0`、`loadDiffs:0`（长期夹具含面包房）。
 
 ## 重点审查位置
 

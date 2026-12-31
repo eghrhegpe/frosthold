@@ -41,7 +41,7 @@ function buildingInputStock(b, key) {
 function buildingInputIncoming(b, key) {
   let total = 0;
   for (const l of groundLots) {
-    if (l && l.dest === b && l.kind === key && !l.worker?.carry) total += Number(l.amount) || 0;
+    if (l && l.dest === b && l.kind === key) total += Number(l.amount) || 0;
   }
   return total;
 }
@@ -63,7 +63,7 @@ function buildingInputTotal(key) {
 function buildingInputIncomingTotal(key) {
   let total = 0;
   for (const l of groundLots) {
-    if (l && l.dest && l.kind === key && !l.worker?.carry) total += Number(l.amount) || 0;
+    if (l && l.dest && l.kind === key) total += Number(l.amount) || 0;
   }
   return total;
 }

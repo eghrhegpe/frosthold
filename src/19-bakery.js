@@ -35,15 +35,22 @@ function bakeryHasFoodRoom(){
   return [null,...granaries()].some(store=>storageRoom(store,probe)>=Math.min(P2_BAKERY_BREAD_PER_CYCLE,2)-1e-6);
 }
 
+// 面包房燃料安全线：木柴先保冬季取暖储备（productionTargets().firewood.target），
+// 只有扣掉本批 1 木柴后仍不低于储备时才允许开岗/工作，避免和居民取暖争最后一份柴。
+function bakeryFuelReady(reserveTarget){
+ const reserve=reserveTarget!=null?reserveTarget:(typeof productionTargets==='function'?productionTargets().firewood.target:0);
+ return (resources.firewood||0)+1e-9>=reserve+P2_BAKERY_FIREWOOD_COST;
+}
+
 // 只读诊断入口：供 HUD、离线/浏览器测试查询目标与在途产出，不承担调度。
-p2.bakery={target:bakeryTarget,pending:bakeryPendingBread,hasFoodRoom:bakeryHasFoodRoom,flour:()=>p2.flour.total(),bread:()=>Math.max(0,Number(resources.foodTypes?.bread)||0),ready:()=>readyGrainFood()};
+p2.bakery={target:bakeryTarget,pending:bakeryPendingBread,hasFoodRoom:bakeryHasFoodRoom,flour:()=>p2.flour.total(),bread:()=>Math.max(0,Number(resources.foodTypes?.bread)||0),ready:()=>readyGrainFood(),fuelReady:()=>bakeryFuelReady()};
 
 // ── 生产工种：面粉 + 木柴 → 面包（先扣输入，再走通用 dropGoods 运回堆场） ──────────────
 p2.jobs.bakery={
   canAssign(b,v){return true},
   work(v,b){
     if(buildingOutputFull(b))return false;
-    if((resources.firewood||0)+1e-9<P2_BAKERY_FIREWOOD_COST)return false;
+    if(!bakeryFuelReady())return false;
     if(!bakeryHasFoodRoom())return false;
     if(!buildingConsumeInput(b,'flour',P2_BAKERY_FLOUR_COST))return false;
     resources.firewood=Math.max(0,resources.firewood-P2_BAKERY_FIREWOOD_COST);

@@ -4806,7 +4806,8 @@ simCount+=8;
   sim.seasonIndex = 1; sim.seasonTime = 0; sim.raidTimer = 1e9; sim.popTimer = 1e9;
   sim.resources.foodTypes = { grain: 44, vegetable: 100, protein: 0, fruit: 0, bread: 0 };
   sim.resources.flour = 4;
-  sim.resources.firewood = 5;
+  const fuelReserve = Math.ceil(sim.productionTargets().firewood.target + 1e-9);
+  sim.resources.firewood = fuelReserve + 5;
   const tBefore = sim.productionTargets().bakery;
   const openAt44 = sim.productionJobOpen(bakery) && !sim.productionJobStopped(bakery);
   const delBefore = sim.deliveries.food || 0;
@@ -4831,16 +4832,17 @@ simCount+=8;
   };
   const prodOk = prod.baked === 6 && prod.flourUsed === 4 && prod.fuelUsed === 2
     && Math.abs(prod.grain - 44) < 1e-6 && Math.abs(prod.bread - 6) < 1e-6 && Math.abs(prod.flour) < 1e-6
-    && Math.abs(prod.firewood - 3) < 1e-6
+    && Math.abs(prod.firewood - (fuelReserve + 3)) < 1e-6
     && Math.abs(prod.dFood - 6) < 1e-6 && prod.carrySeen && prod.target === 48
     && prod.stock0 === 44 && prod.pending0 === 0 && prod.openAt44 && prod.stoppedAt48 && prod.lots === 0;
-  check('T46.1 每批消耗 2 独立面粉 + 1 木柴产出 3 独立面包：原粮 44 不变、面粉 4→0、面包 0→6、木柴 5→3、即食谷物 44→50 达目标停产',
-    prodOk, prod);
+  check('T46.1 每批消耗 2 独立面粉 + 1 木柴产出 3 独立面包：原粮 44 不变、面粉 4→0、面包 0→6、木柴安全线+5→安全线+3、即食谷物 44→50 达目标停产',
+    prodOk, {...prod, fuelReserve});
   sim.resources.foodTypes = { grain: 20, vegetable: 100, protein: 0, fruit: 0, bread: 0 };
   sim.resources.flour = 2;
   sim.resources.firewood = 0;
   const noFuel = !sim.productionJobOpen(bakery);
-  sim.resources.firewood = 4;
+  const fuelSafe = Math.ceil(sim.productionTargets().firewood.target + 1e-9) + 1;
+  sim.resources.firewood = fuelSafe;
   const hasFuel = sim.productionJobOpen(bakery) && !sim.productionJobStopped(bakery);
   sim.resources.firewood = 3;
   sim.save();
@@ -4883,6 +4885,21 @@ simCount+=8;
   sim.groundLots.length = 0;
   check('T46.3 待运面包（foodKind=bread，source=bakery）计入面包房在途：原粮45+在途3=目标48时停产，不再按原粮/错误的 grain 口径超产',
     pendingStops, { pending: pendingTarget.pending, stock: pendingTarget.stock, target: pendingTarget.target, open: pendingOpen });
+  // 燃料安全线：面包房不能用掉冬季取暖储备；只有扣掉本批 1 木柴后仍不低于 firewood.target 才开岗/工作。
+  sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 0, fruit: 0, bread: 0 };
+  sim.resources.flour = 0; bakery.inputs.flour = 4; sim.groundLots.length = 0;
+  const fuelLine = sim.productionTargets().firewood.target;
+  sim.resources.firewood = fuelLine + 0.5;
+  const belowLineClosed = !sim.productionJobOpen(bakery);
+  sim.resources.firewood = fuelLine + 1;
+  const aboveLineOpen = sim.productionJobOpen(bakery) && !sim.productionJobStopped(bakery);
+  const workedAtLine = sim.p2.jobs.bakery.work(sim.villagers[0], bakery);
+  const afterLine = sim.resources.firewood;
+  const stopsAtLine = !sim.productionJobOpen(bakery) && sim.productionJobStopped(bakery);
+  const refusedBelowLine = !sim.p2.jobs.bakery.work(sim.villagers[0], bakery);
+  check('T46.4 面包房燃料安全线：木柴扣 1 后低于取暖储备不开岗、不工作；安全线以上工作一批后停在储备线上，不烧取暖柴',
+    belowLineClosed && aboveLineOpen && workedAtLine && near(afterLine, fuelLine, 1e-6) && stopsAtLine && refusedBelowLine,
+    { fuelLine, belowLineClosed, aboveLineOpen, workedAtLine, afterLine, stopsAtLine, refusedBelowLine });
 }
 }
 // ---- T47 三层食品经济旧档迁移：旧 foodTypes/rawGrain/breadStock/粮仓原粮/旧批次不丢失、不重复 ----------
@@ -6159,7 +6176,7 @@ simCount+=8;
     {spot,local,resFlour:sim.resources.flour,room,afterTotal,occupied,storedFood:sim.storedFood(null),storedFlour:sim.storedFlour(null)});
   // 本地消耗一批：从本地扣 2 面粉，不再重复扣 resources.flour；门口 1 批产出后，再堆 1 批到上限，第三批必须停工。
   sim.resources.foodTypes={grain:44,vegetable:100,protein:0,fruit:0,bread:0};
-  sim.resources.firewood=1;
+  sim.resources.firewood=Math.ceil(sim.productionTargets().firewood.target+1e-9)+1;
   const v=sim.villagers[0];
   const flourBefore=sim.resources.flour;
   const worked=sim.p2.jobs.bakery.work(v,bakery);
@@ -6190,6 +6207,50 @@ simCount+=8;
   check('T62.3 建筑本地缓存跨存读保留且不计入全村库存；拆除时 4 皮革作为地面批次退回，不凭空消失',
     okSpot&&savedOk&&!!refund&&near(refund.amount,4,1e-6)&&!loaded.buildings.includes(lt),
     {savedOk,refund:refund&&{kind:refund.kind,amount:refund.amount},inputAfter:lt?.inputs?.leather});
+}
+{
+  // T62.4 在途补料仍要占建筑本地缓存容量：工人已抱起批次（carry）直到送达前，room 不能被误算回满。
+  const sim=boot(); simCount++;
+  const spot=firstSpot(sim,'woodcutter'); const okSpot=!!spot;
+  if(okSpot)sim.seedBuild('woodcutter',spot[0],spot[1]);
+  const wc=sim.buildings.at(-1);
+  for(const b of sim.buildings)if(b!==wc)b.active=false;
+  for(const v of sim.villagers){v.job=null;v.state='idle';v.path=[];v.carry=null;v.carryAmount=0;v.lot=null;v.wait=0;v.retryAt=0}
+  sim.workOptions.haul=false; sim.resources.wood=100; wc.inputs={wood:0};
+  const v=sim.villagers[0];
+  const lot=okSpot?sim.offerBuildingInputLot(v,wc,'wood'):null;
+  if(lot){v.carry='wood';v.carryAmount=lot.amount;v.state='return'}
+  const room=sim.buildingInputRoom(wc,'wood');
+  check('T62.4 在途补料（已抱起 carry）仍占本地缓存容量：劈柴场 6 容量补一批 2 后 room=4，并发补料不能超 6',
+    okSpot&&!!lot&&lot.worker===v&&lot.dest===wc&&near(lot.amount,2,1e-6)&&near(room,4,1e-6),
+    {spot,room,lot:lot&&{amount:lot.amount,dest:lot.dest===wc,worker:!!lot.worker}});
+}
+{
+  // T62.5 面粉总账包含在途补料批次，不能因为从全村库存扣出而短暂“消失”。
+  const sim=boot(); simCount++;
+  const spot=firstSpot(sim,'bakery'); const okSpot=!!spot;
+  if(okSpot)sim.seedBuild('bakery',spot[0],spot[1]);
+  const bakery=sim.buildings.at(-1);
+  sim.groundLots.length=0; sim.resources.flour=2; bakery.inputs={flour:2};
+  sim.groundLots.push({id:99101,x:0,z:0,kind:'flour',foodKind:'flour',amount:2,dest:bakery,destKey:'flour',since:0});
+  const total=okSpot?sim.p2.flour.total():0;
+  sim.groundLots.length=0;
+  check('T62.5 面粉总账 p2.flour.total 包含全村2+本地缓存2+在途补料2=6，补料途中面粉不消失也不重复',
+    okSpot&&near(total,6,1e-6),{spot,total});
+}
+{
+  // T62.6 同一会话读档后，批次的 store 引用必须指向新建筑对象而不是旧对象。
+  const sim=boot(); simCount++;
+  const hall=sim.buildings.find(b=>b.type==='hall');
+  const v=sim.villagers[0];
+  const lot={id:99102,x:v.x,z:v.z,kind:'food',foodKind:'vegetable',amount:1,worker:v,store:hall,reserved:1,since:0};
+  sim.groundLots.push(lot); v.lot=lot; v.state='return';
+  sim.save(); sim.load();
+  const live=sim.groundLots.find(l=>l.id===99102);
+  const rebinded=!!live&&!!live.store&&live.store!==hall&&sim.buildings.includes(live.store);
+  const noStale=sim.groundLots.every(l=>!l.store||typeof l.store!=='object'||sim.buildings.includes(l.store));
+  check('T62.6 同会话读档后批次 store 重绑到当前建筑实例（不是旧 hall 对象），所有批次仓引用均可达',
+    rebinded&&noStale,{rebinded,noStale,storeType:live?.store?.type});
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------
