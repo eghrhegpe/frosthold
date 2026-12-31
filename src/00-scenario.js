@@ -28,10 +28,13 @@ const BOOT_LEGACY_QUERY=/(?:^|[?&])legacy=(?:first30|1)(?:&|$)/.test(typeof loca
 // 任务是否附加在当前世界；由 48-first-30.js 的 attach/detach 在运行时切换。
 let first30=false;
 
-// ---- 世界实例启动配置（P0：地图种子参数化与存档世界身份）----
-// 页面启动顺序：00-scenario.js → 00-scene.js。所有入口共用同一个存档槽；
-// 若统一槽还没有存档，而玩家从旧挑战入口进入且旧挑战槽仍存在，则只读载入旧世界并在下次保存时写入统一槽。
+// ---- 世界实例启动配置（P0/P1：地图种子参数化、世界身份与多世界目录）----
+// 页面启动顺序：00-scenario.js → 00-scene.js。当前激活世界仍使用统一槽 `frosthold-three-save`，
+// 其他世界归档在 `frosthold-world-v1:<id>`；目录 `frosthold-worlds-v1` 记录世界列表与最近激活 id。
+// 这样旧存档/旧测试仍从统一槽恢复，同时多个世界可以独立保存、切换和继续经营。
 const WORLD_DEFAULT_SEED=719, WORLD_DEFAULT_WIDTH=22, WORLD_DEFAULT_HEIGHT=22;
+const WORLD_STORE_KEY='frosthold-worlds-v1';
+const WORLD_ARCHIVE_PREFIX='frosthold-world-v1:';
 function parseWorldSeed(raw){
  const n=Number(raw);
  return Number.isInteger(n)&&n>=0&&n<=0xffffffff?n>>>0:null;
@@ -40,16 +43,101 @@ function readBootSave(slot){
  try{const raw=localStorage.getItem(slot);const d=raw?JSON.parse(raw):null;return d&&typeof d==='object'?d:null}catch(e){return null}
 }
 let worldInstanceSeq=0;
-let bootSaveSlot=saveSlot;
 function makeWorldInstanceId(seed){
  worldInstanceSeq++;
  return `world-${(seed>>>0).toString(36)}-${Date.now().toString(36)}-${worldInstanceSeq.toString(36)}`;
 }
+function worldArchiveKey(id){return WORLD_ARCHIVE_PREFIX+String(id);}
+function readWorldStore(){
+ let parsed=null;
+ try{const raw=localStorage.getItem(WORLD_STORE_KEY);parsed=raw?JSON.parse(raw):null}catch(e){}
+ if(!parsed||typeof parsed!=='object')parsed={};
+ const worlds=Array.isArray(parsed.worlds)?parsed.worlds
+  .filter(w=>w&&typeof w.id==='string'&&w.id&&parseWorldSeed(w.seed)!==null)
+  .map(w=>({...w,seed:parseWorldSeed(w.seed),width:Number.isInteger(w.width)?w.width:WORLD_DEFAULT_WIDTH,height:Number.isInteger(w.height)?w.height:WORLD_DEFAULT_HEIGHT})):[];
+ const activeId=typeof parsed.activeId==='string'&&worlds.some(w=>w.id===parsed.activeId)?parsed.activeId:null;
+ return {version:1,activeId,worlds};
+}
+function writeWorldStore(store){
+ try{localStorage.setItem(WORLD_STORE_KEY,JSON.stringify({version:1,activeId:store.activeId||null,worlds:store.worlds||[]}))}catch(e){}
+}
+function nextWorldName(store){
+ const used=new Set((store.worlds||[]).map(w=>w.name));
+ let n=1;while(used.has(`世界 ${n}`))n++;
+ return `世界 ${n}`;
+}
+function upsertWorldRecord(store,rec){
+ const idx=store.worlds.findIndex(w=>w.id===rec.id);
+ const now=Date.now();
+ if(idx>=0){
+  const prev=store.worlds[idx];
+  store.worlds[idx]={...prev,...rec,
+   name:rec.name||prev.name||nextWorldName(store),
+   createdAt:prev.createdAt||rec.createdAt||now};
+  return store.worlds[idx];
+ }
+ const out={createdAt:now,updatedAt:now,year:1,gameTime:0,population:0,buildings:0,challenge:false,hasSave:false,...rec,
+  name:rec.name||nextWorldName(store)};
+ store.worlds.push(out);
+ return out;
+}
+// 从真实存档同步目录摘要：不复制整份存档，只记录列表展示需要的最小元数据。
+function syncWorldSaveMeta(data){
+ if(!data||!data.world||typeof data.world.id!=='string'||!data.world.id)return;
+ const store=readWorldStore();
+ const id=data.world.id;
+ const prev=store.worlds.find(w=>w.id===id);
+ const seed=parseWorldSeed(data.world.seed);
+ upsertWorldRecord(store,{
+  id,
+  name:(typeof data.world.name==='string'&&data.world.name)?data.world.name:(prev?.name||nextWorldName(store)),
+  seed:seed===null?(prev?.seed??WORLD_DEFAULT_SEED):seed,
+  width:Number.isInteger(data.world.width)?data.world.width:(prev?.width??WORLD_DEFAULT_WIDTH),
+  height:Number.isInteger(data.world.height)?data.world.height:(prev?.height??WORLD_DEFAULT_HEIGHT),
+  updatedAt:Number.isFinite(data.savedAt)?data.savedAt:Date.now(),
+  savedAt:Number.isFinite(data.savedAt)?data.savedAt:null,
+  hasSave:true,
+  year:Number.isFinite(data.year)?data.year:1,
+  gameTime:Number.isFinite(data.gameTime)?data.gameTime:0,
+  population:Number.isFinite(data.population)?data.population:0,
+  buildings:Array.isArray(data.buildings)?data.buildings.length:0,
+  challenge:!!(data.challenge||data.lesson),
+ });
+ store.activeId=id;
+ writeWorldStore(store);
+}
+function ensureBootWorldRecord(store,saved,meta){
+ const id=meta.id;
+ const prev=store.worlds.find(w=>w.id===id);
+ const name=meta.name||prev?.name||nextWorldName(store);
+ if(saved){
+  upsertWorldRecord(store,{
+   id,seed:meta.seed,width:meta.width,height:meta.height,name,
+   updatedAt:Number.isFinite(saved.savedAt)?saved.savedAt:Date.now(),
+   savedAt:Number.isFinite(saved.savedAt)?saved.savedAt:null,
+   hasSave:true,
+   year:Number.isFinite(saved.year)?saved.year:1,
+   gameTime:Number.isFinite(saved.gameTime)?saved.gameTime:0,
+   population:Number.isFinite(saved.population)?saved.population:0,
+   buildings:Array.isArray(saved.buildings)?saved.buildings.length:0,
+   challenge:!!(saved.challenge||saved.lesson),
+  });
+ }else{
+  upsertWorldRecord(store,{id,seed:meta.seed,width:meta.width,height:meta.height,name,hasSave:false});
+ }
+ store.activeId=id;
+ return name;
+}
+function listWorlds(){return readWorldStore();}
+let bootSaveSlot=saveSlot;
 const WORLD_BOOT=(()=>{
  const search=typeof location!=='undefined'&&location.search||'';
  const fresh=/(?:^|[?&])new(?:=1)?(?:&|$)/.test(search);
  const m=search.match(/(?:^|[?&])seed=(\d+)(?:&|$)/);
  const querySeed=m?parseWorldSeed(m[1]):null;
+ const wm=search.match(/(?:^|[?&])world=([^&]+)(?:&|$)/);
+ let queryWorldId=null;
+ if(wm){try{queryWorldId=decodeURIComponent(wm[1])}catch(e){queryWorldId=wm[1]}}
  let saved=fresh?null:readBootSave(saveSlot);
  let fromLegacy=false;
  if(!saved&&!fresh&&(BOOT_CHALLENGE_QUERY||BOOT_LEGACY_QUERY)){
@@ -58,23 +146,39 @@ const WORLD_BOOT=(()=>{
  }
  const savedWorld=saved&&saved.world&&typeof saved.world==='object'?saved.world:null;
  const savedSeed=savedWorld?parseWorldSeed(savedWorld.seed):null;
- let seed=WORLD_DEFAULT_SEED;
- if(savedSeed!==null)seed=savedSeed;
- else if((fresh||!saved)&&querySeed!==null)seed=querySeed;
- const width=savedWorld&&Number.isInteger(savedWorld.width)?savedWorld.width:WORLD_DEFAULT_WIDTH;
- const height=savedWorld&&Number.isInteger(savedWorld.height)?savedWorld.height:WORLD_DEFAULT_HEIGHT;
- const savedId=savedWorld&&typeof savedWorld.id==='string'&&savedWorld.id?savedWorld.id:null;
- return {seed,width,height,id:savedId||makeWorldInstanceId(seed),fresh,hadSave:!!saved,fromLegacy};
+ const store=readWorldStore();
+ let seed=WORLD_DEFAULT_SEED,width=WORLD_DEFAULT_WIDTH,height=WORLD_DEFAULT_HEIGHT,id=null,name=null;
+ if(saved){
+  if(savedSeed!==null)seed=savedSeed;
+  width=savedWorld&&Number.isInteger(savedWorld.width)?savedWorld.width:WORLD_DEFAULT_WIDTH;
+  height=savedWorld&&Number.isInteger(savedWorld.height)?savedWorld.height:WORLD_DEFAULT_HEIGHT;
+  id=savedWorld&&typeof savedWorld.id==='string'&&savedWorld.id?savedWorld.id:makeWorldInstanceId(seed);
+  name=savedWorld&&typeof savedWorld.name==='string'&&savedWorld.name?savedWorld.name:null;
+ }else if(fresh){
+  const rec=queryWorldId?store.worlds.find(w=>w.id===queryWorldId):null;
+  if(rec){seed=rec.seed;width=rec.width;height=rec.height;id=rec.id;name=rec.name;}
+  else{seed=querySeed!==null?querySeed:WORLD_DEFAULT_SEED;id=makeWorldInstanceId(seed);}
+ }else{
+  const activeRec=store.activeId?store.worlds.find(w=>w.id===store.activeId):null;
+  if(activeRec){seed=activeRec.seed;width=activeRec.width;height=activeRec.height;id=activeRec.id;name=activeRec.name;}
+  else{
+   if(querySeed!==null)seed=querySeed;
+   id=makeWorldInstanceId(seed);
+  }
+ }
+ name=ensureBootWorldRecord(store,saved,{id,seed,width,height,name});
+ writeWorldStore(store);
+ return {seed,width,height,id,name,fresh,hadSave:!!saved,fromLegacy};
 })();
 let freshBootConsumed=false;
-// 新世界启动参数只消费一次：进入游戏后把 ?new=1 从地址栏拿掉（保留 seed），
+// 新世界启动参数只消费一次：进入游戏后把 ?new=1 与临时 world 参数从地址栏拿掉（保留 seed），
 // 这样玩家之后刷新页面是加载已有世界，而不是再次清档重建。
 function consumeFreshBootQuery(){
  if(!WORLD_BOOT.fresh||freshBootConsumed)return;
  freshBootConsumed=true;
  if(typeof history==='undefined'||!history.replaceState||typeof location==='undefined')return;
  try{
-  const kept=String(location.search||'').replace(/^\?/,'').split('&').filter(p=>p&&p!=='new'&&p!=='new=1');
+  const kept=String(location.search||'').replace(/^\?/,'').split('&').filter(p=>p&&p!=='new'&&p!=='new=1'&&!p.startsWith('world='));
   const cleaned=kept.length?'?'+kept.join('&'):'';
   history.replaceState(null,'',(location.pathname||'')+cleaned+(location.hash||''));
  }catch(e){}

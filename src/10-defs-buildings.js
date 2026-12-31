@@ -111,6 +111,37 @@ const SPACE_REASONS={
  road:{building:'道路不能穿过建筑或工地',rock:'道路需要避开岩石',water:'道路不能穿过水域'},
 };
 function buildingSpaceKind(type){return buildingDefs[type]?.spaceKind||'building'}
+let worldSpatialDiagnostics={count:0,items:[],truncated:false,checkedAt:null};
+// 旧存档空间冲突诊断（P1）：只读扫描并记录，不修改建筑/道路坐标，也不阻止读档。
+// 新放置由 SPACE_RULES 拦截；这里专门把历史存档中已经存在的重叠显性化，供 HUD/总览提示玩家处理。
+function diagnoseWorldSpatialConflicts(){
+ const items=[],seen=new Set(),owners=new Map();
+ const push=(kind,message,cell,buildingsOnCell=[],extra={})=>{
+  const key=[kind,cell?cell.x:'',cell?cell.z:'',buildingsOnCell.map(b=>b.id||'').join(',')].join('|');
+  if(seen.has(key))return;
+  seen.add(key);
+  items.push({kind,message,x:cell?cell.wx:null,z:cell?cell.wz:null,buildingIds:buildingsOnCell.map(b=>b.id).filter(Boolean),...extra});
+ };
+ const label=b=>buildingDefs[b.type]?.label||b.type;
+ for(const b of buildings){
+  if(!b||!buildingDefs[b.type])continue;
+  let cells=[];try{cells=footprintCells(b.type,b.x,b.z,b.rot||0)}catch(e){continue}
+  for(const t of cells){
+   if(!t)continue;
+   const key=t.x+','+t.z;
+   const prev=owners.get(key);
+   if(prev&&prev!==b)push('building-over-building',`建筑重叠：${label(prev)} 与 ${label(b)} 占用同一格 (${t.wx},${t.wz})`,t,[prev,b]);
+   else owners.set(key,b);
+   if(t.road)push('building-over-road',`建筑压道路：${label(b)} 覆盖道路 (${t.wx},${t.wz})`,t,[b]);
+   if(t.type==='water')push('building-on-water',`建筑压水域：${label(b)} 位于水域 (${t.wx},${t.wz})`,t,[b]);
+  }
+ }
+ for(const t of grid){
+  if(t.road&&t.type==='water')push('road-on-water',`道路穿过水域 (${t.wx},${t.wz})`,t,[]);
+ }
+ worldSpatialDiagnostics={count:items.length,items:items.slice(0,20),truncated:items.length>20,checkedAt:Date.now()};
+ return worldSpatialDiagnostics;
+}
 function spaceCompatReason(kind,t,ignore=null){
  if(!t)return '超出地图边界';
  const rule=SPACE_RULES[kind]||SPACE_RULES.building;

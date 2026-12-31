@@ -240,12 +240,14 @@ function quickPanel(content,page){
     <div class="quickAlerts" role="status"></div>
     ${page==='people'?'<p class="quickPopulation pageSub"></p>':''}
      ${settlement?overviewQuickGroups():quickGridHtml(page,items)}
+    ${settlement?`<div class="settlementChallenge"><button data-action="world:manage" data-world-quick>当前：${worldEsc(WORLD.name||'世界')} · 管理世界 ›</button></div>`:''}
     ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','附加五年挑战 ›')}</div>`:''}
      <div class="toolInfo quickInfo" id="${detailId}" ${economy?'role="region"':'popover="auto" role="dialog"'} aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }
+ const spatialWarn=settlement&&typeof worldSpatialDiagnostics==='object'&&worldSpatialDiagnostics&&worldSpatialDiagnostics.count?'空间冲突 '+worldSpatialDiagnostics.count:'';
  const alerts=content.querySelector('.quickAlerts'),warning=(settlement?[
-  resources.food<20?'存粮告急':'',seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8?'木柴耗尽':''
+  resources.food<20?'存粮告急':'',seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8?'木柴耗尽':'',spatialWarn
  ]:items.map(i=>i.alert)).filter(Boolean).join(' · ');
  if(alerts.textContent!==warning)alerts.textContent=warning;
  const population=content.querySelector('.quickPopulation');

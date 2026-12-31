@@ -103,6 +103,9 @@ if __name__ == '__main__':
             for width, height in [(1360,800),(360,740),(320,568)]:
                 page.set_viewport_size(dict(width=width,height=height))
                 print(width, page.evaluate('inspectAll()'))
+            # Close the first page before testing ?wildlife=1 persistence: its 5 s autosave
+            # could otherwise overwrite the saved world (features.wildlife=false) mid-check.
+            page.close()
             wp = ctx.new_page()
             wp.goto(url + '?wildlife=1', wait_until='load', timeout=60000)
             wp.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)

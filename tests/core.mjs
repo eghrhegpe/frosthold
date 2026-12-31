@@ -90,7 +90,7 @@ globalThis.__sim = {
 rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
-  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
+  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
   attachChallengeTask,detachChallengeTask,lessonSpot,get challengeActive(){return first30},
   almanacAccept,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
@@ -111,7 +111,7 @@ rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRec
   get popTimer(){return popTimer}, set popTimer(v){popTimer=v}, get year(){return year}, set year(v){year=v},
   get savedRaw(){return localStorage.getItem(saveSlot)}, set savedRaw(v){localStorage.setItem(saveSlot,v)},
   get world(){return WORLD}, get worldBoot(){return WORLD_BOOT},
-  createWorld, generateWorldTerrain, spaceCompatReason, placeBlockReason, buildingSpaceKind, SPACE_RULES, newWorld,
+  createWorld, generateWorldTerrain, spaceCompatReason, placeBlockReason, buildingSpaceKind, SPACE_RULES, newWorld, switchWorld, deleteWorld, listWorlds, resetCurrentWorld,
   get locationSearch(){return typeof location!=='undefined'?location.search:''},
   get p2(){return p2}, removeLastVillager,
   get buildingDefs(){return buildingDefs},
@@ -189,7 +189,7 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
     addEventListener() {},
     body: makeStub(),
   };
-  const store = new Map();
+  const store = bootOpts.store instanceof Map ? bootOpts.store : new Map();
   if(bootOpts.savedRaw!=null)store.set(bootOpts.slot||'frosthold-three-save',String(bootOpts.savedRaw));
   if(bootOpts.legacyChallengeRaw!=null)store.set('frosthold-first30-v1',String(bootOpts.legacyChallengeRaw));
   const sandbox = {
@@ -6033,6 +6033,55 @@ simCount+=8;
     !!road&&roadReason==='道路上不能建造'&&built&&roadOnBuilding===false&&!cell.road&&
     rules.roadOnRoad===''&&rules.bridgeOnWater===''&&rules.buildingOnWater==='不能建在水域上'&&rules.roadOnWater==='道路不能穿过水域',
     {roadReason,built,roadOnBuilding,cellRoad:cell?.road,rules});
+}
+{
+ const store=new Map();
+ const a=boot(null,false,null,{search:'?seed=719',store}); simCount++;
+ a.save();
+ const oldId=a.world.id, oldName=a.world.name;
+ a.resources.wood=123; a.save();
+ const newSeed=a.newWorld(555);
+ const afterNew=a.listWorlds();
+ const newId=afterNew.activeId;
+ const newRec=afterNew.worlds.find(w=>w.id===newId);
+ const query=a.locationSearch;
+ const b=boot(null,false,null,{store}); simCount++;
+ const bFresh=b.world.id===newId&&b.world.seed===555&&b.worldBoot.hadSave===false&&b.world.name===newRec.name;
+ b.resources.wood=77; b.save();
+ const switchedBack=b.switchWorld(oldId);
+ const c=boot(null,false,null,{store}); simCount++;
+ const cBack=c.world.id===oldId&&c.world.seed===719&&c.resources.wood===123&&c.world.name===oldName;
+ const switchedNew=c.switchWorld(newId);
+ const d=boot(null,false,null,{store}); simCount++;
+ const dBack=d.world.id===newId&&d.world.seed===555&&d.resources.wood===77&&d.world.name===newRec.name;
+ const canDeleteActive=d.deleteWorld(newId)===false;
+ const deleted=d.deleteWorld(oldId)===true;
+ const finalStore=d.listWorlds();
+ const currentKept=d.deleteWorld(oldId)===false;
+ check('T63.7 多世界目录与切换：新建世界登记独立身份/种子并归档旧世界，切换离开再切回能恢复各自世界与经营状态；当前世界不可删除',
+  newSeed===555&&afterNew.worlds.length===2&&newRec&&newRec.seed===555&&newRec.name&&newRec.name!==oldName&&/world=/.test(query)&&bFresh&&switchedBack&&cBack&&switchedNew&&dBack&&canDeleteActive&&deleted&&finalStore.worlds.length===1&&finalStore.worlds[0].id===newId&&currentKept,
+  {newSeed,worlds:afterNew.worlds.map(w=>({id:w.id,name:w.name,seed:w.seed,hasSave:w.hasSave})),query,bFresh,switchedBack,cBack,switchedNew,dBack,canDeleteActive,deleted,finalIds:finalStore.worlds.map(w=>w.id)});
+}
+{
+ const sim=boot(); simCount++;
+ sim.resources.wood=80;
+ const spot=firstSpot(sim,'house');
+ const built=!!spot&&sim.placeBuilding('house',spot[0],spot[1],0,true);
+ sim.save();
+ const raw=JSON.parse(sim.savedRaw);
+ const house=raw.buildings.find(b=>b.type==='house');
+ const houseCell=house?sim.footprintCells('house',house.x,house.z,house.rot||0)[0]:null;
+ if(house){raw.buildings.push({...house,id:99001});raw.roads=raw.roads||[];if(houseCell)raw.roads.push([houseCell.x,houseCell.z]);}
+ const water=sim.grid.find(t=>t.type==='water');
+ if(water){raw.roads=raw.roads||[];raw.roads.push([water.x,water.z]);}
+ const loaded=boot(null,false,null,{savedRaw:JSON.stringify(raw)}); simCount++;
+ loaded.load();
+ const d=loaded.spatialDiagnostics;
+ const kinds=[...new Set(d.items.map(i=>i.kind))];
+ const clean=boot(); simCount++;
+ check('T63.8 旧存档空间冲突只读诊断：检测建筑压道路/建筑重叠/道路穿水域，不阻止读档、不重写坐标且新档无冲突',
+  built&&d.count>=3&&kinds.includes('building-over-road')&&kinds.includes('building-over-building')&&kinds.includes('road-on-water')&&loaded.buildings.filter(b=>b.type==='house').length>=2&&clean.spatialDiagnostics.count===0,
+  {built,count:d.count,kinds,items:d.items.slice(0,4),clean:clean.spatialDiagnostics.count});
 }
 }
 
