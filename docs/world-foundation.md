@@ -112,8 +112,8 @@ node tests/budget.mjs
 
 本轮实测（2026-12-31，当前工作树）：
 
-- `node tests/core.mjs`：**468/468 passed**（新增 T63.1–T63.5 全过；既有 golden 未改动）。
-- `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年三档全部 PASS，`diffs:0 / loadDiffs:0`。
+- `node tests/core.mjs`（合并 `origin/main` 最新生产修复后）：**473/473 passed**（新增 T63.1–T63.5 全过；合并后的 golden 保持不变）。
+- `node tests/core.mjs --longrun --years=1,5,10`（合并后）：1/5/10 年三档全部 PASS，`diffs:0 / loadDiffs:0`。
 - `python3 tests/world_lifecycle.py`：PASS（719 标准图、新世界新种子/新地形、刷新恢复同世界、重置保持种子）。
 - `python3 tests/starter_layout.py`、`inspect_browser.py`、`quick_panels.py`：全部 PASS。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates（体积为既有提示项）。
