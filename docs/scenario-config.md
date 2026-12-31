@@ -1,4 +1,9 @@
-# 场景配置（Scenario）：统一模拟引擎上的场景剧本（分支 exp/scenario-config，2026-12-31）
+# 场景配置（Scenario）Phase 1：统一模拟引擎上的场景剧本（2026-12-31 已评审并合入 main）
+
+> **Phase 1 定位（评审结论）**：SCENARIO 是「场景声明」，不是完整的规则引擎。本次只完成第一层——
+> 把隐含在代码里的场景差异显式化；`forageQuota`、`challengeDispatch` 仍连着旧挑战实现，
+> `scheduled` 移民的实际执行仍挂在教学习账本的 `lessonRollover`，两种场景还没有达到「相同参数下全机制等价」。
+> 后续按第 2–5 阶段逐个把规则分叉换成同一套可参数化机制；**不要继续向 `rules` 追加布尔开关**。
 
 ## 原则
 
@@ -71,8 +76,28 @@ node tests/core.mjs --first30            # 五年挑战 seed 11：pop 20 / tools
 - 自由经营 golden（`tests/golden.json`）变化：`season` 3→0（t=1080 正好是第 12 个 90 s 边界，统一后在当步换季，旧实现因浮点累积晚一拍）、`removedForest` 82→81；其余指标不变。
 - 另注意到：已合入的「护林小屋默认轮伐」同样作用于五年挑战，使 `--first30 --seed=3` 的 `lost`（霜损）从 1 变 4（seed 11 不变）；这正是规则统一后需要重新标定挑战数值的例子。
 
+## 评审后的目标结构（Phase 2 起逐步落位）
+
+配置按职责分区，模拟引擎只读「政策参数/事件」，不读场景 id：
+
+- `starting`：本局开局条件（布局、人口、物资）
+- `environment`：气候、事件开关（如 `events.raids`）
+- `policies`：模拟系统如何运行（`immigration.mode`、`forage.*`、`forestry.*`、`labor.*`、`storage.*`）
+- `features`：功能是否启用（`family`、`buildSequence`、`yearbook`）
+- `guidance`：如何指导玩家（文案/建议/挑战计划）
+
+实施路线：
+1. **Phase 1（已完成，本文件）**：场景声明 + 差异清单。
+2. **Phase 2**：统一人口接纳策略 `admissionPolicy()`（粮食校验、床位校验、健康校验、`spawnVillager()`），
+   `scheduled` 调度由引擎按场景事件触发，`lessonWelcome` 只留教学记录。
+3. **Phase 3**：公共林食账本——采集/狩猎共用一棵树/一季的资源额度，每屋上限、首春禁采、共享池都是参数；删掉 `lessonForage/forageTicket` 平行实现。
+4. **Phase 4**：派工目标统一（工具订单/柴火需求 → 生产目标/自动停产）。
+5. **Phase 5**：仓储预留、秋收中断改为显式策略。
+6. **Phase 6**：五年/十年压力测试 + 同参数等价测试 `F_free(x,p)=F_challenge(x,p)`。
+
 ## 未做 / 风险
 
-- 没有合并到 main：按「核心契约改动先独立实验、确认后进生产链」的约定留作 `exp/scenario-config` 分支待确认。
+- 已合入 main，定位为 Phase 1；`forageQuota`、`challengeDispatch`、`scheduled` 移民、`depotRawGrainBuffer`、`autoFarmHarvest` 仍是过渡开关或未迁移。
 - 未改 `48-first-30.js` 内部（票据账本、rollover 接人、派工 gate 仍在原处），只是把调用点从 `lesson` 换成 `SCENARIO` 配置，行为等价。
 - `--lesson30` 与 `--first30 --all` 在改造前就失败（`--lesson30` 报错、`--all` 对 seed 3/19 的 `lost` 断言失败），本次未修。
+- 测试缺口（评审提出）：T22 同参数等价、T23 无 lesson 时的 scheduled 移民、T24 林食公共账本、T25 跨季存档不重复触发换季/移民/采收。
