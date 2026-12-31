@@ -82,9 +82,13 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
  width:min(350px,calc(100vw - 24px));scrollbar-width:thin;
 }
 #pagePanel{top:134px;left:12px;bottom:118px;z-index:5}
-#pagePanel:where(.open:has(.toolPicker)){bottom:auto;max-height:calc(100dvh - 150px)}
+#pagePanel:where(.open:has(.toolPicker)),
+#pagePanel:where(.open:has([data-quick-page])){bottom:auto;max-height:calc(100dvh - 150px)}
 #pagePanel.open{display:block}
-#pagePanel.open:has(.toolPicker){display:flex;flex-direction:column}
+#pagePanel.open:has(.toolPicker),
+#pagePanel.open:has([data-quick-page]){display:flex;flex-direction:column;overflow:hidden}
+/* 快捷面板内容超高时只滚内容区，标题栏和关闭按钮始终在可视区域。 */
+#pagePanel.open:has([data-quick-page]) #pageContent{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
 #inspect{right:12px;bottom:118px;max-height:55dvh}
 .pageHead{position:sticky;top:0;z-index:1;display:flex;align-items:center;padding:3px 4px 3px 13px;border-bottom:var(--rim);background:#1c3637}
 .pageHead strong,.yb-head h2{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:17px;letter-spacing:.04em;margin:0 auto 0 0}
@@ -197,8 +201,10 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
  #mobileToolInfo button{min-width:68px}
 
 [data-quick-page] .quickIcons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
-[data-quick-page] .quickIcons button { display:grid; justify-items:center; gap:4px; font-size:22px; padding:8px 0 }
-[data-quick-page] .quickIcons small { font:600 13px system-ui; color:#f4e5bf }
+[data-quick-page] .quickIcons button { display:grid; justify-items:center; align-content:center; gap:3px; font-size:22px; padding:8px 4px; height:auto; min-height:68px }
+[data-quick-page] .quickIcons .quickIcon{font-size:20px;line-height:1.1}
+[data-quick-page] .quickIcons .quickLabel{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 12px/1.25 system-ui;color:#e8f1ea}
+[data-quick-page] .quickIcons small,[data-quick-page] .quickIcons .quickValue { font:700 12px/1.25 system-ui; color:#f4e5bf; font-variant-numeric:tabular-nums }
 [data-quick-page] [aria-pressed="true"] { border-color:var(--gold); background:#56462c }
 #quickInfo:not(:popover-open) { display:none }
 #quickInfo:popover-open { display:grid; gap:12px; margin:auto; padding:16px; width:min(260px,78vw); color:#f3ead4; background:#19332d; border:1px solid #947e4d; border-radius:12px; box-shadow:0 10px 32px #0008 }
@@ -212,6 +218,26 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #quickInfo:popover-open{max-height:70dvh;overflow:auto;line-height:1.6}
 #quickInfo .quickActions:empty{display:none}
 #quickInfo svg{display:block;margin-top:10px;background:#102720;border-radius:6px}
+
+/* 经济页分组：库存资源 vs 设置/入口，后者弱化但仍可点。 */
+.quickGroup{margin:0 0 10px}
+.quickGroup:last-child{margin-bottom:0}
+.quickGroup h4{margin:0 2px 5px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.quickGroup[data-group="manage"] .quickIcons button{background:#192e2f;border-color:#304744}
+
+/* 聚落页：概况是可点 chip（右侧箭头提示），地图显示是拨动开关，两类一眼分开。 */
+.settlementQuickGroup{margin:0 0 12px}
+.settlementQuickGroup h3{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.settlementQuickGroup>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.settlementQuickGroup button{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:8px 10px;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.settlementQuickGroup button>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settlementQuickGroup button small{margin-left:auto;font:700 12px/1.3 system-ui;color:var(--gold);white-space:nowrap}
+.settlementQuickGroup[data-group="metrics"] button::after{content:"›";flex:none;color:var(--gold);font-size:17px;line-height:1;margin-left:1px}
+.settlementQuickGroup[data-group="display"] button{background:#1a3031;border-color:#334b48}
+.settlementQuickGroup[data-group="display"] small{position:relative;min-width:58px;padding:3px 10px 3px 20px;border-radius:999px;background:#2b4341;color:#9db3aa;font-size:11px;line-height:1.5;text-align:center;transition:background .15s,color .15s}
+.settlementQuickGroup[data-group="display"] small::before{content:"";position:absolute;left:6px;top:50%;width:11px;height:11px;border-radius:50%;background:#8fa59c;transform:translateY(-50%);transition:left .15s,background .15s}
+.settlementQuickGroup[data-group="display"] button[data-on="true"] small{background:#225c43;color:#c6f4da}
+.settlementQuickGroup[data-group="display"] button[data-on="true"] small::before{left:calc(100% - 17px);background:#a5e3bd}
 
 .quickAlerts:not(:empty){color:#ffbc91;margin-bottom:8px;font-weight:600}
 #quickInfo .quickActions:has([data-inspect]){flex-direction:column}
@@ -266,3 +292,9 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 .taskHudRow{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.4}
 .taskHudRow span{min-width:0;overflow-wrap:anywhere}
 #taskHud button{pointer-events:auto;flex:none;min-height:34px;padding:5px 11px;font-size:12px}
+
+/* 鼠标设备上操作提示数秒后淡出，避免长期占住右上角；触屏设备本就隐藏。 */
+@media(hover:hover){
+ #hint{animation:hintFadeOut .8s ease 9s forwards}
+}
+@keyframes hintFadeOut{to{opacity:0;visibility:hidden}}

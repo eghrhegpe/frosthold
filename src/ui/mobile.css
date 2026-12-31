@@ -61,7 +61,8 @@
   display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px;
   min-width:0;font-size:13px;text-align:left;
  }
- .settlementQuickGroup button small{font-size:13px;font-weight:700;color:var(--gold);white-space:nowrap}
+ .settlementQuickGroup[data-group="metrics"] button small{font-size:13px}
+ .settlementQuickGroup[data-group="display"] small{font-size:12px;min-width:60px;padding-block:4px}
  .settlementChallenge{margin-top:8px}
  .settlementChallenge button{width:100%;background:transparent;color:var(--gold)}
  .quickPopulation{margin:0 0 8px}
@@ -158,18 +159,23 @@
 }
 [data-quick-page=build] .buildTabs button{display:grid;justify-items:center;gap:3px;font-size:13px}
 [data-quick-page=build] .buildTabs .uiIcon{width:19px;height:19px}
-[data-quick-page=build] .quickIcons{grid-template-columns:repeat(3,minmax(0,1fr));padding:2px;overflow:visible}
-[data-quick-page=build] .quickIcons button{height:auto;min-height:44px;min-width:0;gap:2px;padding:6px 1px 8px;white-space:normal}
-[data-quick-page=build] .quickIcons small{line-height:1.35}
-.buildCost{font:12px/1.35 system-ui;color:#bbcec3;overflow-wrap:anywhere}
-.buildPicture{display:grid;place-items:center;min-height:28px;color:#bbcec3}
-[data-build-card]:disabled{opacity:1;filter:none;background:#233637;border-color:#435453;cursor:default}
-[data-build-card]:disabled .buildPicture{filter:grayscale(1);opacity:.6}
-[data-build-card]:disabled small{color:#c2cecb}
-.buildStatus,.buildCondition{font:11px/1.35 system-ui;color:#c1ded1;padding-inline:3px;overflow-wrap:anywhere}
-[data-build-card]:disabled .buildStatus{color:#f0c993}
-.buildCondition{color:#afbfbb}
+[data-quick-page=build] .quickIcons{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;overflow:visible;align-items:stretch}
+[data-quick-page=build] .quickIcons button{height:auto;min-height:132px;min-width:0;gap:3px;padding:8px 5px;white-space:normal;position:relative;align-content:start}
+[data-quick-page=build] .quickIcons small{line-height:1.3}
+.buildPicture{display:grid;place-items:center;min-height:28px;color:#bbcec3;flex:none}
+/* 名称最突出；成本单独一行；状态/阶段进度用更小的次级字。 */
+[data-quick-page=build] [data-build-card]>small{font-size:13px;font-weight:800;color:#f4f8f2;letter-spacing:.01em}
+.buildCost{font:600 11.5px/1.35 system-ui;color:#e7d29e;overflow-wrap:anywhere}
+.buildStatus,.buildCondition{padding-inline:2px;overflow-wrap:anywhere}
+.buildStatus{font:600 11px/1.35 system-ui;color:#a9d8bd}
+.buildCondition{font:500 10.5px/1.35 system-ui;color:#93a8a0}
 .buildCondition:empty{display:none}
+/* 未解锁/缺料卡整体压灰，阶段锁定卡额外加角标锁，和可建卡一眼区分。 */
+[data-build-card]:disabled{opacity:1;filter:none;background:#223536;border-color:#435453;cursor:default}
+[data-build-card]:disabled .buildPicture{filter:grayscale(1);opacity:.55}
+[data-build-card]:disabled>small{color:#d7e0dc}
+[data-build-card]:disabled .buildStatus{color:#f0c993}
+[data-build-card][data-stage-locked="1"]::after{content:"🔒";position:absolute;top:4px;right:5px;font-size:10px;line-height:1;opacity:.85}
 [data-portrait]{display:grid;place-items:center;width:clamp(52px,17vw,76px);aspect-ratio:1;pointer-events:none}
 [data-portrait] img{display:block;width:100%;filter:drop-shadow(0 2px 2px #0007)}
 @media (max-height:500px){[data-portrait]{width:34px}}
