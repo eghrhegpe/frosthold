@@ -59,6 +59,17 @@ five-year: { immigration:{mode:'scheduled'}, events:{raids:false}, rules:{buildS
 - **行为差异说明**：自由经营的狩猎小屋现在也从同一片林食额度扣（此前不扣树、无上限），采集不再对单次产量做 2 位小数取整；
   自由经营 golden 脚本不建采集/狩猎小屋，数值未变。五年挑战 `--first30` seed 11/3/19 输出与 main(365cc67) 逐字节一致。
 
+## 审查修复（2026-12-31，合入 main 1b2165c 之后）
+
+- 移民配额入档：`save()` 写入 `scenarioRun.immigration.{quota,quotaYear}`，`load()` 在预验证通过后的恢复阶段还原（旧档回退 `d.lesson.quota`）；
+  `lesson.quota/quotaYear` 只是运行时兼容访问器，不负责持久化。
+- 五年挑战林食账本：`forageSeasonState()` 不再持有独立 `forestForageState` 对象，按 `lesson.forestForageKey`（year*4+seasonIndex）判断跨季，
+  直接返回 `{used:lesson.forestUsed,huts:lesson.huts}`；JSON 读档后引擎与 UI 仍是同一引用。
+- 自然增长接入统一接纳：`stepWorld` 只保留 growth 的触发条件与 20 s 计时，到点后调用 `admissionPlan(1)+admitVillagers(plan)`；
+  `scheduledAdmission()` 内部调用 `runScheduledAdmission()` 并记录 `lessonRecordAdmission`，删除旧入口 `lessonWelcome`。
+- 测试：T22 改为同参数等价（临时对齐两场景林食政策后逐次结果一致）；新增 T26 配额存档、T27 挑战林食读档引用一致、
+  T28 同参数狩猎/准入等价、T29 growth/scheduled 共用接纳、T30 派工预留不超额/被伐树票据不出资源/首春禁采。核心 356/356。
+
 ## 仍然存在的分叉 / 下一步要统一的
 
 1. ~~采集/狩猎产量规则~~（Phase 3 已统一为公共林食账本）。
@@ -104,7 +115,7 @@ node tests/core.mjs --first30            # 五年挑战 seed 11：pop 20 / tools
 
 ## 未做 / 风险
 
-- main 目前是 Phase 1（365cc67）；Phase 2/3 在 `exp/scenario-phase2` 待评审合并。`challengeDispatch`、`depotRawGrainBuffer`、`autoFarmHarvest` 仍是过渡策略或未迁移。
+- main 目前已含 Phase 1 与上游 1b2165c；Phase 2/3 修复版在 `exp/scenario-phase2` 待评审合并。`challengeDispatch`、`depotRawGrainBuffer`、`autoFarmHarvest` 仍是过渡策略或未迁移。
 - 未改 `48-first-30.js` 内部（票据账本、rollover 接人、派工 gate 仍在原处），只是把调用点从 `lesson` 换成 `SCENARIO` 配置，行为等价。
 - `--lesson30` 与 `--first30 --all` 在改造前就失败（`--lesson30` 报错、`--all` 对 seed 3/19 的 `lost` 断言失败），本次未修。
-- 测试：Phase 2/3 新增 T22（同参数林食账本等价）、T23（无 lesson 时 scheduled 移民）、T24（采集/狩猎共享林食账本）、T25（跨季存档不重复换季），核心 330/330。
+- 测试：Phase 2/3 新增 T22（同参数林食等价）、T23（无 lesson 时 scheduled 移民）、T24（采集/狩猎共享林食账本）、T25（跨季存档不重复换季）、T26–T30（配额存档/挑战林食读档/同参数准入狩猎/共用接纳/林食边界），核心 356/356。
