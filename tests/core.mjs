@@ -83,7 +83,7 @@ globalThis.__sim = {
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
   rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
-  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,
+  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
@@ -3922,6 +3922,137 @@ simCount+=8;
     defaultsDiffer && alignedEqual && freeWithChalPolicy.every((v, i) => v === chalDefault[i]),
     { freeDefault, chalDefault, freeAligned, chalAligned, freeWithChalPolicy, defaultsDiffer, alignedEqual });
   free.buildings.splice(free.buildings.indexOf(gf), 1); chal.buildings.splice(chal.buildings.indexOf(gc), 1);
+}
+
+// ---- T40–T44 固定农职秋收召回安全边界（Phase 5B）：统一 harvestRecallAllowed 判定，不新增任务记忆 ----
+{
+  const setupHarvest = (tutorial, heat) => {
+    const sim = boot(null, tutorial); simCount++;
+    for (const b of sim.buildings) b.active = b.type === 'plot';
+    const farm = sim.buildings.find(b => b.type === 'plot');
+    const region = farm.region || [farm];
+    for (const b of region) { b.active = true; b.sown = [null]; b.sownYears = [null]; }
+    if (!sim.resources.autoFarm) sim.toggleReserve();
+    sim.resources.autoFarm = true;
+    sim.seasonIndex = 2; sim.seasonTime = 0;
+    sim.fast(2);
+    sim.seasonIndex = 2; sim.seasonTime = 0;
+    for (const w of sim.villagers) { w.farmPost = null; sim.releaseVillager(w); }
+    const v = sim.villagers[0];
+    for (const w of sim.villagers.slice(1)) w.readyAt = 1e9;
+    v.readyAt = 0;
+    v.farmPost = farm;
+    v.state = 'toSupply'; v.carry = null; v.carryAmount = 0; v.lot = null; v.job = null;
+    v.path = []; v.wait = 0; v.bed = null; v.checkHarvestAt = 0; delete v.lastInterrupt;
+    farm.sown = [{ id: 'barley', start: sim.gameTime, heat: heat == null ? 108 : heat }];
+    farm.sownYears = [1];
+    return { sim, farm, region, v };
+  };
+  const resetV = f => {
+    f.sim.releaseVillager(f.v);
+    f.v.farmPost = f.farm;
+    f.v.state = 'toSupply'; f.v.carry = null; f.v.carryAmount = 0; f.v.lot = null; f.v.job = null;
+    f.v.path = []; f.v.wait = 0; f.v.bed = null; f.v.checkHarvestAt = 0;
+    f.v.carryLeather = 0; delete f.v.lastInterrupt;
+  };
+  const recalled = f => f.v.lastInterrupt?.reason === 'harvest'
+    && !!f.v.job && f.region.includes(f.v.job) && ['toWork', 'working'].includes(f.v.state);
+  // T40：秋季成熟作物 + 固定农职 + 可中断帮工状态 → 触发抢收召回。
+  {
+    const f = setupHarvest(false, 108);
+    const allowed = f.sim.harvestRecallAllowed(f.v) === true;
+    f.sim.stepWorld(0.05);
+    check('T40 成熟作物触发抢收：固定农职村民在可中断帮工状态被召回并派往成熟田块',
+      allowed && recalled(f) && f.v.farmPost === f.farm,
+      { allowed, reason: f.v.lastInterrupt?.reason, state: f.v.state, jobType: f.v.job?.type, farmPost: f.v.farmPost === f.farm });
+  }
+  // T41：未成熟作物不触发召回（扫描条件 cropStage===4 不满足，不改派）。
+  {
+    const f = setupHarvest(false, 0);
+    const allowed = f.sim.harvestRecallAllowed(f.v) === true;
+    const stageBefore = f.sim.cropStage(f.farm.sown[0]);
+    f.sim.stepWorld(0.05);
+    const noRecall = f.v.lastInterrupt?.reason !== 'harvest' && !(f.v.job && f.region.includes(f.v.job) && f.v.job.type === 'plot');
+    check('T41 未成熟作物不触发抢收：允许尝试但无成熟田块，不产生 harvest 中断也不改派农田',
+      allowed && stageBefore < 4 && noRecall && !!f.farm.sown?.[0],
+      { allowed, stageBefore, reason: f.v.lastInterrupt?.reason, jobType: f.v.job?.type, state: f.v.state });
+  }
+  // T42：canInterrupt(v,'harvest') 逐状态验证 + 携带货物/回程/生产中均不可打断。
+  {
+    const f = setupHarvest(false, 108);
+    const helper = ['toBuild', 'building', 'clearingSite', 'toRock', 'workingRock', 'toSupply'];
+    const blockedStates = ['toWork', 'working', 'idle', 'toPickup', 'return', 'toSite'];
+    const helperOk = helper.every(state => f.sim.canInterrupt({ state, carry: null }, 'harvest') === true);
+    const blockedOk = blockedStates.every(state => f.sim.canInterrupt({ state, carry: null }, 'harvest') === false);
+    const cargoOk = helper.every(state => f.sim.canInterrupt({ state, carry: 'wood' }, 'harvest') === false);
+    const v = f.v;
+    const allowByPolicy = f.sim.harvestRecallAllowed(v) === true;
+    v.carry = 'wood';
+    const denyCarry = f.sim.harvestRecallAllowed(v) === false;
+    const liveCarryBefore = v.state;
+    f.sim.stepWorld(0.05);
+    const noCarryRecall = v.lastInterrupt?.reason !== 'harvest';
+    v.carry = null; v.state = 'working'; v.farmPost = f.farm;
+    const denyWorking = f.sim.harvestRecallAllowed(v) === false;
+    v.state = 'toWork';
+    const denyToWork = f.sim.harvestRecallAllowed(v) === false;
+    v.state = 'toSupply'; v.farmPost = null;
+    const denyNoPost = f.sim.harvestRecallAllowed(v) === false;
+    v.farmPost = f.farm; f.sim.resources.autoFarm = false;
+    const denyToggleOff = f.sim.harvestRecallAllowed(v) === false;
+    f.sim.resources.autoFarm = true;
+    check('T42 中断安全矩阵：六类帮工状态可中断；携带货物、回程/toSite、生产状态（toWork/working）、待取/空闲均不可召回；无农职或关闭固定农职也不允许',
+      helperOk && blockedOk && cargoOk && allowByPolicy && denyCarry && noCarryRecall && denyWorking && denyToWork && denyNoPost && denyToggleOff,
+      { helperOk, blockedOk, cargoOk, allowByPolicy, denyCarry, liveCarryBefore, noCarryRecall, denyWorking, denyToWork, denyNoPost, denyToggleOff });
+  }
+  // T43：抢收后 farmPost 身份保留；收完第一块后同组下一块成熟田仍能被同一农职继续收割（重新参与田务，不要求恢复原帮工任务）。
+  {
+    const f = setupHarvest(false, 108);
+    f.sim.stepWorld(0.05);
+    const firstRecall = recalled(f);
+    const second = f.region.find(b => b !== f.farm) || f.farm;
+    let firstHarvested = false, secondHarvested = false;
+    for (let i = 0; i < 6000 && !secondHarvested; i++) {
+      if (!firstHarvested && !f.farm.sown?.[0]) {
+        firstHarvested = true;
+        f.sim.releaseVillager(f.v);
+        second.active = true; second.sown = [{ id: 'barley', start: f.sim.gameTime, heat: 108 }]; second.sownYears = [1];
+      }
+      f.sim.stepWorld(0.05);
+      if (firstHarvested && !second.sown?.[0]) secondHarvested = true;
+    }
+    const postKept = !!f.v.farmPost && f.region.includes(f.v.farmPost);
+    check('T43 抢收结束后固定农职身份保留：farmPost 仍在同田区，同一农职能继续承接同组下一块成熟田并完成收割',
+      firstRecall && postKept && firstHarvested && secondHarvested,
+      { firstRecall, postKept, firstHarvested, secondHarvested, farmPostInRegion: postKept, state: f.v.state, jobType: f.v.job?.type });
+  }
+  // T44：同参数下两场景抢收行为一致；默认差异仅由 autoFarmHarvest 政策解释。
+  {
+    const run = tutorial => {
+      const f = setupHarvest(tutorial, 108);
+      const allowed = f.sim.harvestRecallAllowed(f.v);
+      f.sim.stepWorld(0.05);
+      return { allowed, recall: recalled(f), state: f.v.state, jobType: f.v.job?.type,
+        farmPost: !!f.v.farmPost, heat: f.farm.sown?.[0]?.heat };
+    };
+    const freeDef = run(false);
+    const chalDef = run(true);
+    const fChal = setupHarvest(true, 108);
+    const saved = fChal.sim.SCENARIO.policies.labor.autoFarmHarvest;
+    fChal.sim.SCENARIO.policies.labor.autoFarmHarvest = true;
+    const allowedAligned = fChal.sim.harvestRecallAllowed(fChal.v);
+    fChal.sim.stepWorld(0.05);
+    const chalAligned = { allowed: allowedAligned, recall: recalled(fChal), state: fChal.v.state, jobType: fChal.v.job?.type };
+    fChal.sim.SCENARIO.policies.labor.autoFarmHarvest = saved;
+    const freeAgain = run(false);
+    const defaultsDiffer = freeDef.allowed === true && freeDef.recall === true && chalDef.allowed === false && chalDef.recall === false;
+    const alignedEqual = chalAligned.allowed === true && chalAligned.recall === true
+      && freeAgain.recall === chalAligned.recall && freeAgain.state === chalAligned.state && freeAgain.jobType === chalAligned.jobType;
+    const policyExplains = saved === false && freeDef.allowed === true && chalDef.allowed === false;
+    check('T44 跨场景同参数等价：自由经营默认（autoFarmHarvest=true）触发抢收，五年挑战默认 false 不触发；把挑战政策临时改为 true 后两场景均召回且状态一致，差异只由政策参数解释',
+      defaultsDiffer && alignedEqual && policyExplains,
+      { freeDef, chalDef, chalAligned, freeAgain, saved, defaultsDiffer, alignedEqual, policyExplains });
+  }
 }
 
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------

@@ -101,10 +101,19 @@ five-year: { immigration:{mode:'scheduled'}, events:{raids:false}, rules:{buildS
   - T39：临时对齐两场景 `storage` 政策后仓储容量行为逐项一致；默认差异仅由 `depotRawGrainBuffer` 解释。
 - 未在本轮修改：`finishLot()` 对停用/拆除仓库在途交付的异常处理。**独立待办**：建筑停用或拆除时，在途原粮不能进入不可用仓库（正常链路依赖预留时仓容保证，本轮不新增改道/重派机制）。
 
+## Phase 5B 已完成：固定农职秋收召回安全判定统一
+
+- 在 `45-villager-ai.js` 抽出 `harvestRecallAllowed(v)`：统一判断场景政策 `SCENARIO.policies.labor.autoFarmHarvest`、玩家开关 `resources.autoFarm`、长期岗位身份 `v.farmPost` 与当前任务是否可安全中断 `canInterrupt(v,'harvest')`。
+- `stepVillagers` 的成熟作物扫描（`cropStage===4`）、`assignProduction(v,ripe,true)`、`interruptTask/releaseVillager` 的释放与重新派工均保持原实现；`canInterrupt` 与 `interruptTask` 的安全语义未改。
+- 默认值不变：自由经营 `autoFarmHarvest=true`、`defaultAutoFarm=false`；五年挑战 `autoFarmHarvest=false`、`defaultAutoFarm=true`。这是 Phase 1 从旧 `!lesson` 保留的兼容参数，不是新玩法规则；五年挑战启用抢收属于后续难度标定决策，不在 Phase 5 内。
+- 验收语义（不新增任务记忆）：`farmPost` 是长期农职身份，`job` 是当前临时任务；抢收释放临时 `job` 不等于失去 `farmPost`，抢收后固定农职保留、可继续参与同田区田务或重新进入普通派工队列；不保证回到原施工/采矿/送料任务。
+- 新增 T40–T44：T40 成熟作物触发抢收；T41 未成熟不触发；T42 `canInterrupt('harvest')` 逐状态矩阵（六类帮工状态可中断；携带货物、`return/toSite`、`toWork/working`、`idle/toPickup` 均不可；无农职或关闭固定农职也不允许）；T43 抢收后 `farmPost` 保留并继续收割同组下一块成熟田（验证重新参与田务，不要求恢复原帮工任务）；T44 临时对齐政策后两场景行为一致、默认差异仅由 `autoFarmHarvest` 解释。
+- 验证：核心 371/371；预算 3/3；对齐 31/31；五年挑战 seed 11/3/19 与自由经营 golden 均未变。
+
 ## 仍然存在的分叉 / 下一步要统一的
 
 1. ~~采集/狩猎产量规则~~（Phase 3 已统一为公共林食账本）。
-3. **固定农职秋收中断**：五年挑战 `defaultAutoFarm=true` 但 `autoFarmHarvest=false`，即打开了固定农职又不让它抢收；应统一为同一行为或显式场景参数并标定。
+3. ~~**固定农职秋收中断**~~（Phase 5B 已统一为 `harvestRecallAllowed(v)`；默认五年挑战仍为 `autoFarmHarvest=false`，属显式场景参数与兼容基线，后续是否开启另行标定）。
 4. ~~**仓储预留**~~（Phase 5A 已显式化为 `storage.depotRawGrainBuffer` + `storage.millOutputHeadroom`，T35–T39 覆盖）。
 5. **教学账本钩子**（`lessonTick/lessonRollover/lessonReceipt/lessonCheckStop/lessonAdd`）与 **教学救济任务**（`helpUntil`、空闲 0.5 s 重试）：只统计/只引导，保留在 `48-first-30.js` 里，不再决定资源数值。
 7. **纯 UI/预览**：`68-lesson-ui.js`、`70-pages.js`、`51/52-lesson-*.js`、`31-placement/32-map-input` 的 `lessonMark/lessonRoutePreview`、`69-mobile-tools`、`49-economy` 的入口按钮，继续用 `lesson` 对象是否存在判断，不涉及模拟规则。
