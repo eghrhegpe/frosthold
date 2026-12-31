@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // 场景配置（Scenario）：一套统一模拟引擎 + 每局一份场景参数。
 // 原则见 docs/scenario-config.md：场景只声明 起始条件 / 环境事件 / 经营政策 / 功能 / 引导，
 // 不复制人口、粮食、林业、采集、建造等模拟公式。?first30 是五年挑战教学场景，其余入口是自由经营。
@@ -65,3 +67,50 @@ if(WILDLIFE_QUERY)SCENARIO.features.wildlife=true;
 // 兼容旧代码里的布尔量：只在没有进入具体规则分支的地方继续使用。
 const first30=SCENARIO_ID==='five-year';
 const saveSlot=SCENARIO.saveSlot;
+
+// ---- 世界实例启动配置（P0：地图种子参数化与存档世界身份）----
+// 页面启动顺序：00-scenario.js → 00-scene.js。这里先解析当前入口的存档槽，
+// 读取已保存世界的种子/身份；没有存档时才把 ?seed=N 当作新世界种子。
+const WORLD_DEFAULT_SEED=719, WORLD_DEFAULT_WIDTH=22, WORLD_DEFAULT_HEIGHT=22;
+function parseWorldSeed(raw){
+ const n=Number(raw);
+ return Number.isInteger(n)&&n>=0&&n<=0xffffffff?n>>>0:null;
+}
+function readBootSave(slot){
+ try{const raw=localStorage.getItem(slot);const d=raw?JSON.parse(raw):null;return d&&typeof d==='object'?d:null}catch(e){return null}
+}
+let worldInstanceSeq=0;
+function makeWorldInstanceId(seed){
+ worldInstanceSeq++;
+ return `world-${(seed>>>0).toString(36)}-${Date.now().toString(36)}-${worldInstanceSeq.toString(36)}`;
+}
+const WORLD_BOOT=(()=>{
+ const search=typeof location!=='undefined'&&location.search||'';
+ const fresh=/(?:^|[?&])new(?:=1)?(?:&|$)/.test(search);
+ const m=search.match(/(?:^|[?&])seed=(\d+)(?:&|$)/);
+ const querySeed=m?parseWorldSeed(m[1]):null;
+ const saved=fresh?null:readBootSave(saveSlot);
+ const savedWorld=saved&&saved.world&&typeof saved.world==='object'?saved.world:null;
+ const savedSeed=savedWorld?parseWorldSeed(savedWorld.seed):null;
+ let seed=WORLD_DEFAULT_SEED;
+ if(savedSeed!==null)seed=savedSeed;
+ else if((fresh||!saved)&&querySeed!==null)seed=querySeed;
+ const width=savedWorld&&Number.isInteger(savedWorld.width)?savedWorld.width:WORLD_DEFAULT_WIDTH;
+ const height=savedWorld&&Number.isInteger(savedWorld.height)?savedWorld.height:WORLD_DEFAULT_HEIGHT;
+ const savedId=savedWorld&&typeof savedWorld.id==='string'&&savedWorld.id?savedWorld.id:null;
+ return {seed,width,height,id:savedId||makeWorldInstanceId(seed),fresh,hadSave:!!saved};
+})();
+let freshBootConsumed=false;
+// 新世界启动参数只消费一次：进入游戏后把 ?new=1 从地址栏拿掉（保留 seed），
+// 这样玩家之后刷新页面是加载已有世界，而不是再次清档重建。种子仍留在地址里，
+// 首次自动保存前的刷新也能回到同一张地图。
+function consumeFreshBootQuery(){
+ if(!WORLD_BOOT.fresh||freshBootConsumed)return;
+ freshBootConsumed=true;
+ if(typeof history==='undefined'||!history.replaceState||typeof location==='undefined')return;
+ try{
+  const kept=String(location.search||'').replace(/^\?/,'').split('&').filter(p=>p&&p!=='new'&&p!=='new=1');
+  const cleaned=kept.length?'?'+kept.join('&'):'';
+  history.replaceState(null,'',(location.pathname||'')+cleaned+(location.hash||''));
+ }catch(e){}
+}

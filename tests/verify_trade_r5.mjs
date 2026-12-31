@@ -104,10 +104,13 @@ function check(name, ok, extra) {
 }
 function near(a, b, eps = 1e-6) { return Math.abs(a - b) <= eps; }
 function firstSpot(sim, type) {
-  for (const t of sim.grid || []) {
-    if (Math.abs(t.wx) > 4 || Math.abs(t.wz) > 4 || t.type === 'water' || t.build) continue;
-    const x = Math.round(t.wx), z = Math.round(t.wz);
-    if (sim.canPlace(type, x, z, 0)) return [x, z];
+  for (const centralOnly of [true, false]) {
+    for (const t of sim.grid || []) {
+      if (centralOnly && (Math.abs(t.wx) > 4 || Math.abs(t.wz) > 4)) continue;
+      if (t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (sim.canPlace(type, x, z, 0)) return [x, z];
+    }
   }
   return null;
 }

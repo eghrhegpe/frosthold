@@ -8,7 +8,7 @@
 // /*__FROSTHOLD_MODULE__*/. Every src/*.js is a slice of ONE module scope, concatenated in filename order
 // (00-, 10-, ... 70-) — there are no import/export statements between parts, so any function or top-level
 // variable in one file is visible to the others, exactly like the single-file version. The two `import`
-// lines at the top of src/00-scene.js are dropped here because the browser resolves them via the importmap
+// lines at the top of src/00-scenario.js stay in the output: the browser resolves them via the importmap
 // in the template; tests/core.mjs drops the same two lines when it runs the built file in Node.
 import fs from 'node:fs';
 import path from 'node:path';
