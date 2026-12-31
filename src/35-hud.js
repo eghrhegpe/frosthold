@@ -6,16 +6,10 @@ function popCap(){return 5+buildings.filter(b=>b.type==='house'&&b.active!==fals
 // 宁可晚来一人，也不让聚落“预测丰收→提前增员→青黄不接”。
 const GROWTH_FOOD_RESERVE=10,GROWTH_HARVEST_BUFFER=45,GROWTH_YEAR_SECONDS=360;
 function growthFoodHorizon(){
- let eta=Infinity;
- try{if(typeof lessonCropEta==='function'){const e=lessonCropEta();if(e&&Number.isFinite(e.eta))eta=e.eta;}}catch(e){}
- return Number.isFinite(eta)?eta+GROWTH_HARVEST_BUFFER:GROWTH_YEAR_SECONDS;
+ try{return foodOutlook(Math.max(0,(resources.food??0)-GROWTH_FOOD_RESERVE),villagers.length+1).horizon;}catch(e){return GROWTH_YEAR_SECONDS}
 }
 function growthFoodSafe(){
- try{
-  if(typeof foodHorizon!=='function'||typeof lessonCropEta!=='function')return true;
-  const horizon=growthFoodHorizon();
-  return foodHorizon(horizon,(resources.food??0)-GROWTH_FOOD_RESERVE,villagers.length+1).seconds>=horizon-1e-6;
- }catch(e){return true}
+ try{return foodOutlook(Math.max(0,(resources.food??0)-GROWTH_FOOD_RESERVE),villagers.length+1).safe;}catch(e){return true}
 }
 // 自然增长三态阻断原因（判定顺序与 50-world-step 的复合条件一致：住房→食物→健康）。
 // 只做解释，不改变任何阈值、计时、扣粮与生成延迟。
@@ -104,6 +98,13 @@ function buildingDetails(b){
   return [!ids.length?'缺少森林':left>1e-7||reserved?'':'等待换季',`附近成树 ${ids.length} 棵 · 本季尚可分配 ${n(left)}\n相邻小屋共享同一棵树的采集量${b.type==='hunter'?'，狩猎另得皮革':''}。`];
  }
  case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴。\n全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
+ case 'bakery':{
+  const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),bread=n(t.bread),fuel=n(resources.firewood||0);
+  const lack=flour<2?'缺少面粉':fuel<1?'缺少木柴':'';
+  const done=eff+1e-7>=t.target;
+  const state=lack||(done?'储备达标':'');
+  return [state,`每 6 秒消耗 2 面粉 + 1 木柴烘焙 3 面包；面包不能再当面粉。\n可用面粉 ${flour} · 面包 ${bread} · 待运 ${n(t.pending)} / 谷物合计目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
+ }
  case 'stonePit':{
   const left=pitStock(footprintCells(b.type,b.x,b.z,b.rot));
   return [left?'':'石料已采尽',`地下剩余 ${left} / 60 石料 · 拆建不恢复。\n每批 1 石，基准 ${stoneSeconds()} 秒。工具齐备 12 秒，徒手 24 秒。`];
@@ -160,6 +161,8 @@ function refreshInspect(b){
  if(site)$('inspectFill').style.width=progress*100+'%';
  $('forestControls').style.display=!site&&b.type==='lumber'?'flex':'none';
  if(!site&&b.type==='lumber')refreshForestInspect(b);
+ $('cropControls').style.display=!site&&isField(b)?'flex':'none';
+ if(!site&&isField(b))refreshCropInspect(b);
  $('inspectProduction').style.display=!site&&productive?'flex':'none';
  if(!site&&productive){
   $('inspectCrew').textContent='派工 '+crew.length+' / '+target+crewDetail(b,crew);

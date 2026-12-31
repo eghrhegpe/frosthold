@@ -67,9 +67,78 @@ function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOp
  if(plant)grid.forEach((t,cell)=>add(~cell,{x:t.wx,z:t.wz,cell}));
  return result;
 }
+const FOREST_REGROW_SECONDS=(typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90)*6;
+p2.forestry={reserve:6,burst:2,regrow:FOREST_REGROW_SECONDS};
+function forestCutBudget(b,period=(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,forestMatureIn(b))){
+ const burst=Math.max(1,p2.forestry.burst||1);
+ if(!(b.forestCutTokens>=0)||b.forestCutClock==null){b.forestCutTokens=burst;b.forestCutClock=gameTime;}
+ const dt=Math.max(0,gameTime-b.forestCutClock);b.forestCutClock=gameTime;
+ b.forestCutTokens=Math.min(burst,b.forestCutTokens+dt/period);
+ return b.forestCutTokens;
+}
+function forestCutSpend(b){if(b.forestCutTokens>=1)b.forestCutTokens-=1;b.forestCutClock=gameTime;}
+function forestMatureIn(b){
+ let n=0;
+ for(let id=0;id<treePositions.length;id++){
+  const p=treePositions[id];
+  if(p.cell===undefined||removedForest.has(id)||stumps.has(id))continue;
+  if(!forestRange(b,id))continue;
+  if(SCENARIO.policies.forage.protectForageTrees&&lessonProtected(id))continue;
+  n++;
+ }
+ return n;
+}
+function forestReservedIds(exclude){
+ const ids=new Set();
+ for(const v of villagers){
+  if(v===exclude||v.job?.type!=='lumber'||v.planting!==false)continue;
+  if(!Number.isInteger(v.treeId)||v.treeId<0||removedForest.has(v.treeId))continue;
+  ids.add(v.treeId);
+ }
+ return ids;
+}
+// 空间资源模型：以具体树木 ID 为预留单位；只有真正覆盖这棵树的护林小屋才检查自己的储备。
+function forestTreeAllowed(treeId,exclude,reserved){
+ if(reserved.has(treeId))return false;
+ const cover=[];
+ for(const b of buildings){
+  if(b.type!=='lumber'||b.progress<1||b.active===false||!forestOptions(b).cut)continue;
+  if(!forestRange(b,treeId))continue;
+  cover.push(b);
+ }
+ if(!cover.length)return false;
+ for(const b of cover){
+  const reserve=Math.max(0,Number(p2.forestry.reserve)||0);
+  let mature=0;
+  for(let id=0;id<treePositions.length;id++){
+   const p=treePositions[id];
+   if(p.cell===undefined||removedForest.has(id)||stumps.has(id))continue;
+   if(id===treeId||reserved.has(id))continue;
+   if(!forestRange(b,id))continue;
+   if(SCENARIO.policies.forage.protectForageTrees&&lessonProtected(id))continue;
+   mature++;
+  }
+  if(mature<reserve)return false;
+ }
+ return true;
+}
+function forestryPlan(b,exclude=null){
+ const options=forestOptions(b),raw=forestryCandidates(b,{cut:true,plant:true});
+ if(typeof lesson!=='undefined'&&lesson)return {mature:raw.cut.length,reserve:0,allowedCuts:null,cutAllowed:options.cut&&raw.cut.length>0,tokens:Infinity,legacy:true};
+ const reserve=Math.max(0,Number(p2.forestry.reserve)||0),mature=raw.cut.length;
+ if(!options.cut)return {mature,reserve,allowedCuts:new Set(),cutAllowed:false,tokens:0};
+ const tokens=raw.cut.length?forestCutBudget(b,(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,mature)):0;
+ const reserved=forestReservedIds(exclude),allowedCuts=new Set();
+ if(tokens>=1)for(const t of raw.cut)if(forestTreeAllowed(t.id,exclude,reserved))allowedCuts.add(t.id);
+ return {mature,reserve,allowedCuts,cutAllowed:allowedCuts.size>0&&tokens>=1,tokens};
+}
 function lumberApproach(b,v){
  const busy=claims(villagers.filter(w=>w.job?.type==='lumber'),v,'treeId');
- const work=forestryCandidates(b),own=[],cut=[],stump=[],grow=[],spots=workSpots(v);
+ const plan=forestryPlan(b,v);
+ const ownClaim=v.job===b&&v.planting===false&&validTree(v)?v.treeId:null;
+ const work=forestryCandidates(b,{cut:plan.cutAllowed||ownClaim!=null,plant:forestOptions(b).plant});
+ if(plan.allowedCuts)work.cut=work.cut.filter(p=>plan.allowedCuts.has(p.id)||(ownClaim!=null&&p.id===ownClaim));
+ const own=[],cut=[],stump=[],grow=[],spots=workSpots(v);
  // 先砍成熟树、再在树桩上补种、最后才是空地上的新树位：采伐与补种都开时不会因为
  // 一口气种满整圈空地而让成熟树闲着（旧顺序 plant→cut 会让工人先种完 60 多棵再砍）。
  for(const task of ['cut','plant'])for(const p of work[task]){
@@ -84,8 +153,10 @@ function lumberApproach(b,v){
    const dist=p=>Math.hypot(p.x-from.x,p.z-from.z);
    for(const tree of pool.filter(p=>p.cell===ap.cell).sort((a,b)=>dist(a)-dist(b))){
     if(!treeStation(ap,tree,from,spots))continue;
+    const already=v.job===b&&v.treeId===tree.id&&v.planting===false&&!tree.plant;
     v.planting=tree.plant;
     v.treeId=tree.id;
+    if(!tree.plant&&!already&&!plan.legacy)forestCutSpend(b);
     return true;
    }
   });
@@ -631,7 +702,7 @@ function stepVillagers(dt){
      const amount=+(fieldCrop.yield*p2.yieldMult(v,b)).toFixed(2);
      p2.afterCycle(v,b);
      const continuing=continueFieldWork(v,b);
-     dropGoods(v,b,fieldCrop.goods,amount,0,false,continuing);
+     dropGoods(v,b,fieldCrop.goods,amount,0,false,continuing,fieldCrop.foodKind??null);
      continue;
     }
     const b=v.job,rule=p2.jobs[b.type];

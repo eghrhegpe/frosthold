@@ -8,7 +8,7 @@ const SCENARIO_DEFS={
   starting:{layout:'default',defaultAutoFarm:false},
   environment:{events:{raids:true}},
   policies:{
-   immigration:{mode:'growth'},      // growth 自然增长：住房/口粮(≥20 且够撑到下茬收获)/健康 达标后按 20 s 定时接纳 1 人
+   immigration:{mode:'growth'}, // growth 自然增长：住房/口粮(≥20 且预测期内不断粮)/健康 达标后按 20 s 定时接纳 1 人
    forage:{                           // 公共林食账本：采集小屋与狩猎小屋共享每棵树每季的额度
     perTreeSeasonYield:1.5,
     perBuildingSeasonCap:null,        // 单屋每季上限；null = 不设上限

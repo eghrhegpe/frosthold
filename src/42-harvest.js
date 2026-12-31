@@ -1,5 +1,5 @@
 // Each batch has one owner at most. Only arrival at the depot credits inventory.
-const groundLots=[],dropMeshes={};
+const groundLots=[],dropMeshes={};let groundLotSeq=0;function groundLotId(){return ++groundLotSeq}
 // Grain inside mills or in transit to them still occupies storage capacity; a mill
 // buffer is not extra storage. Counting it leaves room for the mill's food output.
 function millGrainTotal(){
@@ -71,7 +71,10 @@ function finishLot(v){
  }
  const key=l.kind==='hunter'?'food':l.kind==='tool'?'tools':l.kind;
  let gain=l.amount;
- if(key==='food')gain=p2.food.add(l.foodKind,Math.min(gain,l.reserved??gain),l.store,l);
+ if(key==='food'){
+  gain=p2.food.add(l.foodKind,Math.min(gain,l.reserved??gain),l.store,l);
+  if(l.source==='bakery'&&gain>0){resources.breadStock=Math.min(resources.foodTypes.grain||0,(resources.breadStock||0)+gain);l.bread=gain;}
+ }
  else if(key==='rawGrain'){
   const store=l.store??null;
   const capacity=store?storageCapacity(store):depotFoodCapacity;
@@ -163,9 +166,9 @@ function offerPickup(v,lots,tried,urgent,foodOnly=false){
  if(!urgent&&!foodOnly)v.pickupRetry=gameTime+1;
  return false;
 }
-function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false){
- const l={fx:b?.x,fz:b?.z,source:clearing?'clearing':b?.type||'quarry',x:v.x,z:v.z,amount,kind,leather,since:gameTime};
- if(kind==='food')l.foodKind=p2.food.kindFor(v);
+function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false,foodKind=null){
+ const l={id:groundLotId(),fx:b?.x,fz:b?.z,source:clearing?'clearing':b?.type||'quarry',x:v.x,z:v.z,amount,kind,leather,since:gameTime};
+ if(kind==='food')l.foodKind=foodKind||p2.food.kindFor(v);
  if(kind==='rawGrain'){
   l.foodKind='grain';
   if(lesson&&isField(b))lessonAdd('raw',amount);

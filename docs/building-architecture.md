@@ -158,7 +158,7 @@ python3 tests/audit.py frosthold-threejs.html s34
 ```bash
 node tools/build-viewer.mjs                       # 生成 building-viewer.html（产物不入库）
 node tools/build-viewer.mjs --check               # 校验产物与模型源码一致
-python3 tests/building_viewer.py                  # 冒烟：21 个建筑（20 正式 + 面包房预览候选）逐个渲染、变体、阶段、透明导出
+python3 tests/building_viewer.py                  # 冒烟：21 个正式建筑（含面包房）逐个渲染、变体、阶段、透明导出
 python3 tests/building_viewer.py --shot hall /tmp/hall.png --rot 1 --season autumn --w 1200 --h 800
 python3 tests/building_viewer.py --shot house /tmp/house.png --variant stone --progress 1 --transparent
 ```
@@ -168,7 +168,7 @@ python3 tests/building_viewer.py --shot house /tmp/house.png --variant stone --p
   四季背景/地面/光照、轮廓线/占地网格/地面/阴影开关、面数/网格/绘制调用统计、重置视角、导出透明底 PNG。
 - URL 参数：`?type=house&variant=stone&rot=1&progress=1&season=winter&grid=1&ground=1&outline=1&ui=0&bg=transparent`。
 - `window.__viewer` API：`set(opts)`、`getState()`、`exportPNG()`、`fit()`、`structure()`（网格/面数/材质色计数/包围盒/屋顶阶段统计）；`tests/building_viewer.py --shot` 用它做无 UI 截图。
-- 预览器不加载 p2 模块，`app.js` 的 `VIEWER_SUPPLEMENT_DEFS` 只读补齐 7 个运行期 buildingDefs（标题 + w/d，T12.9b 会与游戏真实 def 逐项核对）与 1 个预览候选 `bakery`（模型与预览已就绪，buildingDefs/生产接入尚未做）；新增建筑若 def 在 p2 文件里，记得同步。
+- 预览器不加载 p2 模块，`app.js` 的 `VIEWER_SUPPLEMENT_DEFS` 只读补齐 8 个运行期 buildingDefs（标题 + w/d，含 `bakery`；T12.9b 会与游戏真实 def 逐项核对）。当前已无预览候选，新增建筑若 def 在 p2 文件里，记得同步。
 - 变体下拉完全由 `getBuildingVariants(type)` 生成（`house` 默认「木屋」+ 注册表变体「石基住宅」），新增变体只需在模型文件里调用 `registerBuildingVariant`。
 
 ## 9. 提交约定
@@ -225,10 +225,10 @@ python3 tools/building_sheets.py export /tmp/after --types all --include-variant
 ```
 
 
-## 建筑作品库第一件：面包房（预览候选，v1 · 几何修正版）
+## 建筑作品库第一件：面包房（v1.1 · 几何修正版 + 已接入游戏）
 
-位置 `src/buildings/production/bakery.js`，当前完成模型与预览验收（含建筑构造正确性审查），**尚未写入 `buildingDefs` / 建造菜单 / 生产链**（游戏接入暂停，待几何验收通过后再启动）。
-状态机：`VIEWER_SUPPLEMENT_DEFS.bakery` 提供预览所需标题与 3×3 占地；`tests/core.mjs` T12.9 把 `bakery` 作为唯一允许的「已注册模型、暂无 buildingDefs」预览候选，防止悄悄绕过契约。
+位置 `src/buildings/production/bakery.js`。模型、离线几何审查与游戏接入均已验收：`buildingDefs.bakery` 在 `src/19-bakery.js` 注册（3×3、30 木 + 12 石、1 岗、阶段 4 解锁），不再作为预览候选。
+游戏接入契约见本文末尾「面包房游戏接入」；`tests/core.mjs` T12.8/T12.9 现在断言 21 个正式建筑、无预览候选，`s36_bakery.py` 覆盖目录/施工/磨坊→面粉→面包/停产/存档。
 
 设计要点：
 
@@ -288,3 +288,13 @@ python3 tests/test_building_baseline.py    # 22 张透明 PNG（21 旧 + bakery�
 外观基线：`tests/building_golden.json` 固定 22 张图（spring / rot 0 / progress 1）。几何修正只更新 `bakery.png` 自己的基线
 `sha256 9f25d162f02c85f9…`（944 tri / 79 mesh）；**其余 21 张旧建筑哈希不变**。
 未来单个建筑做 V2 改造时只更新该建筑自己的基线条目，不整体刷新；外观哈希与几何正确性分别验证，互不替代。
+
+
+## 面包房游戏接入
+
+- 注册：`src/19-bakery.js` 注册 `buildingDefs.bakery={label:'面包房',cost:{wood:30,stone:12},w:3,d:3,jobs:1}`；阶段 4「丰足与贸易」解锁；农业建造分类与 `#buildbar` 按钮「🍞 面包房 · 30木12石」。
+- 食物账本：沿用四品类单账本，面粉 = 磨坊产出的 `foodTypes.grain` 中非面包部分；`resources.breadStock` 只记录已入库面包的来源存量，禁止面包反向当面粉回炉。`p2.food.flourAvailable()` 返回可烘焙面粉量。
+- 生产：`p2.jobs.bakery` 每 6 秒消耗 `2 面粉 + 1 木柴`，产出 3 面包，经通用 `dropGoods`/`finishLot` 运回堆场/粮仓后入库；净增 1 谷物口粮。累计写入 `resources.breadBaked / flourUsed / bakeryFuelUsed`（随存档保存，旧档 `p2.ensureResource` 回填 0，`breadStock` 同理）。
+- 目标与停产：`productionTargets().bakery={stock:谷物总量,pending:面包房待运面包,flour:可用面粉,bread:面包存量,target}`，目标 `min(foodCap(), max(48, ceil(villagers.length*6)))`；`productionJobOpen/Stopped` 判断可用面粉≥2、木柴≥1、有食物仓容、谷物总量+待运未达目标；不引入独立调度系统。
+- UI：总览 `overviewLines` 追加面包房账本行；检视/生产管理行显示原料、面粉/面包/待运、目标、累计出炉与耗料；`ROLE_LABELS.bakery='面包师'`，`69-mobile-tools` 加入农业分类与图标。
+- 验证：`node tests/core.mjs` T46（经济/旧档/面包不回炉）与 `python3 tests/audit.py frosthold-threejs.html s36`（真实付费建造、磨坊链、目标停产、HUD、截图、存档）通过。

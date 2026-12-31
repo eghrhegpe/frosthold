@@ -92,7 +92,7 @@ function offerMillSupply(v,mills){
    if(amount<1e-8)continue;
    const source=stockpileApproach({...v,lot:{foodKind:'grain',store}});
    if(!source)continue;
-   const lot={x:source.x,z:source.z,kind:'rawGrain',foodKind:'grain',amount,since:gameTime-.75,mill};
+   const lot={id:groundLotId(),x:source.x,z:source.z,kind:'rawGrain',foodKind:'grain',amount,since:gameTime-.75,mill};
    if(!reserveLot(v,lot,source.path))continue;
    changeGrainStock(store,-amount);
    groundLots.push(lot);
@@ -165,7 +165,7 @@ function trimPosts(b,n){
  }
 }
 const CARRY_NAMES={wood:'木材',food:'粮',rawGrain:'原粮',firewood:'木柴',stone:'石料',tool:'工具',hunter:'肉'};
-const ROLE_LABELS={farm:'农夫',lumber:'伐木工',woodcutter:'劈柴工',gather:'采集工',mill:'磨工',mine:'矿工',blacksmith:'铁匠',hunter:'猎人',stonePit:'采石工',tailor:'裁缝',market:'小贩',tradingPost:'商人',school:'教师'};
+const ROLE_LABELS={farm:'农夫',lumber:'伐木工',woodcutter:'劈柴工',gather:'采集工',mill:'磨工',mine:'矿工',blacksmith:'铁匠',hunter:'猎人',stonePit:'采石工',tailor:'裁缝',bakery:'面包师',market:'小贩',tradingPost:'商人',school:'教师'};
 function carryingLot(v){return v.lot&&(v.state==='toPickup'||v.state==='return')?v.lot:null}
 function supporting(v,b){
  const l=v.lot;

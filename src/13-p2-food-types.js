@@ -30,7 +30,12 @@ function setFoodTotal(obj,target){
   const n=Number.isFinite(Number(target))?Math.max(0,Number(target)):0;
   const diff=n-foodTypesSum(t);
   if(diff>1e-9)t.vegetable+=diff;
-  else if(diff<-1e-9)deductFoodTypes(t,-diff);
+  else if(diff<-1e-9){
+    const beforeGrain=t.grain;
+    deductFoodTypes(t,-diff);
+    const grainUsed=Math.max(0,beforeGrain-t.grain);
+    if(grainUsed>0&&(resources.breadStock||0)>0)resources.breadStock=Math.max(0,resources.breadStock-grainUsed);
+  }
 }
 // 只在开局与 load() 边界调用：把旧档标量 food / 旧双账本规整为唯一 foodTypes 账本，并装上派生总量视图。
 function foodLedgerNormalize(obj){
@@ -80,6 +85,11 @@ p2.food={
     t[k]+=gain;
     return gain;
   },
+  // 可作面粉/口粮原料的谷物量 = 谷物总量 - 面包存量（面包不能反向当面粉再烘焙，避免自循环）。
+  flourAvailable(){
+    const grain=Math.max(0,resources.foodTypes?.grain||0);
+    return Math.max(0,grain-Math.min(resources.breadStock||0,grain));
+  },
   consume(amt){
     const t=resources.foodTypes,amount=Number(amt);
     if(!Number.isFinite(amount)||amount<=0)return 0;
@@ -91,11 +101,35 @@ p2.food={
       store.foodStock=storedFood(store)-take;
       fromStores-=take;
     }
-    return deductFoodTypes(t,need);
+    const beforeGrain=t.grain;
+    const took=deductFoodTypes(t,need);
+    const grainUsed=Math.max(0,beforeGrain-t.grain);
+    if(grainUsed>0&&(resources.breadStock||0)>0)resources.breadStock=Math.max(0,resources.breadStock-grainUsed);
+    return took;
+  },
+  // 指定品类扣除（如面包房消耗面粉/谷物）；与 consume 一样同步扣减粮仓物理存量，保持账实一致。
+  // 扣 grain 时只允许扣“非面包”的谷物部分（flourAvailable），不消耗 breadStock。
+  consumeKind(kind,amt){
+    const t=resources.foodTypes,k=FOOD_KINDS.includes(kind)?kind:null,amount=Number(amt);
+    if(!k||!Number.isFinite(amount)||amount<=0)return 0;
+    const raw=Math.max(0,t[k]||0);
+    const avail=k==='grain'?Math.max(0,raw-Math.min(resources.breadStock||0,raw)):raw;
+    const need=Math.min(amount,avail);
+    if(!(need>0))return 0;
+    let fromStores=need;
+    for(const store of granaries()){
+      if(fromStores<=0)break;
+      const take=Math.min(storedFood(store),fromStores);
+      store.foodStock=storedFood(store)-take;
+      fromStores-=take;
+    }
+    t[k]-=need;
+    if(!(t[k]>0))t[k]=0;
+    return need;
   },
   kindFor(v){
     const job=v&&v.job;
-    if(isField(job)||job?.type==='mill'||job?.type==='hall')return 'grain';
+    if(isField(job)||job?.type==='mill'||job?.type==='hall'||job?.type==='bakery')return 'grain';
     if(job&&job.type==='gather')return seasonIndex===2?'fruit':'vegetable';
     return 'vegetable';
   },

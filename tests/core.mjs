@@ -83,7 +83,7 @@ globalThis.__sim = {
    this.searches=0;
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
-  rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
+  rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, cropDefinitions, fieldCropId, sowBed, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   almanacAccept,
@@ -103,7 +103,9 @@ globalThis.__sim = {
   get savedRaw(){return localStorage.getItem(saveSlot)}, set savedRaw(v){localStorage.setItem(saveSlot,v)},
   get p2(){return p2}, removeLastVillager,
   get buildingDefs(){return buildingDefs},
-  placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
+  placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle, releaseVillager,
+  forestryPlan, forestTreeAllowed, forestReservedIds, forestMatureIn, forestCutBudget, forestCutSpend,
+  toggleReserve, adjustStaff, buildSeqState,
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, resolveBuilding, genericBuildingModel,
   residentialHeatSpec, houseVariant, normalizeSavedBuilding,
@@ -148,7 +150,7 @@ globalThis.__sim = {
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
   goalState,siteStatus,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
-  spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
+  foodOutlook,fieldHarvestForecast,admissionPlan,spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
 };`;
@@ -398,6 +400,116 @@ if (args.includes('--economy')) {
   const scenarios = runEconomy(boot, { growthOnly: args.includes('--growth-only') });
   fs.writeFileSync(1, JSON.stringify(scenarios, null, 2) + '\n');
   process.exit(0);
+}
+
+
+// ---- 长期经营策略实验（研究脚本：node tests/core.mjs --strategy [--years=5,10] [--only=name]） ----
+// 无操作只作为自然经济基线；合理玩家策略应能把缺口转成可持续、过度扩张应出现可解释危机。
+// 不注入免费粮食、不强制消耗木材、不自动救济。
+if(args.includes('--strategy')){
+ const fmt=n=>Math.round(n*100)/100;
+ const opt=k=>{const a=args.find(x=>x.startsWith('--'+k+'='));return a?a.split('=')[1]:null};
+ const only=opt('only');
+ const yearsList=(opt('years')||'5,10').split(',').map(Number).filter(Boolean);
+ const matureOf=sim=>sim.treePositions.reduce((n,p,i)=>n+(!sim.removedForest.has(i)&&p.cell!==undefined?1:0),0);
+ const countOf=(sim,t)=>sim.buildings.filter(b=>b.type===t&&b.progress>=1&&b.active!==false).length;
+ const sample=sim=>{
+  let block='';try{const g=sim.growthBlockReason?.();block=g?.code||''}catch(e){block='n/a'}
+  const gs=sim.buildSeqState?.()||{index:0};
+  return {t:Math.round(sim.gameTime),y:sim.year,season:sim.seasonIndex+1,pop:sim.villagers.length,cap:sim.popCap(),
+   food:fmt(sim.resources.food),rawGrain:fmt(sim.resources.rawGrain??0),wood:fmt(sim.resources.wood),firewood:fmt(sim.resources.firewood??0),
+   stone:fmt(sim.resources.stone),tools:fmt(sim.resources.tools??0),mature:matureOf(sim),stumps:sim.stumps.size,saplings:sim.saplings.size,
+   buildings:sim.buildings.length,lumber:countOf(sim,'lumber'),gather:countOf(sim,'gather'),house:countOf(sim,'house'),mill:countOf(sim,'mill'),
+   farm:sim.buildings.filter(b=>b.type==='plot'&&b.active!==false).length,stage:gs.index+1,growth:block,
+   dw:fmt(sim.deliveries?.wood??0),df:fmt(sim.deliveries?.food??0),dore:fmt(sim.deliveries?.ore??0),dtools:fmt(sim.deliveries?.tools??0)};
+ };
+ const trySpot=(sim,type,rot)=>{
+  for(let r=0;r<=22;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){
+   if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;
+   if(sim.canPlace(type,dx,dz,rot)===true)return [dx,dz];
+  }
+  return null;
+ };
+ const planBuild=(sim,type,rot=0)=>{
+  const block=sim.buildSeqBlockReason(type);
+  if(block)return {ok:false,reason:'locked:'+block};
+  const def=sim.buildingDefs[type],cost=def.cost||{};
+  if((cost.stone||0)>sim.resources.stone)return {ok:false,reason:'stone'};
+  if((cost.food||0)>sim.resources.food)return {ok:false,reason:'food'};
+  const spot=trySpot(sim,type,rot);
+  if(!spot)return {ok:false,reason:'no-spot'};
+  if(!sim.placeBuilding(type,spot[0],spot[1],rot,false,true))return {ok:false,reason:'place-failed'};
+  return {ok:true,type,x:spot[0],z:spot[1],cost};
+ };
+ const settleVillagers=sim=>{for(const v of sim.villagers)try{sim.assignIdle(v)}catch(e){}};
+ const setup={
+  baseline(){return {orders:[],configure(){}}},
+  forage(){return {orders:['gather','woodcutter','gather'],configure(sim){
+   for(const b of sim.buildings)if(b.type==='plot')b.active=false;
+  }}},
+  agri(){return {orders:['gather','woodcutter','mill'],configure(sim){
+   if(!sim.resources.autoFarm)sim.toggleReserve();
+  }}},
+  expansion(){return {orders:['gather','woodcutter','mill','house','gather','farm','house','farm'],configure(sim){
+   if(!sim.resources.autoFarm)sim.toggleReserve();
+  }}},
+  mixed(){return {orders:['gather','woodcutter','mill','house','mine','blacksmith','hunter','granary','house','house','stonePit'],configure(sim){
+   if(!sim.resources.autoFarm)sim.toggleReserve();
+  }}},
+  overexpand(){return {orders:['house','house','house','house','house'],configure(sim){}}},
+ };
+ function runStrategy(name,seed,years){
+  const sim=boot(seed);
+  const cfg=setup[name]();
+  cfg.configure(sim);
+  const rows=[sample(sim)];
+  let pending=null,buildLog=[],blockedTicks={};
+  const total=years*360;
+  for(let t=0;t<total;t++){
+   if(t%2===0){
+    if(pending){
+     const b=sim.buildings.find(x=>x.type===pending.type&&x.x===pending.x&&x.z===pending.z);
+     if(b&&b.progress>=1){buildLog.push({at:t,type:pending.type,done:t});pending=null;}
+     else if(b&&b.removed){pending=null;}
+    }
+    if(!pending&&cfg.orders.length){
+     const type=cfg.orders[0];
+     const res=planBuild(sim,type);
+     if(res.ok){
+      pending={type,x:res.x,z:res.z};cfg.orders.shift();
+      buildLog.push({at:t,type,placed:t,x:res.x,z:res.z});
+     }else if(res.reason.startsWith('no-spot')||res.reason==='place-failed'){
+      blockedTicks[type]=(blockedTicks[type]||0)+1;
+     }
+    }
+    settleVillagers(sim);
+   }
+   sim.fast(1);
+   if(t%90===89)rows.push(sample(sim));
+  }
+  const last=rows[rows.length-1];
+  const maxPop=Math.max(...rows.map(r=>r.pop)),minFood=Math.min(...rows.map(r=>r.food));
+  const survived=last.pop>0;
+  const out={strategy:name,seed,years,rows,buildLog,blockedTicks,summary:{
+   survived,maxPop,finalPop:last.pop,minFood,finalFood:last.food,finalWood:last.wood,finalFirewood:last.firewood,finalTools:last.tools,
+   finalMature:last.mature,finalStage:last.stage,houses:last.house,mills:last.mill,gathers:last.gather,
+   growthBlocked:last.growth,
+   sustainable:survived&&last.food>=20&&last.wood>=0&&Number.isFinite(last.food),
+   popDropped:maxPop>last.pop,
+   idleBeds:last.cap-last.pop,
+   overexpanded:(last.cap-last.pop>=6&&(minFood<12||maxPop>last.pop))||(maxPop>=10&&minFood<20),
+  }};
+  console.log('STRATEGY',JSON.stringify(out));
+  return out;
+ }
+ const results=[];
+ for(const years of yearsList)for(const name of Object.keys(setup)){
+  if(only&&!only.split(',').includes(name))continue;
+  results.push(runStrategy(name,12345,years));
+ }
+ console.log('STRATEGY-SUMMARY',JSON.stringify(results.map(r=>({strategy:r.strategy,years:r.years,...r.summary}))));
+ if(opt('write'))fs.writeFileSync(path.resolve(root,opt('write')),JSON.stringify(results,null,2));
+ process.exit(0);
 }
 
 // ---- tiny test helper ----------------------------------------------------------------------------------
@@ -1285,7 +1397,7 @@ const sim0 = boot(); simCount++;
   // At 20 Hz the previous lane-only implementation had 546 close pair samples.
   check('Two minutes of traffic stay passable and reduce crowding',blocked===0&&closePairs<546,{blocked,closePairs});
   check('Lumberjacks cut only their own nearby trunk',valid&&cuts>0,{cuts});
-  check('T2.1 300 s: lumber yard produces wood', sim.resources.wood > w0 + 50, { wood: `${w0} -> ${Math.round(sim.resources.wood)}` });
+  check('T2.1 300 s: lumber yard produces wood', sim.resources.wood > w0 + 24, { wood: `${w0} -> ${Math.round(sim.resources.wood)}` });
   check('T2.2 300 s: farm delivers raw grain, food stays within capacity', sim.deliveries.rawGrain > 0 && sim.resources.food <= sim.foodCap() + 1e-6, { food: `${f0.toFixed(1)} -> ${sim.resources.food.toFixed(1)}`, cap: sim.foodCap() });
 
   // 20 minutes: economy stays finite and non-negative
@@ -2838,12 +2950,12 @@ function scriptedRun() {
 // ---- T12.8 阶段 4：全部建筑迁入 src/buildings 注册表（旧 p2.meshes 钩子清空，makeBuilding 全类型可建）----
 {
  const sim=boot();simCount++;
- const expected=['barn','blacksmith','dorm','farm','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','watch','woodcutter'];
+ const expected=['bakery','barn','blacksmith','dorm','farm','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','watch','woodcutter'];
  const registered=sim.listBuildingModels();
- // 20 个正式建筑之外，允许建筑作品库的预览候选（当前：面包房，buildingDefs 接入在后续阶段）注册模型。
+ // 面包房已转入正式建筑：不再有“只有模型、没有 buildingDefs”的预览候选。
  const previewCandidates=registered.filter(t=>!expected.includes(t));
- check('T12.8 注册表包含全部 20 个正式建筑类型 + 预览候选 bakery（含原 p2.meshes 钩子与 farm/plot/通用兜底）',
-   expected.every(t=>registered.includes(t))&&registered.length===expected.length+1&&previewCandidates.join(',')==='bakery',registered);
+ check('T12.8 注册表包含全部 21 个正式建筑类型（含面包房 bakery，无预览候选）',
+   expected.every(t=>registered.includes(t))&&registered.length===expected.length&&previewCandidates.length===0,registered);
  check('T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）',sim.p2.meshes===undefined,typeof (sim.p2.meshes));
  const failures=[];
  for(const t of expected.concat(['stoneHouse'])){
@@ -2872,7 +2984,7 @@ function scriptedRun() {
  const orphan=registered.filter(t=>!defs.some(d=>norm(d)===t)&&!sup[t]);
  check('T12.9 注册表里没有孤儿模型：每个已注册类型要么有 buildingDefs，要么在预览器候选中显式登记',orphan.length===0,orphan);
  const previewOnly=registered.filter(t=>!defs.some(d=>norm(d)===t));
- check('T12.9 当前仅 bakery 是预览候选（有模型、无 buildingDefs，预览器可看但游戏内不可建造）',previewOnly.join(',')==='bakery',previewOnly);
+ check('T12.9 已无预览候选（bakery 已接入 buildingDefs，所有注册模型均可建造）',previewOnly.length===0,previewOnly);
  check('T12.9 market 的通用小屋是显式注册：getBuildingModel("market") === genericBuildingModel',
    sim.getBuildingModel('market')===sim.genericBuildingModel);
  // 未知类型不再静默生成通用小屋，而是抛出带类型名的错误。
@@ -2883,12 +2995,12 @@ function scriptedRun() {
  let err2=null;
  try{ sim.makeBuilding('mill',3,4,0,1); }catch(e){ err2=String(e&&e.message||e); }
  check('T12.9 已注册建筑 mill 正常产出（对照组）',err2===null,err2);
- // 预览器补齐的 8 个条目里，7 个是运行期 buildingDefs（必须与游戏一致），1 个是预览候选 bakery（游戏内尚无 def）。
+ // 预览器补齐的 8 个条目现在全部是运行期 buildingDefs（含 bakery），必须与游戏定义逐项一致。
  const withDef=Object.keys(sup).filter(t=>sim.buildingDefs[t]);
  const mismatch=withDef.filter(t=>sim.buildingDefs[t].w!==sup[t].w||sim.buildingDefs[t].d!==sup[t].d||sim.buildingDefs[t].label!==sup[t].label);
  const pending=Object.keys(sup).filter(t=>!sim.buildingDefs[t]);
- check('T12.9b 预览器补齐的 7 个运行期 def 与游戏定义逐项一致，其余 1 个为预览候选 bakery',
-   Object.keys(sup).length===8&&withDef.length===7&&pending.join(',')==='bakery'&&mismatch.length===0,
+ check('T12.9b 预览器补齐的 8 个运行期 def（含 bakery）与游戏定义逐项一致，无预览候选',
+   Object.keys(sup).length===8&&withDef.length===8&&pending.length===0&&mismatch.length===0,
    {count:Object.keys(sup).length,withDef:withDef.length,pending,mismatch});
 }
 
@@ -4297,6 +4409,88 @@ simCount+=8;
       defaultsDiffer && alignedEqual && policyExplains,
       { freeDef, chalDef, chalAligned, freeAgain, saved, defaultsDiffer, alignedEqual, policyExplains });
   }
+// ---- T46 面包房游戏接入：定义、生产/燃料/面粉消耗、目标停产、存档恢复 ---------------------------
+{
+  const sim = boot(); simCount++;
+  const def = sim.buildingDefs.bakery;
+  const st1 = sim.buildSeqBlockReason('bakery');
+  const stageOk = def && def.label === '面包房' && def.w === 3 && def.d === 3 && def.jobs === 1
+    && def.cost && def.cost.wood === 30 && def.cost.stone === 12
+    && sim.buildSeqState().index === 0 && st1.includes('阶段 4');
+  let spot = null;
+  for (const t of sim.grid) {
+    if (t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (sim.canPlace('bakery', x, z, 0)) { spot = [x, z]; break; }
+  }
+  const placed = !!spot && sim.placeBuilding('bakery', spot[0], spot[1], 0, true);
+  const bakery = sim.buildings.at(-1);
+  check('T46.0 面包房已注册 buildingDefs：3×3 / 30木12石 / 1 岗，属于阶段 4 解锁且可放置',
+    stageOk && placed && bakery && bakery.type === 'bakery', {def, st1, spot, placed});
+  for (const b of sim.buildings) if (b !== bakery) b.active = false;
+  for (const v of sim.villagers) { v.job = null; v.state = 'idle'; v.path = []; v.carry = null; v.carryAmount = 0; v.lot = null; v.wait = 0; }
+  sim.workOptions.haul = false;
+  sim.seasonIndex = 1; sim.seasonTime = 0; sim.raidTimer = 1e9; sim.popTimer = 1e9;
+  sim.resources.foodTypes = { grain: 46, vegetable: 100, protein: 0, fruit: 0 };
+  sim.resources.firewood = 5;
+  const tBefore = sim.productionTargets().bakery;
+  const openAt46 = sim.productionJobOpen(bakery) && !sim.productionJobStopped(bakery);
+  const delBefore = sim.deliveries.food || 0;
+  const fw0 = sim.resources.firewood;
+  let carrySeen = false;
+  for (let i = 0; i < 6000 && !(sim.resources.breadBaked >= 6 && sim.deliveries.food - delBefore >= 6 && !sim.groundLots.some(l => l.source === 'bakery')); i++) {
+    sim.seasonIndex = 1; sim.seasonTime = 0; // 固定夏季，排除冬季取暖耗柴干扰
+    sim.stepWorld(0.05);
+    if (sim.villagers.some(v => v.carry === 'food')) carrySeen = true;
+  }
+  const prod = {
+    grain: sim.resources.foodTypes.grain, vegetable: sim.resources.foodTypes.vegetable,
+    firewood: sim.resources.firewood, firewood0: fw0,
+    baked: sim.resources.breadBaked || 0, flourUsed: sim.resources.flourUsed || 0,
+    fuelUsed: sim.resources.bakeryFuelUsed || 0,
+    dFood: (sim.deliveries.food || 0) - delBefore,
+    carrySeen, target: tBefore.target, stock0: tBefore.stock, pending0: tBefore.pending,
+    openAt46, stoppedAt48: !sim.productionJobOpen(bakery) && sim.productionJobStopped(bakery),
+    lots: sim.groundLots.filter(l => l.source === 'bakery').length,
+    foodCap: sim.foodCap()
+  };
+  const prodOk = prod.baked === 6 && prod.flourUsed === 4 && prod.fuelUsed === 2
+    && Math.abs(prod.grain - 48) < 1e-6 && Math.abs(prod.firewood - 3) < 1e-6
+    && Math.abs(prod.dFood - 6) < 1e-6 && prod.carrySeen && prod.target === 48
+    && prod.stock0 === 46 && prod.pending0 === 0 && prod.openAt46 && prod.stoppedAt48 && prod.lots === 0;
+  check('T46.1 每批消耗 2 面粉（foodTypes.grain）+ 1 木柴产出 3 面包：2 批后谷物 46→48、木柴 5→3、交付+6、累计炉数/耗料正确且达目标停产',
+    prodOk, prod);
+  // 原料不足：不开岗；目标达成：退岗；手动恢复后仍可按新目标重新开岗。
+  sim.resources.foodTypes = { grain: 20, vegetable: 100, protein: 0, fruit: 0 };
+  sim.resources.firewood = 0;
+  const noFuel = !sim.productionJobOpen(bakery);
+  sim.resources.firewood = 4;
+  const hasFuel = sim.productionJobOpen(bakery) && !sim.productionJobStopped(bakery);
+  // 存档恢复：累计统计与建筑状态保留，旧档缺字段回填 0。
+  sim.resources.firewood = 3;
+  sim.save();
+  const loaded = boot(); simCount++; loaded.savedRaw = sim.savedRaw; loaded.load();
+  const lb = loaded.buildings.find(b => b.type === 'bakery');
+  const savedOk = !!lb && loaded.resources.breadBaked === 6 && loaded.resources.flourUsed === 4
+    && loaded.resources.bakeryFuelUsed === 2 && loaded.resources.firewood === 3
+    && loaded.resources.foodTypes.grain === sim.resources.foodTypes.grain;
+  const legacy = JSON.parse(sim.savedRaw);
+  delete legacy.resources.breadBaked; delete legacy.resources.flourUsed; delete legacy.resources.bakeryFuelUsed; delete legacy.resources.breadStock;
+  const oldBoot = boot(); simCount++; oldBoot.savedRaw = JSON.stringify(legacy); oldBoot.load();
+  const legacyOk = oldBoot.resources.breadBaked === 0 && oldBoot.resources.flourUsed === 0 && oldBoot.resources.bakeryFuelUsed === 0 && oldBoot.resources.breadStock === 0;
+  const noLoopSim = boot(); simCount++;
+  const noLoopSpot = (() => { for (const t of noLoopSim.grid) { const x=Math.round(t.wx),z=Math.round(t.wz); if (noLoopSim.canPlace('bakery',x,z,0)) return [x,z]; } return null; })();
+  if (noLoopSpot) noLoopSim.seedBuild('bakery', ...noLoopSpot, 0);
+  const noLoopBakery = noLoopSim.buildings.find(b => b.type === 'bakery');
+  noLoopSim.resources.foodTypes = { grain: 5, vegetable: 100, protein: 0, fruit: 0 };
+  noLoopSim.resources.breadStock = 5; noLoopSim.resources.firewood = 10;
+  const noLoop = !!noLoopBakery && !noLoopSim.productionJobOpen(noLoopBakery) && noLoopSim.p2.food.flourAvailable() === 0;
+  noLoopSim.resources.foodTypes = { grain: 8, vegetable: 100, protein: 0, fruit: 0 };
+  noLoopSim.resources.breadStock = 5;
+  const flour3 = noLoopSim.p2.food.flourAvailable() === 3;
+  check('T46.2 缺木柴不开岗、有料且未达目标正常开岗；存档保留面包房与累计统计，旧档缺字段回填 0；面包不能当面粉回炉（grain=bread 时不开岗）',
+    noFuel && hasFuel && savedOk && legacyOk && noLoop && flour3, {noFuel, hasFuel, savedOk, legacyOk, noLoop, flour3});
+}
 }
 
 // ---- Phase T3 第一批：资源账户事件级验证（T46–T50） ------------------------------------------------
@@ -4596,6 +4790,224 @@ simCount+=8;
     {version:snap.version,pop:snap.population,buildings:snap.buildings.length,lots:snap.groundLots.length,tiles:snap.tiles?.nonDefault?.length,unchanged,later:later.time});
 }
 
+
+// ---- P1-PORT：存档实体身份 / 资源守恒 / 空间林业 / 粮食到账预测 ----
+{
+ const sim=boot(12345);simCount++;
+ const yard=sim.buildings.find(b=>b.type==='lumber');
+ const trees=sim.treePositions.map((p,id)=>({id,p})).filter(o=>o.p.cell!==undefined&&sim.forestRange(yard,o.id));
+ const keep=trees.slice(0,7).map(o=>o.id);
+ const shape=ids=>{sim.removedForest.clear();sim.stumps.clear();sim.treePositions.forEach((p,id)=>{if(!ids.includes(id))sim.removedForest.add(id)})};
+ sim.p2.forestry.reserve=6;
+ shape(keep); // 7棵成树：砍掉候选后还剩6棵，允许
+ const ok7=sim.forestTreeAllowed(keep[0],null,new Set());
+ shape(keep.slice(0,6)); // 6棵成树：砍掉候选后只剩5棵，不允许
+ const ok6=sim.forestTreeAllowed(keep[0],null,new Set());
+ check('P1-PORT 储备线：7棵时可再砍1棵，6棵时不可再砍',ok7===true&&ok6===false,{ok7,ok6});
+ const fullFake={type:'lumber',x:yard.x,z:yard.z,progress:1,active:true,forestCut:true,forestPlant:false};
+ sim.buildings.push(fullFake);
+ shape(keep);
+ check('P1-PORT 在途采伐按树木 ID 预留：同树被占则不再放行',
+  sim.forestTreeAllowed(keep[0],null,new Set([keep[1]]))===false && sim.forestTreeAllowed(keep[0],null,new Set())===true);
+ // 部分重叠 + 分布不均：B 半径内只有6棵（全在重叠区），A 另有14棵只属于自己的树
+ let fakeB=null,overlap=[],aOnly=[];
+ for(let dx=0.5;dx<=4&&!fakeB;dx+=0.5){
+  const cand={type:'lumber',x:yard.x+dx,z:yard.z,progress:1,active:true,forestCut:true,forestPlant:false};
+  const B=sim.treePositions.map((p,id)=>({id,p})).filter(o=>o.p.cell!==undefined&&sim.forestRange(cand,o.id)).map(o=>o.id);
+  const Bset=new Set(B),ov=trees.filter(o=>Bset.has(o.id)).map(o=>o.id),ao=trees.filter(o=>!Bset.has(o.id)).map(o=>o.id);
+  if(B.length>=6&&ao.length>=1){fakeB=cand;overlap=ov;aOnly=ao;}
+ }
+ if(fakeB){
+  sim.buildings.pop();sim.buildings.push(fakeB);
+  const picked=overlap.slice(0,6).concat(aOnly.slice(0,14));
+  shape(picked);
+  const aOnlyTree=aOnly[0], ovTree=overlap[0];
+  const allowAOnly=sim.forestTreeAllowed(aOnlyTree,null,new Set());
+  const blockOverlap=sim.forestTreeAllowed(ovTree,null,new Set());
+  // 给 B 增加第7棵（仍在重叠区）后，重叠树恢复可砍
+  shape(picked.concat(overlap[6]?[overlap[6]]:[]));
+  const allowOverlap7=overlap[6]?sim.forestTreeAllowed(ovTree,null,new Set()):true;
+  check('P1-PORT 部分重叠/分布不均：B 到储备线不锁死 A 的专属树；重叠树仍按覆盖它的小屋校验',
+   allowAOnly===true&&blockOverlap===false&&allowOverlap7===true,
+   {dx:fakeB.x-yard.x,aOnly:allowAOnly,overlapBlocked:!blockOverlap,overlapAfterB7:allowOverlap7});
+  sim.buildings.pop();
+ }else{check('P1-PORT 部分重叠/分布不均：找到可用重叠布局',false);}
+ // 双屋完全重叠 + 采伐预留接入 forestryPlan：随预留树木 ID 增加，放行集合逐棵收紧到 0
+ sim.buildings.push(fullFake);const eight=trees.slice(0,8).map(o=>o.id);shape(eight);
+ const plan0=sim.forestryPlan(yard);
+ const tmpA={job:yard,planting:false,treeId:eight[0],state:'working'};
+ sim.villagers.push(tmpA);const plan1=sim.forestryPlan(yard);
+ const tmpB={job:yard,planting:false,treeId:eight[1],state:'working'};
+ sim.villagers.push(tmpB);const plan2=sim.forestryPlan(yard);
+ sim.villagers.pop();sim.villagers.pop();
+ check('P1-PORT 完整重叠规划：8棵成树→1棵在途→2棵在途时 allowedCuts 逐个收紧，预留满后为0',
+  plan0.allowedCuts instanceof Set&&plan0.allowedCuts.size===8&&plan1.allowedCuts.size===7&&plan2.allowedCuts.size===0,
+  {sizes:[plan0.allowedCuts.size,plan1.allowedCuts.size,plan2.allowedCuts.size]});
+ sim.buildings.pop();
+}
+{
+ // 反复存读不刷木材：正常游玩 vs 每秒存读（同时覆盖建筑 ID、批次重绑与采伐任务预留）
+ const normal=boot(12345);simCount++;
+ for(const b of normal.buildings)b.active=b.type==='lumber';
+ for(const v of normal.villagers)try{normal.assignIdle(v)}catch(e){}
+ normal.fast(120);
+ const exploit=boot(12345);simCount++;
+ for(const b of exploit.buildings)b.active=b.type==='lumber';
+ for(const v of exploit.villagers)try{exploit.assignIdle(v)}catch(e){}
+ for(let i=0;i<120;i++){exploit.save();exploit.load();exploit.fast(1);}
+ check('P1-PORT 120 s 内每秒存读一次，木材产出不超过正常游玩（+4 容差）',
+  exploit.resources.wood<=normal.resources.wood+4,
+  {normal:+normal.resources.wood.toFixed(1),exploit:+exploit.resources.wood.toFixed(1)});
+}
+{
+ // 采伐令牌与建筑 ID 跨存读稳定：花光令牌→存读不瞬间回满、反复存读不累加；暂停（不推进世界）也不恢复
+ const sim=boot(12345);
+ const yard=sim.buildings.find(b=>b.type==='lumber');
+ sim.forestCutBudget(yard);sim.forestCutSpend(yard);sim.forestCutSpend(yard);
+ const id=yard.id,tok=yard.forestCutTokens;
+ sim.save();sim.load();
+ const y2=sim.buildings.find(b=>b.type==='lumber');
+ for(let i=0;i<5;i++){sim.save();sim.load();}
+ const y3=sim.buildings.find(b=>b.type==='lumber');
+ check('P1-PORT 建筑 ID 与采伐令牌跨存读稳定：花光后存读不回满、反复存读不累加',
+  y2&&y2.id===id&&y3&&y3.id===id&&Math.abs(tok)<1e-9&&Math.abs(y2.forestCutTokens)<1e-9&&Math.abs(y3.forestCutTokens)<1e-9,
+  {idFinite:Number.isFinite(id),tok:+tok.toFixed(2),afterLoad:+y2.forestCutTokens.toFixed(2),after5:+y3.forestCutTokens.toFixed(2),burst:sim.p2.forestry.burst});
+ // 等木头落地进入地面批次：存读后批次 ID 保持唯一，村民手里的 v.lot 指向新世界里的同一批次
+ let guard=0;while(!sim.groundLots.some(l=>l.kind==='wood'&&l.amount>0)&&guard++<1200)sim.stepWorld(0.05);
+ const lot=sim.groundLots.find(l=>l.kind==='wood'&&l.amount>0),before=sim.groundLots.length;
+ sim.save();sim.load();
+ const ids=sim.groundLots.map(l=>l.id);
+ const sameLot=lot&&sim.groundLots.find(l=>l.id===lot.id);
+ const lotRefsOk=sim.villagers.every(v=>!v.lot||sim.groundLots.includes(v.lot));
+ check('P1-PORT 地面批次存读：ID 保持且不重复，村民 v.lot 重绑到新批次对象',
+  !!sameLot&&ids.every(Number.isFinite)&&new Set(ids).size===ids.length&&sim.groundLots.length===before&&lotRefsOk,
+  {lotFound:!!lot,before,after:sim.groundLots.length,ids});
+}
+{
+ // 粮食预测链：成熟不是可食用；要经过收割/搬运、磨坊加工、成品搬运才到账；按窗口最低库存判定安全
+ const sim=boot(12345);simCount++;
+ for(const b of sim.buildings)if(b.type==='plot')b.sown=[];
+ const plot=sim.buildings.find(b=>b.type==='plot');
+ plot.sown=[{id:'barley',start:sim.gameTime,heat:108}];plot.sownYears=[1];
+ sim.resources.rawGrain=0;sim.resources.food=50;
+ const hand=sim.foodOutlook(50,5);
+ check('P1-PORT 成熟作物到账要过收割+加工+成品搬运，约60s后才可食用（手磨）',
+  Math.abs(hand.nextArrival-60)<1e-6&&Math.abs(hand.expectedEdible-6)<1e-6,
+  {nextArrival:hand.nextArrival,expectedEdible:hand.expectedEdible,minStock:+hand.minStock.toFixed(3)});
+ const mill={type:'mill',x:0,z:0,progress:1,active:true,millGrain:0};
+ sim.buildings.push(mill);
+ const water=sim.foodOutlook(50,5);sim.buildings.pop();
+ check('P1-PORT 有水磨时加工周期更快，到账时间更早（29s vs 60s）',
+  water.waterMill===true&&Math.abs(water.nextArrival-29)<1e-6&&water.nextArrival<hand.nextArrival,
+  {hand:hand.nextArrival,water:water.nextArrival});
+ const lateGain=sim.foodOutlook(3,5);
+ const enough=sim.foodOutlook(80,5);
+ check('P1-PORT 预测按整个窗口的最低库存判定：3粮虽然后续有收成也会在到账前断粮；80粮安全',
+  lateGain.safe===false&&enough.safe===true&&lateGain.expectedEdible>0&&lateGain.minStock<1e-6,
+  {lateMin:+lateGain.minStock.toFixed(3),lateSafe:lateGain.safe,enoughSafe:enough.safe});
+ // admissionPlan 使用同一份预测：50粮+无地在旧现金规则下够，但按全年窗口会吃空 → 拒绝；60粮→放行
+ for(const b of sim.buildings)if(b.type==='plot')b.sown=[];
+ sim.buildings.push({type:'house',progress:1,active:true});
+ sim.resources.health=85;sim.resources.food=50;
+ const blocked=sim.admissionPlan(1);
+ sim.resources.food=60;
+ const allowed=sim.admissionPlan(1);
+ check('P1-PORT admissionPlan 接入粮食预测：无地在长时 50 粮拒绝增员，60 粮放行',
+  blocked.count===0&&/预测|可食用收成/.test(blocked.reason||'')&&allowed.count===1,
+  {blocked,allowed});
+ sim.buildings.pop();
+}
+// ---- 身份完整性：旧农田展开 ID 唯一、重复旧档修复、引用按地块重绑 ----
+{
+ const sim=boot(12345); simCount++;
+ sim.save();
+ const data=JSON.parse(sim.savedRaw);
+ data.buildings=data.buildings.filter(b=>b.type!=='plot');
+ data.buildings.push({id:777,type:'farm',x:-3,z:2,rot:1,progress:1,active:false,priority:3,staffLimit:1,
+  sown:[{start:-4,duration:8},{start:-2,duration:8}]});
+ sim.savedRaw=JSON.stringify(data);sim.load();
+ const plots=sim.buildings.filter(b=>b.type==='plot');
+ const ids=plots.map(b=>b.id);
+ const unique=ids.every(Number.isFinite)&&new Set(ids).size===ids.length;
+ sim.save();const savedIds=JSON.parse(sim.savedRaw).buildings.map(b=>b.id);
+ sim.load();const reloadedIds=sim.buildings.map(b=>b.id);
+ check('IDENTITY 旧农田展开的 9 格 plot 各自持有唯一有限 ID，存读后保持稳定',
+  plots.length===9&&unique&&new Set(savedIds).size===savedIds.length&&JSON.stringify(savedIds.slice().sort())===JSON.stringify(reloadedIds.slice().sort()),
+  {ids:ids.slice(0,3),unique,stable:JSON.stringify(savedIds.slice().sort())===JSON.stringify(reloadedIds.slice().sort())});
+ // 已经由旧版本存档迁移出的重复 plot ID：读档预验证必须修复，且不改变地块坐标顺序。
+ const broken=JSON.parse(sim.savedRaw);
+ const p=broken.buildings.filter(b=>b.type==='plot');
+ for(const b of p)b.id=42;
+ const beforeXY=p.map(b=>`${b.x},${b.z}`).join('|');
+ sim.savedRaw=JSON.stringify(broken);sim.load();
+ const fixed=sim.buildings.filter(b=>b.type==='plot');
+ const fixedIds=fixed.map(b=>b.id);
+ const fixedCrops=fixed.flatMap(b=>(b.sown||[]).filter(Boolean));
+ const fixedCropIds=fixedCrops.map(c=>c.batchId);
+ check('IDENTITY 已保存的重复建筑 ID 读档自动修复，地块坐标与引用不丢失；旧作物批次获得独立 ID',
+  fixed.length===9&&fixed.every(b=>Number.isFinite(b.id))&&new Set(fixedIds).size===fixedIds.length&&
+  fixed.map(b=>`${b.x},${b.z}`).join('|')===beforeXY&&fixedCrops.length===2&&
+  fixedCropIds.every(Number.isFinite)&&new Set(fixedCropIds).size===fixedCropIds.length,
+  {ids:fixedIds.slice(0,3),unique:new Set(fixedIds).size,cropBatchIds:fixedCropIds});
+}
+// ---- 第二种作物：豆类（春播、夏季成熟、直接产蔬菜口粮）完整垂直切片 ----
+{
+ const sim=boot(12345);simCount++;
+ for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
+ const plots=sim.buildings.filter(b=>b.type==='plot');
+ for(const b of plots)b.crop='beans';
+ sim.resources.tools=20;sim.resources.food=300;
+ sim.toggleReserve();
+ // 固定农职按作物选择播种；直到九格全部播下豆类。
+ let guard=0;
+ while(plots.some(b=>!b.sown?.[0])&&guard++<2400)sim.stepWorld(.05);
+ const sownAll=plots.every(b=>b.sown?.[0]?.id==='beans');
+ const batchIds=plots.map(b=>b.sown?.[0]?.batchId);
+ check('CROP2 春播按地块品种种下豆类，并分配独立稳定的作物批次 ID',
+  sownAll&&plots.every(b=>b.crop==='beans')&&batchIds.every(Number.isFinite)&&new Set(batchIds).size===plots.length,
+  {guard,ids:plots.map(b=>b.sown?.[0]?.id),batchIds});
+ // 夏季：豆类 72 积温成熟；同积温下大麦仍未成熟，证明生长周期确实不同。
+ sim.seasonIndex=1;sim.seasonTime=0;
+ sim.fast(75);
+ const beanStages=plots.map(b=>sim.cropStage(b.sown?.[0]));
+ const barleyStage=sim.cropStage({id:'barley',start:sim.gameTime,heat:72});
+ check('CROP2 豆类在夏季 75 秒内成熟，而大麦在相同积温下未成熟',
+  sim.seasonIndex===1&&beanStages.every(s=>s===4)&&barleyStage<4,
+  {season:sim.seasonIndex,stages:beanStages,barleyStage});
+ const forecast=sim.foodOutlook(50,5);
+ check('CROP2 预测把豆类当作直接可食用蔬菜：18 秒后到账，不经过磨坊',
+  Math.abs(forecast.nextArrival-18)<1e-6&&Math.abs(forecast.expectedEdible-plots.length*5)<1e-6&&
+  forecast.arrivals.every(a=>a.source==='ready'),
+  {nextArrival:forecast.nextArrival,expectedEdible:forecast.expectedEdible,batches:forecast.arrivals.length});
+ // 存档再读：作物 id、地块品种与成熟度都要恢复。
+ sim.save();
+ const resumed=boot(12345);simCount++;
+ resumed.savedRaw=sim.savedRaw;resumed.load();
+ const restored=resumed.buildings.filter(b=>b.type==='plot');
+ const restoredSown=restored.every(b=>b.sown?.[0]?.id==='beans'&&resumed.cropStage(b.sown[0])===4&&b.crop==='beans');
+ const restoredBatchIds=restored.map(b=>b.sown?.[0]?.batchId);
+ const batchIdsStable=JSON.stringify(restoredBatchIds.slice().sort((a,b)=>a-b))===JSON.stringify(batchIds.slice().sort((a,b)=>a-b));
+ check('CROP2 豆类地块、成熟状态与独立批次 ID 跨存读保持，田间品种选择也能恢复',restoredSown&&batchIdsStable,
+  {crop:restored[0]?.crop,ids:restored.map(b=>b.sown?.[0]?.id),stages:restored.map(b=>resumed.cropStage(b.sown?.[0])),batchIdsStable});
+ // 秋收链路：收割→地面批次→搬运→仓储→可食用蔬菜，原粮与磨坊均不参与。
+ // 只保留三格成熟豆类，确保单农职也能在入冬前收完，不测成“冬霜清地”。
+ for(const b of restored.slice(3)){b.sown=[null];b.sownYears=[1];}
+ resumed.resources.food=120;
+ const rawBefore=resumed.resources.rawGrain||0;
+ const deliveriesBefore=resumed.deliveries.food||0;
+ const targetYield=3*5;
+ resumed.seasonIndex=2;resumed.seasonTime=0;
+ let sawVegetableLot=false,harvestGuard=0;
+ while(resumed.deliveries.food-deliveriesBefore<targetYield-1e-6&&harvestGuard++<2400){
+  resumed.stepWorld(.05);
+  if(resumed.groundLots.some(l=>l.kind==='food'&&l.foodKind==='vegetable'&&l.source==='plot'))sawVegetableLot=true;
+ }
+ const gained=resumed.deliveries.food-deliveriesBefore;
+ check('CROP2 豆类秋收经地面批次入仓为蔬菜口粮：资源到账、原粮不变、不依赖磨坊',
+  gained>=targetYield-1e-6&&sawVegetableLot&&Math.abs((resumed.resources.rawGrain||0)-rawBefore)<1e-9&&
+  resumed.resources.foodTypes.vegetable>0,
+  {gained:+gained.toFixed(2),sawVegetableLot,rawGrain:resumed.resources.rawGrain||0,deliveriesFood:resumed.deliveries.food});
+}
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);

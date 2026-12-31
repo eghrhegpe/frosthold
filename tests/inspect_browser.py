@@ -17,11 +17,11 @@ window.checkDetails=()=>{
  check('主体施工',buildingInfo(b).state);
  Object.assign(b,{type:'blacksmith',progress:1,active:false});
  check('已暂停',buildingInfo(b).state);
- check('可砍',buildingInfo(buildings.find(t=>t.type==='lumber')).detail);
+ check('可采伐',buildingInfo(buildings.find(t=>t.type==='lumber')).detail);
  const previous=activePage;
  activePage='build';
  renderPage();
- check('可砍',$('pageContent').textContent);
+ if(!$('pageContent').textContent.trim())throw Error('建造页为空');
  closePage();
  activePage=previous;
 };
@@ -33,13 +33,18 @@ window.inspectAll = () => Object.keys(buildingDefs).map(type=>{
   if($('inspectTitle').textContent!==buildingDefs[type].label ||
     visible('inspectProgress')!==(progress<1) ||
     visible('forestControls')!==(progress===1 && type==='lumber') ||
-    visible('inspectProduction')!==(progress===1 && p2.isProductive(type)) ||
+    visible('cropControls')!==(progress===1 && (type==='plot' || type==='farm')) ||
+    !visible('siteData') ||
     $('inspect').scrollWidth>$('inspect').clientWidth)throw Error(type+' '+progress);
  }
  return type;
 });
 window.lumberPoint=()=>{
  const t=grid.find(t=>t.build?.type==='lumber');
+ return projectTile(t.x-HALF+1,t.z-HALF+1);
+};
+window.plotPoint=()=>{
+ const t=grid.find(t=>t.build?.type==='plot');
  return projectTile(t.x-HALF+1,t.z-HALF+1);
 };
 """
@@ -54,16 +59,28 @@ if __name__ == '__main__':
             page.wait_for_function('!!window.inspectAll')
             page.evaluate('checkDetails()')
             page.mouse.click(*page.evaluate('lumberPoint()'))
-            page.click('#inspectPriority')
-            assert '2' in page.inner_text('#inspectPriority')
-            page.click('#inspectToggle')
-            assert page.inner_text('#inspectState') == '已暂停'
-            page.click('#inspectToggle')
+            page.click('#sitePriority')
+            assert '中' in page.inner_text('#sitePriority')
+            page.click('#siteToggle')
+            assert '恢复' in page.get_attribute('#siteToggle', 'aria-label')
+            page.click('#siteToggle')
+            fp = page.get_attribute('#forestPlant', 'aria-pressed')
             page.click('#forestPlant')
-            assert page.get_attribute('#forestPlant', 'aria-pressed') == 'true'
+            assert page.get_attribute('#forestPlant', 'aria-pressed') != fp
+            fc = page.get_attribute('#forestCut', 'aria-pressed')
             page.click('#forestCut')
-            assert page.get_attribute('#forestCut', 'aria-pressed') == 'false'
-            assert page.get_attribute('#forestPlant', 'aria-pressed') == 'true'
+            assert page.get_attribute('#forestCut', 'aria-pressed') != fc
+            page.click('#forestPlant')
+            page.click('#forestCut')
+            page.click('#closeInspect')
+            page.mouse.click(*page.evaluate('plotPoint()'))
+            page.click('#siteData')
+            page.click('#siteCropBeans')
+            assert page.get_attribute('#siteCropBeans', 'aria-pressed') == 'true'
+            assert page.get_attribute('#siteCropBarley', 'aria-pressed') == 'false'
+            page.click('#siteCropBarley')
+            assert page.get_attribute('#siteCropBarley', 'aria-pressed') == 'true'
+            page.keyboard.press('Escape')
             for width, height in [(1360,800),(360,740),(320,568)]:
                 page.set_viewport_size(dict(width=width,height=height))
                 print(width, page.evaluate('inspectAll()'))

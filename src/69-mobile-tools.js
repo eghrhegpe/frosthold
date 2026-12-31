@@ -28,6 +28,7 @@ const hudPaths={
  blacksmith:'M3 19h18m-14 0 2-6h7l2 6M3 7h12V4h6v6l-5 3H9zM9 7V4H4v3',
  hunter:'M5 4q15-1 15 15L5 4zM3 21 20 4m-5 0h5v5M4 17l3 3',
  tailor:'M8 3a4 4 0 0 0 8 0l6 4-3 5-2-1v10H7V11l-2 1-3-5z',
+ bakery:'M4 11c0-3 2-5 5-5h6c3 0 5 2 5 5v5c0 2-2 3-4 3H8c-2 0-4-1-4-3zM8 11v8m8-8v8M10 7l1 4m3-4-1 4',
  barn:'m2 10 4-5 6-2 6 2 4 5M4 9v12h16V9m-12 12v-9h8v9m-8-9 8 9m0-9-8 9',
  market:'M5 4h14l3 6q-2 5-7 1-3 4-6 0-5 4-7-1zM5 13v8h14v-8m-9 8v-6h4v6M10 4l-1 7m5-7 1 7',
  tradingPost:'M12 3v18m-6 0h12M3 6h18M6 6l-4 9q4 4 8 0zm12 0-4 9q4 4 8 0z',
@@ -72,7 +73,7 @@ function overviewItems(){
 const buildGroups=[
  ['village','house','聚落',['house','stoneHouse','granary','watch','barn','market','tradingPost','school','dorm']],
  ['forest','wood','林业',['lumber','gather','hunter','woodcutter']],
- ['fields','food','农业',['plot','mill']],
+ ['fields','food','农业',['plot','mill','bakery']],
  ['industry','build','工业',['mine','blacksmith','stonePit','tailor']],
  ['land','road','基建',['road','quarry']]
 ];
