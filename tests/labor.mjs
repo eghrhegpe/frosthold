@@ -10,7 +10,7 @@ export function run(boot,spot,verbose){
   }
   s.countRoutes();
   if(name==='solo')s.adjustStaff(plots[0],-1);
-  if(name==='rotation')s.setForestMode(yard,2);
+   if(name==='rotation')s.setForestOption(yard,'plant',true);
   let taps=0;
   if(name==='manual'&&s.legacyQuotas)while(taps<3){s.addBuilder();taps++}
   if(['sites','manual','rush'].includes(name)){

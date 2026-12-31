@@ -156,10 +156,9 @@ function quickItems(page){
   const full=waiting.filter(l=>!hasRoom({...l})).length;
   const blocked=waiting.filter(l=>!walkable(Math.floor(l.x+HALF),Math.floor(l.z+HALF))).length;
   const ripe=buildings.filter(b=>isField(b)&&b.active!==false&&b.sown?.some(c=>cropStage(c)===4)).length;
-  const exhausted=buildings.some(b=>b.type==='lumber'&&b.progress>=1&&b.active!==false&&!b.forestMode&&!forestWork(b)&&[...stumps].some(i=>forestRange(b,i)));
   return [
    {key:'idle',icon:'👥',label:'空闲居民',value:ready.filter(v=>v.state==='idle').length,
-    detail:`全村 ${villagers.length} 人 · 可上岗 ${ready.length} · 未成年或安置中 ${villagers.length-ready.length}${exhausted?" · 林场无树可砍，切换轮伐补种":""}`},
+    detail:`全村 ${villagers.length} 人 · 可上岗 ${ready.length} · 未成年或安置中 ${villagers.length-ready.length}`},
    {key:'builder',icon:'🔨',label:'正在施工',value:builders,
     detail:'每处工地 1 人 · '+sites.length+' 处未完工 · 送材 '+ready.filter(v=>v.state==='toSupply'||v.state==='toSite').length+' 人'+(sites.length?' · '+siteStatus(sites.find(b=>!b.workers.length)||sites[0]):'')},
    {key:'haulers',icon:'📦',label:'正在搬运',value:activeHaulers(),

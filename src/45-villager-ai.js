@@ -1,7 +1,7 @@
 // Cache idle destinations until terrain or occupancy changes.
 let _freeHomeSpots=null,_freeHomeSpotsKey='';
 function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF)*SIZE+Math.floor(s.x+HALF)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
-function gatherForestOk(b){return treePositions.some((p,i)=>!removedForest.has(i)&&Math.hypot(p.x-b.x,p.z-b.z)<=4.5)}
+function gatherForestOk(b){return forestTrees(b).length>0}
 // Regular gathering shares live trunks per season (1.5 food per trunk per season).
 // The lesson keeps its own additionally capped ticket ledger in 48-first-30.js.
 // Stored on resources so season usage survives save/load (older saves start empty).
@@ -37,7 +37,12 @@ function gatherWork(v,b){
  b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle'; // 本季采尽：静默退岗，无产出无磨损
 }
 function lumberWork(v,b){
- if(v.planting){stumps.delete(v.treeId);saplings.set(v.treeId,6);drawRegrowth(v.treeId,6);releaseVillager(v);return}
+ if(!validTree(v)||(!v.planting&&stockReached(b))){releaseVillager(v);return}
+ if(v.planting){
+  const id=v.treeId<0?plantedTreeSlot(~v.treeId):v.treeId;
+  stumps.delete(id);removedForest.add(id);saplings.set(id,6);drawRegrowth(id,6);
+  releaseVillager(v);return;
+ }
  if(!removeTreeInstance(v.treeId)){releaseVillager(v);return}
  const mult=p2.yieldMult(v,b);stumps.add(v.treeId);
  dropGoods(v,b,'wood',+(4*mult).toFixed(2));return true;
@@ -47,28 +52,54 @@ Object.assign(p2.jobs,{
  gather:{stockKey:'food',work:gatherWork},
  lumber:{stockKey:'wood',work:lumberWork},
 });
-// Reserve one actual trunk per active trip. Forest cells contain several trunks.
-const forestModes=['采伐','种植园','轮伐'];
-function forestRange(b,id){
- const p=treePositions[id],t=grid[p.cell];
- return !t.build&&!t.road&&Math.hypot(p.x-b.x,p.z-b.z)<4.8;
+const FORESTRY_RADIUS=4.8;
+function forestOptions(b){return {cut:b.forestCut!==false,plant:b.forestPlant===true}}
+// Empty-cell work uses a negative target ID until it creates an actual tree.
+function forestTarget(id){
+ if(id>=0)return treePositions[id];
+ const cell=~id,t=grid[cell];
+ return t&&{x:t.wx,z:t.wz,cell};
 }
-function forestTask(b,id){
+function forestLand(t){
+ return t&&!t.road&&!t.build&&(t.type==='grass'||t.type==='forest')&&
+  (t.x!==Math.floor(depotCenter.x+HALF)||t.z!==Math.floor(depotCenter.z+HALF));
+}
+function forestRange(b,id){
+ const p=forestTarget(id);
+ return p&&forestLand(grid[p.cell])&&Math.hypot(p.x-b.x,p.z-b.z)<FORESTRY_RADIUS;
+}
+function forestTask(b,id,{cut,plant}=forestOptions(b),occupied){
  if(!forestRange(b,id))return '';
- if(stumps.has(id))return b.forestMode?'plant':'';
- return b.forestMode!==1&&!removedForest.has(id)&&(!lesson||!lessonProtected(id))?'cut':'';
+ if(id<0)return plant&&!(occupied?occupied.has(~id):treePositions.some((p,i)=>p.cell===~id&&(!removedForest.has(i)||stumps.has(i)||saplings.has(i))))?'plant':'';
+ if(stumps.has(id))return plant?'plant':'';
+ return cut&&!removedForest.has(id)&&(!lesson||!lessonProtected(id))?'cut':'';
+}
+function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOptions(b).plant}={}){
+ const result={cut:[],plant:[]};
+ cut=cut&&!stockReached(b);
+ if(!cut&&!plant)return result;
+ const options={cut,plant},occupied=plant?new Set():null;
+ function add(id,p){
+  if(footprint?.has(grid[p.cell]))return;
+  const task=forestTask(b,id,options,occupied);
+  if(task)result[task].push({...p,id});
+ }
+ treePositions.forEach((p,id)=>{
+  if(occupied&&(!removedForest.has(id)||stumps.has(id)||saplings.has(id)))occupied.add(p.cell);
+  add(id,p);
+ });
+ if(plant)grid.forEach((t,cell)=>add(~cell,{x:t.wx,z:t.wz,cell}));
+ return result;
 }
 function lumberApproach(b,v){
  const busy=claims(villagers.filter(w=>w.job?.type==='lumber'),v,'treeId');
- const cuts=[],plants=[],own=[],spots=workSpots(v);
- treePositions.forEach((p,id)=>{
-  if(busy.has(id))return;
-  const task=forestTask(b,id);
-  if(!task)return;
+ const work=forestryCandidates(b),own=[],stump=[],other=[],spots=workSpots(v);
+ for(const task of ['plant','cut'])for(const p of work[task]){
+  if(busy.has(p.id))continue;
   const plant=task==='plant';
-  (v.job===b&&id===v.treeId&&plant===v.planting?own:plant?plants:cuts).push({...p,id,plant});
- });
- for(const pool of [own,plants,cuts]){
+  (v.job===b&&p.id===v.treeId&&plant===v.planting?own:plant&&p.id>=0?stump:other).push({...p,plant});
+ }
+ for(const pool of [own,stump,other]){
   if(!pool.length)continue;
   const route=reachableApproach(v,pool,null,ap=>{
    const from=ap.path.at(-2)||v;
@@ -136,11 +167,15 @@ function nextSiteTrip(v,b){
  else releaseVillager(v,2);
 }
 function validTree(v){
- const p=treePositions[v.treeId];
+ const p=v.job&&Number.isInteger(v.treeId)&&forestTarget(v.treeId);
  return p&&forestTask(v.job,v.treeId)===(v.planting?'plant':'cut')&&
   Math.hypot(v.x-p.x,v.z-p.z)<=.54;
 }
-function forestWork(b){return treePositions.some((p,i)=>forestTask(b,i))}
+function forestWork(b){
+ const options=forestOptions(b);
+ if(options.cut&&treePositions.some((p,i)=>forestTask(b,i,{cut:true,plant:false})))return true;
+ return options.plant&&forestryCandidates(b,{cut:false}).plant.length>0;
+}
 function productionQueue(v,skip=null,region=null){
  const jobs=[],counts=new Map(),roles=new Map();
  for(const w of villagers)if(w!==v&&onProduction(w)){
@@ -578,7 +613,7 @@ function stepVillagers(dt){
     if(q.progress>=1){q.worker=null;p2.afterCycle(v,null,20);removeBoulder(q.t)/* also splices q from excavations */;dropGoods(v,null,'stone',SURFACE_STONE);message('岩石已凿开，石料待运。');refreshHUD()}}
   }
   else if(v.state==='working'&&v.job){
-   if(stockReached(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){releaseVillager(v);continue}
+    if(productionStockStopped(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){releaseVillager(v);continue}
    v.wait+=v.job.type==='stonePit'?dt*6/stoneSeconds():dt;
    // R10-B：农田周期与 16-fields.js 的岗位估算共用 farmActionDuration(v)：
    // p2.workInterval(v)（幸福/宿舍等个人修正）/工具速度 η。
@@ -656,9 +691,11 @@ function stepVillagers(dt){
    if(target)v.mesh.rotation.y=Math.atan2((target.wx??target.x)-v.x,(target.wz??target.z)-v.z);
    const chop=Math.max(0,Math.sin(v.phase*2.1));v.armR.rotation.x=-.3-chop*1.35;v.armL.rotation.x=.35+chop*.25;v.tool.rotation.z=-chop*.45;}
   if(workTool(v)==='axe'){
-   const p=v.state==='clearingSite'?clearingTarget(v.job.obstacles[v.job.obstacleIndex]):treePositions[v.treeId];
-   const distance=Math.hypot(p.x-v.x,p.z-v.z);
-   v.mesh.rotation.y=Math.atan2(p.x-v.x,p.z-v.z)-Math.asin(Math.min(1,.235/distance));
+    const p=v.state==='clearingSite'?clearingTarget(v.job.obstacles[v.job.obstacleIndex]):forestTarget(v.treeId);
+    if(p){
+     const distance=Math.hypot(p.x-v.x,p.z-v.z);
+     v.mesh.rotation.y=Math.atan2(p.x-v.x,p.z-v.z)-Math.asin(Math.min(1,.235/distance));
+    }
    v.tool.position.set(.12,-.36,.02);
    v.tool.rotation.z=Math.PI;
    v.armR.rotation.x=-1.95+1.15*Math.max(0,Math.sin(v.phase*2.1));

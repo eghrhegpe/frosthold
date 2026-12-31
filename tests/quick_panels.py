@@ -186,7 +186,7 @@ with sync_playwright() as pw:
         p.click('#navPages [data-page="build"]')
         assert not p.locator('[data-quick="rotate"]').count()
         p.click('#toolMore')
-        p.locator('.productionRow').filter(has_text='伐木场').locator('[data-inspect]').click()
+        p.locator('.productionRow').filter(has_text='护林小屋').locator('[data-inspect]').click()
         assert not p.is_visible('#pagePanel')
         p.click('#sitePriority')
         assert '中' in p.inner_text('#sitePriority')

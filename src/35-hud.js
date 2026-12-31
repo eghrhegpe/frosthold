@@ -69,18 +69,10 @@ function buildingDetails(b){
   return [waiting>=GRAIN_PROCESS.waterOutputWait?'等待搬运':b.millGrain>0?'':'等待原粮',`待磨原粮 ${n(b.millGrain)} / ${GRAIN_PROCESS.waterInputBuffer} · 口粮待取 ${waiting} 批\n全村仓储原粮 ${n(totalGrain())}`];
  }
  case 'lumber':{
-  const mode=b.forestMode||0;
-  let cut=0,stump=0,young=0,next=Infinity;
-  treePositions.forEach((p,i)=>{
-   if(!forestRange(b,i))return;
-   if(stumps.has(i))stump++;
-   else if(saplings.has(i)){young++;next=Math.min(next,saplings.get(i))}
-   else if(!removedForest.has(i)&&(!lesson||!lessonProtected(i)))cut++;
-  });
-  const ready=mode!==1&&cut||mode!==0&&stump;
-  const hint=ready?['只砍成树','只补种树桩','优先补种，再采伐'][mode]:
-   mode===1?'没有树桩可补种':stump?'切换轮伐可补种树桩':'范围内没有可砍的成树';
-  return [ready?'':mode===1?'无树桩':'无树可砍',`可砍 ${cut} · 树桩 ${stump} · 幼树 ${young}`+'\n'+hint+'。'+(next<Infinity?'最快 '+next+' 季后成材。':'幼树六季成材。')];
+  const {cut,plant}=forestOptions(b),candidates=forestryCandidates(b,{cut:true,plant:true});
+  const ready=cut&&candidates.cut.length||plant&&candidates.plant.length;
+  const state=ready?'':!cut&&!plant?'林业作业已关闭':cut&&plant?'无可作业地块':cut?'无可采伐成树':'无可种植地块';
+  return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}`];
  }
  case 'hunter':case 'gather':{
   if(!lesson&&b.type==='hunter')return [gatherForestOk(b)?'':'缺少森林','需要 4.5 格内有成树。狩猎获得蛋白和皮革。'];

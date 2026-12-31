@@ -66,7 +66,7 @@ function makeStub() {
 
 const HOOK = `
 globalThis.__sim = {
-  forestRange,forestTask,productionQueue,hasRoom,pickupRoute,needsCarrier,setForestMode,clearingApproach,
+   forestRange,forestTask,forestTrees,forestryCandidates,forestOptions,productionQueue,hasRoom,pickupRoute,needsCarrier,setForestOption,clearingApproach,
   get legacyQuotas(){return typeof builderTarget!=='undefined'},
   addBuilder(){builderTarget++},
   countRoutes(){
@@ -1424,21 +1424,74 @@ const sim0 = boot(); simCount++;
   check('Starter timber covers a hut but not a hut plus house',sim.resources.wood===28&&sim.resources.firewood===12&&
     sim.buildingDefs.gather.cost.wood+sim.buildingDefs.house.cost.wood>sim.resources.wood);
   sim.fast(180);
-  const before=sim.stumps.size;
-  yard.forestMode=1;
-  sim.fast(120);
-  check('Planting converts logged stumps into immature trees without cutting',before>0&&sim.saplings.size>0&&
-    sim.stumps.size+sim.saplings.size===before);
+   const before=[...sim.stumps];
+   const removedBefore=new Set(sim.removedForest),original=sim.treePositions.length;
+   yard.forestCut=false;yard.forestPlant=true;
+   sim.fast(120);
+   check('Planting converts logged stumps into immature trees without cutting',before.some(i=>sim.saplings.has(i))&&
+     [...sim.removedForest].every(i=>i>=original||removedBefore.has(i)));
   sim.save();
   const next=boot(11,true); simCount++;
   next.savedRaw=sim.savedRaw;next.load();
   const [id,left]=sim.saplings.entries().next().value||[];
-  check('Nursery mode, stumps and growth survive reload',next.buildings.find(b=>b.type==='lumber').forestMode===1&&
+   const restored=next.forestOptions(next.buildings.find(b=>b.type==='lumber'));
+   check('Independent forestry switches, stumps and growth survive reload',restored.plant&&!restored.cut&&
     next.stumps.size===sim.stumps.size&&next.saplings.get(id)===left&&next.removedForest.has(id));
   for(let i=1;i<left;i++)next.growForest();
   const immature=next.removedForest.has(id);
   next.growForest();
-  check('Only mature trees return to the harvest pool',immature&&!next.removedForest.has(id)&&!next.saplings.has(id));
+   check('Only mature trees return to the harvest pool',immature&&!next.removedForest.has(id)&&!next.saplings.has(id));
+}
+
+{
+  const sim=boot(21);simCount++;
+  for(const b of sim.buildings)b.active=false;
+  const xy=sim.grid.map(t=>[t.x-sim.HALF+1,t.z-sim.HALF+1]).find(([x,z])=>{
+   const cells=sim.footprintCells('lumber',x,z,0);
+   return sim.canPlace('lumber',x,z,0)&&cells.every(c=>c.type==='grass'&&!c.road&&
+    !sim.grid.some(t=>t.type==='forest'&&Math.hypot(t.wx-c.wx,t.wz-c.wz)<2.8));
+  });
+  if(xy)for(const tree of sim.forestryCandidates({x:xy[0],z:xy[1]},{cut:true}).cut)sim.removeTreeInstance(tree.id);
+  check('Forester lodge can be built with no mature forest in range',!!xy&&
+    sim.forestryCandidates({x:xy[0],z:xy[1]},{cut:true}).cut.length===0);
+  if(xy){
+   const [x,z]=xy;
+   const before=sim.treePositions.length;
+   sim.placeBuilding('lumber',x,z,0,true);
+   const yard=sim.buildings.at(-1);
+   yard.forestCut=false;
+   yard.stopAt=0;
+   const spots=sim.forestryCandidates(yard).plant;
+   check('Only legal unoccupied soil is offered for planting',spots.length>0&&spots.every(({cell})=>{
+    const t=sim.grid[cell];return !t.build&&!t.road&&['grass','forest'].includes(t.type);
+   }));
+   sim.fast(85);
+   const planted=[...sim.saplings.keys()].find(i=>i>=before);
+   check('Workers can plant a new seedling on empty soil',planted!==undefined&&sim.removedForest.has(planted));
+   sim.save();
+   const next=boot(21);next.savedRaw=sim.savedRaw;next.load();
+   const restored=next.buildings.at(-1);
+   check('New tree IDs and growth progress persist in a fresh scene',planted!==undefined&&
+    next.treePositions[planted]?.cell===sim.treePositions[planted].cell&&next.saplings.get(planted)===sim.saplings.get(planted));
+   for(let i=0;i<6;i++)next.growForest();
+   restored.forestCut=true;
+   restored.stopAt=null;
+   const both=next.forestryCandidates(restored);
+   check('Both switches expose cut and plant jobs; new mature trees support foraging',both.cut.length>0&&both.plant.length>0&&
+    next.forestTrees(restored).includes(planted));
+   restored.forestCut=false;restored.forestPlant=false;
+   const off=next.forestryCandidates(restored);
+   check('Both switches off stops forestry jobs',off.cut.length===0&&off.plant.length===0);
+   const legacy=JSON.parse(sim.savedRaw);
+   const savedYard=legacy.buildings.at(-1);
+   delete savedYard.forestCut;delete savedYard.forestPlant;
+   savedYard.forestMode=2;
+   next.savedRaw=JSON.stringify(legacy);next.load();
+   const migrated=next.forestOptions(next.buildings.at(-1));
+   next.save();
+   check('Legacy rotation becomes two enabled switches and is no longer saved as a mode',
+    migrated.cut&&migrated.plant&&!('forestMode' in JSON.parse(next.savedRaw).buildings.at(-1)));
+  }
 }
 
 // ---- T6 golden scripted run (3 game years) ---------------------------------------------------------------

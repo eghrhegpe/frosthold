@@ -271,9 +271,12 @@ function stockReached(b){
  if(b.type==='woodcutter'&&b.stopAt==null)return fuelStockIncludingTransit()>=fuelCoverTarget();
  return b.stopAt!=null&&resources[key]>=b.stopAt;
 }
+function productionStockStopped(b){
+ return stockReached(b)&&!(b.type==='lumber'&&forestOptions(b).plant);
+}
 p2.fuelCover={target:fuelCoverTarget,stock:fuelStockIncludingTransit};
 function jobLimit(b){
- if(stockReached(b))return 0;
+ if(productionStockStopped(b))return 0;
  if(b.active===false)return 0;
  if(b.type==='mill'&&!(b.millGrain>0))return 0;
  const hallTarget=b.type==='hall'?handmillTarget(b):0;

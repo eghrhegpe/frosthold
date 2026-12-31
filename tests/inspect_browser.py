@@ -59,8 +59,11 @@ if __name__ == '__main__':
             page.click('#inspectToggle')
             assert page.inner_text('#inspectState') == '已暂停'
             page.click('#inspectToggle')
-            page.click('#forest2')
-            assert page.get_attribute('#forest2', 'aria-pressed') == 'true'
+            page.click('#forestPlant')
+            assert page.get_attribute('#forestPlant', 'aria-pressed') == 'true'
+            page.click('#forestCut')
+            assert page.get_attribute('#forestCut', 'aria-pressed') == 'false'
+            assert page.get_attribute('#forestPlant', 'aria-pressed') == 'true'
             for width, height in [(1360,800),(360,740),(320,568)]:
                 page.set_viewport_size(dict(width=width,height=height))
                 print(width, page.evaluate('inspectAll()'))

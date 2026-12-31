@@ -1,8 +1,8 @@
 {
  "t": 1080,
  "season": 3,
- "food": 10.62,
- "wood": 116,
+ "food": 10.13,
+ "wood": 56,
  "stone": 23,
  "pop": 4,
  "buildings": [
@@ -25,15 +25,15 @@
  ],
  "deliveries": {
   "food": 134,
-  "wood": 206,
+  "wood": 146,
   "stone": 5
  },
- "removedForest": 59,
+ "removedForest": 57,
  "clearedRock": 4,
  "roads": 33,
  "villagerStates": [
-  "idle",
-  "working",
+  "return",
+  "toWork",
   "working",
   "working"
  ]

@@ -33,8 +33,10 @@ const trunkGeo=new THREE.CylinderGeometry(.09,.13,.48,5);const treePositions=[];
 // Separate foliage from the crop and building materials. A single batch still draws the forest.
 const canopyMat=mats.leaf.clone();
 canopyMat.color.setHex(0xffffff);
-const treeInst=new THREE.InstancedMesh(treeGeo,canopyMat,treePositions.length);
-const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treePositions.length);treePositions.forEach((p,i)=>{dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=rnd()*6.28;dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix)});treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*SIZE+t.x)),felled=0;for(let i=0;i<treePositions.length;i++){if(ids.has(treePositions[i].cell)&&!removedForest.has(i)){dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);trunkInst.setMatrixAt(i,dummy.matrix);removedForest.add(i);felled++;}}treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;return felled;}
+const originalTreeCount=treePositions.length;
+const treeCapacity=originalTreeCount+grid.length;
+const treeInst=new THREE.InstancedMesh(treeGeo,canopyMat,treeCapacity);
+const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCapacity);treeInst.count=trunkInst.count=originalTreeCount;treePositions.forEach((p,i)=>{dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=rnd()*6.28;dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix)});treeInst.frustumCulled=trunkInst.frustumCulled=false;treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*SIZE+t.x)),felled=0;for(let i=0;i<treePositions.length;i++)if(ids.has(treePositions[i].cell)&&removeTreeInstance(i))felled++;return felled;}
 // Scatter a few stones and tufts as cheap instances.
 // Small, scattered surface stones: they read as ordinary ground clutter, not giant mineable boulders.
 // Rock tiles remain a finite, non-regenerating obstacle/resource record in the simulation.
@@ -77,8 +79,32 @@ function syncCountryside(season){
  landscapeSeason=season;
 }
 syncCountryside(0);
-// Only logged trunks are eligible for replanting. Clearing land never creates a nursery.
-const stumps=new Set(),saplings=new Map();
+ // Append at most one new planting slot per tile. Original tree IDs never move;
+ // append order is saved so saplings, stumps, and per-tree foraging remain compatible.
+ const plantedTreeIds=new Map();
+ let forestPositionsVersion=0;
+ function plantedTreeSlot(cell){
+  if(plantedTreeIds.has(cell))return plantedTreeIds.get(cell);
+  const t=grid[cell];
+  if(!t)return null;
+  const id=treePositions.length;
+  treePositions.push({x:t.wx,z:t.wz,s:.96,cell});
+  plantedTreeIds.set(cell,id);
+  treeInst.count=trunkInst.count=treePositions.length;
+  forestPositionsVersion++;
+  landscapeSeason=-1;
+  return id;
+ }
+ function restorePlantedTreeSlots(cells){
+  plantedTreeIds.clear();treePositions.length=originalTreeCount;
+  treeInst.count=trunkInst.count=originalTreeCount;
+  forestPositionsVersion++;landscapeSeason=-1;
+  for(const cell of cells||[])if(Number.isInteger(cell)&&grid[cell]){
+   const id=plantedTreeSlot(cell);
+   drawRegrowth(id,0);
+  }
+ }
+ const stumps=new Set(),saplings=new Map();
 function drawRegrowth(id,left){
  const p=treePositions[id],s=1-left*.13,h=heightAt(p.x,p.z);
  dummy.rotation.set(0,0,0);

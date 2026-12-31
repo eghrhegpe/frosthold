@@ -138,10 +138,15 @@ function lessonGoals({pop=villagers.length,stable=lesson.stable}={}){
 // while walking, release on cancellation and debit only the trees still alive.
 const nearTrees=new WeakMap();
 function forestTrees(b){
- if(!nearTrees.has(b))nearTrees.set(b,treePositions.map((p,i)=>({i,d:Math.hypot(p.x-b.x,p.z-b.z)}))
-  .filter(p=>p.d<=4.5).sort((a,b)=>a.d-b.d).map(p=>p.i));
- return nearTrees.get(b).filter(i=>!removedForest.has(i)&&!grid[treePositions[i].cell].build);
+ let cached=nearTrees.get(b);
+ if(cached?.version!==forestPositionsVersion){
+  const ids=treePositions.map((p,i)=>({i,d:Math.hypot(p.x-b.x,p.z-b.z)}))
+   .filter(p=>p.d<=4.5).sort((a,b)=>a.d-b.d).map(p=>p.i);
+  nearTrees.set(b,cached={version:forestPositionsVersion,ids});
+ }
+ return cached.ids.filter(i=>!removedForest.has(i)&&!grid[treePositions[i].cell].build);
 }
+function forestHabitatCount(x,z){return new Set(forestTrees({x,z}).map(i=>treePositions[i].cell)).size}
 function lessonProtected(id){
  return lesson.protect&&buildings.some(b=>['gather','hunter'].includes(b.type)&&b.active!==false&&forestTrees(b).slice(0,6).includes(id));
 }

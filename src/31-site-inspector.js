@@ -19,10 +19,8 @@ function siteFacts(b){
  const key=siteStockKey(t),stock=n(resources[key]||0);
  if(!key)return ['⚙️','—',buildingDefs[t].label,buildingInfo(b).detail];
  let info='';
- if(['lumber','hunter','gather'].includes(t)){
-  const trees=treePositions.filter((p,i)=>!removedForest.has(i)&&(t==='lumber'?Math.hypot(p.x-b.x,p.z-b.z)<4.8:Math.hypot(p.x-b.x,p.z-b.z)<=4.5)).length;
-  info='范围内活树 '+trees+(t==='hunter'?' · 皮革库存 '+n(resources.leather):'');
- }
+ if(t==='lumber')info=forestCandidateText(forestryCandidates(b,{cut:true,plant:true}));
+ if(t==='hunter'||t==='gather')info='范围内成树 '+forestTrees(b).length+(t==='hunter'?' · 皮革库存 '+n(resources.leather):'');
  if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · 铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();
  if(t==='woodcutter')info='每批 2 木材 · 木材库存 '+n(resources.wood);

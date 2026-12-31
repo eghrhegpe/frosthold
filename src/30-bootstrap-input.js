@@ -107,22 +107,26 @@ function manageProduction(b,action){
 }
 $('inspectToggle').onclick=()=>manageProduction(selected,'toggle');
 $('inspectPriority').onclick=()=>manageProduction(selected,'priority');
+const forestControls={cut:'forestCut',plant:'forestPlant'};
 function refreshForestInspect(b){
- const mode=b.forestMode||0;
- for(let i=0;i<forestModes.length;i++){
-  const button=$('forest'+i);
-  button.className=i===mode?'active':'';
-  button.setAttribute('aria-pressed',String(i===mode));
+ const options=forestOptions(b),candidates=forestryCandidates(b,options);
+ for(const [key,id] of Object.entries(forestControls)){
+  const button=$(id);
+  button.classList.toggle('active',options[key]);
+  button.setAttribute('aria-pressed',String(options[key]));
  }
+ $('forestHelp').textContent=options.cut||options.plant?forestCandidateText(candidates):'采伐和种植均已关闭';
 }
-function setForestMode(b,index){
- if(b?.type!=='lumber')return;
- b.forestMode=index;
+function setForestOption(b,key,enabled){
+ if(b?.type!=='lumber'||b.removed||(key!=='cut'&&key!=='plant'))return;
+ b[forestControls[key]]=!!enabled;
  if(selected===b)refreshInspect(b);
  save();
  if($('pagePanel').classList.contains('open'))renderPage();
 }
-for(let i=0;i<3;i++)$('forest'+i).onclick=()=>setForestMode(selected,i);
+for(const [key,id] of Object.entries(forestControls))$(id).onclick=()=>{
+ if(selected?.type==='lumber')setForestOption(selected,key,!forestOptions(selected)[key]);
+};
 $('closeInspect').onclick=closeInspect;
 for(const [mobile,original] of [['mobileInspectRotate','rotateInspect'],['mobileInspectRemove','openRemoval']]){
  $(mobile).onclick=()=>{

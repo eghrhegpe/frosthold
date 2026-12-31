@@ -10,38 +10,55 @@ const rangeOverlay=new THREE.Group();
 const rangeStyle={transparent:true,depthTest:false,depthWrite:false};
 const boundary=new THREE.LineLoop(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({...rangeStyle,color:0xffdb88}));
 const markers=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({...rangeStyle,color:0xffef99,size:6,sizeAttenuation:false}));
-rangeOverlay.add(boundary,markers);
+const plantMarkers=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({...rangeStyle,color:0x72efa6,size:4,sizeAttenuation:false}));
+rangeOverlay.add(boundary,markers,plantMarkers);
 rangeOverlay.visible=false;
 rangeOverlay.renderOrder=20;
 scene.add(rangeOverlay);
+function forestCandidateText({cut,plant}){
+ return `可采伐 ${cut.length} 棵 · 可种植 ${plant.length} 处`;
+}
+function drawRangeMarkers(cloud,points){
+ const geometry=cloud.geometry;
+ let attr=geometry.attributes.position;
+ if(!attr||attr.count<points.length){
+  if(attr)geometry.dispose();
+  attr=new THREE.BufferAttribute(new Float32Array(3*Math.max(grid.length+treePositions.length,points.length)),3);
+  geometry.setAttribute('position',attr);
+ }
+ points.forEach(({x,z},i)=>attr.setXYZ(i,x,heightAt(x,z)+.2,z));
+ attr.needsUpdate=true;
+ geometry.setDrawRange(0,points.length);
+ cloud.frustumCulled=false;
+}
 function showWorkRange(x,z){
  const mine=mode==='mine',lumber=mode==='lumber';
- const radius=mine?P2_MINE_ROCK_RADIUS:lumber?4.8:['gather','hunter'].includes(mode)?4.5:0;
+ const radius=mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:['gather','hunter'].includes(mode)?4.5:0;
  if(!radius)return '';
  const footprint=new Set(footprintCells(mode,x,z,rotation).filter(Boolean));
- const points=[];
- function add(px,pz,t){
-  if(!t||t.build||footprint.has(t))return;
-  const d=Math.hypot(px-x,pz-z);
-  if(lumber?d<radius:d<=radius)points.push(new THREE.Vector3(px,heightAt(px,pz)+.2,pz));
+ const b={type:mode,x,z,rot:rotation};
+ let points,plants=[],label;
+ if(lumber){
+  const candidates=forestryCandidates(b,{footprint,cut:true,plant:true});
+  points=candidates.cut;
+  plants=candidates.plant;
+  label=`金色可采伐 ${points.length} 棵 · 绿色可种植 ${plants.length} 处`;
+ }else if(mine){
+  points=grid.filter(t=>ironSite(t)&&!t.build&&!footprint.has(t)&&Math.hypot(t.wx-x,t.wz-z)<=radius).map(t=>({x:t.wx,z:t.wz}));
+  label=`🪨 ${points.length}`;
+ }else{
+  points=forestTrees(b).map(i=>treePositions[i]).filter(p=>!footprint.has(grid[p.cell]));
+  label=`🌲 ${points.length}`;
  }
- if(mine)grid.forEach(t=>{if(ironSite(t))add(t.wx,t.wz,t)});
- else treePositions.forEach((p,i)=>{
-  if(!removedForest.has(i)&&!(lumber&&lesson&&lessonProtected(i)))add(p.x,p.z,grid[p.cell]);
- });
  boundary.geometry.setFromPoints(Array.from({length:96},(_,i)=>{
   const a=i*Math.PI/48,px=x+radius*Math.cos(a),pz=z+radius*Math.sin(a);
   return new THREE.Vector3(px,heightAt(px,pz)+.08,pz);
  }));
  boundary.geometry.computeBoundingSphere();
- const geometry=markers.geometry;
- if(!geometry.attributes.position)geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*Math.max(grid.length,treePositions.length)),3));
- points.forEach((p,i)=>geometry.attributes.position.setXYZ(i,p.x,p.y,p.z));
- geometry.attributes.position.needsUpdate=true;
- geometry.setDrawRange(0,points.length);
- markers.frustumCulled=false;
+ drawRangeMarkers(markers,points);
+ drawRangeMarkers(plantMarkers,plants);
  rangeOverlay.visible=true;
- return `${mine?'🪨':'🌲'} ${points.length} · 半径 ${radius} 格`;
+ return `${label} · 半径 ${radius} 格`;
 }
 
 // Integer placement anchors follow footprintCells: an odd side centres half a cell before its anchor.
@@ -100,7 +117,7 @@ function pave(path){
  const {fresh,wood,why}=roadQuote(path);
  if(why){message(why);return false}
  if(!woodPolicy.spend(wood))return false;
- clearRegrowth(new Set(fresh.map(t=>t.z*SIZE+t.x)));for(const t of fresh){t.road=true;addRoadMesh(t)}
+ clearRegrowth(new Set(fresh.map(t=>t.z*SIZE+t.x)));clearForestCells(fresh);for(const t of fresh){t.road=true;addRoadMesh(t)}
  shadowDirty=true;
  refreshHUD();message('已铺 '+fresh.length+' 格道路，消耗 '+wood+' 木材。');
  return true;
