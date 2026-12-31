@@ -44,10 +44,17 @@ function makeAgent(api, policy) {
     log.push({ t: round(o.time), action, ok: r.ok, error: r.error || '', reason, pop: o.population.count, food: o.resources.food, wood: o.resources.wood });
     return r.ok;
   };
+  let legalCacheTime = null, legalCache = null;
+  function legalActionsCached() {
+    const t = api.observe().time;
+    if (!legalCache || legalCacheTime !== t) {
+      legalCacheTime = t;
+      legalCache = api.legalActions({ sites: false }).actions;
+    }
+    return legalCache;
+  }
   function legalBuild(type) {
-    const o = api.observe();
-    const la = api.legalActions({ sites: false }).actions;
-    return la.find(a => a.type === 'build' && a.building === type) || null;
+    return legalActionsCached().find(a => a.type === 'build' && a.building === type) || null;
   }
   function tryBuild(type, reasonPrefix) {
     const b = legalBuild(type);

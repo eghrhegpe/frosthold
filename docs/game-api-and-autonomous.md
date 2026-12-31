@@ -1,6 +1,6 @@
 # 统一 Game API 与 5→11 人自主经营实验
 
-2026-12-31 · 基线 `7a2f540`（已并入本轮改动） · 不改生产经济规则 · 真实模拟模块无头运行
+2026-12-31 · 基线 `7a2f540`（已并入本轮改动；Phase A 收口基于 `77e66da`） · 不改生产经济规则 · 真实模拟模块无头运行
 
 ## 问题
 
@@ -15,12 +15,20 @@
 | 能力 | 调用 | 说明 |
 |---|---|---|
 | 观察 | `GameAPI.observe()` | 三层信息：①现状（人口、资源、建筑、仓容、劳动力、事件）；②需求/能力（年口粮需求、食物覆盖秒数、最近生产窗口折算的年入库）；③未来风险（口粮展望 `needs.foodOutlook`、木柴覆盖与缺口、工具磨损与覆盖、仓容利用率、成长阻断、建造阶段） |
-| 合法行动 | `GameAPI.legalActions({sites, siteLimit})` | 全部可建造建筑（含成本、阶段锁定原因、缺料、合法选址数量与 1–12 个合法点、床位/岗位/新增年口粮需求）；已有建筑的启停、优先级、拆除、岗位、库存停产线、农田作物/休耕/自动、护林选项；全局职业上限与工作开关 `posts/haul/crops/move` |
-| 执行 | `GameAPI.execute(action)` 或 `GameAPI.advance(seconds)` | `build` 走 `placeBuilding`（先校验阶段锁定、选址合法、材料充足）；`demolish` 走 `demolishSelected` 并保留议事厅/在住民居/有库存粮仓守卫；`setActive/setPriority/setStaff/setRoleCap/setStopAt/setFieldCrop/setFallow/setFieldAuto/setForestOption/setForestSpecies/setWorkOption` 走对应真实玩家入口；`advance` 固定 0.05 秒步进 `stepWorld` |
-| 解释 | `GameAPI.explain()` / `explain({building:'granary'})` / `explain({buildingId:12})` | 无参数返回当前问题清单（口粮/木柴/工具/仓容/生产/建筑阻塞/成长）；按建筑类型返回解锁、成本、缺料、合法选址、效果；按建筑 ID 返回当前阻塞。`annualFoodDemandDelta` 明确标注为静态新增需求，**不是**扩建后的净余量预测 |
-| 选址 | `GameAPI.sites(type, limit)` / `siteCount(type)` | 按距中央堆场距离排序；农田优先邻接已有耕地，方便连片 |
+| 合法行动 | `GameAPI.legalActions({sites, siteLimit})` | 统一目录包含全部可执行动作类型：`build`、`advance`、`demolish`、`setActive`、`setPriority`、`setStaff`、`setRoleCap`、`setStopAt`、`setFieldCrop`、`setFallow`、`setFieldAuto`、`setForestOption`、`setForestSpecies`、`setWorkOption`。每条描述均含 `allowed` 与 `reasons`（原因代码）；建筑动作额外拆出 `unlocked`、`funded`、`hasLegalSite`、`disabled`、`siteCount`、`siteCountExact`、`siteCountCapped` 与 `sitesTruncated` |
+| 执行 | `GameAPI.execute(action)` / `GameAPI.advance(seconds)` / `GameAPI.executeBatch(actions)` | 所有动作先做参数与对象校验，再调用真实玩家入口（`placeBuilding`、`demolishSelected`、`adjustStaff`、`changeRoleCap` 等）。拒绝动作不修改世界状态、不写存档。`advance` 只接受 0.05 秒整数倍，单次上限 3600 秒 |
+| 解释 | `GameAPI.explain()` / `explain({building:'granary'})` / `explain({buildingId:12})` | 无参数返回当前问题清单（口粮/木柴/工具/仓容/生产/建筑阻塞/成长）；按建筑类型返回解锁、资金、合法选址、禁用、原因代码、效果；按建筑 ID 返回当前阻塞。`annualFoodDemandDelta` 明确标注为静态新增需求，**不是**扩建后的净余量预测 |
+| 选址 | `GameAPI.sites(type, limit)` / `siteCount(type)` | `sites()` 按距中央堆场距离排序（农田优先邻接已有耕地）并受 `limit` 截断；`siteCount()` 是整张地图的精确计数，不再用 200 截断，`siteCountExact:true`、`siteCountCapped:false` |
 
 动作失败统一返回 `{ok:false, error, code}`，不会悄悄改状态。
+
+### Phase A 契约细节（API v2）
+
+1. **`legalActions` 的 allowed 语义**：建筑的 `allowed` 同时要求 `unlocked`、`funded`（建造成本足）、`hasLegalSite`（整图至少有一个合法坐标）且未 `disabled`；`reasons` 使用稳定代码 `locked` / `shortage` / `no_legal_site` / `disabled`。例如地图填满水磨全部合法选址后，即使解锁且木材充足，也会返回 `hasLegalSite:false`、`allowed:false`、`reasons:["no_legal_site"]`，`execute` 返回同码错误。
+2. **统一动作目录**：`setForestSpecies` 等此前只能执行、不能发现的动作已纳入 `legalActions`；`advance` 也作为可发现动作给出步长与上限元数据。所有动作描述都有 `allowed`/`reasons`，可执行动作的 `reasons` 为空。
+3. **参数契约与拒绝原子性**：缺失参数、错误类型、越界数值、不存在/状态不允许的建筑、冲突参数（如 `setStaff` 同时给 `limit` 和 `delta`）、未知角色/作物/树种、无合法选址都会被拒绝；拒绝路径在调用任何写操作前返回，比较完整原生存档、live 资源/建筑/村民/地面批次后必须完全一致。
+4. **批量语义**：`executeBatch` 明确为顺序部分成功（`mode:'partial_sequential'`, `rolledBack:false`）：逐条执行，遇到失败立即停止并返回 `completed`、`failedAt`、`results`、`code`；之前成功的步骤保留，不回滚。
+5. **步进精度**：`advance(seconds)` 必须为 0.05 的整数倍（0.06 直接拒绝 `badArguments`），单次最多 3600 秒（超出返回 `outOfRange`）；不再静默用 `Math.round` 把 0.06 吞成 0.05。
 
 ### 与浏览器入口的关系
 
@@ -28,7 +36,7 @@
 
 ## CLI（`experiments/play-cli.mjs` v2）
 
-底层加载器 `experiments/game-api.mjs` 用 `?new=1&seed=N` 启动真实世界，保证不同种子确实是不同地图。CLI 每条命令读写状态文件，状态文件保存 `{seed, worldSeed, actions, history, snapshot}`，通过动作账本从种子确定性重放；已验证 `advance 720` 与 `360+360` 的 `observe()` 完全一致。
+底层加载器 `experiments/game-api.mjs` 用 `?new=1&seed=N` 启动真实世界，保证不同种子确实是不同地图。CLI 每条命令读写状态文件，状态文件只保存 `{format, seed, worldSeed, actions, history}`，通过动作账本从种子确定性重放；**不再保存不参与恢复的原生 `snapshot` 字段**（旧状态文件若带该字段，读取后在下一次写入或 `fork` 时清掉）。已验证连续 `advance 120` 与 `60+60` 的完整存档/后续观察一致。
 
 ```bash
 node build.mjs
@@ -49,7 +57,7 @@ node experiments/play-cli.mjs --file /tmp/play.json fork /tmp/play-b.json
 
 支持的命令：`init / status / observe / legal / explain [build <type>|building <id>] / build / demolish / pause / resume / toggle / priority / staff / rolecap / stopat / crop / fallow / forest / work / step / advance / spots / fork / history / reset`。错误命令返回非零退出码且不写入动作账本。
 
-已知边界：`fork` 只是复制动作账本，不是瞬态运行分支；以后做 Beam Search/MCTS 需要更快的可验证分支快照，否则每个分支都要从头重放。`legalActions` 每次只给每类建筑最多 12 个示例选址，不是全部地图坐标。尚未包装所有建筑相关操作（例如部分实验功能/学校默认关闭）。
+已知边界：`fork` 只是复制动作账本，不是瞬态运行分支；以后做 Beam Search/MCTS 需要更快的可验证分支快照，否则每个分支都要从头重放。`legalActions` 的 `siteCount` 是整图精确计数，`sites` 每次只给每类建筑最多 12 个示例坐标。尚未包装所有建筑相关操作（例如部分实验功能/学校默认关闭）。
 
 ## 5→11 人自主经营实验（`experiments/autonomous-5-11.mjs`）
 
@@ -109,19 +117,21 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 | 项目 | 结果 |
 |---|---|
 | `node build.mjs` | 通过，产物含 `src/61-game-api.js` |
-| `node tests/game-api.mjs` | **7/7 passed**（观察三层、阶段锁定/选址、执行同规则、确定性步进、管理动作、解释区分静态需求、CLI 重放一致） |
+| `node tests/game-api.mjs` | **14/14 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致） |
 | `node tests/core.mjs` | **477/477 passed**（含主线新增多世界/存档可靠性用例） |
 | `node tests/economy-conservation.mjs` | **12/12 passed** |
 | `node tests/persistence-robustness.mjs` | **14/14 passed** |
-| `python3 tests/audit.py frosthold-threejs.html s1` | **6/6 passed** |
+| `python3 tests/audit.py frosthold-threejs.html s1 s37` | **13/13 passed**（S1 6/6 + S37 浏览器/CLI 状态投影等价 7/7） |
 | `node tests/budget.mjs` | **3/3 hard gates passed**，2 条体积提醒 |
 | `python3 tests/check_align.py frosthold-threejs.html` | **31 ok, 0 bad** |
 | `node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json` | 15 组全部完成，无异常退出 |
 
 ## 未解决风险
 
-- 浏览器 UI 尚未全部改走 `GameAPI.execute`，目前只是共用底层核心函数；若后续有人绕过底层函数另写按钮逻辑，仍可能分叉。
+- 浏览器 UI 仍直接调用 `placeBuilding` 等底层命令，尚未全部改走 `GameAPI.execute`；S37 已验证浏览器底层路径与 GameAPI/CLI 在合法动作上状态投影一致，但浏览器按钮路径没有统一的参数校验层（Phase B 收口）。
+- 旧 CLI 状态文件若带 `snapshot`，只读命令（如 `status`）不会自动改写文件；执行下一次写操作或 `fork` 时才会移除。
 - 动作账本重放不是快速的瞬态分支快照；做 Beam/MCTS 前需要解决分支复制成本。
+- `legalActions` 的 `siteCount` 为整图精确计数后，单次调用约 0.13–0.18 秒；三种子 15 组自主实验总模拟时间由 262 秒升至 353 秒（结果除耗时外与旧基线一致），后续做 50 人/搜索前应缓存或优化选址计数。
 - 规则策略的“仓容≥85% 扩仓”在种子 11/23 没成功扩仓，原因是当时木材不够；这符合真实资源约束，但也说明规则没有提前为粮仓留木材（观察到最终仓容 96% 才停在 20 木门槛附近，是下一轮可改进的策略点，不是经济规则问题）。
 - 时间/随机事件验收只覆盖 5 年；50 人、10 年、多季节/多霜冻序列尚未跑。
 - 旧实验 loader 的世界种子问题已记录但未回修；引用旧 `docs/village-depth.md` 结果时需要注意“种子 11/23”并非两个不同世界。
