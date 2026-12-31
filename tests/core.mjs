@@ -3652,6 +3652,65 @@ simCount+=8;
     check('T20h 存档里显式关闭的开关读档仍尊重（都关）', o.cut === false && o.plant === false, o);
   }
 }
+// ---- T47 Phase 5.5-1 伐木场默认补种策略化：新建筑走场景政策，旧档缺字段按场景默认，显式玩家选择优先 ----
+{
+  const freeBoot = boot(12345), chalBoot = boot(12345, true); simCount += 2;
+  const fp = freeBoot.SCENARIO.policies.forestry, cp = chalBoot.SCENARIO.policies.forestry;
+  const newLumberOptions = (sim) => {
+    const before = new Set(sim.buildings);
+    for (const t of sim.grid) {
+      if (t.type === 'water' || t.build || t.road) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (sim.canPlace('lumber', x, z, 0)) { sim.placeBuilding('lumber', x, z, 0, true, true); break; }
+    }
+    const b = sim.buildings.find(b => b.type === 'lumber' && !before.has(b));
+    return b ? sim.forestOptions(b) : null;
+  };
+  const fNew = newLumberOptions(freeBoot), cNew = newLumberOptions(chalBoot);
+  check('T47a 政策：free.forestry.defaultPlant=true/spatial，five-year=false/legacy；新伐木场默认补种跟随政策',
+    fp.defaultPlant === true && fp.cutPlan === 'spatial' && cp.defaultPlant === false && cp.cutPlan === 'legacy'
+    && fNew?.cut === true && fNew?.plant === true && cNew?.cut === true && cNew?.plant === false,
+    { fp, cp, fNew, cNew });
+  // 旧档完全没有 forestCut/forestPlant/forestMode：缺省值必须来自场景政策，而不是无条件 true。
+  chalBoot.save();
+  const rawChal = JSON.parse(chalBoot.savedRaw), ci = rawChal.buildings.findIndex(b => b.type === 'lumber');
+  delete rawChal.buildings[ci].forestCut; delete rawChal.buildings[ci].forestPlant; delete rawChal.buildings[ci].forestMode;
+  chalBoot.savedRaw = JSON.stringify(rawChal); chalBoot.load();
+  const cLegacy = chalBoot.forestOptions(chalBoot.buildings.find(b => b.type === 'lumber'));
+  freeBoot.save();
+  const rawFree = JSON.parse(freeBoot.savedRaw), fi = rawFree.buildings.findIndex(b => b.type === 'lumber');
+  delete rawFree.buildings[fi].forestCut; delete rawFree.buildings[fi].forestPlant; delete rawFree.buildings[fi].forestMode;
+  freeBoot.savedRaw = JSON.stringify(rawFree); freeBoot.load();
+  const fLegacy = freeBoot.forestOptions(freeBoot.buildings.find(b => b.type === 'lumber'));
+  check('T47b 旧档缺 forestMode/forestCut/forestPlant 时按场景默认迁移：挑战不补种、自由补种',
+    cLegacy.cut === true && cLegacy.plant === false && fLegacy.cut === true && fLegacy.plant === true,
+    { cLegacy, fLegacy });
+  // 显式玩家选择（即使与场景默认相反）读档后不能被场景默认覆盖。
+  const rawChal2 = JSON.parse(chalBoot.savedRaw);
+  rawChal2.buildings.find(b => b.type === 'lumber').forestCut = false;
+  rawChal2.buildings.find(b => b.type === 'lumber').forestPlant = true;
+  chalBoot.savedRaw = JSON.stringify(rawChal2); chalBoot.load();
+  const cExplicit = chalBoot.forestOptions(chalBoot.buildings.find(b => b.type === 'lumber'));
+  const rawFree2 = JSON.parse(freeBoot.savedRaw);
+  rawFree2.buildings.find(b => b.type === 'lumber').forestPlant = false;
+  freeBoot.savedRaw = JSON.stringify(rawFree2); freeBoot.load();
+  const fExplicit = freeBoot.forestOptions(freeBoot.buildings.find(b => b.type === 'lumber'));
+  check('T47c 显式玩家选择优先：挑战存 cut=false/plant=true 与自由存 plant=false 读档均原样保留',
+    cExplicit.cut === false && cExplicit.plant === true && fExplicit.plant === false,
+    { cExplicit, fExplicit });
+  // 同一政策参数下两场景森林规划使用同一算法（不再由 lesson 是否存在暗中选择 legacy/spatial）。
+  const cfgP = chalBoot.SCENARIO.policies.forestry, saved = { ...cfgP };
+  Object.assign(cfgP, { cutPlan: freeBoot.SCENARIO.policies.forestry.cutPlan });
+  const yardC = chalBoot.buildings.find(b => b.type === 'lumber');
+  const yardF = freeBoot.buildings.find(b => b.type === 'lumber');
+  const planC = chalBoot.forestryPlan(yardC), planF = freeBoot.forestryPlan(yardF);
+  Object.assign(cfgP, saved);
+  check('T47d 相同 forestry.cutPlan 下两场景 forestryPlan 同构（均 spatial，不再看 lesson 对象）',
+    planC.legacy === undefined && planF.legacy === undefined
+    && (planC.allowedCuts instanceof Set) && (planF.allowedCuts instanceof Set)
+    && chalBoot.SCENARIO.policies.forestry.cutPlan === 'legacy' && chalBoot.forestryPlan(yardC).legacy === true,
+    { cLegacy: planC.legacy, fLegacy: planF.legacy, cSize: planC.allowedCuts?.size, fSize: planF.allowedCuts?.size });
+}
 {
   const sim = boot(); simCount++;
   sim.buildings.push({ type: 'house', progress: 1 });

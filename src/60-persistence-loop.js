@@ -2,9 +2,9 @@
 let resettingSave=false;
 function restoreForestOptions(b){
  if(b.type!=='lumber')return {};
- // 旧档只有 forestMode（0 采伐 / 1 种植园 / 2 轮伐）；新档直接存两个开关，缺省都开（与 forestOptions 一致）。
+ // 旧档只有 forestMode（0 采伐 / 1 种植园 / 2 轮伐）；新档直接存两个开关，缺省按场景默认补种策略。
  if(b.forestPlant===undefined&&b.forestMode!==undefined)return {forestCut:b.forestCut??(b.forestMode!==1),forestPlant:b.forestPlant??(b.forestMode===1||b.forestMode===2)};
- const out={forestCut:b.forestCut??true,forestPlant:b.forestPlant??true};
+ const out={forestCut:b.forestCut??true,forestPlant:b.forestPlant??SCENARIO.policies.forestry.defaultPlant};
  if(Number.isFinite(b.forestCutTokens))out.forestCutTokens=Math.max(0,Math.min(10,b.forestCutTokens));
  if(Number.isFinite(b.forestCutClock))out.forestCutClock=b.forestCutClock;
  return out;

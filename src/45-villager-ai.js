@@ -124,7 +124,7 @@ function forestTreeAllowed(treeId,exclude,reserved){
 }
 function forestryPlan(b,exclude=null){
  const options=forestOptions(b),raw=forestryCandidates(b,{cut:true,plant:true});
- if(typeof lesson!=='undefined'&&lesson)return {mature:raw.cut.length,reserve:0,allowedCuts:null,cutAllowed:options.cut&&raw.cut.length>0,tokens:Infinity,legacy:true};
+ if(SCENARIO.policies.forestry.cutPlan==='legacy')return {mature:raw.cut.length,reserve:0,allowedCuts:null,cutAllowed:options.cut&&raw.cut.length>0,tokens:Infinity,legacy:true};
  const reserve=Math.max(0,Number(p2.forestry.reserve)||0),mature=raw.cut.length;
  if(!options.cut)return {mature,reserve,allowedCuts:new Set(),cutAllowed:false,tokens:0};
  const tokens=raw.cut.length?forestCutBudget(b,(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,mature)):0;

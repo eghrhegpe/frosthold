@@ -8,6 +8,10 @@ const SCENARIO_DEFS={
   starting:{layout:'default',defaultAutoFarm:false},
   environment:{events:{raids:true}},
   policies:{
+   forestry:{
+    defaultPlant:true,                // 新建护林小屋默认开启补种；已有建筑/存档里的玩家选择优先
+    cutPlan:'spatial',                // 采伐规划：spatial 按树木 ID 预留并消耗采伐令牌；legacy 为旧配额规划
+   },
    immigration:{mode:'growth'}, // growth 自然增长：住房/口粮(≥20 且预测期内不断粮)/健康 达标后按 20 s 定时接纳 1 人
    forage:{                           // 公共林食账本：采集小屋与狩猎小屋共享每棵树每季的额度
     perTreeSeasonYield:1.5,
@@ -37,6 +41,7 @@ const SCENARIO_DEFS={
   starting:{layout:'challenge',defaultAutoFarm:true},
   environment:{events:{raids:false}},
   policies:{
+   forestry:{defaultPlant:false,cutPlan:'legacy'},
    immigration:{mode:'scheduled',arrivalSeason:2}, // 夏末（换季进入秋季时）按配额接人；仍走同一个 admissionPlan + spawnVillager
    forage:{perTreeSeasonYield:1.5,perBuildingSeasonCap:9,firstSeasonAvailable:false,reserveOnAssign:true,protectForageTrees:true},
    labor:{fixedPosts:false,autoFarmHarvest:false},
