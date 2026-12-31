@@ -43,46 +43,85 @@
 </section>
 <div id="lessonBar" hidden><button id="lessonOpen" aria-label="打开五年挑战"></button><button id="lessonPause"></button></div>
 <div id="hint">左键旋转 · 右键平移 · 滚轮缩放</div>
-<section id="inspect" class="panel" aria-labelledby="inspectTitle">
- <header class="inspectrow">
+<section id="inspect" class="panel" data-ui-surface="contextual" aria-labelledby="inspectTitle">
+ <header class="inspectrow inspect-header">
   <svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M18 1 35 18 18 35 1 18Z" opacity=".42"/><path d="m7 19 11-10 11 10M11 16v9h14v-9M16 25v-6h4v6"/></svg>
-  <strong id="inspectTitle"></strong><span id="inspectState"></span>
-  <button id="inspectMore" class="mobileOnly" popovertarget="inspectMorePanel" aria-label="更多建筑操作">⋯</button>
+  <strong id="inspectTitle"></strong><span id="inspectState" data-ui-role="status"></span>
+  <button id="inspectMore" class="mobileOnly" aria-label="更多建筑操作" aria-expanded="false" aria-controls="inspectMorePanel">⋯</button>
   <button id="closeInspect" aria-label="关闭建筑面板">×</button>
  </header>
- <div id="inspectMorePanel" popover="auto" aria-label="更多建筑操作">
-  <button id="mobileInspectRotate">旋转建筑 90°</button>
-  <button id="mobileInspectRemove">拆除建筑…</button>
+ <div id="inspectMorePanel" data-ui-surface="contextual" hidden>
+  <button id="mobileInspectRotate" data-ui-role="command">旋转建筑 90°</button>
+  <button id="mobileInspectRemove" data-ui-role="secondary">拆除建筑…</button>
  </div>
- <div id="inspectMeta"></div><div id="residentText"></div>
- <div id="inspectProgress"><i id="inspectFill"></i></div>
- <button id="openRemoval" aria-label="拆除建筑">🗑 拆除</button>
- <div class="siteIcons">
-  <button id="siteData"><span></span><small></small><em></em></button>
-  <button id="openStaff"><span>👥</span><small></small><em>在岗</em></button>
-  <button id="sitePriority"><span>⇈</span><small></small><em>优先级</em></button>
-  <button id="siteToggle"><span></span><small></small><em>生产开关</em></button>
+ <div id="inspectMeta" data-ui-role="status"></div><div id="residentText" data-ui-role="status"></div>
+ <div id="inspectProgress" data-ui-role="status"><i id="inspectFill"></i></div>
+ <div id="inspectProgressText" data-ui-role="status"></div>
+ <section class="inspect-section inspect-status" data-ui-region="object-status" aria-label="建筑状态">
+  <button id="siteData" data-ui-role="disclosure" aria-expanded="false" aria-controls="inspectDetail"><span></span><small></small><em></em></button>
+  <div id="inspectDetail" data-ui-surface="contextual" hidden>
+   <strong id="siteHeading"></strong><p id="inspectText"></p>
+   <div id="siteTarget" data-ui-role="setting-stepper" data-scope="building-stock"><button id="targetMinus" aria-label="降低停产线">−</button><b id="targetValue"></b><button id="targetPlus" aria-label="提高停产线">＋</button><button id="targetReset">不限</button></div>
+   <div id="siteCrop" role="radiogroup" aria-label="作物品种" data-ui-role="setting-radio"><button id="siteCropBarley" role="radio" aria-checked="true">大麦（原粮）</button><button id="siteCropBeans" role="radio" aria-checked="false">豆类（蔬菜）</button></div>
+   <button id="siteSow" data-ui-role="command"></button><button id="demolish" data-ui-role="danger-confirm">确认拆除</button>
+  </div>
+ </section>
+ <section class="inspect-section inspect-settings" data-ui-region="object-settings" aria-label="可调整属性">
+  <div class="inspect-section-title">可调整属性</div>
+  <button id="openStaff" data-ui-role="disclosure" aria-controls="inspectStaff" aria-expanded="false"><span>👥</span><small></small><em>本楼在岗</em></button>
+  <div id="inspectStaff" data-ui-surface="contextual" data-ui-role="setting-stepper" data-scope="local-building" hidden>
+   <strong>本楼岗位上限</strong>
+   <div class="stepper"><button id="siteMinus" aria-label="降低本楼岗位上限">−</button><output id="siteLimit" aria-live="polite"></output><button id="sitePlus" aria-label="提高本楼岗位上限">＋</button><button id="siteAuto">自动</button></div>
+   <small id="siteStaffScope">仅影响本楼 · 全图职业上限在「居民」调整</small>
+  </div>
+  <div class="inspect-setting-row" id="prioritySetting">
+   <span class="inspect-setting-label">优先级</span>
+   <div id="sitePriority" role="radiogroup" aria-label="优先级" data-ui-role="setting-segmented">
+    <button role="radio" data-priority="1" aria-checked="true">低</button>
+    <button role="radio" data-priority="2" aria-checked="false">中</button>
+    <button role="radio" data-priority="3" aria-checked="false">高</button>
+   </div>
+  </div>
+  <button id="siteToggle" role="switch" aria-checked="true" data-ui-role="setting-switch"><span></span><small></small><em>生产开关</em><b id="siteToggleState"></b></button>
+ </section>
+ <div id="forestControls" data-ui-surface="contextual" data-ui-role="setting-group" aria-label="林业作业">
+  <div class="inspect-subsection">
+   <div class="inspect-subhead">工作模式</div>
+   <div id="forestToggles" class="inspect-switch-row" role="group" aria-label="林业作业开关">
+    <button id="forestCut" role="switch" aria-checked="false"><span>采伐</span><small></small></button>
+    <button id="forestPlant" role="switch" aria-checked="false"><span>种植</span><small></small></button>
+   </div>
+  </div>
+  <div class="inspect-subsection" id="forestSpecies" role="radiogroup" aria-label="补种树种" data-ui-role="setting-radio">
+   <div class="inspect-subhead">补种树种</div>
+   <div class="inspect-radio-row">
+    <button id="forestOak" role="radio" aria-checked="true">橡树</button>
+    <button id="forestPine" role="radio" aria-checked="false">松树</button>
+   </div>
+  </div>
+  <div id="forestStatus" data-ui-role="status">
+   <small id="forestHelp"></small>
+   <small id="forestCounts"></small>
+  </div>
  </div>
- <div id="siteInfo" popover="auto" aria-labelledby="siteHeading">
-  <strong id="siteHeading"></strong><p id="inspectText"></p>
-  <div id="siteStaff"><button id="siteMinus" aria-label="降低本地上限">−</button><b id="siteLimit"></b><button id="sitePlus" aria-label="提高本地上限">＋</button><button id="siteAuto">自动</button></div>
-  <div id="siteTarget"><button id="targetMinus" aria-label="降低停产线">−</button><b id="targetValue"></b><button id="targetPlus" aria-label="提高停产线">＋</button><button id="targetReset">不限</button></div>
-  <div id="siteCrop" role="group" aria-label="作物品种"><button id="siteCropBarley" aria-pressed="true">大麦（原粮）</button><button id="siteCropBeans" aria-pressed="false">豆类（蔬菜）</button></div>
-  <div id="sitePlant" role="group" aria-label="补种树种"><button id="sitePlantOak" aria-pressed="true">橡树</button><button id="sitePlantPine" aria-pressed="false">松树</button></div>
-  <button id="siteSow"></button><button id="demolish">确认拆除</button>
- </div>
- <div id="forestControls" role="group" aria-label="林业作业">
-  <button id="forestCut" aria-pressed="false">采伐树木</button><button id="forestPlant" aria-pressed="false">种植树木</button><button id="forestOak" aria-pressed="true">补橡树</button><button id="forestPine" aria-pressed="false">补松树</button>
-  <small id="forestHelp"></small>
- </div>
- <div id="cropControls" role="group" aria-label="作物品种">
-  <button id="cropBarley" aria-pressed="true">大麦（原粮）</button><button id="cropBeans" aria-pressed="false">豆类（蔬菜）</button>
+ <div id="cropControls" role="radiogroup" aria-label="作物品种" data-ui-surface="contextual" data-ui-role="setting-radio">
+  <div class="inspect-subhead">作物品种</div>
+  <div class="inspect-radio-row">
+   <button id="cropBarley" role="radio" aria-checked="true">大麦（原粮）</button>
+   <button id="cropBeans" role="radio" aria-checked="false">豆类（蔬菜）</button>
+  </div>
   <small id="cropHelp"></small>
  </div>
  <div id="inspectProduction" class="inspectrow"><span id="inspectCrew"></span><button id="inspectPriority"></button><button id="inspectToggle"></button></div>
- <footer class="inspectrow" id="inspectActions"><button id="inspectManage" class="mobileOnly" hidden>管理生产</button><button id="rotateInspect">旋转建筑 ↻</button></footer>
-<div id="removePrompt" hidden><p id="removeLabel" role="alert"></p><div class="inspectrow"><button id="removeBuilding">确认拆除</button><button id="keepBuilding">保留</button></div></div>
-<div id="inspectNotice" role="status"></div></section>
+ <section class="inspect-section inspect-commands" id="inspectActions" data-ui-region="object-commands" aria-label="建筑操作">
+  <div class="inspect-section-title">建筑操作</div>
+  <button id="inspectManage" class="mobileOnly" data-ui-role="command" hidden>管理生产</button>
+  <button id="rotateInspect" data-ui-role="command">旋转建筑 ↻</button>
+  <button id="openRemoval" data-ui-role="secondary" aria-label="拆除建筑">🗑 拆除建筑…</button>
+ </section>
+ <div id="removePrompt" data-ui-role="danger-confirm" hidden><p id="removeLabel" role="alert"></p><div class="inspectrow"><button id="removeBuilding">确认拆除</button><button id="keepBuilding">保留</button></div></div>
+ <div id="inspectNotice" role="status"></div>
+</section>
 <div id="bottom">
  <div id="status" role="status">拖动镜头观察聚落。</div>
  <div id="saveStatusRow"><span id="saveStatus" role="status" aria-live="polite">等待自动保存</span><button id="saveRetry" hidden>重试保存</button></div>

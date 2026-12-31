@@ -160,7 +160,11 @@ function refreshInspect(b){
  $('inspectMeta').textContent=meta;
  refreshSiteStaff();
  $('inspectProgress').hidden=!site;
- if(site)$('inspectFill').style.width=progress*100+'%';
+ $('inspectProgressText').hidden=!site;
+ if(site){
+  $('inspectFill').style.width=progress*100+'%';
+  $('inspectProgressText').textContent=Math.floor(progress*100)+'% · '+state;
+ }
  $('forestControls').style.display=!site&&b.type==='lumber'?'flex':'none';
  if(!site&&b.type==='lumber')refreshForestInspect(b);
  $('cropControls').style.display=!site&&isField(b)?'flex':'none';

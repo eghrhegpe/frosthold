@@ -51,14 +51,12 @@ with sync_playwright() as pw:
         tap('[data-quick="builder"]')
         assert '每处工地 1 人' in p.inner_text('#quickInfo')
         assert not p.locator('[data-action^="builder:"],[data-action^="haulers:"]').count()
-        p.keyboard.press('Escape')
         tap('[data-quick="lumber"]')
         tap('[data-action="cap:lumber:-1"]')
         p.wait_for_timeout(1100)
         assert p.is_visible('#quickInfo')
         assert p.inner_text('[data-quick="lumber"] small').endswith('/1')
         tap('[data-action="cap:lumber:reset"]')
-        p.keyboard.press('Escape')
         assert p.inner_text('[data-quick="lumber"] small').endswith('/∞')
         p.set_viewport_size({"width":1280,"height":800})
         p.reload()
@@ -71,7 +69,7 @@ with sync_playwright() as pw:
         assert p.locator('#pageTitle svg path').get_attribute('d')==p.locator('#navPages [data-page="overview"] svg path').get_attribute('d')
         p.click('[data-quick="completed"]')
         assert p.locator('#quickInfo [data-inspect]').count()>0
-        p.keyboard.press('Escape')
+        assert p.locator('#quickInfo').is_visible()
         p.click('#navPages [data-page="people"]')
         assert '人口 / 住房容量' in p.inner_text('.quickPopulation') and '空闲' in p.inner_text('.quickPopulation')
         assert not p.is_visible('#quickInfo')
@@ -88,7 +86,6 @@ with sync_playwright() as pw:
             btn.click()
             assert btn.get_attribute('aria-pressed')!=pressed
             assert icon.inner_text()!=before
-            p.keyboard.press('Escape')
         # 建造页快捷盘与完整作业页都不再出现这两个显示开关。
         p.click('#navPages [data-page="build"]')
         assert p.locator('[data-quick="crops"]').count()==0
@@ -119,7 +116,6 @@ with sync_playwright() as pw:
             p.wait_for_timeout(1100)
             if key=='quarry':
                 assert p.is_visible('#quickInfo [data-mode="quarry"]')
-                p.keyboard.press('Escape')
             else:
                 assert p.is_visible('#economyDetail') and '库存' in p.inner_text('#economyDetail')
         p.click('#navPages [data-page="people"]')
@@ -128,7 +124,6 @@ with sync_playwright() as pw:
         p.keyboard.press('Escape')
         p.click('[data-quick="builder"]')
         assert '正在施工' in p.inner_text('.quickInfo strong') and '每处工地 1 人' in p.inner_text('#quickInfo')
-        p.keyboard.press('Escape')
         p.click('[data-mobile-details="true"]')
         people_text=p.inner_text('#pageContent')
         assert '每处工地 1 人' in people_text and '暂不能上岗' in people_text and '合计' in people_text
@@ -143,7 +138,6 @@ with sync_playwright() as pw:
         p.click('#navPages [data-page="people"]')
         p.click('[data-quick="lumber"]')
         assert p.is_enabled('[data-action="cap:lumber:reset"]')
-        p.keyboard.press('Escape')
         p.click('#navPages [data-page="build"]')
         p.click('[data-category="forest"]')
         assert p.is_disabled('[data-build-card="hunter"]')
@@ -188,13 +182,13 @@ with sync_playwright() as pw:
         p.click('#toolMore')
         p.locator('.productionRow').filter(has_text='护林小屋').locator('[data-inspect]').click()
         assert not p.is_visible('#pagePanel')
-        p.click('#sitePriority')
-        assert '中' in p.inner_text('#sitePriority')
+        p.click('#sitePriority [data-priority="2"]')
+        assert p.get_attribute('#sitePriority [data-priority="2"]','aria-checked')=='true'
         p.click('#siteToggle')
-        assert '恢复' in p.get_attribute('#siteToggle','aria-label')
+        assert p.get_attribute('#siteToggle','aria-checked')=='false'
         p.reload()
         p.evaluate("() => window.__frost.inspect(window.__frost.buildings.find(b=>b.type==='lumber'))")
-        assert '恢复' in p.get_attribute('#siteToggle','aria-label') and '中' in p.inner_text('#sitePriority')
+        assert p.get_attribute('#siteToggle','aria-checked')=='false' and p.get_attribute('#sitePriority [data-priority="2"]','aria-checked')=='true'
         p.click('#siteToggle')
         p.click('#siteData')
         p.click('#targetPlus')
@@ -205,14 +199,13 @@ with sync_playwright() as pw:
         p.click('#siteData')
         assert p.inner_text('#targetValue')==threshold
         p.click('#targetReset')
-        p.keyboard.press('Escape')
         p.click('#openStaff')
         limit=int(p.inner_text('#siteLimit'))
         p.click('#siteMinus')
         assert int(p.inner_text('#siteLimit'))==limit-1
         p.click('#sitePlus')
         assert int(p.inner_text('#siteLimit'))==limit
-        p.keyboard.press('Escape')
+        p.click('#openStaff')
         p.set_viewport_size({"width":360,"height":740})
         p.evaluate("() => window.__frost.inspect(window.__frost.buildings.find(b=>b.type==='plot'))")
         assert p.eval_on_selector('#inspect','e=>e.scrollWidth<=e.clientWidth')
@@ -224,11 +217,9 @@ with sync_playwright() as pw:
         p.click('#siteData')
         assert '休耕' in p.inner_text('#siteHeading')
         p.click('#siteSow')
-        p.keyboard.press('Escape')
         p.click('#inspectMore')
         p.click('#mobileInspectRemove')
         assert '地格' in p.inner_text('#inspectText')
-        p.keyboard.press('Escape')
         p.click('#closeInspect')
         assert not p.is_visible('#inspect')
         assert not errors, errors
