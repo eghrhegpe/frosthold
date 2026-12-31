@@ -89,7 +89,7 @@
 ## 实际结果
 
 - `node build.mjs`：通过，重建 `frosthold-threejs.html`。
-- `node tests/core.mjs`：`472/472 passed`（含建筑缓存 T62.1–T62.7、住宅柴垛 T64.1–T64.5、取暖总池口径适配 T8.2/T9.4 与更新后的五年挑战基线）。
+- `node tests/core.mjs`：`478/478 passed`（含建筑缓存 T62.1–T62.7、住宅柴垛 T64.1–T64.5、取暖总池口径适配 T8.2/T9.4 与更新后的五年挑战基线）。
 - 浏览器场景 `python3 tests/audit.py frosthold-threejs.html s36`：`7/7 passed`，覆盖面包房解锁、付费施工、水磨→独立面粉→面包链、目标停产、缓存摘要文案、截图、存读档。
 - `node tests/budget.mjs`：3/3 硬门槛通过（HTML 与 src 一致，有既有体积提示）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 项对齐全部通过，无页面错误。
