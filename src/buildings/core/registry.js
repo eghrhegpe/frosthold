@@ -38,6 +38,7 @@ function listBuildingModels() {
 function registerBuildingVariant(type, variant, meta = {}) {
   if (typeof type !== 'string' || !type) throw new Error('registerBuildingVariant: type 必须是非空字符串');
   if (typeof variant !== 'string' || !variant) throw new Error(`registerBuildingVariant(${type}): variant 必须是非空字符串`);
+  if (variant === 'default') throw new Error(`registerBuildingVariant(${type}): 'default' 是保留的默认变体名，不用登记`);
   if (!buildingModelRegistry.has(type)) throw new Error(`registerBuildingVariant(${type}/${variant}): 请先 registerBuildingModel(${type})`);
   const table = buildingVariantRegistry.get(type) || new Map();
   const entry = { ...meta, key: variant, label: String(meta.label || variant) };
@@ -50,4 +51,37 @@ function registerBuildingVariant(type, variant, meta = {}) {
 function getBuildingVariants(type) {
   const table = buildingVariantRegistry.get(type);
   return table ? [...table.values()].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)) : [];
+}
+
+
+// 统一建筑身份入口：把历史别名/变体名归一化成一个明确的结果。
+//   resolveBuilding('house')            -> { canonicalType:'house', variant:null, definition: buildingDefs.house, model }
+//   resolveBuilding('house','stone')    -> { canonicalType:'house', variant:'stone', definition: buildingDefs.stoneHouse, model }
+//   resolveBuilding('stoneHouse')       -> 兼容别名，等价于 house + stone（legacyAlias:true）
+// 未知类型 / 未登记变体 / 别名与变体冲突 / 变体指向的定义不存在 都直接抛错，不再静默兜底。
+function normalizeBuildingVariant(variant) {
+  if (variant === undefined || variant === null || variant === '' || variant === 'default') return null;
+  return String(variant);
+}
+function resolveBuilding(type, variant) {
+  if (typeof type !== 'string' || !type) throw new Error('resolveBuilding: type 必须是非空字符串');
+  let canonicalType = type, forcedVariant = null;
+  if (type === 'stoneHouse') { canonicalType = 'house'; forcedVariant = 'stone'; }
+  const model = getBuildingModel(canonicalType);
+  if (!model) throw new Error(`建筑模型未注册：${type}（查找 key=${canonicalType}）——检查 src/buildings/ 是否调用 registerBuildingModel`);
+  const variants = getBuildingVariants(canonicalType);
+  let v = normalizeBuildingVariant(variant);
+  if (forcedVariant) {
+    if (v !== null && v !== forcedVariant) throw new Error(`建筑变体冲突：${type} 等价于 ${canonicalType}/${forcedVariant}，不能再指定变体 ${v}`);
+    v = forcedVariant;
+  }
+  if (v !== null && !variants.some(e => e.key === v)) {
+    const avail = ['default', ...variants.map(e => e.key)].join('、');
+    throw new Error(`建筑变体未登记：${canonicalType}/${v}（可用：${avail}）`);
+  }
+  const variantMeta = v !== null ? variants.find(e => e.key === v) : null;
+  const defKey = (variantMeta && variantMeta.def) ? variantMeta.def : canonicalType;
+  const definition = buildingDefs[defKey];
+  if (!definition) throw new Error(`建筑定义缺失：${canonicalType}${v ? '/' + v : ''} 指向 buildingDefs.${defKey}`);
+  return { canonicalType, variant: v, definition, model, variantMeta, defKey, legacyAlias: type !== canonicalType };
 }

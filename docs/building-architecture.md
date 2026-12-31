@@ -178,3 +178,20 @@ python3 tests/building_viewer.py --shot house /tmp/house.png --variant stone --p
   `src/22-family.js`、`src/23-trade.js`、`src/buildings/**`、`tools/src-modules.mjs`、`tools/build-viewer.mjs`、
   `tools/building-viewer/**`、`tests/core.mjs`、`tests/building_viewer.py`、`docs/building-architecture.md`、`.gitignore`。
 - 不 `git add -f` 构建产物 `frosthold-threejs.html`、`building-viewer.html`（未跟踪、不入库）；不 force push。
+
+## 建筑资产生产工具（tools/building_sheets.py）
+
+独立预览器 `building-viewer.html`（`node tools/build-viewer.mjs` 生成，不入库）之外，批量生产与回归用 `tools/building_sheets.py`：
+
+```bash
+node tools/build-viewer.mjs
+python3 tools/building_sheets.py sheet out.png --types all --include-variants --season spring --cols 5
+python3 tools/building_sheets.py variants house out.png          # 木屋 vs 石基住宅并排对比
+python3 tools/building_sheets.py export out_dir --types all --include-variants
+python3 tools/building_sheets.py export out_dir --types all --baseline old_dir   # 哈希回归，有差异退出码 1
+```
+
+- `sheet`：联系表，支持指定建筑集合（`all` 或逗号列表）、季节、旋转角度、建造进度、每格尺寸、列数、透明底、`--include-variants`。
+- `variants`：同一建筑全部已登记变体并排（默认 + 注册表变体），标注面数与哈希前缀。
+- `export`：批量透明底 PNG + `manifest.json`（sha256 / 面数 / 网格数 / 绘制调用）；`--baseline` 逐图比对哈希。
+- 所有图由页面 `__viewer.exportPNG()` 导出，Pillow 仅负责排版加标签；同参数重复运行哈希一致。
