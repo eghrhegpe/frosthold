@@ -32,11 +32,11 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 
 | 操作 | 语义 | 对世界种子的影响 |
 | --- | --- | --- |
-| 新建世界 `newWorld(seed)` | 先保存并归档当前世界；登记新世界身份/名称/种子，再清空统一槽进入新世界 | 新种子（未指定时随机生成） |
-| `?new=1&seed=N&world=<id>` | 启动时忽略旧存档；有 `world` 时复用已登记世界记录，否则创建新记录；启动后清理 `new` / `world`，保留 `seed` | N |
-| `?seed=N` | 没有存档/登记时作为新世界种子；已有存档或当前登记世界优先 | 新世界时为 N |
-| 重置存档 `#reset` | 清空当前世界存档与归档，用当前世界 seed 重开并保留 `WORLD.id/name` | 保持当前种子/地形/世界身份 |
-| 切换世界 `switchWorld(id)` | 保存并归档当前世界，把目标世界归档写入统一槽，更新 `activeId` 后刷新 | 目标世界不变 |
+| 新建世界 `newWorld(seed)` | 先保存并归档当前世界，再登记新世界身份/名称/种子并清空统一槽；保存或清槽失败则中止并保留当前世界 | 新种子（未指定时随机生成） |
+| `?new=1&seed=N&world=<id>` | 仅统一档确实缺键时创建新世界；已有档则闭锁且保留原字节，URL 不能当删除授权；有 `world` 时复用已登记世界记录，否则创建新记录；启动后清理 `new` / `world`，保留 `seed` | N（仅缺档时） |
+| `?seed=N` | 没有存档或登记时作为新世界种子；已有存档或当前登记世界优先 | 新世界时为 N |
+| 重置存档 `#reset` | 清除当前世界存档与归档，用当前世界 seed 重开并保留 `WORLD.id/name`；清档失败则反馈且不导航 | 保持当前种子/地形/世界身份 |
+| 切换世界 `switchWorld(id)` | 先保存当前世界并归档，把目标世界归档写入统一槽，更新 `activeId` 后刷新；保存失败不切换 | 目标世界不变 |
 | 删除世界 `deleteWorld(id)` | 只允许删除非当前世界，移除目录记录与归档槽 | 不改当前世界 |
 | 保存 `save()` | 写入世界身份、种子、尺寸、随机状态与模拟快照；任务存在时写 `challenge` | 不改 |
 | 加载 `load()` | 启动时先按存档世界种子生成同一张地图，再恢复快照与任务 | 采用存档种子 |
@@ -63,7 +63,7 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 
 - 统一槽 `frosthold-three-save` 优先；
 - 统一槽为空且地址带 `?first30` 或 `?legacy=first30` 时，读取旧挑战槽 `frosthold-first30-v1`（只读，`WORLD_BOOT.fromLegacy=true`）；
-- `?new=1` 忽略旧存档；`?new=1&seed=N` 指定新种子，启动后清理 `new` 保留 `seed`；
+- `?new=1` 只允许统一档确实缺键时启动；`?new=1&seed=N` 指定新种子，成功启动后清理 `new` 保留 `seed`。显式确认的新建/重置按钮只有在清除统一档成功后才导航；读档、写档及删除失败会保留失败反馈。
 - `?first30` 在启动时附加挑战任务（若当前无任务）并立即保存，然后清理 `first30` 参数，不留在地址栏。
 
 默认初始化（`src/30-bootstrap-input.js`）已删除按模式切换的布局分支，两个入口完全一致：
@@ -73,7 +73,7 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - 护林小屋 `(8,-3)`；
 - 24 格起始道路（`x/z ∈ [-3,2]` 外环 + 东侧 `x=3..6, z=-3`）。
 
-`save()` 写入 `world:{id,seed,width,height}`、`rngState`、`challenge`（任务存在时）与模拟快照；不再写 `lesson` / `scenarioRun`。`load()`：
+`save()` 写入 `world:{id,name,seed,width,height}`、`rngState`、`challenge`（任务存在时）与模拟快照，返回布尔值；写入失败会保留原存档槽、返回 `false` 并在 `saveStatus` 显示“保存失败 / 清除存档失败”，不会静默吞掉。`load()` 是带回滚的事务：任一阶段失败会恢复到读档前状态并返回 `false`，原目标存档字节保持不变；启动读档失败会进入暂停闭锁页，原档可下载，必须重试或明确重建。`load()` 的恢复步骤：
 
 1. `world.seed` 与当前生成地图不一致时直接拒绝；
 2. 采用存档的 `world.id` 与随机状态；
@@ -104,8 +104,9 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 
 - 目录键 `frosthold-worlds-v1`：`{version:1, activeId, worlds:[{id, name, seed, width, height, createdAt, updatedAt, savedAt, hasSave, year, gameTime, population, buildings, challenge}]}`；`save()` 每次写入世界存档后同步最小摘要，不复制整份存档。
 - 当前世界存档仍写 `frosthold-three-save`，非当前世界归档在 `frosthold-world-v1:<id>`。旧单世界存档启动时自动登记进目录，无需手动迁移。
-- `newWorld(seed)` 先 `save()` 并把当前统一槽内容归档到 `worldArchiveKey(WORLD.id)`，再创建新世界记录并生成 `?new=1&seed=N&world=<id>`；`resetCurrentWorld()` 清理当前统一槽与当前归档但保留同一世界 id/name/seed。
-- `switchWorld(id)` 先保存当前世界，把当前统一槽写入其归档，再把目标归档写入统一槽、更新 `activeId`，最后刷新页面；目标世界无存档时，`WORLD_BOOT` 从目录当前记录恢复种子与身份。
+- `newWorld(seed)` 先把当前世界最新快照（`collectSaveData()`）写入归档槽 `worldArchiveKey(WORLD.id)` 并同步目录摘要，**不改写统一槽原档**；随后才清空统一槽、创建新世界记录并生成 `?new=1&seed=N&world=<id>`。若保存归档或清空统一槽失败则中止，原档字节保持不变并显示失败状态。`resetCurrentWorld()` 清理当前统一槽与当前归档但保留同一世界 id/name/seed；清档失败同样中止并反馈。
+- `switchWorld(id)` 先 `save()` 当前世界（失败不切换），把当前统一槽写入其归档，再把目标归档写入统一槽、更新 `activeId`，最后刷新页面；目标世界无存档时，`WORLD_BOOT` 从目录当前记录恢复种子与身份。
+- 与 `origin/main` 存档可靠性提交（`e24ad5f` / `b0e983a`）合并后：`WORLD_BOOT` 仍用 `parseStoredWorld` 严格校验统一档并暴露 `error`；`?new=1` 只能用于统一槽确实缺键，已有存档时闭锁读档且原字节不变（`newWorld()` / `resetCurrentWorld()` 会先归档并清空统一槽后才导航，不受闭锁影响）；`save()`/`load()` 的失败语义与回滚能力全部保留。
 - `deleteWorld(id)` 禁止删除当前世界；删除其他世界时同时移除目录记录与归档槽。
 - 总览快捷面板显示「当前世界 · 管理世界」入口；完整总览底部有「世界管理」列表（当前世界高亮，其他世界有切换/删除按钮）与新建世界按钮，并支持 `data-world-id` 语义标记。
 - `?new=1` 与临时 `world` 参数由 `consumeFreshBootQuery()` 消费后从地址栏移除；刷新后回到加载当前世界，而不是重复清档。`WORLD.name` 随 `save()` 写入 `world.name` 并在 `load()` 恢复。
@@ -176,31 +177,33 @@ python3 tests/quick_panels.py
 python3 tests/check_align.py frosthold-threejs.html
 node tests/budget.mjs
 for f in tests/verify_*.mjs; do node "$f" || break; done
+node tests/material-conservation.mjs
+node tests/persistence-robustness.mjs
+node tests/save-reliability.mjs
+node tests/economy-conservation.mjs
+python3 tests/audit.py frosthold-threejs.html
 ```
 
-本轮实测（2026-12-31，`exp/scenario-phase55` 工作树）：
+本轮合并 `origin/main` 后的实测（2026-12-31，`exp/scenario-phase55` 工作树）：
 
-- `node build.mjs`：80 modules 同步，构建 HTML 712,114 字节。
-- `node tests/core.mjs`（含 P1 多世界与空间冲突诊断）：**476/476 passed; booted 371 fresh sims**（175,774 ms，新增 T63.7 多世界目录/切换与 T63.8 旧档空间冲突诊断）。
-- `node tests/core.mjs --longrun --years=1,5,10`（含 P1 多世界/空间诊断后）：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；每年末分别验证存档内 `rngState`、内存 RNG 毒化后读档精确恢复、每入口自身存前/读后守恒及两入口读后等价；三档耗时约 4.7s / 49.0s / 119.7s。
+- `node build.mjs`：80 modules 同步，构建 HTML 723,671 字节。
+- `node tests/core.mjs`：**477/477 passed; booted 372 fresh sims**（176,024 ms），含上游新存档闭锁断言与本轮 T63.7 多世界目录/切换、T63.8 旧档空间冲突诊断。
+- `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；每年末分别验证存档内 `rngState`、内存 RNG 毒化后读档精确恢复、每入口自身存前/读后守恒及两入口读后等价；三档耗时约 6.1s / 55.1s / 145.0s。
 - `node tests/core.mjs --lesson30`：PASS（`lesson30 OK · attached task shares world/save, detach keeps world, legacy lesson save loads`）。
-- `python3 tests/first30_browser.py`：PASS（同世界附加/刷新/解除、全新 `?first30` 与自由入口同初始布局、旧槽只读迁移、迁移保存后正常加载）。
-- `python3 tests/world_manager.py`：PASS（真实 UI 新建世界归档旧世界、列表切换恢复各自世界/资源/地形、刷新保持当前世界、删除非当前世界与归档清理、当前世界重置保留 id/name/seed、旧档空间冲突提示）。
-- `python3 tests/world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py`：全部 PASS（inspect_browser 修复了首页自动保存与 `?wildlife=1` 持久化检查的竞态）。
+- 上游存档/经济回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27 全 PASS；其中明确覆盖保存失败不污染旧档、阶段 2/3 读档异常回滚、`?new=1` 已有档闭锁、`newWorld` 删除失败原址原档不变。
+- 浏览器回归：`world_manager.py`（真实 UI 新建世界归档旧世界、切换恢复各自世界/资源/地形、刷新保持当前世界、删除非当前世界与归档清理、当前世界重置保留 id/name/seed、旧档空间冲突提示）、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` 全部 PASS。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates（体积为既有提示项）。
 - 全部 `tests/verify_*.mjs`（10 个）：通过（event catalog 133、family 44、frost 28、housing 40、market r4 27、market r5 23、people 41、jobs 30、school 37、trade 28）。
-- 审计专项 `s33/s34/s36`：建造阶段序列与面包房功能断言通过；`s34` 的 console 404 `__frost-report` 属于测试服务器无该端点，非页面逻辑错误。
-- `python3 tests/audit.py frosthold-threejs.html`（含 P1 多世界与空间诊断后）：**254/254 passed; 0 failed（313.9s）**，覆盖 S1–S36 全量浏览器场景。
-- `node tests/material-conservation.mjs`：27/27 passed。
-- 挑战基准已按合并后的统一基线重生成：seed 3（pop 20 / tools 23 / food 80.02 / won+challenge）、seed 11（pop 19 / tools 23 / food 87.25 / won 但未达 20 人成就）、seed 19（pop 20 / tools 23 / food 75.57 / won+challenge）。
+- 挑战基准保持合并后的统一基线结果：seed 3（pop 20 / tools 23 / food 80.02 / won+challenge）、seed 11（pop 19 / tools 23 / food 87.25 / won 但未达 20 人成就）、seed 19（pop 20 / tools 23 / food 75.57 / won+challenge）。
+- `python3 tests/audit.py frosthold-threejs.html`：**254/254 passed; 0 failed（412.3s，含等待浏览器互斥锁的后台排队时间）**，覆盖 S1–S36 全量浏览器场景。
 
 ## 8. 剩余风险与待办
 
 1. 地图尺寸仍固定 `22×22`；`WORLD.width/height` 只是元数据护栏，真正支持其它尺寸需要把 `SIZE/HALF` 及固定坐标设施一起参数化（P2 待做）。
-2. 空间规则对旧存档中的既有重叠不做强制清理，只新增只读诊断并在总览/快捷面板提示；新放置/旋转/铺路仍由同一张表禁止新重叠。桥梁仍在空间表中预留，尚未提供可建造桥梁建筑。
+2. 空间规则对旧存档中的既有重叠不做强制清理，只新增只读诊断并在总览/快捷面板提示；新放置/旋转/铺路仍由同一张表禁止新重叠。桥梁仍在空间表中预留，尚未提供可建造桥梁建筑（P3）。
 3. 旧挑战槽迁移是“统一槽为空时一次性只读迁移”；若用户先用统一槽开了新世界，再打开 `?first30` 只会在新世界附加任务，不会加载旧挑战世界（符合“新建与加载分离”的约定，但旧世界需在统一槽为空时迁移）。
 4. 挑战目标/金色数值已按统一基线重标定：取消工具订单后工具自然补到岗位容量，`challenge_golden.json` 中 seeds 3/11/19 的结果已更新；后续若重新设计教学任务目标，需要再次评估 `won/challenge` 判定与 UI 文案。
-5. `src/46-scenario-engine.js` 的空 `scenarioRun={}` 与 `src/45-villager-ai.js` / `src/48-first-30.js` 的 `teachingReliefActive()/lessonProtected()` 只作为旧测试/投影兼容读取点保留，不参与模拟；后续可连同测试一起彻底删除。
-6. 多世界目前只在浏览器 localStorage 内管理，不提供世界重命名、导入/导出或跨设备同步；切换世界通过整页刷新完成（先归档当前统一槽，再把目标世界写入统一槽），因此同一浏览器多标签页同时玩不同世界仍可能互相覆盖存档，后续如需多标签并发需增加存储锁或独立槽位直接加载。
-6. 本轮合并了 `origin/main` 的住宅柴垛本地实体缓存、无面包房不磨粉（面粉缓冲目标 12/2 批）与审计场景迁移；后续修改燃料/面粉/审计 UI 时需同时跑核心、`--longrun` 与 `tests/audit.py`，避免两侧再次漂移；本次又将 P1-1 自适应面粉目标与建筑缓存守恒修复（T62.11–T62.13）一并纳入基线。
-7. P0 存档生命周期测试已补齐并全量通过；按既定优先级，下一步依次为 P1 多世界管理与世界切换、P1 旧存档空间冲突诊断，P2 可变地图尺寸与清理 `scenarioRun`/`teachingReliefActive()`/`lessonProtected()` 兼容占位，P3 桥梁等更多空间类型。当前暂不重写模拟引擎。
+5. `src/46-scenario-engine.js` 的空 `scenarioRun={}` 与 `src/45-villager-ai.js` / `src/48-first-30.js` 的 `teachingReliefActive()/lessonProtected()` 只作为旧测试/投影兼容读取点保留，不参与模拟；后续可连同测试一起彻底删除（P2）。
+6. 多世界目前只在浏览器 localStorage 内管理，不提供世界重命名、导入/导出或跨设备同步；切换世界通过整页刷新完成（先把当前世界写入统一槽并归档，再把目标世界写入统一槽），因此同一浏览器多标签页同时玩不同世界仍可能互相覆盖存档，后续如需多标签并发需增加存储锁或独立槽位直接加载。
+7. 当前 `?new=1` 对已有统一档是闭锁保护，只有显式 `newWorld()` / `resetCurrentWorld()` 会归档并清空统一槽后导航；如果后续增加从其它页面直接拼 URL 新建世界的入口，必须走同一生命周期函数，不能绕过归档/闭锁直接清槽。
+8. 下一阶段按既定优先级推进：P2 可变地图尺寸、删除 `scenarioRun`/`teachingReliefActive()`/`lessonProtected()` 兼容占位；P3 桥梁等更多空间类型。当前冻结经济规则，不重写模拟引擎。

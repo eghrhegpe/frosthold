@@ -27,6 +27,8 @@ const BOOT_CHALLENGE_QUERY=/(?:^|[?&])first30(?:=1)?(?:&|$)/.test(typeof locatio
 const BOOT_LEGACY_QUERY=/(?:^|[?&])legacy=(?:first30|1)(?:&|$)/.test(typeof location!=='undefined'&&location.search||'');
 // 任务是否附加在当前世界；由 48-first-30.js 的 attach/detach 在运行时切换。
 let first30=false;
+// 读档失败的页面不能继续模拟或写入统一槽，必须重新加载干净页面。
+let persistenceLoadBlocked=false;
 
 // ---- 世界实例启动配置（P0/P1：地图种子参数化、世界身份与多世界目录）----
 // 页面启动顺序：00-scenario.js → 00-scene.js。当前激活世界仍使用统一槽 `frosthold-three-save`，
@@ -39,8 +41,20 @@ function parseWorldSeed(raw){
  const n=Number(raw);
  return Number.isInteger(n)&&n>=0&&n<=0xffffffff?n>>>0:null;
 }
-function readBootSave(slot){
- try{const raw=localStorage.getItem(slot);const d=raw?JSON.parse(raw):null;return d&&typeof d==='object'?d:null}catch(e){return null}
+function parseStoredWorld(raw){
+ // 只有真的缺键才是空档；"null"、损坏 JSON、数组、空壳都不是新世界。
+ if(raw===null)return null;
+ const d=JSON.parse(raw);
+ const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ if(!object(d)||!object(d.resources)||!Array.isArray(d.buildings)||!d.buildings.length)
+  throw new Error('存档缺少有效的世界资源或建筑列表');
+ if(d.world!==undefined){
+  if(!object(d.world))throw new Error('存档世界元数据无效');
+  if(d.world.seed!==undefined&&(!Number.isInteger(d.world.seed)||d.world.seed<0||d.world.seed>0xffffffff))throw new Error('存档世界种子无效');
+  if((d.world.width!==undefined&&d.world.width!==WORLD_DEFAULT_WIDTH)||(d.world.height!==undefined&&d.world.height!==WORLD_DEFAULT_HEIGHT))
+   throw new Error('存档地图尺寸不受当前版本支持');
+ }
+ return d;
 }
 let worldInstanceSeq=0;
 function makeWorldInstanceId(seed){
@@ -138,12 +152,18 @@ const WORLD_BOOT=(()=>{
  const wm=search.match(/(?:^|[?&])world=([^&]+)(?:&|$)/);
  let queryWorldId=null;
  if(wm){try{queryWorldId=decodeURIComponent(wm[1])}catch(e){queryWorldId=wm[1]}}
- let saved=fresh?null:readBootSave(saveSlot);
- let fromLegacy=false;
- if(!saved&&!fresh&&(BOOT_CHALLENGE_QUERY||BOOT_LEGACY_QUERY)){
-  const legacy=readBootSave(LEGACY_CHALLENGE_SLOT);
-  if(legacy){saved=legacy;fromLegacy=true;bootSaveSlot=LEGACY_CHALLENGE_SLOT;}
- }
+ let saved=null,fromLegacy=false,error=null;
+ try{
+  const raw=localStorage.getItem(saveSlot);
+  // URL 本身不是删除授权；明确新建/重置后，统一槽已由按钮保存归档并清空。
+  if(fresh&&raw!==null)throw new Error('新世界链接不能覆盖已有存档，请先恢复现有世界或明确重置');
+  saved=parseStoredWorld(raw);
+  if(!saved&&!fresh&&(BOOT_CHALLENGE_QUERY||BOOT_LEGACY_QUERY)){
+   bootSaveSlot=LEGACY_CHALLENGE_SLOT;
+   const legacy=parseStoredWorld(localStorage.getItem(LEGACY_CHALLENGE_SLOT));
+   if(legacy){saved=legacy;fromLegacy=true;}else bootSaveSlot=saveSlot;
+  }
+ }catch(e){error=String(e?.message||e);saved=null;}
  const savedWorld=saved&&saved.world&&typeof saved.world==='object'?saved.world:null;
  const savedSeed=savedWorld?parseWorldSeed(savedWorld.seed):null;
  const store=readWorldStore();
@@ -158,6 +178,9 @@ const WORLD_BOOT=(()=>{
   const rec=queryWorldId?store.worlds.find(w=>w.id===queryWorldId):null;
   if(rec){seed=rec.seed;width=rec.width;height=rec.height;id=rec.id;name=rec.name;}
   else{seed=querySeed!==null?querySeed:WORLD_DEFAULT_SEED;id=makeWorldInstanceId(seed);}
+ }else if(error){
+  if(querySeed!==null)seed=querySeed;
+  id=makeWorldInstanceId(seed);
  }else{
   const activeRec=store.activeId?store.worlds.find(w=>w.id===store.activeId):null;
   if(activeRec){seed=activeRec.seed;width=activeRec.width;height=activeRec.height;id=activeRec.id;name=activeRec.name;}
@@ -166,9 +189,11 @@ const WORLD_BOOT=(()=>{
    id=makeWorldInstanceId(seed);
   }
  }
- name=ensureBootWorldRecord(store,saved,{id,seed,width,height,name});
- writeWorldStore(store);
- return {seed,width,height,id,name,fresh,hadSave:!!saved,fromLegacy};
+ if(!error){
+  name=ensureBootWorldRecord(store,saved,{id,seed,width,height,name});
+  writeWorldStore(store);
+ }
+ return {seed,width,height,id,name,fresh,hadSave:!!saved,fromLegacy,error};
 })();
 let freshBootConsumed=false;
 // 新世界启动参数只消费一次：进入游戏后把 ?new=1 与临时 world 参数从地址栏拿掉（保留 seed），

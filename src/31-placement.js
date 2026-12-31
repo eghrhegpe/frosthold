@@ -218,6 +218,12 @@ function planCorners({start:a,end:b}){
  if(mode==='road'||a.x===b.x||a.z===b.z)return [a,b];
  return [a,b,{x:a.x,z:b.z},{x:b.x,z:a.z}];
 }
+function houseOrderBudgetText(){
+ const people=HOUSE_BEDS;
+ const settle=people*10;
+ const annual=Math.round(people*FARM_SEASON_SECONDS*(3*GRAIN_PROCESS.rationRateOther+GRAIN_PROCESS.rationRateWinter));
+ return `住满 +${people} 人 · 安家 ${settle} 粮 · 每年约多吃 ${annual} 粮`;
+}
 function describePlan(plan,touch){
  const {start,end}=plan;
  let why='',text='';
@@ -250,6 +256,7 @@ function describePlan(plan,touch){
   const quote=touch&&cost?[(cost.wood||0)+' 木材',cost.stone&&cost.stone+' 石料'].filter(Boolean).join(' + '):'';
   text=first30&&mode==='mill'?lessonRoutePreview(end,why):
    why||name+(preview?' · '+rotation*90+'°':'')+(quote?' · '+quote:'')+(touch?(preview?' · 拖动微调':' · '+stoneSeconds()+' 秒 · +5 石料'):mode==='quarry'?' · 开凿 '+stoneSeconds()+' 秒 · +5 石料':' · 点击放置');
+  if(!why&&mode==='house')text+=' · '+houseOrderBudgetText();
   if(!why&&mode==='stonePit')text+=' · 地下剩余 '+pitStock(footprintCells(mode,end.x,end.z,rotation))+' 石料';
   if(!why&&preview)text+=stoneQuote(footprintCells(mode,end.x,end.z,rotation).filter(t=>t.type==='rock').length);
  }

@@ -1,5 +1,64 @@
 // Save compact simulation state; the scene is reconstructed from data on reload.
-let resettingSave=false;
+let resettingSave=false,persistenceLoading=false,persistenceWriteBlocked=false;
+let persistenceLastSavedAt=null,persistenceWriteError=null,persistenceWriteOperation=null,persistenceLoadError=null;
+function refreshPersistenceStatus(){
+ const status=$('saveStatus'),retry=$('saveRetry');
+ const last=persistenceLastSavedAt==null?'尚无成功保存':new Date(persistenceLastSavedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+ const msg=persistenceWriteBlocked?'读取失败 · 自动保存已暂停 · 请重新加载':persistenceWriteError?(persistenceWriteOperation==='clear'?'清除存档失败 · 未重开 · '+last:'保存失败 · 进度仅在内存 · '+last):(persistenceLastSavedAt==null?'等待自动保存':'已保存 '+last);
+ if(status.textContent!==msg)status.textContent=msg;
+ status.dataset.state=persistenceWriteBlocked||persistenceWriteError?'error':'ok';
+ status.title=persistenceWriteBlocked?(persistenceLoadError||'请重新加载原始存档'):(persistenceWriteError||'每 5 秒自动保存');
+ retry.textContent=persistenceWriteBlocked?'重新加载':'重试保存';
+ retry.hidden=persistenceLoadBlocked||(!persistenceWriteBlocked&&(!persistenceWriteError||persistenceWriteOperation==='clear'));
+}
+function reportPersistenceWriteError(error,operation="save"){
+ persistenceWriteOperation=operation;persistenceWriteError=String(error?.message||error);
+ console.warn(operation==='clear'?'清除存档失败':'存档保存失败',error);
+ refreshPersistenceStatus();
+}
+function failPersistenceLoad(error){
+ persistenceLoading=false;persistenceLoadBlocked=true;persistenceWriteBlocked=true;lessonPaused=true;
+ persistenceLoadError=String(error?.message||error);
+ console.warn('存档读取失败',error);
+ window.__frostReady=false;
+ document.body.dataset.persistenceBlocked='1';
+ // 前面模块已绑定输入；隔离除恢复对话框外的整个场景和 HUD。
+ const box=$('loading');
+ for(const el of document.body.children)if(el!==box&&el.tagName!=='SCRIPT')el.inert=true;
+ box.classList.remove('hide');box.textContent='';box.setAttribute('role','alertdialog');
+ box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','loadFailureTitle');
+ const panel=document.createElement('div');panel.className='saveRecovery';
+ const title=document.createElement('h2');title.id='loadFailureTitle';title.textContent='存档加载失败，游戏已暂停';panel.appendChild(title);
+ const detail=document.createElement('p');detail.textContent=persistenceLoadError;panel.appendChild(detail);
+ const note=document.createElement('p');note.textContent='原存档未覆盖。请重试加载，或先下载原档再明确重建世界。';panel.appendChild(note);
+ function action(id,label,fn){
+  const b=document.createElement('button');b.id=id;b.textContent=label;b.onclick=fn;panel.appendChild(b);
+ }
+ action('loadRetry','保留存档并重试',()=>{
+  // 避免误入 new=1 的链接重复触发同一个保留原档错误。
+  if(WORLD_BOOT.fresh){
+   const kept=String(location.search||'').replace(/^\?/,'').split('&').filter(p=>p&&p!=='new'&&p!=='new=1');
+   history.replaceState(null,'',(location.pathname||'')+(kept.length?'?'+kept.join('&'):'')+(location.hash||''));
+  }
+  location.reload();
+ });
+ action('loadExport','下载原始存档',()=>{
+  try{
+   const raw=localStorage.getItem(bootSaveSlot);
+   if(raw===null){note.textContent='没有可读取的原档，未修改存档。';return;}
+   const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+   const a=document.createElement('a');a.href=url;a.download='frosthold-save-backup.json';a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+   note.textContent='已请求下载原档，存档未删除。';
+  }catch(e){note.textContent='读取原档失败，未修改存档：'+String(e?.message||e);}
+ });
+ action('loadReset','明确清除统一存档并重开',()=>{
+  if(confirm('此操作将清除当前唯一的统一世界存档。请确认已备份需要保留的原档，仍要重开？')&&!startFreshWorld(WORLD.seed,true))
+   note.textContent='无法清除存档，未重开。请检查浏览器存储权限。';
+ });
+ box.appendChild(panel);
+ return false;
+}
 function restoreForestOptions(b){
  if(b.type!=='lumber')return {};
  // 旧档只有 forestMode（0 采伐 / 1 种植园 / 2 轮伐）；新档直接存两个开关，缺省按场景默认补种策略。
@@ -9,16 +68,31 @@ function restoreForestOptions(b){
  if(Number.isFinite(b.forestCutClock))out.forestCutClock=b.forestCutClock;
  return out;
 }
-function save(){if(resettingSave)return;if(typeof p2.familySerialize==='function')p2.familySerialize();if(typeof p2.peopleSync==='function')p2.peopleSync();const data={world:{id:WORLD.id,name:WORLD.name||null,seed:WORLD.seed,width:WORLD.width,height:WORLD.height},rngState:seed>>>0,cropBatchSeq,buildStage:buildSeqState().index,roleCaps,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millSite:mill?[mill.x,mill.z]:undefined,destSite:dest?[dest.x,dest.z]:undefined,destType:dest?dest.type:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime}))};try{localStorage.setItem(saveSlot,JSON.stringify(data))}catch(e){}if(typeof syncWorldSaveMeta==='function')syncWorldSaveMeta(data);}
-function load(){
+function collectSaveData(){
+ if(typeof p2.familySerialize==='function')p2.familySerialize();
+ if(typeof p2.peopleSync==='function')p2.peopleSync();
+ return {world:{id:WORLD.id,name:WORLD.name||null,seed:WORLD.seed,width:WORLD.width,height:WORLD.height},rngState:seed>>>0,cropBatchSeq,buildStage:buildSeqState().index,roleCaps,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millSite:mill?[mill.x,mill.z]:undefined,destSite:dest?[dest.x,dest.z]:undefined,destType:dest?dest.type:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime}))};
+}
+function save(){
+ if(resettingSave||persistenceLoading||persistenceLoadBlocked||persistenceWriteBlocked)return false;
+ try{
+  const data=collectSaveData();
+  localStorage.setItem(saveSlot,JSON.stringify(data));
+  if(typeof syncWorldSaveMeta==='function')syncWorldSaveMeta(data);
+  persistenceLastSavedAt=data.savedAt;persistenceWriteError=null;persistenceWriteOperation=null;
+  refreshPersistenceStatus();return true;
+ }catch(e){reportPersistenceWriteError(e);return false;}
+}
+function loadOnce(rawOverride=null){
  let d=null,normalizedBuildings=null,restoredCropBatchSeq=0,normalizedTrees=null,restoredTreeSeq=0,normalizedHerds=null,restoredHerdSeq=0,restoredWildlifeLedger=null,savedWildlifeFlag=null;
  // 阶段 1（只解析/迁移/预验证，不写任何游戏状态）：失败直接拒绝整次加载。
  try{
-  let rawSave=localStorage.getItem(saveSlot);
+  let rawSave=rawOverride!=null?rawOverride:localStorage.getItem(saveSlot);
   // 旧挑战存档只在统一槽为空时只读载入；下一步保存会写入统一槽，旧槽原样保留。
-  if(rawSave==null&&WORLD_BOOT.fromLegacy)rawSave=localStorage.getItem(LEGACY_CHALLENGE_SLOT);
-  d=JSON.parse(rawSave);
-  if(d&&WORLD_BOOT.fresh&&!freshBootConsumed){d=null;try{localStorage.removeItem(saveSlot)}catch(e){}}
+  if(rawSave==null&&rawOverride==null&&WORLD_BOOT.fromLegacy)rawSave=localStorage.getItem(LEGACY_CHALLENGE_SLOT);
+  // An address bar query alone cannot authorize deleting any existing save.
+  if(rawOverride==null&&rawSave!==null&&WORLD_BOOT.fresh&&!freshBootConsumed)throw new Error('新世界链接不能覆盖已有存档');
+  d=parseStoredWorld(rawSave);
   if(d&&d.world&&Number.isInteger(d.world.seed)&&(d.world.seed>>>0)!==WORLD.seed)throw new Error(`存档世界种子 ${d.world.seed} 与当前地图种子 ${WORLD.seed} 不一致`);
   if(d){
    // 场景功能开关随本局存档恢复：明确保存的 wildlife 优先；旧档有鹿群但无 features 时推断启用。
@@ -78,8 +152,8 @@ function load(){
    }
    if(d.resources){d.resources={...d.resources};delete d.resources.stoneHouseKeys;}
   }
- }catch(e){console.warn('存档读取失败',e);return;}
- if(!d){clearStarterBuffer();seedStarterRoads();if(typeof ensureWildlife==='function')ensureWildlife();if(typeof worldSpatialDiagnostics==='object')worldSpatialDiagnostics={count:0,items:[],truncated:false,checkedAt:null};return;}
+ }catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取失败',e);return false;}
+ if(!d){clearStarterBuffer();seedStarterRoads();if(typeof ensureWildlife==='function')ensureWildlife();if(typeof worldSpatialDiagnostics==='object')worldSpatialDiagnostics={count:0,items:[],truncated:false,checkedAt:null};if(rawOverride==null)persistenceLastSavedAt=null;return true;}
  // 阶段 2：预验证通过后再正式恢复；恢复中途失败也中止，不进入后续人口/家庭收尾。
  try{
   if(d.world&&typeof d.world==='object'){
@@ -139,7 +213,7 @@ function load(){
  }
  rebuildPlots();syncDrops();
  for(const t of grid){t.road=false;if(t.roadMesh){world.remove(t.roadMesh);t.roadMesh=null;}}
- for(const [x,z] of (d.roads||[])){let t=grid[z*SIZE+x];if(t&&!t.road){t.road=true;addRoadMesh(t)}}shadowDirty=true;_spotsVersion++;}catch(e){console.warn('存档读取失败',e);return;}
+ for(const [x,z] of (d.roads||[])){let t=grid[z*SIZE+x];if(t&&!t.road){t.road=true;addRoadMesh(t)}}shadowDirty=true;_spotsVersion++;}catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取失败',e);return false;}
  // 阶段 3：人口、岗位与家庭收尾（只在完整恢复成功后执行）。
  try{
  while(villagers.length<Math.min(d.population||5,popCap()))spawnVillager();villagers.forEach((v,i)=>{
@@ -166,12 +240,63 @@ function load(){
    else{delete old.worker;delete old.reserved;delete old.store;v.lot=null;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;if(v.state==='toPickup'||v.state==='return')v.state='idle'}
   }
  });reconcileFarmCrews();if(typeof p2.familyLoadEnd==='function')p2.familyLoadEnd();/* 2026-12-29 P1 修订：离线收益已整体移除。世界只在游戏实际运行时推进——读档不再按离开时长补发食物、不再推进季节/年份，工具损耗与物流同样不模拟。savedAt 字段仍写入存档，但只用于诊断展示；玩家暂停即真暂停。 */p2.afterLoad.forEach(fn=>fn());if(typeof diagnoseWorldSpatialConflicts==='function')diagnoseWorldSpatialConflicts();
- }catch(e){console.warn('存档读取失败',e);return;}
+ }catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取失败',e);return false;}
+ if(rawOverride==null)persistenceLastSavedAt=Number.isFinite(d.savedAt)?d.savedAt:null;
+ return true;
 }
-load();consumeFreshBootQuery();
+// 读档事务包装：先留存当前运行时的存档快照；读档任一阶段失败则回滚到快照。
+function load(){
+ if(persistenceLoading||persistenceLoadBlocked)return false;
+ // No save (including migration callbacks) may write while applying target or backup.
+ persistenceLoading=true;
+ let ok=false;
+ try{
+  if(WORLD_BOOT.error){persistenceLoadError=WORLD_BOOT.error;return false;}
+  ok=loadWithRollback();return ok;
+ }catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取失败',e);return false;}
+ finally{
+  persistenceLoading=false;persistenceWriteBlocked=!ok;
+  if(ok){persistenceLoadError=null;persistenceWriteError=null;persistenceWriteOperation=null;}
+  refreshPersistenceStatus();
+ }
+}
+function loadWithRollback(){
+ const backupWildlife=!!(SCENARIO.features&&SCENARIO.features.wildlife);
+ const backupBuildSeqSeenStage=buildSeqSeenStage;
+ const backupTileTypes=grid.map(t=>t.type);
+ const backupClearedRock=new Set(typeof clearedRock!=='undefined'?clearedRock:[]);
+ let backupRaw=null;
+ try{ backupRaw=JSON.stringify(collectSaveData()); }
+ catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取前备份当前状态失败',e); return false; }
+ if(loadOnce(null)) return true;
+ if(backupRaw!=null){
+  const targetError=persistenceLoadError;
+  const rolledBack=loadOnce(backupRaw);
+  persistenceLoadError=targetError;
+  if(SCENARIO.features)SCENARIO.features.wildlife=backupWildlife;
+  buildSeqSeenStage=backupBuildSeqSeenStage;
+  if(typeof clearedRock!=='undefined'){ clearedRock.clear(); backupClearedRock.forEach(k=>clearedRock.add(k)); }
+  grid.forEach((t,i)=>{
+   if(backupTileTypes[i]==='rock'&&t.type!=='rock'){
+    t.type='rock';
+    if(typeof setBoulderProgress==='function')setBoulderProgress(t,0);
+   }
+  });
+  if(rolledBack)console.warn('存档读取失败，已回滚到读档前状态');
+  else console.warn('存档读取失败，且回滚读档前状态也失败');
+ }
+ return false;
+}
+const persistenceBootOK=load();
+if(!persistenceBootOK)failPersistenceLoad(persistenceLoadError||'无法恢复存档');
+if(persistenceBootOK){
+ $('saveRetry').onclick=()=>persistenceWriteBlocked?location.reload():save();
+ consumeFreshBootQuery();
 // 首次从 ?first30 进入：存档尚无任务时附加一个属于当前世界的挑战；已有任务则保持同一世界同一存档。
 if(BOOT_CHALLENGE_QUERY){if(!lesson){attachChallengeTask(null,{pause:gameTime===0});save();}cleanChallengeQuery();}
 sampleEconomy();refreshHUD();setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 // Resize / mobile-friendly rendering budget.
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.15:1.5))});
-let last=performance.now(),acc=0,fpsFrames=0,fpsTime=0,lastHud=0,lastShadow=0;renderer.setAnimationLoop(now=>{let real=Math.min((now-last)/1000,.1);last=now;if(!lessonPaused)acc+=real*(lessonStopAt===null?gameSpeed:3);while(!lessonPaused&&acc>=.05){stepWorld(.05);acc-=.05}if(lessonPaused)acc=0;controls.update();/* DOM text: 10 Hz real time, decoupled from the simulation tick */if(now-lastHud>100){lastHud=now;refreshPlacement();refreshHUD();refreshSeasonHud();refreshAlert()}/* shadow map: 4 Hz + immediately after structural changes, not every frame */if(shadowDirty||now-lastShadow>250){shadowDirty=false;lastShadow=now;renderer.shadowMap.needsUpdate=true}syncCountryside(seasonIndex);updateLivingFx(now,real);try{renderer.render(scene,camera)}catch(error){window.__frostRecordError?.(error?.message||error);window.__frostFatalFromError?.();renderer.setAnimationLoop(null);return}fpsFrames++;fpsTime+=real;if(fpsTime>2){document.body.dataset.fps=Math.round(fpsFrames/fpsTime);fpsFrames=0;fpsTime=0}});
+let last=performance.now(),acc=0,fpsFrames=0,fpsTime=0,lastHud=0,lastShadow=0;renderer.setAnimationLoop(now=>{if(persistenceLoadBlocked||persistenceWriteBlocked)return;let real=Math.min((now-last)/1000,.1);last=now;if(!lessonPaused)acc+=real*(lessonStopAt===null?gameSpeed:3);while(!lessonPaused&&acc>=.05){stepWorld(.05);acc-=.05}if(lessonPaused)acc=0;controls.update();/* DOM text: 10 Hz real time, decoupled from the simulation tick */if(now-lastHud>100){lastHud=now;refreshPlacement();refreshHUD();refreshSeasonHud();refreshAlert()}/* shadow map: 4 Hz + immediately after structural changes, not every frame */if(shadowDirty||now-lastShadow>250){shadowDirty=false;lastShadow=now;renderer.shadowMap.needsUpdate=true}syncCountryside(seasonIndex);updateLivingFx(now,real);try{renderer.render(scene,camera)}catch(error){window.__frostRecordError?.(error?.message||error);window.__frostFatalFromError?.();renderer.setAnimationLoop(null);return}fpsFrames++;fpsTime+=real;if(fpsTime>2){document.body.dataset.fps=Math.round(fpsFrames/fpsTime);fpsFrames=0;fpsTime=0}});
+
+}

@@ -231,9 +231,7 @@ function demolishSelected(){if(!selected||selected.type==='hall')return;const b=
  if(displacedHomes.length)reassignDisplacedHomes(displacedHomes); // 容量守卫通过后，把被拆民居居民改派到剩余空床
  syncDrops();
  closeInspect();refreshHUD();message('建筑已拆除，回收了部分材料。')}
-// 世界生命周期（P0/P1）：重置=当前世界同种子重新开始并保留世界身份；新建世界=新种子/新地形/新世界身份；
-// 切换世界先保存当前世界到归档槽，再把目标世界的存档换入统一槽并刷新页面。二者都属于世界生命周期，
-// 不改变其他世界，也不依赖挑战任务状态。
+// 世界生命周期（P0）：重置=同种子重新开始；新建世界=新种子/新地形。二者都清空当前存档再由启动阶段生成世界。
 function worldBootQuery(seed,worldId){
  const parts=[];if(first30)parts.push('first30=1');if(WILDLIFE_QUERY)parts.push('wildlife=1');
  parts.push('new=1','seed='+((seed>>>0)));
@@ -244,32 +242,45 @@ function freshWorldSeed(){
  const mixed=(((Date.now()&0x7fffffff)^Math.imul(++worldInstanceSeq,2654435761))>>>0);
  return mixed||1;
 }
-function startFreshWorld(seed,worldId){
+function startFreshWorld(seed,worldId=null,confirmedRecovery=false){
+ // 兼容恢复对话框的 startFreshWorld(seed, true)：第二个布尔参数表示“玩家已明确确认清理存档”。
+ if(typeof worldId==='boolean'){confirmedRecovery=worldId;worldId=null;}
+ if(persistenceLoading||(persistenceLoadBlocked&&!confirmedRecovery))return false;
+ try{localStorage.removeItem(saveSlot)}catch(e){reportPersistenceWriteError(e,"clear");return false;}
  resettingSave=true;
- try{localStorage.removeItem(saveSlot)}catch(e){}
  location.search=worldBootQuery(seed,worldId);
+ return true;
 }
 function newWorld(seed){
+ if(resettingSave||persistenceLoading||persistenceLoadBlocked||persistenceWriteBlocked)return false;
  const s=seed==null?freshWorldSeed():parseWorldSeed(seed);
  if(s===null){message('世界种子必须是 0~4294967295 的整数。');return false;}
- // 新建世界前先保存并归档当前世界，保证玩家之后还能从世界列表切回来继续经营。
+ // 新建世界前把当前世界最新快照写入归档槽（不先改写统一槽：若随后清槽失败，原档字节保持原样）。
  if(WORLD&&WORLD.id){
-  save();
   try{
-   const currentRaw=localStorage.getItem(saveSlot);
-   if(currentRaw!=null)localStorage.setItem(worldArchiveKey(WORLD.id),currentRaw);
-  }catch(e){}
+   const data=collectSaveData();
+   localStorage.setItem(worldArchiveKey(WORLD.id),JSON.stringify(data));
+   syncWorldSaveMeta(data);
+  }catch(e){reportPersistenceWriteError(e,"archive");return false;}
  }
+ // 先清空统一槽再登记新世界；若存储拒绝写入，当前世界原档保持不动。
+ try{localStorage.removeItem(saveSlot)}catch(e){reportPersistenceWriteError(e,"clear");return false;}
  const store=readWorldStore();
  const id=makeWorldInstanceId(s);
  upsertWorldRecord(store,{id,seed:s,width:SIZE,height:SIZE,name:nextWorldName(store),hasSave:false,
   updatedAt:Date.now(),savedAt:null,year:1,gameTime:0,population:0,buildings:0,challenge:false});
  store.activeId=id;
  writeWorldStore(store);
- startFreshWorld(s,id);
+ resettingSave=true;
+ location.search=worldBootQuery(s,id);
  return s;
 }
-function resetCurrentWorld(){
+function resetCurrentWorld(confirmedRecovery=false){
+ if(persistenceLoading||(persistenceLoadBlocked&&!confirmedRecovery))return false;
+ try{
+  localStorage.removeItem(saveSlot);
+  localStorage.removeItem(worldArchiveKey(WORLD.id));
+ }catch(e){reportPersistenceWriteError(e,"clear");return false;}
  const store=readWorldStore();
  const existing=store.worlds.find(w=>w.id===WORLD.id);
  upsertWorldRecord(store,{
@@ -280,22 +291,23 @@ function resetCurrentWorld(){
  store.activeId=WORLD.id;
  writeWorldStore(store);
  resettingSave=true;
- try{localStorage.removeItem(saveSlot);localStorage.removeItem(worldArchiveKey(WORLD.id))}catch(e){}
  location.search=worldBootQuery(WORLD.seed,WORLD.id);
+ return true;
 }
 function switchWorld(id){
  if(!id||id===WORLD.id)return false;
- save();
+ if(persistenceLoading||persistenceLoadBlocked)return false;
  const store=readWorldStore();
  const target=store.worlds.find(w=>w.id===id);
  if(!target)return false;
+ if(!save()){message('当前世界保存失败，未切换世界。');return false;}
  try{
   const currentRaw=localStorage.getItem(saveSlot);
   if(currentRaw!=null)localStorage.setItem(worldArchiveKey(WORLD.id),currentRaw);
   const targetRaw=localStorage.getItem(worldArchiveKey(id));
   if(targetRaw!=null)localStorage.setItem(saveSlot,targetRaw);
   else localStorage.removeItem(saveSlot);
- }catch(e){return false;}
+ }catch(e){reportPersistenceWriteError(e,"switch");return false;}
  store.activeId=id;
  writeWorldStore(store);
  resettingSave=true;
@@ -305,6 +317,7 @@ function switchWorld(id){
 }
 function deleteWorld(id){
  if(!id||id===WORLD.id)return false;
+ if(persistenceLoading||persistenceLoadBlocked)return false;
  const store=readWorldStore();
  const idx=store.worlds.findIndex(w=>w.id===id);
  if(idx<0)return false;
@@ -313,11 +326,12 @@ function deleteWorld(id){
  try{localStorage.removeItem(worldArchiveKey(id))}catch(e){}
  return true;
 }
-document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=rotatePreview;$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm('确定清除当前世界存档并按当前世界种子重开？'))resetCurrentWorld()};$('newWorld').onclick=()=>{if(confirm('生成新种子并开始一张全新地形？'))newWorld()};
+document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.build)));$('rotate').onclick=rotatePreview;$('speed').onclick=()=>{gameSpeed=gameSpeed===1?2:gameSpeed===2?3:1;$('speed').textContent=`▶ ×${gameSpeed}`};$('reset').onclick=()=>{if(confirm('确定清除当前世界存档并按当前世界种子重开？'))resetCurrentWorld()};$('newWorld').onclick=()=>{if(confirm('保存并归档当前世界，再生成新种子开始一张全新地形？'))newWorld()};
 // exp/hotkeys-batch：桌面快捷键（实验原型）。数字/0 按 buildbar 顺序切模式，Space 暂停/继续，R 旋转，H 总览，F 定位所选。
 let lastSpeedForPause=1;
 document.querySelectorAll('#buildbar [data-build]').forEach((b,i)=>{if(i<=9)b.title=(b.title?b.title+' · ':'')+'快捷键 '+(i===9?'0':String(i+1));});
 window.addEventListener('keydown',ev=>{
+ if(persistenceLoadBlocked)return;
  if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;
  const tag=(ev.target&&ev.target.tagName||'').toLowerCase();
  if(tag==='input'||tag==='textarea'||ev.target&&ev.target.isContentEditable)return;

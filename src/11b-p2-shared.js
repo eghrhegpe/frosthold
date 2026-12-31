@@ -13,8 +13,8 @@
 //    再在本文件小步增加 emit/on 契约，当前全局快照已满足现有观察者。
 //    p2.wellbeing.declineStep 目前只有 17 一个观察者，仍保留直接包装（YAGNI，不另造第二套总线）。
 //
-// 2) p2.onLoad(fn)：带隔离的读档迁移注册。60-persistence-loop.js 仍按 p2.afterLoad 数组顺序执行；
-//    经本助手注册的迁移，单条抛错会被捕获并打印，不影响后续迁移。
+// 2) p2.onLoad(fn)：有序读档迁移注册。迁移失败交由 load() 回滚并锁定存档写入，
+//    不允许部分迁移成功后仍启动模拟和自动保存。普通 tick 观察者的隔离逻辑不变。
 //
 // 3) p2.ensureResource / p2.ensureDelivery：字段默认值 + 读档后重填。
 //    立即对当前 resources/deliveries 补默认（新开局/脚本直改），并通过 p2.onLoad 在 load() 用
@@ -44,10 +44,7 @@ p2.wellbeingStep=function(dt){
 
 p2.onLoad=function(fn){
   if(typeof fn!=='function')return;
-  p2.afterLoad.push(function(){
-    try{ fn(); }
-    catch(err){ if(typeof console!=='undefined')console.error('[p2.onLoad] 读档迁移异常:',err); }
-  });
+  p2.afterLoad.push(fn);
 };
 
 // 注意：target 必须是 getter 而不是对象引用——load() 会用存档对象整体替换 resources/deliveries

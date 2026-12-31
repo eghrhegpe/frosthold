@@ -1,0 +1,125 @@
+// Real built module, isolated in-memory storage and inert THREE, fault-injected migrations.
+// No real browser/player storage. Run node build.mjs && node tests/save-reliability.mjs.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const html=fs.readFileSync(process.argv[2]||path.join(root,'frosthold-threejs.html'),'utf8');
+const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import .*$/gm,'');
+const point=script.includes('const persistenceBootOK=load();')?'const persistenceBootOK=load();':'load();consumeFreshBootQuery();';
+assert.ok(script.includes(point));
+const injection="if(globalThis.__lateFault)p2.onLoad(()=>{if(!globalThis.__lateFault)return;if(globalThis.__lateFault!==2)globalThis.__lateFault=false;globalThis.__lateSnapshot??={year,wood:resources.wood};resources.wood+=7;globalThis.__saveDuringLoad=save();throw new Error('injected late migration');});";
+const src=script.replace(point,injection+point);
+const SLOT='frosthold-three-save',LEGACY='frosthold-first30-v1';
+let passes=0,failures=0;
+function check(name,fn){
+ try{fn();passes++;console.log('PASS',name);}
+ catch(e){failures++;console.error('FAIL',name,e?.stack||e);}
+}
+function boot({saved,legacy,query='',getFail=false,lateFault=false}={}){
+ const store=new Map(),els=new Map(),timers=[],events=[],reads=[],writes=[],removes=[],warnings=[];
+ if(saved!==undefined)store.set(SLOT,saved);if(legacy!==undefined)store.set(LEGACY,legacy);
+ const fault={get:getFail,set:false,remove:false};
+ let loop=null;
+ function stub(){
+  const t=function(){},p=new Proxy(t,{
+   get(o,k){if(k===Symbol.toPrimitive)return ()=>0;if(k===Symbol.iterator)return function*(){};if(k==='then')return undefined;if(k==='length')return 0;if(k in o)return o[k];if(k==='setAnimationLoop')return fn=>{loop=fn;};const v=stub();o[k]=v;return v;},
+   set(o,k,v){o[k]=v;return true;},apply(){return stub();},construct(){return stub();},has(){return true;}
+  });return p;
+ }
+ function element(){
+  const e=stub(),classes=new Set();
+  Object.assign(e,{dataset:{},children:[],textContent:'',title:'',hidden:false,inert:false,style:stub(),classList:{add(...a){a.forEach(v=>classes.add(v));},remove(...a){a.forEach(v=>classes.delete(v));},contains(v){return classes.has(v);},toggle(v,b){const on=b===undefined?!classes.has(v):!!b;on?classes.add(v):classes.delete(v);return on;}},
+   appendChild(c){this.children.push(c);return c;},setAttribute(){},querySelector(){return stub();},querySelectorAll(){return [];}});
+  return e;
+ }
+ function node(id){if(!els.has(id)){const e=element();e.id=id;els.set(id,e);}return els.get(id);}
+ const body=element();body.children=['game','loading','top','bottom','pagePanel'].map(node);
+ node('pagePanel').classList.add('open');
+ const doc={body,hidden:false,getElementById:node,createElement:element,querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(event,fn)=>events.push({event,fn,owner:'document'})};
+ const loc={search:query,pathname:'/',hash:'',reload(){}};
+ const hist={replaceState(_a,_b,u){const i=u.indexOf('?');loc.search=i<0?'':u.slice(i).split('#')[0];}};
+ const sandbox={console:{log(){},warn(...x){warnings.push(x.map(String).join(' '));},error(...x){warnings.push(x.map(String).join(' '));}},Math,Date,JSON,Number,String,Array,Object,Map,Set,isFinite,parseFloat,parseInt,performance,
+  setInterval(fn,ms){timers.push({fn,ms});return timers.length;},clearInterval(){},setTimeout:()=>0,clearTimeout(){},requestAnimationFrame:()=>0,cancelAnimationFrame(){},
+  addEventListener:(event,fn)=>events.push({event,fn,owner:'window'}),removeEventListener(){},matchMedia:()=>({matches:false,addEventListener(){}}),
+  innerWidth:1280,innerHeight:800,devicePixelRatio:1,location:loc,history:hist,navigator:{userAgent:'node'},__lateFault:lateFault,
+  localStorage:{getItem(k){reads.push(k);if(fault.get)throw new Error('SecurityError: blocked storage');return store.has(k)?store.get(k):null;},setItem(k,v){writes.push(k);if(fault.set)throw new Error('QuotaExceededError: full');store.set(k,String(v));},removeItem(k){removes.push(k);if(fault.remove)throw new Error('SecurityError: remove denied');store.delete(k);},clear(){store.clear();}},
+  document:doc,THREE:stub(),OrbitControls:class{constructor(){this.target=stub();}update(){}}
+ };
+ sandbox.window=sandbox;vm.createContext(sandbox);
+ new vm.Script(src+"\nglobalThis.__saveProbe={save,load,newWorld,startFreshWorld,get world(){return WORLD},get rng(){return seed},set rng(v){seed=v},get year(){return year},set year(v){year=v},get resources(){return resources},get paused(){return lessonPaused},get blocked(){return typeof persistenceLoadBlocked!=='undefined'&&persistenceLoadBlocked},get writesBlocked(){return typeof persistenceWriteBlocked!=='undefined'&&persistenceWriteBlocked},get challenge(){return lesson},attachChallengeTask,get speed(){return gameSpeed}};").runInContext(sandbox,{timeout:15000});
+ return {sim:sandbox.__saveProbe,sandbox,els,store,reads,writes,removes,fault,events,timers,doc,loc,warnings,get loop(){return loop;},node,
+  fireHidden(){doc.hidden=true;for(const e of events)if(e.event==='visibilitychange')e.fn();},
+  fireAuto(){for(const e of timers)if(e.ms===5000)e.fn();}
+ };
+}
+function expectClosed(x,raw,key=SLOT){
+ // Exercise the actual formerly unsafe save entry points before asserting flags:
+ // on stock this overwrites the synthetic raw slot rather than merely failing a new UI expectation.
+ const n=x.writes.length;x.fireAuto();x.fireHidden();const result=x.sim.save();
+ assert.ok(x.store.get(key)===raw,'original bytes changed after failed load + autosave/visibility/direct save');
+ assert.equal(result,false);assert.equal(x.writes.length,n,'must not even try to write on blocked page');
+ assert.equal(x.sim.blocked,true,'failed load must close page');assert.equal(x.sandbox.__frostReady,false,'must not mark game ready');assert.equal(x.sim.paused,true,'simulation paused');
+ assert.equal(x.loop,null,'no animation loop installed');assert.equal(x.timers.some(t=>t.ms===5000),false,'no 5s save timer installed');
+ assert.equal(x.events.some(e=>e.event==='visibilitychange'),false,'no visibility save listener installed');
+ assert.equal(x.doc.body.dataset.persistenceBlocked,'1');assert.equal(x.node('loading').classList.contains('hide'),false);
+ for(const e of x.doc.body.children.filter(y=>y!==x.node('loading')))assert.equal(e.inert,true);
+
+}
+const base=boot();base.sim.resources.wood=123;base.sim.year=7;base.sim.rng=0x12345678;
+base.sim.attachChallengeTask(null,{pause:false});
+base.sim.save();const saved=base.store.get(SLOT),data=JSON.parse(saved);
+check('normal native state roundtrip preserves world ID/seed/RNG/resources/challenge and schedules autosave',()=>{
+ const x=boot({saved,query:'?seed=999'});assert.equal(x.sandbox.__frostReady,true);assert.equal(x.sim.world.id,data.world.id);assert.equal(x.sim.world.seed,data.world.seed);
+ assert.equal(x.sim.rng,data.rngState);assert.equal(x.sim.resources.wood,data.resources.wood);assert.equal(x.sim.year,data.year);assert.ok(x.sim.challenge);assert.ok(x.loop);
+ x.fireAuto();assert.equal(JSON.parse(x.store.get(SLOT)).world.id,data.world.id);
+});
+check('storage write throws: explicit false; old bytes untouched; retry succeeds only on real write',()=>{
+ const x=boot({saved});const last=x.store.get(SLOT);x.sim.resources.wood+=9;x.fault.set=true;
+ assert.equal(x.sim.save(),false);assert.equal(x.store.get(SLOT),last);assert.match(x.node('saveStatus').textContent,/保存失败/);assert.equal(x.node('saveRetry').hidden,false);
+ x.fireAuto();x.fireHidden();assert.equal(x.store.get(SLOT),last);
+ x.fault.set=false;x.node('saveRetry').onclick();assert.equal(JSON.parse(x.store.get(SLOT)).resources.wood,data.resources.wood+9);assert.match(x.node('saveStatus').textContent,/已保存/);
+});
+for(const bad of ['{bad','null','[]','{}',JSON.stringify({...data,world:{...data.world,width:99}}),JSON.stringify({...data,trees:[{id:4,cell:1}]})])
+ check('invalid save preserved '+bad.slice(0,22),()=>{expectClosed(boot({saved:bad,query:'?first30'}),bad);});
+check('getItem SecurityError does not select fallback or create new save',()=>{
+ const x=boot({saved,legacy:saved,query:'?first30',getFail:true});expectClosed(x,saved);assert.ok(!x.reads.includes(LEGACY));assert.equal(x.store.get(LEGACY),saved);
+});
+check('late p2.onLoad fault after real state restoration invokes rollback, rejects in-load save and blocks failed boot; reload recovers',()=>{
+ const x=boot({saved,query:'?first30',lateFault:true});
+ assert.equal(x.sandbox.__lateSnapshot.wood,data.resources.wood);assert.equal(x.sandbox.__lateSnapshot.year,data.year);
+ assert.ok(x.store.get(SLOT)===saved,'migration hook overwrote the original slot while loading');assert.equal(x.sandbox.__saveDuringLoad,false);assert.ok(x.warnings.some(w=>w.includes('已回滚')),'one-shot migration fault must trigger native snapshot rollback');assert.notEqual(x.sim.resources.wood,data.resources.wood,'failed target not left active');expectClosed(x,saved);
+ const recovered=boot({saved:x.store.get(SLOT)});assert.equal(recovered.sandbox.__frostReady,true);assert.equal(recovered.sim.resources.wood,data.resources.wood);assert.equal(recovered.sim.world.id,data.world.id);
+});
+check('persistent late hook failure also prevents all writes when rollback itself fails',()=>{
+ const x=boot({saved,lateFault:2});assert.equal(x.sandbox.__lateSnapshot.wood,data.resources.wood);
+ assert.ok(x.warnings.some(w=>w.includes('回滚读档前状态也失败')));
+ assert.equal(x.sandbox.__saveDuringLoad,false);expectClosed(x,saved);
+});
+check('failed runtime load leaves original target bytes and inhibits already-installed autosave until actual successful load',()=>{
+ const x=boot({saved});const broken='{bad';x.store.set(SLOT,broken);
+ assert.equal(x.sim.load(),false);assert.ok(x.sim.writesBlocked);
+ assert.match(x.node('saveStatus').textContent,/自动保存已暂停/);
+ const n=x.writes.length;x.fireAuto();x.fireHidden();assert.equal(x.sim.save(),false);
+ assert.equal(x.writes.length,n);assert.equal(x.store.get(SLOT),broken);
+ x.store.set(SLOT,saved);assert.equal(x.sim.load(),true);assert.equal(x.sim.writesBlocked,false);
+ x.sim.resources.wood+=1;x.fireAuto();assert.equal(JSON.parse(x.store.get(SLOT)).resources.wood,data.resources.wood+1);
+});
+check('direct new=1 with existing world stays blocked and never deletes; deliberately cleared boot works',()=>{
+ const x=boot({saved,query:'?new=1&seed=444'});expectClosed(x,saved);assert.equal(x.removes.length,0);assert.equal(x.loc.search,'?new=1&seed=444');
+ const y=boot({query:'?new=1&seed=444'});assert.equal(y.sandbox.__frostReady,true);assert.equal(y.sim.world.seed,444);assert.equal(y.loc.search,'?seed=444');
+});
+check('explicit newWorld removes slot only on successful storage delete',()=>{
+ const x=boot({saved});x.fault.remove=true;assert.equal(x.sim.newWorld(222),false);assert.equal(x.store.get(SLOT),saved);assert.equal(x.loc.search,'');assert.match(x.node('saveStatus').textContent,/清除存档失败/);
+ x.fault.remove=false;assert.equal(x.sim.newWorld(222),222);assert.equal(x.store.has(SLOT),false);assert.match(x.loc.search,/new=1.*seed=222/);x.fireHidden();assert.equal(x.store.has(SLOT),false);
+});
+check('legacy slot only selected if unified key absent; malformed unified never falls back',()=>{
+ const legacy={...data,lesson:data.challenge};delete legacy.world;delete legacy.rngState;delete legacy.challenge;const raw=JSON.stringify(legacy);
+ const x=boot({legacy:raw,query:'?first30'});assert.equal(x.sandbox.__frostReady,true);assert.equal(x.sim.resources.wood,data.resources.wood);assert.ok(x.sim.challenge);
+ assert.equal(x.sim.save(),true);assert.ok(JSON.parse(x.store.get(SLOT)).world.id);assert.equal(x.store.get(LEGACY),raw);
+ const y=boot({saved:'{bad',legacy:raw,query:'?first30'});expectClosed(y,'{bad');assert.ok(!y.reads.includes(LEGACY));assert.equal(y.store.get(LEGACY),raw);
+});
+console.log('SAVE RELIABILITY SUMMARY:',passes+'/'+(passes+failures),'passed');
+process.exitCode=failures?1:0;
