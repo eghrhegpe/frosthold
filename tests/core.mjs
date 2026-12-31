@@ -135,6 +135,11 @@ globalThis.__sim = {
    };
    return tracker;
   },
+  probeProductionTargets(fn){
+   const orig=productionTargets; let calls=0;
+   productionTargets=()=>{calls++; throw new Error('production-targets-called')};
+   try{const r=fn();return {calls,threw:false,r}}catch(e){return {calls,threw:String(e&&e.message||e).includes('production-targets-called'),r:null}}finally{productionTargets=orig}
+  },
   countProductionTargets(fn){const orig=productionTargets;let n=0;productionTargets=()=>{n++;return orig()};try{const r=fn();return {n,r}}finally{productionTargets=orig}},
   regularForageUsed, regularForageLeft, regularForageTake, forageLeft, setImmigrationQuota, admissionPlan, scheduledAdmission, runScheduledAdmission, forageConsume, productionTargets, productionJobOpen, productionJobStopped,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
@@ -3876,20 +3881,83 @@ simCount+=8;
     { physical, scenario, mid, newBlocked, existingContinues, existingStops });
 }
 {
-  // T34：非生产岗位的派工/作业检查不触发生产目标扫描（先按岗位类型分流，再算目标）。
+  // T34：非生产岗位的派工/退岗检查不依赖生产目标计算；生产岗位才依赖。
+  // 用“调用即抛错”的探针替代精确次数断言：未来加缓存或改实现路径也不会误报。
   const sim = boot(); simCount++;
-  const other = sim.countProductionTargets(() => {
+  const other = sim.probeProductionTargets(() => {
     const open = sim.productionJobOpen({ type: 'plot' });
     const stopped = sim.productionJobStopped({ type: 'plot' });
     const gatherOpen = sim.productionJobOpen({ type: 'gather' });
     const lumberStopped = sim.productionJobStopped({ type: 'lumber' });
     return open === true && stopped === false && gatherOpen === true && lumberStopped === false;
   });
-  const prod = sim.countProductionTargets(() => sim.productionJobOpen({ type: 'mine' }));
-  const prodStopped = sim.countProductionTargets(() => sim.productionJobStopped({ type: 'blacksmith' }));
-  check('T34 非生产岗位（农田/采集/护林）的派工与退岗检查不计算生产目标；木柴/矿场/铁匠铺才触发',
-    other.n === 0 && other.r === true && prod.n === 1 && prodStopped.n === 1,
-    { other, prod, prodStopped });
+  const prodOpen = sim.probeProductionTargets(() => sim.productionJobOpen({ type: 'mine' }));
+  const prodStopped = sim.probeProductionTargets(() => sim.productionJobStopped({ type: 'blacksmith' }));
+  check('T34 非生产岗位（农田/采集/护林）的派工与退岗检查不触发生产目标计算；矿场/铁匠铺必须依赖生产目标',
+    other.calls === 0 && !other.threw && other.r === true && prodOpen.threw && prodStopped.threw,
+    { other, prodOpen, prodStopped });
+}
+{
+  // T35：生产目标性质测试（固定随机种子、五百组输入）。验证关系而非单组数字：
+  // 库存↑缺口不增；在途↑缺口不增；缺口非负；库存+在途达目标归零；矿石=2×缺口；已交付与在途各只结算一次。
+  const rnd = xorshift(20261231);
+  const ri = n => Math.floor(rnd() * n);
+  const free = boot(); simCount++;
+  free.groundLots.splice(0, free.groundLots.length);
+  const cap = free.p2.tools.cap();
+  const failFree = [];
+  for (let i = 0; i < 500 && failFree.length < 3; i++) {
+    const stock = ri(cap + 6), pending = ri(cap + 6);
+    free.resources.tools = stock;
+    free.groundLots.splice(0, free.groundLots.length, { kind: 'tool', amount: pending });
+    const t = free.productionTargets();
+    const expect = Math.max(0, cap - stock - pending);
+    if (t.tools.demand !== expect || t.tools.demand < 0 || t.ore.target !== 2 * expect || t.tools.orderDemand !== 0)
+      failFree.push({ i, stock, pending, got: t.tools, ore: t.ore.target, expect });
+    // 单调性：库存或在途各 +1，缺口不得增加。
+    free.resources.tools = stock + 1;
+    const tStock = free.productionTargets();
+    free.resources.tools = stock; free.groundLots[0].amount = pending + 1;
+    const tPending = free.productionTargets();
+    if (tStock.tools.demand > t.tools.demand || tPending.tools.demand > t.tools.demand)
+      failFree.push({ i, stock, pending, monotonic: [t.tools.demand, tStock.tools.demand, tPending.tools.demand] });
+  }
+  const chal = boot(null, true); simCount++;
+  chal.groundLots.splice(0, chal.groundLots.length);
+  const failChal = [];
+  for (let i = 0; i < 500 && failChal.length < 3; i++) {
+    const order = ri(60), delivered = ri(60), pending = ri(25);
+    chal.lesson.order = order; chal.deliveries.tools = delivered;
+    chal.groundLots.splice(0, chal.groundLots.length, { kind: 'tool', amount: pending });
+    const t = chal.productionTargets();
+    const expect = Math.max(0, order - delivered - pending);
+    if (t.tools.demand !== expect || t.tools.orderDemand !== expect || t.ore.target !== 2 * expect || t.tools.demand < 0)
+      failChal.push({ i, order, delivered, pending, demand: t.tools.demand, orderDemand: t.tools.orderDemand, ore: t.ore.target, expect });
+    // 已交付与在途各只抵扣一次：delivered+1 时缺口恰减 1（若仍有缺口），pending+1 同理。
+    if (expect > 0) {
+      chal.deliveries.tools = delivered + 1;
+      const tDel = chal.productionTargets();
+      chal.deliveries.tools = delivered; chal.groundLots[0].amount = pending + 1;
+      const tPen = chal.productionTargets();
+      if (tDel.tools.demand !== expect - 1 || tPen.tools.demand !== expect - 1)
+        failChal.push({ i, order, delivered, pending, oneTime: [expect, tDel.tools.demand, tPen.tools.demand] });
+    }
+  }
+  // 冬季季节剩余时长：目标随剩余时间单调不增，且不小于储备。
+  const fuelProps = [];
+  const fuelCfg = chal.SCENARIO.policies.production.fuel;
+  const pop = chal.villagers.length + (fuelCfg.includePlannedArrivals ? chal.scenarioRun.quota : 0);
+  let prev = Infinity;
+  for (const time of [0, 20, 45, 70, 89]) {
+    chal.seasonIndex = 3; chal.seasonTime = time;
+    const got = chal.productionTargets().firewood.target;
+    const want = Math.max(0, Math.ceil(pop * fuelCfg.perPerson * (90 - time) + fuelCfg.reserve));
+    if (got !== want || got > prev || got < fuelCfg.reserve) fuelProps.push({ time, got, want, prev });
+    prev = got;
+  }
+  check('T35 生产目标性质：库存/在途单调性、缺口非负、目标归零、矿石=2×缺口、交付与在途各结算一次、冬季剩余时长单调',
+    failFree.length === 0 && failChal.length === 0 && fuelProps.length === 0,
+    { failFree, failChal, fuelProps });
 }
 
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------
