@@ -1,6 +1,6 @@
 # Phase 3.1 交接文档 — 多物种生态底座的边界加固与玩家入口
 
-> 对应分支：`exp/world-phase31`（基线 `main/e1f199d`，Phase 3 首版；合并时同步了当时最新 `origin/main` 的 Phase 6 / T3 改动）
+> 对应分支：`exp/world-phase31`（基线 `main/e1f199d`，Phase 3 首版；合并时同步了当时最新 `origin/main` 的 Phase 6 / T3 / 三层谷物经济改动）
 > 状态：P0/P1/P2 全部落地；默认场景仍 `wildlife:false`，不改变既有经济、golden 与策略曲线。
 
 ## 1. 这次解决了什么
@@ -54,6 +54,12 @@ Phase 3.1 不增加第四种自然对象，不引入 ECS / WorldEntity 基类 / 
 - `tests/inspect_browser.py`：新增点击 `#forestPine/#forestOak`、`#sitePlantPine/#sitePlantOak` 的浏览器断言；新增 `?wildlife=1` 页面断言 `wildlife-herds` 存在且有 6 只代表性鹿。
 - `docs/world-entities-phase-design.md`：状态行、树木身份边界、鹿群 `foodReserve` 语义更新。
 
+
+### 合并主线时修复的基线问题（三层谷物经济）
+- `src/69-mobile-tools.js`：`ECON_QUICK_GROUPS` 库存资源组补上 `flour`。主线新增 `flowKeys.flour` 后面板循环找不到对应按钮，`setAttribute` 抛错导致移动端经济详情整块空白；补入口后经济详情恢复正常。
+- `tests/inspect_browser.py`：存储详情夹具改用新单账本字段 `foodStock:11, flourStock:0`（旧 `foodStock:7 + rawGrain:4` 不再合并计入）；施工进度断言改用 `house`，避免谷仓详情优先显示库存。
+- `tests/quick_panels.py`：粮食经济详情断言更新为主线新文案“口粮（含原粮/面包等即食）”。
+
 ## 3. 验证结果（2026-12-31）
 
 在 `/home/user/frosthold/_worktrees/p1-port` 执行：
@@ -68,7 +74,7 @@ python3 tests/quick_panels.py
 ```
 
 结果：
-- `node tests/core.mjs`：`CORE SUMMARY: 451/451 passed; booted 341 fresh sims; 159462 ms total`
+- `node tests/core.mjs`：`CORE SUMMARY: 453/453 passed; booted 345 fresh sims; 159455 ms total`
 - `node tests/budget.mjs`：`3/3 hard gates passed; 2 size warning(s)`（源码/构建 HTML 体积提示为既有 WARN，不阻断）
 - `check_align.py`：`ALIGN SUMMARY: 31 ok, 0 bad, pageerrors: []`
 - `inspect_browser.py`：通过；输出 `wildlife visual {'root': True, 'count': 6}`，1360/360/320 全部建筑检查通过
@@ -96,7 +102,7 @@ cd /home/user/frosthold/_worktrees/p1-port
 git status --short
 git log --oneline -3
 node build.mjs                         # 生成不入库的 frosthold-threejs.html
-node tests/core.mjs                    # 核心回归，约 160s，期望 451/451
+node tests/core.mjs                    # 核心回归，约 160s，期望 453/453
 node tests/budget.mjs                  # 3/3 hard gates
 python3 tests/check_align.py frosthold-threejs.html
 python3 tests/inspect_browser.py       # 浏览器 UI + ?wildlife=1 鹿群断言

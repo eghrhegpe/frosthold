@@ -4,10 +4,10 @@ import first30_browser as ui
 harness = ui.harness
 harness.HOOK += """
 window.checkDetails=()=>{
- const b={type:'barn',progress:1,foodStock:7,rawGrain:4,workers:[]};
+ const b={type:'barn',progress:1,foodStock:11,flourStock:0,workers:[]};
  const check=(expected,actual)=>{if(!actual.includes(expected))throw Error(expected+' / '+actual)};
  check('已存 11.0 / 30',buildingInfo(b).detail);
- Object.assign(b,{progress:0,obstacles:[{kind:'rock',progress:.5}],materialsRequired:12,
+ Object.assign(b,{type:'house',progress:0,obstacles:[{kind:'rock',progress:.5}],materialsRequired:12,
                   materialsDelivered:3,materialsInTransit:4});
  if(buildingInfo(b).progress!==.5)throw Error('clearing progress');
  b.obstacleIndex=1;
