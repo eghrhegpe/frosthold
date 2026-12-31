@@ -66,6 +66,8 @@ function makeStub() {
   return proxy;
 }
 
+import { applyCommonConfig, makeCanonicalFixture, loadCanonicalFixture, projectSimulation, diffSnapshots, snapshotJSON } from './equivalence.mjs';
+
 const HOOK = `
 globalThis.__sim = {
    forestRange,forestTask,forestTrees,forestryCandidates,forestOptions,productionQueue,hasRoom,pickupRoute,needsCarrier,setForestOption,clearingApproach,
@@ -83,12 +85,14 @@ globalThis.__sim = {
    this.searches=0;
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
-  rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
+  rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, dropMeshes, finishLot, reservedFood, storedFood, cropStage, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,setToolOrder,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
   set routeSeed(v){seed=v},
+  get rngState(){return typeof __getRngState==='function'?__getRngState():null}, set rngState(v){if(typeof __setRngState==='function')__setRngState(v)},
+  get plantedTreeIds(){return plantedTreeIds}, get groundLots(){return groundLots}, get workOptions(){return workOptions},
   get resources(){return resources}, set resources(v){resources=v},
   get buildings(){return buildings}, get villagers(){return villagers}, get grid(){return grid},
   get removedForest(){return removedForest}, stoneSeconds,pitStock,get clearedRock(){return clearedRock}, get excavations(){return excavations},
@@ -183,6 +187,7 @@ function boot(randomSeed, tutorial=false, audit=null) {
     THREE: makeStub(),
     OrbitControls: class { constructor() { this.target = makeStub(); } update() {} },
   };
+  if(randomSeed!=null){sandbox.__getRngState=()=>randomSeed;sandbox.__setRngState=v=>{randomSeed=v>>>0};}
   if(audit)sandbox.observeIntent=audit.observe;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
@@ -4917,6 +4922,83 @@ simCount+=8;
   {blocked,allowed});
  sim.buildings.pop();
 }
+// ---- T52 Phase 6 等价测试底座：规范化初始世界 S、统一政策 P、同随机种子/事件 E，逐 tick 比较逻辑投影 ----
+{
+ const free = boot(20261231), chal = boot(20261231, true); simCount += 2;
+ applyCommonConfig(free); applyCommonConfig(chal);
+ const fixture = makeCanonicalFixture(free);
+ loadCanonicalFixture(free, fixture, 1234567);
+ loadCanonicalFixture(chal, fixture, 1234567);
+ const baseFree = projectSimulation(free), baseChal = projectSimulation(chal);
+ const baseDiff = diffSnapshots(baseFree, baseChal);
+ check('T52a 规范化世界 S 对齐：自由经营与五年挑战入口装载同一存档/同政策后投影逐字段一致，且投影含逻辑 ID、林食账本与 RNG',
+  baseDiff.length === 0
+  && baseFree.rngState === 1234567 && baseChal.rngState === 1234567
+  && baseFree.scenarioRun && baseFree.scenarioRun.toolOrder === 0
+  && Array.isArray(baseFree.forestLedger.used) && baseFree.forestLedger.seasonKey === 4
+  && baseFree.buildings.length > 0 && baseFree.villagers.length === 5
+  && baseFree.buildings.some(b => /^lumber@/.test(b.key)),
+  { diffs: baseDiff.slice(0, 5), rng: baseFree.rngState, buildings: baseFree.buildings.length, villagers: baseFree.villagers.length });
+
+ const script = [
+  { t: 1, apply: s => { s.scenarioRun.toolOrder = 6; } },
+  { t: 3, apply: s => { s.scenarioRun.protectForage = false; } },
+  { t: 5, apply: s => { s.scenarioRun.helpUntil = 25; } },
+ ];
+ let next = 0; const checkpointFailures = [];
+ const compareAt = label => {
+  const d = diffSnapshots(projectSimulation(free), projectSimulation(chal));
+  if (d.length) checkpointFailures.push({ label, pairs: d.slice(0, 4) });
+  return d;
+ };
+ for (let step = 0; step < 3600; step++) {
+  const t = free.gameTime;
+  while (next < script.length && t + 1e-9 >= script[next].t) {
+   script[next].apply(free); script[next].apply(chal); next++;
+  }
+  free.stepWorld(0.05); chal.stepWorld(0.05);
+  if (Math.abs(free.gameTime - chal.gameTime) > 1e-9) {
+   checkpointFailures.push({ label: 'time', a: free.gameTime, b: chal.gameTime }); break;
+  }
+  if ([20, 200, 900, 1800, 3600].includes(step + 1)) compareAt(`step${step + 1}`);
+ }
+ const sFree = projectSimulation(free), sChal = projectSimulation(chal);
+ const endDiff = diffSnapshots(sFree, sChal);
+ const refsPresent = sFree.villagers.some(v => v.job !== null) && sFree.buildings.every(b => Array.isArray(b.workers));
+ check('T52b 同 S/P/E 两入口运行180s（含强制订单6、关闭林木保护、教学救济截止、换季两次）各检查点规范化投影一致，逻辑引用与RNG一致',
+  endDiff.length === 0 && checkpointFailures.length === 0 && next === script.length
+  && Math.abs(free.gameTime - 180) < 1e-6 && sFree.time.seasonIndex === 2 && refsPresent,
+  { endDiffs: endDiff.slice(0, 6), checkpointFailures: checkpointFailures.slice(0, 4), time: free.gameTime,
+    seasonIndex: sFree.time.seasonIndex, rngEqual: sFree.rngState === sChal.rngState,
+    lots: sFree.groundLots.length, villagers: sFree.villagers.length });
+
+ // 存档恢复：同一世界在换季点存读后重绑引用，恢复出同一投影并继续走同一批 tick
+ const savedRng = free.rngState;
+ free.save(); chal.save();
+ free.load(); free.rngState = savedRng;
+ chal.load(); chal.rngState = savedRng;
+ const afterLoadDiff = diffSnapshots(projectSimulation(free), projectSimulation(chal));
+ for (let i = 0; i < 100; i++) { free.stepWorld(0.05); chal.stepWorld(0.05); }
+ const postLoadDiff = diffSnapshots(projectSimulation(free), projectSimulation(chal));
+ check('T52c 换季点存档读档后两入口投影一致，继续5s仍一致（对象引用重绑后逻辑 ID 不变）',
+  afterLoadDiff.length === 0 && postLoadDiff.length === 0,
+  { afterLoad: afterLoadDiff.slice(0, 4), postLoad: postLoadDiff.slice(0, 4) });
+
+ // 防止等价测试自证：人为破坏引用/数值时差异定位必须报出具体路径
+ const tampered = JSON.parse(JSON.stringify(sFree));
+ tampered.villagers[0].job = '<broken-job>';
+ tampered.villagers[1].farmPost = '<broken-post>';
+ tampered.buildings[0].workers = [99];
+ tampered.forestLedger.used = [['999', 1]];
+ const td = diffSnapshots(sFree, tampered);
+ check('T52d diff 工具不是自证：注入村民岗位/农职、建筑工人引用和林食账本差异都能被定位到具体路径',
+  td.some(d => d.path.includes('villagers[0].job'))
+  && td.some(d => d.path.includes('villagers[1].farmPost'))
+  && td.some(d => d.path.includes('buildings[0].workers'))
+  && td.some(d => d.path.includes('forestLedger.used')),
+  { paths: td.slice(0, 8).map(d => d.path) });
+}
+
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);
