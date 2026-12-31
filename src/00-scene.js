@@ -19,8 +19,22 @@ const tileBucket={grass:[],grass2:[],forest:[],water:[]};
 for(let z=0;z<SIZE;z++)for(let x=0;x<SIZE;x++){let wx=x-HALF+.5,wz=z-HALF+.5,r=rnd(),type='grass';const plaza=Math.abs(wx)<4.5&&Math.abs(wz)<4.5;/* the central plaza is always clean grass: starter buildings, spawn points and the stockpile never share a tile with trees or boulders */if(plaza)type='grass';else if((x<3&&z<7)||(x>17&&z>14))type='water';else if(r<.19&&Math.hypot(wx+5,wz-2)>4)type='forest';else if(r<.25)type='rock';let y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,y};grid.push(t);tileBucket[type==='water'?'water':type==='forest'?'forest':(type==='rock'||r>.5)?'grass':'grass2'].push(t)}
 for(const key of ['grass','grass2','forest','water']){const list=tileBucket[key],im=new THREE.InstancedMesh(terrainGeo,mats[key],Math.max(1,list.length));list.forEach((t,i)=>{t.tileSlot=i;dummy.position.set(t.wx,t.y-.08,t.wz);dummy.scale.set(.99,.99,.99);dummy.rotation.set(0,0,0);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix)});im.count=list.length;im.receiveShadow=true;im.frustumCulled=false;im.instanceMatrix.needsUpdate=true;ground.add(im)}
 // Water shore stones and ground decoration are batched into instanced meshes.
-const treeGeo=new THREE.ConeGeometry(.43,1.05,6);const trunkGeo=new THREE.CylinderGeometry(.09,.13,.48,5);const treePositions=[];for(const t of grid)if(t.type==='forest'){for(let k=0;k<3;k++)treePositions.push({x:t.wx+(rnd()-.5)*.65,z:t.wz+(rnd()-.5)*.65,s:.75+rnd()*.55,cell:t.z*SIZE+t.x});}
-const treeInst=new THREE.InstancedMesh(treeGeo,mats.leaf,treePositions.length);const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treePositions.length);treePositions.forEach((p,i)=>{dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=rnd()*6.28;dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix)});treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*SIZE+t.x)),felled=0;for(let i=0;i<treePositions.length;i++){if(ids.has(treePositions[i].cell)&&!removedForest.has(i)){dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);trunkInst.setMatrixAt(i,dummy.matrix);removedForest.add(i);felled++;}}treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;return felled;}
+// Lift the canopy above the trunk while retaining the existing felling and sapling pivots.
+// The asymmetry reads differently at each tree's seeded rotation.
+const treeGeo=new THREE.DodecahedronGeometry(.405,0);
+const crownVertices=treeGeo.attributes.position;
+for(let i=0;i<crownVertices.count;i++){
+ const x=crownVertices.getX(i),y=crownVertices.getY(i),z=crownVertices.getZ(i);
+ const width=1-y*.38;
+ crownVertices.setXYZ(i,x*width+y*.14,.205+y*1.11+x*.13,z*width*.91);
+}
+treeGeo.computeVertexNormals();
+const trunkGeo=new THREE.CylinderGeometry(.09,.13,.48,5);const treePositions=[];for(const t of grid)if(t.type==='forest'){for(let k=0;k<3;k++)treePositions.push({x:t.wx+(rnd()-.5)*.65,z:t.wz+(rnd()-.5)*.65,s:.75+rnd()*.55,cell:t.z*SIZE+t.x});}
+// Separate foliage from the crop and building materials. A single batch still draws the forest.
+const canopyMat=mats.leaf.clone();
+canopyMat.color.setHex(0xffffff);
+const treeInst=new THREE.InstancedMesh(treeGeo,canopyMat,treePositions.length);
+const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treePositions.length);treePositions.forEach((p,i)=>{dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=rnd()*6.28;dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix)});treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*SIZE+t.x)),felled=0;for(let i=0;i<treePositions.length;i++){if(ids.has(treePositions[i].cell)&&!removedForest.has(i)){dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);trunkInst.setMatrixAt(i,dummy.matrix);removedForest.add(i);felled++;}}treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;return felled;}
 // Scatter a few stones and tufts as cheap instances.
 // Small, scattered surface stones: they read as ordinary ground clutter, not giant mineable boulders.
 // Rock tiles remain a finite, non-regenerating obstacle/resource record in the simulation.
@@ -39,6 +53,30 @@ for(const t of boulderCells){
 boulderInst.count=rockInstanceCursor;boulderInst.instanceMatrix.needsUpdate=true;boulderInst.castShadow=true;deco.add(boulderInst);const clearedRock=new Set(),excavations=[];
 function hideRockInstances(t){if(!t)return;for(const i of (t.boulderIndices||[])){dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();boulderInst.setMatrixAt(i,dummy.matrix)}boulderInst.instanceMatrix.needsUpdate=true}
 function removeBoulder(t){if(!t||t.type!=='rock')return false;hideRockInstances(t);clearedRock.add(t.z*SIZE+t.x);t.type='grass';/* rock tiles already live in the 'grass' terrain instance bucket, so the ground colour is identical without touching the instanced mesh; a rock tile can also be removed by a construction crew: drop any quarry job pointing at it and free its worker */for(let i=excavations.length-1;i>=0;i--){const q=excavations[i];if(q.key===t.z*SIZE+t.x||q.t===t){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0;}}excavations.splice(i,1);}}return true;}function setTreeClearProgress(i,progress){if(i==null||removedForest.has(i))return;const p=treePositions[i];if(!p)return;dummy.position.set(p.x,heightAt(p.x,p.z)+p.s*.5*(1-progress*.7),p.z);dummy.scale.set(p.s,p.s*(1-progress*.72),p.s);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();treeInst.setMatrixAt(i,dummy.matrix);dummy.position.set(p.x,heightAt(p.x,p.z)+.22,p.z);dummy.scale.set(.85,1-progress*.65,.85);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();trunkInst.setMatrixAt(i,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true}
+// Meadow, grass, understory, river and canopy swatches. No simulation RNG calls.
+const countrysideSeasons=[
+ [0xa4c779,0xadc97f,0x7ca15d,0x73acb2,[0x75a755,0x92b960,0x61964d,0x87b55d,0xe8b7b0]],
+ [0x91b265,0x99b96d,0x64864e,0x669eaa,[0x48784e,0x659448,0x528958,0x799e4b,0x3e704c]],
+ [0xb5ac65,0xc1b672,0x96824c,0x72989b,[0xc87937,0xe0ac46,0xaa5234,0x8c944c,0xd3923b]],
+ [0xd6dfd8,0xe1e8e1,0xa6b6af,0x89aeb9,[0x95afa4,0xb8c9bc,0x829b91,0xd0d9ce,0x8ca099]]
+];
+let landscapeSeason=-1;
+function syncCountryside(season){
+ if(landscapeSeason===season)return;
+ const [meadow,grass,understory,water,leaves]=countrysideSeasons[season];
+ mats.grass.color.setHex(meadow);mats.grass2.color.setHex(grass);
+ mats.forest.color.setHex(understory);mats.water.color.setHex(water);
+ const tint=new THREE.Color();
+ treePositions.forEach((p,i)=>{
+  // Sparse spring blossom; related tones cluster within a stand.
+  const key=(Math.imul(p.cell+1,2654435761)>>>0)>>>16;
+  const shade=season===0&&key%13===0?4:(key+i%3)%(season===0?4:5);
+  treeInst.setColorAt(i,tint.setHex(leaves[shade]));
+ });
+ if(treeInst.instanceColor)treeInst.instanceColor.needsUpdate=true;
+ landscapeSeason=season;
+}
+syncCountryside(0);
 // Only logged trunks are eligible for replanting. Clearing land never creates a nursery.
 const stumps=new Set(),saplings=new Map();
 function drawRegrowth(id,left){
