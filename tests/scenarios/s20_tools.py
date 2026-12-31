@@ -3,7 +3,7 @@
 Migrated to the current quick-panel UI and local input buffers (src/12c-building-buffers.js):
   S20.1 build page industry cards for mine + blacksmith exist and enter the matching placement mode
   S20.2 mine rejected on open ground, placeable next to rock, hauls ore after completion
-  S20.3 blacksmith turns 2 local ore + 1 wood into 1 tool (2 crafts) and stops at tools=30
+  S20.3 blacksmith turns 2 local ore + 1 local wood into 1 tool (2 crafts) and stops at tools=30
   S20.4 overview detail rows: semantic stock row stays present and 矿冶与工具 line matches state
   S20.5 ore/tools/toolWear survive save+reload (old saves missing them backfill defaults)
   S20.6 no page errors
@@ -114,10 +114,10 @@ def scenario(pw, url):
       while (placed && bs.progress < 1 && t < 600) { F.fast(1); t++; }
       const built = placed && bs.type === 'blacksmith' && bs.progress >= 1;
       if (!built) return {spot, placed, built};
-      // 8 ore already sits inside the blacksmith buffer; clear leftover ore lots / carriers from the mine run
-      // so haulers cannot refill the local buffer mid-measurement (fresh scenario state, not a gameplay rule).
+      // 8 ore + 2 wood already sit inside the blacksmith's two local buffers; clear leftover ore/wood
+      // lots and carriers from the earlier mine run so no refill batch can alter the local buffers mid-measurement.
       for (const l of [...F.groundLots]) {
-        if (l.kind !== 'ore') continue;
+        if (l.kind !== 'ore' && l.kind !== 'wood') continue;
         for (const v of F.villagers) {
           if (v.lot === l) {
             delete l.worker;
@@ -128,53 +128,55 @@ def scenario(pw, url):
         const idx = F.groundLots.indexOf(l); if (idx >= 0) F.groundLots.splice(idx, 1);
       }
       for (const v of F.villagers) {
-        if (v.carry === 'ore') {
+        if (v.carry === 'ore' || v.carry === 'wood') {
           v.carry = null; v.carryAmount = 0; v.state = 'idle'; v.job = null;
           if (v.cargo) v.cargo.visible = false;
         }
       }
-      F.resources.ore = 0; F.resources.wood = 100; F.resources.tools = 20; F.resources.toolWear = 0;
+      F.resources.ore = 0; F.resources.wood = 0; F.resources.tools = 20; F.resources.toolWear = 0;
       if (!bs.inputs) bs.inputs = {};
-      bs.inputs.ore = 8;
+      bs.inputs.ore = 8; bs.inputs.wood = 2;
       const baseDel = F.deliveries.tools || 0;
       let first = null, second = null;
       for (let i = 0; i < 8000; i++) {
         F.step(0.05);
         const d = F.deliveries.tools || 0;
-        if (!first && d >= baseDel + 1) first = {localOre: bs.inputs.ore, ore: F.resources.ore, wood: F.resources.wood, tools: F.resources.tools, d};
-        else if (first && d >= first.d + 1) { second = {localOre: bs.inputs.ore, ore: F.resources.ore, wood: F.resources.wood, tools: F.resources.tools, d}; break; }
+        if (!first && d >= baseDel + 1) first = {localOre: bs.inputs.ore, localWood: bs.inputs.wood, ore: F.resources.ore, wood: F.resources.wood, tools: F.resources.tools, d};
+        else if (first && d >= first.d + 1) { second = {localOre: bs.inputs.ore, localWood: bs.inputs.wood, ore: F.resources.ore, wood: F.resources.wood, tools: F.resources.tools, d}; break; }
       }
-      // tools=30: must stop crafting without consuming local ore/global wood
-      bs.inputs.ore = 4;
+      // tools=30: must stop crafting without consuming local ore/local wood or global wood
+      bs.inputs.ore = 4; bs.inputs.wood = 2;
       F.resources.tools = 30; F.resources.ore = 0; F.resources.wood = 100;
       const delBefore = F.deliveries.tools || 0;
       F.fast(20);
       return {
         spot, placed, built, first, second, baseDel,
         dOreLocal: second ? second.localOre - 8 : null,
-        dWood: second ? second.wood - 100 : null,
+        dWoodLocal: second ? second.localWood - 2 : null,
         dTools: second ? second.tools - 20 : null,
-        cap: {tools: F.resources.tools, ore: F.resources.ore, localOre: bs.inputs.ore, wood: F.resources.wood, delDelta: (F.deliveries.tools || 0) - delBefore},
+        cap: {tools: F.resources.tools, ore: F.resources.ore, localOre: bs.inputs.ore, localWood: bs.inputs.wood, wood: F.resources.wood, delDelta: (F.deliveries.tools || 0) - delBefore},
       };
     }""")
     print("  blacksmith:", smith)
     def craft_snapshot_ok(snap, base_del):
         if not snap: return False
-        consumed_local = 8 - snap["localOre"]
-        if consumed_local < 0 or consumed_local % 2 != 0: return False
-        crafts = consumed_local // 2
+        consumed_ore = 8 - snap["localOre"]
+        consumed_wood = 2 - snap["localWood"]
+        if consumed_ore < 0 or consumed_ore % 2 != 0 or consumed_wood < 0: return False
+        crafts = consumed_ore // 2
         delivered = snap["d"] - base_del
-        # Each craft consumes exactly 2 local ore + 1 global wood; delivery may lag by up to outputWait=2.
-        return (snap["ore"] == 0 and snap["wood"] == 100 - crafts
+        # Each craft consumes exactly 2 local ore + 1 local wood (both global stocks are 0, so no refill);
+        # delivery may lag by up to outputWait=2.
+        return (snap["ore"] == 0 and snap["wood"] == 0 and consumed_wood == crafts
                 and delivered >= 1 and 0 <= crafts - delivered <= 2
                 and snap["tools"] == 20 + delivered)
     base_del = smith.get("baseDel")
-    check("S20.3 blacksmith turns 2 local ore + 1 wood into 1 tool (deliveries lag crafts by <= outputWait=2) and stops at tools=30",
+    check("S20.3 blacksmith turns 2 local ore + 1 local wood into 1 tool (deliveries lag crafts by <= outputWait=2) and stops at tools=30",
           smith.get("built") is True and smith.get("first") is not None and smith.get("second") is not None
           and craft_snapshot_ok(smith["first"], base_del) and craft_snapshot_ok(smith["second"], base_del)
           and smith["second"]["d"] == base_del + 2
           and smith["cap"]["tools"] == 30 and smith["cap"]["ore"] == 0 and smith["cap"]["localOre"] == 4
-          and smith["cap"]["wood"] == 100 and smith["cap"]["delDelta"] == 0,
+          and smith["cap"]["localWood"] == 2 and smith["cap"]["wood"] == 100 and smith["cap"]["delDelta"] == 0,
           smith)
 
     # ---- S20.4 overview detail row + semantic stock row -------------------------------------------
