@@ -277,9 +277,9 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry]) 
 #siteInfo::backdrop{background:transparent}
 #siteInfo p{font-size:13px;margin:6px 0 12px}
 #siteInfo div{display:flex;gap:8px;align-items:center}
-#siteInfo #siteCrop{gap:4px;margin-bottom:8px;flex-wrap:wrap}
-#siteInfo #siteCrop button{min-height:38px;padding:4px 6px;font-size:12px}
-#siteInfo #siteCrop button[aria-pressed=true]{background:#e5c477;color:#251e11;border-color:#ffdea0}
+#siteInfo #siteCrop,#siteInfo #sitePlant{gap:4px;margin-bottom:8px;flex-wrap:wrap}
+#siteInfo #siteCrop button,#siteInfo #sitePlant button{min-height:38px;padding:4px 6px;font-size:12px}
+#siteInfo #siteCrop button[aria-pressed=true],#siteInfo #sitePlant button[aria-pressed=true]{background:#e5c477;color:#251e11;border-color:#ffdea0}
 #siteInfo[hidden] div{display:none}
 #siteInfo button{flex:1;min-height:44px}
 #siteInfo b{min-width:32px;text-align:center}

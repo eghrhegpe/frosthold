@@ -59,6 +59,9 @@ const SCENARIO_DEFS={
 };
 const SCENARIO_ID=/(?:^|[?&])first30(?:=1)?(?:&|$)/.test(typeof location!=='undefined'&&location.search||'')?'five-year':'free';
 const SCENARIO=SCENARIO_DEFS[SCENARIO_ID];
+// 玩家入口：自由经营/五年挑战默认关闭野生动物；在地址后加 ?wildlife=1 开启鹿群区域种群。
+const WILDLIFE_QUERY=/(?:^|[?&])wildlife(?:=1)?(?:&|$)/.test(typeof location!=='undefined'&&location.search||'');
+if(WILDLIFE_QUERY)SCENARIO.features.wildlife=true;
 // 兼容旧代码里的布尔量：只在没有进入具体规则分支的地方继续使用。
 const first30=SCENARIO_ID==='five-year';
 const saveSlot=SCENARIO.saveSlot;

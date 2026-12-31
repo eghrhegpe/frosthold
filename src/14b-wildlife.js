@@ -1,12 +1,13 @@
 // ===== 区域动物种群（首版：鹿群区域种群，不做个体 AI）=====
 // 动物不继承树木生命周期：鹿群是区域种群记录，只按季确定性推进繁殖/死亡/承载量，渲染另做代表性个体。
 const herdSpecies={
+ // foodReserve 在首版是“繁殖储备”，不是现实生态食物库存；不模拟草料消耗/啃食/冬季短缺。
  deer:{label:'鹿群',meatPerHarvest:2.5,leatherRatio:.4,harvestFloor:4,birthMinPopulation:6,birthFoodCost:5,seasonFoodGain:6},
 };
 const herds=[];
 const herdById=new Map();
 let herdIdSeq=1;
-let wildlifeLedger={births:0,deaths:0,harvests:0};
+let wildlifeLedger={initialPopulation:0,births:0,deaths:0,harvests:0};
 
 function wildlifeEnabled(){return !!(SCENARIO.features&&SCENARIO.features.wildlife)}
 function herdCapacity(h){
@@ -24,7 +25,8 @@ function createHerd(species='deer',cells=[],population=12){
  const pop=Math.max(0,Math.floor(population));
  const juveniles=Math.min(pop,Math.max(0,Math.floor(pop*.25)));
  const h={id,species,habitatCellKeys:cells.slice(),population:pop,adults:pop-juveniles,juveniles,foodReserve:8,health:1,lastUpdatedSeason:year*4+seasonIndex};
- herds.push(h);herdById.set(id,h);
+ herds.push(h);herdById.set(id,h);wildlifeLedger.initialPopulation=(wildlifeLedger.initialPopulation||0)+pop;
+ rebuildHerdVisuals();
  return h;
 }
 function ensureWildlife(){
@@ -47,7 +49,16 @@ function restoreHerds(records,seq,ledger){
   herds.push(h);herdById.set(h.id,h);
  }
  herdIdSeq=Math.max(Number.isFinite(seq)?seq:0,herds.reduce((m,h)=>Math.max(m,h.id+1),0));
- wildlifeLedger={births:Number(ledger?.births)||0,deaths:Number(ledger?.deaths)||0,harvests:Number(ledger?.harvests)||0};
+ const births=Number(ledger?.births)||0,deaths=Number(ledger?.deaths)||0,harvests=Number(ledger?.harvests)||0;
+ const sum=herds.reduce((n,h)=>n+h.population,0);
+ const initial=Number.isFinite(ledger?.initialPopulation)?ledger.initialPopulation:sum-births+deaths+harvests;
+ wildlifeLedger={initialPopulation:initial,births,deaths,harvests};
+ rebuildHerdVisuals();
+}
+function wildlifeBalanced(){
+ const sum=herds.reduce((n,h)=>n+h.population,0);
+ const split=herds.every(h=>h.adults+h.juveniles===h.population&&h.adults>=0&&h.juveniles>=0);
+ return split&&sum===wildlifeLedger.initialPopulation+wildlifeLedger.births-wildlifeLedger.deaths-wildlifeLedger.harvests;
 }
 function serializeHerds(){
  return herds.map(h=>({id:h.id,species:h.species,habitatCellKeys:h.habitatCellKeys.slice(),population:h.population,
@@ -75,6 +86,7 @@ function advanceWildlifeSeason(){
   }
   h.health=Math.max(.2,Math.min(1,h.foodReserve>=sp.birthFoodCost?1:.6));
  }
+ rebuildHerdVisuals();
 }
 function herdDistanceTo(h,b){
  let best=Infinity;
@@ -102,8 +114,37 @@ function harvestWildlife(b,requested=2.5){
  if(h.juveniles>0)h.juveniles-=1;else h.adults=Math.max(0,h.adults-1);
  wildlifeLedger.harvests+=1;
  const amount=Math.max(0,requested);
+ rebuildHerdVisuals();
  return {amount,leather:amount*(sp.leatherRatio||.4),herd:h};
 }
 
 // 表现层只抽取有限代表个体槽位；改变镜头或代表数量不会改 HerdRecord。
 function herdRepresentativeSlots(h,max=6){return Array.from({length:Math.min(max,Math.max(0,h?.population||0))},(_,i)=>i)}
+
+// ===== 鹿群 3D 表现（仅代表性个体，不参与模拟）=====
+let herdVisualRoot=null;
+const deerBodyMat=new THREE.MeshStandardMaterial({color:0x8a5a36,roughness:.86});
+function makeDeerMesh(){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(boxGeo(.28,.24,.55),deerBodyMat);body.position.y=.42;body.castShadow=true;g.add(body);
+ const neck=new THREE.Mesh(boxGeo(.16,.24,.16),deerBodyMat);neck.position.set(0,.57,.25);neck.rotation.x=-.35;g.add(neck);
+ const head=new THREE.Mesh(boxGeo(.16,.14,.24),deerBodyMat);head.position.set(0,.69,.36);g.add(head);
+ for(const sx of [-.085,.085])for(const sz of [-.18,.18]){const leg=new THREE.Mesh(boxGeo(.055,.3,.055),deerBodyMat);leg.position.set(sx,.15,sz);g.add(leg);}
+ for(const sx of [-.055,.055]){const ear=new THREE.Mesh(plainConeGeo(.035,.12),deerBodyMat);ear.position.set(sx,.77,.33);ear.rotation.z=sx>0?-.4:.4;g.add(ear);}
+ return g;
+}
+function rebuildHerdVisuals(){
+ if(typeof THREE==='undefined'||typeof deco==='undefined')return;
+ if(!herdVisualRoot){herdVisualRoot=new THREE.Group();try{herdVisualRoot.name='wildlife-herds'}catch(e){}deco.add(herdVisualRoot);}
+ while(herdVisualRoot.children.length)herdVisualRoot.remove(herdVisualRoot.children[0]);
+ for(const h of herds){
+  const center=herdCenter(h),n=Math.min(6,Math.max(0,h.population));
+  for(let i=0;i<n;i++){
+   const g=makeDeerMesh(),ang=h.id*1.7+i*2.399,rad=.65+(i%3)*.42;try{g.name='deer-'+h.id+'-'+i}catch(e){}
+   const x=center.x+Math.cos(ang)*rad,z=center.z+Math.sin(ang)*rad;
+   g.position.set(x,typeof heightAt==='function'?heightAt(x,z):0,z);g.rotation.y=ang+Math.PI/2;
+   g.scale.setScalar(.82+(i%2)*.14);
+   herdVisualRoot.add(g);
+  }
+ }
+}

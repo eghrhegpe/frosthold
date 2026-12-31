@@ -161,7 +161,7 @@ globalThis.__sim = {
   treeRecord, treeSpecies, repackTreeRenderSlots, serializeTreeRecords, plantedTreeSlot, treeLumberYield, treeStateOf,
   get treeIdSeq(){return treeIdSeq}, get plantedTreeIds(){return plantedTreeIds},
   herds, herdById, herdSpecies, ensureWildlife, harvestWildlife, advanceWildlifeSeason, herdCapacity, herdRepresentativeSlots, harvestableHerd, serializedHerds:serializeHerds,
-  get wildlifeLedger(){return wildlifeLedger}, get herdIdSeq(){return herdIdSeq},
+  get wildlifeLedger(){return wildlifeLedger}, get herdIdSeq(){return herdIdSeq}, wildlifeBalanced, forestReservedIds, forestTarget,
   demolish(){ const el=document.getElementById('demolish'); if(el && el.onclick) el.onclick(); },
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
 };`;
@@ -5851,7 +5851,7 @@ simCount+=8;
  let cutLot=null,pineSaved=false;
  if(pineMature){
   sim.save();const pr=boot(11,true);simCount++;pr.savedRaw=sim.savedRaw;pr.load();
-  pineSaved=pr.treeRecord(pineId)?.species==='pine'&&!pr.saplings.has(pineId);
+  pineSaved=pr.treeRecord(pineId)?.species==='pine'&&!pr.saplings.has(pineId)&&pr.buildings.find(b=>b.type==='lumber')?.plantSpecies==='pine';
   yard.forestCut=true;yard.forestPlant=false;yard.stopAt=null;yard.forestCutTokens=2;
   const v=sim.villagers[0];
   v.job=yard;v.planting=false;v.treeId=pineId;v.x=pineRec.x;v.z=pineRec.z;v.path=[];v.state='toWork';
@@ -5901,6 +5901,54 @@ simCount+=8;
  check('HERD 鹿群 ID、人口、栖息地与捕猎账本跨存读保持，开启场景重新载入不重复生成',
   !!nh&&next.herds.length===1&&nh.population===h.population&&nh.adults===h.adults&&nh.juveniles===h.juveniles&&JSON.stringify(nh.habitatCellKeys)===JSON.stringify(h.habitatCellKeys)&&next.herdIdSeq===sim.herdIdSeq&&next.wildlifeLedger.harvests===sim.wildlifeLedger.harvests&&(next.SCENARIO.features.wildlife=true,next.ensureWildlife(),next.herds.length===1),
   {loaded:!!nh,herds:next.herds.length,pop:nh?.population,seq:next.herdIdSeq,ledger:next.wildlifeLedger});
+}
+
+
+// ---- PHASE3.1: boundary + herd ledger integrity -------------------------------------------
+{
+ const sim=boot(7,true);simCount++;
+ let placed=null,treeId=null,treeCell=null;
+ for(let x=-10;x<=10&&!placed;x++)for(let z=-10;z<=10&&!placed;z++){
+  if(!sim.canPlace('house',x,z,0))continue;
+  const cells=sim.footprintCells('house',x,z,0);
+  const tile=cells.find(c=>sim.treePositions.some(p=>p.cell===sim.grid.indexOf(c)&&!sim.removedForest.has(p.id)));
+  if(!tile)continue;
+  sim.placeBuilding('house',x,z,0,true);const b=sim.buildings.at(-1),o=b.obstacles?.find(o=>o.kind==='tree');
+  if(o){placed=b;treeId=o.id;treeCell=sim.treeRecord(treeId)?.cell}
+ }
+ const recBefore=sim.treeRecord(treeId);
+ const v=sim.villagers[0];v.job={type:'lumber',x:placed?.x??0,z:placed?.z??0};v.planting=false;v.treeId=treeId;
+ sim.repackTreeRenderSlots(sim.treePositions.map(p=>p.id).reverse());
+ const afterPack=sim.treeRecord(treeId),obsAfterPack=placed?.obstacles?.find(o=>o.kind==='tree')?.id;
+ const reservedAfterPack=sim.forestReservedIds().has(treeId)&&sim.forestTarget(treeId)===afterPack&&afterPack?.cell===recBefore?.cell;
+ sim.save();const next=boot(7,true);simCount++;next.savedRaw=sim.savedRaw;next.load();
+ const rb=next.buildings.find(b=>b.type==='house'&&b.x===placed?.x&&b.z===placed?.z);
+ const reloaded=next.treeRecord(treeId);
+ check('TREE3.1 树木 ID 与数组下标边界：槽位重排与存读后建筑清障、林职预留仍指向同一树记录',
+  !!recBefore&&!!afterPack&&obsAfterPack===treeId&&reservedAfterPack&&!!rb&&rb.obstacles.find(o=>o.kind==='tree')?.id===treeId&&reloaded?.id===treeId&&reloaded.cell===treeCell,
+  {treeId,treeCell,obsAfterPack,reservedAfterPack,reloadCell:reloaded?.cell,house:placed?[placed.x,placed.z]:null});
+}
+{
+ const sim=boot(7);simCount++;
+ sim.SCENARIO.features.wildlife=true;sim.ensureWildlife();
+ const h=sim.herds[0],cell=sim.grid[h.habitatCellKeys[0]],hunter={x:cell.wx,z:cell.wz,type:'hunter',progress:1,active:true};
+ sim.p2.jobs.hunter.work(sim.villagers[0],hunter);
+ sim.seasonIndex=(sim.seasonIndex+1)%4;sim.advanceWildlifeSeason();
+ check('HERD3.1 鹿群账本守恒：基准+出生-死亡-捕猎=总人口，且逐群成年+幼年=总人口',
+  sim.wildlifeBalanced()&&h.adults+h.juveniles===h.population,
+  {balanced:sim.wildlifeBalanced(),pop:h.population,adults:h.adults,juveniles:h.juveniles,ledger:sim.wildlifeLedger});
+ sim.save();const broken=JSON.parse(sim.savedRaw);
+ broken.herds[0].adults=1;broken.herds[0].juveniles=99;
+ const repaired=boot(7);simCount++;repaired.savedRaw=JSON.stringify(broken);repaired.load();
+ const rh=repaired.herdById.get(h.id);
+ check('HERD3.1 存档预验证强制成年+幼年=总人口，损坏拆分在恢复时被归一化且账本仍平',
+  !!rh&&rh.adults+rh.juveniles===rh.population&&repaired.wildlifeBalanced(),
+  {pop:rh?.population,adults:rh?.adults,juveniles:rh?.juveniles,balanced:repaired.wildlifeBalanced()});
+ const base=boot(7);simCount++;base.save();
+ const w=boot(7);simCount++;w.SCENARIO.features.wildlife=true;w.savedRaw=base.savedRaw;w.load();w.ensureWildlife();
+ check('HERD3.1 旧空存档开启 wildlife 入口后读档自动初始化一个鹿群且再次 ensure 不重复',
+  w.herds.length===1&&w.herds[0].population===12&&w.wildlifeBalanced(),
+  {herds:w.herds.length,pop:w.herds[0]?.population,balanced:w.wildlifeBalanced()});
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------

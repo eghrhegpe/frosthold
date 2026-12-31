@@ -1,6 +1,6 @@
 # 第二阶段设计：稳定树木身份、第二树种与鹿群区域种群
 
-状态：**首版已实现**（见 `docs/world-entities-phase3-handover.md`）。前置已完成：P1-port 已合入 main；身份完整性修复与第二种作物豆类已实现；本阶段树木稳定 ID、第二树种松树与鹿群区域种群已落地，鹿群默认关闭，树/鹿尚无独立 UI 与 3D 鹿模型。
+状态：**Phase 3.1 首版已实现**（见 `docs/world-entities-phase3-handover.md`、`docs/world-entities-phase31-handover.md`）。前置已完成：P1-port 已合入 main；身份完整性修复与第二种作物豆类已实现；本阶段树木稳定 ID、第二树种松树与鹿群区域种群已落地；3.1 补充了边界测试、鹿群账本门禁、松树配色、护林树种 UI、鹿群查询入口与 3D 代表性鹿表现。鹿群仍默认关闭，可用 `?wildlife=1` 开启。
 
 ## 一、边界与目标
 
@@ -48,6 +48,7 @@ TreeRecord {
 ```
 
 - `treeRecords` 作为唯一树木状态来源（数组或 `Map<treeId, TreeRecord>`），模块内索引 `treeById` 仅运行时派生。
+- **当前实现边界（身份契约）**：`treePositions` 仍是按 `treeId` 连续排列的追加式数组，删除只改 `state` 不压缩；业务读取统一走 `treeRecord(id)` / `record.id`，但数组下标仍等于 ID。因此当前支持“身份与渲染槽位分离”，尚不支持真正稀疏 ID、实体销毁后数组重排；未来需要时必须移除所有 `treePositions[index]` 假设。
 - 渲染层只消费 `TreeRecord.renderSlot`：`treeInst/trunkInst/boulderInst` 的槽位可回收、可重排、可整批重建；模拟任务、林食账本、存档只认 `treeId`。
 - 允许同一 `treeId` 在批量重建后更换 `renderSlot`，但 `TreeRecord.id` 不变；删除树时先清理模拟引用，再释放/隐藏槽位。
 
@@ -114,7 +115,7 @@ HerdRecord {
   population: number         // 总头数
   adults: number
   juveniles: number
-  foodReserve: number        // 区域食物储备，用于繁殖/死亡阈值
+  foodReserve: number        // 首版语义：繁殖储备（非现实生态食物库存；不模拟草料/啃食/冬季短缺）
   health: number
   lastUpdatedSeason: number
   renderGroup?: { ... }      // 仅运行时表现对象，不入档

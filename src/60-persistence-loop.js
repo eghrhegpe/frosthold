@@ -9,7 +9,7 @@ function restoreForestOptions(b){
  if(Number.isFinite(b.forestCutClock))out.forestCutClock=b.forestCutClock;
  return out;
 }
-function save(){if(resettingSave)return;if(typeof p2.familySerialize==='function')p2.familySerialize();if(typeof p2.peopleSync==='function')p2.peopleSync();const data={cropBatchSeq,buildStage:buildSeqState().index,roleCaps,lesson:lesson||undefined,scenarioRun:{immigration:{quota:scenarioRun.quota,quotaYear:scenarioRun.quotaYear},toolOrder:scenarioRun.toolOrder,protectForage:scenarioRun.protectForage,helpUntil:scenarioRun.helpUntil},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,...lot})=>({...lot,millSite:mill?[mill.x,mill.z]:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,rawGrain,millGrain,foodStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,rawGrain,millGrain,foodStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime}))};try{localStorage.setItem(saveSlot,JSON.stringify(data))}catch(e){}}
+function save(){if(resettingSave)return;if(typeof p2.familySerialize==='function')p2.familySerialize();if(typeof p2.peopleSync==='function')p2.peopleSync();const data={cropBatchSeq,buildStage:buildSeqState().index,roleCaps,lesson:lesson||undefined,scenarioRun:{immigration:{quota:scenarioRun.quota,quotaYear:scenarioRun.quotaYear},toolOrder:scenarioRun.toolOrder,protectForage:scenarioRun.protectForage,helpUntil:scenarioRun.helpUntil},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,...lot})=>({...lot,millSite:mill?[mill.x,mill.z]:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,rawGrain,millGrain,foodStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,rawGrain,millGrain,foodStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime}))};try{localStorage.setItem(saveSlot,JSON.stringify(data))}catch(e){}}
 function load(){
  let d=null,normalizedBuildings=null,restoredCropBatchSeq=0,normalizedTrees=null,restoredTreeSeq=0,normalizedHerds=null,restoredHerdSeq=0,restoredWildlifeLedger=null;
  // 阶段 1（只解析/迁移/预验证，不写任何游戏状态）：失败直接拒绝整次加载。
@@ -51,13 +51,22 @@ function load(){
      herdSeen.add(raw.id);
      const pop=Math.max(0,Math.floor(Number.isFinite(raw.population)?raw.population:0));
      const jus=Math.max(0,Math.min(pop,Math.floor(Number.isFinite(raw.juveniles)?raw.juveniles:0)));
+     let adults=Math.max(0,Math.min(pop-jus,Math.floor(Number.isFinite(raw.adults)?raw.adults:pop-jus)));
+     adults+=Math.max(0,pop-adults-jus);
+     if(adults+jus!==pop)throw new Error('鹿群人口拆分不一致');
      normalizedHerds.push({id:raw.id,species:raw.species,habitatCellKeys:raw.habitatCellKeys.slice(),population:pop,
-      adults:Math.max(0,Math.min(pop-jus,Number.isFinite(raw.adults)?raw.adults:pop-jus)),juveniles:jus,
+      adults,juveniles:jus,
       foodReserve:Number.isFinite(raw.foodReserve)?raw.foodReserve:0,health:Number.isFinite(raw.health)?raw.health:1,
       lastUpdatedSeason:Number.isFinite(raw.lastUpdatedSeason)?raw.lastUpdatedSeason:-1});
     }
     restoredHerdSeq=Math.max(Number.isFinite(d.herdIdSeq)?d.herdIdSeq:0,normalizedHerds.reduce((m,h)=>Math.max(m,h.id+1),0));
     if(d.wildlifeLedger&&typeof d.wildlifeLedger==='object')restoredWildlifeLedger={births:Number(d.wildlifeLedger.births)||0,deaths:Number(d.wildlifeLedger.deaths)||0,harvests:Number(d.wildlifeLedger.harvests)||0};
+    if(Number.isFinite(d.wildlifeLedger?.initialPopulation))restoredWildlifeLedger.initialPopulation=d.wildlifeLedger.initialPopulation;
+    if(restoredWildlifeLedger){
+     const sum=normalizedHerds.reduce((n,h)=>n+h.population,0);
+     if(!Number.isFinite(restoredWildlifeLedger.initialPopulation))restoredWildlifeLedger.initialPopulation=sum-restoredWildlifeLedger.births+restoredWildlifeLedger.deaths-restoredWildlifeLedger.harvests;
+     if(restoredWildlifeLedger.initialPopulation+restoredWildlifeLedger.births-restoredWildlifeLedger.deaths-restoredWildlifeLedger.harvests!==sum)throw new Error('鹿群账本不平');
+    }
    }
    if(d.resources){d.resources={...d.resources};delete d.resources.stoneHouseKeys;}
   }
@@ -92,7 +101,7 @@ function load(){
   delete resources.millReadyAt;delete resources.millOn;
  }
  if(resources.firewood==null)resources.firewood=30;for(const savedSite of normalizedBuildings)resources.wood+=(savedSite.materialsInTransit||0);deliveries=d.deliveries||deliveries;if(deliveries.firewood==null)deliveries.firewood=0;popTimer=d.popTimer??12;
- if(normalizedHerds){restoreHerds(normalizedHerds,restoredHerdSeq,restoredWildlifeLedger)}else if(typeof ensureWildlife==='function'){ensureWildlife()}
+ if(normalizedHerds){restoreHerds(normalizedHerds,restoredHerdSeq,restoredWildlifeLedger);if(typeof ensureWildlife==='function'&&typeof wildlifeEnabled==='function'&&wildlifeEnabled()&&!herds.length)ensureWildlife()}else if(typeof ensureWildlife==='function'){ensureWildlife()}
  if(normalizedTrees){
   restoreTreeRecords(normalizedTrees,restoredTreeSeq);
  }else{

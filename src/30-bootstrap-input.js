@@ -108,8 +108,12 @@ function manageProduction(b,action){
 $('inspectToggle').onclick=()=>manageProduction(selected,'toggle');
 $('inspectPriority').onclick=()=>manageProduction(selected,'priority');
 const forestControls={cut:'forestCut',plant:'forestPlant'};
+const forestSpeciesControls={oak:'forestOak',pine:'forestPine'};
 function refreshForestInspect(b){
- const options=forestOptions(b);
+ const options=forestOptions(b),activeSpecies=b.plantSpecies||'oak';
+ for(const [species,id] of Object.entries(forestSpeciesControls)){
+  const button=$(id);button.classList.toggle('active',activeSpecies===species);button.setAttribute('aria-pressed',String(activeSpecies===species));
+ }
  // 候选数按「两个开关都打开」的潜力显示，按钮本身表示当前开关；否则种植关着时
  // 总是显示「可种植 0 处」，玩家会误以为附近没地方可种（开关一开其实是 68 处）。
  const candidates=forestryCandidates(b,{cut:true,plant:true});
@@ -118,7 +122,7 @@ function refreshForestInspect(b){
   button.classList.toggle('active',options[key]);
   button.setAttribute('aria-pressed',String(options[key]));
  }
- $('forestHelp').textContent=options.cut||options.plant?forestCandidateText(candidates):'采伐和种植均已关闭';
+ $('forestHelp').textContent=(options.cut||options.plant?forestCandidateText(candidates):'采伐和种植均已关闭')+' · 补种 '+(treeSpecies[activeSpecies]||treeSpecies.oak).label;
 }
 function setForestOption(b,key,enabled){
  if(b?.type!=='lumber'||b.removed||(key!=='cut'&&key!=='plant'))return;
@@ -129,6 +133,16 @@ function setForestOption(b,key,enabled){
 }
 for(const [key,id] of Object.entries(forestControls))$(id).onclick=()=>{
  if(selected?.type==='lumber')setForestOption(selected,key,!forestOptions(selected)[key]);
+};
+function setForestPlantSpecies(b,species){
+ if(b?.type!=='lumber'||b.removed||!treeSpecies[species])return;
+ b.plantSpecies=species;
+ if(selected===b)refreshInspect(b);
+ save();
+ if($('pagePanel')?.classList.contains('open'))renderPage();
+}
+for(const [species,id] of Object.entries(forestSpeciesControls))$(id).onclick=()=>{
+ if(selected?.type==='lumber')setForestPlantSpecies(selected,species);
 };
 const cropControls={barley:'cropBarley',beans:'cropBeans'};
 function refreshCropInspect(b){

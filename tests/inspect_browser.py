@@ -70,8 +70,20 @@ if __name__ == '__main__':
             fc = page.get_attribute('#forestCut', 'aria-pressed')
             page.click('#forestCut')
             assert page.get_attribute('#forestCut', 'aria-pressed') != fc
+            page.click('#forestPine')
+            assert page.get_attribute('#forestPine', 'aria-pressed') == 'true'
+            assert page.get_attribute('#forestOak', 'aria-pressed') == 'false'
+            page.click('#forestOak')
+            assert page.get_attribute('#forestOak', 'aria-pressed') == 'true'
             page.click('#forestPlant')
             page.click('#forestCut')
+            page.click('#siteData')
+            page.click('#sitePlantPine')
+            assert page.get_attribute('#sitePlantPine', 'aria-pressed') == 'true'
+            assert page.get_attribute('#sitePlantOak', 'aria-pressed') == 'false'
+            page.click('#sitePlantOak')
+            assert page.get_attribute('#sitePlantOak', 'aria-pressed') == 'true'
+            page.keyboard.press('Escape')
             page.click('#closeInspect')
             page.mouse.click(*page.evaluate('plotPoint()'))
             page.click('#siteData')
@@ -84,6 +96,13 @@ if __name__ == '__main__':
             for width, height in [(1360,800),(360,740),(320,568)]:
                 page.set_viewport_size(dict(width=width,height=height))
                 print(width, page.evaluate('inspectAll()'))
+            wp = ctx.new_page()
+            wp.goto(url + '?wildlife=1', wait_until='load', timeout=60000)
+            wp.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
+            wild = wp.evaluate("() => { const r=window.__frost.scene.getObjectByName('wildlife-herds'); return {root:!!r,count:r?r.children.length:0}; }")
+            assert wild['root'] and wild['count'] == 6, wild
+            print('wildlife visual', wild)
+            wp.close()
             browser.close()
     finally:
         server.shutdown()
