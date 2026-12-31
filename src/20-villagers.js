@@ -101,7 +101,7 @@ function makeVillager(i){
  return {mesh:g,body,head,legL:lL.pivot,legR:lR.pivot,armL:aL.pivot,armR:aR.pivot,tool,cargo,
   _parts:{body,head,hood,pack,legL:lL.mesh,legR:lR.mesh,armL:aL.mesh,armR:aR.mesh,handle,blade,log,sack,stoneCargo},
   colorIndex:i%5,slot:-1,
-  x:0,z:0,tx:0,tz:0,state:'idle',job:null,stride:0,phase:rnd()*6.28,carry:0,wait:rnd()*3,homeX:0,homeZ:0,homeHouseKey:null}
+  x:0,z:0,tx:0,tz:0,state:'idle',job:null,stride:0,phase:rnd()*6.28,carry:0,wait:rnd()*3,readyAt:0,homeX:0,homeZ:0,homeHouseKey:null}
 }
 function workTool(v){
  if(v.state==='building')return 'hammer';

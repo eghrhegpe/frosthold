@@ -1,6 +1,6 @@
 // 长期等价验证：直接启动自由经营与附加五年挑战任务的两个真实入口，成对跑 1/5/10 年，
 // 不覆盖政策、不借存档、不用共享夹具；逐 tick 检查不变量，定期比较核心投影并在每年末各自存读循环。
-import { projectSimulation, diffSnapshots } from './equivalence.mjs';
+import { projectSimulation, diffSnapshots, normalizePersistence } from './equivalence.mjs';
 
 const YEAR_SECONDS = 360;
 const DT = 0.05;
@@ -195,16 +195,30 @@ function runScale(boot, years, seed) {
       winterMin.food = Math.min(winterMin.food, free.resources.food);
       winterMin.firewood = Math.min(winterMin.firewood, typeof free.firewoodHousingStock === 'function' ? free.firewoodHousingStock() : free.resources.firewood);
     }
-    // 每年末做存档读档，检查引用重绑与读档后继续模拟一致。
+    // 每年末做存档读档：分别验证每个入口自身的 RNG 恢复与存前/读后状态守恒，再检查两入口读回后仍等价。
+    // 读档前故意打乱内存 RNG，确保 load() 真的从存档恢复了 rngState，而不是因为变量没变而假通过。
     if ((i + 1) % TICKS_PER_YEAR === 0) {
-      const savedRng = free.rngState;
+      const beforeFree = projectSimulation(free), beforeC = projectSimulation(chal);
+      const rngFree = free.rngState, rngC = chal.rngState;
       free.save(); chal.save();
+      const rawFree = JSON.parse(free.savedRaw), rawC = JSON.parse(chal.savedRaw);
+      if (rawFree.rngState !== rngFree || rawC.rngState !== rngC) {
+        loadDiffs.push({ label: `year${yearIndex + 1}-rng-saved`, free: [rngFree, rawFree.rngState], chal: [rngC, rawC.rngState] });
+      }
+      const poison = v => ((v ^ 0x5bd1e995) >>> 0) === v ? (v + 1) >>> 0 : (v ^ 0x5bd1e995) >>> 0;
+      free.rngState = poison(rngFree); chal.rngState = poison(rngC);
       free.load(); chal.load();
-      free.rngState = savedRng; chal.rngState = savedRng;
+      if (free.rngState !== rngFree || chal.rngState !== rngC) {
+        loadDiffs.push({ label: `year${yearIndex + 1}-rng-load`, free: [rngFree, free.rngState], chal: [rngC, chal.rngState] });
+      }
       const rf = fCheck.refsOk(), rc = cCheck.refsOk();
       if (rf || rc) loadDiffs.push({ label: `year${yearIndex + 1}-refs`, free: rf, chal: rc });
-      // 存档会把在途批次的 reserved 规范为重算值，所以本轮只要求两入口读回后投影一致、
-      // 引用全部重绑到当前对象，并继续后续年份保持等价；不把 reserved 归一化当成状态丢失。
+      const selfFree = diffSnapshots(normalizePersistence(beforeFree), normalizePersistence(projectSimulation(free)));
+      const selfC = diffSnapshots(normalizePersistence(beforeC), normalizePersistence(projectSimulation(chal)));
+      if (selfFree.length && loadDiffs.length < 12) loadDiffs.push({ label: `year${yearIndex + 1}-self-free`, pairs: selfFree.slice(0, 4) });
+      if (selfC.length && loadDiffs.length < 12) loadDiffs.push({ label: `year${yearIndex + 1}-self-chal`, pairs: selfC.slice(0, 4) });
+      // 存档会把在途批次的 reserved 规范为重算值；normalizePersistence 只归一化该派生缓存与年鉴 UI 标记，
+      // 其余字段必须逐项守恒。两入口读回后投影也仍需一致。
       const after = projectSimulation(free), afterC = projectSimulation(chal);
       const pairDiff = diffSnapshots(after, afterC);
       if (pairDiff.length && loadDiffs.length < 12) loadDiffs.push({ label: `year${yearIndex + 1}-pair-after-load`, pairs: pairDiff.slice(0, 4) });
@@ -251,7 +265,7 @@ export function run(boot, check, args) {
     // 至少前两座（采集小屋、劈柴场）必须在开局建成，后续建筑能建则建，不强注入材料。
     const ok = r.freeClean && r.chalClean && r.diffs.length === 0 && r.loadDiffs.length === 0
       && r.final.pop > 0 && r.built.slice(0, 2).every(b => b.ok);
-    check(`T62 ${tag}（${years}年）成对长期运行：逐tick资源/引用/状态不变量、逐季跨场景投影、每年末存读重绑均通过`,
+    check(`T62 ${tag}（${years}年）成对长期运行：逐tick资源/引用/状态不变量、逐季跨场景投影、每年末独立存读 RNG/状态守恒与重绑均通过`,
       ok, {
         years, seed, ticks: r.ticks, elapsedMs: r.elapsedMs,
         built: r.built.map(b => b.ok ? `${b.type}@${b.x},${b.z}` : `${b.type}:待建(${b.reason || '材料积累中'})`),
