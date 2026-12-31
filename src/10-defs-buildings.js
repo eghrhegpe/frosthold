@@ -45,6 +45,42 @@ function boxGeo(w,h,d){const k=w+'|'+h+'|'+d;let g=_boxGeoCache.get(k);if(!g){g=
 function coneGeo(r,h){const k=r+'|'+h;let g=_coneGeoCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);g.rotateY(Math.PI/4);_coneGeoCache.set(k,g)}return g}
 function addRoadMesh(t){const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);return m}
 const _plainConeCache=new Map();function plainConeGeo(r,h){const k='p'+r+'|'+h;let g=_plainConeCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);_plainConeCache.set(k,g)}return g}
+// One shared, vertex-coloured mesh for all the small yard props.
+let cottageYardGeo,cottageYardMat;
+function cottageYard(){
+ if(!cottageYardGeo){
+  const unit=new THREE.BoxGeometry().toNonIndexed(),vertices=[],colors=[];
+  const timber=0x99643e,linen=0xf1e3c3;
+  function part(w,h,d,hex,x,y,z,tilt=0){
+   const shape=unit.clone().scale(w,h,d).rotateZ(tilt).translate(x,y,z);
+   vertices.push(...shape.attributes.position.array);
+   const color=new THREE.Color(hex);
+   for(let i=0;i<shape.attributes.position.count;i++)colors.push(color.r,color.g,color.b);
+  }
+  // Keep the entrance clear between the two low fence sections.
+  for(const side of [-1,1]){
+   for(const x of [.36,.91])part(.06,.29,.06,timber,side*x,.145,.94);
+   for(const y of [.11,.22])part(.56,.045,.038,0xc28b54,side*.635,y,.94);
+  }
+  for(let i=0;i<3;i++)part(.42-i*.02,.065,.135,0xbcb19b,i%2?.027:-.017,.036,.58+i*.157);
+  part(.54,.09,.45,0x75482d,-.625,.056,.648);
+  for(const x of [-.78,-.62,-.46])for(const z of [.54,.737]){
+   for(const side of [-1,1])part(.078,.138,.115,side<0?0x557e39:0x91b44f,x+side*.029,.151,z,-side*.48);
+  }
+  for(const x of [.34,.92])part(.043,.79,.043,timber,x,.395,.615);
+  part(.6,.018,.018,0x68462c,.63,.728,.615);
+  part(.204,.28,.038,linen,.49,.6,.615,-.04);
+  part(.178,.202,.035,0x548ba0,.74,.64,.615,.05);
+  part(.18,.038,.04,linen,.745,.573,.615,.05);
+  cottageYardGeo=new THREE.BufferGeometry();
+  cottageYardGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  cottageYardGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  cottageYardGeo.computeVertexNormals();
+  cottageYardMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});
+ }
+ const yard=new THREE.Mesh(cottageYardGeo,cottageYardMat);
+ yard.receiveShadow=true;yard.userData.stage='roof';return yard;
+}
 function makeBuilding(type,x,z,rot=0,progress=1,variant){const def=buildingDefs[type],g=new THREE.Group(),[ox,oz]=meshOffset(type,rot);g.position.set(x+ox,heightAt(x+ox,z+oz),z+oz);g.rotation.y=rot*Math.PI/2;g.userData={type,x,z,rot,progress,ox,oz,variant};const wood=mats.wood,roof=type==='hall'?mats.roofBlue:mats.roof;function box(w,h,d,mat,px,py,pz){let m=new THREE.Mesh(boxGeo(w,h,d),mat);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}function roofMesh(w,h,d,mat,px,py,pz){let geo=coneGeo(Math.max(w,d)*.76,h);let m=new THREE.Mesh(geo,mat);m.scale.z=d/w;m.position.set(px,py,pz);m.castShadow=true;m.userData.stage='roof';g.add(m)}
 function roofPart(m){m.userData.stage='roof';return m}
 // 双坡顶：山墙与墙身齐平，坡面沿同一斜率伸出挑檐。
@@ -227,10 +263,20 @@ else {let w=1.75,d=1.7,h=1.55;const baseY=.16;box(w+.12,baseY,d+.12,mats.stone,0
  for(const sx of[-.33,.33])box(.09,1.02,.05,mats.dark,sx,baseY+.51,d/2+.02);
  for(const sx of[-.58,.58]){box(.34,.32,.05,mats.dark,sx,baseY+h*.6,d/2+.02);box(.25,.23,.05,mats.gold,sx,baseY+h*.6,d/2+.045);}
  box(.62,.08,.2,mats.stone,0,.04,d/2+.22);box(.5,.2,.18,mats.stone,0,baseY/2+.2,d/2+.2);
- box(.22,.3,.22,mats.hood,-.76,.16,.42);
  /* 高出屋脊的石烟囱 + 烟囱帽 */
  box(.28,1.05,.28,mats.stone,-.5,2.5,-.32);const hcap=box(.36,.09,.36,mats.dark,-.5,3.06,-.32);hcap.userData.stage='roof';}
 if(variant==='stone'){const plinth=new THREE.Mesh(new THREE.BoxGeometry(1.88,.2,1.88),mats.stone);plinth.position.y=.1;g.add(plinth)}
+if(type==='house'||type==='stoneHouse'){
+ // Recess the cottage, not the footprint or the construction scaffold.
+ for(const part of g.children){
+  part.position.z=part.position.z*.68-.295;
+  part.scale.z*=.68;
+  part.position.x*=.94;part.scale.x*=.94;
+ }
+ const yard=cottageYard();
+ if((Math.floor(x/2)+Math.floor(z/2))%2)yard.scale.x=-1;
+ g.add(yard);
+}
 // footprint outline / entrance marker (cached EdgesGeometry + shared line material)
 const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE.EdgesGeometry(boxGeo(def.w,.025,def.d));_edgesGeoCache.set(_ek,_eg)}const outline=new THREE.LineSegments(_eg,mats.outline);outline.position.y=.035;g.add(outline);return g}
 function cellAt(x,z){let gx=Math.floor(x+HALF),gz=Math.floor(z+HALF);return grid.find(t=>t.x===gx&&t.z===gz)}
