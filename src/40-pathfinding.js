@@ -1,9 +1,9 @@
 // Grid A* for point-to-point trips.
 // 猎猎批次原子交付：肉与皮革必须整批同进同出，不能只凭 1 格仓容拆走肉再提前记皮革。
 function lotDeliveryNeed(l){return l&&l.kind==='hunter'?(l.amount||0):Math.min(l?.amount??0,2)}
-function walkable(x,z){if(x<0||z<0||x>=SIZE||z>=SIZE)return false;const t=grid[z*SIZE+x];return !!t&&t.type!=='water'&&t.type!=='rock'&&(!t.build||buildingLane(t))}
+function walkable(x,z){if(x<0||z<0||x>=GRID_W||z>=GRID_H)return false;const t=grid[z*GRID_W+x];return !!t&&t.type!=='water'&&t.type!=='rock'&&(!t.build||buildingLane(t))}
 function nearestWalkableCell(cx,cz,maxRadius=7){
- const sx=clamp(cx,0,SIZE-1),sz=clamp(cz,0,SIZE-1);
+ const sx=clamp(cx,0,GRID_W-1),sz=clamp(cz,0,GRID_H-1);
  if(walkable(sx,sz))return {x:sx,z:sz};
  for(let r=1;r<=maxRadius;r++){
   let best=null,bestD=Infinity;
@@ -20,15 +20,15 @@ function travelCost(t){
  return buildingDefs[t.build?.type]?.walkCost??(t.road?.82:1);
 }
 function inField(x,z){
- return isField(grid[Math.floor(z+HALF)*SIZE+Math.floor(x+HALF)]?.build);
+ return isField(grid[Math.floor(z+HALF_H)*GRID_W+Math.floor(x+HALF_W)]?.build);
 }
 function findPath(sx,sz,tx,tz){
- const toCell=(x,z)=>({x:clamp(Math.floor(x+HALF),0,SIZE-1),z:clamp(Math.floor(z+HALF),0,SIZE-1)});
+ const toCell=(x,z)=>({x:clamp(Math.floor(x+HALF_W),0,GRID_W-1),z:clamp(Math.floor(z+HALF_H),0,GRID_H-1)});
  const rawS=toCell(sx,sz),rawG=toCell(tx,tz),s0=nearestWalkableCell(rawS.x,rawS.z),goal=nearestWalkableCell(rawG.x,rawG.z);
  if(!s0||!goal)return [];
- const key=(x,z)=>z*SIZE+x,open=[{...s0,g:0,f:Math.abs(goal.x-s0.x)+Math.abs(goal.z-s0.z)}],came=new Map(),cost=new Map([[key(s0.x,s0.z),0]]),closed=new Set();
+ const key=(x,z)=>z*GRID_W+x,open=[{...s0,g:0,f:Math.abs(goal.x-s0.x)+Math.abs(goal.z-s0.z)}],came=new Map(),cost=new Map([[key(s0.x,s0.z),0]]),closed=new Set();
  while(open.length){open.sort((a,b)=>a.f-b.f);const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;
-  if(n.x===goal.x&&n.z===goal.z){const path=[{x:n.x-HALF+.5,z:n.z-HALF+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF+.5,z:cur.z-HALF+.5})}return path.reverse()}
+  if(n.x===goal.x&&n.z===goal.z){const path=[{x:n.x-HALF_W+.5,z:n.z-HALF_H+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF_W+.5,z:cur.z-HALF_H+.5})}return path.reverse()}
   closed.add(nk);
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!walkable(x,z)||closed.has(k))continue;const step=travelCost(grid[k]),ng=n.g+step;if(ng<(cost.get(k)??Infinity)){cost.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng,f:ng+.82*(Math.abs(goal.x-x)+Math.abs(goal.z-z))})}}
  }
@@ -41,18 +41,18 @@ function reachableApproach(v,candidates,site=null,accept=null){
  // Only the clearing crew can cross its own unfinished footprint.
  function passable(x,z){
   if(walkable(x,z))return true;
-  if(!site||x<0||z<0||x>=SIZE||z>=SIZE)return false;
-  const t=grid[z*SIZE+x];
+  if(!site||x<0||z<0||x>=GRID_W||z>=GRID_H)return false;
+  const t=grid[z*GRID_W+x];
   return t.build===site&&t.type!=='rock'&&t.type!=='water';
  }
  const goals=new Map();
- for(const p of candidates){const gx=Math.floor(p.x+HALF),gz=Math.floor(p.z+HALF);if(!passable(gx,gz))continue;const t=grid[gz*SIZE+gx];if(t)goals.set(gz*SIZE+gx,{...p,x:t.wx,z:t.wz})}
+ for(const p of candidates){const gx=Math.floor(p.x+HALF_W),gz=Math.floor(p.z+HALF_H);if(!passable(gx,gz))continue;const t=grid[gz*GRID_W+gx];if(t)goals.set(gz*GRID_W+gx,{...p,x:t.wx,z:t.wz})}
  if(!goals.size)return null;
- const rawX=clamp(Math.floor(v.x+HALF),0,SIZE-1),rawZ=clamp(Math.floor(v.z+HALF),0,SIZE-1);
+ const rawX=clamp(Math.floor(v.x+HALF_W),0,GRID_W-1),rawZ=clamp(Math.floor(v.z+HALF_H),0,GRID_H-1);
  const start=site&&passable(rawX,rawZ)?{x:rawX,z:rawZ}:nearestWalkableCell(rawX,rawZ);if(!start)return null;
- const key=(x,z)=>z*SIZE+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=[{x:start.x,z:start.z,g:0}],closed=new Set();
+ const key=(x,z)=>z*GRID_W+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=[{x:start.x,z:start.z,g:0}],closed=new Set();
  while(open.length){open.sort((a,b)=>a.g-b.g);const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
-  if(goals.has(nk)){const path=[{x:n.x-HALF+.5,z:n.z-HALF+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF+.5,z:cur.z-HALF+.5})}path.reverse();const t=goals.get(nk);const ap={...t,path,pathCost:dist.get(nk)};if(!accept||accept(ap))return ap}
+  if(goals.has(nk)){const path=[{x:n.x-HALF_W+.5,z:n.z-HALF_H+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF_W+.5,z:cur.z-HALF_H+.5})}path.reverse();const t=goals.get(nk);const ap={...t,path,pathCost:dist.get(nk)};if(!accept||accept(ap))return ap}
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!passable(x,z)||closed.has(k))continue;const ng=n.g+(travelCost(grid[k]));if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
  }
  return null;
@@ -86,7 +86,7 @@ function siteApproach(b,v,exit=false){
  for(const t of footprintCells(b.type,b.x,b.z,b.rot)){
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const x=t.x+dx,z=t.z+dz;
-   if(grid[z*SIZE+x]?.build!==b&&walkable(x,z)&&freeStation(spots,t.wx+dx,t.wz+dz))candidates.push({x:t.wx+dx,z:t.wz+dz});
+   if(grid[z*GRID_W+x]?.build!==b&&walkable(x,z)&&freeStation(spots,t.wx+dx,t.wz+dz))candidates.push({x:t.wx+dx,z:t.wz+dz});
   }
  }
  return reachableApproach(v,candidates,exit?b:null);
@@ -102,15 +102,15 @@ function buildingApproach(b,v){
  const spots=workSpots(v),stations=new Map();
  for(const t of footprintCells(b.type,b.x,b.z,b.rot)){
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
-   if(grid[(t.z+dz)*SIZE+t.x+dx]?.build===b||!walkable(t.x+dx,t.z+dz))continue;
+   if(grid[(t.z+dz)*GRID_W+t.x+dx]?.build===b||!walkable(t.x+dx,t.z+dz))continue;
    const stop={x:t.wx+.7*dx,z:t.wz+.7*dz};
    if(freeStation(spots,stop.x,stop.z))
-    stations.set((t.z+dz)*SIZE+t.x+dx,{x:t.wx+dx,z:t.wz+dz,stop});
+    stations.set((t.z+dz)*GRID_W+t.x+dx,{x:t.wx+dx,z:t.wz+dz,stop});
   }
  }
  const ap=reachableApproach(v,stations.values());
  if(!ap)return null;
- const stop=stations.get(Math.floor(ap.z+HALF)*SIZE+Math.floor(ap.x+HALF)).stop;
+ const stop=stations.get(Math.floor(ap.z+HALF_H)*GRID_W+Math.floor(ap.x+HALF_W)).stop;
  ap.path.push(stop);
  return {...ap,...stop};
 }

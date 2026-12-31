@@ -22,7 +22,38 @@ function gameApiCatalog(){
  const types=gameApiBuildingType();
  return [...new Set([...order.filter(t=>types.includes(t)),...types])];
 }
-function gameApiSites(type,limit=5){
+// 选址扫描同时产出精确数量和排序后的全部合法位置；按会改变 canPlace 结果的状态指纹缓存。
+// 缓存指纹包含地图格类型/占用/道路、建筑几何、已清理岩石、待挖岩石、林木移除集合（gather/hunter）
+// 与地下石料账本（stonePit）；不依赖 gameTime 或资源库存，避免每次 advance 都重扫全图。
+const GAME_API_SITE_CACHE=new Map();
+function gameApiSiteBaseSignature(){
+ let s=(typeof WORLD!=='undefined'&&WORLD?String(WORLD.id||'')+':'+String(WORLD.seed??''):'')+'|G';
+ for(let i=0;i<grid.length;i++){
+  const t=grid[i];
+  if(!t){s+='0';continue;}
+  s+=(t.type||'')+(t.build?'1':'0')+(t.road?'1':'0')+';';
+ }
+ s+='|B';
+ for(const b of buildings)if(b&&!b.removed)s+=b.id+','+b.type+','+b.x+','+b.z+','+(b.rot||0)+';';
+ s+='|C';for(const id of clearedRock)s+=id+',';
+ s+='|E';for(const q of excavations)s+=q.key+',';
+ return s;
+}
+function gameApiSiteDependencySignature(type,base){
+ let s=base;
+ if(type==='gather'||type==='hunter'){
+  s+='|F';const ids=[];for(const id of removedForest)ids.push(id);ids.sort((a,b)=>a-b);s+=ids.join(',');
+ }
+ if(type==='stonePit'){
+  s+='|P';const pit=resources.pitLeft||{};const keys=Object.keys(pit);keys.sort((a,b)=>Number(a)-Number(b));
+  for(const k of keys)s+=k+':'+pit[k]+',';
+ }
+ return s;
+}
+function gameApiSiteScan(type,base=gameApiSiteBaseSignature()){
+ const sig=gameApiSiteDependencySignature(type,base);
+ const hit=GAME_API_SITE_CACHE.get(type);
+ if(hit&&hit.sig===sig)return hit;
  const existing=buildings.filter(b=>b&&!b.removed&&b.type===type);
  const all=[],seen=new Set();
  for(const t of grid){
@@ -39,20 +70,17 @@ function gameApiSites(type,limit=5){
   }
  }
  all.sort((a,b)=>a.score-b.score||a.s[0]-b.s[0]||a.s[1]-b.s[1]);
- return all.slice(0,limit).map(o=>o.s);
+ const scan={sig,count:all.length,ordered:all.map(o=>o.s)};
+ GAME_API_SITE_CACHE.set(type,scan);
+ return scan;
+}
+function gameApiSites(type,limit=5,base){
+ const scan=gameApiSiteScan(type,base);
+ return scan.ordered.slice(0,limit).map(site=>[site[0],site[1],site[2]]);
 }
 // 精确统计整张地图上至少有一个合法旋转的坐标数（grid 有限，完整扫描，不再用 200 截断）。
-function gameApiSiteCount(type){
- let count=0;const seen=new Set();
- for(const t of grid){
-  if(!t||t.type==='water'||t.build)continue;
-  const x=Math.round(t.wx),z=Math.round(t.wz),k=x+','+z;
-  if(seen.has(k))continue;seen.add(k);
-  for(const rot of [0,1,2,3]){
-   if(canPlace(type,x,z,rot)){count++;break}
-  }
- }
- return count;
+function gameApiSiteCount(type,base){
+ return gameApiSiteScan(type,base).count;
 }
 function gameApiAnnualFoodDemand(pop=villagers.length){
  return Math.max(0,pop)*FARM_SEASON_SECONDS*(3*GRAIN_PROCESS.rationRateOther+GRAIN_PROCESS.rationRateWinter);
@@ -204,11 +232,11 @@ function gameApiDemolishReason(b){
 }
 function gameApiNumber(v){return typeof v==='number'&&Number.isFinite(v);}
 function gameApiFail(error,code='badArguments'){return {ok:false,error,code};}
-function gameApiBuildState(type){
+function gameApiBuildState(type,base){
  const def=buildingDefs[type]||{},cost=def.cost||{};
  const locked=typeof buildSeqBlockReason==='function'?buildSeqBlockReason(type):'';
  const shortage=buildingShortage(cost);
- const siteCount=gameApiSiteCount(type);
+ const siteCount=gameApiSiteCount(type,base);
  const disabled=type==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled());
  const reasons=[];
  if(locked)reasons.push('locked');
@@ -225,10 +253,10 @@ function gameApiActiveGuardReason(b,want){
 }
 function gameApiBuildingActionDescriptors(b){
  const out=[];
- const paused=b.active===false;
- const wantActive=!paused;
- const activeReason=gameApiActiveGuardReason(b,wantActive);
- out.push({type:'setActive',buildingId:b.id,building:b.type,active:wantActive,allowed:!activeReason,reasons:activeReason?['resident_guard']:[],reason:activeReason});
+ const enableReason=gameApiActiveGuardReason(b,true);
+ const disableReason=gameApiActiveGuardReason(b,false);
+ out.push({type:'setActive',buildingId:b.id,building:b.type,active:true,allowed:!enableReason,reasons:enableReason?['resident_guard']:[],reason:enableReason});
+ out.push({type:'setActive',buildingId:b.id,building:b.type,active:false,allowed:!disableReason,reasons:disableReason?['resident_guard']:[],reason:disableReason});
  out.push({type:'setPriority',buildingId:b.id,building:b.type,current:b.priority||1,min:1,max:3,allowed:true,reasons:[]});
  const dr=gameApiDemolishReason(b);
  out.push({type:'demolish',buildingId:b.id,building:b.type,allowed:!dr,reasons:dr?['demolish_guard']:[],reason:dr});
@@ -264,16 +292,17 @@ function gameApiLegalActions(options={}){
  const rawLimit=Number(options.siteLimit);
  const siteLimit=Number.isFinite(rawLimit)?Math.max(0,Math.min(12,Math.round(rawLimit))):includeSites?3:0;
  const actions=[];
+ const baseSig=gameApiSiteBaseSignature();
  for(const type of gameApiCatalog()){
   const def=buildingDefs[type],cost=def?.cost||{};
-  const st=gameApiBuildState(type);
+  const st=gameApiBuildState(type,baseSig);
   const row={type:'build',building:type,label:def.label,cost:{...cost},
    unlocked:st.unlocked,funded:st.funded,disabled:st.disabled,hasLegalSite:st.hasLegalSite,
    siteCount:st.siteCount,siteCountExact:true,siteCountCapped:false,
    blockReason:st.blockReason,shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
    effects:{jobs:def.jobs||0,beds:type==='house'?HOUSE_BEDS:type==='stoneHouse'?HOUSE_BEDS:0,annualFoodDemandDelta:type==='house'||type==='stoneHouse'?gameApiRound(HOUSE_BEDS*gameApiAnnualFoodDemand(1),2):0}};
   if(includeSites&&siteLimit>0&&st.unlocked&&!st.disabled){
-   row.sites=gameApiSites(type,siteLimit);
+   row.sites=gameApiSites(type,siteLimit,baseSig);
    row.sitesTruncated=st.siteCount>row.sites.length;
   }
   actions.push(row);

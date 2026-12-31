@@ -14,7 +14,7 @@ function clearStarterBuffer(){
  const protectedCells=new Set();
  for(const b of buildings)for(const c of footprintCells(b.type,b.x,b.z,b.rot)){
   for(const t of grid)if(Math.max(Math.abs(t.x-c.x),Math.abs(t.z-c.z))<=1){
-   protectedCells.add(t.z*SIZE+t.x);
+   protectedCells.add(t.z*GRID_W+t.x);
    if(t.type==='rock')removeBoulder(t);
   }
  }

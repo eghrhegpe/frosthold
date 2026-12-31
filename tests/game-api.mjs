@@ -154,6 +154,23 @@ test('GA5 管理动作走真实玩家入口：岗位、职业上限、暂停/恢
   assert.equal(api.observe().buildings.find(b => b.id === id).priority, 3);
   assert.equal(api.execute({ type: 'demolish', buildingId: 1 }).ok, false); // 议事厅不可拆
   assert.equal(api.execute({ type: 'setStopAt', buildingId: 99999, value: 5 }).ok, false); // 不存在建筑
+
+  // 入住后的民居：legalActions 必须分别描述“启用”和“暂停”两个目标状态。
+  const occupied = bootGame(11);
+  const houseSpot = occupied.api.sites('house', 1)[0];
+  const houseBuild = occupied.api.execute({ type: 'build', building: 'house', x: houseSpot[0], z: houseSpot[1], rot: houseSpot[2] });
+  assert.equal(houseBuild.ok, true);
+  occupied.api.advance(300);
+  const house = occupied.api.observe().buildings.find(b => b.type === 'house');
+  const activeTargets = occupied.api.legalActions({ sites: false }).actions.filter(a => a.type === 'setActive' && a.buildingId === house.id);
+  const enable = activeTargets.find(a => a.active === true), pause = activeTargets.find(a => a.active === false);
+  assert.ok(enable && pause);
+  assert.equal(enable.allowed, true);
+  assert.equal(pause.allowed, false);
+  assert.equal(JSON.stringify(pause.reasons), JSON.stringify(['resident_guard']));
+  const pauseAttempt = occupied.api.execute({ type: 'setActive', buildingId: house.id, active: false });
+  assert.equal(pauseAttempt.ok, false);
+  assert.equal(pauseAttempt.code, 'blocked');
 });
 
 test('GA6 explain 给出资源缺口与建筑阻塞原因，且区分静态需求/预测', () => {
@@ -200,6 +217,17 @@ test('GA7 CLI 动作账本可重放，状态文件不保存未使用快照，分
   assert.equal(JSON.stringify(run('--file', a, 'observe').observation), JSON.stringify(run('--file', b, 'observe').observation));
   const ex = run('--file', a, 'explain');
   assert.ok(Array.isArray(ex.issues));
+  // fork 只为新分支写干净状态，不改写带有旧 snapshot 的源文件；源文件下一次写操作才清理。
+  const legacy = JSON.parse(fs.readFileSync(a, 'utf8'));
+  legacy.snapshot = { legacy: true };
+  fs.writeFileSync(a, JSON.stringify(legacy, null, 2));
+  const forked = '/tmp/ga-cli-fork.json';
+  if (fs.existsSync(forked)) fs.unlinkSync(forked);
+  run('--file', a, 'fork', forked);
+  assert.equal('snapshot' in JSON.parse(fs.readFileSync(forked, 'utf8')), false);
+  assert.equal('snapshot' in JSON.parse(fs.readFileSync(a, 'utf8')), true);
+  run('--file', a, 'advance', '0.05');
+  assert.equal('snapshot' in JSON.parse(fs.readFileSync(a, 'utf8')), false);
   const before = fs.readFileSync(a, 'utf8');
   let failed = false;
   try { run('--file', a, 'advance', '0.06'); } catch (e) { failed = true; }
@@ -219,6 +247,9 @@ test('GA8 所有动作类型可从 legalActions 发现，允许的动作可执�
     assert.ok(Array.isArray(a.reasons), `${a.type} reasons`);
     assert.equal(a.allowed, a.reasons.length === 0, `${a.type} allowed/reasons 一致`);
   }
+  const activeTargets = la.actions.filter(a => a.type === 'setActive');
+  assert.ok(activeTargets.length >= 2, 'setActive 应分别列出启用与暂停两个目标状态');
+  assert.ok(activeTargets.some(a => a.active === true) && activeTargets.some(a => a.active === false), 'setActive 应包含 active true/false');
   const order = ['build', 'advance', 'setActive', 'setPriority', 'setStaff', 'setRoleCap', 'setStopAt', 'setFieldCrop', 'setFallow', 'setFieldAuto', 'setForestOption', 'setForestSpecies', 'setWorkOption', 'demolish'];
   for (const type of order) {
     const all = api.legalActions({ sites: true, siteLimit: 1 }).actions;
@@ -480,4 +511,38 @@ test('GA14 浏览器底层 placeBuilding 与 GameAPI.execute 同规则同结果'
   assert.equal(JSON.stringify(savedState(B.sim)), JSON.stringify(savedState(A.sim)));
 });
 
+
+test('GA15 选址缓存随世界变化失效，siteCount/sites 与整图直接扫描一致', () => {
+  const { sim, api } = bootGame(11);
+  const directCount = type => {
+    let count = 0; const seen = new Set();
+    for (const t of sim.grid) {
+      if (!t || t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz), k = x + ',' + z;
+      if (seen.has(k)) continue; seen.add(k);
+      for (const rot of [0, 1, 2, 3]) if (sim.canPlace(type, x, z, rot)) { count++; break; }
+    }
+    return count;
+  };
+  const check = label => {
+    for (const type of ['gather', 'woodcutter', 'house', 'plot', 'lumber', 'mill']) {
+      const cached = api.siteCount(type), direct = directCount(type);
+      assert.equal(cached, direct, `${label} ${type} siteCount 应为精确值`);
+      const sites = api.sites(type, 5);
+      assert.ok(sites.length <= Math.min(5, cached));
+      for (const [x, z, rot] of sites) assert.equal(sim.canPlace(type, x, z, rot), true, `${label} ${type} 示例选址仍应合法`);
+    }
+  };
+  check('初始');
+  const g = api.execute(buildAction(api, 'gather'));
+  assert.equal(g.ok, true);
+  const w = api.execute(buildAction(api, 'woodcutter'));
+  assert.equal(w.ok, true);
+  check('建造后');
+  api.advance(600); // 伐木会改变 removedForest，森林依赖的 gather/hunter 必须失效重算
+  check('推进后');
+  const d = api.execute({ type: 'demolish', buildingId: g.result.buildingId });
+  assert.equal(d.ok, true);
+  check('拆除后');
+});
 console.log(`GAME-API: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);

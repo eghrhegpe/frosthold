@@ -72,8 +72,8 @@ function snapPoint(p){
 }
 function plotRectangle(a,b){
  const cells=[];
- for(let z=Math.max(1-HALF,Math.min(a.z,b.z));z<=Math.min(HALF,Math.max(a.z,b.z));z++)
-  for(let x=Math.max(1-HALF,Math.min(a.x,b.x));x<=Math.min(HALF,Math.max(a.x,b.x));x++)
+ for(let z=Math.max(1-HALF_H,Math.min(a.z,b.z));z<=Math.min(HALF_H,Math.max(a.z,b.z));z++)
+  for(let x=Math.max(1-HALF_W,Math.min(a.x,b.x));x<=Math.min(HALF_W,Math.max(a.x,b.x));x++)
    cells.push({x,z,ok:canPlace('plot',x,z,rotation),rock:planCell({x,z})?.type==='rock'});
  return cells;
 }
@@ -100,8 +100,8 @@ function roadPath(a,b){
   }
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const x=t.x+dx,z=t.z+dz;
-   if(x<0||x>=SIZE)continue;
-   const n=grid[z*SIZE+x];
+   if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;
+   const n=grid[z*GRID_W+x];
    if(roadLand(n)&&!parent.has(n)){queue.push(n);parent.set(n,t)}
   }
  }
@@ -117,7 +117,7 @@ function pave(path){
  const {fresh,wood,why}=roadQuote(path);
  if(why){message(why);return false}
  if(!woodPolicy.spend(wood))return false;
- clearRegrowth(new Set(fresh.map(t=>t.z*SIZE+t.x)));clearForestCells(fresh);for(const t of fresh){t.road=true;addRoadMesh(t)}
+ clearRegrowth(new Set(fresh.map(t=>t.z*GRID_W+t.x)));clearForestCells(fresh);for(const t of fresh){t.road=true;addRoadMesh(t)}
  shadowDirty=true;
  refreshHUD();message('已铺 '+fresh.length+' 格道路，消耗 '+wood+' 木材。');
  return true;
@@ -138,7 +138,7 @@ function planLayer(geometry,count,opacity,order){
  return layer;
 }
 function showCells(tiles,color,handles=[]){
- tilesOverlay??=planLayer(new THREE.PlaneGeometry(.92,.92).rotateX(-Math.PI/2),SIZE*SIZE,.55,91);
+ tilesOverlay??=planLayer(new THREE.PlaneGeometry(.92,.92).rotateX(-Math.PI/2),GRID_W*GRID_H,.55,91);
  handlesOverlay??=planLayer(new THREE.RingGeometry(.16,.31,24).rotateX(-Math.PI/2),4,1,92);
  const mat=new THREE.Matrix4(),ink=new THREE.Color();
  function draw(layer,items,tint){
@@ -276,7 +276,7 @@ function applyPlan({start,end,path}){
   const why=siteIssue(end);
   if(why){message(why);return false}
   const t=planCell(end);
-  excavations.push({key:t.z*SIZE+t.x,t,progress:0,workTime:0,worker:null,stone:SURFACE_STONE});
+  excavations.push({key:t.z*GRID_W+t.x,t,progress:0,workTime:0,worker:null,stone:SURFACE_STONE});
   message('已安排开凿，完工后运回 5 石料。');refreshHUD();return true;
  }
  return placeBuilding(mode,end.x,end.z,rotation);
