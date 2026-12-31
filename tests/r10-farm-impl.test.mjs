@@ -50,19 +50,19 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   const c = makeCtx(1);
   const cal = c.p2.farmCalendar;
   const crop = c.cropDefinition('barley');
-  ok('maturity=108', crop.maturity === 108);
+  ok('maturity=90', crop.maturity === 90);
   ok('growth=[0,1,.40,0]', JSON.stringify(crop.growth) === JSON.stringify([0, 1, .40, 0]));
   ok('季长=90 且春窗沿用季长', cal.seasonLength === 90 && cal.springWindow === 90);
 
-  // 春季零积温；夏季 90s × 1；入秋后剩余 18 积温，按 .40/s 成熟。
+  // 春季零积温；夏季 90s × 1，入秋前已积满 90 热量，入秋即成熟，整季都是抢收窗。
   const heatAfterSummer = 90 * crop.growth[1];
-  const derivedAutumnSec = (crop.maturity - heatAfterSummer) / crop.growth[2];
-  approx(cal.maturityOffsetSec(crop), derivedAutumnSec);
-  approx(cal.harvestWindowSec(crop), 90 - derivedAutumnSec);
-  approx(cal.harvestWindow, 45);
+  const derivedAutumnSec = Math.max(0, crop.maturity - heatAfterSummer) / crop.growth[2];
+  approx(cal.maturityOffsetSec(crop), 0);
+  approx(cal.harvestWindowSec(crop), 90);
+  approx(cal.harvestWindow, 90);
   c.seasonIndex = 2; c.seasonTime = 0;
-  approx(c.farmWindowSec('autumn'), 45);
-  ok('当前候选 B 推导值为入秋45s、抢收45s', Math.abs(derivedAutumnSec - 45) < 1e-9);
+  approx(c.farmWindowSec('autumn'), 90);
+  ok('大麦入秋即成熟、整季90s抢收，春/秋用工窗口同宽', Math.abs(derivedAutumnSec) < 1e-9);
 
   // 改 maturity 后窗口必须跟随，不能残留固定 45s 事实。
   const originalMaturity = crop.maturity;
@@ -74,7 +74,7 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   crop.maturity = originalMaturity;
 
   // 改秋季速率也跟随；秋季前已成熟时窗口为整季；秋季仍不能成熟时没有抢收窗。
-  const fasterAutumn = { ...crop, growth: [0, 1, .5, 0] };
+  const fasterAutumn = { ...crop, maturity: 108, growth: [0, 1, .5, 0] };
   approx(cal.maturityOffsetSec(fasterAutumn), 36);
   approx(cal.harvestWindowSec(fasterAutumn), 54);
   approx(cal.harvestWindowSec({ ...crop, maturity: 90 }), 90);
@@ -89,7 +89,7 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
 {
   const c = makeCtx(1);
   const need = c.p2.farmCalendar.farmLaborNeed;
-  // 春窗 90，秋窗 45；travelFactor=.75。
+  // 春/秋窗同为 90（入秋即成熟）；travelFactor=.75。同时保留短窗口通用公式用例。
   const cases = [
     [9, 90, 1, 1], [27, 90, 1, 3],
     [9, 90, .65, 2], [27, 90, .65, 4],
@@ -138,12 +138,13 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
 
   c.seasonIndex = 2; c.seasonTime = 0;
   plots.forEach(t => { t.sown = [{}]; t.sownYears = [1]; });
-  assert.equal(c.maxJobs(head), 3, '低幸福秋收9畦应从2岗增至3岗');
+  assert.equal(c.maxJobs(head), 2, '低幸福秋收9畦应与春播同为2岗');
 
   // 直接锁定 27 畦的保守需求，避免只测 9 畦的取整边界。
   assert.equal(cal.farmLaborNeed(27, 90, 1, 9), 4);
   assert.equal(cal.farmLaborNeed(27, 45, 1, 9), 8);
   assert.equal(cal.farmLaborNeed(27, 45, .65, 9), 12);
+  assert.equal(cal.farmLaborNeed(27, 90, .65, 9), 6);
 }
 
 // 5) 宿舍等逐人修正：已有在岗村民时取最慢者；未分配时用全局节拍。
@@ -160,6 +161,7 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   c.villagers[0].farmPost = head;
   assert.equal(cal.estimateBaseSec(head), 10);
   approx(cal.actionDuration(c.villagers[0]), 10);
+  assert.equal(cal.farmLaborNeed(9, 90, 1, cal.estimateBaseSec(head)), 2);
   assert.equal(cal.farmLaborNeed(9, 45, 1, cal.estimateBaseSec(head)), 3);
 }
 
@@ -173,12 +175,16 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   c.p2.tools.mult = () => .65;
   ok('春播9畦无工具 cap=2', c.maxJobs(head) === 2);
 
-  c.seasonIndex = 2; c.seasonTime = 45;
+  c.seasonIndex = 2; c.seasonTime = 0;
   nine.forEach(t => { t.sown = [{}]; t.sownYears = [1]; });
   c.p2.tools.mult = () => 1;
-  ok('秋收9畦满工具 cap=2', c.maxJobs(head) === 2);
+  ok('秋收9畦满工具 cap=1（入秋起点与春播同窗）', c.maxJobs(head) === 1);
   c.p2.tools.mult = () => .65;
-  ok('秋收9畦无工具 cap=3', c.maxJobs(head) === 3);
+  ok('秋收9畦无工具 cap=2', c.maxJobs(head) === 2);
+  // 若到秋中 9 畦仍未收，剩余窗口缩短，自动编制可临时升到 2 岗追收。
+  c.seasonTime = 45; c.p2.tools.mult = () => 1;
+  ok('秋中9畦未收时临时升2岗追收', c.maxJobs(head) === 2);
+  c.seasonTime = 0;
 
   nine.forEach(t => { t.sown = [null]; });
   ok('秋收结束 cap 回落为1', c.maxJobs(head) === 1);

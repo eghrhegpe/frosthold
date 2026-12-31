@@ -8,7 +8,7 @@ function fieldHarvestForecast(){
  for(const b of buildings)if(typeof isField==='function'&&isField(b))for(const c of b.sown||[]){
   if(!c)continue;
   beds++;
-  const def=typeof cropDefinition==='function'?cropDefinition(c):{yield:6,maturity:108,growth:[0,1,.4,0]};
+  const def=typeof cropDefinition==='function'?cropDefinition(c):{yield:6,maturity:90,growth:[0,1,.4,0]};
   if(cropStage(c)===4){ready+=def.yield;eta=0;items.push({eta:0,raw:def.yield,goods:def.goods,foodKind:def.foodKind??null,source:'ready',x:b.x,z:b.z});continue}
   if(c.heat==null){const t=Math.max(0,(c.start+c.duration-gameTime));eta=Math.min(eta,t);growing+=def.yield;items.push({eta:t,raw:def.yield,goods:def.goods,foodKind:def.foodKind??null,source:'growing',x:b.x,z:b.z});continue}
   let need=def.maturity-c.heat,t=0,ok=false;

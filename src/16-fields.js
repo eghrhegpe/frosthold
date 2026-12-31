@@ -21,9 +21,9 @@ function clearStarterBuffer(){
  treePositions.forEach((p,i)=>{if(protectedCells.has(p.cell))removeTreeInstance(i)});
 }
 
-// R10-B 作物日历候选 B：春季不积温（整季播种等价，无晚播热积温惩罚），
-// 夏季满生长，秋季 0.40 速率；H=108 时秋季成熟偏移与抢收窗均由日历推导为约 45s，
-// 冬季仍清未收。
+// R10-B 作物日历：春季不积温（整季播种等价，无晚播热积温惩罚），夏季满生长，
+// 秋季 0.40 速率；大麦 H=90 在入秋前积满，入秋即成熟，整季 90s 都是抢收窗，
+// 与春播窗口等宽（9 畦满工具均为 1 岗），冬季仍清未收。
 const DEFAULT_CROP_ID='barley';
 let cropBatchSeq=0;
 function nextCropBatchId(){return ++cropBatchSeq}
@@ -50,7 +50,7 @@ function cropBatchIdsUnique(list){
 }
 const cropDefinitions={
  // 大麦：春播、秋初成熟，收原粮，需磨坊/手磨加工成口粮。
- barley:{label:'大麦',goods:'rawGrain',yield:6,maturity:108,growth:[0,1,.40,0],stages:['空畦','已播种','青苗','抽穗','成熟']},
+ barley:{label:'大麦',goods:'rawGrain',yield:6,maturity:90,growth:[0,1,.40,0],stages:['空畦','已播种','青苗','抽穗','成熟']},
  // 豆类：同一套畦与农事执行器，但更快成熟（夏季）、直接产蔬菜口粮，不经磨坊。
  beans:{label:'豆类',goods:'food',foodKind:'vegetable',yield:5,maturity:72,growth:[0,1,.25,0],stages:['空畦','已播种','豆苗','开花','豆荚成熟'],colorByStage:[0,0xa67a47,0x8fbf57,0x6fa84a,0xa9c95a]}
 };
@@ -280,7 +280,7 @@ function farmPendingBeds(b,phase){
 function farmCalendarSummary(){
  const offset=Math.round(farmMaturityOffsetSec(cropDefinitions.barley,2,FARM_SEASON_SECONDS));
  const window=Math.round(farmHarvestWindowSec(cropDefinitions.barley,2,FARM_SEASON_SECONDS));
- return `入秋约 ${offset} 秒成熟后约 ${window} 秒抢收`;
+ return offset<=0?`入秋即成熟，整季约 ${window} 秒抢收`:`入秋约 ${offset} 秒成熟后约 ${window} 秒抢收`;
 }
 if(typeof buildingDefs!=='undefined'&&buildingDefs.plot){
  buildingDefs.plot.desc='四邻连片；春季整季播种、'+farmCalendarSummary()+'。用工按当季播种/抢收量动态估算，工具越好用时越短。';

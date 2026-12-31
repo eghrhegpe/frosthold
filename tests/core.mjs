@@ -365,12 +365,13 @@ function farmInterruptReplay(audit=intentAudit()){
  for(const kind of ['role','site'])for(const shifting of [false,true]){
   const s=boot(12345,false,audit);
   s.buildings.forEach(b=>b.active=false);
-  // R10-B：旧 seedBuild('farm') 已迁移为 9 格 plot 区域；改用秋收积温 + 满工具动态 2 岗。
+  // R10-B：旧 seedBuild('farm') 已迁移为 9 格 plot 区域；入秋起点 1 岗，
+  // 这里用秋中积压（剩 60s 窗口）构造满工具动态 2 岗，验证减员保留。
   const plots=s.buildings.filter(b=>b.type==='plot');
   const farm=plots[0];
   for(const b of plots){b.active=true;b.sown=[{id:'barley',start:s.gameTime,heat:108}];b.sownYears=[1];}
   s.resources.tools=20;
-  s.seasonIndex=2;s.seasonTime=0;
+  s.seasonIndex=2;s.seasonTime=30;
   s.toggleReserve();
   s.workOptions.move=true;
   // The second reserved farmer reaches the crop first.
@@ -413,7 +414,7 @@ function regionReplay(resize){
   if(b.type==='plot'){b.active=true;b.sown=[{id:'barley',start:s.gameTime,heat:108}];b.sownYears=[1];}
   else b.active=false;
  }
- s.resources.tools=20;s.seasonIndex=2;s.seasonTime=0;
+ s.resources.tools=20;s.seasonIndex=2;s.seasonTime=30;
  s.toggleReserve();
  let cut=null;
  for(let i=0;i<2400&&plots.some(b=>b.sown[0]);i++){
@@ -833,25 +834,23 @@ for(const harvest of [false,true])for(const trim of [false,true])fieldDispatch(h
  s.resources.tools=20;
  s.toggleReserve();
  s.resources.food=s.foodCap();
- s.fast(2);                            // 让动态编制刷新到秋收 2 岗
- s.adjustStaff(plots[0],-1);          // 手动减为 1 人
+ s.fast(2);                            // 入秋起点动态编制即 1 岗
  s.fast(12);
  const bucket=s.laborBuckets(),alert=s.goalState().blockers.find(b=>b.id==='haul');
  check('Nine residents: one farmer, full storage leaves eight idle',bucket.idle===8&&
   s.groundLots.length>0&&alert?.title==='可用仓容不足',{bucket,alert,ground:s.groundLots.length});
  s.resources.food=40;
- s.adjustStaff(plots[0],1);
  if(!s.placeBuilding('house',3,4,0,false))throw Error('House placement failed');
  const house=s.buildings.at(-1);
- let haul=false,pair=false,supply=false;
+ let haul=false,fieldWork=false,supply=false;
  for(let i=0;i<600;i++){
   s.stepWorld(.05);
   haul||=s.villagers.some(v=>v.lot);
-  pair||=s.villagers.filter(v=>plots.includes(v.job)).length===2;
+  fieldWork||=s.villagers.filter(v=>plots.includes(v.job)).length===1;
   supply||=house.deliveryWorkers?.length>0;
  }
- check('Free capacity and second post restart hauling and field work during construction',
-  haul&&pair&&supply&&house.progress>0,{haul,pair,supply,status:s.siteStatus(house)});
+ check('Free capacity restarts hauling and one-worker field harvest during construction',
+  haul&&fieldWork&&supply&&house.progress>0,{haul,fieldWork,supply,status:s.siteStatus(house)});
  s.fast(45);
  check('Idle crew finishes supplied house automatically',house.progress===1);
  const v=s.villagers.find(v=>v.state==='idle');
@@ -1154,7 +1153,7 @@ const sim0 = boot(); simCount++;
  // B stays automatic (manual=false): merging must still surface one manual plan, and the player can release it later.
  for(const t of B)Object.assign(t,{active:false,priority:1,manual:false,staffLimit:2});
  const bridge=seed(7,17);
- // R10-B：秋收窗口内已播种畦计入需求。B 的 10 畦在合并前已播种，满工具 η=1、窗 45s → 动态上限 2。
+ // R10-B：秋收窗口内已播种畦计入需求。B 的 10 畦在合并前已播种，入秋即成熟、满工具 η=1、窗 90s → 动态上限 1。
  sim.resources.tools=20;
  sim.seasonIndex=2;sim.seasonTime=0;
  for(const t of B)t.sown=[{id:'barley',heat:108}];
@@ -1521,7 +1520,7 @@ const sim0 = boot(); simCount++;
 }
 
 // Annual cycle with the default settlement and a fully stocked spring pantry.
-// R10-B 候选 B 日历：春生长系数 0、整季可播；夏积温速率 1；入秋约 45s 成熟并抢收。
+// R10-B 日历：春生长系数 0、整季可播；夏积温速率 1；入秋即成熟，整季 90s 抢收。
 {
   const sim=boot(); simCount++;
   const plots=sim.buildings.filter(b=>b.type==='plot');
@@ -2034,10 +2033,10 @@ function scriptedRun() {
   const sim=boot(); simCount++;
   for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
   sim.workOptions.haul=false;
-  sim.seasonIndex=2;sim.seasonTime=0;       // 秋收窗口：9 畦成熟，满工具动态上限 2
+  sim.seasonIndex=2;sim.seasonTime=30;      // 秋中积压、剩 60s 窗口：9 畦成熟需动态 2 岗追收
   for(const b of sim.buildings)if(b.type==='plot')b.sown=[{id:'barley',start:sim.gameTime,heat:108}];
   sim.toggleReserve();
-  sim.fast(2);                           // 跨过编制节流，秋收动态 cap=2
+  sim.fast(2);                           // 跨过编制节流，秋收积压动态 cap=2
   const farm=sim.buildings.find(b=>b.type==='plot');
   const readyLimit=sim.jobLimit(farm);
   let peak=0,multi=false,continued=false;

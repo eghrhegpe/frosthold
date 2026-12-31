@@ -1,18 +1,18 @@
 {
  "t": 1080,
  "season": 0,
- "food": 39.6,
- "wood": 111,
+ "food": 33.41,
+ "wood": 115,
  "stone": 23,
  "flour": 0,
  "foodTypes": {
-  "grain": 39.6,
+  "grain": 33.41,
   "vegetable": 0,
   "protein": 0,
   "fruit": 0,
   "bread": 0
  },
- "pop": 6,
+ "pop": 5,
  "buildings": [
   "hall:1",
   "house:1",
@@ -34,18 +34,17 @@
   "food": 0,
   "rawGrain": 174,
   "flour": 0,
-  "wood": 186,
+  "wood": 190,
   "stone": 5
  },
- "removedForest": 36,
+ "removedForest": 37,
  "clearedRock": 4,
  "roads": 33,
  "villagerStates": [
   "idle",
   "idle",
-  "idle",
-  "toPickup",
+  "return",
   "toWork",
-  "working"
+  "toWork"
  ]
 }
