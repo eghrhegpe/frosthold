@@ -28,6 +28,8 @@ def _overview(page):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
       const secs = [...document.querySelectorAll('#pageContent .pageSection')].map(el => el.textContent.trim());
       const cards = [...document.querySelectorAll('#pageContent .statCard')].map(el => el.textContent);
       const healthCard = cards.find(t => t.includes('健康')) || '';
@@ -71,32 +73,39 @@ def scenario(pw, url):
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
     page.evaluate("() => { const F = window.__frost; if (F.p2 && F.p2.buildSequence) { F.p2.buildSequence.unlockAll(true); F.refreshHUD(); } }")
 
-    # ---- S29.1 建造条按钮 + 点击进入放置模式 -------------------------------------------
-    bar = page.evaluate(r"""() => [...document.querySelectorAll('#buildbar [data-build]')]
-        .map(el => ({ type: el.dataset.build, text: el.textContent.trim() }))""")
-    barn_btn = next((x for x in bar if x['type'] == 'barn'), None)
-    market_btn = next((x for x in bar if x['type'] == 'market'), None)
-    check("S29.1a 建造条含仓库/市集按钮",
-          barn_btn is not None and market_btn is not None and '30木10石' in barn_btn['text']
-          and '25木5石' in market_btn['text'],
-          {"bar": bar})
-    page.click('#buildbar [data-build="market"]')
-    mode = page.evaluate("() => window.__frost.mode")
-    check("S29.1b 点击市集按钮进入 market 放置模式", mode == 'market', {"mode": mode})
-    page.click('#buildbar [data-build="select"]')
-
-    # ---- S29.2 建造页新建行 ------------------------------------------------------------
-    build = page.evaluate(r"""() => {
-      const F = window.__frost;
-      if (F.activePage !== 'build') document.querySelector('[data-page="build"]').click();
-      F.renderPage();
-      const cat = document.querySelector('.buildChoices');
-      return cat ? cat.textContent : '';
+    # ---- S29.1 建造目录卡片 + 点击市集进入放置模式 ---------------------------------------
+    if not page.evaluate("() => document.getElementById('pagePanel').classList.contains('open')"):
+        page.evaluate("() => document.getElementById('pagePanel').classList.add('open')")
+    page.click('[data-page="build"]'); page.wait_for_timeout(120)
+    cat = page.locator('#pageContent [data-category="village"]')
+    if cat.count():
+        cat.click(); page.wait_for_timeout(120)
+    cards = page.evaluate(r"""() => {
+      const read = k => { const el = document.querySelector('#pageContent [data-build-card="' + k + '"]');
+        return el ? {text: el.textContent.replace(/\s+/g, ' ').trim(), title: el.title, disabled: el.disabled} : null; };
+      return {barn: read('barn'), market: read('market')};
     }""")
-    check("S29.2 建造页含仓库(30木10石)与市集(25木5石)新建行",
-          '仓库' in build and '30 木材 + 10 石料' in build and
-          '市集' in build and '25 木材 + 5 石料' in build,
-          {"catalog": build[:300]})
+    barn_card, market_card = cards['barn'], cards['market']
+    check("S29.1a 建造目录含仓库/市集卡片（含成本与说明）",
+          barn_card is not None and market_card is not None
+          and '仓库' in barn_card['text'] and '30 木材 + 10 石料' in barn_card['text']
+          and '市集' in market_card['text'] and '25 木材 + 5 石料' in market_card['text']
+          and '3×3 仓库' in barn_card['title'] and '3×3 市集' in market_card['title'],
+          {"cards": cards})
+    if market_card and not market_card['disabled']:
+        page.locator('#pageContent [data-build-card="market"]').click()
+        page.wait_for_timeout(120)
+    mode = page.evaluate("() => window.__frost.mode")
+    panel_closed = page.evaluate("() => !document.getElementById('pagePanel').classList.contains('open')")
+    check("S29.1b 点击市集卡片进入 market 放置模式并收起面板", mode == 'market' and panel_closed,
+          {"mode": mode, "panelClosed": panel_closed})
+    page.evaluate("() => window.__frost.setMode('select')")
+
+    # ---- S29.2 建造页目录仍含仓库/市集两行（卡片文本与说明） ----------------------------
+    check("S29.2 建造页含仓库(30木10石)与市集(25木5石)卡片",
+          barn_card is not None and '30 木材 + 10 石料' in barn_card['text'] and
+          market_card is not None and '25 木材 + 5 石料' in market_card['text'],
+          {"cards": cards})
 
     # ---- S29.3 默认总览行 + 6 卡 + 既有食物构成行 --------------------------------------
     ov0 = _overview(page)
@@ -147,6 +156,8 @@ def scenario(pw, url):
       const F = window.__frost;
       if (F.activePage !== 'people') document.querySelector('[data-page="people"]').click();
       F.renderPage();
+      const more = document.querySelector('#pageContent [data-mobile-details="true"]');
+      if (more) { more.click(); F.renderPage(); }
       return document.getElementById('pageContent').textContent;
     }""")
     check("S29.4d 居民页生产岗位分配出现市集（白名单）", '市集' in people, {"hasMarket": '市集' in people})

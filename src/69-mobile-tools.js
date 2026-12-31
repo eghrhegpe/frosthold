@@ -190,7 +190,7 @@ function quickItems(page){
   ...Object.entries(flowKeys).map(([key,label])=>({
     key,label,icon:icons[key],value:Math.floor(resources[key]||0),detail:()=>{
      const extra=key==='food'?`储存上限 ${foodCap()}${resources.food<20?' · 存粮告急':''}`:
-      key==='firewood'&&seasonIndex===3&&(resources.firewood??0)<=0?'木柴耗尽，冬季取暖受影响':'';
+      key==='firewood'&&seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8?'木柴耗尽，冬季取暖受影响':'';
      return (extra?extra+'<br>':'')+stockTrend(key);
     }
   })),
@@ -245,7 +245,7 @@ function quickPanel(content,page){
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }
  const alerts=content.querySelector('.quickAlerts'),warning=(settlement?[
-  resources.food<20?'存粮告急':'',seasonIndex===3&&(resources.firewood??0)<=0?'木柴耗尽':''
+  resources.food<20?'存粮告急':'',seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8?'木柴耗尽':''
  ]:items.map(i=>i.alert)).filter(Boolean).join(' · ');
  if(alerts.textContent!==warning)alerts.textContent=warning;
  const population=content.querySelector('.quickPopulation');

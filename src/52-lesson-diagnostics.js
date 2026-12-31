@@ -141,7 +141,7 @@ function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
    return ['等水磨完工','仓内还有 '+Math.floor(f.store)+' 原粮。先留人手磨，保证今晚有饭。','ok'];
   return ['手磨赶不上收成','已积压 '+Math.floor(f.store)+' 原粮。先看近岸水磨，继续扩田会增加搬运。','warn'];
  }
- if(seasonIndex>=2&&resources.firewood+pendingGoods('firewood')<lessonFuelTarget()-4)
+ if(seasonIndex>=2&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood+pendingGoods('firewood')))<lessonFuelTarget()-4)
   return ['过冬还缺柴','给劈柴场留人和木材。每批 2 木换 4 柴，送达后可用。','warn'];
  if(seconds<90&&c.eta>seconds&&f.store+f.supply+f.inside+f.field+f.finished<2)
   return ['下顿饭等不到麦熟','减少入住，保住林边六棵树。下一次春播再扩田。','danger'];

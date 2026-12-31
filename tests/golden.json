@@ -1,12 +1,12 @@
 {
  "t": 1080,
  "season": 0,
- "food": 38.35,
- "wood": 119,
+ "food": 39.6,
+ "wood": 111,
  "stone": 23,
  "flour": 0,
  "foodTypes": {
-  "grain": 38.35,
+  "grain": 39.6,
   "vegetable": 0,
   "protein": 0,
   "fruit": 0,
@@ -34,17 +34,17 @@
   "food": 0,
   "rawGrain": 174,
   "flour": 0,
-  "wood": 194,
+  "wood": 186,
   "stone": 5
  },
- "removedForest": 37,
+ "removedForest": 36,
  "clearedRock": 4,
  "roads": 33,
  "villagerStates": [
   "idle",
   "idle",
   "idle",
-  "idle",
+  "toPickup",
   "toWork",
   "working"
  ]

@@ -89,7 +89,7 @@ globalThis.__sim = {
   },
 rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,setToolOrder,
-  buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,
+  buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
   almanacAccept,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
@@ -2139,19 +2139,26 @@ function scriptedRun() {
 }
 
 {
-  // T8.2: winter burns villagers * dt * 0.012 firewood per second; other seasons burn none.
+  // T8.2: winter burns villagers * dt * 0.012 firewood per second (5 人议事厅 0.06/s，先烧本地柴垛);
+  // other seasons burn none. 本地柴垛烧空后缺口由全村库存应急兜底。
   const sim = boot(); simCount++;
+  const hall = sim.buildings.find(b => b.type === 'hall');
   sim.seasonIndex = 3; sim.seasonTime = 0;
-  const fWinter0 = sim.resources.firewood, pop = sim.villagers.length;
+  hall.inputs.firewood = 12;   // 先备足本地柴垛，验证整段冬季只扣本地
+  const global0 = sim.resources.firewood, local0 = hall.inputs.firewood, pop = sim.villagers.length;
+  const fWinter0 = global0 + local0;
   sim.fast(10, 0.05);
-  const fWinter1 = sim.resources.firewood;
+  const fWinter1 = sim.resources.firewood + hall.inputs.firewood;
   const expectedBurn = pop * 10 * 0.012;
+  const localAfter = hall.inputs.firewood;
   sim.seasonIndex = 1; sim.seasonTime = 0;
-  const fSummer0 = sim.resources.firewood;
+  const fSummer0 = sim.resources.firewood + hall.inputs.firewood;
   sim.fast(10, 0.05);
-  const fSummer1 = sim.resources.firewood;
-  check('T8.2 winter burns 0.012 firewood per villager per second; summer burns none', fWinter0 - fWinter1 > 0 && near(fWinter0 - fWinter1, expectedBurn, 0.01) && near(fSummer1, fSummer0, 1e-9),
-    { pop, winterBefore: fWinter0, winterAfter: +fWinter1.toFixed(3), expectedBurn: +expectedBurn.toFixed(3), summerBefore: fSummer0, summerAfter: fSummer1 });
+  const fSummer1 = sim.resources.firewood + hall.inputs.firewood;
+  check('T8.2 冬季取暖按 0.012 柴/人·秒从住宅柴垛实体扣除（5 人=0.06/s，全村库存不动），夏季不耗柴',
+    fWinter0 - fWinter1 > 0 && near(fWinter0 - fWinter1, expectedBurn, 0.01) && near(sim.resources.firewood, global0, 1e-9)
+    && near(localAfter, local0 - expectedBurn, 0.01) && near(fSummer1, fSummer0, 1e-9),
+    { pop, winterBefore: fWinter0, winterAfter: +fWinter1.toFixed(3), expectedBurn: +expectedBurn.toFixed(3), localAfter: +localAfter.toFixed(3), globalAfter: sim.resources.firewood, summerBefore: fSummer0, summerAfter: fSummer1 });
 }
 
 // ---- T8.3 gather hut: forest adjacency requirement + year-round food production ---------------------------
@@ -2690,10 +2697,15 @@ function scriptedRun() {
   sim.fast(20, 0.05);
   const hFull = sim.resources.health;
   // happiness follows warmth / tools / recent raid breach
-  sim.seasonIndex = 3; sim.seasonTime = 0; sim.resources.firewood = 0; sim.resources.tools = 20;
+  const resetHomeFuel = () => {
+    for (const b of sim.buildings) if (b.inputs) b.inputs.firewood = 0;
+    for (let i = sim.groundLots.length - 1; i >= 0; i--) if (sim.groundLots[i].kind === 'firewood') sim.groundLots.splice(i, 1);
+  };
+  const hall = sim.buildings.find(b => b.type === 'hall');
+  sim.seasonIndex = 3; sim.seasonTime = 0; sim.resources.firewood = 0; sim.resources.tools = 20; resetHomeFuel();
   sim.fast(9, 0.05);
   const pCold = sim.resources.happiness;            // 85 -> 50 (winter, no firewood: 70-25+5)
-  sim.resources.firewood = 10;
+  hall.inputs.firewood = 10; sim.resources.firewood = 10;
   sim.fast(9, 0.05);
   const pWarm = sim.resources.happiness;            // 50 -> 85
   sim.resources.tools = 0;
@@ -2732,6 +2744,7 @@ function scriptedRun() {
   stockRipeBeds();
   const stintNormal = measureWorkStint();
   sim.seasonIndex = 3; sim.seasonTime = 0; sim.resources.firewood = 0; sim.resources.tools = 0; sim.resources.lastBreachAt = sim.gameTime;
+  resetHomeFuel();
   sim.resources.happiness = 10;                     // fixed point: target 70-25-15-20=10 (<30)
   stockRipeBeds();
   const stintMopey = measureWorkStint();
@@ -6473,6 +6486,136 @@ simCount+=8;
     {sspot,localWood,w0,w1,resWood:sim2.resources.wood});
 }
 
+
+// ---- T64 住宅冬季柴垛：按已入住住宅真实补料、整冬只烧本地、空柴垛应急兜底、存读与拆除退回 ----
+{
+  // T64.1 容量与布局：住宅柴垛容量 = 整冬热负荷向上取 2 柴整数倍；空屋不补柴。
+  const sim = boot(); simCount++;
+  const caps = {
+    hall: sim.p2.housingHeat.capacity({type:'hall',variant:undefined}),
+    house: sim.p2.housingHeat.capacity({type:'house',variant:undefined}),
+    stone: sim.p2.housingHeat.capacity({type:'house',variant:'stone'}),
+    dorm: sim.p2.housingHeat.capacity({type:'dorm',variant:undefined}),
+  };
+  const capOk = caps.hall === 6 && caps.house === 4 && caps.stone === 2 && caps.dorm === 6;
+  const spot = firstSpot(sim, 'house');
+  let emptyHouse = null;
+  if (spot) { sim.seedBuild('house', spot[0], spot[1]); emptyHouse = sim.buildings.at(-1); }
+  // 只保留议事厅与这座空屋作为候选，直接询问“谁需要补柴”：空屋与无人议事厅都应被跳过。
+  const hall = sim.buildings.find(b => b.type === 'hall');
+  hall.occupants = 0;
+  if (emptyHouse) { emptyHouse.occupants = 0; (emptyHouse.inputs ||= {}); }
+  sim.seasonIndex = 2; sim.seasonTime = 0; sim.resources.firewood = 12;
+  const emptyOk = !!emptyHouse && (emptyHouse.inputs.firewood || 0) === 0 && (hall.inputs.firewood || 0) === 0
+    && !sim.residentialFuelWants(emptyHouse) && !sim.residentialFuelWants(hall)
+    && !sim.offerResidentialFuelSupply(sim.villagers[0], [hall, emptyHouse], new Set());
+  check('T64.1 住宅柴垛容量按整冬热负荷取 2 柴整数倍（议事厅6/木屋4/石基2/宿舍6）；空置住宅与空置议事厅不补柴',
+    capOk && emptyOk, { caps, emptyHouseLocal: emptyHouse?.inputs?.firewood, hallLocal: hall.inputs.firewood });
+}
+
+{
+  // T64.2 秋季实体补料：自然推进到秋初（村民有伐木/空闲混合状态），把议事厅柴垛归零后，
+  // 空闲村民从中央堆场把 2 柴一批搬到已入住议事厅；在途可见、总柴量守恒、装满容量6、不超容量。
+  const sim = boot(); simCount++;
+  sim.fast(179.9, 0.05);
+  const hall = sim.buildings.find(b => b.type === 'hall');
+  (hall.inputs ||= {}); hall.inputs.firewood = 0;
+  for (let i = sim.groundLots.length - 1; i >= 0; i--) if (sim.groundLots[i].kind === 'firewood') sim.groundLots.splice(i, 1);
+  sim.resources.firewood = 12;
+  const totalFuel = () => sim.resources.firewood + (hall.inputs.firewood || 0) + sim.groundLots.filter(l => l.dest === hall && l.kind === 'firewood').reduce((n, l) => n + l.amount, 0);
+  const fw0 = totalFuel();
+  let sawLot = false, maxLocal = 0, overshoot = false, autumn = sim.seasonIndex;
+  for (let i = 0; i < 400; i++) {
+    sim.stepWorld(0.05);
+    if (sim.seasonIndex === 2) autumn = 2;
+    if (sim.groundLots.some(l => l.dest === hall && l.kind === 'firewood')) sawLot = true;
+    maxLocal = Math.max(maxLocal, hall.inputs.firewood || 0);
+    if ((hall.inputs.firewood || 0) > sim.p2.housingHeat.capacity(hall) + 1e-6) overshoot = true;
+    if (autumn === 2 && (hall.inputs.firewood || 0) >= 6 - 1e-9 && !sim.groundLots.some(l => l.dest === hall && l.kind === 'firewood')) break;
+  }
+  const fw1 = totalFuel();
+  check('T64.2 秋季住宅柴垛补料：议事厅以每批2柴从全村库存搬到本地，装满容量6；过程在途可见、总柴量守恒12、不超容量',
+    autumn === 2 && sawLot && near(fw0, 12, 1e-6) && near(fw1, 12, 1e-6) && near(hall.inputs.firewood, 6, 1e-6)
+    && near(sim.resources.firewood, 6, 1e-6) && !overshoot && maxLocal <= 6 + 1e-9,
+    { autumn, sawLot, fw0, fw1, local: hall.inputs.firewood, global: sim.resources.firewood, maxLocal });
+}
+{
+  // T64.3 冬季只烧自家柴垛：议事厅烧 10 秒扣 0.6 柴（0.06/s），全村库存不动；空屋即使有存柴也不耗柴。
+  const sim = boot(); simCount++;
+  const hall = sim.buildings.find(b => b.type === 'hall');
+  const spot = firstSpot(sim, 'house');
+  let house = null;
+  if (spot) { sim.seedBuild('house', spot[0], spot[1]); house = sim.buildings.at(-1); (house.inputs ||= {}); house.inputs.firewood = 4; house.occupants = 0; }
+  for (const b of sim.buildings) if (b !== hall && b !== house) b.active = false;
+  (hall.inputs ||= {}); hall.inputs.firewood = 6;
+  const global0 = sim.resources.firewood;
+  sim.seasonIndex = 3; sim.seasonTime = 0;
+  sim.fast(10, 0.05);
+  const hallAfter = hall.inputs.firewood, houseAfter = house ? house.inputs.firewood : null;
+  check('T64.3 冬季已入住议事厅只扣本地柴垛（10秒 6→5.4，全村库存12不动）；空置住宅的存柴4不消耗',
+    near(hallAfter, 5.4, 1e-3) && near(sim.resources.firewood, global0, 1e-9) && (house ? near(houseAfter, 4, 1e-9) : true),
+    { hallAfter, global: sim.resources.firewood, houseAfter });
+}
+
+{
+  // T64.4 空柴垛不免费取暖：议事厅本地0、全村12，冬季10秒仍按 0.06/s 从全村应急兜底扣0.6；
+  // 且不产生负缓存。另验证面包房不能在取暖总池低于储备线时把柴搬进窑里，而住宅可把柴搬到自家柴垛。
+  const sim = boot(); simCount++;
+  const hall = sim.buildings.find(b => b.type === 'hall');
+  for (const b of sim.buildings) if (b !== hall) b.active = false;
+  for (const v of sim.villagers) { v.job = null; v.state = 'idle'; v.path = []; v.carry = null; v.carryAmount = 0; v.lot = null; v.wait = 0; v.retryAt = 0; }
+  (hall.inputs ||= {}); hall.inputs.firewood = 0;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.resources.firewood = 12;
+  // 冬季住宅会按剩余热负荷补柴；本用例只验证“空柴垛应急兜底”，先清空村民阻止搬运介入（入住数已记在 hall.occupants）。
+  sim.villagers.splice(0, sim.villagers.length);
+  sim.seasonIndex = 3; sim.seasonTime = 0;
+  sim.fast(10, 0.05);
+  const emergencyOk = near(hall.inputs.firewood, 0, 1e-6) && near(sim.resources.firewood, 12 - 0.6, 0.01);
+  // 面包房 vs 住宅补料资格：把木柴压到正好等于储备线
+  const bspot = firstSpot(sim, 'bakery');
+  let gateOk = true;
+  if (bspot) {
+    sim.seedBuild('bakery', bspot[0], bspot[1]);
+    const bakery = sim.buildings.at(-1);
+    (bakery.inputs ||= {}); bakery.inputs.firewood = 0;
+    hall.inputs.firewood = 0;
+    const reserve = sim.productionTargets().firewood.target;
+    sim.resources.firewood = reserve;
+    const bakeryBlocked = !sim.buildingCanTakeGlobalInput(bakery, 'firewood', 2);
+    const homeAllowed = sim.buildingCanTakeGlobalInput(hall, 'firewood', 2);
+    sim.resources.firewood = reserve + 1;
+    const bakeryStillBlocked = !sim.buildingCanTakeGlobalInput(bakery, 'firewood', 2);
+    sim.resources.firewood = reserve + 2;
+    const bakeryAllowed = sim.buildingCanTakeGlobalInput(bakery, 'firewood', 2);
+    gateOk = bakeryBlocked && homeAllowed && bakeryStillBlocked && bakeryAllowed;
+  }
+  check('T64.4 空柴垛按 0.06/s 从全村应急兜底扣柴（不免费取暖、不出现负缓存）；面包房补料守住取暖储备线（储备线/余1柴仍禁止，余2柴才可搬），住宅补料不占储备',
+    emergencyOk && gateOk, { hallAfter: hall.inputs.firewood, globalAfter: sim.resources.firewood, gateOk });
+}
+
+{
+  // T64.5 存档保留住宅柴垛；拆除住宅/建筑时柴垛作为地面木柴批次退回，不丢失。
+  const sim = boot(); simCount++;
+  const hall = sim.buildings.find(b => b.type === 'hall');
+  (hall.inputs ||= {}); hall.inputs.firewood = 4.5;
+  sim.save();
+  const loaded = boot(); simCount++; loaded.savedRaw = sim.savedRaw; loaded.load();
+  const lh = loaded.buildings.find(b => b.type === 'hall');
+  const loadOk = !!lh && near(lh.inputs?.firewood, 4.5, 1e-6);
+  const spot = firstSpot(sim, 'house');
+  let demolishOk = true, refund = null;
+  if (spot) {
+    sim.seedBuild('house', spot[0], spot[1]);
+    const h = sim.buildings.at(-1);
+    (h.inputs ||= {}); h.inputs.firewood = 3; h.occupants = 0;
+    sim.inspect(h); sim.demolish();
+    refund = sim.groundLots.find(l => l.kind === 'firewood' && Math.abs(l.amount - 3) < 1e-6);
+    demolishOk = !!refund;
+  }
+  check('T64.5 存档读档保留住宅柴垛（议事厅4.5柴）；拆除住宅时柴垛3柴作为地面木柴批次退回',
+    loadOk && demolishOk, { loadedLocal: lh?.inputs?.firewood, refund: refund && { kind: refund.kind, amount: refund.amount } });
+}
 
 {
   // T62.8 劈柴场补料不能吃掉工具订单预留木材：订单 1 件=预留1木，可用木材只有1时不得补第2木。

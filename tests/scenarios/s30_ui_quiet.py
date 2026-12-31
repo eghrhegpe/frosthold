@@ -16,6 +16,8 @@ PREPARE_JS = r"""() => {
   panel.classList.add('open');
   if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
   F.renderPage();
+  const more = document.getElementById('toolMore');
+  if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
   const content = document.getElementById('pageContent');
   content.scrollTop = 0;
   return true;

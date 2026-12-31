@@ -68,15 +68,33 @@
 - 面包房已加燃料安全线：本地有柴且总木柴扣掉本批 1 柴后仍不低于 `productionTargets().firewood.target`（冬季取暖储备）才开岗/工作（T46.4）；面包房补料也不会把全村木柴搬到低于取暖储备，本地柴垛消耗不减少全村取暖库存。
 - 参考依据：Anno 1800 工厂成品仓约等于 8/4/2/1 批（产量越快批数越少），模组输入仓常见 3–6 批、输出 4–6 批；Banished 没有建筑级输入缓存，物资放在料堆/仓库/集市。Frosthold 取连续加工输入 4–6 批、成品 2–4 批的折中，并按单建筑加工节奏微调为上表。
 
+## 住宅冬季柴垛（T64 原型）
+
+生产建筑本地缓存之后，住宅（house / stoneHouse / hall / dorm）也在秋冬把木柴搬进自己门口的真实柴垛，冬季逐栋只烧本地柴，不再从全村库存虚空扣柴：
+
+| 住宅 | 热负荷 | 柴垛容量（2 柴整数批） | 整冬满载约耗 |
+| --- | --- | --- | --- |
+| 议事厅 hall | 0.06/秒（5 人） | 6（3 批） | 5.4 |
+| 木屋 house | 0.036/秒（3 人） | 4（2 批） | 3.24 |
+| 石基住宅 stoneHouse | 0.036×0.6/秒 | 2（1 批） | 1.94 |
+| 宿舍 dorm | 0.048/秒 | 6（3 批） | 4.32 |
+
+- 容量口径：`residentialFuelCapacity(b)` = `ceil(heatBase × insulation × 90 / 2) × 2`，即整冬热负荷向上取到 2 柴批次；`HEAT_RESIDENTIAL_TYPES`、`isResidentialHeatBuilding` 与容量函数统一放在 `src/10-defs-buildings.js`。
+- 补料只在秋（`seasonIndex=2`）、冬（`3`）对已完工、启用、`occupants>0` 且热负荷>0 的住宅开放；空置住宅不补柴。秋季一次补到容量；冬季只按“本冬剩余热负荷”向上取 2 的倍数作为目标，避免整冬每烧 2 柴就反复往返。
+- 每批 2 柴由空闲村民执行 `heating` 任务，通过 `offerBuildingInputLot` 从中央堆场扣出真实库存，批次带 `dest` 在途并占住宅容量，送达进入 `b.inputs.firewood`；`heating` 排在施工/磨坊/补料/紧急/生产/供应/搬运之后，不抢秋收劳动力。拆除住宅时本地柴垛按地面木柴批次退回。
+- 冬季燃耗逐栋结算：每栋已入住住宅只扣自己的 `inputs.firewood`（`min(本地, rate×dt)`），不跨屋借柴；空置住宅的存柴不燃耗。若本地柴垛烧空，缺口才从全村库存应急兜底（和旧口径一致，不让“空柴垛=免费取暖”）；无家可归者仍按 0.012 柴/人·秒从全村兜底。
+- 取暖总池 `firewoodHousingStock()` = 全村库存 + 已入住且完工启用的住宅本地柴垛 + 送往这些住宅的在途柴批；不含空置住宅存柴与生产建筑本地柴。幸福/冷冬/断柴告警/目标/低柴提示与 `longrun` 的 `winterEmpty` 都改用它；面包房安全线与补料仍要求取暖总池不低于 `productionTargets().firewood.target`，而住宅补柴因为只是把柴从全村挪到已入住柴垛，不降低取暖总池，不占储备线。
+- 存档沿用建筑 `inputs` 与 `destSite` 重绑机制，旧档缺 `inputs.firewood` 按 0 处理；检视面板显示 `柴垛 x/y · 整冬约需 z`。
+
 ## 实际结果
 
 - `node build.mjs`：通过，重建 `frosthold-threejs.html`。
-- `node tests/core.mjs`：`467/467 passed`（含建筑缓存 T62.1–T62.7、在途占位/面粉总账/读档重绑 T62.4–T62.6、面包房燃料安全线 T46.4 与更新后的五年挑战基线）。
+- `node tests/core.mjs`：`478/478 passed`（含建筑缓存 T62.1–T62.7、住宅柴垛 T64.1–T64.5、取暖总池口径适配 T8.2/T9.4 与更新后的五年挑战基线）。
 - 浏览器场景 `python3 tests/audit.py frosthold-threejs.html s36`：`7/7 passed`，覆盖面包房解锁、付费施工、水磨→独立面粉→面包链、目标停产、缓存摘要文案、截图、存读档。
 - `node tests/budget.mjs`：3/3 硬门槛通过（HTML 与 src 一致，有既有体积提示）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 项对齐全部通过，无页面错误。
-- `tests/golden.json`、`tests/challenge_golden.json` 已更新到新经济基线；合并本地燃料缓存与燃料安全线后，按显式 `--update-challenge-golden` 刷新了挑战种子 11/3/19 的数值与霜损字段（`lost` 1→2），`pop 20`、`tools 6`、`won true`、`challenge true` 保持不变。
-- `node tests/core.mjs --longrun --years=1,5,10`：三档 PASS，`diffs:0`、`loadDiffs:0`（长期夹具含面包房）。
+- `tests/golden.json`、`tests/challenge_golden.json` 已更新到新经济基线；住宅柴垛加入后五年挑战种子 11/3/19 均保持 `pop 20 / tools 6 / won true / challenge true`（`lost` 分别 2/3/3，`food` 128.9/122.9/122.9）。
+- `node tests/core.mjs --longrun --years=1,5,10`：三档 PASS，`diffs:0`、`loadDiffs:0`，`winterEmpty:null` 且住宅柴垛不超过容量（长期夹具含面包房与两座木屋）。
 
 ## 重点审查位置
 

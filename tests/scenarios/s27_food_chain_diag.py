@@ -6,7 +6,7 @@
         且既有「食物构成」行仍唯一、文案未改。
   S27.2 成品粮清零时显示「已断粮」，不抛错。
   S27.3 单一种类（只有谷物）时最缺品类按并列顺序报蔬菜，即时覆盖为 100/0/0/0。
-  S27.4 成品粮低于 20 且有未加工原粮时，提示原粮待加工瓶颈。
+  S27.4 当前原粮已可直接食用：口粮诊断把原粮计入即食口粮，不再误报“尚未加工”。
   S27.5 全程无页面错误。
 
 注意：本场景只断言只读派生展示；消耗优先扣存量最多、营养公式等数值行为仍由
@@ -23,6 +23,8 @@ def _overview(page):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden && document.querySelector('#pageContent [data-quick-page]')) { more.click(); F.renderPage(); }
       const secs = [...document.querySelectorAll('#pageContent .pageSection')].map(el => el.textContent.trim());
       return {
         secs,
@@ -56,7 +58,7 @@ def scenario(pw, url):
           and "最缺水果" in diag and "秋季" in diag,
           {"diag": diag, "parsed": m.groups() if m else None, "expectedSecs": expected_secs})
     check("S27.1b 不新增 statCard（仍恰 6 张），既有食物构成行保持唯一",
-          ov["statCards"] == 6 and len(ov["comp"]) == 1 and ov["comp"][0].startswith("食物构成 · 谷物"),
+          ov["statCards"] == 6 and len(ov["comp"]) == 1 and ov["comp"][0].startswith("食物构成 · 原粮"),
           {"statCards": ov["statCards"], "comp": ov["comp"]})
 
     # ---- S27.2 zero food -> 已断粮 ------------------------------------------------------
@@ -84,18 +86,18 @@ def scenario(pw, url):
           and "最缺蔬菜 0%" in d1,
           {"diag": d1})
 
-    # ---- S27.4 low finished food + raw grain -> processing backlog hint -------------------
+    # ---- S27.4 raw grain is edible: 30 grain counts as ready food, no stale backlog warning ----
     page.evaluate(r"""() => {
       const F = window.__frost;
-      F.resources.foodTypes = {grain:10, vegetable:0, protein:0, fruit:0};
-      F.resources.food = 10;
-      F.resources.rawGrain = 30;
+      F.resources.foodTypes = {grain:30, vegetable:0, protein:0, fruit:0};
+      F.resources.food = 30;
     }""")
     ov2 = _overview(page)
     d2 = ov2["diag"][0] if ov2["diag"] else ""
-    print("  backlog:", d2)
-    check("S27.4 成品粮 <20 且有 30 原粮时提示原粮待加工/产能或搬运瓶颈",
-          "原粮 30.0 尚未加工" in d2, {"diag": d2})
+    print("  raw-grain-as-food:", d2)
+    check("S27.4 30 原粮按即食口粮计入诊断（30.0），不再出现旧版“尚未加工”提示",
+          "现存即食口粮 30.0（原粮 30.0" in d2 and "尚未加工" not in d2 and "待加工" not in d2,
+          {"diag": d2})
 
     # ---- S27.5 no page errors ------------------------------------------------------------
     check("S27.5 no page errors", len(errs) == 0, errs[:3])

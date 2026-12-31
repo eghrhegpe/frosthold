@@ -28,7 +28,7 @@ function advanceSeason(){
 // 无家可归/占用账缺失的村民走人均兜底，避免旧档或超容时漏算；断柴后幸福/健康链路不变，
 // 石基住宅也不免疫断柴。
 const HOMELESS_HEAT_PER_PERSON_SEC=0.012;
-const HEAT_RESIDENTIAL_TYPES=new Set(['house','hall','dorm']);
+// HEAT_RESIDENTIAL_TYPES / isResidentialHeatBuilding / residentialFuelCapacity 定义在 10-defs-buildings.js。
 // 宿舍定义由 22-family.js 注册（4 名成人床位口径），注册后把整栋热负荷补到 buildingDefs：
 // 0.048/s（4×0.012，90s 冬季约 4.32），保温默认 1。
 if(buildingDefs.dorm&&typeof buildingDefs.dorm.heatBase!=='number'){
@@ -57,6 +57,8 @@ p2.housingHeat={
  building:buildingHeatRate,
  factor:b=>residentialHeatSpec(b)?.insulation??1,
  spec:residentialHeatSpec,
+ capacity:residentialFuelCapacity,
+ stock:()=>firewoodHousingStock(),
 };
 function stepWorld(dt){
  // 换季切分对所有场景统一：一次 stepWorld 不跨季节边界，跨过时按「到季节末的余量 + 剩余量」
@@ -78,12 +80,33 @@ function stepWorld(dt){
  // Round3 F：成衣覆盖率只在 clothes>0 时接入冬季柴耗（k 未标定，见 18-tailor.js）；
  // clothes=0（默认/未建裁缝铺）走下方原始表达式，逐位不变。
  if(winter){
-  // R10-E：按已入住住宅（含议事厅/宿舍）+ 无家可归兜底计算；衣物系数仍在最外层叠加。
-  let heatRate=housingHeatRate();
-  if(resources.clothes>0&&typeof p2.clothesFuelMult==='function'){
-   heatRate*=p2.clothesFuelMult();
+  // R10-E + 住宅柴垛：已入住住宅只烧自家本地柴垛；空屋不耗；无家可归者仍从全村库存兜底。
+  // 衣物覆盖率降低每栋住宅与无家可归者的实际热耗；本地柴不够时只烧到 0，不跨屋借柴、不虚空补柴。
+  const heatMult=resources.clothes>0&&typeof p2.clothesFuelMult==='function'?p2.clothesFuelMult():1;
+  let housed=0;
+  for(const b of buildings){
+   if(!isResidentialHeatBuilding(b))continue;
+   housed+=b.occupants||0;
+   const rate=buildingHeatRate(b)*heatMult;
+   if(!(rate>0))continue;
+   const need=rate*dt;
+   if(b.inputs){
+    const local=Math.max(0,Number(b.inputs.firewood)||0);
+    const take=Math.min(local,need);
+    b.inputs.firewood=Math.max(0,local-take);
+    // 柴垛烧空后的缺口才从全村库存应急兜底（和旧口径一致，避免“空柴垛=免费取暖”）；
+    // 正常备冬后住宅整冬都只烧自己的柴垛。
+    const short=need-take;
+    if(short>1e-12)resources.firewood=Math.max(0,(resources.firewood||0)-short);
+   }else{
+    // 缺少 inputs 的旧测试桩保持旧口径：直接扣全村库存。
+    resources.firewood=Math.max(0,(resources.firewood||0)-need);
+   }
   }
-  resources.firewood=Math.max(0,resources.firewood-heatRate*dt);
+  const homeless=Math.max(0,villagers.length-housed);
+  if(homeless>0){
+   resources.firewood=Math.max(0,(resources.firewood||0)-homeless*HOMELESS_HEAT_PER_PERSON_SEC*heatMult*dt);
+  }
  }
  if(lesson)lessonTick(dt,winter);
  p2.wellbeingStep(dt);
