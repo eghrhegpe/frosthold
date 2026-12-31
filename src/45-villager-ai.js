@@ -52,7 +52,7 @@ function forestTask(b,id,{cut,plant}=forestOptions(b),occupied){
  if(!forestRange(b,id))return '';
  if(id<0)return plant&&!(occupied?occupied.has(~id):treePositions.some((p,i)=>p.cell===~id&&(!removedForest.has(i)||stumps.has(i)||saplings.has(i))))?'plant':'';
  if(stumps.has(id))return plant?'plant':'';
- return cut&&!removedForest.has(id)&&(!SCENARIO.policies.forage.protectForageTrees||!lessonProtected(id))?'cut':'';
+ return cut&&!removedForest.has(id)?'cut':'';
 }
 function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOptions(b).plant}={}){
  const result={cut:[],plant:[]};
@@ -87,7 +87,6 @@ function forestMatureIn(b){
   const p=treePositions[id];
   if(p.cell===undefined||removedForest.has(id)||stumps.has(id))continue;
   if(!forestRange(b,id))continue;
-  if(SCENARIO.policies.forage.protectForageTrees&&lessonProtected(id))continue;
   n++;
  }
  return n;
@@ -119,8 +118,7 @@ function forestTreeAllowed(treeId,exclude,reserved){
    if(p.cell===undefined||removedForest.has(id)||stumps.has(id))continue;
    if(id===treeId||reserved.has(id))continue;
    if(!forestRange(b,id))continue;
-   if(SCENARIO.policies.forage.protectForageTrees&&lessonProtected(id))continue;
-   mature++;
+    mature++;
   }
   if(mature<reserve)return false;
  }
@@ -128,7 +126,6 @@ function forestTreeAllowed(treeId,exclude,reserved){
 }
 function forestryPlan(b,exclude=null){
  const options=forestOptions(b),raw=forestryCandidates(b,{cut:true,plant:true});
- if(SCENARIO.policies.forestry.cutPlan==='legacy')return {mature:raw.cut.length,reserve:0,allowedCuts:null,cutAllowed:options.cut&&raw.cut.length>0,tokens:Infinity,legacy:true};
  const reserve=Math.max(0,Number(p2.forestry.reserve)||0),mature=raw.cut.length;
  if(!options.cut)return {mature,reserve,allowedCuts:new Set(),cutAllowed:false,tokens:0};
  const tokens=raw.cut.length?forestCutBudget(b,(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,mature)):0;
@@ -452,7 +449,6 @@ function assignProduction(v,region=null,recall=false,tried=null){
   if(ap&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
    job.workers.push(v);
    if(job.type==='lumber'&&workOptions.posts&&SCENARIO.policies.labor.fixedPosts)v.post=job;
-   if(SCENARIO.policies.forage.reserveOnAssign&&(job.type==='gather'||job.type==='hunter'))v.forage=forageTicket(job,v,(job.type==='hunter'?2.5:3)*p2.yieldMult(v,job));
    if(isField(job)){
     v.bed=bed;
     if(v.farmPost)v.farmPost=job;
@@ -539,23 +535,17 @@ const taskOffers={
 const reliefTasks=['food','mill','grain'];
 const workerTasks=['construction','mill','refill','urgent','production','supply','haul'];
 const farmerTasks=['field','mill','refill','urgent','grain','supply','haul','construction','production'];
-function teachingReliefActive(){
- return SCENARIO.policies.labor.teachingRelief
-  && gameTime<(scenarioRun.helpUntil||0)
-  && !villagers.some(w=>w.lot?.foodKind);
-}
+function teachingReliefActive(){return false}
 function chooseIdleTask(v,board){
  if(!board.sites)publishTasks(board);
  const tried=new Set();
- const help=teachingReliefActive();
- if(help)for(const key of reliefTasks)if(taskOffers[key](v,board,tried))return key;
  recruit(v,board);
  if(v.post&&assignProduction(v,[v.post],false,tried))return 'production';
  // Keep a burst of construction orders from consuming the entire autumn harvest window.
  if(!v.post&&!resources.autoFarm&&seasonIndex===2&&board.sites.length&&assignProduction(v,board.fields,false,tried))return 'field';
  const queue=resources.autoFarm&&v.farmPost?farmerTasks:workerTasks;
  for(const key of queue){
-  if((v.post&&key==='production')||(help&&reliefTasks.includes(key)))continue;
+  if(v.post&&key==='production')continue;
   if(taskOffers[key](v,board,tried))return key;
  }
  return '';
@@ -573,7 +563,6 @@ function assignIdle(v,board={}){
 }
 function stepVillagers(dt){
  const board={};
- const idleRetryInterval=SCENARIO.policies.labor.idleRetryInterval||0;
  for(const v of villagers){
   const oldX=v.x,oldZ=v.z;
   v.phase+=dt*6;
@@ -586,7 +575,7 @@ function stepVillagers(dt){
   if(v.job?.removed)interruptTask(v,'removed');
   else if(v.job?.active===false)interruptTask(v,'pause');
   if(v.state==='idle'){
-   if(gameTime>=(v.retryAt||0)&&!assignIdle(v,board)&&idleRetryInterval>0&&!(v.retryAt>gameTime))v.retryAt=gameTime+idleRetryInterval;
+   if(gameTime>=(v.retryAt||0))assignIdle(v,board);
    if(v.state==='idle'){
     // Keep idle trips interruptible so a new job can take priority every tick.
     v.wait=(v.wait||0)-dt;

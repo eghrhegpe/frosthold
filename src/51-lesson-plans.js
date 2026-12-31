@@ -1,71 +1,98 @@
-// The coach and the regression exercise the same paid, player-issued orders.
-// at is a suggested time, never an automatic trigger or an unlock.
+// 挑战任务的教学里程碑：只是建议，不自动触发、不锁定建筑、不改模拟规则。
+// 地点由当前世界的统一空间规则动态寻找，不再写死旧挑战布局的坐标；世界怎么变，建议就跟着找合法空地。
 const lessonPlans=[
- {id:'forest',at:0,type:'gather',x:-3,z:-1},
- {id:'home1',at:35,type:'house',count:1,x:3,z:4},
- {id:'join1',at:120,quota:3},
- {id:'field15',at:230,type:'plot',count:15,x:-6,z:1,x2:-5,z2:3},
- {id:'home2',at:360,type:'house',count:2,x:3,z:0},
- {id:'fuel',at:365,type:'woodcutter',x:0,z:3},
- {id:'timber',at:410,type:'lumber',count:2,x:1,z:9},
- {id:'join2',at:480,quota:3},
- {id:'field20',at:605,type:'plot',count:20,x:-6,z:4,x2:-2,z2:4},
- {id:'water',at:650,type:'mill',x:6,z:4},
- {id:'home3',at:720,type:'house',count:3,x:5,z:-2},
- {id:'iron',at:740,type:'mine',x:1,z:5},
- {id:'tools',at:750},
- {id:'join3',at:840,quota:3},
- {id:'field25',at:965,type:'plot',count:25,x:-6,z:5,x2:-2,z2:5},
- {id:'home4',at:1080,type:'house',count:4,x:6,z:0},
- {id:'smith',at:1090,type:'blacksmith',x:0,z:-3},
- {id:'join4',at:1200,quota:3},
- {id:'field30',at:1320,type:'plot',count:30,x:-7,z:1,x2:-7,z2:5},
- {id:'home5',at:1440,type:'house',count:5,x:-3,z:-4},
- {id:'retire',at:1440},
- {id:'join5',at:1560,quota:3},
- {id:'far',at:650,type:'mill',x:-7,z:-10,alternative:true}
+ {id:'forest',at:0,type:'gather',note:'在聚落附近建采集小屋，先补上麦熟前的口粮。'},
+ {id:'home1',at:35,type:'house',count:1,note:'建第一座民居增加床位；居民会按住房、口粮和健康自然增长。'},
+ {id:'field15',at:230,type:'plot',count:15,note:'在现有九格田外补到十五格，给增长的人口多留口粮。'},
+ {id:'home2',at:360,type:'house',count:2,note:'第二座民居增加三张床。'},
+ {id:'fuel',at:365,type:'woodcutter',note:'建劈柴场，把木材变成过冬木柴。'},
+ {id:'timber',at:410,type:'lumber',count:2,note:'第二座护林小屋扩大木材来源；默认采伐与补种都开。'},
+ {id:'field20',at:605,type:'plot',count:20,note:'扩到二十格田；也可以先看粮仓和搬运是否跟得上。'},
+ {id:'water',at:650,type:'mill',note:'在近岸建水磨，把富余原粮磨成面粉，供面包房增产口粮。'},
+ {id:'home3',at:720,type:'house',count:3,note:'第三座民居，继续按口粮和健康节奏接纳新居民。'},
+ {id:'iron',at:740,type:'mine',note:'建矿场采铁，为工具和后续生产备料。'},
+ {id:'home4',at:1080,type:'house',count:4,note:'第四座民居增加床位。'},
+ {id:'smith',at:1090,type:'blacksmith',note:'建铁匠铺，把矿石和木材做成工具。'},
+ {id:'field25',at:1320,type:'plot',count:25,note:'按人口和搬运能力扩到二十五格田。'},
+ {id:'home5',at:1440,type:'house',count:5,note:'第五座民居，给聚落留出继续增长的空间。'},
+ {id:'retire',at:1620,note:'第五年试着停采观察：农田、水磨和仓储能否支撑聚落。'}
 ];
 function lessonPlanDone(p){
- if(p.quota)return lesson.quotaYear===Math.floor(p.at/360)+1||gameTime>=p.at+60-1e-7;
- if(p.id==='tools')return lesson.order>=6;
  if(p.id==='retire')return !buildings.some(b=>b.type==='gather'&&b.active!==false);
  return buildings.filter(b=>b.type===p.type).length>=(p.count||1);
 }
-// Use the same row-major subset for the marker, estimate and charged order.
+// 按离聚落中心由近到远扫描合法地块；统一走 canPlace/spaceCompatReason，不维护教学专用坐标表。
+function lessonCandidateCells() {
+ const cells=[];
+ for(const t of grid){
+  if(t.type==='water')continue;
+  const x=Math.round(t.wx),z=Math.round(t.wz);
+  cells.push({x,z,d:Math.hypot(x+4,z-2),wx:t.wx,wz:t.wz});
+ }
+ return cells.sort((a,b)=>a.d-b.d||a.z-b.z||a.x-b.x);
+}
+function lessonSpot(p){
+ if(p.type==='plot')return null;
+ const type=p.type;
+ if(type==='gather'||type==='hunter'){
+  for(const c of lessonCandidateCells())if(canPlace(type,c.x,c.z,0)&&forestHabitatCount(c.x,c.z)>=3)return {x:c.x,z:c.z};
+ }
+ if(type==='mill'){
+  for(const c of lessonCandidateCells())if(canPlace('mill',c.x,c.z,0)&&typeof lessonMillRoute==='function'&&lessonMillRoute(c.x,c.z))return {x:c.x,z:c.z};
+ }
+ if(type==='lumber'){
+  for(const c of lessonCandidateCells())if(canPlace('lumber',c.x,c.z,0)&&forestHabitatCount(c.x,c.z)>=3)return {x:c.x,z:c.z};
+ }
+ for(const c of lessonCandidateCells())if(canPlace(type,c.x,c.z,0))return {x:c.x,z:c.z};
+ return null;
+}
+// 农田候选：从现有九格田向外找可耕格；返回与 plotOutlook/标记兼容的 {x,z,ok} 列表。
 function lessonFieldCells(p){
  const remaining=Math.max(0,p.count-buildings.filter(b=>b.type==='plot').length);
- return plotRectangle(p,{x:p.x2,z:p.z2}).filter(t=>t.ok).slice(0,remaining);
+ if(!remaining)return [];
+ const out=[];
+ for(const c of lessonCandidateCells()){
+  if(out.length>=remaining)break;
+  if(canPlace('plot',c.x,c.z,0))out.push({x:c.x,z:c.z,ok:true});
+ }
+ return out;
 }
 function lessonOrder(id){
  const p=lessonPlans.find(t=>t.id===id);
  if(!lesson||!p||lessonPlanDone(p))return false;
- if(p.quota)return Math.floor(p.at/360)+1===year+(seasonIndex>=2?1:0)&&lessonSetQuota(p.quota);
- if(id==='tools'){setToolOrder(6);return true}
- if(id==='retire'){
+ if(p.id==='retire'){
   for(const b of buildings)if(b.type==='gather')b.active=false;
-  return true;
+  refreshHUD();return true;
  }
- if(p.type==='plot')return plantRectangle(p,{x:p.x2,z:p.z2},lessonFieldCells(p).length)>0;
- return placeBuilding(p.type,p.x,p.z,0);
+ if(p.type==='plot'){
+  const cells=lessonFieldCells(p);
+  let count=0;
+  for(const t of cells)if(placeBuilding('plot',t.x,t.z,0,false,true))count++;
+  if(count){clearDropFootprint();refreshHUD();message('已划定 '+count+' 格耕地。')}
+  return count>0;
+ }
+ const spot=lessonSpot(p);
+ if(!spot)return false;
+ return placeBuilding(p.type,spot.x,spot.z,0);
 }
 function lessonDelayWater(delay){
  const water=lessonPlans.find(t=>t.id==='water');
- if(!lesson||lessonPlanDone(water)||gameTime>=water.at+180)return false;
+ if(!lesson||!water||lessonPlanDone(water)||gameTime>=water.at+180)return false;
  lesson.lateWater=!!delay;
  return true;
 }
 function lessonPending(){
  if(lesson.result)return [];
- return lessonPlans.filter(p=>!p.alternative&&!lessonPlanDone(p)&&!lesson.skipped?.[p.id])
+ return lessonPlans.filter(p=>!lessonPlanDone(p)&&!lesson.skipped?.[p.id])
   .map(p=>p.id==='water'&&lesson.lateWater?{...p,at:p.at+180}:p)
   .sort((a,b)=>a.at-b.at);
 }
 
-// Stop at a decision or summer settlement, without advancing a single unpaid tick.
+// Stop at a decision or suggested time, without advancing a single unpaid tick.
 let lessonStopAt=null,lessonStopped=false;
 function lessonNextStop(){
  const future=lessonPending().filter(p=>p.at>gameTime+1e-6);
- return Math.min(...future.map(p=>p.at),gameTime+lessonSettlement().delay,1800);
+ return Math.min(...future.map(p=>p.at),gameTime+60,1800);
 }
 function lessonRunToNext(){
  if(!lesson||gameTime>=1800-1e-6)return;

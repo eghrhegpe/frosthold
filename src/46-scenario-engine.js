@@ -1,16 +1,7 @@
-// 场景引擎层（Phase 2/3）：场景配置只描述条件，这里提供两种场景共用的经营机制。
-// 1) 人口接纳：admissionPlan（床位/健康/口粮校验）+ admitVillagers（扣 10 粮、spawnVillager、置 readyAt）。
-//    immigration.mode 只决定「何时调用」：growth 在 stepWorld 定时检查，scheduled 在换季由 advanceSeason 触发。
-// 2) 公共林食账本：一棵树每季产出 perTreeSeasonYield，采集小屋与狩猎小屋共享；perBuildingSeasonCap/
-//    firstSeasonAvailable/reserveOnAssign 都是参数，不再有第二套票据算法。
-// 场景运行时状态由引擎持有：计划式移民配额、工具订单、林木保护开关、教学救济截止时间。
-// lesson 上只保留同名兼容访问器，不再让模拟规则依赖教学对象是否存在。
-const scenarioRun={quota:0,quotaYear:0,toolOrder:0,protectForage:true,helpUntil:0};
-function setToolOrder(count){
- const n=Number(count);
- scenarioRun.toolOrder=Number.isFinite(n)&&n>0?Math.floor(n):0;
- return scenarioRun.toolOrder;
-}
+// 经营引擎层：唯一一套人口接纳与公共林食机制。
+// 五年挑战任务只观察这些结果，不再拥有配额移民、林食上限、预留或工具订单等第二套规则。
+// scenarioRun 仅为旧存档/旧调用保留空对象，不参与任何模拟计算。
+const scenarioRun={};
 // 粮食预测链：作物成熟 → 收割/搬运入库原粮 → 磨坊加工 → 成品搬运入仓，只有当每一批预计
 // 产出真正变成可食用口粮后才进入口粮到账时间表；预留/计划期内的库存最低点必须不低于安全下限。
 const FOOD_FORECAST={minWindow:180,harvestHaul:18,millOutputHaul:6,fallbackWindow:360,buffer:30,reserveMin:1e-6};
@@ -92,79 +83,34 @@ function admitVillagers(plan){
  }
  return plan.count;
 }
-function welcomePlan(request=scenarioRun.quota){return admissionPlan(request)}
-function setImmigrationQuota(count){
- if(!Number.isInteger(count)||count<0||count>3)return false;
- scenarioRun.quota=count;scenarioRun.quotaYear=year+(seasonIndex>=2?1:0);
- return true;
-}
-// 执行一次计划式接纳（不检查季节）。由 scheduledAdmission 或测试/事件调用；只改人口与粮食，
-// 教学场景的统计由 lessonRecordAdmission 记录（教学习账本不持有第二套接人逻辑）。
-function runScheduledAdmission(){
- const quota=scenarioRun.quota,plan=admissionPlan(quota);
- admitVillagers(plan);scenarioRun.quota=0;
- const result={quota,plan};
- if(typeof lesson!=='undefined'&&lesson)lessonRecordAdmission(result);
- return result;
-}
-// 换季时由 advanceSeason 调用（与 lesson 是否存在无关）。
-function scheduledAdmission(){
- const pol=SCENARIO.policies.immigration;
- if(pol.mode!=='scheduled'||seasonIndex!==(pol.arrivalSeason??2))return null;
- return runScheduledAdmission();
-}
-
-// ===== 公共林食账本 =====
+// ===== 公共林食账本（单一大世界账本，与任务对象是否存在无关）=====
 function foragePolicy(){return SCENARIO.policies.forage}
 function forageSeasonKey(){return year*4+seasonIndex}
-// 林食票据带季节归属：换季时旧票据统一失效（所有场景共用，不再只依赖教学账本换季）。
-function resetForageTickets(){
- for(const v of villagers)if(v.forage)v.forage=null;
-}
-// 五年挑战沿用 lesson.forestUsed/huts（教学习账本与测试直接读写它们），按季 key 判断是否过期；
-// 不持有独立账本对象，存档读回后引擎与 UI 读写的始终是 lesson 上的同一份字段。
-// 其余场景持久化在 resources.forestForage 上（按 year*4+seasonIndex 分季，读档后保留本季已采额度）。
 function forageSeasonState(){
  const key=forageSeasonKey();
- if(typeof lesson!=='undefined'&&lesson){
-  if(lesson.forestForageKey!==key){
-   lesson.forestForageKey=key;lesson.forestUsed={};lesson.huts={};
-   resetForageTickets();
-  }
-  return {key,used:lesson.forestUsed,huts:lesson.huts};
- }
  let st=resources.forestForage;
  if(!st||typeof st!=='object'||st.key!==key||!st.used||typeof st.used!=='object'){
   resources.forestForage={key,used:{},huts:{}};
-  resetForageTickets();
  }
  st=resources.forestForage;
  if(!st.huts||typeof st.huts!=='object')st.huts={};
  return st;
 }
-// 社区林食票据：按照离小屋由近到远的活树依次分配，返回待采片段 [{hut,i,amount,season}]。
-// limit 默认 9 只是 UI/派工的默认查询上限；真正额度由 foragePolicy 参数决定。
+// 社区林食额度：按离小屋由近到远的活树依次分配，每棵树每季 1.5 粮，采集/狩猎共享。
 function forageTicket(b,v,limit=9){
- const pol=foragePolicy();
- if(pol.firstSeasonAvailable===false&&year===1&&seasonIndex===0)return [];
  const state=forageSeasonState();
  const key=state.key;
  const hut=b.x+','+b.z;
- const cap=pol.perBuildingSeasonCap??Infinity;
- const tickets=pol.reserveOnAssign?villagers.filter(w=>w!==v&&Array.isArray(w.forage)).flatMap(w=>w.forage.filter(t=>t&&t.season===key)):[];
- const pendingHut=tickets.reduce((n,t)=>n+(t.hut===hut?t.amount:0),0);
- let left=Math.min(limit,cap-(state.huts[hut]||0)-pendingHut);
+ let left=limit;
  const parts=[];
  for(const i of forestTrees(b)){
   if(left<=1e-7)break;
-  const reserved=tickets.reduce((n,t)=>n+(t.i===i?t.amount:0),0);
-  const amount=Math.min(left,(pol.perTreeSeasonYield??1.5)-(state.used[i]||0)-reserved);
+  const amount=Math.min(left,(foragePolicy().perTreeSeasonYield??1.5)-(state.used[i]||0));
   if(amount>1e-7){parts.push({hut,i,amount,season:key});left-=amount}
  }
  return parts;
 }
 function forageLeft(b){return forageTicket(b,null,Infinity).reduce((n,t)=>n+t.amount,0)>1e-7}
-// 按当前账本扣额度；跳过已砍掉/被建筑占用的树。返回实际采到的量。
 function forageDebit(parts,limit){
  const state=forageSeasonState();
  let taken=0;
@@ -179,14 +125,11 @@ function forageDebit(parts,limit){
  }
  return taken;
 }
-// 村民作业周期内扣林食：reserveOnAssign 时优先用本季预留票据，缺票或旧季票据则现场按本季额度分配。
+// 村民作业周期内按当前额度现取现扣，不预留树、不设单屋上限、首春可采。
 function forageConsume(v,b,limit){
- const key=forageSeasonKey();
- const parts=v.forage&&v.forage.every(t=>t&&t.season===key)?v.forage:forageTicket(b,v,limit);
  if(v.forage)v.forage=null;
- return forageDebit(parts,limit);
+ return forageDebit(forageTicket(b,null,limit),limit);
 }
-// 旧自由经营接口（测试与旧调用点使用）：同一份账本。
 function regularForageUsed(){return forageSeasonState().used}
 function regularForageLeft(b){return forageLeft(b)}
 function regularForageTake(b,amount){

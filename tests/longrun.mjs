@@ -1,6 +1,6 @@
-// Phase 6 长期运行验证：同一 S/P/E 下自由经营与五年挑战入口成对跑 1/5/10 年，
-// 逐 tick 检查资源与引用不变量，按季比较规范化投影，并在每年末做存读循环。
-import { applyCommonConfig, makeCanonicalFixture, loadCanonicalFixture, projectSimulation, diffSnapshots } from './equivalence.mjs';
+// 长期等价验证：直接启动自由经营与附加五年挑战任务的两个真实入口，成对跑 1/5/10 年，
+// 不覆盖政策、不借存档、不用共享夹具；逐 tick 检查不变量，定期比较核心投影并在每年末各自存读循环。
+import { projectSimulation, diffSnapshots } from './equivalence.mjs';
 
 const YEAR_SECONDS = 360;
 const DT = 0.05;
@@ -155,30 +155,30 @@ function clean(seen) {
 }
 
 function runScale(boot, years, seed) {
+  // 真入口：只依赖种子与默认世界创建，挑战入口只是多附着一个观察任务。
   const free = boot(seed), chal = boot(seed, true);
-  applyCommonConfig(free); applyCommonConfig(chal);
-  const fixture = makeCanonicalFixture(free);
-  loadCanonicalFixture(free, fixture, seed ^ 0x9e3779b9);
-  loadCanonicalFixture(chal, fixture, seed ^ 0x9e3779b9);
-  const built = [];
-  for (const type of ['gather', 'woodcutter', 'mill', 'bakery', 'house', 'house', 'granary']) {
-    const r = placePair(free, chal, type, type === 'mill' ? 0 : 0);
-    built.push(r);
-  }
+  // 真入口从默认聚落开局（28 木/28 石），按真实资源积累逐座放置；
+  // 两入口每 tick 同步尝试同一待建队列，谁先攒够材料谁先开工，不注入任何资源或夹具。
+  const built = ['gather', 'woodcutter', 'house', 'mill', 'granary', 'house', 'bakery'].map(type => ({ type, ok: false }));
+  const tryPlace = () => {
+    for (const item of built) {
+      if (item.ok) continue;
+      const r = placePair(free, chal, item.type, 0);
+      if (r.ok) Object.assign(item, r);
+      else if (r.reason) item.reason = r.reason;
+    }
+  };
+  tryPlace();
   const fCheck = makeLongRunChecker(free), cCheck = makeLongRunChecker(chal);
   const diffs = [], loadDiffs = [];
-  let ticks = 0, appliedQuota = 0;
+  let ticks = 0;
   const winterMin = { food: Infinity, firewood: Infinity };
   const totalTicks = years * TICKS_PER_YEAR;
   for (let i = 0; i < totalTicks; i++) {
     const t = free.gameTime;
     const yearIndex = Math.floor((t + 1e-9) / YEAR_SECONDS);
-    // 每年春天给统一调度队列发 1 个名额；两入口同时收到同一事件。
-    if (t >= yearIndex * YEAR_SECONDS + 2 - 1e-9 && (free.scenarioRun.quota || 0) === 0 && appliedQuota <= yearIndex && free.villagers.length < free.popCap()) {
-      for (const s of [free, chal]) { s.scenarioRun.quota = 1; s.scenarioRun.quotaYear = s.year; }
-      appliedQuota = yearIndex + 1;
-    }
     free.stepWorld(DT); chal.stepWorld(DT); ticks++;
+    if (i % 20 === 0) tryPlace();
     fCheck.tick(); cCheck.tick();
     if (Math.abs(free.gameTime - chal.gameTime) > 1e-9) diffs.push({ label: 'time', a: free.gameTime, b: chal.gameTime });
     // 规范化投影每 10 秒（以及每年末存读时）比对一次；逐 tick 的不变量由上面的 checker 覆盖。
@@ -242,12 +242,14 @@ export function run(boot, check, args) {
     r.elapsedMs = Date.now() - started;
     results.push(r);
     const tag = names[years] || `${years}y`;
+    // 默认聚落资源有限，允许后续建筑在观察窗口内继续攒材料（列表记录已建成尝试）；
+    // 至少前两座（采集小屋、劈柴场）必须在开局建成，后续建筑能建则建，不强注入材料。
     const ok = r.freeClean && r.chalClean && r.diffs.length === 0 && r.loadDiffs.length === 0
-      && r.final.pop > 0 && r.built.every(b => b.ok);
+      && r.final.pop > 0 && r.built.slice(0, 2).every(b => b.ok);
     check(`T62 ${tag}（${years}年）成对长期运行：逐tick资源/引用/状态不变量、逐季跨场景投影、每年末存读重绑均通过`,
       ok, {
         years, seed, ticks: r.ticks, elapsedMs: r.elapsedMs,
-        built: r.built.map(b => b.ok ? `${b.type}@${b.x},${b.z}` : `${b.type}:${b.reason}`),
+        built: r.built.map(b => b.ok ? `${b.type}@${b.x},${b.z}` : `${b.type}:待建(${b.reason || '材料积累中'})`),
         freeClean: r.freeClean, chalClean: r.chalClean,
         freeSeen: r.freeSeen, chalSeen: r.chalSeen,
         diffs: r.diffs.slice(0, 3), loadDiffs: r.loadDiffs.slice(0, 3),

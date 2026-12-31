@@ -9,12 +9,15 @@ function restoreForestOptions(b){
  if(Number.isFinite(b.forestCutClock))out.forestCutClock=b.forestCutClock;
  return out;
 }
-function save(){if(resettingSave)return;if(typeof p2.familySerialize==='function')p2.familySerialize();if(typeof p2.peopleSync==='function')p2.peopleSync();const data={world:{id:WORLD.id,seed:WORLD.seed,width:WORLD.width,height:WORLD.height},rngState:seed>>>0,cropBatchSeq,buildStage:buildSeqState().index,roleCaps,lesson:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},scenarioRun:{immigration:{quota:scenarioRun.quota,quotaYear:scenarioRun.quotaYear},toolOrder:scenarioRun.toolOrder,protectForage:scenarioRun.protectForage,helpUntil:scenarioRun.helpUntil},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millSite:mill?[mill.x,mill.z]:undefined,destSite:dest?[dest.x,dest.z]:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime}))};try{localStorage.setItem(saveSlot,JSON.stringify(data))}catch(e){}}
+function save(){if(resettingSave)return;if(typeof p2.familySerialize==='function')p2.familySerialize();if(typeof p2.peopleSync==='function')p2.peopleSync();const data={world:{id:WORLD.id,seed:WORLD.seed,width:WORLD.width,height:WORLD.height},rngState:seed>>>0,cropBatchSeq,buildStage:buildSeqState().index,roleCaps,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millSite:mill?[mill.x,mill.z]:undefined,destSite:dest?[dest.x,dest.z]:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime}))};try{localStorage.setItem(saveSlot,JSON.stringify(data))}catch(e){}}
 function load(){
  let d=null,normalizedBuildings=null,restoredCropBatchSeq=0,normalizedTrees=null,restoredTreeSeq=0,normalizedHerds=null,restoredHerdSeq=0,restoredWildlifeLedger=null,savedWildlifeFlag=null;
  // 阶段 1（只解析/迁移/预验证，不写任何游戏状态）：失败直接拒绝整次加载。
  try{
-  d=JSON.parse(localStorage.getItem(saveSlot));
+  let rawSave=localStorage.getItem(saveSlot);
+  // 旧挑战存档只在统一槽为空时只读载入；下一步保存会写入统一槽，旧槽原样保留。
+  if(rawSave==null&&WORLD_BOOT.fromLegacy)rawSave=localStorage.getItem(LEGACY_CHALLENGE_SLOT);
+  d=JSON.parse(rawSave);
   if(d&&WORLD_BOOT.fresh&&!freshBootConsumed){d=null;try{localStorage.removeItem(saveSlot)}catch(e){}}
   if(d&&d.world&&Number.isInteger(d.world.seed)&&(d.world.seed>>>0)!==WORLD.seed)throw new Error(`存档世界种子 ${d.world.seed} 与当前地图种子 ${WORLD.seed} 不一致`);
   if(d){
@@ -76,7 +79,7 @@ function load(){
    if(d.resources){d.resources={...d.resources};delete d.resources.stoneHouseKeys;}
   }
  }catch(e){console.warn('存档读取失败',e);return;}
- if(!d){clearStarterBuffer();seedStarterRoads();if(SCENARIO.starting.defaultAutoFarm)resources.autoFarm=true;if(typeof ensureWildlife==='function')ensureWildlife();return;}
+ if(!d){clearStarterBuffer();seedStarterRoads();if(typeof ensureWildlife==='function')ensureWildlife();return;}
  // 阶段 2：预验证通过后再正式恢复；恢复中途失败也中止，不进入后续人口/家庭收尾。
  try{
   if(d.world&&typeof d.world==='object'){
@@ -94,19 +97,10 @@ function load(){
    for(const b of normalizedBuildings)if(b.progress>=1)
     buildSeqPeak=Math.max(buildSeqPeak,BUILD_STAGES.findIndex(s=>s.unlocks.includes(b.type)));
   }
-  if(lesson&&d.lesson){
-   Object.assign(lesson,d.lesson);
-   // Re-score old campaigns from the frozen fifth winter, never the live village.
-   if(lesson.result&&lesson.summary)lesson.result=lessonGoals(lesson.summary);
-  }
-  // 移民配额属于引擎运行时状态（scenarioRun），不依赖 lesson 是否存在；旧档回退读 lesson.quota。
-  const imm=d.scenarioRun&&d.scenarioRun.immigration;
-  scenarioRun.quota=Number.isFinite(imm?.quota)?imm.quota:Number.isFinite(d.lesson?.quota)?d.lesson.quota:0;
-  scenarioRun.quotaYear=Number.isFinite(imm?.quotaYear)?imm.quotaYear:Number.isFinite(d.lesson?.quotaYear)?d.lesson.quotaYear:0;
-  // 工具订单是经营状态，不是教学统计；新档写 scenarioRun.toolOrder，旧档回退读 lesson.order。
-  scenarioRun.toolOrder=Number.isFinite(d.scenarioRun?.toolOrder)?d.scenarioRun.toolOrder:Number.isFinite(d.lesson?.order)?d.lesson.order:0;
-  scenarioRun.protectForage=typeof d.scenarioRun?.protectForage==='boolean'?d.scenarioRun.protectForage:typeof d.lesson?.protect==='boolean'?d.lesson.protect:true;
-  scenarioRun.helpUntil=Number.isFinite(d.scenarioRun?.helpUntil)?d.scenarioRun.helpUntil:Number.isFinite(d.lesson?.helpUntil)?d.lesson.helpUntil:0;
+  // 挑战任务是世界存档上的可选对象：新档写 challenge，旧档回退读 lesson；解除任务后存档不再带任务。
+  const savedChallenge=d.challenge&&typeof d.challenge==='object'?d.challenge:(d.lesson&&typeof d.lesson==='object'?d.lesson:null);
+  if(savedChallenge){if(lesson)detachChallengeTask();attachChallengeTask(savedChallenge);}
+  else if(lesson)detachChallengeTask();
  groundLots.splice(0,groundLots.length,...(d.groundLots||d.grainLots?.map(l=>({...l,kind:'food',foodKind:'grain',source:'farm'}))||[]));workOptions.posts=SCENARIO.policies.labor.fixedPosts&&d.workOptions?.posts===true;workOptions.haul=d.workOptions?.haul!==false;workOptions.crops=d.workOptions?.crops!==false;workOptions.move=d.workOptions?.move===true;workOptions.grid=d.workOptions?.grid!==false;if(typeof p2.familyLoadBegin==='function')p2.familyLoadBegin();roleCaps=d.roleCaps||{};resources=d.resources||resources;if(typeof foodLedgerNormalize==='function')foodLedgerNormalize(resources);
  pendingHomeHouses=Array.isArray(d.homeHouses)?d.homeHouses:null;
  if(resources.millReadyAt!=null){
@@ -169,7 +163,10 @@ function load(){
  });reconcileFarmCrews();if(typeof p2.familyLoadEnd==='function')p2.familyLoadEnd();/* 2026-12-29 P1 修订：离线收益已整体移除。世界只在游戏实际运行时推进——读档不再按离开时长补发食物、不再推进季节/年份，工具损耗与物流同样不模拟。savedAt 字段仍写入存档，但只用于诊断展示；玩家暂停即真暂停。 */p2.afterLoad.forEach(fn=>fn());
  }catch(e){console.warn('存档读取失败',e);return;}
 }
-load();consumeFreshBootQuery();sampleEconomy();refreshHUD();setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+load();consumeFreshBootQuery();
+// 首次从 ?first30 进入：存档尚无任务时附加一个属于当前世界的挑战；已有任务则保持同一世界同一存档。
+if(BOOT_CHALLENGE_QUERY){if(!lesson){attachChallengeTask(null,{pause:gameTime===0});save();}cleanChallengeQuery();}
+sampleEconomy();refreshHUD();setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 // Resize / mobile-friendly rendering budget.
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.15:1.5))});
 let last=performance.now(),acc=0,fpsFrames=0,fpsTime=0,lastHud=0,lastShadow=0;renderer.setAnimationLoop(now=>{let real=Math.min((now-last)/1000,.1);last=now;if(!lessonPaused)acc+=real*(lessonStopAt===null?gameSpeed:3);while(!lessonPaused&&acc>=.05){stepWorld(.05);acc-=.05}if(lessonPaused)acc=0;controls.update();/* DOM text: 10 Hz real time, decoupled from the simulation tick */if(now-lastHud>100){lastHud=now;refreshPlacement();refreshHUD();refreshSeasonHud();refreshAlert()}/* shadow map: 4 Hz + immediately after structural changes, not every frame */if(shadowDirty||now-lastShadow>250){shadowDirty=false;lastShadow=now;renderer.shadowMap.needsUpdate=true}syncCountryside(seasonIndex);updateLivingFx(now,real);try{renderer.render(scene,camera)}catch(error){window.__frostRecordError?.(error?.message||error);window.__frostFatalFromError?.();renderer.setAnimationLoop(null);return}fpsFrames++;fpsTime+=real;if(fpsTime>2){document.body.dataset.fps=Math.round(fpsFrames/fpsTime);fpsFrames=0;fpsTime=0}});

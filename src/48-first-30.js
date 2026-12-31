@@ -1,38 +1,44 @@
-// Five-year teaching scenario. Only a ?first30 game creates this ledger.
+// 五年挑战任务对象：附加在世界存档上的观察/目标层。
+// 它不创建自己的世界、存档槽、开局布局或模拟规则；同世界可随时附加或解除任务。
 // All counters use game seconds. Only finishLot can award a delivery.
 function lessonPeriod(){
  return {minPop:villagers.length,dry:0,cold:0,lost:0,raw:0,hand:0,water:0,forest:0,bread:0,tools:0,paid:0,
   grinding:0,hauling:0,minFood:resources.food,minFuel:resources.firewood};
 }
-let lessonPaused=first30,lessonRecap=false;
-const lesson=first30?{
- arrivals:0,forestUsed:{},huts:{},forestForageKey:null,
- season:lessonPeriod(),annual:lessonPeriod(),years:[],lastSeason:null,
- millLog:{hand:{work:0,walk:0,haul:0,food:0},water:{work:0,walk:0,haul:0,food:0},build:0,first:null},
- waterDeliveries:[],bestWater:0,waterIdle:0,stable:false
-}:null;
-// 经营运行时状态由场景引擎持有；教学习账本只保留同名兼容访问器，供旧 UI/测试读写。
-if(lesson)Object.defineProperties(lesson,{
- quota:{get:()=>scenarioRun.quota,set:v=>{scenarioRun.quota=v}},
- quotaYear:{get:()=>scenarioRun.quotaYear,set:v=>{scenarioRun.quotaYear=v}},
- order:{get:()=>scenarioRun.toolOrder,set:v=>{scenarioRun.toolOrder=v}},
- protect:{get:()=>scenarioRun.protectForage,set:v=>{scenarioRun.protectForage=!!v}},
- helpUntil:{get:()=>scenarioRun.helpUntil,set:v=>{const n=Number(v);scenarioRun.helpUntil=Number.isFinite(n)?n:0}},
-});
-// The full catalog and mobile tray both read the rows assembled by the P2 modules.
-if(lesson){
- const info={
-  house:buildingDefs.house.desc,
-  gather:buildingDefs.gather.desc,
-  hunter:'首夏起猎取肉类与皮革，和采集小屋共享林食，每屋每季最多 9 粮。',
-  woodcutter:'2 木劈成基准 4 柴。备够冬耗和 4 柴余量后停工，给工具订单留木。',
-  mine:'金色岩格附近可采铁，清障后仍有效。按工具订单采铁，每件工具需要 2 矿。',
-  blacksmith:'每件工具消耗 2 矿和 1 木，在「年账」下单。配齐工具后采石工时减半。成品送到堆场才计数。',
-  watch:'本次挑战没有狼袭，石料可留给水磨、矿场和铁匠铺。'
- };
- for(const [type,desc] of Object.entries(info))buildingDefs[type].desc=desc;
- for(const row of p2.pages.newBuild)if(info[row[0]])row[3]=info[row[0]];
- Object.assign(p2.pages.productionDesc,info);
+function makeLessonLedger(){
+ return {startYear:year,arrivals:0,
+  season:lessonPeriod(),annual:lessonPeriod(),years:[],lastSeason:null,
+  millLog:{hand:{work:0,walk:0,haul:0,food:0},water:{work:0,walk:0,haul:0,food:0},build:0,first:null},
+  waterDeliveries:[],bestWater:0,waterIdle:0,stable:false};
+}
+let lesson=null,lessonPaused=false,lessonRecap=false;
+function attachChallengeTask(saved=null,{pause=false}={}){
+ if(lesson)return lesson;
+ lesson=makeLessonLedger();
+ if(saved&&typeof saved==='object'){
+  Object.assign(lesson,saved);
+  if(!lesson.season)lesson.season=lessonPeriod();
+  if(!lesson.annual)lesson.annual=lessonPeriod();
+  if(!Array.isArray(lesson.years))lesson.years=[];
+  if(!lesson.millLog)lesson.millLog={hand:{work:0,walk:0,haul:0,food:0},water:{work:0,walk:0,haul:0,food:0},build:0,first:null};
+  if(!lesson.waterDeliveries)lesson.waterDeliveries=[];
+  if(!Number.isFinite(lesson.startYear))lesson.startYear=1;
+  delete lesson.forestUsed;delete lesson.huts;delete lesson.forestForageKey;
+  delete lesson.quota;delete lesson.quotaYear;delete lesson.order;delete lesson.protect;delete lesson.helpUntil;
+ }
+ // 旧存档在第五年冬末已结算：按冻结的 summary 重新评分，不跟随之后继续经营的新人口。
+ if(lesson.result&&lesson.summary)lesson.result=lessonGoals(lesson.summary);
+ first30=true;
+ if(pause)lessonPaused=true;
+ if(typeof onChallengeAttached==='function'&&typeof window!=='undefined'&&window.__frostReady)onChallengeAttached();
+ return lesson;
+}
+function detachChallengeTask(){
+ if(!lesson)return false;
+ lesson=null;first30=false;lessonPaused=false;lessonRecap=false;
+ if(typeof lessonStopAt!=='undefined')lessonStopAt=null;
+ if(typeof onChallengeDetached==='function'&&typeof window!=='undefined'&&window.__frostReady)onChallengeDetached();
+ return true;
 }
 function lessonAdd(key,n){
  lesson.season[key]+=n;
@@ -61,21 +67,12 @@ function lessonReceipt(l,gain){
   }
  }
 }
-function lessonSetQuota(count){return setImmigrationQuota(count)}
-// 教学习账本只记录结果；真正的人口接纳走场景引擎 admissionPlan/admitVillagers。
-function lessonRecordAdmission({quota,plan}){
- lessonAdd('paid',plan.cost);
- lesson.arrivals=plan.count;
- lesson.lastWelcome={year,...plan};
- if(quota)message('夏末入住 '+plan.count+' 人，安家用粮 '+plan.cost+'。'+plan.reason);
-}
 function lessonRollover(lost){
  const yearEnd=seasonIndex===0;
  lessonAdd('lost',lost);
  lesson.lastSeason={...lesson.season,year:year-(yearEnd?1:0),index:(seasonIndex+3)%4};
  lesson.season=lessonPeriod();
- lesson.forestUsed={};lesson.huts={};lesson.forestForageKey=null;
- // 旧季林食票据由公共换季流程 resetForageTickets() 统一释放（见 46-scenario-engine.js / 50-world-step.js）。
+ // 公共林食账本按 year*4+seasonIndex 自然换季（见 46-scenario-engine.js），任务对象不再维护单独额度。
  if(yearEnd){
   const a=lesson.annual,f=lessonFlow();
   const outside=f.field+f.supply+f.inside+f.milled;
@@ -83,7 +80,7 @@ function lessonRollover(lost){
    fuel:resources.firewood,wood:resources.wood});
   if(lesson.years.length>10)lesson.years.shift();
   lesson.stable=a.minPop>=14&&a.dry===0&&a.cold===0;
-  if(year===6){
+  if(year===(lesson.startYear||1)+5){
    lesson.result=lessonGoals();
    lesson.summary=lessonSummary();
    lessonPaused=true;lessonRecap=true;
@@ -143,9 +140,7 @@ function forestTrees(b){
  return cached.ids.filter(i=>!removedForest.has(i)&&!grid[treePositions[i].cell].build);
 }
 function forestHabitatCount(x,z){return new Set(forestTrees({x,z}).map(i=>treePositions[i].cell)).size}
-function lessonProtected(id){
- return !!(SCENARIO.policies.forage.protectForageTrees&&scenarioRun.protectForage&&buildings.some(b=>['gather','hunter'].includes(b.type)&&b.active!==false&&forestTrees(b).slice(0,6).includes(id)));
-}
+function lessonProtected(id){return false}
 // 采集/狩猎共用场景引擎的公共林食账本（见 46-scenario-engine.js）。
 function lessonForage(v,b){
  const hunt=b.type==='hunter',max=(hunt?2.5:3)*p2.yieldMult(v,b);

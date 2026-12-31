@@ -1,253 +1,150 @@
-"""Play the opening through its UI. Run after node build.mjs, with Playwright installed.
-
-Only the harness copy runs ticks between clicks without waiting for wall time.
-No resources, selection, orders, outcomes or simulation timers are injected.
-"""
-import argparse
-from pathlib import Path
-from playwright.sync_api import sync_playwright
+import json, pathlib
 import harness
+from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1]
-harness.HOOK += """
-renderer.setAnimationLoop(null);
-window.drawLesson = () => {refreshSeasonHud();refreshAlert();controls.update();renderer.render(scene,camera)};
-window.projectTile = (x,z) => {
- controls.update();camera.updateMatrixWorld();
- const t=cellAt(x-.5,z-.5);
- const p=new THREE.Vector3(x-.5,t?t.y-.08:0,z-.5).project(camera);
- const r=renderer.domElement.getBoundingClientRect();
- return [r.left+(p.x+1)*r.width/2,r.top+(1-p.y)*r.height/2];
-};
-window.nextStop = () => {
- if (lessonPaused || lessonStopAt == null) throw Error('No stop requested');
- let i=0;
- while (!lessonPaused && ++i<=8000) stepWorld(.05);
- if (!lessonPaused) throw Error('No stop reached');
- lessonBar();refreshHUD();renderPage();drawLesson();
- return Math.round(gameTime);
-};
-window.millMarker = () => lessonTiles?.visible ? lessonTiles.count : 0;
-window.score = () => ({
- pop:villagers.length,food:+resources.food.toFixed(2),tools:deliveries.tools,
- dry:lesson.years.reduce((s,y)=>s+y.dry,0),...lesson.result
-});
-"""
-STEPS = {
-    0: 'forest', 35: 'home1', 120: 'join1', 230: 'field15',
-    360: 'home2', 365: 'fuel', 410: 'timber', 480: 'join2', 605: 'field20',
-    650: 'water', 720: 'home3', 740: 'iron', 750: 'tools', 840: 'join3',
-    965: 'field25', 1080: 'home4', 1090: 'smith', 1200: 'join4',
-    1320: 'field30', 1440: 'home5', 1560: 'join5'
-}
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+import harness
+from playwright.sync_api import sync_playwright
 
+READY = 'window.__frost && document.getElementById("loading").classList.contains("hide")'
 
-def play(page, url, route='near', shots=None, manual=False, mobile=False):
-    errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
-    page.goto(url + '?first30', wait_until='domcontentloaded')
-    page.wait_for_function("() => window.nextStop !== undefined")
-    steps = dict(STEPS)
-    if route == 'late':
-        steps[830] = 'water'
-        steps[650] = 'delay'
-    times = sorted([*steps, 180, 540, 900, 1260, 1620, 1800])
-
-    def click(command):
-        if 'open' not in page.locator('#pagePanel').get_attribute('class').split():
-            page.locator('#lessonOpen').click()
-        page.locator(f'[data-lesson="{command}"]').first.click(timeout=6000)
-
-    def snap(name):
-        if shots:
-            page.evaluate('drawLesson()')
-            shots.mkdir(exist_ok=True, parents=True)
-            page.screenshot(path=str(shots / (name + '.png')))
-
-    def place_mill():
-        if not page.locator('#pagePanel').is_visible() or 'open' not in page.locator('#pagePanel').get_attribute('class').split():
-            page.locator('#lessonOpen').click()
-        page.locator('#pageContent [data-mode="mill"]').first.click()
-        # Building placement rounds coordinates, unlike the fields' floor + 1.
-        point = page.evaluate('projectTile(6.5,4.5)')
-        if mobile:
-            page.touchscreen.tap(*point)
-        else:
-            page.mouse.move(*point)
-        status = page.locator('#status')
-        assert status.is_visible()
-        assert '中央堆场到水磨单程约' in status.inner_text(), (point, status.inner_text())
-        assert status.inner_text() in page.locator('#pageContent').text_content()
-        snap('manual-mill')
-        if mobile:
-            page.locator('#mobileConfirm').tap()
-        else:
-            page.mouse.click(*point)
-        assert '水磨施工场已划定' in status.inner_text(), status.inner_text()
-        assert not page.evaluate('millMarker()')
-
-    def drag_field():
-        page.locator('#pageContent [data-mode="plot"]').first.click()
-        start = page.evaluate('projectTile(-6,1)')
-        end = page.evaluate('projectTile(-5,3)')
-        if mobile:
-            page.touchscreen.tap(*start)
-            page.touchscreen.tap(*end)
-        else:
-            page.mouse.move(*start)
-            page.mouse.down()
-            page.mouse.move(*end, steps=5)
-        status = page.locator('#status')
-        assert status.is_visible()
-        preview = status.inner_text()
-        assert all(text in preview for text in ['可建 6 格', '至多 3 岗', '满收 90 原粮', '来春']), preview
-        snap('drag')
-        if mobile:
-            page.locator('#mobileConfirm').tap()
-            assert not page.locator('#mobilePlacement').is_visible()
-        else:
-            page.mouse.up()
-        assert '已划定 6 格' in status.inner_text(), status.inner_text()
-
-    t = 0
-    snap('start')
-    for deadline in times[1:]:
-        action = steps.get(t, '')
-        if action in ('delay', 'water'):
-            click('pin:far')
-            far = page.evaluate('millMarker()')
-            snap('far')
-            click('pin:water')
-            near = page.evaluate('millMarker()')
-            assert far > near > 4, (far, near)
-            assert f'单程约 {near-5} 格' in page.locator('#status').inner_text()
-            if t == 650 and route != 'noland':
-                # 4 footprint tiles and both endpoints are shown.
-                assert (near-5, far-5) == (3, 17), (near, far)
-            assert '中央堆场到水磨单程约' in page.locator('#pageContent').text_content()
-            snap('water')
-        if action.startswith('field'):
-            assert '满收' in page.locator('#pageContent').inner_text()
-            snap(action)
-        if (route == 'hand' and action == 'water') or (route == 'noland' and action.startswith('field')):
-            click('skip:' + action)
-        elif manual and action == 'field15':
-            drag_field()
-        elif route == 'far' and action == 'water':
-            click('pin:far')
-            click('order:far')
-        elif manual and action == 'water':
-            place_mill()
-        elif action.startswith('join'):
-            click('quota:3')
-        elif action == 'delay':
-            click('delay')
-        elif action:
-            click('order:' + action)
-        if t == 1440:
-            click('order:retire')
-        if t == 720:
-            click('tab:flow')
-            content = page.locator('#pageContent')
-            assert '磨粮用工' in content.inner_text()
-
-            def fold_opens(key, hidden_text):
-                fold = content.locator(f'details[data-fold="{key}"]')
-                assert fold.count() == 1, key
-                assert not fold.evaluate('el => el.open'), key
-                assert not fold.locator('.overview-fold-body').is_visible(), key
-                assert hidden_text not in content.inner_text(), key
-                fold.locator('summary').click()
-                assert fold.evaluate('el => el.open'), key
-                assert fold.locator('.overview-fold-body').is_visible(), key
-                assert hidden_text in content.inner_text(), key
-                return fold
-
-            fold_opens('lesson-labor-flow', '到岗')
-            bins = fold_opens('lesson-bins', '田边及回仓')
-            bins.locator('summary').focus()
-            page.keyboard.press('Enter')
-            assert not bins.evaluate('el => el.open')
-            fold_opens('lesson-arrival', '磨工连路程')
-            snap('flow')
-            click('tab:plan')
-        click('next')
-        t = page.evaluate('nextStop()')
-        assert t == deadline, (t, deadline, action)
-        if t in (180, 540, 900, 1260, 1620):
-            assert '夏末接到' in page.locator('#pageContent').inner_text(), t
-    snap('result')
-    result = page.evaluate('score()')
-    print(route, result)
-    assert '五冬结算' in page.locator('#pageContent').inner_text()
-    book = page.locator('#pageContent').inner_text()
-    labor_book = page.locator('details[data-fold="lesson-labor-book"]')
-    assert labor_book.count() == 1
-    assert not labor_book.evaluate('el => el.open')
-    assert '磨粮用工' in book
-    assert '到岗' not in book and '粮食运输' not in book
-    assert ('水磨首批' in book) == (route != 'hand')
-    labor_book.locator('summary').click()
-    assert labor_book.evaluate('el => el.open')
-    book = page.locator('#pageContent').inner_text()
-    assert '到岗' in book and '运粮' in book and '人秒' in book
-    assert result['tools'] == 6
-    if route in ('noland', 'hand'):
-        assert not result['won'] and result['dry'] > 0
-        assert ('压仓粮足够多' if route == 'hand' else '最后一年只收了') in book
-    else:
-        assert result['won'] and result['dry'] == 0
-        assert result['challenge'] if route == 'near' else 14 <= result['pop'] < 20
-    assert result['pop'] == {'near': 20, 'far': 19, 'late': 17, 'hand': 11, 'noland': 10}[route]
-    assert '五年总账' in book and '第 6 年至今' not in book
-    page.reload(wait_until='domcontentloaded')
-    page.wait_for_function('() => window.nextStop !== undefined')
-    assert page.evaluate('score()') == result
-    assert '五年总账' in page.locator('#pageContent').inner_text()
-    assert not errors, errors
-
+def core(f):
+    return f.evaluate('''() => {
+      const f = window.__frost;
+      return {
+        world:{...f.worldMeta}, boot:{...f.worldBoot}, saveSlot:f.saveSlot,
+        lesson:!!f.lesson, active:f.challengeActive, paused:f.lessonPaused,
+        gameTime:f.gameTime, seed:f.worldMeta.seed,
+        buildings:f.buildings.map(b => [b.id,b.type,b.x,b.z,b.rot,Math.round((b.progress||0)*1000)]),
+        roads:f.grid.filter(t => t.road).map(t => [t.x,t.z]),
+        grid:f.grid.map(t => t.type + ':' + (t.rock?1:0) + ':' + (t.road?1:0)).join(''),
+        lessonYears:f.lesson ? f.lesson.years.length : null,
+        pending:f.lesson ? f.lessonPending().map(p => p.id) : null,
+        challenge:f.lesson ? (f.lesson.years.length || Object.keys(f.lesson.season||{}).length) : 0,
+        saved:JSON.parse(localStorage.getItem('frosthold-three-save')||'null'),
+        legacy:JSON.parse(localStorage.getItem('frosthold-first30-v1')||'null'),
+        search:location.search,
+        button:document.querySelector('[data-lesson="enter"]')?.textContent || null,
+        panel:document.getElementById('pageContent')?.innerText?.slice(0,400) || '',
+      };
+    }''')
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    routes = parser.add_mutually_exclusive_group()
-    routes.add_argument('--late', action='store_const', const='late', dest='route')
-    routes.add_argument('--route', choices=['near', 'late', 'far', 'hand', 'noland', 'all'])
-    parser.set_defaults(route='near')
-    parser.add_argument('--mobile', action='store_true')
-    parser.add_argument('--manual', action='store_true', help='Draw the first six plots and place the near mill on the map')
-    parser.add_argument('--shots', type=Path)
-    parser.add_argument('--channel', help='Playwright browser channel, e.g. msedge')
-    args = parser.parse_args()
-    server, url = harness.serve(ROOT / 'frosthold-threejs.html')
+    server, url = harness.serve('frosthold-threejs.html')
     try:
         with sync_playwright() as pw:
-            if args.channel:
-                harness.acquire_browser_lock()
-                browser = pw.chromium.launch(headless=True, channel=args.channel,
-                                             args=['--enable-unsafe-swiftshader'])
-                ctx = browser.new_context(viewport={'width': 1360, 'height': 800})
-            else:
-                browser, ctx = harness.launch(pw, 1360, 800)
-            try:
-                cases = ['near', 'late', 'far', 'hand', 'noland'] if args.route == 'all' else [args.route]
-                for route in cases:
-                    # The simulation saves on visibilitychange, including when closing the page.
-                    if args.mobile:
-                        ctx = browser.new_context(viewport={'width': 390, 'height': 844},
-                                                  is_mobile=True, has_touch=True)
-                    elif args.route == 'all':
-                        ctx = browser.new_context(viewport={'width': 1360, 'height': 800})
-                    page = ctx.new_page()
-                    dest = args.shots / route if args.shots and args.route == 'all' else args.shots
-                    play(page, url, route, dest, args.manual, args.mobile)
-                    ctx.close()
-            finally:
-                browser.close()
+            browser, _ = harness.launch(pw)
+            ctx = browser.new_context(viewport={'width': 1280, 'height': 800})
+            page = ctx.new_page()
+            errors = []
+            page.on('pageerror', lambda error: errors.append(str(error)))
+
+            # 1) 自由经营入口：默认世界 + 附加挑战按钮
+            page.goto(url)
+            page.wait_for_function(READY, timeout=20000)
+            page.evaluate('window.__frost.gameSpeed=0')
+            free = core(page)
+            assert not free['lesson'] and not free['active'] and free['saveSlot'] == 'frosthold-three-save', free
+            assert free['world']['seed'] == 719 and len(free['roads']) == 24, free
+            assert any(b[1] == 'lumber' and b[2] == 8 and b[3] == -3 for b in free['buildings']), free['buildings']
+            assert '附加五年挑战' in (free['button'] or ''), free['button']
+
+            # 2) 点击附加：同一世界、同一存档，只多一个任务对象；URL 不切世界
+            page.locator('[data-lesson="enter"]').first.click()
+            page.wait_for_function('window.__frost && window.__frost.lesson', timeout=5000)
+            page.evaluate('window.__frost.gameSpeed=0')
+            attached = core(page)
+            assert attached['active'] and attached['lesson'] and attached['world']['id'] == free['world']['id'], attached
+            assert attached['seed'] == 719 and attached['buildings'] == free['buildings'] and attached['roads'] == free['roads']
+            assert attached['grid'] == free['grid']
+            assert attached['saved'] and 'challenge' in attached['saved'] and 'lesson' not in attached['saved']
+            assert attached['search'] == '', attached['search']
+            assert '本季' in attached['panel'] and '年账' in attached['panel'], attached['panel']
+            pathlib.Path('/tmp/first30_attached.png').parent.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path='/tmp/first30_attached.png', full_page=False)
+            # 年账页提供解除任务按钮（保留当前世界）
+            page.locator('[data-lesson="tab:book"]').first.click()
+            page.wait_for_function("window.__frost && document.body.innerText.includes('解除挑战任务（保留世界）')", timeout=5000)
+            page.screenshot(path='/tmp/first30_book.png', full_page=False)
+
+            # 3) 刷新恢复：任务随世界存档回来，世界身份/地形/建筑不变
+            page.reload()
+            page.wait_for_function(READY, timeout=20000)
+            page.evaluate('window.__frost.gameSpeed=0')
+            restored = core(page)
+            assert restored['lesson'] and restored['active'] and restored['world']['id'] == free['world']['id'], restored
+            assert restored['buildings'] == free['buildings'] and restored['roads'] == free['roads'] and restored['grid'] == free['grid']
+
+            # 4) 解除挑战：保留世界继续玩，刷新后不再自动附加
+            page.locator('[data-lesson="tab:book"]').first.click()
+            page.wait_for_selector('[data-lesson="leave"]', timeout=5000)
+            page.locator('[data-lesson="leave"]').first.click()
+            page.wait_for_function('window.__frost && !window.__frost.lesson', timeout=5000)
+            page.evaluate('window.__frost.gameSpeed=0')
+            left = core(page)
+            assert not left['lesson'] and left['world']['id'] == free['world']['id']
+            assert left['buildings'] == free['buildings'] and left['roads'] == free['roads']
+            assert left['saved'] and 'challenge' not in left['saved']
+            page.reload()
+            page.wait_for_function(READY, timeout=20000)
+            page.evaluate('window.__frost.gameSpeed=0')
+            after_reload = core(page)
+            assert not after_reload['lesson'] and after_reload['world']['id'] == free['world']['id'], after_reload
+
+            # 5) 全新 ?first30 入口：从与自由经营完全相同的默认世界开始（不再有独立挑战布局）
+            page.close()
+            page = ctx.new_page()
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.add_init_script('localStorage.clear()')
+            page.goto(url + '?first30')
+            page.wait_for_function(READY, timeout=20000)
+            page.evaluate('window.__frost.gameSpeed=0')
+            fresh_chal = core(page)
+            assert fresh_chal['lesson'] and fresh_chal['active']
+            assert fresh_chal['world']['seed'] == 719 and fresh_chal['buildings'] == free['buildings'], fresh_chal['buildings']
+            assert fresh_chal['roads'] == free['roads'] and fresh_chal['grid'] == free['grid']
+            assert fresh_chal['saved'] and 'challenge' in fresh_chal['saved'] and fresh_chal['search'] == '', fresh_chal['search']
+            page.screenshot(path='/tmp/first30_fresh.png', full_page=False)
+
+            # 6) 旧挑战槽只读迁移：统一槽为空时读旧槽真实世界，保存写统一槽，旧槽不被改
+            legacy = json.loads(json.dumps(fresh_chal['saved']))
+            legacy['lesson'] = legacy['challenge']; legacy.pop('challenge', None)
+            legacy['gameTime'] = 33.25
+            legacy_raw = json.dumps(legacy, ensure_ascii=False)
+            page.close()
+            page = ctx.new_page()
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.add_init_script("localStorage.clear(); localStorage.setItem('frosthold-first30-v1', %s);" % json.dumps(legacy_raw))
+            page.goto(url + '?first30')
+            page.wait_for_function(READY, timeout=20000)
+            page.evaluate('window.__frost.gameSpeed=0')
+            migrated = core(page)
+            assert migrated['boot']['fromLegacy'] is True, migrated['boot']
+            assert migrated['lesson'] and migrated['world']['id'] == fresh_chal['world']['id']
+            assert [[b[1],b[2],b[3],b[4]] for b in migrated['buildings']] == [[b[1],b[2],b[3],b[4]] for b in fresh_chal['buildings']] and abs(migrated['gameTime'] - 33.25) < 0.5, migrated['gameTime']
+            assert migrated['legacy'] and 'lesson' in migrated['legacy']
+            page.evaluate('window.__frost.save()')
+            saved2 = core(page)
+            assert saved2['saved'] and 'challenge' in saved2['saved'] and saved2['legacy'] == migrated['legacy'], 'legacy slot changed'
+            page.close()
+            page = ctx.new_page()
+            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.goto(url)
+            page.wait_for_function(READY, timeout=20000)
+            page.evaluate('window.__frost.gameSpeed=0')
+            reloaded = core(page)
+            assert reloaded['lesson'] and reloaded['world']['id'] == fresh_chal['world']['id']
+            assert [[b[1],b[2],b[3],b[4]] for b in reloaded['buildings']] == [[b[1],b[2],b[3],b[4]] for b in fresh_chal['buildings']]
+            page.screenshot(path='/tmp/first30_legacy.png', full_page=False)
+
+            assert not errors, errors
+            print('PASS attached challenge shares world/save, detach keeps world, fresh entry matches free starter, legacy slot migrates:', json.dumps({
+                'world': reloaded['world'], 'challengeActive': reloaded['active'], 'freeBuildings': len(free['buildings']),
+                'roads': len(free['roads']), 'savedSlot': reloaded['saveSlot']
+            }, ensure_ascii=False))
+            browser.close()
     finally:
         server.shutdown()
-        server.server_close()
-        harness.release_browser_lock()
-
 
 if __name__ == '__main__':
     main()

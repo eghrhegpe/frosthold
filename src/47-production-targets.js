@@ -1,35 +1,20 @@
-// 生产目标（Phase 4）：把「场景经营目标」翻译成统一的库存缺口，供派工（productionQueue）与作业中检查共用。
-// 场景只通过 SCENARIO.policies.production 声明目标口径（燃料怎么算、工具补到上限还是按订单），
-// 缺口公式、岗位开关、停产判断只有这一份；具体生产仍由 p2.jobs[*] 执行。
+// 生产目标（Phase 4）：把统一的经营基线目标翻译成库存缺口，供派工（productionQueue）与作业中检查共用。
+// 自由经营与附加五年挑战任务共用同一套缺口公式、岗位开关与停产判断；具体生产仍由 p2.jobs[*] 执行。
 function productionTargets(){
- const pol=SCENARIO.policies.production;
- const fuel=pol.fuel;
- // 燃料目标：按已入住住宅热负荷（自由经营）或按人数预算（五年挑战含当年计划入住名额），
- // 冬季按剩余时长折算；reserve 为安全储备。
- const pop=villagers.length+(fuel.includePlannedArrivals&&seasonIndex<2?(typeof scenarioRun!=='undefined'?scenarioRun.quota:0):0);
- const seconds=fuel.trackWinterRemaining&&seasonIndex===3?90-seasonTime:90;
- const heat=(fuel.housingHeat?housingHeatRate():0)+pop*fuel.perPerson;
- const raw=heat*seconds+fuel.reserve;
- const firewoodTarget=Math.max(0,fuel.ceil?Math.ceil(raw):raw);
+ // 唯一基线口径：木柴按已入住住宅热负荷备一季；工具补到岗位容量；矿石备 2 矿/件。
+ const firewoodTarget=Math.max(0,housingHeatRate()*90);
  const firewoodStock=fuelStockIncludingTransit();
- // 工具目标：cap 按工具岗位容量补满；order 按统一运行时订单 scenarioRun.toolOrder（不依赖 lesson）。
  const pendingTool=pendingGoods('tool');
- const orderMode=pol.toolTarget==='order';
- const toolTarget=orderMode?(scenarioRun.toolOrder||0):p2ToolCap();
- const toolDemand=orderMode
-  ?Math.max(0,toolTarget-deliveries.tools-pendingTool)
-  :Math.max(0,toolTarget-resources.tools-pendingTool);
- // 矿石目标：为剩余工具需求备足 2 矿/件。
+ const toolTarget=p2ToolCap();
+ const toolDemand=Math.max(0,toolTarget-resources.tools-pendingTool);
  const oreStock=resources.ore+pendingGoods('ore');
  const oreTarget=toolDemand*P2_BLACKSMITH_ORE_COST;
- // 面包房目标：即食谷物口径 = 原粮 grain + 面包 bread（面粉不参与）；待运面包计入在途，避免超产。
  const bakeryStock=typeof readyGrainFood==='function'?readyGrainFood():(Number(resources.foodTypes?.grain)||0)+(Number(resources.foodTypes?.bread)||0);
  const bakeryPending=typeof bakeryPendingBread==='function'?bakeryPendingBread():0;
  const bakeryGoal=typeof bakeryTarget==='function'?bakeryTarget():0;
  return {
   firewood:{stock:firewoodStock,target:firewoodTarget},
-  // orderDemand 只反映玩家明确下的工具订单缺口；木柴生产只给已下订单留料（自由经营没有订单）。
-  tools:{demand:toolDemand,orderDemand:orderMode?toolDemand:0,target:toolTarget,stock:resources.tools+pendingTool},
+  tools:{demand:toolDemand,orderDemand:0,target:toolTarget,stock:resources.tools+pendingTool},
   ore:{stock:oreStock,target:oreTarget},
   bakery:{stock:bakeryStock,pending:bakeryPending,target:bakeryGoal,flour:p2.flour.total(),bread:Math.max(0,Number(resources.foodTypes?.bread)||0)},
  };
@@ -50,9 +35,7 @@ function productionJobOpen(b,v){
    if(!(t.firewood.stock<fuelTarget))return false;
    // 缓存木材已在补料时尊重过预留；没有缓存的旧对象继续按全村可用木材判断。
    if(b.inputs)return buildingWoodReady(b,2);
-   // 给尚未完成的工具需求预留木材（每件 1 木），避免木柴生产把铁匠铺的原料烧掉。
-   const reserveWood=t.tools.orderDemand*P2_BLACKSMITH_WOOD_COST;
-   return woodPolicy.available()-reserveWood>=2;
+   return woodPolicy.available()>=2;
   }
   case 'mine':return t.ore.stock+1e-7<t.ore.target;
   case 'blacksmith':return t.tools.demand>0&&buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)&&
@@ -81,13 +64,12 @@ function productionJobStopped(b){
    const fuelTarget=b.stopAt!=null?b.stopAt:t.firewood.target;
    if(!(t.firewood.stock<fuelTarget))return true;
    if(b.inputs)return false;
-   const reserveWood=t.tools.orderDemand*P2_BLACKSMITH_WOOD_COST;
-   return t.tools.orderDemand>0&&woodPolicy.available()-reserveWood<2;
+   return false;
   }
   case 'mine':return !(t.ore.stock+1e-7<t.ore.target);
   case 'blacksmith':
    if(t.tools.demand<=0)return true;
-   return buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)===false||buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)===false||(b.inputs?false:t.tools.orderDemand>0&&woodPolicy.available()<P2_BLACKSMITH_WOOD_COST);
+   return buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)===false||buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)===false;
   case 'bakery':
    return !(t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target)||
     buildingInputReady(b,'flour',P2_BAKERY_FLOUR_COST)===false||

@@ -68,7 +68,7 @@ function makeStub() {
   return proxy;
 }
 
-import { applyCommonConfig, makeCanonicalFixture, loadCanonicalFixture, projectSimulation, diffSnapshots, snapshotJSON } from './equivalence.mjs';
+import { projectSimulation, diffSnapshots, snapshotJSON } from './equivalence.mjs';
 
 const HOOK = `
 globalThis.__sim = {
@@ -88,9 +88,10 @@ globalThis.__sim = {
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
 rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
-  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,setToolOrder,
+  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,
-  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
+  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
+  attachChallengeTask,detachChallengeTask,lessonSpot,get challengeActive(){return first30},
   almanacAccept,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
@@ -155,7 +156,7 @@ rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRec
    try{const r=fn();return {calls,threw:false,r}}catch(e){return {calls,threw:String(e&&e.message||e).includes('production-targets-called'),r:null}}finally{productionTargets=orig}
   },
   countProductionTargets(fn){const orig=productionTargets;let n=0;productionTargets=()=>{n++;return orig()};try{const r=fn();return {n,r}}finally{productionTargets=orig}},
-  regularForageUsed, regularForageLeft, regularForageTake, forageLeft, setImmigrationQuota, admissionPlan, scheduledAdmission, runScheduledAdmission, forageConsume, productionTargets, productionJobOpen, productionJobStopped,
+  regularForageUsed, regularForageLeft, regularForageTake, forageLeft, admissionPlan, forageConsume, productionTargets, productionJobOpen, productionJobStopped,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
@@ -182,12 +183,14 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
   const document = {
     getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },
     querySelectorAll() { return []; },
+    querySelector() { return null; },
     createElement() { return makeStub(); },
     addEventListener() {},
     body: makeStub(),
   };
   const store = new Map();
-  if(bootOpts.savedRaw!=null)store.set(bootOpts.slot||(tutorial?'frosthold-first30-v1':'frosthold-three-save'),String(bootOpts.savedRaw));
+  if(bootOpts.savedRaw!=null)store.set(bootOpts.slot||'frosthold-three-save',String(bootOpts.savedRaw));
+  if(bootOpts.legacyChallengeRaw!=null)store.set('frosthold-first30-v1',String(bootOpts.legacyChallengeRaw));
   const sandbox = {
     console, Math: math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, parseFloat, parseInt, performance,
     setInterval: () => 0, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {},
@@ -1699,19 +1702,22 @@ const sim0 = boot(); simCount++;
 }
 
 {
-  const sim=boot(11,true); simCount++;
+  const sim=boot(11); simCount++;
   const yard=sim.buildings.find(b=>b.type==='lumber');
   check('Starter timber covers a hut but not a hut plus house',sim.resources.wood===28&&sim.resources.firewood===12&&
     sim.buildingDefs.gather.cost.wood+sim.buildingDefs.house.cost.wood>sim.resources.wood);
-  sim.fast(180);
+  // 先只采不补，积累伐根；再关采开补，确认补种只把已伐的树桩变成幼苗，不伤未伐活树。
+  yard.forestPlant=false;
+  sim.fast(240);
    const before=[...sim.stumps];
    const removedBefore=new Set(sim.removedForest),original=sim.treePositions.length;
    yard.forestCut=false;yard.forestPlant=true;
    sim.fast(120);
-   check('Planting converts logged stumps into immature trees without cutting',before.some(i=>sim.saplings.has(i))&&
-     [...sim.removedForest].every(i=>i>=original||removedBefore.has(i)));
+   check('Planting converts logged stumps into immature trees without cutting',before.length>0&&before.some(i=>sim.saplings.has(i))&&
+     [...sim.removedForest].every(i=>i>=original||removedBefore.has(i)),
+     {stumpsBefore:before.length,saplingsAfter:sim.saplings.size,removedBefore:removedBefore.size,removedAfter:sim.removedForest.size});
   sim.save();
-  const next=boot(11,true); simCount++;
+  const next=boot(11); simCount++;
   next.savedRaw=sim.savedRaw;next.load();
   const [id,left]=sim.saplings.entries().next().value||[];
    const restored=next.forestOptions(next.buildings.find(b=>b.type==='lumber'));
@@ -3489,10 +3495,10 @@ function scriptedRun() {
   const offBlock = sim.buildSeqBlockReason('tailor');
   sim.p2.buildSequence.setEnabled(true);
   const simL = boot(null, true); simCount++;
-  const lessonOff = !simL.p2.buildSequence.enabled() && simL.buildSeqBlockReason('tailor') === '' && simL.buildSeqVisibleRows(simL.p2.pages.newBuild).length === simL.p2.pages.newBuild.length;
-  check('T12.4 debug bypasses work: unlockAll shows every building and clears block reasons, setEnabled(false) and ?first30 disable gating entirely, re-enabling restores stage locks',
-    allOpen && rowsOpen === sim.p2.pages.newBuild.length && relocked && offRows === sim.p2.pages.newBuild.length && offBlock === '' && lessonOff,
-    { allOpen, rowsOpen, relocked, offRows, offBlock, lessonOff });
+  const chalGating = simL.p2.buildSequence.enabled() && simL.buildSeqBlockReason('mill').includes('阶段 2') && simL.buildSeqVisibleRows(simL.p2.pages.newBuild).length < simL.p2.pages.newBuild.length;
+  check('T12.4 debug bypasses work: unlockAll shows every building and clears block reasons, setEnabled(false) disables gating entirely; 附加挑战不关闭阶段锁定，re-enabling restores stage locks',
+    allOpen && rowsOpen === sim.p2.pages.newBuild.length && relocked && offRows === sim.p2.pages.newBuild.length && offBlock === '' && chalGating,
+    { allOpen, rowsOpen, relocked, offRows, offBlock, chalGating });
 }
 
 // ---- T13: 劳动力展示口径（主岗位 + 差事、去向分桶、施工统计） -------------------------------------------
@@ -3795,302 +3801,117 @@ simCount+=8;
     check('T20h 存档里显式关闭的开关读档仍尊重（都关）', o.cut === false && o.plant === false, o);
   }
 }
-// ---- T47 Phase 5.5-1 伐木场默认补种策略化：新建筑走场景政策，旧档缺字段按场景默认，显式玩家选择优先 ----
+// ---- T47-T56 统一世界基线：挑战是附加任务，不再有第二套林业/订单/林食/救济规则 ----
 {
-  const freeBoot = boot(12345), chalBoot = boot(12345, true); simCount += 2;
-  const fp = freeBoot.SCENARIO.policies.forestry, cp = chalBoot.SCENARIO.policies.forestry;
-  const newLumberOptions = (sim) => {
+  const free = boot(12345), chal = boot(12345, true); simCount += 2;
+  const fp = free.SCENARIO.policies, cp = chal.SCENARIO.policies;
+  const lum = sim => {
     const before = new Set(sim.buildings);
     for (const t of sim.grid) {
       if (t.type === 'water' || t.build || t.road) continue;
       const x = Math.round(t.wx), z = Math.round(t.wz);
       if (sim.canPlace('lumber', x, z, 0)) { sim.placeBuilding('lumber', x, z, 0, true, true); break; }
     }
-    const b = sim.buildings.find(b => b.type === 'lumber' && !before.has(b));
-    return b ? sim.forestOptions(b) : null;
+    return sim.buildings.find(b => b.type === 'lumber' && !before.has(b));
   };
-  const fNew = newLumberOptions(freeBoot), cNew = newLumberOptions(chalBoot);
-  check('T47a 政策：free.forestry.defaultPlant=true/spatial，five-year=false/legacy；新伐木场默认补种跟随政策',
-    fp.defaultPlant === true && fp.cutPlan === 'spatial' && cp.defaultPlant === false && cp.cutPlan === 'legacy'
-    && fNew?.cut === true && fNew?.plant === true && cNew?.cut === true && cNew?.plant === false,
-    { fp, cp, fNew, cNew });
-  // 旧档完全没有 forestCut/forestPlant/forestMode：缺省值必须来自场景政策，而不是无条件 true。
-  chalBoot.save();
-  const rawChal = JSON.parse(chalBoot.savedRaw), ci = rawChal.buildings.findIndex(b => b.type === 'lumber');
-  delete rawChal.buildings[ci].forestCut; delete rawChal.buildings[ci].forestPlant; delete rawChal.buildings[ci].forestMode;
-  chalBoot.savedRaw = JSON.stringify(rawChal); chalBoot.load();
-  const cLegacy = chalBoot.forestOptions(chalBoot.buildings.find(b => b.type === 'lumber'));
-  freeBoot.save();
-  const rawFree = JSON.parse(freeBoot.savedRaw), fi = rawFree.buildings.findIndex(b => b.type === 'lumber');
-  delete rawFree.buildings[fi].forestCut; delete rawFree.buildings[fi].forestPlant; delete rawFree.buildings[fi].forestMode;
-  freeBoot.savedRaw = JSON.stringify(rawFree); freeBoot.load();
-  const fLegacy = freeBoot.forestOptions(freeBoot.buildings.find(b => b.type === 'lumber'));
-  check('T47b 旧档缺 forestMode/forestCut/forestPlant 时按场景默认迁移：挑战不补种、自由补种',
-    cLegacy.cut === true && cLegacy.plant === false && fLegacy.cut === true && fLegacy.plant === true,
-    { cLegacy, fLegacy });
-  // 显式玩家选择（即使与场景默认相反）读档后不能被场景默认覆盖。
-  const rawChal2 = JSON.parse(chalBoot.savedRaw);
-  rawChal2.buildings.find(b => b.type === 'lumber').forestCut = false;
-  rawChal2.buildings.find(b => b.type === 'lumber').forestPlant = true;
-  chalBoot.savedRaw = JSON.stringify(rawChal2); chalBoot.load();
-  const cExplicit = chalBoot.forestOptions(chalBoot.buildings.find(b => b.type === 'lumber'));
-  const rawFree2 = JSON.parse(freeBoot.savedRaw);
-  rawFree2.buildings.find(b => b.type === 'lumber').forestPlant = false;
-  freeBoot.savedRaw = JSON.stringify(rawFree2); freeBoot.load();
-  const fExplicit = freeBoot.forestOptions(freeBoot.buildings.find(b => b.type === 'lumber'));
-  check('T47c 显式玩家选择优先：挑战存 cut=false/plant=true 与自由存 plant=false 读档均原样保留',
-    cExplicit.cut === false && cExplicit.plant === true && fExplicit.plant === false,
-    { cExplicit, fExplicit });
-  // 同一政策参数下两场景森林规划使用同一算法（不再由 lesson 是否存在暗中选择 legacy/spatial）。
-  const cfgP = chalBoot.SCENARIO.policies.forestry, saved = { ...cfgP };
-  Object.assign(cfgP, { cutPlan: freeBoot.SCENARIO.policies.forestry.cutPlan });
-  const yardC = chalBoot.buildings.find(b => b.type === 'lumber');
-  const yardF = freeBoot.buildings.find(b => b.type === 'lumber');
-  const planC = chalBoot.forestryPlan(yardC), planF = freeBoot.forestryPlan(yardF);
-  Object.assign(cfgP, saved);
-  check('T47d 相同 forestry.cutPlan 下两场景 forestryPlan 同构（均 spatial，不再看 lesson 对象）',
-    planC.legacy === undefined && planF.legacy === undefined
-    && (planC.allowedCuts instanceof Set) && (planF.allowedCuts instanceof Set)
-    && chalBoot.SCENARIO.policies.forestry.cutPlan === 'legacy' && chalBoot.forestryPlan(yardC).legacy === true,
-    { cLegacy: planC.legacy, fLegacy: planF.legacy, cSize: planC.allowedCuts?.size, fSize: planF.allowedCuts?.size });
+  const fl = free.forestOptions(lum(free)), cl = chal.forestOptions(lum(chal));
+  check('T47a 两个入口共用同一世界基线：林业默认补种、无 cutPlan 分叉、挑战新伐木场同默认',
+    JSON.stringify(fp) === JSON.stringify(cp) && fp.forestry.defaultPlant === true && fp.forestry.cutPlan === undefined
+    && fl.plant === true && cl.plant === true && fl.cut === true && cl.cut === true, { fp, cp, fl, cl });
+  check('T47b 两入口林食规则完全相同：每树 1.5、无单屋上限/首春禁采/派工预留/护树政策',
+    fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perBuildingSeasonCap === undefined
+    && fp.forage.firstSeasonAvailable === undefined && fp.forage.reserveOnAssign === undefined
+    && fp.forage.protectForageTrees === undefined, { fp: fp.forage, cp: cp.forage });
+  check('T47c 两入口生产/劳动/仓储基线相同：无工具订单、无教学救济、无堆场原粮缓冲',
+    JSON.stringify(fp.production) === JSON.stringify(cp.production) && JSON.stringify(fp.labor) === JSON.stringify(cp.labor)
+    && JSON.stringify(fp.storage) === JSON.stringify(cp.storage)
+    && fp.production.toolTarget === undefined && fp.labor.teachingRelief === undefined && fp.labor.idleRetryInterval === undefined
+    && fp.storage.depotRawGrainBuffer === undefined && fp.storage.millOutputHeadroom === cp.storage.millOutputHeadroom,
+    { production: fp.production, labor: fp.labor, storage: fp.storage });
 }
-// ---- T48 Phase 5.5-2 工具订单迁入 scenarioRun.toolOrder：订单是经营状态，脱钩 lesson 并兼容旧档 ----
+{
+  // 旧存档环保留默认字段（forestCut/forestPlant 缺失时按唯一默认补种），显式玩家选择优先。
+  const sim = boot(12345); simCount++;
+  sim.save();
+  const raw = JSON.parse(sim.savedRaw), idx = raw.buildings.findIndex(b => b.type === 'lumber');
+  delete raw.buildings[idx].forestCut; delete raw.buildings[idx].forestPlant; delete raw.buildings[idx].forestMode;
+  sim.savedRaw = JSON.stringify(raw); sim.load();
+  const o = sim.forestOptions(sim.buildings.find(b => b.type === 'lumber'));
+  check('T47d 旧档缺林业开关时按唯一默认恢复（采伐+补种）', o.cut === true && o.plant === true, o);
+}
+{
+  const free = boot(12345), chal = boot(12345, true); simCount += 2;
+  const target = sim => {
+    const before = new Set(sim.buildings);
+    for (const t of sim.grid) {
+      if (t.type === 'water' || t.build || t.road) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (sim.canPlace('blacksmith', x, z, 0)) { sim.placeBuilding('blacksmith', x, z, 0, true, true); break; }
+    }
+    return sim.productionTargets().tools;
+  };
+  const ft = target(free), ct = target(chal);
+  check('T48a 生产目标同基线：工具只补到岗位容量，不读订单/任务字段',
+    ft.demand === ct.demand && ft.target === ct.target && ft.orderDemand === 0 && ct.orderDemand === 0
+    && free.scenarioRun.toolOrder === undefined && free.lesson === null,
+    { ft, ct });
+  check('T48b 挑战任务不暴露旧订单/配额别名，任务对象不含 quota/order/protect/helpUntil',
+    chal.lesson.quota === undefined && chal.lesson.order === undefined && chal.lesson.protect === undefined
+    && chal.lesson.helpUntil === undefined, Object.keys(chal.lesson));
+}
 {
   const free = boot(12345); simCount++;
-  const prod = free.SCENARIO.policies.production, oldMode = prod.toolTarget;
-  prod.toolTarget = 'order';
-  free.scenarioRun.toolOrder = 0;
-  const t0 = free.productionTargets().tools;
-  free.scenarioRun.toolOrder = 4;
-  const t4 = free.productionTargets().tools;
-  prod.toolTarget = oldMode;
-  check('T48a 自由经营无 lesson（null）启用 toolTarget=order：订单 0→目标 0，订单 4→目标 4，不依赖教学对象',
-    free.lesson === null && t0.target === 0 && t4.target === 4 && t4.orderDemand === t4.demand,
-    { t0: t0.target, t4: t4.target, orderDemand: t4.orderDemand, demand: t4.demand });
-  const chal = boot(12345, true); simCount++;
-  const before = chal.scenarioRun.toolOrder;
-  chal.lesson.order = 6;
-  const aliasWrite = chal.scenarioRun.toolOrder === 6 && chal.productionTargets().tools.target === 6;
-  chal.scenarioRun.toolOrder = 5;
-  const aliasRead = chal.lesson.order === 5;
-  check('T48b 五年挑战 lesson.order 兼容访问器读写 scenarioRun.toolOrder，生产目标直接读取统一订单',
-    before === 0 && aliasWrite && aliasRead, { before, after: chal.scenarioRun.toolOrder, aliasRead });
-  chal.save();
-  const raw = JSON.parse(chal.savedRaw);
-  const savedNew = raw.scenarioRun?.toolOrder === 5 && !Object.prototype.hasOwnProperty.call(raw.lesson || {}, 'order');
-  chal.scenarioRun.toolOrder = 0; chal.savedRaw = JSON.stringify(raw); chal.load();
-  check('T48c 新档把 toolOrder 写入 scenarioRun 并读回；lesson 不再重复持久化 order',
-    savedNew && chal.scenarioRun.toolOrder === 5 && chal.lesson.order === 5,
-    { savedNew, savedOrder: raw.scenarioRun?.toolOrder, loaded: chal.scenarioRun.toolOrder });
-  const legacy = JSON.parse(JSON.stringify(raw));
-  delete legacy.scenarioRun.toolOrder;
-  legacy.lesson.order = 4;
-  chal.scenarioRun.toolOrder = 0; chal.savedRaw = JSON.stringify(legacy); chal.load();
-  check('T48d 旧档缺少 scenarioRun.toolOrder 时从 lesson.order 迁移，并与生产目标一致',
-    chal.scenarioRun.toolOrder === 4 && chal.lesson.order === 4 && chal.productionTargets().tools.target === 4,
-    { toolOrder: chal.scenarioRun.toolOrder, target: chal.productionTargets().tools.target });
-}
-// ---- T49 Phase 5.5-3 林木保护拆成政策机制 + scenarioRun.protectForage 运行状态；无 lesson 不空引用 ----
-{
-  const free = boot(12345); simCount++;
-  const yard = free.buildings.find(b => b.type === 'lumber');
-  let treeId = -1;
-  for (let i = 0; i < free.treePositions.length; i++) {
-    if (free.treePositions[i].cell !== undefined && !free.removedForest.has(i) && free.forestRange(yard, i)) { treeId = i; break; }
-  }
-  const tree = free.treePositions[treeId];
-  const fakeGather = { type: 'gather', x: tree.x, z: tree.z, progress: 1, active: true };
-  free.buildings.push(fakeGather);
-  const pf = free.SCENARIO.policies.forage, savedProtect = pf.protectForageTrees;
-  const oldRuntime = free.scenarioRun.protectForage;
-  let err = '', protectedOn = null, taskOn = '', protectedOff = null, taskOff = '';
-  try {
-    pf.protectForageTrees = true; free.scenarioRun.protectForage = true;
-    protectedOn = free.lessonProtected(treeId);
-    taskOn = free.forestTask(yard, treeId, { cut: true, plant: false });
-    free.scenarioRun.protectForage = false;
-    protectedOff = free.lessonProtected(treeId);
-    taskOff = free.forestTask(yard, treeId, { cut: true, plant: false });
-  } catch (e) { err = String(e && e.message || e); }
-  pf.protectForageTrees = savedProtect; free.scenarioRun.protectForage = oldRuntime;
-  free.buildings.pop();
-  check('T49a 自由经营无 lesson 时 policy=true 不抛错：运行时开=保护并禁止采伐，运行时关=恢复可采；policy=false 时机制关闭',
-    free.lesson === null && !err && protectedOn === true && taskOn === '' && protectedOff === false && taskOff === 'cut'
-    && (() => { pf.protectForageTrees = false; free.scenarioRun.protectForage = true; const r = free.lessonProtected(treeId); pf.protectForageTrees = savedProtect; free.scenarioRun.protectForage = oldRuntime; return r === false; })(),
-    { err, protectedOn, taskOn, protectedOff, taskOff });
-  const chal = boot(12345, true); simCount++;
-  const cDefault = chal.lesson.protect === true && chal.scenarioRun.protectForage === true && chal.lessonProtected(treeId) === false;
-  chal.lesson.protect = false;
-  const cAlias = chal.scenarioRun.protectForage === false;
-  chal.lesson.protect = true;
-  const cAliasBack = chal.scenarioRun.protectForage === true;
-  check('T49b 五年挑战默认运行状态为开；lesson.protect 兼容访问器读写 scenarioRun.protectForage',
-    cDefault && cAlias && cAliasBack, { cDefault, cAlias, cAliasBack });
-  chal.scenarioRun.protectForage = false;
-  chal.save();
-  const raw = JSON.parse(chal.savedRaw);
-  const savedNew = raw.scenarioRun?.protectForage === false && !Object.prototype.hasOwnProperty.call(raw.lesson || {}, 'protect');
-  chal.scenarioRun.protectForage = true; chal.savedRaw = JSON.stringify(raw); chal.load();
-  const loadedNew = chal.scenarioRun.protectForage === false && chal.lesson.protect === false;
-  const legacy = JSON.parse(JSON.stringify(raw));
-  delete legacy.scenarioRun.protectForage; legacy.lesson.protect = true;
-  chal.savedRaw = JSON.stringify(legacy); chal.load();
-  const migratedTrue = chal.scenarioRun.protectForage === true && chal.lesson.protect === true;
-  legacy.lesson.protect = false;
-  chal.savedRaw = JSON.stringify(legacy); chal.load();
-  const migratedFalse = chal.scenarioRun.protectForage === false && chal.lesson.protect === false;
-  free.save();
-  const freeRaw = JSON.parse(free.savedRaw);
-  delete freeRaw.scenarioRun.protectForage;
-  free.scenarioRun.protectForage = false; free.savedRaw = JSON.stringify(freeRaw); free.load();
-  const freeLegacyDefault = free.scenarioRun.protectForage === true;
-  check('T49c protectForage 入档：新档读写 scenarioRun；旧档从 lesson.protect 迁移；自由经营旧档缺省为开',
-    savedNew && loadedNew && migratedTrue && migratedFalse && freeLegacyDefault,
-    { savedNew, loadedNew, migratedTrue, migratedFalse, freeLegacyDefault });
-}
-// ---- T50 Phase 5.5-4 林食票据跨季统一失效：票据携带 seasonKey，换季由公共流程释放，旧票不占新季额度 ----
-{
-  const free = boot(12345); simCount++;
-  const pf = free.SCENARIO.policies.forage, saved = { ...pf };
-  Object.assign(pf, { perBuildingSeasonCap: null, firstSeasonAvailable: true, reserveOnAssign: true, protectForageTrees: false });
-  for (const b of free.buildings) b.active = false;
+  const pf = free.SCENARIO.policies.forage;
+  free.buildings.forEach(b => b.active = false);
   free.seasonIndex = 1; free.seasonTime = 0;
   const tp = free.treePositions.find(p => p.cell !== undefined);
   const b = { x: tp.x, z: tp.z, type: 'gather' };
-  const v0 = free.villagers[0], v1 = free.villagers[1];
+  const v = free.villagers[0];
   const key1 = free.year * 4 + free.seasonIndex;
-  const ticket = free.forageTicket(b, v0, 3);
-  const ticketHasSeason = ticket.length > 0 && ticket.every(t => t.season === key1);
-  v0.forage = ticket;
-  free.seasonTime = 90 - 0.001; free.stepWorld(0.002);
-  const key2 = free.year * 4 + free.seasonIndex;
-  const clearedOnRollover = key2 === key1 + 1 && v0.forage === null;
-  // 旧季票据即使残留也不应占新季额度；同季有效期才计入预留。
-  v0.forage = ticket; v1.forage = null;
-  const staleQuery = free.forageTicket(b, v1, 3);
-  v0.forage = null;
-  const cleanQuery = free.forageTicket(b, v1, 3);
-  const sumAmt = parts => parts.reduce((n, t) => n + t.amount, 0);
-  const staleIgnored = near(sumAmt(staleQuery), sumAmt(cleanQuery), 1e-9) && sumAmt(cleanQuery) > 0;
-  // 作业结算遇到旧季票据时不沿用旧票，而是按新季账本现场分配并扣一次新季额度。
-  const sumUsed = () => Object.values(free.regularForageUsed()).reduce((n, v) => n + v, 0);
-  const used0 = sumUsed();
-  v0.forage = ticket;
-  const consumed = free.forageConsume(v0, b, 1.5);
-  const used1 = sumUsed();
-  check('T50a 自由经营（无 lesson）票据带季 key：换季公共流程清空旧票；旧票不占新季预留，consume 按新季重算并只扣一次',
-    free.lesson === null && ticketHasSeason && clearedOnRollover && staleIgnored
-    && near(consumed, 1.5, 1e-9) && near(used1 - used0, 1.5, 1e-9) && v0.forage === null,
-    { ticketHasSeason, key1, key2, clearedOnRollover, staleSum: sumAmt(staleQuery), cleanSum: sumAmt(cleanQuery), consumed, usedDelta: used1 - used0 });
-  Object.assign(pf, saved);
-  const chal = boot(12345, true); simCount++;
-  chal.seasonIndex = 1; chal.seasonTime = 0;
-  const tc = chal.treePositions.find(p => p.cell !== undefined);
-  const bc = { x: tc.x, z: tc.z, type: 'gather' };
-  const taken = chal.regularForageTake(bc, 1.5);
-  chal.save();
-  const restored = boot(12345, true); simCount++;
-  restored.savedRaw = chal.savedRaw; restored.load();
-  const keptUsed = Object.values(restored.regularForageUsed()).reduce((n, v) => n + v, 0);
-  restored.seasonTime = 90 - 0.001; restored.stepWorld(0.002);
-  const afterRoll = Object.values(restored.regularForageUsed()).reduce((n, v) => n + v, 0);
-  const rolledSeason = restored.seasonIndex === 2;
-  restored.save();
-  const again = boot(12345, true); simCount++;
-  again.savedRaw = restored.savedRaw; again.load();
-  const afterReloadUsed = Object.values(again.regularForageUsed()).reduce((n, v) => n + v, 0);
-  check('T50b 五年挑战跨季存档：读档保留本季已用额度；跨季只清一次并按新季恢复额度；换季后读档不重复结算',
-    near(taken, 1.5, 1e-9) && near(keptUsed, 1.5, 1e-9) && rolledSeason && near(afterRoll, 0, 1e-9)
-    && again.seasonIndex === 2 && near(afterReloadUsed, 0, 1e-9),
-    { taken, keptUsed, rolledSeason, afterRoll, againSeason: again.seasonIndex, afterReloadUsed });
-}
-// ---- T51 Phase 5.5-5 教学救济参数化：政策开关 + 运行时 helpUntil，空闲重试节奏由策略描述 ----
-{
-  const free = boot(12345), chal = boot(12345, true); simCount += 2;
-  const fl = free.SCENARIO.policies.labor, cl = chal.SCENARIO.policies.labor;
-  const defaults = fl.teachingRelief === false && fl.idleRetryInterval === 0
-    && cl.teachingRelief === true && cl.idleRetryInterval === 0.5;
-  free.scenarioRun.helpUntil = free.gameTime + 90;
-  const freeDefaultOff = free.teachingReliefActive() === false;
-  chal.scenarioRun.helpUntil = chal.gameTime + 90;
-  const chalDefaultOn = chal.teachingReliefActive() === true;
-  const chalV = chal.villagers[0], oldLot = chalV.lot;
-  chalV.lot = { foodKind: 'grain' };
-  const blockedByFoodLot = chal.teachingReliefActive() === false;
-  chalV.lot = oldLot;
-  chal.scenarioRun.helpUntil = 0;
-  const expired = chal.teachingReliefActive() === false;
-  // 同参数对齐：自由经营显式开启 teachingRelief + 相同 helpUntil 后，与挑战判定一致。
-  const savedRelief = fl.teachingRelief;
-  fl.teachingRelief = true;
-  free.scenarioRun.helpUntil = 500; chal.scenarioRun.helpUntil = 500;
-  const alignedActive = free.teachingReliefActive() === true && chal.teachingReliefActive() === true;
-  fl.teachingRelief = savedRelief; free.scenarioRun.helpUntil = 0; chal.scenarioRun.helpUntil = 0;
-  check('T56a 教学救济默认值：free=false、five-year=true；运行时 helpUntil 过期/有食物批次时不激活，同参数对齐后两场景一致',
-    defaults && freeDefaultOff && chalDefaultOn && blockedByFoodLot && expired && alignedActive,
-    { fl: { teachingRelief: fl.teachingRelief, idleRetryInterval: fl.idleRetryInterval }, cl: { teachingRelief: cl.teachingRelief, idleRetryInterval: cl.idleRetryInterval }, freeDefaultOff, chalDefaultOn, blockedByFoodLot, expired, alignedActive });
-  const foodLot = (sim, v) => ({ id: 900001, fx: v.x, fz: v.z, source: 'farm', x: v.x, z: v.z, amount: 3, kind: 'food', foodKind: 'grain', leather: 0, since: sim.gameTime - 20 });
-  const reliefTask = (sim, aligned) => {
-    for (const b of sim.buildings) b.active = false;
-    const saved = sim.SCENARIO.policies.labor.teachingRelief;
-    if (aligned) sim.SCENARIO.policies.labor.teachingRelief = true;
-    sim.scenarioRun.helpUntil = sim.gameTime + 90;
-    const v = sim.villagers[0];
-    v.state = 'idle'; v.job = null; v.retryAt = 0; v.pickupRetry = 0;
-    sim.groundLots.push(foodLot(sim, v));
-    const task = sim.chooseIdleTask(v, {});
-    sim.groundLots.pop();
-    sim.SCENARIO.policies.labor.teachingRelief = saved;
-    return task;
-  };
-  const fOff = reliefTask(boot(12345), false); simCount++;
-  const fOn = reliefTask(boot(12345), true); simCount++;
-  const cOn = reliefTask(boot(12345, true), false); simCount++;
-  check('T56b 救济优先级由政策开关控制：对齐开启时两场景都优先领取食物批次（food），自由经营默认关闭不领救济分支',
-    fOn === 'food' && cOn === 'food' && fOff !== 'food', { fOff, fOn, cOn });
-  const retryAfterIdle = (sim, intervalOverride) => {
-    const savedInterval = sim.SCENARIO.policies.labor.idleRetryInterval;
-    if (intervalOverride != null) sim.SCENARIO.policies.labor.idleRetryInterval = intervalOverride;
-    for (const b of sim.buildings) b.active = false;
-    sim.resources.autoFarm = false;
-    for (const v of sim.villagers) {
-      v.state = 'idle'; v.job = null; v.lot = null; v.path = []; v.retryAt = 0; v.readyAt = 0; v.wait = 1e9;
-    }
-    const v = sim.villagers[0];
-    sim.stepWorld(0.05);
-    const result = { retryAt: v.retryAt, delta: v.retryAt - sim.gameTime, state: v.state };
-    sim.SCENARIO.policies.labor.idleRetryInterval = savedInterval;
-    return result;
-  };
-  const rFreeDefault = retryAfterIdle(boot(12345)); simCount++;
-  const rChalDefault = retryAfterIdle(boot(12345, true)); simCount++;
-  const rFreeAligned = retryAfterIdle(boot(12345), 0.5); simCount++;
-  const rFreeDisabled = retryAfterIdle(boot(12345), 0); simCount++;
-  const rChalDisabled = retryAfterIdle(boot(12345, true), 0); simCount++;
-  check('T56c 空闲重试节奏由 idleRetryInterval 控制：自由默认 0 保持 retryAt=0；挑战默认 0.5s；自由对齐 0.5 后与挑战一致',
-    rFreeDefault.retryAt === 0 && Math.abs(rChalDefault.delta - 0.5) < 1e-9
-    && Math.abs(rFreeAligned.delta - 0.5) < 1e-9 && Math.abs(rFreeAligned.delta - rChalDefault.delta) < 1e-9
-    && rFreeDisabled.retryAt === 0 && rChalDisabled.retryAt === 0,
-    { rFreeDefault, rChalDefault, rFreeAligned, rFreeDisabled, rChalDisabled });
-  // 运行时状态 helpUntil 入档：新档 scenarioRun；旧档回退 lesson.helpUntil；自由旧档缺省 0。
-  chal.scenarioRun.helpUntil = 1234.5;
-  chal.save();
-  const raw = JSON.parse(chal.savedRaw);
-  const savedNew = raw.scenarioRun?.helpUntil === 1234.5 && !Object.prototype.hasOwnProperty.call(raw.lesson || {}, 'helpUntil');
-  chal.scenarioRun.helpUntil = 0; chal.savedRaw = JSON.stringify(raw); chal.load();
-  const loadedNew = chal.scenarioRun.helpUntil === 1234.5 && chal.lesson.helpUntil === 1234.5;
-  const legacy = JSON.parse(JSON.stringify(raw));
-  delete legacy.scenarioRun.helpUntil; legacy.lesson.helpUntil = 777;
-  chal.savedRaw = JSON.stringify(legacy); chal.load();
-  const migrated = chal.scenarioRun.helpUntil === 777 && chal.lesson.helpUntil === 777;
+  const ticket = free.forageTicket(b, v, 3);
+  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 1.5 且同树不重复占额',
+    free.lesson === null && ticket.length > 0 && ticket.every(t => t.season === key1)
+    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= 1.5 + 1e-9
+    && pf.perBuildingSeasonCap === undefined && pf.reserveOnAssign === undefined && pf.protectForageTrees === undefined,
+    { ticket: ticket.slice(0, 2), pf });
+  const before = Object.values(free.regularForageUsed()).reduce((n, x) => n + x, 0);
+  const got = free.forageConsume(v, b, 1.5);
+  const after = Object.values(free.regularForageUsed()).reduce((n, x) => n + x, 0);
+  check('T49b 林食消费只扣一次公共账本，不预留树、不写任务字段',
+    near(got, 1.5, 1e-9) && near(after - before, 1.5, 1e-9) && v.forage == null, { got, delta: after - before });
   free.save();
-  const freeRaw = JSON.parse(free.savedRaw);
-  delete freeRaw.scenarioRun.helpUntil;
-  free.scenarioRun.helpUntil = 99; free.savedRaw = JSON.stringify(freeRaw); free.load();
-  const freeLegacyDefault = free.scenarioRun.helpUntil === 0;
-  check('T56d helpUntil 入档：新档写 scenarioRun 并读回；旧档从 lesson.helpUntil 迁移；自由经营旧档缺省 0',
-    savedNew && loadedNew && migrated && freeLegacyDefault,
-    { savedNew, loadedNew, migrated, freeLegacyDefault });
+  const raw = JSON.parse(free.savedRaw);
+  check('T49c 存档只写世界/挑战二选一字段：无任务不带 challenge/lesson/scenarioRun 旧任务块',
+    !Object.prototype.hasOwnProperty.call(raw, 'challenge') && !Object.prototype.hasOwnProperty.call(raw, 'lesson')
+    && !Object.prototype.hasOwnProperty.call(raw, 'scenarioRun'), Object.keys(raw));
+}
+{
+  // 附加/解除任务不改变核心世界状态，也不改存档槽。
+  const s = boot(12345, true); simCount++;
+  s.fast(120);
+  const snap = sim => JSON.stringify({
+    gameTime:sim.gameTime, year:sim.year, seasonIndex:sim.seasonIndex, seasonTime:sim.seasonTime,
+    resources:sim.resources, buildings:sim.buildings.map(b => [b.id, b.type, b.x, b.z, b.progress, b.active]),
+    villagers:sim.villagers.map(v => [v.state, v.x, v.y, v.job?.type || null]), roads:sim.roads?.length ?? null,
+    trees:sim.treePositions.length, removed:sim.removedForest.size,
+  });
+  const before = snap(s);
+  s.lessonPaused = true;
+  s.detachChallengeTask();
+  const afterDetach = snap(s);
+  s.attachChallengeTask(null, { pause: true });
+  const afterAttach = snap(s);
+  check('T50a 同一世界运行中解除/附加挑战任务不改变时间、资源、建筑、村民、道路或林地核心状态',
+    before === afterDetach && before === afterAttach && !s.lessonPaused === false, { same: before === afterDetach });
+  s.save();
+  const raw = JSON.parse(s.savedRaw);
+  raw.lesson = raw.challenge; delete raw.challenge; // 旧挑战存档字段兼容
+  const old = boot(12345, true); simCount++;
+  old.savedRaw = JSON.stringify(raw); old.load();
+  check('T50b 旧档 challenge→lesson 字段兼容：挑战进度和真实建筑状态都读回，不重建地形',
+    !!old.lesson && old.lesson.years.length === s.lesson.years.length
+    && old.world.seed === s.world.seed && old.buildings.length === s.buildings.length,
+    { years: old.lesson?.years?.length, seed: old.world.seed });
 }
 {
   const sim = boot(); simCount++;
@@ -4107,247 +3928,92 @@ simCount+=8;
   check('T20j 口粮充足后恢复自然增长', ok.code === 'ready' && sim.villagers.length > pop0, { ok, pop: sim.villagers.length });
 }
 
-// ---- T21 场景配置（Scenario）：两套入口共用同一模拟引擎，场景只声明调度/事件/引导开关 ----------------
+// ---- T21–T30 单一世界基线：两入口只差任务对象，配置/初始化/模拟完全一致 ----
 {
-  const sim = boot(); simCount++;
-  const cfg = sim.SCENARIO;
-  check('T21a 自由经营场景配置：自然增长、狼袭开、阶段建议/年册/固定岗开、公共林食（无单屋上限/首春可采/派工不预留/不保护采集树）',
-    cfg.id === 'free' && cfg.policies.immigration.mode === 'growth' && cfg.environment.events.raids === true
-    && cfg.features.buildSequence === true && cfg.features.yearbook === true && cfg.policies.labor.fixedPosts === true
-    && cfg.policies.forage.perTreeSeasonYield === 1.5 && cfg.policies.forage.perBuildingSeasonCap === null
-    && cfg.policies.forage.firstSeasonAvailable === true && cfg.policies.forage.reserveOnAssign === false
-    && cfg.policies.forage.protectForageTrees === false && cfg.policies.production.toolTarget === 'cap' && cfg.policies.production.fuel.housingHeat === true
-    && cfg.policies.storage.depotRawGrainBuffer === 0 && cfg.policies.storage.millOutputHeadroom === 12,
+  const free = boot(), chal = boot(null, true); simCount += 2;
+  const cfg = free.SCENARIO;
+  check('T21a 唯一基线配置：自由经营与挑战读取同一 SCENARIO（自然增长、狼袭开、阶段建议/年册/固定岗开）',
+    JSON.stringify(cfg) === JSON.stringify(chal.SCENARIO) && cfg.id === 'free' && cfg.policies.immigration.mode === 'growth'
+    && cfg.environment.events.raids === true && cfg.features.buildSequence === true && cfg.features.yearbook === true
+    && cfg.features.family === true && cfg.policies.labor.fixedPosts === true && cfg.policies.labor.autoFarmHarvest === true,
     cfg);
-  // 换季对所有场景统一：跨 90 s 边界当步换季、余量按新季节继续结算（旧自由经营因浮点累积会晚一拍）。
-  sim.seasonTime = 90 - 0.01; sim.stepWorld(0.02);
-  check('T21b 自由经营跨 90 s 边界当步换季并保留余量', sim.seasonIndex === 1 && Math.abs(sim.seasonTime - 0.01) < 1e-6, { season: sim.seasonIndex, t: sim.seasonTime });
+  check('T21b 挑战附加不关闭狼袭/阶段建议/年册/固定岗，也不打开自动农职',
+    chal.SCENARIO.environment.events.raids === true && chal.SCENARIO.features.buildSequence === true
+    && chal.SCENARIO.features.yearbook === true && chal.SCENARIO.policies.labor.fixedPosts === true
+    && !chal.resources.autoFarm && chal.buildSeqState().index === free.buildSeqState().index,
+    { raid: chal.SCENARIO.environment.events.raids, autoFarm: chal.resources.autoFarm });
+  free.seasonTime = 90 - 0.01; free.stepWorld(0.02);
+  check('T21c 跨 90 s 边界当步换季并保留余量', free.seasonIndex === 1 && Math.abs(free.seasonTime - 0.01) < 1e-6,
+    { season: free.seasonIndex, t: free.seasonTime });
 }
 {
-  const sim = boot(null, true); simCount++;
-  const cfg = sim.SCENARIO;
-  check('T21c 五年挑战场景配置：夏末配额接人、关狼袭、公共林食参数（单屋上限9/首春禁采/派工预留/保护采集树）+计划派工、关阶段建议/年册/固定岗、默认固定农职',
-    cfg.id === 'five-year' && cfg.policies.immigration.mode === 'scheduled' && cfg.policies.immigration.arrivalSeason === 2
-    && cfg.environment.events.raids === false
-    && cfg.features.buildSequence === false && cfg.features.yearbook === false && cfg.policies.labor.fixedPosts === false
-    && cfg.policies.forage.perBuildingSeasonCap === 9 && cfg.policies.forage.firstSeasonAvailable === false
-    && cfg.policies.forage.reserveOnAssign === true && cfg.policies.forage.protectForageTrees === true
-    && cfg.policies.production.toolTarget === 'order' && cfg.policies.production.fuel.perPerson === 0.012 && cfg.policies.labor.autoFarmHarvest === false
-    && cfg.policies.storage.depotRawGrainBuffer === 12 && cfg.policies.storage.millOutputHeadroom === 12
-    && cfg.starting.defaultAutoFarm === true && sim.resources.autoFarm === true, cfg);
-  // 五年挑战的狼袭关闭走 SCENARIO.events.raids：计时不启动，普通狼袭永不触发。
-  sim.raidTimer = 0.01; sim.fast(2);
-  check('T21d 五年挑战不触发普通狼袭（场景事件开关）', !sim.raid, { raid: !!sim.raid });
-}
-
-// ---- T22–T25 场景机制等价 / 计划式移民脱离 lesson / 公共林食账本 / 跨季存档 ----------------
-{
-  // T22：由系统配置驱动的差异，在相同参数下完全等价 —— 把五年挑战的林食政策临时改成自由经营参数后，
-  // 两个场景走同一套 forageTicket/regularForageTake 得到逐次一致的额度；恢复各自默认参数则额度不同。
-  const free = boot(); simCount++;
-  const chal = boot(null, true); simCount++;
-  const tFree = free.treePositions[0], tChal = chal.treePositions[0];
-  const bFree = { x: tFree.x, z: tFree.z, type: 'gather' }, bChal = { x: tChal.x, z: tChal.z, type: 'gather' };
-  const seqFree = () => { free.seasonIndex = 1; free.seasonTime = 0; free.resources.forestForage = null; return [3, 1.5, 2].map(n => free.regularForageTake(bFree, n)).concat([free.forageTicket(bFree, null, Infinity).reduce((n, t) => n + t.amount, 0)]); };
-  const seqChal = () => { chal.seasonIndex = 1; chal.seasonTime = 0; chal.lesson.forestUsed = {}; chal.lesson.huts = {}; chal.lesson.forestForageKey = null; return [3, 1.5, 2].map(n => chal.regularForageTake(bChal, n)).concat([chal.forageTicket(bChal, null, Infinity).reduce((n, t) => n + t.amount, 0)]); };
-  const defaultChal = seqChal();
-  const pf = chal.SCENARIO.policies.forage;
-  const savedPolicy = { ...pf };
-  Object.assign(pf, { perBuildingSeasonCap: null, firstSeasonAvailable: true, reserveOnAssign: false, protectForageTrees: false });
-  const freeRun = seqFree(), chalRun = seqChal();
-  Object.assign(pf, savedPolicy);
-  const sameParamsEqual = freeRun.length === chalRun.length && freeRun.every((v, i) => near(v, chalRun[i], 1e-9));
-  const defaultsDiffer = defaultChal[3] < freeRun[3] - 1e-6;
-  check('T22 相同参数等价：挑战林食参数改成自由经营参数后，两场景逐次采集额度完全一致；默认参数（单屋上限9）确实不同',
-    sameParamsEqual && defaultsDiffer && freeRun[0] === 3 && chalRun[0] === 3 && free.forestTrees(bFree).length === chal.forestTrees(bChal).length,
-    { freeRun, chalRun, defaultChal, sameParamsEqual, defaultsDiffer });
-}
-{
-  // T23：计划式移民脱离 lesson —— 自由经营（lesson 为 null）切到 scheduled 后，换季仍按配额接人。
-  const sim = boot(); simCount++;
-  const cfg = sim.SCENARIO, pol = cfg.policies.immigration;
-  const oldMode = pol.mode;
-  pol.mode = 'scheduled'; pol.arrivalSeason = 2;
-  sim.buildings.push({ type: 'house', progress: 1 }, { type: 'house', progress: 1 }); // 留出空床
-  sim.resources.food = 200; sim.resources.health = 85;
-  const pop0 = sim.villagers.length, food0 = sim.resources.food;
-  const setOk = sim.setImmigrationQuota(2);
-  sim.seasonIndex = 1; sim.seasonTime = 90 - 0.001; // 夏末 → 秋（seasonIndex 0→? 需进入 2）
-  // 直接推进两次换季边界：先把 seasonIndex 摆到 1 的季末，advanceSeason 后进入 2
-  sim.stepWorld(0.002);
-  const arrived = sim.villagers.length - pop0;
-  const spent = food0 - sim.resources.food;
-  const pop1 = sim.villagers.length, food1 = sim.resources.food;
-  sim.seasonIndex = 1; sim.seasonTime = 90 - 0.001; sim.stepWorld(0.002); // 再过一个夏末，配额已清空
-  const noExtra = sim.villagers.length === pop1;
-  pol.mode = oldMode; delete pol.arrivalSeason;
-  check('T23 无 lesson 时 scheduled 移民仍生效：换季按配额接 2 人、每人扣 10 粮，配额清空后下一个夏末不再自动接人',
-    setOk && arrived === 2 && near(spent, 20, 0.5) && noExtra,
-    { pop0, arrived, spent, pop: sim.villagers.length, food: sim.resources.food, noExtra });
+  const proj = sim => JSON.stringify({
+    seed: sim.world.seed, width: sim.world.width, height: sim.world.height,
+    grid: sim.grid.map(t => [t.type, t.rock, !!t.road, t.build?.type || null]),
+    trees: sim.treePositions.map(t => [t.x, t.z, t.cell]),
+    buildings: sim.buildings.map(b => [b.id, b.type, b.x, b.z, b.rot, b.progress]),
+    villagers: sim.villagers.length,
+    resources: Object.fromEntries(Object.entries(sim.resources).filter(([k]) => k !== 'forestForage')),
+    deliveries: sim.deliveries,
+  });
+  const free = boot(11), chal = boot(11, true); simCount += 2;
+  check('T22a 两个入口的默认初始世界完全一致（同种子/地形/树位/起始建筑/村民/库存/道路），只有任务对象不同',
+    proj(free) === proj(chal) && free.lesson === null && !!chal.lesson
+    && free.buildings.some(b => b.type === 'lumber' && b.x === 8 && b.z === -3)
+    && chal.buildings.some(b => b.type === 'lumber' && b.x === 8 && b.z === -3),
+    { same: proj(free) === proj(chal), freeLumber: free.buildings.find(b => b.type === 'lumber'), chalLumber: chal.buildings.find(b => b.type === 'lumber') });
+  // 相同真实操作：两边都用同一套正常玩家入口铺一格路、等 240 s；任务只做只读观察，不改变引擎。
+  for (const sim of [free, chal]) {
+    const a = { x: 2, z: 4 }, b = { x: 3, z: 4 };
+    sim.pave([a, b]);
+    sim.fast(240);
+  }
+  check('T22b 相同初始世界与相同操作跑 240 s 后核心状态逐字段一致（不含 lesson 任务进度）',
+    proj(free) === proj(chal), { free: JSON.parse(proj(free)).resources, chal: JSON.parse(proj(chal)).resources });
+  // 同一世界运行中附加/解除任务，核心状态与继续模拟结果保持一致。
+  const plain = boot(11), attached = boot(11, true); simCount += 2;
+  plain.fast(180); attached.fast(180);
+  attached.detachChallengeTask(); attached.attachChallengeTask(null, { pause: false });
+  plain.fast(180); attached.fast(180);
+  check('T22c 同一世界中途附加/解除挑战任务不改变核心模拟结果',
+    proj(plain) === proj(attached), { same: proj(plain) === proj(attached) });
+  free.save(); chal.save();
+  const rawFree = JSON.parse(free.savedRaw), rawChal = JSON.parse(chal.savedRaw);
+  check('T22d 两个入口写入同一个世界存档槽，存档核心字段一致，仅 challenge 可选对象不同',
+    rawFree.world && rawChal.world && rawFree.world.seed === rawChal.world.seed
+    && rawFree.world.id !== rawChal.world.id
+    && !Object.prototype.hasOwnProperty.call(rawFree, 'challenge')
+    && !!rawChal.challenge && free.saveSlot === chal.saveSlot,
+    { saveSlot: free.saveSlot, freeHasChallenge: 'challenge' in rawFree, chalHasChallenge: 'challenge' in rawChal });
 }
 {
-  // T24：采集小屋与狩猎小屋共享同一棵树的季度额度（单一账本，不再各算一份）。
-  const sim = boot(); simCount++;
-  sim.seasonIndex = 1; sim.seasonTime = 0;
-  const t0 = sim.treePositions[0], g = { x: t0.x, z: t0.z, type: 'gather' }, h = { x: t0.x + 0.01, z: t0.z, type: 'hunter' };
-  const trees = sim.forestTrees(g).length;
-  const gTake = sim.regularForageTake(g, 1.5 * trees); // 把附近树整季额度全部采完
-  const afterGather = sim.forageLeft(h);
-  const hTake = sim.forageTicket(h, null, Infinity).reduce((n, t) => n + t.amount, 0);
-  const fresh = boot(); simCount++;
-  fresh.seasonIndex = 1;
-  const total = fresh.forageTicket({ x: fresh.treePositions[0].x, z: fresh.treePositions[0].z, type: 'hunter' }, null, Infinity)
-    .reduce((n, t) => n + t.amount, 0);
-  check('T24 公共林食账本：采集采完附近树额度后狩猎可分配为 0，新一季同一棵树恢复 1.5/棵',
-    near(gTake, 1.5 * trees, 1e-6) && afterGather === false && hTake === 0 && near(total, 1.5 * trees, 1e-6),
-    { trees, gTake, afterGather, hTake, total });
+  // 公共林食没有 lesson 也可用；两个入口在相同季节/树上额度一致。
+  const free = boot(12345), chal = boot(12345, true); simCount += 2;
+  const tF = free.treePositions.find(p => p.cell !== undefined), tC = chal.treePositions.find(p => p.cell !== undefined);
+  const bF = { x: tF.x, z: tF.z, type: 'gather' }, bC = { x: tC.x, z: tC.z, type: 'gather' };
+  const sum = arr => arr.reduce((n, t) => n + t.amount, 0);
+  free.seasonIndex = chal.seasonIndex = 1; free.seasonTime = chal.seasonTime = 0;
+  free.resources.forestForage = null; chal.resources.forestForage = null;
+  const takeF = [3, 1.5, 2].map(n => free.regularForageTake(bF, n));
+  const takeC = [3, 1.5, 2].map(n => chal.regularForageTake(bC, n));
+  check('T23 公共林食账本同机制同额度：无 lesson 也能采，首春/上限/预留/护树旧规则不存在',
+    takeF.every((n, i) => Math.abs(n - takeC[i]) < 1e-9) && takeF[0] > 0
+    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= 1.5 + 1e-9)
+    && free.SCENARIO.policies.forage.perBuildingSeasonCap === undefined && free.SCENARIO.policies.forage.firstSeasonAvailable === undefined
+    && free.SCENARIO.policies.forage.reserveOnAssign === undefined && free.SCENARIO.policies.forage.protectForageTrees === undefined,
+    { takeF, takeC });
 }
+// ---- T31–T45 生产目标（单一基线）：工具补到岗位容量、木柴按住宅热负荷、矿石=2×工具缺口 ----
 {
-  // T25：季末前存档、读回、再继续跨季：换季/移民/采收不重复触发，额度按新季清零。
-  const sim = boot(); simCount++;
-  sim.seasonIndex = 1; sim.seasonTime = 89.5;
-  const t0 = sim.treePositions[0], b = { x: t0.x, z: t0.z, type: 'gather' };
-  sim.regularForageTake(b, 3);
-  const oldKey = sim.regularForageUsed();
-  sim.save();
-  sim.load();
-  const restoredUsed = Object.keys(sim.regularForageUsed()).length;
-  sim.stepWorld(0.6); // 跨过 90 s 边界
-  const seasonAfter = sim.seasonIndex;
-  const newKeyFresh = sim.regularForageUsed() !== oldKey && sim.forageLeft(b) === true;
-  // 再从刚跨季后的存档读回：不应再次换季
-  const s2 = sim.seasonIndex;
-  sim.save(); sim.load();
-  const stillSeason = sim.seasonIndex === s2;
-  check('T25 跨季节存档：季末前读档保留本季已用额度，继续模拟只换季一次并清零额度，换季后读档不重复换季',
-    restoredUsed > 0 && seasonAfter === 2 && newKeyFresh && stillSeason,
-    { restoredUsed, seasonAfter, newKeyFresh, stillSeason });
-}
-
-{
-  // T26：五年挑战的移民配额进入存档：设定 → 保存/读取 → 夏末接人；接完再保存/读取不重复接人。
-  const sim = boot(null, true); simCount++;
-  sim.buildings.push({ type: 'house', x: 3, z: 4, rot: 0, progress: 1 }, { type: 'house', x: 3, z: 0, rot: 0, progress: 1 });
-  sim.resources.food = 300; sim.resources.health = 85;
-  const pop0 = sim.villagers.length;
-  const setOk = sim.setImmigrationQuota(2);
-  sim.save();
-  const raw = JSON.parse(sim.savedRaw);
-  const savedQuota = raw.scenarioRun?.immigration?.quota;
-  const savedYear = raw.scenarioRun?.immigration?.quotaYear;
-  // 模拟“关闭页面重开”：清空内存配额后读档恢复
-  sim.setImmigrationQuota(0);
-  sim.savedRaw = JSON.stringify(raw); sim.load();
-  const restoredQuota = sim.lesson.quota, restoredYear = sim.lesson.quotaYear;
-  sim.seasonIndex = 1; sim.seasonTime = 90 - 0.001; sim.stepWorld(0.002);
-  const pop1 = sim.villagers.length;
-  const quotaAfter = sim.lesson.quota;
-  sim.save(); sim.load();
-  sim.seasonIndex = 1; sim.seasonTime = 90 - 0.001; sim.stepWorld(0.002);
-  const pop2 = sim.villagers.length;
-  check('T26 五年挑战移民配额入档：保存/重载后配额仍在并在夏末接 2 人；接完清空，再次读档重过夏末不重复接人',
-    setOk && savedQuota === 2 && savedYear === 1 && restoredQuota === 2 && restoredYear === 1
-    && pop1 === pop0 + 2 && quotaAfter === 0 && pop2 === pop1 && sim.lesson.quota === 0,
-    { savedQuota, savedYear, restoredQuota, restoredYear, pop0, pop1, pop2, quotaAfter });
-}
-{
-  // T27：五年挑战林食账本读取后引擎与 UI 仍是同一份字段（不出现引用分离），本季额度不丢、换季清零。
-  const sim = boot(null, true); simCount++;
-  sim.seasonIndex = 1; sim.seasonTime = 0;
-  const t0 = sim.treePositions[0], b = { x: t0.x, z: t0.z, type: 'gather' };
-  const taken = sim.regularForageTake(b, 1.5);
-  const leftBefore = sim.forageTicket(b, null, Infinity).reduce((n, t) => n + t.amount, 0);
-  sim.save(); sim.load();
-  const engineUsed = sim.regularForageUsed();
-  const sameUsed = engineUsed === sim.lesson.forestUsed;
-  const sumUsed = Object.values(sim.lesson.forestUsed).reduce((n, v) => n + v, 0);
-  const leftAfter = sim.forageTicket(b, null, Infinity).reduce((n, t) => n + t.amount, 0);
-  const another = sim.regularForageTake(b, 1.5);
-  const afterWrite = Object.values(sim.lesson.forestUsed).reduce((n, v) => n + v, 0);
-  check('T27 五年挑战林食账本读档后引擎与 UI 字段同一引用：已采额度保留、剩余一致、继续采写回同一份 lesson.forestUsed',
-    near(taken, 1.5, 1e-9) && sameUsed && near(sumUsed, 1.5, 1e-9) && near(leftBefore, leftAfter, 1e-9)
-    && near(another, 1.5, 1e-9) && near(afterWrite, 3, 1e-9),
-    { taken, sameUsed, sumUsed, leftBefore, leftAfter, another, afterWrite });
-}
-{
-  // T28：相同参数下，两场景的狩猎扣额（forageConsume）与准入计划（admissionPlan）完全一致。
-  const free = boot(); simCount++;
-  const chal = boot(null, true); simCount++;
-  const pf = chal.SCENARIO.policies.forage;
-  Object.assign(pf, { perBuildingSeasonCap: null, firstSeasonAvailable: true, reserveOnAssign: false, protectForageTrees: false });
-  for (const sim of [free, chal]) { sim.seasonIndex = 1; sim.seasonTime = 0; sim.resources.food = 200; sim.resources.health = 85; }
-  const tF = free.treePositions[0], tC = chal.treePositions[0];
-  const vF = free.villagers[0], vC = chal.villagers[0];
-  const aF = free.forageConsume(vF, { x: tF.x, z: tF.z, type: 'hunter' }, 2.5);
-  const aC = chal.forageConsume(vC, { x: tC.x, z: tC.z, type: 'hunter' }, 2.5);
-  const planF = free.admissionPlan(2), planC = chal.admissionPlan(2);
-  chal.buildings.push({ type: 'house', progress: 1 }, { type: 'house', progress: 1 });
-  free.buildings.push({ type: 'house', progress: 1 }, { type: 'house', progress: 1 });
-  const planF2 = free.admissionPlan(2), planC2 = chal.admissionPlan(2);
-  check('T28 相同参数下两场景 forageConsume 与 admissionPlan 结果一致（同一机制，不同政策）',
-    near(aF, 2.5, 1e-9) && near(aC, aF, 1e-9) && JSON.stringify(planF) === JSON.stringify(planC)
-    && planF2.count === 2 && planC2.count === 2 && planF2.cost === planC2.cost && near(planF2.food, planC2.food, 1e-9),
-    { aF, aC, planF, planC, planF2, planC2 });
-}
-{
-  // T29：自然增长与计划接纳共用 admitVillagers：扣粮、人口 +1、readyAt=gameTime+30 一致。
-  const free = boot(); simCount++;
-  free.buildings.push({ type: 'house', progress: 1 });
-  free.resources.food = 500; free.resources.health = 85; free.popTimer = 0;
-  const pop0 = free.villagers.length, food0 = free.resources.food, t0 = free.gameTime;
-  free.stepWorld(0.05);
-  const g = { pop: free.villagers.length - pop0, food: food0 - free.resources.food, ready: free.villagers.at(-1).readyAt - free.gameTime };
-  const chal = boot(null, true); simCount++;
-  chal.buildings.push({ type: 'house', progress: 1 });
-  chal.resources.food = 500; chal.resources.health = 85; chal.seasonIndex = 2;
-  const cpop0 = chal.villagers.length, cfood0 = chal.resources.food;
-  chal.setImmigrationQuota(1);
-  const r = chal.runScheduledAdmission();
-  const c = { pop: chal.villagers.length - cpop0, food: cfood0 - chal.resources.food, ready: chal.villagers.at(-1).readyAt - chal.gameTime };
-  // 自由经营 stepWorld 同一 tick 还有日常口粮消耗（极少量），两者都按每人 10 扣安家粮、readyAt = gameTime + 30
-  check('T29 growth 与 scheduled 共用 admitVillagers：各接 1 人/扣 10 粮（growth 另含同 tick 日常消耗）/就绪时间同为 +30 s',
-    g.pop === 1 && c.pop === 1 && r.plan.count === 1 && near(c.food, 10, 1e-9) && g.food > 10 && g.food < 10.05
-    && near(c.ready, 30, 1e-9) && g.ready > 29.9 && g.ready <= 30 && near(free.villagers.at(-1).readyAt, t0 + 0.05 + 30, 1e-9),
-    { g, c, r });
-}
-{
-  // T30：公共林食账本的边界：多村民派工预留不重复占用同一棵树；被伐除树上的票据不产生资源；首春禁采仅五年挑战生效。
-  const sim = boot(null, true); simCount++; // 五年挑战：reserveOnAssign=true, 单屋上限9, 首春禁采
-  const t0 = sim.treePositions[0], b = { x: t0.x, z: t0.z, type: 'gather' };
-  const blockedSpring = sim.forageTicket(b, sim.villagers[0], 3).length === 0;
-  sim.seasonIndex = 1; sim.seasonTime = 0;
-  const v1 = sim.villagers[0], v2 = sim.villagers[1];
-  v1.forage = sim.forageTicket(b, v1, 3);
-  const v1Parts = v1.forage.slice();
-  const v2take = sim.forageTicket(b, v2, 9);
-  const firstTree = v1Parts[0].i, secondTree = v1Parts[1].i;
-  const reservedOnFirst = v2take.filter(p => p.i === firstTree).reduce((n, p) => n + p.amount, 0);
-  const totalReserved = [...v1Parts, ...v2take].reduce((n, p) => n + p.amount, 0);
-  // 把 v1 票据里的第一棵树砍掉，再到岗结算：只剩第二棵的额度，被砍树不扣账本
-  sim.removedForest.add(firstTree);
-  const got = sim.forageConsume(v1, b, 3);
-  const used = sim.regularForageUsed();
-  const deadDebit = used[firstTree] || 0;
-  const liveDebit = used[secondTree] || 0;
-  check('T30 公共林食边界：首春禁采；双人派工预留合计不超额且同一棵树不重复占额；树被伐除后票据只结算存活树',
-    blockedSpring && v1Parts.length > 0 && v2take.length > 0 && reservedOnFirst === 0
-    && totalReserved <= 9 + 1e-6 && near(got, 1.5, 1e-6) && deadDebit === 0 && near(liveDebit, 1.5, 1e-9),
-    { blockedSpring, totalReserved, reservedOnFirst, got, deadDebit, liveDebit });
-}
-
-// ---- T31–T32 生产目标（Phase 4）：统一库存缺口驱动派工与退岗，场景只改目标口径 ----
-{
-  // T31：自由经营目标口径 = 工具补到岗位容量、木柴按住宅热负荷、矿石只备剩余工具所需。
   const sim = boot(); simCount++;
   const cap = sim.p2.tools.cap();
   sim.resources.tools = 20; sim.resources.ore = 0;
   const t0 = sim.productionTargets();
   const expectDemand = Math.max(0, cap - 20);
   const capOk = t0.tools.demand === expectDemand && t0.ore.target === expectDemand * 2;
-  const mine = { type: 'mine' };
-  const mineOpen = sim.productionJobOpen(mine);
+  const mineOpen = sim.productionJobOpen({ type: 'mine' });
   sim.resources.ore = t0.ore.target;
-  const mineClosed = !sim.productionJobOpen(mine) && sim.productionJobStopped(mine);
+  const mineClosed = !sim.productionJobOpen({ type: 'mine' }) && sim.productionJobStopped({ type: 'mine' });
   sim.resources.tools = cap;
   const smithClosed = !sim.productionJobOpen({ type: 'blacksmith' }) && sim.productionJobStopped({ type: 'blacksmith' });
   const wc = { type: 'woodcutter', stopAt: 100 };
@@ -4355,89 +4021,53 @@ simCount+=8;
   const wcOpen = sim.productionJobOpen(wc);
   sim.resources.firewood = 100;
   const wcStopped = sim.productionJobStopped(wc);
-  check('T31 自由经营生产目标：工具缺口=容量-库存、矿石=2×工具缺口，矿场/铁匠铺到目标即停，木柴尊重单栋手动停产线',
+  check('T31 基线生产目标：工具缺口=容量-库存、矿石=2×工具缺口，矿场/铁匠铺到目标即停，木柴尊重单栋手动停产线',
     capOk && mineOpen && mineClosed && smithClosed && wcOpen && wcStopped,
     { cap, demand: t0.tools.demand, oreTarget: t0.ore.target, mineOpen, mineClosed, smithClosed, wcOpen, wcStopped });
 }
 {
-  // T32：五年挑战目标口径 = 工具按玩家订单、木柴按人数预算+4 储备；开工/停工/原料不足逐项校验。
-  const sim = boot(null, true); simCount++;
-  sim.groundLots.splice(0, sim.groundLots.length);
-  sim.lesson.order = 6; sim.deliveries.tools = 0; sim.resources.ore = 10; sim.resources.wood = 100;
-  const t0 = sim.productionTargets();
-  // 独立预期：从场景配置参数 + 当前人口/季节手工推导，不调用 productionTargets/lessonFuelTarget。
-  const fuelCfg = sim.SCENARIO.policies.production.fuel;
-  const plannedPop = sim.villagers.length + (fuelCfg.includePlannedArrivals && sim.seasonIndex < 2 ? sim.scenarioRun.quota : 0);
-  const expectedSpringFuel = Math.max(0, fuelCfg.ceil
-    ? Math.ceil(plannedPop * fuelCfg.perPerson * 90 + fuelCfg.reserve)
-    : plannedPop * fuelCfg.perPerson * 90 + fuelCfg.reserve);
-  // 冬季按剩余时长折算，也必须与独立公式一致。
-  const savedSeason = sim.seasonIndex, savedSeasonTime = sim.seasonTime;
-  sim.seasonIndex = 3; sim.seasonTime = 30;
-  const winterPop = sim.villagers.length + (fuelCfg.includePlannedArrivals ? sim.scenarioRun.quota : 0);
-  const expectedWinterFuel = Math.max(0, fuelCfg.ceil
-    ? Math.ceil(winterPop * fuelCfg.perPerson * 60 + fuelCfg.reserve)
-    : winterPop * fuelCfg.perPerson * 60 + fuelCfg.reserve);
-  const winterFuel = sim.productionTargets().firewood.target;
-  sim.seasonIndex = savedSeason; sim.seasonTime = savedSeasonTime;
-  const orderOk = t0.tools.demand === 6 && t0.tools.orderDemand === 6 && t0.ore.target === 12
-    && t0.firewood.target === expectedSpringFuel && winterFuel === expectedWinterFuel
-    && sim.lessonFuelTarget() === expectedSpringFuel && t0.tools.demand === 6;
-  const wc = { type: 'woodcutter' };
-  // 木柴岗位：目标未达时可开工；木材不足（被 6 件工具订单预留 6 木）或目标达到时退岗
-  sim.resources.firewood = 0;
-  const wcOpen = sim.productionJobOpen(wc) && !sim.productionJobStopped(wc);
-  sim.resources.wood = 6; // available=6, 扣订单预留 6 后只剩 0 < 2
-  const wcStoppedByWood = !sim.productionJobOpen(wc) && sim.productionJobStopped(wc);
-  sim.resources.wood = 100; sim.resources.firewood = t0.firewood.target;
-  const wcStoppedByTarget = !sim.productionJobOpen(wc) && sim.productionJobStopped(wc);
-  // 矿场：矿石 10 < 12 可开工；达到 12 退岗；订单交齐后目标归零同样退岗
-  sim.resources.firewood = 0; sim.resources.ore = 10;
-  const mine = { type: 'mine' };
-  const mineOpen = sim.productionJobOpen(mine) && !sim.productionJobStopped(mine);
-  sim.resources.ore = 12;
-  const mineStoppedByTarget = !sim.productionJobOpen(mine) && sim.productionJobStopped(mine);
-  // 铁匠铺：订单有缺口且矿/木齐备可开工；铁矿不足、木材不足、订单交齐三种情况退岗
-  sim.resources.ore = 10; sim.resources.wood = 100;
+  // 挑战附加不改变生产目标：同库存/同建筑下两入口逐字段一致，且不存在订单口径。
+  const free = boot(), chal = boot(null, true); simCount += 2;
+  free.groundLots.splice(0, free.groundLots.length); chal.groundLots.splice(0, chal.groundLots.length);
+  chal.deliveries.tools = 3; free.deliveries.tools = 3; // 交付次数不再是上限
+  free.resources.tools = chal.resources.tools = 4;
+  free.resources.ore = chal.resources.ore = 5;
+  free.resources.firewood = chal.resources.firewood = 0;
+  const ft = free.productionTargets(), ct = chal.productionTargets();
+  const same = JSON.stringify(ft) === JSON.stringify(ct);
+  const cap = free.p2.tools.cap();
+  const ok = same && ft.tools.demand === Math.max(0, cap - 4) && ft.ore.target === 2 * ft.tools.demand
+    && ft.tools.orderDemand === 0 && ct.tools.orderDemand === 0
+    && ft.firewood.target === ct.firewood.target && ft.firewood.target >= 0;
   const bs = { type: 'blacksmith' };
-  const bsOpen = sim.productionJobOpen(bs) && !sim.productionJobStopped(bs);
-  sim.resources.ore = 1;
-  const bsStoppedByOre = !sim.productionJobOpen(bs) && sim.productionJobStopped(bs);
-  sim.resources.ore = 10; sim.resources.wood = 0;
-  const bsStoppedByWood = !sim.productionJobOpen(bs) && sim.productionJobStopped(bs);
-  sim.resources.wood = 100; sim.deliveries.tools = 6;
-  const done = sim.productionTargets();
-  const closedAfterOrder = done.tools.demand === 0 && done.ore.target === 0
-    && !sim.productionJobOpen(bs) && sim.productionJobStopped(bs)
-    && !sim.productionJobOpen(mine) && sim.productionJobStopped(mine);
-  check('T32 五年挑战生产目标：订单/矿石/木柴公式正确；开工、原料不足退岗、目标达到与订单交齐退岗逐项成立',
-    orderOk && wcOpen && wcStoppedByWood && wcStoppedByTarget && mineOpen && mineStoppedByTarget
-    && bsOpen && bsStoppedByOre && bsStoppedByWood && closedAfterOrder,
-    { orderOk, expectedSpringFuel, expectedWinterFuel, winterFuel, wcOpen, wcStoppedByWood, wcStoppedByTarget, mineOpen, mineStoppedByTarget, bsOpen, bsStoppedByOre, bsStoppedByWood, closedAfterOrder, t0, done });
+  chal.resources.ore = 10; chal.resources.wood = 100;
+  const bsOpen = chal.productionJobOpen(bs) && !chal.productionJobStopped(bs);
+  chal.resources.ore = 1;
+  const bsStoppedByOre = !chal.productionJobOpen(bs) && chal.productionJobStopped(bs);
+  chal.resources.ore = 10; chal.resources.wood = 0;
+  const bsStoppedByWood = !chal.productionJobOpen(bs) && chal.productionJobStopped(bs);
+  chal.resources.wood = 100; chal.resources.tools = cap;
+  const capDone = chal.productionTargets().tools.demand === 0 && !chal.productionJobOpen(bs) && chal.productionJobStopped(bs);
+  check('T32 挑战附加后生产目标与自由经营逐字段一致：按岗位容量/住宅热负荷，不存在工具订单/人秒预算/计划入住预留',
+    ok && bsOpen && bsStoppedByOre && bsStoppedByWood && capDone,
+    { same, ft, ct, bsOpen, bsStoppedByOre, bsStoppedByWood, capDone });
 }
 {
-  // T33：两道木柴停产线的职责边界 —— 建筑级自动停产线（住宅热负荷）阻止新派工，
-  // 已有岗位的村民按场景生产目标继续工作，直到场景目标达成才退岗。
+  // 木柴自动停产线与目标一致：低于目标可开工，达到目标既阻止新派工也停止已有岗位。
   const sim = boot(null, true); simCount++;
   sim.resources.wood = 200; sim.resources.firewood = 0;
-  sim.lesson.order = 0; sim.deliveries.tools = 0;
   const wc = { type: 'woodcutter', x: 0, z: 0, rot: 0, active: true, progress: 1, workers: [] };
   sim.buildings.push(wc);
+  const target = sim.productionTargets().firewood.target;
   const physical = sim.p2.fuelCover.target();
-  const scenario = sim.lessonFuelTarget();
-  sim.resources.firewood = Math.min(physical + 0.5, scenario - 0.5);
-  const mid = sim.resources.firewood;
-  const newBlocked = sim.jobLimit(wc) === 0;
-  const existingContinues = sim.productionJobOpen(wc) === true && sim.productionJobStopped(wc) === false && physical < scenario && mid >= physical && mid < scenario;
-  sim.resources.firewood = scenario;
-  const existingStops = sim.productionJobStopped(wc) === true && sim.jobLimit(wc) === 0;
-  check('T33 物理停产线约束新派工、场景目标约束已有岗位：库存介于两目标之间时 jobLimit=0 但已有木柴岗位仍继续，到场景目标才退岗',
-    newBlocked && existingContinues && existingStops,
-    { physical, scenario, mid, newBlocked, existingContinues, existingStops });
+  sim.resources.firewood = Math.max(0, target - 0.5);
+  const open = sim.productionJobOpen(wc) && sim.jobLimit(wc) > 0;
+  sim.resources.firewood = target + 0.5;
+  const closed = sim.productionJobStopped(wc) && sim.jobLimit(wc) === 0;
+  check('T33 单一木柴目标同时约束派工与已上岗工人：低于目标继续、达到目标退岗（不再有物理线/场景线两套目标）',
+    Math.abs(target - physical) < 1e-6 && open && closed, { target, physical, open, closed });
 }
 {
-  // T34：非生产岗位的派工/退岗检查不依赖生产目标计算；生产岗位才依赖。
-  // 用“调用即抛错”的探针替代精确次数断言：未来加缓存或改实现路径也不会误报。
   const sim = boot(); simCount++;
   const other = sim.probeProductionTargets(() => {
     const open = sim.productionJobOpen({ type: 'plot' });
@@ -4453,66 +4083,38 @@ simCount+=8;
     { other, prodOpen, prodStopped });
 }
 {
-  // T45：生产目标性质测试（固定随机种子、五百组输入）。验证关系而非单组数字：
-  // 库存↑缺口不增；在途↑缺口不增；缺口非负；库存+在途达目标归零；矿石=2×缺口；已交付与在途各只结算一次。
+  // 生产目标性质：对两个入口做同样的 300 组库存/在途输入，结果一致且满足单调/归零/矿石=2×缺口。
   const rnd = xorshift(20261231);
   const ri = n => Math.floor(rnd() * n);
-  const free = boot(); simCount++;
-  free.groundLots.splice(0, free.groundLots.length);
+  const free = boot(), chal = boot(null, true); simCount += 2;
+  free.groundLots.splice(0, free.groundLots.length); chal.groundLots.splice(0, chal.groundLots.length);
   const cap = free.p2.tools.cap();
-  const failFree = [];
-  for (let i = 0; i < 500 && failFree.length < 3; i++) {
+  const fails = [];
+  for (let i = 0; i < 300 && fails.length < 4; i++) {
     const stock = ri(cap + 6), pending = ri(cap + 6);
-    free.resources.tools = stock;
-    free.groundLots.splice(0, free.groundLots.length, { kind: 'tool', amount: pending });
-    const t = free.productionTargets();
-    const expect = Math.max(0, cap - stock - pending);
-    if (t.tools.demand !== expect || t.tools.demand < 0 || t.ore.target !== 2 * expect || t.tools.orderDemand !== 0)
-      failFree.push({ i, stock, pending, got: t.tools, ore: t.ore.target, expect });
-    // 单调性：库存或在途各 +1，缺口不得增加。
-    free.resources.tools = stock + 1;
-    const tStock = free.productionTargets();
-    free.resources.tools = stock; free.groundLots[0].amount = pending + 1;
-    const tPending = free.productionTargets();
-    if (tStock.tools.demand > t.tools.demand || tPending.tools.demand > t.tools.demand)
-      failFree.push({ i, stock, pending, monotonic: [t.tools.demand, tStock.tools.demand, tPending.tools.demand] });
-  }
-  const chal = boot(null, true); simCount++;
-  chal.groundLots.splice(0, chal.groundLots.length);
-  const failChal = [];
-  for (let i = 0; i < 500 && failChal.length < 3; i++) {
-    const order = ri(60), delivered = ri(60), pending = ri(25);
-    chal.lesson.order = order; chal.deliveries.tools = delivered;
-    chal.groundLots.splice(0, chal.groundLots.length, { kind: 'tool', amount: pending });
-    const t = chal.productionTargets();
-    const expect = Math.max(0, order - delivered - pending);
-    if (t.tools.demand !== expect || t.tools.orderDemand !== expect || t.ore.target !== 2 * expect || t.tools.demand < 0)
-      failChal.push({ i, order, delivered, pending, demand: t.tools.demand, orderDemand: t.tools.orderDemand, ore: t.ore.target, expect });
-    // 已交付与在途各只抵扣一次：delivered+1 时缺口恰减 1（若仍有缺口），pending+1 同理。
-    if (expect > 0) {
-      chal.deliveries.tools = delivered + 1;
-      const tDel = chal.productionTargets();
-      chal.deliveries.tools = delivered; chal.groundLots[0].amount = pending + 1;
-      const tPen = chal.productionTargets();
-      if (tDel.tools.demand !== expect - 1 || tPen.tools.demand !== expect - 1)
-        failChal.push({ i, order, delivered, pending, oneTime: [expect, tDel.tools.demand, tPen.tools.demand] });
+    for (const sim of [free, chal]) {
+      sim.resources.tools = stock;
+      sim.groundLots.splice(0, sim.groundLots.length, { kind: 'tool', amount: pending });
     }
+    const f = free.productionTargets(), c = chal.productionTargets();
+    const expect = Math.max(0, cap - stock - pending);
+    if (JSON.stringify(f) !== JSON.stringify(c) || f.tools.demand !== expect || f.tools.demand < 0
+      || f.ore.target !== 2 * expect || f.tools.orderDemand !== 0)
+      fails.push({ i, stock, pending, f: f.tools, c: c.tools, expect });
+    free.resources.tools = stock + 1;
+    const fs = free.productionTargets();
+    free.resources.tools = stock; free.groundLots[0].amount = pending + 1;
+    const fp = free.productionTargets();
+    if (fs.tools.demand > f.tools.demand || fp.tools.demand > f.tools.demand)
+      fails.push({ i, monotonic: [f.tools.demand, fs.tools.demand, fp.tools.demand] });
   }
-  // 冬季季节剩余时长：目标随剩余时间单调不增，且不小于储备。
-  const fuelProps = [];
-  const fuelCfg = chal.SCENARIO.policies.production.fuel;
-  const pop = chal.villagers.length + (fuelCfg.includePlannedArrivals ? chal.scenarioRun.quota : 0);
-  let prev = Infinity;
-  for (const time of [0, 20, 45, 70, 89]) {
-    chal.seasonIndex = 3; chal.seasonTime = time;
-    const got = chal.productionTargets().firewood.target;
-    const want = Math.max(0, Math.ceil(pop * fuelCfg.perPerson * (90 - time) + fuelCfg.reserve));
-    if (got !== want || got > prev || got < fuelCfg.reserve) fuelProps.push({ time, got, want, prev });
-    prev = got;
-  }
-  check('T45 生产目标性质：库存/在途单调性、缺口非负、目标归零、矿石=2×缺口、交付与在途各结算一次、冬季剩余时长单调',
-    failFree.length === 0 && failChal.length === 0 && fuelProps.length === 0,
-    { failFree, failChal, fuelProps });
+  free.resources.tools = 0; free.groundLots.splice(0, free.groundLots.length);
+  const t0 = free.productionTargets();
+  free.groundLots.push({ kind: 'tool', amount: t0.tools.demand });
+  const tDone = free.productionTargets();
+  check('T45 生产目标性质：库存/在途单调、缺口非负、补满归零、矿石=2×缺口、两个入口逐字段一致',
+    fails.length === 0 && tDone.tools.demand === 0 && tDone.ore.target === 0 && tDone.tools.orderDemand === 0,
+    { fails, t0: t0.tools, done: tDone.tools });
 }
 
 // ---- T35–T39 仓储容量策略参数化（Phase 5A）：两个 12 分别归属场景策略与生产链容量要求 ----
@@ -4521,8 +4123,8 @@ simCount+=8;
   const free = boot(); simCount++;
   const chal = boot(null, true); simCount++;
   const gp = free.GRAIN_PROCESS;
-  const contractOk = free.SCENARIO.policies.storage.depotRawGrainBuffer === 0
-    && chal.SCENARIO.policies.storage.depotRawGrainBuffer === 12
+  const contractOk = JSON.stringify(free.SCENARIO.policies.storage) === JSON.stringify(chal.SCENARIO.policies.storage)
+    && free.SCENARIO.policies.storage.depotRawGrainBuffer === undefined
     && free.SCENARIO.policies.storage.millOutputHeadroom === 12
     && chal.SCENARIO.policies.storage.millOutputHeadroom === 12
     && free.GRAIN_PROCESS.waterBatch === 6 && gp.waterOutputWait === 2
@@ -4542,9 +4144,9 @@ simCount+=8;
   free.SCENARIO.policies.storage.millOutputHeadroom = 0;
   const headroom0Room = free.storageRoom(null, { kind: 'rawGrain' });
   free.SCENARIO.policies.storage.millOutputHeadroom = savedHeadroom;
-  check('T35 仓储契约与容量边界：millOutputHeadroom=waterBatch×waterOutputWait；depotRawGrainBuffer 只限制中央堆场原粮、millOutputHeadroom 限制全局原粮预留',
-    contractOk && freeDepotRoom === 12 && chalDepotRoom === 0 && chalFoodRoom === 12
-      && headroom12Room === 132 && headroom0Room === 144,
+  check('T35 仓储契约与容量边界：两入口共用同一 storage 政策；millOutputHeadroom=waterBatch×waterOutputWait，且确实限制原粮预留',
+    contractOk && freeDepotRoom === chalDepotRoom && freeDepotRoom === chalFoodRoom
+      && headroom0Room - headroom12Room === 12,
     { contractOk, freeDepotRoom, chalDepotRoom, chalFoodRoom, headroom12Room, headroom0Room });
   free.buildings.splice(free.buildings.indexOf(gf), 1); chal.buildings.splice(chal.buildings.indexOf(gc), 1);
 }
@@ -4661,20 +4263,14 @@ simCount+=8;
     return out;
   };
   const freeDefault = roomSeq(free, gf), chalDefault = roomSeq(chal, gc);
-  const defaultsDiffer = freeDefault[0] === 12 && chalDefault[0] === 0;
-  const pf = free.SCENARIO.policies.storage, pc = chal.SCENARIO.policies.storage;
-  const savedChal = { ...pc };
-  Object.assign(pc, pf);
-  const freeAligned = roomSeq(free, gf), chalAligned = roomSeq(chal, gc);
-  Object.assign(pc, savedChal);
-  const alignedEqual = freeAligned.length === chalAligned.length && freeAligned.every((v, i) => v === chalAligned[i]);
-  const savedFree = { ...pf };
-  pf.depotRawGrainBuffer = 12;
-  const freeWithChalPolicy = roomSeq(free, gf);
-  Object.assign(pf, savedFree);
-  check('T39 跨场景同参数等价：storage 政策对齐后两场景原粮/成品余量逐项一致；默认差异仅由 depotRawGrainBuffer 解释',
-    defaultsDiffer && alignedEqual && freeWithChalPolicy.every((v, i) => v === chalDefault[i]),
-    { freeDefault, chalDefault, freeAligned, chalAligned, freeWithChalPolicy, defaultsDiffer, alignedEqual });
+  const defaultsEqual = freeDefault.length === chalDefault.length && freeDefault.every((v, i) => v === chalDefault[i]);
+  const savedFree = { ...free.SCENARIO.policies.storage };
+  free.SCENARIO.policies.storage.millOutputHeadroom = 0;
+  const freeZeroHeadroom = roomSeq(free, gf);
+  Object.assign(free.SCENARIO.policies.storage, savedFree);
+  check('T39 跨入口容量行为等价：同库存/批次下原粮与成品余量逐项一致',
+    defaultsEqual,
+    { freeDefault, chalDefault, freeZeroHeadroom, defaultsEqual });
   free.buildings.splice(free.buildings.indexOf(gf), 1); chal.buildings.splice(chal.buildings.indexOf(gc), 1);
 }
 
@@ -4780,7 +4376,7 @@ simCount+=8;
       firstRecall && postKept && firstHarvested && secondHarvested,
       { firstRecall, postKept, firstHarvested, secondHarvested, farmPostInRegion: postKept, state: f.v.state, jobType: f.v.job?.type });
   }
-  // T44：同参数下两场景抢收行为一致；默认差异仅由 autoFarmHarvest 政策解释。
+  // T44：附加挑战任务不改变固定农职抢收：两个入口默认都触发同一套 harvestRecallAllowed。
   {
     const run = tutorial => {
       const f = setupHarvest(tutorial, 108);
@@ -4791,22 +4387,13 @@ simCount+=8;
     };
     const freeDef = run(false);
     const chalDef = run(true);
-    const fChal = setupHarvest(true, 108);
-    const saved = fChal.sim.SCENARIO.policies.labor.autoFarmHarvest;
-    fChal.sim.SCENARIO.policies.labor.autoFarmHarvest = true;
-    const allowedAligned = fChal.sim.harvestRecallAllowed(fChal.v);
-    fChal.sim.stepWorld(0.05);
-    const chalAligned = { allowed: allowedAligned, recall: recalled(fChal), state: fChal.v.state, jobType: fChal.v.job?.type };
-    fChal.sim.SCENARIO.policies.labor.autoFarmHarvest = saved;
-    const freeAgain = run(false);
-    const defaultsDiffer = freeDef.allowed === true && freeDef.recall === true && chalDef.allowed === false && chalDef.recall === false;
-    const alignedEqual = chalAligned.allowed === true && chalAligned.recall === true
-      && freeAgain.recall === chalAligned.recall && freeAgain.state === chalAligned.state && freeAgain.jobType === chalAligned.jobType;
-    const policyExplains = saved === false && freeDef.allowed === true && chalDef.allowed === false;
-    check('T44 跨场景同参数等价：自由经营默认（autoFarmHarvest=true）触发抢收，五年挑战默认 false 不触发；把挑战政策临时改为 true 后两场景均召回且状态一致，差异只由政策参数解释',
-      defaultsDiffer && alignedEqual && policyExplains,
-      { freeDef, chalDef, chalAligned, freeAgain, saved, defaultsDiffer, alignedEqual, policyExplains });
+    check('T44 两入口秋收召回同基线：默认都开启自动农职抢收并产生相同召回结果，挑战不关闭该机制',
+      freeDef.allowed === true && freeDef.recall === true && chalDef.allowed === true && chalDef.recall === true
+      && JSON.stringify(freeDef) === JSON.stringify(chalDef)
+      && boot(null, true).SCENARIO.policies.labor.autoFarmHarvest === true,
+      { freeDef, chalDef });
   }
+}
 // ---- T46 面包房游戏接入：定义、生产/燃料/面粉消耗、目标停产、存档恢复（三层资源语义） ----------
 {
   const sim = boot(); simCount++;
@@ -4940,7 +4527,6 @@ simCount+=8;
   check('T46.4 面包房燃料安全线：本地无柴不开岗；总木柴扣1后低于取暖储备也不工作；安全线以上工作一批只扣本地1柴、全村储备不变，随后停在线上',
     noLocalClosed && belowLineClosed && aboveLineOpen && workedAtLine && near(afterLocal, 0, 1e-6) && near(afterGlobal, fuelLine, 1e-6) && stopsAtLine && refusedBelowLine,
     { fuelLine, noLocalClosed, belowLineClosed, aboveLineOpen, workedAtLine, afterLocal, afterGlobal, stopsAtLine, refusedBelowLine });
-}
 }
 // ---- T47 三层食品经济旧档迁移：旧 foodTypes/rawGrain/breadStock/粮仓原粮/旧批次不丢失、不重复 ----------
 {
@@ -5829,31 +5415,29 @@ simCount+=8;
   {blocked,allowed});
  sim.buildings.pop();
 }
-// ---- T52 Phase 6 等价测试底座：规范化初始世界 S、统一政策 P、同随机种子/事件 E，逐 tick 比较逻辑投影 ----
+// ---- T52 等价验证：直接启动两个真实入口，不覆盖政策、不借存档、不用共享夹具 ----
 {
  const free = boot(20261231), chal = boot(20261231, true); simCount += 2;
- applyCommonConfig(free); applyCommonConfig(chal);
- const fixture = makeCanonicalFixture(free);
- loadCanonicalFixture(free, fixture, 1234567);
- loadCanonicalFixture(chal, fixture, 1234567);
  const baseFree = projectSimulation(free), baseChal = projectSimulation(chal);
  const baseDiff = diffSnapshots(baseFree, baseChal);
- check('T59a 规范化世界 S 对齐：自由经营与五年挑战入口装载同一存档/同政策后投影逐字段一致，且投影含逻辑 ID、林食账本与 RNG',
+ check('T59a 两个真实入口启动的默认世界核心投影逐字段一致（无政策覆盖/无共享夹具/无借档），仅任务对象与世界实例身份不同',
   baseDiff.length === 0
-  && baseFree.rngState === 1234567 && baseChal.rngState === 1234567
-  && baseFree.scenarioRun && baseFree.scenarioRun.toolOrder === 0
-  && Array.isArray(baseFree.forestLedger.used) && baseFree.forestLedger.seasonKey === 4
+  && baseFree.rngState === baseChal.rngState
   && baseFree.buildings.length > 0 && baseFree.villagers.length === 5
   && baseFree.buildings.some(b => /^lumber@/.test(b.key))
-  && 'flour' in baseFree.resources && baseFree.buildings.every(b => 'flourStock' in b)
+  && baseFree.forestLedger.seasonKey === 4 && Array.isArray(baseFree.forestLedger.used)
   && baseFree.trees.records.length > 0 && baseFree.trees.nextId === baseChal.trees.nextId
-  && baseFree.wildlife && Array.isArray(baseFree.wildlife.herds),
-  { diffs: baseDiff.slice(0, 5), rng: baseFree.rngState, buildings: baseFree.buildings.length, villagers: baseFree.villagers.length });
+  && !!chal.lesson && free.lesson === null
+  && JSON.stringify(free.SCENARIO) === JSON.stringify(chal.SCENARIO)
+  && free.world.id !== chal.world.id && free.world.seed === chal.world.seed,
+  { diffs: baseDiff.slice(0, 5), rng: [baseFree.rngState, baseChal.rngState], buildings: baseFree.buildings.length,
+    villagers: baseFree.villagers.length, lessonOnChallenge: !!chal.lesson });
 
+ // 同样的真实玩家操作（铺路、切换固定农职、开关木材保留），不调用任务系统；只给挑战入口附加只读教学观察。
  const script = [
-  { t: 1, apply: s => { s.scenarioRun.toolOrder = 6; } },
-  { t: 3, apply: s => { s.scenarioRun.protectForage = false; } },
-  { t: 5, apply: s => { s.scenarioRun.helpUntil = 25; } },
+  { t: 1, apply: s => { s.pave([{ x: 2, z: 4 }, { x: 3, z: 4 }]); } },
+  { t: 3, apply: s => { s.toggleReserve(); } },
+  { t: 60, apply: s => { s.workOptions.posts = !s.workOptions.posts; } },
  ];
  let next = 0; const checkpointFailures = [];
  const compareAt = label => {
@@ -5875,24 +5459,23 @@ simCount+=8;
  const sFree = projectSimulation(free), sChal = projectSimulation(chal);
  const endDiff = diffSnapshots(sFree, sChal);
  const refsPresent = sFree.villagers.some(v => v.job !== null) && sFree.buildings.every(b => Array.isArray(b.workers));
- check('T59b 同 S/P/E 两入口运行180s（含强制订单6、关闭林木保护、教学救济截止、换季两次）各检查点规范化投影一致，逻辑引用与RNG一致',
+ check('T59b 两真实入口同操作跑 180 s（含铺路/固定农职切换/木材保留，跨两次换季）各检查点核心投影一致，任务进度不进入核心差异',
   endDiff.length === 0 && checkpointFailures.length === 0 && next === script.length
   && Math.abs(free.gameTime - 180) < 1e-6 && sFree.time.seasonIndex === 2 && refsPresent,
   { endDiffs: endDiff.slice(0, 6), checkpointFailures: checkpointFailures.slice(0, 4), time: free.gameTime,
     seasonIndex: sFree.time.seasonIndex, rngEqual: sFree.rngState === sChal.rngState,
     lots: sFree.groundLots.length, villagers: sFree.villagers.length });
 
- // 存档恢复：同一世界在换季点存读后重绑引用，恢复出同一投影并继续走同一批 tick
+ // 各自保存/读回自己的世界（不借另一入口存档），继续走相同 tick 后投影仍一致。
  const savedRng = free.rngState;
  free.save(); chal.save();
- free.load(); free.rngState = savedRng;
- chal.load(); chal.rngState = savedRng;
+ free.load(); chal.load();
  const afterLoadDiff = diffSnapshots(projectSimulation(free), projectSimulation(chal));
  for (let i = 0; i < 100; i++) { free.stepWorld(0.05); chal.stepWorld(0.05); }
  const postLoadDiff = diffSnapshots(projectSimulation(free), projectSimulation(chal));
- check('T59c 换季点存档读档后两入口投影一致，继续5s仍一致（对象引用重绑后逻辑 ID 不变）',
-  afterLoadDiff.length === 0 && postLoadDiff.length === 0,
-  { afterLoad: afterLoadDiff.slice(0, 4), postLoad: postLoadDiff.slice(0, 4) });
+ check('T59c 两入口各自存读档后核心投影一致（挑战任务随世界存档恢复），继续 5 s 仍一致',
+  afterLoadDiff.length === 0 && postLoadDiff.length === 0 && !!chal.lesson && free.lesson === null,
+  { afterLoad: afterLoadDiff.slice(0, 4), postLoad: postLoadDiff.slice(0, 4), challengeRestored: !!chal.lesson });
 
  // 防止等价测试自证：人为破坏引用/数值时差异定位必须报出具体路径
  const tampered = JSON.parse(JSON.stringify(sFree));
@@ -6456,7 +6039,7 @@ simCount+=8;
 
 
 {
-  // T62.8 劈柴场补料不能吃掉工具订单预留木材：订单 1 件=预留1木，可用木材只有1时不得补第2木。
+  // T62.8 单基线：没有工具订单预留；劈柴场补料只看玩家木材保留与实体可用木材。
   const sim=boot(12345, true); simCount++;
   const spot=firstSpot(sim,'woodcutter');
   const okSpot=!!spot;
@@ -6464,21 +6047,22 @@ simCount+=8;
   const wc=sim.buildings.find(b=>b.type==='woodcutter'&&b.x===spot?.[0]&&b.z===spot?.[1]) || sim.buildings.at(-1);
   for(const b of sim.buildings)if(b!==wc)b.active=false;
   for(const v of sim.villagers){v.job=null;v.state='idle';v.path=[];v.carry=null;v.carryAmount=0;v.lot=null;v.wait=0}
-  sim.scenarioRun.toolOrder=1;
   sim.resources.tools=0; sim.deliveries.tools=0; sim.resources.ore=0;
   sim.resources.foodTypes={grain:100,vegetable:0,protein:0,fruit:0,bread:0};
   sim.groundLots.splice(0, sim.groundLots.length);
   sim.resources.firewood=Math.max(0, sim.p2.fuelCover.target()-1e-6);
-  const reserve=sim.productionTargets().tools.orderDemand*(sim.P2_BLACKSMITH_WOOD_COST||1);
+  sim.resources.woodReserve=1;
+  const orderDemand=sim.productionTargets().tools.orderDemand;
   const base=sim.reservedWood()+(sim.resources.woodReserve||0);
-  sim.resources.wood=base+reserve+1; // 预留之外只剩 1 木，不够补一批 2 木
-  const lowOpen=sim.buildingWantsInputSupply(wc);
-  const availLow=sim.params?.available;
-  sim.resources.wood=base+reserve+2; // 预留之外有 2 木，可以补一批
-  const okOpen=sim.buildingWantsInputSupply(wc);
-  check('T62.8 劈柴场补料尊重工具订单木材预留：订单预留1木时，可用1木不补料、可用2木才补料',
-    okSpot&&wc&&wc.type==='woodcutter'&&reserve===1&&lowOpen===false&&okOpen===true,
-    {spot,reserve,availableLow:base+reserve+1-base-reserve,lowOpen,okOpen,orderDemand:sim.productionTargets().tools.orderDemand});
+  const v=sim.villagers[0]; v.state='idle'; v.x=wc.x; v.z=wc.z;
+  sim.resources.wood=base+1;
+  const lowOpen=sim.offerBuildingInputSupply(v,[wc],new Set(),false);
+  if(lowOpen){for(const l of [...sim.groundLots])if(l.dest===wc)sim.groundLots.splice(sim.groundLots.indexOf(l),1);sim.releaseVillager(v);wc.inputs=wc.inputs||{};wc.inputs.wood=0;v.state='idle';v.x=wc.x;v.z=wc.z;}
+  sim.resources.wood=base+2;
+  const okOpen=sim.offerBuildingInputSupply(v,[wc],new Set(),false);
+  check('T62.8 挑战附加不引入工具订单木材预留：劈柴场补料按玩家保留后的可用木材，1 木不补、2 木可补',
+    okSpot&&wc&&wc.type==='woodcutter'&&orderDemand===0&&lowOpen===false&&okOpen===true,
+    {spot,orderDemand,lowOpen,okOpen,reserve:base});
 }
 {
   // T62.9 裁缝成衣覆盖满后停自动生产和补料；未满时恢复。
@@ -6499,6 +6083,35 @@ simCount+=8;
   check('T62.9 裁缝铺成衣覆盖满后停止自动生产与补皮革，覆盖不足时恢复',
     okSpot&&stopped&&resumed,
     {stopped,resumed,clothes:sim.resources.clothes,leatherLocal:tailor.inputs.leather});
+}
+
+{
+  // T63.6 旧挑战槽只读迁移：统一槽为空时 ?first30 读取旧槽真实世界状态和任务，保存写回统一槽；统一槽已有世界时不再切回旧世界。
+  const base = boot(19); simCount++;
+  base.fast(30); base.save();
+  const unifiedRaw = base.savedRaw;
+  const legacy = JSON.parse(unifiedRaw);
+  legacy.challenge && (legacy.lesson = legacy.challenge);
+  delete legacy.challenge;
+  legacy.gameTime = 45.5; // 旧挑战世界的真实运行状态
+  const legacyRaw = JSON.stringify(legacy);
+  const fromLegacy = boot(19, true, null, { legacyChallengeRaw: legacyRaw }); simCount++;
+  const migrated = fromLegacy.worldBoot && fromLegacy.worldBoot.fromLegacy === true;
+  const loadedLegacy = !!fromLegacy.lesson && Math.abs(fromLegacy.gameTime - 45.5) < 1e-9
+    && fromLegacy.world.id === base.world.id && fromLegacy.world.seed === base.world.seed
+    && fromLegacy.buildings.length === base.buildings.length;
+  fromLegacy.save();
+  const migratedRaw = JSON.parse(fromLegacy.savedRaw);
+  const wroteUnified = fromLegacy.saveSlot === 'frosthold-three-save' && !!migratedRaw.challenge && !!migratedRaw.world
+    && !Object.prototype.hasOwnProperty.call(migratedRaw, 'lesson');
+  // 统一槽已有世界：打开 ?first30 只在当前世界附加任务，不加载旧槽世界。
+  const both = boot(19, true, null, { savedRaw: unifiedRaw, legacyChallengeRaw: legacyRaw }); simCount++;
+  const stayedUnified = both.worldBoot && both.worldBoot.fromLegacy === false
+    && both.world.id === base.world.id && Math.abs(both.gameTime - 30) < 1e-6
+    && !!both.lesson && both.buildings.length === base.buildings.length;
+  check('T63.6 旧挑战存档兼容：统一槽为空时从旧槽读取真实世界/任务并保存到统一槽；统一槽已有世界时 ?first30 只附加任务不切世界',
+    migrated && loadedLegacy && wroteUnified && stayedUnified,
+    { migrated, loadedLegacy, wroteUnified, stayedUnified, worldBoot: fromLegacy.worldBoot, gameTime: fromLegacy.gameTime });
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------

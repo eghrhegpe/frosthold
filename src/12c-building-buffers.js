@@ -191,13 +191,6 @@ function buildingWantsInputSupply(b) {
     if ((Number(resources.tools) || 0) + (typeof pendingGoods === 'function' ? pendingGoods('tool') : 0) >= p2ToolCap()) return false;
   } else if (b.type === 'woodcutter') {
     if (typeof stockReached === 'function' && stockReached(b)) return false;
-    // 工具订单预留：订单模式下先把待造工具的木材留出来，不能补进劈柴场缓存烧掉。
-    if (typeof productionTargets === 'function') {
-      const t = productionTargets();
-      const reserve = Math.max(0, t.tools?.orderDemand || 0) * (typeof P2_BLACKSMITH_WOOD_COST === 'number' ? P2_BLACKSMITH_WOOD_COST : 1);
-      const batch = buildingBufferSpec('woodcutter').batch;
-      if (reserve > 0 && woodPolicy.available() - reserve < batch - 1e-9) return false;
-    }
   } else if (b.type === 'tailor') {
     if (typeof tailorNeedsClothes === 'function' && !tailorNeedsClothes()) return false;
   }

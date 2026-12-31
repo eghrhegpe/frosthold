@@ -240,7 +240,7 @@ function quickPanel(content,page){
     <div class="quickAlerts" role="status"></div>
     ${page==='people'?'<p class="quickPopulation pageSub"></p>':''}
      ${settlement?overviewQuickGroups():quickGridHtml(page,items)}
-    ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','五年挑战 ›')}</div>`:''}
+    ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','附加五年挑战 ›')}</div>`:''}
      <div class="toolInfo quickInfo" id="${detailId}" ${economy?'role="region"':'popover="auto" role="dialog"'} aria-labelledby="quickTitle"><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }

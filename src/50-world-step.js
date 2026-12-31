@@ -13,10 +13,8 @@ function advanceSeason(){
   seasonIndex=(seasonIndex+1)%4;growForest();
   if(seasonIndex===0)year++;
   if(typeof advanceWildlifeSeason==='function')advanceWildlifeSeason();
-  resetForageTickets();
   const lost=seasonIndex===3?frostFields():0;
   if(lesson)lessonRollover(lost);
-  scheduledAdmission();
   message(['春天来了，农田开始播种。','夏季到来，庄稼继续生长。','秋季到来，准备收割。',lost?`冬季降临，${lost} 畦未收作物遭霜冻损失。`:'冬季降临，食物消耗增加。'][seasonIndex]);
  }
 // ===== R10-E：按已入住住宅供暖（建筑自身基础热负荷 + 变体保温系数）=====

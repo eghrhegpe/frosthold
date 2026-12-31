@@ -46,7 +46,7 @@ function storageRoom(store,except){
  const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-storedFlour(store);
  // 场景策略：中央堆场为可食口粮交付保留的容量（原粮批次在落地前仍用同一预留规则）。
  const storagePolicy=SCENARIO.policies.storage;
- const buffer=storagePolicy.depotRawGrainBuffer&&!store&&except?.kind==='rawGrain'?storagePolicy.depotRawGrainBuffer:0;
+ const buffer=0;
  // 生产链容量要求：全局为磨坊面粉成品保留余量，避免粮食占满后磨完无处入库。
  const rawSlack=except?.kind==='rawGrain'?storagePolicy.millOutputHeadroom:0;
  const globalRoom=foodCap()-resources.food-(resources.flour||0)-buildingInputTotal('flour')-millGrainTotal()-reservedFood(undefined,except)-rawSlack;
@@ -94,7 +94,7 @@ function buildingDetails(b){
  case 'hunter':case 'gather':{
   const ids=forestTrees(b);
   const left=forageTicket(b,null,Infinity).reduce((a,t)=>a+t.amount,0);
-  const reserved=SCENARIO.policies.forage.reserveOnAssign&&villagers.some(v=>v.job===b&&v.forage?.length);
+  const reserved=false;
   return [!ids.length?'缺少森林':left>1e-7||reserved?'':'等待换季',`附近成树 ${ids.length} 棵 · 本季尚可分配 ${n(left)}\n相邻小屋共享同一棵树的采集量${b.type==='hunter'?'，狩猎另得皮革':''}。`];
  }
  case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];

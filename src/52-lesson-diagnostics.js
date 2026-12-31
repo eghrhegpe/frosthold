@@ -48,13 +48,13 @@ function lessonSummary(){
   lastCold:y.cold,lastDry:y.dry};
 }
 function lessonVerdict(s){
- if(s.lastCold>0)return '最后一冬断了柴。冬前按每人 1.08 柴再留 4 柴，提前给劈柴场留木。';
+ if(s.lastCold>0)return '最后一冬断了柴。冬前检查劈柴场、木材供应和住宅保温。';
  if(s.lastDry>0&&s.grain>=24)return '第五年断过粮，年末仍有原粮库存。原粮可直接食用，先查搬运为何没把口粮送进堆场或粮仓，再考虑扩田。';
- if(s.lastDry>0)return '最后一年粮食断供。少接一批人，提前把原粮和面包运回仓库，再接人。';
- if(s.minPop<14)return '第五年人口曾低于 14 人。第四年夏末前备够床位和安家粮。';
+ if(s.lastDry>0)return '最后一年粮食断供。检查农田、采集/狩猎和林地是否被砍光，再考虑扩张。';
+ if(s.minPop<14)return '第五年人口曾低于 14 人。先补齐住房、口粮、健康与工具。';
  if(s.grain>=s.pop*6&&s.food<s.pop*1.62)return '原粮很多，即食口粮却撑不满一个秋天。原粮可直接食用，先查搬运是否及时，以及是否被水磨占用。';
- if(s.pop<20)return '聚落立足了。想接满 20 人，每次夏末都要留出 3 张床和付完 30 粮后的一秋口粮。';
- return '五个夏末全接满了。下一冬前，留意新增人口的柴耗和运磨距离。';
+ if(s.pop<20)return '聚落立足了。继续改善住房、健康与食物供给，观察能否自然增长到 20 人。';
+ return '聚落稳稳立足，而且自然增长到了 20 人以上。继续经营，看看能否撑过更多冬天。';
 }
 // Read-only projections. Never count a sack twice, including reserved deliveries.
 function lessonFlow(){
@@ -109,11 +109,9 @@ function lessonCropEta(){
  }
  return {eta,ripe,growing,late};
 }
-function lessonSettlement(n=lesson.quota){
- const delay=(seasonIndex<2?180:540)-seasonIndex*90-seasonTime;
- const expense=foodHorizon(delay,Infinity).cost;
- const min=10*n+Math.max(12,(villagers.length+n)*90*.018);
- return {delay,expense,min,gap:Math.max(0,min+expense-resources.food)};
+function lessonSettlement(n=0){
+ const delay=60-seasonTime;
+ return {delay,expense:0,min:Math.max(12,villagers.length*90*.018),gap:Math.max(0,villagers.length*90*.018-resources.food)};
 }
 function lessonWatch(){
  const f=lessonFlow();
