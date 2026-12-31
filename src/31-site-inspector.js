@@ -23,10 +23,12 @@ function siteFacts(b){
  if(t==='lumber')info=forestCandidateText(forestryCandidates(b,{cut:true,plant:true}))+' · 补种 '+((treeSpecies[b.plantSpecies||'oak']||treeSpecies.oak).label);
  if(t==='hunter'||t==='gather')info='范围内成树 '+forestTrees(b).length+(t==='hunter'?' · 皮革库存 '+n(resources.leather):'');
  if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
- if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · 铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();
- if(t==='woodcutter')info='每批 2 木材 · 木材库存 '+n(resources.wood);
- if(t==='mill')info=`机内待磨原粮 ${(b.millGrain||0).toFixed(1)} / ${GRAIN_PROCESS.waterInputBuffer} · 在途原粮 ${groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)} · 每批最多 ${GRAIN_PROCESS.waterBatch} → 等量面粉`;
+ if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · '+buildingCacheSummary(b)+' · 全村铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();
+ if(t==='woodcutter')info='每批 2 木材 · '+buildingCacheSummary(b)+' · 全村木材 '+n(resources.wood);
+ if(t==='mill')info=`${buildingCacheSummary(b)} · 在途原粮 ${groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)} · 每批最多 ${GRAIN_PROCESS.waterBatch} → 等量面粉`;
  if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())} · 启用水磨 ${workingMills().length}`;
+ if(t==='bakery')info=buildingCacheSummary(b)+' · 面粉 '+n(p2.flour.total())+' · 木柴 '+n(resources.firewood);
+ if(t==='tailor')info=buildingCacheSummary(b)+' · 皮革 '+n(resources.leather)+' · 成衣 '+n(resources.clothes);
  const fuelAuto=t==='woodcutter'&&b.stopAt==null?` · 自动覆盖目标 ${n(fuelCoverTarget())} 柴`:``;
  return [{wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',flour:'🥣',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(stockReached(b)?'已达停产线':'库存停产线'),
   info+'。全村库存 '+stock+' · 本楼停产线 '+(b.stopAt??'自动')+fuelAuto];

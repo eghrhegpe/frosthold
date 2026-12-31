@@ -1,5 +1,5 @@
 // Starter buildings placed in the central clearing.
-function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
+function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
 // Free play reserves the center for circulation and separates fields from forestry.
 // Keep the tutorial's starting geography so its placement and timing lessons stay intact.
 seedBuild('hall',0,0);
@@ -210,6 +210,15 @@ function demolishSelected(){if(!selected||selected.type==='hall')return;const b=
   const l={id:groundLotId(),x:b.x,z:b.z,kind:'rawGrain',foodKind:'grain',amount:b.millGrain,since:gameTime};
   groundLots.push(l);
  }
+ // 建筑内部缓存的主原料随拆除退回地面，不凭空消失。
+ if(b.inputs)for(const key of Object.keys(b.inputs)){
+  const amount=Math.max(0,Number(b.inputs[key])||0);
+  if(!(amount>1e-8))continue;
+  const lot={id:groundLotId(),x:b.x,z:b.z,kind:key,amount,since:gameTime};
+  if(key==='flour')lot.foodKind='flour';
+  groundLots.push(lot);
+ }
+ b.inputs={};
  // Release every villager bound to this building: builders, haulers and producers, and return wood still on their backs.
  for(const v of villagers){if(v.post===b)v.post=null;if(v.job===b){leaveStation(v);woodPolicy.cancelDelivery(v);if(v.carry==='firewood'&&v.carryAmount>0)resources.firewood+=v.carryAmount;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;v.job=null;v.state='idle';v.path=[];v.wait=0}}
  const displacedHomes=(b.type==='house'&&b.progress>=1)?villagers.filter(v=>v.homeHouseKey===houseKey(b)):[];for(const v of displacedHomes)v.homeHouseKey=null; // 先摘出被拆民居的床位归属，建筑移除后再改派

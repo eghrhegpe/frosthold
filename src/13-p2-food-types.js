@@ -109,7 +109,7 @@ p2.food={
       const room=lot
         ? cap-storedFood(dest)-storedFlour(dest)-reservedFood(dest,lot)
         : storageRoom(dest);
-      const globalLeft=Math.max(0,foodCap()-resources.food-(resources.flour||0)-millGrainTotal()-reservedFood(undefined,lot)-gain);
+      const globalLeft=Math.max(0,foodCap()-resources.food-(resources.flour||0)-buildingInputTotal('flour')-millGrainTotal()-reservedFood(undefined,lot)-gain);
       const placed=Math.min(amount-gain,Math.max(0,room),globalLeft);
       if(dest&&placed>0)dest.foodStock=(dest.foodStock||0)+placed;
       gain+=placed;
@@ -175,7 +175,7 @@ p2.food={
 
 // 面粉独立物理库存（不可直接食用）。占仓容，由水磨/手磨产出，只供面包房消耗。
 p2.flour={
-  total(){return Math.max(0,Number(resources.flour)||0)},
+  total(){return Math.max(0,Number(resources.flour)||0)+buildingInputTotal('flour')},
   pending(){return pendingFlourAmount()},
   add(amt,store,lot){
     const amount=Number(amt);
@@ -186,7 +186,7 @@ p2.flour={
       const room=lot
         ? cap-storedFood(dest)-storedFlour(dest)-reservedFood(dest,lot)
         : storageRoom(dest);
-      const globalRoom=foodCap()-resources.food-(resources.flour||0)-millGrainTotal()-reservedFood(undefined,lot)-gain;
+      const globalRoom=foodCap()-resources.food-(resources.flour||0)-buildingInputTotal('flour')-millGrainTotal()-reservedFood(undefined,lot)-gain;
       const placed=Math.min(amount-gain,Math.max(0,room),Math.max(0,globalRoom));
       if(placed<=1e-12)continue;
       if(dest)dest.flourStock=(dest.flourStock||0)+placed;

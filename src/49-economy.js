@@ -38,7 +38,7 @@ function millGrainPipeline(){
  for(const l of groundLots)if(l.mill)t+=l.amount||0;
  return t;
 }
-function flourPipeline(){return Math.max(0,Number(resources.flour)||0)+pendingFlourAmount();}
+function flourPipeline(){return Math.max(0,Number(resources.flour)||0)+buildingInputTotal('flour')+pendingFlourAmount();}
 function flourCommitted(){return flourPipeline()+millGrainPipeline();}
 // 议事厅是公共加工设施。buildingDefs.hall.jobs=1 只是常设厅务岗的默认编制
 // （议事厅未接入生产管理页，也不是并行手磨的人数上限）。手磨是空闲居民可随时
@@ -302,6 +302,11 @@ function jobLimit(b){
   // 水磨机内有料时把这一批磨完；空机时若无可磨余粮或面粉缓冲已满则释放磨工。
   if(!(b.millGrain>0)&&(millableGrain()<=0||flourCommitted()>=GRAIN_PROCESS.flourBuffer-1e-9))return 0;
  }
+ if(b.type!=='mill'&&buildingHasInputBuffer(b)&&b.inputs){
+  const spec=buildingBufferSpec(b.type);
+  if(!buildingInputReady(b,spec.key,spec.batch))return 0;
+ }
+ if(b.type!=='mill'&&b.type!=='hall'&&buildingOutputFull(b))return 0;
  const hallTarget=b.type==='hall'?handmillTarget(b):0;
  if(b.type==='hall'||b.type==='mill'){
   const waiting=fieldLots(b).filter(l=>(l.kind==='flour'||l.foodKind==='flour')&&!l.worker);

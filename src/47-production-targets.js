@@ -37,6 +37,7 @@ function productionTargets(){
 // 统一岗位开关：目标已满足/原料不足则不开岗（作业中同样检查，不满足就退岗等待再派工）。
 // 只有木柴/矿场/铁匠铺需要生产目标；其它岗位直接返回，不触发生产目标扫描。
 function productionJobOpen(b,v){
+ if(buildingOutputFull(b))return false;
  switch(b.type){
   case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':break;
   default:return true;
@@ -47,12 +48,14 @@ function productionJobOpen(b,v){
    // 单栋手动停产线优先于场景自动覆盖目标（与 stockReached 的口径一致）。
    const fuelTarget=b.stopAt!=null?b.stopAt:t.firewood.target;
    if(!(t.firewood.stock<fuelTarget))return false;
+   // 缓存木材已在补料时尊重过预留；没有缓存的旧对象继续按全村可用木材判断。
+   if(b.inputs)return buildingWoodReady(b,2);
    // 给尚未完成的工具需求预留木材（每件 1 木），避免木柴生产把铁匠铺的原料烧掉。
    const reserveWood=t.tools.orderDemand*P2_BLACKSMITH_WOOD_COST;
    return woodPolicy.available()-reserveWood>=2;
   }
   case 'mine':return t.ore.stock+1e-7<t.ore.target;
-  case 'blacksmith':return t.tools.demand>0&&resources.ore>=P2_BLACKSMITH_ORE_COST&&
+  case 'blacksmith':return t.tools.demand>0&&buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)&&
    woodPolicy.available()>=P2_BLACKSMITH_WOOD_COST&&resources.tools+pendingGoods('tool')<p2ToolCap();
   case 'bakery':
    return t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target&&
@@ -65,6 +68,7 @@ function productionJobOpen(b,v){
 // 岗位也先退下（自由经营没有订单，原料暂缺时保留岗位等下一周期重试，避免来回退岗重派）。
 // 建筑级自动停产线（stockReached/jobLimit）约束新派工；这里约束已有岗位的持续工作。
 function productionJobStopped(b){
+ if(buildingOutputFull(b))return true;
  switch(b.type){
   case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':break;
   default:return false;
@@ -74,13 +78,14 @@ function productionJobStopped(b){
   case 'woodcutter':{
    const fuelTarget=b.stopAt!=null?b.stopAt:t.firewood.target;
    if(!(t.firewood.stock<fuelTarget))return true;
+   if(b.inputs)return false;
    const reserveWood=t.tools.orderDemand*P2_BLACKSMITH_WOOD_COST;
    return t.tools.orderDemand>0&&woodPolicy.available()-reserveWood<2;
   }
   case 'mine':return !(t.ore.stock+1e-7<t.ore.target);
   case 'blacksmith':
    if(t.tools.demand<=0)return true;
-   return t.tools.orderDemand>0&&(resources.ore<P2_BLACKSMITH_ORE_COST||woodPolicy.available()<P2_BLACKSMITH_WOOD_COST);
+   return buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)===false||(t.tools.orderDemand>0&&woodPolicy.available()<P2_BLACKSMITH_WOOD_COST);
   case 'bakery':
    return !(t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target);
  }

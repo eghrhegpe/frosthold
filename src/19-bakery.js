@@ -42,11 +42,10 @@ p2.bakery={target:bakeryTarget,pending:bakeryPendingBread,hasFoodRoom:bakeryHasF
 p2.jobs.bakery={
   canAssign(b,v){return true},
   work(v,b){
-    if(p2.flour.total()+1e-9<P2_BAKERY_FLOUR_COST)return false;
+    if(buildingOutputFull(b))return false;
     if((resources.firewood||0)+1e-9<P2_BAKERY_FIREWOOD_COST)return false;
     if(!bakeryHasFoodRoom())return false;
-    const took=p2.flour.consume(P2_BAKERY_FLOUR_COST);
-    if(took+1e-9<P2_BAKERY_FLOUR_COST)return false;
+    if(!buildingConsumeInput(b,'flour',P2_BAKERY_FLOUR_COST))return false;
     resources.firewood=Math.max(0,resources.firewood-P2_BAKERY_FIREWOOD_COST);
     resources.flourUsed=(resources.flourUsed||0)+P2_BAKERY_FLOUR_COST;
     resources.bakeryFuelUsed=(resources.bakeryFuelUsed||0)+P2_BAKERY_FIREWOOD_COST;

@@ -79,9 +79,12 @@ p2.jobs.blacksmith={
   stockKey:'tools',
   canAssign(b,v){return true},
   work(v,b){
-    if(!(resources.ore>=P2_BLACKSMITH_ORE_COST&&resources.tools+groundLots.reduce((n,l)=>n+(l.kind==='tool'?l.amount:0),0)<p2ToolCap()))return false;
+    if(buildingOutputFull(b))return false;
+    if(resources.tools+groundLots.reduce((n,l)=>n+(l.kind==='tool'?l.amount:0),0)>=p2ToolCap())return false;
+    // 先确认矿石够且木材真的扣得出去，再动本地矿石缓存，失败时原料保持不变。
+    if(!buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST))return false;
     if(!woodPolicy.spend(P2_BLACKSMITH_WOOD_COST))return false;
-    resources.ore-=P2_BLACKSMITH_ORE_COST;
+    if(!buildingConsumeInput(b,'ore',P2_BLACKSMITH_ORE_COST))return false;
 
     dropGoods(v,b,'tool',1);
     return true;
