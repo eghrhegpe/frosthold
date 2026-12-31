@@ -177,10 +177,13 @@ function almanacAccept(optIndex){
     if(typeof message==='function') message('粮仓空间不足，无法接收更多口粮。');
     return;
   }
-  // 先加粮；若受仓储/容量限制只入账一部分，立即按实得回滚，避免扣了货却没给足粮。
+  // 先加粮；若受仓储/容量限制只入账一部分，按操作前快照原子恢复四个品类与各粮仓位置，避免扣了货却没给足粮。
+  const foodTypesBefore=resources.foodTypes?{...resources.foodTypes}:null;
+  const granaryStocksBefore=typeof granaries==='function'?granaries().map(b=>[b,b.foodStock||0]):[];
   const gained=(typeof p2.food.add==='function') ? p2.food.add('grain',opt.food) : 0;
   if(gained<opt.food-1e-6){
-    if(gained>0 && typeof p2.food.consume==='function') p2.food.consume(gained);
+    if(foodTypesBefore)Object.assign(resources.foodTypes,foodTypesBefore);
+    for(const [b,stock] of granaryStocksBefore)b.foodStock=stock;
     if(typeof message==='function') message('粮仓空间不足，交易未完成。');
     return;
   }

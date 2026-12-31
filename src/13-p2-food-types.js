@@ -72,7 +72,10 @@ p2.food={
       // barn=30、granary=120；此前非空 dest 一律按 granaryCapacity=120 计算，
       // barn 在大批量直送时账面 room 偏松（全局 foodCap 仍兜底，不会超总上限）。
       const room=lot ? (dest?storageCapacity(dest):depotFoodCapacity)-storedFood(dest)-grainStock(dest) : storageRoom(dest);
-      const placed=Math.min(amount-gain,Math.max(0,room),Math.max(0,foodCap()-foodTypesSum(t)-gain));
+      // 共享容量必须把其他成品/原粮/机内/在途预留与本次已入账的 gain 一并扣除；
+      // 多仓循环里不能每个仓都拿到同一份未扣 gain 的 globalRoom。
+      const globalLeft=Math.max(0,foodCap()-foodTypesSum(t)-totalGrain()-millGrainTotal()-reservedFood(undefined,lot)-gain);
+      const placed=Math.min(amount-gain,Math.max(0,room),globalLeft);
       if(dest&&placed>0)dest.foodStock=(dest.foodStock||0)+placed;
       gain+=placed;
       if(gain>=amount)break;

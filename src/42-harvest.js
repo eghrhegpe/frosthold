@@ -166,9 +166,9 @@ function offerPickup(v,lots,tried,urgent,foodOnly=false){
  if(!urgent&&!foodOnly)v.pickupRetry=gameTime+1;
  return false;
 }
-function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false){
+function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false,foodKind=null){
  const l={id:groundLotId(),fx:b?.x,fz:b?.z,source:clearing?'clearing':b?.type||'quarry',x:v.x,z:v.z,amount,kind,leather,since:gameTime};
- if(kind==='food')l.foodKind=p2.food.kindFor(v);
+ if(kind==='food')l.foodKind=foodKind||p2.food.kindFor(v);
  if(kind==='rawGrain'){
   l.foodKind='grain';
   if(lesson&&isField(b))lessonAdd('raw',amount);

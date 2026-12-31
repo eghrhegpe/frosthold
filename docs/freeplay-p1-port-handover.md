@@ -1,6 +1,6 @@
 # exp/p1-port 交接：把 P1 研究成果迁到最新 main
 
-分支 `exp/p1-port`，起点 `origin/main@0d0ffaf`；已合入最新 `origin/main@84d6b61`（合并提交 `a2a6df9`；此前已合入 `8079476`/`cedd740`），**未合并进 main**。这是一次以最新 main 为唯一基线的选择性迁移，保留场景配置（SCENARIO）、统一人口接纳 `admissionPlan`、公共林食账本与 Phase 4 生产目标架构。旧研究分支 `exp/freeplay-p1@5857688` 只作参考，未整体合并，也未用旧 golden 覆盖新基线。
+分支 `exp/p1-port`，起点 `origin/main@0d0ffaf`；已合入 `origin/main@84d6b61`（`a2a6df9`），并于 `4cc72c6` 合入后续 `origin/main@fe45ecb` 后推送进 main。后续身份完整性修复、第二种作物豆类与下一阶段设计见 `docs/world-entity-identity-and-crop2-handover.md` 与 `docs/world-entities-phase-design.md`。旧研究分支 `exp/freeplay-p1@5857688` 只作参考，未整体合并，也未用旧 golden 覆盖新基线。
 
 ## 改动清单
 

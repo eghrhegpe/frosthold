@@ -87,7 +87,11 @@ globalThis.__sim = {
   },
   rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, dropMeshes, finishLot, reservedFood, storedFood, cropStage, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,teachingReliefActive,chooseIdleTask,setToolOrder,
+
+  rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, cropStage, cropDefinitions, fieldCropId, sowBed, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger,
+  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,canInterrupt,harvestRecallAllowed,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,lesson,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonSetQuota,welcomePlan,lessonFuelTarget,forestTrees,forageTicket,
+  almanacAccept,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonProtected,lessonToolNeed,releaseVillager,
   get paused(){return lessonPaused},get stop(){return lessonStopAt},
   set routeSeed(v){seed=v},
@@ -537,6 +541,30 @@ function check(name, ok, detail) {
     restored.villagers.length===5 && restored.lesson.result.challenge && restored.lesson.result.won);
 }
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
+
+// Phase T3 测试侧轻量账户快照：只读实际账户，不参与任何经济计算。
+const FOOD_KINDS = ['grain', 'vegetable', 'protein', 'fruit'];
+function captureAccountProjection(sim) {
+  const r = sim.resources;
+  return {
+    resources: Object.fromEntries(['food', 'wood', 'stone', 'firewood', 'ore', 'tools', 'rawGrain', 'leather', 'clothes']
+      .map(k => [k, typeof r[k] === 'number' ? +r[k].toFixed(6) : r[k]])),
+    foodTypes: Object.fromEntries(FOOD_KINDS.map(k => [k, +(r.foodTypes?.[k] || 0).toFixed(6)])),
+    granaries: sim.buildings.filter(b => (b.type === 'granary' || b.type === 'barn') && b.progress === 1)
+      .map(b => ({ type: b.type, active: b.active !== false, foodStock: +(b.foodStock || 0).toFixed(6), rawGrain: +(b.rawGrain || 0).toFixed(6) })),
+    millInternal: +sim.buildings.filter(b => b.type === 'mill').reduce((sum, b) => sum + (b.millGrain || 0), 0).toFixed(6),
+    millLots: +sim.groundLots.reduce((sum, l) => sum + (l.mill ? l.amount || 0 : 0), 0).toFixed(6),
+    groundLots: sim.groundLots.map(l => ({ kind: l.kind, foodKind: l.foodKind || null, amount: +(l.amount || 0).toFixed(6),
+      leather: +(l.leather || 0).toFixed(6), mill: !!l.mill })),
+    deliveries: Object.fromEntries(Object.keys(sim.deliveries).sort().map(k => [k, +(sim.deliveries[k] || 0).toFixed(6)])),
+  };
+}
+function sameProjection(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function projectionDiff(a, b) {
+  const out = [];
+  for (const key of Object.keys(a)) if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) out.push({ key, before: a[key], after: b[key] });
+  return out;
+}
 const VALID_STATES = new Set(['idle','toPickup', 'toWork', 'working', 'toBuild', 'building', 'clearingSite', 'toSupply', 'toSite', 'return', 'toRock', 'workingRock']);
 
 // ---- T0 build fidelity: the HTML under test must be the current build of src/*.js --------------------------
@@ -3888,7 +3916,7 @@ simCount+=8;
   free.scenarioRun.helpUntil = 500; chal.scenarioRun.helpUntil = 500;
   const alignedActive = free.teachingReliefActive() === true && chal.teachingReliefActive() === true;
   fl.teachingRelief = savedRelief; free.scenarioRun.helpUntil = 0; chal.scenarioRun.helpUntil = 0;
-  check('T51a 教学救济默认值：free=false、five-year=true；运行时 helpUntil 过期/有食物批次时不激活，同参数对齐后两场景一致',
+  check('T56a 教学救济默认值：free=false、five-year=true；运行时 helpUntil 过期/有食物批次时不激活，同参数对齐后两场景一致',
     defaults && freeDefaultOff && chalDefaultOn && blockedByFoodLot && expired && alignedActive,
     { fl: { teachingRelief: fl.teachingRelief, idleRetryInterval: fl.idleRetryInterval }, cl: { teachingRelief: cl.teachingRelief, idleRetryInterval: cl.idleRetryInterval }, freeDefaultOff, chalDefaultOn, blockedByFoodLot, expired, alignedActive });
   const foodLot = (sim, v) => ({ id: 900001, fx: v.x, fz: v.z, source: 'farm', x: v.x, z: v.z, amount: 3, kind: 'food', foodKind: 'grain', leather: 0, since: sim.gameTime - 20 });
@@ -3908,7 +3936,7 @@ simCount+=8;
   const fOff = reliefTask(boot(12345), false); simCount++;
   const fOn = reliefTask(boot(12345), true); simCount++;
   const cOn = reliefTask(boot(12345, true), false); simCount++;
-  check('T51b 救济优先级由政策开关控制：对齐开启时两场景都优先领取食物批次（food），自由经营默认关闭不领救济分支',
+  check('T56b 救济优先级由政策开关控制：对齐开启时两场景都优先领取食物批次（food），自由经营默认关闭不领救济分支',
     fOn === 'food' && cOn === 'food' && fOff !== 'food', { fOff, fOn, cOn });
   const retryAfterIdle = (sim, intervalOverride) => {
     const savedInterval = sim.SCENARIO.policies.labor.idleRetryInterval;
@@ -3929,7 +3957,7 @@ simCount+=8;
   const rFreeAligned = retryAfterIdle(boot(12345), 0.5); simCount++;
   const rFreeDisabled = retryAfterIdle(boot(12345), 0); simCount++;
   const rChalDisabled = retryAfterIdle(boot(12345, true), 0); simCount++;
-  check('T51c 空闲重试节奏由 idleRetryInterval 控制：自由默认 0 保持 retryAt=0；挑战默认 0.5s；自由对齐 0.5 后与挑战一致',
+  check('T56c 空闲重试节奏由 idleRetryInterval 控制：自由默认 0 保持 retryAt=0；挑战默认 0.5s；自由对齐 0.5 后与挑战一致',
     rFreeDefault.retryAt === 0 && Math.abs(rChalDefault.delta - 0.5) < 1e-9
     && Math.abs(rFreeAligned.delta - 0.5) < 1e-9 && Math.abs(rFreeAligned.delta - rChalDefault.delta) < 1e-9
     && rFreeDisabled.retryAt === 0 && rChalDisabled.retryAt === 0,
@@ -3950,7 +3978,7 @@ simCount+=8;
   delete freeRaw.scenarioRun.helpUntil;
   free.scenarioRun.helpUntil = 99; free.savedRaw = JSON.stringify(freeRaw); free.load();
   const freeLegacyDefault = free.scenarioRun.helpUntil === 0;
-  check('T51d helpUntil 入档：新档写 scenarioRun 并读回；旧档从 lesson.helpUntil 迁移；自由经营旧档缺省 0',
+  check('T56d helpUntil 入档：新档写 scenarioRun 并读回；旧档从 lesson.helpUntil 迁移；自由经营旧档缺省 0',
     savedNew && loadedNew && migrated && freeLegacyDefault,
     { savedNew, loadedNew, migrated, freeLegacyDefault });
 }
@@ -4770,6 +4798,278 @@ simCount+=8;
 }
 }
 
+// ---- Phase T3 第一批：资源账户事件级验证（T46–T50） ------------------------------------------------
+{
+  // T46.1（P4）：共享容量多仓入账不得只按成品口粮算上限；millGrain 也占 foodCap。
+  const sim = boot(); simCount++;
+  sim.buildings.splice(0, sim.buildings.length);
+  const granary = { type: 'granary', progress: 1, active: true, foodStock: 80, rawGrain: 0, x: 0, z: 0, staffLimit: 0 };
+  const mill = { type: 'mill', progress: 1, active: true, millGrain: 100, x: 1, z: 1, staffLimit: 1 };
+  sim.buildings.push(granary, mill);
+  sim.resources.foodTypes = { grain: 100, vegetable: 0, protein: 0, fruit: 0 };
+  sim.resources.rawGrain = 150;
+  const cap = sim.foodCap();
+  const beforeOpen = sim.resources.food + sim.totalGrain() + mill.millGrain;
+  const got = sim.p2.food.add('grain', 60);
+  const afterTotal = sim.resources.food + sim.totalGrain() + mill.millGrain;
+  const sharedRoom = cap - beforeOpen;
+  check('T51.1 P4 共享容量多仓入账：中央堆场与粮仓合计最多只能吃满共享余量，food+rawGrain+millGrain≤foodCap',
+    near(cap, 390, 1e-6) && near(beforeOpen, 350, 1e-6) && near(sharedRoom, 40, 1e-6)
+    && got <= sharedRoom + 1e-6 && afterTotal <= cap + 1e-6
+    && granary.foodStock <= 120 + 1e-6
+    && near(sim.resources.foodTypes.grain, sim.resources.food, 1e-6),
+    { cap, beforeOpen, sharedRoom, got, afterTotal, food: sim.resources.food, grainStock: sim.resources.rawGrain, millGrain: mill.millGrain, granaryFoodStock: granary.foodStock });
+}
+{
+  // T47.1（P5）：旅商容量不足回滚必须是整笔状态原子回滚（含四个 foodTypes 品类与粮仓位置）。
+  const sim = boot(); simCount++;
+  sim.buildings.splice(0, sim.buildings.length);
+  const mill = { type: 'mill', progress: 1, active: true, millGrain: 10, x: 0, z: 0, staffLimit: 1 };
+  sim.buildings.push(mill);
+  sim.resources.foodTypes = { grain: 5, vegetable: 50, protein: 0, fruit: 0 };
+  sim.resources.rawGrain = 195;
+  sim.resources.leather = 2;
+  sim.resources.almanac = { fired: {}, nextId: 1, offer: { id: 1, kind: 'merchant', options: [
+    { kind: 'leather_food', costKey: 'leather', cost: 2, food: 12, label: '2 皮革换 12 口粮' },
+  ] } };
+  const before = captureAccountProjection(sim);
+  sim.almanacAccept(0);
+  const after = captureAccountProjection(sim);
+  const diff = projectionDiff(before, after);
+  check('T52.1 P5 旅商口粮容量不足回滚原子性：四个 foodTypes、粮仓 foodStock 与全部库存恢复为操作前状态',
+    sameProjection(before, after) && near(sim.resources.leather, 2, 1e-6),
+    { diff, leather: sim.resources.leather, offerKept: !!sim.resources.almanac?.offer });
+}
+{
+  // T47.2（P5）：贸易站输出口粮只入账一部分时不得回滚输入却保留部分口粮。
+  const sim = boot(); simCount++;
+  sim.buildings.splice(0, sim.buildings.length);
+  const mill = { type: 'mill', progress: 1, active: true, millGrain: 10, x: 0, z: 0, staffLimit: 1 };
+  const post = { type: 'tradingPost', progress: 1, active: true, x: 1, z: 1, staffLimit: 1, workers: [] };
+  sim.buildings.push(mill, post);
+  sim.resources.foodTypes = { grain: 5, vegetable: 50, protein: 0, fruit: 0 };
+  sim.resources.rawGrain = 195;
+  sim.resources.leather = 2;
+  sim.resources.trade = {};
+  sim.p2.trade.openVisit();
+  const tradeBefore = JSON.stringify(sim.p2.trade.state());
+  const before = captureAccountProjection(sim);
+  const r = sim.p2.trade.execute('leather_to_food', 1);
+  const after = captureAccountProjection(sim);
+  const diff = projectionDiff(before, after);
+  check('T52.2 P5 贸易站口粮部分入账回滚原子性：交易失败后 foodTypes/粮仓/皮革/库存/贸易统计全部与操作前一致',
+    r && r.ok === false && sameProjection(before, after) && JSON.stringify(sim.p2.trade.state()) === tradeBefore,
+    { result: r, diff, leather: sim.resources.leather, food: sim.resources.food, tradeState: sim.p2.trade.state() });
+}
+{
+  // T48.1（P1）：水磨完整转化链，每一步只改变源/目标账户（中央堆场原粮 12 -> 机械加工 -> 成品口粮 12）。
+  const sim = boot(); simCount++;
+  for (const b of sim.buildings) b.active = false;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  const spot = firstSpot(sim, 'mill');
+  const placed = !!spot && sim.placeBuilding('mill', spot[0], spot[1], 0, true);
+  const mill = sim.buildings.find(b => b.type === 'mill');
+  if (mill) { mill.progress = 1; mill.active = true; mill.stage = 'complete'; mill.materialsDelivered = mill.materialsRequired || 0; }
+  const v1 = sim.villagers[0], v2 = sim.villagers[1], v3 = sim.villagers[2], v4 = sim.villagers[3];
+  [v1, v2, v3, v4].forEach(v => sim.releaseVillager(v));
+  sim.resources.rawGrain = 12;
+  const p0 = captureAccountProjection(sim);
+  const ok1 = sim.offerMillSupply(v1, [mill]);
+  const p1 = captureAccountProjection(sim);
+  const source1 = p0.resources.rawGrain - p1.resources.rawGrain;
+  const dest1 = p1.groundLots.filter(l => l.mill).reduce((n, l) => n + l.amount, 0);
+  const ok2 = sim.offerMillSupply(v2, [mill]);
+  const p2 = captureAccountProjection(sim);
+  const source2 = p1.resources.rawGrain - p2.resources.rawGrain;
+  const dest2 = p2.groundLots.filter(l => l.mill).reduce((n, l) => n + l.amount, 0) - dest1;
+  // 到磨坊：两份去磨坊批次各 6 -> 机内原粮 12
+  sim.finishLot(v1);
+  const p3 = captureAccountProjection(sim);
+  const arrived1 = p3.millInternal - p2.millInternal;
+  sim.finishLot(v2);
+  const p4 = captureAccountProjection(sim);
+  const arrived2 = p4.millInternal - p3.millInternal;
+  // 水磨加工 6：机内原粮 -6 -> 成品地面批次 +6（保持磨工岗位，成品品类按 mill 记为 grain）
+  v1.job = mill;
+  sim.grindGrain(v1, mill);
+  const p5 = captureAccountProjection(sim);
+  const foodLot = sim.groundLots.find(l => l.kind === 'food' && l.source === 'mill');
+  const milled = p4.millInternal - p5.millInternal;
+  const productLot = foodLot ? foodLot.amount : 0;
+  // 成品入库：成品地面批次 6 -> foodTypes.grain +6 / deliveries.food +6
+  if (foodLot?.worker) sim.leaveLot(foodLot.worker);
+  v3.lot = foodLot; foodLot.worker = v3; v3.carry = 'food'; v3.carryAmount = foodLot.amount;
+  const grainBefore = sim.resources.foodTypes.grain, delFoodBefore = sim.deliveries.food || 0;
+  sim.finishLot(v3);
+  const p6 = captureAccountProjection(sim);
+  const delivered1 = sim.resources.foodTypes.grain - grainBefore;
+  const del1 = (sim.deliveries.food || 0) - delFoodBefore;
+  // 第二批成品 6 -> 入库 6，最终全部账户闭合
+  v2.job = mill;
+  sim.grindGrain(v2, mill);
+  const foodLot2 = sim.groundLots.find(l => l.kind === 'food' && l.source === 'mill');
+  if (foodLot2?.worker) sim.leaveLot(foodLot2.worker);
+  v4.lot = foodLot2; foodLot2.worker = v4; v4.carry = 'food'; v4.carryAmount = foodLot2.amount;
+  const grainBefore2 = sim.resources.foodTypes.grain, delFoodBefore2 = sim.deliveries.food || 0;
+  sim.finishLot(v4);
+  const delivered2 = sim.resources.foodTypes.grain - grainBefore2;
+  const del2 = (sim.deliveries.food || 0) - delFoodBefore2;
+  const pEnd = captureAccountProjection(sim);
+  const chainOk = placed && !!mill && ok1 && ok2
+    && near(source1, 6, 1e-6) && near(dest1, 6, 1e-6)
+    && near(source2, 6, 1e-6) && near(dest2, 6, 1e-6)
+    && near(arrived1, 6, 1e-6) && near(arrived2, 6, 1e-6)
+    && near(milled, 6, 1e-6) && near(productLot, 6, 1e-6)
+    && near(delivered1, 6, 1e-6) && near(del1, 6, 1e-6)
+    && near(delivered2, 6, 1e-6) && near(del2, 6, 1e-6)
+    && near(pEnd.resources.rawGrain, 0, 1e-6) && near(pEnd.millInternal, 0, 1e-6) && near(pEnd.millLots, 0, 1e-6)
+    && pEnd.groundLots.length === 0
+    && near(pEnd.resources.food - p0.resources.food, 12, 1e-6)
+    && pEnd.foodTypes.grain - p0.foodTypes.grain >= 11.99
+    && near((pEnd.deliveries.food || 0) - (p0.deliveries.food || 0), 12, 1e-6)
+    && near((pEnd.deliveries.rawGrain || 0), (p0.deliveries.rawGrain || 0), 1e-6);
+  check('T53.1 P1 水磨完整转化链：原粮12→供料批次6+6→机内12→加工6+6→成品批次→foodTypes.grain与deliveries.food逐笔结算，deliveries.rawGrain不因内部供料误增',
+    chainOk,
+    { source1, dest1, source2, dest2, arrived1, arrived2, milled, productLot, delivered1, del1, delivered2, del2,
+      rawEnd: pEnd.resources.rawGrain, millEnd: pEnd.millGrain, foodDelta: pEnd.resources.food - p0.resources.food,
+      grainDelta: pEnd.foodTypes.grain - p0.foodTypes.grain, deliveriesFoodDelta: (pEnd.deliveries.food || 0) - (p0.deliveries.food || 0),
+      deliveriesRawDelta: (pEnd.deliveries.rawGrain || 0) - (p0.deliveries.rawGrain || 0), lotsEnd: pEnd.groundLots });
+}
+{
+  // T48.2（P1 补充）：粮仓里的原粮也能成为水磨供料源，且只扣对应粮仓 rawGrain。
+  const sim = boot(); simCount++;
+  for (const b of sim.buildings) b.active = false;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  const mspot = firstSpot(sim, 'mill');
+  const placedMill = !!mspot && sim.placeBuilding('mill', mspot[0], mspot[1], 0, true);
+  const mill = sim.buildings.find(b => b.type === 'mill');
+  if (mill) { mill.progress = 1; mill.active = true; mill.stage = 'complete'; }
+  const gspot = firstSpot(sim, 'granary');
+  const placedGranary = !!gspot && sim.placeBuilding('granary', gspot[0], gspot[1], 0, true);
+  const granary = sim.buildings.find(b => b.type === 'granary');
+  if (granary) { granary.progress = 1; granary.active = true; granary.foodStock = 0; granary.rawGrain = 6; }
+  sim.resources.rawGrain = 0;
+  const v = sim.villagers[0]; sim.releaseVillager(v);
+  const before = captureAccountProjection(sim);
+  const ok = sim.offerMillSupply(v, [mill]);
+  const after = captureAccountProjection(sim);
+  const granAfter = granary ? granary.rawGrain : -1;
+  const lotAmount = sim.groundLots.filter(l => l.mill).reduce((n, l) => n + l.amount, 0);
+  const unchangedExceptSource = near(after.millLots, 6, 1e-6)
+    && after.resources.rawGrain === before.resources.rawGrain
+    && after.resources.food === before.resources.food
+    && sameProjection(after.deliveries, before.deliveries)
+    && after.groundLots.length === 1
+    && !after.groundLots.some(l => l.kind === 'rawGrain' && !l.mill);
+  check('T53.2 P1 粮仓原粮供料：来源为对应 granary.rawGrain，扣6并生成带 mill 引用的原粮批次6，中央堆场与其他账户不变',
+    placedMill && placedGranary && ok && near(before.granaries[0]?.rawGrain, 6, 1e-6) && near(granAfter, 0, 1e-6)
+    && near(lotAmount, 6, 1e-6) && unchangedExceptSource,
+    { placedMill, placedGranary, ok, beforeGranary: before.granaries, granAfter, lotAmount, afterRaw: after.resources.rawGrain, afterLots: after.groundLots, afterMillLots: after.millLots });
+}
+{
+  // T49.1（P2）：磨坊拆除时，机内原粮不能丢失：应回到地面原粮批次并可照常入库。
+  const sim = boot(); simCount++;
+  for (const b of sim.buildings) b.active = false;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  const spot = firstSpot(sim, 'mill');
+  const placed = !!spot && sim.placeBuilding('mill', spot[0], spot[1], 0, true);
+  const mill = sim.buildings.find(b => b.type === 'mill');
+  if (mill) { mill.progress = 1; mill.active = true; mill.stage = 'complete'; mill.millGrain = 6; }
+  const v = sim.villagers[0]; sim.releaseVillager(v);
+  const before = captureAccountProjection(sim);
+  const delBefore = { ...sim.deliveries };
+  sim.inspect(mill); sim.demolish();
+  const afterDemolish = captureAccountProjection(sim);
+  const lot = sim.groundLots.find(l => l.kind === 'rawGrain');
+  const spilledAmount = lot ? lot.amount : 0;
+  const spilledFoodKind = lot?.foodKind;
+  const spilledHasMill = !!lot?.mill;
+  const delAfterDemolish = { ...sim.deliveries };
+  v.lot = lot; lot.worker = v; v.carry = 'rawGrain'; v.carryAmount = lot.amount;
+  sim.finishLot(v);
+  const afterDeliver = captureAccountProjection(sim);
+  check('T54.1 P2 磨坊拆除机内原粮回地面批次：拆除不丢原粮、不直接记交付；随后入库 rawGrain+6 且 deliveries.rawGrain+6',
+    placed && !!mill && !sim.buildings.includes(mill) && !!lot && near(spilledAmount, 6, 1e-6)
+    && spilledFoodKind === 'grain' && !spilledHasMill
+    && near(afterDemolish.resources.rawGrain, before.resources.rawGrain, 1e-6)
+    && near((delAfterDemolish.rawGrain || 0) - (delBefore.rawGrain || 0), 0, 1e-6)
+    && near((sim.deliveries.rawGrain || 0) - (delBefore.rawGrain || 0), 6, 1e-6)
+    && near(afterDeliver.resources.rawGrain, before.resources.rawGrain + 6, 1e-6)
+    && !sim.groundLots.includes(lot),
+    { placed, millGone: mill ? !sim.buildings.includes(mill) : false, spilledAmount, spilledFoodKind, spilledHasMill,
+      rawBefore: before.resources.rawGrain, rawAfterDemolish: afterDemolish.resources.rawGrain, rawAfterDeliver: afterDeliver.resources.rawGrain,
+      deliveryRawDelta: (sim.deliveries.rawGrain || 0) - (delBefore.rawGrain || 0) });
+}
+{
+  // T49.2（P2）：磨坊拆除时已有带 mill 引用的在途原粮批次：不丢失，按普通原粮完成入库且不重复。
+  const sim = boot(); simCount++;
+  for (const b of sim.buildings) b.active = false;
+  sim.groundLots.splice(0, sim.groundLots.length);
+  const spot = firstSpot(sim, 'mill');
+  const placed = !!spot && sim.placeBuilding('mill', spot[0], spot[1], 0, true);
+  const mill = sim.buildings.find(b => b.type === 'mill');
+  if (mill) { mill.progress = 1; mill.active = true; mill.stage = 'complete'; }
+  sim.resources.rawGrain = 6;
+  const v = sim.villagers[0]; sim.releaseVillager(v);
+  const supplied = placed && sim.offerMillSupply(v, [mill]);
+  const inTransit = sim.groundLots.find(l => l.mill);
+  sim.inspect(mill); sim.demolish();
+  const stillThere = sim.groundLots.includes(inTransit);
+  const wasRemovedMill = inTransit?.mill?.removed === true;
+  v.lot = inTransit; v.carry = 'rawGrain'; v.carryAmount = inTransit.amount;
+  sim.finishLot(v);
+  const after = captureAccountProjection(sim);
+  check('T54.2 P2 磨坊拆除时在途原粮批次不丢失：批次改判为普通原粮入库，rawGrain=6 且 deliveries.rawGrain=6，不进入已拆除磨坊',
+    placed && supplied && !!inTransit && stillThere && wasRemovedMill
+    && near(after.resources.rawGrain, 6, 1e-6) && near(after.millInternal, 0, 1e-6)
+    && near(after.deliveries.rawGrain || 0, 6, 1e-6) && after.groundLots.length === 0,
+    { placed, supplied, stillThere, wasRemovedMill, afterRaw: after.resources.rawGrain, afterMillInternal: after.millInternal,
+      deliveryRaw: after.deliveries.rawGrain || 0, lots: after.groundLots });
+}
+{
+  // T50.1（P3）：手磨完整转化与部分交付：2 原粮 -> 成品地面批次2 -> 容量只够 1 时部分入库，余量留批次后再入。
+  const sim = boot(); simCount++;
+  sim.buildings.splice(0, sim.buildings.length);
+  const hall = { type: 'hall', progress: 1, active: true, x: 0, z: 0, staffLimit: 1 };
+  sim.buildings.push(hall);
+  sim.groundLots.splice(0, sim.groundLots.length);
+  sim.resources.foodTypes = { grain: 269, vegetable: 0, protein: 0, fruit: 0 };
+  sim.resources.rawGrain = 2;
+  const v1 = sim.villagers[0], v2 = sim.villagers[1], v3 = sim.villagers[2];
+  [v1, v2, v3].forEach(v => sim.releaseVillager(v));
+  const p0 = captureAccountProjection(sim);
+  v1.job = hall;
+  sim.grindGrain(v1, hall);
+  const p1 = captureAccountProjection(sim);
+  const lot = sim.groundLots.find(l => l.kind === 'food' && l.source === 'hall');
+  const groundOk = near(p0.resources.rawGrain - p1.resources.rawGrain, 2, 1e-6)
+    && near(lot?.amount || 0, 2, 1e-6) && near(p1.resources.food, p0.resources.food, 1e-6)
+    && sameProjection(p0.deliveries, p1.deliveries);
+  if (lot?.worker) sim.leaveLot(lot.worker);
+  v2.lot = lot; lot.worker = v2; v2.carry = 'food'; v2.carryAmount = lot.amount;
+  const del0 = sim.deliveries.food || 0, grain0 = sim.resources.foodTypes.grain;
+  sim.finishLot(v2);
+  const p2 = captureAccountProjection(sim);
+  const firstGain = sim.resources.foodTypes.grain - grain0;
+  const firstDel = (sim.deliveries.food || 0) - del0;
+  const remaining = sim.groundLots.includes(lot) ? lot.amount : 0;
+  // 腾出 1 单位空间后结算余量 1
+  sim.p2.food.consume(1);
+  if (lot?.worker) sim.leaveLot(lot.worker);
+  v3.lot = lot; lot.worker = v3; v3.carry = 'food'; v3.carryAmount = lot.amount;
+  const del1 = sim.deliveries.food || 0;
+  sim.finishLot(v3);
+  const pEnd = captureAccountProjection(sim);
+  check('T55.1 P3 手磨完整转化与部分交付：原粮2→成品批次2（deliveries不变）；容量只剩1时入库1/余1留批次，腾出空间后余量再入1，全程总量守恒',
+    groundOk && near(firstGain, 1, 1e-6) && near(firstDel, 1, 1e-6) && near(remaining, 1, 1e-6)
+    && near(p2.resources.food, 270, 1e-6)
+    && near((sim.deliveries.food || 0) - del1, 1, 1e-6)
+    && near(pEnd.resources.food, 270, 1e-6) && pEnd.groundLots.length === 0
+    && near(pEnd.resources.rawGrain, 0, 1e-6)
+    && near(pEnd.resources.food + pEnd.groundLots.reduce((n, l) => n + l.amount, 0) + 1, p0.resources.food + p0.resources.rawGrain, 1e-6),
+    { groundOk, firstGain, firstDel, remaining, foodAfterFirst: p2.resources.food, secondDel: (sim.deliveries.food || 0) - del1,
+      foodEnd: pEnd.resources.food, groundEnd: pEnd.groundLots, rawEnd: pEnd.resources.rawGrain });
+}
 // ---- T19 runtime snapshot read-only API ---------------------------------------------------------------
 {
   const sim = boot(); simCount++;
@@ -4931,7 +5231,7 @@ simCount+=8;
  loadCanonicalFixture(chal, fixture, 1234567);
  const baseFree = projectSimulation(free), baseChal = projectSimulation(chal);
  const baseDiff = diffSnapshots(baseFree, baseChal);
- check('T52a 规范化世界 S 对齐：自由经营与五年挑战入口装载同一存档/同政策后投影逐字段一致，且投影含逻辑 ID、林食账本与 RNG',
+ check('T57a 规范化世界 S 对齐：自由经营与五年挑战入口装载同一存档/同政策后投影逐字段一致，且投影含逻辑 ID、林食账本与 RNG',
   baseDiff.length === 0
   && baseFree.rngState === 1234567 && baseChal.rngState === 1234567
   && baseFree.scenarioRun && baseFree.scenarioRun.toolOrder === 0
@@ -4965,7 +5265,7 @@ simCount+=8;
  const sFree = projectSimulation(free), sChal = projectSimulation(chal);
  const endDiff = diffSnapshots(sFree, sChal);
  const refsPresent = sFree.villagers.some(v => v.job !== null) && sFree.buildings.every(b => Array.isArray(b.workers));
- check('T52b 同 S/P/E 两入口运行180s（含强制订单6、关闭林木保护、教学救济截止、换季两次）各检查点规范化投影一致，逻辑引用与RNG一致',
+ check('T57b 同 S/P/E 两入口运行180s（含强制订单6、关闭林木保护、教学救济截止、换季两次）各检查点规范化投影一致，逻辑引用与RNG一致',
   endDiff.length === 0 && checkpointFailures.length === 0 && next === script.length
   && Math.abs(free.gameTime - 180) < 1e-6 && sFree.time.seasonIndex === 2 && refsPresent,
   { endDiffs: endDiff.slice(0, 6), checkpointFailures: checkpointFailures.slice(0, 4), time: free.gameTime,
@@ -4980,7 +5280,7 @@ simCount+=8;
  const afterLoadDiff = diffSnapshots(projectSimulation(free), projectSimulation(chal));
  for (let i = 0; i < 100; i++) { free.stepWorld(0.05); chal.stepWorld(0.05); }
  const postLoadDiff = diffSnapshots(projectSimulation(free), projectSimulation(chal));
- check('T52c 换季点存档读档后两入口投影一致，继续5s仍一致（对象引用重绑后逻辑 ID 不变）',
+ check('T57c 换季点存档读档后两入口投影一致，继续5s仍一致（对象引用重绑后逻辑 ID 不变）',
   afterLoadDiff.length === 0 && postLoadDiff.length === 0,
   { afterLoad: afterLoadDiff.slice(0, 4), postLoad: postLoadDiff.slice(0, 4) });
 
@@ -4991,7 +5291,7 @@ simCount+=8;
  tampered.buildings[0].workers = [99];
  tampered.forestLedger.used = [['999', 1]];
  const td = diffSnapshots(sFree, tampered);
- check('T52d diff 工具不是自证：注入村民岗位/农职、建筑工人引用和林食账本差异都能被定位到具体路径',
+ check('T57d diff 工具不是自证：注入村民岗位/农职、建筑工人引用和林食账本差异都能被定位到具体路径',
   td.some(d => d.path.includes('villagers[0].job'))
   && td.some(d => d.path.includes('villagers[1].farmPost'))
   && td.some(d => d.path.includes('buildings[0].workers'))
@@ -4999,6 +5299,97 @@ simCount+=8;
   { paths: td.slice(0, 8).map(d => d.path) });
 }
 
+// ---- 身份完整性：旧农田展开 ID 唯一、重复旧档修复、引用按地块重绑 ----
+{
+ const sim=boot(12345); simCount++;
+ sim.save();
+ const data=JSON.parse(sim.savedRaw);
+ data.buildings=data.buildings.filter(b=>b.type!=='plot');
+ data.buildings.push({id:777,type:'farm',x:-3,z:2,rot:1,progress:1,active:false,priority:3,staffLimit:1,
+  sown:[{start:-4,duration:8},{start:-2,duration:8}]});
+ sim.savedRaw=JSON.stringify(data);sim.load();
+ const plots=sim.buildings.filter(b=>b.type==='plot');
+ const ids=plots.map(b=>b.id);
+ const unique=ids.every(Number.isFinite)&&new Set(ids).size===ids.length;
+ sim.save();const savedIds=JSON.parse(sim.savedRaw).buildings.map(b=>b.id);
+ sim.load();const reloadedIds=sim.buildings.map(b=>b.id);
+ check('IDENTITY 旧农田展开的 9 格 plot 各自持有唯一有限 ID，存读后保持稳定',
+  plots.length===9&&unique&&new Set(savedIds).size===savedIds.length&&JSON.stringify(savedIds.slice().sort())===JSON.stringify(reloadedIds.slice().sort()),
+  {ids:ids.slice(0,3),unique,stable:JSON.stringify(savedIds.slice().sort())===JSON.stringify(reloadedIds.slice().sort())});
+ // 已经由旧版本存档迁移出的重复 plot ID：读档预验证必须修复，且不改变地块坐标顺序。
+ const broken=JSON.parse(sim.savedRaw);
+ const p=broken.buildings.filter(b=>b.type==='plot');
+ for(const b of p)b.id=42;
+ const beforeXY=p.map(b=>`${b.x},${b.z}`).join('|');
+ sim.savedRaw=JSON.stringify(broken);sim.load();
+ const fixed=sim.buildings.filter(b=>b.type==='plot');
+ const fixedIds=fixed.map(b=>b.id);
+ const fixedCrops=fixed.flatMap(b=>(b.sown||[]).filter(Boolean));
+ const fixedCropIds=fixedCrops.map(c=>c.batchId);
+ check('IDENTITY 已保存的重复建筑 ID 读档自动修复，地块坐标与引用不丢失；旧作物批次获得独立 ID',
+  fixed.length===9&&fixed.every(b=>Number.isFinite(b.id))&&new Set(fixedIds).size===fixedIds.length&&
+  fixed.map(b=>`${b.x},${b.z}`).join('|')===beforeXY&&fixedCrops.length===2&&
+  fixedCropIds.every(Number.isFinite)&&new Set(fixedCropIds).size===fixedCropIds.length,
+  {ids:fixedIds.slice(0,3),unique:new Set(fixedIds).size,cropBatchIds:fixedCropIds});
+}
+// ---- 第二种作物：豆类（春播、夏季成熟、直接产蔬菜口粮）完整垂直切片 ----
+{
+ const sim=boot(12345);simCount++;
+ for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
+ const plots=sim.buildings.filter(b=>b.type==='plot');
+ for(const b of plots)b.crop='beans';
+ sim.resources.tools=20;sim.resources.food=300;
+ sim.toggleReserve();
+ // 固定农职按作物选择播种；直到九格全部播下豆类。
+ let guard=0;
+ while(plots.some(b=>!b.sown?.[0])&&guard++<2400)sim.stepWorld(.05);
+ const sownAll=plots.every(b=>b.sown?.[0]?.id==='beans');
+ const batchIds=plots.map(b=>b.sown?.[0]?.batchId);
+ check('CROP2 春播按地块品种种下豆类，并分配独立稳定的作物批次 ID',
+  sownAll&&plots.every(b=>b.crop==='beans')&&batchIds.every(Number.isFinite)&&new Set(batchIds).size===plots.length,
+  {guard,ids:plots.map(b=>b.sown?.[0]?.id),batchIds});
+ // 夏季：豆类 72 积温成熟；同积温下大麦仍未成熟，证明生长周期确实不同。
+ sim.seasonIndex=1;sim.seasonTime=0;
+ sim.fast(75);
+ const beanStages=plots.map(b=>sim.cropStage(b.sown?.[0]));
+ const barleyStage=sim.cropStage({id:'barley',start:sim.gameTime,heat:72});
+ check('CROP2 豆类在夏季 75 秒内成熟，而大麦在相同积温下未成熟',
+  sim.seasonIndex===1&&beanStages.every(s=>s===4)&&barleyStage<4,
+  {season:sim.seasonIndex,stages:beanStages,barleyStage});
+ const forecast=sim.foodOutlook(50,5);
+ check('CROP2 预测把豆类当作直接可食用蔬菜：18 秒后到账，不经过磨坊',
+  Math.abs(forecast.nextArrival-18)<1e-6&&Math.abs(forecast.expectedEdible-plots.length*5)<1e-6&&
+  forecast.arrivals.every(a=>a.source==='ready'),
+  {nextArrival:forecast.nextArrival,expectedEdible:forecast.expectedEdible,batches:forecast.arrivals.length});
+ // 存档再读：作物 id、地块品种与成熟度都要恢复。
+ sim.save();
+ const resumed=boot(12345);simCount++;
+ resumed.savedRaw=sim.savedRaw;resumed.load();
+ const restored=resumed.buildings.filter(b=>b.type==='plot');
+ const restoredSown=restored.every(b=>b.sown?.[0]?.id==='beans'&&resumed.cropStage(b.sown[0])===4&&b.crop==='beans');
+ const restoredBatchIds=restored.map(b=>b.sown?.[0]?.batchId);
+ const batchIdsStable=JSON.stringify(restoredBatchIds.slice().sort((a,b)=>a-b))===JSON.stringify(batchIds.slice().sort((a,b)=>a-b));
+ check('CROP2 豆类地块、成熟状态与独立批次 ID 跨存读保持，田间品种选择也能恢复',restoredSown&&batchIdsStable,
+  {crop:restored[0]?.crop,ids:restored.map(b=>b.sown?.[0]?.id),stages:restored.map(b=>resumed.cropStage(b.sown?.[0])),batchIdsStable});
+ // 秋收链路：收割→地面批次→搬运→仓储→可食用蔬菜，原粮与磨坊均不参与。
+ // 只保留三格成熟豆类，确保单农职也能在入冬前收完，不测成“冬霜清地”。
+ for(const b of restored.slice(3)){b.sown=[null];b.sownYears=[1];}
+ resumed.resources.food=120;
+ const rawBefore=resumed.resources.rawGrain||0;
+ const deliveriesBefore=resumed.deliveries.food||0;
+ const targetYield=3*5;
+ resumed.seasonIndex=2;resumed.seasonTime=0;
+ let sawVegetableLot=false,harvestGuard=0;
+ while(resumed.deliveries.food-deliveriesBefore<targetYield-1e-6&&harvestGuard++<2400){
+  resumed.stepWorld(.05);
+  if(resumed.groundLots.some(l=>l.kind==='food'&&l.foodKind==='vegetable'&&l.source==='plot'))sawVegetableLot=true;
+ }
+ const gained=resumed.deliveries.food-deliveriesBefore;
+ check('CROP2 豆类秋收经地面批次入仓为蔬菜口粮：资源到账、原粮不变、不依赖磨坊',
+  gained>=targetYield-1e-6&&sawVegetableLot&&Math.abs((resumed.resources.rawGrain||0)-rawBefore)<1e-9&&
+  resumed.resources.foodTypes.vegetable>0,
+  {gained:+gained.toFixed(2),sawVegetableLot,rawGrain:resumed.resources.rawGrain||0,deliveriesFood:resumed.deliveries.food});
+}
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - t0;
 const fails = results.filter(r => !r.ok);

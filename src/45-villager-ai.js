@@ -708,7 +708,7 @@ function stepVillagers(dt){
      const amount=+(fieldCrop.yield*p2.yieldMult(v,b)).toFixed(2);
      p2.afterCycle(v,b);
      const continuing=continueFieldWork(v,b);
-     dropGoods(v,b,fieldCrop.goods,amount,0,false,continuing);
+     dropGoods(v,b,fieldCrop.goods,amount,0,false,continuing,fieldCrop.foodKind??null);
      continue;
     }
     const b=v.job,rule=p2.jobs[b.type];

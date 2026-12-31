@@ -20,15 +20,15 @@ function fieldHarvestForecast(){
   if(!c)continue;
   beds++;
   const def=typeof cropDefinition==='function'?cropDefinition(c):{yield:6,maturity:108,growth:[0,1,.4,0]};
-  if(cropStage(c)===4){ready+=def.yield;eta=0;items.push({eta:0,raw:def.yield,source:'ready',x:b.x,z:b.z});continue}
-  if(c.heat==null){const t=Math.max(0,(c.start+c.duration-gameTime));eta=Math.min(eta,t);growing+=def.yield;items.push({eta:t,raw:def.yield,source:'growing',x:b.x,z:b.z});continue}
+  if(cropStage(c)===4){ready+=def.yield;eta=0;items.push({eta:0,raw:def.yield,goods:def.goods,foodKind:def.foodKind??null,source:'ready',x:b.x,z:b.z});continue}
+  if(c.heat==null){const t=Math.max(0,(c.start+c.duration-gameTime));eta=Math.min(eta,t);growing+=def.yield;items.push({eta:t,raw:def.yield,goods:def.goods,foodKind:def.foodKind??null,source:'growing',x:b.x,z:b.z});continue}
   let need=def.maturity-c.heat,t=0,ok=false;
   for(let i=seasonIndex;i<3;i++){
    const span=i===seasonIndex?FARM_SEASON_SECONDS-seasonTime:FARM_SEASON_SECONDS,rate=def.growth[i];
    if(rate>0&&need<=rate*span+1e-8){eta=Math.min(eta,t+need/rate);ok=true;need=0;break}
    need-=rate*span;t+=span;
   }
-  if(ok){growing+=def.yield;items.push({eta:t,raw:def.yield,source:'growing',x:b.x,z:b.z})}else late++;
+  if(ok){growing+=def.yield;items.push({eta:t,raw:def.yield,goods:def.goods,foodKind:def.foodKind??null,source:'growing',x:b.x,z:b.z})}else late++;
  }
  return {eta,ready,growing,yield:ready+growing,late,beds,items};
 }
@@ -51,7 +51,10 @@ function foodArrivalSchedule(){
  let inMill=0;for(const b of buildings)if(b.type==='mill'&&b.millGrain>0)inMill+=b.millGrain;
  convert(water?GRAIN_PROCESS.waterCycle:0,inMill,'millQueue');
  const field=fieldHarvestForecast();
- for(const it of field.items.slice().sort((a,b)=>a.eta-b.eta))convert(it.eta+FOOD_FORECAST.harvestHaul,it.raw,it.source);
+ for(const it of field.items.slice().sort((a,b)=>a.eta-b.eta)){
+  if(it.goods==='food')arrivals.push({t:it.eta+FOOD_FORECAST.harvestHaul,amount:it.raw,source:it.source});
+  else convert(it.eta+FOOD_FORECAST.harvestHaul,it.raw,it.source);
+ }
  return {arrivals:arrivals.sort((a,b)=>a.t-b.t),field,water,batch,cycle};
 }
 function foodOutlook(food=resources.food,pop=villagers.length){

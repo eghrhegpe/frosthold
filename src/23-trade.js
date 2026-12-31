@@ -194,12 +194,18 @@ function tradeExecute(quoteId, requestedBatches) {
   }
 
   // 先扣输入。食物统一走 p2.food.consume（保留品类守恒与既有账本观察）；
-  // 若后续输出入账失败，按实际扣除量回滚。
+  // 失败时按操作前快照原子恢复口粮品类与粮仓位置，再退回输入资源，避免只留下部分口粮或改变品类结构。
+  const foodTypesBefore=resources.foodTypes?{...resources.foodTypes}:null;
+  const granaryStocksBefore=typeof granaries==='function'?granaries().map(b=>[b,b.foodStock||0]):[];
+  const restoreFood=()=>{
+    if(foodTypesBefore)Object.assign(resources.foodTypes,foodTypesBefore);
+    for(const [b,stock] of granaryStocksBefore)b.foodStock=stock;
+  };
   let consumed = inputCost;
   if (q.fromKey === 'food') {
     consumed = p2.food.consume(inputCost);
     if (consumed + 1e-6 < inputCost) {
-      if (consumed > 0) p2.food.add('grain', consumed);
+      if (consumed > 0) restoreFood();
       return { ok: false, reason: '口粮扣除失败，交易未完成。' };
     }
   } else {
@@ -212,8 +218,8 @@ function tradeExecute(quoteId, requestedBatches) {
   if (q.toKey === 'food') {
     gained = p2.food.add('grain', outputAmount);
     if (gained + 1e-6 < outputAmount) {
-      if (q.fromKey === 'food') p2.food.add('grain', consumed);
-      else resources[q.fromKey] = tradeResourceAmount(q.fromKey) + inputCost;
+      restoreFood();
+      if (q.fromKey !== 'food') resources[q.fromKey] = tradeResourceAmount(q.fromKey) + inputCost;
       return { ok: false, reason: '粮仓空间不足，交易已回滚。' };
     }
   } else {

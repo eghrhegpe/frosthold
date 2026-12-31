@@ -161,6 +161,8 @@ function refreshInspect(b){
  if(site)$('inspectFill').style.width=progress*100+'%';
  $('forestControls').style.display=!site&&b.type==='lumber'?'flex':'none';
  if(!site&&b.type==='lumber')refreshForestInspect(b);
+ $('cropControls').style.display=!site&&isField(b)?'flex':'none';
+ if(!site&&isField(b))refreshCropInspect(b);
  $('inspectProduction').style.display=!site&&productive?'flex':'none';
  if(!site&&productive){
   $('inspectCrew').textContent='派工 '+crew.length+' / '+target+crewDetail(b,crew);
