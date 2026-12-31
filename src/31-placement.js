@@ -88,9 +88,13 @@ function plantRectangle(a,b,limit=Infinity){
 // Find a shortest four-connected route. A quarry tile is impassable until cleared.
 // Unlike a walking trip, never substitute a different destination for a blocked end.
 const roadLand=t=>!!t&&!spaceCompatReason('road',t);
+const roadBridgeLand=t=>!!t&&t.type==='water'&&!spaceCompatReason('bridge',t);
+const roadTraversable=t=>roadLand(t)||roadBridgeLand(t);
+const roadEndpoint=t=>!!t&&(roadLand(t)||!!(t.road&&t.type==='water'&&roadBridgeLand(t)));
+const roadTileCost=t=>t.type==='water'?6:2;
 function roadPath(a,b){
  const start=planCell(a),end=planCell(b);
- if(!roadLand(start)||!roadLand(end))return [];
+ if(!roadEndpoint(start)||!roadEndpoint(end))return [];
  const queue=[start],parent=new Map([[start,null]]);
  for(const t of queue){
   if(t===end){
@@ -102,24 +106,30 @@ function roadPath(a,b){
    const x=t.x+dx,z=t.z+dz;
    if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;
    const n=grid[z*GRID_W+x];
-   if(roadLand(n)&&!parent.has(n)){queue.push(n);parent.set(n,t)}
+   if(roadTraversable(n)&&!parent.has(n)){queue.push(n);parent.set(n,t)}
   }
  }
  return [];
 }
 function roadQuote(path){
- const fresh=path.filter(t=>!t.road),wood=fresh.length*2;
- const why=!path.length||!path.every(roadLand)?'道路不通，请避开水域、岩石和建筑':
+ const endpointsOk=path.length>=1&&roadEndpoint(path[0])&&roadEndpoint(path[path.length-1]);
+ const traversable=path.length>0&&path.every(roadTraversable);
+ const contiguous=path.length>0&&path.every((t,i)=>i===0||Math.abs(t.x-path[i-1].x)+Math.abs(t.z-path[i-1].z)===1);
+ const fresh=traversable&&contiguous?path.filter(t=>!t.road):[];
+ const bridgeCount=fresh.filter(t=>t.type==='water').length;
+ const wood=fresh.reduce((n,t)=>n+roadTileCost(t),0);
+ const why=!endpointsOk||!traversable?'道路不通：起点和终点需在陆地或已有道路上，并避开岩石与建筑':
+  !contiguous?'道路不通：路径需要连续相邻的格子':
   !wood?'已有道路，可向外延伸':buildingShortage({wood});
- return {fresh,wood,why};
+ return {fresh,wood,bridges:bridgeCount,why};
 }
 function pave(path){
- const {fresh,wood,why}=roadQuote(path);
+ const {fresh,wood,bridges,why}=roadQuote(path);
  if(why){message(why);return false}
  if(!woodPolicy.spend(wood))return false;
- clearRegrowth(new Set(fresh.map(t=>t.z*GRID_W+t.x)));clearForestCells(fresh);for(const t of fresh){t.road=true;addRoadMesh(t)}
+ clearRegrowth(new Set(fresh.map(t=>t.z*GRID_W+t.x)));clearForestCells(fresh);for(const t of fresh){t.bridge=t.type==='water';t.road=true;addRoadMesh(t)}
  shadowDirty=true;
- refreshHUD();message('已铺 '+fresh.length+' 格道路，消耗 '+wood+' 木材。');
+ refreshHUD();message('已铺 '+fresh.length+' 格道路'+(bridges?'（含 '+bridges+' 格桥梁）':'')+'，消耗 '+wood+' 木材。');
  return true;
 }
 
@@ -240,11 +250,11 @@ function describePlan(plan,touch){
   else text+='。'+plotOutlookText(f);
   text+=touch?(samePoint(start,end)?' · 点另一角或拖圆环':' · 拖边角调整，拖内部移动'):'。松开确认，Esc 取消。';
  }else if(mode==='road'){
-  const path=plan.path=roadPath(start,end),{fresh,wood,why:issue}=roadQuote(path);
+  const path=plan.path=roadPath(start,end),{fresh,wood,bridges,why:issue}=roadQuote(path);
   why=issue;
   const ends=planCorners(plan).map(planCell);
   showCells(path.length?path:ends,t=>t.road?0x66caff:why?planBad:planGood,ends);
-  text=(path.length?'新铺 '+fresh.length+' 格 · '+wood+' 木材':'')+
+  text=(path.length?'新铺 '+fresh.length+' 格 · '+wood+' 木材'+(bridges?'（含桥 '+bridges+' 格）':''):'')+
    (path.length>fresh.length?' · 沿用 '+(path.length-fresh.length)+' 格':'');
   text+=(why?(text?' · ':'')+why:'')+(touch?' · 点终点或拖圆环':' · 松开铺路');
  }else{
@@ -312,7 +322,7 @@ function stagePlacement(p){
  const end=snapPoint(p);
  if(!cellAt(p.x,p.z)){message('请在地图内选址');return}
  let start=isAreaTool()&&pendingPlacement?pendingPlacement.start:end;
- if(mode==='road'&&!roadLand(planCell(start)))start=end;
+ if(mode==='road'&&!roadEndpoint(planCell(start)))start=end;
  if(pendingPlacement&&samePoint(end,pendingPlacement.end)&&samePoint(start,pendingPlacement.start))return;
  remember(pendingPlacement);
  displayPlacement({start,end,rot:rotation});

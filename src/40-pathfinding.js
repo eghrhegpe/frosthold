@@ -1,7 +1,7 @@
 // Grid A* for point-to-point trips.
 // 猎猎批次原子交付：肉与皮革必须整批同进同出，不能只凭 1 格仓容拆走肉再提前记皮革。
 function lotDeliveryNeed(l){return l&&l.kind==='hunter'?(l.amount||0):Math.min(l?.amount??0,2)}
-function walkable(x,z){if(x<0||z<0||x>=GRID_W||z>=GRID_H)return false;const t=grid[z*GRID_W+x];return !!t&&t.type!=='water'&&t.type!=='rock'&&(!t.build||buildingLane(t))}
+function walkable(x,z){if(x<0||z<0||x>=GRID_W||z>=GRID_H)return false;const t=grid[z*GRID_W+x];return !!t&&(t.type!=='water'||t.bridge)&&t.type!=='rock'&&(!t.build||buildingLane(t))}
 function nearestWalkableCell(cx,cz,maxRadius=7){
  const sx=clamp(cx,0,GRID_W-1),sz=clamp(cz,0,GRID_H-1);
  if(walkable(sx,sz))return {x:sx,z:sz};

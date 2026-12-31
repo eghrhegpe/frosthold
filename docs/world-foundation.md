@@ -13,6 +13,7 @@
 - **真实旧档保留**：旧挑战槽 `frosthold-first30-v1` 只在统一槽为空且通过 `?first30` / `?legacy=first30` 进入时只读载入；旧 `lesson` 字段可读成 `challenge` 任务，旧 `scenarioRun` 忽略；保存只写统一槽，不改旧槽。
 - **多世界目录与切换（P1，本轮）**：`frosthold-worlds-v1` 记录世界列表与当前世界 id；当前世界仍使用统一槽 `frosthold-three-save`，其他世界归档在 `frosthold-world-v1:<id>`。新建世界前先保存并归档当前世界；切换世界先把当前世界写入统一槽并归档，再把目标世界存档换入统一槽后刷新；重置只重置当前世界并保留其身份/名称/种子；当前世界不可删除。总览页世界管理列表随时可新建、切换、删除。
 - **旧存档空间冲突只读诊断（P1，本轮）**：每次读档后扫描建筑重叠、建筑压道路、建筑压水域、道路穿水域；只记录并在总览/快捷面板提示，不阻止读档、不重写任何坐标。
+- **桥梁（P3，本轮）**：道路工具跨水时自动架桥（水面格 6 木材、陆地格 2 木材，路径连续且两端落在陆地/已有道路）；桥面格可通行、带独立桥网格并写入存档 `bridges`；旧档缺 `bridges` 的穿水道路仍按空间冲突诊断，不静默升级。
 
 ## 2. 目标模型
 
@@ -50,11 +51,12 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 | --- | --- | --- | --- | --- | --- |
 | 普通建筑 | 禁止 | 禁止 | 清障后允许 | 清障后允许 | 禁止 |
 | 普通道路 | 禁止 | 允许连接 | 清障后允许 | 禁止（需先开采） | 禁止 |
-| 桥梁（预留） | 禁止 | 允许连接 | 清障后允许 | 禁止 | 允许 |
+| 桥梁（P3，已实现） | 禁止 | 允许连接 | 清障后允许 | 禁止 | 允许 |
 
 - `placeBlockReason` 对建筑占地统一调用该表，不再只给 `plot` 单独查道路。
 - `roadLand` 直接复用 `spaceCompatReason('road', tile)`；道路不能穿过建筑/工地、岩石和水域，但可以连接已有道路、穿过可清障的森林。
 - 旋转建筑 `rotateInspect` 使用同一判定（忽略自身建筑），不能转到道路/其他建筑/水域上。
+- 道路跨水复用 `spaceCompatReason('bridge', tile)`：`roadLand` 仍只认陆地，`roadTraversable/roadEndpoint` 允许水面桥格；`roadQuote` 校验路径连续与端点，`pave` 为水面格写 `t.bridge=true` 并按 6 木材计价。
 - 建筑施工清障、铺路清林继续复用既有流程，把“清障后允许”落成实际删树/清石动作；旧存档已有的重叠状态原样保留，不强制重写。
 
 ## 4. 世界创建、身份与存档
@@ -131,6 +133,14 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - 删除 `src/46-scenario-engine.js` 的空 `scenarioRun={}`、`src/45-villager-ai.js` 的 `teachingReliefActive(){return false}`、`src/48-first-30.js` 的 `lessonProtected(){return false}`，以及 `tests/core.mjs` 中对应只读钩子与 `tests/equivalence.mjs` 投影里的 `scenarioRun` 字段。
 - 旧档 `lesson` / 旧任务字段兼容由 `attachChallengeTask` / `cleanChallenge` 与存档写入边界处理；保存仍不写 `scenarioRun`，T48a 改用 `!('toolOrder' in free)`，T49c 继续断言存档不含旧任务块。
 
+### 5.8 桥梁（P3，本轮）
+
+- 铺路报价：`roadTileCost(t)` 陆地 2 木材、水面 6 木材；`roadEndpoint(t)` 要求起点/终点在陆地或已有道路（孤立水面、水面到水面直接拒绝且不扣木材）；`roadQuote` 额外校验路径四连通连续，防止非相邻格列表绕过报价。
+- 铺设与通行：`pave` 对新增水面格写 `t.bridge=true`、`t.road=true`，陆地格 `bridge=false`；`addRoadMesh` 为桥生成木桥面 + 四角桩 + 两道纵梁的独立组，`userData={road:true,bridge:true}`；`walkable` 允许 `t.bridge` 水面（`travelCost` 仍为道路 0.82），放置/铺路高亮与寻路共用同一格。
+- 存读档：`collectSaveData()` 写 `bridges:[[x,z],...]`；`load()` 先清 `road/bridge` 再按 `bridges` 恢复桥格并重建桥网格；旧档没有 `bridges` 时穿水道路保持 `bridge=false`，仍由只读诊断报告 `road-on-water`。`runtimeSnapshot` 的 `tiles.nonDefault` 增加 `bridge` 字段。
+- 界面：道路模式状态/提示、土地快捷面板、完整土地页均标注跨水架桥 6 木材；`S38` 输出 `tests/shots/s38-bridge.png` 供视觉审查（桥面与四角桩清晰可辨）。
+- 测试：核心新增 `T65.1`（报价/桥旗/桥网格/寻路可走上桥面）、`T65.2`（bridges 存读档且新档无冲突）、`T65.3`（孤立/纯水面/不连续路径拒绝，旧档缺 bridges 仍报冲突）、`T65.4`（陆地拐角被岩石挡住时 `roadPath` 改经池塘成桥）；浏览器新增 `tests/scenarios/s38_bridges.py`（真实浏览器报价、桥网格、快照、存读档、面板文案与截图，4 项断言）。
+
 ## 6. 已落地文件
 
 第一阶段（提交 `09bd972`，合并 `origin/main` 为 `4b09951`，文档 `e51e1d7`）：
@@ -174,6 +184,17 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `tests/world_manager.py`：浏览器真实操作新建/保存/切换/取消当前世界删除/重置/旧档冲突提示。
 - `tests/inspect_browser.py`：关闭首个页面再测 `?wildlife=1` 持久化，避免首页面 5 s 自动保存覆盖导致偶发失败。
 
+桥梁（P3，本轮）：
+
+- `src/00-scene.js`：tile 增加 `bridge:false` 初始字段。
+- `src/31-placement.js`：`roadBridgeLand/roadTraversable/roadEndpoint/roadTileCost` 与 `roadQuote/pave` 桥梁计价、连续性校验和桥旗写入。
+- `src/10-defs-buildings.js`：`addRoadMesh` 桥面组渲染；空间冲突诊断忽略合法桥格。
+- `src/40-pathfinding.js`：`walkable` 允许桥格水面。
+- `src/60-persistence-loop.js`：存档 `bridges` 写入/恢复。
+- `src/71-runtime-snapshot.js`：快照暴露 `bridge`。
+- `src/30-bootstrap-input.js`、`src/69-mobile-tools.js`、`src/70-pages.js`：道路/桥梁成本与说明文案。
+- `tests/core.mjs`、`tests/harness.py`、`tests/scenarios/s38_bridges.py`：T65.1–T65.4、浏览器测试钩子与 S38 场景。
+
 可变地图尺寸与兼容占位清理（P2，本轮）：
 
 - `src/00-scenario.js`：宽高常量与校验、`parseStoredWorld` 尺寸校验、`WORLD_BOOT` 解析 `w/h/size`、`consumeFreshBootQuery` 清理尺寸参数、世界目录宽高护栏与默认值。
@@ -205,27 +226,28 @@ node tests/persistence-robustness.mjs
 node tests/save-reliability.mjs
 node tests/economy-conservation.mjs
 python3 tests/audit.py frosthold-threejs.html
+python3 tests/audit.py frosthold-threejs.html s38   # 桥梁浏览器场景（全量 audit 也会自动发现）
 ```
 
-P2（可变地图尺寸 + 兼容占位清理）实测（2026-12-31，`exp/world-dimensions` 工作树，合并最新 `origin/main` 后）：
+P3（桥梁）实测（2026-12-31，`exp/world-dimensions` 工作树，基于 `4e349df`）：
 
-- `node build.mjs`：81 modules 同步，构建 HTML 761,879 字节（合并 `origin/main` 新增 Game API/建筑稳定 ID 等提交后）。
-- `node tests/core.mjs`：**480/480 passed; booted 400 fresh sims**（183,646 ms），含 T63.9 矩形 28×18、T63.10 多尺寸世界切换、T63.11 `size=26`/最小 18×18/非法尺寸闭锁，占位删除后的 T48a/T49c，以及主线 T64 住宅柴垛等用例。
-- `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；三档耗时 5.0s / 50.0s / 120.8s；默认 22×22 种子地形与长期基线未改变。
+- `node build.mjs`：81 modules 同步，构建 HTML 764,027 字节。
+- `node tests/core.mjs`：**484/484 passed; booted 404 fresh sims**（177,883 ms），含新增 T65.1–T65.4 桥梁报价/存读档/边界/寻路，以及既有 T63 可变尺寸与主线 T64 用例。
+- `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；三档耗时 4.8s / 48.7s / 120.2s；默认 22×22 种子地形与长期基线未改变。
 - `node tests/core.mjs --lesson30`：PASS。
 - 存档/经济/材料与主线新增回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27、`game-api.mjs` 14/14、`persistence-building-id.mjs` 18/18、`t64-worker.test.mjs` 1/1 全 PASS。
-- 浏览器回归（最终构建）：`world_manager.py`（含界面选择 28×18 新建、504 格与坐标校验、切换回 22×22 恢复、删除归档清理、重置与旧档冲突提示）、`hud_menu_routes.py`、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` 全部 PASS。
+- 浏览器回归（最终构建）：`world_manager.py`（含界面选择 28×18 新建、504 格与坐标校验、切换回 22×22 恢复、删除归档清理、重置与旧档冲突提示）、`hud_menu_routes.py`、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` 全部 PASS；新增 `s38_bridges.py` **4/4 PASS**（含 `tests/shots/s38-bridge.png` 截图）。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates；全部 `tests/verify_*.mjs`（10 个）通过。
-- `python3 tests/audit.py frosthold-threejs.html`：合并最新 `origin/main`（含 Game API 收口与 S37 场景）后隔离全量 **261/261 passed; 0 failed**（334.5s）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 236/238（S25.1 almanac、s29 超时）；S25、s24+s25、s29 单独复跑均 PASS，隔离全量 0 失败，记录为资源竞争下偶发超时/状态异常（根因未完全定位）。
+- `python3 tests/audit.py frosthold-threejs.html`：加入 S38 后最终隔离全量 **265/265 passed; 0 failed**（344.1s）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。
 
 P1 合并基线（保留记录，2026-12-31）：core 477/477、longrun 1/5/10 PASS、lesson30 PASS、persistence-robustness 14/14、save-reliability 15/15、economy-conservation 12/12、material-conservation 27/27、check_align 31/0、verify_* 10 个通过、浏览器回归全 PASS、audit 254/254。
 
 ## 8. 剩余风险与待办
 
-1. 空间规则对旧存档中的既有重叠不做强制清理，只新增只读诊断并在总览/快捷面板提示；新放置/旋转/铺路仍由同一张表禁止新重叠。桥梁仍在空间表中预留，尚未提供可建造桥梁建筑（P3）。
+1. 空间规则对旧存档中的既有重叠不做强制清理，只新增只读诊断并在总览/快捷面板提示；新放置/旋转/铺路仍由同一张表禁止新重叠。桥梁已按道路跨水实现（水面 6 木材、需两端连通、存读档区分新桥与旧档穿水冲突）；当前没有独立拆桥/改道操作，也没有河流地形生成，桥梁主要作为池塘拐角/被阻断岸边之外的替代通路。
 2. 旧挑战槽迁移是“统一槽为空时一次性只读迁移”；若用户先用统一槽开了新世界，再打开 `?first30` 只会在新世界附加任务，不会加载旧挑战世界（符合“新建与加载分离”的约定，但旧世界需在统一槽为空时迁移）。
 3. 挑战目标/金色数值已按统一基线重标定：取消工具订单后工具自然补到岗位容量，`challenge_golden.json` 中 seeds 3/11/19 的结果已更新；后续若重新设计教学任务目标，需要再次评估 `won/challenge` 判定与 UI 文案。
 4. 多世界目前只在浏览器 localStorage 内管理，不提供世界重命名、导入/导出或跨设备同步；切换世界通过整页刷新完成，因此同一浏览器多标签页同时玩不同世界仍可能互相覆盖存档，后续如需多标签并发需增加存储锁或独立槽位直接加载。
 5. 可变地图尺寸当前限制为宽、高各自 18~36 的整数（单图最多 36×36=1296 格）；默认 22×22 保持旧种子/存档完全一致。若未来要支持更小/更大或非整数尺寸，需要同步放宽初始布局最小空间与性能预算（地形/树实例/寻路规模）。
 6. 当前 `?new=1` 对已有统一档是闭锁保护，直链尺寸非法同样闭锁且不创建记录；只有显式 `newWorld()` / `resetCurrentWorld()` 会归档并清空统一槽后导航；如果后续增加从其它页面直接拼 URL 新建世界的入口，必须走同一生命周期函数，不能绕过归档/闭锁直接清槽。
-7. 下一阶段按既定优先级推进：P3 桥梁等更多空间类型；当前冻结经济规则，不重写模拟引擎。兼容占位 `scenarioRun` / `teachingReliefActive` / `lessonProtected` 已删除，若还有外部脚本引用这些名称需同步移除。
+7. 本轮已完成 P3 桥梁。后续可选方向：多世界导入/导出与重命名、多标签存档锁、桥梁拆除/独立桥型与河流地形；当前继续冻结经济规则，不重写模拟引擎。兼容占位 `scenarioRun` / `teachingReliefActive` / `lessonProtected` 已删除。

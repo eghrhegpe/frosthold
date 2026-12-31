@@ -94,7 +94,7 @@ globalThis.__sim = {
    this.searches=0;
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
-rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
+rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
@@ -6212,6 +6212,87 @@ simCount+=8;
   sqOk&&tinyOk&&!!bad.worldBoot.error&&/地图尺寸必须为 18~36/.test(bad.worldBoot.error)&&bad.savedRaw===null&&bad.listWorlds().worlds.length===0,
   {sq:sq.world,search:sq.locationSearch,sqOk,tinyOk,badError:bad.worldBoot.error,badWorlds:bad.listWorlds().worlds.length,badRaw:bad.savedRaw});
 }
+}
+
+{
+ // T65 桥梁（P3）：道路跨水自动架桥，水面格允许通行；新增 bridges 存档字段区分新桥与旧档非法道路穿水。
+ const sim=boot(); simCount++;
+ const bridgeTriple=(s)=>{
+  for(const w of s.grid){
+   if(w.type!=='water'||w.road)continue;
+   const ns=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>{const x=w.x+dx,z=w.z+dz;return x>=0&&z>=0&&x<s.GRID_W&&z<s.GRID_H?s.grid[z*s.GRID_W+x]:null})
+    .filter(t=>t&&t.type!=='water'&&!t.build&&!t.road&&s.roadLand(t));
+   if(ns.length>=2)return {w,a:ns[0],b:ns[1]};
+  }
+  return null;
+ };
+ const tri=bridgeTriple(sim);
+ const path=tri?[tri.a,tri.w,tri.b]:[];
+ const quote=sim.roadQuote(path);
+ sim.resources.wood=50;
+ const paved=sim.pave(path);
+ const woodAfter=sim.resources.wood;
+ const wp=tri?sim.findPath(tri.w.wx,tri.w.wz,tri.a.wx,tri.a.wz):[];
+ const wp2=tri?sim.findPath(tri.a.wx,tri.a.wz,tri.w.wx,tri.w.wz):[];
+ const firstAtBridge=wp.length>=2&&Math.abs(wp[0].x-tri.w.wx)<1e-6&&Math.abs(wp[0].z-tri.w.wz)<1e-6;
+ const endAtBridge=wp2.length>=2&&Math.abs(wp2[wp2.length-1].x-tri.w.wx)<1e-6&&Math.abs(wp2[wp2.length-1].z-tri.w.wz)<1e-6;
+ check('T65.1 桥梁报价与铺设：跨水格 6 木材、陆地格 2 木材，铺后水面格 road+bridge 且生成桥网格，寻路可走上桥面',
+  !!tri&&quote.why===''&&quote.bridges===1&&quote.fresh.length===3&&quote.wood===10&&paved===true&&woodAfter===40&&
+  tri.w.road===true&&tri.w.bridge===true&&tri.a.road===true&&tri.b.road===true&&!tri.a.bridge&&!tri.b.bridge&&
+  tri.w.roadMesh&&tri.w.roadMesh.userData&&tri.w.roadMesh.userData.bridge===true&&
+  sim.walkable(tri.w.x,tri.w.z)===true&&sim.travelCost(tri.w)===.82&&firstAtBridge&&endAtBridge,
+  {tri:tri&&{water:[tri.w.x,tri.w.z],a:[tri.a.x,tri.a.z],b:[tri.b.x,tri.b.z]},quote:{wood:quote.wood,bridges:quote.bridges,fresh:quote.fresh.length,why:quote.why},paved,woodAfter,walkable:tri?sim.walkable(tri.w.x,tri.w.z):null,firstAtBridge,endAtBridge});
+
+ // 存档：新档写 bridges，读档后仍是桥；旧档只要 roads 没有 bridges，仍按 road-on-water 诊断，不静默升级。
+ const savedRaw=sim.savedRaw||(sim.save(),sim.savedRaw);
+ const parsed=JSON.parse(savedRaw);
+ const bridgeSaved=Array.isArray(parsed.bridges)&&parsed.bridges.some(([x,z])=>tri&&x===tri.w.x&&z===tri.w.z);
+ const loaded=boot(null,false,null,{savedRaw:savedRaw}); simCount++;
+ const loadOk=loaded.load();
+ const lw=tri?loaded.grid[tri.w.z*loaded.GRID_W+tri.w.x]:null;
+ const reloadOk=loadOk&&bridgeSaved&&lw&&lw.road&&lw.bridge&&lw.roadMesh&&lw.roadMesh.userData.bridge===true&&loaded.resources.wood===40&&loaded.spatialDiagnostics.count===0;
+ check('T65.2 桥梁存读档：存档 bridges 字段保留桥面与可通行状态，新档读回无空间冲突',
+  reloadOk,{loadOk,bridgeSaved,loadedWood:loaded.resources.wood,diag:loaded.spatialDiagnostics.count,lw:lw&&{road:lw.road,bridge:lw.bridge}});
+
+ // 端点规则：直接在孤立水面/水面到水面铺路应拒绝且不扣木材；旧档缺少 bridges 的穿水道路仍是冲突。
+ const otherWater=sim.grid.find(t=>t.type==='water'&&!t.road);
+ const woodBeforeBad=sim.resources.wood;
+ const badSingle=sim.pave([otherWater]);
+ const badPair=sim.pave([otherWater,sim.grid.find(t=>t.type==='water'&&!t.road&&t!==otherWater)]);
+ const badQuote=sim.roadQuote([otherWater]);
+ const farLand=sim.grid.find(t=>t.type==='grass'&&!t.road&&!t.build&&sim.roadLand(t));
+ const gapQuote=tri?sim.roadQuote([tri.a,farLand]):{why:''};
+ const gapPave=tri&&farLand?sim.pave([tri.a,farLand]):true;
+ const legacyRaw=JSON.parse(savedRaw);delete legacyRaw.bridges;
+ const legacy=boot(null,false,null,{savedRaw:JSON.stringify(legacyRaw)}); simCount++;
+ const legacyLoad=legacy.load();
+ const legacyWater=tri?legacy.grid[tri.w.z*legacy.GRID_W+tri.w.x]:null;
+ const legacyDiag=legacy.spatialDiagnostics.items.some(i=>i.kind==='road-on-water');
+ check('T65.3 桥梁端点与旧档边界：孤立水面/纯水面路径拒绝铺路且不扣木材；缺 bridges 的旧档穿水道路仍报 road-on-water 而非自动升级',
+  !!otherWater&&badSingle===false&&badPair===false&&!!badQuote.why&&!!gapQuote.why&&gapPave===false&&sim.resources.wood===woodBeforeBad&&otherWater.road===false&&otherWater.bridge===false&&
+  legacyLoad===true&&legacyWater&&legacyWater.road===true&&legacyWater.bridge===false&&legacyDiag,
+  {badSingle,badPair,badWhy:badQuote.why,gapWhy:gapQuote.why,woodUnchanged:sim.resources.wood===woodBeforeBad,legacyLoad,legacyBridge:legacyWater&&legacyWater.bridge,legacyDiag});
+}
+
+{
+ // T65.4 道路工具的实际寻路路线可跨水域：用岩石堵住池塘拐角陆地绕行后，roadPath 必须改经水面桥到达对岸。
+ const sim=boot(); simCount++;
+ const W=sim.GRID_W;
+ const w=sim.grid[6*W+2], a=sim.grid[6*W+3], b=sim.grid[7*W+2], corner=sim.grid[7*W+3];
+ const valid=w&&a&&b&&corner&&w.type==='water'&&!w.road&&sim.roadLand(a)&&sim.roadLand(b)&&!a.road&&!b.road;
+ if(valid)corner.type='rock';
+ const route=valid?sim.roadPath({x:a.wx,z:a.wz},{x:b.wx,z:b.wz}):[];
+ const quote=valid?sim.roadQuote(route):{fresh:[],wood:0,bridges:0,why:'invalid fixture'};
+ const waterCount=quote.fresh.filter(t=>t.type==='water').length;
+ const expectedWood=quote.fresh.reduce((n,t)=>n+(t.type==='water'?6:2),0);
+ sim.resources.wood=200;
+ const a0=sim.resources.wood;
+ const paved=valid?sim.pave(route):false;
+ const bridgeTiles=route.filter(t=>t.type==='water');
+ check('T65.4 道路工具寻路可跨水成桥：陆地拐角被岩石堵住时 roadPath 改经池塘水面，quote 按 6/2 计价，铺设后水路全为桥',
+  valid&&route.length===3&&route[0]===a&&route[1]===w&&route[2]===b&&bridgeTiles.length===1&&quote.why===''&&quote.bridges===waterCount&&quote.wood===expectedWood&&
+  paved===true&&sim.resources.wood===a0-expectedWood&&w.road&&w.bridge&&w.roadMesh&&w.roadMesh.userData&&w.roadMesh.userData.bridge===true,
+  {valid,route:route.map(t=>[t.x,t.z]),water:waterCount,quoteWood:quote.wood,expectedWood,paved,woodAfter:sim.resources.wood});
 }
 
 {
