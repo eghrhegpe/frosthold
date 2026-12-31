@@ -49,12 +49,14 @@ function insulationText(b){
  if(!spec||spec.insulation>=1)return '';
  return `冬季柴耗约降 ${Math.round((1-spec.insulation)*100)}%`;
 }
-// 建筑身份契约：ID 必须是有限数值且全村唯一。读档预验证阶段会修复旧档重复/缺失 ID，
-// 新建与初始建筑统一从当前最大 ID 递增，避免 Date.now()+random 的唯一性只能靠概率。
+// 建筑身份契约：ID 必须是有限数值、全村唯一，且一经分配不得因拆除最高编号建筑而回收复用。
+// 单调序列 buildingIdSeq 随存档保存；读档时与现存建筑最大 ID 取大值恢复。
+let buildingIdSeq=0;
 function nextBuildingId(list=buildings){
- let max=0;
+ let max=Number.isFinite(buildingIdSeq)?buildingIdSeq:0;
  for(const b of list||[])if(Number.isFinite(b?.id)&&b.id>max)max=b.id;
- return max+1;
+ buildingIdSeq=max+1;
+ return buildingIdSeq;
 }
 function ensureUniqueBuildingIds(list){
  const used=new Set();
