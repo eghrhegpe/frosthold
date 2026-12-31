@@ -45,6 +45,48 @@
 - 世界实体边界见 `docs/world-entities-phase31-handover.md`（树 ID 与数组下标仍一致、鹿群默认关闭、松树仅配色差异等）。
 - 长跑当前只建 `gather/woodcutter/mill/2×house/granary`，未覆盖面包房/学校/贸易等完整生产链；后续可把面包房加入长跑夹具以覆盖面粉→面包长期链路。
 
+## 第二轮：合并生产建筑本地缓存（`9e82d48` 之后）
+
+并入最新 `origin/main`（含 `9e82d48` 本地主原料缓存、`4323732` 野生动物存档恢复/学校夹具修复）后，把面包房与本地缓存字段纳入 Phase 6 长期/等价底座，并修复长跑暴露的问题：
+
+1. **在途补料未占缓存容量导致 `inputs > capacity`（`src/12c-building-buffers.js`）**
+   - 问题：`buildingInputIncoming` / `buildingInputIncomingTotal` 统计地面批次时排除了 `l.worker?.carry` 为真的批次；工人抱起补料后，容量瞬间被误算为空，其他空闲村民又接新补料，送达后 `woodcutter.inputs.wood` 达 10/8（容量 6）。
+   - 修复：所有 `l.dest===b && l.kind===key` 的在途批次都计入占用量，直到送达/退回。
+   - 回归：`T62.4`（抱起 carry 后房间仍为 4）。
+
+2. **面粉总账漏计在途补料（`src/13-p2-food-types.js`）**
+   - 问题：`p2.flour.total()` 只算全村库存+建筑缓存，补料从全村扣出后、送达前会短暂少算。
+   - 修复：加入 `buildingInputIncomingTotal('flour')`；`T62.5` 校验 2+2+2=6。
+
+3. **同会话读档后批次 `store` 指向旧建筑对象（`src/60-persistence-loop.js`）**
+   - 问题：读档把 `old.store` 直接赋给恢复后的批次，旧对象不在新 `buildings` 数组中，长跑 10 年第 7 年出现 `lot.store stale` 及读档 `year6/7/8/9-refs` 差异。
+   - 修复：`store===null` 保持中央堆场；旧对象按 `type/x/z` 找回新建筑实例，找不到则删除引用。
+   - 回归：`T62.6`。
+
+4. **面包房木柴会吃掉冬季取暖储备（`src/19-bakery.js`、`src/47-production-targets.js`）**
+   - 问题：长跑 10 年在第 10 年冬末 `firewood=0`（`winterEmpty`）；面包房只判断 `firewood>=1`，没有复用 `productionTargets().firewood.target` 的住宅热负荷安全线。
+   - 修复：新增 `bakeryFuelReady(reserveTarget)`，开岗/工作/作业中停产都要求扣掉本批 1 木柴后仍不低于取暖储备；`T46.1`/`T46.2`/`T62.2b` 的木柴夹具改为安全线口径，新增 `T46.4`。
+   - 说明：长期夹具仍保持单劈柴场 + 面包房，不再需要额外加劈柴场掩盖问题。
+
+5. **长期/等价底座补全**
+   - `tests/longrun.mjs`：建造列表加入 `bakery`；容量检查改为 `food + totalFlour(全村+缓存+在途) <= foodCap()`；逐 tick 检查 `l.dest` 无悬空、`b.inputs` 非负有限且不超过 `buildingBuffers[type].capacity`；读档/引用检查含 `l.dest`。
+   - `tests/equivalence.mjs`：地面批次投影补 `dest/destKey`，建筑投影补 `inputs`。
+   - `tests/challenge_golden.json`：修复在途补料计数会改变精确时序，按显式 `--update-challenge-golden` 刷新 seed 11/3/19 的粮情/损耗/工时/木材字段；胜负与存活字段未变。
+
+### 第二轮验证结果
+
+- `node tests/core.mjs`：464/464 passed。
+- `node tests/core.mjs --longrun --years=1,5,10`：三档全 PASS，`diffs:0`、`loadDiffs:0`，含面包房与本地缓存不变量。
+- `node tests/budget.mjs`：3/3 hard gates passed（2 个既有体积 WARN）。
+- `python3 tests/check_align.py frosthold-threejs.html`：31 ok, 0 bad, pageerrors: []。
+- `python3 tests/inspect_browser.py`、`python3 tests/quick_panels.py`：通过。
+- 独立脚本：event_catalog / family_r4 / frost_r5 / housing_r3 / market_r4 / market_r5 / people_r5 / r8_jobs / school_r4 / trade_r5 全部通过（学校夹具已由远端提交修复）。
+
+### 第二轮遗留风险（未在本轮改契约）
+
+- `docs/production-line-design-analysis.md` 的 P0-1（无面包房时水磨仍磨面粉）、P0-4（劈柴场本地木材缓存绕过工具订单木材预留）仍未修，前者影响挑战/教学经济，后者是 `9e82d48` 新引入的订单预留风险，均需单独确认后改。
+- `tests/audit.py` 全量浏览器审计仍超过 260 秒且含 s20/s21/s33/s34 既有漂移/404 噪声，本轮用 core + longrun + budget + align + inspect + quick 做门禁。
+
 ## 复现
 
 ```bash

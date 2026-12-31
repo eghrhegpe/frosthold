@@ -276,7 +276,7 @@ function siteStockKey(type){return p2.jobs[type]?.stockKey||null}
 // 只读现有状态（housingHeatRate / groundLots），不建立第二套库存或计划器；
 // 已投产但尚未入库的木柴计入覆盖，避免同批反复生产。manual stopAt 始终优先。
 function fuelStockIncludingTransit(){
- let total=Number(resources.firewood)||0;
+ let total=(Number(resources.firewood)||0)+(typeof buildingInputTotal==='function'?buildingInputTotal('firewood'):0);
  for(const l of groundLots)if(l.kind==='firewood')total+=Number(l.amount)||0;
  return total;
 }
@@ -303,8 +303,8 @@ function jobLimit(b){
   if(!(b.millGrain>0)&&(millableGrain()<=0||flourCommitted()>=GRAIN_PROCESS.flourBuffer-1e-9))return 0;
  }
  if(b.type!=='mill'&&buildingHasInputBuffer(b)&&b.inputs){
-  const spec=buildingBufferSpec(b.type);
-  if(!buildingInputReady(b,spec.key,spec.batch))return 0;
+  for(const entry of buildingInputEntries(b.type))
+   if(!buildingInputReady(b,entry.key,entry.need))return 0;
  }
  if(b.type!=='mill'&&b.type!=='hall'&&buildingOutputFull(b))return 0;
  const hallTarget=b.type==='hall'?handmillTarget(b):0;

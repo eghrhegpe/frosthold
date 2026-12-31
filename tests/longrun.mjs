@@ -43,7 +43,10 @@ function makeLongRunChecker(sim) {
       const v = sim.resources[k];
       if (typeof v === 'number' && (!Number.isFinite(v) || v < -1e-9)) seen.outOfRange = `${k}=${v} @${now.toFixed(2)}`;
     }
-    if (sim.resources.food + (Number(sim.resources.flour) || 0) > sim.foodCap() + 1e-6) seen.capBust++;
+    // 面粉总账 = 全村库存 + 建筑本地缓存；在途补料批次另加（从库存扣出但尚未入缓存）。
+    const flourInLots = sim.groundLots.reduce((n, l) => n + ((l.kind === 'flour' || l.foodKind === 'flour') ? (Number(l.amount) || 0) : 0), 0);
+    const totalFlour = (sim.p2?.flour?.total ? sim.p2.flour.total() : (Number(sim.resources.flour) || 0)) + flourInLots;
+    if (sim.resources.food + totalFlour > sim.foodCap() + 1e-6) seen.capBust++;
     if (sim.villagers.length > sim.popCap()) seen.outOfRange = `pop ${sim.villagers.length}>${sim.popCap()}`;
     if (sim.resources.foodTypes) {
       const t = sim.resources.foodTypes, sum = Object.values(t).reduce((s, v) => s + (Number(v) || 0), 0);
@@ -66,6 +69,7 @@ function makeLongRunChecker(sim) {
       if (l.worker && (!vSet.has(l.worker) || (l.worker.lot && l.worker.lot !== l))) seen.refs = `lot worker mismatch @${now.toFixed(2)}`;
       if (l.store && typeof l.store === 'object' && !bSet.has(l.store)) seen.refs = `lot store stale @${now.toFixed(2)}`;
       if (l.mill && !bSet.has(l.mill)) seen.refs = `lot mill stale @${now.toFixed(2)}`;
+      if (l.dest && typeof l.dest === 'object' && !bSet.has(l.dest)) seen.refs = `lot dest stale @${now.toFixed(2)}`;
     }
     for (const b of sim.buildings) {
       if (!(b.progress >= 0 && b.progress <= 1)) seen.outOfRange = `progress ${b.progress}`;
@@ -77,6 +81,14 @@ function makeLongRunChecker(sim) {
       }
       for (const w of b.workers || []) if (!vSet.has(w)) seen.refs = `building ${b.type} stale worker @${now.toFixed(2)}`;
       for (const w of b.deliveryWorkers || []) if (!vSet.has(w)) seen.refs = `building ${b.type} stale deliveryWorker @${now.toFixed(2)}`;
+      // 建筑本地原料缓存：非负有限，且不超过该类建筑缓存容量规格；木材/矿石/皮革只能从全村库存搬入本地。
+      if (b.inputs && typeof b.inputs === 'object') {
+        const spec = sim.p2?.buildingBuffers?.[b.type];
+        for (const [k, v] of Object.entries(b.inputs)) {
+          if (!Number.isFinite(Number(v)) || Number(v) < -1e-9) seen.ledger = `inputs ${b.type}.${k}=${v} @${now.toFixed(2)}`;
+          if (spec && spec.key === k && Number(v) > spec.capacity + 1e-6) seen.ledger = `inputs ${b.type}.${k}=${v}>${spec.capacity} @${now.toFixed(2)}`;
+        }
+      }
       // 完工、启用且当前确实有岗位需求的生产建筑长期无工人，同时村里有可派工的空闲村民。
       // jobLimit 已吸收目标停产/原料不足/工位已满等合法停产（例如面粉缓冲满时水磨释放磨工）。
       const wantsStaff = typeof sim.jobLimit === 'function' ? sim.jobLimit(b) > 0 : (b.staffLimit || 0) > 0;
@@ -128,6 +140,7 @@ function makeLongRunChecker(sim) {
       if (l.worker && !vSet.has(l.worker)) return `lot.worker stale`;
       if (l.store && typeof l.store === 'object' && !bSet.has(l.store)) return `lot.store stale`;
       if (l.mill && !bSet.has(l.mill)) return `lot.mill stale`;
+      if (l.dest && typeof l.dest === 'object' && !bSet.has(l.dest)) return `lot.dest stale`;
     }
     return '';
   }
@@ -148,7 +161,7 @@ function runScale(boot, years, seed) {
   loadCanonicalFixture(free, fixture, seed ^ 0x9e3779b9);
   loadCanonicalFixture(chal, fixture, seed ^ 0x9e3779b9);
   const built = [];
-  for (const type of ['gather', 'woodcutter', 'mill', 'house', 'house', 'granary']) {
+  for (const type of ['gather', 'woodcutter', 'mill', 'bakery', 'house', 'house', 'granary']) {
     const r = placePair(free, chal, type, type === 'mill' ? 0 : 0);
     built.push(r);
   }

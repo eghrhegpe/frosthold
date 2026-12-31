@@ -149,6 +149,7 @@ export function projectSimulation(sim) {
     source: l.source ?? null, fx: round(l.fx), fz: round(l.fz),
     x: round(l.x), z: round(l.z), since: round(l.since), leather: round(l.leather || 0),
     worker: vRef(l.worker), store: storeRef(l.store), mill: bRef(l.mill),
+    dest: bRef(l.dest), destKey: l.destKey ?? null,
     millSite: Array.isArray(l.millSite) ? l.millSite.slice() : null,
     reserved: l.reserved === undefined ? '<undefined>' : round(l.reserved),
   } : null;
@@ -180,6 +181,7 @@ export function projectSimulation(sim) {
     materialsInTransit: round(b.materialsInTransit ?? 0),
     rawGrain: round(b.rawGrain ?? 0), millGrain: round(b.millGrain ?? 0), foodStock: round(b.foodStock ?? 0),
     flourStock: round(b.flourStock ?? 0), plantSpecies: b.plantSpecies ?? null, crop: b.crop ?? null,
+    inputs: Object.fromEntries(Object.entries(b.inputs && typeof b.inputs === 'object' ? b.inputs : {}).sort(([a], [c]) => a.localeCompare(c)).map(([k, v]) => [k, round(v)])),
     sown: (b.sown || []).map(c => c ? JSON.parse(JSON.stringify(c)) : null),
     sownYears: Array.isArray(b.sownYears) ? b.sownYears.slice() : null,
     regionCount: Array.isArray(b.region) ? b.region.length : null,
