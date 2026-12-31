@@ -1,5 +1,5 @@
 // 给 CLI / AI 用的步进式游玩工具：无头加载真实游戏模块，所有观察/动作/解释都走核心 GameAPI。
-// 状态文件保存「种子 + 动作账本 + 原生存档快照」；每条命令按动作账本确定性重放，再执行新动作。
+// 状态文件只保存「种子 + 动作账本 + 历史」；每条命令按动作账本确定性重放，再执行新动作。
 // 用法见 help 或 docs/game-api-and-autonomous.md。
 import fs from 'node:fs';
 import { bootGame } from './game-api.mjs';
@@ -42,7 +42,7 @@ function usage(exitCode = 1) {
   fallow <id> <on|off>             暂停/恢复播种
   forest <id> <cut|plant> <on|off> 开关护林小屋采伐/种植
   work <posts|haul|crops|move> <on|off> 切换作业开关
-  step <秒> / advance <秒>         以 0.05s 步长推进模拟时间
+  step <秒> / advance <秒>         推进模拟时间（0.05s 的整数倍，单次最多 3600 秒）
 
 状态管理:
   spots <type> [n]                 列出合法选址
@@ -54,11 +54,11 @@ function usage(exitCode = 1) {
 
 function readState() {
   if (!file || !fs.existsSync(file)) throw new Error('状态文件不存在；先执行 init（需要 --file <state.json>）');
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  const state = JSON.parse(fs.readFileSync(file, 'utf8'));
+  delete state.snapshot; // 旧状态文件可能残留未使用字段；动作账本才是唯一恢复来源
+  return state;
 }
-function writeState(api, state) {
-  const snap = api.snapshot();
-  if (snap.raw) state.snapshot = JSON.parse(snap.raw);
+function writeState(state) {
   const tmp = file + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(state, null, 2));
   fs.renameSync(tmp, file);
@@ -71,7 +71,7 @@ function commitAction(api, state, action, label) {
   state.history = state.history || [];
   state.history.push({ at: Number((api.observe().time || 0).toFixed(2)), cmd: label });
   if (state.history.length > 300) state.history = state.history.slice(-300);
-  writeState(api, state);
+  writeState(state);
   return { ...r, observation: compactStatus(api) };
 }
 function compactStatus(api) {
@@ -121,7 +121,7 @@ if (cmd === 'init') {
   const seed = Number.isFinite(seedOverride) ? seedOverride : 11;
   const { sim, api, worldSeed } = bootGame(seed);
   const state = { format: 'tianyuan-play-cli-v2', seed, worldSeed, actions: [], history: [] };
-  writeState(api, state);
+  writeState(state);
   console.log(JSON.stringify({ ok: true, file, seed, worldSeed, status: compactStatus(api), observation: api.observe() }, null, 2));
   process.exit(0);
 }
@@ -133,7 +133,7 @@ replay(api, state);
 if (cmd === 'fork') {
   const dst = cmdArgs[0];
   if (!dst) throw new Error('fork 需要目标文件路径');
-  fs.copyFileSync(file, dst);
+  fs.writeFileSync(dst, JSON.stringify(state, null, 2));
   console.log(JSON.stringify({ ok: true, from: file, to: dst, actions: (state.actions || []).length }));
 } else if (cmd === 'status') {
   console.log(JSON.stringify({ ok: true, status: compactStatus(api) }, null, 2));

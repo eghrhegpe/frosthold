@@ -1,8 +1,10 @@
 // 统一游戏命令接口（Game API）：浏览器、CLI 与自动化都只通过这里观察世界、查询合法行动、
 // 执行真实玩家动作与解释阻塞原因；不新增规则、不复制数值、不提供绕过成本的捷径。
 // 动作实现全部调用现有 UI/模拟入口（placeBuilding、demolishSelected、adjustStaff、changeRoleCap 等）。
-const GAME_API_VERSION=1;
+const GAME_API_VERSION=2;
 const GAME_API_DT=0.05;
+const GAME_API_MAX_ADVANCE=3600;
+const GAME_API_WORK_KEYS=['posts','haul','crops','move'];
 
 function gameApiRound(v,digits=2){
  const p=Math.pow(10,digits);
@@ -39,18 +41,18 @@ function gameApiSites(type,limit=5){
  all.sort((a,b)=>a.score-b.score||a.s[0]-b.s[0]||a.s[1]-b.s[1]);
  return all.slice(0,limit).map(o=>o.s);
 }
-function gameApiSiteCount(type,limit=9999){
- const out=[],seen=new Set();
+// 精确统计整张地图上至少有一个合法旋转的坐标数（grid 有限，完整扫描，不再用 200 截断）。
+function gameApiSiteCount(type){
+ let count=0;const seen=new Set();
  for(const t of grid){
   if(!t||t.type==='water'||t.build)continue;
   const x=Math.round(t.wx),z=Math.round(t.wz),k=x+','+z;
   if(seen.has(k))continue;seen.add(k);
   for(const rot of [0,1,2,3]){
-   if(canPlace(type,x,z,rot)){out.push([x,z,rot]);break}
+   if(canPlace(type,x,z,rot)){count++;break}
   }
-  if(out.length>=limit)return out.length;
  }
- return out.length;
+ return count;
 }
 function gameApiAnnualFoodDemand(pop=villagers.length){
  return Math.max(0,pop)*FARM_SEASON_SECONDS*(3*GRAIN_PROCESS.rationRateOther+GRAIN_PROCESS.rationRateWinter);
@@ -200,29 +202,52 @@ function gameApiDemolishReason(b){
  if((b.type==='granary'||b.type==='barn')&&b.progress===1&&storedFood(b)+storedFlour(b)>1e-6)return b.type==='barn'?'仓库仍有库存':'粮仓仍有库存';
  return '';
 }
+function gameApiNumber(v){return typeof v==='number'&&Number.isFinite(v);}
+function gameApiFail(error,code='badArguments'){return {ok:false,error,code};}
+function gameApiBuildState(type){
+ const def=buildingDefs[type]||{},cost=def.cost||{};
+ const locked=typeof buildSeqBlockReason==='function'?buildSeqBlockReason(type):'';
+ const shortage=buildingShortage(cost);
+ const siteCount=gameApiSiteCount(type);
+ const disabled=type==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled());
+ const reasons=[];
+ if(locked)reasons.push('locked');
+ if(shortage)reasons.push('shortage');
+ if(siteCount<=0)reasons.push('no_legal_site');
+ if(disabled)reasons.push('disabled');
+ return {unlocked:!locked,funded:!shortage,hasLegalSite:siteCount>0,disabled,siteCount,siteCountExact:true,
+  allowed:reasons.length===0,reasons,blockReason:locked||'',shortage:shortage||''};
+}
+function gameApiActiveGuardReason(b,want){
+ if(!b)return '建筑不存在';
+ if(b.type==='house'&&b.progress>=1&&b.active!==false&&want===false&&popCap()-HOUSE_BEDS<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
+ return '';
+}
 function gameApiBuildingActionDescriptors(b){
  const out=[];
  const paused=b.active===false;
- const pausedReason=b.type==='house'&&b.progress>=1&&!paused&&popCap()-HOUSE_BEDS<villagers.length?'剩余床位不足以关闭':'';
- out.push({type:'setActive',buildingId:b.id,building:b.type,active:!paused,allowed:!pausedReason,reason:pausedReason});
- out.push({type:'setPriority',buildingId:b.id,building:b.type,current:b.priority||1,min:1,max:3});
+ const wantActive=!paused;
+ const activeReason=gameApiActiveGuardReason(b,wantActive);
+ out.push({type:'setActive',buildingId:b.id,building:b.type,active:wantActive,allowed:!activeReason,reasons:activeReason?['resident_guard']:[],reason:activeReason});
+ out.push({type:'setPriority',buildingId:b.id,building:b.type,current:b.priority||1,min:1,max:3,allowed:true,reasons:[]});
  const dr=gameApiDemolishReason(b);
- out.push({type:'demolish',buildingId:b.id,building:b.type,allowed:!dr,reason:dr});
+ out.push({type:'demolish',buildingId:b.id,building:b.type,allowed:!dr,reasons:dr?['demolish_guard']:[],reason:dr});
  if(b.progress>=1&&p2.isProductive(b.type)){
   const head=b.region?.[0]??b,max=maxJobs(head)||0,limit=head.staffLimit??max;
-  out.push({type:'setStaff',buildingId:b.id,building:b.type,current:limit,min:0,max});
-  if(isField(b))out.push({type:'setFieldAuto',buildingId:b.id,building:b.type,allowed:!!head.manual});
+  out.push({type:'setStaff',buildingId:b.id,building:b.type,current:limit,min:0,max,allowed:true,reasons:[]});
  }
- if(siteStockKey&&siteStockKey(b.type)!=null)out.push({type:'setStopAt',buildingId:b.id,building:b.type,current:b.stopAt??null,key:siteStockKey(b.type)});
  if(b.progress>=1&&isField(b)){
-  out.push({type:'setFieldCrop',buildingId:b.id,building:b.type,current:fieldCropId(b),options:Object.keys(cropDefinitions||{})});
-  const group=fieldGroup(b);
-  out.push({type:'setFallow',buildingId:b.id,building:b.type,fallow:!group.every(p=>p.fallow)});
+  const head=b.region?.[0]??b,group=fieldGroup(b),allFallow=group.every(p=>p.fallow);
+  out.push({type:'setFieldAuto',buildingId:b.id,building:b.type,current:!!head.manual,allowed:true,reasons:[]});
+  out.push({type:'setFieldCrop',buildingId:b.id,building:b.type,current:fieldCropId(b),options:Object.keys(cropDefinitions||{}),allowed:true,reasons:[]});
+  out.push({type:'setFallow',buildingId:b.id,building:b.type,fallow:!allFallow,current:allFallow,allowed:true,reasons:[]});
  }
+ if(siteStockKey&&siteStockKey(b.type)!=null)out.push({type:'setStopAt',buildingId:b.id,building:b.type,current:b.stopAt??null,key:siteStockKey(b.type),allowed:true,reasons:[]});
  if(b.progress>=1&&b.type==='lumber'){
   const fo=forestOptions(b);
-  out.push({type:'setForestOption',buildingId:b.id,key:'cut',enabled:!fo.cut});
-  out.push({type:'setForestOption',buildingId:b.id,key:'plant',enabled:!fo.plant});
+  out.push({type:'setForestOption',buildingId:b.id,building:b.type,key:'cut',current:!!fo.cut,enabled:!fo.cut,allowed:true,reasons:[]});
+  out.push({type:'setForestOption',buildingId:b.id,building:b.type,key:'plant',current:!!fo.plant,enabled:!fo.plant,allowed:true,reasons:[]});
+  out.push({type:'setForestSpecies',buildingId:b.id,building:b.type,current:b.plantSpecies||'oak',options:Object.keys(treeSpecies||{}),allowed:true,reasons:[]});
  }
  return out;
 }
@@ -236,27 +261,31 @@ function gameApiRoleDefaultCap(role){
 }
 function gameApiLegalActions(options={}){
  const includeSites=options.sites!==false;
- const siteLimit=Number.isFinite(options.siteLimit)?Math.max(0,Math.min(12,options.siteLimit)):includeSites?3:0;
+ const rawLimit=Number(options.siteLimit);
+ const siteLimit=Number.isFinite(rawLimit)?Math.max(0,Math.min(12,Math.round(rawLimit))):includeSites?3:0;
  const actions=[];
  for(const type of gameApiCatalog()){
-  const cost=buildingDefs[type]?.cost||{};
-  const locked=typeof buildSeqBlockReason==='function'?buildSeqBlockReason(type):'';
-  const shortage=locked?'':buildingShortage(cost);
-  const row={type:'build',building:type,label:buildingDefs[type].label,cost:{...cost},unlocked:!locked,blockReason:locked||'',shortage:shortage||'',allowed:!locked&&!shortage,
-   effects:{jobs:buildingDefs[type].jobs||0,beds:type==='house'?HOUSE_BEDS:type==='stoneHouse'?HOUSE_BEDS:0,annualFoodDemandDelta:type==='house'||type==='stoneHouse'?gameApiRound(HOUSE_BEDS*gameApiAnnualFoodDemand(1),2):0}};
-  if(!locked&&includeSites&&siteLimit>0){
-   row.siteCount=gameApiSiteCount(type,200);
+  const def=buildingDefs[type],cost=def?.cost||{};
+  const st=gameApiBuildState(type);
+  const row={type:'build',building:type,label:def.label,cost:{...cost},
+   unlocked:st.unlocked,funded:st.funded,disabled:st.disabled,hasLegalSite:st.hasLegalSite,
+   siteCount:st.siteCount,siteCountExact:true,siteCountCapped:false,
+   blockReason:st.blockReason,shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
+   effects:{jobs:def.jobs||0,beds:type==='house'?HOUSE_BEDS:type==='stoneHouse'?HOUSE_BEDS:0,annualFoodDemandDelta:type==='house'||type==='stoneHouse'?gameApiRound(HOUSE_BEDS*gameApiAnnualFoodDemand(1),2):0}};
+  if(includeSites&&siteLimit>0&&st.unlocked&&!st.disabled){
    row.sites=gameApiSites(type,siteLimit);
+   row.sitesTruncated=st.siteCount>row.sites.length;
   }
   actions.push(row);
  }
  for(const b of buildings)if(b&&!b.removed)actions.push(...gameApiBuildingActionDescriptors(b));
  for(const role of gameApiRoleKeys()){
-  actions.push({type:'setRoleCap',role,current:roleCaps[role]??null,defaultCap:gameApiRoleDefaultCap(role)});
+  actions.push({type:'setRoleCap',role,current:roleCaps[role]??null,defaultCap:gameApiRoleDefaultCap(role),min:0,allowed:true,reasons:[]});
  }
- for(const key of ['posts','haul','crops','move']){
-  if(workOptions&&key in workOptions)actions.push({type:'setWorkOption',key,current:!!workOptions[key]});
+ for(const key of GAME_API_WORK_KEYS){
+  if(workOptions&&key in workOptions)actions.push({type:'setWorkOption',key,current:!!workOptions[key],allowed:true,reasons:[]});
  }
+ actions.push({type:'advance',allowed:true,reasons:[],minSeconds:GAME_API_DT,maxSeconds:GAME_API_MAX_ADVANCE,stepSeconds:GAME_API_DT});
  return {version:GAME_API_VERSION,time:gameApiRound(gameTime,2),actions};
 }
 function gameApiSetWorkOption(key,enabled){
@@ -268,146 +297,171 @@ function gameApiSetWorkOption(key,enabled){
  if(typeof syncStockpile==='function')syncStockpile();
  return {ok:true,result:{key,enabled:workOptions[key]}};
 }
+function gameApiRequireBuildingId(value){
+ if(!Number.isInteger(value)||value<=0)return gameApiFail('buildingId 必须是正整数','badArguments');
+ const b=gameApiBuilding(value);
+ if(!b)return gameApiFail(`建筑不存在：${value}`,'notFound');
+ return {ok:true,b};
+}
 function gameApiExecute(action){
- if(!action||typeof action!=='object'||!action.type)return {ok:false,error:'动作必须是带 type 的对象'};
+ if(!action||typeof action!=='object'||Array.isArray(action))return gameApiFail('动作必须是带 type 的对象','badArguments');
  const type=action.type;
+ if(typeof type!=='string'||!type)return gameApiFail('动作缺少 type','badArguments');
  if(type==='build'){
-  const buildType=action.building||action.buildingType;
-  if(!buildingDefs[buildType])return {ok:false,error:`未知建筑类型：${buildType}`};
-  if(typeof buildSeqBlockReason==='function'){
-   const locked=buildSeqBlockReason(buildType);
-   if(locked)return {ok:false,error:locked,code:'locked'};
+  const buildType=action.building??action.buildingType;
+  if(typeof buildType!=='string'||!buildType)return gameApiFail('build 需要 building','badArguments');
+  if(!buildingDefs[buildType])return gameApiFail(`未知建筑类型：${buildType}`,'unknownBuilding');
+  if(!Number.isInteger(action.x)||!Number.isInteger(action.z))return gameApiFail('build 需要整数坐标 x z','badArguments');
+  const rot=action.rot===undefined?0:action.rot;
+  if(!Number.isInteger(rot)||rot<0||rot>3)return gameApiFail('rot 必须是 0–3 的整数','badArguments');
+  const variant=action.variant;
+  if(variant!==undefined){
+   if(typeof variant!=='string'||!variant)return gameApiFail('variant 必须是非空字符串','badArguments');
+   try{resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
   }
-  const x=Number(action.x),z=Number(action.z),rot=Number.isInteger(action.rot)?((action.rot%4)+4)%4:0;
-  if(!Number.isFinite(x)||!Number.isFinite(z))return {ok:false,error:'build 需要整数坐标 x z',code:'badArguments'};
-  if(!canPlace(buildType,x,z,rot))return {ok:false,error:placeBlockReason(buildType,x,z,rot)||'无法在此建造',code:'blocked'};
-  const cost=buildingDefs[buildType]?.cost||{};
-  const shortage=buildingShortage(cost);
-  if(shortage)return {ok:false,error:shortage,code:'shortage'};
-  if(buildType==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled()))return {ok:false,error:'学校是实验功能，当前默认关闭',code:'disabled'};
-  const variant=action.variant||(buildType==='stoneHouse'?'stone':undefined);
-  const ok=placeBuilding(buildType,x,z,rot,false,false,variant);
-  if(!ok)return {ok:false,error:'游戏拒绝下单（材料或条件不足）',code:'rejected'};
-  const b=buildings.filter(q=>q&&!q.removed&&q.x===x&&q.z===z&&q.type===(buildType==='stoneHouse'?'house':buildType)).at(-1);
-  return {ok:true,result:{buildingId:b?.id??null,building:buildType,x,z,rot}};
+  const st=gameApiBuildState(buildType);
+  if(st.reasons.includes('locked'))return gameApiFail(st.blockReason,'locked');
+  if(st.reasons.includes('shortage'))return gameApiFail(st.shortage||'资源不足','shortage');
+  if(st.reasons.includes('no_legal_site'))return gameApiFail('地图上没有合法选址','no_legal_site');
+  if(st.disabled)return gameApiFail('学校是实验功能，当前默认关闭','disabled');
+  if(!canPlace(buildType,action.x,action.z,rot))return gameApiFail(placeBlockReason(buildType,action.x,action.z,rot)||'无法在此建造','blocked');
+  const ok=placeBuilding(buildType,action.x,action.z,rot,false,false,variant||(buildType==='stoneHouse'?'stone':undefined));
+  if(!ok)return gameApiFail('游戏拒绝下单（材料或条件不足）','rejected');
+  const b=buildings.filter(q=>q&&!q.removed&&q.x===action.x&&q.z===action.z&&q.type===(buildType==='stoneHouse'?'house':buildType)).at(-1);
+  return {ok:true,result:{buildingId:b?.id??null,building:buildType,x:action.x,z:action.z,rot}};
  }
  if(type==='advance'){
-  const seconds=Number(action.seconds);
-  if(!Number.isFinite(seconds)||seconds<=0)return {ok:false,error:'advance 需要正数秒数',code:'badArguments'};
-  const ticks=Math.round(seconds/GAME_API_DT);
-  for(let i=0;i<ticks;i++)stepWorld(GAME_API_DT);
-  return {ok:true,result:{advanced:gameApiRound(ticks*GAME_API_DT,2),time:gameApiRound(gameTime,2)}};
+  const seconds=action.seconds;
+  if(!gameApiNumber(seconds))return gameApiFail('advance 需要数字 seconds','badArguments');
+  if(seconds<=0)return gameApiFail('advance 需要正数秒数','badArguments');
+  if(seconds>GAME_API_MAX_ADVANCE)return gameApiFail(`单次 advance 最多 ${GAME_API_MAX_ADVANCE} 秒`,'outOfRange');
+  const rawTicks=seconds/GAME_API_DT,tickCount=Math.round(rawTicks);
+  if(Math.abs(rawTicks-tickCount)>1e-6)return gameApiFail(`advance 的 seconds 必须是 ${GAME_API_DT} 的整数倍`,'badArguments');
+  for(let i=0;i<tickCount;i++)stepWorld(GAME_API_DT);
+  return {ok:true,result:{advanced:gameApiRound(tickCount*GAME_API_DT,2),time:gameApiRound(gameTime,2)}};
  }
  if(type==='demolish'){
-  const b=gameApiBuilding(action.buildingId);
-  const why=gameApiDemolishReason(b);
-  if(why)return {ok:false,error:why,code:'blocked'};
-  const old=selected;selected=b;
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  const why=gameApiDemolishReason(v.b);
+  if(why)return gameApiFail(why,'blocked');
+  const old=selected;selected=v.b;
   try{demolishSelected()}finally{selected=old}
-  const ok=!buildings.includes(b);
-  return ok?{ok:true,result:{removed:b.id}}:{ok:false,error:'拆除失败',code:'rejected'};
+  const ok=!buildings.includes(v.b);
+  return ok?{ok:true,result:{removed:v.b.id}}:gameApiFail('拆除失败','rejected');
  }
  if(type==='setActive'){
-  const b=gameApiBuilding(action.buildingId);
-  if(!b)return {ok:false,error:'建筑不存在',code:'notFound'};
-  const want=action.active!==undefined?!!action.active:!(b.active!==false);
-  if(b.type==='house'&&b.progress>=1&&b.active!==false&&want===false&&popCap()-HOUSE_BEDS<villagers.length)return {ok:false,error:'这栋民居里还住着居民（先建好另一栋民居腾出容量）',code:'blocked'};
-  const displaced=b.type==='house'&&b.active!==false&&b.progress>=1&&want===false?villagers.filter(v=>v.homeHouseKey===houseKey(b)):[];
-  for(const v of displaced)releaseHome(v);
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  if(typeof action.active!=='boolean')return gameApiFail('setActive 需要布尔值 active','badArguments');
+  const want=action.active,why=gameApiActiveGuardReason(v.b,want);
+  if(why)return gameApiFail(why,'blocked');
+  const b=v.b,displaced=b.type==='house'&&b.active!==false&&b.progress>=1&&want===false?villagers.filter(q=>q.homeHouseKey===houseKey(b)):[];
+  for(const q of displaced)releaseHome(q);
   b.active=want;
   if(displaced.length)reassignDisplacedHomes(displaced);
   sharePlan(b);refreshHUD();
   return {ok:true,result:{buildingId:b.id,active:b.active}};
  }
  if(type==='setPriority'){
-  const b=gameApiBuilding(action.buildingId);
-  if(!b)return {ok:false,error:'建筑不存在',code:'notFound'};
-  const p=Number(action.priority);
-  if(!Number.isInteger(p)||p<1||p>3)return {ok:false,error:'priority 须为 1–3 的整数',code:'badArguments'};
-  b.priority=p;sharePlan(b);refreshHUD();
-  return {ok:true,result:{buildingId:b.id,priority:b.priority}};
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  const p=action.priority;
+  if(!Number.isInteger(p)||p<1||p>3)return gameApiFail('priority 须为 1–3 的整数','badArguments');
+  v.b.priority=p;sharePlan(v.b);refreshHUD();
+  return {ok:true,result:{buildingId:v.b.id,priority:v.b.priority}};
  }
  if(type==='setStaff'){
-  const raw=gameApiBuilding(action.buildingId);
-  if(!raw)return {ok:false,error:'建筑不存在',code:'notFound'};
-  const b=raw.region?.[0]??raw;
-  if(b.progress<1||!p2.isProductive(b.type))return {ok:false,error:'只有已完工的生产建筑可调岗位',code:'blocked'};
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  const raw=v.b,b=raw.region?.[0]??raw;
+  if(b.progress<1||!p2.isProductive(b.type))return gameApiFail('只有已完工的生产建筑可调岗位','blocked');
   const max=maxJobs(b)||0,current=b.staffLimit??max;
-  const target=action.limit!==undefined?Number(action.limit):action.delta!==undefined?current+Number(action.delta):current;
-  if(!Number.isFinite(target))return {ok:false,error:'limit/delta 必须是数字',code:'badArguments'};
-  const want=Math.max(0,Math.min(max,Math.round(target)));
-  adjustStaff(b,want-current);
-  refreshHUD();
+  const hasLimit=action.limit!==undefined,hasDelta=action.delta!==undefined;
+  if(hasLimit===hasDelta)return gameApiFail('setStaff 需要且只能提供 limit 或 delta 之一','badArguments');
+  const value=hasLimit?action.limit:action.delta;
+  if(!gameApiNumber(value)||!Number.isInteger(value))return gameApiFail(hasLimit?'limit 必须是整数':'delta 必须是整数','badArguments');
+  const target=hasLimit?value:current+value;
+  if(target<0||target>max)return gameApiFail(`岗位上限须在 0–${max} 之间`,'outOfRange');
+  adjustStaff(b,target-current);refreshHUD();
   return {ok:true,result:{buildingId:raw.id,headId:b.id,staffLimit:b.staffLimit,previous:current,max}};
  }
  if(type==='setRoleCap'){
-  const role=String(action.role||'');
-  if(!role)return {ok:false,error:'setRoleCap 需要 role',code:'badArguments'};
-  if(action.limit==='reset'||action.limit===null||action.limit===undefined&&action.reset===true){
+  const role=action.role;
+  if(typeof role!=='string'||!role)return gameApiFail('setRoleCap 需要 role','badArguments');
+  if(!gameApiRoleKeys().includes(role))return gameApiFail(`未知职业：${role}`,'unknownRole');
+  const current=roleCaps[role]??gameApiRoleDefaultCap(role);
+  if(action.limit==='reset'){
    changeRoleCap(role,'reset');
   }else{
-   const limit=Number(action.limit);
-   if(!Number.isFinite(limit)||limit<0)return {ok:false,error:'limit 须为非负数或 reset',code:'badArguments'};
-   const current=roleCaps[role]??gameApiRoleDefaultCap(role);
-   changeRoleCap(role,Math.round(limit)-current);
+   const limit=action.limit;
+   if(!Number.isInteger(limit)||limit<0)return gameApiFail('limit 须为非负整数或 reset','badArguments');
+   changeRoleCap(role,limit-current);
   }
   refreshHUD();
   return {ok:true,result:{role,cap:roleCaps[role]??null}};
  }
  if(type==='setStopAt'){
-  const b=gameApiBuilding(action.buildingId);
-  if(!b)return {ok:false,error:'建筑不存在',code:'notFound'};
-  if(siteStockKey(b.type)==null)return {ok:false,error:'该建筑没有库存停产线',code:'blocked'};
-  if(action.value===undefined||action.value===null||action.value==='auto'||action.value==='∞')b.stopAt=undefined;
-  else{
-   const v=Number(action.value);
-   if(!Number.isFinite(v)||v<0)return {ok:false,error:'stopAt 须为非负数或 auto',code:'badArguments'};
-   b.stopAt=v;
-  }
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  const b=v.b;
+  if(siteStockKey(b.type)==null)return gameApiFail('该建筑没有库存停产线','blocked');
+  const raw=action.value;
+  if(raw===null||raw==='auto')b.stopAt=undefined;
+  else if(gameApiNumber(raw)&&raw>=0)b.stopAt=raw;
+  else return gameApiFail('value 须为非负数、null 或 auto','badArguments');
   refreshHUD();
   return {ok:true,result:{buildingId:b.id,stopAt:b.stopAt??null}};
  }
  if(type==='setFieldCrop'){
-  const b=gameApiBuilding(action.buildingId);
-  if(!b||!isField(b))return {ok:false,error:'不是农田/耕地',code:'notFound'};
-  if(!cropDefinitions[action.crop])return {ok:false,error:`未知作物：${action.crop}`,code:'badArguments'};
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  const b=v.b;
+  if(!isField(b))return gameApiFail('不是农田/耕地','notFound');
+  if(b.progress<1)return gameApiFail('农田尚未完工','blocked');
+  if(typeof action.crop!=='string'||!cropDefinitions[action.crop])return gameApiFail(`未知作物：${action.crop}`,'unknownCrop');
   setFieldCrop(b,action.crop);
   return {ok:true,result:{buildingId:b.id,crop:action.crop}};
  }
  if(type==='setFallow'){
-  const b=gameApiBuilding(action.buildingId);
-  if(!b||!isField(b))return {ok:false,error:'不是农田/耕地',code:'notFound'};
-  const plots=fieldGroup(b);
-  const want=action.fallow!==undefined?!!action.fallow:!plots.every(p=>p.fallow);
-  for(const p of plots)p.fallow=want;
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  const b=v.b;
+  if(!isField(b))return gameApiFail('不是农田/耕地','notFound');
+  if(b.progress<1)return gameApiFail('农田尚未完工','blocked');
+  if(typeof action.fallow!=='boolean')return gameApiFail('setFallow 需要布尔值 fallow','badArguments');
+  for(const p of fieldGroup(b))p.fallow=action.fallow;
   refreshHUD();
-  return {ok:true,result:{buildingId:b.id,fallow:want,cells:plots.length}};
+  return {ok:true,result:{buildingId:b.id,fallow:action.fallow,cells:fieldGroup(b).length}};
  }
  if(type==='setFieldAuto'){
-  const b=gameApiBuilding(action.buildingId);
-  if(!b||!isField(b))return {ok:false,error:'不是农田/耕地',code:'notFound'};
-  setFieldAuto(b);refreshHUD();
-  return {ok:true,result:{buildingId:b.id,manual:!!(b.manual)}};
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  if(!isField(v.b))return gameApiFail('不是农田/耕地','notFound');
+  if(v.b.progress<1)return gameApiFail('农田尚未完工','blocked');
+  setFieldAuto(v.b);refreshHUD();
+  return {ok:true,result:{buildingId:v.b.id,manual:!!v.b.manual}};
  }
  if(type==='setForestOption'){
-  const b=gameApiBuilding(action.buildingId);
-  if(!b||b.type!=='lumber')return {ok:false,error:'不是护林小屋',code:'notFound'};
-  if(action.key!=='cut'&&action.key!=='plant')return {ok:false,error:'key 须为 cut 或 plant',code:'badArguments'};
-  setForestOption(b,action.key,!!action.enabled);
-  return {ok:true,result:{buildingId:b.id,key:action.key,enabled:!!action.enabled}};
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  const b=v.b;
+  if(b.type!=='lumber')return gameApiFail('不是护林小屋','notFound');
+  if(b.progress<1)return gameApiFail('护林小屋尚未完工','blocked');
+  if(action.key!=='cut'&&action.key!=='plant')return gameApiFail('key 须为 cut 或 plant','badArguments');
+  if(typeof action.enabled!=='boolean')return gameApiFail('setForestOption 需要布尔值 enabled','badArguments');
+  setForestOption(b,action.key,action.enabled);
+  return {ok:true,result:{buildingId:b.id,key:action.key,enabled:!!forestOptions(b)[action.key]}};
  }
  if(type==='setForestSpecies'){
-  const b=gameApiBuilding(action.buildingId);
-  if(!b||b.type!=='lumber')return {ok:false,error:'不是护林小屋',code:'notFound'};
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  const b=v.b;
+  if(b.type!=='lumber')return gameApiFail('不是护林小屋','notFound');
+  if(b.progress<1)return gameApiFail('护林小屋尚未完工','blocked');
+  if(typeof action.species!=='string'||!treeSpecies[action.species])return gameApiFail(`未知树种：${action.species}`,'unknownSpecies');
   setForestPlantSpecies(b,action.species);
   return {ok:true,result:{buildingId:b.id,species:b.plantSpecies||'oak'}};
  }
  if(type==='setWorkOption'){
-  const r=gameApiSetWorkOption(String(action.key||''),action.enabled);
+  const key=action.key;
+  if(typeof key!=='string'||!GAME_API_WORK_KEYS.includes(key)||!workOptions||!(key in workOptions))return gameApiFail('不支持的工作开关','badArguments');
+  if(typeof action.enabled!=='boolean')return gameApiFail('setWorkOption 需要布尔值 enabled','badArguments');
+  const r=gameApiSetWorkOption(key,action.enabled);
   if(r.ok)refreshHUD();
   return r;
  }
- return {ok:false,error:`未知动作类型：${type}`,code:'unknownAction'};
+ return gameApiFail(`未知动作类型：${type}`,'unknownAction');
 }
 function gameApiExplain(target){
  if(target&&typeof target==='object'&&target.buildingId!==undefined){
@@ -415,15 +469,13 @@ function gameApiExplain(target){
   if(!b)return {ok:false,error:'建筑不存在'};
   return {ok:true,time:gameApiRound(gameTime,2),building:gameApiBuildingSummary(b),blockers:gameApiBuildingBlockers(b),detail:siteFacts?siteFacts(b)?.[3]||'':''};
  }
- if(target&&typeof target==='object'&&target.building){
+ if(target&&typeof target==='object'&&target.building!==undefined){
   const type=target.building;
-  if(!buildingDefs[type])return {ok:false,error:`未知建筑类型：${type}`};
-  const locked=typeof buildSeqBlockReason==='function'?buildSeqBlockReason(type):'';
-  const cost=buildingDefs[type].cost||{};
-  const shortage=locked?'':buildingShortage(cost);
-  return {ok:true,time:gameApiRound(gameTime,2),building:{type,label:buildingDefs[type].label,cost:{...cost},unlocked:!locked,blockReason:locked||'',shortage:shortage||'',allowed:!locked&&!shortage,
-   siteCount:locked?0:gameApiSiteCount(type,200),sites:locked?[]:gameApiSites(type,3),
-   effects:{jobs:buildingDefs[type].jobs||0,beds:type==='house'?HOUSE_BEDS:type==='stoneHouse'?HOUSE_BEDS:0,annualFoodDemandDelta:type==='house'||type==='stoneHouse'?gameApiRound(HOUSE_BEDS*gameApiAnnualFoodDemand(1),2):0,winterHeatPerSecond:buildingDefs[type]?.heatBase?gameApiRound(buildingDefs[type].heatBase*(buildingDefs[type].insulation??1),4):0}},
+  if(typeof type!=='string'||!buildingDefs[type])return {ok:false,error:`未知建筑类型：${type}`};
+  const st=gameApiBuildState(type),def=buildingDefs[type];
+  return {ok:true,time:gameApiRound(gameTime,2),building:{type,label:def.label,cost:{...def.cost},unlocked:st.unlocked,funded:st.funded,hasLegalSite:st.hasLegalSite,disabled:st.disabled,blockReason:st.blockReason,shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
+   siteCount:st.siteCount,siteCountExact:true,sites:st.unlocked&&!st.disabled?gameApiSites(type,3):[],
+   effects:{jobs:def.jobs||0,beds:type==='house'?HOUSE_BEDS:type==='stoneHouse'?HOUSE_BEDS:0,annualFoodDemandDelta:type==='house'||type==='stoneHouse'?gameApiRound(HOUSE_BEDS*gameApiAnnualFoodDemand(1),2):0,winterHeatPerSecond:def.heatBase?gameApiRound(def.heatBase*(def.insulation??1),4):0}},
    note:'annualFoodDemandDelta 是按当前口粮消耗速率计算的新增需求，不是扩建后的净余量预测；净余量需实际推进模拟。'};
  }
  const o=gameApiObserve(),issues=[];
@@ -456,13 +508,14 @@ const GameAPI={
  sites:gameApiSites,
  siteCount:gameApiSiteCount,
  executeBatch(actions){
+  if(!Array.isArray(actions))return {ok:false,error:'actions 必须是数组',code:'badArguments',mode:'partial_sequential',rolledBack:false,completed:0,results:[]};
   const results=[];
-  for(const a of actions||[]){
-   const r=gameApiExecute(a);
+  for(let i=0;i<actions.length;i++){
+   const r=gameApiExecute(actions[i]);
    results.push(r);
-   if(!r.ok)return {ok:false,results,error:r.error,failedAt:results.length-1};
+   if(!r.ok)return {ok:false,mode:'partial_sequential',rolledBack:false,completed:results.length-1,failedAt:i,error:r.error,code:r.code,results};
   }
-  return {ok:true,results};
+  return {ok:true,mode:'partial_sequential',rolledBack:false,completed:results.length,results};
  },
  snapshot(){
   const saved=save();

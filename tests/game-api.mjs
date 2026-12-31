@@ -1,4 +1,4 @@
-// GameAPI 契约回归：只通过核心 GameAPI 验证观察、合法动作、真实成本/解锁、统一入口与解释。
+// GameAPI 契约回归：只通过核心 GameAPI 验证观察、合法动作、真实成本/解锁、统一入口、拒绝无副作用与解释。
 // 运行：node build.mjs && node tests/game-api.mjs
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
@@ -7,6 +7,55 @@ let passed = 0;
 function test(name, fn) {
   try { fn(); console.log('PASS', name); passed++; }
   catch (e) { console.log('FAIL', name, '-', e.message); process.exitCode = 1; }
+}
+
+function savedState(sim) {
+  assert.equal(sim.save(), true, '原生存档应成功');
+  const d = JSON.parse(sim.savedRaw);
+  delete d.savedAt;
+  if (d.world) delete d.world.id; // 每次 bootGame 会生成唯一世界 ID；比较玩法规约时排除它
+  return d;
+}
+function liveState(sim) {
+  return {
+    time: sim.gameTime, year: sim.year, seasonIndex: sim.seasonIndex, seasonTime: sim.seasonTime,
+    resources: { ...sim.resources }, deliveries: { ...sim.deliveries }, workOptions: { ...sim.workOptions },
+    buildings: sim.buildings.map(b => ({
+      id: b.id, type: b.type, x: b.x, z: b.z, rot: b.rot, progress: b.progress, active: b.active,
+      priority: b.priority, staffLimit: b.staffLimit, stopAt: b.stopAt ?? null, crop: b.crop ?? null,
+      fallow: !!b.fallow, manual: !!b.manual, plantSpecies: b.plantSpecies ?? null,
+      forestCut: b.forestCut, forestPlant: b.forestPlant,
+    })),
+    villagers: sim.villagers.map(v => ({
+      x: v.x, z: v.z, tx: v.tx, tz: v.tz, state: v.state, readyAt: v.readyAt,
+      job: v.job ? { type: v.job.type, x: v.job.x, z: v.job.z } : null,
+      post: v.post ? { x: v.post.x, z: v.post.z } : null,
+    })),
+    groundLots: sim.groundLots.map(({ worker, store, reserved, mill, dest, ...lot }) => lot),
+  };
+}
+function buildAction(api, type) {
+  const spot = api.sites(type, 1)[0];
+  assert.ok(spot, `需要 ${type} 的合法选址`);
+  return { type: 'build', building: type, x: spot[0], z: spot[1], rot: spot[2] };
+}
+function assertLedger(api, sim, label) {
+  for (const k of ['food', 'flour', 'wood', 'stone', 'firewood', 'tools', 'ore', 'leather', 'clothes']) {
+    const v = sim.resources[k];
+    if (typeof v === 'number') assert.ok(Number.isFinite(v) && v >= -1e-9, `${label}: ${k}=${v}`);
+  }
+  const o = api.observe();
+  assert.ok(Number.isFinite(o.storage.used) && o.storage.used >= -1e-9, `${label}: storage.used`);
+  assert.ok(Number.isFinite(o.population.health), `${label}: health`);
+  const ids = sim.buildings.map(b => b.id);
+  assert.equal(new Set(ids).size, ids.length, `${label}: 建筑 ID 唯一`);
+  for (const b of sim.buildings) {
+    assert.ok(b.progress >= 0 && b.progress <= 1.000001, `${label}: 建筑进度 ${b.id}`);
+    assert.ok(Number.isInteger(b.staffLimit) && b.staffLimit >= 0, `${label}: 岗位上限 ${b.id}`);
+  }
+  assert.ok(Number.isFinite(sim.totalGrain()) && sim.totalGrain() >= 0, `${label}: totalGrain`);
+  assert.ok(Number.isFinite(sim.totalFlour()) && sim.totalFlour() >= 0, `${label}: totalFlour`);
+  assert.equal(sim.save(), true, `${label}: 存档仍可序列化`);
 }
 
 test('GA1 observe 返回经营三层信息：现状、产能窗口、未来风险', () => {
@@ -26,13 +75,26 @@ test('GA1 observe 返回经营三层信息：现状、产能窗口、未来风�
   assert.ok(o.buildings.length >= 11);
 });
 
-test('GA2 legalActions 遵守建造阶段锁定，并可给出 1–4 轴选址', () => {
+test('GA2 legalActions 遵守建造阶段锁定，并明确解锁/资金/选址三层语义与精确计数', () => {
   const { api } = bootGame(11);
   const la = api.legalActions({ sites: true, siteLimit: 2 });
   const gather = la.actions.find(a => a.type === 'build' && a.building === 'gather');
   const stone = la.actions.find(a => a.type === 'build' && a.building === 'stoneHouse');
-  assert.ok(gather.allowed && gather.unlocked && gather.sites.length > 0);
+  assert.ok(gather.allowed && gather.unlocked && gather.funded && gather.hasLegalSite);
+  assert.equal(gather.reasons.length, 0);
+  assert.equal(gather.siteCount, api.siteCount('gather'));
+  assert.equal(gather.siteCountExact, true);
+  assert.equal(gather.siteCountCapped, false);
+  assert.ok(gather.siteCount > 2 && gather.sites.length === 2 && gather.sitesTruncated === true);
   assert.ok(!stone.unlocked && !stone.allowed && /阶段 3/.test(stone.blockReason));
+  assert.ok(stone.reasons.includes('locked'));
+  assert.equal(stone.allowed, stone.unlocked && stone.funded && stone.hasLegalSite && !stone.disabled);
+  for (const a of la.actions.filter(x => x.type === 'build')) {
+    assert.equal(a.allowed, a.unlocked && a.funded && a.hasLegalSite && !a.disabled, `${a.building} allowed 公式`);
+    assert.equal(a.hasLegalSite, a.siteCount > 0, `${a.building} 选址计数`);
+    assert.equal(a.reasons.length === 0, a.allowed, `${a.building} reasons`);
+    assert.equal(a.siteCountExact, true);
+  }
   const [x, z, rot] = gather.sites[0];
   assert.ok(Number.isInteger(x) && Number.isInteger(z) && rot >= 0 && rot <= 3);
   assert.ok(la.actions.some(a => a.type === 'setRoleCap' && a.role === 'farm'));
@@ -65,8 +127,7 @@ test('GA3 execute build 与真实建造同规则：锁定/缺料/非法位置都
 test('GA4 advance 是确定性时间步进：同一动作序列两次观察完全一致', () => {
   const run = () => {
     const { api } = bootGame(37);
-    const spot = api.sites('gather', 1)[0];
-    api.execute({ type: 'build', building: 'gather', x: spot[0], z: spot[1], rot: spot[2] });
+    api.execute(buildAction(api, 'gather'));
     api.advance(300);
     return api.observe();
   };
@@ -77,8 +138,7 @@ test('GA4 advance 是确定性时间步进：同一动作序列两次观察完�
 
 test('GA5 管理动作走真实玩家入口：岗位、职业上限、暂停/恢复、优先级、拆除守卫', () => {
   const { api } = bootGame(23);
-  const spot = api.sites('gather', 1)[0];
-  const built = api.execute({ type: 'build', building: 'gather', x: spot[0], z: spot[1], rot: spot[2] });
+  const built = api.execute(buildAction(api, 'gather'));
   const id = built.result.buildingId;
   api.advance(300);
   assert.equal(api.execute({ type: 'setStaff', buildingId: id, limit: 0 }).ok, true);
@@ -104,9 +164,9 @@ test('GA6 explain 给出资源缺口与建筑阻塞原因，且区分静态需�
   assert.ok(ex.needs.annualFoodDemand > 0);
   const b = api.explain({ building: 'gather' });
   assert.ok(b.building.allowed && b.building.sites.length > 0);
+  assert.equal(b.building.siteCountExact, true);
   assert.match(b.note, /不是扩建后的净余量预测/);
-  const spot = api.sites('gather', 1)[0];
-  const r = api.execute({ type: 'build', building: 'gather', x: spot[0], z: spot[1], rot: spot[2] });
+  const r = api.execute(buildAction(api, 'gather'));
   api.advance(300);
   const eb = api.explain({ buildingId: r.result.buildingId });
   assert.ok(eb.ok);
@@ -114,7 +174,7 @@ test('GA6 explain 给出资源缺口与建筑阻塞原因，且区分静态需�
   assert.ok(eb.building.status);
 });
 
-test('GA7 CLI 状态文件动作账本可重放，且分段步进与连续步进一致', async () => {
+test('GA7 CLI 动作账本可重放，状态文件不保存未使用快照，分段与连续后续结果一致', async () => {
   const { execFileSync } = await import('node:child_process');
   const fs = await import('node:fs');
   const cli = new URL('../experiments/play-cli.mjs', import.meta.url).pathname;
@@ -131,8 +191,293 @@ test('GA7 CLI 状态文件动作账本可重放，且分段步进与连续步进
   const oa = run('--file', a, 'observe').observation;
   const ob = run('--file', b, 'observe').observation;
   assert.equal(JSON.stringify(oa), JSON.stringify(ob));
+  const stateA = JSON.parse(fs.readFileSync(a, 'utf8'));
+  assert.equal('snapshot' in stateA, false);
+  assert.equal(stateA.format, 'tianyuan-play-cli-v2');
+  assert.ok(Array.isArray(stateA.actions) && stateA.actions.length === 2);
+  run('--file', a, 'advance', '120');
+  run('--file', b, 'advance', '120');
+  assert.equal(JSON.stringify(run('--file', a, 'observe').observation), JSON.stringify(run('--file', b, 'observe').observation));
   const ex = run('--file', a, 'explain');
   assert.ok(Array.isArray(ex.issues));
+  const before = fs.readFileSync(a, 'utf8');
+  let failed = false;
+  try { run('--file', a, 'advance', '0.06'); } catch (e) { failed = true; }
+  assert.equal(failed, true);
+  assert.equal(fs.readFileSync(a, 'utf8'), before);
+});
+
+test('GA8 所有动作类型可从 legalActions 发现，允许的动作可执行且拒绝有明确原因', () => {
+  const { api } = bootGame(11);
+  assert.equal(api.execute(buildAction(api, 'gather')).ok, true);
+  assert.equal(api.advance(300).ok, true);
+  const expected = ['build', 'setActive', 'setPriority', 'demolish', 'setStaff', 'setStopAt', 'setFieldCrop', 'setFallow', 'setFieldAuto', 'setForestOption', 'setForestSpecies', 'setRoleCap', 'setWorkOption', 'advance'];
+  const la = api.legalActions({ sites: false });
+  for (const type of expected) assert.ok(la.actions.some(a => a.type === type), `动作目录缺少 ${type}`);
+  for (const a of la.actions) {
+    assert.equal(typeof a.allowed, 'boolean', `${a.type} allowed 类型`);
+    assert.ok(Array.isArray(a.reasons), `${a.type} reasons`);
+    assert.equal(a.allowed, a.reasons.length === 0, `${a.type} allowed/reasons 一致`);
+  }
+  const order = ['build', 'advance', 'setActive', 'setPriority', 'setStaff', 'setRoleCap', 'setStopAt', 'setFieldCrop', 'setFallow', 'setFieldAuto', 'setForestOption', 'setForestSpecies', 'setWorkOption', 'demolish'];
+  for (const type of order) {
+    const all = api.legalActions({ sites: true, siteLimit: 1 }).actions;
+    const desc = all.find(a => a.type === type && a.allowed);
+    assert.ok(desc, `没有可执行的 ${type}`);
+    let action;
+    if (type === 'build') {
+      const b = all.find(a => a.type === 'build' && a.allowed && a.sites && a.sites.length);
+      assert.ok(b, '没有可建造且有合法选址的建筑');
+      action = { type: 'build', building: b.building, x: b.sites[0][0], z: b.sites[0][1], rot: b.sites[0][2] };
+    } else if (type === 'advance') action = { type, seconds: desc.stepSeconds };
+    else if (type === 'setActive') action = { type, buildingId: desc.buildingId, active: desc.active };
+    else if (type === 'setPriority') action = { type, buildingId: desc.buildingId, priority: desc.current === 1 ? 2 : 1 };
+    else if (type === 'setStaff') action = { type, buildingId: desc.buildingId, limit: desc.current > 0 ? Math.max(0, desc.current - 1) : Math.min(1, desc.max) };
+    else if (type === 'setRoleCap') action = { type, role: desc.role, limit: desc.current === 0 ? 1 : 0 };
+    else if (type === 'setStopAt') action = { type, buildingId: desc.buildingId, value: desc.current === null ? 5 : null };
+    else if (type === 'setFieldCrop') action = { type, buildingId: desc.buildingId, crop: desc.options.find(o => o !== desc.current) || desc.options[0] };
+    else if (type === 'setFallow') action = { type, buildingId: desc.buildingId, fallow: desc.fallow };
+    else if (type === 'setFieldAuto') action = { type, buildingId: desc.buildingId };
+    else if (type === 'setForestOption') action = { type, buildingId: desc.buildingId, key: desc.key, enabled: desc.enabled };
+    else if (type === 'setForestSpecies') action = { type, buildingId: desc.buildingId, species: desc.options.find(o => o !== desc.current) || desc.options[0] };
+    else if (type === 'setWorkOption') action = { type, key: desc.key, enabled: !desc.current };
+    else if (type === 'demolish') action = { type, buildingId: desc.buildingId };
+    const r = api.execute(action);
+    assert.equal(r.ok, true, `${type} 应可执行：${r.error}`);
+  }
+});
+
+test('GA9 非法参数被拒绝且世界状态完全不变（持久状态、账本、在途、瞬态）', () => {
+  const { sim, api } = bootGame(11);
+  assert.equal(api.execute(buildAction(api, 'gather')).ok, true);
+  assert.equal(api.execute(buildAction(api, 'woodcutter')).ok, true);
+  assert.equal(api.advance(120).ok, true);
+  const fresh = api.execute(buildAction(api, 'plot'));
+  assert.equal(fresh.ok, true);
+  const incompleteId = fresh.result.buildingId;
+  const o = api.observe();
+  const ids = t => o.buildings.filter(b => b.type === t).map(b => b.id);
+  const gatherId = ids('gather')[0], plotId = ids('plot')[0], lumberId = ids('lumber')[0];
+  assert.ok(gatherId && plotId && lumberId);
+  assert.equal(sim.save(), true);
+  const rawBefore = sim.savedRaw;
+  const liveBefore = liveState(sim);
+  const invalid = [
+    null, {}, { type: 'nope' },
+    { type: 'build' }, { type: 'build', building: 'gather', x: 0 },
+    { type: 'build', building: 'gather', x: 0.5, z: 1.5 },
+    { type: 'build', building: 'gather', x: 0, z: 0, rot: 4 },
+    { type: 'build', building: 'house', x: 0, z: 0, rot: 0, variant: 123 },
+    { type: 'build', building: 'house', x: 0, z: 0, rot: 0, variant: 'noSuchVariant' },
+    { type: 'build', building: 'stoneHouse', x: 0, z: 0, rot: 0 },
+    { type: 'build', building: 'gather', x: 0, z: 0, rot: 0 },
+    { type: 'build', building: 'noSuchBuilding', x: 0, z: 0, rot: 0 },
+    { type: 'advance' }, { type: 'advance', seconds: 0 }, { type: 'advance', seconds: 0.06 },
+    { type: 'advance', seconds: 3600.05 }, { type: 'advance', seconds: 3601 }, { type: 'advance', seconds: Infinity },
+    { type: 'demolish', buildingId: 1 }, { type: 'demolish', buildingId: 9999 }, { type: 'demolish', buildingId: '1' },
+    { type: 'setActive', buildingId: gatherId, active: 'false' }, { type: 'setActive', buildingId: 9999, active: false },
+    { type: 'setPriority', buildingId: gatherId, priority: 0 }, { type: 'setPriority', buildingId: gatherId, priority: 4 },
+    { type: 'setPriority', buildingId: gatherId, priority: '2' }, { type: 'setPriority', buildingId: gatherId, priority: 1.5 },
+    { type: 'setStaff', buildingId: gatherId }, { type: 'setStaff', buildingId: gatherId, limit: -1 },
+    { type: 'setStaff', buildingId: gatherId, limit: 999 }, { type: 'setStaff', buildingId: gatherId, limit: 1.5 },
+    { type: 'setStaff', buildingId: gatherId, limit: 0, delta: 1 }, { type: 'setStaff', buildingId: gatherId, delta: 1.5 },
+    { type: 'setStaff', buildingId: incompleteId, limit: 0 }, { type: 'setStaff', buildingId: 9999, limit: 0 },
+    { type: 'setRoleCap', role: 'nope', limit: 1 }, { type: 'setRoleCap', role: 'lumber', limit: -1 },
+    { type: 'setRoleCap', role: 'lumber', limit: '1' }, { type: 'setRoleCap', role: 'lumber', limit: 1.5 },
+    { type: 'setRoleCap', role: '', limit: 1 },
+    { type: 'setStopAt', buildingId: plotId, value: 5 }, { type: 'setStopAt', buildingId: gatherId, value: -1 },
+    { type: 'setStopAt', buildingId: gatherId, value: '5' }, { type: 'setStopAt', buildingId: 9999, value: 5 },
+    { type: 'setFieldCrop', buildingId: lumberId, crop: 'barley' }, { type: 'setFieldCrop', buildingId: plotId, crop: 'nope' },
+    { type: 'setFieldCrop', buildingId: plotId }, { type: 'setFallow', buildingId: lumberId, fallow: true },
+    { type: 'setFallow', buildingId: plotId, fallow: 'yes' }, { type: 'setFieldAuto', buildingId: lumberId },
+    { type: 'setForestOption', buildingId: lumberId, key: 'burn', enabled: true },
+    { type: 'setForestOption', buildingId: lumberId, key: 'cut', enabled: 'yes' },
+    { type: 'setForestOption', buildingId: gatherId, key: 'cut', enabled: true },
+    { type: 'setForestSpecies', buildingId: lumberId, species: 'bamboo' },
+    { type: 'setForestSpecies', buildingId: gatherId, species: 'oak' },
+    { type: 'setWorkOption', key: 'nope', enabled: true }, { type: 'setWorkOption', key: 'posts', enabled: 'yes' },
+  ];
+  for (const action of invalid) {
+    const r = api.execute(action);
+    assert.equal(r.ok, false, `应拒绝 ${JSON.stringify(action)}`);
+    assert.equal(typeof r.code, 'string', `拒绝应带 code：${JSON.stringify(action)}`);
+    assert.equal(sim.savedRaw, rawBefore, `拒绝动作不得写存档：${JSON.stringify(action)}`);
+    assert.equal(JSON.stringify(liveState(sim)), JSON.stringify(liveBefore), `拒绝动作不得改变状态：${JSON.stringify(action)}`);
+  }
+});
+
+test('GA10 legalActions 与 execute 的允许条件一致，含无合法选址与资金不足', () => {
+  {
+    const { api } = bootGame(11);
+    const locked = api.legalActions({ sites: false }).actions.find(a => a.type === 'build' && a.building === 'stoneHouse');
+    assert.equal(locked.allowed, false);
+    assert.ok(locked.reasons.includes('locked'));
+    assert.equal(api.execute({ type: 'build', building: 'stoneHouse', x: 0, z: 0, rot: 0 }).code, 'locked');
+
+    const gather = api.legalActions({ sites: true, siteLimit: 1 }).actions.find(a => a.type === 'build' && a.building === 'gather');
+    assert.equal(gather.allowed, true);
+    assert.equal(api.execute(buildAction(api, 'gather')).ok, true);
+    assert.equal(api.execute(buildAction(api, 'woodcutter')).ok, true);
+    const house = api.legalActions({ sites: true, siteLimit: 1 }).actions.find(a => a.type === 'build' && a.building === 'house');
+    assert.equal(house.unlocked, true);
+    assert.equal(house.funded, false);
+    assert.equal(house.allowed, false);
+    assert.ok(house.reasons.includes('shortage'));
+    const spot = house.sites[0];
+    const r = api.execute({ type: 'build', building: 'house', x: spot[0], z: spot[1], rot: spot[2] });
+    assert.equal(r.ok, false);
+    assert.equal(r.code, 'shortage');
+
+    const hallAction = api.legalActions({ sites: false }).actions.find(a => a.type === 'demolish' && a.buildingId === 1);
+    assert.equal(hallAction.allowed, false);
+    assert.ok(hallAction.reasons.includes('demolish_guard'));
+    assert.equal(api.execute({ type: 'demolish', buildingId: 1 }).ok, false);
+  }
+  {
+    const { sim, api } = bootGame(11);
+    sim.resources.wood = 999; sim.resources.stone = 999;
+    for (let round = 0; round < 6 && api.siteCount('mill') > 0; round++) {
+      const candidates = [], seen = new Set();
+      for (const t of sim.grid) {
+        if (!t || t.type === 'water' || t.build) continue;
+        const x = Math.round(t.wx), z = Math.round(t.wz), k = x + ',' + z;
+        if (seen.has(k)) continue; seen.add(k);
+        for (const rot of [0, 1, 2, 3]) if (sim.canPlace('mill', x, z, rot)) { candidates.push([x, z, rot]); break; }
+      }
+      for (const [x, z, rot] of candidates) {
+        if (!sim.canPlace('mill', x, z, rot)) continue;
+        assert.equal(sim.placeBuilding('mill', x, z, rot, true, true), true);
+        const b = sim.buildings[sim.buildings.length - 1];
+        b.progress = 1; b.active = false; b.materialsRequired = 0;
+      }
+    }
+    assert.equal(api.siteCount('mill'), 0);
+    assert.equal(api.execute(buildAction(api, 'gather')).ok, true);
+    assert.equal(api.execute(buildAction(api, 'woodcutter')).ok, true);
+    assert.equal(api.advance(300).ok, true);
+    const mill = api.legalActions({ sites: false }).actions.find(a => a.type === 'build' && a.building === 'mill');
+    assert.equal(mill.unlocked, true);
+    assert.equal(mill.funded, true);
+    assert.equal(mill.hasLegalSite, false);
+    assert.equal(mill.siteCount, 0);
+    assert.equal(mill.allowed, false);
+    assert.ok(mill.reasons.includes('no_legal_site'));
+    const r = api.execute({ type: 'build', building: 'mill', x: 0, z: 0, rot: 0 });
+    assert.equal(r.ok, false);
+    assert.equal(r.code, 'no_legal_site');
+  }
+});
+
+test('GA11 各类动作执行后资源账本、建筑 ID/范围与存档可序列化不变量保持', () => {
+  const { sim, api } = bootGame(11);
+  const step = (action, label) => {
+    const r = api.execute(action);
+    assert.equal(r.ok, true, `${label}: ${r.error}`);
+    assertLedger(api, sim, label);
+    return r;
+  };
+  step(buildAction(api, 'gather'), '建采集');
+  step({ type: 'advance', seconds: 300 }, '推进300');
+  const o1 = api.observe();
+  const gatherId = o1.buildings.find(b => b.type === 'gather').id;
+  step({ type: 'setStaff', buildingId: gatherId, limit: 0 }, '岗位0');
+  step({ type: 'setStaff', buildingId: gatherId, delta: 1 }, '岗位+1');
+  step({ type: 'setPriority', buildingId: gatherId, priority: 2 }, '优先级');
+  step({ type: 'setActive', buildingId: gatherId, active: false }, '暂停');
+  step({ type: 'setActive', buildingId: gatherId, active: true }, '恢复');
+  step({ type: 'setStopAt', buildingId: gatherId, value: 5 }, '停产线');
+  step({ type: 'setStopAt', buildingId: gatherId, value: 'auto' }, '停产线auto');
+  step({ type: 'setRoleCap', role: 'gather', limit: 1 }, '职业上限');
+  step({ type: 'setRoleCap', role: 'gather', limit: 'reset' }, '职业上限重置');
+  step({ type: 'setWorkOption', key: 'posts', enabled: false }, '工作开关关');
+  step({ type: 'setWorkOption', key: 'posts', enabled: true }, '工作开关开');
+  const plot = api.legalActions({ sites: false }).actions.find(a => a.type === 'setFieldCrop');
+  assert.ok(plot);
+  const plotId = plot.buildingId;
+  step({ type: 'setFieldCrop', buildingId: plotId, crop: plot.options.find(c => c !== plot.current) || plot.options[0] }, '换作物');
+  step({ type: 'setFallow', buildingId: plotId, fallow: true }, '休耕');
+  step({ type: 'setFallow', buildingId: plotId, fallow: false }, '恢复播种');
+  step({ type: 'setFieldAuto', buildingId: plotId }, '农田自动');
+  const lumber = api.legalActions({ sites: false }).actions.find(a => a.type === 'setForestSpecies');
+  assert.ok(lumber);
+  step({ type: 'setForestOption', buildingId: lumber.buildingId, key: 'cut', enabled: false }, '停采伐');
+  step({ type: 'setForestOption', buildingId: lumber.buildingId, key: 'cut', enabled: true }, '恢复采伐');
+  step({ type: 'setForestSpecies', buildingId: lumber.buildingId, species: lumber.options.find(s => s !== lumber.current) || lumber.options[0] }, '换树种');
+  step(buildAction(api, 'plot'), '扩田');
+  step({ type: 'advance', seconds: 120 }, '推进120');
+  const builtPlot = api.observe().buildings.filter(b => b.type === 'plot').at(-1);
+  step({ type: 'demolish', buildingId: builtPlot.id }, '拆除新田');
+  const freshPlot = api.execute(buildAction(api, 'plot'));
+  assert.equal(freshPlot.ok, true);
+  assertLedger(api, sim, '再建一块田');
+});
+
+test('GA12 executeBatch 明确为顺序部分成功语义：失败不回滚已成功步骤', () => {
+  const { api } = bootGame(11);
+  const spot = api.sites('gather', 1)[0];
+  const b = api.executeBatch([
+    { type: 'build', building: 'gather', x: spot[0], z: spot[1], rot: spot[2] },
+    { type: 'setWorkOption', key: 'posts', enabled: false },
+    { type: 'advance', seconds: 0.06 },
+    { type: 'advance', seconds: 0.05 },
+  ]);
+  assert.equal(b.ok, false);
+  assert.equal(b.mode, 'partial_sequential');
+  assert.equal(b.rolledBack, false);
+  assert.equal(b.completed, 2);
+  assert.equal(b.failedAt, 2);
+  assert.equal(b.results.length, 3);
+  assert.equal(b.results[0].ok, true);
+  assert.equal(b.results[1].ok, true);
+  assert.equal(b.results[2].ok, false);
+  const o = api.observe();
+  assert.equal(o.time, 0);
+  assert.equal(o.buildings.filter(x => x.type === 'gather').length, 1);
+  const work = api.legalActions({ sites: false }).actions.find(a => a.type === 'setWorkOption' && a.key === 'posts');
+  assert.equal(work.current, false);
+
+  const ok = api.executeBatch([{ type: 'advance', seconds: 0.05 }, { type: 'advance', seconds: 0.05 }]);
+  assert.equal(ok.ok, true);
+  assert.equal(ok.mode, 'partial_sequential');
+  assert.equal(ok.rolledBack, false);
+  assert.equal(ok.completed, 2);
+  assert.equal(ok.results.length, 2);
+  const bad = api.executeBatch('nope');
+  assert.equal(bad.ok, false);
+  assert.equal(bad.code, 'badArguments');
+  assert.equal(bad.completed, 0);
+});
+
+test('GA13 连续与分段推进得到相同完整存档状态，继续推进后的观察与事件也一致', () => {
+  const run = split => {
+    const { sim, api } = bootGame(37);
+    assert.equal(api.execute(buildAction(api, 'gather')).ok, true);
+    if (split) { assert.equal(api.advance(60).ok, true); assert.equal(api.advance(60).ok, true); }
+    else assert.equal(api.advance(120).ok, true);
+    return { sim, api };
+  };
+  const a = run(false), b = run(true);
+  assert.equal(JSON.stringify(savedState(b.sim)), JSON.stringify(savedState(a.sim)));
+  assert.equal(JSON.stringify(liveState(b.sim)), JSON.stringify(liveState(a.sim)));
+  assert.equal(a.api.advance(180).ok, true);
+  assert.equal(b.api.advance(180).ok, true);
+  assert.equal(JSON.stringify(b.api.observe()), JSON.stringify(a.api.observe()));
+  assert.equal(JSON.stringify(savedState(b.sim)), JSON.stringify(savedState(a.sim)));
+});
+
+test('GA14 浏览器底层 placeBuilding 与 GameAPI.execute 同规则同结果', () => {
+  const A = bootGame(11);
+  const action = buildAction(A.api, 'gather');
+  assert.equal(A.api.execute(action).ok, true);
+  assert.equal(A.api.advance(120).ok, true);
+
+  const B = bootGame(11);
+  const spot = B.api.sites('gather', 1)[0];
+  assert.equal(JSON.stringify(spot), JSON.stringify([action.x, action.z, action.rot]));
+  assert.equal(B.sim.placeBuilding('gather', spot[0], spot[1], spot[2]), true);
+  for (let i = 0; i < 2400; i++) B.sim.stepWorld(0.05);
+  assert.equal(JSON.stringify(B.api.observe()), JSON.stringify(A.api.observe()));
+  assert.equal(JSON.stringify(savedState(B.sim)), JSON.stringify(savedState(A.sim)));
 });
 
 console.log(`GAME-API: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);
