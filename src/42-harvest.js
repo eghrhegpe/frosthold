@@ -1,5 +1,5 @@
 // Each batch has one owner at most. Only arrival at the depot credits inventory.
-const groundLots=[],dropMeshes={};
+const groundLots=[],dropMeshes={};let groundLotSeq=0;function groundLotId(){return ++groundLotSeq}
 // Grain inside mills or in transit to them still occupies storage capacity; a mill
 // buffer is not extra storage. Counting it leaves room for the mill's food output.
 function millGrainTotal(){
@@ -164,7 +164,7 @@ function offerPickup(v,lots,tried,urgent,foodOnly=false){
  return false;
 }
 function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false){
- const l={fx:b?.x,fz:b?.z,source:clearing?'clearing':b?.type||'quarry',x:v.x,z:v.z,amount,kind,leather,since:gameTime};
+ const l={id:groundLotId(),fx:b?.x,fz:b?.z,source:clearing?'clearing':b?.type||'quarry',x:v.x,z:v.z,amount,kind,leather,since:gameTime};
  if(kind==='food')l.foodKind=p2.food.kindFor(v);
  if(kind==='rawGrain'){
   l.foodKind='grain';

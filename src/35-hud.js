@@ -6,16 +6,10 @@ function popCap(){return 5+buildings.filter(b=>b.type==='house'&&b.active!==fals
 // 宁可晚来一人，也不让聚落“预测丰收→提前增员→青黄不接”。
 const GROWTH_FOOD_RESERVE=10,GROWTH_HARVEST_BUFFER=45,GROWTH_YEAR_SECONDS=360;
 function growthFoodHorizon(){
- let eta=Infinity;
- try{if(typeof lessonCropEta==='function'){const e=lessonCropEta();if(e&&Number.isFinite(e.eta))eta=e.eta;}}catch(e){}
- return Number.isFinite(eta)?eta+GROWTH_HARVEST_BUFFER:GROWTH_YEAR_SECONDS;
+ try{return foodOutlook(Math.max(0,(resources.food??0)-GROWTH_FOOD_RESERVE),villagers.length+1).horizon;}catch(e){return GROWTH_YEAR_SECONDS}
 }
 function growthFoodSafe(){
- try{
-  if(typeof foodHorizon!=='function'||typeof lessonCropEta!=='function')return true;
-  const horizon=growthFoodHorizon();
-  return foodHorizon(horizon,(resources.food??0)-GROWTH_FOOD_RESERVE,villagers.length+1).seconds>=horizon-1e-6;
- }catch(e){return true}
+ try{return foodOutlook(Math.max(0,(resources.food??0)-GROWTH_FOOD_RESERVE),villagers.length+1).safe;}catch(e){return true}
 }
 // 自然增长三态阻断原因（判定顺序与 50-world-step 的复合条件一致：住房→食物→健康）。
 // 只做解释，不改变任何阈值、计时、扣粮与生成延迟。

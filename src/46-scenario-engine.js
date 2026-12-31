@@ -4,13 +4,84 @@
 // 2) 公共林食账本：一棵树每季产出 perTreeSeasonYield，采集小屋与狩猎小屋共享；perBuildingSeasonCap/
 //    firstSeasonAvailable/reserveOnAssign 都是参数，不再有第二套票据算法。
 const scenarioRun={quota:0,quotaYear:0}; // 计划式移民的运行时请求（lesson.quota/quotaYear 是它的别名）
+// 粮食预测链：作物成熟 → 收割/搬运入库原粮 → 磨坊加工 → 成品搬运入仓，只有当每一批预计
+// 产出真正变成可食用口粮后才进入口粮到账时间表；预留/计划期内的库存最低点必须不低于安全下限。
+const FOOD_FORECAST={minWindow:180,harvestHaul:18,millOutputHaul:6,fallbackWindow:360,buffer:30,reserveMin:1e-6};
+function fieldHarvestForecast(){
+ let eta=Infinity,ready=0,growing=0,late=0,beds=0;const items=[];
+ for(const b of buildings)if(typeof isField==='function'&&isField(b))for(const c of b.sown||[]){
+  if(!c)continue;
+  beds++;
+  const def=typeof cropDefinition==='function'?cropDefinition(c):{yield:6,maturity:108,growth:[0,1,.4,0]};
+  if(cropStage(c)===4){ready+=def.yield;eta=0;items.push({eta:0,raw:def.yield,source:'ready',x:b.x,z:b.z});continue}
+  if(c.heat==null){const t=Math.max(0,(c.start+c.duration-gameTime));eta=Math.min(eta,t);growing+=def.yield;items.push({eta:t,raw:def.yield,source:'growing',x:b.x,z:b.z});continue}
+  let need=def.maturity-c.heat,t=0,ok=false;
+  for(let i=seasonIndex;i<3;i++){
+   const span=i===seasonIndex?FARM_SEASON_SECONDS-seasonTime:FARM_SEASON_SECONDS,rate=def.growth[i];
+   if(rate>0&&need<=rate*span+1e-8){eta=Math.min(eta,t+need/rate);ok=true;need=0;break}
+   need-=rate*span;t+=span;
+  }
+  if(ok){growing+=def.yield;items.push({eta:t,raw:def.yield,source:'growing',x:b.x,z:b.z})}else late++;
+ }
+ return {eta,ready,growing,yield:ready+growing,late,beds,items};
+}
+function foodArrivalSchedule(){
+ const arrivals=[];
+ const activeMills=buildings.filter(b=>b.type==='mill'&&b.progress===1&&b.active!==false);
+ const water=activeMills.length>0;
+ const batch=water?GRAIN_PROCESS.waterBatch:GRAIN_PROCESS.handBatch;
+ const cycle=water?GRAIN_PROCESS.waterCycle:GRAIN_PROCESS.handCycle;
+ let millFree=0;
+ const convert=(rawAt,amount,source)=>{
+  if(!(amount>1e-7))return;
+  const batches=Math.max(1,Math.ceil(amount/batch-1e-9));
+  const start=Math.max(rawAt,millFree);
+  millFree=start+batches*cycle;
+  arrivals.push({t:millFree+FOOD_FORECAST.millOutputHaul,amount,source});
+ };
+ // 已收获的原粮（库存 + 磨坊机内）也要经过加工与成品搬运才能入口，不能按成熟/入库即口粮算。
+ convert(0,Math.max(0,resources.rawGrain||0),'storedRaw');
+ let inMill=0;for(const b of buildings)if(b.type==='mill'&&b.millGrain>0)inMill+=b.millGrain;
+ convert(water?GRAIN_PROCESS.waterCycle:0,inMill,'millQueue');
+ const field=fieldHarvestForecast();
+ for(const it of field.items.slice().sort((a,b)=>a.eta-b.eta))convert(it.eta+FOOD_FORECAST.harvestHaul,it.raw,it.source);
+ return {arrivals:arrivals.sort((a,b)=>a.t-b.t),field,water,batch,cycle};
+}
+function foodOutlook(food=resources.food,pop=villagers.length){
+ const f=Math.max(0,Number(food)||0),sched=foodArrivalSchedule();
+ const nextT=sched.arrivals.length?sched.arrivals[0].t:Infinity;
+ const horizon=Number.isFinite(nextT)?Math.max(FOOD_FORECAST.minWindow,nextT+FOOD_FORECAST.buffer):FOOD_FORECAST.fallbackWindow;
+ const ev=sched.arrivals.filter(a=>a.t<=horizon+1e-9);
+ let stock=f,t=0,season=seasonIndex,left=FARM_SEASON_SECONDS-seasonTime,minStock=stock;
+ const consumeTo=target=>{
+  while(t<target-1e-9&&stock>1e-9){
+   const rate=pop*(season===3?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther);
+   const span=Math.min(target-t,left,rate>0?stock/rate:target-t);
+   stock-=span*rate;t+=span;left-=span;minStock=Math.min(minStock,stock);
+   if(left<=1e-9){season=(season+1)%4;left=FARM_SEASON_SECONDS}
+  }
+  if(t<target-1e-9){t=target;minStock=0}
+ };
+ for(const a of ev){consumeTo(a.t);stock+=a.amount;minStock=Math.min(minStock,stock)}
+ consumeTo(horizon);
+ const expectedEdible=ev.reduce((n,a)=>n+a.amount,0);
+ const safe=pop<=0||minStock>FOOD_FORECAST.reserveMin;
+ const short=pop>0&&(f<12||!safe);
+ return {food:f,pop,horizon,nextArrival:nextT,expectedEdible,minStock,safe,short,arrivals:ev,field:sched.field,waterMill:sched.water};
+}
 function admissionPlan(request=0){
  const pop=villagers.length,space=Math.max(0,popCap()-pop);
  let count=Math.min(request,space),reason=space<request?'空床不足':'';
  if(!p2.wellbeing.allowsGrowth()){count=0;reason='健康低于 50'}
- // 不预支未收获的作物或磨坊里的原粮。
- while(count>0&&resources.food-count*10<Math.max(12,(pop+count)*90*.018)-1e-7){
-  count--;reason='安家后须留下至少 12 粮并够吃一秋';
+ // 不预支未收获的作物或磨坊里的原粮：口粮余量先过一秋现金校验，再按粮食到账时间表核对预测期内最低库存。
+ while(count>0){
+  const after=resources.food-count*10,keep=Math.max(12,(pop+count)*90*.018);
+  if(after<keep-1e-7){count--;reason='安家后须留下至少 12 粮并够吃一秋';continue}
+  if(pop+count>0){
+   const out=foodOutlook(after,pop+count);
+   if(!out.safe){count--;reason='新居民安家后口粮撑不到下一批可食用收成';continue}
+  }
+  break;
  }
  return {count,reason,cost:10*count,food:resources.food-count*10};
 }

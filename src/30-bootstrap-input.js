@@ -172,7 +172,7 @@ function demolishSelected(){if(!selected||selected.type==='hall')return;const b=
   }
  }
  if(b.type==='mill'&&b.millGrain>0){
-  const l={x:b.x,z:b.z,kind:'rawGrain',foodKind:'grain',amount:b.millGrain,since:gameTime};
+  const l={id:groundLotId(),x:b.x,z:b.z,kind:'rawGrain',foodKind:'grain',amount:b.millGrain,since:gameTime};
   groundLots.push(l);
  }
  // Release every villager bound to this building: builders, haulers and producers, and return wood still on their backs.

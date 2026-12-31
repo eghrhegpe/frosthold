@@ -92,7 +92,7 @@ function offerMillSupply(v,mills){
    if(amount<1e-8)continue;
    const source=stockpileApproach({...v,lot:{foodKind:'grain',store}});
    if(!source)continue;
-   const lot={x:source.x,z:source.z,kind:'rawGrain',foodKind:'grain',amount,since:gameTime-.75,mill};
+   const lot={id:groundLotId(),x:source.x,z:source.z,kind:'rawGrain',foodKind:'grain',amount,since:gameTime-.75,mill};
    if(!reserveLot(v,lot,source.path))continue;
    changeGrainStock(store,-amount);
    groundLots.push(lot);

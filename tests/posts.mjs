@@ -2,7 +2,7 @@
 export function replay(boot,firstSpot){
  const seed=12345;
  for(const mode of ['normal','haul','short'])for(const posts of [false,true]){
-  const s=boot(seed),yard=s.buildings.find(b=>b.type==='lumber');
+  const s=boot(seed),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
   s.workOptions.posts=posts;
   if(mode==='haul')s.workOptions.haul=false;
   if(mode==='short')s.removeLastVillager();
@@ -42,7 +42,7 @@ export function replay(boot,firstSpot){
 
 export function postChecks(boot,firstSpot,check){
  {
-  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
+  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
   for(const b of s.buildings)b.active=b===yard;
   yard.staffLimit=2;
   const [a,b]=s.villagers.slice(-2);
@@ -96,7 +96,7 @@ export function postChecks(boot,firstSpot,check){
  }
 
  {
-  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
+  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
   for(const b of s.buildings)b.active=b===yard;
   s.buildingDefs.lumber.jobs=yard.staffLimit=3;
   const crew=s.villagers.slice(-3);
@@ -109,7 +109,7 @@ export function postChecks(boot,firstSpot,check){
   for(const v of crew)s.releaseVillager(v);
  }
  {
-  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
+  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
   for(const b of s.buildings)b.active=b===yard;
   const [a,...blockers]=s.villagers.slice(-4),ids=[];
   // Discover four reachable cells in search order, keeping one trunk per cell.
@@ -132,7 +132,7 @@ export function postChecks(boot,firstSpot,check){
   check('Skip blocked trees for the fourth cell',a.job===yard&&a.treeId===ids[3]&&a.path.length>0);
  }
  {
-  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');
+  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
   const [a,b]=s.villagers.slice(-2);
   s.workOptions.posts=true;
   for(const site of s.buildings)site.active=site===yard;
