@@ -21,7 +21,7 @@ const FOOD_DIAG_LOW_FOOD=20;
 const FOOD_DIAG_SOURCE_HINT={
   grain:'谷物靠农田收割，原粮需水磨或议事厅加工',
   vegetable:'蔬菜靠采集小屋（春/夏/冬）',
-  protein:'蛋白靠狩猎小屋',
+  protein:'肉类靠狩猎小屋',
   fruit:'水果靠采集小屋（秋季）'
 };
 

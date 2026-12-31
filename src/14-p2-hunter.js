@@ -3,7 +3,7 @@
 p2.ensureResource('leather',0,Number.isFinite);
 p2.ensureDelivery('leather',0,Number.isFinite);
 
-buildingDefs.hunter={label:'狩猎小屋',cost:{wood:15},w:2,d:2,desc:'在森林旁狩猎，获得蛋白质与皮革',jobs:1};
+buildingDefs.hunter={label:'狩猎小屋',cost:{wood:15},w:2,d:2,desc:'在森林旁狩猎，获得肉类与皮革',jobs:1};
 
 p2.placeRules.hunter=(x,z)=>forestHabitatCount(x,z)>=3;
 
@@ -26,9 +26,9 @@ p2.jobs.hunter={
   }
 };
 
-p2.pages.newBuild.push(['hunter','狩猎小屋','15 木材','需靠近森林，不受季节影响地获得蛋白质与皮革']);
+p2.pages.newBuild.push(['hunter','狩猎小屋','15 木材','需靠近森林，不受季节影响地获得肉类与皮革']);
 p2.pages.productionTypes.push('hunter');
-p2.pages.productionDesc.hunter='每 6 秒获得 2.5 蛋白与 1 皮革，需靠近森林，不受季节影响';
+p2.pages.productionDesc.hunter='每 6 秒获得 2.5 肉类与 1 皮革，需靠近森林，不受季节影响';
 p2.pages.overviewLines.push(()=>`狩猎与皮革 · 皮革 ${(resources.leather??0).toFixed(1)}`);
 p2.addBuildButton('hunter','🏹 狩猎小屋 · 15木');
 // leather 的缺省/有限性回填已由文件顶部 p2.ensureResource/ensureDelivery 注册的 afterLoad 完成。

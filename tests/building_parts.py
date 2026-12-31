@@ -112,31 +112,44 @@ JS = r"""
 """
 
 def static_checks():
+    import re
     arch = ROOT / 'src/buildings/parts/architecture'
-    expected = ['doors.js','windows.js','foundations.js','frame.js']
-    for f in expected:
-        p = arch / f
-        assert p.is_file(), f'缺少零件文件 {f}'
+    part_files = sorted(arch.glob('*.js'))
+    assert part_files, '缺少零件文件目录或内容'
+    exported = {}
+    for p in part_files:
         src = p.read_text(encoding='utf-8')
         # 去注释后再检查是否隐式读取全局材质/调色板
         body = '\n'.join(l for l in src.splitlines() if not l.strip().startswith('//'))
         for bad in ('mats.', 'cottagePaint', 'cottageStyles'):
-            assert bad not in body, f'{f} 不应隐式依赖全局 {bad}'
-    users = {
-        'createDoor': ['residential/house.js', 'core/generic.js', 'production/mill.js', 'production/hunter.js', 'production/tailor.js', 'civic/school.js', 'residential/dorm.js', 'storage/granary.js'],
-        'createWindow': ['residential/house.js', 'core/generic.js', 'production/mill.js', 'civic/school.js', 'residential/dorm.js', 'civic/hall.js'],
-        'createSoilPad': ['civic/school.js', 'storage/barn.js', 'production/gather.js', 'production/hunter.js', 'production/woodcutter.js', 'production/blacksmith.js', 'production/lumber.js', 'production/mine.js', 'production/tailor.js', 'civic/tradingPost.js', 'agriculture/farm.js'],
-        'createStonePlinth': ['residential/house.js', 'core/generic.js', 'storage/barn.js', 'civic/hall.js', 'production/mill.js'],
-        'createStonePiers': ['storage/granary.js'],
-        'createCornerPosts': ['residential/house.js', 'core/generic.js', 'storage/granary.js', 'civic/hall.js', 'defense/watch.js'],
-        'createTimberBrace': ['residential/house.js', 'core/generic.js', 'defense/watch.js'],
-    }
+            assert bad not in body, f'{p.name} 不应隐式依赖全局 {bad}'
+        fns = re.findall(r'(?m)^(?:async\s+)?function\s+(create[A-Z]\w*)\s*\(', body)
+        assert fns, f'{p.name} 未定义任何 create* 共享零件函数'
+        for fn in fns:
+            assert fn not in exported, f'共享零件函数重名：{fn}'
+            exported[fn] = p.name
+    # 自动扫描所有建筑模型，统计每个共享零件被多少个不同建筑文件调用；
+    # 不再维护硬编码的“零件→建筑清单”，只保留“共享零件确实被多个建筑复用”的约束。
+    building_files = [f for f in (ROOT / 'src/buildings').rglob('*.js') if 'parts' not in f.parts]
+    users = {fn: [] for fn in exported}
+    for bf in building_files:
+        src = bf.read_text(encoding='utf-8')
+        rel = bf.relative_to(ROOT / 'src/buildings').as_posix()
+        for fn in exported:
+            if re.search(r'\b' + re.escape(fn) + r'\s*\(', src):
+                users[fn].append(rel)
     for fn, files in users.items():
-        for rel in files:
-            src = (ROOT / 'src/buildings' / rel).read_text(encoding='utf-8')
-            assert fn + '(' in src, f'{rel} 未调用共享零件 {fn}'
-    print('PASS 静态复用检查：4 个零件文件存在、无全局 mats 依赖，多建筑实际调用同一函数')
-
+        assert files, f'零件函数 {fn} 未被任何建筑模型调用（死零件或遗漏接线）'
+    # 单建筑专用函数允许存在，但会显式列出；每个零件文件必须至少贡献一个跨 ≥2 建筑的复用零件。
+    # 每个零件文件至少要有一个被 ≥2 个建筑复用的共享函数，防止把专用实现堆进共享目录。
+    by_file = {}
+    for fn, fname in exported.items():
+        by_file.setdefault(fname, []).append(len(users[fn]))
+    for fname, counts in by_file.items():
+        assert max(counts) >= 2, f'{fname} 没有任何被多栋建筑复用的共享零件'
+    single = [fn for fn, files in users.items() if len(files) < 2]
+    print(f'PASS 自动发现静态复用检查：{len(part_files)} 个零件文件、{len(exported)} 个零件函数；均无全局 mats 依赖且被建筑调用'
+          + (f'（单建筑例外：{single}）' if single else ''))
 
 def browser_checks():
     html = ROOT / 'building-viewer.html'

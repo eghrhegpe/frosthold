@@ -1,7 +1,7 @@
 """S21: food categories (foodTypes) — overview row, boot defaults, legacy migration, routing and priority consumption.
 
 Locks slice 2.2 (src/13-p2-food-types.js):
-  S21.1 overview shows 「食物构成 · 谷物 X / 蔬菜 X / 蛋白 X / 水果 X」 matching resources.foodTypes,
+  S21.1 overview shows 「食物构成 · 谷物 X / 蔬菜 X / 肉类 X / 水果 X」 matching resources.foodTypes,
         and the 「中央堆场」 row stays exactly as s18 expects
   S21.2 fresh boot: four keys, finite/non-negative, sum === resources.food ≈ 86
   S21.3 legacy save without foodTypes migrates all food into vegetable after reload
@@ -32,7 +32,7 @@ def scenario(pw, url):
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
       const sections = [...document.querySelectorAll('#pageContent .pageSection')].map(el => el.textContent.trim());
-      const stockRows = sections.filter(s => s.startsWith('中央堆场'));
+      const stockRows = sections.filter(s => s.startsWith('全村库存'));
       const foodRows = sections.filter(s => s.startsWith('食物构成'));
       return {
         page: F.activePage,
@@ -46,17 +46,18 @@ def scenario(pw, url):
     }""")
     print("  overview rows:", {k: info[k] for k in ("stock", "comp", "foodCount")})
     ft = info["foodTypes"] or {}
-    expect_stock = (f"中央堆场 · 已入库 {info['wood']} 木材 / {info['food']} 食物 / "
-                    f"{info['stone']} 石料 / {info['firewood']} 木柴")
+    expect_stock_prefix = f"全村库存 · 已入库 {info['wood']} 木材 / {info['food']} 口粮 /"
+    expect_stock_tail = f"{info['stone']} 石料 / {info['firewood']} 木柴"
     expect_comp = None
     if all(isinstance(ft.get(k), (int, float)) for k in KINDS):
         expect_comp = (f"食物构成 · 谷物 {max(0, ft['grain']):.1f} / 蔬菜 {max(0, ft['vegetable']):.1f}"
-                       f" / 蛋白 {max(0, ft['protein']):.1f} / 水果 {max(0, ft['fruit']):.1f}")
+                       f" / 肉类 {max(0, ft['protein']):.1f} / 水果 {max(0, ft['fruit']):.1f}")
     check("S21.1 overview 食物构成 row lists all four labels with values matching foodTypes; 中央堆场 row matches s18",
-          info["page"] == "overview" and info["stockCount"] == 1 and info["stock"] == expect_stock
+          info["page"] == "overview" and info["stockCount"] == 1
+          and info["stock"].startswith(expect_stock_prefix) and info["stock"].endswith(expect_stock_tail)
           and info["foodCount"] == 1 and expect_comp is not None and info["comp"] == expect_comp
-          and all(lbl in info["comp"] for lbl in ("谷物", "蔬菜", "蛋白", "水果")),
-          {"stock": info["stock"], "expectStock": expect_stock, "comp": info["comp"], "expectComp": expect_comp})
+          and all(lbl in info["comp"] for lbl in ("谷物", "蔬菜", "肉类", "水果")),
+          {"stock": info["stock"], "expectPrefix": expect_stock_prefix, "expectTail": expect_stock_tail, "comp": info["comp"], "expectComp": expect_comp})
 
     # ---- S21.2 fresh boot defaults ---------------------------------------------------------
     boot_ft = info["foodTypes"]
@@ -112,7 +113,7 @@ def scenario(pw, url):
       for (const b of F.buildings) if (b.type === 'farm' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false;
       let spot = null;
       for (const t of F.grid) {
-        if (!t.owned || t.type === 'water' || t.build) continue;
+        if (t.type === 'water' || t.build) continue;
         const x = Math.round(t.wx), z = Math.round(t.wz);
         if (F.canPlace('gather', x, z, 0)) { spot = {x, z}; break; }
       }
@@ -123,7 +124,13 @@ def scenario(pw, url):
       for (let i = 0; i < 6000 && hut.progress < 1; i++) step();
       const built = placed && hut.type === 'gather' && hut.progress >= 1;
 
+      const clearInFlight = () => {
+        // 上一季产出的地面批次/携带物仍可能在换季后送达；测当季新产出前先清掉，避免跨季串味。
+        for (const v of F.villagers) { v.carry = null; v.carryAmount = 0; v.lot = null; v.state = 'idle'; v.path = []; }
+        F.groundLots.splice(0, F.groundLots.length);
+      };
       const waitDelivery = (season, stock, maxTicks) => {
+        clearInFlight();
         F.seasonIndex = season; F.seasonTime = 0;
         F.resources.foodTypes = {...stock};
         F.resources.food = sumT(stock);

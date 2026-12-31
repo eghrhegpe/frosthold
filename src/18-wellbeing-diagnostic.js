@@ -14,7 +14,7 @@
 (function () {
   if (typeof p2 === 'undefined' || !p2 || !p2.pages || !Array.isArray(p2.pages.overviewLines)) return;
 
-  const KIND_LABEL = { grain: '谷物', vegetable: '蔬菜', protein: '蛋白', fruit: '水果' };
+  const KIND_LABEL = { grain: '谷物', vegetable: '蔬菜', protein: '肉类', fruit: '水果' };
   const KIND_ORDER = ['grain', 'vegetable', 'protein', 'fruit'];
   const pct = (x) => Math.round((Number(x) || 0) * 100) + '%';
 

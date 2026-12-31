@@ -4,7 +4,7 @@
 // （enumerable getter 求和；旧代码/测试直接写总量时按原口径分配到品类，但不再保存第二份库存）。
 // 旧存档（food 标量，或 food 标量 + foodTypes）只在 load() 边界由 foodLedgerNormalize() 迁移。
 const FOOD_KINDS=['grain','vegetable','protein','fruit'];
-const FOOD_KIND_LABELS={grain:'谷物',vegetable:'蔬菜',protein:'蛋白',fruit:'水果'};
+const FOOD_KIND_LABELS={grain:'谷物',vegetable:'蔬菜',protein:'肉类',fruit:'水果'};
 const FOOD_TYPES_INITIAL={grain:36,vegetable:30,protein:20,fruit:0};
 
 function foodTypesComplete(t){
@@ -150,7 +150,7 @@ p2.afterLoad.push(function(){
 p2.pages.overviewLines.push(function(){
   const t=resources.foodTypes;
   const show=k=>Number.isFinite(t[k])?Math.max(0,t[k]).toFixed(1):'0.0';
-  return `食物构成 · 谷物 ${show('grain')} / 蔬菜 ${show('vegetable')} / 蛋白 ${show('protein')} / 水果 ${show('fruit')}`;
+  return `食物构成 · ${FOOD_KINDS.map(k=>`${FOOD_KIND_LABELS[k]} ${show(k)}`).join(' / ')}`;
 });
 
 // 建造页农田/采集小屋说明补品类。

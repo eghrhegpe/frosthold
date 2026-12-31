@@ -24,7 +24,7 @@ if(lesson){
  const info={
   house:buildingDefs.house.desc,
   gather:buildingDefs.gather.desc,
-  hunter:'首夏起猎取蛋白与皮革，和采集小屋共享林食，每屋每季最多 9 粮。',
+  hunter:'首夏起猎取肉类与皮革，和采集小屋共享林食，每屋每季最多 9 粮。',
   woodcutter:'2 木劈成基准 4 柴。备够冬耗和 4 柴余量后停工，给工具订单留木。',
   mine:'金色岩格附近可采铁，清障后仍有效。按工具订单采铁，每件工具需要 2 矿。',
   blacksmith:'每件工具消耗 2 矿和 1 木，在「年账」下单。配齐工具后采石工时减半。成品送到堆场才计数。',
