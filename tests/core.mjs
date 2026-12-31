@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { listSourceModules, readSourceModule } from '../tools/src-modules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -99,6 +100,8 @@ globalThis.__sim = {
   get p2(){return p2}, removeLastVillager,
   get buildingDefs(){return buildingDefs},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle,
+  // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
+  makeBuilding, getBuildingModel, listBuildingModels,
   regularForageUsed, regularForageLeft, regularForageTake,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone,
   stagePlacement, confirmPlacement(){ $('mobileConfirm').onclick(); },
@@ -384,8 +387,10 @@ const VALID_STATES = new Set(['idle','toPickup', 'toWork', 'working', 'toBuild',
   const srcDir = path.join(path.dirname(htmlPath), 'src');
   if (fs.existsSync(srcDir)) {
     const norm = s => s.replace(/\r\n/g, '\n').split('\n').filter(l => !/^\s*import\s/.test(l)).map(l => l.trimEnd()).join('\n').trim();
-    const parts = fs.readdirSync(srcDir).filter(f => f.endsWith('.js')).sort();
-    const fromSrc = parts.map(f => fs.readFileSync(path.join(srcDir, f), 'utf8')).join('');
+    // 模块顺序与 build.mjs / bloat-report / verify_event_catalog 共用 tools/src-modules.mjs
+    // （顶层 *.js 排序，src/buildings/** 整组插在 10 与 11 之间）。
+    const parts = listSourceModules(srcDir);
+    const fromSrc = parts.map(f => readSourceModule(srcDir, f)).join('');
     check('T0.1 ' + path.basename(htmlPath) + ' matches src/*.js (' + parts.length + ' modules) — run `node build.mjs` after editing src', norm(gameSrc) === norm(fromSrc),
       norm(gameSrc) === norm(fromSrc) ? parts.length + ' modules in sync' : 'html is stale: src/ was edited without rebuilding');
   }
@@ -2611,6 +2616,46 @@ function scriptedRun() {
  delete legacy.buildStage;
  const restored=boot();simCount++;restored.savedRaw=JSON.stringify(legacy);restored.load();
  check('T12.6 旧档缺前置建筑时按已完工粮仓恢复阶段',restored.buildSeqState().index===2);
+}
+
+// ---- T12.7 建筑模型注册表（阶段 1/3）：house 注册、stone 变体分发与积木结构 ----
+{
+ const sim=boot();simCount++;
+ const models=sim.listBuildingModels();
+ check('T12.7 注册表包含 house，且 listBuildingModels 返回排序数组',
+   Array.isArray(models)&&models.includes('house')&&JSON.stringify(models)===JSON.stringify([...models].sort()),models);
+ const houseFactory=sim.getBuildingModel('house');
+ check('T12.7 getBuildingModel("house") 返回注册工厂',typeof houseFactory==='function');
+ check('T12.7 未注册类型 getBuildingModel 返回 null',sim.getBuildingModel('__not_a_building__')===null);
+
+ // 真实 makeBuilding 路径（THREE 在本测试里是惰性桩，只验证不抛错与 userData 分发）。
+ for(const [type,variant] of [['house',undefined],['house','stone'],['stoneHouse',undefined]]){
+  let g=null,err=null;
+  try{ g=sim.makeBuilding(type,3,4,0,1,variant); }catch(e){ err=String(e&&e.message||e); }
+  check(`T12.7 makeBuilding(${type}${variant?','+variant:''}) 正常产出 Group`,!!g&&!err,err);
+  check(`T12.7 产出 Group 的 userData.type/variant 正确（${type}/${variant||'wood'}）`,
+    !!g&&g.userData&&g.userData.type===type&&g.userData.variant===variant,g&&g.userData);
+ }
+
+ // 用记录型 group 直接驱动注册工厂：验证屋身/屋顶阶段标记、Recess 内收与庭院加入。
+ // （真实几何/像素一致性由浏览器截图回归负责，这里只做粗结构断言，不锁死面数。）
+ const children=[];
+ const mkMesh=()=>({position:{x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z}},rotation:{x:0,y:0,z:0},scale:{x:1,y:1,z:1},userData:{},castShadow:false,receiveShadow:false});
+ const recGroup={children,userData:{},position:{set(){}},rotation:{},add(c){children.push(c);return c;}};
+ const box=(w,h,d,mat,px,py,pz)=>{const m=mkMesh();m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;recGroup.add(m);return m;};
+ const roofPart=m=>{m.userData.stage='roof';return m;};
+ const mats=new Proxy({},{get:()=>({})});
+ houseFactory(recGroup,{box,roofPart,gable(){},wood:{},mats,x:3,z:4,variant:undefined,type:'house'});
+ const roofStaged=children.filter(c=>c.userData&&c.userData.stage==='roof').length;
+ const recessed=children.filter(c=>typeof c.scale.z==='number'&&Math.abs(c.scale.z-.68)<1e-9);
+ const last=children[children.length-1];
+ check('T12.7 house 工厂组合出足量屋身子节点（foundation/walls/门窗/烟囱等，含庭院）',children.length>=20,{count:children.length});
+ check('T12.7 存在 roof 阶段标记子节点（屋顶/山墙构件）',roofStaged>=3,{roofStaged});
+ check('T12.7 Recess 内收作用于屋身：多个子节点 scale.z≈0.68、门前方向 z 被平移',recessed.length>=10&&children.some(c=>Math.abs(c.position.z+.295)<1e-9),{recessed:recessed.length});
+ check('T12.7 庭院作为最后一个子节点加入且未被 Recess 缩放（vertex-color yard）',
+   !!last&&last.userData&&last.userData.stage==='roof'&&typeof last.scale.z!=='number');
+ // x=3,z=4 时 (floor(3/2)+floor(4/2))=1+2=3 为奇数，庭院水平翻转。
+ check('T12.7 棋盘格翻转：(floor(x/2)+floor(z/2)) 为奇数时庭院 scale.x=-1',last&&last.scale&&last.scale.x===-1,{x:last&&last.scale&&last.scale.x});
 }
 
 // ---- T12.3 阶段目标优先；阶段候选齐全后才回退 goal blocker ----

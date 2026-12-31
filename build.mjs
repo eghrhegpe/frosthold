@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { listSourceModules, readSourceModule } from './tools/src-modules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const srcDir = path.join(here, 'src');
@@ -26,12 +27,12 @@ if (!template.includes(MARKER)) { console.error('src/template.html 缺少占位�
 if (!template.includes(STYLE_MARKER)) { console.error('src/template.html 缺少占位符', STYLE_MARKER); process.exit(2); }
 const styles = ['base.css', 'mobile.css', 'lesson.css'].map(file => fs.readFileSync(path.join(srcDir, 'ui', file), 'utf8')).join('\n');
 
-const parts = fs.readdirSync(srcDir).filter(f => f.endsWith('.js')).sort();
+const parts = listSourceModules(srcDir);
 if (!parts.length) { console.error('src/ 下没有 .js 文件'); process.exit(2); }
 
 let body = '';
 for (const f of parts) {
-  let text = fs.readFileSync(path.join(srcDir, f), 'utf8').replace(/\r\n/g, '\n');
+  let text = readSourceModule(srcDir, f).replace(/\r\n/g, '\n');
   if (!text.endsWith('\n')) text += '\n';           // every part closes its own last line
   body += text;
 }

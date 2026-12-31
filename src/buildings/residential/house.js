@@ -1,0 +1,121 @@
+// 民居模型（阶段 3 从 10-defs-buildings.js 的 house/stoneHouse 分支迁出）。
+//
+// 同一个注册模型 'house' 同时服务：
+//   * 木屋：variant 非 'stone'，按地块棋盘格从 4 套 cottageStyles 中确定性选色；
+//   * 石基住宅：variant==='stone'（或直接以 type==='stoneHouse' 调用），固定用第 4 套配色，
+//     基础更高（.34 vs .15），烟囱为石材。
+//
+// 几何/变换与旧内联分支逐行等价：所有 box/gable 调用的参数、顺序、旋转、userData.stage
+// 标记保持不变；屋身生成后先做「Recess the cottage」整体内收（只作用于屋身子节点，
+// 不含随后加入的庭院），庭院再按地块棋盘格决定是否水平翻转。
+//
+// 组合方式：createHouseBuilder 返回一个 ctx 风格的零件集合，build() 按旧代码顺序调用：
+//   foundation → walls → roof(gable) → facade(角柱/窗/斜撑) → door → step
+//   → dormer(山墙上部) → chimney → recess → garden
+// 每个方法只负责一段连续的旧语句，便于后续阶段把通用门窗/墙体进一步抽成 parts。
+
+function createHouseBuilder(g, ctx) {
+  const { box, roofPart, gable, wood, mats, x, z, variant, type } = ctx;
+
+  const stone = variant === 'stone' || type === 'stoneHouse';
+  const style = stone ? 3 : ((Math.floor(x / 2) - Math.floor(z / 2)) % 3 + 3) % 3;
+  const [wallColor, tileColor, doorColor, eaves, rise, side] = cottageStyles[style];
+  const plaster = cottagePaint(wallColor);
+  const timber = cottagePaint(0x65402d);
+  const door = cottagePaint(doorColor);
+  const base = stone ? .34 : .15;
+  const w = 1.72, d = 1.68;
+
+  // 石台基（石基住宅更高）+ 墙身。
+  function foundation() {
+    box(1.84, base, 1.8, mats.stone, 0, base / 2, 0);
+  }
+  function walls() {
+    box(w, eaves - base, d, plaster, 0, (eaves + base) / 2, 0);
+  }
+  function roof() {
+    gable(w, d, eaves, rise, .14, plaster, cottagePaint(tileColor), timber);
+  }
+
+  // 正立面：角柱、前墙竖梁、窗（框/玻璃/窗台）与斜撑。
+  function facade() {
+    for (const s of [-1, 1]) {
+      for (const end of [-1, 1]) box(.105, eaves - base, .105, timber, s * .834, (eaves + base) / 2, end * .817);
+      box(.085, eaves - base, .07, timber, s * .315, (eaves + base) / 2, .86);
+      box(.34, .43, .08, timber, s * .574, .83, .865);
+      box(.255, .33, .04, mats.gold, s * .574, .83, .92);
+      box(.4, .056, .15, wood, s * .574, .603, .905);
+      const brace = box(.068, .91, .105, timber, s * .872, .83, 0);
+      if (style !== 2) brace.rotation.x = s * .68;
+    }
+  }
+
+  // 正门：门框、门板、门把手。
+  function doorPart() {
+    box(.54, 1, .1, timber, 0, .65, .865);
+    box(.438, .914, .06, door, 0, .615, .938);
+    box(.052, .052, .045, mats.gold, .145, .585, .982);
+  }
+  // 门前石阶。
+  function step() {
+    box(.61, .16, .25, mats.stone, 0, .08, 1.02);
+  }
+
+  // 山墙上部：style 1/3 是两根斜撑，其余是小窗/通气口。
+  function dormer() {
+    if (style === 1 || style === 3) {
+      for (const s of [-1, 1]) {
+        const strut = roofPart(box(.075, .52, .06, timber, s * .28, eaves + .223, .87));
+        strut.rotation.z = s * .8;
+      }
+    } else {
+      roofPart(box(.32, .262, .075, timber, 0, eaves + .214, .868));
+      roofPart(box(.226, .177, .04, door, 0, eaves + .214, .925));
+    }
+  }
+
+  // 烟囱（石基用石材，木屋用砖红色）+ 烟囱帽。
+  function chimney() {
+    const top = eaves + rise + .215;
+    roofPart(box(.235, top - eaves, .29, stone ? mats.stone : cottagePaint(0xa75b40), side * .47, (top + eaves) / 2, -.37));
+    roofPart(box(.32, .084, .39, timber, side * .47, top, -.37));
+  }
+
+  // Recess the cottage, not the footprint or the construction scaffold.
+  // 必须在庭院加入之前执行：只内收屋身子节点，庭院保持原坐标。
+  function recess() {
+    for (const part of g.children) {
+      part.position.z = part.position.z * .68 - .295;
+      part.scale.z *= .68;
+      part.position.x *= .94;
+      part.scale.x *= .94;
+    }
+  }
+
+  // 共享顶点色庭院；按棋盘格翻转，使门与朝向在相邻地块间交替。
+  function garden() {
+    const yard = cottageYard();
+    if ((Math.floor(x / 2) + Math.floor(z / 2)) % 2) yard.scale.x = -1;
+    g.add(yard);
+    return yard;
+  }
+
+  function build() {
+    foundation();
+    walls();
+    roof();
+    facade();
+    doorPart();
+    step();
+    dormer();
+    chimney();
+    recess();
+    garden();
+  }
+
+  return { build, foundation, walls, roof, facade, door: doorPart, step, dormer, chimney, recess, garden };
+}
+
+registerBuildingModel('house', function houseBuildingModel(g, ctx) {
+  createHouseBuilder(g, ctx).build();
+});

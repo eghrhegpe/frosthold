@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { listSourceModules } from './src-modules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const root = path.resolve(here, '..');
@@ -87,9 +88,8 @@ function checkBuild() {
 
 export function collectMetrics() {
   const srcDir = path.join(root, 'src');
-  const modules = fs.readdirSync(srcDir)
-    .filter(f => f.endsWith('.js'))
-    .sort()
+  // 与 build.mjs / core T0.1 共用同一套模块顺序（含 src/buildings/ 子树）。
+  const modules = listSourceModules(srcDir)
     .map(file => ({ file, bytes: fs.statSync(path.join(srcDir, file)).size }));
   const jsBytes = modules.reduce((sum, m) => sum + m.bytes, 0);
   const htmlPath = path.join(root, 'frosthold-threejs.html');
@@ -114,7 +114,7 @@ export function formatHuman(m) {
   const add = s => lines.push(s);
   add('# Frosthold 体积与构建体检');
   add('');
-  add(`- src/*.js：${m.src.moduleCount} 个模块，${fmtBytes(m.src.jsBytes)}（参考阈值 ${fmtBytes(m.thresholds.maxSrcJsBytes)}${m.src.jsBytes > m.thresholds.maxSrcJsBytes ? '，已超出仅提示' : ''}）`);
+  add(`- src/**/*.js（含 buildings/ 子树）：${m.src.moduleCount} 个模块，${fmtBytes(m.src.jsBytes)}（参考阈值 ${fmtBytes(m.thresholds.maxSrcJsBytes)}${m.src.jsBytes > m.thresholds.maxSrcJsBytes ? '，已超出仅提示' : ''}）`);
   if (m.html.exists) {
     add(`- 构建 HTML：${fmtBytes(m.html.bytes)}（参考阈值 ${fmtBytes(m.thresholds.maxHtmlBytes)}${m.html.bytes > m.thresholds.maxHtmlBytes ? '，已超出仅提示' : ''}）`);
   } else {

@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { listSourceModules } from '../tools/src-modules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -85,7 +86,8 @@ function extractStringLiterals(text) {
   return values;
 }
 
-const sourceFiles = fs.readdirSync(srcDir).filter(f => f.endsWith('.js')).sort();
+// 与 build.mjs / core T0.1 共用模块顺序（含 src/buildings/ 子树）。
+const sourceFiles = listSourceModules(srcDir);
 const staticTypes = new Set();
 const dynamicWrites = [];
 for (const file of sourceFiles) {
