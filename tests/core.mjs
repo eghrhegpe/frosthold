@@ -3711,6 +3711,42 @@ simCount+=8;
     && chalBoot.SCENARIO.policies.forestry.cutPlan === 'legacy' && chalBoot.forestryPlan(yardC).legacy === true,
     { cLegacy: planC.legacy, fLegacy: planF.legacy, cSize: planC.allowedCuts?.size, fSize: planF.allowedCuts?.size });
 }
+// ---- T48 Phase 5.5-2 工具订单迁入 scenarioRun.toolOrder：订单是经营状态，脱钩 lesson 并兼容旧档 ----
+{
+  const free = boot(12345); simCount++;
+  const prod = free.SCENARIO.policies.production, oldMode = prod.toolTarget;
+  prod.toolTarget = 'order';
+  free.scenarioRun.toolOrder = 0;
+  const t0 = free.productionTargets().tools;
+  free.scenarioRun.toolOrder = 4;
+  const t4 = free.productionTargets().tools;
+  prod.toolTarget = oldMode;
+  check('T48a 自由经营无 lesson（null）启用 toolTarget=order：订单 0→目标 0，订单 4→目标 4，不依赖教学对象',
+    free.lesson === null && t0.target === 0 && t4.target === 4 && t4.orderDemand === t4.demand,
+    { t0: t0.target, t4: t4.target, orderDemand: t4.orderDemand, demand: t4.demand });
+  const chal = boot(12345, true); simCount++;
+  const before = chal.scenarioRun.toolOrder;
+  chal.lesson.order = 6;
+  const aliasWrite = chal.scenarioRun.toolOrder === 6 && chal.productionTargets().tools.target === 6;
+  chal.scenarioRun.toolOrder = 5;
+  const aliasRead = chal.lesson.order === 5;
+  check('T48b 五年挑战 lesson.order 兼容访问器读写 scenarioRun.toolOrder，生产目标直接读取统一订单',
+    before === 0 && aliasWrite && aliasRead, { before, after: chal.scenarioRun.toolOrder, aliasRead });
+  chal.save();
+  const raw = JSON.parse(chal.savedRaw);
+  const savedNew = raw.scenarioRun?.toolOrder === 5 && !Object.prototype.hasOwnProperty.call(raw.lesson || {}, 'order');
+  chal.scenarioRun.toolOrder = 0; chal.savedRaw = JSON.stringify(raw); chal.load();
+  check('T48c 新档把 toolOrder 写入 scenarioRun 并读回；lesson 不再重复持久化 order',
+    savedNew && chal.scenarioRun.toolOrder === 5 && chal.lesson.order === 5,
+    { savedNew, savedOrder: raw.scenarioRun?.toolOrder, loaded: chal.scenarioRun.toolOrder });
+  const legacy = JSON.parse(JSON.stringify(raw));
+  delete legacy.scenarioRun.toolOrder;
+  legacy.lesson.order = 4;
+  chal.scenarioRun.toolOrder = 0; chal.savedRaw = JSON.stringify(legacy); chal.load();
+  check('T48d 旧档缺少 scenarioRun.toolOrder 时从 lesson.order 迁移，并与生产目标一致',
+    chal.scenarioRun.toolOrder === 4 && chal.lesson.order === 4 && chal.productionTargets().tools.target === 4,
+    { toolOrder: chal.scenarioRun.toolOrder, target: chal.productionTargets().tools.target });
+}
 {
   const sim = boot(); simCount++;
   sim.buildings.push({ type: 'house', progress: 1 });

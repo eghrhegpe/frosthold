@@ -6,15 +6,16 @@ function lessonPeriod(){
 }
 let lessonPaused=first30,lessonRecap=false;
 const lesson=first30?{
- arrivals:0,order:0,protect:true,forestUsed:{},huts:{},forestForageKey:null,
+ arrivals:0,protect:true,forestUsed:{},huts:{},forestForageKey:null,
  season:lessonPeriod(),annual:lessonPeriod(),years:[],lastSeason:null,
  millLog:{hand:{work:0,walk:0,haul:0,food:0},water:{work:0,walk:0,haul:0,food:0},build:0,first:null},
  waterDeliveries:[],bestWater:0,waterIdle:0,stable:false,helpUntil:0
 }:null;
-// 计划式移民配额由场景引擎持有，教学习账本只保留同名只读镜像/写入入口。
+// 经营运行时状态由场景引擎持有；教学习账本只保留同名兼容访问器，供旧 UI/测试读写。
 if(lesson)Object.defineProperties(lesson,{
  quota:{get:()=>scenarioRun.quota,set:v=>{scenarioRun.quota=v}},
  quotaYear:{get:()=>scenarioRun.quotaYear,set:v=>{scenarioRun.quotaYear=v}},
+ order:{get:()=>scenarioRun.toolOrder,set:v=>{scenarioRun.toolOrder=v}},
 });
 // The full catalog and mobile tray both read the rows assembled by the P2 modules.
 if(lesson){

@@ -3,7 +3,14 @@
 //    immigration.mode 只决定「何时调用」：growth 在 stepWorld 定时检查，scheduled 在换季由 advanceSeason 触发。
 // 2) 公共林食账本：一棵树每季产出 perTreeSeasonYield，采集小屋与狩猎小屋共享；perBuildingSeasonCap/
 //    firstSeasonAvailable/reserveOnAssign 都是参数，不再有第二套票据算法。
-const scenarioRun={quota:0,quotaYear:0}; // 计划式移民的运行时请求（lesson.quota/quotaYear 是它的别名）
+// 场景运行时状态由引擎持有：计划式移民配额、工具订单、林木保护开关、教学救济截止时间。
+// lesson 上只保留同名兼容访问器，不再让模拟规则依赖教学对象是否存在。
+const scenarioRun={quota:0,quotaYear:0,toolOrder:0};
+function setToolOrder(count){
+ const n=Number(count);
+ scenarioRun.toolOrder=Number.isFinite(n)&&n>0?Math.floor(n):0;
+ return scenarioRun.toolOrder;
+}
 // 粮食预测链：作物成熟 → 收割/搬运入库原粮 → 磨坊加工 → 成品搬运入仓，只有当每一批预计
 // 产出真正变成可食用口粮后才进入口粮到账时间表；预留/计划期内的库存最低点必须不低于安全下限。
 const FOOD_FORECAST={minWindow:180,harvestHaul:18,millOutputHaul:6,fallbackWindow:360,buffer:30,reserveMin:1e-6};

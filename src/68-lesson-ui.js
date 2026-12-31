@@ -255,7 +255,7 @@ function lessonClick(cmd){
   lessonMark(lessonPin===arg?null:lessonPlans.find(p=>p.id===arg));
   if(lessonPin&&mobileHUD.matches)closePage();
  }else if(act==='restore')lesson.skipped={};
- else if(act==='tools')lesson.order=lesson.order?0:6;
+ else if(act==='tools')setToolOrder(lesson.order?0:6);
  else if(act==='help')lesson.helpUntil=gameTime+90;
  else if(act==='protect')lesson.protect=!lesson.protect;
  if(['order','quota','delay','skip','restore','tools','help','protect'].includes(act))save();
