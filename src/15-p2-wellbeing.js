@@ -18,6 +18,8 @@ const P2_LOW_HAPPINESS=30;
 const P2_MOPEY_WORK_INTERVAL=9;
 const P2_BREACH_WINDOW=120;
 const P2_NUTRITION_KINDS=['grain','vegetable','protein','fruit'];
+// 面包是谷物制品：计入 grain 营养覆盖与多样性，但不新增第五营养维度（营养均值仍按四类算）。
+function p2NutritionKindStock(ft,k){return k==='grain'?(Number(ft?.grain)||0)+(Number(ft?.bread)||0):(Number(ft?.[k])||0);}
 const P2_NUTRITION_PER_CAPITA=.5;   // 每人每类 0.5 份即可视为该品类完全满足
 const P2_NUTRITION_SMOOTH=20;       // 满足率 EMA 时间常数（秒）
 const P2_HEALTH_GROWTH_MIN=50;
@@ -35,7 +37,7 @@ function p2NutritionCoverage(){
   const ft=resources.foodTypes||{};
   const need=Math.max(1,villagers.length)*P2_NUTRITION_PER_CAPITA;
   const out={};
-  for(const k of P2_NUTRITION_KINDS)out[k]=clamp((ft[k]||0)/need,0,1);
+  for(const k of P2_NUTRITION_KINDS)out[k]=clamp(p2NutritionKindStock(ft,k)/need,0,1);
   return out;
 }
 function p2NutritionInit(){
@@ -65,7 +67,7 @@ function p2WellbeingTargets(){
   let nutrition=0,variety=0;
   for(const k of P2_NUTRITION_KINDS){
     nutrition+=rate[k];
-    if((ft[k]||0)>=1)variety++;
+    if(p2NutritionKindStock(ft,k)>=1)variety++;
   }
   nutrition/=P2_NUTRITION_KINDS.length;
   // 市集分发加成（R5）：默认 0；clamp 到 1，健康公式其余部分不变。

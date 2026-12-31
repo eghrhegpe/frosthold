@@ -19,7 +19,7 @@ const FOOD_DIAG_LOW_FOOD=20;
 //   grain：农田收割得原粮（16 cropDefinitions.barley.goods='rawGrain', yield=6），经水磨/议事厅加工成口粮；
 //   vegetable：采集小屋春/夏/冬（13 kindFor）；fruit：采集小屋秋季；protein：狩猎小屋（14）。
 const FOOD_DIAG_SOURCE_HINT={
-  grain:'谷物靠农田收割，原粮需水磨或议事厅加工',
+  grain:'原粮靠农田收割，可直接食用；也可磨面粉做面包',
   vegetable:'蔬菜靠采集小屋（春/夏/冬）',
   protein:'蛋白靠狩猎小屋',
   fruit:'水果靠采集小屋（秋季）'
@@ -28,15 +28,20 @@ const FOOD_DIAG_SOURCE_HINT={
 // 当前库存口径的人均覆盖（与 15-p2-wellbeing.js p2NutritionCoverage 同公式）。
 // 单独包一层 typeof 防御：若文件拼接顺序变化或 p2.wellbeing 尚未就绪，返回零值而不是抛错。
 function foodDiagCoverage(){
-  const out={grain:0,vegetable:0,protein:0,fruit:0};
+  const keys=typeof P2_NUTRITION_KINDS!=='undefined'?P2_NUTRITION_KINDS:['grain','vegetable','protein','fruit'];
+  const out={};
+  for(const k of keys)out[k]=0;
   try{
     if(typeof p2NutritionCoverage==='function'){
       const c=p2NutritionCoverage();
-      for(const k of FOOD_KINDS)out[k]=Number.isFinite(c[k])?c[k]:0;
+      for(const k of keys)out[k]=Number.isFinite(c[k])?c[k]:0;
     }else{
       const ft=resources.foodTypes||{};
       const need=Math.max(1,villagers.length)*P2_NUTRITION_PER_CAPITA;
-      for(const k of FOOD_KINDS)out[k]=clamp((ft[k]||0)/need,0,1);
+      for(const k of keys){
+       const stock=k==='grain'?(Number(ft.grain)||0)+(Number(ft.bread)||0):(Number(ft[k])||0);
+       out[k]=clamp(stock/need,0,1);
+      }
     }
   }catch(e){/* 诊断永不阻断渲染 */}
   return out;
@@ -60,20 +65,21 @@ function foodChainDiagnostic(){
     }
   }catch(e){nutritionPct=null;}
 
-  // 最缺品类：覆盖最低者；并列按 grain→vegetable→protein→fruit（与 13 deductFoodTypes 同序）。
-  let weakestKey=FOOD_KINDS[0],weakestValue=coverage[FOOD_KINDS[0]];
-  for(let i=1;i<FOOD_KINDS.length;i++){
-    const k=FOOD_KINDS[i];
+  // 最缺品类：覆盖最低者；并列按 grain→vegetable→protein→fruit（营养四维，面包计入 grain 覆盖）。
+  const covKeys=Object.keys(coverage);
+  let weakestKey=covKeys[0],weakestValue=coverage[covKeys[0]];
+  for(let i=1;i<covKeys.length;i++){
+    const k=covKeys[i];
     if(coverage[k]<weakestValue){weakestValue=coverage[k];weakestKey=k;}
   }
-  const missingKinds=FOOD_KINDS.filter(k=>(coverage[k]||0)<1e-9);
+  const missingKinds=covKeys.filter(k=>(coverage[k]||0)<1e-9);
 
-  // 原粮瓶颈：成品口粮已低于警戒线，却有未加工原粮（rawGrain 不进 resources.food，
-  // 不能直接吃；见 35-hud.js grainStock/totalGrain、42-harvest.js finishLot 的 rawGrain 分支）。
-  let rawGrain=0;
-  try{rawGrain=typeof totalGrain==='function'?Math.max(0,totalGrain()):0;}catch(e){rawGrain=0;}
+  // 三层语义诊断：原粮可直接吃；面粉是不可直接食用的中间品，低口粮时提示可能卡在加工链。
+  const grain=typeof totalGrain==='function'?Math.max(0,totalGrain()):0;
+  const bread=Math.max(0,Number(resources.foodTypes?.bread)||0);
+  const flour=Math.max(0,Number(resources.flour)||0);
   const lowFinished=food<FOOD_DIAG_LOW_FOOD;
-  const processingBacklog=lowFinished&&rawGrain>1e-6;
+  const flourBacklog=lowFinished&&flour>1e-6;
 
   // 运输/磨坊只读快照：让玩家分清“地里有原粮没搬”“水磨缺料”还是“成品积压”。
   let groundRawAmount=0,groundRawLots=0,rawInTransit=0;
@@ -90,7 +96,7 @@ function foodChainDiagnostic(){
       if(b.type!=='mill'||b.progress!==1||b.active===false)continue;
       millTotal++;
       const w=(b.workers||[])[0];
-      const waitingOut=typeof fieldLots==='function'?fieldLots(b).filter(l=>l.kind==='food'&&!l.worker).length:0;
+      const waitingOut=typeof fieldLots==='function'?fieldLots(b).filter(l=>(l.kind==='flour'||l.foodKind==='flour')&&!l.worker).length:0;
       if(w&&w.state==='working')millProcessing++;
       else if((b.millGrain||0)<=0)millWaitingGrain++;
       else if(waitingOut>=2)millBlocked++;
@@ -102,7 +108,7 @@ function foodChainDiagnostic(){
     pop,winter,rate,food,seconds,seasons:seconds/FOOD_DIAG_SEASON_SECONDS,
     coverage,nutritionPct,
     weakestKey,weakestValue,missingKinds,
-    rawGrain,lowFinished,processingBacklog,
+    grain,bread,flour,lowFinished,flourBacklog,
     groundRawAmount,groundRawLots,rawInTransit,
     millTotal,millProcessing,millWaitingGrain,millWaitingWorker,millBlocked,
     starving:food<=1e-9
@@ -118,11 +124,11 @@ function foodChainDiagnosticLine(){
   const covText=`谷 ${foodDiagPct(d.coverage.grain)} / 蔬 ${foodDiagPct(d.coverage.vegetable)} / 蛋 ${foodDiagPct(d.coverage.protein)} / 果 ${foodDiagPct(d.coverage.fruit)}`;
   let head;
   if(d.starving){
-    head='口粮诊断 · 已断粮：日常消耗无法满足，健康将持续下降（原粮需加工后才能食用）';
+    head='口粮诊断 · 已断粮：日常消耗无法满足，健康将持续下降（原粮可直接食用；面粉需经面包房烘焙才能入口）';
   }else{
     const secs=Math.round(d.seconds);
     const seasons=d.seasons.toFixed(1);
-    head=`口粮诊断 · 按${d.winter?'冬季':'当前季节'}日常消耗 ${d.rate.toFixed(3)}/秒，现存 ${d.food.toFixed(1)} 约撑 ${secs} 秒（${seasons} 季；不含新居民/狼袭等一次性支出）`;
+    head=`口粮诊断 · 按${d.winter?'冬季':'当前季节'}日常消耗 ${d.rate.toFixed(3)}/秒，现存即食口粮 ${d.food.toFixed(1)}（原粮 ${d.grain.toFixed(1)} + 面包 ${d.bread.toFixed(1)} 等）约撑 ${secs} 秒（${seasons} 季；不含新居民/狼袭等一次性支出）`;
   }
 
   let weak;
@@ -138,10 +144,8 @@ function foodChainDiagnosticLine(){
   }
 
   let backlog='';
-  if(d.processingBacklog){
-    backlog=`；另有原粮 ${d.rawGrain.toFixed(1)} 尚未加工，若水磨/议事厅产能或搬运跟不上，成品粮会继续见底`;
-  }else if(d.starving&&d.rawGrain>1e-6){
-    backlog=`；仓内还有原粮 ${d.rawGrain.toFixed(1)}，需水磨/议事厅加工`;
+  if(d.flourBacklog){
+    backlog=`；另有面粉 ${d.flour.toFixed(1)}（非即食中间品），需面包房+木柴烘焙成面包才算即食口粮`;
   }
 
   let logistics='';
@@ -154,7 +158,7 @@ function foodChainDiagnosticLine(){
 
   const nutrition=d.nutritionPct==null?'--':`${d.nutritionPct}%`;
   const body=`${head} · 平滑营养满足率 ${nutrition}（即时覆盖 ${covText}） · ${weak}${backlog}${logistics}`;
-  const coverageAvg=Object.values(d.coverage).reduce((sum,v)=>sum+(Number(v)||0),0)/FOOD_KINDS.length;
+  const coverageAvg=Object.values(d.coverage).reduce((sum,v)=>sum+(Number(v)||0),0)/Math.max(1,Object.keys(d.coverage).length);
   const coveragePct=d.nutritionPct==null?Math.round(coverageAvg*100):d.nutritionPct;
   const summary=d.starving?'口粮诊断 · 已断粮':`口粮诊断 · 覆盖率 ${coveragePct}%`;
   return overviewFoldHtml('food-diagnostic',summary,body);

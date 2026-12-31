@@ -15,7 +15,7 @@ function siteFacts(b){
   return ['🛏️',b.active===false?'0':'+'+HOUSE_BEDS,stone?'石基住宅床位':'住宅床位','全村入住 '+villagers.length+' / '+popCap()+' · 木柴 '+n(resources.firewood)+heatNote+(b.active!==false&&popCap()-HOUSE_BEDS<villagers.length?' · 剩余床位不足以关闭':'')];
  }
  if(t==='watch')return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒','射程 9 格 · 每秒伤害 3 · '+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')];
- if(t==='granary'||t==='barn')return ['📦',n(storedFood(b)+grainStock(b))+'/'+storageCapacity(b),'本仓库存','口粮 '+storedFood(b).toFixed(1)+' · 原粮 '+grainStock(b).toFixed(1)+' · 在途预留 '+reservedFood(b).toFixed(1)];
+ if(t==='granary'||t==='barn')return ['📦',n(storedFood(b)+storedFlour(b))+'/'+storageCapacity(b),'本仓库存','口粮 '+storedFood(b).toFixed(1)+' · 面粉 '+storedFlour(b).toFixed(1)+'（非即食） · 在途预留 '+reservedFood(b).toFixed(1)];
  const key=siteStockKey(t),stock=n(resources[key]||0);
  if(!key)return ['📖','查看',buildingDefs[t].label,buildingInfo(b).detail];
  let info='';
@@ -24,10 +24,10 @@ function siteFacts(b){
  if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · 铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();
  if(t==='woodcutter')info='每批 2 木材 · 木材库存 '+n(resources.wood);
- if(t==='mill')info=`原粮 ${(b.millGrain||0).toFixed(1)} / ${GRAIN_PROCESS.waterInputBuffer} · 在途 ${groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)} · 每批最多 ${GRAIN_PROCESS.waterBatch}`;
- if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 启用水磨 ${workingMills().length}`;
+ if(t==='mill')info=`机内待磨原粮 ${(b.millGrain||0).toFixed(1)} / ${GRAIN_PROCESS.waterInputBuffer} · 在途原粮 ${groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)} · 每批最多 ${GRAIN_PROCESS.waterBatch} → 等量面粉`;
+ if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())} · 启用水磨 ${workingMills().length}`;
  const fuelAuto=t==='woodcutter'&&b.stopAt==null?` · 自动覆盖目标 ${n(fuelCoverTarget())} 柴`:``;
- return [{wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(stockReached(b)?'已达停产线':'库存停产线'),
+ return [{wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',flour:'🥣',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(stockReached(b)?'已达停产线':'库存停产线'),
   info+'。全村库存 '+stock+' · 本楼停产线 '+(b.stopAt??'自动')+fuelAuto];
 }
 function siteIcon(id,icon,value,label,visibleLabel){
@@ -66,7 +66,7 @@ function refreshSiteStaff(opening=false){
  $('demolish').hidden=!remove;
  if(remove){
   $('siteHeading').textContent='拆除 · '+buildingDefs[b.type].label;
-  const blocked=done&&(b.type==='granary'||b.type==='barn')&&storedFood(b)+grainStock(b)>1e-6?(b.type==='barn'?'仓库仍有库存':'粮仓仍有库存'):$('siteToggle').disabled?'剩余床位不足':'';
+  const blocked=done&&(b.type==='granary'||b.type==='barn')&&storedFood(b)+storedFlour(b)>1e-6?(b.type==='barn'?'仓库仍有库存':'粮仓仍有库存'):$('siteToggle').disabled?'剩余床位不足':'';
   $('inspectText').textContent=blocked||(b.region?'仅拆除所选地格':'回收木材 '+(done?Math.floor((buildingDefs[b.type].cost.wood||0)*.35):b.materialsDelivered||0));
   $('demolish').disabled=!!blocked||b.type==='hall';
  }else if(crew){

@@ -35,21 +35,21 @@ function granaries(){return buildings.filter(b=>(b.type==='granary'||b.type==='b
 function storedFood(store){
  return store ? store.foodStock||0 : Math.max(0,resources.food-granaries().reduce((sum,b)=>sum+(b.foodStock||0),0));
 }
-function grainStock(store){return store ? store.rawGrain||0 : resources.rawGrain||0}
-function changeGrainStock(store,delta){
- const stock=store||resources;
- stock.rawGrain=grainStock(store)+delta;
+// 面粉是独立物理库存（不可直接食用），与可食 foodStock 一起占仓容。
+function storedFlour(store){
+ return store ? store.flourStock||0 : Math.max(0,(resources.flour||0)-granaries().reduce((sum,b)=>sum+(b.flourStock||0),0));
 }
-function totalGrain(){return grainStock(null)+granaries().reduce((sum,b)=>sum+grainStock(b),0)}
+function totalFlour(){return Math.max(0,Number(resources.flour)||0)}
+function totalGrain(){return Math.max(0,Number(resources.foodTypes?.grain)||0)}
 function storageRoom(store,except){
  if(store?.active===false)return 0;
- const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-grainStock(store);
- // 场景策略：中央堆场为成品口粮交付保留的容量（原粮不能占）。
+ const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-storedFlour(store);
+ // 场景策略：中央堆场为可食口粮交付保留的容量（原粮批次在落地前仍用同一预留规则）。
  const storagePolicy=SCENARIO.policies.storage;
  const buffer=storagePolicy.depotRawGrainBuffer&&!store&&except?.kind==='rawGrain'?storagePolicy.depotRawGrainBuffer:0;
- // 生产链容量要求：全局为磨坊成品保留余量，避免原粮占满后磨完无处入库。
+ // 生产链容量要求：全局为磨坊面粉成品保留余量，避免粮食占满后磨完无处入库。
  const rawSlack=except?.kind==='rawGrain'?storagePolicy.millOutputHeadroom:0;
- const globalRoom=foodCap()-resources.food-totalGrain()-millGrainTotal()-reservedFood(undefined,except)-rawSlack;
+ const globalRoom=foodCap()-resources.food-(resources.flour||0)-millGrainTotal()-reservedFood(undefined,except)-rawSlack;
  return Math.max(0,Math.min(free-buffer-reservedFood(store,except),globalRoom));
 }
 function refreshHUD(){syncStockpile();
@@ -68,12 +68,12 @@ function buildingDetails(b){
  case 'house':case 'hall':case 'dorm':{
   const cap=b.type==='house'?HOUSE_BEDS:b.type==='hall'?HALL_BEDS:FAMILY_DORM_CAP;
   const beds='入住 '+(b.occupants||0)+' / '+cap+' 人';
-  if(b.type==='hall')return ['',beds+' · '+(jobLimit(b)?'可安排手磨':'手磨待命')+'。全村原粮 '+n(totalGrain())+'。'];
+  if(b.type==='hall')return ['',beds+' · '+(jobLimit(b)?'可安排手磨':'手磨待命')+'。全村原粮 '+n(totalGrain())+' · 面粉 '+n(totalFlour())+'。'];
   return [(b.occupants||0)>=cap?'已住满':'有空床',beds+'。'+(b.type==='dorm'?def.desc:'全村人口 '+villagers.length+' / '+popCap()+'。')];
  }
  case 'granary':case 'barn':{
-  const food=storedFood(b),grain=grainStock(b),room=storageRoom(b);
-  return [room<=0?'暂不可收货':'可收货',`已存 ${(food+grain).toFixed(1)} / ${storageCapacity(b)} · 口粮 ${n(food)} · 原粮 ${n(grain)}\n在途预留 ${n(reservedFood(b))} · 可收口粮 ${n(room)}`];
+  const food=storedFood(b),flour=storedFlour(b),room=storageRoom(b);
+  return [room<=0?'暂不可收货':'可收货',`已存 ${(food+flour).toFixed(1)} / ${storageCapacity(b)} · 可食口粮 ${n(food)} · 面粉 ${n(flour)}（非即食）\n在途预留 ${n(reservedFood(b))} · 可收物资 ${n(room)}`];
  }
  case 'plot':case 'farm':{
   const group=fieldGroup(b),lots=group.flatMap(fieldLots);
@@ -82,8 +82,8 @@ function buildingDetails(b){
   return ['',crop+'\n待运 '+fieldHaulStatus(group)+' · 在途 '+lots.filter(l=>l.worker?.carry).length+' 批'];
  }
  case 'mill':{
-  const waiting=fieldLots(b).filter(l=>l.kind==='food'&&!l.worker).length;
-  return [waiting>=GRAIN_PROCESS.waterOutputWait?'等待搬运':b.millGrain>0?'':'等待原粮',`待磨原粮 ${n(b.millGrain)} / ${GRAIN_PROCESS.waterInputBuffer} · 口粮待取 ${waiting} 批\n全村仓储原粮 ${n(totalGrain())}`];
+  const waiting=fieldLots(b).filter(l=>(l.kind==='flour'||l.foodKind==='flour')&&!l.worker).length;
+  return [waiting>=GRAIN_PROCESS.waterOutputWait?'等待搬运':b.millGrain>0?'':'等待原粮',`待磨原粮 ${n(b.millGrain)} / ${GRAIN_PROCESS.waterInputBuffer} · 面粉待取 ${waiting} 批\n全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())}`];
  }
  case 'lumber':{
   const {cut,plant}=forestOptions(b),candidates=forestryCandidates(b,{cut:true,plant:true});
@@ -99,11 +99,11 @@ function buildingDetails(b){
  }
  case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴。\n全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
-  const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),bread=n(t.bread),fuel=n(resources.firewood||0);
+  const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),grain=n(resources.foodTypes.grain),bread=n(t.bread),fuel=n(resources.firewood||0);
   const lack=flour<2?'缺少面粉':fuel<1?'缺少木柴':'';
   const done=eff+1e-7>=t.target;
   const state=lack||(done?'储备达标':'');
-  return [state,`每 6 秒消耗 2 面粉 + 1 木柴烘焙 3 面包；面包不能再当面粉。\n可用面粉 ${flour} · 面包 ${bread} · 待运 ${n(t.pending)} / 谷物合计目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
+  return [state,`每 6 秒消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库。\n可用面粉 ${flour} · 原粮 ${grain} + 面包 ${bread} · 待运 ${n(t.pending)} / 即食谷物目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
  }
  case 'stonePit':{
   const left=pitStock(footprintCells(b.type,b.x,b.z,b.rot));

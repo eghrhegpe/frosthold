@@ -43,12 +43,12 @@ def scenario(pw, url):
               kindBakery: F.p2.food.kindFor({job:{type:'bakery'}})};
     }""")
     print("  initial:", init, "\n  ui:", ui)
-    check("S36.1 未解锁阶段 4 时建造条隐藏/锁定；解锁后出现精确按钮「%s」、农业分类卡片可点进入放置模式并关闭面板（p2.food.kindFor=bakery→grain）" % BTN,
+    check("S36.1 未解锁阶段 4 时建造条隐藏/锁定；解锁后出现精确按钮「%s」、农业分类卡片可点进入放置模式并关闭面板（p2.food.kindFor=bakery→bread）" % BTN,
           init["hidden"] is True and init["locked"] in ("1", "true", True)
           and ui["hidden"] is False and ui["text"] == BTN
           and ui["cardText"] is not None and "30 木材" in ui["cardText"] and "12 石料" in ui["cardText"]
           and ui["disabled"] is False and ui["mode"] == "bakery" and ui["closed"] is True
-          and ui["isProd"] and ui["hasDesc"] and ui["kindBakery"] == "grain",
+          and ui["isProd"] and ui["hasDesc"] and ui["kindBakery"] == "bread",
           {"init": init, "ui": ui})
 
     # ---- S36.2 真实付费建造：立即扣 12 石，30 木材由工人运到工地并完工 -----------------------------
@@ -93,11 +93,10 @@ def scenario(pw, url):
           and abs(built["woodCostNet"] - 30) < 1e-6,
           built)
 
-    # ---- S36.3 真实链式经营：原粮(6) → 水磨 → 面粉(6) → 面包房 → 面包(9)；目标 48 未达故不触发停产 -
+    # ---- S36.3 真实链式经营：原粮(6) → 水磨 → 面粉(6，非即食) → 面包房 → 面包(9) ----------------
     chain = page.evaluate(r"""() => {
       const F = window.__frost;
       const bakery = F.buildings.find(b => b.type === 'bakery' && b.progress >= 1);
-      // 放一座水磨（邻水），免费完工，只为验证链路；其余建筑全部停用
       let ms = null;
       for (let x = -12; x <= 12 && !ms; x++) for (let z = -12; z <= 12 && !ms; z++) {
         if (F.canPlace('mill', x, z, 0) === true) ms = {x, z};
@@ -107,55 +106,56 @@ def scenario(pw, url):
       for (let i = 0; i < 8000 && mill && mill.progress < 1; i++) {
         F.seasonIndex = 1; F.seasonTime = 0; F.stepWorld(0.05);
       }
-      // 先停掉全部建筑并清空地面物资，避免前一段施工留下的在途物资污染统计
+      // 停掉全部建筑、清空在途与地面物资，隔离出唯一的 6 原粮 → 面粉 → 面包链
       for (const b of F.buildings) b.active = false;
+      F.groundLots.splice(0, F.groundLots.length);
       for (const v of F.villagers) { v.job = null; v.state = 'idle'; v.path = []; v.carry = null; v.carryAmount = 0; v.lot = null; v.wait = 0; }
-      F.resources.foodTypes = {grain: 0, vegetable: 150, protein: 0, fruit: 0};
-      F.resources.rawGrain = 0; F.resources.firewood = 10;
-      F.fast(15, 0.05);
-      for (const v of F.villagers) { v.job = null; v.state = 'idle'; v.path = []; v.carry = null; v.carryAmount = 0; v.lot = null; v.wait = 0; }
+      F.resources.foodTypes = {grain: 6, vegetable: 150, protein: 0, fruit: 0, bread: 0};
+      F.resources.flour = 0;
+      F.resources.rawGrain = 0;
+      F.resources.firewood = 10;
       if (bakery) bakery.active = true;
       if (mill) mill.active = true;
       F.seasonIndex = 1; F.seasonTime = 0; F.raidTimer = 1e9; F.popTimer = 1e9;
-      F.resources.rawGrain = 6;
-      F.resources.foodTypes = {grain: 0, vegetable: 150, protein: 0, fruit: 0};
-      F.resources.firewood = 10;
-      const del0 = F.deliveries.food || 0;
+      const delFood0 = F.deliveries.food || 0, delFlour0 = F.deliveries.flour || 0;
       const baked0 = F.resources.breadBaked || 0, used0 = F.resources.flourUsed || 0, fuel0 = F.resources.bakeryFuelUsed || 0;
-      const raw0 = F.resources.rawGrain;
-      let carryFood = false;
+      let carryFood = false, sawFlourLot = false;
       for (let i = 0; i < 16000; i++) {
         F.seasonIndex = 1; F.seasonTime = 0;
         F.stepWorld(0.05);
         if (F.villagers.some(v => v.carry === 'food')) carryFood = true;
-        if (F.resources.rawGrain <= 1e-9 && (F.resources.breadBaked || 0) - baked0 >= 9
-            && (F.resources.foodTypes.grain || 0) >= 9 - 1e-6
-            && !F.groundLots.some(l => l.kind === 'food' || l.kind === 'rawGrain')) break;
+        if (F.groundLots.some(l => l.kind === 'flour' || l.foodKind === 'flour')) sawFlourLot = true;
+        const lotsLeft = F.groundLots.some(l => l.kind === 'food' || l.kind === 'rawGrain' || l.kind === 'flour');
+        if ((F.resources.breadBaked || 0) - baked0 >= 9 && (F.resources.foodTypes.bread || 0) >= 9 - 1e-6
+            && (F.resources.foodTypes.grain || 0) <= 1e-9 && (F.resources.flour || 0) <= 1e-9
+            && (!mill || (mill.millGrain || 0) <= 1e-9) && !lotsLeft) break;
       }
-      const raw = F.resources.rawGrain || 0;
-      const grain = F.resources.foodTypes.grain || 0;
-      const baked = (F.resources.breadBaked || 0) - baked0;
-      const used = (F.resources.flourUsed || 0) - used0;
-      const fuel = (F.resources.bakeryFuelUsed || 0) - fuel0;
-      const dFood = (F.deliveries.food || 0) - del0;
       return {millPlaced: mp, millBuilt: !!mill && mill.progress >= 1,
-              raw0, raw, grain, baked, used, fuel, dFood, fuelLeft: F.resources.firewood,
-              carryFood, target: F.p2.bakery.target(), pending: F.p2.bakery.pending(),
+              grain: F.resources.foodTypes.grain || 0, bread: F.resources.foodTypes.bread || 0,
+              flour: F.resources.flour || 0,
+              baked: (F.resources.breadBaked || 0) - baked0,
+              used: (F.resources.flourUsed || 0) - used0,
+              fuel: (F.resources.bakeryFuelUsed || 0) - fuel0,
+              dFood: (F.deliveries.food || 0) - delFood0,
+              dFlour: (F.deliveries.flour || 0) - delFlour0,
+              fuelLeft: F.resources.firewood, carryFood, sawFlourLot,
+              target: F.p2.bakery.target(), pending: F.p2.bakery.pending(),
               millGrainIn: mill ? mill.millGrain || 0 : null,
-              lots: F.groundLots.filter(l => l.kind === 'food' || l.kind === 'rawGrain').length};
+              lots: F.groundLots.filter(l => l.kind === 'food' || l.kind === 'rawGrain' || l.kind === 'flour').length};
     }""")
     print("  mill->bakery chain:", chain)
-    # 1 批水磨：6 原粮→6 谷物(面粉)；面粉 6 支持 3 批面包（每批净 +1 谷物）：最终谷物 9，面包 9，耗面粉 6、木柴 3，
-    # 交付食物合计 = 6（磨坊）+ 9（面包）= 15；总食物目标 48 未达到，故面包房仍应继续开岗（不会提前停产）。
-    check("S36.3 磨坊→面包房链：6 原粮→水磨 6 面粉（foodTypes.grain）→面包房消耗 2 面粉+1 木柴/批产出 3 面包，3 批后谷物 9、面包 9、耗面粉 6/木柴 3、交付食物 +15",
-          chain["millPlaced"] and chain["millBuilt"] and abs(chain["raw"] - 0) < 1e-6
-          and abs(chain["grain"] - 9) < 1e-6 and chain["baked"] == 9
-          and chain["used"] == 6 and chain["fuel"] == 3
-          and abs(chain["dFood"] - 15) < 1e-6 and chain["carryFood"] is True
+    # 水磨消耗 6 原粮产出 6 独立面粉（deliveries.flour +6，不进即食）；面包房 3 批各耗 2 面粉+1 木柴产 3 面包：
+    # 最终原粮 0、面粉 0、面包 9、即食谷物可食总量 = 原粮0+面包9；交付面包 +9、木柴 10→7。
+    check("S36.3 磨坊→面包房链：6 原粮→水磨 6 独立面粉（不可直接食用）→面包房消耗 2 面粉+1 木柴/批产出 3 面包，3 批后原粮 0、面粉 0、面包 9、耗面粉 6/木柴 3、面包交付 +9",
+          chain["millPlaced"] and chain["millBuilt"] and abs(chain["grain"]) < 1e-6
+          and abs(chain["flour"]) < 1e-6 and abs(chain["bread"] - 9) < 1e-6 and chain["baked"] == 9
+          and chain["used"] == 6 and chain["fuel"] == 3 and abs(chain["dFlour"] - 6) < 1e-6
+          and abs(chain["dFood"] - 9) < 1e-6 and abs(chain["fuelLeft"] - 7) < 1e-6
+          and chain["carryFood"] is True and chain["sawFlourLot"] is True
           and chain["lots"] == 0 and chain["target"] == 48,
           chain)
 
-    # ---- S36.4 目标停产：46 谷物 / 5 木柴 → 恰好 2 批 → 48 谷物 / 3 木柴 / 6 面包，然后停岗 --------
+    # ---- S36.4 目标停产：原粮 44 + 独立面粉 4 / 木柴 5 → 恰好 2 批 → 面包 6、面粉 0、木柴 3，然后停岗 --------
     stop = page.evaluate(r"""() => {
       const F = window.__frost;
       const bakery = F.buildings.find(b => b.type === 'bakery' && b.progress >= 1);
@@ -163,10 +163,11 @@ def scenario(pw, url):
       if (mill) mill.active = false;
       for (const b of F.buildings) if (b !== bakery) b.active = false;
       bakery.active = true;
+      F.groundLots.splice(0, F.groundLots.length);
       for (const v of F.villagers) { v.job = null; v.state = 'idle'; v.path = []; v.carry = null; v.carryAmount = 0; v.lot = null; v.wait = 0; }
       F.seasonIndex = 1; F.seasonTime = 0; F.raidTimer = 1e9; F.popTimer = 1e9;
-      F.resources.foodTypes = {grain: 46, vegetable: 150, protein: 0, fruit: 0};
-      F.resources.breadStock = 0;
+      F.resources.foodTypes = {grain: 44, vegetable: 150, protein: 0, fruit: 0, bread: 0};
+      F.resources.flour = 4;
       F.resources.firewood = 5;
       const baked0 = F.resources.breadBaked || 0, used0 = F.resources.flourUsed || 0, fuel0 = F.resources.bakeryFuelUsed || 0;
       const del0 = F.deliveries.food || 0;
@@ -178,15 +179,17 @@ def scenario(pw, url):
         if ((F.resources.breadBaked || 0) - baked0 >= 6 && bakery.workers.length === 0) { sawStoppedIdle = true; break; }
       }
       F.fast(25, 0.05);
-      return {grain: F.resources.foodTypes.grain, firewood: F.resources.firewood,
+      return {grain: F.resources.foodTypes.grain, bread: F.resources.foodTypes.bread, flour: F.resources.flour,
+              firewood: F.resources.firewood,
               baked: (F.resources.breadBaked || 0) - baked0, used: (F.resources.flourUsed || 0) - used0,
               fuel: (F.resources.bakeryFuelUsed || 0) - fuel0, dFood: (F.deliveries.food || 0) - del0,
               workers: bakery.workers.length, sawWorking, sawStoppedIdle,
               pending: F.p2.bakery.pending(), lots: F.groundLots.filter(l => l.source === 'bakery').length};
     }""")
     print("  target stop:", stop)
-    check("S36.4 生产目标停产：谷物 46/目标 48 时开工，恰好烘焙 2 批后谷物 48、木柴 5→3、面包+6、耗面粉+4/木柴+2，面包房工人退岗停止再产",
-          abs(stop["grain"] - 48) < 1e-6 and abs(stop["firewood"] - 3) < 1e-6
+    check("S36.4 生产目标停产：原粮 44/目标 48 时开工，恰好烘焙 2 批后原粮 44、面包 6（即食谷物 50≥48）、面粉 4→0、木柴 5→3、面包+6、耗面粉+4/木柴+2，面包房工人退岗停止再产",
+          abs(stop["grain"] - 44) < 1e-6 and abs(stop["bread"] - 6) < 1e-6 and abs(stop["flour"]) < 1e-6
+          and abs(stop["firewood"] - 3) < 1e-6
           and stop["baked"] == 6 and stop["used"] == 4 and stop["fuel"] == 2
           and abs(stop["dFood"] - 6) < 1e-6 and stop["workers"] == 0
           and stop["sawWorking"] and stop["sawStoppedIdle"] and stop["pending"] == 0 and stop["lots"] == 0,
@@ -224,14 +227,15 @@ def scenario(pw, url):
       // 面包房作为生产建筑的详情文本也在生产管理行中
       return {detail, stateText, overviewLine, overviewBakeryRow, prodRow,
               baked: F.resources.breadBaked, used: F.resources.flourUsed, fuel: F.resources.bakeryFuelUsed,
-              grain: F.resources.foodTypes.grain, bread: F.resources.breadStock,
+              grain: F.resources.foodTypes.grain, bread: F.resources.foodTypes.bread,
+              flour: F.resources.flour,
               target: F.p2.bakery.target()};
     }""")
     print("  DOM:", {k: (v[:160] + '…' if isinstance(v, str) and len(v) > 160 else v) for k, v in dom.items()})
-    check("S36.5 检视面板显示面包房原料/面粉/面包/目标/待运/累计产出；完整总览新增面包房账本行（面粉42/面包6/谷物48/目标48、累计15面包）；建造页生产管理行含面包房",
-          all(k in dom["detail"] for k in ("每 6 秒消耗 2 面粉", "可用面粉 42", "面包 6", "谷物合计目标 48", "累计出炉 15 面包", "已耗面粉 10 / 木柴 5"))
-          and dom["overviewLine"] is not None and "面粉 42.0" in dom["overviewLine"] and "面包 6.0" in dom["overviewLine"]
-          and "谷物合计 48.0" in dom["overviewLine"] and "目标 48.0" in dom["overviewLine"] and "累计面包出炉 15" in dom["overviewLine"]
+    check("S36.5 检视面板显示面包房原料/独立面粉/独立面包/即食谷物目标/待运/累计产出；完整总览新增面包房账本行（面粉0/原粮44+面包6=即食谷物50/目标48、累计15面包）；建造页生产管理行含面包房",
+          all(k in dom["detail"] for k in ("每 6 秒消耗 2 面粉", "可用面粉 0", "原粮 44", "面包 6", "即食谷物目标 48", "累计出炉 15 面包", "已耗面粉 10 / 木柴 5"))
+          and dom["overviewLine"] is not None and "面粉 0.0" in dom["overviewLine"] and "原粮 44.0 + 面包 6.0 = 即食谷物 50.0" in dom["overviewLine"]
+          and "目标 48.0" in dom["overviewLine"] and "累计面包出炉 15" in dom["overviewLine"]
           and dom["overviewBakeryRow"] is not None and dom["prodRow"] is not None and "累计出炉 15 面包" in (dom["prodRow"] or ""),
           dom)
 
@@ -258,14 +262,16 @@ def scenario(pw, url):
       const F = window.__frost;
       const b = F.buildings.find(x => x.type === 'bakery');
       return {has: !!b, built: !!b && b.progress >= 1, grain: F.resources.foodTypes.grain,
+              bread: F.resources.foodTypes.bread, flour: F.resources.flour,
               firewood: F.resources.firewood, baked: F.resources.breadBaked,
               used: F.resources.flourUsed, fuel: F.resources.bakeryFuelUsed,
               workers: b ? b.workers.length : null, target: F.p2.bakery.target()};
     }""")
     print("  reload:", saved)
     all_errs = errs + errs2
-    check("S36.7 存档读取后面包房仍在（3×3 已完工）、谷物 48/木柴 3/累计面包 15/面粉 10/木柴 5 保留，且无页面错误",
-          saved["has"] and saved["built"] and abs(saved["grain"] - 48) < 1e-6
+    check("S36.7 存档读取后面包房仍在（3×3 已完工）、原粮 44/独立面包 6/面粉 0/木柴 3/累计面包 15/耗面粉 10/耗木柴 5 保留，且无页面错误",
+          saved["has"] and saved["built"] and abs(saved["grain"] - 44) < 1e-6 and abs(saved["bread"] - 6) < 1e-6
+          and abs(saved["flour"]) < 1e-6
           and abs(saved["firewood"] - 3) < 1e-6 and saved["baked"] == 15 and saved["used"] == 10
           and saved["fuel"] == 5 and saved["workers"] == 0 and len(all_errs) == 0,
           {"saved": saved, "errs": all_errs[:3]})

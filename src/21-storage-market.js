@@ -57,9 +57,13 @@ function marketNutritionExtra(){
   const c=marketCoverage();
   if(!c||c.staffed<=0||c.covered<=0||c.total<=0)return 0;
   const ft=resources.foodTypes||{};
+  const keys=typeof P2_NUTRITION_KINDS!=='undefined'?P2_NUTRITION_KINDS:['grain','vegetable','protein','fruit'];
   let kinds=0;
-  for(const k of FOOD_KINDS)if((Number(ft[k])||0)>=1)kinds++;
-  const diversity=kinds/FOOD_KINDS.length;
+  for(const k of keys){
+   const stock=typeof p2NutritionKindStock==='function'?p2NutritionKindStock(ft,k):(Number(ft[k])||0);
+   if(stock>=1)kinds++;
+  }
+  const diversity=kinds/keys.length;
   if(diversity<=0)return 0;
   return MARKET_NUTRITION_BONUS*(c.covered/c.total)*diversity;
 }

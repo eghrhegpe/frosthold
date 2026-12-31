@@ -1,7 +1,7 @@
 // Five-year teaching scenario. Only a ?first30 game creates this ledger.
 // All counters use game seconds. Only finishLot can award a delivery.
 function lessonPeriod(){
- return {minPop:villagers.length,dry:0,cold:0,lost:0,raw:0,hand:0,water:0,forest:0,tools:0,paid:0,
+ return {minPop:villagers.length,dry:0,cold:0,lost:0,raw:0,hand:0,water:0,forest:0,bread:0,tools:0,paid:0,
   grinding:0,hauling:0,minFood:resources.food,minFuel:resources.firewood};
 }
 let lessonPaused=first30,lessonRecap=false;
@@ -37,17 +37,24 @@ function lessonAdd(key,n){
 }
 function lessonReceipt(l,gain){
  if(l.kind==='tool')lessonAdd('tools',gain);
- if(l.kind==='food'||l.kind==='hunter'){
-  const key=l.source==='mill'?'water':l.source==='hall'?'hand':'forest';
+ // 三层语义：原粮交付已记为农田收成 raw（可直接吃）；面粉交付按水磨/手磨记入 water/hand；
+ // 面包交付单列 bread；采集/狩猎/其它即食食品记入 forest。
+ if(l.kind==='flour'||l.kind==='food'||l.kind==='hunter'){
+  const key=l.kind==='flour'
+   ?(l.source==='mill'?'water':l.source==='hall'?'hand':null)
+   :(l.source==='bakery'?'bread':l.source==='mill'?'water':l.source==='hall'?'hand':'forest');
+  if(!key)return;
   lessonAdd(key,gain);
-  if(key!=='forest')lesson.millLog[key].food+=gain;
-  if(key==='water'&&gain>0){
-   lesson.millLog.first??=gameTime;
-   // A half-open rolling 90 s avoids counting two deliveries exactly 90 s apart.
-   const a=lesson.waterDeliveries;
-   while(a.length&&a[0][0]<=gameTime-90+1e-7)a.shift();
-   a.push([gameTime,gain]);
-   lesson.bestWater=Math.max(lesson.bestWater,a.reduce((s,e)=>s+e[1],0));
+  if(key==='water'||key==='hand'){
+   lesson.millLog[key].food+=gain;
+   if(key==='water'&&gain>0){
+    lesson.millLog.first??=gameTime;
+    // A half-open rolling 90 s avoids counting two deliveries exactly 90 s apart.
+    const a=lesson.waterDeliveries;
+    while(a.length&&a[0][0]<=gameTime-90+1e-7)a.shift();
+    a.push([gameTime,gain]);
+    lesson.bestWater=Math.max(lesson.bestWater,a.reduce((s,e)=>s+e[1],0));
+   }
   }
  }
 }
@@ -108,12 +115,12 @@ function lessonTick(dt,winter){
    lessonAdd('grinding',dt);
   }
  }
- // The hand mill can rescue a stalled line. Already dispatched grain is absent from totalGrain().
+ // 水磨闲置计时改为“有可磨余粮且面粉缓冲未满却未在磨”，不再把全部原粮当待磨库存。
  if(gameTime>=(lesson.sampleAt||0)){
   lesson.sampleAt=gameTime+.99999;
   lessonWatch();
  }
- lesson.waterIdle=!milling&&totalGrain()>0&&workingMills().length?lesson.waterIdle+dt:0;
+ lesson.waterIdle=!milling&&typeof millableGrain==='function'&&millableGrain()>0&&flourCommitted()<GRAIN_PROCESS.flourBuffer&&workingMills().length?lesson.waterIdle+dt:0;
 }
 function lessonGoals({pop=villagers.length,stable=lesson.stable}={}){
  const won=pop>=14&&stable;

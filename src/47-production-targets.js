@@ -22,8 +22,8 @@ function productionTargets(){
  // 矿石目标：为剩余工具需求备足 2 矿/件。
  const oreStock=resources.ore+pendingGoods('ore');
  const oreTarget=toolDemand*P2_BLACKSMITH_ORE_COST;
- // 面包房目标：把谷物库存（面粉+面包）维持在人口相关储备；待运面包计入在途，避免超产。
- const bakeryStock=resources.foodTypes?.grain||0;
+ // 面包房目标：即食谷物口径 = 原粮 grain + 面包 bread（面粉不参与）；待运面包计入在途，避免超产。
+ const bakeryStock=typeof readyGrainFood==='function'?readyGrainFood():(Number(resources.foodTypes?.grain)||0)+(Number(resources.foodTypes?.bread)||0);
  const bakeryPending=typeof bakeryPendingBread==='function'?bakeryPendingBread():0;
  const bakeryGoal=typeof bakeryTarget==='function'?bakeryTarget():0;
  return {
@@ -31,7 +31,7 @@ function productionTargets(){
   // orderDemand 只反映玩家明确下的工具订单缺口；木柴生产只给已下订单留料（自由经营没有订单）。
   tools:{demand:toolDemand,orderDemand:orderMode?toolDemand:0,target:toolTarget,stock:resources.tools+pendingTool},
   ore:{stock:oreStock,target:oreTarget},
-  bakery:{stock:bakeryStock,pending:bakeryPending,target:bakeryGoal,flour:p2.food.flourAvailable(),bread:resources.breadStock||0},
+  bakery:{stock:bakeryStock,pending:bakeryPending,target:bakeryGoal,flour:p2.flour.total(),bread:Math.max(0,Number(resources.foodTypes?.bread)||0)},
  };
 }
 // 统一岗位开关：目标已满足/原料不足则不开岗（作业中同样检查，不满足就退岗等待再派工）。
@@ -56,7 +56,7 @@ function productionJobOpen(b,v){
    woodPolicy.available()>=P2_BLACKSMITH_WOOD_COST&&resources.tools+pendingGoods('tool')<p2ToolCap();
   case 'bakery':
    return t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target&&
-    p2.food.flourAvailable()+1e-9>=P2_BAKERY_FLOUR_COST&&
+    p2.flour.total()+1e-9>=P2_BAKERY_FLOUR_COST&&
     (resources.firewood||0)+1e-9>=P2_BAKERY_FIREWOOD_COST&&bakeryHasFoodRoom();
  }
  return true;
