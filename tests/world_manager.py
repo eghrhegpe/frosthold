@@ -34,8 +34,10 @@ def snap(page):
       const f = window.__frost;
       return {
         id: f.worldMeta.id, name: f.worldMeta.name, seed: f.worldMeta.seed,
+        width: f.worldMeta.width, height: f.worldMeta.height, tileCount: f.grid.length,
+        coordsOk: f.grid.every(t => t.x >= 0 && t.x < f.worldMeta.width && t.z >= 0 && t.z < f.worldMeta.height && t.wx >= -f.worldMeta.width/2 && t.wx < f.worldMeta.width/2 && t.wz >= -f.worldMeta.height/2 && t.wz < f.worldMeta.height/2),
         terrain: f.grid.map(t => t.type).join(''), wood: f.resources.wood,
-        worlds: f.listWorlds().worlds.map(w => ({id:w.id, name:w.name, seed:w.seed, hasSave:w.hasSave})),
+        worlds: f.listWorlds().worlds.map(w => ({id:w.id, name:w.name, seed:w.seed, hasSave:w.hasSave, width:w.width, height:w.height})),
         activeId: f.listWorlds().activeId,
         search: location.search,
       };
@@ -105,6 +107,29 @@ try:
         reloaded = snap(page)
         assert reloaded["id"] == fresh["id"] and reloaded["wood"] == 77 and reloaded["terrain"] == fresh["terrain"], reloaded
         assert len(reloaded["worlds"]) == 2, reloaded
+        assert reloaded["width"] == 22 and reloaded["height"] == 22 and reloaded["tileCount"] == 484, reloaded
+
+        # 通过世界管理界面的宽/高选择器新建矩形世界 28×18，验证真正按宽高生成并渲染，而不是只改元数据。
+        open_overview(page)
+        page.select_option('[data-world-new-width]', '28')
+        page.select_option('[data-world-new-height]', '18')
+        with page.expect_navigation():
+            page.click('[data-action="world:new"]')
+        ready(page)
+        wide = snap(page)
+        assert wide["width"] == 28 and wide["height"] == 18 and wide["tileCount"] == 504 and wide["coordsOk"], wide
+        assert len(wide["worlds"]) == 3, wide["worlds"]
+        wide_rec = next(w for w in wide["worlds"] if w["id"] == wide["id"])
+        assert wide_rec["width"] == 28 and wide_rec["height"] == 18, wide_rec
+        page.evaluate("() => { const f = window.__frost; f.resources.wood = 55; f.save(); }")
+        switch_to_ui(page, fresh["id"])
+        assert snap(page)["width"] == 22 and snap(page)["height"] == 22 and snap(page)["tileCount"] == 484
+        open_overview(page)
+        page.click(f'[data-world-id="{wide["id"]}"] [data-action^="world:delete:"]')
+        page.wait_for_timeout(180)
+        assert page.locator(f'[data-world-id="{wide["id"]}"]').count() == 0
+        assert page.evaluate("id => localStorage.getItem('frosthold-world-v1:' + id)", wide["id"]) is None
+        assert len(snap(page)["worlds"]) == 2
 
         # 删除非当前世界：目录与归档槽一并清理，当前世界仍在。
         open_overview(page)
@@ -153,7 +178,7 @@ try:
         assert alert.count() == 1 and "空间冲突" in alert.inner_text(), "overview should surface legacy spatial conflicts"
         assert "空间冲突" in page.inner_text("#pageContent"), "quick or full overview should surface legacy spatial conflicts"
         assert not errors, errors
-        print("PASS world_manager: create/save/switch/restore/delete/reset multiple worlds + legacy spatial conflict diagnostics")
+        print("PASS world_manager: create/select-size 28x18/save/switch/restore/delete/reset multiple worlds + legacy spatial conflict diagnostics")
         browser.close()
 finally:
     server.shutdown()

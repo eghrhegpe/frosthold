@@ -137,7 +137,7 @@ function lessonDrawMark(cells,route){
  if(lessonTiles)lessonTiles.visible=!!(cells.length||route);
  if(!cells.length&&!route)return;
  if(!lessonTiles){
-  lessonTiles=new THREE.InstancedMesh(boxGeo(.94,.08,.94),new THREE.MeshBasicMaterial({color:0xffdb70,transparent:true,opacity:.82,depthTest:false,depthWrite:false}),SIZE*SIZE);
+  lessonTiles=new THREE.InstancedMesh(boxGeo(.94,.08,.94),new THREE.MeshBasicMaterial({color:0xffdb70,transparent:true,opacity:.82,depthTest:false,depthWrite:false}),grid.length);
   lessonTiles.frustumCulled=false;lessonTiles.renderOrder=90;world.add(lessonTiles);
  }
  lessonTiles.count=0;

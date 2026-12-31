@@ -68,6 +68,7 @@ node build.mjs
 node tests/core.mjs
 node tests/core.mjs --longrun --years=1,5,10
 node tests/core.mjs --lesson30
+python3 tests/world_manager.py
 python3 tests/first30_browser.py
 python3 tests/world_lifecycle.py
 python3 tests/starter_layout.py
@@ -76,13 +77,17 @@ python3 tests/quick_panels.py
 python3 tests/check_align.py frosthold-threejs.html
 node tests/budget.mjs
 for f in tests/verify_*.mjs; do node "$f" || break; done
+node tests/persistence-robustness.mjs
+node tests/save-reliability.mjs
+node tests/economy-conservation.mjs
+node tests/material-conservation.mjs
 ```
 
-当前实测（合并 `origin/main` 后）：核心回归 **469/469 passed**（145,695 ms，booted 359 fresh sims）；`--longrun --years=1,5,10` 全部 PASS 且 `diffs:0 / loadDiffs:0`；`--lesson30` PASS；`first30_browser.py`、`world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` PASS；`check_align` 31/31；`budget` 3/3 硬门禁；10 个 `verify_*.mjs` 全过；`tests/audit.py` 全量 **254/254 passed**（204.9s）。挑战 golden 已更新：seed 3 pop20/tools23/food80.02（won+challenge）、seed 11 pop19/tools23/food87.25（won，未达 20 人成就）、seed 19 pop20/tools23/food75.57（won+challenge）。
+当前实测（P2 可变地图尺寸 + 占位清理，2026-12-31）：核心回归 **480/480 passed**（240,724 ms，booted 379 fresh sims），含 28×18 矩形世界、30×20 / 26×26 / 18×18 与非法尺寸闭锁；`--longrun --years=1,5,10` 全部 PASS 且 `diffs:0 / loadDiffs:0`（6.4s / 85.7s / 167.5s）；`--lesson30` PASS；`persistence-robustness` 14/14、`save-reliability` 15/15、`economy-conservation` 12/12、`material-conservation` 27/27；`world_manager.py`（含界面选择 28×18 新建与 22×22 切换/删除）、`first30_browser.py`、`world_lifecycle.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` PASS；`check_align` 31 ok / 0 bad；`budget` 3/3 硬门禁；10 个 `verify_*.mjs` 全过；`tests/audit.py` 全量隔离运行 **254/254 passed; 0 failed**（314.4s；并行重负载下曾出现 2 例偶发失败，单跑复现均 PASS）。挑战 golden 保持：seed 3 pop20/tools23/food80.02（won+challenge）、seed 11 pop19/tools23/food87.25（won，未达 20 人成就）、seed 19 pop20/tools23/food75.57（won+challenge）。
 
 ## 未解决风险 / 后续
 
-- 地图尺寸仍固定 22×22（P2）；旧档既有空间重叠不强制清理。
-- `scenarioRun={}` 与 `teachingReliefActive()/lessonProtected()` 仅作为旧测试/投影兼容只读占位保留，不参与模拟。
+- 地图尺寸改为宽高可独立为 18~36 整数（默认 22×22 保持旧档/旧种子一致）；旧档既有空间重叠仍不强制清理，只做只读诊断。`?new=1` 缺档新建支持 `w/h/size`，非法尺寸闭锁且不创建世界，`consumeFreshBootQuery()` 清理新世界参数并保留 `seed`。
+- `scenarioRun={}`、`teachingReliefActive()`、`lessonProtected()` 占位已删除；旧档 `lesson` 字段仍由 `attachChallengeTask`/`cleanChallenge` 正常升级，若外部脚本引用这些只读占位名需同步移除。
 - 挑战 golden 与 `won/challenge` 判词已按统一基线重新生成；若后续重新设计任务目标或教学节奏，需再评估数值并用 `--update-challenge-golden` 重标定（需确认后再改）。
 - 后续若上游继续改住宅柴垛/面粉缓冲/审计 UI，需要重跑 `--longrun` 与 `tests/audit.py`，避免核心、长期与浏览器基线再次漂移。

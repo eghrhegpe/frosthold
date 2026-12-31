@@ -10,7 +10,7 @@ function seedStarterRoads(){
  // The ring surrounds both the hall and stockpile. The east spur reaches the
  // lumber yard, leaving 2×2 sites on either side for gathering and firewood.
  const add=(x,z)=>{
-  const t=grid[(z+HALF)*SIZE+x+HALF];
+  const t=grid[(z+HALF_H)*GRID_W+x+HALF_W];
   if(!roadLand(t)||t.road)return;
   t.road=true;
   addRoadMesh(t);
@@ -232,9 +232,12 @@ function demolishSelected(){if(!selected||selected.type==='hall')return;const b=
  syncDrops();
  closeInspect();refreshHUD();message('建筑已拆除，回收了部分材料。')}
 // 世界生命周期（P0）：重置=同种子重新开始；新建世界=新种子/新地形。二者都清空当前存档再由启动阶段生成世界。
-function worldBootQuery(seed,worldId){
+function worldBootQuery(seed,worldId,width,height){
  const parts=[];if(first30)parts.push('first30=1');if(WILDLIFE_QUERY)parts.push('wildlife=1');
  parts.push('new=1','seed='+((seed>>>0)));
+ const w=validWorldDimension(width)?width:WORLD_DEFAULT_WIDTH,h=validWorldDimension(height)?height:WORLD_DEFAULT_HEIGHT;
+ const nonDefault=w!==WORLD_DEFAULT_WIDTH||h!==WORLD_DEFAULT_HEIGHT;
+ if(nonDefault){parts.push('w='+w,'h='+h);}
  if(worldId)parts.push('world='+encodeURIComponent(worldId));
  return '?'+parts.join('&');
 }
@@ -242,19 +245,23 @@ function freshWorldSeed(){
  const mixed=(((Date.now()&0x7fffffff)^Math.imul(++worldInstanceSeq,2654435761))>>>0);
  return mixed||1;
 }
-function startFreshWorld(seed,worldId=null,confirmedRecovery=false){
+function startFreshWorld(seed,worldId=null,confirmedRecovery=false,width=null,height=null){
  // 兼容恢复对话框的 startFreshWorld(seed, true)：第二个布尔参数表示“玩家已明确确认清理存档”。
  if(typeof worldId==='boolean'){confirmedRecovery=worldId;worldId=null;}
  if(persistenceLoading||(persistenceLoadBlocked&&!confirmedRecovery))return false;
+ const w=validWorldDimension(width)?width:(WORLD.width||WORLD_DEFAULT_WIDTH);
+ const h=validWorldDimension(height)?height:(WORLD.height||WORLD_DEFAULT_HEIGHT);
  try{localStorage.removeItem(saveSlot)}catch(e){reportPersistenceWriteError(e,"clear");return false;}
  resettingSave=true;
- location.search=worldBootQuery(seed,worldId);
+ location.search=worldBootQuery(seed,worldId,w,h);
  return true;
 }
-function newWorld(seed){
+function newWorld(seed,width=WORLD_DEFAULT_WIDTH,height=WORLD_DEFAULT_HEIGHT){
  if(resettingSave||persistenceLoading||persistenceLoadBlocked||persistenceWriteBlocked)return false;
  const s=seed==null?freshWorldSeed():parseWorldSeed(seed);
  if(s===null){message('世界种子必须是 0~4294967295 的整数。');return false;}
+ const w=Number(width),h=Number(height);
+ if(!validWorldDimensions(w,h)){message(`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数。`);return false;}
  // 新建世界前把当前世界最新快照写入归档槽（不先改写统一槽：若随后清槽失败，原档字节保持原样）。
  if(WORLD&&WORLD.id){
   try{
@@ -267,12 +274,12 @@ function newWorld(seed){
  try{localStorage.removeItem(saveSlot)}catch(e){reportPersistenceWriteError(e,"clear");return false;}
  const store=readWorldStore();
  const id=makeWorldInstanceId(s);
- upsertWorldRecord(store,{id,seed:s,width:SIZE,height:SIZE,name:nextWorldName(store),hasSave:false,
+ upsertWorldRecord(store,{id,seed:s,width:w,height:h,name:nextWorldName(store),hasSave:false,
   updatedAt:Date.now(),savedAt:null,year:1,gameTime:0,population:0,buildings:0,challenge:false});
  store.activeId=id;
  writeWorldStore(store);
  resettingSave=true;
- location.search=worldBootQuery(s,id);
+ location.search=worldBootQuery(s,id,w,h);
  return s;
 }
 function resetCurrentWorld(confirmedRecovery=false){
@@ -291,7 +298,7 @@ function resetCurrentWorld(confirmedRecovery=false){
  store.activeId=WORLD.id;
  writeWorldStore(store);
  resettingSave=true;
- location.search=worldBootQuery(WORLD.seed,WORLD.id);
+ location.search=worldBootQuery(WORLD.seed,WORLD.id,WORLD.width,WORLD.height);
  return true;
 }
 function switchWorld(id){

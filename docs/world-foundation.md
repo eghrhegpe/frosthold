@@ -7,7 +7,7 @@
 现在世界是一个独立于入口、存档槽和教学任务的实例：
 
 - **一个统一世界基线**：`src/00-scenario.js` 只保留一份 `SCENARIO`（`id:'free'`），自由经营与五年挑战共用同一套经济、生态、生产、劳动、林食、仓储规则与同一个存档槽 `frosthold-three-save`。
-- **一个确定性世界创建过程**：`createWorld({seed,width,height})` / `generateWorldTerrain()` 接受种子参数，同参数产生同一张地图与同一批树位，不同种子产生不同的有效地图；默认种子仍是 `719`、尺寸仍固定 `22×22`。
+- **一个确定性世界创建过程**：`createWorld({seed,width,height})` / `generateWorldTerrain()` 接受种子参数，同参数产生同一张地图与同一批树位，不同种子产生不同的有效地图；默认种子仍是 `719`、默认尺寸 `22×22`；**P2 起宽高可独立为 18~36 的整数（支持矩形地图）**，默认 22×22 的地形与随机流保持不变。
 - **一个统一空间占用表**：`SPACE_RULES` / `spaceCompatReason(kind,tile)` 判定建筑、道路、森林、岩石、水域之间的兼容关系，建筑不能压道路，旋转与铺路复用同一判定。
 - **一个世界存档 + 可附加任务**：五年挑战是附加在当前世界存档上的任务对象（存档字段 `challenge`），可在同一世界随时附加/解除，只记录目标、成绩、教学提示与年账；它不切换世界、不切换存档槽，也不再拥有第二套模拟规则。
 - **真实旧档保留**：旧挑战槽 `frosthold-first30-v1` 只在统一槽为空且通过 `?first30` / `?legacy=first30` 进入时只读载入；旧 `lesson` 字段可读成 `challenge` 任务，旧 `scenarioRun` 忽略；保存只写统一槽，不改旧槽。
@@ -32,10 +32,10 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 
 | 操作 | 语义 | 对世界种子的影响 |
 | --- | --- | --- |
-| 新建世界 `newWorld(seed)` | 先保存并归档当前世界，再登记新世界身份/名称/种子并清空统一槽；保存或清槽失败则中止并保留当前世界 | 新种子（未指定时随机生成） |
-| `?new=1&seed=N&world=<id>` | 仅统一档确实缺键时创建新世界；已有档则闭锁且保留原字节，URL 不能当删除授权；有 `world` 时复用已登记世界记录，否则创建新记录；启动后清理 `new` / `world`，保留 `seed` | N（仅缺档时） |
-| `?seed=N` | 没有存档或登记时作为新世界种子；已有存档或当前登记世界优先 | 新世界时为 N |
-| 重置存档 `#reset` | 清除当前世界存档与归档，用当前世界 seed 重开并保留 `WORLD.id/name`；清档失败则反馈且不导航 | 保持当前种子/地形/世界身份 |
+| 新建世界 `newWorld(seed,width?,height?)` | 先序列化当前世界最新快照写入归档槽，再登记新世界身份/名称/种子/宽高并清空统一槽；尺寸必须在 18~36 整数、保存或清槽失败则中止并保留当前世界 | 新种子（未指定时随机生成）；尺寸默认 22×22 |
+| `?new=1&seed=N&world=<id>` | 仅统一档确实缺键时创建新世界；已有档则闭锁且保留原字节，URL 不能当删除授权；有 `world` 时复用已登记世界记录（含宽高），否则按可选 `w`/`h`/`size` 创建新记录；启动后清理 `new` / `world` / `w` / `h` / `size`，保留 `seed` | N（仅缺档时） |
+| `?seed=N`（可带 `w`/`h`/`size`） | 没有存档或登记时作为新世界种子与尺寸；已有存档或当前登记世界优先；非法尺寸（超出 18~36 或非数字）在缺档新建时闭锁并显示错误、不创建记录 | 新世界时为 N，尺寸按参数或默认 22×22 |
+| 重置存档 `#reset` | 清除当前世界存档与归档，用当前世界 seed 与宽高重开并保留 `WORLD.id/name`；清档失败则反馈且不导航 | 保持当前种子/地形/尺寸/世界身份 |
 | 切换世界 `switchWorld(id)` | 先保存当前世界并归档，把目标世界归档写入统一槽，更新 `activeId` 后刷新；保存失败不切换 | 目标世界不变 |
 | 删除世界 `deleteWorld(id)` | 只允许删除非当前世界，移除目录记录与归档槽 | 不改当前世界 |
 | 保存 `save()` | 写入世界身份、种子、尺寸、随机状态与模拟快照；任务存在时写 `challenge` | 不改 |
@@ -117,6 +117,20 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - 检测类型：`building-over-building`、`building-over-road`、`building-on-water`、`road-on-water`；每条含 `kind/message/x/z/buildingIds`，最多保留 20 条并标记 `truncated`。
 - 不修改建筑/道路状态、不阻止读档；完整总览显示 `[data-overview-row="spatial-conflicts"]` 告警，快捷面板 `quickAlerts` 追加「空间冲突 N」提示。新档/无冲突时 `count=0`，不显示告警。
 
+### 5.6 可变地图尺寸（P2，本轮）
+
+- 尺寸契约：`WORLD_MIN_SIZE=18`、`WORLD_MAX_SIZE=36`，`validWorldDimension()` 要求整数；宽高独立，可为矩形（例如 28×18），默认仍为 22×22。
+- 场景运行时：`GRID_W/GRID_H`、`HALF_W/HALF_H` 来自 `WORLD_BOOT.width/height`；网格索引、占格/放置、铺路、寻路、居民出生/移动、收获/掉落、存档恢复全部按 `z*GRID_W+x` 与各自的宽高边界计算。`00-scene.js` 保留 `SIZE/HALF` 仅作默认正方形旧测试/兼容读取别名，内部不再引用。
+- 地形与视觉：水域仍在地图左上角 `x<3 && z<7` 与右下角 `x>=width-4 && z>=height-7`（22×22 与原公式完全等价）；岸边装饰抽样次数按面积缩放且默认仍为 90；相机/雾/阴影/缩放按 `MAP_SCALE=max(GRID_W,GRID_H)/22` 缩放；溪流与狼袭出生点按半宽/半高推导（默认位置不变）。
+- 存档与目录：`world:{id,name,seed,width,height}` 持久化真实宽高；`parseStoredWorld()` 只接受 18~36 整数宽高（缺字段旧档按默认 22×22），拒绝 99 等非法尺寸；世界目录记录与归档切换保留各自宽高；`newWorld(seed,width,height)` 拒绝越界尺寸且不导航。
+- 入口与界面：`?new=1&seed=N&w=28&h=18`、`?size=26` 可用于缺档新建；`consumeFreshBootQuery()` 清理 `new/world/w/h/size` 并保留 `seed`；完整总览「世界管理」新增宽/高下拉选择（18~36 偶数档），世界行显示 `宽×高`；点击新建通过同一 `newWorld()` 生命周期登记并导航。
+- 测试：T63.1 更新为同种子同宽高确定性、不同尺寸/种子有效、越界拒绝；新增 T63.9（28×18 URL 创建、坐标/初始布局/居民模拟/存档读档守恒）、T63.10（28×18 与 30×20 多世界切换恢复、非法尺寸不导航）、T63.11（`size=26`、最小 18×18 初始布局、`w=99` 闭锁错误且不创建世界/不留档）；`tests/world_manager.py` 通过真实界面选择 28×18 新建并验证 504 格与坐标范围。
+
+### 5.7 兼容占位清理（P2，本轮）
+
+- 删除 `src/46-scenario-engine.js` 的空 `scenarioRun={}`、`src/45-villager-ai.js` 的 `teachingReliefActive(){return false}`、`src/48-first-30.js` 的 `lessonProtected(){return false}`，以及 `tests/core.mjs` 中对应只读钩子与 `tests/equivalence.mjs` 投影里的 `scenarioRun` 字段。
+- 旧档 `lesson` / 旧任务字段兼容由 `attachChallengeTask` / `cleanChallenge` 与存档写入边界处理；保存仍不写 `scenarioRun`，T48a 改用 `!('toolOrder' in free)`，T49c 继续断言存档不含旧任务块。
+
 ## 6. 已落地文件
 
 第一阶段（提交 `09bd972`，合并 `origin/main` 为 `4b09951`，文档 `e51e1d7`）：
@@ -160,6 +174,15 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `tests/world_manager.py`：浏览器真实操作新建/保存/切换/取消当前世界删除/重置/旧档冲突提示。
 - `tests/inspect_browser.py`：关闭首个页面再测 `?wildlife=1` 持久化，避免首页面 5 s 自动保存覆盖导致偶发失败。
 
+可变地图尺寸与兼容占位清理（P2，本轮）：
+
+- `src/00-scenario.js`：宽高常量与校验、`parseStoredWorld` 尺寸校验、`WORLD_BOOT` 解析 `w/h/size`、`consumeFreshBootQuery` 清理尺寸参数、世界目录宽高护栏与默认值。
+- `src/00-scene.js`：`GRID_W/GRID_H/HALF_W/HALF_H` 动态网格；地形水域角部与岸边抽样按尺寸缩放；相机/雾/阴影/溪流/狼袭按尺寸适配；`createWorld` 接受 18~36 矩形尺寸。
+- `src/10-defs-buildings.js`、`src/31-placement.js`、`src/32-map-input.js`、`src/40-pathfinding.js`、`src/42-harvest.js`、`src/45-villager-ai.js`、`src/20-villagers.js`、`src/30-bootstrap-input.js`、`src/50-world-step.js`、`src/60-persistence-loop.js` 等：全部网格/边界/坐标映射改用 `GRID_W/GRID_H/HALF_W/HALF_H`；`newWorld(seed,width,height)` 登记真实宽高；`WORLD_BOOT` 与读档保留宽高。
+- `src/46-scenario-engine.js`、`src/45-villager-ai.js`、`src/48-first-30.js`：删除 `scenarioRun` / `teachingReliefActive` / `lessonProtected` 占位。
+- `src/70-pages.js`：世界管理宽高选择器、行内尺寸展示、新建参数传递与变更监听。
+- `tests/core.mjs`：T63.1 契约更新，新增 T63.9–T63.11；删除占位只读钩子，更新 T48a/T49c；`tests/equivalence.mjs` 移除 `scenarioRun` 投影；`tests/world_manager.py` 增加 28×18 界面新建/尺寸/坐标验证。
+
 ## 7. 验证方式与实测
 
 ```bash
@@ -184,26 +207,25 @@ node tests/economy-conservation.mjs
 python3 tests/audit.py frosthold-threejs.html
 ```
 
-本轮合并 `origin/main` 后的实测（2026-12-31，`exp/scenario-phase55` 工作树）：
+P2（可变地图尺寸 + 兼容占位清理）实测（2026-12-31，`exp/world-dimensions` 工作树）：
 
-- `node build.mjs`：80 modules 同步，构建 HTML 723,671 字节。
-- `node tests/core.mjs`：**477/477 passed; booted 372 fresh sims**（176,024 ms），含上游新存档闭锁断言与本轮 T63.7 多世界目录/切换、T63.8 旧档空间冲突诊断。
-- `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；每年末分别验证存档内 `rngState`、内存 RNG 毒化后读档精确恢复、每入口自身存前/读后守恒及两入口读后等价；三档耗时约 6.1s / 55.1s / 145.0s。
-- `node tests/core.mjs --lesson30`：PASS（`lesson30 OK · attached task shares world/save, detach keeps world, legacy lesson save loads`）。
-- 上游存档/经济回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27 全 PASS；其中明确覆盖保存失败不污染旧档、阶段 2/3 读档异常回滚、`?new=1` 已有档闭锁、`newWorld` 删除失败原址原档不变。
-- 浏览器回归：`world_manager.py`（真实 UI 新建世界归档旧世界、切换恢复各自世界/资源/地形、刷新保持当前世界、删除非当前世界与归档清理、当前世界重置保留 id/name/seed、旧档空间冲突提示）、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` 全部 PASS。
-- `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates（体积为既有提示项）。
-- 全部 `tests/verify_*.mjs`（10 个）：通过（event catalog 133、family 44、frost 28、housing 40、market r4 27、market r5 23、people 41、jobs 30、school 37、trade 28）。
-- 挑战基准保持合并后的统一基线结果：seed 3（pop 20 / tools 23 / food 80.02 / won+challenge）、seed 11（pop 19 / tools 23 / food 87.25 / won 但未达 20 人成就）、seed 19（pop 20 / tools 23 / food 75.57 / won+challenge）。
-- `python3 tests/audit.py frosthold-threejs.html`：**254/254 passed; 0 failed（412.3s，含等待浏览器互斥锁的后台排队时间）**，覆盖 S1–S36 全量浏览器场景。
+- `node build.mjs`：80 modules 同步，构建 HTML 727,612 字节。
+- `node tests/core.mjs`：**480/480 passed; booted 379 fresh sims**（240,724 ms），含 T63.9 矩形 28×18、T63.10 多尺寸世界切换、T63.11 `size=26`/最小 18×18/非法尺寸闭锁，以及占位删除后的 T48a/T49c。
+- `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；三档耗时约 6.4s / 85.7s / 167.5s；默认 22×22 种子地形与长期基线未改变。
+- `node tests/core.mjs --lesson30`：PASS。
+- 存档/经济/材料回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27 全 PASS。
+- 浏览器回归（最终构建）：`world_manager.py`（含界面选择 28×18 新建、504 格与坐标校验、切换回 22×22 恢复、删除归档清理、重置与旧档冲突提示）、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` 全部 PASS。
+- `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates；全部 `tests/verify_*.mjs`（10 个）通过。
+- `python3 tests/audit.py frosthold-threejs.html`：**254/254 passed; 0 failed**（314.4s，无并发负载隔离运行）。此前在并行跑 core/longrun 浏览器回归的重负载下曾得到 236/238（S25.1 almanac、s29 超时）；S25/s24+s25/s29 单独复跑均 PASS，隔离全量 0 失败，记录为资源竞争下偶发超时/状态异常（根因未完全定位）。
+
+P1 合并基线（保留记录，2026-12-31）：core 477/477、longrun 1/5/10 PASS、lesson30 PASS、persistence-robustness 14/14、save-reliability 15/15、economy-conservation 12/12、material-conservation 27/27、check_align 31/0、verify_* 10 个通过、浏览器回归全 PASS、audit 254/254。
 
 ## 8. 剩余风险与待办
 
-1. 地图尺寸仍固定 `22×22`；`WORLD.width/height` 只是元数据护栏，真正支持其它尺寸需要把 `SIZE/HALF` 及固定坐标设施一起参数化（P2 待做）。
-2. 空间规则对旧存档中的既有重叠不做强制清理，只新增只读诊断并在总览/快捷面板提示；新放置/旋转/铺路仍由同一张表禁止新重叠。桥梁仍在空间表中预留，尚未提供可建造桥梁建筑（P3）。
-3. 旧挑战槽迁移是“统一槽为空时一次性只读迁移”；若用户先用统一槽开了新世界，再打开 `?first30` 只会在新世界附加任务，不会加载旧挑战世界（符合“新建与加载分离”的约定，但旧世界需在统一槽为空时迁移）。
-4. 挑战目标/金色数值已按统一基线重标定：取消工具订单后工具自然补到岗位容量，`challenge_golden.json` 中 seeds 3/11/19 的结果已更新；后续若重新设计教学任务目标，需要再次评估 `won/challenge` 判定与 UI 文案。
-5. `src/46-scenario-engine.js` 的空 `scenarioRun={}` 与 `src/45-villager-ai.js` / `src/48-first-30.js` 的 `teachingReliefActive()/lessonProtected()` 只作为旧测试/投影兼容读取点保留，不参与模拟；后续可连同测试一起彻底删除（P2）。
-6. 多世界目前只在浏览器 localStorage 内管理，不提供世界重命名、导入/导出或跨设备同步；切换世界通过整页刷新完成（先把当前世界写入统一槽并归档，再把目标世界写入统一槽），因此同一浏览器多标签页同时玩不同世界仍可能互相覆盖存档，后续如需多标签并发需增加存储锁或独立槽位直接加载。
-7. 当前 `?new=1` 对已有统一档是闭锁保护，只有显式 `newWorld()` / `resetCurrentWorld()` 会归档并清空统一槽后导航；如果后续增加从其它页面直接拼 URL 新建世界的入口，必须走同一生命周期函数，不能绕过归档/闭锁直接清槽。
-8. 下一阶段按既定优先级推进：P2 可变地图尺寸、删除 `scenarioRun`/`teachingReliefActive()`/`lessonProtected()` 兼容占位；P3 桥梁等更多空间类型。当前冻结经济规则，不重写模拟引擎。
+1. 空间规则对旧存档中的既有重叠不做强制清理，只新增只读诊断并在总览/快捷面板提示；新放置/旋转/铺路仍由同一张表禁止新重叠。桥梁仍在空间表中预留，尚未提供可建造桥梁建筑（P3）。
+2. 旧挑战槽迁移是“统一槽为空时一次性只读迁移”；若用户先用统一槽开了新世界，再打开 `?first30` 只会在新世界附加任务，不会加载旧挑战世界（符合“新建与加载分离”的约定，但旧世界需在统一槽为空时迁移）。
+3. 挑战目标/金色数值已按统一基线重标定：取消工具订单后工具自然补到岗位容量，`challenge_golden.json` 中 seeds 3/11/19 的结果已更新；后续若重新设计教学任务目标，需要再次评估 `won/challenge` 判定与 UI 文案。
+4. 多世界目前只在浏览器 localStorage 内管理，不提供世界重命名、导入/导出或跨设备同步；切换世界通过整页刷新完成，因此同一浏览器多标签页同时玩不同世界仍可能互相覆盖存档，后续如需多标签并发需增加存储锁或独立槽位直接加载。
+5. 可变地图尺寸当前限制为宽、高各自 18~36 的整数（单图最多 36×36=1296 格）；默认 22×22 保持旧种子/存档完全一致。若未来要支持更小/更大或非整数尺寸，需要同步放宽初始布局最小空间与性能预算（地形/树实例/寻路规模）。
+6. 当前 `?new=1` 对已有统一档是闭锁保护，直链尺寸非法同样闭锁且不创建记录；只有显式 `newWorld()` / `resetCurrentWorld()` 会归档并清空统一槽后导航；如果后续增加从其它页面直接拼 URL 新建世界的入口，必须走同一生命周期函数，不能绕过归档/闭锁直接清槽。
+7. 下一阶段按既定优先级推进：P3 桥梁等更多空间类型；当前冻结经济规则，不重写模拟引擎。兼容占位 `scenarioRun` / `teachingReliefActive` / `lessonProtected` 已删除，若还有外部脚本引用这些名称需同步移除。

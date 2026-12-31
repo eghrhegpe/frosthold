@@ -140,7 +140,6 @@ function forestTrees(b){
  return cached.ids.filter(i=>!removedForest.has(i)&&!grid[treePositions[i].cell].build);
 }
 function forestHabitatCount(x,z){return new Set(forestTrees({x,z}).map(i=>treePositions[i].cell)).size}
-function lessonProtected(id){return false}
 // 采集/狩猎共用场景引擎的公共林食账本（见 46-scenario-engine.js）。
 function lessonForage(v,b){
  const hunt=b.type==='hunter',max=(hunt?2.5:3)*p2.yieldMult(v,b);

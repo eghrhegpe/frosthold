@@ -103,7 +103,6 @@ export function projectSimulation(sim) {
       gameTime: round(sim.gameTime), year: sim.year, seasonIndex: sim.seasonIndex,
       seasonTime: round(sim.seasonTime), popTimer: round(sim.popTimer),
     },
-    scenarioRun: { ...sim.scenarioRun },
     rngState: sim.rngState,
     resources,
     deliveries: { ...sim.deliveries },

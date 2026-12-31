@@ -30,7 +30,7 @@ Object.assign(buildingDefs,{
   blacksmith:{label:'铁匠铺',cost:{wood:25,stone:10},w:2,d:2,desc:'铁矿石与木材锻造工具，配齐后采石工时减半',jobs:1},
 });
 
-function ironSite(t){return t&&(t.type==='rock'||clearedRock.has(t.z*SIZE+t.x))}
+function ironSite(t){return t&&(t.type==='rock'||clearedRock.has(t.z*GRID_W+t.x))}
 function p2MineHasRock(x,z){return grid.some(t=>ironSite(t)&&Math.hypot(t.wx-x,t.wz-z)<=P2_MINE_ROCK_RADIUS)}
 p2.placeRules.mine=(x,z,rot,cells)=>p2MineHasRock(x,z);
 

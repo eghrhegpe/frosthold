@@ -28,7 +28,7 @@ function pointerWorld(ev){
  return ray.intersectPlane(groundPlane,hitPoint)?hitPoint.clone():null;
 }
 function viewAt(x,z){
- x=clamp(x,-HALF,HALF);z=clamp(z,-HALF,HALF);
+ x=clamp(x,-HALF_W,HALF_W);z=clamp(z,-HALF_H,HALF_H);
  camera.position.sub(controls.target);
  controls.target.set(x,0,z);
  camera.position.add(controls.target);
@@ -112,7 +112,7 @@ function dragPreview(g,p){
  if(!p)return;
  const dx=Math.round(p.x-origin.x),dz=Math.round(p.z-origin.z);
  function shift(q){
-  return {x:clamp(q.x+dx,1-HALF,HALF),z:clamp(q.z+dz,1-HALF,HALF)};
+  return {x:clamp(q.x+dx,1-HALF_W,HALF_W),z:clamp(q.z+dz,1-HALF_H,HALF_H)};
  }
  let start,end;
  if(grip.corner){

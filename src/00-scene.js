@@ -1,27 +1,32 @@
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let shadowDirty=true;/* shadow map is re-rendered at most 5x/s (or immediately after a structural change), never every frame */
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7b5);scene.fog=new THREE.Fog(0x9bb7b5,34,78);
-const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,120);const CAMERA_HOME=[0,20,29];camera.position.set(...CAMERA_HOME);
+// 世界尺寸来自启动世界（P2）：宽高可独立为 18~36 的整数，不再写死 22×22。
+const GRID_W=WORLD_BOOT.width, GRID_H=WORLD_BOOT.height, HALF_W=GRID_W/2, HALF_H=GRID_H/2;
+const SIZE=GRID_W, HALF=HALF_W, CELL=1; // SIZE/HALF 仅保留给默认正方形世界的旧测试/兼容读取；内部一律用 GRID_W/GRID_H/HALF_W/HALF_H
+const MAP_SCALE=Math.max(GRID_W,GRID_H)/22;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7b5);scene.fog=new THREE.Fog(0x9bb7b5,34*MAP_SCALE,78*MAP_SCALE);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,120*MAP_SCALE);const CAMERA_HOME=[0,20*MAP_SCALE,29*MAP_SCALE];camera.position.set(...CAMERA_HOME);
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});window.__frostFillGLInfo?.(renderer.getContext())}catch(error){window.__frostRecordError?.(error?.message||error);if(window.__frostGLInfo)window.__frostGLInfo.reason=error?.message||String(error);window.__frostFatalFromError?.();throw error}
 renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.15:1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$('game').appendChild(renderer.domElement);
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(window.__frostGLInfo)window.__frostGLInfo.contextLost=(window.__frostGLInfo.contextLost||0)+1;window.__frostReport?.('context-lost')});
 renderer.domElement.addEventListener('webglcontextrestored',()=>{if(window.__frostGLInfo)window.__frostGLInfo.contextRestored=(window.__frostGLInfo.contextRestored||0)+1;window.__frostReport?.('restored')});
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=10;controls.maxDistance=38;controls.maxPolarAngle=Math.PI*.46;controls.minPolarAngle=.22;controls.enablePan=true;controls.panSpeed=.7;controls.rotateSpeed=.65;
-scene.add(new THREE.HemisphereLight(0xe8f3ff,0x526044,1.75));const sun=new THREE.DirectionalLight(0xffe4b5,2.5);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;sun.shadow.bias=-.0003;scene.add(sun);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.075;controls.minDistance=10*MAP_SCALE;controls.maxDistance=38*MAP_SCALE;controls.maxPolarAngle=Math.PI*.46;controls.minPolarAngle=.22;controls.enablePan=true;controls.panSpeed=.7;controls.rotateSpeed=.65;
+scene.add(new THREE.HemisphereLight(0xe8f3ff,0x526044,1.75));const sun=new THREE.DirectionalLight(0xffe4b5,2.5);sun.position.set(-12*MAP_SCALE,22*MAP_SCALE,10*MAP_SCALE);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-24*MAP_SCALE;sun.shadow.camera.right=24*MAP_SCALE;sun.shadow.camera.top=24*MAP_SCALE;sun.shadow.camera.bottom=-24*MAP_SCALE;sun.shadow.bias=-.0003;scene.add(sun);
 const mats=createMats(); // 材质定义在 src/buildings/core/materials.js（单一来源，独立预览器复用）
 const ground=new THREE.Group();scene.add(ground);const world=new THREE.Group();scene.add(world);const deco=new THREE.Group();scene.add(deco);
-const SIZE=22, HALF=SIZE/2, CELL=1;
 // 世界创建（P0）：地图是 G(seed,width,height) 的确定性输出，不在页面启动时隐式写死。
-// 目前仍使用原来的地形公式与固定 22×22 尺寸；宽度/高度先进入世界元数据，尺寸选择留到后续阶段。
+// 地形尺寸由世界宽高决定（18~36 的整数，可矩形）；默认 22×22 保持与既有种子/存档完全一致。
 function generateWorldTerrain(worldSeed,width,height){
  let state=(worldSeed>>>0);
  const next=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296};
+ const hw=width/2,hh=height/2;
  const cells=[],buckets=[];
  for(let z=0;z<height;z++)for(let x=0;x<width;x++){
-  const wx=x-HALF+.5,wz=z-HALF+.5,r=next();let type='grass';
+  const wx=x-hw+.5,wz=z-hh+.5,r=next();let type='grass';
   const plaza=Math.abs(wx)<4.5&&Math.abs(wz)<4.5;/* the central plaza is always clean grass: starter buildings, spawn points and the stockpile never share a tile with trees or boulders */
-  if(plaza)type='grass';else if((x<3&&z<7)||(x>17&&z>14))type='water';else if(r<.19&&Math.hypot(wx+5,wz-2)>4)type='forest';else if(r<.25)type='rock';
+  const waterCorner=(x<3&&z<7)||(x>=width-4&&z>=height-7); // 22×22 时与原 x>17 && z>14 完全等价，大/小地图按角部缩放
+  if(plaza)type='grass';else if(waterCorner)type='water';else if(r<.19&&Math.hypot(wx+5,wz-2)>4)type='forest';else if(r<.25)type='rock';
   const y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,y};
   cells.push(t);buckets.push(type==='water'?'water':type==='forest'?'forest':(type==='rock'||r>.5)?'grass':'grass2');
  }
@@ -32,17 +37,18 @@ function generateWorldTerrain(worldSeed,width,height){
    trees.push({id,species:'oak',x:t.wx+(next()-.5)*.65,z:t.wz+(next()-.5)*.65,s:.75+next()*.55,cell:t.z*width+t.x,ageSeasons:8,health:1,state:'mature',planted:false,renderSlot:id});
   }
  }
- // 保留旧版随机流顺序：全部树位 → 树朝向 → 每块岩石的旧装饰抽样 → 旧岸边装饰。
+ // 保留旧版随机流顺序：全部树位 → 树朝向 → 每块岩石的旧装饰抽样 → 旧岸边装饰（默认 22×22 保持 90 次）。
  for(const p of trees)p.rot=next()*6.28;
  for(const t of cells)if(t.type==='rock'){const oldCount=4+Math.floor(next()*3);for(let k=0;k<oldCount*8;k++)next();}
- for(let i=0;i<90*6;i++)next();
+ const shoreDraws=Math.max(1,Math.round(width*height/484*90));
+ for(let i=0;i<shoreDraws*6;i++)next();
  return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};
 }
 function createWorld(opts={}){
  const worldSeed=opts.seed==null?WORLD_DEFAULT_SEED:parseWorldSeed(opts.seed);
  if(worldSeed===null)throw new Error('世界种子必须是 0~4294967295 的整数');
- const width=opts.width==null?SIZE:Number(opts.width),height=opts.height==null?SIZE:Number(opts.height);
- if(width!==SIZE||height!==SIZE)throw new Error(`当前版本只支持 ${SIZE}×${SIZE} 地图（收到 ${width}×${height}）`);
+ const width=opts.width==null?WORLD_DEFAULT_WIDTH:Number(opts.width),height=opts.height==null?WORLD_DEFAULT_HEIGHT:Number(opts.height);
+ if(!validWorldDimensions(width,height))throw new Error(`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数（收到 ${width}×${height}）`);
  const data=generateWorldTerrain(worldSeed,width,height);
  return {id:opts.id||makeWorldInstanceId(worldSeed),seed:worldSeed,width,height,grid:data.grid,treePositions:data.treePositions,tileBuckets:data.tileBuckets,rngState:data.rngState};
 }
@@ -83,7 +89,7 @@ canopyMat.color.setHex(0xffffff);
 const originalTreeCount=treePositions.length;
 const treeCapacity=originalTreeCount+grid.length;
 const treeInst=new THREE.InstancedMesh(treeGeo,canopyMat,treeCapacity);
-const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCapacity);treeInst.count=trunkInst.count=originalTreeCount;treePositions.forEach((p,i)=>{dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=p.rot;dummy.updateMatrix();treeInst.setMatrixAt(p.renderSlot,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(p.renderSlot,dummy.matrix)});treeInst.frustumCulled=trunkInst.frustumCulled=false;treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*SIZE+t.x)),felled=0;for(let i=0;i<treePositions.length;i++)if(ids.has(treePositions[i].cell)&&removeTreeInstance(i))felled++;return felled;}
+const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCapacity);treeInst.count=trunkInst.count=originalTreeCount;treePositions.forEach((p,i)=>{dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=p.rot;dummy.updateMatrix();treeInst.setMatrixAt(p.renderSlot,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(p.renderSlot,dummy.matrix)});treeInst.frustumCulled=trunkInst.frustumCulled=false;treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*GRID_W+t.x)),felled=0;for(let i=0;i<treePositions.length;i++)if(ids.has(treePositions[i].cell)&&removeTreeInstance(i))felled++;return felled;}
 // Scatter a few stones and tufts as cheap instances.
 // Small, scattered surface stones: they read as ordinary ground clutter, not giant mineable boulders.
 // Rock tiles remain a finite, non-regenerating obstacle/resource record in the simulation.
@@ -98,7 +104,7 @@ for(const t of boulderCells){
 }
 boulderInst.count=rockInstanceCursor;boulderInst.instanceMatrix.needsUpdate=true;boulderInst.castShadow=true;deco.add(boulderInst);const clearedRock=new Set(),excavations=[];
 function hideRockInstances(t){if(!t)return;for(const i of (t.boulderIndices||[])){dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();boulderInst.setMatrixAt(i,dummy.matrix)}boulderInst.instanceMatrix.needsUpdate=true}
-function removeBoulder(t){if(!t||t.type!=='rock')return false;hideRockInstances(t);clearedRock.add(t.z*SIZE+t.x);t.type='grass';/* rock tiles already live in the 'grass' terrain instance bucket, so the ground colour is identical without touching the instanced mesh; a rock tile can also be removed by a construction crew: drop any quarry job pointing at it and free its worker */for(let i=excavations.length-1;i>=0;i--){const q=excavations[i];if(q.key===t.z*SIZE+t.x||q.t===t){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0;}}excavations.splice(i,1);}}return true;}function setTreeClearProgress(i,progress){if(i==null||removedForest.has(i))return;const p=treeRecord(i);if(!p)return;const slot=p.renderSlot;dummy.position.set(p.x,heightAt(p.x,p.z)+p.s*.5*(1-progress*.7),p.z);dummy.scale.set(p.s,p.s*(1-progress*.72),p.s);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();treeInst.setMatrixAt(slot,dummy.matrix);dummy.position.set(p.x,heightAt(p.x,p.z)+.22,p.z);dummy.scale.set(.85,1-progress*.65,.85);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();trunkInst.setMatrixAt(slot,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true}
+function removeBoulder(t){if(!t||t.type!=='rock')return false;hideRockInstances(t);clearedRock.add(t.z*GRID_W+t.x);t.type='grass';/* rock tiles already live in the 'grass' terrain instance bucket, so the ground colour is identical without touching the instanced mesh; a rock tile can also be removed by a construction crew: drop any quarry job pointing at it and free its worker */for(let i=excavations.length-1;i>=0;i--){const q=excavations[i];if(q.key===t.z*GRID_W+t.x||q.t===t){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0;}}excavations.splice(i,1);}}return true;}function setTreeClearProgress(i,progress){if(i==null||removedForest.has(i))return;const p=treeRecord(i);if(!p)return;const slot=p.renderSlot;dummy.position.set(p.x,heightAt(p.x,p.z)+p.s*.5*(1-progress*.7),p.z);dummy.scale.set(p.s,p.s*(1-progress*.72),p.s);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();treeInst.setMatrixAt(slot,dummy.matrix);dummy.position.set(p.x,heightAt(p.x,p.z)+.22,p.z);dummy.scale.set(.85,1-progress*.65,.85);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();trunkInst.setMatrixAt(slot,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true}
 // Meadow, grass, understory, river and canopy swatches. No simulation RNG calls.
 const countrysideSeasons=[
  [0xa4c779,0xadc97f,0x7ca15d,0x73acb2,[0x75a755,0x92b960,0x61964d,0x87b55d,0xe8b7b0],[0x2f6148,0x356b50,0x28523f,0x3f7558]],
@@ -246,5 +252,5 @@ function setBoulderProgress(t,progress){
  boulderInst.instanceMatrix.needsUpdate=true;
 }
 // A winding shallow stream and a few shoreline details.
-const streamMat=new THREE.MeshStandardMaterial({color:0x4b8992,roughness:.25,metalness:.08});const stream=new THREE.Mesh(new THREE.PlaneGeometry(4.3,2.1),streamMat);stream.rotation.x=-Math.PI/2;stream.position.set(-8,-.025,-6.8);stream.rotation.z=-.18;scene.add(stream);
+const streamMat=new THREE.MeshStandardMaterial({color:0x4b8992,roughness:.25,metalness:.08});const stream=new THREE.Mesh(new THREE.PlaneGeometry(4.3,2.1),streamMat);stream.rotation.x=-Math.PI/2;stream.position.set(-HALF_W+Math.min(3,HALF_W),-.025,-HALF_H+Math.min(4.2,HALF_H));stream.rotation.z=-.18;scene.add(stream);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPoint=new THREE.Vector3();

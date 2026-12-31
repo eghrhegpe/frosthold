@@ -155,7 +155,7 @@ function quickItems(page){
   const sites=buildings.filter(b=>b.progress<1&&b.active!==false);
   const waiting=groundLots.filter(l=>!l.worker);
   const full=waiting.filter(l=>!hasRoom({...l})).length;
-  const blocked=waiting.filter(l=>!walkable(Math.floor(l.x+HALF),Math.floor(l.z+HALF))).length;
+  const blocked=waiting.filter(l=>!walkable(Math.floor(l.x+HALF_W),Math.floor(l.z+HALF_H))).length;
   const ripe=buildings.filter(b=>isField(b)&&b.active!==false&&b.sown?.some(c=>cropStage(c)===4)).length;
   return [
    {key:'idle',icon:'👥',label:'空闲居民',value:ready.filter(v=>v.state==='idle').length,
