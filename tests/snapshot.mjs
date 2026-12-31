@@ -136,6 +136,35 @@ test('SN6 从高人口分支回档到早期快照：裁剪多余村民，分支�
   assert.equal(same(api.observe(), laterObs), true, '高人口分支可重新恢复');
 });
 
+
+test('SN9 分支清障后恢复早期快照：岩石消除与挖掘任务不泄漏，后续建造轨迹一致', () => {
+  const { sim, api, snapshot } = bootGame(37);
+  assert.ok(api.execute({ type: 'build', building: 'house', x: 2, z: 4, rot: 0 }).ok);
+  api.advance(60);
+  const early = snapshot.capture();
+  const earlyObs = api.observe();
+  const rocksAtEarly = sim.grid.filter(t => t.type === 'rock').length;
+  // 另一分支：在 (4,2) 建采集小屋并推进，seed 37 会清掉该处岩石/改变石料库存。
+  assert.ok(api.execute({ type: 'build', building: 'gather', x: 4, z: 2, rot: 0 }).ok);
+  api.advance(60);
+  assert.ok(sim.grid.filter(t => t.type === 'rock').length < rocksAtEarly || sim.resources.stone !== early.state.resources.stone,
+    '测试前提：分支应改变岩石/石料状态');
+  const r = snapshot.restore(early);
+  assert.equal(r.ok, true, r.error);
+  assert.equal(same(api.observe(), earlyObs), true, '回档瞬间应完全回到早期快照');
+  assert.equal(sim.grid.filter(t => t.type === 'rock').length, rocksAtEarly, '被后续分支清掉的岩石应恢复');
+  // 回档后再建劈柴场，与全新世界执行 house→woodcutter 的终局一致。
+  assert.ok(api.execute({ type: 'build', building: 'woodcutter', x: 4, z: 2, rot: 0 }).ok);
+  api.advance(60);
+  const branch = api.observe();
+  const fresh = bootGame(37);
+  assert.ok(fresh.api.execute({ type: 'build', building: 'house', x: 2, z: 4, rot: 0 }).ok);
+  fresh.api.advance(60);
+  assert.ok(fresh.api.execute({ type: 'build', building: 'woodcutter', x: 4, z: 2, rot: 0 }).ok);
+  fresh.api.advance(60);
+  assert.equal(same(branch, fresh.api.observe()), true, '回档后的后续轨迹应等于全新重放');
+});
+
 test('SN7 非法快照拒绝且不改变当前世界', () => {
   const a = bootGame(11), b = bootGame(37);
   a.api.advance(60); b.api.advance(60);
