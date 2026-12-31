@@ -1,7 +1,3 @@
-
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let shadowDirty=true;/* shadow map is re-rendered at most 5x/s (or immediately after a structural change), never every frame */
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7b5);scene.fog=new THREE.Fog(0x9bb7b5,34,78);
@@ -15,12 +11,52 @@ const controls=new OrbitControls(camera,renderer.domElement);controls.target.set
 scene.add(new THREE.HemisphereLight(0xe8f3ff,0x526044,1.75));const sun=new THREE.DirectionalLight(0xffe4b5,2.5);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;sun.shadow.bias=-.0003;scene.add(sun);
 const mats=createMats(); // 材质定义在 src/buildings/core/materials.js（单一来源，独立预览器复用）
 const ground=new THREE.Group();scene.add(ground);const world=new THREE.Group();scene.add(world);const deco=new THREE.Group();scene.add(deco);
-const SIZE=22, HALF=SIZE/2, CELL=1;let seed=719;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}const grid=[];
+const SIZE=22, HALF=SIZE/2, CELL=1;
+// 世界创建（P0）：地图是 G(seed,width,height) 的确定性输出，不在页面启动时隐式写死。
+// 目前仍使用原来的地形公式与固定 22×22 尺寸；宽度/高度先进入世界元数据，尺寸选择留到后续阶段。
+function generateWorldTerrain(worldSeed,width,height){
+ let state=(worldSeed>>>0);
+ const next=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296};
+ const cells=[],buckets=[];
+ for(let z=0;z<height;z++)for(let x=0;x<width;x++){
+  const wx=x-HALF+.5,wz=z-HALF+.5,r=next();let type='grass';
+  const plaza=Math.abs(wx)<4.5&&Math.abs(wz)<4.5;/* the central plaza is always clean grass: starter buildings, spawn points and the stockpile never share a tile with trees or boulders */
+  if(plaza)type='grass';else if((x<3&&z<7)||(x>17&&z>14))type='water';else if(r<.19&&Math.hypot(wx+5,wz-2)>4)type='forest';else if(r<.25)type='rock';
+  const y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,y};
+  cells.push(t);buckets.push(type==='water'?'water':type==='forest'?'forest':(type==='rock'||r>.5)?'grass':'grass2');
+ }
+ const trees=[];
+ for(const t of cells)if(t.type==='forest'){
+  for(let k=0;k<3;k++){
+   const id=trees.length;
+   trees.push({id,species:'oak',x:t.wx+(next()-.5)*.65,z:t.wz+(next()-.5)*.65,s:.75+next()*.55,cell:t.z*width+t.x,ageSeasons:8,health:1,state:'mature',planted:false,renderSlot:id});
+  }
+ }
+ // 保留旧版随机流顺序：全部树位 → 树朝向 → 每块岩石的旧装饰抽样 → 旧岸边装饰。
+ for(const p of trees)p.rot=next()*6.28;
+ for(const t of cells)if(t.type==='rock'){const oldCount=4+Math.floor(next()*3);for(let k=0;k<oldCount*8;k++)next();}
+ for(let i=0;i<90*6;i++)next();
+ return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};
+}
+function createWorld(opts={}){
+ const worldSeed=opts.seed==null?WORLD_DEFAULT_SEED:parseWorldSeed(opts.seed);
+ if(worldSeed===null)throw new Error('世界种子必须是 0~4294967295 的整数');
+ const width=opts.width==null?SIZE:Number(opts.width),height=opts.height==null?SIZE:Number(opts.height);
+ if(width!==SIZE||height!==SIZE)throw new Error(`当前版本只支持 ${SIZE}×${SIZE} 地图（收到 ${width}×${height}）`);
+ const data=generateWorldTerrain(worldSeed,width,height);
+ return {id:opts.id||makeWorldInstanceId(worldSeed),seed:worldSeed,width,height,grid:data.grid,treePositions:data.treePositions,tileBuckets:data.tileBuckets,rngState:data.rngState};
+}
+let seed=WORLD_BOOT.seed;
+function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const bootWorld=createWorld({seed:WORLD_BOOT.seed,width:WORLD_BOOT.width,height:WORLD_BOOT.height,id:WORLD_BOOT.id});
+const grid=bootWorld.grid;
+let WORLD={id:bootWorld.id,seed:bootWorld.seed,width:bootWorld.width,height:bootWorld.height};
+seed=bootWorld.rngState;
 function heightAt(x,z){return .12*Math.sin(x*.55)*Math.cos(z*.38)+.08*Math.sin(z*.7)}
 // 484 terrain tiles are drawn as 4 InstancedMeshes (one per material) instead of 484 individual meshes: 484 -> 4 draw calls, static matrices uploaded once.
 const terrainGeo=new THREE.PlaneGeometry(1,1,1,1);terrainGeo.rotateX(-Math.PI/2);let dummy=new THREE.Object3D();
 const tileBucket={grass:[],grass2:[],forest:[],water:[]};
-for(let z=0;z<SIZE;z++)for(let x=0;x<SIZE;x++){let wx=x-HALF+.5,wz=z-HALF+.5,r=rnd(),type='grass';const plaza=Math.abs(wx)<4.5&&Math.abs(wz)<4.5;/* the central plaza is always clean grass: starter buildings, spawn points and the stockpile never share a tile with trees or boulders */if(plaza)type='grass';else if((x<3&&z<7)||(x>17&&z>14))type='water';else if(r<.19&&Math.hypot(wx+5,wz-2)>4)type='forest';else if(r<.25)type='rock';let y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,y};grid.push(t);tileBucket[type==='water'?'water':type==='forest'?'forest':(type==='rock'||r>.5)?'grass':'grass2'].push(t)}
+bootWorld.tileBuckets.forEach((bucket,i)=>tileBucket[bucket].push(grid[i]));
 for(const key of ['grass','grass2','forest','water']){const list=tileBucket[key],im=new THREE.InstancedMesh(terrainGeo,mats[key],Math.max(1,list.length));list.forEach((t,i)=>{t.tileSlot=i;dummy.position.set(t.wx,t.y-.08,t.wz);dummy.scale.set(.99,.99,.99);dummy.rotation.set(0,0,0);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix)});im.count=list.length;im.receiveShadow=true;im.frustumCulled=false;im.instanceMatrix.needsUpdate=true;ground.add(im)}
 // Water shore stones and ground decoration are batched into instanced meshes.
 // Lift the canopy above the trunk while retaining the existing felling and sapling pivots.
@@ -38,7 +74,7 @@ const treeSpecies={
  pine:{label:'松树',saplingSeasons:4,lumberYield:5,scale:1.12},
 };
 const trunkGeo=new THREE.CylinderGeometry(.09,.13,.48,5);
-const treePositions=[];for(const t of grid)if(t.type==='forest'){for(let k=0;k<3;k++){const id=treePositions.length;treePositions.push({id,species:'oak',x:t.wx+(rnd()-.5)*.65,z:t.wz+(rnd()-.5)*.65,s:.75+rnd()*.55,cell:t.z*SIZE+t.x,ageSeasons:8,health:1,state:'mature',planted:false,renderSlot:id});}}
+const treePositions=bootWorld.treePositions;
 const treeById=new Map(treePositions.map(p=>[p.id,p]));let treeIdSeq=treePositions.length;
 function treeRecord(id){if(!Number.isInteger(id)||id<0)return null;const rec=treePositions[id];return rec&&rec.id===id?rec:(treeById.get(id)||null)}
 // Separate foliage from the crop and building materials. A single batch still draws the forest.
@@ -47,7 +83,7 @@ canopyMat.color.setHex(0xffffff);
 const originalTreeCount=treePositions.length;
 const treeCapacity=originalTreeCount+grid.length;
 const treeInst=new THREE.InstancedMesh(treeGeo,canopyMat,treeCapacity);
-const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCapacity);treeInst.count=trunkInst.count=originalTreeCount;treePositions.forEach((p,i)=>{p.rot=rnd()*6.28;dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=p.rot;dummy.updateMatrix();treeInst.setMatrixAt(p.renderSlot,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(p.renderSlot,dummy.matrix)});treeInst.frustumCulled=trunkInst.frustumCulled=false;treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*SIZE+t.x)),felled=0;for(let i=0;i<treePositions.length;i++)if(ids.has(treePositions[i].cell)&&removeTreeInstance(i))felled++;return felled;}
+const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCapacity);treeInst.count=trunkInst.count=originalTreeCount;treePositions.forEach((p,i)=>{dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=p.rot;dummy.updateMatrix();treeInst.setMatrixAt(p.renderSlot,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(p.renderSlot,dummy.matrix)});treeInst.frustumCulled=trunkInst.frustumCulled=false;treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*SIZE+t.x)),felled=0;for(let i=0;i<treePositions.length;i++)if(ids.has(treePositions[i].cell)&&removeTreeInstance(i))felled++;return felled;}
 // Scatter a few stones and tufts as cheap instances.
 // Small, scattered surface stones: they read as ordinary ground clutter, not giant mineable boulders.
 // Rock tiles remain a finite, non-regenerating obstacle/resource record in the simulation.
@@ -57,9 +93,6 @@ const stoneLayout=[[0,0,1.32],[-.23,-.19,.86],[.22,-.2,.73],[-.19,.22,.65],[.23,
 const boulderGeo=new THREE.DodecahedronGeometry(.15,0),boulderCells=grid.filter(t=>t.type==='rock'),boulderInst=new THREE.InstancedMesh(boulderGeo,mats.stone,boulderCells.length*stoneLayout.length);
 let rockInstanceCursor=0;
 for(const t of boulderCells){
- // Preserve the legacy seeded stream for downstream simulation and saves.
- const oldCount=4+Math.floor(rnd()*3);
- for(let k=0;k<oldCount*8;k++)rnd();
  t.boulderIndices=stoneLayout.map(()=>rockInstanceCursor++);
  setBoulderProgress(t,0);
 }
@@ -212,8 +245,6 @@ function setBoulderProgress(t,progress){
  });
  boulderInst.instanceMatrix.needsUpdate=true;
 }
-// Former uncollectable scenery consumed six draws per pebble.
-for(let i=0;i<90*6;i++)rnd();
 // A winding shallow stream and a few shoreline details.
 const streamMat=new THREE.MeshStandardMaterial({color:0x4b8992,roughness:.25,metalness:.08});const stream=new THREE.Mesh(new THREE.PlaneGeometry(4.3,2.1),streamMat);stream.rotation.x=-Math.PI/2;stream.position.set(-8,-.025,-6.8);stream.rotation.z=-.18;scene.add(stream);
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPoint=new THREE.Vector3();

@@ -11,7 +11,7 @@
 Frosthold 的 `?first30`（五年挑战）在复刻过程中逐渐把挑战节奏写进了模拟规则：`!lesson` / `lesson ? … : …`
 散落在换季、搬运、林业、采集、仓储、派工里，于是自由经营和五年挑战越走越像两款游戏。
 
-本分支把入口统一成一份 **SCENARIO 配置**（`src/05-scenario.js`）：
+本分支把入口统一成一份 **SCENARIO 配置**（`src/00-scenario.js`）：
 
 - 场景只声明：**起始条件**（`starting`）、**接纳居民的事件调度**（`immigration.mode`：`growth` 自然增长 / `scheduled` 夏末配额）、
   **事件开关**（`events.raids`）、**引导与账本开关**（`rules.*`）。
@@ -21,7 +21,7 @@ Frosthold 的 `?first30`（五年挑战）在复刻过程中逐渐把挑战节�
 - 旧代码里 `first30` 布尔量保留为 `SCENARIO_ID==='five-year'` 的别名（`saveSlot` 也来自配置），供暂时未切的 UI 文案使用。
 
 ```js
-// src/05-scenario.js 摘要
+// src/00-scenario.js 摘要
 free:      { immigration:{mode:'growth'},    events:{raids:true},  rules:{buildSequence:true,  yearbook:true, fixedPosts:true,  forageQuota:false, ...} }
 five-year: { immigration:{mode:'scheduled'}, events:{raids:false}, rules:{buildSequence:false, yearbook:false,fixedPosts:false, forageQuota:true,  ...} }
 ```
@@ -178,3 +178,6 @@ node tests/core.mjs --first30            # 五年挑战 seed 11：pop 20 / tools
 - 未改 `48-first-30.js` 内部（票据账本、rollover 接人、派工 gate 仍在原处），只是把调用点从 `lesson` 换成 `SCENARIO` 配置，行为等价。
 - `--lesson30` 与 `--first30 --all` 在改造前就失败（`--lesson30` 报错、`--all` 对 seed 3/19 的 `lost` 断言失败），本次未修。
 - 测试：Phase 2/3 新增 T22（同参数林食等价）、T23（无 lesson 时 scheduled 移民）、T24（采集/狩猎共享林食账本）、T25（跨季存档不重复换季）、T26–T30（配额存档/挑战林食读档/同参数准入狩猎/共用接纳/林食边界），核心 356/356。
+
+
+> 2026-12-31：场景入口模块前移为 `src/00-scenario.js`，以在生成地图前解析世界种子与存档世界身份。基础世界架构（确定性世界创建、空间占用表、世界身份/存档）见 `docs/world-foundation.md`；本文列出的挑战专属规则与入口初始化分叉仍待下一阶段按该文档计划统一。

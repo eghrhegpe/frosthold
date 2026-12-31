@@ -87,7 +87,7 @@ function plantRectangle(a,b,limit=Infinity){
 }
 // Find a shortest four-connected route. A quarry tile is impassable until cleared.
 // Unlike a walking trip, never substitute a different destination for a blocked end.
-const roadLand=t=>t&&!t.build&&t.type!=='water'&&t.type!=='rock';
+const roadLand=t=>!!t&&!spaceCompatReason('road',t);
 function roadPath(a,b){
  const start=planCell(a),end=planCell(b);
  if(!roadLand(start)||!roadLand(end))return [];

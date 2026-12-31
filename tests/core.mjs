@@ -108,6 +108,9 @@ rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRec
   get selected(){return selected},
   get popTimer(){return popTimer}, set popTimer(v){popTimer=v}, get year(){return year}, set year(v){year=v},
   get savedRaw(){return localStorage.getItem(saveSlot)}, set savedRaw(v){localStorage.setItem(saveSlot,v)},
+  get world(){return WORLD}, get worldBoot(){return WORLD_BOOT},
+  createWorld, generateWorldTerrain, spaceCompatReason, placeBlockReason, buildingSpaceKind, SPACE_RULES, newWorld,
+  get locationSearch(){return typeof location!=='undefined'?location.search:''},
   get p2(){return p2}, removeLastVillager,
   get buildingDefs(){return buildingDefs},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle, releaseVillager,
@@ -166,13 +169,16 @@ rerouteTrip, manageProduction, pave,roadLand,reservedWood,plantRectangle,plotRec
   fast(sec, dt){ dt=dt||0.05; const n=Math.round(sec/dt); for(let i=0;i<n;i++) stepWorld(dt); return gameTime },
 };`;
 
-function boot(randomSeed, tutorial=false, audit=null) {
+function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
+  const bootSearch=bootOpts.search!==undefined?bootOpts.search:(tutorial?'?first30':'');
   const math = randomSeed == null ? Math : Object.create(Math);
   if (randomSeed != null) math.random = () => {
     randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0;
     return randomSeed / 4294967296;
   };
   const els = new Map();
+  const bootLocation={search:bootSearch,pathname:'/',hash:'',reload(){}};
+  const bootHistory={replaceState(_state,_title,url){const rest=String(url).split('#')[0];const q=rest.indexOf('?')>=0?rest.slice(rest.indexOf('?')):'';bootLocation.search=q;}};
   const document = {
     getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },
     querySelectorAll() { return []; },
@@ -181,6 +187,7 @@ function boot(randomSeed, tutorial=false, audit=null) {
     body: makeStub(),
   };
   const store = new Map();
+  if(bootOpts.savedRaw!=null)store.set(bootOpts.slot||(tutorial?'frosthold-first30-v1':'frosthold-three-save'),String(bootOpts.savedRaw));
   const sandbox = {
     console, Math: math, Date, JSON, Number, String, Array, Object, Map, Set, isFinite, parseFloat, parseInt, performance,
     setInterval: () => 0, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {},
@@ -188,7 +195,7 @@ function boot(randomSeed, tutorial=false, audit=null) {
     addEventListener() {}, removeEventListener() {},
     matchMedia: () => ({matches:false,addEventListener(){}}),
     innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
-    location: { search:tutorial?'?first30':'',reload() {} },
+    location: bootLocation, history: bootHistory,
     navigator: { userAgent: 'node' },
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k), clear: () => store.clear() },
     document,
@@ -676,10 +683,15 @@ function xorshift(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; 
 
 // first valid placement spot for `type` (deterministic scan)
 function firstSpot(sim, type, rot = 0) {
-  for (const t of sim.grid) {
-    if ((type!=='mill'&&(Math.abs(t.wx)>4||Math.abs(t.wz)>4)) || t.type === 'water' || t.build) continue;
-    const x = Math.round(t.wx), z = Math.round(t.wz);
-    if (sim.canPlace(type, x, z, rot)) return [x, z];
+  // Prefer the central clearing so existing fixtures keep their historical spots,
+  // then fall back to any legal site outside it when the new occupancy rules block the center.
+  for (const centralOnly of [true, false]) {
+    for (const t of sim.grid) {
+      if (type!=='mill'&&centralOnly&&(Math.abs(t.wx)>4||Math.abs(t.wz)>4)) continue;
+      if (t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (sim.canPlace(type, x, z, rot)) return [x, z];
+    }
   }
   return null;
 }
@@ -2556,6 +2568,14 @@ function scriptedRun() {
   const hut = sim.buildings[sim.buildings.length - 1];
   sim.fast(140, 0.05);
   const built = placedOk && hut.type === 'hunter' && hut.progress >= 1;
+  sim.groundLots.length = 0; // drop any partial batch produced during construction warm-up; measure whole batches below
+  for (const v of sim.villagers) {
+    if (v.lot && (v.lot.kind === 'hunter' || v.carry === 'hunter')) {
+      v.lot = null; v.carry = null; v.carryAmount = 0; v.carryLeather = 0;
+      if (v.cargo) v.cargo.visible = false;
+      v.state = 'idle'; v.path = [];
+    }
+  }
   sim.resources.wood = 0; // no other wood consumer can re-open a producing site during the run
 
   const awaitDelivery = () => {
@@ -2587,8 +2607,8 @@ function scriptedRun() {
     return null;
   };
 
-  // summer: first two deliveries each add ~2.5 food and ~1 leather
-  sim.seasonIndex = 1; sim.seasonTime = 0;
+  // summer: first two deliveries each add ~2.5 food and ~1 leather; use a fresh year/season quota so warm-up work can't leave a partial batch
+  sim.year = 2; sim.seasonIndex = 1; sim.seasonTime = 0;
   const d1 = awaitDelivery();
   const d2 = awaitDelivery();
   const nearD = (d) => d && near(d.foodGain, 2.5, 0.1) && near(d.proteinGain ?? 2.5, 2.5, 0.1) && near(d.leatherGain, 1, 0.001) && near(d.resLeatherGain, 1, 0.001) && d.foodTypesSumOk;
@@ -6251,6 +6271,102 @@ simCount+=8;
   const noStale=sim.groundLots.every(l=>!l.store||typeof l.store!=='object'||sim.buildings.includes(l.store));
   check('T62.6 同会话读档后批次 store 重绑到当前建筑实例（不是旧 hall 对象），所有批次仓引用均可达',
     rebinded&&noStale,{rebinded,noStale,storeType:live?.store?.type});
+
+// ---- T63 世界底座：确定性种子、世界身份/存档生命周期与统一空间占用 --------------------------------
+{
+  const sim=boot(); simCount++;
+  const a=sim.createWorld({seed:719,width:22,height:22});
+  const b=sim.createWorld({seed:719,width:22,height:22});
+  const c=sim.createWorld({seed:24680,width:22,height:22});
+  const gridSig=w=>w.grid.map(t=>t.type).join('');
+  const treeSig=w=>w.treePositions.map(p=>[p.x.toFixed(6),p.z.toFixed(6),p.s.toFixed(6),p.rot.toFixed(6)].join(',')).join(';');
+  let rejected=false;
+  try{sim.createWorld({seed:719,width:20,height:22})}catch(e){rejected=/只支持 22/.test(String(e.message||e))}
+  check('T63.1 世界创建是确定性过程：同种子同参数重现同地图/同树位，不同种子产生不同有效地图，尺寸限制显式拒绝',
+    gridSig(a)===gridSig(b)&&treeSig(a)===treeSig(b)&&a.rngState===b.rngState&&
+    (gridSig(c)!==gridSig(a)||treeSig(c)!==treeSig(a))&&rejected&&
+    sim.world.seed===719&&sim.world.width===22&&sim.world.height===22,
+    {sameMap:gridSig(a)===gridSig(b),sameTrees:treeSig(a)===treeSig(b),diffSeed:(gridSig(c)!==gridSig(a)||treeSig(c)!==treeSig(a)),rejected,world:sim.world});
+}
+{
+  const seed=24680;
+  const s=boot(null,false,null,{search:'?seed='+seed}); simCount++;
+  const mapBefore=s.grid.map(t=>t.type).join('');
+  s.resources.wood=100;
+  const freeTile=s.grid.find(t=>t.type==='grass'&&!t.road&&!t.build&&Math.abs(t.x-11)>4&&Math.abs(t.z-11)>4);
+  const paved=!!freeTile&&s.pave([freeTile]);
+  s.save();
+  const raw=s.savedRaw;
+  const saved=JSON.parse(raw);
+  const s2=boot(null,false,null,{savedRaw:raw}); simCount++;
+  const bootSeed=s2.world.seed, bootId=s2.world.id, generated=s2.grid.map(t=>t.type).join('');
+  s2.load();
+  const roadKey=sim=>sim.grid.filter(t=>t.road).map(t=>[t.x,t.z].join(',')).sort().join('|');
+  check('T63.2 种子入口创建新世界；读档保留世界身份/种子/同一地图，已建道路不会因存读档丢失或改变',
+    s.world.seed===seed&&s.world.id.length>0&&paved&&saved.world.seed===seed&&saved.world.id===s.world.id&&
+    bootSeed===seed&&bootId===s.world.id&&generated===mapBefore&&
+    s2.world.seed===seed&&s2.world.id===s.world.id&&s2.grid.map(t=>t.type).join('')===mapBefore&&
+    roadKey(s2)===roadKey(s)&&roadKey(s2).length>0,
+    {seed:s.world.seed,bootSeed,bootId:bootId===s.world.id,paved,roads:roadKey(s).split('|').filter(Boolean).length,mapStable:generated===mapBefore});
+}
+{
+  const s=boot(); simCount++;
+  s.save();
+  const raw=JSON.parse(s.savedRaw);
+  const old={...raw}; delete old.world; delete old.rngState;
+  const s2=boot(null,false,null,{savedRaw:JSON.stringify(raw)}); simCount++;
+  s2.load();
+  const sameId=s2.world.id===raw.world.id&&s2.world.seed===719;
+  const s3=boot(null,false,null,{savedRaw:JSON.stringify(old)}); simCount++;
+  const legacyBuildings=s3.buildings.length, legacyRoads=s3.grid.filter(t=>t.road).length;
+  s3.load();
+  s3.save();
+  const migrated=JSON.parse(s3.savedRaw);
+  check('T63.3 读档采用存档中的世界身份；缺少 world 元数据的旧存档仍按真实状态加载，首次再保存时补写身份且不丢道路',
+    sameId&&legacyBuildings===raw.buildings.length&&legacyRoads===(raw.roads||[]).length&&
+    migrated.world&&migrated.world.seed===719&&typeof migrated.world.id==='string'&&migrated.world.id.length>0,
+    {sameId,legacyBuildings,legacyRoads,writtenWorld:migrated.world});
+}
+{
+  const s=boot(null,false,null,{search:'?seed=333'}); simCount++;
+  s.save();
+  const oldRaw=s.savedRaw;
+  const fresh=boot(null,false,null,{search:'?new=1&seed=444',savedRaw:oldRaw}); simCount++;
+  const freshSeed=fresh.world.seed, freshId=fresh.world.id;
+  const oldId=JSON.parse(oldRaw).world.id;
+  const reset=boot(); simCount++;
+  const returned=reset.newWorld(98765);
+  const query=reset.locationSearch;
+  const bad=reset.newWorld('not-a-seed');
+  check('T63.4 新建世界/新种子与加载旧世界分离：new=1 忽略旧存档并从指定种子生成；newWorld(seed) 只负责切到新世界地址',
+    freshSeed===444&&freshId!==oldId&&fresh.worldBoot.fresh===true&&fresh.worldBoot.hadSave===false&&fresh.savedRaw===null&&fresh.locationSearch==='?seed=444'&&
+    fresh.grid.map(t=>t.type).join('')!==(()=>{const q=boot(null,false,null,{search:'?seed=333'});simCount++;return q.grid.map(t=>t.type).join('')})()&&
+    returned===98765&&/new=1/.test(query)&&/seed=98765/.test(query)&&bad===false,
+    {freshSeed,freshIdDiff:freshId!==oldId,fresh:!!fresh.worldBoot.fresh,afterFresh:fresh.locationSearch,query,returned,bad});
+}
+{
+  const sim=boot(); simCount++;
+  const road=sim.grid.find(t=>t.road);
+  const roadReason=sim.placeBlockReason('house',road.wx,road.wz,0);
+  const spot=firstSpot(sim,'house');
+  let built=!!spot&&sim.placeBuilding('house',spot[0],spot[1],0,true);
+  const house=sim.buildings.find(b=>b.type==='house');
+  const cell=house&&sim.footprintCells('house',house.x,house.z,house.rot)[0];
+  sim.resources.wood=50;
+  const roadOnBuilding=cell&&sim.pave([cell]);
+  const water=sim.grid.find(t=>t.type==='water');
+  const rules={
+    buildingOnRoad:sim.spaceCompatReason('building',road),
+    roadOnRoad:sim.spaceCompatReason('road',road),
+    bridgeOnWater:sim.spaceCompatReason('bridge',water),
+    buildingOnWater:sim.spaceCompatReason('building',water),
+    roadOnWater:sim.spaceCompatReason('road',water),
+  };
+  check('T63.5 统一空间规则：建筑不能压道路、道路不能穿建筑/水域，桥可跨水且与道路连接；铺路不会覆盖道路上的建筑',
+    !!road&&roadReason==='道路上不能建造'&&built&&roadOnBuilding===false&&!cell.road&&
+    rules.roadOnRoad===''&&rules.bridgeOnWater===''&&rules.buildingOnWater==='不能建在水域上'&&rules.roadOnWater==='道路不能穿过水域',
+    {roadReason,built,roadOnBuilding,cellRoad:cell?.road,rules});
+}
 }
 
 // ---- summary ----------------------------------------------------------------------------------------------
