@@ -207,16 +207,16 @@ node tests/economy-conservation.mjs
 python3 tests/audit.py frosthold-threejs.html
 ```
 
-P2（可变地图尺寸 + 兼容占位清理）实测（2026-12-31，`exp/world-dimensions` 工作树）：
+P2（可变地图尺寸 + 兼容占位清理）实测（2026-12-31，`exp/world-dimensions` 工作树，合并最新 `origin/main` 后）：
 
-- `node build.mjs`：80 modules 同步，构建 HTML 727,612 字节。
-- `node tests/core.mjs`：**480/480 passed; booted 379 fresh sims**（240,724 ms），含 T63.9 矩形 28×18、T63.10 多尺寸世界切换、T63.11 `size=26`/最小 18×18/非法尺寸闭锁，以及占位删除后的 T48a/T49c。
-- `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；三档耗时约 6.4s / 85.7s / 167.5s；默认 22×22 种子地形与长期基线未改变。
+- `node build.mjs`：81 modules 同步，构建 HTML 757,326 字节（合并 `origin/main` 新增 Game API/建筑稳定 ID 等提交后）。
+- `node tests/core.mjs`：**480/480 passed; booted 400 fresh sims**（183,646 ms），含 T63.9 矩形 28×18、T63.10 多尺寸世界切换、T63.11 `size=26`/最小 18×18/非法尺寸闭锁，占位删除后的 T48a/T49c，以及主线 T64 住宅柴垛等用例。
+- `node tests/core.mjs --longrun --years=1,5,10`：1/5/10 年全部 PASS，`diffs:0 / loadDiffs:0`；三档耗时 5.0s / 50.0s / 120.8s；默认 22×22 种子地形与长期基线未改变。
 - `node tests/core.mjs --lesson30`：PASS。
-- 存档/经济/材料回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27 全 PASS。
-- 浏览器回归（最终构建）：`world_manager.py`（含界面选择 28×18 新建、504 格与坐标校验、切换回 22×22 恢复、删除归档清理、重置与旧档冲突提示）、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` 全部 PASS。
+- 存档/经济/材料与主线新增回归：`persistence-robustness.mjs` 14/14、`save-reliability.mjs` 15/15、`economy-conservation.mjs` 12/12、`material-conservation.mjs` 27/27、`game-api.mjs` 7/7、`persistence-building-id.mjs` 18/18、`t64-worker.test.mjs` 1/1 全 PASS。
+- 浏览器回归（最终构建）：`world_manager.py`（含界面选择 28×18 新建、504 格与坐标校验、切换回 22×22 恢复、删除归档清理、重置与旧档冲突提示）、`hud_menu_routes.py`、`world_lifecycle.py`、`first30_browser.py`、`starter_layout.py`、`inspect_browser.py`、`quick_panels.py` 全部 PASS。
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates；全部 `tests/verify_*.mjs`（10 个）通过。
-- `python3 tests/audit.py frosthold-threejs.html`：**254/254 passed; 0 failed**（314.4s，无并发负载隔离运行）。此前在并行跑 core/longrun 浏览器回归的重负载下曾得到 236/238（S25.1 almanac、s29 超时）；S25/s24+s25/s29 单独复跑均 PASS，隔离全量 0 失败，记录为资源竞争下偶发超时/状态异常（根因未完全定位）。
+- `python3 tests/audit.py frosthold-threejs.html`：合并最新 `origin/main` 后隔离全量 **254/254 passed; 0 failed**（342.2s）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 236/238（S25.1 almanac、s29 超时）；S25、s24+s25、s29 单独复跑均 PASS，隔离全量 0 失败，记录为资源竞争下偶发超时/状态异常（根因未完全定位）。
 
 P1 合并基线（保留记录，2026-12-31）：core 477/477、longrun 1/5/10 PASS、lesson30 PASS、persistence-robustness 14/14、save-reliability 15/15、economy-conservation 12/12、material-conservation 27/27、check_align 31/0、verify_* 10 个通过、浏览器回归全 PASS、audit 254/254。
 
