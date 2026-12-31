@@ -105,6 +105,36 @@ globalThis.__sim = {
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, resolveBuilding, genericBuildingModel,
   residentialHeatSpec, houseVariant, normalizeSavedBuilding,
+  trackSettlements(){
+   const orig=finishLot, tracker={events:0, errors:[], removed:new WeakSet()};
+   finishLot=(v)=>{
+    const l=v.lot;
+    if(!l)return orig(v);
+    if(tracker.removed.has(l)){tracker.errors.push('同一批次在移除后再次结算');return orig(v)}
+    if(l.mill)return orig(v);
+    const beforeAmt=l.amount, beforeLeather=l.leather||0, beforeDel={...deliveries};
+    const r=orig(v);
+    const still=groundLots.includes(l);
+    let dTotal=0;
+    for(const k of Object.keys(deliveries)){
+     const d=(deliveries[k]||0)-(beforeDel[k]||0);
+     if(d<-1e-9)tracker.errors.push('交付账本回退 '+k+' '+d);
+     dTotal+=d;
+    }
+    const leatherGain=beforeLeather>0&&!(l.leather>0)?beforeLeather:0;
+    const goodsGain=dTotal-leatherGain;
+    const amtDrop=beforeAmt-(still?l.amount:0);
+    if(goodsGain<-1e-7||Math.abs(goodsGain-amtDrop)>1e-4||dTotal>beforeAmt+beforeLeather+1e-4)
+     tracker.errors.push('批次结算不平 '+l.kind+': gain='+goodsGain.toFixed(4)+' drop='+amtDrop.toFixed(4)+' del='+dTotal.toFixed(4)+' leather='+leatherGain);
+    if(!still){
+     if(Math.abs(amtDrop-beforeAmt)>1e-4)tracker.errors.push('批次移除时未结清 '+amtDrop+'/'+beforeAmt);
+     tracker.removed.add(l);
+    }
+    tracker.events++;
+    return r;
+   };
+   return tracker;
+  },
   countProductionTargets(fn){const orig=productionTargets;let n=0;productionTargets=()=>{n++;return orig()};try{const r=fn();return {n,r}}finally{productionTargets=orig}},
   regularForageUsed, regularForageLeft, regularForageTake, forageLeft, setImmigrationQuota, admissionPlan, scheduledAdmission, runScheduledAdmission, forageConsume, productionTargets, productionJobOpen, productionJobStopped,
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
@@ -404,27 +434,55 @@ const VALID_STATES = new Set(['idle','toPickup', 'toWork', 'working', 'toBuild',
 function makeInvariantChecker(sim) {
   const stuck = new Map();        // villager -> {state, since}
   const maxStuck = { idle: 1e9, toPickup:60, toWork: 60, working: 1e9, toBuild: 60, building: 1e9, clearingSite: 1e9, toSupply: 60, toSite: 60, return: 60, toRock: 60, workingRock: 1e9 };
-  const seen = { deliveriesDown: 0, badState: null, stuck: null, jobOnRemoved: null, badPos: null, outOfRange: null, capBust: 0 };
+  const seen = { deliveriesDown: 0, badState: null, stuck: null, jobOnRemoved: null, badPos: null, outOfRange: null, capBust: 0, ledger: null, settlement: null };
+  const settle = sim.trackSettlements ? sim.trackSettlements() : null;
   let prevDeliv = null;
   function tick(dt) {
     // base clock for "stuck" detection is sim.gameTime
     const now = sim.gameTime;
-    for (const k of ['food', 'wood', 'stone', 'firewood']) {
+    for (const k of ['food', 'wood', 'stone', 'firewood', 'ore', 'tools', 'rawGrain', 'leather', 'clothes']) {
       const v = sim.resources[k];
-      if (!Number.isFinite(v) || v < -1e-9) seen.outOfRange = `${k}=${v} @${now.toFixed(2)}`;
+      if (typeof v === 'number' && (!Number.isFinite(v) || v < -1e-9)) seen.outOfRange = `${k}=${v} @${now.toFixed(2)}`;
     }
     if (sim.resources.food > sim.foodCap() + 1e-6) seen.capBust++;
     if (sim.villagers.length > sim.popCap()) seen.outOfRange = `pop ${sim.villagers.length}>${sim.popCap()}`;
+    // 食物分类账与总口粮保持一致（允许浮点误差）。
+    if (sim.resources.foodTypes) {
+      const t = sim.resources.foodTypes, sum = ['grain', 'vegetable', 'protein', 'fruit'].reduce((s, k) => s + (Number(t[k]) || 0), 0);
+      if (Object.values(t).some(v => !Number.isFinite(v) || v < -1e-9) || Math.abs(sum - sim.resources.food) > 0.02)
+        seen.ledger = `foodTypes sum=${sum.toFixed(3)} food=${sim.resources.food.toFixed(3)} @${now.toFixed(2)}`;
+    }
+    // 交付账本任意键只增不减，且在途/地面/工地预留不得为负或超过合同量。
     const d = sim.deliveries;
-    if (prevDeliv) for (const k of ['food', 'wood', 'stone', 'firewood']) if ((d[k] || 0) < prevDeliv[k] - 1e-9) seen.deliveriesDown++;
-    prevDeliv = { food: d.food || 0, wood: d.wood || 0, stone: d.stone || 0, firewood: d.firewood || 0 };
+    if (prevDeliv) for (const k of new Set([...Object.keys(prevDeliv), ...Object.keys(d)]))
+      if ((d[k] || 0) < (prevDeliv[k] || 0) - 1e-9) seen.deliveriesDown++;
+    prevDeliv = { ...d };
+    if (sim.p2?.woodPolicy?.available && sim.p2?.reservedWood) {
+      const avail = sim.p2.woodPolicy.available(), committed = sim.p2.reservedWood(), reserve = sim.p2.woodPolicy.playerReserve?.() ?? 0;
+      if (![avail, committed, reserve].every(Number.isFinite) || avail < -1e-7 || committed < -1e-7 || reserve < -1e-7
+        || committed + reserve > sim.resources.wood + 1e-6)
+        seen.ledger = `wood ledger avail=${avail} committed=${committed} reserve=${reserve} wood=${sim.resources.wood} @${now.toFixed(2)}`;
+    }
+    for (const l of sim.groundLots) {
+      if (!Number.isFinite(l.amount) || l.amount < -1e-9) seen.ledger = `lot amount ${l.amount} kind=${l.kind} @${now.toFixed(2)}`;
+      if (l.reserved != null && (!Number.isFinite(l.reserved) || l.reserved < -1e-9 || l.reserved > l.amount + 1e-6))
+        seen.ledger = `lot reserved ${l.reserved}/${l.amount} @${now.toFixed(2)}`;
+      if (l.worker && l.worker.lot && l.worker.lot !== l) seen.ledger = `lot worker mismatch @${now.toFixed(2)}`;
+    }
+    if (settle) { seen.settlements = settle.events; if (settle.errors.length) seen.settlement = settle.errors[0]; }
     for (const b of sim.buildings) {
       if (!(b.progress >= 0 && b.progress <= 1)) seen.outOfRange = `progress ${b.progress}`;
       if (b.removed) seen.jobOnRemoved = `removed building still in list (${b.type})`;
+      if (b.progress < 1 && (b.materialsDelivered != null || b.materialsInTransit != null)) {
+        const req = b.materialsRequired || 0, del = b.materialsDelivered || 0, tr = b.materialsInTransit || 0;
+        if (![req, del, tr].every(Number.isFinite) || del < -1e-7 || tr < -1e-7 || del + tr > req + 1e-6)
+          seen.ledger = `site materials ${b.type} del=${del} tr=${tr} req=${req} @${now.toFixed(2)}`;
+      }
     }
     for (const v of sim.villagers) {
       if (!VALID_STATES.has(v.state)) seen.badState = v.state;
       if (!Number.isFinite(v.x) || !Number.isFinite(v.z) || Math.abs(v.x) > 11.5 || Math.abs(v.z) > 11.5) seen.badPos = [v.x, v.z];
+      if (v.carry && (!Number.isFinite(v.carryAmount) || v.carryAmount < -1e-9)) seen.ledger = `carry ${v.carry}=${v.carryAmount} @${now.toFixed(2)}`;
       const st = stuck.get(v);
       if (!st || st.state !== v.state) stuck.set(v, { state: v.state, since: now });
       else if (now - st.since > (maxStuck[v.state] ?? 90)) seen.stuck = `${v.state} for ${(now - st.since).toFixed(1)}s @${now.toFixed(1)}`;
@@ -433,19 +491,28 @@ function makeInvariantChecker(sim) {
   }
   return { tick, seen };
 }
-function clean(seen) { return !seen.deliveriesDown && !seen.badState && !seen.stuck && !seen.jobOnRemoved && !seen.badPos && !seen.outOfRange && !seen.capBust; }
+function clean(seen) { return !seen.deliveriesDown && !seen.badState && !seen.stuck && !seen.jobOnRemoved && !seen.badPos && !seen.outOfRange && !seen.capBust && !seen.ledger && !seen.settlement; }
 
-// golden 比较：键集合双向对齐（golden 有而结果缺、结果新增而 golden 无都算 diff），值按 JSON 精确比较。
+// golden / 快照比较：对象键集合双向对齐、数组按下标递归，返回叶子级 diff（新增/缺失/变化都报告）。
 function compareGolden(golden, current) {
   const diffs = [];
-  const keys = [...new Set([...Object.keys(golden || {}), ...Object.keys(current || {})])].sort();
-  for (const k of keys) {
-    const hasA = Object.prototype.hasOwnProperty.call(golden || {}, k);
-    const hasB = Object.prototype.hasOwnProperty.call(current || {}, k);
-    const a = hasA ? JSON.stringify(golden[k]) : '<missing>';
-    const b = hasB ? JSON.stringify(current[k]) : '<missing>';
-    if (a !== b) diffs.push(`${k}: golden=${a} now=${b}`);
-  }
+  const walk = (a, b, p) => {
+    const ja = JSON.stringify(a), jb = JSON.stringify(b);
+    if (ja === jb) return;
+    const isObj = v => v && typeof v === 'object';
+    if (!isObj(a) || !isObj(b) || Array.isArray(a) !== Array.isArray(b)) {
+      diffs.push(`${p}: golden=${a === undefined ? '<missing>' : ja} now=${b === undefined ? '<missing>' : jb}`);
+      return;
+    }
+    if (Array.isArray(a)) {
+      const n = Math.max(a.length, b.length);
+      for (let i = 0; i < n; i++) walk(a[i], b[i], `${p}[${i}]`);
+      return;
+    }
+    const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
+    for (const k of keys) walk(a[k], b[k], p ? `${p}.${k}` : k);
+  };
+  walk(golden || {}, current || {}, '');
   return diffs;
 }
 
@@ -1445,7 +1512,7 @@ const sim0 = boot(); simCount++;
     }
   } catch (e) { exceptions++; lastExc = String(e && e.stack || e).slice(0, 300); }
   check('T5.1 bot fuzz: 3000 s / ' + steps + ' ticks, ' + actions + ' random actions, no exceptions', exceptions === 0, lastExc);
-  check('T5.2 bot fuzz: every invariant held on every tick', clean(inv.seen), inv.seen);
+  check('T5.2 bot fuzz: every invariant held on every tick', clean(inv.seen) && inv.seen.settlements > 0, inv.seen);
   check('T5.3 bot fuzz: world still alive at the end (villagers + buildings + finite stock)', sim.villagers.length > 0 && sim.buildings.length >= 1 && ['food', 'wood', 'stone'].every(k => Number.isFinite(sim.resources[k])), { pop: sim.villagers.length, buildings: sim.buildings.length, food: +sim.resources.food.toFixed(1), wood: +sim.resources.wood.toFixed(1) });
 }
 
@@ -1571,7 +1638,7 @@ function scriptedRun() {
 }
 {
   const run = scriptedRun();
-  check('T6.1 scripted 3-year run keeps every invariant', run.invariantsClean, run.seen);
+  check('T6.1 scripted 3-year run keeps every invariant', run.invariantsClean && run.seen.settlements > 0, run.seen);
   const goldenPath = path.join(here, 'golden.json');
   if (updateGolden || !fs.existsSync(goldenPath)) {
     fs.writeFileSync(goldenPath, JSON.stringify(run.golden, null, 1));
@@ -2473,21 +2540,44 @@ function scriptedRun() {
     { postsSmall, postsWithBs, mFull, mHalf, mNone, mEdge, capSmall, postsBig, capBig, mBig });
 }
 
-// ---- T10.2 offline progression removed: reloading an old save must not move resources, seasons or population ----
+// ---- T10.2 offline progression removed + save/load persistent state roundtrip --------------------------
 {
-  const sim = boot(); simCount++;
+  const persistent = (snap) => {
+    const { yearbookShownYear, ...resourcesRest } = snap.resources;
+    return ({
+    time: snap.time, year: snap.year, seasonIndex: snap.seasonIndex, seasonTime: snap.seasonTime,
+    resources: resourcesRest, deliveries: snap.deliveries,
+    population: snap.population, popCap: snap.popCap, foodCap: snap.foodCap,
+    fuelCover: snap.fuelCover,
+    buildings: snap.buildings.map(b => ({ ...b, workers: undefined })),
+    groundLots: snap.groundLots.map(({ claimed, carrying, worker, ...lot }) => lot),
+    villagers: snap.villagers.map(v => ({ readyAt: v.readyAt ?? 0, post: v.post, farmPost: v.farmPost })),
+    tiles: snap.tiles,
+  }); };
+  const sim = boot(12345); simCount++;
   sim.fast(120, 0.05);
   sim.save();
   const raw = JSON.parse(sim.savedRaw);
   raw.savedAt = Date.now() - 2 * 3600 * 1000;          // pretend 2 h away (old code would settle up to 30 min here)
   sim.savedRaw = JSON.stringify(raw);
-  const before = { food: sim.resources.food, year: sim.year, season: sim.seasonIndex, pop: sim.villagers.length, tools: sim.resources.tools, firewood: sim.resources.firewood };
-  sim.load();
-  const after = { food: sim.resources.food, year: sim.year, season: sim.seasonIndex, pop: sim.villagers.length, tools: sim.resources.tools, firewood: sim.resources.firewood };
-  check('T10.2 a 2-hour-old save reloads byte-identical world state: no offline food, no season/year advance, no tool or firewood wear',
-    before.food === after.food && before.year === after.year && before.season === after.season
-    && before.pop === after.pop && before.tools === after.tools && before.firewood === after.firewood,
-    { before, after });
+  const before = persistent(sim.p2.runtimeSnapshot());
+  // 真实刷新语义：新开的同种子世界读入同一份存档，再比对持久状态（在途认领/村民瞬态不持久化，单独排除）。
+  const next = boot(12345); simCount++;
+  next.savedRaw = sim.savedRaw; next.load();
+  const after = persistent(next.p2.runtimeSnapshot());
+  const snapDiffs = compareGolden(before, after);
+  // 读档后再存档，再读入一次：除 savedAt 外应完全幂等，不会每读一次丢/补默认字段或重复资源。
+  next.save();
+  const raw2 = JSON.parse(next.savedRaw); delete raw2.savedAt;
+  const next2 = boot(12345); simCount++;
+  next2.savedRaw = next.savedRaw; next2.load(); next2.save();
+  const raw3 = JSON.parse(next2.savedRaw); delete raw3.savedAt;
+  const resaveDiffs = compareGolden(raw2, raw3);
+  check('T10.2 2 小时旧档跨世界读档后持久状态一致（资源/交付/时间/建筑/批次/地块），再次存读档幂等（无离线推进/无工具柴火磨损）',
+    snapDiffs.length === 0 && resaveDiffs.length === 0
+    && before.resources.tools === after.resources.tools && before.resources.firewood === after.resources.firewood
+    && before.year === after.year && before.seasonIndex === after.seasonIndex,
+    { snapDiffs: snapDiffs.slice(0, 20), resaveDiffs: resaveDiffs.slice(0, 20) });
 }
 
 // ---- T10.3 health feeds the population loop: growth needs health >= 50; famine (<= 25) sheds one villager / 40 s ----
