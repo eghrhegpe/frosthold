@@ -332,6 +332,14 @@ function canInterrupt(v,reason){
  if(reason==='harvest')return helperStates.has(v.state);
  return reason==='pause'&&(onProduction(v)||helperStates.has(v.state));
 }
+// 固定农职秋收召回只决定“是否允许尝试抢收”：场景政策 + 玩家固定农职开关 + 长期农职身份 + 当前任务可安全中断。
+// 成熟作物扫描与 assignProduction(...,true) 的中断/释放/重新派工保持原实现；farmPost 与临时 job 不混为一谈。
+function harvestRecallAllowed(v){
+ return SCENARIO.policies.labor.autoFarmHarvest
+  && resources.autoFarm
+  && !!v.farmPost
+  && canInterrupt(v,'harvest');
+}
 // A station shift is part of the same production cycle.
 function investedWork(v){
  return v.state==='working'?v.wait:v.state==='toWork'?(v.path?.at(-1)?.resumeWork??0):0;
@@ -486,7 +494,7 @@ function stepVillagers(dt){
   const oldX=v.x,oldZ=v.z;
   v.phase+=dt*6;
   // Return from interruptible work only after finding a reachable ripe bed.
-  if(SCENARIO.policies.labor.autoFarmHarvest&&resources.autoFarm&&v.farmPost&&canInterrupt(v,'harvest')&&gameTime>=(v.checkHarvestAt||0)){
+  if(harvestRecallAllowed(v)&&gameTime>=(v.checkHarvestAt||0)){
    v.checkHarvestAt=gameTime+1;
    const ripe=fieldGroup(v.farmPost).filter(b=>b.active!==false&&cropStage(b.sown?.[availableFieldBed(b,v)])===4);
    if(ripe.length)assignProduction(v,ripe,true);

@@ -50,11 +50,11 @@ function totalGrain(){return grainStock(null)+granaries().reduce((sum,b)=>sum+gr
 function storageRoom(store,except){
  if(store?.active===false)return 0;
  const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-grainStock(store);
- // Leave a two-batch buffer at the central depot for edible deliveries.
- const buffer=SCENARIO.policies.storage.depotRawGrainBuffer&&!store&&except?.kind==='rawGrain'?SCENARIO.policies.storage.depotRawGrainBuffer:0;
- // Keep one mill batch of headroom free of raw grain so milling can always
- // deliver its edible output into storage and let consumption drain it.
- const rawSlack=except?.kind==='rawGrain'?12:0;
+ // 场景策略：中央堆场为成品口粮交付保留的容量（原粮不能占）。
+ const storagePolicy=SCENARIO.policies.storage;
+ const buffer=storagePolicy.depotRawGrainBuffer&&!store&&except?.kind==='rawGrain'?storagePolicy.depotRawGrainBuffer:0;
+ // 生产链容量要求：全局为磨坊成品保留余量，避免原粮占满后磨完无处入库。
+ const rawSlack=except?.kind==='rawGrain'?storagePolicy.millOutputHeadroom:0;
  const globalRoom=foodCap()-resources.food-totalGrain()-millGrainTotal()-reservedFood(undefined,except)-rawSlack;
  return Math.max(0,Math.min(free-buffer-reservedFood(store,except),globalRoom));
 }
