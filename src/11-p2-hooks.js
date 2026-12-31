@@ -98,4 +98,4 @@ p2.isJobType=type=>p2.baseProductive.includes(type)||!!p2.jobs[type];
 p2.addBuildButton=(type,label)=>{$('buildbar').querySelector('#rotate').insertAdjacentHTML('beforebegin',`<button data-build="${type}">${label}</button>`)};
 // R10-E：二级石基住宅入口（type 仍是 house 的保温变体；建造阶段过滤由 33-build-sequence 统一处理，阶段 3「分工」解锁）。
 p2.addBuildButton('stoneHouse',`${buildingDefs.stoneHouse.label} · ${buildCostShort('stoneHouse')}`);
-p2.overviewExtraHtml=()=>p2.pages.overviewLines.map(fn=>{const line=typeof fn==='function'?fn():'';return line?`<div class="pageSection">${line}</div>`:'';}).join('');
+p2.overviewExtraHtml=()=>p2.pages.overviewLines.map(fn=>{const line=typeof fn==='function'?fn():'';return line?`<div class="pageSection"${typeof fn==='function'&&fn.overviewRow?` data-overview-row="${fn.overviewRow}"`:''}>${line}</div>`:'';}).join('');

@@ -4844,9 +4844,9 @@ simCount+=8;
 }
 }
 
-// ---- Phase T3 第一批：资源账户事件级验证（T46–T50） ------------------------------------------------
+// ---- Phase T3 第一批：资源账户事件级验证（T51–T55） ------------------------------------------------
 {
-  // T46.1（P4）：共享容量多仓入账不得只按成品口粮算上限；millGrain 也占 foodCap。
+  // T51.1（P4）：共享容量多仓入账不得只按成品口粮算上限；millGrain 也占 foodCap。
   const sim = boot(); simCount++;
   sim.buildings.splice(0, sim.buildings.length);
   const granary = { type: 'granary', progress: 1, active: true, foodStock: 80, rawGrain: 0, x: 0, z: 0, staffLimit: 0 };

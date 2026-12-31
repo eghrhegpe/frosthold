@@ -152,6 +152,7 @@ p2.pages.overviewLines.push(function(){
   const show=k=>Number.isFinite(t[k])?Math.max(0,t[k]).toFixed(1):'0.0';
   return `食物构成 · ${FOOD_KINDS.map(k=>`${FOOD_KIND_LABELS[k]} ${show(k)}`).join(' / ')}`;
 });
+p2.pages.overviewLines[p2.pages.overviewLines.length-1].overviewRow='food-types';
 
 // 建造页农田/采集小屋说明补品类。
 const _gatherRow=p2.pages.newBuild.find(r=>r[0]==='gather');

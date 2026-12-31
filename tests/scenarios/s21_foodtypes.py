@@ -31,9 +31,10 @@ def scenario(pw, url):
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'overview') document.querySelector('[data-page="overview"]').click();
       F.renderPage();
-      const sections = [...document.querySelectorAll('#pageContent .pageSection')].map(el => el.textContent.trim());
-      const stockRows = sections.filter(s => s.startsWith('全村库存'));
-      const foodRows = sections.filter(s => s.startsWith('食物构成'));
+      const more = document.getElementById('toolMore');
+      if (more && !more.hidden) { more.click(); F.renderPage(); }
+      const stockRows = [...document.querySelectorAll('#pageContent [data-overview-row="stock"]')].map(el => el.textContent.trim());
+      const foodRows = [...document.querySelectorAll('#pageContent [data-overview-row="food-types"]')].map(el => el.textContent.trim());
       return {
         page: F.activePage,
         stockCount: stockRows.length, stock: stockRows[0] || '',
@@ -52,7 +53,7 @@ def scenario(pw, url):
     if all(isinstance(ft.get(k), (int, float)) for k in KINDS):
         expect_comp = (f"食物构成 · 谷物 {max(0, ft['grain']):.1f} / 蔬菜 {max(0, ft['vegetable']):.1f}"
                        f" / 肉类 {max(0, ft['protein']):.1f} / 水果 {max(0, ft['fruit']):.1f}")
-    check("S21.1 overview 食物构成 row lists all four labels with values matching foodTypes; 中央堆场 row matches s18",
+    check("S21.1 overview 详细视图语义行 data-overview-row=stock/food-types 唯一且值匹配 foodTypes",
           info["page"] == "overview" and info["stockCount"] == 1
           and info["stock"].startswith(expect_stock_prefix) and info["stock"].endswith(expect_stock_tail)
           and info["foodCount"] == 1 and expect_comp is not None and info["comp"] == expect_comp
@@ -78,7 +79,10 @@ def scenario(pw, url):
       raw.savedAt = Date.now() + 100000;          // away = 0, no offline settlement drift
       raw.resources.food = 120;
       delete raw.resources.foodTypes;
-      localStorage.setItem('frosthold-three-save', JSON.stringify(raw));
+      // 旧页面仍有 5 秒自动保存定时器；冻结该槽写入，避免它在 page2 读档前覆盖测试夹具。
+      const orig = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(k, v) { if (k === 'frosthold-three-save') return; return orig.call(this, k, v); };
+      orig.call(localStorage, 'frosthold-three-save', JSON.stringify(raw));
     }""")
     page2, errs2, logs2 = open_game(ctx, url)
     page2.evaluate("() => { window.__frost.gameSpeed = 0 }")
