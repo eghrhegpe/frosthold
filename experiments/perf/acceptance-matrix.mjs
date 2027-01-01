@@ -43,6 +43,7 @@ const requested = String(args.scenarios || 'all').split(',').map((s) => s.trim()
 const explicitSeconds = args.seconds != null ? Number(args.seconds) : null;
 const explicitPops = args.pops != null ? Number(args.pops) : null;
 const explicitLots = args.lots != null ? Number(args.lots) : null;
+const runDirArg = args['run-dir'] ? path.resolve(REPO_ROOT, String(args['run-dir'])) : null;
 
 function git(argsList) {
   try {
@@ -121,7 +122,7 @@ function expandRequested(list) {
 }
 
 const selectedIds = expandRequested(requested);
-const runDir = path.join(path.dirname(outPath), 'runs');
+const runDir = runDirArg || path.join(path.dirname(outPath), 'runs');
 fs.mkdirSync(runDir, { recursive: true });
 
 function shellArg(value) {

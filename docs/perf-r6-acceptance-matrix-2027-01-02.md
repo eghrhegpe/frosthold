@@ -274,3 +274,166 @@ S1 不是“法律建造、人口自然增长、季节作物和完整经济循�
 experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.json
 experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.md
 ```
+
+## 11. 最终验收矩阵（R1–R5 + 冬季经济修复，`d46d898`）
+
+- 执行日期：2027-01-02（矩阵产物时间戳为 UTC 2027-01-01 21:31）
+- 分支：`exp/perf-r6-final-2027-01-02`
+- HEAD / `origin/main`：`d46d8984708b9eeec57038cd3d23bb208d503a25`
+- 包含：R1–R5 性能优化、R6 夹具、`3d6f48b` 冬季燃料门控/建筑入口保护。
+- 构建：`node build.mjs` 成功，HTML SHA-256 前缀 `f17f37c3c76d`。
+- 输出：
+  - `experiments/fixtures/perf-r6-2027-01-02/matrix-final.json`
+  - `experiments/fixtures/perf-r6-2027-01-02/matrix-final.md`
+  - `experiments/fixtures/perf-r6-2027-01-02/runs-final/S1.json` … `S8.json`
+- 上一轮 R1–R4 阶段的 `matrix.json/matrix.md/runs/` 保持不变。
+- 九个条目均 `exitCode=0`；每个子进程仍由 `flock -x /tmp/frosthold-perf-bench.lock` 串行。锁等待、启动/构建和机器其他负载会影响墙钟；下表 `总耗时` 是探针或 R6 runner 记录的模拟总耗时，矩阵 JSON 另保留包含进程启动/安装和锁等待的子进程墙钟。
+
+> **摘要口径：**`3d6f48b` 是冬季燃料门控与建筑入口保护的经济规则修复，预期可能改变经济行为和部分存档摘要。本轮 R6 合成矩阵的 9 个 digest 恰好与 R1–R4 阶段表相同，只能说明这些合成场景的最终存档摘要未观察到变化，不能替代冬季燃料/建筑入口专项测试，也不能把 R1–R5 当成无经济行为变化的纯性能提交。R5 自身的 500 人 `completeAll=0` 专用基准 digest 为 `229e0d18a65894b7`；它与 R6 S3 的 `completeAll=1` 摘要 `32efa71de2492756` 不是同一 workload，不能直接比较。
+
+### 11.1 最终全量结果
+
+| 场景 | 总耗时 | 首 tick | 平均 tick | p95 | 末秒平均 tick | 关键查询/行为计数 | digest |
+|---|---:|---:|---:|---:|---:|---|---|
+| S1 稳态城镇 36²/32/default/360s | 9,280.9ms | 67.7ms | 1.289ms | 1.813ms | 1.526ms | `offerPickup=7,691`；`taskOffers=179,262`；`offerProductionTask=171,570`；`storageRoom=402`；`storageCanStoreLot=67`；`reservedFood=0` | `336c6aa12af68556` |
+| S2 中型城镇 64²/200/default/30s | 4,499.1ms | 305.5ms | 7.498ms | 10.001ms | 7.045ms | `offerPickup=4,205`；`hasRoom=625`；`storageCanStoreLot=572`；`storageRoom=2,860`；`reservedFood=0`；R5 `checks=810,122/skipped=715,871/legacy=0` | `4e7039a1d5acb9eb` |
+| S3 空闲派工 64²/500/default/30s，`completeAll=1` | 13,307.5ms | 809.1ms | 22.179ms | 28.855ms | 22.415ms | `offerPickup=10,665`；`hasRoom=16,718`；`storageCanStoreLot=10,687`；`storageRoom=106,870`；`productionQueue=211,823`、`assignProductionFail=211,629`；R5 `checks=1,905,557/skipped=1,683,043/legacy=0` | `32efa71de2492756` |
+| S4 长期物资 64²/500/default/90s | 37,534.6ms | 782.7ms | 20.853ms | 29.656ms | 22.870ms | `offerPickup=32,656`；`hasRoom=183,677`；`storageCanStoreLot=99,225`；`storageRoom=992,250`；`productionQueue=670,982`、`fail=670,587`；R5 `checks=6,037,083/skipped=5,333,414/legacy=0` | `e7b8d05a19847f4a` |
+| S5a 大地图完成建筑 128²/1000/default/30s | 33,875.4ms | 6,847.3ms | 56.459ms | 66.406ms | 39.440ms | `offerPickup=21,321`；`hasRoom=17`；`productionQueue=426,374`、`fail=426,122`；`incompleteBuildings=0`；R5 `checks=3,836,342/skipped=3,388,599/legacy=0` | `ce134f4456fe718e` |
+| S5b 大地图保留未完成建筑 128²/1000/default/30s | 21,372.2ms | 6,505.8ms | 35.620ms | 47.331ms | 25.605ms | `offerPickup=21,284`；`hasRoom=17`；`productionQueue=42,124`、`fail=41,872`；`incompleteBuildings=1`；R5 `checks=378,093/skipped=314,636/legacy=0` | `5d7bd74a0d0ad823` |
+| S6 全员就业 128²/1000/raised/30s，`completeAll=0` | 33,072.3ms | 14,510.7ms | 55.121ms | 56.712ms | 34.495ms | `offerPickup=2,254`；`hasRoom=35`；`productionQueue=3,109`、`fail=2,278`；`reachableApproach=19,997`；`incompleteBuildings=1`；R5 `checks=24,632/skipped=19,220/legacy=0` | `559d25a91995bea2` |
+| S7 高密度森林 64²/500/default/90s | 55,950.2ms | 310.3ms | 31.083ms | 51.838ms | 30.758ms | `offerPickup=33,693`；`hasRoomFalse=40,943`；`storageCanStoreLotFalse=24,261`；`storageRoom=242,610`；`findPath=2,881`；`reservedFood=0` | `99959acbba5eb9cf` |
+| S8 真实搬运 64²/500/default/30s | 17,000.6ms | 5,899.2ms | 28.334ms | 44.453ms | 26.736ms | `claim=529/1000`、`deliver=53`、`stillGround=947`、`inTransit=476`、`carriedNow=76`；`offerPickup=529`；`reserveLot=615`；`finishLot=115`；`pickupRoute=1,123`；`findPath=1,123`；`storageCanStoreLot=397,767`；`storageRoom=403,586`；`hasRoom=396,767` | `ec6d11f1fe7875b9` |
+
+S5b/S6 的 `incompleteBuildings` 仍都只有 **1**；S5a 为 0。当前 `seedBuild` 基本直接完成建筑，`completeAll=0` 只保留初始前沿/未完成对象，因此矩阵仍只能覆盖“单个未完成对象”的调度成本，**不能代表大量建筑在同一窗口集中收尾**。
+
+### 11.2 S7 森林终态
+
+注入参数与上一轮一致：
+
+```text
+target=5200
+forestCells=4038
+eligibleCells=4038
+oneTreeCells=2876
+twoTreeCells=1162
+```
+
+90s 结束时：
+
+```text
+treeRecordCount=5526
+removedTrees=326
+liveTrees=5200（未进入 removed 状态的非移除树记录）
+```
+
+`forest.removedTrees=0` 是注入阶段摘要；`final.removedTrees=326` 是模拟结束后的世界统计。`treeRecordCount` 是追加式记录总数，不能直接当活树数；`liveTrees=5200` 是过滤已移除记录后的口径，期间有采伐以及恢复/新记录追加，也不等于“初始 5200 棵全部未被采伐”。若验收要求严格的成熟可采伐树，还需增加 `state==='mature'`、树龄或可采伐集合统计。
+
+### 11.3 S8 认领、携带与交付证据
+
+最终轮继续使用近仓选址、每 tick 前回收尚未 claim/携带/处于搬运链的居民，以及运行时仓容提升到 20,000 的实验夹具。
+
+```text
+created=1000
+initialRoomTrue=1000/1000
+reserveAttempts=529
+reserveSuccess=529
+reserveFail=0
+claimedEver=529
+deliveredEver=53
+deliveredAmount=0.53
+stillGround=947
+inTransit=476
+carriedNow=76
+unclaimed=471
+claimantCount=476
+pickedUpEver=129
+carrySamples=129
+```
+
+终态 `final.groundLots=971`，其中注入批次仍在地面 `injectedGroundLots=947`；其余地面批次来自城镇正常状态。居民状态为 `toPickup=400`、`return=100`，说明 30s 结束时仍有大量真实搬运链在运行。
+
+调用包装中：
+
+```text
+offerPickup=529
+reserveLot=615
+finishLot=115
+pickupRoute=1123
+findPath=1123
+storageCanStoreLot=397767
+storageRoom=403586
+storageGlobalRoomForLot=398825
+storageLocalRoom=403639
+hasRoom=396767
+```
+
+`finishLot=115` 与交付事件数 53 不相等，因为该包装还覆盖其他完成/释放路径；交付结论以 53 条 `deliver` 事件、`deliveredAmount=0.53` 和终态批次状态为准。首次交付约在 19.9s。S8 证明真实认领、寻路、携带、返回和入库链路成立，但 30s 窗口内仍只有 53/1000 批完成交付，吞吐受真实移动、路径距离、仓库前拥堵和搬运居民数量限制。
+
+最终轮 S8 的仓储可存性/容量包装计数显著高于 R1–R4 阶段（`storageCanStoreLot` 9,546→397,767，`storageRoom` 15,365→403,586），但 `reservedFood` 外层扫描仍为 0，且 claim/deliver 结果与上一轮相同。现有证据不能把该增长解释为 `reservedFood` 回退；它更像是搬运候选反复评估可存性/容量的新热点或包装口径变化，需要独立 profile 与缓存命中分析。
+
+### 11.4 与 R1–R4 阶段及 R5 专用基准对比
+
+单轮墙钟受并发代理、锁等待和机器负载影响，以下只作为同机串行趋势，不替代多轮中位数。
+
+| 场景/指标 | R1–R4 阶段 `b84e7e2` | 最终 `d46d898` | 观察 |
+|---|---:|---:|---|
+| S1 总耗时 / 末秒 | 17,960.7ms / 5.081ms | 9,280.9ms / 1.526ms | R5 公共事实后 `offerPickup` 343,025→7,691、`taskOffers` 514,596→179,262；单轮墙钟改善幅度需多轮确认。 |
+| S3 总耗时 / 末秒 | 12,583.1ms / 21.675ms | 13,307.5ms / 22.415ms | 墙钟略有升高，处于单轮噪声/负载范围；R5 已把 `offerPickup` 423,439→10,665，并消除 mill/road/residential-fuel 空扫描。 |
+| S4 总耗时 / 末秒 | 35,871.3ms / 20.105ms | 37,534.6ms / 22.870ms | 同上，不能据此认定 R5 回归；生产个人过滤和失败重试仍是主要成本。 |
+| S5a 总耗时 / 末秒 | 31,464.5ms / 41.870ms | 33,875.4ms / 39.440ms | 末秒略有改善，但仍远高于 25ms 目标。 |
+| S5b 总耗时 / 末秒 | 20,359.9ms / 20.385ms | 21,372.2ms / 25.605ms | 末秒升高；`completeAll=0` 仍只有 1 个未完成建筑，不能外推集中收尾。 |
+| S6 总耗时 / 末秒 | 33,188.7ms / 36.455ms | 33,072.3ms / 34.495ms | 基本持平；raised 首 tick 仍约 14.5s。 |
+| S7 总耗时 / 末秒 | 55,518.1ms / 34.880ms | 55,950.2ms / 30.758ms | 总耗时持平，末秒改善；`offerPickup` 1,381,592→33,693。 |
+| S8 总耗时 / 末秒 | 16,154.3ms / 25.866ms | 17,000.6ms / 26.736ms | 搬运移动/路径主导；仓储容量包装计数异常升高，需剖析。 |
+
+R5 文档中的同提交专用基准（500 人、64²、default、30s、未显式 `completeAll=1`，因此 `incompleteBuildings=1`）：
+
+- 总耗时 `8,569.5ms → 8,244.0ms`（-3.8%）。
+- 末秒 `399.9ms/20 ticks → 358.7ms/20 ticks`，即 `19.995ms/tick → 17.935ms/tick`。
+- 首 tick `783.9ms → 781.6ms`，平均 `14.282ms → 13.740ms`，p95 `25.132ms → 23.164ms`。
+- digest 前后均为 `229e0d18a65894b7`；`assignIdle attempts/failed/assigned=20,852/20,568/284` 不变。
+- R5 统计 `checks=186,595`、`skipped=155,227`、`legacyCalls=0`；普通 haul 空仓容重试仍有 `10,463` 次 `pickupRetry`。
+
+R5 raised 专用 2s 基准：首 tick `14,690.1ms → 13,667.5ms`，总耗时 `16,190.3ms → 15,191.0ms`，digest 均为 `54d4e2ae632a705e`；`reachableApproach=5,196`、`findPath=91`、派工成功/失败数不变，`offerPickup=1,123→148`。
+
+### 11.5 用户研究目标逐条判定
+
+| 目标 | 最终判定 | 实测与口径 |
+|---|---|---|
+| 500 人末秒平均 tick ≤15ms | **未达成** | R6 矩阵 S3（`completeAll=1`）为 **22.415ms/tick**；R5 专用 500 人 default 30s（`completeAll=0`、1 个未完成建筑）为 **17.935ms/tick**。两个口径都未过线。 |
+| 500 人 30s 总耗时 ≤9s | **矩阵口径未达成；R5 专用口径达成** | R6 S3 `completeAll=1` 为 **13,307.5ms**；同一 `d46d898` 上 R5 专用 `completeAll=0` 基准为 **8,244.0ms**。两者初始建筑完成状态和空闲/生产分布不同，不能互相替代；验收目标需要明确采用哪一种 workload。 |
+| 1000 人 default 末秒 ≤25ms | **未达成** | S5a（128²、`completeAll=1`、30s）为 **39.440ms/tick**。S5b=25.605ms 也仍略高于 25ms，且 `completeAll=0` 且只有 1 个未完成建筑，不能替代 S5a。 |
+| 1000 人 raised 末秒 ≤20ms | **未达成** | S6 为 **34.495ms/tick**。 |
+| raised 首 tick ≤5s | **未达成** | R6 S6 首 tick **14,510.7ms**；R5 专用 raised 2s 首 tick **13,667.5ms**。R3/R4 的数量级改善没有变成目标值。 |
+| `reservedFood` 实际扫描量降 95%+ | **达成（R1/R2 结构证据 + 最终矩阵外层为 0）** | R1 估算批次元素访问约 1.55 亿→1.28–1.69 万；R2 外层 `reservedFood` 入口 2,154,845→0（-100%），`storageRoom` 1,958,950→65,760（-96.64%），`granaries` 784,496→601。最终 S1–S8 外层 `reservedFood` 计数均为 0。 |
+| 缓存开关/共享事实对拍持续通过 | **达成（专项测试口径）** | R5 新增 `tests/idle-task-availability.mjs` 15/15 通过；记录的 `core` 为 **523/523 passed**，并包含 dispatch cache parity、storage facts、reserved-food aggregate 等专项测试。最终矩阵中 R5 `legacyCalls=0`。矩阵本身只跑缓存开启路径，开关关闭对拍以 R5 测试和既有缓存测试为准。 |
+| S7 注入约 5200 棵树 | **达成（夹具目标）** | 注入 5,200；结束时非移除树记录 5,200、采伐/移除记录 326、`treeRecordCount=5,526`。 |
+| S8 真实认领/搬运/交付 | **达成（有限 30s 窗口）** | 529 次 claim 成功、129 个携带样本、53 个注入批次交付、0.53 食物量；终态 476 个 worker 处于搬运链，471 批未认领。 |
+
+### 11.6 剩余瓶颈、风险与下一步
+
+1. **500 人稳态末秒仍未到 15ms。** R5 已消除公共空扫描和拾取冷却期重复入口；R5 文档与本轮数据共同指向剩余成本：production 个人候选过滤、距离/可达性/工位判断、必要的 haul 路由与 retry 写入。不能用扩大全局跳过覆盖“有候选但个人路径失败”的类别，因为这些路径仍可能写 `retryAt`、`lastBlockReason`、`tried`、`pickupRetry`、`site.workers` 或触发预留。
+2. **raised 首 tick 仍在 13.7–14.5s 量级。** R3/R4/R5 没有把它压到 5s；R5 剖析显示首 tick 主要成本仍在生产岗位的个人过滤、路径/工位尝试，而不是已共享的磨坊、道路、采暖、补料扫描。下一步需要分段 CPU profile，确认是岗位候选、路径连通、工位预留、建筑入口保护还是首次经济状态初始化。
+3. **S8 仓储可存性计数异常升高。** 最终轮 `storageCanStoreLot=397,767`、`storageRoom=403,586`，明显高于 R1–R4 阶段；虽然外层 `reservedFood=0` 且交付结果未变，但这是新的待剖析信号。应先确认计数是否包含每 tick 重复容量评估、R5 缓存失效粒度变化，或 `3d6f48b` 入口/燃料路径带来的额外检查。
+4. **“建筑集中收尾”仍未被真实覆盖。** S5b/S6 的 `incompleteBuildings` 都是 1。需要专用夹具批量构造近完工建筑，再测集中完工、入口保护、补料和岗位释放，否则不能把单建筑收尾结果外推到大规模施工收尾。
+5. **S8 的吞吐阈值仍缺少长窗口结论。** 30s 只交付 53/1000；若目标是千批搬运吞吐，应延长窗口、增加卸货点/仓库前容量并统计往返路径、排队和交付速率。当前结果证明链路真实，但不证明千批在 30s 内可完成。
+6. **单轮矩阵仍不能替代中位数。** 本轮虽有 `flock`，但机器只有 4 CPU 且其他代理可能在锁外运行；墙钟差异中的若干百分点不能解释为回归或优化。严格阈值验收建议每场景至少 3 轮，报告中位数、区间和锁等待时长。
+7. **经济修复与性能摘要需要分开验收。** `3d6f48b` 的冬季燃料门禁和入口封堵有独立经济/建筑测试；本轮 R6 合成场景未触发显著冬季燃料差异，digest 相同不代表经济规则无变化。后续性能对拍应固定季节、库存、燃料和建筑入口状态，或直接使用 R5 与冬季修复各自的 before/after 文档。
+
+### 11.7 最终轮复现命令
+
+```bash
+cd /home/user/frosthold/_worktrees/perf-r6
+git fetch origin
+git checkout -b exp/perf-r6-final-2027-01-02 origin/main
+node build.mjs
+
+# 保留 R1–R4 阶段的 runs/，最终轮子进程写入 runs-final/
+node experiments/perf/acceptance-matrix.mjs \
+  --out=experiments/fixtures/perf-r6-2027-01-02/matrix-final.json \
+  --md-out=experiments/fixtures/perf-r6-2027-01-02/matrix-final.md \
+  --run-dir=experiments/fixtures/perf-r6-2027-01-02/runs-final
+```
+
+`--run-dir` 是本轮为隔离新旧子场景 JSON 增加的 R6 编排器参数；不传时仍默认写入矩阵输出同级的 `runs/`。矩阵内部继续逐场景使用 `flock`，不要在矩阵外再套同一把锁。

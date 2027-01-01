@@ -1,0 +1,4281 @@
+{
+  "scenario": "S8",
+  "seed": 77,
+  "startedAt": "2027-01-01T21:30:57.591Z",
+  "params": {
+    "size": 64,
+    "pops": 500,
+    "seconds": 30,
+    "staff": "default",
+    "completeAll": true,
+    "forestTarget": 0,
+    "lots": 1000,
+    "amount": 0.01
+  },
+  "plan": {
+    "scope": "1000 unique food ground batches on walkable cells, with large fixture-only granary/barn capacity and all workers forced to idle haul state. Claims, carries and deliveries are counted from the real reserve/finish path.",
+    "resources": "none",
+    "storageCapacity": 20000
+  },
+  "construction": {
+    "townCounts": {
+      "house": 167,
+      "gather": 34,
+      "lumber": 25,
+      "woodcutter": 17,
+      "mine": 13,
+      "blacksmith": 12,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 5,
+      "barn": 4
+    },
+    "staffMode": "default",
+    "resources": "none",
+    "completedBuildings": 1,
+    "incompleteBuildingsAtEnd": 0
+  },
+  "metrics": {
+    "ticks": 600,
+    "totalMs": 17000.596311000005,
+    "firstTickMs": 5899.217633,
+    "avgTickMs": 28.334327185000006,
+    "p95TickMs": 44.453306049999966,
+    "maxTickMs": 5899.217633,
+    "lastSecondAvgTickMs": 26.735902700000043,
+    "perSecondMs": [
+      {
+        "second": 1,
+        "ms": 7777.779289,
+        "ticks": 20
+      },
+      {
+        "second": 2,
+        "ms": 467.6530750000002,
+        "ticks": 20
+      },
+      {
+        "second": 3,
+        "ms": 465.80508999999984,
+        "ticks": 20
+      },
+      {
+        "second": 4,
+        "ms": 222.00700099999995,
+        "ticks": 20
+      },
+      {
+        "second": 5,
+        "ms": 157.73728200000005,
+        "ticks": 20
+      },
+      {
+        "second": 6,
+        "ms": 155.30368799999997,
+        "ticks": 20
+      },
+      {
+        "second": 7,
+        "ms": 152.7949719999997,
+        "ticks": 20
+      },
+      {
+        "second": 8,
+        "ms": 154.39228700000058,
+        "ticks": 20
+      },
+      {
+        "second": 9,
+        "ms": 155.14310599999953,
+        "ticks": 20
+      },
+      {
+        "second": 10,
+        "ms": 153.09640600000057,
+        "ticks": 20
+      },
+      {
+        "second": 11,
+        "ms": 153.13789299999917,
+        "ticks": 20
+      },
+      {
+        "second": 12,
+        "ms": 153.52300300000024,
+        "ticks": 20
+      },
+      {
+        "second": 13,
+        "ms": 181.69818599999962,
+        "ticks": 20
+      },
+      {
+        "second": 14,
+        "ms": 224.27097400000093,
+        "ticks": 20
+      },
+      {
+        "second": 15,
+        "ms": 207.78953799999908,
+        "ticks": 20
+      },
+      {
+        "second": 16,
+        "ms": 227.38119000000006,
+        "ticks": 20
+      },
+      {
+        "second": 17,
+        "ms": 278.55054700000073,
+        "ticks": 20
+      },
+      {
+        "second": 18,
+        "ms": 343.4959309999995,
+        "ticks": 20
+      },
+      {
+        "second": 19,
+        "ms": 198.65551600000072,
+        "ticks": 20
+      },
+      {
+        "second": 20,
+        "ms": 297.93657299999904,
+        "ticks": 20
+      },
+      {
+        "second": 21,
+        "ms": 436.3837590000003,
+        "ticks": 20
+      },
+      {
+        "second": 22,
+        "ms": 473.30853800000114,
+        "ticks": 20
+      },
+      {
+        "second": 23,
+        "ms": 452.36698799999976,
+        "ticks": 20
+      },
+      {
+        "second": 24,
+        "ms": 460.69419299999936,
+        "ticks": 20
+      },
+      {
+        "second": 25,
+        "ms": 477.87047900000107,
+        "ticks": 20
+      },
+      {
+        "second": 26,
+        "ms": 604.2510109999985,
+        "ticks": 20
+      },
+      {
+        "second": 27,
+        "ms": 530.1648710000009,
+        "ticks": 20
+      },
+      {
+        "second": 28,
+        "ms": 498.1359940000002,
+        "ticks": 20
+      },
+      {
+        "second": 29,
+        "ms": 453.41730599999937,
+        "ticks": 20
+      },
+      {
+        "second": 30,
+        "ms": 534.7180540000008,
+        "ticks": 20
+      }
+    ],
+    "perSecondQueries": [
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      },
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0
+      }
+    ]
+  },
+  "queries": {
+    "hasRoom": 0,
+    "hasRoomFalse": 0,
+    "storageCanStoreLot": 0,
+    "storageCanStoreLotFalse": 0,
+    "storageRoom": 0,
+    "storageRoomFalse": 0,
+    "storageLocalRoom": 0,
+    "storageGlobalRoomForLot": 0,
+    "reservedFood": 0,
+    "granaries": 0,
+    "buildings": 0,
+    "localRoomForLot": 0,
+    "globalRoomForLot": 0
+  },
+  "calls": {
+    "offerPickup": 529,
+    "reserveLot": 615,
+    "finishLot": 115,
+    "assignIdle": 806,
+    "pickupRoute": 1123,
+    "findPath": 1123,
+    "taskOffers": 1105,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 662,
+    "offerRefillTask": 29,
+    "offerUrgentFoodTask": 0,
+    "storageCanStoreLot": 397767,
+    "storageRoom": 403586,
+    "storageGlobalRoomForLot": 398825,
+    "storageLocalRoom": 403639,
+    "hasRoom": 396767
+  },
+  "forest": null,
+  "lots": {
+    "created": 1000,
+    "reserveAttempts": 529,
+    "reserveSuccess": 529,
+    "reserveFail": 0,
+    "claimedEver": 529,
+    "deliveredEver": 53,
+    "deliveredAmount": 0.5300000000000002,
+    "stillGround": 947,
+    "inTransit": 476,
+    "carriedNow": 76,
+    "unclaimed": 471,
+    "claimantCount": 476,
+    "initialRoomTrue": 1000,
+    "initialRoomFalse": 0,
+    "events": [
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0001",
+        "workerId": 211,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0002",
+        "workerId": 212,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0003",
+        "workerId": 213,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0004",
+        "workerId": 214,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0005",
+        "workerId": 215,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0006",
+        "workerId": 216,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0008",
+        "workerId": 217,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0009",
+        "workerId": 218,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0010",
+        "workerId": 219,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0011",
+        "workerId": 220,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0012",
+        "workerId": 221,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0013",
+        "workerId": 222,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0014",
+        "workerId": 223,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0015",
+        "workerId": 224,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0016",
+        "workerId": 225,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0017",
+        "workerId": 226,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0018",
+        "workerId": 227,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0019",
+        "workerId": 228,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0020",
+        "workerId": 229,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0021",
+        "workerId": 230,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0022",
+        "workerId": 231,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0023",
+        "workerId": 232,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0024",
+        "workerId": 233,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0025",
+        "workerId": 234,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0026",
+        "workerId": 235,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0027",
+        "workerId": 236,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0028",
+        "workerId": 237,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0029",
+        "workerId": 238,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0030",
+        "workerId": 239,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0031",
+        "workerId": 240,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0032",
+        "workerId": 241,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0033",
+        "workerId": 242,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0034",
+        "workerId": 243,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0035",
+        "workerId": 244,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0036",
+        "workerId": 245,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0037",
+        "workerId": 246,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0038",
+        "workerId": 247,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0039",
+        "workerId": 248,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0040",
+        "workerId": 249,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0041",
+        "workerId": 250,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0042",
+        "workerId": 251,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0043",
+        "workerId": 252,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0044",
+        "workerId": 253,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0045",
+        "workerId": 254,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0046",
+        "workerId": 255,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0047",
+        "workerId": 256,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0048",
+        "workerId": 257,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0049",
+        "workerId": 258,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0050",
+        "workerId": 259,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0051",
+        "workerId": 260,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0052",
+        "workerId": 261,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0053",
+        "workerId": 262,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0054",
+        "workerId": 263,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0055",
+        "workerId": 264,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0056",
+        "workerId": 265,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0057",
+        "workerId": 266,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0058",
+        "workerId": 267,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0059",
+        "workerId": 268,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0060",
+        "workerId": 269,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0061",
+        "workerId": 270,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0062",
+        "workerId": 271,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0063",
+        "workerId": 272,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0064",
+        "workerId": 273,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0065",
+        "workerId": 274,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0066",
+        "workerId": 275,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0067",
+        "workerId": 276,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0068",
+        "workerId": 277,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0069",
+        "workerId": 278,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0070",
+        "workerId": 279,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0071",
+        "workerId": 280,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0072",
+        "workerId": 281,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0073",
+        "workerId": 282,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0074",
+        "workerId": 283,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0075",
+        "workerId": 284,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0076",
+        "workerId": 285,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0077",
+        "workerId": 286,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0078",
+        "workerId": 287,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0079",
+        "workerId": 288,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0080",
+        "workerId": 289,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0081",
+        "workerId": 290,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0082",
+        "workerId": 291,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0083",
+        "workerId": 292,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0084",
+        "workerId": 293,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0085",
+        "workerId": 294,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0086",
+        "workerId": 295,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0087",
+        "workerId": 296,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0088",
+        "workerId": 297,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0089",
+        "workerId": 298,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0090",
+        "workerId": 299,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0091",
+        "workerId": 300,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0092",
+        "workerId": 301,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0093",
+        "workerId": 302,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0094",
+        "workerId": 303,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0095",
+        "workerId": 304,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0096",
+        "workerId": 305,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0097",
+        "workerId": 306,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0098",
+        "workerId": 307,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0099",
+        "workerId": 308,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0100",
+        "workerId": 309,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0101",
+        "workerId": 310,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0102",
+        "workerId": 311,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0103",
+        "workerId": 312,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0104",
+        "workerId": 313,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0105",
+        "workerId": 314,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0106",
+        "workerId": 315,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0107",
+        "workerId": 316,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0108",
+        "workerId": 317,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0109",
+        "workerId": 318,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0110",
+        "workerId": 319,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0111",
+        "workerId": 320,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0112",
+        "workerId": 321,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0113",
+        "workerId": 322,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0114",
+        "workerId": 323,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0115",
+        "workerId": 324,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0116",
+        "workerId": 325,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0117",
+        "workerId": 326,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0118",
+        "workerId": 327,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0119",
+        "workerId": 328,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0120",
+        "workerId": 329,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0121",
+        "workerId": 330,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0122",
+        "workerId": 331,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0123",
+        "workerId": 332,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0124",
+        "workerId": 333,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0125",
+        "workerId": 334,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0126",
+        "workerId": 335,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0127",
+        "workerId": 336,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0128",
+        "workerId": 337,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0129",
+        "workerId": 338,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0130",
+        "workerId": 339,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0131",
+        "workerId": 340,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0132",
+        "workerId": 341,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0133",
+        "workerId": 342,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0134",
+        "workerId": 343,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0135",
+        "workerId": 344,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0136",
+        "workerId": 345,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0137",
+        "workerId": 346,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0138",
+        "workerId": 347,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0139",
+        "workerId": 348,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0140",
+        "workerId": 349,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0141",
+        "workerId": 350,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0142",
+        "workerId": 351,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0143",
+        "workerId": 352,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0144",
+        "workerId": 353,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0145",
+        "workerId": 354,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0146",
+        "workerId": 355,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0147",
+        "workerId": 356,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0148",
+        "workerId": 357,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0149",
+        "workerId": 358,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0150",
+        "workerId": 359,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0151",
+        "workerId": 360,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0152",
+        "workerId": 361,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0153",
+        "workerId": 362,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0154",
+        "workerId": 363,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0155",
+        "workerId": 364,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0156",
+        "workerId": 365,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0157",
+        "workerId": 366,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0158",
+        "workerId": 367,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0159",
+        "workerId": 368,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0160",
+        "workerId": 369,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0161",
+        "workerId": 370,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0162",
+        "workerId": 371,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0163",
+        "workerId": 372,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0164",
+        "workerId": 373,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0165",
+        "workerId": 374,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0166",
+        "workerId": 375,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0167",
+        "workerId": 376,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0168",
+        "workerId": 377,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0169",
+        "workerId": 378,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0170",
+        "workerId": 379,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0171",
+        "workerId": 380,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0172",
+        "workerId": 381,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0173",
+        "workerId": 382,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0174",
+        "workerId": 383,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0175",
+        "workerId": 384,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0176",
+        "workerId": 385,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0177",
+        "workerId": 386,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0178",
+        "workerId": 387,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0179",
+        "workerId": 388,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0180",
+        "workerId": 389,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0181",
+        "workerId": 390,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0182",
+        "workerId": 391,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0183",
+        "workerId": 392,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0184",
+        "workerId": 393,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0185",
+        "workerId": 394,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0186",
+        "workerId": 395,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0187",
+        "workerId": 396,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0188",
+        "workerId": 397,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0189",
+        "workerId": 398,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0190",
+        "workerId": 399,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0191",
+        "workerId": 400,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0192",
+        "workerId": 401,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0193",
+        "workerId": 402,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0194",
+        "workerId": 403,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0195",
+        "workerId": 404,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0196",
+        "workerId": 405,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0197",
+        "workerId": 406,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0198",
+        "workerId": 407,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0199",
+        "workerId": 408,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0200",
+        "workerId": 409,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0201",
+        "workerId": 410,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0202",
+        "workerId": 411,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0203",
+        "workerId": 412,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0204",
+        "workerId": 413,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0205",
+        "workerId": 414,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0206",
+        "workerId": 415,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0207",
+        "workerId": 416,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0208",
+        "workerId": 417,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0209",
+        "workerId": 418,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0210",
+        "workerId": 419,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0211",
+        "workerId": 420,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0212",
+        "workerId": 421,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0213",
+        "workerId": 422,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0214",
+        "workerId": 423,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0215",
+        "workerId": 424,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0216",
+        "workerId": 425,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0217",
+        "workerId": 426,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0218",
+        "workerId": 427,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0219",
+        "workerId": 428,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0220",
+        "workerId": 429,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0221",
+        "workerId": 430,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0222",
+        "workerId": 431,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0223",
+        "workerId": 432,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0224",
+        "workerId": 433,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0225",
+        "workerId": 434,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0226",
+        "workerId": 435,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0227",
+        "workerId": 436,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0228",
+        "workerId": 437,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0229",
+        "workerId": 438,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0230",
+        "workerId": 439,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0231",
+        "workerId": 440,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0232",
+        "workerId": 441,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0233",
+        "workerId": 442,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0234",
+        "workerId": 443,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0235",
+        "workerId": 444,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0236",
+        "workerId": 445,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0237",
+        "workerId": 446,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0238",
+        "workerId": 447,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0239",
+        "workerId": 448,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0240",
+        "workerId": 449,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0241",
+        "workerId": 450,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0242",
+        "workerId": 451,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0243",
+        "workerId": 452,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0244",
+        "workerId": 453,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0245",
+        "workerId": 454,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0246",
+        "workerId": 455,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0247",
+        "workerId": 456,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0248",
+        "workerId": 457,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0249",
+        "workerId": 458,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0250",
+        "workerId": 459,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0251",
+        "workerId": 460,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0252",
+        "workerId": 461,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0253",
+        "workerId": 462,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0254",
+        "workerId": 463,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0255",
+        "workerId": 464,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0256",
+        "workerId": 465,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0257",
+        "workerId": 466,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0258",
+        "workerId": 467,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0259",
+        "workerId": 468,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0260",
+        "workerId": 469,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0261",
+        "workerId": 470,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0262",
+        "workerId": 471,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0263",
+        "workerId": 472,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0264",
+        "workerId": 473,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0265",
+        "workerId": 474,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0266",
+        "workerId": 475,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0267",
+        "workerId": 476,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0268",
+        "workerId": 477,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0269",
+        "workerId": 478,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0270",
+        "workerId": 479,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0271",
+        "workerId": 480,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0272",
+        "workerId": 481,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0273",
+        "workerId": 482,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0274",
+        "workerId": 483,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0275",
+        "workerId": 484,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0276",
+        "workerId": 485,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0277",
+        "workerId": 486,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0278",
+        "workerId": 487,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0279",
+        "workerId": 488,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0280",
+        "workerId": 489,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0281",
+        "workerId": 490,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0282",
+        "workerId": 491,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0283",
+        "workerId": 492,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0284",
+        "workerId": 493,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0285",
+        "workerId": 494,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0286",
+        "workerId": 495,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0287",
+        "workerId": 496,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0288",
+        "workerId": 497,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0289",
+        "workerId": 498,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0290",
+        "workerId": 499,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0291",
+        "workerId": 31,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0292",
+        "workerId": 32,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0293",
+        "workerId": 35,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0294",
+        "workerId": 36,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0295",
+        "workerId": 39,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0296",
+        "workerId": 40,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0297",
+        "workerId": 43,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0298",
+        "workerId": 44,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0299",
+        "workerId": 47,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0300",
+        "workerId": 50,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0301",
+        "workerId": 51,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0302",
+        "workerId": 54,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0303",
+        "workerId": 55,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0304",
+        "workerId": 56,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0305",
+        "workerId": 59,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0306",
+        "workerId": 60,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0307",
+        "workerId": 62,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0308",
+        "workerId": 64,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0309",
+        "workerId": 67,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0310",
+        "workerId": 68,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0311",
+        "workerId": 72,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0312",
+        "workerId": 73,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0313",
+        "workerId": 75,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0314",
+        "workerId": 78,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0315",
+        "workerId": 80,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0316",
+        "workerId": 81,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0317",
+        "workerId": 83,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0318",
+        "workerId": 84,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0319",
+        "workerId": 86,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0320",
+        "workerId": 90,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0321",
+        "workerId": 91,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0322",
+        "workerId": 94,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0323",
+        "workerId": 95,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0324",
+        "workerId": 100,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0325",
+        "workerId": 101,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0326",
+        "workerId": 102,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0327",
+        "workerId": 105,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0328",
+        "workerId": 107,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0329",
+        "workerId": 110,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0330",
+        "workerId": 113,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0331",
+        "workerId": 114,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0332",
+        "workerId": 117,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0333",
+        "workerId": 118,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0334",
+        "workerId": 120,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0335",
+        "workerId": 124,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0336",
+        "workerId": 125,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0337",
+        "workerId": 128,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0338",
+        "workerId": 131,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0339",
+        "workerId": 133,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0340",
+        "workerId": 135,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0341",
+        "workerId": 136,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0342",
+        "workerId": 139,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0343",
+        "workerId": 141,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0344",
+        "workerId": 144,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0345",
+        "workerId": 145,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0346",
+        "workerId": 147,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0347",
+        "workerId": 149,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0348",
+        "workerId": 151,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0349",
+        "workerId": 153,
+        "t": 0.1
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0350",
+        "workerId": 29,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0351",
+        "workerId": 30,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0352",
+        "workerId": 33,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0353",
+        "workerId": 34,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0354",
+        "workerId": 37,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0355",
+        "workerId": 38,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0356",
+        "workerId": 41,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0357",
+        "workerId": 42,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0358",
+        "workerId": 45,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0359",
+        "workerId": 46,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0360",
+        "workerId": 48,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0361",
+        "workerId": 49,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0362",
+        "workerId": 52,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0363",
+        "workerId": 53,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0364",
+        "workerId": 57,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0365",
+        "workerId": 58,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0366",
+        "workerId": 61,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0367",
+        "workerId": 63,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0368",
+        "workerId": 65,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0369",
+        "workerId": 66,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0370",
+        "workerId": 69,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0371",
+        "workerId": 70,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0372",
+        "workerId": 71,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0373",
+        "workerId": 74,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0374",
+        "workerId": 76,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0375",
+        "workerId": 77,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0376",
+        "workerId": 79,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0377",
+        "workerId": 82,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0378",
+        "workerId": 85,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0379",
+        "workerId": 87,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0380",
+        "workerId": 88,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0381",
+        "workerId": 89,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0382",
+        "workerId": 92,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0383",
+        "workerId": 93,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0384",
+        "workerId": 96,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0385",
+        "workerId": 97,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0386",
+        "workerId": 98,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0387",
+        "workerId": 99,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0388",
+        "workerId": 103,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0389",
+        "workerId": 104,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0390",
+        "workerId": 106,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0391",
+        "workerId": 108,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0392",
+        "workerId": 109,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0393",
+        "workerId": 111,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0394",
+        "workerId": 112,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0395",
+        "workerId": 115,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0396",
+        "workerId": 116,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0397",
+        "workerId": 119,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0398",
+        "workerId": 121,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0399",
+        "workerId": 122,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0400",
+        "workerId": 123,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0401",
+        "workerId": 126,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0402",
+        "workerId": 127,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0403",
+        "workerId": 129,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0404",
+        "workerId": 130,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0405",
+        "workerId": 132,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0406",
+        "workerId": 134,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0407",
+        "workerId": 137,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0408",
+        "workerId": 138,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0409",
+        "workerId": 140,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0410",
+        "workerId": 142,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0411",
+        "workerId": 143,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0412",
+        "workerId": 146,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0413",
+        "workerId": 148,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0414",
+        "workerId": 150,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0415",
+        "workerId": 152,
+        "t": 0.15000000000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0416",
+        "workerId": 157,
+        "t": 12.600000000000044
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0417",
+        "workerId": 155,
+        "t": 13.75000000000006
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0418",
+        "workerId": 0,
+        "t": 14.200000000000067
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0419",
+        "workerId": 4,
+        "t": 15.050000000000079
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0420",
+        "workerId": 172,
+        "t": 15.300000000000082
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0421",
+        "workerId": 159,
+        "t": 15.900000000000091
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0422",
+        "workerId": 178,
+        "t": 16.250000000000096
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0423",
+        "workerId": 154,
+        "t": 16.5000000000001
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0424",
+        "workerId": 170,
+        "t": 16.700000000000102
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0425",
+        "workerId": 168,
+        "t": 16.850000000000104
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0426",
+        "workerId": 156,
+        "t": 17.15000000000011
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0427",
+        "workerId": 165,
+        "t": 17.15000000000011
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0428",
+        "workerId": 176,
+        "t": 17.650000000000116
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0273",
+        "workerId": 482,
+        "amount": 0.01,
+        "t": 19.900000000000148
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0429",
+        "workerId": 482,
+        "t": 19.95000000000015
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0304",
+        "workerId": 56,
+        "amount": 0.01,
+        "t": 20.10000000000015
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0430",
+        "workerId": 56,
+        "t": 20.15000000000015
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0015",
+        "workerId": 224,
+        "amount": 0.01,
+        "t": 20.15000000000015
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0147",
+        "workerId": 356,
+        "amount": 0.01,
+        "t": 20.15000000000015
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0431",
+        "workerId": 224,
+        "t": 20.200000000000152
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0432",
+        "workerId": 356,
+        "t": 20.200000000000152
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0433",
+        "workerId": 182,
+        "t": 20.550000000000157
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0434",
+        "workerId": 186,
+        "t": 20.85000000000016
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0011",
+        "workerId": 220,
+        "amount": 0.01,
+        "t": 21.000000000000163
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0435",
+        "workerId": 220,
+        "t": 21.050000000000164
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0436",
+        "workerId": 169,
+        "t": 21.150000000000166
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0437",
+        "workerId": 189,
+        "t": 21.150000000000166
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0181",
+        "workerId": 390,
+        "amount": 0.01,
+        "t": 21.200000000000166
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0438",
+        "workerId": 390,
+        "t": 21.250000000000167
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0439",
+        "workerId": 188,
+        "t": 21.300000000000168
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0440",
+        "workerId": 199,
+        "t": 21.40000000000017
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0441",
+        "workerId": 184,
+        "t": 21.45000000000017
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0442",
+        "workerId": 194,
+        "t": 21.600000000000172
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0443",
+        "workerId": 2,
+        "t": 21.850000000000176
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0444",
+        "workerId": 193,
+        "t": 21.950000000000177
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0006",
+        "workerId": 216,
+        "amount": 0.01,
+        "t": 22.05000000000018
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0445",
+        "workerId": 216,
+        "t": 22.10000000000018
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0446",
+        "workerId": 195,
+        "t": 22.15000000000018
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0072",
+        "workerId": 281,
+        "amount": 0.01,
+        "t": 22.15000000000018
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0447",
+        "workerId": 6,
+        "t": 22.20000000000018
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0448",
+        "workerId": 281,
+        "t": 22.20000000000018
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0449",
+        "workerId": 164,
+        "t": 22.450000000000184
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0450",
+        "workerId": 191,
+        "t": 22.450000000000184
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0004",
+        "workerId": 214,
+        "amount": 0.01,
+        "t": 22.450000000000184
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0451",
+        "workerId": 214,
+        "t": 22.500000000000185
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0038",
+        "workerId": 247,
+        "amount": 0.01,
+        "t": 22.550000000000185
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0452",
+        "workerId": 247,
+        "t": 22.600000000000186
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0179",
+        "workerId": 388,
+        "amount": 0.01,
+        "t": 23.000000000000192
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0453",
+        "workerId": 388,
+        "t": 23.050000000000193
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0454",
+        "workerId": 5,
+        "t": 23.100000000000193
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0455",
+        "workerId": 166,
+        "t": 23.150000000000194
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0456",
+        "workerId": 174,
+        "t": 23.250000000000195
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0234",
+        "workerId": 443,
+        "amount": 0.01,
+        "t": 23.350000000000197
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0457",
+        "workerId": 192,
+        "t": 23.400000000000198
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0458",
+        "workerId": 197,
+        "t": 23.400000000000198
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0459",
+        "workerId": 443,
+        "t": 23.400000000000198
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0461",
+        "workerId": 158,
+        "t": 23.4500000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0462",
+        "workerId": 167,
+        "t": 23.5500000000002
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0463",
+        "workerId": 173,
+        "t": 23.950000000000205
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0464",
+        "workerId": 8,
+        "t": 24.000000000000206
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0465",
+        "workerId": 1,
+        "t": 24.20000000000021
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0466",
+        "workerId": 10,
+        "t": 24.25000000000021
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0117",
+        "workerId": 326,
+        "amount": 0.01,
+        "t": 24.25000000000021
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0467",
+        "workerId": 326,
+        "t": 24.30000000000021
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0468",
+        "workerId": 190,
+        "t": 24.35000000000021
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0469",
+        "workerId": 179,
+        "t": 24.40000000000021
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0005",
+        "workerId": 215,
+        "amount": 0.01,
+        "t": 24.600000000000215
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0470",
+        "workerId": 3,
+        "t": 24.650000000000215
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0471",
+        "workerId": 215,
+        "t": 24.650000000000215
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0472",
+        "workerId": 180,
+        "t": 24.750000000000217
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0382",
+        "workerId": 92,
+        "amount": 0.01,
+        "t": 24.90000000000022
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0473",
+        "workerId": 92,
+        "t": 24.95000000000022
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0148",
+        "workerId": 357,
+        "amount": 0.01,
+        "t": 25.00000000000022
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0474",
+        "workerId": 357,
+        "t": 25.05000000000022
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0475",
+        "workerId": 7,
+        "t": 25.10000000000022
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0476",
+        "workerId": 171,
+        "t": 25.10000000000022
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0145",
+        "workerId": 354,
+        "amount": 0.01,
+        "t": 25.200000000000223
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0477",
+        "workerId": 354,
+        "t": 25.250000000000224
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0478",
+        "workerId": 160,
+        "t": 25.300000000000225
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0479",
+        "workerId": 175,
+        "t": 25.300000000000225
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0480",
+        "workerId": 201,
+        "t": 25.300000000000225
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0481",
+        "workerId": 196,
+        "t": 25.550000000000228
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0482",
+        "workerId": 12,
+        "t": 25.60000000000023
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0210",
+        "workerId": 419,
+        "amount": 0.01,
+        "t": 25.60000000000023
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0211",
+        "workerId": 420,
+        "amount": 0.01,
+        "t": 25.60000000000023
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0483",
+        "workerId": 187,
+        "t": 25.65000000000023
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0484",
+        "workerId": 419,
+        "t": 25.65000000000023
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0485",
+        "workerId": 420,
+        "t": 25.65000000000023
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0344",
+        "workerId": 144,
+        "amount": 0.01,
+        "t": 25.70000000000023
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0486",
+        "workerId": 144,
+        "t": 25.75000000000023
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0487",
+        "workerId": 185,
+        "t": 25.75000000000023
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0488",
+        "workerId": 177,
+        "t": 25.950000000000234
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0489",
+        "workerId": 161,
+        "t": 26.050000000000235
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0036",
+        "workerId": 245,
+        "amount": 0.01,
+        "t": 26.100000000000236
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0490",
+        "workerId": 245,
+        "t": 26.150000000000237
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0491",
+        "workerId": 9,
+        "t": 26.200000000000237
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0180",
+        "workerId": 389,
+        "amount": 0.01,
+        "t": 26.200000000000237
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0073",
+        "workerId": 282,
+        "amount": 0.01,
+        "t": 26.250000000000238
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0492",
+        "workerId": 389,
+        "t": 26.250000000000238
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0493",
+        "workerId": 181,
+        "t": 26.30000000000024
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0494",
+        "workerId": 282,
+        "t": 26.30000000000024
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0495",
+        "workerId": 198,
+        "t": 26.650000000000244
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0236",
+        "workerId": 445,
+        "amount": 0.01,
+        "t": 26.650000000000244
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0496",
+        "workerId": 445,
+        "t": 26.700000000000244
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0497",
+        "workerId": 163,
+        "t": 26.750000000000245
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0042",
+        "workerId": 251,
+        "amount": 0.01,
+        "t": 26.850000000000247
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0498",
+        "workerId": 251,
+        "t": 26.900000000000247
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0039",
+        "workerId": 248,
+        "amount": 0.01,
+        "t": 27.05000000000025
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0141",
+        "workerId": 350,
+        "amount": 0.01,
+        "t": 27.05000000000025
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0499",
+        "workerId": 248,
+        "t": 27.10000000000025
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0500",
+        "workerId": 350,
+        "t": 27.10000000000025
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0501",
+        "workerId": 11,
+        "t": 27.300000000000253
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0383",
+        "workerId": 93,
+        "amount": 0.01,
+        "t": 27.300000000000253
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0502",
+        "workerId": 93,
+        "t": 27.350000000000254
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0503",
+        "workerId": 162,
+        "t": 27.400000000000254
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0504",
+        "workerId": 202,
+        "t": 27.450000000000255
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0233",
+        "workerId": 442,
+        "amount": 0.01,
+        "t": 27.450000000000255
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0505",
+        "workerId": 442,
+        "t": 27.500000000000256
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0306",
+        "workerId": 60,
+        "amount": 0.01,
+        "t": 27.70000000000026
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0506",
+        "workerId": 60,
+        "t": 27.75000000000026
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0021",
+        "workerId": 230,
+        "amount": 0.01,
+        "t": 27.75000000000026
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0507",
+        "workerId": 183,
+        "t": 27.80000000000026
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0508",
+        "workerId": 230,
+        "t": 27.80000000000026
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0305",
+        "workerId": 59,
+        "amount": 0.01,
+        "t": 27.90000000000026
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0114",
+        "workerId": 323,
+        "amount": 0.01,
+        "t": 27.90000000000026
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0509",
+        "workerId": 59,
+        "t": 27.950000000000262
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0510",
+        "workerId": 323,
+        "t": 27.950000000000262
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0118",
+        "workerId": 327,
+        "amount": 0.01,
+        "t": 28.000000000000263
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0511",
+        "workerId": 327,
+        "t": 28.050000000000264
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0235",
+        "workerId": 444,
+        "amount": 0.01,
+        "t": 28.050000000000264
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0512",
+        "workerId": 444,
+        "t": 28.100000000000264
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0009",
+        "workerId": 218,
+        "amount": 0.01,
+        "t": 28.150000000000265
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0143",
+        "workerId": 352,
+        "amount": 0.01,
+        "t": 28.150000000000265
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0513",
+        "workerId": 218,
+        "t": 28.200000000000266
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0514",
+        "workerId": 352,
+        "t": 28.200000000000266
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0274",
+        "workerId": 483,
+        "amount": 0.01,
+        "t": 28.350000000000268
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0515",
+        "workerId": 483,
+        "t": 28.40000000000027
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0019",
+        "workerId": 228,
+        "amount": 0.01,
+        "t": 28.55000000000027
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0516",
+        "workerId": 228,
+        "t": 28.60000000000027
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0149",
+        "workerId": 358,
+        "amount": 0.01,
+        "t": 28.650000000000272
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0302",
+        "workerId": 54,
+        "amount": 0.01,
+        "t": 28.700000000000273
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0517",
+        "workerId": 358,
+        "t": 28.700000000000273
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0518",
+        "workerId": 54,
+        "t": 28.750000000000274
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0381",
+        "workerId": 89,
+        "amount": 0.01,
+        "t": 28.800000000000274
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0519",
+        "workerId": 89,
+        "t": 28.850000000000275
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0520",
+        "workerId": 200,
+        "t": 29.10000000000028
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0074",
+        "workerId": 283,
+        "amount": 0.01,
+        "t": 29.10000000000028
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0521",
+        "workerId": 283,
+        "t": 29.15000000000028
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0070",
+        "workerId": 279,
+        "amount": 0.01,
+        "t": 29.350000000000282
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0071",
+        "workerId": 280,
+        "amount": 0.01,
+        "t": 29.350000000000282
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0522",
+        "workerId": 279,
+        "t": 29.400000000000283
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0523",
+        "workerId": 280,
+        "t": 29.400000000000283
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0243",
+        "workerId": 452,
+        "amount": 0.01,
+        "t": 29.450000000000284
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0341",
+        "workerId": 136,
+        "amount": 0.01,
+        "t": 29.500000000000284
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0524",
+        "workerId": 452,
+        "t": 29.500000000000284
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0525",
+        "workerId": 136,
+        "t": 29.550000000000285
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0150",
+        "workerId": 359,
+        "amount": 0.01,
+        "t": 29.550000000000285
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0010",
+        "workerId": 219,
+        "amount": 0.01,
+        "t": 29.600000000000286
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0526",
+        "workerId": 359,
+        "t": 29.600000000000286
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0527",
+        "workerId": 219,
+        "t": 29.650000000000286
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0345",
+        "workerId": 145,
+        "amount": 0.01,
+        "t": 29.750000000000288
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0528",
+        "workerId": 145,
+        "t": 29.80000000000029
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0412",
+        "workerId": 146,
+        "amount": 0.01,
+        "t": 29.90000000000029
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0002",
+        "workerId": 212,
+        "amount": 0.01,
+        "t": 29.90000000000029
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0529",
+        "workerId": 146,
+        "t": 29.95000000000029
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0530",
+        "workerId": 212,
+        "t": 29.95000000000029
+      },
+      {
+        "type": "deliver",
+        "lotId": "r6-batch-0232",
+        "workerId": 441,
+        "amount": 0.01,
+        "t": 29.95000000000029
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0531",
+        "workerId": 441,
+        "t": 30.00000000000029
+      }
+    ],
+    "pickedUpEver": 129,
+    "carrySamples": 129
+  },
+  "final": {
+    "gameTime": 30.00000000000029,
+    "population": 500,
+    "buildings": 280,
+    "buildingTypes": {
+      "hall": 1,
+      "house": 167,
+      "gather": 34,
+      "lumber": 25,
+      "woodcutter": 17,
+      "mine": 13,
+      "blacksmith": 12,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 5,
+      "barn": 4
+    },
+    "groundLots": 971,
+    "injectedGroundLots": 947,
+    "food": 0,
+    "rawGrain": 0,
+    "flour": 0,
+    "villagerStates": {
+      "toPickup": 400,
+      "return": 100
+    },
+    "treeRecordCount": 1555,
+    "removedTrees": 0,
+    "liveTrees": 1555
+  },
+  "saveDigest": "ec6d11f1fe7875b9"
+}
