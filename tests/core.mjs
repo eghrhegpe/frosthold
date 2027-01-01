@@ -6704,8 +6704,8 @@ simCount+=8;
   for(const b of sim2.buildings)if(b!==smith)b.active=false;
   for(const v of sim2.villagers){v.job=null;v.state='idle';v.path=[];v.carry=null;v.carryAmount=0;v.lot=null;v.wait=0;v.retryAt=0}
   sim2.workOptions.haul=false; sim2.seasonIndex=1; sim2.seasonTime=0;
-  // 矿石为 0，只观察木材补料；避免铁匠生产把 1 木材转成工具后干扰木材守恒口径。
-  sim2.resources.wood=10; sim2.resources.ore=0; sim2.resources.tools=20; sim2.resources.toolWear=0;
+  // 矿石为 0，铁匠无法开工，只观察木材补料；显式设置补货线，避免因其他建筑停用导致自动工具目标为 0。
+  sim2.resources.wood=10; sim2.resources.ore=0; sim2.resources.tools=0; sim2.resources.toolWear=0; smith.stopAt=2;
   const woodTotal=()=>sim2.resources.wood+(smith.inputs.wood||0)+sim2.groundLots.reduce((n,l)=>n+(l.dest===smith&&l.kind==='wood'?l.amount:0),0);
   const w0=woodTotal();
   for(let i=0;i<6000;i++){

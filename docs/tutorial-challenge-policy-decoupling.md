@@ -42,7 +42,7 @@
 ## 实际结果
 
 - `node build.mjs`：82 模块，构建成功。
-- `node tests/core.mjs --parallel-core`：**526/526 passed**（424 个新模拟，约 135 秒）。
+- `node tests/core.mjs --parallel-core`：**526/526 passed**（424 个新模拟，约 140 秒）。
 - `node tests/architecture-isolation.mjs`：8 项断言全过（教程关闭/文案/优先级/移除 water、挑战谓词、策略独立性）。
 - `node tests/architecture-isolation.mjs --full`：seed 11/3/19 在“禁用 water 教学目标+改文案+改优先级”下均与 `challenge_golden.json` 逐字段一致。
 - `python3 tests/first30_browser.py`：通过。
@@ -52,11 +52,11 @@
 
 | seed | pop | tools | toolTime | food | grain | won | challenge |
 |---|---:|---:|---:|---:|---:|---|---|
-| 11 | 20 | 10 | 1584 | 146.86 | 49.09 | true | true |
-| 3 | 20 | 4 | 1709 | 136.76 | 39.65 | true | true |
-| 19 | 20 | 6 | 1645 | 142.90 | 41.70 | true | true |
+| 11 | 20 | 9 | 1585 | 146.17 | 52.83 | true | true |
+| 3 | 20 | 6 | 1673 | 135.18 | 39.11 | true | true |
+| 19 | 20 | 5 | 1679 | 137.97 | 40.05 | true | true |
 
-旧基线 tools=29 来自 `lessonOrder()` 绕过 GameAPI 阶段锁；新策略遵守玩家真实可用的合法动作，必须自建粮仓+水磨解锁分工阶段。经济配方、产量、初始资源、季节参数均未改。
+基线有两次重录：第一次是旧基线 tools=29 来自 `lessonOrder()` 绕过 GameAPI 阶段锁，新策略遵守玩家真实可用的合法动作，必须自建粮仓+水磨解锁分工阶段；第二次是合并主线 `cb43e79/4f2efa6/0ff1ae6/fa19f07` 的工具/燃料/面粉自动需求修复后，同一策略产出的工具数与粮木库存自然变化（并非教程/策略改动）。本轮没有修改经济配方、产量、初始资源或季节参数。
 
 ## 需要重点审查
 
@@ -71,7 +71,7 @@ node build.mjs
 node tests/core.mjs --lesson30
 node tests/architecture-isolation.mjs
 node tests/architecture-isolation.mjs --full      # 约 85 秒，跑三地图完整五年挑战对照 golden
-node tests/core.mjs --parallel-core              # 约 2m15s，526/526
+node tests/core.mjs --parallel-core              # 约 2m20s，526/526
 python3 tests/first30_browser.py
 python3 tests/audit.py frosthold-threejs.html s24 s33 s34 s36 s45
 ```
