@@ -465,7 +465,7 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   const t0=sim.productionTargets().tools;
   check('EC5B.1 无覆盖岗：需求0，容量为配置下限，既有库存不会被自动目标扣减',t0.posts===0&&t0.autoTarget===0&&t0.cap===BALANCE.toolCapFloor&&t0.demand===0);
   sim.buildings.find(b=>b.type==='lumber').active=true;
-  for(let i=0;i<3;i++){const b=addBuilding(sim,'gather');if(b)b.active=true;}
+  for(let i=0;i<3;i++){const b=addBuilding(sim,'gather');if(b){b.active=true;b.staffLimit=1;}}
   const t5=sim.productionTargets().tools;
   check('EC5B.2 5名义岗：满效需5、补货6、容量为配置下限、空库存矿目标12',t5.posts===5&&t5.autoTarget===6&&t5.cap===BALANCE.toolCapFloor&&t5.demand===6&&Math.abs(sim.p2.tools.mult()-TOOL_RULE.noToolMult)<1e-9&&sim.productionTargets().ore.target===12,t5);
   sim.resources.tools=5;
@@ -473,7 +473,7 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   check('EC5B.3 5库存已满覆盖但仍有1件缓冲需求',full.demand===1&&sim.p2.tools.mult()===1);
   sim.resources.tools=4;sim.groundLots.push({kind:'tool',amount:2});
   const pending=sim.productionTargets().tools;
-  check('EC5B.4 在途工具只计补货，不冒充覆盖',pending.stock===6&&pending.demand===0&&Math.abs(sim.p2.tools.planMult()-.93)<1e-9&&sim.p2.tools.actual()===0&&sim.p2.tools.mult()===1,pending);
+  check('EC5B.4 在途工具只计补货，不冒充覆盖',pending.stock===6&&pending.demand===0&&Math.abs(sim.p2.tools.planMult()-.92)<1e-9&&sim.p2.tools.actual()===0&&sim.p2.tools.mult()===1,pending);
   // Nominal-slot fixture only, no fake population or world stepping.
   sim.groundLots.length=0;
   for(let i=0;i<27;i++)sim.buildings.push({type:'gather',active:true,progress:1,staffLimit:1});
@@ -544,16 +544,16 @@ for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus 
   const vendor=sim.villagers[2];market.workers=[vendor];vendor.job=market;vendor.state='working';vendor.wait=-1000;
   b.frostLoss={0:.5};
  }
- const eta=TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*tools/2, expected=+((crop==='barley'?6:5)*(bonus?1.05*.5:1)).toFixed(2);
+ const eta=TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*tools/2, expected=+(BALANCE.farm[crop]*(bonus?1.05*.5:1)).toFixed(2);
  const actualEta=sim.p2.tools.mult(), actualMarket=sim.marketYieldFactor(v), actualUsers=sim.p2.tools.actual();
  const actualDuration=sim.farmActionDuration(v), before=snap(sim);
  let events=[];sim.installDropGoodsHook();sim.installFieldDropRecorder(e=>events.push(e));
  let elapsed=0;
- while(!events.length&&elapsed<12){sim.stepVillagers(.05);elapsed+=.05;sim.setGameTimeForTest(elapsed)}
+ while(!events.length&&elapsed<25){sim.stepVillagers(.05);elapsed+=.05;sim.setGameTimeForTest(elapsed)}
  const delta=diffSnap(before,snap(sim)), event=events[0];
  check('EC7 harvest '+crop+' tools='+tools+' bonus='+bonus,
-  actualUsers===2&&Math.abs(actualEta-eta)<1e-9&&Math.abs(actualDuration-6/eta)<1e-8&&Math.abs(actualMarket-(bonus?1.05:1))<1e-9&&
-  events.length===1&&Math.abs(elapsed-6/eta)<.051&&event.amount===expected&&event.kind===(crop==='barley'?'rawGrain':'food')&&
+  actualUsers===2&&Math.abs(actualEta-eta)<1e-9&&Math.abs(actualDuration-BALANCE.farm.base/eta)<1e-8&&Math.abs(actualMarket-(bonus?1.05:1))<1e-9&&
+  events.length===1&&Math.abs(elapsed-BALANCE.farm.base/eta)<.051&&event.amount===expected&&event.kind===(crop==='barley'?'rawGrain':'food')&&
   b.sown[0]===null&&(!bonus||b.frostLoss[0]===undefined)&&Math.abs(delta.food-expected)<1e-9&&
   KEYS.filter(k=>k!=='food').every(k=>delta[k]===0)&&sim.resources.toolWear===(tools>0?1:0),
   {actualEta,actualDuration,actualMarket,expected,elapsed,event,delta,wear:sim.resources.toolWear});

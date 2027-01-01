@@ -2,7 +2,7 @@ function popCap(){return totalBeds()}
 // 自然增长的口粮安全门槛（R10 汇总结论：缺粮链的根因是供给时点错配，不是全年总量不够）。
 // 新增 1 人当场扣 10 口粮，并要一直吃到下茬成熟：有在长作物时用成熟 ETA + 45 秒收获/搬运/磨制
 // 缓冲；看不到在长作物（冬、未播种或不种地）时不假设秋季一定有收成，按一整年（四季 360 秒）口粮
-// 核对。用 foodHorizon 跨季累计（冬 0.035 / 其它 0.018）；不计尚未入库的收成、采集与狩猎，
+// 核对。用 foodHorizon 跨季累计（按实际 GRAIN_PROCESS 跨季日耗）；不计尚未入库的收成、采集与狩猎，
 // 宁可晚来一人，也不让聚落“预测丰收→提前增员→青黄不接”。
 const GROWTH_FOOD_RESERVE=10,GROWTH_HARVEST_BUFFER=45,GROWTH_YEAR_SECONDS=360;
 function growthFoodHorizon(){
@@ -78,7 +78,7 @@ function storageRoom(store,except,globalRoomForQuery=null){
 function refreshHUD(){syncStockpile();
 
  if(selected&&$('inspect').style.display==='block')refreshInspect(selected);
- $('food').textContent=Math.floor(resources.food);$('wood').textContent=Math.floor(resources.wood);$('stone').textContent=Math.floor(resources.stone);$('firewood').textContent=Math.floor(resources.firewood??0);$('pop').textContent=`${villagers.length}/${popCap()}`;const _popEl=$('pop');if(_popEl){const _r=growthBlockReason();_popEl.title=`已入住 ${totalOccupied()}/${totalBeds()}（民居 ${houseOccupants()}/${houseBeds()} · 议事厅 ${hallOccupants()}/${HALL_BEDS}）`+(_r.code==='ready'?'':`；${_r.text}`);}const foodEl=$('food');if(foodEl){if(resources.food<20)foodEl.dataset.low='1';else delete foodEl.dataset.low}const bodyEl=document.body;if(bodyEl){if(seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8)bodyEl.dataset.firewoodLow='1';else delete bodyEl.dataset.firewoodLow}buildSeqRefresh()}
+ $('food').textContent=Math.floor(resources.food);$('wood').textContent=Math.floor(resources.wood);$('stone').textContent=Math.floor(resources.stone);$('firewood').textContent=Math.floor(resources.firewood??0);$('pop').textContent=`${villagers.length}/${popCap()}`;const _popEl=$('pop');if(_popEl){const _r=growthBlockReason();_popEl.title=`已入住 ${totalOccupied()}/${totalBeds()}（民居 ${houseOccupants()}/${houseBeds()} · 议事厅 ${hallOccupants()}/${HALL_BEDS}）`+(_r.code==='ready'?'':`；${_r.text}`);}const foodEl=$('food');if(foodEl){foodEl.title='现存即食口粮预计可撑 '+foodCoverageText()+'（不含狼袭等一次性支出）；20粮为增长警戒线';if(resources.food<20)foodEl.dataset.low='1';else delete foodEl.dataset.low}const bodyEl=document.body;if(bodyEl){if(seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8)bodyEl.dataset.firewoodLow='1';else delete bodyEl.dataset.firewoodLow}buildSeqRefresh()}
 function refreshSeasonHud(){$('season').textContent=['春','夏','秋','冬'][seasonIndex]+' · 第'+year+'年';$('clock').textContent=`${Math.floor(seasonTime/15)%6+6}:00`}
 // Persistent raid banner: unlike the 3-second status line it stays visible until the wolves are gone.
 function refreshAlert(){const el=$('raidAlert');if(!el)return;if(raid){const d=Math.hypot(raid.x,raid.z);el.textContent=`⚠ 狼群自西侧逼近 · 距议事厅 ${d.toFixed(1)} 格`+(raid.hp<raid.maxHp?` · 已受创 ${Math.max(0,Math.round((1-raid.hp/raid.maxHp)*100))}%`:'');el.classList.add('show')}else el.classList.remove('show')}
@@ -124,35 +124,35 @@ function buildingDetails(b){
   return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}
 每棵成树基础产出橡木4 / 松木5；工具只缩短采伐工时，不影响补种。`];
  }
- case 'hunter':{const q=huntingStatus(b);return [q.reason,huntingRangeText(q)+' · 单批肉/皮革固定；工具只缩短工时（满6秒、零工具约9.23秒）。'];}
+ case 'hunter':{const q=huntingStatus(b);return [q.reason,huntingRangeText(q)+' · 单批肉/皮革固定；工具只缩短工时（满6秒、零工具约' + toolBareDuration(6) + '秒）。'];}
  case 'gather':{
   const q=forageRangeStats(b);
   return [!q.matureTrees?'缺少森林':q.seasonRemaining>1e-7?'':'等待换季',forageRangeText(q)];
  }
  case 'fisher':{
   const q=fisheryStats(b);
-  return [q.ready?'':q.reason||'水域不足',fisheryRangeText(q)+'。'+p2.pages.productionDesc.fisher];
+  return [q.ready?(q.seasonRemaining?'':'等待换季'):q.reason||'水域不足',fisheryRangeText(q)+'。'+p2.pages.productionDesc.fisher];
  }
- case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
+ case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约${toolBareDuration(6)}秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
   const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),grain=n(resources.foodTypes.grain),bread=n(t.bread),fuel=n((resources.firewood||0)+(buildingInputTotal('firewood')||0));
   const lack=!buildingInputReady(b,'flour',2)?'缺少面粉':!buildingInputReady(b,'firewood',1)?'缺少木柴':!bakeryFuelReady(b)?'木柴留作取暖':'';
   const done=eff+1e-7>=t.target;
   const state=lack||(done?'储备达标':'');
-  return [state,`每批消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库；基础 6 秒，工具只缩短工时（满6秒、零工具约9.23秒）。\n${buildingCacheSummary(b)} · 可用面粉 ${flour}（含建筑缓存） · 原粮 ${grain} + 面包 ${bread} · 待运 ${n(t.pending)} / 即食谷物目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
+  return [state,`每批消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库；基础 6 秒，工具只缩短工时（满6秒、零工具约${toolBareDuration(6)}秒）。\n${buildingCacheSummary(b)} · 可用面粉 ${flour}（含建筑缓存） · 原粮 ${grain} + 面包 ${bread} · 待运 ${n(t.pending)} / 即食谷物目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
  }
  case 'stonePit':{
   const left=pitStock(footprintCells(b.type,b.x,b.z,b.rot));
   return [left?'':'石料已采尽',`地下剩余 ${left} / 60 石料 · 拆建不恢复。\n每批 1 石，基准 ${stoneSeconds()} 秒。工具齐备 12 秒，徒手 24 秒。`];
  }
- case 'mine':return [p2MineHasRock(b.x,b.z)?'':'附近无岩石','岩格清理后仍可采铁；每批基础产出 1 铁矿石，工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。全村铁矿石 '+n(resources.ore)+'。'];
+ case 'mine':return [p2MineHasRock(b.x,b.z)?'':'附近无岩石','岩格清理后仍可采铁；每批基础产出 1 铁矿石，工具仅缩短工时（正常幸福时满工具6秒、徒手约' + toolBareDuration(6) + '秒）。全村铁矿石 '+n(resources.ore)+'。'];
  case 'blacksmith':{
   const t=productionTargets().tools,cap=t.cap,pending=t.pending,goal=smithToolGoal(b,t);
   const state=t.stock>=goal?'补货目标已达':!buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)?'缺铁矿石':!buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)?'缺木材':'';
   return [state,
-   `${buildingCacheSummary(b)} · 每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(resources.ore)} · 木材 ${n(resources.wood)}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)} · 本楼补货目标 ${goal}。本铺基础 6 秒，工具只缩短锻造工时（满6秒、零工具约9.23秒），每件计 1 点磨损`];
+   `${buildingCacheSummary(b)} · 每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(resources.ore)} · 木材 ${n(resources.wood)}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)} · 本楼补货目标 ${goal}。本铺基础 6 秒，工具只缩短锻造工时（满6秒、零工具约${toolBareDuration(6)}秒），每件计 1 点磨损`];
  }
- case 'tailor':return [workshopInputStatus(b,'leather','皮革'),`${buildingCacheSummary(b)} · 每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n基础 6 秒，工具只缩短缝制工时（满6秒、零工具约9.23秒），每件计 1 点磨损 · 衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];
+ case 'tailor':return [workshopInputStatus(b,'leather','皮革'),`${buildingCacheSummary(b)} · 每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n基础 6 秒，工具只缩短缝制工时（满6秒、零工具约${toolBareDuration(6)}秒），每件计 1 点磨损 · 衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];
  case 'watch':return [raid&&Math.hypot(b.x-raid.x,b.z-raid.z)<=9?'射击中':'警戒中','射程 9 格，自动攻击狼群，无需派人。'];
  case 'market':{
   const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=MARKET_RADIUS).length;

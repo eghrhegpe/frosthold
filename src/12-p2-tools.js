@@ -7,8 +7,8 @@
 // 矿场：贴岩石露头（圆心半径 2.0 内至少 1 块原岩格）才能建；岗位与开工时也检查原岩格，否则退岗提示。
 // 铁匠铺：6 s 基础周期消耗 2 ore + 1 wood 产出 1 tool（库存上限为 max(30, 需工具岗位数)），条件不足原地等下一 tick。
 // 工具倍率（工时口径）：按工具对执行中岗位的覆盖率计算
-//   η = 0.65 + 0.35 × min(1, tools / 实际使用人数)；
-//   工具只缩短工时（周期 = 基础周期 / η），不降低单批产量、不减免输入；零工具仍按 η=0.65 正常生产。
+//   η = 0.6 + 0.4 × min(1, tools / 实际使用人数)；
+//   工具只缩短工时（周期 = 基础周期 / η），不降低单批产量、不减免输入；零工具仍按 η=0.6 正常生产。
 //   名义岗位数（派工估算）= 已完工、未关闭、非服务岗位格数，含加工与铁匠铺；学校/市集/贸易站是纯服务，继续排除。
 // 磨损只属于已完成的动作：所有非服务生产/采集/加工动作 1 点，采石场 4 点，凿岩 20 点，服务 0 点。
 // 本卡不新增任何 rnd() 调用，不改变既有随机序列。
@@ -17,7 +17,7 @@ const P2_TOOLS_CAP=30;
 const P2_TOOL_WEAR_LIMIT=40;
 const P2_BLACKSMITH_ORE_COST=2;
 const P2_BLACKSMITH_WOOD_COST=1;
-const P2_NO_TOOL_MULT=0.65;
+const P2_NO_TOOL_MULT=0.6;
 const P2_MINE_ROCK_RADIUS=2.0;
 
 // 新开局默认值（旧存档由 p2.afterLoad 回填）
@@ -111,6 +111,7 @@ function p2ToolMult(){return toolFactor(p2ToolCoverage());}
 // Speed-capitalized jobs share the same personal duration and frozen execution coverage.
 // Explicit-base cycles (mill 5s / hand mill 12s) divide their own base by η so tool
 // speed only shortens work and does not silently replace an existing base period.
+function toolBareDuration(base){return base/P2_NO_TOOL_MULT;}
 function toolSpeedInterval(base){return base/p2ToolMult();}
 function toolSpeedWorkInterval(v){return toolSpeedInterval(p2.workInterval(v));}
 // 派工估算固定用名义编制和本步工具存量，不读实际使用人数，从而切断编制反馈环。
@@ -196,8 +197,8 @@ p2.addBuildButton('blacksmith','🔨 铁匠铺 · 25木10石');
 p2.pages.newBuild.push(['mine','矿场','20 木材 + 10 石料','靠近金色岩格采铁，清障后仍可采铁']);
 p2.pages.newBuild.push(['blacksmith','铁匠铺','25 木材 + 10 石料','铁矿石与木材锻造工具；本铺按工具覆盖率缩短工时']);
 p2.pages.productionTypes.push('mine','blacksmith');
-p2.pages.productionDesc.mine='靠近金色岩格采铁（清障后仍可采）：每批基础产出 1 铁矿石，工具只缩短作业工时（正常幸福时满工具6秒、徒手约9.23秒），再运回堆场';
-p2.pages.productionDesc.blacksmith='基础 6 秒消耗 2 铁矿石 + 1 木材锻造 1 工具并运回堆场（工具只缩短工时：满工具6秒、零工具约9.23秒；仍消耗1点磨损，工具上限按需工具岗位数增长）';
+p2.pages.productionDesc.mine='靠近金色岩格采铁（清障后仍可采）：每批基础产出 1 铁矿石，工具只缩短作业工时（正常幸福时满工具6秒、徒手约' + toolBareDuration(6) + '秒），再运回堆场';
+p2.pages.productionDesc.blacksmith='基础 6 秒消耗 2 铁矿石 + 1 木材锻造 1 工具并运回堆场（工具只缩短工时：满工具6秒、零工具约' + toolBareDuration(6) + '秒；仍消耗1点磨损，工具上限按需工具岗位数增长）';
 p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(resources.ore||0)} / 工具 ${Math.floor(resources.tools||0)}/${p2ToolCap()}`);
 
 // ── 读档回填 / 迁移 ─────────────────────────────────────────────────────────────────

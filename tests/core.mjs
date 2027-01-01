@@ -1381,12 +1381,12 @@ for(const cancel of [false,true]){
 
 {
  const sim=boot();
- sim.resources.tools=0;                 // η=.65：9 畦春窗需求=ceil(54/(90*.65*.75))=2
- sim.fast(2);                           // 跨过 1s 编制刷新节流，动态 cap 落到 2
+ sim.resources.tools=0;                 // η=.6：9 畦春窗需求=ceil(108/(90*.6*.75))=3
+ sim.fast(2);                           // 跨过 1s 编制刷新节流，动态 cap 落到 3
  const plots=sim.buildings.filter(b=>b.type==='plot');
  const first=plots[0];
- check('Nine walkable single plots share two dynamic farm jobs with base village storage',plots.length===9&&plots.every(b=>b.region===first.region&&sim.jobLimit(b)===2)&&sim.foodCap()===STORAGE.depot);
- sim.adjustStaff(first,-1);           // 手动钉为 1 岗，便于断言单人巡田
+ check('Nine walkable single plots share three dynamic farm jobs with base village storage',plots.length===9&&plots.every(b=>b.region===first.region&&sim.jobLimit(b)===3)&&sim.foodCap()===STORAGE.depot);
+ sim.adjustStaff(first,-2);           // 手动钉为 1 岗，便于断言单人巡田
  sim.seasonIndex=2;sim.seasonTime=0;
  for(const b of plots){b.active=true;b.sown=[{id:'barley',start:sim.gameTime,heat:108}];b.sownYears=[1];}
  sim.toggleReserve();
@@ -1800,7 +1800,7 @@ for(const cancel of [false,true]){
 {
   const sim=boot(); simCount++;
   const plots=sim.buildings.filter(b=>b.type==='plot');
-  sim.resources.tools=20; // isolate full-yield seasonal cycle (9×6)
+  sim.resources.tools=20; // isolate full-yield seasonal cycle (9×8)
   sim.toggleReserve();
   sim.p2.food.add('grain',sim.foodCap());
   const waitUntil=(pred,maxTicks=6000)=>{for(let i=0;i<maxTicks&&!pred();i++)sim.stepWorld(.05);};
@@ -2298,9 +2298,9 @@ function scriptedRun() {
   const sim=boot(); simCount++;
   for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
   sim.workOptions.haul=false;
-  sim.resources.tools=0;                 // η=.65：春 9 畦窗 90s 需求 2
+  sim.resources.tools=0;                 // η=.6：春 9 畦窗 90s 需求 3
   sim.toggleReserve();
-  sim.fast(2);                           // 跨过 1s 编制节流，让动态 cap 按 η=.65 落到 2
+  sim.fast(2);                           // 跨过 1s 编制节流，让动态 cap 按 η=.6 落到 3
   const farm=sim.buildings.find(b=>b.type==='plot');
   const readyLimit=sim.jobLimit(farm);
   let peak=0,multi=false;
@@ -2403,7 +2403,7 @@ function scriptedRun() {
 {
   const sim=boot(); simCount++;
   for(const b of sim.buildings)b.active=b.type==='plot';
-  sim.resources.tools=0;                 // 春 9 畦 η=.65 → 动态 2 岗，两名固定农夫都能上岗
+  sim.resources.tools=0;                 // 春 9 畦 η=.6 → 动态 3 岗，两名固定农夫都能上岗
   sim.seasonIndex=0;sim.seasonTime=0;
   for(const b of sim.buildings)if(b.type==='plot'){b.sown=[null];b.sownYears=[null];}
   sim.toggleReserve();
@@ -2953,7 +2953,7 @@ function scriptedRun() {
     && near(a4.grain, 30, 1e-9) && near(a4.vegetable, 60 - exp, 1e-6)
     && near(a4.protein, 30, 1e-9) && near(a4.fruit, 30, 1e-9);
 
-  check('T9.6 consume takes from the largest category only (winter pop*1*0.035), ties/order respected; removing fields keeps types non-negative and sum===food',
+  check('T9.6 consume takes from the largest category only (winter pop*1*(3.2/90)), ties/order respected; removing fields keeps types non-negative and sum===food',
     firstOk && secondOk && clampOk && edgeOk,
     { pop, exp: +exp.toFixed(4),
       first: { before: b1, after: a1, food: +(f1 - exp).toFixed(3) },
@@ -3160,7 +3160,7 @@ function scriptedRun() {
     && nearW(hStarve, 40 + 60 * Math.exp(-1) - 40, 0.35) && fruitAtStarve < 0.5
     && nearW(hFull, 100, 0.05)
     && nearW(pCold, 50, 0.2) && nearW(pWarm, 85, 0.2) && nearW(pNoTools, 65, 0.2) && nearW(pBreach, 45, 0.2) && nearW(pAfterWindow, 65, 0.2)
-    && nearW(stintNormal, 6, 0.4) && nearW(stintMopey, 9 / 0.65, 0.8),
+    && nearW(stintNormal, 12, 0.4) && nearW(stintMopey, 18 / 0.6, 0.8),
     { bootHealth, bootHappiness, bootCov, thin: tThin.health, one: tOne.health, full: tFull.health, hStarve: +hStarve.toFixed(2), hFull: +hFull.toFixed(2),
       pCold: +pCold.toFixed(2), pWarm: +pWarm.toFixed(2), pNoTools: +pNoTools.toFixed(2), pBreach: +pBreach.toFixed(2), pAfterWindow: +pAfterWindow.toFixed(2),
       stintNormal, stintMopey });

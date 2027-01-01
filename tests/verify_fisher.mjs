@@ -39,6 +39,7 @@ function makeStub() {
 const HOOK = `
 globalThis.__sim = {
   get villagers(){return villagers}, get buildings(){return buildings}, get resources(){return resources},
+  get groundLots(){return groundLots},get year(){return year},get seasonIndex(){return seasonIndex},setFishFixtureSeason(y,s){year=y;seasonIndex=s;seasonTime=0},
   get deliveries(){return deliveries}, get grid(){return grid}, get p2(){return p2},
   get buildingDefs(){return buildingDefs}, get savedRaw(){return localStorage.getItem('frosthold-three-save')},
   set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
@@ -92,7 +93,7 @@ const approx = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 {
   const s = boot();
   check('F1.1 渔夫小屋定义存在且成本/占地/岗位符合契约',
-    s.buildingDefs.fisher && s.buildingDefs.fisher.cost.wood === 12 && s.buildingDefs.fisher.w === 2 && s.buildingDefs.fisher.d === 2 && s.buildingDefs.fisher.jobs === 2 && s.buildingDefs.fisher.recipe.outputs.food === 2.5,
+    s.buildingDefs.fisher && s.buildingDefs.fisher.cost.wood === 12 && s.buildingDefs.fisher.w === 2 && s.buildingDefs.fisher.d === 2 && s.buildingDefs.fisher.jobs === 2 && s.buildingDefs.fisher.recipe.outputs.food === 1,
     s.buildingDefs.fisher);
   check('F1.2 渔夫小屋模型已注册且 makeBuilding 可生成',
     s.listBuildingModels().includes('fisher') && typeof s.getBuildingModel('fisher') === 'function' && !!s.makeBuilding('fisher', 3, 4, 0, 1));
@@ -107,7 +108,7 @@ function expectedWaterCells(s, x, z) {
   return s.grid.filter(t => t && t.type === 'water' && Math.hypot(t.wx - x, t.wz - z) <= 4.5 + 1e-9).length;
 }
 function expectedYield(w) {
-  return w >= 3 ? +Math.min(2.5, 0.5 + 0.12 * w).toFixed(2) : 0;
+  return w >= 3 ? 1 : 0;
 }
 {
   const s = boot();
@@ -148,9 +149,9 @@ function expectedYield(w) {
     })(), shore);
   const distinctCells = new Set(legal.map(v => v.q.waterCells));
   const distinctYields = new Set(legal.map(v => v.q.batchYield));
-  check('F2.5 不同近水点位按有效水域格数给出不同单批产量（0.86~2.5 封顶）',
+  check('F2.5 不同近水点位有不同季容量，每批仍为整1',
     legal.length > 0 && legal.every(v => v.q.waterCells === expectedWaterCells(s, v.x, v.z) && v.q.batchYield === expectedYield(v.q.waterCells)) &&
-    (distinctCells.size > 1 || distinctYields.size > 1),
+    distinctCells.size > 1 && distinctYields.size === 1 && legal.every(v=>v.q.seasonCapacity===v.q.waterCells&&v.q.seasonRemaining===v.q.waterCells),
     { legalSpots: legal.length, distinctCells: [...distinctCells], distinctYields: [...distinctYields] });
   check('F2.6 地形产出文案包含有效水域、邻水、每批与 2 岗满员读数',
     !!shore && /有效水域 \d+ 格/.test(s.fisheryRangeText(shore.q)) && /每批 [0-9.]+ 蛋白\/人/.test(s.fisheryRangeText(shore.q)) &&
@@ -190,17 +191,14 @@ function expectedYield(w) {
     { placed, type: b && b.type, maxJobs: b && s.maxJobs(b) });
   const q = s.fisheryStats(b);
   const p0 = s.resources.foodTypes.protein, l0 = s.resources.leather;
-  let gained = null;
-  for (let i = 0; i < 4000; i++) {
-    s.stepWorld(0.05);
-    const gain = s.resources.foodTypes.protein - p0;
-    if (gain > Math.max(0.5, q.batchYield * 0.5)) { gained = { gain, seconds: +(i * 0.05).toFixed(2) }; break; }
+  let gained=null;const catches=new Map(),d0=s.deliveries.food||0;
+  for(let i=0;i<4000;i++){
+    s.stepWorld(.05);for(const l of s.groundLots)if(l.source==='fisher')catches.set(l.id,{kind:l.kind,foodKind:l.foodKind,amount:l.amount,leather:l.leather});
+    const gain=(s.deliveries.food||0)-d0;if(gain>=1){gained={gain,seconds:+(i*.05).toFixed(2)};break;}
   }
-  const batchYield = q.batchYield;
-  const ratio = gained ? gained.gain / batchYield : 0;
-  const nearBatch = !!gained && (Math.abs(ratio - 1) < 0.05 || Math.abs(ratio - 2) < 0.05);
-  check('F3.3 渔民完工后按锚定水域产量把蛋白送入食物账本（单岗/双岗整批）',
-    nearBatch && q.ready && q.waterCells >= 3, gained ? { ...gained, batchYield, ratio: +ratio.toFixed(3) } : { p0, p1: s.resources.foodTypes.protein, batchYield });
+  check('F3.3 real worker delivers deposited protein',!!gained&&q.ready&&q.waterCells>=3,gained);
+  const ledger=s.resources.fisheryForage;
+  check('F3.3b real integer lots debit one actual water cell each',catches.size>0&&[...catches.values()].every(l=>l.kind==='food'&&l.foodKind==='protein'&&l.amount===1&&!l.leather)&&ledger?.key===s.year*4+s.seasonIndex&&Object.keys(ledger.used).length===catches.size&&Object.entries(ledger.used).every(([k,n])=>n===1&&s.grid[k].type==='water'));
   check('F3.4 捕鱼不产出皮革，也不要求鹿群',
     s.resources.leather === l0 && q.ready && q.waterCells >= 3,
     { leather0: l0, leather1: s.resources.leather, q });
@@ -221,6 +219,7 @@ function expectedYield(w) {
   restored.savedRaw = raw;
   restored.load();
   check('F3.6 存读档后渔夫小屋仍在世界里', restored.buildings.some(x => x.type === 'fisher'));
+  check('F3.7 cold save preserves actual seasonal spend',JSON.stringify(restored.resources.fisheryForage)===JSON.stringify(s.resources.fisheryForage)&&restored.fisheryStats(restored.buildings.find(b=>b.type==='fisher')).seasonRemaining===s.fisheryStats(b).seasonRemaining);
 }
 
 // ---- 4. 多小屋限制：同一水域格只计入先建小屋（先建优先、不重复计数、无持久账本） ----
@@ -269,11 +268,11 @@ function expectedYield(w) {
     const qA0 = s.fisheryStats(A);
     const qB = s.fisheryStats({ type: 'fisher', x: pair.B.x, z: pair.B.z, rot: 0 }, new Set(s.footprintCells('fisher', pair.B.x, pair.B.z, 0)));
     const bLegal = s.canPlace('fisher', pair.B.x, pair.B.z, 0);
-    check('F4.2 先建 A 后，B 只得到未占用剩余水域格；重叠格不重复计数且动态产量按有效格下降',
+    check('F4.2 先建 A 后，B 只得到未占用剩余水域格；重叠格不重复计数且季容量按有效格下降',
       placedA && qA0.waterCells === pair.A.rawCount && qA0.sharedWaterCells === 0 &&
       qB.rawWaterCells === pair.B.rawCount && qB.sharedWaterCells === pair.overlap &&
       qB.waterCells === pair.B.rawCount - pair.overlap && qB.ready === true && bLegal === true &&
-      qB.batchYield === expectedYield(qB.waterCells) && qB.batchYield < expectedYield(pair.B.rawCount),
+      qB.batchYield === expectedYield(qB.waterCells) && qB.seasonCapacity===qB.waterCells&&qB.seasonCapacity<pair.B.rawCount,
       { qA0, qB, bLegal });
     const placedB = s.placeBuilding('fisher', pair.B.x, pair.B.z, 0, true);
     const B = s.buildings.at(-1);
@@ -327,9 +326,10 @@ function expectedYield(w) {
       { rqA, rqB });
 
     // 拆除先建 A 后，其水域占用释放，B 回到完整原始水域口径。
-    const arr = s.buildings;
-    arr.splice(arr.indexOf(A), 1);
-    const qBAfterRemove = s.fisheryStats(B);
+    const aKeys=s.fisheryWaterTiles(A).map(t=>s.grid.indexOf(t)),bRawKeys=s.fisheryRawWaterTiles(B).map(t=>s.grid.indexOf(t));
+    const overlapKey=bRawKeys.find(k=>aKeys.includes(k));s.resources.fisheryForage={key:s.year*4+s.seasonIndex,used:{[overlapKey]:1}};
+    const spent=JSON.stringify(s.resources.fisheryForage),beforeB=s.fisheryStats(B),rm=s.demolishBuildingCore(A),qBAfterRemove=s.fisheryStats(B);
+    check('F4.7b 拆除后仅释放未消费重叠水格',rm.ok&&Number.isInteger(overlapKey)&&beforeB.seasonRemaining===beforeB.waterCells&&qBAfterRemove.seasonRemaining===qBAfterRemove.waterCells-1&&JSON.stringify(s.resources.fisheryForage)===spent);
     check('F4.7 拆除先建小屋后释放水域格，后来小屋重新计入原先重叠的水域',
       qBAfterRemove.sharedWaterCells === 0 && qBAfterRemove.waterCells === pair.B.rawCount &&
       qBAfterRemove.batchYield === expectedYield(pair.B.rawCount),
@@ -463,5 +463,30 @@ function expectedYield(w) {
     { F: F && { x: F.x, z: F.z, raw: F.raw.length }, millSpot: millSpot && { x: millSpot.x, z: millSpot.z }, qFBeforeMill, qFAfterMill, placedMill });
 }
 
+// Explicit fixture for last-batch, same-season reconstruction and rollover.
+{
+ const s=boot();let site=null;
+ for(const t of s.grid){const x=Math.round(t.wx),z=Math.round(t.wz);if(!s.canPlace('fisher',x,z,0))continue;site={x,z};break;}
+ check('F6.1 found legal fishery',!!site);
+ if(site){
+  const init=JSON.stringify(s.resources.fisheryForage),preview=s.fisheryStats({type:'fisher',...site,rot:0});check('F6.2 preview read-only',preview.ready&&JSON.stringify(s.resources.fisheryForage)===init);
+  s.placeBuilding('fisher',site.x,site.z,0,true);const b=s.buildings.at(-1);b.progress=1;b.stage='complete';
+  const keys=s.fisheryWaterTiles(b).map(t=>s.grid.indexOf(t)),key=s.year*4+s.seasonIndex;
+  s.resources.fisheryForage={key,used:Object.fromEntries(keys.slice(0,-1).map(k=>[k,1]))};
+  const state=JSON.stringify(s.resources.fisheryForage),v=s.villagers[0];v.job=b;const q=s.fisheryStats(b);
+  check('F6.3 exact integer tail',q.ready&&q.seasonRemaining===1&&q.batchYield===1&&JSON.stringify(s.resources.fisheryForage)===state);
+  const beforeIds=new Set(s.groundLots.map(l=>l.id));s.p2.nonToolYieldMult=()=>1.05;
+  const ok=s.p2.jobs.fisher.work(v,b),newLots=s.groundLots.filter(l=>!beforeIds.has(l.id)),spent=JSON.stringify(s.resources.fisheryForage);
+  check('F6.4 last water cell produces exactly 1 protein no leather',ok===true&&newLots.length===1&&newLots[0].kind==='food'&&newLots[0].foodKind==='protein'&&newLots[0].amount===1&&!newLots[0].leather&&s.resources.fisheryForage.used[keys.at(-1)]===1&&Object.keys(s.resources.fisheryForage.used).length===keys.length);
+  const beforeCount=s.groundLots.length,v2=s.villagers[1];v2.job=b;const fail=s.p2.jobs.fisher.work(v2,b);
+  check('F6.5 exhausted stops assignment, placement remains legal',fail===false&&!s.p2.jobs.fisher.canAssign(b)&&s.fisheryStats(b).ready&&s.fisheryStats(b).seasonRemaining===0&&s.groundLots.length===beforeCount&&JSON.stringify(s.resources.fisheryForage)===spent);
+  const rm=s.demolishBuildingCore(b),placed=s.placeBuilding('fisher',site.x,site.z,0,true),b2=s.buildings.at(-1);
+  check('F6.6 rebuilding does not reset spent cells',rm.ok&&placed&&s.fisheryStats(b2).seasonRemaining===0&&JSON.stringify(s.resources.fisheryForage)===spent);
+  b2.progress=1;b2.stage='complete';s.setFishFixtureSeason(s.year,(s.seasonIndex+1)%4);const newKey=s.year*4+s.seasonIndex,newPreview=s.fisheryStats(b2);
+  check('F6.7 next-season read-only preview',newPreview.seasonRemaining===keys.length&&JSON.stringify(s.resources.fisheryForage)===spent);
+  const v3=s.villagers[2];v3.job=b2;check('F6.8 next-season first real work spends one cell',s.p2.jobs.fisher.work(v3,b2)&&s.resources.fisheryForage.key===newKey&&Object.keys(s.resources.fisheryForage.used).length===1);
+  for(const k of keys)s.grid[k].type='grass';const blocked=JSON.stringify(s.resources.fisheryForage),len=s.groundLots.length,v4=s.villagers[3];v4.job=b2;check('F6.9 losing water stops production/debit',!s.p2.jobs.fisher.canAssign(b2)&&s.p2.jobs.fisher.work(v4,b2)===false&&s.groundLots.length===len&&JSON.stringify(s.resources.fisheryForage)===blocked);
+ }
+}
 console.log(`FISHER CONTRACTS ${pass}/${pass + fail}`);
 if (fail) process.exitCode = 1;

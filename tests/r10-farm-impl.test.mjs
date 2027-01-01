@@ -85,16 +85,16 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   approx(cal.harvestWindowSec({ ...crop, maturity: 138 }, 2, 120), 75);
 }
 
-// 2) 动态需工：春/秋 × 9/27 畦 × 满/无工具，基础节拍为当前标准 6s。
+// 2) 动态需工：春/秋 × 9/27 畦 × 满/无工具，基础节拍为当前标准 12s。
 {
   const c = makeCtx(1);
   const need = c.p2.farmCalendar.farmLaborNeed;
   // 春/秋窗同为 90（入秋即成熟）；travelFactor=.75。同时保留短窗口通用公式用例。
   const cases = [
-    [9, 90, 1, 1], [27, 90, 1, 3],
-    [9, 90, .65, 2], [27, 90, .65, 4],
-    [9, 45, 1, 2], [27, 45, 1, 5],
-    [9, 45, .65, 3], [27, 45, .65, 8],
+    [9, 90, 1, 2], [27, 90, 1, 5],
+    [9, 90, .6, 3], [27, 90, .6, 8],
+    [9, 45, 1, 4], [27, 45, 1, 10],
+    [9, 45, .6, 6], [27, 45, .6, 16],
   ];
   for (const [beds, win, sp, want] of cases) {
     assert.equal(need(beds, win, sp), want, `need(${beds},${win},${sp})`);
@@ -103,24 +103,24 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   ok('需求不超过畦数且至少1', need(1, 45, 1) === 1 && need(0, 90, 1) === 0);
 }
 
-// 3) 标准工具锚点与共享 duration：满工具 6s，无工具 η=.65 时约 9.23s。
+// 3) 标准工具锚点与共享 duration：满工具12s，无工具η=.6时20s。
 {
   const c = makeCtx(1);
   const cal = c.p2.farmCalendar;
-  assert.equal(cal.actionSec, 6);
-  assert.equal(cal.baseSec, 6);
+  assert.equal(cal.actionSec, 12);
+  assert.equal(cal.baseSec, 12);
   assert.equal(cal.toolSpeed(), 1);
-  approx(cal.actionDuration({}), 6);
-  approx(cal.actionDuration(null, 1, 6), 6);
+  approx(cal.actionDuration({}), 12);
+  approx(cal.actionDuration(null, 1, 12), 12);
 
-  c.p2.tools.mult = () => .65;
-  assert.equal(cal.toolSpeed(), .65);
-  approx(cal.actionDuration({}), 6 / .65);
-  approx(cal.actionDuration(null, .65), 9.2307692308, 1e-6);
+  c.p2.tools.mult = () => .6;
+  assert.equal(cal.toolSpeed(), .6);
+  approx(cal.actionDuration({}), 12 / .6);
+  approx(cal.actionDuration(null, .6), 20, 1e-6);
 
   // 教育当前只影响 yieldMult；不得在农田周期里额外乘教育系数。
   c.p2.yieldMult = () => 1.2;
-  approx(cal.actionDuration({}), 6 / .65);
+  approx(cal.actionDuration({}), 12 / .6);
 }
 
 // 4) 低幸福/workInterval=9：估算、maxJobs 与实际 duration 同源变化。
@@ -130,21 +130,21 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   const cal = c.p2.farmCalendar;
   c.resources.happiness = 20;
   assert.equal(c.p2.workInterval(), 9);
-  approx(cal.actionDuration({}), 9);
+  approx(cal.actionDuration({}), 18);
 
   const { head, plots } = makeFieldGroup(c, 9);
   c.seasonIndex = 0; c.seasonTime = 0;
-  assert.equal(c.maxJobs(head), 2, '低幸福春播9畦应从1岗增至2岗');
+  assert.equal(c.maxJobs(head), 3, '低幸福春播9畦应从2岗增至3岗');
 
   c.seasonIndex = 2; c.seasonTime = 0;
   plots.forEach(t => { t.sown = [{}]; t.sownYears = [1]; });
-  assert.equal(c.maxJobs(head), 2, '低幸福秋收9畦应与春播同为2岗');
+  assert.equal(c.maxJobs(head), 3, '低幸福秋收9畦应与春播同为3岗');
 
   // 直接锁定 27 畦的保守需求，避免只测 9 畦的取整边界。
-  assert.equal(cal.farmLaborNeed(27, 90, 1, 9), 4);
-  assert.equal(cal.farmLaborNeed(27, 45, 1, 9), 8);
-  assert.equal(cal.farmLaborNeed(27, 45, .65, 9), 12);
-  assert.equal(cal.farmLaborNeed(27, 90, .65, 9), 6);
+  assert.equal(cal.farmLaborNeed(27, 90, 1, 18), 8);
+  assert.equal(cal.farmLaborNeed(27, 45, 1, 18), 15);
+  assert.equal(cal.farmLaborNeed(27, 45, .6, 18), 24);
+  assert.equal(cal.farmLaborNeed(27, 90, .6, 18), 12);
 }
 
 // 5) 宿舍等逐人修正：已有在岗村民时取最慢者；未分配时用全局节拍。
@@ -152,17 +152,17 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   const c = makeCtx(1);
   const cal = c.p2.farmCalendar;
   const { head } = makeFieldGroup(c, 9);
-  assert.equal(cal.estimateBaseSec(head), 6);
+  assert.equal(cal.estimateBaseSec(head), 12);
 
   // 尚未分配时，也按当前可上岗候选人中的最慢节拍做保守容量估算。
   c.villagers = [{ __interval: 10 }];
-  assert.equal(cal.estimateBaseSec(head), 10);
+  assert.equal(cal.estimateBaseSec(head), 20);
 
   c.villagers[0].farmPost = head;
-  assert.equal(cal.estimateBaseSec(head), 10);
-  approx(cal.actionDuration(c.villagers[0]), 10);
-  assert.equal(cal.farmLaborNeed(9, 90, 1, cal.estimateBaseSec(head)), 2);
-  assert.equal(cal.farmLaborNeed(9, 45, 1, cal.estimateBaseSec(head)), 3);
+  assert.equal(cal.estimateBaseSec(head), 20);
+  approx(cal.actionDuration(c.villagers[0]), 20);
+  assert.equal(cal.farmLaborNeed(9, 90, 1, cal.estimateBaseSec(head)), 3);
+  assert.equal(cal.farmLaborNeed(9, 45, 1, cal.estimateBaseSec(head)), 6);
 }
 
 // 6) maxJobs 随季节/工具变化；farm 2 畦；收完/夏季回落。
@@ -171,22 +171,22 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   const { head, plots: nine } = makeFieldGroup(c, 9);
 
   c.seasonIndex = 0; c.seasonTime = 0; c.year = 1;
-  ok('春播9畦满工具 cap=1', c.maxJobs(head) === 1);
-  c.p2.tools.mult = () => .65;
-  ok('春播9畦无工具 cap=2', c.maxJobs(head) === 2);
+  ok('春播9畦满工具 cap=2', c.maxJobs(head) === 2);
+  c.p2.tools.mult = () => .6;
+  ok('春播9畦无工具 cap=3', c.maxJobs(head) === 3);
   c.p2.tools.planMult = () => 1;
-  ok('计划与执行各自独立：计划cap=1而实际动作仍9.23s', c.maxJobs(head)===1&&Math.abs(c.farmActionDuration({})-6/.65)<1e-9);
+  ok('计划与执行各自独立：计划cap=2而实际动作仍20s', c.maxJobs(head)===2&&Math.abs(c.farmActionDuration({})-12/.6)<1e-9);
   c.p2.tools.planMult = () => c.p2.tools.mult();
 
   c.seasonIndex = 2; c.seasonTime = 0;
   nine.forEach(t => { t.sown = [{}]; t.sownYears = [1]; });
   c.p2.tools.mult = () => 1;
-  ok('秋收9畦满工具 cap=1（入秋起点与春播同窗）', c.maxJobs(head) === 1);
-  c.p2.tools.mult = () => .65;
-  ok('秋收9畦无工具 cap=2', c.maxJobs(head) === 2);
+  ok('秋收9畦满工具 cap=2（入秋起点与春播同窗）', c.maxJobs(head) === 2);
+  c.p2.tools.mult = () => .6;
+  ok('秋收9畦无工具 cap=3', c.maxJobs(head) === 3);
   // 若到秋中 9 畦仍未收，剩余窗口缩短，自动编制可临时升到 2 岗追收。
   c.seasonTime = 45; c.p2.tools.mult = () => 1;
-  ok('秋中9畦未收时临时升2岗追收', c.maxJobs(head) === 2);
+  ok('秋中9畦未收时临时升4岗追收', c.maxJobs(head) === 4);
   c.seasonTime = 0;
 
   nine.forEach(t => { t.sown = [null]; });
@@ -210,7 +210,7 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   c.buildings = [...plots];
   c.seasonIndex = 0; c.seasonTime = 0; c.gameTime = 100;
   c.updateFarmLaborCaps();
-  ok('自动 head 编制被刷新为动态值', head.staffLimit === 1);
+  ok('自动 head 编制被刷新为动态值', head.staffLimit === 2);
 
   const manualPlots = Array.from({ length: 3 }, () => ({ type: 'plot', sown: [null], sownYears: [], fallow: false, progress: 1, active: true }));
   const manual = manualPlots[0];

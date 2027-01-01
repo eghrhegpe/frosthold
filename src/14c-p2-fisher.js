@@ -2,14 +2,12 @@
 // 与采集小屋同一套形态：锚定半径计数 + 地形产出显示 + 共享的 GameAPI/检视/放置预览读数。
 const FISHERY_RADIUS=4.5;
 const FISHERY_MIN_WATER=3;
-const FISHERY_BASE_YIELD=0.5;
-const FISHERY_WATER_BONUS=0.12;
-const FISHERY_MAX_YIELD=2.5;
+const FISHERY_BATCH_YIELD=1;
 
 buildingDefs.fisher={
   label:'渔夫小屋',cost:{wood:12},w:2,d:2,
-  desc:'紧邻水域建造，2 个岗位。按附近有效水域格计算每批渔获，产出蛋白类食物。',
-  jobs:2,recipe:{outputs:{food:FISHERY_MAX_YIELD}},
+  desc:'紧邻水域建造，2 个岗位。每个有效水域格每季1粮，每批1蛋白。',
+  jobs:2,recipe:{outputs:{food:FISHERY_BATCH_YIELD}},
 };
 
 function fisherWaterCount(cells){
@@ -39,7 +37,7 @@ function fisherySortedHuts(){
   return buildings.filter(h=>h&&!h.removed&&h.type==='fisher').sort((a,b)=>(Number.isFinite(a.id)?a.id:0)-(Number.isFinite(b.id)?b.id:0));
 }
 // 同一片水域格只计入先下单（含施工工地）的渔夫小屋：先下单者的原始范围先占用水域格，后来的小屋只统计未被占用的剩余水域格。
-// 不新增持久账本，按稳定建筑 ID 排序即可在存读档、暂停施工/停产、拆除与完工切换后得到同一结果；水磨不参与水域格排他计数。
+// 建筑归属依稳定 ID；已消费水格另走全世界同季账本，拆建/暂停不刷新。水磨不参与排他。
 function fisheryClaimSets(b, footprint=null){
   const target=buildings.includes(b)?b
     :buildings.find(h=>h&&!h.removed&&h.type==='fisher'&&h.x===b.x&&h.z===b.z)||null;
@@ -64,7 +62,19 @@ function fisheryWaterTiles(b, footprint=null){
 }
 function fisheryBatchYield(waterCells){
   if(!(waterCells>=FISHERY_MIN_WATER))return 0;
-  return +Math.min(FISHERY_MAX_YIELD,FISHERY_BASE_YIELD+FISHERY_WATER_BONUS*waterCells).toFixed(2);
+  return FISHERY_BATCH_YIELD;
+}
+// 全世界一份按实际地格的季节账；只读查询不建账、不退款。
+function fisherySeasonKey(){return year*4+seasonIndex}
+function fisheryCurrentUsed(){const st=resources.fisheryForage;return st?.key===fisherySeasonKey()&&st.used&&typeof st.used==='object'?st.used:{}}
+function fisheryCellKey(t){return t.z*GRID_W+t.x}
+function fisheryAvailableCell(b){const used=fisheryCurrentUsed();return fisheryWaterTiles(b).find(t=>!used[fisheryCellKey(t)])}
+function fisheryDebit(b){
+ const q=fisheryStats(b);if(!q.ready||!q.seasonRemaining)return false;
+ const t=fisheryAvailableCell(b);if(!t||grid[fisheryCellKey(t)]!==t||t.type!=='water')return false;
+ const key=fisherySeasonKey();if(resources.fisheryForage?.key!==key||!resources.fisheryForage.used||typeof resources.fisheryForage.used!=='object')resources.fisheryForage={key,used:{}};
+ if(resources.fisheryForage.used[fisheryCellKey(t)])return false;
+ resources.fisheryForage.used[fisheryCellKey(t)]=1;return true;
 }
 function fisheryStats(b, footprint=null){
   const cells=footprint?[...footprint]:footprintCells('fisher',b.x,b.z,b.rot||0);
@@ -80,13 +90,14 @@ function fisheryStats(b, footprint=null){
       ?`附近有效水域已被其他渔夫小屋占用（可用 ${waterCells}/${FISHERY_MIN_WATER} 格）`
       :`附近有效水域不足（${waterCells}/${FISHERY_MIN_WATER} 格）`)
     :'';
-  return {radius:FISHERY_RADIUS,waterCells,rawWaterCells,sharedWaterCells,adjacentWater:adjacent,minWater:FISHERY_MIN_WATER,batchYield,ready,reason};
+  const used=fisheryCurrentUsed(),seasonRemaining=effective.filter(t=>!used[fisheryCellKey(t)]).length;
+  return {radius:FISHERY_RADIUS,waterCells,rawWaterCells,sharedWaterCells,adjacentWater:adjacent,minWater:FISHERY_MIN_WATER,batchYield,ready,reason,seasonCapacity:waterCells,seasonRemaining};
 }
 function fisheryRangeText(q){
   if(!q)return '无水域数据';
   const n=x=>Number((Number(x)||0).toFixed(2));
   const shared=q.sharedWaterCells>0?` · 与先下单小屋重叠 ${q.sharedWaterCells} 格未重复计入`:'';
-  return `有效水域 ${q.waterCells} 格${shared} · 邻水 ${q.adjacentWater} 格 · 每批 ${n(q.batchYield)} 蛋白/人（2 岗满员 ${n(q.batchYield*2)}） · 半径 ${q.radius} 格${q.reason?' · '+q.reason:''}`;
+  return `有效水域 ${q.waterCells} 格${shared} · 邻水 ${q.adjacentWater} 格 · 每批 ${n(q.batchYield)} 蛋白/人（2 岗满员 ${n(Math.min(q.batchYield*2,q.seasonRemaining))}） · 本季剩余 ${q.seasonRemaining}/${q.seasonCapacity} · 半径 ${q.radius} 格${q.reason?' · '+q.reason:''}`;
 }
 
 p2.placeRules.fisher=(x,z,rot,cells)=>fisheryStats({type:'fisher',x,z,rot},cells).ready;
@@ -100,24 +111,24 @@ p2.food.kindFor=function(v){
 
 p2.jobs.fisher={
   stockKey:'food',cycle:toolSpeedWorkInterval,
-  canAssign(b){return fisheryStats(b).ready},
+  canAssign(b){const q=fisheryStats(b);return q.ready&&q.seasonRemaining>0},
   work(v,b){
     const q=fisheryStats(b);
     if(!q.ready||!(q.batchYield>0)){
       releaseVillager(v);message('渔夫小屋附近有效水域不足，无法捕鱼。');return false;
     }
-    const amount=q.batchYield*p2.nonToolYieldMult(v,b);
-    dropGoods(v,b,'food',amount,0,false,false,'protein');
+    if(!fisheryDebit(b)){releaseVillager(v);return false;}
+    dropGoods(v,b,'food',FISHERY_BATCH_YIELD,0,false,false,'protein');
     return true;
   },
 };
 
-p2.pages.newBuild.push(['fisher','渔夫小屋','12 木材','紧邻水域建造，2 个岗位；每批按附近未占用有效水域格计算（0.86~2.5 蛋白/人），同一水域格先下单优先（含施工工地）、不重复计数，不需要鹿群或耕地']);
+p2.pages.newBuild.push(['fisher','渔夫小屋','12 木材','紧邻水域建造，2 个岗位；每有效水域格每季 1 粮、每批 1 蛋白/人，同一水域格先下单优先（含施工工地）、不重复计数，不需要鹿群或耕地']);
 p2.pages.productionTypes.push('fisher');
-p2.pages.productionDesc.fisher='每批按未占用有效水域 0.86~2.5 蛋白/人（半径 4.5 格；已计入先下单渔夫小屋（含施工工地）的水域格不重复计数）；2 个岗位；工具只缩短工时（正常幸福时满工具6秒、零工具约9.23秒），不改变单批产量';
+p2.pages.productionDesc.fisher='每有效水域格每季1粮、每批1蛋白/人（半径 4.5 格；已计入先下单渔夫小屋（含施工工地）的水域格不重复计数）；2 个岗位；工具只缩短工时（正常幸福时满工具6秒、零工具约' + toolBareDuration(6) + '秒），不改变单批产量';
 p2.pages.overviewLines.push(()=>{
   const done=buildings.filter(b=>b.type==='fisher'&&b.progress>=1);
   const cells=done.reduce((n,b)=>n+fisheryStats(b).waterCells,0);
-  return `渔夫小屋 · 已完工 ${done.length} 座 · 有效水域 ${cells} 格 · 蛋白 ${(resources.foodTypes?.protein??0).toFixed(1)}`;
+  return `渔夫小屋 · 已完工 ${done.length} 座 · 有效水域 ${cells} 格 · 本季剩余 ${done.reduce((n,b)=>n+fisheryStats(b).seasonRemaining,0)} · 蛋白 ${(resources.foodTypes?.protein??0).toFixed(1)}`;
 });
 p2.addBuildButton('fisher','🎣 渔夫小屋 · 12木');

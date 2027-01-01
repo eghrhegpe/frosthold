@@ -66,7 +66,7 @@ p2.jobs.tailor={
 p2.addBuildButton('tailor','🧥 裁缝铺 · 25木');
 p2.pages.newBuild.push(['tailor','裁缝铺','25 木材','基础 6 秒消耗 2 皮革缝制 1 成衣；工具只缩短缝制工时，成衣覆盖率降低冬季柴耗（原型数值未标定）']);
 p2.pages.productionTypes.push('tailor');
-p2.pages.productionDesc.tailor='基础 6 秒消耗 2 皮革缝制 1 成衣并运回堆场；工具只缩短工时（满工具6秒、零工具约9.23秒），每批计 1 点工具磨损；成衣不参与食物消耗，覆盖率满后柴耗减免封顶';
+p2.pages.productionDesc.tailor='基础 6 秒消耗 2 皮革缝制 1 成衣并运回堆场；工具只缩短工时（满工具6秒、零工具约' + toolBareDuration(6) + '秒），每批计 1 点工具磨损；成衣不参与食物消耗，覆盖率满后柴耗减免封顶';
 
 // 衣物覆盖率行（默认 0 件 / 0%）
 p2.pages.overviewLines.push(()=>{

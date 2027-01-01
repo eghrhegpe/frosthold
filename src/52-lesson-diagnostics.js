@@ -52,7 +52,7 @@ function lessonVerdict(s){
  if(s.lastDry>0&&s.grain>=24)return '第五年断过粮，年末仍有原粮库存。原粮可直接食用，先查搬运为何没把口粮送进堆场或粮仓，再考虑扩田。';
  if(s.lastDry>0)return '最后一年粮食断供。检查农田、采集/狩猎和林地是否被砍光，再考虑扩张。';
  if(s.minPop<14)return '第五年人口曾低于 14 人。先补齐住房、口粮、健康与工具。';
- if(s.grain>=s.pop*6&&s.food<s.pop*1.62)return '原粮很多，即食口粮却撑不满一个秋天。原粮可直接食用，先查搬运是否及时，以及有多少原粮/面粉占在加工链上。';
+ if(s.grain>=s.pop*6&&s.food<s.pop*FARM_SEASON_SECONDS*GRAIN_PROCESS.rationRateOther)return '原粮很多，即食口粮却撑不满一个秋天。原粮可直接食用，先查搬运是否及时，以及有多少原粮/面粉占在加工链上。';
  if(s.pop<20)return '聚落立足了。继续改善住房、健康与食物供给，观察能否自然增长到 20 人。';
  return '聚落稳稳立足，而且自然增长到了 20 人以上。继续经营，看看能否撑过更多冬天。';
 }
@@ -72,23 +72,24 @@ function lessonFlow(){
 function lessonAcreage(pop=villagers.length){
  const plots=buildings.filter(b=>b.type==='plot'&&b.active!==false);
  const ready=plots.filter(b=>b.progress>=1).length;
- const need=pop*90*(3*.018+.035);
+ const need=pop*GRAIN_PROCESS.annualFoodPerPop;
  const minimum=Math.ceil(need/cropDefinitions.barley.yield);
  return {ready,queued:plots.length-ready,need,minimum,harvest:ready*cropDefinitions.barley.yield,short:Math.max(0,minimum-plots.length)};
 }
 // Walk across seasons. Stop at the earlier of the requested date and stockout.
 function foodHorizon(seconds=Infinity,food=resources.food,pop=villagers.length){
- let left=90-seasonTime,season=seasonIndex,elapsed=0,cost=0;
+ let left=Math.max(0,FARM_SEASON_SECONDS-seasonTime),season=seasonIndex,elapsed=0,cost=0;
  if(!pop)return {seconds,cost};
  while(elapsed<seconds-1e-8){
-  const rate=pop*(season===3?.035:.018);
+  const rate=pop*(season===3?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther);
   const span=Math.min(seconds-elapsed,left);
   if(food-cost<=span*rate+1e-8)return {seconds:elapsed+Math.max(0,food-cost)/rate,cost:food};
   elapsed+=span;cost+=span*rate;
-  season=(season+1)%4;left=90;
+  season=(season+1)%4;left=FARM_SEASON_SECONDS;
  }
  return {seconds:elapsed,cost};
 }
+function foodCoverageText(h=foodHorizon(),pop=villagers.length){return !pop?'无人消耗':h.seconds<FARM_SEASON_SECONDS?'不足 1 季':(h.seconds/FARM_SEASON_SECONDS).toFixed(1)+' 季';}
 function lessonCropEta(){
  let eta=Infinity,ripe=0,growing=0,late=0;
  for(const b of buildings)if(isField(b))for(const c of b.sown||[]){
@@ -109,7 +110,7 @@ function lessonCropEta(){
 }
 function lessonSettlement(n=0){
  const delay=60-seasonTime;
- return {delay,expense:0,min:Math.max(12,villagers.length*90*.018),gap:Math.max(0,villagers.length*90*.018-resources.food)};
+ return {delay,expense:0,min:Math.max(12,villagers.length*FARM_SEASON_SECONDS*GRAIN_PROCESS.rationRateOther),gap:Math.max(0,villagers.length*FARM_SEASON_SECONDS*GRAIN_PROCESS.rationRateOther-resources.food)};
 }
 function tutorialMillStalled(){
  return activeBakeryExists()&&millableGrain()>=2&&flourCommitted()<flourBufferTarget()&&

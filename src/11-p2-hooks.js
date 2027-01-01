@@ -19,7 +19,7 @@
 // p2.afterCycle(v,b,wear,action)   完成动作后的副作用，带明确动作身份。2.1 覆盖为工具损耗。
 //      内置 4 种只在实际产出时调用；p2.jobs 注册的工种在 work 返回 true 时由共享层调用。
 // p2.workInterval(v)   个人基础工作秒数（默认 6，幸福/宿舍修正）：各工种在 toolSpeedWorkInterval
-//      或显式基础周期上除以工具执行倍率 η；零工具 η=0.65 仍可正常完成周期。
+//      或显式基础周期上除以工具执行倍率 η；零工具 η=0.6 仍可正常完成周期。
 // p2.wellbeingStep(dt) 每 tick 的世界推进钩子，默认空函数：50 在耗粮、耗柴之后调用。2.3 用它让 health/happiness 向目标漂移。
 // p2.isJobType(type)   true = 内置 4 种生产建筑之一，或已注册在 p2.jobs 里的工种。
 //

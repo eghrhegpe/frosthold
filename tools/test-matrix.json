@@ -154,6 +154,10 @@
         ],
         [
           "node",
+          "tests/verify_fisher.mjs"
+        ],
+        [
+          "node",
           "tests/forage-existence.mjs"
         ],
         [
@@ -1789,7 +1793,7 @@
       "reason": "forest food site and shared quota diagnostics"
     },
     {
-      "match": "^tests/forest-food-capacity\\.mjs$",
+      "match": "^tests/(forest-food-capacity|verify_fisher)\\.mjs$",
       "groups": [
         "economy-quick"
       ],

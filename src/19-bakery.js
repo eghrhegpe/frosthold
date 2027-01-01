@@ -77,7 +77,7 @@ p2.jobs.bakery={
 p2.addBuildButton('bakery','🍞 面包房 · 30木12石');
 p2.pages.newBuild.push(['bakery','面包房','30 木材 + 12 石料','消耗面粉与木柴烘焙面包；原粮+面包达到即食谷物目标后自动停产']);
 p2.pages.productionTypes.push('bakery');
-p2.pages.productionDesc.bakery='基础 6 秒消耗 2 面粉 + 1 木柴烘焙 3 面包并运回堆场；工具只缩短工时（满工具6秒、零工具约9.23秒），每批计 1 点磨损；原粮+面包达到即食谷物目标后自动停产';
+p2.pages.productionDesc.bakery='基础 6 秒消耗 2 面粉 + 1 木柴烘焙 3 面包并运回堆场；工具只缩短工时（满工具6秒、零工具约' + toolBareDuration(6) + '秒），每批计 1 点磨损；原粮+面包达到即食谷物目标后自动停产';
 p2.pages.overviewLines.push(()=>{
   const ready=readyGrainFood();
   const grain=Math.max(0,Number(resources.foodTypes?.grain)||0);

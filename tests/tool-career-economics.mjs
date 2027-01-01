@@ -25,13 +25,13 @@ const replacementPerWear=chainLaborFull/netWearBudget;
 const bootstrapToolLabor=chainLaborFull/eta0;
 console.log('TOOL-CAREER-MODEL',JSON.stringify({base,eta0,wearLimit,chainWear:+chainWear.toFixed(4),netWearBudget:+netWearBudget.toFixed(4),chainLaborFull:+chainLaborFull.toFixed(3),replacementPerWear:+replacementPerWear.toFixed(4),bootstrapToolLabor:+bootstrapToolLabor.toFixed(3),waterCycle,handCycle}));
 
-const grain=sim.cropDefinitions.barley?.yield??6;
+const grain=BALANCE.farm.barley;assert.equal(sim.cropDefinitions.barley.yield,grain);
 const rows=[
  {id:'gather',kind:'采集',base,wear:1,batch:`${BALANCE.recipes.gather.outputs.food} 食物`,recipe:BALANCE.recipes.gather},
  {id:'mine',kind:'采矿',base,wear:1,batch:`${BALANCE.recipes.mine.outputs.ore} 矿石`,recipe:BALANCE.recipes.mine},
  {id:'woodcutter',kind:'劈柴',base,wear:1,batch:`${woodcut.inputs.wood}木→${woodcut.outputs.firewood}柴`,recipe:woodcut},
  {id:'lumber',kind:'采伐',base,wear:1,batch:`${woodPerCut}木（另补种6秒不计工具）`,recipe:BALANCE.recipes.lumber},
- {id:'field',kind:'农田畦季',base:base*2,wear:1,batch:`${grain} 原粮（播种+收割）`,recipe:null},
+ {id:'field',kind:'农田畦季',base:BALANCE.farm.base*2,wear:1,batch:`${grain} 原粮（播种+收割）`,recipe:null},
  {id:'hunter',kind:'狩猎',base,wear:1,batch:`${BALANCE.recipes.hunter.outputs.food}肉+${BALANCE.recipes.hunter.outputs.leather}皮`,recipe:BALANCE.recipes.hunter},
  {id:'mill',kind:'水磨',base:waterCycle,wear:1,batch:`6原粮→6面粉`,recipe:BALANCE.recipes.mill},
  {id:'hall',kind:'手磨',base:handCycle,wear:1,batch:`2原粮→2面粉`,recipe:BALANCE.recipes.hall},
@@ -74,7 +74,7 @@ check('E2 every non-service production/processing job has positive full-tool net
  for(const r of evaluated)assert.ok(r.net>0,`${r.id} net ${r.net}`);
  assert.ok(stoneNet>0);
 });
-check('E3 zero-tool is never deadlocked: finite duration base/0.65 and break-even coverage below 100%',()=>{
+check('E3 zero-tool is never deadlocked: finite duration base/0.6 and break-even coverage below 100%',()=>{
  for(const r of evaluated){assert.ok(Number.isFinite(r.zero)&&r.zero>r.full);assert.ok(r.coverage>0&&r.coverage<1,`${r.id} coverage ${r.coverage}`);}
  assert.ok(stoneCoverage>0&&stoneCoverage<1);
 });
@@ -94,7 +94,7 @@ check('E5 coverage break-even orders slower explicit cycles ahead of faster 6s a
  const mill=evaluated.find(r=>r.id==='mill'),gather=evaluated.find(r=>r.id==='gather'),hall=evaluated.find(r=>r.id==='hall');
  assert.ok(mill.coverage>gather.coverage&&gather.coverage>hall.coverage,JSON.stringify({mill:mill.coverage,gather:gather.coverage,hall:hall.coverage}));
  const field=evaluated.find(r=>r.id==='field');
- assert.ok(Math.abs(field.coverage-hall.coverage)<1e-9);
+ assert.ok(field.coverage<hall.coverage);
 });
 check('E6 ordinary construction exclusion is deliberate: one discrete wear point would over-reward a long continuous site',()=>{
  assert.ok(buildBase>28&&buildBase<29);

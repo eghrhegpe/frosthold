@@ -90,7 +90,7 @@ function gameApiSiteCount(type,base){
  return gameApiSiteScan(type,base).count;
 }
 function gameApiAnnualFoodDemand(pop=villagers.length){
- return Math.max(0,pop)*FARM_SEASON_SECONDS*(3*GRAIN_PROCESS.rationRateOther+GRAIN_PROCESS.rationRateWinter);
+ return Math.max(0,pop)*GRAIN_PROCESS.annualFoodPerPop;
 }
 function gameApiProductionWindow(){
  if(!ledger.length)return null;

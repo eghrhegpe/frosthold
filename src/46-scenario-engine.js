@@ -65,7 +65,7 @@ function admissionPlan(request=0){
  if(!p2.wellbeing.allowsGrowth()){count=0;reason='健康低于 50'}
  // 不预支未收获的作物或磨坊里的原粮：口粮余量先过一秋现金校验，再按粮食到账时间表核对预测期内最低库存。
  while(count>0){
-  const after=resources.food-count*10,keep=Math.max(12,(pop+count)*90*.018);
+  const after=resources.food-count*10,keep=Math.max(12,(pop+count)*FARM_SEASON_SECONDS*GRAIN_PROCESS.rationRateOther);
   if(after<keep-1e-7){count--;reason='安家后须留下至少 12 粮并够吃一秋';continue}
   if(pop+count>0){
    const out=foodOutlook(after,pop+count);

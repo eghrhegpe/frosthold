@@ -15,9 +15,9 @@ const GRAIN_PROCESS={
  flourBuffer:12,        // 面粉加工目标缓冲（库存+地面/在途+磨坊机内在途，可调平衡参数）
  reserveFloor:12,       // 原粮安全储备下限（份）
  reserveSeasons:0.5,    // 原粮安全储备至少覆盖半年的口粮需求（2×季长）
- annualFoodPerPop:8.01, // 每名居民全年口粮需求（R10 候选估算）
- rationRateOther:0.018, // 非冬每人每秒口粮消耗（与 50-world-step 共用）
- rationRateWinter:0.035,// 冬季每人每秒口粮消耗（与 50-world-step 共用）
+ get annualFoodPerPop(){return FARM_SEASON_SECONDS*(3*this.rationRateOther+this.rationRateWinter)}, // 由实际日耗派生
+ rationRateOther:1.6/FARM_SEASON_SECONDS, // 非冬每人每秒口粮消耗（与 50-world-step 共用）
+ rationRateWinter:3.2/FARM_SEASON_SECONDS,// 冬季每人每秒口粮消耗（与 50-world-step 共用）
  recheckSeconds:5       // 手磨派工目标的滞回重算间隔（秒）
 };
 // 原粮安全储备：水磨/手磨只在即食口粮高于该线时才能把多余原粮磨成面粉，

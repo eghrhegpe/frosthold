@@ -77,7 +77,7 @@ check('MS5 stop target, pause and invalid ore source cannot create ore or wear',
 check('MS6 exact GameSnapshot mid-cycle restore keeps completed work and outcome',()=>{
  const f=fixture(0);for(let i=0;i<60;i++)f.step();
  const saved=f.snapshot.capture();const held=f.v.wait/f.v.workCycleBasis;
- assert.ok(near(held,3*.65/6));const n=cycle(f),future=f.snapshot.capture();
+ assert.ok(near(held,3*TOOL_RULE.noToolMult/6));const n=cycle(f),future=f.snapshot.capture();
  assert.ok(f.snapshot.restore(saved).ok);assert.ok(f.snapshot.compare(saved,f.snapshot.capture()).equal);
  assert.equal(cycle(f),n);const cmp=f.snapshot.compare(future,f.snapshot.capture());assert.ok(cmp.equal,JSON.stringify(cmp.differences));
 });

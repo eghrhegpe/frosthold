@@ -14,10 +14,11 @@ const deepFreeze = value => {
 
 export const BALANCE = deepFreeze({
   workInterval: 6,
+  farm: { base:12, barley:8, beans:8 },
   toolWearLimit: 40,
   toolCapFloor: 30,
-  gatherYield: 3,
-  forage: { perTreeSeasonYield: .75, perCellSeasonYield: 2 },
+  gatherYield: 1,
+  forage: { perTreeSeasonYield: .5, perCellSeasonYield: 1 },
   storage: { depot: 270, granary: 120, barn: 30 },
   beds: {
     hall: 5,
@@ -26,7 +27,8 @@ export const BALANCE = deepFreeze({
     dorm: 4,
   },
   recipes: {
-    gather: { outputs: { food: 3 } },
+    gather: { outputs: { food: 1 } },
+    fisher: { outputs: { food: 1 } },
     mine: { outputs: { ore: 1 } },
     woodcutter: { inputs: { wood: 2 }, outputs: { firewood: 4 } },
     blacksmith: { inputs: { ore: 2, wood: 1 }, outputs: { tools: 1 } },
@@ -55,8 +57,8 @@ export const BALANCE = deepFreeze({
 // Mechanism constants are intentionally separate from balance values: changing these
 // changes a rule, not a tuning number.
 export const TOOL_RULE = deepFreeze({
-  noToolMult: 0.65,
-  fullSpan: 0.35,
+  noToolMult: 0.6,
+  fullSpan: 0.4,
   serviceTypes: ['school', 'market', 'tradingPost'],
 });
 

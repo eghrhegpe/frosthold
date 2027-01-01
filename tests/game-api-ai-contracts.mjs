@@ -281,7 +281,7 @@ test('AC9 natural growth projection agrees with real tick and preserves independ
     const after=snapshot.capture(),delta=after.state.population-before.state.population;
     assert.equal(delta,expectedPop,name+' population');assert.ok(Math.abs(after.state.popTimer-expectedTimer)<1e-8,name+' popTimer '+after.state.popTimer);
     const foodSpent=before.state.resources.food-after.state.resources.food;
-    assert.ok(Math.abs(foodSpent-(before.state.population*.05*.018+delta*10))<1e-7,name+' exact food ledger '+foodSpent);
+    assert.ok(Math.abs(foodSpent-(before.state.population*.05*(1.6/90)+delta*10))<1e-7,name+' exact food ledger '+foodSpent);
     if(delta){assert.ok(Math.abs(after.runtime.villagers.at(-1).readyAt-(after.state.gameTime+30))<1e-7,'newcomer gets existing settlement delay');}
     const normalized=JSON.parse(JSON.stringify(after));delete normalized.state.world.id;
     console.log('GROWTH RECEIPT '+JSON.stringify({name,pop:[before.state.population,after.state.population],foodSpent,timer:[timer,after.state.popTimer],block:o.population.growthBlock,digest:createHash('sha256').update(JSON.stringify(normalized)).digest('hex')}));

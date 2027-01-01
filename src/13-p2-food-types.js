@@ -248,4 +248,4 @@ p2.pages.overviewLines[p2.pages.overviewLines.length-1].overviewRow='food-types'
 const _gatherRow=p2.pages.newBuild.find(r=>r[0]==='gather');
 if(_gatherRow)_gatherRow[3]='需靠近森林，不受季节影响地生产食物（春/夏/冬产蔬菜，秋季产水果）';
 p2.pages.productionDesc.farm='春播秋收，原粮收割后可直接食用或送入水磨/手磨磨成面粉';
-p2.pages.productionDesc.gather='每批基础采集 3 食物，受共享林食季额度限制；工具仅缩短工时（满6秒、徒手约9.23秒；正常幸福），运回堆场（春/夏/冬为蔬菜，秋季为水果）';
+p2.pages.productionDesc.gather='每批最多采集 1 食物（不足一批取真实尾额），受共享林食季额度限制；工具仅缩短工时（满6秒、徒手约' + toolBareDuration(6) + '秒；正常幸福），运回堆场（春/夏/冬为蔬菜，秋季为水果）';

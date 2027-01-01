@@ -7,16 +7,11 @@
 // 本文件在「食物构成」行之后追加一条纯派生诊断行（p2.pages.overviewLines），
 // 不新增 .statCard、不改 goalState 芯片/卡点、不写 eventLog、不新增 resources 字段。
 //
-// 常量与 50-world-step.js 第 27 行的日常消耗保持镜像（季节长度 90s 见 50-world-step.js 第 14 行）：
-//   每秒人均消耗：冬季 0.035，其余季节 0.018；新居民 +10（50 第 39 行）、狼袭 -12（50 第 42 行）
-//   属于偶发支出，不计入「仅日常消耗」的可撑时间，避免把一次事件误算进稳态速率。
-const FOOD_DIAG_RATE_SUMMER=0.018;
-const FOOD_DIAG_RATE_WINTER=0.035;
-const FOOD_DIAG_SEASON_SECONDS=90;
+// 库存-only 日常消耗跨季积分与实际 GRAIN_PROCESS 同源；不计狼袭等偶发支出。
 // 与 70-pages.js 低粮提示条、17-causal-ledger.js P2_LEDGER_LOW_FOOD、50 增长门槛一致（20）。
 const FOOD_DIAG_LOW_FOOD=20;
 // 每品类的来源提示（用于「最缺品类」建议）。产量口径见 13/14/16/49：
-//   grain：农田收割得原粮（16 cropDefinitions.barley.goods='rawGrain', yield=6），可直接食用；也可经水磨/议事厅磨成面粉，再由面包房烘焙成面包；
+//   grain：农田收割得原粮（16 cropDefinitions.barley.goods='rawGrain', yield=8），可直接食用；也可经水磨/议事厅磨成面粉，再由面包房烘焙成面包；
 //   vegetable：采集小屋春/夏/冬（13 kindFor）；fruit：采集小屋秋季；protein：狩猎小屋（14）。
 const FOOD_DIAG_SOURCE_HINT={
   grain:'原粮靠农田收割，可直接食用；也可磨面粉做面包',
@@ -49,11 +44,11 @@ function foodDiagCoverage(){
 
 // 纯派生诊断对象。所有字段都来自当前世界状态，不缓存、不写存档。
 function foodChainDiagnostic(){
-  const pop=Math.max(1,villagers.length);
+  const pop=villagers.length;
   const winter=seasonIndex===3;
-  const rate=pop*(winter?FOOD_DIAG_RATE_WINTER:FOOD_DIAG_RATE_SUMMER);
+  const rate=pop*(winter?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther);
   const food=Math.max(0,Number(resources.food)||0);
-  const seconds=rate>1e-9?food/rate:Infinity;
+  const seconds=foodHorizon(Infinity,food,pop).seconds;
   const coverage=foodDiagCoverage();
 
   // 平滑后的营养满足率（健康卡同款 EMA 口径）。targets() 内部会做一次幂等初始化，
@@ -105,13 +100,13 @@ function foodChainDiagnostic(){
   }catch(e){/* 诊断永不阻断渲染 */}
 
   return {
-    pop,winter,rate,food,seconds,seasons:seconds/FOOD_DIAG_SEASON_SECONDS,
+    pop,winter,rate,food,seconds,seasons:seconds/FARM_SEASON_SECONDS,
     coverage,nutritionPct,
     weakestKey,weakestValue,missingKinds,
     grain,bread,flour,lowFinished,flourBacklog,
     groundRawAmount,groundRawLots,rawInTransit,
     millTotal,millProcessing,millWaitingGrain,millWaitingWorker,millBlocked,
-    starving:food<=1e-9
+    starving:pop>0&&food<=1e-9
   };
 }
 
@@ -123,12 +118,12 @@ function foodChainDiagnosticLine(){
   const d=foodChainDiagnostic();
   const covText=`谷 ${foodDiagPct(d.coverage.grain)} / 蔬 ${foodDiagPct(d.coverage.vegetable)} / 蛋 ${foodDiagPct(d.coverage.protein)} / 果 ${foodDiagPct(d.coverage.fruit)}`;
   let head;
-  if(d.starving){
+  if(d.pop===0){head='口粮诊断 · 当前无人，无日常口粮消耗';}else if(d.starving){
     head='口粮诊断 · 已断粮：日常消耗无法满足，健康将持续下降（原粮可直接食用；面粉需经面包房烘焙才能入口）';
   }else{
     const secs=Math.round(d.seconds);
-    const seasons=d.seasons.toFixed(1);
-    head=`口粮诊断 · 按${d.winter?'冬季':'当前季节'}日常消耗 ${d.rate.toFixed(3)}/秒，现存即食口粮 ${d.food.toFixed(1)}（原粮 ${d.grain.toFixed(1)} + 面包 ${d.bread.toFixed(1)} 等）约撑 ${secs} 秒（${seasons} 季；不含新居民/狼袭等一次性支出）`;
+    const seasons=foodCoverageText({seconds:d.seconds},d.pop);
+    head=`口粮诊断 · 按当前与后续季节连续日常消耗（当前 ${d.rate.toFixed(3)}/秒），现存即食口粮 ${d.food.toFixed(1)}（原粮 ${d.grain.toFixed(1)} + 面包 ${d.bread.toFixed(1)} 等）约撑 ${secs} 秒（${seasons}；不含新居民/狼袭等一次性支出）`;
   }
 
   let weak;

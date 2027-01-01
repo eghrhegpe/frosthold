@@ -103,13 +103,26 @@ function assertLedger(api, sim, label) {
 }
 
 test('GA1 observe 返回经营三层信息：现状、产能窗口、未来风险', () => {
-  const { api, worldSeed } = bootGame(11);
+  const { api, sim, worldSeed } = bootGame(11);
   const o = api.observe();
   assert.equal(worldSeed, 11);
   assert.equal(o.resources.food, 86);
   assert.equal(o.population.count, 5);
   assert.equal(o.population.cap, 5);
-  assert.ok(o.needs.annualFoodDemand > 40 && o.needs.annualFoodDemand < 41);
+  assert.equal(o.needs.annualFoodDemand,40);
+  // Independent exact seasonal budget through native save + actual cross-season dt.
+  assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw);
+  raw.seasonIndex=2;raw.seasonTime=80;raw.gameTime=260;
+  raw.resources.food=16;raw.resources.foodTypes={grain:16,vegetable:0,protein:0,fruit:0,bread:0};
+  const late=bootGame(11,{nativeRaw:JSON.stringify(raw),tutorial:false});
+  assert.ok(Math.abs(late.api.observe().needs.foodCoverageSeconds-95)<1e-8);
+  raw.seasonTime=89.75;raw.gameTime=269.75;
+  const cross=bootGame(11,{nativeRaw:JSON.stringify(raw),tutorial:false});cross.sim.stepWorld(.5);
+  assert.equal(cross.sim.seasonIndex,3);assert.ok(Math.abs(cross.sim.seasonTime-.25)<1e-8);
+  assert.ok(Math.abs(cross.sim.resources.food-(16-1/15))<1e-8);
+  assert.ok(cross.sim.save());const reopened=bootGame(11,{nativeRaw:cross.sim.savedRaw,tutorial:false});
+  assert.ok(Math.abs(reopened.sim.resources.food-cross.sim.resources.food)<1e-8);
+
   assert.ok('safe' in o.needs.foodOutlook);
   assert.ok('coverage' in o.firewood);
   assert.ok('posts' in o.tools && 'mult' in o.tools);

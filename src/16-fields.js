@@ -50,9 +50,9 @@ function cropBatchIdsUnique(list){
 }
 const cropDefinitions={
  // 大麦：春播、入秋即成熟，收原粮；原粮可直接食用，也可经水磨/手磨磨成面粉供面包房烘焙。
- barley:{label:'大麦',goods:'rawGrain',yield:6,maturity:90,growth:[0,1,.40,0],stages:['空畦','已播种','青苗','抽穗','成熟']},
+ barley:{label:'大麦',goods:'rawGrain',yield:8,maturity:90,growth:[0,1,.40,0],stages:['空畦','已播种','青苗','抽穗','成熟']},
  // 豆类：同一套畦与农事执行器，但更快成熟（夏季）、直接产蔬菜口粮，不经磨坊。
- beans:{label:'豆类',goods:'food',foodKind:'vegetable',yield:5,maturity:72,growth:[0,1,.25,0],stages:['空畦','已播种','豆苗','开花','豆荚成熟'],colorByStage:[0,0xa67a47,0x8fbf57,0x6fa84a,0xa9c95a]}
+ beans:{label:'豆类',goods:'food',foodKind:'vegetable',yield:8,maturity:72,growth:[0,1,.25,0],stages:['空畦','已播种','豆苗','开花','豆荚成熟'],colorByStage:[0,0xa67a47,0x8fbf57,0x6fa84a,0xa9c95a]}
 };
 function cropDefinition(crop){
  // Crops saved before crop IDs were introduced are all barley.
@@ -155,14 +155,13 @@ function isField(b){return b?.type==='farm'||b?.type==='plot'}
 function fieldGroup(b){return b.region||[b]}
 function groupHead(b){return !b.region||b.region[0]===b}
 function groupWorkers(b){return b.region?b.region.flatMap(t=>t.workers):b.workers}
-// R10-B 动态田区用工：当前标准节拍是“满工具 6s/畦、无工具约 9.23s/畦”。
-// 这里的 6s 是 p2.workInterval() 在正常幸福、无宿舍修正时的基础周期；工具速度用
-// p2.tools.mult()（η=0.65 时 6/0.65≈9.23s）。旧候选曾是无工具 6s、满工具约 3.90s，
-// 本轮有意不回退；snapshot 时请同时记录 actionSec/baseSec 与 toolSpeed。
+// D 经济锚：普通满工具6秒；农田播/收各12秒，η=.6裸手各20秒。
+// 仍走 p2.workInterval 的个人/幸福修正，农田耗时在其基础上乘二。
+// 旧档保存的生产周期 basis 由现有 advanceProductionClock 按已完成比例复原。
 // 春窗等于季长；秋收窗由 cropDefinitions 的 maturity/growth 与季长推导，不再另写固定 45s。
 // travelFactor=.75 扣除搬运/走路。需求是软上限：min1、不超过畦数，
 // 全局岗位/可用工人仍由 49 的 roleCaps/jobLimit 与 claimFarmPost 约束。
-const FARM_ACTION_SEC=6;
+const FARM_ACTION_SEC=12;
 // 与 50-world-step.js advanceSeason() 的 90s 季长保持一致；若未来抽公共季节常量，
 // 应让 50 与这里共同引用，而不是继续复制。
 const FARM_SEASON_SECONDS=90;
@@ -212,7 +211,7 @@ function farmBaseWorkInterval(v){
  try{
   if(typeof p2!=='undefined'&&p2&&typeof p2.workInterval==='function'){
    const interval=Number(p2.workInterval(v));
-   if(Number.isFinite(interval)&&interval>0)return interval;
+   if(Number.isFinite(interval)&&interval>0)return interval*2;
   }
  }catch(e){}
  return FARM_ACTION_SEC;
@@ -274,7 +273,7 @@ function farmCalendarSummary(){
  return offset<=0?`入秋即成熟，整季约 ${window} 秒抢收`:`入秋约 ${offset} 秒成熟后约 ${window} 秒抢收`;
 }
 if(typeof buildingDefs!=='undefined'&&buildingDefs.plot){
- buildingDefs.plot.desc='四邻连片；春季整季播种、'+farmCalendarSummary()+'。用工按当季播种/抢收量动态估算，工具仅缩短播收工时，不改变基础单畦产量（大麦 6、豆类 5）。';
+ buildingDefs.plot.desc='四邻连片；春季整季播种、'+farmCalendarSummary()+'。用工按当季播种/抢收量动态估算，工具仅缩短播收工时，不改变基础单畦产量（大麦 '+cropDefinitions.barley.yield+'、豆类 '+cropDefinitions.beans.yield+'）；正常幸福时播/收各 '+FARM_ACTION_SEC+' 秒（满工具）、'+toolBareDuration(FARM_ACTION_SEC)+' 秒（徒手）。';
 }
 function farmWindowSec(phase,defs=null){
  const seasonLength=farmSeasonLength();

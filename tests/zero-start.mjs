@@ -6,7 +6,7 @@ const check=(label,fn)=>{fn();count++;console.log('PASS',label);};
 for(const seed of [719,11,37])check('fresh '+seed+' no stone/tool grants, initial food/wood/fuel unchanged',()=>{
  const {api,sim}=bootGame(seed),r=api.observe();assert.equal(r.time,0);
  assert.deepEqual([r.resources.stone,r.tools.stock,r.resources.ore,r.resources.wood,r.resources.food,r.resources.firewood],[0,0,0,28,86,12]);
- assert.deepEqual([sim.deliveries.stone,sim.deliveries.tools,sim.deliveries.ore,sim.resources.toolWear],[0,0,0,0]);assert.equal(r.tools.mult,.65);
+ assert.deepEqual([sim.deliveries.stone,sim.deliveries.tools,sim.deliveries.ore,sim.resources.toolWear],[0,0,0,0]);assert.equal(r.tools.mult,.6);
 });
 const fresh=bootGame(719);assert.ok(fresh.sim.save());const raw=JSON.parse(fresh.sim.savedRaw);
 function loadWith(patch){let d=JSON.parse(JSON.stringify(raw));patch(d.resources);return bootGame(719,{nativeRaw:JSON.stringify(d)});}
@@ -18,9 +18,9 @@ check('old explicit zero stays zero on load, save, and re-open',()=>{
 });
 check('missing, null, and invalid old inventory fields do not produce resources',()=>{
  for(const modify of [r=>{delete r.tools;delete r.stone;},r=>{r.tools=null;r.stone=null;},r=>{r.tools='bad';r.stone='bad';},r=>{r.tools=-3;r.stone=-2;}]){
-  const a=loadWith(modify);assert.deepEqual([a.sim.resources.stone,a.sim.resources.tools],[0,0]);assert.equal(a.api.observe().tools.mult,.65);
-  const before=JSON.stringify(a.api.observe().resources),[x,z,rot]=a.api.sites('house',1)[0];
-  const receipt=a.api.execute({type:'build',building:'stoneHouse',x,z,rot});assert.equal(receipt.ok,false);assert.equal(receipt.code,'shortage');assert.equal(JSON.stringify(a.api.observe().resources),before);
+  const a=loadWith(modify);assert.deepEqual([a.sim.resources.stone,a.sim.resources.tools],[0,0]);assert.equal(a.api.observe().tools.mult,.6);
+  const before=JSON.stringify(a.api.observe().resources),[x,z,rot]=a.api.sites('mine',1)[0];
+  const receipt=a.api.execute({type:'build',building:'mine',x,z,rot});assert.equal(receipt.ok,false);assert.equal(receipt.code,'shortage');assert.equal(JSON.stringify(a.api.observe().resources),before);
  }
 });
 check('historical mill refund once, not a new-world bonus',()=>{

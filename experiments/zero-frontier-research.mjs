@@ -98,6 +98,13 @@ function transformed(mode,layout='stock',foodAnchor='D'){
  assert.ok(mode==='camp-unified'||foodAnchor==='D','food-anchor only applies to the unified candidate');
  let s=original;
  const sub=(a,b)=>{s=patchOne(s,a,b)};
+ // Current formal D already owns the common food rules. Historical exact
+ // replay remains frozen to each receipt's source tree; never relabel a
+ // new-base H run as the original. Detect by exact, independently checked
+ // production anchors, not a permissive replace or a swallowed mismatch.
+ const formalD=s.includes('const P2_NO_TOOL_MULT=0.6;');
+ if(formalD)for(const anchor of ['const FARM_ACTION_SEC=12;','return interval*2;','buildingDefs.gather.recipe={outputs:{food:1}}','forage:{perTreeSeasonYield:.5,perCellSeasonYield:1}','rationRateOther:1.6/FARM_SEASON_SECONDS','rationRateWinter:3.2/FARM_SEASON_SECONDS','const FISHERY_BATCH_YIELD=1;','function fisheryDebit(b){',"barley:{label:'大麦',goods:'rawGrain',yield:8,maturity:90","beans:{label:'豆类',goods:'food',foodKind:'vegetable',yield:8,maturity:72"])assert.ok(s.includes(anchor),'incomplete formal D anchor: '+anchor);
+
  sub('food:86,flour:0,wood:28,woodReserve:0,stone:0,firewood:12','food:0,flour:0,wood:0,woodReserve:0,stone:0,firewood:0');
  sub('const FOOD_TYPES_INITIAL={grain:36,vegetable:30,protein:20,fruit:0,bread:0}','const FOOD_TYPES_INITIAL={grain:0,vegetable:0,protein:0,fruit:0,bread:0}');
  sub("seedBuild('hall',0,0);\nfor(let z=1;z<=3;z++)for(let x=-5;x<-2;x++)seedBuild('plot',x,z);\nrebuildPlots();\nseedBuild('lumber',8,-3);","if(!placeBuilding('hall',0,0,0,false,true))throw Error('zero-cost hall order rejected');\nrebuildPlots();");
@@ -140,7 +147,7 @@ function generateWorldTerrain(worldSeed,width,height){`);
  sub('lumberYield:5,scale:1.12','lumberYield:1,scale:1.12');
  sub("dropGoods(v,b,'wood',+(treeLumberYield(rec)*mult).toFixed(2))","dropGoods(v,b,'wood',1)");
  sub('buildingDefs.lumber.recipe={outputs:{wood:2}}','buildingDefs.lumber.recipe={outputs:{wood:1}}');
- sub('buildingDefs.gather.recipe={outputs:{food:3}}','buildingDefs.gather.recipe={outputs:{food:1}}');
+ if(!formalD)sub('buildingDefs.gather.recipe={outputs:{food:3}}','buildingDefs.gather.recipe={outputs:{food:1}}');
  sub('buildingDefs.woodcutter.recipe={inputs:{wood:2},outputs:{firewood:4}}','buildingDefs.woodcutter.recipe={inputs:{wood:1},outputs:{firewood:8}}');
  sub("woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:toolSpeedWorkInterval}","woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:()=>toolSpeedInterval(12)}");
  // Update declared cache minimum as required by new wood recipe, not just work().
@@ -155,12 +162,19 @@ function generateWorldTerrain(worldSeed,width,height){`);
  // Starter buildings placed in the central clearing.`);
  if(mode.startsWith('camp')){
   sub("b.type==='plot' ? .3 : .035",mode==='camp-unified'?"(['plot','gather','fisher'].includes(b.type)) ? .3 : .035":"(b.type==='plot'||b.type==='gather') ? .3 : .035");
-  if(mode==='camp-fast')sub("gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval}","gather:{stockKey:'food',work:gatherWork,cycle:v=>toolSpeedInterval(p2.workInterval(v)*0.65)}");
+  if(mode==='camp-fast')sub("gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval}","gather:{stockKey:'food',work:gatherWork,cycle:v=>toolSpeedInterval(p2.workInterval(v)*"+(formalD?"0.6":"0.65")+")}");
  }
  // Quote and API return must agree with delivered prototype quantities.
  sub("stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock').length)","stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock').reduce((n,t)=>n+frontierRockAmount(t),0))");
  sub("count*SURFACE_STONE+' 石料 · 每格 '+stoneSeconds()+' 秒'","count+' 石料 · 每单位 '+toolSpeedWorkInterval(null)+' 秒'");
- if(mode==='camp-unified'){
+ if(mode==='camp-unified'&&formalD){
+  if(foodAnchor==='C'){
+   sub('rationRateOther:1.6/FARM_SEASON_SECONDS','rationRateOther:2/FARM_SEASON_SECONDS');
+   sub('rationRateWinter:3.2/FARM_SEASON_SECONDS','rationRateWinter:4/FARM_SEASON_SECONDS');
+   sub("barley:{label:'大麦',goods:'rawGrain',yield:8,maturity:90","barley:{label:'大麦',goods:'rawGrain',yield:10,maturity:90");
+  }
+  sub("buildingDefs.fisher={\n  label:'渔夫小屋',cost:{wood:12}","buildingDefs.fisher={\n  label:'渔夫小屋',cost:{wood:0}");
+ }else if(mode==='camp-unified'){
   // Isolated common food anchors. All historical H source transformations
   // stay byte-identical; only this candidate changes the economic design.
   sub('const P2_NO_TOOL_MULT=0.65;','const P2_NO_TOOL_MULT=0.6;');

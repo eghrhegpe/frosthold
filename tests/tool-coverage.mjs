@@ -2,7 +2,7 @@
 // actual short world steps for wear and snapshot boundaries. Not a growth study.
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
-import { BALANCE } from './balance-contracts.mjs';
+import { BALANCE, TOOL_RULE } from './balance-contracts.mjs';
 const LIMIT=BALANCE.toolWearLimit, W=LIMIT-1, ROCK_WEAR=20, R=W+ROCK_WEAR-LIMIT, BASE=BALANCE.workInterval;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8, `${a} != ${b}`);
 let count=0;
@@ -27,12 +27,12 @@ check('C1 four workers/four tools unaffected by 20 empty planned posts',()=>{
 check('C2 zero stock/zero nominal plan, first manual rock worker not free full speed',()=>{
  const {sim}=bootGame(37),t=sim.p2.tools;
  for(const b of sim.buildings)b.active=false;
- sim.resources.tools=0;assert.equal(t.posts(),0);assert.equal(t.actual(),0);near(t.mult(),.65);
+ sim.resources.tools=0;assert.equal(t.posts(),0);assert.equal(t.actual(),0);near(t.mult(),TOOL_RULE.noToolMult);
  const rock=sim.grid.find(x=>x.type==='rock'&&!x.build&&!x.road);
  const q=sim.clearingQuote([rock],'quarry');assert.equal(q.jobs.size,1);
  const job=[...q.jobs.values()][0];sim.queueClearJob(job);
  const v=sim.villagers[0];v.job=job;v.state='toRock';v.readyAt=0;job.worker=v;
- assert.equal(t.posts(),0);assert.equal(t.actual(),1);near(t.coverage(),0);near(t.mult(),.65);
+ assert.equal(t.posts(),0);assert.equal(t.actual(),1);near(t.coverage(),0);near(t.mult(),TOOL_RULE.noToolMult);
  sim.resources.tools=1;near(t.coverage(),1);
  v.state='workingRock';assert.equal(t.actual(),1);
  v.job.trees=[0];assert.equal(t.actual(),0);
@@ -56,15 +56,15 @@ check('C4 actual wear completion uses frozen coverage until next world boundary'
  cut.progress=1;cut.materialsDelivered=cut.materialsRequired;cut.stage='complete';cut.inputs.wood=6;cut.stopAt=100;resources.firewood=0;
  const a=sim.villagers[0];assign(a,cut);a.wait=BASE-.001;a.workCycleBasis=BASE;
  const b=sim.villagers[1],field=sim.buildings.find(b=>b.type==='plot');assign(b,field);
- b.wait=0;b.workCycleBasis=BASE/.825;
+ b.wait=0;b.workCycleBasis=BASE/(TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*.5);
  resources.tools=1;resources.toolWear=W;
- assert.equal(t.actual(),2);near(t.coverage(),.5);near(t.mult(),.825);
+ assert.equal(t.actual(),2);near(t.coverage(),.5);near(t.mult(),.8);
  const events=[],orig=p2.afterCycle;
  p2.afterCycle=function(v,job,wear){const before=[resources.tools,t.coverage(),t.actual()];const r=orig.apply(this,arguments);events.push({type:job?.type,before,after:[resources.tools,t.coverage(),t.actual()]});return r;};
  sim.stepWorld(.05);p2.afterCycle=orig;
  const event=events.find(e=>e.type==='woodcutter');assert.ok(event,JSON.stringify(events));
  assert.deepEqual(event.before,[1,.5,2]);assert.deepEqual(event.after,[0,.5,2]);
- assert.equal(resources.tools,0);near(t.coverage(),0);near(t.mult(),.65);
+ assert.equal(resources.tools,0);near(t.coverage(),0);near(t.mult(),TOOL_RULE.noToolMult);
  sim.stepWorld(.05);near(t.coverage(),0);
 });
 check('C5 bounded real step and read-only observe/restore without farm recursion',()=>{
@@ -121,7 +121,7 @@ check('C7 actual API / overview separate plan shortage from execution shortage',
  assert.ok(line().includes('计划岗位')&&line().includes('执行覆盖 100%'));
  assert.ok(snapshot.compare(before,snapshot.capture()).equal,JSON.stringify(snapshot.compare(before,snapshot.capture()).differences));
  assign(sim.villagers[1],fields[1]);
- const low=api.observe().tools;assert.equal(low.actualUsers,2);assert.equal(low.actualCoverage,.5);assert.equal(low.actualMult,.825);
+ const low=api.observe().tools;assert.equal(low.actualUsers,2);assert.equal(low.actualCoverage,.5);assert.equal(low.actualMult,.8);
  assert.ok(api.explain().issues.some(i=>i.code==='tool_execution_shortage'));assert.ok(line().includes('执行覆盖 50%'));
  for(const v of sim.villagers)idle(v);for(const b of sim.buildings)b.active=false;sim.resources.tools=0;
  const none=api.observe().tools;assert.equal(none.actualUsers,0);assert.equal(none.actualCoverage,0);assert.equal(none.coverage,1);

@@ -34,7 +34,7 @@ function baseFixture(tools=0){
  }
  const target=add('gather');
  const v=sim.villagers[0],w=sim.villagers[1];
- target.active=true;target.workers=[w];
+ target.active=true;target.staffLimit=1;target.workers=[w];
  Object.assign(w,{job:target,state:'working',wait:-1000});
  const step=()=>{sim.stepVillagers(dt);sim.setTimeForWorkTest(sim.gameTime+dt)};
  return {sim,api,snapshot,add,target,v,w,step};
@@ -168,7 +168,7 @@ check('TC5 education/market non-tool factors stay fixed-batch on migrated jobs',
  f.sim.resources.peopleExperiment=true;for(const q of f.sim.villagers)q.age=3600;f.v.educated=true;
  const n=runOneCycle(f),lot=f.lot();
  assert.equal(n,ticks(6/TOOL_RULE.noToolMult),'tool speed still divides time at zero coverage');
- assert.equal(lot.amount,3,'2.5 food × 1.2 education, not × 0.65 tool');
+ assert.equal(lot.amount,3,'2.5 food × 1.2 education, not × 0.6 tool');
  assert.equal(lot.leather,1.2);
  assert.equal(f.sim.resources.toolWear,0);
 });
