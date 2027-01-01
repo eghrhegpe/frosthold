@@ -103,7 +103,7 @@ function buildSeqHudHtml(adv,warns=null){
  const warnHtml=(warns??buildSeqWarn()).map(w=>`<div class="taskHudWarn" data-build-warn="1">⚠ ${w.text}</div>`).join('');
  return `<div class="taskHudCard">`+
   `<div class="taskHudHead"><b data-build-guide="1">💡 发展建议</b></div>`+
-  `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${row[2]}`:''}`:'建筑目录全部开放，按当前需要自由选择'}${shortage?`<br>${shortage}`:''}</span>`+
+  `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${buildCostText(adv.type)}`:''}`:'建筑目录全部开放，按当前需要自由选择'}${shortage?`<br>${shortage}`:''}</span>`+
   (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}"${shortage?' disabled':''}>建${buildingDefs[adv.type].label}</button>`:'')+
   `</div>${warnHtml}</div>`;
 }

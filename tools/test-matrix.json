@@ -26,6 +26,8 @@
         "experiments/industry-economics-model.mjs",
         "experiments/material-price-model.mjs",
         "experiments/material-entity-campaign.mjs",
+        "experiments/strict-frontier-first-winter.mjs",
+        "experiments/fixtures/industry-economics/strict-frontier-first-winter.json",
         "experiments/fixtures/industry-economics/material-entity-native-first-winter.json",
         "docs/material-unit-price-migration.md",
         "experiments/game-api.mjs",
@@ -1829,6 +1831,13 @@
       "reason": "specific evidence and bounded legal campaign; no automatic yearly rerun"
     },
     {
+      "match": "^experiments/(strict-frontier-first-winter\\.mjs|fixtures/industry-economics/strict-frontier-first-winter\\.json)$|^docs/strict-frontier-opening\\.md$",
+      "groups": [
+        "selector"
+      ],
+      "reason": "actual bounded frontier study and separately reported policy comparison"
+    },
+    {
       "match": "^tests/forage-existence\\.mjs$|^experiments/forage-existence-benchmark\\.mjs$",
       "groups": [
         "economy-quick"
@@ -2194,6 +2203,7 @@
     }
   ],
   "knownTopLevelSource": [
+    "src/00-frontier-layout.js",
     "src/00-scenario.js",
     "src/00-scene.js",
     "src/10-defs-buildings.js",

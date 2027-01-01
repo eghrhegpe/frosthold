@@ -106,6 +106,17 @@ function transformed(mode,layout='stock',foodAnchor='D'){
  const formalD=s.includes('const P2_NO_TOOL_MULT=0.6;');
  if(formalD)for(const anchor of ['const FARM_ACTION_SEC=12;','return interval*2;','buildingDefs.gather.recipe={outputs:{food:1}}','forage:{perTreeSeasonYield:.5,perCellSeasonYield:1}','rationRateOther:1.6/FARM_SEASON_SECONDS','rationRateWinter:3.2/FARM_SEASON_SECONDS','const FISHERY_BATCH_YIELD=1;','function fisheryDebit(b){',"barley:{label:'大麦',goods:'rawGrain',yield:8,maturity:90","beans:{label:'豆类',goods:'food',foodKind:'vegetable',yield:8,maturity:72"])assert.ok(s.includes(anchor),'incomplete formal D anchor: '+anchor);
 
+ // In a formal strict source, this remains an explicitly isolated historical
+ // replay variant. The native current-world opening has its own experiment.
+ if(s.includes('function strictFrontierEnabled()')){
+  sub('const FRONTIER_VERSION=WORLD_BOOT.frontierVersion;','const FRONTIER_VERSION=0;');
+  sub('food:strictFrontierEnabled()?0:86,flour:0,wood:strictFrontierEnabled()?0:entityMaterialsEnabled()?7:28,woodReserve:0,stone:0,firewood:strictFrontierEnabled()?0:12,...(strictFrontierEnabled()?{frontierCampUsed:false}:{})','food:86,flour:0,wood:entityMaterialsEnabled()?7:28,woodReserve:0,stone:0,firewood:12');
+  sub('const FOOD_TYPES_INITIAL=strictFrontierEnabled()?{grain:0,vegetable:0,protein:0,fruit:0,bread:0}:{grain:36,vegetable:30,protein:20,fruit:0,bread:0}','const FOOD_TYPES_INITIAL={grain:36,vegetable:30,protein:20,fruit:0,bread:0}');
+  sub("if(strictFrontierEnabled()){\n if(!placeBuilding('hall',0,0,0,true,true))throw new Error('议事厅蓝图无法建立');\n rebuildPlots();\n}else{\n seedBuild('hall',0,0);\n for(let z=1;z<=3;z++)for(let x=-5;x<-2;x++)seedBuild('plot',x,z);\n rebuildPlots();\n seedBuild('lumber',8,-3);\n}","seedBuild('hall',0,0);\nfor(let z=1;z<=3;z++)for(let x=-5;x<-2;x++)seedBuild('plot',x,z);\nrebuildPlots();\nseedBuild('lumber',8,-3);");
+  sub("if(materialVersion===2&&frontierVersion===1)prepareFrontierLayout(worldSeed,width,height,cells,trees,buckets);","");
+  sub("(b.type==='plot'||b.frontierCamp) ? .3 : .035","b.type==='plot' ? .3 : .035");
+  sub("if(b.type==='plot')rebuildPlots();if(b.type==='hall')reassignDisplacedHomes(villagers.filter(v=>!v.homeHouseKey));b.stage='complete';","if(b.type==='plot')rebuildPlots();b.stage='complete';");
+ }
  sub(formalMaterialEntities?'food:86,flour:0,wood:entityMaterialsEnabled()?7:28,woodReserve:0,stone:0,firewood:12':'food:86,flour:0,wood:28,woodReserve:0,stone:0,firewood:12','food:0,flour:0,wood:0,woodReserve:0,stone:0,firewood:0');
  sub('const FOOD_TYPES_INITIAL={grain:36,vegetable:30,protein:20,fruit:0,bread:0}','const FOOD_TYPES_INITIAL={grain:0,vegetable:0,protein:0,fruit:0,bread:0}');
  sub("seedBuild('hall',0,0);\nfor(let z=1;z<=3;z++)for(let x=-5;x<-2;x++)seedBuild('plot',x,z);\nrebuildPlots();\nseedBuild('lumber',8,-3);","if(!placeBuilding('hall',0,0,0,false,true))throw Error('zero-cost hall order rejected');\nrebuildPlots();");

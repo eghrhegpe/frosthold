@@ -10,6 +10,8 @@ import {observeUnifiedFoodJob,hSourceObserver} from './zero-frontier-accounting.
 import {snap} from './economy-accounting.mjs';
 const git=(...args)=>execFileSync('git',args,{cwd:new URL('../',import.meta.url),encoding:'utf8'}).trim();
 const hash=x=>createHash('sha256').update(x).digest('hex'),clone=x=>JSON.parse(JSON.stringify(x)),r=x=>Math.round(x*1e5)/1e5;
+const policy=process.env.FRONTIER_POLICY||"fuel-first";
+assert.ok(["lumber-first","fuel-first"].includes(policy));
 function trial(seed){
  const ledger=makeLaborLedger({recipeObserver:observeUnifiedFoodJob,sourceObserver:hSourceObserver});
  const h=bootGame(seed,{tutorial:false,ledger}),{sim,api}=h,initial=clone(api.observe()),plan=clone(sim.grid.frontierLayoutPlan);
@@ -47,7 +49,7 @@ function trial(seed){
  };
  assert.ok(order('gather'),'zero-material camp must have a real legal site');
  assert.equal(sim.resources.frontierCampUsed,true);assert.equal(by('gather')[0].frontierCamp,true);
- let firstFell=false;
+
  for(let step=0;sim.gameTime<360-1e-5;step++){
   if(step%4===0){
    const t=sim.gameTime,camp=by('gather')[0],fields=by('plot');
@@ -56,12 +58,12 @@ function trial(seed){
     const unfinished=sim.buildings.some(b=>b.progress<1&&b.type!=='hall');
     const sown=fields.filter(p=>p.sown?.some(Boolean)).length;
     const wantField=t<90&&(fields.length===0&&t<65||fields.length===1&&sown===1&&t<58);
-    const need=wantField?1:!by('lumber').length?4:!by('woodcutter').length?4:0;
+    const next=policy==='fuel-first'?(!by('woodcutter').length?'woodcutter':!by('lumber').length?'lumber':null):(!by('lumber').length?'lumber':!by('woodcutter').length?'woodcutter':null);
+    const need=wantField?1:next?4:0;
     if(!unfinished&&!sim.excavations.length&&need&&sim.p2.woodPolicy.available()+pending('wood')<need)fell();
     if(!unfinished&&sim.p2.woodPolicy.available()>=need){
      if(wantField)order('plot');
-     else if(!by('lumber').length)order('lumber');
-     else if(by('lumber').every(b=>b.progress>=1)&&!by('woodcutter').length)order('woodcutter');
+     else if(next)order(next);
     }
     // Only after real fuel delivery, spend surplus time on the next capital
     // stage. Never compete with the food rush or build on credit.
@@ -83,12 +85,17 @@ function trial(seed){
  const spentWood=-recipes.filter(e=>e.job==='woodcutter'||e.job==='blacksmith').reduce((n,e)=>n+(e.actual.wood||0),0)+sim.buildings.filter(b=>b.progress>=1).reduce((n,b)=>n+(b.materialsDelivered||0),0);
  const producedStone=source.reduce((n,e)=>n+(e.actual.stone||0),0),spentStone=actions.filter(a=>a.result.ok&&a.action.type==='build').reduce((n,a)=>n+(sim.buildingDefs[a.action.building].cost.stone||0),0);
  const materialBalance={wood:{produced:producedWood,spent:spentWood,physical:finish.wood,residual:r(producedWood-spentWood-finish.wood)},stone:{produced:producedStone,spent:spentStone,physical:finish.stone,residual:r(producedStone-spentStone-finish.stone)}};
- const shortages=periods.reduce((n,p)=>n+p.foodShortfallSeconds,0),early=first.food?Math.min(shortages,first.food.time):shortages;
+ const shortages=periods.reduce((n,p)=>n+p.foodShortfallSeconds,0);
+ const dailyShorts=report.events.filter(e=>e.type==='consume'&&e.reason==='daily'&&e.requested-e.actual>1e-8);
+ const firstDelivery=report.events.find(e=>e.type==='delivery'&&e.kind==='food'&&e.deliveryDelta?.food>0);
+ const firstObserved=firstDelivery?.t??first.food?.time??Infinity;
+ const early=r(dailyShorts.filter(e=>e.t<=firstObserved+1e-8).length*.05);
+ const later=r(Math.max(0,shortages-early));
  assert.ok(sim.save());const cold=bootGame(seed,{nativeRaw:sim.savedRaw,tutorial:false});assert.equal(cold.sim.frontierVersion,1);assert.equal(cold.sim.resources.frontierCampUsed,true);
  assert.equal(cold.sim.buildings.find(b=>b.type==='gather').frontierCamp,true);
  const coldBalance=snap(cold.sim);assert.deepEqual(coldBalance,finish);
- return {seed,plan,initial:{resources:initial.resources,foodTypes:clone(initial.needs?{grain:0,vegetable:0,protein:0,fruit:0,bread:0}:{}),treeCount:initialTreeCount,stoneCount:initialRockCount,population:5,hallProgress:0,roads:0,groundLots:0},first,actions,samples,periods,sow:sow.map(e=>({t:r(e.t),crop:e.crop,buildingId:e.buildingId})),harvest:harvest.map(e=>({t:r(e.t),amount:e.amount,crop:e.crop})),sourceSuccess:source.length,sourceMismatches:source.filter(e=>!e.matched).length,recipeFailures:periods.reduce((n,p)=>n+p.recipeFailures,0),materialBalance,foodShortfallSeconds:shortages,firstFoodShortfallApprox:early,laterFoodShortfallApprox:r(shortages-early),end:{time:r(sim.gameTime),population:sim.villagers.length,health:r(sim.resources.health),food:r(sim.resources.food),wood:sim.resources.wood,firewood:r(sim.resources.firewood),stone:sim.resources.stone,tools:sim.resources.tools,hallOccupants:by('hall')[0].occupants,buildings:sim.buildings.map(b=>({id:b.id,type:b.type,progress:r(b.progress),paidWood:b.materialsDelivered,camp:!!b.frontierCamp}))},deliveries:clone(sim.deliveries),nativeSaveSha256:hash(sim.savedRaw),coldBalanceEqual:true};
+ return {seed,policy,plan,initial:{resources:initial.resources,foodTypes:clone(initial.needs?{grain:0,vegetable:0,protein:0,fruit:0,bread:0}:{}),treeCount:initialTreeCount,stoneCount:initialRockCount,population:5,hallProgress:0,roads:0,groundLots:0},first,actions,samples,periods,sow:sow.map(e=>({t:r(e.t),crop:e.crop,buildingId:e.buildingId})),harvest:harvest.map(e=>({t:r(e.t),amount:e.amount,crop:e.crop})),sourceSuccess:source.length,sourceMismatches:source.filter(e=>!e.matched).length,recipeFailures:periods.reduce((n,p)=>n+p.recipeFailures,0),materialBalance,foodShortfallSeconds:shortages,firstFoodShortfallApprox:early,laterFoodShortfallApprox:later,end:{time:r(sim.gameTime),population:sim.villagers.length,health:r(sim.resources.health),food:r(sim.resources.food),wood:sim.resources.wood,firewood:r(sim.resources.firewood),stone:sim.resources.stone,tools:sim.resources.tools,hallOccupants:by('hall')[0].occupants,buildings:sim.buildings.map(b=>({id:b.id,type:b.type,progress:r(b.progress),paidWood:b.materialsDelivered,camp:!!b.frontierCamp}))},deliveries:clone(sim.deliveries),nativeSaveSha256:hash(sim.savedRaw),coldBalanceEqual:true};
 }
 const runs=[];
 for(const seed of process.argv.slice(2).map(Number).filter(Number.isInteger).length?process.argv.slice(2).map(Number):[11,37]){const result=trial(seed);runs.push(result);console.error(JSON.stringify({seed,first:result.first,end:result.end,shortage:result.foodShortfallSeconds,materialBalance:result.materialBalance,recipeFailures:result.recipeFailures}));}
-console.log(JSON.stringify({kind:'formal-strict-frontier-first-winter-not-golden',base:git('rev-parse','HEAD'),builtHtmlSha256:hash(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))),runs},null,2));
+console.log(JSON.stringify({kind:'formal-strict-frontier-first-winter-not-golden',policy,base:git('rev-parse','HEAD'),builtHtmlSha256:hash(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))),runs},null,2));

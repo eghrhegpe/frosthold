@@ -3,10 +3,18 @@ import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 let count=0;
 const check=(label,fn)=>{fn();count++;console.log('PASS',label);};
-for(const seed of [719,11,37])check('fresh '+seed+' no stone/tool grants, seven new-unit wood and original food/fuel',()=>{
- const {api,sim}=bootGame(seed),r=api.observe();assert.equal(r.time,0);
- assert.deepEqual([r.resources.stone,r.tools.stock,r.resources.ore,r.resources.wood,r.resources.food,r.resources.firewood],[0,0,0,7,86,12]);
+for(const seed of [719,11,37])check('fresh '+seed+' true zero stocks, five residents, hall blueprint, no infrastructure gift',()=>{
+ const {api,sim,snapshot}=bootGame(seed),r=api.observe();assert.equal(r.time,0);
+ assert.equal(sim.materialVersion,2);assert.equal(sim.frontierVersion,1);
+ assert.ok(Object.values(r.resources).every(n=>n===0));assert.ok(Object.values(sim.resources.foodTypes).every(n=>n===0));
+ assert.equal(sim.resources.frontierCampUsed,false);assert.equal(sim.villagers.length,5);
+ assert.equal(sim.buildings.length,1);assert.equal(sim.buildings[0].type,'hall');assert.equal(sim.buildings[0].progress,0);assert.equal(sim.buildings[0].occupants,0);
+ assert.equal(sim.groundLots.length,0);assert.equal(sim.grid.filter(t=>t.road||t.roadSite||t.bridge).length,0);
  assert.deepEqual([sim.deliveries.stone,sim.deliveries.tools,sim.deliveries.ore,sim.resources.toolWear],[0,0,0,0]);assert.equal(r.tools.mult,.6);
+ const stock=sim.generateWorldTerrain(seed,22,22,2,0),modern=sim.generateWorldTerrain(seed,22,22,2,1);
+ assert.equal(stock.treePositions.length,modern.treePositions.length);assert.equal(stock.rngState,modern.rngState);
+ assert.deepEqual(stock.grid.map(t=>t.rockInitial),modern.grid.map(t=>t.rockInitial));assert.ok(modern.grid.frontierLayoutPlan.conservativeAnnual>=60);
+ assert.ok(sim.save());const cold=bootGame(seed,{nativeRaw:sim.savedRaw});assert.equal(cold.sim.frontierVersion,1);assert.equal(cold.sim.buildings[0].progress,0);assert.equal(cold.sim.villagers.length,5);assert.ok(Object.values(cold.api.observe().resources).every(n=>n===0));
 });
 const fresh=bootGame(719,{legacyMaterialFixture:true});assert.ok(fresh.sim.save());const raw=JSON.parse(fresh.sim.savedRaw);
 function loadWith(patch){let d=JSON.parse(JSON.stringify(raw));patch(d.resources);return bootGame(719,{nativeRaw:JSON.stringify(d)});}
@@ -56,19 +64,39 @@ check('famine grace is a parameterized budget: starving/target by remaining grac
  const legacy=JSON.parse(JSON.stringify(saved));delete legacy.resources.famineGrace;
  const migrated=bootGame(11,{nativeRaw:JSON.stringify(legacy)});assert.equal(migrated.sim.resources.famineGrace,G);
 });
-check('zero-stock startup survives on legal food rush under the grace budget (no villager loss)',()=>{
- // 复用真实构建产物与零库存夹具：rush 首粮 ≤ 宽限耗尽后的首个流失窗口
- const {sim,api}=bootGame(719);sim.save();const raw=JSON.parse(sim.savedRaw),r=raw.resources;
- for(const k of ['food','flour','wood','woodReserve','stone','firewood','ore','tools','leather','clothes'])if(k in r)r[k]=0;
- for(const t of [r.foodTypes,r.nutritionRate])if(t)for(const k of Object.keys(t))t[k]=0;
- const run=bootGame(719,{nativeRaw:JSON.stringify(raw)}),before=run.sim.villagers.length;
- const cells=[];for(const t of run.sim.grid){if(!t||t.build||t.road||t.roadSite||t.type==='water')continue;let q;try{q=run.sim.clearingQuote([t],'fell')}catch(e){continue}if(q&&q.jobs&&q.jobs.size)cells.push({t,d:Math.hypot(t.wx,t.wz)});}
- cells.sort((a,b)=>a.d-b.d||a.t.z-b.t.z||a.t.x-b.t.x);
- const chosen=[];let quoted=0;for(const {t} of cells){chosen.push({x:t.x,z:t.z});quoted+=run.sim.clearingQuote([t],'fell').wood;if(quoted>=3)break;}assert.ok(run.api.execute({type:'clearCells',tool:'fell',cells:chosen}).ok);
- let built=false;
- for(let i=0;i<36&&!built;i++){run.api.advance(10);const o=run.api.observe();if(o.resources.wood>=3){const p=run.api.sites('gather',1)[0];built=run.api.execute({type:'build',building:'gather',x:p[0],z:p[1],rot:p[2]}).ok;}}
- assert.ok(built);for(let i=0;i<20;i++)run.api.advance(10);
- assert.equal(run.sim.villagers.length,before,'expected zero pop loss with minimal fell + gather under grace');
- assert.ok(run.api.observe().population.health>25);
+check('zero-stock startup survives legal first meal, hall accommodates residents only after real construction',()=>{
+ const {sim,api}=bootGame(719,{tutorial:false});
+ const [x,z]=sim.grid.frontierLayoutPlan.selectedCamp;
+ const camp=api.execute({type:'build',building:'gather',x,z,rot:0});assert.ok(camp.ok);
+ assert.equal(sim.resources.frontierCampUsed,true);assert.equal(sim.buildings.at(-1).frontierCamp,true);
+ let first=null,hallDone=null;
+ for(let i=0;i<240;i++){assert.ok(api.advance(.5).ok);if(first===null&&sim.deliveries.food>0)first=sim.gameTime;
+ const hall=sim.buildings[0];if(hall.progress<1)assert.equal(hall.occupants,0);else if(hallDone===null){hallDone=sim.gameTime;assert.equal(hall.occupants,5);}}
+ assert.ok(first!==null&&first<40);assert.ok(hallDone!==null&&hallDone>0);assert.equal(sim.villagers.length,5);assert.ok(sim.resources.health>25);
+});
+check('one camp only: invalid placement, cold load, removal and second order cannot grant materials',()=>{
+ const {sim,api,snapshot}=bootGame(11,{tutorial:false}),before=snapshot.capture();
+ assert.equal(api.execute({type:'build',building:'gather',x:0,z:0,rot:0}).ok,false);assert.ok(snapshot.compare(before,snapshot.capture()).equal);
+ const [x,z]=sim.grid.frontierLayoutPlan.selectedCamp,order=api.execute({type:'build',building:'gather',x,z,rot:0});assert.ok(order.ok);
+ assert.equal(sim.buildings.at(-1).materialsRequired,0);assert.equal(sim.buildingDefs.gather.cost.wood,3);assert.equal(sim.resources.frontierCampUsed,true);
+ assert.ok(sim.save());const cold=bootGame(11,{nativeRaw:sim.savedRaw,tutorial:false}),b=cold.sim.buildings.find(b=>b.frontierCamp);
+ assert.ok(b&&cold.sim.resources.frontierCampUsed);assert.equal(cold.sim.buildingDefs.gather.cost.wood,3);assert.equal(cold.sim.resources.wood,0);
+ const removed=cold.api.execute({type:'demolish',buildingId:b.id});assert.ok(removed.ok);assert.equal(cold.sim.resources.wood,0);assert.equal(cold.sim.resources.frontierCampUsed,true);
+ const second=cold.api.execute({type:'build',building:'gather',x,z,rot:0});assert.equal(second.ok,false);assert.equal(second.code,'shortage');
+ assert.ok(cold.sim.save());assert.equal(bootGame(11,{nativeRaw:cold.sim.savedRaw}).sim.resources.frontierCampUsed,true);
+});
+check('historical previous D opening remains intact and cannot restore across frontier layouts',()=>{
+ const old=bootGame(11,{historicalFrontierFixture:true}),modern=bootGame(11),before=modern.snapshot.capture();
+ assert.equal(old.sim.materialVersion,2);assert.equal(old.sim.frontierVersion,0);assert.equal(old.sim.resources.wood,7);assert.equal(old.sim.resources.food,86);assert.equal(old.sim.resources.firewood,12);assert.equal(old.sim.buildings.length,11);
+ assert.ok(old.sim.save());const legacy=JSON.parse(old.sim.savedRaw);delete legacy.world.frontierVersion;
+ const reopened=bootGame(11,{nativeRaw:JSON.stringify(legacy)});assert.equal(reopened.sim.frontierVersion,0);assert.equal(reopened.sim.resources.wood,7);assert.equal(reopened.sim.buildings.length,11);
+ assert.equal(modern.snapshot.restore(old.snapshot.capture()).code,'worldMismatch');assert.ok(modern.snapshot.compare(before,modern.snapshot.capture()).equal);
+});
+check('malformed native camp claim is rejected without deleting save',()=>{
+ const {sim,api}=bootGame(11),[x,z]=sim.grid.frontierLayoutPlan.selectedCamp;
+ assert.ok(api.execute({type:'build',building:'gather',x,z,rot:0}).ok);assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw),before=sim.resources.wood;
+ for(const mutate of [d=>{d.resources.frontierCampUsed=false},d=>{d.resources.frontierCampUsed=1},d=>{d.world.frontierVersion=2},d=>{d.buildings.find(b=>b.frontierCamp).materialsRequired=1}]){
+  const bad=JSON.parse(JSON.stringify(raw));mutate(bad);const text=JSON.stringify(bad);sim.setSavedRawForWorkTest(text);assert.equal(sim.load(),false);assert.equal(sim.savedRaw,text);assert.equal(sim.resources.wood,before);assert.equal(sim.resources.frontierCampUsed,true);
+ }
 });
 console.log('ZERO-START-CONTRACTS',count+'/'+count);

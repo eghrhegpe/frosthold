@@ -14,6 +14,7 @@ function lessonPlanText(p){
  return [typeof tutorialGoalTitle(p,ctx)==='string'?tutorialGoalTitle(p,ctx):'建'+(buildingDefs[p.type]?.label||p.id),tutorialGoalNote(p,ctx)];
 }
 function lessonCost(p){
+ if(p.type==='gather'&&frontierCampAvailable())return buildCostText('gather');
  const c=buildingDefs[p.type]?.cost;
  if(!c)return '';
  return [c.wood?c.wood+' 木':'',c.stone?c.stone+' 石':''].filter(Boolean).join(' · ');

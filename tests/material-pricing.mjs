@@ -13,7 +13,7 @@ function placeSeed(game,type){
  const [x,z]=flatSites(game,type)[0];game.sim.seedBuild(type,x,z);return game.sim.buildings.at(-1);
 }
 check('all new prices and old native price namespace stay separate',()=>{
- const {sim,api}=bootGame(seed);
+ const {sim,api}=bootGame(seed,{historicalFrontierFixture:true});
  assert.equal(sim.p2.materialPrices.version,2);
  assert.deepEqual(clone(Object.fromEntries(Object.entries(sim.buildingDefs).map(([k,d])=>[k,d.cost]))),approved);
  const row=api.legalActions({types:['build'],sites:false}).actions.find(r=>r.building==='house');
@@ -27,7 +27,7 @@ check('all new prices and old native price namespace stay separate',()=>{
  assert.equal(old.sim.resources.wood,legacy.resources.wood);
 });
 check('paid plot area reserves each wood and rejects third cell on two-wood budget',()=>{
- const game=bootGame(seed),{sim,api}=game;sim.resources.wood=2;
+ const game=bootGame(seed,{historicalFrontierFixture:true}),{sim,api}=game;sim.resources.wood=2;
  const cells=flatSites(game,'plot').slice(0,3).map(([x,z])=>({x,z}));
  const r=api.execute({type:'buildArea',building:'plot',cells,rot:0});
  assert.ok(r.ok);assert.equal(r.result.succeeded,2);assert.equal(r.result.failed,1);
@@ -43,7 +43,7 @@ check('paid plot area reserves each wood and rejects third cell on two-wood budg
  assert.equal(sim.buildingDemolishWoodRefund(sites[0]),0);
 });
 check('free starter and completed paid building use delivered wood, not list price',()=>{
- const game=bootGame(seed),{sim}=game;
+ const game=bootGame(seed,{historicalFrontierFixture:true}),{sim}=game;
  const starter=sim.buildings.find(b=>b.type==='lumber');
  assert.equal(sim.buildingDemolishWoodRefund(starter),0);
  sim.resources.wood=7;
@@ -57,7 +57,7 @@ check('free starter and completed paid building use delivered wood, not list pri
  assert.equal(sim.buildingDemolishWoodRefund(b),2);
 });
 check('road paid cancellation and complete dismantle cannot manufacture wood',()=>{
- const {sim,api}=bootGame(seed);sim.resources.wood=8;
+ const {sim,api}=bootGame(seed,{historicalFrontierFixture:true});sim.resources.wood=8;
  const t=sim.grid.find(t=>t.type==='grass'&&!t.road&&!t.roadSite&&sim.roadLand(t));
  const before=sim.resources.wood;
  const r=api.execute({type:'planRoad',cells:[{x:t.x,z:t.z}]});
@@ -70,7 +70,7 @@ check('road paid cancellation and complete dismantle cannot manufacture wood',()
  assert.ok(sim.pave([t],true));assert.equal(sim.resources.wood,before-2);
 });
 check('actual upgrade and trade use D prices including wood and stone exchange',()=>{
- const game=bootGame(seed),{sim,api}=game;const house=placeSeed(game,'house'),granary=placeSeed(game,'granary');
+ const game=bootGame(seed,{historicalFrontierFixture:true}),{sim,api}=game;const house=placeSeed(game,'house'),granary=placeSeed(game,'granary');
  sim.resources.stone=7;assert.equal(api.execute({type:'upgradeHouse',buildingId:house.id}).code,'shortage');
  sim.resources.stone=13;assert.equal(api.execute({type:'upgradeHouse',buildingId:house.id}).result.stone,8);
  assert.equal(api.execute({type:'upgradeGranary',buildingId:granary.id}).result.stone,5);assert.equal(sim.resources.stone,0);
@@ -83,7 +83,7 @@ check('actual upgrade and trade use D prices including wood and stone exchange',
  assert.equal(sim.p2.trade.quotes.find(q=>q.id==='food_to_stone').toAmount,1);
 });
 check('frost group quote and settlement round up once for five beds',()=>{
- const {sim,api}=bootGame(seed,{experimentPatch:'seasonIndex=2;seasonTime=82;buildings.filter(b=>b.type==="plot").slice(0,5).forEach(b=>b.sown=[{heat:100,id:"barley"}]);'});
+ const {sim,api}=bootGame(seed,{historicalFrontierFixture:true,experimentPatch:'seasonIndex=2;seasonTime=82;buildings.filter(b=>b.type==="plot").slice(0,5).forEach(b=>b.sown=[{heat:100,id:"barley"}]);'});
  sim.resources.wood=1;
  const denied=api.execute({type:'coverFrost'});assert.equal(denied.code,'shortage');assert.equal(sim.resources.wood,1);
  sim.resources.wood=2;

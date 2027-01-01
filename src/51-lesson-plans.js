@@ -57,7 +57,7 @@ function tutorialGoalTitle(p,ctx=tutorialCtx()){
 }
 // 目标目录：完成条件全部是当前世界/知识谓词；priority(ctx) 只决定提示顺序，不写死时间。
 const lessonPlans=[
- {id:'gather',category:'food',type:'gather',kind:'building',title:'建采集小屋',note:'在聚落附近建采集小屋，先补上麦熟前的口粮。',
+ {id:'gather',category:'food',type:'gather',kind:'building',title:()=>frontierCampAvailable()?'先建初始采集营地':'建采集小屋',note:()=>frontierCampAvailable()?'首座营地仅一次不耗木材，居民实际施工、采集并将食物送达堆场。优先近仓且森林丰富的位置。收到第一餐后，框选外围成熟树取得木材；先备柴，再建护林小屋。':'在聚落附近建采集小屋，先补上麦熟前的口粮。',
   priority:ctx=>ctx.gather?-Infinity:(ctx.foodSeconds<150?100:72),done:ctx=>ctx.gather>=1},
  {id:'house1',category:'housing',type:'house',count:1,kind:'building',title:'建第一座民居',note:'住房将满时补一座民居；居民会按住房、口粮和健康自然增长。',
   priority:ctx=>ctx.houses>=1?-Infinity:(ctx.pop>=ctx.cap?96:58),done:ctx=>ctx.houses>=1},
@@ -82,7 +82,7 @@ const lessonPlans=[
   note:ctx=>{const r=ctx.toolsIndustry?.recommendations||[];return r.length?'可按需要处理：'+r.map(x=>(buildingDefs[x.building]?.label||x.resource||x.kind)).filter((v,i,a)=>a.indexOf(v)===i).join('、'):'当前工具库存与岗位可满足需求。';},
   priority:ctx=>ctx.toolsIndustry?.bottlenecks?.some(b=>['worker_shortage','in_transit','target_limit','capacity_shortage','raw_shortage'].includes(b.kind))?70:-Infinity,
   done:ctx=>!!tutorialState.known.tool_advice||!(ctx.toolsIndustry?.bottlenecks?.length)},
- {id:'winter_check',category:'knowledge',kind:'knowledge',title:'冬季取暖要提前备柴',note:'每批 2 木换 4 柴；入秋后检查住宅柴垛是否接近目标。',
+ {id:'winter_check',category:'knowledge',kind:'knowledge',title:'冬季取暖要提前备柴',note:()=>`每批 ${buildingDefs.woodcutter.recipe.inputs.wood} 木换 ${buildingDefs.woodcutter.recipe.outputs.firewood} 柴；入秋前确认木柴已实际入库。`,
   priority:ctx=>ctx.seasonIndex>=1&&ctx.woodcutters>=1&&ctx.fuelShort>4?76:-Infinity,
   done:ctx=>!!tutorialState.known.winter_check||(ctx.woodcutters>=1&&ctx.seasonIndex>=2&&ctx.fuelShort<=4),keepKnown:true}
 ];
@@ -134,6 +134,8 @@ function lessonRockJobs(p){
 function lessonSpot(p){
  if(p.type==='plot')return null;
  const type=p.type;
+ const recommended=type==='gather'&&frontierCampAvailable()?grid.frontierLayoutPlan?.selectedCamp:null;
+ if(recommended&&canPlace(type,recommended[0],recommended[1],0))return {x:recommended[0],z:recommended[1]};
  if(type==='gather'||type==='hunter'){
   for(const c of lessonCandidateCells())if(canPlace(type,c.x,c.z,0)&&forestHabitatCount(c.x,c.z)>=3)return {x:c.x,z:c.z};
  }
