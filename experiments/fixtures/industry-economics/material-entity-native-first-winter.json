@@ -1,0 +1,1801 @@
+{
+ "kind": "new-material-version-normal-start-not-golden",
+ "base": "d7e2168e3d3ec0569f2233f67882e728cf0b0d04",
+ "sourceTree": "f6723eb9c6e60e4e06418c0e386aa2052f8c3d0a",
+ "builtHtmlSha256": "f11396e1c00f8308cac48c6bb29c1c7ed9c449ef9a03fa40e2373cc2abba4bb8",
+ "command": "node build.mjs && node experiments/material-entity-campaign.mjs 11 37",
+ "runtime": "real native public GameAPI, no grants, ordinary new world with initial 86 food, 7 wood, 12 fuel, prebuilt hall/nine fields/lumber/roads",
+ "runs": [
+  {
+   "seed": 11,
+   "initial": {
+    "food": 86,
+    "grain": 36,
+    "flour": 0,
+    "bread": 0,
+    "wood": 7,
+    "stone": 0,
+    "firewood": 12,
+    "tools": 0,
+    "ore": 0,
+    "leather": 0,
+    "clothes": 0
+   },
+   "initialSetup": [
+    {
+     "type": "hall",
+     "id": 1,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 2,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 3,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 4,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 5,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 6,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 7,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 8,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 9,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 10,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "lumber",
+     "id": 11,
+     "progress": 1,
+     "paidWood": 0
+    }
+   ],
+   "initialRoads": 24,
+   "yearOne": {
+    "t": 360.0,
+    "stock": {
+     "wood": 0,
+     "stone": 1,
+     "ore": 1,
+     "tools": 3,
+     "food": 82.0,
+     "firewood": 14
+    },
+    "pop": 5,
+    "health": 99.99745,
+    "deliveries": {
+     "food": 16,
+     "flour": 0,
+     "wood": 16,
+     "stone": 11,
+     "firewood": 8,
+     "ore": 13,
+     "tools": 3,
+     "leather": 0,
+     "clothes": 0,
+     "rawGrain": 32
+    },
+    "tools": 3,
+    "buildings": [
+     {
+      "type": "hall",
+      "id": 1,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 2,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 3,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 4,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 5,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 6,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 7,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 8,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 9,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 10,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "lumber",
+      "id": 11,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "gather",
+      "id": 12,
+      "progress": 1,
+      "materials": 3
+     },
+     {
+      "type": "woodcutter",
+      "id": 13,
+      "progress": 1,
+      "materials": 4
+     },
+     {
+      "type": "mine",
+      "id": 14,
+      "progress": 1,
+      "materials": 5
+     },
+     {
+      "type": "blacksmith",
+      "id": 15,
+      "progress": 1,
+      "materials": 7
+     }
+    ]
+   },
+   "firstTool": 232.75,
+   "firstWood": 42.0,
+   "firstStone": 32.75,
+   "firstFuel": 176.75,
+   "actions": [
+    {
+     "t": 0,
+     "a": {
+      "type": "build",
+      "building": "gather",
+      "x": 2,
+      "z": 4,
+      "rot": 0
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "buildingId": 12,
+       "building": "gather",
+       "x": 2,
+       "z": 4,
+       "rot": 0
+      }
+     }
+    },
+    {
+     "t": 0,
+     "a": {
+      "type": "build",
+      "building": "woodcutter",
+      "x": 0,
+      "z": 4,
+      "rot": 0
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "buildingId": 13,
+       "building": "woodcutter",
+       "x": 0,
+       "z": 4,
+       "rot": 0
+      }
+     }
+    },
+    {
+     "t": 0,
+     "a": {
+      "type": "setStopAt",
+      "buildingId": 13,
+      "value": 16
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "buildingId": 13,
+       "stopAt": 16
+      }
+     }
+    },
+    {
+     "t": 0,
+     "a": {
+      "type": "clearCells",
+      "tool": "fell",
+      "cells": [
+       {
+        "x": 17,
+        "z": 13
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "fell",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 17,
+         "z": 13,
+         "stone": 0,
+         "wood": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 0,
+     "a": {
+      "type": "clearCells",
+      "tool": "quarry",
+      "cells": [
+       {
+        "x": 18,
+        "z": 14
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "quarry",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 18,
+         "z": 14,
+         "stone": 2,
+         "wood": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 5.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "fell",
+      "cells": [
+       {
+        "x": 17,
+        "z": 17
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "fell",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 17,
+         "z": 17,
+         "stone": 0,
+         "wood": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 30.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "quarry",
+      "cells": [
+       {
+        "x": 15,
+        "z": 19
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "quarry",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 15,
+         "z": 19,
+         "stone": 2,
+         "wood": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 35.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "fell",
+      "cells": [
+       {
+        "x": 14,
+        "z": 19
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "fell",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 14,
+         "z": 19,
+         "stone": 0,
+         "wood": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 60.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "quarry",
+      "cells": [
+       {
+        "x": 7,
+        "z": 16
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "quarry",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 7,
+         "z": 16,
+         "stone": 2,
+         "wood": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 70.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "fell",
+      "cells": [
+       {
+        "x": 14,
+        "z": 4
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "fell",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 14,
+         "z": 4,
+         "stone": 0,
+         "wood": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 75.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "fell",
+      "cells": [
+       {
+        "x": 5,
+        "z": 8
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "fell",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 5,
+         "z": 8,
+         "stone": 0,
+         "wood": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 90.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "quarry",
+      "cells": [
+       {
+        "x": 3,
+        "z": 10
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "quarry",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 3,
+         "z": 10,
+         "stone": 3,
+         "wood": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 100.0,
+     "a": {
+      "type": "build",
+      "building": "mine",
+      "x": -3,
+      "z": 4,
+      "rot": 0
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "buildingId": 14,
+       "building": "mine",
+       "x": -3,
+       "z": 4,
+       "rot": 0
+      }
+     }
+    },
+    {
+     "t": 120.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "quarry",
+      "cells": [
+       {
+        "x": 17,
+        "z": 4
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "quarry",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 17,
+         "z": 4,
+         "stone": 2,
+         "wood": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 160.0,
+     "a": {
+      "type": "build",
+      "building": "blacksmith",
+      "x": 4,
+      "z": 4,
+      "rot": 0
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "buildingId": 15,
+       "building": "blacksmith",
+       "x": 4,
+       "z": 4,
+       "rot": 0
+      }
+     }
+    }
+   ],
+   "periods": [
+    {
+     "year": 1,
+     "season": 0,
+     "seconds": 90.0,
+     "minPopulation": 5,
+     "minHealth": 85,
+     "minFood": 78.0,
+     "foodShortfallSeconds": 0,
+     "heatShortfallSeconds": 0,
+     "foodRequested": {
+      "daily": 8.0
+     },
+     "consumed": {
+      "daily": 8.0
+     },
+     "heatDemand": 0,
+     "heatBurn": 0,
+     "recipeFailures": 0,
+     "populationClosure": 0.0,
+     "delivered": {
+      "quarry:stone": 4,
+      "clearing:wood": 5
+     }
+    },
+    {
+     "year": 1,
+     "season": 1,
+     "seconds": 90.0,
+     "minPopulation": 5,
+     "minHealth": 85,
+     "minFood": 60.0,
+     "foodShortfallSeconds": 0,
+     "heatShortfallSeconds": 0,
+     "foodRequested": {
+      "daily": 8.0,
+      "unspecified": 0,
+      "raid": 12
+     },
+     "consumed": {
+      "daily": 8.0,
+      "unspecified": 0,
+      "raid": 12
+     },
+     "heatDemand": 0,
+     "heatBurn": 0,
+     "recipeFailures": 0,
+     "populationClosure": 0.0,
+     "delivered": {
+      "quarry:stone": 7,
+      "clearing:wood": 10,
+      "gather:food": 2,
+      "woodcutter:firewood": 8
+     }
+    },
+    {
+     "year": 1,
+     "season": 2,
+     "seconds": 90.0,
+     "minPopulation": 5,
+     "minHealth": 85,
+     "minFood": 59.76444,
+     "foodShortfallSeconds": 0,
+     "heatShortfallSeconds": 0,
+     "foodRequested": {
+      "daily": 8.0
+     },
+     "consumed": {
+      "daily": 8.0
+     },
+     "heatDemand": 0,
+     "heatBurn": 0,
+     "recipeFailures": 0,
+     "populationClosure": 0.0,
+     "delivered": {
+      "mine:ore": 6,
+      "gather:food": 7,
+      "lumber:wood": 1,
+      "plot:rawGrain": 32,
+      "blacksmith:tools": 2
+     }
+    },
+    {
+     "year": 1,
+     "season": 3,
+     "seconds": 90.0,
+     "minPopulation": 5,
+     "minHealth": 99.77065,
+     "minFood": 82.0,
+     "foodShortfallSeconds": 0,
+     "heatShortfallSeconds": 0,
+     "foodRequested": {
+      "daily": 16.0
+     },
+     "consumed": {
+      "daily": 16.0
+     },
+     "heatDemand": 5.4,
+     "heatBurn": 5.4,
+     "recipeFailures": 0,
+     "populationClosure": 0.0,
+     "delivered": {
+      "gather:food": 7,
+      "blacksmith:tools": 1,
+      "mine:ore": 7
+     }
+    }
+   ],
+   "deliveries": {
+    "food": 16,
+    "flour": 0,
+    "wood": 16,
+    "stone": 11,
+    "firewood": 8,
+    "ore": 13,
+    "tools": 3,
+    "leather": 0,
+    "clothes": 0,
+    "rawGrain": 32
+   },
+   "end": {
+    "t": 360.0,
+    "stock": {
+     "wood": 0,
+     "stone": 1,
+     "ore": 1,
+     "tools": 3,
+     "food": 82.0,
+     "firewood": 14
+    },
+    "population": 5,
+    "health": 99.99745
+   },
+   "nativeSaveSha256": "7ac585598be277a142fa4d468041b0ec62f094721cf9d027b334b409096ab323",
+   "recipeSummary": {
+    "woodcutter": {
+     "successful": 1,
+     "matched": 1,
+     "first": {
+      "t": 175.8,
+      "job": "woodcutter",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 8,
+       "tools": 0,
+       "clothes": 0,
+       "wood": -1,
+       "ore": 0,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 8,
+       "tools": 0,
+       "clothes": 0,
+       "wood": -1,
+       "ore": 0,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     },
+     "last": {
+      "t": 175.8,
+      "job": "woodcutter",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 8,
+       "tools": 0,
+       "clothes": 0,
+       "wood": -1,
+       "ore": 0,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 8,
+       "tools": 0,
+       "clothes": 0,
+       "wood": -1,
+       "ore": 0,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     }
+    },
+    "mine": {
+     "successful": 14,
+     "matched": 14,
+     "first": {
+      "t": 179.0,
+      "job": "mine",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 0,
+       "clothes": 0,
+       "wood": 0,
+       "ore": 1,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 0,
+       "clothes": 0,
+       "wood": 0,
+       "ore": 1,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     },
+     "last": {
+      "t": 354.25,
+      "job": "mine",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 0,
+       "clothes": 0,
+       "wood": 0,
+       "ore": 1,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 0,
+       "clothes": 0,
+       "wood": 0,
+       "ore": 1,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     }
+    },
+    "blacksmith": {
+     "successful": 3,
+     "matched": 3,
+     "first": {
+      "t": 231.1,
+      "job": "blacksmith",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 1,
+       "clothes": 0,
+       "wood": -1,
+       "ore": -2,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 1,
+       "clothes": 0,
+       "wood": -1,
+       "ore": -2,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     },
+     "last": {
+      "t": 274.75,
+      "job": "blacksmith",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 1,
+       "clothes": 0,
+       "wood": -1,
+       "ore": -2,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 1,
+       "clothes": 0,
+       "wood": -1,
+       "ore": -2,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     }
+    }
+   }
+  },
+  {
+   "seed": 37,
+   "initial": {
+    "food": 86,
+    "grain": 36,
+    "flour": 0,
+    "bread": 0,
+    "wood": 7,
+    "stone": 0,
+    "firewood": 12,
+    "tools": 0,
+    "ore": 0,
+    "leather": 0,
+    "clothes": 0
+   },
+   "initialSetup": [
+    {
+     "type": "hall",
+     "id": 1,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 2,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 3,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 4,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 5,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 6,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 7,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 8,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 9,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "plot",
+     "id": 10,
+     "progress": 1,
+     "paidWood": 0
+    },
+    {
+     "type": "lumber",
+     "id": 11,
+     "progress": 1,
+     "paidWood": 0
+    }
+   ],
+   "initialRoads": 24,
+   "yearOne": {
+    "t": 360.0,
+    "stock": {
+     "wood": 0,
+     "stone": 1,
+     "ore": 1,
+     "tools": 5,
+     "food": 74.0,
+     "firewood": 22
+    },
+    "pop": 5,
+    "health": 99.9969,
+    "deliveries": {
+     "food": 8,
+     "flour": 0,
+     "wood": 20,
+     "stone": 11,
+     "firewood": 16,
+     "ore": 17,
+     "tools": 5,
+     "leather": 0,
+     "clothes": 0,
+     "rawGrain": 32
+    },
+    "tools": 5,
+    "buildings": [
+     {
+      "type": "hall",
+      "id": 1,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 2,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 3,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 4,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 5,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 6,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 7,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 8,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 9,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "plot",
+      "id": 10,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "lumber",
+      "id": 11,
+      "progress": 1,
+      "materials": 0
+     },
+     {
+      "type": "gather",
+      "id": 12,
+      "progress": 1,
+      "materials": 3
+     },
+     {
+      "type": "woodcutter",
+      "id": 13,
+      "progress": 1,
+      "materials": 4
+     },
+     {
+      "type": "mine",
+      "id": 14,
+      "progress": 1,
+      "materials": 5
+     },
+     {
+      "type": "blacksmith",
+      "id": 15,
+      "progress": 1,
+      "materials": 7
+     }
+    ]
+   },
+   "firstTool": 220.75,
+   "firstWood": 35.75,
+   "firstStone": 25.75,
+   "firstFuel": 68.25,
+   "actions": [
+    {
+     "t": 0,
+     "a": {
+      "type": "build",
+      "building": "gather",
+      "x": 4,
+      "z": 1,
+      "rot": 0
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "buildingId": 12,
+       "building": "gather",
+       "x": 4,
+       "z": 1,
+       "rot": 0
+      }
+     }
+    },
+    {
+     "t": 0,
+     "a": {
+      "type": "build",
+      "building": "woodcutter",
+      "x": 3,
+      "z": 4,
+      "rot": 0
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "buildingId": 13,
+       "building": "woodcutter",
+       "x": 3,
+       "z": 4,
+       "rot": 0
+      }
+     }
+    },
+    {
+     "t": 0,
+     "a": {
+      "type": "setStopAt",
+      "buildingId": 13,
+      "value": 16
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "buildingId": 13,
+       "stopAt": 16
+      }
+     }
+    },
+    {
+     "t": 0,
+     "a": {
+      "type": "clearCells",
+      "tool": "fell",
+      "cells": [
+       {
+        "x": 11,
+        "z": 15
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "fell",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 11,
+         "z": 15,
+         "stone": 0,
+         "wood": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 0,
+     "a": {
+      "type": "clearCells",
+      "tool": "quarry",
+      "cells": [
+       {
+        "x": 15,
+        "z": 13
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "quarry",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 15,
+         "z": 13,
+         "stone": 2,
+         "wood": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 5.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "fell",
+      "cells": [
+       {
+        "x": 16,
+        "z": 16
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "fell",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 16,
+         "z": 16,
+         "stone": 0,
+         "wood": 2
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 25.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "quarry",
+      "cells": [
+       {
+        "x": 13,
+        "z": 17
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "quarry",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 13,
+         "z": 17,
+         "stone": 3,
+         "wood": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 35.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "fell",
+      "cells": [
+       {
+        "x": 14,
+        "z": 20
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "fell",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 14,
+         "z": 20,
+         "stone": 0,
+         "wood": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 55.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "fell",
+      "cells": [
+       {
+        "x": 20,
+        "z": 11
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "fell",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 20,
+         "z": 11,
+         "stone": 0,
+         "wood": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 70.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "quarry",
+      "cells": [
+       {
+        "x": 12,
+        "z": 16
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "quarry",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 12,
+         "z": 16,
+         "stone": 2,
+         "wood": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 75.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "fell",
+      "cells": [
+       {
+        "x": 17,
+        "z": 20
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "fell",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 17,
+         "z": 20,
+         "stone": 0,
+         "wood": 3
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 95.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "quarry",
+      "cells": [
+       {
+        "x": 16,
+        "z": 15
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "quarry",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 16,
+         "z": 15,
+         "stone": 2,
+         "wood": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 100.0,
+     "a": {
+      "type": "clearCells",
+      "tool": "quarry",
+      "cells": [
+       {
+        "x": 16,
+        "z": 10
+       }
+      ]
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "tool": "quarry",
+       "queued": 1,
+       "cells": [
+        {
+         "x": 16,
+         "z": 10,
+         "stone": 2,
+         "wood": 0
+        }
+       ]
+      }
+     }
+    },
+    {
+     "t": 105.0,
+     "a": {
+      "type": "build",
+      "building": "mine",
+      "x": -1,
+      "z": 4,
+      "rot": 0
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "buildingId": 14,
+       "building": "mine",
+       "x": -1,
+       "z": 4,
+       "rot": 0
+      }
+     }
+    },
+    {
+     "t": 165.0,
+     "a": {
+      "type": "build",
+      "building": "blacksmith",
+      "x": 2,
+      "z": 6,
+      "rot": 0
+     },
+     "r": {
+      "ok": true,
+      "result": {
+       "buildingId": 15,
+       "building": "blacksmith",
+       "x": 2,
+       "z": 6,
+       "rot": 0
+      }
+     }
+    }
+   ],
+   "periods": [
+    {
+     "year": 1,
+     "season": 0,
+     "seconds": 90.0,
+     "minPopulation": 5,
+     "minHealth": 85,
+     "minFood": 78.0,
+     "foodShortfallSeconds": 0,
+     "heatShortfallSeconds": 0,
+     "foodRequested": {
+      "daily": 8.0
+     },
+     "consumed": {
+      "daily": 8.0
+     },
+     "heatDemand": 0,
+     "heatBurn": 0,
+     "recipeFailures": 0,
+     "populationClosure": 0.0,
+     "delivered": {
+      "quarry:stone": 4,
+      "clearing:wood": 5,
+      "woodcutter:firewood": 8
+     }
+    },
+    {
+     "year": 1,
+     "season": 1,
+     "seconds": 90.0,
+     "minPopulation": 5,
+     "minHealth": 85,
+     "minFood": 61.0,
+     "foodShortfallSeconds": 0,
+     "heatShortfallSeconds": 0,
+     "foodRequested": {
+      "daily": 8.0,
+      "unspecified": 0,
+      "raid": 12
+     },
+     "consumed": {
+      "daily": 8.0,
+      "unspecified": 0,
+      "raid": 12
+     },
+     "heatDemand": 0,
+     "heatBurn": 0,
+     "recipeFailures": 0,
+     "populationClosure": 0.0,
+     "delivered": {
+      "quarry:stone": 7,
+      "clearing:wood": 9,
+      "mine:ore": 2,
+      "gather:food": 3
+     }
+    },
+    {
+     "year": 1,
+     "season": 2,
+     "seconds": 90.0,
+     "minPopulation": 5,
+     "minHealth": 85,
+     "minFood": 59.67556,
+     "foodShortfallSeconds": 0,
+     "heatShortfallSeconds": 0,
+     "foodRequested": {
+      "daily": 8.0
+     },
+     "consumed": {
+      "daily": 8.0
+     },
+     "heatDemand": 0,
+     "heatBurn": 0,
+     "recipeFailures": 0,
+     "populationClosure": 0.0,
+     "delivered": {
+      "lumber:wood": 4,
+      "mine:ore": 7,
+      "gather:food": 3,
+      "blacksmith:tools": 4,
+      "plot:rawGrain": 32
+     }
+    },
+    {
+     "year": 1,
+     "season": 3,
+     "seconds": 90.0,
+     "minPopulation": 5,
+     "minHealth": 99.72091,
+     "minFood": 74.0,
+     "foodShortfallSeconds": 0,
+     "heatShortfallSeconds": 0,
+     "foodRequested": {
+      "daily": 16.0
+     },
+     "consumed": {
+      "daily": 16.0
+     },
+     "heatDemand": 5.4,
+     "heatBurn": 5.4,
+     "recipeFailures": 0,
+     "populationClosure": 0.0,
+     "delivered": {
+      "mine:ore": 8,
+      "gather:food": 2,
+      "woodcutter:firewood": 8,
+      "lumber:wood": 2,
+      "blacksmith:tools": 1
+     }
+    }
+   ],
+   "deliveries": {
+    "food": 8,
+    "flour": 0,
+    "wood": 20,
+    "stone": 11,
+    "firewood": 16,
+    "ore": 17,
+    "tools": 5,
+    "leather": 0,
+    "clothes": 0,
+    "rawGrain": 32
+   },
+   "end": {
+    "t": 360.0,
+    "stock": {
+     "wood": 0,
+     "stone": 1,
+     "ore": 1,
+     "tools": 5,
+     "food": 74.0,
+     "firewood": 22
+    },
+    "population": 5,
+    "health": 99.9969
+   },
+   "nativeSaveSha256": "ece20aa57a3302edae25359cb7543cd6f6d91f63a4638e05cbfaa2895e803984",
+   "recipeSummary": {
+    "woodcutter": {
+     "successful": 2,
+     "matched": 2,
+     "first": {
+      "t": 65.9,
+      "job": "woodcutter",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 8,
+       "tools": 0,
+       "clothes": 0,
+       "wood": -1,
+       "ore": 0,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 8,
+       "tools": 0,
+       "clothes": 0,
+       "wood": -1,
+       "ore": 0,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     },
+     "last": {
+      "t": 279.9,
+      "job": "woodcutter",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 8,
+       "tools": 0,
+       "clothes": 0,
+       "wood": -1,
+       "ore": 0,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 8,
+       "tools": 0,
+       "clothes": 0,
+       "wood": -1,
+       "ore": 0,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     }
+    },
+    "mine": {
+     "successful": 17,
+     "matched": 17,
+     "first": {
+      "t": 156.5,
+      "job": "mine",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 0,
+       "clothes": 0,
+       "wood": 0,
+       "ore": 1,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 0,
+       "clothes": 0,
+       "wood": 0,
+       "ore": 1,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     },
+     "last": {
+      "t": 350.35,
+      "job": "mine",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 0,
+       "clothes": 0,
+       "wood": 0,
+       "ore": 1,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 0,
+       "clothes": 0,
+       "wood": 0,
+       "ore": 1,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     }
+    },
+    "blacksmith": {
+     "successful": 5,
+     "matched": 5,
+     "first": {
+      "t": 217.3,
+      "job": "blacksmith",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 1,
+       "clothes": 0,
+       "wood": -1,
+       "ore": -2,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 1,
+       "clothes": 0,
+       "wood": -1,
+       "ore": -2,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     },
+     "last": {
+      "t": 316.4,
+      "job": "blacksmith",
+      "actual": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 1,
+       "clothes": 0,
+       "wood": -1,
+       "ore": -2,
+       "leather": 0,
+       "stone": 0
+      },
+      "expected": {
+       "food": 0,
+       "flour": 0,
+       "firewood": 0,
+       "tools": 1,
+       "clothes": 0,
+       "wood": -1,
+       "ore": -2,
+       "leather": 0,
+       "stone": 0
+      },
+      "matched": true
+     }
+    }
+   }
+  }
+ ]
+}
