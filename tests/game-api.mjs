@@ -740,4 +740,109 @@ test('GA19 buildArea 全局限制只检查一次式拒绝，批内资源耗尽�
     assertLedger(api, sim, 'buildArea gather partial shortage');
   }
 });
+test('GA20 buildArea 与逐格 build 在中期地面批次/施工队列/资源边界下完整等价且失败码优先级一致', () => {
+  const A = bootGame(11), B = bootGame(11);
+  assert.equal(A.api.advance(260).ok, true);
+  assert.equal(B.api.advance(260).ok, true);
+  assert.ok(A.sim.groundLots.length > 0, '中期应存在地面批次，覆盖 clearDropFootprint 路径');
+  const cells = [], used = new Set();
+  for (const t of A.sim.grid) {
+    if (!t || t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz), key = x + ',' + z;
+    if (used.has(key) || !A.sim.canPlace('woodcutter', x, z, 0)) continue;
+    const fp = A.sim.footprintCells('woodcutter', x, z, 0).filter(Boolean);
+    const ids = fp.map(c => c.x + ',' + c.z);
+    if (ids.some(id => used.has(id)) || cells.some(c => Math.hypot(c.x - x, c.z - z) < 3)) continue;
+    cells.push({ x, z }); ids.forEach(id => used.add(id));
+    if (cells.length >= 3) break;
+  }
+  assert.equal(cells.length, 3, '中期应能找齐 3 个不重叠的劈柴场选址');
+  // 第 3 格放非法位置：此时前两座已抢占 30 木材，全村可用木材不足下一座；
+  // 单格 build 会先判 shortage 再判选址阻塞，buildArea 必须保持相同失败码优先级。
+  const batchCells = [cells[0], cells[1], { x: 0, z: 0 }, cells[2]];
+  const seq = [];
+  for (const c of batchCells) {
+    const r = A.api.execute({ type: 'build', building: 'woodcutter', x: c.x, z: c.z, rot: 0 });
+    seq.push(r.ok ? { ok: true, buildingId: r.result.buildingId } : { ok: false, code: r.code, error: r.error });
+  }
+  assert.deepEqual(seq.map(r => r.ok), [true, true, false, false]);
+  assert.equal(seq[2].code, 'shortage', '单格 build 在批内资源不足时先报 shortage');
+  assert.equal(seq[3].code, 'shortage');
+  const area = B.api.execute({ type: 'buildArea', building: 'woodcutter', cells: batchCells, rot: 0 });
+  assert.equal(area.ok, true);
+  assert.equal(area.result.succeeded, 2);
+  assert.equal(area.result.failed, 2);
+  assert.equal(area.result.partial, true);
+  assert.equal(area.result.results[2].ok, false);
+  assert.equal(area.result.results[2].code, seq[2].code, '非法格在批内缺料时仍应与 build 同报 shortage');
+  assert.equal(area.result.results[3].code, seq[3].code);
+  assert.equal(JSON.stringify(area.result.results.filter(r => r.ok).map(r => r.buildingId)), JSON.stringify(seq.filter(r => r.ok).map(r => r.buildingId)));
+  assert.equal(JSON.stringify(savedState(B.sim)), JSON.stringify(savedState(A.sim)), '中期存档完整状态一致');
+  assert.equal(JSON.stringify(liveState(B.sim)), JSON.stringify(liveState(A.sim)), '中期 live 状态一致');
+  assert.equal(JSON.stringify(B.api.observe()), JSON.stringify(A.api.observe()), '中期 observe 一致');
+});
+
+test('GA21 buildArea 与逐格 build 的确定性差分用例：成功模式、失败码与最终状态一致', () => {
+  let r = 0x5eed1234;
+  const rng = () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; };
+  const seeds = [11, 23, 37, 719], targets = ['plot', 'gather', 'woodcutter', 'house', 'lumber'];
+  for (let n = 0; n < 24; n++) {
+    const seed = seeds[n % seeds.length], target = targets[n % targets.length], rot = n % 4;
+    const probe = bootGame(seed);
+    const pos = [[0, 4], [1, 4], [2, 4], [3, 4], [0, 0], [30, 30], [-7, -10]];
+    for (const [x, z] of probe.api.sites(target, 3)) pos.push([x, z]);
+    for (let i = 0; i < 3; i++) pos.push([Math.floor(rng() * 16) - 8, Math.floor(rng() * 16) - 8]);
+    const cells = [];
+    const count = 1 + Math.floor(rng() * 5);
+    for (let i = 0; i < count; i++) { const p = pos[Math.floor(rng() * pos.length)]; cells.push({ x: p[0], z: p[1] }); }
+    if (n % 4 === 0) cells.push({ ...cells[0] });
+    const A = bootGame(seed), B = bootGame(seed);
+    const seq = [];
+    for (const c of cells) {
+      const res = A.api.execute({ type: 'build', building: target, x: c.x, z: c.z, rot });
+      seq.push(res.ok ? { ok: true, buildingId: res.result.buildingId } : { ok: false, code: res.code });
+    }
+    const area = B.api.execute({ type: 'buildArea', building: target, cells, rot });
+    const okCount = seq.filter(x => x.ok).length;
+    assert.equal(area.ok, okCount > 0, `case ${n}: 顶层 ok 与是否存在成功格一致`);
+    const results = area.result?.results || [];
+    assert.equal(JSON.stringify(results.map(x => x.ok)), JSON.stringify(seq.map(x => x.ok)), `case ${n}: 成功模式一致`);
+    for (let i = 0; i < seq.length; i++) {
+      if (seq[i].ok) assert.equal(results[i].buildingId, seq[i].buildingId, `case ${n}#${i}: 建筑 ID 一致`);
+      else assert.equal(results[i].code, seq[i].code, `case ${n}#${i}: 失败码一致`);
+    }
+    if (okCount === 0) assert.equal(area.code, seq.find(x => !x.ok).code, `case ${n}: 全失败顶层失败码一致`);
+    assert.equal(JSON.stringify(savedState(B.sim)), JSON.stringify(savedState(A.sim)), `case ${n}: 存档一致`);
+    assert.equal(JSON.stringify(B.api.observe()), JSON.stringify(A.api.observe()), `case ${n}: observe 一致`);
+  }
+});
+test('GA22 CLI buildarea 支持反向坐标矩形，全失败不写动作账本，API 接受 buildingType 别名', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const fs = await import('node:fs');
+  const cli = new URL('../experiments/play-cli.mjs', import.meta.url).pathname;
+  const run = (...args) => JSON.parse(execFileSync(process.execPath, [cli, ...args], { encoding: 'utf8' }));
+  const f = '/tmp/ga-cli-buildarea.json';
+  if (fs.existsSync(f)) fs.unlinkSync(f);
+  assert.equal(run('--file', f, 'init', '--seed=11').ok, true);
+  const r = run('--file', f, 'buildarea', 'plot', '2', '6', '0', '4', '0');
+  assert.equal(r.ok, true);
+  assert.equal(r.result.succeeded, 9);
+  assert.equal(r.result.failed, 0);
+  assert.deepEqual(r.action.cells[0], { x: 0, z: 4 });
+  assert.deepEqual(r.action.cells.at(-1), { x: 2, z: 6 });
+  const stateBefore = fs.readFileSync(f, 'utf8');
+  let failed = false;
+  try { run('--file', f, 'buildarea', 'plot', '0', '0', '0', '0', '0'); } catch (e) { failed = true; }
+  assert.equal(failed, true);
+  assert.equal(fs.readFileSync(f, 'utf8'), stateBefore, '全失败 buildarea 不应写入动作账本');
+  const hist = run('--file', f, 'history');
+  assert.equal(hist.actions.length, 1);
+  assert.equal(hist.actions[0].type, 'buildArea');
+  // API 同时接受 buildingType 别名；cells 顺序与结果、状态一致。
+  const A = bootGame(11), B = bootGame(11);
+  const a = A.api.execute({ type: 'buildArea', buildingType: 'plot', cells: [{ x: 0, z: 4 }, { x: 1, z: 4 }], rot: 0 });
+  const b = B.api.execute({ type: 'buildArea', building: 'plot', cells: [{ x: 0, z: 4 }, { x: 1, z: 4 }], rot: 0 });
+  assert.equal(a.ok, true); assert.equal(a.result.succeeded, 2);
+  assert.equal(JSON.stringify(savedState(A.sim)), JSON.stringify(savedState(B.sim)));
+});
 console.log(`GAME-API: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);

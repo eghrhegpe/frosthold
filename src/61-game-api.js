@@ -358,13 +358,14 @@ function gameApiExecuteBuildArea(action,buildType,rot,variant,resolvedPlace){
  let succeeded=0;
  for(const cell of cells){
   const x=cell.x,z=cell.z;
-  if(!canPlace(buildType,x,z,rot)){
-   results.push({ok:false,x,z,code:'blocked',error:placeBlockReason(buildType,x,z,rot)||'无法在此建造'});
-   continue;
-  }
+  // 与单格 execute(build) 的检查顺序一致：批内剩余资源不足优先于该格选址阻塞。
   const shortage=buildingShortage(def.cost||{});
   if(shortage){
    results.push({ok:false,x,z,code:'shortage',error:shortage});
+   continue;
+  }
+  if(!canPlace(buildType,x,z,rot)){
+   results.push({ok:false,x,z,code:'blocked',error:placeBlockReason(buildType,x,z,rot)||'无法在此建造'});
    continue;
   }
   const ok=placeBuilding(buildType,x,z,rot,false,true,placementVariant);

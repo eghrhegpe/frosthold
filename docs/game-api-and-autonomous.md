@@ -150,8 +150,8 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 | 项目 | 结果 |
 |---|---|
 | `node build.mjs` | 通过，产物含 `src/61-game-api.js` |
-| `node tests/game-api.mjs` | **19/19 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行含 setActive 双目标、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致、GA15 选址缓存失效与整图直接扫描一致、GA16 森林种植使选址缓存失效、GA17 玩家 UI 无绕过 GameAPI 的生产写操作、GA18 buildArea 与逐格 build 完整状态等价、GA19 buildArea 全局限制/批内 shortage/全失败零副作用） |
-| `node tests/core.mjs` | **497/497 passed**（412 fresh sims，182.6s，含合并最新主线后的道路/快照用例） |
+| `node tests/game-api.mjs` | **22/22 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行含 setActive 双目标、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致、GA15 选址缓存失效与整图直接扫描一致、GA16 森林种植使选址缓存失效、GA17 玩家 UI 无绕过 GameAPI 的生产写操作、GA18 buildArea 与逐格 build 完整状态等价、GA19 buildArea 全局限制/批内 shortage/全失败零副作用、GA20 中期地面批次/施工队列/失败码优先级、GA21 24 组确定性差分随机、GA22 CLI 反向矩形/失败不写账本/buildingType 别名） |
+| `node tests/core.mjs` | **521/521 passed**（420 fresh sims，180.6s，含合并最新主线后的道路/快照/增量任务用例） |
 | `node tests/economy-conservation.mjs` | **12/12 passed** |
 | `node tests/persistence-robustness.mjs` | **14/14 passed** |
 | `node tests/persistence-building-id.mjs` | **18/18 passed** |
@@ -166,6 +166,8 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 | `node experiments/plot-batch-benchmark.mjs --rounds=5` | 通过：改造前逐格 build 64 格中位 201.3ms（3.15ms/格）；改为 `buildArea` 后 64 格中位 **8.8ms（复跑 9.2ms，0.14ms/格，约 22–23×）**，4 格起不再随格数线性增长 |
 | `python3 tests/audit.py frosthold-threejs.html s40` | **13/13 passed**：岗位±/农田自动/停产线/作物/休耕/采伐开关/树种/职业上限均由真实 DOM 点击触发，observe 与原生存档同 CLI 一致 |
 | `python3 tests/audit.py frosthold-threejs.html s42` | **14/14 passed**：真实拖拽连片耕地只调用 `buildArea`（9+4 格）；提交后仍保留 `plot` 模式与下一次预览；单座建筑放下后模式保留且预览恢复可见、可连续建造；CLI `buildarea`/`build` observe 与原生存档一致 |
+| `python3 tests/audit.py frosthold-threejs.html s43` | **10/10 passed**：部分合法/全红格矩形预览与跳过提示、全红不调用 GameAPI、模式保留、全红后继续建 1 格 |
+| `python3 tests/audit.py frosthold-threejs.html s44` | **7/7 passed**：移动端真实触屏两角点选、确认经 `buildArea` 建 4 格、模式保留、再点地图恢复预览并继续建下一格 |
 | `node experiments/village-depth.mjs --seeds=11,23 --years=1 --json`、`five-village-experience.mjs` 同参数 | 通过：不同种子生成不同地图与年度结果，loader 不再统一落回默认种子 |
 
 ## 未解决风险
@@ -177,4 +179,6 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 - `legalActions` 首次全图扫描约 0.17 秒，同状态缓存命中约 1 毫秒；120 秒推进后因伐木改变 `removedForest` 只重算 `gather/hunter`，约 28 毫秒。种子 11 五条路线总模拟时间由 Phase A 精确计数版的 134.5 秒降至 92.9 秒；三种子 15 组总模拟时间由 352.6 秒降至 283.5 秒（合并最新主线后复跑；旧截断基线 262.0 秒，结果除耗时外与两者一致）。当前剩余差距主要来自状态变化后的首次扫描、`legalActions` 每次计算状态指纹以及 `sites()` 调用。
 - 规则策略的“仓容≥85% 扩仓”在种子 11/23 没成功扩仓，原因是当时木材不够；这符合真实资源约束，但也说明规则没有提前为粮仓留木材（观察到最终仓容 96% 才停在 20 木门槛附近，是下一轮可改进的策略点，不是经济规则问题）。
 - 时间/随机事件验收只覆盖 5 年；50 人、10 年、多季节/多霜冻序列尚未跑。
-- 连片耕地已改走 `GameAPI.buildArea`：64 格中位从 201.3ms 降到 8.8ms（复跑 9.2ms，约 22–23×），全局检查一次、逐格局部检查并复用统一 `placeBuilding`，顺序部分成功语义与逐格 build 完整状态一致；批量提交后浏览器仍停留在放置模式并可继续预览下一块（见 `docs/plot-batch-benchmark.md`）。旧实验 loader `village-depth.mjs` / `five-village-experience.mjs` 已修复 seed 注入；旧 `docs/village-depth.md` 归档数字需注意是修复前结果。
+- 连片耕地已改走 `GameAPI.buildArea`：64 格中位从 201.3ms 降到 8.8ms（复跑 9.2ms，约 22–23×），全局检查一次、逐格局部检查并复用统一 `placeBuilding`，顺序部分成功语义与逐格 build 完整状态一致；批量提交后浏览器仍停留在放置模式并可继续预览下一块（见 `docs/plot-batch-benchmark.md`）。
+- 发现历史 `tests/touch_browser.py` 仍使用改版前的 `[data-mobile-tool]` 选择器，在当前主线会超时（与本次 `buildArea` 无关）；本轮未改写该旧脚本，改用 `s44` 以当前移动端 UI 覆盖新增的触屏连片耕地确认/预览路径。
+- 旧实验 loader `village-depth.mjs` / `five-village-experience.mjs` 已修复 seed 注入；旧 `docs/village-depth.md` 归档数字需注意是修复前结果。

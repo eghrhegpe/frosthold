@@ -47,16 +47,16 @@ T(N) \approx N \cdot (T_{\text{fingerprint}} + T_{\text{site scan}})
 语义：
 
 - **全局检查一次**：`gameApiBuildState` 只调用一次，统一检查阶段锁定、资源、功能禁用与 `no_legal_site`；参数非法（空 cells、非整数坐标、超过 4096 格、非法 variant/rot）在任何写入前拒绝，零副作用。
-- **逐格局部检查**：按 `cells` 给定顺序逐格 `canPlace`、`buildingShortage`，每个成功格仍调用统一 `placeBuilding(..., batch=true)`，不绕过成本/清障/施工队列/建筑 ID 分配。
+- **逐格局部检查**：按 `cells` 给定顺序逐格检查批内剩余资源 `buildingShortage` 与选址 `canPlace`（顺序与单格 `build` 的全局检查一致：资源不足 `shortage` 优先于选址阻塞 `blocked`），每个成功格仍调用统一 `placeBuilding(..., batch=true)`，不绕过成本/清障/施工队列/建筑 ID 分配。
 - **顺序部分成功**：失败的格记录 `{ok:false,x,z,code,error}` 并继续后续格，已成功格不回滚；`results` 保持请求格序，`failures` 为失败子集，`succeeded/failed/complete/partial` 为汇总。
 - **一次收尾**：每个成功格仍执行 `clearDropFootprint()`（保持与逐格 `build` 一致的地面批次位置），整个批次结束后 `refreshHUD()` 只调用一次。
 - **返回**：至少成功一格返回 `{ok:true,result:{mode:'partial_sequential',requested,succeeded,failed,complete,partial,results,failures,...}}`；全部失败返回 `{ok:false,code:第一个失败码,error,result}`。
-- **等价性**：`tests/game-api.mjs` 的 GA18 对同一组含重复格的坐标同时跑“逐格 build”和一次 `buildArea`，比对完整 `observe()`、原生存档、live 状态与建筑 ID 一致；GA19 覆盖全局 locked/shortage 零副作用、批内资源耗尽时第一格成功第二格 `shortage`、全失败零副作用。
+- **等价性**：`tests/game-api.mjs` 的 GA18 对同一组含重复格的坐标同时跑“逐格 build”和一次 `buildArea`，比对完整 `observe()`、原生存档、live 状态与建筑 ID 一致；GA19 覆盖全局 locked/shortage 零副作用、批内资源耗尽时第一格成功第二格 `shortage`、全失败零副作用；GA20 在推进 260 秒后的中期世界（已有地面批次、村民施工任务、木材边界）对比两路径完整存档/live/observe，并回归了“缺料格同时选址非法时 `buildArea` 曾报 blocked、单格 build 报 shortage”的失败码优先级差异；GA21 用 24 组确定性差分随机用例（多种子/建筑/朝向/重复格/越界格）比对成功模式、建筑 ID、失败码与最终状态。
 
 ### 浏览器/CLI 接入
 
 - `src/31-placement.js` 的 `plantRectangle` 把矩形内 `plotRectangle` 判为 `ok` 的格一次提交 `buildArea`，不再逐格调用 `build`。
-- **放置模式与预览保留**：批量提交后仍停留在 `plot` 放置模式、建造卡片保持激活，下一次拖拽立即显示矩形预览与可建格数；单座建筑放下后也保持原放置模式，鼠标移到下一个位置时建筑预览恢复可见（S42 用真实鼠标操作验证）。
+- **放置模式与预览保留**：批量提交后仍停留在 `plot` 放置模式、建造卡片保持激活，下一次拖拽立即显示矩形预览与可建格数；单座建筑放下后也保持原放置模式，鼠标移到下一个位置时建筑预览恢复可见（S42 用真实鼠标操作验证）。S43 进一步覆盖部分合法（2 格已占用 → 预览可建 4 格·跳过 2 格）与全红格（可建 0 格·请避开红格 → 不调用 GameAPI、不新增建筑、仍保留模式），并验证之后继续拖拽可正常建 1 格。S44 用真实触屏事件验证移动端两角点选 → 确认经 `buildArea` 建 4 格 → 仍停留 `plot` 模式 → 再点地图立即恢复预览并可继续确认建下一格。
 - `experiments/play-cli.mjs` 新增 `buildarea <type> <x1> <z1> <x2> <z2> [rot]`，按与浏览器矩形相同的 `z` 外层、`x` 内层顺序生成 cells，并把完整 `buildArea` 动作写入动作账本。
 
 ## 实际结果（改造后 `buildArea`）
@@ -85,11 +85,15 @@ node build.mjs
 node experiments/plot-batch-benchmark.mjs --rounds=5
 node tests/game-api.mjs
 python3 tests/audit.py frosthold-threejs.html s42
+python3 tests/audit.py frosthold-threejs.html s43
+python3 tests/audit.py frosthold-threejs.html s44
 ```
 
 ## 相关验证
 
-- `node tests/game-api.mjs`：**19/19 passed**（新增 GA18 buildArea 与逐格 build 完整状态等价；GA19 全局限制/批内 shortage/全失败零副作用）。
-- `node tests/core.mjs`：**497/497 passed**（412 fresh sims，182.6s）。
+- `node tests/game-api.mjs`：**22/22 passed**（新增 GA18 buildArea 与逐格 build 完整状态等价；GA19 全局限制/批内 shortage/全失败零副作用；GA20 中期完整状态与失败码优先级；GA21 24 组确定性差分随机；GA22 CLI 反向坐标矩形/全失败不写账本/buildingType 别名）。
+- `node tests/core.mjs`：**521/521 passed**（420 fresh sims，180.6s）。
 - `python3 tests/audit.py frosthold-threejs.html s42`：**14/14 passed**：真实拖拽 3×3、2×2 连片耕地只调用 `buildArea`；提交后仍停留 `plot` 模式并继续预览/提交；单座 `gather` 放下后模式保留、预览重新可见、可继续放下第二座；CLI `buildarea`/`build` 的 observe 与原生存档一致。
+- `python3 tests/audit.py frosthold-threejs.html s43`：**10/10 passed**：部分合法/全红格矩形的预览文案、跳过提示、无副作用与模式保留；全红后继续拖拽可建 1 格。
+- `python3 tests/audit.py frosthold-threejs.html s44`：**7/7 passed**：移动端真实 touch 两角点选、确认经 `buildArea` 建 4 格、确认后模式保留与下一格预览/确认。
 - 旧实验 loader `village-depth.mjs`、`five-village-experience.mjs` 已修复 `?new=1&seed=` 注入（见 `docs/game-api-and-autonomous.md`）。
