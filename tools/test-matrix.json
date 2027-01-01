@@ -167,7 +167,7 @@
     },
     {
       "id": "architecture-isolation",
-      "seconds": 5,
+      "seconds": 16,
       "commands": [
         [
           "node",

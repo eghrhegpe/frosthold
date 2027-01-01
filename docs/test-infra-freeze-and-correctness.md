@@ -76,7 +76,7 @@ quick（隔离缓存 `/tmp/frosthold-final4`，避免与主线缓存混用）：
 | 同上 | 2 | 18701ms | 60630ms（324.2%） | 358MB | 0.107 | 1.70× |
 | 同上 | 3 | 26800ms | 96830ms（361.3%） | 561MB | 0.112 | 1.78× |
 
-结论：单个 Node 重测试进程实际可吃 1.6–1.9 个逻辑核，当前 `weight=1` 对重测试偏乐观、`weight=2` 对 core/release 接近实测，但本轮按“冻结功能、不增统计字段”原则不改默认权重。第三进程边际吞吐收益很小（architecture-isolation 2→3 仅 +4.7%），而单项延迟继续上升；交互式等待与批量吞吐应分别选择并发。矩阵标称 `architecture-isolation` 5s、实测单进程墙钟 15.77s（约 3× 低估算时），属于选测估时偏差，暂未改矩阵秒数。
+结论：单个 Node 重测试进程实际可吃 1.6–1.9 个逻辑核，当前 `weight=1` 对重测试偏乐观、`weight=2` 对 core/release 接近实测，但本轮按“冻结功能、不增统计字段”原则不改默认权重。第三进程边际吞吐收益很小（architecture-isolation 2→3 仅 +4.7%），而单项延迟继续上升；交互式等待与批量吞吐应分别选择并发。矩阵标称 `architecture-isolation` 5s、实测单进程墙钟 15.77s（约 3× 低估算时），属于选测估时偏差，本轮已按实测将矩阵估时由 5s 修正为 16s。
 
 core 热运行热点（`node --cpu-prof tests/core.mjs --parallel-core`，一次运行墙钟 124.0s、524/524；profiler 有少量开销）：约 106.4s 的采样落在共享运行时 `frosthold-module.js`，`tests/core.mjs` 自身只有约 8.5s（`makeStub`/`get`/`set` 等检查夹具），原生/GC 约 8.1s。按函数聚合自耗时靠前：`stepVillagers` 15.7s、匿名函数 7.3s、GC 6.9s、`stepWorld` 6.0s、`syncVillagerInstance` 4.6s、`commitVillagerInstances` 4.2s、`productionQueue` 3.6s、`clamp` 2.7s、`forestRange` 2.4s、`reachableApproach` 2.2s。结论：热缓存后剩余 117s 主要是 421 次非 T6.4 新局 boots/步进及渲染/同步逻辑，没有单一可摘除的检查单元；若还要显著降 core 耗时，应减少重复新局/合并同类断言或减少运行中实例同步，而不是继续加缓存层。
 
@@ -137,6 +137,6 @@ git worktree remove --force /tmp/frosthold-old-f44
 - `tools/test-plan.mjs`：`executeGroupWithCache` 的包装命令/单核降级/诊断汇总；保留远端基线与 CAS 逻辑。
 - **风险 1（待验证）**：若 `cpu-budget-exec.mjs` 包装进程本身被 KILL 而它 spawn 的命令子进程仍存活，槽位会按包装 PID 已死被回收（父死子活问题被收窄到包装进程层，未彻底根除）；本轮已验证的是“test-plan 父进程被杀”场景。
 - **风险 2（待验证）**：`.reap` 锁自身在持有者崩溃后的过期接管仅按常规 live/过期判断，未做多次崩溃后的专项压力负控；不同进程使用不一致的 `FROSTHOLD_CPU_BUDGET` 仍可能超额占槽；weight-1 短任务持续抢占是否饿死 weight-2 大任务尚未实测。
-- **风险 3（数据缺口）**：core 热运行仍约 117s；Node CPU profile 已把约 106s 归到共享运行时的 `stepVillagers`/`stepWorld`/GC/实例同步等步进热点，`tests/core.mjs` 自身仅约 8.5s，但尚未把耗时逐条映射到具体 check 名称（421 次新局 boots 分散在多个检查块中）。矩阵对 `architecture-isolation` 的 5s 估时明显低于实测 15.77s；本轮未改选测秒数/默认权重。
+- **风险 3（数据缺口）**：core 热运行仍约 117s；Node CPU profile 已把约 106s 归到共享运行时的 `stepVillagers`/`stepWorld`/GC/实例同步等步进热点，`tests/core.mjs` 自身仅约 8.5s，但尚未把耗时逐条映射到具体 check 名称（421 次新局 boots 分散在多个检查块中）。矩阵对 `architecture-isolation` 的旧估时 5s 明显低于实测 15.77s，已修正为 16s；本轮未改默认权重。
 - **风险 4（契约维护）**：`ROW_FIELDS` 是人工维护的 16 列行契约，若 `challenge_golden.json` 未来增减字段需同步测试；动态读取审计（LD_PRELOAD）是在新增 `cpu-budget-exec.mjs` 之前做的，本轮补了矩阵清单但未重跑动态观测；`tests/t64-cache.mjs` 仍按整组三种子命中读取、组锁仍为整组锁，本轮按评审边界未加单种子调度层。
 - **未在最终树运行**：完整 browser 组与 release 长跑未在本轮最终树验证；最终树只完成上述短契约、quick 冷热与完整 core（以及后续主线 `changed --record-base` 记录，见提交后的收口记录）。验收结论不应复用其他代码树的 browser/release 记录。
