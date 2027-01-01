@@ -68,6 +68,25 @@ function fieldCropLabel(b){
  const ids=[...new Set(fieldGroup(b).map(fieldCropId))];
  return ids.length===1?cropDefinitions[ids[0]].label:'混种';
 }
+// 玩家面向的作物属性：全部从 cropDefinitions 派生，供检查面板选项下方的小字使用。
+function cropMatureSeasonText(def){
+ const names=['春','夏','秋','冬'];let heat=0;
+ for(let i=0;i<names.length;i++){
+  const gain=FARM_SEASON_SECONDS*(Number(def.growth?.[i])||0);
+  if(gain>0&&heat+gain>=def.maturity-1e-9){
+   const frac=(def.maturity-heat)/gain;
+   return frac>=0.999?'秋初成熟':names[i]+'季成熟';
+  }
+  heat+=gain;
+ }
+ return '';
+}
+function cropTraitText(cropId){
+ const def=cropDefinitions[cropId];if(!def)return '';
+ const kind=def.goods==='rawGrain'?'原粮':FOOD_KIND_LABELS[def.foodKind]||'口粮';
+ const use=def.goods==='rawGrain'?'可磨粉':'直接即食';
+ return `${def.yield} ${kind}/格 · ${cropMatureSeasonText(def)} · ${use}`;
+}
 function cropStage(crop){
  if(!crop)return 0;
  // Older saves retain their existing crop and its original maturation time.

@@ -79,6 +79,10 @@ const treeSpecies={
  oak:{label:'橡树',saplingSeasons:6,lumberYield:4,scale:1},
  pine:{label:'松树',saplingSeasons:4,lumberYield:5,scale:1.12},
 };
+function treeSpeciesTraitText(id){
+ const sp=treeSpecies[id];if(!sp)return '';
+ return `成材 ${sp.lumberYield||4} 木材 · 补种 ${sp.saplingSeasons||6} 季成材`;
+}
 const trunkGeo=new THREE.CylinderGeometry(.09,.13,.48,5);
 const treePositions=bootWorld.treePositions;
 const treeById=new Map(treePositions.map(p=>[p.id,p]));let treeIdSeq=treePositions.length;

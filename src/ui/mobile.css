@@ -379,3 +379,7 @@
 .upgrade-rows li{min-height:42px}
 .upgrade-during{padding:8px 11px;border-radius:12px}
 #inspect #upgradeBuilding{margin-bottom:0;padding:10px 11px;border-radius:14px}
+
+/* 作物/树种选项属性行（手机） */
+#inspect .inspect-radio-row button{min-height:56px;padding:7px 8px;border-radius:12px}
+#inspect .inspect-radio-row .radioMeta{font-size:10.5px;line-height:1.35}

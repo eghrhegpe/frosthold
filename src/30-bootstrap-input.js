@@ -139,6 +139,9 @@ function refreshForestInspect(b){
  for(const [species,id] of Object.entries(forestSpeciesControls)){
   const button=$(id);setRadioState(button,activeSpecies===species);
   button.disabled=!options.plant;
+  const meta=$(id+'Meta'),trait=typeof treeSpeciesTraitText==='function'?treeSpeciesTraitText(species):'';
+  if(meta&&meta.textContent!==trait)meta.textContent=trait;
+  button.title=trait;
  }
  if(speciesGroup){
   speciesGroup.classList.toggle('disabled',!options.plant);
@@ -179,7 +182,12 @@ for(const [species,id] of Object.entries(forestSpeciesControls))$(id).onclick=()
 const cropControls={barley:'cropBarley',beans:'cropBeans'};
 function refreshCropInspect(b){
  const active=fieldCropId(b);
- for(const [cropId,id] of Object.entries(cropControls))setRadioState($(id),active===cropId);
+ for(const [cropId,id] of Object.entries(cropControls)){
+  const button=$(id);setRadioState(button,active===cropId);
+  const meta=$(id+'Meta'),trait=typeof cropTraitText==='function'?cropTraitText(cropId):'';
+  if(meta&&meta.textContent!==trait)meta.textContent=trait;
+  if(button)button.title=trait;
+ }
 }
 function setFieldCrop(b,cropId){
  if(!isField(b)||!cropDefinitions[cropId]||b.removed)return;
