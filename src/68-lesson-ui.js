@@ -122,7 +122,7 @@ function lessonBook(){
  <p>铁矿 ${lessonN(resources.ore)} · 工具库存 ${lessonN(resources.tools)} · 累计交付工具 ${deliveries.tools||0} 件（自动补到岗位容量）</p></section>`}
  ${archive}
  <p class="fl-meta">按游戏时间计。1 年 360 秒，暂停时不计时，倍速会缩短实际时长。挑战任务随当前世界存档，不再独立存档。</p>
- <div class="fl-actions">${lessonButton('leave','解除挑战任务（保留世界）','quiet')}${lessonButton('reset','按当前种子重开世界','quiet')}</div>`;
+ <div class="fl-actions">${lessonButton('reset','按当前种子重开世界','quiet')}</div>`;
 }
 function renderLesson(content){
  const f=lessonFlow(),c=lessonCropEta(),r=foodHorizon().seconds;
@@ -130,6 +130,7 @@ function renderLesson(content){
  content.innerHTML=`<div class="fl-wrap"><div class="fl-tabs">${tabs.map(([k,t])=>lessonButton('tab:'+k,t,k===lessonTab?'chosen':'','aria-pressed="'+(k===lessonTab)+'"')).join('')}</div>
  <div class="fl-between fl-clock"><b>${now} ${lesson.result?'· 已结算':'/ 30:00'}</b><span>只吃现粮约 ${Math.floor(r)} 秒</span></div>
  <div class="fl-track"><i style="width:${Math.min(100,gameTime/18)}%"></i></div>
+ <div class="fl-exit"><span>挑战是可选任务；解除后继续自由经营，不删建筑、人口、库存和世界存档。</span>${lessonButton('leave','解除挑战 · 继续自由经营','quiet')}</div>
  ${lessonTab==='plan'?lessonPlanView(f,c):lessonTab==='flow'?lessonGrainView(f,c):lessonBook()}</div>`;
 }
 function lessonRoutePreview(p,why){

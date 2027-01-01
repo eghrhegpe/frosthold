@@ -65,8 +65,10 @@ def scenario(pw, url):
             assert attached['search'] == '', attached['search']
             assert '本季' in attached['panel'] and '年账' in attached['panel'], attached['panel']
             page.screenshot(path=str(SHOTS / 'first30_attached.png'), full_page=False)
+            exit_box = page.evaluate('''() => { const b=document.querySelector('#pageContent [data-lesson="leave"]'); if(!b) return null; const r=b.getBoundingClientRect(); const pp=document.getElementById('pagePanel'); return {text:b.textContent.trim(), visible:r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight, top:Math.round(r.top), bottom:Math.round(r.bottom), scrollTop:pp.scrollTop}; }''')
+            assert exit_box and exit_box['visible'] and '解除挑战' in exit_box['text'] and exit_box['scrollTop'] == 0, exit_box
             page.locator('[data-lesson="tab:book"]').first.click()
-            page.wait_for_function("window.__frost && document.body.innerText.includes('解除挑战任务（保留世界）')", timeout=5000)
+            page.wait_for_function("window.__frost && document.body.innerText.includes('解除挑战 · 继续自由经营')", timeout=5000)
             page.screenshot(path=str(SHOTS / 'first30_book.png'), full_page=False)
 
         with step_check("S52.3 reload restores the attached challenge with unchanged world id/terrain/buildings"):

@@ -43,6 +43,9 @@
 .fl-between,.fl-card header,.fl-row {display:flex;align-items:baseline;justify-content:space-between;gap:5px}
 .fl-between span,.fl-card header span,.fl-row span,.fl-actions span {color:var(--muted);font-size:11px}
 .fl-clock {margin:10px 0 5px}
+.fl-exit {display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:8px 0 2px;padding:7px 8px;border:1px solid #96a69633;border-radius:8px;background:#ffffff06}
+.fl-exit span {font-size:11px;line-height:1.45;color:var(--muted)}
+.fl-exit button {width:100%;border:1px solid #96a69655;color:#d9d4c0;white-space:nowrap}
 .fl-clock b,.fl-sub,.fl-card header span,.fl-row time {color:var(--gold)}
 .fl-track {background:#0f211e;height:4px;border-radius:8px;overflow:hidden}
 .fl-track i {display:block;height:100%;background:#deb96f}
