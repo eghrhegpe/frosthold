@@ -19,7 +19,7 @@
 
 收据记录实际命令、种子/年份/模式范围、执行源提交/树/dirty/变化路径、依赖输入 SHA256、运行环境/配置指纹（含 Python 版本）、执行时间与退出码、日志及其 SHA256。共享拼接运行时的测试仍保守使用完整非文档输入闭包；只有经代码核对并显式声明 `cacheInputs` 的组（当前 `selector`、`python-contracts`、独立 `worker` t64 契约）才按声明文件集计算指纹。`tests/test-matrix.json` 的 `reference` 定义参考套件（full 全部 Node 组 + 17 个浏览器短组，不含重复 aggregate browser 与 release-*），用于时间加权诊断。
 
-只有完整实际成功、当前命令/范围/平台/输入一致、执行前后输入不变、输出存在且没有失败/跳过、实际日志 SHA 与记录一致才复用，显示 originalHead 及当时耗时；缺失/损坏/旧 schema 或最新运行失败会重新运行。同一指纹的最新失败使先前绿收据失效。收据是本地可信运行记录而非远程签名凭证。失效原因按 `inputs-changed`（列出变化文件）、`previous-failed`、`log-hash-mismatch`、`fingerprint-mismatch` 等记录。相同指纹的并发请求通过 `.git/frosthold-test-cache/locks/<fingerprint>.lock` 单飞合并，获得者再次检查收据，后到者复用其结果；凭证写入使用 PID+随机后缀临时文件原子 rename。Audit 的 `SUMMARY` 必须非空且零失败，不能依赖其退出0；longrun 必须实际输出完整 1/5/10 年且配对守恒通过，不能接受空 `every([])`。浏览器不能启动时如实失败，不能被空结果冒充。
+只有完整实际成功、当前命令/范围/平台/输入一致、执行前后输入不变、输出存在且没有失败/跳过、实际日志 SHA 与记录一致才复用，显示 originalHead 及当时耗时；缺失/损坏/旧 schema 或最新运行失败会重新运行。A→B→A 时直接读取当前指纹的唯一精确路径，其他指纹更晚的 mtime 仅用于缺失时诊断，不能阻挡或代替精确凭证。同一指纹的最新失败使先前绿收据失效；精确凭证损坏亦不得退回其他凭证。收据是本地可信运行记录而非远程签名凭证。失效原因按 `inputs-changed`（列出变化文件）、`previous-failed`、`log-hash-mismatch`、`fingerprint-mismatch` 等记录。相同指纹的并发请求通过 `.git/frosthold-test-cache/locks/<fingerprint>.lock` 单飞合并，获得者再次检查收据，后到者复用其结果；复用前重新验证输入指纹，若读取日志或等待执行权期间输入变化则拒绝原计划，不写错指纹凭证；凭证写入使用 PID+随机后缀临时文件原子 rename。Audit 的 `SUMMARY` 必须非空且零失败，不能依赖其退出0；longrun 必须实际输出完整 1/5/10 年且配对守恒通过，不能接受空 `every([])`。浏览器不能启动时如实失败，不能被空结果冒充。
 
 ## 测试效率诊断
 
