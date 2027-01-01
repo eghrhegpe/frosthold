@@ -1,0 +1,10 @@
+{
+  "w": 3,
+  "d": 3,
+  "beds": 18,
+  "variants": [
+    {"id": "single", "label": "正面单门", "accessPoints": [{"x": 0, "z": 2, "roles": ["worker", "cargo"], "penalty": 0}]},
+    {"id": "dual", "label": "正面双门", "accessPoints": [{"x": -1, "z": 2, "roles": ["worker", "cargo"], "penalty": 0}, {"x": 1, "z": 2, "roles": ["worker"], "penalty": 0}]},
+    {"id": "service", "label": "正门＋后侧柴棚", "accessPoints": [{"x": 0, "z": 2, "roles": ["worker"], "penalty": 0}, {"x": 1, "z": -2, "roles": ["cargo"], "penalty": 0}]}
+  ]
+}

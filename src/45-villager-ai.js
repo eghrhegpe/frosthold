@@ -524,15 +524,18 @@ function moveAlongPath(v,dt,speed){
    mx=sx;mz=sz;
   }
  }
+ if(v._trafficCell==null){
+  const ox=Math.floor(v.x+HALF_W),oz=Math.floor(v.z+HALF_H);
+  if(ox>=0&&oz>=0&&ox<GRID_W&&oz<GRID_H)v._trafficCell=oz*GRID_W+ox;
+ }
  v.x+=mx;v.z+=mz;
  const nx=Math.floor(v.x+HALF_W),nz=Math.floor(v.z+HALF_H),nk=nz*GRID_W+nx;
  if(nk>=0&&nk<trafficCounts.length){
-  if(v._trafficCell==null)v._trafficCell=nk;
-  else if(v._trafficCell!==nk){
+  if(v._trafficCell!=null&&v._trafficCell!==nk){
    trafficCounts[nk]+=1;
    if(carryingLot(v)||(v.carry&&v.carryAmount>0))trafficLoaded[nk]+=1;
-   v._trafficCell=nk;
   }
+  v._trafficCell=nk;
  }
  return false;
 }

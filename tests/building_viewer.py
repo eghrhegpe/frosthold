@@ -140,6 +140,85 @@ def check_upgrade_prototypes(page):
     return failures
 
 
+def check_apartment_study(page):
+    study = json.loads((ROOT / 'tools/building-viewer/apartment-study.json').read_text(encoding='utf-8'))
+    failures = []
+    if (page.locator('#selVariant').input_value() != 'service'
+            or not page.locator('[data-rot="2"]').evaluate('(e) => e.classList.contains("on")')):
+        failures.append('apartment-url')
+    page.locator('#selType').select_option('house')
+    if (page.locator('#selVariant').input_value() or page.locator('#accessLegend').is_visible()
+            or page.evaluate('() => window.__viewer.accessMarkers().length')):
+        failures.append('apartment-type-switch')
+    page.locator('#selType').select_option('apartment')
+    ids = [row['id'] for row in study['variants']]
+    if (page.locator('#selVariant option').evaluate_all('(opts) => opts.map(o => o.value)') != ids
+            or page.locator('#selVariant').input_value() != 'single'
+            or not page.locator('#accessLegend').is_visible()
+            or f"假设床位 {study['beds']}" not in page.locator('#stats').inner_text()):
+        failures.append('apartment-controls')
+    outcomes = page.evaluate("""study => {
+      const v = window.__viewer;
+      const def = v.def('apartment');
+      const failures = [];
+      if (!def.prototype || def.w !== study.w || def.d !== study.d || def.beds !== study.beds)
+        failures.push('preview-definition');
+      const close = (a, b) => Math.abs(a - b) < 1e-5;
+      const xy = (x, z, rot) => [[x,z], [z,-x], [-x,-z], [-z,x]][rot];
+      let size, baseline;
+      const checks = [];
+      for (const { id, accessPoints } of study.variants) {
+        v.set({ type:'apartment', variant:id, rot:0, progress:1, season:'spring', access:true });
+        const found = v.variants('apartment').find(m => m.key === id);
+        const structure = v.structure();
+        if (!found?.prototype || structure.triangles === 0) failures.push(`${id}/variant`);
+        if (!baseline) baseline = structure;
+        if (!size) size = structure.size;
+        if (!['x', 'y', 'z'].every(k => close(size[k], structure.size[k]))) failures.push(`${id}/envelope`);
+        const local = v.geometry();
+        const roles = new Set(local.meshes.map(m => m.role));
+        for (const role of ['plinth', 'frame', 'stair', 'storey-beam', 'roof', 'front-door'])
+          if (!roles.has(role)) failures.push(`${id}/missing-${role}`);
+        if (['service-bay','firewood','supply-sack'].some(role => roles.has(role) !== (id === 'service')))
+          failures.push(`${id}/rear-shed`);
+        const beamYs = new Set(local.meshes.filter(m => m.role === 'storey-beam').flatMap(m => m.tris.flatMap(t => [t[1], t[4], t[7]])));
+        if (beamYs.size !== 6) failures.push(`${id}/storeys`);
+        for (let rot = 0; rot < 4; rot++) {
+          v.set({rot});
+          const { meshes, origin } = v.geometry({world:true});
+          const [w, d] = rot % 2 ? [def.d, def.w] : [def.w, def.d];
+          if (meshes.some(({tris}) => tris.some(t => [0,3,6].some(i =>
+              Math.abs(t[i] - origin.x) > w / 2 + .001 || Math.abs(t[i + 2] - origin.z) > d / 2 + .001))))
+            failures.push(`${id}/bounds/r${rot}`);
+          const drawn = v.accessMarkers();
+          if (drawn.length !== accessPoints.length) failures.push(`${id}/marker-count/r${rot}`);
+          for (const p of accessPoints) {
+            const m = drawn.find(m => m.x === p.x && m.z === p.z);
+            const [x, z] = xy(p.x, p.z, rot);
+            if (!m?.visible || m.roles.join() !== p.roles.join() || m.penalty !== p.penalty ||
+                !close(m.world.x, origin.x + x) || !close(m.world.z, origin.z + z))
+              failures.push(`${id}/marker-${p.x},${p.z}/r${rot}`);
+          }
+        }
+        v.set({progress:.3});
+        if (v.getState().stats.roofHidden <= 0) failures.push(`${id}/roof-stage`);
+        checks.push({id, triangles:structure.triangles});
+      }
+      v.set({variant:'single', progress:1, rot:0});
+      if (JSON.stringify(v.structure()) !== JSON.stringify(baseline) || v.accessMarkers().length !== 1)
+        failures.push('single/restored');
+      const before = v.structure();
+      v.set({access:false});
+      if (v.accessMarkers().some(m => m.visible) || JSON.stringify(v.structure()) !== JSON.stringify(before))
+        failures.push('access/hidden');
+      v.set({access:true});
+      return {checks, failures};
+    }""", study)
+    failures.extend(outcomes['failures'])
+    print(f"  {'PASS' if not failures else 'FAIL'} apartment (geometry + access markers, four rotations): {outcomes['checks']}")
+    return failures
+
+
 def smoke(args):
     html = ROOT / "building-viewer.html"
     if not html.is_file():
@@ -148,7 +227,8 @@ def smoke(args):
     failures = []
     with sync_playwright() as pw:
         b, ctx = launch(pw, 900, 700)
-        page, errors = open_viewer(ctx, url)
+        page, errors = open_viewer(ctx, url + '?type=apartment&variant=service&rot=2')
+        failures.extend(check_apartment_study(page))
         types = page.evaluate("() => window.__viewer.types")
         print("types:", len(types), types)
         for t in types:

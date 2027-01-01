@@ -1889,7 +1889,7 @@
       "reason": "real exterior access, gathering footprint and forestry opportunity costs"
     },
     {
-      "match": "^tests/building-access\\.mjs$|^tests/warehouse-prototype\\.mjs$|^experiments/(access-point-(patch|selftest)|access-short-experiment|warehouse-prototype-.*)\\.m?js$|^src/(10-defs-buildings|10b-building-access|40-pathfinding)\\.js$",
+      "match": "^tests/building-access\\.mjs$|^tests/warehouse-prototype\\.mjs$|^experiments/(access-point-(patch|selftest)|access-short-experiment|warehouse-prototype-.*)\\.m?js$|^src/(10-defs-buildings|10b-building-access|31-placement|40-pathfinding|61-game-api)\\.js$",
       "groups": [
         "building-access"
       ],

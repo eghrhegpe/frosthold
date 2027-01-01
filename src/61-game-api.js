@@ -816,6 +816,13 @@ function gameApiExplain(target){
   if(!b)return {ok:false,error:'建筑不存在'};
   const building=gameApiBuildingSummary(b);
   building.exteriorAccess=siteExteriorAccess(b);
+  if(typeof buildingAccessFacts==='function'){
+   building.accessFacts=buildingAccessFacts(b,'*');
+   if(typeof buildingAccessRuntimeFacts==='function'){
+    const runtime=buildingAccessRuntimeFacts(b,null,'*');
+    building.accessRuntime={availableStations:runtime.availableStations,reachableStations:runtime.reachableStations,reachableCells:runtime.reachableCells};
+   }
+  }
   if(b.type==='lumber') {const plan=forestryPlan(b,null,true);building.forestry={matureTrees:forestMatureIn(b),eligibleCuts:b.progress>=1&&b.active!==false&&plan.cutAllowed?plan.allowedCuts.size:0,reserve:plan.reserve,tokens:plan.tokens};}
   return {ok:true,time:gameApiRound(gameTime,2),building,blockers:gameApiBuildingBlockers(b,building.work,building.production),detail:siteFacts?siteFacts(b)?.[3]||'':''};
  }
@@ -826,12 +833,12 @@ function gameApiExplain(target){
   const positioned=Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3;
   const at=positioned?{type,x:target.x,z:target.z,rot:target.rot??0}:null;
   const footprint=at?footprintCells(type,at.x,at.z,at.rot):null;
-  const spatial=footprint?.length&&footprint.every(Boolean)?{placementBlockReason:placeBlockReason(type,at.x,at.z,at.rot),constructionExteriorAccess:siteExteriorAccess(at,true),gatheringImpact:siteForageImpact(new Set(footprint))}:{};
+  const spatial=footprint?.length&&footprint.every(Boolean)?{placementBlockReason:placeBlockReason(type,at.x,at.z,at.rot),constructionExteriorAccess:siteExteriorAccess(at,true),gatheringImpact:siteForageImpact(new Set(footprint)),accessFacts:typeof buildingAccessFacts==='function'?buildingAccessFacts(at,'*'):null}:{};
   if(at&&type==='lumber'&&footprint.every(Boolean)){
    const foot=new Set(footprint),c=forestryCandidates(at,{footprint:foot,cut:true,plant:true});
    spatial.forestry={matureTrees:treePositions.reduce((n,p,id)=>n+(!removedForest.has(id)&&!stumps.has(id)&&forestRange(at,id)&&!foot.has(grid[p.cell])?1:0),0),cutCandidates:c.cut.length,plantCandidates:c.plant.length,eligibleCuts:null};
   }
-  return {ok:true,time:gameApiRound(gameTime,2),building:{type,label:def.label,cost:{...def.cost},funded:st.funded,hasLegalSite:st.hasLegalSite,disabled:st.disabled,shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
+  return {ok:true,time:gameApiRound(gameTime,2),building:{type,label:def.label,hasAccessDef:typeof buildingAccessHasDef==='function'?buildingAccessHasDef(type):false,cost:{...def.cost},funded:st.funded,hasLegalSite:st.hasLegalSite,disabled:st.disabled,shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
    siteCount:st.siteCount,siteCountExact:true,sites:!st.disabled?gameApiSites(type,3):[],...spatial,
    ...(type==='gather'&&Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3?
     {forage:forageRangeStats(target,new Set(footprintCells(type,target.x,target.z,target.rot??0).filter(Boolean)))}:{}),

@@ -189,6 +189,7 @@ function addRoadUpgradeMesh(t){
  g.position.set(t.wx,t.y,t.wz);world.add(g);t.roadUpgradeMesh=g;
 }
 function removeRoadUpgradeMesh(t){if(t.roadUpgradeMesh){world.remove(t.roadUpgradeMesh);t.roadUpgradeMesh=null}}
+function roadUpgradeWoodRefundTotal(tiles){return tiles.reduce((n,t)=>n+roadUpgradeWoodRefund(t),0);}
 function roadUpgradeWoodRefund(t){
  if(entityMaterialsEnabled())return Math.floor((Number.isFinite(t.roadPaidWood)?t.roadPaidWood:0)*.5);
  return Math.max(1,Math.floor(roadTileCost(t)*.5));
@@ -389,7 +390,8 @@ function pave(path,instant=false,opts={}){
   const label=stone?(upgrades.length?'石路':'石路'):('道路'+(bridges?'（含 '+bridges+' 格桥梁）':''));
   const parts=[];if(fresh.length)parts.push('新铺 '+fresh.length+' 格');if(upgrades.length)parts.push('升级 '+upgrades.length+' 格木路');
   const cost=stone?stoneCost+' 石料':wood+' 木材';
-  message('已'+(parts.join('、')||('铺 '+fresh.length+' 格'+label))+'，消耗 '+cost+'。');
+  const refund=upgrades.length?roadUpgradeWoodRefundTotal(upgrades):0;
+  message('已'+(parts.join('、')||('铺 '+fresh.length+' 格'+label))+'，消耗 '+cost+(upgrades.length?'，升级退旧木 '+refund:'')+'。');
   return true;
  }
  const {jobs}=clearingQuote(fresh,'clearLand');
@@ -408,7 +410,8 @@ function pave(path,instant=false,opts={}){
  shadowDirty=true;refreshHUD();
  const parts=[];if(fresh.length)parts.push('新铺 '+fresh.length+' 格');if(upgrades.length)parts.push('升级 '+upgrades.length+' 格木路');
  const label='石路';const cost=stone?stoneCost+' 石料':wood+' 木材';
- message('已规划 '+(parts.join('、')||(fresh.length+' 格'+label))+'，消耗 '+cost+'；空闲居民将到场施工。');
+ const refund=upgrades.length?roadUpgradeWoodRefundTotal(upgrades):0;
+ message('已规划 '+(parts.join('、')||(fresh.length+' 格'+label))+'，消耗 '+cost+(upgrades.length?'（升级完工退旧木 '+refund+'）':'')+'；空闲居民将到场施工。');
  return true;
 }
 
@@ -434,7 +437,7 @@ function planLayer(geometry,count,opacity,order){
 }
 function showCells(tiles,color,handles=[]){
  tilesOverlay??=planLayer(new THREE.PlaneGeometry(.92,.92).rotateX(-Math.PI/2),GRID_W*GRID_H,.55,91);
- handlesOverlay??=planLayer(new THREE.RingGeometry(.16,.31,24).rotateX(-Math.PI/2),4,1,92);
+ handlesOverlay??=planLayer(new THREE.RingGeometry(.16,.31,24).rotateX(-Math.PI/2),64,1,92);
  const mat=new THREE.Matrix4(),ink=new THREE.Color();
  function draw(layer,items,tint){
   layer.count=0;
@@ -504,16 +507,25 @@ function updatePreview({x,z},why){
  const zone=typeof depotGeometry==='function'?depotGeometry().depot.map(k=>grid[k]):[];
  const critTiles=typeof depotCriticalDeliveryCells==='function'?depotCriticalDeliveryCells().map(k=>grid[k]):[];
  const inZone=new Set(zone),inCrit=new Set(critTiles);
+ // 建筑入口预览直接读取同一份生产事实：优先面青绿、备用面琥珀、地形/占用阻挡红，格上同时画入环。
+ const access=typeof buildingAccessFacts==='function'?buildingAccessFacts({type:mode,x,z,rot:rotation},'*'):null;
+ const accessCells=access&&access.hasAccessDef?access.cells:[];
+ const accessByKey=new Map(accessCells.map(c=>[c.gz*GRID_W+c.gx,c]));
+ const overlay=[...cells,...(mode==='mine'?grid.filter(t=>ironSite(t)&&!cells.includes(t)):[]),...zone,...critTiles];
+ const seen=new Set(overlay.map(t=>t&&t.z*GRID_W+t.x));
+ for(const c of accessCells){
+  const t=grid[c.gz*GRID_W+c.gx];
+  if(t&&!seen.has(c.gz*GRID_W+c.gx)){overlay.push(t);seen.add(c.gz*GRID_W+c.gx)}
+ }
  const tintCell=(t)=>{
+  const ac=accessByKey.get(t.z*GRID_W+t.x);
+  if(ac)return ac.blocked?planBad:ac.preferencePenalty>0?0xffc857:0x7dffd0;
   if(cells.includes(t))return why?planBad:(inCrit.has(t)?0xff9b42:planGood);
   if(inCrit.has(t))return 0xff9b42;
   if(inZone.has(t))return sealHit?planBad:0xffd94a;
   return mode==='mine'?planRock:planGood;
  };
- if(mode==='mine'){
-  const sites=grid.filter(t=>ironSite(t)&&!cells.includes(t));
-  showCells([...cells,...sites,...zone,...critTiles],tintCell);
- }else showCells([...cells,...zone,...critTiles],tintCell);
+ showCells(overlay,tintCell,accessCells.map(c=>grid[c.gz*GRID_W+c.gx]).filter(Boolean));
 }
 function planCorners({start:a,end:b}){
  if(samePoint(a,b))return [a];
@@ -579,6 +591,7 @@ function describePlan(plan,touch){
   const label=stone?'石路':'道路';
   const cost=stone?(stoneCost+' 石料'+(upgrades.length?'（含升级 '+upgrades.length+' 格）':'')):(wood+' 木材'+(bridges?'（含桥 '+bridges+' 格）':''));
   text=(path.length?'新铺 '+fresh.length+' 格'+label+(upgrades.length?' + 升级 '+upgrades.length+' 格 · ':' · ')+cost:'')+
+   (upgrades.length?' · 升级完工退旧木 '+roadUpgradeWoodRefundTotal(upgrades)+'（逐格向下取整）':'')+
    (path.length>fresh.length+upgrades.length?' · 沿用/在建 '+(path.length-fresh.length-upgrades.length)+' 格':'');
   if(jobs.size||waiting.size)text+=' · 金格先清障 '+(jobs.size+waiting.size)+' 格';
   if(waiting.size)text+='（沿用清障 '+waiting.size+' 格）';
@@ -602,6 +615,11 @@ function describePlan(plan,touch){
    if(impact)text+=' · '+impact;
    const crit=typeof depotCriticalDeliveryCells==='function'?depotCriticalDeliveryCells().length:0;
    if(crit)text+=' · 橙色关键交付格 '+crit+' 格';
+  }
+  if(preview&&typeof buildingAccessFacts==='function'&&typeof buildingAccessPreviewText==='function'){
+   const access=buildingAccessFacts({type:mode,x:end.x,z:end.z,rot:rotation},'*');
+   const accessText=buildingAccessPreviewText(access);
+   if(accessText)text+=' · '+accessText;
   }
  }
  rangeOverlay.visible=false;

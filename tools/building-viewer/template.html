@@ -23,6 +23,11 @@
   .rot-btns button.on { background: #3f5a48; border-color: #6fa07c; }
   .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; font-size: 12px; color: #c8d4cc; }
   .checks label { display: flex; align-items: center; gap: 5px; }
+  #accessLegend { font-size: 12px; color: #cfd9d2; line-height: 1.7; }
+  #accessLegend label { display: flex; align-items: center; gap: 5px; }
+  .access-marker { display: inline-block; width: .78em; height: .78em; margin: 0 .2em 0 .4em; }
+  .access-worker { background: #52decc; border-radius: 50%; }
+  .access-cargo { background: #ffbd59; }
   #stats { background: #232b2f; border: 1px solid #333e43; border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.65; color: #cfd9d2; }
   #stats b { color: #f2d99a; font-weight: 600; }
   #panel .actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
@@ -72,6 +77,11 @@
       <label><input type="checkbox" id="chkShadow" checked>阴影</label>
     </div>
     <div id="stats"></div>
+    <div id="accessLegend" hidden>
+      <label><input type="checkbox" id="chkAccess" checked>显示入口格</label>
+      <span class="access-marker access-worker" aria-hidden="true"></span>居民
+      <span class="access-marker access-cargo" aria-hidden="true"></span>货运
+    </div>
     <div class="actions">
       <button type="button" id="btnReset">重置视角</button>
       <button type="button" id="btnExport" class="primary">导出透明 PNG</button>
