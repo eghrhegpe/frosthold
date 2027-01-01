@@ -231,13 +231,12 @@ node build.mjs
 node tests/core.mjs                        # 核心回归（含 T63 世界/旧档/真入口等价）
 node tests/core.mjs --longrun --years=1,5,10
 node tests/core.mjs --lesson30             # 同世界五年挑战教学实验与契约
-python3 tests/first30_browser.py
-python3 tests/world_lifecycle.py
-python3 tests/world_manager.py
-python3 tests/starter_layout.py
-python3 tests/inspect_browser.py
-python3 tests/quick_panels.py
-python3 tests/check_align.py frosthold-threejs.html
+python3 tests/audit.py frosthold-threejs.html s48   # 原 world_manager.py + world_lifecycle.py
+python3 tests/audit.py frosthold-threejs.html s49   # 原 quick_panels.py + hud_menu_routes.py
+python3 tests/audit.py frosthold-threejs.html s50   # 原 inspect_browser.py + forester_browser.py + build_catalog.py + starter_layout.py
+python3 tests/audit.py frosthold-threejs.html s51   # 原 ui_visual_quality.py
+python3 tests/audit.py frosthold-threejs.html s52   # 原 first30_browser.py
+python3 tests/audit.py frosthold-threejs.html s53   # 原 check_align.py
 node tests/budget.mjs
 for f in tests/verify_*.mjs; do node "$f" || break; done
 node tests/material-conservation.mjs

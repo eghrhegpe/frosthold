@@ -19,8 +19,8 @@ python3 tests/audit.py frosthold-threejs.html s46
 python3 tests/audit.py frosthold-threejs.html s37 s38 s39 s40 s41 s42 s43 s44 s45 s46
 
 # 4) 正式 browser 组的其余入口（全量 audit 见下方“已知基线”）
-python3 tests/first30_browser.py          # 24 秒
-python3 tests/check_align.py frosthold-threejs.html  # 6 秒
+python3 tests/audit.py frosthold-threejs.html s52  # 25 秒（原 first30_browser.py）
+python3 tests/audit.py frosthold-threejs.html s53  # 7 秒（原 check_align.py）
 
 # 5) 测试策略/矩阵契约与预算硬门禁
 node tests/test-plan.mjs                  # 18/18
@@ -28,7 +28,7 @@ node tests/budget.mjs                     # 3/3 hard gates
 python3 tests/test_audit_scenarios.py     # 10/10
 
 # 6) 视觉质量脚本（普通运行截图写入被忽略的 tests/artifacts/ui_quality/）
-python3 tests/ui_visual_quality.py        # 5 视口 30 图，约 63 秒
+python3 tests/audit.py frosthold-threejs.html s51  # 5 视口 30 图，约 61 秒（原 ui_visual_quality.py）
 ```
 
 正式全量浏览器入口：
@@ -69,5 +69,5 @@ python3 tests/audit.py frosthold-threejs.html
 ### 3. 测试产物与视觉证据
 
 - 跟踪的 `tests/shots/*.png` 保留为视觉参考/缺陷证据。
-- 普通运行截图改由 `tests/ui_visual_quality.py` 输出到 `tests/artifacts/ui_quality/`，`.gitignore` 精确忽略该目录。
+- 普通运行截图改由统一场景 S51（原 `tests/ui_visual_quality.py`）输出到 `tests/artifacts/ui_quality/`，`.gitignore` 精确忽略该目录。
 - 已跟踪的 s39/s41/s45 证据图仍会由对应场景在运行时刷新；提交前若工作树出现这些图片的字节差异，应使用 `git restore tests/shots` 还原，不要误提交渲染抖动。

@@ -22,6 +22,7 @@ External scenarios (parallel development):
   merged into SCENARIOS, so `python tests/audit.py <html> s19` works unchanged.
 """
 import sys, json, pathlib, math, time, re, importlib.util, subprocess
+from contextlib import contextmanager
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from harness import serve, launch
@@ -87,6 +88,28 @@ RESULTS = []
 def check(name, ok, detail=""):
     RESULTS.append((name, bool(ok), detail))
     print(("PASS " if ok else "FAIL ") + name + (" | " + str(detail) if detail else ""))
+
+class ScenarioStepFailed(Exception):
+    """Raised by step_check after it records a failed grouped assertion."""
+
+
+@contextmanager
+def step_check(name):
+    """Run one grouped legacy assertion block and report it as a single PASS/FAIL check.
+
+    The block keeps ordinary ``assert`` statements; an AssertionError (or any other
+    exception) is recorded as a failed check and aborts the rest of this scenario via
+    ScenarioStepFailed, while a clean block records one passed check.  This lets the
+    former standalone frontend scripts move into the shared audit runner without
+    rewriting every assertion or losing the original failure detail.
+    """
+    try:
+        yield
+    except Exception as e:
+        check(name, False, repr(e)[:500])
+        raise ScenarioStepFailed() from e
+    else:
+        check(name, True)
 
 def open_game(ctx, url):
     page = ctx.new_page()

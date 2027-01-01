@@ -19,13 +19,10 @@
 
 ```bash
 node build.mjs
-python3 tests/hud_menu_routes.py
-python3 tests/quick_panels.py
-python3 tests/build_catalog.py
-python3 tests/world_manager.py
-python3 tests/world_lifecycle.py
+python3 tests/audit.py frosthold-threejs.html s49   # HUD 路由、快捷面板、建筑目录（原 hud_menu_routes/quick_panels/build_catalog）
+python3 tests/audit.py frosthold-threejs.html s48   # 世界新建/切换/重置/旧档冲突（原 world_manager/world_lifecycle）
 node tests/core.mjs
 python3 tests/audit.py frosthold-threejs.html
 ```
 
-`tests/hud_menu_routes.py` 覆盖：导航恰有 5 项且不含 `#mobileMap`；放置模式可由 `#mobileCancel` 退出；关闭面板后无激活页签；点击空白地图收起面板。
+`tests/scenarios/s49_hud_panels.py` 覆盖（原 `tests/hud_menu_routes.py` 已并入）：导航恰有 5 项且不含 `#mobileMap`；放置模式可由 `#mobileCancel` 退出；关闭面板后无激活页签；点击空白地图收起面板。

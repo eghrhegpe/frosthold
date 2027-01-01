@@ -16,7 +16,7 @@ const cases=[
  ['ba47c5a',['src/61-game-api.js','tests/game-api.mjs','tests/scenarios/s43_build_area_partial_preview.py'],['api','browser-management','browser-controls','browser-build-area']],
  ['49dbcee',['src/31-placement.js','src/62-game-snapshot.js','experiments/game-api.mjs','tests/snapshot.mjs','tests/audit.py'],['api','site','snapshot','persistence','browser-build','browser-build-area','browser-save','browser-management','browser-smoke']],
  ['3f12665',['src/60-persistence-loop.js','tests/snapshot.mjs','experiments/beam-search.mjs'],['snapshot','persistence','api','browser-save']],
- ['cada46d',['src/30-bootstrap-input.js','src/template.html','src/ui/mobile.css','tests/ui_visual_quality.py'],['budget','browser-hud','browser-pages','browser-build','browser-roads','browser-mobile']],
+ ['cada46d',['src/30-bootstrap-input.js','src/template.html','src/ui/mobile.css','tests/ui_visual_quality.py'],['budget','browser-hud','browser-pages','browser-build','browser-roads','browser-mobile','browser-visual']],
  ['ae791df',['docs/game-api-and-autonomous.md','docs/plot-batch-benchmark.md'],[]],
  ['7b4021c',['docs/game-api-and-autonomous.md','tests/snapshot.mjs'],['snapshot']]
 ];
@@ -33,19 +33,38 @@ test('changed-domain selector covers unified demolish, mobile planning and snaps
  assert.ok(auditCmd('browser-mobile').includes('s46'));
  assert.ok(['s42','s43','s44'].every(x=>auditCmd('browser-build-area').includes(x)));
  assert.ok(['s37','s38'].every(x=>auditCmd('browser-management').includes(x))&&auditCmd('browser-controls').includes('s40'));
+ assert.ok(auditCmd('browser-world').includes('s48'));
+ assert.ok(auditCmd('browser-panels').includes('s49'));
+ assert.ok(auditCmd('browser-inspector').includes('s50'));
+ assert.ok(auditCmd('browser-visual').includes('s51'));
+ assert.ok(auditCmd('browser-save').includes('s52'));
+ assert.ok(auditCmd('browser-geometry').includes('s53')&&!matrix.groups.find(g=>g.id==='browser-geometry').commands.flat().some(x=>x.includes('check_align')));
+ assert.ok(!auditCmd('browser').includes('first30_browser')&&!auditCmd('browser').includes('check_align'));
+ must(['tests/scenarios/s48_world_lifecycle.py'],['browser-world','budget']);
+ must(['tests/scenarios/s49_hud_panels.py'],['browser-panels','budget']);
+ must(['tests/scenarios/s50_inspector_catalog.py'],['browser-inspector','budget']);
+ must(['tests/scenarios/s51_ui_visual_quality.py'],['browser-visual','budget']);
+ must(['tests/scenarios/s52_first30_entry.py'],['browser-save','budget']);
+ must(['tests/scenarios/s53_building_align.py'],['browser-geometry','budget']);
+ must(['tests/ui_visual_quality.py'],['browser-visual','budget']);
+ must(['tests/first30_browser.py'],['browser-save','budget']);
+ must(['tests/world_manager.py'],['browser-world','budget']);
+ must(['tests/quick_panels.py'],['browser-panels','budget']);
+ must(['tests/inspect_browser.py'],['browser-inspector','budget']);
+ must(['tests/check_align.py'],['browser-geometry','budget']);
 });
 test('granular browser groups compress hot UI changes without core or full browser',()=>{
  const cases=[
   ['src/35-hud.js',['browser-hud'],60],
-  ['src/70-pages.js',['browser-pages','browser-guidance','browser-controls'],180],
+  ['src/70-pages.js',['browser-pages','browser-guidance','browser-controls','browser-world'],220],
   ['src/31-placement.js',['browser-build','browser-build-area','api','site'],200],
   ['src/32-map-input.js',['browser-mobile','browser-roads','browser-build'],150],
   ['src/buildings/bakery.js',['browser-geometry','browser-build'],90],
   ['src/68-lesson-ui.js',['challenge-contract','architecture-isolation','browser-guidance'],90],
   ['src/60-persistence-loop.js',['persistence','snapshot','browser-save'],90],
-  ['src/16-fields.js',['fields','browser-farm'],110],
+  ['src/16-fields.js',['fields','browser-farm','browser-inspector'],140],
   ['src/12c-building-buffers.js',['browser-production'],140],
-  ['src/69-mobile-tools.js',['browser-mobile','browser-hud','browser-build-area'],160],
+  ['src/69-mobile-tools.js',['browser-mobile','browser-hud','browser-build-area','browser-panels'],230],
   ['src/template.html',['browser-hud','browser-pages','browser-build','browser-mobile'],200]
  ];
  for(const [file,expected,max] of cases){

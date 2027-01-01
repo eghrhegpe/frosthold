@@ -701,8 +701,7 @@
       "external": true,
       "coverage": {
         "mode": [
-          "GameAPI equivalence",
-          "UI management equivalence"
+          "management equivalence"
         ]
       }
     },
@@ -790,21 +789,23 @@
     },
     {
       "id": "browser-save",
-      "seconds": 32,
+      "seconds": 57,
       "commands": [
         [
           "python3",
           "tests/audit.py",
           "frosthold-threejs.html",
           "s6",
-          "s7"
+          "s7",
+          "s52"
         ]
       ],
       "external": true,
       "coverage": {
         "mode": [
           "save/reload",
-          "offline progression"
+          "offline progression",
+          "challenge entry on shared world"
         ]
       }
     },
@@ -834,20 +835,14 @@
     },
     {
       "id": "browser-geometry",
-      "seconds": 20,
+      "seconds": 27,
       "commands": [
         [
-          [
-            "python3",
-            "tests/check_align.py",
-            "frosthold-threejs.html"
-          ],
-          [
-            "python3",
-            "tests/audit.py",
-            "frosthold-threejs.html",
-            "s14"
-          ]
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s14",
+          "s53"
         ]
       ],
       "external": true,
@@ -859,21 +854,93 @@
       }
     },
     {
-      "id": "browser",
-      "seconds": 540,
+      "id": "browser-world",
+      "seconds": 50,
       "commands": [
         [
           "python3",
           "tests/audit.py",
-          "frosthold-threejs.html"
-        ],
+          "frosthold-threejs.html",
+          "s48"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "world lifecycle",
+          "multi-world manager",
+          "legacy spatial conflicts"
+        ]
+      }
+    },
+    {
+      "id": "browser-panels",
+      "seconds": 75,
+      "commands": [
         [
           "python3",
-          "tests/first30_browser.py"
-        ],
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s49"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "mobile HUD routes",
+          "quick panels",
+          "catalog/starter mobile flows"
+        ]
+      }
+    },
+    {
+      "id": "browser-inspector",
+      "seconds": 45,
+      "commands": [
         [
           "python3",
-          "tests/check_align.py",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s50"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "shared building inspector",
+          "forester controls",
+          "build catalog",
+          "starter layout"
+        ]
+      }
+    },
+    {
+      "id": "browser-visual",
+      "seconds": 60,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s51"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "5 viewport geometry",
+          "interaction semantics",
+          "visual state screenshots"
+        ]
+      }
+    },
+    {
+      "id": "browser",
+      "seconds": 810,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
           "frosthold-threejs.html"
         ]
       ],
@@ -883,7 +950,12 @@
           "all registered browser scenarios",
           "free/challenge",
           "interaction contracts (s46)",
-          "alignment"
+          "world lifecycle (s48)",
+          "HUD/panels (s49)",
+          "inspector/catalog (s50)",
+          "visual quality (s51)",
+          "challenge entry (s52)",
+          "alignment (s53)"
         ]
       }
     },
@@ -1041,7 +1113,8 @@
         "labor-ledger",
         "fields",
         "rules",
-        "browser-farm"
+        "browser-farm",
+        "browser-inspector"
       ],
       "reason": "food types/farm rules"
     },
@@ -1151,7 +1224,8 @@
         "budget",
         "api",
         "site",
-        "browser-pages"
+        "browser-pages",
+        "browser-inspector"
       ],
       "reason": "site inspector UI/contract"
     },
@@ -1226,7 +1300,8 @@
         "browser-hud",
         "browser-build-area",
         "browser-mobile",
-        "browser-market"
+        "browser-market",
+        "browser-panels"
       ],
       "reason": "mobile quick panels"
     },
@@ -1236,7 +1311,8 @@
         "budget",
         "browser-pages",
         "browser-guidance",
-        "browser-controls"
+        "browser-controls",
+        "browser-world"
       ],
       "reason": "management pages"
     },
@@ -1249,7 +1325,7 @@
       "reason": "living visual effects"
     },
     {
-      "match": "^src/(template\\.html$|ui/)",
+      "match": "^src/template\\.html$",
       "groups": [
         "budget",
         "browser-hud",
@@ -1257,7 +1333,19 @@
         "browser-build",
         "browser-mobile"
       ],
-      "reason": "UI shell/layout; targeted browser groups, no core"
+      "reason": "UI shell template; targeted browser groups, no core"
+    },
+    {
+      "match": "^src/ui/",
+      "groups": [
+        "budget",
+        "browser-hud",
+        "browser-pages",
+        "browser-build",
+        "browser-mobile",
+        "browser-visual"
+      ],
+      "reason": "UI styles; adds visual quality viewports"
     },
     {
       "match": "^src/buildings/",
@@ -1621,7 +1709,97 @@
       "reason": "market/trade browser scenario"
     },
     {
-      "match": "^tests/scenarios/(?!s(?:19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|36|37|38|39|40|41|42|43|44|45|46)_).*$",
+      "match": "^tests/first30_browser\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-save"
+      ],
+      "reason": "retired standalone first30 browser script maps to S52"
+    },
+    {
+      "match": "^tests/(quick_panels|hud_menu_routes)\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-panels"
+      ],
+      "reason": "retired standalone HUD/quick panel scripts map to S49"
+    },
+    {
+      "match": "^tests/(world_lifecycle|world_manager)\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-world"
+      ],
+      "reason": "retired standalone world lifecycle/manager scripts map to S48"
+    },
+    {
+      "match": "^tests/ui_visual_quality\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-visual"
+      ],
+      "reason": "retired standalone UI visual script maps to S51"
+    },
+    {
+      "match": "^tests/scenarios/s48_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-world"
+      ],
+      "reason": "world lifecycle/manager browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s49_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-panels"
+      ],
+      "reason": "HUD/quick panel browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s50_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-inspector"
+      ],
+      "reason": "inspector/forester/catalog/starter browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s51_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-visual"
+      ],
+      "reason": "UI visual quality browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s52_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-save"
+      ],
+      "reason": "challenge entry browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s53_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-geometry"
+      ],
+      "reason": "building alignment browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/(?!s(?:19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|36|37|38|39|40|41|42|43|44|45|46|48|49|50|51|52|53)_).*$",
       "groups": [
         "budget",
         "python-contracts",
@@ -1630,14 +1808,13 @@
       "reason": "unmapped browser scenario; conservative"
     },
     {
-      "match": "^tests/(first30_browser\\.py|forester_browser\\.py|quick_panels\\.py|ui_visual_quality\\.py)$",
+      "match": "^tests/(forester_browser|inspect_browser|build_catalog|starter_layout)\\.py$",
       "groups": [
         "budget",
         "python-contracts",
-        "browser-hud",
-        "browser-pages"
+        "browser-inspector"
       ],
-      "reason": "browser support scripts"
+      "reason": "retired standalone inspector/catalog browser scripts map to S50"
     },
     {
       "match": "^tests/check_align\\.py$",
