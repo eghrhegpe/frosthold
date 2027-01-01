@@ -320,10 +320,25 @@ function fuelCoverTarget(){
  const season=typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90;
  return Math.max(0,rate*season);
 }
+// 生产建筑（面包房）本楼木柴缓存还缺多少：它们会把木柴搬出取暖池。
+// 自动劈柴线要把这份尚未填满的加工需求算进去，否则取暖池一到采暖目标就停产，
+// 而面包房取柴又要求取暖池扣掉本批后不低于采暖目标，两边夹成永远差 1 柴的死区。
+function firewoodProcessingReserve(){
+ let total=0;
+ for(const b of buildings){
+  if(!b||b.removed||b.progress<1||b.active===false)continue;
+  if(typeof isResidentialHeatBuilding==='function'&&isResidentialHeatBuilding(b))continue;
+  if(typeof buildingInputEntries!=='function'||typeof buildingInputRoom!=='function')continue;
+  for(const e of buildingInputEntries(b.type))if(e.key==='firewood')total+=Math.max(0,Number(buildingInputRoom(b,'firewood'))||0);
+ }
+ return total;
+}
+// 劈柴场自动停产线：一季取暖目标 + 生产建筑木柴缓存容量。手动停产线仍只看全村木柴库存。
+function woodcutterAutoStopTarget(){return fuelCoverTarget()+firewoodProcessingReserve()}
 function stockReached(b){
  const key=siteStockKey(b.type);
  if(key==null)return false;
- if(b.type==='woodcutter'&&b.stopAt==null)return heatingFuelSupply()>=fuelCoverTarget();
+ if(b.type==='woodcutter'&&b.stopAt==null)return heatingFuelSupply()>=woodcutterAutoStopTarget();
  if(b.type==='mine'||b.type==='blacksmith'){
   const t=productionTargets();
   return b.type==='mine'?t.ore.stock+1e-7>=(b.stopAt??t.ore.target):t.tools.stock>=smithToolGoal(b,t.tools);

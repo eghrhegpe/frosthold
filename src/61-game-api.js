@@ -180,6 +180,10 @@ function gameApiBuildingBlockers(b,work){
  if(b.type==='lumber'){
   const fo=forestOptions(b);
   if(!fo.cut&&!fo.plant)out.push({code:'forestOff',text:'采伐与种植均已关闭'});
+  else if(b.progress>=1&&jobLimit(b)>0&&typeof forestryPlan==='function'){
+   const plan=forestryPlan(b,null,true),raw=forestryCandidates(b,{cut:true,plant:true}),burst=Math.max(1,p2.forestry?.burst||1),tokens=Math.max(0,Math.min(burst,Number(plan.tokens)||0));
+   if(!plan.cutAllowed&&!raw.plant.length)out.push({code:'forestNoWork',text:`暂无可作业林木：保留 ${plan.reserve} 棵成树，采伐额度 ${gameApiRound(tokens,2)}/${burst}（满 1 可采 1 棵），等额度恢复或成树再生`});
+  }
  }
  if(typeof p2.isProductive==='function'&&p2.isProductive(b.type)&&b.progress>=1&&b.active!==false&&jobLimit(b)>0){
   const crew=primaryCrew(b).length;

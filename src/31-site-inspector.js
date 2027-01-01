@@ -22,7 +22,7 @@ function siteFacts(b){
  let info='';
  if(t==='lumber'){
   const opts=forestOptions(b),species=(treeSpecies[b.plantSpecies||'oak']||treeSpecies.oak).label;
-  info=forestCandidateText(forestryCandidates(b,{cut:true,plant:true}))+' · 补种 '+(opts.plant?species:'已关闭（保存选择：'+species+'）');
+  info=forestryWorkSummary(b)+' · 补种 '+(opts.plant?species:'已关闭（保存选择：'+species+'）');
  }
  if(t==='gather')info=forageRangeText(forageRangeStats(b));
  if(t==='hunter')info=huntingRangeText(huntingStatus(b))+' · 皮革库存 '+n(resources.leather);
@@ -33,7 +33,7 @@ function siteFacts(b){
  if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())} · 启用水磨 ${workingMills().length}`;
  if(t==='bakery')info=buildingCacheSummary(b)+' · 面粉 '+n(p2.flour.total())+' · 木柴 '+n(resources.firewood);
  if(t==='tailor')info=buildingCacheSummary(b)+' · 皮革 '+n(resources.leather)+' · 成衣 '+n(resources.clothes);
- const fuelAuto=t==='woodcutter'&&b.stopAt==null?` · 自动覆盖目标 ${n(fuelCoverTarget())} 柴`:``;
+ const fuelAuto=t==='woodcutter'&&b.stopAt==null?` · 自动覆盖目标 ${n(woodcutterAutoStopTarget())} 柴`:``;
  return [{wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',flour:'🥣',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(stockReached(b)?'已达停产线':'库存停产线'),
   info+'。全村库存 '+stock+' · 本楼停产线 '+(b.stopAt??'自动')+fuelAuto];
 }
@@ -89,7 +89,7 @@ function refreshSiteStaff(){
  $('demolish').hidden=!remove;
  $('siteSow').textContent=fieldGroup(b).every(p=>p.fallow)?'恢复春播':'暂停播种';
  const supply=(b?.type==='mine'||b?.type==='blacksmith')?productionTargets():null;
- const automatic=b?.type==='woodcutter'?fuelCoverTarget():b?.type==='mine'?supply.ore.target:b?.type==='blacksmith'?supply.tools.autoTarget:null;
+ const automatic=b?.type==='woodcutter'?woodcutterAutoStopTarget():b?.type==='mine'?supply.ore.target:b?.type==='blacksmith'?supply.tools.autoTarget:null;
  const cappedManual=b?.type==='blacksmith'&&b.stopAt!=null&&b.stopAt>supply.tools.cap;
  $('targetValue').textContent=cappedManual?`${supply.tools.cap}（上限）`:b.stopAt??(automatic!=null?`自动 ${Math.floor(automatic)}`:'∞');
  $('targetValue').title=cappedManual?`设置 ${b.stopAt}，受工具仓容 ${supply.tools.cap} 限制`:'';

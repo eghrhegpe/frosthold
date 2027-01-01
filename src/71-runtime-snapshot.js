@@ -15,7 +15,7 @@ function runtimeSnapshot(){
   type:b.type,label:buildingDefs[b.type]?.label??b.type,x:b.x,z:b.z,rot:b.rot??0,
   variant:b.variant??null,progress:round(b.progress,3),active:b.active!==false,priority:b.priority??1,
   staffLimit:b.staffLimit??null,stopAt:b.stopAt??null,
-  fuelTarget:b.type==='woodcutter'&&b.stopAt==null?round(fuelCoverTarget(),3):null,
+  fuelTarget:b.type==='woodcutter'&&b.stopAt==null?round(woodcutterAutoStopTarget(),3):null,
   stockReached:typeof stockReached==='function'?!!stockReached(b):false,
   workers:(b.workers||[]).map(v=>villagerIndex.get(v)).filter(i=>i!=null),
   occupants:b.occupants??0,millGrain:round(b.millGrain,2),

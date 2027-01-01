@@ -84,6 +84,13 @@ function forestCutBudget(b,period=(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Ma
  return b.forestCutTokens;
 }
 function forestCutSpend(b){if(b.forestCutTokens>=1)b.forestCutTokens-=1;b.forestCutClock=gameTime;}
+// 只读预览：检查面板/explain 不能推进 b.forestCutClock（那会让只读查询改变下一步快照）。
+function forestCutTokensPreview(b){
+ const burst=Math.max(1,p2.forestry.burst||1);
+ if(!(b.forestCutTokens>=0)||b.forestCutClock==null)return burst;
+ const period=(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,forestMatureIn(b));
+ return Math.min(burst,b.forestCutTokens+Math.max(0,gameTime-b.forestCutClock)/period);
+}
 function forestMatureIn(b){
  let n=0;
  for(let id=0;id<treePositions.length;id++){
@@ -133,11 +140,11 @@ function forestTreeAllowed(treeId,exclude,reserved,matureByHut=new Map()){
  }
  return true;
 }
-function forestryPlan(b,exclude=null){
+function forestryPlan(b,exclude=null,readOnly=false){
  const options=forestOptions(b),raw=forestryCandidates(b,{cut:true,plant:true});
  const reserve=Math.max(0,Number(p2.forestry.reserve)||0),mature=raw.cut.length;
  if(!options.cut)return {mature,reserve,allowedCuts:new Set(),cutAllowed:false,tokens:0};
- const tokens=raw.cut.length?forestCutBudget(b,(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,mature)):0;
+ const tokens=raw.cut.length?(readOnly?forestCutTokensPreview(b):forestCutBudget(b,(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,mature))):0;
  const reserved=forestReservedIds(exclude),allowedCuts=new Set();
  // All candidates in one plan share the same reservation and forest state.
  // The count map is deliberately ephemeral: a later plan may see new claims,
@@ -147,6 +154,14 @@ function forestryPlan(b,exclude=null){
   for(const t of raw.cut)if(forestTreeAllowed(t.id,exclude,reserved,matureByHut))allowedCuts.add(t.id);
  }
  return {mature,reserve,allowedCuts,cutAllowed:allowedCuts.size>0&&tokens>=1,tokens};
+}
+// 检查面板与 GameAPI 共用的林业作业摘要：与调度同一口径（保留树/采伐额度/是否可砍）。
+function forestryWorkSummary(b){
+ const plan=forestryPlan(b,null,true),raw=forestryCandidates(b,{cut:true,plant:true});
+ const burst=Math.max(1,p2.forestry?.burst||1);
+ const tokens=Math.max(0,Math.min(burst,Number(plan.tokens)||0));
+ const cut=plan.cutAllowed?`${plan.allowedCuts.size}`:'0';
+ return `保留 ${plan.reserve} 棵 · 可采伐 ${cut} 棵（采伐额度 ${tokens.toFixed(2)}/${burst}） · 可种植 ${raw.plant.length} 处`;
 }
 function lumberApproach(b,v){
  const busy=claims(villagers.filter(w=>w.job?.type==='lumber'),v,'treeId');
