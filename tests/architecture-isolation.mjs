@@ -21,6 +21,18 @@ function sameState(label,a,b){
  assert.equal(a.state,b.state,label+': observe state must be identical');
  assert.equal(a.raw,b.raw,label+': saved simulation state must be identical');
 }
+// The public API now exposes the optional task observer. Validate its presence/shape
+// before removing exactly that one presentation-only field in the cross-entry test.
+function worldObservation(record,expectChallenge){
+ const state=JSON.parse(record.state),task=state.challenge;
+ if(expectChallenge){
+  assert.ok(task&&typeof task==='object','challenge entry must expose its task observer');
+  assert.equal(task.year,state.year);assert.equal(task.durationYears,5);
+  assert.deepEqual(task.goals.map(g=>g.id),['settle','stable']);
+ }else assert.equal(task,null,'ordinary entry must expose no challenge task');
+ delete state.challenge;
+ return {...record,state:JSON.stringify(state)};
+}
 function trackActions(api){
  const actions=[],execute=api.execute;
  api.execute=function(action){const input=JSON.parse(JSON.stringify(action)),result=execute.call(this,action);actions.push({input,result:JSON.parse(JSON.stringify(result))});return result;};
@@ -83,7 +95,11 @@ function sameRun(label,a,b){
 {
  const free=fixedWorld();
  const chal=fixedWorld({first30:true});
- sameRun('附加五年挑战 vs 自由经营',free,chal);
+ const f=worldObservation(free,false),c=worldObservation(chal,true);
+ sameRun('附加五年挑战 vs 自由经营',f,c);
+ assert.throws(()=>worldObservation(free,true),/challenge entry/);
+ const wrong=JSON.parse(c.state);wrong.resources.food+=1;
+ assert.throws(()=>sameState('跨入口非任务差异',f,{...c,state:JSON.stringify(wrong)}),/observe state/);
  const {api}=bootGame(11,{first30:true});
  const spec=api.challenge.spec;
  assert.equal(spec.timeLimitSeconds,1800);
