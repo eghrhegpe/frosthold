@@ -147,6 +147,8 @@ for(const [cropId,id] of Object.entries(siteCropControls)){
 
 function siteStatus(b){
  if(b.progress<1){
+  const pending=excavations.filter(q=>q.t.build===b);
+  if(pending.length)return (b.active===false?'工地已暂停 · ':'')+'等待清障 · 已派工 '+pending.length+' 格';
   const clearing=(b.obstacleIndex||0)<(b.obstacles?.length||0),stage=clearing?'清障 '+(b.obstacleIndex||0)+'/'+(b.obstacles?.length||0):'木材 '+Math.floor(b.materialsDelivered||0)+'/'+(b.materialsRequired||0);
   const wait=b.active===false?'已暂停':b.workers.length?'施工中':
    !clearing&&remainingWood(b)?

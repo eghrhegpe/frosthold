@@ -937,6 +937,61 @@ const sim0 = boot(); simCount++;
  check('Reused clearing delivers once and opens both roads',tiles.every(t=>t.road)&&!s.excavations.length&&!s.roadJobs.length&&s.deliveries.stone===5&&s.resources.wood===wood-4+expectedWood,
   {wood,expectedWood,after:s.resources.wood,stone:s.deliveries.stone});
 }
+{
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ const t=s.grid.find(t=>t.type==='rock'&&!t.build&&!t.road&&Math.hypot(t.wx,t.wz)<7);
+ s.setMode('quarry');s.stagePlacement({x:t.wx,z:t.wz});s.confirmPlacement();
+ const q=s.excavations[0],a={x:t.wx+.5,z:t.wz+.5};
+ for(let i=0;i<150&&!q.progress;i++)s.fast(.1);
+ const {worker,progress}=q;
+ check('Active quarry accepts a plot without restarting the miner',progress>0&&s.plotRectangle(a,a)[0].ok&&s.plantRectangle(a,a)===1&&q.worker===worker&&q.progress===progress&&t.build.obstacles.length===0);
+ s.fast(1);
+ check('Plot waits for manual mining before construction',t.build.progress===0&&!t.build.region&&s.siteStatus(t.build).includes('等待清障'));
+ s.save();
+ const next=boot();simCount++;next.savedRaw=s.savedRaw;next.load();
+ const b=next.grid[q.key].build;
+ check('Reload links the original mining job to its plot',next.excavations[0]?.t.build===b&&next.excavations[0].progress===q.progress&&!b.obstacles.length);
+ next.fast(100);
+ check('Manual mining yields once and farming opens after reload',next.deliveries.stone===5&&!next.excavations.length&&b.progress===1&&b.region?.includes(b),{stone:next.deliveries.stone,progress:b.progress});
+}
+{
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ const at=s.grid.map(t=>({x:t.wx+.5,z:t.wz+.5})).find(({x,z})=>{
+  if(!s.canPlace('house',x,z,0))return false;
+  const cells=s.footprintCells('house',x,z,0);
+  return cells.some(t=>t.type==='rock')&&cells.some(t=>t.type==='forest');
+ });
+ const cells=s.footprintCells('house',at.x,at.z,0),rock=cells.find(t=>t.type==='rock');
+ s.setMode('quarry');s.stagePlacement({x:rock.wx,z:rock.wz});s.confirmPlacement();
+ s.placeBuilding('house',at.x,at.z,0);
+ const b=rock.build;
+ check('Mixed footprint assigns only unclaimed obstacles to builders',b.obstacles.some(o=>o.kind==='tree')&&!b.obstacles.some(o=>o.t===rock));
+ const rocks=cells.filter(t=>t.type==='rock').length;
+ s.fast(200);
+ check('Both crews finish one house with no duplicate stone',b.progress===1&&s.deliveries.stone===rocks*5&&!s.excavations.length,{progress:b.progress,stone:s.deliveries.stone,rocks});
+}
+for(const cancel of [false,true]){
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ const site=s.grid.map(t=>({x:t.wx+.5,z:t.wz+.5})).filter(a=>s.canPlace('house',a.x,a.z,0))
+  .sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))
+  .find(a=>s.footprintCells('house',a.x,a.z,0).some(t=>t.type==='forest'));
+ const cells=s.footprintCells('house',site.x,site.z,0);
+ s.setMode('clearLand');
+ for(const t of cells.filter(t=>t.type==='forest'||t.type==='rock')){s.stagePlacement({x:t.wx,z:t.wz});s.confirmPlacement()}
+ const jobs=s.excavations.slice(),ids=jobs.flatMap(q=>q.trees||[]);
+ const wood=s.resources.wood,placed=s.placeBuilding('house',site.x,site.z,0);
+ const b=cells[0].build;
+ check('House reuses tree jobs without duplicating obstacles, cancel='+cancel,placed&&ids.length>0&&jobs.every(q=>q.t.build===b)&&!b.obstacles.length);
+ s.fast(.5);
+ check('No supply or construction before logging, cancel='+cancel,!b.progress&&!b.materialsInTransit&&!b.deliveryWorkers.length&&!b.workers.length);
+ if(cancel){s.inspect(b);s.demolish()}
+ s.fast(150);
+ check('Logging survives '+(cancel?'site cancellation':'house placement'),!s.excavations.length&&ids.every(id=>s.removedForest.has(id))&&(cancel?cells.every(t=>!t.build):b.progress===1)&&s.resources.wood===wood+ids.length*2-(cancel?0:25),
+  {left:s.excavations.length,progress:b.progress,wood:s.resources.wood,trees:ids.length});
+}
 
 {
  const sim=boot(); simCount++;
@@ -1142,10 +1197,6 @@ const sim0 = boot(); simCount++;
  const sim=boot();
  const t=sim.grid.find(t=>t.type==='rock'&&!t.build&&Math.hypot(t.wx,t.wz)<7);
  const a={x:t.wx+.5,z:t.wz+.5};
- const q={t};
- sim.excavations.push(q);
- check('Active quarry excludes competing plot',!sim.plotRectangle(a,a)[0].ok);
- sim.excavations.pop();
  check('Rock preview matches a single plot',sim.plotRectangle(a,a)[0].rock&&sim.plantRectangle(a,a)===1);
  const b=t.build;
  sim.fast(6);

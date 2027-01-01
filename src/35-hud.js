@@ -142,6 +142,14 @@ function buildingInfo(b){
   progress=clearing?(done+(obstacles[done].progress||0))/obstacles.length:supply?got/required:b.progress;
   meta=clearing?'已清理 '+done+' / '+obstacles.length+' 处':supply?'木材送达 '+got+' / '+required+' · 在途 '+transit:'主体进度 '+Math.floor(progress*100)+'%';
   detail=clearing?'当前障碍为'+(obstacles[done].kind==='rock'?'岩石':'树木')+'。清障完成后才能施工。':supply?'还需派送 '+Math.max(0,required-got-transit)+' 木材。全村库存 '+Math.floor(resources.wood)+'。':def.desc;
+  const pending=excavations.filter(q=>q.t.build===b);
+  if(pending.length){
+   state='等待清障';
+   meta='沿用已派工清障 '+pending.length+' 格';
+   const current=pending.find(q=>q.worker)||pending[0];
+   progress=current.progress||0;
+   detail=(current.trees?'伐木':'采石')+' ('+current.t.x+', '+current.t.z+') · 清障完成后再运料施工。';
+  }
  }else{
   [state,detail]=buildingDetails(b);
   meta=b.region?'连片 '+b.region.length+' 格 · 生产设置对整片生效':def.w+' × '+def.d+' 格　·　坐标 '+b.x+'，'+b.z;

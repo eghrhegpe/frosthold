@@ -138,14 +138,16 @@ function gameApiBuildingBlockers(b){
   const left=typeof remainingWood==='function'?remainingWood(b):0;
   const obstacles=(b.obstacles||[]).length;
   const clearLeft=Math.max(0,obstacles-(b.obstacleIndex||0));
+  const pending=excavations.filter(q=>q.t.build===b).length;
+  if(pending)out.push({code:'clearing',text:`等待已派工的清障任务完成（${pending} 格）`});
   if(clearLeft>0)out.push({code:'clearing',text:`施工前需清理占地障碍 ${obstacles-(b.obstacleIndex||0)} 处`});
   if(left>1e-6){
    const avail=typeof woodPolicy!=='undefined'&&woodPolicy.available?woodPolicy.available():resources.wood;
    if(avail+1e-6<left)out.push({code:'materials',text:`施工木材还差 ${Math.ceil(left-avail)}（需 ${left}，可用 ${gameApiRound(avail,1)}）`});
-   else if(!(b.deliveryWorkers?.length)&&!(b.materialsInTransit>0))out.push({code:'waitingDelivery',text:`等待搬运工配送木材（尚需 ${left}）`});
+   else if(!pending&&!(b.deliveryWorkers?.length)&&!(b.materialsInTransit>0))out.push({code:'waitingDelivery',text:`等待搬运工配送木材（尚需 ${left}）`});
   }
   if(b.active===false)out.push({code:'paused',text:'工地已暂停'});
-  if(!b.workers?.length)out.push({code:'waitingWorker',text:'等待施工人员'});
+  if(!pending&&!b.workers?.length)out.push({code:'waitingWorker',text:'等待施工人员'});
   return out;
  }
  if(b.active===false)out.push({code:'paused',text:'建筑已暂停'});

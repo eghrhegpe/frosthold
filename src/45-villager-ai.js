@@ -212,6 +212,7 @@ function hasSiteAccess(v,b){
   grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)]?.build===b;
 }
 function nextSiteTrip(v,b){
+ if(b.obstacleIndex>=b.obstacles.length&&siteClearingPending(b)){releaseVillager(v);return}
  const ap=b.obstacleIndex<b.obstacles.length?clearingApproach(b,v):siteApproach(b,v,hasSiteAccess(v,b));
  if(ap)sendVillager(v,ap.x,ap.z,'toBuild',b,ap.path);
  else releaseVillager(v,2);
@@ -294,6 +295,7 @@ function routeOpen(v){
  const x=Math.floor(v.tx+HALF_W),z=Math.floor(v.tz+HALF_H);
  if(walkable(x,z))return true;
  const t=grid[z*GRID_W+x];
+ if(v.state==='toRock'&&t?.build&&t.build===v.job?.t?.build)return t.type!=='rock'&&t.type!=='water';
  return v.state==='toBuild'&&t?.build===v.job&&hasSiteAccess(v,v.job)&&t.type!=='rock'&&t.type!=='water';
 }
 function rerouteTrip(v){
@@ -463,7 +465,7 @@ function offerRoadJob(v){
  }
  return false;
 }
-function rockApproach(q,v){if(q.trees)return reachableApproach(v,[{x:q.t.wx,z:q.t.wz}]);const gx=Math.floor(q.t.wx+HALF_W),gz=Math.floor(q.t.wz+HALF_H),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;const t=grid[z*GRID_W+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
+function rockApproach(q,v){if(q.trees)return reachableApproach(v,[{x:q.t.wx,z:q.t.wz}],q.t.build);const gx=Math.floor(q.t.wx+HALF_W),gz=Math.floor(q.t.wz+HALF_H),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;const t=grid[z*GRID_W+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands,q.t.build)}
 function assignProduction(v,region=null,recall=false,tried=null){
  const jobs=productionQueue(v,tried,region);
  for(const {job,bed} of jobs){
@@ -489,7 +491,7 @@ function continueFieldWork(v,b){
 }
 const WOOD_LOAD=5;
 function needsCarrier(site){
- if(site.progress>=1||site.active===false||(site.obstacleIndex||0)<(site.obstacles?.length||0))return false;
+ if(site.progress>=1||site.active===false||siteClearingPending(site))return false;
  const crew=site.deliveryWorkers||[];
  // Loaded trips already count in materialsInTransit. Only reserve pending pickups here.
  return crew.length<2&&woodPolicy.deliverable(site)>WOOD_LOAD*crew.filter(w=>w.state==='toSupply').length;
@@ -533,7 +535,7 @@ function offerConstruction(v,board){
  for(const site of sites){
   if(site.progress>=1||site.removed||site.active===false||site.workers.length)continue;
   const clearing=(site.obstacleIndex||0)<(site.obstacles?.length||0);
-  if(!clearing&&(site.materialsDelivered||0)<(site.materialsRequired||0))continue;
+  if(!clearing&&(siteClearingPending(site)||(site.materialsDelivered||0)<(site.materialsRequired||0)))continue;
   const ap=clearing?clearingApproach(site,v):siteApproach(site,v);
   // A rectangular field may temporarily enclose its own interior sites.
   if(!ap)continue;
@@ -679,7 +681,7 @@ function stepVillagers(dt){
    if(!o||Math.hypot(target.x-v.x,target.z-v.z)>(o.kind==='tree'?.54:1.01))nextSiteTrip(v,b);
    else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?stoneSeconds():3.2));b.clearProgress=o.progress;
     if(o.kind==='rock'){const t=o.t;if(t&&t.type==='rock')setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
-    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&removeBoulder(o.t)){p2.afterCycle(v,b,20);b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);if(b.obstacleIndex>=b.obstacles.length){b.stage='materials';message('工地障碍已清理，开始准备材料配送。')}
+    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&removeBoulder(o.t)){p2.afterCycle(v,b,20);b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);if(!siteClearingPending(b)){b.stage='materials';message('工地障碍已清理，开始准备材料配送。')}
      nextSiteTrip(v,b);
     }
    }

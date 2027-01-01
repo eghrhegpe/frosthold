@@ -233,6 +233,11 @@ function pave(path,instant=false){
 
 // Reuse the same overlay for sites, paths, fields and demolition. Draw above trees.
 let tilesOverlay,handlesOverlay;
+function siteClearingQuote(tiles){
+ const pending=new Set(excavations.map(q=>q.t));
+ const waiting=tiles.filter(t=>pending.has(t)).length;
+ return (waiting?' · 沿用清障 '+waiting+' 格':'')+stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock').length);
+}
 function stoneQuote(count){
  return count?' · 金色岩格 '+count+' · 自动清障 +'+count*SURFACE_STONE+' 石料 · 每格 '+stoneSeconds()+' 秒':'';
 }
@@ -344,7 +349,7 @@ function describePlan(plan,touch){
   const size=(Math.abs(end.x-start.x)+1)+'×'+(Math.abs(end.z-start.z)+1);
   const skipped=cells.length-f.added;
   text=size+' · 可建 '+f.added+' 格'+(skipped?' · 跳过 '+skipped+' 格':'');
-  text+=stoneQuote(cells.filter(c=>c.ok&&c.rock).length);
+  text+=siteClearingQuote(cells.filter(c=>c.ok).map(planCell));
   if(why)text+=' · '+why;
   else if(touch)text+=' · 全村农职上限 '+plotOutlook([]).capacity+'→'+f.capacity;
   else text+='。'+plotOutlookText(f);
@@ -371,7 +376,7 @@ function describePlan(plan,touch){
    why||name+(preview?' · '+rotation*90+'°':'')+(quote?' · '+quote:'')+(touch?' · 拖动微调':' · 点击放置');
   if(!why&&mode==='house')text+=' · '+houseOrderBudgetText();
   if(!why&&mode==='stonePit')text+=' · 地下剩余 '+pitStock(footprintCells(mode,end.x,end.z,rotation))+' 石料';
-  if(!why&&preview)text+=stoneQuote(footprintCells(mode,end.x,end.z,rotation).filter(t=>t.type==='rock').length);
+  if(!why&&preview)text+=siteClearingQuote(footprintCells(mode,end.x,end.z,rotation));
  }
  rangeOverlay.visible=false;
  if(preview){
