@@ -90,12 +90,14 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/audit.py')){const m=output.match(/SUMMARY: (\d+)\/(\d+) passed; (\d+) failed/);return !!m&&Number(m[1])>0&&m[1]===m[2]&&m[3]==='0';}
  if(argv.includes('tests/check_align.py'))return /ALIGN SUMMARY: [1-9]\d* ok, 0 bad, pageerrors: \[\]/.test(output);
  if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
+ if(argv.includes('tests/legal-free-contract.mjs'))return /^LEGAL FREE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS LF'+n+' ', 'm').test(output));
  if(argv.includes('tests/free-reference.test.mjs'))return /^FREE REFERENCE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS FR'+n+' ', 'm').test(output));
  if(argv.includes('tests/challenge-contracts.test.mjs'))return /^CHALLENGE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS CC'+n+' ', 'm').test(output));
  if(argv.includes('tests/verify_frost_r5.mjs'))return /^Frost R5 verification: 52 passed, 0 failed$/m.test(output)&&[...output.matchAll(/^PASS F[0-6]\.[0-9]+ /gm)].length===52;
  if(argv.includes('tests/heating-fuel.mjs'))return /^HEATING-FUEL-CONTRACTS 5\/5 \(synthetic, 0 simulated seconds\)$/m.test(output)&&[1,2,3,4,5].every(n=>new RegExp('^PASS H'+n+' ', 'm').test(output));
  if(argv.includes('tests/tool-wear-actions.mjs'))return /^WEAR-ACTION-CONTRACTS 12\/12$/m.test(output)&&['house','school','market','tradingPost'].every(t=>new RegExp('^PASS WA1 '+t+' ', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS WA'+n+' ', 'm').test(output));
- if(argv.includes('tests/forest-food-capacity.mjs'))return /^FOREST-FOOD-CAPACITY 14\/14$/m.test(output)&&Array.from({length:14},(_,i)=>i+1).every(n=>new RegExp('^PASS FC'+n+' ', 'm').test(output));
+ if(argv.includes('tests/forest-food-capacity.mjs'))return /^FOREST-FOOD-CAPACITY 7\/7$/m.test(output)&&Array.from({length:7},(_,i)=>i+1).every(n=>new RegExp('^PASS FC'+n+' ', 'm').test(output));
+ if(argv.includes('tests/wildlife-herd-contract.mjs'))return /^WILDLIFE-HERD-CONTRACT 7\/7$/m.test(output)&&[8,9,10,11,12,13,14].every(n=>new RegExp('^PASS FC'+n+' ', 'm').test(output));
  if(argv.includes('tests/forest-food-visibility.mjs'))return /^FOREST-FOOD-VISIBILITY 4\/4$/m.test(output)&&[1,2,3,4].every(n=>new RegExp('^PASS FV'+n+' ', 'm').test(output));
  if(argv.includes('tests/gather-speed.mjs'))return /^GATHER-SPEED-CONTRACTS 11\/11$/m.test(output)&&[0,1,2].every(n=>new RegExp('^PASS GS1/'+n+'$', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS GS'+n+' ', 'm').test(output));
  if(argv.includes('tests/lumber-speed.mjs'))return /^LUMBER-SPEED-CONTRACTS 12\/12$/m.test(output)&&['oak','pine'].every(sp=>[0,1,2].every(n=>new RegExp('^PASS LS1 '+sp+' tools='+n+'$', 'm').test(output))&&[0,2].every(n=>new RegExp('^PASS LS4 planting '+sp+' tools='+n+'$', 'm').test(output)))&&[2,3].every(n=>new RegExp('^PASS LS'+n+' ', 'm').test(output));

@@ -3295,16 +3295,16 @@ function scriptedRun() {
   const trunks = sim.treePositions.length;
   const t0 = sim.treePositions[0];
   const b = { x: t0.x, z: t0.z };
-  const ids = sim.forestTrees(b), trees = ids.length;
+  const ids = sim.forestTrees(b), trees = ids.length, policy = sim.SCENARIO.policies.forage;
   const cellCounts = new Map();
   for (const id of ids) { const cell = sim.treePositions[id].cell; cellCounts.set(cell, (cellCounts.get(cell) || 0) + 1); }
-  const expected = [...cellCounts.values()].reduce((sum, n) => sum + Math.min(.75 * n, 2), 0);
+  const expected = [...cellCounts.values()].reduce((sum, n) => sum + Math.min(policy.perTreeSeasonYield * n, policy.perCellSeasonYield), 0);
   const total = sim.regularForageTake(b, 1e6);
   const used = sim.regularForageUsed();
-  const perTreeOk = Object.values(used).every(v => v <= .75 + 1e-9);
+  const perTreeOk = Object.values(used).every(v => v <= policy.perTreeSeasonYield + 1e-9);
   const cellUsed = new Map();
   for (const [id, amount] of Object.entries(used)) { const cell = sim.treePositions[Number(id)].cell; cellUsed.set(cell, (cellUsed.get(cell) || 0) + amount); }
-  const perCellOk = [...cellUsed.values()].every(v => v <= 2 + 1e-9);
+  const perCellOk = [...cellUsed.values()].every(v => v <= policy.perCellSeasonYield + 1e-9);
   const again = sim.regularForageTake({ x: t0.x + 0.01, z: t0.z }, 1e6);
   const leftAfter = sim.regularForageLeft(b);
   sim.save(); sim.load();
@@ -4187,7 +4187,7 @@ simCount+=8;
     JSON.stringify(fp) === JSON.stringify(cp) && fp.forestry.defaultPlant === true && fp.forestry.cutPlan === undefined
     && fl.plant === true && cl.plant === true && fl.cut === true && cl.cut === true, { fp, cp, fl, cl });
   check('T47b 两入口林食规则完全相同：每树 0.75、每林格 2，无单屋上限/首春禁采/派工预留/护树政策',
-    fp.forage.perTreeSeasonYield === .75 && fp.forage.perCellSeasonYield === 2
+    fp.forage.perTreeSeasonYield === BALANCE.forage.perTreeSeasonYield && fp.forage.perCellSeasonYield === BALANCE.forage.perCellSeasonYield
     && fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perCellSeasonYield === cp.forage.perCellSeasonYield && fp.forage.perBuildingSeasonCap === undefined
     && fp.forage.firstSeasonAvailable === undefined && fp.forage.reserveOnAssign === undefined
     && fp.forage.protectForageTrees === undefined, { fp: fp.forage, cp: cp.forage });
@@ -4241,7 +4241,7 @@ simCount+=8;
   check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 0.75、每林格 2 且同树不重复占额',
     free.lesson === null && ticket.length > 0 && ticket.every(t => t.season === key1)
     && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= .75 + 1e-9
-    && pf.perTreeSeasonYield === .75 && pf.perCellSeasonYield === 2
+    && pf.perTreeSeasonYield === BALANCE.forage.perTreeSeasonYield && pf.perCellSeasonYield === BALANCE.forage.perCellSeasonYield
     && pf.perBuildingSeasonCap === undefined && pf.reserveOnAssign === undefined && pf.protectForageTrees === undefined,
     { ticket: ticket.slice(0, 2), pf });
   const before = Object.values(free.regularForageUsed()).reduce((n, x) => n + x, 0);
@@ -4370,7 +4370,7 @@ simCount+=8;
   check('T23 公共林食账本同机制同额度：无 lesson 也能采，首春/上限/预留/护树旧规则不存在',
     takeF.every((n, i) => Math.abs(n - takeC[i]) < 1e-9) && takeF[0] > 0
     && free.forageTicket(bF, null, Infinity).every(t => t.amount <= .75 + 1e-9)
-    && free.SCENARIO.policies.forage.perTreeSeasonYield === .75 && free.SCENARIO.policies.forage.perCellSeasonYield === 2
+    && free.SCENARIO.policies.forage.perTreeSeasonYield === BALANCE.forage.perTreeSeasonYield && free.SCENARIO.policies.forage.perCellSeasonYield === BALANCE.forage.perCellSeasonYield
     && free.SCENARIO.policies.forage.perBuildingSeasonCap === undefined && free.SCENARIO.policies.forage.firstSeasonAvailable === undefined
     && free.SCENARIO.policies.forage.reserveOnAssign === undefined && free.SCENARIO.policies.forage.protectForageTrees === undefined,
     { takeF, takeC });
