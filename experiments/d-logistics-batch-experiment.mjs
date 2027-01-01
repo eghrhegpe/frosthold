@@ -1,7 +1,13 @@
-// D-economy logistics batch experiments: L0 baseline, L3 production-side merge + bounded wait,
-// L4 water-mill whole-batch supply request, L5 both. Gameplay variants are injected in memory only;
-// src/ and the built HTML are never changed. Public GameAPI actions only, no resource injection.
-// Usage: node build.mjs && node experiments/d-logistics-batch-experiment.mjs --seeds=77,23 --years=5 --modes=l0,l3,l4,l5 [--radius=1.5 --wait=6 --cap=2 --out=file.json]
+// Frozen D-economy logistics experiment runner. Modes: l0 baseline, l1/l2 merge-only probes,
+// l3 production-side merge + bounded wait, l4 water-mill whole-batch supply request, l5 both.
+// Gameplay variants are injected in memory only; src/ and the built HTML are never changed.
+// Public GameAPI actions only, no resource injection. The runner also attaches the read-only
+// building-labor-ledger observer and emits buildingLabor + actorFlow in each result.
+//
+// Canonical final observation (reproduces docs/building-labor-ledger-2027-01-01.md):
+//   node build.mjs && node experiments/d-logistics-batch-experiment.mjs --preset=final --out=/tmp/building-labor-ledger-final.json > /tmp/building-labor-ledger-final.log
+// Frozen L0-L5 suite:
+//   node build.mjs && node experiments/d-logistics-batch-experiment.mjs --seeds=77,23 --years=6 --modes=l0,l3,l4,l5 --radius=1.5 --wait=6 --cap=2 --out=/tmp/logi-exp-6y.json
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -12,10 +18,17 @@ import {makeBuildingLaborLedger} from './building-labor-ledger.mjs';
 
 const args=process.argv.slice(2);
 const param=k=>args.find(a=>a.startsWith('--'+k+'='))?.split('=').slice(1).join('=');
-const seeds=(param('seeds')||'77,23').split(',').map(Number);
-const years=Number(param('years')||5);
+const preset=param('preset')||'';
+if(preset&&preset!=='final'){console.error(`unknown preset: ${preset} (available: final)`);process.exit(2)}
+const finalPreset=preset==='final';
+const seeds=(param('seeds')||(finalPreset?'77':'77,23')).split(',').map(Number);
+const years=Number(param('years')||(finalPreset?6:5));
 const outPath=param('out');
-const modes=(param('modes')||'l0,l3,l4,l5').split(',').map(x=>x.trim()).filter(Boolean);
+const modes=(param('modes')||(finalPreset?'l0,l3':'l0,l3,l4,l5')).split(',').map(x=>x.trim()).filter(Boolean);
+const KNOWN_MODES=new Set(['l0','l1','l2','l3','l4','l5']);
+if(!seeds.length||seeds.some(n=>!Number.isFinite(n))){console.error('invalid --seeds');process.exit(2)}
+if(!(years>0)){console.error('invalid --years');process.exit(2)}
+if(!modes.length||modes.some(m=>!KNOWN_MODES.has(m))){console.error(`unknown mode in --modes=${modes.join(',')} (available: l0,l1,l2,l3,l4,l5)`);process.exit(2)}
 const radius=Number(param('radius')||1.5);
 const waitSec=Number(param('wait')||6);
 const cap=Number(param('cap')||2);
@@ -432,7 +445,7 @@ function runAudit(seed,mode){
 
 const results=[];
 for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode));
-const payload={schema:1,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap},note:'Experiment-only in-memory L3/L4 variants; public GameAPI actions only; fixed audit stimulus policy; not production-rule change.',results};
+const payload={schema:1,preset:preset||null,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
 if(outPath)fs.writeFileSync(outPath,JSON.stringify(payload,null,2)+'\n');
 for(const r of results){
  const x=r.experiment;

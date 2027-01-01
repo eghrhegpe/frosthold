@@ -109,8 +109,51 @@ L3（seed77，六年）主要差异：
 - 它不是缓存、劳动力池反复启停或搬运责任交接问题；采集回岗率高的主因仍是自搬循环，两者不能混为一谈。
 - 不值得为此改调度或加预留：若在周期开始时预留额度，只会把“最后 10 秒白干”变成更早的“等额度空闲”，还多一套票据逻辑。建议保持现状，把 10 秒/季的尾部损耗当作共享采集额度的正常代价记录。
 
-## 下一步若要精炼
+## 收敛状态与复现方式
 
-- 已把 `lackingInput` 拆成 `lackingInputWithWorker` 和 `lackingInputNoWorker`；实测前者恒为 0，说明缺料时系统直接关闭岗位而不是留人空等，后续若要分析“缺料导致多少村民被重新分配”需要结合工人 job 变更事件；
-- 加入按秒的分配公平性/优先序统计（为什么 gather/lumber 有大量 noWorker，而 woodcutter 长期缺输入）；
-- 用建筑工时账直接驱动升级设计：例如只有水磨 `lackingInput`（而非 `waitingOutput`/`demandIdle`）占主导时，储斗扩容才有明确收益。
+本轮观测到此收敛，脚本冻结为三个文件，不再向观察器追加统计项：
+
+| 文件 | 职责 | 状态 |
+|---|---|---|
+| `experiments/building-labor-ledger.mjs` | 只读观察器：输出 `buildingLabor`（建筑开岗工时账）与 `actorFlow`（村民入岗、离岗原因、采伐/补种拆分、`gatherFailures` 采集失败采样） | 冻结；不修改 `src/`、生产规则或 Game API |
+| `experiments/d-logistics-batch-experiment.mjs` | 唯一实验入口，接入观察器；支持 `--preset=final` 复现本报告 | 冻结；保留 L0–L5 模式与参数校验 |
+| `experiments/logistics-batch-patch.mjs` | 仅用于 L0–L5 内存补丁的历史实验代码，生产不引用 | 冻结；不再继续调合批/等待参数 |
+
+复现最终观测（在实验 worktree）：
+
+```bash
+cd /home/user/frosthold/_worktrees/d-logistics-audit
+node build.mjs
+node experiments/d-logistics-batch-experiment.mjs --preset=final \
+  --out=/tmp/building-labor-ledger-final.json > /tmp/building-labor-ledger-final.log
+```
+
+`--preset=final` 固定为 `seeds=77, years=6, modes=l0,l3`。本报告全部数值是提交 `a67f310` 时的规则快照；合并后的 main 又在林业分配上做了改动（树桩优先、六管理树槽等），会改变 L0/L3 基线，因此表格不要与更新后的 main 混用。
+
+快照复现（得到本报告数值）：
+
+```bash
+git worktree add /tmp/frosthold-a67f310 a67f310
+cd /tmp/frosthold-a67f310
+node build.mjs
+node experiments/d-logistics-batch-experiment.mjs --seeds=77 --years=6 --modes=l0,l3 \
+  --out=/tmp/building-labor-ledger-final.json > /tmp/building-labor-ledger-final.log
+```
+
+快照核对值：
+
+- L0：pop 11 / 粮 113.16 / 原粮 91.69 / 木 36 / 工具 1；入岗 384 次；`gatherFailures` 23 次全部为 `seasonQuotaExhausted`，浪费周期 228.3 人秒；护林采伐零批 2.7%、补种零批 82.7%。
+- L3：pop 11 / 粮 52.95 / 原粮 43.45 / 木 60 / 工具 0；入岗 348 次；`gatherFailures` 26 次全部为 `seasonQuotaExhausted`，浪费周期 258.9 人秒；护林采伐零批 5.7%、补种零批 72.1%。
+- 对照表：L0 搬运占工时 26.65%、488 趟；L3 25.37%、423 趟；水磨 L0 5 次/24 单位/均载 4.8，L3 4 次/12 单位/均载 3。
+
+在合并后的 main 上运行同一 `--preset=final` 也能正常结束，结论方向不变但基线已变（供对照，不与上表混算）：L0 粮 87.92 / 木 104 / 工具 0 / 入岗 436、采集失败 23 次共 229.0 人秒；L3 粮 38.12 / 木 116 / 入岗 374、采集失败 14 次共 139.3 人秒；两边失败仍 100% 是 `seasonQuotaExhausted`。后续若要基于林业改动重新评估，应另开新基线，而不是拿本快照数字比较。
+
+已冻结的结论与边界：
+
+1. 缺料表现为岗位关闭、工人释放，`lackingInputWithWorker` 恒为 0；建筑闲置率不能直接当作劳动损失或升级依据。
+2. 之前“护林碎片化”是口径误判：补种不产木材批次，采伐本身零批只有 2.7%～5.7%。
+3. 采集约 10% 的中途中止全部来自共享季节额度在最后一轮被其他采集者耗尽；总量约 1% 人时，不值得改调度或加预留。
+4. 不改生产代码、不调缓存/输出阈值/合批参数、不把观察器扩展成新框架。后续若出现新的玩法问题，另开独立实验，不在本观察器上继续加字段。
+
+旧 `experiments/d-logistics-audit.mjs` 是更早一轮（零库存开局改造前）的只读 D 审计脚本，不属于本报告证据链；其结论仅作历史参考。
+

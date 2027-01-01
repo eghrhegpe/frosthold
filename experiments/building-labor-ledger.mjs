@@ -1,6 +1,8 @@
 // Read-only building labor ledger for the headless GameAPI experiment host.
 // It wraps the existing labor-ledger hooks and only reads simulation state; it never changes
 // worker decisions, buffers, building rules, or public GameAPI actions.
+// Outputs: summary() = building work/open-state account; flowSummary() = villager job-entry
+// ledger with exit reasons, lumber cut/plant split, and every failed gatherWork call (gatherFailures).
 const TYPES = new Set(['gather', 'hunter', 'woodcutter', 'lumber', 'mine', 'stonePit', 'mill', 'bakery', 'blacksmith', 'tailor']);
 const HAUL_STATES = new Set(['toPickup', 'return', 'toSupply', 'toSite']);
 const WALK_STATES = new Set(['toWork', 'toBuild', 'toRock', 'toRoad', 'toWork']);
@@ -376,7 +378,7 @@ export function makeBuildingLaborLedger(){
       };
     }
     return {
-      definition: 'Read-only villager job-flow ledger. Entry = villager job changes to a production building. Work/batches only count time/cycles inside that entry. nextTasks is sampled on the next villager tick after leaving the building.',
+      definition: 'Read-only villager job-flow ledger. Entry = assignment to a completed production building (progress>=1, not removed); construction-site jobs are excluded. Work/batches only count time/cycles inside that entry. exitReason is classified at exit; lumber entries split into cut/plant. nextTasks is sampled on the next villager tick after leaving. gatherFailures counts every failed gatherWork call (including failures after completed batches) with its cause.',
       actorsSeen: actorRecs.size,
       entries: active.length,
       entriesPerActorYear: actorRecs.size ? Math.round(1000 * active.length / actorRecs.size / years) / 1000 : 0,
