@@ -221,14 +221,21 @@ $('rotateInspect').onclick=()=>{
  if(mobileHUD.matches)$('rotateInspect').textContent='旋转 90°（当前 '+b.rot*90+'°）';
 };
 function isDemolishCapacityHouse(b){return !!b&&b.type==='house'&&b.progress>=1&&b.active!==false}
+function housingClosurePlan(b,{houseLoss=0,housingExcluded=[]}={}){
+ if(!b||b.progress<1||!(b.type==='house'||b.type==='dorm'))return {ok:true,reason:''};
+ if(familyEnabled())return familyRelocationPlan(new Set([...housingExcluded,b]));
+ if(isDemolishCapacityHouse(b)&&popCap()-houseCapacity(b)-houseLoss<villagers.length)
+  return {ok:false,reason:'这栋民居里还住着居民（先建好另一栋民居腾出容量）'};
+ return {ok:true,reason:''};
+}
 function buildingDemolishWoodRefund(b){
  if(!b)return 0;
  return b.progress<1?(b.materialsDelivered||0):Math.floor((buildingDefs[b.type]?.cost?.wood||0)*.35);
 }
-function demolitionBlockReason(b,{houseLoss=0}={}){
+function demolitionBlockReason(b,opts={}){
  if(!b)return '建筑不存在';
  if(b.type==='hall')return '议事厅不能拆除';
- if(isDemolishCapacityHouse(b)&&popCap()-houseCapacity(b)-houseLoss<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
+ const housing=housingClosurePlan(b,opts);if(!housing.ok)return housing.reason;
  if((b.type==='granary'||b.type==='barn')&&b.progress===1&&storedFood(b)+storedFlour(b)>1e-6)return b.type==='barn'?'仓库仍有库存':'粮仓仍有库存';
  return '';
 }
@@ -241,8 +248,11 @@ function demolishGuardMessage(why){
  return '无法拆除：'+why+'。';
 }
 // 建筑拆除核心：单座检查面板、批量规划拆除与 GameAPI 共用，不负责弹窗/刷新。
-function demolishBuildingCore(b){
- const why=demolitionBlockReason(b);if(why)return {ok:false,reason:why};
+function demolishBuildingCore(b,opts={}){
+ const why=demolitionBlockReason(b,opts);if(why)return {ok:false,reason:why};
+ const housing=familyEnabled()&&(b.type==='house'||b.type==='dorm')&&b.progress>=1?housingClosurePlan(b,opts):null;
+ if(housing&&!housing.ok)return {ok:false,reason:housing.reason};
+ if(housing)applyFamilyRelocation(housing,b);
  /* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */
  if((b.type==='granary'||b.type==='barn')&&b.progress===1){
   // R5：barn 与粮仓同口径——有食物/原粮存量时禁止拆除，避免存量在拆除后超中央堆场上限或丢失。
@@ -267,7 +277,7 @@ function demolishBuildingCore(b){
  b.inputs={};
  // Release every villager bound to this building: builders, haulers and producers, and return wood still on their backs.
  for(const v of villagers){if(v.post===b)v.post=null;if(v.job===b){leaveStation(v);woodPolicy.cancelDelivery(v);if(v.carry==='firewood'&&v.carryAmount>0)resources.firewood+=v.carryAmount;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;v.job=null;v.state='idle';v.path=[];v.wait=0;delete v.workCycleBasis}}
- const displacedHomes=(b.type==='house'&&b.progress>=1)?villagers.filter(v=>v.homeHouseKey===houseKey(b)):[];for(const v of displacedHomes)v.homeHouseKey=null; // 先摘出被拆民居的床位归属，建筑移除后再改派
+ const displacedHomes=(!housing&&b.type==='house'&&b.progress>=1)?villagers.filter(v=>v.homeHouseKey===houseKey(b)):[];for(const v of displacedHomes)v.homeHouseKey=null; // 先摘出被拆民居的床位归属，建筑移除后再改派
  const refund=buildingDemolishWoodRefund(b);
  resources.wood+=refund; // 未完工退已送达木材；已完工回收 35% 木材
  if(b.site){world.remove(b.site);b.site=null}

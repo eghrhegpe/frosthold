@@ -188,7 +188,7 @@ function demolishTilesQuote(tiles){
  let houseLoss=0;
  for(const t of valid){
   const b=t.build;if(!b||seen.has(b))continue;seen.add(b);
-  const why=typeof demolitionBlockReason==='function'?demolitionBlockReason(b,{houseLoss}):'';
+  const why=typeof demolitionBlockReason==='function'?demolitionBlockReason(b,{houseLoss,housingExcluded:allowedBuildings}):'';
   if(why)blockedBuildings.push({b,why});
   else{allowedBuildings.push(b);if(typeof isDemolishCapacityHouse==='function'&&isDemolishCapacityHouse(b))houseLoss+=houseCapacity(b)}
  }
@@ -212,7 +212,7 @@ function applyDemolishTiles(tiles){
  const blockedReasons=new Map();
  for(const b of q.allowedBuildings){
   if(!buildings.includes(b))continue;
-  const r=typeof demolishBuildingCore==='function'?demolishBuildingCore(b):{ok:false,reason:'无法拆除'};
+  const r=typeof demolishBuildingCore==='function'?demolishBuildingCore(b,{housingExcluded:q.allowedBuildings.filter(t=>t!==b&&buildings.includes(t))}):{ok:false,reason:'无法拆除'};
   if(r.ok){removedBuildings++;buildingRefund+=r.refund||0}
   else blockedReasons.set(r.reason,(blockedReasons.get(r.reason)||0)+1);
  }

@@ -381,7 +381,7 @@ function gameApiBuildState(type,base){
 }
 function gameApiActiveGuardReason(b,want){
  if(!b)return '建筑不存在';
- if(b.type==='house'&&b.progress>=1&&b.active!==false&&want===false&&popCap()-houseCapacity(b)<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
+ if(want===false&&b.active!==false)return housingClosurePlan(b).reason;
  return '';
 }
 function gameApiBuildingActionDescriptors(b,want=()=>true){
@@ -634,7 +634,11 @@ function gameApiExecute(action){
   if(typeof action.active!=='boolean')return gameApiFail('setActive 需要布尔值 active','badArguments');
   const want=action.active,why=gameApiActiveGuardReason(v.b,want);
   if(why)return gameApiFail(why,'blocked');
-  const b=v.b,displaced=b.type==='house'&&b.active!==false&&b.progress>=1&&want===false?villagers.filter(q=>q.homeHouseKey===houseKey(b)):[];
+  const b=v.b,closing=b.active!==false&&b.progress>=1&&want===false;
+  const housing=closing&&familyEnabled()&&(b.type==='house'||b.type==='dorm')?housingClosurePlan(b):null;
+  if(housing&&!housing.ok)return gameApiFail(housing.reason,'blocked');
+  const displaced=closing&&!housing&&b.type==='house'?villagers.filter(q=>q.homeHouseKey===houseKey(b)):[];
+  if(housing)applyFamilyRelocation(housing,b);
   for(const q of displaced)releaseHome(q);
   b.active=want;
   if(displaced.length)reassignDisplacedHomes(displaced);
