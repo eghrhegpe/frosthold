@@ -344,6 +344,7 @@ function gameApiObserve(){
   time:gameApiRound(gameTime,2),year,season:['春','夏','秋','冬'][seasonIndex],seasonIndex,seasonTime:gameApiRound(seasonTime,2),
   population:{count:pop,cap:popCap(),ready:labor.ready,health:gameApiRound(resources.health??85,1),happiness:gameApiRound(resources.happiness??85,1),growthBlock:growth},
   resources:{food:gameApiRound(resources.food,2),grain:gameApiRound(totalGrain(),2),flour:gameApiRound(totalFlour(),2),bread:gameApiRound(resources.foodTypes?.bread||0,2),wood:gameApiRound(resources.wood,2),stone:gameApiRound(resources.stone,2),firewood:gameApiRound(resources.firewood||0,2),tools:gameApiRound(resources.tools,2),ore:gameApiRound(resources.ore||0,2),leather:gameApiRound(resources.leather||0,2),clothes:gameApiRound(resources.clothes||0,2)},
+  wood:{central:gameApiRound(resources.wood,2),constructionReserved:gameApiRound(reservedWood(),2),playerReserved:gameApiRound(woodPolicy.playerReserve(),2),available:gameApiRound(woodPolicy.available(),2)},
   needs:{annualFoodDemand:gameApiRound(gameApiAnnualFoodDemand(pop),2),foodCoverageSeconds:Number.isFinite(horizon.seconds)?gameApiRound(horizon.seconds,1):null,
    foodOutlook:{safe:outlook.safe,short:outlook.short,horizon:gameApiRound(outlook.horizon,1),minStock:gameApiRound(outlook.minStock,2),expectedEdible:gameApiRound(outlook.expectedEdible,2),nextArrival:Number.isFinite(outlook.nextArrival)?gameApiRound(outlook.nextArrival,1):null}},
   firewood:{global:gameApiRound(resources.firewood||0,2),housingStock:gameApiRound(fuelStock,2),winterTarget:gameApiRound(fuelTarget,2),coverage:fuelTarget>0?gameApiRound(fuelStock/fuelTarget,3):1,shortfall:gameApiRound(Math.max(0,fuelTarget-fuelStock),2)},
@@ -472,7 +473,7 @@ function gameApiLegalActions(options={}){
   const available=gameApiClearingCount(tool);
   actions.push({type:'clearCells',tool,available,maxCells:GAME_API_MAX_BUILD_AREA_CELLS,allowed:available>0,reasons:available>0?[]:['no_target']});
  }
- if(want('planRoad'))actions.push({type:'planRoad',allowed:true,reasons:[],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,woodPerTile:2,bridgeWood:6});
+ if(want('planRoad'))actions.push({type:'planRoad',allowed:true,reasons:[],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,woodPerTile:roadPriceWood(false),bridgeWood:roadPriceWood(true)});
  if(want('cancelRoad'))for(const j of gameApiRoadJobsSummary())actions.push({type:'cancelRoad',x:j.x,z:j.z,cost:j.cost,allowed:true,reasons:[]});
  if(['setActive','setPriority','demolish',houseUpgrade.action,granaryUpgrade.action,'setStaff','setFieldAuto','setFieldCrop','setFallow','setStopAt','setForestOption','setForestSpecies'].some(want))
   for(const b of buildings)if(b&&!b.removed)actions.push(...gameApiBuildingActionDescriptors(b,want));

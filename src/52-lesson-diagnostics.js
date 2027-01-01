@@ -134,7 +134,7 @@ function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  if(c.ripe&&seasonIndex===2&&seasonTime>=60)return ['霜冻前抢收',c.ripe+' 畦已熟。暂停新工地，入冬未收的作物会损失。','warn'];
  if(tutorialMillStalled())return ['面包房缺面粉','检查水磨或议事厅手磨是否有人/通路；面粉不可直接吃，烤成面包才净增口粮。','warn'];
  if(seasonIndex>=2&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood+pendingGoods('firewood')))<lessonFuelTarget()-4)
-  return ['过冬还缺柴','给劈柴场留人和木材。每批 2 木换 4 柴，送达后可用。','warn'];
+  return ['过冬还缺柴',`给劈柴场留人和木材。每批 ${buildingDefs.woodcutter.recipe.inputs.wood} 木换 ${buildingDefs.woodcutter.recipe.outputs.firewood} 柴，送达后可用。`,'warn'];
  if(seconds<90&&c.eta>seconds&&f.store+f.supply+f.inside+f.field+f.finished<2)
   return ['下顿饭等不到麦熟','减少入住，保住林边六棵树。下一次春播再扩田。','danger'];
  const land=lessonAcreage();
