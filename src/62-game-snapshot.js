@@ -41,8 +41,8 @@ function gameSnapshotCaptureRuntime(){
  };
  return {
   villagers:villagers.map(v=>({
-   x:v.x,z:v.z,tx:v.tx,tz:v.tz,path:Array.isArray(v.path)?v.path.map(p=>({x:p.x,z:p.z})):[],pathIndex:v.pathIndex??0,
-   state:v.state,stride:v.stride??0,phase:v.phase??0,wait:v.wait??0,slot:v.slot??-1,colorIndex:v.colorIndex??0,
+   x:v.x,z:v.z,tx:v.tx,tz:v.tz,path:Array.isArray(v.path)?v.path.map(p=>({x:p.x,z:p.z,...(Number.isFinite(p.resumeWork)?{resumeWork:p.resumeWork}:{}),...(Number.isFinite(p.resumeBasis)?{resumeBasis:p.resumeBasis}:{})})):[],pathIndex:v.pathIndex??0,
+   state:v.state,stride:v.stride??0,phase:v.phase??0,wait:v.wait??0,...(Number.isFinite(v.workCycleBasis)?{workCycleBasis:v.workCycleBasis}:{}),slot:v.slot??-1,colorIndex:v.colorIndex??0,
    carry:v.carry??null,carryAmount:v.carryAmount??0,carryLeather:v.carryLeather??0,
    homeX:v.homeX??0,homeZ:v.homeZ??0,homeHouseKey:v.homeHouseKey??null,readyAt:v.readyAt??0,
    treeId:Number.isInteger(v.treeId)?v.treeId:-1,planting:!!v.planting,bed:v.bed??null,
@@ -155,8 +155,8 @@ function gameSnapshotApplyRuntime(root,rt){
  if(villagers.length!==rt.villagers.length)throw new Error(`快照村民数量不一致：存档 ${rt.villagers.length}，运行时 ${villagers.length}`);
  rt.villagers.forEach((rv,i)=>{
   const p=villagers[i];
-  p.x=rv.x;p.z=rv.z;p.tx=rv.tx;p.tz=rv.tz;p.path=(rv.path||[]).map(t=>({x:t.x,z:t.z}));p.pathIndex=rv.pathIndex||0;
-  p.state=rv.state;p.stride=rv.stride||0;p.phase=rv.phase||0;p.wait=rv.wait||0;p.slot=rv.slot??-1;p.colorIndex=rv.colorIndex??0;
+  p.x=rv.x;p.z=rv.z;p.tx=rv.tx;p.tz=rv.tz;p.path=(rv.path||[]).map(t=>({x:t.x,z:t.z,...(Number.isFinite(t.resumeWork)?{resumeWork:t.resumeWork}:{}),...(Number.isFinite(t.resumeBasis)?{resumeBasis:t.resumeBasis}:{})}));p.pathIndex=rv.pathIndex||0;
+  p.state=rv.state;p.stride=rv.stride||0;p.phase=rv.phase||0;p.wait=rv.wait||0;if(Number.isFinite(rv.workCycleBasis)&&rv.workCycleBasis>0)p.workCycleBasis=rv.workCycleBasis;else delete p.workCycleBasis;p.slot=rv.slot??-1;p.colorIndex=rv.colorIndex??0;
   p.carry=rv.carry??null;p.carryAmount=rv.carryAmount||0;p.carryLeather=rv.carryLeather||0;
   p.homeX=rv.homeX;p.homeZ=rv.homeZ;p.homeHouseKey=rv.homeHouseKey??null;p.readyAt=rv.readyAt||0;
   p.treeId=Number.isInteger(rv.treeId)?rv.treeId:-1;p.planting=!!rv.planting;p.bed=rv.bed??null;

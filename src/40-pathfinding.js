@@ -143,6 +143,8 @@ function stockpileApproach(v,anyStore=false){
   .map(t=>({x:t.wx,z:t.wz})).concat(extra));
 }
 function sendVillager(v,x,z,state,job=null,route=null){
+ // A fresh assignment cannot inherit the old clock; same-cycle station moves carry a waypoint marker.
+ delete v.workCycleBasis;
  v.wandering=false;
  v.routeRetryAt=0;
  if(state==='return'&&!route){

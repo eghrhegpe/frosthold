@@ -320,7 +320,16 @@ function rerouteTrip(v){
    }else ap=buildingApproach(b,v);
    break;
  }
- if(ap){delete v.blockedHaulSince;sendVillager(v,ap.x,ap.z,v.state,b,ap.path)}
+ if(ap){
+  // A reroute of the same work station must retain completed work, not just position.
+  const resume=v.state==='toWork'?v.path?.at(-1):null;
+  if(resume?.resumeWork!=null&&ap.path?.length){
+   const tail=ap.path.length-1;
+   ap.path[tail]={...ap.path[tail],resumeWork:resume.resumeWork,
+    ...(Number.isFinite(resume.resumeBasis)?{resumeBasis:resume.resumeBasis}:{})};
+  }
+  delete v.blockedHaulSince;sendVillager(v,ap.x,ap.z,v.state,b,ap.path);
+ }
  else if(v.state==='return'||v.state==='toSite'){
   // A long closure must not tie up the same hauler indefinitely. The lot
   // remains the sole owner of the cargo. Never release construction supplies.
@@ -358,7 +367,8 @@ function shiftStation(v){
   const x=v.x+(side?0:dir),z=v.z+(side?dir:0);
   if(!walkable(Math.floor(x+HALF_W),Math.floor(z+HALF_H))||!freeStation(spots,x,z))continue;
   const state=v.state==='building'?'toBuild':'toWork';
-  return sendVillager(v,x,z,state,b,[{x,z,resumeWork:v.wait}]);
+  return sendVillager(v,x,z,state,b,[{x,z,resumeWork:v.wait,
+   ...(state==='toWork'&&Number.isFinite(v.workCycleBasis)?{resumeBasis:v.workCycleBasis}:{})}]);
  }
  return false;
 }
@@ -442,7 +452,7 @@ function leaveStation(v){
  v.treeId=v.bed=null;
  if(v.job?.workers)v.job.workers=v.job.workers.filter(w=>w!==v);
 }
-function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
+function releaseVillager(v,retryDelay=0){delete v.workCycleBasis;woodPolicy.cancelDelivery(v);if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 
 function roadJobApproach(job,v){
  const t=job?.t||(job?grid[job.z*GRID_W+job.x]:null);if(!t)return null;
@@ -591,6 +601,42 @@ function assignIdle(v,board={}){
  if(!(v.retryAt>gameTime)&&(excavations.length||board.sites.some(b=>b.progress<1)))v.retryAt=gameTime+.5;
  return false;
 }
+// Work timer is equivalent seconds at its recorded threshold. The ratio is completed work.
+// When speed changes, translate previously invested work once; never recompute its history.
+// Keeping the original addition/comparison when the threshold is unchanged preserves tick rounding.
+function advanceProductionClock(v,interval,increment){
+ const basis=v.workCycleBasis;
+ if(Number.isFinite(basis)&&basis>0&&basis!==interval)v.wait=v.wait/basis*interval;
+ v.workCycleBasis=interval;
+ v.wait+=increment;
+}
+function captureProductionCycle(v){
+ if(!v.job||!Number.isFinite(v.job.id))return null;
+ const resume=v.state==='toWork'?v.path?.at(-1):null;
+ const wait=v.state==='working'?v.wait:resume?.resumeWork;
+ const basis=v.state==='working'?v.workCycleBasis:resume?.resumeBasis;
+ if(!Number.isFinite(wait)||!Number.isFinite(basis)||basis<=0)return null;
+ return {jobId:v.job.id,state:v.state,bed:v.bed??null,treeId:Number.isInteger(v.treeId)?v.treeId:-1,planting:!!v.planting,
+  cropBatch:v.job.sown?.[v.bed]?.batchId??null,wait,basis};
+}
+// Native files have never stored actor paths. Restore only a still-bound matching live task;
+// on a cold reopen, normal redispatch remains unchanged. Never inherit a newer timer from an old save.
+function restoreProductionCycle(v,record){
+ const target=v.job;
+ const matching=record&&target&&record.jobId===target.id&&record.state===v.state
+  &&record.bed===(v.bed??null)&&record.treeId===(Number.isInteger(v.treeId)?v.treeId:-1)&&record.planting===!!v.planting
+  &&record.cropBatch===(target.sown?.[v.bed]?.batchId??null)
+  &&Number.isFinite(record.wait)&&Number.isFinite(record.basis)&&record.basis>0;
+ delete v.workCycleBasis;
+ if(v.state==='working'){
+  v.wait=matching?record.wait:0;
+  if(matching)v.workCycleBasis=record.basis;
+ }
+ if(v.state==='toWork'&&v.path?.length){
+  const tail=v.path.at(-1);delete tail.resumeWork;delete tail.resumeBasis;
+  if(matching){tail.resumeWork=record.wait;tail.resumeBasis=record.basis;}
+ }
+}
 function stepVillagers(dt){
  const board={};
  for(const v of villagers){
@@ -661,7 +707,10 @@ function stepVillagers(dt){
      if(v.job?.type==='lumber'&&!validTree(v)){releaseVillager(v);continue}
      if(!v.job){v.state='idle';continue}
      v.state='working';
-     v.wait=v.path.at(-1)?.resumeWork??0;
+     const resume=v.path.at(-1);
+     v.wait=resume?.resumeWork??0;
+     if(Number.isFinite(resume?.resumeBasis)&&resume.resumeBasis>0)v.workCycleBasis=resume.resumeBasis;
+     else delete v.workCycleBasis;
      if(isField(v.job)){
       v.hoePose=fieldPose(v);
       v.bed??=availableFieldBed(v.job,v);
@@ -739,7 +788,7 @@ function stepVillagers(dt){
   }
   else if(v.state==='working'&&v.job){
     if(productionStockStopped(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){releaseVillager(v);continue}
-   v.wait+=v.job.type==='stonePit'?dt*6/stoneSeconds():dt;
+   const increment=v.job.type==='stonePit'?dt*6/stoneSeconds():dt;
    // R10-B：农田周期与 16-fields.js 的岗位估算共用 farmActionDuration(v)：
    // p2.workInterval(v)（幸福/宿舍等个人修正）/工具速度 η。
    // 当前标准锚点：满工具 6s，无工具 η=.65 时约 9.23s；其它工种仍走 workInterval。
@@ -750,9 +799,11 @@ function stepVillagers(dt){
    if(processingRule?.cycle)interval=processingRule.cycle;
    else if(typeof isField==='function'&&isField(v.job)&&typeof farmActionDuration==='function')interval=farmActionDuration(v);
    else interval=p2.workInterval(v);
+   advanceProductionClock(v,interval,increment);
    if(isField(v.job)){
     if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}
     if(!v.job.sown?.[v.bed]&&v.wait>=interval){
+      delete v.workCycleBasis;
      sowBed(v.job,v.bed);
      if(!continueFieldWork(v,v.job))releaseVillager(v);
      continue;
@@ -768,6 +819,7 @@ function stepVillagers(dt){
      b.sownYears??=[];
      b.sownYears[v.bed]=year;
      const amount=+(fieldCrop.yield*p2.yieldMult(v,b)).toFixed(2);
+      delete v.workCycleBasis;
      p2.afterCycle(v,b);
      const continuing=continueFieldWork(v,b);
      dropGoods(v,b,fieldCrop.goods,amount,0,false,continuing,fieldCrop.foodKind??null);
@@ -777,7 +829,7 @@ function stepVillagers(dt){
     // 采集/狩猎与其它岗位一样走 p2.jobs[*].work（内部读同一份公共林食账本）。
     if(productionJobStopped(b))releaseVillager(v);
     // 仅 work() 返回 true（实际产出）时计周期磨损；stonePit 每批 4 点，其余 1 点。
-    else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b))p2.afterCycle(v,b,b.type==='stonePit'?4:1)}
+    else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b)){delete v.workCycleBasis;p2.afterCycle(v,b,b.type==='stonePit'?4:1)}}
    }
   }
   const tile=grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)];

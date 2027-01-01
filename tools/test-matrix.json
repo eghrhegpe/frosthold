@@ -69,6 +69,10 @@
         [
           "node",
           "tests/heating-fuel.mjs"
+        ],
+        [
+          "node",
+          "tests/work-progress.mjs"
         ]
       ],
       "coverage": {
@@ -758,6 +762,11 @@
       "match": "^tests/heating-fuel\\.mjs$",
       "groups": ["economy-quick"],
       "reason": "heating fuel destination and stop threshold contract"
+    },
+    {
+      "match": "^tests/work-progress\\.mjs$",
+      "groups": ["economy-quick"],
+      "reason": "dynamic work progress and exact task restore"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",
