@@ -74,8 +74,12 @@
 node build.mjs
 node tests/core.mjs --lesson30
 node tests/architecture-isolation.mjs
-node tests/architecture-isolation.mjs --full      # 约 85 秒，跑三地图完整五年挑战对照 golden
+node tests/architecture-isolation.mjs --full      # 三真实地图两臂各完整五年，同版配对；不读旧 golden
 node tests/core.mjs --parallel-core              # 约 2m20s，526/526
 python3 tests/first30_browser.py
 python3 tests/audit.py frosthold-threejs.html s24 s33 s34 s36 s45
 ```
+
+### 后续契约：同版本架构隔离，而非历史产量门禁
+
+`--full` 保留原 seed 11/3/19 与每臂 36,000 个实际 0.05 秒步进，但将历史数值对照改为当前源码同一策略的两条独立真入口：正常教程与 water 关闭/文案/优先级变体。旧调用 `search:'?first30'` 意外省略地图 seed（实际世界全为 719），现在使用默认带 seed 的入口并检查原生存档 world.seed、不同 world.id。逐项比真实命令及结果、5 秒样本轨迹、最终完整观察与原生存档（仅除世界独立 ID、真实保存时间、故意改变的教程字段；两臂挑战账本也比较）及原始成绩行。历史 golden 仍由 `tests/core.mjs --challenge-replay` 显式核验。短模式仍保留原 190s 固定命令、240s 策略与自由/挑战入口测试，并加实际付费建造分叉负控。完整两臂增加三次五年运行，仅显式 `--full` 执行。
