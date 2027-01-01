@@ -1,0 +1,19 @@
+# 建筑升级外观预制
+
+三件模型只在独立建筑预览器中登记，**不是已实装的升级**。不改正式建筑的尺寸、用工、配方、产出、升级条件、建造菜单或存档。
+
+| 基础建筑 | 预制外观 | 占地 | 造型意图（非玩法承诺） |
+| --- | --- | --- | --- |
+| 水磨 | 双磨盘水磨 `mill/twinMillstones` | 2×2 | 侧面仍是一只水轮，正面加工间可看见两套磨盘，表达同一处工位的加工改良。 |
+| 面包房 | 备料面包房 `bakery/coveredPrep` | 3×3 | 原烤炉、烟囱与门面保留；炉前加有遮雨的面粉架和柴垛，强调备料而非增加烤炉。 |
+| 市集 | 有棚市集 `market/coveredStalls` | 3×3 | 条纹棚下布置两个开放货摊，中间留通道；两个货摊不代表两个岗位。 |
+
+运行 `node tools/build-viewer.mjs`，通过 HTTP 打开 `building-viewer.html`，选建筑后切换「基础」和带「预制」的变体。也可直接附上 `?type=mill&variant=twinMillstones`，再旋转、换季、调整施工进度或导出透明 PNG。
+
+批量导出三组对照：
+
+```sh
+python3 tools/building_sheets.py sheet upgrades.png --types mill,bakery,market --include-variants --cols 2
+```
+
+模型工厂在 `tools/building-viewer/upgrade-prototypes.js`。如果后来选用某款，迁移对应模型到游戏建筑模型目录，由最终升级方案决定变体名、经济效果和接入条件，不要把预览注册直接搬进游戏。

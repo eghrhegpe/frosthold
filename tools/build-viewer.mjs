@@ -29,17 +29,17 @@ if (!template.includes(MARKER)) { console.error('building-viewer/template.html �
 
 // 模型运行时 = 10-defs-buildings.js + buildings 子树（listSourceModules 里的相对 src 路径）。
 const all = listSourceModules(srcDir);
-// 00-scenario.js 提供 10-defs-buildings.js 依赖的 SCENARIO（挑战目录文案开关），只含纯配置不含模拟。
+// 00-scenario.js 提供 SCENARIO（挑战目录文案开关）及 THREE、OrbitControls 导入，不含模拟。
 const modelParts = ['00-scenario.js', '10-defs-buildings.js', ...all.filter(f => f.startsWith('buildings/'))];
 if (!modelParts.length) { console.error('未找到建筑模型模块'); process.exit(2); }
 
-let body = "import * as THREE from 'three';\nimport { OrbitControls } from 'three/addons/controls/OrbitControls.js';\n";
+let body = '';
 for (const rel of modelParts) {
   let text = readSourceModule(srcDir, rel).replace(/\r\n/g, '\n');
   if (!text.endsWith('\n')) text += '\n';
   body += `\n// ===== ${rel} =====\n` + text;
 }
-for (const extra of ['viewer-runtime.js', 'app.js']) {
+for (const extra of ['viewer-runtime.js', 'upgrade-prototypes.js', 'app.js']) {
   let text = fs.readFileSync(path.join(viewerDir, extra), 'utf8').replace(/\r\n/g, '\n');
   if (!text.endsWith('\n')) text += '\n';
   body += `\n// ===== tools/building-viewer/${extra} =====\n` + text;

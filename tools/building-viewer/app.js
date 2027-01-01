@@ -9,13 +9,15 @@ const VIEWER_SUPPLEMENT_DEFS = {
   blacksmith: { label: '铁匠铺', w: 2, d: 2 },
   stonePit: { label: '采石场', w: 2, d: 2 },
   hunter: { label: '狩猎小屋', w: 2, d: 2 },
+  fisher: { label: '渔夫小屋', w: 2, d: 2 },
   tailor: { label: '裁缝铺', w: 2, d: 2 },
   school: { label: '学校', w: 3, d: 3 },
   dorm: { label: '宿舍', w: 2, d: 2 },
-  // 建筑作品库候选：模型与预览已就绪，游戏内 buildingDefs/生产接入下一阶段再做。
+  // 面包房在游戏中由 19-bakery.js 登记。
   bakery: { label: '面包房', w: 3, d: 3 },
 };
 for (const [t, d] of Object.entries(VIEWER_SUPPLEMENT_DEFS)) if (!buildingDefs[t]) buildingDefs[t] = d;
+installUpgradePrototypes();
 function viewerDef(type) {
   return buildingDefs[type] || { label: type, w: 2, d: 2 };
 }
@@ -115,7 +117,7 @@ function applyProgress() {
 function rebuildModel() {
   if (model) scene.remove(model);
   const type = viewerState.type;
-  const variant = type === 'house' ? (viewerState.variant || undefined) : undefined;
+  const variant = viewerState.variant || undefined;
   model = makeBuilding(type, 0, 0, viewerState.rot, 1, variant);
   scene.add(model);
   applyProgress();
@@ -181,7 +183,8 @@ function updateHud() {
     `绘制调用 <b>${info.calls}</b> · 本帧三角 <b>${info.triangles.toLocaleString()}</b><br>` +
     `占地 <b>${def.w}×${def.d}</b> · 方向 <b>${viewerState.rot * 90}°</b>`;
   const badge = document.getElementById('badge');
-  if (badge) badge.textContent = `${def.label} · ${viewerState.rot * 90}° · ${Math.round(viewerState.progress * 100)}% · ${VIEWER_SEASONS[viewerState.season].label}` +
+  const variantLabel = getBuildingVariants(viewerState.type).find(v => v.key === viewerState.variant)?.label;
+  if (badge) badge.textContent = `${variantLabel || def.label} · ${viewerState.rot * 90}° · ${Math.round(viewerState.progress * 100)}% · ${VIEWER_SEASONS[viewerState.season].label}` +
     (st.roofHidden ? ` · 屋顶未封顶` : '');
   document.getElementById('progressVal').textContent = `${Math.round(viewerState.progress * 100)}%`;
 }
@@ -260,7 +263,8 @@ function setOptions(opts = {}, { refit = null } = {}) {
   if (opts.shadow !== undefined) viewerState.shadow = !!opts.shadow;
   if (opts.ui !== undefined) viewerState.ui = !!opts.ui;
   if (opts.bg !== undefined) viewerState.bgOverride = (opts.bg === null || opts.bg === '' || opts.bg === 'default') ? null : opts.bg;
-  if (!viewerDef(viewerState.type).w) viewerState.type = prevType;
+  if (!VIEWER_TYPES.includes(viewerState.type)) viewerState.type = prevType;
+  if (!getBuildingVariants(viewerState.type).some(v => v.key === viewerState.variant)) viewerState.variant = '';
   const typeChanged = viewerState.type !== prevType || viewerState.variant !== prevVariant;
   const geomChanged = typeChanged || viewerState.rot !== prevRot || opts.force;
   applySeason();

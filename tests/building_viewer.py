@@ -85,6 +85,56 @@ def shot(args):
     if errors: sys.exit(1)
 
 
+def check_upgrade_prototypes(page):
+    prototypes = {"mill": "twinMillstones", "bakery": "coveredPrep", "market": "coveredStalls"}
+    failures = []
+    for type_, variant in prototypes.items():
+        page.locator("#selType").select_option(type_)
+        factory = page.evaluate("() => window.__viewer.structure()")
+        page.locator("#selVariant").select_option(variant)
+        result = page.evaluate("""({type, variant}) => {
+          const v = window.__viewer;
+          const footprint = v.def(type);
+          const meta = v.variants(type).find(m => m.key === variant);
+          const registered = meta?.prototype === true && v.getState().variant === variant;
+          const complete = v.structure();
+          const limit = [];
+          for (let rot = 0; rot < 4; rot++) {
+            v.set({rot});
+            const {meshes, origin} = v.geometry({world:true});
+            const [w, d] = rot % 2 ? [footprint.d, footprint.w] : [footprint.w, footprint.d];
+            for (const {role, tris} of meshes) {
+              // 面包房保留现有模型；只审新增备料构件，不改原版的屋檐与门边麻袋。
+              if (variant === 'coveredPrep' && role !== 'coveredPrep') continue;
+              for (const t of tris) for (let i = 0; i < 9; i += 3) {
+                if (Math.abs(t[i] - origin.x) > w / 2 + .001 || Math.abs(t[i + 2] - origin.z) > d / 2 + .001)
+                  limit.push(rot);
+              }
+            }
+          }
+          v.set({progress:.3});
+          const staged = v.getState().stats.roofHidden > 0;
+          v.set({rot:0, progress:1, variant:'', season:'spring'});
+          return { registered, complete, overflow:[...new Set(limit)], staged, restored:v.structure() };
+        }""", {"type": type_, "variant": variant})
+        ok = (result["registered"] and result["complete"]["triangles"] > 0
+              and result["complete"]["triangles"] != factory["triangles"] and not result["overflow"]
+              and result["staged"] and result["restored"]["triangles"] == factory["triangles"])
+        print(f"  {'PASS' if ok else 'FAIL'} prototype {type_}/{variant}: "
+              f"{result['complete']['triangles']} tris, overflow rotations={result['overflow']}")
+        if not ok:
+            failures.append(type_ + "/" + variant)
+    # URL entry, not just the dropdown; unrelated variants must not leak when switching buildings.
+    page.goto(page.url.split("?")[0] + "?type=market&variant=coveredStalls")
+    page.wait_for_function("() => window.__viewer?.ready")
+    if page.locator("#selVariant").input_value() != "coveredStalls":
+        failures.append("prototype-url")
+    page.locator("#selType").select_option("house")
+    if page.locator("#selVariant").input_value():
+        failures.append("prototype-type-switch")
+    return failures
+
+
 def smoke(args):
     html = ROOT / "building-viewer.html"
     if not html.is_file():
@@ -117,6 +167,8 @@ def smoke(args):
         ok = st_stone["stats"]["triangles"] > 0 and png.startswith("data:image/png;base64,") and len(png) > 2000
         print("variant/export:", "PASS" if ok else "FAIL", len(png), "low-progress roofHidden=", st_low["stats"]["roofHidden"])
         if not ok: failures.append("variant-export")
+        page.evaluate("() => window.__viewer.set({progress:1, rot:0, season:'spring'})")
+        failures.extend(check_upgrade_prototypes(page))
         if errors:
             print("page errors:", errors); failures.append("pageerror")
         b.close()
