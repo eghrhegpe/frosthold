@@ -97,23 +97,28 @@ node tests/core.mjs
 
 ### 问题
 
-“每栋民居 3 床”在源码有 3 套独立表达：
+“每栋民居 3 床”原先在源码有 3 套独立表达：
 
 - `src/35-hud.js`：`popCap(){return 5 + houses * 3}` 字面量
 - `src/20-villagers.js`：`HALL_BEDS=5, HOUSE_BEDS=3`
 - `src/22-family.js`：`FAMILY_HOUSE_CAP = 3`
 - 外加 `src/10-defs-buildings.js` / `src/11-p2-hooks.js` 的“人口上限 +3”文案。
 
-第一次容量 3→4 变异实验（只改 3 个行为常量）实测新增 12 项失败：`verify_housing_r3` 5 项、`verify_family_r4` 3 项、`core` 4 项（含 T6.2 golden 轨迹漂移和 T10.3 容量门控）。
+第一次容量 3→4 变异实验（只改 3 个行为常量）实测新增 12 项失败：`verify_housing_r3` 5 项、`verify_family_r4` 3 项、`core` 4 项（含 T6.2 golden 轨迹漂移和 T10.3 容量门控）。这说明当时是“源码副本 × 测试副本”的线性放大，不是指数级；但每改一次平衡值都要人工追着测试改。
 
-### 解决
+### 解决（合并 origin/main a9f66b9 之后）
 
-- `src/10-defs-buildings.js` 顶部单点定义 `const HALL_BEDS=5, HOUSE_BEDS=3;`；民居/石基住宅描述改为插值生成。
-- `src/20-villagers.js` 删除重复常量；`src/22-family.js` 的 `FAMILY_HOUSE_CAP = HOUSE_BEDS`；`src/35-hud.js` 的 `popCap()` 改用 `HALL_BEDS + houses * HOUSE_BEDS`；`src/11-p2-hooks.js` 石基短描述改用 `HOUSE_BEDS`。
-- `BALANCE.beds = { hall: 5, house: 3, dorm: 4 }`；B7 校验初始 `popCap`、家庭 `houseCap/dormCap`、两类住宅描述，以及建 1~2 栋民居后的容量。
-- 测试参数化：`tests/core.mjs` 的“重开恢复床位”、房屋预算文案（`+N 人`/安家粮/年耗粮）、T10.3 容量门控均按 `BALANCE.beds` 与公式推导；`tests/verify_housing_r3.mjs`、`tests/verify_family_r4.mjs` 的容量/总床位期望改读 `BALANCE.beds`，旧档迁移夹具跟随当前契约。
-- 修复 `verify_family_r4` R4.6/R4.7 的夹具隔离：显式设置 `s.resources.tools = 20`，避免默认 `tools=0` 把宿舍幸福基线从 85 拉到 65（此前规则组 R4.7 期望 61 实际 41 的既有失败）。
-- `tools/test-plan.mjs` 与 `tests/test-plan.mjs` 的 `balance-contracts` 严格校验从 6/6 升到 7/7。
+远端已经先把住宅升级做成每栋容量模型（`house.beds=3`、`stoneHouse.beds=5`、`houseCapacity(b)` 按 `b.variant` 解析、`popCap(){return totalBeds()}`、`houseBeds()` 逐栋求和、升级施工状态与 `tests/house-upgrade.mjs`）。本次合并保留该架构，并在其上补齐单点与测试解耦：
+
+- `src/10-defs-buildings.js`：保留每栋 `beds`、`houseCapacity(b)` 与石基改造逻辑；新增 `buildingDefs.house.desc` 由 `beds` 生成，石基描述继续由 `stoneHouse.beds` 生成，不再手写“+3/+5”。
+- `src/20-villagers.js`：保留 `HALL_BEDS=5` 和 `HOUSE_BEDS=buildingDefs.house.beds` 作为派生别名；`houseBeds/assignHome/migrateHousingOccupancy` 全部按每栋 `houseCapacity(b)` 计床位（木屋 3、石基 5）。
+- `src/22-family.js`：`FAMILY_HOUSE_CAP = HOUSE_BEDS`，与民居定义同源（不再单独写 3）；远端统一准入/家庭逻辑保留。
+- `src/35-hud.js`：`popCap()` 使用 `totalBeds()`；`src/11-p2-hooks.js` 石基短描述直接复用生成后的 `buildingDefs.stoneHouse.desc`。
+- `src/70-pages.js`：修复总览页住宅列表仍用 `HOUSE_BEDS` 显示石基住宅容量的遗漏，改为 `houseCapacity(b)`。
+- `tests/balance-contracts.mjs`：`BALANCE.beds = { hall: 5, house: 3, stone: 5, dorm: 4 }`；B7 校验定义、描述、初始/木屋/石基变体/石基+木屋混合容量。
+- 测试参数化：`tests/core.mjs` 的“重开恢复床位”、房屋预算文案（`+N 人`/安家粮/年耗粮）、T10.3 容量门控均按 `BALANCE.beds` 与公式推导；`tests/verify_housing_r3.mjs`、`tests/verify_family_r4.mjs` 的容量/总床位期望改读 `BALANCE.beds`；远端新增的 `tests/house-upgrade.mjs` 也改读 `BALANCE.beds`（原写死 8/10/13/5）。旧档迁移夹具跟随当前契约。
+- 修复 `verify_family_r4` R4.6/R4.7 的夹具隔离：显式设置 `s.resources.tools = 20`，避免默认 `tools=0` 把宿舍幸福基线从 85 拉到 65。
+- `tools/test-plan.mjs` 与 `tests/test-plan.mjs` 的 `balance-contracts` 严格校验保持 7/7（B1–B7）。
 
 ### 结果
 
@@ -124,18 +129,16 @@ node tests/core.mjs
 | `tests/balance-contracts.mjs` | 7/7（B7 通过） |
 | `tests/verify_housing_r3.mjs` | 40/40 |
 | `tests/verify_family_r4.mjs` | 44/44 |
-| rules 组其余 8 个脚本 | 全通过 |
-| 其他聚焦契约测试 | 全部通过（同前） |
-| `tests/economy-conservation.mjs --quick` | 68/68 |
-| `tests/economy-conservation.mjs`（完整） | 75/75 |
-| `tests/test-plan.mjs` | 38/38 |
-| `tests/core.mjs --serial-core` | 521/524（仅基线既有 T6.4a/T6.4/T9.5 失败） |
+| `tests/house-upgrade.mjs` | 通过 |
+| `tests/economy-conservation.mjs --quick` | 70/70 |
+| `tests/test-plan.mjs` | 39/39 |
+| `tests/core.mjs --serial-core` | 523/524（仅合并后既有基线 T10.5 失败，约 187 秒） |
 
-第二次同一口径变异（只改单点 `HOUSE_BEDS=4` + 契约 `BALANCE.beds.house=4` 后重建）：
+合并后同一口径变异（只改 `src/10-defs-buildings.js` 中 `house.beds` 3→4，并同步契约 `BALANCE.beds.house=4`，石基仍 5，重建后）：
 
-- `balance-contracts` 7/7、`verify_housing_r3` 40/40、`verify_family_r4` 44/44
-- `core --serial-core` 520/524：新增失败只剩 **T6.2 golden 轨迹漂移** 1 项，其余 3 项是原有基线失败
-- 对比第一次变异的 12 项新增失败，降到 1 项（有意保留的模拟快照）
+- `balance-contracts` 7/7、`verify_housing_r3` 40/40、`verify_family_r4` 44/44、`house-upgrade` 通过
+- `core --serial-core` 520/524：相对干净基线 523/524 的新增失败为 **T6.2、T6.4a、T6.4** 三项，全部是整段确定性模拟/challenge golden 快照（人口轨迹与最终结局变化），不是容量断言
+- 对比第一次变异的 12 项新增失败，降到 3 项有意保留的玩法基线；没有单元/集成容量测试再因床位变化而失败
 
 ### 复现与审查风险
 
@@ -145,11 +148,15 @@ node build.mjs
 node tests/balance-contracts.mjs
 node tests/verify_housing_r3.mjs
 node tests/verify_family_r4.mjs
+node tests/house-upgrade.mjs
 node tests/test-plan.mjs
+node tests/economy-conservation.mjs --quick
 node tests/core.mjs --serial-core
 ```
 
-- 改床位只需要同时改 `src/10-defs-buildings.js` 的 `HOUSE_BEDS` 和 `tests/balance-contracts.mjs` 的 `BALANCE.beds.house`；其余源码和测试由单点/契约推导。
-- **家庭语义风险**：`FAMILY_HOUSE_CAP` 现在等于 `HOUSE_BEDS`，但 `FAMILY_MAX_CHILDREN=1` 意味着家庭户仍最多 2 成人+1 儿童=3 人；若把床位升到 4，家庭模式下第 4 张床不会被家庭户使用，需单独审查是否允许二孩或保留空床。
-- **Golden 必须人工确认**：T6.2 golden 不是硬编码容量断言，而是整段确定性模拟快照；容量变化会改变人口轨迹，必须根据设计意图重录，不能自动改写期望。
+- 改木屋/石基床位只需改 `src/10-defs-buildings.js` 中对应 `beds` 与 `tests/balance-contracts.mjs` 的 `BALANCE.beds.house/stone`；其余容量逻辑与测试由每栋解析/契约推导。
+- **家庭语义风险（未改）**：`22-family.js` 的 `familyPopCap/familyHouseBeds/familyTotalBeds` 仍按 `familyCompletedHouses().length * FAMILY_HOUSE_CAP` 汇总，而 `FAMILY_HOUSE_CAP` 跟随木屋床位 3；家庭模式下石基住宅的 5 床物理容量仍被按每户 3 床计，且 `FAMILY_MAX_CHILDREN=1` 使家庭户最多 3 人、多出的 2 床闲置。这是远端既有家庭模型语义，本次没有改动；若要家庭模式也吃满 5 床，需要单独设计多户/多人入住规则并用 `houseCapacity(b)` 汇总。
+- **Golden 必须人工确认**：T6.2/T6.4a/T6.4 不是硬编码容量断言，而是整段确定性模拟快照；容量变化会改变人口轨迹，必须根据设计意图人工确认后重录，不能自动改写期望。
+- **合并后既有失败**：`tests/core.mjs --serial-core` 仅剩 T10.5；完整 `tests/economy-conservation.mjs` 为 76/77，EC3.3 因覆盖场景未出现狩猎调用（`byType` 无 `hunter`）失败；在 `origin/main`（a9f66b9）原样基线上实测结果相同（76/77、同一失败），不是本次床位改造引入。
 - `experiments/r10-economic-snapshot.mjs` 仍有历史报告用的“床位常量=3/5”快照校验，未接入 `tools/test-matrix.json`；改容量时该报告需要同步更新并重生成 `docs/r10-economic-snapshot.md`。
+- 远端新增的 `tests/house-upgrade.mjs` 目前未接入 `tools/test-matrix.json` / test-plan 默认套件；本次已手工运行通过并参数化，建议后续接入选测矩阵。
