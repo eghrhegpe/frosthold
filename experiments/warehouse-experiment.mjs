@@ -141,6 +141,9 @@ function makeExpProbe(simRef){
 }
 
 function runArm(arm,plan){
+  const phaseMs={boot:0,setup:0,advance:0,collect:0};
+  let phaseT=Date.now();
+  const markPhase=(k)=>{const now=Date.now();phaseMs[k]=now-phaseT;phaseT=now;};
   const capacity=arm==='baseline'?60:Number(arm.replace(/^wh/,''));
   assert.ok(arm==='baseline'||[30,60,90].includes(capacity),`unknown arm ${arm}`);
   const simRef={sim:null,fn:null};
@@ -157,6 +160,7 @@ function runArm(arm,plan){
   simRef.fn=sandboxRef.__logiAudit;
   simRef.wh=sim.experimentProbe;
   buildingLedger.attach(sim,sandboxRef.__logiAudit);
+  markPhase('boot');
   const initial=api.observe();
   const log=[];
   const act=(a,label)=>{const r=api.execute(a);const o=api.observe();log.push({t:r2(o.time),ok:r.ok,label,action:a,error:r.error||''});assert.ok(r.ok,`${arm} action failed ${label}: ${JSON.stringify(r)}`);return r};
@@ -171,6 +175,7 @@ function runArm(arm,plan){
     assert.equal(sim.experimentProbe.warehouseCount(),1,'warehouse not seeded');
     log.push({t:r2(api.observe().time),ok:true,label:'warehouse-seeded-free',action:{type:'experiment-seedBuild',building:'warehouse',x:plan.warehouse.x,z:plan.warehouse.z,capacity}});
   }
+  markPhase('setup');
   const start=api.observe();
   const horizon=start.time+years*360;
   let guard=0;
@@ -179,6 +184,7 @@ function runArm(arm,plan){
     const t=api.observe().time,step=Math.min(DT,horizon-t);
     if(step>0){const r=api.advance(step);assert.ok(r.ok,`advance failed: ${JSON.stringify(r)}`);}
   }
+  markPhase('advance');
   buildingLedger.finish(sim);
   const lr=baseLedger.result();
   const buildingLabor=buildingLedger.summary();
@@ -214,8 +220,12 @@ function runArm(arm,plan){
     warehouse:{capacity:arm==='baseline'?null:capacity,count:wp.warehouseCount(),finalStores:stores,stats:wp.stats(),sampledTotal:{max:r2(probe.whMax),avg:probe.whSamples?r2(probe.whSum/probe.whSamples):0,nonZeroSec:r2(probe.whNonZeroSec),samples:probe.whSamples}},
     constructionWatches,
     ledgerEvents:{byType:Object.fromEntries(Object.entries(lr.events.reduce((o,e)=>{o[e.type]=(o[e.type]||0)+1;return o},{}))),frost:lr.events.filter(e=>e.type==='frost').map(e=>({t:r2(e.t),lost:e.lost})).slice(0,20),drops:lr.events.filter(e=>e.type==='drop').length},
-    flow
+    flow,
+    phaseMs:{...phaseMs}
   };
+  markPhase('collect');
+  result.phaseMs.collect=phaseMs.collect;
+  result.phaseMs.total=Object.values(result.phaseMs).reduce((a,b)=>a+b,0);
   return result;
 }
 
@@ -237,7 +247,7 @@ for(const arm of arms){
   const r=runArm(arm,plan);
   r.wallMs=Date.now()-t0;
   results.push(r);
-  console.log(arm,JSON.stringify({ms:r.wallMs,pop:r.final.pop,food:r.final.food,wood:r.final.wood,ore:r.final.ore,warehouseWood:r.final.warehouseWood,warehouseOre:r.final.warehouseOre,haul:r.transportPersonSeconds,pStores:r.warehouse.finalStores,stats:r.warehouse.stats,watches:r.constructionWatches.map(w=>({id:w.id,done:w.completedAt,pend:w.pendingSec}))}));
+  console.log(arm,JSON.stringify({ms:r.wallMs,phases:r.phaseMs,pop:r.final.pop,food:r.final.food,wood:r.final.wood,ore:r.final.ore,warehouseWood:r.final.warehouseWood,warehouseOre:r.final.warehouseOre,haul:r.transportPersonSeconds,pStores:r.warehouse.finalStores,stats:r.warehouse.stats,watches:r.constructionWatches.map(w=>({id:w.id,done:w.completedAt,pend:w.pendingSec}))}));
 }
 const report={meta:{fixture:snapshotPath,fixtureHash,seed:fixtureSeed,years,horizonSeconds:years*360,arms,planned:plan,note:'warehouse seeded free via sim.seedBuild to isolate storage-node logistics; price/capacity/persistence/demolition not final; production src unchanged'},results};
 fs.writeFileSync(outPath,JSON.stringify(report,null,2));
