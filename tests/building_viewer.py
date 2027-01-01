@@ -87,7 +87,8 @@ def shot(args):
 
 def check_upgrade_prototypes(page):
     prototypes = {"mill": "twinMillstones", "bakery": "coveredPrep", "market": "coveredStalls",
-                  "blacksmith": "sortingRack", "woodcutter": "dryingRack"}
+                  "blacksmith": "sortingRack", "woodcutter": "dryingRack",
+                  "tailor": "displayBay", "lumber": "seedlingYard"}
     failures = []
     for type_, variant in prototypes.items():
         page.locator("#selType").select_option(type_)
