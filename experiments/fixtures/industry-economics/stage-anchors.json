@@ -1,0 +1,1804 @@
+{
+  "kind": "experimental-stage-anchors-not-golden",
+  "designBasis": "ca3e50a7292f515d65eadba665f49ab58a078c2d",
+  "sourceTree": "0bdf7ddd5d1b059411e7d1f9e39ebfed7d3d7470",
+  "units": "game seconds, person-seconds for direct work; no market equivalence assumed",
+  "original": {
+    "baseSec": 6,
+    "bareSec": 9.231,
+    "oakWood": 4,
+    "pineWood": 5,
+    "manualTreeClear": {
+      "wood": 2,
+      "sec": 3.2
+    },
+    "rock": {
+      "stone": 5,
+      "bareSec": 24,
+      "fullSec": 12
+    },
+    "pit": {
+      "stone": 1,
+      "perCell": 15,
+      "bareSec": 24,
+      "fullSec": 12
+    },
+    "gather": 3,
+    "forage": {
+      "perTreeSeasonYield": 0.75,
+      "perCellSeasonYield": 2
+    },
+    "forestReserve": 6,
+    "forestRegrowSec": 540,
+    "plantBaseSec": 6,
+    "wear": {
+      "toolPoints": 40,
+      "ordinary": 1,
+      "surfacePerOldCell": 20,
+      "pit": 4
+    },
+    "yearSec": 360,
+    "foodPerPopYear": 8.01,
+    "construction": {
+      "plotWorkSec": 3.3333333333333335,
+      "buildingWorkSec": 28.57142857142857
+    },
+    "initial": {
+      "wood": 28,
+      "stone": 0,
+      "tools": 0,
+      "food": 86,
+      "firewood": 12,
+      "pop": 5,
+      "plots": 9
+    },
+    "crops": {
+      "barley": {
+        "yield": 6,
+        "maturity": 90,
+        "growth": [
+          0,
+          1,
+          0.4,
+          0
+        ]
+      },
+      "beans": {
+        "yield": 5,
+        "maturity": 72,
+        "growth": [
+          0,
+          1,
+          0.25,
+          0
+        ]
+      }
+    },
+    "costs": {
+      "mill": {
+        "wood": 20,
+        "stone": 8,
+        "land": 4,
+        "jobs": 1
+      },
+      "granary": {
+        "wood": 20,
+        "stone": 0,
+        "land": 4,
+        "jobs": 0
+      },
+      "plot": {
+        "wood": 0,
+        "stone": 0,
+        "land": 1,
+        "jobs": 1
+      },
+      "house": {
+        "wood": 25,
+        "stone": 0,
+        "land": 4,
+        "jobs": 0
+      },
+      "stoneHouse": {
+        "wood": 25,
+        "stone": 20,
+        "land": 4,
+        "jobs": 0
+      },
+      "farm": {
+        "wood": 0,
+        "stone": 0,
+        "land": 9,
+        "jobs": 2
+      },
+      "lumber": {
+        "wood": 15,
+        "stone": 0,
+        "land": 4,
+        "jobs": 2
+      },
+      "woodcutter": {
+        "wood": 15,
+        "stone": 0,
+        "land": 4,
+        "jobs": 1
+      },
+      "gather": {
+        "wood": 10,
+        "stone": 0,
+        "land": 4,
+        "jobs": 1
+      },
+      "watch": {
+        "wood": 35,
+        "stone": 10,
+        "land": 4,
+        "jobs": 0
+      },
+      "hall": {
+        "wood": 0,
+        "stone": 0,
+        "land": 9,
+        "jobs": 1
+      },
+      "barn": {
+        "wood": 30,
+        "stone": 10,
+        "land": 9,
+        "jobs": 0
+      },
+      "market": {
+        "wood": 25,
+        "stone": 5,
+        "land": 9,
+        "jobs": 1
+      },
+      "tradingPost": {
+        "wood": 35,
+        "stone": 15,
+        "land": 9,
+        "jobs": 1
+      },
+      "mine": {
+        "wood": 20,
+        "stone": 10,
+        "land": 4,
+        "jobs": 1
+      },
+      "blacksmith": {
+        "wood": 25,
+        "stone": 10,
+        "land": 4,
+        "jobs": 1
+      },
+      "stonePit": {
+        "wood": 25,
+        "stone": 0,
+        "land": 4,
+        "jobs": 1
+      },
+      "hunter": {
+        "wood": 15,
+        "stone": 0,
+        "land": 4,
+        "jobs": 1
+      },
+      "tailor": {
+        "wood": 25,
+        "stone": 0,
+        "land": 4,
+        "jobs": 1
+      },
+      "bakery": {
+        "wood": 30,
+        "stone": 12,
+        "land": 9,
+        "jobs": 1
+      },
+      "school": {
+        "wood": 30,
+        "stone": 10,
+        "land": 9,
+        "jobs": 1
+      },
+      "dorm": {
+        "wood": 20,
+        "stone": 0,
+        "land": 4,
+        "jobs": 0
+      }
+    },
+    "roads": {
+      "road": 2,
+      "bridge": 6,
+      "refund": "max(1,floor(cost/2))"
+    },
+    "tradeQuotes": [
+      {
+        "id": "wood_to_stone",
+        "from": "wood",
+        "fromCost": 10,
+        "to": "stone",
+        "toAmount": 3,
+        "maxBatches": 8
+      },
+      {
+        "id": "stone_to_wood",
+        "from": "stone",
+        "fromCost": 8,
+        "to": "wood",
+        "toAmount": 4,
+        "maxBatches": 8
+      },
+      {
+        "id": "food_to_wood",
+        "from": "food",
+        "fromCost": 8,
+        "to": "wood",
+        "toAmount": 3,
+        "maxBatches": 6
+      },
+      {
+        "id": "food_to_stone",
+        "from": "food",
+        "fromCost": 6,
+        "to": "stone",
+        "toAmount": 2,
+        "maxBatches": 6
+      },
+      {
+        "id": "leather_to_food",
+        "from": "leather",
+        "fromCost": 2,
+        "to": "food",
+        "toAmount": 12,
+        "maxBatches": 4
+      },
+      {
+        "id": "tools_to_food",
+        "from": "tools",
+        "fromCost": 1,
+        "to": "food",
+        "toAmount": 14,
+        "maxBatches": 3
+      },
+      {
+        "id": "clothes_to_food",
+        "from": "clothes",
+        "fromCost": 2,
+        "to": "food",
+        "toAmount": 18,
+        "maxBatches": 3
+      },
+      {
+        "id": "leather_to_clothes",
+        "from": "leather",
+        "fromCost": 3,
+        "to": "clothes",
+        "toAmount": 1,
+        "maxBatches": 2
+      },
+      {
+        "id": "ore_to_tools",
+        "from": "ore",
+        "fromCost": 4,
+        "to": "tools",
+        "toAmount": 1,
+        "maxBatches": 2
+      }
+    ],
+    "firstTool": {
+      "materialWood": 46,
+      "materialStone": 20,
+      "startingWoodAfterGatherAndCutter": 3,
+      "newWoodNeeded": 43,
+      "acquisitionWoodSec": 99.231,
+      "acquisitionStoneSec": 96,
+      "oreAndSmithSec": 27.692,
+      "constructionSec": 57.143,
+      "lowerBoundIncrementalSec": 280.066,
+      "mineAndSmithLand": 8,
+      "note": "after paying gather + woodcutter, excluding their own construction, planting, hauling, path/access, other orders or food labor"
+    }
+  },
+  "candidates": [
+    {
+      "name": "light",
+      "anchor": {
+        "bareSec": 3.2,
+        "fullSec": 2.08,
+        "eachResourceUnit": 1,
+        "wearPerSurfaceEntity": 1,
+        "wearPerPitBatch": 4
+      },
+      "woodCostScale": 0.721,
+      "stoneCostScale": 0.5,
+      "initialCandidate": {
+        "wood": 21,
+        "food": 86,
+        "stone": 0,
+        "tools": 0,
+        "firewood": 12,
+        "starterBeds": [
+          3,
+          0
+        ]
+      },
+      "proposedCosts": {
+        "mill": {
+          "wood": 15,
+          "stone": 4,
+          "land": 4,
+          "jobs": 1
+        },
+        "granary": {
+          "wood": 15,
+          "stone": 0,
+          "land": 4,
+          "jobs": 0
+        },
+        "plot": {
+          "wood": 1,
+          "stone": 0,
+          "land": 1,
+          "jobs": 1
+        },
+        "house": {
+          "wood": 19,
+          "stone": 0,
+          "land": 4,
+          "jobs": 0
+        },
+        "stoneHouse": {
+          "wood": 19,
+          "stone": 10,
+          "land": 4,
+          "jobs": 0
+        },
+        "farm": {
+          "wood": 0,
+          "stone": 0,
+          "land": 9,
+          "jobs": 2
+        },
+        "lumber": {
+          "wood": 11,
+          "stone": 0,
+          "land": 4,
+          "jobs": 2
+        },
+        "woodcutter": {
+          "wood": 11,
+          "stone": 0,
+          "land": 4,
+          "jobs": 1
+        },
+        "gather": {
+          "wood": 8,
+          "stone": 0,
+          "land": 4,
+          "jobs": 2
+        },
+        "watch": {
+          "wood": 26,
+          "stone": 5,
+          "land": 4,
+          "jobs": 0
+        },
+        "hall": {
+          "wood": 0,
+          "stone": 0,
+          "land": 9,
+          "jobs": 1
+        },
+        "barn": {
+          "wood": 22,
+          "stone": 5,
+          "land": 9,
+          "jobs": 0
+        },
+        "market": {
+          "wood": 19,
+          "stone": 3,
+          "land": 9,
+          "jobs": 1
+        },
+        "tradingPost": {
+          "wood": 26,
+          "stone": 8,
+          "land": 9,
+          "jobs": 1
+        },
+        "mine": {
+          "wood": 15,
+          "stone": 5,
+          "land": 4,
+          "jobs": 1
+        },
+        "blacksmith": {
+          "wood": 19,
+          "stone": 5,
+          "land": 4,
+          "jobs": 1
+        },
+        "stonePit": {
+          "wood": 19,
+          "stone": 0,
+          "land": 4,
+          "jobs": 1
+        },
+        "hunter": {
+          "wood": 11,
+          "stone": 0,
+          "land": 4,
+          "jobs": 1
+        },
+        "tailor": {
+          "wood": 19,
+          "stone": 0,
+          "land": 4,
+          "jobs": 1
+        },
+        "bakery": {
+          "wood": 22,
+          "stone": 6,
+          "land": 9,
+          "jobs": 1
+        },
+        "school": {
+          "wood": 22,
+          "stone": 5,
+          "land": 9,
+          "jobs": 1
+        },
+        "dorm": {
+          "wood": 15,
+          "stone": 0,
+          "land": 4,
+          "jobs": 0
+        }
+      },
+      "annualFood": {
+        "neededFor5": 40.05,
+        "singleGatherUpperBound": 112.5,
+        "twoGatherUpperBound": 225,
+        "workSecFor5": 128.16,
+        "shareOfFiveLaborPct": 7.12,
+        "ignores": "commute, delivery, mood, seasons, quota; not a promise of sufficiency"
+      },
+      "farm": {
+        "perBarley": 6,
+        "sowAndHarvestSec": 18.462,
+        "noToolsSecPerFood": 3.077,
+        "gatherToFarmLaborAdvantage": 1.04,
+        "fieldWood": 1,
+        "fieldCapitalSec": 6.533,
+        "annualStationSavings": 0.738,
+        "stationPaybackYears": 8.847,
+        "ifCropCycleAlsoChangedPaybackYears": 0.51,
+        "note": "not accounting for season loss, walk, transport, occupied land or unneeded output"
+      },
+      "forageCandidate": {
+        "treePerSeason": 0.5,
+        "cellPerSeason": 1,
+        "annualFoodByTreeCount": [
+          2,
+          4,
+          4
+        ],
+        "averageIfUniform1to3": 3.333,
+        "barleyLandGainAverage": 1.8,
+        "barleyLandGainDense": 1.5
+      },
+      "roadCostCandidate": {
+        "road": 2,
+        "bridge": 5,
+        "note": "existing refund max(1,floor(cost/2)) can become full refund; calibrate with road/bridge labor and actual uses separately"
+      },
+      "woodcutterCandidate": {
+        "wood": 1,
+        "firewood": 8,
+        "baseSec": 12,
+        "note": "old oak4 wood supports two 2→4 fuel batches; preserves tree-to-heat and full-time processing quantities; separate trial, not a rule change"
+      },
+      "tool": {
+        "recipe": {
+          "ore": 2,
+          "wood": 1
+        },
+        "netExternalWearPoints": 36,
+        "supplyLaborSecIncludingTreeReplacement": 26.08,
+        "replacementSecPerExternalPoint": 0.724,
+        "basicGrossSaving": 1.12,
+        "basicNetSavingAtWear1": 0.396,
+        "surfaceNetSavingIfWear4": -1.778,
+        "surfaceNetSavingIfWear20": -13.369,
+        "pitNetSavingAt4": 9.102,
+        "note": "steady capital, ore/smith6s, planting6s, no transport or initial costs. Current ore has no depletion ledger; pit and surface are finite."
+      },
+      "firstTool": {
+        "materialWood": 35,
+        "materialStone": 10,
+        "startingWoodAfterGatherAndCutter": 2,
+        "newWoodNeeded": 33,
+        "acquisitionWoodSec": 105.6,
+        "acquisitionStoneSec": 32,
+        "oreAndSmithSec": 27.692,
+        "constructionSec": 57.143,
+        "lowerBoundIncrementalSec": 222.435,
+        "mineAndSmithLand": 8,
+        "note": "after paying gather + woodcutter, excluding their own construction, planting, hauling, path/access, other orders or food labor"
+      }
+    },
+    {
+      "name": "heavy",
+      "anchor": {
+        "bareSec": 9.231,
+        "fullSec": 6,
+        "eachResourceUnit": 1,
+        "wearPerSurfaceEntity": 1,
+        "wearPerPitBatch": 4
+      },
+      "woodCostScale": 0.25,
+      "stoneCostScale": 0.5,
+      "initialCandidate": {
+        "wood": 7,
+        "food": 86,
+        "stone": 0,
+        "tools": 0,
+        "firewood": 12,
+        "starterBeds": [
+          3,
+          0
+        ]
+      },
+      "proposedCosts": {
+        "mill": {
+          "wood": 5,
+          "stone": 4,
+          "land": 4,
+          "jobs": 1
+        },
+        "granary": {
+          "wood": 5,
+          "stone": 0,
+          "land": 4,
+          "jobs": 0
+        },
+        "plot": {
+          "wood": 1,
+          "stone": 0,
+          "land": 1,
+          "jobs": 1
+        },
+        "house": {
+          "wood": 7,
+          "stone": 0,
+          "land": 4,
+          "jobs": 0
+        },
+        "stoneHouse": {
+          "wood": 7,
+          "stone": 10,
+          "land": 4,
+          "jobs": 0
+        },
+        "farm": {
+          "wood": 0,
+          "stone": 0,
+          "land": 9,
+          "jobs": 2
+        },
+        "lumber": {
+          "wood": 4,
+          "stone": 0,
+          "land": 4,
+          "jobs": 2
+        },
+        "woodcutter": {
+          "wood": 4,
+          "stone": 0,
+          "land": 4,
+          "jobs": 1
+        },
+        "gather": {
+          "wood": 3,
+          "stone": 0,
+          "land": 4,
+          "jobs": 2
+        },
+        "watch": {
+          "wood": 9,
+          "stone": 5,
+          "land": 4,
+          "jobs": 0
+        },
+        "hall": {
+          "wood": 0,
+          "stone": 0,
+          "land": 9,
+          "jobs": 1
+        },
+        "barn": {
+          "wood": 8,
+          "stone": 5,
+          "land": 9,
+          "jobs": 0
+        },
+        "market": {
+          "wood": 7,
+          "stone": 3,
+          "land": 9,
+          "jobs": 1
+        },
+        "tradingPost": {
+          "wood": 9,
+          "stone": 8,
+          "land": 9,
+          "jobs": 1
+        },
+        "mine": {
+          "wood": 5,
+          "stone": 5,
+          "land": 4,
+          "jobs": 1
+        },
+        "blacksmith": {
+          "wood": 7,
+          "stone": 5,
+          "land": 4,
+          "jobs": 1
+        },
+        "stonePit": {
+          "wood": 7,
+          "stone": 0,
+          "land": 4,
+          "jobs": 1
+        },
+        "hunter": {
+          "wood": 4,
+          "stone": 0,
+          "land": 4,
+          "jobs": 1
+        },
+        "tailor": {
+          "wood": 7,
+          "stone": 0,
+          "land": 4,
+          "jobs": 1
+        },
+        "bakery": {
+          "wood": 8,
+          "stone": 6,
+          "land": 9,
+          "jobs": 1
+        },
+        "school": {
+          "wood": 8,
+          "stone": 5,
+          "land": 9,
+          "jobs": 1
+        },
+        "dorm": {
+          "wood": 5,
+          "stone": 0,
+          "land": 4,
+          "jobs": 0
+        }
+      },
+      "annualFood": {
+        "neededFor5": 40.05,
+        "singleGatherUpperBound": 39,
+        "twoGatherUpperBound": 78,
+        "workSecFor5": 369.692,
+        "shareOfFiveLaborPct": 20.538,
+        "ignores": "commute, delivery, mood, seasons, quota; not a promise of sufficiency"
+      },
+      "farm": {
+        "perBarley": 6,
+        "sowAndHarvestSec": 18.462,
+        "noToolsSecPerFood": 3.077,
+        "gatherToFarmLaborAdvantage": 3,
+        "fieldWood": 1,
+        "fieldCapitalSec": 12.564,
+        "annualStationSavings": 36.923,
+        "stationPaybackYears": 0.34,
+        "ifCropCycleAlsoChangedPaybackYears": 0.34,
+        "note": "not accounting for season loss, walk, transport, occupied land or unneeded output"
+      },
+      "forageCandidate": {
+        "treePerSeason": 0.5,
+        "cellPerSeason": 1,
+        "annualFoodByTreeCount": [
+          2,
+          4,
+          4
+        ],
+        "averageIfUniform1to3": 3.333,
+        "barleyLandGainAverage": 1.8,
+        "barleyLandGainDense": 1.5
+      },
+      "roadCostCandidate": {
+        "road": 1,
+        "bridge": 2,
+        "note": "existing refund max(1,floor(cost/2)) can become full refund; calibrate with road/bridge labor and actual uses separately"
+      },
+      "woodcutterCandidate": {
+        "wood": 1,
+        "firewood": 8,
+        "baseSec": 12,
+        "note": "old oak4 wood supports two 2→4 fuel batches; preserves tree-to-heat and full-time processing quantities; separate trial, not a rule change"
+      },
+      "tool": {
+        "recipe": {
+          "ore": 2,
+          "wood": 1
+        },
+        "netExternalWearPoints": 36,
+        "supplyLaborSecIncludingTreeReplacement": 30,
+        "replacementSecPerExternalPoint": 0.833,
+        "basicGrossSaving": 3.231,
+        "basicNetSavingAtWear1": 2.397,
+        "surfaceNetSavingIfWear4": -0.103,
+        "surfaceNetSavingIfWear20": -13.436,
+        "pitNetSavingAt4": 8.667,
+        "note": "steady capital, ore/smith6s, planting6s, no transport or initial costs. Current ore has no depletion ledger; pit and surface are finite."
+      },
+      "firstTool": {
+        "materialWood": 13,
+        "materialStone": 10,
+        "startingWoodAfterGatherAndCutter": 0,
+        "newWoodNeeded": 13,
+        "acquisitionWoodSec": 120,
+        "acquisitionStoneSec": 92.308,
+        "oreAndSmithSec": 27.692,
+        "constructionSec": 57.143,
+        "lowerBoundIncrementalSec": 297.143,
+        "mineAndSmithLand": 8,
+        "note": "after paying gather + woodcutter, excluding their own construction, planting, hauling, path/access, other orders or food labor"
+      }
+    }
+  ],
+  "maps": [
+    {
+      "seed": 3,
+      "currentLivingTreeCount": 192,
+      "currentForestCells": 64,
+      "currentSurfaceRockCells": 29,
+      "currentSurfaceStone": 145,
+      "proposedSurfaceTotalBounds": [
+        29,
+        87
+      ],
+      "heavyFirstToolStoneNeed": 10,
+      "nearStarterForesterMature": 30,
+      "nearStarterUniformCountEstimate": 20,
+      "approxCurrentForestTokenCutsPerYear": 20,
+      "starterReserve": 6,
+      "starterForage": {
+        "forestCells": 10,
+        "matureTrees": 29,
+        "seasonCapacity": 19.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 19.5
+      },
+      "bestAmongFirst64ActualGatherSites": {
+        "x": -1,
+        "z": 7,
+        "rot": 0,
+        "d": 7.0710678118654755,
+        "quota": {
+          "forestCells": 12,
+          "matureTrees": 35,
+          "seasonCapacity": 23.5,
+          "seasonUsed": 0,
+          "seasonRemaining": 23.5
+        }
+      },
+      "actualMineSite": [
+        4,
+        2,
+        0
+      ]
+    },
+    {
+      "seed": 11,
+      "currentLivingTreeCount": 174,
+      "currentForestCells": 58,
+      "currentSurfaceRockCells": 15,
+      "currentSurfaceStone": 75,
+      "proposedSurfaceTotalBounds": [
+        15,
+        45
+      ],
+      "heavyFirstToolStoneNeed": 10,
+      "nearStarterForesterMature": 10,
+      "nearStarterUniformCountEstimate": 6.667,
+      "approxCurrentForestTokenCutsPerYear": 6.667,
+      "starterReserve": 6,
+      "starterForage": {
+        "forestCells": 3,
+        "matureTrees": 9,
+        "seasonCapacity": 6,
+        "seasonUsed": 0,
+        "seasonRemaining": 6
+      },
+      "bestAmongFirst64ActualGatherSites": {
+        "x": 3,
+        "z": 4,
+        "rot": 0,
+        "d": 5,
+        "quota": {
+          "forestCells": 12,
+          "matureTrees": 33,
+          "seasonCapacity": 22.25,
+          "seasonUsed": 0,
+          "seasonRemaining": 22.25
+        }
+      },
+      "actualMineSite": [
+        6,
+        3,
+        0
+      ]
+    },
+    {
+      "seed": 19,
+      "currentLivingTreeCount": 198,
+      "currentForestCells": 66,
+      "currentSurfaceRockCells": 20,
+      "currentSurfaceStone": 100,
+      "proposedSurfaceTotalBounds": [
+        20,
+        60
+      ],
+      "heavyFirstToolStoneNeed": 10,
+      "nearStarterForesterMature": 26,
+      "nearStarterUniformCountEstimate": 17.333,
+      "approxCurrentForestTokenCutsPerYear": 17.333,
+      "starterReserve": 6,
+      "starterForage": {
+        "forestCells": 8,
+        "matureTrees": 24,
+        "seasonCapacity": 16,
+        "seasonUsed": 0,
+        "seasonRemaining": 16
+      },
+      "bestAmongFirst64ActualGatherSites": {
+        "x": 6,
+        "z": 3,
+        "rot": 0,
+        "d": 6.708203932499369,
+        "quota": {
+          "forestCells": 18,
+          "matureTrees": 48,
+          "seasonCapacity": 32.25,
+          "seasonUsed": 0,
+          "seasonRemaining": 32.25
+        }
+      },
+      "actualMineSite": [
+        4,
+        4,
+        0
+      ]
+    },
+    {
+      "seed": 37,
+      "currentLivingTreeCount": 189,
+      "currentForestCells": 63,
+      "currentSurfaceRockCells": 23,
+      "currentSurfaceStone": 115,
+      "proposedSurfaceTotalBounds": [
+        23,
+        69
+      ],
+      "heavyFirstToolStoneNeed": 10,
+      "nearStarterForesterMature": 29,
+      "nearStarterUniformCountEstimate": 19.333,
+      "approxCurrentForestTokenCutsPerYear": 19.333,
+      "starterReserve": 6,
+      "starterForage": {
+        "forestCells": 9,
+        "matureTrees": 25,
+        "seasonCapacity": 16.75,
+        "seasonUsed": 0,
+        "seasonRemaining": 16.75
+      },
+      "bestAmongFirst64ActualGatherSites": {
+        "x": -1,
+        "z": 7,
+        "rot": 0,
+        "d": 7.0710678118654755,
+        "quota": {
+          "forestCells": 10,
+          "matureTrees": 30,
+          "seasonCapacity": 20,
+          "seasonUsed": 0,
+          "seasonRemaining": 20
+        }
+      },
+      "actualMineSite": [
+        2,
+        4,
+        0
+      ]
+    },
+    {
+      "seed": 719,
+      "currentLivingTreeCount": 186,
+      "currentForestCells": 62,
+      "currentSurfaceRockCells": 28,
+      "currentSurfaceStone": 140,
+      "proposedSurfaceTotalBounds": [
+        28,
+        84
+      ],
+      "heavyFirstToolStoneNeed": 10,
+      "nearStarterForesterMature": 21,
+      "nearStarterUniformCountEstimate": 14,
+      "approxCurrentForestTokenCutsPerYear": 14,
+      "starterReserve": 6,
+      "starterForage": {
+        "forestCells": 7,
+        "matureTrees": 21,
+        "seasonCapacity": 14,
+        "seasonUsed": 0,
+        "seasonRemaining": 14
+      },
+      "bestAmongFirst64ActualGatherSites": {
+        "x": 1,
+        "z": 8,
+        "rot": 0,
+        "d": 8.06225774829855,
+        "quota": {
+          "forestCells": 14,
+          "matureTrees": 39,
+          "seasonCapacity": 26.25,
+          "seasonUsed": 0,
+          "seasonRemaining": 26.25
+        }
+      },
+      "actualMineSite": [
+        0,
+        4,
+        0
+      ]
+    }
+  ],
+  "limitations": [
+    "map 1–3 bounds use actual remaining rock cells, not new generated entities; near-hut tree estimate uses 2/3 of current count and is not a measured new map",
+    "one-time surface clearing and underground finite stock differ from seasonal renewable gathering and managed regrowth",
+    "existing starting fields already produce up to 54 grain/year; starter 3 or 0 tests are explicit alternate starts",
+    "prices and starting inventories proposed only; no production source or saved values changed"
+  ],
+  "partialLive": {
+    "scope": "4 legal one-year runs with same current map/initial inventory; six starter fields demolished through GameAPI, H changes only gather capacity, cost, batch and forage quota; old oracle may report expected gather recipe mismatches with changed batch; not a full H launch nor new map simulation",
+    "observations": [
+      {
+        "seed": 11,
+        "mode": "current",
+        "actions": [
+          {
+            "type": "demolish",
+            "buildingId": 5
+          },
+          {
+            "type": "demolish",
+            "buildingId": 6
+          },
+          {
+            "type": "demolish",
+            "buildingId": 7
+          },
+          {
+            "type": "demolish",
+            "buildingId": 8
+          },
+          {
+            "type": "demolish",
+            "buildingId": 9
+          },
+          {
+            "type": "demolish",
+            "buildingId": 10
+          },
+          {
+            "type": "build",
+            "building": "gather",
+            "x": 3,
+            "z": 4,
+            "rot": 0
+          }
+        ],
+        "initialWood": 28,
+        "site": {
+          "x": 3,
+          "z": 4,
+          "rot": 0,
+          "d": 5,
+          "quota": {
+            "forestCells": 12,
+            "matureTrees": 33,
+            "seasonCapacity": 22.25,
+            "seasonUsed": 0,
+            "seasonRemaining": 22.25
+          }
+        },
+        "seconds": 359.9999999999881,
+        "finalPopulation": 5,
+        "finalFood": 126.95,
+        "finalHealth": 99.995,
+        "finalWood": 34,
+        "deliveries": {
+          "food": 75,
+          "flour": 0,
+          "wood": 16,
+          "stone": 0,
+          "firewood": 0,
+          "ore": 0,
+          "tools": 0,
+          "leather": 0,
+          "clothes": 0,
+          "rawGrain": 18
+        },
+        "periods": [
+          {
+            "season": 0,
+            "foodMin": 81.513,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 46.24999999999951,
+              "walk": 12.550000000000043,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "lumber:wood:": 12,
+              "gather:food:vegetable": 15
+            },
+            "delivered": {
+              "lumber:wood": 8,
+              "gather:food": 15
+            },
+            "allLabor": {
+              "work": 215.15000000001467,
+              "walk": 85.2499999999973,
+              "haul": 47.64999999999943,
+              "wait": 1.850000000000001,
+              "idle": 100.09999999999646,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 1,
+            "foodMin": 90.8,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 64.74999999999847,
+              "walk": 25.500000000000227,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:vegetable": 21,
+              "lumber:wood:": 4
+            },
+            "delivered": {
+              "lumber:wood": 8,
+              "gather:food": 18
+            },
+            "allLabor": {
+              "work": 169.80000000000436,
+              "walk": 100.09999999999646,
+              "haul": 53.04999999999912,
+              "wait": 1.950000000000001,
+              "idle": 125.09999999999503,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 2,
+            "foodMin": 90.224,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 64.74999999999847,
+              "walk": 22.75000000000019,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "farm:rawGrain:grain": 18,
+              "gather:food:fruit": 21
+            },
+            "delivered": {
+              "gather:food": 18,
+              "plot:rawGrain": 18
+            },
+            "allLabor": {
+              "work": 208.7000000000132,
+              "walk": 93.34999999999684,
+              "haul": 71.04999999999811,
+              "wait": 4.749999999999991,
+              "idle": 72.14999999999804,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 3,
+            "foodMin": 118.639,
+            "healthMin": 99.577,
+            "foodConsumed": 15.75,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 58.49999999999881,
+              "walk": 31.600000000000314,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:vegetable": 18
+            },
+            "delivered": {
+              "gather:food": 24
+            },
+            "allLabor": {
+              "work": 109.69999999999591,
+              "walk": 91.94999999999692,
+              "haul": 32.4000000000003,
+              "wait": 1.3500000000000005,
+              "idle": 214.60000000001455,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          }
+        ]
+      },
+      {
+        "seed": 11,
+        "mode": "heavy-gather-only",
+        "actions": [
+          {
+            "type": "demolish",
+            "buildingId": 5
+          },
+          {
+            "type": "demolish",
+            "buildingId": 6
+          },
+          {
+            "type": "demolish",
+            "buildingId": 7
+          },
+          {
+            "type": "demolish",
+            "buildingId": 8
+          },
+          {
+            "type": "demolish",
+            "buildingId": 9
+          },
+          {
+            "type": "demolish",
+            "buildingId": 10
+          },
+          {
+            "type": "build",
+            "building": "gather",
+            "x": 3,
+            "z": 4,
+            "rot": 0
+          }
+        ],
+        "initialWood": 28,
+        "site": {
+          "x": 3,
+          "z": 4,
+          "rot": 0,
+          "d": 5,
+          "quota": {
+            "forestCells": 12,
+            "matureTrees": 33,
+            "seasonCapacity": 11.5,
+            "seasonUsed": 0,
+            "seasonRemaining": 11.5
+          }
+        },
+        "seconds": 359.9999999999881,
+        "finalPopulation": 5,
+        "finalFood": 96.45,
+        "finalHealth": 99.995,
+        "finalWood": 41,
+        "deliveries": {
+          "food": 44.5,
+          "flour": 0,
+          "wood": 16,
+          "stone": 0,
+          "firewood": 0,
+          "ore": 0,
+          "tools": 0,
+          "leather": 0,
+          "clothes": 0,
+          "rawGrain": 18
+        },
+        "periods": [
+          {
+            "season": 0,
+            "foodMin": 82.373,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 93.04999999999686,
+              "walk": 25.500000000000227,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "lumber:wood:": 12,
+              "gather:food:vegetable": 10
+            },
+            "delivered": {
+              "lumber:wood": 8,
+              "gather:food": 9
+            },
+            "allLabor": {
+              "work": 272.5000000000277,
+              "walk": 87.84999999999715,
+              "haul": 34.550000000000175,
+              "wait": 9.049999999999994,
+              "idle": 46.04999999999952,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 1,
+            "foodMin": 79.3,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 119.64999999999534,
+              "walk": 39.099999999999916,
+              "haul": 0,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:vegetable": 11.5,
+              "lumber:wood:": 4
+            },
+            "delivered": {
+              "gather:food": 12.5,
+              "lumber:wood": 8
+            },
+            "allLabor": {
+              "work": 232.35000000001858,
+              "walk": 102.69999999999631,
+              "haul": 35.75000000000011,
+              "wait": 10.300000000000011,
+              "idle": 68.89999999999823,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 2,
+            "foodMin": 78.278,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 120.19999999999531,
+              "walk": 34.000000000000206,
+              "haul": 0,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:fruit": 11.5,
+              "farm:rawGrain:grain": 18
+            },
+            "delivered": {
+              "gather:food": 11.5,
+              "plot:rawGrain": 18
+            },
+            "allLabor": {
+              "work": 237.15000000001967,
+              "walk": 107.999999999996,
+              "haul": 59.84999999999874,
+              "wait": 9.249999999999996,
+              "idle": 35.75000000000011,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 3,
+            "foodMin": 95.45,
+            "healthMin": 99.587,
+            "foodConsumed": 15.75,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 115.94999999999555,
+              "walk": 58.649999999998805,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:vegetable": 11.5
+            },
+            "delivered": {
+              "gather:food": 11.5
+            },
+            "allLabor": {
+              "work": 175.95000000000576,
+              "walk": 115.69999999999557,
+              "haul": 27.300000000000253,
+              "wait": 5.599999999999988,
+              "idle": 125.44999999999501,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          }
+        ]
+      },
+      {
+        "seed": 37,
+        "mode": "current",
+        "actions": [
+          {
+            "type": "demolish",
+            "buildingId": 5
+          },
+          {
+            "type": "demolish",
+            "buildingId": 6
+          },
+          {
+            "type": "demolish",
+            "buildingId": 7
+          },
+          {
+            "type": "demolish",
+            "buildingId": 8
+          },
+          {
+            "type": "demolish",
+            "buildingId": 9
+          },
+          {
+            "type": "demolish",
+            "buildingId": 10
+          },
+          {
+            "type": "build",
+            "building": "gather",
+            "x": 3,
+            "z": -5,
+            "rot": 0
+          }
+        ],
+        "initialWood": 28,
+        "site": {
+          "x": 3,
+          "z": -5,
+          "rot": 0,
+          "d": 5.8309518948453,
+          "quota": {
+            "forestCells": 12,
+            "matureTrees": 35,
+            "seasonCapacity": 23.5,
+            "seasonUsed": 0,
+            "seasonRemaining": 23.5
+          }
+        },
+        "seconds": 359.9999999999881,
+        "finalPopulation": 5,
+        "finalFood": 123.2,
+        "finalHealth": 99.998,
+        "finalWood": 74,
+        "deliveries": {
+          "food": 71.25,
+          "flour": 0,
+          "wood": 56,
+          "stone": 0,
+          "firewood": 0,
+          "ore": 0,
+          "tools": 0,
+          "leather": 0,
+          "clothes": 0,
+          "rawGrain": 18
+        },
+        "periods": [
+          {
+            "season": 0,
+            "foodMin": 81.855,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 42.299999999999734,
+              "walk": 14.800000000000075,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "lumber:wood:": 20,
+              "gather:food:vegetable": 12
+            },
+            "delivered": {
+              "lumber:wood": 20,
+              "gather:food": 12
+            },
+            "allLabor": {
+              "work": 216.90000000001507,
+              "walk": 75.44999999999786,
+              "haul": 76.09999999999782,
+              "wait": 3.2999999999999963,
+              "idle": 78.2499999999977,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 1,
+            "foodMin": 89.09,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 67.99999999999828,
+              "walk": 22.20000000000018,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:vegetable": 21,
+              "lumber:wood:": 16
+            },
+            "delivered": {
+              "gather:food": 21,
+              "lumber:wood": 16
+            },
+            "allLabor": {
+              "work": 189.00000000000873,
+              "walk": 80.84999999999755,
+              "haul": 70.69999999999813,
+              "wait": 3.599999999999995,
+              "idle": 105.84999999999613,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 2,
+            "foodMin": 90.413,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 56.199999999998944,
+              "walk": 24.150000000000208,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:fruit": 20.25,
+              "farm:rawGrain:grain": 18,
+              "lumber:wood:": 12
+            },
+            "delivered": {
+              "gather:food": 18,
+              "lumber:wood": 12,
+              "plot:rawGrain": 18
+            },
+            "allLabor": {
+              "work": 182.05000000000715,
+              "walk": 109.19999999999594,
+              "haul": 95.94999999999669,
+              "wait": 6.399999999999985,
+              "idle": 56.39999999999893,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 3,
+            "foodMin": 117.536,
+            "healthMin": 99.793,
+            "foodConsumed": 15.75,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 63.59999999999852,
+              "walk": 26.650000000000244,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:vegetable": 18,
+              "lumber:wood:": 12
+            },
+            "delivered": {
+              "gather:food": 20.25,
+              "lumber:wood": 8
+            },
+            "allLabor": {
+              "work": 155.8500000000012,
+              "walk": 114.19999999999565,
+              "haul": 76.4499999999978,
+              "wait": 1.850000000000001,
+              "idle": 101.64999999999637,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          }
+        ]
+      },
+      {
+        "seed": 37,
+        "mode": "heavy-gather-only",
+        "actions": [
+          {
+            "type": "demolish",
+            "buildingId": 5
+          },
+          {
+            "type": "demolish",
+            "buildingId": 6
+          },
+          {
+            "type": "demolish",
+            "buildingId": 7
+          },
+          {
+            "type": "demolish",
+            "buildingId": 8
+          },
+          {
+            "type": "demolish",
+            "buildingId": 9
+          },
+          {
+            "type": "demolish",
+            "buildingId": 10
+          },
+          {
+            "type": "build",
+            "building": "gather",
+            "x": 3,
+            "z": -5,
+            "rot": 0
+          }
+        ],
+        "initialWood": 28,
+        "site": {
+          "x": 3,
+          "z": -5,
+          "rot": 0,
+          "d": 5.8309518948453,
+          "quota": {
+            "forestCells": 12,
+            "matureTrees": 35,
+            "seasonCapacity": 12,
+            "seasonUsed": 0,
+            "seasonRemaining": 12
+          }
+        },
+        "seconds": 359.9999999999881,
+        "finalPopulation": 5,
+        "finalFood": 91.45,
+        "finalHealth": 99.995,
+        "finalWood": 81,
+        "deliveries": {
+          "food": 39.5,
+          "flour": 0,
+          "wood": 56,
+          "stone": 0,
+          "firewood": 0,
+          "ore": 0,
+          "tools": 0,
+          "leather": 0,
+          "clothes": 0,
+          "rawGrain": 18
+        },
+        "periods": [
+          {
+            "season": 0,
+            "foodMin": 81.855,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 75.99999999999783,
+              "walk": 29.450000000000284,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "lumber:wood:": 20,
+              "gather:food:vegetable": 8
+            },
+            "delivered": {
+              "lumber:wood": 20,
+              "gather:food": 8
+            },
+            "allLabor": {
+              "work": 261.85000000002526,
+              "walk": 85.94999999999726,
+              "haul": 65.8999999999984,
+              "wait": 7.84999999999998,
+              "idle": 28.45000000000027,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 1,
+            "foodMin": 77.052,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 118.19999999999543,
+              "walk": 33.55000000000023,
+              "haul": 0,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:vegetable": 11.5,
+              "lumber:wood:": 16
+            },
+            "delivered": {
+              "gather:food": 11.5,
+              "lumber:wood": 12
+            },
+            "allLabor": {
+              "work": 237.3000000000197,
+              "walk": 84.24999999999736,
+              "haul": 79.14999999999765,
+              "wait": 10.300000000000011,
+              "idle": 38.99999999999992,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 2,
+            "foodMin": 76.017,
+            "healthMin": 85,
+            "foodConsumed": 8.1,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 101.69999999999636,
+              "walk": 34.900000000000155,
+              "haul": 0,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:fruit": 10,
+              "lumber:wood:": 12,
+              "farm:rawGrain:grain": 18
+            },
+            "delivered": {
+              "lumber:wood": 16,
+              "gather:food": 10,
+              "plot:rawGrain": 18
+            },
+            "allLabor": {
+              "work": 220.00000000001577,
+              "walk": 97.34999999999661,
+              "haul": 98.19999999999656,
+              "wait": 9.800000000000004,
+              "idle": 24.650000000000215,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          },
+          {
+            "season": 3,
+            "foodMin": 91.45,
+            "healthMin": 99.551,
+            "foodConsumed": 15.75,
+            "foodShortfallSec": 0,
+            "heatShortfallSec": 0,
+            "gather": {
+              "work": 101.69999999999636,
+              "walk": 37.74999999999999,
+              "haul": 0,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            },
+            "produce": {
+              "gather:food:vegetable": 10,
+              "lumber:wood:": 8
+            },
+            "delivered": {
+              "gather:food": 10,
+              "lumber:wood": 8
+            },
+            "allLabor": {
+              "work": 204.35000000001222,
+              "walk": 110.14999999999588,
+              "haul": 56.49999999999893,
+              "wait": 8.599999999999987,
+              "idle": 70.39999999999814,
+              "other": 0
+            },
+            "closed": 0,
+            "legacyRecipeOracleMismatches": 0
+          }
+        ]
+      }
+    ]
+  }
+}
