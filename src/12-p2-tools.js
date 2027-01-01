@@ -96,7 +96,10 @@ function toolFactor(coverage){return P2_NO_TOOL_MULT+(1-P2_NO_TOOL_MULT)*coverag
 let toolStepEpoch=null;
 function beginToolStep(){
   const previous=toolStepEpoch;
-  toolStepEpoch={actual:actualToolUsers(),stock:Math.max(0,Number(resources.tools)||0),posts:p2ToolPosts()};
+  const stock=Math.max(0,Number(resources.tools)||0);
+  // Keep immutable coverage and a separate, depleting wear budget. A delivery
+  // in this substep cannot make a new tool eligible for old completed work.
+  toolStepEpoch={actual:actualToolUsers(),stock,wearStock:stock,posts:p2ToolPosts()};
   return previous;
 }
 function endToolStep(previous){toolStepEpoch=previous;}
@@ -165,11 +168,17 @@ p2.afterCycle=(v,b,wear=1,action=null)=>{
     wear=TOOL_WEAR_POINTS[action];
   }else if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
   if(!(wear>0))return;
-  if(resources.tools>0){
+  // Outside a world substep (legacy direct calls), preserve live inventory
+  // semantics. Within a substep, only tools already present at its start can
+  // pay wear. Keep the historical threshold remainder, even when stock is 0.
+  const eligible=Math.min(resources.tools,toolStepEpoch?.wearStock??resources.tools);
+  if(eligible>0){
     resources.toolWear=(resources.toolWear||0)+wear;
     if(resources.toolWear>=P2_TOOL_WEAR_LIMIT){
       resources.toolWear-=P2_TOOL_WEAR_LIMIT;
-      resources.tools=Math.max(0,resources.tools-1);
+      const spent=Math.min(1,eligible);
+      resources.tools=Math.max(0,resources.tools-spent);
+      if(toolStepEpoch)toolStepEpoch.wearStock=Math.max(0,toolStepEpoch.wearStock-spent);
     }
   }
 };
