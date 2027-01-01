@@ -38,6 +38,11 @@ const variant=param('variant')||'baseline';
 if(!['baseline','storage'].includes(variant)){console.error(`unknown variant: ${variant} (available: baseline, storage)`);process.exit(2)}
 const placement=param('placement')||'first';
 if(!['first','food','depot','food+depot'].includes(placement)){console.error(`unknown placement: ${placement} (available: first, food, depot, food+depot)`);process.exit(2)}
+const schedule=param('schedule')||'threshold';
+if(!['threshold','fixed'].includes(schedule)){console.error(`unknown schedule: ${schedule} (available: threshold, fixed)`);process.exit(2)}
+const pressure=param('pressure')||'active';
+if(!['active','delayed','never'].includes(pressure)){console.error(`unknown pressure: ${pressure} (available: active, delayed, never)`);process.exit(2)}
+if(schedule==='fixed'&&pressure!=='active'){console.error('schedule=fixed requires pressure=active');process.exit(2)}
 const DT=5;
 const SAMPLE_STEP=1; // seconds for building-level demand/stop counters; labor uses exact leaf dt
 
@@ -230,6 +235,8 @@ function makePrecheck(){
 function buildPolicy(api, opts={}){
  const storageVariant=opts.variant==='storage';
  const storagePlacement=opts.placement||'first';
+ const storageSchedule=opts.schedule||'threshold';
+ const storagePressure=opts.pressure||'active';
  const r2=v=>Number.isFinite(v)?Math.round(v*100)/100:v;
  const storageStats={samples:0,maxUtil:0,avgUtil:0,timeAt80:0,timeAt90:0,timeFull:0,minCap:Infinity,finalCap:0,observSec:0,sumUtilT:0,lastT:null};
  const log=[];let rejects=0,opened=false,nextFellAt=-99,nextQuarryAt=-99;
@@ -326,12 +333,23 @@ function buildPolicy(api, opts={}){
     if(done(o,'mine')+pend(o,'mine')===0&&wood>=10&&stone>=10){if(buildType(o,'mine','审计刺激：补矿场'))return true}
     else if(done(o,'mine')>=1&&done(o,'blacksmith')+pend(o,'blacksmith')===0&&wood>=15&&stone>=10){if(buildType(o,'blacksmith','审计刺激：补铁匠铺'))return true}
    }
-   if(storageVariant){
+   if(storageVariant&&storagePressure!=='never'){
     const storageUtil=Number(o.storage?.utilization)||0;
     const granaries=done(o,'granary')+pend(o,'granary'), barns=done(o,'barn')+pend(o,'barn');
-    if(storageUtil>=0.50&&granaries<2&&!pending){if(buildType(o,'granary','高仓储实验：补粮仓'))return true}
-    if(storageUtil>=0.55&&barns<4&&!pending){if(buildType(o,'barn','高仓储实验：补仓库'))return true}
-   }else if(o.storage.utilization>=0.78&&done(o,'granary')+pend(o,'granary')===0&&wood>=20&&!pending){if(buildType(o,'granary','仓容紧张补粮仓'))return true}
+    if(storageSchedule==='fixed'){
+     // Placement isolation: storage additions follow a clock, not utilization feedback.
+     const gLimit=o.time>=2400?2:o.time>=1800?1:0;
+     const bLimit=o.time>=4500?4:o.time>=4200?3:o.time>=3900?2:o.time>=3600?1:0;
+     if(granaries<gLimit&&!pending){if(buildType(o,'granary',`固定排程：补粮仓 ${granaries+1}/${gLimit}`))return true}
+     if(barns<bLimit&&!pending){if(buildType(o,'barn',`固定排程：补仓库 ${barns+1}/${bLimit}`))return true}
+    }else{
+     const gThr=storagePressure==='delayed'?0.90:0.50;
+     const bThr=storagePressure==='delayed'?0.90:0.55;
+     const tag=storagePressure==='delayed'?'延迟扩容压力：':'高仓储实验：';
+     if(storageUtil>=gThr&&granaries<2&&!pending){if(buildType(o,'granary',tag+'补粮仓'))return true}
+     if(storageUtil>=bThr&&barns<4&&!pending){if(buildType(o,'barn',tag+'补仓库'))return true}
+    }
+   }else if(!storageVariant&&o.storage.utilization>=0.78&&done(o,'granary')+pend(o,'granary')===0&&wood>=20&&!pending){if(buildType(o,'granary','仓容紧张补粮仓'))return true}
   }
   return false;
  }
@@ -356,7 +374,7 @@ function runAudit(seed,mode,variant='baseline'){
  simRef.sim=sim;simRef.fn=sandboxRef.__logiAudit;
  buildingLedger.attach(sim,sandboxRef.__logiAudit);
  const initial=api.observe();
- const policy=buildPolicy(api,{variant,placement});
+ const policy=buildPolicy(api,{variant,placement,schedule,pressure});
  const horizon=years*360;
  let guard=0;
  while(api.observe().time<horizon-1e-6){
@@ -481,7 +499,7 @@ function runAudit(seed,mode,variant='baseline'){
 
 const results=[];
 for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant));
-const payload={schema:1,preset:preset||null,variant,placement,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap,placement},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
+const payload={schema:1,preset:preset||null,variant,placement,schedule,pressure,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap,placement,schedule,pressure},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
 if(outPath)fs.writeFileSync(outPath,JSON.stringify(payload,null,2)+'\n');
 for(const r of results){
  const x=r.experiment;
