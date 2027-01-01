@@ -4,11 +4,31 @@ import { bootGame } from '../experiments/game-api.mjs';
 import { compactView, compactViewWithRaw, compactLegalActions, viewStats } from '../experiments/ai-view.mjs';
 
 const rawOf = api => api.observe();
+function completedFixture(seed = 11, { plots = 0, wood = 0, stone = 0, food = 0 } = {}) {
+  const game = bootGame(seed, { challenge: true });
+  const hall = game.sim.buildings.find(b => b.type === 'hall');
+  hall.progress = 1; hall.active = true; hall.materialsRequired = 0; hall.materialsDelivered = 0;
+  Object.assign(game.sim.resources, { wood, stone, food });
+  for (let n = 0; n < plots; n++) {
+    let spot = null;
+    for (const t of game.sim.grid) {
+      if (!t || t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (game.sim.canPlace('plot', x, z, 0)) { spot = [x, z]; break; }
+    }
+    assert.ok(spot, 'plot fixture site');
+    game.sim.seedBuild('plot', spot[0], spot[1]);
+    const b = game.sim.buildings.at(-1);
+    b.progress = 1; b.active = true; b.materialsRequired = 0; b.materialsDelivered = game.sim.buildingDefs.plot.cost?.wood || 0;
+  }
+  if (plots) game.sim.rebuildPlots();
+  return game;
+}
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 
 test('AV1 压缩视图保留关键字段并去掉重复 fieldCells', () => {
-  const { api } = bootGame(11, { challenge: true });
+  const { api } = completedFixture(11, { plots: 2 });
   const raw = rawOf(api), view = compactView(api);
   assert.equal(view.t, raw.time);
   assert.equal(view.year, raw.year);
@@ -27,7 +47,7 @@ test('AV1 压缩视图保留关键字段并去掉重复 fieldCells', () => {
 });
 
 test('AV2 扩田后字段随田格线性增长，计数与原始一致且无重复表达', () => {
-  const { api } = bootGame(11, { challenge: true });
+  const { api } = completedFixture(11, { plots: 2, wood: 100 });
   const raw0 = rawOf(api);
   const bytes0 = JSON.stringify(raw0).length;
   const cells = api.sites('plot', 30).map(([x, z]) => ({ x, z }));
@@ -47,7 +67,7 @@ test('AV2 扩田后字段随田格线性增长，计数与原始一致且无重�
 });
 
 test('AV3 动作后视图反映施工/完工，动作目录保持可执行语义', () => {
-  const { api } = bootGame(11, { challenge: true });
+  const { api } = completedFixture(11, { wood: 50, food: 100 });
   const s = api.sites('house', 1)[0];
   assert.equal(api.execute({ type: 'build', building: 'house', x: s[0], z: s[1], rot: 0 }).ok, true);
   let view = compactView(api);
@@ -59,7 +79,7 @@ test('AV3 动作后视图反映施工/完工，动作目录保持可执行语义
 });
 
 test('AV4 compactLegalActions 与原始等价且更小', () => {
-  const { api } = bootGame(11, { challenge: true });
+  const { api } = completedFixture(11, { plots: 3 });
   const raw = api.legalActions({ sites: false });
   const c = compactLegalActions(api, { sites: false });
   const rawBuilds = raw.actions.filter(a => a.type === 'build');
@@ -79,7 +99,7 @@ test('AV4 compactLegalActions 与原始等价且更小', () => {
 });
 
 test('AV5 paired observation and explanation match separate public reads, with one real projection', () => {
-  const {api,sim,snapshot}=bootGame(11,{challenge:true});
+  const {api,sim,snapshot}=completedFixture(11,{wood:100});
   const legacy={observe:()=>api.observe(),explain:()=>api.explain(),challenge:api.challenge};
   const check=(phase)=>{
     const before=snapshot.capture();

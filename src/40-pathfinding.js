@@ -1,7 +1,7 @@
 // Grid A* for point-to-point trips.
 // 猎猎批次原子交付：肉与皮革必须整批同进同出，不能只凭 1 格仓容拆走肉再提前记皮革。
 function lotDeliveryNeed(l){return l&&l.kind==='hunter'?(l.amount||0):Math.min(l?.amount??0,2)}
-function walkable(x,z){if(x<0||z<0||x>=GRID_W||z>=GRID_H)return false;const t=grid[z*GRID_W+x];return !!t&&(t.type!=='water'||t.bridge)&&t.type!=='rock'&&(!t.build||buildingLane(t))}
+function walkable(x,z){return !walkBlockReason(x,z)}
 function nearestWalkableCell(cx,cz,maxRadius=7){
  const sx=clamp(cx,0,GRID_W-1),sz=clamp(cz,0,GRID_H-1);
  if(walkable(sx,sz))return {x:sx,z:sz};
@@ -22,12 +22,14 @@ function travelCost(t){
 function inField(x,z){
  return isField(grid[Math.floor(z+HALF_H)*GRID_W+Math.floor(x+HALF_W)]?.build);
 }
-// Equal f-scores retain the insertion order of the previous stable sort.
-function pathOpenQueue(){
+// Equal scores retain the insertion order of the previous stable sort.
+// scoreKey is "f" for A* and "g" for multi-target Dijkstra.
+function pathOpenQueue(scoreKey='f'){
  const heap=[];let order=0;
- const less=(a,b)=>a.f<b.f||(a.f===b.f&&a.order<b.order);
+ const less=(a,b)=>a[scoreKey]<b[scoreKey]||(a[scoreKey]===b[scoreKey]&&a.order<b.order);
  return {
   get length(){return heap.length},
+  peek(){return heap[0]},
   push(n){
    n.order=order++;
    let i=heap.length;heap.push(n);
@@ -49,6 +51,16 @@ function pathOpenQueue(){
    return root;
   }
  };
+}
+// Single source of truth for terrain/building passability and the human-readable reason.
+function walkBlockReason(x,z){
+ if(x<0||z<0||x>=GRID_W||z>=GRID_H)return 'outside_map';
+ const t=grid[z*GRID_W+x];
+ if(!t)return 'outside_map';
+ if(t.type==='rock')return 'rock';
+ if(t.type==='water'&&!t.bridge)return 'water';
+ if(t.build&&!buildingLane(t))return 'occupied';
+ return '';
 }
 function findPath(sx,sz,tx,tz){
  const toCell=(x,z)=>({x:clamp(Math.floor(x+HALF_W),0,GRID_W-1),z:clamp(Math.floor(z+HALF_H),0,GRID_H-1)});
@@ -95,12 +107,12 @@ function reachableApproach(v,candidates,site=null,accept=null,extraCostOf=null){
  if(!goals.size)return null;
  const rawX=clamp(Math.floor(v.x+HALF_W),0,GRID_W-1),rawZ=clamp(Math.floor(v.z+HALF_H),0,GRID_H-1);
  const start=site&&passable(rawX,rawZ)?{x:rawX,z:rawZ}:nearestWalkableCell(rawX,rawZ);if(!start)return null;
- const key=(x,z)=>z*GRID_W+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=[{x:start.x,z:start.z,g:0}],closed=new Set();
+ const key=(x,z)=>z*GRID_W+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=pathOpenQueue('g'),closed=new Set();
+ open.push({x:start.x,z:start.z,g:0});
  const goalPath=n=>{const path=[{x:n.x-HALF_W+.5,z:n.z-HALF_H+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF_W+.5,z:cur.z-HALF_H+.5})}return path.reverse()};
  let best=null;
  while(open.length){
-  open.sort((a,b)=>a.g-b.g);
-  if(best&&open[0].g>best.score+1e-12)break;
+  if(best&&open.peek().g>best.score+1e-12)break;
   const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
   if(goals.has(nk)){
    const t=goals.get(nk),ap={...t,path:goalPath(n),pathCost:dist.get(nk)};

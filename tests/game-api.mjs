@@ -78,6 +78,17 @@ function unlockTestWorld(game, { wood = 500, stone = 200, food = 500 } = {}) {
   Object.assign(game.sim.resources, { wood, stone, food });
   return game;
 }
+function seedCompleted(sim, type, { staffLimit } = {}) {
+  const [spot] = findSpacedSites(sim, type, 0, 1, 0);
+  assert.ok(spot, `fixture site ${type}`);
+  sim.seedBuild(type, spot.x, spot.z);
+  const b = sim.buildings.at(-1);
+  b.progress = 1; b.active = true; b.materialsRequired = 0;
+  b.materialsDelivered = sim.buildingDefs[type].cost?.wood || 0;
+  b.staffLimit = staffLimit ?? sim.buildingDefs[type].jobs ?? 0;
+  if (type === 'plot' && typeof sim.rebuildPlots === 'function') sim.rebuildPlots();
+  return b;
+}
 function assertSameGameState(a, b, label, { live = true, observe = true } = {}) {
   assert.equal(JSON.stringify(savedState(b.sim)), JSON.stringify(savedState(a.sim)), `${label}: 存档一致`);
   if (live) assert.equal(JSON.stringify(liveState(b.sim)), JSON.stringify(liveState(a.sim)), `${label}: live 状态一致`);
@@ -106,9 +117,9 @@ test('GA1 observe 返回经营三层信息：现状、产能窗口、未来风�
   const { api, sim, worldSeed } = bootGame(11);
   const o = api.observe();
   assert.equal(worldSeed, 11);
-  assert.equal(o.resources.food, 86);
+  assert.equal(o.resources.food, 0);
   assert.equal(o.population.count, 5);
-  assert.equal(o.population.cap, 5);
+  assert.equal(o.population.cap, 0, 'strict frontier starts with an unfinished hall blueprint');
   assert.equal(o.needs.annualFoodDemand,40);
   // Independent exact seasonal budget through native save + actual cross-season dt.
   assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw);
@@ -129,11 +140,13 @@ test('GA1 observe 返回经营三层信息：现状、产能窗口、未来风�
   assert.ok('utilization' in o.storage);
   assert.ok('working' in o.labor && 'idle' in o.labor);
   assert.equal(o.buildSequence, undefined, 'observe 不再暴露建筑阶段');
-  assert.ok(o.buildings.length >= 11);
+  assert.equal(o.buildings.length, 1, 'strict frontier starts with only the hall blueprint');
+  assert.equal(o.buildings[0].type, 'hall');
 });
 
 test('GA2 legalActions 只按资金/选址真实条件判断并精确计数，不再有阶段锁字段', () => {
-  const { api } = bootGame(11);
+  const { sim, api } = bootGame(11);
+  seedCompleted(sim, 'plot'); // explicit completed field fixture for the farm role cap
   const la = api.legalActions({ sites: true, siteLimit: 2 });
   const gather = la.actions.find(a => a.type === 'build' && a.building === 'gather');
   const mill = la.actions.find(a => a.type === 'build' && a.building === 'mill');
@@ -161,7 +174,8 @@ test('GA2 legalActions 只按资金/选址真实条件判断并精确计数，�
 });
 
 test('GA3 execute build 与真实建造同规则：缺料/非法位置都失败，合法下单成功', () => {
-  const { api } = bootGame(11);
+  const { sim, api } = bootGame(11);
+  sim.resources.wood = 4; // explicit budget: gather 0 + woodcutter 4 succeeds, house 7 stays short
   const shortage = api.execute(buildAction(api, 'mill'));
   assert.equal(shortage.ok, false);
   assert.equal(shortage.code, 'shortage');
@@ -216,11 +230,12 @@ test('GA5 管理动作走真实玩家入口：岗位、职业上限、暂停/恢
   assert.equal(api.execute({ type: 'setStopAt', buildingId: 99999, value: 5 }).ok, false); // 不存在建筑
 
   // 入住后的民居：legalActions 必须分别描述“启用”和“暂停”两个目标状态。
-  const occupied = bootGame(11);
+  const occupied = unlockTestWorld(bootGame(11), { wood: 50, stone: 10, food: 50 });
   const houseSpot = occupied.api.sites('house', 1)[0];
   const houseBuild = occupied.api.execute({ type: 'build', building: 'house', x: houseSpot[0], z: houseSpot[1], rot: houseSpot[2] });
   assert.equal(houseBuild.ok, true);
   occupied.api.advance(300);
+  for (let i = 0; i < 3; i++) occupied.sim.spawnVillager(); // 8 residents: closing the house would leave only 5 hall beds
   const house = occupied.api.observe().buildings.find(b => b.type === 'house');
   const activeTargets = occupied.api.legalActions({ sites: false }).actions.filter(a => a.type === 'setActive' && a.buildingId === house.id);
   const enable = activeTargets.find(a => a.active === true), pause = activeTargets.find(a => a.active === false);
@@ -292,7 +307,8 @@ test('GA7 CLI 动作账本可重放，状态文件不保存未使用快照，分
 });
 
 test('GA8 所有动作类型可从 legalActions 发现，允许的动作可执行且拒绝有明确原因', () => {
-  const { api } = bootGame(11);
+  const { sim, api } = bootGame(11);
+  seedCompleted(sim, 'plot'); seedCompleted(sim, 'lumber');
   assert.equal(api.execute(buildAction(api, 'gather')).ok, true);
   assert.equal(api.advance(300).ok, true);
   const expected = ['build', 'setActive', 'setPriority', 'demolish', 'setStaff', 'setStopAt', 'setFieldCrop', 'setFallow', 'setFieldAuto', 'setForestOption', 'setForestSpecies', 'setRoleCap', 'setWorkOption', 'coverFrost', 'advance'];
@@ -336,6 +352,8 @@ test('GA8 所有动作类型可从 legalActions 发现，允许的动作可执�
 
 test('GA9 非法参数被拒绝且世界状态完全不变（持久状态、账本、在途、瞬态）', () => {
   const { sim, api } = bootGame(11);
+  sim.resources.wood = 10;
+  seedCompleted(sim, 'lumber');
   assert.equal(api.execute(buildAction(api, 'gather')).ok, true);
   assert.equal(api.execute(buildAction(api, 'woodcutter')).ok, true);
   assert.equal(api.advance(120).ok, true);
@@ -406,7 +424,8 @@ test('GA9 非法参数被拒绝且世界状态完全不变（持久状态、账�
 
 test('GA10 legalActions 与 execute 的允许条件一致，含无合法选址与资金不足', () => {
   {
-    const { api } = bootGame(11);
+    const { sim, api } = bootGame(11);
+    sim.resources.wood = 4;
     const gather = api.legalActions({ sites: true, siteLimit: 1 }).actions.find(a => a.type === 'build' && a.building === 'gather');
     assert.equal(gather.allowed, true);
     assert.equal(api.execute(buildAction(api, 'gather')).ok, true);
@@ -460,7 +479,8 @@ test('GA10 legalActions 与 execute 的允许条件一致，含无合法选址�
 });
 
 test('GA11 各类动作执行后资源账本、建筑 ID/范围与存档可序列化不变量保持', () => {
-  const { sim, api } = bootGame(11);
+  const { sim, api } = unlockTestWorld(bootGame(11), { wood: 200, stone: 200, food: 500 });
+  seedCompleted(sim, 'plot'); seedCompleted(sim, 'lumber');
   const step = (action, label) => {
     const r = api.execute(action);
     assert.equal(r.ok, true, `${label}: ${r.error}`);
@@ -573,6 +593,7 @@ test('GA14 浏览器底层 placeBuilding 与 GameAPI.execute 同规则同结果'
 
 test('GA15 选址缓存随世界变化失效，siteCount/sites 与整图直接扫描一致', () => {
   const { sim, api } = bootGame(11);
+  sim.resources.wood = 10;
   const directCount = type => directSiteCount(sim, type);
   const check = label => {
     for (const type of ['gather', 'woodcutter', 'house', 'plot', 'lumber', 'mill']) {
@@ -664,6 +685,7 @@ test('GA17 浏览器玩家 UI 生产写操作统一走 GameAPI，无绕过入口
     text = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     const lines = text.split('\n');
     lines.forEach((line, i) => {
+      if (file === '30-bootstrap-input.js' && /^if\(!placeBuilding\('hall',0,0,0,true,true\)\)/.test(line.trim())) return; // starter world bootstrap, not a player UI write
       assert.ok(!forbidden.test(line), `${file}:${i + 1} 仍有绕过 GameAPI 的生产写调用: ${line.trim()}`);
       assert.ok(!directWrite.test(line), `${file}:${i + 1} 仍有直接状态写入: ${line.trim()}`);
     });
@@ -675,7 +697,7 @@ test('GA17 浏览器玩家 UI 生产写操作统一走 GameAPI，无绕过入口
 });
 test('GA18 buildArea 顺序部分成功、逐格等价于 build，并保留统一建造实现', () => {
   const cells = [{ x: 0, z: 4 }, { x: 1, z: 4 }, { x: 2, z: 4 }, { x: 1, z: 4 }, { x: 3, z: 4 }];
-  const A = bootGame(11), B = bootGame(11);
+  const A = unlockTestWorld(bootGame(11), { wood: 10 }), B = unlockTestWorld(bootGame(11), { wood: 10 });
   const seq = [];
   for (const c of cells) {
     const r = A.api.execute({ type: 'build', building: 'plot', x: c.x, z: c.z, rot: 0 });
@@ -707,6 +729,7 @@ test('GA18 buildArea 顺序部分成功、逐格等价于 build，并保留统�
 test('GA19 buildArea 全局限制只检查一次式拒绝，批内资源耗尽按顺序部分成功，全失败无副作用', () => {
   {
     const { sim, api } = bootGame(11);
+    sim.resources.wood = 5; // funded legend: the rejection below is location, not shortage
     const before = { saved: (sim.save(), sim.savedRaw), live: JSON.stringify(liveState(sim)) };
     const blocked = api.execute({ type: 'buildArea', building: 'plot', cells: [{ x: 0, z: 0 }, { x: 0, z: 0 }], rot: 0 });
     assert.equal(blocked.ok, false);
@@ -721,8 +744,10 @@ test('GA19 buildArea 全局限制只检查一次式拒绝，批内资源耗尽�
   {
     const { sim, api } = bootGame(11);
     sim.resources.wood = 0;
+    const sp = api.sites('woodcutter', 1)[0];
+    assert.ok(sp);
     const before = { saved: (sim.save(), sim.savedRaw), live: JSON.stringify(liveState(sim)) };
-    const shortage = api.execute({ type: 'buildArea', building: 'gather', cells: [{ x: 0, z: 4 }], rot: 0 });
+    const shortage = api.execute({ type: 'buildArea', building: 'woodcutter', cells: [{ x: sp[0], z: sp[1] }], rot: 0 });
     assert.equal(shortage.ok, false);
     assert.equal(shortage.code, 'shortage');
     assert.equal(sim.savedRaw, before.saved);
@@ -730,10 +755,10 @@ test('GA19 buildArea 全局限制只检查一次式拒绝，批内资源耗尽�
   }
   {
     const { sim, api } = bootGame(11);
-    sim.resources.wood = 5; // 3 per gather, deliberately only one affordable
-    const spots = findSpacedSites(sim, 'gather', 0, 2, 4);
-    assert.equal(spots.length, 2, '应有两个同朝向且不重叠的采集小屋选址');
-    const area = api.execute({ type: 'buildArea', building: 'gather', cells: spots, rot: 0 });
+    sim.resources.wood = 4; // woodcutter costs 4, deliberately only one affordable
+    const spots = findSpacedSites(sim, 'woodcutter', 0, 2, 3);
+    assert.equal(spots.length, 2, '应有两个同朝向且不重叠的劈柴场选址');
+    const area = api.execute({ type: 'buildArea', building: 'woodcutter', cells: spots, rot: 0 });
     assert.equal(area.ok, true);
     assert.equal(area.result.succeeded, 1);
     assert.equal(area.result.failed, 1);
@@ -742,14 +767,26 @@ test('GA19 buildArea 全局限制只检查一次式拒绝，批内资源耗尽�
     assert.equal(area.result.results[1].code, 'shortage');
     assert.ok(area.result.results[1].error);
     assert.ok(Number.isInteger(area.result.results[0].buildingId));
-    assertLedger(api, sim, 'buildArea gather partial shortage');
+    assertLedger(api, sim, 'buildArea woodcutter partial shortage');
   }
 });
+function midgameWorld(seed = 11) {
+  const h = bootGame(seed, { tutorial: false });
+  Object.assign(h.sim.resources, { wood: 500, stone: 200, food: 500 });
+  const [gx, gz] = h.sim.grid.frontierLayoutPlan.selectedCamp;
+  h.sim.seedBuild('gather', gx, gz);
+  h.sim.buildings.at(-1).staffLimit = 1;
+  const [spot] = findSpacedSites(h.sim, 'lumber', 0, 1, 0);
+  assert.ok(spot, 'midgame fixture lumber site');
+  h.sim.seedBuild('lumber', spot.x, spot.z);
+  h.sim.buildings.at(-1).staffLimit = 2;
+  assert.equal(h.api.advance(220).ok, true);
+  assert.ok(h.sim.groundLots.length > 0, '中期夹具应生成地面批次，覆盖 clearDropFootprint 路径');
+  h.sim.resources.wood = 8; // exactly two woodcutters: gathered ground lots do not bypass the shortage boundary
+  return h;
+}
 test('GA20 buildArea 与逐格 build 在中期地面批次/施工队列/资源边界下完整等价且失败码优先级一致', () => {
-  const A = bootGame(11), B = bootGame(11);
-  assert.equal(A.api.advance(220).ok, true);
-  assert.equal(B.api.advance(220).ok, true);
-  assert.ok(A.sim.groundLots.length > 0, '中期应存在地面批次，覆盖 clearDropFootprint 路径');
+  const A = midgameWorld(11), B = midgameWorld(11);
   const cells = findSpacedSites(A.sim, 'woodcutter', 0, 3, 3);
   assert.equal(cells.length, 3, '中期应能找齐 3 个不重叠的劈柴场选址');
   // 第 3 格放非法位置：此时前两座已抢占 8 木材，全村可用木材不足下一座；
@@ -825,10 +862,11 @@ test('GA22 CLI buildarea 支持反向坐标矩形，全失败不写动作账本�
   const f = '/tmp/ga-cli-buildarea.json';
   if (fs.existsSync(f)) fs.unlinkSync(f);
   assert.equal(runCli('--file', f, 'init', '--seed=11').ok, true);
-  const r = runCli('--file', f, 'buildarea', 'plot', '2', '6', '0', '4', '0');
+  // 零库存首局：首个采集营地免木，其余 8 格因木材不足顺序部分失败；同时验证反向坐标展开顺序。
+  const r = runCli('--file', f, 'buildarea', 'gather', '2', '6', '0', '4', '0');
   assert.equal(r.ok, true);
-  assert.equal(r.result.succeeded, 7); // 7 initial wood, one per new field
-  assert.equal(r.result.failed, 2);
+  assert.equal(r.result.succeeded, 1);
+  assert.equal(r.result.failed, 8);
   assert.deepEqual(r.action.cells[0], { x: 0, z: 4 });
   assert.deepEqual(r.action.cells.at(-1), { x: 2, z: 6 });
   const stateBefore = fs.readFileSync(f, 'utf8');
@@ -840,7 +878,7 @@ test('GA22 CLI buildarea 支持反向坐标矩形，全失败不写动作账本�
   assert.equal(hist.actions.length, 1);
   assert.equal(hist.actions[0].type, 'buildArea');
   // API 同时接受 buildingType 别名；cells 顺序与结果、状态一致。
-  const A = bootGame(11), B = bootGame(11);
+  const A = unlockTestWorld(bootGame(11), { wood: 5 }), B = unlockTestWorld(bootGame(11), { wood: 5 });
   const a = A.api.execute({ type: 'buildArea', buildingType: 'plot', cells: [{ x: 0, z: 4 }, { x: 1, z: 4 }], rot: 0 });
   const b = B.api.execute({ type: 'buildArea', building: 'plot', cells: [{ x: 0, z: 4 }, { x: 1, z: 4 }], rot: 0 });
   assert.equal(a.ok, true); assert.equal(a.result.succeeded, 2);
