@@ -191,6 +191,10 @@ function gameApiBuildingSummary(b,index){
   staffLimit:b.staffLimit??max,maxJobs:max,jobLimit:job,crew,productive:!!p2.isProductive(b.type),status:siteStatus(b,work)};
  if(isField(b)){const plots=fieldGroup(b);o.isField=true;o.fieldCells=plots.map(p=>({id:p.id,x:p.x,z:p.z,fallow:!!p.fallow,crop:fieldCropId(p),sown:(p.sown||[]).filter(Boolean).length}));o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;}
  if(b.type==='gather')o.forage=forageRangeStats(b);
+ if(b.type==='house'){
+  o.variant=houseVariant(b)||null;o.label=resolveBuilding(b.type,o.variant).definition.label;
+  if(b.upgradeProgress!=null)o.upgradeProgress=b.upgradeProgress;
+ }
  if(b.type==='lumber'){const fo=forestOptions(b);o.forestCut=!!fo.cut;o.forestPlant=!!fo.plant;o.plantSpecies=b.plantSpecies||'oak';}
  if(work)o.work=work;
  if(b.materialsRequired){o.materials={required:b.materialsRequired,delivered:b.materialsDelivered||0,inTransit:b.materialsInTransit||0,remaining:remainingWood(b)};}
@@ -432,6 +436,18 @@ function gameApiExecute(action){
   if(Math.abs(rawTicks-tickCount)>1e-6)return gameApiFail(`advance 的 seconds 必须是 ${GAME_API_DT} 的整数倍`,'badArguments');
   for(let i=0;i<tickCount;i++)stepWorld(GAME_API_DT);
   return {ok:true,result:{advanced:gameApiRound(tickCount*GAME_API_DT,2),time:gameApiRound(gameTime,2)}};
+ }
+ if(type==='upgradeHouse'){
+  const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
+  const b=v.b;
+  if(!isWoodHouse(b)||b.upgradeProgress!=null||b.active===false)return gameApiFail('只能改造已启用、已完工且未在改造的木屋','blocked');
+  const shortage=buildingShortage({stone:stoneUpgradeCost});
+  if(shortage)return gameApiFail(shortage,'shortage');
+  const site=makeConstructionSite(b.type,b.x,b.z,b.rot);
+  world.add(site);b.site=site;b.upgradeProgress=0;
+  resources.stone-=stoneUpgradeCost;
+  refreshHUD();
+  return {ok:true,result:{buildingId:b.id,stone:stoneUpgradeCost}};
  }
  if(type==='demolish'){
   const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;

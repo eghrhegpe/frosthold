@@ -163,6 +163,11 @@ function buildingInfo(b,index){
   }
  }
  if(paused)state=site?'施工暂停':'已暂停';
+ if(b.upgradeProgress!=null){
+  state=paused?'改造暂停':b.workers.length?'石基改造中':'等待施工队';
+  progress=b.upgradeProgress;
+  meta='石基改造 · 施工期间可正常居住';
+ }
  return {state:state||'已建成',site,paused,productive,crew,target,meta,detail,progress};
 }
 function refreshInspect(b){
@@ -171,9 +176,17 @@ function refreshInspect(b){
  $('inspectState').className=site||paused||/^(等待|缺|无|附近无|暂不|岗位关闭)/.test(state)?'pending':'';
  $('inspectMeta').textContent=meta;
  refreshSiteStaff();
- $('inspectProgress').hidden=!site||progress==null;
- $('inspectProgressText').hidden=!site||progress==null;
- if(site&&progress!=null){
+ const upgrade=$('upgradeHouse');
+ upgrade.hidden=!isWoodHouse(b)||b.upgradeProgress!=null;
+ if(!upgrade.hidden){
+  const missing=Math.ceil(stoneUpgradeCost-resources.stone);
+  upgrade.disabled=paused||missing>0;
+  upgrade.textContent=`升级石基住宅 · ${stoneUpgradeCost} 石料 · `+(paused?'请先启用':missing>0?`还差 ${missing}`:`冬柴约省 ${Math.round((1-buildingDefs.stoneHouse.insulation)*100)}%`);
+ }
+ if(b.type==='house')$('inspectTitle').textContent=resolveBuilding(b.type,houseVariant(b)).definition.label;
+ $('inspectProgress').hidden=progress==null;
+ $('inspectProgressText').hidden=progress==null;
+ if(progress!=null){
   $('inspectFill').style.width=progress*100+'%';
   $('inspectProgressText').textContent=Math.floor(progress*100)+'% · '+state;
  }

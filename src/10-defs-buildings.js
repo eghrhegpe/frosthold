@@ -10,6 +10,17 @@ buildingDefs.stoneHouse.heatBase=buildingDefs.house.heatBase;
 buildingDefs.stoneHouse.desc=`人口上限 +3。石基保温，冬季柴耗约降 ${Math.round((1-buildingDefs.stoneHouse.insulation)*100)}%（候选数值，未标定）；无柴时仍会受冻，不免疫断柴。`;
 // 住宅变体：石基住宅 type 仍是 house，变体是建筑自身持久字段 b.variant（兼容旧内存态 b.stone）。
 function houseVariant(b){if(!b)return undefined;return b.variant||(b.stone===true?'stone':undefined)}
+// 加固期间仍可居住，原屋进度和供暖不变，另记施工进度。
+const stoneUpgradeCost=buildingDefs.stoneHouse.cost.stone-(buildingDefs.house.cost.stone||0);
+function isWoodHouse(b){return b.type==='house'&&!b.removed&&b.progress>=1&&!houseVariant(b)}
+function finishStoneUpgrade(b){
+ const mesh=makeBuilding(b.type,b.x,b.z,b.rot,1,'stone');
+ world.remove(b.mesh);world.remove(b.site);
+ b.mesh=mesh;b.site=null;b.variant='stone';b.stage='complete';
+ delete b.upgradeProgress;
+ world.add(mesh);shadowDirty=true;
+ message('石基住宅改造完成，冬季柴耗降低。');
+}
 // 旧存档兼容边界：读档时一次性把历史表达（type:'stoneHouse' 或 b.stone=true）
 // 归一化为规范身份（type + variant），之后运行时只认规范字段；未知类型/变体直接报错，不静默回退。
 function normalizeSavedBuilding(b){
@@ -21,6 +32,7 @@ function normalizeSavedBuilding(b){
  }
  const resolved=resolveBuilding(b.type,variant);
  const out={...b,type:resolved.canonicalType,variant:resolved.variant||undefined};
+ if(out.upgradeProgress!==undefined&&(!isWoodHouse(out)||!Number.isFinite(out.upgradeProgress)||out.upgradeProgress<0||out.upgradeProgress>=1))throw new Error('石基改造进度无效');
  delete out.stone;
  return out;
 }
@@ -209,7 +221,7 @@ function getSiteWorkState(b,index){
  const required=b.materialsRequired||0,delivered=b.materialsDelivered||0,inTransit=b.materialsInTransit||0;
  const materials={required,delivered,inTransit,remaining:remainingWood(b),ready:delivered>=required};
  materials.awaitingArrival=!materials.ready&&materials.remaining===0;
- const phase=b.progress>=1?'complete':pending?'clearing':materials.ready?'building':'materials';
+ const phase=b.upgradeProgress!=null?'building':b.progress>=1?'complete':pending?'clearing':materials.ready?'building':'materials';
  const paused=b.active===false,enabled=!paused&&!b.removed&&phase!=='complete';
  return {phase,paused,clearing,materials,canClear:enabled&&automaticRemaining>0,
   canDeliver:enabled&&phase==='materials'&&materials.remaining>0,canConstruct:enabled&&phase==='building'};
