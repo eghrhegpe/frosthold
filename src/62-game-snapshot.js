@@ -67,6 +67,7 @@ function gameSnapshotCaptureRuntime(){
    economyLedger:ledger.map(s=>({time:s.time,stock:{...s.stock},received:{...s.received}})),
    peopleStats:{enrolled:peopleStats.enrolled||0,graduated:peopleStats.graduated||0,dropout:peopleStats.dropout||0},
    ybFbWasActive:Object.keys(ybFbWasActive||{}).filter(k=>ybFbWasActive[k]),
+   ybFbFired:[...ybFbFired].sort(),
    raidTimer:Number.isFinite(raidTimer)?raidTimer:null,
    raid:raid&&typeof raid==='object'?{x:raid.x,z:raid.z,hp:raid.hp,maxHp:raid.maxHp,nextBolt:raid.nextBolt??null}:null,
    p2DeclineTimer:Number.isFinite(p2DeclineTimer)?p2DeclineTimer:0,
@@ -195,6 +196,9 @@ function gameSnapshotApplyRuntime(root,rt){
  if(Array.isArray(t.economyLedger))ledger.splice(0,ledger.length,...gameSnapshotClone(t.economyLedger));
  if(t.peopleStats&&typeof t.peopleStats==='object'){peopleStats.enrolled=t.peopleStats.enrolled||0;peopleStats.graduated=t.peopleStats.graduated||0;peopleStats.dropout=t.peopleStats.dropout||0}
  if(Array.isArray(t.ybFbWasActive)){for(const k of Object.keys(ybFbWasActive))delete ybFbWasActive[k];for(const k of t.ybFbWasActive)ybFbWasActive[k]=true}
+ // Native afterLoad initializes this transient toast-deduplication set; trusted
+ // full snapshot restore must recover the actual captured set instead.
+ if(Array.isArray(t.ybFbFired)){ybFbFired.clear();for(const k of t.ybFbFired)ybFbFired.add(k)}
  if(Number.isFinite(t.raidTimer))raidTimer=t.raidTimer;
  if(t.raid){if(!raid)spawnRaid();raid.x=t.raid.x;raid.z=t.raid.z;raid.hp=t.raid.hp;raid.maxHp=t.raid.maxHp;if(t.raid.nextBolt!=null)raid.nextBolt=t.raid.nextBolt;else delete raid.nextBolt;raid.mesh.position.set(raid.x,heightAt(raid.x,raid.z),raid.z)}
  else if(raid)clearRaid();
