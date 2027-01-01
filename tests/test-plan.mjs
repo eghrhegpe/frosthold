@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {matrix,select,diffPaths,dependencies,fingerprint,resultOK,reusable,readBaseline,writeBaseline} from '../tools/test-plan.mjs';
+import {matrix,select,diffPaths,dependencies,dependenciesForGroup,fingerprint,resultOK,reusable,checkReuse,readBaseline,writeBaseline,verifyAndAdvanceBaseline,defaultBaselineFile,defaultCacheDir,cacheLayout,executeGroupWithCache,parseOptions,planMetrics,planWarnings,resultWarnings,historyLowHit,runtime,mainWorktreeRoot} from '../tools/test-plan.mjs';
 let passed=0;const test=(label,fn)=>{fn();console.log('PASS',label);passed++;};
 const ids=(files,mode)=>select(files,mode).selected.map(g=>g.id),must=(files,expected)=>{const chosen=ids(files);for(const x of expected)assert.ok(chosen.includes(x),`${files}: missing ${x}`);};
 // Paths from actual historical main commits (do not require a full Git history for routine execution).
@@ -94,25 +94,122 @@ try{
  test('actual git docs-only commit preserves exact inputs and reports provenance',()=>{write('docs/readme.md','new');const h2=commit();assert.notEqual(h1,h2);assert.deepEqual(diffPaths(h1,tmp).files,['docs/readme.md']);assert.deepEqual(dependencies(tmp),first);});
  test('actual Git rename includes old/new, plus dirty/untracked files',()=>{git('mv','src/12-p2-tools.js','src/new.js');write('src/new.js','changed');write('tests/new.mjs','untracked');const d=diffPaths('HEAD',tmp);assert.ok(d.dirty);assert.deepEqual(d.files,['src/12-p2-tools.js','src/new.js','tests/new.mjs']);assert.notDeepEqual(dependencies(tmp),first);});
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}
-test('cumulative merge base keeps earlier commit domains and baseline only advances after clean pass',()=>{
- const repo=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-merge-base-'));
+test('five consecutive commits stay covered; main integration baseline rejects missing, dirty, failed, HEAD-changed, switched-branch and linked-worktree advances',()=>{
+ const repo=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-baseline-'));
+ let wtPath=null;
  try{
   const git=(...a)=>execFileSync('git',a,{cwd:repo,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();
   const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(repo,f)),{recursive:true});fs.writeFileSync(path.join(repo,f),s);};
   const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};
-  git('init');write('src/35-hud.js','v1');write('src/60-persistence-loop.js','v1');const h1=commit();
-  write('src/35-hud.js','v2');const h2=commit();
-  write('src/60-persistence-loop.js','v2');const h3=commit();
-  const merged=diffPaths(h1,repo);assert.equal(merged.base,h1);assert.equal(merged.head,h3);
-  assert.deepEqual(merged.files,['src/35-hud.js','src/60-persistence-loop.js']);
-  const choices=ids(merged.files);for(const x of ['browser-hud','browser-save','persistence','snapshot'])assert.ok(choices.includes(x),'cumulative merge missing '+x);
-  const receipts=path.join(repo,'.test-receipts');assert.equal(readBaseline(receipts),null);
-  assert.ok(writeBaseline(receipts,h1,false,true));assert.equal(readBaseline(receipts),h1);
-  assert.ok(!writeBaseline(receipts,h2,true,true),'dirty tree must not advance baseline');
-  assert.ok(!writeBaseline(receipts,h2,false,false),'failed tests must not advance baseline');
-  assert.equal(readBaseline(receipts),h1);assert.ok(writeBaseline(receipts,h2,false,true));assert.equal(readBaseline(receipts),h2);
- }finally{fs.rmSync(repo,{recursive:true,force:true});}
+  git('init');git('symbolic-ref','HEAD','refs/heads/main');
+  write('.gitignore','.test-integration/\n');
+  write('src/35-hud.js','v1');write('src/60-persistence-loop.js','v1');write('src/16-fields.js','v1');write('src/12c-building-buffers.js','v1');write('src/31-placement.js','v1');write('docs/readme.md','v1');
+  const h0=commit();const baselineFile=path.join(repo,'.test-integration','main-baseline.json');
+  assert.equal(readBaseline(baselineFile),null);
+  const missing=parseOptions(['changed','--base=last-verified'],{cwd:repo,baselineFile});
+  assert.ok(missing.error&&/missing trusted/.test(missing.error),'missing baseline must error');assert.equal(missing.base,null);assert.ok(!fs.existsSync(baselineFile));
+  const implicit=parseOptions(['changed','--record-base'],{cwd:repo,baselineFile});
+  assert.ok(implicit.error&&/requires --base=last-verified or explicit/.test(implicit.error),'implicit HEAD~1 must not advance baseline');
+  const quickOpts=parseOptions(['quick','--base=HEAD','--record-base'],{cwd:repo,baselineFile});
+  assert.ok(quickOpts.error&&/quick mode cannot advance/.test(quickOpts.error),'quick must never advance baseline');
+  const initialDiff=diffPaths(h0,repo);const initialRecord=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'full',startDiff:initialDiff,baselineAtStart:null,failed:0});
+  assert.ok(initialRecord.recorded);assert.equal(readBaseline(baselineFile).head,h0);
+  const saved=parseOptions(['changed','--base=last-verified','--plan'],{cwd:repo,baselineFile});assert.equal(saved.base,h0);assert.equal(saved.baseSource,'last-verified');assert.equal(saved.baselineAtStart.head,h0);
+  write('src/35-hud.js','v2');const h1=commit();write('src/60-persistence-loop.js','v2');const h2=commit();write('src/16-fields.js','v2');const h3=commit();write('src/12c-building-buffers.js','v2');const h4=commit();write('src/31-placement.js','v2');const h5=commit();
+  const cumulative=diffPaths(h0,repo);assert.equal(cumulative.base,h0);assert.equal(cumulative.head,h5);
+  assert.deepEqual(cumulative.files,['src/12c-building-buffers.js','src/16-fields.js','src/31-placement.js','src/35-hud.js','src/60-persistence-loop.js']);
+  const choices=ids(cumulative.files);for(const x of ['browser-hud','persistence','snapshot','browser-save','fields','browser-farm','browser-production','api','site','browser-build'])assert.ok(choices.includes(x),'5-commit cumulative missing '+x);
+  const quick=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'quick',startDiff:cumulative,baselineAtStart:initialRecord.record,failed:0});assert.ok(!quick.recorded&&/quick/.test(quick.reason));assert.equal(readBaseline(baselineFile).head,h0);
+  const failed=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:cumulative,baselineAtStart:initialRecord.record,failed:1});assert.ok(!failed.recorded&&/failed/.test(failed.reason));assert.equal(readBaseline(baselineFile).head,h0);
+  write('dirty.tmp','x');const dirtyDiff=diffPaths(h0,repo);assert.ok(dirtyDiff.dirty);const dirty=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:dirtyDiff,baselineAtStart:initialRecord.record,failed:0});assert.ok(!dirty.recorded&&/dirty/.test(dirty.reason));fs.unlinkSync(path.join(repo,'dirty.tmp'));
+  assert.ok(!writeBaseline(baselineFile,{schema:1,branch:'main',head:h5,base:h0,mode:'quick',clean:true,testsPassed:true,recordedAt:new Date().toISOString()}),'quick baseline metadata rejected');assert.equal(readBaseline(baselineFile).head,h0);
+  const advanced=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:cumulative,baselineAtStart:initialRecord.record,failed:0});assert.ok(advanced.recorded);assert.equal(readBaseline(baselineFile).head,h5);
+  write('docs/x.md','doc');const h6=commit();const stale=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:cumulative,baselineAtStart:readBaseline(baselineFile),failed:0});assert.ok(!stale.recorded&&/HEAD changed/.test(stale.reason));assert.equal(readBaseline(baselineFile).head,h5);
+  write('src/35-hud.js','v3');const h7=commit();const after=diffPaths(h5,repo);assert.deepEqual(after.files,['docs/x.md','src/35-hud.js']);const afterChoices=ids(after.files);assert.ok(afterChoices.includes('browser-hud'));assert.ok(!afterChoices.includes('persistence'));assert.ok(!afterChoices.includes('browser-farm'));
+  git('checkout','-b','feature/test');const switched=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:after,baselineAtStart:readBaseline(baselineFile),failed:0});assert.ok(!switched.recorded&&/branch is feature\/test/.test(switched.reason));assert.equal(readBaseline(baselineFile).head,h5);git('checkout','main');
+  wtPath=path.join(os.tmpdir(),'frosthold-wt-'+process.pid+'-'+Date.now());git('worktree','add','-b','feature/wt',wtPath,h7);
+  assert.equal(defaultBaselineFile(wtPath),baselineFile,'linked worktree resolves the main baseline path read-only');assert.equal(mainWorktreeRoot(wtPath),repo);
+  const wtStart=diffPaths(h7,wtPath);const wtRes=verifyAndAdvanceBaseline({cwd:wtPath,file:baselineFile,mode:'changed',startDiff:wtStart,baselineAtStart:readBaseline(baselineFile),failed:0});assert.ok(!wtRes.recorded);assert.equal(readBaseline(baselineFile).head,h5);
+ }finally{if(wtPath){try{fs.rmSync(wtPath,{recursive:true,force:true});}catch{}}fs.rmSync(repo,{recursive:true,force:true});}
 });
 const group={id:'sample',commands:[['node','tests/sample.mjs']],coverage:{seed:[11],years:[5],mode:['challenge']}};const key=fingerprint(group,{input:'hash'},{node:'v1'}),text='PASS sample\n',digest=crypto.createHash('sha256').update(text).digest('hex');const receipt={schema:1,status:'passed',fingerprint:key,inputAfter:key,group:'sample',origin:{head:'fixture-head'},ended:new Date().toISOString(),elapsedMs:1,inputs:{input:'hash'},context:{node:'v1'},results:[{argv:group.commands[0],status:0,passed:true,log:'sample.log',logSha256:digest}]};
 test('receipt exact match; changed dependency/seed/config, failure, truncation, corrupt log and external are never reusable',()=>{const read=()=>text;assert.ok(reusable(receipt,group,key,read));assert.ok(!reusable(receipt,{...group,external:true},key,read));assert.ok(!reusable({...receipt,status:'failed'},group,key,read));assert.ok(!reusable({...receipt,origin:null},group,key,read));assert.ok(!reusable({...receipt,inputs:{input:'wrong'}},group,key,read));assert.ok(!reusable({...receipt,results:[]},group,key,read));assert.ok(!reusable(receipt,group,key,()=>text+'!'));assert.ok(!reusable(receipt,group,fingerprint(group,{input:'changed'},{node:'v1'}),read));assert.notEqual(key,fingerprint({...group,coverage:{...group.coverage,years:[1]}},{input:'hash'},{node:'v1'}));assert.notEqual(key,fingerprint(group,{input:'hash'},{node:'v2'}));});
+test('cache diagnostics: shared worktree cache, cold/warm timing, concurrent singleflight, isolation and corrupt/failed/context guards',()=>{
+ const repo=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-cache-')),helperDir=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-cache-helper-'));
+ const countFile=path.join(helperDir,'count.txt'),childFile=path.join(helperDir,'child-run.mjs'),planModuleUrl=new URL('../tools/test-plan.mjs',import.meta.url).href;
+ let wtPath=null,jobSeq=0;
+ try{
+  const git=(...a)=>execFileSync('git',a,{cwd:repo,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();
+  const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(repo,f)),{recursive:true});fs.writeFileSync(path.join(repo,f),s);};
+  const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};
+  const runScript=`import fs from 'node:fs';\nconst countFile=process.env.FIXTURE_COUNT;\nlet count=0;try{count=Number(fs.readFileSync(countFile,'utf8'))||0;}catch{}\nfs.writeFileSync(countFile,String(count+1));\nconst sleepMs=Number(process.env.FIXTURE_SLEEP_MS||0);\nif(sleepMs>0)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,sleepMs);\nif(process.env.FIXTURE_FAIL==='1'){console.log('FAIL fixture');process.exit(1);}\nconsole.log('PASS fixture',count+1);\n`;
+  git('init');git('symbolic-ref','HEAD','refs/heads/main');write('run.mjs',runScript);write('input.txt','input-v1');write('unrelated.js','u1');write('docs/readme.md','d1');const baseHead=commit();
+  process.env.FIXTURE_COUNT=countFile;
+  const reset=()=>fs.writeFileSync(countFile,'0'),count=()=>Number(fs.readFileSync(countFile,'utf8')||0);
+  const fixtureGroup=id=>({id,seconds:2,commands:[['node','run.mjs']],coverage:{mode:['fixture'],years:[0]},cacheInputs:['run.mjs','input.txt']});
+  fs.writeFileSync(childFile,`import fs from 'node:fs';\nimport {executeGroupWithCache} from '${planModuleUrl}';\nconst job=JSON.parse(fs.readFileSync(process.env.PLAN_JOB_FILE,'utf8'));\nconst r=executeGroupWithCache(job.group,job.opts);\nfs.writeFileSync(process.env.PLAN_OUT,JSON.stringify(r));\n`);
+  const q=p=>`'${String(p).replace(/'/g,"'\\''")}'`;
+  const runJob=(cwd,group,opts={},env={})=>{
+   const n=++jobSeq,jobFile=path.join(helperDir,'job-'+n+'.json'),outFile=path.join(helperDir,'out-'+n+'.json');
+   fs.writeFileSync(jobFile,JSON.stringify({group,opts:{cwd,...opts}}));
+   execFileSync('node',[childFile],{cwd:helperDir,env:{...process.env,FIXTURE_COUNT:countFile,PLAN_JOB_FILE:jobFile,PLAN_OUT:outFile,...env},stdio:['ignore','pipe','pipe'],encoding:'utf8'});
+   return JSON.parse(fs.readFileSync(outFile,'utf8'));
+  };
+  const runConcurrent=(jobs,env={})=>{
+   const prepared=jobs.map(({cwd,group,opts={}})=>{const n=++jobSeq,jobFile=path.join(helperDir,'job-'+n+'.json'),outFile=path.join(helperDir,'out-'+n+'.json');fs.writeFileSync(jobFile,JSON.stringify({group,opts:{cwd,...opts}}));return {jobFile,outFile};});
+   const cmd=prepared.map(p=>`PLAN_JOB_FILE=${q(p.jobFile)} PLAN_OUT=${q(p.outFile)} node ${q(childFile)} >/dev/null 2>&1`).join(' & ')+' & wait';
+   execFileSync('bash',['-c',cmd],{cwd:helperDir,env:{...process.env,FIXTURE_COUNT:countFile,...env},stdio:['ignore','pipe','pipe'],encoding:'utf8'});
+   return prepared.map(p=>JSON.parse(fs.readFileSync(p.outFile,'utf8')));
+  };
+  test('shared cache is in Git common dir, baseline is outside shared cache',()=>{
+   wtPath=path.join(helperDir,'worktree');git('worktree','add','-b','cache-wt',wtPath,baseHead);
+   assert.equal(defaultCacheDir(wtPath),defaultCacheDir(repo));assert.equal(defaultCacheDir(repo),path.join(repo,'.git','frosthold-test-cache'));
+   assert.equal(defaultBaselineFile(wtPath),defaultBaselineFile(repo));assert.ok(!defaultBaselineFile(repo).startsWith(defaultCacheDir(repo)));
+   const g=fixtureGroup('cross-wt');reset();const c0=Date.now();const cold=runJob(repo,g);const coldWall=Date.now()-c0;assert.equal(cold.status,'passed');assert.equal(count(),1);
+   const c1=Date.now();const hot=runJob(wtPath,g);const hotWall=Date.now()-c1;assert.equal(hot.status,'reused');assert.equal(count(),1);assert.equal(hot.originalHead,'fixture');
+   reset();const timingGroup=fixtureGroup('timing');const d0=Date.now();const dc=executeGroupWithCache(timingGroup,{cwd:repo});const dcMs=Date.now()-d0;const d1=Date.now();const dh=executeGroupWithCache(timingGroup,{cwd:repo});const dhMs=Date.now()-d1;assert.equal(dc.status,'passed');assert.equal(dh.status,'reused');assert.equal(count(),1);assert.ok(dhMs<dcMs,`warm ${dhMs}ms should beat cold ${dcMs}ms`);
+   console.log(`TIMING cross-worktree child cold=${coldWall}ms warm=${hotWall}ms; same-fixture direct cold=${dcMs}ms warm=${dhMs}ms`);
+  });
+  test('identical concurrent requests execute once via shared flight lock',()=>{
+   reset();const cg=fixtureGroup('concurrent');const started=Date.now();const rs=runConcurrent([{cwd:repo,group:cg},{cwd:repo,group:cg}],{FIXTURE_SLEEP_MS:'450'});const wall=Date.now()-started;
+   assert.deepEqual(rs.map(r=>r.status).sort(),['passed','reused']);assert.equal(count(),1);assert.equal(rs[0].fingerprint,rs[1].fingerprint);assert.ok(Math.max(...rs.map(r=>r.flightWaitMs||0))>0);
+   console.log(`TIMING singleflight two-process wall=${wall}ms statuses=${rs.map(r=>r.status).join('+')} waitMs=${rs.map(r=>r.flightWaitMs||0).join(',')}`);
+  });
+  test('isolated cacheInputs ignores unrelated files, re-executes on real dependencies; runtime closure stays conservative',()=>{
+   reset();const iso=fixtureGroup('isolation');let r=runJob(repo,iso);assert.equal(r.status,'passed');assert.equal(count(),1);
+   write('unrelated.js','u2');commit();r=runJob(repo,iso);assert.equal(r.status,'reused');assert.equal(count(),1);
+   write('input.txt','input-v2');commit();r=runJob(repo,iso);assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'inputs-changed');assert.ok((r.cache.changedInputs||[]).includes('input.txt'));
+   write('run.mjs',fs.readFileSync(path.join(repo,'run.mjs'),'utf8')+'\n// changed\n');commit();r=runJob(repo,iso);assert.equal(r.status,'passed');assert.equal(count(),3);assert.equal(r.cache.reason,'inputs-changed');assert.ok((r.cache.changedInputs||[]).includes('run.mjs'));
+   const rt={id:'runtime-fixture',seconds:2,commands:[['node','run.mjs']],coverage:{}};reset();r=runJob(repo,rt);assert.equal(r.status,'passed');assert.equal(count(),1);
+   write('docs/readme.md','d2');commit();r=runJob(repo,rt);assert.equal(r.status,'reused');assert.equal(count(),1);
+   write('unrelated.js','u3');commit();r=runJob(repo,rt);assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'inputs-changed');assert.ok((r.cache.changedInputs||[]).includes('unrelated.js'));
+  });
+  test('tampered log, failed receipt and changed environment/context never create false reuse',()=>{
+   reset();const g=fixtureGroup('guards');let r=runJob(repo,g);assert.equal(r.status,'passed');assert.equal(count(),1);
+   const receipt=JSON.parse(fs.readFileSync(r.receiptFile,'utf8')),logName=receipt.results[0].log,layout=cacheLayout(defaultCacheDir(repo));fs.appendFileSync(path.join(layout.logs,logName),'\nTAMPER\n');
+   r=runJob(repo,g);assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'log-hash-mismatch');
+   const fg=fixtureGroup('guard-fail');reset();r=runJob(repo,fg,{}, {FIXTURE_FAIL:'1'});assert.equal(r.status,'failed');assert.equal(count(),1);
+   r=runJob(repo,fg);assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'previous-failed');
+   const cg=fixtureGroup('guard-context'),ctx1={node:'v1',python:'p1',env:'e1'};reset();r=runJob(repo,cg,{context:ctx1});assert.equal(r.status,'passed');assert.equal(count(),1);
+   r=runJob(repo,cg,{context:ctx1});assert.equal(r.status,'reused');assert.equal(count(),1);
+   r=runJob(repo,cg,{context:{...ctx1,node:'v2'}});assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'fingerprint-mismatch');
+  });
+ }finally{
+  if(wtPath){try{fs.rmSync(wtPath,{recursive:true,force:true});}catch{}}
+  fs.rmSync(repo,{recursive:true,force:true});fs.rmSync(helperDir,{recursive:true,force:true});
+ }
+});
+test('efficiency diagnostics report selection savings, invalidation warnings and actionable files/rules; no test hard-fail on low skip',()=>{
+ const hud=select(['src/35-hud.js']),hm=planMetrics(hud);assert.ok(hm.referenceSeconds>hm.selectedSeconds*10);assert.ok(hm.selectionSavings>0.9);
+ assert.equal(planWarnings({mode:'changed',diff:{files:['src/35-hud.js']},selection:hud,metrics:hm}).filter(w=>w.code==='broad-selection').length,0);
+ for(const id of ['selector','python-contracts','worker']){const g=matrix.groups.find(x=>x.id===id);assert.ok(Array.isArray(g.cacheInputs)&&g.cacheInputs.length,id+' must declare proven cacheInputs');assert.ok(!g.external,id+' must be cacheable');}
+ const unkSel=select(['src/999-unmapped.js']),unk=planWarnings({mode:'changed',diff:{files:['src/999-unmapped.js']},selection:unkSel});const unkMsg=unk.find(w=>w.code==='mapping-rule-missing');assert.ok(unkMsg&&unkMsg.files.includes('src/999-unmapped.js')&&unkMsg.message.includes('tools/test-matrix.json'));
+ const custom={groups:[{id:'ref-group',seconds:100},{id:'a',seconds:60},{id:'b',seconds:40}],rules:[{match:'^src/a\\.js$',groups:['a'],reason:'rule-a'}],knownTopLevelSource:['src/a.js'],full:['a','b'],quick:[],reference:['ref-group']};
+ const sel=select(['src/a.js'],'changed',custom),met=planMetrics(sel,custom),broad=planWarnings({mode:'changed',diff:{files:['src/a.js']},selection:sel,metrics:met}).find(w=>w.code==='broad-selection');assert.ok(broad&&broad.files.includes('src/a.js')&&broad.rules.join(' ').includes('rule-a')&&broad.estimatedSeconds===60);
+ const low=Array.from({length:10},()=>({eligibleSeconds:100,reusedSeconds:10,invalidations:[{reason:'inputs-changed'}]}));const lw=historyLowHit(low);assert.ok(lw&&lw.rate<0.3&&lw.rounds===10);assert.equal(historyLowHit(low.slice(0,9)),null);assert.equal(historyLowHit(Array.from({length:10},()=>({eligibleSeconds:100,reusedSeconds:50}))),null);
+ const summaries=[{id:'guard-log',status:'passed',estimatedSeconds:50,inputScope:'runtime',cache:{status:'executed',reason:'log-hash-mismatch',inputScope:'runtime',changedInputs:[]}},{id:'guard-runtime',status:'passed',estimatedSeconds:50,inputScope:'runtime',cache:{status:'executed',reason:'inputs-changed',inputScope:'runtime',changedInputs:['src/35-hud.js']}}];
+ const rw=resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:2,cacheEligibleSeconds:100,cacheHitRate:0.1},summaries,history:low,flightWaitMs:500,executedMs:100,flightTimeouts:0});const codes=rw.map(w=>w.code);for(const c of ['cache-abnormal','runtime-input-changed','dependency-scope','scheduling-bottleneck'])assert.ok(codes.includes(c),'missing warning '+c);assert.ok(rw.find(w=>w.code==='runtime-input-changed').changedInputs.includes('src/35-hud.js'));
+ const ci=checkReuse(receipt,group,key,()=>text,{input:'new'});assert.ok(!ci.ok);assert.equal(ci.reason,'inputs-changed');assert.deepEqual(ci.changedInputs,['input']);
+ console.log(`EFFICIENCY hudSelectionSavings=${Math.round(hm.selectionSavings*100)}% referenceSeconds=${hm.referenceSeconds} selectedSeconds=${hm.selectedSeconds}`);
+});
 console.log(`TEST PLAN CONTRACTS ${passed}/${passed} passed`);

@@ -186,13 +186,13 @@ Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "_worktrees\<任务�
 
 ### 6. 收尾
 
-整合者合并各分支后按累计变更选测（上一次集成基线写入 `.test-receipts/integrated-base`，只有干净工作树且全部通过才推进）：
+整合者合并在 main worktree（分支 `main`）上按累计变更选测。集成基线只写主工作树的 `.test-integration/main-baseline.json`，与共享测试缓存 `.git/frosthold-test-cache/` 分离；只有主工作树干净、全部通过且测试前后 HEAD/树/基线祖先关系不变才推进（quick 不推进）：
 
 ```powershell
 node build.mjs
-npm run test:changed -- --base=last-verified --reuse --record-base
+npm run test:changed -- --base=last-verified --record-base
 ```
-显式全量/发布门禁才跑完整套件：
+缺少基线时 `--base=last-verified` 会直接报错，不会退回 `HEAD~1`；首次或显式重建时传 `--base=<上次集成提交>`。changed/quick 默认复用有效凭证（`--no-reuse` 强制实跑；full/release 也强制实跑）。显式全量/发布门禁才跑完整套件：
 
 ```powershell
 npm run test:full

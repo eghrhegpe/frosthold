@@ -102,9 +102,9 @@ Get-Content -Raw -Encoding utf8 "_split\feedback-<name>-r1.txt" |
 每合入一个分支就 `node build.mjs` 重建 html；整批合完后用累计变更选测，不重复跑每个分支的全量套件：
 ```powershell
 node build.mjs
-npm run test:changed -- --base=last-verified --reuse --record-base
+npm run test:changed -- --base=last-verified --record-base
 ```
-首次没有 `.test-receipts/integrated-base` 时显式传 `--base=<上次集成提交>`；只有工作树干净且全部通过才推进基线。显式全量/发布门禁才跑 `npm run test:full` / `npm run test:release`（完整 core、全量浏览器审计、长期模拟）。
+首次没有 `.test-integration/main-baseline.json` 时显式传 `--base=<上次集成提交>`（`last-verified` 缺失会报错而不是回退 `HEAD~1`）；集成基线只在主 worktree 的 `main` 分支、干净树、全部通过且测试前后 HEAD/树/祖先关系未变时推进，quick 不推进；普通 worktree 只共享 `.git/frosthold-test-cache/` 中的收据/日志，不推进集成基线。显式全量/发布门禁才跑 `npm run test:full` / `npm run test:release`（完整 core、全量浏览器审计、长期模拟）。
 - **浏览器测试**有跨 worktree FIFO 文件锁自动排队（默认排队/等待持有者各最多 300 秒）；子代理按功能域运行短组或单个相关场景（如 `python tests/audit.py frosthold-threejs.html s14`），不要每个分支跑全量 `audit.py`。
 - **audit 场景文件约定**：新场景写到 `tests/scenarios/s<N>_<name>.py`（文件名数字即场景号，如 `s20_tools.py` → `s20`），导出 `def scenario(pw, url):`，`audit.py` 自动发现并按号注册；`s18` 仍在 `audit.py` 内。新增前先 `Get-ChildItem tests\scenarios` 与 `audit.py` 的 `SCENARIOS` 看当前最大号，从下一个号顺延（当前已用到 `s22`，下个是 `s23`）。
 - **人工看截图**：真的打开 `tests\shots\` 的图看（新 HUD / 新建筑 / 新页面行是否遮挡、错位、移动端溢出），不能只看 PASS。

@@ -18,5 +18,7 @@ __pycache__/
 
 # Local test evidence (never commit logs or cached results).
 .test-receipts/
+# Main-worktree-only integration baseline (shared test receipts live under .git/frosthold-test-cache).
+.test-integration/
 # 普通浏览器运行截图产物（测试生成，不入库；视觉基线/缺陷证据仍跟踪 tests/shots/）
 tests/artifacts/ui_quality/

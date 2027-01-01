@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Explicit conservative selection, real existing commands, and exact local receipts. No result is inferred from a plan.
+// Explicit conservative selection, real existing commands, shared content-addressed receipts and
+// time-weighted efficiency diagnostics. No result is inferred from a plan.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -10,40 +11,76 @@ const own=fileURLToPath(import.meta.url),root=path.dirname(path.dirname(own));
 const manifestPath=path.join(root,'tools/test-matrix.json');
 export const matrix=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
-const byId=new Map(matrix.groups.map(g=>[g.id,g]));
 function git(args,cwd=root){const r=spawnSync('git',args,{cwd,encoding:'utf8',maxBuffer:16*1024*1024});if(r.status!==0)throw Error('git '+args.join(' ')+': '+(r.stderr||r.error));return r.stdout;}
 const paths=x=>x.split('\0').filter(Boolean);
 export function diffPaths(base='HEAD~1',cwd=root){
  const head=git(['rev-parse','HEAD'],cwd).trim(),resolved=git(['rev-parse','--verify',base+'^{commit}'],cwd).trim();
+ let branch=null;try{branch=git(['symbolic-ref','--short','HEAD'],cwd).trim();}catch{}
  // --no-renames deliberately preserves both old and new names; HEAD diff includes index+working tree.
  const files=[...new Set([...paths(git(['diff','--name-only','-z','--no-renames',resolved,head],cwd)),...paths(git(['diff','--name-only','-z','--no-renames','HEAD'],cwd)),...paths(git(['ls-files','--others','--exclude-standard','-z'],cwd))])].sort();
- return {head,base:resolved,tree:git(['rev-parse','HEAD^{tree}'],cwd).trim(),dirty:git(['status','--porcelain','-z'],cwd)!=='',files};
+ return {head,base:resolved,tree:git(['rev-parse','HEAD^{tree}'],cwd).trim(),branch,dirty:git(['status','--porcelain','-z'],cwd)!=='',files};
 }
 function validPath(p){return typeof p==='string'&&p.length>0&&!path.isAbsolute(p)&&!p.split('/').includes('..');}
 export function select(files,mode='changed',m=matrix){
- const selected=new Set(),reasons={},unknown=[];const put=(ids,reason)=>{for(const id of ids){selected.add(id);(reasons[id]??=[]).push(reason);}};
+ const selected=new Set(),reasons={},unknown=[];let conservative=false;
+ const put=(ids,reason)=>{for(const id of ids){selected.add(id);(reasons[id]??=[]).push(reason);}};
  if(mode==='quick'||mode==='full'||mode==='release'){put(m[mode==='quick'?'quick':'full'],'explicit '+mode);if(mode==='release')put(m.release,'release-only actual long/browser gates');}
  else if(mode==='changed'){
   for(const p of files){if(!validPath(p)||(/^src\/[^/]+\.js$/.test(p)&&!m.knownTopLevelSource.includes(p))){unknown.push(String(p));continue;}
    const matches=m.rules.filter(r=>new RegExp(r.match).test(p));if(!matches.length){unknown.push(p);continue;}
-   for(const r of matches){put(r.groups,p+': '+r.reason);if(r.scope==='full')put(m.full,p+': '+r.reason);}
+   for(const r of matches){put(r.groups,p+': '+r.reason);if(r.scope==='full')put(m.full,p+': '+r.reason);if(r.conservative)conservative=true;}
   }
   if(unknown.length) {put(m.full,'unmapped/invalid paths: '+unknown.join(', '));put(['browser'],'unmapped path may impact browser');}
  }else throw Error('unknown mode '+mode);
  for(const id of selected)if(!m.groups.some(g=>g.id===id))throw Error('unknown group '+id);
- return {selected:m.groups.filter(g=>selected.has(g.id)).map(g=>({...g,reasons:reasons[g.id]})),skipped:m.groups.filter(g=>!selected.has(g.id)).map(g=>({id:g.id,reason:'not selected; no new pass claim'})),unknown};
+ return {selected:m.groups.filter(g=>selected.has(g.id)).map(g=>({...g,reasons:reasons[g.id]})),skipped:m.groups.filter(g=>!selected.has(g.id)).map(g=>({id:g.id,reason:'not selected; no new pass claim'})),unknown,conservative};
 }
-// Coarse but deliberate content closure: the runtime is one concatenated JS scope;
-// all tracked/unignored tests, experiments, tools and non-prose inputs can affect it.
-// A source-related change cannot reuse a receipt merely because the semantic selector omits a suite.
-function bytesHash(p,cwd=root){const full=path.join(cwd,p);return fs.existsSync(full)&&fs.statSync(full).isFile()?sha(fs.readFileSync(full)):'MISSING';}
-export function dependencies(cwd=root){
+function globRegex(pattern){const esc=pattern.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'§§').replace(/\*/g,'[^/]*').replace(/§§/g,'.*').replace(/\?/g,'[^/]');return new RegExp('^'+esc+'$');}
+export function createHasher(cwd=root){
+ const cache=new Map();let reads=0,rehashes=0;
+ return {
+  hash(p){
+   const full=path.join(cwd,p);let st;
+   try{st=fs.statSync(full,{bigint:true});}catch{return 'MISSING';}
+   if(!st.isFile())return 'MISSING';
+   const stamp=`${st.size.toString()}:${st.mtimeNs.toString()}:${st.ctimeNs.toString()}`;
+   const prev=cache.get(p);if(prev&&prev.stamp===stamp)return prev.hash;
+   if(prev)rehashes++;
+   const h=sha(fs.readFileSync(full));reads++;cache.set(p,{stamp,hash:h});return h;
+  },
+  stats(){return {files:cache.size,reads,rehashes};}
+ };
+}
+function includeRuntime(p){return !(/^(docs\/|README\.md$|REPORT\.md$|AGENTS\.md$|tests\/shots\/)/.test(p));}
+// Full runtime closure: the game is one concatenated JS scope, so any tracked/unignored test, experiment,
+// tool or non-doc input can affect runtime suites. Pure selector/worker/python contracts override this
+// with an explicit cacheInputs scope in tools/test-matrix.json.
+export function dependencies(cwd=root,hasher=createHasher(cwd)){
  const all=paths(git(['ls-files','-c','-o','--exclude-standard','-z'],cwd));
- const include=p=>!(/^(docs\/|README\.md$|REPORT\.md$|AGENTS\.md$|tests\/shots\/)/.test(p));
- return Object.fromEntries([...new Set([...all.filter(include),'frosthold-threejs.html'])].sort().map(p=>[p,bytesHash(p,cwd)]));
+ const files=[...new Set([...all.filter(includeRuntime),'frosthold-threejs.html'])].sort();
+ return Object.fromEntries(files.map(p=>[p,hasher.hash(p)]));
 }
-function runtime(){return {node:process.version,platform:process.platform,arch:process.arch,os:os.release(),exec:process.execPath,env:sha(JSON.stringify(['NODE_OPTIONS','TZ','LANG','LC_ALL','CI'].map(k=>[k,process.env[k]??null])))};}
-export function fingerprint(group,inputs,context=runtime()){return sha(JSON.stringify({schema:1,group:{id:group.id,commands:group.commands,coverage:group.coverage},inputs,context}));}
+export function resolveScopeFiles(patterns,cwd=root){
+ const all=paths(git(['ls-files','-c','-o','--exclude-standard','-z'],cwd));const files=new Set();
+ for(const pat of patterns){
+  if(!/[*?]/.test(pat)){files.add(pat);continue;}
+  const re=globRegex(pat);for(const p of all)if(re.test(p))files.add(p);
+ }
+ return [...files].sort();
+}
+export function dependenciesForGroup(group,cwd=root,hasher=createHasher(cwd)){
+ if(group&&Array.isArray(group.cacheInputs)){
+  const files=resolveScopeFiles(group.cacheInputs,cwd);
+  return Object.fromEntries(files.map(p=>[p,hasher.hash(p)]));
+ }
+ return dependencies(cwd,hasher);
+}
+function pythonVersion(){try{const r=spawnSync('python3',['--version'],{encoding:'utf8',timeout:2000});return (r.stdout||r.stderr||'').trim()||null;}catch{return null;}}
+export function runtime(){return {node:process.version,platform:process.platform,arch:process.arch,os:os.release(),exec:process.execPath,python:pythonVersion(),env:sha(JSON.stringify(['NODE_OPTIONS','TZ','LANG','LC_ALL','CI'].map(k=>[k,process.env[k]??null])))};}
+export function fingerprint(group,inputs,context=runtime()){
+ const scope=Array.isArray(group.cacheInputs)?{cacheInputs:group.cacheInputs}:{};
+ return sha(JSON.stringify({schema:1,group:{id:group.id,commands:group.commands,coverage:group.coverage,...scope},inputs,context}));
+}
 export function resultOK(argv,status,output){
  if(status!==0||typeof output!=='string'||!output.trim()||/^\s*(?:FAIL|SKIP|ERROR)(?:\s|:)/m.test(output))return false;
  if(argv.includes('--longrun')){const m=output.match(/^LONGRUN-SUMMARY (.+)$/m);if(!m)return false;try{const r=JSON.parse(m[1]);return r.map(x=>x.years).join(',')==='1,5,10'&&r.every(x=>x.freeClean&&x.chalClean&&x.diffs===0&&x.loadDiffs===0&&x.final.pop>0);}catch{return false;}}
@@ -60,33 +97,285 @@ export function resultOK(argv,status,output){
  // Positive nonempty output rejects no-op commands; explicit FAIL/SKIP/ERROR above cannot be cached.
  return /(?:\bPASS\b|\bpassed\b|\bOK\b|\bRan [1-9]\d* tests?\b)/i.test(output);
 }
-export function reusable(receipt,group,key,readLog){
- if(!receipt||receipt.schema!==1||receipt.status!=='passed'||receipt.fingerprint!==key||receipt.group!==group.id||group.external||group.noReuse||!Array.isArray(receipt.results)||receipt.results.length!==group.commands.length||receipt.inputAfter!==key||typeof receipt.origin?.head!=='string'||!receipt.inputs||!receipt.context||!Number.isFinite(receipt.elapsedMs)||!Number.isFinite(Date.parse(receipt.ended)))return false;
- try{if(fingerprint(group,receipt.inputs,receipt.context)!==key)return false;return receipt.results.every((r,i)=>JSON.stringify(r.argv)===JSON.stringify(group.commands[i])&&r.status===0&&r.passed===true&&sha(readLog(r.log))===r.logSha256&&resultOK(r.argv,r.status,readLog(r.log)));}catch{return false;}
+function diffInputs(a,b){
+ if(!a||!b)return [];
+ const keys=[...new Set([...Object.keys(a),...Object.keys(b)])].sort();
+ return keys.filter(k=>a[k]!==b[k]);
 }
-function execute(argv,cwd=root){const started=performance.now(),child=spawnSync(argv[0],argv.slice(1),{cwd,encoding:'utf8',maxBuffer:40*1024*1024});const output=(child.stdout||'')+'\n'+(child.stderr||'')+(child.error?'\n'+String(child.error):'');return {status:child.status??1,elapsedMs:Math.round(performance.now()-started),output};}
-export function readBaseline(receipts){try{const v=fs.readFileSync(path.join(receipts,'integrated-base'),'utf8').trim();return /^[0-9a-f]{40}$/.test(v)?v:null;}catch{return null;}}
-export function writeBaseline(receipts,head,dirty,passed){if(dirty||!passed||!/^[0-9a-f]{40}$/.test(String(head||'')))return false;fs.mkdirSync(receipts,{recursive:true});fs.writeFileSync(path.join(receipts,'integrated-base'),head+'\n');return true;}
-function options(argv){const mode=argv.shift()||'changed';const o={mode,base:'HEAD~1',plan:false,reuse:false,recordBase:false,receipts:path.join(root,'.test-receipts')};for(const a of argv){if(a==='--plan')o.plan=true;else if(a==='--reuse')o.reuse=true;else if(a==='--record-base')o.recordBase=true;else if(a.startsWith('--base='))o.base=a.slice(7);else if(a.startsWith('--receipts='))o.receipts=path.resolve(a.slice(11));else throw Error('unknown argument '+a);}if(o.base==='last-verified'){const saved=readBaseline(o.receipts);if(saved)o.base=saved;else{o.base='HEAD~1';o.baseFallback='no .test-receipts/integrated-base; falling back to HEAD~1; pass --base=<commit> or run once with --record-base';}}return o;}
-export function main(argv=process.argv.slice(2)){
- const o=options([...argv]);let diff;try{diff=diffPaths(o.base);}catch(e){diff={base:o.base,head:null,tree:null,dirty:true,files:['<unresolved-git-diff>'],error:String(e.message)};}
- const selection=select(diff.files,o.mode),plan={schema:1,mode:o.mode,...diff,estimatedSeconds:selection.selected.reduce((n,g)=>n+g.seconds,0),estimateNote:'Planning estimates, not current measurements. Source is a shared JS scope; full/release still required before release.',reusePolicy:o.reuse&&['changed','quick'].includes(o.mode)?'exact local success receipts after build; external suites always run':'execute selected groups, no reuse',...(o.baseFallback?{baseFallback:o.baseFallback}:{}),...selection};
- if(o.plan){console.log(JSON.stringify(plan,null,2));return 0;}
- if(!selection.selected.length){console.log(JSON.stringify({...plan,status:'nothing-selected',results:[]},null,2));return 0;}
- const created=execute(['node','build.mjs']);if(created.status!==0){console.error(created.output);return 1;}
- fs.mkdirSync(o.receipts,{recursive:true});const inputs=dependencies(),context=runtime();let failed=0;const summary=[];
- for(const group of selection.selected){
-  const key=fingerprint(group,inputs,context),file=path.join(o.receipts,group.id+'-'+key+'.json');let prior=null;try{prior=JSON.parse(fs.readFileSync(file,'utf8'));}catch{}
-  const readLog=f=>{if(typeof f!=='string'||path.basename(f)!==f)throw Error('invalid log name');return fs.readFileSync(path.join(o.receipts,f),'utf8');};
-  if(o.reuse&&['changed','quick'].includes(o.mode)&&reusable(prior,group,key,readLog)){summary.push({id:group.id,status:'reused',originalHead:prior.origin.head,originalEnded:prior.ended,originalElapsedMs:prior.elapsedMs,fingerprint:key,receipt:file});console.log('REUSED',group.id,prior.origin.head,prior.elapsedMs+'ms original');continue;}
-  const started=new Date().toISOString(),results=[];console.log('RUN',group.id,group.seconds+'s estimate');
-  for(let i=0;i<group.commands.length;i++){const argv=group.commands[i],r=execute(argv),passed=resultOK(argv,r.status,r.output),log=group.id+'-'+key+'-'+Date.now()+'-'+i+'.log';fs.writeFileSync(path.join(o.receipts,log),r.output);results.push({argv,status:r.status,elapsedMs:r.elapsedMs,passed,log,logSha256:sha(r.output)});console.log(passed?'PASS':'FAIL',group.id,argv.join(' '),r.elapsedMs+'ms');if(!passed){console.error(r.output.slice(-5000));}}
-  const after=fingerprint(group,dependencies(),context),ok=results.every(r=>r.passed)&&after===key,record={schema:1,group:group.id,status:ok?'passed':'failed',fingerprint:key,inputAfter:after,coverage:group.coverage,origin:diff,context,inputs,started,ended:new Date().toISOString(),elapsedMs:results.reduce((n,r)=>n+r.elapsedMs,0),results};
-  // A newer failure at the same fingerprint invalidates any older successful receipt.
-  const serialized=JSON.stringify(record,null,2)+'\n',temporary=file+'.tmp';fs.writeFileSync(temporary,serialized);fs.renameSync(temporary,file);
-  if(!ok){failed++;fs.writeFileSync(path.join(o.receipts,group.id+'-'+key+'-failed-'+Date.now()+'.json'),serialized);}
-  summary.push({id:group.id,status:record.status,elapsedMs:record.elapsedMs,originHead:diff.head,fingerprint:key,results});
+export function checkReuse(receipt,group,key,readLog,currentInputs=null){
+ const fail=(reason,extra={})=>({ok:false,reason,...extra});
+ if(!receipt)return fail('cold');
+ if(group.external)return fail('not-cacheable',{detail:'external group'});
+ if(group.noReuse)return fail('not-cacheable',{detail:'noReuse group'});
+ if(receipt.schema!==1)return fail('receipt-schema');
+ if(receipt.status!=='passed')return fail(receipt.status==='failed'?'previous-failed':'receipt-status',{receiptStatus:receipt.status});
+ if(receipt.group!==group.id)return fail('group-mismatch');
+ const changed=currentInputs?diffInputs(receipt.inputs,currentInputs):[];
+ if(changed.length)return fail('inputs-changed',{changedInputs:changed});
+ if(receipt.fingerprint!==key)return fail('fingerprint-mismatch');
+ if(!Array.isArray(receipt.results)||receipt.results.length!==group.commands.length)return fail('results-shape');
+ if(receipt.inputAfter!==key)return fail('inputs-changed-during-run',{changedInputs:changed});
+ if(typeof receipt.origin?.head!=='string'||!receipt.inputs||!receipt.context||!Number.isFinite(receipt.elapsedMs)||!Number.isFinite(Date.parse(receipt.ended)))return fail('receipt-metadata');
+ try{
+  if(fingerprint(group,receipt.inputs,receipt.context)!==key)return fail('receipt-fingerprint-mismatch');
+  for(let i=0;i<receipt.results.length;i++){
+   const r=receipt.results[i];
+   if(JSON.stringify(r.argv)!==JSON.stringify(group.commands[i]))return fail('command-mismatch',{command:r.argv});
+   if(r.status!==0||r.passed!==true)return fail('previous-result-not-passed');
+   if(typeof r.log!=='string'||path.basename(r.log)!==r.log)return fail('log-invalid-name');
+   let text;try{text=readLog(r.log);}catch(e){return fail('log-missing',{log:r.log,detail:String(e.message)});}
+   if(sha(text)!==r.logSha256)return fail('log-hash-mismatch',{log:r.log});
+   if(!resultOK(r.argv,r.status,text))return fail('log-invalid',{log:r.log});
+  }
+  return {ok:true,reason:'reused'};
+ }catch(e){return fail('receipt-unreadable',{detail:String(e.message)});}
+}
+export function reusable(receipt,group,key,readLog){return checkReuse(receipt,group,key,readLog).ok;}
+
+// ---- shared cache layout and cumulative integration baseline ------------------------------------------
+export function gitCommonDir(cwd=root){try{const out=git(['rev-parse','--git-common-dir'],cwd).trim();return path.resolve(cwd,out);}catch{return path.join(cwd,'.git');}}
+export function defaultCacheDir(cwd=root){if(process.env.FROSTHOLD_TEST_CACHE_DIR)return path.resolve(process.env.FROSTHOLD_TEST_CACHE_DIR);return path.join(gitCommonDir(cwd),'frosthold-test-cache');}
+export function cacheLayout(cacheDir){return {root:cacheDir,receipts:path.join(cacheDir,'receipts'),logs:path.join(cacheDir,'logs'),locks:path.join(cacheDir,'locks'),stats:path.join(cacheDir,'stats')};}
+// Main integration baseline is deliberately NOT stored in the shared worktree cache. It lives only in the
+// main checkout and is written only by a verified clean `changed`/`full` run on branch main.
+export function mainWorktreeRoot(cwd=root){try{const first=git(['worktree','list','--porcelain'],cwd).split('\n').find(l=>l.startsWith('worktree '));if(first)return path.resolve(first.slice(9).trim());}catch{}return path.resolve(cwd);}
+export function defaultBaselineFile(cwd=root){if(process.env.FROSTHOLD_INTEGRATION_BASELINE)return path.resolve(process.env.FROSTHOLD_INTEGRATION_BASELINE);return path.join(mainWorktreeRoot(cwd),'.test-integration','main-baseline.json');}
+const BASELINE_MODES=['changed','full'];
+export function readBaseline(file){try{const o=JSON.parse(fs.readFileSync(file,'utf8'));if(!o||o.schema!==1||o.branch!=='main'||!BASELINE_MODES.includes(o.mode)||!/^[0-9a-f]{40}$/.test(o.head||'')||!/^[0-9a-f]{40}$/.test(o.base||'')||o.clean!==true||o.testsPassed!==true||!Number.isFinite(Date.parse(o.recordedAt)))return null;return o;}catch{return null;}}
+export function writeBaseline(file,record){
+ if(!record||record.schema!==1||record.branch!=='main'||!BASELINE_MODES.includes(record.mode)||!/^[0-9a-f]{40}$/.test(record.head||'')||!/^[0-9a-f]{40}$/.test(record.base||'')||record.clean!==true||record.testsPassed!==true||!Number.isFinite(Date.parse(record.recordedAt)))return false;
+ fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.'+process.pid+'.'+Date.now()+'.'+crypto.randomBytes(4).toString('hex')+'.tmp';fs.writeFileSync(tmp,JSON.stringify(record,null,2)+'\n');fs.renameSync(tmp,file);return true;
+}
+export function verifyAndAdvanceBaseline({cwd=root,file=defaultBaselineFile(cwd),mode,startDiff,baselineAtStart=null,failed=0}){
+ const reject=reason=>({recorded:false,reason,file});
+ if(mode==='quick')return reject('quick mode cannot advance main integration baseline');
+ if(!BASELINE_MODES.includes(mode))return reject(`${mode} mode cannot advance main integration baseline`);
+ if(failed)return reject('tests failed');
+ if(!startDiff||!startDiff.head||!startDiff.base||!startDiff.tree)return reject('test run did not record a complete diff baseline');
+ if(startDiff.dirty)return reject('working tree was dirty at test start');
+ if(startDiff.branch!=='main')return reject(`test start branch was ${startDiff.branch||'detached'}, not main`);
+ const mainRoot=mainWorktreeRoot(cwd);if(path.resolve(mainRoot)!==path.resolve(cwd))return reject('not the main worktree');
+ let branch;try{branch=git(['symbolic-ref','--short','HEAD'],cwd).trim();}catch{return reject('HEAD is detached');}
+ if(branch!=='main')return reject(`branch is ${branch}, not main`);
+ const head=git(['rev-parse','HEAD'],cwd).trim();if(head!==startDiff.head)return reject('HEAD changed during tests');
+ const tree=git(['rev-parse','HEAD^{tree}'],cwd).trim();if(tree!==startDiff.tree)return reject('tree changed during tests');
+ if(git(['status','--porcelain','-z'],cwd)!=='')return reject('working tree changed during tests');
+ try{git(['merge-base','--is-ancestor',startDiff.base,head],cwd);}catch{return reject('base is not an ancestor of HEAD');}
+ const currentBaseline=readBaseline(file);const expectedHead=baselineAtStart?.head||null;
+ if((currentBaseline?.head||null)!==expectedHead)return reject('main integration baseline changed concurrently');
+ if(expectedHead)try{git(['merge-base','--is-ancestor',expectedHead,head],cwd);}catch{return reject('previous integration baseline is not an ancestor of HEAD');}
+ const record={schema:1,branch:'main',head,base:startDiff.base,mode,clean:true,testsPassed:true,recordedAt:new Date().toISOString()};
+ if(!writeBaseline(file,record))return reject('baseline metadata rejected');
+ return {recorded:true,file,record};
+}
+export function readHistory(cacheDir,limit=50){try{return fs.readFileSync(path.join(cacheDir,'stats','history.jsonl'),'utf8').split('\n').filter(Boolean).slice(-limit).map(x=>JSON.parse(x));}catch{return [];}}
+export function appendHistory(cacheDir,record){fs.mkdirSync(path.join(cacheDir,'stats'),{recursive:true});fs.appendFileSync(path.join(cacheDir,'stats','history.jsonl'),JSON.stringify(record)+'\n');}
+export function historyLowHit(history){
+ const eligible=(history||[]).filter(r=>Number.isFinite(r.eligibleSeconds)&&r.eligibleSeconds>0);
+ if(eligible.length<10)return null;
+ const last=eligible.slice(-10);const totalEligibleSeconds=last.reduce((n,r)=>n+r.eligibleSeconds,0);const totalReusedSeconds=last.reduce((n,r)=>n+(r.reusedSeconds||0),0);
+ if(totalEligibleSeconds<=0)return null;
+ const rate=totalReusedSeconds/totalEligibleSeconds;if(rate>=0.3)return null;
+ const reasons={};for(const r of last)for(const inv of (r.invalidations||[]))if(inv.reason&&inv.reason!=='cold')reasons[inv.reason]=(reasons[inv.reason]||0)+1;
+ return {rounds:10,rate,totalEligibleSeconds,totalReusedSeconds,reasons};
+}
+
+// ---- singleflight lock for identical fingerprints -------------------------------------------------------
+function pidAlive(pid){if(!Number.isInteger(pid)||pid<=0)return false;try{process.kill(pid,0);return true;}catch(e){return e.code!=='ESRCH';}}
+function sleepSync(ms){Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms);}
+export function acquireFlightLock(locksDir,key,timeoutMs=Number(process.env.FROSTHOLD_TEST_CACHE_LOCK_TIMEOUT||300000)){
+ fs.mkdirSync(locksDir,{recursive:true});
+ const lockPath=path.join(locksDir,key+'.lock');const token=`${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
+ const payload=JSON.stringify({pid:process.pid,token,started:new Date().toISOString(),key})+'\n';const started=Date.now();
+ const release=()=>{try{const raw=fs.readFileSync(lockPath,'utf8');const info=JSON.parse(raw);if(info.token===token)fs.unlinkSync(lockPath);}catch{}};
+ while(true){
+  try{const fd=fs.openSync(lockPath,'wx');try{fs.writeSync(fd,payload);}finally{fs.closeSync(fd);}return {acquired:true,waitMs:Date.now()-started,path:lockPath,release};}
+  catch(e){
+   if(e.code!=='EEXIST')throw e;
+   let raw='',info=null;try{raw=fs.readFileSync(lockPath,'utf8');info=JSON.parse(raw);}catch{}
+   let stale=false;
+   if(info&&Number.isInteger(info.pid)&&!pidAlive(info.pid))stale=true;
+   else{try{const st=fs.statSync(lockPath);if(Date.now()-st.mtimeMs>600000)stale=true;}catch{}}
+   if(stale){try{if(fs.readFileSync(lockPath,'utf8')===raw)fs.unlinkSync(lockPath);}catch{}continue;}
+   if(Date.now()-started>=timeoutMs)return {acquired:false,waitMs:Date.now()-started,path:lockPath,timeout:true,holder:info};
+   sleepSync(50);
+  }
  }
- const recordedBase=o.recordBase?writeBaseline(o.receipts,diff.head,diff.dirty,failed===0):null;const baseRecord=o.recordBase?{recordedBase,skippedReason:diff.dirty?'dirty working tree':failed?'tests failed':null}:undefined;console.log('TEST PLAN RESULT',JSON.stringify({mode:o.mode,head:diff.head,base:diff.base,selected:summary,skipped:selection.skipped,failed,buildMs:created.elapsedMs,...(baseRecord?{baseRecord}:{})},null,2));return failed?1:0;
+}
+
+// ---- reference metrics, diagnostics and warnings --------------------------------------------------------
+export function referenceGroups(m=matrix){
+ const ids=Array.isArray(m.reference)?m.reference:[...new Set([...(m.full||[]),...m.groups.filter(g=>g.external&&g.id.startsWith('browser-')&&g.id!=='browser').map(g=>g.id)])];
+ return ids.map(id=>m.groups.find(g=>g.id===id)).filter(Boolean);
+}
+export function planMetrics(selection,m=matrix){
+ const ref=referenceGroups(m);const referenceSeconds=ref.reduce((n,g)=>n+g.seconds,0);
+ const selectedSeconds=selection.selected.reduce((n,g)=>n+g.seconds,0);
+ const eligible=selection.selected.filter(g=>!g.external&&!g.noReuse);
+ const eligibleSeconds=eligible.reduce((n,g)=>n+g.seconds,0);
+ return {referenceGroups:ref.length,referenceSeconds,selectedGroups:selection.selected.length,selectedSeconds,selectionSavings:referenceSeconds>0?1-selectedSeconds/referenceSeconds:0,cacheEligibleGroups:eligible.length,cacheEligibleSeconds:eligibleSeconds};
+}
+export function planWarnings({mode,diff={},selection,m=matrix,metrics=planMetrics(selection,m)}){
+ const warnings=[];const files=diff.files||[];
+ if(mode==='changed'&&selection.unknown?.length){
+  warnings.push({code:'mapping-rule-missing',message:`未知路径触发 full+browser：${selection.unknown.join(', ')}；请补充 tools/test-matrix.json 规则；预计执行约 ${metrics.selectedSeconds}s`,files:selection.unknown,estimatedSeconds:metrics.selectedSeconds,suggestion:'为这些路径添加精确规则，或确认确实需要完整验证后显式跑 full/release。'});
+ }
+ if(mode==='changed'&&!selection.conservative&&!selection.unknown?.length&&metrics.referenceSeconds>0&&metrics.selectedSeconds>metrics.referenceSeconds*0.5){
+  const reasons=selection.selected.flatMap(g=>(g.reasons||[]).slice(0,2));
+  warnings.push({code:'broad-selection',message:`局部改动 ${files.join(', ')||'(working tree)'} 选测约 ${metrics.selectedSeconds}s，占参考套件 ${metrics.referenceSeconds}s 的 ${Math.round(100*metrics.selectedSeconds/metrics.referenceSeconds)}%；选测范围过宽；触发原因：${reasons.slice(0,6).join('；')}`,files,groups:selection.selected.map(g=>g.id),rules:reasons,estimatedSeconds:metrics.selectedSeconds,suggestion:'检查该文件对应规则的依赖闭包或拆分测试组，避免单个局部改动触发超过一半参考套件。'});
+ }
+ return warnings;
+}
+function summarizeInvalidation(summary){return {group:summary.id,reason:summary.cache?.reason||'unknown',changedInputs:(summary.cache?.changedInputs||[]).slice(0,20),inputScope:summary.cache?.inputScope||summary.inputScope||'runtime',estimatedSeconds:summary.estimatedSeconds||0};}
+export function resultWarnings({mode,reuseAllowed,metrics,summaries,history=[],flightWaitMs=0,executedMs=0,flightTimeouts=0}){
+ const warnings=[];if(!reuseAllowed||!['changed','quick'].includes(mode))return warnings;
+ if(metrics.cacheEligibleGroups>0){
+  const rejected=summaries.filter(s=>s.cache&&s.cache.status!=='not-cacheable'&&s.cache.status!=='reuse-disabled'&&!['cold','reused'].includes(s.cache.status));
+  const sameKeyRejected=rejected.filter(s=>!['inputs-changed','fingerprint-mismatch'].includes(s.cache.reason)&&s.cache.reason!=='cold');
+  const hit=metrics.cacheHitRate;
+  if(hit!==null&&hit<0.9&&sameKeyRejected.length){
+   warnings.push({code:'cache-abnormal',message:`可缓存部分命中率 ${Math.round(hit*100)}%（<90%）；${sameKeyRejected.map(s=>`${s.id}:${s.cache.reason}`).join(', ')} 的已有凭证未被复用；检查日志/失败凭证/配置`,groups:sameKeyRejected.map(s=>s.id),invalidations:sameKeyRejected.map(summarizeInvalidation),estimatedSeconds:Math.round((metrics.cacheEligibleSeconds||0)*(1-hit)),suggestion:'检查缓存目录权限、日志是否被截断，以及失败凭证是否未失效。'});
+  }
+  if(hit!==null&&hit<0.3){
+   const runtimeChanged=rejected.filter(s=>s.cache?.reason==='inputs-changed'&&s.cache?.inputScope==='runtime');
+   if(runtimeChanged.length){
+    const changed=[...new Set(runtimeChanged.flatMap(s=>s.cache.changedInputs||[]))].slice(0,12);
+    warnings.push({code:'runtime-input-changed',message:`可缓存部分命中率 ${Math.round(hit*100)}%；${runtimeChanged.length} 个组因 runtime 依赖闭包内文件变化失效：${changed.join(', ')}；若这些测试已证明独立，请为对应组声明 cacheInputs`,groups:runtimeChanged.map(s=>s.id),changedInputs:changed,estimatedSeconds:Math.round((metrics.cacheEligibleSeconds||0)*(1-hit)),suggestion:'核对变更文件是否真的影响这些测试；纯 UI/规则变更可优先拆分测试组或为独立组声明 cacheInputs。'});
+   }
+  }
+  const hw=historyLowHit(history);
+  if(hw){
+   const reasons=Object.entries(hw.reasons||{}).map(([k,v])=>`${k}×${v}`).join(', ');
+   warnings.push({code:'dependency-scope',message:`连续 10 轮增量测试可复用部分时间加权命中率 ${Math.round(hw.rate*100)}%（<30%，${hw.totalReusedSeconds}/${hw.totalEligibleSeconds}s）；常见失效原因：${reasons||'cold'}`,rounds:hw.rounds,rate:hw.rate,estimatedSeconds:hw.totalEligibleSeconds-hw.totalReusedSeconds,suggestion:'检查缓存依赖闭包与矩阵分组；优先为纯函数/独立脚本声明 cacheInputs，而不是减少必要覆盖。'});
+  }
+  if(flightWaitMs>0&&flightWaitMs>executedMs){
+   warnings.push({code:'scheduling-bottleneck',message:`相同请求排队等待 ${Math.round(flightWaitMs)}ms 超过实际执行 ${Math.round(executedMs)}ms；浏览器或单测并发争用`,flightWaitMs,executedMs,estimatedSeconds:Math.round(flightWaitMs/1000),suggestion:'检查是否有多个 worktree 同时运行相同长组，或锁等待是否合理。'});
+  }
+  if(flightTimeouts>0)warnings.push({code:'singleflight-timeout',message:`${flightTimeouts} 个相同指纹请求等待执行权超时后改为自行执行；存在重复计算`,count:flightTimeouts,estimatedSeconds:0,suggestion:'检查残留 .lock 文件或等待中的进程是否卡住。'});
+ }
+ return warnings;
+}
+
+// ---- execution ------------------------------------------------------------------------------------------
+function execute(argv,cwd=root){const started=performance.now(),child=spawnSync(argv[0],argv.slice(1),{cwd,encoding:'utf8',maxBuffer:40*1024*1024});const output=(child.stdout||'')+'\n'+(child.stderr||'')+(child.error?'\n'+String(child.error):'');return {status:child.status??1,elapsedMs:Math.round(performance.now()-started),output};}
+function findLatestReceipt(layout,groupId){try{const dir=layout.receipts;const candidates=fs.readdirSync(dir).filter(f=>f.startsWith(groupId+'-')&&f.endsWith('.json')).map(f=>{const rest=f.slice(groupId.length+1);return /^[0-9a-f]{64}\.json$/.test(rest)?f:null;}).filter(Boolean).map(f=>({file:f,mtime:fs.statSync(path.join(dir,f)).mtimeMs})).sort((a,b)=>b.mtime-a.mtime);for(const c of candidates){try{const receipt=JSON.parse(fs.readFileSync(path.join(dir,c.file),'utf8'));return {receipt,file:c.file,layout};}catch{}}return null;}catch{return null;}}
+function atomicWrite(file,content){fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.'+process.pid+'.'+Date.now()+'.'+crypto.randomBytes(4).toString('hex')+'.tmp';fs.writeFileSync(tmp,content);fs.renameSync(tmp,file);}
+// Exported for temp-repository / concurrency tests: run one group through the real shared cache path.
+export function executeGroupWithCache(group,opts={}){
+ const cwd=opts.cwd||root,mode=opts.mode||'changed',cacheDir=opts.cacheDir||defaultCacheDir(cwd),context=opts.context||runtime(),diff=opts.diff||{head:'fixture',base:'fixture',tree:'',dirty:false,files:[]};
+ const allowReuse=opts.allowReuse!==undefined?opts.allowReuse:(opts.reuse!==false&&['changed','quick'].includes(mode));
+ const layout=cacheLayout(cacheDir);for(const d of [layout.receipts,layout.logs,layout.locks,layout.stats])fs.mkdirSync(d,{recursive:true});
+ const hasher=opts.hasher||createHasher(cwd);
+ const cacheable=!group.external&&!group.noReuse;
+ const inputScope=Array.isArray(group.cacheInputs)?'isolated':'runtime';
+ const h0=performance.now();let inputs=null,key=null,hashMsBefore=0;
+ if(cacheable){inputs=dependenciesForGroup(group,cwd,hasher);key=fingerprint(group,inputs,context);hashMsBefore=Math.round(performance.now()-h0);}
+ else key=sha(JSON.stringify({group:{id:group.id,commands:group.commands,coverage:group.coverage},nonce:Date.now()+'-'+crypto.randomBytes(6).toString('hex')}));
+ const readLog=f=>{if(typeof f!=='string'||path.basename(f)!==f)throw Error('invalid log name');return fs.readFileSync(path.join(layout.logs,f),'utf8');};
+ const reusedSummary=(receipt,extra={})=>({id:group.id,status:'reused',originalHead:receipt.origin.head,originalEnded:receipt.ended,originalElapsedMs:receipt.elapsedMs,fingerprint:key,receipt:path.join(layout.receipts,group.id+'-'+key+'.json'),estimatedSeconds:group.seconds,inputScope,cache:{status:'reused',reason:'reused',inputScope,...extra},flightWaitMs:extra.flightWaitMs||0,hashMsBefore,hashMsAfter:0});
+ let invalidation=null,flight=null,flightWaitMs=0;
+ try{
+  if(cacheable&&allowReuse){
+   const latest=findLatestReceipt(layout,group.id);const prior=latest?.receipt||null;
+   if(prior){const chk=checkReuse(prior,group,key,readLog,inputs);if(chk.ok)return reusedSummary(prior);invalidation=chk;}
+   else invalidation={ok:false,reason:'cold'};
+   flight=acquireFlightLock(layout.locks,key,opts.lockTimeoutMs);
+   flightWaitMs=flight?.waitMs||0;
+   if(flight?.acquired){
+    const again=findLatestReceipt(layout,group.id)?.receipt||null;
+    if(again){const chk=checkReuse(again,group,key,readLog,inputs);if(chk.ok)return reusedSummary(again,{flightWaitMs,singleflightReused:true});invalidation=chk;}
+   }
+  }
+  const started=new Date().toISOString(),results=[];console.log('RUN',group.id,group.seconds+'s estimate');
+  for(let i=0;i<group.commands.length;i++){
+   const argv=group.commands[i],r=execute(argv,cwd),passed=resultOK(argv,r.status,r.output),log=group.id+'-'+key+'-'+Date.now()+'-'+i+'.log';
+   fs.writeFileSync(path.join(layout.logs,log),r.output);
+   results.push({argv,status:r.status,elapsedMs:r.elapsedMs,passed,log,logSha256:sha(r.output)});
+   console.log(passed?'PASS':'FAIL',group.id,argv.join(' '),r.elapsedMs+'ms');if(!passed)console.error(r.output.slice(-5000));
+  }
+  let hashMsAfter=0,afterKey=key,ok=results.every(r=>r.passed),receiptFile=null;
+  if(cacheable){
+   const h1=performance.now();const after=dependenciesForGroup(group,cwd,hasher);afterKey=fingerprint(group,after,context);hashMsAfter=Math.round(performance.now()-h1);
+   ok=ok&&afterKey===key;
+   const elapsedMs=results.reduce((n,r)=>n+r.elapsedMs,0);receiptFile=path.join(layout.receipts,group.id+'-'+key+'.json');
+   const record={schema:1,group:group.id,status:ok?'passed':'failed',fingerprint:key,inputAfter:afterKey,coverage:group.coverage,origin:diff,context,inputs,started,ended:new Date().toISOString(),elapsedMs,results,...(Array.isArray(group.cacheInputs)?{cacheInputs:group.cacheInputs}:{})};
+   const serialized=JSON.stringify(record,null,2)+'\n';atomicWrite(receiptFile,serialized);
+   if(!ok)atomicWrite(path.join(layout.receipts,group.id+'-'+key+'-failed-'+Date.now()+'.json'),serialized);
+  }
+  const elapsedMs=results.reduce((n,r)=>n+r.elapsedMs,0);
+  const cacheStatus=cacheable?(allowReuse?'executed':'reuse-disabled'):'not-cacheable';
+  const cacheReason=cacheable?(allowReuse?(invalidation?.reason||'cold'):'reuse-disabled'):(group.external?'external':'noReuse');
+  return {id:group.id,status:ok?'passed':'failed',elapsedMs,originHead:diff.head,fingerprint:key,results,estimatedSeconds:group.seconds,inputScope,cache:{status:cacheStatus,reason:cacheReason,inputScope,changedInputs:(invalidation?.changedInputs||[]).slice(0,20),...(invalidation?.detail?{detail:invalidation.detail}:{})},flightWaitMs,flightTimeout:!!flight?.timeout,hashMsBefore,hashMsAfter,receiptFile};
+ }finally{if(flight?.acquired)flight.release();}
+}
+export function parseOptions(argv,{cwd=root}={}){
+ const args=[...argv],mode=args.shift()||'changed';
+ const o={mode,base:'HEAD~1',baseSource:'default',baseExplicit:false,plan:false,reuse:true,recordBase:false,cacheDir:null,baselineFile:null,baselineAtStart:null,error:null};
+ for(const a of args){
+  if(a==='--plan')o.plan=true;
+  else if(a==='--reuse')o.reuse=true;
+  else if(a==='--no-reuse')o.reuse=false;
+  else if(a==='--record-base')o.recordBase=true;
+  else if(a.startsWith('--base=')){o.base=a.slice(7);o.baseExplicit=true;}
+  else if(a.startsWith('--cache-dir='))o.cacheDir=path.resolve(a.slice(12));
+  else if(a.startsWith('--receipts='))o.cacheDir=path.resolve(a.slice(11));
+  else if(a.startsWith('--baseline-file='))o.baselineFile=path.resolve(a.slice(16));
+  else throw Error('unknown argument '+a);
+ }
+ o.cacheDir=o.cacheDir||defaultCacheDir(cwd);
+ o.baselineFile=o.baselineFile||defaultBaselineFile(cwd);
+ if(o.base==='last-verified'){
+  const saved=readBaseline(o.baselineFile);
+  if(!saved){o.base=null;o.error=`missing trusted main integration baseline at ${o.baselineFile}; refusing --base=last-verified (no implicit HEAD~1 fallback)`;}
+  else{o.base=saved.head;o.baseSource='last-verified';o.baselineAtStart=saved;}
+ }else if(o.baseExplicit)o.baseSource='explicit';
+ if(o.recordBase){
+  if(!o.baseExplicit&&o.baseSource!=='last-verified')o.error=o.error||'--record-base requires --base=last-verified or explicit --base=<commit>; refusing implicit HEAD~1';
+  if(o.mode==='quick')o.error=o.error||'quick mode cannot advance main integration baseline';
+  if(!BASELINE_MODES.includes(o.mode))o.error=o.error||`${o.mode} mode cannot advance main integration baseline`;
+ }
+ o.reuseAllowed=o.reuse&&['changed','quick'].includes(o.mode);
+ return o;
+}
+export function main(argv=process.argv.slice(2)){
+ let o;try{o=parseOptions(argv);}catch(e){console.error('ERROR [options] '+e.message);return 2;}
+ if(o.error){console.error('ERROR [baseline] '+o.error);return 2;}
+ let diff;try{diff=diffPaths(o.base);}catch(e){diff={base:o.base,head:null,tree:null,branch:null,dirty:true,files:['<unresolved-git-diff>'],error:String(e.message)};}
+ const selection=select(diff.files,o.mode),metrics=planMetrics(selection);
+ const plan={schema:1,mode:o.mode,...diff,estimatedSeconds:metrics.selectedSeconds,estimateNote:'Planning estimates in matrix seconds, not current measurements. Source is a shared JS scope; full/release still required before release.',baseSource:o.baseSource,baselineFile:o.baselineFile,baselineHead:o.baselineAtStart?.head||null,reusePolicy:o.reuseAllowed?'changed/quick reuse enabled by default; external/noReuse groups execute; explicit --no-reuse forces execute':'execute selected groups without reuse (full/release or --no-reuse)',cacheDir:o.cacheDir,cacheLayout:cacheLayout(o.cacheDir),diagnostics:{...metrics,selectionSavings:metrics.selectionSavings,cacheHitRate:null},...selection};
+ const planWarns=planWarnings({mode:o.mode,diff,selection,metrics});
+ if(o.plan){plan.warnings=planWarns;console.log(JSON.stringify(plan,null,2));return 0;}
+ if(!selection.selected.length){
+  const baseRecord=o.recordBase?{recorded:false,reason:'nothing selected; integration baseline left unchanged'}:undefined;
+  console.log(JSON.stringify({...plan,status:'nothing-selected',results:[],warnings:planWarns,...(baseRecord?{baseRecord}:{})},null,2));return 0;
+ }
+ const wallStart=performance.now();const created=execute(['node','build.mjs']);if(created.status!==0){console.error(created.output);return 1;}
+ const layout=cacheLayout(o.cacheDir);fs.mkdirSync(layout.root,{recursive:true});
+ const summary=[];let failed=0;const historyBefore=readHistory(o.cacheDir,30);
+ for(const group of selection.selected){
+  const r=executeGroupWithCache(group,{cwd:root,mode:o.mode,allowReuse:o.reuseAllowed,context:runtime(),diff,cacheDir:o.cacheDir});
+  summary.push(r);if(r.status==='failed')failed++;
+ }
+ const wallMs=Math.round(performance.now()-wallStart);
+ const executed=summary.filter(s=>s.status!=='reused');const executedMs=executed.reduce((n,s)=>n+(s.elapsedMs||0),0);
+ const executedEstimateSeconds=executed.reduce((n,s)=>n+(s.estimatedSeconds||0),0);
+ const eligible=summary.filter(s=>{const g=selection.selected.find(x=>x.id===s.id);return g&&!g.external&&!g.noReuse;});
+ const eligibleSeconds=eligible.reduce((n,s)=>n+s.estimatedSeconds,0),reusedSeconds=summary.filter(s=>s.status==='reused').reduce((n,s)=>n+(s.estimatedSeconds||0),0),reusedOriginalMs=summary.filter(s=>s.status==='reused').reduce((n,s)=>n+(s.originalElapsedMs||0),0);
+ const cacheHitRate=o.reuseAllowed&&eligibleSeconds>0?reusedSeconds/eligibleSeconds:null;
+ const flightWaitMs=summary.reduce((n,s)=>n+(s.flightWaitMs||0),0),flightTimeouts=summary.filter(s=>s.flightTimeout).length;
+ const hashMs={beforeTotal:summary.reduce((n,s)=>n+(s.hashMsBefore||0),0),afterTotal:summary.reduce((n,s)=>n+(s.hashMsAfter||0),0)};
+ const diag={...metrics,selectionSavings:metrics.selectionSavings,cacheHitRate,reusedGroups:summary.filter(s=>s.status==='reused').length,executedGroups:executed.length,executedEstimateSeconds,executedActualMs:executedMs,comprehensiveSavings:metrics.referenceSeconds>0?1-executedEstimateSeconds/metrics.referenceSeconds:0,reusedSeconds,cacheSavedSeconds:reusedSeconds,cacheSavedOriginalMs:reusedOriginalMs,eligibleSeconds,wallMs,buildMs:created.elapsedMs,flightWaitMs,queueWaitMs:flightWaitMs,hashMs,invalidations:summary.map(summarizeInvalidation)};
+ const currentHistory={at:new Date().toISOString(),mode:o.mode,head:diff.head,base:diff.base,dirty:diff.dirty,selectedGroups:summary.length,eligibleSeconds,reusedSeconds,executedGroups:executed.length,executedEstimateSeconds,executedActualMs:executedMs,wallMs,invalidations:diag.invalidations.filter(x=>x.reason!=='cold')};
+ appendHistory(o.cacheDir,currentHistory);const historyForWarn=[...historyBefore.slice(-9),currentHistory];
+ const warnings=[...planWarns,...resultWarnings({mode:o.mode,reuseAllowed:o.reuseAllowed,metrics:diag,summaries:summary,history:historyForWarn,flightWaitMs,executedMs,flightTimeouts})];
+ for(const w of warnings)console.log('WARN [efficiency]',w.code,w.message);
+ console.log('TEST EFFICIENCY',JSON.stringify({referenceSeconds:diag.referenceSeconds,selectedSeconds:metrics.selectedSeconds,selectionSavings:diag.selectionSavings,cacheEligibleSeconds:eligibleSeconds,cacheHitRate,reusedGroups:diag.reusedGroups,executedGroups:diag.executedGroups,executedActualMs:executedMs,cacheSavedSeconds:reusedSeconds,cacheSavedOriginalMs:reusedOriginalMs,comprehensiveSavings:diag.comprehensiveSavings,queueWaitMs:flightWaitMs,hashMs,warnings:warnings.length,invalidations:diag.invalidations.map(x=>({group:x.group,reason:x.reason,changedInputs:x.changedInputs.length}))}));
+ let baseRecord=null,baseFailed=false;
+ if(o.recordBase){
+  baseRecord=verifyAndAdvanceBaseline({cwd:root,file:o.baselineFile,mode:o.mode,startDiff:diff,baselineAtStart:o.baselineAtStart,failed});
+  if(!baseRecord.recorded){console.error('ERROR [baseline] '+baseRecord.reason);baseFailed=true;}else console.log('BASELINE RECORDED',baseRecord.record.head);
+ }
+ console.log('TEST PLAN RESULT',JSON.stringify({mode:o.mode,head:diff.head,base:diff.base,baseSource:o.baseSource,baselineFile:o.baselineFile,baselineHead:o.baselineAtStart?.head||null,selected:summary,skipped:selection.skipped,failed,buildMs:created.elapsedMs,diagnostics:diag,warnings,...(baseRecord?{baseRecord}:{})},null,2));
+ return failed||baseFailed?1:0;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===own){try{process.exitCode=main();}catch(e){console.error(e);process.exitCode=1;}}

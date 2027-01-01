@@ -15,7 +15,13 @@
           "planner/configuration",
           "故障负控"
         ]
-      }
+      },
+      "cacheInputs": [
+        "tools/test-plan.mjs",
+        "tests/test-plan.mjs",
+        "tools/test-matrix.json",
+        "package.json"
+      ]
     },
     {
       "id": "budget",
@@ -301,7 +307,11 @@
           "parallel selection",
           "negative"
         ]
-      }
+      },
+      "cacheInputs": [
+        "tests/t64-worker.test.mjs",
+        "tests/t64-worker.mjs"
+      ]
     },
     {
       "id": "rules",
@@ -448,13 +458,19 @@
           "tests/test_browser_lock.py"
         ]
       ],
-      "external": true,
       "coverage": {
         "mode": [
           "scenario discovery",
           "browser lock"
         ]
-      }
+      },
+      "cacheInputs": [
+        "tests/test_audit_scenarios.py",
+        "tests/test_browser_lock.py",
+        "tests/audit.py",
+        "tests/harness.py",
+        "tests/scenarios/*.py"
+      ]
     },
     {
       "id": "browser-smoke",
@@ -1676,5 +1692,43 @@
     "src/69-mobile-tools.js",
     "src/70-pages.js",
     "src/71-runtime-snapshot.js"
+  ],
+  "reference": [
+    "selector",
+    "budget",
+    "zero-start",
+    "economy-quick",
+    "labor-ledger",
+    "challenge-contract",
+    "architecture-isolation",
+    "industry-graph",
+    "api",
+    "persistence",
+    "snapshot",
+    "site",
+    "fields",
+    "worker",
+    "rules",
+    "core",
+    "material-full",
+    "economy-full",
+    "python-contracts",
+    "browser-smoke",
+    "browser-hud",
+    "browser-pages",
+    "browser-farm",
+    "browser-guidance",
+    "browser-build",
+    "browser-build-area",
+    "browser-roads",
+    "browser-mobile",
+    "browser-management",
+    "browser-controls",
+    "browser-production",
+    "browser-food",
+    "browser-market",
+    "browser-save",
+    "browser-runtime",
+    "browser-geometry"
   ]
 }
