@@ -4,7 +4,7 @@
 // 原始实现，不推进家庭计时器、不改变 popCap/床位/幸福/工作间隔，也不消费 rnd()。
 //
 // 口径（详见 _analysis/r4-family.md）：
-//   * 民居是“一户”：2 名成年成员 + 最多 1 名儿童，共 3 人；儿童在实验中不进入生产岗位。
+//   * 民居最多一户配偶家庭、同时最多 1 名未成年子女；成年子女可继续住原屋至迁居，物理床位随住宅变体。
 //   * 成年男女在“住房空位 + 食物 >=20 + 健康 >=50”同时满足时配对；实际新增人口另走统一 admissionPlan；空置民居先成家，
 //     6 游戏秒完成配对，再经 14 游戏秒生育，总计约 20 游戏秒。
 //   * 宿舍是过渡住房：每栋最多 2 户成年家庭、4 名成人，不能生育；每户使幸福目标 -12，
@@ -18,7 +18,6 @@ const FAMILY_FOOD_MIN = 20;
 const FAMILY_HEALTH_MIN = 50;
 const FAMILY_FORM_SECONDS = 6;
 const FAMILY_BIRTH_SECONDS = 14;
-const FAMILY_HOUSE_CAP = HOUSE_BEDS;        // 与民居床位同源：2 成人 + 最多 1 儿童
 const FAMILY_MAX_CHILDREN = 1;
 const FAMILY_DORM_HOUSEHOLD_CAP = 2;
 const FAMILY_DORM_CAP = 4;
@@ -273,10 +272,13 @@ function familyGrowChildren(st) {
     family.children = keep;
   }
 }
+// 家庭策略与物理容量独立：一次最多育有一名未成年子女，同时必须有实际空床。
+function familyBirthSpace(family,house) {
+  return !!house && house.type === 'house' && house.progress === 1 && house.active !== false &&
+    family.children.length < FAMILY_MAX_CHILDREN && (house.occupants || 0) < houseCapacity(house);
+}
 function familyBirth(family, house) {
-  if (!house || house.type !== 'house' || house.progress !== 1 || house.active === false) return false;
-  if (family.children.length >= FAMILY_MAX_CHILDREN) return false;
-  if ((house.occupants || 0) >= FAMILY_HOUSE_CAP) return false;
+  if (!familyBirthSpace(family,house)) return false;
   const childSex = familyNextChildSex();
   familySpawnContext = {
     familyId: family.id,
@@ -327,8 +329,7 @@ function familyAdvanceHouseholds(dt) {
       continue;
     }
     if (family.status !== 'active') continue;
-    if (family.children.length >= FAMILY_MAX_CHILDREN) continue;
-    if ((house.occupants || 0) >= FAMILY_HOUSE_CAP) continue;
+    if (!familyBirthSpace(family,house)) continue;
     family.birthTimer += dt;
     if (family.birthTimer >= FAMILY_BIRTH_SECONDS) {
       familyBirth(family, house);
@@ -347,16 +348,14 @@ function familyHasBirthCapacity() {
   return familyCompletedHouses().some(house => {
     const family = familyHouseholdAt(houseKey(house));
     if (!family) return !(house.occupants > 0) && !house.familyId;
-    return family.children.length < FAMILY_MAX_CHILDREN &&
-      (house.occupants || 0) < FAMILY_HOUSE_CAP;
+    return familyBirthSpace(family,house);
   });
 }
 function familyHasBirthInProgress() {
   const st = familyState();
   return st.families.some(f => {
     const house = familyBuildingAtKey(f.houseKey);
-    return f.status === 'active' && house?.progress === 1 && house.active !== false &&
-      f.children.length < FAMILY_MAX_CHILDREN && (house.occupants || 0) < FAMILY_HOUSE_CAP;
+    return f.status === 'active' && familyBirthSpace(f,house);
   });
 }
 function familyGrowthReason() {
@@ -364,7 +363,7 @@ function familyGrowthReason() {
   if (!c.foodOk) return { code: 'food', text: `存粮不足：家庭生育需要至少 ${FAMILY_FOOD_MIN} 食物。` };
   if (!c.healthOk) return { code: 'health', text: `健康不足：家庭生育需要健康达到 ${FAMILY_HEALTH_MIN}。` };
   if (!familyHasBirthCapacity()) {
-    return { code: 'housing', text: '民居已满或没有空置民居：每户仅容纳 2 名成人和 1 名儿童，宿舍不能生育。' };
+    return { code: 'housing', text: '没有空置民居或家庭生育空间不足：每户同时最多一名未成年子女，且须有空床。宿舍不能生育。' };
   }
   if (familyHasBirthInProgress()) {
     const plan = admissionPlan(1);
@@ -618,23 +617,10 @@ p2.familyBuildRows = function () {
 };
 
 // 只在开关开启时替换人口/床位/增长解释；关闭时逐字调用原函数。
-const familyOriginalPopCap = popCap;
-popCap = function familyPopCap() {
-  if (!familyEnabled()) return familyOriginalPopCap();
-  const hall = hallBuilding();
-  return (hall && hall.progress === 1 ? HALL_BEDS : 0)
-    + familyCompletedHouses().length * FAMILY_HOUSE_CAP
-    + familyCompletedDorms().length * FAMILY_DORM_CAP;
-};
-const familyOriginalHouseBeds = houseBeds;
-houseBeds = function familyHouseBeds() {
-  if (!familyEnabled()) return familyOriginalHouseBeds();
-  return familyCompletedHouses().length * FAMILY_HOUSE_CAP;
-};
+// 民居和议事厅继续使用普通床位账；只在家庭模式中增加宿舍容量。
 const familyOriginalTotalBeds = totalBeds;
 totalBeds = function familyTotalBeds() {
-  if (!familyEnabled()) return familyOriginalTotalBeds();
-  return HALL_BEDS + houseBeds() + familyCompletedDorms().length * FAMILY_DORM_CAP;
+  return familyOriginalTotalBeds() + (familyEnabled() ? familyCompletedDorms().length * FAMILY_DORM_CAP : 0);
 };
 const familyOriginalTotalOccupied = totalOccupied;
 totalOccupied = function familyTotalOccupied() {
@@ -729,7 +715,7 @@ p2.family = {
     healthMin: FAMILY_HEALTH_MIN,
     formSeconds: FAMILY_FORM_SECONDS,
     birthSeconds: FAMILY_BIRTH_SECONDS,
-    houseCap: FAMILY_HOUSE_CAP,
+    houseCap: HOUSE_BEDS, // 旧诊断字段仅代表普通木屋物理床数
     maxChildren: FAMILY_MAX_CHILDREN,
     dormHouseholdCap: FAMILY_DORM_HOUSEHOLD_CAP,
     dormCap: FAMILY_DORM_CAP,
