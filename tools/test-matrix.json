@@ -80,6 +80,12 @@
       "noReuse": true
     },
     {
+      "id": "forest-space-index",
+      "seconds": 3,
+      "commands": [["node", "tests/forest-space-index.mjs"]],
+      "coverage": {"seed":[11,37],"mode":["all native placement cells","legacy coordinates and stable ties","tree lifecycle and restore"]}
+    },
+    {
       "id": "target-projection",
       "seconds": 4,
       "commands": [["node", "tests/production-target-projection.mjs"]],
@@ -1361,6 +1367,7 @@
   ],
   "quick": [
     "selector",
+    "forest-space-index",
     "target-projection",
     "production-readiness",
     "path-priority",
@@ -1383,6 +1390,7 @@
   ],
   "full": [
     "selector",
+    "forest-space-index",
     "target-projection",
     "production-readiness",
     "path-priority",
@@ -1778,6 +1786,16 @@
         "selector"
       ],
       "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
+    },
+    {
+      "match": "^tests/forest-space-index\\.mjs$|^src/(00-scene|48-first-30|60-persistence-loop)\\.js$",
+      "groups": ["forest-space-index"],
+      "reason": "exact forest geometry query, live filters, and index lifecycle"
+    },
+    {
+      "match": "^experiments/forest-space-performance\\.mjs$|^docs/forest-space-performance\\.md$",
+      "groups": ["selector"],
+      "reason": "manual bounded cold-placement benchmark not a release simulation"
     },
     {
       "match": "^tests/production-target-projection\\.mjs$|^src/(12c-building-buffers|19-bakery|45-villager-ai|47-production-targets|49-economy)\\.js$",
@@ -2591,6 +2609,7 @@
   ],
   "reference": [
     "selector",
+    "forest-space-index",
     "target-projection",
     "production-readiness",
     "path-priority",

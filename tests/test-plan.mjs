@@ -747,6 +747,12 @@ test('information facts select precise native groups and reject incomplete recei
  must(['src/61-game-api.js'],groups.map(g=>g[0]));
  must(['src/70-pages.js'],['production-facts']);must(['src/31-placement.js'],['site-spatial-facts','road-facts']);
 });
+test('forest spatial index selects exact native group and requires a complete receipt',()=>{
+ const id='forest-space-index',cmd=['node','tests/forest-space-index.mjs'],rows=[1,2,3,4].map(n=>'PASS FSI'+n+' fixture'),summary='FOREST-SPACE-INDEX 4/4',valid=[...rows,summary].join('\n');
+ assert.deepEqual(ids([cmd[1]]),[id]);must(['src/48-first-30.js'],[id]);must(['src/00-scene.js'],[id]);
+ assert.ok(select([],'quick').selected.some(g=>g.id===id));assert.ok(select([],'full').selected.some(g=>g.id===id));
+ assert.ok(resultOK(cmd,0,valid));assert.ok(!resultOK(cmd,0,[...rows.slice(1),summary].join('\n')));assert.ok(!resultOK(cmd,0,valid+'\n'+summary));
+});
 test('production target projections select a native group and require exact receipts',()=>{
  const id='target-projection',cmd=['node','tests/production-target-projection.mjs'],rows=[1,2,3].map(n=>'PASS TP'+n+' fixture'),summary='TARGET-PROJECTION 3/3',valid=[...rows,summary].join('\n');
  assert.deepEqual(ids([cmd[1]]),[id]);must(['src/47-production-targets.js'],[id]);
