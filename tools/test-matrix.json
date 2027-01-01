@@ -23,6 +23,8 @@
         "package.json",
         "tools/shared-cache.mjs",
         "tools/cpu-budget-exec.mjs",
+        "experiments/game-information-audit.mjs",
+        "experiments/fixtures/game-information-audit.json",
         "experiments/industry-economics-model.mjs",
         "experiments/material-price-model.mjs",
         "experiments/material-entity-campaign.mjs",
@@ -1641,6 +1643,13 @@
         "budget"
       ],
       "reason": "exact material price research document; short live definition and arithmetic check, not a simulation gate"
+    },
+    {
+      "match": "^experiments/(game-information-audit\\.mjs|fixtures/game-information-audit\\.json)$|^docs/game-information-audit\\.md$",
+      "groups": [
+        "selector"
+      ],
+      "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
     },
     {
       "match": "^experiments/economy-accounting\\.mjs$",
