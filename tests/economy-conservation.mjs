@@ -231,7 +231,7 @@ function directJob(type,input,mutate=null) {
     ['blacksmith',{ore:2,wood:1},{ore:-2,wood:-1,tools:1}],
     ['tailor',{leather:2},{leather:-2,clothes:1}],
     ['bakery',{flour:2,firewood:1},{flour:-2,firewood:-1,food:3}],
-    ['mine',{}, {ore:.65}],
+    ['mine',{}, {ore:1}],
     ['stonePit',{}, {stone:1}],
   ]) {
     const r=directJob(type,input);
@@ -251,6 +251,10 @@ function directJob(type,input,mutate=null) {
     const orig=f.rule.work;return function(v,b){const ok=orig.call(this,v,b);if(!ok)b.inputs.wood-=.5;return ok;};
   });
   check('EC4 negative 失败偷扣 .5 木被拒绝',!stolen.ok&&!stolen.matched&&Math.abs(stolen.actual.wood+.5)<1e-6,stolen);
+  const fakeOre=directJob('mine',{},f=>{
+    f.sim.injectExtraDropForTest('ore',1);return f.rule.work;
+  });
+  check('EC4 negative 矿场额外产1矿被独立配方拒绝',!!fakeOre.ok&&!fakeOre.matched&&fakeOre.actual.ore===2&&fakeOre.expected.ore===1,fakeOre);
   const fakeStone=directJob('stonePit',{},f=>{
     f.sim.injectExtraDropForTest('stone',1);return f.rule.work;
   });

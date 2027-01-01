@@ -85,6 +85,10 @@
         [
           "node",
           "tests/woodcutter-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/mine-speed.mjs"
         ]
       ],
       "coverage": {
@@ -1365,6 +1369,13 @@
         "economy-quick"
       ],
       "reason": "woodcutter speed contract"
+    },
+    {
+      "match": "^tests/mine-speed\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "mine speed contract"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",

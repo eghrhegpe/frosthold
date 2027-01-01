@@ -29,7 +29,7 @@ function lumberWork(v,b){
  dropGoods(v,b,'wood',+(treeLumberYield(rec)*mult).toFixed(2));return true;
 }
 Object.assign(p2.jobs,{
- woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:v=>p2.workInterval(v)/p2ToolMult()},
+ woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:toolSpeedWorkInterval},
  gather:{stockKey:'food',work:gatherWork},
  lumber:{stockKey:'wood',work:lumberWork},
 });
@@ -794,7 +794,7 @@ function stepVillagers(dt){
    const increment=v.job.type==='stonePit'?dt*6/stoneSeconds():dt;
    // R10-B：农田周期与 16-fields.js 的岗位估算共用 farmActionDuration(v)：
    // p2.workInterval(v)（幸福/宿舍等个人修正）/工具速度 η。
-   // 农田、劈柴的基础节拍为满工具6s，无工具约9.23s；劈柴登记动态cycle。
+   // 农田、劈柴、采矿的基础节拍为满工具6s，无工具约9.23s；劈柴/采矿登记动态cycle。
    // 其它工种仍沿用各自固定周期或 workInterval。
    let interval;
    // 水磨/议事厅手磨周期登记在 p2.jobs.mill/hall.cycle（49-economy.js）；

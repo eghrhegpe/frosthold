@@ -94,6 +94,8 @@ function endToolStep(previous){toolStepEpoch=previous;}
 function p2ToolActual(){return toolStepEpoch?.actual??actualToolUsers();}
 function p2ToolCoverage(){return toolCoverage(toolStepEpoch?.stock??resources.tools,p2ToolActual());}
 function p2ToolMult(){return toolFactor(p2ToolCoverage());}
+// Speed-capitalized jobs share the same personal duration and frozen execution coverage.
+function toolSpeedWorkInterval(v){return p2.workInterval(v)/p2ToolMult();}
 // 派工估算固定用名义编制和本步工具存量，不读实际使用人数，从而切断编制反馈环。
 function p2ToolPlanCoverage(){return toolCoverage(toolStepEpoch?.stock??resources.tools,toolStepEpoch?.posts??p2ToolPosts());}
 function p2ToolPlanMult(){return toolFactor(p2ToolPlanCoverage());}
@@ -106,12 +108,12 @@ p2.tools={posts:p2ToolPosts,cap:p2ToolCap,autoTarget:p2ToolAutoTarget,mult:p2Too
 
 // ── 生产工种：矿场 / 铁匠铺 ─────────────────────────────────────────────────────────
 p2.jobs.mine={
-  stockKey:'ore',
+  stockKey:'ore',cycle:toolSpeedWorkInterval,
   canAssign(b,v){return p2MineHasRock(b.x,b.z)},
   work(v,b){
     if(!p2MineHasRock(b.x,b.z)){releaseVillager(v);message('矿场附近的岩石露头已采尽，请靠近原岩格建造。');return false}
     const recipe=buildingDefs.mine.recipe.outputs;
-    dropGoods(v,b,'ore',+(recipe.ore*p2.yieldMult(v,b)).toFixed(2));
+    dropGoods(v,b,'ore',+(recipe.ore*p2.nonToolYieldMult(v,b)).toFixed(2));
     return true;
   },
 };
@@ -136,7 +138,7 @@ p2.jobs.blacksmith={
 
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
 // 非工具产量因素共享一处；尚未迁移的工种仍从工具倍率开始按原次序乘算。
-// 农田和劈柴的工具仅影响工时，不重复降低每批产量；霜害标记仅在收获消费一次。
+// 农田、劈柴和采矿的工具仅影响工时，不重复降低每批产量；霜害标记仅在收获消费一次。
 function applyNonToolYieldFactors(v,b,mult=1){
   if(typeof schoolYieldFactor==='function')mult*=schoolYieldFactor(v);
   if(typeof marketYieldFactor==='function')mult*=marketYieldFactor(v);
@@ -163,7 +165,7 @@ p2.addBuildButton('blacksmith','🔨 铁匠铺 · 25木10石');
 p2.pages.newBuild.push(['mine','矿场','20 木材 + 10 石料','靠近金色岩格采铁，清障后仍可采铁']);
 p2.pages.newBuild.push(['blacksmith','铁匠铺','25 木材 + 10 石料','铁矿石与木材锻造工具，配齐后采石工时减半']);
 p2.pages.productionTypes.push('mine','blacksmith');
-p2.pages.productionDesc.mine='靠近金色岩格采铁，清障后仍可采铁：每 6 秒产出 1 铁矿石并运回堆场（清过的岩格仍可采铁）';
+p2.pages.productionDesc.mine='靠近金色岩格采铁（清障后仍可采）：每批基础产出 1 铁矿石，工具只缩短作业工时（正常幸福时满工具6秒、徒手约9.23秒），再运回堆场';
 p2.pages.productionDesc.blacksmith='每 6 秒消耗 2 铁矿石 + 1 木材锻造 1 工具并运回堆场（工具上限 30，不受无工具减产影响）';
 p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(resources.ore||0)} / 工具 ${Math.floor(resources.tools||0)}/${p2ToolCap()}`);
 

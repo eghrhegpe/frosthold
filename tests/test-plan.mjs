@@ -88,6 +88,12 @@ test('woodcutter speed contract selected; missing half-coverage result rejected'
  const full=[0,1,2].map(n=>'PASS WS1 constant stock '+n+' exact').concat([2,3,4,5,6,7,8].map(n=>'PASS WS'+n+' exact')).join('\n')+'\nWOODCUTTER-SPEED-CONTRACTS 10/10';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS WS1 constant stock 1 exact','')));
 });
+test('mine speed contract selected; missing legal bootstrap rejected',()=>{
+ const cmd=['node','tests/mine-speed.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=[0,1,2].map(n=>'PASS MS1 constant stock '+n+' exact').concat([2,3,4,5,6,7,8].map(n=>'PASS MS'+n+' exact')).join('\n')+'\nMINE-SPEED-CONTRACTS 10/10';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS MS8 exact','')));
+});
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-plan-'));
 try{
  const git=(...a)=>execFileSync('git',a,{cwd:tmp,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(tmp,f)),{recursive:true});fs.writeFileSync(path.join(tmp,f),s);};const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};git('init');write('src/12-p2-tools.js','old');write('docs/readme.md','old');const h1=commit();const first=dependencies(tmp);
