@@ -227,7 +227,7 @@ function buildingDemolishWoodRefund(b){
 function demolitionBlockReason(b,{houseLoss=0}={}){
  if(!b)return '建筑不存在';
  if(b.type==='hall')return '议事厅不能拆除';
- if(isDemolishCapacityHouse(b)&&popCap()-HOUSE_BEDS*(1+houseLoss)<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
+ if(isDemolishCapacityHouse(b)&&popCap()-houseCapacity(b)-houseLoss<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
  if((b.type==='granary'||b.type==='barn')&&b.progress===1&&storedFood(b)+storedFlour(b)>1e-6)return b.type==='barn'?'仓库仍有库存':'粮仓仍有库存';
  return '';
 }

@@ -196,7 +196,7 @@ function gameApiBuildingSummary(b,index){
  if(isField(b)){const plots=fieldGroup(b);o.isField=true;o.fieldCells=plots.map(p=>({id:p.id,x:p.x,z:p.z,fallow:!!p.fallow,crop:fieldCropId(p),sown:(p.sown||[]).filter(Boolean).length}));o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;}
  if(b.type==='gather')o.forage=forageRangeStats(b);
  if(b.type==='house'){
-  o.variant=houseVariant(b)||null;o.label=resolveBuilding(b.type,o.variant).definition.label;
+  o.beds=houseCapacity(b);o.variant=houseVariant(b)||null;o.label=resolveBuilding(b.type,o.variant).definition.label;
   if(b.upgradeProgress!=null)o.upgradeProgress=b.upgradeProgress;
  }
  if(b.type==='lumber'){const fo=forestOptions(b);o.forestCut=!!fo.cut;o.forestPlant=!!fo.plant;o.plantSpecies=b.plantSpecies||'oak';}
@@ -236,7 +236,7 @@ function gameApiObserve(){
 function gameApiDemolishReason(b){
  if(!b)return '建筑不存在';
  if(b.type==='hall')return '议事厅不能拆除';
- if(b.type==='house'&&b.progress>=1&&b.active!==false&&popCap()-HOUSE_BEDS<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
+ if(b.type==='house'&&b.progress>=1&&b.active!==false&&popCap()-houseCapacity(b)<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
  if((b.type==='granary'||b.type==='barn')&&b.progress===1&&storedFood(b)+storedFlour(b)>1e-6)return b.type==='barn'?'仓库仍有库存':'粮仓仍有库存';
  return '';
 }
@@ -256,7 +256,7 @@ function gameApiBuildState(type,base){
 }
 function gameApiActiveGuardReason(b,want){
  if(!b)return '建筑不存在';
- if(b.type==='house'&&b.progress>=1&&b.active!==false&&want===false&&popCap()-HOUSE_BEDS<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
+ if(b.type==='house'&&b.progress>=1&&b.active!==false&&want===false&&popCap()-houseCapacity(b)<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
  return '';
 }
 function gameApiBuildingActionDescriptors(b){
@@ -308,7 +308,7 @@ function gameApiLegalActions(options={}){
    funded:st.funded,disabled:st.disabled,hasLegalSite:st.hasLegalSite,
    siteCount:st.siteCount,siteCountExact:true,siteCountCapped:false,
    shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
-   effects:{jobs:def.jobs||0,beds:type==='house'?HOUSE_BEDS:type==='stoneHouse'?HOUSE_BEDS:0,annualFoodDemandDelta:type==='house'||type==='stoneHouse'?gameApiRound(HOUSE_BEDS*gameApiAnnualFoodDemand(1),2):0}};
+   effects:{jobs:def.jobs||0,beds:def.beds||0,annualFoodDemandDelta:def.beds?gameApiRound(def.beds*gameApiAnnualFoodDemand(1),2):0}};
   if(includeSites&&siteLimit>0&&!st.disabled){
    row.sites=gameApiSites(type,siteLimit,baseSig);
    row.sitesTruncated=st.siteCount>row.sites.length;
@@ -626,7 +626,7 @@ function gameApiExplain(target){
    siteCount:st.siteCount,siteCountExact:true,sites:!st.disabled?gameApiSites(type,3):[],
    ...(type==='gather'&&Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3?
     {forage:forageRangeStats(target,new Set(footprintCells(type,target.x,target.z,target.rot??0).filter(Boolean)))}:{}),
-   effects:{jobs:def.jobs||0,beds:type==='house'?HOUSE_BEDS:type==='stoneHouse'?HOUSE_BEDS:0,annualFoodDemandDelta:type==='house'||type==='stoneHouse'?gameApiRound(HOUSE_BEDS*gameApiAnnualFoodDemand(1),2):0,winterHeatPerSecond:def.heatBase?gameApiRound(def.heatBase*(def.insulation??1),4):0}},
+   effects:{jobs:def.jobs||0,beds:def.beds||0,annualFoodDemandDelta:def.beds?gameApiRound(def.beds*gameApiAnnualFoodDemand(1),2):0,winterHeatPerSecond:def.heatBase?gameApiRound(def.heatBase*(def.insulation??1),4):0}},
    note:'annualFoodDemandDelta 是按当前口粮消耗速率计算的新增需求，不是扩建后的净余量预测；净余量需实际推进模拟。'};
  }
  const o=gameApiObserve(),issues=[];
