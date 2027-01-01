@@ -37,7 +37,16 @@ Object.assign(buildingDefs,{
 });
 
 function ironSite(t){return t&&(t.type==='rock'||clearedRock.has(t.z*GRID_W+t.x))}
-function p2MineHasRock(x,z){return grid.some(t=>ironSite(t)&&Math.hypot(t.wx-x,t.wz-z)<=P2_MINE_ROCK_RADIUS)}
+// 矿石岩点查询只依赖岩石格/clearedRock，在岩石移除或读档回档时清空即可缓存。
+const _mineRockCache = new Map();
+function invalidateMineRockCache(){ if(_mineRockCache.size) _mineRockCache.clear(); }
+function p2MineHasRock(x,z){
+ const key=x+','+z;
+ if(_mineRockCache.has(key))return _mineRockCache.get(key);
+ const value=grid.some(t=>ironSite(t)&&Math.hypot(t.wx-x,t.wz-z)<=P2_MINE_ROCK_RADIUS);
+ _mineRockCache.set(key,value);
+ return value;
+}
 p2.placeRules.mine=(x,z,rot,cells)=>p2MineHasRock(x,z);
 
 // 需工具的岗位格数：已完工且未关闭的非服务生产建筑（含铁匠铺与全部加工工种）。

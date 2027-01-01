@@ -22,6 +22,23 @@ const BUILDING_BUFFERS = {
   hall:       { outputWait: 2 },
 };
 p2.buildingBuffers = BUILDING_BUFFERS;
+// 一次只读派工/补料扫描内的纯投影缓存：只在 productionQueue / offerBuildingInputSupply
+// 的同步调用期间存在，不跨 tick、不落盘。调用方不得修改缓存返回的数组/对象。
+let _dispatchReadCache = null;
+function withDispatchReadCache(fn) {
+  if (_dispatchReadCache) return fn();
+  _dispatchReadCache = new Map();
+  try { return fn(); } finally { _dispatchReadCache = null; }
+}
+function memoDispatchRead(key, fn) {
+  const cache = _dispatchReadCache;
+  if (!cache) return fn();
+  if (cache.has(key)) return cache.get(key);
+  const value = fn();
+  cache.set(key, value);
+  return value;
+}
+
 
 function buildingBufferSpec(type) {
   return BUILDING_BUFFERS[type] || null;
@@ -34,17 +51,19 @@ function buildingHasInputBuffer(b) {
 // 每个条目带 refill（单次补料量）：默认等于 batch；升级变体可扩大补料批（如分料架铁匠铺一次补 2 炉），
 // 但 batch（开工所需/批数换算）、capacity（槽位容量）与 need（开一批所需）保持不变。
 function buildingInputEntries(type, variant) {
-  const spec = buildingBufferSpec(type);
-  if (!spec || !spec.key) return [];
-  const refillFor = (key, batch) => typeof buildingUpgradeRefill === 'function' ? buildingUpgradeRefill(type, variant, key, batch) : batch;
-  const entries = [{ key: spec.key, batch: spec.batch, capacity: spec.capacity, label: spec.label, need: spec.batch, primary: true }];
-  entries[0].refill = refillFor(entries[0].key, entries[0].batch);
-  if (spec.fuel) {
-    const fuel = { ...spec.fuel, need: spec.fuel.need || 1, primary: false };
-    fuel.refill = refillFor(fuel.key, fuel.batch);
-    entries.push(fuel);
-  }
-  return entries;
+  return memoDispatchRead('inputEntries:' + type + '|' + (variant ?? ''), () => {
+    const spec = buildingBufferSpec(type);
+    if (!spec || !spec.key) return [];
+    const refillFor = (key, batch) => typeof buildingUpgradeRefill === 'function' ? buildingUpgradeRefill(type, variant, key, batch) : batch;
+    const entries = [{ key: spec.key, batch: spec.batch, capacity: spec.capacity, label: spec.label, need: spec.batch, primary: true }];
+    entries[0].refill = refillFor(entries[0].key, entries[0].batch);
+    if (spec.fuel) {
+      const fuel = { ...spec.fuel, need: spec.fuel.need || 1, primary: false };
+      fuel.refill = refillFor(fuel.key, fuel.batch);
+      entries.push(fuel);
+    }
+    return entries;
+  });
 }
 function buildingInputEntry(b, key) {
   // 住宅没有生产输入缓存，只有燃料柴垛：key 固定为 firewood，容量随住宅类型/保温变体。
@@ -262,6 +281,9 @@ function buildingWantsInputSupply(b,query=null) {
 }
 // 空闲村民/搬运工给有主原料缓存的建筑补料，一次只接一批，优先最近且缺料最多的建筑。
 function offerBuildingInputSupply(v, targets, tried, urgent = false) {
+  return withDispatchReadCache(() => offerBuildingInputSupplyImpl(v, targets, tried, urgent));
+}
+function offerBuildingInputSupplyImpl(v, targets, tried, urgent) {
   if (!v || !Array.isArray(targets) || !targets.length) return false;
   const candidates = [],targetQuery={};
   for (const b of targets) {

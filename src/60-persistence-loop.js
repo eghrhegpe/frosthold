@@ -89,7 +89,7 @@ function save(){
   refreshPersistenceStatus();return true;
  }catch(e){reportPersistenceWriteError(e);return false;}
 }
-function loadOnce(rawOverride=null){
+function loadOnce(rawOverride=null){invalidateMineRockCache();
  let savedStoneRoadKeys=new Set();
  let d=null,normalizedBuildings=null,restoredBuildingIdSeq=0,restoredCropBatchSeq=0,restoredGroundLotSeq=0,normalizedLots=null,normalizedTrees=null,restoredTreeSeq=0,normalizedHerds=null,restoredHerdSeq=0,restoredWildlifeLedger=null,savedWildlifeFlag=null,savedPopulation=5,hasNativeRoster=false;
  // 阶段 1（只解析/迁移/预验证，不写任何游戏状态）：失败直接拒绝整次加载。
@@ -450,6 +450,7 @@ function loadWithRollback(){
     if(typeof setBoulderProgress==='function')setBoulderProgress(t,0);
    }
   });
+  invalidateMineRockCache();
   if(rolledBack)console.warn('存档读取失败，已回滚到读档前状态');
   else console.warn('存档读取失败，且回滚读档前状态也失败');
  }

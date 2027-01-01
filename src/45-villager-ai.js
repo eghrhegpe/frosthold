@@ -343,6 +343,9 @@ function forestWork(b){
  return options.plant&&forestryCandidates(b,{cut:false}).plant.length>0;
 }
 function productionQueue(v,skip=null,region=null){
+ return withDispatchReadCache(()=>productionQueueImpl(v,skip,region));
+}
+function productionQueueImpl(v,skip,region){
  const jobs=[],counts=new Map(),roles=new Map(),targetQuery={};
  for(const w of villagers)if(w!==v&&onProduction(w)){
   const key=roleOf(w.job);

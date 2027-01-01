@@ -69,6 +69,7 @@ p2.housingHeat={
  stock:()=>firewoodHousingStock(),
 };
 function stepWorld(dt){
+ invalidateMineRockCache();
  // 换季切分对所有场景统一：一次 stepWorld 不跨季节边界，跨过时按「到季节末的余量 + 剩余量」
  // 递归结算（因此每个小段的口粮/柴耗都按它所在的季节口径计），到 90 秒的末尾再 advanceSeason()。
  // 五年挑战的教学账本要求末段 50 ms 也对齐季节边界，旧实现只有 lesson 做了切分，现在共用。
