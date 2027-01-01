@@ -6,37 +6,37 @@
     "platform": "linux"
   },
   "microMs": {
-    "bootFreshMs": 66,
-    "snapshotRestoreP30Ms": 32,
-    "snapshotCaptureP30Ms": 15.4,
+    "bootFreshMs": 71.1,
+    "snapshotRestoreP30Ms": 39.5,
+    "snapshotCaptureP30Ms": 14,
     "observeP30Ms": 4.5,
-    "raw120sP30Ms": 2967.7,
-    "policy120sP30Ms": 4628.6,
-    "policyOverheadPct120s": 56,
-    "raw1yP30Ms": 7690.8,
-    "policy1yP30Ms": 9970.8,
-    "policyOverheadPct1y": 29.6
+    "raw120sP30Ms": 3321.9,
+    "policy120sP30Ms": 4780.3,
+    "policyOverheadPct120s": 43.9,
+    "raw1yP30Ms": 8625.8,
+    "policy1yP30Ms": 10571.8,
+    "policyOverheadPct1y": 22.6
   },
   "forkDeterminism": {
-    "digestA": "0d604633",
-    "digestB": "0d604633",
+    "digestA": "29ecd36e",
+    "digestB": "29ecd36e",
     "equal": true
   },
   "coldReplay": {
-    "toP10Ms": 31884.4,
+    "toP10Ms": 34197.1,
     "reachedAt": 1206.4,
-    "continue1yMs": 10002.8
+    "continue1yMs": 11004.4
   },
   "coldVsSnapshotProjection": {
     "note": "8 个变体各观察 1 年的墙钟外推；以实测单次冷重放到 P10 + 1 年政策延续为基准，不是理论模拟量。",
     "variants": 8,
-    "coldTotalMs": 335097.8,
-    "forkTotalMs": 79766.2,
-    "forkWithOneTimeBuildMs": 111650.6,
-    "savingPctFromZero": 76.2,
-    "savingPctWithOneTimeBuild": 66.7,
-    "coldPerJobMs": 41887.2,
-    "forkPerJobMs": 9970.8
+    "coldTotalMs": 361611.9,
+    "forkTotalMs": 84574.4,
+    "forkWithOneTimeBuildMs": 118771.5,
+    "savingPctFromZero": 76.6,
+    "savingPctWithOneTimeBuild": 67.2,
+    "coldPerJobMs": 45201.5,
+    "forkPerJobMs": 10571.8
   },
   "conclusions": [
     "启动与快照恢复是毫秒级，不是瓶颈；大头是 stepWorld 的逐 tick 模拟（P30 纯步进约 21ms/模拟秒，叠 1Hz 历史日程策略约 28ms/模拟秒）。",

@@ -19,6 +19,7 @@ p2.__harnessProbe={blacksmithLots:0,oreAmount:0,woodAmount:0};
 `;
 
 export const defaults = {scenario: 'P30-industry', duration: 120, seeds: [37]};
+export const cache = {category: 'industry-baseline'};
 export const boot = {historicalFrontierFixture: true, tutorial: false, experimentPatch: PROBE};
 
 export function variants() {

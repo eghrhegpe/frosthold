@@ -68,9 +68,13 @@ const k = Number((src['18-tailor.js'].match(/const\s+P2_CLOTHES_FUEL_K\s*=\s*([0
 assert.equal(k, 0.30);
 const workIntervalBody = (src['15-p2-wellbeing.js'].match(/function p2WorkInterval\(\)\{[^}]*\}/) || [''])[0];
 const winterMentions = ['45-villager-ai.js', '49-economy.js'].flatMap(f => src[f].split('\n').map((line, i) => ({ f, line: i + 1, text: line.trim() })).filter(x => /winter|seasonIndex/i.test(x.text)));
+const laborClothesLines = ['45-villager-ai.js', '49-economy.js'].flatMap(f => src[f].split('\n').map((line, i) => ({f, line: i + 1, text: line.trim()})).filter(x => /clothes/i.test(x.text)));
+// 唯一允许的经济模块衣物引用：裁缝铺生产停止条件（成衣已覆盖人口），不是劳动速度接线。
+const nonTailorStopClothesLines = laborClothesLines.filter(x => !/b\.type==='tailor'.*tailorNeedsClothes\(\)/.test(x.text));
 const wiring = {
   clothesFuelMult_refs: (src['50-world-step.js'].match(/housingHeatMultiplier\(\)/g) || []).length,
-  villageLaborMentionsClothes: /clothes/i.test(src['45-villager-ai.js']) || /clothes/i.test(src['49-economy.js']),
+  villageLaborMentionsClothes: nonTailorStopClothesLines.length > 0,
+  laborClothesLines,
   wellbeingUsesClothes: /clothes/i.test(src['15-p2-wellbeing.js']),
   workIntervalMentionsSeasonOrClothes: /winter|season|clothes/i.test(workIntervalBody),
   winterMentionsInLaborEconomy: winterMentions,

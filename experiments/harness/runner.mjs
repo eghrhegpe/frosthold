@@ -12,7 +12,8 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createWorld} from './world.mjs';
-import {loadScenario} from './scenarios.mjs';
+import {loadScenario, scenarioPath} from './scenarios.mjs';
+import {computeFingerprint, jobCacheOptions, readCache, writeCache, defaultCacheDir} from './fingerprint.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -79,6 +80,7 @@ function spawnJob(jobArgs) {
 
 export async function runExperiment({
   job, scenario, duration, variants = null, seeds = null, jobs = 4, params = {}, out = null,
+  cache = true, refresh = false, cacheDir = defaultCacheDir(),
 }) {
   const jobFile = path.resolve(ROOT, job);
   const jobMod = await import(pathToFileURL(jobFile).href);
@@ -88,25 +90,56 @@ export async function runExperiment({
   const chosenSeeds = seeds?.length ? seeds : (jobMod.defaults?.seeds || [37]);
   const chosenScenario = scenario || jobMod.defaults?.scenario || 'P30-industry';
   const chosenDuration = duration ?? jobMod.defaults?.duration ?? 120;
+  const cacheOpts = jobCacheOptions(jobMod);
   const tasks = [];
   for (const seed of chosenSeeds) for (const variant of chosenVariants) {
-    tasks.push(['--job=' + path.relative(ROOT, jobFile), '--scenario=' + chosenScenario,
+    const jobRel = path.relative(ROOT, jobFile);
+    const snapFile = fs.existsSync(scenarioPath(chosenScenario, seed)) ? scenarioPath(chosenScenario, seed) : null;
+    const fingerprint = computeFingerprint({
+      category: cacheOpts.category,
+      jobFile,
+      dependencies: cacheOpts.dependencies,
+      snapshotFile: snapFile,
+      params,
+      seed,
+      duration: chosenDuration,
+      variant,
+      extra: {scenario: chosenScenario},
+    });
+    const args = ['--job=' + jobRel, '--scenario=' + chosenScenario,
       '--duration=' + chosenDuration, '--seed=' + seed, '--variant=' + variant,
-      '--params=' + JSON.stringify(params)]);
+      '--params=' + JSON.stringify(params)];
+    tasks.push({args, fingerprint});
   }
   const started = performance.now();
   const results = [];
+  let cacheHits = 0, cacheMisses = 0;
   let cursor = 0;
   async function worker() {
     while (cursor < tasks.length) {
       const i = cursor++;
-      results[i] = await spawnJob(tasks[i]);
+      const {args, fingerprint} = tasks[i];
+      if (cache && !refresh) {
+        const hit = readCache(fingerprint.key, cacheDir);
+        if (hit) {
+          cacheHits++;
+          results[i] = {...hit.result, cache: {hit: true, key: fingerprint.key}};
+          continue;
+        }
+      }
+      const fresh = await spawnJob(args);
+      if (cache) {
+        writeCache(fingerprint.key, fingerprint, fresh, cacheDir);
+        cacheMisses++;
+      }
+      results[i] = {...fresh, cache: cache ? {hit: false, key: fingerprint.key} : {enabled: false}};
     }
   }
   await Promise.all(Array.from({length: Math.max(1, Math.min(jobs, tasks.length))}, worker));
   const payload = {
     scenario: chosenScenario, duration: chosenDuration, variants: chosenVariants, seeds: chosenSeeds,
-    jobs, wallMs: Math.round((performance.now() - started) * 10) / 10, results,
+    jobs, cache: {enabled: cache, refresh: !!refresh, hits: cacheHits, misses: cacheMisses, dir: cache ? path.relative(ROOT, cacheDir) : null},
+    wallMs: Math.round((performance.now() - started) * 10) / 10, results,
   };
   if (out) {
     const abs = path.resolve(out);
@@ -130,6 +163,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       jobs: args.jobs ? Number(args.jobs) : 4,
       params: args.params ? JSON.parse(args.params) : {},
       out: args.out || null,
+      cache: !args['no-cache'],
+      refresh: !!args.refresh,
+      cacheDir: args.cacheDir ? path.resolve(ROOT, args.cacheDir) : defaultCacheDir(),
     });
     console.log(JSON.stringify(payload, null, 2));
   }

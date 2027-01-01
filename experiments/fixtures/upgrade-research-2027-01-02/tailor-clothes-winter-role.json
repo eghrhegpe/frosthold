@@ -100,12 +100,19 @@
   "wiring": {
     "clothesFuelMult_refs": 4,
     "villageLaborMentionsClothes": false,
+    "laborClothesLines": [
+      {
+        "f": "49-economy.js",
+        "line": 446,
+        "text": "}else if(b.type==='tailor'&&!tailorNeedsClothes())set('targetReached','储备达标','成衣库存及待运量已覆盖人口');"
+      }
+    ],
     "wellbeingUsesClothes": false,
     "workIntervalMentionsSeasonOrClothes": false,
     "winterMentionsInLaborEconomy": [
       {
         "f": "45-villager-ai.js",
-        "line": 621,
+        "line": 635,
         "text": "if(!v.post&&!resources.autoFarm&&seasonIndex===2&&board.sites.length&&assignProduction(v,board.fields,false,tried))return 'field';"
       },
       {
