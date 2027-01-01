@@ -26,6 +26,14 @@ p2.buildingBuffers = BUILDING_BUFFERS;
 // 任何资源/批次/建筑输入/岗位写入都通过 markDispatchDirty() 立即清空；不落盘。
 // 调用方不得修改缓存返回的数组/对象。
 let _dispatchReadCache = null;
+let _dispatchCacheDisabled = false;
+function setDispatchCacheDisabled(disabled) {
+  _dispatchCacheDisabled = !!disabled;
+  if (_dispatchCacheDisabled) {
+    _dispatchReadCache = null; _dispatchForestWorkCache = null;
+    resetYieldWalkerBuckets(); resetSpatialBuckets();
+  }
+}
 let _dispatchArraySeq = 0;
 const _dispatchArrayIds = new WeakMap();
 function dispatchArrayId(arr) {
@@ -34,7 +42,7 @@ function dispatchArrayId(arr) {
   return id;
 }
 function withDispatchReadCache(fn) {
-  if (_dispatchReadCache) return fn();
+  if (_dispatchReadCache || _dispatchCacheDisabled) return fn();
   _dispatchReadCache = new Map();
   try { return fn(); } finally { _dispatchReadCache = null; }
 }
@@ -66,11 +74,11 @@ function resetYieldWalkerBuckets() {
   _yieldBucketUsedKeys.length = 0; _yieldWalkersActive = false;
 }
 function noteYieldWalker(v) {
-  if (!_yieldWalkersActive || !v.path?.length || v._yieldWalkerGen === _yieldWalkerGen || !yieldEligibleState(v.state)) return;
+  if (_dispatchCacheDisabled || !_yieldWalkersActive || !v.path?.length || v._yieldWalkerGen === _yieldWalkerGen || !yieldEligibleState(v.state)) return;
   v._yieldWalkerGen = _yieldWalkerGen; addYieldWalkerToBucket(v);
 }
 function updateYieldWalkerBucket(v) {
-  if (!_yieldWalkersActive || v._yieldWalkerGen !== _yieldWalkerGen) return;
+  if (_dispatchCacheDisabled || !_yieldWalkersActive || v._yieldWalkerGen !== _yieldWalkerGen) return;
   const key = yieldBucketKey(v);
   if (key === v._yieldBucketKey) return;
   addYieldWalkerToBucket(v);
@@ -85,7 +93,7 @@ function addVillagerToBucket(v) {
   arr.push(v); v._spatialBucketKey = key;
 }
 function ensureSpatialBuckets() {
-  if (_spatialBucketsActive) return;
+  if (_dispatchCacheDisabled || _spatialBucketsActive) return;
   if (!_spatialBucketArray) _spatialBucketArray = new Array((GRID_W + 2) * (GRID_W + 2)).fill(null);
   _spatialBucketStride = GRID_W + 2; _spatialBucketsActive = true;
   for (const w of villagers) addVillagerToBucket(w);
@@ -95,13 +103,13 @@ function resetSpatialBuckets() {
   _spatialBucketUsedKeys.length = 0; _spatialBucketsActive = false;
 }
 function noteVillagerMoved(v) {
-  if (!_spatialBucketsActive) return;
+  if (_dispatchCacheDisabled || !_spatialBucketsActive) return;
   const key = villagerBucketKey(v);
   if (key === v._spatialBucketKey) return;
   addVillagerToBucket(v);
 }
 function withTickDispatchCache(fn) {
-  if (_dispatchReadCache) return fn();
+  if (_dispatchReadCache || _dispatchCacheDisabled) return fn();
   _dispatchReadCache = new Map();
   _dispatchForestWorkCache = new Map();
   try { return fn(); } finally { _dispatchReadCache = null; _dispatchForestWorkCache = null; }
@@ -112,9 +120,12 @@ function invalidateDispatchRoleCounts() {
 function markDispatchDirty() {
   if (_dispatchReadCache && _dispatchReadCache.size) _dispatchReadCache.clear();
 }
+// Test-only differential switch: false runs the original uncached scans and
+// full-villager crowd loops. Change it between steps, never mid-tick.
+p2.dispatchCache = { setDisabled: setDispatchCacheDisabled, isDisabled: () => _dispatchCacheDisabled };
 function memoDispatchRead(key, fn) {
   const cache = _dispatchReadCache;
-  if (!cache) return fn();
+  if (!cache || _dispatchCacheDisabled) return fn();
   if (cache.has(key)) return cache.get(key);
   const value = fn();
   cache.set(key, value);

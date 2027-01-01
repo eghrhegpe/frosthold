@@ -202,6 +202,7 @@ function tradeExecute(quoteId, requestedBatches) {
 
   // 先扣输入。食物统一走 p2.food.consume（保留品类守恒与既有账本观察）；
   // 失败时按操作前快照原子恢复口粮品类与粮仓位置，再退回输入资源，避免只留下部分口粮或改变品类结构。
+  markDispatchDirty();
   const foodTypesBefore=resources.foodTypes?{...resources.foodTypes}:null;
   const granaryStocksBefore=typeof granaries==='function'?granaries().map(b=>[b,b.foodStock||0]):[];
   const restoreFood=()=>{

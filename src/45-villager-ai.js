@@ -446,7 +446,19 @@ function nearestJob(v,skip,region){return productionQueue(v,skip,region)[0]?.job
 function yieldToTraffic(v,dt){
  const cx=Math.floor(v.x+HALF_W)-HALF_W+.5,cz=Math.floor(v.z+HALF_H)-HALF_H+.5;
  let nearest=.85,sideX=0,sideZ=0;
- if(!_yieldWalkersActive){
+ if(_dispatchCacheDisabled){
+  for(const w of villagers){
+   if(w===v||w.state==='idle'||!w.path?.length||!['toSupply','toSite','toBuild','toWork','toRock','toRoad','return'].includes(w.state))continue;
+   const dx=w.tx-w.x,dz=w.tz-w.z,len=Math.hypot(dx,dz);
+   if(len<.01)continue;
+   const x=v.x-w.x,z=v.z-w.z,along=(x*dx+z*dz)/len,lateral=(x*dz-z*dx)/len;
+   if(along<-.18||along>len+.32||along>=nearest||Math.abs(lateral)>.47)continue;
+   nearest=along;
+   const sign=lateral<0?-1:1;
+   sideX=sign*dz/len;sideZ=-sign*dx/len;
+  }
+ } else {
+  if(!_yieldWalkersActive){
   if(!_yieldBucketArray)_yieldBucketArray=new Array((GRID_W+2)*(GRID_W+2)).fill(null);
   _yieldBucketStride=GRID_W+2;_yieldWalkersActive=true;_yieldWalkerGen++;
   for(const w of villagers)if(w.path?.length&&yieldEligibleState(w.state)){w._yieldWalkerGen=_yieldWalkerGen;addYieldWalkerToBucket(w);}
@@ -468,6 +480,7 @@ function yieldToTraffic(v,dt){
    const sign=lateral<0?-1:1;
    sideX=sign*dz/len;sideZ=-sign*dx/len;
   }
+ }
  }
  if(nearest===.85)return false;
  const step=Math.min(.09,dt*1.15);
@@ -578,17 +591,27 @@ function moveAlongPath(v,dt,speed){
  // Maintain forward progress and converge on the original waypoint.
  if(d>.22&&!inField(v.x,v.z)&&!inField(v.tx,v.tz)&&v.state!=='idle'&&v.path[v.pathIndex].resumeWork==null){
   let nearest=Math.min(.72,d);
-  ensureSpatialBuckets();
-  const vgx=Math.floor(v.x+HALF_W)+1,vgz=Math.floor(v.z+HALF_H)+1;
-  for(let bz=-1;bz<=1;bz++)for(let bx=-1;bx<=1;bx++){
-   const bucket=_spatialBucketArray[(vgx+bx)+(vgz+bz)*_spatialBucketStride];
-   if(!bucket)continue;
-   for(const w of bucket){
+  if(_dispatchCacheDisabled){
+   for(const w of villagers){
     if(w===v)continue;
     const x=w.x-v.x,z=w.z-v.z,along=x*ux+z*uz,side=x*uz-z*ux;
     if(along<0||along>=nearest||Math.abs(side)>.42)continue;
     nearest=along;
     turn=(side>.025?-1:1)*Math.min(1.25,(.43-Math.abs(side))*4);
+   }
+  }else{
+   ensureSpatialBuckets();
+   const vgx=Math.floor(v.x+HALF_W)+1,vgz=Math.floor(v.z+HALF_H)+1;
+   for(let bz=-1;bz<=1;bz++)for(let bx=-1;bx<=1;bx++){
+    const bucket=_spatialBucketArray[(vgx+bx)+(vgz+bz)*_spatialBucketStride];
+    if(!bucket)continue;
+    for(const w of bucket){
+     if(w===v)continue;
+     const x=w.x-v.x,z=w.z-v.z,along=x*ux+z*uz,side=x*uz-z*ux;
+     if(along<0||along>=nearest||Math.abs(side)>.42)continue;
+     nearest=along;
+     turn=(side>.025?-1:1)*Math.min(1.25,(.43-Math.abs(side))*4);
+    }
    }
   }
  }
@@ -855,6 +878,7 @@ function completeSurfaceRock(v,b,t,expectedRemaining=surfaceRockRemaining(t)){
  return 1;
 }
 function stepVillagers(dt){
+ if(_dispatchCacheDisabled)return stepVillagersImpl(dt);
  return withTickDispatchCache(()=>{resetYieldWalkerBuckets();resetSpatialBuckets();try{return stepVillagersImpl(dt);}finally{resetYieldWalkerBuckets();resetSpatialBuckets();}});
 }
 function stepVillagersImpl(dt){

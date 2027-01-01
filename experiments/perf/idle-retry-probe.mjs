@@ -19,6 +19,7 @@ if (!['default', 'raised'].includes(staffMode)) throw new Error('--staff must be
 const outPath = param('out', '/tmp/idle-retry-probe.json');
 const profileSteady = param('profileSteady', '');
 const completeAll = param('completeAll', '0') === '1';
+const cacheOff = param('cacheOff', '0') === '1';
 const verifyIndex = param('verifyIndex', '0') === '1';
 const opt = param('opt', '');
 const optParts = opt ? opt.split('+') : [];
@@ -139,6 +140,7 @@ async function runOne(N, sec) {
   const tBoot = performance.now();
   const g = bootGame(77, {tutorial: false, search: '?new=1&seed=77&size=64&tutorial=0', sourcePatch: patch64, experimentPatch: PROBE + '\n' + OPT_PATCH});
   const bootMs = performance.now() - tBoot;
+  if (cacheOff) g.sim.p2.dispatchCache?.setDisabled(true);
   const materialVersion = g.sim.materialVersion;
   if (materialVersion !== 2) throw new Error('synthetic pressure benchmark requires material v2; got ' + materialVersion);
   const tSetup = performance.now();
@@ -199,7 +201,7 @@ async function runOne(N, sec) {
     incompleteBuildings: sim.buildings.filter(b => b.progress < 1 || b.upgradeProgress != null).length,
     town, final: {time: +sim.gameTime.toFixed(2), pop: sim.villagers.length, idle: states.idle || 0, states,
       buildings: sim.buildings.length, groundLots: sim.groundLots.length, food: Math.round(sim.resources.food), wood: Math.round(sim.resources.wood)},
-    saveDigest, saveNote, verifyBad, stats, incomingIndex: sim.p2.__incomingIndexStats || null, woodCache: sim.p2.__woodQueryCacheStats || null, idleBackoff: sim.p2.__idleBackoffStats || null,
+    cacheOff, saveDigest, saveNote, verifyBad, stats, incomingIndex: sim.p2.__incomingIndexStats || null, woodCache: sim.p2.__woodQueryCacheStats || null, idleBackoff: sim.p2.__idleBackoffStats || null,
   };
 }
 
