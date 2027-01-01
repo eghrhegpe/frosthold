@@ -262,7 +262,7 @@ function gameApiRoadJobsSummary(){
   const t=j.t||grid[j.z*GRID_W+j.x];
   if(!t)continue;
   out.push({x:j.x,z:j.z,bridge:!!j.bridge,progress:gameApiRound(j.progress||0,3),
-   workTime:j.workTime||(j.bridge?3:1.5),cost:roadTileCost(t),
+   workTime:j.workTime||(j.bridge?3:1.5),cost:roadJobPaidWood(t),
    worker:j.worker?{state:j.worker.state,assigned:true}:null});
  }
  return out;
@@ -775,7 +775,7 @@ function gameApiExecute(action){
    return gameApiFail('cancelRoad 需要地图内整数坐标 x z','badArguments');
   const t=grid[action.z*GRID_W+action.x];
   if(!t||!t.roadSite||!roadJobAt(t))return gameApiFail('这里没有在建道路','notFound');
-  const refund=roadTileCost(t);
+  const refund=roadJobPaidWood(t);
   if(!cancelRoadJobAt(action.x,action.z,{refund:true}))return gameApiFail('取消失败','rejected');
   return {ok:true,result:{x:action.x,z:action.z,refund}};
  }

@@ -700,7 +700,7 @@ function familyEnsureBuildButton() {
   if (!bar || bar.querySelector('[data-build="dorm"]')) return;
   const btn = document.createElement('button');
   btn.dataset.build = 'dorm';
-  btn.textContent = '🏠 宿舍 · 20木';
+  btn.textContent = '🏠 宿舍 · '+buildCostShort('dorm');
   const rotate = bar.querySelector('#rotate');
   if (rotate && rotate.parentNode) rotate.parentNode.insertBefore(btn, rotate);
   else if (bar.appendChild) bar.appendChild(btn);
@@ -733,7 +733,7 @@ p2.familyBuildRows = function () {
   if (!familyEnabled()) return rows;
   if (rows.some(r => r[0] === 'dorm')) return rows;
   return rows.concat([[
-    'dorm', '宿舍', '20 木材',
+    'dorm', '宿舍', buildCostText('dorm'),
     '过渡住房，最多 2 户成年家庭；不能生育，幸福目标较低。',
   ]]);
 };

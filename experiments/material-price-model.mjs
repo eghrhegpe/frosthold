@@ -5,6 +5,8 @@ import {bootGame} from './game-api.mjs';
 
 const {sim,api}=bootGame(11,{});
 const defs=sim.buildingDefs;
+const legacyCosts=sim.p2.materialPrices?.legacy??Object.fromEntries(Object.entries(defs).map(([type,d])=>[type,d.cost]));
+const activeMaterialVersion=sim.p2.materialPrices?.version??1;
 const observation=api.observe();
 const liveRules={
  toolMultiplierAtZero:sim.p2.tools.mult(),toolStock:sim.resources.tools,
@@ -39,7 +41,8 @@ function quote(type,d){
 }
 const expected='bakery barn blacksmith dorm farm fisher gather granary hall house hunter lumber market mill mine plot school stoneHouse stonePit tailor tradingPost watch woodcutter'.split(' ');
 assert.deepEqual(Object.keys(defs).sort(),expected);
-const costs=Object.fromEntries(expected.map(k=>[k,quote(k,defs[k])]));
+const costs=Object.fromEntries(expected.map(k=>[k,quote(k,{cost:legacyCosts[k]})]));
+if(activeMaterialVersion===2)for(const k of expected)assert.deepEqual({...defs[k].cost},costs[k],k+' live D vs approved research price');
 assert.equal(costs.farm.wood,9*costs.plot.wood);
 assert.equal(costs.stoneHouse.wood,costs.house.wood);
 assert.equal(costs.stoneHouse.stone,upgrade.house.stone);
@@ -57,8 +60,8 @@ function materials(c,phase,tool,stoneMode='Surface'){
  return round((c.wood||0)*r['wood'+suffix]+(c.stone||0)*r['stone'+stoneMode+suffix]);
 }
 const rows=expected.map(k=>{
- const d=defs[k],c=costs[k],labor={legacyFull:materials(d.cost,'old','full'),HFull:materials(c,'H','full'),HBare:materials(c,'H','bare'),DBare:materials(c,'D','bare'),currentEtaBare:materials(c,'liveEta','bare'),sustainableFull:materials(c,'sustainable','full','Pit')};
- return {type:k,label:d.label,old:d.cost,candidate:c,tiles:d.w*d.d,jobs:d.jobs,bedCount:d.beds??null,storage:d.storageCapacity??null,labor,materialsPerTile:round(((c.wood||0)+(c.stone||0))/(d.w*d.d))};
+ const d=defs[k],c=costs[k],labor={legacyFull:materials(legacyCosts[k],'old','full'),HFull:materials(c,'H','full'),HBare:materials(c,'H','bare'),DBare:materials(c,'D','bare'),currentEtaBare:materials(c,'liveEta','bare'),sustainableFull:materials(c,'sustainable','full','Pit')};
+ return {type:k,label:d.label,old:legacyCosts[k],candidate:c,live:d.cost,tiles:d.w*d.d,jobs:d.jobs,bedCount:d.beds??null,storage:d.storageCapacity??null,labor,materialsPerTile:round(((c.wood||0)+(c.stone||0))/(d.w*d.d))};
 });
 const trade=[
  ['wood','stone',3,1,8],['stone','wood',4,1,8],['food','wood',8,1,6],['food','stone',6,1,6],
@@ -93,7 +96,7 @@ const horizon={
   sustainableFull:materials({wood:12,stone:10},'sustainable','full','Pit'),
   directToolFull:24,steadyToolFull:30,netWearPoints:36,steadyOrdinarySavingSeconds:round(6/.65-6-30/36)},
 };
-console.log(JSON.stringify({kind:'material-price-candidate-not-runtime',liveRules,rates,rows,upgrade,road,trade:tradeChecks,potential,horizon,recipes:{
+console.log(JSON.stringify({kind:'material-price-candidate-not-runtime',activeMaterialVersion,liveRules,rates,rows,upgrade,road,trade:tradeChecks,potential,horizon,recipes:{
  live: Object.fromEntries(expected.filter(k=>defs[k].recipe).map(k=>[k,defs[k].recipe])),
  candidate:{lumber:{wood:1},gather:{food:1},woodcutter:{inputs:{wood:1},outputs:{firewood:8},baseSeconds:12},surfaceRock:{stonePerEntity:1,wear:1}},
  retainedSmithBuffer:sim.p2.buildingBuffers.blacksmith,

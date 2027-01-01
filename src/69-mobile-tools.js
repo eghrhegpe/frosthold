@@ -104,13 +104,13 @@ function buildItems(){
   if(!buildGroups.some(g=>g[3].includes(key)))groupKeys.push(key);
  }
  return groupKeys.map(key=>{
-  if(key==='road')return {key,label:'道路',cost:'每格 2 木材 · 跨水架桥 6 木材',description:'移速 +35%，桥梁可跨水域'};
+  if(key==='road')return {key,label:'道路',cost:roadPriceText(),description:'移速 +35%，桥梁可跨水域'};
   if(key==='fell')return {key,label:'伐木',cost:'每棵成树 2 木材',description:'框选树木，幼树无产出'};
   if(key==='clearLand')return {key,label:'清理树石',cost:'同时伐木和采石',description:'框选区域派工'};
   if(key==='quarry')return {key,label:'开凿岩石',cost:'产出 5 石料',description:'框选岩石露头'};
   if(key==='demolish')return {key,label:'拆除',cost:'退部分木材',description:'框选拆除树木、岩石、道路与建筑；树石派工清理，建筑与道路按规则回收'} ;
   const [,label,cost,description]=rows.find(row=>row[0]===key);
-  return {key,label,cost,description,portrait:true};
+  return {key,label,cost:buildCostText(key),description,portrait:true};
  });
 }
 function buildCardStatus(key){
@@ -178,8 +178,8 @@ function quickItems(page){
   return [
    (()=>{const pending=roadJobs.map(j=>{const t=grid[j.z*GRID_W+j.x],pct=Math.floor((j.progress||0)*100),status=j.worker?(j.worker.state==='workingRoad'?'施工中':'居民前往中'):'等待空闲居民';return {t,j,pct,status}});
     return {key:'road',icon:'🛤️',label:'道路',short:'道路',value:count(t=>t.road),
-     detail:'每格 2 木材 · 跨水架桥 6 木材 · 需居民施工 · 移速 +35%'+(pending.length?'<br>在建道路 '+pending.length+' 格：'+pending.map(x=>`${x.j.bridge?'桥梁':'道路'} (${x.j.x}, ${x.j.z}) ${x.pct}% · ${x.status}`).join('；'):''),
-      actions:pending.map(x=>`<button data-cancel-road="${x.j.x},${x.j.z}">取消 (${x.j.x},${x.j.z}) 退 ${roadTileCost(x.t)} 木</button>`).join('')};
+     detail:roadPriceText()+' · 需居民施工 · 移速 +35%'+(pending.length?'<br>在建道路 '+pending.length+' 格：'+pending.map(x=>`${x.j.bridge?'桥梁':'道路'} (${x.j.x}, ${x.j.z}) ${x.pct}% · ${x.status}`).join('；'):''),
+      actions:pending.map(x=>`<button data-cancel-road="${x.j.x},${x.j.z}">取消 (${x.j.x},${x.j.z}) 退 ${roadJobPaidWood(x.t)} 木</button>`).join('')};
     })(),
     {key:'quarry',icon:'🪨',label:'岩石露头',short:'岩石',value:count(t=>t.type==='rock'),detail:'开凿 '+stoneSeconds()+' 秒 · 每块 5 石料 · 不再生'},
     {key:'clearing',icon:'🌲',label:'森林地块',short:'森林',value:standingTrees().size,detail:'每棵成树 2 木材 · 每块岩石 5 石料'},

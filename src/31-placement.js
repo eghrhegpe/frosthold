@@ -144,7 +144,10 @@ const roadLand=t=>!!t&&!spaceCompatReason('road',t);
 const roadBridgeLand=t=>!!t&&t.type==='water'&&!spaceCompatReason('bridge',t);
 const roadTraversable=t=>roadLand(t)||roadBridgeLand(t);
 const roadEndpoint=t=>!!t&&(roadLand(t)||!!(t.road&&t.type==='water'&&roadBridgeLand(t)));
-const roadTileCost=t=>t.type==='water'?6:2;
+function roadPriceWood(bridge){return entityMaterialsEnabled()?(bridge?2:1):(bridge?6:2)}
+const roadTileCost=t=>roadPriceWood(t.type==='water');
+function roadPriceText(){return '每格 '+roadPriceWood(false)+' 木材 · 跨水架桥 '+roadPriceWood(true)+' 木材'}
+function roadJobPaidWood(t){const job=roadJobAt(t);return entityMaterialsEnabled()&&Number.isFinite(job?.paidWood)?job.paidWood:roadTileCost(t)}
 // 道路施工任务：玩家铺路时先扣木材、标出工地，空闲村民到场施工后才成为可通行道路/桥。
 let roadJobs=[];
 const roadJobAt=t=>roadJobs.find(j=>j.x===t.x&&j.z===t.z);
@@ -161,6 +164,7 @@ function addRoadSiteMesh(t){
 function removeRoadSiteMesh(t){if(t.roadSiteMesh){world.remove(t.roadSiteMesh);t.roadSiteMesh=null}}
 function finishRoadTile(t){
  if(!t)return;
+ if(entityMaterialsEnabled()&&!Number.isFinite(t.roadPaidWood))t.roadPaidWood=roadJobPaidWood(t);
  removeRoadSiteMesh(t);t.roadSite=false;
  roadJobs=roadJobs.filter(j=>j.x!==t.x||j.z!==t.z);
  if(!t.road){t.bridge=t.type==='water';t.road=true;addRoadMesh(t)}
@@ -173,21 +177,22 @@ function cancelRoadJobAt(x,z,{refund=true,silent=false}={}){
  const worker=job.worker;job.worker=null;
  // 施工者若正前往/正在铺这一格，释放回空闲；只取消道路任务，共用清障任务继续完成。
  if(worker&&worker.job===job)releaseVillager(worker);
+ const cost=roadJobPaidWood(t);
  roadJobs=roadJobs.filter(j=>j!==job);
  removeRoadSiteMesh(t);t.roadSite=false;
- const cost=roadTileCost(t);
+ delete t.roadPaidWood;
  if(refund)resources.wood+=cost;
  _spotsVersion++;shadowDirty=true;
  if(!silent){refreshHUD();message('已取消'+(t.type==='water'?'桥梁':'道路')+'施工，退还 '+cost+' 木材。');}
  return true;
 }
-const roadDemolishRefund=t=>Math.max(1,Math.floor(roadTileCost(t)*.5));
+const roadDemolishRefund=t=>entityMaterialsEnabled()?Math.floor((t.roadPaidWood??0)*.5):Math.max(1,Math.floor(roadTileCost(t)*.5));
 function removeRoadTile(t,{refund=true}={}){
  if(!t||!t.road)return null;
  if(t.roadMesh){world.remove(t.roadMesh);t.roadMesh=null}
  removeRoadSiteMesh(t);const wasWater=t.bridge||t.type==='water';
  t.road=false;t.bridge=false;t.roadSite=false;
- const amount=refund?roadDemolishRefund(t):0;if(amount)resources.wood+=amount;
+ const amount=refund?roadDemolishRefund(t):0;delete t.roadPaidWood;if(amount)resources.wood+=amount;
  _spotsVersion++;shadowDirty=true;
  return {x:t.x,z:t.z,refund:amount,water:wasWater};
 }
@@ -207,7 +212,7 @@ function demolishTilesQuote(tiles){
   else if(t.road){doneRoads.push(t);removedCells.add(t)}
  }
  const {jobs,wood,stone}=clearingQuote(valid,'clearLand',{clearedCells:removedCells});
- const pendingRoadRefund=pendingRoads.reduce((n,t)=>n+roadTileCost(t),0);
+ const pendingRoadRefund=pendingRoads.reduce((n,t)=>n+roadJobPaidWood(t),0);
  const doneRoadRefund=doneRoads.reduce((n,t)=>n+roadDemolishRefund(t),0);
  const buildingRefund=allowedBuildings.reduce((n,b)=>n+(typeof buildingDemolishWoodRefund==='function'?buildingDemolishWoodRefund(b):0),0);
  const busyClear=valid.filter(t=>excavations.some(q=>q.t===t)).length;
@@ -228,7 +233,7 @@ function applyDemolishTiles(tiles){
  let cancelled=0,cancelledRefund=0,removedRoads=0,roadRefund=0;
  for(const t of q.tiles){
   if(t.roadSite&&roadJobAt(t)){
-   if(cancelRoadJobAt(t.x,t.z,{refund:true,silent:true})){cancelled++;cancelledRefund+=roadTileCost(t)}
+   const paid=roadJobPaidWood(t);if(cancelRoadJobAt(t.x,t.z,{refund:true,silent:true})){cancelled++;cancelledRefund+=paid}
   }else if(t.road){
    const r=removeRoadTile(t,{refund:true});if(r){removedRoads++;roadRefund+=r.refund}
   }
@@ -301,7 +306,7 @@ function pave(path,instant=false){
  if(instant){
   clearRegrowth(new Set(fresh.map(t=>t.z*GRID_W+t.x)));clearForestCells(fresh);
   for(const t of fresh)if(t.type==='rock')removeBoulder(t);
-  for(const t of fresh)finishRoadTile(t);
+  for(const t of fresh){if(entityMaterialsEnabled())t.roadPaidWood=roadTileCost(t);finishRoadTile(t)}
   shadowDirty=true;refreshHUD();message('已铺 '+fresh.length+' 格道路'+(bridges?'（含 '+bridges+' 格桥梁）':'')+'，消耗 '+wood+' 木材。');
   return true;
  }
@@ -310,7 +315,7 @@ function pave(path,instant=false){
   if(jobs.has(t))queueClearJob(jobs.get(t));
   else if(!waiting.has(t))clearRegrowth(new Set([t.z*GRID_W+t.x]));
   const job={x:t.x,z:t.z,t,progress:0,workTime:t.type==='water'?3:1.5,bridge:t.type==='water',worker:null};
-  roadJobs.push(job);t.roadSite=true;addRoadSiteMesh(t);
+  if(entityMaterialsEnabled())job.paidWood=roadTileCost(t);roadJobs.push(job);t.roadSite=true;addRoadSiteMesh(t);
  }
  shadowDirty=true;refreshHUD();
  message('已规划 '+fresh.length+' 格道路'+(bridges?'（含 '+bridges+' 格桥梁）':'')+'，消耗 '+wood+' 木材；空闲居民将到场施工。');

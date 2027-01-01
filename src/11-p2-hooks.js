@@ -50,7 +50,7 @@
 //      注意：resources 对象在 load() 里会被存档对象整体替换，所以「新开局初始值」要在自己文件顶部直接写
 //      resources.xxx / deliveries.xxx；p2.afterLoad 只负责读档后的回填与迁移。save() 原样保存 resources/deliveries。
 function buildCostText(type){
- const c=buildingDefs[type]?.cost||{};
+ const c=materialBuildingCost(type);
  const parts=[];
  if(c.wood)parts.push(`${c.wood} 木材`);
  if(c.stone)parts.push(`${c.stone} 石料`);
@@ -58,7 +58,7 @@ function buildCostText(type){
  return parts.length?parts.join(' + '):'免费';
 }
 function buildCostShort(type){
- const c=buildingDefs[type]?.cost||{};
+ const c=materialBuildingCost(type);
  return `${c.wood?`${c.wood}木`:''}${c.stone?`${c.stone}石`:''}${c.food?`${c.food}粮`:''}`||'免费';
 }
 function buildShortDesc(type){
@@ -92,5 +92,5 @@ const p2={
 p2.finishReturn=function(v){v.carry=null;v.carryAmount=0;v.cargo.visible=false;if(v.job){v.job.workers=v.job.workers.filter(w=>w!==v);v.job=null}v.state='idle'};
 p2.isProductive=type=>p2.baseProductive.includes(type)||p2.pages.productionTypes.includes(type);
 p2.isJobType=type=>p2.baseProductive.includes(type)||!!p2.jobs[type];
-p2.addBuildButton=(type,label)=>{$('buildbar').querySelector('#rotate').insertAdjacentHTML('beforebegin',`<button data-build="${type}">${label}</button>`)};
+p2.addBuildButton=(type,label)=>{$('buildbar').querySelector('#rotate').insertAdjacentHTML('beforebegin',`<button data-build="${type}">${label.split(' · ')[0]} · ${buildCostShort(type)}</button>`)};
 p2.overviewExtraHtml=()=>p2.pages.overviewLines.map(fn=>{const line=typeof fn==='function'?fn():'';return line?`<div class="pageSection"${typeof fn==='function'&&fn.overviewRow?` data-overview-row="${fn.overviewRow}"`:''}>${line}</div>`:'';}).join('');

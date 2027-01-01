@@ -266,7 +266,7 @@ function schoolUninstallHooks(){
 // ---- UI 注册（仅启用时；关闭时建造页/生产管理/总览/建造条均无学校）----
 function schoolRegisterUI(){
   if(!p2.pages.newBuild.some(r=>r[0]==='school')){
-    p2.pages.newBuild.push(['school','学校','30 木材 + 10 石料',
+    p2.pages.newBuild.push(['school','学校',buildCostText('school'),
       '3×3，1 个教师岗位。2 年成年，未成年不能上岗；儿童入学累计学习约 24 秒后毕业，受教育成年工人产量 +20%。']);
   }
   if(!p2.pages.productionTypes.includes('school'))p2.pages.productionTypes.push('school');

@@ -10,7 +10,7 @@
 //   * 商队计时挂在 p2.onStep（19 之后注册），不新增 setInterval 或第二套事件系统。
 //   * resources.trade 仅在存在贸易站或已有 trade 存档时惰性创建；旧档无贸易站时不回填新键。
 
-const TRADE_POST_COST = { wood: 35, stone: 15 };
+const TRADE_POST_COST = materialBuildingCost("tradingPost");
 const TRADE_POST_W = 3;
 const TRADE_POST_D = 3;
 const TRADE_POST_JOBS = 1;
@@ -32,7 +32,7 @@ const TRADE_RESOURCE_NAMES = {
 
 // 每一项都是“一批”的固定报价。maxBatches 同时表示本批商队可供应的成交批数/库存限额；
 // 玩家输入库存、食物仓容、工具上限和该限额共同决定一次最多能成交多少批。
-const TRADE_QUOTES = [
+const LEGACY_TRADE_QUOTES = [
   { id: 'wood_to_stone', fromKey: 'wood', fromCost: 10, toKey: 'stone', toAmount: 3, maxBatches: 8,
     label: '10 木材 → 3 石料' },
   { id: 'stone_to_wood', fromKey: 'stone', fromCost: 8, toKey: 'wood', toAmount: 4, maxBatches: 8,
@@ -53,6 +53,13 @@ const TRADE_QUOTES = [
     label: '4 铁矿石 → 1 工具' },
 ];
 
+const ENTITY_TRADE_PRICES={wood_to_stone:[3,1],stone_to_wood:[4,1],food_to_wood:[8,1],food_to_stone:[6,1]};
+const TRADE_QUOTES=LEGACY_TRADE_QUOTES.map(q=>{
+ const price=entityMaterialsEnabled()&&ENTITY_TRADE_PRICES[q.id];
+ if(!price)return q;
+ const [fromCost,toAmount]=price;
+ return {...q,fromCost,toAmount,label:fromCost+' '+TRADE_RESOURCE_NAMES[q.fromKey]+' → '+toAmount+' '+TRADE_RESOURCE_NAMES[q.toKey]};
+});
 function tradeResourceName(key) {
   return TRADE_RESOURCE_NAMES[key] || key || '物资';
 }

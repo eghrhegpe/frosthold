@@ -1,3 +1,10 @@
+// 发布已注册的全部价格，模板按钮不成为第二套定价。
+configureMaterialBuildingCosts();
+for(const button of document.querySelectorAll('#buildbar [data-build]')){
+ const type=button.dataset.build;
+ if(buildingDefs[type])button.textContent=button.textContent.split(' · ')[0]+' · '+buildCostShort(type);
+ else if(type==='road')button.textContent='道路 · '+roadPriceWood(false)+'木';
+}
 // Starter buildings placed in the central clearing.
 function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},...(type==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
 // 所有世界共用同一套默认初始化：议事厅、九格田、护林小屋与起始道路。
@@ -13,6 +20,7 @@ function seedStarterRoads(){
   const t=grid[(z+HALF_H)*GRID_W+x+HALF_W];
   if(!roadLand(t)||t.type==='rock'||t.road)return;
   t.road=true;
+  if(entityMaterialsEnabled())t.roadPaidWood=0;
   addRoadMesh(t);
  };
  for(let z=-3;z<=2;z++)for(let x=-3;x<=2;x++){
@@ -43,11 +51,11 @@ function toolHint(){
  if(mobileHUD.matches){
   if(mode==='select')return '单指平移 · 双指缩放 · 轻点建筑查看';
   if(mode==='plot')return '耕地 · 点第一角，再点另一角或拖动圆环。';
-  if(mode==='road')return '道路 · 点起点，再点终点或拖圆环，每格 2 木材（跨水架桥每格 6 木材）。';
+  if(mode==='road')return '道路 · 点起点，再点终点或拖圆环，每格 '+roadPriceWood(false)+' 木材（跨水架桥每格 '+roadPriceWood(true)+' 木材）。';
   return buildingDefs[mode].label+' · 点地图选址，拖预览调整，拖空地平移。';
  }
  if(mode==='plot')return '左键拖出矩形，绿格直接施工，金格先清石再耕种，跳过红格。Esc 取消。';
- if(mode==='road')return '左键拖出道路，松开铺设，每格 2 木材（跨水架桥每格 6 木材）。Esc 取消。';
+ if(mode==='road')return '左键拖出道路，松开铺设，每格 '+roadPriceWood(false)+' 木材（跨水架桥每格 '+roadPriceWood(true)+' 木材）。Esc 取消。';
  if(mode==='select')return '左键旋转视角，右键平移，点击建筑查看信息。';
  return '放置'+buildingDefs[mode].label+'：点击绿色预览位置确认。';
 }
@@ -243,7 +251,7 @@ function housingClosurePlan(b,{houseLoss=0,housingExcluded=[]}={}){
 }
 function buildingDemolishWoodRefund(b){
  if(!b)return 0;
- return b.progress<1?(b.materialsDelivered||0):Math.floor((buildingDefs[b.type]?.cost?.wood||0)*.35);
+ return b.progress<1?(b.materialsDelivered||0):Math.floor((entityMaterialsEnabled()?(b.materialsDelivered||0):(buildingDefs[b.type]?.cost?.wood||0))*.35);
 }
 function demolitionBlockReason(b,opts={}){
  if(!b)return '建筑不存在';
