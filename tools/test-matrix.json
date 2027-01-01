@@ -517,7 +517,8 @@
       "commands": [
         [
           "node",
-          "tests/economy-conservation.mjs"
+          "tests/economy-conservation.mjs",
+          "--long-only"
         ]
       ],
       "coverage": {
@@ -528,7 +529,7 @@
           "EC exact oracle",
           "stone",
           "negative",
-          "long conservation"
+          "long conservation (EC3 only; quick is separately required)"
         ]
       },
       "historicalSeconds": 74.57,

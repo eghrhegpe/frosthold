@@ -80,6 +80,39 @@ test('granular browser groups compress hot UI changes without core or full brows
 test('unknown source and unresolved Git enlarge, never guess safe',()=>{for(const file of ['src/999-unmapped.js','src/16-new-unknown.js','<unresolved-git-diff>','../unsafe']){const p=select([file]);assert.ok(p.unknown.length);assert.ok(p.selected.some(g=>g.id==='core'));assert.ok(p.selected.some(g=>g.id==='browser'));}});
 test('release includes unchanged full and long cases with independent axes',()=>{const full=ids([],'full'),rel=ids([],'release');assert.ok(full.every(x=>rel.includes(x)));assert.ok(['release-longrun','release-bootstrap','browser','material-full','economy-full','core'].every(x=>rel.includes(x)));const long=matrix.groups.find(g=>g.id==='release-longrun');assert.deepEqual(long.coverage.years,[1,5,10]);assert.ok(long.commands[0].includes('--years=1,5,10'));});
 test('actual result guards reject exit failure, empty, skipped, audit false-green and shortened longrun',()=>{assert.ok(!resultOK(['node','x'],1,'PASS good'));assert.ok(!resultOK(['node','x'],0,''));assert.ok(!resultOK(['node','x'],0,'PASS good\nSKIP rest'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 2/3 passed; 1 failed'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 0/0 passed; 0 failed'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY []'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY [{"years":5,"freeClean":true,"chalClean":true,"diffs":0,"loadDiffs":0,"final":{"pop":5}}]'));assert.ok(resultOK(['node','tests/core.mjs','--parallel-core'],0,'CORE SUMMARY: 523/523 passed; booted 421 fresh sims'));});
+test('economy long supplement selects exactly one short and one long partition, never duplicates the short fixture',()=>{
+ const path='tests/economy-conservation.mjs',short=['node',path,'--quick'],long=['node',path,'--long-only'];
+ for(const s of [select([],'full'),select([],'release'),select([path]),select(['src/999-unmapped.js'])]){
+  const cmds=s.selected.flatMap(g=>g.commands).filter(a=>a.includes(path));
+  assert.deepEqual(cmds,[short,long]);
+ }
+ assert.deepEqual(select([],'quick').selected.flatMap(g=>g.commands).filter(a=>a.includes(path)),[short]);
+ // Even a future rule selecting only the long supplement must also select the quick group.
+ const custom={...matrix,rules:[{match:'^target$',groups:['economy-full'],reason:'long only rule'}]};
+ assert.deepEqual(select(['target'],'changed',custom).selected.map(g=>g.id),['economy-quick','economy-full']);
+ // Same test entry and actual partition dispatcher drive the non-executing CLI plan.
+ for(const [flags,wanted] of [[[],['short','long']],[['--quick'],['short']],[['--long-only'],['long']]]){
+  const output=execFileSync(process.execPath,[path,...flags,'--plan'],{encoding:'utf8'});
+  const p=JSON.parse(output.trim().slice('ECONOMY-CONSERVATION-PLAN '.length));
+  assert.deepEqual(p.partitions,wanted);assert.equal(p.plannedLongTicks,wanted.includes('long')?36000:0);assert.equal(p.plannedYearLoads,wanted.includes('long')?5:0);
+ }
+ assert.throws(()=>execFileSync(process.execPath,[path,'--quick','--long-only','--plan'],{stdio:'pipe'}));
+ const g=matrix.groups.find(g=>g.id==='economy-full'),old={...g,commands:[['node',path]]};
+ assert.notEqual(fingerprint(g,{},{}),fingerprint(old,{},{}),'old full receipt must not satisfy the distinct partition');
+});
+test('economy partition receipts reject truncated, duplicate, substituted, shortened or incomplete runs',()=>{
+ const path='tests/economy-conservation.mjs',short=['node',path,'--quick'],long=['node',path,'--long-only'];
+ const shortCases=[['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',12]].flatMap(([p,n])=>Array.from({length:n},(_,i)=>'PASS '+p+i+' exact'));
+ const longCases=Array.from({length:7},(_,i)=>'PASS EC3.'+(i+1)+' exact');
+ const shortBody=shortCases.join('\n')+'\nECONOMY-CONSERVATION-PARTITION {"partition":"short","passed":70,"failed":0,"boots":42}\n';
+ const longBody=longCases.join('\n')+'\nECONOMY-CONSERVATION-SUMMARY {"actualTicks":36000,"yearLoads":5}\nECONOMY-CONSERVATION-PARTITION {"partition":"long","passed":7,"failed":0,"boots":1}\n';
+ const shortLog=shortBody+'ECONOMY-CONSERVATION-QUICK: 70/70 passed',longLog=longBody+'ECONOMY-CONSERVATION-LONG: 7/7 passed';
+ assert.ok(resultOK(short,0,shortLog));assert.ok(resultOK(long,0,longLog));
+ assert.ok(resultOK(['node',path],0,shortBody+longBody+'ECONOMY-CONSERVATION: 77/77 passed'));
+ for(const bad of [shortLog.replace(shortCases[0]+'\n',''),shortLog.replace(shortCases[0],shortCases[1]),shortLog.replace(shortCases[0],'PASS EC4 replaced'),shortLog.replace('"partition":"short"','"partition":"long"')])assert.ok(!resultOK(short,0,bad));
+ for(const bad of [longLog.replace('36000','35999'),longLog.replace('"yearLoads":5','"yearLoads":4'),longLog.replace(longCases[0]+'\n',''),longLog.replace(longCases[0],longCases[1]),shortBody+longLog])assert.ok(!resultOK(long,0,bad));
+ assert.ok(!resultOK(long,0,shortLog));assert.ok(!resultOK(short,0,longLog));assert.ok(!resultOK(long,1,longLog));
+});
 test('heating fuel contract selected and cannot be green with truncated result',()=>{
  must(['tests/heating-fuel.mjs'],['economy-quick']);
  const g=matrix.groups.find(g=>g.id==='economy-quick'),cmd=['node','tests/heating-fuel.mjs'];
@@ -106,7 +139,10 @@ test('actual tool coverage contract selected; shortened result rejected',()=>{
 test('balance contract selected; missing bed/buffer contract rejected',()=>{
  const cmd=['node','tests/balance-contracts.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const full=[1,2,3,4,5,6,7].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 7/7';
+ const full=[1,2,3,4,5,6,7,8].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 8/8';
+ assert.ok(!resultOK(cmd,0,full.replace('PASS B8 exact\n','').replace('8/8','7/7')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS B8 exact','PASS B7 duplicate')));
+ assert.ok(!resultOK(cmd,0,full+'\nPASS B8 duplicate'));
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS B7 exact','')));
 });
 test('woodcutter speed contract selected; missing half-coverage result rejected',()=>{
