@@ -172,7 +172,6 @@ function depotGeometry(){
  Object.assign(DEPOT_GUARD,g);
  return DEPOT_GUARD;
 }
-function depotGuardSignature(){return depotGuardState()} // 兼容旧探针名（签名已内联进 depotGuardState 的校验）
 // 连通块标记：walkMask 是当前状态的 walkable 位图，blockStamp 用时间戳数组标候选占地（≤9 格），
 // 内层循环只碰类型化数组，不再反复调用 walkable()/Set.has()。
 function depotLabelComponents(comp,q,mask,W,H,blockStamp,stamp){
@@ -330,7 +329,27 @@ function depotSealReason(type,x,z,rot,cells=null){
   if(G.mask[k]&&G.comp[k]===village)touchesVillage=true;
  }
  if(!touchesVillage)return ''; // 占地全在原村庄块之外：块内结构与邻厅块都不变
- return depotSealedAfter(G,stamp,W,H)?'会把中央堆场围死：施工期间堆场周围没有任何可走的交付格（至少留一条能走到堆场的通道）':'';
+ return depotSealedAfter(G,stamp,W,H)?DEPOT_SEAL_TEXT:'';
+}
+// Informational only: count distinct exterior walkable cells and connections to
+// the hall-adjacent village component. A proposed footprint is fully blocked
+// during construction; ignore temporary worker reservations, not terrain.
+function siteExteriorAccess(b,proposed=false){
+ const cells=footprintCells(b.type,b.x,b.z,b.rot??0);
+ if(!cells.length||cells.some(t=>!t))return null;
+ const W=GRID_W,H=GRID_H,N=W*H,foot=new Set(cells.map(t=>t.z*W+t.x));
+ const mask=new Uint8Array(N),comp=new Int32Array(N),q=new Int32Array(N),edge=new Set();
+ for(let k=0;k<N;k++)mask[k]=(!proposed||!foot.has(k))&&walkable(k%W,Math.floor(k/W))?1:0;
+ const sizes=depotLabelComponents(comp,q,mask,W,H,null,0),village=depotVillageComp(comp,sizes,W,H);
+ for(const t of cells)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  const x=t.x+dx,z=t.z+dz,k=z*W+x;
+  if(x>=0&&x<W&&z>=0&&z<H&&!foot.has(k)&&mask[k])edge.add(k);
+ }
+ return {exteriorWalkable:edge.size,villageReachable:village<0?null:[...edge].filter(k=>comp[k]===village).length};
+}
+function siteExteriorAccessText(a){
+ if(!a)return '';
+ return `外围可走 ${a.exteriorWalkable} 格 · 议事厅相邻主区域连通 ${a.villageReachable??'未知'} 格（不计临时占位）`;
 }
 function sendVillager(v,x,z,state,job=null,route=null){
  // A fresh assignment cannot inherit the old clock; same-cycle station moves carry a waypoint marker.

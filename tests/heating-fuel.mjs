@@ -7,6 +7,10 @@ const { sim, api } = bootGame(37);
 const { resources, buildings, groundLots, p2 } = sim;
 const hall = buildings.find(b => b.type === 'hall');
 assert.equal(sim.villagers.length, 5);
+// This zero-time fixture isolates completed occupied housing. New worlds
+// now start with a blueprint, not the old free completed hall.
+hall.progress = 1;
+hall.stage = 'complete';
 hall.occupants = 5;
 hall.inputs.firewood = 0;
 

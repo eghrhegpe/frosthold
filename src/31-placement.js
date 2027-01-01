@@ -16,7 +16,7 @@ rangeOverlay.visible=false;
 rangeOverlay.renderOrder=20;
 scene.add(rangeOverlay);
 function forestCandidateText({cut,plant}){
- return `可采伐 ${cut.length} 棵 · 可种植 ${plant.length} 处`;
+ return `可采伐候选 ${cut.length} 棵（实际采伐受储备、额度及认领限制） · 可种植 ${plant.length} 处`;
 }
 function drawRangeMarkers(cloud,points){
  const geometry=cloud.geometry;
@@ -42,7 +42,8 @@ function showWorkRange(x,z){
   const candidates=forestryCandidates(b,{footprint,cut:true,plant:true});
   points=candidates.cut;
   plants=candidates.plant;
-  label=`金色可采伐 ${points.length} 棵 · 绿色可种植 ${plants.length} 处`;
+  const mature=treePositions.reduce((n,p,id)=>n+(!removedForest.has(id)&&!stumps.has(id)&&forestRange(b,id)&&!footprint.has(grid[p.cell])?1:0),0);
+  label=`范围内成树 ${mature} 棵 · 金色可采伐候选 ${points.length} 棵（非保证可采伐） · 绿色可种植 ${plants.length} 处`;
  }else if(mine){
   points=grid.filter(t=>ironSite(t)&&!t.build&&!footprint.has(t)&&Math.hypot(t.wx-x,t.wz-z)<=radius).map(t=>({x:t.wx,z:t.wz}));
   label=`🪨 ${points.length}`;
@@ -262,7 +263,9 @@ function applyDemolishTiles(tiles){
 }
 function applyDemolishPlan(start,end){return applyDemolishTiles(rectanglePoints(start,end).map(planCell).filter(Boolean))}
 function roadPath(a,b){
- const start=planCell(a),end=planCell(b);
+ return roadPathTiles(planCell(a),planCell(b));
+}
+function roadPathTiles(start,end){
  if(!roadEndpoint(start)||!roadEndpoint(end))return [];
  const queue=[start],parent=new Map([[start,null]]);
  const trees=standingTrees();
@@ -409,10 +412,13 @@ function updatePreview({x,z},why){
   else if(o.isMesh&&o.userData.baseColor)o.material.color.copy(o.userData.baseColor).lerp(tint,why ? .45 : .08);
  });
  const cells=footprintCells(mode,x,z,rotation);
+ // 堆场交付区提示（复用 depotGeometry 的同一份几何，不另写半径）：普通预览淡黄；会把堆场围死时整片交付区转红。
+ const sealHit=why===DEPOT_SEAL_TEXT;
+ const zone=typeof depotGeometry==='function'?depotGeometry().depot.map(k=>grid[k]):[];
  if(mode==='mine'){
   const sites=grid.filter(t=>ironSite(t)&&!cells.includes(t));
-  showCells([...cells,...sites],t=>cells.includes(t)?(why?planBad:planGood):planRock);
- }else showCells(cells,t=>why?planBad:t.type==='rock'?planRock:planGood);
+  showCells([...cells,...sites,...zone],t=>cells.includes(t)?(why?planBad:planGood):zone.includes(t)?(sealHit?planBad:0xffd94a):planRock);
+ }else showCells([...cells,...zone],t=>cells.includes(t)?(why?planBad:t.type==='rock'?planRock:planGood):zone.includes(t)?(sealHit?planBad:0xffd94a):planGood);
 }
 function planCorners({start:a,end:b}){
  if(samePoint(a,b))return [a];
@@ -490,6 +496,12 @@ function describePlan(plan,touch){
   if(!why&&buildingDefs[mode]?.beds)text+=' · '+houseOrderBudgetText();
   if(!why&&mode==='stonePit')text+=' · 地下剩余 '+pitStock(footprintCells(mode,end.x,end.z,rotation))+' 石料';
   if(!why&&preview)text+=siteClearingQuote(footprintCells(mode,end.x,end.z,rotation));
+  if(!why&&preview){
+   const b={type:mode,x:end.x,z:end.z,rot:rotation},footprint=new Set(footprintCells(mode,end.x,end.z,rotation));
+   const access=siteExteriorAccessText(siteExteriorAccess(b,true)),impact=siteForageImpactText(siteForageImpact(footprint));
+   if(access)text+=' · 施工期 '+access;
+   if(impact)text+=' · '+impact;
+  }
  }
  rangeOverlay.visible=false;
  if(preview){

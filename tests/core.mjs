@@ -5835,7 +5835,7 @@ simCount+=8;
  sim.resources.rawGrain=0;sim.resources.food=50;
  const hand=sim.foodOutlook(50,5);
  check('P1-PORT 三层语义：成熟原粮收割+搬运入库后即可直接食用（不再必须经过磨粉加工）',
-  hand.nextArrival>0&&hand.nextArrival<60&&Math.abs(hand.expectedEdible-6)<1e-6,
+  hand.nextArrival>0&&hand.nextArrival<60&&Math.abs(hand.expectedEdible-sim.cropDefinitions.barley.yield)<1e-6,
   {nextArrival:hand.nextArrival,expectedEdible:hand.expectedEdible,minStock:+hand.minStock.toFixed(3)});
  const mill={type:'mill',x:0,z:0,progress:1,active:true,millGrain:0};
  sim.buildings.push(mill);
@@ -6016,8 +6016,8 @@ simCount+=8;
   sim.seasonIndex===1&&beanStages.every(s=>s===4)&&barleyStage<4,
   {season:sim.seasonIndex,stages:beanStages,barleyStage});
  const forecast=sim.foodOutlook(50,5);
- check('CROP2 预测把豆类当作直接可食用蔬菜：18 秒后到账，不经过磨坊',
-  Math.abs(forecast.nextArrival-18)<1e-6&&Math.abs(forecast.expectedEdible-plots.length*5)<1e-6&&
+ check('CROP2 预测把豆类当作直接可食用蔬菜：收割工时加预计搬运后到账，不经过磨坊',
+  Math.abs(forecast.nextArrival-(sim.p2.farmCalendar.actionDuration(sim.p2.farmCalendar.estimateWorker(plots[0]))+18))<1e-6&&Math.abs(forecast.expectedEdible-plots.length*sim.cropDefinitions.beans.yield)<1e-6&&
   forecast.arrivals.every(a=>a.source==='ready'),
   {nextArrival:forecast.nextArrival,expectedEdible:forecast.expectedEdible,batches:forecast.arrivals.length});
  // 存档再读：作物 id、地块品种与成熟度都要恢复。

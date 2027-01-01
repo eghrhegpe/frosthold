@@ -215,7 +215,21 @@ function completedHouses(){return buildings.filter(b=>b.type==='house'&&b.progre
 function houseBeds(){return completedHouses().reduce((n,b)=>n+houseCapacity(b),0)}
 function houseOccupants(){return completedHouses().reduce((n,b)=>n+(b.occupants||0),0)}
 function hallOccupants(){const h=hallBuilding();return h?(h.occupants||0):0}
-function totalBeds(){return (hallBuilding()?.progress>=1?HALL_BEDS:0)+houseBeds()}
+function hallBeds(){return hallBuilding()?.progress>=1?HALL_BEDS:0}
+function totalBeds(){return hallBeds()+houseBeds()}
+// Potential beds, current usable beds and actual occupants are separate.
+// The family wrapper still controls the village's dorm capacity.
+function housingBuildingFacts(b){
+ if(!b||!['hall','house','dorm'].includes(b.type))return null;
+ const nominalBeds=b.type==='hall'?HALL_BEDS:b.type==='house'?houseCapacity(b):FAMILY_DORM_CAP;
+ const usableBeds=b.progress>=1&&(b.type==='hall'||b.active!==false)&&(b.type!=='dorm'||familyEnabled())?nominalBeds:0;
+ const occupants=b.occupants||0;
+ return {nominalBeds,usableBeds,occupants,freeBeds:Math.max(0,usableBeds-occupants),complete:b.progress>=1};
+}
+function housingSummary(){
+ const beds=totalBeds(),occupied=totalOccupied();
+ return {beds,occupied,unhoused:Math.max(0,villagers.length-occupied),freeBeds:Math.max(0,beds-occupied),hall:housingBuildingFacts(hallBuilding())};
+}
 function totalOccupied(){return hallOccupants()+houseOccupants()}
 // 选床：已入住最少优先；同负载时距村民出生点近者优先；再按 x/z 稳定排序。
 // 无空床（理论上被 popCap 拦截，旧档超员时可能发生）则 key=null，保留村民、不删人。

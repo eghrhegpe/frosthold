@@ -180,8 +180,8 @@ function forestryWorkSummary(b){
  const plan=forestryPlan(b,null,true),raw=forestryCandidates(b,{cut:true,plant:true});
  const burst=Math.max(1,p2.forestry?.burst||1);
  const tokens=Math.max(0,Math.min(burst,Number(plan.tokens)||0));
- const cut=plan.cutAllowed?`${plan.allowedCuts.size}`:'0';
- return `保留 ${plan.reserve} 棵 · 可采伐 ${cut} 棵（采伐额度 ${tokens.toFixed(2)}/${burst}） · 可种植 ${raw.plant.length} 处`;
+ const cut=b.progress>=1&&b.active!==false&&plan.cutAllowed?`${plan.allowedCuts.size}`:'0';
+ return `范围内成树 ${forestMatureIn(b)} 棵 · 保留 ${plan.reserve} 棵 · 可采伐 ${cut} 棵（采伐额度 ${tokens.toFixed(2)}/${burst}） · 可种植 ${raw.plant.length} 处`;
 }
 function lumberApproach(b,v){
  const busy=claims(villagers.filter(w=>w.job?.type==='lumber'),v,'treeId');

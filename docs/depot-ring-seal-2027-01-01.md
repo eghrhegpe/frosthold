@@ -185,3 +185,27 @@ node tools/test-plan.mjs quick     # 与 3b9ca16 干净的 quick 红绿一致，
 
 - 堆场交付区/危险通道的轻量可视化（只在建造预览或空间诊断里显示，不设永久禁建区）。
 - 浏览器审计既有红（`S1.4`、`s3/s4/s5`）尚未修。
+
+## 第四轮（2027-01-02，收尾）：预览提示、浏览器冒烟与审计基线
+
+- **热修一个提交事故**：第三轮把签名内联进 `depotGuardState` 时留下了旧的 `depotGuardSignature` 包装函数，
+  同一作用域两份同名声明；Node 无头宿主照常运行，浏览器启动直接 `SyntaxError: Identifier 'depotGuardSignature' has already been declared`，
+  页面显示“启动失败”。已删除旧包装并重建；本轮起用 `node --check` 提取主脚本 + 浏览器 s1/s9 冒烟双重确认。
+- **建造预览的交付区提示**（`src/31-placement.js` `updatePreview`）：复用 `depotGeometry().depot` 的 8 个交付格，
+  普通建筑预览在这些格上铺淡黄 `0xffd94a`；当 `why === DEPOT_SEAL_TEXT`（会把堆场围死）时整片交付格转红 `planBad`，
+  占地本身已由既有红格/预览着色表达。提示只存在于 `showCells` 的预览层，退出预览/`clearPlacement` 即隐藏，
+  不影响任何合法性判定，也不是禁建区。`DEPOT_SEAL_TEXT` 抽成 `10-defs-buildings.js` 的单一常量，守卫与 UI 共用。
+  浏览器截图确认堆场周围 8 格在民居预览下显示淡黄色（交付区），无控制台报错。
+- **浏览器审计恢复可信基线**：s1/s3/s4/s5 原断言“旧开局”（护林小屋、麦畦、25 木/2 木每树），
+  而当前新世界默认是零库存 frontier 开局。`tests/audit.py` 新增历史夹具启动（`ctx.add_init_script` 写
+  `frosthold-worlds-v1` 记录 + `new=1&world=historical-frontier-fixture&seed=719&tutorial=0`，
+  与 `experiments/game-api.mjs` 的 `historicalFrontierFixture` 同一份记录），四个场景显式 `legacy_fixture=True`；
+  S3.5 的期望公式改为从快照 `house.req` 与 `harness.py` 暴露的 `clearTreeWood` 计算，不再写死旧价格。
+  结果：`python3 tests/audit.py frosthold-threejs.html s1 s3 s4 s5 s9` **30/30 通过**（此前 12/16，4 处既有红）。
+- `tests/depot-ring.mjs` 仍 12/12；`node --check` 主脚本通过；`node build.mjs --check` 新鲜。
+
+### 仍留在后续
+
+- 全量浏览器审计（s2/s6…s53，约 50 个场景）未在本地全跑，只确认了本次相关子集与历史基线红转绿。
+- 尚未引入真实 `walkabilityVersion` 版本号（仍是 64 位位置哈希）；若后续空间底座统一，可替换。
+- 交付区提示只在建筑放置预览里出现；道路/拆除/地块工具与总览页尚未复用同一提示层。
