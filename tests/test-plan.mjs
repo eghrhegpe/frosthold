@@ -613,4 +613,33 @@ test('AI receipt requires all eleven unique contracts, including dorm constructi
  assert.ok(!resultOK(cmd,0,full.replace('PASS AC11 fixture','PASS AC10 duplicate')));
  assert.ok(!resultOK(cmd,0,full.replace('11/11','10/10')));
 });
+test('save reliability receipt requires exactly the ordered 21 named contracts and final summary',()=>{
+ const cmd=['node','tests/save-reliability.mjs'], rows=[
+   "PASS SR1 normal native state roundtrip preserves world ID/seed/RNG/resources/challenge and schedules autosave",
+   "PASS SR2 native roster survives temporarily reduced housing on cold and in-process reads",
+   "PASS SR3 a smaller native roster is restored exactly without issuing old-runtime stock refunds",
+   "PASS SR4 explicit empty native roster is not replaced with five starter villagers",
+   "PASS SR5 uncorroborated legacy scalar count stays capped and absent count defaults to five",
+   "PASS SR6 impossible scalar and contradictory native roster fail closed before allocation",
+   "PASS SR7 storage write throws: explicit false; old bytes untouched; retry succeeds only on real write",
+   "PASS SR8 invalid save preserved malformed JSON",
+   "PASS SR9 invalid save preserved JSON null",
+   "PASS SR10 invalid save preserved JSON array",
+   "PASS SR11 invalid save preserved empty object",
+   "PASS SR12 invalid save preserved invalid map width",
+   "PASS SR13 invalid save preserved invalid tree identity",
+   "PASS SR14 getItem SecurityError does not select fallback or create new save",
+   "PASS SR15 late p2.onLoad fault after real state restoration invokes rollback, rejects in-load save and blocks failed boot; reload recovers",
+   "PASS SR16 persistent late hook failure also prevents all writes when rollback itself fails",
+   "PASS SR17 failed runtime load leaves original target bytes and inhibits already-installed autosave until actual successful load",
+   "PASS SR18 direct new=1 with existing world stays blocked and never deletes; deliberately cleared boot works",
+   "PASS SR19 explicit newWorld removes slot only on successful storage delete",
+   "PASS SR20 newWorld from a challenge-attached world opens a free-mode world (no first30 in boot query)",
+   "PASS SR21 legacy slot only selected if unified key absent; malformed unified never falls back"
+  ];
+ const summary='SAVE RELIABILITY SUMMARY: 21/21 passed', join=rs=>[...rs,summary].join('\n'), full=join(rows);
+ assert.ok(resultOK(cmd,0,full));
+ for(const bad of [join(rows.slice(0,-1)),join([...rows.slice(0,-1),rows[0]]),join([rows[1],rows[0],...rows.slice(2)]),join([...rows.slice(0,-1),'PASS SR21 forged']),full.replace('21/21','17/21'),'PASS any','SAVE RELIABILITY SUMMARY: 1/1 passed',full+'\n'+summary, full+'\nFAIL trailing',full+'\nPASS stray'])assert.ok(!resultOK(cmd,0,bad),bad);
+ assert.ok(!resultOK(cmd,1,full));
+});
 console.log(`TEST PLAN CONTRACTS ${passed}/${passed} passed`);

@@ -71,12 +71,12 @@ function expectClosed(x,raw,key=SLOT){
 const base=boot();base.sim.resources.wood=123;base.sim.year=7;base.sim.rng=0x12345678;
 base.sim.attachChallengeTask(null,{pause:false});
 base.sim.save();const saved=base.store.get(SLOT),data=JSON.parse(saved);
-check('normal native state roundtrip preserves world ID/seed/RNG/resources/challenge and schedules autosave',()=>{
+check('SR1 normal native state roundtrip preserves world ID/seed/RNG/resources/challenge and schedules autosave',()=>{
  const x=boot({saved,query:'?seed=999'});assert.equal(x.sandbox.__frostReady,true);assert.equal(x.sim.world.id,data.world.id);assert.equal(x.sim.world.seed,data.world.seed);
  assert.equal(x.sim.rng,data.rngState);assert.equal(x.sim.resources.wood,data.resources.wood);assert.equal(x.sim.year,data.year);assert.ok(x.sim.challenge);assert.ok(x.loop);
  x.fireAuto();assert.equal(JSON.parse(x.store.get(SLOT)).world.id,data.world.id);
 });
-check('native roster survives temporarily reduced housing on cold and in-process reads',()=>{
+check('SR2 native roster survives temporarily reduced housing on cold and in-process reads',()=>{
  const x=boot({query:'?seed=37'}),api=x.sandbox.GameAPI;
  x.sim.people.setEnabled(true);
  const [gx,gz,rot]=api.sites('dorm',1)[0];
@@ -124,7 +124,7 @@ check('native roster survives temporarily reduced housing on cold and in-process
  assert.equal(active.sim.villagers[6].readyAt,prior.readyTimes[6]);
  assert.equal(active.sim.resources.food,prior.resources.food);
 });
-check('a smaller native roster is restored exactly without issuing old-runtime stock refunds',()=>{
+check('SR3 a smaller native roster is restored exactly without issuing old-runtime stock refunds',()=>{
  const x=boot({query:'?seed=37'});
  while(x.sim.villagers.length>3)x.sim.removeLastVillager();
  assert.equal(x.sim.save(),true);
@@ -140,7 +140,7 @@ check('a smaller native roster is restored exactly without issuing old-runtime s
  assert.equal(running.sim.villagers.length,3);
  assert.equal(running.sim.resources.wood,prior.resources.wood);
 });
-check('explicit empty native roster is not replaced with five starter villagers',()=>{
+check('SR4 explicit empty native roster is not replaced with five starter villagers',()=>{
  const x=boot({query:'?seed=37'});
  while(x.sim.villagers.length)x.sim.removeLastVillager();
  assert.equal(x.sim.save(),true);
@@ -148,14 +148,14 @@ check('explicit empty native roster is not replaced with five starter villagers'
  assert.equal(JSON.parse(raw).population,0);
  assert.equal(boot({saved:raw}).sim.villagers.length,0);
 });
-check('uncorroborated legacy scalar count stays capped and absent count defaults to five',()=>{
+check('SR5 uncorroborated legacy scalar count stays capped and absent count defaults to five',()=>{
  const legacy={...data,population:7};
  delete legacy.homeHouses;delete legacy.readyTimes;delete legacy.farmPosts;
  assert.equal(boot({saved:JSON.stringify(legacy)}).sim.villagers.length,5);
  delete legacy.population;
  assert.equal(boot({saved:JSON.stringify(legacy)}).sim.villagers.length,5);
 });
-check('impossible scalar and contradictory native roster fail closed before allocation',()=>{
+check('SR6 impossible scalar and contradictory native roster fail closed before allocation',()=>{
  for(const population of [Number.MAX_SAFE_INTEGER,1.5,-1,7]){
   const raw=JSON.stringify({...data,population});
   const x=boot({saved:raw});
@@ -163,29 +163,34 @@ check('impossible scalar and contradictory native roster fail closed before allo
   assert.ok(x.warnings.some(w=>w.includes('存档人口')),x.warnings.join('; '));
  }
 });
-check('storage write throws: explicit false; old bytes untouched; retry succeeds only on real write',()=>{
+check('SR7 storage write throws: explicit false; old bytes untouched; retry succeeds only on real write',()=>{
  const x=boot({saved});const last=x.store.get(SLOT);x.sim.resources.wood+=9;x.fault.set=true;
  assert.equal(x.sim.save(),false);assert.equal(x.store.get(SLOT),last);assert.match(x.node('saveStatus').textContent,/保存失败/);assert.equal(x.node('saveRetry').hidden,false);
  x.fireAuto();x.fireHidden();assert.equal(x.store.get(SLOT),last);
  x.fault.set=false;x.node('saveRetry').onclick();assert.equal(JSON.parse(x.store.get(SLOT)).resources.wood,data.resources.wood+9);assert.match(x.node('saveStatus').textContent,/已保存/);
 });
-for(const bad of ['{bad','null','[]','{}',JSON.stringify({...data,world:{...data.world,width:99}}),JSON.stringify({...data,trees:[{id:4,cell:1}]})])
- check('invalid save preserved '+bad.slice(0,22),()=>{expectClosed(boot({saved:bad,query:'?first30'}),bad);});
-check('getItem SecurityError does not select fallback or create new save',()=>{
+const invalidFixtures=[
+ ['malformed JSON','{bad'],['JSON null','null'],['JSON array','[]'],['empty object','{}'],
+ ['invalid map width',JSON.stringify({...data,world:{...data.world,width:99}})],
+ ['invalid tree identity',JSON.stringify({...data,trees:[{id:4,cell:1}]})],
+];
+for(const [i,[name,bad]] of invalidFixtures.entries())
+ check('SR'+(8+i)+' invalid save preserved '+name,()=>{expectClosed(boot({saved:bad,query:'?first30'}),bad);});
+check('SR14 getItem SecurityError does not select fallback or create new save',()=>{
  const x=boot({saved,legacy:saved,query:'?first30',getFail:true});expectClosed(x,saved);assert.ok(!x.reads.includes(LEGACY));assert.equal(x.store.get(LEGACY),saved);
 });
-check('late p2.onLoad fault after real state restoration invokes rollback, rejects in-load save and blocks failed boot; reload recovers',()=>{
+check('SR15 late p2.onLoad fault after real state restoration invokes rollback, rejects in-load save and blocks failed boot; reload recovers',()=>{
  const x=boot({saved,query:'?first30',lateFault:true});
  assert.equal(x.sandbox.__lateSnapshot.wood,data.resources.wood);assert.equal(x.sandbox.__lateSnapshot.year,data.year);
  assert.ok(x.store.get(SLOT)===saved,'migration hook overwrote the original slot while loading');assert.equal(x.sandbox.__saveDuringLoad,false);assert.ok(x.warnings.some(w=>w.includes('已回滚')),'one-shot migration fault must trigger native snapshot rollback');assert.notEqual(x.sim.resources.wood,data.resources.wood,'failed target not left active');expectClosed(x,saved);
  const recovered=boot({saved:x.store.get(SLOT)});assert.equal(recovered.sandbox.__frostReady,true);assert.equal(recovered.sim.resources.wood,data.resources.wood);assert.equal(recovered.sim.world.id,data.world.id);
 });
-check('persistent late hook failure also prevents all writes when rollback itself fails',()=>{
+check('SR16 persistent late hook failure also prevents all writes when rollback itself fails',()=>{
  const x=boot({saved,lateFault:2});assert.equal(x.sandbox.__lateSnapshot.wood,data.resources.wood);
  assert.ok(x.warnings.some(w=>w.includes('回滚读档前状态也失败')));
  assert.equal(x.sandbox.__saveDuringLoad,false);expectClosed(x,saved);
 });
-check('failed runtime load leaves original target bytes and inhibits already-installed autosave until actual successful load',()=>{
+check('SR17 failed runtime load leaves original target bytes and inhibits already-installed autosave until actual successful load',()=>{
  const x=boot({saved});const broken='{bad';x.store.set(SLOT,broken);
  assert.equal(x.sim.load(),false);assert.ok(x.sim.writesBlocked);
  assert.match(x.node('saveStatus').textContent,/自动保存已暂停/);
@@ -194,22 +199,22 @@ check('failed runtime load leaves original target bytes and inhibits already-ins
  x.store.set(SLOT,saved);assert.equal(x.sim.load(),true);assert.equal(x.sim.writesBlocked,false);
  x.sim.resources.wood+=1;x.fireAuto();assert.equal(JSON.parse(x.store.get(SLOT)).resources.wood,data.resources.wood+1);
 });
-check('direct new=1 with existing world stays blocked and never deletes; deliberately cleared boot works',()=>{
+check('SR18 direct new=1 with existing world stays blocked and never deletes; deliberately cleared boot works',()=>{
  const x=boot({saved,query:'?new=1&seed=444'});expectClosed(x,saved);assert.equal(x.removes.length,0);assert.equal(x.loc.search,'?new=1&seed=444');
  const y=boot({query:'?new=1&seed=444'});assert.equal(y.sandbox.__frostReady,true);assert.equal(y.sim.world.seed,444);assert.equal(y.loc.search,'?seed=444');
 });
-check('explicit newWorld removes slot only on successful storage delete',()=>{
+check('SR19 explicit newWorld removes slot only on successful storage delete',()=>{
  const x=boot({saved});x.fault.remove=true;assert.equal(x.sim.newWorld(222),false);assert.equal(x.store.get(SLOT),saved);assert.equal(x.loc.search,'');assert.match(x.node('saveStatus').textContent,/清除存档失败/);
  x.fault.remove=false;assert.equal(x.sim.newWorld(222),222);assert.equal(x.store.has(SLOT),false);assert.match(x.loc.search,/new=1.*seed=222/);x.fireHidden();assert.equal(x.store.has(SLOT),false);
 });
-check('newWorld from a challenge-attached world opens a free-mode world (no first30 in boot query)',()=>{
+check('SR20 newWorld from a challenge-attached world opens a free-mode world (no first30 in boot query)',()=>{
  const x=boot({saved});assert.ok(x.sim.challenge,'precondition: current world has the challenge task attached');
  assert.equal(x.sim.newWorld(333),333);
  assert.match(x.loc.search,/new=1.*seed=333/,x.loc.search);
  assert.ok(!/first30/.test(x.loc.search),'new world must not inherit the previous world challenge: '+x.loc.search);
  const y=boot({query:x.loc.search});assert.equal(y.sandbox.__frostReady,true);assert.equal(y.sim.challenge,null,'fresh new world must boot into free mode');assert.equal(y.sim.world.seed,333);
 });
-check('legacy slot only selected if unified key absent; malformed unified never falls back',()=>{
+check('SR21 legacy slot only selected if unified key absent; malformed unified never falls back',()=>{
  const legacy={...data,lesson:data.challenge};delete legacy.world;delete legacy.rngState;delete legacy.challenge;const raw=JSON.stringify(legacy);
  const x=boot({legacy:raw,query:'?first30'});assert.equal(x.sandbox.__frostReady,true);assert.equal(x.sim.resources.wood,data.resources.wood);assert.ok(x.sim.challenge);
  assert.equal(x.sim.save(),true);assert.ok(JSON.parse(x.store.get(SLOT)).world.id);assert.equal(x.store.get(LEGACY),raw);

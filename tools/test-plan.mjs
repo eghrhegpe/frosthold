@@ -157,6 +157,33 @@ export function resultOK(argv,status,output){
    return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
   }catch{return false;}
  }
+ if(argv.includes('tests/save-reliability.mjs')){
+  const lines=output.trimEnd().split(/\r?\n/), rows=lines.filter(l=>/^PASS(?:\s|:)/.test(l));
+  const expected=[
+   "PASS SR1 normal native state roundtrip preserves world ID/seed/RNG/resources/challenge and schedules autosave",
+   "PASS SR2 native roster survives temporarily reduced housing on cold and in-process reads",
+   "PASS SR3 a smaller native roster is restored exactly without issuing old-runtime stock refunds",
+   "PASS SR4 explicit empty native roster is not replaced with five starter villagers",
+   "PASS SR5 uncorroborated legacy scalar count stays capped and absent count defaults to five",
+   "PASS SR6 impossible scalar and contradictory native roster fail closed before allocation",
+   "PASS SR7 storage write throws: explicit false; old bytes untouched; retry succeeds only on real write",
+   "PASS SR8 invalid save preserved malformed JSON",
+   "PASS SR9 invalid save preserved JSON null",
+   "PASS SR10 invalid save preserved JSON array",
+   "PASS SR11 invalid save preserved empty object",
+   "PASS SR12 invalid save preserved invalid map width",
+   "PASS SR13 invalid save preserved invalid tree identity",
+   "PASS SR14 getItem SecurityError does not select fallback or create new save",
+   "PASS SR15 late p2.onLoad fault after real state restoration invokes rollback, rejects in-load save and blocks failed boot; reload recovers",
+   "PASS SR16 persistent late hook failure also prevents all writes when rollback itself fails",
+   "PASS SR17 failed runtime load leaves original target bytes and inhibits already-installed autosave until actual successful load",
+   "PASS SR18 direct new=1 with existing world stays blocked and never deletes; deliberately cleared boot works",
+   "PASS SR19 explicit newWorld removes slot only on successful storage delete",
+   "PASS SR20 newWorld from a challenge-attached world opens a free-mode world (no first30 in boot query)",
+   "PASS SR21 legacy slot only selected if unified key absent; malformed unified never falls back"
+  ];
+  return lines.at(-1)==='SAVE RELIABILITY SUMMARY: 21/21 passed'&&lines.filter(l=>l.startsWith('SAVE RELIABILITY SUMMARY:')).length===1&&rows.length===expected.length&&rows.every((row,i)=>row===expected[i]);
+ }
  if(argv.includes('tests/game-api-ai-contracts.mjs')){
   const expected=Array.from({length:11},(_,i)=>i+1).join(',');
   const rows=[...output.matchAll(/^PASS AC(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
