@@ -118,5 +118,23 @@ check('H5 manual stopAt is the player global-stock limit, not physical or heat-s
   cutter.inputs.wood=0;
   assert.deepEqual(decision(cutter), [0,false,false]);
 });
+check('H6 auto cutter covers an active bakery local firewood buffer above heat reserve, and stops once that buffer is full', () => {
+  cutter.inputs.wood=6;
+  hall.inputs.firewood = 0;
+  empty.inputs.firewood = 0;
+  resources.firewood = target;
+  bakery.inputs.firewood = 0;
+  assert.ok(sim.productionTargets().bakery.stock + sim.productionTargets().bakery.pending < sim.productionTargets().bakery.target);
+  assert.deepEqual(decision(cutter), [1,true,false]); // heat reserve met, but bakery still misses its 4-firewood local buffer
+  resources.firewood = target + 4;
+  assert.deepEqual(decision(cutter), [0,false,true]); // reserve + 4 covered
+  bakery.inputs.firewood = 4;
+  resources.firewood = target;
+  assert.deepEqual(decision(cutter), [0,false,true]); // full bakery buffer does not raise the target permanently
+  sim.resources.foodTypes.grain = 200;
+  bakery.inputs.firewood = 0;
+  resources.firewood = target;
+  assert.deepEqual(decision(cutter), [1,true,false]); // active bakery's unfilled fuel cache is maintained even while grain target is met
+});
 assert.equal(sim.gameTime,0);
-console.log('HEATING-FUEL-CONTRACTS 5/5 (synthetic, 0 simulated seconds)');
+console.log('HEATING-FUEL-CONTRACTS 6/6 (synthetic, 0 simulated seconds)');
