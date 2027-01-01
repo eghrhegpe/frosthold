@@ -5,7 +5,7 @@
 //   node experiments/ai-view.mjs --stats   # 打印 t=0 原始/压缩体积对比
 //   node experiments/ai-view.mjs --check   # 断言压缩视图不丢决策关键字段
 
-export function compactView(api) {
+export function compactViewWithRaw(api) {
   // One trusted observation and its synchronous explanation; retain old adapters and
   // the historical best-effort explanation behavior if the paired query is unavailable.
   let paired;
@@ -41,7 +41,7 @@ export function compactView(api) {
     issues = (ex.issues || []).map(i => ({ code: i.code, severity: i.severity, text: i.text }));
   } catch {}
   const ch = api.challenge ? api.challenge.current() : null;
-  return {
+  const view = {
     t: o.time, year: o.year, season: o.season, seasonIndex: o.seasonIndex,
     population: o.population,
     resources: o.resources,
@@ -56,7 +56,10 @@ export function compactView(api) {
     challenge: ch ? { active: !!api.challenge.active, ...ch } : null,
     events: (o.events || []).slice(-4).map(e => ({ t: e.t, year: e.year, season: e.season, type: e.type, cause: e.cause })),
   };
+  return { raw: o, view };
 }
+
+export function compactView(api) { return compactViewWithRaw(api).view; }
 
 export function compactLegalActions(api, options = {}) {
   const raw = api.legalActions(options);
@@ -82,8 +85,7 @@ export function compactLegalActions(api, options = {}) {
 }
 
 export function viewStats(api) {
-  const raw = api.observe();
-  const view = compactView(api);
+  const { raw, view } = compactViewWithRaw(api);
   const rawBytes = JSON.stringify(raw).length;
   const viewBytes = JSON.stringify(view).length;
   const rawLegal = api.legalActions({ sites: false });

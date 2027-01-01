@@ -1,7 +1,7 @@
 // AI 决策视图契约：压缩视图只从公开 GameAPI 派生，不丢决策关键字段、不含重复 fieldCells。
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
-import { compactView, compactLegalActions, viewStats } from '../experiments/ai-view.mjs';
+import { compactView, compactViewWithRaw, compactLegalActions, viewStats } from '../experiments/ai-view.mjs';
 
 const rawOf = api => api.observe();
 const tests = [];
@@ -108,6 +108,19 @@ test('AV5 paired observation and explanation match separate public reads, with o
   check('initial');
   const cells=api.sites('plot',30).map(([x,z])=>({x,z}));assert.ok(api.execute({type:'buildArea',building:'plot',cells,rot:0}).ok);
   assert.ok(api.advance(.1).ok);check('expanded pending sites');
+});
+
+test('AV6 raw metrics and compact view share one authentic observation', () => {
+  const {api,sim,snapshot}=bootGame(37,{challenge:true});
+  const before=snapshot.capture(), original={raw:api.observe(),view:compactView(api)};
+  const paired=sim.measureObserveQuery(()=>compactViewWithRaw(api));
+  assert.deepEqual({...paired.calls},{observe:1,explain:1});
+  assert.equal(JSON.stringify(paired.result),JSON.stringify(original));
+  const stats=sim.measureObserveQuery(()=>viewStats(api));
+  assert.deepEqual({...stats.calls},{observe:1,explain:1});
+  assert.equal(stats.result.rawObserveBytes,JSON.stringify(original.raw).length);
+  assert.equal(stats.result.viewBytes,JSON.stringify(original.view).length);
+  assert.ok(snapshot.compare(before,snapshot.capture()).equal);
 });
 
 for (const t of tests) { t.fn(); console.log('PASS ' + t.name); }
