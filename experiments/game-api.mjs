@@ -92,7 +92,7 @@ globalThis.__sim = {
     frostFields=function(){const before=buildings.filter(isField).flatMap(b=>(b.sown||[]).filter(Boolean).map(c=>({buildingId:b.id,batchId:c.batchId??null,crop:c.id??'barley',stage:cropStage(c)})));const lost=originalFrost();probe.frost(lost,before);return lost;};
   },
   get rotation(){return rotation}, set rotation(v){rotation=v},
-  getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, removeBoulder, completeSurfaceRock, surfaceRockRemaining, generateWorldTerrain, offerBuildingInputLot, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
+  getSiteWorkState, indexSiteClearing, clearingQuote, CLEAR_TREE_WOOD, queueClearJob, removeBoulder, completeSurfaceRock, surfaceRockRemaining, generateWorldTerrain, offerBuildingInputLot, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
   demolitionBlockReason(b,opts){return demolitionBlockReason(b,opts)}, demolishBuildingCore, buildingDemolishWoodRefund,
   fisheryStats, fisheryBatchYield, fisheryWaterTiles, fisheryRawWaterTiles, fisherWaterCount,
   inspectDemolitionForTest(b){inspect(b);setSiteView('remove');return {pauseDisabled:$('siteToggle').disabled===true,disabled:$('demolish').disabled===true,hidden:$('openRemoval').hidden===true,text:$('removeHint').textContent};},

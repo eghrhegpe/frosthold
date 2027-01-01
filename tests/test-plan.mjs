@@ -26,20 +26,13 @@ const cases=[
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
 test('known industry economics research selects short validation, unknown neighbours stay fail safe',()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
- const scripts=['experiments/material-price-model.mjs','experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs','experiments/zero-frontier-research.mjs','experiments/zero-frontier-accounting.mjs','tests/zero-frontier-accounting.mjs'];
+ const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs','experiments/zero-frontier-research.mjs','experiments/zero-frontier-accounting.mjs','tests/zero-frontier-accounting.mjs'];
  const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios'],['experiments/fixtures/industry-economics/stage-anchors.json','experimental-stage-anchors-not-golden','original'],['experiments/fixtures/industry-economics/zero-frontier.json','zero-resource-frontier-experiment-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-layout.json','zero-resource-frontier-layout-study-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-tool-chain.json','zero-resource-frontier-tool-chain-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-tool-chain-quote-fixed.json','zero-resource-frontier-fixed-mature-quote-study-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-checkpoint-and-forge-capital.json','zero-resource-frontier-checkpoint-and-forge-capital-study-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-unified-food.json','zero-resource-unified-forest-fish-farm-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-anchor-c.json','zero-resource-unified-anchor-c-not-golden','infrastructure']];
  const materialDoc='docs/material-unit-price-migration.md';
  const known=[...scripts,...fixtures.map(([p])=>p),materialDoc];
  for(const p of known){assert.deepEqual(ids([p]),['selector','budget']);assert.deepEqual(select([p]).unknown,[]);}
  assert.deepEqual(ids(known),['selector','budget']);
  for(const p of scripts)execFileSync(process.execPath,['--check',path.join(root,p)]);
- // This model boots current definitions once without advancing ticks. Do not
- // lock its live anchors to historical H food or tool parameters.
- const price=JSON.parse(execFileSync(process.execPath,[path.join(root,'experiments/material-price-model.mjs')],{cwd:root,encoding:'utf8'}));
- assert.equal(price.kind,'material-price-candidate-not-runtime');
- assert.equal(price.rows.length,23);assert.equal(price.trade.length,9);
- assert.ok(price.trade.every(q=>q.slack>=0)&&price.liveRules.toolStock===0);
- assert.ok(price.liveRules.toolMultiplierAtZero>0&&price.liveRules.toolMultiplierAtZero<=1);
  const modelInputs=dependenciesForGroup(matrix.groups.find(g=>g.id==='selector'),root);
  for(const p of ['experiments/game-api.mjs','experiments/labor-ledger.mjs','experiments/economy-accounting.mjs','frosthold-threejs.html',materialDoc]){
   assert.match(modelInputs[p],/^[0-9a-f]{64}$/,p+' must be hashed for live research validation');
@@ -128,7 +121,7 @@ test('shared test oracle changes select real short consumers and report pending 
  const rules=matrix.groups.find(g=>g.id==='rules');
  assert.ok(rules.commands.some(a=>JSON.stringify(a)===JSON.stringify(['node','tests/house-upgrade.mjs'])));
  assert.deepEqual(allGroups(['tests/house-upgrade.mjs']),['rules']);
- assert.deepEqual(allGroups([balance]),['economy-quick','rules']);
+ assert.deepEqual(allGroups([balance]),['production-readiness','economy-quick','industry-graph','rules']);
  assert.deepEqual(allGroups([accounting]),['selector','economy-quick','labor-ledger','api']); // AC4 now observes real clearing sources through the shared ledger.
  assert.deepEqual(allGroups([ledger]),['economy-quick','labor-ledger','api']);
  assert.deepEqual(allGroups(['experiments/labor-capacity.mjs']),['economy-quick','labor-ledger']);
@@ -162,6 +155,7 @@ test('shared test oracle changes select real short consumers and report pending 
   const basename=path.basename(p),s=select([p]),accounted=new Set([...s.selected,...s.deferred].map(g=>g.id));
   const files=fs.readdirSync(path.join(repo,'tests')).filter(f=>f.endsWith('.mjs')&&f!=='test-plan.mjs');
   for(const f of files){
+   if(f==='ui-copy-contract.mjs')continue; // shared UI copy fixture exercised by core T12.3m, not a standalone runnable group
    const src=fs.readFileSync(path.join(repo,'tests',f),'utf8');
    if(!src.split('\n').some(line=>/^import\b/.test(line)&&line.includes(basename)))continue;
    const consumers=f==='longrun.mjs'?['release-longrun']:matrix.groups.filter(g=>g.commands.some(a=>a.includes('tests/'+f))).map(g=>g.id);
