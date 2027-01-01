@@ -208,6 +208,10 @@
         [
           "node",
           "tests/game-api.mjs"
+        ],
+        [
+          "node",
+          "tests/ai-view.mjs"
         ]
       ],
       "coverage": {
@@ -1401,6 +1405,13 @@
         "snapshot"
       ],
       "reason": "CLI/search/snapshot experiments"
+    },
+    {
+      "match": "^experiments/(ai-view|ai-play-review)\\.mjs$|^tests/ai-view\\.mjs$",
+      "groups": [
+        "api"
+      ],
+      "reason": "AI 决策视图/试玩实验（只读 GameAPI 公共接口）"
     },
     {
       "match": "^experiments/first-30\\.mjs$",
