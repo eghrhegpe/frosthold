@@ -113,6 +113,10 @@ export function resultOK(argv,status,output){
    return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
   }catch{return false;}
  }
+ if(argv.includes('tests/persistence-farm-plan.mjs')){
+  const rows=[...output.matchAll(/^PASS FP(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+  return /^FARM-PLAN-PERSISTENCE 7\/7$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6,7';
+ }
  if(argv.includes('tests/legal-free-contract.mjs'))return /^LEGAL FREE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS LF'+n+' ', 'm').test(output));
  if(argv.includes('tests/free-reference.test.mjs'))return /^FREE REFERENCE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS FR'+n+' ', 'm').test(output));
  if(argv.includes('tests/challenge-contracts.test.mjs'))return /^CHALLENGE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS CC'+n+' ', 'm').test(output));
@@ -297,6 +301,22 @@ export function resultWarnings({mode,reuseAllowed,metrics,summaries,history=[],f
 // ---- execution ------------------------------------------------------------------------------------------
 function execute(argv,cwd=root,env=undefined){const started=performance.now(),child=spawnSync(argv[0],argv.slice(1),{cwd,encoding:'utf8',maxBuffer:40*1024*1024,env:env||process.env});const output=(child.stdout||'')+'\n'+(child.stderr||'')+(child.error?'\n'+String(child.error):'');return {status:child.status??1,elapsedMs:Math.round(performance.now()-started),output};}
 function findLatestReceipt(layout,groupId){try{const dir=layout.receipts;const candidates=fs.readdirSync(dir).filter(f=>f.startsWith(groupId+'-')&&f.endsWith('.json')).map(f=>{const rest=f.slice(groupId.length+1);return /^[0-9a-f]{64}\.json$/.test(rest)?f:null;}).filter(Boolean).map(f=>({file:f,mtime:fs.statSync(path.join(dir,f)).mtimeMs})).sort((a,b)=>b.mtime-a.mtime);for(const c of candidates){try{const receipt=JSON.parse(fs.readFileSync(path.join(dir,c.file),'utf8'));return {receipt,file:c.file,layout};}catch{}}return null;}catch{return null;}}
+// Only the exact content-addressed path can authorize reuse. The latest other
+// receipt explains a miss; neither it nor an older success can supersede a bad
+// exact receipt. Read under the same rule before and after the flight lock.
+function inspectReceipt(layout,group,key,readLog,inputs){
+ const file=path.join(layout.receipts,group.id+'-'+key+'.json');
+ let receipt;
+ try{receipt=JSON.parse(fs.readFileSync(file,'utf8'));}
+ catch(e){
+  if(e.code!=='ENOENT')return {check:{ok:false,reason:'receipt-unreadable',detail:String(e.message)}};
+  const latest=findLatestReceipt(layout,group.id)?.receipt;
+  const diagnostic=checkReuse(latest,group,key,readLog,inputs);
+  return {check:diagnostic.ok?{ok:false,reason:'exact-receipt-missing'}:diagnostic};
+ }
+ const check=receipt&&typeof receipt==='object'?checkReuse(receipt,group,key,readLog,inputs):{ok:false,reason:'receipt-schema'};
+ return {receipt,check};
+}
 // Exported for temp-repository / concurrency tests: run one group through the real shared cache path.
 export function executeGroupWithCache(group,opts={}){
  const cwd=opts.cwd||root,mode=opts.mode||'changed',cacheDir=opts.cacheDir||defaultCacheDir(cwd),context=opts.context||runtime(),diff=opts.diff||{head:'fixture',base:'fixture',tree:'',dirty:false,files:[]};
@@ -309,19 +329,27 @@ export function executeGroupWithCache(group,opts={}){
  if(cacheable){inputs=dependenciesForGroup(group,cwd,hasher);key=fingerprint(group,inputs,context);hashMsBefore=Math.round(performance.now()-h0);}
  else key=sha(JSON.stringify({group:{id:group.id,commands:group.commands,coverage:group.coverage},nonce:Date.now()+'-'+crypto.randomBytes(6).toString('hex')}));
  const readLog=f=>{if(typeof f!=='string'||path.basename(f)!==f)throw Error('invalid log name');return fs.readFileSync(path.join(layout.logs,f),'utf8');};
- const reusedSummary=(receipt,extra={})=>({id:group.id,status:'reused',originalHead:receipt.origin.head,originalEnded:receipt.ended,originalElapsedMs:receipt.elapsedMs,fingerprint:key,receipt:path.join(layout.receipts,group.id+'-'+key+'.json'),estimatedSeconds:group.seconds,inputScope,cache:{status:'reused',reason:'reused',inputScope,...extra},flightWaitMs:extra.flightWaitMs||0,cpuWaitMs:0,cpuSlots:0,cpuWeight:0,hashMsBefore,hashMsAfter:0});
- let invalidation=null,flight=null,flightWaitMs=0;
+ const reusedSummary=(receipt,extra={})=>({id:group.id,status:'reused',originalHead:receipt.origin.head,originalEnded:receipt.ended,originalElapsedMs:receipt.elapsedMs,fingerprint:key,receipt:path.join(layout.receipts,group.id+'-'+key+'.json'),estimatedSeconds:group.seconds,inputScope,cache:{status:'reused',reason:'reused',inputScope,...extra},flightWaitMs:extra.flightWaitMs||0,cpuWaitMs:0,cpuSlots:0,cpuWeight:0,hashMsBefore,hashMsAfter});
+ let invalidation=null,flight=null,flightWaitMs=0,hashMsAfter=0;
+ // Source files are not locked by the receipt flight lock. Recheck the input
+ // snapshot after waiting/reading logs; refuse a stale plan instead of producing
+ // or claiming evidence under the wrong key. Caller can re-plan current inputs.
+ const staleInputSummary=()=>{
+  const h=performance.now(),after=dependenciesForGroup(group,cwd,hasher);hashMsAfter=Math.round(performance.now()-h);
+  if(fingerprint(group,after,context)===key)return null;
+  return {id:group.id,status:'failed',elapsedMs:0,originHead:diff.head,fingerprint:key,results:[],estimatedSeconds:group.seconds,inputScope,cache:{status:'rejected',reason:'inputs-changed-before-reuse',inputScope,changedInputs:diffInputs(inputs,after).slice(0,20)},flightWaitMs,flightTimeout:!!flight?.timeout,cpuWaitMs:0,cpuSlots:0,cpuWeight:0,hashMsBefore,hashMsAfter,receiptFile:null};
+ };
  try{
   if(cacheable&&allowReuse){
-   const latest=findLatestReceipt(layout,group.id);const prior=latest?.receipt||null;
-   if(prior){const chk=checkReuse(prior,group,key,readLog,inputs);if(chk.ok)return reusedSummary(prior);invalidation=chk;}
-   else invalidation={ok:false,reason:'cold'};
+   const prior=inspectReceipt(layout,group,key,readLog,inputs);
+   if(prior.check.ok)return staleInputSummary()||reusedSummary(prior.receipt);
+   invalidation=prior.check;
    flight=acquireFlightLock(layout.locks,key,opts.lockTimeoutMs);
    flightWaitMs=flight?.waitMs||0;
-   if(flight?.acquired){
-    const again=findLatestReceipt(layout,group.id)?.receipt||null;
-    if(again){const chk=checkReuse(again,group,key,readLog,inputs);if(chk.ok)return reusedSummary(again,{flightWaitMs,singleflightReused:true});invalidation=chk;}
-   }
+   const again=flight?.acquired?inspectReceipt(layout,group,key,readLog,inputs):null;
+   const stale=staleInputSummary();if(stale)return stale;
+   if(again){if(again.check.ok)return reusedSummary(again.receipt,{flightWaitMs,singleflightReused:true});invalidation=again.check;}
+
   }
   // Weighted cross-worktree CPU budget: one slot per ordinary test group, two for
   // core/release-longrun (parent + background T6.4 worker). A wrapper process owns
@@ -344,7 +372,7 @@ export function executeGroupWithCache(group,opts={}){
    results.push({argv,status:r.status,elapsedMs:r.elapsedMs,passed,log,logSha256:sha(r.output)});
    console.log(passed?'PASS':'FAIL',group.id,argv.join(' '),r.elapsedMs+'ms');if(!passed)console.error(r.output.slice(-5000));
   }
-  let hashMsAfter=0,afterKey=key,ok=results.every(r=>r.passed),receiptFile=null;
+  let afterKey=key,ok=results.every(r=>r.passed),receiptFile=null;
   if(cacheable){
    const h1=performance.now();const after=dependenciesForGroup(group,cwd,hasher);afterKey=fingerprint(group,after,context);hashMsAfter=Math.round(performance.now()-h1);
    ok=ok&&afterKey===key;
