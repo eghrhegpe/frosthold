@@ -1,0 +1,24 @@
+{
+  "status":"experimental",
+  "source":{"head":"dd7d0e677a045a97a3215f1c4437327523967f39","fixture":"experiments/fixtures/warehouse-fixture-seed77-12y.json","fixtureSha256":"ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff","ruleSource":"warehouse-prototype-patch.mjs + access-point-patch.mjs historical modes A/D; independent short native-host route study on this exact head; recorded measurements, not regenerated under later native access implementation"},
+  "world":{"seed":77,"time":4320,"width":22,"height":22,"population":32,"buildings":59},
+  "assumptions":{"capacityPrototype":60,"constructionPaid":false,"stockTransferred":false,"units":"ideal person-second route segment travel model, not measured labor time or weighted path cost","speed":{"empty":1.35,"loaded":1.15,"woodRoadMultiplier":1.35,"stoneRoadMultiplier":1.65},"ignore":"traffic/wait/empty collection trip for output; no annual inference; geometry-only completed warehouse fixture, not a paid or operated building"},
+  "lotIds":[732,737,743,748,752,756,1534,1539,1544,1547,1548,1549,1550,1551,1553,1554],
+  "lotPositions":[[5.5,2.5],[5.5,2.5],[5.5,2.5],[5.5,2.5],[5.5,2.5],[5.5,2.5],[8.649656,2.017178],[4.263398,7.739816],[-0.056603,-5.260184],[-5.5,8.5],[-0.010344,-4.657178],[8.263466,2.259955],[-0.350344,-5.982822],[-5.5,8.5],[-5.5,8.5],[5.649656,-3.982822]],
+  "lotAmount":1,
+  "baselineDepot":[null,null,null,null,null,null,29.135,38.554,14.351,25.217,15.23,28.989,14.353,25.217,25.217,21.309],
+  "baselineLoadedSeconds":237.572,
+  "sites":[
+    {"id":"warehouse:5,-6,0","type":"warehouse","x":5,"z":-6,"rot":0,"legalRotations":[0,1,2,3],"footprint":[[14,3],[14,4],[14,5],[15,3],[15,4],[15,5],[16,3],[16,4],[16,5]],"access":{"cell":[15,6],"position":[4.5,-4.5],"blocked":true,"fallback":true},"warehouse":{"postBuildDepot":[null,null,null,null,null,null,32.613,38.554,14.351,25.217,15.23,32.467,14.353,25.217,25.217,26.527],"outputToWh":[null,null,null,null,null,null,9.135,36.815,3.917,23.478,4.795,8.989,3.918,23.478,23.478,1.309],"idealWarehouseLoadedSeconds":139.312,"conditionalLoadedDelta":98.260,"lostDepotRoutes":0,"inputToSmith":18.293,"inputToWoodcutter":32.078}},
+    {"id":"warehouse:1,-7,0","type":"warehouse","x":1,"z":-7,"rot":0,"legalRotations":[0,1,2,3],"footprint":[[10,2],[10,3],[10,4],[11,2],[11,3],[11,4],[12,2],[12,3],[12,4]],"access":{"cell":[11,5],"position":[0.5,-5.5],"blocked":false,"fallback":false},"warehouse":{"postBuildDepot":[null,null,null,null,null,null,34.353,38.554,null,25.217,null,34.206,null,25.217,25.217,26.527],"outputToWh":[null,null,null,null,null,null,13.483,33.336,0.438,20,1.317,13.337,0.44,20,20,5.657],"idealWarehouseLoadedSeconds":128.008,"conditionalLoadedDelta":109.564,"lostDepotRoutes":3,"inputToSmith":17.939,"inputToWoodcutter":25.636}},
+    {"id":"warehouse:10,1,0","type":"warehouse","x":10,"z":1,"rot":0,"legalRotations":[0,1,2,3],"footprint":[[19,10],[19,11],[19,12],[20,10],[20,11],[20,12],[21,10],[21,11],[21,12]],"access":{"cell":[20,13],"position":[9.5,2.5],"blocked":false,"fallback":false},"warehouse":{"postBuildDepot":[null,null,null,null,null,null,null,38.554,14.351,25.217,15.23,null,14.353,25.217,25.217,21.309],"outputToWh":[null,null,null,null,null,null,0.44,46.38,13.482,33.043,14.36,0.293,13.483,33.043,33.043,4.787],"idealWarehouseLoadedSeconds":192.354,"conditionalLoadedDelta":45.218,"lostDepotRoutes":2,"inputToSmith":36.006,"inputToWoodcutter":49.791}}
+  ],
+  "inputsBaseline":[
+    {"sinkId":39,"kind":"ore","actor":[1.5,0.5],"local":0,"incoming":0,"target":2,"centralStock":1,"warehouseStock":0,"actualCentralAmount":1,"actualFull":false,"idealSeconds":8.696},
+    {"sinkId":39,"kind":"wood","actor":[1.5,0.5],"local":1,"incoming":0,"target":1,"centralStock":192,"warehouseStock":0,"actualCentralAmount":1,"actualFull":true,"idealSeconds":8.696},
+    {"sinkId":10,"kind":"wood","actor":[2.5,0.5],"local":1,"incoming":0,"target":1,"centralStock":192,"warehouseStock":0,"actualCentralAmount":1,"actualFull":true,"idealSeconds":0.741}
+  ],
+  "actualSourceChoice":"all observed empty proposed warehouse arms choose central as actual source; none supplied from warehouse; ore amount 1 cannot satisfy full batch 2",
+  "netBenefit":null,
+  "reason":"Output-only hypothetical loaded transport savings omit empty collection, supply to/from warehouse, construction/payment, handling, occupancy and blocked trips; does not prove real output income, annual net benefits, sustainable score or latest production legality."
+}
