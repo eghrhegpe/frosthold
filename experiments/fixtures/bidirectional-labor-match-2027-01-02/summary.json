@@ -1,0 +1,2145 @@
+{
+  "kind": "bidirectional-labor-matching-summary",
+  "fixtureHash": "ded97f5494a7923b",
+  "horizonSeconds": 360,
+  "populationFixed": true,
+  "scope": "productionQueue jobs only; haul/construction/supply/refill/mill tasks remain resident-driven",
+  "repeatChecks": [
+    {
+      "scenario": "E1",
+      "arm": "A",
+      "identical": true
+    }
+  ],
+  "scenarios": {
+    "E1": {
+      "label": "32 pop / labor surplus (farm cap 2)",
+      "config": {
+        "pop": 32,
+        "kind": "seed77",
+        "farmCap": 2,
+        "extras": {},
+        "label": "32 pop / labor surplus (farm cap 2)"
+      },
+      "arms": {
+        "A": {
+          "arm": "A",
+          "pop": 32,
+          "label": "32 pop / labor surplus (farm cap 2)",
+          "productionOpen": {
+            "meanCapacity": 16.7,
+            "maxCapacity": 19,
+            "meanFree": 7.11,
+            "meanNominal": 19.85,
+            "seasonMeanCapacity": {
+              "0": 17.72,
+              "1": 15.54,
+              "2": 17.57,
+              "3": 15.97
+            }
+          },
+          "labour": {
+            "idleReadyMean": 6.35,
+            "waitingOpenSum": 1837,
+            "emptyDispatch": 1260
+          },
+          "jobStart": {
+            "starts": 108,
+            "meanDistanceOverall": 4.12,
+            "byRole": {
+              "farm": {
+                "starts": 22,
+                "meanDistance": 0.96
+              },
+              "gather": {
+                "starts": 20,
+                "meanDistance": 5.05
+              },
+              "lumber": {
+                "starts": 49,
+                "meanDistance": 4.63
+              },
+              "mine": {
+                "starts": 4,
+                "meanDistance": 5.43
+              },
+              "bakery": {
+                "starts": 5,
+                "meanDistance": 7.37
+              },
+              "mill": {
+                "starts": 1,
+                "meanDistance": 5.16
+              },
+              "hall": {
+                "starts": 6,
+                "meanDistance": 4.5
+              },
+              "blacksmith": {
+                "starts": 1,
+                "meanDistance": 4.64
+              }
+            }
+          },
+          "movement": {
+            "total": 8293.81,
+            "loaded": 2917.95,
+            "unloaded": 5375.86,
+            "byGroup": {
+              "commute": 1679.52,
+              "haulLoaded": 2917.53,
+              "haulEmpty": 2996.57,
+              "work": 78.31,
+              "idle": 621.04
+            },
+            "byState": {
+              "toWork": 1679.52,
+              "toSite": 8.71,
+              "toPickup": 2996.57,
+              "working": 77.34,
+              "return": 2908.82,
+              "idle": 621.04,
+              "building": 0.98
+            }
+          },
+          "agriculture": {
+            "sows": 12,
+            "harvestBeds": 10,
+            "harvestDrops": 10,
+            "harvestAmount": 80,
+            "bedCompletionRate": 0.833
+          },
+          "outputs": {
+            "firewood": 48,
+            "flour": 16,
+            "food": 87,
+            "ore": 9,
+            "rawGrain": 80,
+            "tool": 4,
+            "wood": 58
+          },
+          "endResources": {
+            "food": 157.39,
+            "wood": 241,
+            "firewood": 25.98,
+            "tools": 20,
+            "ore": 2,
+            "stone": 10
+          },
+          "stepVillagersMs": {
+            "total": 13662.05,
+            "calls": 7200,
+            "meanPerTick": 1.898
+          },
+          "wallMs": 16011.72,
+          "dispatchStats": {
+            "queueCalls": 0,
+            "pathChecks": 0,
+            "pathFails": 0,
+            "matched": 0,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 0,
+            "emptyDispatch": 1260,
+            "restoreFails": 0,
+            "swapTry": 0
+          },
+          "setup": {
+            "pop": 32,
+            "housed": 32,
+            "farmCap": 2,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 285.39,
+              "wood": 192,
+              "firewood": 21.7,
+              "tools": 20,
+              "stone": 10,
+              "ore": 1
+            }
+          }
+        },
+        "B": {
+          "arm": "B",
+          "pop": 32,
+          "label": "32 pop / labor surplus (farm cap 2)",
+          "productionOpen": {
+            "meanCapacity": 16.44,
+            "maxCapacity": 18,
+            "meanFree": 7.41,
+            "meanNominal": 19.38,
+            "seasonMeanCapacity": {
+              "0": 17.9,
+              "1": 15.57,
+              "2": 16.8,
+              "3": 15.48
+            }
+          },
+          "labour": {
+            "idleReadyMean": 6.96,
+            "waitingOpenSum": 1867,
+            "emptyDispatch": 1312
+          },
+          "jobStart": {
+            "starts": 117,
+            "meanDistanceOverall": 4.45,
+            "byRole": {
+              "farm": {
+                "starts": 23,
+                "meanDistance": 0.75
+              },
+              "gather": {
+                "starts": 31,
+                "meanDistance": 5.61
+              },
+              "lumber": {
+                "starts": 52,
+                "meanDistance": 5.05
+              },
+              "mine": {
+                "starts": 3,
+                "meanDistance": 5.95
+              },
+              "bakery": {
+                "starts": 4,
+                "meanDistance": 5.31
+              },
+              "mill": {
+                "starts": 2,
+                "meanDistance": 10.73
+              },
+              "blacksmith": {
+                "starts": 1,
+                "meanDistance": 4.5
+              },
+              "hall": {
+                "starts": 1,
+                "meanDistance": 1.73
+              }
+            }
+          },
+          "movement": {
+            "total": 8194.67,
+            "loaded": 3044.52,
+            "unloaded": 5150.14,
+            "byGroup": {
+              "commute": 1674.04,
+              "haulLoaded": 3044.07,
+              "haulEmpty": 2755.41,
+              "work": 83.62,
+              "idle": 636.76
+            },
+            "byState": {
+              "toWork": 1674.04,
+              "toSite": 8.68,
+              "toPickup": 2755.41,
+              "working": 82.7,
+              "return": 3035.39,
+              "idle": 636.76,
+              "building": 0.92
+            }
+          },
+          "agriculture": {
+            "sows": 12,
+            "harvestBeds": 12,
+            "harvestDrops": 12,
+            "harvestAmount": 96,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 32,
+            "flour": 14,
+            "food": 74,
+            "ore": 8,
+            "rawGrain": 96,
+            "tool": 4,
+            "wood": 60
+          },
+          "endResources": {
+            "food": 172.39,
+            "wood": 247,
+            "firewood": 7.6,
+            "tools": 20,
+            "ore": 1,
+            "stone": 10
+          },
+          "stepVillagersMs": {
+            "total": 12044.84,
+            "calls": 7200,
+            "meanPerTick": 1.673
+          },
+          "wallMs": 13935.89,
+          "dispatchStats": {
+            "queueCalls": 7505,
+            "pathChecks": 3477,
+            "pathFails": 3255,
+            "matched": 222,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 1908.01,
+            "emptyDispatch": 1312,
+            "restoreFails": 0,
+            "swapTry": 0
+          },
+          "setup": {
+            "pop": 32,
+            "housed": 32,
+            "farmCap": 2,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 285.39,
+              "wood": 192,
+              "firewood": 21.7,
+              "tools": 20,
+              "stone": 10,
+              "ore": 1
+            }
+          }
+        },
+        "C": {
+          "arm": "C",
+          "pop": 32,
+          "label": "32 pop / labor surplus (farm cap 2)",
+          "productionOpen": {
+            "meanCapacity": 16.44,
+            "maxCapacity": 18,
+            "meanFree": 7.41,
+            "meanNominal": 19.38,
+            "seasonMeanCapacity": {
+              "0": 17.9,
+              "1": 15.57,
+              "2": 16.8,
+              "3": 15.48
+            }
+          },
+          "labour": {
+            "idleReadyMean": 6.96,
+            "waitingOpenSum": 1867,
+            "emptyDispatch": 1312
+          },
+          "jobStart": {
+            "starts": 117,
+            "meanDistanceOverall": 4.45,
+            "byRole": {
+              "farm": {
+                "starts": 23,
+                "meanDistance": 0.75
+              },
+              "gather": {
+                "starts": 31,
+                "meanDistance": 5.61
+              },
+              "lumber": {
+                "starts": 52,
+                "meanDistance": 5.05
+              },
+              "mine": {
+                "starts": 3,
+                "meanDistance": 5.95
+              },
+              "bakery": {
+                "starts": 4,
+                "meanDistance": 5.31
+              },
+              "mill": {
+                "starts": 2,
+                "meanDistance": 10.73
+              },
+              "blacksmith": {
+                "starts": 1,
+                "meanDistance": 4.5
+              },
+              "hall": {
+                "starts": 1,
+                "meanDistance": 1.73
+              }
+            }
+          },
+          "movement": {
+            "total": 8194.67,
+            "loaded": 3044.52,
+            "unloaded": 5150.14,
+            "byGroup": {
+              "commute": 1674.04,
+              "haulLoaded": 3044.07,
+              "haulEmpty": 2755.41,
+              "work": 83.62,
+              "idle": 636.76
+            },
+            "byState": {
+              "toWork": 1674.04,
+              "toSite": 8.68,
+              "toPickup": 2755.41,
+              "working": 82.7,
+              "return": 3035.39,
+              "idle": 636.76,
+              "building": 0.92
+            }
+          },
+          "agriculture": {
+            "sows": 12,
+            "harvestBeds": 12,
+            "harvestDrops": 12,
+            "harvestAmount": 96,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 32,
+            "flour": 14,
+            "food": 74,
+            "ore": 8,
+            "rawGrain": 96,
+            "tool": 4,
+            "wood": 60
+          },
+          "endResources": {
+            "food": 172.39,
+            "wood": 247,
+            "firewood": 7.6,
+            "tools": 20,
+            "ore": 1,
+            "stone": 10
+          },
+          "stepVillagersMs": {
+            "total": 12101.77,
+            "calls": 7200,
+            "meanPerTick": 1.681
+          },
+          "wallMs": 14010.75,
+          "dispatchStats": {
+            "queueCalls": 7505,
+            "pathChecks": 3477,
+            "pathFails": 3255,
+            "matched": 222,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 1922,
+            "emptyDispatch": 1312,
+            "restoreFails": 0,
+            "swapTry": 8
+          },
+          "setup": {
+            "pop": 32,
+            "housed": 32,
+            "farmCap": 2,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 285.39,
+              "wood": 192,
+              "firewood": 21.7,
+              "tools": 20,
+              "stone": 10,
+              "ore": 1
+            }
+          }
+        }
+      }
+    },
+    "E2": {
+      "label": "32 pop / near labor-job balance",
+      "config": {
+        "pop": 32,
+        "kind": "seed77",
+        "farmCap": null,
+        "extras": {
+          "gather": 3,
+          "lumber": 3
+        },
+        "label": "32 pop / near labor-job balance"
+      },
+      "arms": {
+        "A": {
+          "arm": "A",
+          "pop": 32,
+          "label": "32 pop / near labor-job balance",
+          "productionOpen": {
+            "meanCapacity": 31.04,
+            "maxCapacity": 37,
+            "meanFree": 13.66,
+            "meanNominal": 31.04,
+            "seasonMeanCapacity": {
+              "0": 33.61,
+              "1": 28.41,
+              "2": 33.76,
+              "3": 28.39
+            }
+          },
+          "labour": {
+            "idleReadyMean": 0.31,
+            "waitingOpenSum": 110,
+            "emptyDispatch": 44
+          },
+          "jobStart": {
+            "starts": 297,
+            "meanDistanceOverall": 6.66,
+            "byRole": {
+              "farm": {
+                "starts": 70,
+                "meanDistance": 2.13
+              },
+              "gather": {
+                "starts": 97,
+                "meanDistance": 7.84
+              },
+              "lumber": {
+                "starts": 112,
+                "meanDistance": 8.58
+              },
+              "mine": {
+                "starts": 10,
+                "meanDistance": 5.58
+              },
+              "bakery": {
+                "starts": 4,
+                "meanDistance": 7.74
+              },
+              "blacksmith": {
+                "starts": 3,
+                "meanDistance": 4.95
+              },
+              "woodcutter": {
+                "starts": 1,
+                "meanDistance": 5.74
+              }
+            }
+          },
+          "movement": {
+            "total": 9036.78,
+            "loaded": 3886.57,
+            "unloaded": 5150.21,
+            "byGroup": {
+              "commute": 3797.03,
+              "haulLoaded": 3886.04,
+              "haulEmpty": 1121.69,
+              "work": 175.94,
+              "idle": 55.08
+            },
+            "byState": {
+              "toWork": 3788.64,
+              "toSite": 8.1,
+              "toPickup": 1121.69,
+              "working": 175.05,
+              "return": 3877.93,
+              "toBuild": 8.4,
+              "idle": 55.08,
+              "building": 0.89
+            }
+          },
+          "agriculture": {
+            "sows": 30,
+            "harvestBeds": 29,
+            "harvestDrops": 29,
+            "harvestAmount": 232,
+            "bedCompletionRate": 0.967
+          },
+          "outputs": {
+            "firewood": 32,
+            "flour": 10,
+            "food": 112.5,
+            "ore": 11,
+            "rawGrain": 232,
+            "tool": 4,
+            "wood": 52
+          },
+          "endResources": {
+            "food": 350.89,
+            "wood": 239,
+            "firewood": 9.08,
+            "tools": 19,
+            "ore": 1,
+            "stone": 10
+          },
+          "stepVillagersMs": {
+            "total": 7077.38,
+            "calls": 7200,
+            "meanPerTick": 0.983
+          },
+          "wallMs": 9290.48,
+          "dispatchStats": {
+            "queueCalls": 0,
+            "pathChecks": 0,
+            "pathFails": 0,
+            "matched": 0,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 0,
+            "emptyDispatch": 44,
+            "restoreFails": 0,
+            "swapTry": 0
+          },
+          "setup": {
+            "extraBuildings": {
+              "gather": 3,
+              "lumber": 3
+            },
+            "pop": 32,
+            "housed": 32,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 285.39,
+              "wood": 192,
+              "firewood": 21.7,
+              "tools": 20,
+              "stone": 10,
+              "ore": 1
+            }
+          }
+        },
+        "B": {
+          "arm": "B",
+          "pop": 32,
+          "label": "32 pop / near labor-job balance",
+          "productionOpen": {
+            "meanCapacity": 31.15,
+            "maxCapacity": 38,
+            "meanFree": 14.43,
+            "meanNominal": 31.15,
+            "seasonMeanCapacity": {
+              "0": 33.49,
+              "1": 28.28,
+              "2": 34.07,
+              "3": 28.76
+            }
+          },
+          "labour": {
+            "idleReadyMean": 0.27,
+            "waitingOpenSum": 97,
+            "emptyDispatch": 38
+          },
+          "jobStart": {
+            "starts": 288,
+            "meanDistanceOverall": 6.66,
+            "byRole": {
+              "farm": {
+                "starts": 73,
+                "meanDistance": 2.88
+              },
+              "gather": {
+                "starts": 93,
+                "meanDistance": 7.27
+              },
+              "lumber": {
+                "starts": 104,
+                "meanDistance": 8.86
+              },
+              "mine": {
+                "starts": 9,
+                "meanDistance": 7.38
+              },
+              "bakery": {
+                "starts": 3,
+                "meanDistance": 6.55
+              },
+              "blacksmith": {
+                "starts": 3,
+                "meanDistance": 3.9
+              },
+              "mill": {
+                "starts": 1,
+                "meanDistance": 4.48
+              },
+              "woodcutter": {
+                "starts": 2,
+                "meanDistance": 3.88
+              }
+            }
+          },
+          "movement": {
+            "total": 9188.6,
+            "loaded": 4030.31,
+            "unloaded": 5158.29,
+            "byGroup": {
+              "commute": 3599.34,
+              "haulLoaded": 4029.79,
+              "haulEmpty": 1343.25,
+              "work": 168.04,
+              "idle": 47.25
+            },
+            "byState": {
+              "toWork": 3590.94,
+              "toSite": 8.15,
+              "toPickup": 1343.25,
+              "working": 167.09,
+              "return": 4021.64,
+              "toBuild": 8.4,
+              "building": 0.95,
+              "idle": 47.25
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 30,
+            "harvestDrops": 30,
+            "harvestAmount": 240,
+            "bedCompletionRate": 0.968
+          },
+          "outputs": {
+            "firewood": 40,
+            "flour": 10,
+            "food": 107,
+            "ore": 12,
+            "rawGrain": 240,
+            "tool": 6,
+            "wood": 58
+          },
+          "endResources": {
+            "food": 349.89,
+            "wood": 239,
+            "firewood": 22.49,
+            "tools": 19,
+            "ore": 0,
+            "stone": 10
+          },
+          "stepVillagersMs": {
+            "total": 7031.7,
+            "calls": 7200,
+            "meanPerTick": 0.977
+          },
+          "wallMs": 9115.4,
+          "dispatchStats": {
+            "queueCalls": 1205,
+            "pathChecks": 683,
+            "pathFails": 362,
+            "matched": 321,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 445.73,
+            "emptyDispatch": 38,
+            "restoreFails": 0,
+            "swapTry": 0
+          },
+          "setup": {
+            "extraBuildings": {
+              "gather": 3,
+              "lumber": 3
+            },
+            "pop": 32,
+            "housed": 32,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 285.39,
+              "wood": 192,
+              "firewood": 21.7,
+              "tools": 20,
+              "stone": 10,
+              "ore": 1
+            }
+          }
+        },
+        "C": {
+          "arm": "C",
+          "pop": 32,
+          "label": "32 pop / near labor-job balance",
+          "productionOpen": {
+            "meanCapacity": 30.97,
+            "maxCapacity": 38,
+            "meanFree": 13.9,
+            "meanNominal": 30.97,
+            "seasonMeanCapacity": {
+              "0": 33.54,
+              "1": 28.23,
+              "2": 33.57,
+              "3": 28.53
+            }
+          },
+          "labour": {
+            "idleReadyMean": 0.23,
+            "waitingOpenSum": 83,
+            "emptyDispatch": 29
+          },
+          "jobStart": {
+            "starts": 290,
+            "meanDistanceOverall": 6.73,
+            "byRole": {
+              "farm": {
+                "starts": 73,
+                "meanDistance": 2.5
+              },
+              "gather": {
+                "starts": 94,
+                "meanDistance": 8.23
+              },
+              "lumber": {
+                "starts": 106,
+                "meanDistance": 8.6
+              },
+              "mine": {
+                "starts": 10,
+                "meanDistance": 4.97
+              },
+              "bakery": {
+                "starts": 3,
+                "meanDistance": 5.44
+              },
+              "mill": {
+                "starts": 3,
+                "meanDistance": 4.48
+              },
+              "hall": {
+                "starts": 1,
+                "meanDistance": 3.58
+              }
+            }
+          },
+          "movement": {
+            "total": 9121.4,
+            "loaded": 3929.85,
+            "unloaded": 5191.55,
+            "byGroup": {
+              "commute": 3664.54,
+              "haulLoaded": 3929.31,
+              "haulEmpty": 1322.73,
+              "work": 163.44,
+              "idle": 40.42
+            },
+            "byState": {
+              "toWork": 3656.14,
+              "toSite": 8.15,
+              "toPickup": 1322.73,
+              "working": 162.49,
+              "return": 3921.15,
+              "toBuild": 8.4,
+              "building": 0.95,
+              "idle": 40.42
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 31,
+            "harvestDrops": 31,
+            "harvestAmount": 244,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 40,
+            "flour": 12,
+            "food": 111,
+            "ore": 11,
+            "rawGrain": 244,
+            "tool": 5,
+            "wood": 58
+          },
+          "endResources": {
+            "food": 357.39,
+            "wood": 242,
+            "firewood": 12.07,
+            "tools": 19,
+            "ore": 1,
+            "stone": 10
+          },
+          "stepVillagersMs": {
+            "total": 7242.57,
+            "calls": 7200,
+            "meanPerTick": 1.006
+          },
+          "wallMs": 9477.59,
+          "dispatchStats": {
+            "queueCalls": 1226,
+            "pathChecks": 702,
+            "pathFails": 365,
+            "matched": 337,
+            "swaps": 3,
+            "swapGain": 4.786,
+            "resolverMs": 464.92,
+            "emptyDispatch": 29,
+            "restoreFails": 0,
+            "swapTry": 23
+          },
+          "setup": {
+            "extraBuildings": {
+              "gather": 3,
+              "lumber": 3
+            },
+            "pop": 32,
+            "housed": 32,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 285.39,
+              "wood": 192,
+              "firewood": 21.7,
+              "tools": 20,
+              "stone": 10,
+              "ore": 1
+            }
+          }
+        }
+      }
+    },
+    "E3": {
+      "label": "32 pop / jobs surplus",
+      "config": {
+        "pop": 32,
+        "kind": "seed77",
+        "farmCap": null,
+        "extras": {
+          "gather": 6,
+          "lumber": 6,
+          "mine": 3
+        },
+        "label": "32 pop / jobs surplus"
+      },
+      "arms": {
+        "A": {
+          "arm": "A",
+          "pop": 32,
+          "label": "32 pop / jobs surplus",
+          "productionOpen": {
+            "meanCapacity": 46.18,
+            "maxCapacity": 52,
+            "meanFree": 35.79,
+            "meanNominal": 46.18,
+            "seasonMeanCapacity": {
+              "0": 48.5,
+              "1": 44.78,
+              "2": 48.83,
+              "3": 42.61
+            }
+          },
+          "labour": {
+            "idleReadyMean": 7.41,
+            "waitingOpenSum": 2667,
+            "emptyDispatch": 1327
+          },
+          "jobStart": {
+            "starts": 166,
+            "meanDistanceOverall": 4.12,
+            "byRole": {
+              "farm": {
+                "starts": 74,
+                "meanDistance": 1.88
+              },
+              "gather": {
+                "starts": 28,
+                "meanDistance": 4.83
+              },
+              "lumber": {
+                "starts": 43,
+                "meanDistance": 6.34
+              },
+              "mine": {
+                "starts": 14,
+                "meanDistance": 6.84
+              },
+              "blacksmith": {
+                "starts": 7,
+                "meanDistance": 5.84
+              }
+            }
+          },
+          "movement": {
+            "total": 7667.13,
+            "loaded": 2860.16,
+            "unloaded": 4806.97,
+            "byGroup": {
+              "commute": 1570.53,
+              "haulLoaded": 2859.7,
+              "haulEmpty": 2451.8,
+              "work": 109.39,
+              "idle": 674.89
+            },
+            "byState": {
+              "toWork": 1570.53,
+              "toSite": 8.29,
+              "toPickup": 2451.8,
+              "working": 108.76,
+              "return": 2851.4,
+              "idle": 674.89,
+              "building": 0.63
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 31,
+            "harvestDrops": 31,
+            "harvestAmount": 248,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 32,
+            "food": 42,
+            "ore": 61,
+            "rawGrain": 248,
+            "tool": 20,
+            "wood": 26
+          },
+          "endResources": {
+            "food": 307.39,
+            "wood": 193,
+            "firewood": 26.34,
+            "tools": 34,
+            "ore": 8,
+            "stone": 10
+          },
+          "stepVillagersMs": {
+            "total": 32552.2,
+            "calls": 7200,
+            "meanPerTick": 4.521
+          },
+          "wallMs": 34962.09,
+          "dispatchStats": {
+            "queueCalls": 0,
+            "pathChecks": 0,
+            "pathFails": 0,
+            "matched": 0,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 0,
+            "emptyDispatch": 1327,
+            "restoreFails": 0,
+            "swapTry": 0
+          },
+          "setup": {
+            "extraBuildings": {
+              "gather": 6,
+              "lumber": 6,
+              "mine": 3
+            },
+            "pop": 32,
+            "housed": 32,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 285.39,
+              "wood": 192,
+              "firewood": 21.7,
+              "tools": 20,
+              "stone": 10,
+              "ore": 1
+            }
+          }
+        },
+        "B": {
+          "arm": "B",
+          "pop": 32,
+          "label": "32 pop / jobs surplus",
+          "productionOpen": {
+            "meanCapacity": 45.9,
+            "maxCapacity": 52,
+            "meanFree": 35.13,
+            "meanNominal": 45.9,
+            "seasonMeanCapacity": {
+              "0": 48.6,
+              "1": 44.6,
+              "2": 48.9,
+              "3": 41.5
+            }
+          },
+          "labour": {
+            "idleReadyMean": 5.83,
+            "waitingOpenSum": 2100,
+            "emptyDispatch": 1040
+          },
+          "jobStart": {
+            "starts": 165,
+            "meanDistanceOverall": 3.94,
+            "byRole": {
+              "farm": {
+                "starts": 73,
+                "meanDistance": 1.98
+              },
+              "gather": {
+                "starts": 23,
+                "meanDistance": 5.24
+              },
+              "lumber": {
+                "starts": 45,
+                "meanDistance": 5.88
+              },
+              "mine": {
+                "starts": 15,
+                "meanDistance": 5.99
+              },
+              "blacksmith": {
+                "starts": 8,
+                "meanDistance": 3.43
+              },
+              "woodcutter": {
+                "starts": 1,
+                "meanDistance": 2.48
+              }
+            }
+          },
+          "movement": {
+            "total": 7857.57,
+            "loaded": 3175.92,
+            "unloaded": 4681.66,
+            "byGroup": {
+              "commute": 1510.67,
+              "haulLoaded": 3175.41,
+              "haulEmpty": 2524,
+              "work": 100.01,
+              "idle": 546.64
+            },
+            "byState": {
+              "toWork": 1510.67,
+              "toSite": 8.25,
+              "toPickup": 2524,
+              "working": 99.48,
+              "return": 3167.16,
+              "idle": 546.64,
+              "building": 0.52
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 31,
+            "harvestDrops": 31,
+            "harvestAmount": 248,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 32,
+            "food": 41.5,
+            "ore": 61,
+            "rawGrain": 248,
+            "tool": 26,
+            "wood": 27
+          },
+          "endResources": {
+            "food": 306.89,
+            "wood": 188,
+            "firewood": 26.34,
+            "tools": 39,
+            "ore": 2,
+            "stone": 10
+          },
+          "stepVillagersMs": {
+            "total": 29427.66,
+            "calls": 7200,
+            "meanPerTick": 4.087
+          },
+          "wallMs": 31832.76,
+          "dispatchStats": {
+            "queueCalls": 30715,
+            "pathChecks": 19895,
+            "pathFails": 19650,
+            "matched": 245,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 19317.57,
+            "emptyDispatch": 1040,
+            "restoreFails": 0,
+            "swapTry": 0
+          },
+          "setup": {
+            "extraBuildings": {
+              "gather": 6,
+              "lumber": 6,
+              "mine": 3
+            },
+            "pop": 32,
+            "housed": 32,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 285.39,
+              "wood": 192,
+              "firewood": 21.7,
+              "tools": 20,
+              "stone": 10,
+              "ore": 1
+            }
+          }
+        },
+        "C": {
+          "arm": "C",
+          "pop": 32,
+          "label": "32 pop / jobs surplus",
+          "productionOpen": {
+            "meanCapacity": 45.9,
+            "maxCapacity": 52,
+            "meanFree": 34.6,
+            "meanNominal": 45.9,
+            "seasonMeanCapacity": {
+              "0": 48.61,
+              "1": 44.6,
+              "2": 48.7,
+              "3": 41.69
+            }
+          },
+          "labour": {
+            "idleReadyMean": 5.59,
+            "waitingOpenSum": 2011,
+            "emptyDispatch": 998
+          },
+          "jobStart": {
+            "starts": 164,
+            "meanDistanceOverall": 4.18,
+            "byRole": {
+              "farm": {
+                "starts": 72,
+                "meanDistance": 2.03
+              },
+              "gather": {
+                "starts": 25,
+                "meanDistance": 6.24
+              },
+              "lumber": {
+                "starts": 46,
+                "meanDistance": 5.76
+              },
+              "mine": {
+                "starts": 15,
+                "meanDistance": 6.27
+              },
+              "blacksmith": {
+                "starts": 5,
+                "meanDistance": 3.78
+              },
+              "woodcutter": {
+                "starts": 1,
+                "meanDistance": 5.79
+              }
+            }
+          },
+          "movement": {
+            "total": 7827.18,
+            "loaded": 3061.89,
+            "unloaded": 4765.29,
+            "byGroup": {
+              "commute": 1576.37,
+              "haulLoaded": 3061.41,
+              "haulEmpty": 2519.89,
+              "work": 98.1,
+              "idle": 570.6
+            },
+            "byState": {
+              "toWork": 1576.37,
+              "toSite": 8.25,
+              "toPickup": 2519.89,
+              "working": 97.58,
+              "return": 3053.16,
+              "idle": 570.6,
+              "building": 0.52
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 31,
+            "harvestDrops": 31,
+            "harvestAmount": 244,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 24,
+            "food": 40,
+            "ore": 61,
+            "rawGrain": 244,
+            "tool": 23,
+            "wood": 26
+          },
+          "endResources": {
+            "food": 301.39,
+            "wood": 188,
+            "firewood": 18.34,
+            "tools": 36,
+            "ore": 5,
+            "stone": 10
+          },
+          "stepVillagersMs": {
+            "total": 28966.9,
+            "calls": 7200,
+            "meanPerTick": 4.023
+          },
+          "wallMs": 31346.96,
+          "dispatchStats": {
+            "queueCalls": 26666,
+            "pathChecks": 19311,
+            "pathFails": 19072,
+            "matched": 239,
+            "swaps": 1,
+            "swapGain": 4,
+            "resolverMs": 18916.83,
+            "emptyDispatch": 998,
+            "restoreFails": 0,
+            "swapTry": 7
+          },
+          "setup": {
+            "extraBuildings": {
+              "gather": 6,
+              "lumber": 6,
+              "mine": 3
+            },
+            "pop": 32,
+            "housed": 32,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 285.39,
+              "wood": 192,
+              "firewood": 21.7,
+              "tools": 20,
+              "stone": 10,
+              "ore": 1
+            }
+          }
+        }
+      }
+    },
+    "E4": {
+      "label": "50 pop / larger labor surplus",
+      "config": {
+        "pop": 50,
+        "kind": "seed77",
+        "farmCap": null,
+        "extras": {
+          "gather": 1,
+          "lumber": 1
+        },
+        "label": "50 pop / larger labor surplus"
+      },
+      "arms": {
+        "A": {
+          "arm": "A",
+          "pop": 50,
+          "label": "50 pop / larger labor surplus",
+          "productionOpen": {
+            "meanCapacity": 22.4,
+            "maxCapacity": 27,
+            "meanFree": 12.7,
+            "meanNominal": 22.4,
+            "seasonMeanCapacity": {
+              "0": 24.44,
+              "1": 20,
+              "2": 25.23,
+              "3": 19.91
+            }
+          },
+          "labour": {
+            "idleReadyMean": 32.14,
+            "waitingOpenSum": 4571,
+            "emptyDispatch": 5788
+          },
+          "jobStart": {
+            "starts": 154,
+            "meanDistanceOverall": 4.77,
+            "byRole": {
+              "farm": {
+                "starts": 72,
+                "meanDistance": 1.96
+              },
+              "gather": {
+                "starts": 27,
+                "meanDistance": 5.26
+              },
+              "lumber": {
+                "starts": 49,
+                "meanDistance": 8.38
+              },
+              "mine": {
+                "starts": 4,
+                "meanDistance": 7.87
+              },
+              "woodcutter": {
+                "starts": 2,
+                "meanDistance": 4.69
+              }
+            }
+          },
+          "movement": {
+            "total": 6404.44,
+            "loaded": 1545.66,
+            "unloaded": 4858.77,
+            "byGroup": {
+              "commute": 1545.05,
+              "haulLoaded": 1545.38,
+              "haulEmpty": 1453.44,
+              "work": 94.08,
+              "idle": 1765.8
+            },
+            "byState": {
+              "toWork": 1545.05,
+              "toSite": 8.1,
+              "toPickup": 1453.44,
+              "working": 93.45,
+              "idle": 1765.8,
+              "return": 1537.3,
+              "building": 0.63
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 31,
+            "harvestDrops": 31,
+            "harvestAmount": 248,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 64,
+            "food": 53.5,
+            "ore": 3,
+            "rawGrain": 248,
+            "wood": 26
+          },
+          "endResources": {
+            "food": 335.42,
+            "wood": 315,
+            "firewood": 31.87,
+            "tools": 25,
+            "ore": 4.56,
+            "stone": 15.63
+          },
+          "stepVillagersMs": {
+            "total": 58955.95,
+            "calls": 7200,
+            "meanPerTick": 8.188
+          },
+          "wallMs": 61490.28,
+          "dispatchStats": {
+            "queueCalls": 0,
+            "pathChecks": 0,
+            "pathFails": 0,
+            "matched": 0,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 0,
+            "emptyDispatch": 5788,
+            "restoreFails": 0,
+            "swapTry": 0
+          },
+          "setup": {
+            "houses": 9,
+            "scaledResources": 1.5625,
+            "extraBuildings": {
+              "gather": 1,
+              "lumber": 1
+            },
+            "pop": 50,
+            "housed": 50,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 445.92,
+              "wood": 300,
+              "firewood": 33.91,
+              "tools": 30,
+              "stone": 15.63,
+              "ore": 1.56
+            }
+          }
+        },
+        "B": {
+          "arm": "B",
+          "pop": 50,
+          "label": "50 pop / larger labor surplus",
+          "productionOpen": {
+            "meanCapacity": 22.26,
+            "maxCapacity": 27,
+            "meanFree": 12.45,
+            "meanNominal": 22.26,
+            "seasonMeanCapacity": {
+              "0": 24.36,
+              "1": 20,
+              "2": 24.79,
+              "3": 19.9
+            }
+          },
+          "labour": {
+            "idleReadyMean": 31.75,
+            "waitingOpenSum": 4483,
+            "emptyDispatch": 5720
+          },
+          "jobStart": {
+            "starts": 157,
+            "meanDistanceOverall": 4.05,
+            "byRole": {
+              "farm": {
+                "starts": 74,
+                "meanDistance": 1.59
+              },
+              "gather": {
+                "starts": 23,
+                "meanDistance": 4.96
+              },
+              "lumber": {
+                "starts": 54,
+                "meanDistance": 6.95
+              },
+              "mine": {
+                "starts": 4,
+                "meanDistance": 6.61
+              },
+              "woodcutter": {
+                "starts": 2,
+                "meanDistance": 1.46
+              }
+            }
+          },
+          "movement": {
+            "total": 6452.53,
+            "loaded": 1444.54,
+            "unloaded": 5007.99,
+            "byGroup": {
+              "commute": 1506.82,
+              "haulLoaded": 1444.32,
+              "haulEmpty": 1676.45,
+              "work": 83.23,
+              "idle": 1741.24
+            },
+            "byState": {
+              "toWork": 1506.82,
+              "toSite": 8.15,
+              "toPickup": 1676.45,
+              "working": 82.66,
+              "idle": 1741.24,
+              "return": 1436.17,
+              "building": 0.57
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 31,
+            "harvestDrops": 31,
+            "harvestAmount": 248,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 72,
+            "food": 56.5,
+            "ore": 1,
+            "rawGrain": 248,
+            "wood": 28
+          },
+          "endResources": {
+            "food": 336.42,
+            "wood": 316,
+            "firewood": 31.87,
+            "tools": 25,
+            "ore": 2.56,
+            "stone": 15.63
+          },
+          "stepVillagersMs": {
+            "total": 62496.14,
+            "calls": 7200,
+            "meanPerTick": 8.68
+          },
+          "wallMs": 64981.39,
+          "dispatchStats": {
+            "queueCalls": 241152,
+            "pathChecks": 26308,
+            "pathFails": 26102,
+            "matched": 206,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 36174.85,
+            "emptyDispatch": 5720,
+            "restoreFails": 0,
+            "swapTry": 0
+          },
+          "setup": {
+            "houses": 9,
+            "scaledResources": 1.5625,
+            "extraBuildings": {
+              "gather": 1,
+              "lumber": 1
+            },
+            "pop": 50,
+            "housed": 50,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 445.92,
+              "wood": 300,
+              "firewood": 33.91,
+              "tools": 30,
+              "stone": 15.63,
+              "ore": 1.56
+            }
+          }
+        },
+        "C": {
+          "arm": "C",
+          "pop": 50,
+          "label": "50 pop / larger labor surplus",
+          "productionOpen": {
+            "meanCapacity": 22.26,
+            "maxCapacity": 27,
+            "meanFree": 12.45,
+            "meanNominal": 22.26,
+            "seasonMeanCapacity": {
+              "0": 24.36,
+              "1": 20,
+              "2": 24.79,
+              "3": 19.9
+            }
+          },
+          "labour": {
+            "idleReadyMean": 31.75,
+            "waitingOpenSum": 4483,
+            "emptyDispatch": 5720
+          },
+          "jobStart": {
+            "starts": 157,
+            "meanDistanceOverall": 4.05,
+            "byRole": {
+              "farm": {
+                "starts": 74,
+                "meanDistance": 1.59
+              },
+              "gather": {
+                "starts": 23,
+                "meanDistance": 4.96
+              },
+              "lumber": {
+                "starts": 54,
+                "meanDistance": 6.95
+              },
+              "mine": {
+                "starts": 4,
+                "meanDistance": 6.61
+              },
+              "woodcutter": {
+                "starts": 2,
+                "meanDistance": 1.46
+              }
+            }
+          },
+          "movement": {
+            "total": 6452.53,
+            "loaded": 1444.54,
+            "unloaded": 5007.99,
+            "byGroup": {
+              "commute": 1506.82,
+              "haulLoaded": 1444.32,
+              "haulEmpty": 1676.45,
+              "work": 83.23,
+              "idle": 1741.24
+            },
+            "byState": {
+              "toWork": 1506.82,
+              "toSite": 8.15,
+              "toPickup": 1676.45,
+              "working": 82.66,
+              "idle": 1741.24,
+              "return": 1436.17,
+              "building": 0.57
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 31,
+            "harvestDrops": 31,
+            "harvestAmount": 248,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 72,
+            "food": 56.5,
+            "ore": 1,
+            "rawGrain": 248,
+            "wood": 28
+          },
+          "endResources": {
+            "food": 336.42,
+            "wood": 316,
+            "firewood": 31.87,
+            "tools": 25,
+            "ore": 2.56,
+            "stone": 15.63
+          },
+          "stepVillagersMs": {
+            "total": 60918.42,
+            "calls": 7200,
+            "meanPerTick": 8.461
+          },
+          "wallMs": 63394.78,
+          "dispatchStats": {
+            "queueCalls": 241152,
+            "pathChecks": 26308,
+            "pathFails": 26102,
+            "matched": 206,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 35321.93,
+            "emptyDispatch": 5720,
+            "restoreFails": 0,
+            "swapTry": 10
+          },
+          "setup": {
+            "houses": 9,
+            "scaledResources": 1.5625,
+            "extraBuildings": {
+              "gather": 1,
+              "lumber": 1
+            },
+            "pop": 50,
+            "housed": 50,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed77:22x22:native",
+            "storageCap": 600,
+            "startResources": {
+              "food": 445.92,
+              "wood": 300,
+              "firewood": 33.91,
+              "tools": 30,
+              "stone": 15.63,
+              "ore": 1.56
+            }
+          }
+        }
+      }
+    },
+    "E5": {
+      "label": "100 pop / large labor surplus (synthetic 36x36)",
+      "config": {
+        "pop": 100,
+        "kind": "map36",
+        "farmCap": null,
+        "extras": {},
+        "label": "100 pop / large labor surplus (synthetic 36x36)",
+        "buildings36": {
+          "granary": 5,
+          "barn": 4,
+          "house": 34,
+          "plot": 32,
+          "gather": 10,
+          "lumber": 6,
+          "mine": 4,
+          "woodcutter": 1,
+          "mill": 1,
+          "bakery": 1,
+          "blacksmith": 1
+        }
+      },
+      "arms": {
+        "A": {
+          "arm": "A",
+          "pop": 100,
+          "label": "100 pop / large labor surplus (synthetic 36x36)",
+          "productionOpen": {
+            "meanCapacity": 43.08,
+            "maxCapacity": 48,
+            "meanFree": 11.08,
+            "meanNominal": 43.08,
+            "seasonMeanCapacity": {
+              "0": 45.13,
+              "1": 41,
+              "2": 45.62,
+              "3": 40.56
+            }
+          },
+          "labour": {
+            "idleReadyMean": 38.24,
+            "waitingOpenSum": 3857,
+            "emptyDispatch": 273699
+          },
+          "jobStart": {
+            "starts": 539,
+            "meanDistanceOverall": 13.05,
+            "byRole": {
+              "farm": {
+                "starts": 71,
+                "meanDistance": 3.29
+              },
+              "gather": {
+                "starts": 248,
+                "meanDistance": 13.88
+              },
+              "lumber": {
+                "starts": 211,
+                "meanDistance": 15.16
+              },
+              "blacksmith": {
+                "starts": 1,
+                "meanDistance": 9.76
+              },
+              "woodcutter": {
+                "starts": 8,
+                "meanDistance": 18.89
+              }
+            }
+          },
+          "movement": {
+            "total": 25416.36,
+            "loaded": 5442.38,
+            "unloaded": 19973.98,
+            "byGroup": {
+              "commute": 8781.06,
+              "work": 299.1,
+              "haulEmpty": 5623.4,
+              "haulLoaded": 5441.98,
+              "idle": 5269.25
+            },
+            "byState": {
+              "toWork": 8781.06,
+              "working": 299.1,
+              "toPickup": 5623.4,
+              "return": 5441.98,
+              "idle": 5269.25
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 31,
+            "harvestDrops": 31,
+            "harvestAmount": 248,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 64,
+            "food": 215.5,
+            "rawGrain": 248,
+            "tool": 1,
+            "wood": 61
+          },
+          "endResources": {
+            "food": 531.84,
+            "wood": 638,
+            "firewood": 0,
+            "tools": 25,
+            "ore": 1.13,
+            "stone": 31.25
+          },
+          "stepVillagersMs": {
+            "total": 79716.48,
+            "calls": 7200,
+            "meanPerTick": 11.072
+          },
+          "wallMs": 83513.71,
+          "dispatchStats": {
+            "queueCalls": 0,
+            "pathChecks": 0,
+            "pathFails": 0,
+            "matched": 0,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 0,
+            "emptyDispatch": 273699,
+            "restoreFails": 0,
+            "swapTry": 0
+          },
+          "setup": {
+            "placed": {
+              "granary": 5,
+              "barn": 4,
+              "house": 34,
+              "plot": 32,
+              "gather": 10,
+              "lumber": 6,
+              "mine": 4,
+              "woodcutter": 1,
+              "mill": 1,
+              "bakery": 1,
+              "blacksmith": 1
+            },
+            "scaledResources": 3.125,
+            "pop": 100,
+            "housed": 100,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed11:36x36:synthetic",
+            "storageCap": 990,
+            "startResources": {
+              "food": 891.84,
+              "wood": 600,
+              "firewood": 67.83,
+              "tools": 30,
+              "stone": 31.25,
+              "ore": 3.13
+            }
+          }
+        },
+        "B": {
+          "arm": "B",
+          "pop": 100,
+          "label": "100 pop / large labor surplus (synthetic 36x36)",
+          "productionOpen": {
+            "meanCapacity": 42.97,
+            "maxCapacity": 49,
+            "meanFree": 13.66,
+            "meanNominal": 42.97,
+            "seasonMeanCapacity": {
+              "0": 45.03,
+              "1": 41,
+              "2": 45.43,
+              "3": 40.41
+            }
+          },
+          "labour": {
+            "idleReadyMean": 37.42,
+            "waitingOpenSum": 4717,
+            "emptyDispatch": 89846
+          },
+          "jobStart": {
+            "starts": 349,
+            "meanDistanceOverall": 9.6,
+            "byRole": {
+              "farm": {
+                "starts": 68,
+                "meanDistance": 2.84
+              },
+              "gather": {
+                "starts": 133,
+                "meanDistance": 10.18
+              },
+              "lumber": {
+                "starts": 141,
+                "meanDistance": 12.2
+              },
+              "blacksmith": {
+                "starts": 1,
+                "meanDistance": 11.43
+              },
+              "woodcutter": {
+                "starts": 6,
+                "meanDistance": 11.79
+              }
+            }
+          },
+          "movement": {
+            "total": 22085.59,
+            "loaded": 6492.77,
+            "unloaded": 15592.82,
+            "byGroup": {
+              "commute": 4315,
+              "work": 236.36,
+              "haulEmpty": 5813.03,
+              "idle": 5227.3,
+              "haulLoaded": 6492.18
+            },
+            "byState": {
+              "toWork": 4315,
+              "working": 236.36,
+              "toPickup": 5813.03,
+              "idle": 5227.3,
+              "return": 6492.18
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 31,
+            "harvestDrops": 31,
+            "harvestAmount": 248,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 72,
+            "food": 244.5,
+            "rawGrain": 248,
+            "tool": 1,
+            "wood": 62
+          },
+          "endResources": {
+            "food": 570.34,
+            "wood": 640,
+            "firewood": 0,
+            "tools": 24,
+            "ore": 1.13,
+            "stone": 31.25
+          },
+          "stepVillagersMs": {
+            "total": 43827.31,
+            "calls": 7200,
+            "meanPerTick": 6.087
+          },
+          "wallMs": 47264.39,
+          "dispatchStats": {
+            "queueCalls": 13768,
+            "pathChecks": 714,
+            "pathFails": 0,
+            "matched": 714,
+            "swaps": 0,
+            "swapGain": 0,
+            "resolverMs": 1962.02,
+            "emptyDispatch": 89846,
+            "restoreFails": 0,
+            "swapTry": 0
+          },
+          "setup": {
+            "placed": {
+              "granary": 5,
+              "barn": 4,
+              "house": 34,
+              "plot": 32,
+              "gather": 10,
+              "lumber": 6,
+              "mine": 4,
+              "woodcutter": 1,
+              "mill": 1,
+              "bakery": 1,
+              "blacksmith": 1
+            },
+            "scaledResources": 3.125,
+            "pop": 100,
+            "housed": 100,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed11:36x36:synthetic",
+            "storageCap": 990,
+            "startResources": {
+              "food": 891.84,
+              "wood": 600,
+              "firewood": 67.83,
+              "tools": 30,
+              "stone": 31.25,
+              "ore": 3.13
+            }
+          }
+        },
+        "C": {
+          "arm": "C",
+          "pop": 100,
+          "label": "100 pop / large labor surplus (synthetic 36x36)",
+          "productionOpen": {
+            "meanCapacity": 42.73,
+            "maxCapacity": 47,
+            "meanFree": 14.19,
+            "meanNominal": 42.73,
+            "seasonMeanCapacity": {
+              "0": 44.92,
+              "1": 40.67,
+              "2": 44.82,
+              "3": 40.52
+            }
+          },
+          "labour": {
+            "idleReadyMean": 38.72,
+            "waitingOpenSum": 4975,
+            "emptyDispatch": 107864
+          },
+          "jobStart": {
+            "starts": 381,
+            "meanDistanceOverall": 9.96,
+            "byRole": {
+              "farm": {
+                "starts": 66,
+                "meanDistance": 2.91
+              },
+              "gather": {
+                "starts": 155,
+                "meanDistance": 10.48
+              },
+              "lumber": {
+                "starts": 155,
+                "meanDistance": 12.23
+              },
+              "woodcutter": {
+                "starts": 3,
+                "meanDistance": 14.9
+              },
+              "bakery": {
+                "starts": 2,
+                "meanDistance": 18.18
+              }
+            }
+          },
+          "movement": {
+            "total": 22409.17,
+            "loaded": 6425.89,
+            "unloaded": 15983.27,
+            "byGroup": {
+              "commute": 4691.06,
+              "work": 240.16,
+              "haulEmpty": 5625.64,
+              "idle": 5425.25,
+              "haulLoaded": 6425.33
+            },
+            "byState": {
+              "toWork": 4691.06,
+              "working": 240.16,
+              "toPickup": 5625.64,
+              "idle": 5425.25,
+              "return": 6425.33
+            }
+          },
+          "agriculture": {
+            "sows": 31,
+            "harvestBeds": 31,
+            "harvestDrops": 31,
+            "harvestAmount": 248,
+            "bedCompletionRate": 1
+          },
+          "outputs": {
+            "firewood": 72,
+            "food": 250,
+            "rawGrain": 248,
+            "tool": 1,
+            "wood": 61
+          },
+          "endResources": {
+            "food": 570.84,
+            "wood": 640,
+            "firewood": 0,
+            "tools": 24,
+            "ore": 1.13,
+            "stone": 31.25
+          },
+          "stepVillagersMs": {
+            "total": 48343.38,
+            "calls": 7200,
+            "meanPerTick": 6.714
+          },
+          "wallMs": 51872.76,
+          "dispatchStats": {
+            "queueCalls": 14768,
+            "pathChecks": 718,
+            "pathFails": 0,
+            "matched": 718,
+            "swaps": 43,
+            "swapGain": 80.688,
+            "resolverMs": 3452.77,
+            "emptyDispatch": 107864,
+            "restoreFails": 0,
+            "swapTry": 506
+          },
+          "setup": {
+            "placed": {
+              "granary": 5,
+              "barn": 4,
+              "house": 34,
+              "plot": 32,
+              "gather": 10,
+              "lumber": 6,
+              "mine": 4,
+              "woodcutter": 1,
+              "mill": 1,
+              "bakery": 1,
+              "blacksmith": 1
+            },
+            "scaledResources": 3.125,
+            "pop": 100,
+            "housed": 100,
+            "farmCap": null,
+            "populationFixed": true,
+            "map": "seed11:36x36:synthetic",
+            "storageCap": 990,
+            "startResources": {
+              "food": 891.84,
+              "wood": 600,
+              "firewood": 67.83,
+              "tools": 30,
+              "stone": 31.25,
+              "ore": 3.13
+            }
+          }
+        }
+      }
+    }
+  }
+}
