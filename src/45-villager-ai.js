@@ -62,8 +62,9 @@ function forestLand(t){
   (t.x!==Math.floor(depotCenter.x+HALF_W)||t.z!==Math.floor(depotCenter.z+HALF_H));
 }
 function forestRange(b,id){
- const p=forestTarget(id);
- return p&&forestLand(grid[p.cell])&&Math.hypot(p.x-b.x,p.z-b.z)<FORESTRY_RADIUS;
+ const p=forestTarget(id),t=p&&grid[p.cell];
+ const x=t?t.wx:p?.x,z=t?t.wz:p?.z;
+ return !!p&&forestLand(t)&&Math.hypot(x-b.x,z-b.z)<FORESTRY_RADIUS;
 }
 function forestTask(b,id,{cut,plant}=forestOptions(b),occupied){
  if(!forestRange(b,id))return '';
