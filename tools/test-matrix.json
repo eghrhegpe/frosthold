@@ -416,6 +416,27 @@
       }
     },
     {
+      "id": "depot-ring",
+      "seconds": 2,
+      "commands": [
+        [
+          "node",
+          "tests/depot-ring.mjs"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          101
+        ],
+        "mode": [
+          "placement guard",
+          "auto-site",
+          "legacy sealed save",
+          "negative"
+        ]
+      }
+    },
+    {
       "id": "site",
       "seconds": 25,
       "commands": [
@@ -1202,7 +1223,8 @@
     "challenge-contract",
     "architecture-isolation",
     "industry-graph",
-    "demolition-contract"
+    "demolition-contract",
+    "depot-ring"
   ],
   "full": [
     "selector",
@@ -1219,6 +1241,7 @@
     "snapshot",
     "site",
     "demolition-contract",
+    "depot-ring",
     "fields",
     "worker",
     "rules",
@@ -1312,7 +1335,16 @@
     },
     {
       "match": "^src/14c-p2-fisher\\.js$",
-      "groups": ["budget","economy-quick","labor-ledger","api","persistence","site","browser-inspector","browser-food"],
+      "groups": [
+        "budget",
+        "economy-quick",
+        "labor-ledger",
+        "api",
+        "persistence",
+        "site",
+        "browser-inspector",
+        "browser-food"
+      ],
       "reason": "fishery geometry, actual seasonal cell spend, native saves and visible stats"
     },
     {
@@ -1939,6 +1971,13 @@
         "demolition-contract"
       ],
       "reason": "one demolition guard across inspector, action, batch and core"
+    },
+    {
+      "match": "^tests/depot-ring\\.mjs$|^src/(10-defs-buildings|40-pathfinding|31-placement|61-game-api)\\.js$",
+      "groups": [
+        "depot-ring"
+      ],
+      "reason": "depot delivery ring seal guard across placement reason, auto-site scan and build action"
     },
     {
       "match": "^tests/site-work\\.mjs$",

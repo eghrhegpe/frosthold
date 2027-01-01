@@ -143,6 +143,86 @@ function stockpileApproach(v,anyStore=false){
  return reachableApproach(v,grid.filter(t=>depotEligible&&Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z)<=1.65)
   .map(t=>({x:t.wx,z:t.wz})).concat(extra));
 }
+// 放置守卫：堆场交付落点与 stockpileApproach 同一口径（距堆场中心 1.65 格内的可走格）。
+// 施工期间占地格一律不可走（耕地/农田也要等完工才可走），所以只要施工态下从议事厅走不到任何交付格，
+// 这栋建筑就会让全村断供：搬运工拿不到交付路线，只能每 20 秒丢货重领（seed 101 试玩里耕地工地
+// 堵住通往堆场的唯一入口，口粮 8.9→0）。
+// 性能：现状连通块按世界状态缓存；“村庄可达区”取与议事厅相邻的最大连通块（围死时堆场口袋虽与议事厅
+// 角格相邻，只是独立小块）。候选占地不碰交付格及其四邻时直接放行，只有碰到的才在扣除占地后重标一次连通块。
+var DEPOT_GUARD=null; // 延迟到首次调用再建：30-bootstrap 开局就会 placeBuilding，早于本文件顶层 const 求值
+function depotGuardSignature(){
+ let h=(buildings.length*31+clearedRock.size)|0;
+ for(const b of buildings)if(b)h=(h*31+(b.id*7+(b.removed?3:b.progress>=1?1:0)+(b.rot||0)*13))|0;
+ let bridges=0;for(const t of grid)if(t.bridge)bridges++;
+ return h*131+bridges;
+}
+function depotLabelComponents(comp,q,blocked,W,H){
+ const N=W*H;comp.fill(-1);const sizes=[];
+ for(let k0=0;k0<N;k0++){
+  if(comp[k0]>=0||(blocked&&blocked.has(k0)))continue;
+  const x0=k0%W,z0=(k0-x0)/W;if(!walkable(x0,z0))continue;
+  const id=sizes.length;let head=0,tail=0;q[tail++]=k0;comp[k0]=id;
+  while(head<tail){
+   const k=q[head++],x=k%W,z=(k-x)/W;
+   if(x>0){const nk=k-1;if(comp[nk]<0&&!(blocked&&blocked.has(nk))&&walkable(x-1,z)){comp[nk]=id;q[tail++]=nk}}
+   if(x<W-1){const nk=k+1;if(comp[nk]<0&&!(blocked&&blocked.has(nk))&&walkable(x+1,z)){comp[nk]=id;q[tail++]=nk}}
+   if(z>0){const nk=k-W;if(comp[nk]<0&&!(blocked&&blocked.has(nk))&&walkable(x,z-1)){comp[nk]=id;q[tail++]=nk}}
+   if(z<H-1){const nk=k+W;if(comp[nk]<0&&!(blocked&&blocked.has(nk))&&walkable(x,z+1)){comp[nk]=id;q[tail++]=nk}}
+  }
+  sizes.push(tail);
+ }
+ return sizes;
+}
+function depotVillageComp(comp,sizes,W,H){
+ const hall=buildings.find(b=>b&&!b.removed&&b.type==='hall');
+ if(!hall)return -1;
+ let village=-1;
+ for(const c of footprintCells(hall.type,hall.x,hall.z,hall.rot||0)){
+  if(!c)continue;
+  for(const [dx,dz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+   const x=c.x+dx,z=c.z+dz;if(x<0||z<0||x>=W||z>=H)continue;
+   const id=comp[z*W+x];if(id<0)continue;
+   if(village<0||sizes[id]>sizes[village])village=id;
+  }
+ }
+ return village;
+}
+function depotGuardState(){
+ if(!DEPOT_GUARD)DEPOT_GUARD={sig:'',comp:null,scratch:null,q:null,village:-1,zone:null,depot:null};
+ const sig=depotGuardSignature();
+ if(DEPOT_GUARD.sig===sig&&DEPOT_GUARD.comp)return DEPOT_GUARD;
+ const W=GRID_W,H=GRID_H,N=W*H;
+ if(!DEPOT_GUARD.comp||DEPOT_GUARD.comp.length!==N){DEPOT_GUARD.comp=new Int32Array(N);DEPOT_GUARD.scratch=new Int32Array(N);DEPOT_GUARD.q=new Int32Array(N);}
+ const sizes=depotLabelComponents(DEPOT_GUARD.comp,DEPOT_GUARD.q,null,W,H);
+ DEPOT_GUARD.village=depotVillageComp(DEPOT_GUARD.comp,sizes,W,H);
+ const zone=new Set(),depot=[];
+ for(const t of grid){
+  if(Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z)>1.65)continue;
+  depot.push(t.z*W+t.x);
+  for(const [dx,dz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+   const x=t.x+dx,z=t.z+dz;if(x>=0&&z>=0&&x<W&&z<H)zone.add(z*W+x);
+  }
+ }
+ DEPOT_GUARD.sig=sig;DEPOT_GUARD.zone=zone;DEPOT_GUARD.depot=depot;
+ return DEPOT_GUARD;
+}
+function depotSealReason(type,x,z,rot){
+ const cells=footprintCells(type,x,z,rot);
+ if(!cells.length||cells.some(t=>!t))return '';
+ const st=depotGuardState(),W=GRID_W,H=GRID_H,village=st.village;
+ if(village<0)return ''; // 没有议事厅或议事厅四周不可走：不做推断
+ let beforeOk=false;
+ for(const k of st.depot)if(st.comp[k]===village){beforeOk=true;break}
+ if(!beforeOk)return ''; // 旧存档现状已经围死：不再加码拦截
+ const blocked=new Set();let nearby=false;
+ for(const c of cells){const k=c.z*W+c.x;blocked.add(k);if(st.zone.has(k))nearby=true}
+ if(!nearby)return ''; // 不碰交付格及其四邻：交付格的可达性不变
+ const sizes=depotLabelComponents(st.scratch,st.q,blocked,W,H);
+ const after=depotVillageComp(st.scratch,sizes,W,H);
+ if(after<0)return ''; // 放置后议事厅四周也不可走：无法判定，不拦截
+ for(const k of st.depot)if(st.scratch[k]===after)return '';
+ return '会把中央堆场围死：施工期间堆场周围没有任何可走的交付格（至少留一条能走到堆场的通道）';
+}
 function sendVillager(v,x,z,state,job=null,route=null){
  // A fresh assignment cannot inherit the old clock; same-cycle station moves carry a waypoint marker.
  delete v.workCycleBasis;
