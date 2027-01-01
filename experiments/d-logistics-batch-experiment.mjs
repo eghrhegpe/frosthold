@@ -36,6 +36,8 @@ const waitSec=Number(param('wait')||6);
 const cap=Number(param('cap')||2);
 const variant=param('variant')||'baseline';
 if(!['baseline','storage'].includes(variant)){console.error(`unknown variant: ${variant} (available: baseline, storage)`);process.exit(2)}
+const placement=param('placement')||'first';
+if(!['first','food','depot','food+depot'].includes(placement)){console.error(`unknown placement: ${placement} (available: first, food, depot, food+depot)`);process.exit(2)}
 const DT=5;
 const SAMPLE_STEP=1; // seconds for building-level demand/stop counters; labor uses exact leaf dt
 
@@ -227,6 +229,7 @@ function makePrecheck(){
 
 function buildPolicy(api, opts={}){
  const storageVariant=opts.variant==='storage';
+ const storagePlacement=opts.placement||'first';
  const r2=v=>Number.isFinite(v)?Math.round(v*100)/100:v;
  const storageStats={samples:0,maxUtil:0,avgUtil:0,timeAt80:0,timeAt90:0,timeFull:0,minCap:Infinity,finalCap:0,observSec:0,sumUtilT:0,lastT:null};
  const log=[];let rejects=0,opened=false,nextFellAt=-99,nextQuarryAt=-99;
@@ -242,7 +245,21 @@ function buildPolicy(api, opts={}){
    for(const s of spots){let cap=0;try{cap=api.explain({building:'gather',x:s[0],z:s[1],rot:s[2]}).building?.forage?.seasonCapacity||0}catch{}const existing=o.buildings.filter(b=>b.type==='gather');const sep=Math.min(99,...existing.map(b=>Math.hypot(b.x-s[0],b.z-s[1])));const score=cap+Math.min(sep,8)*2;if(!best||score>best.score)best={s,score,cap,sep}}
    if(!best)return false;const [x,z,rot]=best.s;return act({type:'build',building:type,x,z,rot:rot??0},reason+` cap${r2(best.cap)} sep${r2(best.sep)}`);
   }
-  const s=api.sites(type,1)[0];if(!s)return false;return act({type:'build',building:type,x:s[0],z:s[1],rot:s[2]??0},reason);
+  let s=api.sites(type,1)[0];if(!s)return false;
+  if((type==='granary'||type==='barn')&&storagePlacement!=='first'){
+   const cands=api.sites(type,32), src=[];
+   for(const b of o.buildings){if(!b.complete)continue;const w=b.type==='gather'?4:b.type==='plot'?1:b.type==='farm'?2:(b.type==='mill'||b.type==='bakery')?2:0;if(w>0)src.push({x:b.x,z:b.z,w})}
+   const hall=o.buildings.find(b=>b.type==='hall'&&b.complete), hx=hall?hall.x:0, hz=hall?hall.z:0, sw=src.reduce((n,a)=>n+a.w,0);
+   if(cands.length){
+    const score=q=>{
+     const food=sw>0?src.reduce((n,a)=>n+a.w*Math.hypot(q[0]-a.x,q[1]-a.z),0)/sw:0;
+     const dep=Math.hypot(q[0]-hx,q[1]-hz);
+     return storagePlacement==='food'?food:storagePlacement==='depot'?dep:0.7*food+0.3*dep;
+    };
+    s=[...cands].sort((a,b)=>score(a)-score(b))[0];
+   }
+  }
+  return act({type:'build',building:type,x:s[0],z:s[1],rot:s[2]??0},reason+(storagePlacement!=='first'&&(type==='granary'||type==='barn')?` site[${s[0]},${s[1]}]`:''));
  }
  function addPlots(o,n,reason){
   const spots=api.sites('plot',n);if(!spots.length)return false;
@@ -339,7 +356,7 @@ function runAudit(seed,mode,variant='baseline'){
  simRef.sim=sim;simRef.fn=sandboxRef.__logiAudit;
  buildingLedger.attach(sim,sandboxRef.__logiAudit);
  const initial=api.observe();
- const policy=buildPolicy(api,{variant});
+ const policy=buildPolicy(api,{variant,placement});
  const horizon=years*360;
  let guard=0;
  while(api.observe().time<horizon-1e-6){
@@ -464,7 +481,7 @@ function runAudit(seed,mode,variant='baseline'){
 
 const results=[];
 for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant));
-const payload={schema:1,preset:preset||null,variant,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
+const payload={schema:1,preset:preset||null,variant,placement,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap,placement},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
 if(outPath)fs.writeFileSync(outPath,JSON.stringify(payload,null,2)+'\n');
 for(const r of results){
  const x=r.experiment;
