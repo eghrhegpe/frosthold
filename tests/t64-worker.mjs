@@ -8,7 +8,7 @@ export const seeds = Object.freeze([11, 3, 19]);
 export const ticksPerSeed = 36000;
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
 
-export function inputIdentity({ htmlPath, htmlBytes, goldenPath, primaryGoldenPath, corePath, campaignPath, policyPath }) {
+export function inputIdentity({ htmlPath, htmlBytes, goldenPath, primaryGoldenPath, corePath, campaignPath, policyPath, workerPath }) {
   return {
     htmlPath: realpathSync(htmlPath),
     htmlSha256: sha256(htmlBytes),
@@ -17,6 +17,7 @@ export function inputIdentity({ htmlPath, htmlBytes, goldenPath, primaryGoldenPa
     coreSha256: sha256(readFileSync(corePath)),
     campaignSha256: sha256(readFileSync(campaignPath)),
     policySha256: policyPath && existsSync(policyPath) ? sha256(readFileSync(policyPath)) : '',
+    workerSha256: workerPath && existsSync(workerPath) ? sha256(readFileSync(workerPath)) : '',
   };
 }
 

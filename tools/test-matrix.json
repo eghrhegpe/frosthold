@@ -21,7 +21,8 @@
         "tests/test-plan.mjs",
         "tools/test-matrix.json",
         "package.json",
-        "tools/shared-cache.mjs"
+        "tools/shared-cache.mjs",
+        "tools/cpu-budget-exec.mjs"
       ]
     },
     {
@@ -340,7 +341,8 @@
         "tests/t64-cache.mjs",
         "tests/cpu-budget.test.mjs",
         "tools/test-plan.mjs",
-        "tools/shared-cache.mjs"
+        "tools/shared-cache.mjs",
+        "tools/cpu-budget-exec.mjs"
       ]
     },
     {
@@ -1081,6 +1083,15 @@
         "python-contracts"
       ],
       "reason": "test planner/config contracts"
+    },
+    {
+      "match": "^tools/(shared-cache|cpu-budget-exec|measure-concurrency)\\.mjs$",
+      "groups": [
+        "selector",
+        "worker",
+        "core"
+      ],
+      "reason": "shared cache/CPU budget infrastructure"
     },
     {
       "match": "^package\\.json$|^package-lock\\.json$|^\\.github/",

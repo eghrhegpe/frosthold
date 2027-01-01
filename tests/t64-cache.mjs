@@ -4,11 +4,11 @@
 // baseline reuses the simulated rows instead of re-running five years.
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
-import {defaultCacheDir, cacheLayout, acquireFlightLock} from '../tools/test-plan.mjs';
+import {sharedCacheRoot,sha256,atomicWriteJson,readJson,pidAlive,lockInfo,acquireFileLock} from '../tools/shared-cache.mjs';
 
 export const TICKS=36000;
 export const DT=0.05;
+export const ROW_FIELDS=Object.freeze(['seed','variant','pop','tools','toolTime','best','dry','cold','lost','food','low','grain','wood','missed','won','challenge']);
 
 export function simulationIdentity(identity){
   return {
@@ -16,6 +16,7 @@ export function simulationIdentity(identity){
     coreSha256:identity.coreSha256,
     campaignSha256:identity.campaignSha256,
     policySha256:identity.policySha256??'',
+    workerSha256:identity.workerSha256??'',
     node:process.version,
     platform:process.platform,
     arch:process.arch,
@@ -23,7 +24,7 @@ export function simulationIdentity(identity){
 }
 
 export function seedKey(identity,seed){
-  return crypto.createHash('sha256').update(JSON.stringify({schema:1,kind:'t64-seed',seed,ticks:TICKS,dt:DT,variant:'base',...simulationIdentity(identity)})).digest('hex');
+  return sha256(JSON.stringify({schema:1,kind:'t64-seed',seed,ticks:TICKS,dt:DT,variant:'base',...simulationIdentity(identity)}));
 }
 
 export function seedKeys(identity,seeds){
@@ -33,30 +34,46 @@ export function seedKeys(identity,seeds){
 }
 
 export function seedCacheDir(cwd=process.cwd()){
-  return path.join(defaultCacheDir(cwd),'t64');
+  return path.join(sharedCacheRoot(cwd),'t64');
 }
 
 export function seedEntryPath(key,cwd=process.cwd()){
   return path.join(seedCacheDir(cwd),'seeds',key+'.json');
 }
 
-function readJson(file){try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch{return null;}}
-
-function atomicWriteJson(file,value){
-  fs.mkdirSync(path.dirname(file),{recursive:true});
-  const tmp=file+'.'+process.pid+'.'+crypto.randomBytes(6).toString('hex')+'.tmp';
-  fs.writeFileSync(tmp,JSON.stringify(value,null,1)+'\n');
-  fs.renameSync(tmp,file);
+function canonicalRecord(record){
+  return {
+    seed:record.seed,
+    ticks:record.ticks,
+    boots:record.boots,
+    row:Object.fromEntries(ROW_FIELDS.map(k=>[k,record.row?.[k]])),
+    wallMs:record.wallMs,
+  };
 }
 
-function pidAlive(pid){if(!Number.isInteger(pid)||pid<=0)return false;try{process.kill(pid,0);return true;}catch(e){return e.code!=='ESRCH';}}
+export function recordDigest(record){
+  return sha256(JSON.stringify(canonicalRecord(record)));
+}
+
+export function validRow(row,seed){
+  if(!row||typeof row!=='object'||Array.isArray(row))return false;
+  const keys=Object.keys(row);
+  if(keys.length!==ROW_FIELDS.length||!ROW_FIELDS.every(k=>Object.hasOwn(row,k)))return false;
+  if(row.seed!==seed||row.variant!=='base')return false;
+  for(const k of ['pop','tools','best','dry','cold','lost'])if(!Number.isInteger(row[k])||row[k]<0)return false;
+  for(const k of ['toolTime','food','low','grain','wood'])if(!Number.isFinite(row[k])||row[k]<0)return false;
+  if(!Array.isArray(row.missed)||!row.missed.every(x=>typeof x==='string'))return false;
+  return typeof row.won==='boolean'&&typeof row.challenge==='boolean';
+}
 
 export function validEntry(entry,key,seed){
   if(!entry||entry.schema!==1||entry.kind!=='t64-seed'||entry.key!==key||entry.seed!==seed)return false;
   const r=entry.record;
-  if(!r||r.seed!==seed||r.ticks!==TICKS||r.boots!==1||!r.row||r.row.seed!==seed||r.row.variant!=='base')return false;
+  if(!r||typeof r!=='object'||Array.isArray(r))return false;
+  if(r.seed!==seed||r.ticks!==TICKS||r.boots!==1)return false;
   if(!Number.isFinite(r.wallMs)||r.wallMs<0)return false;
-  return Number.isFinite(r.row.pop)&&typeof r.row.won==='boolean'&&typeof r.row.challenge==='boolean';
+  if(!validRow(r.row,seed))return false;
+  return typeof entry.recordSha256==='string'&&entry.recordSha256===recordDigest(r);
 }
 
 export function readSeedRecord(key,seed,cwd=process.cwd()){
@@ -75,39 +92,43 @@ export function readSeedRecords(keys,cwd=process.cwd()){
 }
 
 export function writeSeedRecords(keys,records,cwd=process.cwd(),producer={}){
-  const dir=path.join(seedCacheDir(cwd),'seeds');
-  fs.mkdirSync(dir,{recursive:true});
   for(const record of records){
     const key=keys[record.seed];
-    if(!key||record.ticks!==TICKS||record.boots!==1||!record.row)throw new Error('refuse to cache incomplete T6.4 seed '+record.seed);
-    const entry={schema:1,kind:'t64-seed',key,seed:record.seed,record:{seed:record.seed,ticks:record.ticks,boots:record.boots,row:record.row,wallMs:record.wallMs},producer,storedAt:new Date().toISOString()};
-    const file=path.join(dir,key+'.json');
+    if(!key||record.ticks!==TICKS||record.boots!==1||!Number.isFinite(record.wallMs)||record.wallMs<0||!validRow(record.row,record.seed)){
+      throw new Error('refuse to cache incomplete T6.4 seed '+record.seed);
+    }
+    const entry={schema:1,kind:'t64-seed',key,seed:record.seed,
+      record:{seed:record.seed,ticks:record.ticks,boots:record.boots,row:record.row,wallMs:record.wallMs},
+      recordSha256:recordDigest(record),producer,storedAt:new Date().toISOString()};
+    const file=seedEntryPath(key,cwd);
     if(!validEntry(readJson(file),key,record.seed))atomicWriteJson(file,entry);
   }
   return true;
 }
 
 export function groupLockKey(keys){
-  return 't64-group-'+crypto.createHash('sha256').update(JSON.stringify(keys)).digest('hex');
+  return 't64-group-'+sha256(JSON.stringify(keys));
 }
 
 export function groupLockPath(keys,cwd=process.cwd()){
-  const layout=cacheLayout(defaultCacheDir(cwd));
-  return {groupKey:groupLockKey(keys),path:path.join(layout.locks,groupLockKey(keys)+'.lock'),locksDir:layout.locks};
+  const groupKey=groupLockKey(keys);
+  const locksDir=path.join(sharedCacheRoot(cwd),'locks');
+  return {groupKey,path:path.join(locksDir,groupKey+'.lock'),locksDir};
 }
 
-// Try once to own the compute for this exact simulation identity. Returns a
-// lock handle with release(), or null when another live process owns it.
-export function acquireGroupLock(keys,cwd=process.cwd(),_meta={}){
-  const {groupKey,locksDir}=groupLockPath(keys,cwd);
-  const lock=acquireFlightLock(locksDir,groupKey,0);
-  return lock.acquired?{...lock,groupKey}:null;
+// Try once (with a brief reap-contention wait) to own the compute for this
+// exact simulation identity. Returns a lock handle with release(), or null
+// when another live process owns it.
+export function acquireGroupLock(keys,cwd=process.cwd(),meta={}){
+  const {groupKey,path:lockPath}=groupLockPath(keys,cwd);
+  const lock=acquireFileLock(lockPath,{timeoutMs:50,pollMs:10,meta:{...meta,kind:'t64-group',groupKey}});
+  return lock.acquired?{acquired:true,waitMs:lock.waitMs,path:lockPath,release:lock.release,groupKey}:null;
 }
 
 export function groupLockState(keys,cwd=process.cwd()){
-  const {path}=groupLockPath(keys,cwd);
-  const holder=readJson(path);
-  return {path,holder:holder&&Number.isInteger(holder.pid)?{...holder,alive:pidAlive(holder.pid)}:null};
+  const {path:lockPath}=groupLockPath(keys,cwd);
+  const holder=lockInfo(lockPath);
+  return {path:lockPath,holder:holder&&Number.isInteger(holder.pid)?{...holder,alive:pidAlive(holder.pid)}:null};
 }
 
 // Wait (async) for another process holding this group's lock to publish all

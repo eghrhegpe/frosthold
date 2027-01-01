@@ -16,9 +16,13 @@ export function gitCommonDir(cwd=process.cwd()){
   }catch{return path.join(cwd,'.git');}
 }
 
+// Single shared cache root for receipts, T6.4 seed rows and CPU slot locks.
+// FROSTHOLD_SHARED_CACHE is the low-level override used by cache unit tests;
+// FROSTHOLD_TEST_CACHE_DIR is the existing test-plan override.
 export function sharedCacheRoot(cwd=process.cwd()){
   if(process.env.FROSTHOLD_SHARED_CACHE)return path.resolve(process.env.FROSTHOLD_SHARED_CACHE);
-  return path.join(gitCommonDir(cwd),'frosthold-cache');
+  if(process.env.FROSTHOLD_TEST_CACHE_DIR)return path.resolve(process.env.FROSTHOLD_TEST_CACHE_DIR);
+  return path.join(gitCommonDir(cwd),'frosthold-test-cache');
 }
 
 export function ensureDir(dir){fs.mkdirSync(dir,{recursive:true});return dir;}
@@ -26,7 +30,7 @@ export function ensureDir(dir){fs.mkdirSync(dir,{recursive:true});return dir;}
 export function atomicWriteFile(file,text){
   ensureDir(path.dirname(file));
   const tmp=file+'.'+process.pid+'.'+crypto.randomBytes(6).toString('hex')+'.tmp';
-  let fd;
+  let fd=null;
   try{
     fd=fs.openSync(tmp,'wx');
     fs.writeFileSync(fd,text);
@@ -58,17 +62,52 @@ export function lockInfo(lockPath){
   return v;
 }
 
+function reapPathFor(lockPath){return lockPath+'.reap';}
+
+function cleanupStaleReap(reapPath){
+  try{
+    const st=fs.statSync(reapPath);
+    if(Date.now()-st.mtimeMs<10000)return false;
+    const info=lockInfo(reapPath);
+    if(info&&pidAlive(info.pid)&&Date.now()-(Date.parse(info.startedAt)||0)<60000)return false;
+    fs.unlinkSync(reapPath);
+    return true;
+  }catch{return false;}
+}
+
+// All stale-lock deletions for one lock path serialize through its short-lived
+// reap lock. Without this, two processes could both check the same dead token
+// and one could unlink the new live lock created by the other (TOCTOU).
+function withReapLock(lockPath,fn){
+  const reapPath=reapPathFor(lockPath);
+  const token=crypto.randomBytes(12).toString('hex');
+  let fd=null;
+  try{
+    ensureDir(path.dirname(lockPath));
+    fd=fs.openSync(reapPath,'wx');
+    fs.writeFileSync(fd,JSON.stringify({pid:process.pid,host:os.hostname(),token,startedAt:new Date().toISOString()}));
+    fs.closeSync(fd);fd=null;
+  }catch(e){
+    if(fd!==null&&fd!==undefined){try{fs.closeSync(fd);}catch{}}
+    if(e?.code==='EEXIST'){cleanupStaleReap(reapPath);return false;}
+    throw e;
+  }
+  try{return !!fn();}
+  finally{
+    try{const cur=lockInfo(reapPath);if(cur&&cur.token===token)fs.unlinkSync(reapPath);}catch{}
+  }
+}
+
 // Try once to take an exclusive advisory filesystem lock. A lock whose holder
 // PID is gone is reclaimed (the holder process may have crashed mid-run).
 export function tryAcquireLock(lockPath,{meta={}}={}){
   ensureDir(path.dirname(lockPath));
   const token=crypto.randomBytes(12).toString('hex');
   const payload={...meta,pid:process.pid,host:os.hostname(),token,startedAt:new Date().toISOString()};
-  for(let attempt=0;attempt<3;attempt++){
+  for(let attempt=0;attempt<5;attempt++){
     try{
       const fd=fs.openSync(lockPath,'wx');
-      fs.writeFileSync(fd,JSON.stringify(payload));
-      fs.closeSync(fd);
+      try{fs.writeFileSync(fd,JSON.stringify(payload));}finally{fs.closeSync(fd);}
       let released=false;
       const release=()=>{
         if(released)return;released=true;
@@ -82,18 +121,48 @@ export function tryAcquireLock(lockPath,{meta={}}={}){
       if(e?.code!=='EEXIST')throw e;
       const cur=lockInfo(lockPath);
       if(!cur){
-        // Unreadable/half-written lock: only remove if it is old enough.
-        try{const st=fs.statSync(lockPath);if(Date.now()-st.mtimeMs>5000)fs.unlinkSync(lockPath);}catch{}
-        continue;
+        // Unreadable/half-written lock: serialize and remove only if old enough.
+        const reaped=withReapLock(lockPath,()=>{
+          if(lockInfo(lockPath))return false;
+          try{
+            const st=fs.statSync(lockPath);
+            if(Date.now()-st.mtimeMs<=5000)return false;
+            fs.unlinkSync(lockPath);
+            return true;
+          }catch{return false;}
+        });
+        if(reaped)continue;
+        return null;
       }
       if(cur.host&&cur.host!==os.hostname())return null;
-      if(pidAlive(cur.pid)&&cur.pid!==process.pid)return null;
       if(cur.pid===process.pid)return null;
-      // Dead holder on this host: reclaim after double-checking its token.
-      try{const again=lockInfo(lockPath);if(again&&again.token===cur.token)fs.unlinkSync(lockPath);}catch{}
+      if(pidAlive(cur.pid))return null;
+      // Dead holder on this host: re-check and delete under the reap lock.
+      const reaped=withReapLock(lockPath,()=>{
+        const again=lockInfo(lockPath);
+        if(!again||again.token!==cur.token||pidAlive(again.pid))return false;
+        fs.unlinkSync(lockPath);
+        return true;
+      });
+      if(reaped)continue;
+      return null;
     }
   }
   return null;
+}
+
+// Blocking form of tryAcquireLock with a wait budget.
+export function acquireFileLock(lockPath,{timeoutMs=300000,pollMs=50,meta={}}={}){
+  const started=Date.now();
+  for(;;){
+    const lock=tryAcquireLock(lockPath,{meta});
+    if(lock)return {acquired:true,waitMs:Date.now()-started,path:lockPath,release:lock.release,token:lock.token};
+    if(Date.now()-started>=timeoutMs){
+      const holder=lockInfo(lockPath);
+      return {acquired:false,waitMs:Date.now()-started,path:lockPath,timeout:true,holder};
+    }
+    sleepSync(pollMs);
+  }
 }
 
 export function sleepSync(ms){
@@ -111,14 +180,16 @@ export function describeLock(lockPath){
 }
 
 // ---- Cross-worktree weighted CPU budget (no daemon; slot locks under Git common dir) ----
+export function logicalParallelism(){
+  return typeof os.availableParallelism==='function'?os.availableParallelism():os.cpus().length;
+}
 export function cpuSlotCount(){
   const raw=Number(process.env.FROSTHOLD_CPU_BUDGET);
-  const physical=typeof os.availableParallelism==='function'?os.availableParallelism():os.cpus().length;
   if(Number.isInteger(raw)&&raw>0)return raw;
-  return Math.max(1,physical||1);
+  return Math.max(1,logicalParallelism()||1);
 }
 export function cpuBudgetInfo(cwd=process.cwd()){
-  return {slots:cpuSlotCount(),root:path.join(sharedCacheRoot(cwd),'cpu'),physical:(typeof os.availableParallelism==='function'?os.availableParallelism():os.cpus().length)};
+  return {slots:cpuSlotCount(),root:path.join(sharedCacheRoot(cwd),'cpu'),parallelism:Math.max(1,logicalParallelism()||1)};
 }
 export async function acquireCpuBudget(weight=1,{cwd=process.cwd(),timeoutMs=30*60*1000,pollMs=120,onWait=null}={}){
   const w=Math.max(1,Math.trunc(weight)||1);
@@ -135,7 +206,7 @@ export async function acquireCpuBudget(weight=1,{cwd=process.cwd(),timeoutMs=30*
     if(held.length===w){
       let released=false;
       const release=()=>{if(released)return;released=true;for(const l of held){try{l.release();}catch{}}};
-      return {weight:w,slots:info.slots,waitMs,release};
+      return {weight:w,slots:info.slots,parallelism:info.parallelism,waitMs,release};
     }
     for(const l of held)l.release();
     if(!notified){notified=true;if(onWait)onWait({weight:w,slots:info.slots});}
@@ -161,7 +232,7 @@ export function acquireCpuBudgetSync(weight=1,{cwd=process.cwd(),timeoutMs=30*60
     if(held.length===w){
       let released=false;
       const release=()=>{if(released)return;released=true;for(const l of held){try{l.release();}catch{}}};
-      return {weight:w,slots:info.slots,physical:info.physical,waitMs,release};
+      return {weight:w,slots:info.slots,parallelism:info.parallelism,waitMs,release};
     }
     for(const l of held)l.release();
     if(!notified){notified=true;if(onWait)onWait({weight:w,slots:info.slots});}

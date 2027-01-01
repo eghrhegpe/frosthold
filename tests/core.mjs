@@ -299,7 +299,8 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
 const goldenPath = path.join(here, 'golden.json');
 const challengePath = path.join(here, 'challenge_golden.json');
 const identity = () => inputIdentity({ htmlPath, htmlBytes, goldenPath: challengePath, primaryGoldenPath: goldenPath,
-  corePath, campaignPath: path.join(root, 'experiments/first-30.mjs'), policyPath: path.join(root, 'experiments/policy.mjs') });
+  corePath, campaignPath: path.join(root, 'experiments/first-30.mjs'), policyPath: path.join(root, 'experiments/policy.mjs'),
+  workerPath: path.join(root, 'tests/t64-worker.mjs') });
 const workerArg = args.find(a => a.startsWith('--internal-t64-worker='));
 if (workerArg) {
   const token = workerArg.slice('--internal-t64-worker='.length);

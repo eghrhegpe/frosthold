@@ -260,9 +260,9 @@ test('worker group covers T6.4 cache and CPU budget contracts; CPU diagnostics w
  const commands=w.commands.map(c=>c[c.length-1]);
  for(const f of ['tests/t64-worker.test.mjs','tests/t64-cache.test.mjs','tests/cpu-budget.test.mjs'])assert.ok(commands.includes(f),'worker missing '+f);
  for(const f of ['tests/t64-cache.mjs','tests/cpu-budget.test.mjs','tools/shared-cache.mjs'])assert.ok(w.cacheInputs.includes(f),'worker cacheInputs missing '+f);
- const warns=resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:1,cacheEligibleSeconds:1,cacheHitRate:1},summaries:[],history:[],flightWaitMs:0,executedMs:100,flightTimeouts:0,cpuWaitMs:6000,cpuBudget:{slots:8,physical:4}});
+ const warns=resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:1,cacheEligibleSeconds:1,cacheHitRate:1},summaries:[],history:[],flightWaitMs:0,executedMs:100,flightTimeouts:0,cpuWaitMs:6000,cpuBudget:{slots:8,parallelism:4}});
  const codes=warns.map(x=>x.code);
  assert.ok(codes.includes('cpu-budget-contention'));assert.ok(codes.includes('cpu-budget-overcommit'));
- assert.ok(!resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:1,cacheEligibleSeconds:1,cacheHitRate:1},summaries:[],history:[],cpuWaitMs:10,cpuBudget:{slots:4,physical:4}}).some(x=>x.code.startsWith('cpu-budget')));
+ assert.ok(!resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:1,cacheEligibleSeconds:1,cacheHitRate:1},summaries:[],history:[],cpuWaitMs:10,cpuBudget:{slots:4,parallelism:4}}).some(x=>x.code.startsWith('cpu-budget')));
 });
 console.log(`TEST PLAN CONTRACTS ${passed}/${passed} passed`);

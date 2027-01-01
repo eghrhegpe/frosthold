@@ -7,11 +7,12 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {acquireCpuBudgetSync,cpuBudgetInfo} from './shared-cache.mjs';
+import {acquireFileLock,atomicWriteFile,cpuBudgetInfo,gitCommonDir as sharedGitCommonDir,sha256,sharedCacheRoot} from './shared-cache.mjs';
+const cpuExec=path.join(path.dirname(fileURLToPath(import.meta.url)),'cpu-budget-exec.mjs');
 const own=fileURLToPath(import.meta.url),root=path.dirname(path.dirname(own));
 const manifestPath=path.join(root,'tools/test-matrix.json');
 export const matrix=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
-const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const sha=sha256;
 function git(args,cwd=root){const r=spawnSync('git',args,{cwd,encoding:'utf8',maxBuffer:16*1024*1024});if(r.status!==0)throw Error('git '+args.join(' ')+': '+(r.stderr||r.error));return r.stdout;}
 const paths=x=>x.split('\0').filter(Boolean);
 export function diffPaths(base='HEAD~1',cwd=root){
@@ -138,8 +139,8 @@ export function checkReuse(receipt,group,key,readLog,currentInputs=null){
 export function reusable(receipt,group,key,readLog){return checkReuse(receipt,group,key,readLog).ok;}
 
 // ---- shared cache layout and cumulative integration baseline ------------------------------------------
-export function gitCommonDir(cwd=root){try{const out=git(['rev-parse','--git-common-dir'],cwd).trim();return path.resolve(cwd,out);}catch{return path.join(cwd,'.git');}}
-export function defaultCacheDir(cwd=root){if(process.env.FROSTHOLD_TEST_CACHE_DIR)return path.resolve(process.env.FROSTHOLD_TEST_CACHE_DIR);return path.join(gitCommonDir(cwd),'frosthold-test-cache');}
+export function gitCommonDir(cwd=root){return sharedGitCommonDir(cwd);}
+export function defaultCacheDir(cwd=root){return sharedCacheRoot(cwd);}
 export function cacheLayout(cacheDir){return {root:cacheDir,receipts:path.join(cacheDir,'receipts'),logs:path.join(cacheDir,'logs'),locks:path.join(cacheDir,'locks'),stats:path.join(cacheDir,'stats')};}
 // Main integration baseline is deliberately NOT stored in the shared worktree cache. It lives only in the
 // main checkout and is written only by a verified clean `changed`/`full` run on branch main.
@@ -149,7 +150,7 @@ const BASELINE_MODES=['changed','full'];
 export function readBaseline(file){try{const o=JSON.parse(fs.readFileSync(file,'utf8'));if(!o||o.schema!==1||o.branch!=='main'||!BASELINE_MODES.includes(o.mode)||!/^[0-9a-f]{40}$/.test(o.head||'')||!/^[0-9a-f]{40}$/.test(o.base||'')||o.clean!==true||o.testsPassed!==true||!Number.isFinite(Date.parse(o.recordedAt)))return null;return o;}catch{return null;}}
 export function writeBaseline(file,record){
  if(!record||record.schema!==1||record.branch!=='main'||!BASELINE_MODES.includes(record.mode)||!/^[0-9a-f]{40}$/.test(record.head||'')||!/^[0-9a-f]{40}$/.test(record.base||'')||record.clean!==true||record.testsPassed!==true||!Number.isFinite(Date.parse(record.recordedAt)))return false;
- fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.'+process.pid+'.'+Date.now()+'.'+crypto.randomBytes(4).toString('hex')+'.tmp';fs.writeFileSync(tmp,JSON.stringify(record,null,2)+'\n');fs.renameSync(tmp,file);return true;
+ atomicWriteFile(file,JSON.stringify(record,null,2)+'\n');return true;
 }
 export function verifyAndAdvanceBaseline({cwd=root,file=defaultBaselineFile(cwd),mode,startDiff,baselineAtStart=null,failed=0}){
  const reject=reason=>({recorded:false,reason,file});
@@ -186,26 +187,10 @@ export function historyLowHit(history){
 }
 
 // ---- singleflight lock for identical fingerprints -------------------------------------------------------
-function pidAlive(pid){if(!Number.isInteger(pid)||pid<=0)return false;try{process.kill(pid,0);return true;}catch(e){return e.code!=='ESRCH';}}
-function sleepSync(ms){Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms);}
+// Delegates to shared-cache's serialized-reclaim lock primitive.
 export function acquireFlightLock(locksDir,key,timeoutMs=Number(process.env.FROSTHOLD_TEST_CACHE_LOCK_TIMEOUT||300000)){
- fs.mkdirSync(locksDir,{recursive:true});
- const lockPath=path.join(locksDir,key+'.lock');const token=`${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
- const payload=JSON.stringify({pid:process.pid,token,started:new Date().toISOString(),key})+'\n';const started=Date.now();
- const release=()=>{try{const raw=fs.readFileSync(lockPath,'utf8');const info=JSON.parse(raw);if(info.token===token)fs.unlinkSync(lockPath);}catch{}};
- while(true){
-  try{const fd=fs.openSync(lockPath,'wx');try{fs.writeSync(fd,payload);}finally{fs.closeSync(fd);}return {acquired:true,waitMs:Date.now()-started,path:lockPath,release};}
-  catch(e){
-   if(e.code!=='EEXIST')throw e;
-   let raw='',info=null;try{raw=fs.readFileSync(lockPath,'utf8');info=JSON.parse(raw);}catch{}
-   let stale=false;
-   if(info&&Number.isInteger(info.pid)&&!pidAlive(info.pid))stale=true;
-   else{try{const st=fs.statSync(lockPath);if(Date.now()-st.mtimeMs>600000)stale=true;}catch{}}
-   if(stale){try{if(fs.readFileSync(lockPath,'utf8')===raw)fs.unlinkSync(lockPath);}catch{}continue;}
-   if(Date.now()-started>=timeoutMs)return {acquired:false,waitMs:Date.now()-started,path:lockPath,timeout:true,holder:info};
-   sleepSync(50);
-  }
- }
+ const lock=acquireFileLock(path.join(locksDir,key+'.lock'),{timeoutMs});
+ return {acquired:lock.acquired,waitMs:lock.waitMs,path:lock.path,release:lock.release,timeout:!!lock.timeout,holder:lock.holder};
 }
 
 // ---- reference metrics, diagnostics and warnings --------------------------------------------------------
@@ -261,14 +246,13 @@ export function resultWarnings({mode,reuseAllowed,metrics,summaries,history=[],f
    warnings.push({code:'cpu-budget-contention',message:`CPU 预算排队 ${Math.round(cpuWaitMs)}ms 超过实际执行 ${Math.round(executedMs)}ms（槽位 ${cpuBudget?.slots??'?'}）；存在资源竞争`,cpuWaitMs,executedMs,slots:cpuBudget?.slots,estimatedSeconds:Math.round(cpuWaitMs/1000),suggestion:'核对是否有多余进程绕过预算直接并发运行；减少并发或等待其他任务结束。'});
   }
  }
- if(cpuBudget&&Number(cpuBudget.slots)>Number(cpuBudget.physical))warnings.push({code:'cpu-budget-overcommit',message:`CPU 预算槽位 ${cpuBudget.slots} 超过物理可用核数 ${cpuBudget.physical}（由 FROSTHOLD_CPU_BUDGET 覆盖），可能发生 CPU 超额分配`,slots:cpuBudget.slots,physical:cpuBudget.physical,estimatedSeconds:0,suggestion:'将 FROSTHOLD_CPU_BUDGET 设为不超过物理核数的值，或依赖默认值。'});
+ if(cpuBudget&&Number(cpuBudget.slots)>Number(cpuBudget.parallelism))warnings.push({code:'cpu-budget-overcommit',message:`CPU 预算槽位 ${cpuBudget.slots} 超过可用逻辑 CPU 并行度 ${cpuBudget.parallelism}（由 FROSTHOLD_CPU_BUDGET 覆盖），可能发生 CPU 超额分配`,slots:cpuBudget.slots,parallelism:cpuBudget.parallelism,estimatedSeconds:0,suggestion:'将 FROSTHOLD_CPU_BUDGET 设为不超过可用逻辑 CPU 并行度的值，或依赖默认值。'});
  return warnings;
 }
 
 // ---- execution ------------------------------------------------------------------------------------------
 function execute(argv,cwd=root,env=undefined){const started=performance.now(),child=spawnSync(argv[0],argv.slice(1),{cwd,encoding:'utf8',maxBuffer:40*1024*1024,env:env||process.env});const output=(child.stdout||'')+'\n'+(child.stderr||'')+(child.error?'\n'+String(child.error):'');return {status:child.status??1,elapsedMs:Math.round(performance.now()-started),output};}
 function findLatestReceipt(layout,groupId){try{const dir=layout.receipts;const candidates=fs.readdirSync(dir).filter(f=>f.startsWith(groupId+'-')&&f.endsWith('.json')).map(f=>{const rest=f.slice(groupId.length+1);return /^[0-9a-f]{64}\.json$/.test(rest)?f:null;}).filter(Boolean).map(f=>({file:f,mtime:fs.statSync(path.join(dir,f)).mtimeMs})).sort((a,b)=>b.mtime-a.mtime);for(const c of candidates){try{const receipt=JSON.parse(fs.readFileSync(path.join(dir,c.file),'utf8'));return {receipt,file:c.file,layout};}catch{}}return null;}catch{return null;}}
-function atomicWrite(file,content){fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.'+process.pid+'.'+Date.now()+'.'+crypto.randomBytes(4).toString('hex')+'.tmp';fs.writeFileSync(tmp,content);fs.renameSync(tmp,file);}
 // Exported for temp-repository / concurrency tests: run one group through the real shared cache path.
 export function executeGroupWithCache(group,opts={}){
  const cwd=opts.cwd||root,mode=opts.mode||'changed',cacheDir=opts.cacheDir||defaultCacheDir(cwd),context=opts.context||runtime(),diff=opts.diff||{head:'fixture',base:'fixture',tree:'',dirty:false,files:[]};
@@ -282,7 +266,7 @@ export function executeGroupWithCache(group,opts={}){
  else key=sha(JSON.stringify({group:{id:group.id,commands:group.commands,coverage:group.coverage},nonce:Date.now()+'-'+crypto.randomBytes(6).toString('hex')}));
  const readLog=f=>{if(typeof f!=='string'||path.basename(f)!==f)throw Error('invalid log name');return fs.readFileSync(path.join(layout.logs,f),'utf8');};
  const reusedSummary=(receipt,extra={})=>({id:group.id,status:'reused',originalHead:receipt.origin.head,originalEnded:receipt.ended,originalElapsedMs:receipt.elapsedMs,fingerprint:key,receipt:path.join(layout.receipts,group.id+'-'+key+'.json'),estimatedSeconds:group.seconds,inputScope,cache:{status:'reused',reason:'reused',inputScope,...extra},flightWaitMs:extra.flightWaitMs||0,cpuWaitMs:0,cpuSlots:0,cpuWeight:0,hashMsBefore,hashMsAfter:0});
- let invalidation=null,flight=null,flightWaitMs=0,cpuReservation=null;
+ let invalidation=null,flight=null,flightWaitMs=0;
  try{
   if(cacheable&&allowReuse){
    const latest=findLatestReceipt(layout,group.id);const prior=latest?.receipt||null;
@@ -296,15 +280,22 @@ export function executeGroupWithCache(group,opts={}){
    }
   }
   // Weighted cross-worktree CPU budget: one slot per ordinary test group, two for
-  // core/release-longrun (parent + background T6.4 worker). Browser keeps its own FIFO lock.
-  const cpuWeight=Math.max(1,Math.trunc(group.cpuWeight??(group.id==='core'||group.id==='release-longrun'?2:1)));
-  cpuReservation=acquireCpuBudgetSync(cpuWeight,{cwd,timeoutMs:Math.max(30*60*1000,group.seconds*1000*30)});
-  if(cpuReservation.waitMs>0)console.log('CPU WAIT',group.id,cpuReservation.waitMs+'ms','weight='+cpuWeight+'/'+cpuReservation.slots);
+  // core/release-longrun (parent + background T6.4 worker). A wrapper process owns
+  // the slots while the actual command runs, so killing test-plan cannot free a
+  // slot while its child command is still alive. On a single-slot host, weight 2
+  // degrades to serial weight 1 instead of erroring before the command starts.
+  const slots=cpuBudgetInfo(cwd).slots;
+  const cpuWeight=Math.min(slots,Math.max(1,Math.trunc(group.cpuWeight??(group.id==='core'||group.id==='release-longrun'?2:1))));
+  let cpuWaitMs=0,cpuSlots=slots,cpuEffectiveWeight=cpuWeight;
   const started=new Date().toISOString(),results=[];console.log('RUN',group.id,group.seconds+'s estimate');
   // full/release/--no-reuse must execute the real simulation, never reuse T6.4 seed rows.
-  const childEnv={...(allowReuse?process.env:{...process.env,FROSTHOLD_DISABLE_SHARED_CACHE:'1'}),FROSTHOLD_CPU_BUDGET:String(cpuReservation.slots)};
+  const childEnv={...(allowReuse?process.env:{...process.env,FROSTHOLD_DISABLE_SHARED_CACHE:'1'}),FROSTHOLD_CPU_BUDGET:String(slots)};
   for(let i=0;i<group.commands.length;i++){
-   const argv=group.commands[i],r=execute(argv,cwd,childEnv),passed=resultOK(argv,r.status,r.output),log=group.id+'-'+key+'-'+Date.now()+'-'+i+'.log';
+   const argv=group.commands[i],metaFile=path.join(layout.stats,'.cpu-'+process.pid+'-'+crypto.randomBytes(6).toString('hex')+'.json');
+   const r=execute([process.execPath,cpuExec,String(cpuWeight),'--',...argv],cwd,{...childEnv,FROSTHOLD_CPU_META_FILE:metaFile});
+   let meta=null;try{meta=JSON.parse(fs.readFileSync(metaFile,'utf8'));}catch{}finally{try{fs.unlinkSync(metaFile);}catch{}}
+   if(meta){cpuWaitMs+=Number(meta.waitMs)||0;cpuSlots=meta.slots??cpuSlots;cpuEffectiveWeight=meta.weight??cpuEffectiveWeight;if(meta.waitMs>0)console.log('CPU WAIT',group.id,meta.waitMs+'ms','weight='+meta.weight+'/'+meta.slots);}
+   const passed=resultOK(argv,r.status,r.output),log=group.id+'-'+key+'-'+Date.now()+'-'+i+'.log';
    fs.writeFileSync(path.join(layout.logs,log),r.output);
    results.push({argv,status:r.status,elapsedMs:r.elapsedMs,passed,log,logSha256:sha(r.output)});
    console.log(passed?'PASS':'FAIL',group.id,argv.join(' '),r.elapsedMs+'ms');if(!passed)console.error(r.output.slice(-5000));
@@ -315,14 +306,14 @@ export function executeGroupWithCache(group,opts={}){
    ok=ok&&afterKey===key;
    const elapsedMs=results.reduce((n,r)=>n+r.elapsedMs,0);receiptFile=path.join(layout.receipts,group.id+'-'+key+'.json');
    const record={schema:1,group:group.id,status:ok?'passed':'failed',fingerprint:key,inputAfter:afterKey,coverage:group.coverage,origin:diff,context,inputs,started,ended:new Date().toISOString(),elapsedMs,results,...(Array.isArray(group.cacheInputs)?{cacheInputs:group.cacheInputs}:{})};
-   const serialized=JSON.stringify(record,null,2)+'\n';atomicWrite(receiptFile,serialized);
-   if(!ok)atomicWrite(path.join(layout.receipts,group.id+'-'+key+'-failed-'+Date.now()+'.json'),serialized);
+   const serialized=JSON.stringify(record,null,2)+'\n';atomicWriteFile(receiptFile,serialized);
+   if(!ok)atomicWriteFile(path.join(layout.receipts,group.id+'-'+key+'-failed-'+Date.now()+'.json'),serialized);
   }
   const elapsedMs=results.reduce((n,r)=>n+r.elapsedMs,0);
   const cacheStatus=cacheable?(allowReuse?'executed':'reuse-disabled'):'not-cacheable';
   const cacheReason=cacheable?(allowReuse?(invalidation?.reason||'cold'):'reuse-disabled'):(group.external?'external':'noReuse');
-  return {id:group.id,status:ok?'passed':'failed',elapsedMs,originHead:diff.head,fingerprint:key,results,estimatedSeconds:group.seconds,inputScope,cache:{status:cacheStatus,reason:cacheReason,inputScope,changedInputs:(invalidation?.changedInputs||[]).slice(0,20),...(invalidation?.detail?{detail:invalidation.detail}:{})},flightWaitMs,flightTimeout:!!flight?.timeout,cpuWaitMs:cpuReservation?.waitMs||0,cpuSlots:cpuReservation?.slots||0,cpuWeight:cpuReservation?.weight||0,hashMsBefore,hashMsAfter,receiptFile};
- }finally{if(cpuReservation)try{cpuReservation.release();}catch{}if(flight?.acquired)flight.release();}
+  return {id:group.id,status:ok?'passed':'failed',elapsedMs,originHead:diff.head,fingerprint:key,results,estimatedSeconds:group.seconds,inputScope,cache:{status:cacheStatus,reason:cacheReason,inputScope,changedInputs:(invalidation?.changedInputs||[]).slice(0,20),...(invalidation?.detail?{detail:invalidation.detail}:{})},flightWaitMs,flightTimeout:!!flight?.timeout,cpuWaitMs,cpuSlots,cpuWeight:cpuEffectiveWeight,hashMsBefore,hashMsAfter,receiptFile};
+ }finally{if(flight?.acquired)flight.release();}
 }
 export function parseOptions(argv,{cwd=root}={}){
  const args=[...argv],mode=args.shift()||'changed';
@@ -379,7 +370,7 @@ export function main(argv=process.argv.slice(2)){
  const eligibleSeconds=eligible.reduce((n,s)=>n+s.estimatedSeconds,0),reusedSeconds=summary.filter(s=>s.status==='reused').reduce((n,s)=>n+(s.estimatedSeconds||0),0),reusedOriginalMs=summary.filter(s=>s.status==='reused').reduce((n,s)=>n+(s.originalElapsedMs||0),0);
  const cacheHitRate=o.reuseAllowed&&eligibleSeconds>0?reusedSeconds/eligibleSeconds:null;
  const flightWaitMs=summary.reduce((n,s)=>n+(s.flightWaitMs||0),0),flightTimeouts=summary.filter(s=>s.flightTimeout).length;
- const cpuWaitMs=summary.reduce((n,s)=>n+(s.cpuWaitMs||0),0);const budgetInfo=cpuBudgetInfo(root);const cpuBudget={slots:budgetInfo.slots,physical:budgetInfo.physical,maxGroupWeight:Math.max(0,...summary.map(s=>s.cpuWeight||0))};
+ const cpuWaitMs=summary.reduce((n,s)=>n+(s.cpuWaitMs||0),0);const budgetInfo=cpuBudgetInfo(root);const cpuBudget={slots:budgetInfo.slots,parallelism:budgetInfo.parallelism,maxGroupWeight:Math.max(0,...summary.map(s=>s.cpuWeight||0))};
  const hashMs={beforeTotal:summary.reduce((n,s)=>n+(s.hashMsBefore||0),0),afterTotal:summary.reduce((n,s)=>n+(s.hashMsAfter||0),0)};
  const diag={...metrics,selectionSavings:metrics.selectionSavings,cacheHitRate,reusedGroups:summary.filter(s=>s.status==='reused').length,executedGroups:executed.length,executedEstimateSeconds,executedActualMs:executedMs,comprehensiveSavings:metrics.referenceSeconds>0?1-executedEstimateSeconds/metrics.referenceSeconds:0,reusedSeconds,cacheSavedSeconds:reusedSeconds,cacheSavedOriginalMs:reusedOriginalMs,eligibleSeconds,wallMs,buildMs:created.elapsedMs,flightWaitMs,cpuWaitMs,cpuBudget,queueWaitMs:flightWaitMs+cpuWaitMs,hashMs,invalidations:summary.map(summarizeInvalidation)};
  const currentHistory={at:new Date().toISOString(),mode:o.mode,head:diff.head,base:diff.base,dirty:diff.dirty,selectedGroups:summary.length,eligibleSeconds,reusedSeconds,executedGroups:executed.length,executedEstimateSeconds,executedActualMs:executedMs,wallMs,cpuWaitMs,cpuSlots:cpuBudget.slots,invalidations:diag.invalidations.filter(x=>x.reason!=='cold')};

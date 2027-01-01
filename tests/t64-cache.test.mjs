@@ -44,6 +44,7 @@ try{
   assert.notEqual(seedKey({...identity,coreSha256:'core-b'},11),base);
   assert.notEqual(seedKey({...identity,campaignSha256:'campaign-b'},11),base);
   assert.notEqual(seedKey({...identity,policySha256:'policy-b'},11),base);
+  assert.notEqual(seedKey({...identity,workerSha256:'worker-b'},11),base);
   assert.notEqual(seedKey(identity,3),base);
   assert.deepEqual(Object.keys(seedKeys(identity,seeds)).map(Number).sort((a,b)=>a-b),[3,11,19]);
  });
@@ -64,8 +65,21 @@ try{
   assert.ok(!validEntry({...entry,record:{...entry.record,ticks:35999}},keys[11],11));
   assert.ok(!validEntry({...entry,record:{...entry.record,row:{...entry.record.row,seed:3}}},keys[11],11));
   assert.ok(!validEntry({...entry,record:{...entry.record,row:{...entry.record.row,won:'yes'}}},keys[11],11));
-  fs.writeFileSync(file,'{not json');assert.equal(readSeedRecords(keys,tmp),null);
+  const missing={...entry.record.row};delete missing.food;
+  assert.ok(!validEntry({...entry,record:{...entry.record,row:missing}},keys[11],11),'missing complete-row field must be rejected');
+  assert.ok(!validEntry({...entry,record:{...entry.record,row:{...entry.record.row,missed:'none'}}},keys[11],11),'wrong field type must be rejected');
+  assert.ok(!validEntry({...entry,record:{...entry.record,row:{...entry.record.row,food:entry.record.row.food+1}}},keys[11],11),'legal JSON numeric tamper must be rejected by record digest');
+  assert.ok(!validEntry({...entry,recordSha256:'0'.repeat(64)},keys[11],11),'corrupt digest must be rejected');
+  assert.ok(!validEntry({...entry,recordSha256:undefined},keys[11],11),'missing digest must be rejected');
+  fs.writeFileSync(file,JSON.stringify({...entry,record:{...entry.record,row:{...entry.record.row,food:entry.record.row.food+1}}},null,1));
+  assert.equal(readSeedRecords(keys,tmp),null,'numeric tamper on disk must invalidate the whole seed set');
   assert.throws(()=>writeSeedRecords(keys,[{seed:11,ticks:35999,boots:1,row:fakeRows[11],wallMs:1}],tmp));
+  assert.throws(()=>writeSeedRecords(keys,[{seed:11,ticks:36000,boots:1,row:missing,wallMs:1}],tmp),'incomplete row must not be cached');
+  fs.writeFileSync(file,'{not json');assert.equal(readSeedRecords(keys,tmp),null);
+  writeSeedRecords(keys,fakeRecords,tmp,{test:'restore'});
+  const goldenChanged={...identity,goldenSha256:'g2',primaryGoldenSha256:'p2'};
+  const reused=readSeedRecords(seedKeys(goldenChanged,seeds),tmp);
+  assert.ok(reused&&reused.length===3,'golden-only change must still hit simulated rows');
  });
  test('group lock blocks a live holder, releases cleanly and reclaims a dead-PID lock',()=>{
   fs.rmSync(tmp,{recursive:true,force:true});fs.mkdirSync(tmp,{recursive:true});
