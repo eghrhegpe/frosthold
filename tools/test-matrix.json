@@ -27,11 +27,15 @@
         "experiments/industry-economics-scenarios.mjs",
         "experiments/industry-stage-anchors.mjs",
         "experiments/zero-frontier-research.mjs",
+        "experiments/zero-frontier-accounting.mjs",
+        "experiments/economy-accounting.mjs",
+        "tests/zero-frontier-accounting.mjs",
         "experiments/fixtures/industry-economics/model.json",
         "experiments/fixtures/industry-economics/scenarios.json",
         "experiments/fixtures/industry-economics/stage-anchors.json",
         "experiments/fixtures/industry-economics/zero-frontier.json",
-        "experiments/fixtures/industry-economics/zero-frontier-layout.json"
+        "experiments/fixtures/industry-economics/zero-frontier-layout.json",
+        "experiments/fixtures/industry-economics/zero-frontier-tool-chain.json"
       ]
     },
     {
@@ -1507,7 +1511,7 @@
       "reason": "building models/geometry"
     },
     {
-      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors|zero-frontier-research)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors|zero-frontier|zero-frontier-layout)\\.json)$",
+      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors|zero-frontier-research|zero-frontier-accounting)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors|zero-frontier|zero-frontier-layout|zero-frontier-tool-chain)\\.json|tests/zero-frontier-accounting\\.mjs)$",
       "groups": [
         "selector",
         "budget"
@@ -1517,13 +1521,14 @@
     {
       "match": "^experiments/economy-accounting\\.mjs$",
       "groups": [
+        "selector",
         "economy-quick",
         "labor-ledger"
       ],
       "deferGroups": [
         "economy-full"
       ],
-      "reason": "accounting oracle used by quick and long economy tests, woodcutter/mine and labor ledger"
+      "reason": "accounting oracle used by quick and long economy tests, labor ledger and selector-hosted H research oracle controls"
     },
     {
       "match": "^experiments/(labor-ledger|labor-capacity|labor-capacity-report)\\.mjs$",
