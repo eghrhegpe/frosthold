@@ -21,7 +21,7 @@ External scenarios (parallel development):
   Scenario files are auto-discovered at startup (sorted by numeric prefix) and
   merged into SCENARIOS, so `python tests/audit.py <html> s19` works unchanged.
 """
-import sys, json, pathlib, math, time, re, importlib.util
+import sys, json, pathlib, math, time, re, importlib.util, subprocess
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from harness import serve, launch
@@ -103,6 +103,159 @@ def open_game(ctx, url):
     page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
     page.wait_for_timeout(300)
     return page, errs, logs
+
+# --- shared helpers for scenario tests (CLI equivalence / build-area UI / saved-state replay) ----------
+ROOT_DIR = pathlib.Path(__file__).resolve().parent.parent
+CLI_SCRIPT = ROOT_DIR / "experiments" / "play-cli.mjs"
+
+
+def cli_run(*args):
+    """Run experiments/play-cli.mjs from the repo root; caller inspects returncode/stdout."""
+    return subprocess.run(["node", str(CLI_SCRIPT), *args], cwd=str(ROOT_DIR), capture_output=True, text=True)
+
+
+def cli_json(*args):
+    """Run play-cli.mjs and parse stdout JSON, raising on a non-zero exit."""
+    r = cli_run(*args)
+    if r.returncode != 0:
+        raise RuntimeError(f"CLI failed {args}: {r.stderr or r.stdout}")
+    return json.loads(r.stdout)
+
+
+def stable_json(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False)
+
+
+def json_value_diff(left, right, left_name="left", right_name="right"):
+    """Top-level keys whose canonical JSON differs, for concise check evidence."""
+    out = []
+    for k in sorted(set(left) | set(right)):
+        if stable_json(left.get(k)) != stable_json(right.get(k)):
+            out.append({"key": k, left_name: left.get(k), right_name: right.get(k)})
+    return out
+
+
+def capture_browser_state(page):
+    """Browser observe() plus the raw native save payload from localStorage."""
+    return page.evaluate("""() => {
+      const F = window.__frost, api = window.GameAPI;
+      F.save();
+      return {obs: JSON.parse(JSON.stringify(api.observe())), saved: JSON.parse(localStorage.getItem(F.saveSlot))};
+    }""")
+
+
+def normalize_saved(saved):
+    """Remove per-run fields (savedAt / world.id) before comparing native saves."""
+    d = dict(saved)
+    d.pop("savedAt", None)
+    if isinstance(d.get("world"), dict):
+        d["world"] = {k: v for k, v in d["world"].items() if k != "id"}
+    return d
+
+
+def cli_replay_save(state_file):
+    """Replay a CLI state file's action ledger with bootGame and return its native save."""
+    script = """import fs from 'node:fs';
+import { bootGame } from './experiments/game-api.mjs';
+const st = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+const { sim, api } = bootGame(st.worldSeed ?? st.seed);
+for (const a of st.actions || []) {
+  const r = a.type === 'advance' ? api.advance(a.seconds) : api.execute(a);
+  if (!r.ok) throw new Error((a.type || 'action') + ': ' + r.error);
+}
+if (!sim.save()) throw new Error('save failed');
+console.log(sim.savedRaw);"""
+    r = subprocess.run(["node", "--input-type=module", "-e", script, str(state_file)], cwd=str(ROOT_DIR), capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("CLI save replay failed: " + (r.stderr or r.stdout))
+    return json.loads(r.stdout)
+
+
+def choose_build_card(page, key, category):
+    """Open the build page/category and click a real build card."""
+    on_build = page.evaluate("""() => document.getElementById('pagePanel').classList.contains('open') && document.querySelector('#navPages [data-page="build"]').classList.contains('active')""")
+    if not on_build:
+        page.click('[data-page="build"]')
+        page.wait_for_timeout(150)
+    if page.locator('[data-build-card]').count() == 0 and page.locator('#toolMore').is_visible():
+        page.click('#toolMore')
+        page.wait_for_timeout(150)
+    cat = page.locator(f'[data-category="{category}"]')
+    if cat.count():
+        cat.click()
+        page.wait_for_timeout(120)
+    card = page.locator(f'[data-build-card="{key}"]')
+    if not card.count():
+        raise RuntimeError(f'找不到建造卡片 {key}')
+    card.click()
+    page.wait_for_timeout(150)
+
+
+def project_tile(page, x, z):
+    """Project an integer world tile to viewport screen coordinates."""
+    return page.evaluate("""([x, z]) => {
+      const F = window.__frost, V = F.camera.position.constructor;
+      const tile = F.grid.find(t => t && Math.round(t.wx) === x && Math.round(t.wz) === z);
+      if (!tile) throw new Error('tile not found ' + x + ',' + z);
+      const r = F.renderer.domElement.getBoundingClientRect();
+      const v = new V(tile.wx, tile.y, tile.wz).project(F.camera);
+      return {sx: r.left + (v.x + 1) / 2 * r.width, sy: r.top + (1 - v.y) / 2 * r.height, wx: tile.wx, wz: tile.wz, ty: tile.y};
+    }""", [x, z])
+
+
+def visible_sites(page, building, limit=16):
+    """GameAPI legal sites of a building that project into the main viewport area."""
+    return page.evaluate("""([type, lim]) => {
+      const F = window.__frost, r = F.renderer.domElement.getBoundingClientRect();
+      const V = F.camera.position.constructor;
+      const out = [];
+      for (const [x, z, rot] of window.GameAPI.sites(type, lim)) {
+        const tile = F.grid.find(t => t && Math.round(t.wx) === x && Math.round(t.wz) === z);
+        if (!tile) continue;
+        const v = new V(x, 0, z).project(F.camera);
+        const sx = r.left + (v.x + 1) / 2 * r.width;
+        const sy = r.top + (1 - v.y) / 2 * r.height;
+        if (sx > 440 && sx < 1230 && sy > 175 && sy < 685) out.push({x, z, rot, sx, sy});
+      }
+      return out;
+    }""", [building, limit])
+
+
+def visible_site(page, building, limit=16):
+    cands = visible_sites(page, building, limit)
+    if not cands:
+        raise RuntimeError(f'屏幕上没有 {building} 可见合法选址')
+    return cands[0]
+
+
+def install_api_call_log(page):
+    """Record action.type for GameAPI.execute calls without changing behavior."""
+    page.evaluate("""() => {
+      window.__apiLog = [];
+      if (window.__apiLogOrig) return;
+      window.__apiLogOrig = window.GameAPI.execute;
+      window.GameAPI.execute = function(action) {
+        window.__apiLog.push(action && action.type);
+        return window.__apiLogOrig.apply(this, arguments);
+      };
+    }""")
+
+
+def api_call_log(page):
+    """Drain the recorded GameAPI action types since the last call."""
+    return page.evaluate("() => (window.__apiLog || []).splice(0)")
+
+
+def placement_state(page):
+    """Current build-placement mode, active cards, preview, status and all plot coordinates."""
+    return page.evaluate("""() => ({
+      mode: window.__frost.mode,
+      active: [...document.querySelectorAll('[data-build].active')].map(b => b.dataset.build),
+      preview: window.__frost.preview ? {visible: !!window.__frost.preview.visible, issue: window.__frost.preview.userData?.issue || ''} : null,
+      status: document.getElementById('status')?.textContent || '',
+      plots: window.__frost.buildings.filter(b => b.type === 'plot').map(b => [b.x, b.z]),
+    })""")
+
 
 WORLD_SCAN = r"""() => {
   const F = window.__frost, grid = F.grid, tp = F.treePositions, rf = F.removedForest;

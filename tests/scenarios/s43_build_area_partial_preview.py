@@ -1,33 +1,6 @@
 """S43: 连片耕地部分合法/全红格时的预览、跳过提示与放置模式保留。"""
-import pathlib
-from audit import check, open_game, launch
-
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-
-
-def choose_plot(page):
-    if page.locator('#pagePanel').is_visible() and page.locator('#pagePanel').evaluate("el => el.classList.contains('open')"):
-        pass
-    page.click('[data-page="build"]')
-    page.wait_for_timeout(150)
-    cat = page.locator('[data-category="fields"]')
-    if cat.count():
-        cat.click(); page.wait_for_timeout(100)
-    page.locator('[data-build-card="plot"]').click()
-    page.wait_for_timeout(150)
-    if page.locator('#pageClose').is_visible():
-        page.click('#pageClose'); page.wait_for_timeout(120)
-
-
-def project_tile(page, x, z):
-    return page.evaluate("""([x, z]) => {
-      const F = window.__frost, V = F.camera.position.constructor;
-      const tile = F.grid.find(t => t && Math.round(t.wx) === x && Math.round(t.wz) === z);
-      if (!tile) throw new Error('tile not found ' + x + ',' + z);
-      const r = F.renderer.domElement.getBoundingClientRect();
-      const v = new V(tile.wx, tile.y, tile.wz).project(F.camera);
-      return {sx: r.left + (v.x + 1) / 2 * r.width, sy: r.top + (1 - v.y) / 2 * r.height};
-    }""", [x, z])
+from audit import (check, open_game, launch, choose_build_card, project_tile, placement_state,
+                   install_api_call_log, api_call_log)
 
 
 def drag(page, a, b, inspect_before_release=False):
@@ -36,20 +9,9 @@ def drag(page, a, b, inspect_before_release=False):
     page.mouse.move((pa["sx"] + pb["sx"]) / 2, (pa["sy"] + pb["sy"]) / 2, steps=5)
     page.mouse.move(pb["sx"], pb["sy"], steps=5)
     page.wait_for_timeout(150)
-    mid = page.evaluate("""() => ({
-      mode: window.__frost.mode,
-      active: [...document.querySelectorAll('[data-build].active')].map(b => b.dataset.build),
-      status: document.getElementById('status')?.textContent || '',
-      plots: window.__frost.buildings.filter(b => b.type === 'plot').map(b => [b.x, b.z]),
-    })""") if inspect_before_release else None
+    mid = placement_state(page) if inspect_before_release else None
     page.mouse.up(); page.wait_for_timeout(300)
-    after = page.evaluate("""() => ({
-      mode: window.__frost.mode,
-      active: [...document.querySelectorAll('[data-build].active')].map(b => b.dataset.build),
-      status: document.getElementById('status')?.textContent || '',
-      plots: window.__frost.buildings.filter(b => b.type === 'plot').map(b => [b.x, b.z]),
-      log: window.__apiLog.splice(0),
-    })""")
+    after = {**placement_state(page), "log": api_call_log(page)}
     return mid, after
 
 
@@ -69,15 +31,12 @@ def main(pw, url):
       F.controls.target.set(1.0, 0, 4.6);
       F.camera.position.set(1.0 + 3.5, 8.5, 4.6 + 6.5);
       F.controls.update();
-      window.__apiLog = [];
-      const orig = window.GameAPI.execute;
-      window.GameAPI.execute = function(action) {
-        window.__apiLog.push(action && action.type);
-        return orig.apply(this, arguments);
-      };
     }""")
+    install_api_call_log(page)
     page.wait_for_timeout(300)
-    choose_plot(page)
+    choose_build_card(page, "plot", "fields")
+    if page.locator('#pageClose').is_visible():
+        page.click('#pageClose'); page.wait_for_timeout(120)
     base = plot_set(page.evaluate("() => window.__frost.buildings.filter(b => b.type === 'plot').map(b => [b.x, b.z])"))
     check("S43.1 进入 plot 模式", page.evaluate("() => window.__frost.mode") == "plot")
 

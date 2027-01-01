@@ -4,23 +4,8 @@
 - S37.2: 浏览器底层 placeBuilding（浏览器按钮最终调用路径）+ 步进，与 CLI GameAPI 同一动作结果一致。
 - S37.3: CLI 对非法 0.06s 步进返回失败且不修改状态文件；浏览器无页面错误。
 """
-import json, pathlib, subprocess
-from audit import check, open_game, launch
-
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-CLI = ROOT / "experiments" / "play-cli.mjs"
-
-
-def cli(*args):
-    r = subprocess.run(["node", str(CLI), *args], cwd=str(ROOT), capture_output=True, text=True)
-    return r.returncode, r.stdout, r.stderr
-
-
-def cli_json(*args):
-    code, out, err = cli(*args)
-    if code != 0:
-        raise RuntimeError(f"CLI failed {args}: {err or out}")
-    return json.loads(out)
+import pathlib
+from audit import check, open_game, launch, cli_run, cli_json, stable_json
 
 
 def scenario(pw, url):
@@ -41,8 +26,7 @@ def scenario(pw, url):
     check("S37.1a 浏览器 GameAPI 建造与推进成功", res["built"]["ok"] and res["adv"]["ok"], res["built"])
 
     f1 = "/tmp/s37-browser-api.json"
-    for cmd in (["--file", f1, "reset"],):
-        cli(*cmd)
+    cli_run("--file", f1, "reset")
     cli_json("--file", f1, "init", "--seed=11")
     if res["t"] > 1e-9:
         cli_json("--file", f1, "advance", f"{res['t']:.2f}")
@@ -50,7 +34,7 @@ def scenario(pw, url):
     cli_json("--file", f1, "build", "gather", str(spot[0]), str(spot[1]), str(spot[2]))
     cli_json("--file", f1, "advance", "120")
     cli_obs = cli_json("--file", f1, "observe")["observation"]
-    same = json.dumps(cli_obs, sort_keys=True, ensure_ascii=False) == json.dumps(res["obs"], sort_keys=True, ensure_ascii=False)
+    same = stable_json(cli_obs) == stable_json(res["obs"])
     check("S37.1b 浏览器 GameAPI 与 CLI 观察投影完全一致", same,
           {"t": res["t"], "browserTime": res["obs"]["time"], "cliTime": cli_obs["time"],
            "browserFood": res["obs"]["resources"]["food"], "cliFood": cli_obs["resources"]["food"]})
@@ -71,7 +55,7 @@ def scenario(pw, url):
     }""")
     check("S37.2a 浏览器 placeBuilding 成功", res2["ok"] is True, res2["ok"])
     f2 = "/tmp/s37-browser-place.json"
-    cli("--file", f2, "reset")
+    cli_run("--file", f2, "reset")
     cli_json("--file", f2, "init", "--seed=11")
     if res2["t"] > 1e-9:
         cli_json("--file", f2, "advance", f"{res2['t']:.2f}")
@@ -79,7 +63,7 @@ def scenario(pw, url):
     cli_json("--file", f2, "build", "gather", str(spot2[0]), str(spot2[1]), str(spot2[2]))
     cli_json("--file", f2, "advance", "120")
     cli_obs2 = cli_json("--file", f2, "observe")["observation"]
-    same2 = json.dumps(cli_obs2, sort_keys=True, ensure_ascii=False) == json.dumps(res2["obs"], sort_keys=True, ensure_ascii=False)
+    same2 = stable_json(cli_obs2) == stable_json(res2["obs"])
     check("S37.2b 浏览器 placeBuilding 路径与 CLI 观察投影完全一致", same2,
           {"t": res2["t"], "browserTime": res2["obs"]["time"], "cliTime": cli_obs2["time"],
            "browserFood": res2["obs"]["resources"]["food"], "cliFood": cli_obs2["resources"]["food"]})
@@ -88,10 +72,10 @@ def scenario(pw, url):
 
     # S37.3 CLI 非法步进无副作用
     f3 = "/tmp/s37-cli-invalid.json"
-    cli("--file", f3, "reset")
+    cli_run("--file", f3, "reset")
     cli_json("--file", f3, "init", "--seed=11")
     before = pathlib.Path(f3).read_text(encoding="utf-8")
-    code, out, err = cli("--file", f3, "advance", "0.06")
+    r = cli_run("--file", f3, "advance", "0.06")
     after = pathlib.Path(f3).read_text(encoding="utf-8")
-    check("S37.3 CLI 拒绝非 0.05 倍数步进且不改状态文件", code != 0 and after == before,
-          {"code": code, "unchanged": after == before})
+    check("S37.3 CLI 拒绝非 0.05 倍数步进且不改状态文件", r.returncode != 0 and after == before,
+          {"code": r.returncode, "unchanged": after == before})

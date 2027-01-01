@@ -6,76 +6,10 @@
 - 单座建筑（gather）放下后仍停留在 gather 放置模式，鼠标移到下一个位置时建筑预览重新可见；
 - 浏览器动作序列与 CLI buildarea/build 的完整 observe 投影和原生存档一致。
 """
-import json, pathlib, subprocess
-from audit import check, open_game, launch
-
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-CLI = ROOT / "experiments" / "play-cli.mjs"
-
-
-def cli_json(*args):
-    r = subprocess.run(["node", str(CLI), *args], cwd=str(ROOT), capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError(f"CLI failed {args}: {r.stderr or r.stdout}")
-    return json.loads(r.stdout)
-
-
-def choose_build_card(page, key, category):
-    on_build = page.evaluate("""() => document.getElementById('pagePanel').classList.contains('open') && document.querySelector('#navPages [data-page=\"build\"]').classList.contains('active')""")
-    if not on_build:
-        page.click('[data-page="build"]')
-        page.wait_for_timeout(150)
-    if page.locator('[data-build-card]').count() == 0 and page.locator('#toolMore').is_visible():
-        page.click('#toolMore')
-        page.wait_for_timeout(150)
-    cat = page.locator(f'[data-category="{category}"]')
-    if cat.count():
-        cat.click()
-        page.wait_for_timeout(120)
-    card = page.locator(f'[data-build-card="{key}"]')
-    if not card.count():
-        raise RuntimeError(f'找不到建造卡片 {key}')
-    card.click()
-    page.wait_for_timeout(150)
-
-
-def project_tile(page, x, z):
-    return page.evaluate("""([x, z]) => {
-      const F = window.__frost, V = F.camera.position.constructor;
-      const tile = F.grid.find(t => t && Math.round(t.wx) === x && Math.round(t.wz) === z);
-      if (!tile) throw new Error('tile not found ' + x + ',' + z);
-      const r = F.renderer.domElement.getBoundingClientRect();
-      const v = new V(tile.wx, tile.y, tile.wz).project(F.camera);
-      return {sx: r.left + (v.x + 1) / 2 * r.width, sy: r.top + (1 - v.y) / 2 * r.height, wx: tile.wx, wz: tile.wz, ty: tile.y};
-    }""", [x, z])
-
-
-def visible_site(page, building, limit=16):
-    cands = page.evaluate("""([type, lim]) => {
-      const F = window.__frost, r = F.renderer.domElement.getBoundingClientRect();
-      const V = F.camera.position.constructor;
-      const out = [];
-      for (const [x, z, rot] of window.GameAPI.sites(type, lim)) {
-        const v = new V(x, 0, z).project(F.camera);
-        const sx = r.left + (v.x + 1) / 2 * r.width;
-        const sy = r.top + (1 - v.y) / 2 * r.height;
-        if (sx > 440 && sx < 1230 && sy > 175 && sy < 685) out.push({x, z, rot, sx, sy});
-      }
-      return out;
-    }""", [building, limit])
-    if not cands:
-        raise RuntimeError(f'屏幕上没有 {building} 可见合法选址')
-    return cands[0]
-
-
-def placement_state(page):
-    return page.evaluate("""() => ({
-      mode: window.__frost.mode,
-      active: [...document.querySelectorAll('[data-build].active')].map(b => b.dataset.build),
-      preview: window.__frost.preview ? {visible: !!window.__frost.preview.visible, issue: window.__frost.preview.userData?.issue || ''} : null,
-      status: document.getElementById('status')?.textContent || '',
-      plots: window.__frost.buildings.filter(b => b.type === 'plot').map(b => [b.x, b.z]),
-    })""")
+from audit import (check, open_game, launch, cli_run, cli_json, stable_json, json_value_diff,
+                   capture_browser_state, normalize_saved, cli_replay_save,
+                   choose_build_card, project_tile, visible_site, install_api_call_log,
+                   api_call_log, placement_state)
 
 
 def main(pw, url):
@@ -92,13 +26,8 @@ def main(pw, url):
       F.controls.target.set(1.0, 0, 4.2);
       F.camera.position.set(1.0 + 3.5, 8.5, 4.2 + 6.5);
       F.controls.update();
-      window.__apiLog = [];
-      const orig = window.GameAPI.execute;
-      window.GameAPI.execute = function(action) {
-        window.__apiLog.push(action && action.type);
-        return orig.apply(this, arguments);
-      };
     }""")
+    install_api_call_log(page)
     page.wait_for_timeout(300)
 
     before_plots = page.evaluate("() => window.__frost.buildings.filter(b => b.type === 'plot').length")
@@ -121,7 +50,7 @@ def main(pw, url):
     page.mouse.up()
     page.wait_for_timeout(300)
     after = placement_state(page)
-    log1 = page.evaluate("() => window.__apiLog.splice(0)")
+    log1 = api_call_log(page)
     old_plots = {tuple(y) for y in st_mode["plots"]}
     new_cells = sorted([(int(x[0]), int(x[1])) for x in after["plots"] if (int(x[0]), int(x[1])) not in old_plots])
     check("S42.3 矩形释放经 buildArea 一次建出 9 格耕地（未逐格调用 build）",
@@ -146,7 +75,7 @@ def main(pw, url):
     page.mouse.up()
     page.wait_for_timeout(300)
     after2 = placement_state(page)
-    log2 = page.evaluate("() => window.__apiLog.splice(0)")
+    log2 = api_call_log(page)
     old_plots2 = {(int(y[0]), int(y[1])) for y in after["plots"]}
     new_cells2 = sorted([(int(x[0]), int(x[1])) for x in after2["plots"] if (int(x[0]), int(x[1])) not in old_plots2])
     check("S42.6 第二次预览提交同样经 buildArea 建成 4 格且模式保留",
@@ -171,7 +100,7 @@ def main(pw, url):
       const b = window.__frost.buildings.filter(b => b.type === 'gather').at(-1);
       return b ? {id:b.id, x:b.x, z:b.z, rot:b.rot} : null;
     }""")
-    log3 = page.evaluate("() => window.__apiLog.splice(0)")
+    log3 = api_call_log(page)
     gather_state = placement_state(page)
     check("S42.7 单座建筑由真实地图点击经 build 建成", built and "build" in log3, {"built": built, "log": log3})
     check("S42.8 放下建筑后仍停留在 gather 放置模式且卡片保持激活",
@@ -201,17 +130,13 @@ def main(pw, url):
     second = page.evaluate("""() => window.__frost.buildings.filter(b => b.type === 'gather').map(b => ({id:b.id,x:b.x,z:b.z}))""")
     check("S42.10 保留放置功能可直接继续放下第二座采集小屋",
           len(second) >= 2 and placement_state(page)["mode"] == "gather", second[-2:])
-    page.evaluate("() => window.__apiLog.splice(0)")
+    api_call_log(page)
 
-    browser = page.evaluate("""() => {
-      const api = window.GameAPI;
-      window.__frost.save();
-      return {obs: JSON.parse(JSON.stringify(api.observe())), saved: JSON.parse(localStorage.getItem(window.__frost.saveSlot))};
-    }""")
+    browser = capture_browser_state(page)
 
     # CLI 走同一动作序列（buildarea + build）
     f = "/tmp/s42-cli.json"
-    subprocess.run(["node", str(CLI), "--file", f, "reset"], cwd=str(ROOT), capture_output=True, text=True)
+    cli_run("--file", f, "reset")
     cli_json("--file", f, "init", "--seed=11")
     if t0 > 1e-9:
         cli_json("--file", f, "advance", f"{t0:.2f}")
@@ -223,38 +148,15 @@ def main(pw, url):
           (r1["result"]["succeeded"], r2["result"]["succeeded"]) == (9, 4),
           {"first": r1["result"]["succeeded"], "second": r2["result"]["succeeded"], "gathers": [r3["result"]["buildingId"], r4["result"]["buildingId"]]})
     cli_obs = cli_json("--file", f, "observe")["observation"]
-    same_obs = json.dumps(cli_obs, sort_keys=True, ensure_ascii=False) == json.dumps(browser["obs"], sort_keys=True, ensure_ascii=False)
-    obs_diff = []
-    if not same_obs:
-        for k in sorted(set(cli_obs) | set(browser["obs"])):
-            if json.dumps(cli_obs.get(k), sort_keys=True, ensure_ascii=False) != json.dumps(browser["obs"].get(k), sort_keys=True, ensure_ascii=False):
-                obs_diff.append({"key": k, "browser": browser["obs"].get(k), "cli": cli_obs.get(k)})
+    same_obs = stable_json(cli_obs) == stable_json(browser["obs"])
+    obs_diff = json_value_diff(browser["obs"], cli_obs, "browser", "cli")
     check("S42.12 浏览器真实拖拽/点击动作与 CLI buildarea/build 的完整 observe 投影一致", same_obs,
           {"browserTime": browser["obs"]["time"], "cliTime": cli_obs["time"], "diff": obs_diff[:2]})
 
-    script = """import fs from 'node:fs';
-import { bootGame } from './experiments/game-api.mjs';
-const st = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
-const { sim, api } = bootGame(st.worldSeed ?? st.seed);
-for (const a of st.actions || []) {
-  const r = a.type === 'advance' ? api.advance(a.seconds) : api.execute(a);
-  if (!r.ok) throw new Error((a.type || 'action') + ': ' + r.error);
-}
-if (!sim.save()) throw new Error('save failed');
-console.log(sim.savedRaw);"""
-    r = subprocess.run(["node", "--input-type=module", "-e", script, f], cwd=str(ROOT), capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError("CLI save replay failed: " + (r.stderr or r.stdout))
-    cli_saved = json.loads(r.stdout)
-    bs, cs = dict(browser["saved"]), dict(cli_saved)
-    bs.pop("savedAt", None); cs.pop("savedAt", None)
-    bs.get("world", {}).pop("id", None); cs.get("world", {}).pop("id", None)
-    same_save = json.dumps(cs, sort_keys=True, ensure_ascii=False) == json.dumps(bs, sort_keys=True, ensure_ascii=False)
-    save_diff = []
-    if not same_save:
-        for k in sorted(set(bs) | set(cs)):
-            if json.dumps(bs.get(k), sort_keys=True, ensure_ascii=False) != json.dumps(cs.get(k), sort_keys=True, ensure_ascii=False):
-                save_diff.append(k)
+    cli_saved = cli_replay_save(f)
+    bs, cs = normalize_saved(browser["saved"]), normalize_saved(cli_saved)
+    same_save = stable_json(cs) == stable_json(bs)
+    save_diff = [d["key"] for d in json_value_diff(bs, cs, "browser", "cli")]
     check("S42.13 浏览器真实动作与 CLI 原生存档一致（忽略 savedAt/world.id）", same_save, {"diffKeys": save_diff[:5]})
     check("S42.14 浏览器无页面错误", len(errs) == 0, errs[:3])
     b.close(); ctx.close()

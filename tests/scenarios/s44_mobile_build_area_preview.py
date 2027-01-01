@@ -1,8 +1,5 @@
 """S44: 触屏端连片耕地确认后仍保留 plot 放置模式与下一次预览（真实 touch 事件）。"""
-import pathlib
-from audit import check, open_game, launch
-
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+from audit import (check, open_game, launch, project_tile, install_api_call_log, api_call_log)
 
 
 def main(pw, url):
@@ -26,37 +23,24 @@ def main(pw, url):
         touch("touchStart", (x, y)); touch("touchEnd")
 
     def state():
-        return page.evaluate("""() => ({
+        st = page.evaluate("""() => ({
           mode: window.__frost.mode,
           preview: window.__frost.preview ? {visible: !!window.__frost.preview.visible} : null,
           status: document.getElementById('status')?.textContent || '',
           confirmEnabled: !document.getElementById('mobileConfirm').disabled,
           plots: window.__frost.buildings.filter(b => b.type === 'plot' && b.progress === 0).map(b => [b.x, b.z]),
-          log: (window.__apiLog || []).splice(0),
           pageOpen: document.getElementById('pagePanel').classList.contains('open'),
         })""")
-
-    def project_tile(x, z):
-        return page.evaluate("""([x, z]) => {
-          const F = window.__frost, V = F.camera.position.constructor;
-          const tile = F.grid.find(t => t && Math.round(t.wx) === x && Math.round(t.wz) === z);
-          const r = F.renderer.domElement.getBoundingClientRect();
-          const v = new V(tile.wx, tile.y, tile.wz).project(F.camera);
-          return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height];
-        }""", [x, z])
+        st["log"] = api_call_log(page)
+        return st
 
     page.evaluate("""() => {
       const F = window.__frost; F.gameSpeed = 0;
       F.controls.target.set(1.0, 0, 4.6);
       F.camera.position.set(1.0, 18, 4.6 + 16);
       F.controls.update();
-      window.__apiLog = [];
-      const orig = window.GameAPI.execute;
-      window.GameAPI.execute = function(action) {
-        window.__apiLog.push(action && action.type);
-        return orig.apply(this, arguments);
-      };
     }""")
+    install_api_call_log(page)
     if page.locator('#pageClose').is_visible():
         tap('#pageClose'); page.wait_for_timeout(150)
     tap('#navPages [data-page="build"]'); page.wait_for_timeout(250)
@@ -67,10 +51,10 @@ def main(pw, url):
     check("S44.1 触屏点击建造卡片进入 plot 模式并收起页面", st0["mode"] == "plot" and not st0["pageOpen"], st0)
 
     before = page.evaluate("() => window.__frost.buildings.filter(b => b.type === 'plot' && b.progress === 0).length")
-    p1, p2 = project_tile(0, 4), project_tile(1, 5)
-    touch("touchStart", tuple(p1)); touch("touchEnd")
+    p1, p2 = project_tile(page, 0, 4), project_tile(page, 1, 5)
+    touch("touchStart", (p1["sx"], p1["sy"])); touch("touchEnd")
     page.wait_for_timeout(150)
-    touch("touchStart", tuple(p2)); touch("touchEnd")
+    touch("touchStart", (p2["sx"], p2["sy"])); touch("touchEnd")
     page.wait_for_timeout(200)
     st1 = state()
     check("S44.2 触屏点选两角后出现矩形预览与确认按钮，尚未提交",
@@ -87,8 +71,8 @@ def main(pw, url):
     check("S44.4 触屏批量确认后仍保持 plot 模式且确认键复位为禁用",
           st2["mode"] == "plot" and not st2["confirmEnabled"], {"mode": st2["mode"], "confirm": st2["confirmEnabled"]})
 
-    p3 = project_tile(3, 4)
-    touch("touchStart", tuple(p3)); touch("touchEnd")
+    p3 = project_tile(page, 3, 4)
+    touch("touchStart", (p3["sx"], p3["sy"])); touch("touchEnd")
     page.wait_for_timeout(200)
     st3 = state()
     check("S44.5 触屏确认后再次点地图立即恢复下一次放置预览",
