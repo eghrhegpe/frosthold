@@ -12,7 +12,7 @@ const woodPolicy=p2.woodPolicy={
  spend(amount,options){
   if(!this.canSpend(amount,options))return false;
   resources.wood-=amount;
-  markDispatchDirty();
+  markDispatchDirty('woodPolicy.spend');
   return true;
  },
  shortage(cost){
@@ -28,14 +28,14 @@ const woodPolicy=p2.woodPolicy={
   if(!take)return 0;
   resources.wood-=take;
   b.materialsInTransit=(b.materialsInTransit||0)+take;
-  markDispatchDirty();
+  markDispatchDirty('woodPolicy.reserve');
   return take;
  },
  cancelDelivery(v,site=['toSupply','toSite'].includes(v.state)?v.job:null){
   if(!site||v.carry!=='wood')return;
   resources.wood+=v.carryAmount;
   site.materialsInTransit=Math.max(0,(site.materialsInTransit||0)-v.carryAmount);
-  markDispatchDirty();
+  markDispatchDirty('woodPolicy.deliver');
   v.carry=null;v.carryAmount=0;v.cargo.visible=false;
  }
 };

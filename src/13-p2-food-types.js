@@ -105,7 +105,7 @@ p2.food={
   add(kind,amt,store,lot){
     const t=resources.foodTypes,amount=Number(amt);
     if(!Number.isFinite(amount)||amount<=0)return 0;
-    markDispatchDirty();
+    markDispatchDirty('food.add');
     let gain=0;
     for(const dest of store===undefined?[null,...granaries()]:[store]){
       // 共享容量必须把其他成品/面粉/机内/在途预留与本次已入账的 gain 一并扣除；
@@ -125,7 +125,7 @@ p2.food={
   consume(amt){
     const t=resources.foodTypes,amount=Number(amt);
     if(!Number.isFinite(amount)||amount<=0)return 0;
-    markDispatchDirty();
+    markDispatchDirty('food.consume');
     const need=Math.min(amount,foodTypesSum(t));
     let fromStores=need;
     for(const store of granaries()){
@@ -140,7 +140,7 @@ p2.food={
   consumeKind(kind,amt,store){
     const t=resources.foodTypes,k=FOOD_KINDS.includes(kind)?kind:null,amount=Number(amt);
     if(!k||!Number.isFinite(amount)||amount<=0)return 0;
-    markDispatchDirty();
+    markDispatchDirty('food.consumeKind');
     const raw=Math.max(0,t[k]||0);
     if(!(raw>0))return 0;
     let need=Math.min(amount,raw),took=0;
@@ -184,7 +184,7 @@ p2.flour={
   add(amt,store,lot){
     const amount=Number(amt);
     if(!Number.isFinite(amount)||amount<=0)return 0;
-    markDispatchDirty();
+    markDispatchDirty('flour.add');
     let gain=0;
     for(const dest of store===undefined?[null,...granaries()]:[store]){
       const room=lot?storageLocalRoom(dest,lot):storageRoom(dest);
@@ -199,7 +199,7 @@ p2.flour={
     return gain;
   },
   consume(amt,store){
-    markDispatchDirty();
+    markDispatchDirty('flour.consume');
     const need=Math.min(Number(amt)||0,Math.max(0,Number(resources.flour)||0));
     if(!(need>0))return 0;
     let took=0;

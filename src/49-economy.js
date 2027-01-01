@@ -170,7 +170,7 @@ function grindGrain(v,b){
  if(b.type==='mill'){
   const amount=Math.min(GRAIN_PROCESS.waterBatch,b.millGrain);
   if(!(amount>0))return false;
-  b.millGrain-=amount;markDispatchDirty();
+  b.millGrain-=amount;markDispatchDirty('millGrind');
   const stay=amount>0&&millShouldStay(b,amount);
   dropGoods(v,b,'flour',amount,0,false,stay);
   if(stay)v.wait=0;

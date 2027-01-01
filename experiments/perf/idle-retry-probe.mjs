@@ -20,6 +20,8 @@ const outPath = param('out', '/tmp/idle-retry-probe.json');
 const profileSteady = param('profileSteady', '');
 const completeAll = param('completeAll', '0') === '1';
 const cacheOff = param('cacheOff', '0') === '1';
+const worldSize = Number(param('size', '64'));
+if (!Number.isInteger(worldSize) || worldSize < 36) throw new Error('--size must be integer >= 36');
 const verifyIndex = param('verifyIndex', '0') === '1';
 const opt = param('opt', '');
 const optParts = opt ? opt.split('+') : [];
@@ -33,6 +35,7 @@ globalThis.__idleStats = {
  calls:{productionQueue:0, assignProduction:0, assignProductionFail:0, productionQueueNonEmpty:0,
    offerBuildingInputSupply:0, offerBuildingInputSupplyFail:0, offerPickup:0, offerConstruction:0,
    offerResidentialFuelSupply:0, offerRoadJob:0, offerMillSupply:0, assignIdleForced:0},
+ queries:{storageCanStoreLot:0, storageRoom:0, storageLocalRoom:0, storageGlobalRoomForLot:0, reservedFood:0, granaries:0, hasRoom:0},
  reachableApproach:0, findPath:0, buildingWantsInputSupply:0, buildingWantsInputSupplyFalse:0,
 };
 {
@@ -83,11 +86,19 @@ globalThis.__idleStats = {
  findPath = function(...a) { S.findPath++; return origFP.apply(this, a); };
  const origWants = buildingWantsInputSupply;
  buildingWantsInputSupply = function(...a) { const r=origWants.apply(this,a); S.buildingWantsInputSupply++; if(!r)S.buildingWantsInputSupplyFalse++; return r; };
+ const wrapQuery = (key, fn) => function(...a) { S.queries[key] = (S.queries[key] || 0) + 1; return fn.apply(this, a); };
+ storageCanStoreLot = wrapQuery('storageCanStoreLot', storageCanStoreLot);
+ storageRoom = wrapQuery('storageRoom', storageRoom);
+ storageLocalRoom = wrapQuery('storageLocalRoom', storageLocalRoom);
+ storageGlobalRoomForLot = wrapQuery('storageGlobalRoomForLot', storageGlobalRoomForLot);
+ reservedFood = wrapQuery('reservedFood', reservedFood);
+ granaries = wrapQuery('granaries', granaries);
+ hasRoom = wrapQuery('hasRoom', hasRoom);
 }
 p2.__idleStats = globalThis.__idleStats;
 `;
 
-const patch64 = src => src.replace('WORLD_MAX_SIZE=36', 'WORLD_MAX_SIZE=64');
+const patchWorld = src => src.replace('WORLD_MAX_SIZE=36', 'WORLD_MAX_SIZE=' + worldSize);
 
 function buildTown(sim, N, staffMode) {
   const GW = sim.GRID_W, GH = sim.GRID_H, HW = sim.HALF_W, HZ = sim.HALF_Z;
@@ -138,7 +149,7 @@ function buildTown(sim, N, staffMode) {
 
 async function runOne(N, sec) {
   const tBoot = performance.now();
-  const g = bootGame(77, {tutorial: false, search: '?new=1&seed=77&size=64&tutorial=0', sourcePatch: patch64, experimentPatch: PROBE + '\n' + OPT_PATCH});
+  const g = bootGame(77, {tutorial: false, search: '?new=1&seed=77&size=' + worldSize + '&tutorial=0', sourcePatch: patchWorld, experimentPatch: PROBE + '\n' + OPT_PATCH});
   const bootMs = performance.now() - tBoot;
   if (cacheOff) g.sim.p2.dispatchCache?.setDisabled(true);
   const materialVersion = g.sim.materialVersion;
@@ -152,9 +163,30 @@ async function runOne(N, sec) {
   const setupMs = performance.now() - tSetup;
   const {sim} = g;
   const stats = sim.p2.__idleStats;
+  const cacheStats = sim.p2.dispatchCache?.resetStats?.() || null;
   const ticks = Math.round(sec / DT), ticksPerSec = Math.round(1 / DT);
   const perSecondMs = [];
   let bucket = 0, tickMs = [];
+  const tickStatKeys = ['dirtyCalls', 'memoHits', 'memoMisses', 'storageCanStoreLot', 'storageRoom', 'storageLocalRoom', 'storageGlobalRoomForLot', 'reservedFood', 'granaries', 'hasRoom', 'offerPickup', 'attempts', 'failed'];
+  const snapTickStats = () => ({
+    dirtyCalls: cacheStats?.dirtyCalls || 0,
+    memoHits: cacheStats?.memoHits || 0,
+    memoMisses: cacheStats?.memoMisses || 0,
+    storageCanStoreLot: stats.queries.storageCanStoreLot || 0,
+    storageRoom: stats.queries.storageRoom || 0,
+    storageLocalRoom: stats.queries.storageLocalRoom || 0,
+    storageGlobalRoomForLot: stats.queries.storageGlobalRoomForLot || 0,
+    reservedFood: stats.queries.reservedFood || 0,
+    granaries: stats.queries.granaries || 0,
+    hasRoom: stats.queries.hasRoom || 0,
+    offerPickup: stats.calls.offerPickup || 0,
+    attempts: stats.attempts || 0,
+    failed: stats.failed || 0,
+  });
+  let prevTickSnap = snapTickStats();
+  const perTickSamples = {};
+  const perSecondQueries = [];
+  let secQueries = {groundLots:0, hasRoom:0, storageCanStoreLot:0, storageRoom:0, reservedFood:0, dirtyCalls:0};
   let session = null;
   const post = (method, params = {}) => new Promise((resolve, reject) => session.post(method, params, (err, res) => err ? reject(err) : resolve(res)));
   let verifyBad = null;
@@ -166,11 +198,26 @@ async function runOne(N, sec) {
     const a = performance.now();
     sim.stepWorld(DT);
     const ms = performance.now() - a;
+    const nowSnap = snapTickStats();
+    const delta = {};
+    for (const k of tickStatKeys) {
+      if (!perTickSamples[k]) perTickSamples[k] = [];
+      delta[k] = nowSnap[k] - prevTickSnap[k];
+      perTickSamples[k].push(delta[k]);
+    }
+    prevTickSnap = nowSnap;
+    secQueries.hasRoom += delta.hasRoom || 0;
+    secQueries.storageCanStoreLot += delta.storageCanStoreLot || 0;
+    secQueries.storageRoom += delta.storageRoom || 0;
+    secQueries.reservedFood += delta.reservedFood || 0;
+    secQueries.dirtyCalls += delta.dirtyCalls || 0;
     tickMs.push(ms);
     bucket += ms;
     if (verifyIndex && sim.p2.__incomingIndex) { const v = sim.p2.__incomingIndex.verify(); if (!v.ok && !verifyBad) verifyBad = {tick: i, ...v}; }
     if ((i + 1) % ticksPerSec === 0) {
       perSecondMs.push({gameSecond: (i + 1) / ticksPerSec, ms: +bucket.toFixed(1), ticks: ticksPerSec});
+      perSecondQueries.push({gameSecond: (i + 1) / ticksPerSec, ...secQueries, groundLots: sim.groundLots.length});
+      secQueries = {groundLots:0, hasRoom:0, storageCanStoreLot:0, storageRoom:0, reservedFood:0, dirtyCalls:0};
       bucket = 0;
     }
   }
@@ -192,16 +239,22 @@ async function runOne(N, sec) {
   } catch (e) { saveNote = String(e.message || e); }
   const sorted = [...tickMs].sort((a, b) => a - b);
   const q = p => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+  const perTickStats = {};
+  for (const [k, arr] of Object.entries(perTickSamples)) {
+    const s2 = [...arr].sort((a, b) => a - b);
+    perTickStats[k] = {total: arr.reduce((a, b) => a + b, 0), avg: +(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2),
+      max: s2.at(-1) || 0, p95: s2[Math.min(s2.length - 1, Math.floor(s2.length * 0.95))] || 0};
+  }
   return {
     targetPop: N, seconds: sec, ticks, staffMode, materialVersion, bootMs: +bootMs.toFixed(1), setupMs: +setupMs.toFixed(1),
     totalMs: +tickMs.reduce((a, b) => a + b, 0).toFixed(1),
     perTickMs: +(tickMs.reduce((a, b) => a + b, 0) / ticks).toFixed(3),
     firstTickMs: +tickMs[0].toFixed(1), p95TickMs: +q(0.95).toFixed(3), maxTickMs: +sorted.at(-1).toFixed(1),
-    perSecondMs,
+    perSecondMs, perSecondQueries,
     incompleteBuildings: sim.buildings.filter(b => b.progress < 1 || b.upgradeProgress != null).length,
     town, final: {time: +sim.gameTime.toFixed(2), pop: sim.villagers.length, idle: states.idle || 0, states,
       buildings: sim.buildings.length, groundLots: sim.groundLots.length, food: Math.round(sim.resources.food), wood: Math.round(sim.resources.wood)},
-    cacheOff, saveDigest, saveNote, verifyBad, stats, incomingIndex: sim.p2.__incomingIndexStats || null, woodCache: sim.p2.__woodQueryCacheStats || null, idleBackoff: sim.p2.__idleBackoffStats || null,
+    cacheOff, worldSize, saveDigest, saveNote, verifyBad, stats, cacheStats: sim.p2.dispatchCache?.stats?.() || null, perTickStats, incomingIndex: sim.p2.__incomingIndexStats || null, woodCache: sim.p2.__woodQueryCacheStats || null, idleBackoff: sim.p2.__idleBackoffStats || null,
   };
 }
 

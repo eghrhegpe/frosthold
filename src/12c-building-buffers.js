@@ -27,6 +27,13 @@ p2.buildingBuffers = BUILDING_BUFFERS;
 // 调用方不得修改缓存返回的数组/对象。
 let _dispatchReadCache = null;
 let _dispatchCacheDisabled = false;
+let _dispatchCacheStats = null;
+function resetDispatchCacheStats() {
+  _dispatchCacheStats = {dirtyCalls:0, dirtyBySource:{}, dirtyActiveCalls:0, clearsBySource:{},
+    memoHits:0, memoMisses:0, memoHitByKey:{}, memoMissByKey:{}, tickCaches:0};
+  return _dispatchCacheStats;
+}
+function bumpStat(map, key) { map[key] = (map[key] || 0) + 1; }
 function setDispatchCacheDisabled(disabled) {
   _dispatchCacheDisabled = !!disabled;
   if (_dispatchCacheDisabled) {
@@ -110,6 +117,7 @@ function noteVillagerMoved(v) {
 }
 function withTickDispatchCache(fn) {
   if (_dispatchReadCache || _dispatchCacheDisabled) return fn();
+  if (_dispatchCacheStats) _dispatchCacheStats.tickCaches++;
   _dispatchReadCache = new Map();
   _dispatchForestWorkCache = new Map();
   try { return fn(); } finally { _dispatchReadCache = null; _dispatchForestWorkCache = null; }
@@ -117,16 +125,27 @@ function withTickDispatchCache(fn) {
 function invalidateDispatchRoleCounts() {
   if (_dispatchReadCache) _dispatchReadCache.delete('productionRoleCounts');
 }
-function markDispatchDirty() {
-  if (_dispatchReadCache && _dispatchReadCache.size) _dispatchReadCache.clear();
+function markDispatchDirty(source = 'other') {
+  const S = _dispatchCacheStats;
+  if (S) { S.dirtyCalls++; bumpStat(S.dirtyBySource, source); }
+  if (_dispatchReadCache && _dispatchReadCache.size) {
+    if (S) { S.dirtyActiveCalls++; bumpStat(S.clearsBySource, source); }
+    _dispatchReadCache.clear();
+  }
 }
 // Test-only differential switch: false runs the original uncached scans and
 // full-villager crowd loops. Change it between steps, never mid-tick.
-p2.dispatchCache = { setDisabled: setDispatchCacheDisabled, isDisabled: () => _dispatchCacheDisabled };
+p2.dispatchCache = { setDisabled: setDispatchCacheDisabled, isDisabled: () => _dispatchCacheDisabled,
+  resetStats: resetDispatchCacheStats, stats: () => _dispatchCacheStats };
 function memoDispatchRead(key, fn) {
   const cache = _dispatchReadCache;
   if (!cache || _dispatchCacheDisabled) return fn();
-  if (cache.has(key)) return cache.get(key);
+  const S = _dispatchCacheStats;
+  if (cache.has(key)) {
+    if (S) { S.memoHits++; bumpStat(S.memoHitByKey, key); }
+    return cache.get(key);
+  }
+  if (S) { S.memoMisses++; bumpStat(S.memoMissByKey, key); }
   const value = fn();
   cache.set(key, value);
   return value;
@@ -281,7 +300,7 @@ function buildingGlobalInputAvailable(key, amount) {
 // 真实建筑从本地缓存扣一批原料；没有 inputs 的测试桩直接扣全村库存（旧行为）。
 function buildingConsumeInput(b, key, amount) {
   if (!b || !(amount > 0)) return false;
-  markDispatchDirty();
+  markDispatchDirty('buildingConsumeInput');
   if (b.inputs) {
     const local = Math.max(0, Number(b.inputs[key]) || 0);
     if (local + 1e-9 < amount) return false;
@@ -307,7 +326,7 @@ function woodcutterOrderNeed(b){
 }
 function offerBuildingInputLot(v, b, key) {
   if(b?.type==='woodcutter'&&!buildingWantsInputSupply(b))return null;
-  markDispatchDirty();
+  markDispatchDirty('offerBuildingInputLot');
   const entry = buildingInputEntry(b, key);
   if (!entry || !(buildingHasInputBuffer(b) || entry.housing)) return null;
   const refill = entry.refill || entry.batch;

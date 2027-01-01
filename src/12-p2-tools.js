@@ -39,7 +39,7 @@ Object.assign(buildingDefs,{
 function ironSite(t){return t&&(t.type==='rock'||clearedRock.has(t.z*GRID_W+t.x))}
 // 矿石岩点查询只依赖岩石格/clearedRock，在岩石移除或读档回档时清空即可缓存。
 const _mineRockCache = new Map();
-function invalidateMineRockCache(){ markDispatchDirty(); if(_mineRockCache.size) _mineRockCache.clear(); }
+function invalidateMineRockCache(){ markDispatchDirty('mineRockCache'); if(_mineRockCache.size) _mineRockCache.clear(); }
 function p2MineHasRock(x,z){
  const key=x+','+z;
  if(_mineRockCache.has(key))return _mineRockCache.get(key);
@@ -203,7 +203,7 @@ p2.afterCycle=(v,b,wear=0,action=null)=>{
       spentTools=true;
       if(toolStepEpoch)toolStepEpoch.wearStock=Math.max(0,toolStepEpoch.wearStock-spent);
     }
-    if(spentTools)markDispatchDirty();
+    if(spentTools)markDispatchDirty('toolWear');
     if(resources.toolWear>=P2_TOOL_WEAR_LIMIT)resources.toolWear=P2_TOOL_WEAR_LIMIT-1e-9;
   }
 };
