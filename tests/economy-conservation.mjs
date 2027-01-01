@@ -26,6 +26,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import {ZERO, KEYS, snap, sameSnap, addEvent, diffSnap, observeJob, capturePitSource} from '../experiments/economy-accounting.mjs';
+import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -170,16 +171,17 @@ function check(name, cond, extra) {
       ok && Math.abs((z.leather - a.leather) + 2) < 1e-6 && Math.abs((z.clothes - a.clothes) - 1) < 1e-6 && sim.resources.leatherUsed === 2,
       { ok, before: a, after: z, used: sim.resources.leatherUsed });
   }
-  // 工具磨损阈值（40）：直接验证 afterCycle 的扣减事件
+  // 工具磨损阈值：直接验证 afterCycle 的扣减事件
+  const W = BALANCE.toolWearLimit - 1;
   const s = boot();
-  s.resources.tools = 5; s.resources.toolWear = 39;
+  s.resources.tools = 5; s.resources.toolWear = W;
   s.p2.afterCycle(null, null, 1);
   const w1 = { tools: s.resources.tools, wear: s.resources.toolWear };
-  s.resources.tools = 0; s.resources.toolWear = 39;
+  s.resources.tools = 0; s.resources.toolWear = W;
   s.p2.afterCycle(null, null, 1);
   const w2 = { tools: s.resources.tools, wear: s.resources.toolWear };
-  check('EC1.2 工具磨损：39+1 消耗 1 件并归零；无工具时不累计磨损',
-    w1.tools === 4 && w1.wear === 0 && w2.tools === 0 && w2.wear === 39, { w1, w2 });
+  check('EC1.2 工具磨损：阈值前一件累计到阈值消耗 1 件并归零；无工具时不累计磨损',
+    w1.tools === 4 && w1.wear === 0 && w2.tools === 0 && w2.wear === W, { w1, w2 });
 }
 
 // ============ 2) 住宅木柴缓存与面包房燃料拆除退款 ============
@@ -414,11 +416,11 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
 {
   const sim=boot();resetActors(sim);sim.groundLots.length=0;sim.resources.tools=0;sim.resources.ore=0;
   const t0=sim.productionTargets().tools;
-  check('EC5B.1 无覆盖岗：需求0，容量30，既有库存不会被自动目标扣减',t0.posts===0&&t0.autoTarget===0&&t0.cap===30&&t0.demand===0);
+  check('EC5B.1 无覆盖岗：需求0，容量为配置下限，既有库存不会被自动目标扣减',t0.posts===0&&t0.autoTarget===0&&t0.cap===BALANCE.toolCapFloor&&t0.demand===0);
   sim.buildings.find(b=>b.type==='lumber').active=true;
   for(let i=0;i<3;i++){const b=addBuilding(sim,'gather');if(b)b.active=true;}
   const t5=sim.productionTargets().tools;
-  check('EC5B.2 5名义岗：满效需5、补货6、容量30、空库存矿目标12',t5.posts===5&&t5.autoTarget===6&&t5.cap===30&&t5.demand===6&&Math.abs(sim.p2.tools.mult()-.65)<1e-9&&sim.productionTargets().ore.target===12,t5);
+  check('EC5B.2 5名义岗：满效需5、补货6、容量为配置下限、空库存矿目标12',t5.posts===5&&t5.autoTarget===6&&t5.cap===BALANCE.toolCapFloor&&t5.demand===6&&Math.abs(sim.p2.tools.mult()-TOOL_RULE.noToolMult)<1e-9&&sim.productionTargets().ore.target===12,t5);
   sim.resources.tools=5;
   const full=sim.productionTargets().tools;
   check('EC5B.3 5库存已满覆盖但仍有1件缓冲需求',full.demand===1&&sim.p2.tools.mult()===1);
@@ -495,7 +497,7 @@ for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus 
   const vendor=sim.villagers[2];market.workers=[vendor];vendor.job=market;vendor.state='working';vendor.wait=-1000;
   sim.resources.frostExperiment=true;b.frostLoss={0:.5};
  }
- const eta=.65+.35*tools/2, expected=+((crop==='barley'?6:5)*(bonus?1.05*.5:1)).toFixed(2);
+ const eta=TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*tools/2, expected=+((crop==='barley'?6:5)*(bonus?1.05*.5:1)).toFixed(2);
  const actualEta=sim.p2.tools.mult(), actualMarket=sim.marketYieldFactor(v), actualUsers=sim.p2.tools.actual();
  const actualDuration=sim.farmActionDuration(v), before=snap(sim);
  let events=[];sim.installDropGoodsHook();sim.installFieldDropRecorder(e=>events.push(e));

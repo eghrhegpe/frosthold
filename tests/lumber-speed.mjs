@@ -1,7 +1,10 @@
 // Controlled short world fixtures: real forestry claims, production clocks and lots.
 import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
+import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
 const dt=.05,close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const BASE=BALANCE.workInterval, WEAR_EDGE=BALANCE.toolWearLimit-1;
+const eta=(tools,posts=2)=>TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*Math.min(1,tools/posts);
 let passed=0,failed=0;
 function check(name,fn){try{fn();passed++;console.log('PASS',name)}catch(e){failed++;console.error('FAIL',name,e.stack)}}
 function fixture(tools,species='oak',plant=false){
@@ -30,27 +33,27 @@ function fixture(tools,species='oak',plant=false){
 function ticks(seconds){let n=0,x=0;while(x<seconds){x+=dt;n++}return n;}
 function finish(f){let n=0;while((f.plant?f.v.job===f.yard:!f.lot())&&n<220){f.step();n++;}assert.ok(f.plant?f.v.job!==f.yard:f.lot());return n;}
 for(const species of ['oak','pine'])for(const tools of [0,1,2])check(`LS1 ${species} tools=${tools}`,()=>{
- const f=fixture(tools,species),eta=.65+.35*tools/2,n=finish(f),q=species==='oak'?4:5;
- assert.equal(n,ticks(6/eta));assert.equal(f.lot().amount,q);assert.equal(f.sim.resources.toolWear,tools?1:0);
+ const f=fixture(tools,species),n=finish(f),q=species==='oak'?4:5;
+ assert.equal(n,ticks(BASE/eta(tools)));assert.equal(f.lot().amount,q);assert.equal(f.sim.resources.toolWear,tools?1:0);
  assert.ok(f.sim.stumps.has(f.id)&&f.sim.removedTrees.has(f.id));assert.equal(f.sim.treeRecords[f.id].state,'stump');assert.equal(f.sim.forestMatureIn(f.yard),f.mature-1);assert.equal(f.yard.forestCutTokens,1);
  const lot=f.lot(),c=f.sim.villagers[3];c.lot=lot;lot.worker=c;const d=f.sim.deliveries.wood;f.sim.finishLot(c);close(f.sim.deliveries.wood-d,q);
  console.log('LS RECEIPT',JSON.stringify({species,tools,eta,seconds:n*dt,treeId:f.id,trees:1,batch:q,delivered:q,token:f.yard.forestCutTokens,wear:f.sim.resources.toolWear}));
 });
 check('LS2 delivery during cut preserves previous work',()=>{
- const f=fixture(0);for(let i=0;i<60;i++)f.step();close(f.v.wait/f.v.workCycleBasis,.325);
+ const f=fixture(0);for(let i=0;i<60;i++)f.step();close(f.v.wait/f.v.workCycleBasis,3*TOOL_RULE.noToolMult/BASE);
  const c=f.sim.villagers[3],lot={id:99999,kind:'tool',amount:2,worker:c};f.sim.groundLots.push(lot);c.lot=lot;f.sim.finishLot(c);assert.equal(f.sim.resources.tools,2);
- const n=finish(f);assert.ok(n>=80&&n<=82);assert.equal(f.lot().amount,4);assert.equal(f.sim.resources.toolWear,1);
+ const n=finish(f),expected=ticks(BASE-3*TOOL_RULE.noToolMult);assert.ok(Math.abs(n-expected)<=1,`delivery continuation ${n} vs ${expected} ticks`);assert.equal(f.lot().amount,4);assert.equal(f.sim.resources.toolWear,1);
  console.log('LS RECEIPT',JSON.stringify({switch:'delivery',seconds:(60+n)*dt,batch:f.lot().amount}));
 });
 check('LS3 wear then restore preserves remaining cut and claims',()=>{
  const f=fixture(2);for(let i=0;i<60;i++)f.step();close(f.v.wait/f.v.workCycleBasis,.5);
- const state=f.snapshot.capture();const run=()=>{for(let i=0;i<2;i++){f.sim.resources.toolWear=39;f.sim.p2.afterCycle(null,null,1);}assert.equal(f.sim.resources.tools,0);const n=finish(f);assert.ok(n>=92&&n<=94);assert.equal(f.lot().amount,4);return n;};
+ const state=f.snapshot.capture();const expected=ticks((BASE-3)/TOOL_RULE.noToolMult);const run=()=>{for(let i=0;i<2;i++){f.sim.resources.toolWear=WEAR_EDGE;f.sim.p2.afterCycle(null,null,1);}assert.equal(f.sim.resources.tools,0);const n=finish(f);assert.ok(Math.abs(n-expected)<=1,`wear continuation ${n} vs ${expected} ticks`);assert.equal(f.lot().amount,4);return n;};
  const n=run(),future=f.snapshot.capture();assert.ok(f.snapshot.restore(state).ok);assert.equal(f.v.treeId,f.id);assert.equal(f.yard.forestCutTokens,1);close(f.v.wait/f.v.workCycleBasis,.5);
  assert.equal(run(),n);const cmp=f.snapshot.compare(future,f.snapshot.capture());assert.ok(cmp.equal,JSON.stringify(cmp.differences));
  console.log('LS RECEIPT',JSON.stringify({switch:'wear',seconds:(60+n)*dt,batch:f.lot().amount,restore:true}));
 });
 for(const species of ['oak','pine'])for(const tools of [0,2])check(`LS4 planting ${species} tools=${tools}`,()=>{
- const f=fixture(tools,species,true),n=finish(f);assert.equal(n,ticks(6));assert.equal(f.sim.resources.toolWear,0);assert.equal(f.lot(),undefined);
+ const f=fixture(tools,species,true),n=finish(f);assert.equal(n,ticks(BASE));assert.equal(f.sim.resources.toolWear,0);assert.equal(f.lot(),undefined);
  const newTree=f.sim.treeRecords.find(r=>!f.beforeIds.has(r.id));assert.ok(newTree);assert.equal(newTree.species,species);assert.equal(newTree.state,'sapling');assert.equal(f.sim.saplingIds.get(newTree.id),species==='pine'?4:6);
  assert.equal(f.sim.forestMatureIn(f.yard),f.mature);console.log('LS RECEIPT',JSON.stringify({species,tools,plantSeconds:n*dt,id:newTree.id,growLeft:f.sim.saplingIds.get(newTree.id)}));
 });

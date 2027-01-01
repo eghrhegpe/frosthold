@@ -71,6 +71,10 @@
       "commands": [
         [
           "node",
+          "tests/balance-contracts.mjs"
+        ],
+        [
+          "node",
           "tests/economy-conservation.mjs",
           "--quick"
         ],
@@ -1504,6 +1508,13 @@
         "economy-quick"
       ],
       "reason": "economy ledger snapshot"
+    },
+    {
+      "match": "^tests/balance-contracts\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "single test-side balance contract for tuning values"
     },
     {
       "match": "^tests/tool-coverage\\.mjs$",
