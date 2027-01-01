@@ -13,7 +13,8 @@ const __whStats = {
  buildingDefs.warehouse = {
   label: '工业仓库（实验）', cost: {wood: 8, stone: 5}, w: 3, d: 3, jobs: 0,
   desc: '实验工业仓库：只储存木材与铁矿石，不增加食物仓容。',
-  storage: {capacity: __whCap, accepts: __whAcceptsKinds.slice()}
+  storage: {capacity: __whCap, accepts: __whAcceptsKinds.slice()},
+  accessPoints: [{x: 0, z: 1.5, role: 'storage'}]
  };
  if (typeof registerBuildingModel === 'function' && typeof genericBuildingModel === 'function') registerBuildingModel('warehouse', genericBuildingModel);
  function __whAccepts(kind) { return __whAcceptsKinds.includes(kind); }
@@ -102,17 +103,30 @@ const __whStats = {
   if (free) return free;
   return reachableApproach(v, geom.depot.map(k => ({x: grid[k].wx, z: grid[k].wz, store: null})));
  }
+ function __whAccessApi() { return globalThis.__buildingAccess || null; }
+ function __whAccessActive(b) {
+  const api = __whAccessApi(), cfg = api && api.config();
+  return !!(api && cfg && b && cfg.building === b.type && cfg.mode && cfg.mode !== 'off');
+ }
+ function __whBoundaryCandidates(b, spots, purpose) {
+  const api = __whAccessApi();
+  if (!api) return [];
+  const active = __whAccessActive(b);
+  const cells = active ? api.cellsFor(b, purpose || 'storage') : api.boundaryCells(b);
+  return cells.filter(c => freeStation(spots, c.x, c.z)).map(c => ({...c, store: b}));
+ }
  function __whStopApproach(v, b) {
   if (!b || b.removed) return null;
   const spots = __whListSpots(v);
-  const extra = [];
-  for (const side of [-1, 1]) for (const offset of [-.5, .5]) {
-   extra.push({x: b.x + side * 1.5, z: b.z + offset, store: b}, {x: b.x + offset, z: b.z + side * 1.5, store: b});
+  if (__whAccessActive(b)) {
+   const api = __whAccessApi(), cfg = api.config();
+   const ap = api.choose(b, v, cfg.mode, 'storage', spots);
+   return ap ? {...ap, store: b} : null;
   }
-  const cands = extra.filter(p => freeStation(spots, p.x, p.z));
+  const cands = __whBoundaryCandidates(b, spots);
   const free = reachableApproach(v, cands);
   if (free) return free;
-  const ap = buildingApproach(b, v);
+  const ap = buildingApproach(b, v, 'storage');
   if (ap) return {...ap, store: b};
   return null;
  }
@@ -121,7 +135,7 @@ const __whStats = {
  }
  function __whDestApproach(dest, from) {
   if (!dest) return null;
-  if (dest.progress >= 1) return buildingApproach(dest, from);
+  if (dest.progress >= 1) return buildingApproach(dest, from, 'input');
   return siteApproach(dest, from);
  }
  function __whPickSource(v, dest, kind, desiredAmount, limit = Infinity) {
@@ -160,35 +174,53 @@ const __whStats = {
   const lot = v.lot;
   if (lot && !lot.dest && !lot.mill && __whAccepts(lot.kind)) {
    const spots = __whListSpots(v);
-   const candidates = [];
    const storeFixed = lot.store === null ? null : (lot.store && __whAll().includes(lot.store) ? lot.store : undefined);
    const allowDepot = storeFixed === null || storeFixed === undefined || anyStore;
+   const depotCands = [];
    if (allowDepot) {
     const geom = depotGeometry();
     for (const k of geom.ring) {
      const t = grid[k];
-     if (freeStation(spots, t.wx, t.wz)) candidates.push({x: t.wx, z: t.wz, store: null});
+     if (freeStation(spots, t.wx, t.wz)) depotCands.push({x: t.wx, z: t.wz, store: null});
     }
    }
    const whCandidates = storeFixed === null ? [] : (storeFixed ? [storeFixed] : __whActive());
+   const eligibleWh = [];
    for (const b of whCandidates) {
     if (!__whAll().includes(b)) continue;
     if (!allowDepot && __whRoom(b, lot.kind, lot) < Math.min(lot.amount || 0, 2) - 1e-6) continue;
     if (storeFixed === undefined && __whRoom(b, lot.kind, lot) < Math.min(lot.amount || 0, 2) - 1e-6) continue;
-    for (const side of [-1, 1]) for (const offset of [-.5, .5]) {
-     const p1 = {x: b.x + side * 1.5, z: b.z + offset, store: b};
-     const p2 = {x: b.x + offset, z: b.z + side * 1.5, store: b};
-     if (freeStation(spots, p1.x, p1.z)) candidates.push(p1);
-     if (freeStation(spots, p2.x, p2.z)) candidates.push(p2);
+    eligibleWh.push(b);
+   }
+   if (eligibleWh.some(b => __whAccessActive(b))) {
+    const api = __whAccessApi(), cfg = api.config();
+    const opts = [];
+    if (allowDepot && depotCands.length) {
+     const dap = reachableApproach(v, depotCands);
+     if (dap) opts.push({ap: {...dap, store: null}, score: Number(dap.pathCost) || 0, order: 0});
     }
+    for (const b of eligibleWh) {
+     const ap = api.choose(b, v, cfg.mode, 'storage', spots);
+     if (ap) opts.push({ap: {...ap, store: b}, score: Number.isFinite(ap._accessScore) ? ap._accessScore : (Number(ap.pathCost) || 0), order: 1});
+    }
+    opts.sort((a, b) => a.score - b.score || a.order - b.order || ((a.ap.store?.id ?? -1) - (b.ap.store?.id ?? -1)));
+    if (opts.length) return opts[0].ap;
+    if (anyStore) {
+     const geom = depotGeometry();
+     const dep = depotCands.length ? depotCands : geom.depot.map(k => ({x: grid[k].wx, z: grid[k].wz, store: null}));
+     return reachableApproach(v, dep);
+    }
+    return null;
+   }
+   const candidates = depotCands.slice();
+   for (const b of eligibleWh) {
+    for (const c of __whBoundaryCandidates(b, spots)) candidates.push(c);
    }
    let ap = reachableApproach(v, candidates);
    if (!ap && anyStore) {
     const geom = depotGeometry();
-    const dep = [];
-    for (const k of geom.ring) { const t = grid[k]; if (freeStation(spots, t.wx, t.wz)) dep.push({x: t.wx, z: t.wz, store: null}); }
+    const dep = depotCands.length ? depotCands : geom.depot.map(k => ({x: grid[k].wx, z: grid[k].wz, store: null}));
     ap = reachableApproach(v, dep);
-    if (!ap) ap = reachableApproach(v, geom.depot.map(k => ({x: grid[k].wx, z: grid[k].wz, store: null})));
    }
    return ap;
   }
@@ -222,14 +254,14 @@ const __whStats = {
  // ----- lot reservation / delivery / return -----
  function reserveLot(v, l, path) {
   if (l.dest) {
-   const destination = buildingApproach(l.dest, v);
+   const destination = buildingApproach(l.dest, v, 'input');
    if (!destination) return false;
    if (!sendVillager(v, l.x, l.z, 'toPickup', null, path)) return false;
    v.lot = l; l.worker = v;
    return true;
   }
   if (l.mill) {
-   const destination = buildingApproach(l.mill, v);
+   const destination = buildingApproach(l.mill, v, 'input');
    if (!destination) return false;
    if (!sendVillager(v, l.x, l.z, 'toPickup', null, path)) return false;
    v.lot = l; l.worker = v;
@@ -259,12 +291,12 @@ const __whStats = {
  function foodDeliveryApproach(v) {
   if (v.lot?.dest) {
    const dest = v.lot.dest;
-   if (!dest.removed && dest.progress >= 1 && dest.active !== false) return buildingApproach(dest, v);
+   if (!dest.removed && dest.progress >= 1 && dest.active !== false) return buildingApproach(dest, v, 'input');
    delete v.lot.dest;
   }
   if (v.lot?.mill) {
    const mill = v.lot.mill;
-   if (!mill.removed && mill.active !== false) return buildingApproach(mill, v);
+   if (!mill.removed && mill.active !== false) return buildingApproach(mill, v, 'input');
    delete v.lot.mill;
   }
   const current = stockpileApproach(v);
@@ -383,12 +415,12 @@ const __whStats = {
    } else return null;
   }
   if (b.removed || b.progress < 1 || b.active === false) return null;
-  if (!buildingApproach(b, v)) return null;
+  if (!buildingApproach(b, v, 'input')) return null;
   let source = null, store = undefined, lotAmount = amount;
   if (key === 'flour') {
    for (const candidate of [null, ...granaries()]) {
     if (storedFlour(candidate) + 1e-9 < amount) continue;
-    const ap = candidate ? buildingApproach(candidate, v) : stockpileApproach(v);
+    const ap = candidate ? buildingApproach(candidate, v, 'storage') : stockpileApproach(v);
     if (ap) { source = ap; store = candidate; break; }
    }
   } else if (__whAccepts(key)) {
@@ -590,6 +622,7 @@ const __whStats = {
 
  // expose read-only diagnostics for experiment scripts and mechanism tests
  globalThis.__experimentProbe = {
+  ...(globalThis.__experimentProbe || {}),
   cfg: () => ({capacity: Number(buildingDefs.warehouse.storage.capacity), accepts: __whAcceptsKinds.slice()}),
   warehouses: () => __whAll().map(b => ({id: b.id, x: b.x, z: b.z, active: b.active !== false, storage: {...__whEnsure(b)}, roomWood: __whRoom(b, 'wood'), roomOre: __whRoom(b, 'ore'), reservedWood: __whReservedTotal(b), total: __whStoredTotal(b)})),
   stockOf: (id, kind) => { const b = buildings.find(x => x.id === id && x.type === 'warehouse'); return b ? __whStored(b, kind) : null; },
@@ -609,14 +642,13 @@ const __whStats = {
   warehouseDef: () => buildingDefs.warehouse,
   warehouseCount: () => __whAll().length,
   stats: () => ({deposited: {...__whStats.deposited}, depositTrips: __whStats.depositTrips, inputFromWarehouse: {...__whStats.inputFromWarehouse}, inputTripsFromWarehouse: __whStats.inputTripsFromWarehouse, constructionFromWarehouse: __whStats.constructionFromWarehouse, constructionTripsFromWarehouse: __whStats.constructionTripsFromWarehouse, spendFromWarehouse: __whStats.spendFromWarehouse, withdrawFromCentral: __whStats.withdrawFromCentral}),
+  accessApi: () => __whAccessApi(),
   debugDest: (v, lot) => {
    const spots = __whListSpots(v); const out = {kind: lot.kind, store: lot.store, room: __whAll().map(b => [b.id, __whRoom(b, lot.kind, lot)]), whActive: __whActive().map(b => b.id), whStops: [], depotStops: []};
    const geom = depotGeometry();
    for (const k of geom.ring) { const t = grid[k]; if (freeStation(spots, t.wx, t.wz)) out.depotStops.push([t.wx, t.wz]); }
-   for (const b of __whActive()) for (const side of [-1,1]) for (const offset of [-.5,.5]) {
-    const p1 = {x:b.x+side*1.5,z:b.z+offset,store:b}, p2 = {x:b.x+offset,z:b.z+side*1.5,store:b};
-    if (freeStation(spots,p1.x,p1.z)) out.whStops.push([p1.x,p1.z,b.id]);
-    if (freeStation(spots,p2.x,p2.z)) out.whStops.push([p2.x,p2.z,b.id]);
+   for (const b of __whActive()) {
+    for (const c of __whBoundaryCandidates(b, spots)) out.whStops.push([c.x, c.z, b.id]);
    }
    out.reach = reachableApproach(v, out.whStops.map(([x,z,id])=>({x,z,store: buildings.find(b=>b.id===id)})))?.store?.id ?? null;
    return out;

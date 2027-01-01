@@ -52,7 +52,7 @@ if(!['first','nearest'].includes(supplySource)){console.error(`unknown supply-so
 const roadCost=param('road-cost')||'legacy';
 if(!['legacy','speed'].includes(roadCost)){console.error(`unknown road-cost: ${roadCost} (available: legacy, speed)`);process.exit(2)}
 const accessMode=param('access-mode')||'off';
-if(!['off','A','B','C'].includes(accessMode)){console.error(`unknown access-mode: ${accessMode} (available: off, A, B, C)`);process.exit(2)}
+if(!['off','A','B','C','D'].includes(accessMode)){console.error(`unknown access-mode: ${accessMode} (available: off, A, B, C, D)`);process.exit(2)}
 const millRotRaw=param('mill-rot');
 const millRot=millRotRaw==null||millRotRaw==='auto'?null:Number(millRotRaw);
 if(millRot!=null&&!(Number.isInteger(millRot)&&millRot>=0&&millRot<=3)){console.error(`invalid mill-rot: ${millRotRaw} (available: auto, 0..3)`);process.exit(2)}
