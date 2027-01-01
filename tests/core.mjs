@@ -902,11 +902,12 @@ const sim0 = boot(); simCount++;
 {
  const items=sim0.quickItems('land');
  const road=items.find(i=>i.key==='road'), clearing=items.find(i=>i.key==='clearing');
- check('Land tools have distinct icons, labels and current totals',
-  new Set(items.map(i=>i.icon)).size===5&&items.every(i=>i.label&&Number.isInteger(i.value))&&items.some(i=>i.key==='demolish'&&i.actions.includes('data-mode="demolish"')));
- check('Reading road costs and action leaves the map in select mode',
-  road.detail.includes('每格 2 木材')&&road.actions.includes('data-mode="road"')&&sim0.mode==='select');
- check('Land tools expose logging and mixed clearing',clearing.actions.includes('data-mode="fell"')&&clearing.actions.includes('data-mode="clearLand"'));
+ check('Land tools have distinct icons, labels, current totals and no direct mode actions',
+  new Set(items.map(i=>i.icon)).size===5&&items.every(i=>i.label&&Number.isInteger(i.value))&&items.some(i=>i.key==='demolish')&&items.every(i=>!String(i.actions||'').includes('data-mode=')));
+ check('Reading road costs leaves the map in select mode',
+  road.detail.includes('每格 2 木材')&&sim0.mode==='select');
+ check('Land clearing summary describes logging and mixed clearing',
+  clearing.detail.includes('每棵成树 2 木材')&&clearing.detail.includes('每块岩石 5 石料'));
 }
 {
  const s=boot();simCount++;
@@ -2670,24 +2671,31 @@ function scriptedRun() {
     for (let i = 0; i < maxTicks; i++) { sim.stepWorld(0.05); if (sim.deliveries.food > base + 1e-9) return true; }
     return false;
   };
+  // 林食按成熟林格共享季节额度；本块只验证采集批量与工具磨损，每次完整批次定量前清空本季林食账本，
+  // 避免林食配额调参把 40 周期工具磨损测试截成缺额批次（共享额度由 T10.5 / forest-food-capacity 合约覆盖）。
+  const resetForageQuota = () => {
+    const st = sim.resources.forestForage;
+    if (st && typeof st === 'object') { st.used = {}; st.huts = {}; }
+  };
   const stepDeliveries = (n, maxTicks = 30000) => {
     let base = sim.deliveries.food, count = 0;
+    resetForageQuota();
     for (let i = 0; i < maxTicks && count < n; i++) {
       sim.stepWorld(0.05);
       const d = sim.deliveries.food;
-      if (d > base + 1e-9) { count++; base = d; }
+      if (d > base + 1e-9) { count++; base = d; resetForageQuota(); }
     }
     return count;
   };
   // tools=0/1 both produce 3 per full gather batch; tools now affect duration only
-  if (built) { sim.resources.tools = 0; sim.resources.toolWear = 0; sim.resources.food = 0; }
+  if (built) { resetForageQuota(); sim.resources.tools = 0; sim.resources.toolWear = 0; sim.resources.food = 0; }
   const carryNoTools = built ? stepToGatherReturn() : null;
   const noToolsDelivered = built ? stepToFoodDelivery() : false;
-  if (built) { sim.resources.tools = 1; sim.resources.toolWear = 0; }
+  if (built) { resetForageQuota(); sim.resources.tools = 1; sim.resources.toolWear = 0; }
   const carryWithTool = built ? stepToGatherReturn() : null;
   const withToolDelivered = built ? stepToFoodDelivery() : false;
   // clean baseline at the delivery tick (worker idle): tools=1, toolWear=0
-  if (built) { sim.resources.tools = 1; sim.resources.toolWear = 0; sim.resources.food = 0; }
+  if (built) { resetForageQuota(); sim.resources.tools = 1; sim.resources.toolWear = 0; sim.resources.food = 0; }
   const c40a = built ? stepDeliveries(40) : 0;
   const after40a = { tools: sim.resources.tools, toolWear: sim.resources.toolWear };
   if (built) sim.resources.food = 0;
@@ -2958,14 +2966,22 @@ function scriptedRun() {
     return null;
   };
 
-  // summer: first two deliveries each add ~2.5 food and ~1 leather; use a fresh year/season quota so warm-up work can't leave a partial batch
-  sim.year = 2; sim.seasonIndex = 1; sim.seasonTime = 0;
+  // 林食改为按成熟林格共享季节额度后，本块只验证狩猎配方/夏冬一致/清林停产；
+  // 每次观测前清空本季共享账本，避免把配额上限误判为配方缩水（共享上限由森林食物容量合约覆盖）。
+  const resetForageQuota = () => {
+    const st = sim.resources.forestForage;
+    if (st && typeof st === 'object') { st.used = {}; st.huts = {}; }
+  };
+
+  // summer: first two full-batch observations each add ~2.5 food and ~1 leather
+  sim.year = 2; sim.seasonIndex = 1; sim.seasonTime = 0; resetForageQuota();
   const d1 = awaitDelivery();
+  resetForageQuota();
   const d2 = awaitDelivery();
   const nearD = (d) => d && near(d.foodGain, 2.5, 0.1) && near(d.proteinGain ?? 2.5, 2.5, 0.1) && near(d.leatherGain, 1, 0.001) && near(d.resLeatherGain, 1, 0.001) && d.foodTypesSumOk;
   const summerOk = nearD(d1) && nearD(d2);
-  // winter: carry stays exactly 2.5 food / 1 leather
-  sim.seasonIndex = 3; sim.seasonTime = 0;
+  // winter: carry stays exactly 2.5 food / 1 leather when quota allows a full batch
+  sim.seasonIndex = 3; sim.seasonTime = 0; resetForageQuota();
   const dw = awaitDelivery();
   const winterOk = !!dw && dw.carrySeen && dw.carrySeen.carryAmount === 2.5 && dw.carrySeen.carryLeather === 1 && near(dw.foodGain, 2.5, 0.1) && near(dw.leatherGain, 1, 0.001);
   // clear every live tree within 4.5 of the lodge -> villagers leave the hunter post and leather stops growing
@@ -2983,7 +2999,7 @@ function scriptedRun() {
   const noHunterJobs = sim.villagers.every(v => !v.job || v.job.type !== 'hunter');
   sim.fast(20, 0.05);
   const leatherAfter = sim.deliveries.leather;
-  check('T9.5 hunter lodge requires nearby forest, rejects open ground, hauls 2.5 protein + 1 leather in summer and winter, and stops once forest is cleared',
+  check('T9.5 hunter lodge requires nearby forest, rejects open ground, hauls full 2.5 protein + 1 leather batches in summer and winter when shared forest quota allows, and stops once forest is cleared',
     !!noForestSpot && placedOk && built && summerOk && winterOk && felled > 0 && noHunterJobs && near(leatherAfter, leatherAtStop, 1e-9),
     { noForestSpot, placeSpot, built, d1, d2, dw, felled, noHunterJobs, leatherAtStop, leatherAfter, leather: +sim.resources.leather.toFixed(2) });
 }
