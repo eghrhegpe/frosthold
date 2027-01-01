@@ -320,6 +320,7 @@ function runAudit(seed,mode){
  probe.finish(sim);
  buildingLedger.finish(sim);
  const buildingLabor=buildingLedger.summary();
+ const actorFlow=buildingLedger.flowSummary(sim);
  const lr=baseLedger.result();
  const final=api.observe();
  // Aggregate exact labor person-time.
@@ -422,6 +423,7 @@ function runAudit(seed,mode){
   loads:{ordinaryTrips:deliveryTrips,averageLoad:deliveryTrips?r3(avg(allOrdLoads)):0,medianLoad:deliveryTrips?r3(quantile(allOrdLoads,.5)):0,maxLoad:deliveryTrips?r3(Math.max(...allOrdLoads)):0,constructionTrips:cLoads.length,constructionAvgLoad:cLoads.length?r3(avg(cLoads)):0,constructionMaxLoad:cLoads.length?r3(Math.max(...cLoads)):0,byKind:summarize(byKind),byDestination:summarize(byDest),bySource:summarize(bySource)},
   latency:{producedLotToDeliverySec:latSummary,unmatchedDeliveries:deliveries.length-deliveredMatched.length,drops:drops.size,deliveries:deliveries.length,eventCounts:keyEvents},
   buildingLabor,
+  actorFlow,
   demandAndStops:{waitEpisodes:waitSummary,starvedSecondsByBuildingKey:starvedByType,starvedCategorySeconds:finalCats,stockAvailableButStarvedSecondsByBuildingKey:stockAvailByType,gateBlockedSecondsByResource:Object.fromEntries(Object.entries(probe.gateBlocked).map(([k,v])=>[k,r2(v)])),globalShortageSecondsByResource:Object.fromEntries(Object.entries(probe.globalShortage).map(([k,v])=>[k,r2(v)])),openNoWorkerSecondsByType:Object.fromEntries(Object.entries(probe.openNoWorker).map(([k,v])=>[k,r2(v)])),outputFullSecondsByType:Object.fromEntries(Object.entries(probe.outputFull).map(([k,v])=>[k,r2(v)]))},
   chain,
   experiment:exp
@@ -442,6 +444,7 @@ for(const r of results){
  console.log(`原料等待 ${JSON.stringify(r.demandAndStops.waitEpisodes)} · 缺料分类 ${JSON.stringify(r.demandAndStops.starvedCategorySeconds)}`);
  console.log(`开岗无工人 ${JSON.stringify(r.demandAndStops.openNoWorkerSecondsByType)} · 成品满停 ${JSON.stringify(r.demandAndStops.outputFullSecondsByType)} · 安全门阻挡 ${JSON.stringify(r.demandAndStops.gateBlockedSecondsByResource)}`);
  console.log(`建筑工时账 ${JSON.stringify(r.buildingLabor)}`);
+ console.log(`村民流动账 ${JSON.stringify(r.actorFlow)}`);
  console.log(`实验统计 ${JSON.stringify(x.stats)}`);
  console.log(`认领 ${JSON.stringify(x.claims)} · 首餐 ${x.firstDailyConsumeT}s / 首次食物交付 ${x.firstFoodDeliveryT}s / 首次食物产出 ${x.firstFoodDropT}s · minFood ${x.minFood} · 缺粮短耗 ${x.foodShortfallSeconds}s`);
  console.log(`水磨供料 ${JSON.stringify(x.mill)}`);

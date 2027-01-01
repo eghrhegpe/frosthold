@@ -10,13 +10,111 @@ const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
 const round = v => Number.isFinite(v) ? Math.round(v * 1000) / 1000 : v;
 const pct = (a, b) => b > 0 ? Math.round(1000 * a / b) / 10 : 0;
 
+
+const ROLE_OF_TASK = v => {
+  if(!v) return 'none';
+  const j = v.job;
+  if(j && TYPES.has(j.type)) return 'production:' + j.type;
+  if(j && (j.type === 'plot' || j.type === 'farm')) return 'farm';
+  if(j && j.type) return 'job:' + j.type;
+  const st = v.state || 'none';
+  if(HAUL_STATES.has(st)) return 'haul';
+  if(WALK_STATES.has(st)) return 'commute';
+  if(st === 'working' || st === 'clearingSite' || st === 'workingRock' || st === 'workingRoad' || st === 'building') return 'work:' + st;
+  if(st === 'idle') return 'idle';
+  return st;
+};
+const median = arr => {
+  if(!arr.length) return 0;
+  const a = [...arr].sort((x,y)=>x-y);
+  return a[Math.floor((a.length-1)/2)];
+};
+const q90 = arr => {
+  if(!arr.length) return 0;
+  const a = [...arr].sort((x,y)=>x-y);
+  return a[Math.floor(.9*(a.length-1))];
+};
+const mean = arr => arr.length ? arr.reduce((s,x)=>s+x,0)/arr.length : 0;
+const pct2 = (a,b) => b > 0 ? Math.round(1000*a/b)/10 : 0;
+
 export function makeBuildingLaborLedger(){
   let sim = null, fn = null, tickDt = 0, lastSampleT = 0, nextSample = 1;
   const rows = {};
+  const actorRecs = new Map();
+  const flowEntries = [];
+  const lastExit = new Map();
+  let actorSeq = 0, hookedSim = null;
+  const actorState = v => {
+    let a = actorRecs.get(v);
+    if(!a){ a = {id: ++actorSeq, current: null, pending: [], entries: 0}; actorRecs.set(v, a); }
+    return a;
+  };
   const row = type => rows[type] ||= {
     seconds: 0, ...Object.fromEntries(CATEGORIES.map(k => [k, 0])), workerSeconds: 0,
     worker: Object.fromEntries(WORKER_CATEGORIES.map(k => [k, 0])), buildingsSeen: new Set()
   };
+
+
+  function openEntry(v, b, t){
+    const a = actorState(v);
+    const key = a.id + '|' + b.id;
+    const prevExit = lastExit.get(key);
+    const reentryGap = Number.isFinite(prevExit) ? t - prevExit : null;
+    const e = {actor: a.id, buildingId: b.id, type: b.type, enterT: t, exitT: null,
+      firstWorkT: null, workSeconds: 0, cycles: 0, reentryGap, nextTask: null};
+    flowEntries.push(e);
+    a.current = e;
+    a.entries++;
+  }
+  function closeEntry(v, a, t){
+    const e = a.current;
+    if(!e) return;
+    e.exitT = t;
+    const key = a.id + '|' + e.buildingId;
+    lastExit.set(key, t);
+    a.pending.push(e);
+    a.current = null;
+  }
+  function observeActorStart(v, t){
+    const a = actorState(v);
+    for(const e of a.pending){ e.nextTask = ROLE_OF_TASK(v); }
+    a.pending.length = 0;
+    const b = v?.job && TYPES.has(v.job.type) ? v.job : null;
+    if(a.current && (!b || a.current.buildingId !== b.id)){
+      closeEntry(v, a, t);
+    }
+    if(b && (!a.current || a.current.buildingId !== b.id)){
+      openEntry(v, b, t);
+    }
+  }
+  function recordCycle(v, b, type, t){
+    if(!v || !b) return;
+    const a = actorRecs.get(v);
+    const e = a?.current;
+    if(e && e.buildingId === b.id && e.type === type) e.cycles++;
+  }
+  function hookJobs(s){
+    if(hookedSim === s) return;
+    hookedSim = s;
+    const jobs = s?.p2?.jobs || {};
+    for(const type of TYPES){
+      const rule = jobs[type];
+      if(!rule || typeof rule.work !== 'function') continue;
+      const orig = rule.work;
+      rule.work = function(v, b, ...rest){
+        const ok = orig.apply(this, arguments);
+        if(ok && b) recordCycle(v, b, type, Number(sim?.gameTime) || 0);
+        return ok;
+      };
+    }
+  }
+  function finalizeActors(t){
+    for(const [v, a] of actorRecs){
+      if(a.current) closeEntry(v, a, t);
+      for(const e of a.pending) if(!e.nextTask || e.nextTask === 'none') e.nextTask = 'end';
+      a.pending.length = 0;
+    }
+  }
 
   function sampleBuildings(s, dt){
     if(!s || !(dt > 0)) return;
@@ -95,6 +193,8 @@ export function makeBuildingLaborLedger(){
     };
     base.actorStart = function(v, ready, ...rest){
       const tok = bs(v, ready, ...rest);
+      const now = Number(sim?.gameTime) || 0;
+      observeActorStart(v, now);
       tok._bldJob = v?.job && TYPES.has(v.job.type) ? v.job : null;
       tok._bldState = v?.state || '';
       return tok;
@@ -104,6 +204,13 @@ export function makeBuildingLaborLedger(){
         const r = row(tok._bldJob.type);
         r.workerSeconds += tickDt;
         const st = tok._bldState;
+        const a = actorRecs.get(v);
+        const e = a?.current;
+        if(e && e.buildingId === tok._bldJob.id && st === 'working'){
+          e.workSeconds += tickDt;
+          const now = Number(sim?.gameTime) || 0;
+          if(e.firstWorkT == null) e.firstWorkT = now;
+        }
         if(st === 'working') add(r.worker, 'working', tickDt);
         else if(HAUL_STATES.has(st)) add(r.worker, 'hauling', tickDt);
         else if(WALK_STATES.has(st)) add(r.worker, 'walking', tickDt);
@@ -132,6 +239,7 @@ export function makeBuildingLaborLedger(){
     fn = f;
     lastSampleT = Number(s?.gameTime) || 0;
     nextSample = Math.floor(lastSampleT / 1 + 1e-9) * 1 + 1;
+    hookJobs(s);
   }
 
   function finish(s){
@@ -139,6 +247,7 @@ export function makeBuildingLaborLedger(){
     const t = Number(s.gameTime) || 0;
     const step = Math.max(0, t - lastSampleT);
     if(step > 0){ sampleBuildings(s, step); lastSampleT = t; }
+    finalizeActors(t);
   }
 
   function summary(){
@@ -163,5 +272,55 @@ export function makeBuildingLaborLedger(){
     return out;
   }
 
-  return {wrap, attach, finish, summary};
+
+  function flowSummary(s){
+    const horizon = Math.max(1, Number(s?.gameTime) || 1);
+    const years = horizon / 360;
+    const active = flowEntries.filter(e => e.workSeconds > 0 || e.cycles > 0 || e.exitT != null);
+    const byType = {};
+    for(const e of active){
+      const r = byType[e.type] ||= {entries: 0, work: [], batches: [], delays: [], noWork: 0, zeroBatch: 0,
+        short10s: 0, reentry10: 0, reentry30: 0, nextTasks: {}};
+      r.entries++;
+      r.work.push(e.workSeconds); r.batches.push(e.cycles);
+      if(e.firstWorkT != null) r.delays.push(Math.max(0, e.firstWorkT - e.enterT)); else r.noWork++;
+      if(e.cycles === 0) r.zeroBatch++;
+      if(e.workSeconds < 10) r.short10s++;
+      if(e.reentryGap != null && e.reentryGap <= 10) r.reentry10++;
+      if(e.reentryGap != null && e.reentryGap <= 30) r.reentry30++;
+      const nt = e.nextTask || 'unknown'; r.nextTasks[nt] = (r.nextTasks[nt] || 0) + 1;
+    }
+    const out = {};
+    for(const [type, r] of Object.entries(byType)){
+      out[type] = {
+        entries: r.entries,
+        entriesPerYear: Math.round(1000 * r.entries / years) / 1000,
+        batchesAvg: Math.round(1000 * mean(r.batches)) / 1000,
+        batchesMedian: median(r.batches),
+        batchesP90: q90(r.batches),
+        zeroBatchPct: pct2(r.zeroBatch, r.entries),
+        workSecAvg: Math.round(10 * mean(r.work)) / 10,
+        workSecMedian: Math.round(10 * median(r.work)) / 10,
+        workSecP90: Math.round(10 * q90(r.work)) / 10,
+        short10sPct: pct2(r.short10s, r.entries),
+        firstWorkDelaySecAvg: r.delays.length ? Math.round(10 * mean(r.delays)) / 10 : null,
+        firstWorkDelaySecMedian: r.delays.length ? Math.round(10 * median(r.delays)) / 10 : null,
+        firstWorkDelaySecP90: r.delays.length ? Math.round(10 * q90(r.delays)) / 10 : null,
+        noWorkPct: pct2(r.noWork, r.entries),
+        reentryWithin10s: r.reentry10,
+        reentryWithin30s: r.reentry30,
+        reentryWithin30sPct: pct2(r.reentry30, r.entries),
+        nextTasks: r.nextTasks
+      };
+    }
+    return {
+      definition: 'Read-only villager job-flow ledger. Entry = villager job changes to a production building. Work/batches only count time/cycles inside that entry. nextTasks is sampled on the next villager tick after leaving the building.',
+      actorsSeen: actorRecs.size,
+      entries: active.length,
+      entriesPerActorYear: actorRecs.size ? Math.round(1000 * active.length / actorRecs.size / years) / 1000 : 0,
+      byType: out
+    };
+  }
+
+  return {wrap, attach, finish, summary, flowSummary};
 }
