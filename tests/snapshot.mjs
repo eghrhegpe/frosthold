@@ -227,7 +227,7 @@ test('SN10 待建道路与施工中的村民任务可精确恢复，恢复后继
   assert.equal(same(api.observe(), expected), true, '道路施工恢复后的未来轨迹应一致');
 });
 
-test('SN11 统一拆除排队的树木/岩石清障任务在快照恢复后保留进度与村民绑定，后续轨迹一致', () => {
+test('SN11 统一拆除入口生成的树木/岩石清障任务：未中断执行与快照恢复后的身份绑定、即时状态和未来轨迹一致', () => {
   const { sim, api, snapshot } = bootGame(37);
   let tree = null, rock = null;
   for (const tp of sim.treeRecords) {
@@ -238,27 +238,112 @@ test('SN11 统一拆除排队的树木/岩石清障任务在快照恢复后保�
   }
   rock = sim.grid.find(t => t && t.type === 'rock' && !t.build && !t.road && !t.roadSite && !sim.excavations.some(q => q.t === t));
   assert.ok(tree && rock, '世界应同时存在可清障的树木与岩石格');
-  const q = sim.clearingQuote([tree, rock], 'clearLand');
-  assert.equal(q.jobs.size, 2, '清障报价应生成树木与岩石两个任务');
-  for (const job of q.jobs.values()) sim.queueClearJob(job);
-  sim.stepWorld(1);
-  assert.ok(sim.excavations.some(e => e.worker), '清障任务应有村民接手');
-  assert.ok(sim.excavations.some(e => e.trees && e.trees.length), '应保留树木任务字段');
-  assert.ok(sim.excavations.some(e => e.stone > 0), '应保留岩石任务字段');
-  const s = snapshot.capture();
+  const quote = sim.demolishTilesQuote([tree, rock]);
+  assert.equal(quote.clearJobs.size, 2, '统一拆除报价应把树木与岩石列成两个清障任务');
+  assert.equal(quote.clearJobs.has(tree), true, '报价应包含具体树木格');
+  assert.equal(quote.clearJobs.has(rock), true, '报价应包含具体岩石格');
+  assert.equal(sim.applyDemolishTiles([tree, rock]), true, '统一拆除入口应实际排队清障');
+  assert.equal(sim.excavations.length, 2, '真实入口应生成两个清障任务');
+  const treeTask = sim.excavations.find(e => e.t === tree);
+  const rockTask = sim.excavations.find(e => e.t === rock);
+  assert.ok(treeTask && rockTask, '任务应绑定到实际树木与岩石地块');
+  assert.equal(sim.grid[treeTask.key], tree, '任务 key 应直接定位到该树木格');
+  assert.equal(sim.grid[rockTask.key], rock, '任务 key 应直接定位到该岩石格');
+  assert.ok(Array.isArray(treeTask.trees) && treeTask.trees.length > 0, '树木任务应记录具体树木 ID');
+  assert.ok(rockTask.stone > 0 && rockTask.t.type === 'rock', '岩石任务应记录石料与岩石地块');
+  const treeIds = treeTask.trees.slice();
+  for (const id of treeIds) {
+    const rec = sim.treeRecords[id];
+    assert.ok(rec && rec.id === id && rec.cell === treeTask.key, `树木 ID ${id} 应真实落在这块清障格上`);
+  }
+  assert.equal(sim.clearedRock.has(rockTask.key), false, '清障前岩石格尚未记入已清理集合');
+  // 推进到两项任务都被真实村民接手且有进度，但尚未完成；不能靠手动赋值绑定引用。
+  let waited = 0;
+  while (waited < 40 && !(treeTask.worker && rockTask.worker && (treeTask.progress > 0 || treeTask.workTime > 0) && (rockTask.progress > 0 || rockTask.workTime > 0))) {
+    api.advance(0.25); waited += 0.25;
+  }
+  assert.equal(sim.excavations.length, 2, '捕获前两项清障任务都应仍在进行');
+  assert.ok(treeTask.worker && rockTask.worker, '两项清障任务都应有村民接手');
+  assert.ok(treeTask.worker.job === treeTask, '树木任务 worker 与村民 job 应双向引用');
+  assert.ok(rockTask.worker.job === rockTask, '岩石任务 worker 与村民 job 应双向引用');
+  assert.notEqual(treeTask.worker.slot, rockTask.worker.slot, '两项任务应由不同稳定 slot 的村民承担');
+  assert.ok(treeTask.progress > 0 || treeTask.workTime > 0, '捕获前树木任务应已产生真实进度');
+  assert.ok(rockTask.progress > 0 || rockTask.workTime > 0, '捕获前岩石任务应已产生真实进度');
+
+  function clearingState() {
+    const tasks = sim.excavations.map(q => {
+      const idx = q.worker ? sim.villagers.indexOf(q.worker) : -1;
+      return {
+        key: q.key, x: q.t.x, z: q.t.z, progress: q.progress, workTime: q.workTime || 0,
+        trees: q.trees ? q.trees.slice() : [], stone: q.stone || 0, tileType: q.t.type,
+        worker: q.worker ? {
+          slot: q.worker.slot, colorIndex: q.worker.colorIndex, index: idx, state: q.worker.state,
+          jobIsTask: q.worker.job === q, jobKey: q.worker.job ? q.worker.job.key : null,
+          jobTileMatches: q.worker.job ? q.worker.job.t === q.t : false
+        } : null
+      };
+    }).sort((a, b) => a.key - b.key);
+    const villagerJobs = [];
+    sim.villagers.forEach((v, i) => {
+      if (!v.job || v.job.key === undefined || !v.job.t) return;
+      villagerJobs.push({ i, slot: v.slot, key: v.job.key, ownsTask: v.job.worker === v });
+    });
+    villagerJobs.sort((a, b) => a.slot - b.slot);
+    return { tasks, villagerJobs };
+  }
+
   const obs = api.observe();
-  const jobs = () => sim.excavations.map(e => ({ x: e.t.x, z: e.t.z, progress: e.progress, worker: !!e.worker, trees: e.trees ? e.trees.length : 0, stone: e.stone || 0 }));
-  const beforeJobs = jobs();
-  assert.equal(snapshot.restore(s).ok, true);
-  assert.equal(same(api.observe(), obs), true, '恢复后观察投影一致');
-  assert.deepEqual(jobs(), beforeJobs, '恢复后清障任务进度、字段与村民绑定一致');
-  assert.equal(snapshot.compare(s, snapshot.capture()).equal, true, '捕获→恢复→再捕获状态一致');
-  api.advance(90);
-  const after = api.observe();
+  const s = snapshot.capture();
+  const digest = snapshot.digest(s);
+  const initialClearing = clearingState();
+  assert.equal(initialClearing.tasks.length, 2, '捕获时应保留两项清障任务');
+  assert.equal(initialClearing.tasks.find(e => e.key === treeTask.key).trees.join(','), treeIds.join(','), '捕获时应保留具体树木 ID 列表');
+  assert.equal(initialClearing.tasks.find(e => e.key === rockTask.key).x, rockTask.t.x, '捕获时应保留岩石坐标');
+  assert.equal(initialClearing.tasks.every(e => e.worker && e.worker.jobIsTask && e.worker.jobTileMatches), true, '捕获时每项任务都有双向绑定的村民');
+  assert.equal(initialClearing.villagerJobs.length, 2, '捕获时两个村民都指向各自清障任务');
+  assert.equal(initialClearing.villagerJobs.every(v => v.ownsTask), true, '村民 job 应反向指向本人');
+
+  // 1) 原始世界不经过恢复，直接推进并记录各关键时点的观察投影、完整快照与清障身份状态。
+  const segments = [1, 2, 4, 8, 16, 32, 64];
+  const original = [];
+  for (const seconds of segments) {
+    assert.equal(api.advance(seconds).ok, true, `原始分支推进 ${seconds}s 应成功`);
+    const observe = api.observe();
+    const snap = snapshot.capture();
+    original.push({
+      seconds, observe, snapshot: snap,
+      digest: snapshot.digest(snap), clearing: clearingState()
+    });
+  }
   assert.equal(sim.excavations.length, 0, '清障任务应在推进后完成');
-  assert.equal(snapshot.restore(s).ok, true);
-  api.advance(90);
-  assert.equal(same(api.observe(), after), true, '清障完成后的轨迹应一致');
+  assert.equal(treeIds.every(id => sim.removedTrees.has(id)), true, '树木任务完成后所有具体树木 ID 应被移除');
+  assert.equal(sim.clearedRock.has(rockTask.key), true, '岩石任务完成后岩石格应记入已清理集合');
+  assert.equal(sim.grid[rockTask.key].type, 'grass', '岩石格清理后应变为草地');
+
+  // 2) 恢复同一初始快照：即时状态、完整快照、摘要与清障任务双向身份都必须回到捕获点。
+  const restored = snapshot.restore(s);
+  assert.equal(restored.ok, true, restored.error || '快照恢复应成功');
+  assert.equal(same(api.observe(), obs), true, '恢复瞬间 observe() 应与未中断原世界捕获时一致');
+  const restoredCapture = snapshot.capture();
+  const instantCmp = snapshot.compare(s, restoredCapture);
+  assert.equal(instantCmp.equal, true, '恢复瞬间完整快照应与初始快照一致：' + JSON.stringify(instantCmp.differences));
+  assert.equal(snapshot.digest(restoredCapture), digest, '恢复瞬间快照摘要应与初始快照一致');
+  assert.deepEqual(clearingState(), initialClearing, '恢复瞬间清障任务、具体树木 ID、岩石坐标与村民双向引用应一致');
+
+  // 3) 恢复分支执行相同推进：逐关键时点比较观察投影、完整快照、摘要与清障身份状态。
+  for (const expected of original) {
+    assert.equal(api.advance(expected.seconds).ok, true, `恢复分支推进 ${expected.seconds}s 应成功`);
+    const actualObserve = api.observe();
+    assert.equal(same(actualObserve, expected.observe), true, `+${expected.seconds}s 观察投影应与未中断分支一致`);
+    const actual = snapshot.capture();
+    const cmp = snapshot.compare(expected.snapshot, actual);
+    assert.equal(cmp.equal, true, `+${expected.seconds}s 完整快照应与未中断分支一致：` + JSON.stringify(cmp.differences));
+    assert.equal(snapshot.digest(actual), expected.digest, `+${expected.seconds}s 快照摘要应一致`);
+    assert.deepEqual(clearingState(), expected.clearing, `+${expected.seconds}s 清障任务身份与进度应一致`);
+  }
+  assert.equal(sim.excavations.length, 0, '恢复分支重复相同推进后清障任务也应完成');
+  assert.equal(treeIds.every(id => sim.removedTrees.has(id)), true, '恢复分支完成后具体树木 ID 同样被移除');
+  assert.equal(sim.clearedRock.has(rockTask.key), true, '恢复分支完成后岩石格同样记入已清理集合');
 });
 
 console.log(`SNAPSHOT: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);

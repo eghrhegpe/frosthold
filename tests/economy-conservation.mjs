@@ -71,6 +71,7 @@ globalThis.__sim = {
   finishLot, offerBuildingInputLot, buildingInputTotal, buildingAcceptsInput, productionTargets, productionJobOpen, productionJobStopped, stockReached, jobLimit, buildingWantsInputSupply,
   setRoleCapForTest(value){roleCaps.blacksmith=value;},
   handmillDemand, handmillTarget, flourCommitted, flourBufferTarget, setGameTimeForTest(value){gameTime=value},
+  stepVillagers, setSeasonForFieldTest(value){seasonIndex=value}, farmActionDuration, marketYieldFactor,
   installFieldDropRecorder(rec){ __fieldDropRecorder = rec; },
   installDropGoodsHook(){
     if (dropGoods.__mcFieldHook) return;
@@ -464,6 +465,37 @@ for(const local of [4,6]){
  const manual=sim.handmillDemand({flour:2,localFlour:1,pendingFlour:1,millGrain:1,buffer:12,rawAvail:20,idleReady:8});
  const explicit=sim.handmillDemand({committed:7,buffer:12,rawAvail:20,idleReady:8});
  check('EC6 handmill explicit overrides '+committed,manual.committed===5&&manual.desired===4&&explicit.committed===7&&explicit.desired===3,{manual,explicit});
+}
+// EC7: real harvest branch: one ripe bed, two tool-using jobs, no other world advancement.
+for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus of [false,true]){
+ const sim=boot();resetActors(sim);sim.setSeasonForFieldTest(2);
+ sim.resources.happiness=100;sim.resources.tools=tools;sim.resources.toolWear=0;
+ const b=sim.buildings.find(b=>b.type==='plot'), lumber=sim.buildings.find(b=>b.type==='lumber');
+ const v=sim.villagers[0], logger=sim.villagers[1];
+ for(const w of sim.villagers){w.retryAt=1e9;w.wait=1e9;w.readyAt=0;w.wandering=false}
+ b.active=true;b.staffLimit=1;b.sown=[{id:crop,heat:200,start:0}];b.sownYears=[1];
+ b.workers=[v];v.job=b;v.state='working';v.bed=0;v.x=b.x-.5;v.z=b.z-.5;v.wait=0;
+ lumber.active=true;lumber.staffLimit=1;lumber.workers=[logger];logger.job=lumber;logger.state='working';logger.wait=-1000;
+ if(bonus){
+  const site=sim.grid.map(t=>({x:Math.round(t.wx),z:Math.round(t.wz)})).filter(t=>sim.canPlace('market',t.x,t.z,0)).sort((a,c)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(c.x-v.x,c.z-v.z))[0];
+  if(!site||Math.hypot(site.x-v.x,site.z-v.z)>8)throw Error('market coverage fixture missing');
+  sim.seedBuild('market',site.x,site.z);const market=sim.buildings.at(-1);
+  const vendor=sim.villagers[2];market.workers=[vendor];vendor.job=market;vendor.state='working';vendor.wait=-1000;
+  sim.resources.frostExperiment=true;b.frostLoss={0:.5};
+ }
+ const eta=.65+.35*tools/2, expected=+((crop==='barley'?6:5)*(bonus?1.05*.5:1)).toFixed(2);
+ const actualEta=sim.p2.tools.mult(), actualMarket=sim.marketYieldFactor(v);
+ const actualDuration=sim.farmActionDuration(v), before=snap(sim);
+ let events=[];sim.installDropGoodsHook();sim.installFieldDropRecorder(e=>events.push(e));
+ let elapsed=0;
+ while(!events.length&&elapsed<12){sim.stepVillagers(.05);elapsed+=.05;sim.setGameTimeForTest(elapsed)}
+ const delta=diffSnap(before,snap(sim)), event=events[0];
+ check('EC7 harvest '+crop+' tools='+tools+' bonus='+bonus,
+  Math.abs(actualEta-eta)<1e-9&&Math.abs(actualDuration-6/eta)<1e-8&&Math.abs(actualMarket-(bonus?1.05:1))<1e-9&&
+  events.length===1&&Math.abs(elapsed-6/eta)<.051&&event.amount===expected&&event.kind===(crop==='barley'?'rawGrain':'food')&&
+  b.sown[0]===null&&(!bonus||b.frostLoss[0]===undefined)&&Math.abs(delta.food-expected)<1e-9&&
+  KEYS.filter(k=>k!=='food').every(k=>delta[k]===0)&&sim.resources.toolWear===(tools>0?1:0),
+  {actualEta,actualDuration,actualMarket,expected,elapsed,event,delta,wear:sim.resources.toolWear});
 }
 if(process.argv.includes('--quick')){
   console.log('ECONOMY-CONSERVATION-QUICK: '+pass+'/'+(pass+fail)+' passed');

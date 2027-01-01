@@ -1,0 +1,2002 @@
+[
+  {
+    "seed": 11,
+    "variant": "A",
+    "label": "A 对照：工具20 + 允许农民搬运",
+    "toolsStart": 20,
+    "farmerNoHaul": false,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 354.9,
+      "wood": 229,
+      "firewood": 11.1,
+      "tools": 13,
+      "storageUtil": 0.91,
+      "health": 100,
+      "happiness": 65
+    },
+    "labor": {
+      "totalVillagerSeconds": 16561.3,
+      "haulSeconds": 2613.3,
+      "haulOrdinarySeconds": 2499.7,
+      "R_haul": 0.1578,
+      "R_haul_pct": 15.8,
+      "idle_pct": 57.4,
+      "idleSeconds": 9510.6,
+      "farmWorkSeconds": 544.6,
+      "farmWork_pct": 3.3,
+      "nonFarmProductionSeconds": 2454.4,
+      "nonFarmProduction_pct": 14.8,
+      "farmerAvailableSeconds": 2222.2,
+      "farmerFieldWorkSeconds": 544.6,
+      "farmerHaulSeconds": 342.5,
+      "farmerOtherWorkSeconds": 149.6,
+      "farmerIdleSeconds": 914.4,
+      "R_farmer": 0.245,
+      "avgFarmerCount": 1.23,
+      "farmerHaulShareOfFarmerTime": 0.1541,
+      "farmerTotalWorkShareOfFarmerTime": 0.3124
+    },
+    "food": {
+      "addedTotal": 810,
+      "addedByKind": {
+        "vegetable": 399,
+        "fruit": 141,
+        "grain": 270
+      },
+      "consumed": 541.1,
+      "requested": 541.1,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 114.6,
+        "vegetable": 114.6,
+        "protein": 20,
+        "fruit": 105.7,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 270,
+      "harvestByKind": {
+        "rawGrain": 270
+      },
+      "harvestPerYear": 54,
+      "harvestPerFarmerYear": 43.7,
+      "harvestPerVillagerYear": 5.9,
+      "harvestByYear": {
+        "1": 54,
+        "2": 54,
+        "3": 54,
+        "4": 54,
+        "5": 54
+      },
+      "frostLostBeds": 0,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 20,
+      "final": 13,
+      "postsMax": 7,
+      "postsAvg": 5.19,
+      "etaAvg": 1,
+      "etaMin": 1,
+      "toolRatioAvg": 1,
+      "toolRatioMin": 1,
+      "shortageSeconds": 0
+    },
+    "winter": {
+      "minFood": 125,
+      "minFirewood": 0,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 74.8,
+      "firewood": 0,
+      "health": 85,
+      "happiness": 65
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 4
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.91
+    }
+  },
+  {
+    "seed": 23,
+    "variant": "A",
+    "label": "A 对照：工具20 + 允许农民搬运",
+    "toolsStart": 20,
+    "farmerNoHaul": false,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 348.7,
+      "wood": 347,
+      "firewood": 12.6,
+      "tools": 11,
+      "storageUtil": 0.894,
+      "health": 100,
+      "happiness": 65
+    },
+    "labor": {
+      "totalVillagerSeconds": 18459.6,
+      "haulSeconds": 3265.3,
+      "haulOrdinarySeconds": 3181.7,
+      "R_haul": 0.1769,
+      "R_haul_pct": 17.7,
+      "idle_pct": 52.9,
+      "idleSeconds": 9770.5,
+      "farmWorkSeconds": 544.5,
+      "farmWork_pct": 2.9,
+      "nonFarmProductionSeconds": 2879.8,
+      "nonFarmProduction_pct": 15.6,
+      "farmerAvailableSeconds": 2317.6,
+      "farmerFieldWorkSeconds": 544.5,
+      "farmerHaulSeconds": 419.3,
+      "farmerOtherWorkSeconds": 242.4,
+      "farmerIdleSeconds": 685.3,
+      "R_farmer": 0.2349,
+      "avgFarmerCount": 1.29,
+      "farmerHaulShareOfFarmerTime": 0.1809,
+      "farmerTotalWorkShareOfFarmerTime": 0.3395
+    },
+    "food": {
+      "addedTotal": 846,
+      "addedByKind": {
+        "vegetable": 429,
+        "fruit": 147,
+        "grain": 270
+      },
+      "consumed": 583.3,
+      "requested": 583.3,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 116,
+        "vegetable": 117.6,
+        "protein": 20,
+        "fruit": 95,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 270,
+      "harvestByKind": {
+        "rawGrain": 270
+      },
+      "harvestPerYear": 54,
+      "harvestPerFarmerYear": 41.9,
+      "harvestPerVillagerYear": 5.3,
+      "harvestByYear": {
+        "1": 54,
+        "2": 54,
+        "3": 54,
+        "4": 54,
+        "5": 54
+      },
+      "frostLostBeds": 0,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 20,
+      "final": 11,
+      "postsMax": 7,
+      "postsAvg": 5.25,
+      "etaAvg": 1,
+      "etaMin": 1,
+      "toolRatioAvg": 1,
+      "toolRatioMin": 1,
+      "shortageSeconds": 0
+    },
+    "winter": {
+      "minFood": 104.5,
+      "minFirewood": 1.5,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 68.7,
+      "firewood": 1.5,
+      "health": 85,
+      "happiness": 65
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 4
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.894
+    }
+  },
+  {
+    "seed": 37,
+    "variant": "A",
+    "label": "A 对照：工具20 + 允许农民搬运",
+    "toolsStart": 20,
+    "farmerNoHaul": false,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 72.3,
+      "wood": 319,
+      "firewood": 8.6,
+      "tools": 14,
+      "storageUtil": 0.268,
+      "health": 100,
+      "happiness": 65
+    },
+    "labor": {
+      "totalVillagerSeconds": 18350.8,
+      "haulSeconds": 2763,
+      "haulOrdinarySeconds": 2718.8,
+      "R_haul": 0.1506,
+      "R_haul_pct": 15.1,
+      "idle_pct": 60.3,
+      "idleSeconds": 11063.3,
+      "farmWorkSeconds": 544.5,
+      "farmWork_pct": 3,
+      "nonFarmProductionSeconds": 2124.9,
+      "nonFarmProduction_pct": 11.6,
+      "farmerAvailableSeconds": 2303.1,
+      "farmerFieldWorkSeconds": 544.5,
+      "farmerHaulSeconds": 392.5,
+      "farmerOtherWorkSeconds": 133.1,
+      "farmerIdleSeconds": 861.7,
+      "R_farmer": 0.2364,
+      "avgFarmerCount": 1.28,
+      "farmerHaulShareOfFarmerTime": 0.1704,
+      "farmerTotalWorkShareOfFarmerTime": 0.2942
+    },
+    "food": {
+      "addedTotal": 567,
+      "addedByKind": {
+        "vegetable": 222,
+        "fruit": 75,
+        "grain": 270
+      },
+      "consumed": 580.7,
+      "requested": 580.7,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 23.9,
+        "vegetable": 23.9,
+        "protein": 10.2,
+        "fruit": 14.2,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 270,
+      "harvestByKind": {
+        "rawGrain": 270
+      },
+      "harvestPerYear": 54,
+      "harvestPerFarmerYear": 42.2,
+      "harvestPerVillagerYear": 5.3,
+      "harvestByYear": {
+        "1": 54,
+        "2": 54,
+        "3": 54,
+        "4": 54,
+        "5": 54
+      },
+      "frostLostBeds": 0,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 20,
+      "final": 14,
+      "postsMax": 7,
+      "postsAvg": 5.22,
+      "etaAvg": 1,
+      "etaMin": 1,
+      "toolRatioAvg": 1,
+      "toolRatioMin": 1,
+      "shortageSeconds": 0
+    },
+    "winter": {
+      "minFood": 66.6,
+      "minFirewood": 0,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 30.6,
+      "firewood": 0,
+      "health": 85,
+      "happiness": 65
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 4
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.268
+    }
+  },
+  {
+    "seed": 11,
+    "variant": "B",
+    "label": "B 工具5 + 允许农民搬运",
+    "toolsStart": 5,
+    "farmerNoHaul": false,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 273.8,
+      "wood": 133,
+      "firewood": 11,
+      "tools": 0,
+      "storageUtil": 0.702,
+      "health": 100,
+      "happiness": 45
+    },
+    "labor": {
+      "totalVillagerSeconds": 16434.7,
+      "haulSeconds": 2481.3,
+      "haulOrdinarySeconds": 2380.9,
+      "R_haul": 0.151,
+      "R_haul_pct": 15.1,
+      "idle_pct": 53.9,
+      "idleSeconds": 8858.8,
+      "farmWorkSeconds": 712.1,
+      "farmWork_pct": 4.3,
+      "nonFarmProductionSeconds": 2806.8,
+      "nonFarmProduction_pct": 17.1,
+      "farmerAvailableSeconds": 2631.1,
+      "farmerFieldWorkSeconds": 712.1,
+      "farmerHaulSeconds": 327.3,
+      "farmerOtherWorkSeconds": 157.3,
+      "farmerIdleSeconds": 1031.6,
+      "R_farmer": 0.2707,
+      "avgFarmerCount": 1.46,
+      "farmerHaulShareOfFarmerTime": 0.1244,
+      "farmerTotalWorkShareOfFarmerTime": 0.3305
+    },
+    "food": {
+      "addedTotal": 726.5,
+      "addedByKind": {
+        "vegetable": 395.9,
+        "fruit": 132.1,
+        "grain": 198.6
+      },
+      "consumed": 538.8,
+      "requested": 538.8,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 84.5,
+        "vegetable": 84.7,
+        "protein": 20,
+        "fruit": 84.6,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 198.6,
+      "harvestByKind": {
+        "rawGrain": 198.6
+      },
+      "harvestPerYear": 39.7,
+      "harvestPerFarmerYear": 27.2,
+      "harvestPerVillagerYear": 4.3,
+      "harvestByYear": {
+        "1": 50.5,
+        "2": 44.4,
+        "3": 33.4,
+        "4": 35.1,
+        "5": 35.1
+      },
+      "frostLostBeds": 1,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 1
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 5,
+      "final": 0,
+      "postsMax": 10,
+      "postsAvg": 5.41,
+      "etaAvg": 0.783,
+      "etaMin": 0.65,
+      "toolRatioAvg": 0.38,
+      "toolRatioMin": 0,
+      "shortageSeconds": 1603
+    },
+    "winter": {
+      "minFood": 122.7,
+      "minFirewood": 0.2,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 74.6,
+      "firewood": 0.2,
+      "health": 85,
+      "happiness": 45
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 2
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.702
+    }
+  },
+  {
+    "seed": 23,
+    "variant": "B",
+    "label": "B 工具5 + 允许农民搬运",
+    "toolsStart": 5,
+    "farmerNoHaul": false,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 190.5,
+      "wood": 237.2,
+      "firewood": 10.8,
+      "tools": 0,
+      "storageUtil": 0.706,
+      "health": 100,
+      "happiness": 45
+    },
+    "labor": {
+      "totalVillagerSeconds": 18459.6,
+      "haulSeconds": 2957,
+      "haulOrdinarySeconds": 2938,
+      "R_haul": 0.1602,
+      "R_haul_pct": 16,
+      "idle_pct": 51.9,
+      "idleSeconds": 9576.2,
+      "farmWorkSeconds": 724.8,
+      "farmWork_pct": 3.9,
+      "nonFarmProductionSeconds": 3067.4,
+      "nonFarmProduction_pct": 16.6,
+      "farmerAvailableSeconds": 2660.9,
+      "farmerFieldWorkSeconds": 724.8,
+      "farmerHaulSeconds": 368.3,
+      "farmerOtherWorkSeconds": 248.4,
+      "farmerIdleSeconds": 887,
+      "R_farmer": 0.2724,
+      "avgFarmerCount": 1.48,
+      "farmerHaulShareOfFarmerTime": 0.1384,
+      "farmerTotalWorkShareOfFarmerTime": 0.3657
+    },
+    "food": {
+      "addedTotal": 687.9,
+      "addedByKind": {
+        "vegetable": 359.8,
+        "fruit": 128,
+        "grain": 200.1
+      },
+      "consumed": 583.3,
+      "requested": 583.3,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 56.8,
+        "vegetable": 56.8,
+        "protein": 20,
+        "fruit": 56.8,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 200.1,
+      "harvestByKind": {
+        "rawGrain": 200.1
+      },
+      "harvestPerYear": 40,
+      "harvestPerFarmerYear": 27.1,
+      "harvestPerVillagerYear": 3.9,
+      "harvestByYear": {
+        "1": 48.3,
+        "2": 44.1,
+        "3": 37.5,
+        "4": 35.1,
+        "5": 35.1
+      },
+      "frostLostBeds": 0,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 5,
+      "final": 0,
+      "postsMax": 8,
+      "postsAvg": 5.44,
+      "etaAvg": 0.766,
+      "etaMin": 0.65,
+      "toolRatioAvg": 0.33,
+      "toolRatioMin": 0,
+      "shortageSeconds": 1619
+    },
+    "winter": {
+      "minFood": 98.4,
+      "minFirewood": 0.4,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 68.7,
+      "firewood": 0.4,
+      "health": 85,
+      "happiness": 45
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 2
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.706
+    }
+  },
+  {
+    "seed": 37,
+    "variant": "B",
+    "label": "B 工具5 + 允许农民搬运",
+    "toolsStart": 5,
+    "farmerNoHaul": false,
+    "autoFarm": true,
+    "challengeOk": false,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 5,
+      "wood": 214.7,
+      "firewood": 10.1,
+      "tools": 0,
+      "storageUtil": 0.018,
+      "health": 64.6,
+      "happiness": 45
+    },
+    "labor": {
+      "totalVillagerSeconds": 18240,
+      "haulSeconds": 3086.6,
+      "haulOrdinarySeconds": 3042.4,
+      "R_haul": 0.1692,
+      "R_haul_pct": 16.9,
+      "idle_pct": 55.2,
+      "idleSeconds": 10069.2,
+      "farmWorkSeconds": 700.3,
+      "farmWork_pct": 3.8,
+      "nonFarmProductionSeconds": 2389.7,
+      "nonFarmProduction_pct": 13.1,
+      "farmerAvailableSeconds": 2623,
+      "farmerFieldWorkSeconds": 700.3,
+      "farmerHaulSeconds": 478.4,
+      "farmerOtherWorkSeconds": 145.2,
+      "farmerIdleSeconds": 839.3,
+      "R_farmer": 0.267,
+      "avgFarmerCount": 1.46,
+      "farmerHaulShareOfFarmerTime": 0.1824,
+      "farmerTotalWorkShareOfFarmerTime": 0.3223
+    },
+    "food": {
+      "addedTotal": 488.8,
+      "addedByKind": {
+        "vegetable": 222,
+        "fruit": 75,
+        "grain": 191.8
+      },
+      "consumed": 569.9,
+      "requested": 577.4,
+      "shortfall": 7.6,
+      "finalTypes": {
+        "grain": 2.5,
+        "vegetable": 2.5,
+        "protein": 0,
+        "fruit": 0,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 191.8,
+      "harvestByKind": {
+        "rawGrain": 191.8
+      },
+      "harvestPerYear": 38.4,
+      "harvestPerFarmerYear": 26.3,
+      "harvestPerVillagerYear": 3.8,
+      "harvestByYear": {
+        "1": 40.9,
+        "2": 44.4,
+        "3": 36.4,
+        "4": 35.1,
+        "5": 35.1
+      },
+      "frostLostBeds": 1,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 1
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 5,
+      "final": 0,
+      "postsMax": 9,
+      "postsAvg": 5.41,
+      "etaAvg": 0.783,
+      "etaMin": 0.65,
+      "toolRatioAvg": 0.38,
+      "toolRatioMin": 0,
+      "shortageSeconds": 1619
+    },
+    "winter": {
+      "minFood": 5,
+      "minFirewood": 0,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 0,
+      "firewood": 0,
+      "health": 1.9,
+      "happiness": 45
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 2,
+      "food_low": 7,
+      "food_short": 3,
+      "food_empty": 2,
+      "health_critical": 1
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.018
+    }
+  },
+  {
+    "seed": 11,
+    "variant": "C",
+    "label": "C 工具20 + 不允许农民搬运",
+    "toolsStart": 20,
+    "farmerNoHaul": true,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 351.5,
+      "wood": 229,
+      "firewood": 11.1,
+      "tools": 13,
+      "storageUtil": 0.901,
+      "health": 100,
+      "happiness": 65
+    },
+    "labor": {
+      "totalVillagerSeconds": 16582.9,
+      "haulSeconds": 2639.4,
+      "haulOrdinarySeconds": 2534.4,
+      "R_haul": 0.1592,
+      "R_haul_pct": 15.9,
+      "idle_pct": 57.2,
+      "idleSeconds": 9480.4,
+      "farmWorkSeconds": 541.9,
+      "farmWork_pct": 3.3,
+      "nonFarmProductionSeconds": 2473,
+      "nonFarmProduction_pct": 14.9,
+      "farmerAvailableSeconds": 2235.1,
+      "farmerFieldWorkSeconds": 541.9,
+      "farmerHaulSeconds": 0,
+      "farmerOtherWorkSeconds": 381.2,
+      "farmerIdleSeconds": 931.1,
+      "R_farmer": 0.2424,
+      "avgFarmerCount": 1.24,
+      "farmerHaulShareOfFarmerTime": 0,
+      "farmerTotalWorkShareOfFarmerTime": 0.413
+    },
+    "food": {
+      "addedTotal": 807,
+      "addedByKind": {
+        "vegetable": 402,
+        "fruit": 141,
+        "grain": 264
+      },
+      "consumed": 541.5,
+      "requested": 541.5,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 112.5,
+        "vegetable": 112.5,
+        "protein": 20,
+        "fruit": 106.6,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 264,
+      "harvestByKind": {
+        "rawGrain": 264
+      },
+      "harvestPerYear": 52.8,
+      "harvestPerFarmerYear": 42.5,
+      "harvestPerVillagerYear": 5.7,
+      "harvestByYear": {
+        "1": 54,
+        "2": 54,
+        "3": 54,
+        "4": 54,
+        "5": 48
+      },
+      "frostLostBeds": 1,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 1
+        }
+      ]
+    },
+    "tools": {
+      "initial": 20,
+      "final": 13,
+      "postsMax": 7,
+      "postsAvg": 5.19,
+      "etaAvg": 1,
+      "etaMin": 1,
+      "toolRatioAvg": 1,
+      "toolRatioMin": 1,
+      "shortageSeconds": 0
+    },
+    "winter": {
+      "minFood": 136.5,
+      "minFirewood": 0,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 73.5,
+      "firewood": 0,
+      "health": 85,
+      "happiness": 65
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 4
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.901
+    }
+  },
+  {
+    "seed": 23,
+    "variant": "C",
+    "label": "C 工具20 + 不允许农民搬运",
+    "toolsStart": 20,
+    "farmerNoHaul": true,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 358.3,
+      "wood": 347,
+      "firewood": 12.8,
+      "tools": 11,
+      "storageUtil": 0.919,
+      "health": 100,
+      "happiness": 65
+    },
+    "labor": {
+      "totalVillagerSeconds": 18442.9,
+      "haulSeconds": 3423.8,
+      "haulOrdinarySeconds": 3349.7,
+      "R_haul": 0.1856,
+      "R_haul_pct": 18.6,
+      "idle_pct": 52.5,
+      "idleSeconds": 9683.1,
+      "farmWorkSeconds": 544.5,
+      "farmWork_pct": 3,
+      "nonFarmProductionSeconds": 2890.7,
+      "nonFarmProduction_pct": 15.7,
+      "farmerAvailableSeconds": 2243.4,
+      "farmerFieldWorkSeconds": 544.5,
+      "farmerHaulSeconds": 2.1,
+      "farmerOtherWorkSeconds": 429.6,
+      "farmerIdleSeconds": 874.9,
+      "R_farmer": 0.2427,
+      "avgFarmerCount": 1.25,
+      "farmerHaulShareOfFarmerTime": 0.0009,
+      "farmerTotalWorkShareOfFarmerTime": 0.4342
+    },
+    "food": {
+      "addedTotal": 855,
+      "addedByKind": {
+        "vegetable": 435,
+        "fruit": 150,
+        "grain": 270
+      },
+      "consumed": 582.8,
+      "requested": 582.8,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 119.3,
+        "vegetable": 120.7,
+        "protein": 20,
+        "fruit": 98.3,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 270,
+      "harvestByKind": {
+        "rawGrain": 270
+      },
+      "harvestPerYear": 54,
+      "harvestPerFarmerYear": 43.3,
+      "harvestPerVillagerYear": 5.3,
+      "harvestByYear": {
+        "1": 54,
+        "2": 54,
+        "3": 54,
+        "4": 54,
+        "5": 54
+      },
+      "frostLostBeds": 0,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 20,
+      "final": 11,
+      "postsMax": 7,
+      "postsAvg": 5.21,
+      "etaAvg": 1,
+      "etaMin": 1,
+      "toolRatioAvg": 1,
+      "toolRatioMin": 1,
+      "shortageSeconds": 0
+    },
+    "winter": {
+      "minFood": 110.7,
+      "minFirewood": 1.5,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 70.8,
+      "firewood": 1.5,
+      "health": 85,
+      "happiness": 65
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 4
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.919
+    }
+  },
+  {
+    "seed": 37,
+    "variant": "C",
+    "label": "C 工具20 + 不允许农民搬运",
+    "toolsStart": 20,
+    "farmerNoHaul": true,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 73.3,
+      "wood": 319,
+      "firewood": 12.6,
+      "tools": 14,
+      "storageUtil": 0.271,
+      "health": 100,
+      "happiness": 65
+    },
+    "labor": {
+      "totalVillagerSeconds": 18296.1,
+      "haulSeconds": 2971,
+      "haulOrdinarySeconds": 2919.6,
+      "R_haul": 0.1624,
+      "R_haul_pct": 16.2,
+      "idle_pct": 58.5,
+      "idleSeconds": 10701.2,
+      "farmWorkSeconds": 544.5,
+      "farmWork_pct": 3,
+      "nonFarmProductionSeconds": 2129.6,
+      "nonFarmProduction_pct": 11.6,
+      "farmerAvailableSeconds": 2241,
+      "farmerFieldWorkSeconds": 544.5,
+      "farmerHaulSeconds": 4.7,
+      "farmerOtherWorkSeconds": 294,
+      "farmerIdleSeconds": 994.5,
+      "R_farmer": 0.243,
+      "avgFarmerCount": 1.24,
+      "farmerHaulShareOfFarmerTime": 0.0021,
+      "farmerTotalWorkShareOfFarmerTime": 0.3741
+    },
+    "food": {
+      "addedTotal": 567,
+      "addedByKind": {
+        "vegetable": 222,
+        "fruit": 75,
+        "grain": 270
+      },
+      "consumed": 579.7,
+      "requested": 579.7,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 25.3,
+        "vegetable": 25.3,
+        "protein": 6.1,
+        "fruit": 16.5,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 270,
+      "harvestByKind": {
+        "rawGrain": 270
+      },
+      "harvestPerYear": 54,
+      "harvestPerFarmerYear": 43.4,
+      "harvestPerVillagerYear": 5.3,
+      "harvestByYear": {
+        "1": 54,
+        "2": 54,
+        "3": 54,
+        "4": 54,
+        "5": 54
+      },
+      "frostLostBeds": 0,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 20,
+      "final": 14,
+      "postsMax": 7,
+      "postsAvg": 5.19,
+      "etaAvg": 1,
+      "etaMin": 1,
+      "toolRatioAvg": 1,
+      "toolRatioMin": 1,
+      "shortageSeconds": 0
+    },
+    "winter": {
+      "minFood": 67.6,
+      "minFirewood": 0,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 28.8,
+      "firewood": 0,
+      "health": 85,
+      "happiness": 65
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 4
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.271
+    }
+  },
+  {
+    "seed": 11,
+    "variant": "D",
+    "label": "D 工具5 + 不允许农民搬运",
+    "toolsStart": 5,
+    "farmerNoHaul": true,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 263.1,
+      "wood": 133.8,
+      "firewood": 11.7,
+      "tools": 0,
+      "storageUtil": 0.675,
+      "health": 100,
+      "happiness": 45
+    },
+    "labor": {
+      "totalVillagerSeconds": 16715.7,
+      "haulSeconds": 2532.1,
+      "haulOrdinarySeconds": 2430.2,
+      "R_haul": 0.1515,
+      "R_haul_pct": 15.1,
+      "idle_pct": 53.7,
+      "idleSeconds": 8970.8,
+      "farmWorkSeconds": 714.1,
+      "farmWork_pct": 4.3,
+      "nonFarmProductionSeconds": 2796.2,
+      "nonFarmProduction_pct": 16.7,
+      "farmerAvailableSeconds": 2624.7,
+      "farmerFieldWorkSeconds": 714.1,
+      "farmerHaulSeconds": 0,
+      "farmerOtherWorkSeconds": 399.3,
+      "farmerIdleSeconds": 1019.9,
+      "R_farmer": 0.2721,
+      "avgFarmerCount": 1.46,
+      "farmerHaulShareOfFarmerTime": 0,
+      "farmerTotalWorkShareOfFarmerTime": 0.4242
+    },
+    "food": {
+      "addedTotal": 720.9,
+      "addedByKind": {
+        "vegetable": 387.8,
+        "fruit": 134.9,
+        "grain": 198.3
+      },
+      "consumed": 543.8,
+      "requested": 543.8,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 80.6,
+        "vegetable": 81.8,
+        "protein": 20,
+        "fruit": 80.6,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 198.3,
+      "harvestByKind": {
+        "rawGrain": 198.3
+      },
+      "harvestPerYear": 39.7,
+      "harvestPerFarmerYear": 27.2,
+      "harvestPerVillagerYear": 4.3,
+      "harvestByYear": {
+        "1": 51,
+        "2": 38.9,
+        "3": 38.1,
+        "4": 35.1,
+        "5": 35.1
+      },
+      "frostLostBeds": 1,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 1
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 5,
+      "final": 0,
+      "postsMax": 8,
+      "postsAvg": 5.41,
+      "etaAvg": 0.785,
+      "etaMin": 0.65,
+      "toolRatioAvg": 0.386,
+      "toolRatioMin": 0,
+      "shortageSeconds": 1605
+    },
+    "winter": {
+      "minFood": 122.3,
+      "minFirewood": 0.1,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 73.3,
+      "firewood": 0.1,
+      "health": 85,
+      "happiness": 45
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 2
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.675
+    }
+  },
+  {
+    "seed": 23,
+    "variant": "D",
+    "label": "D 工具5 + 不允许农民搬运",
+    "toolsStart": 5,
+    "farmerNoHaul": true,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 188.7,
+      "wood": 236.8,
+      "firewood": 11,
+      "tools": 0,
+      "storageUtil": 0.699,
+      "health": 100,
+      "happiness": 45
+    },
+    "labor": {
+      "totalVillagerSeconds": 18442.9,
+      "haulSeconds": 3258.6,
+      "haulOrdinarySeconds": 3233.8,
+      "R_haul": 0.1767,
+      "R_haul_pct": 17.7,
+      "idle_pct": 50.2,
+      "idleSeconds": 9261.7,
+      "farmWorkSeconds": 719.3,
+      "farmWork_pct": 3.9,
+      "nonFarmProductionSeconds": 3072.2,
+      "nonFarmProduction_pct": 16.7,
+      "farmerAvailableSeconds": 2670.2,
+      "farmerFieldWorkSeconds": 719.3,
+      "farmerHaulSeconds": 10.8,
+      "farmerOtherWorkSeconds": 387.9,
+      "farmerIdleSeconds": 1031.7,
+      "R_farmer": 0.2694,
+      "avgFarmerCount": 1.48,
+      "farmerHaulShareOfFarmerTime": 0.004,
+      "farmerTotalWorkShareOfFarmerTime": 0.4146
+    },
+    "food": {
+      "addedTotal": 685.5,
+      "addedByKind": {
+        "vegetable": 366.6,
+        "fruit": 127.1,
+        "grain": 191.8
+      },
+      "consumed": 582.8,
+      "requested": 582.8,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 59.2,
+        "vegetable": 59.2,
+        "protein": 20,
+        "fruit": 50.4,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 191.8,
+      "harvestByKind": {
+        "rawGrain": 191.8
+      },
+      "harvestPerYear": 38.4,
+      "harvestPerFarmerYear": 25.9,
+      "harvestPerVillagerYear": 3.7,
+      "harvestByYear": {
+        "1": 47.6,
+        "2": 44.2,
+        "3": 33.7,
+        "4": 35.1,
+        "5": 31.2
+      },
+      "frostLostBeds": 2,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 1
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 1
+        }
+      ]
+    },
+    "tools": {
+      "initial": 5,
+      "final": 0,
+      "postsMax": 8,
+      "postsAvg": 5.45,
+      "etaAvg": 0.765,
+      "etaMin": 0.65,
+      "toolRatioAvg": 0.328,
+      "toolRatioMin": 0,
+      "shortageSeconds": 1619
+    },
+    "winter": {
+      "minFood": 97,
+      "minFirewood": 0.2,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 70.8,
+      "firewood": 0.2,
+      "health": 85,
+      "happiness": 45
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 2
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.699
+    }
+  },
+  {
+    "seed": 37,
+    "variant": "D",
+    "label": "D 工具5 + 不允许农民搬运",
+    "toolsStart": 5,
+    "farmerNoHaul": true,
+    "autoFarm": true,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 4.9,
+      "wood": 214.2,
+      "firewood": 10.1,
+      "tools": 0,
+      "storageUtil": 0.018,
+      "health": 67.1,
+      "happiness": 45
+    },
+    "labor": {
+      "totalVillagerSeconds": 18301.1,
+      "haulSeconds": 2929.6,
+      "haulOrdinarySeconds": 2878.2,
+      "R_haul": 0.1601,
+      "R_haul_pct": 16,
+      "idle_pct": 56,
+      "idleSeconds": 10249.3,
+      "farmWorkSeconds": 710.9,
+      "farmWork_pct": 3.9,
+      "nonFarmProductionSeconds": 2397.5,
+      "nonFarmProduction_pct": 13.1,
+      "farmerAvailableSeconds": 2599.4,
+      "farmerFieldWorkSeconds": 710.9,
+      "farmerHaulSeconds": 4.9,
+      "farmerOtherWorkSeconds": 312.1,
+      "farmerIdleSeconds": 1108.1,
+      "R_farmer": 0.2735,
+      "avgFarmerCount": 1.44,
+      "farmerHaulShareOfFarmerTime": 0.0019,
+      "farmerTotalWorkShareOfFarmerTime": 0.3936
+    },
+    "food": {
+      "addedTotal": 498.6,
+      "addedByKind": {
+        "vegetable": 222,
+        "fruit": 75,
+        "grain": 201.6
+      },
+      "consumed": 579.8,
+      "requested": 579.8,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 1.5,
+        "vegetable": 1.5,
+        "protein": 0.5,
+        "fruit": 1.5,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 201.6,
+      "harvestByKind": {
+        "rawGrain": 201.6
+      },
+      "harvestPerYear": 40.3,
+      "harvestPerFarmerYear": 27.9,
+      "harvestPerVillagerYear": 4,
+      "harvestByYear": {
+        "1": 47.5,
+        "2": 44.4,
+        "3": 39.6,
+        "4": 35.1,
+        "5": 35.1
+      },
+      "frostLostBeds": 0,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 5,
+      "final": 0,
+      "postsMax": 9,
+      "postsAvg": 5.39,
+      "etaAvg": 0.782,
+      "etaMin": 0.65,
+      "toolRatioAvg": 0.378,
+      "toolRatioMin": 0,
+      "shortageSeconds": 1619
+    },
+    "winter": {
+      "minFood": 4.9,
+      "minFirewood": 0,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 2,
+      "firewood": 0,
+      "health": 50.8,
+      "happiness": 45
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 2,
+      "food_low": 15
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.018
+    }
+  },
+  {
+    "seed": 11,
+    "variant": "R",
+    "label": "参照 R：默认模式(固定农职关) + 工具20",
+    "toolsStart": 20,
+    "farmerNoHaul": false,
+    "autoFarm": false,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 361.4,
+      "wood": 229,
+      "firewood": 11.1,
+      "tools": 13,
+      "storageUtil": 0.927,
+      "health": 100,
+      "happiness": 65
+    },
+    "labor": {
+      "totalVillagerSeconds": 16537.6,
+      "haulSeconds": 2524.6,
+      "haulOrdinarySeconds": 2418.8,
+      "R_haul": 0.1527,
+      "R_haul_pct": 15.3,
+      "idle_pct": 58.2,
+      "idleSeconds": 9630.4,
+      "farmWorkSeconds": 544.5,
+      "farmWork_pct": 3.3,
+      "nonFarmProductionSeconds": 2465.7,
+      "nonFarmProduction_pct": 14.9,
+      "farmerAvailableSeconds": 0,
+      "farmerFieldWorkSeconds": 0,
+      "farmerHaulSeconds": 0,
+      "farmerOtherWorkSeconds": 0,
+      "farmerIdleSeconds": 0,
+      "R_farmer": null,
+      "avgFarmerCount": 0,
+      "farmerHaulShareOfFarmerTime": null,
+      "farmerTotalWorkShareOfFarmerTime": null
+    },
+    "food": {
+      "addedTotal": 816,
+      "addedByKind": {
+        "vegetable": 408,
+        "fruit": 138,
+        "grain": 270
+      },
+      "consumed": 540.6,
+      "requested": 540.6,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 116.9,
+        "vegetable": 116.9,
+        "protein": 20,
+        "fruit": 107.6,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 270,
+      "harvestByKind": {
+        "rawGrain": 270
+      },
+      "harvestPerYear": 54,
+      "harvestPerFarmerYear": null,
+      "harvestPerVillagerYear": 5.9,
+      "harvestByYear": {
+        "1": 54,
+        "2": 54,
+        "3": 54,
+        "4": 54,
+        "5": 54
+      },
+      "frostLostBeds": 0,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 20,
+      "final": 13,
+      "postsMax": 7,
+      "postsAvg": 5.17,
+      "etaAvg": 1,
+      "etaMin": 1,
+      "toolRatioAvg": 1,
+      "toolRatioMin": 1,
+      "shortageSeconds": 0
+    },
+    "winter": {
+      "minFood": 138.2,
+      "minFirewood": 0,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 73,
+      "firewood": 0,
+      "health": 85,
+      "happiness": 65
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "winter_start": 5,
+      "merchant_offer": 4,
+      "frost_warning": 4
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.927
+    }
+  },
+  {
+    "seed": 23,
+    "variant": "R",
+    "label": "参照 R：默认模式(固定农职关) + 工具20",
+    "toolsStart": 20,
+    "farmerNoHaul": false,
+    "autoFarm": false,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 356.6,
+      "wood": 347,
+      "firewood": 13.3,
+      "tools": 11,
+      "storageUtil": 0.914,
+      "health": 100,
+      "happiness": 65
+    },
+    "labor": {
+      "totalVillagerSeconds": 18402.7,
+      "haulSeconds": 3239.5,
+      "haulOrdinarySeconds": 3153.9,
+      "R_haul": 0.176,
+      "R_haul_pct": 17.6,
+      "idle_pct": 53.3,
+      "idleSeconds": 9815.3,
+      "farmWorkSeconds": 544,
+      "farmWork_pct": 3,
+      "nonFarmProductionSeconds": 2904,
+      "nonFarmProduction_pct": 15.8,
+      "farmerAvailableSeconds": 0,
+      "farmerFieldWorkSeconds": 0,
+      "farmerHaulSeconds": 0,
+      "farmerOtherWorkSeconds": 0,
+      "farmerIdleSeconds": 0,
+      "R_farmer": null,
+      "avgFarmerCount": 0,
+      "farmerHaulShareOfFarmerTime": null,
+      "farmerTotalWorkShareOfFarmerTime": null
+    },
+    "food": {
+      "addedTotal": 852,
+      "addedByKind": {
+        "vegetable": 438,
+        "fruit": 150,
+        "grain": 264
+      },
+      "consumed": 581.4,
+      "requested": 581.4,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 117.8,
+        "vegetable": 117.8,
+        "protein": 20,
+        "fruit": 101.1,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 264,
+      "harvestByKind": {
+        "rawGrain": 264
+      },
+      "harvestPerYear": 52.8,
+      "harvestPerFarmerYear": null,
+      "harvestPerVillagerYear": 5.2,
+      "harvestByYear": {
+        "1": 54,
+        "2": 48,
+        "3": 54,
+        "4": 54,
+        "5": 54
+      },
+      "frostLostBeds": 1,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 1
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 20,
+      "final": 11,
+      "postsMax": 7,
+      "postsAvg": 5.19,
+      "etaAvg": 1,
+      "etaMin": 1,
+      "toolRatioAvg": 1,
+      "toolRatioMin": 1,
+      "shortageSeconds": 0
+    },
+    "winter": {
+      "minFood": 118.1,
+      "minFirewood": 0.9,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 79,
+      "firewood": 0.9,
+      "health": 85,
+      "happiness": 65
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 4
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.914
+    }
+  },
+  {
+    "seed": 37,
+    "variant": "R",
+    "label": "参照 R：默认模式(固定农职关) + 工具20",
+    "toolsStart": 20,
+    "farmerNoHaul": false,
+    "autoFarm": false,
+    "challengeOk": true,
+    "final": {
+      "pop": 11,
+      "cap": 11,
+      "food": 71.5,
+      "wood": 319,
+      "firewood": 12.6,
+      "tools": 14,
+      "storageUtil": 0.265,
+      "health": 98.3,
+      "happiness": 65
+    },
+    "labor": {
+      "totalVillagerSeconds": 18381.3,
+      "haulSeconds": 2867.8,
+      "haulOrdinarySeconds": 2838,
+      "R_haul": 0.156,
+      "R_haul_pct": 15.6,
+      "idle_pct": 59.9,
+      "idleSeconds": 11019,
+      "farmWorkSeconds": 544.5,
+      "farmWork_pct": 3,
+      "nonFarmProductionSeconds": 2135.6,
+      "nonFarmProduction_pct": 11.6,
+      "farmerAvailableSeconds": 0,
+      "farmerFieldWorkSeconds": 0,
+      "farmerHaulSeconds": 0,
+      "farmerOtherWorkSeconds": 0,
+      "farmerIdleSeconds": 0,
+      "R_farmer": null,
+      "avgFarmerCount": 0,
+      "farmerHaulShareOfFarmerTime": null,
+      "farmerTotalWorkShareOfFarmerTime": null
+    },
+    "food": {
+      "addedTotal": 567,
+      "addedByKind": {
+        "vegetable": 222,
+        "fruit": 75,
+        "grain": 270
+      },
+      "consumed": 581.5,
+      "requested": 581.5,
+      "shortfall": 0,
+      "finalTypes": {
+        "grain": 25.1,
+        "vegetable": 25,
+        "protein": 4.9,
+        "fruit": 16.6,
+        "bread": 0
+      }
+    },
+    "agriculture": {
+      "harvestTotalUnits": 270,
+      "harvestByKind": {
+        "rawGrain": 270
+      },
+      "harvestPerYear": 54,
+      "harvestPerFarmerYear": null,
+      "harvestPerVillagerYear": 5.3,
+      "harvestByYear": {
+        "1": 54,
+        "2": 54,
+        "3": 54,
+        "4": 54,
+        "5": 54
+      },
+      "frostLostBeds": 0,
+      "frostLosses": [
+        {
+          "t": 270,
+          "lost": 0
+        },
+        {
+          "t": 630,
+          "lost": 0
+        },
+        {
+          "t": 990,
+          "lost": 0
+        },
+        {
+          "t": 1350,
+          "lost": 0
+        },
+        {
+          "t": 1710,
+          "lost": 0
+        }
+      ]
+    },
+    "tools": {
+      "initial": 20,
+      "final": 14,
+      "postsMax": 7,
+      "postsAvg": 5.18,
+      "etaAvg": 1,
+      "etaMin": 1,
+      "toolRatioAvg": 1,
+      "toolRatioMin": 1,
+      "shortageSeconds": 0
+    },
+    "winter": {
+      "minFood": 65.9,
+      "minFirewood": 0,
+      "coldSec": 0,
+      "starveSec": 0
+    },
+    "overallMin": {
+      "food": 30.6,
+      "firewood": 0,
+      "health": 85,
+      "happiness": 65
+    },
+    "eventCounts": {
+      "villager_grew": 6,
+      "raid_breach": 9,
+      "frost_warning": 5,
+      "winter_start": 5,
+      "merchant_offer": 4
+    },
+    "finalObserved": {
+      "pop": 11,
+      "storageUtil": 0.265
+    }
+  }
+]

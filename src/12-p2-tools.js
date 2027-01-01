@@ -102,14 +102,16 @@ p2.jobs.blacksmith={
 
 
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
-// 显式乘算：工具 × 教育 × 市集 × 霜害；各领域函数未启用时返回 1，不再互相包装/恢复。
-p2.yieldMult=function(v,b){
-  let mult=p2ToolMult();
+// 非工具产量因素共享一处；普通工种仍从工具倍率开始按原次序乘算。
+// 农田工具已影响播收工时，不再重复降低每畦产量。霜害标记仅在本次收获消费一次。
+function applyNonToolYieldFactors(v,b,mult=1){
   if(typeof schoolYieldFactor==='function')mult*=schoolYieldFactor(v);
   if(typeof marketYieldFactor==='function')mult*=marketYieldFactor(v);
   if(typeof frostYieldFactor==='function')mult*=frostYieldFactor(v,b);
   return mult;
-};
+}
+p2.yieldMult=function(v,b){return applyNonToolYieldFactors(v,b,p2ToolMult())};
+p2.fieldYieldMult=function(v,b){return applyNonToolYieldFactors(v,b)};
 p2.afterCycle=(v,b,wear=1)=>{
   if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
   if(resources.tools>0){

@@ -821,7 +821,7 @@ function stepVillagers(dt){
      b.sown[v.bed]=null;
      b.sownYears??=[];
      b.sownYears[v.bed]=year;
-     const amount=+(fieldCrop.yield*p2.yieldMult(v,b)).toFixed(2);
+     const amount=+(fieldCrop.yield*p2.fieldYieldMult(v,b)).toFixed(2);
       delete v.workCycleBasis;
      p2.afterCycle(v,b);
      const continuing=continueFieldWork(v,b);

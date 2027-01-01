@@ -12,7 +12,7 @@
 //
 // 减产如何生效：
 //   霜害发生时在建筑上记录 b.frostLoss[bed]=loss（同时写 crop.frostLoss 便于存档/排查）。
-//   收获结算在 45-villager-ai.js 用 fieldCrop.yield*p2.yieldMult(v,b)，本文件导出
+//   收获结算在 45-villager-ai.js 用 fieldCrop.yield*p2.fieldYieldMult(v,b)，本文件导出
 //   frostYieldFactor，在该畦收获时乘 (1-loss) 并清除标记。已收获（sown[bed]=null）、无作物、
 //   已覆盖的畦不受影响；入冬仍未收的作物继续走 16-fields.js 既有 frostFields() 全损流程。
 //
@@ -127,7 +127,7 @@ function frostCover(){
   if(typeof renderPage==='function') renderPage();
 }
 
-// ── 收获减产因子：由 12-p2-tools 的 p2.yieldMult 显式乘入，只对本季被霜标记的畦生效 ──
+// ── 收获减产因子：由 12-p2-tools 的 p2.fieldYieldMult 显式乘入，只对本季被霜标记的畦生效 ──
 function frostYieldFactor(v,b){
   try{
     if(frostEnabled() && v && b && isField(b) && v.bed!=null && b.frostLoss){

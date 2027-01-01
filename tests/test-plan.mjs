@@ -22,6 +22,16 @@ const cases=[
 ];
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
 test('critical single-file causes do not need coincident test edits',()=>{must(['src/12-p2-tools.js'],['zero-start','economy-quick','challenge-contract']);must(['src/12b-stone.js'],['economy-quick']);must(['src/42-harvest.js'],['economy-quick']);must(['src/61-game-api.js'],['api']);must(['src/62-game-snapshot.js'],['snapshot','persistence']);must(['tests/scenarios/s44_mobile_build_area_preview.py'],['browser','budget']);must(['tests/challenge_golden.json'],['challenge-contract','release-longrun']);});
+test('changed-domain selector covers unified demolish, mobile planning and snapshot changes',()=>{
+ must(['src/31-placement.js','tests/scenarios/s45_unified_demolish.py'],['browser-build','site','api','budget']);
+ must(['src/32-map-input.js','tests/scenarios/s46_interaction_contracts.py'],['browser','browser-build','budget']);
+ must(['src/62-game-snapshot.js','src/49-economy.js','tests/snapshot.mjs'],['snapshot','persistence','api','core','browser']);
+ const browser=matrix.groups.find(g=>g.id==='browser');
+ assert.ok(!browser.commands.flat().some(x=>x.includes('touch_browser')),'browser group must not keep retired touch_browser entry');
+ const build=matrix.groups.find(g=>g.id==='browser-build');
+ const auditCmd=build.commands.find(c=>c.includes('tests/audit.py'));
+ assert.ok(auditCmd&&auditCmd.includes('s45')&&auditCmd.includes('s46'),'browser-build should include unified demolish and interaction contracts scenarios');
+});
 test('unknown source and unresolved Git enlarge, never guess safe',()=>{for(const file of ['src/999-unmapped.js','src/16-new-unknown.js','<unresolved-git-diff>','../unsafe']){const p=select([file]);assert.ok(p.unknown.length);assert.ok(p.selected.some(g=>g.id==='core'));assert.ok(p.selected.some(g=>g.id==='browser'));}});
 test('release includes unchanged full and long cases with independent axes',()=>{const full=ids([],'full'),rel=ids([],'release');assert.ok(full.every(x=>rel.includes(x)));assert.ok(['release-longrun','release-bootstrap','browser','material-full','economy-full','core'].every(x=>rel.includes(x)));const long=matrix.groups.find(g=>g.id==='release-longrun');assert.deepEqual(long.coverage.years,[1,5,10]);assert.ok(long.commands[0].includes('--years=1,5,10'));});
 test('actual result guards reject exit failure, empty, skipped, audit false-green and shortened longrun',()=>{assert.ok(!resultOK(['node','x'],1,'PASS good'));assert.ok(!resultOK(['node','x'],0,''));assert.ok(!resultOK(['node','x'],0,'PASS good\nSKIP rest'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 2/3 passed; 1 failed'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 0/0 passed; 0 failed'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY []'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY [{"years":5,"freeClean":true,"chalClean":true,"diffs":0,"loadDiffs":0,"final":{"pop":5}}]'));assert.ok(resultOK(['node','tests/core.mjs','--parallel-core'],0,'CORE SUMMARY: 523/523 passed; booted 421 fresh sims'));});
@@ -35,6 +45,12 @@ test('heating fuel contract selected and cannot be green with truncated result',
  assert.ok(!resultOK(cmd,0,summary));
  assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
  assert.ok(resultOK(cmd,0,complete));
+});
+test('historical economy sample replay selected; truncated result rejected',()=>{
+ const cmd=['node','tests/economy-ledger-snapshot.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=[1,2,3].map(n=>'PASS EL'+n+' exact').join('\n')+'\nECONOMY-LEDGER-SNAPSHOT 3/3';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS EL3 exact','')));
 });
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-plan-'));
 try{
