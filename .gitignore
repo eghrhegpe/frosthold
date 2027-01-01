@@ -22,3 +22,6 @@ __pycache__/
 .test-integration/
 # 普通浏览器运行截图产物（测试生成，不入库；视觉基线/缺陷证据仍跟踪 tests/shots/）
 tests/artifacts/ui_quality/
+
+# 实验增量缓存（本地产物，可由指纹重建）
+experiments/.experiment-cache/

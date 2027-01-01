@@ -1,0 +1,171 @@
+{
+  "kind": "tailor-clothes-winter-role-probe",
+  "seed": 37,
+  "winterSecondsTested": 89,
+  "constants": {
+    "k": 0.3,
+    "winterDrainPerPopSecond": 0.012,
+    "winterSeconds": 90,
+    "woodToFirewood": 8,
+    "tailorWoodCost": 25
+  },
+  "arms": {
+    "bare": {
+      "pop": 5,
+      "clothes": 0,
+      "firewoodPoolStart": 500,
+      "firewoodPoolEnd": 494.66,
+      "firewoodUsed": 5.34,
+      "health": [
+        85,
+        54.825
+      ],
+      "happiness": [
+        85,
+        65
+      ],
+      "warm": true,
+      "winter": true
+    },
+    "full": {
+      "pop": 5,
+      "clothes": 5,
+      "firewoodPoolStart": 500,
+      "firewoodPoolEnd": 496.262,
+      "firewoodUsed": 3.738,
+      "health": [
+        85,
+        54.825
+      ],
+      "happiness": [
+        85,
+        65
+      ],
+      "warm": true,
+      "winter": true
+    },
+    "half": {
+      "pop": 5,
+      "clothes": 2,
+      "firewoodPoolStart": 500,
+      "firewoodPoolEnd": 495.301,
+      "firewoodUsed": 4.699,
+      "health": [
+        85,
+        54.825
+      ],
+      "happiness": [
+        85,
+        65
+      ],
+      "warm": true,
+      "winter": true
+    },
+    "bareNoFuel": {
+      "pop": 5,
+      "clothes": 0,
+      "firewoodPoolStart": 0,
+      "firewoodPoolEnd": 0,
+      "firewoodUsed": 0,
+      "health": [
+        85,
+        54.825
+      ],
+      "happiness": [
+        85,
+        30
+      ],
+      "warm": false,
+      "winter": true
+    },
+    "fullNoFuel": {
+      "pop": 5,
+      "clothes": 5,
+      "firewoodPoolStart": 0,
+      "firewoodPoolEnd": 0,
+      "firewoodUsed": 0,
+      "health": [
+        85,
+        54.825
+      ],
+      "happiness": [
+        85,
+        30
+      ],
+      "warm": false,
+      "winter": true
+    }
+  },
+  "savedFull": 1.602,
+  "wiring": {
+    "clothesFuelMult_refs": 4,
+    "villageLaborMentionsClothes": false,
+    "laborClothesLines": [
+      {
+        "f": "49-economy.js",
+        "line": 446,
+        "text": "}else if(b.type==='tailor'&&!tailorNeedsClothes())set('targetReached','储备达标','成衣库存及待运量已覆盖人口');"
+      }
+    ],
+    "wellbeingUsesClothes": false,
+    "workIntervalMentionsSeasonOrClothes": false,
+    "winterMentionsInLaborEconomy": [
+      {
+        "f": "45-villager-ai.js",
+        "line": 635,
+        "text": "if(!v.post&&!resources.autoFarm&&seasonIndex===2&&board.sites.length&&assignProduction(v,board.fields,false,tried))return 'field';"
+      },
+      {
+        "f": "49-economy.js",
+        "line": 18,
+        "text": "get annualFoodPerPop(){return FARM_SEASON_SECONDS*(3*this.rationRateOther+this.rationRateWinter)}, // 由实际日耗派生"
+      },
+      {
+        "f": "49-economy.js",
+        "line": 20,
+        "text": "rationRateWinter:3.2/FARM_SEASON_SECONDS,// 冬季每人每秒口粮消耗（与 50-world-step 共用）"
+      },
+      {
+        "f": "49-economy.js",
+        "line": 289,
+        "text": "const FIELD_WINTER_PREP_TIME=60; // seconds into autumn (season length 90)"
+      },
+      {
+        "f": "49-economy.js",
+        "line": 296,
+        "text": "// Before winter, bring ripe crops in before frost ends the harvest."
+      },
+      {
+        "f": "49-economy.js",
+        "line": 297,
+        "text": "if(cropStage(crop)===4&&seasonIndex===2&&seasonTime>=FIELD_WINTER_PREP_TIME)extra+=1;"
+      }
+    ]
+  },
+  "perWinterTable": [
+    {
+      "pop": 5,
+      "fullSaved": 1.62,
+      "woodEquiv": 0.203,
+      "tailorPaybackYears": 123.457
+    },
+    {
+      "pop": 11,
+      "fullSaved": 3.564,
+      "woodEquiv": 0.446,
+      "tailorPaybackYears": 56.117
+    },
+    {
+      "pop": 20,
+      "fullSaved": 6.48,
+      "woodEquiv": 0.81,
+      "tailorPaybackYears": 30.864
+    }
+  ],
+  "notes": [
+    "当前衣物唯一作用：冬季取暖柴耗乘数 1-k*coverage（k=0.30，coverage=clothes/pop 封顶1）。",
+    "衣物不改变健康（仅营养/饥饿驱动）、不改变劳动速度、不影响无柴时的温暖标记（warm=false 仍为 false）。",
+    "冬季只占一年 90/360 秒=25%；满覆盖每 11 人一年省 3.564 柴≈0.446 木，25 木裁缝铺单靠节柴需约 56.117 年回本（未计建造人工与制皮人工）。",
+    "寒冷户外劳动/健康机制当前不存在；若未来加入，应独立设计暴露模型，而不是继续调高 k 或把衣物硬接到现有健康公式。"
+  ]
+}
