@@ -10,6 +10,8 @@ function installUpgradePrototypes() {
     ['lumber', 'seedlingYard', '育苗护林小屋（预制）', seedlingYardForesterModel],
     ['fisher', 'netShelter', '理网渔夫小屋（预制）', netShelterFisherModel],
     ['gather', 'sortingShelf', '分拣采集小屋（预制）', sortingShelfGatherModel],
+    ['mine', 'bracedShaft', '支护矿场（预制）', bracedShaftMineModel],
+    ['stonePit', 'derrickYard', '吊架采石场（预制）', derrickYardQuarryModel],
   ]) {
     const base = getBuildingModel(type);
     registerBuildingModel(type, (g, ctx) => {
@@ -398,4 +400,88 @@ function sortingShelfGatherModel(g, { box, roofPart, gable, mats }) {
   box(.35,.229,.31,forest,.611,.187,.676);
   box(.22,.16,.22,herb,.545,.331,.685);
   for (const [x,z] of [[.483,.76],[.647,.708],[.748,.621]]) box(.075,.072,.072,red,x,.34,z);
+}
+
+function bracedShaftMineModel(g, { box, roofPart, gable, mats }) {
+  const rock = cottagePaint(0x656267), shale = cottagePaint(0x777479), ore = cottagePaint(0x877266);
+  const timber = cottagePaint(0x634b39), iron = cottagePaint(0x40494e), roof = cottagePaint(0x815b53);
+  g.add(createSoilPad({width:1.92,depth:1.89,thickness:.085,material:mats.soil}));
+
+  // 岩壁留出真实的凹口，坑木和短轨对齐；门口只有一辆装矿石的轨道车。
+  box(1.72,.81,.49,rock,-.025,.49,-.674);
+  for (const [x,w,h] of [[-.648,.465,.885],[.555,.64,.69]]) {
+    box(w,h,.81,shale,x,.085+h/2,-.474);
+    box(w*.82,.14,.63,rock,x-.018,.155+h,-.549);
+  }
+  box(.87,.173,.79,rock,-.165,1.001,-.48);
+  box(.63,.75,.045,mats.dark,-.223,.477,-.405);
+  for (const [x,y,z,s] of [[.574,.39,-.045,.14],[.726,.49,-.071,.15],[.438,.57,-.066,.12],[-.759,.512,-.044,.156]])
+    box(s,.093,.064,ore,x,y,z).rotation.z=x*.55;
+
+  for (const x of [-.614,.179]) {
+    box(.125,1.03,.139,timber,x,.612,-.057);
+    box(.185,.112,.204,mats.stone,x,.138,-.057);
+    box(.081,.36,.093,timber,x+(x<0?.087:-.087),.941,-.013).rotation.z=x<0?-.57:.57;
+  }
+  box(.951,.13,.175,timber,-.218,1.142,-.057);
+  gable(.879,.46,1.185,.36,.075,timber,roof,timber,-.218,-.19);
+  box(.042,.21,.04,timber,.135,.955,.089);
+  box(.092,.126,.099,iron,.135,.865,.089);
+  box(.070,.070,.105,mats.gold,.135,.868,.091);
+
+  for (let i=0;i<7;i++) box(.536,.048,.088,timber,-.223,.114,-.391+i*.207);
+  for (const x of [-.368,-.078]) box(.051,.052,1.366,iron,x,.162,.23);
+  for (const x of [-.389,-.057]) for (const z of [.367,.674]) {
+    box(.068,.125,.121,iron,x,.227,z);
+    box(.074,.063,.064,mats.stone,x,.236,z);
+  }
+  box(.43,.055,.47,timber,-.223,.315,.52);
+  for (const x of [-.429,-.017]) box(.055,.194,.475,iron,x,.43,.52);
+  for (const z of [.286,.749]) box(.412,.196,.049,iron,-.223,.43,z);
+  box(.341,.073,.365,ore,-.223,.492,.52);
+  for (const [x,z] of [[-.28,.41],[-.196,.56],[-.29,.65],[-.13,.41]])
+    box(.122,.087,.104,ore,x,.556,z).rotation.y=z*2;
+  box(.048,.51,.048,timber,.653,.39,.316).rotation.z=-.35;
+  box(.248,.061,.073,mats.stone,.738,.622,.316);
+}
+
+function derrickYardQuarryModel(g, { box, roofPart, mats }) {
+  const face = cottagePaint(0x838986), shade = cottagePaint(0x686f71), block = cottagePaint(0xb0b7ad);
+  const timber = cottagePaint(0x795238), brace = cottagePaint(0x573e30), rope = cottagePaint(0xbca070);
+  g.add(createSoilPad({width:1.92,depth:1.89,thickness:.085,material:mats.soil}));
+
+  // 与黑暗的矿口区分：裸露的浅色三级岩面，石块集中在前部平整的装卸台。
+  box(1.80,.235,1.13,face,-.021,.201,-.328);
+  box(1.61,.227,.787,shade,-.113,.423,-.492);
+  box(1.41,.239,.49,face,-.18,.645,-.641);
+  for (const [x,y,z,w,d] of [[-.57,.325,-.075,.31,.41],[-.07,.323,-.155,.36,.29],[-.6,.545,-.41,.46,.36],[-.20,.772,-.641,.53,.36]])
+    box(w,.034,d,block,x,y,z);
+  box(1.67,.087,.67,shade,.028,.123,.538);
+  for (const [x,y,z,w] of [[-.59,.251,.579,.42],[-.51,.434,.577,.36],[-.048,.255,.677,.35],[.651,.258,.714,.33]]) {
+    box(w,.178,.294,block,x,y,z);
+    box(w*.77,.016,.030,face,x,y+.09,z+.068);
+  }
+
+  // 后脚落在岩台、前脚落在铺地上的双斜撑吊架，横梁上不加第二只吊钩。
+  for (const [x,z,base] of [[-.61,.27,.164],[.55,.27,.164],[-.61,-.56,.77],[.55,-.56,.536]]) {
+    const top=1.54;
+    box(.237,.093,.22,shade,x,base+.043,z);
+    box(.103,top-base,.105,timber,x,(top+base)/2,z);
+  }
+  for (const x of [-.61,.55]) {
+    box(.119,.105,.976,brace,x,1.487,-.145);
+    box(.069,.71,.087,timber,x,1.232,.084).rotation.x=-.58;
+  }
+  for (const z of [-.56,.27]) box(1.36,.13,.144,timber,-.03,1.545,z);
+  roofPart(box(.15,.112,.974,brace,.335,1.642,-.148));
+  roofPart(box(.221,.135,.185,mats.dark,.335,1.663,.365));
+  const lift=roofPart(box(.037,.717,.037,rope,.326,1.277,.374));
+  lift.userData.auditPart='hoist';
+  roofPart(box(.39,.196,.329,block,.326,.768,.374));
+  for (const x of [.166,.486]) {
+    roofPart(box(.04,.286,.036,rope,(x+.326)/2,.884,.376)).rotation.z=x<.3?-.60:.60;
+    roofPart(box(.035,.038,.338,rope,x,.667,.374));
+  }
+  box(.19,.104,.075,mats.stone,-.722,.303,.775).rotation.y=.54;
+  box(.055,.054,.374,timber,-.672,.248,.681).rotation.y=.29;
 }

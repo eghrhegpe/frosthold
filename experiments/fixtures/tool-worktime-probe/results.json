@@ -1,0 +1,543 @@
+{
+  "meta": {
+    "generatedAt": "2027-01-01T15:42:15.218Z",
+    "seed": 11,
+    "advanceStep": 0.5,
+    "worldDt": 0.05,
+    "head": "548f188213d42c739780e2313b61d5fa8dd9cad6",
+    "tree": "0da60ef94202668abcc47d58fe9ada04923d5c79",
+    "sourceStatus": "clean",
+    "htmlSha256": "33499e46086b8d99e6e17e1a2049996db251d711747fdf4df5e7d8f1bb01c116",
+    "node": "v22.24.0"
+  },
+  "algebra": [
+    {
+      "kind": "standard",
+      "base": 5,
+      "cov": 0,
+      "actualSec": 8.333333,
+      "savedSec": 0,
+      "wear": 0,
+      "ratio": null,
+      "actionsPerTool": null,
+      "grossSavedPerTool": null
+    },
+    {
+      "kind": "standard",
+      "base": 6,
+      "cov": 0,
+      "actualSec": 10,
+      "savedSec": 0,
+      "wear": 0,
+      "ratio": null,
+      "actionsPerTool": null,
+      "grossSavedPerTool": null
+    },
+    {
+      "kind": "standard",
+      "base": 12,
+      "cov": 0,
+      "actualSec": 20,
+      "savedSec": 0,
+      "wear": 0,
+      "ratio": null,
+      "actionsPerTool": null,
+      "grossSavedPerTool": null
+    },
+    {
+      "kind": "standard",
+      "base": 5,
+      "cov": 0.25,
+      "actualSec": 7.142857,
+      "savedSec": 1.190476,
+      "wear": 0.297619,
+      "ratio": 4,
+      "actionsPerTool": 134.4,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 6,
+      "cov": 0.25,
+      "actualSec": 8.571429,
+      "savedSec": 1.428571,
+      "wear": 0.357143,
+      "ratio": 4,
+      "actionsPerTool": 112,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 12,
+      "cov": 0.25,
+      "actualSec": 17.142857,
+      "savedSec": 2.857143,
+      "wear": 0.714286,
+      "ratio": 4,
+      "actionsPerTool": 56,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 5,
+      "cov": 0.5,
+      "actualSec": 6.25,
+      "savedSec": 2.083333,
+      "wear": 0.520833,
+      "ratio": 4,
+      "actionsPerTool": 76.8,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 6,
+      "cov": 0.5,
+      "actualSec": 7.5,
+      "savedSec": 2.5,
+      "wear": 0.625,
+      "ratio": 4,
+      "actionsPerTool": 64,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 12,
+      "cov": 0.5,
+      "actualSec": 15,
+      "savedSec": 5,
+      "wear": 1.25,
+      "ratio": 4,
+      "actionsPerTool": 32,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 5,
+      "cov": 0.75,
+      "actualSec": 5.555556,
+      "savedSec": 2.777778,
+      "wear": 0.694444,
+      "ratio": 4,
+      "actionsPerTool": 57.6,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 6,
+      "cov": 0.75,
+      "actualSec": 6.666667,
+      "savedSec": 3.333333,
+      "wear": 0.833333,
+      "ratio": 4,
+      "actionsPerTool": 48,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 12,
+      "cov": 0.75,
+      "actualSec": 13.333333,
+      "savedSec": 6.666667,
+      "wear": 1.666667,
+      "ratio": 4,
+      "actionsPerTool": 24,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 5,
+      "cov": 1,
+      "actualSec": 5,
+      "savedSec": 3.333333,
+      "wear": 0.833333,
+      "ratio": 4,
+      "actionsPerTool": 48,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 6,
+      "cov": 1,
+      "actualSec": 6,
+      "savedSec": 4,
+      "wear": 1,
+      "ratio": 4,
+      "actionsPerTool": 40,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "standard",
+      "base": 12,
+      "cov": 1,
+      "actualSec": 12,
+      "savedSec": 8,
+      "wear": 2,
+      "ratio": 4,
+      "actionsPerTool": 20,
+      "grossSavedPerTool": 160
+    },
+    {
+      "kind": "stonePit",
+      "base": 12,
+      "cov": 0,
+      "actualSec": 24,
+      "savedSec": 0,
+      "workWear": 0,
+      "benefitWear": 0,
+      "workRatio": null,
+      "benefitRatio": null,
+      "actionsPerToolWork": null,
+      "actionsPerToolBenefit": null
+    },
+    {
+      "kind": "stonePit",
+      "base": 12,
+      "cov": 0.25,
+      "actualSec": 19.2,
+      "savedSec": 4.8,
+      "workWear": 0.8,
+      "benefitWear": 1.2,
+      "workRatio": 6,
+      "benefitRatio": 4,
+      "actionsPerToolWork": 50,
+      "actionsPerToolBenefit": 33.3333
+    },
+    {
+      "kind": "stonePit",
+      "base": 12,
+      "cov": 0.5,
+      "actualSec": 16,
+      "savedSec": 8,
+      "workWear": 1.333333,
+      "benefitWear": 2,
+      "workRatio": 6,
+      "benefitRatio": 4,
+      "actionsPerToolWork": 30,
+      "actionsPerToolBenefit": 20
+    },
+    {
+      "kind": "stonePit",
+      "base": 12,
+      "cov": 0.75,
+      "actualSec": 13.7143,
+      "savedSec": 10.2857,
+      "workWear": 1.714286,
+      "benefitWear": 2.571429,
+      "workRatio": 6,
+      "benefitRatio": 4,
+      "actionsPerToolWork": 23.3333,
+      "actionsPerToolBenefit": 15.5556
+    },
+    {
+      "kind": "stonePit",
+      "base": 12,
+      "cov": 1,
+      "actualSec": 12,
+      "savedSec": 12,
+      "workWear": 2,
+      "benefitWear": 3,
+      "workRatio": 6,
+      "benefitRatio": 4,
+      "actionsPerToolWork": 20,
+      "actionsPerToolBenefit": 13.3333
+    }
+  ],
+  "micro": {
+    "partialCoverage": {
+      "kind": "partialCoverage",
+      "sawPartial": true,
+      "sawFull": true,
+      "covHist": {
+        "1": 35,
+        "0.5": 205
+      },
+      "result": {
+        "mode": "worktime",
+        "totalTicks": 3827,
+        "workSec": 191.35,
+        "wearReq": 16.15,
+        "charged": 16.15,
+        "saved": 64.6,
+        "savedPerCharged": 4,
+        "toolsNominal": 0.404,
+        "covStats": {
+          "changes": 5,
+          "min": 0.5,
+          "max": 1
+        },
+        "byType": {
+          "gather": {
+            "ticks": 3827,
+            "workSec": 191.35,
+            "wearReq": 16.15,
+            "charged": 16.15,
+            "saved": 64.6,
+            "covMin": 0.5,
+            "covMax": 1,
+            "savedPerCharged": 4
+          }
+        },
+        "actions": 23,
+        "actionTypes": {
+          "gather:production": 23
+        },
+        "toolStock": 1,
+        "toolWear": 16.149999999999405,
+        "toolWearTail": 0.15,
+        "endPop": 5
+      }
+    },
+    "interrupt": {
+      "kind": "interrupt",
+      "interrupted": true,
+      "covAtInterrupt": 1,
+      "actionsAtInterrupt": 0,
+      "wearBefore": 0.1333,
+      "workSecBefore": 0.8,
+      "result": {
+        "mode": "worktime",
+        "totalTicks": 201,
+        "workSec": 10.05,
+        "wearReq": 1.675,
+        "charged": 1.675,
+        "saved": 6.7,
+        "savedPerCharged": 4,
+        "toolsNominal": 0.042,
+        "covStats": {
+          "changes": 1,
+          "min": 1,
+          "max": 1
+        },
+        "byType": {
+          "gather": {
+            "ticks": 201,
+            "workSec": 10.05,
+            "wearReq": 1.675,
+            "charged": 1.675,
+            "saved": 6.7,
+            "covMin": 1,
+            "covMax": 1,
+            "savedPerCharged": 4
+          }
+        },
+        "actions": 1,
+        "actionTypes": {
+          "gather:production": 1
+        },
+        "toolStock": 1,
+        "toolWear": 1.6749999999999965,
+        "toolWearTail": 0.675,
+        "endPop": 5
+      }
+    },
+    "stonePit": {
+      "worktime": {
+        "kind": "stonePit",
+        "mode": "worktime",
+        "stepsToFirst": 19,
+        "result": {
+          "mode": "worktime",
+          "totalTicks": 240,
+          "workSec": 12,
+          "wearReq": 2,
+          "charged": 2,
+          "saved": 12,
+          "savedPerCharged": 6,
+          "toolsNominal": 0.05,
+          "covStats": {
+            "changes": 1,
+            "min": 1,
+            "max": 1
+          },
+          "byType": {
+            "stonePit": {
+              "ticks": 240,
+              "workSec": 12,
+              "wearReq": 2,
+              "charged": 2,
+              "saved": 12,
+              "covMin": 1,
+              "covMax": 1,
+              "savedPerCharged": 6
+            }
+          },
+          "actions": 1,
+          "actionTypes": {
+            "stonePit:stonePit": 1
+          },
+          "toolStock": 1,
+          "toolWear": 1.9999999999999953,
+          "toolWearTail": 1,
+          "endPop": 5
+        },
+        "perAction": {
+          "charged": 2,
+          "saved": 12,
+          "ratio": 6
+        }
+      },
+      "benefit": {
+        "kind": "stonePit",
+        "mode": "benefit",
+        "stepsToFirst": 19,
+        "result": {
+          "mode": "benefit",
+          "totalTicks": 240,
+          "workSec": 12,
+          "wearReq": 3,
+          "charged": 3,
+          "saved": 12,
+          "savedPerCharged": 4,
+          "toolsNominal": 0.075,
+          "covStats": {
+            "changes": 1,
+            "min": 1,
+            "max": 1
+          },
+          "byType": {
+            "stonePit": {
+              "ticks": 240,
+              "workSec": 12,
+              "wearReq": 3,
+              "charged": 3,
+              "saved": 12,
+              "covMin": 1,
+              "covMax": 1,
+              "savedPerCharged": 4
+            }
+          },
+          "actions": 1,
+          "actionTypes": {
+            "stonePit:stonePit": 1
+          },
+          "toolStock": 1,
+          "toolWear": 3.000000000000009,
+          "toolWearTail": 0,
+          "endPop": 5
+        },
+        "perAction": {
+          "charged": 3,
+          "saved": 12,
+          "ratio": 4
+        }
+      }
+    },
+    "coverageJump": {
+      "kind": "coverageJump",
+      "before": {
+        "cov": 0.5,
+        "tools": 1
+      },
+      "after": {
+        "cov": 1,
+        "tools": 2
+      },
+      "phase1": {
+        "ticks": 1074,
+        "workSec": 53.7,
+        "charged": 4.475,
+        "saved": 17.9,
+        "chargedPerWorkSec": 0.0833,
+        "savedPerWorkSec": 0.3333,
+        "savedPerCharged": 4
+      },
+      "phase2": {
+        "ticks": 1072,
+        "workSec": 53.6,
+        "charged": 8.9333,
+        "saved": 35.73,
+        "chargedPerWorkSec": 0.1667,
+        "savedPerWorkSec": 0.6667,
+        "savedPerCharged": 4
+      },
+      "result": {
+        "mode": "worktime",
+        "totalTicks": 2146,
+        "workSec": 107.3,
+        "wearReq": 13.4083,
+        "charged": 13.4083,
+        "saved": 53.63,
+        "savedPerCharged": 4,
+        "toolsNominal": 0.335,
+        "covStats": {
+          "changes": 2,
+          "min": 0.5,
+          "max": 1
+        },
+        "byType": {
+          "gather": {
+            "ticks": 2146,
+            "workSec": 107.3,
+            "wearReq": 13.4083,
+            "charged": 13.4083,
+            "saved": 53.63,
+            "covMin": 0.5,
+            "covMax": 1,
+            "savedPerCharged": 4
+          }
+        },
+        "actions": 15,
+        "actionTypes": {
+          "gather:production": 15
+        },
+        "toolStock": 2,
+        "toolWear": 13.408333333333267,
+        "toolWearTail": 0.4083,
+        "endPop": 5
+      }
+    },
+    "toolConsumptionFeedback": {
+      "kind": "toolConsumptionFeedback",
+      "consumedAt": 7,
+      "atConsume": {
+        "t": 7,
+        "tools": 0,
+        "toolWear": 0,
+        "charged": 1,
+        "cov": 0
+      },
+      "after": {
+        "charged": 1,
+        "tools": 0,
+        "toolWear": 0,
+        "cov": 0,
+        "workSec": 48.5
+      },
+      "result": {
+        "mode": "worktime",
+        "totalTicks": 970,
+        "workSec": 48.5,
+        "wearReq": 1,
+        "charged": 1,
+        "saved": 4,
+        "savedPerCharged": 4,
+        "toolsNominal": 0.025,
+        "covStats": {
+          "changes": 2,
+          "min": 0,
+          "max": 0.5
+        },
+        "byType": {
+          "gather": {
+            "ticks": 970,
+            "workSec": 48.5,
+            "wearReq": 1,
+            "charged": 1,
+            "saved": 4,
+            "covMin": 0,
+            "covMax": 0.5,
+            "savedPerCharged": 4
+          }
+        },
+        "actions": 4,
+        "actionTypes": {
+          "gather:production": 4
+        },
+        "toolStock": 0,
+        "toolWear": 7.958078640513122e-13,
+        "toolWearTail": 0,
+        "endPop": 5
+      }
+    }
+  }
+}
