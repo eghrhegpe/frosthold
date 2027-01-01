@@ -2,7 +2,7 @@
 // 动物不继承树木生命周期：鹿群是区域种群记录，只按季确定性推进繁殖/死亡/承载量，渲染另做代表性个体。
 const herdSpecies={
  // foodReserve 在首版是“繁殖储备”，不是现实生态食物库存；不模拟草料消耗/啃食/冬季短缺。
- deer:{label:'鹿群',meatPerHarvest:2.5,leatherRatio:.4,harvestFloor:4,birthMinPopulation:6,birthFoodCost:5,seasonFoodGain:6},
+ deer:{label:'鹿群',meatPerHarvest:2.5,leatherRatio:.4,harvestFloor:4,birthMinPopulation:2,birthFoodCost:5,seasonFoodGain:6},
 };
 const herds=[];
 const herdById=new Map();
@@ -10,10 +10,16 @@ let herdIdSeq=1;
 let wildlifeLedger={initialPopulation:0,births:0,deaths:0,harvests:0};
 
 function wildlifeEnabled(){return !!(SCENARIO.features&&SCENARIO.features.wildlife)}
-function herdCapacity(h){
- const cells=Array.isArray(h.habitatCellKeys)?h.habitatCellKeys.length:0;
- return Math.max(4,Math.floor(cells*1.25));
+// 固定领地身份；承载量来自尚有成熟树且未被占用的唯一格，不按历史格数保底。
+function herdLiveForestKeys(){
+ const cells=new Set();
+ for(const t of treePositions){const c=grid[t.cell];if(t.state==='mature'&&!removedForest.has(t.id)&&c&&!c.build&&!c.road&&!c.roadSite&&c.type!=='water'&&c.type!=='rock')cells.add(t.cell)}
+ return cells;
 }
+function herdLiveHabitat(h,live=herdLiveForestKeys()){
+ return [...new Set(h.habitatCellKeys||[])].filter(k=>live.has(k));
+}
+function herdCapacity(h){return Math.floor(herdLiveHabitat(h).length*1.25)}
 function herdCenter(h){
  const cells=(h.habitatCellKeys||[]).map(k=>grid[k]).filter(Boolean);
  if(!cells.length)return {x:0,z:0};
@@ -31,14 +37,11 @@ function createHerd(species='deer',cells=[],population=12){
 }
 function ensureWildlife(){
  if(!wildlifeEnabled()||herds.length)return herds;
- const seed=grid.find(t=>t.type==='forest');
- if(!seed)return herds;
- const cells=[];
- for(const t of grid){
-  if(cells.length>=12)break;
-  if((t.type==='forest'||t.type==='grass')&&!t.build&&Math.hypot(t.x-seed.x,t.z-seed.z)<=4.5)cells.push(t.z*GRID_W+t.x);
- }
- if(cells.length>=4)createHerd('deer',cells,12);
+ const keys=[...herdLiveForestKeys()].sort((a,b)=>a-b);
+ let cells=[];
+ // 保留首发12头的目标，选实际林格最多的邻域（同数取较小格ID），不注入随机流。
+ for(const k of keys){const at=grid[k],near=keys.filter(j=>Math.hypot(grid[j].x-at.x,grid[j].z-at.z)<=4.5).slice(0,12);if(near.length>cells.length)cells=near;if(cells.length===12)break;}
+ if(cells.length>=4)createHerd('deer',cells,Math.min(12,Math.floor(cells.length*1.25)));
  return herds;
 }
 function restoreHerds(records,seq,ledger){
@@ -48,7 +51,7 @@ function restoreHerds(records,seq,ledger){
    adults:raw.adults,juveniles:raw.juveniles,foodReserve:raw.foodReserve,health:raw.health,lastUpdatedSeason:raw.lastUpdatedSeason};
   herds.push(h);herdById.set(h.id,h);
  }
- herdIdSeq=Math.max(Number.isFinite(seq)?seq:0,herds.reduce((m,h)=>Math.max(m,h.id+1),0));
+ herdIdSeq=Math.max(1,Number.isFinite(seq)?seq:0,herds.reduce((m,h)=>Math.max(m,h.id+1),0));
  const births=Number(ledger?.births)||0,deaths=Number(ledger?.deaths)||0,harvests=Number(ledger?.harvests)||0;
  const sum=herds.reduce((n,h)=>n+h.population,0);
  const initial=Number.isFinite(ledger?.initialPopulation)?ledger.initialPopulation:sum-births+deaths+harvests;
@@ -65,7 +68,7 @@ function serializeHerds(){
   adults:h.adults,juveniles:h.juveniles,foodReserve:h.foodReserve,health:h.health,lastUpdatedSeason:h.lastUpdatedSeason}));
 }
 function advanceWildlifeSeason(){
- if(!herds.length)return;
+ if(!wildlifeEnabled()||!herds.length)return;
  const key=year*4+seasonIndex;
  for(const h of herds){
   if(h.lastUpdatedSeason===key)continue;
@@ -88,24 +91,27 @@ function advanceWildlifeSeason(){
  }
  rebuildHerdVisuals();
 }
-function herdDistanceTo(h,b){
+function herdDistanceTo(h,b,excluded=null){
  let best=Infinity;
- for(const key of h.habitatCellKeys||[]){
+ for(const key of herdLiveHabitat(h)){
+  if(excluded?.has(grid[key]))continue;
   const t=grid[key];if(!t)continue;
   best=Math.min(best,Math.hypot(t.wx-b.x,t.wz-b.z));
  }
  return best;
 }
-function harvestableHerd(b){
- const floor=herdSpecies.deer.harvestFloor;
+function nearestLiveHerd(b,minPopulation,excluded=null){
  let best=null,bestD=Infinity;
  for(const h of herds){
-  if(h.species!=='deer'||h.population<=floor)continue;
-  const d=b?herdDistanceTo(h,b):0;
+  if(h.species!=='deer'||h.population<minPopulation)continue;
+  const d=b?herdDistanceTo(h,b,excluded):herdCapacity(h)>0?0:Infinity;
   if(d<bestD&&(!b||d<=6.5)){best=h;bestD=d}
  }
  return best;
 }
+function harvestableHerd(b){return nearestLiveHerd(b,herdSpecies.deer.harvestFloor+1)}
+// 低于禁猎线仍可建屋等待恢复；灭绝或无有效栖息格不可选址。
+function herdSiteAvailable(x,z,cells){return !!nearestLiveHerd({x,z},1,new Set(cells||[]))}
 function herdAvailable(b){return !!harvestableHerd(b)}
 function harvestWildlife(b,requested=2.5){
  const h=harvestableHerd(b);if(!h)return {amount:0,leather:0,herd:null};
@@ -137,6 +143,7 @@ function rebuildHerdVisuals(){
  if(typeof THREE==='undefined'||typeof deco==='undefined')return;
  if(!herdVisualRoot){herdVisualRoot=new THREE.Group();try{herdVisualRoot.name='wildlife-herds'}catch(e){}deco.add(herdVisualRoot);}
  while(herdVisualRoot.children.length)herdVisualRoot.remove(herdVisualRoot.children[0]);
+ if(!wildlifeEnabled())return;
  for(const h of herds){
   const center=herdCenter(h),n=Math.min(6,Math.max(0,h.population));
   for(let i=0;i<n;i++){

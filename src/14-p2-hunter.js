@@ -5,7 +5,7 @@ p2.ensureDelivery('leather',0,Number.isFinite);
 
 buildingDefs.hunter={label:'狩猎小屋',cost:{wood:15},w:2,d:2,desc:'在森林旁狩猎，获得肉类与皮革',jobs:1,recipe:{outputs:{food:2.5,leather:1}}};
 
-p2.placeRules.hunter=(x,z)=>forestHabitatCount(x,z)>=3;
+p2.placeRules.hunter=(x,z,rot,cells)=>wildlifeEnabled()?herdSiteAvailable(x,z,cells):forestHabitatCount(x,z)>=3;
 
 p2.jobs.hunter={
   stockKey:'food',
