@@ -263,7 +263,9 @@ function applyDemolishTiles(tiles){
 }
 function applyDemolishPlan(start,end){return applyDemolishTiles(rectanglePoints(start,end).map(planCell).filter(Boolean))}
 function roadPath(a,b){
- const start=planCell(a),end=planCell(b);
+ return roadPathTiles(planCell(a),planCell(b));
+}
+function roadPathTiles(start,end){
  if(!roadEndpoint(start)||!roadEndpoint(end))return [];
  const queue=[start],parent=new Map([[start,null]]);
  const trees=standingTrees();

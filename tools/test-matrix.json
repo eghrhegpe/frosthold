@@ -80,6 +80,17 @@
       "noReuse": true
     },
     {
+      "id": "road-facts",
+      "seconds": 3,
+      "commands": [
+        [
+          "node",
+          "tests/road-facts.mjs"
+        ]
+      ],
+      "coverage": {"seed":[11,37],"mode":["even/odd world coordinates","public road/cells equivalence","actual road labor"]}
+    },
+    {
       "id": "site-spatial-facts",
       "seconds": 2,
       "commands": [
@@ -1273,6 +1284,7 @@
   ],
   "quick": [
     "selector",
+    "road-facts",
     "site-spatial-facts",
     "production-facts",
     "budget",
@@ -1288,6 +1300,7 @@
   ],
   "full": [
     "selector",
+    "road-facts",
     "site-spatial-facts",
     "production-facts",
     "budget",
@@ -1676,6 +1689,13 @@
         "selector"
       ],
       "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
+    },
+    {
+      "match": "^tests/road-facts\\.mjs$|^src/(31-placement|49-economy|61-game-api)\\.js$",
+      "groups": [
+        "road-facts"
+      ],
+      "reason": "exact grid road endpoints, real orders and labor categories"
     },
     {
       "match": "^tests/site-spatial-facts\\.mjs$|^src/(10-defs-buildings|31-placement|31-site-inspector|40-pathfinding|45-villager-ai|46-scenario-engine|48-first-30|61-game-api)\\.js$",
@@ -2441,6 +2461,7 @@
   ],
   "reference": [
     "selector",
+    "road-facts",
     "site-spatial-facts",
     "production-facts",
     "budget",

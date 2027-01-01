@@ -253,8 +253,8 @@ function laborBuckets(){
  const b={working:0,traveling:0,idle:0,settling:0};
  for(const v of villagers){
   if(!readyWorker(v)){b.settling++;continue}
-  if(['working','building','workingRock','clearingSite'].includes(v.state))b.working++;
-  else if(['toPickup','toWork','toBuild','toSupply','toSite','toRock','return'].includes(v.state))b.traveling++;
+  if(['working','building','workingRock','clearingSite','workingRoad'].includes(v.state))b.working++;
+  else if(['toPickup','toWork','toBuild','toSupply','toSite','toRock','return','toRoad'].includes(v.state))b.traveling++;
   else b.idle++;
  }
  return b;

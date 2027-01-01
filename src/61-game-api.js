@@ -780,7 +780,7 @@ function gameApiClearingCount(tool='quarry'){
 function gameApiRoadPath(from,to){
  const okPt=p=>p&&typeof p==='object'&&Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.z>=0&&p.x<GRID_W&&p.z<GRID_H;
  if(!okPt(from)||!okPt(to))return {ok:false,why:'起点和终点需要地图内整数坐标 x z',path:[],fresh:[],wood:0,bridges:0};
- const path=roadPath({x:from.x,z:from.z},{x:to.x,z:to.z});
+ const path=roadPathTiles(grid[from.z*GRID_W+from.x],grid[to.z*GRID_W+to.x]);
  if(!path.length)return {ok:false,why:'道路不通：起点和终点需在陆地或已有道路上，并避开建筑',path:[],fresh:[],wood:0,bridges:0};
  const q=roadQuote(path);
  return {ok:!q.why,why:q.why||'',path:path.map(t=>[t.x,t.z]),fresh:q.fresh.map(t=>[t.x,t.z]),
