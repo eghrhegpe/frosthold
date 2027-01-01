@@ -49,31 +49,41 @@ node experiments/d-logistics-batch-experiment.mjs --seeds=77 --years=6 --modes=l
 结果 JSON 中查看 `results[].buildingLabor`；新增代码仅观察，不影响对局轨迹（L0 seed77 六年最终结果与接入前一致：pop11 / 粮113.16 / 木36 / 工具1）。
 
 
-## 村民流动性账（第二轮补充）
+## 村民流动性账与离岗原因（第二轮补充，已修正施工岗位误计）
 
-在同一个只读观察器里新增了村民岗位流水账：按“村民进入某个生产建筑岗位”记一次 `entry`，统计每次入岗的首次有效工作延迟、有效工作秒数、完成批数、离岗后的下一项任务，以及 10/30 秒内重新回到同一建筑的比例。只统计生产建筑岗位，不统计农田/搬运/施工等非建筑岗位切换。
+在只读观察器中新增村民岗位流水账，并把“零批离岗”按原因拆开。口径修正：`entry` 只统计**已完工**生产建筑岗位（`progress>=1`），排除施工期 `v.job` 指向工地蓝图的误计；`cycles` 为成功完成一次实际产出的 `work` 次数；`mode` 对护林小屋区分 `cut`（采伐）与 `plant`（补种）。
 
-| 建筑 | 入岗次数（六年） | 零批离岗 | 工作秒中位数 | 首次有效工作延迟（中位/p90） | 30秒内回岗 | 离岗后主要去向（L0） |
+| 建筑 | 入岗次数（L0） | 零批离岗（L0） | 工作秒中位 | 首次有效工作延迟（中位/p90） | 30秒内回岗 | 离岗原因（L0） |
 |---|---:|---:|---:|---:|---:|---|
-| 采集 gather (L0) | 190 | 10.0% | 10s | 0.9s / 7.6s | 37.4% | haul 169、idle 14 |
-| 护林 lumber (L0) | 174 | **48.9%** | 10s | 6.7s / 12.4s | 25.9% | haul 88、gather 26、farm 9、idle 31 |
-| 劈柴 woodcutter (L0) | 11 | 18.2% | 20s | 0s / 0.1s | 9.1% | haul 8、idle 1 |
-| 水磨 mill (L0) | 5 | 40.0% | 6.5s | 0.4s / 0.4s | 0.0% | haul 3、idle 1、gather 1 |
-| 面包房 bakery (L0) | 9 | 33.3% | 10s | 3.7s / 12.8s | 22.2% | haul 7、idle 2 |
-| 矿场 mine (L0) | 4 | 25.0% | 10s | 5.4s / 5.4s | 25.0% | haul 2、idle 1 |
-| 铁匠铺 blacksmith (L0) | 4 | 75.0% | 0s | 6.5s / 6.5s | 0.0% | haul 2、farm 2 |
-| 采集 gather (L3) | 208 | 12.0% | 10s | 0.8s / 10.5s | 37.5% | haul 167、idle 22 |
-| 护林 lumber (L3) | 133 | **37.6%** | 10s | 6.0s / 15.4s | 22.6% | haul 75、gather 14、farm 20、idle 16 |
-| 水磨 mill (L3) | 3 | 66.7% | 0s | — | 0% | idle 1、gather 1、haul 1 |
-| 面包房 bakery (L3) | 1 | 100% | 0s | — | 0% | haul 1 |
+| 采集 gather | 189 | 9.5% | 10s | 0.9s / 7.6s | 37.6% | batchDoneReleased 171、interruptedMidCycle 18 |
+| 护林 lumber（合计） | 172 | 48.3% | 10s | 6.7s / 12.2s | 26.2% | batchDoneReleased 89、plantingDone 80、leftBeforeWork 3 |
+| ├ 采伐 cut | 74 | **2.7%** | 10s | — | — | batchDoneReleased 72、leftBeforeWork 2 |
+| └ 补种 plant | 98 | **82.7%** | 6s | — | — | plantingDone 80、batchDoneReleased 17、leftBeforeWork 1 |
+| 劈柴 woodcutter | 10 | 10.0% | 20s | 0s / 0.1s | 0% | inputMissingClosed 9、interruptedMidCycle 1 |
+| 水磨 mill | 3 | 0% | 8.3s | 0.4s / 0.4s | 0% | jobLimit0 2、batchDoneReleased 1 |
+| 面包房 bakery | 6 | 0% | 10s | 3.7s / 12.8s | 16.7% | batchDoneReleased 4、inputMissingClosed 2 |
+| 矿场 mine | 3 | 0% | 10s | 1.2s / 1.2s | 33.3% | batchDoneReleased 3 |
+| 铁匠铺 blacksmith | 1 | 0% | 10s | 6.5s / 6.5s | 0% | inputMissingClosed 1 |
 
-- L0 人均生产建筑入岗 6.0 次/年（397 次 / 11 人 / 6 年）；L3 为 4.9 次/年。这个频率本身不算爆炸，但分布很不均。
-- **采集营地的高回岗率（37.4%–37.5%）主要是自搬循环**：离开岗位后的下一项任务 169/190 是 `haul`。这符合当前“生产者完成产出后释放岗位、自己/别人搬运”的设计，不一定是可消除的浪费，但它确实造成了频繁的入岗/离岗切换。
-- **护林小屋是更值得关注的碎片化候选**：L0 有 48.9% 的入岗没有完成任何一批，首次有效工作延迟中位数 6.7s、p90 12.4s，30 秒内回岗 25.9%。这符合“走到建筑、干很短、又离开”的假设，但需要进一步区分是正常轮换/施工优先级，还是无效反复调度。
-- 水磨/面包房/铁匠铺的样本量很小（六年分别只有 5/9/4 次 L0 入岗），目前不能从这些次数下结论；不过水磨没有出现频繁回岗，和它 86.8% `demandIdle` 一致。
-- **没有证据支持全面扩容输入缓存**：高频切换集中在采集自搬和护林短班次，而不是所有加工建筑；下一步若要优化，应先针对护林短班次的真实原因（任务中断点、完成批数、工作优先级）做最小实验，或把采集自搬循环与专职搬运实验分开。
+L3（seed77，六年）主要差异：
 
-口径提醒：`entry` 以 `v.job` 成为生产建筑对象为准；`cycles` 来自生产规则成功完成一次 `work` 的计数；`nextTask` 是离岗后下一村民 tick 首帧观察到的任务类型；小样本类型（水磨/铁匠/面包房）的比例仅供参考。
+| 建筑 | 入岗次数 | 零批离岗 | 离岗原因 |
+|---|---:|---:|---|
+| 采集 gather | 207 | 11.6% | batchDoneReleased 180、interruptedMidCycle 22、outputFull 4、leftBeforeWork 1 |
+| 护林 lumber（合计） | 131 | 36.6% | batchDoneReleased 83、plantingDone 43、interruptedMidCycle 4、leftBeforeWork 1 |
+| ├ 采伐 cut | 70 | **5.7%** | batchDoneReleased 66、interruptedMidCycle 4 |
+| └ 补种 plant | 61 | 72.1% | plantingDone 43、batchDoneReleased 17、leftBeforeWork 1 |
+| 劈柴 woodcutter | 9 | 0% | inputMissingClosed 9 |
+| 水磨 mill | 1 | 0% | outputFull 1 |
+| 面包房 bakery | 0（无生产入岗） | — | — |
+
+### 结论修正
+
+- **之前把护林小屋 48.9% 零批离岗当作“碎片化候选”，这个判断需要修正。** 拆分后，护林采伐 `cut` 的零批离岗只有 **2.7%（L0）/ 5.7%（L3）**，几乎每次入岗都能完成 1 批；48.3% 的零批主要来自 **补种任务**（补种完成本来就不产出木材批次，`plantingDone` 80 次）。护林没有明显“走到树边没砍完就被切走”的问题。
+- **采集营地的高回岗率仍是自搬循环**：189 次入岗中 171 次是 `batchDoneReleased`，即完成一批后释放岗位去搬运，再回来重新入岗；真正 `interruptedMidCycle` 只有 18 次（9.5%），L3 为 22/207（10.6%）加 4 次 `outputFull`。这是当前生产者自搬设计的正常代价，不是大规模无效调度。
+- **劈柴场**：L0 10 次入岗中 9 次 `inputMissingClosed`，L3 9 次全部如此；再次确认它的问题是缺木材输入后岗位关闭，不是反复启停。
+- **水磨 / 面包房 / 铁匠铺**：L0 分别只有 3 / 6 / 1 次有效生产入岗，没有零批碎片化迹象；水磨 L3 唯一一次入岗以 `outputFull` 结束，和前面的 L3 满停结果一致。样本量仍小，不能外推到更大人口。
+- **总体判断**：共享劳动力池 + 动态开关的调度并没有出现“普遍反复启停”的证据；之前唯一像碎片化的护林数据其实是正常补种。现阶段没有理由做缓存扩容或调度规则改动；采集自搬的 37.6% 回岗率是已知机制的伴生现象，若以后要动它，应作为“自搬 vs 专业搬运”实验的一部分，而不是当作缓存 bug。
 
 ## 下一步若要精炼
 

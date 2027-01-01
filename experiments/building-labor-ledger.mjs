@@ -61,15 +61,56 @@ export function makeBuildingLaborLedger(){
     const prevExit = lastExit.get(key);
     const reentryGap = Number.isFinite(prevExit) ? t - prevExit : null;
     const e = {actor: a.id, buildingId: b.id, type: b.type, enterT: t, exitT: null,
-      firstWorkT: null, workSeconds: 0, cycles: 0, reentryGap, nextTask: null};
+      firstWorkT: null, workSeconds: 0, cycles: 0, reentryGap, nextTask: null,
+      mode: b.type === 'lumber' ? 'unknown' : 'default', exitReason: null};
     flowEntries.push(e);
     a.current = e;
     a.entries++;
   }
+
+  function hasInputMissing(b){
+    if(b.type === 'mill'){
+      const local = Number(b.millGrain) || 0;
+      if(local > 1e-9) return false;
+      const target = Number(fn?.flourBufferTarget?.() || 0);
+      const committed = Number(fn?.flourCommitted?.() || 0);
+      const millable = Number(fn?.millableGrain?.() || 0);
+      return !(target <= 0 || millable <= 1e-9 || committed >= target - 1e-9);
+    }
+    if(typeof fn?.buildingHasInputBuffer === 'function' && fn.buildingHasInputBuffer(b)){
+      for(const e of fn.buildingInputEntries(b.type)){
+        const need = Number(e.need || e.batch || 1);
+        if(typeof fn.buildingInputReady === 'function' && !fn.buildingInputReady(b, e.key, need)) return true;
+      }
+    }
+    return false;
+  }
+  function classifyExitReason(e, v, t){
+    const b = (sim?.buildings || []).find(x => x && x.id === e.buildingId);
+    if(!b || b.removed || !(b.progress >= 1)) return 'buildingRemoved';
+    if(b.active === false || (b.staffLimit ?? 1) <= 0) return 'disabled';
+    if(typeof fn?.productionStockStopped === 'function' && fn.productionStockStopped(b)) return 'targetStopped';
+    if(typeof fn?.buildingOutputFull === 'function' && fn.buildingOutputFull(b)) return 'outputFull';
+    const limit = typeof fn?.jobLimit === 'function' ? fn.jobLimit(b) : 1;
+    if(!(limit > 0)){
+      if(e.type === 'mill'){
+        const target = Number(fn?.flourBufferTarget?.() || 0);
+        if(target <= 0) return 'demandClosed';
+      }
+      if(hasInputMissing(b)) return 'inputMissingClosed';
+      return 'jobLimit0';
+    }
+    if(e.cycles > 0) return 'batchDoneReleased';
+    if(e.type === 'lumber' && e.mode === 'plant') return e.workSeconds > 0 ? 'plantingDone' : 'leftBeforeWork';
+    if(e.workSeconds > 0) return 'interruptedMidCycle';
+    return 'leftBeforeWork';
+  }
+
   function closeEntry(v, a, t){
     const e = a.current;
     if(!e) return;
     e.exitT = t;
+    e.exitReason = classifyExitReason(e, v, t);
     const key = a.id + '|' + e.buildingId;
     lastExit.set(key, t);
     a.pending.push(e);
@@ -79,7 +120,10 @@ export function makeBuildingLaborLedger(){
     const a = actorState(v);
     for(const e of a.pending){ e.nextTask = ROLE_OF_TASK(v); }
     a.pending.length = 0;
-    const b = v?.job && TYPES.has(v.job.type) ? v.job : null;
+    const b = v?.job && TYPES.has(v.job.type) && v.job.progress >= 1 && !v.job.removed ? v.job : null;
+    if(a.current && b && a.current.buildingId === b.id && a.current.type === 'lumber'){
+      a.current.mode = v.planting ? 'plant' : (Number.isInteger(v.treeId) ? (v.treeId < 0 ? 'plant' : 'cut') : 'unknown');
+    }
     if(a.current && (!b || a.current.buildingId !== b.id)){
       closeEntry(v, a, t);
     }
@@ -195,7 +239,7 @@ export function makeBuildingLaborLedger(){
       const tok = bs(v, ready, ...rest);
       const now = Number(sim?.gameTime) || 0;
       observeActorStart(v, now);
-      tok._bldJob = v?.job && TYPES.has(v.job.type) ? v.job : null;
+      tok._bldJob = v?.job && TYPES.has(v.job.type) && v.job.progress >= 1 && !v.job.removed ? v.job : null;
       tok._bldState = v?.state || '';
       return tok;
     };
@@ -289,6 +333,13 @@ export function makeBuildingLaborLedger(){
       if(e.reentryGap != null && e.reentryGap <= 10) r.reentry10++;
       if(e.reentryGap != null && e.reentryGap <= 30) r.reentry30++;
       const nt = e.nextTask || 'unknown'; r.nextTasks[nt] = (r.nextTasks[nt] || 0) + 1;
+      const er = e.exitReason || 'unknown'; r.exitReasons = r.exitReasons || {}; r.exitReasons[er] = (r.exitReasons[er] || 0) + 1;
+      if(e.mode && e.mode !== 'default'){
+        const mr = (r.modes ||= {}); const mid = e.mode;
+        const m = mr[mid] ||= {entries: 0, zeroBatch: 0, work: [], batches: [], exitReasons: {}};
+        m.entries++; if(e.cycles === 0) m.zeroBatch++; m.work.push(e.workSeconds); m.batches.push(e.cycles);
+        m.exitReasons[er] = (m.exitReasons[er] || 0) + 1;
+      }
     }
     const out = {};
     for(const [type, r] of Object.entries(byType)){
@@ -310,7 +361,9 @@ export function makeBuildingLaborLedger(){
         reentryWithin10s: r.reentry10,
         reentryWithin30s: r.reentry30,
         reentryWithin30sPct: pct2(r.reentry30, r.entries),
-        nextTasks: r.nextTasks
+        nextTasks: r.nextTasks,
+        exitReasons: r.exitReasons || {},
+        modes: r.modes ? Object.fromEntries(Object.entries(r.modes).map(([k,m])=>[k,{entries:m.entries, zeroBatchPct:pct2(m.zeroBatch,m.entries), workSecMedian:Math.round(10*median(m.work))/10, batchesMedian:median(m.batches), exitReasons:m.exitReasons}])) : undefined
       };
     }
     return {
