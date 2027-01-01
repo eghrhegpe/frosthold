@@ -295,7 +295,8 @@ function gameApiChallengeState(){
   summary:lesson.summary||null,
  };
 }
-// 状态 revision：同一状态稳定、任何可观察变化后变化；调用方用它在动作后作废动作目录/选址缓存。
+// 决策 revision：涵盖时间、地形、存量及选定管理配置，不是完整观察或快照校验。
+// 动作后应重新查询；选址缓存使用独立依赖键。
 function gameApiStateRevision(){
  // 不复用含随机世界实例 id 的选址缓存指纹，保证同种子/同存档在重载后 revision 一致。
  let s='W'+WORLD.seed+':'+WORLD.width+':'+WORLD.height+'|G';
@@ -307,6 +308,8 @@ function gameApiStateRevision(){
  s+='|PG'+villagers.length+'|BF';
  for(const b of buildings){
   if(!b||b.removed)continue;
+  const forest=b.type==='lumber'?forestOptions(b):null;
+  s+='M'+JSON.stringify([b.stopAt??null,isField(b)?[fieldCropId(b),!!b.fallow]:null,forest?[!!forest.cut,!!forest.plant,b.plantSpecies||'oak']:null])+';';
   s+=b.id+':'+Math.round((b.progress||0)*1e4)+':'+(b.staffLimit??'')+':'+(b.active!==false?1:0)+':'+(b.materialsDelivered||0)+':'+(b.materialsInTransit||0)+':'+(b.priority||1)+':'+(b.manual?1:0)+':'+Math.round((b.upgradeProgress??-1)*100)+(b.variant?':'+b.variant:'')+';';
  }
  s+='|RC'+JSON.stringify(roleCaps||{})+'|WO'+JSON.stringify(workOptions||{});

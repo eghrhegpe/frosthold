@@ -603,4 +603,14 @@ test('dedupe scan preserves string bytes, narrows ID stripping, and reports same
  assert.ok(r.review.some(x=>x.code==='REVIEW-BODY-SAME-FILE'));assert.ok(r.review.some(x=>x.code==='REVIEW-BODY-CROSS-FILE'));
  const live=scanFiles(repoRoot);assert.equal(live.blocking.length,0,JSON.stringify(live.blocking));
 });
+test('AI receipt requires all eleven unique contracts, including dorm construction',()=>{
+ const cmd=['node','tests/game-api-ai-contracts.mjs'];
+ const rows=Array.from({length:11},(_,i)=>'PASS AC'+(i+1)+' fixture');
+ const summary='AI CONTRACT TESTS 11/11 passed';
+ const full=[...rows,summary].join('\n');
+ assert.ok(resultOK(cmd,0,full));
+ assert.ok(!resultOK(cmd,0,[...rows.slice(0,10),summary].join('\n')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS AC11 fixture','PASS AC10 duplicate')));
+ assert.ok(!resultOK(cmd,0,full.replace('11/11','10/10')));
+});
 console.log(`TEST PLAN CONTRACTS ${passed}/${passed} passed`);

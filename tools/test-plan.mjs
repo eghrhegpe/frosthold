@@ -157,6 +157,11 @@ export function resultOK(argv,status,output){
    return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
   }catch{return false;}
  }
+ if(argv.includes('tests/game-api-ai-contracts.mjs')){
+  const expected=Array.from({length:11},(_,i)=>i+1).join(',');
+  const rows=[...output.matchAll(/^PASS AC(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+  return [...output.matchAll(/^AI CONTRACT TESTS 11\/11 passed$/gm)].length===1&&rows.join(',')===expected;
+ }
  if(argv.includes('tests/demolition-rule.mjs')){
   const rows=[...output.matchAll(/^PASS DG(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
   return /^DEMOLITION-RULE-CONTRACTS 6\/6$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6';

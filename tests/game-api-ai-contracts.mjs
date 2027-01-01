@@ -56,6 +56,32 @@ test('AC2 revision 同状态稳定、动作后变化、拒绝零副作用、重�
   assert.equal(api.advance(1).ok, true);
   const r2 = api.observe().revision;
   assert.notEqual(r2, r1, '推进时间后 revision 必须变化');
+
+  const managed=bootGame(11,{challenge:true}), a=managed.api;
+  const start=a.observe(), farm=start.buildings.find(b=>b.type==='plot'), lumber=start.buildings.find(b=>b.type==='lumber');
+  assert.ok(farm&&lumber,'challenge fixture must have existing plot and forestry building');
+  for(const action of [
+    ...[0,10.125,'auto'].map(value=>({type:'setStopAt',buildingId:lumber.id,value})),
+    {type:'setFieldCrop',buildingId:farm.id,crop:'beans'},
+    {type:'setFallow',buildingId:farm.id,fallow:true},
+    ...['cut','plant'].map(key=>({type:'setForestOption',buildingId:lumber.id,key,enabled:false})),
+    {type:'setForestSpecies',buildingId:lumber.id,species:'pine'},
+  ]){
+    const before=a.revision();
+    assert.ok(a.execute(action).ok,JSON.stringify(action));
+    const after=a.revision();
+    assert.notEqual(after,before,JSON.stringify(action));
+    assert.equal(a.observe().time,start.time,'management action must not advance time');
+    assert.equal(a.legalActions({sites:false}).revision,after);
+    assert.ok(a.execute(action).ok);
+    assert.equal(a.revision(),after,'repeated setting should be stable');
+  }
+  const final=a.revision();
+  assert.equal(a.execute({type:'setStopAt',buildingId:lumber.id,value:-1}).ok,false);
+  assert.equal(a.revision(),final);
+  assert.ok(managed.sim.save());
+  const managedReload=bootGame(11,{challenge:true,nativeRaw:managed.sim.savedRaw});
+  assert.equal(managedReload.api.revision(),final,'managed revision must survive native reload');
 });
 
 test('AC3 挑战账本完整：年度历史、目标与奖励进度、旧字段兼容', () => {
