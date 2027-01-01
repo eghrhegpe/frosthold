@@ -163,7 +163,7 @@ function gameApiBuildingBlockers(b,work){
   if(b.type==='mill'&&flourBufferTarget()>0&&flourCommitted()>=flourBufferTarget()-1e-9)out.push({code:'flourBufferFull',text:'面粉缓冲已满足'});
   if(b.type==='hall'&&flourBufferTarget()<=0)out.push({code:'noFlourDemand',text:'没有启用中的面包房需要面粉，手磨待命'});
   if(b.type!=='mill'&&b.type!=='hall'&&typeof buildingHasInputBuffer==='function'&&buildingHasInputBuffer(b)&&b.inputs){
-   for(const e of buildingInputEntries(b.type)){
+   for(const e of buildingInputEntries(b.type,b.variant)){
     if(!buildingInputReady(b,e.key,e.need)){
      const local=buildingInputStock(b,e.key),global=resources[e.key]??0;
      out.push({code:'missingInput',key:e.key,text:`缺少${e.label}（本楼 ${gameApiRound(local,1)}/${e.need}，全村 ${gameApiRound(global,1)}）`});
@@ -212,6 +212,9 @@ function gameApiBuildingSummary(b,index){
  if(b.type==='granary'){
   o.variant=b.variant||null;o.label=b.variant===granaryUpgrade.variant?granaryUpgrade.label:o.label;
   o.storageCapacity=storageCapacity(b);
+ }
+ if(b.type==='blacksmith'){
+  o.variant=b.variant||null;o.label=b.variant===blacksmithUpgrade.variant?blacksmithUpgrade.label:o.label;
  }
  if(b.upgradeProgress!=null)o.upgradeProgress=b.upgradeProgress;
  if(b.type==='lumber'){const fo=forestOptions(b);o.forestCut=!!fo.cut;o.forestPlant=!!fo.plant;o.plantSpecies=b.plantSpecies||'oak';}
@@ -403,7 +406,7 @@ function gameApiBuildingActionDescriptors(b,want=()=>true){
   const dr=demolitionBlockReason(b);
   out.push({type:'demolish',buildingId:b.id,building:b.type,allowed:!dr,reasons:dr?['demolish_guard']:[],reason:dr});
  }
- const upgrade=(want(houseUpgrade.action)||want(granaryUpgrade.action))?buildingUpgrade(b):null;
+ const upgrade=buildingUpgradeActions.some(want)?buildingUpgrade(b):null;
  if(upgrade&&want(upgrade.action)&&b.upgradeProgress==null){
   const reasons=[],shortage=buildingShortage({stone:upgrade.stone});
   if(b.active===false)reasons.push('inactive');
@@ -475,7 +478,7 @@ function gameApiLegalActions(options={}){
  }
  if(want('planRoad'))actions.push({type:'planRoad',allowed:true,reasons:[],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,woodPerTile:roadPriceWood(false),bridgeWood:roadPriceWood(true)});
  if(want('cancelRoad'))for(const j of gameApiRoadJobsSummary())actions.push({type:'cancelRoad',x:j.x,z:j.z,cost:j.cost,allowed:true,reasons:[]});
- if(['setActive','setPriority','demolish',houseUpgrade.action,granaryUpgrade.action,'setStaff','setFieldAuto','setFieldCrop','setFallow','setStopAt','setForestOption','setForestSpecies'].some(want))
+ if(['setActive','setPriority','demolish',...buildingUpgradeActions,'setStaff','setFieldAuto','setFieldCrop','setFallow','setStopAt','setForestOption','setForestSpecies'].some(want))
   for(const b of buildings)if(b&&!b.removed)actions.push(...gameApiBuildingActionDescriptors(b,want));
  if(want('setRoleCap'))for(const role of gameApiRoleKeys()){
   actions.push({type:'setRoleCap',role,current:roleCaps[role]??null,defaultCap:gameApiRoleDefaultCap(role),min:0,allowed:true,reasons:[]});
@@ -611,7 +614,7 @@ function gameApiExecute(action){
   for(let i=0;i<tickCount;i++)stepWorld(GAME_API_DT);
   return {ok:true,result:{advanced:gameApiRound(tickCount*GAME_API_DT,2),time:gameApiRound(gameTime,2)}};
  }
- if(type===houseUpgrade.action||type===granaryUpgrade.action){
+ if(buildingUpgradeActions.includes(type)){
   const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
   const b=v.b,upgrade=buildingUpgrade(b);
   if(upgrade?.action!==type||b.upgradeProgress!=null||b.active===false)return gameApiFail('只能升级已启用、已完工且未在改造的对应建筑','blocked');

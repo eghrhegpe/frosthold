@@ -31,11 +31,19 @@ function buildingHasInputBuffer(b) {
   return !!(spec && spec.key && spec.batch > 0);
 }
 // 一座建筑所有输入缓存条目（主原料在前，燃料/辅料在后）。
-function buildingInputEntries(type) {
+// 每个条目带 refill（单次补料量）：默认等于 batch；升级变体可扩大补料批（如分料架铁匠铺一次补 2 炉），
+// 但 batch（开工所需/批数换算）、capacity（槽位容量）与 need（开一批所需）保持不变。
+function buildingInputEntries(type, variant) {
   const spec = buildingBufferSpec(type);
   if (!spec || !spec.key) return [];
+  const refillFor = (key, batch) => typeof buildingUpgradeRefill === 'function' ? buildingUpgradeRefill(type, variant, key, batch) : batch;
   const entries = [{ key: spec.key, batch: spec.batch, capacity: spec.capacity, label: spec.label, need: spec.batch, primary: true }];
-  if (spec.fuel) entries.push({ ...spec.fuel, need: spec.fuel.need || 1, primary: false });
+  entries[0].refill = refillFor(entries[0].key, entries[0].batch);
+  if (spec.fuel) {
+    const fuel = { ...spec.fuel, need: spec.fuel.need || 1, primary: false };
+    fuel.refill = refillFor(fuel.key, fuel.batch);
+    entries.push(fuel);
+  }
   return entries;
 }
 function buildingInputEntry(b, key) {
@@ -46,7 +54,7 @@ function buildingInputEntry(b, key) {
     if (!(capacity > 0)) return null;
     return { key: 'firewood', batch: 2, capacity, need: 1, label: '木柴', primary: false, housing: true };
   }
-  return buildingInputEntries(b?.type).find(e => e.key === key) || null;
+  return buildingInputEntries(b?.type, b?.variant).find(e => e.key === key) || null;
 }
 // 目标建筑能否接收某类输入：必须未拆除、已完工，且该建筑（含住宅燃料槽）确实有对应缓存槽位。
 // 读档重绑与 finishLot 交付都用它做最后一道校验，避免同坐标换了建筑类型后把物资锁进错误 inputs。
@@ -186,8 +194,14 @@ function offerBuildingInputLot(v, b, key) {
   if(entityMaterialsEnabled()&&b?.type==='woodcutter'&&!buildingWantsInputSupply(b))return null;
   const entry = buildingInputEntry(b, key);
   if (!entry || !(buildingHasInputBuffer(b) || entry.housing)) return null;
-  const amount = Math.min(entry.batch, buildingInputRoom(b, key),key==='wood'?woodcutterOrderNeed(b):Infinity);
-  if (!(amount > 1e-8) || !buildingCanTakeGlobalInput(b, key, amount)) return null;
+  const refill = entry.refill || entry.batch;
+  let amount = Math.min(refill, buildingInputRoom(b, key), key==='wood'?woodcutterOrderNeed(b):Infinity);
+  if (!(amount > 1e-8)) return null;
+  // 全村库存不足一整次翻倍补料时退回旧的一批，避免矿石少量入账时整座楼收不到料。
+  if (!buildingCanTakeGlobalInput(b, key, amount)) {
+    if (amount > entry.batch && buildingCanTakeGlobalInput(b, key, entry.batch)) amount = entry.batch;
+    else return null;
+  }
   if (b.removed || b.progress < 1 || b.active === false) return null;
   if (!buildingApproach(b, v)) return null;
   // 选择真实有库存的来源点：面粉可能在某座粮仓或中央堆场，其他资源都从堆场取。
@@ -257,13 +271,15 @@ function offerBuildingInputSupply(v, targets, tried, urgent = false) {
     // 注意不能直接调用 productionJobStopped：铁匠铺/面包房缺本地原料时它也会返回 true，
     // 那会让“缺料→不补料→永远缺料”形成死循环。
     if (!buildingWantsInputSupply(b)) continue;
-    for (const entry of buildingInputEntries(b.type)) {
+    for (const entry of buildingInputEntries(b.type, b.variant)) {
       // urgent=true 只给“本地不够开一批/不够烧一轮”的条目补料；false 才把缓存补到容量上限。
       const have = (buildingInputStock(b, entry.key) || 0) + buildingInputIncoming(b, entry.key);
       if (urgent && have + 1e-9 >= entry.need) continue;
       const room = buildingInputRoom(b, entry.key);
       if (room + 1e-9 < entry.batch) continue;
-      const orderAmount=Math.min(entry.batch,room,entry.key==='wood'?woodcutterOrderNeed(b):Infinity);if(!(orderAmount>1e-8)||!buildingCanTakeGlobalInput(b,entry.key,orderAmount))continue;
+      let orderAmount=Math.min(entry.refill||entry.batch,room,entry.key==='wood'?woodcutterOrderNeed(b):Infinity);
+      if(!(orderAmount>1e-8))continue;
+      if(!buildingCanTakeGlobalInput(b,entry.key,orderAmount)){if(orderAmount>entry.batch&&buildingCanTakeGlobalInput(b,entry.key,entry.batch))orderAmount=entry.batch;else continue;}
       candidates.push({ b, entry, d: Math.hypot(b.x - v.x, b.z - v.z) });
     }
   }
@@ -345,11 +361,12 @@ function buildingCacheSummary(b) {
   const out = `${buildingUnclaimedOutput(b)}/${spec.outputWait} 批`;
   if (!spec.key) return `成品暂存 ${out}`;
   if (b.type === 'mill') return `原粮缓存 ${(b.millGrain || 0).toFixed(1)}/${spec.capacity} · 成品待运 ${out}`;
-  const parts = buildingInputEntries(b.type).map(entry => {
+  const parts = buildingInputEntries(b.type, b.variant).map(entry => {
     const local = buildingInputStock(b, entry.key) || 0;
     const batches = Math.floor((local + 1e-9) / entry.batch);
     const capBatches = Math.round(entry.capacity / entry.batch);
-    return `${entry.label}缓存 ${local.toFixed(1)}/${entry.capacity}（${batches}/${capBatches} 批）`;
+    const refillNote = entry.refill > entry.batch ? ` · 每次补 ${entry.refill}` : '';
+    return `${entry.label}缓存 ${local.toFixed(1)}/${entry.capacity}（${batches}/${capBatches} 批${refillNote}）`;
   });
   return `${parts.join(' · ')} · 成品待运 ${out}`;
 }
