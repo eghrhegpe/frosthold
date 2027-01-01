@@ -80,6 +80,12 @@
       "noReuse": true
     },
     {
+      "id": "path-priority",
+      "seconds": 6,
+      "commands": [["node", "tests/path-priority.mjs"]],
+      "coverage": {"seed":[11,37,719,77],"mode":["exact A* reference paths","stone roads","strict and saved-world replay"]}
+    },
+    {
       "id": "housing-info",
       "seconds": 3,
       "commands": [
@@ -1343,6 +1349,7 @@
   ],
   "quick": [
     "selector",
+    "path-priority",
     "housing-info",
     "road-facts",
     "site-spatial-facts",
@@ -1362,6 +1369,7 @@
   ],
   "full": [
     "selector",
+    "path-priority",
     "housing-info",
     "road-facts",
     "site-spatial-facts",
@@ -1754,6 +1762,11 @@
         "selector"
       ],
       "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
+    },
+    {
+      "match": "^tests/path-priority\\.mjs$|^src/40-pathfinding\\.js$",
+      "groups": ["path-priority"],
+      "reason": "stable A* route tie order and exact real replay"
     },
     {
       "match": "^tests/housing-info\\.mjs$|^src/(10-defs-buildings|11-p2-hooks|20-villagers|22-family|31-site-inspector|35-hud|46-scenario-engine|49-economy|61-game-api|70-pages)\\.js$",
@@ -2547,6 +2560,7 @@
   ],
   "reference": [
     "selector",
+    "path-priority",
     "housing-info",
     "road-facts",
     "site-spatial-facts",
