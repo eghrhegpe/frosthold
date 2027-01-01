@@ -4,7 +4,6 @@ function installUpgradePrototypes() {
     ['mill', 'twinMillstones', '双磨盘水磨（预制）', twinMillstonesModel],
     ['bakery', 'coveredPrep', '备料面包房（预制）', coveredPrepBakeryModel],
     ['market', 'coveredStalls', '有棚市集（预制）', coveredStallsMarketModel],
-    ['blacksmith', 'sortingRack', '分料架铁匠铺（预制）', sortingRackSmithyModel],
     ['woodcutter', 'dryingRack', '架空柴棚（预制）', dryingRackWoodcutterModel],
     ['tailor', 'displayBay', '展衣裁缝铺（预制）', displayBayTailorModel],
     ['lumber', 'seedlingYard', '育苗护林小屋（预制）', seedlingYardForesterModel],
@@ -12,6 +11,8 @@ function installUpgradePrototypes() {
     ['gather', 'sortingShelf', '分拣采集小屋（预制）', sortingShelfGatherModel],
     ['mine', 'bracedShaft', '支护矿场（预制）', bracedShaftMineModel],
     ['stonePit', 'derrickYard', '吊架采石场（预制）', derrickYardQuarryModel],
+    ['tradingPost', 'coveredDock', '带顶卸货贸易站（预制）', coveredDockTradingPostModel],
+    ['hunter', 'hideFrame', '晾皮狩猎小屋（预制）', hideFrameHunterModel],
   ]) {
     const base = getBuildingModel(type);
     registerBuildingModel(type, (g, ctx) => {
@@ -134,49 +135,6 @@ function coveredStallsMarketModel(g, { box, roofPart, mats }) {
   for (const x of [-.225, .225]) box(.026, .15, .026, timber, x, 1.632, 1.126);
   box(.56, .24, .075, timber, 0, 1.50, 1.126);
   box(.27, .065, .021, linen, 0, 1.51, 1.17);
-}
-
-function sortingRackSmithyModel(g, { box, roofPart, mats }) {
-  const timber = cottagePaint(0x604333), charcoal = cottagePaint(0x3e444a);
-  const brick = cottagePaint(0x8b8274), ore = cottagePaint(0x697384), tiles = cottagePaint(0x435e68);
-  g.add(createSoilPad({width: 1.94, depth: 1.88, thickness: .09, material: mats.soil}));
-
-  // 左炉右料架，前方仍只有一张铁砧，保留铁匠铺的识别特征。
-  box(.96, .13, 1.26, mats.stone, -.44, .145, -.13);
-  box(.85, .61, .79, brick, -.45, .52, -.29);
-  box(.73, .12, .85, mats.stone, -.45, .24, -.26);
-  box(.83, .115, .84, mats.stone, -.45, .85, -.28);
-  box(.49, .28, .055, mats.dark, -.44, .50, .12);
-  box(.30, .09, .073, mats.fire, -.44, .42, .147);
-  for (const x of [-.72, -.16]) box(.09, .28, .10, mats.stone, x, .50, .14);
-  box(.58, .09, .12, mats.stone, -.44, .66, .14);
-  box(.47, .29, .47, brick, -.57, 1, -.44);
-  box(.35, .72, .35, brick, -.57, 1.49, -.44);
-  roofPart(box(.46, .095, .46, mats.stone, -.57, 1.87, -.44));
-  roofPart(box(.28, .037, .28, charcoal, -.57, 1.927, -.44));
-
-  box(.36, .29, .36, timber, -.17, .29, .56);
-  box(.32, .12, .25, charcoal, -.17, .49, .56);
-  box(.48, .104, .19, charcoal, -.16, .59, .56);
-  box(.21, .047, .072, mats.gold, -.16, .66, .56);
-  box(.31, .16, .34, mats.dark, .02, .3, -.58); // 风箱
-  for (const y of [.218, .393]) box(.34, .046, .39, timber, .02, y, -.58);
-
-  for (const x of [.13, .86]) for (const z of [-.78, .69]) box(.083, 1.28, .083, timber, x, .73, z);
-  for (const z of [-.78, .69]) box(.82, .091, .1, timber, .495, 1.35, z);
-  roofPart(box(.89, .095, 1.74, tiles, .495, 1.487, -.044)).rotation.x = .14;
-  for (const x of [.115, .44, .775]) roofPart(box(.039, .027, 1.70, mats.stone, x, 1.544, -.044)).rotation.x = .14;
-
-  // 上格矿料、下格木柄：不同颜色和剪影，不暗示新增炉或工人。
-  for (const x of [.273, .755]) box(.075, .96, .4, timber, x, .572, .25);
-  for (const y of [.20, .64]) {
-    box(.55, .065, .43, mats.wood, .514, y, .25);
-    box(.49, .10, .057, timber, .514, y+.065, .446);
-  }
-  for (const [x,y,z,s] of [[.39,.76,.23,.18],[.57,.754,.28,.16],[.67,.74,.12,.13],[.49,.872,.18,.13]])
-    box(s,.84*s,s,ore,x,y,z).rotation.y = x*2;
-  for (const [x,y] of [[.4,.29],[.51,.29],[.62,.29],[.47,.37],[.59,.37]])
-    box(.078,.07,.34,mats.wood,x,y,.26);
 }
 
 function dryingRackWoodcutterModel(g, { box, roofPart, mats }) {
@@ -484,4 +442,133 @@ function derrickYardQuarryModel(g, { box, roofPart, mats }) {
   }
   box(.19,.104,.075,mats.stone,-.722,.303,.775).rotation.y=.54;
   box(.055,.054,.374,timber,-.672,.248,.681).rotation.y=.29;
+}
+
+function coveredDockTradingPostModel(g, { box, roofPart, gable, mats }) {
+  const beam=cottagePaint(0x5e493c), plank=cottagePaint(0xa3784f), wall=cottagePaint(0xceb591);
+  const slate=cottagePaint(0x536e83), navy=cottagePaint(0x435776), brass=cottagePaint(0xd7ab5c);
+  const stone=cottagePaint(0x807e74), iron=cottagePaint(0x444743);
+  g.add(createSoilPad({width:2.90,depth:2.83,thickness:.09,material:mats.soil}));
+
+  // 左侧商人小屋保留蓝幌；右侧是有装卸台的车棚，没有第二个交易柜台。
+  g.add(createStonePlinth({width:1.28,depth:1.29,height:.20,material:stone,x:-.69,z:-.56}));
+  box(1.26,1.02,1.25,wall,-.69,.71,-.56);
+  for (const x of [-1.29,-.09]) for (const z of [-1.16,.042]) box(.107,1.04,.096,beam,x,.72,z);
+  for (const y of [.36,1.14]) box(1.25,.081,.075,beam,-.69,y,.073);
+  gable(1.26,1.25,1.216,.53,.074,wall,slate,beam,-.69,-.56);
+  const door=createDoor({width:.39,height:.73,depth:.075,slabMaterial:beam,
+    handleMaterial:brass,handleSize:.046,handleDepth:.035,handleX:.113,handleY:.35,handleZ:.055});
+  door.position.set(-.91,.20,.087); g.add(door);
+  box(.51,.11,.36,stone,-.91,.145,.258);
+  const window=createWindow({width:.30,height:.28,depth:.058,frameMaterial:beam,
+    glassMaterial:mats.gold,glassWidth:.20,glassHeight:.18,glassDepth:.027,glassZ:.04});
+  window.position.set(-.408,.764,.091); g.add(window);
+  box(.482,.056,.056,beam,-.738,1.193,.306);
+  box(.395,.059,.283,beam,-.738,1.191,.201);
+  box(.365,.319,.046,navy,-.738,1.008,.318);
+  box(.215,.042,.017,brass,-.738,1.03,.347);
+  box(.061,.12,.019,brass,-.738,1.03,.347);
+
+  box(1.39,.19,.63,stone,.674,.189,-.902);
+  box(1.395,.079,.66,plank,.674,.32,-.902);
+  for (const x of [0,1.286]) for (const z of [-1.21,.53]) {
+    box(.167,.13,.162,stone,x,.155,z);
+    box(.107,1.36,.112,beam,x,.89,z);
+    box(.075,.349,.088,beam,x,1.39,z+(z>0?-.084:.084)).rotation.x=z>0?.54:-.54;
+  }
+  for (const x of [0,1.286]) box(.126,.115,1.87,beam,x,1.514,-.34);
+  for (const z of [-1.20,.532]) box(1.399,.106,.13,beam,.645,1.468,z);
+  for (let i=0;i<9;i++) {
+    const x=.008+i*.163;
+    roofPart(box(.168,.078,1.999,i%3===0?navy:slate,x,1.705-x*.141,-.36)).rotation.z=-.14;
+  }
+  roofPart(box(1.463,.112,.087,beam,.665,1.592,.628)).rotation.z=-.14;
+
+  const crate=(x,y,z,w,h,d)=>{
+    box(w,h,d,plank,x,y,z);
+    for (const dx of [-.34,.34]) box(w*.13,h+.012,d+.027,beam,x+dx*w,y,z);
+    box(w+.014,.045,d+.042,beam,x,y-h*.34,z);
+  };
+  crate(.25,.505,-.941,.39,.291,.37);
+  crate(.72,.528,-.967,.44,.338,.405);
+  box(.288,.22,.361,mats.sack,1.12,.47,-.91);
+
+  // 一辆木斗货车沿卸货台停放，前院留出辨认车轮和车辕的空间。
+  const x=.66,z=.355;
+  box(.536,.066,.74,beam,x,.386,z);
+  for (const s of [-1,1]) {
+    box(.068,.214,.742,plank,x+s*.263,.506,z);
+    box(.053,.061,.448,beam,x+s*.206,.387,.919).rotation.x=-.09;
+  }
+  for (const s of [-1,1]) box(.46,.202,.061,plank,x,.502,z+s*.345);
+  box(.76,.065,.064,iron,x,.31,z+.035);
+  const tireGeo=new THREE.CylinderGeometry(.223,.223,.073,10);
+  const hubGeo=new THREE.CylinderGeometry(.159,.159,.023,10);
+  for (const s of [-1,1]) {
+    for (const [geo,mat,dx] of [[tireGeo,iron,.346],[hubGeo,plank,.386]]) {
+      const wheel=new THREE.Mesh(geo,mat);
+      wheel.position.set(x+s*dx,.313,z+.035);
+      wheel.rotation.z=Math.PI/2; wheel.castShadow=wheel.receiveShadow=true; g.add(wheel);
+    }
+    box(.058,.093,.092,iron,x+s*.399,.313,z+.035);
+  }
+  crate(x,.553,.165,.385,.259,.288);
+  box(.336,.169,.24,mats.sack,x,.505,.473);
+  for (const [px,pz] of [[-.25,.69],[-.53,.994],[-1.02,.795],[-.86,1.18],[1.19,1.063]])
+    box(.214,.031,.142,stone,px,.101,pz).rotation.y=px*.28;
+}
+
+function hideFrameHunterModel(g, { box, roofPart, gable, mats }) {
+  const logs=cottagePaint(0x916b50), beams=cottagePaint(0x554138), roof=cottagePaint(0x79554e);
+  const shake=cottagePaint(0x926754), hide=cottagePaint(0xc18b5b), fur=cottagePaint(0xa87654);
+  const cord=cottagePaint(0xe1c79b), horn=cottagePaint(0xd4b594);
+  g.add(createSoilPad({width:1.92,depth:1.89,thickness:.086,material:mats.soil}));
+
+  // 鹿角标出木屋入口；前院只保留一个用于张皮的斜撑木架。
+  g.add(createStonePlinth({width:1.13,depth:1.08,height:.15,material:mats.stone,x:-.313,z:-.351}));
+  for (let i=0;i<6;i++) box(i%2===0?1.10:1.058,.145,1.024,i%3===0?beams:logs,-.313,.224+i*.144,-.351);
+  for (const x of [-.823,.197]) for (const z of [-.823,.132]) box(.078,.87,.079,beams,x,.584,z);
+  gable(1.08,1.03,1.017,.53,.071,logs,roof,beams,-.313,-.351);
+  const run=.611, drop=.53*run/.54, slope=Math.hypot(run,drop);
+  for (const side of [-1,1]) for (const z of [-.78,-.562,-.344,-.126,.092]) {
+    roofPart(box(slope*.89,.034,.026,shake,-.313+side*.30,1.407,z)).rotation.z=-side*Math.atan2(drop,run);
+  }
+  const door=createDoor({width:.342,height:.64,depth:.081,slabMaterial:beams,
+    handleMaterial:horn,handleSize:.037,handleDepth:.035,handleX:.102,handleY:.302,handleZ:.05});
+  door.position.set(-.419,.155,.169); g.add(door);
+  box(.477,.081,.296,mats.stone,-.419,.126,.264);
+  const win=createWindow({width:.22,height:.207,depth:.052,frameMaterial:beams,
+    glassMaterial:mats.gold,glassWidth:.128,glassHeight:.116,glassDepth:.023,glassZ:.031});
+  win.position.set(-.019,.675,.178); g.add(win);
+  box(.28,.199,.046,beams,-.405,1.112,.202);
+  box(.11,.13,.049,horn,-.405,1.091,.24);
+  for (const s of [-1,1]) {
+    box(.048,.253,.046,horn,-.405+s*.128,1.22,.255).rotation.z=-s*.59;
+    box(.049,.17,.047,horn,-.405+s*.224,1.344,.255).rotation.z=-s*.28;
+    box(.038,.143,.036,horn,-.405+s*.175,1.283,.254).rotation.z=s*.36;
+  }
+
+  const z=.57;
+  for (const x of [.139,.87]) {
+    box(.134,.109,.194,mats.stone,x,.143,z);
+    box(.074,1.104,.085,beams,x,.70,z);
+    box(.059,.792,.065,logs,x,.471,.337).rotation.x=.61;
+  }
+  for (const y of [.325,1.223]) box(.858,.067,.084,logs,.504,y,z);
+  const tether=(a,b)=>{
+    const [dx,dy]=[b[0]-a[0],b[1]-a[1]];
+    box(.021,Math.hypot(dx,dy),.024,cord,(a[0]+b[0])/2,(a[1]+b[1])/2,z).rotation.z=Math.atan2(-dx,dy);
+  };
+  // 步进的皮张轮廓与张绳，而不是把方布条挂在杆上。
+  for (const [w,h,x,y] of [[.218,.144,.51,1.038],[.47,.178,.506,.924],
+    [.351,.226,.514,.73],[.487,.119,.509,.562],[.264,.097,.518,.497]]) box(w,h,.047,hide,x,y,z);
+  box(.185,.35,.022,fur,.522,.76,z+.027);
+  for (const [a,b] of [[[.18,1.204],[.384,1.006]],[[.824,1.203],[.634,1.008]],
+    [[.166,.862],[.272,.907]],[[.835,.862],[.739,.909]],[[.189,.35],[.271,.522]],[[.816,.35],[.75,.523]]]) tether(a,b);
+
+  box(.39,.176,.29,beams,-.493,.174,.67);
+  box(.432,.073,.318,logs,-.493,.294,.67);
+  box(.315,.069,.228,fur,-.499,.363,.662);
+  box(.274,.048,.207,hide,-.47,.408,.679);
+  for (const x of [-.812,-.242]) box(.15,.085,.139,mats.stone,x,.127,.849);
 }

@@ -71,6 +71,7 @@
 
 - `node build.mjs`：通过。
 - `node tests/stone-road.mjs`：**6/6 PASS**。
+- `node tests/road-facts.mjs`：**3/3 PASS**（合并 origin/main 的精确道路坐标与工时桶契约后，`roadPathTiles` 共享路径同样通过）。
 - `node tests/depot-ring.mjs`：**12/12 PASS**（现有预警/围死门禁未回归）。
 - `node tests/barn-delivery.mjs`：通过。
 - `node experiments/stone-road-strategy-experiment.mjs --out=...`：通过，结果见 `stone-road-strategy-2027-01-02.json`。
@@ -92,7 +93,7 @@
 1. **桌面首屏工具栏可见性**：现有桌面布局把 `#buildbar` 的多数按钮折叠/隐藏，默认首屏只看到“旋转/速度”等；`stoneRoad` 存在于 DOM 且 JS/真实指针点击均生效，但未额外截图确认桌面展开后的按钮区域，移动端/建造页卡片走 `buildItems` 同组逻辑，未单独做手机视口截图。
 2. **数值平衡**：1.65× 移速、1 石/格只在受控行走探针与 1 年物流 smoke 验证，未跑 12 年完整经济对照；是否过高或过低需后续经济实验确认。
 3. **不支持的功能**：石路不做跨水石桥、不做木路原地升级（需要先拆再铺，拆除只退一半），这是本轮明确的范围限制；若玩家需要升级应另立机制。
-4. **既有 Game API 坐标偏差**：`api.roadPath({x,z},{x,z})` 传整数格坐标时会走 UI `roadPath` 的 `planCell` 减 0.5 偏移，实测 tile `[4,0]` 返回路径 `[14,10]`；本任务用 `cells` 路径规避，未修改该既有契约。
+4. **Game API 坐标契约**：本轮已合并 `origin/main` 的 `ca40732`（对齐道路格坐标）并把 UI `roadPath` 与 Game API 改为共享 `roadPathTiles`，`road-facts` 3/3 通过；石路 `planRoad`/`roadPath` 使用同一套整数格坐标，不再需要绕过偏移。
 5. **旧测试价格断言**：s39/s41 等旧浏览器场景已落后于材料世界 v2 报价，未在本次一并改动测试治理；建议由测试治理任务统一更新基线。
 
 ## 复现方式

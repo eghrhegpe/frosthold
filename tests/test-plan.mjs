@@ -221,7 +221,14 @@ test('granular browser groups compress hot UI changes without core or full brows
   ['src/template.html',['browser-hud','browser-pages','browser-build','browser-mobile'],200]
  ];
  for(const [file,expected,max] of cases){
-  const s=select([file]);const got=s.selected.map(g=>g.id);const secs=s.selected.reduce((n,g)=>n+g.seconds,0);
+  const s=select([file]);const got=s.selected.map(g=>g.id);
+  // Keep the historical UI/browser/regression ceiling unchanged. New
+  // independently verified native information contracts have their own small
+  // additive budget; do not hide them inside the old estimated seconds.
+  const nativeInfo=new Set(['production-facts','site-spatial-facts','road-facts','food-forecast','housing-info']);
+  const secs=s.selected.filter(g=>!nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
+  const added=s.selected.filter(g=>nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
+  assert.ok(added<=19,file+' added information checks exceed 19 estimate seconds: '+added);
   for(const x of expected)assert.ok(got.includes(x),file+' missing '+x+' got '+got.join(','));
   assert.ok(!got.includes('core'),file+' must not trigger core');
   assert.ok(!got.includes('browser'),file+' must not trigger full browser');
@@ -720,6 +727,25 @@ test('Arena selects its short native protocol and requires all ten exact receipt
  for(const f of ['experiments/game-api.mjs','src/61-game-api.js','src/62-game-snapshot.js','experiments/play-cli.mjs'])must([f],['arena']);
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,[...rows.slice(0,9),summary].join('\n')));assert.ok(!resultOK(cmd,0,full.replace('PASS AR10 fixture','PASS AR9 duplicate')));assert.ok(!resultOK(cmd,0,full+'\n'+summary));
  const fb=['node','tests/snapshot-feedback.mjs'],receipt='PASS SFB1 fixture\nSNAPSHOT-FEEDBACK 1/1';assert.ok(resultOK(fb,0,receipt));assert.ok(!resultOK(fb,0,'SNAPSHOT-FEEDBACK 1/1'));assert.ok(!resultOK(fb,0,receipt+'\n'+receipt));
+});
+test('information facts select precise native groups and reject incomplete receipts',()=>{
+ const groups=[
+  ['production-facts','PF',7,'PRODUCTION FACTS CONTRACTS 7/7 passed'],
+  ['site-spatial-facts','S',3,'SITE-SPATIAL-FACTS 3/3'],
+  ['road-facts','RFI',3,'ROAD-FACTS 3/3'],
+  ['food-forecast','FF',4,'FOOD-FORECAST 4/4'],
+  ['housing-info','HFI',6,'HOUSING-INFO 6/6']
+ ];
+ for(const [id,prefix,n,summary] of groups){
+  const file='tests/'+id+'.mjs',cmd=['node',file],rows=Array.from({length:n},(_,i)=>'PASS '+prefix+(i+1)+' fixture'),full=[...rows,summary].join('\n');
+  assert.deepEqual(ids([file]),[id]);assert.ok(select([],'quick').selected.some(g=>g.id===id));
+  assert.ok(select([],'full').selected.some(g=>g.id===id));assert.ok(resultOK(cmd,0,full));
+  assert.ok(!resultOK(cmd,0,[...rows.slice(0,-1),summary].join('\n')));
+  assert.ok(!resultOK(cmd,0,full+'\n'+summary));
+  assert.ok(!resultOK(cmd,0,full.replace('PASS '+prefix+n+' fixture','PASS '+prefix+1+' duplicate')));
+ }
+ must(['src/61-game-api.js'],groups.map(g=>g[0]));
+ must(['src/70-pages.js'],['production-facts']);must(['src/31-placement.js'],['site-spatial-facts','road-facts']);
 });
 test('save reliability receipt requires exactly the ordered 21 named contracts and final summary',()=>{
  const cmd=['node','tests/save-reliability.mjs'], rows=[

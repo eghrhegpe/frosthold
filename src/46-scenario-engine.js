@@ -1,23 +1,26 @@
 // 经营引擎层：唯一一套人口接纳与公共林食机制。
 // 五年挑战任务只观察这些结果，不再拥有配额移民、林食上限、预留或工具订单等第二套规则。
-// 粮食预测链：作物成熟 → 收割/搬运入库原粮 → 磨坊加工 → 成品搬运入仓，只有当每一批预计
-// 产出真正变成可食用口粮后才进入口粮到账时间表；预留/计划期内的库存最低点必须不低于安全下限。
+// 粮食预测链：成熟 → 收割 → 搬运入库（原粮/豆类可直接食用）。逐畦预计而非模拟入库，
+// 安家/计划期的预计库存最低点继续沿用原安全下限。
 const FOOD_FORECAST={minWindow:180,harvestHaul:18,millOutputHaul:6,fallbackWindow:360,buffer:30,reserveMin:1e-6};
 function fieldHarvestForecast(){
  let eta=Infinity,ready=0,growing=0,late=0,beds=0;const items=[];
- for(const b of buildings)if(typeof isField==='function'&&isField(b))for(const c of b.sown||[]){
-  if(!c)continue;
-  beds++;
-  const def=typeof cropDefinition==='function'?cropDefinition(c):{yield:6,maturity:90,growth:[0,1,.4,0]};
-  if(cropStage(c)===4){ready+=def.yield;eta=0;items.push({eta:0,raw:def.yield,goods:def.goods,foodKind:def.foodKind??null,source:'ready',x:b.x,z:b.z});continue}
-  if(c.heat==null){const t=Math.max(0,(c.start+c.duration-gameTime));eta=Math.min(eta,t);growing+=def.yield;items.push({eta:t,raw:def.yield,goods:def.goods,foodKind:def.foodKind??null,source:'growing',x:b.x,z:b.z});continue}
-  let need=def.maturity-c.heat,t=0,ok=false;
-  for(let i=seasonIndex;i<3;i++){
-   const span=i===seasonIndex?FARM_SEASON_SECONDS-seasonTime:FARM_SEASON_SECONDS,rate=def.growth[i];
-   if(rate>0&&need<=rate*span+1e-8){eta=Math.min(eta,t+need/rate);ok=true;need=0;break}
-   need-=rate*span;t+=span;
+ for(const b of buildings)if(isField(b)&&b.progress>=1&&b.active!==false&&!b.removed){
+  for(const [bed,c] of (b.sown||[]).entries()){
+   if(!c)continue;beds++;const def=cropDefinition(c);let maturityEta=Infinity;
+   if(cropStage(c)===4)maturityEta=0;
+   else if(c.heat==null)maturityEta=Math.max(0,c.start+c.duration-gameTime);
+   else{let need=def.maturity-c.heat,t=0;for(let i=seasonIndex;i<3;i++){
+    const span=Math.max(0,i===seasonIndex?FARM_SEASON_SECONDS-seasonTime:FARM_SEASON_SECONDS),rate=Number(def.growth[i])||0;
+    if(rate>0&&need<=rate*span+1e-8){maturityEta=t+Math.max(0,need)/rate;break;}need-=rate*span;t+=span;
+   }}
+   if(!Number.isFinite(maturityEta)){late++;continue;}
+   const source=maturityEta===0?'ready':'growing';
+   // Read known frost damage without consuming the actual harvest's mark.
+   const loss=Number(b.frostLoss?.[bed]??c.frostLoss??0),raw=def.yield*(1-Math.max(0,Math.min(1,Number.isFinite(loss)?loss:0)));
+   eta=Math.min(eta,maturityEta);if(source==='ready')ready+=raw;else growing+=raw;
+   items.push({eta:maturityEta,raw,goods:def.goods,foodKind:def.foodKind??null,source,x:b.x,z:b.z,bed,buildingId:b.id,modern:c.heat!=null});
   }
-  if(ok){growing+=def.yield;items.push({eta:t,raw:def.yield,goods:def.goods,foodKind:def.foodKind??null,source:'growing',x:b.x,z:b.z})}else late++;
  }
  return {eta,ready,growing,yield:ready+growing,late,beds,items};
 }
@@ -31,9 +34,17 @@ function foodArrivalSchedule(){
  const batch=water?GRAIN_PROCESS.waterBatch:GRAIN_PROCESS.handBatch;
  const cycle=water?GRAIN_PROCESS.waterCycle:GRAIN_PROCESS.handCycle;
  const field=fieldHarvestForecast();
+ // Independent per-bed estimate: maturity + current full harvest action +
+ // heuristic haul/dispatch allowance. This is not a workforce schedule or a
+ // guaranteed delivery; future labor, frost, and transport may change it.
+ const winterStart=(3-seasonIndex)*FARM_SEASON_SECONDS-seasonTime;
+ const byId=new Map(buildings.map(b=>[b.id,b])),actionByHead=new Map();
  for(const it of field.items.slice().sort((a,b)=>a.eta-b.eta)){
-  // 新三层语义：原粮/豆类收获搬运入库后都可直接食用，不再经过“必须磨成粉才能吃”的二次转换。
-  arrivals.push({t:it.eta+FOOD_FORECAST.harvestHaul,amount:it.raw,source:it.source});
+  const b=byId.get(it.buildingId);if(!b)continue;const head=fieldGroup(b)[0]||b;
+  if((head.manual&&(head.staffLimit??0)<=0)||(roleCaps.farm??Infinity)<=0)continue;
+  if(!actionByHead.has(head))actionByHead.set(head,farmActionDuration(farmEstimateWorker(head)));
+  const harvestEta=it.eta+actionByHead.get(head);if(it.modern&&harvestEta>=winterStart-1e-8)continue;
+  if(it.raw>0)arrivals.push({t:harvestEta+FOOD_FORECAST.harvestHaul,amount:it.raw,source:it.source,maturityEta:it.eta,harvestEta,estimated:true});
  }
  return {arrivals:arrivals.sort((a,b)=>a.t-b.t),field,water,batch,cycle};
 }
@@ -42,22 +53,25 @@ function foodOutlook(food=resources.food,pop=villagers.length){
  const nextT=sched.arrivals.length?sched.arrivals[0].t:Infinity;
  const horizon=Number.isFinite(nextT)?Math.max(FOOD_FORECAST.minWindow,nextT+FOOD_FORECAST.buffer):FOOD_FORECAST.fallbackWindow;
  const ev=sched.arrivals.filter(a=>a.t<=horizon+1e-9);
- let stock=f,t=0,season=seasonIndex,left=FARM_SEASON_SECONDS-seasonTime,minStock=stock;
+ let stock=f,t=0,season=seasonIndex,left=Math.max(0,FARM_SEASON_SECONDS-seasonTime),minStock=stock,stockNeed=0;
+ const yearSpan=FARM_SEASON_SECONDS*4,yearCost=pop*FARM_SEASON_SECONDS*(3*GRAIN_PROCESS.rationRateOther+GRAIN_PROCESS.rationRateWinter);
  const consumeTo=target=>{
-  while(t<target-1e-9&&stock>1e-9){
-   const rate=pop*(season===3?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther);
-   const span=Math.min(target-t,left,rate>0?stock/rate:target-t);
-   stock-=span*rate;t+=span;left-=span;minStock=Math.min(minStock,stock);
-   if(left<=1e-9){season=(season+1)%4;left=FARM_SEASON_SECONDS}
+  while(t<target-1e-9){
+   if(left<=1e-9){season=(season+1)%4;left=FARM_SEASON_SECONDS;continue;}
+   // A very long legacy crop duration must not turn a read into a year loop.
+   const years=left===FARM_SEASON_SECONDS?Math.floor((target-t)/yearSpan):0;
+   const span=years>0?years*yearSpan:Math.min(target-t,left);
+   const cost=years>0?years*yearCost:span*pop*(season===3?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther);
+   stock=Math.max(0,stock-cost);stockNeed+=cost;t+=span;if(!years)left-=span;minStock=Math.min(minStock,stock);
   }
-  if(t<target-1e-9){t=target;minStock=0}
  };
  for(const a of ev){consumeTo(a.t);stock+=a.amount;minStock=Math.min(minStock,stock)}
  consumeTo(horizon);
  const expectedEdible=ev.reduce((n,a)=>n+a.amount,0);
  const safe=pop<=0||minStock>FOOD_FORECAST.reserveMin;
  const short=pop>0&&(f<12||!safe);
- return {food:f,pop,horizon,nextArrival:nextT,expectedEdible,minStock,safe,short,arrivals:ev,field:sched.field,waterMill:sched.water};
+ const stockMin=Math.max(0,f-stockNeed);
+ return {food:f,pop,horizon,nextArrival:nextT,expectedEdible,minStock,safe,short,arrivals:ev,field:sched.field,waterMill:sched.water,stockOnly:{need:stockNeed,minStock:stockMin,safe:pop<=0||stockMin>FOOD_FORECAST.reserveMin},projectedEndStock:stock,forecastKind:'estimatedHarvestDelivery'};
 }
 function admissionPlan(request=0){
  const pop=villagers.length,space=Math.max(0,popCap()-pop);
@@ -146,6 +160,21 @@ function forageRangeStats(b,footprint=null){
  }
  const seasonRemaining=forageQuotaParts(ids,used).reduce((n,t)=>n+t.amount,0);
  return {forestCells:cells.size,matureTrees:ids.length,seasonCapacity,seasonUsed,seasonRemaining};
+}
+// Excluding exactly the proposed footprint uses the same live tree and
+// shared quota accounting as the gathering scheduler; never predicts delivery.
+function siteForageImpact(footprint){
+ const out=[];
+ for(const b of buildings){
+  if(b.removed||b.type!=='gather')continue;
+  const before=forageRangeStats(b),after=forageRangeStats(b,footprint);
+  if(before.matureTrees!==after.matureTrees)out.push({buildingId:b.id,before,after});
+ }
+ return out;
+}
+function siteForageImpactText(impact){
+ const n=x=>Number(x.toFixed(2));
+ return impact.map(({buildingId,before,after})=>`采集 #${buildingId} 成树 ${before.matureTrees}→${after.matureTrees} · 本季配额 ${n(before.seasonCapacity)}→${n(after.seasonCapacity)}（占地影响，非预计入库）`).join(' · ');
 }
 function forageRangeText(stats){
  const n=x=>Number(x.toFixed(2));

@@ -38,6 +38,13 @@ function industryPendingOf(key){
  }catch(e){return 0}
 }
 function industryResourceSupply(key){
+ if(key==='wood'){
+  const central=Number(resources.wood)||0,local=buildingInputTotal('wood'),pending=industryPendingOf('wood');
+  const constructionReserved=reservedWood(),playerReserved=woodPolicy.playerReserve(),stock=woodPolicy.available();
+  const constructionTransit=buildings.reduce((n,b)=>n+(b.removed?0:Number(b.materialsInTransit)||0),0);
+  return {key,stock,central,local,pending,constructionReserved,playerReserved,constructionTransit,physicalStock:central+local+pending+constructionTransit,
+   inTransit:pending+constructionTransit,stranded:0};
+ }
  if(key==='ore'&&typeof oreSupplyState==='function'&&typeof productionTargets==='function'){
   try{
    const s=oreSupplyState(productionTargets().tools);
@@ -176,6 +183,11 @@ function industryInfer(groupId='tools'){
   const supply=industryResourceSupply(resource);
   if(supply.stock+1e-9>=amount){
    ctx.satisfied.push({resource,required:industryRound(amount),stock:industryRound(supply.stock),via:via||null});
+   return;
+  }
+  if(resource==='wood'&&supply.stock+1e-9<amount&&supply.physicalStock+1e-9>=amount&&(supply.constructionReserved+supply.playerReserved+supply.local+supply.constructionTransit)>0){
+   const message='木材实体 '+industryRound(supply.physicalStock)+'，可支用 '+industryRound(supply.stock)+'，施工/玩家预留 '+industryRound(supply.constructionReserved+supply.playerReserved)+'，楼内 '+industryRound(supply.local)+'，工地在途 '+industryRound(supply.constructionTransit)+'，其他待运 '+industryRound(supply.pending)+'。不能把已承诺库存直接用于新订单。';
+   addIssue({kind:'committed_stock',resource,building:via||null,required:industryRound(amount),stock:industryRound(supply.stock),physicalStock:industryRound(supply.physicalStock),message});
    return;
   }
   if(supply.physicalStock+1e-9>=amount){

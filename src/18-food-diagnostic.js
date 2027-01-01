@@ -151,8 +151,10 @@ function foodChainDiagnosticLine(){
     logistics+=`；水磨 ${d.millTotal} 座：加工 ${d.millProcessing} / 等原粮 ${d.millWaitingGrain} / 等工人 ${d.millWaitingWorker}${d.millBlocked?` / 成品积压 ${d.millBlocked}`:''}`;
   }
 
+  const outlook=foodOutlook(),first=outlook.arrivals[0],arrival=first?`首批距成熟 ${Math.ceil(first.maturityEta)} 秒、距收割完成约 ${Math.ceil(first.harvestEta)} 秒、距预计入库约 ${Math.ceil(outlook.nextArrival)} 秒`:'暂无预计入库批次';
+  const projection=d.pop>0?`；农田估算（非保证）：${arrival}，${Math.ceil(outlook.horizon)} 秒内预计收粮 ${outlook.expectedEdible.toFixed(1)}，最低库存 ${outlook.minStock.toFixed(1)}；若没有任何新入库，同期日耗需 ${outlook.stockOnly.need.toFixed(1)}。未模拟逐人派工、收割吞吐与运输；不含未来采渔或偶发支出。`:'';
   const nutrition=d.nutritionPct==null?'--':`${d.nutritionPct}%`;
-  const body=`${head} · 平滑营养满足率 ${nutrition}（即时覆盖 ${covText}） · ${weak}${backlog}${logistics}`;
+  const body=`${head} · 平滑营养满足率 ${nutrition}（即时覆盖 ${covText}） · ${weak}${backlog}${logistics}${projection}`;
   const coverageAvg=Object.values(d.coverage).reduce((sum,v)=>sum+(Number(v)||0),0)/Math.max(1,Object.keys(d.coverage).length);
   const coveragePct=d.nutritionPct==null?Math.round(coverageAvg*100):d.nutritionPct;
   const summary=d.starving?'口粮诊断 · 已断粮':`口粮诊断 · 覆盖率 ${coveragePct}%`;
