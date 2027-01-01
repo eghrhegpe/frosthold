@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import {bootGame} from './game-api.mjs';
 import {makeLaborLedger} from './labor-ledger.mjs';
 import {logisticsBatchPatch} from './logistics-batch-patch.mjs';
+import {makeBuildingLaborLedger} from './building-labor-ledger.mjs';
 
 const args=process.argv.slice(2);
 const param=k=>args.find(a=>a.startsWith('--'+k+'='))?.split('=').slice(1).join('=');
@@ -293,7 +294,9 @@ function runAudit(seed,mode){
  const baseLedger=makeLaborLedger();
  const simRef={sim:null,fn:null};
  const probe=makeProbe(simRef);
+ const buildingLedger=makeBuildingLaborLedger();
  probe.wrapLedger(baseLedger);
+ buildingLedger.wrap(baseLedger);
  let sandboxRef=null;
  const boot=bootGame(seed,{
   ledger:baseLedger,tutorial:false,
@@ -303,6 +306,7 @@ function runAudit(seed,mode){
  });
  const {api,sim}=boot;
  simRef.sim=sim;simRef.fn=sandboxRef.__logiAudit;
+ buildingLedger.attach(sim,sandboxRef.__logiAudit);
  const initial=api.observe();
  const policy=buildPolicy(api);
  const horizon=years*360;
@@ -314,6 +318,8 @@ function runAudit(seed,mode){
   if(step>0){const r=api.advance(step);assert.ok(r.ok,`advance failed: ${JSON.stringify(r)}`);}
  }
  probe.finish(sim);
+ buildingLedger.finish(sim);
+ const buildingLabor=buildingLedger.summary();
  const lr=baseLedger.result();
  const final=api.observe();
  // Aggregate exact labor person-time.
@@ -415,6 +421,7 @@ function runAudit(seed,mode){
    loadedHaulSeconds:r2(probe.loadedHaulSec),emptyHaulSeconds:r2(probe.emptyHaulSec),loadedHaulDistance:r2(probe.loadedHaulDist),emptyHaulDistance:r2(probe.emptyHaulDist),loadedMotionSeconds:r2(probe.loadedMotionSec),emptyMotionSeconds:r2(probe.emptyMotionSec),avgLoadedSpeed:probe.loadedMotionSec>0?r3(probe.loadedHaulDist/probe.loadedMotionSec):null,avgEmptySpeed:probe.emptyMotionSec>0?r3(probe.emptyHaulDist/probe.emptyMotionSec):null},
   loads:{ordinaryTrips:deliveryTrips,averageLoad:deliveryTrips?r3(avg(allOrdLoads)):0,medianLoad:deliveryTrips?r3(quantile(allOrdLoads,.5)):0,maxLoad:deliveryTrips?r3(Math.max(...allOrdLoads)):0,constructionTrips:cLoads.length,constructionAvgLoad:cLoads.length?r3(avg(cLoads)):0,constructionMaxLoad:cLoads.length?r3(Math.max(...cLoads)):0,byKind:summarize(byKind),byDestination:summarize(byDest),bySource:summarize(bySource)},
   latency:{producedLotToDeliverySec:latSummary,unmatchedDeliveries:deliveries.length-deliveredMatched.length,drops:drops.size,deliveries:deliveries.length,eventCounts:keyEvents},
+  buildingLabor,
   demandAndStops:{waitEpisodes:waitSummary,starvedSecondsByBuildingKey:starvedByType,starvedCategorySeconds:finalCats,stockAvailableButStarvedSecondsByBuildingKey:stockAvailByType,gateBlockedSecondsByResource:Object.fromEntries(Object.entries(probe.gateBlocked).map(([k,v])=>[k,r2(v)])),globalShortageSecondsByResource:Object.fromEntries(Object.entries(probe.globalShortage).map(([k,v])=>[k,r2(v)])),openNoWorkerSecondsByType:Object.fromEntries(Object.entries(probe.openNoWorker).map(([k,v])=>[k,r2(v)])),outputFullSecondsByType:Object.fromEntries(Object.entries(probe.outputFull).map(([k,v])=>[k,r2(v)]))},
   chain,
   experiment:exp
@@ -434,6 +441,7 @@ for(const r of results){
  console.log(`按物资 ${JSON.stringify(r.loads.byKind)}`);
  console.log(`原料等待 ${JSON.stringify(r.demandAndStops.waitEpisodes)} · 缺料分类 ${JSON.stringify(r.demandAndStops.starvedCategorySeconds)}`);
  console.log(`开岗无工人 ${JSON.stringify(r.demandAndStops.openNoWorkerSecondsByType)} · 成品满停 ${JSON.stringify(r.demandAndStops.outputFullSecondsByType)} · 安全门阻挡 ${JSON.stringify(r.demandAndStops.gateBlockedSecondsByResource)}`);
+ console.log(`建筑工时账 ${JSON.stringify(r.buildingLabor)}`);
  console.log(`实验统计 ${JSON.stringify(x.stats)}`);
  console.log(`认领 ${JSON.stringify(x.claims)} · 首餐 ${x.firstDailyConsumeT}s / 首次食物交付 ${x.firstFoodDeliveryT}s / 首次食物产出 ${x.firstFoodDropT}s · minFood ${x.minFood} · 缺粮短耗 ${x.foodShortfallSeconds}s`);
  console.log(`水磨供料 ${JSON.stringify(x.mill)}`);
