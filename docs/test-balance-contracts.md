@@ -131,14 +131,17 @@ node tests/core.mjs
 | `tests/verify_family_r4.mjs` | 44/44 |
 | `tests/house-upgrade.mjs` | 通过 |
 | `tests/economy-conservation.mjs --quick` | 70/70 |
-| `tests/test-plan.mjs` | 39/39 |
-| `tests/core.mjs --serial-core` | 523/524（仅合并后既有基线 T10.5 失败，约 187 秒） |
+| `tests/economy-conservation.mjs`（完整） | 76/77（EC3.3 既有场景覆盖失败，见风险） |
+| `tests/test-plan.mjs` | 40/40 |
+| `tests/challenge-contracts.test.mjs` | 6/6 |
+| `tests/core.mjs --serial-core` | 524/524（约 187 秒） |
 
 合并后同一口径变异（只改 `src/10-defs-buildings.js` 中 `house.beds` 3→4，并同步契约 `BALANCE.beds.house=4`，石基仍 5，重建后）：
 
 - `balance-contracts` 7/7、`verify_housing_r3` 40/40、`verify_family_r4` 44/44、`house-upgrade` 通过
-- `core --serial-core` 520/524：相对干净基线 523/524 的新增失败为 **T6.2、T6.4a、T6.4** 三项，全部是整段确定性模拟/challenge golden 快照（人口轨迹与最终结局变化），不是容量断言
-- 对比第一次变异的 12 项新增失败，降到 3 项有意保留的玩法基线；没有单元/集成容量测试再因床位变化而失败
+- `core --serial-core` 522/524（干净基线 524/524）：新增失败为 **T6.2**（三年确定性模拟 golden 快照，人口轨迹变化）与 **T6.4a**（无人值守挑战策略五年生存结果随人口轨迹变化），不是容量断言
+- 对比第一次变异的 12 项新增失败，降到 2 项需要人工审阅的玩法基线；没有单元/集成容量测试再因床位变化而失败
+- 该变异在合并 `origin/main`（含 ea84b51 的挑战契约拆分）之后复测；此前一版结果（T6.2 + T6.4a + T6.4 三项）中的 T6.4 历史 golden 已被远端改为独立契约
 
 ### 复现与审查风险
 
@@ -156,7 +159,7 @@ node tests/core.mjs --serial-core
 
 - 改木屋/石基床位只需改 `src/10-defs-buildings.js` 中对应 `beds` 与 `tests/balance-contracts.mjs` 的 `BALANCE.beds.house/stone`；其余容量逻辑与测试由每栋解析/契约推导。
 - **家庭语义风险（未改）**：`22-family.js` 的 `familyPopCap/familyHouseBeds/familyTotalBeds` 仍按 `familyCompletedHouses().length * FAMILY_HOUSE_CAP` 汇总，而 `FAMILY_HOUSE_CAP` 跟随木屋床位 3；家庭模式下石基住宅的 5 床物理容量仍被按每户 3 床计，且 `FAMILY_MAX_CHILDREN=1` 使家庭户最多 3 人、多出的 2 床闲置。这是远端既有家庭模型语义，本次没有改动；若要家庭模式也吃满 5 床，需要单独设计多户/多人入住规则并用 `houseCapacity(b)` 汇总。
-- **Golden 必须人工确认**：T6.2/T6.4a/T6.4 不是硬编码容量断言，而是整段确定性模拟快照；容量变化会改变人口轨迹，必须根据设计意图人工确认后重录，不能自动改写期望。
-- **合并后既有失败**：`tests/core.mjs --serial-core` 仅剩 T10.5；完整 `tests/economy-conservation.mjs` 为 76/77，EC3.3 因覆盖场景未出现狩猎调用（`byType` 无 `hunter`）失败；在 `origin/main`（a9f66b9）原样基线上实测结果相同（76/77、同一失败），不是本次床位改造引入。
+- **Golden 必须人工确认**：T6.2 是整段确定性模拟 golden 快照，T6.4a 是五年无人值守挑战策略结果；容量变化会改变人口轨迹与结局，必须根据设计意图人工确认后决定是否重录，不能自动改写期望。
+- **合并后既有失败**：完整 `tests/economy-conservation.mjs` 为 76/77，EC3.3 因覆盖场景未出现狩猎调用（`byType` 无 `hunter`）失败；在 `origin/main`（a9f66b9）原样基线上实测结果相同（76/77、同一失败），不是本次床位改造引入；快速档 70/70 与 core 524/524 均通过。
 - `experiments/r10-economic-snapshot.mjs` 仍有历史报告用的“床位常量=3/5”快照校验，未接入 `tools/test-matrix.json`；改容量时该报告需要同步更新并重生成 `docs/r10-economic-snapshot.md`。
 - 远端新增的 `tests/house-upgrade.mjs` 目前未接入 `tools/test-matrix.json` / test-plan 默认套件；本次已手工运行通过并参数化，建议后续接入选测矩阵。
