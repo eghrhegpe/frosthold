@@ -396,7 +396,7 @@ window.__frost = {
   placeBlockReason, spaceCompatReason, newWorld, switchWorld, deleteWorld, listWorlds, resetCurrentWorld,
   get renderer(){return renderer}, get controls(){return controls},
   setMode, placeBuilding, canPlace, footprintCells, cellAt, findPath, inspect, renderPage,
-  pave, roadLand, roadQuote, roadPath, cancelRoadJobAt, demolishTilesQuote, applyDemolishTiles, demolishBuildingCore, buildingDemolishWoodRefund,
+  pave, roadLand, roadQuote, roadPath, cancelRoadJobAt, roadPriceWood, roadPriceStone, demolishTilesQuote, applyDemolishTiles, demolishBuildingCore, buildingDemolishWoodRefund,
   refreshHUD, save, load, makePreview, siteApproach, stockpileApproach, reservedWood,
   moveAlongPath, stepVillagers, stepWorld, nearestJob, sendVillager,
   foodCap, popCap, spawnVillager, getHomeSpots, assignIdle, releaseVillager, clearRaid, productionTargets,

@@ -267,6 +267,30 @@ function groundTotal(sim, kind) {
   console.log('ok 5b sorting-rack refill + fallback');
 }
 
+// 7. Shared footprint-boundary geometry covers all four warehouse sides (no hand-written
+// east/south-only coordinates).
+{
+  const {sim, api} = bootWh({capacity: 60});
+  assert.ok(api.sites('warehouse', 200).some(s => s[0] === 4 && s[1] === 2), 'fixed test site is legal');
+  sim.seedBuild('warehouse', 4, 2);
+  const wh = sim.buildings.filter(b => b.type === 'warehouse').at(-1);
+  const p = sim.experimentProbe, v = sim.villagers[0];
+  for (const w of sim.villagers) {
+    if (w === v) continue;
+    sim.releaseVillager(w); w.state = 'idle'; w.job = null; w.path = []; w.retryAt = 1e9;
+  }
+  clearVillager(sim, v);
+  const boundary = p.accessApi().boundaryCells(wh);
+  assert.equal(boundary.length, 12, '3x3 warehouse has 12 exterior boundary cells');
+  const north = boundary.reduce((a, b) => (b.gz < a.gz || (b.gz === a.gz && b.gx < a.gx)) ? b : a);
+  v.x = north.x; v.z = north.z;
+  const ap = p.sourceApproach(v, wh);
+  assert.ok(ap, 'warehouse stop approach exists');
+  assert.ok(Math.abs(ap.x - north.x) < 1e-9 && Math.abs(ap.z - north.z) < 1e-9,
+    'nearest north boundary stop is selectable (old east/south-only formula missed it)');
+  console.log('ok 7 shared boundary exposes all four warehouse sides');
+}
+
 // 6. No warehouse: short run matches unpatched game decisions exactly (diagnostic field excluded).
 {
   const a = bootGame(77, {tutorial: false, ledger: false});

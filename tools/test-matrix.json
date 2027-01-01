@@ -80,6 +80,30 @@
       "noReuse": true
     },
     {
+      "id": "depot-wide-guard",
+      "seconds": 3,
+      "commands": [["node", "tests/depot-wide-guard.mjs"]],
+      "coverage": {"seed":[11,101],"mode":["wide ordered native sites","exact block oracle","distant choke rejection"]}
+    },
+    {
+      "id": "forest-space-index",
+      "seconds": 3,
+      "commands": [["node", "tests/forest-space-index.mjs"]],
+      "coverage": {"seed":[11,37],"mode":["all native placement cells","legacy coordinates and stable ties","tree lifecycle and restore"]}
+    },
+    {
+      "id": "target-projection",
+      "seconds": 4,
+      "commands": [["node", "tests/production-target-projection.mjs"]],
+      "coverage": {"seed":[37],"mode":["public target parity","local query scope","same native dispatch replay"]}
+    },
+    {
+      "id": "production-readiness",
+      "seconds": 3,
+      "commands": [["node", "tests/production-readiness.mjs"]],
+      "coverage": {"seed":[37],"mode":["productive clock","continuous tool wear","partial blocked work","stop and pause"]}
+    },
+    {
       "id": "path-priority",
       "seconds": 6,
       "commands": [["node", "tests/path-priority.mjs"]],
@@ -1349,6 +1373,10 @@
   ],
   "quick": [
     "selector",
+    "depot-wide-guard",
+    "forest-space-index",
+    "target-projection",
+    "production-readiness",
     "path-priority",
     "housing-info",
     "road-facts",
@@ -1369,6 +1397,10 @@
   ],
   "full": [
     "selector",
+    "depot-wide-guard",
+    "forest-space-index",
+    "target-projection",
+    "production-readiness",
     "path-priority",
     "housing-info",
     "road-facts",
@@ -1762,6 +1794,41 @@
         "selector"
       ],
       "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
+    },
+    {
+      "match": "^tests/depot-wide-guard\\.mjs$|^src/40-pathfinding\\.js$",
+      "groups": ["depot-wide-guard"],
+      "reason": "wide connectivity proof versus the existing full-label oracle"
+    },
+    {
+      "match": "^docs/depot-wide-performance\\.md$",
+      "groups": ["selector"],
+      "reason": "bounded measured wide-map guard evidence"
+    },
+    {
+      "match": "^tests/forest-space-index\\.mjs$|^src/(00-scene|48-first-30|60-persistence-loop)\\.js$",
+      "groups": ["forest-space-index"],
+      "reason": "exact forest geometry query, live filters, and index lifecycle"
+    },
+    {
+      "match": "^experiments/forest-space-performance\\.mjs$|^docs/forest-space-performance\\.md$",
+      "groups": ["selector"],
+      "reason": "manual bounded cold-placement benchmark not a release simulation"
+    },
+    {
+      "match": "^tests/production-target-projection\\.mjs$|^src/(12c-building-buffers|19-bakery|45-villager-ai|47-production-targets|49-economy)\\.js$",
+      "groups": ["target-projection"],
+      "reason": "exact live target projections with read-only enumerator scope"
+    },
+    {
+      "match": "^experiments/production-target-performance\\.mjs$|^docs/map-population-performance\\.md$",
+      "groups": ["selector"],
+      "reason": "manual bounded benchmark, not a release simulation"
+    },
+    {
+      "match": "^tests/production-readiness\\.mjs$|^src/(12c-building-buffers|12-p2-tools|45-villager-ai)\\.js$",
+      "groups": ["production-readiness"],
+      "reason": "actual productive time, temporary input and output blockage, continuous wear"
     },
     {
       "match": "^tests/path-priority\\.mjs$|^src/40-pathfinding\\.js$",
@@ -2560,6 +2627,10 @@
   ],
   "reference": [
     "selector",
+    "depot-wide-guard",
+    "forest-space-index",
+    "target-projection",
+    "production-readiness",
     "path-priority",
     "housing-info",
     "road-facts",

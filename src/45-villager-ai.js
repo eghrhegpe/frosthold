@@ -11,9 +11,9 @@ function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=build
 // A worker stuck on a missing input/empty quota/output-full job is not doing tool labor.
 function toolWorkReady(v,b){
  if(!b)return true;
+ if(buildingOutputFull(b))return false;
  if(b.type==='woodcutter'){const r=buildingDefs.woodcutter.recipe;return buildingInputReady(b,'wood',r.inputs.wood)}
  if(b.type==='blacksmith'){
-  if(buildingOutputFull(b))return false;
   if(resources.tools+groundLots.reduce((n,l)=>n+(l.kind==='tool'?l.amount:0),0)>=p2ToolCap())return false;
   const r=buildingDefs.blacksmith.recipe;
   return buildingInputReady(b,'ore',r.inputs.ore)&&buildingInputReady(b,'wood',r.inputs.wood);
@@ -77,6 +77,30 @@ function forestTask(b,id,{cut,plant}=forestOptions(b),occupied){
  if(stumps.has(id))return plant?'plant':'';
  return cut&&!removedForest.has(id)?'cut':'';
 }
+// Local tree-record lookup for forestry candidate scans. Rebuild only when tree
+// records are added/reused/restored (forestPositionsVersion). Geometry rows keep
+// off-cell legacy coordinates reachable by radius, while cell buckets preserve
+// the original occupied-cell count across every terrain cell.
+let _forestCandidateIndexVersion=-1,_forestCandidateIndex=null;
+function forestCandidateIndex(){
+ if(_forestCandidateIndex?.version===forestPositionsVersion)return _forestCandidateIndex;
+ const rows=new Map(),cells=new Map();
+ for(let i=0;i<treePositions.length;i++){
+  const p=treePositions[i];if(!p)continue;
+  if(Number.isFinite(p.x)&&Number.isFinite(p.z)){
+   const x=Math.floor(p.x),z=Math.floor(p.z);
+   let row=rows.get(z);if(!row)rows.set(z,row=new Map());
+   let bucket=row.get(x);if(!bucket)row.set(x,bucket=[]);
+   bucket.push(i);
+  }
+  if(p.cell!==undefined){
+   const cx=p.cell%GRID_W,cz=Math.floor(p.cell/GRID_W),key=cz*GRID_W+cx;
+   let bucket=cells.get(key);if(!bucket)cells.set(key,bucket=[]);
+   bucket.push(i);
+  }
+ }
+ return _forestCandidateIndex={version:forestPositionsVersion,rows,cells};
+}
 function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOptions(b).plant}={}){
  const result={cut:[],plant:[]};
  cut=cut&&!stockReached(b);
@@ -87,11 +111,45 @@ function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOp
   const task=forestTask(b,id,options,occupied);
   if(task)result[task].push({...p,id});
  }
- treePositions.forEach((p,id)=>{
-  if(occupied&&treeStateOf(p)!=='removed')occupied.set(p.cell,(occupied.get(p.cell)||0)+1);
+ // forestRange() rejects anything outside FORESTRY_RADIUS, so only scan that bounding
+ // window. Keep the original id/cell iteration order so candidate tie-breaking is unchanged.
+ const R=FORESTRY_RADIUS,bx=b.x,bz=b.z;
+ const minX=Math.max(0,Math.floor(bx-R+HALF_W-.5)),maxX=Math.min(GRID_W-1,Math.ceil(bx+R+HALF_W-.5));
+ const minZ=Math.max(0,Math.floor(bz-R+HALF_H-.5)),maxZ=Math.min(GRID_H-1,Math.ceil(bz+R+HALF_H-.5));
+ const index=forestCandidateIndex();
+ if(occupied){
+  for(let z=minZ;z<=maxZ;z++)for(let x=minX;x<=maxX;x++){
+   const bucket=index.cells.get(z*GRID_W+x);if(!bucket)continue;
+   for(const id of bucket){
+    const p=treePositions[id];
+    if(treeStateOf(p)!=='removed'&&p.cell!==undefined)occupied.set(p.cell,(occupied.get(p.cell)||0)+1);
+   }
+  }
+ }
+ const x0=Math.floor(bx-R)-1,x1=Math.floor(bx+R)+1,z0=Math.floor(bz-R)-1,z1=Math.floor(bz+R)+1;
+ let ids=null;
+ if([x0,x1,z0,z1,bx,bz].every(Number.isFinite)&&[x0,x1,z0,z1].every(Number.isSafeInteger)){
+  ids=[];
+  for(let z=z0;z<=z1;z++){
+   const row=index.rows.get(z);if(!row)continue;
+   for(let x=x0;x<=x1;x++){
+    const bucket=row.get(x);if(!bucket)continue;
+    for(const id of bucket)ids.push(id);
+   }
+  }
+  ids.sort((a,b)=>a-b);
+ }else{
+  ids=[];for(let id=0;id<treePositions.length;id++)ids.push(id);
+ }
+ for(const id of ids){
+  const p=treePositions[id];
+  if(Math.abs(p.x-bx)>=R||Math.abs(p.z-bz)>=R)continue;
   add(id,p);
- });
- if(plant)grid.forEach((t,cell)=>add(~cell,{x:t.wx,z:t.wz,cell}));
+ }
+ if(plant)for(let z=minZ;z<=maxZ;z++)for(let x=minX;x<=maxX;x++){
+  const cell=z*GRID_W+x,t=grid[cell];
+  add(~cell,{x:t.wx,z:t.wz,cell});
+ }
  return result;
 }
 const FOREST_REGROW_SECONDS=(typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90)*6;
@@ -179,7 +237,7 @@ function forestryPlan(b,exclude=null,readOnly=false,candidates=null){
 }
 // 检查面板与 GameAPI 共用的林业作业摘要：与调度同一口径（保留树/采伐额度/是否可砍）。
 function forestryWorkSummary(b){
- const plan=forestryPlan(b,null,true),raw=forestryCandidates(b,{cut:true,plant:true});
+ const raw=forestryCandidates(b,{cut:true,plant:true}),plan=forestryPlan(b,null,true,raw);
  const burst=Math.max(1,p2.forestry?.burst||1);
  const tokens=Math.max(0,Math.min(burst,Number(plan.tokens)||0));
  const cut=b.progress>=1&&b.active!==false&&plan.cutAllowed?`${plan.allowedCuts.size}`:'0';
@@ -285,7 +343,7 @@ function forestWork(b){
  return options.plant&&forestryCandidates(b,{cut:false}).plant.length>0;
 }
 function productionQueue(v,skip=null,region=null){
- const jobs=[],counts=new Map(),roles=new Map();
+ const jobs=[],counts=new Map(),roles=new Map(),targetQuery={};
  for(const w of villagers)if(w!==v&&onProduction(w)){
   const key=roleOf(w.job);
   const group=w.job.region;
@@ -300,7 +358,7 @@ function productionQueue(v,skip=null,region=null){
   const key=roleOf(b);
   if(key==='lumber'&&workOptions.posts&&SCENARIO.policies.labor.fixedPosts){
    if((v.post&&v.post!==b)||v.farmPost)continue;
-   if(!v.post&&(primaryCrew(b).length>=jobLimit(b)||primaryCrew(key).length>=(roleCaps[key]??Infinity)))continue;
+   if(!v.post&&(primaryCrew(b).length>=jobLimit(b,null,targetQuery)||primaryCrew(key).length>=(roleCaps[key]??Infinity)))continue;
   }
   if((roles.get(key)||0)>=(roleCaps[key]??Infinity))continue;
   let bed;
@@ -310,8 +368,8 @@ function productionQueue(v,skip=null,region=null){
    if(bed==null)continue;
   }
   const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;
-  if(assigned>=(jobLimit(b)??0))continue;
-  if(!productionJobOpen(b,v))continue;
+  if(assigned>=(jobLimit(b,null,targetQuery)??0))continue;
+  if(!productionJobOpen(b,v,targetQuery))continue;
   if(b.type==='lumber'&&!forestWork(b))continue;
   if(b.type==='gather'&&!forageLeft(b))continue;
   const rule=p2.jobs[b.type];
@@ -464,6 +522,15 @@ function moveAlongPath(v,dt,speed){
   }
  }
  v.x+=mx;v.z+=mz;
+ const nx=Math.floor(v.x+HALF_W),nz=Math.floor(v.z+HALF_H),nk=nz*GRID_W+nx;
+ if(nk>=0&&nk<trafficCounts.length){
+  if(v._trafficCell==null)v._trafficCell=nk;
+  else if(v._trafficCell!==nk){
+   trafficCounts[nk]+=1;
+   if(carryingLot(v)||(v.carry&&v.carryAmount>0))trafficLoaded[nk]+=1;
+   v._trafficCell=nk;
+  }
+ }
  return false;
 }
 // Voluntary interruptions only. Completion and failed routes settle separately.
@@ -526,7 +593,7 @@ function roadJobApproach(job,v){
 }
 function offerRoadJob(v){
  if(!roadJobs.length)return false;
- const open=roadJobs.filter(j=>!j.worker&&!j.t.clearing&&j.t.type!=='rock').sort((a,b)=>Math.hypot(a.x+.5-HALF_W-v.x,a.z+.5-HALF_H-v.z)-Math.hypot(b.x+.5-HALF_W-v.x,b.z+.5-HALF_H-v.z));
+ const open=roadJobs.filter(j=>!j.worker&&(j.upgrade||(!j.t.clearing&&j.t.type!=='rock'))).sort((a,b)=>Math.hypot(a.x+.5-HALF_W-v.x,a.z+.5-HALF_H-v.z)-Math.hypot(b.x+.5-HALF_W-v.x,b.z+.5-HALF_H-v.z));
  for(const job of open){
   const ap=roadJobApproach(job,v);
   if(ap&&sendVillager(v,ap.x,ap.z,'toRoad',job,ap.path)){job.worker=v;return true}
@@ -761,7 +828,7 @@ function stepVillagers(dt){
      else releaseVillager(v,1);
     }
     else if(v.state==='toRoad'){
-     if(v.job&&roadJobs.includes(v.job)&&v.job.t&&!v.job.t.road){v.state='workingRoad';v.job.worker=v;v.wait=0}
+     if(v.job&&roadJobs.includes(v.job)&&v.job.t&&(!v.job.t.road||v.job.upgrade)){v.state='workingRoad';v.job.worker=v;v.wait=0}
      else releaseVillager(v,1);
     }
     else if(v.state==='toBuild'){
@@ -837,10 +904,10 @@ function stepVillagers(dt){
    if(!roadJobs.includes(q)){releaseVillager(v);continue}
    q.progress=Math.min(1,(q.progress||0)+dt/(q.workTime||(q.bridge?3:1.5)));
    if(q.progress>=1){
-    const t=q.t||grid[q.z*GRID_W+q.x];
+    const t=q.t||grid[q.z*GRID_W+q.x],wasUpgrade=!!q.upgrade;
     q.worker=null;finishRoadTile(t);
     v.job=null;v.state='idle';v.wait=0;v.path=[];
-    message(t&&t.bridge?'桥梁施工完成！':'道路施工完成！');refreshHUD();
+    message(wasUpgrade?'石路升级完成！':t&&t.bridge?'桥梁施工完成！':'道路施工完成！');refreshHUD();
    }
   }
   else if(v.state==='workingRock'&&v.job){
@@ -899,9 +966,13 @@ function stepVillagers(dt){
    else if(processingRule?.cycle)interval=processingRule.cycle;
    else if(typeof isField==='function'&&isField(v.job)&&typeof farmActionDuration==='function')interval=farmActionDuration(v);
    else interval=p2.workInterval(v);
+   // No productive time (or tool wear) can accrue while inputs, shared quota,
+   // or output space are unavailable. Keep already paid partial work, but
+   // do not reserve an actor that has not started a real cycle.
    const toolReady=toolWorkReady(v,v.job);
+   if(!toolReady){if(!(v.wait>0))releaseVillager(v);continue}
    advanceProductionClock(v,interval,increment);
-   if(toolReady)p2.toolWearTick?.(v,dt);
+   p2.toolWearTick?.(v,dt);
    if(isField(v.job)){
     if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}
     if(!v.job.sown?.[v.bed]&&v.wait>=interval){

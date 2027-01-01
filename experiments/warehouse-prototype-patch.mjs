@@ -5,11 +5,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
+import {accessRuntimeSource} from './access-point-patch.mjs';
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RUNTIME = fs.readFileSync(path.join(HERE, 'warehouse-prototype-runtime.js'), 'utf8');
 
 export function warehouseRuntimePatch({capacity = 60} = {}) {
- return `globalThis.__whConfig=${JSON.stringify({capacity: Number(capacity) || 60})};\n${RUNTIME}\n`;
+ return `${accessRuntimeSource()}\nglobalThis.__whConfig=${JSON.stringify({capacity: Number(capacity) || 60})};\n${RUNTIME}\n`;
 }
 
 export function warehouseSourcePatch(src) {

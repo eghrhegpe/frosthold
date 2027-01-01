@@ -40,7 +40,7 @@ function bakeryHasFoodRoom(){
 // 有了本地柴垛后要同时满足：本地至少有 1 柴可扣，且扣掉这一批后总木柴（全村+建筑缓存）
 // 仍不低于取暖储备。旧测试桩没有 inputs 时回退为检查全村库存。
 function bakeryFuelReady(b,reserveTarget){
- const reserve=reserveTarget!=null?reserveTarget:(typeof productionTargets==='function'?productionTargets().firewood.target:0);
+ const reserve=reserveTarget!=null?reserveTarget:(typeof fuelCoverTarget==='function'?fuelCoverTarget():0);
  const local=b&&b.inputs?Math.max(0,Number(b.inputs.firewood)||0):null;
  const housing=typeof firewoodHousingStock==='function'?firewoodHousingStock():(Number(resources.firewood)||0);
  // 真实面包房：本地至少 1 柴，且取暖总池（全村+已入住住宅柴垛+在途）不低于储备线；

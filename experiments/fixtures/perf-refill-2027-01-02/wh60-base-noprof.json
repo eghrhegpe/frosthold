@@ -1,0 +1,888 @@
+{
+  "meta": {
+    "fixture": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+    "fixtureHash": "ded97f5494a7923b",
+    "seed": 77,
+    "years": 1,
+    "horizonSeconds": 360,
+    "arms": [
+      "wh60"
+    ],
+    "opt": null,
+    "planned": {
+      "warehouse": {
+        "x": 5,
+        "z": -6,
+        "rot": 0,
+        "score": 123.07,
+        "minClearance": 2.24
+      },
+      "watches": [
+        {
+          "x": 2,
+          "z": -10,
+          "rot": 0
+        },
+        {
+          "x": 9,
+          "z": -3,
+          "rot": 0
+        }
+      ],
+      "targets": [
+        {
+          "type": "woodcutter",
+          "x": 3,
+          "z": 1,
+          "w": 2
+        },
+        {
+          "type": "lumber",
+          "x": 4,
+          "z": 3,
+          "w": 3
+        },
+        {
+          "type": "lumber",
+          "x": 2,
+          "z": -1,
+          "w": 3
+        },
+        {
+          "type": "lumber",
+          "x": 2,
+          "z": -3,
+          "w": 3
+        },
+        {
+          "type": "mine",
+          "x": 3,
+          "z": 7,
+          "w": 3
+        },
+        {
+          "type": "blacksmith",
+          "x": 0,
+          "z": -3,
+          "w": 2
+        }
+      ]
+    },
+    "note": "warehouse seeded free via sim.seedBuild to isolate storage-node logistics; price/capacity/persistence/demolition not final; production src unchanged"
+  },
+  "results": [
+    {
+      "arm": "wh60",
+      "capacity": 60,
+      "horizon": 4680,
+      "initial": {
+        "time": 4320,
+        "pop": 32,
+        "food": 285.39,
+        "wood": 192,
+        "ore": 1,
+        "stone": 0,
+        "tools": 20
+      },
+      "actions": [
+        {
+          "t": 4320,
+          "ok": true,
+          "label": "watch1",
+          "action": {
+            "type": "build",
+            "building": "watch",
+            "x": 2,
+            "z": -10,
+            "rot": 0
+          },
+          "error": ""
+        },
+        {
+          "t": 4320,
+          "ok": true,
+          "label": "watch2",
+          "action": {
+            "type": "build",
+            "building": "watch",
+            "x": 9,
+            "z": -3,
+            "rot": 0
+          },
+          "error": ""
+        },
+        {
+          "t": 4320,
+          "ok": true,
+          "label": "warehouse-seeded-free",
+          "action": {
+            "type": "experiment-seedBuild",
+            "building": "warehouse",
+            "x": 5,
+            "z": -6,
+            "capacity": 60
+          }
+        }
+      ],
+      "final": {
+        "time": 4680,
+        "pop": 32,
+        "food": 334.89,
+        "wood": 188,
+        "ore": 0,
+        "stone": 0,
+        "tools": 19,
+        "firewood": 16.41,
+        "foodCap": 630,
+        "grain": null,
+        "bread": null,
+        "flour": 8,
+        "leather": 0,
+        "foodTypes": null,
+        "productionTargets": {
+          "firewood": {
+            "stock": 16.411200000005728,
+            "target": 34.559999999999995
+          },
+          "tools": {
+            "posts": 24,
+            "cap": 30,
+            "autoTarget": 25,
+            "target": 25,
+            "stock": 19,
+            "pending": 0,
+            "orderDemand": 0,
+            "demand": 6
+          },
+          "ore": {
+            "stock": 2,
+            "central": 0,
+            "warehouse": 0,
+            "unbound": 2,
+            "committedLocal": 0,
+            "committedTransit": 0,
+            "local": 0,
+            "pending": 2,
+            "physicalStock": 2,
+            "strandedLocal": 0,
+            "strandedTransit": 0,
+            "target": 12
+          },
+          "bakery": {
+            "stock": 213.92622222236258,
+            "pending": 0,
+            "target": 192,
+            "flour": 10,
+            "bread": 53.679999999998756
+          }
+        },
+        "buildingTypes": {
+          "hall": 1,
+          "gather": 3,
+          "plot": 32,
+          "woodcutter": 1,
+          "lumber": 3,
+          "house": 9,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 2,
+          "mine": 1,
+          "blacksmith": 1,
+          "barn": 4,
+          "watch": 2,
+          "warehouse": 1
+        },
+        "centralWood": 188,
+        "centralOre": 0,
+        "totalWood": 214,
+        "totalOre": 0,
+        "warehouseWood": 26,
+        "warehouseOre": 0,
+        "buildings": 62
+      },
+      "transportPersonSeconds": {
+        "industrialOutput": 1931.05,
+        "industrialInput": 204.3,
+        "constructionSupply": 139.15,
+        "allHaul": 5644.35,
+        "byRole": {
+          "construction:watch": {
+            "haul": 0,
+            "walk": 52.95,
+            "work": 93.5,
+            "wait": 0,
+            "idle": 0
+          },
+          "construction-supply:barn": {
+            "haul": 7.35,
+            "walk": 0,
+            "work": 0,
+            "wait": 0,
+            "idle": 0
+          },
+          "input:blacksmith": {
+            "haul": 187,
+            "walk": 0,
+            "work": 0,
+            "wait": 0,
+            "idle": 0
+          },
+          "transport:lumber": {
+            "haul": 1439.2,
+            "walk": 0,
+            "work": 0,
+            "wait": 8.9,
+            "idle": 0
+          },
+          "transport:clearing": {
+            "haul": 378.2,
+            "walk": 0,
+            "work": 0,
+            "wait": 0.05,
+            "idle": 0
+          },
+          "farm": {
+            "haul": 0,
+            "walk": 205.65,
+            "work": 768,
+            "wait": 0,
+            "idle": 0
+          },
+          "woodcutter": {
+            "haul": 0,
+            "walk": 30.5,
+            "work": 41.8,
+            "wait": 0,
+            "idle": 0
+          },
+          "gather": {
+            "haul": 0,
+            "walk": 406.55,
+            "work": 374.85,
+            "wait": 0.25,
+            "idle": 0
+          },
+          "lumber": {
+            "haul": 0,
+            "walk": 798.8,
+            "work": 556.45,
+            "wait": 2.5,
+            "idle": 0
+          },
+          "mine": {
+            "haul": 0,
+            "walk": 174.95,
+            "work": 54.45,
+            "wait": 0.05,
+            "idle": 0
+          },
+          "input:bakery": {
+            "haul": 345.5,
+            "walk": 0,
+            "work": 0,
+            "wait": 20,
+            "idle": 0
+          },
+          "transport:gather": {
+            "haul": 852.95,
+            "walk": 0,
+            "work": 0,
+            "wait": 20.35,
+            "idle": 0
+          },
+          "construction:barn": {
+            "haul": 0,
+            "walk": 0.1,
+            "work": 28.6,
+            "wait": 0,
+            "idle": 0
+          },
+          "transport:woodcutter": {
+            "haul": 2.95,
+            "walk": 0,
+            "work": 0,
+            "wait": 1.45,
+            "idle": 0
+          },
+          "bakery": {
+            "haul": 0,
+            "walk": 47,
+            "work": 42.35,
+            "wait": 0,
+            "idle": 0
+          },
+          "no-task": {
+            "haul": 0,
+            "walk": 0,
+            "work": 0,
+            "wait": 0,
+            "idle": 1987.9
+          },
+          "construction-supply:watch": {
+            "haul": 139.15,
+            "walk": 0,
+            "work": 0,
+            "wait": 0,
+            "idle": 0
+          },
+          "transport:mine": {
+            "haul": 491.85,
+            "walk": 0,
+            "work": 0,
+            "wait": 2.25,
+            "idle": 0
+          },
+          "transport:bakery": {
+            "haul": 206.65,
+            "walk": 0,
+            "work": 0,
+            "wait": 2.9,
+            "idle": 0
+          },
+          "input:mill": {
+            "haul": 432.25,
+            "walk": 0,
+            "work": 0,
+            "wait": 42,
+            "idle": 0
+          },
+          "mill": {
+            "haul": 0,
+            "walk": 36.45,
+            "work": 30.3,
+            "wait": 0,
+            "idle": 0
+          },
+          "transport:mill": {
+            "haul": 214.35,
+            "walk": 0,
+            "work": 0,
+            "wait": 3.55,
+            "idle": 0
+          },
+          "blacksmith": {
+            "haul": 0,
+            "walk": 8.95,
+            "work": 24.2,
+            "wait": 0,
+            "idle": 0
+          },
+          "transport:blacksmith": {
+            "haul": 65.6,
+            "walk": 0,
+            "work": 0,
+            "wait": 1.5,
+            "idle": 0
+          },
+          "input:house": {
+            "haul": 378.45,
+            "walk": 0,
+            "work": 0,
+            "wait": 0,
+            "idle": 0
+          },
+          "input:hall": {
+            "haul": 5.7,
+            "walk": 0,
+            "work": 0,
+            "wait": 0,
+            "idle": 0
+          },
+          "transport:plot": {
+            "haul": 479.9,
+            "walk": 0,
+            "work": 0,
+            "wait": 5.6,
+            "idle": 0
+          },
+          "input:woodcutter": {
+            "haul": 17.3,
+            "walk": 0,
+            "work": 0,
+            "wait": 0,
+            "idle": 0
+          }
+        }
+      },
+      "transportDistance": {
+        "construction": {
+          "loadedDist": 110.22750000000242,
+          "emptyDist": 56.56500000000073,
+          "loadedSec": 101.49999999999638,
+          "emptySec": 44.99999999999958,
+          "loadedMotionSec": 95.8499999999967,
+          "emptyMotionSec": 41.89999999999976
+        },
+        "industrial_input": {
+          "loadedDist": 130.87000000000407,
+          "emptyDist": 103.67999999999832,
+          "loadedSec": 121.44999999999524,
+          "emptySec": 82.84999999999744,
+          "loadedMotionSec": 113.79999999999568,
+          "emptyMotionSec": 76.79999999999778
+        },
+        "industrial_output": {
+          "loadedDist": 1296.164999999558,
+          "emptyDist": 1408.7925000005587,
+          "loadedSec": 1194.1499999994617,
+          "emptySec": 1126.2999999995234,
+          "loadedMotionSec": 1127.0999999995227,
+          "emptyMotionSec": 1043.5499999995986
+        },
+        "other": {
+          "loadedDist": 1896.8674999984178,
+          "emptyDist": 1547.5725000007828,
+          "loadedSec": 1813.849999998898,
+          "emptySec": 1267.7999999993947,
+          "loadedMotionSec": 1649.4499999990476,
+          "emptyMotionSec": 1146.3499999995051
+        }
+      },
+      "shortage": {
+        "blacksmith": {
+          "lackingInput": 326,
+          "lackingInputWithWorker": 0,
+          "lackingInputNoWorker": 326
+        },
+        "woodcutter": {
+          "lackingInput": 282,
+          "lackingInputWithWorker": 0,
+          "lackingInputNoWorker": 282
+        },
+        "mill": {
+          "lackingInput": 3,
+          "lackingInputWithWorker": 0,
+          "lackingInputNoWorker": 3
+        },
+        "bakery": {
+          "lackingInput": 165,
+          "lackingInputWithWorker": 0,
+          "lackingInputNoWorker": 165
+        },
+        "lumber": {
+          "lackingInput": 0,
+          "lackingInputWithWorker": 0,
+          "lackingInputNoWorker": 0
+        },
+        "mine": {
+          "lackingInput": 0,
+          "lackingInputWithWorker": 0,
+          "lackingInputNoWorker": 0
+        },
+        "gather": {
+          "lackingInput": 0,
+          "lackingInputWithWorker": 0,
+          "lackingInputNoWorker": 0
+        }
+      },
+      "production": {
+        "gather:food:vegetable": 42,
+        "woodcutter:firewood": 24,
+        "lumber:wood": 42,
+        "clearing:wood": 6,
+        "mine:ore": 9,
+        "bakery:food:bread": 21,
+        "mill:flour:flour": 14,
+        "blacksmith:tool": 4,
+        "gather:food:fruit": 12.5,
+        "farm:rawGrain:grain": 256
+      },
+      "warehouse": {
+        "capacity": 60,
+        "count": 1,
+        "finalStores": [
+          {
+            "id": 62,
+            "x": 5,
+            "z": -6,
+            "total": 26,
+            "wood": 26,
+            "ore": 0
+          }
+        ],
+        "stats": {
+          "deposited": {
+            "wood": 28,
+            "ore": 3
+          },
+          "depositTrips": 31,
+          "inputFromWarehouse": {
+            "wood": 2,
+            "ore": 3
+          },
+          "inputTripsFromWarehouse": 5,
+          "constructionFromWarehouse": 0,
+          "constructionTripsFromWarehouse": 0,
+          "spendFromWarehouse": 0,
+          "withdrawFromCentral": 21
+        },
+        "sampledTotal": {
+          "max": 26,
+          "avg": 14.77,
+          "nonZeroSec": 331.35,
+          "samples": 7200
+        }
+      },
+      "constructionWatches": [
+        {
+          "id": 60,
+          "x": 2,
+          "z": -10,
+          "completedAt": 4421.65,
+          "pendingSec": 101.6,
+          "noWorkerSec": 0.05,
+          "progress": 1
+        },
+        {
+          "id": 61,
+          "x": 9,
+          "z": -3,
+          "completedAt": 4435,
+          "pendingSec": 114.95,
+          "noWorkerSec": 0.05,
+          "progress": 1
+        }
+      ],
+      "ledgerEvents": {
+        "byType": {
+          "drop": 166,
+          "recipe": 183,
+          "wear": 5,
+          "delivery": 219,
+          "sow": 32,
+          "consume": 1,
+          "frost": 1
+        },
+        "frost": [
+          {
+            "t": 4590,
+            "lost": 0
+          }
+        ],
+        "drops": 166
+      },
+      "flow": {
+        "definition": "Read-only villager job-flow ledger. Entry = assignment to a completed production building (progress>=1, not removed); construction-site jobs are excluded. Work/batches only count time/cycles inside that entry. exitReason is classified at exit; lumber entries split into cut/plant. nextTasks is sampled on the next villager tick after leaving. gatherFailures counts every failed gatherWork call (including failures after completed batches) with its cause.",
+        "actorsSeen": 32,
+        "entries": 120,
+        "entriesPerActorYear": 0.288,
+        "byType": {
+          "woodcutter": {
+            "entries": 3,
+            "entriesPerYear": 0.231,
+            "batchesAvg": 1,
+            "batchesMedian": 1,
+            "batchesP90": 1,
+            "zeroBatchPct": 0,
+            "workSecAvg": 13.9,
+            "workSecMedian": 12,
+            "workSecP90": 12,
+            "short10sPct": 0,
+            "firstWorkDelaySecAvg": 10.2,
+            "firstWorkDelaySecMedian": 0.9,
+            "firstWorkDelaySecP90": 0.9,
+            "noWorkPct": 0,
+            "reentryWithin10s": 0,
+            "reentryWithin30s": 0,
+            "reentryWithin30sPct": 0,
+            "nextTasks": {
+              "haul": 2,
+              "end": 1
+            },
+            "exitReasons": {
+              "inputMissingClosed": 2,
+              "batchDoneReleased": 1
+            }
+          },
+          "gather": {
+            "entries": 38,
+            "entriesPerYear": 2.923,
+            "batchesAvg": 1.5,
+            "batchesMedian": 1,
+            "batchesP90": 3,
+            "zeroBatchPct": 10.5,
+            "workSecAvg": 9.9,
+            "workSecMedian": 6,
+            "workSecP90": 18.2,
+            "short10sPct": 71.1,
+            "firstWorkDelaySecAvg": 10.7,
+            "firstWorkDelaySecMedian": 3.6,
+            "firstWorkDelaySecP90": 35.9,
+            "noWorkPct": 0,
+            "reentryWithin10s": 4,
+            "reentryWithin30s": 4,
+            "reentryWithin30sPct": 10.5,
+            "nextTasks": {
+              "haul": 33,
+              "production:lumber": 1,
+              "idle": 4
+            },
+            "exitReasons": {
+              "batchDoneReleased": 34,
+              "interruptedMidCycle": 4
+            }
+          },
+          "lumber": {
+            "entries": 54,
+            "entriesPerYear": 4.154,
+            "batchesAvg": 0.778,
+            "batchesMedian": 1,
+            "batchesP90": 1,
+            "zeroBatchPct": 31.5,
+            "workSecAvg": 10.4,
+            "workSecMedian": 6,
+            "workSecP90": 18.2,
+            "short10sPct": 61.1,
+            "firstWorkDelaySecAvg": 13.2,
+            "firstWorkDelaySecMedian": 8.6,
+            "firstWorkDelaySecP90": 33.5,
+            "noWorkPct": 3.7,
+            "reentryWithin10s": 4,
+            "reentryWithin30s": 5,
+            "reentryWithin30sPct": 9.3,
+            "nextTasks": {
+              "haul": 23,
+              "job:watch": 1,
+              "idle": 19,
+              "production:gather": 3,
+              "production:lumber": 2,
+              "production:bakery": 1,
+              "production:mine": 1,
+              "production:mill": 1,
+              "end": 3
+            },
+            "exitReasons": {
+              "batchDoneReleased": 37,
+              "plantingDone": 15,
+              "leftBeforeWork": 2
+            },
+            "modes": {
+              "plant": {
+                "entries": 33,
+                "zeroBatchPct": 45.5,
+                "workSecMedian": 12.1,
+                "batchesMedian": 1,
+                "exitReasons": {
+                  "batchDoneReleased": 18,
+                  "plantingDone": 15
+                }
+              },
+              "cut": {
+                "entries": 21,
+                "zeroBatchPct": 9.5,
+                "workSecMedian": 6,
+                "batchesMedian": 1,
+                "exitReasons": {
+                  "batchDoneReleased": 19,
+                  "leftBeforeWork": 2
+                }
+              }
+            }
+          },
+          "mine": {
+            "entries": 8,
+            "entriesPerYear": 0.615,
+            "batchesAvg": 1.125,
+            "batchesMedian": 1,
+            "batchesP90": 2,
+            "zeroBatchPct": 12.5,
+            "workSecAvg": 6.8,
+            "workSecMedian": 6,
+            "workSecP90": 12.1,
+            "short10sPct": 75,
+            "firstWorkDelaySecAvg": 21.9,
+            "firstWorkDelaySecMedian": 31.8,
+            "firstWorkDelaySecP90": 33.6,
+            "noWorkPct": 0,
+            "reentryWithin10s": 1,
+            "reentryWithin30s": 1,
+            "reentryWithin30sPct": 12.5,
+            "nextTasks": {
+              "haul": 5,
+              "idle": 3
+            },
+            "exitReasons": {
+              "batchDoneReleased": 4,
+              "jobLimit0": 4
+            }
+          },
+          "bakery": {
+            "entries": 7,
+            "entriesPerYear": 0.538,
+            "batchesAvg": 1,
+            "batchesMedian": 1,
+            "batchesP90": 1,
+            "zeroBatchPct": 0,
+            "workSecAvg": 6,
+            "workSecMedian": 6,
+            "workSecP90": 6,
+            "short10sPct": 100,
+            "firstWorkDelaySecAvg": 6.7,
+            "firstWorkDelaySecMedian": 0.8,
+            "firstWorkDelaySecP90": 19.3,
+            "noWorkPct": 0,
+            "reentryWithin10s": 0,
+            "reentryWithin30s": 0,
+            "reentryWithin30sPct": 0,
+            "nextTasks": {
+              "haul": 6,
+              "production:gather": 1
+            },
+            "exitReasons": {
+              "batchDoneReleased": 2,
+              "inputMissingClosed": 5
+            }
+          },
+          "mill": {
+            "entries": 6,
+            "entriesPerYear": 0.462,
+            "batchesAvg": 1,
+            "batchesMedian": 1,
+            "batchesP90": 1,
+            "zeroBatchPct": 0,
+            "workSecAvg": 5,
+            "workSecMedian": 5,
+            "workSecP90": 5,
+            "short10sPct": 100,
+            "firstWorkDelaySecAvg": 6.1,
+            "firstWorkDelaySecMedian": 0.1,
+            "firstWorkDelaySecP90": 0.4,
+            "noWorkPct": 0,
+            "reentryWithin10s": 0,
+            "reentryWithin30s": 0,
+            "reentryWithin30sPct": 0,
+            "nextTasks": {
+              "haul": 5,
+              "production:lumber": 1
+            },
+            "exitReasons": {
+              "jobLimit0": 6
+            }
+          },
+          "blacksmith": {
+            "entries": 4,
+            "entriesPerYear": 0.308,
+            "batchesAvg": 1,
+            "batchesMedian": 1,
+            "batchesP90": 1,
+            "zeroBatchPct": 0,
+            "workSecAvg": 6,
+            "workSecMedian": 6,
+            "workSecP90": 6,
+            "short10sPct": 100,
+            "firstWorkDelaySecAvg": 2.2,
+            "firstWorkDelaySecMedian": 0.1,
+            "firstWorkDelaySecP90": 0.1,
+            "noWorkPct": 0,
+            "reentryWithin10s": 0,
+            "reentryWithin30s": 0,
+            "reentryWithin30sPct": 0,
+            "nextTasks": {
+              "haul": 4
+            },
+            "exitReasons": {
+              "inputMissingClosed": 4
+            }
+          }
+        },
+        "gatherFailures": {
+          "total": 5,
+          "byCause": {
+            "seasonQuotaExhausted": 5
+          },
+          "bySeason": {
+            "13-s0": 1,
+            "13-s1": 2,
+            "13-s3": 2
+          },
+          "byYear": {
+            "13": 5
+          },
+          "failedCycleSecTotal": 30,
+          "failedCycleSecAvg": 6,
+          "failedCycleSecMax": 6,
+          "samples": [
+            {
+              "t": 4376.3,
+              "workSeconds": 6,
+              "failedCycleSec": 6,
+              "cycles": 0,
+              "cause": "seasonQuotaExhausted",
+              "year": 13,
+              "seasonIndex": 0,
+              "seasonTime": 56.2,
+              "matureTrees": 29,
+              "seasonCapacity": 8,
+              "seasonUsed": 8.5,
+              "seasonRemaining": 0
+            },
+            {
+              "t": 4439.2,
+              "workSeconds": 6,
+              "failedCycleSec": 6,
+              "cycles": 0,
+              "cause": "seasonQuotaExhausted",
+              "year": 13,
+              "seasonIndex": 1,
+              "seasonTime": 29.2,
+              "matureTrees": 10,
+              "seasonCapacity": 2,
+              "seasonUsed": 2,
+              "seasonRemaining": 0
+            },
+            {
+              "t": 4458.9,
+              "workSeconds": 12.1,
+              "failedCycleSec": 6,
+              "cycles": 1,
+              "cause": "seasonQuotaExhausted",
+              "year": 13,
+              "seasonIndex": 1,
+              "seasonTime": 48.9,
+              "matureTrees": 29,
+              "seasonCapacity": 8,
+              "seasonUsed": 8,
+              "seasonRemaining": 0
+            },
+            {
+              "t": 4625.3,
+              "workSeconds": 6,
+              "failedCycleSec": 6,
+              "cycles": 0,
+              "cause": "seasonQuotaExhausted",
+              "year": 13,
+              "seasonIndex": 3,
+              "seasonTime": 35.3,
+              "matureTrees": 34,
+              "seasonCapacity": 9,
+              "seasonUsed": 9,
+              "seasonRemaining": 0
+            },
+            {
+              "t": 4631.5,
+              "workSeconds": 6,
+              "failedCycleSec": 6,
+              "cycles": 0,
+              "cause": "seasonQuotaExhausted",
+              "year": 13,
+              "seasonIndex": 3,
+              "seasonTime": 41.5,
+              "matureTrees": 11,
+              "seasonCapacity": 2,
+              "seasonUsed": 2,
+              "seasonRemaining": 0
+            }
+          ]
+        }
+      },
+      "phaseMs": {
+        "boot": 173,
+        "setup": 92,
+        "advance": 16170,
+        "collect": 12,
+        "total": 16447
+      },
+      "wallMs": 16448
+    }
+  ]
+}

@@ -1,0 +1,710 @@
+{
+  "profile": "wh60.cpuprofile",
+  "nodes": 2610,
+  "samples": 15063,
+  "sampledTotalMs": 16803.2,
+  "categories": [
+    {
+      "name": "pathfinding",
+      "ms": 4106.2,
+      "pct": 24.4
+    },
+    {
+      "name": "villager_ai",
+      "ms": 3718.8,
+      "pct": 22.1
+    },
+    {
+      "name": "inventory_buffers",
+      "ms": 839.3,
+      "pct": 5
+    },
+    {
+      "name": "world_step",
+      "ms": 745.8,
+      "pct": 4.4
+    },
+    {
+      "name": "mod:49-economy.js",
+      "ms": 737.6,
+      "pct": 4.4
+    },
+    {
+      "name": "farm_fields",
+      "ms": 635,
+      "pct": 3.8
+    },
+    {
+      "name": "render_sync",
+      "ms": 623.4,
+      "pct": 3.7
+    },
+    {
+      "name": "ledger_observer",
+      "ms": 594.2,
+      "pct": 3.5
+    },
+    {
+      "name": "tools_ledger",
+      "ms": 502.4,
+      "pct": 3
+    },
+    {
+      "name": "scene_defs",
+      "ms": 501.1,
+      "pct": 3
+    },
+    {
+      "name": "gc",
+      "ms": 434.2,
+      "pct": 2.6
+    },
+    {
+      "name": "mod:__appended_patch_or_hook__",
+      "ms": 346.6,
+      "pct": 2.1
+    },
+    {
+      "name": "headless_stub",
+      "ms": 343.3,
+      "pct": 2
+    },
+    {
+      "name": "game_api",
+      "ms": 271.8,
+      "pct": 1.6
+    },
+    {
+      "name": "mod:46-scenario-engine.js",
+      "ms": 242.9,
+      "pct": 1.4
+    },
+    {
+      "name": "mod:42-harvest.js",
+      "ms": 225.7,
+      "pct": 1.3
+    },
+    {
+      "name": "production_targets",
+      "ms": 219.8,
+      "pct": 1.3
+    },
+    {
+      "name": "experiment_probe",
+      "ms": 154.5,
+      "pct": 0.9
+    },
+    {
+      "name": "mod:21-storage-market.js",
+      "ms": 153.5,
+      "pct": 0.9
+    },
+    {
+      "name": "mod:buildings/core/registry.js",
+      "ms": 139.8,
+      "pct": 0.8
+    },
+    {
+      "name": "mod:21-school.js",
+      "ms": 135.6,
+      "pct": 0.8
+    },
+    {
+      "name": "node_internal_or_other",
+      "ms": 133.6,
+      "pct": 0.8
+    },
+    {
+      "name": "villagers_core",
+      "ms": 119.9,
+      "pct": 0.7
+    },
+    {
+      "name": "mod:22-family.js",
+      "ms": 115,
+      "pct": 0.7
+    },
+    {
+      "name": "mod:00-frontier-layout.js",
+      "ms": 114.4,
+      "pct": 0.7
+    },
+    {
+      "name": "mod:13-p2-food-types.js",
+      "ms": 93.1,
+      "pct": 0.6
+    },
+    {
+      "name": "mod:15-p2-wellbeing.js",
+      "ms": 90.4,
+      "pct": 0.5
+    },
+    {
+      "name": "mod:48-first-30.js",
+      "ms": 75.8,
+      "pct": 0.5
+    },
+    {
+      "name": "game_snapshot",
+      "ms": 75,
+      "pct": 0.4
+    },
+    {
+      "name": "mod:35-hud.js",
+      "ms": 56.2,
+      "pct": 0.3
+    },
+    {
+      "name": "mod:60-persistence-loop.js",
+      "ms": 32.7,
+      "pct": 0.2
+    },
+    {
+      "name": "other_external",
+      "ms": 30,
+      "pct": 0.2
+    },
+    {
+      "name": "mod:70-pages.js",
+      "ms": 23.1,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:11-p2-hooks.js",
+      "ms": 23.1,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:19-almanac.js",
+      "ms": 18.2,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:11b-p2-shared.js",
+      "ms": 17.2,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:52-lesson-diagnostics.js",
+      "ms": 15.7,
+      "pct": 0.1
+    },
+    {
+      "name": "program_or_native",
+      "ms": 12.9,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:19-bakery.js",
+      "ms": 12,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:23-trade.js",
+      "ms": 11.9,
+      "pct": 0.1
+    },
+    {
+      "name": "warehouse_prototype",
+      "ms": 10.9,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:17b-feedback-yearbook.js",
+      "ms": 8.9,
+      "pct": 0.1
+    },
+    {
+      "name": "mod:14b-wildlife.js",
+      "ms": 7.9,
+      "pct": 0
+    },
+    {
+      "name": "mod:00-scenario.js",
+      "ms": 6.8,
+      "pct": 0
+    },
+    {
+      "name": "mod:31-site-inspector.js",
+      "ms": 6.4,
+      "pct": 0
+    },
+    {
+      "name": "mod:33-build-advice.js",
+      "ms": 5.8,
+      "pct": 0
+    },
+    {
+      "name": "mod:buildings/residential/house.js",
+      "ms": 3.8,
+      "pct": 0
+    },
+    {
+      "name": "mod:buildings/parts/architecture/doors.js",
+      "ms": 2.3,
+      "pct": 0
+    },
+    {
+      "name": "mod:24-frost.js",
+      "ms": 2.1,
+      "pct": 0
+    },
+    {
+      "name": "mod:69-mobile-tools.js",
+      "ms": 1.2,
+      "pct": 0
+    },
+    {
+      "name": "mod:buildings/parts/roofs.js",
+      "ms": 1.1,
+      "pct": 0
+    },
+    {
+      "name": "mod:buildings/production/gather.js",
+      "ms": 1.1,
+      "pct": 0
+    },
+    {
+      "name": "mod:buildings/parts/architecture/frame.js",
+      "ms": 1.1,
+      "pct": 0
+    },
+    {
+      "name": "mod:31-placement.js",
+      "ms": 1.1,
+      "pct": 0
+    },
+    {
+      "name": "idle",
+      "ms": 1.1,
+      "pct": 0
+    }
+  ],
+  "modules": [
+    {
+      "name": "40-pathfinding.js",
+      "ms": 4106.2,
+      "pct": 24.4
+    },
+    {
+      "name": "45-villager-ai.js",
+      "ms": 3718.8,
+      "pct": 22.1
+    },
+    {
+      "name": "__appended_patch_or_hook__",
+      "ms": 851.9,
+      "pct": 5.1
+    },
+    {
+      "name": "12c-building-buffers.js",
+      "ms": 839.3,
+      "pct": 5
+    },
+    {
+      "name": "16-fields.js",
+      "ms": 754.2,
+      "pct": 4.5
+    },
+    {
+      "name": "50-world-step.js",
+      "ms": 745.8,
+      "pct": 4.4
+    },
+    {
+      "name": "49-economy.js",
+      "ms": 737.6,
+      "pct": 4.4
+    },
+    {
+      "name": "20-villagers.js",
+      "ms": 596.1,
+      "pct": 3.5
+    },
+    {
+      "name": "12-p2-tools.js",
+      "ms": 467.2,
+      "pct": 2.8
+    },
+    {
+      "name": "labor-ledger.mjs",
+      "ms": 373.5,
+      "pct": 2.2
+    },
+    {
+      "name": "game-api.mjs",
+      "ms": 343.3,
+      "pct": 2
+    },
+    {
+      "name": "00-scene.js",
+      "ms": 334.7,
+      "pct": 2
+    },
+    {
+      "name": "61-game-api.js",
+      "ms": 271.8,
+      "pct": 1.6
+    },
+    {
+      "name": "42-harvest.js",
+      "ms": 253.8,
+      "pct": 1.5
+    },
+    {
+      "name": "46-scenario-engine.js",
+      "ms": 242.9,
+      "pct": 1.4
+    },
+    {
+      "name": "building-labor-ledger.mjs",
+      "ms": 220.7,
+      "pct": 1.3
+    },
+    {
+      "name": "47-production-targets.js",
+      "ms": 219.8,
+      "pct": 1.3
+    },
+    {
+      "name": "10-defs-buildings.js",
+      "ms": 166.4,
+      "pct": 1
+    },
+    {
+      "name": "warehouse-experiment.mjs",
+      "ms": 154.5,
+      "pct": 0.9
+    },
+    {
+      "name": "21-storage-market.js",
+      "ms": 153.5,
+      "pct": 0.9
+    },
+    {
+      "name": "buildings/core/registry.js",
+      "ms": 139.8,
+      "pct": 0.8
+    },
+    {
+      "name": "21-school.js",
+      "ms": 135.6,
+      "pct": 0.8
+    },
+    {
+      "name": "22-family.js",
+      "ms": 115,
+      "pct": 0.7
+    },
+    {
+      "name": "00-frontier-layout.js",
+      "ms": 114.4,
+      "pct": 0.7
+    },
+    {
+      "name": "13-p2-food-types.js",
+      "ms": 93.1,
+      "pct": 0.6
+    },
+    {
+      "name": "15-p2-wellbeing.js",
+      "ms": 90.4,
+      "pct": 0.5
+    },
+    {
+      "name": "48-first-30.js",
+      "ms": 75.8,
+      "pct": 0.5
+    },
+    {
+      "name": "62-game-snapshot.js",
+      "ms": 75,
+      "pct": 0.4
+    },
+    {
+      "name": "35-hud.js",
+      "ms": 56.2,
+      "pct": 0.3
+    },
+    {
+      "name": "node:vm",
+      "ms": 45.6,
+      "pct": 0.3
+    },
+    {
+      "name": "17-causal-ledger.js",
+      "ms": 35.2,
+      "pct": 0.2
+    },
+    {
+      "name": "60-persistence-loop.js",
+      "ms": 32.7,
+      "pct": 0.2
+    },
+    {
+      "name": "economy-accounting.mjs",
+      "ms": 30,
+      "pct": 0.2
+    },
+    {
+      "name": "70-pages.js",
+      "ms": 23.1,
+      "pct": 0.1
+    },
+    {
+      "name": "11-p2-hooks.js",
+      "ms": 23.1,
+      "pct": 0.1
+    }
+  ],
+  "topSelf": [
+    {
+      "name": "findPath",
+      "ms": 3089.9,
+      "pct": 18.4
+    },
+    {
+      "name": "stepVillagers",
+      "ms": 1831.9,
+      "pct": 10.9
+    },
+    {
+      "name": "(anonymous)",
+      "ms": 871.6,
+      "pct": 5.2
+    },
+    {
+      "name": "stepWorld",
+      "ms": 662.6,
+      "pct": 3.9
+    },
+    {
+      "name": "(garbage collector)",
+      "ms": 434.2,
+      "pct": 2.6
+    },
+    {
+      "name": "forestRange",
+      "ms": 398.7,
+      "pct": 2.4
+    },
+    {
+      "name": "syncVillagerInstance",
+      "ms": 319.6,
+      "pct": 1.9
+    },
+    {
+      "name": "reachableApproach",
+      "ms": 278.9,
+      "pct": 1.7
+    },
+    {
+      "name": "buildingInputTotal",
+      "ms": 260.5,
+      "pct": 1.6
+    },
+    {
+      "name": "walkable",
+      "ms": 243.4,
+      "pct": 1.4
+    },
+    {
+      "name": "moveAlongPath",
+      "ms": 232,
+      "pct": 1.4
+    },
+    {
+      "name": "firewoodHousingStock",
+      "ms": 202.4,
+      "pct": 1.2
+    },
+    {
+      "name": "productionTargets",
+      "ms": 201.5,
+      "pct": 1.2
+    },
+    {
+      "name": "p2ToolPosts",
+      "ms": 200.2,
+      "pct": 1.2
+    },
+    {
+      "name": "get",
+      "ms": 199.7,
+      "pct": 1.2
+    },
+    {
+      "name": "add",
+      "ms": 198.9,
+      "pct": 1.2
+    },
+    {
+      "name": "forestTask",
+      "ms": 173.4,
+      "pct": 1
+    },
+    {
+      "name": "commitVillagerInstances",
+      "ms": 156.5,
+      "pct": 0.9
+    },
+    {
+      "name": "pickupRoute",
+      "ms": 151.4,
+      "pct": 0.9
+    },
+    {
+      "name": "base.actorEnd",
+      "ms": 142.9,
+      "pct": 0.9
+    },
+    {
+      "name": "firewoodProcessingReserve",
+      "ms": 136.2,
+      "pct": 0.8
+    },
+    {
+      "name": "base.actorStart",
+      "ms": 126.3,
+      "pct": 0.8
+    },
+    {
+      "name": "buildingInputEntries",
+      "ms": 119.9,
+      "pct": 0.7
+    },
+    {
+      "name": "syncBeds",
+      "ms": 119.1,
+      "pct": 0.7
+    },
+    {
+      "name": "buildingInputStock",
+      "ms": 117.9,
+      "pct": 0.7
+    },
+    {
+      "name": "gameApiStateRevision",
+      "ms": 115.1,
+      "pct": 0.7
+    },
+    {
+      "name": "oreSupplyState",
+      "ms": 114.9,
+      "pct": 0.7
+    },
+    {
+      "name": "set",
+      "ms": 104.4,
+      "pct": 0.6
+    },
+    {
+      "name": "treeRecord",
+      "ms": 99.3,
+      "pct": 0.6
+    },
+    {
+      "name": "yieldToTraffic",
+      "ms": 96.4,
+      "pct": 0.6
+    },
+    {
+      "name": "productionQueue",
+      "ms": 95.9,
+      "pct": 0.6
+    },
+    {
+      "name": "actorEnd",
+      "ms": 93.4,
+      "pct": 0.6
+    },
+    {
+      "name": "resolveBuilding",
+      "ms": 92.5,
+      "pct": 0.6
+    },
+    {
+      "name": "forestLand",
+      "ms": 92,
+      "pct": 0.5
+    },
+    {
+      "name": "forageTreeUsed",
+      "ms": 88.2,
+      "pct": 0.5
+    },
+    {
+      "name": "forestTarget",
+      "ms": 84.2,
+      "pct": 0.5
+    },
+    {
+      "name": "forageUsedByCell",
+      "ms": 79.9,
+      "pct": 0.5
+    },
+    {
+      "name": "heightAt",
+      "ms": 78,
+      "pct": 0.5
+    },
+    {
+      "name": "gameSnapshotClone",
+      "ms": 75,
+      "pct": 0.4
+    },
+    {
+      "name": "clamp",
+      "ms": 74,
+      "pct": 0.4
+    },
+    {
+      "name": "peopleEnabled",
+      "ms": 73.6,
+      "pct": 0.4
+    },
+    {
+      "name": "marketCoverage",
+      "ms": 73.2,
+      "pct": 0.4
+    },
+    {
+      "name": "routeOpen",
+      "ms": 72.5,
+      "pct": 0.4
+    },
+    {
+      "name": "passable",
+      "ms": 69.8,
+      "pct": 0.4
+    },
+    {
+      "name": "farmBaseWorkInterval",
+      "ms": 68.1,
+      "pct": 0.4
+    }
+  ],
+  "keyInclusive": {
+    "gameApiExecute": 14636.9,
+    "stepWorld": 14565.5,
+    "stepVillagers": 12016.4,
+    "findPath": 3607.5,
+    "gameApiObserve": 1229.4,
+    "productionTargets": 954.1,
+    "productionQueue": 876.3,
+    "offerBuildingInputSupply": 873.3,
+    "forestRange": 654,
+    "p2ToolPosts": 468.6,
+    "syncVillagerInstance": 438.1,
+    "reachableApproach": 401.6,
+    "firewoodProcessingReserve": 269.7,
+    "buildingInputTotal": 260.5,
+    "oreSupplyState": 246,
+    "firewoodHousingStock": 234.5,
+    "commitVillagerInstances": 201.8,
+    "offerBuildingInputLot": 119.8,
+    "gameSnapshotClone": 75,
+    "buildingInputIncoming": 4.4,
+    "collectSaveData": 2.2
+  }
+}

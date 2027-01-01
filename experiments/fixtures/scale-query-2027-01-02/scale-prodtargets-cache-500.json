@@ -1,0 +1,120 @@
+{
+  "note": "Synthetic pressure benchmark on an experimental 64x64 world (WORLD_MAX_SIZE patched in memory only). Buildings are seeded via sim.seedBuild and staffLimit is raised so all synthetic villagers can be employed; resources are seeded high. This measures CPU/query scaling, NOT legal economic sustainability.",
+  "builtAt": "2027-01-01T17:49:18.437Z",
+  "seconds": 30,
+  "dt": 0.05,
+  "pops": [
+    500
+  ],
+  "opt": "prodTargetsCache",
+  "results": [
+    {
+      "targetPop": 500,
+      "seconds": 30,
+      "ticks": 600,
+      "bootMs": 407.9,
+      "setupMs": 269,
+      "totalMs": 57404.3,
+      "perTickMs": 95.674,
+      "perPopTickMicros": 191.35,
+      "perPopSecondMs": 3.827,
+      "firstTickMs": 14169.3,
+      "medianTickMs": 20.361,
+      "p95TickMs": 114.885,
+      "maxTickMs": 14169.3,
+      "town": {
+        "counts": {
+          "house": 167,
+          "gather": 34,
+          "lumber": 25,
+          "woodcutter": 17,
+          "mine": 13,
+          "blacksmith": 12,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 5,
+          "barn": 4
+        },
+        "placed": {
+          "house": 167,
+          "gather": 34,
+          "lumber": 25,
+          "woodcutter": 17,
+          "mine": 13,
+          "blacksmith": 12,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 5,
+          "barn": 4
+        },
+        "limited": {},
+        "totalBuildings": 279,
+        "perJobSlots": 8,
+        "grid": {
+          "w": 64,
+          "h": 64
+        },
+        "trees": 1555,
+        "initialBuildings": 280,
+        "population": 500
+      },
+      "final": {
+        "time": 30,
+        "pop": 501,
+        "idle": 56,
+        "states": {
+          "building": 1,
+          "toPickup": 19,
+          "toWork": 111,
+          "return": 30,
+          "working": 284,
+          "idle": 56
+        },
+        "buildings": 280,
+        "groundLots": 93,
+        "food": 999723,
+        "wood": 9978
+      },
+      "query": {
+        "calls": {
+          "reachableApproach": 38234,
+          "offerBuildingInputSupply": 2423,
+          "buildingInputIncoming": 173331,
+          "productionTargets": 37297,
+          "buildingInputIncomingTotal": 39720,
+          "productionQueue": 1549,
+          "findPath": 219
+        },
+        "lotsScanned": {
+          "buildingInputIncoming": 7357164,
+          "buildingInputIncomingTotal": 1812897
+        },
+        "prodTargetsCache": {
+          "calls": 94603,
+          "hits": 57306,
+          "misses": 37297,
+          "queueCalls": 1549,
+          "queueMaxMisses": 1
+        },
+        "callsPerTick": {
+          "reachableApproach": 63.72,
+          "offerBuildingInputSupply": 4.04,
+          "buildingInputIncoming": 288.88,
+          "productionTargets": 62.16,
+          "buildingInputIncomingTotal": 66.2,
+          "productionQueue": 2.58,
+          "findPath": 0.36
+        },
+        "callsPerPopTick": {
+          "reachableApproach": 0.127,
+          "offerBuildingInputSupply": 0.008,
+          "buildingInputIncoming": 0.578,
+          "productionTargets": 0.124,
+          "buildingInputIncomingTotal": 0.132,
+          "productionQueue": 0.005,
+          "findPath": 0.001
+        }
+      }
+    }
+  ]
+}

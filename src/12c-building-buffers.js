@@ -147,7 +147,7 @@ function firewoodHousingStock() {
   return total;
 }
 function firewoodHousingReserve() {
-  return typeof productionTargets === 'function' ? (productionTargets().firewood?.target || 0) : 0;
+  return typeof fuelCoverTarget === 'function' ? fuelCoverTarget() : 0;
 }
 // 某座建筑能否从全村库存再拿一份输入：
 // - 住宅柴垛：只检查堆场物理库存；从全村搬到住宅不改变取暖总池。
@@ -242,17 +242,17 @@ function offerBuildingInputLot(v, b, key) {
 }
 
 // 这座建筑当前是否还值得补料（只看“产物是否还缺”，不看本地原料是否为空）。
-function buildingWantsInputSupply(b) {
+function buildingWantsInputSupply(b,query=null) {
   if (!b || b.removed || b.progress < 1 || b.active === false || !buildingHasInputBuffer(b)) return false;
   if ((b.staffLimit ?? 1) <= 0) return false;
   if (buildingOutputFull(b)) return false;
   if (b.type === 'bakery') {
-    const t = typeof productionTargets === 'function' ? productionTargets().bakery : null;
+    const t = typeof productionTargets === 'function' ? productionTargets('bakery',query).bakery : null;
     if (t && t.stock + t.pending + 1e-7 >= t.target) return false;
   } else if (b.type === 'blacksmith') {
-    const t = typeof productionTargets === 'function' ? productionTargets() : null;
+    const t = typeof productionTargets === 'function' ? productionTargets('tools',query) : null;
     if (roleCaps.blacksmith===0 || (t && t.tools.stock>=smithToolGoal(b,t.tools))) return false;
-    if ((Number(resources.tools) || 0) + (typeof pendingGoods === 'function' ? pendingGoods('tool') : 0) >= p2ToolCap()) return false;
+    if ((Number(resources.tools) || 0)  + (typeof pendingGoods === 'function' ? pendingGoods('tool') : 0) >= (t?.tools.cap??p2ToolCap())) return false;
   } else if (b.type === 'woodcutter') {
     if (typeof stockReached === 'function' && stockReached(b)) return false;
   } else if (b.type === 'tailor') {
@@ -263,14 +263,14 @@ function buildingWantsInputSupply(b) {
 // 空闲村民/搬运工给有主原料缓存的建筑补料，一次只接一批，优先最近且缺料最多的建筑。
 function offerBuildingInputSupply(v, targets, tried, urgent = false) {
   if (!v || !Array.isArray(targets) || !targets.length) return false;
-  const candidates = [];
+  const candidates = [],targetQuery={};
   for (const b of targets) {
     if (!b || b.removed || b.progress < 1 || b.active === false || !buildingHasInputBuffer(b)) continue;
     if (tried?.has(b)) continue;
     // 成品已满或生产目标已达成时不再往楼里搬原料，避免把库存锁在停工的缓存里。
     // 注意不能直接调用 productionJobStopped：铁匠铺/面包房缺本地原料时它也会返回 true，
     // 那会让“缺料→不补料→永远缺料”形成死循环。
-    if (!buildingWantsInputSupply(b)) continue;
+    if (!buildingWantsInputSupply(b,targetQuery)) continue;
     for (const entry of buildingInputEntries(b.type, b.variant)) {
       // urgent=true 只给“本地不够开一批/不够烧一轮”的条目补料；false 才把缓存补到容量上限。
       const have = (buildingInputStock(b, entry.key) || 0) + buildingInputIncoming(b, entry.key);
