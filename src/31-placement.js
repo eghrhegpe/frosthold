@@ -189,6 +189,7 @@ function addRoadUpgradeMesh(t){
  g.position.set(t.wx,t.y,t.wz);world.add(g);t.roadUpgradeMesh=g;
 }
 function removeRoadUpgradeMesh(t){if(t.roadUpgradeMesh){world.remove(t.roadUpgradeMesh);t.roadUpgradeMesh=null}}
+function roadUpgradeWoodRefundTotal(tiles){return tiles.reduce((n,t)=>n+roadUpgradeWoodRefund(t),0);}
 function roadUpgradeWoodRefund(t){
  if(entityMaterialsEnabled())return Math.floor((Number.isFinite(t.roadPaidWood)?t.roadPaidWood:0)*.5);
  return Math.max(1,Math.floor(roadTileCost(t)*.5));
@@ -389,7 +390,8 @@ function pave(path,instant=false,opts={}){
   const label=stone?(upgrades.length?'石路':'石路'):('道路'+(bridges?'（含 '+bridges+' 格桥梁）':''));
   const parts=[];if(fresh.length)parts.push('新铺 '+fresh.length+' 格');if(upgrades.length)parts.push('升级 '+upgrades.length+' 格木路');
   const cost=stone?stoneCost+' 石料':wood+' 木材';
-  message('已'+(parts.join('、')||('铺 '+fresh.length+' 格'+label))+'，消耗 '+cost+'。');
+  const refund=upgrades.length?roadUpgradeWoodRefundTotal(upgrades):0;
+  message('已'+(parts.join('、')||('铺 '+fresh.length+' 格'+label))+'，消耗 '+cost+(upgrades.length?'，升级退旧木 '+refund:'')+'。');
   return true;
  }
  const {jobs}=clearingQuote(fresh,'clearLand');
@@ -408,7 +410,8 @@ function pave(path,instant=false,opts={}){
  shadowDirty=true;refreshHUD();
  const parts=[];if(fresh.length)parts.push('新铺 '+fresh.length+' 格');if(upgrades.length)parts.push('升级 '+upgrades.length+' 格木路');
  const label='石路';const cost=stone?stoneCost+' 石料':wood+' 木材';
- message('已规划 '+(parts.join('、')||(fresh.length+' 格'+label))+'，消耗 '+cost+'；空闲居民将到场施工。');
+ const refund=upgrades.length?roadUpgradeWoodRefundTotal(upgrades):0;
+ message('已规划 '+(parts.join('、')||(fresh.length+' 格'+label))+'，消耗 '+cost+(upgrades.length?'（升级完工退旧木 '+refund+'）':'')+'；空闲居民将到场施工。');
  return true;
 }
 
@@ -579,6 +582,7 @@ function describePlan(plan,touch){
   const label=stone?'石路':'道路';
   const cost=stone?(stoneCost+' 石料'+(upgrades.length?'（含升级 '+upgrades.length+' 格）':'')):(wood+' 木材'+(bridges?'（含桥 '+bridges+' 格）':''));
   text=(path.length?'新铺 '+fresh.length+' 格'+label+(upgrades.length?' + 升级 '+upgrades.length+' 格 · ':' · ')+cost:'')+
+   (upgrades.length?' · 升级完工退旧木 '+roadUpgradeWoodRefundTotal(upgrades)+'（逐格向下取整）':'')+
    (path.length>fresh.length+upgrades.length?' · 沿用/在建 '+(path.length-fresh.length-upgrades.length)+' 格':'');
   if(jobs.size||waiting.size)text+=' · 金格先清障 '+(jobs.size+waiting.size)+' 格';
   if(waiting.size)text+='（沿用清障 '+waiting.size+' 格）';
