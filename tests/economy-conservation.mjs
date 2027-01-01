@@ -70,6 +70,7 @@ globalThis.__sim = {
   save, load, placeBuilding, canPlace, seedBuild, stepWorld, inspect, demolishSelected,
   finishLot, offerBuildingInputLot, buildingInputTotal, buildingAcceptsInput, productionTargets, productionJobOpen, productionJobStopped, stockReached, jobLimit, buildingWantsInputSupply,
   setRoleCapForTest(value){roleCaps.blacksmith=value;},
+  handmillDemand, handmillTarget, flourCommitted, flourBufferTarget, setGameTimeForTest(value){gameTime=value},
   installFieldDropRecorder(rec){ __fieldDropRecorder = rec; },
   installDropGoodsHook(){
     if (dropGoods.__mcFieldHook) return;
@@ -442,6 +443,29 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
  }
 }
 
+// EC6: actual finishLot transfer, unchanged physical flour commitment and stable jobs.
+for(const local of [4,6]){
+ const sim=boot(); resetActors(sim);
+ const hall=sim.buildings.find(b=>b.type==='hall'); hall.active=true;
+ const mill=addBuilding(sim,'mill'), bakery=addBuilding(sim,'bakery');
+ if(!mill||!bakery)throw Error('handmill fixture missing building');
+ sim.resources.foodTypes={grain:20,vegetable:45,protein:0,fruit:0,bread:0};
+ sim.resources.flour=2; mill.millGrain=2; bakery.inputs.flour=local;
+ const carrier=sim.villagers[0]; carrier.state='return'; carrier.carry='flour'; carrier.carryAmount=2;
+ const lot={kind:'flour',foodKind:'flour',dest:bakery,destKey:'flour',amount:2,worker:carrier,x:carrier.x,z:carrier.z};
+ carrier.lot=lot;sim.groundLots.push(lot);
+ for(const v of sim.villagers)v.readyAt=0;
+ const expected=local===4?1:0, committed=local+6;
+ const read=()=>({committed:sim.flourCommitted(),buffer:sim.flourBufferTarget(),cap:sim.jobLimit(hall),target:sim.handmillTarget(hall)});
+ const before=read();
+ sim.finishLot(carrier);
+ const cached=read(); sim.setGameTimeForTest(sim.gameTime+6); const after=read();
+ const same=q=>q.committed===committed&&q.buffer===12&&q.cap===expected&&q.target===expected;
+ check('EC6 handmill inventory transfer invariant '+committed,same(before)&&same(cached)&&same(after)&&bakery.inputs.flour===local+2&&!sim.groundLots.includes(lot),{before,cached,after});
+ const manual=sim.handmillDemand({flour:2,localFlour:1,pendingFlour:1,millGrain:1,buffer:12,rawAvail:20,idleReady:8});
+ const explicit=sim.handmillDemand({committed:7,buffer:12,rawAvail:20,idleReady:8});
+ check('EC6 handmill explicit overrides '+committed,manual.committed===5&&manual.desired===4&&explicit.committed===7&&explicit.desired===3,{manual,explicit});
+}
 if(process.argv.includes('--quick')){
   console.log('ECONOMY-CONSERVATION-QUICK: '+pass+'/'+(pass+fail)+' passed');
   process.exit(fail===0?0:1);

@@ -79,7 +79,9 @@ function handmillDemand(input={}){
  const flour=Number.isFinite(input.flour)?input.flour:Math.max(0,Number(resources.flour)||0);
  const pending=Number.isFinite(input.pendingFlour)?input.pendingFlour:pendingFlourAmount();
  const inMill=Number.isFinite(input.millGrain)?input.millGrain:millGrainPipeline();
- const committed=Number.isFinite(input.committed)?input.committed:flour+pending+inMill;
+ // 已承诺面粉送入面包房缓存后仍占真实缓冲，不能因交付再次增加手磨岗位。
+ const localFlour=Number.isFinite(input.localFlour)?input.localFlour:buildingInputTotal('flour');
+ const committed=Number.isFinite(input.committed)?input.committed:flour+localFlour+pending+inMill;
  const rawAvail=Number.isFinite(input.rawAvail)?input.rawAvail:millableGrain();
  const rawBatches=Math.floor(rawAvail/GRAIN_PROCESS.handBatch);
  const needBatches=Math.ceil(Math.max(0,buffer-committed)/GRAIN_PROCESS.handBatch);
@@ -89,7 +91,7 @@ function handmillDemand(input={}){
   if(rawBatches<=0){reason='reserved-or-no-grain';}
   else{desired=Math.min(labor,rawBatches,needBatches);reason=desired>0?'flour-buffer':'no-labor';}
  }
- return {flour,pending,inMill,committed,buffer,rawAvail,rawBatches,needBatches,labor,desired,reason};
+ return {flour,localFlour,pending,inMill,committed,buffer,rawAvail,rawBatches,needBatches,labor,desired,reason};
 }
 // 带滞回的议事厅派工目标；已在岗人数作为下限，避免目标收缩时打断进行中的批次。
 function handmillTarget(b){
