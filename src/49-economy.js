@@ -129,8 +129,11 @@ function workingMills(candidates=buildings){
  if(roleCaps.mill===0)return [];
  return candidates.filter(b=>!b.removed&&b.type==='mill'&&b.progress===1&&!stockReached(b)&&b.active!==false&&b.staffLimit>0);
 }
+function millSupplyGlobalReady(){
+ return memoDispatchRead('millSupplyGlobalReady:v1',()=>flourBufferTarget()>0&&millableGrain()>0&&flourCommitted()<flourBufferTarget());
+}
 function offerMillSupply(v,mills){
- if(flourBufferTarget()<=0||millableGrain()<=0||flourCommitted()>=flourBufferTarget())return false;
+ if(!millSupplyGlobalReady())return false;
  for(const mill of workingMills(mills)){
   const incoming=groundLots.reduce((sum,l)=>sum+(l.mill===mill?l.amount:0),0);
   const room=GRAIN_PROCESS.waterInputBuffer-(mill.millGrain||0)-incoming;

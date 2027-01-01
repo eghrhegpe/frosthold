@@ -41,8 +41,10 @@ globalThis.__sim = {
   storageGlobalLeft, storageGlobalRoomForLot, storageGlobalRoomForLotScan, storageRoom, storageRoomScan,
   storageCanStoreLot, storageCanStoreLotScan, hasRoom, hasRoomScan, granaries, granariesScan,
   storedFood, storedFoodScan, storedFlour, storedFlourScan, foodCap, foodCapScan,
-  offerPickup, offerPickupScan, pickupQueue, pickupQueueScan, foodLotBacklog, foodLotBacklogScan,
-  collectLot, millGrainTotal, millGrainTotalScan,
+  offerPickup, offerPickupScan, pickupQueue, pickupQueueScan, pickupEligibleLots, pickupEligibleLotsScan, foodLotBacklog, foodLotBacklogScan,
+  collectLot, millGrainTotal, millGrainTotalScan, millSupplyGlobalReady, workingMills,
+  buildingInputSupplyCandidates, offerBuildingInputSupply, residentialFuelCandidates, productionCandidates,
+  chooseIdleTask, publishTasks, taskOffers, idleTaskPublicEmpty, idleProductionRegionEmpty,
   get P2_SERVICE_TYPES(){return P2_SERVICE_TYPES}, get P2_NO_TOOL_POST_TYPES(){return P2_NO_TOOL_POST_TYPES}, get P2_NO_TOOL_WEAR_TYPES(){return P2_NO_TOOL_WEAR_TYPES},
   industryProducers, industryRecipeOf, industryResourceSupply, industryToolConsumerTypes,
   // Test-only synchronous call counting on the real GameAPI implementation.

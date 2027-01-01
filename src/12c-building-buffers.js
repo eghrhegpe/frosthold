@@ -179,6 +179,36 @@ function memoDispatchRead(key, fn) {
   return value;
 }
 
+// R5：空闲居民任务的公共空事实。只缓存“与具体居民无关、且原函数在该条件下
+// 不会写村民状态”的前置判断；居民距离、tried、路径、reserve/retry 仍走原路径。
+const idleTaskFactStats = {
+  checks: 0,
+  skipped: 0,
+  legacyCalls: 0,
+  pickupEmptyScans: 0,
+  pickupEmptyRetry: 0,
+  byKey: {}
+};
+let idleTaskFactsDisabled = false;
+p2.idleTaskFacts = {
+  setDisabled(disabled) { idleTaskFactsDisabled = !!disabled; return idleTaskFactsDisabled; },
+  setEnabled(enabled) { return p2.idleTaskFacts.setDisabled(!enabled); },
+  isDisabled: () => idleTaskFactsDisabled,
+  resetStats() {
+    idleTaskFactStats.checks = 0;
+    idleTaskFactStats.skipped = 0;
+    idleTaskFactStats.legacyCalls = 0;
+    idleTaskFactStats.pickupEmptyScans = 0;
+    idleTaskFactStats.pickupEmptyRetry = 0;
+    for (const k of Object.keys(idleTaskFactStats.byKey)) delete idleTaskFactStats.byKey[k];
+  },
+  stats() { return { ...idleTaskFactStats, byKey: { ...idleTaskFactStats.byKey } }; }
+};
+function noteIdleTaskSkip(key) {
+  idleTaskFactStats.skipped++;
+  idleTaskFactStats.byKey[key] = (idleTaskFactStats.byKey[key] || 0) + 1;
+}
+
 
 function buildingBufferSpec(type) {
   return BUILDING_BUFFERS[type] || null;
@@ -431,12 +461,9 @@ function buildingWantsInputSupply(b,query=null) {
 }
 // 空闲村民/搬运工给有主原料缓存的建筑补料，一次只接一批，优先最近且缺料最多的建筑。
 // 资格判定与村民无关，缓存在当前派工快照内；距离排序、tried 与可达性仍按每个村民计算。
-function offerBuildingInputSupply(v, targets, tried, urgent = false) {
-  if (!v || !Array.isArray(targets) || !targets.length) return false;
-  return withDispatchReadCache(() => offerBuildingInputSupplyImpl(v, targets, tried, urgent));
-}
-function offerBuildingInputSupplyImpl(v, targets, tried, urgent) {
-  const base = memoDispatchRead('supplyCandidates:' + dispatchArrayId(targets) + ':' + (urgent ? 1 : 0), () => {
+function buildingInputSupplyCandidates(targets, urgent = false) {
+  if (!Array.isArray(targets) || !targets.length) return [];
+  return memoDispatchRead('supplyCandidates:' + dispatchArrayId(targets) + ':' + (urgent ? 1 : 0), () => {
     const out = [], targetQuery = {};
     for (const b of targets) {
       if (!b || b.removed || b.progress < 1 || b.active === false || !buildingHasInputBuffer(b)) continue;
@@ -457,6 +484,13 @@ function offerBuildingInputSupplyImpl(v, targets, tried, urgent) {
     }
     return out;
   });
+}
+function offerBuildingInputSupply(v, targets, tried, urgent = false) {
+  if (!v || !Array.isArray(targets) || !targets.length) return false;
+  return withDispatchReadCache(() => offerBuildingInputSupplyImpl(v, targets, tried, urgent));
+}
+function offerBuildingInputSupplyImpl(v, targets, tried, urgent) {
+  const base = buildingInputSupplyCandidates(targets, urgent);
   if (!base.length) return false;
   const candidates = [];
   for (const c of base) {
@@ -506,22 +540,35 @@ function residentialFuelSummary(b) {
   const need = buildingHeatNeed(b, season);
   return `柴垛 ${local.toFixed(1)}/${cap}${inc > 1e-6 ? `（在途 ${inc.toFixed(1)}）` : ''}` + (rate > 0 ? ` · 整冬约需 ${need.toFixed(1)}` : '');
 }
+function residentialFuelCandidates(homes) {
+  if (!Array.isArray(homes) || !homes.length || (seasonIndex !== 2 && seasonIndex !== 3)) return [];
+  return memoDispatchRead('residentialFuelCandidates:' + dispatchArrayId(homes), () => {
+    const out = [];
+    for (const b of homes) {
+      if (!residentialFuelWants(b)) continue;
+      if (!Number.isFinite(b.x) || !Number.isFinite(b.z)) continue;
+      const entry = buildingInputEntry(b, 'firewood');
+      if (!entry) continue;
+      const local = buildingInputStock(b, 'firewood') || 0;
+      const have = local + residentialFuelIncoming(b);
+      const target = residentialFuelTarget(b);
+      const room = buildingInputRoom(b, 'firewood');
+      if (room + 1e-9 < entry.batch) continue;
+      if (target - have + 1e-9 < entry.batch) continue;
+      if (!buildingCanTakeGlobalInput(b, 'firewood', Math.min(entry.batch, room))) continue;
+      out.push({ b, entry, local, have, target, room });
+    }
+    return out;
+  });
+}
 function offerResidentialFuelSupply(v, homes, tried) {
   if (!v || !Array.isArray(homes) || !homes.length) return false;
   if (seasonIndex !== 2 && seasonIndex !== 3) return false;
   const candidates = [];
-  for (const b of homes) {
-    if (!residentialFuelWants(b) || tried?.has(b)) continue;
-    if (!Number.isFinite(b.x) || !Number.isFinite(b.z)) continue;
-    const entry = buildingInputEntry(b, 'firewood');
-    if (!entry) continue;
-    const local = buildingInputStock(b, 'firewood') || 0;
-    const have = local + residentialFuelIncoming(b);
-    const target = residentialFuelTarget(b);
-    const room = buildingInputRoom(b, 'firewood');
-    if (room + 1e-9 < entry.batch) continue;
-    if (target - have + 1e-9 < entry.batch) continue;
-    if (!buildingCanTakeGlobalInput(b, 'firewood', Math.min(entry.batch, room))) continue;
+  for (const fact of residentialFuelCandidates(homes)) {
+    const b = fact.b;
+    if (tried?.has(b)) continue;
+    const { entry, have } = fact;
     candidates.push({ b, d: Math.hypot(b.x - v.x, b.z - v.z), fill: entry.capacity > 0 ? have / entry.capacity : 0 });
   }
   candidates.sort((a, c) => a.fill - c.fill || a.d - c.d);

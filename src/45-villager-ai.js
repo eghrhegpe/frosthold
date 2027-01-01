@@ -824,16 +824,75 @@ const taskOffers={
 const reliefTasks=['food','mill','grain'];
 const workerTasks=['construction','mill','refill','urgent','production','supply','haul','road','heating'];
 const farmerTasks=['field','mill','refill','urgent','grain','supply','haul','construction','production','road','heating'];
+function idleProductionRegionEmpty(region){
+ // productionCandidates 是与居民无关的公共岗位板；空板时 assignProduction 不会
+ // add tried、写 retryAt/lastBlockReason，也不会进入工位/寻路批次。
+ if(!Array.isArray(region))return false;
+ return productionCandidates(region).length===0;
+}
+function constructionPublicEmpty(board){
+ // 可开挖/可建造入口或可承运工地存在时，路径失败仍可能写 v.retryAt，不能按公共空跳过。
+ // 只有这些全局候选都不存在、且木材为 0 或没有承运需求时，原函数才会无状态返回。
+ if(excavations.some(q=>!q.worker&&q.t&&(q.trees||q.t.type==='rock')))return false;
+ const index=board.clearingIndex??=indexSiteClearing();
+ let hasWorkable=false,hasCarrier=false;
+ for(const site of board.sites){
+  // 主施工循环会跳过已有工人/暂停/完工站点；但随后的 offerSiteSupply 仍会
+  // 为已有施工人员的工地承接运输，因此承运判断不能复用主循环的 continue。
+  if(!(site.progress>=1&&site.upgradeProgress==null)&&!site.removed
+    &&site.active!==false&&!site.workers.length){
+   const work=getSiteWorkState(site,index);
+   if(work.canClear||work.canConstruct)hasWorkable=true;
+  }
+  // 不能用 resources.wood 提前判定：仓库实验补丁会把仓库木材纳入 woodPolicy/
+  // offerSiteSupply；needsCarrier 是生产源码与实验补丁共同的可承运判定。
+  if(needsCarrier(site,index))hasCarrier=true;
+ }
+ return !hasWorkable&&!hasCarrier;
+}
+function idleTaskPublicEmpty(key,v,board){
+ switch(key){
+  case 'construction': return constructionPublicEmpty(board);
+  case 'production': return idleProductionRegionEmpty(board.production);
+  case 'grain': return idleProductionRegionEmpty(board.grain);
+  case 'field': return idleProductionRegionEmpty(fieldGroup(v.farmPost));
+  case 'refill': return buildingInputSupplyCandidates(board.supply,true).length===0;
+  case 'supply': return buildingInputSupplyCandidates(board.supply,false).length===0;
+  case 'mill': return !millSupplyGlobalReady()||workingMills(board.mills).length===0;
+  case 'heating': return residentialFuelCandidates(board.heating).length===0;
+  case 'road': return !roadJobs.length;
+  case 'food':
+    // foodOnly 不写 pickupRetry；无仓容/已认领/延迟批次也不会产生路由或预留。
+    return gameTime < (v.pickupRetry || 0)
+      || pickupEligibleLots(board.lots, false, true).length === 0;
+  case 'urgent':
+    // urgent 同样不写 pickupRetry；延迟批次在共享板构建时已排除。
+    return gameTime < (v.pickupRetry || 0)
+      || pickupEligibleLots(board.lots, true, false).length === 0;
+  case 'haul':
+    // 普通 haul 即使没有可路由批次，也必须保留原末尾 pickupRetry 写入；
+    // 只有入口早退的 pickupRetry 冷却期可以安全短路。
+    return !board.lots.length || gameTime < (v.pickupRetry || 0);
+  default: return false;
+ }
+}
 function chooseIdleTask(v,board){
  if(!board.sites)publishTasks(board);
  const tried=new Set();
+ const factsEnabled=!(p2.idleTaskFacts?.isDisabled?.());
  recruit(v,board);
- if(v.post&&assignProduction(v,[v.post],false,tried))return 'production';
+ if(v.post&&(!factsEnabled||!idleProductionRegionEmpty([v.post]))&&assignProduction(v,[v.post],false,tried))return 'production';
  // Keep a burst of construction orders from consuming the entire autumn harvest window.
- if(!v.post&&!resources.autoFarm&&seasonIndex===2&&board.sites.length&&assignProduction(v,board.fields,false,tried))return 'field';
+ if(!v.post&&!resources.autoFarm&&seasonIndex===2&&board.sites.length&&(!factsEnabled||!idleProductionRegionEmpty(board.fields))&&assignProduction(v,board.fields,false,tried))return 'field';
  const queue=resources.autoFarm&&v.farmPost?farmerTasks:workerTasks;
  for(const key of queue){
   if(v.post&&key==='production')continue;
+  if(factsEnabled){
+   idleTaskFactStats.checks++;
+   if(idleTaskPublicEmpty(key,v,board)){noteIdleTaskSkip(key);continue;}
+  }else{
+   idleTaskFactStats.legacyCalls++;
+  }
   if(taskOffers[key](v,board,tried))return key;
  }
  return '';

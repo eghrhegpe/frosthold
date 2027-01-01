@@ -264,21 +264,56 @@ function pickupQueue(lots){
  if(_dispatchCacheDisabled||!_dispatchReadCache)return pickupQueueScan(lots);
  return memoDispatchRead('pickupQueue:'+dispatchArrayId(lots),()=>pickupQueueScan(lots));
 }
-function offerPickupScan(v,lots,tried,urgent,foodOnly=false){
- if(!lots.length||gameTime<(v.pickupRetry||0))return false;
- // Under automatic field scheduling, a glut of grain lots shortens the normal 6 s pickup grace
- // so idle hands haul the backlog before taking more field tasks.
+function pickupEligibleLotsScan(lots,urgent,foodOnly){
+ // 与 offerPickupScan 的公共过滤同序：食物类型、已认领、紧急延迟、仓容。
+ // tried 是同一居民本轮的局部集合，不能进共享板；路径/认领仍逐居民执行。
  const delay=urgent&&resources.autoFarm&&foodLotBacklog()>=PICKUP_BACKLOG_LOTS?PICKUP_BACKLOG_DELAY:PICKUP_URGENT_DELAY;
  const queue=pickupQueue(lots);
+ const out=[];
  for(const l of queue){
   if(foodOnly&&!l.foodKind)continue;
-  if(l.worker||tried.has(l)||urgent&&gameTime-l.since<delay)continue;
-  tried.add(l);
+  if(l.worker)continue;
+  if(urgent&&gameTime-l.since<delay)continue;
   if(!hasRoom(l))continue;
+  out.push(l);
+ }
+ return out;
+}
+function pickupEligibleLots(lots,urgent,foodOnly){
+ if(!Array.isArray(lots)||!lots.length)return [];
+ return memoDispatchRead('pickupEligible:'+dispatchArrayId(lots)+':'+(urgent?1:0)+':'+(foodOnly?1:0),()=>pickupEligibleLotsScan(lots,urgent,foodOnly));
+}
+function offerPickupScan(v,lots,tried,urgent,foodOnly=false){
+ if(!lots.length||gameTime<(v.pickupRetry||0))return false;
+ if(p2.idleTaskFacts?.isDisabled?.()){
+  // Under automatic field scheduling, a glut of grain lots shortens the normal 6 s pickup grace
+  // so idle hands haul the backlog before taking more field tasks.
+  const delay=urgent&&resources.autoFarm&&foodLotBacklog()>=PICKUP_BACKLOG_LOTS?PICKUP_BACKLOG_DELAY:PICKUP_URGENT_DELAY;
+  const queue=pickupQueue(lots);
+  for(const l of queue){
+   if(foodOnly&&!l.foodKind)continue;
+   if(l.worker||tried.has(l)||urgent&&gameTime-l.since<delay)continue;
+   tried.add(l);
+   if(!hasRoom(l))continue;
+   const ap=pickupRoute(v,l);
+   if(ap&&reserveLot(v,l,ap.path))return true;
+  }
+  if(!urgent&&!foodOnly)v.pickupRetry=gameTime+1;
+  return false;
+ }
+ const eligible=pickupEligibleLots(lots,urgent,foodOnly);
+ if(!eligible.length)idleTaskFactStats.pickupEmptyScans++;
+ for(const l of eligible){
+  // 共享板只反映构建时状态；同一 dispatch tick 内前一个居民可能已经认领。
+  if(l.worker||tried.has(l))continue;
+  tried.add(l);
   const ap=pickupRoute(v,l);
   if(ap&&reserveLot(v,l,ap.path))return true;
  }
- if(!urgent&&!foodOnly)v.pickupRetry=gameTime+1;
+ if(!urgent&&!foodOnly){
+  v.pickupRetry=gameTime+1;
+  if(!eligible.length)idleTaskFactStats.pickupEmptyRetry++;
+ }
  return false;
 }
 // 候选板只共享稳定排序、backlog 与按批次缓存的容量结果；tried/retry/urgent/foodOnly
