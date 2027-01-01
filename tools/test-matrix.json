@@ -2007,7 +2007,7 @@
       "reason": "one demolition guard across inspector, action, batch and core"
     },
     {
-      "match": "^tests/depot-ring\\.mjs$|^src/(10-defs-buildings|40-pathfinding|31-placement|61-game-api)\\.js$",
+      "match": "^tests/depot-ring\\.mjs$|^src/(10-defs-buildings|40-pathfinding|31-placement|61-game-api|52-lesson-diagnostics|30-bootstrap-input)\\.js$",
       "groups": [
         "depot-ring"
       ],

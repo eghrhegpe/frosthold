@@ -218,6 +218,7 @@ function diagnoseWorldSpatialConflicts(){
  for(const t of grid){
   if(t.road&&t.type==='water'&&!t.bridge)push('road-on-water',`道路穿过水域 (${t.wx},${t.wz})`,t,[]);
  }
+ if(typeof depotSealedNow==='function'&&depotSealedNow())push('depot-sealed','中央堆场被围死：没有任何可走的交付格，搬运工走不到堆场、全村的货都送不进去（拆掉堵住堆场周围通道的建筑）',null,[]);
  worldSpatialDiagnostics={count:items.length,items:items.slice(0,20),truncated:items.length>20,checkedAt:Date.now()};
  return worldSpatialDiagnostics;
 }
@@ -237,7 +238,7 @@ function placeBlockReason(type,x,z,rot){
  const kind=buildingSpaceKind(type);
  for(const t of cells){const why=spaceCompatReason(kind,t);if(why)return why}
  if(cells.some(t=>t.x===Math.floor(depotCenter.x+HALF_W)&&t.z===Math.floor(depotCenter.z+HALF_H)))return '这里被中央堆场占用';
- const sealWhy=depotSealReason(type,x,z,rot);if(sealWhy)return sealWhy;
+ const sealWhy=depotSealReason(type,x,z,rot,cells);if(sealWhy)return sealWhy;
  if(type==='mill'&&!cells.some(c=>grid.some(t=>t.type==='water'&&Math.abs(t.x-c.x)+Math.abs(t.z-c.z)===1)))return '水磨需要紧邻水域';
  if(type==='gather'&&forestHabitatCount(x,z)<3)return '采集小屋需要附近有至少 3 片森林';
  let heights=cells.map(c=>c.y);

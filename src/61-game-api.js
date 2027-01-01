@@ -858,6 +858,7 @@ function gameApiExplain(target){
 // No caller-supplied observation or cross-call cache is accepted by the public API.
 function gameApiExplainFromObservation(o){
  const issues=[];
+ if(typeof depotSealedNow==='function'&&depotSealedNow())issues.push({code:'depot_sealed',severity:'high',text:'中央堆场被围死：没有任何可走的交付格，搬运工走不到堆场、全村的货都送不进去（拆掉堵住堆场周围通道的建筑，至少留一格可走）'});
  if(o.population.growthBlock.code!=='ready')issues.push({code:'growth_'+o.population.growthBlock.code,severity:'info',text:o.population.growthBlock.text});
  if(o.resources.food<20)issues.push({code:'food_low',severity:'warning',text:`口粮 ${o.resources.food}，低于 20 警戒线`});
  if(!o.needs.foodOutlook.safe)issues.push({code:'food_outlook_unsafe',severity:'high',text:`现有口粮撑不到下一批可食用收成（预测最低 ${o.needs.foodOutlook.minStock}）`});
