@@ -1,5 +1,7 @@
 # 工具与建筑升级预期效果（formal D 口径）
 
+> 下文是材料 v2 实装前的快照。当前版本的材料与已实装价格见[正式 v2 实施记录](material-unit-price-migration.md#6-正式-v2-世界实施与最小原生验证)；后续候选见[原地升级设计](building-upgrade-design.md)。
+
 > 依据：`origin/main` 的 formal D（`5f989c7`，口粮 8/人/年、工具只提速、农田 8/作、林下与水格每季 1 额度），并参考 `docs/d-logistics-audit-2027-01-01.md` 与 `docs/forestry-density-experiments-2027-01-01.md`。材料单位/价格迁移（`docs/material-unit-price-migration.md` 的 H 候选）**尚未进入 live 规则**；当前 live 仍是橡 4/松 5 木、升级 20 石。
 
 ## 1. 工具：只提高劳动效率，不提高土地或配额上限
