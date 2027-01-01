@@ -1,0 +1,872 @@
+{
+  "schema": 1,
+  "groups": [
+    {
+      "id": "selector",
+      "seconds": 1,
+      "commands": [
+        [
+          "node",
+          "tests/test-plan.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "planner/configuration",
+          "故障负控"
+        ]
+      }
+    },
+    {
+      "id": "budget",
+      "seconds": 1,
+      "commands": [
+        [
+          "node",
+          "tests/budget.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "构建一致性",
+          "体积/编号"
+        ]
+      },
+      "noReuse": true
+    },
+    {
+      "id": "zero-start",
+      "seconds": 2,
+      "commands": [
+        [
+          "node",
+          "tests/zero-start.mjs"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          719,
+          11,
+          37
+        ],
+        "mode": [
+          "fresh",
+          "legacy",
+          "negative",
+          "read-only"
+        ]
+      }
+    },
+    {
+      "id": "economy-quick",
+      "seconds": 8,
+      "commands": [
+        [
+          "node",
+          "tests/economy-conservation.mjs",
+          "--quick"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "独立配方",
+          "零石交易",
+          "源/汇负控"
+        ],
+        "years": [
+          "short transactions"
+        ]
+      },
+      "historicalSeconds": 6.36,
+      "historicalRef": "0e70b0d (29 checks; earlier contract)"
+    },
+    {
+      "id": "labor-ledger",
+      "seconds": 8,
+      "commands": [
+        [
+          "node",
+          "tests/labor-ledger.mjs"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          11
+        ],
+        "years": [
+          "120.05s"
+        ],
+        "mode": [
+          "real GameAPI",
+          "parity",
+          "road/task branch"
+        ]
+      }
+    },
+    {
+      "id": "challenge-contract",
+      "seconds": 5,
+      "commands": [
+        [
+          "node",
+          "tests/core.mjs",
+          "--lesson30"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "fresh free/challenge",
+          "legacy",
+          "real quarry"
+        ]
+      }
+    },
+    {
+      "id": "api",
+      "seconds": 60,
+      "commands": [
+        [
+          "node",
+          "tests/game-api.mjs"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          11,
+          "deterministic differential cases"
+        ],
+        "mode": [
+          "GameAPI",
+          "UI adapter",
+          "CLI",
+          "negative"
+        ]
+      }
+    },
+    {
+      "id": "persistence",
+      "seconds": 12,
+      "commands": [
+        [
+          "node",
+          "tests/persistence-robustness.mjs"
+        ],
+        [
+          "node",
+          "tests/persistence-building-id.mjs"
+        ],
+        [
+          "node",
+          "tests/save-reliability.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "native/legacy",
+          "fault injection",
+          "identity/recovery"
+        ]
+      }
+    },
+    {
+      "id": "snapshot",
+      "seconds": 12,
+      "commands": [
+        [
+          "node",
+          "tests/snapshot.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "GameSnapshot",
+          "restore",
+          "runtime/road replay"
+        ]
+      }
+    },
+    {
+      "id": "site",
+      "seconds": 25,
+      "commands": [
+        [
+          "node",
+          "tests/site-work.mjs"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          11,
+          3,
+          19
+        ],
+        "mode": [
+          "mixed sites",
+          "road/clr",
+          "snapshot",
+          "pause"
+        ]
+      }
+    },
+    {
+      "id": "fields",
+      "seconds": 15,
+      "commands": [
+        [
+          "node",
+          "tests/r10-farm-impl.test.mjs"
+        ],
+        [
+          "node",
+          "tests/core.mjs",
+          "--fields"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "crop/window/job limits",
+          "core field scenarios"
+        ]
+      }
+    },
+    {
+      "id": "worker",
+      "seconds": 3,
+      "commands": [
+        [
+          "node",
+          "tests/t64-worker.test.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "IPC receipt faults",
+          "parallel selection",
+          "negative"
+        ]
+      }
+    },
+    {
+      "id": "rules",
+      "seconds": 35,
+      "commands": [
+        [
+          "node",
+          "tests/verify_r8_jobs.mjs"
+        ],
+        [
+          "node",
+          "tests/verify_frost_r5.mjs"
+        ],
+        [
+          "node",
+          "tests/verify_event_catalog.mjs"
+        ],
+        [
+          "node",
+          "tests/verify_family_r4.mjs"
+        ],
+        [
+          "node",
+          "tests/verify_housing_r3.mjs"
+        ],
+        [
+          "node",
+          "tests/verify_school_r4.mjs"
+        ],
+        [
+          "node",
+          "tests/verify_people_r5.mjs"
+        ],
+        [
+          "node",
+          "tests/verify_market_r4.mjs"
+        ],
+        [
+          "node",
+          "tests/verify_market_r5.mjs"
+        ],
+        [
+          "node",
+          "tests/verify_trade_r5.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "独立岗位/霜冻/家庭/学校/市场/贸易/事件"
+        ]
+      }
+    },
+    {
+      "id": "core",
+      "seconds": 218,
+      "commands": [
+        [
+          "node",
+          "tests/core.mjs",
+          "--parallel-core",
+          "--profile-core"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          719,
+          3,
+          11,
+          19,
+          "100 seeded cases"
+        ],
+        "years": [
+          3,
+          5,
+          "short cases"
+        ],
+        "strategy": [
+          "scripted historical",
+          "ordinary base challenge",
+          "random legal"
+        ],
+        "mode": [
+          "free/challenge",
+          "positive/negative",
+          "fresh/saved",
+          "map variants"
+        ]
+      },
+      "historicalSeconds": 217.827,
+      "historicalRef": "5e9d6eb + zero-start candidate ebd4bb3 (523/523; not current-tree receipt)"
+    },
+    {
+      "id": "material-full",
+      "seconds": 100,
+      "commands": [
+        [
+          "node",
+          "tests/material-conservation.mjs"
+        ]
+      ],
+      "coverage": {
+        "years": [
+          5
+        ],
+        "mode": [
+          "material conservation",
+          "native save/refund"
+        ]
+      }
+    },
+    {
+      "id": "economy-full",
+      "seconds": 75,
+      "commands": [
+        [
+          "node",
+          "tests/economy-conservation.mjs"
+        ]
+      ],
+      "coverage": {
+        "years": [
+          5
+        ],
+        "mode": [
+          "EC exact oracle",
+          "stone",
+          "negative",
+          "long conservation"
+        ]
+      },
+      "historicalSeconds": 74.57,
+      "historicalRef": "0e70b0d (36/36; earlier contract)"
+    },
+    {
+      "id": "python-contracts",
+      "seconds": 4,
+      "commands": [
+        [
+          "python3",
+          "tests/test_audit_scenarios.py"
+        ],
+        [
+          "python3",
+          "tests/test_browser_lock.py"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "scenario discovery",
+          "browser lock"
+        ]
+      }
+    },
+    {
+      "id": "browser-build",
+      "seconds": 70,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s37",
+          "s38",
+          "s39",
+          "s40",
+          "s41",
+          "s42",
+          "s43",
+          "s44"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "browser",
+          "buildArea",
+          "desktop/mobile",
+          "road/bridge"
+        ]
+      }
+    },
+    {
+      "id": "browser",
+      "seconds": 200,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html"
+        ],
+        [
+          "python3",
+          "tests/first30_browser.py"
+        ],
+        [
+          "python3",
+          "tests/touch_browser.py",
+          "frosthold-threejs.html"
+        ],
+        [
+          "python3",
+          "tests/check_align.py",
+          "frosthold-threejs.html"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "all registered browser scenarios",
+          "free/challenge",
+          "touch",
+          "alignment"
+        ]
+      }
+    },
+    {
+      "id": "release-longrun",
+      "seconds": 320,
+      "commands": [
+        [
+          "node",
+          "tests/core.mjs",
+          "--longrun",
+          "--years=1,5,10",
+          "--seed=12345"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          12345
+        ],
+        "years": [
+          1,
+          5,
+          10
+        ],
+        "mode": [
+          "free/challenge paired",
+          "year-end native reload"
+        ]
+      }
+    },
+    {
+      "id": "release-bootstrap",
+      "seconds": 45,
+      "commands": [
+        [
+          "node",
+          "experiments/zero-start-bootstrap.mjs",
+          "719",
+          "1440"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          719
+        ],
+        "years": [
+          "first full winter + first tool"
+        ],
+        "strategy": [
+          "steady legal"
+        ],
+        "mode": [
+          "fresh no injection"
+        ]
+      }
+    }
+  ],
+  "quick": [
+    "selector",
+    "budget",
+    "zero-start",
+    "economy-quick",
+    "labor-ledger",
+    "challenge-contract"
+  ],
+  "full": [
+    "selector",
+    "budget",
+    "zero-start",
+    "economy-quick",
+    "labor-ledger",
+    "challenge-contract",
+    "api",
+    "persistence",
+    "snapshot",
+    "site",
+    "fields",
+    "worker",
+    "rules",
+    "core",
+    "material-full",
+    "economy-full",
+    "python-contracts"
+  ],
+  "release": [
+    "release-longrun",
+    "release-bootstrap",
+    "browser"
+  ],
+  "rules": [
+    {
+      "match": "^(docs/|README\\.md$|REPORT\\.md$|AGENTS\\.md$)",
+      "groups": [],
+      "reason": "prose only; no game gate implied"
+    },
+    {
+      "match": "^(tools/test-(plan\\.mjs|matrix\\.json)$|tests/test-plan\\.mjs$|\\.gitignore$)",
+      "groups": [
+        "selector",
+        "budget"
+      ],
+      "reason": "selector/matrix/ignore changes invalidate test policy; fail safe to full",
+      "scope": "full"
+    },
+    {
+      "match": "^package\\.json$|^package-lock\\.json$|^\\.github/",
+      "scope": "full",
+      "groups": [
+        "selector",
+        "budget"
+      ],
+      "reason": "package/CI executable contracts may alter any gate"
+    },
+    {
+      "match": "^(build\\.mjs$|tools/src-modules\\.mjs$|src/(00-|10-defs|11-p2|11b-|45-|46-|49-|50-|71-))",
+      "scope": "full",
+      "groups": [
+        "browser"
+      ],
+      "reason": "shared runtime/build scope; conservative broad invalidation"
+    },
+    {
+      "match": "^src/(12-p2-tools|12b-stone)\\.js$",
+      "groups": [
+        "budget",
+        "zero-start",
+        "economy-quick",
+        "fields",
+        "persistence",
+        "challenge-contract",
+        "core"
+      ],
+      "reason": "zero-start, tool/stone/field and economy contracts"
+    },
+    {
+      "match": "^src/(12c-|13-|14-|14b-|16-|18-tailor|19-bakery|24-|25-|42-|47-|21-storage|23-trade)",
+      "groups": [
+        "budget",
+        "economy-quick",
+        "labor-ledger",
+        "fields",
+        "rules"
+      ],
+      "reason": "production, field season and logistics; full release checks long effects"
+    },
+    {
+      "match": "^src/(15-|18-wellbeing|20-|21-school|22-)",
+      "groups": [
+        "budget",
+        "rules",
+        "zero-start",
+        "labor-ledger",
+        "api"
+      ],
+      "reason": "population, heat, households, jobs"
+    },
+    {
+      "match": "^src/(17-|17b-|18-food|19-almanac|48-|51-|52-)",
+      "groups": [
+        "budget",
+        "challenge-contract",
+        "economy-quick",
+        "rules",
+        "core"
+      ],
+      "reason": "challenge/diagnostics/history"
+    },
+    {
+      "match": "^src/(30-|60-|62-)",
+      "groups": [
+        "budget",
+        "zero-start",
+        "persistence",
+        "snapshot",
+        "api",
+        "core",
+        "challenge-contract"
+      ],
+      "reason": "world/storage/runtime identity"
+    },
+    {
+      "match": "^src/(31-|32-|33-|40-)",
+      "groups": [
+        "budget",
+        "api",
+        "site",
+        "fields",
+        "snapshot",
+        "browser-build",
+        "core"
+      ],
+      "reason": "placement, terrain, route, construction"
+    },
+    {
+      "match": "^src/61-game-api\\.js$",
+      "groups": [
+        "budget",
+        "api",
+        "snapshot",
+        "site",
+        "zero-start",
+        "browser-build"
+      ],
+      "reason": "legal actions, read purity, shared browser entry"
+    },
+    {
+      "match": "^src/(35-|67-|68-|69-|70-|18-living|template\\.html$|ui/|buildings/)",
+      "groups": [
+        "budget",
+        "core",
+        "browser"
+      ],
+      "reason": "presentation/geometry with shared contracts"
+    },
+    {
+      "match": "^experiments/(economy-accounting|labor-ledger|labor-capacity|labor-capacity-report)\\.mjs$",
+      "groups": [
+        "economy-quick",
+        "labor-ledger"
+      ],
+      "reason": "shared economic/measurement experiments"
+    },
+    {
+      "match": "^experiments/game-api\\.mjs$",
+      "scope": "full",
+      "groups": [
+        "browser-build"
+      ],
+      "reason": "shared VM host"
+    },
+    {
+      "match": "^experiments/(play-cli|beam-search|mcts-search|search-common|search-compare|snapshot-benchmark)\\.mjs$",
+      "groups": [
+        "api",
+        "snapshot",
+        "core"
+      ],
+      "reason": "CLI/search state and replay"
+    },
+    {
+      "match": "^experiments/first-30\\.mjs$|^tests/(core\\.mjs|golden\\.json|challenge_golden\\.json|equivalence\\.mjs|intent-audit\\.mjs|posts\\.mjs|ui-copy-contract\\.mjs|longrun\\.mjs)$",
+      "scope": "full",
+      "groups": [
+        "challenge-contract",
+        "release-longrun"
+      ],
+      "reason": "shared core/long/golden/campaign harness"
+    },
+    {
+      "match": "^experiments/zero-start-bootstrap\\.mjs$|^tests/zero-start\\.mjs$",
+      "groups": [
+        "zero-start",
+        "economy-quick",
+        "challenge-contract",
+        "persistence"
+      ],
+      "reason": "fresh resource contract"
+    },
+    {
+      "match": "^tests/economy-conservation\\.mjs$",
+      "groups": [
+        "economy-quick",
+        "economy-full"
+      ],
+      "reason": "modified economic checker/full path"
+    },
+    {
+      "match": "^tests/material-conservation\\.mjs$",
+      "groups": [
+        "material-full",
+        "economy-quick"
+      ],
+      "reason": "modified material checker"
+    },
+    {
+      "match": "^tests/(persistence-|save-reliability\\.mjs$)",
+      "groups": [
+        "persistence",
+        "zero-start",
+        "snapshot"
+      ],
+      "reason": "persistence fixtures"
+    },
+    {
+      "match": "^tests/snapshot\\.mjs$",
+      "groups": [
+        "snapshot",
+        "persistence",
+        "api"
+      ],
+      "reason": "snapshot fixture"
+    },
+    {
+      "match": "^tests/site-work\\.mjs$",
+      "groups": [
+        "site",
+        "api"
+      ],
+      "reason": "worksite fixture"
+    },
+    {
+      "match": "^tests/game-api\\.mjs$",
+      "groups": [
+        "api",
+        "snapshot"
+      ],
+      "reason": "API negative/differential checker"
+    },
+    {
+      "match": "^tests/r10-farm-impl\\.test\\.mjs$|^tests/labor-ledger\\.mjs$",
+      "groups": [
+        "fields",
+        "labor-ledger",
+        "economy-quick"
+      ],
+      "reason": "farm/measurement checker"
+    },
+    {
+      "match": "^tests/t64-worker(\\.test)?\\.mjs$",
+      "groups": [
+        "worker",
+        "core"
+      ],
+      "reason": "worker orchestration and real parent"
+    },
+    {
+      "match": "^tests/verify_",
+      "groups": [
+        "rules"
+      ],
+      "reason": "independent behavior checks"
+    },
+    {
+      "match": "^tests/(audit\\.py|harness\\.py|test_audit_scenarios\\.py|test_browser_lock\\.py|scenarios/|first30_browser\\.py|touch_browser\\.py|check_align\\.py|forester_browser\\.py|quick_panels\\.py|ui_visual_quality\\.py)",
+      "groups": [
+        "browser",
+        "budget",
+        "python-contracts"
+      ],
+      "reason": "browser harness/scenarios"
+    },
+    {
+      "match": "^tests/shots/",
+      "groups": [
+        "budget"
+      ],
+      "reason": "visual evidence changed; not proof of test execution"
+    },
+    {
+      "match": "^tests/budget\\.mjs$|^tools/bloat-report\\.mjs$",
+      "groups": [
+        "budget"
+      ],
+      "reason": "budget/check contract"
+    }
+  ],
+  "knownTopLevelSource": [
+    "src/00-scenario.js",
+    "src/00-scene.js",
+    "src/10-defs-buildings.js",
+    "src/11-p2-hooks.js",
+    "src/11b-p2-shared.js",
+    "src/12-p2-tools.js",
+    "src/12b-stone.js",
+    "src/12c-building-buffers.js",
+    "src/13-p2-food-types.js",
+    "src/14-p2-hunter.js",
+    "src/14b-wildlife.js",
+    "src/15-p2-wellbeing.js",
+    "src/16-fields.js",
+    "src/16-resource-policy.js",
+    "src/17-causal-ledger.js",
+    "src/17b-feedback-yearbook.js",
+    "src/18-food-diagnostic.js",
+    "src/18-living-fx.js",
+    "src/18-tailor.js",
+    "src/18-wellbeing-diagnostic.js",
+    "src/19-almanac.js",
+    "src/19-bakery.js",
+    "src/20-villagers.js",
+    "src/21-school.js",
+    "src/21-storage-market.js",
+    "src/22-family.js",
+    "src/23-trade.js",
+    "src/24-frost.js",
+    "src/25-stockpile.js",
+    "src/30-bootstrap-input.js",
+    "src/31-placement.js",
+    "src/31-site-inspector.js",
+    "src/32-map-input.js",
+    "src/33-build-sequence.js",
+    "src/35-hud.js",
+    "src/40-pathfinding.js",
+    "src/42-harvest.js",
+    "src/45-villager-ai.js",
+    "src/46-scenario-engine.js",
+    "src/47-production-targets.js",
+    "src/48-first-30.js",
+    "src/49-economy.js",
+    "src/50-world-step.js",
+    "src/51-lesson-plans.js",
+    "src/52-lesson-diagnostics.js",
+    "src/60-persistence-loop.js",
+    "src/61-game-api.js",
+    "src/62-game-snapshot.js",
+    "src/67-building-portraits.js",
+    "src/68-lesson-ui.js",
+    "src/69-mobile-tools.js",
+    "src/70-pages.js",
+    "src/71-runtime-snapshot.js"
+  ]
+}
