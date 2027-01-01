@@ -16,6 +16,11 @@ function makeStub() {
       if (p === 'then') return undefined;
       if (p === 'length') return 0;
       if (p in t) return t[p];
+      // These Three.js methods are void writes; skipping the unused return
+      // Proxy avoids per-matrix allocation without dropping pose/state writes.
+      if (p === 'setMatrixAt' || p === 'setColorAt' || p === 'updateMatrixWorld' || p === 'updateMatrix') {
+        const noop = () => {}; t[p] = noop; return noop;
+      }
       const v = makeStub(); t[p] = v; return v;
     },
     set(t, p, v) { t[p] = v; return true; },
