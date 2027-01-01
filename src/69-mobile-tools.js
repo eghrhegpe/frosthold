@@ -115,15 +115,8 @@ function buildItems(){
  });
 }
 function buildCardStatus(key){
- const {locked,shortage}=buildEntryAvailability(key);
- if(!locked)return {reason:shortage,condition:'',fullCondition:'',stageLocked:false};
- const stage=BUILD_STAGES.findIndex(s=>s.unlocks.includes(key))+1;
- const progress=buildSeqState().progress;
- const fullCondition=progress?`当前：${progress.text}（${progress.done}/${progress.need}）`:'';
- // 卡片只保留短进度，完整的阶段要求放进 title，避免长句把卡片撑高/裁切。
- const condition=progress?`进度（${progress.done}/${progress.need}）`:'';
- return {reason:[`第 ${stage} 阶段解锁`,shortage].filter(Boolean).join(' · '),
-  condition,fullCondition,stageLocked:true};
+ const {shortage}=buildEntryAvailability(key);
+ return {reason:shortage,condition:'',fullCondition:''};
 }
 function buildCatalog(content){
  const items=buildItems(),keys=items.map(i=>i.key).join(',');
@@ -142,9 +135,9 @@ function buildCatalog(content){
  for(const item of items){
   const {key,description}=item;
   const button=content.querySelector(`[data-build-card="${key}"]`);
-  const {reason,condition,fullCondition,stageLocked}=buildCardStatus(key);
+  const {reason,condition,fullCondition}=buildCardStatus(key);
   button.disabled=!!reason;
-  button.dataset.stageLocked=stageLocked?'1':'0';
+  button.removeAttribute('data-stage-locked');
   button.classList.toggle('remembered',!reason&&buildPrefs[buildGroup[0]]===key);
   const title=[description,reason,fullCondition].filter(Boolean).join('\n');
   if(button.title!==title)button.title=title;

@@ -15,7 +15,7 @@ const SCENARIO={
   production:{fuel:{housingHeat:true}},
   storage:{millOutputHeadroom:12},
  },
- features:{family:true,buildSequence:true,yearbook:true,wildlife:false},
+ features:{family:true,yearbook:true,wildlife:false},
  guidance:{mode:'free-play',catalog:'default'},
 };
 // 玩家入口：默认关闭野生动物；在地址后加 ?wildlife=1 开启鹿群区域种群。

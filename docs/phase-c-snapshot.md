@@ -22,7 +22,7 @@ GameSnapshot.digest(snap);             // 稳定 FNV-1a 摘要字符串，用于
 快照由两部分组成，不序列化 Three.js 运行时对象图：
 
 1. **`state`：持久化层的模拟状态契约**（沿用 `collectSaveData()` 的字段，去掉墙钟诊断 `savedAt`，并把 loadOnce 会补出的建筑默认字段标准化）：
-   - 世界元数据、`rngState`、`buildingIdSeq/cropBatchSeq/buildStage`、`roleCaps`、事件/任务、地面批次 `groundLots`、工位/农田岗位索引、`readyTimes`、`homeHouses`、资源与交付、季节/年份/时间/人口、建筑状态（森林开关/树种/作物/施工/输入缓存/管线）、道路、树木记录、鹿群与野生动物账本、清除岩石、开凿进度。
+   - 世界元数据、`rngState`、`buildingIdSeq/cropBatchSeq`、`roleCaps`、事件/任务、地面批次 `groundLots`、工位/农田岗位索引、`readyTimes`、`homeHouses`、资源与交付、季节/年份/时间/人口、建筑状态（森林开关/树种/作物/施工/输入缓存/管线）、道路、树木记录、鹿群与野生动物账本、清除岩石、开凿进度。
 2. **`runtime`：原生持久化没有覆盖、但会影响下一 tick 的运行时模拟状态**：
    - 村民逐个的坐标、路径、路径索引、状态、`job`（建筑 ID 或开凿任务 key）、`post/farmPost/lot` 引用、`bed/treeId/planting`、搬运物与数量、工作/重试/抢收/取货计时器、`lastClaim/lastInterrupt`、游走/觅食、人物年龄/教育/家庭字段等；
    - 建筑上的 `workers/deliveryWorkers` 村民引用索引；地面批次的 `worker/reserved/store` 认领状态；

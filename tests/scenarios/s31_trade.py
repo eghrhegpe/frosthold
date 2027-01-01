@@ -60,7 +60,6 @@ def scenario(pw, url):
     b, ctx = launch(pw)
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
-    page.evaluate("() => { const F = window.__frost; if (F.p2 && F.p2.buildSequence) { F.p2.buildSequence.unlockAll(true); F.refreshHUD(); } }")
 
     # ---- S31.1 当前建造目录入口与成本 -------------------------------------------------------
     card = page.evaluate(r"""() => {

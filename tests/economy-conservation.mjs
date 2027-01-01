@@ -337,9 +337,8 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   }else check('EC4 actual 采石场运行与读档',false);
 }
 {
-  // Unlock fixture (equivalent to disabling the build guide, not resources);
-  // actual GameAPI build and demolish spend a real 20-stone house cost.
-  const sim=boot(),api=sim.api;sim.p2.buildSequence.setEnabled(false);
+  // No build-stage lock: actual GameAPI build and demolish only spend a real 20-stone house cost.
+  const sim=boot(),api=sim.api;
   const initial=snap(sim),site=api.sites('stoneHouse',12)[0];
   const denied=site&&api.execute({type:'build',building:'stoneHouse',x:site[0],z:site[1],rot:site[2]||0});
   check('EC4 actual 零石新局不可支付石基民居且不扣库存',!denied?.ok&&initial.stone===0&&sameSnap(initial,snap(sim)),{denied,initial:initial.stone});
@@ -475,7 +474,8 @@ if(process.argv.includes('--quick')){
 const stats = (() => {
   const sim = boot();
   sim.resources.wood = 800; sim.resources.stone = 800;
-  sim.resources.firewood = 12; sim.resources.tools = 20; sim.resources.ore = 0;
+  // 工具略低于自动目标，确保矿场→铁匠铺产线在五年场景里真实开工（否则工具已达标会停产）。
+  sim.resources.firewood = 12; sim.resources.tools = 3; sim.resources.ore = 0;
   sim.resources.leather = 5; sim.resources.clothes = 0;
   // 蔬菜/蛋白足够维持人口，谷物故意偏低以触发磨坊→面粉→面包房链路。
   sim.resources.foodTypes = { grain: 10, vegetable: 120, protein: 80, fruit: 0, bread: 0 };

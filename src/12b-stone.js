@@ -10,7 +10,7 @@ function pitStock(cells){
  return cells.reduce((n,t)=>n+(resources.pitLeft?.[t.z*GRID_W+t.x]??PIT_PER_CELL),0);
 }
 const pitDesc='每批 1 石，工具齐备 12 秒，徒手 24 秒。地下每格限采 15 石，拆建不恢复。';
-buildingDefs.stonePit={label:'采石场',cost:{wood:25},w:2,d:2,jobs:1,desc:pitDesc};
+buildingDefs.stonePit={label:'采石场',cost:{wood:25},w:2,d:2,jobs:1,desc:pitDesc,recipe:{outputs:{stone:1}}};
 p2.placeRules.stonePit=(x,z,rot,cells)=>pitStock(cells)>0;
 p2.jobs.stonePit={
  canAssign(b){return pitStock(footprintCells(b.type,b.x,b.z,b.rot))>0},
@@ -20,7 +20,7 @@ p2.jobs.stonePit={
    const key=t.z*GRID_W+t.x,remaining=left[key]??PIT_PER_CELL;
    if(remaining<=0)continue;
    left[key]=remaining-1;
-   dropGoods(v,b,'stone',1);
+   dropGoods(v,b,'stone',buildingDefs.stonePit.recipe.outputs.stone);
    if(!this.canAssign(b))message('采石场已采尽，工人送回最后一批后将转岗。');
    return true;
   }

@@ -71,7 +71,8 @@ def scenario(pw, url):
     b, ctx = launch(pw)
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
-    page.evaluate("() => { const F = window.__frost; if (F.p2 && F.p2.buildSequence) { F.p2.buildSequence.unlockAll(true); F.refreshHUD(); } }")
+    # 市集/仓库是真实付费建筑：本切片只测目录与放置，先给足真实建造资源。
+    page.evaluate("() => { const F=window.__frost; F.resources.wood=200; F.resources.stone=200; F.refreshHUD(); }")
 
     # ---- S29.1 建造目录卡片 + 点击市集进入放置模式 ---------------------------------------
     if not page.evaluate("() => document.getElementById('pagePanel').classList.contains('open')"):

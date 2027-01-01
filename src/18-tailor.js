@@ -21,7 +21,7 @@ deliveries.clothes=deliveries.clothes??0;
 resources.leatherUsed=resources.leatherUsed??0;   // 裁缝累计消耗的皮革（单调；区别于只增的 deliveries.leather 入库）
 
 Object.assign(buildingDefs,{
-  tailor:{label:'裁缝铺',cost:{wood:P2_TAILOR_WOOD_COST},w:2,d:2,desc:'消耗皮革缝制衣物，成衣覆盖率可降低冬季取暖柴耗（原型系数未标定）',jobs:1},
+  tailor:{label:'裁缝铺',cost:{wood:P2_TAILOR_WOOD_COST},w:2,d:2,desc:'消耗皮革缝制衣物，成衣覆盖率可降低冬季取暖柴耗（原型系数未标定）',jobs:1,recipe:{inputs:{leather:P2_TAILOR_LEATHER_COST},outputs:{clothes:P2_TAILOR_CLOTHES_PER_CYCLE}}},
 });
 
 // 成衣覆盖率：库存件数 / 人口，封顶 1。人口至少按 1 计，避免空聚落除零。
@@ -52,9 +52,10 @@ p2.jobs.tailor={
   work(v,b){
     if(buildingOutputFull(b))return false;
     if(!tailorNeedsClothes())return false;
-    if(!buildingConsumeInput(b,'leather',P2_TAILOR_LEATHER_COST))return false;
-    resources.leatherUsed=(resources.leatherUsed||0)+P2_TAILOR_LEATHER_COST;
-    dropGoods(v,b,'clothes',P2_TAILOR_CLOTHES_PER_CYCLE);
+    const recipe=buildingDefs.tailor.recipe;
+    if(!buildingConsumeInput(b,'leather',recipe.inputs.leather))return false;
+    resources.leatherUsed=(resources.leatherUsed||0)+recipe.inputs.leather;
+    dropGoods(v,b,'clothes',recipe.outputs.clothes);
     return true;
   },
 };

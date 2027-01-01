@@ -52,7 +52,6 @@ function toolHint(){
  return '放置'+buildingDefs[mode].label+'：点击绿色预览位置确认。';
 }
 function setMode(m){
- const blocked=buildSeqBlockReason(m);if(blocked){message(blocked);return}
  stopGestures();closeInspect();clearPlacement();
  mode=m;
  document.body.dataset.buildMode=m;

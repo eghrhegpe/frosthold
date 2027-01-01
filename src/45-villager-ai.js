@@ -3,10 +3,13 @@ let _freeHomeSpots=null,_freeHomeSpotsKey='';
 function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF_H)*GRID_W+Math.floor(s.x+HALF_W)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
 function gatherForestOk(b){return forestTrees(b).length>0}
 // R8：劈柴/采集/伐木周期迁入 p2.jobs；仅实际产出返回 true（外层计磨损），不足/采尽/补种/树失则等待或退岗。
-function woodcutterWork(v,b){if(buildingOutputFull(b))return false;if(buildingConsumeInput(b,'wood',2)){dropGoods(v,b,'firewood',+(4*p2.yieldMult(v,b)).toFixed(2));return true}}
+buildingDefs.woodcutter.recipe={inputs:{wood:2},outputs:{firewood:4}};
+buildingDefs.gather.recipe={outputs:{food:3}};
+buildingDefs.lumber.recipe={outputs:{wood:2}};
+function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=buildingDefs.woodcutter.recipe;if(buildingConsumeInput(b,'wood',r.inputs.wood)){dropGoods(v,b,'firewood',+(r.outputs.firewood*p2.yieldMult(v,b)).toFixed(2));return true}}
 function gatherWork(v,b){
  if(!gatherForestOk(b)){releaseVillager(v);message('采集小屋附近的森林已被砍光，请保留森林或迁建。');return false}
- const got=forageConsume(v,b,3*p2.yieldMult(v,b));
+ const got=forageConsume(v,b,buildingDefs.gather.recipe.outputs.food*p2.yieldMult(v,b));
  if(got>1e-7){dropGoods(v,b,'food',got);return true}
  releaseVillager(v);return false; // 本季采尽：静默退岗，无产出无磨损
 }

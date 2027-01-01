@@ -56,7 +56,7 @@ const sample=o=>({t:o.time,year:o.year,season:o.season,seasonIndex:o.seasonIndex
  foodSafe:o.needs.foodOutlook.safe,minForecast:o.needs.foodOutlook.minStock,foodCover:o.needs.foodCoverageSeconds,annualDemand:grainAnnual(o),
  storage:o.storage.used,storageCap:o.storage.cap,storageUtil:o.storage.utilization,
  tools:o.tools.stock,toolPosts:o.tools.posts,toolMult:o.tools.mult,toolCoverage:o.tools.coverage,toolWear:o.tools.toolWear,wearRemainingToLoss:o.tools.wearRemainingToLoss,toolTarget:o.production.targets?.tools??null,
- labor:o.labor,stage:o.buildSequence.index,plots:of(o,'plot').length,beans:of(o,'plot').filter(b=>b.crop==='beans').length,
+ labor:o.labor,plots:of(o,'plot').length,beans:of(o,'plot').filter(b=>b.crop==='beans').length,
  houses:of(o,'house').length,completeHouses:done(o,'house'),gather:done(o,'gather'),hunter:done(o,'hunter'),granaries:done(o,'granary')+done(o,'barn'),
  industryDone:done(o,'mine')+done(o,'blacksmith'),oreMine:done(o,'mine'),blacksmith:done(o,'blacksmith'),pending:o.buildings.filter(b=>!b.complete).length});
 const short=o=>({t:o.time,pop:count(o),food:edible(o),wood:o.resources.wood,stone:o.resources.stone,firewood:o.firewood.housingStock,cap:o.population.cap,health:o.population.health});
@@ -223,7 +223,7 @@ function strategyFactory(mode,goal=TARGET,prefixExtension=false){
  const needWarehouse=o.storage.utilization>=policy.storageUtil;
  const toolRisk=o.tools.coverage<1||(o.tools.stock<=o.tools.posts+2&&o.tools.wearRemainingToLoss<=24);
  const committed=of(o,'mine').length>0&&of(o,'blacksmith').length===0;
- if(noWork&&(reserve||industry)&&(needWarehouse||(industry&&toolRisk&&o.buildSequence.index<2))&&pending(o,'granary')+pending(o,'barn')===0&&c.build('granary',needWarehouse?'提前扩仓，避免实际仓满':'真实工具缺口且需解锁工业'))return c.finishDecision(mode);
+ if(noWork&&(reserve||industry)&&(needWarehouse||(industry&&toolRisk))&&pending(o,'granary')+pending(o,'barn')===0&&c.build('granary',needWarehouse?'提前扩仓，避免实际仓满':'真实工具缺口需扩产工业'))return c.finishDecision(mode);
  // One outstanding mine is a commitment, independent of target population. No artificial production target.
  if(industry&&noWork&&safe&&food>=Math.max(75,.45*targetDemand)&&fuel>=.90&&o.labor.idle>=1&&o.storage.utilization<.95){
    if(committed&&done(o,'mine')&&!pending(o,'blacksmith')&&o.resources.wood>=25&&c.build('blacksmith','补齐已经承诺的矿冶链，人口达标也不中断'))return c.finishDecision(mode);

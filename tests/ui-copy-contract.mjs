@@ -1,8 +1,7 @@
 // 用户可见 UI 文案契约快照（与玩法状态断言分离；改动文案时集中更新这里并跑 T12.3m）。
 export const UI_COPY_CONTRACT = {
   taskHudFresh: `<div class="taskHudCard">`
-    + `<div class="taskHudHead"><b data-build-stage="settle">📜 1/4 · 站稳脚跟</b>`
-    + `<span class="taskHudProg" data-build-progress>0/2</span></div>`
+    + `<div class="taskHudHead"><b data-build-guide="1">💡 发展建议</b></div>`
     + `<div class="taskHudRow"><span>建议：民居 · 25 木材</span>`
     + `<button class="primary" data-mode="house" data-build-advice="house">建民居</button></div>`
     + `</div>`,

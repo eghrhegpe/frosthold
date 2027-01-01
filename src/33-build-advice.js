@@ -1,0 +1,101 @@
+// 自由经营建造建议：所有建筑在满足真实地形、空间、资源条件时都可直接建造；
+// 这里只排列推荐顺序并显示缺柴/缺粮等硬警告，不再隐藏建筑或写阶段解锁条件。
+const BUILD_ADVICE_ORDER=['house','gather','plot','woodcutter','lumber','granary','stoneHouse','mill','bakery','mine','blacksmith','watch','hunter','tailor','stonePit','market','barn','tradingPost','school','dorm'];
+let buildSeqSig='';
+const buildSeqDone=type=>buildings.filter(b=>b.type===type&&b.progress>=1).length;
+function buildSeqAdviceOptions(){
+ const out=[],seen=new Set();
+ const add=a=>{if(a&&buildingDefs[a.type]&&!seen.has(a.type)){seen.add(a.type);out.push(a)}};
+ const blockerAdvice=b=>{
+  const m=/data-mode="([A-Za-z]+)"/.exec(b?.attr||'');
+  return m&&buildingDefs[m[1]]?{type:m[1],title:b.cta,reason:b.title+'：'+b.detail,blocker:b.id}:null;
+ };
+ let blockers=[];
+ try{blockers=(typeof goalState==='function'&&goalState().blockers)||[]}catch(e){}
+ for(const b of blockers)if(b&&b.id==='firewood')add(blockerAdvice(b));
+ try{for(const type of BUILD_ADVICE_ORDER)if(buildingDefs[type]&&buildSeqDone(type)===0)add({type,title:buildingDefs[type].label,reason:buildingDefs[type].desc});}catch(e){}
+ for(const b of blockers)if(b&&b.id!=='firewood')add(blockerAdvice(b));
+ return out;
+}
+function buildSeqAffordable(type){
+ const cost=buildingDefs[type]?.cost||{};
+ return ((cost.wood||0)+(cost.stone||0)>0)&&!buildingShortage(cost);
+}
+function buildSeqAdvice(){
+ const options=buildSeqAdviceOptions();
+ return options.find(a=>buildSeqAffordable(a.type))||options[0]||null;
+}
+function buildSeqWarn(){
+ const warns=[];
+ const add=(id,text)=>{if(text!==undefined&&text!==null&&String(text))warns.push({id,text:String(text)});};
+ try{
+  const food=Math.floor((resources.food||0)*10)/10;
+  if(food<P2_LEDGER_LOW_FOOD)add('food',`存粮告急：口粮 ${food}`);
+ }catch(e){}
+ try{
+  const firewood=(goalState().blockers||[]).find(b=>b&&b.id==='firewood');
+  if(firewood)add('firewood',`${firewood.title}：${firewood.detail}`);
+ }catch(e){}
+ try{
+  const health=growthBlockReason();
+  if(health&&health.code==='health')add('health',health.text);
+ }catch(e){}
+ return warns.slice(0,2);
+}
+// Keep instructions and catalog cards on the same rules as placement: only real cost blocks.
+function buildEntryAvailability(key){
+ return {shortage:buildingShortage(key==='road'?{wood:2}:buildingDefs[key]?.cost||{})};
+}
+function startBuildEntry(key){
+ const {shortage}=buildEntryAvailability(key);
+ if(shortage){message(shortage+'。');return false;}
+ setMode(key);
+ if(typeof closePage==='function')closePage();
+ return true;
+}
+function buildSeqHudEnsure(){
+ let hud=document.getElementById('taskHud');
+ if(hud)return hud;
+ if(typeof document==='undefined'||!document.body)return null;
+ hud=document.createElement('div');
+ hud.id='taskHud';hud.hidden=true;hud.setAttribute('role','region');hud.setAttribute('aria-label','发展建议');
+ document.body.appendChild(hud);
+ hud.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-build-advice]');if(!b)return;
+  startBuildEntry(b.dataset.mode);
+ });
+ return hud;
+}
+function buildSeqHudHtml(adv){
+ const rows=p2.pages&&p2.pages.newBuild||[],row=adv?rows.find(r=>r[0]===adv.type):null;
+ const shortage=adv?buildEntryAvailability(adv.type).shortage:'';
+ const warnHtml=buildSeqWarn().map(w=>`<div class="taskHudWarn" data-build-warn="1">⚠ ${w.text}</div>`).join('');
+ return `<div class="taskHudCard">`+
+  `<div class="taskHudHead"><b data-build-guide="1">💡 发展建议</b></div>`+
+  `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${row[2]}`:''}`:'建筑目录全部开放，按当前需要自由选择'}${shortage?`<br>${shortage}`:''}</span>`+
+  (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}"${shortage?' disabled':''}>建${buildingDefs[adv.type].label}</button>`:'')+
+  `</div>${warnHtml}</div>`;
+}
+function buildSeqRefresh(){
+ const adv=buildSeqAdvice();
+ const hud=buildSeqHudEnsure();
+ const hudHtml=hud?buildSeqHudHtml(adv):'';
+ if(hud){
+  hud.hidden=!hudHtml;
+  if(hud.dataset.source!==hudHtml){hud.dataset.source=hudHtml;hud.innerHTML=hudHtml;}
+ }
+ if(typeof document==='undefined'||typeof document.querySelectorAll!=='function')return;
+ const all=[...document.querySelectorAll('#buildbar [data-build]')];
+ const warnSig=buildSeqWarn().map(w=>`${w.id}:${w.text}`).join('|');
+ const sig=(adv?adv.type:'-')+'|'+warnSig+'|'+all.length;
+ if(sig===buildSeqSig)return;
+ buildSeqSig=sig;
+ let k=0;
+ for(const b of all){
+  b.hidden=false;b.removeAttribute('data-locked');
+  if(b.dataset.baseTitle===undefined)b.dataset.baseTitle=(b.title||'').replace(/ · 快捷键 [0-9]+$/,'');
+  b.title=b.dataset.baseTitle+(k<=9?(b.dataset.baseTitle?' · ':'')+'快捷键 '+(k===9?'0':k+1):'');
+  k++;
+ }
+}
+p2.buildAdvice={advice:buildSeqAdvice,warn:buildSeqWarn,hudHtml:buildSeqHudHtml};

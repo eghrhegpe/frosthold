@@ -140,10 +140,9 @@ with sync_playwright() as pw:
         assert p.is_enabled('[data-action="cap:lumber:reset"]')
         p.click('#navPages [data-page="build"]')
         p.click('[data-category="forest"]')
-        assert p.is_disabled('[data-build-card="hunter"]')
-        assert '第 3 阶段解锁' in p.inner_text('[data-build-card="hunter"]')
+        assert p.is_enabled('[data-build-card="hunter"]')
+        assert '15 木材' in p.inner_text('[data-build-card="hunter"]')
         assert not p.locator('#pageContent #quickInfo,[data-quick="sites"],.unlockGuide').count()
-        p.evaluate("() => {window.__frost.p2.buildSequence.unlockAll();window.__frost.renderPage()}")
         for key in ('lumber','gather','hunter','woodcutter'):
             assert p.is_visible(f'[data-build-card="{key}"]')
         assert not p.is_visible('[data-build-card="house"]')
@@ -166,7 +165,6 @@ with sync_playwright() as pw:
             icon.click()
             assert icon.inner_text()!=before
         p.reload()
-        p.evaluate('window.__frost.p2.buildSequence.unlockAll()')
         p.click('#navPages [data-page="build"]')
         assert p.is_visible('[data-category="forest"][aria-pressed=true]')
         assert p.is_visible('[data-build-card="hunter"]')

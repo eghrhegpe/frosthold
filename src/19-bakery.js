@@ -17,7 +17,7 @@ p2.ensureResource('flourUsed',0,Number.isFinite);
 p2.ensureResource('bakeryFuelUsed',0,Number.isFinite);
 
 Object.assign(buildingDefs,{
-  bakery:{label:'面包房',cost:{wood:P2_BAKERY_WOOD_COST,stone:P2_BAKERY_STONE_COST},w:3,d:3,desc:'消耗水磨/手磨产出的面粉与木柴烘焙面包；原粮+面包达到即食谷物目标后自动停产',jobs:1},
+  bakery:{label:'面包房',cost:{wood:P2_BAKERY_WOOD_COST,stone:P2_BAKERY_STONE_COST},w:3,d:3,desc:'消耗水磨/手磨产出的面粉与木柴烘焙面包；原粮+面包达到即食谷物目标后自动停产',jobs:1,recipe:{inputs:{flour:P2_BAKERY_FLOUR_COST,firewood:P2_BAKERY_FIREWOOD_COST},outputs:{bread:P2_BAKERY_BREAD_PER_CYCLE}}},
 });
 
 // 面包房的谷物储备目标：至少 48，随人口增长（每人 6），不超过当前食物上限。
@@ -31,8 +31,9 @@ function bakeryPendingBread(){
   return n;
 }
 function bakeryHasFoodRoom(){
-  const probe={kind:'food',foodKind:'bread',amount:P2_BAKERY_BREAD_PER_CYCLE};
-  return [null,...granaries()].some(store=>storageRoom(store,probe)>=Math.min(P2_BAKERY_BREAD_PER_CYCLE,2)-1e-6);
+  const cycle=buildingDefs.bakery.recipe.outputs.bread;
+  const probe={kind:'food',foodKind:'bread',amount:cycle};
+  return [null,...granaries()].some(store=>storageRoom(store,probe)>=Math.min(cycle,2)-1e-6);
 }
 
 // 面包房燃料安全线：木柴先保冬季取暖储备（productionTargets().firewood.target）。
@@ -56,16 +57,17 @@ p2.jobs.bakery={
   canAssign(b,v){return true},
   work(v,b){
     if(buildingOutputFull(b))return false;
-    if(!buildingInputReady(b,'flour',P2_BAKERY_FLOUR_COST))return false;
-    if(!buildingInputReady(b,'firewood',P2_BAKERY_FIREWOOD_COST))return false;
+    const recipe=buildingDefs.bakery.recipe;
+    if(!buildingInputReady(b,'flour',recipe.inputs.flour))return false;
+    if(!buildingInputReady(b,'firewood',recipe.inputs.firewood))return false;
     if(!bakeryFuelReady(b))return false;
     if(!bakeryHasFoodRoom())return false;
-    if(!buildingConsumeInput(b,'flour',P2_BAKERY_FLOUR_COST))return false;
-    if(!buildingConsumeInput(b,'firewood',P2_BAKERY_FIREWOOD_COST))return false;
-    resources.flourUsed=(resources.flourUsed||0)+P2_BAKERY_FLOUR_COST;
-    resources.bakeryFuelUsed=(resources.bakeryFuelUsed||0)+P2_BAKERY_FIREWOOD_COST;
-    resources.breadBaked=(resources.breadBaked||0)+P2_BAKERY_BREAD_PER_CYCLE;
-    dropGoods(v,b,'food',P2_BAKERY_BREAD_PER_CYCLE);
+    if(!buildingConsumeInput(b,'flour',recipe.inputs.flour))return false;
+    if(!buildingConsumeInput(b,'firewood',recipe.inputs.firewood))return false;
+    resources.flourUsed=(resources.flourUsed||0)+recipe.inputs.flour;
+    resources.bakeryFuelUsed=(resources.bakeryFuelUsed||0)+recipe.inputs.firewood;
+    resources.breadBaked=(resources.breadBaked||0)+recipe.outputs.bread;
+    dropGoods(v,b,'food',recipe.outputs.bread);
     return true;
   },
 };

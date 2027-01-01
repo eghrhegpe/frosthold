@@ -19,7 +19,7 @@ const SCENARIO = {
     production: { fuel: { housingHeat: true } },
     storage: { millOutputHeadroom: 12 },
   },
-  features: { family: true, buildSequence: true, yearbook: true, wildlife: false },
+  features: { family: true, yearbook: true, wildlife: false },
   guidance: { mode: 'free-play', catalog: 'default' },
 };
 ```
@@ -34,7 +34,7 @@ const SCENARIO = {
 - 配额移民：`welcomePlan`、`setImmigrationQuota`、`runScheduledAdmission`、`scheduledAdmission` 与 `scenarioRun.quota/quotaYear` 全部删除；只保留 `growth` 自然增长。
 - 工具订单：`setToolOrder`、`lesson.order`、劈柴场订单木材预留、按订单件的燃料/工时预算全部删除；工具统一自然补到岗位容量（`productionTargets.tools.orderDemand` 恒为 0 作为基线报告字段）。
 - 林食限制：单屋每季上限 9、首春禁采、派工预留票据、护树/保护 6 棵树全部删除；`resources.forestForage` 是唯一公共账本，`forageTicket/forageConsume/regularForageTake` 都读写它。
-- 仓储/劳动/生态模式差异：`depotRawGrainBuffer` 统一为 0；`teachingRelief`、空闲重试、施工优先级、`lessonProtected` 生效分支删除；挑战从属的 `yearbook/buildSequence/family` 不再关闭。
+- 仓储/劳动/生态模式差异：`depotRawGrainBuffer` 统一为 0；`teachingRelief`、空闲重试、施工优先级、`lessonProtected` 生效分支删除；挑战从属的 `yearbook/family` 不再关闭；`buildSequence` 阶段锁已整体删除。
 
 ## 五年挑战任务对象（`src/48-first-30.js`）
 
@@ -47,7 +47,7 @@ const SCENARIO = {
 
 ## 存档与旧档兼容（`src/60-persistence-loop.js`）
 
-- 新存档字段：`world:{id,seed,width,height}`、`rngState`、`challenge`（仅任务存在时）；不再写 `lesson` / `scenarioRun`。
+- 新存档字段：`world:{id,seed,width,height}`、`rngState`、`challenge`（仅任务存在时）、`tutorial:{enabled,skipped,known}`；不再写 `lesson` / `scenarioRun` / `buildStage`。
 - 启动顺序：统一槽有存档 → 优先加载；统一槽为空且 `?first30` 或 `?legacy=first30` → 只读加载 `frosthold-first30-v1`（`WORLD_BOOT.fromLegacy=true`），保存写回统一槽，旧槽不被修改。
 - 旧档有 `lesson` 无 `challenge` → 读成任务；旧档无 `world` → 按真实状态加载并在下次保存补写身份，不迁移建筑/道路坐标。
 - 统一槽已有世界时打开 `?first30` → 只给当前世界附加任务并立即保存，不切回旧世界。

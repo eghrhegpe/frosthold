@@ -59,7 +59,7 @@
 
 目标：浏览器按钮、CLI、Agent 共用同一套命令契约；GameAPI 决定动作能否执行，UI 只负责选择、预览、动画和呈现。
 
-- **B1 建造入口**：建造卡片经地图/地块确认后，放置调用 `GameAPI.execute({type:'build', building, x, z, rot})`；连片耕地改走一次 `GameAPI.execute({type:'buildArea', building:'plot', cells, rot})`（逐格仍复用统一 `placeBuilding`，顺序部分成功）。原有预览、选址、旋转、动画、HUD 和阶段锁定保持不变；批量提交后仍停留在 `plot` 放置模式并可继续拖出下一块预览。
+- **B1 建造入口**：建造卡片经地图/地块确认后，放置调用 `GameAPI.execute({type:'build', building, x, z, rot})`；连片耕地改走一次 `GameAPI.execute({type:'buildArea', building:'plot', cells, rot})`（逐格仍复用统一 `placeBuilding`，顺序部分成功）。原有预览、选址、旋转、动画和 HUD 保持不变，合法性由 GameAPI 的真实资源/物理条件判断；批量提交后仍停留在 `plot` 放置模式并可继续拖出下一块预览。
 - **B2 建筑管理入口**：检查面板、站点信息面板、建筑管理页和农田/护林控件全部改为 `GameAPI.execute` 薄封装，覆盖 `demolish`、`setActive`、`setPriority`、`setStaff`、`setRoleCap`、`setStopAt`、`setFieldCrop`、`setFallow`、`setFieldAuto`、`setForestOption`、`setForestSpecies`、`setWorkOption`。底层实现函数仍是 GameAPI 的后端，不再由按钮直接调用；`demolish` 修正了 API 临时选中目标后不恢复已拆除对象的问题。
 - **B3 等价验证**：`tests/scenarios/s38_ui_management_equivalence.py` 用真实 UI 按钮（建造卡片+地图点击、检查面板优先级/暂停/恢复/拆除、建筑管理页自动搬运）与 CLI 同种子同动作序列对照，验证完整 `observe()` 投影一致，并且去掉 `savedAt`/随机 `world.id` 后的原生存档 JSON 一致。
 - **B4 入口覆盖检查**：`GA17` 静态扫描玩家 UI 模块，禁止 `placeBuilding`、`demolishSelected`、`adjustStaff`、`changeRoleCap`、`setFieldAuto`、`setForestOption`、`setForestPlantSpecies`、`setFieldCrop` 等生产写入绕过 GameAPI，并确认 13 类动作及 `buildArea` 均在 UI 中接入；列入允许例外的只有 GameAPI 自己调用的底层实现函数。

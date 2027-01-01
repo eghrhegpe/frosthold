@@ -148,6 +148,25 @@
       }
     },
     {
+      "id": "industry-graph",
+      "seconds": 6,
+      "commands": [
+        [
+          "node",
+          "tests/industry-graph.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "recipe-derived graph",
+          "reverse demand inference",
+          "no build locks",
+          "tutorial persistence",
+          "architecture isolation"
+        ]
+      }
+    },
+    {
       "id": "api",
       "seconds": 60,
       "commands": [
@@ -548,7 +567,8 @@
     "economy-quick",
     "labor-ledger",
     "challenge-contract",
-    "architecture-isolation"
+    "architecture-isolation",
+    "industry-graph"
   ],
   "full": [
     "selector",
@@ -558,6 +578,7 @@
     "labor-ledger",
     "challenge-contract",
     "architecture-isolation",
+    "industry-graph",
     "api",
     "persistence",
     "snapshot",
@@ -676,7 +697,8 @@
         "fields",
         "snapshot",
         "browser-build",
-        "core"
+        "core",
+        "industry-graph"
       ],
       "reason": "placement, terrain, route, construction"
     },
@@ -688,7 +710,8 @@
         "snapshot",
         "site",
         "zero-start",
-        "browser-build"
+        "browser-build",
+        "industry-graph"
       ],
       "reason": "legal actions, read purity, shared browser entry"
     },
@@ -760,7 +783,9 @@
     },
     {
       "match": "^tests/heating-fuel\\.mjs$",
-      "groups": ["economy-quick"],
+      "groups": [
+        "economy-quick"
+      ],
       "reason": "heating fuel destination and stop threshold contract"
     },
     {
@@ -864,6 +889,14 @@
         "budget"
       ],
       "reason": "budget/check contract"
+    },
+    {
+      "match": "^src/34-industry\\.js$|^tests/industry-graph\\.mjs$",
+      "groups": [
+        "industry-graph",
+        "selector"
+      ],
+      "reason": "recipe graph / reverse dependency derivation and build-lock removal"
     }
   ],
   "knownTopLevelSource": [
@@ -900,7 +933,8 @@
     "src/31-placement.js",
     "src/31-site-inspector.js",
     "src/32-map-input.js",
-    "src/33-build-sequence.js",
+    "src/33-build-advice.js",
+    "src/34-industry.js",
     "src/35-hud.js",
     "src/40-pathfinding.js",
     "src/42-harvest.js",

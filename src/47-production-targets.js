@@ -38,7 +38,8 @@ function productionTargets(){
  // 玩家可设置本楼补货线，覆盖自动目标但不能绕过仓容；停用/禁岗的楼不抬高全村上游目标。
  for(const b of buildings)if(smithSupplyEnabled(b))tools.target=Math.max(tools.target,smithToolGoal(b,tools));
  tools.demand=Math.max(0,tools.target-tools.stock);
- const ore={...oreSupplyState(tools),target:tools.demand*P2_BLACKSMITH_ORE_COST};
+ const smithRecipe=buildingDefs.blacksmith.recipe;
+ const ore={...oreSupplyState(tools),target:tools.demand*smithRecipe.inputs.ore};
  const bakeryStock=typeof readyGrainFood==='function'?readyGrainFood():(Number(resources.foodTypes?.grain)||0)+(Number(resources.foodTypes?.bread)||0);
  const bakeryPending=typeof bakeryPendingBread==='function'?bakeryPendingBread():0;
  const bakeryGoal=typeof bakeryTarget==='function'?bakeryTarget():0;
@@ -66,12 +67,12 @@ function productionJobOpen(b,v){
    return woodPolicy.available()>=2;
   }
   case 'mine':return t.ore.stock+1e-7<(b.stopAt??t.ore.target);
-  case 'blacksmith':return t.tools.stock<smithToolGoal(b,t.tools)&&buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)&&
-   buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST);
+  case 'blacksmith':return t.tools.stock<smithToolGoal(b,t.tools)&&buildingInputReady(b,'ore',buildingDefs.blacksmith.recipe.inputs.ore)&&
+   buildingInputReady(b,'wood',buildingDefs.blacksmith.recipe.inputs.wood);
   case 'bakery':
    return t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target&&
-    buildingInputReady(b,'flour',P2_BAKERY_FLOUR_COST)&&
-    buildingInputReady(b,'firewood',P2_BAKERY_FIREWOOD_COST)&&
+    buildingInputReady(b,'flour',buildingDefs.bakery.recipe.inputs.flour)&&
+    buildingInputReady(b,'firewood',buildingDefs.bakery.recipe.inputs.firewood)&&
     bakeryFuelReady(b,t.firewood.target)&&bakeryHasFoodRoom();
   case 'tailor':return tailorNeedsClothes();
  }
@@ -96,11 +97,11 @@ function productionJobStopped(b){
   case 'mine':return !(t.ore.stock+1e-7<(b.stopAt??t.ore.target));
   case 'blacksmith':
    if(t.tools.stock>=smithToolGoal(b,t.tools))return true;
-   return buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)===false||buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)===false;
+   return buildingInputReady(b,'ore',buildingDefs.blacksmith.recipe.inputs.ore)===false||buildingInputReady(b,'wood',buildingDefs.blacksmith.recipe.inputs.wood)===false;
   case 'bakery':
    return !(t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target)||
-    buildingInputReady(b,'flour',P2_BAKERY_FLOUR_COST)===false||
-    buildingInputReady(b,'firewood',P2_BAKERY_FIREWOOD_COST)===false||
+    buildingInputReady(b,'flour',buildingDefs.bakery.recipe.inputs.flour)===false||
+    buildingInputReady(b,'firewood',buildingDefs.bakery.recipe.inputs.firewood)===false||
     !bakeryFuelReady(b,t.firewood.target);
   case 'tailor':return !tailorNeedsClothes();
  }

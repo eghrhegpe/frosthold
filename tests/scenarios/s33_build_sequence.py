@@ -1,10 +1,9 @@
-"""S33: 阶段规则、可见建造目录、地图任务提示与存档进度。"""
+"""S33: 建筑目录全开放、发展建议 HUD 与无阶段存档（旧阶段解锁规则已移除）。"""
 from audit import check, open_game, launch
 
-STAGE1 = ["gather", "house", "lumber", "plot", "stonePit", "woodcutter"]
-STAGE2 = sorted(STAGE1 + ["granary", "mill", "bakery"])
-# 只断言默认建筑；可选学校和宿舍不计入。
-ALL_BUILDINGS = sorted(set(STAGE2 + ["watch", "mine", "blacksmith", "hunter", "tailor", "stoneHouse", "barn", "market", "tradingPost"]))
+ALL_BUILDINGS = sorted(["gather", "house", "lumber", "plot", "stonePit", "woodcutter",
+                        "granary", "mill", "bakery", "watch", "mine", "blacksmith", "hunter",
+                        "tailor", "stoneHouse", "barn", "market", "tradingPost"])
 
 BAR_JS = r"""() => {
   const items = [...document.querySelectorAll('#buildbar [data-build]')].map(b => ({
@@ -23,7 +22,10 @@ CATS_JS = r"""() => {
   for (const id of [...document.querySelectorAll('#pageContent [data-category]')].map(t => t.dataset.category)) {
     document.querySelector(`#pageContent [data-category="${id}"]`).click();
     for (const b of document.querySelectorAll('#pageContent [data-build-card]')) {
-      cards[b.dataset.buildCard] = {disabled: b.disabled, text: b.textContent.trim(), title: b.title || ''};
+      cards[b.dataset.buildCard] = {
+        disabled: b.disabled, text: b.textContent.trim(), title: b.title || '',
+        stageLocked: b.dataset.stageLocked ?? null,
+      };
     }
   }
   document.querySelector('#pageContent [data-category="village"]')?.click();
@@ -45,17 +47,15 @@ BUILD_TWO_JS = r"""() => {
   F.raidTimer = 1e9; F.popTimer = 1e9;
   const hs = spot('house');
   const hp = hs ? F.placeBuilding('house', hs.x, hs.z, 0, true) : false;
-  const gs = spot('gather');                       // after the house occupies its tiles
+  const gs = spot('gather');
   const gp = gs ? F.placeBuilding('gather', gs.x, gs.z, 0, true) : false;
   const built = () => F.buildings.filter(b => (b.type === 'house' || b.type === 'gather') && b.progress >= 1).length;
   let steps = 0;
   for (; steps < 12000 && built() < 2; steps++) F.stepWorld(0.05);
   F.refreshHUD();
-  const unlockMsg = document.getElementById('status').textContent;   // toast shown on stage-up (before setMode overwrites it)
   F.setMode('select');
-  return {hp, gp, built: built(), steps, stage: F.p2.buildSequence.state().index, unlockMsg};
+  return {hp, gp, built: built(), steps};
 }"""
-
 
 HUD_JS = r"""() => {
   const hud = document.getElementById('taskHud');
@@ -64,93 +64,108 @@ HUD_JS = r"""() => {
   const r = card ? card.getBoundingClientRect() : null;
   const probe = r ? document.elementFromPoint(r.left + 12, r.top + 12) : null;
   const btn = hud.querySelector('[data-build-advice]');
-  const stage = hud.querySelector('[data-build-stage]');
-  const prog = hud.querySelector('[data-build-progress]');
-  return {exists: true, hidden: !!hud.hidden, title: stage ? stage.textContent.trim() : null,
-    prog: prog ? prog.textContent.trim() : null, text: hud.textContent.replace(/\s+/g, ' ').trim(),
+  return {
+    exists: true, hidden: !!hud.hidden,
+    guide: !!hud.querySelector('[data-build-guide]'),
+    stagePresent: !!hud.querySelector('[data-build-stage]'),
+    progPresent: !!hud.querySelector('[data-build-progress]'),
+    text: hud.textContent.replace(/\s+/g, ' ').trim(),
     btnMode: btn ? btn.dataset.mode : null, btnText: btn ? btn.textContent.trim() : null,
     box: r ? {left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom)} : null,
-    hitSelf: !!(probe && hud.contains(probe))};
+    hitSelf: !!(probe && hud.contains(probe)),
+  };
 }"""
 
-def _locked(cats):
-    return sorted(k for k, card in cats["cards"].items() if k in ALL_BUILDINGS and card["disabled"])
-
-
-def _enabled(cats):
-    return sorted(k for k, card in cats["cards"].items() if k in ALL_BUILDINGS and not card["disabled"])
-
-
 def scenario(pw, url):
-    print("\n=== S33 build stage sequence (quick-panel UI) ===")
+    print("\n=== S33 all-open build catalog and free development advice ===")
     b, ctx = launch(pw, 1280, 800)
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
 
-    # ---- S33.1 default free-play start: stage 1 only ------------------------------------------
+    # ---- S33.1 全部建筑直接可见；卡片只按真实短缺禁用，不含阶段锁 ----
     cats = page.evaluate(CATS_JS)
-    check("S33.1 catalog shows all buildings with only stage-1 cards enabled and stage-2+ cards locked",
-          _locked(cats) == sorted(set(ALL_BUILDINGS) - set(STAGE1)) and set(ALL_BUILDINGS) <= cats["cards"].keys()
-          and _enabled(cats) == STAGE1 and not cats["popover"], cats)
-    check("S33.1b watermill has an inline stage and current requirement",
-          "第 2 阶段解锁" in cats["cards"]["mill"]["text"] and "（0/2）" in cats["cards"]["mill"]["text"], cats["cards"]["mill"])
+    all_cards = cats["cards"]
+    locked_meta = {k: c["stageLocked"] for k, c in all_cards.items() if c.get("stageLocked") is not None}
+    check("S33.1 catalog shows every building with no stage-lock metadata; mill is disabled only by real stone shortage",
+          set(ALL_BUILDINGS) <= set(all_cards.keys()) and not locked_meta
+          and "阶段" not in all_cards["mill"]["text"] and "石料还差" in all_cards["mill"]["text"]
+          and not cats["popover"], {"locked_meta": locked_meta, "mill": all_cards.get("mill")})
 
     hud1 = page.evaluate(HUD_JS)
-    print("  task hud:", {k: hud1.get(k) for k in ("exists", "hidden", "title", "prog", "btnMode", "btnText", "hitSelf", "box")})
-    check("S33.1a persistent task HUD in the corner shows stage 1/4 title, 0/2 progress, advice with cost and a gold 建民居 button; its card "
-          "is pointer-transparent (elementFromPoint passes through to the map panel/canvas underneath)",
-          hud1.get("exists") and hud1.get("hidden") is False and hud1.get("title") == "📜 1/4 · 站稳脚跟" and hud1.get("prog") == "0/2"
-          and "建议：民居 · 25 木材" in hud1.get("text", "") and hud1.get("btnMode") == "house" and hud1.get("btnText") == "建民居"
+    print("  task hud:", {k: hud1.get(k) for k in ("exists", "hidden", "guide", "stagePresent", "progPresent", "btnMode", "btnText", "hitSelf", "box")})
+    check("S33.1a persistent development HUD shows advice and gold 建民居 button, no stage/progress fields; card is pointer-transparent",
+          hud1.get("exists") and hud1.get("hidden") is False and hud1.get("guide") is True
+          and hud1.get("stagePresent") is False and hud1.get("progPresent") is False
+          and "发展建议" in hud1.get("text", "") and "建议：民居 · 25 木材" in hud1.get("text", "")
+          and hud1.get("btnMode") == "house" and hud1.get("btnText") == "建民居"
           and hud1.get("hitSelf") is False, hud1)
 
     page.locator('[data-build-card="house"]').click()
     check("S33.1c house card enters placement without a popover", page.evaluate("window.__frost.mode") == "house")
     page.evaluate("window.__frost.setMode('select')")
     page.locator('#taskHud [data-build-advice]').click()
-    check("S33.1d task HUD still opens house placement", page.evaluate("window.__frost.mode") == "house")
+    check("S33.1d development HUD advice still opens house placement", page.evaluate("window.__frost.mode") == "house")
     page.evaluate("window.__frost.setMode('select')")
 
-    # ---- S33.2 locked mode is refused with a stage-aware reason --------------------------------
+    # ---- S33.2 资源不足禁用卡片；补足后可直接进入放置，不再被阶段拦截 ----
     denied = page.evaluate(r"""() => {
       const F = window.__frost;
       F.setMode('select');
-      F.setMode('mill');
-      const afterLocked = F.mode, status = document.getElementById('status').textContent;
-      F.setMode('gather');
-      const afterOpen = F.mode;
+      const fieldsTab = document.querySelector('#navPages [data-page="build"]');
+      fieldsTab?.click();
+      const cat = document.querySelector('#pageContent [data-category="fields"]');
+      cat?.click();
+      F.renderPage();
+      const card = document.querySelector('#pageContent [data-build-card="mill"]');
+      const before = {disabled: card ? card.disabled : null, text: card ? card.textContent.trim() : null};
+      if (card) card.click();
+      const afterDisabled = F.mode;
+      F.resources.wood = 100; F.resources.stone = 100;
+      F.renderPage();
+      const card2 = document.querySelector('#pageContent [data-build-card="mill"]');
+      const afterEnabled = card2 ? {disabled: card2.disabled} : null;
+      if (card2) card2.click();
+      const afterClick = F.mode;
       F.setMode('select');
-      return {afterLocked, status, afterOpen};
+      return {before, afterDisabled, afterEnabled, afterClick};
     }""")
-    print("  locked setMode:", denied)
-    check("S33.2 setMode on a locked building is refused with the owning stage and progress; an unlocked building still enters its mode",
-          denied["afterLocked"] == "select" and "「水磨」属于阶段 2「储藏与加工」" in denied["status"] and "（0/2）" in denied["status"]
-          and denied["afterOpen"] == "gather", denied)
+    print("  setMode without stage lock:", denied)
+    check("S33.2 mill card is disabled only by stone shortage and cannot enter placement; adding stone lets it enter mill placement directly",
+          denied["before"]["disabled"] is True and denied["afterDisabled"] == "select"
+          and denied["afterEnabled"]["disabled"] is False and denied["afterClick"] == "mill", denied)
 
-    # ---- S33.3 completing 2 stage-1 buildings advances to stage 2 ------------------------------
+    # ---- S33.3 建成民居+采集小屋后发展建议按当前建筑重算，不写阶段进度 ----
     prog = page.evaluate(BUILD_TWO_JS)
     print("  progression:", prog)
-    cats2 = page.evaluate(CATS_JS)
     hud2 = page.evaluate(HUD_JS)
-    check("S33.3 after the house and hut finish, stage-2 cards become enabled and stage-3 cards remain gray",
-          prog["built"] == 2 and prog["stage"] == 1 and _locked(cats2) == sorted(set(ALL_BUILDINGS) - set(STAGE2))
-          and "进入阶段 2「储藏与加工」" in prog["unlockMsg"] and _enabled(cats2) == STAGE2
-          and "第 3 阶段解锁" in cats2["cards"]["mine"]["text"]
-          and hud2.get("title") == "📜 2/4 · 储藏与加工" and hud2.get("prog") == "0/2", {"prog": prog, "hud": hud2})
+    cats2 = page.evaluate(CATS_JS)
+    check("S33.3 after house and gather finish, advice moves to the next unbuilt affordable building (woodcutter), still no stage/progress UI",
+          prog["built"] == 2 and hud2.get("stagePresent") is False and hud2.get("progPresent") is False
+          and hud2.get("btnMode") == "woodcutter" and "建议：劈柴场" in hud2.get("text", "")
+          and all(c.get("stageLocked") is None for c in cats2["cards"].values()),
+          {"prog": prog, "hud": hud2})
 
-    page.evaluate("window.__frost.p2.buildSequence.unlockAll(true)")
-    unlocked = page.evaluate(CATS_JS)
-    check("S33.4 unlockAll enables every catalog building and hides HUD", _enabled(unlocked) == ALL_BUILDINGS
-          and page.evaluate(HUD_JS).get("hidden") is True, unlocked)
-    page.evaluate("window.__frost.p2.buildSequence.unlockAll(false)")
-    check("S33.4b turning off unlockAll restores stage-2 locks", _locked(page.evaluate(CATS_JS)) == sorted(set(ALL_BUILDINGS) - set(STAGE2))
-          and _enabled(page.evaluate(CATS_JS)) == STAGE2)
+    # ---- S33.4 阶段旁路 API 已移除；建造栏不再隐藏/标记锁定按钮 ----
+    page.evaluate("() => { window.__frost.refreshHUD() }")
+    state = page.evaluate(r"""() => {
+      const F = window.__frost;
+      const items = [...document.querySelectorAll('#buildbar [data-build]')];
+      return {hasSequence: !!F.p2.buildSequence, hasAdvice: !!F.p2.buildAdvice,
+              hidden: items.filter(b => b.hidden || b.getAttribute('data-locked')).map(b => b.dataset.build), count: items.length};
+    }""")
+    bar = page.evaluate(BAR_JS)
+    check("S33.4 p2.buildSequence is gone; buildbar keeps every building button visible with no data-locked marker",
+          state["hasSequence"] is False and state["hasAdvice"] is True
+          and state["hidden"] == [] and state["count"] > 0
+          and all(not item["hidden"] and item["locked"] is None for item in bar["items"]),
+          {"state": state, "bar": bar["items"][:5]})
 
-    # ---- S33.5 reload: persisted stage --------------------------------------
+    # ---- S33.5 读取存档不恢复阶段/不收紧目录：建议由世界状态重新推导 ----
     saved = page.evaluate(r"""() => {
       const F = window.__frost;
       F.save();
       const raw = localStorage.getItem('frosthold-three-save') || '';
-      return {hasSeq: /"buildStage"/.test(raw), len: raw.length};
+      return {hasStage: /"buildStage"|"buildSeqSeenStage"/.test(raw), len: raw.length};
     }""")
     page.reload(wait_until="load")
     page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
@@ -159,30 +174,29 @@ def scenario(pw, url):
     cats_r = page.evaluate(CATS_JS)
     reloaded = page.evaluate(r"""() => {
       const F = window.__frost;
-      const st = F.p2.buildSequence.state();
-      return {index: st.index, id: st.def.id,
-              built: F.buildings.filter(b => (b.type === 'house' || b.type === 'gather') && b.progress >= 1).length};
+      return {built: F.buildings.filter(b => (b.type === 'house' || b.type === 'gather') && b.progress >= 1).length};
     }""")
     hud_r = page.evaluate(HUD_JS)
-    check("S33.5 reload restores the saved stage and card availability",
-          saved["hasSeq"] and reloaded["built"] == 2 and reloaded["index"] == 1 and reloaded["id"] == "process"
-          and _enabled(cats_r) == STAGE2 and hud_r.get("title") == "📜 2/4 · 储藏与加工", reloaded)
+    check("S33.5 reload has no buildStage fields, keeps all cards visible and re-derives woodcutter advice from buildings",
+          saved["hasStage"] is False and reloaded["built"] == 2
+          and hud_r.get("btnMode") == "woodcutter" and hud_r.get("stagePresent") is False
+          and all(c.get("stageLocked") is None for c in cats_r["cards"].values()), reloaded)
     check("S33.5b desktop session produced no page errors", len(errs) == 0, errs[:3])
 
-    # ---- S33.6 mobile 390x844: full catalog fits the viewport ---------------------
+    # ---- S33.6 mobile 390x844: full catalog fits viewport; advice HUD fits ----
     b2, ctx2 = launch(pw, 390, 844)
     mpage, merrs, mlogs = open_game(ctx2, url)
     mpage.evaluate("() => { window.__frost.gameSpeed = 0 }")
     mc = mpage.evaluate(CATS_JS)
-    check("S33.6 mobile catalog shows locked buildings in place with no horizontal overflow or popover",
-          _enabled(mc) == STAGE1 and set(ALL_BUILDINGS) <= mc["cards"].keys()
+    check("S33.6 mobile catalog shows all buildings with no stage lock, popover or horizontal overflow",
+          set(ALL_BUILDINGS) <= mc["cards"].keys()
+          and all(c.get("stageLocked") is None for c in mc["cards"].values())
           and not mc["overflow"] and not mc["popover"], mc)
     mhud = mpage.evaluate(HUD_JS)
-    print("  mobile hud:", {k: mhud.get(k) for k in ("hidden", "title", "prog", "btnMode", "hitSelf", "box")})
+    print("  mobile hud:", {k: mhud.get(k) for k in ("hidden", "guide", "btnMode", "hitSelf", "box")})
     mb = mhud.get("box") or {}
-    check("S33.6a mobile persistent HUD sits inside the 390x844 viewport, shows the same stage-1 progress and 建民居 button, and does "
-          "not intercept pointer hits on its card area",
-          mhud.get("hidden") is False and mhud.get("title") == "📜 1/4 · 站稳脚跟" and mhud.get("prog") == "0/2"
+    check("S33.6a mobile persistent HUD sits inside 390x844, shows 建民居 advice and does not intercept card-area pointer hits",
+          mhud.get("hidden") is False and mhud.get("guide") is True and mhud.get("stagePresent") is False
           and mhud.get("btnMode") == "house" and mhud.get("btnText") == "建民居" and mhud.get("hitSelf") is False
           and mb.get("left", -1) >= 0 and mb.get("right", 999) <= 390 and mb.get("top", -1) >= 0 and mb.get("bottom", 999) <= 844,
           mhud)
