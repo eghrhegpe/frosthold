@@ -110,7 +110,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 - 每个分支各自用 `git worktree`，互不切换目录；**写入范围不相交**（不同文件才并行），跨文件改动由单分支独占。
 - 分支只提交 `src/` 或 `tests/` 源文件，**不要提交 `frosthold-threejs.html`**（不入库）；合并后由整合者统一 `node build.mjs` 生成。
-- 新 worktree 先 `node build.mjs`，再跑 `node tests/core.mjs`（T0.1 会检查 html 与 src 一致；当前约 49 秒、252/252）。
+- 新 worktree 先 `node build.mjs`，再跑 `node tests/core.mjs`（T0.1 会检查 html 与 src 一致；默认后台并行 T6.4，约 2 分 45 秒、524 项；需要串行可用 `--serial-core`）。
 - 浏览器测试（audit / check_align / profile / shots）有跨 worktree 互斥锁（持有者进程已死时立即破锁），会自动排队，最多等 300 秒；`FROSTHOLD_BROWSER_LOCK=0` 可关闭。
 - `tests/golden.json` 只有有意改数值时才用 `--update-golden` 更新，别"红了就 update"。
 - `REPORT.md` 只由整合者维护，子代理不要改它；`docs/` 与说明类补充写到各自分支即可。

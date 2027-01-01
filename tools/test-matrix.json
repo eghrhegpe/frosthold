@@ -348,7 +348,7 @@
     },
     {
       "id": "core",
-      "seconds": 218,
+      "seconds": 170,
       "commands": [
         [
           "node",

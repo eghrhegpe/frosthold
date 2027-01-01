@@ -3,7 +3,8 @@
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
-//   node tests/core.mjs --parallel-core [--profile-core]   (opt-in one T6.4 background worker)
+//   node tests/core.mjs [--profile-core]                 (T6.4 background worker by default)
+//   node tests/core.mjs --serial-core                    (run T6.4 serially)
 //   node tests/core.mjs --serial-core [--profile-core]     (original full suite, no worker)
 //   node tests/core.mjs --fields | --scale [--batch | --reach | --compare] [--tail --verbose] [--handoff | --longest]
 //   node tests/core.mjs --longrun [--years=1,5,10] [--seed=12345] [--only=1,5,10]

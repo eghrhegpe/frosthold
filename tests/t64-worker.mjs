@@ -19,8 +19,10 @@ export function inputIdentity({ htmlPath, htmlBytes, goldenPath, primaryGoldenPa
   };
 }
 
+// T6.4 is a 90s five-year simulation; run it in the background while the rest
+// of core runs. Golden updates and specialized modes stay serial.
 export function selectParallel(args, goldenPath, challengePath) {
-  if (!args.includes('--parallel-core')) return { enabled: false, reason: 'serial' };
+  if (args.includes('--serial-core')) return { enabled: false, reason: 'serial' };
   const compatible = new Set(['--parallel-core', '--profile-core']);
   if (args.some(a => a.startsWith('--') && !compatible.has(a))) {
     return { enabled: false, reason: 'specialized, serial or golden-update mode' };

@@ -55,8 +55,9 @@ if (fault) {
   assert.equal(selectParallel(['--parallel-core','--intents'],exists,exists).enabled,false);
   assert.equal(selectParallel(['--parallel-core','--serial-core'],exists,exists).enabled,false);
   assert.equal(selectParallel(['--parallel-core'],exists,absent).enabled,false);
-  assert.equal(selectParallel([],exists,exists).enabled,false);
-  pass('serial and all golden update/specialized/missing modes stay serial');
+  assert.equal(selectParallel([],exists,exists).enabled,true);
+  assert.equal(selectParallel(['--serial-core'],exists,exists).enabled,false);
+  pass('plain core runs T6.4 in parallel; serial and all golden update/specialized/missing modes stay serial');
   const fakeBoot=()=>({stepWorld(dt){ assert.equal(dt,.05); }});
   const fakeRun=(boot,seed)=>{const sim=boot();for(let n=0;n<36000;n++)sim.stepWorld(.05);return {seed};};
   assert.equal(runRows(fakeBoot,fakeRun).reduce((n,r)=>n+r.ticks,0),108000);
