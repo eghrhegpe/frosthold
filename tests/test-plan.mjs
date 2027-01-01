@@ -56,7 +56,7 @@ test('changed-domain selector covers unified demolish, mobile planning and snaps
 test('granular browser groups compress hot UI changes without core or full browser',()=>{
  const cases=[
   ['src/35-hud.js',['browser-hud'],60],
-  ['src/70-pages.js',['browser-pages','browser-guidance','browser-controls','browser-world'],220],
+  ['src/70-pages.js',['browser-pages','browser-guidance','browser-controls','browser-world','browser-hud'],240],
   ['src/31-placement.js',['browser-build','browser-build-area','api','site'],200],
   ['src/32-map-input.js',['browser-mobile','browser-roads','browser-build'],150],
   ['src/buildings/bakery.js',['browser-geometry','browser-build'],90],

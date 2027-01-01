@@ -1356,7 +1356,8 @@
         "browser-pages",
         "browser-guidance",
         "browser-controls",
-        "browser-world"
+        "browser-world",
+        "browser-hud"
       ],
       "reason": "management pages"
     },
