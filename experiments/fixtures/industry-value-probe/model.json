@@ -1,0 +1,170 @@
+{
+  "source": "runtime definitions from bootGame(11) — analytical, NOT simulation",
+  "constants": {
+    "yearSec": 360,
+    "annualFoodPerPop": 8.01,
+    "plotYield": 6,
+    "baseWorkSec": 6,
+    "toolLow": 0.65,
+    "toolWearLimit": 40,
+    "harvestWindow": 90,
+    "bakeryTargetFormula": "min(foodCap, max(48, ceil(pop*6)))",
+    "initialFoodCap": 270,
+    "initialFood": 86
+  },
+  "tools": {
+    "posts": 3,
+    "initialStock": 0,
+    "initialCoverage": 0,
+    "toolUsingJobs": [
+      "plot/farm",
+      "lumber",
+      "woodcutter",
+      "gather",
+      "mine",
+      "stonePit",
+      "hunter"
+    ],
+    "nonToolJobs": [
+      "blacksmith",
+      "mill",
+      "bakery",
+      "hall",
+      "tailor",
+      "school",
+      "market",
+      "tradingPost"
+    ],
+    "perPlotYearSavedSec": 6.46,
+    "wearPerPlotYear": 1,
+    "replacementLaborSecPerTool": 18,
+    "replacementWoodPerTool": 1,
+    "trigger": "tools change work speed only, not yield; value appears only when tool-using work or a seasonal window is binding (or when saved labour is put to other output)"
+  },
+  "processing": {
+    "millCycleSec": 5,
+    "bakeryCycleSec": 6,
+    "conversion": {
+      "grain": 6,
+      "flour": 6,
+      "bread": 9,
+      "firewood": 3,
+      "wood": 1.5,
+      "laborSec": 27.5,
+      "edibleDelta": 3
+    },
+    "grainToBreadRatio": 1.5,
+    "millToBakeryCapacityRatio": 3.6,
+    "perPersonLand": {
+      "base": 1.34,
+      "processing": 1.34,
+      "delta": 0
+    },
+    "extraLandPer180Food": 0.11,
+    "gate": "bakery only works when ready grain (grain+bread) is below bakeryTarget and firewood stays above winter reserve; at full stock it idles",
+    "trigger": "payoff requires a food deficit/stock below target, available grain above safety reserve, fuel surplus, and labour that cannot produce more direct grain/meat; it does not reduce land per fed person"
+  },
+  "housing": {
+    "woodHouse": {
+      "footprint": 4,
+      "beds": 3,
+      "bedsPerTile": 0.75
+    },
+    "stoneHouse": {
+      "footprint": 4,
+      "beds": 5,
+      "bedsPerTile": 1.25,
+      "cost": {
+        "wood": 25,
+        "stone": 20
+      }
+    },
+    "trigger": "density gain needs stone supply and new residents; beds alone without matching food/jobs/storage cause a shortage, not a benefit"
+  },
+  "roads": {
+    "travelCostRoad": 0.82,
+    "travelCostNormal": 1,
+    "costPerFreshTile": 2,
+    "trigger": "value only on actual repeated routes that cross the new tiles; an unused road costs wood and land with no effect"
+  },
+  "storage": {
+    "initialCap": 270,
+    "initialUsed": 86,
+    "granaryCost": {
+      "wood": 20
+    },
+    "trigger": "only when stock/harvest approaches capacity; unused capacity has no production effect"
+  },
+  "scales": [
+    {
+      "pop": 5,
+      "annualFood": 40.05,
+      "basePlots": 7,
+      "procPlots": 5,
+      "bakeries": 1,
+      "mills": 1,
+      "landBase": 7,
+      "landProc": 18,
+      "landDeltaProc": 11,
+      "harvestPostsNoTool": 1,
+      "harvestPostsTool": 1,
+      "harvestPostSaving": 0
+    },
+    {
+      "pop": 20,
+      "annualFood": 160.2,
+      "basePlots": 27,
+      "procPlots": 18,
+      "bakeries": 1,
+      "mills": 1,
+      "landBase": 27,
+      "landProc": 31,
+      "landDeltaProc": 4,
+      "harvestPostsNoTool": 4,
+      "harvestPostsTool": 3,
+      "harvestPostSaving": 1
+    },
+    {
+      "pop": 50,
+      "annualFood": 400.5,
+      "basePlots": 67,
+      "procPlots": 45,
+      "bakeries": 3,
+      "mills": 1,
+      "landBase": 67,
+      "landProc": 76,
+      "landDeltaProc": 9,
+      "harvestPostsNoTool": 10,
+      "harvestPostsTool": 6,
+      "harvestPostSaving": 4
+    },
+    {
+      "pop": 100,
+      "annualFood": 801,
+      "basePlots": 134,
+      "procPlots": 89,
+      "bakeries": 5,
+      "mills": 2,
+      "landBase": 134,
+      "landProc": 142,
+      "landDeltaProc": 8,
+      "harvestPostsNoTool": 19,
+      "harvestPostsTool": 12,
+      "harvestPostSaving": 7
+    },
+    {
+      "pop": 200,
+      "annualFood": 1602,
+      "basePlots": 267,
+      "procPlots": 178,
+      "bakeries": 9,
+      "mills": 3,
+      "landBase": 267,
+      "landProc": 271,
+      "landDeltaProc": 4,
+      "harvestPostsNoTool": 37,
+      "harvestPostsTool": 24,
+      "harvestPostSaving": 13
+    }
+  ]
+}
