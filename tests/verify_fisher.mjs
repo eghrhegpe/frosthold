@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { bootGame } from '../experiments/game-api.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const htmlPath = path.join(root, 'frosthold-threejs.html');
@@ -41,7 +42,7 @@ globalThis.__sim = {
   get villagers(){return villagers}, get buildings(){return buildings}, get resources(){return resources},
   get groundLots(){return groundLots},get year(){return year},get seasonIndex(){return seasonIndex},setFishFixtureSeason(y,s){year=y;seasonIndex=s;seasonTime=0},
   get deliveries(){return deliveries}, get grid(){return grid}, get p2(){return p2},
-  get buildingDefs(){return buildingDefs}, get savedRaw(){return localStorage.getItem('frosthold-three-save')},
+  get buildingDefs(){return buildingDefs}, get materialVersion(){return MATERIAL_ECONOMY_VERSION}, get savedRaw(){return localStorage.getItem('frosthold-three-save')},
   set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
   set raidTimer(v){raidTimer=v},
   placeBuilding, canPlace, save, load, stepWorld, makeBuilding, footprintCells, walkable, fisherWaterCount,
@@ -92,9 +93,16 @@ const approx = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 // ---- 1. 定义、模型与 UI 目录 ----
 {
   const s = boot();
+  // Independent fixed price expectations: current entity-material (D) and
+  // the authorized historical material fixture are different native worlds.
+  const legacy=bootGame(11,{legacyMaterialFixture:true,tutorial:false});
+  const currentQuote=s.gameApiExplain({building:'fisher'}).building.cost.wood;
+  const legacyQuote=legacy.api.explain({building:'fisher'}).building.cost.wood;
   check('F1.1 渔夫小屋定义存在且成本/占地/岗位符合契约',
-    s.buildingDefs.fisher && s.buildingDefs.fisher.cost.wood === 3 && s.buildingDefs.fisher.w === 2 && s.buildingDefs.fisher.d === 2 && s.buildingDefs.fisher.jobs === 2 && s.buildingDefs.fisher.recipe.outputs.food === 1,
-    s.buildingDefs.fisher);
+    s.materialVersion===2 && s.buildingDefs.fisher && s.buildingDefs.fisher.cost.wood === 3 && currentQuote===3 &&
+    legacy.sim.materialVersion===1 && legacy.sim.buildingDefs.fisher.cost.wood===12 && legacyQuote===12 &&
+    s.buildingDefs.fisher.w === 2 && s.buildingDefs.fisher.d === 2 && s.buildingDefs.fisher.jobs === 2 && s.buildingDefs.fisher.recipe.outputs.food === 1,
+    {currentVersion:s.materialVersion,currentQuote,legacyVersion:legacy.sim.materialVersion,legacyQuote,definition:s.buildingDefs.fisher});
   check('F1.2 渔夫小屋模型已注册且 makeBuilding 可生成',
     s.listBuildingModels().includes('fisher') && typeof s.getBuildingModel('fisher') === 'function' && !!s.makeBuilding('fisher', 3, 4, 0, 1));
   check('F1.3 建造页与生产页包含渔夫小屋',
