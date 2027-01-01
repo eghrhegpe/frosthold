@@ -1,7 +1,7 @@
 """Phase UI-1 三层验收：几何正确性、交互语义正确性、视觉状态正确性。
 
 运行：node build.mjs && python3 tests/ui_visual_quality.py
-截图输出：tests/shots/ui_quality/
+截图输出：tests/artifacts/ui_quality/（普通测试产物，不入库；视觉参考/缺陷证据在 tests/shots/）
 """
 import pathlib
 import sys
@@ -10,7 +10,7 @@ import harness
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SHOTS = ROOT / 'tests' / 'shots' / 'ui_quality'
+SHOTS = ROOT / 'tests' / 'artifacts' / 'ui_quality'
 SHOTS.mkdir(parents=True, exist_ok=True)
 VIEWPORTS = [(320, 568), (360, 740), (390, 844), (844, 390), (1280, 800)]
 TAG = {320: '320x568', 360: '360x740', 390: '390x844', 844: '844x390', 1280: '1280x800'}

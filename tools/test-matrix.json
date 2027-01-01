@@ -431,7 +431,7 @@
     },
     {
       "id": "browser-build",
-      "seconds": 70,
+      "seconds": 220,
       "commands": [
         [
           "python3",
@@ -444,7 +444,9 @@
           "s41",
           "s42",
           "s43",
-          "s44"
+          "s44",
+          "s45",
+          "s46"
         ]
       ],
       "external": true,
@@ -453,13 +455,15 @@
           "browser",
           "buildArea",
           "desktop/mobile",
-          "road/bridge"
+          "road/bridge",
+          "unified demolish",
+          "interaction contracts"
         ]
       }
     },
     {
       "id": "browser",
-      "seconds": 200,
+      "seconds": 540,
       "commands": [
         [
           "python3",
@@ -472,11 +476,6 @@
         ],
         [
           "python3",
-          "tests/touch_browser.py",
-          "frosthold-threejs.html"
-        ],
-        [
-          "python3",
           "tests/check_align.py",
           "frosthold-threejs.html"
         ]
@@ -486,7 +485,7 @@
         "mode": [
           "all registered browser scenarios",
           "free/challenge",
-          "touch",
+          "interaction contracts (s46)",
           "alignment"
         ]
       }
@@ -852,7 +851,7 @@
       "reason": "independent behavior checks"
     },
     {
-      "match": "^tests/(audit\\.py|harness\\.py|test_audit_scenarios\\.py|test_browser_lock\\.py|scenarios/|first30_browser\\.py|touch_browser\\.py|check_align\\.py|forester_browser\\.py|quick_panels\\.py|ui_visual_quality\\.py)",
+      "match": "^tests/(audit\\.py|harness\\.py|test_audit_scenarios\\.py|test_browser_lock\\.py|scenarios/|first30_browser\\.py|check_align\\.py|forester_browser\\.py|quick_panels\\.py|ui_visual_quality\\.py)",
       "groups": [
         "browser",
         "budget",

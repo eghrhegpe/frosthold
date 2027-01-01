@@ -63,6 +63,7 @@ function gameSnapshotCaptureRuntime(){
   lots:groundLots.map(l=>({id:l.id,...lotState(l)})),
   timers:{
    handmillPlan:{nextAt:handmillPlan.nextAt,target:handmillPlan.target,last:handmillPlan.last?gameSnapshotClone(handmillPlan.last):null},
+   groundLotSeq:Number.isFinite(groundLotSeq)?groundLotSeq:0,
    economyLedger:ledger.map(s=>({time:s.time,stock:{...s.stock},received:{...s.received}})),
    peopleStats:{enrolled:peopleStats.enrolled||0,graduated:peopleStats.graduated||0,dropout:peopleStats.dropout||0},
    ybFbWasActive:Object.keys(ybFbWasActive||{}).filter(k=>ybFbWasActive[k]),
@@ -190,6 +191,7 @@ function gameSnapshotApplyRuntime(root,rt){
  // 4) 模块级模拟计时器/账本游标/派生缓存。
  const t=rt.timers||{};
  if(t.handmillPlan&&typeof t.handmillPlan==='object'){handmillPlan.nextAt=t.handmillPlan.nextAt;handmillPlan.target=t.handmillPlan.target;handmillPlan.last=t.handmillPlan.last?gameSnapshotClone(t.handmillPlan.last):null}
+ if(Number.isFinite(t.groundLotSeq))groundLotSeq=t.groundLotSeq;
  if(Array.isArray(t.economyLedger))ledger.splice(0,ledger.length,...gameSnapshotClone(t.economyLedger));
  if(t.peopleStats&&typeof t.peopleStats==='object'){peopleStats.enrolled=t.peopleStats.enrolled||0;peopleStats.graduated=t.peopleStats.graduated||0;peopleStats.dropout=t.peopleStats.dropout||0}
  if(Array.isArray(t.ybFbWasActive)){for(const k of Object.keys(ybFbWasActive))delete ybFbWasActive[k];for(const k of t.ybFbWasActive)ybFbWasActive[k]=true}

@@ -181,5 +181,5 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 - 规则策略的“仓容≥85% 扩仓”在种子 11/23 没成功扩仓，原因是当时木材不够；这符合真实资源约束，但也说明规则没有提前为粮仓留木材（观察到最终仓容 96% 才停在 20 木门槛附近，是下一轮可改进的策略点，不是经济规则问题）。
 - 时间/随机事件验收只覆盖 5 年；50 人、10 年、多季节/多霜冻序列尚未跑。
 - 连片耕地已改走 `GameAPI.buildArea`：64 格中位从 201.3ms 降到 8.8ms（复跑 9.2ms，约 22–23×），全局检查一次、逐格局部检查并复用统一 `placeBuilding`，顺序部分成功语义与逐格 build 完整状态一致；批量提交后浏览器仍停留在放置模式并可继续预览下一块（见 `docs/plot-batch-benchmark.md`）。
-- 历史 `tests/touch_browser.py` 已落后当前主线：仍使用 `[data-mobile-tool]` / `#mobileToolInfo` 旧选择器，且假设道路确认后立即成为 `t.road`、未考虑起始道路；`tools/test-matrix.json` 的 `browser` 组还向它传入脚本不接受的 HTML 位置参数。该脚本本轮未改写，交由 `s44`/`s45` 覆盖当前移动端流程。
+- 历史 `tests/touch_browser.py` 已退役（由 Git 保存）：其仍使用 `[data-mobile-tool]` / `#mobileToolInfo` 旧选择器，且假设道路确认后立即成为 `t.road`、未考虑起始道路；旧版 `tools/test-matrix.json` 的 `browser` 组还向它传入脚本不接受的 HTML 位置参数。当前交互契约已迁移至 `tests/scenarios/s46_interaction_contracts.py`，并由 `s44`/`s45`/`s46` 覆盖当前移动端与统一拆除流程。
 - 旧实验 loader `village-depth.mjs` / `five-village-experience.mjs` 已修复 seed 注入；旧 `docs/village-depth.md` 归档数字需注意是修复前结果。

@@ -47,7 +47,7 @@
 | `tests/harness.py` | 注入的 `window.__frost` 增加 `p2` getter（浏览器测试可调 `p2.buildSequence.unlockAll()`） |
 | `src/ui/base.css`、`src/ui/mobile.css` | 新增 `#taskHud` / `.taskHudCard` 样式（右上角常驻卡片、手机与横屏安全区定位、按钮 44px 触控高度）；`#quickInfo::backdrop` 与 `#siteInfo::backdrop` 透明化 |
 | `tests/scenarios/s33_build_sequence.py` | S33.1–S33.6 按新浮层 DOM 重写：跨 5 个分类 `[data-category]` 收集 `[data-quick]` 建筑 key（每次点击后重新查询，因为点击会重绘面板）验证阶段锁；点 📜 校验 `#quickInfo` 标题/四行正文/金色按钮、点按钮进入模式；**S33.1a/1d/3/4/5/6a 额外校验常驻 HUD 文案、进度、按钮可点、卡片 `elementFromPoint` 穿透、`backdrop` 透明且浮层打开时外部导航一键可点**；锁定 `setMode('mill')` 拒绝；建完民居+采集小屋升阶段 2；`unlockAll` 16 建筑全开且 📜 与 HUD 隐藏；重载仍为阶段 2；390×844 浮层与 HUD 均完整落在视口内（14/14） |
-| `tests/scenarios/s20/s22/s28/s29/s31`、`tests/touch_browser.py` | 这些回归覆盖后期建筑，开场调用 `p2.buildSequence.unlockAll(true)` |
+| `tests/scenarios/s20/s22/s28/s29/s31`、`tests/scenarios/s46_interaction_contracts.py` | 这些回归覆盖后期建筑，开场调用 `p2.buildSequence.unlockAll(true)` |
 | `tests/core.mjs` | T12.1–T12.4（阶段推导/晋升/建议/旁路），行数以 `newBuild.length` 动态核对 |
 | `tools/bloat-report.mjs` | `THRESHOLDS` 按上游 867c1c1 基线上调：src 455,000 B / HTML 490,000 B |
 | `README.md` | 「怎么玩」下「建造按阶段解锁」小节与关闭/调试入口 |
