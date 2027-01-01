@@ -1,0 +1,281 @@
+"""S50: 共享建筑检查面板、护林预览、建造目录与默认开局布局的浏览器契约。"""
+import harness
+from audit import check, step_check, ScenarioStepFailed, launch
+
+READY = 'window.__frost && document.getElementById("loading").classList.contains("hide")'
+
+harness.HOOK += """
+window.projectTile = (x,z) => {
+ controls.update();camera.updateMatrixWorld();
+ const t=cellAt(x-.5,z-.5);
+ const p=new THREE.Vector3(x-.5,t?t.y-.08:0,z-.5).project(camera);
+ const r=renderer.domElement.getBoundingClientRect();
+ return [r.left+(p.x+1)*r.width/2,r.top+(1-p.y)*r.height/2];
+};
+window.checkDetails=()=>{
+ const b={type:'barn',progress:1,foodStock:11,flourStock:0,workers:[]};
+ const check=(expected,actual)=>{if(!actual.includes(expected))throw Error(expected+' / '+actual)};
+ check('已存 11.0 / 30',buildingInfo(b).detail);
+ Object.assign(b,{type:'house',progress:0,obstacles:[{kind:'rock',progress:.5}],materialsRequired:12,
+                  materialsDelivered:3,materialsInTransit:4});
+ let info=buildingInfo(b);
+ if(info.state!=='等待清障'||info.progress!==null)throw Error('clearing state '+JSON.stringify({state:info.state,progress:info.progress}));
+ b.obstacleIndex=1;
+ info=buildingInfo(b);
+ check('还需派送 5 木材',info.detail);
+ if(info.state!=='等待材料'||info.progress!==.25)throw Error('materials progress '+JSON.stringify({state:info.state,progress:info.progress}));
+ b.materialsDelivered=12;
+ check('主体施工',buildingInfo(b).state);
+ Object.assign(b,{type:'blacksmith',progress:1,active:false});
+ check('已暂停',buildingInfo(b).state);
+ check('可采伐',buildingInfo(buildings.find(t=>t.type==='lumber')).detail);
+ const previous=activePage;
+ activePage='build';
+ renderPage();
+ if(!$('pageContent').textContent.trim())throw Error('建造页为空');
+ closePage();
+ activePage=previous;
+};
+window.inspectAll = () => Object.keys(buildingDefs).map(type=>{
+ const b=buildings.find(b=>b.type===type) || {type,x:0,z:0,progress:1,workers:[],sown:[],staffLimit:1};
+ for(const progress of [.4,1]){
+  inspect({...b,progress});
+  const visible=id=>!!$(id).offsetHeight;
+  if($('inspectTitle').textContent!==buildingDefs[type].label ||
+    visible('inspectProgress')!==(progress<1) ||
+    visible('forestControls')!==(progress===1 && type==='lumber') ||
+    visible('cropControls')!==(progress===1 && (type==='plot' || type==='farm')) ||
+    !visible('siteData') ||
+    $('inspect').scrollWidth>$('inspect').clientWidth)throw Error(type+' '+progress);
+ }
+ return type;
+});
+window.lumberPoint=()=>{
+ const t=grid.find(t=>t.build?.type==='lumber');
+ return projectTile(t.x-HALF+1,t.z-HALF+1);
+};
+window.plotPoint=()=>{
+ const t=grid.find(t=>t.build?.type==='plot');
+ return projectTile(t.x-HALF+1,t.z-HALF+1);
+};
+"""
+
+harness.HOOK += """
+window.foresterPreview=()=>{
+ const b=buildings.find(b=>b.type==='lumber');
+ setMode('lumber');
+ const footprint=new Set(footprintCells('lumber',b.x,b.z,0));
+ const work=forestryCandidates(b,{cut:true,plant:true,footprint});
+ return {text:showWorkRange(b.x,b.z),n:work.cut.length,m:work.plant.length};
+};
+"""
+
+
+def new_page(browser, url, width, height, mobile=False, wait_js=None):
+    ctx = browser.new_context(
+        viewport={"width": width, "height": height},
+        is_mobile=mobile,
+        has_touch=mobile,
+    )
+    page = ctx.new_page()
+    page.set_default_timeout(8000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(url, wait_until="load", timeout=60000)
+    page.wait_for_function(wait_js or READY, timeout=30000)
+    page.wait_for_timeout(200)
+    return ctx, page, errors
+
+
+def scenario(pw, url):
+    print("\n=== S50 shared inspector, forester, build catalog and starter layout ===")
+    b, _ = launch(pw, 1360, 800)
+    try:
+        # ---- inspect_browser.py ----
+        ctx, page, errors = new_page(b, url, 1360, 800, wait_js="!!window.inspectAll")
+        with step_check("S50.1 shared buildingInfo reports clearing/material/building/paused details on current site-state contract"):
+            page.evaluate('checkDetails()')
+
+        with step_check("S50.2 lumber/plot inspector controls keep switches, single crop radiogroup and all building definitions overflow-free at 3 viewports"):
+            page.mouse.click(*page.evaluate('lumberPoint()'))
+            page.click('#sitePriority [data-priority="2"]')
+            assert page.get_attribute('#sitePriority [data-priority="2"]', 'aria-checked') == 'true'
+            assert page.evaluate('window.__frost.selected.priority') == 2
+            page.click('#siteToggle')
+            assert page.get_attribute('#siteToggle', 'aria-checked') == 'false'
+            page.click('#siteToggle')
+            assert page.get_attribute('#siteToggle', 'aria-checked') == 'true'
+            fp = page.get_attribute('#forestPlant', 'aria-checked')
+            page.click('#forestPlant')
+            assert page.get_attribute('#forestPlant', 'aria-checked') != fp
+            if page.get_attribute('#forestPlant', 'aria-checked') != 'true':
+                page.click('#forestPlant')
+            assert page.get_attribute('#forestPlant', 'aria-checked') == 'true'
+            fc = page.get_attribute('#forestCut', 'aria-checked')
+            page.click('#forestCut')
+            assert page.get_attribute('#forestCut', 'aria-checked') != fc
+            if page.get_attribute('#forestCut', 'aria-checked') != 'true':
+                page.click('#forestCut')
+            page.click('#forestPine')
+            assert page.get_attribute('#forestPine', 'aria-checked') == 'true'
+            assert page.get_attribute('#forestOak', 'aria-checked') == 'false'
+            page.click('#forestOak')
+            assert page.get_attribute('#forestOak', 'aria-checked') == 'true'
+            assert page.locator('#sitePlantPine,#sitePlantOak,#sitePlant').count() == 0
+            page.click('#siteData')
+            assert page.get_attribute('#siteData', 'aria-expanded') == 'true'
+            assert page.locator('#inspectDetail').is_visible()
+            page.click('#closeInspect')
+            page.mouse.click(*page.evaluate('plotPoint()'))
+            assert page.locator('#siteCrop').count() == 0
+            assert page.locator('#cropControls').is_visible()
+            page.click('#siteData')
+            assert page.locator('#inspect [role="radiogroup"][aria-label="作物品种"]').count() == 1
+            page.click('#cropBeans')
+            assert page.get_attribute('#cropBeans', 'aria-checked') == 'true'
+            assert page.get_attribute('#cropBarley', 'aria-checked') == 'false'
+            page.click('#cropBarley')
+            assert page.get_attribute('#cropBarley', 'aria-checked') == 'true'
+            for width, height in [(1360, 800), (360, 740), (320, 568)]:
+                page.set_viewport_size(dict(width=width, height=height))
+                page.evaluate('inspectAll()')
+
+        with step_check("S50.3 wildlife=1 world renders six herds and keeps them on default-url reload"):
+            page.close()
+            wp = ctx.new_page()
+            wp.goto(url + '?wildlife=1', wait_until='load', timeout=60000)
+            wp.wait_for_function(READY, timeout=30000)
+            wild = wp.evaluate("() => { const r=window.__frost.scene.getObjectByName('wildlife-herds'); return {root:!!r,count:r?r.children.length:0}; }")
+            assert wild['root'] and wild['count'] == 6, wild
+            wp.evaluate('() => window.__frost.save()')
+            wp.close()
+            dp = ctx.new_page()
+            dp.goto(url, wait_until='load', timeout=60000)
+            dp.wait_for_function(READY, timeout=30000)
+            wildDefault = dp.evaluate("() => { const r=window.__frost.scene.getObjectByName('wildlife-herds'); return {root:!!r,count:r?r.children.length:0}; }")
+            assert wildDefault['root'] and wildDefault['count'] == 6, wildDefault
+            dp.close()
+            assert not errors, errors
+        ctx.close()
+
+        # ---- forester_browser.py ----
+        ctx, page, errors = new_page(b, url, 390, 706, mobile=True, wait_js="!!window.foresterPreview")
+        with step_check("S50.4 forester preview matches work-range text and all four cut/plant switch combinations persist correctly"):
+            page.evaluate('window.__frost.gameSpeed=0')
+            preview = page.evaluate('window.foresterPreview()')
+            assert preview['n'] and preview['m'], preview
+            assert f"采伐 {preview['n']}" in preview['text'] and f"种植 {preview['m']}" in preview['text'], preview
+            page.evaluate("() => { const f=window.__frost; f.setMode('select'); f.inspect(f.buildings.find(b=>b.type==='lumber')); }")
+            cut = page.locator('#forestCut')
+            plant = page.locator('#forestPlant')
+            assert '护林小屋' in page.locator('#inspectTitle').inner_text()
+            if cut.get_attribute('aria-checked') != 'true':
+                cut.tap()
+            if plant.get_attribute('aria-checked') != 'true':
+                plant.tap()
+            assert cut.get_attribute('aria-checked') == 'true' and plant.get_attribute('aria-checked') == 'true'
+            plant.tap()
+            assert cut.get_attribute('aria-checked') == 'true' and plant.get_attribute('aria-checked') == 'false'
+            assert page.evaluate("JSON.parse(localStorage.getItem('frosthold-three-save')).buildings.some(b=>b.type==='lumber'&&b.forestCut&&!b.forestPlant)")
+            assert page.locator('#forestOak').is_disabled() and page.locator('#forestPine').is_disabled()
+            saved = page.evaluate("window.__frost.selected.plantSpecies || 'oak'")
+            page.evaluate("document.getElementById('forestPine').click()")
+            assert page.evaluate("window.__frost.selected.plantSpecies || 'oak'") == saved
+            assert '种植已关闭' in page.get_attribute('#forestSpecies', 'title')
+            plant.tap()
+            assert not page.locator('#forestOak').is_disabled() and not page.locator('#forestPine').is_disabled()
+            page.locator('#forestPine').tap()
+            assert page.locator('#forestPine').get_attribute('aria-checked') == 'true'
+            assert page.locator('#forestOak').get_attribute('aria-checked') == 'false'
+            cut.tap()
+            assert cut.get_attribute('aria-checked') == 'false' and plant.get_attribute('aria-checked') == 'true'
+            assert page.evaluate("JSON.parse(localStorage.getItem('frosthold-three-save')).buildings.some(b=>b.type==='lumber'&&!b.forestCut&&b.forestPlant)")
+            plant.tap()
+            assert page.locator('#forestOak').is_disabled() and page.locator('#forestPine').is_disabled()
+            assert '种植已关闭' in page.get_attribute('#forestSpecies', 'title')
+            assert not errors, errors
+        ctx.close()
+
+        # ---- build_catalog.py ----
+        with step_check("S50.5 mobile build catalog shows all building cards, shortage hints, no quickInfo/unlockGuide, and enters build mode"):
+            ctx, page, errors = new_page(b, url, 360, 640, mobile=True)
+            try:
+                state = "({wood, stone, reserve}) => { const f=window.__frost; Object.assign(f.resources,{wood,stone,woodReserve:reserve}); f.renderPage(); }"
+                nav = page.locator('#navPages [data-page="build"]')
+                tab = lambda key: page.locator(f'[data-category="{key}"]')
+                card = lambda key: page.locator(f'[data-build-card="{key}"]')
+                for width, height in [(360, 640), (390, 706), (430, 850)]:
+                    page.set_viewport_size({'width': width, 'height': height})
+                    nav.tap()
+                    tab('village').tap()
+                    page.evaluate(state, {'wood': 24, 'stone': 1, 'reserve': 9})
+                    assert card('house').is_disabled() and '可用木材还差 10' in card('house').inner_text()
+                    assert card('granary').is_disabled() and '可用木材还差 5' in card('granary').inner_text()
+                    assert '石料还差 9' in card('watch').inner_text()
+                    assert not page.locator('#quickInfo,.unlockGuide,[data-quick="sites"]').count()
+                    assert page.locator('#toolMore').is_visible()
+                    for group, keys in [('forest', ('lumber', 'gather', 'hunter', 'woodcutter')),
+                                        ('fields', ('plot', 'mill')), ('industry', ('stonePit', 'mine')),
+                                        ('land', ('road', 'quarry', 'fell', 'clearLand'))]:
+                        tab(group).tap()
+                        for key in keys:
+                            assert card(key).is_visible(), (width, key)
+                        assert page.eval_on_selector('#pageContent', 'e=>e.scrollWidth<=e.clientWidth')
+                    tab('forest').tap()
+                    assert card('hunter').is_enabled() and '15 木材' in card('hunter').inner_text()
+                    assert card('gather').is_enabled()
+                    page.evaluate(state, {'wood': 5, 'stone': 1, 'reserve': 0})
+                    assert card('gather').is_disabled() and '可用木材还差 5' in card('gather').inner_text()
+                    page.evaluate("() => { const f=window.__frost; f.resources.wood=100; f.renderPage(); }")
+                    assert card('hunter').is_enabled()
+                    card('hunter').tap()
+                    assert not page.locator('#pagePanel').is_visible()
+                    assert page.locator('body').get_attribute('data-build-mode') == 'hunter'
+                    page.locator('#mobileCancel').tap()
+                    assert page.locator('body').get_attribute('data-build-mode') == 'select'
+                    page.locator('#navPages [data-page="overview"]').tap()
+                assert not errors, errors
+            finally:
+                ctx.close()
+
+        # ---- starter_layout.py ----
+        ctx, page, errors = new_page(b, url, 390, 706, mobile=True)
+        with step_check("S50.6 default starter layout has ring+spur roads, plots, lumber site, legal forest sites, legacy save kept and timber delivered"):
+            state = page.evaluate('''() => {
+              const f = window.__frost;
+              f.gameSpeed = 0;
+              const depot = f.cellAt(1.8, 1.8);
+              const roads = f.grid.filter(t => t.road);
+              const lumber = f.buildings.find(b => b.type === 'lumber');
+              const forestSites = [['gather',5,-4], ['woodcutter',6,-1]].map(([type,x,z]) => ({
+                legal:f.canPlace(type,x,z,0), cells:f.footprintCells(type,x,z,0)
+              }));
+              const geometry = {
+                roads:roads.map(t => [t.wx-.5,t.wz-.5]), obstacle:roads.some(t=>t.build||t.type!=='grass'||t===depot),
+                plots:f.buildings.filter(b=>b.type==='plot').map(b=>[b.x,b.z]), lumber:[lumber.x,lumber.z],
+                sites:forestSites.every(s=>s.legal&&s.cells.every(c=>c.type==='grass'&&!c.road&&!c.build))
+              };
+              f.save();
+              const key = 'frosthold-three-save';
+              const saved = JSON.parse(localStorage.getItem(key));
+              f.fast(60);
+              const deliveredWood=f.deliveries.wood;
+              const old = {...saved, roads:[], buildings:saved.buildings.map(b=>b.type==='lumber'?{...b,x:3,z:-2}:b.type==='plot'?{...b,x:b.x+1}:b)};
+              localStorage.setItem(key,JSON.stringify(old));
+              f.load();
+              return {
+                ...geometry, savedRoads:saved.roads.length, deliveredWood,
+                oldSaveKept:!f.grid.some(t=>t.road||t.roadMesh)&&f.buildings.some(b=>b.type==='lumber'&&b.x===3&&b.z===-2)
+              };
+            }''')
+            ring = {(x, z) for x in range(-3, 3) for z in range(-3, 3) if x in (-3, 2) or z in (-3, 2)}
+            spur = {(x, -3) for x in range(3, 7)}
+            assert {tuple(t) for t in state['roads']} == ring | spur, state
+            assert not state['obstacle'] and state['savedRoads'] == 24, state
+            assert {tuple(t) for t in state['plots']} == {(x, z) for x in range(-5, -2) for z in range(1, 4)}, state
+            assert state['lumber'] == [8, -3] and state['sites'], state
+            assert state['oldSaveKept'] and state['deliveredWood'] > 0, state
+            assert not errors, errors
+        ctx.close()
+    except ScenarioStepFailed:
+        pass

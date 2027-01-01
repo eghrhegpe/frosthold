@@ -194,11 +194,10 @@ node tests/core.mjs --first30 --seed=0 --variant=slow
 node tests/core.mjs --first30 --seed=0 --variant=far --quota=33323
 node tests/core.mjs --first30 --all --variant=far --quota=33323
 node tests/core.mjs --first30 --report
-python tests/first30_browser.py --channel msedge --route all
-python tests/first30_browser.py --channel msedge --route all --mobile --manual
+python3 tests/audit.py frosthold-threejs.html s52
 ```
 
 - `--variant` 还可选 `early`、`far`、`hand`、`poor`、`noland`、`slow`、`reload`。后两项将每张单延后 30 秒、或在第 713 秒存读档。第一局每 0.05 秒推进一步，每秒核对收成守恒和口粮入库，每年核对跨年在途粮。`--report` 重跑默认五条路线，更新 [离线对照数据](first-30-data.js)。
 - `--quota` 用五位 0–3 的数字覆盖各年夏末申请，`admitted` 记录实际入住，不绕过检查。不传时脚本每年申请 3 人。游戏里不操作则每年接 0 人。
-- 浏览器测试依赖 Python Playwright、所选浏览器和联网加载 Three.js，桌面与触屏视口均通过真实按钮走完五条路线，验证结算和读档。`--manual` 还会在需要扩地的路线手动圈出首批 6 格田，选择近岸时还会手动放置水磨。为加快回归，点击后在测试副本里按 0.05 秒步进到下次暂停。没有做真人首玩、低端手机性能或长时自由局平衡验证。
+- 浏览器入口测试 S52 依赖 Python Playwright 和测试服务器本地 Three.js 镜像，验证自由入口附加/解除五年挑战、`?first30` 入口、统一世界存档与旧挑战槽迁移；五条教学/挑战路线的通关与结算由上面的 `core.mjs --first30` 路线覆盖。`--manual` 还会在需要扩地的路线手动圈出首批 6 格田，选择近岸时还会手动放置水磨。为加快回归，点击后在测试副本里按 0.05 秒步进到下次暂停。没有做真人首玩、低端手机性能或长时自由局平衡验证。
 - 下一轮盲测要问玩家为何在第二冬还有麦子却快饿了，并观察其能否从粮路定位阻塞。若玩家只能照卡点完，不能解释近岸省下哪两趟路，就不能用脚本通关证明教学有效。

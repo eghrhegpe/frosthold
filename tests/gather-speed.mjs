@@ -1,0 +1,78 @@
+// Controlled short quota/production contracts; GS9 is a genuine paid fresh-world action.
+import assert from 'node:assert/strict';
+import {bootGame} from '../experiments/game-api.mjs';
+const dt=.05,near=(a,b,eps=1e-8)=>Math.abs(a-b)<=eps;
+function fixture(tools,bonus=false){
+ const {sim,api,snapshot}=bootGame(37,{tutorial:false});
+ for(const b of sim.buildings){b.active=false;b.workers=[];}
+ for(const v of sim.villagers)Object.assign(v,{job:null,state:'idle',wait:1e9,retryAt:1e9,readyAt:0,path:[],wandering:false});
+ function add(type,at=null){const sites=api.sites(type,sim.grid.length);const capacity=([x,z,rot])=>sim.forageRangeStats({x,z},new Set(sim.footprintCells(type,x,z,rot))).seasonCapacity;const [x,z,rot]=at?sites.sort((a,b)=>Math.hypot(a[0]-at.x,a[1]-at.z)-Math.hypot(b[0]-at.x,b[1]-at.z))[0]:bonus&&type==='gather'?sites.sort((a,b)=>capacity(b)-capacity(a))[0]:sites[0];sim.seedBuild(type,x,z,rot);return sim.buildings.at(-1)}
+ const hut=add('gather'),v=sim.villagers[0],second=add('gather',hut),w=sim.villagers[1];
+ sim.resources.happiness=100;sim.resources.tools=tools;sim.resources.toolWear=0;sim.resources.food=0;sim.resources.foodTypes={grain:0,vegetable:0,protein:0,fruit:0,bread:0};
+ for(const [b,q,wait] of [[hut,v,0],[second,w,-1000]]){b.stopAt=100;b.active=true;b.workers=[q];Object.assign(q,{job:b,state:'working',wait,x:b.x+1,z:b.z,tx:b.x+1,tz:b.z});}
+ if(bonus){sim.resources.peopleExperiment=true;for(const actor of sim.villagers)actor.age=3600;v.educated=true;const market=add('market',v),vendor=sim.villagers[2];market.workers=[vendor];vendor.job=market;vendor.state='working';vendor.wait=-1000;}
+ const step=()=>{sim.stepVillagers(dt);sim.setTimeForWorkTest(sim.gameTime+dt)};
+ const used=()=>Object.values(sim.forageSeasonState().used).reduce((a,b)=>a+b,0);
+ assert.equal(sim.p2.tools.actual(),2);
+ return {sim,api,snapshot,hut,second,v,w,step,used,lot:()=>sim.groundLots.find(l=>l.source==='gather'&&l.kind==='food')};
+}
+function cycle(f,max=250){let n=0;while(!f.lot()&&n<max){f.step();n++}assert.ok(f.lot(),'no production batch');return n;}
+function ticks(duration){let x=0,n=0;while(x<duration){x+=dt;n++}return n}
+let passes=0,failed=0;function check(name,fn){try{fn();console.log('PASS',name);passes++}catch(e){console.log('FAIL',name,e.stack);failed++}}
+for(const tools of [0,1,2])check('GS1/'+tools,()=>{
+ const f=fixture(tools),n=cycle(f);
+ console.log('GS OBSERVED',JSON.stringify({tools,seconds:n*dt,drop:f.lot().amount,seasonUsed:f.used()}));
+ assert.equal(n,ticks(6/(.65+.35*tools/2)));assert.equal(f.lot().amount,3);assert.equal(f.used(),3);assert.equal(f.sim.resources.toolWear,tools?1:0);
+ const l=f.lot(),carrier=f.sim.villagers[3];carrier.lot=l;l.worker=carrier;const before=f.sim.deliveries.food;f.sim.finishLot(carrier);assert.equal(f.sim.deliveries.food-before,3);assert.equal(f.used(),3);
+ console.log('GS RECEIPT',JSON.stringify({tools,seconds:n*dt,drop:3,seasonUsed:f.used(),delivered:3}));
+});
+check('GS2 midcycle arrival',()=>{
+ const f=fixture(0);for(let i=0;i<60;i++)f.step();assert.ok(near(f.v.wait/f.v.workCycleBasis,3*.65/6));
+ const c=f.sim.villagers[3],l={id:99999,kind:'tool',amount:2,worker:c};f.sim.groundLots.push(l);c.lot=l;f.sim.finishLot(c);
+ assert.equal(f.sim.resources.tools,2);const n=cycle(f);assert.ok(n>=80&&n<=82);assert.equal(f.lot().amount,3);assert.equal(f.used(),3);assert.equal(f.sim.resources.toolWear,1);console.log('GS RECEIPT',JSON.stringify({switch:'arrival',seconds:(60+n)*dt}));
+});
+check('GS3 midcycle wear',()=>{
+ const f=fixture(2);for(let i=0;i<60;i++)f.step();assert.ok(near(f.v.wait/f.v.workCycleBasis,.5));
+ f.sim.resources.toolWear=39;f.sim.p2.afterCycle(null,null,1);f.sim.resources.toolWear=39;f.sim.p2.afterCycle(null,null,1);
+ assert.equal(f.sim.resources.tools,0);const n=cycle(f);assert.ok(n>=92&&n<=94);assert.equal(f.used(),3);assert.equal(f.lot().amount,3);console.log('GS RECEIPT',JSON.stringify({switch:'wear',seconds:(60+n)*dt}));
+});
+check('GS4 education+market',()=>{
+ const f=fixture(1,true);assert.ok(f.sim.forageRangeStats(f.hut).seasonRemaining>=3.78,'bonus fixture needs unexhausted forest capacity');const n=cycle(f);assert.equal(n,ticks(6/.825));assert.ok(near(f.lot().amount,3*1.2*1.05));assert.ok(near(f.used(),f.lot().amount));console.log('GS RECEIPT',JSON.stringify({bonus:f.lot().amount,time:n*dt}));
+});
+check('GS5 partial tail, shared exhaustion, season reset',()=>{
+ const f=fixture(1),a=f.sim.forestTrees(f.hut);const counts=new Map();for(const i of a){const k=f.sim.treeRecords[i].cell;counts.set(k,(counts.get(k)||0)+1);}let total=[...counts.values()].reduce((n,d)=>n+Math.min(d*.75,1),0);assert.ok(total>=3);
+ const peer={x:f.hut.x+.001,z:f.hut.z};assert.equal(f.sim.forestTrees(peer).length,a.length);
+ assert.ok(near(f.sim.regularForageTake(peer,total-.7),total-.7));
+ assert.ok(f.sim.forageLeft(f.hut));cycle(f);assert.ok(near(f.lot().amount,.7));assert.ok(near(f.used(),total));
+ assert.equal(f.sim.forageLeft(peer),false);assert.ok(near(f.sim.regularForageTake(peer,3),0));assert.ok(Object.values(f.sim.forageSeasonState().used).every(x=>x<=.75+1e-8));
+ assert.ok(f.sim.save());assert.ok(f.sim.load());assert.equal(f.sim.forageLeft(peer),false);
+ f.sim.setSeasonForWorkTest((f.sim.seasonIndex+1)%4);assert.ok(f.sim.forageLeft(peer));assert.equal(f.used(),0);
+});
+check('GS6 no forest/empty quota produce nothing and no wear',()=>{
+ for(const empty of ['noForest','quota']){
+  const f=fixture(1);if(empty==='quota')f.sim.regularForageTake(f.hut,1e6);else for(const i of f.sim.forestTrees(f.hut))f.sim.removeTreeInstance(i);
+  const before=f.used();for(let i=0;i<250;i++)f.step();assert.equal(f.lot(),undefined);assert.equal(f.used(),before);assert.equal(f.sim.resources.toolWear,0);assert.equal(f.v.job,null);
+ }
+});
+check('GS7 exact GameSnapshot restore',()=>{
+ const f=fixture(0);for(let i=0;i<60;i++)f.step();
+ const saved=f.snapshot.capture();const held=f.v.wait/f.v.workCycleBasis;
+ assert.ok(near(held,3*.65/6));const n=cycle(f),future=f.snapshot.capture(),used=f.used(),amount=f.lot().amount;
+ assert.ok(f.snapshot.restore(saved).ok);assert.ok(f.snapshot.compare(saved,f.snapshot.capture()).equal);assert.equal(cycle(f),n);const cmp=f.snapshot.compare(future,f.snapshot.capture());assert.ok(cmp.equal,JSON.stringify(cmp.differences));assert.equal(f.used(),used);assert.equal(f.lot().amount,amount);
+});
+check('GS8 native matching live task restore; cold reopen no stale basis',()=>{
+ const f=fixture(0);for(let i=0;i<60;i++)f.step();const basis=f.v.workCycleBasis,elapsed=f.v.wait;assert.ok(f.sim.save());const raw=f.sim.savedRaw;
+ for(let i=0;i<20;i++)f.step();assert.ok(f.v.wait>elapsed);assert.ok(f.sim.load());assert.ok(near(f.v.wait,elapsed)&&near(f.v.workCycleBasis,basis));cycle(f);assert.equal(f.used(),3);assert.equal(f.lot().amount,3);
+ const cold=bootGame(37,{nativeRaw:raw,tutorial:false});assert.ok(cold.sim.villagers.every(v=>v.workCycleBasis===undefined));assert.equal(cold.sim.resources.tools,0);
+});
+check('GS9 real paid gather from fresh zero-tool village',()=>{
+ const {sim,api}=bootGame(37,{tutorial:false}),o=api.observe();
+ assert.deepEqual([o.resources.wood,o.resources.stone,o.tools.stock],[28,0,0]);
+ const [x,z,rot]=api.sites('gather',1)[0];assert.ok(api.execute({type:'build',building:'gather',x,z,rot}).ok);
+ const batches=[];sim.installLaborEvents({drop(v,b,j,lots){for(const l of lots)if(l.source==='gather')batches.push(l.amount);},finishLot(){},sow(){},frost(){}});
+ for(let t=0;t<120&&sim.deliveries.food<3;t+=5)assert.ok(api.advance(5).ok);
+ console.log('GS BOOT OBSERVED',JSON.stringify({time:sim.gameTime,batches,delivered:sim.deliveries.food,stock:sim.resources.food,tools:sim.resources.tools}));
+ assert.ok(sim.deliveries.food>=3&&batches.length>0&&batches[0]===3);
+ assert.equal(sim.resources.tools,0);assert.equal(sim.resources.stone,0);assert.equal(sim.resources.toolWear,0);
+});
+console.log('GATHER-SPEED-CONTRACTS '+passes+'/'+(passes+failed));process.exitCode=failed?1:0;

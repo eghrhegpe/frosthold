@@ -96,7 +96,7 @@ function lessonGrainView(f,c){
  ${last?`<p>上季　手磨面粉 ${lessonN(last.hand)} · 水磨面粉 ${lessonN(last.water)} · 面包 ${lessonN(last.bread||0)} · 林食 ${lessonN(last.forest)}<br>霜损 ${last.lost} 畦 · 断粮 ${lessonN(last.dry)} 秒 · 缺柴 ${lessonN(last.cold)} 秒</p>`:''}
  <p>水磨连续 90 秒最高送回 ${lessonN(lesson.bestWater)} 面粉（非即食）。单人手磨每批 2 原粮要 12 秒；面包房 2 面粉 + 1 木柴 → 3 面包。</p></section>
  <div class="fl-sub">林地和冬储</div>
- <section class="fl-card"><b>每棵树每季 1.5 粮 · 采集与狩猎共享</b><p>首春即可采集，无单屋上限；派工不预留树，走到才扣本季额度。冬柴按已入住住宅热负荷备一季（目标 ${lessonN(lessonFuelTarget())} 柴）。</p></section>`;
+ <section class="fl-card"><b>每棵成树每季 ${foragePolicy().perTreeSeasonYield} 粮，每林格合计最多 ${foragePolicy().perCellSeasonYield} 粮 · 森林式采猎共享</b><p>首春即可采集，无单屋上限；派工不预留树，走到才扣本季额度。冬柴按已入住住宅热负荷备一季（目标 ${lessonN(lessonFuelTarget())} 柴）。</p></section>`;
 }
 function lessonBook(){
  const a=lesson.annual,r=lesson.result,s=lesson.summary;
@@ -214,7 +214,7 @@ function lessonClick(cmd){
   if(lessonStopAt===null)lessonRunToNext();
   else{lessonStopAt=null;lessonPaused=true}
  }else if(act==='preview')lessonPreview=arg;
- else if(act==='reset'){$('reset').click();return}
+ else if(act==='reset'){requestResetCurrentWorld();return}
  else if(act==='tab'){activePage='lesson';lessonTab=arg;resetPageScroll();}
  else if(act==='order'){
   if(lessonOrder(arg)){lessonPreview='';lessonMark(null);resetPageScroll()}
@@ -249,7 +249,7 @@ function startLessonUI(){
  let commands=document.querySelector('.fl-commands');
  if(!commands){
   commands=document.createElement('div');commands.className='fl-commands';
-  commands.append($('rotate'),$('speed'),$('reset'));
+  commands.append($('rotate'),$('speed'));
   $('buildbar').parentElement.append(commands);
  }
  $('lessonPause').onclick=()=>lessonClick('pause');
@@ -269,7 +269,7 @@ function stopLessonUI(){
  const bar=$('lessonBar');if(bar)bar.hidden=true;
  const commands=document.querySelector('.fl-commands');
  if(commands){
-  for(const id of ['rotate','speed','reset']){const el=$(id);if(el)$('buildbar').append(el)}
+  for(const id of ['rotate','speed']){const el=$(id);if(el)$('buildbar').append(el)}
   commands.remove();
  }
  if(lessonBarTimer){clearInterval(lessonBarTimer);lessonBarTimer=0}

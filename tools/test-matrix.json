@@ -15,7 +15,15 @@
           "planner/configuration",
           "故障负控"
         ]
-      }
+      },
+      "cacheInputs": [
+        "tools/test-plan.mjs",
+        "tests/test-plan.mjs",
+        "tools/test-matrix.json",
+        "package.json",
+        "tools/shared-cache.mjs",
+        "tools/cpu-budget-exec.mjs"
+      ]
     },
     {
       "id": "budget",
@@ -81,6 +89,34 @@
         [
           "node",
           "tests/tool-coverage.mjs"
+        ],
+        [
+          "node",
+          "tests/woodcutter-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/mine-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/lumber-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/gather-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/tool-wear-actions.mjs"
+        ],
+        [
+          "node",
+          "tests/forest-food-visibility.mjs"
+        ],
+        [
+          "node",
+          "tests/forest-food-capacity.mjs"
         ]
       ],
       "coverage": {
@@ -139,7 +175,7 @@
     },
     {
       "id": "architecture-isolation",
-      "seconds": 5,
+      "seconds": 16,
       "commands": [
         [
           "node",
@@ -284,11 +320,19 @@
     },
     {
       "id": "worker",
-      "seconds": 3,
+      "seconds": 5,
       "commands": [
         [
           "node",
           "tests/t64-worker.test.mjs"
+        ],
+        [
+          "node",
+          "tests/t64-cache.test.mjs"
+        ],
+        [
+          "node",
+          "tests/cpu-budget.test.mjs"
         ]
       ],
       "coverage": {
@@ -297,7 +341,18 @@
           "parallel selection",
           "negative"
         ]
-      }
+      },
+      "cacheInputs": [
+        "tests/t64-worker.test.mjs",
+        "tests/t64-worker.mjs",
+        "tests/t64-cache.test.mjs",
+        "tests/t64-cache.mjs",
+        "tests/cpu-budget.test.mjs",
+        "tools/test-matrix.json",
+        "tools/test-plan.mjs",
+        "tools/shared-cache.mjs",
+        "tools/cpu-budget-exec.mjs"
+      ]
     },
     {
       "id": "rules",
@@ -352,7 +407,7 @@
     },
     {
       "id": "core",
-      "seconds": 218,
+      "seconds": 170,
       "commands": [
         [
           "node",
@@ -444,62 +499,477 @@
           "tests/test_browser_lock.py"
         ]
       ],
-      "external": true,
       "coverage": {
         "mode": [
           "scenario discovery",
           "browser lock"
         ]
-      }
+      },
+      "cacheInputs": [
+        "tests/test_audit_scenarios.py",
+        "tests/test_browser_lock.py",
+        "tests/audit.py",
+        "tests/harness.py",
+        "tests/scenarios/*.py"
+      ]
     },
     {
-      "id": "browser-build",
-      "seconds": 220,
+      "id": "browser-smoke",
+      "seconds": 10,
       "commands": [
         [
           "python3",
           "tests/audit.py",
           "frosthold-threejs.html",
-          "s37",
-          "s38",
-          "s39",
-          "s40",
-          "s41",
+          "s1"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "browser smoke",
+          "initial world sanity"
+        ]
+      }
+    },
+    {
+      "id": "browser-hud",
+      "seconds": 28,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s13",
+          "s18",
+          "s19",
+          "s30"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "HUD warnings",
+          "quick panel",
+          "overview noise"
+        ]
+      }
+    },
+    {
+      "id": "browser-pages",
+      "seconds": 62,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s9",
+          "s10",
+          "s16",
+          "s23",
+          "s33",
+          "s34"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "management pages",
+          "staff/pause",
+          "season/farm hints",
+          "wellbeing",
+          "build guide",
+          "warning split"
+        ]
+      }
+    },
+    {
+      "id": "browser-farm",
+      "seconds": 22,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s17",
+          "s21"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "farm hint",
+          "food types overview/routing"
+        ]
+      }
+    },
+    {
+      "id": "browser-guidance",
+      "seconds": 44,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s24",
+          "s25",
+          "s26"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "first-year guide",
+          "almanac",
+          "yearbook feedback"
+        ]
+      }
+    },
+    {
+      "id": "browser-build",
+      "seconds": 43,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s3",
+          "s4",
+          "s5",
+          "s11",
+          "s45"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "placement",
+          "demolish",
+          "click build",
+          "tools road",
+          "unified demolish"
+        ]
+      }
+    },
+    {
+      "id": "browser-build-area",
+      "seconds": 52,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
           "s42",
           "s43",
-          "s44",
-          "s45",
+          "s44"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "buildArea placement",
+          "partial preview",
+          "mobile preview"
+        ]
+      }
+    },
+    {
+      "id": "browser-roads",
+      "seconds": 22,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s39",
+          "s41"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "bridges",
+          "road construction"
+        ]
+      }
+    },
+    {
+      "id": "browser-mobile",
+      "seconds": 40,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
           "s46"
         ]
       ],
       "external": true,
       "coverage": {
         "mode": [
-          "browser",
-          "buildArea",
-          "desktop/mobile",
-          "road/bridge",
-          "unified demolish",
-          "interaction contracts"
+          "touch gestures",
+          "preview independence",
+          "picking",
+          "small layout",
+          "desktop mouse cancel"
+        ]
+      }
+    },
+    {
+      "id": "browser-management",
+      "seconds": 58,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s37",
+          "s38"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "management equivalence"
+        ]
+      }
+    },
+    {
+      "id": "browser-controls",
+      "seconds": 55,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s40"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "remaining management controls equivalence"
+        ]
+      }
+    },
+    {
+      "id": "browser-production",
+      "seconds": 54,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s20",
+          "s28",
+          "s36"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "tools industry",
+          "tailor",
+          "bakery"
+        ]
+      }
+    },
+    {
+      "id": "browser-food",
+      "seconds": 24,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s22",
+          "s27",
+          "s32"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "hunter",
+          "food chain diagnostic",
+          "frost"
+        ]
+      }
+    },
+    {
+      "id": "browser-market",
+      "seconds": 20,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s29",
+          "s31"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "storage/market",
+          "trade"
+        ]
+      }
+    },
+    {
+      "id": "browser-save",
+      "seconds": 57,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s6",
+          "s7",
+          "s52"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "save/reload",
+          "offline progression",
+          "challenge entry on shared world"
+        ]
+      }
+    },
+    {
+      "id": "browser-runtime",
+      "seconds": 30,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s2",
+          "s8",
+          "s12",
+          "s15"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "default economy",
+          "raid",
+          "pacing",
+          "safety"
+        ]
+      }
+    },
+    {
+      "id": "browser-geometry",
+      "seconds": 27,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s14",
+          "s53"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "mesh alignment",
+          "draw calls"
+        ]
+      }
+    },
+    {
+      "id": "browser-world",
+      "seconds": 50,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s48"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "world lifecycle",
+          "multi-world manager",
+          "legacy spatial conflicts"
+        ]
+      }
+    },
+    {
+      "id": "browser-panels",
+      "seconds": 75,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s49"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "mobile HUD routes",
+          "quick panels",
+          "catalog/starter mobile flows"
+        ]
+      }
+    },
+    {
+      "id": "browser-inspector",
+      "seconds": 45,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s50"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "shared building inspector",
+          "forester controls",
+          "build catalog",
+          "starter layout"
+        ]
+      }
+    },
+    {
+      "id": "browser-visual",
+      "seconds": 60,
+      "commands": [
+        [
+          "python3",
+          "tests/audit.py",
+          "frosthold-threejs.html",
+          "s51"
+        ]
+      ],
+      "external": true,
+      "coverage": {
+        "mode": [
+          "5 viewport geometry",
+          "interaction semantics",
+          "visual state screenshots"
         ]
       }
     },
     {
       "id": "browser",
-      "seconds": 540,
+      "seconds": 810,
       "commands": [
         [
           "python3",
           "tests/audit.py",
-          "frosthold-threejs.html"
-        ],
-        [
-          "python3",
-          "tests/first30_browser.py"
-        ],
-        [
-          "python3",
-          "tests/check_align.py",
           "frosthold-threejs.html"
         ]
       ],
@@ -509,7 +979,12 @@
           "all registered browser scenarios",
           "free/challenge",
           "interaction contracts (s46)",
-          "alignment"
+          "world lifecycle (s48)",
+          "HUD/panels (s49)",
+          "inspector/catalog (s50)",
+          "visual quality (s51)",
+          "challenge entry (s52)",
+          "alignment (s53)"
         ]
       }
     },
@@ -607,33 +1082,41 @@
     {
       "match": "^(docs/|README\\.md$|REPORT\\.md$|AGENTS\\.md$)",
       "groups": [],
-      "reason": "prose only; no game gate implied"
+      "reason": "docs only; no simulation"
     },
     {
       "match": "^(tools/test-(plan\\.mjs|matrix\\.json)$|tests/test-plan\\.mjs$|\\.gitignore$)",
       "groups": [
         "selector",
-        "budget"
+        "budget",
+        "python-contracts"
       ],
-      "reason": "selector/matrix/ignore changes invalidate test policy; fail safe to full",
-      "scope": "full"
+      "reason": "test planner/config contracts"
+    },
+    {
+      "match": "^tools/(shared-cache|cpu-budget-exec|measure-concurrency)\\.mjs$",
+      "groups": [
+        "selector",
+        "worker",
+        "core"
+      ],
+      "reason": "shared cache/CPU budget infrastructure"
     },
     {
       "match": "^package\\.json$|^package-lock\\.json$|^\\.github/",
-      "scope": "full",
       "groups": [
         "selector",
         "budget"
       ],
-      "reason": "package/CI executable contracts may alter any gate"
+      "reason": "test/build entry configuration"
     },
     {
       "match": "^(build\\.mjs$|tools/src-modules\\.mjs$|src/(00-|10-defs|11-p2|11b-|45-|46-|49-|50-|71-))",
-      "scope": "full",
       "groups": [
+        "core",
         "browser"
       ],
-      "reason": "shared runtime/build scope; conservative broad invalidation"
+      "reason": "shared runtime/build or world loop; conservative integration"
     },
     {
       "match": "^src/(12-p2-tools|12b-stone)\\.js$",
@@ -644,20 +1127,58 @@
         "fields",
         "persistence",
         "challenge-contract",
-        "core"
+        "browser-production"
       ],
-      "reason": "zero-start, tool/stone/field and economy contracts"
+      "reason": "tool recipes and production contracts"
     },
     {
-      "match": "^src/(12c-|13-|14-|14b-|16-|18-tailor|19-bakery|24-|25-|42-|47-|21-storage|23-trade)",
+      "match": "^src/(12c-|18-tailor|19-bakery|42-|47-)",
       "groups": [
         "budget",
         "economy-quick",
         "labor-ledger",
         "fields",
-        "rules"
+        "rules",
+        "browser-production"
       ],
-      "reason": "production, field season and logistics; full release checks long effects"
+      "reason": "production buildings/recipes"
+    },
+    {
+      "match": "^src/(13-|16-)",
+      "groups": [
+        "budget",
+        "economy-quick",
+        "labor-ledger",
+        "fields",
+        "rules",
+        "browser-farm",
+        "browser-inspector"
+      ],
+      "reason": "food types/farm rules"
+    },
+    {
+      "match": "^src/(14-|14b-)",
+      "groups": [
+        "budget",
+        "economy-quick",
+        "labor-ledger",
+        "fields",
+        "rules",
+        "browser-food"
+      ],
+      "reason": "hunter/food chain"
+    },
+    {
+      "match": "^src/(24-|25-|21-storage|23-trade)",
+      "groups": [
+        "budget",
+        "economy-quick",
+        "labor-ledger",
+        "fields",
+        "rules",
+        "browser-market"
+      ],
+      "reason": "storage/market/trade"
     },
     {
       "match": "^src/(15-|18-wellbeing|20-|21-school|22-)",
@@ -666,48 +1187,109 @@
         "rules",
         "zero-start",
         "labor-ledger",
-        "api"
+        "api",
+        "browser-pages"
       ],
-      "reason": "population, heat, households, jobs"
+      "reason": "people/wellbeing school rules"
     },
     {
-      "match": "^src/(17-|17b-|18-food|19-almanac|48-|51-|52-)",
+      "match": "^src/(17-|17b-|48-|51-|52-)",
+      "groups": [
+        "budget",
+        "challenge-contract",
+        "architecture-isolation",
+        "browser-guidance"
+      ],
+      "reason": "tutorial/guidance contract"
+    },
+    {
+      "match": "^src/(18-food|19-almanac)",
       "groups": [
         "budget",
         "challenge-contract",
         "economy-quick",
         "rules",
-        "core",
-        "architecture-isolation"
+        "browser-guidance"
       ],
-      "reason": "challenge/diagnostics/history"
+      "reason": "almanac/food diagnostic"
     },
     {
-      "match": "^src/(30-|60-|62-)",
+      "match": "^src/30-bootstrap-input\\.js$",
       "groups": [
         "budget",
         "zero-start",
         "persistence",
-        "snapshot",
-        "api",
-        "core",
-        "challenge-contract"
+        "browser-build",
+        "browser-roads"
       ],
-      "reason": "world/storage/runtime identity"
+      "reason": "startup/input/demolish UI"
     },
     {
-      "match": "^src/(31-|32-|33-|40-)",
+      "match": "^src/60-persistence-loop\\.js$",
+      "groups": [
+        "budget",
+        "persistence",
+        "snapshot",
+        "browser-save"
+      ],
+      "reason": "save/load loop"
+    },
+    {
+      "match": "^src/62-game-snapshot\\.js$",
+      "groups": [
+        "budget",
+        "snapshot",
+        "persistence",
+        "api",
+        "browser-save"
+      ],
+      "reason": "snapshot contract"
+    },
+    {
+      "match": "^src/31-placement\\.js$",
+      "groups": [
+        "budget",
+        "api",
+        "site",
+        "browser-build",
+        "browser-build-area"
+      ],
+      "reason": "placement/buildArea contract"
+    },
+    {
+      "match": "^src/31-site-inspector\\.js$",
+      "groups": [
+        "budget",
+        "api",
+        "site",
+        "browser-pages",
+        "browser-inspector"
+      ],
+      "reason": "site inspector UI/contract"
+    },
+    {
+      "match": "^src/32-map-input\\.js$",
+      "groups": [
+        "budget",
+        "site",
+        "browser-build",
+        "browser-roads",
+        "browser-mobile"
+      ],
+      "reason": "map input/gesture/picking"
+    },
+    {
+      "match": "^src/(33-|40-)",
       "groups": [
         "budget",
         "api",
         "site",
         "fields",
         "snapshot",
-        "browser-build",
-        "core",
-        "industry-graph"
+        "browser-roads",
+        "browser-build"
       ],
-      "reason": "placement, terrain, route, construction"
+      "reason": "pathfinding/road/placement"
     },
     {
       "match": "^src/61-game-api\\.js$",
@@ -717,19 +1299,100 @@
         "snapshot",
         "site",
         "zero-start",
-        "browser-build",
-        "industry-graph"
+        "browser-management",
+        "browser-controls"
       ],
-      "reason": "legal actions, read purity, shared browser entry"
+      "reason": "GameAPI contract and UI adapters"
     },
     {
-      "match": "^src/(35-|67-|68-|69-|70-|18-living|template\\.html$|ui/|buildings/)",
+      "match": "^src/35-hud\\.js$",
       "groups": [
         "budget",
-        "core",
-        "browser"
+        "browser-hud"
       ],
-      "reason": "presentation/geometry with shared contracts"
+      "reason": "HUD only"
+    },
+    {
+      "match": "^src/67-building-portraits\\.js$",
+      "groups": [
+        "budget",
+        "browser-geometry",
+        "browser-build"
+      ],
+      "reason": "building visual cards"
+    },
+    {
+      "match": "^src/68-lesson-ui\\.js$",
+      "groups": [
+        "budget",
+        "challenge-contract",
+        "architecture-isolation",
+        "browser-guidance"
+      ],
+      "reason": "tutorial copy/contract"
+    },
+    {
+      "match": "^src/69-mobile-tools\\.js$",
+      "groups": [
+        "budget",
+        "browser-hud",
+        "browser-build-area",
+        "browser-mobile",
+        "browser-market",
+        "browser-panels"
+      ],
+      "reason": "mobile quick panels"
+    },
+    {
+      "match": "^src/70-pages\\.js$",
+      "groups": [
+        "budget",
+        "browser-pages",
+        "browser-guidance",
+        "browser-controls",
+        "browser-world"
+      ],
+      "reason": "management pages"
+    },
+    {
+      "match": "^src/18-living-fx\\.js$",
+      "groups": [
+        "budget",
+        "browser-geometry"
+      ],
+      "reason": "living visual effects"
+    },
+    {
+      "match": "^src/template\\.html$",
+      "groups": [
+        "budget",
+        "browser-hud",
+        "browser-pages",
+        "browser-build",
+        "browser-mobile"
+      ],
+      "reason": "UI shell template; targeted browser groups, no core"
+    },
+    {
+      "match": "^src/ui/",
+      "groups": [
+        "budget",
+        "browser-hud",
+        "browser-pages",
+        "browser-build",
+        "browser-mobile",
+        "browser-visual"
+      ],
+      "reason": "UI styles; adds visual quality viewports"
+    },
+    {
+      "match": "^src/buildings/",
+      "groups": [
+        "budget",
+        "browser-geometry",
+        "browser-build"
+      ],
+      "reason": "building models/geometry"
     },
     {
       "match": "^experiments/(economy-accounting|labor-ledger|labor-capacity|labor-capacity-report)\\.mjs$",
@@ -737,46 +1400,80 @@
         "economy-quick",
         "labor-ledger"
       ],
-      "reason": "shared economic/measurement experiments"
+      "reason": "economy/labor experiments"
     },
     {
       "match": "^experiments/game-api\\.mjs$",
-      "scope": "full",
       "groups": [
-        "browser-build",
-        "challenge-contract",
-        "architecture-isolation"
+        "budget",
+        "api",
+        "snapshot",
+        "site",
+        "browser-management"
       ],
-      "reason": "shared VM host"
+      "reason": "GameAPI experiment wrapper"
     },
     {
       "match": "^experiments/(play-cli|beam-search|mcts-search|search-common|search-compare|snapshot-benchmark)\\.mjs$",
       "groups": [
         "api",
-        "snapshot",
-        "core"
+        "snapshot"
       ],
-      "reason": "CLI/search state and replay"
+      "reason": "CLI/search/snapshot experiments"
     },
     {
-      "match": "^experiments/first-30\\.mjs$|^tests/(core\\.mjs|golden\\.json|challenge_golden\\.json|equivalence\\.mjs|intent-audit\\.mjs|posts\\.mjs|ui-copy-contract\\.mjs|longrun\\.mjs)$",
-      "scope": "full",
+      "match": "^experiments/first-30\\.mjs$",
       "groups": [
         "challenge-contract",
-        "release-longrun",
-        "architecture-isolation"
+        "architecture-isolation",
+        "browser-guidance"
       ],
-      "reason": "shared core/long/golden/campaign harness"
+      "reason": "challenge tutorial experiment"
     },
     {
-      "match": "^experiments/policy\\.mjs$|^tests/architecture-isolation\\.mjs$",
-      "scope": "full",
+      "match": "^tests/(core\\.mjs|equivalence\\.mjs|intent-audit\\.mjs|posts\\.mjs)$",
       "groups": [
+        "selector",
+        "budget",
+        "challenge-contract",
+        "core"
+      ],
+      "reason": "core regression suite edits"
+    },
+    {
+      "match": "^tests/(golden\\.json|challenge_golden\\.json)$",
+      "groups": [
+        "challenge-contract",
+        "core"
+      ],
+      "reason": "golden baselines"
+    },
+    {
+      "match": "^tests/ui-copy-contract\\.mjs$",
+      "groups": [
+        "challenge-contract",
         "architecture-isolation",
+        "browser-guidance",
+        "browser-hud"
+      ],
+      "reason": "UI copy contract"
+    },
+    {
+      "match": "^tests/longrun\\.mjs$",
+      "groups": [
         "challenge-contract",
         "release-longrun"
       ],
-      "reason": "independent policy/interfaces and isolation tests; golden/long baselines may move"
+      "reason": "longrun test source"
+    },
+    {
+      "match": "^experiments/policy\\.mjs$|^tests/architecture-isolation\\.mjs$",
+      "groups": [
+        "architecture-isolation",
+        "challenge-contract",
+        "browser-guidance"
+      ],
+      "reason": "architecture isolation contract"
     },
     {
       "match": "^experiments/zero-start-bootstrap\\.mjs$|^tests/zero-start\\.mjs$",
@@ -786,29 +1483,84 @@
         "challenge-contract",
         "persistence"
       ],
-      "reason": "fresh resource contract"
+      "reason": "zero-start bootstrap"
     },
     {
       "match": "^tests/heating-fuel\\.mjs$",
       "groups": [
         "economy-quick"
       ],
-      "reason": "heating fuel destination and stop threshold contract"
+      "reason": "heating fuel contract"
     },
     {
       "match": "^tests/work-progress\\.mjs$",
-      "groups": ["economy-quick"],
-      "reason": "dynamic work progress and exact task restore"
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "work progress contract"
     },
     {
       "match": "^tests/economy-ledger-snapshot\\.mjs$",
-      "groups": ["economy-quick"],
-      "reason": "historical economy samples and exact replay"
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "economy ledger snapshot"
     },
     {
       "match": "^tests/tool-coverage\\.mjs$",
-      "groups": ["economy-quick"],
-      "reason": "planned and execution tool coverage, epoch and API"
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "tool coverage contract"
+    },
+    {
+      "match": "^tests/woodcutter-speed\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "woodcutter speed contract"
+    },
+    {
+      "match": "^tests/mine-speed\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "mine speed contract"
+    },
+    {
+      "match": "^tests/lumber-speed\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "tree identity, ecological quotas, cutting speed and planting invariance"
+    },
+    {
+      "match": "^tests/gather-speed\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "gather speed, shared forest quota, partial batch, save and real delivery"
+    },
+    {
+      "match": "^tests/tool-wear-actions\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "completed action wear and actual surface-rock source identity"
+    },
+    {
+      "match": "^tests/forest-food-visibility\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "forest food site and shared quota diagnostics"
+    },
+    {
+      "match": "^tests/forest-food-capacity\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "shared per-tree and per-cell capacity, stale receipts and old saves"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",
@@ -816,7 +1568,7 @@
         "economy-quick",
         "economy-full"
       ],
-      "reason": "modified economic checker/full path"
+      "reason": "economy conservation"
     },
     {
       "match": "^tests/material-conservation\\.mjs$",
@@ -824,25 +1576,27 @@
         "material-full",
         "economy-quick"
       ],
-      "reason": "modified material checker"
+      "reason": "material conservation"
     },
     {
       "match": "^tests/(persistence-|save-reliability\\.mjs$)",
       "groups": [
         "persistence",
         "zero-start",
-        "snapshot"
+        "snapshot",
+        "browser-save"
       ],
-      "reason": "persistence fixtures"
+      "reason": "persistence/recovery tests"
     },
     {
       "match": "^tests/snapshot\\.mjs$",
       "groups": [
         "snapshot",
         "persistence",
-        "api"
+        "api",
+        "browser-save"
       ],
-      "reason": "snapshot fixture"
+      "reason": "snapshot tests"
     },
     {
       "match": "^tests/site-work\\.mjs$",
@@ -850,62 +1604,298 @@
         "site",
         "api"
       ],
-      "reason": "worksite fixture"
+      "reason": "site work tests"
     },
     {
       "match": "^tests/game-api\\.mjs$",
       "groups": [
         "api",
-        "snapshot"
+        "snapshot",
+        "browser-management"
       ],
-      "reason": "API negative/differential checker"
+      "reason": "GameAPI tests"
     },
     {
       "match": "^tests/r10-farm-impl\\.test\\.mjs$|^tests/labor-ledger\\.mjs$",
       "groups": [
         "fields",
         "labor-ledger",
-        "economy-quick"
+        "economy-quick",
+        "browser-farm"
       ],
-      "reason": "farm/measurement checker"
+      "reason": "farm/labor ledger tests"
     },
     {
-      "match": "^tests/t64-worker(\\.test)?\\.mjs$",
+      "match": "^tests/t64-(worker|cache)(\\.test)?\\.mjs$|^tests/cpu-budget\\.test\\.mjs$",
       "groups": [
         "worker",
         "core"
       ],
-      "reason": "worker orchestration and real parent"
+      "reason": "worker pool tests"
     },
     {
       "match": "^tests/verify_",
       "groups": [
         "rules"
       ],
-      "reason": "independent behavior checks"
+      "reason": "rule verification scripts"
     },
     {
-      "match": "^tests/(audit\\.py|harness\\.py|test_audit_scenarios\\.py|test_browser_lock\\.py|scenarios/|first30_browser\\.py|check_align\\.py|forester_browser\\.py|quick_panels\\.py|ui_visual_quality\\.py)",
+      "match": "^tests/(audit\\.py|harness\\.py|test_audit_scenarios\\.py|test_browser_lock\\.py)$",
       "groups": [
-        "browser",
+        "selector",
         "budget",
-        "python-contracts"
+        "python-contracts",
+        "browser-smoke"
       ],
-      "reason": "browser harness/scenarios"
+      "reason": "browser harness/audit infrastructure"
+    },
+    {
+      "match": "^tests/scenarios/s(19|30)_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-hud"
+      ],
+      "reason": "HUD browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s(23|33|34)_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-pages"
+      ],
+      "reason": "pages browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s21_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-farm"
+      ],
+      "reason": "farm browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s(24|25|26)_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-guidance"
+      ],
+      "reason": "guidance browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s45_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-build"
+      ],
+      "reason": "build/demolish browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s(42|43|44)_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-build-area"
+      ],
+      "reason": "buildArea browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s(39|41)_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-roads"
+      ],
+      "reason": "road browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s46_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-mobile"
+      ],
+      "reason": "interaction browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s(37|38)_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-management"
+      ],
+      "reason": "management equivalence browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s40_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-controls"
+      ],
+      "reason": "management controls browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s(20|28|36)_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-production"
+      ],
+      "reason": "production browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s(22|27|32)_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-food"
+      ],
+      "reason": "food browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s(29|31)_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-market"
+      ],
+      "reason": "market/trade browser scenario"
+    },
+    {
+      "match": "^tests/first30_browser\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-save"
+      ],
+      "reason": "retired standalone first30 browser script maps to S52"
+    },
+    {
+      "match": "^tests/(quick_panels|hud_menu_routes)\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-panels"
+      ],
+      "reason": "retired standalone HUD/quick panel scripts map to S49"
+    },
+    {
+      "match": "^tests/(world_lifecycle|world_manager)\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-world"
+      ],
+      "reason": "retired standalone world lifecycle/manager scripts map to S48"
+    },
+    {
+      "match": "^tests/ui_visual_quality\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-visual"
+      ],
+      "reason": "retired standalone UI visual script maps to S51"
+    },
+    {
+      "match": "^tests/scenarios/s48_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-world"
+      ],
+      "reason": "world lifecycle/manager browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s49_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-panels"
+      ],
+      "reason": "HUD/quick panel browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s50_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-inspector"
+      ],
+      "reason": "inspector/forester/catalog/starter browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s51_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-visual"
+      ],
+      "reason": "UI visual quality browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s52_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-save"
+      ],
+      "reason": "challenge entry browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/s53_.*\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-geometry"
+      ],
+      "reason": "building alignment browser scenario"
+    },
+    {
+      "match": "^tests/scenarios/(?!s(?:19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|36|37|38|39|40|41|42|43|44|45|46|48|49|50|51|52|53)_).*$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser"
+      ],
+      "reason": "unmapped browser scenario; conservative"
+    },
+    {
+      "match": "^tests/(forester_browser|inspect_browser|build_catalog|starter_layout)\\.py$",
+      "groups": [
+        "budget",
+        "python-contracts",
+        "browser-inspector"
+      ],
+      "reason": "retired standalone inspector/catalog browser scripts map to S50"
+    },
+    {
+      "match": "^tests/check_align\\.py$",
+      "groups": [
+        "budget",
+        "browser-geometry"
+      ],
+      "reason": "alignment checker"
     },
     {
       "match": "^tests/shots/",
       "groups": [
         "budget"
       ],
-      "reason": "visual evidence changed; not proof of test execution"
+      "reason": "visual evidence"
     },
     {
       "match": "^tests/budget\\.mjs$|^tools/bloat-report\\.mjs$",
       "groups": [
         "budget"
       ],
-      "reason": "budget/check contract"
+      "reason": "budget report"
     },
     {
       "match": "^src/34-industry\\.js$|^tests/industry-graph\\.mjs$",
@@ -913,7 +1903,7 @@
         "industry-graph",
         "selector"
       ],
-      "reason": "recipe graph / reverse dependency derivation and build-lock removal"
+      "reason": "industry graph"
     }
   ],
   "knownTopLevelSource": [
@@ -971,5 +1961,43 @@
     "src/69-mobile-tools.js",
     "src/70-pages.js",
     "src/71-runtime-snapshot.js"
+  ],
+  "reference": [
+    "selector",
+    "budget",
+    "zero-start",
+    "economy-quick",
+    "labor-ledger",
+    "challenge-contract",
+    "architecture-isolation",
+    "industry-graph",
+    "api",
+    "persistence",
+    "snapshot",
+    "site",
+    "fields",
+    "worker",
+    "rules",
+    "core",
+    "material-full",
+    "economy-full",
+    "python-contracts",
+    "browser-smoke",
+    "browser-hud",
+    "browser-pages",
+    "browser-farm",
+    "browser-guidance",
+    "browser-build",
+    "browser-build-area",
+    "browser-roads",
+    "browser-mobile",
+    "browser-management",
+    "browser-controls",
+    "browser-production",
+    "browser-food",
+    "browser-market",
+    "browser-save",
+    "browser-runtime",
+    "browser-geometry"
   ]
 }

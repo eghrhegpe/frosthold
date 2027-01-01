@@ -127,6 +127,9 @@ def scenario(pw, url):
       }
       if (!spot) return {error: 'no gather spot'};
       F.resources.wood = 200;
+      // 本断言只测采集品类路由：给足工具库存，让 45c4535 起按实际在岗使用者计算的
+      // 工具覆盖率 = 1，采集单批固定为 3（零工具时为 0.65×3=1.95，属经济规则而非路由）。
+      F.resources.tools = 20; F.resources.toolWear = 0;
       const placed = F.placeBuilding('gather', spot.x, spot.z, 0, true);
       const hut = F.buildings[F.buildings.length - 1];
       for (let i = 0; i < 6000 && hut.progress < 1; i++) step();

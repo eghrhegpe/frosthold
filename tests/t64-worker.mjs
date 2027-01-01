@@ -8,7 +8,7 @@ export const seeds = Object.freeze([11, 3, 19]);
 export const ticksPerSeed = 36000;
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
 
-export function inputIdentity({ htmlPath, htmlBytes, goldenPath, primaryGoldenPath, corePath, campaignPath }) {
+export function inputIdentity({ htmlPath, htmlBytes, goldenPath, primaryGoldenPath, corePath, campaignPath, policyPath, workerPath }) {
   return {
     htmlPath: realpathSync(htmlPath),
     htmlSha256: sha256(htmlBytes),
@@ -16,12 +16,16 @@ export function inputIdentity({ htmlPath, htmlBytes, goldenPath, primaryGoldenPa
     primaryGoldenSha256: sha256(readFileSync(primaryGoldenPath)),
     coreSha256: sha256(readFileSync(corePath)),
     campaignSha256: sha256(readFileSync(campaignPath)),
+    policySha256: policyPath && existsSync(policyPath) ? sha256(readFileSync(policyPath)) : '',
+    workerSha256: workerPath && existsSync(workerPath) ? sha256(readFileSync(workerPath)) : '',
   };
 }
 
+// T6.4 is a 90s five-year simulation; run it in the background while the rest
+// of core runs. Golden updates and specialized modes stay serial.
 export function selectParallel(args, goldenPath, challengePath) {
-  if (!args.includes('--parallel-core')) return { enabled: false, reason: 'serial' };
-  const compatible = new Set(['--parallel-core', '--profile-core']);
+  if (args.includes('--serial-core')) return { enabled: false, reason: 'serial' };
+  const compatible = new Set(['--parallel-core', '--profile-core', '--no-t64-cache']);
   if (args.some(a => a.startsWith('--') && !compatible.has(a))) {
     return { enabled: false, reason: 'specialized, serial or golden-update mode' };
   }

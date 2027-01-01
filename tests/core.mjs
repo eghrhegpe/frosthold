@@ -3,7 +3,8 @@
 //   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
-//   node tests/core.mjs --parallel-core [--profile-core]   (opt-in one T6.4 background worker)
+//   node tests/core.mjs [--profile-core]                 (T6.4 background worker by default)
+//   node tests/core.mjs --serial-core                    (run T6.4 serially)
 //   node tests/core.mjs --serial-core [--profile-core]     (original full suite, no worker)
 //   node tests/core.mjs --fields | --scale [--batch | --reach | --compare] [--tail --verbose] [--handoff | --longest]
 //   node tests/core.mjs --longrun [--years=1,5,10] [--seed=12345] [--only=1,5,10]
@@ -30,6 +31,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { inputIdentity, selectParallel, runRows, sealReceipt, validateReceipt, startT64, sha256, seeds as challengeSeeds } from './t64-worker.mjs';
+import { seedKeys, readSeedRecords, writeSeedRecords, acquireGroupLock, waitForSeedRecords } from './t64-cache.mjs';
 import { fileURLToPath } from 'node:url';
 import { listSourceModules, readSourceModule } from '../tools/src-modules.mjs';
 
@@ -297,7 +299,8 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
 const goldenPath = path.join(here, 'golden.json');
 const challengePath = path.join(here, 'challenge_golden.json');
 const identity = () => inputIdentity({ htmlPath, htmlBytes, goldenPath: challengePath, primaryGoldenPath: goldenPath,
-  corePath, campaignPath: path.join(root, 'experiments/first-30.mjs') });
+  corePath, campaignPath: path.join(root, 'experiments/first-30.mjs'), policyPath: path.join(root, 'experiments/policy.mjs'),
+  workerPath: path.join(root, 'tests/t64-worker.mjs') });
 const workerArg = args.find(a => a.startsWith('--internal-t64-worker='));
 if (workerArg) {
   const token = workerArg.slice('--internal-t64-worker='.length);
@@ -327,14 +330,38 @@ if (workerArg) {
   process.exit(0);
 }
 const parallelPlan = selectParallel(args, goldenPath, challengePath);
-const t64Job = parallelPlan.enabled ? startT64(corePath, identity()) : null;
-if (args.includes('--parallel-core') && !parallelPlan.enabled) {
+const cacheDisabled = args.includes('--no-t64-cache') || args.includes('--update-challenge-golden') ||
+  args.includes('--serial-core') || process.env.FROSTHOLD_DISABLE_SHARED_CACHE === '1';
+let t64Job = null;
+let t64Shared = null;
+if (parallelPlan.enabled && !cacheDisabled) {
+  // Cache is keyed by simulation inputs only (HTML/core/campaign/policy/seed);
+  // golden files are intentionally excluded so golden-only edits reuse rows.
+  const keys = seedKeys(identity(), challengeSeeds);
+  const cached = readSeedRecords(keys, root);
+  if (cached) {
+    t64Shared = {mode: 'shared-cache', keys, records: cached};
+  } else {
+    const lock = acquireGroupLock(keys, root);
+    if (lock) {
+      t64Shared = {mode: 'computed+cached', keys, lock};
+      t64Job = startT64(corePath, identity());
+    } else {
+      // Another worktree is already computing these exact simulation inputs.
+      t64Shared = {mode: 'coalesced-wait', keys};
+    }
+  }
+}
+if (parallelPlan.enabled && cacheDisabled && args.includes('--parallel-core')) {
+  console.log('T6.4 shared cache disabled: explicit full/serial run');
+}
+if (!parallelPlan.enabled && args.includes('--parallel-core')) {
   console.log('T6.4 parallel disabled: '+parallelPlan.reason);
 }
 let challengeMetrics = null;
 if (args.includes('--profile-core')) process.on('exit', () => {
   console.log('CORE PROFILE '+JSON.stringify({
-    mode: t64Job ? 'parallel' : 'serial',
+    mode: challengeMetrics?.mode || (t64Job ? 'parallel' : 'serial'),
     parentBoots: actualBoots,
     suiteMs: performance.now() - suiteStart,
     parentResourceUsage: process.resourceUsage(),
@@ -2081,18 +2108,59 @@ function scriptedRun() {
   const cgPath = challengePath;
   const seeds = challengeSeeds;
   let records;
-  if (t64Job) {
-    const terminal = await t64Job.done;
-    if (!terminal.ok) throw new Error(terminal.error);
-    // Re-read baseline bytes before accepting to reject any concurrent edit.
-    // The parent still performs its original full golden comparison below.
-    if (JSON.stringify(identity()) !== JSON.stringify(t64Job.identity)) {
-      throw new Error('T6.4 parent inputs changed during parallel run');
+  if (t64Shared?.mode === 'shared-cache') {
+    records = t64Shared.records;
+    challengeMetrics = { mode: 'shared-cache', waitMs: 0,
+      records: records.map(({seed,ticks,boots,wallMs,cached})=>({seed,ticks,boots,wallMs,cached})),
+      keys: t64Shared.keys };
+  } else if (t64Shared?.mode === 'coalesced-wait') {
+    const waitStart = performance.now();
+    const found = await waitForSeedRecords(t64Shared.keys, root);
+    if (!found) {
+      // Holder exited/failed without publishing; take over and compute now.
+      const lock = acquireGroupLock(t64Shared.keys, root);
+      if (!lock) throw new Error('T6.4 shared cache lock unavailable after holder exit');
+      t64Shared.lock = lock;
+      t64Job = startT64(corePath, identity());
+      const terminal = await t64Job.done;
+      try {
+        if (!terminal.ok) throw new Error(terminal.error);
+        if (JSON.stringify(identity()) !== JSON.stringify(t64Job.identity)) {
+          throw new Error('T6.4 parent inputs changed during parallel run');
+        }
+        const validated = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
+        writeSeedRecords(t64Shared.keys, validated, root);
+        records = validated;
+        challengeMetrics = { mode: 'computed+cached-takeover', ...terminal.receipt.payload.metrics,
+          records: records.map(({seed,ticks,boots,wallMs})=>({seed,ticks,boots,wallMs})),
+          receiptSha256: terminal.receipt.sha256, waitMs: performance.now() - waitStart };
+      } finally { lock.release(); }
+    } else {
+      records = found.records;
+      challengeMetrics = { mode: 'shared-cache-coalesced', waitMs: performance.now() - waitStart,
+        records: records.map(({seed,ticks,boots,wallMs,cached})=>({seed,ticks,boots,wallMs,cached})),
+        keys: t64Shared.keys };
     }
-    records = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
+  } else if (t64Job) {
+    let terminal, validated;
+    try {
+      terminal = await t64Job.done;
+      if (!terminal.ok) throw new Error(terminal.error);
+      // Re-read baseline bytes before accepting to reject any concurrent edit.
+      // The parent still performs its original full golden comparison below.
+      if (JSON.stringify(identity()) !== JSON.stringify(t64Job.identity)) {
+        throw new Error('T6.4 parent inputs changed during parallel run');
+      }
+      validated = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
+      if (t64Shared?.lock) writeSeedRecords(t64Shared.keys, validated, root);
+    } finally {
+      if (t64Shared?.lock) t64Shared.lock.release();
+    }
+    records = validated;
     challengeMetrics = { mode: 'parallel', ...terminal.receipt.payload.metrics,
       records: records.map(({seed,ticks,boots,wallMs})=>({seed,ticks,boots,wallMs})),
-      receiptSha256: terminal.receipt.sha256 };
+      receiptSha256: terminal.receipt.sha256,
+      cache: t64Shared ? 'computed+cached' : 'disabled' };
   } else {
     const start = performance.now();
     records = runRows(boot, runCampaign);
@@ -2611,7 +2679,7 @@ function scriptedRun() {
     }
     return count;
   };
-  // tools=0 -> gather carries 3 * 0.65 = 1.95; tools=1 -> carries 3
+  // tools=0/1 both produce 3 per full gather batch; tools now affect duration only
   if (built) { sim.resources.tools = 0; sim.resources.toolWear = 0; sim.resources.food = 0; }
   const carryNoTools = built ? stepToGatherReturn() : null;
   const noToolsDelivered = built ? stepToFoodDelivery() : false;
@@ -2629,8 +2697,8 @@ function scriptedRun() {
   if (built) { sim.resources.tools = 20; sim.resources.toolWear = 0; sim.resources.food = 0; }
   const c40c = built ? stepDeliveries(40) : 0;
   const after40c = { tools: sim.resources.tools, toolWear: sim.resources.toolWear };
-  check('T9.2 no tools -> gather yields 3*0.65=1.95; with tools -> 3; 40 cycles wear 1 tool (1->0), then no further wear at 0; 20->19 after 40 cycles',
-    built && carryNoTools !== null && near(carryNoTools, 1.95, 0.01) && noToolsDelivered
+  check('T9.2 no tools/with tools -> gather both yield 3 per full batch; 40 cycles wear 1 tool (1->0), then no further wear at 0; 20->19 after 40 cycles',
+    built && carryNoTools !== null && near(carryNoTools, 3, 0.01) && noToolsDelivered
     && carryWithTool !== null && near(carryWithTool, 3, 0.01) && withToolDelivered
     && c40a === 40 && after40a.tools === 0 && after40a.toolWear === 0
     && c40b === 40 && after40b.tools === 0 && after40b.toolWear === 0
@@ -3029,10 +3097,11 @@ function scriptedRun() {
   const yard = sim.buildings.find(b => b.type === 'lumber');
   sim.buildingDefs.lumber.jobs = 2;
   yard.active = true; yard.staffLimit = 2;
-  sim.resources.tools = 20; const mFull = sim.p2.yieldMult(null, null);   // 20 >= posts 2 -> 1
-  sim.resources.tools = 1;  const mHalf = sim.p2.yieldMult(null, null);   // 0.65 + 0.35*0.5
-  sim.resources.tools = 0;  const mNone = sim.p2.yieldMult(null, null);   // 0.65, no cliff between 0 and 1
-  sim.resources.tools = 2;  const mEdge = sim.p2.yieldMult(null, null);   // posts covered -> 1
+  // 45c4535 起 yieldMult 使用真实在岗工具使用者；此处无在岗村民，改测派工估算用的 planMult。
+  sim.resources.tools = 20; const mFull = sim.p2.tools.planMult();   // 20 >= posts 2 -> 1
+  sim.resources.tools = 1;  const mHalf = sim.p2.tools.planMult();   // 0.65 + 0.35*0.5
+  sim.resources.tools = 0;  const mNone = sim.p2.tools.planMult();   // 0.65, no cliff between 0 and 1
+  sim.resources.tools = 2;  const mEdge = sim.p2.tools.planMult();   // posts covered -> 1
   const capSmall = sim.p2.tools.cap(), postsSmall = sim.p2.tools.posts();
   // 黑匠是服务/锻造岗位，自身不计入需工具岗位（真实建造与产出由 T9.1 覆盖）。
   // 用完工桩验证排除口径：即使挂 5 个岗位也不抬高 posts/cap。
@@ -3044,7 +3113,7 @@ function scriptedRun() {
   const postsBig = sim.p2.tools.posts();                                  // 40 lumber + 0 blacksmith
   const capBig = sim.p2.tools.cap();
   sim.resources.tools = 20;
-  const mBig = sim.p2.yieldMult(null, null);                              // 0.65 + 0.35*0.5
+  const mBig = sim.p2.tools.planMult();                                   // 0.65 + 0.35*0.5
   check('T10.1 tool efficiency is continuous in tools/posts (0.65..1, no 0-vs-1 cliff), blacksmith posts do not demand tools, tool cap scales past the old 30 wall',
     postsSmall === 2 && postsWithBs === 2 && near(mFull, 1) && near(mHalf, 0.825) && near(mNone, 0.65) && near(mEdge, 1)
     && capSmall === 30 && postsBig === 40 && capBig === 40 && near(mBig, 0.825),
@@ -3138,25 +3207,29 @@ function scriptedRun() {
     { cap, rawRoomNoMill, foodRoomNoMill, rawRoom, foodRoom });
 }
 
-// ---- T10.5 regular forest gathering: 63 forest cells x 3 trunks, shared 1.5/trunk seasonal cap, persisted per season ----
+// ---- T10.5 regular forest gathering: 63 forest cells x 3 trunks, shared tree and forest-cell seasonal cap, persisted per season ----
 {
   const sim = boot(); simCount++;
   const forestCells = [...sim.grid].filter(t => t.type === 'forest').length;
   const trunks = sim.treePositions.length;
   const t0 = sim.treePositions[0];
   const b = { x: t0.x, z: t0.z };
-  const trees = sim.forestTrees(b).length;
+  const ids=sim.forestTrees(b),trees=ids.length,counts=new Map();
+  for(const i of ids){const cell=sim.treePositions[i].cell;counts.set(cell,(counts.get(cell)||0)+1)}
+  const expected=[...counts.values()].reduce((n,k)=>n+Math.min(k*.75,1),0);
   const total = sim.regularForageTake(b, 1e6);
   const used = sim.regularForageUsed();
-  const perTreeOk = Object.values(used).every(v => v <= 1.5 + 1e-9);
+  const perTreeOk=Object.values(used).every(v=>v<=.75+1e-9);
+  const grouped=new Map();for(const [i,v] of Object.entries(used)){const cell=sim.treePositions[i].cell;grouped.set(cell,(grouped.get(cell)||0)+v)}
+  const perCellOk=[...grouped.values()].every(v=>v<=1+1e-9);
   const again = sim.regularForageTake({ x: t0.x + 0.01, z: t0.z }, 1e6);
   const leftAfter = sim.regularForageLeft(b);
   sim.save(); sim.load();
   const keptAfterLoad = !sim.regularForageLeft(b);
   sim.seasonIndex = sim.seasonIndex + 1;
   const freshSeason = sim.regularForageLeft(b);
-  check('T10.5 regular gathering shares 1.5 food per live trunk per season across huts, survives reload, and resets on season change',
-    forestCells === 63 && trunks === 189 && trees > 0 && near(total, 1.5 * trees, 1e-6) && perTreeOk
+  check('T10.5 regular gathering shares 0.75 per live trunk and 1 per forest cell per season across huts, survives reload, and resets on season change',
+    forestCells === 63 && trunks === 189 && trees > 0 && near(total, expected, 1e-6) && perTreeOk && perCellOk
     && near(again, 0, 1e-9) && leftAfter === false && keptAfterLoad && freshSeason === true,
     { forestCells, trunks, trees, total, again, leftAfter, keptAfterLoad, freshSeason });
 }
@@ -4031,8 +4104,8 @@ simCount+=8;
   check('T47a 两个入口共用同一世界基线：林业默认补种、无 cutPlan 分叉、挑战新伐木场同默认',
     JSON.stringify(fp) === JSON.stringify(cp) && fp.forestry.defaultPlant === true && fp.forestry.cutPlan === undefined
     && fl.plant === true && cl.plant === true && fl.cut === true && cl.cut === true, { fp, cp, fl, cl });
-  check('T47b 两入口林食规则完全相同：每树 1.5、无单屋上限/首春禁采/派工预留/护树政策',
-    fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perBuildingSeasonCap === undefined
+  check('T47b 两入口林食规则完全相同：每树 0.75 / 每格 1、无单屋上限/首春禁采/派工预留/护树政策',
+    fp.forage.perTreeSeasonYield === .75 && fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perCellSeasonYield === 1 && cp.forage.perCellSeasonYield === 1 && fp.forage.perBuildingSeasonCap === undefined
     && fp.forage.firstSeasonAvailable === undefined && fp.forage.reserveOnAssign === undefined
     && fp.forage.protectForageTrees === undefined, { fp: fp.forage, cp: cp.forage });
   check('T47c 两入口生产/劳动/仓储基线相同：无工具订单、无教学救济、无堆场原粮缓冲',
@@ -4082,9 +4155,9 @@ simCount+=8;
   const v = free.villagers[0];
   const key1 = free.year * 4 + free.seasonIndex;
   const ticket = free.forageTicket(b, v, 3);
-  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 1.5 且同树不重复占额',
+  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 0.75、每格 1 且共享',
     free.lesson === null && ticket.length > 0 && ticket.every(t => t.season === key1)
-    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= 1.5 + 1e-9
+    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= .75 + 1e-9
     && pf.perBuildingSeasonCap === undefined && pf.reserveOnAssign === undefined && pf.protectForageTrees === undefined,
     { ticket: ticket.slice(0, 2), pf });
   const before = Object.values(free.regularForageUsed()).reduce((n, x) => n + x, 0);
@@ -4212,7 +4285,7 @@ simCount+=8;
   const takeC = [3, 1.5, 2].map(n => chal.regularForageTake(bC, n));
   check('T23 公共林食账本同机制同额度：无 lesson 也能采，首春/上限/预留/护树旧规则不存在',
     takeF.every((n, i) => Math.abs(n - takeC[i]) < 1e-9) && takeF[0] > 0
-    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= 1.5 + 1e-9)
+    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= .75 + 1e-9)
     && free.SCENARIO.policies.forage.perBuildingSeasonCap === undefined && free.SCENARIO.policies.forage.firstSeasonAvailable === undefined
     && free.SCENARIO.policies.forage.reserveOnAssign === undefined && free.SCENARIO.policies.forage.protectForageTrees === undefined,
     { takeF, takeC });
@@ -5889,12 +5962,12 @@ simCount+=8;
   yard.forestCut=true;yard.forestPlant=false;yard.stopAt=null;yard.forestCutTokens=2;
   const v=sim.villagers[0];
   v.job=yard;v.planting=false;v.treeId=pineId;v.x=pineRec.x;v.z=pineRec.z;v.path=[];v.state='toWork';
-  if(!sim.p2.yieldMult)cutLot=null;
-  const mult=sim.p2.yieldMult(v,yard);
+  if(!sim.p2.nonToolYieldMult)cutLot=null;
+  const mult=sim.p2.nonToolYieldMult(v,yard);
   const ok=sim.p2.jobs.lumber.work(v,yard);
   cutLot=ok?sim.groundLots.find(l=>l.kind==='wood'&&Math.abs(l.amount-5*mult)<1e-6):null;
  }
- check('TREE3 松树按 4 季树苗周期长成，采伐经 dropGoods 产出高于橡树的 5×倍率木材批次',
+ check('TREE3 松树按 4 季树苗周期长成，采伐经 dropGoods 产出高于橡树的 5×非工具倍率木材批次',
   pineId>=0&&pineLeft>=1&&pineLeft<=4&&pineMature&&pineSaved&&!!cutLot&&sim.treeLumberYield(pineRec)===5,
   {pineId,pineLeft,pineMature,pineSaved,cutLot:cutLot?{amount:cutLot.amount,kind:cutLot.kind}:null,yield:pineRec?sim.treeLumberYield(pineRec):null});
 }

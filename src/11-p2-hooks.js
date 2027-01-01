@@ -9,14 +9,15 @@
 // ── 在 45-villager-ai.js 生效的钩子 ──────────────────────────────────────────────────
 // p2.jobs[type] = { canAssign(b,v) => boolean, work(v,b) => boolean }
 //      注册后该 type 自动成为生产工种：nearestJob 会考虑它（canAssign 返回 false 的岗位不招人），
-//      working 状态里 v.wait>=6 时调用 work(v,b)。work 返回 true 表示完成了一个生产周期，
-//      共享层随后自动调用 p2.afterCycle(v,b)；条件不足返回 false，村民留在原地下一 tick 重试。
+//      working 状态按动态进度门槛调用 work(v,b)；可登记 cycle（固定秒数或逐人周期函数）。
+//      work 返回 true 表示完成了一个生产周期，
+//      共享层随后按已完成动作调用 p2.afterCycle(v,b,wear,action)；条件不足返回 false，村民留在原地下一 tick 重试。
 //      开工条件不满足（如森林/岩石被采光）由 work 自己 releaseVillager(v)（或做等价清理）+ message 提示。
 // p2.finishReturn(v)   清空 v.carry/v.carryAmount、隐藏 v.cargo、从岗位名册移除并回到 idle。
 // p2.yieldMult(v,b)    生产周期产量倍率。默认 (v,b)=>1。2.1 覆盖为按工具覆盖率连续计算：
 //      0.65 + 0.35 × min(1, tools / 需工具岗位数)（无此类岗位时为 1）。
-//      内置 farm/lumber/woodcutter/gather 与新增工种都从这里取倍率（输入消耗不打折，只乘产出）。
-// p2.afterCycle(v,b)   每个完成的生产周期后的副作用，默认空函数。2.1 覆盖为工具损耗。
+//      尚未迁移的工具产量工种读此倍率（输入不打折）；农田、劈柴、采矿、采伐和采集改读 nonToolYieldMult，仅工具工时受影响。
+// p2.afterCycle(v,b,wear,action)   完成动作后的副作用，带明确动作身份。2.1 覆盖为工具损耗。
 //      内置 4 种只在实际产出时调用；p2.jobs 注册的工种在 work 返回 true 时由共享层调用。
 // p2.workInterval(v)   完成一个生产周期需要的工作秒数，默认 ()=>6：45 的 working 分支用 v.wait>=p2.workInterval(v) 判定。
 //      2.3 覆盖为：幸福 <30 时 9 秒（摸鱼），否则 6 秒。

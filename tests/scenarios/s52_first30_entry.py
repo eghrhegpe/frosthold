@@ -1,12 +1,12 @@
-import json, pathlib
-import harness
-from playwright.sync_api import sync_playwright
+"""S52: 自由经营入口附加/解除五年挑战、统一世界存档、?first30 新入口与旧挑战槽只读迁移。"""
+import json
+import pathlib
+from audit import check, step_check, ScenarioStepFailed, launch
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-import harness
-from playwright.sync_api import sync_playwright
-
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SHOTS = ROOT / 'tests' / 'artifacts' / 'ui_quality'
 READY = 'window.__frost && document.getElementById("loading").classList.contains("hide")'
+
 
 def core(f):
     return f.evaluate('''() => {
@@ -30,28 +30,29 @@ def core(f):
       };
     }''')
 
-def main():
-    server, url = harness.serve('frosthold-threejs.html')
-    try:
-        with sync_playwright() as pw:
-            browser, _ = harness.launch(pw)
-            ctx = browser.new_context(viewport={'width': 1280, 'height': 800})
-            page = ctx.new_page()
-            errors = []
-            page.on('pageerror', lambda error: errors.append(str(error)))
 
-            # 1) 自由经营入口：默认世界 + 附加挑战按钮
-            page.goto(url)
-            page.wait_for_function(READY, timeout=20000)
-            page.evaluate('window.__frost.gameSpeed=0')
-            free = core(page)
+def scenario(pw, url):
+    print("\n=== S52 first30 challenge entry shares the free world ===")
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    b, _ = launch(pw, 1280, 800)
+    ctx = b.new_context(viewport={'width': 1280, 'height': 800})
+    errors = []
+    try:
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.goto(url, wait_until='load', timeout=60000)
+        page.wait_for_function(READY, timeout=20000)
+        page.evaluate('window.__frost.gameSpeed=0')
+        free = core(page)
+
+        with step_check("S52.1 free entry owns the default world/save slot and offers an attach-challenge button"):
             assert not free['lesson'] and not free['active'] and free['saveSlot'] == 'frosthold-three-save', free
             assert free['world']['seed'] == 719 and len(free['roads']) == 24, free
             assert free['inventory'] == {'stone': 0, 'tools': 0}, free['inventory']
             assert any(b[1] == 'lumber' and b[2] == 8 and b[3] == -3 for b in free['buildings']), free['buildings']
             assert '附加五年挑战' in (free['button'] or ''), free['button']
 
-            # 2) 点击附加：同一世界、同一存档，只多一个任务对象；URL 不切世界
+        with step_check("S52.2 attaching challenge keeps the same world/save/buildings/roads and only adds the task object"):
             page.locator('[data-lesson="enter"]').first.click()
             page.wait_for_function('window.__frost && window.__frost.lesson', timeout=5000)
             page.evaluate('window.__frost.gameSpeed=0')
@@ -63,14 +64,12 @@ def main():
             assert attached['saved'] and 'challenge' in attached['saved'] and 'lesson' not in attached['saved']
             assert attached['search'] == '', attached['search']
             assert '本季' in attached['panel'] and '年账' in attached['panel'], attached['panel']
-            pathlib.Path('/tmp/first30_attached.png').parent.mkdir(parents=True, exist_ok=True)
-            page.screenshot(path='/tmp/first30_attached.png', full_page=False)
-            # 年账页提供解除任务按钮（保留当前世界）
+            page.screenshot(path=str(SHOTS / 'first30_attached.png'), full_page=False)
             page.locator('[data-lesson="tab:book"]').first.click()
             page.wait_for_function("window.__frost && document.body.innerText.includes('解除挑战任务（保留世界）')", timeout=5000)
-            page.screenshot(path='/tmp/first30_book.png', full_page=False)
+            page.screenshot(path=str(SHOTS / 'first30_book.png'), full_page=False)
 
-            # 3) 刷新恢复：任务随世界存档回来，世界身份/地形/建筑不变
+        with step_check("S52.3 reload restores the attached challenge with unchanged world id/terrain/buildings"):
             page.reload()
             page.wait_for_function(READY, timeout=20000)
             page.evaluate('window.__frost.gameSpeed=0')
@@ -78,7 +77,7 @@ def main():
             assert restored['lesson'] and restored['active'] and restored['world']['id'] == free['world']['id'], restored
             assert restored['buildings'] == free['buildings'] and restored['roads'] == free['roads'] and restored['grid'] == free['grid']
 
-            # 4) 解除挑战：保留世界继续玩，刷新后不再自动附加
+        with step_check("S52.4 detaching challenge keeps the world and does not reattach after reload"):
             page.locator('[data-lesson="tab:book"]').first.click()
             page.wait_for_selector('[data-lesson="leave"]', timeout=5000)
             page.locator('[data-lesson="leave"]').first.click()
@@ -94,12 +93,12 @@ def main():
             after_reload = core(page)
             assert not after_reload['lesson'] and after_reload['world']['id'] == free['world']['id'], after_reload
 
-            # 5) 全新 ?first30 入口：从与自由经营完全相同的默认世界开始（不再有独立挑战布局）
+        with step_check("S52.5 fresh ?first30 entry starts from the identical default world and skips the free-mode check"):
             page.close()
             page = ctx.new_page()
-            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.on('pageerror', lambda e: errors.append(str(e)))
             page.add_init_script('localStorage.clear()')
-            page.goto(url + '?first30')
+            page.goto(url + '?first30', wait_until='load', timeout=60000)
             page.wait_for_function(READY, timeout=20000)
             page.evaluate('window.__frost.gameSpeed=0')
             fresh_chal = core(page)
@@ -109,9 +108,9 @@ def main():
             assert fresh_chal['world']['seed'] == 719 and fresh_chal['buildings'] == free['buildings'], fresh_chal['buildings']
             assert fresh_chal['roads'] == free['roads'] and fresh_chal['grid'] == free['grid']
             assert fresh_chal['saved'] and 'challenge' in fresh_chal['saved'] and fresh_chal['search'] == '', fresh_chal['search']
-            page.screenshot(path='/tmp/first30_fresh.png', full_page=False)
+            page.screenshot(path=str(SHOTS / 'first30_fresh.png'), full_page=False)
 
-            # 6) 旧挑战槽只读迁移：统一槽为空时读旧槽真实世界，保存写统一槽，旧槽不被改
+        with step_check("S52.6 legacy first30 slot migrates once into unified save, preserves old slot bytes, and restores challenge after reload"):
             legacy = json.loads(json.dumps(fresh_chal['saved']))
             legacy['lesson'] = legacy['challenge']; legacy.pop('challenge', None)
             legacy['gameTime'] = 33.25
@@ -119,39 +118,32 @@ def main():
             legacy_raw = json.dumps(legacy, ensure_ascii=False)
             page.close()
             page = ctx.new_page()
-            page.on('pageerror', lambda error: errors.append(str(error)))
+            page.on('pageerror', lambda e: errors.append(str(e)))
             page.add_init_script("localStorage.clear(); localStorage.setItem('frosthold-first30-v1', %s);" % json.dumps(legacy_raw))
-            page.goto(url + '?first30')
+            page.goto(url + '?first30', wait_until='load', timeout=60000)
             page.wait_for_function(READY, timeout=20000)
             page.evaluate('window.__frost.gameSpeed=0')
             migrated = core(page)
             assert migrated['boot']['fromLegacy'] is True, migrated['boot']
             assert migrated['lesson'] and migrated['world']['id'] == fresh_chal['world']['id']
             assert migrated['inventory'] == {'stone': 7, 'tools': 3}, migrated['inventory']
-            assert [[b[1],b[2],b[3],b[4]] for b in migrated['buildings']] == [[b[1],b[2],b[3],b[4]] for b in fresh_chal['buildings']] and abs(migrated['gameTime'] - 33.25) < 0.5, migrated['gameTime']
+            assert [[b[1], b[2], b[3], b[4]] for b in migrated['buildings']] == [[b[1], b[2], b[3], b[4]] for b in fresh_chal['buildings']] and abs(migrated['gameTime'] - 33.25) < 0.5, migrated['gameTime']
             assert migrated['legacy'] and 'lesson' in migrated['legacy']
             page.evaluate('window.__frost.save()')
             saved2 = core(page)
             assert saved2['saved'] and 'challenge' in saved2['saved'] and saved2['legacy'] == migrated['legacy'], 'legacy slot changed'
             page.close()
             page = ctx.new_page()
-            page.on('pageerror', lambda error: errors.append(str(error)))
-            page.goto(url)
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.goto(url, wait_until='load', timeout=60000)
             page.wait_for_function(READY, timeout=20000)
             page.evaluate('window.__frost.gameSpeed=0')
             reloaded = core(page)
             assert reloaded['lesson'] and reloaded['world']['id'] == fresh_chal['world']['id']
-            assert [[b[1],b[2],b[3],b[4]] for b in reloaded['buildings']] == [[b[1],b[2],b[3],b[4]] for b in fresh_chal['buildings']]
-            page.screenshot(path='/tmp/first30_legacy.png', full_page=False)
-
+            assert [[b[1], b[2], b[3], b[4]] for b in reloaded['buildings']] == [[b[1], b[2], b[3], b[4]] for b in fresh_chal['buildings']]
+            page.screenshot(path=str(SHOTS / 'first30_legacy.png'), full_page=False)
             assert not errors, errors
-            print('PASS attached challenge shares world/save, detach keeps world, fresh entry matches free starter, legacy slot migrates:', json.dumps({
-                'world': reloaded['world'], 'challengeActive': reloaded['active'], 'freeBuildings': len(free['buildings']),
-                'roads': len(free['roads']), 'savedSlot': reloaded['saveSlot']
-            }, ensure_ascii=False))
-            browser.close()
+    except ScenarioStepFailed:
+        pass
     finally:
-        server.shutdown()
-
-if __name__ == '__main__':
-    main()
+        ctx.close()

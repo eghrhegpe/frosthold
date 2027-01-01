@@ -6,10 +6,10 @@ function gatherForestOk(b){return forestTrees(b).length>0}
 buildingDefs.woodcutter.recipe={inputs:{wood:2},outputs:{firewood:4}};
 buildingDefs.gather.recipe={outputs:{food:3}};
 buildingDefs.lumber.recipe={outputs:{wood:2}};
-function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=buildingDefs.woodcutter.recipe;if(buildingConsumeInput(b,'wood',r.inputs.wood)){dropGoods(v,b,'firewood',+(r.outputs.firewood*p2.yieldMult(v,b)).toFixed(2));return true}}
+function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=buildingDefs.woodcutter.recipe;if(buildingConsumeInput(b,'wood',r.inputs.wood)){dropGoods(v,b,'firewood',+(r.outputs.firewood*p2.nonToolYieldMult(v,b)).toFixed(2));return true}}
 function gatherWork(v,b){
  if(!gatherForestOk(b)){releaseVillager(v);message('采集小屋附近的森林已被砍光，请保留森林或迁建。');return false}
- const got=forageConsume(v,b,buildingDefs.gather.recipe.outputs.food*p2.yieldMult(v,b));
+ const got=forageConsume(v,b,buildingDefs.gather.recipe.outputs.food*p2.nonToolYieldMult(v,b));
  if(got>1e-7){dropGoods(v,b,'food',got);return true}
  releaseVillager(v);return false; // 本季采尽：静默退岗，无产出无磨损
 }
@@ -25,13 +25,13 @@ function lumberWork(v,b){
  }
  const rec=treeRecord(v.treeId),sp=treeSpecies[rec?.species]||treeSpecies.oak;
  if(!removeTreeInstance(v.treeId)){releaseVillager(v);return}
- const mult=p2.yieldMult(v,b);stumps.add(v.treeId);if(rec)rec.state='stump';
+ const mult=p2.nonToolYieldMult(v,b);stumps.add(v.treeId);if(rec)rec.state='stump';
  dropGoods(v,b,'wood',+(treeLumberYield(rec)*mult).toFixed(2));return true;
 }
 Object.assign(p2.jobs,{
- woodcutter:{stockKey:'firewood',work:woodcutterWork},
- gather:{stockKey:'food',work:gatherWork},
- lumber:{stockKey:'wood',work:lumberWork},
+ woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:toolSpeedWorkInterval},
+ gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval},
+ lumber:{stockKey:'wood',work:lumberWork,cycle:v=>v?.planting?p2.workInterval(v):toolSpeedWorkInterval(v)},
 });
 const FORESTRY_RADIUS=4.8;
 // 默认采伐与补种都开：先砍完成熟树，再补种树桩与空地，树苗 6 季后重新可砍。存档里的
@@ -640,6 +640,14 @@ function restoreProductionCycle(v,record){
   if(matching){tail.resumeWork=record.wait;tail.resumeBasis=record.basis;}
  }
 }
+// A rock source is the actual grid cell; an old object with matching coordinates is not
+// a second resource. Both site and independent quarry completion share this success gate.
+function liveSurfaceRock(t){return !!t&&grid[t.z*GRID_W+t.x]===t&&t.type==='rock';}
+function completeSurfaceRock(v,b,t){
+ if(!liveSurfaceRock(t)||!removeBoulder(t))return false;
+ completeToolAction(v,b,'surfaceRock');
+ return true;
+}
 function stepVillagers(dt){
  const board={};
  for(const v of villagers){
@@ -734,8 +742,8 @@ function stepVillagers(dt){
    const target=o&&clearingTarget(o);
    if(!o||Math.hypot(target.x-v.x,target.z-v.z)>(o.kind==='tree'?.54:1.01))nextSiteTrip(v,b);
    else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?stoneSeconds():3.2));b.clearProgress=o.progress;
-    if(o.kind==='rock'){const t=o.t;if(t&&t.type==='rock')setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
-    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&removeBoulder(o.t)){p2.afterCycle(v,b,20);b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);syncSiteStage(b);if(b.stage!=='clearing')message('工地障碍已清理。')
+    if(o.kind==='rock'){const t=o.t;if(liveSurfaceRock(t))setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
+    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&completeSurfaceRock(v,b,o.t)){b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);syncSiteStage(b);if(b.stage!=='clearing')message('工地障碍已清理。')
      nextSiteTrip(v,b);
     }
    }
@@ -785,21 +793,30 @@ function stepVillagers(dt){
      if(!q.trees.length){releaseVillager(v);refreshHUD()}
     }
    }
-   else if(q.t.type!=='rock'){releaseVillager(v)}
+   else if(!excavations.includes(q)||!liveSurfaceRock(q.t)){
+    const i=excavations.indexOf(q);if(i>=0)excavations.splice(i,1);
+    releaseVillager(v);board.clearingIndex=null;
+   }
    else{q.workTime=(q.workTime||0)+dt;q.progress=Math.min(1,(q.progress||0)+dt/stoneSeconds());setBoulderProgress(q.t,q.progress);
-    if(q.progress>=1){q.worker=null;p2.afterCycle(v,null,20);removeBoulder(q.t);board.clearingIndex=null;syncSiteStage(q.t.build);dropGoods(v,null,'stone',SURFACE_STONE);message('岩石已凿开，石料待运。');refreshHUD()}}
+    if(q.progress>=1){
+     q.worker=null;
+     if(completeSurfaceRock(v,null,q.t)){board.clearingIndex=null;syncSiteStage(q.t.build);dropGoods(v,null,'stone',SURFACE_STONE);message('岩石已凿开，石料待运。');refreshHUD()}
+     else releaseVillager(v);
+    }}
   }
   else if(v.state==='working'&&v.job){
     if(productionStockStopped(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){releaseVillager(v);continue}
    const increment=v.job.type==='stonePit'?dt*6/stoneSeconds():dt;
    // R10-B：农田周期与 16-fields.js 的岗位估算共用 farmActionDuration(v)：
    // p2.workInterval(v)（幸福/宿舍等个人修正）/工具速度 η。
-   // 当前标准锚点：满工具 6s，无工具 η=.65 时约 9.23s；其它工种仍走 workInterval。
+   // 农田、劈柴、采矿、采伐、采集的基础节拍为满工具6s，无工具约9.23s；登记动态cycle，补种不受工具影响。
+   // 其它工种仍沿用各自固定周期或 workInterval。
    let interval;
    // 水磨/议事厅手磨周期登记在 p2.jobs.mill/hall.cycle（49-economy.js）；
    // 农田周期与 16-fields.js 岗位估算共用 farmActionDuration(v)。
    const processingRule=p2.jobs[v.job.type];
-   if(processingRule?.cycle)interval=processingRule.cycle;
+   if(typeof processingRule?.cycle==='function')interval=processingRule.cycle(v);
+   else if(processingRule?.cycle)interval=processingRule.cycle;
    else if(typeof isField==='function'&&isField(v.job)&&typeof farmActionDuration==='function')interval=farmActionDuration(v);
    else interval=p2.workInterval(v);
    advanceProductionClock(v,interval,increment);
@@ -823,7 +840,7 @@ function stepVillagers(dt){
      b.sownYears[v.bed]=year;
      const amount=+(fieldCrop.yield*p2.fieldYieldMult(v,b)).toFixed(2);
       delete v.workCycleBasis;
-     p2.afterCycle(v,b);
+     completeToolAction(v,b,'harvest');
      const continuing=continueFieldWork(v,b);
      dropGoods(v,b,fieldCrop.goods,amount,0,false,continuing,fieldCrop.foodKind??null);
      continue;
@@ -832,7 +849,7 @@ function stepVillagers(dt){
     // 采集/狩猎与其它岗位一样走 p2.jobs[*].work（内部读同一份公共林食账本）。
     if(productionJobStopped(b))releaseVillager(v);
     // 仅 work() 返回 true（实际产出）时计周期磨损；stonePit 每批 4 点，其余 1 点。
-    else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b)){delete v.workCycleBasis;p2.afterCycle(v,b,b.type==='stonePit'?4:1)}}
+    else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b)){delete v.workCycleBasis;completeToolAction(v,b,productionToolAction(b))}}
    }
   }
   const tile=grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)];

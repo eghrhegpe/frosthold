@@ -43,6 +43,15 @@ p2.placeRules.mine=(x,z,rot,cells)=>p2MineHasRock(x,z);
 const P2_NO_TOOL_POST_TYPES=['blacksmith','hall','mill','tailor','bakery','school','market','tradingPost'];
 // 服务岗位的工作周期也不计工具磨损（铁匠铺/裁缝保持既有磨损行为不变）。
 const P2_NO_TOOL_WEAR_TYPES=['school','market','tradingPost'];
+// Wear belongs to a completed action, not to the building that will eventually occupy a site.
+const TOOL_WEAR_POINTS=Object.freeze({production:1,harvest:1,stonePit:4,surfaceRock:20,service:0});
+function completeToolAction(v,b,action){
+  if(!Object.hasOwn(TOOL_WEAR_POINTS,action))throw new Error('unknown tool wear action '+action);
+  return p2.afterCycle(v,b,TOOL_WEAR_POINTS[action],action);
+}
+function productionToolAction(b){
+  return b.type==='stonePit'?'stonePit':P2_NO_TOOL_WEAR_TYPES.includes(b.type)?'service':'production';
+}
 function p2ToolPosts(){
   let n=0;
   for(const b of buildings){
@@ -87,13 +96,18 @@ function toolFactor(coverage){return P2_NO_TOOL_MULT+(1-P2_NO_TOOL_MULT)*coverag
 let toolStepEpoch=null;
 function beginToolStep(){
   const previous=toolStepEpoch;
-  toolStepEpoch={actual:actualToolUsers(),stock:Math.max(0,Number(resources.tools)||0),posts:p2ToolPosts()};
+  const stock=Math.max(0,Number(resources.tools)||0);
+  // Keep immutable coverage and a separate, depleting wear budget. A delivery
+  // in this substep cannot make a new tool eligible for old completed work.
+  toolStepEpoch={actual:actualToolUsers(),stock,wearStock:stock,posts:p2ToolPosts()};
   return previous;
 }
 function endToolStep(previous){toolStepEpoch=previous;}
 function p2ToolActual(){return toolStepEpoch?.actual??actualToolUsers();}
 function p2ToolCoverage(){return toolCoverage(toolStepEpoch?.stock??resources.tools,p2ToolActual());}
 function p2ToolMult(){return toolFactor(p2ToolCoverage());}
+// Speed-capitalized jobs share the same personal duration and frozen execution coverage.
+function toolSpeedWorkInterval(v){return p2.workInterval(v)/p2ToolMult();}
 // 派工估算固定用名义编制和本步工具存量，不读实际使用人数，从而切断编制反馈环。
 function p2ToolPlanCoverage(){return toolCoverage(toolStepEpoch?.stock??resources.tools,toolStepEpoch?.posts??p2ToolPosts());}
 function p2ToolPlanMult(){return toolFactor(p2ToolPlanCoverage());}
@@ -106,12 +120,12 @@ p2.tools={posts:p2ToolPosts,cap:p2ToolCap,autoTarget:p2ToolAutoTarget,mult:p2Too
 
 // ── 生产工种：矿场 / 铁匠铺 ─────────────────────────────────────────────────────────
 p2.jobs.mine={
-  stockKey:'ore',
+  stockKey:'ore',cycle:toolSpeedWorkInterval,
   canAssign(b,v){return p2MineHasRock(b.x,b.z)},
   work(v,b){
     if(!p2MineHasRock(b.x,b.z)){releaseVillager(v);message('矿场附近的岩石露头已采尽，请靠近原岩格建造。');return false}
     const recipe=buildingDefs.mine.recipe.outputs;
-    dropGoods(v,b,'ore',+(recipe.ore*p2.yieldMult(v,b)).toFixed(2));
+    dropGoods(v,b,'ore',+(recipe.ore*p2.nonToolYieldMult(v,b)).toFixed(2));
     return true;
   },
 };
@@ -135,8 +149,8 @@ p2.jobs.blacksmith={
 
 
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
-// 非工具产量因素共享一处；普通工种仍从工具倍率开始按原次序乘算。
-// 农田工具已影响播收工时，不再重复降低每畦产量。霜害标记仅在本次收获消费一次。
+// 非工具产量因素共享一处；尚未迁移的工种仍从工具倍率开始按原次序乘算。
+// 农田、劈柴、采矿、采伐和采集的工具仅影响工时，不重复降低每批产量；霜害标记仅在收获消费一次。
 function applyNonToolYieldFactors(v,b,mult=1){
   if(typeof schoolYieldFactor==='function')mult*=schoolYieldFactor(v);
   if(typeof marketYieldFactor==='function')mult*=marketYieldFactor(v);
@@ -144,14 +158,27 @@ function applyNonToolYieldFactors(v,b,mult=1){
   return mult;
 }
 p2.yieldMult=function(v,b){return applyNonToolYieldFactors(v,b,p2ToolMult())};
-p2.fieldYieldMult=function(v,b){return applyNonToolYieldFactors(v,b)};
-p2.afterCycle=(v,b,wear=1)=>{
-  if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
-  if(resources.tools>0){
+p2.nonToolYieldMult=function(v,b){return applyNonToolYieldFactors(v,b)};
+p2.fieldYieldMult=p2.nonToolYieldMult;
+p2.afterCycle=(v,b,wear=1,action=null)=>{
+  // Numeric-only calls remain compatible with historical fixtures. Actual gameplay supplies
+  // an action and cannot accidentally inherit the future building's service exemption.
+  if(action!==null){
+    if(!Object.hasOwn(TOOL_WEAR_POINTS,action))throw new Error('unknown tool wear action '+action);
+    wear=TOOL_WEAR_POINTS[action];
+  }else if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
+  if(!(wear>0))return;
+  // Outside a world substep (legacy direct calls), preserve live inventory
+  // semantics. Within a substep, only tools already present at its start can
+  // pay wear. Keep the historical threshold remainder, even when stock is 0.
+  const eligible=Math.min(resources.tools,toolStepEpoch?.wearStock??resources.tools);
+  if(eligible>0){
     resources.toolWear=(resources.toolWear||0)+wear;
     if(resources.toolWear>=P2_TOOL_WEAR_LIMIT){
       resources.toolWear-=P2_TOOL_WEAR_LIMIT;
-      resources.tools=Math.max(0,resources.tools-1);
+      const spent=Math.min(1,eligible);
+      resources.tools=Math.max(0,resources.tools-spent);
+      if(toolStepEpoch)toolStepEpoch.wearStock=Math.max(0,toolStepEpoch.wearStock-spent);
     }
   }
 };
@@ -162,7 +189,7 @@ p2.addBuildButton('blacksmith','🔨 铁匠铺 · 25木10石');
 p2.pages.newBuild.push(['mine','矿场','20 木材 + 10 石料','靠近金色岩格采铁，清障后仍可采铁']);
 p2.pages.newBuild.push(['blacksmith','铁匠铺','25 木材 + 10 石料','铁矿石与木材锻造工具，配齐后采石工时减半']);
 p2.pages.productionTypes.push('mine','blacksmith');
-p2.pages.productionDesc.mine='靠近金色岩格采铁，清障后仍可采铁：每 6 秒产出 1 铁矿石并运回堆场（清过的岩格仍可采铁）';
+p2.pages.productionDesc.mine='靠近金色岩格采铁（清障后仍可采）：每批基础产出 1 铁矿石，工具只缩短作业工时（正常幸福时满工具6秒、徒手约9.23秒），再运回堆场';
 p2.pages.productionDesc.blacksmith='每 6 秒消耗 2 铁矿石 + 1 木材锻造 1 工具并运回堆场（工具上限 30，不受无工具减产影响）';
 p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(resources.ore||0)} / 工具 ${Math.floor(resources.tools||0)}/${p2ToolCap()}`);
 

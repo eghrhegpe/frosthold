@@ -4,7 +4,7 @@
 | 角色 | 负责 | 绝不碰 |
 |---|---|---|
 | 主代理（整合者） | 分诊拆任务、建 worktree/分支、写 prompt 派单、非阻塞轮询、代码审查、合并、统一 `node build.mjs` 与全量验证、看截图、同步 `README.md` / `REPORT.md`、清理 worktree | —— 唯一允许合并 main、改 `REPORT.md`、推送的人 |
-| 子代理（doubao CLI） | 只在分配的 worktree 里实现、自己 `node build.mjs` + `node tests\core.mjs`（必要时跑相关浏览器子集）、只 `git add` 授权范围内的文件并提交、中文汇报 | 其它文件、`REPORT.md`、`tests/golden.json`、`frosthold-threejs.html`、切分支 / push / 装包 |
+| 子代理（doubao CLI） | 只在分配的 worktree 里实现、自己 `node build.mjs` + `npm run test:changed -- --base=origin/main --reuse`（按改动域短组，必要时跑相关浏览器场景）、只 `git add` 授权范围内的文件并提交、中文汇报 | 其它文件、`REPORT.md`、`tests/golden.json`、`frosthold-threejs.html`、切分支 / push / 装包 |
 
 **推理强度怎么选**（模型一律默认 DeepSeek V4.1 Flash，禁用 Pro）：
 
@@ -14,7 +14,7 @@
 | 跨多文件新系统（如切片 1.1 改 9 个文件）、需读大量现有代码、自己写并调浏览器断言 | `--effort medium` |
 | 高风险重构、跨模块契约设计、打回 2 轮仍不过 | **主代理直接做**，不外包 |
 
-**派单 prompt 必须写死**：工作目录是当前 worktree；允许改的精确文件清单（写入范围互不相交）；契约/数值/文案/测试编号；必须自己 build + `core.mjs` 并贴输出；必须 commit 且只提交自己的文件；禁止 push / 装包 / 切分支 / `--update-golden`；失败就 `git checkout -- .` 不提交并说明。
+**派单 prompt 必须写死**：工作目录是当前 worktree；允许改的精确文件清单（写入范围互不相交）；契约/数值/文案/测试编号；必须自己 build + `npm run test:changed -- --base=origin/main --reuse` 并贴输出（不要无条件跑 core/全量 audit）；必须 commit 且只提交自己的文件；禁止 push / 装包 / 切分支 / `--update-golden`；失败就 `git checkout -- .` 不提交并说明。
 ## 2. 非阻塞流水线（重要）
 **原则**：不要用一个 sleep 死等最慢的子代理。每 15 s 扫一次，任一子代理日志最后一行出现 `EXIT=` 就**立刻**处理它：**(a)** 读日志与 `git diff`，**(b)** 代码审查（第 3 节），**(c)** 通过则合并 main 并 `node build.mjs`，**(d)** 把队列下一个任务派进空出的槽位；慢任务（如 220 s 的 medium）继续在后台跑。实测：先发 A/B/C，B、C 约 50 s 完成即刻合并并追加 D/E/F/G，A 在后台继续，5 路并行互不阻塞（`REPORT.md` 第十八节）。
 
@@ -92,23 +92,20 @@ Get-Content -Raw -Encoding utf8 "_split\feedback-<name>-r1.txt" |
 审查未通过（第 1 轮）。仍在当前 worktree 内修复并追加一个新 commit，不要合并，不要改授权范围外的文件。
 1. 问题：<一句话说清哪里不对>  证据：<文件:行号 或 实际输出，例：tests/core.mjs 的 T8.3 只打印未断言>  期望：<改成什么、断言什么、数值/文案是什么>
 2. 问题：……  证据：……  期望：……
-验证命令（全部跑完并贴输出）：node build.mjs；node tests\core.mjs；& "<python路径>" tests\audit.py frosthold-threejs.html <相关场景编号>
+验证命令（全部跑完并贴输出）：node build.mjs；npm run test:changed -- --base=origin/main --reuse（或对应的相关短测试组/浏览器场景号）
 提交要求：只 git add <你的文件>，git commit -m "fix(<范围>): <摘要>"；不要提交 html / golden.json / REPORT.md。
 完成后中文汇报：改了什么、测试输出、新 commit hash。
 ```
 - 最多打回 **2 轮**（r1、r2）；第 2 轮仍不过 → 主代理接管自己修，或放弃该分支（`git worktree remove --force` + `git branch -D`）并把结论写进 `REPORT.md`。
 - resume 日志必须写新文件名（`<name>.r1.log`）：旧日志最后一行已是 `EXIT=`，复用会被轮询误判为已完成。
 ## 4. 合并与收口
-每合入一个分支就 `node build.mjs` 重建 html；整批合完后在主仓根目录全量验证：
+每合入一个分支就 `node build.mjs` 重建 html；整批合完后用累计变更选测，不重复跑每个分支的全量套件：
 ```powershell
 node build.mjs
-node tests\core.mjs
-python tests\audit.py frosthold-threejs.html
-python tests\check_align.py frosthold-threejs.html
-python tests\profile.py frosthold-threejs.html
-python tests\shots.py frosthold-threejs.html
+npm run test:changed -- --base=last-verified --record-base
 ```
-- **浏览器测试**有跨 worktree 文件锁自动排队，串行跑即可；子代理只跑相关子集（如 `python tests\audit.py frosthold-threejs.html s14`）。
+首次没有 `.test-integration/main-baseline.json` 时显式传 `--base=<上次集成提交>`（`last-verified` 缺失会报错而不是回退 `HEAD~1`）；已有基线后普通推进不得用显式 base 跳过覆盖范围，重建须用 `full --base=<commit> --record-base --reset-baseline`；集成基线只在主 worktree 的 `main` 分支、干净树、全部通过且测试前后 HEAD/树/祖先关系未变时，在基线锁内复核旧基线后推进（并发推进只有一个成功），quick 不推进；普通 worktree 只共享 `.git/frosthold-test-cache/` 中的收据/日志，不推进集成基线。显式全量/发布门禁才跑 `npm run test:full` / `npm run test:release`（完整 core、全量浏览器审计、长期模拟）。
+- **浏览器测试**有跨 worktree FIFO 文件锁自动排队（默认排队/等待持有者各最多 300 秒）；子代理按功能域运行短组或单个相关场景（如 `python tests/audit.py frosthold-threejs.html s14`），不要每个分支跑全量 `audit.py`。
 - **audit 场景文件约定**：新场景写到 `tests/scenarios/s<N>_<name>.py`（文件名数字即场景号，如 `s20_tools.py` → `s20`），导出 `def scenario(pw, url):`，`audit.py` 自动发现并按号注册；`s18` 仍在 `audit.py` 内。新增前先 `Get-ChildItem tests\scenarios` 与 `audit.py` 的 `SCENARIOS` 看当前最大号，从下一个号顺延（当前已用到 `s22`，下个是 `s23`）。
 - **人工看截图**：真的打开 `tests\shots\` 的图看（新 HUD / 新建筑 / 新页面行是否遮挡、错位、移动端溢出），不能只看 PASS。
 - **文档同步**：`README.md` 的状态行、测试计数与命令表；`REPORT.md` 顶部结论行 + 新增一节（批次表、全量验证、文档同步、风险）。只由主代理改。

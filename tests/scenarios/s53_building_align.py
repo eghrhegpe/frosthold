@@ -1,10 +1,5 @@
-"""Verify that each building's visual mesh is centred on the tiles it occupies.
-
-Run: python tests/check_align.py frosthold-threejs.html
-"""
-import sys, json
-from playwright.sync_api import sync_playwright
-import harness
+"""S53: 建筑视觉网格中心与占地格质心对齐（原 tests/check_align.py 的浏览器契约）。"""
+from audit import check, open_game, launch
 
 JS = r"""
 () => {
@@ -41,26 +36,18 @@ JS = r"""
 }
 """
 
-if __name__ == "__main__":
-    html = sys.argv[1]
-    httpd, url = harness.serve(html)
-    with sync_playwright() as pw:
-        browser, ctx = harness.launch(pw, 1280, 800)
-        page = ctx.new_page()
-        errs = []
-        page.on("pageerror", lambda e: errs.append(str(e)))
-        page.goto(url, wait_until="load", timeout=60000)
-        page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
-        page.wait_for_timeout(800)
-        rows = page.evaluate(JS)
-        bad = 0; n = 0
-        for r in rows:
-            if r.get("skipped"):
-                print("SKIP", r); continue
-            n += 1
-            ok = abs(r["dx"]) < 0.01 and abs(r["dz"]) < 0.01 and (r["sdx"] is None or (abs(r["sdx"]) < 0.01 and abs(r["sdz"]) < 0.01))
-            if not ok: bad += 1
-            print(("PASS" if ok else "FAIL"), json.dumps(r, ensure_ascii=False))
-        print("ALIGN SUMMARY:", n - bad, "ok,", bad, "bad, pageerrors:", errs[:2])
-        browser.close()
-    httpd.shutdown()
+
+def scenario(pw, url):
+    print("\n=== S53 building mesh alignment on occupied tiles ===")
+    b, ctx = launch(pw, 1280, 800)
+    page, errs, _ = open_game(ctx, url)
+    page.wait_for_timeout(500)
+    rows = page.evaluate(JS)
+    for i, r in enumerate(rows, 1):
+        if r.get("skipped"):
+            check(f"S53.{i} skipped placement {r.get('type')}", False, r)
+            continue
+        ok = abs(r["dx"]) < 0.01 and abs(r["dz"]) < 0.01 and (r["sdx"] is None or (abs(r["sdx"]) < 0.01 and abs(r["sdz"]) < 0.01))
+        check(f"S53.{i} {r['type']} {r['note']} mesh centred (dx={r['dx']}, dz={r['dz']})", ok, r)
+    check("S53.pageerrors no page errors during placement/rotation alignment audit", len(errs) == 0, errs[:3])
+    b.close(); ctx.close()

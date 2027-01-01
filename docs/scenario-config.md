@@ -14,7 +14,7 @@ const SCENARIO = {
   policies: {
     forestry: { defaultPlant: true },
     immigration: { mode: 'growth' },          // 住房/口粮/健康达标后 20s 自然接纳 1 人
-    forage: { perTreeSeasonYield: 1.5 },      // 公共林食账本：采集/狩猎共享每树每季 1.5 粮
+    forage: { perTreeSeasonYield: 0.75, perCellSeasonYield: 1 }, // 公共林食账本：森林式采猎共享成树与林格额度
     labor: { fixedPosts: true, autoFarmHarvest: true },
     production: { fuel: { housingHeat: true } },
     storage: { millOutputHeadroom: 12 },
@@ -68,14 +68,7 @@ node build.mjs
 node tests/core.mjs
 node tests/core.mjs --longrun --years=1,5,10
 node tests/core.mjs --lesson30
-python3 tests/world_manager.py
-python3 tests/audit.py frosthold-threejs.html s39 s41
-python3 tests/first30_browser.py
-python3 tests/world_lifecycle.py
-python3 tests/starter_layout.py
-python3 tests/inspect_browser.py
-python3 tests/quick_panels.py
-python3 tests/check_align.py frosthold-threejs.html
+python3 tests/audit.py frosthold-threejs.html s39 s41 s48 s49 s50 s51 s52 s53
 node tests/budget.mjs
 for f in tests/verify_*.mjs; do node "$f" || break; done
 node tests/persistence-robustness.mjs

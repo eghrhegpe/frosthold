@@ -4,33 +4,76 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {execFileSync} from 'node:child_process';
-import {matrix,select,diffPaths,dependencies,fingerprint,resultOK,reusable} from '../tools/test-plan.mjs';
+import {execFileSync,spawn} from 'node:child_process';
+import {matrix,select,diffPaths,dependencies,dependenciesForGroup,fingerprint,resultOK,reusable,checkReuse,readBaseline,writeBaseline,verifyAndAdvanceBaseline,defaultBaselineFile,defaultCacheDir,cacheLayout,executeGroupWithCache,parseOptions,planMetrics,planWarnings,resultWarnings,historyLowHit,runtime,mainWorktreeRoot,baselineLockDir,baselineLockKey,acquireFlightLock} from '../tools/test-plan.mjs';
 let passed=0;const test=(label,fn)=>{fn();console.log('PASS',label);passed++;};
 const ids=(files,mode)=>select(files,mode).selected.map(g=>g.id),must=(files,expected)=>{const chosen=ids(files);for(const x of expected)assert.ok(chosen.includes(x),`${files}: missing ${x}`);};
 // Paths from actual historical main commits (do not require a full Git history for routine execution).
 const cases=[
  ['5e9d6eb',['src/10-defs-buildings.js','src/12-p2-tools.js'],['zero-start','economy-quick','persistence','challenge-contract','core']],
  ['0e70b0d',['docs/economy-conservation-oracle.md','package.json','tests/economy-conservation.mjs'],['selector','economy-quick','economy-full']],
- ['72e0904',['src/31-placement.js','src/61-game-api.js','experiments/play-cli.mjs','tests/game-api.mjs','tests/scenarios/s42_build_area_placement.py'],['api','site','fields','browser']],
- ['ba47c5a',['src/61-game-api.js','tests/game-api.mjs','tests/scenarios/s43_build_area_partial_preview.py'],['api','browser']],
- ['49dbcee',['src/31-placement.js','src/62-game-snapshot.js','experiments/game-api.mjs','tests/snapshot.mjs','tests/audit.py'],['api','site','snapshot','persistence','browser','core']],
- ['3f12665',['src/60-persistence-loop.js','tests/snapshot.mjs','experiments/beam-search.mjs'],['snapshot','persistence','api','core']],
- ['cada46d',['src/30-bootstrap-input.js','src/template.html','src/ui/mobile.css','tests/ui_visual_quality.py'],['browser','budget','core']],
+ ['72e0904',['src/31-placement.js','src/61-game-api.js','experiments/play-cli.mjs','tests/game-api.mjs','tests/scenarios/s42_build_area_placement.py'],['api','site','snapshot','browser-build','browser-build-area','browser-management','browser-controls']],
+ ['ba47c5a',['src/61-game-api.js','tests/game-api.mjs','tests/scenarios/s43_build_area_partial_preview.py'],['api','browser-management','browser-controls','browser-build-area']],
+ ['49dbcee',['src/31-placement.js','src/62-game-snapshot.js','experiments/game-api.mjs','tests/snapshot.mjs','tests/audit.py'],['api','site','snapshot','persistence','browser-build','browser-build-area','browser-save','browser-management','browser-smoke']],
+ ['3f12665',['src/60-persistence-loop.js','tests/snapshot.mjs','experiments/beam-search.mjs'],['snapshot','persistence','api','browser-save']],
+ ['cada46d',['src/30-bootstrap-input.js','src/template.html','src/ui/mobile.css','tests/ui_visual_quality.py'],['budget','browser-hud','browser-pages','browser-build','browser-roads','browser-mobile','browser-visual']],
  ['ae791df',['docs/game-api-and-autonomous.md','docs/plot-batch-benchmark.md'],[]],
  ['7b4021c',['docs/game-api-and-autonomous.md','tests/snapshot.mjs'],['snapshot']]
 ];
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
-test('critical single-file causes do not need coincident test edits',()=>{must(['src/12-p2-tools.js'],['zero-start','economy-quick','challenge-contract']);must(['src/12b-stone.js'],['economy-quick']);must(['src/42-harvest.js'],['economy-quick']);must(['src/61-game-api.js'],['api']);must(['src/62-game-snapshot.js'],['snapshot','persistence']);must(['tests/scenarios/s44_mobile_build_area_preview.py'],['browser','budget']);must(['tests/challenge_golden.json'],['challenge-contract','release-longrun']);});
+test('critical single-file causes do not need coincident test edits',()=>{must(['src/12-p2-tools.js'],['zero-start','economy-quick','challenge-contract']);must(['src/12b-stone.js'],['economy-quick']);must(['src/42-harvest.js'],['economy-quick']);must(['src/61-game-api.js'],['api']);must(['src/62-game-snapshot.js'],['snapshot','persistence','browser-save']);must(['tests/scenarios/s44_mobile_build_area_preview.py'],['browser-build-area','budget']);must(['tests/challenge_golden.json'],['challenge-contract','core']);});
 test('changed-domain selector covers unified demolish, mobile planning and snapshot changes',()=>{
- must(['src/31-placement.js','tests/scenarios/s45_unified_demolish.py'],['browser-build','site','api','budget']);
- must(['src/32-map-input.js','tests/scenarios/s46_interaction_contracts.py'],['browser','browser-build','budget']);
- must(['src/62-game-snapshot.js','src/49-economy.js','tests/snapshot.mjs'],['snapshot','persistence','api','core','browser']);
+ must(['src/31-placement.js','tests/scenarios/s45_unified_demolish.py'],['browser-build','browser-build-area','site','api','budget']);
+ must(['src/32-map-input.js','tests/scenarios/s46_interaction_contracts.py'],['browser-mobile','browser-build','browser-roads','budget','site']);
+ const snap=ids(['src/62-game-snapshot.js']);assert.ok(snap.includes('snapshot')&&snap.includes('persistence')&&snap.includes('browser-save'));assert.ok(!snap.includes('browser')&&!snap.includes('core'));
  const browser=matrix.groups.find(g=>g.id==='browser');
  assert.ok(!browser.commands.flat().some(x=>x.includes('touch_browser')),'browser group must not keep retired touch_browser entry');
- const build=matrix.groups.find(g=>g.id==='browser-build');
- const auditCmd=build.commands.find(c=>c.includes('tests/audit.py'));
- assert.ok(auditCmd&&auditCmd.includes('s45')&&auditCmd.includes('s46'),'browser-build should include unified demolish and interaction contracts scenarios');
+ const auditCmd=id=>matrix.groups.find(g=>g.id===id).commands.find(c=>c.includes('tests/audit.py'));
+ assert.ok(auditCmd('browser-build').includes('s45')&&!auditCmd('browser-build').includes('s46'));
+ assert.ok(auditCmd('browser-mobile').includes('s46'));
+ assert.ok(['s42','s43','s44'].every(x=>auditCmd('browser-build-area').includes(x)));
+ assert.ok(['s37','s38'].every(x=>auditCmd('browser-management').includes(x))&&auditCmd('browser-controls').includes('s40'));
+ assert.ok(auditCmd('browser-world').includes('s48'));
+ assert.ok(auditCmd('browser-panels').includes('s49'));
+ assert.ok(auditCmd('browser-inspector').includes('s50'));
+ assert.ok(auditCmd('browser-visual').includes('s51'));
+ assert.ok(auditCmd('browser-save').includes('s52'));
+ assert.ok(auditCmd('browser-geometry').includes('s53')&&!matrix.groups.find(g=>g.id==='browser-geometry').commands.flat().some(x=>x.includes('check_align')));
+ assert.ok(!auditCmd('browser').includes('first30_browser')&&!auditCmd('browser').includes('check_align'));
+ must(['tests/scenarios/s48_world_lifecycle.py'],['browser-world','budget']);
+ must(['tests/scenarios/s49_hud_panels.py'],['browser-panels','budget']);
+ must(['tests/scenarios/s50_inspector_catalog.py'],['browser-inspector','budget']);
+ must(['tests/scenarios/s51_ui_visual_quality.py'],['browser-visual','budget']);
+ must(['tests/scenarios/s52_first30_entry.py'],['browser-save','budget']);
+ must(['tests/scenarios/s53_building_align.py'],['browser-geometry','budget']);
+ must(['tests/ui_visual_quality.py'],['browser-visual','budget']);
+ must(['tests/first30_browser.py'],['browser-save','budget']);
+ must(['tests/world_manager.py'],['browser-world','budget']);
+ must(['tests/quick_panels.py'],['browser-panels','budget']);
+ must(['tests/inspect_browser.py'],['browser-inspector','budget']);
+ must(['tests/check_align.py'],['browser-geometry','budget']);
+});
+test('granular browser groups compress hot UI changes without core or full browser',()=>{
+ const cases=[
+  ['src/35-hud.js',['browser-hud'],60],
+  ['src/70-pages.js',['browser-pages','browser-guidance','browser-controls','browser-world'],220],
+  ['src/31-placement.js',['browser-build','browser-build-area','api','site'],200],
+  ['src/32-map-input.js',['browser-mobile','browser-roads','browser-build'],150],
+  ['src/buildings/bakery.js',['browser-geometry','browser-build'],90],
+  ['src/68-lesson-ui.js',['challenge-contract','architecture-isolation','browser-guidance'],90],
+  ['src/60-persistence-loop.js',['persistence','snapshot','browser-save'],90],
+  ['src/16-fields.js',['fields','browser-farm','browser-inspector'],140],
+  ['src/12c-building-buffers.js',['browser-production'],140],
+  ['src/69-mobile-tools.js',['browser-mobile','browser-hud','browser-build-area','browser-panels'],230],
+  ['src/template.html',['browser-hud','browser-pages','browser-build','browser-mobile'],200]
+ ];
+ for(const [file,expected,max] of cases){
+  const s=select([file]);const got=s.selected.map(g=>g.id);const secs=s.selected.reduce((n,g)=>n+g.seconds,0);
+  for(const x of expected)assert.ok(got.includes(x),file+' missing '+x+' got '+got.join(','));
+  assert.ok(!got.includes('core'),file+' must not trigger core');
+  assert.ok(!got.includes('browser'),file+' must not trigger full browser');
+  assert.ok(secs<=max,file+' expected '+secs+' <= '+max);
+ }
 });
 test('unknown source and unresolved Git enlarge, never guess safe',()=>{for(const file of ['src/999-unmapped.js','src/16-new-unknown.js','<unresolved-git-diff>','../unsafe']){const p=select([file]);assert.ok(p.unknown.length);assert.ok(p.selected.some(g=>g.id==='core'));assert.ok(p.selected.some(g=>g.id==='browser'));}});
 test('release includes unchanged full and long cases with independent axes',()=>{const full=ids([],'full'),rel=ids([],'release');assert.ok(full.every(x=>rel.includes(x)));assert.ok(['release-longrun','release-bootstrap','browser','material-full','economy-full','core'].every(x=>rel.includes(x)));const long=matrix.groups.find(g=>g.id==='release-longrun');assert.deepEqual(long.coverage.years,[1,5,10]);assert.ok(long.commands[0].includes('--years=1,5,10'));});
@@ -58,12 +101,220 @@ test('actual tool coverage contract selected; shortened result rejected',()=>{
  const full=[1,2,3,4,5,6,7].map(n=>'PASS C'+n+' exact').join('\n')+'\nTOOL-COVERAGE-CONTRACTS 7/7 (short fixtures)';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS C7 exact','')));
 });
+test('woodcutter speed contract selected; missing half-coverage result rejected',()=>{
+ const cmd=['node','tests/woodcutter-speed.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=[0,1,2].map(n=>'PASS WS1 constant stock '+n+' exact').concat([2,3,4,5,6,7,8].map(n=>'PASS WS'+n+' exact')).join('\n')+'\nWOODCUTTER-SPEED-CONTRACTS 10/10';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS WS1 constant stock 1 exact','')));
+});
+test('mine speed contract selected; missing legal bootstrap rejected',()=>{
+ const cmd=['node','tests/mine-speed.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=[0,1,2].map(n=>'PASS MS1 constant stock '+n+' exact').concat([2,3,4,5,6,7,8].map(n=>'PASS MS'+n+' exact')).join('\n')+'\nMINE-SPEED-CONTRACTS 10/10';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS MS8 exact','')));
+});
+test('lumber speed contract selected; missing planting result rejected',()=>{
+ const cmd=['node','tests/lumber-speed.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=['oak','pine'].flatMap(sp=>[0,1,2].map(n=>'PASS LS1 '+sp+' tools='+n).concat([0,2].map(n=>'PASS LS4 planting '+sp+' tools='+n))).concat(['PASS LS2 exact','PASS LS3 exact']).join('\n')+'\nLUMBER-SPEED-CONTRACTS 12/12';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS LS4 planting oak tools=0','')));
+});
+test('gather speed contract selected; missing seasonal quota result rejected',()=>{
+ const cmd=['node','tests/gather-speed.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=[0,1,2].map(n=>'PASS GS1/'+n).concat([2,3,4,5,6,7,8,9].map(n=>'PASS GS'+n+' exact')).join('\n')+'\nGATHER-SPEED-CONTRACTS 11/11';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS GS5 exact','')));
+});
+test('action wear contract selected; missing service-site rock result rejected',()=>{
+ const cmd=['node','tests/tool-wear-actions.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=['house','school','market','tradingPost'].map(t=>'PASS WA1 '+t+' exact').concat([2,3,4,5,6,7,8,9].map(n=>'PASS WA'+n+' exact')).join('\n')+'\nWEAR-ACTION-CONTRACTS 12/12';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS WA1 school exact','')));
+});
+test('forest food visibility selected and cannot be green with truncated results',()=>{
+ const cmd=['node','tests/forest-food-visibility.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=[1,2,3,4].map(n=>'PASS FV'+n+' exact').join('\n')+'\nFOREST-FOOD-VISIBILITY 4/4';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FV4 exact','')));
+});
+test('forest food capacity selected and cannot be green with truncated results',()=>{
+ const cmd=['node','tests/forest-food-capacity.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=[1,2,3,4,5,6,7].map(n=>'PASS FC'+n+' exact').join('\n')+'\nFOREST-FOOD-CAPACITY 7/7';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FC5 exact','')));
+});
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-plan-'));
 try{
  const git=(...a)=>execFileSync('git',a,{cwd:tmp,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(tmp,f)),{recursive:true});fs.writeFileSync(path.join(tmp,f),s);};const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};git('init');write('src/12-p2-tools.js','old');write('docs/readme.md','old');const h1=commit();const first=dependencies(tmp);
  test('actual git docs-only commit preserves exact inputs and reports provenance',()=>{write('docs/readme.md','new');const h2=commit();assert.notEqual(h1,h2);assert.deepEqual(diffPaths(h1,tmp).files,['docs/readme.md']);assert.deepEqual(dependencies(tmp),first);});
  test('actual Git rename includes old/new, plus dirty/untracked files',()=>{git('mv','src/12-p2-tools.js','src/new.js');write('src/new.js','changed');write('tests/new.mjs','untracked');const d=diffPaths('HEAD',tmp);assert.ok(d.dirty);assert.deepEqual(d.files,['src/12-p2-tools.js','src/new.js','tests/new.mjs']);assert.notDeepEqual(dependencies(tmp),first);});
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+test('five consecutive commits stay covered; main integration baseline rejects missing, dirty, failed, HEAD-changed, switched-branch and linked-worktree advances',()=>{
+ const repo=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-baseline-'));
+ let wtPath=null;
+ try{
+  const git=(...a)=>execFileSync('git',a,{cwd:repo,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();
+  const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(repo,f)),{recursive:true});fs.writeFileSync(path.join(repo,f),s);};
+  const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};
+  git('init');git('symbolic-ref','HEAD','refs/heads/main');
+  write('.gitignore','.test-integration/\n');
+  write('src/35-hud.js','v1');write('src/60-persistence-loop.js','v1');write('src/16-fields.js','v1');write('src/12c-building-buffers.js','v1');write('src/31-placement.js','v1');write('docs/readme.md','v1');
+  const h0=commit();const baselineFile=path.join(repo,'.test-integration','main-baseline.json');
+  assert.equal(readBaseline(baselineFile),null);
+  const missing=parseOptions(['changed','--base=last-verified'],{cwd:repo,baselineFile});
+  assert.ok(missing.error&&/missing trusted/.test(missing.error),'missing baseline must error');assert.equal(missing.base,null);assert.ok(!fs.existsSync(baselineFile));
+  const implicit=parseOptions(['changed','--record-base'],{cwd:repo,baselineFile});
+  assert.ok(implicit.error&&/requires --base=last-verified or explicit/.test(implicit.error),'implicit HEAD~1 must not advance baseline');
+  const quickOpts=parseOptions(['quick','--base=HEAD','--record-base'],{cwd:repo,baselineFile});
+  assert.ok(quickOpts.error&&/quick mode cannot advance/.test(quickOpts.error),'quick must never advance baseline');
+  const initialDiff=diffPaths(h0,repo);const initialRecord=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'full',startDiff:initialDiff,baselineAtStart:null,failed:0});
+  assert.ok(initialRecord.recorded);assert.equal(readBaseline(baselineFile).head,h0);
+  const saved=parseOptions(['changed','--base=last-verified','--plan'],{cwd:repo,baselineFile});assert.equal(saved.base,h0);assert.equal(saved.baseSource,'last-verified');assert.equal(saved.baselineAtStart.head,h0);
+  write('src/35-hud.js','v2');const h1=commit();write('src/60-persistence-loop.js','v2');const h2=commit();write('src/16-fields.js','v2');const h3=commit();write('src/12c-building-buffers.js','v2');const h4=commit();write('src/31-placement.js','v2');const h5=commit();
+  const cumulative=diffPaths(h0,repo);assert.equal(cumulative.base,h0);assert.equal(cumulative.head,h5);
+  assert.deepEqual(cumulative.files,['src/12c-building-buffers.js','src/16-fields.js','src/31-placement.js','src/35-hud.js','src/60-persistence-loop.js']);
+  const choices=ids(cumulative.files);for(const x of ['browser-hud','persistence','snapshot','browser-save','fields','browser-farm','browser-production','api','site','browser-build'])assert.ok(choices.includes(x),'5-commit cumulative missing '+x);
+  const quick=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'quick',startDiff:cumulative,baselineAtStart:initialRecord.record,failed:0});assert.ok(!quick.recorded&&/quick/.test(quick.reason));assert.equal(readBaseline(baselineFile).head,h0);
+  const failed=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:cumulative,baselineAtStart:initialRecord.record,failed:1});assert.ok(!failed.recorded&&/failed/.test(failed.reason));assert.equal(readBaseline(baselineFile).head,h0);
+  write('dirty.tmp','x');const dirtyDiff=diffPaths(h0,repo);assert.ok(dirtyDiff.dirty);const dirty=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:dirtyDiff,baselineAtStart:initialRecord.record,failed:0});assert.ok(!dirty.recorded&&/dirty/.test(dirty.reason));fs.unlinkSync(path.join(repo,'dirty.tmp'));
+  assert.ok(!writeBaseline(baselineFile,{schema:1,branch:'main',head:h5,base:h0,mode:'quick',clean:true,testsPassed:true,recordedAt:new Date().toISOString()}),'quick baseline metadata rejected');assert.equal(readBaseline(baselineFile).head,h0);
+  const advanced=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:cumulative,baselineAtStart:initialRecord.record,failed:0});assert.ok(advanced.recorded);assert.equal(readBaseline(baselineFile).head,h5);
+  write('docs/x.md','doc');const h6=commit();const stale=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:cumulative,baselineAtStart:readBaseline(baselineFile),failed:0});assert.ok(!stale.recorded&&/HEAD changed/.test(stale.reason));assert.equal(readBaseline(baselineFile).head,h5);
+  write('src/35-hud.js','v3');const h7=commit();const after=diffPaths(h5,repo);assert.deepEqual(after.files,['docs/x.md','src/35-hud.js']);const afterChoices=ids(after.files);assert.ok(afterChoices.includes('browser-hud'));assert.ok(!afterChoices.includes('persistence'));assert.ok(!afterChoices.includes('browser-farm'));
+  git('checkout','-b','feature/test');const switched=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:after,baselineAtStart:readBaseline(baselineFile),failed:0});assert.ok(!switched.recorded&&/branch is feature\/test/.test(switched.reason));assert.equal(readBaseline(baselineFile).head,h5);git('checkout','main');
+  wtPath=path.join(os.tmpdir(),'frosthold-wt-'+process.pid+'-'+Date.now());git('worktree','add','-b','feature/wt',wtPath,h7);
+  assert.equal(defaultBaselineFile(wtPath),baselineFile,'linked worktree resolves the main baseline path read-only');assert.equal(mainWorktreeRoot(wtPath),repo);
+  const wtStart=diffPaths(h7,wtPath);const wtRes=verifyAndAdvanceBaseline({cwd:wtPath,file:baselineFile,mode:'changed',startDiff:wtStart,baselineAtStart:readBaseline(baselineFile),failed:0});assert.ok(!wtRes.recorded);assert.equal(readBaseline(baselineFile).head,h5);
+ }finally{if(wtPath){try{fs.rmSync(wtPath,{recursive:true,force:true});}catch{}}fs.rmSync(repo,{recursive:true,force:true});}
+});
+test('baseline refuses explicit base jump and serializes concurrent advances with lock CAS',()=>{
+ const repo=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-baseline-jump-')),helperDir=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-baseline-helper-'));
+ try{
+  const git=(...a)=>execFileSync('git',a,{cwd:repo,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();
+  const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(repo,f)),{recursive:true});fs.writeFileSync(path.join(repo,f),s);};
+  const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};
+  git('init');git('symbolic-ref','HEAD','refs/heads/main');write('.gitignore','.test-integration/\n');write('docs/readme.md','v1');const h0=commit();
+  const baselineFile=path.join(repo,'.test-integration','main-baseline.json');
+  const init=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'full',startDiff:diffPaths(h0,repo),baselineAtStart:null,failed:0});assert.ok(init.recorded);
+  write('docs/readme.md','v2');const h1=commit();write('docs/readme.md','v3');const h2=commit();write('docs/readme.md','v4');const h3=commit();
+  const jumpDiff=diffPaths(h3,repo);
+  const jumpOpts=parseOptions(['changed','--base='+h3,'--record-base','--plan'],{cwd:repo,baselineFile});
+  assert.ok(jumpOpts.error&&/skips trusted baseline/.test(jumpOpts.error),'CLI explicit base must not skip baseline commits');
+  const jump=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:jumpDiff,baselineAtStart:readBaseline(baselineFile),failed:0});
+  assert.ok(!jump.recorded&&/does not match trusted integration baseline/.test(jump.reason));assert.equal(readBaseline(baselineFile).head,h0);
+  assert.equal(parseOptions(['changed','--base='+h3,'--plan'],{cwd:repo,baselineFile}).error,null,'explicit base remains allowed for read-only planning');
+  const badReset=parseOptions(['changed','--base='+h3,'--record-base','--reset-baseline'],{cwd:repo,baselineFile});
+  assert.ok(badReset.error&&/requires full mode/.test(badReset.error),'reset baseline must require full mode');
+  const resetOpts=parseOptions(['full','--base='+h3,'--record-base','--reset-baseline'],{cwd:repo,baselineFile});
+  assert.equal(resetOpts.error,null);assert.equal(resetOpts.baselineAtStart.head,h0);
+  const reset=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'full',startDiff:jumpDiff,baselineAtStart:resetOpts.baselineAtStart,failed:0,resetBaseline:true});
+  assert.ok(reset.recorded);assert.equal(readBaseline(baselineFile).head,h3);
+  write('docs/readme.md','v5');const h4=commit();const nextDiff=diffPaths(h3,repo),oldBaseline=readBaseline(baselineFile);
+  const childFile=path.join(helperDir,'advance.mjs'),jobFile=path.join(helperDir,'job.json'),outFile=path.join(helperDir,'out.json');
+  const moduleUrl=new URL('../tools/test-plan.mjs',import.meta.url).href;
+  fs.writeFileSync(childFile,`import fs from 'node:fs';\nimport {verifyAndAdvanceBaseline} from '${moduleUrl}';\nconst job=JSON.parse(fs.readFileSync(process.env.PLAN_JOB_FILE,'utf8'));\nconst r=verifyAndAdvanceBaseline(job);\nfs.writeFileSync(process.env.PLAN_OUT,JSON.stringify(r));\n`);
+  fs.writeFileSync(jobFile,JSON.stringify({cwd:repo,file:baselineFile,mode:'changed',startDiff:nextDiff,baselineAtStart:oldBaseline,failed:0,lockTimeoutMs:5000}));
+  const lock=acquireFlightLock(baselineLockDir(baselineFile),baselineLockKey(baselineFile),1000);assert.ok(lock.acquired);
+  const child=spawn('node',[childFile],{env:{...process.env,PLAN_JOB_FILE:jobFile,PLAN_OUT:outFile},stdio:'ignore'});
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,300);
+  const winner={schema:1,branch:'main',head:h4,base:h3,mode:'changed',clean:true,testsPassed:true,recordedAt:new Date().toISOString()};
+  assert.ok(writeBaseline(baselineFile,winner),'concurrent writer advances baseline while verifier waits');
+  lock.release();
+  const waitStart=Date.now();while(!fs.existsSync(outFile)&&Date.now()-waitStart<5000)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25);
+  const result=JSON.parse(fs.readFileSync(outFile,'utf8'));
+  assert.ok(!result.recorded&&/changed concurrently/.test(result.reason),'waiter must re-read baseline under lock and reject CAS conflict');
+  assert.equal(readBaseline(baselineFile).head,h4);
+  try{child.kill();}catch{}
+ }finally{fs.rmSync(repo,{recursive:true,force:true});fs.rmSync(helperDir,{recursive:true,force:true});}
+});
 const group={id:'sample',commands:[['node','tests/sample.mjs']],coverage:{seed:[11],years:[5],mode:['challenge']}};const key=fingerprint(group,{input:'hash'},{node:'v1'}),text='PASS sample\n',digest=crypto.createHash('sha256').update(text).digest('hex');const receipt={schema:1,status:'passed',fingerprint:key,inputAfter:key,group:'sample',origin:{head:'fixture-head'},ended:new Date().toISOString(),elapsedMs:1,inputs:{input:'hash'},context:{node:'v1'},results:[{argv:group.commands[0],status:0,passed:true,log:'sample.log',logSha256:digest}]};
 test('receipt exact match; changed dependency/seed/config, failure, truncation, corrupt log and external are never reusable',()=>{const read=()=>text;assert.ok(reusable(receipt,group,key,read));assert.ok(!reusable(receipt,{...group,external:true},key,read));assert.ok(!reusable({...receipt,status:'failed'},group,key,read));assert.ok(!reusable({...receipt,origin:null},group,key,read));assert.ok(!reusable({...receipt,inputs:{input:'wrong'}},group,key,read));assert.ok(!reusable({...receipt,results:[]},group,key,read));assert.ok(!reusable(receipt,group,key,()=>text+'!'));assert.ok(!reusable(receipt,group,fingerprint(group,{input:'changed'},{node:'v1'}),read));assert.notEqual(key,fingerprint({...group,coverage:{...group.coverage,years:[1]}},{input:'hash'},{node:'v1'}));assert.notEqual(key,fingerprint(group,{input:'hash'},{node:'v2'}));});
+test('cache diagnostics: shared worktree cache, cold/warm timing, concurrent singleflight, isolation and corrupt/failed/context guards',()=>{
+ const repo=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-cache-')),helperDir=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-cache-helper-'));
+ const countFile=path.join(helperDir,'count.txt'),childFile=path.join(helperDir,'child-run.mjs'),planModuleUrl=new URL('../tools/test-plan.mjs',import.meta.url).href;
+ let wtPath=null,jobSeq=0;
+ try{
+  const git=(...a)=>execFileSync('git',a,{cwd:repo,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();
+  const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(repo,f)),{recursive:true});fs.writeFileSync(path.join(repo,f),s);};
+  const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};
+  const runScript=`import fs from 'node:fs';\nconst countFile=process.env.FIXTURE_COUNT;\nlet count=0;try{count=Number(fs.readFileSync(countFile,'utf8'))||0;}catch{}\nfs.writeFileSync(countFile,String(count+1));\nconst sleepMs=Number(process.env.FIXTURE_SLEEP_MS||0);\nif(sleepMs>0)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,sleepMs);\nif(process.env.FIXTURE_FAIL==='1'){console.log('FAIL fixture');process.exit(1);}\nconsole.log('PASS fixture',count+1);\n`;
+  git('init');git('symbolic-ref','HEAD','refs/heads/main');write('run.mjs',runScript);write('input.txt','input-v1');write('unrelated.js','u1');write('docs/readme.md','d1');const baseHead=commit();
+  process.env.FIXTURE_COUNT=countFile;
+  const reset=()=>fs.writeFileSync(countFile,'0'),count=()=>Number(fs.readFileSync(countFile,'utf8')||0);
+  const fixtureGroup=id=>({id,seconds:2,commands:[['node','run.mjs']],coverage:{mode:['fixture'],years:[0]},cacheInputs:['run.mjs','input.txt']});
+  fs.writeFileSync(childFile,`import fs from 'node:fs';\nimport {executeGroupWithCache} from '${planModuleUrl}';\nconst job=JSON.parse(fs.readFileSync(process.env.PLAN_JOB_FILE,'utf8'));\nconst r=executeGroupWithCache(job.group,job.opts);\nfs.writeFileSync(process.env.PLAN_OUT,JSON.stringify(r));\n`);
+  const q=p=>`'${String(p).replace(/'/g,"'\\''")}'`;
+  const runJob=(cwd,group,opts={},env={})=>{
+   const n=++jobSeq,jobFile=path.join(helperDir,'job-'+n+'.json'),outFile=path.join(helperDir,'out-'+n+'.json');
+   fs.writeFileSync(jobFile,JSON.stringify({group,opts:{cwd,...opts}}));
+   execFileSync('node',[childFile],{cwd:helperDir,env:{...process.env,FIXTURE_COUNT:countFile,PLAN_JOB_FILE:jobFile,PLAN_OUT:outFile,...env},stdio:['ignore','pipe','pipe'],encoding:'utf8'});
+   return JSON.parse(fs.readFileSync(outFile,'utf8'));
+  };
+  const runConcurrent=(jobs,env={})=>{
+   const prepared=jobs.map(({cwd,group,opts={}})=>{const n=++jobSeq,jobFile=path.join(helperDir,'job-'+n+'.json'),outFile=path.join(helperDir,'out-'+n+'.json');fs.writeFileSync(jobFile,JSON.stringify({group,opts:{cwd,...opts}}));return {jobFile,outFile};});
+   const cmd=prepared.map(p=>`PLAN_JOB_FILE=${q(p.jobFile)} PLAN_OUT=${q(p.outFile)} node ${q(childFile)} >/dev/null 2>&1`).join(' & ')+' & wait';
+   execFileSync('bash',['-c',cmd],{cwd:helperDir,env:{...process.env,FIXTURE_COUNT:countFile,...env},stdio:['ignore','pipe','pipe'],encoding:'utf8'});
+   return prepared.map(p=>JSON.parse(fs.readFileSync(p.outFile,'utf8')));
+  };
+  test('shared cache is in Git common dir, baseline is outside shared cache',()=>{
+   wtPath=path.join(helperDir,'worktree');git('worktree','add','-b','cache-wt',wtPath,baseHead);
+   assert.equal(defaultCacheDir(wtPath),defaultCacheDir(repo));assert.equal(defaultCacheDir(repo),path.join(repo,'.git','frosthold-test-cache'));
+   assert.equal(defaultBaselineFile(wtPath),defaultBaselineFile(repo));assert.ok(!defaultBaselineFile(repo).startsWith(defaultCacheDir(repo)));
+   const g=fixtureGroup('cross-wt');reset();const c0=Date.now();const cold=runJob(repo,g);const coldWall=Date.now()-c0;assert.equal(cold.status,'passed');assert.equal(count(),1);
+   const c1=Date.now();const hot=runJob(wtPath,g);const hotWall=Date.now()-c1;assert.equal(hot.status,'reused');assert.equal(count(),1);assert.equal(hot.originalHead,'fixture');
+   reset();const timingGroup=fixtureGroup('timing');const d0=Date.now();const dc=executeGroupWithCache(timingGroup,{cwd:repo});const dcMs=Date.now()-d0;const d1=Date.now();const dh=executeGroupWithCache(timingGroup,{cwd:repo});const dhMs=Date.now()-d1;assert.equal(dc.status,'passed');assert.equal(dh.status,'reused');assert.equal(count(),1);assert.ok(dhMs<dcMs,`warm ${dhMs}ms should beat cold ${dcMs}ms`);
+   console.log(`TIMING cross-worktree child cold=${coldWall}ms warm=${hotWall}ms; same-fixture direct cold=${dcMs}ms warm=${dhMs}ms`);
+  });
+  test('identical concurrent requests execute once via shared flight lock',()=>{
+   reset();const cg=fixtureGroup('concurrent');const started=Date.now();const rs=runConcurrent([{cwd:repo,group:cg},{cwd:repo,group:cg}],{FIXTURE_SLEEP_MS:'450'});const wall=Date.now()-started;
+   assert.deepEqual(rs.map(r=>r.status).sort(),['passed','reused']);assert.equal(count(),1);assert.equal(rs[0].fingerprint,rs[1].fingerprint);assert.ok(Math.max(...rs.map(r=>r.flightWaitMs||0))>0);
+   console.log(`TIMING singleflight two-process wall=${wall}ms statuses=${rs.map(r=>r.status).join('+')} waitMs=${rs.map(r=>r.flightWaitMs||0).join(',')}`);
+  });
+  test('isolated cacheInputs ignores unrelated files, re-executes on real dependencies; runtime closure stays conservative',()=>{
+   reset();const iso=fixtureGroup('isolation');let r=runJob(repo,iso);assert.equal(r.status,'passed');assert.equal(count(),1);
+   write('unrelated.js','u2');commit();r=runJob(repo,iso);assert.equal(r.status,'reused');assert.equal(count(),1);
+   write('input.txt','input-v2');commit();r=runJob(repo,iso);assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'inputs-changed');assert.ok((r.cache.changedInputs||[]).includes('input.txt'));
+   write('run.mjs',fs.readFileSync(path.join(repo,'run.mjs'),'utf8')+'\n// changed\n');commit();r=runJob(repo,iso);assert.equal(r.status,'passed');assert.equal(count(),3);assert.equal(r.cache.reason,'inputs-changed');assert.ok((r.cache.changedInputs||[]).includes('run.mjs'));
+   const rt={id:'runtime-fixture',seconds:2,commands:[['node','run.mjs']],coverage:{}};reset();r=runJob(repo,rt);assert.equal(r.status,'passed');assert.equal(count(),1);
+   write('docs/readme.md','d2');commit();r=runJob(repo,rt);assert.equal(r.status,'reused');assert.equal(count(),1);
+   write('unrelated.js','u3');commit();r=runJob(repo,rt);assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'inputs-changed');assert.ok((r.cache.changedInputs||[]).includes('unrelated.js'));
+  });
+  test('tampered log, failed receipt and changed environment/context never create false reuse',()=>{
+   reset();const g=fixtureGroup('guards');let r=runJob(repo,g);assert.equal(r.status,'passed');assert.equal(count(),1);
+   const receipt=JSON.parse(fs.readFileSync(r.receiptFile,'utf8')),logName=receipt.results[0].log,layout=cacheLayout(defaultCacheDir(repo));fs.appendFileSync(path.join(layout.logs,logName),'\nTAMPER\n');
+   r=runJob(repo,g);assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'log-hash-mismatch');
+   const fg=fixtureGroup('guard-fail');reset();r=runJob(repo,fg,{}, {FIXTURE_FAIL:'1'});assert.equal(r.status,'failed');assert.equal(count(),1);
+   r=runJob(repo,fg);assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'previous-failed');
+   const cg=fixtureGroup('guard-context'),ctx1={node:'v1',python:'p1',env:'e1'};reset();r=runJob(repo,cg,{context:ctx1});assert.equal(r.status,'passed');assert.equal(count(),1);
+   r=runJob(repo,cg,{context:ctx1});assert.equal(r.status,'reused');assert.equal(count(),1);
+   r=runJob(repo,cg,{context:{...ctx1,node:'v2'}});assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'fingerprint-mismatch');
+  });
+ }finally{
+  if(wtPath){try{fs.rmSync(wtPath,{recursive:true,force:true});}catch{}}
+  fs.rmSync(repo,{recursive:true,force:true});fs.rmSync(helperDir,{recursive:true,force:true});
+ }
+});
+test('efficiency diagnostics report selection savings, invalidation warnings and actionable files/rules; no test hard-fail on low skip',()=>{
+ const hud=select(['src/35-hud.js']),hm=planMetrics(hud);assert.ok(hm.referenceSeconds>hm.selectedSeconds*10);assert.ok(hm.selectionSavings>0.9);
+ assert.equal(planWarnings({mode:'changed',diff:{files:['src/35-hud.js']},selection:hud,metrics:hm}).filter(w=>w.code==='broad-selection').length,0);
+ for(const id of ['selector','python-contracts','worker']){const g=matrix.groups.find(x=>x.id===id);assert.ok(Array.isArray(g.cacheInputs)&&g.cacheInputs.length,id+' must declare proven cacheInputs');assert.ok(!g.external,id+' must be cacheable');}
+ const unkSel=select(['src/999-unmapped.js']),unk=planWarnings({mode:'changed',diff:{files:['src/999-unmapped.js']},selection:unkSel});const unkMsg=unk.find(w=>w.code==='mapping-rule-missing');assert.ok(unkMsg&&unkMsg.files.includes('src/999-unmapped.js')&&unkMsg.message.includes('tools/test-matrix.json'));
+ const custom={groups:[{id:'ref-group',seconds:100},{id:'a',seconds:60},{id:'b',seconds:40}],rules:[{match:'^src/a\\.js$',groups:['a'],reason:'rule-a'}],knownTopLevelSource:['src/a.js'],full:['a','b'],quick:[],reference:['ref-group']};
+ const sel=select(['src/a.js'],'changed',custom),met=planMetrics(sel,custom),broad=planWarnings({mode:'changed',diff:{files:['src/a.js']},selection:sel,metrics:met}).find(w=>w.code==='broad-selection');assert.ok(broad&&broad.files.includes('src/a.js')&&broad.rules.join(' ').includes('rule-a')&&broad.estimatedSeconds===60);
+ const low=Array.from({length:10},()=>({eligibleSeconds:100,reusedSeconds:10,invalidations:[{reason:'inputs-changed'}]}));const lw=historyLowHit(low);assert.ok(lw&&lw.rate<0.3&&lw.rounds===10);assert.equal(historyLowHit(low.slice(0,9)),null);assert.equal(historyLowHit(Array.from({length:10},()=>({eligibleSeconds:100,reusedSeconds:50}))),null);
+ const summaries=[{id:'guard-log',status:'passed',estimatedSeconds:50,inputScope:'runtime',cache:{status:'executed',reason:'log-hash-mismatch',inputScope:'runtime',changedInputs:[]}},{id:'guard-runtime',status:'passed',estimatedSeconds:50,inputScope:'runtime',cache:{status:'executed',reason:'inputs-changed',inputScope:'runtime',changedInputs:['src/35-hud.js']}}];
+ const rw=resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:2,cacheEligibleSeconds:100,cacheHitRate:0.1},summaries,history:low,flightWaitMs:500,executedMs:100,flightTimeouts:0});const codes=rw.map(w=>w.code);for(const c of ['cache-abnormal','runtime-input-changed','dependency-scope','scheduling-bottleneck'])assert.ok(codes.includes(c),'missing warning '+c);assert.ok(rw.find(w=>w.code==='runtime-input-changed').changedInputs.includes('src/35-hud.js'));
+ const ci=checkReuse(receipt,group,key,()=>text,{input:'new'});assert.ok(!ci.ok);assert.equal(ci.reason,'inputs-changed');assert.deepEqual(ci.changedInputs,['input']);
+ console.log(`EFFICIENCY hudSelectionSavings=${Math.round(hm.selectionSavings*100)}% referenceSeconds=${hm.referenceSeconds} selectedSeconds=${hm.selectedSeconds}`);
+});
+test('worker group covers T6.4 cache and CPU budget contracts; CPU diagnostics warn on contention/overcommit',()=>{
+ const w=matrix.groups.find(g=>g.id==='worker');
+ const commands=w.commands.map(c=>c[c.length-1]);
+ for(const f of ['tests/t64-worker.test.mjs','tests/t64-cache.test.mjs','tests/cpu-budget.test.mjs'])assert.ok(commands.includes(f),'worker missing '+f);
+ for(const f of ['tests/t64-cache.mjs','tests/cpu-budget.test.mjs','tools/shared-cache.mjs','tools/test-matrix.json','tools/cpu-budget-exec.mjs'])assert.ok(w.cacheInputs.includes(f),'worker cacheInputs missing '+f);
+ const warns=resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:1,cacheEligibleSeconds:1,cacheHitRate:1},summaries:[],history:[],flightWaitMs:0,executedMs:100,flightTimeouts:0,cpuWaitMs:6000,cpuBudget:{slots:8,parallelism:4}});
+ const codes=warns.map(x=>x.code);
+ assert.ok(codes.includes('cpu-budget-contention'));assert.ok(codes.includes('cpu-budget-overcommit'));
+ assert.ok(!resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:1,cacheEligibleSeconds:1,cacheHitRate:1},summaries:[],history:[],cpuWaitMs:10,cpuBudget:{slots:4,parallelism:4}}).some(x=>x.code.startsWith('cpu-budget')));
+});
 console.log(`TEST PLAN CONTRACTS ${passed}/${passed} passed`);

@@ -73,6 +73,13 @@ globalThis.__sim = {
   handmillDemand, handmillTarget, flourCommitted, flourBufferTarget, setGameTimeForTest(value){gameTime=value},
   stepVillagers, setSeasonForFieldTest(value){seasonIndex=value}, farmActionDuration, marketYieldFactor,
   installFieldDropRecorder(rec){ __fieldDropRecorder = rec; },
+  installWearEpochRecorder(begin,end){
+    // Independent observation of actual substep entry, including season cuts.
+    // Do not read the implementation's remaining wear stock.
+    const originalBegin=beginToolStep,originalEnd=endToolStep;
+    beginToolStep=function(){begin(Number(resources.tools)||0);return originalBegin.apply(this,arguments);};
+    endToolStep=function(){try{return originalEnd.apply(this,arguments);}finally{end();}};
+  },
   installDropGoodsHook(){
     if (dropGoods.__mcFieldHook) return;
     const orig = dropGoods;
@@ -227,11 +234,11 @@ function directJob(type,input,mutate=null) {
   // Fixture resources and completed buildings are deliberately controlled unit-test inputs.
   // Actual production callbacks still run unmodified (except named negative controls below).
   for(const [type,input,delta] of [
-    ['woodcutter',{wood:2},{wood:-2,firewood:2.6}],
+    ['woodcutter',{wood:2},{wood:-2,firewood:4}],
     ['blacksmith',{ore:2,wood:1},{ore:-2,wood:-1,tools:1}],
     ['tailor',{leather:2},{leather:-2,clothes:1}],
     ['bakery',{flour:2,firewood:1},{flour:-2,firewood:-1,food:3}],
-    ['mine',{}, {ore:.65}],
+    ['mine',{}, {ore:1}],
     ['stonePit',{}, {stone:1}],
   ]) {
     const r=directJob(type,input);
@@ -246,11 +253,15 @@ function directJob(type,input,mutate=null) {
   const over=directJob('woodcutter',{wood:2},f=>{
     f.sim.injectExtraDropForTest('firewood',1);return f.rule.work;
   });
-  check('EC4 negative 超产柴 +1 被独立配方拒绝',!!over.ok&&!over.matched&&Math.abs(over.actual.firewood-3.6)<1e-6&&Math.abs(over.expected.firewood-2.6)<1e-6,over);
+  check('EC4 negative 超产柴 +1 被独立配方拒绝',!!over.ok&&!over.matched&&Math.abs(over.actual.firewood-5)<1e-6&&Math.abs(over.expected.firewood-4)<1e-6,over);
   const stolen=directJob('woodcutter',{wood:1},f=>{
     const orig=f.rule.work;return function(v,b){const ok=orig.call(this,v,b);if(!ok)b.inputs.wood-=.5;return ok;};
   });
   check('EC4 negative 失败偷扣 .5 木被拒绝',!stolen.ok&&!stolen.matched&&Math.abs(stolen.actual.wood+.5)<1e-6,stolen);
+  const fakeOre=directJob('mine',{},f=>{
+    f.sim.injectExtraDropForTest('ore',1);return f.rule.work;
+  });
+  check('EC4 negative 矿场额外产1矿被独立配方拒绝',!!fakeOre.ok&&!fakeOre.matched&&fakeOre.actual.ore===2&&fakeOre.expected.ore===1,fakeOre);
   const fakeStone=directJob('stonePit',{},f=>{
     f.sim.injectExtraDropForTest('stone',1);return f.rule.work;
   });
@@ -527,6 +538,8 @@ const stats = (() => {
   const fieldEventByKind = {};
   let workCalls = 0, wearEvents = 0, wearMismatch = 0, consumedCalls = 0, fieldCount = 0, recipeBad = 0, recipeCalls = 0;
   const recipeFailures=[];
+  const wearEpochs=[];
+  sim.installWearEpochRecorder(stock=>wearEpochs.push(Math.max(0,stock)),()=>wearEpochs.pop());
   sim.installDropGoodsHook();
   sim.installFieldDropRecorder(info => {
     const d = ZERO();
@@ -577,14 +590,27 @@ const stats = (() => {
   const installWearWrapper = () => {
     if (sim.p2.afterCycle.__ecWrapped) return;
     const orig = sim.p2.afterCycle;
-    const wrapped = function (v, b, wear = 1) {
-      const excluded = !!(b && ['school', 'market', 'tradingPost'].includes(b.type));
-      let expected = 0;
-      if (!excluded && (Number(sim.resources.tools) || 0) > 0 && (Number(sim.resources.toolWear) || 0) + (Number(wear) || 1) >= 40) expected = -1;
+    const wrapped = function (v, b, wear = 1, action = null) {
+      // Independent action oracle; a site's future building type is irrelevant to surface rock wear.
+      const points = action===null ? (b && ['school','market','tradingPost'].includes(b.type) ? 0 : wear)
+        : ({production:1,harvest:1,stonePit:4,surfaceRock:20,service:0})[action];
+      if(!Number.isFinite(points)||(action!==null&&points!==wear))wearMismatch++;
+      let expected = 0,expectedWear=Number(sim.resources.toolWear)||0;
+      const stock=Math.max(0,Number(sim.resources.tools)||0);
+      const ownBudget=wearEpochs.length?wearEpochs.at(-1):stock;
+      const eligible=Math.min(stock,ownBudget);
+      if(points>0&&eligible>0){
+        expectedWear+=points;
+        if(expectedWear>=40){
+          expectedWear-=40;expected=-Math.min(1,eligible);
+          if(wearEpochs.length)wearEpochs[wearEpochs.length-1]+=expected;
+        }
+      }
       const toolsBefore = (Number(sim.resources.tools) || 0) + sim.groundLots.reduce((n, l) => n + (l.kind === 'tool' ? (Number(l.amount) || 0) : 0), 0);
       const r = orig.apply(this, arguments);
       const toolsAfter = (Number(sim.resources.tools) || 0) + sim.groundLots.reduce((n, l) => n + (l.kind === 'tool' ? (Number(l.amount) || 0) : 0), 0);
-      if (Math.abs((toolsAfter - toolsBefore) - expected) > 1e-7) wearMismatch++;
+      if (Math.abs((toolsAfter - toolsBefore) - expected) > 1e-7
+          || Math.abs(sim.resources.toolWear-expectedWear)>1e-7) wearMismatch++;
       ev.tools += expected;
       if (expected) wearEvents++;
       return r;

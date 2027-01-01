@@ -17,13 +17,19 @@ import sys, os, threading, functools, http.server, socketserver, json, time, pat
 # Lock file format (JSON, one line): {"pid", "token", "tag", "cwd", "started"}. Legacy "pid ts tag" lines are
 # still parsed for liveness. A held lock refreshes its mtime every few seconds, so the 10 min mtime fallback
 # only fires for a frozen/killed holder; release only unlinks the lock carrying this process's own token.
+# Waiters register a FIFO ticket beside the lock so a loop of short browser probes cannot repeatedly reacquire
+# the lock between another process's 1 s poll attempts and starve a long audit.
 _LOCK_FH = None
 _LOCK_PATH = None
 _LOCK_TOKEN = None
 _LOCK_STOP = None
 _LOCK_HEARTBEAT = None
+_LOCK_TICKET = None
 _LOCK_HEARTBEAT_SEC = 5.0
 _LOCK_STALE_SEC = 600.0
+_LOCK_POLL_SEC = 0.1
+_LOCK_TIMEOUT_DEFAULT = 300.0
+_LOCK_HOLD_TIMEOUT_DEFAULT = 300.0
 
 def _git_common_dir():
     here = pathlib.Path(__file__).resolve().parent
@@ -154,6 +160,66 @@ def _try_break_stale_lock(lock):
     except OSError:
         return False
 
+def _queue_dir(lock):
+    return lock.parent / (lock.name + ".queue")
+
+def _make_ticket(queue, token, tag):
+    queue.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps({"pid": os.getpid(), "token": token, "tag": tag,
+                          "started": round(time.time(), 3)}, ensure_ascii=False) + "\n"
+    for _ in range(100):
+        name = f"{time.time_ns():020d}-{os.getpid()}-{os.urandom(4).hex()}.ticket"
+        ticket = queue / name
+        try:
+            fd = os.open(str(ticket), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            try:
+                os.write(fd, payload.encode("utf-8"))
+            finally:
+                os.close(fd)
+            return ticket
+        except FileExistsError:
+            continue
+    raise RuntimeError(f"无法在 {queue} 创建浏览器锁排队票")
+
+def _ticket_pid(ticket):
+    parts = ticket.name.split("-")
+    if len(parts) >= 2 and parts[1].isdigit():
+        return int(parts[1])
+    return None
+
+def _live_tickets(lock):
+    queue = _queue_dir(lock)
+    try:
+        entries = sorted(queue.iterdir(), key=lambda p: p.name)
+    except OSError:
+        return []
+    now = time.time(); live = []
+    for entry in entries:
+        if entry.suffix != ".ticket":
+            continue
+        try:
+            st = entry.stat()
+        except OSError:
+            continue
+        pid = _ticket_pid(entry)
+        dead = pid is not None and _pid_alive(pid) is False
+        if dead or now - st.st_mtime > _LOCK_STALE_SEC:
+            try:
+                entry.unlink()
+            except OSError:
+                pass
+            continue
+        live.append(entry)
+    return live
+
+def _remove_ticket(ticket):
+    if ticket is None:
+        return
+    try:
+        ticket.unlink(missing_ok=True)
+    except OSError:
+        pass
+
 def _start_lock_heartbeat(lock, token):
     global _LOCK_STOP, _LOCK_HEARTBEAT
     stop = threading.Event()
@@ -170,57 +236,120 @@ def _start_lock_heartbeat(lock, token):
     thread.start()
     _LOCK_STOP, _LOCK_HEARTBEAT = stop, thread
 
-def acquire_browser_lock(timeout=None):
-    """Block until this process owns the single browser slot. Returns a release() callable."""
-    global _LOCK_FH, _LOCK_PATH, _LOCK_TOKEN
+def acquire_browser_lock(timeout=None, hold_timeout=None):
+    """Block until this process owns the single browser slot. Returns a release() callable.
+
+    Waiting has two distinguishable phases, both capped at 300 s by default:
+    - queue wait: this ticket is behind older live tickets (fair FIFO queue);
+    - holder wait: this ticket is head and the current Chromium holder has not released the lock yet.
+    `FROSTHOLD_BROWSER_LOCK_TIMEOUT` is the backward-compatible total cap; the two phases can be tuned with
+    `FROSTHOLD_BROWSER_LOCK_QUEUE_TIMEOUT` and `FROSTHOLD_BROWSER_LOCK_HOLD_TIMEOUT` (seconds).
+    """
+    global _LOCK_FH, _LOCK_PATH, _LOCK_TOKEN, _LOCK_TICKET
     if os.environ.get("FROSTHOLD_BROWSER_LOCK", "1").strip() in ("0", "false", "off"):
         return lambda: None
     if _LOCK_FH is not None:
         return release_browser_lock
     if timeout is None:
         try:
-            timeout = float(os.environ.get("FROSTHOLD_BROWSER_LOCK_TIMEOUT", "300"))
+            timeout = float(os.environ.get("FROSTHOLD_BROWSER_LOCK_TIMEOUT", str(_LOCK_TIMEOUT_DEFAULT)))
         except ValueError:
-            timeout = 300.0
+            timeout = _LOCK_TIMEOUT_DEFAULT
+    if hold_timeout is None:
+        try:
+            hold_timeout = float(os.environ.get("FROSTHOLD_BROWSER_LOCK_HOLD_TIMEOUT", str(timeout)))
+        except ValueError:
+            hold_timeout = timeout
     lock = pathlib.Path(os.environ["FROSTHOLD_BROWSER_LOCK_PATH"]) if os.environ.get("FROSTHOLD_BROWSER_LOCK_PATH") \
         else _git_common_dir() / "frosthold-browser.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
+    tag = os.environ.get("FROSTHOLD_LOCK_TAG") or pathlib.Path(sys.argv[0]).stem or "browser"
     token = f"{os.getpid()}-{time.time_ns()}-{os.urandom(4).hex()}"
-    payload = json.dumps({"pid": os.getpid(), "token": token,
-                          "tag": os.environ.get("FROSTHOLD_LOCK_TAG") or pathlib.Path(sys.argv[0]).stem or "browser",
+    payload = json.dumps({"pid": os.getpid(), "token": token, "tag": tag,
                           "cwd": os.getcwd(), "started": round(time.time(), 3)}, ensure_ascii=False) + "\n"
+    queue = _queue_dir(lock)
+    ticket = _make_ticket(queue, token, tag)
     t0 = time.time(); announced_at = 0.0
-    while True:
-        try:
-            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    # First moment this ticket reached the front of the queue; queue waits and active-holder waits are
+    # reported separately so a busy machine does not look like a stuck Chromium run.
+    head_since = None
+    acquired = False
+    try:
+        while True:
             try:
-                os.write(fd, payload.encode("utf-8"))
-            finally:
-                os.close(fd)
-            _LOCK_FH, _LOCK_PATH, _LOCK_TOKEN = True, lock, token
-            _start_lock_heartbeat(lock, token)
-            atexit.register(release_browser_lock)
-            return release_browser_lock
-        except FileExistsError:
-            # stale lock (dead holder / crashed process / >10 min without heartbeat) gets broken so it
-            # cannot block everyone
-            if _try_break_stale_lock(lock):
-                continue
-            if time.time() - t0 > timeout:
-                raise TimeoutError(f"另一个浏览器测试仍占用时段（{_lock_holder_info(lock)}；锁文件 {lock}）；"
-                                   f"等 {timeout:g}s 超时。可在确认无其它 Chromium 后删除该锁文件。")
+                os.utime(ticket, None)
+            except OSError:
+                ticket = _make_ticket(queue, token, tag)
+            tickets = _live_tickets(lock)
+            if not ticket.exists():
+                ticket = _make_ticket(queue, token, tag)
+                tickets = _live_tickets(lock)
+            head = tickets[0] if tickets else None
+            is_head = head is None or head == ticket
+            if is_head and head_since is None:
+                head_since = time.time()
+            elif not is_head:
+                head_since = None
+            if is_head:
+                try:
+                    fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                    try:
+                        os.write(fd, payload.encode("utf-8"))
+                    finally:
+                        os.close(fd)
+                    acquired = True
+                    break
+                except FileExistsError:
+                    # stale lock (dead holder / crashed process / >10 min without heartbeat) gets broken so it
+                    # cannot block everyone
+                    _try_break_stale_lock(lock)
             now = time.time()
+            pos = tickets.index(ticket) + 1 if ticket in tickets else len(tickets) + 1
+            queue_wait = max(0.0, (head_since if head_since is not None else now) - t0)
+            holder_wait = max(0.0, now - head_since) if head_since is not None else 0.0
+            queue_limit = min(timeout, float(os.environ.get("FROSTHOLD_BROWSER_LOCK_QUEUE_TIMEOUT", str(timeout))) or timeout)
+            if pos > 1:
+                timed_out = now - t0 > queue_limit
+                phase = "queue"
+            else:
+                timed_out = (now - t0 > timeout) or (holder_wait > hold_timeout)
+                phase = "holder"
+            if timed_out:
+                holder = _lock_holder_info(lock)
+                if phase == "queue":
+                    msg = (f"浏览器测试排队等待超时：排在 {pos} 位，已排队 {now - t0:.1f}s，"
+                           f"当前持有者（{holder}）；锁文件 {lock}。")
+                else:
+                    msg = (f"浏览器测试等待执行时段超时：已排队 {queue_wait:.1f}s，"
+                           f"等待当前持有者 {holder_wait:.1f}s（{holder}）；锁文件 {lock}。")
+                err = TimeoutError(msg + " 可在确认无其它 Chromium 后删除该锁文件。")
+                err.phase = phase
+                err.queue_position = pos
+                err.queue_wait_s = round(queue_wait, 3)
+                err.holder_wait_s = round(holder_wait, 3)
+                err.holder = holder
+                raise err
             if announced_at == 0.0 or now - announced_at > 30.0:
-                print(f"  [browser-lock] 另一个浏览器测试正在运行（{_lock_holder_info(lock)}），"
-                      f"已等 {int(now - t0)}s（最多 {timeout:g}s）…", flush=True); announced_at = now
-            time.sleep(1.0)
+                wait_kind = "排队" if pos > 1 else "等待持有者释放"
+                print(f"  [browser-lock] {wait_kind}（{_lock_holder_info(lock)}），"
+                      f"排队第 {pos} 位，已等 {int(now - t0)}s（排队 {queue_wait:.0f}s / 锁等待 {holder_wait:.0f}s，"
+                      f"最多 {timeout:g}s）…", flush=True)
+                announced_at = now
+            time.sleep(_LOCK_POLL_SEC)
+    finally:
+        _remove_ticket(ticket)
+    _LOCK_FH, _LOCK_PATH, _LOCK_TOKEN, _LOCK_TICKET = True, lock, token, ticket
+    _start_lock_heartbeat(lock, token)
+    atexit.register(release_browser_lock)
+    return release_browser_lock
 
 def release_browser_lock():
-    global _LOCK_FH, _LOCK_PATH, _LOCK_TOKEN, _LOCK_STOP, _LOCK_HEARTBEAT
-    lock, token, stop = _LOCK_PATH, _LOCK_TOKEN, _LOCK_STOP
+    global _LOCK_FH, _LOCK_PATH, _LOCK_TOKEN, _LOCK_STOP, _LOCK_HEARTBEAT, _LOCK_TICKET
+    lock, token, stop, ticket = _LOCK_PATH, _LOCK_TOKEN, _LOCK_STOP, _LOCK_TICKET
     if stop is not None:
         stop.set()
-    _LOCK_FH = _LOCK_PATH = _LOCK_TOKEN = _LOCK_STOP = _LOCK_HEARTBEAT = None
+    _LOCK_FH = _LOCK_PATH = _LOCK_TOKEN = _LOCK_STOP = _LOCK_HEARTBEAT = _LOCK_TICKET = None
+    _remove_ticket(ticket)
     if lock is None or token is None:
         return
     try:

@@ -1,31 +1,46 @@
 // Shared independent nine-resource oracle, extracted unchanged from the EC test suite (0e70b0d).
 const ZERO = () => ({ food: 0, flour: 0, firewood: 0, tools: 0, clothes: 0, wood: 0, ore: 0, leather: 0, stone: 0 });
 const KEYS = Object.keys(ZERO());
+// Independent observation: read raw fields directly instead of production aggregates or
+// Number(x)||0 coercion, and fail loudly on non-finite/negative physical quantities.
+const rawQty = (label, value) => {
+  if (value === undefined || value === null) return 0;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    throw new Error(`economy oracle invalid raw quantity ${label}=${String(value)}`);
+  }
+  return value;
+};
+const rawInputTotal = (bs, key) => bs.reduce((n, b) => {
+  if (!b || !b.inputs || b.inputs[key] === undefined) return n;
+  return n + rawQty(`building:${b.type || b.id}:inputs.${key}`, b.inputs[key]);
+}, 0);
 const snap = sim => {
   const r = sim.resources, lots = sim.groundLots, bs = sim.buildings;
-  const millGrain = bs.reduce((n, b) => n + (b.type === 'mill' ? (Number(b.millGrain) || 0) : 0), 0)
-    + lots.reduce((n, l) => n + (l.mill ? (Number(l.amount) || 0) : 0), 0);
-  const readyLots = lots.reduce((n, l) => n + (l.foodKind && l.foodKind !== 'flour' && l.kind !== 'flour' && !l.mill ? (Number(l.amount) || 0) : 0), 0);
-  const food = (Number(r.food) || 0) + millGrain + readyLots;
-  const flour = (sim.p2.flour?.total ? sim.p2.flour.total() : (Number(r.flour) || 0))
-    + lots.reduce((n, l) => n + (((l.kind === 'flour' || l.foodKind === 'flour') && !l.dest) ? (Number(l.amount) || 0) : 0), 0);
-  const firewood = (Number(r.firewood) || 0) + sim.buildingInputTotal('firewood')
-    + lots.reduce((n, l) => n + (l.kind === 'firewood' ? (Number(l.amount) || 0) : 0), 0);
-  const tools = (Number(r.tools) || 0) + lots.reduce((n, l) => n + (l.kind === 'tool' ? (Number(l.amount) || 0) : 0), 0);
-  const clothes = (Number(r.clothes) || 0) + lots.reduce((n, l) => n + (l.kind === 'clothes' ? (Number(l.amount) || 0) : 0), 0);
-  const wood = (Number(r.wood) || 0) + sim.buildingInputTotal('wood')
-    + lots.reduce((n, l) => n + (l.kind === 'wood' ? (Number(l.amount) || 0) : 0), 0)
-    + bs.reduce((n, b) => n + (b && !b.removed && b.progress < 1 ? (Number(b.materialsInTransit) || 0) + (Number(b.materialsDelivered) || 0) : 0), 0);
-  const ore = (Number(r.ore) || 0) + sim.buildingInputTotal('ore')
-    + lots.reduce((n, l) => n + (l.kind === 'ore' ? (Number(l.amount) || 0) : 0), 0);
-  const leather = (Number(r.leather) || 0) + sim.buildingInputTotal('leather')
-    + lots.reduce((n, l) => n + (l.kind === 'leather' ? (Number(l.amount) || 0) : 0) + (Number(l.leather) || 0), 0);
-  const stone = (Number(r.stone) || 0) + lots.reduce((n, l) => n + (l.kind === 'stone' ? (Number(l.amount) || 0) : 0), 0);
+  const millGrain = bs.reduce((n, b) => n + (b.type === 'mill' ? rawQty('building:millGrain', b.millGrain) : 0), 0)
+    + lots.reduce((n, l) => n + (l.mill ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
+  const readyLots = lots.reduce((n, l) => n + (l.foodKind && l.foodKind !== 'flour' && l.kind !== 'flour' && !l.mill ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
+  const food = rawQty('resources.food', r.food) + millGrain + readyLots;
+  const flour = rawQty('resources.flour', r.flour) + rawInputTotal(bs, 'flour')
+    + lots.reduce((n, l) => n + ((l.kind === 'flour' || l.foodKind === 'flour') ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
+  const firewood = rawQty('resources.firewood', r.firewood) + rawInputTotal(bs, 'firewood')
+    + lots.reduce((n, l) => n + (l.kind === 'firewood' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
+  const tools = rawQty('resources.tools', r.tools) + lots.reduce((n, l) => n + (l.kind === 'tool' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
+  const clothes = rawQty('resources.clothes', r.clothes) + lots.reduce((n, l) => n + (l.kind === 'clothes' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
+  const wood = rawQty('resources.wood', r.wood) + rawInputTotal(bs, 'wood')
+    + lots.reduce((n, l) => n + (l.kind === 'wood' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0)
+    + bs.reduce((n, b) => n + (b && !b.removed && b.progress < 1
+      ? rawQty(`building:${b.type || b.id}:materialsInTransit`, b.materialsInTransit)
+        + rawQty(`building:${b.type || b.id}:materialsDelivered`, b.materialsDelivered) : 0), 0);
+  const ore = rawQty('resources.ore', r.ore) + rawInputTotal(bs, 'ore')
+    + lots.reduce((n, l) => n + (l.kind === 'ore' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
+  const leather = rawQty('resources.leather', r.leather) + rawInputTotal(bs, 'leather')
+    + lots.reduce((n, l) => n + (l.kind === 'leather' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0) + rawQty(`lot:${l.id}:leather`, l.leather), 0);
+  const stone = rawQty('resources.stone', r.stone) + lots.reduce((n, l) => n + (l.kind === 'stone' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
   const out = { food, flour, firewood, tools, clothes, wood, ore, leather, stone };
-  for (const k of KEYS) out[k] = +(Number(out[k]) || 0).toFixed(6);
+  for (const k of KEYS) out[k] = +out[k].toFixed(6);
   return out;
 };
-const sameSnap = (a, b, eps = 1e-4) => KEYS.every(k => Math.abs((a[k] || 0) - (b[k] || 0)) <= eps);
+const sameSnap = (a, b, eps = 1e-4) => KEYS.every(k => Number.isFinite(a[k]) && Number.isFinite(b[k]) && Math.abs(a[k] - b[k]) <= eps);
 const addEvent = (ev, delta, sign = 1) => { for (const k of KEYS) ev[k] += sign * (delta[k] || 0); };
 const diffSnap = (a, b) => Object.fromEntries(KEYS.map(k => [k, +((b[k] || 0) - (a[k] || 0)).toFixed(6)]));
 // A narrow independently specified recipe oracle. Numbers are the pinned rules,
@@ -65,7 +80,7 @@ function verifyPitSource(before, after, ok) {
 function observeJob(sim,type,rule,fn,v,b,rest=[]) {
   const before=snap(sim), pitBefore=type==='stonePit'?capturePitSource(sim,b):null;
   // Rate is read from the existing prestate multiplier contract, never from the produced lot.
-  const multiplier=type==='woodcutter'||type==='mine'?sim.p2.yieldMult(v,b):1;
+  const multiplier=(type==='woodcutter'||type==='mine')?sim.p2.nonToolYieldMult(v,b):1;
   const ok=fn.apply(rule,[v,b,...rest]);
   const actual=diffSnap(before,snap(sim)), expected=expectedRecipe(type,ok,multiplier);
   const sourceOK=!pitBefore||verifyPitSource(pitBefore,capturePitSource(sim,b),!!ok);

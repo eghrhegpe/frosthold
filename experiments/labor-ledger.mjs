@@ -90,9 +90,9 @@ export function makeLaborLedger() {
     return took;
    };
    const wear=p2.afterCycle;
-   p2.afterCycle=function(v,b,amount=1){
-    const before=sim.resources.tools,result=wear.call(this,v,b,amount),loss=before-sim.resources.tools;
-    if(period&&loss){period.toolWearLoss+=loss;event('wear',{actor:id(v),job:b?.type??null,amount,loss});}
+   p2.afterCycle=function(v,b,amount=1,action=null){
+    const before=sim.resources.tools,result=wear.apply(this,arguments),loss=before-sim.resources.tools;
+    if(period&&loss){period.toolWearLoss+=loss;event('wear',{actor:id(v),job:b?.type??null,action,amount,loss});}
     return result;
    };
   },

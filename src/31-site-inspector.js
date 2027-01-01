@@ -24,7 +24,8 @@ function siteFacts(b){
   const opts=forestOptions(b),species=(treeSpecies[b.plantSpecies||'oak']||treeSpecies.oak).label;
   info=forestCandidateText(forestryCandidates(b,{cut:true,plant:true}))+' · 补种 '+(opts.plant?species:'已关闭（保存选择：'+species+'）');
  }
- if(t==='hunter'||t==='gather')info='范围内成树 '+forestTrees(b).length+(t==='hunter'?' · 皮革库存 '+n(resources.leather):'');
+ if(t==='gather')info=forageRangeText(forageRangeStats(b));
+ if(t==='hunter')info='范围内成树 '+forestTrees(b).length+' · 皮革库存 '+n(resources.leather);
  if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · '+buildingCacheSummary(b)+' · 全村铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();
  if(t==='woodcutter')info='每批 2 木材 · '+buildingCacheSummary(b)+' · 全村木材 '+n(resources.wood);
@@ -44,15 +45,10 @@ function siteIcon(id,icon,value,label,visibleLabel){
  const em=el.querySelector('em');
  if(em&&visibleLabel&&em.textContent!==visibleLabel)em.textContent=visibleLabel;
 }
-const siteCropControls={barley:'siteCropBarley',beans:'siteCropBeans'};
 function setRadioState(button,checked){
  if(!button)return;
  button.classList.toggle('active',!!checked);
  button.setAttribute('aria-checked',String(!!checked));
-}
-function refreshSiteCrop(b){
- const active=fieldCropId(b);
- for(const [cropId,id] of Object.entries(siteCropControls))setRadioState($(id),active===cropId);
 }
 function refreshSiteStaff(){
  const b=selected?.region?.[0]??selected;
@@ -86,14 +82,10 @@ function refreshSiteStaff(){
   $('siteAuto').hidden=!isField(b);
   $('siteAuto').disabled=!b.manual;
  }
- const cropControlsVisible=done&&isField(b);
- if(cropControlsVisible)refreshSiteCrop(b);
-
  const remove=siteView==='remove',data=detailOpen&&!remove;
  $('inspectDetail').hidden=!detailOpen;
  $('siteTarget').hidden=!(data&&done&&siteStockKey(b.type));
  $('siteSow').hidden=!(data&&done&&isField(b));
- $('siteCrop').hidden=!(data&&done&&isField(b));
  $('demolish').hidden=!remove;
  $('siteSow').textContent=fieldGroup(b).every(p=>p.fallow)?'恢复春播':'暂停播种';
  const supply=(b?.type==='mine'||b?.type==='blacksmith')?productionTargets():null;
@@ -137,17 +129,6 @@ $('siteSow').onclick=()=>{
  if(!r.ok)return;
  refreshSiteStaff();save();
 };
-for(const [cropId,id] of Object.entries(siteCropControls)){
- $(id).onclick=()=>{
-  const b=selected?.region?.[0]??selected;
-  if(!b||b.removed||!isField(b)||!cropDefinitions[cropId])return;
-  const r=uiGameAction({type:'setFieldCrop',buildingId:b.id,crop:cropId});
-  if(!r.ok)return;
-  refreshSiteStaff();
-  if(selected)refreshInspect(selected);
-  save();
- };
-}
 
 function siteClearingText({automaticRemaining,manualRemaining,manualAssigned}){
  const parts=[];

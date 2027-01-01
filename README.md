@@ -65,12 +65,12 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 | `node tests/core.mjs` | Node 核心回归（含 T0.1 构建一致性、经济、拆除、fuzz、金快照、单格耕地连片/水磨/物资守恒、村民实例容量保护、木柴与劈柴场 T8.1/T8.2、采集小屋 T8.3、工具/食物/健康/狩猎 T9.1–T9.6 等）；本次启动 105 个全新模拟 | **252/252 通过，约 49 秒**（脚本内统计 49,030 ms，墙钟约 50 s） |
 | `node tests/industry-graph.mjs` | 产业组/依赖图/反向推导定向回归（需先 `node build.mjs`）：配方自动生成图、修改配方自动更新、无水磨可建并产出工具、库存/缺工/容量/在途/目标限制分类、四产业复用、教程持久化与隔离 | **9/9 通过，约 1 秒** |
 | `node tests/budget.mjs` | 体积提示 + 构建/场景硬门禁：**硬门禁 3 项**（HTML 是否由当前 src 构建 `build.mjs --check`，旧产物或缺失直接失败；浏览器场景撞号；文件名与文件内 `S<N>.` 标签一致）。`src/*.js` 与 HTML 的字节阈值（参考阈值 455,000 / 490,000 B，历史基线留余量，非性能临界值）**只作增长提示，超出输出 WARN、不影响退出码**；摘要格式 `BUDGET SUMMARY: N/3 hard gates passed; M size warning(s)`。不限制模块数/p2 键，也不做静态解析。`--report` 看体检，`node tools/bloat-report.mjs --json` 输出 JSON。需先 `node build.mjs` | **3/3 硬门禁通过、0 个体积警告，瞬间** |
-| `python3 tests/audit.py frosthold-threejs.html [s1 …]` | 浏览器功能审计：内置场景 S1–S18（写在 `tests/audit.py`），并自动发现 `tests/scenarios/s<N>_*.py`；当前外部场景为 **s19–s33 共 15 个文件，源码静态合计 126 处 `check()` 断言**。覆盖真实点击、截图、控制台零报错、村民 draw-call 不变量、暂停静止/可走格、当季提示/农田预计收获/冬季低柴 HUD 与总览提示条等。不传场景名时跑全部（S1–S33），传名字只跑指定场景。**本次未跑浏览器，通过数与耗时未复测**；旧文档「s23–s29 56/56」「S1–S22 漂移」是历史结果，不代表当前主干，实际以运行末尾 `SUMMARY: x/y passed` 为准 | 浏览器耗时随场景；未复测 |
+| `python3 tests/audit.py frosthold-threejs.html [s1 …]` | **统一浏览器测试入口**：内置 S1–S18 加自动发现的 `tests/scenarios/s19–s53`（34 个场景文件，S35 缺号保留）。原 `world_manager/world_lifecycle/quick_panels/hud_menu_routes/inspect_browser/forester_browser/build_catalog/starter_layout/ui_visual_quality/first30_browser/check_align` 已全部并入 S48–S53 并退役独立脚本；一次运行共享一个 Chromium 与一把跨 worktree 锁，每个场景仍独立 context/localStorage。不传场景名跑全部（较慢，仅发布/全量），传 `s48` 等只跑对应场景；以末尾 `SUMMARY: x/y passed` 为准。覆盖映射见 [docs/frontend-test-unification.md](docs/frontend-test-unification.md) | 本次迁移实测分场景见该文档 |
 | `python3 tests/test_audit_scenarios.py` | 场景发现纯单测（不启动浏览器）：正常发现、数字撞号、文件名与文件内 `S<N>.` 标签不一致、忽略非场景文件等 | **10/10 通过，瞬间** |
-| `python3 tests/check_align.py frosthold-threejs.html` | 建筑网格对齐（网格中心 vs 占地格质心），逐项打印，末尾输出 `ALIGN SUMMARY` 统计 ok/bad。**本次未跑浏览器，旧写「23 项 / 约 15 秒」未复测**，实际检查项数以运行输出为准 | 浏览器；未复测 |
+| `python3 tests/audit.py frosthold-threejs.html s53` | 建筑网格对齐（网格中心 vs 占地格质心）已并入统一场景 S53，逐项 PASS/FAIL，末尾计入 SUMMARY | **本次实测 32/32 通过，约 7 秒** |
 | `python3 tests/audit.py frosthold-threejs.html s46` | 旧 `tests/touch_browser.py` 已退役；迁移覆盖尚未被其他场景覆盖的交互：单指拖动切双指缩放、touchCancel 与撤回不提交、相机与规划预览独立、小屏/横屏控件可达、相邻空瓦/屋顶遮挡/轮廓线拾取、桌面鼠标道路拖拽与 Escape 取消、真实施工队列与完工通车。详见 [docs/test-convergence.md](docs/test-convergence.md) | **本次 2027-01-01 实测 23/23 通过，约 35 秒** |
 | `python3 tests/profile.py frosthold-threejs.html` | 性能画像：draw calls / 三角面 / 材质 / 单步模拟耗时。**旧写约 10 秒，本次未复测** | 浏览器；未复测 |
-| `python3 tests/first30_browser.py` | 教学关前 30 分钟的真机点击回放；脚本自带静态服务，**不传 HTML 路径**（默认读仓库根 `frosthold-threejs.html`，需先构建）。参数：`--route` 取值 `near`、`late`、`far`、`hand`、`noland` 或 `all`（默认 `near`，`all` 依次跑五条路线）、`--mobile`、`--manual`、`--shots 目录`、`--channel` | 浏览器；本次未跑 |
+| `python3 tests/audit.py frosthold-threejs.html s52` | 原 `first30_browser.py` 已退役并入 S52：自由经营入口附加/解除五年挑战、统一世界存档、`?first30` 新入口与旧挑战槽迁移 | **本次实测 6/6 通过，约 25 秒** |
 | `node tests/verify_people_r5.mjs` | 统一「人」实验的 Node 校验（学校/年龄 + 家庭/生育共用一套开关、旧档键迁移与存档往返），不启动浏览器，需先 `node build.mjs`。市场、贸易、早霜等其它实验另有各自的 `tests/verify_*` 脚本，覆盖范围以各文件头注释为准 | **41/41 通过，瞬间（<1 s）** |
 | `node build.mjs --check` | 只检查磁盘上的 HTML 是否与当前 `src/` 一致（不写盘） | 瞬间；本次通过 |
 | `node tests/core.mjs --update-golden` | 重写 `tests/golden.json`，**仅当有意改数值/平衡时用**；运行规模与默认回归同量级（本次未单独执行） | 约 49 秒量级，未单独计时 |
@@ -79,7 +79,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 云端/无缓存环境：浏览器测试的 `tests/harness.py` 会优先用 `tests/vendor/` 里的 Three.js r180 本地镜像（`three.module.js`、`three.core.js`、`addons/controls/OrbitControls.js`，MIT；仅改服务的测试 HTML，生产模板仍走 CDN），避免冷启动从 jsDelivr 拉 2 MB 拖到 30–60 秒超时；删除 `tests/vendor/` 即自动回退 CDN。
 
-浏览器测试会通过 `.git/frosthold-browser.lock` 全机串行（headless SwiftShader 并行会互相拖慢到 30 秒超时）。锁文件记录持有者 PID/tag/目录并每 5 秒续心跳；持有进程退出或被杀后下次自动清理，释放时只删自己的锁。`FROSTHOLD_BROWSER_LOCK_TIMEOUT` 可调排队上限（秒，默认 300），`FROSTHOLD_BROWSER_LOCK=0` 关闭互斥。`tests/audit.py` 一次运行只启动一个 Chromium（每个场景仍是独立 context/localStorage），末尾输出各场景耗时；锁行为回归：`python3 tests/test_browser_lock.py`。
+浏览器测试会通过 `.git/frosthold-browser.lock` 全机串行（headless SwiftShader 并行会互相拖慢到 30 秒超时）。锁文件记录持有者 PID/tag/目录并每 5 秒续心跳；持有进程退出或被杀后下次自动清理，释放时只删自己的锁。等待者在 `.git/frosthold-browser.lock.queue/` 登记 FIFO 排队票，短探针反复释放/重抢不会插队饿死等待中的长审计。排队与等待持有者两阶段上限默认均为 300 秒（`FROSTHOLD_BROWSER_LOCK_TIMEOUT` 兼容总上限，`FROSTHOLD_BROWSER_LOCK_QUEUE_TIMEOUT` / `FROSTHOLD_BROWSER_LOCK_HOLD_TIMEOUT` 可分别调）；输出显示排队位置、持有者和已等时长；`FROSTHOLD_BROWSER_LOCK=0` 关闭互斥。`tests/audit.py` 一次运行只启动一个 Chromium（每个场景仍是独立 context/localStorage），末尾输出各场景耗时；锁行为回归：`python3 tests/test_browser_lock.py`。
 
 场景文件 `tests/scenarios/s<N>_<name>.py` 启动时会校验编号唯一、且文件名前缀与文件内 `S<N>.` 检查标签一致；数字撞号或标签不一致直接非零退出并列出问题文件（纯扫描函数 `audit.scan_scenario_files`，单测见 `tests/test_audit_scenarios.py`；无 `S<数字>.` 标签的文件不检查）。`open_game` 对导航瞬态超时最多重试一次，仍失败则照常报错，不会放宽任何断言。
 
@@ -100,7 +100,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 - `src/60-persistence-loop.js` — 存档读档、定时存档、resize、rAF 主循环
 - `src/70-pages.js` — 四个管理页渲染与点击事件、1 Hz 刷新、启动收尾
 - （`src/` 下的 `.js` 按文件名顺序拼接进同一模块作用域，片段间无 import/export）
-- `tests/` — `core.mjs`、`audit.py`、`check_align.py`、`profile.py`、`shots.py`、`harness.py`、`golden.json` 及基线截图/日志
+- `tests/` — `core.mjs`、`audit.py`、`profile.py`、`shots.py`、`harness.py`、`scenarios/s19–s53`、`golden.json` 及基线截图/日志
 - `build.mjs` — 构建脚本（`--check` 只校验不写盘）
 - `REPORT.md` — 修复/优化报告（问题、改法、实测数据、已知风险）
 - `docs/banished-remake-plan.md` — 放逐之城 Banished 复刻规划书：系统拆解、现状对照、Phase 1–4 路线图与子代理任务卡
@@ -110,8 +110,8 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 - 每个分支各自用 `git worktree`，互不切换目录；**写入范围不相交**（不同文件才并行），跨文件改动由单分支独占。
 - 分支只提交 `src/` 或 `tests/` 源文件，**不要提交 `frosthold-threejs.html`**（不入库）；合并后由整合者统一 `node build.mjs` 生成。
-- 新 worktree 先 `node build.mjs`，再跑 `node tests/core.mjs`（T0.1 会检查 html 与 src 一致；当前约 49 秒、252/252）。
-- 浏览器测试（audit / check_align / profile / shots）有跨 worktree 互斥锁（持有者进程已死时立即破锁），会自动排队，最多等 300 秒；`FROSTHOLD_BROWSER_LOCK=0` 可关闭。
+- 新 worktree 先 `node build.mjs`，日常只跑 `npm run test:changed -- --base=origin/main --reuse`（按改动域选短组，不再无条件跑 `core.mjs` 或全量浏览器审计）；`npm test` 默认也是快速验证，完整 core 用 `npm run test:core` / `npm run test:full`（默认后台并行 T6.4，约 2 分 45 秒、524 项；需要串行用 `--serial-core`），发布前显式跑 `npm run test:release`。
+- 浏览器测试（统一 audit 场景 / profile / shots）有跨 worktree FIFO 互斥锁（持有者进程已死时立即破锁，排队/等待持有者分别计时，默认各最多 300 秒；短探针不能插队），`FROSTHOLD_BROWSER_LOCK=0` 可关闭。
 - `tests/golden.json` 只有有意改数值时才用 `--update-golden` 更新，别"红了就 update"。
 - `REPORT.md` 只由整合者维护，子代理不要改它；`docs/` 与说明类补充写到各自分支即可。
 
@@ -140,7 +140,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
   - `reclaims` 记录减员后两秒内回到同一任务的次数，连片田按田区、伐木按伐木场判断，组内换格或换树不算改派。`aba` 记录两秒内连续两次减员中断后从 A 转到 B 又回到 A 的次数。调整人数后立即恢复也会触发重领，需结合整组完工时间判断。
   - `resetTimer` 累加减员清掉的个人生产计时器读数，不能直接换算成整组延误或减产。`interruptedApproach` 是被中断前采样到的赴岗距离，其中可能有大量有效行程。`retreat` 按最后一段行进方向估算两秒内最大回退距离并累加，单位为地图格。
   - 仅监测通过 `interruptTask` 接受的中断。寻路失败、直接拆除等绕过该入口的情况不计入报告。
-- 浏览器子集（当前外部场景范围 s19–s33，bash 花括号展开）：`python3 tests/audit.py frosthold-threejs.html s{19..33}`，等价于逐个传 `s19 s20 … s33`；只跑单个场景就把花括号换成对应 `sNN`。**本次文档对齐未跑浏览器，该子集耗时与通过数未复测**；旧的 `s23–s29` 约 1 分钟、56/56 是历史结果。不传场景名时默认跑内置 S1–S18 与全部 s19–s33。
+- 浏览器子集：当前外部场景范围为 s19–s53（S35 缺号保留），例如 `python3 tests/audit.py frosthold-threejs.html s48 s49`；不传场景名时默认跑内置 S1–S18 与全部外部场景（全量较慢，仅发布/集成使用）。日常按改动域跑 `npm run test:changed -- --base=origin/main --reuse`。
 - 云主机 `git push`：仓库级 credential helper 从 `~/.config/gh/hosts.yml` 读现有 GitHub OAuth token，无需把密钥写入仓库；`git push origin main` 已在云端验证。
 - 浏览器互斥锁在共享 `.git/frosthold-browser.lock`；多个 worktree 的浏览器测试自动排队，不要并发跑全量 audit。
 
@@ -171,7 +171,7 @@ Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "_worktrees\<任务�
 - 每个任务一个 `git worktree` + 独立 `exp/<任务名>` 分支。
 - **写入范围互不相交**：一个文件只归一个子代理。
 - 子代理只 `git add` 自己的文件并提交，**不碰 `REPORT.md`、`tests/golden.json`、`frosthold-threejs.html`**。
-- 子代理自己跑 `node build.mjs` + `node tests/core.mjs`（当前约 49 秒、252/252，无浏览器）。
+- 子代理自己跑 `node build.mjs` + `npm run test:changed -- --base=origin/main --reuse`（按改动域短组；不要无条件跑 `core.mjs` 或全量 `audit.py`）。
 - 需要浏览器的测试只跑相关场景（如 `python3 tests/audit.py frosthold-threejs.html s14` 这种子集）：`tests/harness.py` 会用文件锁把浏览器测试串行化，并发排队只会变慢。
 
 ### 4. 任务粒度建议
@@ -186,14 +186,17 @@ Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "_worktrees\<任务�
 
 ### 6. 收尾
 
-整合者合并各分支后统一执行：
+整合者合并在 main worktree（分支 `main`）上按累计变更选测。集成基线只写主工作树的 `.test-integration/main-baseline.json`，与共享测试缓存 `.git/frosthold-test-cache/` 分离；只有主工作树干净、全部通过且测试前后 HEAD/树/基线祖先关系不变才推进（quick 不推进）：
 
 ```powershell
 node build.mjs
-node tests\core.mjs
-python tests\audit.py frosthold-threejs.html
-python tests\check_align.py frosthold-threejs.html
-python tests\profile.py frosthold-threejs.html
+npm run test:changed -- --base=last-verified --record-base
+```
+缺少基线时 `--base=last-verified` 会直接报错，不会退回 `HEAD~1`；首次集成显式传 `--base=<上次集成提交>`。已有可信基线后，普通推进只接受 `--base=last-verified` 或与当前基线 head 相同的显式 base，不能借显式 base 跳过未验证提交；确需重建时用 `full --base=<commit> --record-base --reset-baseline`。推进在 `.test-integration/locks/` 文件锁内复核并写入，并发推进只有一个成功。changed/quick 默认复用有效凭证（`--no-reuse` 强制实跑；full/release 也强制实跑）。显式全量/发布门禁才跑完整套件：
+
+```powershell
+npm run test:full
+npm run test:release
 ```
 
 更新 `REPORT.md`，之后清理 worktree 和分支：
