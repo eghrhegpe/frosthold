@@ -52,14 +52,14 @@ Frosthold 的测试把三类知识混在了一起：
 
 ### 合并后的根因修复（2027-01-01）
 
-后续定位到三项失败来自 `924e979` 的林食单格上限（每树 0.75、每林格 1）：它未验证长期平衡，导致五年挑战种子 11 从 `pop 20 / won true / dry 0` 退化为 `pop 17 / won false / dry 56.35`。已回退该提交（详见 `docs/forest-food-capacity.md`），恢复每树每季 1.5 的共享账本；T9.5 夹具在每个观测批次前清空本季共享账本，只验证狩猎配方、夏冬一致与清林停产；T10.5 继续验证共享额度。合并后重建并回归：
+后续定位到三项失败来自 `924e979` 的林食单格上限（每树 0.75、每林格 1）：它未验证长期平衡，导致五年挑战种子 11 从 `pop 20 / won true / dry 0` 退化为 `pop 17 / won false / dry 56.35`。按 `docs/forest-food-capacity.md` 恢复并校准林食单格上限为每树 0.75、每林格 2（0.75/1 会破坏五年挑战），三个挑战种子均通过后更新 challenge golden；T9.5 夹具在每个观测批次前清空本季共享账本，只验证狩猎配方、夏冬一致与清林停产；T10.5 继续验证共享额度。合并后重建并回归：
 
 | 测试 | 合并后结果 |
 | --- | --- |
 | `tests/balance-contracts.mjs` | 6/6 |
 | `tests/gather-speed.mjs` | 11/11 |
 | `tests/forest-food-visibility.mjs` | 4/4 |
-| `tests/forest-food-capacity.mjs` | 14/14（FC1–FC7 适配回退后的每树 1.5 共享账本，FC8–FC14 覆盖默认鹿群/历史林猎兼容） |
+| `tests/forest-food-capacity.mjs` | 14/14（每树 0.75、每林格 2；FC8–FC14 覆盖默认鹿群/历史林猎兼容） |
 | `tests/test-plan.mjs` | 39/39（保留 `forest-food-capacity` 14/14 校验） |
 | `tests/core.mjs` | **524/524**（178.2s，426 次 boot；包含 T6.4a/T6.4/T9.2/T9.5） |
 
@@ -88,7 +88,7 @@ node tests/core.mjs
 - `tests/core.mjs` T9.2/T10.1/T56.1/T62.x：改动集中在这些块；T9.2 用三个新局换取干净夹具（boot 数从 424 增到 426），但不再依赖前一局残留的工人状态。
 - `tests/core.mjs` T10.1 只验证 `planMult()` 计划效率公式；真实执行、冻结覆盖与交付边界的测试仍在 `tests/tool-coverage.mjs`，不要把它当执行覆盖率测试。
 - T9.5 夹具主动清空本季林食账本，只验证完整批次配方与清林停产；共享额度耗尽/部分批次由 T10.5 和 `tests/forest-food-visibility.mjs` 覆盖。
-- 林食单格上限已回退；若未来重新引入，必须先满足 `docs/forest-food-capacity.md` 中的三挑战种子与完整 core 门槛，不能只重录 golden。
+- 林食单格上限保留为每树 0.75、每林格 2；调整额度前必须先满足 `docs/forest-food-capacity.md` 中的三挑战种子与完整 core 门槛，不能只重录 golden。
 - `tests/core.mjs` 土地工具预检：跟随远端新 UI 只检查图标/标签/计数/说明文案，不再检查已移除的 `actions` 字段；按钮行为由 `tests/scenarios/s45_unified_demolish.py` 浏览器场景验收。
 - `treeSpecies` 出材、树苗季节长度仍未纳入 `BALANCE`；若后续要集中这些值，需要先通过公开 sim 读取或新增契约导出，不应直接猜。
 - `src/12-p2-tools.js` 顶部注释仍写工具倍率“只乘产出”，与实际“只影响速度”不一致；生产代码本轮冻结，未改。

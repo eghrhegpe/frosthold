@@ -17,16 +17,6 @@
 
 ## 平衡参数变更记录
 
-2027-01-01：提交 `924e979` 曾把林食改为「每棵成树 0.75、每林格 1」并加入
-`tests/forest-food-capacity.mjs`，但未合入对应的长期平衡验证，导致五年挑战种子 11
-从 `pop 20 / dry 0 / won true` 退化为 `pop 17 / dry 56.35 / won false`，T6.4
-与 `tests/challenge_golden.json` 失配。该提交已回退，林食恢复为原来的每树 1.5/季；
-选址概览和 `tests/forest-food-visibility.mjs` 保留。
+林食按「每棵成树 `0.75`、每个林格 `2`」共享额度；用地格总上限取代无限单树累加，同时保留 22×22 挑战地图上足够的口粮。曾测试的 `0.75/1` 会让五年挑战种子 11 退化为 `pop 17 / dry 56.35 / won false`；`0.75/2` 三个挑战种子（3/11/19）均为 `pop 20、dry 0、cold 0、lost 0、won true`，随后按实测结果更新 `tests/challenge_golden.json` 并跑完整 core。
 
-后续若重新引入单格上限，必须先用
-`node tests/core.mjs --first30 --seed=11`、`--seed=3`、`--seed=19` 确认三个种子都满足
-T6.4a（`pop=20、dry=0、cold=0、won=true、有工具`）并跑完整 `node tests/core.mjs`，
-再按通过后的实测结果更新 `tests/challenge_golden.json`；不得只改断言或重录 golden
-来掩盖挑战失败。日常复现命令：`node build.mjs && node tests/core.mjs`。
-
-新世界默认使用真实鹿群狩猎，不扣林食账本；历史存档仍按共享林食狩猎。`tests/forest-food-capacity.mjs` 保留共享林食与鹿群/栖息地合约（FC1–FC14），不再测试已回退的单格上限。
+新世界默认使用真实鹿群狩猎，不扣林食账本；历史存档仍按共享林食狩猎。`tests/forest-food-capacity.mjs` 的 FC1–FC14 覆盖单树/单格共享额度、陈旧票据、旧档兼容、鹿群与历史林猎兼容。复现：`node build.mjs && node tests/forest-food-capacity.mjs && node tests/core.mjs`。

@@ -14,7 +14,7 @@ const SCENARIO = {
   policies: {
     forestry: { defaultPlant: true },
     immigration: { mode: 'growth' },          // 住房/口粮/健康达标后 20s 自然接纳 1 人
-    forage: { perTreeSeasonYield: 1.5 },      // 公共林食账本：历史采集/狩猎共享每树每季 1.5 粮；新世界鹿群独立
+    forage: { perTreeSeasonYield: 0.75, perCellSeasonYield: 2 }, // 公共林食账本：每棵成树和每个林格的每季上限；历史猎食兼容，新世界鹿群独立
     labor: { fixedPosts: true, autoFarmHarvest: true },
     production: { fuel: { housingHeat: true } },
     storage: { millOutputHeadroom: 12 },

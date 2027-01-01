@@ -10,7 +10,7 @@ const SCENARIO={
  policies:{
   forestry:{defaultPlant:true},
   immigration:{mode:'growth'}, // 自然增长：住房/口粮/健康达标后按 20 s 定时接纳 1 人
-  forage:{perTreeSeasonYield:1.5}, // 公共林食账本：每棵树每季 1.5 粮；历史森林式狩猎共享，新世界默认鹿群
+  forage:{perTreeSeasonYield:.75,perCellSeasonYield:2}, // 成树生食额度与地格生态承载量，采集全村共享；历史存档森林式狩猎兼容，新世界默认鹿群
   labor:{fixedPosts:true,autoFarmHarvest:true},
   production:{fuel:{housingHeat:true}},
   storage:{millOutputHeadroom:12},
