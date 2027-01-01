@@ -8,7 +8,7 @@ import {makeLaborLedger} from './labor-ledger.mjs';
 const root=new URL('../',import.meta.url);
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
 const base=git('rev-parse','HEAD'),sourceTree=git('rev-parse','HEAD:src');
-if(git('status','--porcelain','--','src','build.mjs','tools/src-modules.mjs','experiments/game-api.mjs','experiments/labor-ledger.mjs','experiments/zero-frontier-research.mjs'))
+if(git('status','--porcelain','--','src','build.mjs','tools/src-modules.mjs','experiments/game-api.mjs','experiments/labor-ledger.mjs','experiments/economy-accounting.mjs','experiments/zero-frontier-research.mjs'))
  throw Error('Frontier research requires an unmodified checked-out engine to bind the evidence.');
 execFileSync(process.execPath,['build.mjs','--check'],{cwd:root,stdio:['ignore','ignore','inherit']});
 const hostURL=new URL('./game-api.mjs',import.meta.url);
@@ -17,7 +17,73 @@ const original=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].repla
 const hostTemplate=fs.readFileSync(hostURL,'utf8').replace("from './labor-ledger.mjs'",'from '+JSON.stringify(new URL('labor-ledger.mjs',hostURL).href));
 function patchOne(s,old,newValue){assert.equal(s.split(old).length,2,'source anchor must be unique: '+old.slice(0,100));return s.replace(old,newValue)}
 const H={gather:3,lumber:4,woodcutter:4,plot:1,mine:5,blacksmith:7,stonePit:7};
-function transformed(mode){
+// Adapt the independent geometry study's conservative 4.04-radius quota floor,
+// BFS and tree relocation to the original H map. Unlike its separate globally
+// reallocated layout, this paired experiment preserves the exact initial number
+// of H trees, rock cells/units and old RNG stream per seed.
+function frontierRelocate(seed,w,h,cells,trees,buckets,minAnnual=60){
+ const at=(x,z)=>x>=0&&z>=0&&x<w&&z<h?z*w+x:-1;
+ const neighbors=i=>{const t=cells[i];return [at(t.x+1,t.z),at(t.x-1,t.z),at(t.x,t.z+1),at(t.x,t.z-1)].filter(j=>j>=0)};
+ const hash=(k,salt)=>{let v=(seed^Math.imul(k+1,0x9e3779b1)^salt)>>>0;v=Math.imul(v^(v>>>16),0x7feb352d);v=Math.imul(v^(v>>>15),0x846ca68b);return (v^(v>>>16))>>>0};
+ const dDepot=t=>Math.hypot(t.wx-1.8,t.wz-1.8), depot=at(Math.floor(w/2+1.8),Math.floor(h/2+1.8));
+ const hall=new Set();for(let x=Math.floor(w/2-1.5);x<Math.floor(w/2-1.5)+3;x++)for(let z=Math.floor(h/2-1.5);z<Math.floor(h/2-1.5)+3;z++)hall.add(at(x,z));
+ const count=Array(cells.length).fill(0);for(const t of trees)count[t.cell]++;
+ const idx=cells.map((_,i)=>i), eligible=i=>cells[i].type!=='water'&&cells[i].type!=='rock'&&!hall.has(i)&&i!==depot;
+ const outsidePlaza=i=>Math.abs(cells[i].wx)>=4.5||Math.abs(cells[i].wz)>=4.5;
+ function bfs(blocked=[]){const block=new Set(blocked),dist=new Map([[depot,0]]),q=[depot];for(let n=0;n<q.length;n++)for(const i of neighbors(q[n]))if(eligible(i)&&!block.has(i)&&!dist.has(i)){dist.set(i,dist.get(q[n])+1);q.push(i)}return dist;}
+ const empty=count=>idx.filter(i=>eligible(i)&&count[i]===0);
+ function cleanSites(count){const clear=new Set(empty(count)),sites=[];for(let x=1;x<w;x++)for(let z=1;z<h;z++){
+  const fp=[at(x-1,z-1),at(x,z-1),at(x-1,z),at(x,z)],wx=x-w/2,wz=z-h/2;
+  if(!fp.every(i=>clear.has(i)))continue;
+  const d=Math.hypot(wx-1.8,wz-1.8);if(d>8)continue;
+  sites.push({x:wx,z:wz,fp,d});
+ }return sites;}
+ const near=(site,i,r)=>Math.hypot(cells[i].wx-site.x,cells[i].wz-site.z)<=r;
+ const pathTo=(site,dist)=>Math.min(...site.fp.flatMap(neighbors).filter(i=>!site.fp.includes(i)&&dist.has(i)).map(i=>dist.get(i)));
+ function support(site,c){
+  const sites=cleanSites(c),block=new Set(site.fp),gdist=bfs(site.fp);
+  for(const l of sites.filter(l=>l.fp.every(i=>!block.has(i))&&pathTo(l,gdist)<=8)){
+   const inL=idx.filter(i=>c[i]&&near(l,i,4.34)&&gdist.has(i));
+   if(inL.reduce((n,i)=>n+c[i],0)<12||inL.filter(i=>!near(site,i,4.5+.46)).reduce((n,i)=>n+c[i],0)<6)continue;
+   const b2=new Set([...site.fp,...l.fp]),dist2=bfs([...b2]);
+   for(const f of sites.filter(f=>f.fp.every(i=>!b2.has(i))&&pathTo(f,dist2)<=8)){
+    const b3=new Set([...b2,...f.fp]),dist3=bfs([...b3]);
+    if(pathTo(site,dist3)>8||pathTo(l,dist3)>8||pathTo(f,dist3)>8)continue;
+    const farm=empty(c).filter(i=>!b3.has(i)&&dist3.has(i)&&dDepot(cells[i])<=3.5);
+    if(farm.length>=3)return {lumber:[l.x,l.z],woodcutter:[f.x,f.z],cleanFarmCells:farm.length};
+   }
+  }return null;
+ }
+ let best=null;
+ for(const site of cleanSites(count)){
+  if(site.d>6)continue;
+  const dist=bfs(site.fp),route=pathTo(site,dist);if(route>6)continue;
+  const within=idx.filter(i=>eligible(i)&&!site.fp.includes(i)&&dist.has(i)&&near(site,i,4.04)),inside=new Set(within);
+  const capacity=c=>within.reduce((n,i)=>n+4*Math.min(1,.5*c[i]),0);
+  const trial=[...count],initial=capacity(trial),moves=[];
+  const slots=within.filter(i=>outsidePlaza(i)&&trial[i]<2).sort((a,b)=>Number(trial[b]>0)-Number(trial[a]>0)||hash(a,0x432165ab)-hash(b,0x432165ab));
+  // Donors beyond the entire camp radius (including jitter) preserve all
+  // actual quota already in the candidate circle; prefer distant surplus.
+  const donors=idx.filter(i=>trial[i]>0&&!near(site,i,4.96)).sort((a,b)=>Number(dDepot(cells[b])>8)-Number(dDepot(cells[a])>8)||trial[b]-trial[a]||hash(a,0x391826df)-hash(b,0x391826df));
+  let annual=initial;for(const dst of slots){while(trial[dst]<2&&annual<minAnnual){const src=donors.find(i=>trial[i]>0);if(src===undefined)break;trial[src]--;trial[dst]++;moves.push([src,dst]);annual+=2;}if(annual>=minAnnual)break;}
+  if(annual<minAnnual)continue;
+  const reserved=support(site,trial);if(!reserved)continue;
+  const key=[route,site.d,moves.length,site.x,site.z];
+  if(!best||key.some((v,i)=>v!==best.key[i]&&key.slice(0,i).every((k,j)=>k===best.key[j])&&v<best.key[i]))best={site,route,key,moves,annual,initial,reserved};
+ }
+ if(!best)throw Error('no conserved near-depot H layout with quota '+minAnnual+' for seed '+seed);
+ // Transfer actual existing tree records, including rotation/species/scale/ID.
+ // Fit distinct per-cell centers without changing old random draws or adding entities.
+ for(const [src,dst] of best.moves){const p=trees.find(t=>t.cell===src);if(!p)throw Error('relocation donor missing');const t=cells[dst],other=trees.filter(r=>r.cell===dst);
+  const offsets=[[-.27,-.27],[-.27,.27],[.27,-.27],[.27,.27]];offsets.sort((a,b)=>Math.min(...other.map(o=>Math.hypot(o.x-t.wx-b[0],o.z-t.wz-b[1])))-Math.min(...other.map(o=>Math.hypot(o.x-t.wx-a[0],o.z-t.wz-a[1]))));
+  p.cell=dst;p.x=t.wx+offsets[0][0];p.z=t.wz+offsets[0][1];count[src]--;count[dst]++;
+ }
+ for(const i of idx){if(count[i]){cells[i].type='forest';buckets[i]='forest';}else if(cells[i].type==='forest'){cells[i].type='grass';buckets[i]='grass';}}
+ if(count.reduce((a,b)=>a+b,0)!==trees.length||count.some(n=>n<0||n>3))throw Error('layout resource conservation failed');
+ cells.frontierLayoutPlan={targetAnnual:minAnnual,conservativeAnnual:best.annual,originalAtSelectedSite:best.initial,movedTrees:best.moves.length,
+  selectedCamp:[best.site.x,best.site.z],depotDistance:best.site.d,depotPathCells:best.route,reservedSupport:best.reserved,transfers:best.moves};
+}
+function transformed(mode,layout='stock'){
  let s=original;
  const sub=(a,b)=>{s=patchOne(s,a,b)};
  sub('food:86,flour:0,wood:28,woodReserve:0,stone:0,firewood:12','food:0,flour:0,wood:0,woodReserve:0,stone:0,firewood:0');
@@ -40,6 +106,8 @@ function generateWorldTerrain(worldSeed,width,height){`);
  sub('const id=trees.length;\n   trees.push({id,species:', 'const id=allTreeSlots.length;\n   allTreeSlots.push({keep:k<frontierCount(worldSeed,t.z*width+t.x,0x7cd4e223),id,species:');
  sub('for(const p of trees)p.rot=next()*6.28;', 'for(const p of allTreeSlots){p.rot=next()*6.28;if(p.keep){delete p.keep;p.id=p.renderSlot=trees.length;trees.push(p)}}');
  sub('const oldCount=4+Math.floor(next()*3);','t.frontierStoneCount=frontierCount(worldSeed,t.z*width+t.x,0x4af321b2);const oldCount=4+Math.floor(next()*3);');
+ if(layout==='near-60')sub('return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};',`(${frontierRelocate.toString()})(worldSeed,width,height,cells,trees,buckets,60);\n return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};`);
+ else if(layout!=='stock')throw Error('unknown H map layout: '+layout);
  sub('t.boulderIndices=stoneLayout.map(()=>rockInstanceCursor++);','t.boulderIndices=stoneLayout.slice(0,t.frontierStoneCount).map(()=>rockInstanceCursor++);');
  sub('stoneLayout.forEach(([dx,dz,size],n)=>{','stoneLayout.slice(0,t.frontierStoneCount).forEach(([dx,dz,size],n)=>{');
  sub("const SURFACE_STONE=5;","const SURFACE_STONE=5; // legacy constants unused by this fresh research case\nfunction frontierRockAmount(t){return t?.frontierStoneCount||0}\nfunction frontierRockSeconds(t){return frontierRockAmount(t)*toolSpeedWorkInterval(null)}");
@@ -86,26 +154,27 @@ function generateWorldTerrain(worldSeed,width,height){`);
  return s;
 }
 const cache=new Map();
-async function nativeBoot(mode){
- if(cache.has(mode))return cache.get(mode);
- const source=transformed(mode);
+async function nativeBoot(mode,layout='stock'){
+ const key=mode+':'+layout;if(cache.has(key))return cache.get(key);
+ const source=transformed(mode,layout);
  const host=hostTemplate.replace(/const html = [^\n]+\nconst gameSrc = [^\n]+\n/,'const gameSrc = '+JSON.stringify(source)+';\n');
  assert.ok(!host.includes("fs.readFileSync(new URL('../frosthold-threejs.html'"));
  const boot=(await import('data:text/javascript;base64,'+Buffer.from(host).toString('base64'))).bootGame;
- cache.set(mode,{boot,sha:createHash('sha256').update(source).digest('hex')});return cache.get(mode);
+ cache.set(key,{boot,sha:createHash('sha256').update(source).digest('hex')});return cache.get(key);
 }
 const n=r=>Math.round(r*100)/100;
 const args=process.argv.slice(2);
 const opts=Object.fromEntries(args.filter(x=>x.includes('=')).map(x=>x.replace(/^--/,'').split('=')));
 const modes=(opts.modes||'native,paid,camp-steady,camp-fast').split(',');
 const seeds=(opts.seeds||'11,37').split(',').map(Number);
-const configurations=opts.suite==='1'?[
+const configurations=opts['layout-pairs']==='1'?seeds.flatMap(seed=>['stock','near-60'].map(layout=>({seed,mode:'camp-steady',until:opts.until?Number(opts.until):360,policy:'local-floor',layout}))):opts.suite==='1'?[
  {seed:11,mode:'native',until:120,policy:'near-first'},{seed:11,mode:'paid',until:120,policy:'near-first'},
  ...['camp-steady','camp-fast'].flatMap(mode=>[11,37].map(seed=>({mode,seed,until:360,policy:'near-first'}))),
  ...[11,37].map(seed=>({seed,mode:'camp-steady',until:360,policy:'balanced'}))
-]:modes.flatMap(mode=>seeds.map(seed=>({mode,seed,until:opts.until?Number(opts.until):mode.startsWith('camp')?360:120,policy:opts.policy||'near-first'})));
+]:modes.flatMap(mode=>seeds.map(seed=>({mode,seed,until:opts.until?Number(opts.until):mode.startsWith('camp')?360:120,policy:opts.policy||'near-first',layout:opts.layout||'stock'})));
 function resources(s){return Object.fromEntries(['wood','food','firewood','stone','ore','tools','flour','leather','clothes'].map(k=>[k,n(s.resources[k]||0)]))}
-function bestSite(h,type,balanced=false){
+function bestSite(h,type,policy='near-first'){
+ const balanced=policy!=='near-first',localFloor=policy==='local-floor';
  const {api,sim}=h;
  const sites=api.sites(type,500).map(([x,z,rot])=>{
   const cells=sim.footprintCells(type,x,z,rot),q=sim.clearingQuote(cells,'clearLand');
@@ -121,6 +190,7 @@ function bestSite(h,type,balanced=false){
  });
  sites.sort((a,b)=>{
   if(type==='gather'){
+   if(localFloor){const shortage=s=>Math.max(0,15-s.forage.seasonCapacity);return a.obstacles-b.obstacles||Number(a.distance>6)-Number(b.distance>6)||shortage(a)-shortage(b)||a.distance-b.distance;}
    if(balanced){
     const shortage=s=>Math.max(0,13-s.forage.seasonCapacity);
     return a.obstacles-b.obstacles||shortage(a)-shortage(b)||a.distance-b.distance;
@@ -133,15 +203,19 @@ function bestSite(h,type,balanced=false){
  });
  return sites[0];
 }
-async function trial({seed,mode,until:limit,policy}){
- const balanced=policy==='balanced';
- const {boot,sha}=await nativeBoot(mode),ledger=makeLaborLedger();
+async function trial({seed,mode,until:limit,policy,layout='stock'}){
+ const balanced=policy!=='near-first',localFloor=policy==='local-floor';
+ const {boot,sha}=await nativeBoot(mode,layout),ledger=makeLaborLedger();
+ // A daily shortage event represents the exact native leaf tick; record dt
+ // rather than guessing from 0.25-second public milestone samples.
+ const tickDt=new Map(),originalBegin=ledger.worldBegin;
+ ledger.worldBegin=function(dt,start,...args){tickDt.set(Math.round((start+dt)*1e6),dt);return originalBegin.call(this,dt,start,...args);};
  const h=boot(seed,{tutorial:false,ledger,...(mode==='native'?{}:{variantPatch:s=>{s.policies.forage={perTreeSeasonYield:.5,perCellSeasonYield:1};}})}),{api,sim}=h;
  const initial=resources(sim),initialFoodTypes={...sim.resources.foodTypes};
  assert.ok(Object.values(initial).every(x=>x===0)&&Object.values(initialFoodTypes).every(x=>x===0),'nonzero starting stock');
  assert.equal(sim.groundLots.length,0);assert.ok(sim.buildings.every(b=>!b.progress&&Object.values(b.inputs||{}).every(x=>x===0)));assert.equal(sim.buildings.length,1);assert.equal(sim.buildings[0].type,'hall');assert.equal(sim.villagers.length,5);assert.equal(sim.grid.filter(t=>t.road||t.roadSite).length,0);
  const initialSites=sim.buildings.map(b=>({type:b.type,id:b.id,progress:b.progress,cost:b.materialsRequired,stage:b.stage}));
- const initialMap={trees:sim.treeRecords.filter(t=>!sim.removedTrees.has(t.id)).length,rockCells:sim.grid.filter(t=>t.type==='rock').length,rockUnits:sim.grid.filter(t=>t.type==='rock').reduce((v,t)=>v+(t.frontierStoneCount||5),0)};
+ const initialMap={trees:sim.treeRecords.filter(t=>!sim.removedTrees.has(t.id)).length,rockCells:sim.grid.filter(t=>t.type==='rock').length,rockUnits:sim.grid.filter(t=>t.type==='rock').reduce((v,t)=>v+(t.frontierStoneCount||5),0),rockHash:createHash('sha256').update(JSON.stringify(sim.grid.filter(t=>t.type==='rock').map(t=>[t.x,t.z,t.frontierStoneCount||5]))).digest('hex'),layoutPlan:sim.grid.frontierLayoutPlan||null};
  if(mode!=='native'){
   const perCell=new Map();for(const t of sim.treeRecords)if(!sim.removedTrees.has(t.id))perCell.set(t.cell,(perCell.get(t.cell)||0)+1);
   assert.ok([...perCell.values()].every(v=>v>=1&&v<=3),'tree entity density');
@@ -150,7 +224,7 @@ async function trial({seed,mode,until:limit,policy}){
  const actions=[],samples=[],milestones={};
  const by=type=>sim.buildings.filter(b=>b.type===type);
  function act(a,{allowFail=false}={}){const result=api.execute(a);actions.push({time:n(sim.gameTime),action:a,result});if(!allowFail)assert.ok(result.ok,JSON.stringify({a,result}));return result;}
- function order(type){const site=bestSite(h,type,balanced);if(!site)return false;
+ function order(type){const site=bestSite(h,type,policy);if(!site)return false;
   const action={type:'build',building:type,x:site.x,z:site.z,rot:site.rot};
   const result=act(action,{allowFail:true});
   if(!result.ok)return false;
@@ -186,6 +260,7 @@ async function trial({seed,mode,until:limit,policy}){
    const t=sim.gameTime;
    if(!mode.startsWith('camp')&&!by('gather').length&&sim.resources.wood>=sim.buildingDefs.gather.cost.wood)order('gather');
    if(mode.startsWith('camp')){
+    if(localFloor&&t<90)for(const p of by('plot').filter(p=>p.progress>=1&&p.crop!=='beans'))act({type:'setFieldCrop',buildingId:p.id,crop:'beans'});
     const camp=by('gather')[0];
     if(camp.progress>=1){
      if(!firstFell){fell(2);firstFell=true;}
@@ -207,7 +282,13 @@ async function trial({seed,mode,until:limit,policy}){
   if(sim.gameTime+1e-5>=nextSample){samples.push({time:n(sim.gameTime),stock:resources(sim),p:sim.villagers.length,h:n(sim.resources.health),states:sim.villagers.map(v=>v.state)});nextSample+=15;}
  }
  const report=ledger.result(),periods=report.periods;
- return {seed,mode,policy:balanced?'balanced':'near-first',variantSourceSha256:sha,initial,initialFoodTypes,initialSites,initialMap,actions,limit,milestones,samples,end:resources(sim),endPopulation:sim.villagers.length,endHealth:n(sim.resources.health),totalDelivered:{...sim.deliveries},actualYears:report.years,periods:periods.map(p=>({season:p.season,seconds:p.seconds,minFood:p.minFood,minHealth:p.minHealth,minPopulation:p.minPopulation,foodShortfallSeconds:p.foodShortfallSeconds,heatShortfallSeconds:p.heatShortfallSeconds,foodConsumed:p.consumed,heatBurn:p.heatBurn,heatDemand:p.heatDemand,gather:p.byRole.gather??null,construction:p.byRole.construction??null,actorCounts:p.counts,byRole:p.byRole,produced:p.commodityProduction,delivered:p.commodityDelivered,populationClosure:p.populationClosure,oldRecipeOracleMismatches:p.recipeFailures}))};
+ const firstFood=report.events.find(e=>e.type==='delivery'&&(e.deliveryDelta?.food||0)>0),shortageEvents=report.events.filter(e=>e.type==='consume'&&e.reason==='daily'&&e.requested-e.actual>1e-8);
+ let beforeFood=0,afterFood=0;for(const e of shortageEvents){const dt=tickDt.get(Math.round(e.t*1e6));assert.ok(dt>0,'unbound shortage dt');if(!firstFood||e.seq<firstFood.seq)beforeFood+=dt;else afterFood+=dt;}
+ assert.ok(Math.abs(beforeFood+afterFood-periods.reduce((n,p)=>n+p.foodShortfallSeconds,0))<1e-6,'daily shortage closure');
+ const metrics={firstActualFoodSec:firstFood?.t??null,earlyFoodShortfallSeconds:beforeFood,laterFoodShortfallSeconds:afterFood,
+  raidRequested:periods.reduce((n,p)=>n+(p.foodRequested.raid||0),0),raidConsumed:periods.reduce((n,p)=>n+(p.consumed.raid||0),0),dailyRequested:periods.reduce((n,p)=>n+(p.foodRequested.daily||0),0),dailyConsumed:periods.reduce((n,p)=>n+(p.consumed.daily||0),0),
+  sowEvents:report.events.filter(e=>e.type==='sow').map(e=>({t:e.t,crop:e.crop,buildingId:e.buildingId})),harvestEvents:report.events.filter(e=>e.type==='drop'&&e.crop).map(e=>({t:e.t,amount:e.amount,crop:e.crop.crop,buildingId:e.crop.buildingId}))};
+ return {seed,mode,policy,layout,metrics,variantSourceSha256:sha,initial,initialFoodTypes,initialSites,initialMap,actions,limit,milestones,samples,end:resources(sim),endPopulation:sim.villagers.length,endHealth:n(sim.resources.health),totalDelivered:{...sim.deliveries},actualYears:report.years,periods:periods.map(p=>({season:p.season,seconds:p.seconds,minFood:p.minFood,minHealth:p.minHealth,minPopulation:p.minPopulation,foodShortfallSeconds:p.foodShortfallSeconds,heatShortfallSeconds:p.heatShortfallSeconds,foodConsumed:p.consumed,heatBurn:p.heatBurn,heatDemand:p.heatDemand,gather:p.byRole.gather??null,construction:p.byRole.construction??null,actorCounts:p.counts,byRole:p.byRole,produced:p.commodityProduction,delivered:p.commodityDelivered,populationClosure:p.populationClosure,oldRecipeOracleMismatches:p.recipeFailures}))};
 }
 async function rockProbe(seed){
  const {boot,sha}=await nativeBoot('paid'),h=boot(seed,{tutorial:false}),{api,sim}=h;
@@ -235,4 +316,4 @@ for(const c of configurations){
  catch(e){console.error(mode,seed,e.stack);runs.push({mode,seed,error:String(e.stack||e)});process.exitCode=1;}
 }
 const stoneProbe=opts.rock==='1'||opts.suite==='1'?await rockProbe(11):null;
-console.log(JSON.stringify({stoneProbe,kind:'zero-resource-frontier-experiment-not-golden',base,sourceTree,designBasis:'e787c72bf47cc87720858bc0a847d89c941ba3ba',infrastructure:{implicitDepot:'existing central open-air fixed pile; no completed building/road supplied',hall:'zero-cost legal blueprint at gameTime zero; completed by native workers'},notes:['new-world source transformations only','rock pile counts and N unit labor aggregate; no partial entity depletion/save claim','camp costs zero but player must order, workers build it in 3.33s; paid permanent upgrade not yet modeled','H other population, hunger, weather/health, raids and transport unchanged; current tool recipe/storage behavior partly retained','all initial commodity stocks zero; all actions ordinary GameAPI, no direct work/resource writes'],runs},null,2));
+console.log(JSON.stringify({stoneProbe,kind:opts['layout-pairs']==='1'?'zero-resource-frontier-layout-pairs-not-golden':'zero-resource-frontier-experiment-not-golden',base,sourceTree,designBasis:'e787c72bf47cc87720858bc0a847d89c941ba3ba',infrastructure:{implicitDepot:'existing central open-air fixed pile; no completed building/road supplied',hall:'zero-cost legal blueprint at gameTime zero; completed by native workers'},notes:['new-world source transformations only','rock pile counts and N unit labor aggregate; no partial entity depletion/save claim','camp costs zero but player must order, workers build it in 3.33s; paid permanent upgrade not yet modeled','H other population, hunger, weather/health, raids and transport unchanged; current tool recipe/storage behavior partly retained','all initial commodity stocks zero; all actions ordinary GameAPI, no direct work/resource writes'],runs},null,2));
