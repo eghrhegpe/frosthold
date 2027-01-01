@@ -58,7 +58,7 @@ globalThis.__sim = {
   get savedRaw(){return localStorage.getItem('frosthold-three-save')},
   set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
   save, load, placeBuilding, canPlace, seedBuild, stepWorld, inspect, demolishSelected,
-  finishLot, offerBuildingInputLot, buildingInputTotal, buildingAcceptsInput,
+  finishLot, offerBuildingInputLot,
 };`;
 
 function boot() {
@@ -102,19 +102,38 @@ function firstSpot(sim, type, rot = 0) {
   return null;
 }
 
-const totalWood = sim => (Number(sim.resources.wood) || 0)
-  + sim.buildingInputTotal('wood')
-  + sim.groundLots.reduce((n, l) => n + (l.kind === 'wood' ? (Number(l.amount) || 0) : 0), 0)
-  + sim.buildings.reduce((n, b) => n + (b && !b.removed && b.progress < 1 ? (Number(b.materialsInTransit) || 0) + (Number(b.materialsDelivered) || 0) : 0), 0);
-const totalOre = sim => (Number(sim.resources.ore) || 0)
-  + sim.buildingInputTotal('ore')
-  + sim.groundLots.reduce((n, l) => n + (l.kind === 'ore' ? (Number(l.amount) || 0) : 0), 0);
-const totalLeather = sim => (Number(sim.resources.leather) || 0)
-  + sim.buildingInputTotal('leather')
-  + sim.groundLots.reduce((n, l) => n + (l.kind === 'leather' ? (Number(l.amount) || 0) : 0) + (Number(l.leather) || 0), 0);
+// Independent observation: read raw fields directly instead of production aggregates or
+// Number(x)||0 coercion, and fail loudly on non-finite/negative physical quantities.
+function rawQty(label, value) {
+  if (value === undefined || value === null) return 0;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+    throw new Error(`material-conservation invalid raw quantity ${label}=${String(value)}`);
+  }
+  return value;
+}
+function rawInputTotal(sim, key) {
+  return sim.buildings.reduce((n, b) => {
+    if (!b || !b.inputs || b.inputs[key] === undefined) return n;
+    return n + rawQty(`building:${b.type || b.id}:inputs.${key}`, b.inputs[key]);
+  }, 0);
+}
+const totalWood = sim => rawQty('resources.wood', sim.resources.wood)
+  + rawInputTotal(sim, 'wood')
+  + sim.groundLots.reduce((n, l) => n + (l.kind === 'wood' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0)
+  + sim.buildings.reduce((n, b) => n + (b && !b.removed && b.progress < 1
+    ? rawQty(`building:${b.type || b.id}:materialsInTransit`, b.materialsInTransit)
+      + rawQty(`building:${b.type || b.id}:materialsDelivered`, b.materialsDelivered) : 0), 0);
+const totalOre = sim => rawQty('resources.ore', sim.resources.ore)
+  + rawInputTotal(sim, 'ore')
+  + sim.groundLots.reduce((n, l) => n + (l.kind === 'ore' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
+const totalLeather = sim => rawQty('resources.leather', sim.resources.leather)
+  + rawInputTotal(sim, 'leather')
+  + sim.groundLots.reduce((n, l) => n
+    + (l.kind === 'leather' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0)
+    + rawQty(`lot:${l.id}:leather`, l.leather), 0);
 const snap = sim => ({ w: +totalWood(sim).toFixed(6), o: +totalOre(sim).toFixed(6), l: +totalLeather(sim).toFixed(6) });
 const sameSnap = (a, b, eps = 1e-5) => Math.abs(a.w - b.w) <= eps && Math.abs(a.o - b.o) <= eps && Math.abs(a.l - b.l) <= eps;
-const clearedWood = sim => sim.buildings.reduce((n, b) => n + (Number(b.clearedWood) || 0), 0);
+const clearedWood = sim => sim.buildings.reduce((n, b) => n + rawQty(`building:${b.type || b.id}:clearedWood`, b.clearedWood), 0);
 
 function resetActors(sim) {
   for (const b of sim.buildings) b.active = false;
