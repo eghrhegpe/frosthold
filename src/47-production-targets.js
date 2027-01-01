@@ -29,50 +29,62 @@ function oreSupplyState(t){
  return {stock:central+unbound+committed,central,unbound,committedLocal,committedTransit,
   local,pending,physicalStock:central+local+pending,strandedLocal:local-committedLocal,strandedTransit:pending-unbound-committedTransit};
 }
-function productionTargets(){
- // 唯一基线口径：木柴按已入住住宅热负荷备一季；工具补到自动覆盖+缓冲或指定停产线；矿石备 2 矿/件。
- const firewoodTarget=typeof fuelCoverTarget==='function'?fuelCoverTarget():0;
- const firewoodStock=heatingFuelSupply();
+function productionToolTarget(){
  const pendingTool=pendingGoods('tool'),posts=p2ToolPosts(),cap=p2ToolCap(posts),autoTarget=p2ToolAutoTarget(posts,cap);
  const tools={posts,cap,autoTarget,target:autoTarget,stock:resources.tools+pendingTool,pending:pendingTool,orderDemand:0};
  // 玩家可设置本楼补货线，覆盖自动目标但不能绕过仓容；停用/禁岗的楼不抬高全村上游目标。
  for(const b of buildings)if(smithSupplyEnabled(b))tools.target=Math.max(tools.target,smithToolGoal(b,tools));
  tools.demand=Math.max(0,tools.target-tools.stock);
- const smithRecipe=buildingDefs.blacksmith.recipe;
- const ore={...oreSupplyState(tools),target:tools.demand*smithRecipe.inputs.ore};
- const bakeryStock=typeof readyGrainFood==='function'?readyGrainFood():(Number(resources.foodTypes?.grain)||0)+(Number(resources.foodTypes?.bread)||0);
- const bakeryPending=typeof bakeryPendingBread==='function'?bakeryPendingBread():0;
- const bakeryGoal=typeof bakeryTarget==='function'?bakeryTarget():0;
- return {
-  firewood:{stock:firewoodStock,target:firewoodTarget},
-  tools,ore,
-  bakery:{stock:bakeryStock,pending:bakeryPending,target:bakeryGoal,flour:p2.flour.total(),bread:Math.max(0,Number(resources.foodTypes?.bread)||0)},
- };
+ return tools;
+}
+function productionFirewoodTarget(){
+ const target=typeof fuelCoverTarget==='function'?fuelCoverTarget():0;
+ return {stock:heatingFuelSupply(),target};
+}
+function productionBakeryTarget(){
+ const stock=typeof readyGrainFood==='function'?readyGrainFood():(Number(resources.foodTypes?.grain)||0)+(Number(resources.foodTypes?.bread)||0);
+ const pending=typeof bakeryPendingBread==='function'?bakeryPendingBread():0;
+ const target=typeof bakeryTarget==='function'?bakeryTarget():0;
+ return {stock,pending,target,flour:p2.flour.total(),bread:Math.max(0,Number(resources.foodTypes?.bread)||0)};
+}
+// Default is the identical full public view. A scheduler can request only
+// the subsystem it reads and share that projection inside ONE read-only
+// enumeration. Never retain a query across assigning, reserving or a tick.
+function productionTargets(part='all',query=null){
+ const get=(key,read)=>query?(query[key]??=read()):read();
+ if(part==='firewood')return {firewood:get('firewood',productionFirewoodTarget)};
+ if(part==='bakery')return {bakery:get('bakery',productionBakeryTarget)};
+ const firewood=part==='all'?get('firewood',productionFirewoodTarget):null;
+ const tools=get('tools',productionToolTarget);
+ if(part==='tools')return {tools};
+ const ore=get('ore',()=>({...oreSupplyState(tools),target:tools.demand*buildingDefs.blacksmith.recipe.inputs.ore}));
+ if(part==='ore')return {tools,ore};
+ return {firewood,tools,ore,bakery:get('bakery',productionBakeryTarget)};
 }
 // 现有工人退岗的条件也会阻止新派工。只有两项是开工前的额外要求：
 // 劈柴场要有本批木材，面包房要有可接收本批成品的仓位。这两项不属于批次结束时的退岗判据。
-function productionJobOpen(b,v){
- if(productionJobStopped(b))return false;
+function productionJobOpen(b,v,query=null){
+ if(productionJobStopped(b,query))return false;
  if(b.type==='woodcutter'){
   const need=buildingDefs.woodcutter.recipe.inputs.wood;
   return b.inputs?buildingWoodReady(b,need):woodPolicy.available()>=need;
  }
  return b.type!=='bakery'||bakeryHasFoodRoom();
 }
-function productionJobStopped(b){
+function productionJobStopped(b,query=null){
  if(buildingOutputFull(b))return true;
  switch(b.type){
   // 与编制上限 jobLimit 共用自动/手动停产线；劈柴和裁缝不需要扫描全村的矿冶与面包需求。
-  case 'woodcutter':case 'mine':return stockReached(b);
+  case 'woodcutter':case 'mine':return stockReached(b,null,query);
   case 'blacksmith':{
    const {ore,wood}=buildingDefs.blacksmith.recipe.inputs;
-   return stockReached(b)||!buildingInputReady(b,'ore',ore)||!buildingInputReady(b,'wood',wood);
+   return stockReached(b,null,query)||!buildingInputReady(b,'ore',ore)||!buildingInputReady(b,'wood',wood);
   }
   case 'bakery':{
-   const t=productionTargets(),{flour,firewood}=buildingDefs.bakery.recipe.inputs;
+   const t=productionTargets('bakery',query),{flour,firewood}=buildingDefs.bakery.recipe.inputs;
    return !(t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target)||
     !buildingInputReady(b,'flour',flour)||!buildingInputReady(b,'firewood',firewood)||
-    !bakeryFuelReady(b,t.firewood.target);
+    !bakeryFuelReady(b,productionTargets('firewood',query).firewood.target);
   }
   case 'tailor':return !tailorNeedsClothes();
   default:return false;

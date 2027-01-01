@@ -338,7 +338,7 @@ function firewoodProcessingReserve(){
 function woodcutterAutoStopTarget(){return fuelCoverTarget()+firewoodProcessingReserve()}
 // Optional read-only facts expose exactly the same quantity and threshold
 // used by the actual stock gate. Scheduler callers still get a Boolean.
-function stockReached(b,facts=null){
+function stockReached(b,facts=null,query=null){
  const key=siteStockKey(b.type);
  if(key==null)return false;
  const stored=resources[key]??0;
@@ -347,7 +347,7 @@ function stockReached(b,facts=null){
   stock=heatingFuelSupply();target=woodcutterAutoStopTarget();basis='heatingSupply';
   reached=stock>=target;
  }else if(b.type==='mine'||b.type==='blacksmith'){
-  const t=productionTargets();
+  const t=productionTargets(b.type==='mine'?'ore':'tools',query);
   if(b.type==='mine'){
    stock=t.ore.stock;target=b.stopAt??t.ore.target;basis='committedOre';
    reached=stock+1e-7>=target;
@@ -360,8 +360,8 @@ function stockReached(b,facts=null){
   cutOnly:b.type==='lumber'&&forestOptions(b).plant});
  return reached;
 }
-function productionStockStopped(b,facts=null){
- return stockReached(b,facts)&&!(b.type==='lumber'&&forestOptions(b).plant);
+function productionStockStopped(b,facts=null,query=null){
+ return stockReached(b,facts,query)&&!(b.type==='lumber'&&forestOptions(b).plant);
 }
 p2.fuelCover={target:fuelCoverTarget,stock:fuelStockIncludingTransit,supply:heatingFuelSupply};
 function blockedJobLimit(facts,code,key){
@@ -370,8 +370,8 @@ function blockedJobLimit(facts,code,key){
 }
 // Optional explanation follows the same short-circuits as the local job gate.
 // It must never alter the scheduler's result, including an accepted mill batch.
-function jobLimit(b,facts=null){
- if(productionStockStopped(b,facts?.stop))return blockedJobLimit(facts,'stockReached');
+function jobLimit(b,facts=null,query=null){
+ if(productionStockStopped(b,facts?.stop,query))return blockedJobLimit(facts,'stockReached');
  if(b.active===false)return blockedJobLimit(facts,'paused');
  if(b.type==='mill'){
   if(flourBufferTarget()<=0)return blockedJobLimit(facts,'noFlourDemand');

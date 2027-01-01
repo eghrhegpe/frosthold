@@ -80,6 +80,12 @@
       "noReuse": true
     },
     {
+      "id": "target-projection",
+      "seconds": 4,
+      "commands": [["node", "tests/production-target-projection.mjs"]],
+      "coverage": {"seed":[37],"mode":["public target parity","local query scope","same native dispatch replay"]}
+    },
+    {
       "id": "production-readiness",
       "seconds": 3,
       "commands": [["node", "tests/production-readiness.mjs"]],
@@ -1355,6 +1361,7 @@
   ],
   "quick": [
     "selector",
+    "target-projection",
     "production-readiness",
     "path-priority",
     "housing-info",
@@ -1376,6 +1383,7 @@
   ],
   "full": [
     "selector",
+    "target-projection",
     "production-readiness",
     "path-priority",
     "housing-info",
@@ -1770,6 +1778,16 @@
         "selector"
       ],
       "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
+    },
+    {
+      "match": "^tests/production-target-projection\\.mjs$|^src/(12c-building-buffers|19-bakery|45-villager-ai|47-production-targets|49-economy)\\.js$",
+      "groups": ["target-projection"],
+      "reason": "exact live target projections with read-only enumerator scope"
+    },
+    {
+      "match": "^experiments/production-target-performance\\.mjs$|^docs/map-population-performance\\.md$",
+      "groups": ["selector"],
+      "reason": "manual bounded benchmark, not a release simulation"
     },
     {
       "match": "^tests/production-readiness\\.mjs$|^src/(12c-building-buffers|12-p2-tools|45-villager-ai)\\.js$",
@@ -2573,6 +2591,7 @@
   ],
   "reference": [
     "selector",
+    "target-projection",
     "production-readiness",
     "path-priority",
     "housing-info",

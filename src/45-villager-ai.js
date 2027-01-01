@@ -285,7 +285,7 @@ function forestWork(b){
  return options.plant&&forestryCandidates(b,{cut:false}).plant.length>0;
 }
 function productionQueue(v,skip=null,region=null){
- const jobs=[],counts=new Map(),roles=new Map();
+ const jobs=[],counts=new Map(),roles=new Map(),targetQuery={};
  for(const w of villagers)if(w!==v&&onProduction(w)){
   const key=roleOf(w.job);
   const group=w.job.region;
@@ -300,7 +300,7 @@ function productionQueue(v,skip=null,region=null){
   const key=roleOf(b);
   if(key==='lumber'&&workOptions.posts&&SCENARIO.policies.labor.fixedPosts){
    if((v.post&&v.post!==b)||v.farmPost)continue;
-   if(!v.post&&(primaryCrew(b).length>=jobLimit(b)||primaryCrew(key).length>=(roleCaps[key]??Infinity)))continue;
+   if(!v.post&&(primaryCrew(b).length>=jobLimit(b,null,targetQuery)||primaryCrew(key).length>=(roleCaps[key]??Infinity)))continue;
   }
   if((roles.get(key)||0)>=(roleCaps[key]??Infinity))continue;
   let bed;
@@ -310,8 +310,8 @@ function productionQueue(v,skip=null,region=null){
    if(bed==null)continue;
   }
   const assigned=b.region?(counts.get(b.region)||0):b.workers.filter(w=>w!==v).length;
-  if(assigned>=(jobLimit(b)??0))continue;
-  if(!productionJobOpen(b,v))continue;
+  if(assigned>=(jobLimit(b,null,targetQuery)??0))continue;
+  if(!productionJobOpen(b,v,targetQuery))continue;
   if(b.type==='lumber'&&!forestWork(b))continue;
   if(b.type==='gather'&&!forageLeft(b))continue;
   const rule=p2.jobs[b.type];
