@@ -1,0 +1,1580 @@
+{
+  "kind": "tool-economics-l0-l1-reanalysis-not-golden",
+  "generatedAt": "2027-01-01T17:10:26.204Z",
+  "constants": {
+    "D": 40,
+    "tau": 9,
+    "eta0": 0.6,
+    "span": 0.4,
+    "toolWorkSecFull": 360,
+    "savedFull": 240.00000000000003,
+    "wearPerPointSavedSec": 6
+  },
+  "methodRows": [
+    {
+      "key": "pro_normal",
+      "label": "普通铁匠铺",
+      "activePerNetTool": 55.3,
+      "theoreticalGrossSavedSec": 240,
+      "netSavedSec": 184.7,
+      "laborReturnRatio": 4.34,
+      "costPerSavedSec": 0.23
+    },
+    {
+      "key": "pro_sortingRack",
+      "label": "分料架铁匠铺",
+      "activePerNetTool": 53.11,
+      "theoreticalGrossSavedSec": 240,
+      "netSavedSec": 186.89,
+      "laborReturnRatio": 4.52,
+      "costPerSavedSec": 0.221
+    },
+    {
+      "key": "manual_T45",
+      "label": "议事厅手工 T45",
+      "activePerNetTool": 63.96,
+      "theoreticalGrossSavedSec": 240,
+      "netSavedSec": 176.04,
+      "laborReturnRatio": 3.75,
+      "costPerSavedSec": 0.266
+    },
+    {
+      "key": "manual_T60",
+      "label": "议事厅手工 T60",
+      "activePerNetTool": 85.54,
+      "theoreticalGrossSavedSec": 240,
+      "netSavedSec": 154.46,
+      "laborReturnRatio": 2.81,
+      "costPerSavedSec": 0.356
+    }
+  ],
+  "sortingRack": {
+    "deltaActivePerNetTool": 2.19,
+    "upgradeLaborSec": 29.3,
+    "firstToolDelaySec": 3.67,
+    "upgradeByPopulation": [
+      {
+        "P": 10,
+        "annualTools": 3,
+        "annualLaborSavedSec": 6.57,
+        "upgradeLaborSec": 29.3,
+        "paybackYearsLaborOnly": 4.46,
+        "stoneUpfront": 2,
+        "note": "payback excludes 2 stone opportunity cost and first-tool delay"
+      },
+      {
+        "P": 30,
+        "annualTools": 5,
+        "annualLaborSavedSec": 10.95,
+        "upgradeLaborSec": 29.3,
+        "paybackYearsLaborOnly": 2.68,
+        "stoneUpfront": 2,
+        "note": "payback excludes 2 stone opportunity cost and first-tool delay"
+      },
+      {
+        "P": 50,
+        "annualTools": 6.333,
+        "annualLaborSavedSec": 13.87,
+        "upgradeLaborSec": 29.3,
+        "paybackYearsLaborOnly": 2.11,
+        "stoneUpfront": 2,
+        "note": "payback excludes 2 stone opportunity cost and first-tool delay"
+      }
+    ],
+    "scale18": {
+      "normal": {
+        "targetTools": 18,
+        "seeds": [
+          11,
+          37,
+          7
+        ],
+        "activePerNetTool": 70.08,
+        "workPerNetTool": 38.49,
+        "haulPerNetTool": 27.43,
+        "walkPerNetTool": 3.33,
+        "wearPointsPerDelivered": 3.86,
+        "elapsedSeconds": 418.17
+      },
+      "sortingRack": {
+        "targetTools": 18,
+        "seeds": [
+          11,
+          37,
+          7
+        ],
+        "activePerNetTool": 69.86,
+        "workPerNetTool": 38.5,
+        "haulPerNetTool": 27.7,
+        "walkPerNetTool": 2.94,
+        "wearPointsPerDelivered": 3.86,
+        "elapsedSeconds": 417.25
+      }
+    },
+    "judgment": "sortingRack saves ~2.2s/tool in 6-tool controlled chain, ~0.2s/tool at 18-tool batch; labor-only payback >2y at P50 and excludes 2 stone + first-tool delay; not an attractive standalone labor investment."
+  },
+  "ladderSummary": {
+    "none": {
+      "seeds": [
+        11,
+        37,
+        7
+      ],
+      "firstToolPerSeed": [
+        null,
+        null,
+        null
+      ],
+      "deliveredToolsPerSeed": [
+        0,
+        0,
+        0
+      ],
+      "finalPopPerSeed": [
+        5,
+        5,
+        5
+      ],
+      "foodShortfallMeanSec": 17.47,
+      "heatShortfallMeanSec": 0,
+      "roles": {
+        "construction:gather": {
+          "work": 32.8,
+          "haul": 0,
+          "walk": 7,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:hall": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "no-task": {
+          "work": 0,
+          "haul": 0,
+          "walk": 0,
+          "wait": 0,
+          "idle": 404.3,
+          "other": 0
+        },
+        "gather": {
+          "work": 1769.3,
+          "haul": 0,
+          "walk": 304.4,
+          "wait": 0.1,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:gather": {
+          "work": 0,
+          "haul": 244.6,
+          "walk": 0,
+          "wait": 108.7,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:tree": {
+          "work": 116.7,
+          "haul": 0,
+          "walk": 31.4,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:clearing": {
+          "work": 0,
+          "haul": 178.8,
+          "walk": 0,
+          "wait": 2.7,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:plot": {
+          "work": 0,
+          "haul": 30.9,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:plot": {
+          "work": 15.6,
+          "haul": 0,
+          "walk": 0.6,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "farm": {
+          "work": 313.5,
+          "haul": 0,
+          "walk": 28.5,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:woodcutter": {
+          "work": 0,
+          "haul": 6.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:woodcutter": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "input:woodcutter": {
+          "work": 0,
+          "haul": 23,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "woodcutter": {
+          "work": 60,
+          "haul": 0,
+          "walk": 4.5,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:woodcutter": {
+          "work": 0,
+          "haul": 16.6,
+          "walk": 0,
+          "wait": 2.2,
+          "idle": 0,
+          "other": 0
+        },
+        "input:hall": {
+          "work": 0,
+          "haul": 4.7,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:lumber": {
+          "work": 0,
+          "haul": 8.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:lumber": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "lumber": {
+          "work": 878.7,
+          "haul": 0,
+          "walk": 405,
+          "wait": 5.4,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:lumber": {
+          "work": 0,
+          "haul": 181.6,
+          "walk": 0,
+          "wait": 13,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:plot": {
+          "work": 0,
+          "haul": 16.7,
+          "walk": 0,
+          "wait": 2.8,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:rock": {
+          "work": 46.3,
+          "haul": 0,
+          "walk": 12.6,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:quarry": {
+          "work": 0,
+          "haul": 32.2,
+          "walk": 0,
+          "wait": 1.3,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:gather": {
+          "work": 0,
+          "haul": 3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        }
+      }
+    },
+    "manual": {
+      "seeds": [
+        11,
+        37,
+        7
+      ],
+      "firstToolPerSeed": [
+        438,
+        443,
+        446
+      ],
+      "deliveredToolsPerSeed": [
+        11,
+        11,
+        11
+      ],
+      "finalPopPerSeed": [
+        5,
+        5,
+        5
+      ],
+      "foodShortfallMeanSec": 17.47,
+      "heatShortfallMeanSec": 0,
+      "roles": {
+        "construction:gather": {
+          "work": 3.5,
+          "haul": 0,
+          "walk": 2.3,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:hall": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "no-task": {
+          "work": 0,
+          "haul": 0,
+          "walk": 0,
+          "wait": 0,
+          "idle": 394.6,
+          "other": 0
+        },
+        "gather": {
+          "work": 1537.2,
+          "haul": 0,
+          "walk": 307.1,
+          "wait": 0.2,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:gather": {
+          "work": 0,
+          "haul": 229.2,
+          "walk": 0,
+          "wait": 123.5,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:tree": {
+          "work": 116.7,
+          "haul": 0,
+          "walk": 31.4,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:clearing": {
+          "work": 0,
+          "haul": 161.3,
+          "walk": 0,
+          "wait": 2.7,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:plot": {
+          "work": 0,
+          "haul": 12.8,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:plot": {
+          "work": 5.5,
+          "haul": 0,
+          "walk": 0.2,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "farm": {
+          "work": 126.8,
+          "haul": 0,
+          "walk": 13.2,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:woodcutter": {
+          "work": 0,
+          "haul": 6.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:woodcutter": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "input:woodcutter": {
+          "work": 0,
+          "haul": 25.1,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "woodcutter": {
+          "work": 52,
+          "haul": 0,
+          "walk": 2.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:woodcutter": {
+          "work": 0,
+          "haul": 15.4,
+          "walk": 0,
+          "wait": 2.2,
+          "idle": 0,
+          "other": 0
+        },
+        "input:hall": {
+          "work": 0,
+          "haul": 23.8,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:lumber": {
+          "work": 0,
+          "haul": 8.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:lumber": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "lumber": {
+          "work": 864.6,
+          "haul": 0,
+          "walk": 425,
+          "wait": 5.9,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:lumber": {
+          "work": 0,
+          "haul": 175.2,
+          "walk": 0,
+          "wait": 12.9,
+          "idle": 0,
+          "other": 0
+        },
+        "hall": {
+          "work": 553.9,
+          "haul": 0,
+          "walk": 2.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:hall": {
+          "work": 0,
+          "haul": 4.6,
+          "walk": 0,
+          "wait": 8.2,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:plot": {
+          "work": 0,
+          "haul": 8.9,
+          "walk": 0,
+          "wait": 1.8,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:rock": {
+          "work": 16.2,
+          "haul": 0,
+          "walk": 6.5,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:quarry": {
+          "work": 0,
+          "haul": 24.1,
+          "walk": 0,
+          "wait": 0.8,
+          "idle": 0,
+          "other": 0
+        }
+      }
+    },
+    "pro": {
+      "seeds": [
+        11,
+        37,
+        7
+      ],
+      "firstToolPerSeed": [
+        null,
+        null,
+        null
+      ],
+      "deliveredToolsPerSeed": [
+        0,
+        0,
+        0
+      ],
+      "finalPopPerSeed": [
+        5,
+        5,
+        5
+      ],
+      "foodShortfallMeanSec": 19.05,
+      "heatShortfallMeanSec": 0,
+      "roles": {
+        "construction:gather": {
+          "work": 71.9,
+          "haul": 0,
+          "walk": 10.6,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:hall": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "no-task": {
+          "work": 0,
+          "haul": 0,
+          "walk": 0,
+          "wait": 0,
+          "idle": 351.7,
+          "other": 0
+        },
+        "gather": {
+          "work": 1859.7,
+          "haul": 0,
+          "walk": 307.2,
+          "wait": 0.4,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:gather": {
+          "work": 0,
+          "haul": 299.4,
+          "walk": 0,
+          "wait": 110.9,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:tree": {
+          "work": 146.7,
+          "haul": 0,
+          "walk": 41.4,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:clearing": {
+          "work": 0,
+          "haul": 282,
+          "walk": 0,
+          "wait": 2.7,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:plot": {
+          "work": 0,
+          "haul": 21.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:plot": {
+          "work": 15.6,
+          "haul": 0,
+          "walk": 0.6,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "farm": {
+          "work": 265,
+          "haul": 0,
+          "walk": 26.6,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:woodcutter": {
+          "work": 0,
+          "haul": 6.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:woodcutter": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "input:woodcutter": {
+          "work": 0,
+          "haul": 25.2,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "woodcutter": {
+          "work": 60,
+          "haul": 0,
+          "walk": 4.5,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:woodcutter": {
+          "work": 0,
+          "haul": 13.8,
+          "walk": 0,
+          "wait": 2.2,
+          "idle": 0,
+          "other": 0
+        },
+        "input:hall": {
+          "work": 0,
+          "haul": 3.4,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:lumber": {
+          "work": 0,
+          "haul": 8.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:lumber": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "lumber": {
+          "work": 651.8,
+          "haul": 0,
+          "walk": 313,
+          "wait": 3.9,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:rock": {
+          "work": 54.9,
+          "haul": 0,
+          "walk": 13.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:lumber": {
+          "work": 0,
+          "haul": 160,
+          "walk": 0,
+          "wait": 10.8,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:quarry": {
+          "work": 0,
+          "haul": 46.8,
+          "walk": 0,
+          "wait": 1.4,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:plot": {
+          "work": 0,
+          "haul": 8.2,
+          "walk": 0,
+          "wait": 3,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:gather": {
+          "work": 0,
+          "haul": 6.8,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:mine": {
+          "work": 63.2,
+          "haul": 0,
+          "walk": 6.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:mine": {
+          "work": 0,
+          "haul": 2.7,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "mine": {
+          "work": 23.7,
+          "haul": 0,
+          "walk": 3.2,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:mine": {
+          "work": 0,
+          "haul": 2.2,
+          "walk": 0,
+          "wait": 1.5,
+          "idle": 0,
+          "other": 0
+        }
+      }
+    }
+  },
+  "ladder5y": {
+    "none": {
+      "seeds": [
+        11,
+        37,
+        7
+      ],
+      "firstToolPerSeed": [
+        null,
+        null,
+        null
+      ],
+      "deliveredToolsPerSeed": [
+        0,
+        0,
+        0
+      ],
+      "finalPopPerSeed": [
+        5,
+        5,
+        5
+      ],
+      "foodShortfallMeanSec": 17.47,
+      "heatShortfallMeanSec": 0,
+      "roles": {
+        "construction:gather": {
+          "work": 32.8,
+          "haul": 0,
+          "walk": 7,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:hall": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "no-task": {
+          "work": 0,
+          "haul": 0,
+          "walk": 0,
+          "wait": 0,
+          "idle": 536.3,
+          "other": 0
+        },
+        "gather": {
+          "work": 3026.7,
+          "haul": 0,
+          "walk": 505.7,
+          "wait": 0.3,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:gather": {
+          "work": 0,
+          "haul": 408.2,
+          "walk": 0,
+          "wait": 200,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:tree": {
+          "work": 116.7,
+          "haul": 0,
+          "walk": 31.4,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:clearing": {
+          "work": 0,
+          "haul": 178.8,
+          "walk": 0,
+          "wait": 2.7,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:plot": {
+          "work": 0,
+          "haul": 39.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:plot": {
+          "work": 22.3,
+          "haul": 0,
+          "walk": 0.8,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "farm": {
+          "work": 758.3,
+          "haul": 0,
+          "walk": 62.4,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:woodcutter": {
+          "work": 0,
+          "haul": 6.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:woodcutter": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "input:woodcutter": {
+          "work": 0,
+          "haul": 35.1,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "woodcutter": {
+          "work": 80.4,
+          "haul": 0,
+          "walk": 5.8,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:woodcutter": {
+          "work": 0,
+          "haul": 21.2,
+          "walk": 0,
+          "wait": 2.9,
+          "idle": 0,
+          "other": 0
+        },
+        "input:hall": {
+          "work": 0,
+          "haul": 6.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:lumber": {
+          "work": 0,
+          "haul": 8.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:lumber": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "lumber": {
+          "work": 1532.6,
+          "haul": 0,
+          "walk": 675.4,
+          "wait": 7.5,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:lumber": {
+          "work": 0,
+          "haul": 390.5,
+          "walk": 0,
+          "wait": 37.5,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:plot": {
+          "work": 0,
+          "haul": 39,
+          "walk": 0,
+          "wait": 6.2,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:rock": {
+          "work": 60,
+          "haul": 0,
+          "walk": 12.6,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:quarry": {
+          "work": 0,
+          "haul": 51.7,
+          "walk": 0,
+          "wait": 1.8,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:gather": {
+          "work": 0,
+          "haul": 3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        }
+      }
+    },
+    "manual": {
+      "seeds": [
+        11,
+        37,
+        7
+      ],
+      "firstToolPerSeed": [
+        438,
+        443,
+        446
+      ],
+      "deliveredToolsPerSeed": [
+        17,
+        17,
+        15
+      ],
+      "finalPopPerSeed": [
+        5,
+        5,
+        5
+      ],
+      "foodShortfallMeanSec": 17.47,
+      "heatShortfallMeanSec": 0,
+      "roles": {
+        "construction:gather": {
+          "work": 34.5,
+          "haul": 0,
+          "walk": 4.9,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:hall": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "no-task": {
+          "work": 0,
+          "haul": 0,
+          "walk": 0,
+          "wait": 0,
+          "idle": 664.1,
+          "other": 0
+        },
+        "gather": {
+          "work": 2425.9,
+          "haul": 0,
+          "walk": 532.6,
+          "wait": 0.9,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:gather": {
+          "work": 0,
+          "haul": 396.9,
+          "walk": 0,
+          "wait": 220.8,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:tree": {
+          "work": 116.7,
+          "haul": 0,
+          "walk": 31.4,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:clearing": {
+          "work": 0,
+          "haul": 177.9,
+          "walk": 0,
+          "wait": 2.7,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:plot": {
+          "work": 0,
+          "haul": 31.2,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:plot": {
+          "work": 23.5,
+          "haul": 0,
+          "walk": 0.9,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "farm": {
+          "work": 354.3,
+          "haul": 0,
+          "walk": 38.6,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:woodcutter": {
+          "work": 0,
+          "haul": 6.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:woodcutter": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "input:woodcutter": {
+          "work": 0,
+          "haul": 36.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "woodcutter": {
+          "work": 64.4,
+          "haul": 0,
+          "walk": 5.2,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:woodcutter": {
+          "work": 0,
+          "haul": 23.7,
+          "walk": 0,
+          "wait": 2.7,
+          "idle": 0,
+          "other": 0
+        },
+        "input:hall": {
+          "work": 0,
+          "haul": 42.4,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:lumber": {
+          "work": 0,
+          "haul": 8.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:lumber": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "lumber": {
+          "work": 1430.7,
+          "haul": 0,
+          "walk": 767.1,
+          "wait": 8.4,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:lumber": {
+          "work": 0,
+          "haul": 439,
+          "walk": 0,
+          "wait": 35.7,
+          "idle": 0,
+          "other": 0
+        },
+        "hall": {
+          "work": 814.8,
+          "haul": 0,
+          "walk": 3.3,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:hall": {
+          "work": 0,
+          "haul": 10.4,
+          "walk": 0,
+          "wait": 11.9,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:plot": {
+          "work": 0,
+          "haul": 37.8,
+          "walk": 0,
+          "wait": 4.3,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:gather": {
+          "work": 0,
+          "haul": 2.8,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:rock": {
+          "work": 36.3,
+          "haul": 0,
+          "walk": 12.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:quarry": {
+          "work": 0,
+          "haul": 50.6,
+          "walk": 0,
+          "wait": 1.8,
+          "idle": 0,
+          "other": 0
+        }
+      }
+    },
+    "pro": {
+      "seeds": [
+        11,
+        37,
+        7
+      ],
+      "firstToolPerSeed": [
+        1608,
+        1339,
+        1519
+      ],
+      "deliveredToolsPerSeed": [
+        11,
+        14,
+        15
+      ],
+      "finalPopPerSeed": [
+        8,
+        8,
+        8
+      ],
+      "foodShortfallMeanSec": 19.05,
+      "heatShortfallMeanSec": 0,
+      "roles": {
+        "construction:gather": {
+          "work": 71.9,
+          "haul": 0,
+          "walk": 10.6,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:hall": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "no-task": {
+          "work": 0,
+          "haul": 0,
+          "walk": 0,
+          "wait": 0,
+          "idle": 454.3,
+          "other": 90
+        },
+        "gather": {
+          "work": 2855.7,
+          "haul": 0,
+          "walk": 558.2,
+          "wait": 0.9,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:gather": {
+          "work": 0,
+          "haul": 551.2,
+          "walk": 0,
+          "wait": 189.2,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:tree": {
+          "work": 156.8,
+          "haul": 0,
+          "walk": 57.6,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:clearing": {
+          "work": 0,
+          "haul": 412.3,
+          "walk": 0,
+          "wait": 2.8,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:plot": {
+          "work": 0,
+          "haul": 29.2,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:plot": {
+          "work": 20.1,
+          "haul": 0,
+          "walk": 0.8,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "farm": {
+          "work": 648.5,
+          "haul": 0,
+          "walk": 60,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:woodcutter": {
+          "work": 0,
+          "haul": 6.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:woodcutter": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.1,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "input:woodcutter": {
+          "work": 0,
+          "haul": 51.4,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "woodcutter": {
+          "work": 98.7,
+          "haul": 0,
+          "walk": 10.7,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:woodcutter": {
+          "work": 0,
+          "haul": 27.2,
+          "walk": 0,
+          "wait": 4.2,
+          "idle": 0,
+          "other": 0
+        },
+        "input:hall": {
+          "work": 0,
+          "haul": 11.8,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:lumber": {
+          "work": 0,
+          "haul": 10.4,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:lumber": {
+          "work": 55.7,
+          "haul": 0,
+          "walk": 4.9,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "lumber": {
+          "work": 1002.6,
+          "haul": 0,
+          "walk": 480.2,
+          "wait": 5.5,
+          "idle": 0,
+          "other": 0
+        },
+        "clear:rock": {
+          "work": 106.7,
+          "haul": 0,
+          "walk": 25.5,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:lumber": {
+          "work": 0,
+          "haul": 312.7,
+          "walk": 0,
+          "wait": 22.9,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:quarry": {
+          "work": 0,
+          "haul": 94.7,
+          "walk": 0,
+          "wait": 3.2,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:plot": {
+          "work": 0,
+          "haul": 34.9,
+          "walk": 0,
+          "wait": 6.3,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:gather": {
+          "work": 0,
+          "haul": 6.8,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:mine": {
+          "work": 88.6,
+          "haul": 0,
+          "walk": 7.5,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:mine": {
+          "work": 0,
+          "haul": 5.6,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "mine": {
+          "work": 247.8,
+          "haul": 0,
+          "walk": 50,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:mine": {
+          "work": 0,
+          "haul": 79.9,
+          "walk": 0,
+          "wait": 18.4,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:blacksmith": {
+          "work": 0,
+          "haul": 3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:blacksmith": {
+          "work": 28.6,
+          "haul": 0,
+          "walk": 0.6,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "input:blacksmith": {
+          "work": 0,
+          "haul": 85.9,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "blacksmith": {
+          "work": 89.5,
+          "haul": 0,
+          "walk": 25.9,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "transport:blacksmith": {
+          "work": 0,
+          "haul": 40.8,
+          "walk": 0,
+          "wait": 9.5,
+          "idle": 0,
+          "other": 0
+        },
+        "construction:house": {
+          "work": 46.6,
+          "haul": 0,
+          "walk": 8,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "construction-supply:house": {
+          "work": 0,
+          "haul": 27.3,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        },
+        "input:house": {
+          "work": 0,
+          "haul": 19.4,
+          "walk": 0,
+          "wait": 0,
+          "idle": 0,
+          "other": 0
+        }
+      }
+    }
+  }
+}

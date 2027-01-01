@@ -83,7 +83,7 @@
 - `tool-efficiency-wear-unification` 8/8；`tool-wear-actions` 12/12；`tool-coverage` 12/12；`tool-career-contracts` 23/23；`tool-career-economics` 6/6；`smithy-upgrade` 通过；`balance-contracts` 9/9；`zero-start` 13/13。
 - 速度/进度基线：`mine-speed` 10/10；`gather-speed` 11/11；`lumber-speed` 12/12；`woodcutter-speed` 10/10；`work-progress` 8/8。
 - 步长/小数存档：TU7 验证 0.05s 与 0.5s 步长一致；TU3 验证冷读两次保存从同一小数余量续跑；TU4/TU5 验证跨阈值只花 1 件、耗尽冻结余量；TU8 与 WA1 验证服务/生产分类与清障边界。
-- `tools/test-plan.mjs quick` 中 6 个非工具组仍失败（`economy-quick`、`labor-ledger`、`legal-free-contract`、`challenge-contract`、`industry-graph`、`demolition-contract`）。在未含本轮改动的干净 `origin/main` `edf53d4` worktree 上复跑这些失败命令（`economy-conservation --quick`、`economy-ledger-snapshot`、`verify_fisher`、`wildlife-herd-contract`、`labor-ledger`、`legal-free-contract`、`core --lesson30`、`industry-graph`、`demolition-rule`）全部同样失败，属于合并后基线自身的零库存/旧测试夹具问题，不是本轮工具磨损迁移回归；本轮工具相关测试在合并最新 main 后已全部重跑通过。
+- **后续已修复（`f70c68d`）**：`tools/test-plan.mjs quick` 原先 6 个非工具组失败均为零库存/实体材料/连续磨损迁移后的旧测试夹具失配，已逐组修复并复跑全绿（`failed 0`）；不再是本轮迁移遗留问题。修复明细见 `docs/tool-economics-l0.md` 的基线修复段。
 
 ## 6. 审查重点与未解决风险
 

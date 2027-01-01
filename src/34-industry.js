@@ -293,3 +293,44 @@ function industryInfer(groupId='tools'){
   : `${spec.label}库存 ${result.stock}/${result.target} 暂未达目标，但现有岗位与原料正在补产。`;
  return result;
 }
+
+// 工具产业经济知识（只读）：把 τ=9 连续工时磨损的机制恒等式、受控生产链成本、
+// 分料架升级对比和合法经营阶梯观察，直接暴露给 AI 玩家与经营面板。
+// 数值来源：docs/tool-economics-l0.md / experiments/fixtures/tool-economics-l0/results.json；
+// 这里只提供知识查询，不修改资源、岗位、价格或生产规则。
+function industryToolEconomics(){
+ const durability=Number(P2_TOOL_WEAR_LIMIT)||40;
+ const wearSecondsPerPoint=Number(P2_TOOL_WEAR_SECONDS_PER_POINT)||9;
+ const noToolMult=Number(P2_NO_TOOL_MULT)||0.6;
+ const grossSaved=(1/noToolMult-1)*durability*wearSecondsPerPoint;
+ const r=(v,d=2)=>Number.isFinite(v)?Number(v.toFixed(d)):v;
+ const methods=[
+  {id:'pro_normal',label:'普通铁匠铺',activePerNetToolSec:55.30,evidence:'controlled-chain-6-tools'},
+  {id:'pro_sortingRack',label:'分料架铁匠铺',activePerNetToolSec:53.11,evidence:'controlled-chain-6-tools'},
+  {id:'manual_T45',label:'议事厅手工 T45',activePerNetToolSec:63.96,evidence:'controlled-chain-estimate'},
+  {id:'manual_T60',label:'议事厅手工 T60',activePerNetToolSec:85.54,evidence:'controlled-chain-estimate'}
+ ].map(m=>({...m,theoreticalGrossSavedSec:r(grossSaved),netSavedSec:r(grossSaved-m.activePerNetToolSec),laborReturnRatio:r(grossSaved/m.activePerNetToolSec)}));
+ const sortingRack={
+  target6Tools:{activeDeltaPerToolSec:2.19,firstToolDelaySec:3.67},
+  target18Tools:{activeDeltaPerToolSec:0.22,firstToolDelaySec:null},
+  upgradeLaborSec:29.3,upfrontStone:2,
+  annualLaborSavedSecByPop:[{pop:10,toolsPerYear:3,laborSavedSec:r(2.19*3)},{pop:30,toolsPerYear:5,laborSavedSec:r(2.19*5)},{pop:50,toolsPerYear:6.33,laborSavedSec:r(2.19*6.33)}],
+  paybackYearsLaborOnlyByPop:[{pop:10,years:4.46},{pop:30,years:2.68},{pop:50,years:2.11}],
+  verdict:'weak_standalone_upgrade',
+  note:'6 件受控链每件省 2.19 秒；18 件批量降至约 0.22 秒/件。仅计升级人力、未计 2 石料机会成本与首件延迟时，P50 回收仍约 2.1 年。'
+ };
+ const ladder5y={
+  seeds:[11,37,7],years:5,
+  pro:{firstToolSec:[1608,1339,1519],deliveredTools:[11,14,15],finalPop:[8,8,8],blacksmithProduction:r((89.5+25.9)/3,1),blacksmithInputHaul:r(85.9/3,1),blacksmithTransportHaul:r(40.8/3,1),note:'黑匠铺第 3.7–4.5 年才出首件工具；5 年每世界黑匠作业/行走/输入与成品搬运合计约 242 人秒，岗位长期低负荷。'},
+  manual:{firstToolSec:[438,443,446],deliveredTools:[17,17,15],finalPop:[5,5,5],hallWork:r(814.8/3,1),inputHallHaul:r(42.4/3,1),note:'零库存开局先保首冬，约 360 秒后才用议事厅余料做手工工具；食物短缺与无工具基线相同。'},
+  none:{deliveredTools:[0,0,0],finalPop:[5,5,5],note:'不生产工具，食物短缺 17.47 秒/3 种子均值，供木柴 0 短缺。'},
+  caveats:['L2 为固定 5 居民/目标人口 8 的 5 年受控经营，不等于所有玩家布局','食物短缺为零库存开局首年固有基线，不代表工具使食物恶化','手工 T45 是实验补丁口径，未作为正式规则迁移']
+ };
+ return {
+  kind:'tool-economics-knowledge',group:'tools',time:r(typeof gameTime==='number'?gameTime:0),
+  model:{wearSecondsPerPoint,durability,noToolMult,efficiencyFormula:'0.6+0.4c',wearFormula:'dW/dt=c/9',grossSavedSecPerTool:r(grossSaved),wearSavedSecPerPoint:r(grossSaved/durability)},
+  methods,sortingRack,ladder5y,
+  live:typeof gameApiToolsStats==='function'?gameApiToolsStats():null,
+  note:'知识只读；methods 与 ladder5y 来自受控实验，live 为当前世界实时观测。'
+ };
+}

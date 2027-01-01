@@ -12,6 +12,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const args=process.argv.slice(2);
 const arg=(name,def)=>{const p=args.find(a=>a.startsWith('--'+name+'='));return p?p.slice(name.length+3):def;};
 const seeds=arg('seeds','11,37,7').split(',').map(Number);
+const targetToolsArg=Number(arg('targetTools',6));
 const outPath=arg('out',path.resolve(import.meta.dirname,'fixtures/tool-chain-cost/results.json'));
 const SEED_DEFAULT=11;
 
@@ -121,7 +122,7 @@ if(isMain){
  const runs=[];
  for(const seed of seeds)for(const variant of ['normal','sortingRack']){
   console.error('chain start',seed,variant);
-  const r=measure(seed,variant);runs.push(r);
+  const r=measure(seed,variant,targetToolsArg);runs.push(r);
   console.error('chain done',seed,variant,'delivered',r.deliveredTools,'t',r.elapsedSeconds,'active/tool',r.countsPerDeliveredTool.active,'net/tool',r.laborPerNetTool.active,'wear',r.wear.points,'u',r.upgrade?.elapsedSeconds);
  }
  fs.mkdirSync(path.dirname(outPath),{recursive:true});
