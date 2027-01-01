@@ -25,15 +25,22 @@ const cases=[
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
 test('known industry economics research selects short validation, unknown neighbours stay fail safe',()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
- const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs'];
- const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios']];
+ const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs'];
+ const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios'],['experiments/fixtures/industry-economics/stage-anchors.json','experimental-stage-anchors-not-golden','original']];
  const known=[...scripts,...fixtures.map(([p])=>p)];
  for(const p of known){assert.deepEqual(ids([p]),['selector','budget']);assert.deepEqual(select([p]).unknown,[]);}
  assert.deepEqual(ids(known),['selector','budget']);
  for(const p of scripts)execFileSync(process.execPath,['--check',path.join(root,p)]);
  for(const [p,kind,key] of fixtures){const data=JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));assert.equal(data.kind,kind);assert.ok(data[key]&&typeof data[key]==='object'&&!Array.isArray(data[key]));}
+ const stage=JSON.parse(fs.readFileSync(path.join(root,'experiments/fixtures/industry-economics/stage-anchors.json'),'utf8'));
+ assert.match(stage.sourceTree,/^[0-9a-f]{40}$/);assert.match(stage.designBasis,/^[0-9a-f]{40}$/);
+ assert.deepEqual(stage.candidates.map(a=>a.name),['light','heavy']);assert.equal(stage.maps.length,5);
+ const runs=stage.partialLive.observations;
+ assert.deepEqual(runs.map(a=>a.seed+':'+a.mode).sort(),['11:current','11:heavy-gather-only','37:current','37:heavy-gather-only']);
+ assert.ok(runs.every(a=>Math.abs(a.seconds-360)<1e-5&&Array.isArray(a.actions)&&a.periods.length===4));
+ // Historical research schema only: do not use its recorded food/health values as goldens.
  const selector=matrix.groups.find(g=>g.id==='selector');for(const p of known)assert.ok(selector.cacheInputs.includes(p));
- for(const p of ['experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak']){
+ for(const p of ['experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak','experiments/industry-stage-anchors-extra.mjs','experiments/fixtures/industry-economics/stage-anchors.json.bak']){
   const mixed=select([...known,p]);assert.deepEqual(mixed.unknown,[p]);for(const id of [...matrix.full,'browser'])assert.ok(mixed.selected.some(g=>g.id===id));
  }
  // The exact research mapping cannot suppress production/shared-dependency selection.
