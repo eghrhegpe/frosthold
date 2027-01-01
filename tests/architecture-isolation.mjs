@@ -1,6 +1,7 @@
 // 架构隔离验证：教程条件/文案/优先级、挑战定义、经营策略三者不应改变核心模拟结果。
 //   node tests/architecture-isolation.mjs
 //   node tests/architecture-isolation.mjs --full   # 三地图同版五年挑战，原版与改教程实际配对
+//   node tests/architecture-isolation.mjs --verify-shared-baseline # 独立重复基准，逐项验证复用（短）
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {bootGame} from '../experiments/game-api.mjs';
@@ -77,9 +78,24 @@ function sameRun(label,a,b){
  console.log('OK',label,'actions='+a.actions.length+', pendingA='+a.pending.length+', pendingB='+b.pending.length);
 }
 
+// Sections 1 and 2 use exactly the same seed11 ordinary fixed 190s commands.
+// Materialize immutable serialized evidence once; each consumer gets its own parsed
+// value (including distinct nested actions/pending arrays), not shared simulation state.
+const ordinaryBaseline=JSON.stringify(fixedWorld());
+const ordinary=()=>JSON.parse(ordinaryBaseline);
+if(process.argv.includes('--verify-shared-baseline')){
+ assert.ok(!full,'choose either full paired campaigns or focused baseline verification');
+ const expected=JSON.parse(JSON.stringify(fixedWorld())),first=ordinary();
+ assert.deepEqual(first,expected,'shared baseline must equal independent actual run in all fields');
+ first.actions[0].input.x+=1;first.pending.push('fixture-only');
+ assert.deepEqual(ordinary(),expected,'mutating one consumer must not change the shared evidence');
+ console.log('OK 共享基准与独立真实190s逐项一致，嵌套命令/待办修改不污染下一读取');
+ process.exit(0);
+}
+
 // 1) 教程启停、文案、优先级、增删 water 教学目标都不改核心模拟。
 {
- const base=fixedWorld();
+ const base=ordinary();
  const off=fixedWorld({},api=>api.tutorial.setEnabled(false));
  sameRun('教程关闭 vs 开启',base,off);
  const copy=fixedWorld({},api=>{api.tutorial.setGoalCopy('gather','这里换成完全不同的教学文案');api.tutorial.setGoalCopy('water','水磨文案已修改');});
@@ -93,7 +109,7 @@ function sameRun(label,a,b){
 
 // 2) 挑战定义/附加不改变模拟经济规则。
 {
- const free=fixedWorld();
+ const free=ordinary();
  const chal=fixedWorld({first30:true});
  const f=worldObservation(free,false),c=worldObservation(chal,true);
  sameRun('附加五年挑战 vs 自由经营',f,c);
