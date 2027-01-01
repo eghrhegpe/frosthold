@@ -1,0 +1,7722 @@
+{
+  "schema": "frosthold-forest-spatial-closure-v1",
+  "sourceProof": {
+    "rootDigest": "6f5eefec",
+    "source": "3600bcc940e7f1892aa5fe44ea05aec8c01c1d6f",
+    "sourceTree": "0776e56c39b22a783194d76cb4c43d8f766c344d",
+    "htmlSha256": "632ce57305567218a76a5ea7b4ea4b8495a0c24b4bf166b55a9973f2a2ecb7ff",
+    "fixtureSha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+    "rules": {
+      "posts": false,
+      "fixedPosts": true,
+      "reserve": 6,
+      "burst": 2,
+      "regrow": 540,
+      "oakSeasons": 6,
+      "pineSeasons": 4,
+      "jobMax": 2,
+      "cost": {
+        "wood": 4
+      }
+    }
+  },
+  "rawResultSha256": "06087f62a58db03a390865ebaf91728308292008c578b90c040f1c8b6f5bb40a",
+  "rawResultBytes": 752246,
+  "semantics": "Compact factual receipt of original 360s native run, not a golden/score; omit most sampled tree lists. Source instrumentation only. Full JSON is reproducible via documented command; raw hash binds historical actual file, not new elapsed/run metadata.",
+  "observerEquivalence": {
+    "arm": "B",
+    "seconds": 15,
+    "wholeSnapshotCompareEqual": true,
+    "digest": "1207e68d"
+  },
+  "seconds": 360,
+  "arms": [
+    {
+      "arm": "A",
+      "name": "one hut / two posts",
+      "projection": {
+        "source": "native spatial projection at common saved root",
+        "site": null,
+        "baseIds": [
+          23,
+          28,
+          29,
+          40,
+          41,
+          151,
+          220,
+          221,
+          223,
+          314,
+          315,
+          368,
+          371,
+          376,
+          386,
+          394,
+          404,
+          405,
+          407,
+          409,
+          414,
+          419,
+          424,
+          425,
+          426,
+          429,
+          430,
+          431,
+          432,
+          436,
+          437,
+          438,
+          439,
+          443,
+          444,
+          445,
+          447,
+          451,
+          452,
+          453,
+          454,
+          456,
+          457,
+          458,
+          459,
+          460,
+          461,
+          462,
+          463,
+          465,
+          467,
+          469,
+          470,
+          471,
+          472,
+          473,
+          474,
+          475,
+          476,
+          478,
+          479
+        ],
+        "nextIds": [],
+        "overlapIds": [],
+        "unionIds": [
+          23,
+          28,
+          29,
+          40,
+          41,
+          151,
+          220,
+          221,
+          223,
+          314,
+          315,
+          368,
+          371,
+          376,
+          386,
+          394,
+          404,
+          405,
+          407,
+          409,
+          414,
+          419,
+          424,
+          425,
+          426,
+          429,
+          430,
+          431,
+          432,
+          436,
+          437,
+          438,
+          439,
+          443,
+          444,
+          445,
+          447,
+          451,
+          452,
+          453,
+          454,
+          456,
+          457,
+          458,
+          459,
+          460,
+          461,
+          462,
+          463,
+          465,
+          467,
+          469,
+          470,
+          471,
+          472,
+          473,
+          474,
+          475,
+          476,
+          478,
+          479
+        ],
+        "base": 61,
+        "next": 0,
+        "overlap": 0,
+        "union": 61,
+        "marginal": 0,
+        "route": null,
+        "quote": null,
+        "optimisticOneTimeStockBound": 55,
+        "frozenMatureTokenRefillPerYear": 40.666667,
+        "rawForestOnly": true,
+        "annualWoodPrediction": null
+      },
+      "actions": [
+        {
+          "t": 4320,
+          "action": {
+            "type": "setActive",
+            "buildingId": 13,
+            "active": false
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 13,
+              "active": false
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setActive",
+            "buildingId": 14,
+            "active": false
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 14,
+              "active": false
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setStaff",
+            "buildingId": 35,
+            "limit": 2
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "headId": 35,
+              "staffLimit": 2,
+              "previous": 2,
+              "max": 2
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setRoleCap",
+            "role": "lumber",
+            "limit": 2
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "role": "lumber",
+              "cap": 2
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setStopAt",
+            "buildingId": 35,
+            "value": null
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "stopAt": null
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setPriority",
+            "buildingId": 35,
+            "priority": 3
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "priority": 3
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setForestOption",
+            "buildingId": 35,
+            "key": "cut",
+            "enabled": true
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "key": "cut",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setForestOption",
+            "buildingId": 35,
+            "key": "plant",
+            "enabled": true
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "key": "plant",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setForestSpecies",
+            "buildingId": 35,
+            "species": "oak"
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "species": "oak"
+            }
+          }
+        }
+      ],
+      "build": {
+        "newId": null,
+        "firstDelivered": null,
+        "completeObserved": null,
+        "completed": false
+      },
+      "initial": {
+        "time": 4320,
+        "year": 13,
+        "season": 0,
+        "seasonTime": 0,
+        "pop": 32,
+        "health": 85.0,
+        "food": 285.388889,
+        "wood": 192,
+        "firewood": 21.704,
+        "tools": 20,
+        "woodPhysical": 215,
+        "woodAvailable": 189,
+        "worldTrees": {
+          "mature": 149,
+          "sapling": 78,
+          "stump": 1
+        },
+        "gatherSharedCapacity": 15.0,
+        "gatherUniqueTreeCount": 55,
+        "huts": [
+          {
+            "id": 35,
+            "progress": 1,
+            "staffLimit": 2,
+            "mature": 61,
+            "tokens": 1.328519,
+            "eligible": 61,
+            "stumps": 0,
+            "openSlots": 2,
+            "crew": 0,
+            "material": {
+              "required": 4,
+              "delivered": 4,
+              "inTransit": 0
+            }
+          }
+        ]
+      },
+      "final": {
+        "time": 4680,
+        "year": 14,
+        "season": 0,
+        "seasonTime": 0,
+        "pop": 32,
+        "health": 85.0,
+        "food": 332.388889,
+        "wood": 225,
+        "firewood": 17.771,
+        "tools": 17,
+        "woodPhysical": 235,
+        "woodAvailable": 225,
+        "worldTrees": {
+          "mature": 177,
+          "sapling": 53,
+          "stump": 2
+        },
+        "gatherSharedCapacity": 17.0,
+        "gatherUniqueTreeCount": 77,
+        "huts": [
+          {
+            "id": 35,
+            "progress": 1,
+            "staffLimit": 2,
+            "mature": 76,
+            "tokens": 0.817037,
+            "eligible": 0,
+            "stumps": 1,
+            "openSlots": 1,
+            "crew": 2,
+            "material": {
+              "required": 4,
+              "delivered": 4,
+              "inTransit": 0
+            }
+          }
+        ]
+      },
+      "seasons": [
+        {
+          "time": 4320,
+          "year": 13,
+          "season": 0,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 285.388889,
+          "wood": 192,
+          "firewood": 21.704,
+          "tools": 20,
+          "woodPhysical": 215,
+          "woodAvailable": 189,
+          "worldTrees": {
+            "mature": 149,
+            "sapling": 78,
+            "stump": 1
+          },
+          "gatherSharedCapacity": 15.0,
+          "gatherUniqueTreeCount": 55,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 2,
+              "mature": 61,
+              "tokens": 1.328519,
+              "eligible": 61,
+              "stumps": 0,
+              "openSlots": 2,
+              "crew": 0,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4410,
+          "year": 13,
+          "season": 1,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 249.688889,
+          "wood": 204,
+          "firewood": 29.704,
+          "tools": 18,
+          "woodPhysical": 213,
+          "woodAvailable": 204,
+          "worldTrees": {
+            "mature": 158,
+            "sapling": 70,
+            "stump": 2
+          },
+          "gatherSharedCapacity": 14.5,
+          "gatherUniqueTreeCount": 57,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 2,
+              "mature": 66,
+              "tokens": 1.618333,
+              "eligible": 65,
+              "stumps": 1,
+              "openSlots": 1,
+              "crew": 2,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4500,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 199.988889,
+          "wood": 210,
+          "firewood": 25.704,
+          "tools": 18,
+          "woodPhysical": 222,
+          "woodAvailable": 210,
+          "worldTrees": {
+            "mature": 168,
+            "sapling": 61,
+            "stump": 2
+          },
+          "gatherSharedCapacity": 15.0,
+          "gatherUniqueTreeCount": 64,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 2,
+              "mature": 74,
+              "tokens": 1,
+              "eligible": 73,
+              "stumps": 1,
+              "openSlots": 1,
+              "crew": 2,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4590,
+          "year": 13,
+          "season": 3,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 389.788889,
+          "wood": 216,
+          "firewood": 5.704,
+          "tools": 17,
+          "woodPhysical": 229,
+          "woodAvailable": 216,
+          "worldTrees": {
+            "mature": 174,
+            "sapling": 55,
+            "stump": 3
+          },
+          "gatherSharedCapacity": 16.0,
+          "gatherUniqueTreeCount": 74,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 2,
+              "mature": 77,
+              "tokens": 1.860463,
+              "eligible": 77,
+              "stumps": 2,
+              "openSlots": 1,
+              "crew": 2,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4680,
+          "year": 14,
+          "season": 0,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 332.388889,
+          "wood": 225,
+          "firewood": 17.771,
+          "tools": 17,
+          "woodPhysical": 235,
+          "woodAvailable": 225,
+          "worldTrees": {
+            "mature": 177,
+            "sapling": 53,
+            "stump": 2
+          },
+          "gatherSharedCapacity": 17.0,
+          "gatherUniqueTreeCount": 77,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 2,
+              "mature": 76,
+              "tokens": 0.817037,
+              "eligible": 0,
+              "stumps": 1,
+              "openSlots": 1,
+              "crew": 2,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "cut": 33,
+        "uniqueCutTrees": 33,
+        "plant": 36,
+        "mature": 61,
+        "matureAfterPlant": 0,
+        "recut": 0,
+        "producedWood": 33,
+        "deliveredNewWood": 32,
+        "pendingNewWood": 1,
+        "oldPipelineDelivered": 10,
+        "pendingNew": [
+          {
+            "id": 1727,
+            "source": "lumber",
+            "amount": 1,
+            "claimed": true
+          }
+        ],
+        "completedBuildingWood": 8,
+        "woodResidual": 0,
+        "completedConstructionIds": [
+          59
+        ],
+        "popSeconds": 11520.0,
+        "foodUses": {
+          "daily": {
+            "requested": 256.0,
+            "consumed": 256.0
+          },
+          "raid": {
+            "requested": 12,
+            "consumed": 12
+          }
+        },
+        "woodUses": {
+          "woodcutter": 4,
+          "blacksmith": 1
+        },
+        "labor": {
+          "13": {
+            "woodTransportBranch": 198.35,
+            "woodTransportMoving": 186.65,
+            "woodTransportDistance": 232.4875
+          },
+          "14": {
+            "woodTransportBranch": 33.75,
+            "woodTransportMoving": 31.75,
+            "woodTransportDistance": 39.7825
+          },
+          "35": {
+            "woodTransportBranch": 1060.05,
+            "woodTransportMoving": 992.9,
+            "woodTransportDistance": 1230.915,
+            "assigned": 719.4,
+            "travelBranch": 301.25,
+            "movingSeconds": 279.8,
+            "movingDistance": 376.181898,
+            "cutPaid": 200.35,
+            "paidBranch": 418.15,
+            "plantPaid": 217.8
+          }
+        },
+        "support": {},
+        "buildLabor": {},
+        "approaches": {
+          "35": {
+            "attempts": 71
+          }
+        },
+        "window": {
+          "foodShortfallSeconds": 0,
+          "ticks": 7200,
+          "minPopulation": 32,
+          "maxPopulation": 32,
+          "minFood": 196.915111,
+          "minHealth": 85.0,
+          "minCentralFirewood": 0
+        },
+        "tokenClaims": 34,
+        "cutByHut": {
+          "35": 33
+        },
+        "plantByHut": {
+          "35": 36
+        },
+        "minimumSampledMatureByHut": {
+          "35": 55
+        },
+        "tokenSamplesFullByHut": {
+          "35": 6
+        },
+        "tokenSamplesCompletedByHut": {
+          "35": 25
+        },
+        "potentialLoanedTransportIncludesInitialLots": true
+      },
+      "treeEvents": [
+        {
+          "kind": "cut",
+          "t": 4335.2,
+          "hut": 35,
+          "actor": 1,
+          "id": 151,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4341.3,
+          "hut": 35,
+          "actor": 1,
+          "id": 151,
+          "target": 151,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4349.6,
+          "hut": 35,
+          "actor": 2,
+          "id": 496,
+          "target": -150,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4354.75,
+          "hut": 35,
+          "actor": 1,
+          "id": 376,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4356.75,
+          "hut": 35,
+          "actor": 2,
+          "id": 474,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4360.85,
+          "hut": 35,
+          "actor": 1,
+          "id": 376,
+          "target": 376,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4362.85,
+          "hut": 35,
+          "actor": 2,
+          "id": 474,
+          "target": 474,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4367.15,
+          "hut": 35,
+          "actor": 1,
+          "id": 371,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4370.35,
+          "hut": 35,
+          "actor": 2,
+          "id": 476,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4373.25,
+          "hut": 35,
+          "actor": 1,
+          "id": 371,
+          "target": 371,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4376.45,
+          "hut": 35,
+          "actor": 2,
+          "id": 476,
+          "target": 476,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4385,
+          "hut": 35,
+          "actor": 2,
+          "id": 497,
+          "target": -150,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4392.15,
+          "hut": 35,
+          "actor": 3,
+          "id": 368,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4404.55,
+          "hut": 35,
+          "actor": 2,
+          "id": 368,
+          "target": 368,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4406.7,
+          "hut": 35,
+          "actor": 4,
+          "id": 414,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 27,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 155,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 204,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 332,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 336,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 343,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 352,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 383,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 399,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 401,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 416,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 480,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 481,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 482,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 483,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 484,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4421.45,
+          "hut": 35,
+          "actor": 5,
+          "id": 424,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4427.05,
+          "hut": 35,
+          "actor": 6,
+          "id": 414,
+          "target": 414,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4427.55,
+          "hut": 35,
+          "actor": 5,
+          "id": 424,
+          "target": 424,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4433.7,
+          "hut": 35,
+          "actor": 6,
+          "id": 425,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4434.2,
+          "hut": 35,
+          "actor": 5,
+          "id": 419,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4439.8,
+          "hut": 35,
+          "actor": 6,
+          "id": 425,
+          "target": 425,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4446.55,
+          "hut": 35,
+          "actor": 6,
+          "id": 426,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4449.5,
+          "hut": 35,
+          "actor": 7,
+          "id": 419,
+          "target": 419,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4452.65,
+          "hut": 35,
+          "actor": 6,
+          "id": 426,
+          "target": 426,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4456.7,
+          "hut": 35,
+          "actor": 7,
+          "id": 432,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4462.8,
+          "hut": 35,
+          "actor": 7,
+          "id": 432,
+          "target": 432,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4464.55,
+          "hut": 35,
+          "actor": 6,
+          "id": 498,
+          "target": -172,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4469.2,
+          "hut": 35,
+          "actor": 7,
+          "id": 444,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4472.05,
+          "hut": 35,
+          "actor": 6,
+          "id": 404,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4475.3,
+          "hut": 35,
+          "actor": 7,
+          "id": 444,
+          "target": 444,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4481.75,
+          "hut": 35,
+          "actor": 7,
+          "id": 447,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4487.85,
+          "hut": 35,
+          "actor": 7,
+          "id": 447,
+          "target": 447,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4494.2,
+          "hut": 35,
+          "actor": 7,
+          "id": 439,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4499.95,
+          "hut": 35,
+          "actor": 8,
+          "id": 404,
+          "target": 404,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 30,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 31,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 109,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 111,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 115,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 118,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 196,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 199,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 206,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 278,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 304,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 338,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 396,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 413,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 485,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 486,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 487,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 488,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 489,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4506.4,
+          "hut": 35,
+          "actor": 8,
+          "id": 407,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4517,
+          "hut": 35,
+          "actor": 9,
+          "id": 439,
+          "target": 439,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4523.25,
+          "hut": 35,
+          "actor": 9,
+          "id": 431,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4544.2,
+          "hut": 35,
+          "actor": 10,
+          "id": 431,
+          "target": 431,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4548.3,
+          "hut": 35,
+          "actor": 11,
+          "id": 407,
+          "target": 407,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4551.05,
+          "hut": 35,
+          "actor": 10,
+          "id": 452,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4554.45,
+          "hut": 35,
+          "actor": 11,
+          "id": 409,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4557.15,
+          "hut": 35,
+          "actor": 10,
+          "id": 452,
+          "target": 452,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4560.55,
+          "hut": 35,
+          "actor": 11,
+          "id": 409,
+          "target": 409,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4563.65,
+          "hut": 35,
+          "actor": 10,
+          "id": 456,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4566.85,
+          "hut": 35,
+          "actor": 11,
+          "id": 405,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4569.75,
+          "hut": 35,
+          "actor": 10,
+          "id": 456,
+          "target": 456,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4572.95,
+          "hut": 35,
+          "actor": 11,
+          "id": 405,
+          "target": 405,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4575.95,
+          "hut": 35,
+          "actor": 10,
+          "id": 461,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4579.75,
+          "hut": 35,
+          "actor": 11,
+          "id": 499,
+          "target": -172,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4586.85,
+          "hut": 35,
+          "actor": 11,
+          "id": 489,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 107,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 113,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 201,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 283,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 296,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 318,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 397,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 398,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 400,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 406,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 411,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 490,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 491,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 492,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4592.95,
+          "hut": 35,
+          "actor": 11,
+          "id": 489,
+          "target": 489,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4598.55,
+          "hut": 35,
+          "actor": 12,
+          "id": 461,
+          "target": 461,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4599.75,
+          "hut": 35,
+          "actor": 11,
+          "id": 487,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4604.7,
+          "hut": 35,
+          "actor": 12,
+          "id": 458,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4605.85,
+          "hut": 35,
+          "actor": 11,
+          "id": 487,
+          "target": 487,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4612.35,
+          "hut": 35,
+          "actor": 11,
+          "id": 491,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4627.6,
+          "hut": 35,
+          "actor": 13,
+          "id": 458,
+          "target": 458,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4634.95,
+          "hut": 35,
+          "actor": 14,
+          "id": 336,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4638.3,
+          "hut": 35,
+          "actor": 10,
+          "id": 491,
+          "target": 491,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4641.05,
+          "hut": 35,
+          "actor": 14,
+          "id": 336,
+          "target": 336,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4644.75,
+          "hut": 35,
+          "actor": 15,
+          "id": 413,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4647.2,
+          "hut": 35,
+          "actor": 14,
+          "id": 338,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4653.3,
+          "hut": 35,
+          "actor": 14,
+          "id": 338,
+          "target": 338,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4659.65,
+          "hut": 35,
+          "actor": 14,
+          "id": 332,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4665.75,
+          "hut": 35,
+          "actor": 14,
+          "id": 332,
+          "target": 332,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4666.05,
+          "hut": 35,
+          "actor": 16,
+          "id": 413,
+          "target": 413,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4672.7,
+          "hut": 35,
+          "actor": 17,
+          "id": 109,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4672.8,
+          "hut": 35,
+          "actor": 16,
+          "id": 443,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4678.9,
+          "hut": 35,
+          "actor": 18,
+          "id": 109,
+          "target": 109,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 42,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 149,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 301,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 302,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 390,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 393,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 402,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 408,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 410,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 417,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 422,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 493,
+          "species": "oak"
+        }
+      ],
+      "tokenEvents": [
+        {
+          "t": 4320.05,
+          "hut": 35,
+          "before": 1.334167,
+          "after": 0.334167,
+          "spent": 1
+        },
+        {
+          "t": 4341.35,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4349.65,
+          "hut": 35,
+          "before": 1.922222,
+          "after": 0.922222,
+          "spent": 1
+        },
+        {
+          "t": 4360.9,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4362.9,
+          "hut": 35,
+          "before": 1.214815,
+          "after": 0.214815,
+          "spent": 1
+        },
+        {
+          "t": 4373.3,
+          "hut": 35,
+          "before": 1.301296,
+          "after": 0.301296,
+          "spent": 1
+        },
+        {
+          "t": 4385,
+          "hut": 35,
+          "before": 1.51463,
+          "after": 0.51463,
+          "spent": 1
+        },
+        {
+          "t": 4404.55,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4427.1,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4427.6,
+          "hut": 35,
+          "before": 1.060185,
+          "after": 0.060185,
+          "spent": 1
+        },
+        {
+          "t": 4439.85,
+          "hut": 35,
+          "before": 1.500741,
+          "after": 0.500741,
+          "spent": 1
+        },
+        {
+          "t": 4449.55,
+          "hut": 35,
+          "before": 1.614444,
+          "after": 0.614444,
+          "spent": 1
+        },
+        {
+          "t": 4462.85,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4464.6,
+          "hut": 35,
+          "before": 1.197685,
+          "after": 0.197685,
+          "spent": 1
+        },
+        {
+          "t": 4475.35,
+          "hut": 35,
+          "before": 1.380833,
+          "after": 0.380833,
+          "spent": 1
+        },
+        {
+          "t": 4487.9,
+          "hut": 35,
+          "before": 1.728796,
+          "after": 0.728796,
+          "spent": 1
+        },
+        {
+          "t": 4500,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4517.05,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4544.25,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4548.35,
+          "hut": 35,
+          "before": 1.546667,
+          "after": 0.546667,
+          "spent": 1
+        },
+        {
+          "t": 4557.2,
+          "hut": 35,
+          "before": 1.698981,
+          "after": 0.698981,
+          "spent": 1
+        },
+        {
+          "t": 4560.6,
+          "hut": 35,
+          "before": 1.139722,
+          "after": 0.139722,
+          "spent": 1
+        },
+        {
+          "t": 4569.8,
+          "hut": 35,
+          "before": 1.303981,
+          "after": 0.303981,
+          "spent": 1
+        },
+        {
+          "t": 4579.8,
+          "hut": 35,
+          "before": 1.550648,
+          "after": 0.550648,
+          "spent": 1
+        },
+        {
+          "t": 4593,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4598.6,
+          "hut": 35,
+          "before": 1.798519,
+          "after": 0.798519,
+          "spent": 1
+        },
+        {
+          "t": 4605.9,
+          "hut": 35,
+          "before": 1.81463,
+          "after": 0.81463,
+          "spent": 1
+        },
+        {
+          "t": 4627.65,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4638.35,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4641.1,
+          "hut": 35,
+          "before": 1.371759,
+          "after": 0.371759,
+          "spent": 1
+        },
+        {
+          "t": 4653.35,
+          "hut": 35,
+          "before": 1.989259,
+          "after": 0.989259,
+          "spent": 1
+        },
+        {
+          "t": 4665.8,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4666.1,
+          "hut": 35,
+          "before": 1.038889,
+          "after": 0.038889,
+          "spent": 1
+        },
+        {
+          "t": 4678.95,
+          "hut": 35,
+          "before": 1.669259,
+          "after": 0.669259,
+          "spent": 1
+        }
+      ],
+      "woodLots": [
+        {
+          "t": 4335.2,
+          "id": 1562,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4354.75,
+          "id": 1570,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4356.75,
+          "id": 1571,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 2
+        },
+        {
+          "t": 4367.15,
+          "id": 1577,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4370.35,
+          "id": 1578,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 2
+        },
+        {
+          "t": 4392.15,
+          "id": 1584,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 3
+        },
+        {
+          "t": 4406.7,
+          "id": 1585,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 4
+        },
+        {
+          "t": 4421.45,
+          "id": 1595,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 5
+        },
+        {
+          "t": 4433.7,
+          "id": 1601,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 6
+        },
+        {
+          "t": 4434.2,
+          "id": 1602,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 5
+        },
+        {
+          "t": 4446.55,
+          "id": 1607,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 6
+        },
+        {
+          "t": 4456.7,
+          "id": 1611,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 7
+        },
+        {
+          "t": 4469.2,
+          "id": 1616,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 7
+        },
+        {
+          "t": 4472.05,
+          "id": 1618,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 6
+        },
+        {
+          "t": 4481.75,
+          "id": 1620,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 7
+        },
+        {
+          "t": 4494.2,
+          "id": 1621,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 7
+        },
+        {
+          "t": 4506.4,
+          "id": 1636,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 8
+        },
+        {
+          "t": 4523.25,
+          "id": 1650,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 9
+        },
+        {
+          "t": 4551.05,
+          "id": 1674,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 10
+        },
+        {
+          "t": 4554.45,
+          "id": 1678,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 11
+        },
+        {
+          "t": 4563.65,
+          "id": 1683,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 10
+        },
+        {
+          "t": 4566.85,
+          "id": 1684,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 11
+        },
+        {
+          "t": 4575.95,
+          "id": 1689,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 10
+        },
+        {
+          "t": 4586.85,
+          "id": 1693,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 11
+        },
+        {
+          "t": 4599.75,
+          "id": 1701,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 11
+        },
+        {
+          "t": 4604.7,
+          "id": 1703,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 12
+        },
+        {
+          "t": 4612.35,
+          "id": 1709,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 11
+        },
+        {
+          "t": 4634.95,
+          "id": 1715,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 14
+        },
+        {
+          "t": 4644.75,
+          "id": 1718,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 15
+        },
+        {
+          "t": 4647.2,
+          "id": 1719,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 14
+        },
+        {
+          "t": 4659.65,
+          "id": 1722,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 14
+        },
+        {
+          "t": 4672.7,
+          "id": 1726,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 17
+        },
+        {
+          "t": 4672.8,
+          "id": 1727,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 16
+        }
+      ],
+      "woodDeliveries": [
+        {
+          "t": 4347.95,
+          "id": 1562,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4350.05,
+          "id": 1550,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4353.75,
+          "id": 1548,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4353.8,
+          "id": 1544,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4364.85,
+          "id": 1554,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4370.55,
+          "id": 1547,
+          "source": "clearing",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4372.35,
+          "id": 1551,
+          "source": "clearing",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4373.25,
+          "id": 1553,
+          "source": "clearing",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4380.65,
+          "id": 1549,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4381.35,
+          "id": 1534,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4381.75,
+          "id": 1570,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4396.35,
+          "id": 1539,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4398.9,
+          "id": 1571,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4399,
+          "id": 1577,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4404.7,
+          "id": 1578,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4407,
+          "id": 1584,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4438.6,
+          "id": 1585,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4450.4,
+          "id": 1602,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4454,
+          "id": 1595,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4466,
+          "id": 1601,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4480.15,
+          "id": 1607,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4490.55,
+          "id": 1611,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4503.4,
+          "id": 1616,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4514.75,
+          "id": 1620,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4516.35,
+          "id": 1618,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4526.95,
+          "id": 1621,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4528.45,
+          "id": 1636,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4542.1,
+          "id": 1650,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4580,
+          "id": 1674,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4593.95,
+          "id": 1689,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4598.45,
+          "id": 1678,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4601.1,
+          "id": 1683,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4609.3,
+          "id": 1684,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4630.1,
+          "id": 1693,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4639.15,
+          "id": 1703,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4643.45,
+          "id": 1701,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4656.65,
+          "id": 1709,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4663.15,
+          "id": 1718,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4663.75,
+          "id": 1719,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4669.6,
+          "id": 1715,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4673.75,
+          "id": 1726,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4675.45,
+          "id": 1722,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        }
+      ],
+      "finalSnapshotDigest": "39efb561"
+    },
+    {
+      "arm": "B",
+      "name": "two huts / high overlap / one post each",
+      "projection": {
+        "source": "native spatial projection at common saved root",
+        "site": [
+          2,
+          -9,
+          0
+        ],
+        "baseIds": [
+          23,
+          28,
+          29,
+          40,
+          41,
+          151,
+          220,
+          221,
+          223,
+          314,
+          315,
+          368,
+          371,
+          376,
+          386,
+          394,
+          404,
+          405,
+          407,
+          409,
+          414,
+          419,
+          424,
+          425,
+          426,
+          429,
+          430,
+          431,
+          432,
+          436,
+          437,
+          438,
+          439,
+          443,
+          444,
+          445,
+          447,
+          451,
+          452,
+          453,
+          454,
+          456,
+          457,
+          458,
+          459,
+          460,
+          461,
+          462,
+          463,
+          465,
+          467,
+          469,
+          470,
+          471,
+          472,
+          473,
+          474,
+          475,
+          476,
+          478,
+          479
+        ],
+        "nextIds": [
+          1,
+          2,
+          3,
+          4,
+          7,
+          11,
+          12,
+          13,
+          17,
+          18,
+          19,
+          20,
+          23,
+          28,
+          29,
+          40,
+          41,
+          221,
+          314,
+          315,
+          368,
+          371,
+          376,
+          386,
+          394,
+          414,
+          419,
+          424,
+          425,
+          426,
+          429,
+          430,
+          431,
+          432,
+          434,
+          436,
+          437,
+          438,
+          439,
+          440,
+          443,
+          444,
+          445,
+          447,
+          451,
+          452,
+          453,
+          454,
+          455,
+          456,
+          457,
+          458,
+          459,
+          460,
+          461,
+          462,
+          463,
+          464,
+          465,
+          466,
+          467,
+          468,
+          469,
+          470,
+          471,
+          472,
+          473,
+          475,
+          476,
+          477,
+          478,
+          479
+        ],
+        "overlapIds": [
+          23,
+          28,
+          29,
+          40,
+          41,
+          221,
+          314,
+          315,
+          368,
+          371,
+          376,
+          386,
+          394,
+          414,
+          419,
+          424,
+          425,
+          426,
+          429,
+          430,
+          431,
+          432,
+          436,
+          437,
+          438,
+          439,
+          443,
+          444,
+          445,
+          447,
+          451,
+          452,
+          453,
+          454,
+          456,
+          457,
+          458,
+          459,
+          460,
+          461,
+          462,
+          463,
+          465,
+          467,
+          469,
+          470,
+          471,
+          472,
+          473,
+          475,
+          476,
+          478,
+          479
+        ],
+        "unionIds": [
+          23,
+          28,
+          29,
+          40,
+          41,
+          151,
+          220,
+          221,
+          223,
+          314,
+          315,
+          368,
+          371,
+          376,
+          386,
+          394,
+          404,
+          405,
+          407,
+          409,
+          414,
+          419,
+          424,
+          425,
+          426,
+          429,
+          430,
+          431,
+          432,
+          436,
+          437,
+          438,
+          439,
+          443,
+          444,
+          445,
+          447,
+          451,
+          452,
+          453,
+          454,
+          456,
+          457,
+          458,
+          459,
+          460,
+          461,
+          462,
+          463,
+          465,
+          467,
+          469,
+          470,
+          471,
+          472,
+          473,
+          474,
+          475,
+          476,
+          478,
+          479,
+          1,
+          2,
+          3,
+          4,
+          7,
+          11,
+          12,
+          13,
+          17,
+          18,
+          19,
+          20,
+          434,
+          440,
+          455,
+          464,
+          466,
+          468,
+          477
+        ],
+        "base": 61,
+        "next": 72,
+        "overlap": 53,
+        "union": 80,
+        "marginal": 19,
+        "route": {
+          "weightedCost": 23.8,
+          "waypoints": 20
+        },
+        "quote": {
+          "jobs": {},
+          "wood": 0,
+          "stone": 0
+        },
+        "optimisticOneTimeStockBound": 74,
+        "frozenMatureTokenRefillPerYear": 88.666667,
+        "rawForestOnly": true,
+        "annualWoodPrediction": null
+      },
+      "actions": [
+        {
+          "t": 4320,
+          "action": {
+            "type": "setActive",
+            "buildingId": 13,
+            "active": false
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 13,
+              "active": false
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setActive",
+            "buildingId": 14,
+            "active": false
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 14,
+              "active": false
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setStaff",
+            "buildingId": 35,
+            "limit": 2
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "headId": 35,
+              "staffLimit": 2,
+              "previous": 2,
+              "max": 2
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setRoleCap",
+            "role": "lumber",
+            "limit": 2
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "role": "lumber",
+              "cap": 2
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setStopAt",
+            "buildingId": 35,
+            "value": null
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "stopAt": null
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setPriority",
+            "buildingId": 35,
+            "priority": 3
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "priority": 3
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setForestOption",
+            "buildingId": 35,
+            "key": "cut",
+            "enabled": true
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "key": "cut",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setForestOption",
+            "buildingId": 35,
+            "key": "plant",
+            "enabled": true
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "key": "plant",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setForestSpecies",
+            "buildingId": 35,
+            "species": "oak"
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "species": "oak"
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "build",
+            "building": "lumber",
+            "x": 2,
+            "z": -9,
+            "rot": 0
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "building": "lumber",
+              "x": 2,
+              "z": -9,
+              "rot": 0
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setPriority",
+            "buildingId": 60,
+            "priority": 3
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "priority": 3
+            }
+          }
+        },
+        {
+          "t": 4370,
+          "action": {
+            "type": "setStaff",
+            "buildingId": 35,
+            "limit": 1
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "headId": 35,
+              "staffLimit": 1,
+              "previous": 2,
+              "max": 2
+            }
+          }
+        },
+        {
+          "t": 4370,
+          "action": {
+            "type": "setStaff",
+            "buildingId": 60,
+            "limit": 1
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "headId": 60,
+              "staffLimit": 1,
+              "previous": 2,
+              "max": 2
+            }
+          }
+        },
+        {
+          "t": 4370,
+          "action": {
+            "type": "setStopAt",
+            "buildingId": 60,
+            "value": null
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "stopAt": null
+            }
+          }
+        },
+        {
+          "t": 4370,
+          "action": {
+            "type": "setForestOption",
+            "buildingId": 60,
+            "key": "cut",
+            "enabled": true
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "key": "cut",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "t": 4370,
+          "action": {
+            "type": "setForestOption",
+            "buildingId": 60,
+            "key": "plant",
+            "enabled": true
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "key": "plant",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "t": 4370,
+          "action": {
+            "type": "setForestSpecies",
+            "buildingId": 60,
+            "species": "oak"
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "species": "oak"
+            }
+          }
+        }
+      ],
+      "build": {
+        "newId": 60,
+        "firstDelivered": 4341,
+        "completeObserved": 4370,
+        "completed": true
+      },
+      "initial": {
+        "time": 4320,
+        "year": 13,
+        "season": 0,
+        "seasonTime": 0,
+        "pop": 32,
+        "health": 85.0,
+        "food": 285.388889,
+        "wood": 192,
+        "firewood": 21.704,
+        "tools": 20,
+        "woodPhysical": 215,
+        "woodAvailable": 189,
+        "worldTrees": {
+          "mature": 149,
+          "sapling": 78,
+          "stump": 1
+        },
+        "gatherSharedCapacity": 15.0,
+        "gatherUniqueTreeCount": 55,
+        "huts": [
+          {
+            "id": 35,
+            "progress": 1,
+            "staffLimit": 2,
+            "mature": 61,
+            "tokens": 1.328519,
+            "eligible": 61,
+            "stumps": 0,
+            "openSlots": 2,
+            "crew": 0,
+            "material": {
+              "required": 4,
+              "delivered": 4,
+              "inTransit": 0
+            }
+          }
+        ]
+      },
+      "final": {
+        "time": 4680,
+        "year": 14,
+        "season": 0,
+        "seasonTime": 0,
+        "pop": 32,
+        "health": 85.0,
+        "food": 331.888889,
+        "wood": 217,
+        "firewood": 22.464,
+        "tools": 17,
+        "woodPhysical": 226,
+        "woodAvailable": 217,
+        "worldTrees": {
+          "mature": 181,
+          "sapling": 46,
+          "stump": 2
+        },
+        "gatherSharedCapacity": 15.5,
+        "gatherUniqueTreeCount": 67,
+        "huts": [
+          {
+            "id": 35,
+            "progress": 1,
+            "staffLimit": 1,
+            "mature": 80,
+            "tokens": 1.2,
+            "eligible": 79,
+            "stumps": 1,
+            "openSlots": 2,
+            "crew": 1,
+            "material": {
+              "required": 4,
+              "delivered": 4,
+              "inTransit": 0
+            }
+          },
+          {
+            "id": 60,
+            "progress": 1,
+            "staffLimit": 1,
+            "mature": 72,
+            "tokens": 2,
+            "eligible": 71,
+            "stumps": 1,
+            "openSlots": 34,
+            "crew": 1,
+            "material": {
+              "required": 4,
+              "delivered": 4,
+              "inTransit": 0
+            }
+          }
+        ]
+      },
+      "seasons": [
+        {
+          "time": 4320,
+          "year": 13,
+          "season": 0,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 285.388889,
+          "wood": 192,
+          "firewood": 21.704,
+          "tools": 20,
+          "woodPhysical": 215,
+          "woodAvailable": 185,
+          "worldTrees": {
+            "mature": 149,
+            "sapling": 78,
+            "stump": 1
+          },
+          "gatherSharedCapacity": 15.0,
+          "gatherUniqueTreeCount": 55,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 2,
+              "mature": 61,
+              "tokens": 1.328519,
+              "eligible": 61,
+              "stumps": 0,
+              "openSlots": 2,
+              "crew": 0,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            },
+            {
+              "id": 60,
+              "progress": 0,
+              "staffLimit": 2,
+              "mature": 72,
+              "tokens": 2,
+              "eligible": null,
+              "stumps": 0,
+              "openSlots": 34,
+              "crew": 0,
+              "material": {
+                "required": 4,
+                "delivered": 0,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4410,
+          "year": 13,
+          "season": 1,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 246.688889,
+          "wood": 201,
+          "firewood": 29.704,
+          "tools": 18,
+          "woodPhysical": 210,
+          "woodAvailable": 201,
+          "worldTrees": {
+            "mature": 157,
+            "sapling": 70,
+            "stump": 2
+          },
+          "gatherSharedCapacity": 14.5,
+          "gatherUniqueTreeCount": 57,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 65,
+              "tokens": 2,
+              "eligible": 64,
+              "stumps": 1,
+              "openSlots": 2,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            },
+            {
+              "id": 60,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 73,
+              "tokens": 1.64213,
+              "eligible": 72,
+              "stumps": 1,
+              "openSlots": 34,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4500,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 200.988889,
+          "wood": 208,
+          "firewood": 23.704,
+          "tools": 18,
+          "woodPhysical": 216,
+          "woodAvailable": 208,
+          "worldTrees": {
+            "mature": 170,
+            "sapling": 58,
+            "stump": 1
+          },
+          "gatherSharedCapacity": 15.5,
+          "gatherUniqueTreeCount": 63,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 76,
+              "tokens": 2,
+              "eligible": 74,
+              "stumps": 0,
+              "openSlots": 2,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            },
+            {
+              "id": 60,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 73,
+              "tokens": 2,
+              "eligible": 72,
+              "stumps": 0,
+              "openSlots": 34,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4590,
+          "year": 13,
+          "season": 3,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 384.788889,
+          "wood": 214,
+          "firewood": 9.704,
+          "tools": 17,
+          "woodPhysical": 222,
+          "woodAvailable": 214,
+          "worldTrees": {
+            "mature": 176,
+            "sapling": 52,
+            "stump": 1
+          },
+          "gatherSharedCapacity": 14.5,
+          "gatherUniqueTreeCount": 65,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 79,
+              "tokens": 1.724167,
+              "eligible": 77,
+              "stumps": 0,
+              "openSlots": 2,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            },
+            {
+              "id": 60,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 71,
+              "tokens": 1.506204,
+              "eligible": 70,
+              "stumps": 0,
+              "openSlots": 34,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4680,
+          "year": 14,
+          "season": 0,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 331.888889,
+          "wood": 217,
+          "firewood": 22.464,
+          "tools": 17,
+          "woodPhysical": 226,
+          "woodAvailable": 217,
+          "worldTrees": {
+            "mature": 181,
+            "sapling": 46,
+            "stump": 2
+          },
+          "gatherSharedCapacity": 15.5,
+          "gatherUniqueTreeCount": 67,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 80,
+              "tokens": 1.2,
+              "eligible": 79,
+              "stumps": 1,
+              "openSlots": 2,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            },
+            {
+              "id": 60,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 72,
+              "tokens": 2,
+              "eligible": 71,
+              "stumps": 1,
+              "openSlots": 34,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "cut": 29,
+        "uniqueCutTrees": 29,
+        "plant": 29,
+        "mature": 61,
+        "matureAfterPlant": 0,
+        "recut": 0,
+        "producedWood": 29,
+        "deliveredNewWood": 29,
+        "pendingNewWood": 0,
+        "oldPipelineDelivered": 10,
+        "pendingNew": [],
+        "completedBuildingWood": 12,
+        "woodResidual": 0,
+        "completedConstructionIds": [
+          59,
+          60
+        ],
+        "popSeconds": 11520.0,
+        "foodUses": {
+          "unspecified": {
+            "requested": 0,
+            "consumed": 0
+          },
+          "daily": {
+            "requested": 256.0,
+            "consumed": 256.0
+          },
+          "raid": {
+            "requested": 12,
+            "consumed": 12
+          }
+        },
+        "woodUses": {
+          "woodcutter": 5,
+          "blacksmith": 1
+        },
+        "labor": {
+          "13": {
+            "woodTransportBranch": 198.7,
+            "woodTransportMoving": 187.0,
+            "woodTransportDistance": 233.16
+          },
+          "14": {
+            "woodTransportBranch": 33.95,
+            "woodTransportMoving": 31.95,
+            "woodTransportDistance": 40.0825
+          },
+          "35": {
+            "woodTransportBranch": 516.1,
+            "assigned": 409.5,
+            "travelBranch": 190.4,
+            "woodTransportMoving": 482.9,
+            "woodTransportDistance": 595.125,
+            "movingSeconds": 176.95,
+            "movingDistance": 238.089773,
+            "cutPaid": 110.2,
+            "paidBranch": 219.1,
+            "plantPaid": 108.9
+          },
+          "60": {
+            "assigned": 304.2,
+            "travelBranch": 169.45,
+            "plantPaid": 68.2,
+            "paidBranch": 134.75,
+            "movingSeconds": 157.9,
+            "movingDistance": 212.545241,
+            "cutPaid": 66.55,
+            "woodTransportBranch": 240.55,
+            "woodTransportMoving": 223.8,
+            "woodTransportDistance": 269.23
+          }
+        },
+        "support": {},
+        "buildLabor": {
+          "60": {
+            "toSupply": 2.05,
+            "toSite": 18.55,
+            "toBuild": 0.1,
+            "building": 28.6
+          }
+        },
+        "approaches": {
+          "35": {
+            "attempts": 38
+          },
+          "60": {
+            "attempts": 23
+          }
+        },
+        "window": {
+          "foodShortfallSeconds": 0,
+          "ticks": 7200,
+          "minPopulation": 32,
+          "maxPopulation": 32,
+          "minFood": 192.582667,
+          "minHealth": 85.0,
+          "minCentralFirewood": 0.1236
+        },
+        "tokenClaims": 30,
+        "cutByHut": {
+          "35": 18,
+          "60": 11
+        },
+        "plantByHut": {
+          "35": 18,
+          "60": 11
+        },
+        "minimumSampledMatureByHut": {
+          "35": 54,
+          "60": 66
+        },
+        "tokenSamplesFullByHut": {
+          "35": 15,
+          "60": 13
+        },
+        "tokenSamplesCompletedByHut": {
+          "35": 25,
+          "60": 21
+        },
+        "potentialLoanedTransportIncludesInitialLots": true
+      },
+      "treeEvents": [
+        {
+          "kind": "cut",
+          "t": 4335.2,
+          "hut": 35,
+          "actor": 1,
+          "id": 151,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4341.3,
+          "hut": 35,
+          "actor": 1,
+          "id": 151,
+          "target": 151,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4349.2,
+          "hut": 35,
+          "actor": 2,
+          "id": 496,
+          "target": -150,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4354.6,
+          "hut": 35,
+          "actor": 1,
+          "id": 376,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4356.35,
+          "hut": 35,
+          "actor": 2,
+          "id": 474,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4360.7,
+          "hut": 35,
+          "actor": 1,
+          "id": 376,
+          "target": 376,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4362.45,
+          "hut": 35,
+          "actor": 2,
+          "id": 474,
+          "target": 474,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4367,
+          "hut": 35,
+          "actor": 1,
+          "id": 371,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4369.95,
+          "hut": 35,
+          "actor": 2,
+          "id": 476,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4373.1,
+          "hut": 35,
+          "actor": 1,
+          "id": 371,
+          "target": 371,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4376.1,
+          "hut": 60,
+          "actor": 2,
+          "id": 476,
+          "target": 476,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4379.4,
+          "hut": 35,
+          "actor": 1,
+          "id": 368,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4382.3,
+          "hut": 60,
+          "actor": 2,
+          "id": 478,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4385.5,
+          "hut": 35,
+          "actor": 1,
+          "id": 368,
+          "target": 368,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4405.25,
+          "hut": 60,
+          "actor": 3,
+          "id": 478,
+          "target": 478,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4406.65,
+          "hut": 35,
+          "actor": 4,
+          "id": 414,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 27,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 155,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 204,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 332,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 336,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 343,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 352,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 383,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 399,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 401,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 416,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 480,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 481,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 482,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 483,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 484,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4426.35,
+          "hut": 60,
+          "actor": 5,
+          "id": 424,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4427.45,
+          "hut": 35,
+          "actor": 6,
+          "id": 414,
+          "target": 414,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4432.45,
+          "hut": 60,
+          "actor": 5,
+          "id": 424,
+          "target": 424,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4434.1,
+          "hut": 35,
+          "actor": 6,
+          "id": 425,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4439.1,
+          "hut": 60,
+          "actor": 5,
+          "id": 419,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4440.2,
+          "hut": 35,
+          "actor": 6,
+          "id": 425,
+          "target": 425,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4445.2,
+          "hut": 60,
+          "actor": 5,
+          "id": 419,
+          "target": 419,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4446.95,
+          "hut": 35,
+          "actor": 6,
+          "id": 426,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4463.5,
+          "hut": 35,
+          "actor": 7,
+          "id": 426,
+          "target": 426,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4465.55,
+          "hut": 60,
+          "actor": 8,
+          "id": 314,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4477.1,
+          "hut": 35,
+          "actor": 9,
+          "id": 336,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4485.15,
+          "hut": 60,
+          "actor": 6,
+          "id": 314,
+          "target": 314,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4490.75,
+          "hut": 35,
+          "actor": 10,
+          "id": 336,
+          "target": 336,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 30,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 31,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 109,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 111,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 115,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 118,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 196,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 199,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 206,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 278,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 304,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 338,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 396,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 413,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 485,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 486,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 487,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 488,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 489,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4504.55,
+          "hut": 35,
+          "actor": 11,
+          "id": 332,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4505.25,
+          "hut": 60,
+          "actor": 7,
+          "id": 28,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4519.3,
+          "hut": 35,
+          "actor": 9,
+          "id": 332,
+          "target": 332,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4525.2,
+          "hut": 60,
+          "actor": 12,
+          "id": 28,
+          "target": 28,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4525.5,
+          "hut": 35,
+          "actor": 9,
+          "id": 338,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4531.45,
+          "hut": 60,
+          "actor": 12,
+          "id": 29,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4536.85,
+          "hut": 35,
+          "actor": 13,
+          "id": 338,
+          "target": 338,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4546.25,
+          "hut": 60,
+          "actor": 14,
+          "id": 29,
+          "target": 29,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4550.7,
+          "hut": 35,
+          "actor": 13,
+          "id": 413,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4552.55,
+          "hut": 60,
+          "actor": 14,
+          "id": 315,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4556.8,
+          "hut": 35,
+          "actor": 13,
+          "id": 413,
+          "target": 413,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4558.65,
+          "hut": 60,
+          "actor": 14,
+          "id": 315,
+          "target": 315,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4563.6,
+          "hut": 35,
+          "actor": 13,
+          "id": 432,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4564.9,
+          "hut": 60,
+          "actor": 14,
+          "id": 27,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4585.05,
+          "hut": 35,
+          "actor": 15,
+          "id": 432,
+          "target": 432,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4586.15,
+          "hut": 60,
+          "actor": 12,
+          "id": 27,
+          "target": 27,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 107,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 113,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 201,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 283,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 296,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 318,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 397,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 398,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 400,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 406,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 411,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 490,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 491,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 492,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4606.8,
+          "hut": 60,
+          "actor": 16,
+          "id": 436,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4615.45,
+          "hut": 35,
+          "actor": 8,
+          "id": 155,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4621.55,
+          "hut": 35,
+          "actor": 8,
+          "id": 155,
+          "target": 155,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4628.3,
+          "hut": 35,
+          "actor": 8,
+          "id": 318,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4629.35,
+          "hut": 60,
+          "actor": 17,
+          "id": 436,
+          "target": 436,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4634.4,
+          "hut": 35,
+          "actor": 8,
+          "id": 318,
+          "target": 318,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4635.75,
+          "hut": 60,
+          "actor": 17,
+          "id": 429,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4646.45,
+          "hut": 35,
+          "actor": 8,
+          "id": 397,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4652.55,
+          "hut": 35,
+          "actor": 8,
+          "id": 397,
+          "target": 397,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4656.8,
+          "hut": 60,
+          "actor": 13,
+          "id": 429,
+          "target": 429,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4659.05,
+          "hut": 35,
+          "actor": 8,
+          "id": 400,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4663.15,
+          "hut": 60,
+          "actor": 13,
+          "id": 430,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4678.6,
+          "hut": 35,
+          "actor": 15,
+          "id": 400,
+          "target": 400,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 42,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 149,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 301,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 302,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 390,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 393,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 402,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 408,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 410,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 417,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 422,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 493,
+          "species": "oak"
+        }
+      ],
+      "tokenEvents": [
+        {
+          "t": 4320.05,
+          "hut": 35,
+          "before": 1.334167,
+          "after": 0.334167,
+          "spent": 1
+        },
+        {
+          "t": 4341.35,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4349.25,
+          "hut": 35,
+          "before": 1.877778,
+          "after": 0.877778,
+          "spent": 1
+        },
+        {
+          "t": 4360.75,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4362.5,
+          "hut": 35,
+          "before": 1.187963,
+          "after": 0.187963,
+          "spent": 1
+        },
+        {
+          "t": 4373.15,
+          "hut": 35,
+          "before": 1.300833,
+          "after": 0.300833,
+          "spent": 1
+        },
+        {
+          "t": 4376.15,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4385.5,
+          "hut": 35,
+          "before": 1.5475,
+          "after": 0.5475,
+          "spent": 1
+        },
+        {
+          "t": 4405.25,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4427.5,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4432.5,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4440.25,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4445.2,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4463.5,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4485.15,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4490.75,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4519.35,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4525.25,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4536.9,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4546.3,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4556.85,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4558.7,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4585.05,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4586.15,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4621.6,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4629.4,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4634.45,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4652.6,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4656.85,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4678.65,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        }
+      ],
+      "woodLots": [
+        {
+          "t": 4335.2,
+          "id": 1562,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4354.6,
+          "id": 1567,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4356.35,
+          "id": 1569,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 2
+        },
+        {
+          "t": 4367,
+          "id": 1577,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4369.95,
+          "id": 1578,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 2
+        },
+        {
+          "t": 4379.4,
+          "id": 1581,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4382.3,
+          "id": 1582,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 2
+        },
+        {
+          "t": 4406.65,
+          "id": 1586,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 4
+        },
+        {
+          "t": 4426.35,
+          "id": 1599,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 5
+        },
+        {
+          "t": 4434.1,
+          "id": 1603,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 6
+        },
+        {
+          "t": 4439.1,
+          "id": 1607,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 5
+        },
+        {
+          "t": 4446.95,
+          "id": 1611,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 6
+        },
+        {
+          "t": 4465.55,
+          "id": 1612,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 8
+        },
+        {
+          "t": 4477.1,
+          "id": 1615,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 9
+        },
+        {
+          "t": 4504.55,
+          "id": 1634,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 11
+        },
+        {
+          "t": 4505.25,
+          "id": 1635,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 7
+        },
+        {
+          "t": 4525.5,
+          "id": 1651,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 9
+        },
+        {
+          "t": 4531.45,
+          "id": 1663,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 12
+        },
+        {
+          "t": 4550.7,
+          "id": 1682,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 13
+        },
+        {
+          "t": 4552.55,
+          "id": 1685,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 14
+        },
+        {
+          "t": 4563.6,
+          "id": 1694,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 13
+        },
+        {
+          "t": 4564.9,
+          "id": 1695,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 14
+        },
+        {
+          "t": 4606.8,
+          "id": 1710,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 16
+        },
+        {
+          "t": 4615.45,
+          "id": 1720,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 8
+        },
+        {
+          "t": 4628.3,
+          "id": 1722,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 8
+        },
+        {
+          "t": 4635.75,
+          "id": 1724,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 17
+        },
+        {
+          "t": 4646.45,
+          "id": 1728,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 8
+        },
+        {
+          "t": 4659.05,
+          "id": 1731,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 8
+        },
+        {
+          "t": 4663.15,
+          "id": 1733,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 13
+        }
+      ],
+      "woodDeliveries": [
+        {
+          "t": 4346.4,
+          "id": 1562,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4350.1,
+          "id": 1550,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4350.5,
+          "id": 1544,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4353.95,
+          "id": 1548,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4364.5,
+          "id": 1554,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4372.45,
+          "id": 1551,
+          "source": "clearing",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4373.2,
+          "id": 1553,
+          "source": "clearing",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4373.95,
+          "id": 1547,
+          "source": "clearing",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4377.05,
+          "id": 1534,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4380.3,
+          "id": 1549,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4380.35,
+          "id": 1567,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4396.7,
+          "id": 1577,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4397.15,
+          "id": 1569,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4401.35,
+          "id": 1539,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4402.25,
+          "id": 1582,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4403.05,
+          "id": 1578,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4407,
+          "id": 1581,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4450.6,
+          "id": 1599,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4453.85,
+          "id": 1586,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4464.35,
+          "id": 1611,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4466.25,
+          "id": 1603,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4474.25,
+          "id": 1607,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4483,
+          "id": 1612,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4486.35,
+          "id": 1615,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4514.6,
+          "id": 1634,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4521.45,
+          "id": 1635,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4533.65,
+          "id": 1651,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4547.65,
+          "id": 1663,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4581.1,
+          "id": 1695,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4581.8,
+          "id": 1694,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4582.4,
+          "id": 1682,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4584.75,
+          "id": 1685,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4627.05,
+          "id": 1720,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4640.75,
+          "id": 1710,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4644.3,
+          "id": 1722,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4652,
+          "id": 1724,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4673.45,
+          "id": 1731,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4676.8,
+          "id": 1728,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4679.4,
+          "id": 1733,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        }
+      ],
+      "finalSnapshotDigest": "cec7441e"
+    },
+    {
+      "arm": "C",
+      "name": "two huts / expanded coverage / one post each",
+      "projection": {
+        "source": "native spatial projection at common saved root",
+        "site": [
+          9,
+          0,
+          0
+        ],
+        "baseIds": [
+          23,
+          28,
+          29,
+          40,
+          41,
+          151,
+          220,
+          221,
+          223,
+          314,
+          315,
+          368,
+          371,
+          376,
+          386,
+          394,
+          404,
+          405,
+          407,
+          409,
+          414,
+          419,
+          424,
+          425,
+          426,
+          429,
+          430,
+          431,
+          432,
+          436,
+          437,
+          438,
+          439,
+          443,
+          444,
+          445,
+          447,
+          451,
+          452,
+          453,
+          454,
+          456,
+          457,
+          458,
+          459,
+          460,
+          461,
+          462,
+          463,
+          465,
+          467,
+          469,
+          470,
+          471,
+          472,
+          473,
+          474,
+          475,
+          476,
+          478,
+          479
+        ],
+        "nextIds": [
+          37,
+          38,
+          47,
+          51,
+          52,
+          53,
+          60,
+          207,
+          211,
+          254,
+          255,
+          362,
+          365,
+          380,
+          385,
+          387,
+          389,
+          392,
+          404,
+          420,
+          421,
+          427,
+          428,
+          433,
+          435,
+          441,
+          442,
+          446,
+          448,
+          449,
+          450
+        ],
+        "overlapIds": [
+          404
+        ],
+        "unionIds": [
+          23,
+          28,
+          29,
+          40,
+          41,
+          151,
+          220,
+          221,
+          223,
+          314,
+          315,
+          368,
+          371,
+          376,
+          386,
+          394,
+          404,
+          405,
+          407,
+          409,
+          414,
+          419,
+          424,
+          425,
+          426,
+          429,
+          430,
+          431,
+          432,
+          436,
+          437,
+          438,
+          439,
+          443,
+          444,
+          445,
+          447,
+          451,
+          452,
+          453,
+          454,
+          456,
+          457,
+          458,
+          459,
+          460,
+          461,
+          462,
+          463,
+          465,
+          467,
+          469,
+          470,
+          471,
+          472,
+          473,
+          474,
+          475,
+          476,
+          478,
+          479,
+          37,
+          38,
+          47,
+          51,
+          52,
+          53,
+          60,
+          207,
+          211,
+          254,
+          255,
+          362,
+          365,
+          380,
+          385,
+          387,
+          389,
+          392,
+          420,
+          421,
+          427,
+          428,
+          433,
+          435,
+          441,
+          442,
+          446,
+          448,
+          449,
+          450
+        ],
+        "base": 61,
+        "next": 31,
+        "overlap": 1,
+        "union": 91,
+        "marginal": 30,
+        "route": {
+          "weightedCost": 34.8,
+          "waypoints": 31
+        },
+        "quote": {
+          "jobs": {},
+          "wood": 0,
+          "stone": 0
+        },
+        "optimisticOneTimeStockBound": 85,
+        "frozenMatureTokenRefillPerYear": 61.333333,
+        "rawForestOnly": true,
+        "annualWoodPrediction": null
+      },
+      "actions": [
+        {
+          "t": 4320,
+          "action": {
+            "type": "setActive",
+            "buildingId": 13,
+            "active": false
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 13,
+              "active": false
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setActive",
+            "buildingId": 14,
+            "active": false
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 14,
+              "active": false
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setStaff",
+            "buildingId": 35,
+            "limit": 2
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "headId": 35,
+              "staffLimit": 2,
+              "previous": 2,
+              "max": 2
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setRoleCap",
+            "role": "lumber",
+            "limit": 2
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "role": "lumber",
+              "cap": 2
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setStopAt",
+            "buildingId": 35,
+            "value": null
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "stopAt": null
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setPriority",
+            "buildingId": 35,
+            "priority": 3
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "priority": 3
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setForestOption",
+            "buildingId": 35,
+            "key": "cut",
+            "enabled": true
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "key": "cut",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setForestOption",
+            "buildingId": 35,
+            "key": "plant",
+            "enabled": true
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "key": "plant",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setForestSpecies",
+            "buildingId": 35,
+            "species": "oak"
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "species": "oak"
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "build",
+            "building": "lumber",
+            "x": 9,
+            "z": 0,
+            "rot": 0
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "building": "lumber",
+              "x": 9,
+              "z": 0,
+              "rot": 0
+            }
+          }
+        },
+        {
+          "t": 4320,
+          "action": {
+            "type": "setPriority",
+            "buildingId": 60,
+            "priority": 3
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "priority": 3
+            }
+          }
+        },
+        {
+          "t": 4380,
+          "action": {
+            "type": "setStaff",
+            "buildingId": 35,
+            "limit": 1
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 35,
+              "headId": 35,
+              "staffLimit": 1,
+              "previous": 2,
+              "max": 2
+            }
+          }
+        },
+        {
+          "t": 4380,
+          "action": {
+            "type": "setStaff",
+            "buildingId": 60,
+            "limit": 1
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "headId": 60,
+              "staffLimit": 1,
+              "previous": 2,
+              "max": 2
+            }
+          }
+        },
+        {
+          "t": 4380,
+          "action": {
+            "type": "setStopAt",
+            "buildingId": 60,
+            "value": null
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "stopAt": null
+            }
+          }
+        },
+        {
+          "t": 4380,
+          "action": {
+            "type": "setForestOption",
+            "buildingId": 60,
+            "key": "cut",
+            "enabled": true
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "key": "cut",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "t": 4380,
+          "action": {
+            "type": "setForestOption",
+            "buildingId": 60,
+            "key": "plant",
+            "enabled": true
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "key": "plant",
+              "enabled": true
+            }
+          }
+        },
+        {
+          "t": 4380,
+          "action": {
+            "type": "setForestSpecies",
+            "buildingId": 60,
+            "species": "oak"
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 60,
+              "species": "oak"
+            }
+          }
+        }
+      ],
+      "build": {
+        "newId": 60,
+        "firstDelivered": 4352,
+        "completeObserved": 4380,
+        "completed": true
+      },
+      "initial": {
+        "time": 4320,
+        "year": 13,
+        "season": 0,
+        "seasonTime": 0,
+        "pop": 32,
+        "health": 85.0,
+        "food": 285.388889,
+        "wood": 192,
+        "firewood": 21.704,
+        "tools": 20,
+        "woodPhysical": 215,
+        "woodAvailable": 189,
+        "worldTrees": {
+          "mature": 149,
+          "sapling": 78,
+          "stump": 1
+        },
+        "gatherSharedCapacity": 15.0,
+        "gatherUniqueTreeCount": 55,
+        "huts": [
+          {
+            "id": 35,
+            "progress": 1,
+            "staffLimit": 2,
+            "mature": 61,
+            "tokens": 1.328519,
+            "eligible": 61,
+            "stumps": 0,
+            "openSlots": 2,
+            "crew": 0,
+            "material": {
+              "required": 4,
+              "delivered": 4,
+              "inTransit": 0
+            }
+          }
+        ]
+      },
+      "final": {
+        "time": 4680,
+        "year": 14,
+        "season": 0,
+        "seasonTime": 0,
+        "pop": 32,
+        "health": 85.0,
+        "food": 333.388889,
+        "wood": 213,
+        "firewood": 24.0592,
+        "tools": 17,
+        "woodPhysical": 223,
+        "woodAvailable": 213,
+        "worldTrees": {
+          "mature": 184,
+          "sapling": 46,
+          "stump": 0
+        },
+        "gatherSharedCapacity": 17.0,
+        "gatherUniqueTreeCount": 76,
+        "huts": [
+          {
+            "id": 35,
+            "progress": 1,
+            "staffLimit": 1,
+            "mature": 89,
+            "tokens": 2,
+            "eligible": 88,
+            "stumps": 0,
+            "openSlots": 1,
+            "crew": 1,
+            "material": {
+              "required": 4,
+              "delivered": 4,
+              "inTransit": 0
+            }
+          },
+          {
+            "id": 60,
+            "progress": 1,
+            "staffLimit": 1,
+            "mature": 28,
+            "tokens": 1.803704,
+            "eligible": 27,
+            "stumps": 0,
+            "openSlots": 23,
+            "crew": 1,
+            "material": {
+              "required": 4,
+              "delivered": 4,
+              "inTransit": 0
+            }
+          }
+        ]
+      },
+      "seasons": [
+        {
+          "time": 4320,
+          "year": 13,
+          "season": 0,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 285.388889,
+          "wood": 192,
+          "firewood": 21.704,
+          "tools": 20,
+          "woodPhysical": 215,
+          "woodAvailable": 185,
+          "worldTrees": {
+            "mature": 149,
+            "sapling": 78,
+            "stump": 1
+          },
+          "gatherSharedCapacity": 15.0,
+          "gatherUniqueTreeCount": 55,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 2,
+              "mature": 61,
+              "tokens": 1.328519,
+              "eligible": 61,
+              "stumps": 0,
+              "openSlots": 2,
+              "crew": 0,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            },
+            {
+              "id": 60,
+              "progress": 0,
+              "staffLimit": 2,
+              "mature": 31,
+              "tokens": 2,
+              "eligible": null,
+              "stumps": 1,
+              "openSlots": 23,
+              "crew": 0,
+              "material": {
+                "required": 4,
+                "delivered": 0,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4410,
+          "year": 13,
+          "season": 1,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 246.688889,
+          "wood": 200,
+          "firewood": 29.704,
+          "tools": 18,
+          "woodPhysical": 208,
+          "woodAvailable": 200,
+          "worldTrees": {
+            "mature": 159,
+            "sapling": 71,
+            "stump": 0
+          },
+          "gatherSharedCapacity": 14.5,
+          "gatherUniqueTreeCount": 58,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 67,
+              "tokens": 1.62037,
+              "eligible": 66,
+              "stumps": 0,
+              "openSlots": 1,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            },
+            {
+              "id": 60,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 32,
+              "tokens": 1.331852,
+              "eligible": 31,
+              "stumps": 0,
+              "openSlots": 23,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4500,
+          "year": 13,
+          "season": 2,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 204.988889,
+          "wood": 207,
+          "firewood": 25.704,
+          "tools": 18,
+          "woodPhysical": 215,
+          "woodAvailable": 207,
+          "worldTrees": {
+            "mature": 171,
+            "sapling": 59,
+            "stump": 0
+          },
+          "gatherSharedCapacity": 16.0,
+          "gatherUniqueTreeCount": 65,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 80,
+              "tokens": 2,
+              "eligible": 78,
+              "stumps": 0,
+              "openSlots": 1,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            },
+            {
+              "id": 60,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 29,
+              "tokens": 2,
+              "eligible": 28,
+              "stumps": 0,
+              "openSlots": 23,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4590,
+          "year": 13,
+          "season": 3,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 398.288889,
+          "wood": 212,
+          "firewood": 5.704,
+          "tools": 17,
+          "woodPhysical": 220,
+          "woodAvailable": 212,
+          "worldTrees": {
+            "mature": 179,
+            "sapling": 51,
+            "stump": 0
+          },
+          "gatherSharedCapacity": 16.0,
+          "gatherUniqueTreeCount": 71,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 86,
+              "tokens": 1.987407,
+              "eligible": 85,
+              "stumps": 0,
+              "openSlots": 1,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            },
+            {
+              "id": 60,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 28,
+              "tokens": 1.528889,
+              "eligible": 27,
+              "stumps": 0,
+              "openSlots": 23,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        },
+        {
+          "time": 4680,
+          "year": 14,
+          "season": 0,
+          "seasonTime": 0,
+          "pop": 32,
+          "health": 85.0,
+          "food": 333.388889,
+          "wood": 213,
+          "firewood": 24.0592,
+          "tools": 17,
+          "woodPhysical": 223,
+          "woodAvailable": 213,
+          "worldTrees": {
+            "mature": 184,
+            "sapling": 46,
+            "stump": 0
+          },
+          "gatherSharedCapacity": 17.0,
+          "gatherUniqueTreeCount": 76,
+          "huts": [
+            {
+              "id": 35,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 89,
+              "tokens": 2,
+              "eligible": 88,
+              "stumps": 0,
+              "openSlots": 1,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            },
+            {
+              "id": 60,
+              "progress": 1,
+              "staffLimit": 1,
+              "mature": 28,
+              "tokens": 1.803704,
+              "eligible": 27,
+              "stumps": 0,
+              "openSlots": 23,
+              "crew": 1,
+              "material": {
+                "required": 4,
+                "delivered": 4,
+                "inTransit": 0
+              }
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "cut": 26,
+        "uniqueCutTrees": 26,
+        "plant": 29,
+        "mature": 61,
+        "matureAfterPlant": 0,
+        "recut": 0,
+        "producedWood": 26,
+        "deliveredNewWood": 25,
+        "pendingNewWood": 1,
+        "oldPipelineDelivered": 10,
+        "pendingNew": [
+          {
+            "id": 1710,
+            "source": "lumber",
+            "amount": 1,
+            "claimed": true
+          }
+        ],
+        "completedBuildingWood": 12,
+        "woodResidual": 0,
+        "completedConstructionIds": [
+          59,
+          60
+        ],
+        "popSeconds": 11520.0,
+        "foodUses": {
+          "unspecified": {
+            "requested": 0,
+            "consumed": 0
+          },
+          "daily": {
+            "requested": 256.0,
+            "consumed": 256.0
+          },
+          "raid": {
+            "requested": 12,
+            "consumed": 12
+          }
+        },
+        "woodUses": {
+          "woodcutter": 5,
+          "blacksmith": 1
+        },
+        "labor": {
+          "13": {
+            "woodTransportBranch": 213.6,
+            "woodTransportMoving": 201.0,
+            "woodTransportDistance": 250.4
+          },
+          "14": {
+            "woodTransportBranch": 33.95,
+            "woodTransportMoving": 31.95,
+            "woodTransportDistance": 40.0825
+          },
+          "35": {
+            "woodTransportBranch": 505.4,
+            "assigned": 419.3,
+            "travelBranch": 174.35,
+            "woodTransportMoving": 473.15,
+            "woodTransportDistance": 584.5625,
+            "movingSeconds": 161.75,
+            "movingDistance": 217.5278,
+            "cutPaid": 117.35,
+            "paidBranch": 244.95,
+            "plantPaid": 127.6
+          },
+          "60": {
+            "assigned": 299.4,
+            "travelBranch": 208.65,
+            "movingSeconds": 195.0,
+            "movingDistance": 262.915038,
+            "plantPaid": 48.4,
+            "paidBranch": 90.75,
+            "cutPaid": 42.35,
+            "woodTransportBranch": 315.75,
+            "woodTransportMoving": 295.9,
+            "woodTransportDistance": 366.035
+          }
+        },
+        "support": {},
+        "buildLabor": {
+          "60": {
+            "toSupply": 2.05,
+            "toSite": 29.0,
+            "toBuild": 0.15,
+            "building": 28.6
+          }
+        },
+        "approaches": {
+          "35": {
+            "attempts": 42
+          },
+          "60": {
+            "attempts": 16
+          }
+        },
+        "window": {
+          "foodShortfallSeconds": 0,
+          "ticks": 7200,
+          "minPopulation": 32,
+          "maxPopulation": 32,
+          "minFood": 198.000444,
+          "minHealth": 85.0,
+          "minCentralFirewood": 0
+        },
+        "tokenClaims": 28,
+        "cutByHut": {
+          "35": 19,
+          "60": 7
+        },
+        "plantByHut": {
+          "35": 21,
+          "60": 8
+        },
+        "minimumSampledMatureByHut": {
+          "35": 55,
+          "60": 26
+        },
+        "tokenSamplesFullByHut": {
+          "35": 16,
+          "60": 11
+        },
+        "tokenSamplesCompletedByHut": {
+          "35": 25,
+          "60": 21
+        },
+        "potentialLoanedTransportIncludesInitialLots": true
+      },
+      "treeEvents": [
+        {
+          "kind": "cut",
+          "t": 4335.2,
+          "hut": 35,
+          "actor": 1,
+          "id": 151,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4341.3,
+          "hut": 35,
+          "actor": 1,
+          "id": 151,
+          "target": 151,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4349.2,
+          "hut": 35,
+          "actor": 2,
+          "id": 496,
+          "target": -150,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4354.6,
+          "hut": 35,
+          "actor": 1,
+          "id": 376,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4356.35,
+          "hut": 35,
+          "actor": 2,
+          "id": 474,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4360.7,
+          "hut": 35,
+          "actor": 1,
+          "id": 376,
+          "target": 376,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4362.45,
+          "hut": 35,
+          "actor": 2,
+          "id": 474,
+          "target": 474,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4367,
+          "hut": 35,
+          "actor": 1,
+          "id": 371,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4369.95,
+          "hut": 35,
+          "actor": 2,
+          "id": 476,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4373.1,
+          "hut": 35,
+          "actor": 1,
+          "id": 371,
+          "target": 371,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4376.05,
+          "hut": 35,
+          "actor": 2,
+          "id": 476,
+          "target": 476,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4379.4,
+          "hut": 35,
+          "actor": 1,
+          "id": 368,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4384.55,
+          "hut": 35,
+          "actor": 2,
+          "id": 497,
+          "target": -150,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4404.4,
+          "hut": 60,
+          "actor": 1,
+          "id": 384,
+          "target": 384,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4405,
+          "hut": 35,
+          "actor": 3,
+          "id": 368,
+          "target": 368,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 27,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 155,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 204,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 332,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 336,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 343,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 352,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 383,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 399,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 401,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 416,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 480,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 481,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 482,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 483,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4410,
+          "id": 484,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4420.25,
+          "hut": 60,
+          "actor": 2,
+          "id": 47,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4425.4,
+          "hut": 35,
+          "actor": 4,
+          "id": 414,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4426.35,
+          "hut": 60,
+          "actor": 2,
+          "id": 47,
+          "target": 47,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4431.5,
+          "hut": 35,
+          "actor": 4,
+          "id": 414,
+          "target": 414,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4433.2,
+          "hut": 60,
+          "actor": 2,
+          "id": 51,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4437.7,
+          "hut": 35,
+          "actor": 4,
+          "id": 425,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4439.3,
+          "hut": 60,
+          "actor": 2,
+          "id": 51,
+          "target": 51,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4443.8,
+          "hut": 35,
+          "actor": 4,
+          "id": 425,
+          "target": 425,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4445.55,
+          "hut": 60,
+          "actor": 2,
+          "id": 53,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4449.95,
+          "hut": 35,
+          "actor": 4,
+          "id": 424,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4463.2,
+          "hut": 35,
+          "actor": 5,
+          "id": 424,
+          "target": 424,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4470.35,
+          "hut": 60,
+          "actor": 6,
+          "id": 53,
+          "target": 53,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4475.3,
+          "hut": 35,
+          "actor": 7,
+          "id": 336,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4488.4,
+          "hut": 35,
+          "actor": 8,
+          "id": 336,
+          "target": 336,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 30,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 31,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 109,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 111,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 115,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 118,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 196,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 199,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 206,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 278,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 304,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 338,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 396,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 413,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 485,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 486,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 487,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 488,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4500,
+          "id": 489,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4502.15,
+          "hut": 35,
+          "actor": 9,
+          "id": 332,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4508.25,
+          "hut": 35,
+          "actor": 9,
+          "id": 332,
+          "target": 332,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4510.95,
+          "hut": 60,
+          "actor": 3,
+          "id": 404,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4514.45,
+          "hut": 35,
+          "actor": 9,
+          "id": 338,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4520.55,
+          "hut": 35,
+          "actor": 9,
+          "id": 338,
+          "target": 338,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4534.7,
+          "hut": 35,
+          "actor": 9,
+          "id": 413,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4538.3,
+          "hut": 60,
+          "actor": 10,
+          "id": 404,
+          "target": 404,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4540.8,
+          "hut": 35,
+          "actor": 9,
+          "id": 413,
+          "target": 413,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4547.05,
+          "hut": 35,
+          "actor": 9,
+          "id": 419,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4548.3,
+          "hut": 60,
+          "actor": 10,
+          "id": 52,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4579.8,
+          "hut": 60,
+          "actor": 11,
+          "id": 52,
+          "target": 52,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4583.75,
+          "hut": 35,
+          "actor": 12,
+          "id": 419,
+          "target": 419,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 107,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 113,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 201,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 283,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 296,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 318,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 397,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 398,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 400,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 406,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 411,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 490,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 491,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4590,
+          "id": 492,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4590.55,
+          "hut": 35,
+          "actor": 12,
+          "id": 426,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4596.65,
+          "hut": 35,
+          "actor": 12,
+          "id": 426,
+          "target": 426,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4603.15,
+          "hut": 35,
+          "actor": 12,
+          "id": 432,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4609.25,
+          "hut": 35,
+          "actor": 12,
+          "id": 432,
+          "target": 432,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4612.5,
+          "hut": 60,
+          "actor": 7,
+          "id": 60,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4618.6,
+          "hut": 60,
+          "actor": 7,
+          "id": 60,
+          "target": 60,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4620.35,
+          "hut": 35,
+          "actor": 13,
+          "id": 109,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4626.55,
+          "hut": 35,
+          "actor": 1,
+          "id": 109,
+          "target": 109,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4628.8,
+          "hut": 60,
+          "actor": 7,
+          "id": 365,
+          "species": "oak"
+        },
+        {
+          "kind": "cut",
+          "t": 4633.05,
+          "hut": 35,
+          "actor": 1,
+          "id": 115,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4639.15,
+          "hut": 35,
+          "actor": 1,
+          "id": 115,
+          "target": 115,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "cut",
+          "t": 4645.6,
+          "hut": 35,
+          "actor": 1,
+          "id": 107,
+          "species": "oak"
+        },
+        {
+          "kind": "plant",
+          "t": 4651.7,
+          "hut": 35,
+          "actor": 5,
+          "id": 107,
+          "target": 107,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "plant",
+          "t": 4664.5,
+          "hut": 60,
+          "actor": 14,
+          "id": 365,
+          "target": 365,
+          "species": "oak",
+          "growLeft": 6
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 42,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 149,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 301,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 302,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 390,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 393,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 402,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 408,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 410,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 417,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 422,
+          "species": "oak"
+        },
+        {
+          "kind": "mature",
+          "t": 4680,
+          "id": 493,
+          "species": "oak"
+        }
+      ],
+      "tokenEvents": [
+        {
+          "t": 4320.05,
+          "hut": 35,
+          "before": 1.334167,
+          "after": 0.334167,
+          "spent": 1
+        },
+        {
+          "t": 4341.35,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4349.25,
+          "hut": 35,
+          "before": 1.877778,
+          "after": 0.877778,
+          "spent": 1
+        },
+        {
+          "t": 4360.75,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4362.5,
+          "hut": 35,
+          "before": 1.187963,
+          "after": 0.187963,
+          "spent": 1
+        },
+        {
+          "t": 4373.15,
+          "hut": 35,
+          "before": 1.300833,
+          "after": 0.300833,
+          "spent": 1
+        },
+        {
+          "t": 4404.4,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4405,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4426.4,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4431.55,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4439.35,
+          "hut": 60,
+          "before": 1.719444,
+          "after": 0.719444,
+          "spent": 1
+        },
+        {
+          "t": 4443.85,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4463.2,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4470.35,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4488.4,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4508.3,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4520.6,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4538.35,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4540.85,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4579.8,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4583.8,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4596.7,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4609.25,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4618.65,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4626.6,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4639.2,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4651.7,
+          "hut": 35,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        },
+        {
+          "t": 4664.5,
+          "hut": 60,
+          "before": 2,
+          "after": 1,
+          "spent": 1
+        }
+      ],
+      "woodLots": [
+        {
+          "t": 4335.2,
+          "id": 1562,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4354.6,
+          "id": 1567,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4356.35,
+          "id": 1569,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 2
+        },
+        {
+          "t": 4367,
+          "id": 1577,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4369.95,
+          "id": 1578,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 2
+        },
+        {
+          "t": 4379.4,
+          "id": 1581,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4420.25,
+          "id": 1594,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 2
+        },
+        {
+          "t": 4425.4,
+          "id": 1598,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 4
+        },
+        {
+          "t": 4433.2,
+          "id": 1603,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 2
+        },
+        {
+          "t": 4437.7,
+          "id": 1607,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 4
+        },
+        {
+          "t": 4445.55,
+          "id": 1611,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 2
+        },
+        {
+          "t": 4449.95,
+          "id": 1614,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 4
+        },
+        {
+          "t": 4475.3,
+          "id": 1615,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 7
+        },
+        {
+          "t": 4502.15,
+          "id": 1629,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 9
+        },
+        {
+          "t": 4510.95,
+          "id": 1632,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 3
+        },
+        {
+          "t": 4514.45,
+          "id": 1638,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 9
+        },
+        {
+          "t": 4534.7,
+          "id": 1657,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 9
+        },
+        {
+          "t": 4547.05,
+          "id": 1672,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 9
+        },
+        {
+          "t": 4548.3,
+          "id": 1673,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 10
+        },
+        {
+          "t": 4590.55,
+          "id": 1688,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 12
+        },
+        {
+          "t": 4603.15,
+          "id": 1695,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 12
+        },
+        {
+          "t": 4612.5,
+          "id": 1702,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 7
+        },
+        {
+          "t": 4620.35,
+          "id": 1706,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 13
+        },
+        {
+          "t": 4628.8,
+          "id": 1710,
+          "hut": 60,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 7
+        },
+        {
+          "t": 4633.05,
+          "id": 1711,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        },
+        {
+          "t": 4645.6,
+          "id": 1714,
+          "hut": 35,
+          "source": "lumber",
+          "amount": 1,
+          "actor": 1
+        }
+      ],
+      "woodDeliveries": [
+        {
+          "t": 4346.4,
+          "id": 1562,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4350.1,
+          "id": 1550,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4350.5,
+          "id": 1544,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4353.95,
+          "id": 1548,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4364.5,
+          "id": 1554,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4372.45,
+          "id": 1551,
+          "source": "clearing",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4373.2,
+          "id": 1553,
+          "source": "clearing",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4373.95,
+          "id": 1547,
+          "source": "clearing",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4378.5,
+          "id": 1567,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4383.4,
+          "id": 1534,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4388.75,
+          "id": 1549,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4394.55,
+          "id": 1577,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4397.15,
+          "id": 1569,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4401.45,
+          "id": 1539,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4402,
+          "id": 1578,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4408.1,
+          "id": 1581,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4464.8,
+          "id": 1598,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4466.35,
+          "id": 1614,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4469.3,
+          "id": 1607,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4471.1,
+          "id": 1594,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4474.6,
+          "id": 1611,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4484.5,
+          "id": 1615,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4486.3,
+          "id": 1603,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4521.75,
+          "id": 1629,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4529.75,
+          "id": 1638,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4551.45,
+          "id": 1632,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4554.45,
+          "id": 1657,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4563.05,
+          "id": 1672,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4575.25,
+          "id": 1673,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4621.55,
+          "id": 1706,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4625.5,
+          "id": 1688,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4634.5,
+          "id": 1711,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4636.75,
+          "id": 1695,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4648.8,
+          "id": 1714,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        },
+        {
+          "t": 4679.35,
+          "id": 1702,
+          "source": "lumber",
+          "amount": 1,
+          "remaining": 0
+        }
+      ],
+      "finalSnapshotDigest": "5c890093"
+    }
+  ]
+}
