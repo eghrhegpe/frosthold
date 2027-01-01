@@ -43,6 +43,9 @@ if(!['threshold','fixed'].includes(schedule)){console.error(`unknown schedule: $
 const pressure=param('pressure')||'active';
 if(!['active','delayed','never'].includes(pressure)){console.error(`unknown pressure: ${pressure} (available: active, delayed, never)`);process.exit(2)}
 if(schedule==='fixed'&&pressure!=='active'){console.error('schedule=fixed requires pressure=active');process.exit(2)}
+const depotCapRaw=param('depot-cap');
+const depotCap=depotCapRaw==null?270:Number(depotCapRaw);
+if(!Number.isFinite(depotCap)||depotCap<=0){console.error(`invalid depot-cap: ${depotCapRaw}`);process.exit(2)}
 const DT=5;
 const SAMPLE_STEP=1; // seconds for building-level demand/stop counters; labor uses exact leaf dt
 
@@ -356,7 +359,7 @@ function buildPolicy(api, opts={}){
  const finishStats=()=>{if(!storageVariant)return null;return {...storageStats,avgUtil:storageStats.observSec>0?r2(storageStats.sumUtilT/storageStats.observSec):0,maxUtil:r2(storageStats.maxUtil),timeAt80:r2(storageStats.timeAt80),timeAt90:r2(storageStats.timeAt90),timeFull:r2(storageStats.timeFull),minCap:Number.isFinite(storageStats.minCap)?storageStats.minCap:null}};
  return {step,get log(){return log},get rejects(){return rejects},get opened(){return opened},get storageStats(){return finishStats()}};
 }
-function runAudit(seed,mode,variant='baseline'){
+function runAudit(seed,mode,variant='baseline',depotCapOverride=270){
  const baseLedger=makeLaborLedger();
  const simRef={sim:null,fn:null};
  const probe=makeProbe(simRef);
@@ -366,7 +369,7 @@ function runAudit(seed,mode,variant='baseline'){
  let sandboxRef=null;
  const boot=bootGame(seed,{
   ledger:baseLedger,tutorial:false,
-  sourcePatch(src,sb){sandboxRef=sb;return src},
+  sourcePatch(src,sb){sandboxRef=sb;if(depotCapOverride!==270){const anchor='const depotFoodCapacity=270;';if(!src.includes(anchor))throw new Error('depotFoodCapacity anchor missing');src=src.replace(anchor,`const depotFoodCapacity=${depotCapOverride};`)}return src},
   experimentPatch:`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted,gatherDiag:(b)=>({year,seasonIndex,seasonTime,left:forageLeft(b),stats:forageRangeStats(b),forestTrees:forestTrees(b).length})};
 ` + logisticsBatchPatch({mode,radius,waitSec,cap})
  });
@@ -498,8 +501,8 @@ function runAudit(seed,mode,variant='baseline'){
 }
 
 const results=[];
-for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant));
-const payload={schema:1,preset:preset||null,variant,placement,schedule,pressure,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap,placement,schedule,pressure},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
+for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant,depotCap));
+const payload={schema:1,preset:preset||null,variant,placement,schedule,pressure,depotCap,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap,placement,schedule,pressure,depotCap},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
 if(outPath)fs.writeFileSync(outPath,JSON.stringify(payload,null,2)+'\n');
 for(const r of results){
  const x=r.experiment;
