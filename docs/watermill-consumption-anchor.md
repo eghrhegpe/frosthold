@@ -91,7 +91,7 @@
 - `tests/watermill-anchor.mjs`：新增 A1–A3（锚定、手磨退场、双岗并发与批次预留）。
 - `tests/economy-conservation.mjs`：更新 EC6，验证水磨存在时手磨退场、暂停水磨后恢复。
 - `tests/tool-career-contracts.mjs` / `tests/tool-career-economics.mjs`：同步水磨双岗与更细节拍。
-- `tests/core.mjs`：水磨重载/运输夹具的时间窗口按 44.94 秒周期放宽（不重录 golden）。
+- `tests/core.mjs`：水磨重载/运输夹具的时间窗口按 44.94 秒周期放宽（不重录 golden）；T12.13 夹具不再同时制造人口/居民数组不一致，让未登记变体预验证继续作为首个拒绝原因。
 - `tools/test-matrix.json`、`tools/test-plan.mjs`、`tests/test-plan.mjs`：接入 `tests/watermill-anchor.mjs` 并同步测试计数。
 - `experiments/watermill-anchor-compare.mjs`：各锚定口径对照表脚本。
 - `docs/watermill-consumption-anchor.md`：本文档。

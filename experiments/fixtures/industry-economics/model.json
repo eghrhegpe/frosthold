@@ -159,32 +159,32 @@
       "extraFood": 3,
       "firewoodUsed": 3,
       "woodUsed": 1.5,
-      "millSec": 5,
+      "millSec": 44.9438202247191,
       "bakerySec": 18,
       "woodcutterSec": 4.5,
-      "stationLaborSec": 27.5,
-      "stationLaborPerExtraFoodSec": 9.17,
+      "stationLaborSec": 67.44,
+      "stationLaborPerExtraFoodSec": 22.48,
       "woodPerExtraFood": 0.5,
-      "millToBakeryCapacityRatio": 3.6
+      "millToBakeryCapacityRatio": 0.4
     },
     "throughputYear": {
-      "millBatchesPerYear": 72,
+      "millBatchesPerYear": 8.01,
       "bakeryBatchesPerYear": 60,
-      "maxBakeriesPerMill": 3.6,
+      "maxBakeriesPerMill": 0.4,
       "extraFoodPerBakeryYear": 60,
       "bakeryTiles": 9,
       "millTiles": 4,
-      "landPerBakeryTiles": 10.11,
-      "landPerExtraFoodTile": 0.169,
+      "landPerBakeryTiles": 18.99,
+      "landPerExtraFoodTile": 0.316,
       "fieldLandPerFoodTile": 0.167,
-      "landRatioVsField": 1.011
+      "landRatioVsField": 1.899
     },
     "alternatives": {
       "directFarmLaborPerFoodSec": 2,
       "directGatherLaborPerFoodSec": 2,
       "noToolDirectFarmLaborPerFoodSec": 3.077,
       "noToolGatherLaborPerFoodSec": 3.077,
-      "stationLaborMultipleVsFarm": 4.583
+      "stationLaborMultipleVsFarm": 11.241
     },
     "forage": {
       "perTreeSeasonYield": 0.75,

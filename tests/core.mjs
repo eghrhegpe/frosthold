@@ -3699,7 +3699,7 @@ function scriptedRun() {
  sim.save();
  const d=JSON.parse(sim.savedRaw);
  d.buildings.find(b=>b.x===spot[0]&&b.z===spot[1]).variant='gold';
- d.year=99;d.seasonIndex=3;d.resources.wood=777;d.population=12;
+ d.year=99;d.seasonIndex=3;d.resources.wood=777; // keep population/roster consistent so the unregistered-variant precheck is the first rejection
  sim.savedRaw=JSON.stringify(d);
  const snap=()=>({
   wood:sim.resources.wood,stone:sim.resources.stone,food:sim.resources.firewood,
