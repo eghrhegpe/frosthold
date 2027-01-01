@@ -1,0 +1,338 @@
+{
+  "kind": "economic-design-model-not-golden",
+  "note": "Derived from runtime definitions and source constants; not a regression gate. Station-time figures exclude hauling unless stated; live scenarios add real travel/capital costs.",
+  "runtime": {
+    "seed": 11,
+    "yearSec": 360,
+    "seasonLength": 90,
+    "harvestWindow": 90,
+    "travelFactor": 0.75,
+    "baseWorkSec": 6,
+    "etaNo": 0.65,
+    "etaFull": 1,
+    "warehouse": {
+      "depotCap": 270,
+      "granaryCap": 120,
+      "granaryCost": {
+        "wood": 20
+      },
+      "granaryTiles": 4
+    },
+    "foodPerPopYear": 8.01
+  },
+  "tools": {
+    "speed": {
+      "etaNo": 0.65,
+      "etaFull": 1,
+      "baseWorkSec": 6,
+      "noToolActionSec": 9.231,
+      "fullToolActionSec": 6,
+      "grossSavedPerActionSec": 3.231,
+      "grossSavedPerPlotYearSec": 6.462
+    },
+    "supplyByWoodYield": {
+      "4": {
+        "woodPerTool": 1,
+        "woodPerCut": 4,
+        "supplyActionsPerTool": 3.25,
+        "supplyLaborSec": 19.5,
+        "wearPerTool": 3.25,
+        "finalActionsPerNetTool": 36.75,
+        "toolsPerFinalAction": 0.027,
+        "replacementLaborPerActionSec": 0.531,
+        "netSavedPerActionSec": 2.7,
+        "netSavedPerPlotYearSec": 5.4,
+        "minEta": 0.69,
+        "minCoverage": 0.113
+      },
+      "5": {
+        "woodPerTool": 1,
+        "woodPerCut": 5,
+        "supplyActionsPerTool": 3.2,
+        "supplyLaborSec": 19.2,
+        "wearPerTool": 3.2,
+        "finalActionsPerNetTool": 36.8,
+        "toolsPerFinalAction": 0.027,
+        "replacementLaborPerActionSec": 0.522,
+        "netSavedPerActionSec": 2.709,
+        "netSavedPerPlotYearSec": 5.418,
+        "minEta": 0.689,
+        "minCoverage": 0.111
+      }
+    },
+    "supplyMid": {
+      "woodYieldMid": 4.5,
+      "woodPerTool": 1,
+      "woodPerCut": 4.5,
+      "supplyActionsPerTool": 3.222,
+      "supplyLaborSec": 19.333,
+      "wearPerTool": 3.222,
+      "finalActionsPerNetTool": 36.778,
+      "toolsPerFinalAction": 0.027,
+      "replacementLaborPerActionSec": 0.526,
+      "netSavedPerActionSec": 2.705,
+      "netSavedPerPlotYearSec": 5.41,
+      "minEta": 0.689,
+      "minCoverage": 0.112
+    },
+    "supplyWorstCase": {
+      "woodYieldMin": 4,
+      "woodPerTool": 1,
+      "woodPerCut": 4,
+      "supplyActionsPerTool": 3.25,
+      "supplyLaborSec": 19.5,
+      "wearPerTool": 3.25,
+      "finalActionsPerNetTool": 36.75,
+      "toolsPerFinalAction": 0.027,
+      "replacementLaborPerActionSec": 0.531,
+      "netSavedPerActionSec": 2.7,
+      "netSavedPerPlotYearSec": 5.4,
+      "minEta": 0.69,
+      "minCoverage": 0.113
+    },
+    "capital": {
+      "mine": {
+        "wood": 20,
+        "stone": 10
+      },
+      "blacksmith": {
+        "wood": 25,
+        "stone": 10
+      },
+      "totalWood": 45,
+      "totalStone": 20,
+      "tiles": 8
+    },
+    "noToolPlotsPerWorker": 7.313,
+    "fullToolPlotsPerWorker": 11.25,
+    "farmCapacity": [
+      {
+        "workers": 1,
+        "noToolPlots": 7.31,
+        "fullToolPlots": 11.25,
+        "extraPlots": 3.94
+      },
+      {
+        "workers": 2,
+        "noToolPlots": 14.63,
+        "fullToolPlots": 22.5,
+        "extraPlots": 7.87
+      },
+      {
+        "workers": 3,
+        "noToolPlots": 21.94,
+        "fullToolPlots": 33.75,
+        "extraPlots": 11.81
+      },
+      {
+        "workers": 5,
+        "noToolPlots": 36.56,
+        "fullToolPlots": 56.25,
+        "extraPlots": 19.69
+      },
+      {
+        "workers": 10,
+        "noToolPlots": 73.13,
+        "fullToolPlots": 112.5,
+        "extraPlots": 39.37
+      },
+      {
+        "workers": 20,
+        "noToolPlots": 146.25,
+        "fullToolPlots": 225,
+        "extraPlots": 78.75
+      }
+    ],
+    "foodNeedPlotsPerPop": 1.335,
+    "conditions": [
+      "coverage η must be at least ~0.69 (coverage ≈11%–12%) before tool replacement labor is paid back even in station time only",
+      "saved action time must be converted into extra harvest/output or freed labor used elsewhere; when workers are idle or walking dominates, tools change no output",
+      "the 45 wood + 20 stone mine/blacksmith chain and the tool-production labor must be affordable from food/labor surplus; otherwise the build-up itself causes a food/health dip"
+    ]
+  },
+  "processing": {
+    "batch": {
+      "grainBatch": 6,
+      "flourBatch": 6,
+      "breadBatches": 3,
+      "breadOutput": 9,
+      "extraFood": 3,
+      "firewoodUsed": 3,
+      "woodUsed": 1.5,
+      "millSec": 5,
+      "bakerySec": 18,
+      "woodcutterSec": 4.5,
+      "stationLaborSec": 27.5,
+      "stationLaborPerExtraFoodSec": 9.17,
+      "woodPerExtraFood": 0.5,
+      "millToBakeryCapacityRatio": 3.6
+    },
+    "throughputYear": {
+      "millBatchesPerYear": 72,
+      "bakeryBatchesPerYear": 60,
+      "maxBakeriesPerMill": 3.6,
+      "extraFoodPerBakeryYear": 60,
+      "bakeryTiles": 9,
+      "millTiles": 4,
+      "landPerBakeryTiles": 10.11,
+      "landPerExtraFoodTile": 0.169,
+      "fieldLandPerFoodTile": 0.167,
+      "landRatioVsField": 1.011
+    },
+    "alternatives": {
+      "directFarmLaborPerFoodSec": 2,
+      "directGatherLaborPerFoodSec": 2,
+      "noToolDirectFarmLaborPerFoodSec": 3.077,
+      "noToolGatherLaborPerFoodSec": 3.077,
+      "stationLaborMultipleVsFarm": 4.583
+    },
+    "forage": {
+      "perTreeSeasonYield": 0.75,
+      "perCellSeasonYield": 2,
+      "forestCellsWithTrees": 61,
+      "treeCount": 183,
+      "freshMapSeasonQuota": 122,
+      "freshMapAnnualQuota": 488,
+      "oneGatherWorkerFullToolAnnualFood": 180
+    },
+    "gate": {
+      "targetFormula": "max(48, ceil(6*pop))",
+      "reserveFormula": "max(12, pop*8.01*0.5)",
+      "millableFormula": "min(grain, totalReadyFood-reserve)",
+      "rows": [
+        {
+          "pop": 5,
+          "targetGrain": 48,
+          "reserveGrain": 20.02,
+          "activeBandGrain": 27.98,
+          "activeBandPctOfAnnualDemand": 69.85,
+          "activeRatioOfReserveToTarget": 0.42
+        },
+        {
+          "pop": 8,
+          "targetGrain": 48,
+          "reserveGrain": 32.04,
+          "activeBandGrain": 15.96,
+          "activeBandPctOfAnnualDemand": 24.91,
+          "activeRatioOfReserveToTarget": 0.67
+        },
+        {
+          "pop": 10,
+          "targetGrain": 60,
+          "reserveGrain": 40.05,
+          "activeBandGrain": 19.95,
+          "activeBandPctOfAnnualDemand": 24.91,
+          "activeRatioOfReserveToTarget": 0.67
+        },
+        {
+          "pop": 20,
+          "targetGrain": 120,
+          "reserveGrain": 80.1,
+          "activeBandGrain": 39.9,
+          "activeBandPctOfAnnualDemand": 24.91,
+          "activeRatioOfReserveToTarget": 0.67
+        },
+        {
+          "pop": 50,
+          "targetGrain": 300,
+          "reserveGrain": 200.25,
+          "activeBandGrain": 99.75,
+          "activeBandPctOfAnnualDemand": 24.91,
+          "activeRatioOfReserveToTarget": 0.67
+        },
+        {
+          "pop": 100,
+          "targetGrain": 600,
+          "reserveGrain": 400.5,
+          "activeBandGrain": 199.5,
+          "activeBandPctOfAnnualDemand": 24.91,
+          "activeRatioOfReserveToTarget": 0.67
+        }
+      ]
+    },
+    "conditions": [
+      "only starts when ready grain (grain+bread) is below target max(48,6*pop), total ready food is above reserve max(12,4.005*pop), and grain is millable; at pop>=8 the grain-only band is roughly (4.005P,6P)",
+      "needs a bakery + flour + firewood above winter reserve; without woodcutter/wood surplus the bakery stalls even when grain is low",
+      "per extra food it costs ~9.17 station-seconds, ~0.5 wood, slightly more land than a field at full utilization, and extra hauling; direct farm/gather costs ~2 station-seconds/food with tools",
+      "bread currently has no separate utility over grain, so a village that already keeps >0.75 year of ready grain never runs processing"
+    ]
+  },
+  "storage": {
+    "depotCap": 270,
+    "granaryCap": 120,
+    "granaryCost": {
+      "wood": 20
+    },
+    "granaryTiles": 4,
+    "capacityRows": [
+      {
+        "pop": 5,
+        "demandPerYear": 40.05,
+        "depotYears": 6.74,
+        "granaryYearsAdded": 3,
+        "depotPlusOneGranaryYears": 9.74
+      },
+      {
+        "pop": 10,
+        "demandPerYear": 80.1,
+        "depotYears": 3.37,
+        "granaryYearsAdded": 1.5,
+        "depotPlusOneGranaryYears": 4.87
+      },
+      {
+        "pop": 20,
+        "demandPerYear": 160.2,
+        "depotYears": 1.69,
+        "granaryYearsAdded": 0.75,
+        "depotPlusOneGranaryYears": 2.43
+      },
+      {
+        "pop": 50,
+        "demandPerYear": 400.5,
+        "depotYears": 0.67,
+        "granaryYearsAdded": 0.3,
+        "depotPlusOneGranaryYears": 0.97
+      },
+      {
+        "pop": 100,
+        "demandPerYear": 801,
+        "depotYears": 0.34,
+        "granaryYearsAdded": 0.15,
+        "depotPlusOneGranaryYears": 0.49
+      },
+      {
+        "pop": 200,
+        "demandPerYear": 1602,
+        "depotYears": 0.17,
+        "granaryYearsAdded": 0.07,
+        "depotPlusOneGranaryYears": 0.24
+      }
+    ],
+    "overflowNote": "Full-storage food is not destroyed: delivery stays as a ground lot and can be hauled later. Thus capacity has zero spoilage value; it matters through hauling congestion/unblocking work and local distance.",
+    "conditions": [
+      "capacity binds only when harvest arrivals push stored food against depotCap (or block deliveries long enough to consume worker trips / slow harvest)",
+      "granary is positive when avoided ground-lot congestion / extra harvested food exceeds 20 wood + 4 tiles + construction/hauling labor",
+      "when peak utilization stays well under 100% (fresh 5 pop starts with 270 cap and peaks low), building a granary is pure wood/labor cost"
+    ]
+  },
+  "roads": {
+    "tileWood": 2,
+    "tileBuildSec": 1.5,
+    "roadSpeedMult": 1.35,
+    "normalSpeed": 1.35,
+    "slowSpeed": 1.15,
+    "timeSavedPerTraversalSec": {
+      "normal": 0.192,
+      "slowReturn": 0.225
+    },
+    "tileLaborSecNoLand": 4.167,
+    "fieldOpportunitySecPerTileYear": 12,
+    "breakEvenTraversalsPerYearNoLand": 21.7,
+    "breakEvenTraversalsPerYearWithFieldOpportunity": 84.18,
+    "conditions": [
+      "each road tile costs 2 wood + 1.5 build seconds + land opportunity; each traversal crossing it saves ~0.19s (normal) / ~0.23s (slow return)",
+      "pays back only when the same tile is crossed repeatedly (roughly >22 traversals/year per tile ignoring land, >80 if replacing an arable field; the exact land value depends on how food-constrained the map is)",
+      "roads improve labor time/output only when travel is on the critical path (long field haul or tight harvest window); compact villages with idle labor gain ~nothing"
+    ]
+  }
+}
