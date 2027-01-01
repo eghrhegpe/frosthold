@@ -1,0 +1,16 @@
+A concurrent refill capacity: ok { oreCap: 8, woodCap: 2 }
+B production cycle: ok { perTool: { ore: 2, wood: 1 } }
+C competition: ok {
+  ore: 6,
+  oreOffers: [
+    { key: 'ore', dest: 'plain', amount: 2 },
+    { key: 'ore', dest: 'rack', amount: 4 }
+  ],
+  rackAmount: 4,
+  plainAmount: 2
+}
+D batch/need coupling: ok {
+  current: { batch: 2, need: 2, refill: 4, jobLimitAt3Ore: 1 },
+  naiveBatch4: { batch: 4, need: 4, jobLimitAt3Ore: 0 }
+}
+smithy refill contracts passed

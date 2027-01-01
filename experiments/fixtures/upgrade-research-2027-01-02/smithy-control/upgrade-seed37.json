@@ -1,0 +1,1848 @@
+{
+  "summary": {
+    "arm": "upgrade",
+    "seed": 37,
+    "years": [
+      {
+        "t": 360,
+        "year": 2,
+        "pop": 5,
+        "cap": 5,
+        "health": 85,
+        "food": 108,
+        "wood": 2,
+        "stone": 50,
+        "fire": 5.31,
+        "tools": 0,
+        "ore": 0,
+        "leather": 0,
+        "clothes": 0,
+        "plots": 9,
+        "houses": 0,
+        "gather": 1,
+        "hunter": 0,
+        "lumber": 1,
+        "woodcutter": 1,
+        "mill": 0,
+        "bakery": 0,
+        "mine": 0,
+        "blacksmith": 0,
+        "tailor": 0,
+        "watch": 0,
+        "bld": 13,
+        "dWood": 2,
+        "dTools": 0,
+        "dFire": 0,
+        "dClothes": 0,
+        "dLeather": 0,
+        "dOre": 0,
+        "dFood": 2,
+        "dFlour": 0
+      },
+      {
+        "t": 721,
+        "year": 3,
+        "pop": 8,
+        "cap": 8,
+        "health": 92.4,
+        "food": 99.68,
+        "wood": 0,
+        "stone": 45,
+        "fire": 4.07,
+        "tools": 0,
+        "ore": 17,
+        "leather": 6,
+        "clothes": 0,
+        "plots": 10,
+        "houses": 1,
+        "gather": 1,
+        "hunter": 1,
+        "lumber": 1,
+        "woodcutter": 1,
+        "mill": 0,
+        "bakery": 0,
+        "mine": 1,
+        "blacksmith": 0,
+        "tailor": 0,
+        "watch": 0,
+        "bld": 17,
+        "dWood": 19,
+        "dTools": 0,
+        "dFire": 8,
+        "dClothes": 0,
+        "dLeather": 6,
+        "dOre": 17,
+        "dFood": 27,
+        "dFlour": 0
+      },
+      {
+        "t": 1081,
+        "year": 4,
+        "pop": 11,
+        "cap": 11,
+        "health": 94.6,
+        "food": 57.45,
+        "wood": 6,
+        "stone": 45,
+        "fire": 8.07,
+        "tools": 0,
+        "ore": 23,
+        "leather": 6,
+        "clothes": 0,
+        "plots": 14,
+        "houses": 2,
+        "gather": 1,
+        "hunter": 1,
+        "lumber": 1,
+        "woodcutter": 1,
+        "mill": 0,
+        "bakery": 0,
+        "mine": 1,
+        "blacksmith": 0,
+        "tailor": 0,
+        "watch": 0,
+        "bld": 22,
+        "dWood": 38,
+        "dTools": 0,
+        "dFire": 24,
+        "dClothes": 0,
+        "dLeather": 6,
+        "dOre": 23,
+        "dFood": 33.5,
+        "dFlour": 0
+      },
+      {
+        "t": 1441,
+        "year": 5,
+        "pop": 11,
+        "cap": 11,
+        "health": 73.4,
+        "food": 61.45,
+        "wood": 2,
+        "stone": 34,
+        "fire": 10.07,
+        "tools": 12,
+        "ore": 0,
+        "leather": 6,
+        "clothes": 0,
+        "plots": 14,
+        "houses": 2,
+        "gather": 1,
+        "hunter": 1,
+        "lumber": 1,
+        "woodcutter": 1,
+        "mill": 1,
+        "bakery": 0,
+        "mine": 1,
+        "blacksmith": 1,
+        "tailor": 0,
+        "watch": 0,
+        "bld": 24,
+        "dWood": 60,
+        "dTools": 12,
+        "dFire": 40,
+        "dClothes": 0,
+        "dLeather": 6,
+        "dOre": 26,
+        "dFood": 37.5,
+        "dFlour": 0
+      },
+      {
+        "t": 1800,
+        "year": 6,
+        "pop": 12,
+        "cap": 14,
+        "health": 75.8,
+        "food": 38.73,
+        "wood": 4,
+        "stone": 28,
+        "fire": 18.07,
+        "tools": 14,
+        "ore": 0,
+        "leather": 0,
+        "clothes": 3,
+        "plots": 19,
+        "houses": 3,
+        "gather": 1,
+        "hunter": 1,
+        "lumber": 1,
+        "woodcutter": 1,
+        "mill": 1,
+        "bakery": 1,
+        "mine": 1,
+        "blacksmith": 1,
+        "tailor": 1,
+        "watch": 0,
+        "bld": 32,
+        "dWood": 97,
+        "dTools": 16,
+        "dFire": 64,
+        "dClothes": 3,
+        "dLeather": 6,
+        "dOre": 34,
+        "dFood": 42.5,
+        "dFlour": 12
+      }
+    ],
+    "finalTime": 1800,
+    "smithyProbe": {
+      "arm": "upgrade",
+      "trips": {
+        "ore": {
+          "created": 17,
+          "delivered": 17,
+          "totalAmount": 34,
+          "meanAmount": 2,
+          "amountCounts": {
+            "2": 17
+          },
+          "travelSecSum": 178.65,
+          "travelSecMean": 10.51
+        },
+        "wood": {
+          "created": 16,
+          "delivered": 16,
+          "totalAmount": 18,
+          "meanAmount": 1.13,
+          "amountCounts": {
+            "1": 14,
+            "2": 2
+          },
+          "travelSecSum": 161.4,
+          "travelSecMean": 10.09
+        }
+      },
+      "pendingAtEnd": [],
+      "supplyLoadedSec": 340.05,
+      "upgrades": [
+        {
+          "t": 1182,
+          "buildingId": 23
+        }
+      ],
+      "smithyBuildings": [
+        {
+          "id": 23,
+          "variant": "sortingRack",
+          "inputs": {
+            "ore": 2,
+            "wood": 2
+          }
+        }
+      ]
+    },
+    "final": {
+      "pop": 12,
+      "cap": 14,
+      "food": 38.73,
+      "wood": 4,
+      "stone": 28,
+      "firewood": 18.07,
+      "tools": 14,
+      "ore": 0,
+      "leather": 0,
+      "clothes": 3,
+      "grain": 27.39,
+      "flour": 2,
+      "bread": 3
+    },
+    "deliveries": {
+      "food": 42.5,
+      "flour": 12,
+      "wood": 97,
+      "stone": 50,
+      "firewood": 64,
+      "ore": 34,
+      "tools": 16,
+      "leather": 6,
+      "clothes": 3,
+      "rawGrain": 448
+    },
+    "buckets": {
+      "lumber": {
+        "buildings": [
+          11
+        ],
+        "totalSeconds": 1800,
+        "incompleteSeconds": 0,
+        "states": {
+          "workerEnroute:toWork": 376,
+          "working:cut": 199,
+          "openNoWorker": 431,
+          "cutThrottled:tokens": 53,
+          "working:plant": 741
+        },
+        "byBuilding": {
+          "11": {
+            "states": {
+              "workerEnroute:toWork": 376,
+              "working:cut": 199,
+              "openNoWorker": 431,
+              "cutThrottled:tokens": 53,
+              "working:plant": 741
+            },
+            "total": 1800
+          }
+        }
+      },
+      "woodcutter": {
+        "buildings": [
+          13
+        ],
+        "totalSeconds": 1526,
+        "incompleteSeconds": 272,
+        "states": {
+          "demandDone": 1272,
+          "missingWood:notDelivered": 5,
+          "missingWood:reserved": 4,
+          "missingWood:noStock": 77,
+          "missingWood:inTransit": 27,
+          "working": 128,
+          "workerEnroute:toWork": 13
+        },
+        "byBuilding": {
+          "13": {
+            "states": {
+              "demandDone": 1272,
+              "missingWood:notDelivered": 5,
+              "missingWood:reserved": 4,
+              "missingWood:noStock": 77,
+              "missingWood:inTransit": 27,
+              "working": 128,
+              "workerEnroute:toWork": 13
+            },
+            "total": 1526
+          }
+        }
+      },
+      "blacksmith": {
+        "buildings": [
+          23
+        ],
+        "totalSeconds": 619,
+        "incompleteSeconds": 45,
+        "states": {
+          "missingOre:inTransit": 49,
+          "workerEnroute:toBuild": 4,
+          "workerEnroute:building": 28,
+          "openNoWorker": 8,
+          "working": 110,
+          "missingWood:inTransit": 42,
+          "workerEnroute:toWork": 36,
+          "missingWood:noStock": 20,
+          "demandDone": 294,
+          "missingOre:noStock": 28
+        },
+        "byBuilding": {
+          "23": {
+            "states": {
+              "missingOre:inTransit": 49,
+              "workerEnroute:toBuild": 4,
+              "workerEnroute:building": 28,
+              "openNoWorker": 8,
+              "working": 110,
+              "missingWood:inTransit": 42,
+              "workerEnroute:toWork": 36,
+              "missingWood:noStock": 20,
+              "demandDone": 294,
+              "missingOre:noStock": 28
+            },
+            "total": 619
+          }
+        }
+      },
+      "tailor": {
+        "buildings": [
+          26
+        ],
+        "totalSeconds": 202,
+        "incompleteSeconds": 34,
+        "states": {
+          "missingLeather:inTransit": 3,
+          "working": 18,
+          "workerEnroute:toWork": 1,
+          "missingLeather:noStock": 180
+        },
+        "byBuilding": {
+          "26": {
+            "states": {
+              "missingLeather:inTransit": 3,
+              "working": 18,
+              "workerEnroute:toWork": 1,
+              "missingLeather:noStock": 180
+            },
+            "total": 202
+          }
+        }
+      }
+    },
+    "actionCounts": {
+      "build:gather": {
+        "ok": 1,
+        "fail": 0
+      },
+      "build:woodcutter": {
+        "ok": 1,
+        "fail": 0
+      },
+      "clearCells:quarry": {
+        "ok": 6,
+        "fail": 0
+      },
+      "build:mine": {
+        "ok": 1,
+        "fail": 0
+      },
+      "clearCells:fell": {
+        "ok": 33,
+        "fail": 0
+      },
+      "build:house": {
+        "ok": 3,
+        "fail": 0
+      },
+      "build:hunter": {
+        "ok": 1,
+        "fail": 0
+      },
+      "buildArea:plot": {
+        "ok": 10,
+        "fail": 12
+      },
+      "build:blacksmith": {
+        "ok": 1,
+        "fail": 0
+      },
+      "upgradeBlacksmith:": {
+        "ok": 1,
+        "fail": 0
+      },
+      "build:mill": {
+        "ok": 1,
+        "fail": 0
+      },
+      "build:tailor": {
+        "ok": 1,
+        "fail": 0
+      },
+      "build:bakery": {
+        "ok": 1,
+        "fail": 0
+      }
+    },
+    "actionTotal": 73,
+    "milestones": {
+      "lumberBuilt": {
+        "t": 1,
+        "pop": 5,
+        "wood": 7,
+        "ore": 0,
+        "tools": 0
+      },
+      "pop8": {
+        "t": 621,
+        "pop": 8,
+        "wood": 0,
+        "ore": 8,
+        "tools": 0
+      },
+      "firstFirewood": {
+        "t": 680,
+        "pop": 8,
+        "wood": 0,
+        "ore": 13,
+        "tools": 0
+      },
+      "pop11": {
+        "t": 994,
+        "pop": 11,
+        "wood": 4,
+        "ore": 23,
+        "tools": 0
+      },
+      "blacksmithBuilt": {
+        "t": 1182,
+        "pop": 11,
+        "wood": 0,
+        "ore": 16,
+        "tools": 0
+      },
+      "smithyUpgraded": {
+        "t": 1215,
+        "pop": 11,
+        "wood": 1,
+        "ore": 16,
+        "tools": 0
+      },
+      "firstTool": {
+        "t": 1240,
+        "pop": 11,
+        "wood": 0,
+        "ore": 12,
+        "tools": 1
+      },
+      "wood50": {
+        "t": 1309,
+        "pop": 11,
+        "wood": 3,
+        "ore": 8,
+        "tools": 5
+      },
+      "tools6": {
+        "t": 1315,
+        "pop": 11,
+        "wood": 4,
+        "ore": 6,
+        "tools": 6
+      },
+      "tools12": {
+        "t": 1407,
+        "pop": 11,
+        "wood": 0,
+        "ore": 0,
+        "tools": 12
+      },
+      "tailorBuilt": {
+        "t": 1599,
+        "pop": 11,
+        "wood": 3,
+        "ore": 0,
+        "tools": 14
+      },
+      "firstClothes": {
+        "t": 1614,
+        "pop": 11,
+        "wood": 3,
+        "ore": 0,
+        "tools": 13
+      }
+    },
+    "inputSamples": {
+      "woodcutter": {
+        "wood": {
+          "mean": 0.09,
+          "max": 1,
+          "atCapPct": 0,
+          "zeroPct": 90.8
+        }
+      },
+      "blacksmith": {
+        "ore": {
+          "mean": 2.67,
+          "max": 8,
+          "atCapPct": 8.4,
+          "zeroPct": 34.9
+        },
+        "wood": {
+          "mean": 1.11,
+          "max": 2,
+          "atCapPct": 27.9,
+          "zeroPct": 16.8
+        }
+      },
+      "tailor": {
+        "leather": {
+          "mean": 0.26,
+          "max": 4,
+          "atCapPct": 3.5,
+          "zeroPct": 90.6
+        }
+      }
+    },
+    "events": {
+      "raid_breach": 9,
+      "winter_start": 5,
+      "villager_grew": 7,
+      "merchant_offer": 3,
+      "food_low": 3
+    }
+  },
+  "actions": [
+    {
+      "t": 0,
+      "why": "食物：第 1 座采集小屋",
+      "action": {
+        "type": "build",
+        "building": "gather",
+        "x": 2,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 2,
+      "why": "木柴：劈柴场",
+      "action": {
+        "type": "build",
+        "building": "woodcutter",
+        "x": 4,
+        "z": 2,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 4,
+      "why": "备石 0/25",
+      "action": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 12,
+            "z": 6
+          },
+          {
+            "x": 15,
+            "z": 9
+          },
+          {
+            "x": 8,
+            "z": 15
+          },
+          {
+            "x": 16,
+            "z": 10
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 24,
+      "why": "备石 0/25",
+      "action": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 5,
+            "z": 9
+          },
+          {
+            "x": 12,
+            "z": 16
+          },
+          {
+            "x": 17,
+            "z": 11
+          },
+          {
+            "x": 4,
+            "z": 8
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 46,
+      "why": "备石 1/25",
+      "action": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 8,
+            "z": 17
+          },
+          {
+            "x": 13,
+            "z": 17
+          },
+          {
+            "x": 15,
+            "z": 5
+          },
+          {
+            "x": 16,
+            "z": 15
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 68,
+      "why": "备石 3/25",
+      "action": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 2,
+            "z": 11
+          },
+          {
+            "x": 17,
+            "z": 4
+          },
+          {
+            "x": 2,
+            "z": 14
+          },
+          {
+            "x": 3,
+            "z": 5
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 90,
+      "why": "备石 5/25",
+      "action": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 20,
+            "z": 12
+          },
+          {
+            "x": 2,
+            "z": 16
+          },
+          {
+            "x": 0,
+            "z": 9
+          },
+          {
+            "x": 16,
+            "z": 1
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 112,
+      "why": "备石 8/25",
+      "action": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 19,
+            "z": 2
+          },
+          {
+            "x": 1,
+            "z": 18
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 402,
+      "why": "矿场",
+      "action": {
+        "type": "build",
+        "building": "mine",
+        "x": 4,
+        "z": 0,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 432,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 10,
+            "z": 6
+          },
+          {
+            "x": 11,
+            "z": 6
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 498,
+      "why": "手伐补木 wood=6",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 11,
+            "z": 15
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 510,
+      "why": "扩床 5/5",
+      "action": {
+        "type": "build",
+        "building": "house",
+        "x": 0,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 582,
+      "why": "皮革与肉：狩猎小屋",
+      "action": {
+        "type": "build",
+        "building": "hunter",
+        "x": 6,
+        "z": -1,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 652,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 652,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 15,
+            "z": 9
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 654,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 656,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 658,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 660,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 670,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 672,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 674,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 682,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 688,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -4,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 690,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -4,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 692,
+      "why": "plots 9→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -4,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 694,
+      "why": "plots 10→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -4,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": false,
+      "err": "可用木材还差 1"
+    },
+    {
+      "t": 694,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 12,
+            "z": 5
+          },
+          {
+            "x": 6,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 786,
+      "why": "plots 10→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -4,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 788,
+      "why": "plots 10→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -5,
+            "z": 0
+          }
+        ],
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 796,
+      "why": "plots 10→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 4
+          }
+        ],
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 798,
+      "why": "plots 10→需要 11",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -4,
+            "z": 4
+          }
+        ],
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 800,
+      "why": "手伐补木 wood=4",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 15,
+            "z": 14
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 832,
+      "why": "手伐补木 wood=2",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 7
+          },
+          {
+            "x": 6,
+            "z": 6
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 858,
+      "why": "手伐补木 wood=4",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          },
+          {
+            "x": 15,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 884,
+      "why": "扩床 8/8",
+      "action": {
+        "type": "build",
+        "building": "house",
+        "x": 4,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 894,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 16,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 974,
+      "why": "手伐补木 wood=4",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 14,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1000,
+      "why": "手伐补木 wood=5",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          },
+          {
+            "x": 16,
+            "z": 14
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1026,
+      "why": "手伐补木 wood=5",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 15,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1052,
+      "why": "手伐补木 wood=6",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          },
+          {
+            "x": 14,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1078,
+      "why": "手伐补木 wood=6",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 14,
+            "z": 6
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1106,
+      "why": "手伐补木 wood=6",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          },
+          {
+            "x": 14,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1132,
+      "why": "手伐补木 wood=6",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 7
+          },
+          {
+            "x": 17,
+            "z": 12
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1136,
+      "why": "铁匠铺",
+      "action": {
+        "type": "build",
+        "building": "blacksmith",
+        "x": 2,
+        "z": 6,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 1158,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 16,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1182,
+      "why": "分料架升级（2 石）",
+      "action": {
+        "type": "upgradeBlacksmith",
+        "buildingId": 23
+      },
+      "ok": true
+    },
+    {
+      "t": 1196,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          },
+          {
+            "x": 14,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1222,
+      "why": "手伐补木 wood=1",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 16,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1248,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 7
+          },
+          {
+            "x": 15,
+            "z": 5
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1322,
+      "why": "水磨",
+      "action": {
+        "type": "build",
+        "building": "mill",
+        "x": 6,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 1332,
+      "why": "手伐补木 wood=1",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 15,
+            "z": 9
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1358,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          },
+          {
+            "x": 5,
+            "z": 6
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1384,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 16,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1410,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          },
+          {
+            "x": 16,
+            "z": 6
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1436,
+      "why": "手伐补木 wood=2",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 7,
+            "z": 4
+          },
+          {
+            "x": 10,
+            "z": 3
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1484,
+      "why": "扩床 11/11",
+      "action": {
+        "type": "build",
+        "building": "house",
+        "x": 6,
+        "z": 2,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 1486,
+      "why": "手伐补木 wood=0",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 12,
+            "z": 3
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1512,
+      "why": "手伐补木 wood=1",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 18,
+            "z": 12
+          },
+          {
+            "x": 16,
+            "z": 5
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1538,
+      "why": "手伐补木 wood=5",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 16,
+            "z": 16
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1564,
+      "why": "裁缝铺",
+      "action": {
+        "type": "build",
+        "building": "tailor",
+        "x": -2,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 1570,
+      "why": "手伐补木 wood=2",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 17,
+            "z": 6
+          },
+          {
+            "x": 6,
+            "z": 17
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1596,
+      "why": "手伐补木 wood=7",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 3
+          },
+          {
+            "x": 3,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1598,
+      "why": "面包房",
+      "action": {
+        "type": "build",
+        "building": "bakery",
+        "x": 0,
+        "z": 7,
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 1704,
+      "why": "plots 14→需要 15",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -5,
+            "z": 4
+          }
+        ],
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 1708,
+      "why": "plots 14→需要 15",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": -1
+          }
+        ],
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 1710,
+      "why": "plots 14→需要 15",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -4,
+            "z": -1
+          }
+        ],
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 1712,
+      "why": "plots 14→需要 15",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -5,
+            "z": -1
+          }
+        ],
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 1714,
+      "why": "plots 14→需要 15",
+      "action": {
+        "type": "buildArea",
+        "building": "plot",
+        "cells": [
+          {
+            "x": -3,
+            "z": 5
+          }
+        ],
+        "rot": 0
+      },
+      "ok": true
+    },
+    {
+      "t": 1718,
+      "why": "手伐补木 wood=4",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 15,
+            "z": 9
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1744,
+      "why": "手伐补木 wood=1",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 7
+          },
+          {
+            "x": 5,
+            "z": 4
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1770,
+      "why": "手伐补木 wood=3",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          },
+          {
+            "x": 15,
+            "z": 7
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "t": 1796,
+      "why": "手伐补木 wood=4",
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          },
+          {
+            "x": 15,
+            "z": 9
+          }
+        ]
+      },
+      "ok": true
+    }
+  ]
+}

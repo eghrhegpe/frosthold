@@ -1,0 +1,39 @@
+A planting rules: ok {
+  ids: [
+    130, 131, 132,
+    133, 134, 135,
+    136, 137
+  ],
+  positions: [
+    [ -0.34, -0.28 ],
+    [ 0.34, 0.28 ],
+    [ -0.34, 0.28 ],
+    [ 0.34, -0.28 ],
+    [ 0, 0 ],
+    [ 0, -0.36 ],
+    [ 0, 0.36 ],
+    [ -0.34, 0 ]
+  ]
+}
+B overlap coverage: ok {
+  cellsA: 60,
+  cellsB: 56,
+  hutDistance: 2.2,
+  shared: 41,
+  union: 75,
+  sharedPctOfA: 68.3,
+  sharedPctOfB: 73.2,
+  note: '当前每格占用量是全村格级计数；若升级改为每楼上限，共享格需明确用 max(覆盖楼上限) 还是仅升级楼独占'
+}
+C demolish keeps trees: ok {
+  treesBefore: 138,
+  treesAfter: 138,
+  states: [
+    'stump',   'sapling',
+    'sapling', 'sapling',
+    'sapling', 'sapling',
+    'sapling', 'sapling'
+  ]
+}
+D save/load 8 slots: ok { trees: 138, cellSlots: 8, cap6LoadKeeps: 8 }
+seedling yard contracts passed

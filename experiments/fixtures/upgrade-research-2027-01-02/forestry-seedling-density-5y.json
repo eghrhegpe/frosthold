@@ -1,0 +1,2316 @@
+{
+  "seed": 37,
+  "meta": {
+    "yearSeconds": 360,
+    "dt": 1,
+    "cells": 12,
+    "years": 5,
+    "note": "experimental seedling-yard density probe; 6→8 slots; token modes current/fixed6/no_token; not production rules"
+  },
+  "runs": [
+    {
+      "config": {
+        "label": "base6",
+        "density": 6,
+        "slotCap": 6,
+        "foresters": 2,
+        "token": "current",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 135,
+        "cuts": 135,
+        "plants": 135,
+        "woodPerForesterYear": 13.5,
+        "mature": 47,
+        "sapling": 25,
+        "stump": 0,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 6,
+          "max": 6,
+          "cells": 12
+        },
+        "matureRange": [
+          9,
+          51
+        ],
+        "labor": {
+          "capacityPersonSec": 3600,
+          "assignedShare": 0.783,
+          "cutShare": 0.375,
+          "plantShare": 0.227,
+          "walkShare": 0.181,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.217,
+          "idleReason": {
+            "token": 705,
+            "reserve": 0,
+            "growth": 71,
+            "other": 4
+          }
+        },
+        "cutSpecies": {
+          "pine": 108,
+          "oak": 27
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 19,
+          "cuts": 19,
+          "plants": 18,
+          "mature": 50,
+          "sapling": 21,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 49,
+          "cuts": 49,
+          "plants": 48,
+          "mature": 47,
+          "sapling": 24,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 77,
+          "cuts": 77,
+          "plants": 76,
+          "mature": 49,
+          "sapling": 22,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 106,
+          "cuts": 106,
+          "plants": 106,
+          "mature": 46,
+          "sapling": 26,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 135,
+          "cuts": 135,
+          "plants": 135,
+          "mature": 47,
+          "sapling": 25,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "base6",
+        "density": 6,
+        "slotCap": 6,
+        "foresters": 2,
+        "token": "fixed6",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 72
+      },
+      "summary": {
+        "wood": 181,
+        "cuts": 181,
+        "plants": 180,
+        "woodPerForesterYear": 18.1,
+        "mature": 30,
+        "sapling": 41,
+        "stump": 1,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 6,
+          "max": 6,
+          "cells": 12
+        },
+        "matureRange": [
+          6,
+          43
+        ],
+        "labor": {
+          "capacityPersonSec": 3600,
+          "assignedShare": 0.972,
+          "cutShare": 0.503,
+          "plantShare": 0.304,
+          "walkShare": 0.164,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.028,
+          "idleReason": {
+            "token": 0,
+            "reserve": 48,
+            "growth": 15,
+            "other": 38
+          }
+        },
+        "cutSpecies": {
+          "pine": 131,
+          "oak": 50
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 32,
+          "cuts": 32,
+          "plants": 32,
+          "mature": 38,
+          "sapling": 34,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 71,
+          "cuts": 71,
+          "plants": 69,
+          "mature": 41,
+          "sapling": 29,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 105,
+          "cuts": 105,
+          "plants": 105,
+          "mature": 36,
+          "sapling": 36,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 145,
+          "cuts": 145,
+          "plants": 144,
+          "mature": 36,
+          "sapling": 35,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 181,
+          "cuts": 181,
+          "plants": 180,
+          "mature": 30,
+          "sapling": 41,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "base6",
+        "density": 6,
+        "slotCap": 6,
+        "foresters": 2,
+        "token": "no_token",
+        "years": 5,
+        "reserve": 6,
+        "burst": 1000000000,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 181,
+        "cuts": 181,
+        "plants": 180,
+        "woodPerForesterYear": 18.1,
+        "mature": 30,
+        "sapling": 41,
+        "stump": 1,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 6,
+          "max": 6,
+          "cells": 12
+        },
+        "matureRange": [
+          6,
+          43
+        ],
+        "labor": {
+          "capacityPersonSec": 3600,
+          "assignedShare": 0.972,
+          "cutShare": 0.503,
+          "plantShare": 0.304,
+          "walkShare": 0.164,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.028,
+          "idleReason": {
+            "token": 0,
+            "reserve": 48,
+            "growth": 15,
+            "other": 38
+          }
+        },
+        "cutSpecies": {
+          "pine": 131,
+          "oak": 50
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 32,
+          "cuts": 32,
+          "plants": 32,
+          "mature": 38,
+          "sapling": 34,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 71,
+          "cuts": 71,
+          "plants": 69,
+          "mature": 41,
+          "sapling": 29,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 105,
+          "cuts": 105,
+          "plants": 105,
+          "mature": 36,
+          "sapling": 36,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 145,
+          "cuts": 145,
+          "plants": 144,
+          "mature": 36,
+          "sapling": 35,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 181,
+          "cuts": 181,
+          "plants": 180,
+          "mature": 30,
+          "sapling": 41,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "base6",
+        "density": 6,
+        "slotCap": 6,
+        "foresters": 3,
+        "token": "current",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 134,
+        "cuts": 134,
+        "plants": 134,
+        "woodPerForesterYear": 8.93,
+        "mature": 47,
+        "sapling": 25,
+        "stump": 0,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 6,
+          "max": 6,
+          "cells": 12
+        },
+        "matureRange": [
+          9,
+          50
+        ],
+        "labor": {
+          "capacityPersonSec": 5400,
+          "assignedShare": 0.564,
+          "cutShare": 0.25,
+          "plantShare": 0.15,
+          "walkShare": 0.164,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.436,
+          "idleReason": {
+            "token": 2221,
+            "reserve": 0,
+            "growth": 119,
+            "other": 13
+          }
+        },
+        "cutSpecies": {
+          "pine": 104,
+          "oak": 30
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 19,
+          "cuts": 19,
+          "plants": 18,
+          "mature": 50,
+          "sapling": 21,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 49,
+          "cuts": 49,
+          "plants": 48,
+          "mature": 46,
+          "sapling": 25,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 77,
+          "cuts": 77,
+          "plants": 77,
+          "mature": 47,
+          "sapling": 25,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 105,
+          "cuts": 105,
+          "plants": 105,
+          "mature": 47,
+          "sapling": 25,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 134,
+          "cuts": 134,
+          "plants": 134,
+          "mature": 47,
+          "sapling": 25,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "base6",
+        "density": 6,
+        "slotCap": 6,
+        "foresters": 3,
+        "token": "fixed6",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 72
+      },
+      "summary": {
+        "wood": 209,
+        "cuts": 209,
+        "plants": 207,
+        "woodPerForesterYear": 13.93,
+        "mature": 29,
+        "sapling": 41,
+        "stump": 2,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 6,
+          "max": 6,
+          "cells": 12
+        },
+        "matureRange": [
+          6,
+          35
+        ],
+        "labor": {
+          "capacityPersonSec": 5400,
+          "assignedShare": 0.854,
+          "cutShare": 0.387,
+          "plantShare": 0.232,
+          "walkShare": 0.234,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.146,
+          "idleReason": {
+            "token": 101,
+            "reserve": 90,
+            "growth": 213,
+            "other": 386
+          }
+        },
+        "cutSpecies": {
+          "pine": 142,
+          "oak": 67
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 37,
+          "cuts": 37,
+          "plants": 36,
+          "mature": 34,
+          "sapling": 37,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 80,
+          "cuts": 80,
+          "plants": 79,
+          "mature": 34,
+          "sapling": 37,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 123,
+          "cuts": 123,
+          "plants": 121,
+          "mature": 30,
+          "sapling": 40,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 166,
+          "cuts": 166,
+          "plants": 165,
+          "mature": 30,
+          "sapling": 41,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 209,
+          "cuts": 209,
+          "plants": 207,
+          "mature": 29,
+          "sapling": 41,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "base6",
+        "density": 6,
+        "slotCap": 6,
+        "foresters": 3,
+        "token": "no_token",
+        "years": 5,
+        "reserve": 6,
+        "burst": 1000000000,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 208,
+        "cuts": 208,
+        "plants": 207,
+        "woodPerForesterYear": 13.87,
+        "mature": 30,
+        "sapling": 41,
+        "stump": 1,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 6,
+          "max": 6,
+          "cells": 12
+        },
+        "matureRange": [
+          6,
+          39
+        ],
+        "labor": {
+          "capacityPersonSec": 5400,
+          "assignedShare": 0.866,
+          "cutShare": 0.387,
+          "plantShare": 0.231,
+          "walkShare": 0.248,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.134,
+          "idleReason": {
+            "token": 0,
+            "reserve": 128,
+            "growth": 172,
+            "other": 426
+          }
+        },
+        "cutSpecies": {
+          "pine": 140,
+          "oak": 68
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 39,
+          "cuts": 39,
+          "plants": 37,
+          "mature": 31,
+          "sapling": 39,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 82,
+          "cuts": 82,
+          "plants": 80,
+          "mature": 35,
+          "sapling": 35,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 124,
+          "cuts": 124,
+          "plants": 123,
+          "mature": 36,
+          "sapling": 35,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 169,
+          "cuts": 169,
+          "plants": 166,
+          "mature": 30,
+          "sapling": 39,
+          "stump": 3,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 208,
+          "cuts": 208,
+          "plants": 207,
+          "mature": 30,
+          "sapling": 41,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 6,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "grow8",
+        "density": 6,
+        "slotCap": 8,
+        "foresters": 2,
+        "token": "current",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 157,
+        "cuts": 157,
+        "plants": 180,
+        "woodPerForesterYear": 15.7,
+        "mature": 66,
+        "sapling": 29,
+        "stump": 1,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 8,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          9,
+          70
+        ],
+        "labor": {
+          "capacityPersonSec": 3600,
+          "assignedShare": 0.926,
+          "cutShare": 0.436,
+          "plantShare": 0.304,
+          "walkShare": 0.187,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.074,
+          "idleReason": {
+            "token": 209,
+            "reserve": 0,
+            "growth": 37,
+            "other": 19
+          }
+        },
+        "cutSpecies": {
+          "pine": 97,
+          "oak": 60
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 19,
+          "cuts": 19,
+          "plants": 41,
+          "mature": 49,
+          "sapling": 45,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 51,
+          "cuts": 51,
+          "plants": 74,
+          "mature": 67,
+          "sapling": 28,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 86,
+          "cuts": 86,
+          "plants": 109,
+          "mature": 63,
+          "sapling": 32,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 122,
+          "cuts": 122,
+          "plants": 144,
+          "mature": 60,
+          "sapling": 34,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 157,
+          "cuts": 157,
+          "plants": 180,
+          "mature": 66,
+          "sapling": 29,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "grow8",
+        "density": 6,
+        "slotCap": 8,
+        "foresters": 2,
+        "token": "fixed6",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 72
+      },
+      "summary": {
+        "wood": 182,
+        "cuts": 182,
+        "plants": 189,
+        "woodPerForesterYear": 18.2,
+        "mature": 46,
+        "sapling": 33,
+        "stump": 0,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 6,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          6,
+          46
+        ],
+        "labor": {
+          "capacityPersonSec": 3600,
+          "assignedShare": 0.989,
+          "cutShare": 0.507,
+          "plantShare": 0.317,
+          "walkShare": 0.164,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.011,
+          "idleReason": {
+            "token": 0,
+            "reserve": 2,
+            "growth": 7,
+            "other": 32
+          }
+        },
+        "cutSpecies": {
+          "pine": 110,
+          "oak": 72
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 33,
+          "cuts": 33,
+          "plants": 38,
+          "mature": 37,
+          "sapling": 40,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 69,
+          "cuts": 69,
+          "plants": 75,
+          "mature": 45,
+          "sapling": 33,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 107,
+          "cuts": 107,
+          "plants": 113,
+          "mature": 35,
+          "sapling": 43,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 147,
+          "cuts": 147,
+          "plants": 152,
+          "mature": 38,
+          "sapling": 39,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 182,
+          "cuts": 182,
+          "plants": 189,
+          "mature": 46,
+          "sapling": 33,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "grow8",
+        "density": 6,
+        "slotCap": 8,
+        "foresters": 2,
+        "token": "no_token",
+        "years": 5,
+        "reserve": 6,
+        "burst": 1000000000,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 182,
+        "cuts": 182,
+        "plants": 189,
+        "woodPerForesterYear": 18.2,
+        "mature": 46,
+        "sapling": 33,
+        "stump": 0,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 6,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          6,
+          46
+        ],
+        "labor": {
+          "capacityPersonSec": 3600,
+          "assignedShare": 0.989,
+          "cutShare": 0.507,
+          "plantShare": 0.317,
+          "walkShare": 0.164,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.011,
+          "idleReason": {
+            "token": 0,
+            "reserve": 2,
+            "growth": 7,
+            "other": 32
+          }
+        },
+        "cutSpecies": {
+          "pine": 110,
+          "oak": 72
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 33,
+          "cuts": 33,
+          "plants": 38,
+          "mature": 37,
+          "sapling": 40,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 69,
+          "cuts": 69,
+          "plants": 75,
+          "mature": 45,
+          "sapling": 33,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 107,
+          "cuts": 107,
+          "plants": 113,
+          "mature": 35,
+          "sapling": 43,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 147,
+          "cuts": 147,
+          "plants": 152,
+          "mature": 38,
+          "sapling": 39,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 182,
+          "cuts": 182,
+          "plants": 189,
+          "mature": 46,
+          "sapling": 33,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "grow8",
+        "density": 6,
+        "slotCap": 8,
+        "foresters": 3,
+        "token": "current",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 166,
+        "cuts": 166,
+        "plants": 189,
+        "woodPerForesterYear": 11.07,
+        "mature": 61,
+        "sapling": 34,
+        "stump": 1,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 8,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          9,
+          69
+        ],
+        "labor": {
+          "capacityPersonSec": 5400,
+          "assignedShare": 0.701,
+          "cutShare": 0.309,
+          "plantShare": 0.213,
+          "walkShare": 0.179,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.299,
+          "idleReason": {
+            "token": 1397,
+            "reserve": 0,
+            "growth": 159,
+            "other": 59
+          }
+        },
+        "cutSpecies": {
+          "pine": 109,
+          "oak": 57
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 18,
+          "cuts": 18,
+          "plants": 42,
+          "mature": 51,
+          "sapling": 45,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 55,
+          "cuts": 55,
+          "plants": 78,
+          "mature": 63,
+          "sapling": 32,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 91,
+          "cuts": 91,
+          "plants": 115,
+          "mature": 65,
+          "sapling": 31,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 129,
+          "cuts": 129,
+          "plants": 152,
+          "mature": 61,
+          "sapling": 34,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 166,
+          "cuts": 166,
+          "plants": 189,
+          "mature": 61,
+          "sapling": 34,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "grow8",
+        "density": 6,
+        "slotCap": 8,
+        "foresters": 3,
+        "token": "fixed6",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 72
+      },
+      "summary": {
+        "wood": 209,
+        "cuts": 209,
+        "plants": 232,
+        "woodPerForesterYear": 13.93,
+        "mature": 56,
+        "sapling": 39,
+        "stump": 1,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 8,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          6,
+          56
+        ],
+        "labor": {
+          "capacityPersonSec": 5400,
+          "assignedShare": 0.885,
+          "cutShare": 0.39,
+          "plantShare": 0.259,
+          "walkShare": 0.236,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.115,
+          "idleReason": {
+            "token": 81,
+            "reserve": 3,
+            "growth": 185,
+            "other": 352
+          }
+        },
+        "cutSpecies": {
+          "pine": 109,
+          "oak": 100
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 38,
+          "cuts": 38,
+          "plants": 58,
+          "mature": 32,
+          "sapling": 60,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 79,
+          "cuts": 79,
+          "plants": 102,
+          "mature": 53,
+          "sapling": 42,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 124,
+          "cuts": 124,
+          "plants": 147,
+          "mature": 50,
+          "sapling": 45,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 168,
+          "cuts": 168,
+          "plants": 190,
+          "mature": 51,
+          "sapling": 43,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 209,
+          "cuts": 209,
+          "plants": 232,
+          "mature": 56,
+          "sapling": 39,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "grow8",
+        "density": 6,
+        "slotCap": 8,
+        "foresters": 3,
+        "token": "no_token",
+        "years": 5,
+        "reserve": 6,
+        "burst": 1000000000,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 213,
+        "cuts": 213,
+        "plants": 229,
+        "woodPerForesterYear": 14.2,
+        "mature": 41,
+        "sapling": 47,
+        "stump": 0,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 6,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          6,
+          51
+        ],
+        "labor": {
+          "capacityPersonSec": 5400,
+          "assignedShare": 0.884,
+          "cutShare": 0.396,
+          "plantShare": 0.257,
+          "walkShare": 0.231,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.116,
+          "idleReason": {
+            "token": 0,
+            "reserve": 11,
+            "growth": 160,
+            "other": 454
+          }
+        },
+        "cutSpecies": {
+          "pine": 126,
+          "oak": 87
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 39,
+          "cuts": 39,
+          "plants": 55,
+          "mature": 31,
+          "sapling": 57,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 81,
+          "cuts": 81,
+          "plants": 97,
+          "mature": 49,
+          "sapling": 39,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 128,
+          "cuts": 128,
+          "plants": 141,
+          "mature": 44,
+          "sapling": 41,
+          "stump": 3,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 169,
+          "cuts": 169,
+          "plants": 184,
+          "mature": 45,
+          "sapling": 42,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 213,
+          "cuts": 213,
+          "plants": 229,
+          "mature": 41,
+          "sapling": 47,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 6,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "prefill8",
+        "density": 8,
+        "slotCap": 8,
+        "foresters": 2,
+        "token": "current",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 176,
+        "cuts": 176,
+        "plants": 174,
+        "woodPerForesterYear": 17.6,
+        "mature": 67,
+        "sapling": 27,
+        "stump": 2,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 8,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          16,
+          67
+        ],
+        "labor": {
+          "capacityPersonSec": 3600,
+          "assignedShare": 0.928,
+          "cutShare": 0.489,
+          "plantShare": 0.293,
+          "walkShare": 0.146,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.072,
+          "idleReason": {
+            "token": 201,
+            "reserve": 0,
+            "growth": 43,
+            "other": 16
+          }
+        },
+        "cutSpecies": {
+          "pine": 133,
+          "oak": 43
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 27,
+          "cuts": 27,
+          "plants": 25,
+          "mature": 65,
+          "sapling": 29,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 64,
+          "cuts": 64,
+          "plants": 64,
+          "mature": 64,
+          "sapling": 32,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 102,
+          "cuts": 102,
+          "plants": 101,
+          "mature": 53,
+          "sapling": 42,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 138,
+          "cuts": 138,
+          "plants": 137,
+          "mature": 66,
+          "sapling": 29,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 176,
+          "cuts": 176,
+          "plants": 174,
+          "mature": 67,
+          "sapling": 27,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "prefill8",
+        "density": 8,
+        "slotCap": 8,
+        "foresters": 2,
+        "token": "fixed6",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 72
+      },
+      "summary": {
+        "wood": 190,
+        "cuts": 190,
+        "plants": 190,
+        "woodPerForesterYear": 19,
+        "mature": 65,
+        "sapling": 31,
+        "stump": 0,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 8,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          12,
+          66
+        ],
+        "labor": {
+          "capacityPersonSec": 3600,
+          "assignedShare": 0.991,
+          "cutShare": 0.531,
+          "plantShare": 0.319,
+          "walkShare": 0.14,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.009,
+          "idleReason": {
+            "token": 0,
+            "reserve": 0,
+            "growth": 12,
+            "other": 21
+          }
+        },
+        "cutSpecies": {
+          "pine": 146,
+          "oak": 44
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 35,
+          "cuts": 35,
+          "plants": 35,
+          "mature": 58,
+          "sapling": 38,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 74,
+          "cuts": 74,
+          "plants": 73,
+          "mature": 62,
+          "sapling": 33,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 115,
+          "cuts": 115,
+          "plants": 114,
+          "mature": 59,
+          "sapling": 36,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 152,
+          "cuts": 152,
+          "plants": 152,
+          "mature": 55,
+          "sapling": 41,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 190,
+          "cuts": 190,
+          "plants": 190,
+          "mature": 65,
+          "sapling": 31,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "prefill8",
+        "density": 8,
+        "slotCap": 8,
+        "foresters": 2,
+        "token": "no_token",
+        "years": 5,
+        "reserve": 6,
+        "burst": 1000000000,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 190,
+        "cuts": 190,
+        "plants": 190,
+        "woodPerForesterYear": 19,
+        "mature": 65,
+        "sapling": 31,
+        "stump": 0,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 8,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          12,
+          66
+        ],
+        "labor": {
+          "capacityPersonSec": 3600,
+          "assignedShare": 0.991,
+          "cutShare": 0.531,
+          "plantShare": 0.319,
+          "walkShare": 0.14,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.009,
+          "idleReason": {
+            "token": 0,
+            "reserve": 0,
+            "growth": 12,
+            "other": 21
+          }
+        },
+        "cutSpecies": {
+          "pine": 146,
+          "oak": 44
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 35,
+          "cuts": 35,
+          "plants": 35,
+          "mature": 58,
+          "sapling": 38,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 74,
+          "cuts": 74,
+          "plants": 73,
+          "mature": 62,
+          "sapling": 33,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 115,
+          "cuts": 115,
+          "plants": 114,
+          "mature": 59,
+          "sapling": 36,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 152,
+          "cuts": 152,
+          "plants": 152,
+          "mature": 55,
+          "sapling": 41,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 190,
+          "cuts": 190,
+          "plants": 190,
+          "mature": 65,
+          "sapling": 31,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "prefill8",
+        "density": 8,
+        "slotCap": 8,
+        "foresters": 3,
+        "token": "current",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 180,
+        "cuts": 180,
+        "plants": 179,
+        "woodPerForesterYear": 12,
+        "mature": 62,
+        "sapling": 33,
+        "stump": 1,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 8,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          16,
+          69
+        ],
+        "labor": {
+          "capacityPersonSec": 5400,
+          "assignedShare": 0.731,
+          "cutShare": 0.334,
+          "plantShare": 0.201,
+          "walkShare": 0.196,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.269,
+          "idleReason": {
+            "token": 1200,
+            "reserve": 0,
+            "growth": 161,
+            "other": 90
+          }
+        },
+        "cutSpecies": {
+          "pine": 141,
+          "oak": 39
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 26,
+          "cuts": 26,
+          "plants": 26,
+          "mature": 66,
+          "sapling": 30,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 66,
+          "cuts": 66,
+          "plants": 66,
+          "mature": 59,
+          "sapling": 37,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 104,
+          "cuts": 104,
+          "plants": 103,
+          "mature": 61,
+          "sapling": 34,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 143,
+          "cuts": 143,
+          "plants": 142,
+          "mature": 64,
+          "sapling": 31,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 180,
+          "cuts": 180,
+          "plants": 179,
+          "mature": 62,
+          "sapling": 33,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "prefill8",
+        "density": 8,
+        "slotCap": 8,
+        "foresters": 3,
+        "token": "fixed6",
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "fixedMature": 72
+      },
+      "summary": {
+        "wood": 219,
+        "cuts": 219,
+        "plants": 219,
+        "woodPerForesterYear": 14.6,
+        "mature": 57,
+        "sapling": 39,
+        "stump": 0,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 8,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          11,
+          60
+        ],
+        "labor": {
+          "capacityPersonSec": 5400,
+          "assignedShare": 0.88,
+          "cutShare": 0.409,
+          "plantShare": 0.246,
+          "walkShare": 0.226,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.12,
+          "idleReason": {
+            "token": 96,
+            "reserve": 0,
+            "growth": 198,
+            "other": 352
+          }
+        },
+        "cutSpecies": {
+          "pine": 155,
+          "oak": 64
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 44,
+          "cuts": 44,
+          "plants": 42,
+          "mature": 50,
+          "sapling": 44,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 88,
+          "cuts": 88,
+          "plants": 87,
+          "mature": 52,
+          "sapling": 43,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 131,
+          "cuts": 131,
+          "plants": 131,
+          "mature": 59,
+          "sapling": 37,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 176,
+          "cuts": 176,
+          "plants": 174,
+          "mature": 59,
+          "sapling": 35,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 219,
+          "cuts": 219,
+          "plants": 219,
+          "mature": 57,
+          "sapling": 39,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    },
+    {
+      "config": {
+        "label": "prefill8",
+        "density": 8,
+        "slotCap": 8,
+        "foresters": 3,
+        "token": "no_token",
+        "years": 5,
+        "reserve": 6,
+        "burst": 1000000000,
+        "fixedMature": 0
+      },
+      "summary": {
+        "wood": 222,
+        "cuts": 222,
+        "plants": 221,
+        "woodPerForesterYear": 14.8,
+        "mature": 62,
+        "sapling": 33,
+        "stump": 1,
+        "removed": 0,
+        "occupiedPerCell": {
+          "min": 8,
+          "max": 8,
+          "cells": 12
+        },
+        "matureRange": [
+          9,
+          62
+        ],
+        "labor": {
+          "capacityPersonSec": 5400,
+          "assignedShare": 0.876,
+          "cutShare": 0.412,
+          "plantShare": 0.248,
+          "walkShare": 0.216,
+          "otherAssignedShare": 0,
+          "vacantShare": 0.124,
+          "idleReason": {
+            "token": 0,
+            "reserve": 0,
+            "growth": 270,
+            "other": 401
+          }
+        },
+        "cutSpecies": {
+          "pine": 158,
+          "oak": 64
+        }
+      },
+      "yearly": [
+        {
+          "year": 1,
+          "wood": 45,
+          "cuts": 45,
+          "plants": 43,
+          "mature": 50,
+          "sapling": 44,
+          "stump": 2,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 2,
+          "wood": 88,
+          "cuts": 88,
+          "plants": 87,
+          "mature": 52,
+          "sapling": 43,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 3,
+          "wood": 132,
+          "cuts": 132,
+          "plants": 132,
+          "mature": 59,
+          "sapling": 37,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 4,
+          "wood": 178,
+          "cuts": 178,
+          "plants": 178,
+          "mature": 52,
+          "sapling": 44,
+          "stump": 0,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        },
+        {
+          "year": 5,
+          "wood": 222,
+          "cuts": 222,
+          "plants": 221,
+          "mature": 62,
+          "sapling": 33,
+          "stump": 1,
+          "removed": 0,
+          "occupiedPerCell": {
+            "min": 8,
+            "max": 8,
+            "cells": 12
+          }
+        }
+      ]
+    }
+  ]
+}
