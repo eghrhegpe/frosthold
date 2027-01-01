@@ -1,0 +1,28 @@
+// Observe actual world step samples and verify historical contents / replay without exemptions.
+import assert from 'node:assert/strict';
+import {bootGame} from '../experiments/game-api.mjs';
+const {sim,api,snapshot}=bootGame(37);
+const root=snapshot.capture(), row=s=>s.runtime.timers.economyLedger[0];
+const original=JSON.stringify(row(root));
+assert.ok(row(root).stock.foodTypes&&Number.isFinite(row(root).stock.foodTypes.grain));
+assert.ok(api.advance(.1).ok);
+const later=snapshot.capture();
+assert.notEqual(later.state.resources.foodTypes.grain,root.state.resources.foodTypes.grain);
+assert.equal(JSON.stringify(row(later)),original,'observed historical row was rewritten by future consumption');
+console.log('PASS EL1 live grain changes without changing previous stock sample');
+assert.ok(snapshot.restore(root).ok);
+assert.ok(api.advance(.1).ok);
+const diff=snapshot.compare(later,snapshot.capture());
+assert.ok(diff.equal,JSON.stringify(diff.differences));
+console.log('PASS EL2 real snapshot continuation is exact, no ignored paths');
+assert.ok(api.advance(1.1).ok);
+const multi=snapshot.capture(), samples=multi.runtime.timers.economyLedger;
+assert.ok(samples.length>=2);
+assert.notEqual(samples.at(-1).stock.foodTypes.grain,samples[0].stock.foodTypes.grain);
+const sampleBytes=JSON.stringify(samples);
+assert.ok(snapshot.restore(multi).ok);
+assert.ok(api.advance(.1).ok);
+assert.equal(JSON.stringify(snapshot.capture().runtime.timers.economyLedger),sampleBytes);
+assert.equal(JSON.stringify(multi.runtime.timers.economyLedger),sampleBytes);
+console.log('PASS EL3 multiple historical samples remain immutable across replay');
+console.log('ECONOMY-LEDGER-SNAPSHOT 3/3');

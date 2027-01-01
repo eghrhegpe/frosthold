@@ -73,6 +73,10 @@
         [
           "node",
           "tests/work-progress.mjs"
+        ],
+        [
+          "node",
+          "tests/economy-ledger-snapshot.mjs"
         ]
       ],
       "coverage": {
@@ -767,6 +771,11 @@
       "match": "^tests/work-progress\\.mjs$",
       "groups": ["economy-quick"],
       "reason": "dynamic work progress and exact task restore"
+    },
+    {
+      "match": "^tests/economy-ledger-snapshot\\.mjs$",
+      "groups": ["economy-quick"],
+      "reason": "historical economy samples and exact replay"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",
