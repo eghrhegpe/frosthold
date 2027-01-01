@@ -182,7 +182,11 @@ function quickItems(page){
  if(page==='land'){
   const count=test=>grid.filter(test).length;
   return [
-   {key:'road',icon:'🛤️',label:'道路',short:'道路',value:count(t=>t.road),detail:'每格 2 木材 · 跨水架桥 6 木材 · 需居民施工 · 移速 +35%'+(roadJobs.length?' · 在建 '+roadJobs.length+' 格':''),actions:'<button data-mode="road">铺路</button>'},
+   (()=>{const pending=roadJobs.map(j=>{const t=grid[j.z*GRID_W+j.x],pct=Math.floor((j.progress||0)*100),status=j.worker?(j.worker.state==='workingRoad'?'施工中':'居民前往中'):'等待空闲居民';return {t,j,pct,status}});
+    return {key:'road',icon:'🛤️',label:'道路',short:'道路',value:count(t=>t.road),
+     detail:'每格 2 木材 · 跨水架桥 6 木材 · 需居民施工 · 移速 +35%'+(pending.length?'<br>在建道路 '+pending.length+' 格：'+pending.map(x=>`${x.j.bridge?'桥梁':'道路'} (${x.j.x}, ${x.j.z}) ${x.pct}% · ${x.status}`).join('；'):''),
+     actions:'<button data-mode="road">铺路</button>'+pending.map(x=>`<button data-cancel-road="${x.j.x},${x.j.z}">取消 (${x.j.x},${x.j.z}) 退 ${roadTileCost(x.t)} 木</button>`).join('')};
+   })(),
    {key:'quarry',icon:'🪨',label:'岩石露头',short:'岩石',value:count(t=>t.type==='rock'),detail:'开凿 '+stoneSeconds()+' 秒 · 每块 5 石料 · 不再生',actions:'<button data-mode="quarry">采石</button>'},
    {key:'clearing',icon:'🌲',label:'森林地块',short:'森林',value:standingTrees().size,detail:'每棵成树 2 木材 · 每块岩石 5 石料',actions:'<button data-mode="fell">伐木</button><button data-mode="clearLand">清理树石</button>'},
    {key:'tasks',icon:'⛏️',label:'清障任务',short:'清障',value:excavations.length,

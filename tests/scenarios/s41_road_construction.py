@@ -6,6 +6,7 @@ SHOTS = pathlib.Path(__file__).resolve().parent.parent / "shots"
 SHOT_SITE = SHOTS / "s41-road-site.png"
 SHOT_WORK = SHOTS / "s41-road-work.png"
 SHOT_DONE = SHOTS / "s41-road-done.png"
+SHOT_CANCEL = SHOTS / "s41-road-cancel.png"
 
 
 def scenario(pw, url):
@@ -86,5 +87,40 @@ def scenario(pw, url):
           and done["a"]["mesh"] and not done["a"]["siteMesh"] and not done["a"]["bridge"]
           and not done["emptyJobsSaved"] and done["loadedOk"] and done["diag"] == 0
           and SHOT_DONE.is_file(), done)
-    check("S41.4 道路施工浏览器流程无页面错误", len(errs) == 0, {"errs": errs[:3]})
+    opened = page.evaluate(r"""() => {
+      const F = window.__frost, W = F.worldMeta.width;
+      let t = null;
+      for (const c of F.grid) {
+        if (!F.roadLand(c) || c.type !== 'grass' || c.road || c.build || c.roadSite || c.roadSiteMesh) continue;
+        const idx = c.z * W + c.x;
+        const tree = F.treePositions ? F.treePositions.some(p => p.cell === idx && (!F.removedForest.has(p.id) || F.saplings.has(p.id))) : false;
+        if (!tree) { t = c; break; }
+      }
+      if (!t) return {ok:false};
+      F.resources.wood = 60;
+      const ok = F.pave([t]);
+      return {ok, x:t.x, z:t.z, jobs:F.roadJobs.length, wood:F.resources.wood};
+    }""")
+    page.click('#navPages [data-page="land"]')
+    page.wait_for_timeout(250)
+    page.click('#pageContent [data-quick="road"]')
+    page.wait_for_timeout(300)
+    land_pending = page.text_content("#pageContent")
+    cancel_buttons = page.locator('#pageContent [data-cancel-road]').count()
+    page.screenshot(path=str(SHOT_CANCEL))
+    page.locator('#pageContent [data-cancel-road]').first.click()
+    page.wait_for_timeout(250)
+    cancelled = page.evaluate(r"""() => {
+      const F = window.__frost, t = F.grid[%d*F.worldMeta.width+%d];
+      return {jobs:F.roadJobs.length, wood:F.resources.wood, site:t.roadSite, road:t.road, siteMesh:!!t.roadSiteMesh,
+        stillButtoned: document.querySelectorAll('#pageContent [data-cancel-road]').length};
+    }""" % (opened.get("z", 0), opened.get("x", 0)))
+    check("S41.4 土地页实时列出在建道路与进度，点击取消后立即移除工地并退还 2 木材",
+          opened.get("ok") is True and opened["jobs"] == 1 and opened["wood"] == 58
+          and cancel_buttons == 1 and SHOT_CANCEL.is_file() and "在建道路 1 格" in land_pending and "退 2 木" in land_pending
+          and cancelled["jobs"] == 0 and cancelled["wood"] == 60 and not cancelled["site"]
+          and not cancelled["road"] and not cancelled["siteMesh"] and cancelled["stillButtoned"] == 0,
+          {"opened": opened, "cancelButtons": cancel_buttons, "hasPending": "在建道路 1 格" in land_pending,
+           "hasRefundText": "退 2 木" in land_pending, "cancelled": cancelled})
+    check("S41.5 道路施工浏览器流程无页面错误", len(errs) == 0, {"errs": errs[:3]})
     b.close(); ctx.close()

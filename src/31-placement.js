@@ -155,6 +155,21 @@ function finishRoadTile(t){
  if(!t.road){t.bridge=t.type==='water';t.road=true;addRoadMesh(t)}
  _spotsVersion++;
 }
+function cancelRoadJobAt(x,z,{refund=true}={}){
+ const t=Number.isInteger(x)&&Number.isInteger(z)?grid[z*GRID_W+x]:null;
+ if(!t||!t.roadSite)return false;
+ const job=roadJobAt(t);if(!job)return false;
+ const worker=job.worker;job.worker=null;
+ // 施工者若正前往/正在铺这一格，释放回空闲；只取消道路任务，共用清障任务继续完成。
+ if(worker&&worker.job===job)releaseVillager(worker);
+ roadJobs=roadJobs.filter(j=>j!==job);
+ removeRoadSiteMesh(t);t.roadSite=false;
+ const cost=roadTileCost(t);
+ if(refund)resources.wood+=cost;
+ _spotsVersion++;shadowDirty=true;refreshHUD();
+ message('已取消'+(t.type==='water'?'桥梁':'道路')+'施工，退还 '+cost+' 木材。');
+ return true;
+}
 function roadPath(a,b){
  const start=planCell(a),end=planCell(b);
  if(!roadEndpoint(start)||!roadEndpoint(end))return [];
