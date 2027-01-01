@@ -78,9 +78,10 @@ function closeInspect(){
  cancelDemolition();selected=null;$('inspect').style.display='none';
 }
 $('keepBuilding').onclick=cancelDemolition;
-$('upgradeHouse').onclick=()=>{
- if(selected&&uiGameAction({type:'upgradeHouse',buildingId:selected.id}).ok){
-  message('已安排石基改造，施工期间可正常居住。');save();
+$('upgradeBuilding').onclick=()=>{
+ const upgrade=buildingUpgrade(selected);
+ if(upgrade&&uiGameAction({type:upgrade.action,buildingId:selected.id}).ok){
+  message(`已安排${upgrade.workLabel}，${upgrade.duringWork}。`);save();
  }
 };
 $('removeBuilding').onclick=()=>{

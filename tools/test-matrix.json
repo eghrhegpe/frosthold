@@ -448,6 +448,10 @@
         ],
         [
           "node",
+          "tests/granary-upgrade.mjs"
+        ],
+        [
+          "node",
           "tests/verify_trade_r5.mjs"
         ]
       ],
@@ -1737,7 +1741,7 @@
       "reason": "worker pool tests"
     },
     {
-      "match": "^tests/verify_",
+      "match": "^tests/(verify_|granary-upgrade\\.mjs$)",
       "groups": [
         "rules"
       ],

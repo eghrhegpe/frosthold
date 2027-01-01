@@ -137,6 +137,7 @@ function siteClearingText({automaticRemaining,manualRemaining,manualAssigned}){
  return parts.join(' · ');
 }
 function siteStatus(b,work){
+ if(b.upgradeProgress!=null)return `${buildingUpgrade(b).workLabel} · ${b.active===false?'已暂停':Math.floor(b.upgradeProgress*100)+'%'}`;
  if(b.progress<1){
   const {paused,clearing,materials:m}=work||getSiteWorkState(b);
   if(clearing.pending)return (paused?'工地已暂停 · ':'')+'等待清障 · '+siteClearingText(clearing);

@@ -755,7 +755,7 @@ function stepVillagers(dt){
    else if(work.canConstruct&&b.upgradeProgress!=null){
     b.upgradeProgress+=dt*.035;
     if(b.upgradeProgress>=1){
-     finishStoneUpgrade(b);
+     finishBuildingUpgrade(b);
      releaseVillager(v);refreshHUD();
     }
    }

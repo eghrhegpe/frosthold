@@ -16,7 +16,7 @@
 //  * 市集不耗工具：R6 起 'market' 已加入 12-p2-tools.js 的共享排除名单，
 //    本文件不再包装 p2ToolPosts / p2.afterCycle（原多层包装已删除）。
 
-// 每座仓库容量 barnCapacity=30 定义在 35-hud.js（与 granaryCapacity 同处，foodCap 唯一口径）。
+// 每座仓库容量 barnCapacity=30，由 storageCapacity 与 foodCap 统一计入。
 const MARKET_RADIUS=8;           // 市集覆盖半径（格，欧氏距离）
 const MARKET_YIELD_BONUS=0.05;   // 被在岗市集覆盖的居民，采集/生产周期产出 +5%
 // R5 多品类分发：在岗市集按「覆盖人口比例 × 当前食物品类多样性」给全村平均营养满足率
