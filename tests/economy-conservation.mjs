@@ -1,6 +1,7 @@
 // 食物 / 面粉 / 木柴 / 工具 / 衣物统一守恒测试（只读测试，不修改生产代码）。
 // 运行：node build.mjs && npm run test:economy:quick（短事务检查）
-// 全量：node tests/economy-conservation.mjs（另跑原五年逐tick审计）
+// 全量：node tests/economy-conservation.mjs（短事务 + 原五年逐tick审计）
+// 调度器已经选择短事务时：--long-only（只跑仍独立启动的五年 EC3）；--plan 不启动世界。
 //
 // 总量口径（与 tests/material-conservation.mjs 的木材/矿石/皮革互补）：
 //   快照由 experiments/economy-accounting.mjs 的 snap() 从原始字段独立求和（不读生产统计聚合）：
@@ -26,6 +27,17 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import {ZERO, KEYS, snap, sameSnap, addEvent, diffSnap, observeJob, capturePitSource} from '../experiments/economy-accounting.mjs';
 import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
+
+const args=process.argv.slice(2);
+const quickOnly=args.includes('--quick'),longOnly=args.includes('--long-only');
+if(args.some(a=>!['--quick','--long-only','--plan'].includes(a))||new Set(args).size!==args.length||(quickOnly&&longOnly)){
+  console.error('FAIL unsupported economy-conservation arguments');process.exit(2);
+}
+const partitions=quickOnly?['short']:longOnly?['long']:['short','long'];
+if(args.includes('--plan')){
+  console.log('ECONOMY-CONSERVATION-PLAN',JSON.stringify({partitions,plannedLongTicks:partitions.includes('long')?36000:0,plannedYearLoads:partitions.includes('long')?5:0}));
+  process.exit(0);
+}
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -93,7 +105,9 @@ globalThis.__sim = {
   },
 };`;
 
+let boots = 0;
 function boot() {
+  boots++;
   const els = new Map();
   const document = {
     getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },
@@ -152,6 +166,7 @@ function check(name, cond, extra) {
   else { fail++; console.error(`FAIL ${name}`, extra === undefined ? '' : JSON.stringify(extra)); }
 }
 
+function runShort(){
 // ============ 1) 已知生产/转换配方 ============
 {
   const sim = boot();
@@ -520,13 +535,10 @@ for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus 
   KEYS.filter(k=>k!=='food').every(k=>delta[k]===0)&&sim.resources.toolWear===(tools>0?1:0),
   {actualEta,actualDuration,actualMarket,expected,elapsed,event,delta,wear:sim.resources.toolWear});
 }
-if(process.argv.includes('--quick')){
-  console.log('ECONOMY-CONSERVATION-QUICK: '+pass+'/'+(pass+fail)+' passed');
-  process.exit(fail===0?0:1);
-}
+} // runShort: all existing EC1,2,4–7 cases are unchanged.
 
 // ============ 3) 五年自动模拟：九类资源逐 tick 守恒 + 年度存读档 ============
-const stats = (() => {
+function runLong(){
   const sim = boot();
   sim.resources.wood = 800; sim.resources.stone = 800;
   // 工具略低于自动目标，确保矿场→铁匠铺产线在五年场景里真实开工（否则工具已达标会停产）。
@@ -669,13 +681,14 @@ const stats = (() => {
   const maxResidual = ZERO();
   const samples = [];
   const dt = 0.05, ticksPerYear = Math.round(360 / dt), years = 5;
+  let actualTicks=0,yearLoads=0;
   for (let i = 0; i < ticksPerYear * years; i++) {
     const before = snap(sim);
     const evBefore = { ...ev };
     const clearBefore = sim.buildings.reduce((n, b) => n + (Number(b.clearedWood) || 0), 0);
     const rocksBefore = sim.clearedRock.size;
     const heat = expectedHeatBurn(dt);
-    sim.stepWorld(dt);
+    sim.stepWorld(dt);actualTicks++;
     let compWood = 0;
     for (const b of sim.buildings) {
       const was = prevProgress.get(b);
@@ -734,7 +747,7 @@ const stats = (() => {
     }
     if ((i + 1) % ticksPerYear === 0) {
       const pre = snap(sim);
-      const saved=sim.save(),loaded=sim.load();
+      const saved=sim.save(),loaded=sim.load();yearLoads++;
       prevProgress = new Map(sim.buildings.map(b => [b, b.progress]));
       installWrappers();
       const post = snap(sim);
@@ -756,15 +769,21 @@ const stats = (() => {
     refBad === 0 && carryBad === 0 && orphanCarry === 0 && partitionBad === 0 && foodSumBad === 0,
     { refBad, carryBad, orphanCarry, partitionBad, foodSumBad });
   return {
-    placed, workCalls, byType, fieldCount, fieldEventByKind,recipeCalls,recipeBad,recipeFailures,
+    actualTicks,yearLoads,placed, workCalls, byType, fieldCount, fieldEventByKind,recipeCalls,recipeBad,recipeFailures,
     clearedEvents, completions, completedWood, heatTotal: +heatTotal.toFixed(3),
     wearEvents, consumedCalls, badTicks, loadBad, refBad, carryBad, orphanCarry, partitionBad, foodSumBad,
     maxResidual, final: snap(sim),
     resources: { food: +sim.resources.food.toFixed(3), flour: +sim.resources.flour.toFixed(3), firewood: +sim.resources.firewood.toFixed(3), tools: sim.resources.tools, toolWear: sim.resources.toolWear, clothes: sim.resources.clothes },
     breadBaked: sim.resources.breadBaked || 0, flourUsed: sim.resources.flourUsed || 0, pop: sim.villagers.length, buildings: sim.buildings.length, lots: sim.groundLots.length,
   };
-})();
+}
 
-console.log('ECONOMY-CONSERVATION-SUMMARY', JSON.stringify(stats));
-console.log(`ECONOMY-CONSERVATION: ${pass}/${pass + fail} passed`);
+for(const partition of partitions){
+  const before={pass,fail,boots};
+  if(partition==='short')runShort();
+  else console.log('ECONOMY-CONSERVATION-SUMMARY',JSON.stringify(runLong()));
+  console.log('ECONOMY-CONSERVATION-PARTITION',JSON.stringify({partition,passed:pass-before.pass,failed:fail-before.fail,boots:boots-before.boots}));
+}
+const label=quickOnly?'ECONOMY-CONSERVATION-QUICK':longOnly?'ECONOMY-CONSERVATION-LONG':'ECONOMY-CONSERVATION';
+console.log(`${label}: ${pass}/${pass + fail} passed`);
 process.exit(fail === 0 ? 0 : 1);
