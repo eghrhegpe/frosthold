@@ -188,9 +188,9 @@ node tests/core.mjs --serial-core
 
 ### 改动
 
-- **生产配置单点**：`src/10-defs-buildings.js` 为 `granary` / `barn` 增加 `storageCapacity`（120 / 30），粮仓与仓库的长描述由该字段生成；仓库描述从“食物上限与中央堆场可用空间 +30”修正为“新增独立食物仓，增加全村总仓容 +30”，不再声称扩中央堆场本身。
+- **生产配置单点**：`src/10-defs-buildings.js` 为 `granary` / `barn` 增加 `storageCapacity`（120 / 30），粮仓与仓库的长描述由该字段生成；仓库描述从“食物上限与中央堆场可用空间 +30”修正为“新增独立食物仓，增加全村总仓容 +30”，不再声称扩中央堆场本身。合并 `origin/main` 的“粮仓原地扩容至高架粮仓（+50%）”并行功能时，保留该升级链路：粮仓变体容量仍由同一定义 `granaryCapacity` 经 `granaryCapacityFor(variant)` 派生（120→180），没有另写容量副本。
 - **文案派生**：`src/11-p2-hooks.js` 的建造短描述、`src/21-storage-market.js` 的仓库页新行说明、检视面板/仓容计算全部从定义或 `storageCapacity()` 派生；`src/35-hud.js` 的 `granaryCapacity/barnCapacity` 改为定义别名，`depotFoodCapacity=270` 保留为中央堆场唯一聚落配置。
-- **边界语义**：`storageCapacity(b)` 仅按 `buildingDefs[type].storageCapacity` 返回，未知/缺失类型返回 `0`（原实现会对任意非 barn 类型回退粮仓容量）；已核对全部调用方只传 `granary/barn/null`，`tests/verify_market_r4.mjs` R4.1e 锁定该边界。
+- **边界语义**：`storageCapacity(b)` 只认 `barn`（`buildingDefs.barn.storageCapacity`）与 `granary`（基础容量或升级变体，由 `granaryCapacityFor` 派生），未知/缺失类型返回 `0`（原实现会对任意非 barn 类型回退粮仓容量）；已核对全部调用方只传 `granary/barn/null`，`tests/verify_market_r4.mjs` R4.1e 锁定该边界。
 - **独立测试契约**：`tests/balance-contracts.mjs` 新增冻结的 `BALANCE.storage = { depot: 270, granary: 120, barn: 30 }`，新增 **B9** 检查生产定义、`foodCap()` 总容量（仅完工仓计入）、仓库/粮仓用户可见描述与建造页说明一致；`tests/test-plan.mjs` / `tools/test-plan.mjs` 的平衡收据同步为 **9/9、B1–B9**。
 - **测试重构**：
   - `tests/core.mjs` 引入 `const STORAGE = BALANCE.storage`，把仓容断言、满仓/临界夹具（T9.6、T10.4、T35–T39、T51.1、T55.1、T58.1、T62.2、T62.12、旅商回滚 T52.1/T52.2 等）改为由独立契约与局部场景输入推导；历史档迁移 T47 等固定存档夹具保持原值，不机械替换。
@@ -204,19 +204,21 @@ node tests/core.mjs --serial-core
 | `tests/balance-contracts.mjs` | 9/9（B9 通过） |
 | `tests/verify_market_r4.mjs` | 28/28 |
 | `tests/verify_market_r5.mjs` | 29/29 |
-| `tests/test-plan.mjs` | 46/46 |
+| `tests/test-plan.mjs` | 49/49（合并远端新增测试后） |
+| `tests/granary-upgrade.mjs` | 通过（120 → 180；并行合并功能回归） |
 | `tests/economy-conservation.mjs --quick` | 70/70 |
 | `tests/material-conservation.mjs` | 27/27 |
-| `tests/core.mjs --serial-core` | 524/524（约 224 秒） |
+| `tests/persistence-farm-plan.mjs` | 7/7（合并远端测试） |
+| `tests/core.mjs --serial-core` | 524/524（合并后实测 341 秒，与 3 个变异并行；单跑约 220 秒） |
 | `tests/economy-conservation.mjs`（完整） | 76/77（既有 EC3.3：覆盖场景无 hunter 调用，与本次改动无关） |
 
-### 隔离单点变异（两阶段，均使用独立 `/tmp` worktree）
+### 隔离单点变异（两阶段，均使用独立 `/tmp` worktree；以下为合并 `origin/main` 后 `7f245cd` 基线复测）
 
 | 变异 | 仅改生产配置 | 同步 `BALANCE.storage` 后 |
 | --- | --- | --- |
-| 粮仓 120 → 150 | `BALANCE-CONTRACTS 8/9`：B9 失败（granary definition capacity 150 !== 120），独立契约识别未认可参数变化 | balance 9/9、r4 28/28、r5 29/29、core 524/524 |
-| 仓库 30 → 45 | `BALANCE-CONTRACTS 8/9`：B9 失败（barn definition capacity 45 !== 30） | balance 9/9、r4 28/28、r5 29/29、core 524/524 |
-| 中央堆场 270 → 300 | `BALANCE-CONTRACTS 8/9`：B9 失败（initial depot only capacity 300 !== 270） | balance 9/9、r4 28/28、r5 29/29；首次 core 522/524（T52.1/T52.2 仍用固定 195 面粉隐含“剩余 10 < 交易 12”），把 T52 夹具改为 `STORAGE.depot - (5+50) - 10 - 2`（保持剩余 2 < 12 的机制条件）后 **core 524/524** |
+| 粮仓 120 → 150 | `BALANCE-CONTRACTS 8/9`：B9 失败（granary definition capacity 150 !== 120），独立契约识别未认可参数变化 | balance 9/9、r4 28/28、r5 29/29、granary-upgrade 通过（150 → 225，变体仍随基础容量派生）、core 524/524 |
+| 仓库 30 → 45 | `BALANCE-CONTRACTS 8/9`：B9 失败（barn definition capacity 45 !== 30） | balance 9/9、r4 28/28、r5 29/29、granary-upgrade 通过（120 → 180）、core 524/524 |
+| 中央堆场 270 → 300 | `BALANCE-CONTRACTS 8/9`：B9 失败（initial depot only capacity 300 !== 270） | 首次 core 522/524（T52.1/T52.2 仍用固定 195 面粉隐含“剩余 10 < 交易 12”），把 T52 夹具改为 `STORAGE.depot - (5+50) - 10 - 2`（保持剩余 2 < 12 的机制条件）后合并基线 **core 524/524**；balance 9/9、r4 28/28、r5 29/29、granary-upgrade 通过 |
 
 - 三组变异在当前默认模拟轨迹上均无 golden/T6 失败；**这不代表改仓容不会改变经营结果**：当玩法开始大量建造粮仓/仓库时仍需单独评估经济平衡与历史 golden，不自动重录。
 - 本轮只改仓容配置/契约/测试，不改默认容量（270/120/30）、建筑造价、生产配方、仓储玩法、运输系统，也不新增配置框架；住宅取暖作为下一项独立任务。
@@ -229,7 +231,7 @@ node build.mjs
 node tests/balance-contracts.mjs       # 9/9
 node tests/verify_market_r4.mjs        # 28/28
 node tests/verify_market_r5.mjs        # 29/29
-node tests/test-plan.mjs               # 46/46
+node tests/test-plan.mjs               # 49/49
 node tests/economy-conservation.mjs --quick  # 70/70
 node tests/material-conservation.mjs   # 27/27
 node tests/core.mjs --serial-core      # 524/524，约 3–4 分钟
@@ -240,6 +242,7 @@ node tests/core.mjs --serial-core      # 524/524，约 3–4 分钟
 ### 未解决风险
 
 - `depotFoodCapacity` 仍是 `35-hud.js` 中的单点聚落常量，没有归入 `buildingDefs`（它不是建筑）；由 `BALANCE.storage.depot` 的 B9 独立校验，后续若做存档/多聚落配置需再决定归属。
-- `tests/verify_market_r4.mjs` / `verify_market_r5.mjs` 仍未接入默认 `tools/test-matrix.json` 选测矩阵（沿用历史状态），本次没有扩展测试基础设施；建议后续单独接入。
+- `tests/verify_market_r4.mjs` / `tests/verify_market_r5.mjs` 仍未接入默认 `tools/test-matrix.json` 选测矩阵（沿用历史状态），本次没有扩展测试基础设施；建议后续单独接入（远端已把 `tests/granary-upgrade.mjs` 接入）。
+- 并行合入的粮仓扩容比例仍写作 `granaryUpgrade.capacityBonusPct=50` 且 `tests/granary-upgrade.mjs` 按 `base*1.5` 动态校验；若后续调整扩容比例，需要把该比例纳入新的平衡契约（本轮未改远端升级功能）。
 - `docs/r10-economic-snapshot.md` 中的仓库/粮仓说明仍是旧文案快照，未重新生成。
 - 完整 `tests/economy-conservation.mjs` 的 EC3.3 失败是既有场景覆盖问题（未出现 hunter 调用），不是本轮回归。
