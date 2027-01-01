@@ -4,11 +4,11 @@ Files under test: src/70-pages.js (goalState / goalGuideHtml), src/17-causal-led
 src/50-world-step.js (reason labels passed to p2.food.consume).
 
 Locks:
-  S24.1 fresh overview shows a 「当前目标」 pageSection with 4 step chips (备冬柴/水磨磨粮/空余住房/工具够用),
+  S24.1 fresh overview shows a 「当前目标」 pageSection with 4 step chips (备冬柴/面包链 · 可选/空余住房/工具够用),
         keeps the 6 statCards from S23, and a 「最近事件 · 暂无…」 line
   S24.2 autumn + firewood 0 -> 「柴火不足」 blocker card whose button enters woodcutter build mode (data-mode="woodcutter")
         (or opens build management when a woodcutter already exists)
-  S24.3 raw grain backlog without a working mill -> 「原粮积压」 blocker whose button enters mill build mode
+  S24.3 raw grain surplus without mill/bakery -> 「原粮富余 · 可选面包链」 blocker whose button enters mill build mode
   S24.4 full housing with enough food & health -> 「住房已满」 blocker whose button enters house build mode
   S24.5 winter arrival + zero firewood logs winter_start -> firewood_empty_winter; summer famine logs food_empty,
         health_critical and then villager_left (in that order) with pop - 1
@@ -56,7 +56,7 @@ def scenario(pw, url):
     print("  guide line:", goal)
     print("  ledger line:", event_line, "| statCards:", ov["statCards"])
     check("S24.1 fresh overview shows 「当前目标」 with 4 step chips, keeps 6 statCards, and shows 「最近事件 · 暂无…」",
-          goal is not None and all(k in goal for k in ("备冬柴", "水磨磨粮", "空余住房", "工具够用"))
+          goal is not None and all(k in goal for k in ("备冬柴", "面包链 · 可选", "空余住房", "工具够用"))
           and ov["statCards"] == 6
           and event_line is not None and "暂无" in event_line,
           {"goal": goal, "events": event_line, "statCards": ov["statCards"]})
@@ -87,7 +87,7 @@ def scenario(pw, url):
           and ok_fire_btn,
           {"card": fire, "click": fire_click, "hasWoodcutter": has_woodcutter})
 
-    # ---- S24.3 surplus raw grain without a working mill -> 原粮富余 · 可选加工 --------------------
+    # ---- S24.3 surplus raw grain without mill/bakery -> 原粮富余 · 可选面包链 --------------------
     grain_ctx = page.evaluate(r"""() => {
       const F = window.__frost;
       F.setMode('select');
@@ -97,9 +97,9 @@ def scenario(pw, url):
       return {mills: F.buildings.filter(b => b.type === 'mill' && b.progress === 1 && b.active !== false && b.staffLimit > 0).length};
     }""")
     ov = _overview(page)
-    grain = next((c for c in ov["cards"] if c["title"] == "原粮富余 · 可选加工"), None)
+    grain = next((c for c in ov["cards"] if c["title"] == "原粮富余 · 可选面包链"), None)
     print("  grain blocker:", grain, "| working mills:", grain_ctx["mills"])
-    check("S24.3 surplus raw grain >= threshold with no working mill shows optional 「原粮富余 · 可选加工」 pointing at mill build mode",
+    check("S24.3 surplus raw grain >= threshold with no mill/bakery shows optional 「原粮富余 · 可选面包链」 pointing at mill build mode",
           grain is not None and "30.0 原粮已可直接食用" in grain["detail"] and grain["mode"] == "mill"
           and "建水磨" in grain["cta"] and grain_ctx["mills"] == 0,
           {"card": grain, "mills": grain_ctx["mills"]})

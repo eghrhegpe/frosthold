@@ -178,6 +178,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,pla
 };`;
 
 let actualBoots = 0;
+const scriptCache = new Map();
 function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
   const bootSearch=bootOpts.search!==undefined?bootOpts.search:(tutorial?'?first30':'');
   const math = randomSeed == null ? Math : Object.create(Math);
@@ -217,7 +218,10 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
   if(audit)sandbox.observeIntent=audit.observe;
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  new vm.Script(gameSrc + '\n' + HOOK + (args.includes('--posts')||args.includes('--scale')?`
+  const bootScriptKey=(args.includes('--posts')||args.includes('--scale')?'x':'n')+(audit?'a':'b');
+  let bootScript=scriptCache.get(bootScriptKey);
+  if(!bootScript){
+  bootScript=new vm.Script(gameSrc + '\n' + HOOK + (args.includes('--posts')||args.includes('--scale')?`
   __sim.assignProduction=assignProduction;
   __sim.comparePlots=compare=>{
    const cost=travelCost;
@@ -278,7 +282,10 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
    if(b?.type==='plot')__sim.harvests.set(b,(__sim.harvests.get(b)||0)+n);
    if(b?.type==='lumber'&&k==='wood')__sim.woodOutput+=n;
    return drop(v,b,k,n,...rest);
-  };`:'') + (audit?auditHook:''), { filename: 'frosthold-module.js' }).runInContext(sandbox);
+  };`:'') + (audit?auditHook:''), { filename: 'frosthold-module.js' });
+  scriptCache.set(bootScriptKey,bootScript);
+  }
+  bootScript.runInContext(sandbox);
   if (!sandbox.__sim) throw new Error('module did not expose __sim');
   actualBoots++;
   return sandbox.__sim;
@@ -3067,19 +3074,23 @@ function scriptedRun() {
   const afterHalf = st.index;
   sim.buildings.push({ type: 'gather', progress: 1 });
   st = sim.buildSeqState();
-  const s2 = { index: st.index, has: ['granary', 'mill', 'watch'].every(t => st.unlocked.has(t)), millBlock: sim.buildSeqBlockReason('mill'), mineBlock: sim.buildSeqBlockReason('mine') };
+  const s2 = { index: st.index, has: ['granary', 'mill', 'bakery'].every(t => st.unlocked.has(t)) && !st.unlocked.has('watch'), millBlock: sim.buildSeqBlockReason('mill'), mineBlock: sim.buildSeqBlockReason('mine') };
   sim.buildings.push({ type: 'granary', progress: 1 });
   st = sim.buildSeqState();
-  const s3 = { index: st.index, crop: st.def.id, has: ['mine', 'blacksmith', 'hunter', 'tailor'].every(t => st.unlocked.has(t)) };
+  const s2Half = { index: st.index, progress: st.progress && st.progress.done };
+  sim.buildings.push({ type: 'mill', progress: 1 });
+  st = sim.buildSeqState();
+  const s3 = { index: st.index, crop: st.def.id, has: ['mine', 'blacksmith', 'watch', 'hunter', 'tailor', 'stoneHouse'].every(t => st.unlocked.has(t)) };
   sim.buildings.push({ type: 'mine', progress: 1 }, { type: 'blacksmith', progress: 1 });
   st = sim.buildSeqState();
   const rows = sim.buildSeqVisibleRows(sim.p2.pages.newBuild).map(r => r[0]);
-  const s4 = { index: st.index, crop: st.def.id, next: st.next, rows, allOpen: ['barn', 'market', 'tradingPost', 'tailor', 'mill', 'mine'].every(t => sim.buildSeqBlockReason(t) === '') };
-  check('T12.2 build stages advance on completed buildings only: 0 (house 1/2, gather half-built) -> 1 after 2 completed -> 2 after a granary/mill/watch -> 3 after 2 craft buildings; stage 4 unlocks every remaining row',
+  const s4 = { index: st.index, crop: st.def.id, next: st.next, rows, allOpen: ['barn', 'market', 'tradingPost', 'tailor', 'mill', 'mine', 'bakery', 'watch'].every(t => sim.buildSeqBlockReason(t) === '') };
+  check('T12.2 build stages advance on completed buildings only: 0 (house 1/2, gather half-built) -> 1 after 2 completed -> stage2 needs granary+mill (half 1/2 stays) -> 2 after both -> 3 after 2 craft buildings; stage 4 unlocks every remaining row',
     afterOne === 0 && afterHalf === 0 && s2.index === 1 && s2.has && s2.millBlock === '' && s2.mineBlock.includes('阶段 3')
+    && s2Half.index === 1 && s2Half.progress === 1
     && s3.index === 2 && s3.crop === 'craft' && s3.has
     && s4.index === 3 && s4.crop === 'prosper' && s4.next === null && s4.rows.length === sim.p2.pages.newBuild.length && s4.allOpen,
-    { afterOne, afterHalf, s2, s3, s4: { index: s4.index, rows: s4.rows.length, allOpen: s4.allOpen } });
+    { afterOne, afterHalf, s2, s2Half, s3, s4: { index: s4.index, rows: s4.rows.length, allOpen: s4.allOpen } });
 }
 
 {
@@ -3090,18 +3101,19 @@ function scriptedRun() {
  sim.save();
  const restored=boot();simCount++;restored.savedRaw=sim.savedRaw;restored.load();
  const retained=restored.buildSeqState().index;
- restored.buildings.push({type:'mill',progress:1});
+ restored.buildings.push({type:'granary',progress:1},{type:'mill',progress:1});
  check('T12.5 拆除前置建筑并读档后保留阶段，仍能继续晋升',unlocked===1&&retained===1&&restored.buildSeqState().index===2);
 }
 
 {
  const sim=boot();simCount++;
  sim.seedBuild('granary',...firstSpot(sim,'granary'));
+ sim.seedBuild('mill',...firstSpot(sim,'mill'));
  sim.save();
  const legacy=JSON.parse(sim.savedRaw);
  delete legacy.buildStage;
  const restored=boot();simCount++;restored.savedRaw=JSON.stringify(legacy);restored.load();
- check('T12.6 旧档缺前置建筑时按已完工粮仓恢复阶段',restored.buildSeqState().index===2);
+ check('T12.6 旧档缺前置建筑时按已完工粮仓+水磨恢复阶段',restored.buildSeqState().index===2);
 }
 
 // ---- T12.7 建筑模型注册表（阶段 1/3）：house 注册、stone 变体分发与积木结构 ----
@@ -3426,7 +3438,7 @@ function scriptedRun() {
   const sim = boot(); simCount++;
   sim.buildings.push(
     { type: 'house', progress: 1 }, { type: 'gather', progress: 1 },
-    { type: 'granary', progress: 1 },
+    { type: 'granary', progress: 1 }, { type: 'mill', progress: 1 },
     { type: 'mine', progress: 1 }, { type: 'blacksmith', progress: 1 }
   );
   const s = sim.buildSeqState();
@@ -4513,7 +4525,7 @@ simCount+=8;
   const st1 = sim.buildSeqBlockReason('bakery');
   const stageOk = def && def.label === '面包房' && def.w === 3 && def.d === 3 && def.jobs === 1
     && def.cost && def.cost.wood === 30 && def.cost.stone === 12
-    && sim.buildSeqState().index === 0 && st1.includes('阶段 4');
+    && sim.buildSeqState().index === 0 && st1.includes('阶段 2');
   let spot = null;
   for (const t of sim.grid) {
     if (t.type === 'water' || t.build) continue;
@@ -4522,7 +4534,7 @@ simCount+=8;
   }
   const placed = !!spot && sim.placeBuilding('bakery', spot[0], spot[1], 0, true);
   const bakery = sim.buildings.at(-1);
-  check('T46.0 面包房已注册 buildingDefs：3×3 / 30木12石 / 1 岗，属于阶段 4 解锁且可放置',
+  check('T46.0 面包房已注册 buildingDefs：3×3 / 30木12石 / 1 岗，属于阶段 2 储藏与加工解锁且可放置',
     stageOk && placed && bakery && bakery.type === 'bakery', {def, st1, spot, placed});
   for (const b of sim.buildings) if (b !== bakery) b.active = false;
   for (const v of sim.villagers) { v.job = null; v.state = 'idle'; v.path = []; v.carry = null; v.carryAmount = 0; v.lot = null; v.wait = 0; }

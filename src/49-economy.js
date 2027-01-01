@@ -5,7 +5,7 @@ const ledger=[];
 // 45-villager-ai 的加工周期、本文件的取料/派工/成品缓冲与无头探针都读这里，
 // 不再在状态机里散落 5/12/2/6/24/8.01 这类重复数字。
 const GRAIN_PROCESS={
- handBatch:2,           // 议事厅手磨：每批消耗的原粮与产出的口粮
+ handBatch:2,           // 议事厅手磨：每批消耗的原粮与产出的面粉
  waterBatch:6,          // 水磨：每批最多加工的原粮
  handCycle:12,          // 手磨一个加工周期（秒）
  waterCycle:5,          // 水磨一个加工周期（秒）

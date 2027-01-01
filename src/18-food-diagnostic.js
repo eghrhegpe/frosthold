@@ -16,7 +16,7 @@ const FOOD_DIAG_SEASON_SECONDS=90;
 // 与 70-pages.js 低粮提示条、17-causal-ledger.js P2_LEDGER_LOW_FOOD、50 增长门槛一致（20）。
 const FOOD_DIAG_LOW_FOOD=20;
 // 每品类的来源提示（用于「最缺品类」建议）。产量口径见 13/14/16/49：
-//   grain：农田收割得原粮（16 cropDefinitions.barley.goods='rawGrain', yield=6），经水磨/议事厅加工成口粮；
+//   grain：农田收割得原粮（16 cropDefinitions.barley.goods='rawGrain', yield=6），可直接食用；也可经水磨/议事厅磨成面粉，再由面包房烘焙成面包；
 //   vegetable：采集小屋春/夏/冬（13 kindFor）；fruit：采集小屋秋季；protein：狩猎小屋（14）。
 const FOOD_DIAG_SOURCE_HINT={
   grain:'原粮靠农田收割，可直接食用；也可磨面粉做面包',

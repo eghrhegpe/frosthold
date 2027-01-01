@@ -16,7 +16,7 @@ function siteFacts(b){
   return ['🛏️',b.active===false?'0':'+'+HOUSE_BEDS,stone?'石基住宅床位':'住宅床位','全村入住 '+villagers.length+' / '+popCap()+' · 木柴 '+n(resources.firewood)+heatNote+(b.active!==false&&popCap()-HOUSE_BEDS<villagers.length?' · 剩余床位不足以关闭':'')];
  }
  if(t==='watch')return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒','射程 9 格 · 每秒伤害 3 · '+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')];
- if(t==='granary'||t==='barn')return ['📦',n(storedFood(b)+storedFlour(b))+'/'+storageCapacity(b),'本仓库存','口粮 '+storedFood(b).toFixed(1)+' · 面粉 '+storedFlour(b).toFixed(1)+'（非即食） · 在途预留 '+reservedFood(b).toFixed(1)];
+ if(t==='granary'||t==='barn')return ['📦',n(storedFood(b)+storedFlour(b))+'/'+storageCapacity(b),'本仓库存','即食口粮 '+storedFood(b).toFixed(1)+' · 面粉 '+storedFlour(b).toFixed(1)+'（非即食） · 在途预留 '+reservedFood(b).toFixed(1)];
  const key=siteStockKey(t),stock=n(resources[key]||0);
  if(!key)return ['📖','查看',buildingDefs[t].label,buildingInfo(b).detail];
  let info='';

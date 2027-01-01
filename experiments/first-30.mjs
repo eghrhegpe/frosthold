@@ -10,10 +10,10 @@ export function runCampaign(boot,seed,variant='base',verbose=false,report=null,q
  let s=boot(seed,true);
  const initialGrain=s.totalGrain();
  if(seed)s.routeSeed=seed;
- if(variant==='late')assert(s.lessonDelayWater(true));
  let plans=s.lessonPending().map(p=>({...p}));
- // 旧实验变体仍可在新教学计划上跑：不改规则，只调整建议顺序/预算。
+ // 旧实验变体保留命令行兼容：教学计划移除水磨步骤后，early/late/hand 对当前计划为空操作。
  if(variant==='early'){const w=plans.find(p=>p.id==='water');if(w)w.at=540;}
+ if(variant==='late'){const w=plans.find(p=>p.id==='water');if(w)w.at+=180;}
  if(variant==='noland')plans=plans.filter(p=>!p.id.startsWith('field'));
  if(variant==='hand')plans=plans.filter(p=>p.id!=='water');
  if(variant==='agrarian')plans=plans.filter(p=>!['iron','smith','tools'].includes(p.id));
@@ -26,7 +26,7 @@ export function runCampaign(boot,seed,variant='base',verbose=false,report=null,q
  const samples=[];
  function sample(){
   const f=s.lessonFlow();
-  samples.push([n(s.resources.food),n(f.store),s.villagers.length,n(f.field+f.supply+f.inside+f.milled),s.deliveries.tools]);
+  samples.push([n(s.resources.food),n(f.store),s.villagers.length,n(f.field+f.supply+f.inside+f.flourGround+f.finished),s.deliveries.tools]);
  }
  if(report)sample();
  let toolTime=null;
@@ -77,7 +77,9 @@ export function runCampaign(boot,seed,variant='base',verbose=false,report=null,q
 export function run(boot,args){
  if(args.includes('--lesson30'))return contracts(boot);
  if(args.includes('--first30')){
-  for(const seed of args.includes('--all')?seeds:[Number(args.find(a=>a.startsWith('--seed='))?.slice(7)||11)]){
+  const seedListArg=args.find(a=>a.startsWith('--seeds='))?.slice(8);
+  const runSeeds=args.includes('--all')?seeds:seedListArg?seedListArg.split(',').map(Number):[Number(args.find(a=>a.startsWith('--seed='))?.slice(7)||11)];
+  for(const seed of runSeeds){
    const variant=args.find(a=>a.startsWith('--variant='))?.slice(10)||'base';
    assert(['base','early','late','hand','poor','noland','slow','reload','agrarian'].includes(variant),'unknown variant '+variant);
    runCampaign(boot,seed,variant,args.includes('--verbose'),null,null);

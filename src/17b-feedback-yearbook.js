@@ -16,7 +16,7 @@
 
 const YB_FB_TOASTERS=['grain','housing','tools','haul'];
 const YB_FB_MESSAGES={
-  grain:'目标达成：原粮积压已缓解，水磨开始加工。',
+  grain:'目标达成：原粮积压已缓解，水磨开始磨粉。',
   housing:'目标达成：空余住房增加，新居民可以入住了。',
   tools:'目标达成：工具已配齐，生产效率恢复。',
   haul:'目标达成：待运物资已全部安排搬运。',

@@ -194,7 +194,7 @@ function quickItems(page){
      return (extra?extra+'<br>':'')+stockTrend(key);
     }
   })),
-   {key:'grain',icon:'🌾',label:'原粮',value:Math.floor(totalGrain()),detail:`可直接食用 · 面包 ${Math.floor(Number(resources.foodTypes?.bread)||0)} · 面粉 ${Math.floor(totalFlour())}（非即食）· 启用水磨 ${workingMills().length} 座 · 20 木 8 石`,actions:'<button data-mode="mill">建水磨</button>'},
+   {key:'grain',icon:'🌾',label:'原粮',value:Math.floor(totalGrain()),detail:`可直接食用 · 面粉 ${Math.floor(totalFlour())}（非即食）· 面包 ${Math.floor(Number(resources.foodTypes?.bread)||0)} · 水磨 ${workingMills().length} 座 · 20 木 8 石`,actions:'<button data-mode="mill">建水磨</button>'},
    {key:'farm',icon:'🧑‍🌾',label:'固定农职',value:resources.autoFarm?'开':'关',detail:`已固定 ${villagers.filter(v=>v.farmPost).length} 人`,actions:pageButton(resources.autoFarm?'关闭':'启用','reserve')}
  ];
 }

@@ -1,4 +1,4 @@
-// 水磨（阶段 4 从 10-defs-buildings.js 内置分支迁出；几何/顺序不变）。
+// 水磨（从 10-defs-buildings.js 内置分支迁出；几何/顺序不变）。
 registerBuildingModel('mill', function (g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
   box(1.5,1.15,1.65,wood,-.14,.65,0);

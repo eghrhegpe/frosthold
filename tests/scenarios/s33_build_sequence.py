@@ -2,9 +2,9 @@
 from audit import check, open_game, launch
 
 STAGE1 = ["gather", "house", "lumber", "plot", "stonePit", "woodcutter"]
-STAGE2 = sorted(STAGE1 + ["granary", "mill", "watch"])
+STAGE2 = sorted(STAGE1 + ["granary", "mill", "bakery"])
 # 只断言默认建筑；可选学校和宿舍不计入。
-ALL_BUILDINGS = sorted(STAGE2 + ["mine", "blacksmith", "hunter", "tailor", "stoneHouse", "barn", "market", "tradingPost", "bakery"])
+ALL_BUILDINGS = sorted(set(STAGE2 + ["watch", "mine", "blacksmith", "hunter", "tailor", "stoneHouse", "barn", "market", "tradingPost"]))
 
 BAR_JS = r"""() => {
   const items = [...document.querySelectorAll('#buildbar [data-build]')].map(b => ({
@@ -123,7 +123,7 @@ def scenario(pw, url):
     }""")
     print("  locked setMode:", denied)
     check("S33.2 setMode on a locked building is refused with the owning stage and progress; an unlocked building still enters its mode",
-          denied["afterLocked"] == "select" and "「水磨」属于阶段 2「加工与防御」" in denied["status"] and "（0/2）" in denied["status"]
+          denied["afterLocked"] == "select" and "「水磨」属于阶段 2「储藏与加工」" in denied["status"] and "（0/2）" in denied["status"]
           and denied["afterOpen"] == "gather", denied)
 
     # ---- S33.3 completing 2 stage-1 buildings advances to stage 2 ------------------------------
@@ -133,9 +133,9 @@ def scenario(pw, url):
     hud2 = page.evaluate(HUD_JS)
     check("S33.3 after the house and hut finish, stage-2 cards become enabled and stage-3 cards remain gray",
           prog["built"] == 2 and prog["stage"] == 1 and _locked(cats2) == sorted(set(ALL_BUILDINGS) - set(STAGE2))
-          and "进入阶段 2「加工与防御」" in prog["unlockMsg"] and _enabled(cats2) == STAGE2
+          and "进入阶段 2「储藏与加工」" in prog["unlockMsg"] and _enabled(cats2) == STAGE2
           and "第 3 阶段解锁" in cats2["cards"]["mine"]["text"]
-          and hud2.get("title") == "📜 2/4 · 加工与防御" and hud2.get("prog") == "0/1", {"prog": prog, "hud": hud2})
+          and hud2.get("title") == "📜 2/4 · 储藏与加工" and hud2.get("prog") == "0/2", {"prog": prog, "hud": hud2})
 
     page.evaluate("window.__frost.p2.buildSequence.unlockAll(true)")
     unlocked = page.evaluate(CATS_JS)
@@ -166,7 +166,7 @@ def scenario(pw, url):
     hud_r = page.evaluate(HUD_JS)
     check("S33.5 reload restores the saved stage and card availability",
           saved["hasSeq"] and reloaded["built"] == 2 and reloaded["index"] == 1 and reloaded["id"] == "process"
-          and _enabled(cats_r) == STAGE2 and hud_r.get("title") == "📜 2/4 · 加工与防御", reloaded)
+          and _enabled(cats_r) == STAGE2 and hud_r.get("title") == "📜 2/4 · 储藏与加工", reloaded)
     check("S33.5b desktop session produced no page errors", len(errs) == 0, errs[:3])
 
     # ---- S33.6 mobile 390x844: full catalog fits the viewport ---------------------

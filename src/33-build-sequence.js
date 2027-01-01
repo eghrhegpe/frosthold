@@ -2,15 +2,15 @@
 const BUILD_SEQ_OFF=/(?:^|[?&])buildseq=0(?:&|$)/.test(typeof location!=='undefined'&&location.search||'');
 const BUILD_STAGES=[
  {id:'settle',name:'站稳脚跟',unlocks:['gather','woodcutter','house','plot','lumber','stonePit'],advance:{of:['house','gather','woodcutter'],need:2}},
- {id:'process',name:'加工与防御',unlocks:['granary','mill','watch'],advance:{of:['granary','mill','watch'],need:1}},
- {id:'craft',name:'分工',unlocks:['mine','blacksmith','hunter','tailor','stoneHouse'],advance:{of:['mine','blacksmith','hunter','tailor'],need:2}},
- {id:'prosper',name:'丰足与贸易',unlocks:['market','barn','tradingPost','school','dorm','bakery'],advance:null},
+ {id:'process',name:'储藏与加工',unlocks:['granary','mill','bakery'],advance:{of:['granary','mill'],need:2}},
+ {id:'craft',name:'分工与守备',unlocks:['mine','blacksmith','watch','hunter','tailor','stoneHouse'],advance:{of:['mine','blacksmith','hunter','tailor'],need:2}},
+ {id:'prosper',name:'丰足与贸易',unlocks:['market','barn','tradingPost','school','dorm'],advance:null},
 ];
 const BUILD_STAGE_TYPES=new Set(BUILD_STAGES.flatMap(s=>s.unlocks));
 let buildSeqPeak=0,buildSeqDisabled=BUILD_SEQ_OFF,buildSeqUnlockedAll=false,buildSeqSig='',buildSeqSeenStage=-1;
 const buildSeqActive=()=>SCENARIO.features.buildSequence&&!buildSeqDisabled;
 const buildSeqDone=type=>buildings.filter(b=>b.type===type&&b.progress>=1).length;
-const buildSeqAdvText=adv=>`建成任意 ${adv.need} 座 ${adv.of.map(t=>buildingDefs[t].label).join('/')}`;
+const buildSeqAdvText=adv=>adv.need>=adv.of.length?`建成 ${adv.of.map(t=>buildingDefs[t].label).join(' + ')}`:`建成任意 ${adv.need} 座 ${adv.of.map(t=>buildingDefs[t].label).join('/')}`;
 function buildSeqState(){
  let index=buildSeqPeak;
  for(let i=index;i<BUILD_STAGES.length-1;i++){

@@ -227,7 +227,7 @@ python3 tools/building_sheets.py export /tmp/after --types all --include-variant
 
 ## 建筑作品库第一件：面包房（v1.1 · 几何修正版 + 已接入游戏）
 
-位置 `src/buildings/production/bakery.js`。模型、离线几何审查与游戏接入均已验收：`buildingDefs.bakery` 在 `src/19-bakery.js` 注册（3×3、30 木 + 12 石、1 岗、阶段 4 解锁），不再作为预览候选。
+位置 `src/buildings/production/bakery.js`。模型、离线几何审查与游戏接入均已验收：`buildingDefs.bakery` 在 `src/19-bakery.js` 注册（3×3、30 木 + 12 石、1 岗、阶段 2「储藏与加工」解锁），不再作为预览候选。
 游戏接入契约见本文末尾「面包房游戏接入」；`tests/core.mjs` T12.8/T12.9 现在断言 21 个正式建筑、无预览候选，`s36_bakery.py` 覆盖目录/施工/磨坊→面粉→面包/停产/存档。
 
 设计要点：
@@ -292,7 +292,7 @@ python3 tests/test_building_baseline.py    # 22 张透明 PNG（21 旧 + bakery�
 
 ## 面包房游戏接入
 
-- 注册：`src/19-bakery.js` 注册 `buildingDefs.bakery={label:'面包房',cost:{wood:30,stone:12},w:3,d:3,jobs:1}`；阶段 4「丰足与贸易」解锁；农业建造分类与 `#buildbar` 按钮「🍞 面包房 · 30木12石」。
+- 注册：`src/19-bakery.js` 注册 `buildingDefs.bakery={label:'面包房',cost:{wood:30,stone:12},w:3,d:3,jobs:1}`；阶段 2「储藏与加工」解锁；农业建造分类与 `#buildbar` 按钮「🍞 面包房 · 30木12石」。
 - 食物账本：沿用四品类单账本，面粉 = 磨坊产出的 `foodTypes.grain` 中非面包部分；`resources.breadStock` 只记录已入库面包的来源存量，禁止面包反向当面粉回炉。`p2.food.flourAvailable()` 返回可烘焙面粉量。
 - 生产：`p2.jobs.bakery` 每 6 秒消耗 `2 面粉 + 1 木柴`，产出 3 面包，经通用 `dropGoods`/`finishLot` 运回堆场/粮仓后入库；净增 1 谷物口粮。累计写入 `resources.breadBaked / flourUsed / bakeryFuelUsed`（随存档保存，旧档 `p2.ensureResource` 回填 0，`breadStock` 同理）。
 - 目标与停产：`productionTargets().bakery={stock:谷物总量,pending:面包房待运面包,flour:可用面粉,bread:面包存量,target}`，目标 `min(foodCap(), max(48, ceil(villagers.length*6)))`；`productionJobOpen/Stopped` 判断可用面粉≥2、木柴≥1、有食物仓容、谷物总量+待运未达目标；不引入独立调度系统。

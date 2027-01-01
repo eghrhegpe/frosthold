@@ -8,14 +8,13 @@ const lessonPlans=[
  {id:'fuel',at:365,type:'woodcutter',note:'建劈柴场，把木材变成过冬木柴。'},
  {id:'timber',at:410,type:'lumber',count:2,note:'第二座护林小屋扩大木材来源；默认采伐与补种都开。'},
  {id:'field20',at:605,type:'plot',count:20,note:'扩到二十格田；也可以先看粮仓和搬运是否跟得上。'},
- {id:'water',at:650,type:'mill',note:'在近岸建水磨，把富余原粮磨成面粉，供面包房增产口粮。'},
  {id:'home3',at:720,type:'house',count:3,note:'第三座民居，继续按口粮和健康节奏接纳新居民。'},
  {id:'iron',at:740,type:'mine',note:'建矿场采铁，为工具和后续生产备料。'},
  {id:'home4',at:1080,type:'house',count:4,note:'第四座民居增加床位。'},
  {id:'smith',at:1090,type:'blacksmith',note:'建铁匠铺，把矿石和木材做成工具。'},
  {id:'field25',at:1320,type:'plot',count:25,note:'按人口和搬运能力扩到二十五格田。'},
  {id:'home5',at:1440,type:'house',count:5,note:'第五座民居，给聚落留出继续增长的空间。'},
- {id:'retire',at:1620,note:'第五年试着停采观察：农田、水磨和仓储能否支撑聚落。'}
+ {id:'retire',at:1620,note:'第五年试着停采观察：农田、采集和仓储能否支撑聚落。'}
 ];
 function lessonPlanDone(p){
  if(p.id==='retire')return !buildings.some(b=>b.type==='gather'&&b.active!==false);

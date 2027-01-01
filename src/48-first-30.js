@@ -75,7 +75,7 @@ function lessonRollover(lost){
  // 公共林食账本按 year*4+seasonIndex 自然换季（见 46-scenario-engine.js），任务对象不再维护单独额度。
  if(yearEnd){
   const a=lesson.annual,f=lessonFlow();
-  const outside=f.field+f.supply+f.inside+f.milled;
+  const outside=f.field+f.supply+f.inside+f.flourGround+f.finished;
   lesson.years.push({...a,year:year-1,pop:villagers.length,food:resources.food,grain:f.store,outside,
    fuel:resources.firewood,wood:resources.wood});
   if(lesson.years.length>10)lesson.years.shift();

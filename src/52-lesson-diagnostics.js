@@ -23,7 +23,7 @@ function lessonMillRoute(x,z,rot=0){
  return route;
 }
 function lessonRouteText(route){
- return route?'中央堆场到水磨单程约 '+(route.path.length-1)+' 格。送麦和运饭都要走。':'中央堆场外围没有通路，建议另选位置。';
+ return route?'中央堆场到水磨单程约 '+(route.path.length-1)+' 格。送原粮去磨、运面粉回仓都要走。':'中央堆场外围没有通路，建议另选位置。';
 }
 
 // Compare delivered food, charging in-flight labor as it occurs. The hand
@@ -42,7 +42,7 @@ function lessonMillReport(){
 function lessonSummary(){
  const y=lesson.years.at(-1);
  const total=k=>lesson.years.reduce((s,a)=>s+a[k],0);
- return {mill:lessonMillReport(),pop:y.pop,food:y.food,grain:y.grain,outside:y.outside,raw:total('raw'),hand:total('hand'),water:total('water'),
+ return {mill:lessonMillReport(),pop:y.pop,food:y.food,grain:y.grain,outside:y.outside,raw:total('raw'),hand:total('hand'),water:total('water'),bread:total('bread'),
   forest:total('forest'),dry:total('dry'),cold:total('cold'),paid:total('paid'),lost:total('lost'),
   stable:lesson.stable,tools:deliveries.tools||0,bestWater:lesson.bestWater,lastRaw:y.raw,minPop:y.minPop,
   lastCold:y.cold,lastDry:y.dry};
@@ -52,20 +52,18 @@ function lessonVerdict(s){
  if(s.lastDry>0&&s.grain>=24)return '第五年断过粮，年末仍有原粮库存。原粮可直接食用，先查搬运为何没把口粮送进堆场或粮仓，再考虑扩田。';
  if(s.lastDry>0)return '最后一年粮食断供。检查农田、采集/狩猎和林地是否被砍光，再考虑扩张。';
  if(s.minPop<14)return '第五年人口曾低于 14 人。先补齐住房、口粮、健康与工具。';
- if(s.grain>=s.pop*6&&s.food<s.pop*1.62)return '原粮很多，即食口粮却撑不满一个秋天。原粮可直接食用，先查搬运是否及时，以及是否被水磨占用。';
+ if(s.grain>=s.pop*6&&s.food<s.pop*1.62)return '原粮很多，即食口粮却撑不满一个秋天。原粮可直接食用，先查搬运是否及时，以及有多少原粮/面粉占在加工链上。';
  if(s.pop<20)return '聚落立足了。继续改善住房、健康与食物供给，观察能否自然增长到 20 人。';
  return '聚落稳稳立足，而且自然增长到了 20 人以上。继续经营，看看能否撑过更多冬天。';
 }
 // Read-only projections. Never count a sack twice, including reserved deliveries.
 function lessonFlow(){
- const f={field:0,store:totalGrain(),supply:0,inside:0,finished:0,milled:0,edible:resources.food,waiting:0,oldest:0};
+ const f={field:0,store:totalGrain(),supply:0,inside:0,flourGround:0,finished:0,milled:0,edible:resources.food,waiting:0,oldest:0};
  for(const b of buildings)if(b.type==='mill')f.inside+=b.millGrain||0;
  for(const l of groundLots)if(l.foodKind){
-  if(l.kind==='rawGrain')f[l.mill?'supply':'field']+=l.amount;
-  else{
-   f.finished+=l.amount;
-   if(l.kind==='food'&&(l.source==='mill'||l.source==='hall'))f.milled+=l.amount;
-  }
+  if(l.kind==='flour'||l.foodKind==='flour'){f.flourGround+=l.amount;f.milled+=l.amount;}
+  else if(l.kind==='rawGrain')f[l.mill?'supply':'field']+=l.amount;
+  else f.finished+=l.amount;
   if(!l.worker){f.waiting+=l.amount;f.oldest=Math.max(f.oldest,gameTime-l.since)}
  }
  return f;
@@ -115,30 +113,24 @@ function lessonSettlement(n=0){
 }
 function lessonWatch(){
  const f=lessonFlow();
- const stalled=f.store>=2&&(!workingMills().length||lesson.waterIdle>=15)&&
-  !villagers.some(v=>v.job?.type==='hall'||v.job?.type==='mill');
- const backlog=f.store>=24&&!workingMills().length;
+ // 只有已经存在启用面包房、原粮够磨、却没人磨粉时才算加工卡点；原粮本身是即食口粮，不因没磨而告警。
+ const stalled=activeBakeryExists()&&millableGrain()>=2&&flourCommitted()<flourBufferTarget()&&
+  !workingMills().length&&!villagers.some(v=>v.job?.type==='hall'||v.job?.type==='mill');
  if(!stalled)lesson.stallSince=null;
  else lesson.stallSince??=gameTime;
- if(!backlog)lesson.backlogSince=null;
- else lesson.backlogSince??=gameTime;
+ lesson.backlogSince=null;
 }
 function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  const seconds=foodHorizon().seconds;
- if(f.edible<=1e-7)return ['断粮了','先抢运成品，暂停下一次入住。林边采集能绕过磨坊。','danger'];
+ if(f.edible<=1e-7)return ['断粮了','先抢运即食口粮，暂停下一次入住。林边采集能绕过加工链。','danger'];
  if(f.oldest>=15){
   const full=groundLots.some(l=>!l.worker&&l.foodKind&&!l.mill&&gameTime-l.since>=15&&
    ![null,...granaries()].some(s=>storageRoom(s,l)>=lotDeliveryNeed(l)-1e-6));
-  if(full)return ['仓位不够','先磨掉库存，或在田边增建粮仓。堆场保留 12 格给口粮。','danger'];
-  return ['有粮等人搬','有 '+Math.floor(f.waiting)+' 粮待取，最久已等 '+Math.floor(f.oldest)+' 秒。先调人运粮，检查道路。','warn'];
+  if(full)return ['仓位不够','即食口粮和面粉都在等仓容；先吃原粮/面包，必要时增建粮仓或仓库。','danger'];
+  return ['有粮等人搬','有 '+Math.floor(f.waiting)+' 粮或面粉待取，最久已等 '+Math.floor(f.oldest)+' 秒。先调人搬运，检查道路。','warn'];
  }
  if(c.ripe&&seasonIndex===2&&seasonTime>=60)return ['霜冻前抢收',c.ripe+' 畦已熟。暂停新工地，入冬未收的作物会损失。','warn'];
- if(lesson.stallSince!=null&&gameTime-lesson.stallSince>=15)return ['原粮没人磨','检查议事厅或水磨的启用状态、岗位和通路。','warn'];
- if(lesson.backlogSince!=null&&gameTime-lesson.backlogSince>=15){
-  if(buildings.some(b=>b.type==='mill'&&b.progress<1))
-   return ['等水磨完工','仓内还有 '+Math.floor(f.store)+' 原粮。先留人手磨，保证今晚有饭。','ok'];
-  return ['手磨赶不上收成','已积压 '+Math.floor(f.store)+' 原粮。先看近岸水磨，继续扩田会增加搬运。','warn'];
- }
+ if(lesson.stallSince!=null&&gameTime-lesson.stallSince>=15)return ['面包房缺面粉','检查水磨或议事厅手磨是否有人/通路；面粉不可直接吃，烤成面包才净增口粮。','warn'];
  if(seasonIndex>=2&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood+pendingGoods('firewood')))<lessonFuelTarget()-4)
   return ['过冬还缺柴','给劈柴场留人和木材。每批 2 木换 4 柴，送达后可用。','warn'];
  if(seconds<90&&c.eta>seconds&&f.store+f.supply+f.inside+f.field+f.finished<2)
@@ -146,10 +138,17 @@ function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  const land=lessonAcreage();
  if(land.short&&seasonIndex>=2&&f.store+f.supply+f.inside<12&&seconds<180)
   return ['收成养不满全村','只靠小麦养 '+villagers.length+' 人，来春至少还要 '+land.short+' 格田。先留林地采食或少接人。','warn'];
- if(f.finished>=2)return ['成品还在路上','已有 '+f.finished.toFixed(1)+' 粮待入库，送到才够吃。','ok'];
- if(f.supply+f.inside>0)return ['水磨正在接粮','看成品送回的速度。磨工需要有人送原粮、接成品。','ok'];
- if(f.store>=2)return ['原粮已到仓','议事厅可手磨。等原粮持续积压，再考虑水磨。','ok'];
- if(c.ripe)return ['麦熟了','先收，再搬到仓里。原粮还要经过磨制。','ok'];
- if(c.growing)return ['麦子正在长','最早成熟后还要收割和搬运。','ok'];
+ if(f.finished>=2)return ['即食成品还在路上','已有 '+f.finished.toFixed(1)+' 即食口粮待入库，送到才够吃。','ok'];
+ if(activeBakeryExists()){
+  if(f.flourGround>0)return ['面粉待运','面粉不能直接吃，还会占仓容；送进面包房烤成面包才变成即食口粮。','ok'];
+  if(f.supply+f.inside>0)return ['水磨正在磨粉','面粉不可直接吃；接下来还要有人把它送进面包房。','ok'];
+  if(buildings.some(b=>b.type==='mill'&&b.progress<1))return ['等水磨完工','原粮可以直接吃；水磨建成后再把富余原粮磨成面粉喂给面包房。','ok'];
+  if(f.store>=2)return ['原粮可直接吃','有余粮时：水磨磨粉，面包房 2 面粉 + 1 木柴 → 3 面包，是净增口粮的可选链。','ok'];
+ }else if(buildings.some(b=>b.type==='mill'&&b.progress>=1)){
+  return ['有磨坊但还没有启用面包房','面粉不能直接吃；建好并启用面包房，才能把面粉烤成面包。','ok'];
+ }
+ if(c.ripe)return ['麦熟了','先收，再搬到仓里。原粮入库即可直接吃，不必等磨制。','ok'];
+ if(c.growing)return ['麦子正在长','最早成熟后还要收割和搬运；原粮入库即可食用。','ok'];
+ if(f.store>=2)return ['原粮已到仓','原粮入库即可直接食用；有余粮再考虑水磨 + 面包房加工链。','ok'];
  return ['先看口粮够吃多久','春播、秋收。第一次收成之前，靠存粮和林边采集。','ok'];
 }

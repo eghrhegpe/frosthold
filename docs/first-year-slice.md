@@ -36,7 +36,7 @@
 
 ## 当前目标卡（`goalState()`，纯派生、无状态）
 
-步骤芯片（`✓ done / ● active / ○ waiting`）：`备冬柴`（`firewood / ceil(pop×90×0.012)`）、`水磨磨粮`、`空余住房`（`pop/popCap`）、`工具够用`（`tools/posts`）。
+步骤芯片（`✓ done / ● active / ○ waiting`）：`备冬柴`（`firewood / ceil(pop×90×0.012)`）、`面包链 · 可选`（水磨/面包房都建成后显示面粉，否则显示原粮）、`空余住房`（`pop/popCap`）、`工具够用`（`tools/posts`）。
 
 卡点（有则按顺序显示一行 `.listCard`，按钮复用现有 `data-mode` / `data-action` 点击代理）：
 

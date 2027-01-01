@@ -162,7 +162,7 @@ def scenario(pw, url):
     check("S34.4 after house+gather and population reaches cap, advice remains granary and no food warning appears",
           progress.get("built") == 2 and progress.get("stage") == 1
           and filled.get("pop") == filled.get("cap")
-          and stage2.get("title") == "📜 2/4 · 加工与防御"
+          and stage2.get("title") == "📜 2/4 · 储藏与加工"
           and "建议：粮仓" in stage2.get("text", "")
           and stage2.get("adviceAttr") == "granary" and stage2.get("btnMode") == "granary"
           and stage2.get("btnText") == "建粮仓" and stage2.get("warns") == []
