@@ -65,7 +65,7 @@ function showWorkRange(x,z){
 const mobileHUD=matchMedia('(max-width: 600px), (pointer: coarse) and (max-width: 1024px)');
 const clearLabels={quarry:'采石',fell:'伐木',clearLand:'清理树石'};
 const isClearTool=()=>Object.hasOwn(clearLabels,mode);
-const isRectangleTool=()=>mode==='plot'||isClearTool();
+const isRectangleTool=()=>mode==='plot'||isClearTool()||mode==='demolish';
 const isAreaTool=()=>isRectangleTool()||mode==='road';
 const planCell=p=>cellAt(p.x-.5,p.z-.5);
 const samePoint=(a,b)=>a.x===b.x&&a.z===b.z;
@@ -94,16 +94,17 @@ function standingTrees(){
  }
  return byTile;
 }
-function clearingQuote(tiles,tool){
+function clearingQuote(tiles,tool,{clearedCells=null}={}){
  const busy=new Set(excavations.map(q=>q.t)),trees=standingTrees(),jobs=new Map();
  let wood=0,stone=0;
  for(const t of tiles){
-  if(!t||t.build||t.road||t.roadSite||busy.has(t)||jobs.has(t)||t.type==='water')continue;
+  const ignored=!!clearedCells?.has(t);
+  if(!t||((t.build||t.road||t.roadSite)&&!ignored)||busy.has(t)||jobs.has(t)||t.type==='water')continue;
   const ids=trees.get(t);
   const job={t,key:t.z*GRID_W+t.x,progress:0,workTime:0,worker:null};
   if(t.type==='rock'&&tool!=='fell'){
    job.stone=SURFACE_STONE;stone+=job.stone;
-  }else if(ids&&tool!=='quarry'&&forestLand(t)){
+  }else if(ids&&tool!=='quarry'&&(forestLand(t)||(ignored&&!t.clearing&&(t.type==='grass'||t.type==='forest')))){
    job.trees=ids;wood+=ids.filter(id=>!saplings.has(id)).length*2;
   }else continue;
   jobs.set(t,job);
@@ -155,7 +156,7 @@ function finishRoadTile(t){
  if(!t.road){t.bridge=t.type==='water';t.road=true;addRoadMesh(t)}
  _spotsVersion++;
 }
-function cancelRoadJobAt(x,z,{refund=true}={}){
+function cancelRoadJobAt(x,z,{refund=true,silent=false}={}){
  const t=Number.isInteger(x)&&Number.isInteger(z)?grid[z*GRID_W+x]:null;
  if(!t||!t.roadSite)return false;
  const job=roadJobAt(t);if(!job)return false;
@@ -166,10 +167,85 @@ function cancelRoadJobAt(x,z,{refund=true}={}){
  removeRoadSiteMesh(t);t.roadSite=false;
  const cost=roadTileCost(t);
  if(refund)resources.wood+=cost;
- _spotsVersion++;shadowDirty=true;refreshHUD();
- message('已取消'+(t.type==='water'?'桥梁':'道路')+'施工，退还 '+cost+' 木材。');
+ _spotsVersion++;shadowDirty=true;
+ if(!silent){refreshHUD();message('已取消'+(t.type==='water'?'桥梁':'道路')+'施工，退还 '+cost+' 木材。');}
  return true;
 }
+const roadDemolishRefund=t=>Math.max(1,Math.floor(roadTileCost(t)*.5));
+function removeRoadTile(t,{refund=true}={}){
+ if(!t||!t.road)return null;
+ if(t.roadMesh){world.remove(t.roadMesh);t.roadMesh=null}
+ removeRoadSiteMesh(t);const wasWater=t.bridge||t.type==='water';
+ t.road=false;t.bridge=false;t.roadSite=false;
+ const amount=refund?roadDemolishRefund(t):0;if(amount)resources.wood+=amount;
+ _spotsVersion++;shadowDirty=true;
+ return {x:t.x,z:t.z,refund:amount,water:wasWater};
+}
+function demolishTilesQuote(tiles){
+ const valid=tiles.filter(Boolean),seen=new Set(),allowedBuildings=[],blockedBuildings=[];
+ let houseLoss=0;
+ for(const t of valid){
+  const b=t.build;if(!b||seen.has(b))continue;seen.add(b);
+  const why=typeof demolitionBlockReason==='function'?demolitionBlockReason(b,{houseLoss}):'';
+  if(why)blockedBuildings.push({b,why});
+  else{allowedBuildings.push(b);if(typeof isDemolishCapacityHouse==='function'&&isDemolishCapacityHouse(b))houseLoss++}
+ }
+ const removedCells=new Set(),pendingRoads=[],doneRoads=[];
+ for(const t of valid){
+  if(t.build&&allowedBuildings.includes(t.build))removedCells.add(t);
+  if(t.roadSite&&roadJobAt(t)){pendingRoads.push(t);removedCells.add(t)}
+  else if(t.road){doneRoads.push(t);removedCells.add(t)}
+ }
+ const {jobs,wood,stone}=clearingQuote(valid,'clearLand',{clearedCells:removedCells});
+ const pendingRoadRefund=pendingRoads.reduce((n,t)=>n+roadTileCost(t),0);
+ const doneRoadRefund=doneRoads.reduce((n,t)=>n+roadDemolishRefund(t),0);
+ const buildingRefund=allowedBuildings.reduce((n,b)=>n+(typeof buildingDemolishWoodRefund==='function'?buildingDemolishWoodRefund(b):0),0);
+ const busyClear=valid.filter(t=>excavations.some(q=>q.t===t)).length;
+ return {tiles:valid,allowedBuildings,blockedBuildings,pendingRoads,doneRoads,clearJobs:jobs,clearWood:wood,clearStone:stone,
+  pendingRoadRefund,doneRoadRefund,buildingRefund,totalRefund:pendingRoadRefund+doneRoadRefund+buildingRefund,busyClear};
+}
+function applyDemolishTiles(tiles){
+ const q=demolishTilesQuote(tiles);
+ let removedBuildings=0,buildingRefund=0;
+ const blockedReasons=new Map();
+ for(const b of q.allowedBuildings){
+  if(!buildings.includes(b))continue;
+  const r=typeof demolishBuildingCore==='function'?demolishBuildingCore(b):{ok:false,reason:'无法拆除'};
+  if(r.ok){removedBuildings++;buildingRefund+=r.refund||0}
+  else blockedReasons.set(r.reason,(blockedReasons.get(r.reason)||0)+1);
+ }
+ for(const {why} of q.blockedBuildings)blockedReasons.set(why,(blockedReasons.get(why)||0)+1);
+ let cancelled=0,cancelledRefund=0,removedRoads=0,roadRefund=0;
+ for(const t of q.tiles){
+  if(t.roadSite&&roadJobAt(t)){
+   if(cancelRoadJobAt(t.x,t.z,{refund:true,silent:true})){cancelled++;cancelledRefund+=roadTileCost(t)}
+  }else if(t.road){
+   const r=removeRoadTile(t,{refund:true});if(r){removedRoads++;roadRefund+=r.refund}
+  }
+ }
+ const {jobs}=clearingQuote(q.tiles,'clearLand');
+ let queued=0;
+ for(const job of jobs.values()){queueClearJob(job);queued++}
+ if(selected&&selected.removed)closeInspect();
+ if(typeof managedBuilding!=='undefined'&&managedBuilding&&managedBuilding.removed)managedBuilding=null;
+ const parts=[];
+ if(removedBuildings)parts.push('拆除 '+removedBuildings+' 处建筑（回收 '+buildingRefund+' 木材）');
+ if(cancelled)parts.push('取消 '+cancelled+' 格在建道路（退还 '+cancelledRefund+' 木材）');
+ if(removedRoads)parts.push('拆除 '+removedRoads+' 格道路/桥梁（回收 '+roadRefund+' 木材）');
+ if(queued)parts.push('安排 '+queued+' 格清障');
+ const blockedTotal=[...blockedReasons.values()].reduce((n,v)=>n+v,0);
+ const blockedText=blockedTotal?[...blockedReasons.keys()].join('；'):'';
+ const changed=removedBuildings+cancelled+removedRoads+queued>0;
+ if(!changed){
+  message(blockedTotal?'无法拆除：'+blockedText+'。':q.busyClear?'拆除范围内只有正在清障的格，居民会继续清理。':'拆除范围内没有可拆除的对象。');
+  return false;
+ }
+ if(blockedTotal)parts.push('跳过 '+blockedTotal+' 处建筑（'+blockedText+'）');
+ shadowDirty=true;refreshHUD();
+ message('已'+parts.join('；')+'。');
+ return true;
+}
+function applyDemolishPlan(start,end){return applyDemolishTiles(rectanglePoints(start,end).map(planCell).filter(Boolean))}
 function roadPath(a,b){
  const start=planCell(a),end=planCell(b);
  if(!roadEndpoint(start)||!roadEndpoint(end))return [];
@@ -336,7 +412,28 @@ function houseOrderBudgetText(){
 function describePlan(plan,touch){
  const {start,end}=plan;
  let why='',text='';
- if(isClearTool()){
+ if(mode==='demolish'){
+  const tiles=rectanglePoints(start,end).map(planCell).filter(Boolean),q=demolishTilesQuote(tiles);
+  const allowedSet=new Set(q.allowedBuildings),blockedSet=new Set(q.blockedBuildings.map(x=>x.b));
+  const allowedCells=new Set(),blockedCells=new Set();
+  for(const t of tiles){
+   if(t.build&&allowedSet.has(t.build))allowedCells.add(t);
+   if(t.build&&blockedSet.has(t.build))blockedCells.add(t);
+  }
+  showCells(tiles,t=>blockedCells.has(t)?planBad:
+   (q.clearJobs.has(t)?(t.type==='rock'?planRock:planGood):
+    (allowedCells.has(t)||q.doneRoads.includes(t)||q.pendingRoads.includes(t)?planGood:planBad)),
+   planCorners(plan).map(planCell));
+  const bits=[];
+  if(q.allowedBuildings.length)bits.push('建筑 '+q.allowedBuildings.length+' 处（回收 '+q.buildingRefund+' 木）');
+  if(q.pendingRoads.length)bits.push('取消在建道路 '+q.pendingRoads.length+' 格（退还 '+q.pendingRoadRefund+' 木）');
+  if(q.doneRoads.length)bits.push('拆道路/桥 '+q.doneRoads.length+' 格（回收 '+q.doneRoadRefund+' 木）');
+  if(q.clearJobs.size)bits.push('安排清障 '+q.clearJobs.size+' 格（'+q.clearWood+' 木 / '+q.clearStone+' 石）');
+  if(q.blockedBuildings.length)bits.push('不可拆 '+q.blockedBuildings.length+' 处：'+q.blockedBuildings[0].why);
+  if(q.busyClear)bits.push('清障中 '+q.busyClear+' 格');
+  why=bits.length?'':'没有可拆除的目标';
+  text='拆除 · '+(why||bits.join(' · '))+(touch?' · 点另一角或拖圆环':' · 松开执行');
+ }else if(isClearTool()){
   const {tiles,jobs,wood,stone}=clearingRectangle(start,end,mode);
   showCells(tiles,t=>!jobs.has(t)?planBad:jobs.get(t).trees?planGood:planRock,planCorners(plan).map(planCell));
   why=jobs.size?'':'没有可清理的目标';
@@ -388,6 +485,7 @@ function describePlan(plan,touch){
  message(text);
 }
 function applyPlan({start,end,path}){
+ if(mode==='demolish')return applyDemolishPlan(start||end,end);
  if(mode==='road')return pave(path);
  if(mode==='plot')return plantRectangle(start,end)>0;
  if(isClearTool()){
