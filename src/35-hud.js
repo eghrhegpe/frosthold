@@ -208,12 +208,14 @@ function refreshInspect(b){
  $('inspectMeta').textContent=meta;
  refreshSiteStaff();
  const upgrade=buildingUpgrade(b),upgradeButton=$('upgradeBuilding');
- upgradeButton.hidden=!upgrade||b.upgradeProgress!=null;
- if(!upgradeButton.hidden){
+ const upgradeSection=$('inspectUpgrade');
+ upgradeSection.hidden=!upgrade||b.upgradeProgress!=null;
+ if(!upgradeSection.hidden){
   const missing=Math.ceil(upgrade.stone-resources.stone);
   upgradeButton.disabled=paused||missing>0;
-  upgradeButton.textContent=`升为${upgrade.label} · ${buildingUpgradeEffect(upgrade)} · ${upgrade.stone} 石料`
-   +(paused?' · 请先启用':missing>0?` · 还差 ${missing}`:'');
+  upgradeButton.textContent=`升为${upgrade.label} · ${upgrade.stone} 石料`;
+  $('upgradeEffect').textContent=buildingUpgradeEffect(upgrade);
+  $('upgradeNote').textContent=upgrade.duringWork+(paused?' · 请先启用建筑':missing>0?` · 还差 ${missing} 石料`:'');
  }
  if(b.type==='house')$('inspectTitle').textContent=resolveBuilding(b.type,houseVariant(b)).definition.label;
  if(b.type==='granary')$('inspectTitle').textContent=b.variant===granaryUpgrade.variant?granaryUpgrade.label:buildingDefs.granary.label;

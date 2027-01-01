@@ -392,20 +392,26 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   }else check('EC4 actual 采石场运行与读档',false);
 }
 {
-  // No build-stage lock: actual GameAPI build and demolish only spend a real 20-stone house cost.
+  const sim=boot(),house=addBuilding(sim,'house');
+  if(!house)throw Error('upgrade cottage fixture absent');
+  const initial=snap(sim);
+  const denied=sim.api.execute({type:'upgradeHouse',buildingId:house.id});
+  check('EC4 actual 零石新局不可支付石基改造且不扣库存',!denied.ok&&denied.code==='shortage'&&house.upgradeProgress===undefined&&initial.stone===0&&sameSnap(initial,snap(sim)),{denied,initial:initial.stone});
+}
+{
+  // Earn the entire upgrade cost through real UI clearing and deliveries. Seed only
+  // the base cottage after collecting the stone, so growth cannot block its removal.
   const sim=boot(),api=sim.api;
-  const initial=snap(sim),site=api.sites('stoneHouse',12)[0];
-  const denied=site&&api.execute({type:'build',building:'stoneHouse',x:site[0],z:site[1],rot:site[2]||0});
-  check('EC4 actual 零石新局不可支付石基民居且不扣库存',!denied?.ok&&initial.stone===0&&sameSnap(initial,snap(sim)),{denied,initial:initial.stone});
-  // Gather the cost by real UI clearing before testing the same transaction.
   const rocks=sim.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz)).slice(0,4);
   for(const rock of rocks){sim.setMode('quarry');sim.stagePlacement({x:rock.wx,z:rock.wz});sim.confirmPlacement();}
   const arrived=actualAdvanceUntil(sim,()=>sim.resources.stone>=20,240);
-  const funded=snap(sim),fundedSite=api.sites('stoneHouse',12)[0];
-  const build=arrived!==null&&fundedSite&&api.execute({type:'build',building:'stoneHouse',x:fundedSite[0],z:fundedSite[1],rot:fundedSite[2]||0});
+  const house=addBuilding(sim,'house');
+  if(!house)throw Error('upgrade cottage fixture absent');
+  const funded=snap(sim);
+  const upgrade=api.execute({type:'upgradeHouse',buildingId:house.id});
   const paid=snap(sim).stone;
-  const remove=build?.ok&&api.execute({type:'demolish',buildingId:build.result.buildingId});
-  check('EC4 actual 石基民居下单扣20石、取消当前不重复退款',!!build?.ok&&funded.stone>=20&&sim.deliveries.stone>=20&&paid===funded.stone-20&&!!remove?.ok&&snap(sim).stone===paid,{site:fundedSite,build,remove,before:funded.stone,paid,final:snap(sim).stone,arrived,delivered:sim.deliveries.stone});
+  const remove=upgrade.ok&&api.execute({type:'demolish',buildingId:house.id});
+  check('EC4 actual 石基改造下单扣20石、拆除改造中的民居不退石',arrived!==null&&upgrade.ok&&upgrade.result.stone===20&&sim.deliveries.stone>=20&&paid===funded.stone-20&&!!remove?.ok&&snap(sim).stone===paid,{upgrade,remove,before:funded.stone,paid,final:snap(sim).stone,arrived,delivered:sim.deliveries.stone});
 }
 // ============ 5A) Ore ownership / tool capacity persistence (independent of auto goal policy) ============
 {

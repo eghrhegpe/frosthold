@@ -74,7 +74,7 @@ function overviewItems(){
  ];
 }
 const buildGroups=[
- ['village','house','聚落',['house','stoneHouse','watch','school','dorm']],
+ ['village','house','聚落',['house','watch','school','dorm']],
  ['food','food','食物',['plot','mill','bakery','granary','barn','gather','hunter']],
  ['production','build','生产',['lumber','woodcutter','mine','blacksmith','stonePit','tailor']],
  ['trade','tradingPost','贸易',['market','tradingPost']],

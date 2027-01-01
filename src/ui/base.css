@@ -162,6 +162,10 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry],[
 #inspect .inspect-section{padding:9px 10px;margin-top:8px;border:1px solid #ffffff1c;border-radius:10px;background:#0d232566}
 #inspect .inspect-status{background:#0a1c2366}
 #inspect .inspect-section-title{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+#inspect:not(.building) #inspectUpgrade{display:none}
+#upgradeBuilding{width:100%;text-align:left}
+#upgradeEffect{margin-top:6px;font-size:13px;color:var(--ink)}
+#upgradeNote{margin-top:3px;font-size:12px;color:var(--muted)}
 #inspect .inspect-subhead{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin:0 0 4px}
 #inspect .inspect-subsection{margin-top:6px}
 #inspect .inspect-status-section{margin-top:2px}

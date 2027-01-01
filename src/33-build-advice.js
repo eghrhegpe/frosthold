@@ -1,6 +1,6 @@
-// 自由经营建造建议：所有建筑在满足真实地形、空间、资源条件时都可直接建造；
+// 自由经营建造建议：基础建筑在满足真实地形、空间、资源条件时都可直接建造；
 // 这里只排列推荐顺序并显示缺柴/缺粮等硬警告，不再隐藏建筑或写阶段解锁条件。
-const BUILD_ADVICE_ORDER=['house','gather','plot','woodcutter','lumber','granary','stoneHouse','mill','bakery','mine','blacksmith','watch','hunter','tailor','stonePit','market','barn','tradingPost','school','dorm'];
+const BUILD_ADVICE_ORDER=['house','gather','plot','woodcutter','lumber','granary','mill','bakery','mine','blacksmith','watch','hunter','tailor','stonePit','market','barn','tradingPost','school','dorm'];
 let buildSeqSig='';
 const buildSeqDone=type=>buildings.filter(b=>b.type===type&&b.progress>=1).length;
 function buildSeqGoalBlockers(){

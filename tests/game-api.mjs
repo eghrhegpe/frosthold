@@ -123,7 +123,7 @@ test('GA2 legalActions 只按资金/选址真实条件判断并精确计数，�
   const { api } = bootGame(11);
   const la = api.legalActions({ sites: true, siteLimit: 2 });
   const gather = la.actions.find(a => a.type === 'build' && a.building === 'gather');
-  const stone = la.actions.find(a => a.type === 'build' && a.building === 'stoneHouse');
+  const mill = la.actions.find(a => a.type === 'build' && a.building === 'mill');
   assert.ok(gather.allowed && gather.funded && gather.hasLegalSite);
   assert.equal(gather.reasons.length, 0);
   assert.equal('unlocked' in gather, false);
@@ -132,10 +132,10 @@ test('GA2 legalActions 只按资金/选址真实条件判断并精确计数，�
   assert.equal(gather.siteCountExact, true);
   assert.equal(gather.siteCountCapped, false);
   assert.ok(gather.siteCount > 2 && gather.sites.length === 2 && gather.sitesTruncated === true);
-  assert.ok(!stone.allowed && !stone.funded);
-  assert.ok(stone.reasons.includes('shortage'));
-  assert.equal('blockReason' in stone, false);
-  assert.equal(stone.allowed, stone.funded && stone.hasLegalSite && !stone.disabled);
+  assert.ok(!mill.allowed && !mill.funded);
+  assert.ok(mill.reasons.includes('shortage'));
+  assert.equal('blockReason' in mill, false);
+  assert.equal(mill.allowed, mill.funded && mill.hasLegalSite && !mill.disabled);
   for (const a of la.actions.filter(x => x.type === 'build')) {
     assert.equal(a.allowed, a.funded && a.hasLegalSite && !a.disabled, `${a.building} allowed 公式`);
     assert.equal(a.hasLegalSite, a.siteCount > 0, `${a.building} 选址计数`);
@@ -149,7 +149,7 @@ test('GA2 legalActions 只按资金/选址真实条件判断并精确计数，�
 
 test('GA3 execute build 与真实建造同规则：缺料/非法位置都失败，合法下单成功', () => {
   const { api } = bootGame(11);
-  const shortage = api.execute({ type: 'build', building: 'stoneHouse', x: 0, z: 0, rot: 0 });
+  const shortage = api.execute(buildAction(api, 'mill'));
   assert.equal(shortage.ok, false);
   assert.equal(shortage.code, 'shortage');
   const spot = api.sites('gather', 1)[0];
@@ -394,11 +394,6 @@ test('GA9 非法参数被拒绝且世界状态完全不变（持久状态、账�
 test('GA10 legalActions 与 execute 的允许条件一致，含无合法选址与资金不足', () => {
   {
     const { api } = bootGame(11);
-    const stone = api.legalActions({ sites: false }).actions.find(a => a.type === 'build' && a.building === 'stoneHouse');
-    assert.equal(stone.allowed, false);
-    assert.ok(stone.reasons.includes('shortage'));
-    assert.equal(api.execute({ type: 'build', building: 'stoneHouse', x: 0, z: 0, rot: 0 }).code, 'shortage');
-
     const gather = api.legalActions({ sites: true, siteLimit: 1 }).actions.find(a => a.type === 'build' && a.building === 'gather');
     assert.equal(gather.allowed, true);
     assert.equal(api.execute(buildAction(api, 'gather')).ok, true);
@@ -698,15 +693,6 @@ test('GA19 buildArea 全局限制只检查一次式拒绝，批内资源耗尽�
   {
     const { sim, api } = bootGame(11);
     const before = { saved: (sim.save(), sim.savedRaw), live: JSON.stringify(liveState(sim)) };
-    const shortage = api.execute({ type: 'buildArea', building: 'stoneHouse', cells: [{ x: 0, z: 4 }], rot: 0 });
-    assert.equal(shortage.ok, false);
-    assert.equal(shortage.code, 'shortage');
-    assert.equal(sim.savedRaw, before.saved);
-    assert.equal(JSON.stringify(liveState(sim)), before.live);
-  }
-  {
-    const { sim, api } = bootGame(11);
-    const before = { saved: (sim.save(), sim.savedRaw), live: JSON.stringify(liveState(sim)) };
     const blocked = api.execute({ type: 'buildArea', building: 'plot', cells: [{ x: 0, z: 0 }, { x: 0, z: 0 }], rot: 0 });
     assert.equal(blocked.ok, false);
     assert.equal(blocked.code, 'blocked');
@@ -778,7 +764,7 @@ test('GA21 buildArea 与逐格 build 的确定性差分用例：全建筑类型�
   let r = 0x5eed1234;
   const rng = () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; };
   const seeds = [11, 23, 37, 719];
-  const targets = ['plot', 'gather', 'woodcutter', 'house', 'stoneHouse', 'lumber', 'granary', 'watch', 'barn', 'market',
+  const targets = ['plot', 'gather', 'woodcutter', 'house', 'farm', 'lumber', 'granary', 'watch', 'barn', 'market',
     'tradingPost', 'school', 'dorm', 'hunter', 'mill', 'bakery', 'mine', 'blacksmith', 'stonePit', 'tailor'];
   const globalCode = c => ['shortage', 'no_legal_site', 'disabled'].includes(c);
   let exercised = 0;
@@ -845,21 +831,35 @@ test('GA22 CLI buildarea 支持反向坐标矩形，全失败不写动作账本�
   assert.equal(a.ok, true); assert.equal(a.result.succeeded, 2);
   assert.equal(JSON.stringify(savedState(A.sim)), JSON.stringify(savedState(B.sim)));
 });
-test('GA23 buildArea 支持石基住宅变体：stoneHouse 与 house+variant 同逐格 build 完整状态一致', () => {
-  const A = bootGame(11), B = bootGame(11), C = bootGame(11);
-  for (const g of [A, B, C]) unlockTestWorld(g, { wood: 200, stone: 100 });
-  const cells = [{ x: 2, z: 4 }, { x: 4, z: 2 }];
-  const seq = cells.map(c => A.api.execute({ type: 'build', building: 'stoneHouse', x: c.x, z: c.z, rot: 0 }));
-  const areaStone = B.api.execute({ type: 'buildArea', building: 'stoneHouse', cells, rot: 0 });
-  const areaVariant = C.api.execute({ type: 'buildArea', building: 'house', variant: 'stone', cells, rot: 0 });
-  assert.deepEqual(seq.map(r => r.ok), [true, true]);
-  for (const [name, area] of [['stoneHouse', areaStone], ['house+stone', areaVariant]]) {
-    assert.equal(area.ok, true, name);
-    assert.equal(area.result.succeeded, 2, name);
-    assert.equal(area.result.failed, 0, name);
-    assert.equal(JSON.stringify(area.result.results.map(r => r.buildingId)), JSON.stringify(seq.map(r => r.result.buildingId)), `${name}: 建筑 ID`);
+test('GA23 石基住宅只能原地升级：即使资金足、位置合法，也拒绝直接单建和批建', () => {
+  for (const stone of [0, 100]) {
+    const { sim, api } = unlockTestWorld(bootGame(11), { wood: 200, stone });
+    const cells = findSpacedSites(sim, 'house', 0, 2, 3);
+    assert.equal(cells.length, 2, '普通民居有两个合法且不重叠的选址');
+    const [{ x, z }] = cells;
+    const rows = api.legalActions({ types: ['build', 'buildArea'], sites: false }).actions;
+    assert.ok(rows.some(a => a.type === 'build' && a.building === 'house' && a.allowed));
+    assert.ok(!rows.some(a => a.type === 'build' && a.building === 'stoneHouse'));
+    const area = rows.find(a => a.type === 'buildArea');
+    assert.ok(area.buildings.includes('house') && !area.buildings.includes('stoneHouse'));
+    assert.equal(api.siteCount('stoneHouse'), 0);
+    assert.equal(api.sites('stoneHouse', 2).length, 0);
+
+    const savedBefore = JSON.stringify(savedState(sim));
+    const rawBefore = sim.savedRaw;
+    const liveBefore = JSON.stringify(liveState(sim));
+    for (const target of [{ building: 'stoneHouse' }, { building: 'house', variant: 'stone' }]) {
+      for (const action of [{ type: 'build', x, z }, { type: 'buildArea', cells }]) {
+        const receipt = api.execute({ ...action, ...target, rot: 0 });
+        assert.equal(receipt.ok, false);
+        assert.equal(receipt.code, 'blocked', JSON.stringify({ stone, ...target, ...action }));
+        assert.equal(sim.savedRaw, rawBefore);
+        assert.equal(JSON.stringify(liveState(sim)), liveBefore);
+      }
+      assert.equal(sim.placeBuilding(target.building, x, z, 0, false, false, target.variant), false);
+    }
+    assert.equal(JSON.stringify(liveState(sim)), liveBefore);
+    assert.equal(JSON.stringify(savedState(sim)), savedBefore);
   }
-  assertSameGameState(A, B, 'GA23 stoneHouse');
-  assertSameGameState(A, C, 'GA23 house+stone');
 });
 console.log(`GAME-API: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);

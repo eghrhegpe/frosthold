@@ -58,12 +58,18 @@ window.inspectAll = () => Object.keys(buildingDefs).map(type=>{
  for(const progress of [.4,1]){
   inspect({...b,progress});
   const visible=id=>!!$(id).offsetHeight;
+  const upgrade=progress===1&&buildingUpgrade(b);
   if($('inspectTitle').textContent!==buildingDefs[type].label ||
-    visible('inspectProgress')!==(progress<1) ||
+     visible('inspectProgress')!==(progress<1) ||
+     visible('inspectUpgrade')!==!!upgrade ||
     visible('forestControls')!==(progress===1 && type==='lumber') ||
     visible('cropControls')!==(progress===1 && (type==='plot' || type==='farm')) ||
-    !visible('siteData') ||
-    $('inspect').scrollWidth>$('inspect').clientWidth)throw Error(type+' '+progress);
+     !visible('siteData') ||
+     $('inspect').scrollWidth>$('inspect').clientWidth)throw Error(type+' '+progress);
+  if(upgrade&&(!$('upgradeBuilding').textContent.includes(`升为${upgrade.label} · ${upgrade.stone} 石料`)||
+     $('upgradeEffect').textContent!==buildingUpgradeEffect(upgrade)||
+     !$('upgradeNote').textContent.includes(upgrade.duringWork)||
+     $('upgradeBuilding').disabled!==(b.active===false||resources.stone<upgrade.stone)))throw Error(type+' upgrade offer');
  }
  return type;
 });
@@ -227,6 +233,7 @@ def scenario(pw, url):
                     tab('village').tap()
                     page.evaluate(state, {'wood': 24, 'stone': 1, 'reserve': 9})
                     assert card('house').is_disabled() and '人口上限 +3' in card('house').inner_text()
+                    assert not card('stoneHouse').count() and not page.locator('[data-build="stoneHouse"]').count()
                     assert card('granary').is_disabled() and '仓容 +120' in card('granary').inner_text()
                     assert card('watch').is_disabled() and '35 木材 + 10 石料' in card('watch').inner_text()
                     assert not page.locator('#quickInfo,.unlockGuide,[data-quick="sites"]').count()
