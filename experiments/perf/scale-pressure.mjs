@@ -6,6 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {bootGame} from '../game-api.mjs';
 import {resolveCachePatch} from './resolve-cache-patch.mjs';
 import {prodTargetsCachePatch} from './prod-targets-cache-patch.mjs';
+import {woodQueryCachePatch} from './wood-query-cache-patch.mjs';
+import crypto from 'node:crypto';
 
 const args = process.argv.slice(2);
 const param = (k, d) => { const a = args.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=').slice(1).join('=') : d; };
@@ -13,8 +15,8 @@ const pops = param('pops', '50,100,200,500').split(',').map(Number).filter(n => 
 const seconds = Number(param('seconds', '30'));
 const outPath = param('out', 'experiments/fixtures/scale-query-2027-01-02/scale-pressure.json');
 const opt = param('opt', '');
-if (opt && !['resolveCache', 'prodTargetsCache'].includes(opt)) throw new Error('unknown --opt=' + opt);
-const OPT_PATCH = opt === 'resolveCache' ? resolveCachePatch() : opt === 'prodTargetsCache' ? prodTargetsCachePatch() : '';
+if (opt && !['resolveCache', 'prodTargetsCache', 'woodCache'].includes(opt)) throw new Error('unknown --opt=' + opt);
+const OPT_PATCH = opt === 'resolveCache' ? resolveCachePatch() : opt === 'prodTargetsCache' ? prodTargetsCachePatch() : opt === 'woodCache' ? woodQueryCachePatch() : '';
 const DT = 0.05;
 
 const QUERY_PROBE = `
@@ -96,6 +98,8 @@ function runOne(N, sec) {
   const tBoot = performance.now();
   const g = bootGame(77, {tutorial: false, search: '?new=1&seed=77&size=64&tutorial=0', sourcePatch: patch64, experimentPatch: QUERY_PROBE + '\n' + OPT_PATCH});
   const bootMs = performance.now() - tBoot;
+  const materialVersion = g.sim.materialVersion;
+  if (materialVersion !== 2) throw new Error('synthetic pressure benchmark requires material v2; got ' + materialVersion);
   const tSetup = performance.now();
   const town = buildTown(g, N);
   const setupMs = performance.now() - tSetup;
@@ -113,12 +117,15 @@ function runOne(N, sec) {
     if (i === 0) firstTickMs = ms;
   }
   const totalMs = performance.now() - t0;
+  const rawSave = sim.save();
+  const saveObj = JSON.parse(rawSave); delete saveObj.savedAt; if (saveObj.world) delete saveObj.world.id;
+  const saveDigest = crypto.createHash('sha256').update(JSON.stringify(saveObj)).digest('hex').slice(0, 16);
   const states = {};
   for (const v of sim.villagers) states[v.state] = (states[v.state] || 0) + 1;
   const sorted = [...tickMs].sort((a, b) => a - b);
   const q = p => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
   return {
-    targetPop: N, seconds: sec, ticks, bootMs: +bootMs.toFixed(1), setupMs: +setupMs.toFixed(1),
+    targetPop: N, seconds: sec, ticks, materialVersion, saveDigest, bootMs: +bootMs.toFixed(1), setupMs: +setupMs.toFixed(1),
     totalMs: +totalMs.toFixed(1), perTickMs: +(totalMs / ticks).toFixed(3),
     perPopTickMicros: +(totalMs / ticks / N * 1000).toFixed(2),
     perPopSecondMs: +(totalMs / (N * sec)).toFixed(3),
@@ -127,7 +134,8 @@ function runOne(N, sec) {
       groundLots: sim.groundLots.length, food: Math.round(sim.resources.food), wood: Math.round(sim.resources.wood)},
     query: {calls: {...stats.calls}, lotsScanned: {...stats.lotsScanned}, prodTargetsCache: sim.p2.__prodTargetsCacheStats || null,
       callsPerTick: Object.fromEntries(Object.entries(stats.calls).map(([k, v]) => [k, +(v / ticks).toFixed(2)])),
-      callsPerPopTick: Object.fromEntries(Object.entries(stats.calls).map(([k, v]) => [k, +(v / ticks / N).toFixed(3)]))},
+      callsPerPopTick: Object.fromEntries(Object.entries(stats.calls).map(([k, v]) => [k, +(v / ticks / N).toFixed(3)])),
+      woodCache: sim.p2.__woodQueryCacheStats || null},
   };
 }
 
@@ -141,6 +149,6 @@ for (const N of pops) {
 fs.mkdirSync(path.dirname(path.resolve(outPath)), {recursive: true});
 fs.writeFileSync(path.resolve(outPath), JSON.stringify({
   note: 'Synthetic pressure benchmark on an experimental 64x64 world (WORLD_MAX_SIZE patched in memory only). Buildings are seeded via sim.seedBuild and staffLimit is raised so all synthetic villagers can be employed; resources are seeded high. This measures CPU/query scaling, NOT legal economic sustainability.',
-  builtAt: new Date().toISOString(), seconds, dt: DT, pops, opt: opt || null, results,
+  builtAt: new Date().toISOString(), materialVersion: 2, seconds, dt: DT, pops, opt: opt || null, results,
 }, null, 2) + '\n');
 console.log('wrote', outPath);

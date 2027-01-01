@@ -1,0 +1,152 @@
+{
+  "note": "Synthetic 64x64 pressure world. Used only to inspect default-staff idle retry scheduling; NOT legal economic sustainability.",
+  "completeAll": false,
+  "builtAt": "2027-01-01T18:42:13.403Z",
+  "seconds": 2,
+  "dt": 0.05,
+  "staffMode": "raised",
+  "opt": null,
+  "pops": [
+    500
+  ],
+  "results": [
+    {
+      "targetPop": 500,
+      "seconds": 2,
+      "ticks": 40,
+      "staffMode": "raised",
+      "bootMs": 446.8,
+      "setupMs": 290,
+      "totalMs": 6721.6,
+      "perTickMs": 168.039,
+      "firstTickMs": 5761.8,
+      "p95TickMs": 48.53,
+      "maxTickMs": 5761.8,
+      "perSecondMs": [
+        {
+          "gameSecond": 1,
+          "ms": 6310.4,
+          "ticks": 20
+        },
+        {
+          "gameSecond": 2,
+          "ms": 411.2,
+          "ticks": 20
+        }
+      ],
+      "incompleteBuildings": 1,
+      "town": {
+        "counts": {
+          "house": 167,
+          "gather": 34,
+          "lumber": 25,
+          "woodcutter": 17,
+          "mine": 13,
+          "blacksmith": 12,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 5,
+          "barn": 4
+        },
+        "placed": {
+          "house": 167,
+          "gather": 34,
+          "lumber": 25,
+          "woodcutter": 17,
+          "mine": 13,
+          "blacksmith": 12,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 5,
+          "barn": 4
+        },
+        "limited": {},
+        "totalBuildings": 279,
+        "perJobSlots": 8,
+        "defaultJobSlots": 162,
+        "staffMode": "raised",
+        "grid": {
+          "w": 64,
+          "h": 64
+        },
+        "trees": 1555,
+        "initialBuildings": 280,
+        "population": 500
+      },
+      "final": {
+        "time": 2,
+        "pop": 500,
+        "idle": 54,
+        "states": {
+          "toBuild": 1,
+          "return": 17,
+          "toPickup": 9,
+          "working": 13,
+          "toWork": 406,
+          "idle": 54
+        },
+        "buildings": 280,
+        "groundLots": 26,
+        "food": 999982,
+        "wood": 9976
+      },
+      "saveDigest": "1b86b8475b09d776",
+      "saveNote": null,
+      "verifyBad": null,
+      "stats": {
+        "attempts": 500,
+        "assigned": 446,
+        "failed": 54,
+        "tasks": {
+          "construction": 500,
+          "mill": 499,
+          "refill": 499,
+          "urgent": 486,
+          "production": 486,
+          "supply": 67,
+          "haul": 54,
+          "road": 54,
+          "heating": 54
+        },
+        "taskFail": {
+          "construction": 499,
+          "mill": 499,
+          "refill": 486,
+          "urgent": 486,
+          "production": 67,
+          "supply": 54,
+          "haul": 54,
+          "road": 54,
+          "heating": 54
+        },
+        "taskOk": {
+          "construction": 1,
+          "refill": 13,
+          "production": 419,
+          "supply": 13
+        },
+        "calls": {
+          "productionQueue": 486,
+          "assignProduction": 486,
+          "assignProductionFail": 67,
+          "productionQueueNonEmpty": 486,
+          "offerBuildingInputSupply": 566,
+          "offerBuildingInputSupplyFail": 540,
+          "offerPickup": 540,
+          "offerConstruction": 0,
+          "offerResidentialFuelSupply": 54,
+          "offerRoadJob": 54,
+          "offerMillSupply": 499,
+          "assignIdleForced": 0
+        },
+        "reachableApproach": 10849,
+        "findPath": 27,
+        "buildingWantsInputSupply": 16980,
+        "buildingWantsInputSupplyFalse": 9622
+      },
+      "incomingIndex": null,
+      "woodCache": null,
+      "idleBackoff": null
+    }
+  ]
+}

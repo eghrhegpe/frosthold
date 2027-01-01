@@ -1,0 +1,172 @@
+{
+  "note": "Synthetic 64x64 pressure world. Used only to inspect default-staff idle retry scheduling; NOT legal economic sustainability.",
+  "completeAll": true,
+  "builtAt": "2027-01-01T18:27:35.308Z",
+  "seconds": 0.5,
+  "dt": 0.05,
+  "staffMode": "default",
+  "opt": "woodCache+backoff2",
+  "pops": [
+    500
+  ],
+  "results": [
+    {
+      "targetPop": 500,
+      "seconds": 0.5,
+      "ticks": 10,
+      "staffMode": "default",
+      "bootMs": 425.1,
+      "setupMs": 259.4,
+      "totalMs": 2921.5,
+      "perTickMs": 292.149,
+      "firstTickMs": 2700.4,
+      "p95TickMs": 2700.385,
+      "maxTickMs": 2700.4,
+      "perSecondMs": [
+        {
+          "gameSecond": 0.5,
+          "ms": 2921.5,
+          "ticks": 10
+        }
+      ],
+      "incompleteBuildings": 0,
+      "town": {
+        "counts": {
+          "house": 167,
+          "gather": 34,
+          "lumber": 25,
+          "woodcutter": 17,
+          "mine": 13,
+          "blacksmith": 12,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 5,
+          "barn": 4
+        },
+        "placed": {
+          "house": 167,
+          "gather": 34,
+          "lumber": 25,
+          "woodcutter": 17,
+          "mine": 13,
+          "blacksmith": 12,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 5,
+          "barn": 4
+        },
+        "limited": {},
+        "totalBuildings": 279,
+        "perJobSlots": 8,
+        "defaultJobSlots": 162,
+        "staffMode": "default",
+        "grid": {
+          "w": 64,
+          "h": 64
+        },
+        "trees": 1555,
+        "initialBuildings": 280,
+        "population": 500,
+        "completedForTest": 0
+      },
+      "final": {
+        "time": 0.5,
+        "pop": 500,
+        "idle": 349,
+        "states": {
+          "return": 8,
+          "toPickup": 18,
+          "working": 3,
+          "toWork": 122,
+          "idle": 349
+        },
+        "buildings": 280,
+        "groundLots": 26,
+        "food": 999996,
+        "wood": 9976
+      },
+      "saveDigest": "fbcef735a54283db",
+      "saveNote": null,
+      "verifyBad": null,
+      "stats": {
+        "attempts": 500,
+        "assigned": 151,
+        "failed": 349,
+        "tasks": {
+          "construction": 500,
+          "mill": 500,
+          "refill": 500,
+          "urgent": 487,
+          "production": 487,
+          "supply": 362,
+          "haul": 349,
+          "road": 349,
+          "heating": 349
+        },
+        "taskFail": {
+          "construction": 500,
+          "mill": 500,
+          "refill": 487,
+          "urgent": 487,
+          "production": 362,
+          "supply": 349,
+          "haul": 349,
+          "road": 349,
+          "heating": 349
+        },
+        "taskOk": {
+          "refill": 13,
+          "production": 125,
+          "supply": 13
+        },
+        "calls": {
+          "productionQueue": 487,
+          "assignProduction": 487,
+          "assignProductionFail": 362,
+          "productionQueueNonEmpty": 125,
+          "offerBuildingInputSupply": 862,
+          "offerBuildingInputSupplyFail": 836,
+          "offerPickup": 836,
+          "offerConstruction": 0,
+          "offerResidentialFuelSupply": 349,
+          "offerRoadJob": 349,
+          "offerMillSupply": 500,
+          "assignIdleForced": 0
+        },
+        "reachableApproach": 211,
+        "findPath": 63,
+        "buildingWantsInputSupply": 25860,
+        "buildingWantsInputSupplyFalse": 14654
+      },
+      "incomingIndex": null,
+      "woodCache": {
+        "scopes": 1349,
+        "depth": 0,
+        "hits": {
+          "buildingInputEntries": 173888,
+          "heatingFuelSupply": 21584,
+          "woodcutterAutoStopTarget": 21584,
+          "firewoodHousingStock": 14,
+          "fuelCoverTarget": 14
+        },
+        "misses": {
+          "heatingFuelSupply": 1349,
+          "firewoodHousingStock": 1349,
+          "woodcutterAutoStopTarget": 1349,
+          "fuelCoverTarget": 1349,
+          "firewoodProcessingReserve": 1349,
+          "buildingInputEntries": 12141
+        },
+        "mineRockHits": 3500,
+        "mineRockMisses": 13,
+        "mineRockInvalidations": 0
+      },
+      "idleBackoff": {
+        "attempts": 500,
+        "failed": 349,
+        "delayed": 349,
+        "delay": 2
+      }
+    }
+  ]
+}

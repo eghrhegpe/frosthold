@@ -17,6 +17,8 @@ import {makeBuildingLaborLedger} from './building-labor-ledger.mjs';
 import {warehouseRuntimePatch, warehouseSourcePatch} from './warehouse-prototype-patch.mjs';
 import {pathHeapPatch} from './perf/path-heap-patch.mjs';
 import {resolveCachePatch} from './perf/resolve-cache-patch.mjs';
+import {woodQueryCachePatch} from './perf/wood-query-cache-patch.mjs';
+import {incomingIndexPatch} from './perf/incoming-index-patch.mjs';
 
 const args=process.argv.slice(2);
 const param=k=>args.find(a=>a.startsWith('--'+k+'='))?.split('=').slice(1).join('=');
@@ -27,12 +29,14 @@ const arms=(param('arms')||'baseline,wh30,wh60,wh90').split(',').filter(Boolean)
 const outPath=param('out')||'/tmp/warehouse-experiment.json';
 const DT=5, r2=v=>Math.round(Number(v)*100)/100;
 const opt=param('opt')||'';
-if(opt&&!['pathHeap','resolveCache'].includes(opt))throw new Error('unknown --opt='+opt);
+if(opt&&!['pathHeap','resolveCache','woodCache','incomingIndex'].includes(opt))throw new Error('unknown --opt='+opt);
 const optPatch=opt==='pathHeap'?pathHeapPatch:null;
-const optExperiment=opt==='resolveCache'?resolveCachePatch():'';
+const optExperiment=opt==='resolveCache'?resolveCachePatch():opt==='woodCache'?woodQueryCachePatch():opt==='incomingIndex'?incomingIndexPatch():'';
 const raw=fs.readFileSync(snapshotPath,'utf8');
 const fixtureSeed=JSON.parse(raw).world?.seed;
+const fixtureMaterialVersion=JSON.parse(raw).world?.materialVersion;
 assert.equal(fixtureSeed,77,'fixture root seed must be 77');
+assert.equal(fixtureMaterialVersion,2,'fixture must be material v2');
 const fixtureHash=crypto.createHash('sha256').update(raw).digest('hex').slice(0,16);
 
 const LOGI_AUDIT=`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted,gatherDiag:(b)=>({year,seasonIndex,seasonTime,left:forageLeft(b),stats:forageRangeStats(b),forestTrees:forestTrees(b).length})};`;

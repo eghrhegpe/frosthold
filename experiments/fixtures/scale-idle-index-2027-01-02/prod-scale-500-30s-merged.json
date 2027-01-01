@@ -1,0 +1,118 @@
+{
+  "note": "Synthetic pressure benchmark on an experimental 64x64 world (WORLD_MAX_SIZE patched in memory only). Buildings are seeded via sim.seedBuild and staffLimit is raised so all synthetic villagers can be employed; resources are seeded high. This measures CPU/query scaling, NOT legal economic sustainability.",
+  "builtAt": "2027-01-01T18:48:37.181Z",
+  "materialVersion": 2,
+  "seconds": 30,
+  "dt": 0.05,
+  "pops": [
+    500
+  ],
+  "opt": null,
+  "results": [
+    {
+      "targetPop": 500,
+      "seconds": 30,
+      "ticks": 600,
+      "materialVersion": 2,
+      "saveDigest": "b5bea41b6c623f7c",
+      "bootMs": 443.8,
+      "setupMs": 256.1,
+      "totalMs": 24170.5,
+      "perTickMs": 40.284,
+      "perPopTickMicros": 80.57,
+      "perPopSecondMs": 1.611,
+      "firstTickMs": 5420.7,
+      "medianTickMs": 20.299,
+      "p95TickMs": 46.395,
+      "maxTickMs": 5420.7,
+      "town": {
+        "counts": {
+          "house": 167,
+          "gather": 34,
+          "lumber": 25,
+          "woodcutter": 17,
+          "mine": 13,
+          "blacksmith": 12,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 5,
+          "barn": 4
+        },
+        "placed": {
+          "house": 167,
+          "gather": 34,
+          "lumber": 25,
+          "woodcutter": 17,
+          "mine": 13,
+          "blacksmith": 12,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 5,
+          "barn": 4
+        },
+        "limited": {},
+        "totalBuildings": 279,
+        "perJobSlots": 8,
+        "grid": {
+          "w": 64,
+          "h": 64
+        },
+        "trees": 1555,
+        "initialBuildings": 280,
+        "population": 500
+      },
+      "final": {
+        "time": 30,
+        "pop": 501,
+        "idle": 56,
+        "states": {
+          "building": 1,
+          "toPickup": 19,
+          "toWork": 111,
+          "return": 30,
+          "working": 284,
+          "idle": 56
+        },
+        "buildings": 280,
+        "groundLots": 93,
+        "food": 999723,
+        "wood": 9978
+      },
+      "query": {
+        "calls": {
+          "reachableApproach": 38234,
+          "offerBuildingInputSupply": 2423,
+          "buildingInputIncoming": 109779,
+          "productionTargets": 94588,
+          "buildingInputIncomingTotal": 4846,
+          "productionQueue": 1549,
+          "findPath": 219
+        },
+        "lotsScanned": {
+          "buildingInputIncoming": 4702268,
+          "buildingInputIncomingTotal": 205962
+        },
+        "prodTargetsCache": null,
+        "callsPerTick": {
+          "reachableApproach": 63.72,
+          "offerBuildingInputSupply": 4.04,
+          "buildingInputIncoming": 182.97,
+          "productionTargets": 157.65,
+          "buildingInputIncomingTotal": 8.08,
+          "productionQueue": 2.58,
+          "findPath": 0.36
+        },
+        "callsPerPopTick": {
+          "reachableApproach": 0.127,
+          "offerBuildingInputSupply": 0.008,
+          "buildingInputIncoming": 0.366,
+          "productionTargets": 0.315,
+          "buildingInputIncomingTotal": 0.016,
+          "productionQueue": 0.005,
+          "findPath": 0.001
+        },
+        "woodCache": null
+      }
+    }
+  ]
+}
