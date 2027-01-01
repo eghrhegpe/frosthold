@@ -1,10 +1,12 @@
 // Real engine branch fixtures: no long world simulation, no production resources granted outside test fixture.
 import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
+import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
 let passed=0, failed=0;
 function test(name,fn){try{fn();passed++;console.log('PASS '+name)}catch(e){failed++;console.error('FAIL '+name,e.stack)}}
 const near=(a,b,eps=1e-8)=>Math.abs(a-b)<eps;
-const dt=.05, low=6/.65;
+const BASE=BALANCE.workInterval, NO_TOOL=TOOL_RULE.noToolMult, WEAR_EDGE=BALANCE.toolWearLimit-1;
+const dt=.05, low=BASE/NO_TOOL;
 function field(tools){
  const {sim,api,snapshot}=bootGame(719,{tutorial:false});
  for(const b of sim.buildings){b.active=false;b.workers=[];}
@@ -20,22 +22,22 @@ function field(tools){
 function run(f,limit=220){let n=0;while(!f.harvest()&&n<limit){f.step();n++}assert.ok(f.harvest(),'expected actual harvest batch');return n;}
 function ticks(duration){let w=0,n=0;while(w<duration){w+=dt;n++;}return n;}
 for(const tools of [0,1])test('WP1 constant field tools='+tools+' keeps legacy ticks and yield',()=>{
- const f=field(tools),eta=tools?1:.65,n=run(f);
- assert.equal(n,ticks(6/eta));assert.equal(f.harvest().amount,6);console.log('WP RECEIPT',JSON.stringify({tools,ticks:n,seconds:n*dt,amount:f.harvest().amount}));
+ const f=field(tools),eta=tools?1:NO_TOOL,n=run(f);
+ assert.equal(n,ticks(BASE/eta));assert.equal(f.harvest().amount,6);console.log('WP RECEIPT',JSON.stringify({tools,ticks:n,seconds:n*dt,amount:f.harvest().amount}));
 });
 test('WP2 actual tool arrival at 3s integrates old low-rate work',()=>{
  const f=field(0);for(let n=0;n<60;n++)f.step();
  assert.ok(near(f.v.wait/f.v.workCycleBasis,3/low));
  const carrier=f.sim.villagers[1],lot={id:123456,kind:'tool',amount:1,worker:carrier};f.sim.groundLots.push(lot);carrier.lot=lot;f.sim.finishLot(carrier);
  assert.equal(f.sim.resources.tools,1);
- const extra=run(f);assert.ok(extra>=80&&extra<=82,'continued seconds '+extra*dt);
+ const extra=run(f),expected=ticks(BASE-3*NO_TOOL);assert.ok(Math.abs(extra-expected)<=1,`continued ${extra} vs ${expected} ticks`);
  assert.equal(f.harvest().amount,6);console.log('WP RECEIPT',JSON.stringify({switch:'arrival',ticks:60+extra,seconds:(60+extra)*dt,amount:f.harvest().amount}));
 });
 test('WP3 actual last tool wears out at 3s, past effort is preserved',()=>{
  const f=field(1);for(let n=0;n<60;n++)f.step();
  assert.ok(near(f.v.wait/f.v.workCycleBasis,.5));
- f.sim.resources.toolWear=39;f.sim.p2.afterCycle(null,null,1);assert.equal(f.sim.resources.tools,0);
- const extra=run(f);assert.ok(extra>=92&&extra<=94,'continued seconds '+extra*dt);
+ f.sim.resources.toolWear=WEAR_EDGE;f.sim.p2.afterCycle(null,null,1);assert.equal(f.sim.resources.tools,0);
+ const extra=run(f),expected=ticks((BASE-3)/NO_TOOL);assert.ok(Math.abs(extra-expected)<=1,`continued ${extra} vs ${expected} ticks`);
  assert.equal(f.harvest().amount,6);console.log('WP RECEIPT',JSON.stringify({switch:'wear',ticks:60+extra,seconds:(60+extra)*dt,amount:f.harvest().amount}));
 });
 test('WP4 ordinary clock with changing happiness threshold and already weighted stone step',()=>{
@@ -68,7 +70,7 @@ test('WP7 real gather ordinary work uses integrated changing happiness threshold
  const t=sim.grid.find(t=>sim.canPlace('gather',Math.round(t.wx),Math.round(t.wz),0));
  assert.ok(t);sim.seedBuild('gather',Math.round(t.wx),Math.round(t.wz));const b=sim.buildings.at(-1);
  b.workers=[v];v.job=b;v.state='working';v.wait=0;delete v.workCycleBasis;
- for(let n=0;n<60;n++)f.step();assert.ok(near(v.wait/v.workCycleBasis,3*.65/6));
+ for(let n=0;n<60;n++)f.step();assert.ok(near(v.wait/v.workCycleBasis,3*NO_TOOL/BASE));
  sim.resources.happiness=0;let n=0;while(!sim.groundLots.some(l=>l.source==='gather')&&n<220){f.step();n++;}
  assert.ok(n>=186&&n<=188,'ordinary continuation '+n*dt);
 });

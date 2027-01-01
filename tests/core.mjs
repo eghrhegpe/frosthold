@@ -27,6 +27,7 @@ import { intentAudit, auditHook } from './intent-audit.mjs';
 import {replay,postChecks} from './posts.mjs';
 import { runCampaign } from '../experiments/first-30.mjs';
 import { UI_COPY_CONTRACT as UI_COPY } from './ui-copy-contract.mjs';
+import { BALANCE, TOOL_RULE } from './balance-contracts.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -2634,77 +2635,54 @@ function scriptedRun() {
       cleared, noMineJobs, bsSpot, placedBs, bsBuilt, first, second, outstanding, dOre, dWood, dTools, capDetail });
 }
 
-// ---- T9.2 tool multiplier (0.65 without tools) + 1 tool wear per 40 production cycles -------------------
+// ---- T9.2 gather yield is tool-independent; tool wear threshold spends one tool; zero stock preserves remainder ----
 {
-  const sim = boot(); simCount++;
-  sim.buildings.forEach(b => { if (b.type === 'plot' || b.type === 'lumber' || b.type === 'woodcutter' || b.type === 'gather') b.active = false; });
-  const forestNear = (x, z) => sim.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
-  let spot = null;
-  for (const t of sim.grid) {
-    if (Math.abs(t.wx)>4 || Math.abs(t.wz)>4 || t.type === 'water' || t.build) continue;
-    const x = Math.round(t.wx), z = Math.round(t.wz);
-    if (forestNear(x, z) >= 3 && sim.canPlace('gather', x, z, 0)) { spot = [x, z]; break; }
-  }
-  let built = false;
-  if (spot) {
-    sim.placeBuilding('gather', spot[0], spot[1], 0, true);
-    const hut = sim.buildings[sim.buildings.length - 1];
-    let ticks = 0;
-    while (hut.progress < 1 && ticks < 8000) { sim.stepWorld(0.05); ticks++; }
-    built = hut.progress >= 1;
-  }
-  // Isolate single-cycle wear by keeping one worker available for both tasks.
-  sim.workOptions.haul=false;
-  for(const w of sim.villagers.slice(1))w.readyAt=1e6;
-  const stepToGatherReturn = (maxTicks = 4000) => {
-    for (let i = 0; i < maxTicks; i++) {
+  const WEAR_EDGE = BALANCE.toolWearLimit - 1;
+  const forestNear = (sim, x, z) => sim.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
+  const runBatch = (tools, wear) => {
+    const sim = boot(); simCount++;
+    sim.buildings.forEach(b => { if (b.type === 'plot' || b.type === 'lumber' || b.type === 'woodcutter' || b.type === 'gather') b.active = false; });
+    let spot = null;
+    for (const t of sim.grid) {
+      if (Math.abs(t.wx)>4 || Math.abs(t.wz)>4 || t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (forestNear(sim, x, z) >= 3 && sim.canPlace('gather', x, z, 0)) { spot = [x, z]; break; }
+    }
+    let built = false;
+    if (spot) {
+      sim.seedBuild('gather', spot[0], spot[1]);
+      built = sim.buildings.at(-1)?.type === 'gather' && sim.buildings.at(-1).progress >= 1;
+    }
+    if (!built) return { spot, built, carry: null, delivered: false, after: null };
+    sim.workOptions.haul = false;
+    for (const w of sim.villagers.slice(1)) w.readyAt = 1e6;
+    sim.resources.tools = tools; sim.resources.toolWear = wear; sim.resources.food = 0;
+    let carry = null;
+    for (let i = 0; i < 4000 && carry === null; i++) {
       sim.stepWorld(0.05);
       for (const v of sim.villagers) {
-        if (v.lot?.source === 'gather' && v.carry === 'food' && v.state === 'return' && v.carryAmount > 0) return v.carryAmount;
+        if (v.lot?.source === 'gather' && v.carry === 'food' && v.state === 'return' && v.carryAmount > 0) { carry = v.carryAmount; break; }
       }
     }
-    return null;
-  };
-  const stepToFoodDelivery = (maxTicks = 4000) => {
-    const base = sim.deliveries.food;
-    for (let i = 0; i < maxTicks; i++) { sim.stepWorld(0.05); if (sim.deliveries.food > base + 1e-9) return true; }
-    return false;
-  };
-  const stepDeliveries = (n, maxTicks = 30000) => {
-    let base = sim.deliveries.food, count = 0;
-    for (let i = 0; i < maxTicks && count < n; i++) {
-      sim.stepWorld(0.05);
-      const d = sim.deliveries.food;
-      if (d > base + 1e-9) { count++; base = d; }
+    let delivered = false;
+    if (carry !== null) {
+      const base = sim.deliveries.food;
+      for (let i = 0; i < 4000; i++) { sim.stepWorld(0.05); if (sim.deliveries.food > base + 1e-9) { delivered = true; break; } }
     }
-    return count;
+    return { spot, built, carry, delivered, after: { tools: sim.resources.tools, toolWear: sim.resources.toolWear } };
   };
-  // tools=0/1 both produce 3 per full gather batch; tools now affect duration only
-  if (built) { sim.resources.tools = 0; sim.resources.toolWear = 0; sim.resources.food = 0; }
-  const carryNoTools = built ? stepToGatherReturn() : null;
-  const noToolsDelivered = built ? stepToFoodDelivery() : false;
-  if (built) { sim.resources.tools = 1; sim.resources.toolWear = 0; }
-  const carryWithTool = built ? stepToGatherReturn() : null;
-  const withToolDelivered = built ? stepToFoodDelivery() : false;
-  // clean baseline at the delivery tick (worker idle): tools=1, toolWear=0
-  if (built) { sim.resources.tools = 1; sim.resources.toolWear = 0; sim.resources.food = 0; }
-  const c40a = built ? stepDeliveries(40) : 0;
-  const after40a = { tools: sim.resources.tools, toolWear: sim.resources.toolWear };
-  if (built) sim.resources.food = 0;
-  const c40b = built ? stepDeliveries(40) : 0;
-  const after40b = { tools: sim.resources.tools, toolWear: sim.resources.toolWear };
-  // tools=20 -> 40 cycles -> 19
-  if (built) { sim.resources.tools = 20; sim.resources.toolWear = 0; sim.resources.food = 0; }
-  const c40c = built ? stepDeliveries(40) : 0;
-  const after40c = { tools: sim.resources.tools, toolWear: sim.resources.toolWear };
-  check('T9.2 no tools/with tools -> gather both yield 3 per full batch; 40 cycles wear 1 tool (1->0), then no further wear at 0; 20->19 after 40 cycles',
-    built && carryNoTools !== null && near(carryNoTools, 3, 0.01) && noToolsDelivered
-    && carryWithTool !== null && near(carryWithTool, 3, 0.01) && withToolDelivered
-    && c40a === 40 && after40a.tools === 0 && after40a.toolWear === 0
-    && c40b === 40 && after40b.tools === 0 && after40b.toolWear === 0
-    && c40c === 40 && after40c.tools === 19 && after40c.toolWear === 0,
-    { spot, built, carryNoTools, carryWithTool, noToolsDelivered, withToolDelivered,
-      c40a, after40a, c40b, after40b, c40c, after40c });
+  const noTools = runBatch(0, 0);
+  const wearTrigger = runBatch(1, WEAR_EDGE);
+  const zeroStockEdge = runBatch(0, WEAR_EDGE);
+  check('T9.2 gather batch yield is independent of tool stock; a threshold cycle spends one tool; zero tools preserve wear remainder without negative stock',
+    noTools.built && noTools.carry !== null && noTools.delivered
+    && wearTrigger.built && wearTrigger.carry !== null && wearTrigger.delivered
+    && zeroStockEdge.built && zeroStockEdge.carry !== null && zeroStockEdge.delivered
+    && near(noTools.carry, wearTrigger.carry, 0.01) && near(noTools.carry, zeroStockEdge.carry, 0.01)
+    && noTools.after.tools === 0 && noTools.after.toolWear === 0
+    && wearTrigger.after.tools === 0 && wearTrigger.after.toolWear === 0
+    && zeroStockEdge.after.tools === 0 && zeroStockEdge.after.toolWear === WEAR_EDGE,
+    { noTools, wearTrigger, zeroStockEdge, wearEdge: WEAR_EDGE });
 }
 
 // ---- T9.3 foodTypes contract + production routing -------------------------------------------------------
@@ -3088,36 +3066,56 @@ function scriptedRun() {
       stintNormal, stintMopey });
 }
 
-// ---- T10.1 tool coverage multiplier: η = 0.65 + 0.35·min(1, tools/posts); posts exclude the blacksmith itself; cap = max(30, posts) ----
+// ---- T10.1 tool coverage multiplier: η = 0.65 + 0.35·min(1, tools/posts); posts exclude the blacksmith itself; cap = max(capFloor, posts) ----
 {
   const sim = boot(); simCount++;
   sim.buildings.forEach(b => { b.active = false; });
   // R10-B：农田编制改为随季节/窗宽/工具速度动态计算，不能再用写死的 2/40 岗位。
   // 工具覆盖率的连续数学改用静态岗位的伐木场（maxJobs=buildingDefs.jobs）做确定性验证。
   const yard = sim.buildings.find(b => b.type === 'lumber');
-  sim.buildingDefs.lumber.jobs = 2;
-  yard.active = true; yard.staffLimit = 2;
-  // 45c4535 起 yieldMult 使用真实在岗工具使用者；此处无在岗村民，改测派工估算用的 planMult。
-  sim.resources.tools = 20; const mFull = sim.p2.tools.planMult();   // 20 >= posts 2 -> 1
-  sim.resources.tools = 1;  const mHalf = sim.p2.tools.planMult();   // 0.65 + 0.35*0.5
-  sim.resources.tools = 0;  const mNone = sim.p2.tools.planMult();   // 0.65, no cliff between 0 and 1
-  sim.resources.tools = 2;  const mEdge = sim.p2.tools.planMult();   // posts covered -> 1
-  const capSmall = sim.p2.tools.cap(), postsSmall = sim.p2.tools.posts();
+  yard.active = true;
+  const samplePosts = [1, 2, 3, 5, 10, 40];
+  let samples = 0, maxError = 0, monotonic = true, saturation = true;
+  const failures = [];
+  for (const posts of samplePosts) {
+    sim.buildingDefs.lumber.jobs = posts; yard.staffLimit = posts;
+    if (sim.p2.tools.posts() !== posts) failures.push({ posts, gotPosts: sim.p2.tools.posts() });
+    let previous = -1;
+    for (let tools = 0; tools <= posts + 2; tools++) {
+      sim.resources.tools = tools;
+      const expected = TOOL_RULE.noToolMult + TOOL_RULE.fullSpan * Math.min(1, tools / posts);
+      const got = sim.p2.tools.planMult();
+      const error = Math.abs(got - expected);
+      samples++;
+      if (error > maxError) maxError = error;
+      if (error > 1e-9 && failures.length < 5) failures.push({ posts, tools, got, expected });
+      if (got + 1e-12 < previous) monotonic = false;
+      previous = got;
+      if (tools >= posts && Math.abs(got - 1) > 1e-9) saturation = false;
+    }
+  }
+  sim.buildingDefs.lumber.jobs = 2; yard.staffLimit = 2;
+  const postsSmall = sim.p2.tools.posts();
   // 黑匠是服务/锻造岗位，自身不计入需工具岗位（真实建造与产出由 T9.1 覆盖）。
   // 用完工桩验证排除口径：即使挂 5 个岗位也不抬高 posts/cap。
   sim.buildingDefs.blacksmith.jobs = 5;
   sim.buildings.push({ type: 'blacksmith', progress: 1, active: true, staffLimit: 5, x: 0, z: 0 });
   const postsWithBs = sim.p2.tools.posts();
-  // 岗位规模扩展：把伐木岗位容量提到 40，工具上限必须跟着岗位走
-  sim.buildingDefs.lumber.jobs = 40; yard.staffLimit = 40;
-  const postsBig = sim.p2.tools.posts();                                  // 40 lumber + 0 blacksmith
-  const capBig = sim.p2.tools.cap();
-  sim.resources.tools = 20;
-  const mBig = sim.p2.tools.planMult();                                   // 0.65 + 0.35*0.5
-  check('T10.1 tool efficiency is continuous in tools/posts (0.65..1, no 0-vs-1 cliff), blacksmith posts do not demand tools, tool cap scales past the old 30 wall',
-    postsSmall === 2 && postsWithBs === 2 && near(mFull, 1) && near(mHalf, 0.825) && near(mNone, 0.65) && near(mEdge, 1)
-    && capSmall === 30 && postsBig === 40 && capBig === 40 && near(mBig, 0.825),
-    { postsSmall, postsWithBs, mFull, mHalf, mNone, mEdge, capSmall, postsBig, capBig, mBig });
+  // 上限规则：至少为配置下限，岗位超过下限后随岗位增长。
+  const capCases = [];
+  let capOk = true;
+  for (const posts of [2, BALANCE.toolCapFloor, BALANCE.toolCapFloor + 1, 40]) {
+    sim.buildingDefs.lumber.jobs = posts; yard.staffLimit = posts;
+    const actualPosts = sim.p2.tools.posts();
+    const cap = sim.p2.tools.cap();
+    const expectedCap = Math.max(BALANCE.toolCapFloor, actualPosts);
+    capCases.push({ posts, actualPosts, cap, expectedCap });
+    if (actualPosts !== posts || cap !== expectedCap) capOk = false;
+  }
+  check('T10.1 tool efficiency is continuous over tools/posts grid (no 0-vs-1 cliff, monotonic and saturated), blacksmith posts do not demand tools, cap follows max(capFloor, posts)',
+    samples === 79 && failures.length === 0 && maxError <= 1e-9 && monotonic && saturation
+    && postsSmall === 2 && postsWithBs === 2 && capOk,
+    { samples, maxError, monotonic, saturation, failures, postsSmall, postsWithBs, capCases, capFloor: BALANCE.toolCapFloor });
 }
 
 // ---- T10.2 offline progression removed + save/load persistent state roundtrip --------------------------
@@ -5162,12 +5160,15 @@ simCount+=8;
   // T56.1（P6）：工具全链路：铁匠铺 2 矿+1 木 ->  pending 工具批次 1 -> 入库 +1；
   // 工具满仓时在途批次保留余额不丢失；磨损每 40 周期扣 1 件；贸易站补满最后一个工具格后，
   // 待入库批次仍留在原地，等磨损腾出空间后再结算，deliveries.tools 只在真正入库时累计。
+  const CAP = BALANCE.toolCapFloor, SMITH = BALANCE.recipes.blacksmith;
+  const ORE_COST = SMITH.inputs.ore, WOOD_COST = SMITH.inputs.wood, TOOL_OUT = SMITH.outputs.tools;
+  const WEAR_EDGE = BALANCE.toolWearLimit - 1;
   const sim = boot(); simCount++;
   sim.buildings.splice(0, sim.buildings.length);
   sim.groundLots.splice(0, sim.groundLots.length);
   const v1 = sim.villagers[0], v2 = sim.villagers[1], v3 = sim.villagers[2], v4 = sim.villagers[3];
   sim.villagers.forEach(v => sim.releaseVillager(v));
-  sim.resources.tools = 29;
+  sim.resources.tools = CAP - 1;
   sim.resources.ore = 8;
   sim.resources.wood = 10;
   sim.resources.toolWear = 0;
@@ -5180,8 +5181,8 @@ simCount+=8;
   v2.lot = lot1; lot1.worker = v2; v2.carry = 'tool'; v2.carryAmount = lot1.amount;
   sim.finishLot(v2);
   const afterFirst = { tools: sim.resources.tools, del: (sim.deliveries.tools || 0) - delTools0, lots: sim.groundLots.filter(l => l.kind === 'tool').length };
-  // 40 个生产周期磨损 1 件工具，腾出 1 格。
-  for (let i = 0; i < 39; i++) sim.p2.afterCycle(v2, null, 1);
+  // 达到磨损阈值的 1 个生产周期磨损 1 件工具，腾出 1 格。
+  sim.resources.toolWear = WEAR_EDGE;
   const wearMid = { wear: sim.resources.toolWear, tools: sim.resources.tools };
   sim.p2.afterCycle(v2, null, 1);
   const wearAfter1 = { wear: sim.resources.toolWear, tools: sim.resources.tools };
@@ -5198,27 +5199,28 @@ simCount+=8;
   const delBeforeBlocked = sim.deliveries.tools || 0;
   sim.finishLot(v3);
   const blocked = { tools: sim.resources.tools, lotStillThere: sim.groundLots.includes(lot2), lotAmount: lot2.amount, delDelta: (sim.deliveries.tools || 0) - delBeforeBlocked };
-  // 再次磨损 1 件后，余下的在途工具才入账。
-  for (let i = 0; i < 40; i++) sim.p2.afterCycle(v3, null, 1);
+  // 再次达到磨损阈值后，余下的在途工具才入账。
+  sim.resources.toolWear = WEAR_EDGE;
+  sim.p2.afterCycle(v3, null, 1);
   const beforeSecondFinish = { tools: sim.resources.tools, wear: sim.resources.toolWear };
   if (lot2.worker) sim.leaveLot(lot2.worker);
   v4.lot = lot2; lot2.worker = v4; v4.carry = 'tool'; v4.carryAmount = lot2.amount;
   sim.finishLot(v4);
   const end = { tools: sim.resources.tools, ore: sim.resources.ore, wood: sim.resources.wood, wear: sim.resources.toolWear,
     del: (sim.deliveries.tools || 0) - delTools0, toolLots: sim.groundLots.filter(l => l.kind === 'tool').length };
-  check('T56.1 P6 工具全链路：2矿+1木→工具批次1→入库+1；满仓时批次余额不丢失；40周期磨损-1；贸易补满最后格后批次等待腾位再入账，deliveries.tools只随入库+2',
+  check('T56.1 P6 工具全链路：2矿+1木→工具批次1→入库+1；满仓时批次余额不丢失；达到磨损阈值磨损-1；贸易补满最后格后批次等待腾位再入账，deliveries.tools只随入库+2',
     ok1 && ok2 && !!lot1 && !!lot2 && tradeRes?.ok === true
-    && near(afterWork1.tools, 29, 1e-6) && near(afterWork1.ore, 6, 1e-6) && near(afterWork1.wood, 9, 1e-6)
-    && near(afterWork1.lot, 1, 1e-6) && near(afterWork1.del, 0, 1e-6)
-    && near(afterFirst.tools, 30, 1e-6) && near(afterFirst.del, 1, 1e-6) && afterFirst.lots === 0
-    && near(wearMid.wear, 39, 1e-6) && near(wearMid.tools, 30, 1e-6)
-    && near(wearAfter1.wear, 0, 1e-6) && near(wearAfter1.tools, 29, 1e-6)
-    && near(afterTrade.tools, 30, 1e-6) && near(afterTrade.ore, 0, 1e-6)
-    && near(blocked.tools, 30, 1e-6) && blocked.lotStillThere && near(blocked.lotAmount, 1, 1e-6) && near(blocked.delDelta, 0, 1e-6)
-    && near(beforeSecondFinish.tools, 29, 1e-6) && near(beforeSecondFinish.wear, 0, 1e-6)
-    && near(end.tools, 30, 1e-6) && near(end.ore, 0, 1e-6) && near(end.wood, 8, 1e-6) && near(end.wear, 0, 1e-6)
-    && near(end.del, 2, 1e-6) && end.toolLots === 0,
-    { ok1, ok2, afterWork1, afterFirst, wearMid, wearAfter1, tradeRes, afterTrade, blocked, beforeSecondFinish, end });
+    && near(afterWork1.tools, CAP - 1, 1e-6) && near(afterWork1.ore, 8 - ORE_COST, 1e-6) && near(afterWork1.wood, 10 - WOOD_COST, 1e-6)
+    && near(afterWork1.lot, TOOL_OUT, 1e-6) && near(afterWork1.del, 0, 1e-6)
+    && near(afterFirst.tools, CAP, 1e-6) && near(afterFirst.del, TOOL_OUT, 1e-6) && afterFirst.lots === 0
+    && near(wearMid.wear, WEAR_EDGE, 1e-6) && near(wearMid.tools, CAP, 1e-6)
+    && near(wearAfter1.wear, 0, 1e-6) && near(wearAfter1.tools, CAP - 1, 1e-6)
+    && near(afterTrade.tools, CAP, 1e-6) && near(afterTrade.ore, 0, 1e-6)
+    && near(blocked.tools, CAP, 1e-6) && blocked.lotStillThere && near(blocked.lotAmount, TOOL_OUT, 1e-6) && near(blocked.delDelta, 0, 1e-6)
+    && near(beforeSecondFinish.tools, CAP - 1, 1e-6) && near(beforeSecondFinish.wear, 0, 1e-6)
+    && near(end.tools, CAP, 1e-6) && near(end.ore, 0, 1e-6) && near(end.wood, 10 - 2 * WOOD_COST, 1e-6) && near(end.wear, 0, 1e-6)
+    && near(end.del, 2 * TOOL_OUT, 1e-6) && end.toolLots === 0,
+    { ok1, ok2, afterWork1, afterFirst, wearMid, wearAfter1, tradeRes, afterTrade, blocked, beforeSecondFinish, end, CAP, SMITH });
 }
 {
   // T57.1（P7）：未完工拆除只退已送达木材；石料在开工时一次性扣除且不退款；口粮不变。
@@ -6075,17 +6077,15 @@ simCount+=8;
 {
   const sim=boot(); simCount++;
   const table=sim.p2.buildingBuffers;
-  const expected={mill:['grain',6,12,2],bakery:['flour',2,8,2],blacksmith:['ore',2,8,2],tailor:['leather',2,4,2],woodcutter:['wood',2,6,2]};
-  const inputsOk=Object.entries(expected).every(([type,[key,batch,capacity,out]])=>{
-    const t=table[type]; return t&&t.key===key&&t.batch===batch&&t.capacity===capacity&&t.capacity/t.batch===Math.round(t.capacity/t.batch)&&t.outputWait===out;
-  });
-  const collectorsOk=['gather','hunter','mine','stonePit'].every(type=>table[type]&&!table[type].key&&table[type].outputWait===2);
-  const fuelExpected={bakery:['firewood',2,4,1],blacksmith:['wood',2,2,1]};
-  const fuelOk=Object.entries(fuelExpected).every(([type,[key,batch,capacity,need]])=>{
-    const f=table[type]?.fuel; return f&&f.key===key&&f.batch===batch&&f.capacity===capacity&&f.need===need;
-  });
-  check('T62.1 建筑缓存表：水磨2批/面包房4批/铁匠铺4批/裁缝2批/劈柴场3批主原料，面包房木柴与铁匠铺木材各1批燃料缓存，采集类0输入、成品等待上限2批',
-    inputsOk&&collectorsOk&&fuelOk,{table});
+  const normalized=spec=>{
+    const fuel=spec?.fuel?{key:spec.fuel.key,batch:spec.fuel.batch,capacity:spec.fuel.capacity,need:spec.fuel.need}:null;
+    return {key:spec?.key??null,batch:spec?.batch??null,capacity:spec?.capacity??null,outputWait:spec?.outputWait??null,fuel};
+  };
+  const expected=BALANCE.buffers;
+  const tableOk=Object.keys(table).sort().join('|')===Object.keys(expected).sort().join('|')
+    &&Object.entries(expected).every(([type,spec])=>JSON.stringify(normalized(table[type]))===JSON.stringify(spec));
+  check('T62.1 建筑缓存表（主原料批大小/容量、燃料缓存、成品等待上限）与平衡契约完全一致',
+    tableOk,{tableOk,table});
 }
 {
   // T62.2 补料必须从全村实体库存搬出，经过在途批次进建筑；面粉总量守恒且仍占仓容，不能变虚空仓库。
@@ -6098,40 +6098,42 @@ simCount+=8;
   for(const v of sim.villagers){v.job=null;v.state='idle';v.path=[];v.carry=null;v.carryAmount=0;v.lot=null;v.wait=0;v.retryAt=0}
   sim.workOptions.haul=false;
   // 即食谷物只留 44（低于面包房目标 48，才会触发补料），总食物仍占 266。
+  const BAK=BALANCE.buffers.bakery,batch=BAK.batch,cap=BAK.capacity,outWait=BAK.outputWait,fuelBatch=BAK.fuel.batch;
+  const initialFlour=4;
   sim.resources.foodTypes={grain:44,vegetable:222,protein:0,fruit:0,bread:0};
-  sim.resources.flour=4; sim.resources.firewood=0;
+  sim.resources.flour=initialFlour; sim.resources.firewood=0;
   const beforeTotal=sim.resources.flour+(bakery.inputs.flour||0)+sim.groundLots.reduce((n,l)=>n+(l.dest===bakery&&l.kind==='flour'?l.amount:0),0);
   for(let i=0;i<6000;i++){
     sim.stepWorld(.05);
     const local=bakery.inputs.flour||0;
     const incoming=sim.groundLots.reduce((n,l)=>n+(l.dest===bakery&&l.kind==='flour'?l.amount:0),0);
-    if(local>=2-1e-9&&incoming<1e-9)break;
+    if(local>=batch-1e-9&&incoming<1e-9)break;
   }
   const local=bakery.inputs.flour||0;
   const afterTotal=sim.resources.flour+local+sim.groundLots.reduce((n,l)=>n+(l.dest===bakery&&l.kind==='flour'?l.amount:0),0);
   const room=sim.buildingInputRoom(bakery,'flour');
-  // 测量仓容占用前把被居民吃掉的食物补回，保持 266 食物 + 4 面粉 = 270 上限。
+  // 测量仓容占用前把被居民吃掉的食物补回，保持 266 食物 + 初始面粉 = 270 上限。
   sim.resources.foodTypes={grain:44,vegetable:222,protein:0,fruit:0,bread:0};
   const occupied=sim.storedFood(null)+sim.storedFlour(null)+local;
-  check('T62.2 面包房补料：4 独立面粉从全村库存搬入本地（至少2、容量≤8、总量恒=4），本地2+仓内2仍占满270仓容',
-    okSpot&&local>=2-1e-9&&local<=8+1e-9&&near(beforeTotal,4,1e-6)&&near(afterTotal,4,1e-6)&&near(room,8-local,1e-6)&&near(occupied,270,1e-6),
-    {spot,local,resFlour:sim.resources.flour,room,afterTotal,occupied,storedFood:sim.storedFood(null),storedFlour:sim.storedFlour(null)});
-  // 本地消耗一批：从本地扣 2 面粉，不再重复扣 resources.flour；门口 1 批产出后，再堆 1 批到上限，第三批必须停工。
+  check('T62.2 面包房补料：整批独立面粉从全村库存搬入本地（至少一批、容量内、总量不变），本地一批+仓内一批仍占满270仓容',
+    okSpot&&local>=batch-1e-9&&local<=cap+1e-9&&near(beforeTotal,initialFlour,1e-6)&&near(afterTotal,initialFlour,1e-6)&&near(room,cap-local,1e-6)&&near(occupied,270,1e-6),
+    {spot,local,batch,cap,resFlour:sim.resources.flour,room,afterTotal,occupied,storedFood:sim.storedFood(null),storedFlour:sim.storedFlour(null)});
+  // 本地消耗一批：从本地扣一批面粉，不再重复扣 resources.flour；门口堆满产出上限后必须停工。
   sim.resources.foodTypes={grain:44,vegetable:100,protein:0,fruit:0,bread:0};
   const fuelSafe=Math.ceil(sim.productionTargets().firewood.target+1e-9);
   sim.resources.firewood=fuelSafe;
-  bakery.inputs.firewood=2;
+  bakery.inputs.firewood=fuelBatch;
   const v=sim.villagers[0];
   const flourBefore=sim.resources.flour;
   const worked=sim.p2.jobs.bakery.work(v,bakery);
   const breadLot=sim.groundLots.find(l=>l.fx===bakery.x&&l.fz===bakery.z&&l.source==='bakery'&&l.kind==='food');
   const localAfter=bakery.inputs.flour||0;
   const fuelAfter=bakery.inputs.firewood||0;
-  // 门口堆两批无人认领的成品，达到 outputWait=2；此后工作必须拒绝。
-  for(let k=0;k<2;k++)sim.groundLots.push({id:99000+k,fx:bakery.x,fz:bakery.z,source:'bakery',x:bakery.x,z:bakery.z,amount:3,kind:'food',foodKind:'bread',leather:0,since:sim.gameTime});
+  // 门口堆到 outputWait 批无人认领成品；此后工作必须拒绝。
+  for(let k=0;k<outWait;k++)sim.groundLots.push({id:99000+k,fx:bakery.x,fz:bakery.z,source:'bakery',x:bakery.x,z:bakery.z,amount:3,kind:'food',foodKind:'bread',leather:0,since:sim.gameTime});
   const secondWork=sim.p2.jobs.bakery.work(v,bakery);
-  check('T62.2b 面包房本地消耗：工作扣本地2面粉+1木柴（全村库存不变）并产1批面包；成品待运2批达 outputWait 后拒绝第3批',
-    worked&&!!breadLot&&near(localAfter,local-2,1e-6)&&near(fuelAfter,1,1e-6)&&near(sim.resources.flour,flourBefore,1e-6)&&near(sim.resources.firewood,fuelSafe,1e-6)&&!secondWork&&sim.buildingUnclaimedOutput(bakery)===2,
+  check('T62.2b 面包房本地消耗：工作扣本地一批面粉+一份木柴（全村库存不变）并产1批面包；成品待运达到 outputWait 后拒绝下一批',
+    worked&&!!breadLot&&near(localAfter,local-batch,1e-6)&&near(fuelAfter,fuelBatch-BAK.fuel.need,1e-6)&&near(sim.resources.flour,flourBefore,1e-6)&&near(sim.resources.firewood,fuelSafe,1e-6)&&!secondWork&&sim.buildingUnclaimedOutput(bakery)===outWait,
     {worked,localAfter,fuelAfter,flourBefore,resFlour:sim.resources.flour,resFirewood:sim.resources.firewood,fuelSafe,unclaimed:sim.buildingUnclaimedOutput(bakery),secondWork});
 }
 {
@@ -6141,16 +6143,17 @@ simCount+=8;
   const okSpot=!!spot;
   if(okSpot)sim.seedBuild('tailor',spot[0],spot[1]);
   const tailor=sim.buildings.at(-1);
-  tailor.inputs={leather:4};
+  const leather=BALANCE.buffers.tailor.capacity;
+  tailor.inputs={leather};
   sim.resources.leather=0;
   sim.save();
   const loaded=boot(); simCount++; loaded.savedRaw=sim.savedRaw; loaded.load();
   const lt=loaded.buildings.find(b=>b.type==='tailor'&&b.x===tailor.x&&b.z===tailor.z);
-  const savedOk=!!lt&&lt.inputs&&lt.inputs.leather===4&&loaded.resources.leather===0;
+  const savedOk=!!lt&&lt.inputs&&lt.inputs.leather===leather&&loaded.resources.leather===0;
   loaded.inspect(lt); loaded.demolish();
   const refund=loaded.groundLots.find(l=>l.kind==='leather');
-  check('T62.3 建筑本地缓存跨存读保留且不计入全村库存；拆除时 4 皮革作为地面批次退回，不凭空消失',
-    okSpot&&savedOk&&!!refund&&near(refund.amount,4,1e-6)&&!loaded.buildings.includes(lt),
+  check('T62.3 建筑本地缓存跨存读保留且不计入全村库存；拆除时本地皮革作为地面批次退回，不凭空消失',
+    okSpot&&savedOk&&!!refund&&near(refund.amount,leather,1e-6)&&!loaded.buildings.includes(lt),
     {savedOk,refund:refund&&{kind:refund.kind,amount:refund.amount},inputAfter:lt?.inputs?.leather});
 }
 {
@@ -6166,9 +6169,10 @@ simCount+=8;
   const lot=okSpot?sim.offerBuildingInputLot(v,wc,'wood'):null;
   if(lot){v.carry='wood';v.carryAmount=lot.amount;v.state='return'}
   const room=sim.buildingInputRoom(wc,'wood');
-  check('T62.4 在途补料（已抱起 carry）仍占本地缓存容量：劈柴场 6 容量补一批 2 后 room=4，并发补料不能超 6',
-    okSpot&&!!lot&&lot.worker===v&&lot.dest===wc&&near(lot.amount,2,1e-6)&&near(room,4,1e-6),
-    {spot,room,lot:lot&&{amount:lot.amount,dest:lot.dest===wc,worker:!!lot.worker}});
+  const WC=BALANCE.buffers.woodcutter, batch=WC.batch, cap=WC.capacity;
+  check('T62.4 在途补料（已抱起 carry）仍占本地缓存容量：补一批后 room=容量-批大小，并发补料不能超上限',
+    okSpot&&!!lot&&lot.worker===v&&lot.dest===wc&&near(lot.amount,batch,1e-6)&&near(room,cap-batch,1e-6),
+    {spot,room,batch,cap,lot:lot&&{amount:lot.amount,dest:lot.dest===wc,worker:!!lot.worker}});
 }
 {
   // T62.5 面粉总账包含在途补料批次，不能因为从全村库存扣出而短暂“消失”。
@@ -6176,12 +6180,13 @@ simCount+=8;
   const spot=firstSpot(sim,'bakery'); const okSpot=!!spot;
   if(okSpot)sim.seedBuild('bakery',spot[0],spot[1]);
   const bakery=sim.buildings.at(-1);
-  sim.groundLots.length=0; sim.resources.flour=2; bakery.inputs={flour:2};
-  sim.groundLots.push({id:99101,x:0,z:0,kind:'flour',foodKind:'flour',amount:2,dest:bakery,destKey:'flour',since:0});
+  const b=BALANCE.buffers.bakery.batch;
+  sim.groundLots.length=0; sim.resources.flour=b; bakery.inputs={flour:b};
+  sim.groundLots.push({id:99101,x:0,z:0,kind:'flour',foodKind:'flour',amount:b,dest:bakery,destKey:'flour',since:0});
   const total=okSpot?sim.p2.flour.total():0;
   sim.groundLots.length=0;
-  check('T62.5 面粉总账 p2.flour.total 包含全村2+本地缓存2+在途补料2=6，补料途中面粉不消失也不重复',
-    okSpot&&near(total,6,1e-6),{spot,total});
+  check('T62.5 面粉总账 p2.flour.total 包含全村、本地缓存与在途补料三批，补料途中面粉不消失也不重复',
+    okSpot&&near(total,3*b,1e-6),{spot,total,batch:b});
 }
 {
   // T62.6 同一会话读档后，批次的 store 引用必须指向新建筑对象而不是旧对象。

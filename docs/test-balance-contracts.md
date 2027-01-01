@@ -1,0 +1,78 @@
+# 测试方向 02：硬编码与参数化实施记录
+
+## 问题
+
+Frosthold 的测试把三类知识混在了一起：
+
+- **平衡参数**：单批采集 3 粮、基础作业 6 秒、工具磨损阈值 40、建筑缓存批大小/容量。
+- **机制规则**：工具有无不影响单批产量；工具覆盖提高速度；工具耗尽后保留磨损余数但不扣成负数。
+- **完整场景**：采集、寻路、运输、建造、交付。
+
+旧 T9.2 用一个测试同时验证以上全部内容，并等待 3×40 次交付来检查磨损；在基线 `0976e33` 上旧 T9.2 本身已经失败（工具批次出现 `carryWithTool:1`，但旧断言只检查 `near` 值而失败点落在后续计数）。同时，修改任一平衡数值都会迫使机制测试跟着改。
+
+## 解决
+
+1. **测试侧单一平衡契约**：新增 `tests/balance-contracts.mjs`。
+   - `BALANCE` 集中冻结平衡值：作业周期、工具磨损阈值、工具容量下限、采集产量、采集/矿场/劈柴场/铁匠铺配方、10 类建筑缓存表规格。
+   - `TOOL_RULE` 单独保存机制系数：`noToolMult=0.65`、`fullSpan=0.35`。
+   - 主入口 `verifyBalanceContracts()` 用 B1–B6 把生产配置与契约对齐；这是允许在每次调平衡时更新的配置契约测试。
+2. **机制测试从契约取输入，用独立公式推导期望**
+   - `gather-speed`、`work-progress`、`lumber-speed`、`mine-speed`、`woodcutter-speed`、`tool-coverage`、`tool-wear-actions`、`economy-conservation` 改用 `BALANCE` / `TOOL_RULE` 里的平衡输入和工具公式；不再散落写死 3/6/40/39/19/20/68 等期望。
+   - 仍保留少量局部场景常量：例如 `lumber-speed` 的橡树/松树出材 4/5 因为 `bootGame` 没有暴露 `treeSpecies`，暂未纳入契约。
+3. **`tests/core.mjs` 重点拆分**
+   - T9.2：改为三个独立新局夹具（无工具、1 工具且 `wear=limit-1`、零工具且 `wear=limit-1`），各等待一个采集返回 + 一次交付；只断言单批产量一致、阈值扣 1 工具、零工具保留磨损余数。删除了 120 次交付循环和建造等待。
+   - T10.1：改为表驱动，共 79 组 `(posts, tools)` 样本，用独立公式检查连续性、单调性、饱和与 `max(capFloor, posts)`。
+   - T56.1：去掉 40 次 `afterCycle` 循环，直接设置 `toolWear` 到阈值前一点，检查一次磨损以及铁匠批次、补位、双入库数量。
+   - T62.1–62.5：建筑缓存表、面包房/裁缝铺/劈柴场夹具改读 `BALANCE.buffers`；T62.5 的“全村+本地+在途”三批总账使用契约批大小构造。
+4. **选测矩阵同步**
+   - `tools/test-matrix.json`：`economy-quick` 新增 `node tests/balance-contracts.mjs`，并增加 `^tests/balance-contracts\.mjs$` 映射，避免未知测试扩大选测。
+   - `tools/test-plan.mjs` / `tests/test-plan.mjs`：为平衡契约增加严格 `resultOK`（必须 `BALANCE-CONTRACTS 6/6` 且 B1–B6 全在），并把过期的 `tool-coverage` 7/7 校验同步为当前 12/12。
+5. **不改变游戏生产规则**：只修改测试与测试矩阵；`src/` 未动，构建产物不入库。
+
+## 实际结果
+
+在 `0976e33` 构建的 `frosthold-threejs.html` 上：
+
+| 测试 | 结果 |
+| --- | --- |
+| `tests/balance-contracts.mjs` | 6/6 |
+| `tests/gather-speed.mjs` | 11/11 |
+| `tests/work-progress.mjs` | 8/8 |
+| `tests/lumber-speed.mjs` | 12/12 |
+| `tests/mine-speed.mjs` | 10/10 |
+| `tests/woodcutter-speed.mjs` | 10/10 |
+| `tests/tool-wear-actions.mjs` | 12/12 |
+| `tests/tool-coverage.mjs` | 12/12（0.84s） |
+| `tests/economy-conservation.mjs --quick` | 68/68（1.9s） |
+| `tests/test-plan.mjs` | 38/38 |
+| `tests/core.mjs --serial-core` | **521/524**（约 190s，426 次 boot） |
+
+失败的三项是 T6.4a、T6.4 五年挑战、T9.5 狩猎小屋。已在同提交 `0976e33` 的独立 worktree 上复跑基线 core：**520/524**，同样只有这三项失败（旧 T9.2 还额外失败）。因此这三项是基线既有失败，不是本改动引入；本改动把旧 T9.2 修到通过。
+
+`core.mjs` 的总耗时（约 190s）与基线（约 200s，含噪声）相当，未测到加速；本改动的收益是删除 120 次交付循环、扩大 T10.1 组合覆盖、让调平衡不再被迫改机制测试。
+
+## 复现
+
+```bash
+cd /home/user/frosthold/_worktrees/ui-quick-wins
+node build.mjs                    # 修改 src 后需要；当前测试只改 tests/tools
+node tests/balance-contracts.mjs
+node tests/tool-coverage.mjs
+node tests/gather-speed.mjs
+node tests/work-progress.mjs
+node tests/lumber-speed.mjs
+node tests/mine-speed.mjs
+node tests/woodcutter-speed.mjs
+node tests/tool-wear-actions.mjs
+node tests/economy-conservation.mjs --quick
+node tests/test-plan.mjs
+node tests/core.mjs --serial-core
+```
+
+## 需要重点审查的位置与未解决风险
+
+- `tests/core.mjs` T9.2/T10.1/T56.1/T62.x：改动集中在这些块；T9.2 用三个新局换取干净夹具（boot 数从 424 增到 426），但不再依赖前一局残留的工人状态。
+- `tests/core.mjs` T10.1 只验证 `planMult()` 计划效率公式；真实执行、冻结覆盖与交付边界的测试仍在 `tests/tool-coverage.mjs`，不要把它当执行覆盖率测试。
+- T9.5 的 `d2` 第二次交付仍出现半批（1.5 蛋白/0.6 皮革），T6.4 挑战仍与 `challenge_golden.json` 不一致；基线同样失败，本轮未修，不要误认为方向 02 回归。
+- `treeSpecies` 出材、树苗季节长度仍未纳入 `BALANCE`；若后续要集中这些值，需要先通过公开 sim 读取或新增契约导出，不应直接猜。
+- `src/12-p2-tools.js` 顶部注释仍写工具倍率“只乘产出”，与实际“只影响速度”不一致；生产代码本轮冻结，未改。

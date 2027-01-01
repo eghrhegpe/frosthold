@@ -3,9 +3,13 @@
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
 import {snap,diffSnap,ZERO,sameSnap} from '../experiments/economy-accounting.mjs';
+import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
 let passed=0,failed=0;
 function check(name,fn){try{fn();passed++;console.log('PASS',name)}catch(e){failed++;console.error('FAIL',name,e.stack)}}
 const dt=.05,near=(a,b,eps=1e-8)=>Math.abs(a-b)<=eps;
+const BASE=BALANCE.workInterval, WEAR_EDGE=BALANCE.toolWearLimit-1, ORE=BALANCE.recipes.mine.outputs.ore;
+const SMITH=BALANCE.recipes.blacksmith;
+const etaFor=(tools,posts=2)=>TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*Math.min(1,tools/posts);
 function fixture(tools,bonus=false){
  const {sim,api,snapshot}=bootGame(37,{tutorial:false});
  for(const b of sim.buildings){b.active=false;b.workers=[];}
@@ -32,33 +36,33 @@ function fixture(tools,bonus=false){
 }
 function cycle(f,max=250){let n=0;while(!f.lot()&&n<max){f.step();n++;}assert.ok(f.lot(),'no production batch');return n;}
 function ticks(duration){let x=0,n=0;while(x<duration){x+=dt;n++}return n;}
-function checkBatch(f,before,want=1){const delta=diffSnap(before,snap(f.sim));assert.ok(sameSnap(delta,{...ZERO(),ore:want}),JSON.stringify(delta));assert.equal(f.lot().amount,want);}
+function checkBatch(f,before,want=ORE){const delta=diffSnap(before,snap(f.sim));assert.ok(sameSnap(delta,{...ZERO(),ore:want}),JSON.stringify(delta));assert.equal(f.lot().amount,want);}
 for(const tools of [0,1,2])check('MS1 constant stock '+tools+' fixed physical batch and elapsed speed',()=>{
- const f=fixture(tools),before=snap(f.sim),eta=.65+.35*tools/2;
- const n=cycle(f);console.log('MS OBSERVED',JSON.stringify({tools,seconds:n*dt,woodConsumed:before.wood-snap(f.sim).wood,batch:f.lot().amount}));assert.equal(n,ticks(6/eta));checkBatch(f,before);
+ const f=fixture(tools),before=snap(f.sim),eta=etaFor(tools);
+ const n=cycle(f);console.log('MS OBSERVED',JSON.stringify({tools,seconds:n*dt,woodConsumed:before.wood-snap(f.sim).wood,batch:f.lot().amount}));assert.equal(n,ticks(BASE/eta));checkBatch(f,before);
  assert.equal(f.sim.resources.toolWear,tools?1:0);
  const lot=f.lot(),carrier=f.sim.villagers[3];
  carrier.lot=lot;lot.worker=carrier;const d=f.sim.deliveries.ore;f.sim.finishLot(carrier);
- assert.equal(f.sim.deliveries.ore-d,1);assert.equal(f.sim.resources.ore,1);
- assert.ok(sameSnap(diffSnap(before,snap(f.sim)),{...ZERO(),ore:1}));
- console.log('MS RECEIPT',JSON.stringify({tools,eta,seconds:n*dt,woodConsumed:0,batch:1,delivered:1}));
+ assert.equal(f.sim.deliveries.ore-d,ORE);assert.equal(f.sim.resources.ore,ORE);
+ assert.ok(sameSnap(diffSnap(before,snap(f.sim)),{...ZERO(),ore:ORE}));
+ console.log('MS RECEIPT',JSON.stringify({tools,eta,seconds:n*dt,woodConsumed:0,batch:ORE,delivered:ORE}));
 });
 check('MS2 actual arrival mid-cycle changes only remaining work',()=>{
  const f=fixture(0),before=snap(f.sim);for(let i=0;i<60;i++)f.step();
- assert.ok(near(f.v.wait/f.v.workCycleBasis,3*.65/6));
+ assert.ok(near(f.v.wait/f.v.workCycleBasis,3*TOOL_RULE.noToolMult/BASE));
  const c=f.sim.villagers[3],lot={id:99999,kind:'tool',amount:2,worker:c};f.sim.groundLots.push(lot);c.lot=lot;f.sim.finishLot(c);
- assert.equal(f.sim.resources.tools,2);const extra=cycle(f);assert.ok(extra>=80&&extra<=82);assert.equal(f.lot().amount,1);
+ assert.equal(f.sim.resources.tools,2);const extra=cycle(f),expected=ticks(BASE-3*TOOL_RULE.noToolMult);assert.ok(Math.abs(extra-expected)<=1,`arrival continuation ${extra} vs ${expected} ticks`);assert.equal(f.lot().amount,ORE);
  assert.equal(f.sim.resources.toolWear,1);
  console.log('MS RECEIPT',JSON.stringify({switch:'arrival',seconds:(60+extra)*dt,woodConsumed:before.wood-snap(f.sim).wood,batch:f.lot().amount}));
 });
 check('MS3 actual wear mid-cycle does not erase prior work',()=>{
  const f=fixture(2);for(let i=0;i<60;i++)f.step();assert.ok(near(f.v.wait/f.v.workCycleBasis,.5));
- f.sim.resources.toolWear=39;f.sim.p2.afterCycle(null,null,1);f.sim.resources.toolWear=39;f.sim.p2.afterCycle(null,null,1);
- assert.equal(f.sim.resources.tools,0);const extra=cycle(f);assert.ok(extra>=92&&extra<=94);assert.equal(f.lot().amount,1);
+ f.sim.resources.toolWear=WEAR_EDGE;f.sim.p2.afterCycle(null,null,1);f.sim.resources.toolWear=WEAR_EDGE;f.sim.p2.afterCycle(null,null,1);
+ assert.equal(f.sim.resources.tools,0);const extra=cycle(f),expected=ticks((BASE-3)/TOOL_RULE.noToolMult);assert.ok(Math.abs(extra-expected)<=1,`wear continuation ${extra} vs ${expected} ticks`);assert.equal(f.lot().amount,ORE);
  console.log('MS RECEIPT',JSON.stringify({switch:'wear',seconds:(60+extra)*dt,batch:f.lot().amount}));
 });
 check('MS4 education and market remain independent yield factors',()=>{
- const f=fixture(1,true),before=snap(f.sim);assert.equal(cycle(f),ticks(6/.825));checkBatch(f,before,1.26);
+ const f=fixture(1,true),before=snap(f.sim);assert.equal(cycle(f),ticks(BASE/etaFor(1)));checkBatch(f,before,ORE*1.26);
 });
 check('MS5 stop target, pause and invalid ore source cannot create ore or wear',()=>{
  const f=fixture(1),before=snap(f.sim);for(let i=0;i<60;i++)f.step();
@@ -115,9 +119,9 @@ check('MS8 true fresh public clear/build mine→blacksmith→first tool',()=>{
  }
  const summary={time:sim.gameTime,stone:sim.deliveries.stone,ore:sim.deliveries.ore,tools:sim.deliveries.tools,pop:sim.villagers.length,health:sim.resources.health,food:sim.resources.food,production,receipts,smithSpent,actions};
  console.log('MS BOOT OBSERVED',JSON.stringify(summary));
- assert.ok(sim.deliveries.stone>=20&&sim.deliveries.ore>=2&&sim.deliveries.tools>=1);
- assert.ok(production.some(p=>p.source==='mine')&&production.filter(p=>p.source==='mine').every(p=>p.amount===1));
- assert.ok(smithSpent.length===1&&smithSpent[0].ore===2&&smithSpent[0].wood===1);
+ assert.ok(sim.deliveries.stone>=20&&sim.deliveries.ore>=SMITH.inputs.ore&&sim.deliveries.tools>=SMITH.outputs.tools);
+ assert.ok(production.some(p=>p.source==='mine')&&production.filter(p=>p.source==='mine').every(p=>p.amount===ORE));
+ assert.ok(smithSpent.length===1&&smithSpent[0].ore===SMITH.inputs.ore&&smithSpent[0].wood===SMITH.inputs.wood);
  assert.equal(sim.villagers.length,5);assert.ok(sim.resources.health>=80&&sim.resources.food>0);
 });
 console.log('MINE-SPEED-CONTRACTS '+passed+'/'+(passed+failed));process.exitCode=failed?1:0;

@@ -98,7 +98,8 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/lumber-speed.mjs'))return /^LUMBER-SPEED-CONTRACTS 12\/12$/m.test(output)&&['oak','pine'].every(sp=>[0,1,2].every(n=>new RegExp('^PASS LS1 '+sp+' tools='+n+'$', 'm').test(output))&&[0,2].every(n=>new RegExp('^PASS LS4 planting '+sp+' tools='+n+'$', 'm').test(output)))&&[2,3].every(n=>new RegExp('^PASS LS'+n+' ', 'm').test(output));
  if(argv.includes('tests/mine-speed.mjs'))return /^MINE-SPEED-CONTRACTS 10\/10$/m.test(output)&&[2,3,4,5,6,7,8].every(n=>new RegExp('^PASS MS'+n+' ', 'm').test(output))&&[0,1,2].every(n=>new RegExp('^PASS MS1 constant stock '+n+' ', 'm').test(output));
  if(argv.includes('tests/woodcutter-speed.mjs'))return /^WOODCUTTER-SPEED-CONTRACTS 10\/10$/m.test(output)&&[2,3,4,5,6,7,8].every(n=>new RegExp('^PASS WS'+n+' ', 'm').test(output))&&[0,1,2].every(n=>new RegExp('^PASS WS1 constant stock '+n+' ', 'm').test(output));
- if(argv.includes('tests/tool-coverage.mjs'))return /^TOOL-COVERAGE-CONTRACTS 7\/7 \(short fixtures\)$/m.test(output)&&[1,2,3,4,5,6,7].every(n=>new RegExp('^PASS C'+n+' ', 'm').test(output));
+ if(argv.includes('tests/tool-coverage.mjs'))return /^TOOL-COVERAGE-CONTRACTS 12\/12 \(short fixtures\)$/m.test(output)&&Array.from({length:12},(_,i)=>i+1).every(n=>new RegExp('^PASS C'+n+' ', 'm').test(output));
+ if(argv.includes('tests/balance-contracts.mjs'))return /^BALANCE-CONTRACTS 6\/6$/m.test(output)&&[1,2,3,4,5,6].every(n=>new RegExp('^PASS B'+n+' ', 'm').test(output));
  if(argv.includes('tests/economy-ledger-snapshot.mjs'))return /^ECONOMY-LEDGER-SNAPSHOT 3\/3$/m.test(output)&&[1,2,3].every(n=>new RegExp('^PASS EL'+n+' ', 'm').test(output));
  if(argv.includes('tests/work-progress.mjs'))return /^WORK-PROGRESS-CONTRACTS 8\/8$/m.test(output)&&[1,2,3,4,5,6,7].every(n=>new RegExp('^PASS WP'+n+' ', 'm').test(output));
  // Existing self-validating Node/Python programs retain their exit-code assertions.
