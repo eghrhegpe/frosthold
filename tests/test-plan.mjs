@@ -376,6 +376,7 @@ test('lumber speed contract selected; missing planting result rejected',()=>{
  const full=['oak','pine'].flatMap(sp=>[0,1,2].map(n=>'PASS LS1 '+sp+' tools='+n).concat([0,2].map(n=>'PASS LS4 planting '+sp+' tools='+n))).concat(['PASS LS2 exact','PASS LS3 exact']).join('\n')+'\nLUMBER-SPEED-CONTRACTS 12/12';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS LS4 planting oak tools=0','')));
  const slots=['node','tests/forestry-managed-slots.mjs'];must([slots[1]],['economy-quick','persistence']);assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(slots)));const sl=[1,2,3,4,5,6].map(n=>'PASS FS'+n+' actual').join('\n')+'\nFORESTRY-SLOT-CONTRACTS 6/6';assert.ok(resultOK(slots,0,sl));assert.ok(!resultOK(slots,0,sl.replace('PASS FS5 actual','')));assert.ok(!resultOK(slots,0,sl+'\nFORESTRY-SLOT-CONTRACTS 6/6'));
+ const priority=['node','tests/forestry-stump-priority.mjs'];must([priority[1]],['economy-quick']);assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(priority)));const pr=[1,2,3,4,5].map(n=>'PASS FP'+n+' actual').join('\n')+'\nFORESTRY-PRIORITY-CONTRACTS 5/5';assert.ok(resultOK(priority,0,pr));assert.ok(!resultOK(priority,0,pr.replace('PASS FP1 actual','')));assert.ok(!resultOK(priority,0,pr+'\nFORESTRY-PRIORITY-CONTRACTS 5/5'));
 });
 test('gather speed contract selected; missing seasonal quota result rejected',()=>{
  const cmd=['node','tests/gather-speed.mjs'];must([cmd[1]],['economy-quick']);

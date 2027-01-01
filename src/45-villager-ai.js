@@ -176,14 +176,14 @@ function lumberApproach(b,v){
  const work=forestryCandidates(b,{cut:plan.cutAllowed||ownClaim!=null,plant:forestOptions(b).plant});
  if(plan.allowedCuts)work.cut=work.cut.filter(p=>plan.allowedCuts.has(p.id)||(ownClaim!=null&&p.id===ownClaim));
  const own=[],cut=[],stump=[],grow=[],spots=workSpots(v);
- // 先砍成熟树、再在树桩上补种、最后才是空地上的新树位：采伐与补种都开时不会因为
- // 一口气种满整圈空地而让成熟树闲着（旧顺序 plant→cut 会让工人先种完 60 多棵再砍）。
+ // 已认领作业继续；未认领且可达的树桩先补种，再砍成熟树，最后才是新树位。
+ // 保留既有认领、路径失败回退、采伐额度和储备判断；不为补满空地拖延所有采伐。
  for(const task of ['cut','plant'])for(const p of work[task]){
   if(busy.has(p.id))continue;
   const plant=task==='plant';
   (v.job===b&&p.id===v.treeId&&plant===v.planting?own:!plant?cut:plant&&p.id>=0?stump:grow).push({...p,plant});
  }
- for(const pool of [own,cut,stump,grow]){
+ for(const pool of [own,stump,cut,grow]){
   if(!pool.length)continue;
   const route=reachableApproach(v,pool,null,ap=>{
    const from=ap.path.at(-2)||v;

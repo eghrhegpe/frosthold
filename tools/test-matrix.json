@@ -147,6 +147,10 @@
         ],
         [
           "node",
+          "tests/forestry-stump-priority.mjs"
+        ],
+        [
+          "node",
           "tests/gather-speed.mjs"
         ],
         [
@@ -1794,6 +1798,13 @@
         "persistence"
       ],
       "reason": "modern six planted tree slots, stable identity, real maturity and old native save compatibility"
+    },
+    {
+      "match": "^tests/forestry-stump-priority\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "stump-first priority preserving active claims, real route fallback and harvest token"
     },
     {
       "match": "^tests/gather-speed\\.mjs$",
