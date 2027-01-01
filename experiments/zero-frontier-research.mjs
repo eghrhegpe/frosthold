@@ -515,6 +515,46 @@ async function rockProbe(seed){
  assert.equal(cell.type,'grass');assert.equal(api.execute(a).ok,false);
  return {seed,quantityVisible:site.stone,firstDeliveredSec:first,delivered:sim.deliveries.stone,secondOrderRejected:true,sourceSha256:sha,note:'one legal whole pile (aggregate per-unit work); no claim of partial depletion or native save migration'};
 }
+// Short candidate-only real GameAPI contract. No longrun, no resource grants:
+// check first-built ownership, same-season persistence and owner removal.
+// Not a third economic route or a claim about full deterministic cold replay.
+async function unifiedFishProbe(){
+ const {boot,sha}=await nativeBoot('camp-unified','near-60'),ledger=makeLaborLedger({recipeObserver:observeUnifiedFoodJob,sourceObserver:hSourceObserver});
+ const variantPatch=s=>{s.policies.forage={perTreeSeasonYield:.5,perCellSeasonYield:1};};
+ const h=boot(11,{tutorial:false,ledger,variantPatch}),{api,sim,snapshot}=h;
+ const actions=[],eth=(a,ok=true)=>{const r=api.execute(a);actions.push({t:n(sim.gameTime),action:a,ok:r.ok});assert.equal(r.ok,ok);return r;};
+ const step=()=>assert.ok(api.advance(.25).ok);
+ const hut=(x,z,rot)=>{const r=eth({type:'build',building:'fisher',x,z,rot}),b=sim.buildings.find(b=>b.id===r.result.buildingId);eth({type:'setPriority',buildingId:b.id,priority:3});return b;};
+ const used=()=>JSON.parse(JSON.stringify(sim.resources.fisheryForage??null)),keys=b=>sim.fisheryWaterTiles(b).map(t=>t.z*(Math.max(...sim.grid.map(q=>q.x))+1)+t.x);
+ const A=hut(6,8,0);while(!sim.deliveries.food&&sim.gameTime<50)step();assert.ok(sim.deliveries.food>0);
+ const before=used(),statsA=sim.fisheryStats(A);assert.ok(Object.keys(before.used).length>0);
+ // Same physical building/site proposal is rejected without any state mutation.
+ const rejectedBefore=snapshot.capture();eth({type:'build',building:'fisher',x:6,z:8,rot:0},false);
+ assert.ok(snapshot.compare(rejectedBefore,snapshot.capture()).equal);
+ // Native save carries the complete world season ledger, not the hut.
+ sim.save();const raw=sim.savedRaw,native=JSON.parse(raw),cold=boot(11,{tutorial:false,nativeRaw:raw,variantPatch}),coldA=cold.sim.buildings.find(b=>b.id===A.id);
+ assert.equal(JSON.stringify(native.resources.fisheryForage),JSON.stringify(before));assert.equal(JSON.stringify(cold.sim.resources.fisheryForage),JSON.stringify(before));
+ assert.equal(cold.sim.fisheryStats(coldA).seasonRemaining,statsA.seasonRemaining);
+ const clean=api.sites('fisher',500).map(([x,z,rot])=>({x,z,rot,stats:sim.fisheryStats({type:'fisher',x,z,rot}),clear:sim.clearingQuote(sim.footprintCells('fisher',x,z,rot),'clearLand').jobs.size}))
+ .filter(x=>x.clear===0&&x.stats.sharedWaterCells>0).sort((a,b)=>a.stats.sharedWaterCells-b.stats.sharedWaterCells||b.stats.waterCells-a.stats.waterCells)[0];
+ assert.ok(clean,'no legitimate overlapping second hut');const B=hut(clean.x,clean.z,clean.rot),ownedA=keys(A),ownedB=keys(B);
+ assert.ok(ownedB.length>=3&&ownedB.every(k=>!ownedA.includes(k)));
+ assert.equal(JSON.stringify(used()),JSON.stringify(before));
+ while(sim.gameTime<Math.min(60,90))step();
+ const beforeRemove=used(),beforeB=sim.fisheryStats(B);eth({type:'demolish',buildingId:A.id});
+ const afterB=sim.fisheryStats(B),afterRemove=used();assert.ok(afterB.waterCells>beforeB.waterCells);
+ assert.equal(JSON.stringify(afterRemove),JSON.stringify(beforeRemove));
+ assert.equal(afterB.seasonRemaining,keys(B).filter(k=>!afterRemove.used[k]).length);
+ // Rebuild prior camp only if the now-later building has >=3 exclusive water cells.
+ const canRebuild=api.sites('fisher',500).find(([x,z])=>x===6&&z===8);let rebuilt=null;
+ if(canRebuild){const C=hut(...canRebuild),newUsed=used();assert.equal(JSON.stringify(newUsed),JSON.stringify(afterRemove));rebuilt={id:C.id,stats:sim.fisheryStats(C)};}
+ while(sim.gameTime<90-1e-5)step();const last=used();assert.equal(last.key,4);
+ for(const [id,v] of Object.entries(beforeRemove.used))assert.equal(last.used[id],v);
+ const readBefore=used();sim.fisheryStats(B);assert.equal(JSON.stringify(used()),JSON.stringify(readBefore));
+ while(sim.gameTime<120&&used()?.key===4)step();const next=used();assert.equal(next.key,5);assert.equal(Object.keys(next.used).length,1);
+ const report=ledger.result();assert.equal(report.periods.reduce((n,p)=>n+p.recipeFailures,0),0);
+ return {kind:'unified-fishery-short-native-contract',base,sourceTree,variantSourceSha256:sha,seed:11,actions,firstSeasonLedger:before,statsA,duplicateRejectedSnapshotEqual:true,save:{bytes:Buffer.byteLength(raw),sha256:createHash('sha256').update(raw).digest('hex'),coldLedgerEqual:true,coldRemainingEqual:true},secondSite:clean,disjoint:true,beforeRemove,afterRemove,beforeB,afterB,rebuilt,last,next,actualElapsed:n(sim.gameTime),oracleFailures:0};
+}
 function compactRun(run){
  const years=run.actualYears.map(y=>({year:y.year,seconds:y.seconds,readySeconds:y.readySeconds,foodRequested:y.foodRequested,consumed:y.consumed,heatBurn:y.heatBurn,heatDemand:y.heatDemand,counts:y.counts}));
  const samples=run.samples.filter((p,i)=>i===0||i===run.samples.length-1||Math.abs(p.time%90)<.3).map(({states,...p})=>p);
@@ -554,7 +594,7 @@ const runs=[];
 if(opts['check-transform']==='1'){
  const variants=[['native','stock'],...['paid','camp-steady','camp-fast','camp-unified'].flatMap(mode=>['stock','near-60'].map(layout=>[mode,layout]))].map(([mode,layout])=>{const source=transformed(mode,layout);new vm.Script(source,{filename:'frontier-check-'+mode+'-'+layout+'.js'});return {mode,layout,sha256:createHash('sha256').update(source).digest('hex')};});
  console.log(JSON.stringify({kind:'frontier-source-anchor-compile-only',base,sourceTree,variants},null,2));
-}else if(opts['resume-receipt'])console.log(JSON.stringify(await resumeCheckpoint(),null,2));else{
+}else if(opts['fish-probe']==='1')console.log(JSON.stringify(await unifiedFishProbe(),null,2));else if(opts['resume-receipt'])console.log(JSON.stringify(await resumeCheckpoint(),null,2));else{
 for(const c of configurations){
  const {mode,seed}=c;
  try{const result=await trial(c);runs.push(compactRun(result));console.error(mode,seed,JSON.stringify({milestones:result.milestones,pop:result.endPopulation,end:result.end,health:result.endHealth,shortage:result.periods.reduce((n,p)=>n+p.foodShortfallSeconds,0)}));}

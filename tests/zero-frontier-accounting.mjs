@@ -2,7 +2,7 @@
 // The live two-year H receipt separately exercises these observers inside real native ticks.
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
-import {observeHJob,hSourceObserver} from '../experiments/zero-frontier-accounting.mjs';
+import {observeHJob,observeUnifiedFoodJob,hSourceObserver} from '../experiments/zero-frontier-accounting.mjs';
 export function runFrontierOracleContracts(){
  let checks=0;
  const base=(stock={},mult=1)=>({resources:{food:0,wood:0,firewood:0,stone:0,ore:0,tools:0,...stock},buildings:[],groundLots:[],p2:{nonToolYieldMult:()=>mult},treeRecords:[],removedTrees:new Set(),stumps:new Set(),saplingIds:new Map(),clearedRock:new Set(),year:1,seasonIndex:0});
@@ -29,4 +29,40 @@ export function runFrontierOracleContracts(){
  for(const [sapling,yieldWood,expected] of [[false,1,true],[false,2,false],[true,0,true],[true,1,false]]){s=base();s.treeRecords=[{id:0,cell:0,state:sapling?'sapling':'mature'}];if(sapling){s.removedTrees.add(0);s.saplingIds.set(0,4);}const t=hSourceObserver.begin(s,{}, {state:'workingRock',job:{trees:[0]}});s.removedTrees.add(0);s.saplingIds.delete(0);s.resources.wood+=yieldWood;assert.equal(hSourceObserver.end(s,t).matched,expected);checks++;}
  return checks;
 }
-if(process.argv[1]===fileURLToPath(import.meta.url))console.log('ZERO FRONTIER ORACLE CONTRACTS',runFrontierOracleContracts());
+// Independent injected fault controls for candidate-only water-resource accounting.
+// These are explicitly fixtures, not legal-play or year-long evidence.
+export function runUnifiedFoodOracleContracts(){
+ let checks=0;
+ const fixture=(old={},epoch=4,season=0)=>{
+  const W=13,grid=Array.from({length:W*4},(_,i)=>({x:i%W,z:Math.floor(i/W),wx:i%W,wz:Math.floor(i/W),type:i<W?'water':'grass'}));
+  const A={id:1,type:'fisher',x:2,z:2,rot:0},B={id:2,type:'fisher',x:6,z:2,rot:0};
+  return {resources:{food:0,fisheryForage:{key:epoch,used:{...old}}},grid,buildings:[A,B],groundLots:[],year:1,seasonIndex:season,footprintCells:(type,x,z)=>[grid[W+x]],p2:{nonToolYieldMult:()=>1.05}};
+ };
+ function fish(old,debits,amount,match,{epoch=4,season=0,kind='protein',reset=false,ok=amount>0}={}){
+  const sim=fixture(old,epoch,season),b=sim.buildings[1],key=sim.year*4+sim.seasonIndex;
+  const result=observeUnifiedFoodJob(sim,'fisher',{},()=>{
+   const u=sim.resources.fisheryForage;if(u.key!==key||reset)sim.resources.fisheryForage={key,used:{}};
+   Object.assign(sim.resources.fisheryForage.used,debits);
+   if(amount)sim.groundLots.push({id:1,kind:'food',foodKind:kind,amount});
+   return ok;
+  },{},b);
+  assert.equal(result.matched,match,JSON.stringify({old,debits,amount,result}));checks++;
+ }
+ // B's truly exclusive cells are 7–10. A owns 0–6.
+ fish({}, {7:1},1,true);
+ fish({7:1,8:1,9:1},{10:1},1,true);
+ fish({7:1,8:1,9:1,10:1},{},0,true);
+ fish({7:1,8:1,9:1,10:1},{7:1},1,false);
+ fish({},{7:1,8:1},1,false);
+ fish({},{7:1},2,false);
+ fish({},{7:1},.5,false);
+ fish({},{5:1},1,false);
+ fish({},{12:1},1,false);
+ fish({},{19:1},1,false);
+ fish({},{7:.5},1,false);
+ fish({7:1},{8:1},1,false,{reset:true});
+ fish({},{7:1},1,false,{kind:'vegetable'});
+ fish({7:1,8:1,9:1,10:1},{7:1},1,true,{epoch:4,season:1});
+ return checks;
+}
+if(process.argv[1]===fileURLToPath(import.meta.url))console.log('ZERO FRONTIER ORACLE CONTRACTS',runFrontierOracleContracts(),'UNIFIED FOOD ORACLE CONTRACTS',runUnifiedFoodOracleContracts());
