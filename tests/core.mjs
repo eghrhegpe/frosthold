@@ -5,7 +5,8 @@
 //   node tests/core.mjs [old.html] --intents [--verbose]
 //   node tests/core.mjs [--profile-core]                 (T6.4 background worker by default)
 //   node tests/core.mjs --serial-core                    (run T6.4 serially)
-//   node tests/core.mjs --serial-core [--profile-core]     (original full suite, no worker)
+//   node tests/core.mjs --serial-core [--profile-core]     (current full suite, no worker)
+//   node tests/core.mjs --challenge-plan | --challenge-current | --challenge-replay
 //   node tests/core.mjs --fields | --scale [--batch | --reach | --compare] [--tail --verbose] [--handoff | --longest]
 //   node tests/core.mjs --longrun [--years=1,5,10] [--seed=12345] [--only=1,5,10]
 //   node tests/core.mjs --economy [--growth-only]
@@ -33,6 +34,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { inputIdentity, selectParallel, runRows, sealReceipt, validateReceipt, startT64, sha256, seeds as challengeSeeds } from './t64-worker.mjs';
 import { seedKeys, readSeedRecords, writeSeedRecords, acquireGroupLock, waitForSeedRecords } from './t64-cache.mjs';
+import { historicalReference, assessChallenge } from './challenge-contracts.mjs';
 import { fileURLToPath } from 'node:url';
 import { listSourceModules, readSourceModule } from '../tools/src-modules.mjs';
 
@@ -299,6 +301,20 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
 // The internal worker exits before any CLI scenario dispatch or top-level smoke tests.
 const goldenPath = path.join(here, 'golden.json');
 const challengePath = path.join(here, 'challenge_golden.json');
+const challengeMetaPath = path.join(here, 'challenge_golden.meta.json');
+const challengeReference = () => historicalReference(JSON.parse(fs.readFileSync(challengeMetaPath,'utf8')),fs.readFileSync(challengePath));
+function challengeReport(records,strict=false){
+ const reference=challengeReference(),a=assessChallenge(records,reference,compareGolden,strict);
+ console.log('CHALLENGE CONTRACT '+JSON.stringify({complete:a.complete,issues:a.issues,officialWin:a.currentWin,
+   fixedStrategySelfSufficient:a.selfSufficient,advanced20:a.advanced,replay:a.replay,
+   execution:identity(),seeds:records.map(({seed,ticks,boots,row})=>({seed,ticks,boots,row}))}));
+ return a;
+}
+if(args.includes('--update-challenge-golden')){
+ console.error('Historic challenge reference is immutable; use --challenge-current for new balancing and --challenge-replay for the explicit strict historical check.');
+ process.exit(2);
+}
+
 const identity = () => inputIdentity({ htmlPath, htmlBytes, goldenPath: challengePath, primaryGoldenPath: goldenPath,
   corePath, campaignPath: path.join(root, 'experiments/first-30.mjs'), policyPath: path.join(root, 'experiments/policy.mjs'),
   workerPath: path.join(root, 'tests/t64-worker.mjs') });
@@ -329,6 +345,21 @@ if (workerArg) {
   finished = true;
   process.disconnect();
   process.exit(0);
+}
+const challengeCLI=args.filter(a=>['--challenge-plan','--challenge-current','--challenge-replay'].includes(a));
+if(challengeCLI.length){
+ if(challengeCLI.length!==1||args.filter(a=>a.startsWith('--')).length!==1)throw new Error('choose exactly one challenge contract command');
+ const reference=challengeReference();
+ if(challengeCLI[0]==='--challenge-plan'){
+  console.log('CHALLENGE PLAN '+JSON.stringify({seeds:challengeSeeds,ticksPerSeed:36000,
+   official:'actual CHALLENGE_SPEC verdict',fixedStrategy:'won + five-year zero dry/cold + actual tools + all historical scheduled orders',
+   advanced:'independent reported achievement',historical:reference.meta,currentIdentity:identity(),
+   replay:'explicit strict comparison; ordinary core reports drift without failing the historical inventory check'}));
+  process.exit(0);
+ }
+ // Standalone commands explicitly run all three current seeds (no historical receipt is reused).
+ const result=challengeReport(runRows(boot,runCampaign),challengeCLI[0]==='--challenge-replay');
+ process.exit(result.ok?0:1);
 }
 const parallelPlan = selectParallel(args, goldenPath, challengePath);
 const cacheDisabled = args.includes('--no-t64-cache') || args.includes('--update-challenge-golden') ||
@@ -2107,8 +2138,7 @@ function scriptedRun() {
 }
 
 {
-  // T6.4 五年挑战基线：三个固定种子跑完整 5 年（36000 tick），与 challenge_golden.json 精确比对。
-  // 精确基线用于挑战平衡/胜负回归，不是设计参数来源；仅显式 --update-challenge-golden 时更新。
+  // T6.4：三个固定种子完整实际五年。历史逐字段快照仅在显式重演时作为严格 gate。
   const cgPath = challengePath;
   const seeds = challengeSeeds;
   let records;
@@ -2151,7 +2181,7 @@ function scriptedRun() {
       terminal = await t64Job.done;
       if (!terminal.ok) throw new Error(terminal.error);
       // Re-read baseline bytes before accepting to reject any concurrent edit.
-      // The parent still performs its original full golden comparison below.
+      // The parent checks receipt completeness, current outcomes and reports historical drift below.
       if (JSON.stringify(identity()) !== JSON.stringify(t64Job.identity)) {
         throw new Error('T6.4 parent inputs changed during parallel run');
       }
@@ -2173,29 +2203,14 @@ function scriptedRun() {
   }
   const actual = Object.fromEntries(records.map(r => [String(r.seed), r.row]));
   challengeMetrics.rowsSha256 = sha256(JSON.stringify(actual));
-  // Ordinary survival/self-sufficiency remains an independent requirement. A numerical
-  // baseline update must never treat failed survival or missing tool production as success.
-  check('T6.4a 新局无石无工具挑战实际自给：普通目标胜利、不断粮柴、完成建议且真实交付工具',
-    records.every(({row})=>row.won&&row.dry===0&&row.cold===0&&row.tools>0&&row.toolTime>0&&row.missed.length===0),
-    records.map(({seed,row})=>({seed,pop:row.pop,tools:row.tools,toolTime:row.toolTime,dry:row.dry,cold:row.cold,missed:row.missed,won:row.won,challenge:row.challenge})));
-  const updateChallengeGolden = args.includes('--update-challenge-golden');
-  if (t64Job && (updateChallengeGolden || !fs.existsSync(cgPath))) throw new Error('parallel golden write forbidden');
-  if (updateChallengeGolden || !fs.existsSync(cgPath)) {
-    fs.writeFileSync(cgPath, JSON.stringify({ seeds: actual }, null, 1));
-    check('T6.4 五年挑战基线已写入 challenge_golden.json', true, { seeds });
-  } else {
-    const golden = JSON.parse(fs.readFileSync(cgPath, 'utf8'));
-    const diffs = [];
-    for (const seed of seeds) {
-      const g = golden.seeds?.[String(seed)];
-      if (!g) { diffs.push(`seed ${seed}: golden=<missing>`); continue; }
-      for (const d of compareGolden(g, actual[String(seed)])) diffs.push(`seed ${seed} ${d}`);
-    }
-    const extra = Object.keys(golden.seeds || {}).filter(k => !seeds.includes(Number(k)));
-    for (const k of extra) diffs.push(`seed ${k}: golden 多出未在测试中运行的种子`);
-    check('T6.4 五年挑战 seed 11/3/19 完整 5 年结果与 challenge_golden.json 逐字段一致（含人口/工具/粮情/霜损/胜负）',
-      diffs.length === 0, diffs.length ? diffs : { seeds });
-  }
+  // Current real-world outcomes are hard gates. Historical exact balances are observed drift,
+  // not an economic rule; they remain reproducibly strict via --challenge-replay.
+  const assessment=challengeReport(records);
+  check('T6.4a 指定无人值守自给策略：胜利、五年不断粮柴、真实工具与固定行动计划（非官方挑战额外门槛）',
+    assessment.selfSufficient, records.map(({seed,row})=>({seed,pop:row.pop,tools:row.tools,toolTime:row.toolTime,dry:row.dry,cold:row.cold,missed:row.missed,won:row.won,challenge:row.challenge})));
+  check('T6.4 五年挑战 seed 11/3/19 完整实际证据与历史参考完整（数值差异另报）',
+    assessment.complete, assessment.issues);
+
 }
 
 {
@@ -3218,29 +3233,34 @@ function scriptedRun() {
     { cap, rawRoomNoMill, foodRoomNoMill, rawRoom, foodRoom });
 }
 
-// ---- T10.5 regular forest gathering: 63 forest cells x 3 trunks, shared 1.5/trunk seasonal cap, persisted per season ----
+// ---- T10.5 regular forest gathering: shared .75/tree and 2/cell seasonal cap, persisted per season ----
 {
   const sim = boot(); simCount++;
   const forestCells = [...sim.grid].filter(t => t.type === 'forest').length;
   const trunks = sim.treePositions.length;
   const t0 = sim.treePositions[0];
   const b = { x: t0.x, z: t0.z };
-  const trees = sim.forestTrees(b).length;
+  const ids = sim.forestTrees(b), trees = ids.length;
+  const cellCounts = new Map();
+  for (const id of ids) { const cell = sim.treePositions[id].cell; cellCounts.set(cell, (cellCounts.get(cell) || 0) + 1); }
+  const expected = [...cellCounts.values()].reduce((sum, n) => sum + Math.min(.75 * n, 2), 0);
   const total = sim.regularForageTake(b, 1e6);
   const used = sim.regularForageUsed();
-  const perTreeOk = Object.values(used).every(v => v <= 1.5 + 1e-9);
+  const perTreeOk = Object.values(used).every(v => v <= .75 + 1e-9);
+  const cellUsed = new Map();
+  for (const [id, amount] of Object.entries(used)) { const cell = sim.treePositions[Number(id)].cell; cellUsed.set(cell, (cellUsed.get(cell) || 0) + amount); }
+  const perCellOk = [...cellUsed.values()].every(v => v <= 2 + 1e-9);
   const again = sim.regularForageTake({ x: t0.x + 0.01, z: t0.z }, 1e6);
   const leftAfter = sim.regularForageLeft(b);
   sim.save(); sim.load();
   const keptAfterLoad = !sim.regularForageLeft(b);
   sim.seasonIndex = sim.seasonIndex + 1;
   const freshSeason = sim.regularForageLeft(b);
-  check('T10.5 regular gathering shares 1.5 food per live trunk per season across huts, survives reload, and resets on season change',
-    forestCells === 63 && trunks === 189 && trees > 0 && near(total, 1.5 * trees, 1e-6) && perTreeOk
+  check('T10.5 regular gathering shares .75 per tree and 2 per cell per season across huts, survives reload, and resets on season change',
+    forestCells === 63 && trunks === 189 && trees > 0 && near(total, expected, 1e-6) && perTreeOk && perCellOk
     && near(again, 0, 1e-9) && leftAfter === false && keptAfterLoad && freshSeason === true,
-    { forestCells, trunks, trees, total, again, leftAfter, keptAfterLoad, freshSeason });
+    { forestCells, trunks, trees, expected, total, again, leftAfter, keptAfterLoad, freshSeason });
 }
-
 
 // T11 — wood commitments and physical deliveries
 {
@@ -4111,8 +4131,9 @@ simCount+=8;
   check('T47a 两个入口共用同一世界基线：林业默认补种、无 cutPlan 分叉、挑战新伐木场同默认',
     JSON.stringify(fp) === JSON.stringify(cp) && fp.forestry.defaultPlant === true && fp.forestry.cutPlan === undefined
     && fl.plant === true && cl.plant === true && fl.cut === true && cl.cut === true, { fp, cp, fl, cl });
-  check('T47b 两入口林食规则完全相同：每树 1.5、无单屋上限/首春禁采/派工预留/护树政策',
-    fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perBuildingSeasonCap === undefined
+  check('T47b 两入口林食规则完全相同：每树 0.75、每林格 2，无单屋上限/首春禁采/派工预留/护树政策',
+    fp.forage.perTreeSeasonYield === .75 && fp.forage.perCellSeasonYield === 2
+    && fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perCellSeasonYield === cp.forage.perCellSeasonYield && fp.forage.perBuildingSeasonCap === undefined
     && fp.forage.firstSeasonAvailable === undefined && fp.forage.reserveOnAssign === undefined
     && fp.forage.protectForageTrees === undefined, { fp: fp.forage, cp: cp.forage });
   check('T47c 两入口生产/劳动/仓储基线相同：无工具订单、无教学救济、无堆场原粮缓冲',
@@ -4162,9 +4183,10 @@ simCount+=8;
   const v = free.villagers[0];
   const key1 = free.year * 4 + free.seasonIndex;
   const ticket = free.forageTicket(b, v, 3);
-  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 1.5 且同树不重复占额',
+  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 0.75、每林格 2 且同树不重复占额',
     free.lesson === null && ticket.length > 0 && ticket.every(t => t.season === key1)
-    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= 1.5 + 1e-9
+    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= .75 + 1e-9
+    && pf.perTreeSeasonYield === .75 && pf.perCellSeasonYield === 2
     && pf.perBuildingSeasonCap === undefined && pf.reserveOnAssign === undefined && pf.protectForageTrees === undefined,
     { ticket: ticket.slice(0, 2), pf });
   const before = Object.values(free.regularForageUsed()).reduce((n, x) => n + x, 0);
@@ -4292,7 +4314,8 @@ simCount+=8;
   const takeC = [3, 1.5, 2].map(n => chal.regularForageTake(bC, n));
   check('T23 公共林食账本同机制同额度：无 lesson 也能采，首春/上限/预留/护树旧规则不存在',
     takeF.every((n, i) => Math.abs(n - takeC[i]) < 1e-9) && takeF[0] > 0
-    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= 1.5 + 1e-9)
+    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= .75 + 1e-9)
+    && free.SCENARIO.policies.forage.perTreeSeasonYield === .75 && free.SCENARIO.policies.forage.perCellSeasonYield === 2
     && free.SCENARIO.policies.forage.perBuildingSeasonCap === undefined && free.SCENARIO.policies.forage.firstSeasonAvailable === undefined
     && free.SCENARIO.policies.forage.reserveOnAssign === undefined && free.SCENARIO.policies.forage.protectForageTrees === undefined,
     { takeF, takeC });

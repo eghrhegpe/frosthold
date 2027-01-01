@@ -43,11 +43,25 @@ check('GS4 education+market',()=>{
  const f=fixture(1,true);const boosted=GY*1.2*1.05;assert.ok(f.sim.forageRangeStats(f.hut).seasonRemaining>=GY*1.26,'bonus fixture needs unexhausted forest capacity');const n=cycle(f);assert.equal(n,ticks(BASE/eta(1)));assert.ok(near(f.lot().amount,boosted));assert.ok(near(f.used(),f.lot().amount));console.log('GS RECEIPT',JSON.stringify({bonus:f.lot().amount,time:n*dt}));
 });
 check('GS5 partial tail, shared exhaustion, season reset',()=>{
- const f=fixture(1),a=f.sim.forestTrees(f.hut);let total=a.length*1.5;assert.ok(total>=GY);
+ const f=fixture(1),a=f.sim.forestTrees(f.hut),policy=f.sim.foragePolicy(),treeCap=policy.perTreeSeasonYield,cellCap=policy.perCellSeasonYield;
+ // Derive the independent expected amount from raw tree identities and declared policy, not the engine's quota routine.
+ const counts=new Map();for(const i of a){const cell=f.sim.treeRecords[i].cell;counts.set(cell,(counts.get(cell)||0)+1)}
+ const total=[...counts.values()].reduce((n,k)=>n+Math.min(k*treeCap,cellCap),0);
+ assert.ok(total>=GY);assert.ok(near(f.sim.forageRangeStats(f.hut).seasonRemaining,total));
  const peer={x:f.hut.x+.001,z:f.hut.z};assert.equal(f.sim.forestTrees(peer).length,a.length);
+ const challenge=bootGame(37,{first30:true}),cv=challenge.sim;
+ const ui=cv.lessonGrainView(cv.lessonFlow(),cv.lessonCropEta());
+ assert.ok(ui.includes('每棵成树每季 '+treeCap+' 粮')&&ui.includes('每林格合计最多 '+cellCap+' 粮')&&ui.includes('狩猎独立鹿群'),'challenge renderer must describe current rules');
+ cv.save();const legacy=JSON.parse(cv.savedRaw);legacy.features.wildlife=false;
+ const old=bootGame(37,{nativeRaw:JSON.stringify(legacy)}).sim;
+ const oldUI=old.lessonGrainView(old.lessonFlow(),old.lessonCropEta());
+ assert.ok(oldUI.includes('采集与历史森林式狩猎共享'),'legacy mode renderer must not describe separate deer');
  assert.ok(near(f.sim.regularForageTake(peer,total-.7),total-.7));
  assert.ok(f.sim.forageLeft(f.hut));cycle(f);assert.ok(near(f.lot().amount,.7));assert.ok(near(f.used(),total));
- assert.equal(f.sim.forageLeft(peer),false);assert.ok(near(f.sim.regularForageTake(peer,GY),0));assert.ok(Object.values(f.sim.forageSeasonState().used).every(x=>x<=1.5+1e-8));
+ assert.equal(f.sim.forageLeft(peer),false);assert.ok(near(f.sim.regularForageTake(peer,GY),0));const used=f.sim.forageSeasonState().used;
+ assert.ok(Object.values(used).every(x=>x<=treeCap+1e-8));
+ const cellsUsed=new Map();for(const [id,n] of Object.entries(used)){const cell=f.sim.treeRecords[Number(id)].cell;cellsUsed.set(cell,(cellsUsed.get(cell)||0)+n)}
+ assert.ok([...cellsUsed.values()].every(n=>n<=cellCap+1e-8));
  assert.ok(f.sim.save());assert.ok(f.sim.load());assert.equal(f.sim.forageLeft(peer),false);
  f.sim.setSeasonForWorkTest((f.sim.seasonIndex+1)%4);assert.ok(f.sim.forageLeft(peer));assert.equal(f.used(),0);
 });

@@ -150,6 +150,12 @@ test('forest food capacity selected and cannot be green with truncated results',
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FC5 exact','')));assert.ok(!resultOK(cmd,0,full.replace('PASS FC14 exact','')));
  assert.ok(!resultOK(cmd,0,full.replace('14/14','7/7')));assert.ok(!resultOK(cmd,0,full.replace('14/14','11/11')));
 });
+test('current challenge evidence and historical reference always select contract, truncated receipt is rejected',()=>{
+ const cmd=['node','tests/challenge-contracts.test.mjs'];must([cmd[1]],['challenge-contract','core']);must(['tests/challenge_golden.meta.json'],['challenge-contract','core']);
+ assert.ok(matrix.groups.find(g=>g.id==='challenge-contract').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=Array.from({length:6},(_,i)=>'PASS CC'+(i+1)+' fixture').join('\n')+'\nCHALLENGE CONTRACTS 6/6';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS CC4 fixture','')));
+});
 test('formal frost rules selected and truncated result rejected',()=>{
  const cmd=['node','tests/verify_frost_r5.mjs'];must([cmd[1]],['rules']);
  assert.ok(matrix.groups.find(g=>g.id==='rules').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));

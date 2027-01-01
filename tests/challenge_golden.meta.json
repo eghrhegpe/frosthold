@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "kind": "historical-challenge-reference",
+  "sourceCommit": "2984df0479b33a7c7b73c71de54af924c982521f",
+  "goldenSha256": "24afe9b38181a6849fcd1e04770b368932c22f8ee4c7c642a7bc53816644ea9f",
+  "seeds": [
+    11,
+    3,
+    19
+  ],
+  "ticksPerSeed": 36000,
+  "variant": "base",
+  "evidence": "docs/test-balance-contracts.md"
+}
