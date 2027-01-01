@@ -349,3 +349,135 @@ as research candidates. Improve coastal logistics/starting layout first
 before changing fish production rate; then test enough annual field
 space and spring crew time. Do not automatically promote the six-arm
 fixture to golden gameplay requirements or infer five-year viability.
+
+## 11. Comparison with the integer anchors A/B/C (four paired native C arms)
+
+The sibling's [design calculation and runtime facts at e4145b6](https://github.com/eghrhegpe/frosthold/blob/e4145b674833d3fe94c0d854eb6984b08857929c/docs/integer-economy-anchors-experiment.md)
+and [reproducible script](https://github.com/eghrhegpe/frosthold/blob/e4145b674833d3fe94c0d854eb6984b08857929c/experiments/integer-economy-anchors.mjs)
+are complementary, not a second simulation engine. Source-bound agricultural
+calendar and integer land accounting are valuable. Their A/B/C comparisons
+are theoretical, with unmodified normal boot facts (including nine prebuilt
+fields). D and four new C arms instead run the real native game from zero
+resources, zero fields, no completed industry. Starter field endowment is a
+different difficulty variable from the quantity/price anchor.
+
+| Anchor | Per-person spring/summer/autumn/winter | Annual / winter share | Barley / beans yield | Bare work per barley / bean food (s) | Five-person barley / bean cells, routine only | Full forest or water cells including 12 wolf (annual capacity only) |
+|---|---|---|---|---|---|---:|
+| A, theoretical | 2/2/2/2 | 8 / 25% | 8/5 | 5/8 | 5/8 | 13 |
+| B, theoretical | 1/2/2/3 | 8 / 37.5% | 8/5 | 5/8 | 5/8 | 13 |
+| C, this paired run | 2/2/2/4 | 10 / 40% | 10/8 | 4/5 | 5/7 | 16 |
+| D, previous actual trial | 1.6/1.6/1.6/3.2 | 8 / 40% | 8/8 | 5/5 | 5/5 | 13 |
+
+All candidates keep 10 s bare / 6 s full-tool natural food batches of no
+more than one food, one seasonal unit per fully stocked forest/water cell,
+and 20+20 s bare / 12+12 s tool-equipped crop actions (40/24 person-seconds
+per field-year before all travel and loss). A/B/C/D barley has theoretical
+2×/2×/2.5×/2× direct labor advantage over gathering; C beans retain 2×
+(A/B beans 1.25×). Integer field count must be rounded **by crop**. For
+five people including the actual 12-food wolf event, C requires 7 full
+barley or 8 bean fields, D 7 of either, A/B 7 barley or 11 bean fields.
+C's quarterly five-person demand is 10/10/10/20, annual 50; plus wolf 12
+is 62. Even 16 saturated natural cells offer only 64 in annual entitlement;
+this neither guarantees delivery nor winter coverage. A/B/D routine
+demand 40 (10 full cells) plus same wolf yields 52 (13 cells); C routine
+alone requires 13 cells. A's winter has no extra burden; B winter 15;
+D 16; C 20. H near-depot forest rings begin at 17 or 16.5 seasonal
+capacity, but subsequent forestry/area competition reduce it. C's
+20-food winter cannot be supplied by 16 natural cells absent advance stock.
+
+The sibling's calendar use is important: maturityOffsetSec(crop,2,90)=0
+means both crops already mature at autumn entry, not that their absolute
+maturation times coincide. For spring-sown crops, beans mature at t162,
+barley t180. Before winter decay at270 their potential mature intervals
+are 108/90 seconds; before early frost at266 (which halves unharvested
+yield) 104/86. Native summer automatic farming still uses a soft one-post
+limit, so early beans do not guarantee early deliveries. Ignoring all
+movement, a 90-second work window fits floor(90/20)=4 bare or floor(90/12)=7
+tool-equipped field actions per person. Native farmLaborNeed also uses
+its .75 travel factor (3/5 whole actions under that discount), and real
+clearing, hauling, construction, travel and frost can further reduce it.
+Our single bean field took until t186/188.85 to harvest and 186.8/189.65
+to arrive, after the wolf around t175. C's nominal barley yield ten was
+**not grown**; these arms planted unchanged eight-yield beans. No
+experimental claim for the actual 10-yield barley.
+
+### Strictly matched source and observed route outcomes
+
+D's six-arm receipt remains untouched. C's four arms used exactly the
+same source tree 9502e3a147362347d5a5ba2f00233ff437f8181d, run head
+7d0fd5d9f7f0bdea44ed915478936ee9295564aa. D transformed SHA256 remained
+byte-identical to its original receipt, while C transformed SHA256 is
+849ed8c5d881ffb84d861c0ebacb37acfcf75e89ed920c300e559fa7110baa9c.
+The derived annual milling reserve 10 follows C's new ration;
+neither route activates grain milling. No physical, work, logistics,
+price, survival, wolf, forest or heating settings are otherwise changed.
+Per pair the initial terrain and trees, complete map, **executed action
+receipts**, first meal, deposited totals, sow/harvest, and full
+gather/haul times were identical. No D or fish arm was re-run.
+
+Reproduce with matching historical source:
+    node build.mjs
+    node experiments/zero-frontier-research.mjs --food-unified=1 --food-anchor=C
+
+C defaults to the four forest/farm arms (seed11/37); D remains original
+default/six-arm behavior. Both anchors compile with --check-transform=1
+without world ticks. Evidence in
+experiments/fixtures/industry-economics/zero-frontier-anchor-c.json.
+
+| Seed / route | Actual deposited natural + crop (D=C) | D routine eaten /40 | C routine eaten /50 | D/C wolf taken /12 | D/C post-first-meal shortage s | D/C closing food | D/C closing health |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 11 forest | 58+0 | 38.320 | 47.539 | 12 / 9.633 | 0 / 3.25 | 7.68 / .83 | 69.89 / 51.24 |
+| 37 forest | 58+0 | 38.596 | 45.011 | 12 / 12 | 0 / 17.55 | 7.40 / .99 | 69.94 / 32.12 |
+| 11 forest→farm | 59+8 | 38.320 | 47.900 | 12 / 12 | 0 / 0 | 16.68 / 7.10 | 70 / 69.99 |
+| 37 forest→farm | 58+8 | 38.596 | 47.778 | 12 / 12 | 0 / 4.20 | 15.40 / 6.22 | 70 / 70 |
+
+All four C arms cover 360 seconds, retained five people, delivered 16
+firewood and met 5.4/5.4 actual winter heat, with no independent
+production/source oracle mismatches. First-meal times unchanged
+(18.90/15.80s), but C routine shortage amount is larger at that time.
+
+By season **actual** C routine consumption:
+- seed11 forest: 7.900 / 9.639 / 10 / 20 out of 10/10/10/20;
+  wolf only 9.633 of 12. Smaller wolf loss arises from insufficient
+  stock (t175 about 9.66), not successful defense.
+- seed37 forest: 8.244 / 9.756 / 9.578 / 17.433; wolf 12. Post-first
+  starvation spans 2.2 summer, 3.8 autumn, 11.55 winter seconds.
+- seed11 bridge: 7.900 / 10 / 10 / 20; wolf 12. No starvation after
+  first meal; actual bean after wolf helps recover stock.
+- seed37 bridge: 8.244 / 9.756 / 9.778 / 20; wolf 12. Still 4.2
+  seconds summer/autumn shortage even though ending healthy.
+  The wolf is a timing problem that late harvest cannot erase.
+
+Like D, C each has exactly one paid field sown at 81.25/81.20s.
+Forest gather's actual task+movement+haul cost per deposited food was
+13.153/13.318 s, bridge forest cost 13.080/13.025; actual bean
+task+walk+haul 5.431/5.650 s, not the theoretical 4 seconds for
+unplanted C barley. Extra field/clearing capital remains additional.
+Forest alone deposited four fewer units than the full C 62 budget,
+notwithstanding positive terminal stock: unmet routine and/or wolf
+depletion explain the balance. Mixed beans improve annual balance,
+not necessarily uninterrupted food before first harvest. D fishing
+historically deposited only 38/37 at its distant legal shore, already
+insufficient for D's 52; unchanged delivery would be further from
+C's 62. We did not run C fishing and cannot claim an observed result.
+
+### Phase-aware stock display and decision
+
+The sibling stock-only coverage model assumes a full first season.
+At C 5 people, 20 food stock, autumn 80 seconds elapsed: the remaining
+10 autumn seconds consume 10/9 food; stock 170/9 supports 85 winter
+seconds, so coverage = 95s ≈ 1.056 seasons, not 1.5 from assuming a
+full autumn. Use firstDuration = 90 - seasonTime, actual continuous
+seasonal ration, full future seasons and final fractional duration.
+Keep plain stored-food coverage apart from a forecast including
+expected harvest/arrivals. This is a design correction, not new UI
+implementation. The fixed low-food warning 20 should scale to population
+and time to replenishment.
+
+C makes intensive agriculture more valuable but is not a drop-in safe
+founding balance until food/crop capital actually bridge first summer,
+wolf and winter. D remains the stronger validated zero-resource
+benchmark. A/B remain theoretical comparators for exploring start-spring
+relief (B) versus winter simplification (A). Keep starting field endowment
+independent of the economic anchor; judge genuine delivered food, shortage
+windows and unmet demand instead of closing population alone.
