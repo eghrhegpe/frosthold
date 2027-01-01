@@ -1,0 +1,145 @@
+{
+  "scenario": "S7",
+  "seed": 77,
+  "startedAt": "2027-01-01T20:17:04.076Z",
+  "params": {
+    "size": 64,
+    "pops": 32,
+    "seconds": 1,
+    "staff": "default",
+    "completeAll": true,
+    "forestTarget": 5200,
+    "lots": 0,
+    "amount": 0.01
+  },
+  "plan": {
+    "scope": "Dense deterministic forest after world generation, then the standard large-town dispatch fixture. Tree creation is experimental and does not change formal forest rules.",
+    "resources": "pressure",
+    "storageCapacity": null
+  },
+  "construction": {
+    "townCounts": {
+      "house": 11,
+      "gather": 3,
+      "lumber": 2,
+      "woodcutter": 2,
+      "mine": 1,
+      "blacksmith": 1,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 2,
+      "barn": 1
+    },
+    "staffMode": "default",
+    "resources": "pressure",
+    "completedBuildings": 1,
+    "incompleteBuildingsAtEnd": 0
+  },
+  "metrics": {
+    "ticks": 20,
+    "totalMs": 346.3974919999997,
+    "firstTickMs": 280.5558199999999,
+    "avgTickMs": 17.319874599999984,
+    "p95TickMs": 34.53676625000017,
+    "maxTickMs": 280.5558199999999,
+    "lastSecondAvgTickMs": 17.33510655,
+    "perSecondMs": [
+      {
+        "second": 1,
+        "ms": 346.702131,
+        "ticks": 20
+      }
+    ],
+    "perSecondQueries": [
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0,
+        "offerPickupFalse": 654
+      }
+    ]
+  },
+  "queries": {
+    "hasRoom": 0,
+    "hasRoomFalse": 0,
+    "storageCanStoreLot": 0,
+    "storageCanStoreLotFalse": 0,
+    "storageRoom": 0,
+    "storageRoomFalse": 0,
+    "storageLocalRoom": 0,
+    "storageGlobalRoomForLot": 0,
+    "reservedFood": 0,
+    "granaries": 0,
+    "buildings": 0,
+    "localRoomForLot": 0,
+    "globalRoomForLot": 0,
+    "offerPickupFalse": 654
+  },
+  "calls": {
+    "offerPickup": 654,
+    "reserveLot": 6,
+    "finishLot": 0,
+    "assignIdle": 336,
+    "pickupRoute": 0,
+    "findPath": 2,
+    "taskOffers": 990,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 334,
+    "offerRefillTask": 336,
+    "offerUrgentFoodTask": 0
+  },
+  "forest": {
+    "target": 5200,
+    "liveTrees": 5200,
+    "removedTrees": 0,
+    "forestCells": 4038,
+    "eligibleCells": 4038,
+    "oneTreeCells": 2876,
+    "twoTreeCells": 1162,
+    "method": "post-boot deterministic cell hash; selected non-water/non-built cells become forest; 1 tree/cell then extra tree for first hash-ordered cells",
+    "seed": 77
+  },
+  "lots": null,
+  "final": {
+    "gameTime": 1.0000000000000002,
+    "population": 32,
+    "buildings": 26,
+    "buildingTypes": {
+      "hall": 1,
+      "house": 11,
+      "gather": 3,
+      "lumber": 2,
+      "woodcutter": 2,
+      "mine": 1,
+      "blacksmith": 1,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 2,
+      "barn": 1
+    },
+    "groundLots": 6,
+    "injectedGroundLots": 0,
+    "food": 999999.4311111118,
+    "rawGrain": 1000000,
+    "flour": 999992,
+    "villagerStates": {
+      "return": 5,
+      "toWork": 10,
+      "toPickup": 1,
+      "idle": 16
+    },
+    "removedTrees": 0,
+    "liveTrees": 5200
+  },
+  "saveDigest": "f433aaab218ce410"
+}

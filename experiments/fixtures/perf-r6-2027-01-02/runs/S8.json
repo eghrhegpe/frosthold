@@ -1,0 +1,261 @@
+{
+  "scenario": "S8",
+  "seed": 77,
+  "startedAt": "2027-01-01T20:17:26.216Z",
+  "params": {
+    "size": 64,
+    "pops": 32,
+    "seconds": 1,
+    "staff": "default",
+    "completeAll": true,
+    "forestTarget": 0,
+    "lots": 32,
+    "amount": 0.01
+  },
+  "plan": {
+    "scope": "1000 unique food ground batches on walkable cells, with large fixture-only granary/barn capacity and all workers forced to idle haul state. Claims, carries and deliveries are counted from the real reserve/finish path.",
+    "resources": "none",
+    "storageCapacity": 20000
+  },
+  "construction": {
+    "townCounts": {
+      "house": 11,
+      "gather": 3,
+      "lumber": 2,
+      "woodcutter": 2,
+      "mine": 1,
+      "blacksmith": 1,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 2,
+      "barn": 1
+    },
+    "staffMode": "default",
+    "resources": "none",
+    "completedBuildings": 1,
+    "incompleteBuildingsAtEnd": 0
+  },
+  "metrics": {
+    "ticks": 20,
+    "totalMs": 309.65176699999984,
+    "firstTickMs": 273.90933999999993,
+    "avgTickMs": 15.482588349999991,
+    "p95TickMs": 32.75505765000017,
+    "maxTickMs": 273.90933999999993,
+    "lastSecondAvgTickMs": 15.50286865,
+    "perSecondMs": [
+      {
+        "second": 1,
+        "ms": 310.057373,
+        "ticks": 20
+      }
+    ],
+    "perSecondQueries": [
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0,
+        "offerPickupFalse": 30
+      }
+    ]
+  },
+  "queries": {
+    "hasRoom": 0,
+    "hasRoomFalse": 0,
+    "storageCanStoreLot": 0,
+    "storageCanStoreLotFalse": 0,
+    "storageRoom": 0,
+    "storageRoomFalse": 0,
+    "storageLocalRoom": 0,
+    "storageGlobalRoomForLot": 0,
+    "reservedFood": 0,
+    "granaries": 0,
+    "buildings": 0,
+    "localRoomForLot": 0,
+    "globalRoomForLot": 0,
+    "offerPickupFalse": 30
+  },
+  "calls": {
+    "offerPickup": 47,
+    "reserveLot": 21,
+    "finishLot": 0,
+    "assignIdle": 32,
+    "pickupRoute": 17,
+    "findPath": 17,
+    "taskOffers": 79,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 30,
+    "offerRefillTask": 32,
+    "offerUrgentFoodTask": 0,
+    "storageCanStoreLot": 81,
+    "storageRoom": 166,
+    "storageGlobalRoomForLot": 115,
+    "reservedFood": 281,
+    "storageLocalRoom": 166,
+    "hasRoom": 49
+  },
+  "forest": null,
+  "lots": {
+    "created": 32,
+    "reserveAttempts": 17,
+    "reserveSuccess": 17,
+    "reserveFail": 0,
+    "claimedEver": 17,
+    "deliveredEver": 0,
+    "deliveredAmount": 0,
+    "stillGround": 32,
+    "inTransit": 17,
+    "carriedNow": 0,
+    "unclaimed": 15,
+    "claimantCount": 17,
+    "initialRoomTrue": 32,
+    "initialRoomFalse": 0,
+    "events": [
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0001",
+        "workerId": 15,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0002",
+        "workerId": 16,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0003",
+        "workerId": 17,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0004",
+        "workerId": 18,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0005",
+        "workerId": 19,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0006",
+        "workerId": 20,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0007",
+        "workerId": 21,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0008",
+        "workerId": 22,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0009",
+        "workerId": 23,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0010",
+        "workerId": 24,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0011",
+        "workerId": 25,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0012",
+        "workerId": 26,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0013",
+        "workerId": 27,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0014",
+        "workerId": 28,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0015",
+        "workerId": 29,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0016",
+        "workerId": 30,
+        "t": 0.05
+      },
+      {
+        "type": "claim",
+        "lotId": "r6-batch-0017",
+        "workerId": 31,
+        "t": 0.05
+      }
+    ],
+    "pickedUpEver": 0,
+    "carrySamples": 0
+  },
+  "final": {
+    "gameTime": 1.0000000000000002,
+    "population": 32,
+    "buildings": 26,
+    "buildingTypes": {
+      "hall": 1,
+      "house": 11,
+      "gather": 3,
+      "lumber": 2,
+      "woodcutter": 2,
+      "mine": 1,
+      "blacksmith": 1,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 2,
+      "barn": 1
+    },
+    "groundLots": 36,
+    "injectedGroundLots": 32,
+    "food": 0,
+    "rawGrain": 0,
+    "flour": 0,
+    "villagerStates": {
+      "return": 4,
+      "toWork": 11,
+      "toPickup": 17
+    },
+    "removedTrees": 0,
+    "liveTrees": 1555
+  },
+  "saveDigest": "812ff4a13985e469"
+}
