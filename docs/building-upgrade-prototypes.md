@@ -11,13 +11,15 @@
 | 劈柴场 | 架空柴棚 `woodcutter/dryingRack` | 2×2 | 前左仍是劈柴墩，右后用离地的通风柴架摆放劈好的柴；不暗示增加原木库存。 |
 | 裁缝铺 | 展衣裁缝铺 `tailor/displayBay` | 2×2 | 左侧保留小工房，右侧用条纹棚遮住裁衣桌、叠布和成衣架，不新增裁衣工位。 |
 | 护林小屋 | 育苗护林小屋 `lumber/seedlingYard` | 2×2 | 左边还是架锯和整木，右边用两列苗床把育苗与采伐分开；不承诺林业增产。 |
+| 渔夫小屋 | 理网渔夫小屋 `fisher/netShelter` | 2×2 | 保留木桩平台和一只小船，侧棚下添理网桌和挂鱼杆，不扩大可捕鱼水域。 |
+| 采集小屋 | 分拣采集小屋 `gather/sortingShelf` | 2×2 | 保留开敞草顶，里面新增浆果、香草的双层分拣架，不暗示凭空产粮。 |
 
 运行 `node tools/build-viewer.mjs`，通过 HTTP 打开 `building-viewer.html`，选建筑后切换「基础」和带「预制」的变体。也可直接附上 `?type=mill&variant=twinMillstones`，再旋转、换季、调整施工进度或导出透明 PNG。
 
 批量导出原版和预制版对照：
 
 ```sh
-python3 tools/building_sheets.py sheet upgrades.png --types mill,bakery,market,blacksmith,woodcutter,tailor,lumber --include-variants --cols 2
+python3 tools/building_sheets.py sheet upgrades.png --types mill,bakery,market,blacksmith,woodcutter,tailor,lumber,fisher,gather --include-variants --cols 2
 ```
 
 模型工厂在 `tools/building-viewer/upgrade-prototypes.js`。如果后来选用某款，迁移对应模型到游戏建筑模型目录，由最终升级方案决定变体名、经济效果和接入条件，不要把预览注册直接搬进游戏。
