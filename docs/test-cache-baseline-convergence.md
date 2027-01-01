@@ -40,16 +40,16 @@
 
 | 验证 | 结果 | 实测耗时 |
 |---|---|---|
-| `node tests/test-plan.mjs` | 29/29 通过（原 23 项 + 基线/缓存/诊断新契约） | 约 6.7s |
+| `node tests/test-plan.mjs` | 32/32 通过（含并行 main 新增 mine/lumber/gather-speed 契约与本轮基线/缓存/诊断新契约） | 约 6.6s |
 | 临时 Git 仓库连续 5 次提交累计选测 | c1..c5 各领域均被累计选中；推进后新提交只覆盖新差异，早期领域不再遗漏 | 包含在上述 6.7s |
 | 基线负控（临时仓库） | 缺失基线报错且不写文件；quick/dirty/failed/HEAD 变化/分支切换/链接 worktree 均拒绝推进；主 worktree 干净 `changed` 才推进 | 包含在上述 6.7s |
 | 跨 worktree 缓存命中（临时仓库，fixture 进程） | 冷执行 1 次，热命中不再执行；共享目录为 `.git/frosthold-test-cache`，基线路径在缓存外 | 子进程冷 237ms / 热 136ms；同 fixture 直接冷 126ms / 热 36ms |
 | 并发相同指纹（两个子进程） | 仅执行 1 次，结果 `reused+passed`，后到者等待约 554ms | 两进程墙钟 727ms |
 | 无关文件/真实依赖/损坏日志/失败凭证/环境变化 | 无关文件保持命中；`input.txt`/`run.mjs` 改动分别以 `inputs-changed` 重跑；runtime 组对 `docs/` 保持命中、对 `unrelated.js` 重跑；篡改日志、失败凭证、context 变化均不复用 | 包含在上述 6.7s |
-| 真实短计划 `test-plan changed --base=HEAD` 冷缓存（临时 `--cache-dir`） | selector 6708ms、budget 388ms、python-contracts 4079ms，failed=0 | 墙钟 13471ms（运行内 `wallMs=12348ms`） |
-| 同一真实短计划第二次（热缓存） | selector/python-contracts 复用，budget(`noReuse`) 实跑 388ms；时间加权缓存命中率 100%（5/5 可缓存估时秒），缓存节约历史实测 10787ms，选测节约率 99.48% | 墙钟 2313ms（运行内 `wallMs=1510ms`） |
+| 真实短计划 `test-plan changed --base=origin/main` 冷缓存（临时 `--cache-dir`） | selector 6697ms、budget 405ms、python-contracts 4099ms，failed=0 | 墙钟 13186ms（运行内 `wallMs=12388ms`） |
+| 同一真实短计划第二次（热缓存） | selector/python-contracts 复用，budget(`noReuse`) 实跑 395ms；时间加权缓存命中率 100%（5/5 可缓存估时秒），缓存节约历史实测 10796ms，选测节约率 99.48%，综合节约率 99.91% | 墙钟 2300ms（运行内 `wallMs=1410ms`） |
 
-说明：估时来自矩阵秒数，命中率按估时加权；墙钟包含 Node 启动/进程与构建，均有单列。未运行完整 core、browser、五年模拟、release；未修改生产代码或 golden。
+说明：估时来自矩阵秒数，命中率按估时加权；墙钟包含 Node 启动/进程与构建，均有单列。以上冷/热实测在合并最新 `origin/main`（含并行 speed 契约与场景断言修复）后的最终树上执行。未运行完整 core、browser、五年模拟、release；未修改生产代码或 golden。
 
 ## 重点审查位置与剩余风险
 
