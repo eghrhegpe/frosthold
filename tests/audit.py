@@ -577,8 +577,17 @@ def scenario_staff(pw, url):
     print("\n=== S10 staff limit & pause controls (resident detail + build management) ===")
     b, ctx = launch(pw)
     page, errs, logs = open_game(ctx, url)
-    # Stop the lumber yard so idle villagers deterministically staff the starter farm.
-    page.evaluate("() => { const F = window.__frost; for (const b of F.buildings) if (b.type === 'lumber') b.active = false; F.fast(30); }")
+    # Stop the lumber yard and put the fields into an autumn harvest window with ripe
+    # beds, so the farm has deterministic work >1 post while the staff controls are tested.
+    page.evaluate("""() => {
+      const F = window.__frost;
+      F.gameSpeed = 0;
+      for (const b of F.buildings) if (b.type === 'lumber') b.active = false;
+      F.fast(30);
+      F.seasonIndex = 2; F.seasonTime = 30;
+      for (const b of F.buildings) if (b.type === 'plot') b.sown = [{ start: F.gameTime - 100, duration: 12 }];
+      F.fast(2);
+    }""")
     page.click('[data-page="people"]'); page.wait_for_timeout(150)
     page.click('[data-mobile-details="true"]'); page.wait_for_timeout(150)
     def farm_workers():
