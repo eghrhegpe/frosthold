@@ -11,9 +11,9 @@ function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=build
 // A worker stuck on a missing input/empty quota/output-full job is not doing tool labor.
 function toolWorkReady(v,b){
  if(!b)return true;
+ if(buildingOutputFull(b))return false;
  if(b.type==='woodcutter'){const r=buildingDefs.woodcutter.recipe;return buildingInputReady(b,'wood',r.inputs.wood)}
  if(b.type==='blacksmith'){
-  if(buildingOutputFull(b))return false;
   if(resources.tools+groundLots.reduce((n,l)=>n+(l.kind==='tool'?l.amount:0),0)>=p2ToolCap())return false;
   const r=buildingDefs.blacksmith.recipe;
   return buildingInputReady(b,'ore',r.inputs.ore)&&buildingInputReady(b,'wood',r.inputs.wood);
@@ -899,9 +899,13 @@ function stepVillagers(dt){
    else if(processingRule?.cycle)interval=processingRule.cycle;
    else if(typeof isField==='function'&&isField(v.job)&&typeof farmActionDuration==='function')interval=farmActionDuration(v);
    else interval=p2.workInterval(v);
+   // No productive time (or tool wear) can accrue while inputs, shared quota,
+   // or output space are unavailable. Keep already paid partial work, but
+   // do not reserve an actor that has not started a real cycle.
    const toolReady=toolWorkReady(v,v.job);
+   if(!toolReady){if(!(v.wait>0))releaseVillager(v);continue}
    advanceProductionClock(v,interval,increment);
-   if(toolReady)p2.toolWearTick?.(v,dt);
+   p2.toolWearTick?.(v,dt);
    if(isField(v.job)){
     if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}
     if(!v.job.sown?.[v.bed]&&v.wait>=interval){
