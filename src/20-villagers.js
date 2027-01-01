@@ -74,6 +74,18 @@ const _vGeo={};function villagerGeos(){
    [new THREE.CylinderGeometry(.074,.074,.39,8).rotateZ(Math.PI/2),straw,0,-.176,-.246],
    ...[-1,1].map(s=>[box(.031,.16,.15),boot,s*.1,-.176,-.246]))
  };
+ // 搬运工的小推车：木斗、斜扶手、前轮与后支脚全部烘成一个几何体；车轮单独一片以随步幅滚动。
+ _vGeo.cartBed=villagerShape(
+  [box(.38,.05,.42),0x6c4630,0,.27,.56],
+  [box(.04,.13,.42),0x855038,-.18,.345,.56],[box(.04,.13,.42),0x855038,.18,.345,.56],
+  [box(.38,.13,.04),0x855038,0,.345,.77],[box(.38,.11,.04),0x855038,0,.335,.35],
+  ...[-1,1].flatMap(side=>[
+   [box(.034,.034,.52).rotateX(.48),0x855038,side*.16,.47,.40],
+   [box(.034,.25,.034),0x6c4630,side*.14,.125,.37],
+   [box(.11,.03,.03),0x3a3028,side*.09,.14,.76]]));
+ _vGeo.cartWheel=villagerShape(
+  [new THREE.CylinderGeometry(.115,.115,.055,10).rotateZ(Math.PI/2),0x3a3028,0,0,0],
+  [new THREE.CylinderGeometry(.04,.04,.062,6).rotateZ(Math.PI/2),0xb08a55,0,0,0]);
  _vGeo.handle=new THREE.CylinderGeometry(.025,.03,.48,5);_vGeo.blade=new THREE.BoxGeometry(.2,.11,.035);_vGeo.pick=new THREE.CylinderGeometry(.006,.052,.39,5);_vGeo.log=new THREE.CylinderGeometry(.07,.07,.48,6);_vGeo.sack=new THREE.SphereGeometry(.17,7,6);_vGeo.stone=new THREE.DodecahedronGeometry(.15,0);_vGeo.ready=true;return _vGeo}
 // Population only grows (housing cap); 96 slots is generous headroom. Villagers past the cap are simulated
 // but not rendered (slot = -1), so a huge population can never index the instance buffers out of bounds.
@@ -84,7 +96,7 @@ function villagerParts(){if(_villagerParts)return _villagerParts;const G=village
  const defs=[['body',G.body,G.cloth,1],['head',G.head,G.cloth,1],
   ...Object.entries(G.outfits).map(([name,geo])=>[name,geo,G.cloth,1]),
   ['pack',G.pack,G.cloth,0],['legL',G.leg,G.cloth,1],['legR',G.leg,G.cloth,1],
-  ['armL',G.arm,G.cloth,1],['armR',G.arm,G.cloth,1],['handle',G.handle,mats.wood,0],['blade',G.blade,mats.stone,0],['pick',G.pick,mats.stone,0],['log',G.log,mats.wood,0],['sack',G.sack,mats.sack,0],['stone',G.stone,mats.stone,0]];
+  ['armL',G.arm,G.cloth,1],['armR',G.arm,G.cloth,1],['handle',G.handle,mats.wood,0],['blade',G.blade,mats.stone,0],['pick',G.pick,mats.stone,0],['log',G.log,mats.wood,0],['sack',G.sack,mats.sack,0],['stone',G.stone,mats.stone,0],['cartBed',G.cartBed,G.cloth,1],['cartWheel',G.cartWheel,G.cloth,0]];
  for(const [name,geo,mat,cast] of defs){const im=new THREE.InstancedMesh(geo,mat,VILLAGER_CAPACITY);if(name==='body')for(let i=0;i<VILLAGER_CAPACITY;i++)im.setColorAt(i,mats.tunic[i%5].color);im.count=0;im.castShadow=!!cast;im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<VILLAGER_CAPACITY;i++)im.setMatrixAt(i,_hideMatrix);world.add(im);P[name]=im}
  _villagerParts=P;return P}
 function makeVillager(i){
@@ -97,9 +109,13 @@ function makeVillager(i){
  const lL=limb(-.095,.43,0,.38,G.leg),lR=limb(.095,.43,0,.38,G.leg),aL=limb(-.235,.78,0,.34,G.arm),aR=limb(.235,.78,0,.34,G.arm);
  const tool=new THREE.Group();const handle=new THREE.Mesh(G.handle,mats.wood);handle.rotation.z=-.45;tool.add(handle);const blade=new THREE.Mesh(G.blade,mats.stone);blade.position.set(.12,.18,0);blade.rotation.z=-.5;tool.add(blade);tool.position.set(.28,-.2,.02);aR.pivot.add(tool);
  const cargo=new THREE.Group();const log=new THREE.Mesh(G.log,mats.wood);log.rotation.z=Math.PI/2;log.position.y=.86;cargo.add(log);const sack=new THREE.Mesh(G.sack,mats.sack);sack.position.y=.86;cargo.add(sack);const stoneCargo=new THREE.Mesh(G.stone,mats.stone);stoneCargo.position.set(0,.86,.12);cargo.add(stoneCargo);cargo.visible=false;g.add(cargo);
+ const cart=new THREE.Group();cart.visible=false;
+ const cartBed=new THREE.Mesh(G.cartBed,G.cloth);cart.add(cartBed);
+ const cartWheel=new THREE.Mesh(G.cartWheel,G.cloth);cartWheel.position.set(0,.115,.78);cart.add(cartWheel);
+ g.add(cart);
  g.position.set(0,heightAt(0,0),0);
- return {mesh:g,body,head,legL:lL.pivot,legR:lR.pivot,armL:aL.pivot,armR:aR.pivot,tool,cargo,
-  _parts:{body,head,hood,pack,legL:lL.mesh,legR:lR.mesh,armL:aL.mesh,armR:aR.mesh,handle,blade,log,sack,stoneCargo},
+ return {mesh:g,body,head,legL:lL.pivot,legR:lR.pivot,armL:aL.pivot,armR:aR.pivot,tool,cargo,cart,cartWheel,
+  _parts:{body,head,hood,pack,legL:lL.mesh,legR:lR.mesh,armL:aL.mesh,armR:aR.mesh,handle,blade,log,sack,stoneCargo,cartBed,cartWheel},
   colorIndex:i%5,slot:-1,
   x:0,z:0,tx:0,tz:0,state:'idle',job:null,stride:0,phase:rnd()*6.28,carry:0,wait:rnd()*3,readyAt:0,homeX:0,homeZ:0,homeHouseKey:null}
 }
@@ -139,7 +155,8 @@ function syncVillagerInstance(v){if(v.slot<0)return;const P=villagerParts(),p=v.
  P.blade.setMatrixAt(s,kind&&kind!=='pick'?p.blade.matrixWorld:_hideMatrix);
  P.pick.setMatrixAt(s,kind==='pick'?p.blade.matrixWorld:_hideMatrix);
  P.body.setMatrixAt(s,p.body.matrixWorld);
- const on=v.cargo.visible;P.log.setMatrixAt(s,on&&p.log.visible?p.log.matrixWorld:_hideMatrix);P.sack.setMatrixAt(s,on&&p.sack.visible?p.sack.matrixWorld:_hideMatrix);P.stone.setMatrixAt(s,on&&p.stoneCargo.visible?p.stoneCargo.matrixWorld:_hideMatrix)}
+ const on=v.cargo.visible;P.log.setMatrixAt(s,on&&p.log.visible?p.log.matrixWorld:_hideMatrix);P.sack.setMatrixAt(s,on&&p.sack.visible?p.sack.matrixWorld:_hideMatrix);P.stone.setMatrixAt(s,on&&p.stoneCargo.visible?p.stoneCargo.matrixWorld:_hideMatrix);
+ const cartOn=v.cart?.visible;P.cartBed.setMatrixAt(s,cartOn?p.cartBed.matrixWorld:_hideMatrix);P.cartWheel.setMatrixAt(s,cartOn?p.cartWheel.matrixWorld:_hideMatrix)}
 function villagerOutfit(v){
  switch(v.state){
   case 'toPickup':case 'toSupply':case 'toSite':return 'porter';

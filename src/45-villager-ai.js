@@ -922,18 +922,21 @@ function stepVillagers(dt){
   // The outfit is parented to the head: its local offset stays fixed.
   // Rise over the supporting foot, settle when the feet are spread.
   const loaded=v.cargo.visible&&!working;
+  // 搬运工统一推车：只改变外观与姿态，不改携带量、速度或物流规则。
+  const pushing=loaded&&!!v.cart;
+  if(v.cart)v.cart.visible=pushing;
   const gait=moving?Math.sin(v.stride):0,pass=moving?Math.cos(v.stride):0;
-  const bob=moving?pass*pass*(loaded?.018:.031):Math.sin(v.phase*.7)*.009;
+  const bob=moving?pass*pass*(pushing?.012:loaded?.018:.031):Math.sin(v.phase*.7)*.009;
   v.body.position.y=.62+bob;v.head.position.y=.99+bob;
-  const swing=gait*(loaded?.47:.64);
+  const swing=gait*(pushing?.52:loaded?.47:.64);
   v.legL.rotation.x=swing;v.legR.rotation.x=-swing;
   // Project the support boot's sole and toe/heel onto the ground plane.
   const tilt=Math.sin(swing),hip=.004+.366*Math.cos(swing)+.0955*Math.abs(tilt);
   v.legL.position.y=hip+.027*tilt+Math.max(0,-pass)*.052;
   v.legR.position.y=hip-.027*tilt+Math.max(0,pass)*.052;
-  v.armL.rotation.x=loaded?-1.37:-gait*.48;
-  v.armR.rotation.x=loaded?-1.37:gait*.48;
-  v.armL.rotation.z=loaded?.31:0;v.armR.rotation.z=loaded?-.31:0;
+  v.armL.rotation.x=pushing?-.95:loaded?-1.37:-gait*.48;
+  v.armR.rotation.x=pushing?-.95:loaded?-1.37:gait*.48;
+  v.armL.rotation.z=pushing?-.05:loaded?.31:0;v.armR.rotation.z=pushing?.05:loaded?-.31:0;
   if(working){
    const target=v.state==='clearingSite'?clearingTarget(v.job.obstacles[v.job.obstacleIndex]):v.job.t||v.job.mesh?.position;
    if(target)v.mesh.rotation.y=Math.atan2((target.wx??target.x)-v.x,(target.wz??target.z)-v.z);
@@ -982,9 +985,19 @@ function stepVillagers(dt){
    v.tool.position.set(.12,-.45,.02);v.tool.rotation.z=Math.PI;
   }
   if(v.cargo.visible){
-   // Hold the load in front of the mittens, not inside the face and collar.
-   v.cargo.position.set(0,-.075+bob*.6,v._parts.stoneCargo.visible?.235:.355);
-   v.cargo.rotation.z=gait*.035;
+   if(pushing){
+    // Cargo rides low inside the barrow tray instead of being held against the face.
+    v.cargo.position.set(0,-.455+bob*.4,.56);
+    v.cargo.rotation.z=0;
+   }else{
+    // Hold the load in front of the mittens, not inside the face and collar.
+    v.cargo.position.set(0,-.075+bob*.6,v._parts.stoneCargo.visible?.235:.355);
+    v.cargo.rotation.z=gait*.035;
+   }
+  }
+  if(pushing){
+   v.cart.rotation.x=gait*.012;
+   v.cartWheel.rotation.x=-v.stride/.115;
   }
   syncVillagerInstance(v);
  }
