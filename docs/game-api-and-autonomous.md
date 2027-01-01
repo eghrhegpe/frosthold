@@ -156,7 +156,7 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 | `node tests/persistence-robustness.mjs` | **14/14 passed** |
 | `node tests/persistence-building-id.mjs` | **18/18 passed** |
 | `python3 tests/audit.py frosthold-threejs.html` | 合并 UI-1 前全量 **269/269 passed**（402.2s，含 S37 7/7、S38 8/8）；合并 `origin/main` UI-1 后定向 s10/s11/s33/s37 **33/33**、s38 **8/8**；本轮 `s42` **14/14 passed**（见下） |
-| `node tests/snapshot.mjs` | **10/10 passed**（Phase C 快照捕获/恢复、在途施工、狼群事件、分支隔离、拒绝安全性、比较/摘要、分支清障回档岩石恢复、SN10 待建道路与施工任务恢复） |
+| `node tests/snapshot.mjs` | **11/11 passed**（Phase C 快照捕获/恢复、在途施工、狼群事件、分支隔离、拒绝安全性、比较/摘要、分支清障回档岩石恢复、SN10 待建道路与施工任务恢复、SN11 统一拆除排队清障任务恢复） |
 | `node experiments/snapshot-benchmark.mjs --rounds 15` | 通过：恢复中位 3.21ms，对比动作账本重放 3698.1ms（约 1152×） |
 | `node experiments/beam-search.mjs --width 2 --depth 3 --interval 60 --seed 11` | 通过：27 候选/32 恢复，最优路线重放终局一致 |
 | `node experiments/search-compare.mjs --seeds=11,23,37 --depth 3 --interval 60 --mcts-iters=24` | 通过：MCTS it24 在种子 11/23 超过 Beam w2，种子 37 打平；全部重放一致 |
@@ -181,5 +181,5 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 - 规则策略的“仓容≥85% 扩仓”在种子 11/23 没成功扩仓，原因是当时木材不够；这符合真实资源约束，但也说明规则没有提前为粮仓留木材（观察到最终仓容 96% 才停在 20 木门槛附近，是下一轮可改进的策略点，不是经济规则问题）。
 - 时间/随机事件验收只覆盖 5 年；50 人、10 年、多季节/多霜冻序列尚未跑。
 - 连片耕地已改走 `GameAPI.buildArea`：64 格中位从 201.3ms 降到 8.8ms（复跑 9.2ms，约 22–23×），全局检查一次、逐格局部检查并复用统一 `placeBuilding`，顺序部分成功语义与逐格 build 完整状态一致；批量提交后浏览器仍停留在放置模式并可继续预览下一块（见 `docs/plot-batch-benchmark.md`）。
-- 发现历史 `tests/touch_browser.py` 仍使用改版前的 `[data-mobile-tool]` 选择器，在当前主线会超时（与本次 `buildArea` 无关）；本轮未改写该旧脚本，改用 `s44` 以当前移动端 UI 覆盖新增的触屏连片耕地确认/预览路径。
+- 历史 `tests/touch_browser.py` 已落后当前主线：仍使用 `[data-mobile-tool]` / `#mobileToolInfo` 旧选择器，且假设道路确认后立即成为 `t.road`、未考虑起始道路；`tools/test-matrix.json` 的 `browser` 组还向它传入脚本不接受的 HTML 位置参数。该脚本本轮未改写，交由 `s44`/`s45` 覆盖当前移动端流程。
 - 旧实验 loader `village-depth.mjs` / `five-village-experience.mjs` 已修复 seed 注入；旧 `docs/village-depth.md` 归档数字需注意是修复前结果。
