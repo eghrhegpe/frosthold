@@ -40,11 +40,11 @@ function p2NutritionCoverage(){
   for(const k of P2_NUTRITION_KINDS)out[k]=clamp(p2NutritionKindStock(ft,k)/need,0,1);
   return out;
 }
-function p2NutritionInit(){
-  const coverage=p2NutritionCoverage();
+function p2NutritionInit(coverage){
   let rate=resources.nutritionRate;
   const valid=rate&&typeof rate==='object'&&P2_NUTRITION_KINDS.every(k=>Number.isFinite(rate[k]));
-  if(!valid)rate={};
+  // Valid EMA rates only need clamping; stock coverage is read when seeding missing/invalid rates.
+  if(!valid){rate={};coverage??=p2NutritionCoverage();}
   for(const k of P2_NUTRITION_KINDS)rate[k]=valid?clamp(rate[k],0,1):coverage[k];
   resources.nutritionRate=rate;
   return rate;
@@ -88,7 +88,7 @@ function p2WellbeingTargets(){
 function p2WellbeingStep(dt){
   // 先把每个品类的人均覆盖平滑进 nutritionRate，再按平滑后的满足率算健康目标。
   const coverage=p2NutritionCoverage();
-  const rate=p2NutritionInit();
+  const rate=p2NutritionInit(coverage);
   const a=1-Math.exp(-dt/P2_NUTRITION_SMOOTH);
   for(const k of P2_NUTRITION_KINDS)rate[k]=clamp(rate[k]+(coverage[k]-rate[k])*a,0,1);
   const t=p2WellbeingTargets(),step=P2_WELLBEING_DRIFT*dt;
