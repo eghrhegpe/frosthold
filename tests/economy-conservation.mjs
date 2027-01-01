@@ -68,7 +68,8 @@ globalThis.__sim = {
   get savedRaw(){return localStorage.getItem('frosthold-three-save')},
   set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
   save, load, placeBuilding, canPlace, seedBuild, stepWorld, inspect, demolishSelected,
-  finishLot, offerBuildingInputLot, buildingInputTotal, buildingAcceptsInput,
+  finishLot, offerBuildingInputLot, buildingInputTotal, buildingAcceptsInput, productionTargets, productionJobOpen, productionJobStopped,
+  setRoleCapForTest(value){roleCaps.blacksmith=value;},
   installFieldDropRecorder(rec){ __fieldDropRecorder = rec; },
   installDropGoodsHook(){
     if (dropGoods.__mcFieldHook) return;
@@ -351,6 +352,52 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   const remove=build?.ok&&api.execute({type:'demolish',buildingId:build.result.buildingId});
   check('EC4 actual 石基民居下单扣20石、取消当前不重复退款',!!build?.ok&&funded.stone>=20&&sim.deliveries.stone>=20&&paid===funded.stone-20&&!!remove?.ok&&snap(sim).stone===paid,{site:fundedSite,build,remove,before:funded.stone,paid,final:snap(sim).stone,arrived,delivered:sim.deliveries.stone});
 }
+// ============ 5A) Ore ownership / tool capacity persistence (independent of auto goal policy) ============
+{
+  const sim=boot();resetActors(sim);sim.groundLots.length=0;
+  const mine=addBuilding(sim,'mine'),smith=addBuilding(sim,'blacksmith');
+  check('EC5A.0 真实矿场与铁匠夹具可放置',!!mine&&!!smith);
+  if(mine&&smith){
+    mine.active=smith.active=true;smith.stopAt=30;smith.inputs={ore:0,wood:1};
+    sim.resources.tools=29;sim.resources.ore=2;
+    const before=sim.productionTargets(),v=sim.villagers[0];
+    const lot=sim.offerBuildingInputLot(v,smith,'ore');
+    const transit=sim.productionTargets();
+    smith.active=false;const disabledTransit=sim.productionTargets();smith.active=true;
+    if(lot){v.lot=lot;v.state='return';v.job=null;sim.finishLot(v);}
+    const local=sim.productionTargets();
+    check('EC5A.1 真实补料中央→在途→本地，矿石实物与计划库存均保持2，不重复开矿',
+      !!lot&&before.ore.target===2&&[before,transit,local].every(t=>t.ore.stock===2&&t.ore.physicalStock===2)
+      &&before.ore.central===2&&transit.ore.committedTransit===2&&local.ore.committedLocal===2&&sim.resources.ore===0&&smith.inputs.ore===2&&!sim.productionJobOpen(mine)&&sim.productionJobStopped(mine),
+      {before,transit,local});
+    check('EC5A.2 暂停目的地的在途货保留实物，不计有效承诺',
+      disabledTransit.ore.physicalStock===2&&disabledTransit.ore.stock===0&&disabledTransit.ore.strandedTransit===2,disabledTransit.ore);
+    smith.active=false;const paused=sim.productionTargets();
+    smith.active=true;smith.staffLimit=0;const zero=sim.productionTargets();
+    smith.staffLimit=1;sim.setRoleCapForTest(0);const cap0=sim.productionTargets();
+    sim.setRoleCapForTest(1);
+    check('EC5A.3 暂停/编制零/职业上限零：本地矿保留实物，不抵有效承诺',
+      [paused,zero,cap0].every(t=>t.ore.physicalStock===2&&t.ore.stock===0&&t.ore.strandedLocal===2),
+      {paused:paused.ore,zero:zero.ore,cap0:cap0.ore});
+    smith.stopAt=29;
+    const manualStopped=sim.productionTargets();
+    check('EC5A.8 当前手动停产的缓存仍是实物而非预计消耗',manualStopped.ore.stock===0&&manualStopped.ore.physicalStock===2);
+    smith.stopAt=30;
+    const ok=sim.p2.jobs.blacksmith.work(v,smith),made=sim.productionTargets(),product=sim.groundLots.find(l=>l.kind==='tool');
+    check('EC5A.4 实际工序矿-2木-1，成品待运+1，缺口归零',ok&&smith.inputs.ore===0&&smith.inputs.wood===0&&made.ore.physicalStock===0&&made.tools.pending===1&&made.tools.demand===0&&!!product);
+    if(product){const w=sim.villagers[1];w.lot=product;product.worker=w;w.state='return';sim.finishLot(w);}
+    check('EC5A.5 工具实际入库30、交付+1，批次恰一次',sim.resources.tools===30&&sim.deliveries.tools===1&&sim.productionTargets().tools.pending===0);
+  }
+}
+{
+ const sim=boot();sim.resources.tools=34;
+ const cap=sim.p2.tools.cap(),saved=sim.save(),loaded=sim.load();
+ check('EC5A.6 动态仓容回落后读档不丢已有工具',cap===30&&saved&&loaded&&sim.resources.tools===34&&sim.productionTargets().tools.demand===0);
+ const v=sim.villagers[0],lot={kind:'tool',amount:1,id:999999,worker:v};sim.groundLots.push(lot);v.lot=lot;v.state='return';
+ const before=sim.deliveries.tools;sim.finishLot(v);
+ check('EC5A.7 超仓容旧库存不能继续入库，也不丢待运工具',sim.resources.tools===34&&sim.deliveries.tools===before&&sim.groundLots.includes(lot)&&lot.amount===1);
+}
+
 if(process.argv.includes('--quick')){
   console.log('ECONOMY-CONSERVATION-QUICK: '+pass+'/'+(pass+fail)+' passed');
   process.exit(fail===0?0:1);
