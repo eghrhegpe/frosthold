@@ -39,7 +39,7 @@
 
     const healthFactors = [
       `营养满足 ${t.nutritionPct}%（${kinds}）`,
-      t.starving ? '断粮 −40（食物为 0）' : '断粮 −40 未触发',
+      t.starving ? '断粮 −40（食物为 0）' : (t.foodZero && t.famineGrace > 0 ? `断粮宽限剩余 ${Math.ceil(t.famineGrace)}s` : '断粮 −40 未触发'),
     ];
 
     const warmFactor = t.warm

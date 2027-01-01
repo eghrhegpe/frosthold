@@ -1,6 +1,8 @@
 // ===== P2 2.3：健康与幸福度（health / happiness，0–100） =====
 // 契约（2026-12-29 P1 修订：健康不再是「每类库存 ≥1」的开关）：
 //   resources.health    0–100，初始 85；目标 = clamp(40 + 60 × 人均营养满足率 − 断粮惩罚(食物为 0 时 −40), 0, 100)
+//   resources.famineGrace  0–90：殖民地一次性断粮宽限秒数（新开局 90s，旧档缺字段按 90 回填）；食物为 0 时逐 tick 消耗，
+//       耗尽前 starving=false（不施加 −40 断粮惩罚），耗尽后按原公式；食物 >0 不消耗宽限。
 //   resources.happiness 0–100，初始 85；目标 = clamp(70 + 温暖(非冬季或冬季木柴>0 ? +10 : -25) + 工具(>0 ? +5 : -15) - 破门记忆(120 s 内 -20), 0, 100)
 //   resources.nutritionRate  {grain,vegetable,protein,fruit} 各项 0–1：该品类的人均可得性（存量 ÷ (人口 × 0.5)）按 20 s 时间常数平滑。
 //       人均营养满足率 = 四项 rate 的平均值（0–1），不是「库存里有没有这一品类」。
@@ -25,12 +27,14 @@ const P2_NUTRITION_SMOOTH=20;       // 满足率 EMA 时间常数（秒）
 const P2_HEALTH_GROWTH_MIN=50;
 const P2_HEALTH_DECLINE_MAX=25;
 const P2_DECLINE_INTERVAL=40;
+const P2_FAMINE_GRACE=90;
 
 // 新开局默认 + 旧存档读档回填：p2.ensureResource 同时负责当前会话与 load() 后的重填
 // （读档时 resources 被存档对象整体替换，见 60-persistence-loop.js）。
 p2.ensureResource('health',P2_WELLBEING_INIT,Number.isFinite);
 p2.ensureResource('happiness',P2_WELLBEING_INIT,Number.isFinite);
 p2.ensureResource('lastBreachAt',-1e9,Number.isFinite);
+p2.ensureResource('famineGrace',P2_FAMINE_GRACE,v=>Number.isFinite(v)&&v>=0);
 
 // 当前库存能支撑的人均营养覆盖（0..1/品类）。人口至少按 1 人算，避免空聚落除零。
 function p2NutritionCoverage(){
@@ -77,10 +81,12 @@ function p2WellbeingTargets(){
   const warm=!winter||(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))>0;
   const hasTools=(resources.tools??0)>0;
   const breach=gameTime-(resources.lastBreachAt??-1e9)<P2_BREACH_WINDOW;
-  const starving=(resources.food??0)<=0;
+  const famineGrace=Math.max(0,Number(resources.famineGrace)||0);
+  const foodZero=(resources.food??0)<=0;
+  const starving=foodZero&&famineGrace<=1e-9;
   return {
     variety,nutrition,nutritionBase:nutrition,marketNutritionExtra:marketExtra,
-    nutritionPct:Math.round(effectiveNutrition*100),starving,winter,warm,hasTools,breach,
+    nutritionPct:Math.round(effectiveNutrition*100),starving,foodZero,famineGrace,winter,warm,hasTools,breach,
     health:clamp(40+60*effectiveNutrition-(starving?40:0),0,100),
     happiness:clamp(70+(warm?10:-25)+(hasTools?5:-15)-(breach?20:0),0,100),
   };
@@ -91,6 +97,7 @@ function p2WellbeingStep(dt){
   const rate=p2NutritionInit();
   const a=1-Math.exp(-dt/P2_NUTRITION_SMOOTH);
   for(const k of P2_NUTRITION_KINDS)rate[k]=clamp(rate[k]+(coverage[k]-rate[k])*a,0,1);
+  if((resources.food??0)<=0&&(resources.famineGrace??0)>0)resources.famineGrace=Math.max(0,resources.famineGrace-dt);
   const t=p2WellbeingTargets(),step=P2_WELLBEING_DRIFT*dt;
   const move=(v,target)=>{const d=target-v;return Math.abs(d)<=step?target:v+Math.sign(d)*step};
   resources.health=clamp(move(resources.health??P2_WELLBEING_INIT,t.health),0,100);
@@ -117,7 +124,7 @@ function p2PopulationDeclineStep(dt){
 
 p2.workInterval=p2WorkInterval;
 p2.onStep(p2WellbeingStep);
-p2.wellbeing={targets:p2WellbeingTargets,mood:p2WellbeingMood,nutritionCoverage:p2NutritionCoverage,
+p2.wellbeing={targets:p2WellbeingTargets,mood:p2WellbeingMood,nutritionCoverage:p2NutritionCoverage,famineGrace:P2_FAMINE_GRACE,
   allowsGrowth:p2HealthAllowsGrowth,declineStep:p2PopulationDeclineStep};
 
 p2.afterLoad.push(()=>{

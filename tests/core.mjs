@@ -3081,8 +3081,10 @@ function scriptedRun() {
   const tOne = sim.p2.wellbeing.targets();           // cov all .4 -> 64 (旧模型此处是 100)
   setFoodN({ grain: 3, vegetable: 3, protein: 3, fruit: 3 });
   const tFull = sim.p2.wellbeing.targets();          // cov all 1 -> 100
-  // EMA 平滑 + 断粮惩罚：满仓 → 清零后 fast(20)，满足率衰减 ~e^-1，健康目标 40+60·e^-1−40 ≈ 22.07
+  // EMA 平滑 + 断粮惩罚：显式耗尽断粮宽限（宽限契约见 tests/zero-start.mjs 的参数化用例），
+  // 锁定既有断粮公式：满仓 → 清零后 fast(20)，满足率衰减 ~e^-1，健康目标 40+60·e^-1−40 ≈ 22.07
   setFoodN({ grain: 0, vegetable: 0, protein: 0, fruit: 0 });
+  sim.resources.famineGrace = 0;
   sim.resources.nutritionRate = { grain: 1, vegetable: 1, protein: 1, fruit: 1 };
   sim.resources.health = 100;
   sim.fast(20, 0.05);
@@ -3271,7 +3273,8 @@ function scriptedRun() {
   sim.fast(15, 0.05);
   const grewPop = sim.villagers.length;                // healthy + food 30 -> one arrival (consumes 10)
   const foodAfterGrowth = sim.resources.food;
-  // 断粮：健康跌向 0，跌破 25 后每 40 s 走一人
+  // 断粮：显式耗尽宽限后锁定既有流失曲线：健康跌向 0，跌破 25 后每 40 s 走一人
+  sim.resources.famineGrace = 0;
   sim.resources.foodTypes = { grain: 0, vegetable: 0, protein: 0, fruit: 0 }; sim.resources.food = 0;
   sim.fast(60, 0.05);
   const dropPop = sim.villagers.length;
