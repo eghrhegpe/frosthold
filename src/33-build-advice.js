@@ -54,7 +54,10 @@ function buildingNominalCycle(key){
  return 0;
 }
 function buildingFact(key){
- if(key==='road')return '';
+ if(key==='road')return `移速 +${Math.round((ROAD_SPEED_MULT-1)*100)}%`;
+ if(key==='watch')return `射程 ${WATCH_RANGE_CELLS} 格 · 每秒伤害 ${WATCH_DAMAGE_PER_SEC}`;
+ if(key==='market')return `效率 +${Math.round(MARKET_YIELD_BONUS*100)}% · 半径 ${MARKET_RADIUS} 格`;
+ if(key==='tradingPost')return `商队每 ${TRADE_VISIT_INTERVAL} 秒到访`;
  const def=buildingDefs[key];if(!def)return '';
  const recipe=typeof industryRecipeOf==='function'?industryRecipeOf(key):null;
  const outs=recipe?Object.entries(recipe.outputs).filter(([,v])=>Number(v)>0):[];

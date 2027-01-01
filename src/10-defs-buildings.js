@@ -1,4 +1,5 @@
 // 世界基线与存档槽在 00-scenario.js 统一声明；这里只定义建筑数据。
+const WATCH_RANGE_CELLS=9,WATCH_DAMAGE_PER_SEC=3,ROAD_SPEED_MULT=1.35;
 const depotCenter={x:1.8,z:1.8};
 const fieldSurface={half:1.42,top:.14};
 const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮磨成面粉（不可直接食用，供面包房烘焙）。",jobs:1},granary:{label:'粮仓',cost:{wood:20},w:2,d:2,storageCapacity:120,desc:'搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',beds:3,cost:{wood:25},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
