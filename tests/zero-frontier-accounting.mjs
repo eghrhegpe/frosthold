@@ -3,10 +3,9 @@
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {observeHJob,hSourceObserver} from '../experiments/zero-frontier-accounting.mjs';
-import {ZERO} from '../experiments/economy-accounting.mjs';
 export function runFrontierOracleContracts(){
  let checks=0;
- const base=(stock={},mult=1)=>({resources:{...ZERO(),...stock},buildings:[],groundLots:[],p2:{nonToolYieldMult:()=>mult},treeRecords:[],removedTrees:new Set(),stumps:new Set(),saplingIds:new Map(),clearedRock:new Set(),year:1,seasonIndex:0});
+ const base=(stock={},mult=1)=>({resources:{food:0,wood:0,firewood:0,stone:0,ore:0,tools:0,...stock},buildings:[],groundLots:[],p2:{nonToolYieldMult:()=>mult},treeRecords:[],removedTrees:new Set(),stumps:new Set(),saplingIds:new Map(),clearedRock:new Set(),year:1,seasonIndex:0});
  function recipe(name,sim,fn,match,v={},b={type:name}){const r=observeHJob(sim,name,{},fn,v,b);assert.equal(r.matched,match,name+' '+JSON.stringify(r));checks++;return r;}
  function wood(inQty,outQty,m=1,match=true){const s=base({wood:4},m);recipe('woodcutter',s,()=>{s.resources.wood-=inQty;s.resources.firewood+=outQty;return true;},match);}
  wood(1,8);wood(1,8.4,1.05);wood(2,4,1,false);wood(1,7,1,false);

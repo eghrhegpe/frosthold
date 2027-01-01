@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {extractTests,scanTests,scanFiles} from '../tools/dedupe-scan.mjs';
+import {runFrontierOracleContracts} from './zero-frontier-accounting.mjs';
 import {matrix,select,diffPaths,dependencies,dependenciesForGroup,fingerprint,resultOK,reusable,checkReuse,readBaseline,writeBaseline,verifyAndAdvanceBaseline,defaultBaselineFile,defaultCacheDir,cacheLayout,executeGroupWithCache,parseOptions,planMetrics,planWarnings,resultWarnings,historyLowHit,runtime,mainWorktreeRoot,baselineLockDir,baselineLockKey,acquireFlightLock} from '../tools/test-plan.mjs';
 let passed=0;const test=(label,fn)=>{fn();console.log('PASS',label);passed++;};
 const ids=(files,mode)=>select(files,mode).selected.map(g=>g.id),must=(files,expected)=>{const chosen=ids(files);for(const x of expected)assert.ok(chosen.includes(x),`${files}: missing ${x}`);};
@@ -25,8 +26,8 @@ const cases=[
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
 test('known industry economics research selects short validation, unknown neighbours stay fail safe',()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
- const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs','experiments/zero-frontier-research.mjs'];
- const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios'],['experiments/fixtures/industry-economics/stage-anchors.json','experimental-stage-anchors-not-golden','original'],['experiments/fixtures/industry-economics/zero-frontier.json','zero-resource-frontier-experiment-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-layout.json','zero-resource-frontier-layout-study-not-golden','infrastructure']];
+ const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs','experiments/zero-frontier-research.mjs','experiments/zero-frontier-accounting.mjs','tests/zero-frontier-accounting.mjs'];
+ const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios'],['experiments/fixtures/industry-economics/stage-anchors.json','experimental-stage-anchors-not-golden','original'],['experiments/fixtures/industry-economics/zero-frontier.json','zero-resource-frontier-experiment-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-layout.json','zero-resource-frontier-layout-study-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-tool-chain.json','zero-resource-frontier-tool-chain-not-golden','infrastructure']];
  const known=[...scripts,...fixtures.map(([p])=>p)];
  for(const p of known){assert.deepEqual(ids([p]),['selector','budget']);assert.deepEqual(select([p]).unknown,[]);}
  assert.deepEqual(ids(known),['selector','budget']);
@@ -51,9 +52,13 @@ test('known industry economics research selects short validation, unknown neighb
  assert.match(layouts.productionBasis,/^[0-9a-f]{40}$/);assert.deepEqual(layouts.rounds.map(r=>r.runs.length),[4,2]);
  for(const round of layouts.rounds){assert.match(round.testedResearchHead,/^[0-9a-f]{40}$/);assert.match(round.testedSourceTree,/^[0-9a-f]{40}$/);assert.ok(round.runs.every(r=>r.limit===360&&r.periods.length===4&&Array.isArray(r.actions)&&r.actions.every(a=>typeof a.ok==='boolean')&&Object.values(r.initial).every(v=>v===0)&&Object.values(r.initialFoodTypes).every(v=>v===0)&&r.initialSites.length===1&&r.initialSites[0].type==='hall'&&r.initialSites[0].progress===0&&/^[0-9a-f]{64}$/.test(r.variantSourceSha256)&&Math.abs(r.metrics.earlyFoodShortfallSeconds+r.metrics.laterFoodShortfallSeconds-r.periods.reduce((n,p)=>n+p.foodShortfallSeconds,0))<.005));}
  for(const seed of [11,37]){const arms=layouts.rounds.flatMap(round=>round.runs.filter(r=>r.seed===seed));assert.equal(arms.length,3);assert.deepEqual(arms.map(r=>r.layout),['stock','near-60','near-60']);assert.deepEqual(arms.map(r=>r.policy),['local-floor','local-floor','field-first']);for(const k of ['trees','rockCells','rockUnits','rockHash'])assert.ok(arms.every(r=>r.initialMap[k]===arms[0].initialMap[k]));assert.equal(arms[1].variantSourceSha256,arms[2].variantSourceSha256);assert.deepEqual(arms[1].initialMap.layoutPlan,arms[2].initialMap.layoutPlan);}
+ const tools=JSON.parse(fs.readFileSync(path.join(root,'experiments/fixtures/industry-economics/zero-frontier-tool-chain.json'),'utf8'));
+ assert.match(tools.productionBasis,/^[0-9a-f]{40}$/);assert.match(tools.base,/^[0-9a-f]{40}$/);assert.match(tools.sourceTree,/^[0-9a-f]{40}$/);assert.deepEqual(tools.runs.map(r=>r.seed),[11,37]);
+ for(const r of tools.runs){assert.equal(r.limit,720);assert.equal(r.periods.length,8);assert.deepEqual(r.periods.map(p=>p.year+':'+p.season),['1:0','1:1','1:2','1:3','2:0','2:1','2:2','2:3']);assert.ok(Object.values(r.initial).every(v=>v===0)&&Object.values(r.initialFoodTypes).every(v=>v===0)&&r.initialSites.length===1&&r.initialSites[0].type==='hall'&&r.initialSites[0].progress===0);assert.match(r.variantSourceSha256,/^[0-9a-f]{64}$/);assert.ok(r.phaseEvidence.firstYearLive&&r.phaseEvidence.end&&Array.isArray(r.phaseEvidence.treeTransitions)&&Array.isArray(r.phaseEvidence.sourceReceipts)&&r.phaseEvidence.negativeControls.every(n=>n.ok===false&&n.unchanged));assert.ok(Math.abs(r.metrics.earlyFoodShortfallSeconds+r.metrics.laterFoodShortfallSeconds-r.periods.reduce((n,p)=>n+p.foodShortfallSeconds,0))<.005);}
+ assert.equal(runFrontierOracleContracts(),30); // Independent short source/recipe positive and fault controls.
  // Research evidence shape and provenance, not a requirement to reproduce historical outcomes.
  const selector=matrix.groups.find(g=>g.id==='selector');for(const p of known)assert.ok(selector.cacheInputs.includes(p));
- for(const p of ['experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak','experiments/industry-stage-anchors-extra.mjs','experiments/fixtures/industry-economics/stage-anchors.json.bak','experiments/zero-frontier-other.mjs','experiments/fixtures/industry-economics/zero-frontier.json.bak','experiments/fixtures/industry-economics/zero-frontier-layout.json.bak']){
+ for(const p of ['experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak','experiments/industry-stage-anchors-extra.mjs','experiments/fixtures/industry-economics/stage-anchors.json.bak','experiments/zero-frontier-other.mjs','experiments/fixtures/industry-economics/zero-frontier.json.bak','experiments/fixtures/industry-economics/zero-frontier-layout.json.bak','experiments/fixtures/industry-economics/zero-frontier-tool-chain.json.bak','experiments/zero-frontier-accounting-extra.mjs']){
   const mixed=select([...known,p]);assert.deepEqual(mixed.unknown,[p]);for(const id of [...matrix.full,'browser'])assert.ok(mixed.selected.some(g=>g.id===id));
  }
  // The exact research mapping cannot suppress production/shared-dependency selection.
@@ -70,7 +75,8 @@ test('shared test oracle changes select real short consumers and report pending 
  assert.ok(rules.commands.some(a=>JSON.stringify(a)===JSON.stringify(['node','tests/house-upgrade.mjs'])));
  assert.deepEqual(allGroups(['tests/house-upgrade.mjs']),['rules']);
  assert.deepEqual(allGroups([balance]),['economy-quick','rules']);
- assert.deepEqual(allGroups([accounting]),['economy-quick','labor-ledger']);
+ assert.deepEqual(allGroups([accounting]),['selector','economy-quick','labor-ledger']); // Selector executes the transitive H research oracle contracts.
+ assert.ok(matrix.groups.find(g=>g.id==='selector').cacheInputs.includes(accounting));
  assert.ok(allGroups([equivalence]).includes('core'),'existing actual T59 gate must not be shortened');
  const pending=(p,mode='changed')=>select([p],mode).deferred.map(g=>[g.id,g.requiredMode]);
  assert.deepEqual(pending(balance),[['core','full'],['economy-full','full']]);
