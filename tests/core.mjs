@@ -3492,8 +3492,8 @@ function scriptedRun() {
  check('T12.12 木屋保温：heatBase 来自 house，insulation=1',
    wood&&wood.heatBase===sim.buildingDefs.house.heatBase&&wood.insulation===1,wood);
  const stone=sim.residentialHeatSpec({type:'house',variant:'stone'});
- check('T12.12 石基住宅保温：definition 走 stoneHouse，insulation=0.6 且 heatBase 一致',
-   stone&&stone.heatBase===wood.heatBase&&stone.insulation===0.6,stone);
+ check('T12.12 石基住宅保温：definition 走 stoneHouse，insulation=1 且 heatBase 一致',
+   stone&&stone.heatBase===wood.heatBase&&stone.insulation===1,stone);
  const legacyStone=sim.residentialHeatSpec({type:'house',stone:true});
  check('T12.12 旧内存态 b.stone=true 等价 stone 变体保温',
    legacyStone&&legacyStone.heatBase===stone.heatBase&&legacyStone.insulation===stone.insulation,legacyStone);
@@ -6740,7 +6740,7 @@ simCount+=8;
     stone: sim.p2.housingHeat.capacity({type:'house',variant:'stone'}),
     dorm: sim.p2.housingHeat.capacity({type:'dorm',variant:undefined}),
   };
-  const capOk = caps.hall === 6 && caps.house === 4 && caps.stone === 2 && caps.dorm === 6;
+  const capOk = caps.hall === 6 && caps.house === 4 && caps.stone === 4 && caps.dorm === 6;
   const spot = firstSpot(sim, 'house');
   let emptyHouse = null;
   if (spot) { sim.seedBuild('house', spot[0], spot[1]); emptyHouse = sim.buildings.at(-1); }
@@ -6752,7 +6752,7 @@ simCount+=8;
   const emptyOk = !!emptyHouse && (emptyHouse.inputs.firewood || 0) === 0 && (hall.inputs.firewood || 0) === 0
     && !sim.residentialFuelWants(emptyHouse) && !sim.residentialFuelWants(hall)
     && !sim.offerResidentialFuelSupply(sim.villagers[0], [hall, emptyHouse], new Set());
-  check('T64.1 住宅柴垛容量按整冬热负荷取 2 柴整数倍（议事厅6/木屋4/石基2/宿舍6）；空置住宅与空置议事厅不补柴',
+  check('T64.1 住宅柴垛容量按整冬热负荷取 2 柴整数倍（议事厅6/木屋4/石基4/宿舍6）；空置住宅与空置议事厅不补柴',
     capOk && emptyOk, { caps, emptyHouseLocal: emptyHouse?.inputs?.firewood, hallLocal: hall.inputs.firewood });
 }
 

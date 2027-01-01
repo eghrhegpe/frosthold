@@ -122,7 +122,7 @@ function renderPage(){
   quickPanel(content,activePage);
   return;
  }
- const cap=5+buildings.filter(b=>b.type==='house'&&b.progress===1).length*3;
+ const cap=popCap();
  if(lesson&&activePage==='lesson'){renderLesson(content)}else if(activePage==='economy'){content.innerHTML=economyPage()}else if(activePage==='overview'){
   const completed=buildings.filter(b=>b.progress>=1).length,constructing=buildings.filter(b=>b.progress<1).length;
   const lowFood=resources.food<20?`<div class="overview-alert overview-alert-food">⚠ 存粮告急：当前存粮 ${Math.floor(resources.food)}（低于 20），居民将停止增长，请暂停扩建或增建农田。</div>`:'';

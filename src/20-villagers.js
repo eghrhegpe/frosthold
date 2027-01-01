@@ -182,13 +182,13 @@ function spawnVillager(){const spots=getHomeSpots().filter(s=>{const t=grid[Math
 function removeLastVillager(){if(!villagers.length)return null;const v=villagers[villagers.length-1];releaseHome(v);releaseVillager(v);if(v.slot>=0){_nextVillagerSlot=Math.max(0,Math.min(_nextVillagerSlot,v.slot));v.slot=-1}villagers.pop();commitVillagerInstances();return v}
 
 // ===== R3 P1-1 住房入住语义（最小床位账，2026-12-29 实验分支）=====
-// 议事厅承载初始 5 个安置名额，每栋完工民居 3 个床位。homeHouseKey 只做床位归属与对账，
+// 议事厅承载初始 5 个安置名额，完工民居按建筑定义提供床位。homeHouseKey 只做床位归属与对账，
 // 不驱动回家行为、不代表家庭/生育；homeX/homeZ 仍是出生与空闲行走点（见 getHomeSpots）。
-const HALL_BEDS=5, HOUSE_BEDS=3;
+const HALL_BEDS=5, HOUSE_BEDS=buildingDefs.house.beds;
 function houseKey(b){return `${b.x},${b.z}`}
 function hallBuilding(){return buildings.find(b=>b.type==='hall')}
 function completedHouses(){return buildings.filter(b=>b.type==='house'&&b.progress===1&&b.active!==false)}
-function houseBeds(){return completedHouses().length*HOUSE_BEDS}
+function houseBeds(){return completedHouses().reduce((n,b)=>n+houseCapacity(b),0)}
 function houseOccupants(){return completedHouses().reduce((n,b)=>n+(b.occupants||0),0)}
 function hallOccupants(){const h=hallBuilding();return h?(h.occupants||0):0}
 function totalBeds(){return HALL_BEDS+houseBeds()}
@@ -199,7 +199,7 @@ function assignHome(v){
  const cands=[];
  const hall=hallBuilding();
  if(hall&&hall.progress===1)cands.push({b:hall,cap:HALL_BEDS});
- for(const b of completedHouses())cands.push({b,cap:HOUSE_BEDS});
+ for(const b of completedHouses())cands.push({b,cap:houseCapacity(b)});
  const free=cands.filter(c=>(c.b.occupants||0)<c.cap);
  if(!free.length){v.homeHouseKey=null;return null}
  free.sort((a,c)=>{
@@ -227,7 +227,7 @@ function reassignDisplacedHomes(vs){
  for(const v of vs)if(!v.homeHouseKey)assignHome(v);
 }
 // 读档对账：有 homeHouses 时按村民下标恢复；旧档缺字段或长度不符时，
-// 按“议事厅 5 床 → 民居按 buildings 存档顺序每栋 ≤3”推断（标注 resources.homeHousesInferred）。
+// 按“议事厅 5 床 → 民居按 buildings 存档顺序按各栋床位”推断（标注 resources.homeHousesInferred）。
 // 只重建床位账，不增删人口、不改 popCap；无法解析或超床位的 key 置空，绝不抛异常中断读档。
 function migrateHousingOccupancy(savedKeys){
  for(const b of buildings)if(b.type==='hall'||b.type==='house')b.occupants=0;
@@ -245,13 +245,13 @@ function migrateHousingOccupancy(savedKeys){
   let cursor=0;
   const fill=(b,cap)=>{if(!b)return;const k=houseKey(b);let n=0;while(n<cap&&cursor<villagers.length){villagers[cursor++].homeHouseKey=k;n++}};
   fill(hall,HALL_BEDS);
-  for(const h of houses)fill(h,HOUSE_BEDS);
+  for(const h of houses)fill(h,houseCapacity(h));
  }
  let assigned=0;
  for(const v of villagers){
   const b=v.homeHouseKey?buildings.find(x=>houseKey(x)===v.homeHouseKey):null;
   if(!b){v.homeHouseKey=null;continue}
-  const cap=b.type==='hall'?HALL_BEDS:HOUSE_BEDS;
+  const cap=b.type==='hall'?HALL_BEDS:houseCapacity(b);
   if((b.occupants||0)>=cap){v.homeHouseKey=null;continue}
   b.occupants=(b.occupants||0)+1;
   assigned++;
