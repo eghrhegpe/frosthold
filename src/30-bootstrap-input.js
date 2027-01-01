@@ -58,12 +58,12 @@ function toolHint(){
   if(mode==='select')return '单指平移 · 双指缩放 · 轻点建筑查看';
   if(mode==='plot')return '耕地 · 点第一角，再点另一角或拖动圆环。';
   if(mode==='road')return '道路 · 点起点，再点终点或拖圆环，每格 '+roadPriceWood(false)+' 木材（跨水架桥每格 '+roadPriceWood(true)+' 木材）。';
-  if(mode==='stoneRoad')return '石路 · 点起点，再点终点或拖圆环，'+stoneRoadPriceText()+'。';
+  if(mode==='stoneRoad')return '石路 · 点起点，再点终点或拖圆环，'+stoneRoadPriceText()+'（已有木路自动升级）。';
   return buildingDefs[mode].label+' · 点地图选址，拖预览调整，拖空地平移。';
  }
  if(mode==='plot')return '左键拖出矩形，绿格直接施工，金格先清石再耕种，跳过红格。Esc 取消。';
  if(mode==='road')return '左键拖出道路，松开铺设，每格 '+roadPriceWood(false)+' 木材（跨水架桥每格 '+roadPriceWood(true)+' 木材）。Esc 取消。';
- if(mode==='stoneRoad')return '左键拖出石路，松开铺设，'+stoneRoadPriceText()+'，移速 +'+Math.round((STONE_ROAD_SPEED_MULT-1)*100)+'%。Esc 取消。';
+ if(mode==='stoneRoad')return '左键拖出石路，松开铺设，'+stoneRoadPriceText()+'，已有木路原地升级，移速 +'+Math.round((STONE_ROAD_SPEED_MULT-1)*100)+'%。Esc 取消。';
  if(mode==='select')return '左键旋转视角，右键平移，点击建筑查看信息。';
  return '放置'+buildingDefs[mode].label+'：点击绿色预览位置确认。';
 }

@@ -26,8 +26,10 @@ def scenario(pw, url):
       };
       const tri = triple();
       const path = tri ? [tri.a, tri.w, tri.b] : [];
-      const quote = F.roadQuote(path);
       F.resources.wood = 60;
+      const quote = F.roadQuote(path);
+      const prices = {land: F.roadPriceWood(false), bridge: F.roadPriceWood(true)};
+      const cost = prices.bridge + 2 * prices.land;
       const before = F.resources.wood;
       const ok = F.pave(path, true);
       const after = F.resources.wood;
@@ -49,34 +51,38 @@ def scenario(pw, url):
       F.controls.update();
       return {tri: {x: lw.x, z: lw.z, wx: lw.wx, wz: lw.wz},
         quote: {wood: quote.wood, bridges: quote.bridges, fresh: quote.fresh.length, why: quote.why},
-        ok, before, after, startsOnBridge,
+        prices, cost, ok, before, after, startsOnBridge,
         tile: {road: lw.road, bridge: lw.bridge, mesh: !!lw.roadMesh && lw.roadMesh.userData && lw.roadMesh.userData.bridge === true},
         tsnap: tsnap && {road: tsnap.road, bridge: tsnap.bridge, type: tsnap.type}, saved, afterLoad};
     }""")
-    check("S39.1 桥梁报价与铺设：水面格 6 木材、陆地格 2 木材；桥面生成桥网格并可寻路走上桥面",
+    check("S39.1 桥梁报价与铺设：按当前材料价格收桥面与陆地格木材；桥面生成桥网格并可寻路走上桥面",
           res["quote"]["why"] == "" and res["quote"]["bridges"] == 1 and res["quote"]["fresh"] == 3
-          and res["quote"]["wood"] == 10 and res["ok"] is True and res["before"] == 60 and res["after"] == 50
+          and res["quote"]["wood"] == res["cost"] and res["ok"] is True and res["before"] == 60 and res["after"] == 60 - res["cost"]
           and res["tile"]["road"] and res["tile"]["bridge"] and res["tile"]["mesh"] and res["startsOnBridge"],
           res)
     check("S39.2 运行时快照与存读档保留桥面：snapshot 标 bridge，存档写 bridges，读档后桥网格仍在且无空间冲突",
           res["tsnap"] and res["tsnap"]["road"] and res["tsnap"]["bridge"] and res["saved"]
           and res["afterLoad"]["ok"] and res["afterLoad"]["road"] and res["afterLoad"]["bridge"]
-          and res["afterLoad"]["mesh"] and res["afterLoad"]["diag"] == 0 and res["afterLoad"]["wood"] == 50,
+          and res["afterLoad"]["mesh"] and res["afterLoad"]["diag"] == 0 and res["afterLoad"]["wood"] == 60 - res["cost"],
           {"tsnap": res["tsnap"], "saved": res["saved"], "afterLoad": res["afterLoad"]})
 
     # 土地快捷面板（含铺路入口）需告知玩家跨水架桥成本；关闭面板后截取桥面实际画面。
     page.click('#navPages [data-page="land"]')
     page.wait_for_timeout(250)
-    road_entries = page.locator('#pageContent [data-mode="road"]').count()
+    road_entries = page.locator('#pageContent [data-quick="road"], #pageContent [data-mode="road"], #pageContent [data-build-card="road"]').count()
     if road_entries == 0:
         opener = page.locator('#pageContent [data-open-build-group="land"]')
         if opener.count():
             opener.first.click(); page.wait_for_timeout(220)
-        road_entries = page.locator('#pageContent [data-build-card="road"]').count()
+        road_entries = page.locator('#pageContent [data-quick="road"], #pageContent [data-mode="road"], #pageContent [data-build-card="road"]').count()
+    quick = page.locator('#pageContent [data-quick="road"]')
+    if quick.count():
+        quick.first.click(); page.wait_for_timeout(250)
     land_text = page.text_content("#pageContent")
-    check("S39.3 土地面板道路说明告知跨水架桥 6 木材且保留铺路入口",
-          "跨水架桥" in land_text and "6 木材" in land_text and road_entries >= 1,
-          {"hasBridgeCost": "跨水架桥" in land_text and "6 木材" in land_text, "roadEntry": road_entries})
+    bridge_cost_text = f"{res['prices']['bridge']} 木材"
+    check("S39.3 土地面板道路说明告知当前跨水架桥成本且保留铺路入口",
+          "跨水架桥" in land_text and bridge_cost_text in land_text and road_entries >= 1,
+          {"hasBridgeCost": "跨水架桥" in land_text and bridge_cost_text in land_text, "roadEntry": road_entries})
     page.click("#pageClose")
     page.wait_for_timeout(350)
     page.screenshot(path=str(SHOT))

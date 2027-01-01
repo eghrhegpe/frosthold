@@ -109,7 +109,7 @@ function buildItems(){
  }
  return groupKeys.map(key=>{
   if(key==='road')return {key,label:'道路',cost:roadPriceText(),description:`移速 +${Math.round((ROAD_SPEED_MULT-1)*100)}%，桥梁可跨水域`};
-  if(key==='stoneRoad')return {key,label:'石路',cost:stoneRoadPriceText(),description:`移速 +${Math.round((STONE_ROAD_SPEED_MULT-1)*100)}%，耗石料、仅陆地；不可原地升级木路`};
+  if(key==='stoneRoad')return {key,label:'石路',cost:stoneRoadPriceText(),description:`移速 +${Math.round((STONE_ROAD_SPEED_MULT-1)*100)}%，耗石料、仅陆地；木路可原地升级，不新建石桥`};
   if(key==='fell')return {key,label:'伐木',cost:'每棵成树 '+CLEAR_TREE_WOOD+' 木材',description:'框选树木，幼树无产出'};
   if(key==='clearLand')return {key,label:'清理树石',cost:'同时伐木和采石',description:'框选区域派工'};
   if(key==='quarry')return {key,label:'开凿岩石',cost:entityMaterialsEnabled()?'每块 1 石料':'每格 5 石料',description:'框选岩石露头'};
@@ -185,7 +185,7 @@ function quickItems(page){
   return [
    (()=>{const pending=roadJobs.map(j=>{const t=grid[j.z*GRID_W+j.x],pct=Math.floor((j.progress||0)*100),status=j.worker?(j.worker.state==='workingRoad'?'施工中':'居民前往中'):'等待空闲居民';return {t,j,pct,status}});
     return {key:'road',icon:'🛤️',label:'道路',short:'道路',value:count(t=>t.road),
-     detail:roadPriceText()+' · 石路 '+stoneRoadPriceText()+' · 需居民施工 · 木路移速 +'+Math.round((ROAD_SPEED_MULT-1)*100)+'% / 石路 +'+Math.round((STONE_ROAD_SPEED_MULT-1)*100)+'%'+(pending.length?'<br>在建道路 '+pending.length+' 格：'+pending.map(x=>`${x.j.stone?'石路':x.j.bridge?'桥梁':'道路'} (${x.j.x}, ${x.j.z}) ${x.pct}% · ${x.status}`).join('；'):''),
+     detail:roadPriceText()+' · 石路 '+stoneRoadPriceText()+' · 需居民施工 · 木路移速 +'+Math.round((ROAD_SPEED_MULT-1)*100)+'% / 石路 +'+Math.round((STONE_ROAD_SPEED_MULT-1)*100)+'%'+(pending.length?'<br>在建道路 '+pending.length+' 格：'+pending.map(x=>`${x.j.upgrade?'升级石路':x.j.stone?'石路':x.j.bridge?'桥梁':'道路'} (${x.j.x}, ${x.j.z}) ${x.pct}% · ${x.status}`).join('；'):''),
       actions:pending.map(x=>`<button data-cancel-road="${x.j.x},${x.j.z}">取消 (${x.j.x},${x.j.z}) 退 ${x.j.stone?roadPriceStone(false)+' 石':roadJobPaidWood(x.t)+' 木'}</button>`).join('')};
     })(),
     {key:'quarry',icon:'🪨',label:'岩石露头',short:'岩石',value:count(t=>t.type==='rock'),detail:'开凿 '+surfaceRockWorkSeconds(null)+' 秒 · '+(entityMaterialsEnabled()?'每块 1':'每格 5')+' 石料 · 不再生'},

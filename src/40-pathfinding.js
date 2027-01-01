@@ -356,6 +356,28 @@ function depotSealedAfter(G,stamp,W,H){
  }
  return depotSealedLabeled(G,stamp,W,H);
 }
+// 单格关键交付格：阻断这一格会让中央堆场失去全部可交付连通（割点/目标可达性）。
+// 复用 depotGuardState 的连通块与位图洪泛，一次按守卫签名缓存；多格建筑仍走完整 depotSealReason。
+function depotCriticalDeliveryCells(){
+ const G=depotGuardState();
+ const sig=G.sigA+'|'+G.sigB;
+ if(G.critSig===sig&&Array.isArray(G.critCells))return G.critCells;
+ const cells=[];
+ if(G.village>=0&&!depotSealedNow()){
+  const W=G.W,H=G.H,N=W*H;
+  for(let k=0;k<N;k++){
+   if(!G.mask[k]||G.comp[k]!==G.village)continue;
+   const stamp=++G.stamp,x=k%W,z=(k-x)/W;
+   G.stampArr[k]=stamp;
+   G.blkRows.fill(0);G.blkRows[z]|=1<<x;
+   const sealed=depotSealedAfter(G,stamp,W,H);
+   G.stampArr[k]=0;
+   if(sealed)cells.push(k);
+  }
+ }
+ G.critSig=sig;G.critCells=cells;
+ return cells;
+}
 // cells 由 placeBlockReason 传入（同一格列表不再重复算一遍）；独立调用时省略则自行展开。
 function depotSealReason(type,x,z,rot,cells=null){
  cells=cells||footprintCells(type,x,z,rot);

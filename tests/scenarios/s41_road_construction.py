@@ -25,6 +25,7 @@ def scenario(pw, url):
         if (nb && t.x !== Math.floor(W/2)) { a = t; b = nb; break; }
       }
       if (!a || !b) return {ok:false};
+      const tileCost = F.roadPriceWood(false);
       F.resources.wood = 80;
       const before = F.resources.wood;
       const ok = F.pave([a, b]);
@@ -34,14 +35,14 @@ def scenario(pw, url):
       F.controls.target.set(cx, 0, cz);
       F.camera.position.set(cx + 4, 8, cz + 8);
       F.controls.update();
-      return {ok, before, after: F.resources.wood, jobs: F.roadJobs.length,
+      return {ok, tileCost, before, after: F.resources.wood, jobs: F.roadJobs.length,
         a:{x:a.x,z:a.z,wx:a.wx,wz:a.wz,site:a.roadSite,road:a.road,siteMesh:!!a.roadSiteMesh,roadMesh:!!a.roadMesh,block:F.spaceCompatReason('building',a)},
         tsnap: ts ? {roadSite:!!ts.roadSite, road:!!ts.road} : null};
     }""")
     page.wait_for_timeout(350)
     page.screenshot(path=str(SHOT_SITE))
     check("S41.1 真实铺路先扣木材并生成施工任务：格上只有工地底盘、无道路网格，建筑放置被在建道路阻挡，运行时快照标 roadSite",
-          planned.get("ok") is True and planned["after"] == planned["before"] - 4 and planned["jobs"] == 2
+          planned.get("ok") is True and planned["after"] == planned["before"] - 2 * planned["tileCost"] and planned["jobs"] == 2
           and planned["a"]["site"] and not planned["a"]["road"] and planned["a"]["siteMesh"]
           and not planned["a"]["roadMesh"] and "在建道路" in planned["a"]["block"]
           and planned["tsnap"] and planned["tsnap"]["roadSite"] and not planned["tsnap"]["road"]
@@ -98,8 +99,9 @@ def scenario(pw, url):
       }
       if (!t) return {ok:false};
       F.resources.wood = 60;
+      const tileCost = F.roadPriceWood(false);
       const ok = F.pave([t]);
-      return {ok, x:t.x, z:t.z, jobs:F.roadJobs.length, wood:F.resources.wood};
+      return {ok, tileCost, x:t.x, z:t.z, jobs:F.roadJobs.length, wood:F.resources.wood};
     }""")
     page.click('#navPages [data-page="land"]')
     page.wait_for_timeout(250)
@@ -115,12 +117,15 @@ def scenario(pw, url):
       return {jobs:F.roadJobs.length, wood:F.resources.wood, site:t.roadSite, road:t.road, siteMesh:!!t.roadSiteMesh,
         stillButtoned: document.querySelectorAll('#pageContent [data-cancel-road]').length};
     }""" % (opened.get("z", 0), opened.get("x", 0)))
-    check("S41.4 土地页实时列出在建道路与进度，点击取消后立即移除工地并退还 2 木材",
-          opened.get("ok") is True and opened["jobs"] == 1 and opened["wood"] == 58
-          and cancel_buttons == 1 and SHOT_CANCEL.is_file() and "在建道路 1 格" in land_pending and "退 2 木" in land_pending
+    tc = opened.get("tileCost", 0)
+    refund_text = f"退 {tc} 木"
+    check("S41.4 土地页实时列出在建道路与进度，点击取消后立即移除工地并退还当前格木材",
+          opened.get("ok") is True and opened["jobs"] == 1 and opened["wood"] == 60 - tc
+          and cancel_buttons == 1 and SHOT_CANCEL.is_file() and "在建道路 1 格" in land_pending
+          and refund_text in land_pending
           and cancelled["jobs"] == 0 and cancelled["wood"] == 60 and not cancelled["site"]
           and not cancelled["road"] and not cancelled["siteMesh"] and cancelled["stillButtoned"] == 0,
           {"opened": opened, "cancelButtons": cancel_buttons, "hasPending": "在建道路 1 格" in land_pending,
-           "hasRefundText": "退 2 木" in land_pending, "cancelled": cancelled})
+           "hasRefundText": refund_text in land_pending, "cancelled": cancelled})
     check("S41.5 道路施工浏览器流程无页面错误", len(errs) == 0, {"errs": errs[:3]})
     b.close(); ctx.close()

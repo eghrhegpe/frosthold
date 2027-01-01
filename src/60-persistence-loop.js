@@ -68,11 +68,16 @@ function restoreForestOptions(b){
  if(Number.isFinite(b.forestCutClock))out.forestCutClock=b.forestCutClock;
  return out;
 }
+function sparseTrafficList(arr){
+ const out=[];
+ for(let k=0;k<arr.length;k++)if(arr[k])out.push([k,arr[k]]);
+ return out;
+}
 function collectSaveData(){
  if(typeof p2.familySerialize==='function')p2.familySerialize();
  if(typeof p2.peopleSync==='function')p2.peopleSync();
  const productionCycles=villagers.map(captureProductionCycle);
- return {...(productionCycles.some(Boolean)?{productionCycles}:{}),world:{id:WORLD.id,name:WORLD.name||null,seed:WORLD.seed,width:WORLD.width,height:WORLD.height,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION},rngState:seed>>>0,buildingIdSeq,cropBatchSeq,groundLotSeq,roleCaps,lastFarmCapCheck,tutorial:typeof tutorialSnapshot==='function'?tutorialSnapshot():undefined,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millId:mill?mill.id:undefined,destId:dest?dest.id:undefined,destType:dest?dest.type:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant,upgradeProgress,frontierCamp})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant,upgradeProgress,frontierCamp})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),...(grid.some(t=>t.roadStone)?{stoneRoads:grid.filter(t=>t.roadStone).map(t=>[t.x,t.z])}:{}),...(entityMaterialsEnabled()?{roadPaidWood:grid.filter(t=>t.road).map(t=>[t.z*GRID_W+t.x,t.roadPaidWood??0])}:{}),bridges:grid.filter(t=>t.bridge).map(t=>[t.x,t.z]),...(roadJobs.length?{roadJobs:roadJobs.map(j=>({x:j.x,z:j.z,progress:j.progress||0,workTime:j.workTime||(j.stone?2.5:j.bridge?3:1.5),...(j.stone?{stone:true}:{}),...(entityMaterialsEnabled()?{paidWood:j.stone?0:j.paidWood}:{})}))}:{}),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],...(entityMaterialsEnabled()?{rockRemaining:grid.filter(t=>t.type==='rock'&&t.rockRemaining<t.rockInitial).map(t=>[t.z*GRID_W+t.x,t.rockRemaining])}:{}),excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime,trees:q.trees?.slice()}))};
+ return {...(productionCycles.some(Boolean)?{productionCycles}:{}),world:{id:WORLD.id,name:WORLD.name||null,seed:WORLD.seed,width:WORLD.width,height:WORLD.height,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION},rngState:seed>>>0,buildingIdSeq,cropBatchSeq,groundLotSeq,roleCaps,lastFarmCapCheck,tutorial:typeof tutorialSnapshot==='function'?tutorialSnapshot():undefined,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millId:mill?mill.id:undefined,destId:dest?dest.id:undefined,destType:dest?dest.type:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant,upgradeProgress,frontierCamp})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant,upgradeProgress,frontierCamp})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),...(grid.some(t=>t.roadStone)?{stoneRoads:grid.filter(t=>t.roadStone).map(t=>[t.x,t.z])}:{}),...(entityMaterialsEnabled()?{roadPaidWood:grid.filter(t=>t.road).map(t=>[t.z*GRID_W+t.x,t.roadPaidWood??0])}:{}),bridges:grid.filter(t=>t.bridge).map(t=>[t.x,t.z]),...(roadJobs.length?{roadJobs:roadJobs.map(j=>({x:j.x,z:j.z,progress:j.progress||0,workTime:j.workTime||(j.stone?2.5:j.bridge?3:1.5),...(j.stone?{stone:true}:{}),...(j.upgrade?{upgrade:true}:{}),...(entityMaterialsEnabled()?{paidWood:j.stone?0:j.paidWood}:{})}))}:{}),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],...(entityMaterialsEnabled()?{rockRemaining:grid.filter(t=>t.type==='rock'&&t.rockRemaining<t.rockInitial).map(t=>[t.z*GRID_W+t.x,t.rockRemaining])}:{}),excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime,trees:q.trees?.slice()})),...(trafficCounts.some(Boolean)?{traffic:sparseTrafficList(trafficCounts)}:{}),...(trafficLoaded.some(Boolean)?{trafficLoaded:sparseTrafficList(trafficLoaded)}:{})};
 }
 function save(){
  if(resettingSave||persistenceLoading||persistenceLoadBlocked||persistenceWriteBlocked)return false;
@@ -117,6 +122,19 @@ function loadOnce(rawOverride=null){
     savedStoneRoadKeys.add(k);
    }
   }
+  if(d){
+   for(const key of ['traffic','trafficLoaded']){
+    if(d[key]===undefined)continue;
+    if(!Array.isArray(d[key]))throw new Error('交通流量存档字段无效');
+    const seen=new Set();
+    for(const pair of d[key]){
+     if(!Array.isArray(pair)||pair.length!==2)throw new Error('交通流量记录无效');
+     const [k,n]=pair;
+     if(!Number.isInteger(k)||k<0||k>=grid.length||seen.has(k)||!Number.isSafeInteger(n)||n<=0)throw new Error('交通流量记录无效');
+     seen.add(k);
+    }
+   }
+  }
   if(d&&entityMaterialsEnabled()){
    if(d.resources.millReadyAt!=null)throw new Error('新材料世界不能携带旧水磨退款标记');
    const remaining=d.rockRemaining;
@@ -142,7 +160,10 @@ function loadOnce(rawOverride=null){
    const pendingRoads=new Set();
    for(const j of d.roadJobs||[]){
     const k=j.z*GRID_W+j.x,t=grid[k];
-    if(!Number.isInteger(j.x)||!Number.isInteger(j.z)||j.x<0||j.x>=GRID_W||j.z<0||j.z>=GRID_H||!t||pendingRoads.has(k)||roadKeys.has(k)||(j.stone!==undefined&&typeof j.stone!=='boolean')||(j.stone===true?(t.type==='water'||j.paidWood!==0):j.paidWood!==roadTileCost(t)))throw new Error('在建道路实付价无效');
+    if(!Number.isInteger(j.x)||!Number.isInteger(j.z)||j.x<0||j.x>=GRID_W||j.z<0||j.z>=GRID_H||!t||pendingRoads.has(k)||(j.stone!==undefined&&typeof j.stone!=='boolean')||(j.upgrade!==undefined&&typeof j.upgrade!=='boolean'))throw new Error('在建道路实付价无效');
+    if(j.upgrade===true){
+     if(j.stone!==true||!roadKeys.has(k)||savedStoneRoadKeys.has(k)||t.type==='water'||t.bridge||j.paidWood!==0)throw new Error('升级道路任务无效');
+    }else if(roadKeys.has(k)||(j.stone===true?(t.type==='water'||j.paidWood!==0):j.paidWood!==roadTileCost(t)))throw new Error('在建道路实付价无效');
     pendingRoads.add(k);
    }
   }
@@ -334,7 +355,10 @@ function loadOnce(rawOverride=null){
  // never inherit a future cursor from the currently loaded world.
  lastFarmCapCheck=Number.isFinite(d.lastFarmCapCheck)&&d.lastFarmCapCheck<=gameTime?d.lastFarmCapCheck:gameTime-1;
  rebuildPlots(new Map(normalizedBuildings.filter(b=>b.type==='plot'&&b.progress>=1).map(b=>[b.id,b])));syncDrops();
- for(const t of grid){delete t.roadPaidWood;t.road=false;t.bridge=false;t.roadSite=false;delete t.roadStone;if(t.roadMesh){world.remove(t.roadMesh);t.roadMesh=null}removeRoadSiteMesh(t);}
+ trafficCounts.fill(0);trafficLoaded.fill(0);
+ for(const [k,n] of (d.traffic||[]))if(grid[k])trafficCounts[k]=n;
+ for(const [k,n] of (d.trafficLoaded||[]))if(grid[k])trafficLoaded[k]=n;
+ for(const t of grid){delete t.roadPaidWood;delete t.roadUpgrade;t.road=false;t.bridge=false;t.roadSite=false;delete t.roadStone;if(t.roadMesh){world.remove(t.roadMesh);t.roadMesh=null}removeRoadSiteMesh(t);removeRoadUpgradeMesh(t);}
  hasStoneRoad=false;
  roadJobs=[];
  const savedRoadPayments=new Map(d.roadPaidWood||[]);
@@ -343,7 +367,14 @@ function loadOnce(rawOverride=null){
  for(const j of (d.roadJobs||[])){
   if(!j||!Number.isInteger(j.x)||!Number.isInteger(j.z))continue;
   const x=j.x,z=j.z;if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;
-  const t=grid[z*GRID_W+x],stone=j.stone===true;if(!t||t.road||t.roadSite||t.build||(stone&&t.type==='water'))continue;
+  const t=grid[z*GRID_W+x],stone=j.stone===true,upgrade=j.upgrade===true;
+  if(upgrade){
+   if(!t||!t.road||t.roadStone||t.roadSite||t.bridge||!stone)continue;
+   t.roadUpgrade=true;addRoadUpgradeMesh(t);
+   roadJobs.push({x,z,t,progress:Math.max(0,Math.min(.999,Number(j.progress)||0)),workTime:Number(j.workTime)||2.5,bridge:false,stone:true,upgrade:true,worker:null,...(entityMaterialsEnabled()?{paidWood:0}:{})});
+   continue;
+  }
+  if(!t||t.road||t.roadSite||t.build||(stone&&t.type==='water'))continue;
   t.roadSite=true;addRoadSiteMesh(t);
   roadJobs.push({x,z,t,progress:Math.max(0,Math.min(.999,Number(j.progress)||0)),workTime:Number(j.workTime)||(stone?2.5:(t.type==='water'?3:1.5)),bridge:!stone&&t.type==='water',worker:null,...(stone?{stone:true}:{}),...(entityMaterialsEnabled()?{paidWood:stone?0:j.paidWood}:{})});
  }
@@ -354,7 +385,7 @@ function loadOnce(rawOverride=null){
  // residents. Legacy scalar-only saves retain the historical capped fallback.
  const restoreCount=hasNativeRoster?savedPopulation:Math.min(savedPopulation||5,popCap());
  if(hasNativeRoster)while(villagers.length>restoreCount)discardLastVillagerSlot();
- while(villagers.length<restoreCount)spawnVillager();villagers.forEach((v,i)=>{
+ while(villagers.length<restoreCount)spawnVillager();villagers.forEach((v,i)=>{v._trafficCell=null;
  v.readyAt=d.readyTimes?.[i]||0;
  const xy=d.posts?.[i],p=xy&&buildings.find(b=>b.x===xy[0]&&b.z===xy[1]);
  v.post=workOptions.posts&&p?.type==='lumber'&&p.progress>=1&&p.active!==false?p:null;
@@ -434,6 +465,6 @@ if(BOOT_CHALLENGE_QUERY){if(!lesson){attachChallengeTask(null,{pause:gameTime===
 sampleEconomy();refreshHUD();setInterval(save,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 // Resize / mobile-friendly rendering budget.
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.15:1.5))});
-let last=performance.now(),acc=0,fpsFrames=0,fpsTime=0,lastHud=0,lastShadow=0;renderer.setAnimationLoop(now=>{if(persistenceLoadBlocked||persistenceWriteBlocked)return;let real=Math.min((now-last)/1000,.1);last=now;if(!lessonPaused)acc+=real*(lessonStopAt===null?gameSpeed:3);while(!lessonPaused&&acc>=.05){stepWorld(.05);acc-=.05}if(lessonPaused)acc=0;controls.update();/* DOM text: 10 Hz real time, decoupled from the simulation tick */if(now-lastHud>100){lastHud=now;refreshPlacement();refreshHUD();refreshSeasonHud();refreshAlert()}/* shadow map: 4 Hz + immediately after structural changes, not every frame */if(shadowDirty||now-lastShadow>250){shadowDirty=false;lastShadow=now;renderer.shadowMap.needsUpdate=true}syncCountryside(seasonIndex);updateLivingFx(now,real);try{renderer.render(scene,camera)}catch(error){window.__frostRecordError?.(error?.message||error);window.__frostFatalFromError?.();renderer.setAnimationLoop(null);return}fpsFrames++;fpsTime+=real;if(fpsTime>2){document.body.dataset.fps=Math.round(fpsFrames/fpsTime);fpsFrames=0;fpsTime=0}});
+let last=performance.now(),acc=0,fpsFrames=0,fpsTime=0,lastHud=0,lastShadow=0;renderer.setAnimationLoop(now=>{if(persistenceLoadBlocked||persistenceWriteBlocked)return;let real=Math.min((now-last)/1000,.1);last=now;if(!lessonPaused)acc+=real*(lessonStopAt===null?gameSpeed:3);while(!lessonPaused&&acc>=.05){stepWorld(.05);acc-=.05}if(lessonPaused)acc=0;controls.update();/* DOM text: 10 Hz real time, decoupled from the simulation tick */if(now-lastHud>100){lastHud=now;refreshPlacement();refreshHUD();refreshSeasonHud();refreshAlert();if(typeof refreshTrafficHeat==='function')refreshTrafficHeat()}/* shadow map: 4 Hz + immediately after structural changes, not every frame */if(shadowDirty||now-lastShadow>250){shadowDirty=false;lastShadow=now;renderer.shadowMap.needsUpdate=true}syncCountryside(seasonIndex);updateLivingFx(now,real);try{renderer.render(scene,camera)}catch(error){window.__frostRecordError?.(error?.message||error);window.__frostFatalFromError?.();renderer.setAnimationLoop(null);return}fpsFrames++;fpsTime+=real;if(fpsTime>2){document.body.dataset.fps=Math.round(fpsFrames/fpsTime);fpsFrames=0;fpsTime=0}});
 
 }

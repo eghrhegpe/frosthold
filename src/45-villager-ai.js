@@ -476,6 +476,15 @@ function moveAlongPath(v,dt,speed){
   }
  }
  v.x+=mx;v.z+=mz;
+ const nx=Math.floor(v.x+HALF_W),nz=Math.floor(v.z+HALF_H),nk=nz*GRID_W+nx;
+ if(nk>=0&&nk<trafficCounts.length){
+  if(v._trafficCell==null)v._trafficCell=nk;
+  else if(v._trafficCell!==nk){
+   trafficCounts[nk]+=1;
+   if(carryingLot(v)||(v.carry&&v.carryAmount>0))trafficLoaded[nk]+=1;
+   v._trafficCell=nk;
+  }
+ }
  return false;
 }
 // Voluntary interruptions only. Completion and failed routes settle separately.
@@ -538,7 +547,7 @@ function roadJobApproach(job,v){
 }
 function offerRoadJob(v){
  if(!roadJobs.length)return false;
- const open=roadJobs.filter(j=>!j.worker&&!j.t.clearing&&j.t.type!=='rock').sort((a,b)=>Math.hypot(a.x+.5-HALF_W-v.x,a.z+.5-HALF_H-v.z)-Math.hypot(b.x+.5-HALF_W-v.x,b.z+.5-HALF_H-v.z));
+ const open=roadJobs.filter(j=>!j.worker&&(j.upgrade||(!j.t.clearing&&j.t.type!=='rock'))).sort((a,b)=>Math.hypot(a.x+.5-HALF_W-v.x,a.z+.5-HALF_H-v.z)-Math.hypot(b.x+.5-HALF_W-v.x,b.z+.5-HALF_H-v.z));
  for(const job of open){
   const ap=roadJobApproach(job,v);
   if(ap&&sendVillager(v,ap.x,ap.z,'toRoad',job,ap.path)){job.worker=v;return true}
@@ -773,7 +782,7 @@ function stepVillagers(dt){
      else releaseVillager(v,1);
     }
     else if(v.state==='toRoad'){
-     if(v.job&&roadJobs.includes(v.job)&&v.job.t&&!v.job.t.road){v.state='workingRoad';v.job.worker=v;v.wait=0}
+     if(v.job&&roadJobs.includes(v.job)&&v.job.t&&(!v.job.t.road||v.job.upgrade)){v.state='workingRoad';v.job.worker=v;v.wait=0}
      else releaseVillager(v,1);
     }
     else if(v.state==='toBuild'){
@@ -849,10 +858,10 @@ function stepVillagers(dt){
    if(!roadJobs.includes(q)){releaseVillager(v);continue}
    q.progress=Math.min(1,(q.progress||0)+dt/(q.workTime||(q.bridge?3:1.5)));
    if(q.progress>=1){
-    const t=q.t||grid[q.z*GRID_W+q.x];
+    const t=q.t||grid[q.z*GRID_W+q.x],wasUpgrade=!!q.upgrade;
     q.worker=null;finishRoadTile(t);
     v.job=null;v.state='idle';v.wait=0;v.path=[];
-    message(t&&t.bridge?'桥梁施工完成！':'道路施工完成！');refreshHUD();
+    message(wasUpgrade?'石路升级完成！':t&&t.bridge?'桥梁施工完成！':'道路施工完成！');refreshHUD();
    }
   }
   else if(v.state==='workingRock'&&v.job){

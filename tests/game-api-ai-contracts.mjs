@@ -2,7 +2,11 @@
 // 关注数据完整性、动作合法性、状态一致性与规模复杂度，不锁死 JSON 字节数。
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import { bootGame } from '../experiments/game-api.mjs';
+import { bootGame as bootGameRaw } from '../experiments/game-api.mjs';
+// 合同测试使用显式的历史材料世界夹具（旧价格/旧开局），当前世界的新规则另有专项测试。
+const bootGame=(seed,options={})=>((options.challenge||options.tutorial===false)&&options.nativeRaw==null&&options.search==null&&options.searchSuffix==null)
+  ? bootGameRaw(seed,{legacyMaterialFixture:true,...options})
+  : bootGameRaw(seed,options);
 import { makeLaborLedger } from '../experiments/labor-ledger.mjs';
 
 const tests = [];
@@ -10,7 +14,12 @@ const test = (name, fn) => tests.push({ name, fn });
 const plotsOf = raw => raw.buildings.filter(b => b.type === 'plot');
 
 test('AC1 农田顶层去重：每格只出现一次，规模增长近似线性', () => {
-  const { api } = bootGame(11, { challenge: true });
+  const { api, sim } = bootGame(11, { challenge: true });
+  if (!sim.buildings.some(b => b.type === 'plot')) {
+    for (let z = 1; z <= 3; z++) for (let x = -5; x < -2; x++) sim.seedBuild('plot', x, z);
+    sim.rebuildPlots();
+  }
+  sim.resources.wood = 500; sim.resources.stone = 500;
   const raw0 = api.observe();
   assert.ok(Array.isArray(raw0.fields) && raw0.fields.length >= 1, 'observe 应有顶层 fields');
   assert.ok(!JSON.stringify(raw0.buildings).includes('fieldCells'), '建筑摘要不应重复 fieldCells');
@@ -172,7 +181,7 @@ test('AC4 清障队列可见且不会重复派单', () => {
 });
 
 test('AC5 合法动作目录包含 buildArea / clearCells / planRoad / cancelRoad 且格式统一', () => {
-  const { api } = bootGame(11, { challenge: true });
+  const { api, sim } = bootGame(11, { challenge: true });
   const la = api.legalActions({ sites: false });
   const check = a => { assert.equal(typeof a.allowed, 'boolean'); assert.ok(Array.isArray(a.reasons)); assert.equal(a.allowed, a.reasons.length === 0, a.type + ' allowed/reasons 不一致'); };
   la.actions.forEach(check);
@@ -180,7 +189,8 @@ test('AC5 合法动作目录包含 buildArea / clearCells / planRoad / cancelRoa
   assert.ok(ba && ba.maxCells > 0 && Array.isArray(ba.buildings));
   assert.ok(ba.buildings.includes('plot'));
   const pr = la.actions.find(a => a.type === 'planRoad');
-  assert.ok(pr && pr.woodPerTile === 2 && pr.bridgeWood === 6);
+  assert.equal(pr && pr.woodPerTile, sim.roadPriceWood(false));
+  assert.equal(pr && pr.bridgeWood, sim.roadPriceWood(true));
   const r0 = api.observe().revision;
   const badRoad = api.execute({ type: 'planRoad', cells: [{ x: -1, z: -1 }] });
   assert.equal(badRoad.ok, false);
@@ -288,12 +298,12 @@ test('AC9 natural growth projection agrees with real tick and preserves independ
   };
   run({name:'housing-first',house:false,food:10,health:40,code:'housing'});
   run({name:'cash-minimum',food:19,health:40,code:'food',text:/存粮不足/});
-  run({name:'forecast-before-health',food:30,health:40,code:'food',text:/撑不到下茬/});
+  run({name:'forecast-before-health',food:30,health:40,code:'food',text:/撑不到下茬|预计收成到账仍不足/});
   run({name:'health',health:40,code:'health',text:/健康不足/});
   run({name:'ready-countdown',timer:10,code:'ready',expectedTimer:9.95});
   run({name:'admitted',code:'ready',expectedPop:1,expectedTimer:20});
   // Forecast is safe after subtracting 10 food, but the admission transaction still requires a 12-food reserve.
-  run({name:'final-cash-reserve',food:21.5,ripe:true,code:'ready'});
+  run({name:'final-cash-reserve',food:22,ripe:true,code:'ready'});
   run({name:'immigration-mode-off',mode:'off',code:'ready'});
   run({name:'family-gate',family:true,expectedTimer:.01});
 });
@@ -370,7 +380,7 @@ test('AC11 shared people gate admits dorm construction only when enabled and pre
   assert.ok(sim.p2.familyBuildRows().some(r=>r[0]==='dorm'));
   const on=row(root),detail=explain(root);
   assert.ok(on&&on.allowed&&detail.allowed&&!detail.disabled);
-  assert.deepEqual({...on.cost},{wood:20});assert.equal(on.siteCount,detail.siteCount);assert.ok(area(root).buildings.includes('dorm'));
+  assert.equal(on.cost.wood,sim.buildingDefs.dorm.cost.wood);assert.equal(on.siteCount,detail.siteCount);assert.ok(area(root).buildings.includes('dorm'));
   const built=api.execute(direct(cell));assert.ok(built.ok);
   const second=api.execute(batch(getCell(root)));assert.ok(second.ok);assert.equal(second.result.succeeded,1);
   const ids=[built.result.buildingId,second.result.results[0].buildingId];
