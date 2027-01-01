@@ -144,7 +144,7 @@ globalThis.__sim = {
    this.searches=0;
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
-rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,roadPriceWood,roadPriceStone,CLEAR_TREE_WOOD,entityMaterialsEnabled:()=>true,surfaceRockRemaining,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
+rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,roadPriceWood,roadPriceStone,CLEAR_TREE_WOOD,surfaceRockRemaining,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
   FARM_SEASON_SECONDS,GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},get roadJobs(){return roadJobs},cancelRoadJobAt,demolishTilesQuote,applyDemolishTiles,removeRoadTile,roadDemolishRefund,demolishBuildingCore,buildingDemolishWoodRefund,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
@@ -229,9 +229,11 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,roadPriceWood,ro
 };`;
 
 let actualBoots = 0;
+let bootMsTotal = 0;
 const scriptCache = new Map();
 let legacyCoreFixtureSeq=0;
 function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
+  const bootStarted=performance.now();
   // 默认夹具使用历史前沿开局（旧建筑布局、实体材料单位）：多数核心回归针对这套布局；
   // 需要新世界/零库存/世界生命周期的用例显式传 search/store/savedRaw。
   const legacyCoreFixture=bootOpts.search===undefined&&bootOpts.savedRaw==null&&bootOpts.legacyChallengeRaw==null&&!(bootOpts.store instanceof Map);
@@ -346,6 +348,7 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
   bootScript.runInContext(sandbox);
   if (!sandbox.__sim) throw new Error('module did not expose __sim');
   actualBoots++;
+  bootMsTotal += performance.now() - bootStarted;
   return sandbox.__sim;
 }
 
@@ -7321,5 +7324,5 @@ simCount+=8;
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - suiteStart;
 const fails = results.filter(r => !r.ok);
-console.log(`\nCORE SUMMARY: ${results.length - fails.length}/${results.length} passed; booted ${actualBoots + (challengeMetrics?.actualBoots || 0)} fresh sims; ${ms.toFixed(0)} ms total`);
+console.log(`\nCORE SUMMARY: ${results.length - fails.length}/${results.length} passed; booted ${actualBoots + (challengeMetrics?.actualBoots || 0)} fresh sims; ${ms.toFixed(0)} ms total (boot ${bootMsTotal.toFixed(0)} ms, rest ${(ms - bootMsTotal).toFixed(0)} ms)`);
 process.exit(fails.length ? 1 : 0);

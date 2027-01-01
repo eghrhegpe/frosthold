@@ -14,12 +14,12 @@ function observeHGather(sim,rule,fn,v,b,rest=[],fixedLimit=null){
  return {ok,actual,expected,sourceOK,matched:sourceOK&&sameSnap(actual,expected,2e-6),multiplier:m,sourceUsed:used};
 }
 export function observeHJob(sim,type,rule,fn,v,b,rest=[]){
- if(type==='gather')return observeHGather(sim,rule,fn,v,b,rest,sim.entityMaterialsEnabled?.()?1:null);
+ if(type==='gather')return observeHGather(sim,rule,fn,v,b,rest,1);
  if(type!=='woodcutter'&&type!=='lumber')return observeJob(sim,type,rule,fn,v,b,rest);
  const before=snap(sim),m=type==='woodcutter'?sim.p2.nonToolYieldMult(v,b):1;
  const id=v.treeId,live=type==='lumber'&&!v.planting&&Number.isInteger(id)&&!sim.removedTrees.has(id)&&sim.treeRecords.some(t=>t.id===id&&t.state==='mature');
  const ok=fn.apply(rule,[v,b,...rest]),actual=diffSnap(before,snap(sim));
- const expected=ok?{...ZERO(),...(type==='woodcutter'?{wood:-1,firewood:sim.entityMaterialsEnabled?.()?8:+(8*m).toFixed(2)}:{wood:1})}:ZERO();
+ const expected=ok?{...ZERO(),...(type==='woodcutter'?{wood:-1,firewood:8}:{wood:1})}:ZERO();
  const sourceOK=type!=='lumber'||(!ok?(!live||!sim.removedTrees.has(id)):live&&sim.removedTrees.has(id)&&sim.stumps.has(id));
  return {ok,actual,expected,sourceOK,matched:sameSnap(actual,expected,2e-6)&&sourceOK,multiplier:m};
 }
@@ -59,7 +59,7 @@ export const hSourceObserver={
   else if(token.state==='clearingSite'){const o=j?.obstacles?.[j.obstacleIndex];if(o?.kind==='tree')treeId=o.id;else if(o?.kind==='rock')t=o.t;}
   else return null;
   if(Number.isInteger(treeId)){const rec=sim.treeRecords.find(x=>x.id===treeId);if(!rec)return null;return {kind:'tree',id:treeId,mature:!sim.removedTrees.has(treeId)&&rec.state==='mature',sapling:sim.saplingIds.has(treeId),before:snap(sim)};}
-  if(t){const key=t.z*(Math.max(...sim.grid.map(x=>x.x))+1)+t.x;return {kind:'rock',id:key,t,live:sim.grid[key]===t&&t.type==='rock'&&!sim.clearedRock.has(key),qty:sim.entityMaterialsEnabled?.()?t.rockRemaining:t.frontierStoneCount,visible:t.boulderIndices?.length,entity:!!sim.entityMaterialsEnabled?.(),storedTools:sim.resources.tools,before:snap(sim)};}
+  if(t){const key=t.z*(Math.max(...sim.grid.map(x=>x.x))+1)+t.x;return {kind:'rock',id:key,t,live:sim.grid[key]===t&&t.type==='rock'&&!sim.clearedRock.has(key),qty:t.rockRemaining,visible:t.boulderIndices?.length,entity:true,storedTools:sim.resources.tools,before:snap(sim)};}
   return null;
  },
  end(sim,q){let amount=0,sourceOK=true,completed=false;

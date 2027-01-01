@@ -48,7 +48,7 @@ const diffSnap = (a, b) => Object.fromEntries(KEYS.map(k => [k, +((b[k] || 0) - 
 // not before/after deltas. Other jobs retain the existing transport audit until
 // their independent input/yield/season contracts are added.
 const EXACT_JOBS = new Set(['woodcutter','blacksmith','tailor','bakery','mine','stonePit','hunter']);
-function expectedRecipe(type, ok, multiplier, materialV2=false) {
+function expectedRecipe(type, ok, multiplier) {
   if (!EXACT_JOBS.has(type)) return null;
   if (!ok) return ZERO();
   const d = ZERO();
@@ -56,7 +56,7 @@ function expectedRecipe(type, ok, multiplier, materialV2=false) {
   const inputs = type => Object.fromEntries(Object.entries(recipe(type).inputs || {}).map(([k, v]) => [k, -v]));
   const outputs = type => ({ ...recipe(type).outputs });
   switch (type) {
-    case 'woodcutter': return materialV2?{...d,...inputs(type),...outputs(type)}:{...d,wood:-2,firewood:+(4*multiplier).toFixed(2)};
+    case 'woodcutter': return {...d,...inputs(type),...outputs(type)};
     case 'blacksmith': return {...d, ...inputs(type), ...outputs(type)};
     case 'tailor': return {...d, ...inputs(type), ...outputs(type)};
     case 'bakery': return {...d, ...inputs(type), food:recipe(type).outputs.bread ?? recipe(type).outputs.food};
@@ -88,7 +88,7 @@ function observeJob(sim,type,rule,fn,v,b,rest=[]) {
   // Tool coverage now affects cycle duration only; hunter's old tool yield multiplier is gone.
   const multiplier=(type==='woodcutter'||type==='mine'||type==='hunter')?sim.p2.nonToolYieldMult(v,b):1;
   const ok=fn.apply(rule,[v,b,...rest]);
-  const actual=diffSnap(before,snap(sim)), expected=expectedRecipe(type,ok,multiplier,!!sim.entityMaterialsEnabled?.());
+  const actual=diffSnap(before,snap(sim)), expected=expectedRecipe(type,ok,multiplier);
   const sourceOK=!pitBefore||verifyPitSource(pitBefore,capturePitSource(sim,b),!!ok);
   return {ok,actual,expected,sourceOK,matched:!expected||(sameSnap(actual,expected,2e-6)&&sourceOK),multiplier};
 }
