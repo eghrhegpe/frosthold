@@ -1,0 +1,186 @@
+{
+  "meta": {
+    "seed37": 37,
+    "naturalSeeds": [
+      11,
+      37,
+      719
+    ],
+    "years": {
+      "natural": 10,
+      "cap": 5
+    },
+    "dt": 1,
+    "yearSeconds": 360,
+    "cells": 12,
+    "note": "v2 entity materials (1 wood/tree), real production understory (perTree .5/perCell 1), experimental reserve/burst injection only"
+  },
+  "natural": null,
+  "cap": null,
+  "extra": [
+    {
+      "title": "capD8/f3/mixed",
+      "seed": 37,
+      "config": {
+        "density": 8,
+        "initialDensity": null,
+        "species": "mixed",
+        "foresters": 3,
+        "years": 5,
+        "reserve": 6,
+        "burst": 2,
+        "policy": "current_token",
+        "tokenFloor": null
+      },
+      "woodProduced": 155,
+      "cuts": 155,
+      "plants": 213,
+      "foodGathered": 154,
+      "trees": {
+        "mature": 62,
+        "sapling": 32,
+        "stump": 2,
+        "removed": 0
+      },
+      "filled": 94,
+      "cellsRange": [
+        6,
+        12
+      ],
+      "matureRange": [
+        6,
+        70
+      ],
+      "woodPerForesterYear": 10.33,
+      "labor": {
+        "capacityPersonSec": 5400,
+        "assignedPersonSec": 3781,
+        "cutShare": 0.287,
+        "plantShare": 0.24,
+        "walkShare": 0.173,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.3,
+        "idleReason": {
+          "token": 734,
+          "reserve": 0,
+          "growth": 38,
+          "other": 847
+        }
+      },
+      "cutSpecies": {
+        "oak": 63,
+        "pine": 92
+      },
+      "plantSpecies": {
+        "pine": 120,
+        "oak": 93
+      },
+      "understory": {
+        "cells": 10,
+        "seasonCapacity": 10,
+        "seasonRemaining": 10
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 11,
+          "plants": 70,
+          "wood": 11,
+          "food": 26,
+          "mature": 35,
+          "sapling": 60,
+          "stump": 1,
+          "removed": 0,
+          "filled": 95,
+          "cells": 11,
+          "rangeMature": 35,
+          "woodStock": 10,
+          "foodStock": 99974,
+          "forageCells": 11,
+          "forageCapacity": 10.5
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 44,
+          "plants": 101,
+          "wood": 44,
+          "food": 59,
+          "mature": 65,
+          "sapling": 28,
+          "stump": 3,
+          "removed": 0,
+          "filled": 93,
+          "cells": 11,
+          "rangeMature": 65,
+          "woodStock": 43,
+          "foodStock": 99943,
+          "forageCells": 11,
+          "forageCapacity": 10.5
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 80,
+          "plants": 140,
+          "wood": 80,
+          "food": 90,
+          "mature": 63,
+          "sapling": 33,
+          "stump": 0,
+          "removed": 0,
+          "filled": 96,
+          "cells": 11,
+          "rangeMature": 63,
+          "woodStock": 80,
+          "foodStock": 99910,
+          "forageCells": 11,
+          "forageCapacity": 11
+        },
+        {
+          "year": 4,
+          "t": 1440,
+          "cuts": 118,
+          "plants": 177,
+          "wood": 118,
+          "food": 122,
+          "mature": 61,
+          "sapling": 34,
+          "stump": 1,
+          "removed": 0,
+          "filled": 95,
+          "cells": 11,
+          "rangeMature": 61,
+          "woodStock": 116,
+          "foodStock": 99877,
+          "forageCells": 11,
+          "forageCapacity": 10.5
+        },
+        {
+          "year": 5,
+          "t": 1800,
+          "cuts": 155,
+          "plants": 213,
+          "wood": 155,
+          "food": 154,
+          "mature": 62,
+          "sapling": 32,
+          "stump": 2,
+          "removed": 0,
+          "filled": 94,
+          "cells": 10,
+          "rangeMature": 62,
+          "woodStock": 153,
+          "foodStock": 99845,
+          "forageCells": 10,
+          "forageCapacity": 10
+        }
+      ],
+      "elapsedMs": 4418,
+      "initialSlots": 96,
+      "initialNatural": 36,
+      "initialVacantSlots": 60
+    }
+  ]
+}
