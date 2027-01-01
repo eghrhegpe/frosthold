@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {extractTests,scanTests,scanFiles} from '../tools/dedupe-scan.mjs';
 import {matrix,select,diffPaths,dependencies,dependenciesForGroup,fingerprint,resultOK,reusable,checkReuse,readBaseline,writeBaseline,verifyAndAdvanceBaseline,defaultBaselineFile,defaultCacheDir,cacheLayout,executeGroupWithCache,parseOptions,planMetrics,planWarnings,resultWarnings,historyLowHit,runtime,mainWorktreeRoot,baselineLockDir,baselineLockKey,acquireFlightLock} from '../tools/test-plan.mjs';
 let passed=0;const test=(label,fn)=>{fn();console.log('PASS',label);passed++;};
 const ids=(files,mode)=>select(files,mode).selected.map(g=>g.id),must=(files,expected)=>{const chosen=ids(files);for(const x of expected)assert.ok(chosen.includes(x),`${files}: missing ${x}`);};
@@ -354,5 +356,16 @@ test('worker group covers T6.4 cache and CPU budget contracts; CPU diagnostics w
  const codes=warns.map(x=>x.code);
  assert.ok(codes.includes('cpu-budget-contention'));assert.ok(codes.includes('cpu-budget-overcommit'));
  assert.ok(!resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:1,cacheEligibleSeconds:1,cacheHitRate:1},summaries:[],history:[],cpuWaitMs:10,cpuBudget:{slots:4,parallelism:4}}).some(x=>x.code.startsWith('cpu-budget')));
+});
+
+test('dedupe scan blocks true duplicate test names and same-file bodies, keeps cross-file analogs as review',()=>{
+ const repoRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+ const sameName=[...extractTests("check('FC8 same contract',()=>{assert.ok(1)});",'tests/a.mjs'),...extractTests("check('FC8 same contract',()=>{assert.ok(1)});",'tests/b.mjs')];
+ const r1=scanTests(sameName);assert.ok(r1.blocking.some(x=>x.code==='DUP-NAME'));
+ const sameBody=[...extractTests("check('one',()=>{assert.equal(1+1,2)});",'tests/a.mjs'),...extractTests("check('two',()=>{assert.equal(1 + 1, 2)});",'tests/a.mjs')];
+ const r2=scanTests(sameBody);assert.ok(r2.blocking.some(x=>x.code==='DUP-BODY-SAME-FILE'));
+ const cross=[...extractTests("check('MS1 mine',()=>{assert.equal(1+1,2)});",'tests/mine-speed.mjs'),...extractTests("check('WS1 wood',()=>{assert.equal(1+1,2)});",'tests/woodcutter-speed.mjs')];
+ const r3=scanTests(cross);assert.equal(r3.blocking.length,0);assert.ok(r3.review.some(x=>x.code==='REVIEW-BODY-CROSS-FILE'));
+ const live=scanFiles(repoRoot);assert.equal(live.blocking.length,0,JSON.stringify(live.blocking));
 });
 console.log(`TEST PLAN CONTRACTS ${passed}/${passed} passed`);
