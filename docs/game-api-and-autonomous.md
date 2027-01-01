@@ -20,6 +20,8 @@
 | 解释 | `GameAPI.explain()` / `explain({building:'granary'})` / `explain({buildingId:12})` | 无参数返回当前问题清单（口粮/木柴/工具/仓容/生产/建筑阻塞/成长）；按建筑类型返回解锁、资金、合法选址、禁用、原因代码、效果；按建筑 ID 返回当前阻塞。`annualFoodDemandDelta` 明确标注为静态新增需求，**不是**扩建后的净余量预测 |
 | 选址 | `GameAPI.sites(type, limit)` / `siteCount(type)` | `sites()` 按距中央堆场距离排序（农田优先邻接已有耕地）并受 `limit` 截断；`siteCount()` 是整张地图的精确计数，不再用 200 截断，`siteCountExact:true`、`siteCountCapped:false` |
 
+如同一轮决策同时需要观察与无参诊断，`GameAPI.observeAndExplain()` 返回 `{observation, explanation}`；两项与独立调用 `observe()` / `explain()` 的完整结果一致，只计算一次内部观察。接口不接收外部观测、不缓存跨调用状态；按建筑 ID / 类型的 `explain(target)` 不变。`compactView(api)` 优先使用这一接口，仍兼容旧 API adapter。
+
 动作失败统一返回 `{ok:false, error, code}`，不会悄悄改状态。
 
 `types` 是可选动作类型数组；不传（或非数组）保持既有完整目录，传 `['build']` 只返回建筑候选，传 `['advance']` 不扫描建筑/清障，传空数组返回空动作。筛选不改变完整目录的顺序、字段、合法性、整图精确 `siteCount` 或 `revision`；只请求 `buildArea` 时仍计算所需的真实建筑合法性。重复类型不会重复输出。
