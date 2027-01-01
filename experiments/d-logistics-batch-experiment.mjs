@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import {bootGame} from './game-api.mjs';
 import {makeLaborLedger} from './labor-ledger.mjs';
 import {logisticsBatchPatch} from './logistics-batch-patch.mjs';
+import {prepareAccessPointSource,accessPointPatch} from './access-point-patch.mjs';
 import {makeBuildingLaborLedger} from './building-labor-ledger.mjs';
 
 const args=process.argv.slice(2);
@@ -50,6 +51,11 @@ const supplySource=param('supply-source')||'first';
 if(!['first','nearest'].includes(supplySource)){console.error(`unknown supply-source: ${supplySource} (available: first, nearest)`);process.exit(2)}
 const roadCost=param('road-cost')||'legacy';
 if(!['legacy','speed'].includes(roadCost)){console.error(`unknown road-cost: ${roadCost} (available: legacy, speed)`);process.exit(2)}
+const accessMode=param('access-mode')||'off';
+if(!['off','A','B','C'].includes(accessMode)){console.error(`unknown access-mode: ${accessMode} (available: off, A, B, C)`);process.exit(2)}
+const millRotRaw=param('mill-rot');
+const millRot=millRotRaw==null||millRotRaw==='auto'?null:Number(millRotRaw);
+if(millRot!=null&&!(Number.isInteger(millRot)&&millRot>=0&&millRot<=3)){console.error(`invalid mill-rot: ${millRotRaw} (available: auto, 0..3)`);process.exit(2)}
 const DT=5;
 const SAMPLE_STEP=1; // seconds for building-level demand/stop counters; labor uses exact leaf dt
 
@@ -241,6 +247,7 @@ function makePrecheck(){
 
 function buildPolicy(api, opts={}){
  const storageVariant=opts.variant==='storage';
+ const millRotOverride=opts.millRot??null;
  const storagePlacement=opts.placement||'first';
  const storageSchedule=opts.schedule||'threshold';
  const storagePressure=opts.pressure||'active';
@@ -273,7 +280,8 @@ function buildPolicy(api, opts={}){
     s=[...cands].sort((a,b)=>score(a)-score(b))[0];
    }
   }
-  return act({type:'build',building:type,x:s[0],z:s[1],rot:s[2]??0},reason+(storagePlacement!=='first'&&(type==='granary'||type==='barn')?` site[${s[0]},${s[1]}]`:''));
+  const rot=(type==='mill'&&millRotOverride!=null)?millRotOverride:(s[2]??0);
+  return act({type:'build',building:type,x:s[0],z:s[1],rot},reason+(type==='mill'&&millRotOverride!=null?` rot${rot}`:'')+(storagePlacement!=='first'&&(type==='granary'||type==='barn')?` site[${s[0]},${s[1]}]`:''));
  }
  function addPlots(o,n,reason){
   const spots=api.sites('plot',n);if(!spots.length)return false;
@@ -363,7 +371,7 @@ function buildPolicy(api, opts={}){
  const finishStats=()=>{if(!storageVariant)return null;return {...storageStats,avgUtil:storageStats.observSec>0?r2(storageStats.sumUtilT/storageStats.observSec):0,maxUtil:r2(storageStats.maxUtil),timeAt80:r2(storageStats.timeAt80),timeAt90:r2(storageStats.timeAt90),timeFull:r2(storageStats.timeFull),minCap:Number.isFinite(storageStats.minCap)?storageStats.minCap:null}};
  return {step,get log(){return log},get rejects(){return rejects},get opened(){return opened},get storageStats(){return finishStats()}};
 }
-function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySourceOverride='first',roadCostOverride='legacy'){
+function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySourceOverride='first',roadCostOverride='legacy',accessModeOverride='off',millRotOverride=null){
  const baseLedger=makeLaborLedger();
  const simRef={sim:null,fn:null};
  const probe=makeProbe(simRef);
@@ -385,6 +393,7 @@ function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySource
     if(!src.includes(grainAnchor))throw new Error('rawGrain supply anchor missing');
     src=src.replace(grainAnchor,grainRepl,1);
    }
+   if(accessModeOverride!=='off')src=prepareAccessPointSource(src,sb,{mode:accessModeOverride});
    if(roadCostOverride!=='legacy'){
     const roadAnchor='return buildingDefs[t.build?.type]?.walkCost??(t.road?(t.roadStone?STONE_ROAD_TRAVEL_COST:.82):1);';
     if(!src.includes(roadAnchor))throw new Error('road cost anchor missing');
@@ -395,13 +404,13 @@ function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySource
    }
    return src},
   experimentPatch:`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted,gatherDiag:(b)=>({year,seasonIndex,seasonTime,left:forageLeft(b),stats:forageRangeStats(b),forestTrees:forestTrees(b).length})};
-` + logisticsBatchPatch({mode,radius,waitSec,cap})
+` + logisticsBatchPatch({mode,radius,waitSec,cap}) + accessPointPatch({mode:accessModeOverride})
  });
  const {api,sim}=boot;
  simRef.sim=sim;simRef.fn=sandboxRef.__logiAudit;
  buildingLedger.attach(sim,sandboxRef.__logiAudit);
  const initial=api.observe();
- const policy=buildPolicy(api,{variant,placement,schedule,pressure});
+ const policy=buildPolicy(api,{variant,placement,schedule,pressure,millRot:millRotOverride});
  const horizon=years*360;
  let guard=0;
  while(api.observe().time<horizon-1e-6){
@@ -520,13 +529,14 @@ function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySource
   actorFlow,
   demandAndStops:{waitEpisodes:waitSummary,starvedSecondsByBuildingKey:starvedByType,starvedCategorySeconds:finalCats,stockAvailableButStarvedSecondsByBuildingKey:stockAvailByType,gateBlockedSecondsByResource:Object.fromEntries(Object.entries(probe.gateBlocked).map(([k,v])=>[k,r2(v)])),globalShortageSecondsByResource:Object.fromEntries(Object.entries(probe.globalShortage).map(([k,v])=>[k,r2(v)])),openNoWorkerSecondsByType:Object.fromEntries(Object.entries(probe.openNoWorker).map(([k,v])=>[k,r2(v)])),outputFullSecondsByType:Object.fromEntries(Object.entries(probe.outputFull).map(([k,v])=>[k,r2(v)]))},
   chain,
+  access:sandboxRef&&sandboxRef.__accessStats?JSON.parse(JSON.stringify(sandboxRef.__accessStats)):null,
   experiment:exp
  };
 }
 
 const results=[];
-for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant,depotCap,supplySource,roadCost));
-const payload={schema:1,preset:preset||null,variant,placement,schedule,pressure,depotCap,supplySource,roadCost,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap,placement,schedule,pressure,depotCap,supplySource,roadCost},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
+for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant,depotCap,supplySource,roadCost,accessMode,millRot));
+const payload={schema:1,preset:preset||null,variant,placement,schedule,pressure,depotCap,supplySource,roadCost,accessMode,millRot,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap,placement,schedule,pressure,depotCap,supplySource,roadCost,accessMode,millRot},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
 if(outPath)fs.writeFileSync(outPath,JSON.stringify(payload,null,2)+'\n');
 for(const r of results){
  const x=r.experiment;
@@ -540,6 +550,7 @@ for(const r of results){
  console.log(`建筑工时账 ${JSON.stringify(r.buildingLabor)}`);
  console.log(`村民流动账 ${JSON.stringify(r.actorFlow)}`);
  console.log(`实验统计 ${JSON.stringify(x.stats)}`);
+ if(r.access)console.log(`方向性交互 ${JSON.stringify(r.access)}`);
  console.log(`认领 ${JSON.stringify(x.claims)} · 首餐 ${x.firstDailyConsumeT}s / 首次食物交付 ${x.firstFoodDeliveryT}s / 首次食物产出 ${x.firstFoodDropT}s · minFood ${x.minFood} · 缺粮短耗 ${x.foodShortfallSeconds}s`);
  console.log(`水磨供料 ${JSON.stringify(x.mill)}`);
  console.log(`面包链 ${r.chain.breadChainStagesObserved} 段 · 面包入库 ${r.chain.breadDeliveredUnits} 单位 / 链路 ${r.chain.breadChainTrips} 趟 = ${r.chain.chainTripsPerBreadUnit} 趟每单位`);
