@@ -180,7 +180,7 @@ test('GA3 execute build 与真实建造同规则：缺料/非法位置都失败�
   assert.equal(wc.ok, true);
   const third = api.sites('house', 1)[0];
   const house = api.execute({ type: 'build', building: 'house', x: third[0], z: third[1], rot: third[2] });
-  assert.equal(house.ok, false); // 25 木超出剩余可用木材
+  assert.equal(house.ok, false); // 7 木超出剩余可用木材
   assert.equal(house.code, 'shortage');
 });
 
@@ -728,7 +728,7 @@ test('GA19 buildArea 全局限制只检查一次式拒绝，批内资源耗尽�
   }
   {
     const { sim, api } = bootGame(11);
-    sim.resources.wood = 15;
+    sim.resources.wood = 5; // 3 per gather, deliberately only one affordable
     const spots = findSpacedSites(sim, 'gather', 0, 2, 4);
     assert.equal(spots.length, 2, '应有两个同朝向且不重叠的采集小屋选址');
     const area = api.execute({ type: 'buildArea', building: 'gather', cells: spots, rot: 0 });
@@ -750,7 +750,7 @@ test('GA20 buildArea 与逐格 build 在中期地面批次/施工队列/资源�
   assert.ok(A.sim.groundLots.length > 0, '中期应存在地面批次，覆盖 clearDropFootprint 路径');
   const cells = findSpacedSites(A.sim, 'woodcutter', 0, 3, 3);
   assert.equal(cells.length, 3, '中期应能找齐 3 个不重叠的劈柴场选址');
-  // 第 3 格放非法位置：此时前两座已抢占 30 木材，全村可用木材不足下一座；
+  // 第 3 格放非法位置：此时前两座已抢占 8 木材，全村可用木材不足下一座；
   // 单格 build 会先判 shortage 再判选址阻塞，buildArea 必须保持相同失败码优先级。
   const batchCells = [cells[0], cells[1], { x: 0, z: 0 }, cells[2]];
   const seq = [];
@@ -825,8 +825,8 @@ test('GA22 CLI buildarea 支持反向坐标矩形，全失败不写动作账本�
   assert.equal(runCli('--file', f, 'init', '--seed=11').ok, true);
   const r = runCli('--file', f, 'buildarea', 'plot', '2', '6', '0', '4', '0');
   assert.equal(r.ok, true);
-  assert.equal(r.result.succeeded, 9);
-  assert.equal(r.result.failed, 0);
+  assert.equal(r.result.succeeded, 7); // 7 initial wood, one per new field
+  assert.equal(r.result.failed, 2);
   assert.deepEqual(r.action.cells[0], { x: 0, z: 4 });
   assert.deepEqual(r.action.cells.at(-1), { x: 2, z: 6 });
   const stateBefore = fs.readFileSync(f, 'utf8');
