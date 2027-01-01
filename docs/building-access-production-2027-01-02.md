@@ -46,7 +46,7 @@
 - `node tests/warehouse-prototype.mjs`：机制测试通过（含共享边界四边）。
 - `node experiments/access-short-experiment.mjs`：G1 `9/9`、G4 `5/5`；G2/G3/G5 的交付量、单位人秒、等待、停靠格与兜底次数与上一轮逐项一致（委托重构没有改变实验结果）。
 - `node tests/economy-conservation.mjs --quick`：`70/70 passed`（43 boots）。
-- 相关回归：`path-priority 3/3`、`site-spatial-facts 3/3`、`production-facts 7/7`、`production-readiness 10/10`、`depot-ring 12/12`、`demolition-rule 6/6`、`housing-info 6/6`、`production-target-projection 3/3`、`challenge-contracts 6/6`、`test-plan 65/65`。
+- 相关回归：`path-priority 3/3`、`site-spatial-facts 3/3`、`production-facts 7/7`、`production-readiness 10/10`、`depot-ring 12/12`、`demolition-rule 6/6`、`housing-info 6/6`、`production-target-projection 3/3`、`challenge-contracts 6/6`、`test-plan 66/66`（合并上游新增 forestry 组后）。
 - `node build.mjs --check`：87 个模块一致。
 
 ### 基线已知失败（干净 HEAD `33449e1` 可复现，非本次改动引入）
@@ -56,7 +56,7 @@
 - `node tests/core.mjs`（含 `--parallel-core`）：T0.1 构建/JS 源码比较（import 行剔除后留下空行导致 `html is stale` 误报）、共享耕地 4 项（默认开局没有 plot，`steps=1`）、`Nine residents...` 与随后 `House placement failed`。
 - `node tests/game-api.mjs`：GA18/GA19/GA20/GA22 的 buildArea 相关断言失败。
 
-本次未修复这些无关基线失败；合并上游新提交后将在当前工作树重跑本表测试。
+本次未修复这些无关基线失败。合并 `origin/main` 的 3 个上游提交（`a4dc738`、`f7cacb2`、`6e6f734`）后，已在当前工作树重新构建并复跑本表测试：BA 5/5、自测 7/7、仓库原型、economy-quick 70/70、test-plan 66/66 全部通过；短实验 JSON 与合并前逐字节一致。
 
 ## 复现
 
