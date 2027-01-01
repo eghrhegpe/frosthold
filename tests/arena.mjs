@@ -154,5 +154,12 @@ assert.equal(proc.status,0,proc.stderr);
 const rows=proc.stdout.trim().split('\n').map(JSON.parse);
 assert.equal(rows.length,4);assert.equal(rows[0].code,'badJSON');assert.equal(rows[1].id,'init');assert.equal(rows[2].ok,false);assert.equal(rows[3].ok,true);
 assert.equal(rows[1].observation.time,rows[3].observation.time);
+// Historical A receipt is data, not a current balance golden or annual rerun.
+const evidence=JSON.parse(fs.readFileSync(new URL('../experiments/fixtures/arena-v1.json',import.meta.url),'utf8'));
+assert.equal(evidence.mode,'A');assert.equal(evidence.initial.time,0);assert.equal(evidence.initial.buildings.length,1);assert.ok(Object.values(evidence.initial.resources).every(v=>v===0));
+assert.equal(evidence.requests.reduce((n,r)=>n+(r.request.op==='advance'?(r.result?.ticks??0):0),0),evidence.metrics.actualTicks);
+assert.equal(evidence.requests.filter(r=>r.request.op==='execute'&&r.ok===false).length,evidence.nonTimeReceipts.filter(r=>!r.receipt.ok).length);
+assert.equal(evidence.verification.finalSha256,evidence.verification.replayedSha256);assert.ok(evidence.verification.comparison.equal&&evidence.verification.initial.equal&&evidence.verification.cliComparison.equal);
+assert.match(evidence.recordedAgainst.implementedSource.runnerSha256,/^[0-9a-f]{64}$/);
 pass('actual stdin/stdout JSONL, invalid lines and unknown ops do not corrupt following requests');
 console.log('ARENA-CONTRACTS 8/8');
