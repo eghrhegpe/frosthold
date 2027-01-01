@@ -60,7 +60,7 @@ globalThis.__sim = {
     try{return {result:GameAPI.legalActions(options),calls,elapsedMs:performance.now()-start};}
     finally{gameApiSiteScan=orig.site;gameApiClearingCount=orig.clear;gameApiBuildingActionDescriptors=orig.management;p2.frost.quote=orig.frost;}
   },
-  get savedRaw(){return localStorage.getItem(saveSlot)}, get forestProbe(){return globalThis.__forestProbe}, set routeSeed(v){seed=v},
+  get savedRaw(){return localStorage.getItem(saveSlot)}, get forestProbe(){return globalThis.__forestProbe}, get experimentProbe(){return globalThis.__experimentProbe}, set routeSeed(v){seed=v},
   get saveSlot(){return saveSlot},
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld, seedBuild, spawnVillager, assignIdle,
   totalGrain, totalFlour, goalState, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot, buildingInputTotal,
