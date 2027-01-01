@@ -21,6 +21,13 @@ const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
 const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim();
 const source={head:git('rev-parse','HEAD'),sourceTree:git('rev-parse','HEAD:src'),htmlSha256:hash(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url)))};
 
+const f2Scale=Number(arg('f2scale','2.6'));const f2Trans=Number(arg('f2-trans','0.36'));const f2Outer=Number(arg('f2-outer','0.46'));const f2Alpha=Number(arg('f2-alpha','1'));const variantKeys=arg('variants','D,E,F,F2').split(',');
+const mapsOut=arg('maps','');const mapSeeds=arg('map-seeds','719').split(',').map(Number);const mapSizes=arg('map-sizes','36').split(',').map(Number);const mapVariants=arg('map-variants','F,F2').split(',');
+const noiseCode=scale=>`
+ const f2hash=(ix,iz)=>{let h=(Math.imul(ix|0,374761393)+Math.imul(iz|0,668265263)+Math.imul(worldSeed>>>0,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296};
+ const f2val=(x,z)=>{const ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz,sx=fx*fx*(3-2*fx),sz=fz*fz*(3-2*fz);const a=f2hash(ix,iz),b=f2hash(ix+1,iz),c=f2hash(ix,iz+1),d=f2hash(ix+1,iz+1);return (a+(b-a)*sx)*(1-sz)+(c+(d-c)*sx)*sz};
+ const f2noise=(x,z)=>{let n=0,amp=1,tot=0;const fr=[1,2.03,4.1];for(let o=0;o<3;o++){const f=fr[o]/${scale};n+=f2val(x*f+(worldSeed%97)*0.31+o*17.3,z*f+(worldSeed%89)*0.37+o*9.7)*amp;tot+=amp;amp*=.5}return n/tot};
+`;
 const variants={
  D:{label:'双森林中心（上一轮 D 参考）',radiusInfo:{core:6.2},
    terrain:"const dg=Math.hypot(wx-2,wz-7),dl=Math.hypot(wx+3,wz+6);const forestP=dg<=6.8?.62:(dl<=5.6?.46:0);if(plaza)type='grass';else if(waterCorner)type='water';else if(r<forestP&&(dg<=6.8||dl<=5.6)&&Math.hypot(wx+5,wz-2)>4)type='forest';else if(r<.25)type='rock';",
@@ -31,6 +38,11 @@ const variants={
  F:{label:'E + 近郊自然疏林过渡带（核心6.2；过渡6.2–11.2 0.50覆盖2棵/格；外围>11.2 0.45覆盖3棵/格）',
    terrain:"const rr=Math.hypot(wx,wz);if(plaza)type='grass';else if(waterCorner)type='water';else if(r<.08)type='rock';else if(rr<=6.2)type='grass';else if(rr<=11.2){if(r<.08+.50)type='forest';}else if(r<.08+.45)type='forest';",
    treePrep:"const rr=Math.hypot(t.wx,t.wz);const nTreesForCell=rr<=11.2?2:3;"},
+ F2:{label:'F + 空间相关低频噪声（3层 value noise，按区域分位保持森林覆盖率）',
+   terrain:`const rr=Math.hypot(wx,wz);if(plaza)type='grass';else if(waterCorner)type='water';else if(r<.08)type='rock';else if(rr<=6.2)type='grass';else{cand=true;candBand=rr<=11.2?0:1;candNoise=${f2Alpha>=1?'f2noise(wx,wz)':`${f2Alpha}*f2noise(wx,wz)+(1-${f2Alpha})*next()`};}`,
+   treePrep:"const rr=Math.hypot(t.wx,t.wz);const nTreesForCell=rr<=11.2?2:3;",
+   noiseScale:f2Scale,
+   postTerrain:`const zoneTotal=[0,0];for(const t of cells){if(t.type==='water')continue;const rr=Math.hypot(t.wx,t.wz);if(rr<=6.2||(Math.abs(t.wx)<4.5&&Math.abs(t.wz)<4.5))continue;zoneTotal[rr<=11.2?0:1]++;}for(const band of [0,1]){const frac=band===0?${f2Trans}:${f2Outer};const k=Math.round(zoneTotal[band]*frac);const cands=cells.filter(t=>t._cand&&t._band===band).sort((a,b)=>b._noise-a._noise||a.z-b.z||a.x-b.x);for(let i=0;i<Math.min(k,cands.length);i++){const t=cands[i];t.type='forest';buckets[t.z*width+t.x]='forest';}}for(const t of cells){delete t._cand;delete t._band;delete t._noise;}`},
 };
 const coreRadius={D:6.2,E:6.2,F:6.2};
 
@@ -39,15 +51,17 @@ function terrainFunction(v){
  let state=(worldSeed>>>0);
  const next=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296};
  const hw=width/2,hh=height/2;
+${v.noiseScale?noiseCode(v.noiseScale):''}
  const cells=[],buckets=[];
  for(let z=0;z<height;z++)for(let x=0;x<width;x++){
-  const wx=x-hw+.5,wz=z-hh+.5,r=next();let type='grass';
+  const wx=x-hw+.5,wz=z-hh+.5,r=next();let type='grass';let cand=false,candBand=0,candNoise=0;
   const plaza=Math.abs(wx)<4.5&&Math.abs(wz)<4.5;
   const waterCorner=(x<3&&z<7)||(x>=width-4&&z>=height-7);
   ${v.terrain}
-  const y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,bridge:false,roadSite:false,y};
+  const y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,bridge:false,roadSite:false,y,_cand:cand,_band:candBand,_noise:candNoise};
   cells.push(t);buckets.push(type==='water'?'water':type==='forest'?'forest':(type==='rock'||r>.5)?'grass':'grass2');
  }
+ ${v.postTerrain||''}
  const trees=[],allTreeSlots=[];
  for(const t of cells)if(t.type==='forest'){
   ${v.treePrep||''}
@@ -121,6 +135,16 @@ function analyze(sim,api,variant,size,seed){
  const p=sim.experimentProbe,obs=api.observe();
  const trees=sim.treeRecords.filter(t=>p.treeStateOf(t)==='mature');
  const forestCells=sim.grid.filter(t=>t.type==='forest').length;
+ const W=size,H=size,isF=i=>sim.grid[i].type==='forest',isWater=i=>sim.grid[i].type==='water';
+ let nbForest=0,nbTotal=0,ffPairs=0,landPairs=0;
+ const seen=new Uint8Array(W*H),patchSizes=[];
+ for(let z=0;z<H;z++)for(let x=0;x<W;x++){
+  const i=z*W+x;if(isWater(i))continue;
+  for(const [dx,dz] of [[1,0],[0,1]]){const nx=x+dx,nz=z+dz;if(nx>=W||nz>=H)continue;const j=nz*W+nx;if(isWater(j))continue;landPairs++;if(isF(i)&&isF(j))ffPairs++;}
+  if(isF(i))for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=W||nz>=H)continue;const j=nz*W+nx;if(isWater(j))continue;nbTotal++;if(isF(j))nbForest++;}
+ }
+ for(let i=0;i<W*H;i++){if(seen[i]||!isF(i))continue;let q=[i],sz=0;seen[i]=1;while(q.length){const c=q.pop();sz++;const x=c%W,z=(c/W)|0;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=W||nz>=H)continue;const j=nz*W+nx;if(!seen[j]&&isF(j)){seen[j]=1;q.push(j);}}}patchSizes.push(sz);}
+ patchSizes.sort((a,b)=>b-a);
  const coreR=coreRadius[variant.key];
  // distance bands from central depot centre (1.8,1.8), matching game geometry
  const bands=[0,0,0,0];
@@ -156,6 +180,7 @@ function analyze(sim,api,variant,size,seed){
  return {
   seed,size,variant:variant.key,label:variant.label,layout:'raw',
   totalMature:trees.length,forestCells,totalTrees:sim.treeRecords.length,
+  forestNeighborRate:nbTotal?nbForest/nbTotal:0,forestAdjPairShare:landPairs?ffPairs/landPairs:0,forestPatchCount:patchSizes.length,forestPatchMeanSize:patchSizes.length?forestCells/patchSizes.length:0,forestPatchLargest:patchSizes[0]||0,forestPatchDensity:forestCells?patchSizes.length/forestCells*100:0,
   outerMature:trees.filter(t=>Math.hypot(t.x,t.z)>coreR).length,
   treesBand0:bands[0],treesBand1:bands[1],treesBand2:bands[2],treesBand3:bands[3],
   legalGatherSites:sG.length,legalLumberSites:sL.length,nearLegalGatherSites:nearG.length,
@@ -225,9 +250,9 @@ function runDynamic(variant,size,seed){
  };
 }
 if(mode==='dynamic'){
- const rows=[];for(const size of sizes)for(const [key,v] of Object.entries(variants))for(const seed of seeds)rows.push(runDynamic({key,...v},size,seed));
+ const rows=[];for(const size of sizes)for(const [key,v] of Object.entries(variants).filter(([k])=>variantKeys.includes(k)))for(const seed of seeds)rows.push(runDynamic({key,...v},size,seed));
  const out={schema:'frosthold-wilderness-first-year-v1',source,seeds,sizes,policy:'near-best gather with >=4 footprint trees (else near-best); wood>=4 -> near-best non-overlapping lumber; run 360s; no roads/new houses/extra buildings',rows,summary:null};
- out.summary=[];for(const size of sizes)for(const key of Object.keys(variants)){
+ out.summary=[];for(const size of sizes)for(const key of variantKeys){
   const rs=rows.filter(r=>r.variant===key&&r.size===size);
   const f=k=>({mean:mean(rs.map(r=>r[k])),min:Math.min(...rs.map(r=>r[k])),max:Math.max(...rs.map(r=>r[k]))});
   out.summary.push({variant:key,size,n:rs.length,finalPop:f('finalPop'),minPop:f('minPop'),minFood:f('minFood'),finalFood:f('finalFood'),finalWood:f('finalWood'),deliveredFood:f('deliveredFood'),deliveredWood:f('deliveredWood'),gatherComplete:rs.filter(r=>r.gatherComplete).length,lumberComplete:rs.filter(r=>r.lumberComplete).length,lumberBuilt:rs.filter(r=>r.lumberBuilt).length,lumberAtMean:mean(rs.filter(r=>r.lumberAt!=null).map(r=>r.lumberAt))||null});
@@ -237,22 +262,28 @@ if(mode==='dynamic'){
  console.error(JSON.stringify(out.summary.map(s=>({v:s.variant,size:s.size,minPop:s.minPop.mean.toFixed(2),finalPop:s.finalPop.mean.toFixed(2),minFood:s.minFood.mean.toFixed(2),delFood:s.deliveredFood.mean.toFixed(1),delWood:s.deliveredWood.mean.toFixed(1),lumber:s.lumberBuilt,gatherDone:s.gatherComplete,n:s.n})),null,1));
  if(!output)console.log(JSON.stringify(out));
 }else{
+const p_treeState=(sim,t)=>sim.experimentProbe.treeStateOf(t);const mapRows=[];
 const rows=[],outputData={schema:'frosthold-wilderness-generation-survey-v1',source,seeds,sizes,variants:Object.entries(variants).map(([key,v])=>({key,label:v.label,terrain:v.terrain,treePrep:v.treePrep||null})),rows:null,summary:null};
-for(const layout of layouts)for(const size of sizes)for(const [key,v] of Object.entries(variants)){
+for(const layout of layouts)for(const size of sizes)for(const [key,v] of Object.entries(variants).filter(([k])=>variantKeys.includes(k))){
  const variant={key,...v};
  for(const seed of seeds){
   const {sim,api}=bootGame(seed,{search:'?new=1&seed='+seed+'&size='+size+'&tutorial=0',sourcePatch:sourcePatch(v,layout,size),experimentPatch:probe});
   const row=analyze(sim,api,variant,size,seed);row.layout=layout;rows.push(row);
+  if(mapsOut&&layout==='raw'&&mapSeeds.includes(seed)&&mapSizes.includes(size)&&mapVariants.includes(key)){
+   const W=size,H=size;const grid=[];
+   for(let z=0;z<H;z++){let line='';for(let x=0;x<W;x++){const t=sim.grid[z*W+x];line+=t.type==='forest'?'F':t.type==='rock'?'R':t.type==='water'?'W':'.';}grid.push(line);}
+   mapRows.push({seed,size,variant:key,grid,trees:sim.treeRecords.filter(t=>p_treeState(sim,t)==='mature').map(t=>({x:+t.x.toFixed(2),z:+t.z.toFixed(2)})),forestCells:row.forestCells,neighborRate:row.forestNeighborRate,patchCount:row.forestPatchCount,patchLargest:row.forestPatchLargest});
+  }
  }
 }
-if(layouts.includes('raw')&&sizes.includes(22)&&seeds.includes(719)){
+if(variantKeys.includes('D')&&layouts.includes('raw')&&sizes.includes(22)&&seeds.includes(719)){
  const d719=rows.find(r=>r.seed===719&&r.size===22&&r.variant==='D'&&r.layout==='raw');
  assert.ok(d719,'seed719 D raw row missing');
  assert.equal(d719.totalMature,211);assert.equal(d719.forestCells,88);assert.equal(d719.globalBestGatherCap,35.5);
 }
-const summaryKeys=['totalMature','outerMature','forestCells','treesBand0','treesBand1','treesBand2','treesBand3','nearLegalGatherSites','nearBestGatherCap','nearGood16Share','nearTargetShare','globalBestGatherCap','globalBestGatherPathWorldDistance','nearBestGatherPathWorldDistance','nearBestLumberWorkable','globalBestLumberWorkable','overlapNearLumber','overlapGlobalLumber','residualAfter10NearLumber','residualAfter10GlobalLumber','globalBestGatherDepotDistance'];
+const summaryKeys=['totalMature','outerMature','forestCells','forestNeighborRate','forestAdjPairShare','forestPatchCount','forestPatchMeanSize','forestPatchLargest','forestPatchDensity','treesBand0','treesBand1','treesBand2','treesBand3','nearLegalGatherSites','nearBestGatherCap','nearGood16Share','nearTargetShare','globalBestGatherCap','globalBestGatherPathWorldDistance','nearBestGatherPathWorldDistance','nearBestLumberWorkable','globalBestLumberWorkable','overlapNearLumber','overlapGlobalLumber','residualAfter10NearLumber','residualAfter10GlobalLumber','globalBestGatherDepotDistance'];
 outputData.rows=rows;
-outputData.summary=layouts.flatMap(layout=>sizes.flatMap(size=>Object.keys(variants).map(key=>{
+outputData.summary=layouts.flatMap(layout=>sizes.flatMap(size=>variantKeys.map(key=>{
  const rs=rows.filter(r=>r.variant===key&&r.size===size&&r.layout===layout),s={variant:key,size,layout,label:variants[key].label,n:rs.length};
  for(const k of summaryKeys){const xs=rs.map(r=>r[k]).filter(x=>typeof x==='number'&&Number.isFinite(x));s[k]={mean:mean(xs),median:quant(xs,.5),p10:quant(xs,.1),p90:quant(xs,.9),min:Math.min(...xs),max:Math.max(...xs)};}
  s.targetMeets=rs.filter(r=>r.nearBestGatherCap>=64/3-1e-9).length;
@@ -260,9 +291,10 @@ outputData.summary=layouts.flatMap(layout=>sizes.flatMap(size=>Object.keys(varia
  s.lowGlobalOverlap=rs.filter(r=>r.overlapGlobalLumber<.2).length;
  return s;
 })));
+if(mapsOut)fs.writeFileSync(mapsOut,JSON.stringify({schema:'frosthold-wilderness-maps-v1',rows:mapRows})+'\n');
 if(output)fs.writeFileSync(output,JSON.stringify(outputData)+'\n');
 if(csv){
- const keys=['seed','size','variant','layout','totalMature','outerMature','forestCells','treesBand0','treesBand1','treesBand2','treesBand3','legalGatherSites','nearLegalGatherSites','nearBestGatherCap','nearBestGatherX','nearBestGatherZ','nearGood16Share','nearTargetShare','globalBestGatherCap','globalBestGatherX','globalBestGatherZ','globalBestGatherDepotDistance','nearBestGatherPathCells','nearBestGatherPathWorldDistance','globalBestGatherPathCells','globalBestGatherPathWorldDistance','nearBestLumberWorkable','globalBestLumberWorkable','globalBestLumberX','globalBestLumberZ','overlapNearLumber','overlapGlobalLumber','residualAfter10NearLumber','residualAfter10GlobalLumber'];
+ const keys=['seed','size','variant','layout','totalMature','outerMature','forestCells','forestNeighborRate','forestAdjPairShare','forestPatchCount','forestPatchMeanSize','forestPatchLargest','forestPatchDensity','treesBand0','treesBand1','treesBand2','treesBand3','legalGatherSites','nearLegalGatherSites','nearBestGatherCap','nearBestGatherX','nearBestGatherZ','nearGood16Share','nearTargetShare','globalBestGatherCap','globalBestGatherX','globalBestGatherZ','globalBestGatherDepotDistance','nearBestGatherPathCells','nearBestGatherPathWorldDistance','globalBestGatherPathCells','globalBestGatherPathWorldDistance','nearBestLumberWorkable','globalBestLumberWorkable','globalBestLumberX','globalBestLumberZ','overlapNearLumber','overlapGlobalLumber','residualAfter10NearLumber','residualAfter10GlobalLumber'];
  fs.writeFileSync(csv,keys.join(',')+'\n'+rows.map(r=>keys.map(k=>r[k]??'').join(',')).join('\n')+'\n');
 }
 console.error(JSON.stringify(outputData.summary.map(s=>({v:s.variant,size:s.size,nearCapMean:+s.nearBestGatherCap.mean.toFixed(2),nearCapMin:+s.nearBestGatherCap.min.toFixed(1),globalCap:+s.globalBestGatherCap.mean.toFixed(1),trees:+s.totalMature.mean.toFixed(1),outer:+s.outerMature.mean.toFixed(1),bands:[+s.treesBand0.mean.toFixed(0),+s.treesBand1.mean.toFixed(0),+s.treesBand2.mean.toFixed(0),+s.treesBand3.mean.toFixed(0)],nearOverlap:+s.overlapNearLumber.mean.toFixed(2),globalOverlap:+s.overlapGlobalLumber.mean.toFixed(2),nearGood16:+(s.nearGood16Share.mean*100).toFixed(1),meets:s.targetMeets,n:s.n})),null,1));
