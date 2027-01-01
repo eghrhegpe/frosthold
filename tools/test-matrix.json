@@ -26,7 +26,6 @@
         "experiments/game-information-audit.mjs",
         "experiments/fixtures/game-information-audit.json",
         "experiments/industry-economics-model.mjs",
-        "experiments/material-price-model.mjs",
         "experiments/material-entity-campaign.mjs",
         "experiments/strict-frontier-first-winter.mjs",
         "experiments/forestry-frontier-experiment.mjs",
@@ -2092,6 +2091,8 @@
       "match": "^tests/balance-contracts\\.mjs$",
       "groups": [
         "economy-quick",
+        "industry-graph",
+        "production-readiness",
         "rules"
       ],
       "deferGroups": [

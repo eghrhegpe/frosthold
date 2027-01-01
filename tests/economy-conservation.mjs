@@ -71,7 +71,7 @@ const HOOK = `
 let __fieldDropRecorder = null;
 globalThis.__sim = {
   get villagers(){return villagers}, get buildings(){return buildings}, get resources(){return resources},
-  get grid(){return grid}, entityMaterialsEnabled:()=>true, get p2(){return p2}, get gameTime(){return gameTime}, get buildingDefs(){return buildingDefs},
+  get grid(){return grid}, get p2(){return p2}, get gameTime(){return gameTime}, get buildingDefs(){return buildingDefs},
   get groundLots(){return groundLots}, get seasonIndex(){return seasonIndex},
   get api(){return globalThis.GameAPI}, get clearedRock(){return clearedRock}, get excavations(){return excavations}, get roadJobs(){return roadJobs}, get deliveries(){return deliveries},
   footprintCells, walkable, setMode, stagePlacement, pave, cancelRoadJobAt, confirmPlacement(){ $('mobileConfirm').onclick(); },

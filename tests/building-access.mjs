@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 
 const PROBE = `
-function __reachableApproachSorted(v,candidates,extraCostOf){
+function __reachableApproachSorted(v,candidates,extraCostOf,site=null,accept=null){
+ function passable(x,z){if(walkable(x,z))return true;if(!site||x<0||z<0||x>=GRID_W||z>=GRID_H)return false;const t=grid[z*GRID_W+x];return t.build===site&&t.type!=='rock'&&t.type!=='water';}
  const goals=new Map();
- for(const p of candidates){const gx=Math.floor(p.x+HALF_W),gz=Math.floor(p.z+HALF_H);if(!walkable(gx,gz))continue;const t=grid[gz*GRID_W+gx];if(t)goals.set(gz*GRID_W+gx,{...p,x:t.wx,z:t.wz})}
+ for(const p of candidates){const gx=Math.floor(p.x+HALF_W),gz=Math.floor(p.z+HALF_H);if(!passable(gx,gz))continue;const t=grid[gz*GRID_W+gx];if(t)goals.set(gz*GRID_W+gx,{...p,x:t.wx,z:t.wz})}
  if(!goals.size)return null;
  const rawX=clamp(Math.floor(v.x+HALF_W),0,GRID_W-1),rawZ=clamp(Math.floor(v.z+HALF_H),0,GRID_H-1);
- const start=nearestWalkableCell(rawX,rawZ);if(!start)return null;
+ const start=site&&passable(rawX,rawZ)?{x:rawX,z:rawZ}:nearestWalkableCell(rawX,rawZ);if(!start)return null;
  const key=(x,z)=>z*GRID_W+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=[{x:start.x,z:start.z,g:0}],closed=new Set();
  const goalPath=n=>{const path=[{x:n.x-HALF_W+.5,z:n.z-HALF_H+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF_W+.5,z:cur.z-HALF_H+.5})}return path.reverse()};
  let best=null;
@@ -19,13 +20,15 @@ function __reachableApproachSorted(v,candidates,extraCostOf){
   const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
   if(goals.has(nk)){
    const t=goals.get(nk),ap={...t,path:goalPath(n),pathCost:dist.get(nk)};
-   if(!extraCostOf)return ap;
-   const extra=Number(extraCostOf(ap));
-   if(!Number.isFinite(extra)||extra<0)throw new RangeError('finite non-negative');
-   const score=(Number(ap.pathCost)||0)+extra;
-   if(!best||score<best.score-1e-12)best={ap,score};
+   if(!accept||accept(ap)){
+    if(!extraCostOf)return ap;
+    const extra=Number(extraCostOf(ap));
+    if(!Number.isFinite(extra)||extra<0)throw new RangeError('finite non-negative');
+    const score=(Number(ap.pathCost)||0)+extra;
+    if(!best||score<best.score-1e-12)best={ap,score};
+   }
   }
-  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!walkable(x,z)||closed.has(k))continue;const ng=n.g+(travelCost(grid[k]));if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!passable(x,z)||closed.has(k))continue;const ng=n.g+(travelCost(grid[k]));if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
  }
  return best?best.ap:null;
 }
@@ -41,8 +44,8 @@ globalThis.__experimentProbe = Object.assign(globalThis.__experimentProbe || {},
   walkable:(x,z)=>walkable(x,z),
   approach:(b,v,purpose)=>buildingApproach(b,v,purpose),
   legacy:(b,v)=>buildingLegacyApproach(b,v),
-  reachable:(v,candidates,extra)=>reachableApproach(v,candidates,null,null,extra),
-  reachableSorted:(v,candidates,extra)=>__reachableApproachSorted(v,candidates,extra)
+  reachable:(v,candidates,extra,site=null,accept=null)=>reachableApproach(v,candidates,site,accept,extra),
+  reachableSorted:(v,candidates,extra,site=null,accept=null)=>__reachableApproachSorted(v,candidates,extra,site,accept)
 });
 `;
 
@@ -348,6 +351,21 @@ function singleCell(sim, b, point) {
       assert.equal(JSON.stringify(c), JSON.stringify(d), label + ' plain parity ' + i);
     }
   };
+  const site = b;
+  const footprint = sim.footprintCells(site.type, site.x, site.z, site.rot).filter(Boolean).map(t => ({x: t.wx, z: t.wz, tag: 0, preferencePenalty: 0}));
+  const walkSeed = sim.grid.filter(t => p.walkable(t.x, t.z));
+  const vSeed = {x: walkSeed[3].wx, z: walkSeed[3].wz};
+  const outside = walkSeed.slice(0, 6).map((t, j) => ({x: t.wx, z: t.wz, tag: j, preferencePenalty: j % 2}));
+  const siteCases = [
+    ['site-inside', footprint, null],
+    ['site-mixed-accept', [...footprint.slice(0, 1), ...outside], c => c.tag % 2 === 1],
+    ['site-mixed-weighted-accept', [...footprint.slice(0, 1), ...outside], c => c.preferencePenalty ? 3 : 0],
+    ['accept-none', outside, () => false],
+  ];
+  for (const [label, candidates, extra] of siteCases) {
+    const accept = label.includes('accept') ? (label === 'accept-none' ? () => false : c => c.tag % 2 === 1) : null;
+    assert.equal(JSON.stringify(p.reachable(vSeed, candidates, extra, site, accept)), JSON.stringify(p.reachableSorted(vSeed, candidates, extra, site, accept)), 'site/accept parity ' + label);
+  }
   compare({sim, p}, 'seed11');
   const big = bootGame(719, {tutorial: false, search: '?new=1&seed=719&w=36&h=36&tutorial=0', experimentPatch: PROBE});
   compare({sim: big.sim, p: big.sim.experimentProbe}, 'seed719-36x36');

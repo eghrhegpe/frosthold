@@ -1,3 +1,5 @@
+// HISTORICAL ARCHIVE: V1→V2 material unit-price migration research, separated from
+// current live price contracts and default test gates on 2027-01-02. Kept for provenance only.
 // Research only: read the current built runtime, never mutate a live game or save.
 // Run node build.mjs && node experiments/material-price-model.mjs
 import assert from 'node:assert/strict';

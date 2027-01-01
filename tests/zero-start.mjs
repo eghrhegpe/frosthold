@@ -11,12 +11,12 @@ for(const seed of [719,11,37])check('fresh '+seed+' true zero stocks, five resid
  assert.equal(sim.buildings.length,1);assert.equal(sim.buildings[0].type,'hall');assert.equal(sim.buildings[0].progress,0);assert.equal(sim.buildings[0].occupants,0);
  assert.equal(sim.groundLots.length,0);assert.equal(sim.grid.filter(t=>t.road||t.roadSite||t.bridge).length,0);
  assert.deepEqual([sim.deliveries.stone,sim.deliveries.tools,sim.deliveries.ore,sim.resources.toolWear],[0,0,0,0]);assert.equal(r.tools.mult,.6);
- const stock=sim.generateWorldTerrain(seed,22,22,2,0),modern=sim.generateWorldTerrain(seed,22,22,2,1);
+ const stock=sim.generateWorldTerrain(seed,22,22,0),modern=sim.generateWorldTerrain(seed,22,22,1);
  assert.equal(stock.treePositions.length,modern.treePositions.length);assert.equal(stock.rngState,modern.rngState);
  assert.deepEqual(stock.grid.map(t=>t.rockInitial),modern.grid.map(t=>t.rockInitial));assert.ok(modern.grid.frontierLayoutPlan.conservativeAnnual>=60);
  assert.ok(sim.save());const cold=bootGame(seed,{nativeRaw:sim.savedRaw});assert.equal(cold.sim.frontierVersion,1);assert.equal(cold.sim.buildings[0].progress,0);assert.equal(cold.sim.villagers.length,5);assert.ok(Object.values(cold.api.observe().resources).every(n=>n===0));
 });
-const fresh=bootGame(719,{legacyMaterialFixture:true});assert.ok(fresh.sim.save());const raw=JSON.parse(fresh.sim.savedRaw);
+const fresh=bootGame(719);assert.ok(fresh.sim.save());const raw=JSON.parse(fresh.sim.savedRaw);
 function loadWith(patch){let d=JSON.parse(JSON.stringify(raw));patch(d.resources);return bootGame(719,{nativeRaw:JSON.stringify(d)});}
 check('old save explicit positive inventory preserved',()=>{
  const a=loadWith(r=>{r.stone=28;r.tools=20;});assert.deepEqual([a.sim.resources.stone,a.sim.resources.tools],[28,20]);assert.ok(a.sim.save()&&a.sim.load());assert.deepEqual([a.sim.resources.stone,a.sim.resources.tools],[28,20]);
@@ -31,8 +31,8 @@ check('missing, null, and invalid old inventory fields do not produce resources'
   const receipt=a.api.execute({type:'build',building:'mine',x,z,rot});assert.equal(receipt.ok,false);assert.equal(receipt.code,'shortage');assert.equal(JSON.stringify(a.api.observe().resources),before);
  }
 });
-check('historical mill refund once, not a new-world bonus',()=>{
- const a=loadWith(r=>{delete r.stone;delete r.tools;r.millReadyAt=0;r.millOn=true;});assert.deepEqual([a.sim.resources.stone,a.sim.resources.wood,a.sim.resources.tools],[8,48,0]);assert.ok(a.sim.save()&&a.sim.load());assert.deepEqual([a.sim.resources.stone,a.sim.resources.wood,a.sim.resources.tools],[8,48,0]);assert.equal(a.sim.resources.millReadyAt,undefined);
+check('legacy mill refund marker rejected on V2 load without granting materials',()=>{
+ const a=loadWith(r=>{delete r.stone;delete r.tools;r.millReadyAt=0;r.millOn=true;});assert.deepEqual([a.sim.resources.stone,a.sim.resources.wood,a.sim.resources.tools],[0,0,0]);assert.equal(a.sim.resources.millReadyAt,undefined);assert.equal(a.sim.resources.frontierCampUsed,false);
 });
 check('zero-tool/no-active-post observation does not mutate farm recursion cache',()=>{
  const {api,sim,snapshot}=bootGame(11);for(const b of sim.buildings)assert.ok(api.execute({type:'setActive',buildingId:b.id,active:false}).ok);

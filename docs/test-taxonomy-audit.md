@@ -76,11 +76,18 @@
 |---|---:|---:|
 | 运行期断言 | 527 | 523（4 项 L3 移出默认门禁） |
 | fresh sim 启动 | 425 | 421 |
-| 实测耗时 | 170.5~172.8 s | 86.6~87.8 s |
+| 实测耗时 | 170.5~172.8 s | 87.6 s（其中 boot 8.8 s、其余 78.8 s） |
 
 ## 改动成本实测（隔离 worktree 单变量）
 
 - 民居木材 7→6：只改 `src/10-defs-buildings.js` 与 `tests/balance-contracts.mjs` 两处；core 523/523、BALANCE-CONTRACTS 10/10、material-pricing 6/6 与 UI 文案断言通过。
 - 劈柴配方 1木→8柴 改为 1木→9柴：只改 `src/45-villager-ai.js` 与 `tests/balance-contracts.mjs` 两处；core 523/523、BALANCE-CONTRACTS、material-pricing、economy-conservation 70/70、industry-graph、production-readiness 10/10 通过。
 - 说明：这是默认 core 与直接契约测试链的成本；`tests/arena.mjs` 等历史实验仍保留旧文案快照，未计入默认门禁。
+
+## 启动耗时实测
+
+- 421 次 fresh sim 的完整 boot 合计 8.8 s，占总耗时约 10%；其余 78.8 s 主要在实际模拟推进与断言。
+- 结论：只共享只读初始化夹具最多只能省下约 9 s 量级，下一步应优先缩短/复用高耗时模拟窗口，而不是大规模改造成本更高的测试框架。
+
+- 已删除活跃测试工具里的恒真 `entityMaterialsEnabled:()=>true` shim 与经济 oracle 的 V1 配方分支；V2 是唯一运行口径。
 

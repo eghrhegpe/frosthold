@@ -30,7 +30,7 @@ function makeStub() {
 
 const HOOK = `
 globalThis.__sim = {
-  get api(){return globalThis.GameAPI}, get scenario(){return SCENARIO}, get materialVersion(){return MATERIAL_ECONOMY_VERSION}, entityMaterialsEnabled:()=>true, get frontierVersion(){return FRONTIER_VERSION}, strictFrontierEnabled,
+  get api(){return globalThis.GameAPI}, get scenario(){return SCENARIO}, get materialVersion(){return MATERIAL_ECONOMY_VERSION}, get frontierVersion(){return FRONTIER_VERSION}, strictFrontierEnabled,
   get resources(){return resources}, get buildings(){return buildings}, get villagers(){return villagers},
   get grid(){return grid}, get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get year(){return year}, get seasonIndex(){return seasonIndex}, get seasonTime(){return seasonTime},
@@ -92,7 +92,7 @@ globalThis.__sim = {
     frostFields=function(){const before=buildings.filter(isField).flatMap(b=>(b.sown||[]).filter(Boolean).map(c=>({buildingId:b.id,batchId:c.batchId??null,crop:c.id??'barley',stage:cropStage(c)})));const lost=originalFrost();probe.frost(lost,before);return lost;};
   },
   get rotation(){return rotation}, set rotation(v){rotation=v},
-  getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, removeBoulder, completeSurfaceRock, surfaceRockRemaining, generateWorldTerrain, offerBuildingInputLot, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
+  getSiteWorkState, indexSiteClearing, clearingQuote, CLEAR_TREE_WOOD, queueClearJob, removeBoulder, completeSurfaceRock, surfaceRockRemaining, generateWorldTerrain, offerBuildingInputLot, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
   demolitionBlockReason(b,opts){return demolitionBlockReason(b,opts)}, demolishBuildingCore, buildingDemolishWoodRefund,
   fisheryStats, fisheryBatchYield, fisheryWaterTiles, fisheryRawWaterTiles, fisherWaterCount,
   inspectDemolitionForTest(b){inspect(b);setSiteView('remove');return {pauseDisabled:$('siteToggle').disabled===true,disabled:$('demolish').disabled===true,hidden:$('openRemoval').hidden===true,text:$('removeHint').textContent};},

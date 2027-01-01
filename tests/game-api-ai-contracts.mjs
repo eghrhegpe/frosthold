@@ -2,12 +2,22 @@
 // 关注数据完整性、动作合法性、状态一致性与规模复杂度，不锁死 JSON 字节数。
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import { bootGame as bootGameRaw } from '../experiments/game-api.mjs';
-// 合同测试使用显式的历史材料世界夹具（旧价格/旧开局），当前世界的新规则另有专项测试。
-const bootGame=(seed,options={})=>((options.challenge||options.tutorial===false)&&options.nativeRaw==null&&options.search==null&&options.searchSuffix==null)
-  ? bootGameRaw(seed,{legacyMaterialFixture:true,...options})
-  : bootGameRaw(seed,options);
+import { bootGame } from '../experiments/game-api.mjs';
 import { makeLaborLedger } from '../experiments/labor-ledger.mjs';
+
+// Strict-frontier tests start with zero stock and only the hall blueprint.
+// Cases that need an existing industry building seed a completed fixture explicitly.
+function seedBuilding(sim, type) {
+  for (const t of sim.grid) {
+    if (!t || t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (!sim.canPlace(type, x, z, 0)) continue;
+    sim.seedBuild(type, x, z);
+    if (type === 'plot' && typeof sim.rebuildPlots === 'function') sim.rebuildPlots();
+    return sim.buildings.at(-1);
+  }
+  throw new Error('no fixture site for ' + type);
+}
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -45,7 +55,8 @@ test('AC1 农田顶层去重：每格只出现一次，规模增长近似线性'
 });
 
 test('AC2 revision 同状态稳定、动作后变化、拒绝零副作用、重载一致', () => {
-  const { api } = bootGame(11, { challenge: true });
+  const { api, sim } = bootGame(11, { challenge: true });
+  sim.resources.wood = 500; sim.resources.stone = 500;
   const o1 = api.observe(), o2 = api.observe();
   assert.equal(o1.revision, o2.revision);
   assert.equal(api.revision(), o1.revision);
@@ -68,6 +79,7 @@ test('AC2 revision 同状态稳定、动作后变化、拒绝零副作用、重�
   assert.notEqual(r2, r1, '推进时间后 revision 必须变化');
 
   const managed=bootGame(11,{challenge:true}), a=managed.api;
+  seedBuilding(managed.sim,'plot'); seedBuilding(managed.sim,'lumber');
   const start=a.observe(), farm=start.buildings.find(b=>b.type==='plot'), lumber=start.buildings.find(b=>b.type==='lumber');
   assert.ok(farm&&lumber,'challenge fixture must have existing plot and forestry building');
   for(const action of [
@@ -124,14 +136,14 @@ test('AC3 挑战账本完整：年度历史、目标与奖励进度、旧字段�
 // a synthetic inventory, direct production callback or manually-set tree state.
 function matureClearingQuoteContract(){
  const ledger=makeLaborLedger(),h=bootGame(11,{tutorial:false,ledger}),{api,sim,snapshot}=h;
- const lumber=sim.buildings.find(b=>b.type==='lumber');assert.ok(lumber);
+ const lumber=sim.buildings.find(b=>b.type==='lumber')||seedBuilding(sim,'lumber');assert.ok(lumber);
  assert.ok(api.execute({type:'setPriority',buildingId:lumber.id,priority:3}).ok);
  function cellClasses(){const by=new Map();for(const r of sim.treeRecords){const sap=sim.saplingIds.has(r.id),live=!sim.removedTrees.has(r.id);if(!sap&&!live)continue;const t=sim.grid[r.cell];if(!t||t.build||t.road||t.roadSite||t.type==='rock'||t.type==='water')continue;let c=by.get(r.cell);if(!c){c={t,ids:[],mature:0,saplings:0};by.set(r.cell,c);}c.ids.push(r.id);c.mature+=Number(live&&!sap);c.saplings+=Number(sap);}
   const listed=new Set(api.clearingSites('fell',64).map(p=>p.x+','+p.z));const cells=[...by.values()].filter(p=>listed.has(p.t.x+','+p.t.z));return [cells.find(c=>c.mature>0&&c.saplings===0),cells.find(c=>c.mature===0&&c.saplings>0),cells.find(c=>c.mature>0&&c.saplings>0)];}
  let cases;for(let s=0;s<90;s++){assert.ok(api.advance(1).ok);cases=cellClasses();if(cases.every(Boolean))break;}
  assert.ok(cases?.every(Boolean),'real foresters must create both mixed and all-sapling cells');
  assert.ok(api.execute({type:'setActive',buildingId:lumber.id,active:false}).ok);
- const coords=cases.map(({t})=>({x:t.x,z:t.z})),key=t=>t.x+','+t.z,expected=new Map(cases.map(c=>[key(c.t),c.mature*2]));
+ const coords=cases.map(({t})=>({x:t.x,z:t.z})),key=t=>t.x+','+t.z,expected=new Map(cases.map(c=>[key(c.t),c.mature*sim.CLEAR_TREE_WOOD]));
  const listed=api.clearingSites('fell',64);for(const c of cases){assert.equal(sim.clearingQuote([c.t],'fell').wood,expected.get(key(c.t)));assert.equal(listed.find(t=>key(t)===key(c.t)).wood,expected.get(key(c.t)),'candidate quote must count only mature trees');}
  const sum=[...expected.values()].reduce((a,b)=>a+b,0);
  assert.equal(sim.clearingQuote(cases.map(c=>c.t),'fell').wood,sum);
@@ -141,7 +153,7 @@ function matureClearingQuoteContract(){
  negative();for(let i=0;i<180;i++){assert.ok(api.advance(.5).ok);if(!sim.excavations.length&&!sim.groundLots.some(l=>l.source==='clearing'&&l.kind==='wood'))break;}
  assert.equal(sim.excavations.length,0);assert.ok(cases.every(c=>c.ids.every(id=>sim.removedTrees.has(id)&&!sim.saplingIds.has(id))));
  negative();const report=ledger.result(),drops=report.events.filter(e=>e.type==='drop'&&e.role==='clearing'&&e.kind==='wood'),delivered=report.events.filter(e=>e.type==='delivery'&&e.source==='clearing').reduce((n,e)=>n+(e.deliveryDelta?.wood||0),0);
- assert.ok(drops.every(e=>e.amount===2));assert.equal(drops.reduce((n,e)=>n+e.amount,0),sum,'live resource source yields only mature wood');assert.equal(delivered,sum,'actual clearing wood deposited once');
+ assert.ok(drops.every(e=>e.amount===sim.CLEAR_TREE_WOOD));assert.equal(drops.reduce((n,e)=>n+e.amount,0),sum,'live resource source yields only mature wood');assert.equal(delivered,sum,'actual clearing wood deposited once');
 }
 test('AC4 清障队列可见且不会重复派单', () => {
   const { api } = bootGame(11, { challenge: true });
@@ -182,6 +194,7 @@ test('AC4 清障队列可见且不会重复派单', () => {
 
 test('AC5 合法动作目录包含 buildArea / clearCells / planRoad / cancelRoad 且格式统一', () => {
   const { api, sim } = bootGame(11, { challenge: true });
+  sim.resources.wood = 500; sim.resources.stone = 500;
   const la = api.legalActions({ sites: false });
   const check = a => { assert.equal(typeof a.allowed, 'boolean'); assert.ok(Array.isArray(a.reasons)); assert.equal(a.allowed, a.reasons.length === 0, a.type + ' allowed/reasons 不一致'); };
   la.actions.forEach(check);
@@ -201,7 +214,8 @@ test('AC5 合法动作目录包含 buildArea / clearCells / planRoad / cancelRoa
 });
 
 test('AC6 道路：查询路径、规划扣料、取消退料与队列一致', () => {
-  const { api } = bootGame(11, { challenge: true });
+  const { api, sim } = bootGame(11, { challenge: true });
+  sim.resources.wood = 500;
   let q = null;
   for (let z = 0; z < 30 && !q; z++) for (let x = 0; x < 30; x++) {
     const r = api.roadPath({ x, z }, { x: x + 2, z });
@@ -251,7 +265,7 @@ test('AC7 诊断信息与 tutorial.advice 一致并进入 explain issues', () =>
 test('AC8 optional legal action scope returns exact subset and skips unrelated dispatch', () => {
   const {api,sim,snapshot}=bootGame(11,{challenge:true});
   // Complete building fixtures add both upgrade and management descriptors without running the calendar.
-  for(const type of ['house','granary']){const site=api.sites(type,1)[0];assert.ok(site);sim.seedBuild(type,...site);}
+  for(const type of ['house','granary','lumber'])if(!sim.buildings.some(b=>b.type===type))seedBuilding(sim,type);
   const before=snapshot.capture();
   const opts={sites:true,siteLimit:2};
   const baseline=api.legalActions(opts),types=[...new Set(baseline.actions.map(a=>a.type))];
@@ -279,7 +293,9 @@ test('AC9 natural growth projection agrees with real tick and preserves independ
   // Controlled fixtures use the real world, stock ledger and simulation ticks; not a natural-play strategy.
   const run=({name,house=true,food=100,health=85,ripe=false,mode='growth',family=false,timer=.01,code,text,expectedPop=0,expectedTimer=8})=>{
     const {api,sim,snapshot}=bootGame(11,{tutorial:false,variantPatch:s=>{s.policies.immigration.mode=mode}});
-    if(house){const site=api.sites('house',1)[0];assert.ok(site);sim.seedBuild('house',...site);}
+    const hall=sim.buildings.find(b=>b.type==='hall');hall.progress=1;hall.materialsRequired=0;hall.materialsDelivered=sim.buildingDefs.hall.cost.wood||0;hall.active=true;
+    if(house)seedBuilding(sim,'house');
+    if(ripe){for(let z=1;z<=3;z++)for(let x=-5;x<-2;x++)sim.seedBuild('plot',x,z);sim.rebuildPlots();}
     sim.resources.food=food;sim.resources.health=health;
     if(ripe){sim.setSeasonForWorkTest(2);for(const b of sim.buildings.filter(b=>b.type==='plot')){sim.sowBed(b,0);b.sown[0].heat=sim.cropDefinitions[b.sown[0].id].maturity;}}
     if(family)sim.p2.people.setEnabled(true);
