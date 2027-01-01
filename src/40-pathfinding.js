@@ -469,6 +469,7 @@ function siteExteriorAccessText(a){
  return `外围可走 ${a.exteriorWalkable} 格 · 议事厅相邻主区域连通 ${a.villageReachable??'未知'} 格（不计临时占位）`;
 }
 function sendVillager(v,x,z,state,job=null,route=null){
+ invalidateDispatchRoleCounts();
  // A fresh assignment cannot inherit the old clock; same-cycle station moves carry a waypoint marker.
  delete v.workCycleBasis;
  v.wandering=false;
@@ -482,5 +483,5 @@ function sendVillager(v,x,z,state,job=null,route=null){
   }
  }
  const path=route||findPath(v.x,v.z,x,z);if(!path.length){v.job=null;v.state='idle';v.path=[];v.retryAt=gameTime+2;if(job?.workers)job.workers=job.workers.filter(w=>w!==v);if(job?.deliveryWorkers)job.deliveryWorkers=job.deliveryWorkers.filter(w=>w!==v);return false}
- v.job=job;v.state=state;v.path=walkingLane(path);v.pathIndex=0;v.tx=path[0].x;v.tz=path[0].z;return true;
+ v.job=job;v.state=state;v.path=walkingLane(path);v.pathIndex=0;v.tx=path[0].x;v.tz=path[0].z;noteYieldWalker(v);return true;
 }

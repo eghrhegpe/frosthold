@@ -22,13 +22,95 @@ const BUILDING_BUFFERS = {
   hall:       { outputWait: 2 },
 };
 p2.buildingBuffers = BUILDING_BUFFERS;
-// 一次只读派工/补料扫描内的纯投影缓存：只在 productionQueue / offerBuildingInputSupply
-// 的同步调用期间存在，不跨 tick、不落盘。调用方不得修改缓存返回的数组/对象。
+// 只读派工/补料投影缓存：生命周期是整个 stepVillagers tick（或单次只读调用），
+// 任何资源/批次/建筑输入/岗位写入都通过 markDispatchDirty() 立即清空；不落盘。
+// 调用方不得修改缓存返回的数组/对象。
 let _dispatchReadCache = null;
+let _dispatchArraySeq = 0;
+const _dispatchArrayIds = new WeakMap();
+function dispatchArrayId(arr) {
+  let id = _dispatchArrayIds.get(arr);
+  if (!id) { id = ++_dispatchArraySeq; _dispatchArrayIds.set(arr, id); }
+  return id;
+}
 function withDispatchReadCache(fn) {
   if (_dispatchReadCache) return fn();
   _dispatchReadCache = new Map();
   try { return fn(); } finally { _dispatchReadCache = null; }
+}
+let _dispatchForestWorkCache = null;
+let _yieldBucketArray = null;
+let _yieldBucketUsedKeys = [];
+let _yieldBucketStride = 0;
+let _yieldWalkersActive = false;
+let _yieldWalkerGen = 0;
+let _spatialBucketArray = null;
+let _spatialBucketUsedKeys = [];
+let _spatialBucketStride = 0;
+let _spatialBucketsActive = false;
+function invalidateDispatchForestWork() { _dispatchForestWorkCache = null; }
+function yieldEligibleState(st) {
+  return st === 'toWork' || st === 'return' || st === 'toSupply' || st === 'toSite' || st === 'toBuild' || st === 'toRock' || st === 'toRoad';
+}
+function yieldBucketKey(v) {
+  return (Math.floor(v.x + HALF_W) + 1) + (Math.floor(v.z + HALF_H) + 1) * _yieldBucketStride;
+}
+function addYieldWalkerToBucket(v) {
+  const key = yieldBucketKey(v);
+  let arr = _yieldBucketArray[key];
+  if (!arr) { arr = []; _yieldBucketArray[key] = arr; _yieldBucketUsedKeys.push(key); }
+  arr.push(v); v._yieldBucketKey = key;
+}
+function resetYieldWalkerBuckets() {
+  if (_yieldBucketArray) for (const key of _yieldBucketUsedKeys) _yieldBucketArray[key] = null;
+  _yieldBucketUsedKeys.length = 0; _yieldWalkersActive = false;
+}
+function noteYieldWalker(v) {
+  if (!_yieldWalkersActive || !v.path?.length || v._yieldWalkerGen === _yieldWalkerGen || !yieldEligibleState(v.state)) return;
+  v._yieldWalkerGen = _yieldWalkerGen; addYieldWalkerToBucket(v);
+}
+function updateYieldWalkerBucket(v) {
+  if (!_yieldWalkersActive || v._yieldWalkerGen !== _yieldWalkerGen) return;
+  const key = yieldBucketKey(v);
+  if (key === v._yieldBucketKey) return;
+  addYieldWalkerToBucket(v);
+}
+function villagerBucketKey(v) {
+  return (Math.floor(v.x + HALF_W) + 1) + (Math.floor(v.z + HALF_H) + 1) * _spatialBucketStride;
+}
+function addVillagerToBucket(v) {
+  const key = villagerBucketKey(v);
+  let arr = _spatialBucketArray[key];
+  if (!arr) { arr = []; _spatialBucketArray[key] = arr; _spatialBucketUsedKeys.push(key); }
+  arr.push(v); v._spatialBucketKey = key;
+}
+function ensureSpatialBuckets() {
+  if (_spatialBucketsActive) return;
+  if (!_spatialBucketArray) _spatialBucketArray = new Array((GRID_W + 2) * (GRID_W + 2)).fill(null);
+  _spatialBucketStride = GRID_W + 2; _spatialBucketsActive = true;
+  for (const w of villagers) addVillagerToBucket(w);
+}
+function resetSpatialBuckets() {
+  if (_spatialBucketArray) for (const key of _spatialBucketUsedKeys) _spatialBucketArray[key] = null;
+  _spatialBucketUsedKeys.length = 0; _spatialBucketsActive = false;
+}
+function noteVillagerMoved(v) {
+  if (!_spatialBucketsActive) return;
+  const key = villagerBucketKey(v);
+  if (key === v._spatialBucketKey) return;
+  addVillagerToBucket(v);
+}
+function withTickDispatchCache(fn) {
+  if (_dispatchReadCache) return fn();
+  _dispatchReadCache = new Map();
+  _dispatchForestWorkCache = new Map();
+  try { return fn(); } finally { _dispatchReadCache = null; _dispatchForestWorkCache = null; }
+}
+function invalidateDispatchRoleCounts() {
+  if (_dispatchReadCache) _dispatchReadCache.delete('productionRoleCounts');
+}
+function markDispatchDirty() {
+  if (_dispatchReadCache && _dispatchReadCache.size) _dispatchReadCache.clear();
 }
 function memoDispatchRead(key, fn) {
   const cache = _dispatchReadCache;
@@ -109,12 +191,14 @@ function buildingInputRoom(b, key) {
 }
 // 所有建筑本地原料合计；目前只有面粉需要计入真实仓容（其他资源没有仓库容量上限）。
 function buildingInputTotal(key) {
-  let total = 0;
-  for (const b of buildings) {
-    if (!b || b.removed || !b.inputs) continue;
-    total += Math.max(0, Number(b.inputs[key]) || 0);
-  }
-  return total;
+  return memoDispatchRead('buildingInputTotal:' + key, () => {
+    let total = 0;
+    for (const b of buildings) {
+      if (!b || b.removed || !b.inputs) continue;
+      total += Math.max(0, Number(b.inputs[key]) || 0);
+    }
+    return total;
+  });
 }
 function buildingInputIncomingTotal(key) {
   let total = 0;
@@ -186,6 +270,7 @@ function buildingGlobalInputAvailable(key, amount) {
 // 真实建筑从本地缓存扣一批原料；没有 inputs 的测试桩直接扣全村库存（旧行为）。
 function buildingConsumeInput(b, key, amount) {
   if (!b || !(amount > 0)) return false;
+  markDispatchDirty();
   if (b.inputs) {
     const local = Math.max(0, Number(b.inputs[key]) || 0);
     if (local + 1e-9 < amount) return false;
@@ -211,6 +296,7 @@ function woodcutterOrderNeed(b){
 }
 function offerBuildingInputLot(v, b, key) {
   if(entityMaterialsEnabled()&&b?.type==='woodcutter'&&!buildingWantsInputSupply(b))return null;
+  markDispatchDirty();
   const entry = buildingInputEntry(b, key);
   if (!entry || !(buildingHasInputBuffer(b) || entry.housing)) return null;
   const refill = entry.refill || entry.batch;
@@ -280,39 +366,45 @@ function buildingWantsInputSupply(b,query=null) {
   return true;
 }
 // 空闲村民/搬运工给有主原料缓存的建筑补料，一次只接一批，优先最近且缺料最多的建筑。
+// 资格判定与村民无关，缓存在当前派工快照内；距离排序、tried 与可达性仍按每个村民计算。
 function offerBuildingInputSupply(v, targets, tried, urgent = false) {
+  if (!v || !Array.isArray(targets) || !targets.length) return false;
   return withDispatchReadCache(() => offerBuildingInputSupplyImpl(v, targets, tried, urgent));
 }
 function offerBuildingInputSupplyImpl(v, targets, tried, urgent) {
-  if (!v || !Array.isArray(targets) || !targets.length) return false;
-  const candidates = [],targetQuery={};
-  for (const b of targets) {
-    if (!b || b.removed || b.progress < 1 || b.active === false || !buildingHasInputBuffer(b)) continue;
-    if (tried?.has(b)) continue;
-    // 成品已满或生产目标已达成时不再往楼里搬原料，避免把库存锁在停工的缓存里。
-    // 注意不能直接调用 productionJobStopped：铁匠铺/面包房缺本地原料时它也会返回 true，
-    // 那会让“缺料→不补料→永远缺料”形成死循环。
-    if (!buildingWantsInputSupply(b,targetQuery)) continue;
-    for (const entry of buildingInputEntries(b.type, b.variant)) {
-      // urgent=true 只给“本地不够开一批/不够烧一轮”的条目补料；false 才把缓存补到容量上限。
-      const have = (buildingInputStock(b, entry.key) || 0) + buildingInputIncoming(b, entry.key);
-      if (urgent && have + 1e-9 >= entry.need) continue;
-      const room = buildingInputRoom(b, entry.key);
-      if (room + 1e-9 < entry.batch) continue;
-      let orderAmount=Math.min(entry.refill||entry.batch,room,entry.key==='wood'?woodcutterOrderNeed(b):Infinity);
-      if(!(orderAmount>1e-8))continue;
-      if(!buildingCanTakeGlobalInput(b,entry.key,orderAmount)){if(orderAmount>entry.batch&&buildingCanTakeGlobalInput(b,entry.key,entry.batch))orderAmount=entry.batch;else continue;}
-      candidates.push({ b, entry, d: Math.hypot(b.x - v.x, b.z - v.z) });
+  const base = memoDispatchRead('supplyCandidates:' + dispatchArrayId(targets) + ':' + (urgent ? 1 : 0), () => {
+    const out = [], targetQuery = {};
+    for (const b of targets) {
+      if (!b || b.removed || b.progress < 1 || b.active === false || !buildingHasInputBuffer(b)) continue;
+      if (!buildingWantsInputSupply(b, targetQuery)) continue;
+      for (const entry of buildingInputEntries(b.type, b.variant)) {
+        const have = (buildingInputStock(b, entry.key) || 0) + buildingInputIncoming(b, entry.key);
+        if (urgent && have + 1e-9 >= entry.need) continue;
+        const room = buildingInputRoom(b, entry.key);
+        if (room + 1e-9 < entry.batch) continue;
+        let orderAmount = Math.min(entry.refill || entry.batch, room, entry.key === 'wood' ? woodcutterOrderNeed(b) : Infinity);
+        if (!(orderAmount > 1e-8)) continue;
+        if (!buildingCanTakeGlobalInput(b, entry.key, orderAmount)) {
+          if (orderAmount > entry.batch && buildingCanTakeGlobalInput(b, entry.key, entry.batch)) orderAmount = entry.batch;
+          else continue;
+        }
+        out.push({ b, key: entry.key, primary: Number(entry.primary) });
+      }
     }
+    return out;
+  });
+  if (!base.length) return false;
+  const candidates = [];
+  for (const c of base) {
+    if (tried?.has(c.b)) continue;
+    candidates.push({ b: c.b, key: c.key, primary: c.primary, d: Math.hypot(c.b.x - v.x, c.b.z - v.z) });
   }
-  candidates.sort((a, b) => a.d - b.d || Number(b.entry.primary) - Number(a.entry.primary));
-  for (const { b, entry } of candidates) {
-    // 成功才标记 tried：补料失败不能把同一栋楼的生产岗位也挡掉。
-    if (offerBuildingInputLot(v, b, entry.key)) { tried?.add(b); return true; }
+  candidates.sort((a, b) => a.d - b.d || b.primary - a.primary);
+  for (const { b, key } of candidates) {
+    if (offerBuildingInputLot(v, b, key)) { tried?.add(b); return true; }
   }
   return false;
 }
-
 // ===== 住宅冬季柴垛 =====
 // 秋冬两季，空闲村民把木柴从中央堆场以实体批次（每批 2 柴）送到已入住住宅；
 // 柴垛满额 = 该住宅整冬热负荷（向上取 2 柴整数倍）。冬天每栋住宅只烧自己的柴垛，

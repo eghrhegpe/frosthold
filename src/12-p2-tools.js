@@ -39,7 +39,7 @@ Object.assign(buildingDefs,{
 function ironSite(t){return t&&(t.type==='rock'||clearedRock.has(t.z*GRID_W+t.x))}
 // 矿石岩点查询只依赖岩石格/clearedRock，在岩石移除或读档回档时清空即可缓存。
 const _mineRockCache = new Map();
-function invalidateMineRockCache(){ if(_mineRockCache.size) _mineRockCache.clear(); }
+function invalidateMineRockCache(){ markDispatchDirty(); if(_mineRockCache.size) _mineRockCache.clear(); }
 function p2MineHasRock(x,z){
  const key=x+','+z;
  if(_mineRockCache.has(key))return _mineRockCache.get(key);
@@ -67,18 +67,20 @@ function productionToolAction(b){
   return b.type==='stonePit'?'stonePit':P2_NO_TOOL_WEAR_TYPES.includes(b.type)?'service':'production';
 }
 function p2ToolPosts(){
-  let n=0;
-  for(const b of buildings){
-    if(!b||b.progress<1||b.active===false)continue;
-    if(!p2.isJobType(b.type)||P2_NO_TOOL_POST_TYPES.includes(b.type))continue;
-    if(!groupHead(b))continue;
-    // 自动田区的名义备货岗位用满工具的固定参考需求，不由当前覆盖率反向定义。
-    if(isField(b)){
-      const nominal=plannedFarmToolJobs(b);
-      n+=b.manual?Math.min(nominal,b.staffLimit??nominal):nominal;
-    }else n+=Math.min(maxJobs(b)??0,b.staffLimit??buildingDefs[b.type].jobs??0);
-  }
-  return n;
+  return memoDispatchRead('p2ToolPosts',()=>{
+    let n=0;
+    for(const b of buildings){
+      if(!b||b.progress<1||b.active===false)continue;
+      if(!p2.isJobType(b.type)||P2_NO_TOOL_POST_TYPES.includes(b.type))continue;
+      if(!groupHead(b))continue;
+      // 自动田区的名义备货岗位用满工具的固定参考需求，不由当前覆盖率反向定义。
+      if(isField(b)){
+        const nominal=plannedFarmToolJobs(b);
+        n+=b.manual?Math.min(nominal,b.staffLimit??nominal):nominal;
+      }else n+=Math.min(maxJobs(b)??0,b.staffLimit??buildingDefs[b.type].jobs??0);
+    }
+    return n;
+  });
 }
 // 工具仓储上限：至少 30，且能覆盖当前全部需工具岗位；岗位增加时上限同步增长。
 function p2ToolCap(posts=p2ToolPosts()){return Math.max(P2_TOOLS_CAP,posts)}
@@ -192,13 +194,16 @@ p2.afterCycle=(v,b,wear=0,action=null)=>{
   let eligible=Math.min(resources.tools,toolStepEpoch?.wearStock??resources.tools);
   if(eligible>0){
     resources.toolWear=(resources.toolWear||0)+wear;
+    let spentTools=false;
     while(resources.toolWear>=P2_TOOL_WEAR_LIMIT&&eligible>0){
       resources.toolWear-=P2_TOOL_WEAR_LIMIT;
       const spent=Math.min(1,eligible);
       resources.tools=Math.max(0,resources.tools-spent);
       eligible-=spent;
+      spentTools=true;
       if(toolStepEpoch)toolStepEpoch.wearStock=Math.max(0,toolStepEpoch.wearStock-spent);
     }
+    if(spentTools)markDispatchDirty();
     if(resources.toolWear>=P2_TOOL_WEAR_LIMIT)resources.toolWear=P2_TOOL_WEAR_LIMIT-1e-9;
   }
 };

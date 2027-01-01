@@ -9,6 +9,7 @@ function smithToolGoal(b,t){
  return b.stopAt!=null?Math.min(t.cap,b.stopAt):t.autoTarget;
 }
 function oreSupplyState(t){
+ return memoDispatchRead('oreSupplyState:'+(t?.stock??'')+'|'+(t?.cap??'')+'|'+(t?.autoTarget??'')+'|'+(t?.target??''),()=>{
  const central=Math.max(0,Number(resources.ore)||0),eligible=new Set();
  let local=0,committedLocal=0,pending=0,committedTransit=0,unbound=0;
  for(const b of buildings){
@@ -28,24 +29,31 @@ function oreSupplyState(t){
  const committed=committedLocal+committedTransit;
  return {stock:central+unbound+committed,central,unbound,committedLocal,committedTransit,
   local,pending,physicalStock:central+local+pending,strandedLocal:local-committedLocal,strandedTransit:pending-unbound-committedTransit};
+ });
 }
 function productionToolTarget(){
+ return memoDispatchRead('productionToolTarget',()=>{
  const pendingTool=pendingGoods('tool'),posts=p2ToolPosts(),cap=p2ToolCap(posts),autoTarget=p2ToolAutoTarget(posts,cap);
  const tools={posts,cap,autoTarget,target:autoTarget,stock:resources.tools+pendingTool,pending:pendingTool,orderDemand:0};
  // 玩家可设置本楼补货线，覆盖自动目标但不能绕过仓容；停用/禁岗的楼不抬高全村上游目标。
  for(const b of buildings)if(smithSupplyEnabled(b))tools.target=Math.max(tools.target,smithToolGoal(b,tools));
  tools.demand=Math.max(0,tools.target-tools.stock);
  return tools;
+ });
 }
 function productionFirewoodTarget(){
+ return memoDispatchRead('productionFirewoodTarget',()=>{
  const target=typeof fuelCoverTarget==='function'?fuelCoverTarget():0;
  return {stock:heatingFuelSupply(),target};
+ });
 }
 function productionBakeryTarget(){
+ return memoDispatchRead('productionBakeryTarget',()=>{
  const stock=typeof readyGrainFood==='function'?readyGrainFood():(Number(resources.foodTypes?.grain)||0)+(Number(resources.foodTypes?.bread)||0);
  const pending=typeof bakeryPendingBread==='function'?bakeryPendingBread():0;
  const target=typeof bakeryTarget==='function'?bakeryTarget():0;
  return {stock,pending,target,flour:p2.flour.total(),bread:Math.max(0,Number(resources.foodTypes?.bread)||0)};
+ });
 }
 // Default is the identical full public view. A scheduler can request only
 // the subsystem it reads and share that projection inside ONE read-only

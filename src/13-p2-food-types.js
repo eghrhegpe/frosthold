@@ -15,8 +15,10 @@ function foodTypesComplete(t){
 function foodTypesSum(t){let s=0;for(const k of FOOD_KINDS)s+=Number(t?.[k])||0;return s}
 // 即食谷物口粮：原粮 + 面包（面粉不参与）。供面包房/水磨目标与诊断共用。
 function readyGrainFood(){
-  const t=resources.foodTypes||{};
-  return Math.max(0,(Number(t.grain)||0)+(Number(t.bread)||0));
+  return memoDispatchRead('readyGrainFood',()=>{
+    const t=resources.foodTypes||{};
+    return Math.max(0,(Number(t.grain)||0)+(Number(t.bread)||0));
+  });
 }
 // 优先消耗：每次从当前存量最多的可食品类扣，并列按 grain→vegetable→protein→fruit→bread 选前者。
 function deductFoodTypes(t,amount){
@@ -91,9 +93,11 @@ p2.ensureDelivery('flour',0);
 
 // 面粉在途/地面批次汇总（不含资源账本本身）。
 function pendingFlourAmount(){
-  let n=0;
-  for(const l of groundLots||[])if(l.kind==='flour'||l.foodKind==='flour')n+=Number(l.amount)||0;
-  return n;
+  return memoDispatchRead('pendingFlourAmount',()=>{
+    let n=0;
+    for(const l of groundLots||[])if(l.kind==='flour'||l.foodKind==='flour')n+=Number(l.amount)||0;
+    return n;
+  });
 }
 
 // 整体替换 P2-0 的默认 p2.food：已有调用点（45 返程、50 耗粮/新居民/狼袭、30 拆除钳制、10 成本、60 离线）全部走这里。
@@ -101,6 +105,7 @@ p2.food={
   add(kind,amt,store,lot){
     const t=resources.foodTypes,amount=Number(amt);
     if(!Number.isFinite(amount)||amount<=0)return 0;
+    markDispatchDirty();
     let gain=0;
     for(const dest of store===undefined?[null,...granaries()]:[store]){
       // 共享容量必须把其他成品/面粉/机内/在途预留与本次已入账的 gain 一并扣除；
@@ -120,6 +125,7 @@ p2.food={
   consume(amt){
     const t=resources.foodTypes,amount=Number(amt);
     if(!Number.isFinite(amount)||amount<=0)return 0;
+    markDispatchDirty();
     const need=Math.min(amount,foodTypesSum(t));
     let fromStores=need;
     for(const store of granaries()){
@@ -134,6 +140,7 @@ p2.food={
   consumeKind(kind,amt,store){
     const t=resources.foodTypes,k=FOOD_KINDS.includes(kind)?kind:null,amount=Number(amt);
     if(!k||!Number.isFinite(amount)||amount<=0)return 0;
+    markDispatchDirty();
     const raw=Math.max(0,t[k]||0);
     if(!(raw>0))return 0;
     let need=Math.min(amount,raw),took=0;
@@ -177,6 +184,7 @@ p2.flour={
   add(amt,store,lot){
     const amount=Number(amt);
     if(!Number.isFinite(amount)||amount<=0)return 0;
+    markDispatchDirty();
     let gain=0;
     for(const dest of store===undefined?[null,...granaries()]:[store]){
       const room=lot?storageLocalRoom(dest,lot):storageRoom(dest);
@@ -191,6 +199,7 @@ p2.flour={
     return gain;
   },
   consume(amt,store){
+    markDispatchDirty();
     const need=Math.min(Number(amt)||0,Math.max(0,Number(resources.flour)||0));
     if(!(need>0))return 0;
     let took=0;

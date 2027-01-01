@@ -28,22 +28,26 @@ function readyFoodReserve(){
 }
 // 可磨原粮：既不超过当前原粮存量，也必须让磨后即食口粮（其他可食+剩余原粮）不低于安全储备。
 function millableGrain(){
+ return memoDispatchRead('millableGrain',()=>{
  const grain=Math.max(0,Number(resources.foodTypes?.grain)||0);
  const total=Math.max(0,Number(resources.food)||0);
  return Math.max(0,Math.min(grain,total-readyFoodReserve()));
+ });
 }
 function millGrainPipeline(){
+ return memoDispatchRead('millGrainPipeline',()=>{
  let t=0;
  for(const b of buildings)if(b.type==='mill')t+=b.millGrain||0;
  for(const l of groundLots)if(l.mill)t+=l.amount||0;
  return t;
+ });
 }
-function flourPipeline(){return Math.max(0,Number(resources.flour)||0)+buildingInputTotal('flour')+pendingFlourAmount();}
-function flourCommitted(){return flourPipeline()+millGrainPipeline();}
+function flourPipeline(){return memoDispatchRead('flourPipeline',()=>Math.max(0,Number(resources.flour)||0)+buildingInputTotal('flour')+pendingFlourAmount());}
+function flourCommitted(){return memoDispatchRead('flourCommitted',()=>flourPipeline()+millGrainPipeline());}
 // 只有存在已完工且启用（未停产）的面包房时，才把原粮加工成面粉；
 // 没有面包房时面粉无处可去，缓冲目标直接视为 0，原粮留在可食账本里。
 function activeBakeryExists(){
- return buildings.some(b=>b&&!b.removed&&b.type==='bakery'&&b.progress>=1&&b.active!==false);
+ return memoDispatchRead('activeBakeryExists',()=>buildings.some(b=>b&&!b.removed&&b.type==='bakery'&&b.progress>=1&&b.active!==false));
 }
 // 方案 A（缺粮应急加工）：面粉目标不再只看“有没有面包房”，而是看面包房是否真的还缺面粉：
 // 即食谷物（原粮+面包+待运面包）加上已承诺面粉/机内原粮全部烤成面包后的投影，若仍低于
@@ -51,6 +55,7 @@ function activeBakeryExists(){
 // 每批 2 面粉→3 面包会把已从即食口粮扣走的原粮净增 1 单位，因此缺口 d 需要 ceil(d) 批面粉；
 // 目标封顶 GRAIN_PROCESS.flourBuffer（12），并随 committed 一起推进，避免“越磨越缺”的追赶循环。
 function flourBufferTarget(){
+ return memoDispatchRead('flourBufferTarget',()=>{
  if(!activeBakeryExists())return 0;
  const committed=flourCommitted();
  const ready=readyGrainFood()+bakeryPendingBread();
@@ -62,6 +67,7 @@ function flourBufferTarget(){
  const batches=Math.ceil(deficit/(yieldPerFlour-1)/flourPerBatch-1e-9);
  const flourNeeded=Math.max(flourPerBatch,batches*flourPerBatch);
  return Math.min(GRAIN_PROCESS.flourBuffer,committed+flourNeeded);
+ });
 }
 // 议事厅是公共加工设施。buildingDefs.hall.jobs=1 只是常设厅务岗的默认编制
 // （议事厅未接入生产管理页，也不是并行手磨的人数上限）。手磨是空闲居民可随时
@@ -164,7 +170,7 @@ function grindGrain(v,b){
  if(b.type==='mill'){
   const amount=Math.min(GRAIN_PROCESS.waterBatch,b.millGrain);
   if(!(amount>0))return false;
-  b.millGrain-=amount;
+  b.millGrain-=amount;markDispatchDirty();
   const stay=amount>0&&millShouldStay(b,amount);
   dropGoods(v,b,'flour',amount,0,false,stay);
   if(stay)v.wait=0;

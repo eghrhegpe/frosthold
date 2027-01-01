@@ -89,7 +89,7 @@ const p2={
   afterLoad:[],
   baseProductive:['plot','farm','lumber','woodcutter','gather'],
 };
-p2.finishReturn=function(v){v.carry=null;v.carryAmount=0;v.cargo.visible=false;if(v.job){v.job.workers=v.job.workers.filter(w=>w!==v);v.job=null}v.state='idle'};
+p2.finishReturn=function(v){invalidateDispatchRoleCounts();v.carry=null;v.carryAmount=0;v.cargo.visible=false;if(v.job){v.job.workers=v.job.workers.filter(w=>w!==v);v.job=null}v.state='idle'};
 p2.isProductive=type=>p2.baseProductive.includes(type)||p2.pages.productionTypes.includes(type);
 p2.isJobType=type=>p2.baseProductive.includes(type)||!!p2.jobs[type];
 p2.addBuildButton=(type,label)=>{$('buildbar').querySelector('#rotate').insertAdjacentHTML('beforebegin',`<button data-build="${type}">${label.split(' · ')[0]} · ${buildCostShort(type)}</button>`)};

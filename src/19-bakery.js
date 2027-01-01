@@ -22,13 +22,15 @@ Object.assign(buildingDefs,{
 
 // 面包房的谷物储备目标：至少 48，随人口增长（每人 6），不超过当前食物上限。
 function bakeryTarget(){
-  return Math.min(foodCap(),Math.max(48,Math.ceil(villagers.length*6)));
+  return memoDispatchRead('bakeryTarget',()=>Math.min(foodCap(),Math.max(48,Math.ceil(villagers.length*6))));
 }
 // 面包房待运面包：作为在途产出计入目标，避免磨工在成品未入库时连续超产。
 function bakeryPendingBread(){
-  let n=0;
-  for(const l of groundLots)if(l.kind==='food'&&l.foodKind==='bread'&&l.source==='bakery')n+=Number(l.amount)||0;
-  return n;
+  return memoDispatchRead('bakeryPendingBread',()=>{
+    let n=0;
+    for(const l of groundLots)if(l.kind==='food'&&l.foodKind==='bread'&&l.source==='bakery')n+=Number(l.amount)||0;
+    return n;
+  });
 }
 function bakeryHasFoodRoom(){
   const cycle=buildingDefs.bakery.recipe.outputs.bread;

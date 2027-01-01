@@ -62,6 +62,7 @@ function collectLot(v){
  sendVillager(v,1.8,1.8,'return');
 }
 function finishLot(v){
+ markDispatchDirty();
  const l=v.lot;
  // 建筑主原料缓存：送货批次抵达后存入建筑内部，不经过全村库存二次入库。
  if(l.dest){
@@ -178,6 +179,7 @@ function foodDeliveryApproach(v){
  return next;
 }
 function reserveLot(v,l,path){
+ markDispatchDirty();
  if(l.dest){
   const destination=buildingApproach(l.dest,v,'input');
   if(!destination)return false;
@@ -216,6 +218,7 @@ function offerPickup(v,lots,tried,urgent,foodOnly=false){
  return false;
 }
 function dropGoods(v,b,kind,amount,leather=0,clearing=false,keepWorker=false,foodKind=null){
+ markDispatchDirty();
  const l={id:groundLotId(),fx:b?.x,fz:b?.z,source:clearing?'clearing':b?.type||'quarry',x:v.x,z:v.z,amount,kind,leather,since:gameTime};
  if(kind==='food')l.foodKind=foodKind||p2.food.kindFor(v);
  if(kind==='flour')l.foodKind='flour';

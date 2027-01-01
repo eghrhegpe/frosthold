@@ -78,6 +78,7 @@ function buildingUpgradeRows(upgrade){
  return [{label:'床位',from:String(buildingDefs.house.beds),to:String(buildingDefs.stoneHouse.beds),unit:'人'}];
 }
 function finishBuildingUpgrade(b){
+ markDispatchDirty();
  const upgrade=buildingUpgrade(b);
  const mesh=makeBuilding(b.type,b.x,b.z,b.rot,1,upgrade.variant);
  world.remove(b.mesh);world.remove(b.site);

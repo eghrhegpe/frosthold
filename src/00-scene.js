@@ -288,7 +288,7 @@ function growForest(){
   drawRegrowth(id,left-1);
  }
 }
-function removeTreeInstance(i){if(i==null||removedForest.has(i))return false;const p=treeRecord(i);if(!p)return false;hideTreeRenderSlot(p);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;removedForest.add(i);p.state='removed';shadowDirty=true;return true}
+function removeTreeInstance(i){if(i==null||removedForest.has(i))return false;invalidateDispatchForestWork();const p=treeRecord(i);if(!p)return false;hideTreeRenderSlot(p);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;removedForest.add(i);p.state='removed';shadowDirty=true;return true}
 function setBoulderProgress(t,progress){
  if(t?.type!=='rock')return;
  stoneLayout.slice(0,t.boulderIndices.length).forEach(([dx,dz,size],n)=>{
