@@ -96,7 +96,7 @@ function lessonGrainView(f,c){
  ${last?`<p>上季　手磨面粉 ${lessonN(last.hand)} · 水磨面粉 ${lessonN(last.water)} · 面包 ${lessonN(last.bread||0)} · 林食 ${lessonN(last.forest)}<br>霜损 ${last.lost} 畦 · 断粮 ${lessonN(last.dry)} 秒 · 缺柴 ${lessonN(last.cold)} 秒</p>`:''}
  <p>水磨连续 90 秒最高送回 ${lessonN(lesson.bestWater)} 面粉（非即食）。单人手磨每批 2 原粮要 12 秒；面包房 2 面粉 + 1 木柴 → 3 面包。</p></section>
  <div class="fl-sub">林地和冬储</div>
- <section class="fl-card"><b>每棵树每季 0.75 粮 · 每林格每季 2 粮 · 采集与狩猎共享</b><p>首春即可采集，无单屋上限；派工不预留树，走到才扣本季额度。冬柴按已入住住宅热负荷备一季（目标 ${lessonN(lessonFuelTarget())} 柴）。</p></section>`;
+ <section class="fl-card"><b>每棵成树每季 ${foragePolicy().perTreeSeasonYield} 粮，每林格合计最多 ${foragePolicy().perCellSeasonYield} 粮 · ${wildlifeEnabled()?'采集全村共享；狩猎独立鹿群':'采集与历史森林式狩猎共享'}</b><p>首春即可采集，无单屋上限；派工不预留树，走到才扣本季额度。冬柴按已入住住宅热负荷备一季（目标 ${lessonN(lessonFuelTarget())} 柴）。</p></section>`;
 }
 function lessonBook(){
  const a=lesson.annual,r=lesson.result,s=lesson.summary;
