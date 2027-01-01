@@ -301,7 +301,7 @@ function runAudit(seed,mode){
  const boot=bootGame(seed,{
   ledger:baseLedger,tutorial:false,
   sourcePatch(src,sb){sandboxRef=sb;return src},
-  experimentPatch:`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted};
+  experimentPatch:`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted,gatherDiag:(b)=>({year,seasonIndex,seasonTime,left:forageLeft(b),stats:forageRangeStats(b),forestTrees:forestTrees(b).length})};
 ` + logisticsBatchPatch({mode,radius,waitSec,cap})
  });
  const {api,sim}=boot;

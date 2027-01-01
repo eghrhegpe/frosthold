@@ -42,6 +42,7 @@ export function makeBuildingLaborLedger(){
   const rows = {};
   const actorRecs = new Map();
   const flowEntries = [];
+  const gatherFailures = [];
   const lastExit = new Map();
   let actorSeq = 0, hookedSim = null;
   const actorState = v => {
@@ -62,7 +63,7 @@ export function makeBuildingLaborLedger(){
     const reentryGap = Number.isFinite(prevExit) ? t - prevExit : null;
     const e = {actor: a.id, buildingId: b.id, type: b.type, enterT: t, exitT: null,
       firstWorkT: null, workSeconds: 0, cycles: 0, reentryGap, nextTask: null,
-      mode: b.type === 'lumber' ? 'unknown' : 'default', exitReason: null};
+      mode: b.type === 'lumber' ? 'unknown' : 'default', exitReason: null, sinceCycle: 0};
     flowEntries.push(e);
     a.current = e;
     a.entries++;
@@ -135,7 +136,7 @@ export function makeBuildingLaborLedger(){
     if(!v || !b) return;
     const a = actorRecs.get(v);
     const e = a?.current;
-    if(e && e.buildingId === b.id && e.type === type) e.cycles++;
+    if(e && e.buildingId === b.id && e.type === type){ e.cycles++; e.sinceCycle = 0; }
   }
   function hookJobs(s){
     if(hookedSim === s) return;
@@ -148,6 +149,13 @@ export function makeBuildingLaborLedger(){
       rule.work = function(v, b, ...rest){
         const ok = orig.apply(this, arguments);
         if(ok && b) recordCycle(v, b, type, Number(sim?.gameTime) || 0);
+        if(!ok && b && type === 'gather'){
+          let diag = null;
+          try{ diag = typeof fn?.gatherDiag === 'function' ? fn.gatherDiag(b) : null; }catch(e){}
+          const e = actorRecs.get(v)?.current;
+          const failedCycleSec = Number(e?.sinceCycle) || 0;
+          gatherFailures.push({t: Number(sim?.gameTime) || 0, workSeconds: e?.workSeconds || 0, cycles: e?.cycles || 0, failedCycleSec, ...(diag || {})});
+        }
         return ok;
       };
     }
@@ -252,6 +260,7 @@ export function makeBuildingLaborLedger(){
         const e = a?.current;
         if(e && e.buildingId === tok._bldJob.id && st === 'working'){
           e.workSeconds += tickDt;
+          e.sinceCycle += tickDt;
           const now = Number(sim?.gameTime) || 0;
           if(e.firstWorkT == null) e.firstWorkT = now;
         }
@@ -371,8 +380,30 @@ export function makeBuildingLaborLedger(){
       actorsSeen: actorRecs.size,
       entries: active.length,
       entriesPerActorYear: actorRecs.size ? Math.round(1000 * active.length / actorRecs.size / years) / 1000 : 0,
-      byType: out
+      byType: out,
+      gatherFailures: summarizeGatherFailures(gatherFailures)
     };
+  }
+  function summarizeGatherFailures(list){
+    const out = {total: list.length, byCause: {}, bySeason: {}, byYear: {}, failedCycleSecTotal: 0, failedCycleSecAvg: 0, failedCycleSecMax: 0, samples: []};
+    for(const f of list){
+      out.failedCycleSecTotal += Number(f.failedCycleSec) || 0;
+      out.failedCycleSecMax = Math.max(out.failedCycleSecMax, Number(f.failedCycleSec) || 0);
+      const st = f.stats || {};
+      let cause = 'unknown';
+      if((st.matureTrees || 0) <= 0) cause = 'forestGone';
+      else if((st.seasonRemaining || 0) <= 1e-7) cause = 'seasonQuotaExhausted';
+      else if(f.left === false) cause = 'noQuotaLeft';
+      out.byCause[cause] = (out.byCause[cause] || 0) + 1;
+      const sk = String(f.year) + '-s' + String(f.seasonIndex);
+      out.bySeason[sk] = (out.bySeason[sk] || 0) + 1;
+      if(f.year != null) out.byYear[f.year] = (out.byYear[f.year] || 0) + 1;
+      if(out.samples.length < 8) out.samples.push({t: Math.round((f.t || 0) * 10) / 10, workSeconds: Math.round((f.workSeconds || 0) * 10) / 10, failedCycleSec: Math.round((f.failedCycleSec || 0) * 10) / 10, cycles: f.cycles || 0, cause, year: f.year, seasonIndex: f.seasonIndex, seasonTime: Math.round((f.seasonTime || 0) * 10) / 10, matureTrees: st.matureTrees, seasonCapacity: st.seasonCapacity, seasonUsed: st.seasonUsed, seasonRemaining: st.seasonRemaining});
+    }
+    out.failedCycleSecTotal = Math.round(out.failedCycleSecTotal * 10) / 10;
+    out.failedCycleSecAvg = list.length ? Math.round(10 * out.failedCycleSecTotal / list.length) / 10 : 0;
+    out.failedCycleSecMax = Math.round(out.failedCycleSecMax * 10) / 10;
+    return out;
   }
 
   return {wrap, attach, finish, summary, flowSummary};
