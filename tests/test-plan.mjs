@@ -747,6 +747,19 @@ test('information facts select precise native groups and reject incomplete recei
  must(['src/61-game-api.js'],groups.map(g=>g[0]));
  must(['src/70-pages.js'],['production-facts']);must(['src/31-placement.js'],['site-spatial-facts','road-facts']);
 });
+test('production readiness selects a native group and requires complete ordered receipts',()=>{
+ const id='production-readiness',cmd=['node','tests/production-readiness.mjs'],rows=Array.from({length:10},(_,i)=>'PASS PR'+(i+1)+' fixture'),summary='PRODUCTION-READINESS 10/10',valid=[...rows,summary].join('\n');
+ assert.deepEqual(ids([cmd[1]]),[id]);must(['src/45-villager-ai.js'],[id]);
+ assert.ok(select([],'quick').selected.some(g=>g.id===id));assert.ok(select([],'full').selected.some(g=>g.id===id));
+ assert.ok(resultOK(cmd,0,valid));assert.ok(!resultOK(cmd,0,[...rows.slice(1),summary].join('\n')));
+ assert.ok(!resultOK(cmd,0,valid+'\n'+summary));
+});
+test('path priority selects precise group and rejects partial or duplicate receipts',()=>{
+ const id='path-priority',cmd=['node','tests/path-priority.mjs'],rows=[1,2,3].map(n=>'PASS PQ'+n+' exact'),summary='PATH-PRIORITY 3/3',valid=[...rows,summary].join('\n');
+ assert.deepEqual(ids([cmd[1]]),[id]);must(['src/40-pathfinding.js'],[id]);
+ assert.ok(select([],'quick').selected.some(g=>g.id===id));assert.ok(select([],'full').selected.some(g=>g.id===id));
+ assert.ok(resultOK(cmd,0,valid));assert.ok(!resultOK(cmd,0,[...rows.slice(1),summary].join('\n')));assert.ok(!resultOK(cmd,0,valid+'\n'+summary));
+});
 test('save reliability receipt requires exactly the ordered 21 named contracts and final summary',()=>{
  const cmd=['node','tests/save-reliability.mjs'], rows=[
    "PASS SR1 normal native state roundtrip preserves world ID/seed/RNG/resources/challenge and schedules autosave",

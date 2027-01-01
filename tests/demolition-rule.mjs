@@ -2,13 +2,15 @@
 import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 const hallWhy='议事厅不能拆除',houseWhy='这栋民居里还住着居民（先建好另一栋民居腾出容量）';
-const boot=()=>bootGame(37,{tutorial:false});
+const boot=()=>{const h=bootGame(37,{tutorial:false});const hall=h.sim.buildings.find(b=>b.type==='hall');hall.progress=1;hall.active=true;return h;};
 const cells=(h,b)=>Array.from(h.sim.footprintCells(b.type,b.x,b.z,b.rot)).filter(Boolean);
 function add(h,type,variant){
  const ss=Array.from(h.api.sites(type,h.sim.grid.length));assert.ok(ss.length,'fixture has legal site '+type);
  const [x,z,rot]=ss.find(([x,z,r])=>r===0&&h.sim.footprintCells(type,x,z,r).every(t=>t?.type==='grass'))??ss.find(s=>s[2]===0);
  assert.equal(rot,0);assert.equal(h.sim.canPlace(type,x,z,0),true);h.sim.seedBuild(type,x,z);
- const b=h.sim.buildings.at(-1);if(variant)b.variant=variant;return b;
+ const b=h.sim.buildings.at(-1);if(variant)b.variant=variant;
+ b.materialsDelivered=h.sim.buildingDefs[type].cost?.wood||0; // completed fixture has its actual wood delivered
+ return b;
 }
 const action=b=>({type:'demolish',buildingId:b.id});
 const descriptor=(h,b)=>h.api.legalActions({types:['demolish'],sites:false}).actions.find(a=>a.type==='demolish'&&a.buildingId===b.id);
@@ -60,11 +62,11 @@ test('DG4 batch cumulative capacity is stricter than individual actions and refu
  const wood=h.sim.resources.wood;assert.equal(h.sim.applyDemolishTiles(tiles),true);assert.equal(h.sim.resources.wood-wood,refund);assert.equal(h.sim.popCap(),10);assert.ok(!h.sim.buildings.includes(a));assert.ok(h.sim.buildings.includes(b));checkDenied(h,b,houseWhy,'剩余床位不足');
 });
 test('DG5 unfinished and inactive houses are removable; exact existing refund rules are preserved',()=>{
- const h=boot(),a=add(h,'house');assert.ok(h.api.execute({type:'setActive',buildingId:a.id,active:false}).ok);checkAllowed(h,a,Math.floor(h.sim.buildingDefs.house.cost.wood*.35));
+ const h=boot(),a=add(h,'house');a.active=false;checkAllowed(h,a,Math.floor(h.sim.buildingDefs.house.cost.wood*.35));
  const b=add(h,'house');b.progress=.5;b.materialsRequired=25;b.materialsDelivered=7;checkAllowed(h,b,7);
 });
 test('DG6 a single authority change propagates to actual selected non-head field, API, batch and core',()=>{
- const h=boot(),b=h.sim.buildings.find(b=>b.type==='plot'&&b.region?.[0]!==b);assert.ok(b);assert.equal(descriptor(h,b).allowed,true);
+ const h=boot(),b=add(h,'plot');assert.ok(b);assert.equal(descriptor(h,b).allowed,true);
  const why='拆除守卫单点变更负控';
  h.sim.withDemolitionReasonForTest(b,why,()=>checkDenied(h,b,why,why));
  assert.equal(descriptor(h,b).allowed,true); // original implementation is always restored

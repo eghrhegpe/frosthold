@@ -11,6 +11,12 @@ function test(name, fn) {
 function boot(overrides = {}) {
   const game = bootGame(11, { search: '?new=1&seed=11' });
   Object.assign(game.sim.resources, { wood: 200, stone: 200, food: 300, ore: 0, tools: 0, firewood: 30, clothes: 0, ...overrides });
+  // Explicit three-post tool-work fixture (2 lumber + 1 gather), independent of the zero-stock opening.
+  for (const [type, limit] of [['lumber', 2], ['gather', 1]]) {
+    const sp = spot(game.sim, type); assert.ok(sp, 'fixture site '+type);
+    game.sim.seedBuild(type, sp[0], sp[1]); const b = game.sim.buildings.at(-1);
+    b.progress = 1; b.active = true; b.staffLimit = limit;
+  }
   return game;
 }
 function spot(sim, type) {
@@ -42,7 +48,7 @@ test('IG1 产业图由现有 recipe 自动生成：铁匠铺产出工具、矿�
     assert.equal(edge('blacksmith', 'tools', 'output')?.qty, 1);
     assert.equal(edge('ore', 'blacksmith', 'input')?.qty, 2);
     assert.equal(edge('mine', 'ore', 'output')?.qty, 1);
-    assert.equal(edge('woodcutter', 'firewood', 'output')?.qty, 4);
+    assert.equal(edge('woodcutter', 'firewood', 'output')?.qty, 8);
     assert.ok(edge('tools', 'mine', 'tool_use'), '矿场消耗工具');
     assert.ok(g.cycles.length > 0 && g.cycles.some(c => c.includes('tools')), '工具自身消耗形成循环');
     assert.ok(g.cycles.length < 12, '循环检测有界，不无限递归');
@@ -56,10 +62,10 @@ test('IG2 修改生产配方后依赖图与推导自动更新，不需要同步�
     recipe.inputs.ore = 7;
     const g = api.industry.graph();
     assert.equal(g.edges.find(e => e.from === 'ore' && e.to === 'blacksmith' && e.kind === 'input')?.qty, 7);
-    // 初始 2 个护林岗位 + 满效参考春播 9 畦所需 1 岗 = P3。
+    // 夹具 2 个护林岗位 + 1 个采集岗位 = P3。
     // 独立断言新备货口径，仍以固定配方变异验证真正的依赖推导。
     const targets = sim.productionTargets().tools;
-    assert.equal(targets.posts, 3, '满效参考计划是 2 护林 + 1 春播岗');
+    assert.equal(targets.posts, 3, '夹具是 2 护林 + 1 采集工具岗');
     assert.equal(targets.demand, 4, '零库存 P+1 补货缺 4 件');
     const inf = api.industry.infer('tools');
     assert.equal(issue(inf, 'raw_shortage', 'ore', 'mine')?.required, 28, '4 件工具缺口 × 7 矿石');

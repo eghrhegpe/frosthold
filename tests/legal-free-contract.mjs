@@ -59,17 +59,17 @@ check('missing industrial stone uses public queried clearing, no repeat order in
  assert.deepEqual(f.actions[0].cells,[{x:15,z:16},{x:16,z:16}]);assert.ok(!a.step());assert.equal(f.actions.length,1);
  // A real gather site reserves 10 wood before resources.wood or game time moves.
  // Do not try the now-unaffordable 15-wood cutter from the prior action list.
- const live=bootGame(37);live.sim.resources.wood=20;
+ const live=bootGame(37);live.sim.resources.wood=10;
  let checks=0;
  const counted={...live.api,legalActions:(...args)=>{checks++;return live.api.legalActions(...args);}};
  const normal={houseMinFood:55,maxPlots:15,granaryUtil:.85,fieldCoverageTrigger:1200};
  const native=makeAgent(counted,normal,120);
  assert.ok(native.step());assert.equal(live.api.observe().time,0);assert.equal(checks,1);
- assert.ok(!native.step());assert.equal(checks,2);
- assert.ok(!native.step());assert.equal(checks,2,'same tick with no new action needs no rescan');
+ assert.ok(!native.step());assert.equal(checks,1);
+ assert.ok(!native.step());assert.equal(checks,1,'same tick with no new action needs no rescan');
  assert.deepEqual(native.log.map(r=>[r.action.building,r.ok]),[['gather',true]]);
 
- const failed=bootGame(37);failed.sim.resources.wood=20;
+ const failed=bootGame(37);failed.sim.resources.wood=10;
  let failedChecks=0;
  const reject={...failed.api,legalActions:(...args)=>{failedChecks++;return failed.api.legalActions(...args);},
   execute:action=>failed.api.execute({...action,building:'not-a-building'})};

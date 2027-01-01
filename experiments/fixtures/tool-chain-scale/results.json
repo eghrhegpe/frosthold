@@ -1,0 +1,1032 @@
+{
+  "kind": "tool-tau9-full-chain-cost-not-golden",
+  "generatedAt": "2027-01-01T17:07:56.200Z",
+  "runs": [
+    {
+      "seed": 11,
+      "variant": "normal",
+      "targetTools": 18,
+      "deliveredTools": 18,
+      "deliveryTimes": [
+        33.25,
+        46.5,
+        57,
+        69,
+        81.75,
+        96.5,
+        105.5,
+        123.5,
+        144.25,
+        166,
+        187.5,
+        209.75,
+        231.5,
+        259.25,
+        287,
+        313.75,
+        336,
+        367.75
+      ],
+      "elapsedSeconds": 367.75,
+      "initial": {
+        "tools": 6,
+        "toolWear": 0,
+        "wood": 0,
+        "ore": 0,
+        "food": 300,
+        "firewood": 60,
+        "note": "controlled fixture; road tiles seeded; not a survival claim"
+      },
+      "sites": {
+        "mine": [
+          7,
+          3,
+          0
+        ],
+        "lumber": [
+          2,
+          3,
+          0
+        ],
+        "blacksmith": [
+          2,
+          3,
+          0
+        ]
+      },
+      "upgrade": null,
+      "wear": {
+        "points": 64.3056,
+        "nominalTools": 1.6076,
+        "spentIntegerTools": 1,
+        "spentEvents": 1,
+        "byJob": {
+          "lumber": 12.1,
+          "mine": 40.1056,
+          "blacksmith": 12.1
+        }
+      },
+      "netToolsGained": 16.3924,
+      "selfConsumptionPerDeliveredTool": 0.0893,
+      "countsPerDeliveredTool": {
+        "work": 32.15,
+        "walk": 2.58,
+        "haul": 32.75,
+        "wait": 0.63,
+        "active": 68.11,
+        "productive": 67.49,
+        "idle": 34.04
+      },
+      "laborPerNetTool": {
+        "active": 74.79,
+        "productive": 74.1,
+        "work": 35.31,
+        "walk": 2.83,
+        "haul": 35.96,
+        "wait": 0.69
+      },
+      "rawCounts": {
+        "work": 578.75,
+        "walk": 46.45,
+        "haul": 589.55,
+        "wait": 11.25,
+        "idle": 612.75,
+        "other": 0
+      },
+      "rawByRole": {
+        "lumber": {
+          "work": 108.9,
+          "walk": 38.75,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "mine": {
+          "work": 360.95,
+          "walk": 6.8,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "no-task": {
+          "work": 0,
+          "walk": 0,
+          "haul": 0,
+          "wait": 0,
+          "idle": 612.75
+        },
+        "transport:lumber": {
+          "work": 0,
+          "walk": 0,
+          "haul": 71.25,
+          "wait": 3.15,
+          "idle": 0
+        },
+        "transport:mine": {
+          "work": 0,
+          "walk": 0,
+          "haul": 461.2,
+          "wait": 1.2,
+          "idle": 0
+        },
+        "input:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 30.6,
+          "wait": 0,
+          "idle": 0
+        },
+        "blacksmith": {
+          "work": 108.9,
+          "walk": 0.9,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "transport:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 26.5,
+          "wait": 6.9,
+          "idle": 0
+        }
+      },
+      "final": {
+        "tools": 23,
+        "toolsStockDelta": 17,
+        "toolWear": 24.3056,
+        "wood": 0,
+        "ore": 14,
+        "deliveries": {
+          "ore": 58,
+          "tools": 18
+        },
+        "pop": 5
+      },
+      "wallMs": 1338
+    },
+    {
+      "seed": 11,
+      "variant": "sortingRack",
+      "targetTools": 18,
+      "deliveredTools": 18,
+      "deliveryTimes": [
+        33.25,
+        44,
+        59.25,
+        70.5,
+        83.5,
+        97.25,
+        107.75,
+        127.25,
+        147.25,
+        168,
+        192.75,
+        209.75,
+        235.5,
+        260.25,
+        281.75,
+        312.5,
+        339,
+        366.5
+      ],
+      "elapsedSeconds": 366.5,
+      "initial": {
+        "tools": 6,
+        "toolWear": 0,
+        "wood": 0,
+        "ore": 0,
+        "food": 300,
+        "firewood": 60,
+        "note": "controlled fixture; road tiles seeded; not a survival claim"
+      },
+      "sites": {
+        "mine": [
+          7,
+          3,
+          0
+        ],
+        "lumber": [
+          2,
+          3,
+          0
+        ],
+        "blacksmith": [
+          2,
+          3,
+          0
+        ]
+      },
+      "upgrade": {
+        "legalAction": {
+          "type": "upgradeBlacksmith",
+          "buildingId": 4
+        },
+        "stoneCost": 2,
+        "startedAt": 0,
+        "completedAt": 29.3,
+        "elapsedSeconds": 29.3,
+        "villagerCounts": {
+          "work": 28.6,
+          "walk": 0.7,
+          "haul": 0,
+          "wait": 0,
+          "idle": 422.2
+        }
+      },
+      "wear": {
+        "points": 63.6056,
+        "nominalTools": 1.5901,
+        "spentIntegerTools": 1,
+        "spentEvents": 1,
+        "byJob": {
+          "lumber": 12.1,
+          "mine": 39.4056,
+          "blacksmith": 12.1
+        }
+      },
+      "netToolsGained": 16.4099,
+      "selfConsumptionPerDeliveredTool": 0.0883,
+      "countsPerDeliveredTool": {
+        "work": 31.8,
+        "walk": 2.8,
+        "haul": 32.94,
+        "wait": 0.64,
+        "active": 68.18,
+        "productive": 67.54,
+        "idle": 33.63
+      },
+      "laborPerNetTool": {
+        "active": 74.78,
+        "productive": 74.08,
+        "work": 34.88,
+        "walk": 3.07,
+        "haul": 36.13,
+        "wait": 0.7
+      },
+      "rawCounts": {
+        "work": 572.45,
+        "walk": 50.4,
+        "haul": 592.85,
+        "wait": 11.45,
+        "idle": 605.35,
+        "other": 0
+      },
+      "rawByRole": {
+        "lumber": {
+          "work": 108.9,
+          "walk": 37.6,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "mine": {
+          "work": 354.65,
+          "walk": 11.9,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "no-task": {
+          "work": 0,
+          "walk": 0,
+          "haul": 0,
+          "wait": 0,
+          "idle": 605.35
+        },
+        "transport:lumber": {
+          "work": 0,
+          "walk": 0,
+          "haul": 71.05,
+          "wait": 3.7,
+          "idle": 0
+        },
+        "transport:mine": {
+          "work": 0,
+          "walk": 0,
+          "haul": 456.1,
+          "wait": 2.5,
+          "idle": 0
+        },
+        "input:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 34,
+          "wait": 0,
+          "idle": 0
+        },
+        "blacksmith": {
+          "work": 108.9,
+          "walk": 0.9,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "transport:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 31.7,
+          "wait": 5.25,
+          "idle": 0
+        }
+      },
+      "final": {
+        "tools": 23,
+        "toolsStockDelta": 17,
+        "toolWear": 23.6056,
+        "wood": 0,
+        "ore": 14,
+        "deliveries": {
+          "ore": 58,
+          "tools": 18
+        },
+        "pop": 5
+      },
+      "wallMs": 1492
+    },
+    {
+      "seed": 37,
+      "variant": "normal",
+      "targetTools": 18,
+      "deliveredTools": 18,
+      "deliveryTimes": [
+        25.25,
+        37.5,
+        56.5,
+        66.75,
+        74.75,
+        102,
+        116,
+        135.75,
+        160.25,
+        183.5,
+        211.25,
+        233.5,
+        260.5,
+        290.5,
+        316.5,
+        354,
+        389.25,
+        425.25
+      ],
+      "elapsedSeconds": 425.25,
+      "initial": {
+        "tools": 6,
+        "toolWear": 0,
+        "wood": 0,
+        "ore": 0,
+        "food": 300,
+        "firewood": 60,
+        "note": "controlled fixture; road tiles seeded; not a survival claim"
+      },
+      "sites": {
+        "mine": [
+          4,
+          2,
+          0
+        ],
+        "lumber": [
+          2,
+          3,
+          0
+        ],
+        "blacksmith": [
+          2,
+          3,
+          0
+        ]
+      },
+      "upgrade": null,
+      "wear": {
+        "points": 70.1778,
+        "nominalTools": 1.7544,
+        "spentIntegerTools": 1,
+        "spentEvents": 1,
+        "byJob": {
+          "mine": 45.9778,
+          "lumber": 12.1,
+          "blacksmith": 12.1
+        }
+      },
+      "netToolsGained": 16.2456,
+      "selfConsumptionPerDeliveredTool": 0.0975,
+      "countsPerDeliveredTool": {
+        "work": 35.09,
+        "walk": 3.31,
+        "haul": 19.36,
+        "wait": 0.86,
+        "active": 58.63,
+        "productive": 57.76,
+        "idle": 59.5
+      },
+      "laborPerNetTool": {
+        "active": 64.96,
+        "productive": 64,
+        "work": 38.88,
+        "walk": 3.67,
+        "haul": 21.46,
+        "wait": 0.96
+      },
+      "rawCounts": {
+        "work": 631.6,
+        "walk": 59.55,
+        "haul": 348.55,
+        "wait": 15.55,
+        "idle": 1071,
+        "other": 0
+      },
+      "rawByRole": {
+        "lumber": {
+          "work": 108.9,
+          "walk": 47.25,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "mine": {
+          "work": 413.8,
+          "walk": 11.4,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "no-task": {
+          "work": 0,
+          "walk": 0,
+          "haul": 0,
+          "wait": 0,
+          "idle": 1071
+        },
+        "transport:mine": {
+          "work": 0,
+          "walk": 0,
+          "haul": 191.15,
+          "wait": 4.55,
+          "idle": 0
+        },
+        "transport:lumber": {
+          "work": 0,
+          "walk": 0,
+          "haul": 79.6,
+          "wait": 3.05,
+          "idle": 0
+        },
+        "input:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 44.05,
+          "wait": 0,
+          "idle": 0
+        },
+        "blacksmith": {
+          "work": 108.9,
+          "walk": 0.9,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "transport:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 33.75,
+          "wait": 7.95,
+          "idle": 0
+        }
+      },
+      "final": {
+        "tools": 23,
+        "toolsStockDelta": 17,
+        "toolWear": 30.1778,
+        "wood": 0,
+        "ore": 23,
+        "deliveries": {
+          "ore": 67,
+          "tools": 18
+        },
+        "pop": 5
+      },
+      "wallMs": 1532
+    },
+    {
+      "seed": 37,
+      "variant": "sortingRack",
+      "targetTools": 18,
+      "deliveredTools": 18,
+      "deliveryTimes": [
+        37.75,
+        42.25,
+        51,
+        60.5,
+        74.5,
+        93.5,
+        113.75,
+        134.75,
+        162.25,
+        181,
+        209.25,
+        238.75,
+        268,
+        286.25,
+        322.5,
+        352.5,
+        391.75,
+        421.75
+      ],
+      "elapsedSeconds": 421.75,
+      "initial": {
+        "tools": 6,
+        "toolWear": 0,
+        "wood": 0,
+        "ore": 0,
+        "food": 300,
+        "firewood": 60,
+        "note": "controlled fixture; road tiles seeded; not a survival claim"
+      },
+      "sites": {
+        "mine": [
+          4,
+          2,
+          0
+        ],
+        "lumber": [
+          2,
+          3,
+          0
+        ],
+        "blacksmith": [
+          2,
+          3,
+          0
+        ]
+      },
+      "upgrade": {
+        "legalAction": {
+          "type": "upgradeBlacksmith",
+          "buildingId": 4
+        },
+        "stoneCost": 2,
+        "startedAt": 0,
+        "completedAt": 29.3,
+        "elapsedSeconds": 29.3,
+        "villagerCounts": {
+          "work": 28.6,
+          "walk": 0.7,
+          "haul": 0,
+          "wait": 0,
+          "idle": 422.2
+        }
+      },
+      "wear": {
+        "points": 70.5444,
+        "nominalTools": 1.7636,
+        "spentIntegerTools": 1,
+        "spentEvents": 1,
+        "byJob": {
+          "lumber": 12.1,
+          "mine": 46.3444,
+          "blacksmith": 12.1
+        }
+      },
+      "netToolsGained": 16.2364,
+      "selfConsumptionPerDeliveredTool": 0.098,
+      "countsPerDeliveredTool": {
+        "work": 35.27,
+        "walk": 2.4,
+        "haul": 20.29,
+        "wait": 0.58,
+        "active": 58.55,
+        "productive": 57.97,
+        "idle": 58.6
+      },
+      "laborPerNetTool": {
+        "active": 64.91,
+        "productive": 64.26,
+        "work": 39.1,
+        "walk": 2.66,
+        "haul": 22.5,
+        "wait": 0.65
+      },
+      "rawCounts": {
+        "work": 634.9,
+        "walk": 43.25,
+        "haul": 365.25,
+        "wait": 10.5,
+        "idle": 1054.85,
+        "other": 0
+      },
+      "rawByRole": {
+        "lumber": {
+          "work": 108.9,
+          "walk": 36.55,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "mine": {
+          "work": 417.1,
+          "walk": 4.65,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "no-task": {
+          "work": 0,
+          "walk": 0,
+          "haul": 0,
+          "wait": 0,
+          "idle": 1054.85
+        },
+        "transport:lumber": {
+          "work": 0,
+          "walk": 0,
+          "haul": 80.8,
+          "wait": 2.95,
+          "idle": 0
+        },
+        "transport:mine": {
+          "work": 0,
+          "walk": 0,
+          "haul": 201.9,
+          "wait": 1.2,
+          "idle": 0
+        },
+        "input:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 40.75,
+          "wait": 0,
+          "idle": 0
+        },
+        "blacksmith": {
+          "work": 108.9,
+          "walk": 2.05,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "transport:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 41.8,
+          "wait": 6.35,
+          "idle": 0
+        }
+      },
+      "final": {
+        "tools": 23,
+        "toolsStockDelta": 17,
+        "toolWear": 30.5444,
+        "wood": 0,
+        "ore": 24,
+        "deliveries": {
+          "ore": 68,
+          "tools": 18
+        },
+        "pop": 5
+      },
+      "wallMs": 1650
+    },
+    {
+      "seed": 7,
+      "variant": "normal",
+      "targetTools": 18,
+      "deliveredTools": 18,
+      "deliveryTimes": [
+        25,
+        37,
+        51.25,
+        61.25,
+        79,
+        100.5,
+        123.75,
+        147.5,
+        174.25,
+        200.75,
+        225.25,
+        252.5,
+        286.5,
+        311,
+        346,
+        381,
+        421,
+        461.5
+      ],
+      "elapsedSeconds": 461.5,
+      "initial": {
+        "tools": 6,
+        "toolWear": 0,
+        "wood": 0,
+        "ore": 0,
+        "food": 300,
+        "firewood": 60,
+        "note": "controlled fixture; road tiles seeded; not a survival claim"
+      },
+      "sites": {
+        "mine": [
+          -1,
+          5,
+          0
+        ],
+        "lumber": [
+          2,
+          3,
+          0
+        ],
+        "blacksmith": [
+          2,
+          3,
+          0
+        ]
+      },
+      "upgrade": null,
+      "wear": {
+        "points": 74.0889,
+        "nominalTools": 1.8522,
+        "spentIntegerTools": 1,
+        "spentEvents": 1,
+        "byJob": {
+          "mine": 49.8889,
+          "lumber": 12.1,
+          "blacksmith": 12.1
+        }
+      },
+      "netToolsGained": 16.1478,
+      "selfConsumptionPerDeliveredTool": 0.1029,
+      "countsPerDeliveredTool": {
+        "work": 37.04,
+        "walk": 3.12,
+        "haul": 22.31,
+        "wait": 0.75,
+        "active": 63.23,
+        "productive": 62.48,
+        "idle": 64.97
+      },
+      "laborPerNetTool": {
+        "active": 70.48,
+        "productive": 69.64,
+        "work": 41.29,
+        "walk": 3.48,
+        "haul": 24.87,
+        "wait": 0.84
+      },
+      "rawCounts": {
+        "work": 666.8,
+        "walk": 56.15,
+        "haul": 401.65,
+        "wait": 13.5,
+        "idle": 1169.4,
+        "other": 0
+      },
+      "rawByRole": {
+        "lumber": {
+          "work": 108.9,
+          "walk": 42.45,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "mine": {
+          "work": 449,
+          "walk": 12.55,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "no-task": {
+          "work": 0,
+          "walk": 0,
+          "haul": 0,
+          "wait": 0,
+          "idle": 1169.4
+        },
+        "transport:mine": {
+          "work": 0,
+          "walk": 0,
+          "haul": 282.55,
+          "wait": 3.55,
+          "idle": 0
+        },
+        "transport:lumber": {
+          "work": 0,
+          "walk": 0,
+          "haul": 74.6,
+          "wait": 2.75,
+          "idle": 0
+        },
+        "input:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 19.6,
+          "wait": 0,
+          "idle": 0
+        },
+        "blacksmith": {
+          "work": 108.9,
+          "walk": 1.15,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "transport:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 24.9,
+          "wait": 7.2,
+          "idle": 0
+        }
+      },
+      "final": {
+        "tools": 23,
+        "toolsStockDelta": 17,
+        "toolWear": 34.0889,
+        "wood": 0,
+        "ore": 30,
+        "deliveries": {
+          "ore": 74,
+          "tools": 18
+        },
+        "pop": 5
+      },
+      "wallMs": 1534
+    },
+    {
+      "seed": 7,
+      "variant": "sortingRack",
+      "targetTools": 18,
+      "deliveredTools": 18,
+      "deliveryTimes": [
+        23.5,
+        34.25,
+        52,
+        64,
+        78,
+        99.75,
+        124.25,
+        143.5,
+        170.5,
+        199,
+        224,
+        254,
+        283.25,
+        309.75,
+        345.5,
+        384.5,
+        421,
+        463.5
+      ],
+      "elapsedSeconds": 463.5,
+      "initial": {
+        "tools": 6,
+        "toolWear": 0,
+        "wood": 0,
+        "ore": 0,
+        "food": 300,
+        "firewood": 60,
+        "note": "controlled fixture; road tiles seeded; not a survival claim"
+      },
+      "sites": {
+        "mine": [
+          -1,
+          5,
+          0
+        ],
+        "lumber": [
+          2,
+          3,
+          0
+        ],
+        "blacksmith": [
+          2,
+          3,
+          0
+        ]
+      },
+      "upgrade": {
+        "legalAction": {
+          "type": "upgradeBlacksmith",
+          "buildingId": 4
+        },
+        "stoneCost": 2,
+        "startedAt": 0,
+        "completedAt": 29.3,
+        "elapsedSeconds": 29.3,
+        "villagerCounts": {
+          "work": 28.6,
+          "walk": 0.7,
+          "haul": 0,
+          "wait": 0,
+          "idle": 422.2
+        }
+      },
+      "wear": {
+        "points": 74.4333,
+        "nominalTools": 1.8608,
+        "spentIntegerTools": 1,
+        "spentEvents": 1,
+        "byJob": {
+          "mine": 50.2333,
+          "lumber": 12.1,
+          "blacksmith": 12.1
+        }
+      },
+      "netToolsGained": 16.1392,
+      "selfConsumptionPerDeliveredTool": 0.1034,
+      "countsPerDeliveredTool": {
+        "work": 37.22,
+        "walk": 2.77,
+        "haul": 21.93,
+        "wait": 0.75,
+        "active": 62.67,
+        "productive": 61.92,
+        "idle": 66.08
+      },
+      "laborPerNetTool": {
+        "active": 69.89,
+        "productive": 69.06,
+        "work": 41.51,
+        "walk": 3.09,
+        "haul": 24.46,
+        "wait": 0.84
+      },
+      "rawCounts": {
+        "work": 669.9,
+        "walk": 49.8,
+        "haul": 394.8,
+        "wait": 13.5,
+        "idle": 1189.5,
+        "other": 0
+      },
+      "rawByRole": {
+        "lumber": {
+          "work": 108.9,
+          "walk": 37.3,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "mine": {
+          "work": 452.1,
+          "walk": 11.6,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "no-task": {
+          "work": 0,
+          "walk": 0,
+          "haul": 0,
+          "wait": 0,
+          "idle": 1189.5
+        },
+        "transport:mine": {
+          "work": 0,
+          "walk": 0,
+          "haul": 276.15,
+          "wait": 4.3,
+          "idle": 0
+        },
+        "transport:lumber": {
+          "work": 0,
+          "walk": 0,
+          "haul": 71.65,
+          "wait": 3.35,
+          "idle": 0
+        },
+        "input:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 23.9,
+          "wait": 0,
+          "idle": 0
+        },
+        "blacksmith": {
+          "work": 108.9,
+          "walk": 0.9,
+          "haul": 0,
+          "wait": 0,
+          "idle": 0
+        },
+        "transport:blacksmith": {
+          "work": 0,
+          "walk": 0,
+          "haul": 23.1,
+          "wait": 5.85,
+          "idle": 0
+        }
+      },
+      "final": {
+        "tools": 23,
+        "toolsStockDelta": 17,
+        "toolWear": 34.4333,
+        "wood": 0,
+        "ore": 30,
+        "deliveries": {
+          "ore": 74,
+          "tools": 18
+        },
+        "pop": 5
+      },
+      "wallMs": 1746
+    }
+  ]
+}

@@ -915,7 +915,8 @@ const GameAPI={
  industry:{
   groups(){return Object.values(INDUSTRY_GROUPS).map(g=>({...g}));},
   graph(){return typeof industryGraph==='function'?industryGraph():null;},
-  infer(group='tools'){return typeof industryInfer==='function'?industryInfer(group):{ok:false,error:'产业模块未加载'};}
+  infer(group='tools'){return typeof industryInfer==='function'?industryInfer(group):{ok:false,error:'产业模块未加载'};},
+  economics(group='tools'){if(group!=='tools')return {ok:false,error:'目前仅提供工具产业经济知识',group};return typeof industryToolEconomics==='function'?industryToolEconomics():{ok:false,error:'产业模块未加载'};}
  },
  legalActions(options){return gameApiReadFarmCache(gameApiLegalActions,options)},
  execute:gameApiExecute,

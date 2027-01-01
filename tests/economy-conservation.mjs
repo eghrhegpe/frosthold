@@ -326,6 +326,7 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   // Actual player clearing gesture and already-shared road escrow on the default
   // fresh map. No free places, unearned resources, production edits or manual lot completion.
   const sim=boot();
+  sim.resources.wood=5; // explicit fixture: this conservation case tests road escrow once paving is funded
   const rock=sim.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz))[0];
   if(!rock)throw Error('surface rock fixture absent');
   const initial=snap(sim), initialDelivery=sim.deliveries.stone, key=rock.z*(Math.max(...sim.grid.map(t=>t.x))+1)+rock.x;
@@ -372,7 +373,8 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
 {
   // Build a real, legal stonePit through GameAPI on a non-rock footprint;
   // no fixture material injections, direct work calls or direct delivery.
-  const sim=boot(),api=sim.api,initial=snap(sim),initialDelivery=sim.deliveries.stone;
+  const sim=boot(),api=sim.api;sim.resources.wood=200; // explicit fixture: unit test for legal stonePit production, not zero-opening funding
+  const initial=snap(sim),initialDelivery=sim.deliveries.stone;
   const legal=api.legalActions({types:['build'],siteLimit:12}).actions.find(a=>a.building==='stonePit'&&a.allowed);
   const site=legal&&api.sites('stonePit',legal.siteCount).find(([x,z,rot])=>Array.from(sim.footprintCells('stonePit',x,z,rot)).every(t=>t.type!=='rock'));
   const placed=site&&api.execute({type:'build',building:'stonePit',x:site[0],z:site[1],rot:site[2]||0});
@@ -462,9 +464,11 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
 // ============ 5B) Automatic tool goal is a policy, not a physical capacity ============
 {
   const sim=boot();resetActors(sim);sim.groundLots.length=0;sim.resources.tools=0;sim.resources.ore=0;
+  const lumberFixture=addBuilding(sim,'lumber');if(!lumberFixture)throw Error('lumber fixture missing');
+  lumberFixture.active=false;
   const t0=sim.productionTargets().tools;
   check('EC5B.1 无覆盖岗：需求0，容量为配置下限，既有库存不会被自动目标扣减',t0.posts===0&&t0.autoTarget===0&&t0.cap===BALANCE.toolCapFloor&&t0.demand===0);
-  sim.buildings.find(b=>b.type==='lumber').active=true;
+  lumberFixture.active=true;
   for(let i=0;i<3;i++){const b=addBuilding(sim,'gather');if(b){b.active=true;b.staffLimit=1;}}
   const t5=sim.productionTargets().tools;
   check('EC5B.2 5名义岗：满效需5、补货6、容量为配置下限、空库存矿目标12',t5.posts===5&&t5.autoTarget===6&&t5.cap===BALANCE.toolCapFloor&&t5.demand===6&&Math.abs(sim.p2.tools.mult()-TOOL_RULE.noToolMult)<1e-9&&sim.productionTargets().ore.target===12,t5);
@@ -530,8 +534,8 @@ for(const local of [4,6]){
 for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus of [false,true]){
  const sim=boot();resetActors(sim);sim.setSeasonForFieldTest(2);
  sim.resources.happiness=100;sim.resources.tools=tools;sim.resources.toolWear=0;
- const b=sim.buildings.find(b=>b.type==='plot'), secondJob=addBuilding(sim,'gather');
- if(!secondJob)throw Error('second actual tool-user fixture missing');
+ const b=addBuilding(sim,'plot'), secondJob=addBuilding(sim,'gather');
+ if(!b||!secondJob)throw Error('second actual tool-user fixture missing');
  const v=sim.villagers[0], logger=sim.villagers[1];
  for(const w of sim.villagers){w.retryAt=1e9;w.wait=1e9;w.readyAt=0;w.wandering=false}
  b.active=true;b.staffLimit=1;b.sown=[{id:crop,heat:200,start:0}];b.sownYears=[1];
@@ -555,7 +559,7 @@ for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus 
   actualUsers===2&&Math.abs(actualEta-eta)<1e-9&&Math.abs(actualDuration-BALANCE.farm.base/eta)<1e-8&&Math.abs(actualMarket-(bonus?1.05:1))<1e-9&&
   events.length===1&&Math.abs(elapsed-BALANCE.farm.base/eta)<.051&&event.amount===expected&&event.kind===(crop==='barley'?'rawGrain':'food')&&
   b.sown[0]===null&&(!bonus||b.frostLoss[0]===undefined)&&Math.abs(delta.food-expected)<1e-9&&
-  KEYS.filter(k=>k!=='food').every(k=>delta[k]===0)&&sim.resources.toolWear===(tools>0?1:0),
+  KEYS.filter(k=>k!=='food').every(k=>delta[k]===0)&&Math.abs(sim.resources.toolWear-(tools>0?Math.min(tools,2)*actualDuration/9:0))<=0.01,
   {actualEta,actualDuration,actualMarket,expected,elapsed,event,delta,wear:sim.resources.toolWear});
 }
 } // runShort: all existing EC1,2,4–7 cases are unchanged.

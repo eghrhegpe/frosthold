@@ -80,6 +80,18 @@
       "noReuse": true
     },
     {
+      "id": "production-readiness",
+      "seconds": 3,
+      "commands": [["node", "tests/production-readiness.mjs"]],
+      "coverage": {"seed":[37],"mode":["productive clock","continuous tool wear","partial blocked work","stop and pause"]}
+    },
+    {
+      "id": "path-priority",
+      "seconds": 6,
+      "commands": [["node", "tests/path-priority.mjs"]],
+      "coverage": {"seed":[11,37,719,77],"mode":["exact A* reference paths","stone roads","strict and saved-world replay"]}
+    },
+    {
       "id": "housing-info",
       "seconds": 3,
       "commands": [
@@ -1343,6 +1355,8 @@
   ],
   "quick": [
     "selector",
+    "production-readiness",
+    "path-priority",
     "housing-info",
     "road-facts",
     "site-spatial-facts",
@@ -1362,6 +1376,8 @@
   ],
   "full": [
     "selector",
+    "production-readiness",
+    "path-priority",
     "housing-info",
     "road-facts",
     "site-spatial-facts",
@@ -1754,6 +1770,16 @@
         "selector"
       ],
       "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
+    },
+    {
+      "match": "^tests/production-readiness\\.mjs$|^src/(12c-building-buffers|12-p2-tools|45-villager-ai)\\.js$",
+      "groups": ["production-readiness"],
+      "reason": "actual productive time, temporary input and output blockage, continuous wear"
+    },
+    {
+      "match": "^tests/path-priority\\.mjs$|^src/40-pathfinding\\.js$",
+      "groups": ["path-priority"],
+      "reason": "stable A* route tie order and exact real replay"
     },
     {
       "match": "^tests/housing-info\\.mjs$|^src/(10-defs-buildings|11-p2-hooks|20-villagers|22-family|31-site-inspector|35-hud|46-scenario-engine|49-economy|61-game-api|70-pages)\\.js$",
@@ -2547,6 +2573,8 @@
   ],
   "reference": [
     "selector",
+    "production-readiness",
+    "path-priority",
     "housing-info",
     "road-facts",
     "site-spatial-facts",

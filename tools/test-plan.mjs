@@ -241,6 +241,8 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/gather-speed.mjs'))return /^GATHER-SPEED-CONTRACTS 11\/11$/m.test(output)&&[0,1,2].every(n=>new RegExp('^PASS GS1/'+n+'$', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS GS'+n+' ', 'm').test(output));
  if(argv.includes('tests/snapshot-feedback.mjs'))return [...output.matchAll(/^PASS SFB1 /gm)].length===1&&[...output.matchAll(/^SNAPSHOT-FEEDBACK 1\/1$/gm)].length===1;
  if(argv.includes('tests/housing-info.mjs')){const rows=[...output.matchAll(/^PASS HFI(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6'&&[...output.matchAll(/^HOUSING-INFO 6\/6$/gm)].length===1;}
+ if(argv.includes('tests/production-readiness.mjs')){const rows=[...output.matchAll(/^PASS PR(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9,10'&&[...output.matchAll(/^PRODUCTION-READINESS 10\/10$/gm)].length===1;}
+ if(argv.includes('tests/path-priority.mjs')){const rows=[...output.matchAll(/^PASS PQ(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^PATH-PRIORITY 3\/3$/gm)].length===1;}
  if(argv.includes('tests/road-facts.mjs')){const rows=[...output.matchAll(/^PASS RFI(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^ROAD-FACTS 3\/3$/gm)].length===1;}
  if(argv.includes('tests/food-forecast.mjs')){const rows=[...output.matchAll(/^PASS FF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4'&&[...output.matchAll(/^FOOD-FORECAST 4\/4$/gm)].length===1;}
  if(argv.includes('tests/site-spatial-facts.mjs')){const rows=[...output.matchAll(/^PASS S(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^SITE-SPATIAL-FACTS 3\/3$/gm)].length===1;}
@@ -258,6 +260,10 @@ export function resultOK(argv,status,output){
  }
  if(argv.includes('tests/economy-ledger-snapshot.mjs'))return /^ECONOMY-LEDGER-SNAPSHOT 3\/3$/m.test(output)&&[1,2,3].every(n=>new RegExp('^PASS EL'+n+' ', 'm').test(output));
  if(argv.includes('tests/work-progress.mjs'))return /^WORK-PROGRESS-CONTRACTS 8\/8$/m.test(output)&&[1,2,3,4,5,6,7].every(n=>new RegExp('^PASS WP'+n+' ', 'm').test(output));
+ if(argv.includes('experiments/stone-road-strategy-experiment.mjs')){
+  try{const j=JSON.parse(output);return j.schema===1&&j.kind==='stone-road-strategy-controlled-probe'&&j.speedProbe?.ratios?.stoneVsWood>0&&j.ignoreWarning?.depotSealedNow===true&&j.warningProtectionStone?.after?.depotSealedNow===false;}catch{return false;}
+ }
+ if(argv.includes('experiments/d-logistics-batch-experiment.mjs'))return /^=== 对照表 ===$/m.test(output)&&/^l0 \| 77 \| 5 \|/m.test(output);
  // Existing self-validating Node/Python programs retain their exit-code assertions.
  // Positive nonempty output rejects no-op commands; explicit FAIL/SKIP/ERROR above cannot be cached.
  return /(?:\bPASS\b|\bpassed\b|\bOK\b|\bRan [1-9]\d* tests?\b)/i.test(output);
