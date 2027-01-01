@@ -198,14 +198,16 @@ def scenario(pw, url):
 
         # ---- build_catalog.py ----
         with step_check("S50.5 mobile build catalog shows all building cards, shortage hints, no quickInfo/unlockGuide, and enters build mode"):
-            for width, height in [(360, 640), (390, 706), (430, 850)]:
-                ctx, page, errors = new_page(b, url, width, height, mobile=True)
-                try:
-                    state = "({wood, stone, reserve}) => { const f=window.__frost; Object.assign(f.resources,{wood,stone,woodReserve:reserve}); f.renderPage(); }"
-                    nav = page.locator('#navPages [data-page="build"]')
-                    tab = lambda key: page.locator(f'[data-category="{key}"]')
-                    card = lambda key: page.locator(f'[data-build-card="{key}"]')
+            ctx, page, errors = new_page(b, url, 360, 640, mobile=True)
+            try:
+                state = "({wood, stone, reserve}) => { const f=window.__frost; Object.assign(f.resources,{wood,stone,woodReserve:reserve}); f.renderPage(); }"
+                nav = page.locator('#navPages [data-page="build"]')
+                tab = lambda key: page.locator(f'[data-category="{key}"]')
+                card = lambda key: page.locator(f'[data-build-card="{key}"]')
+                for width, height in [(360, 640), (390, 706), (430, 850)]:
+                    page.set_viewport_size({'width': width, 'height': height})
                     nav.tap()
+                    tab('village').tap()
                     page.evaluate(state, {'wood': 24, 'stone': 1, 'reserve': 9})
                     assert card('house').is_disabled() and '可用木材还差 10' in card('house').inner_text()
                     assert card('granary').is_disabled() and '可用木材还差 5' in card('granary').inner_text()
@@ -229,9 +231,12 @@ def scenario(pw, url):
                     card('hunter').tap()
                     assert not page.locator('#pagePanel').is_visible()
                     assert page.locator('body').get_attribute('data-build-mode') == 'hunter'
-                    assert not errors, errors
-                finally:
-                    ctx.close()
+                    page.locator('#mobileCancel').tap()
+                    assert page.locator('body').get_attribute('data-build-mode') == 'select'
+                    page.locator('#navPages [data-page="overview"]').tap()
+                assert not errors, errors
+            finally:
+                ctx.close()
 
         # ---- starter_layout.py ----
         ctx, page, errors = new_page(b, url, 390, 706, mobile=True)
