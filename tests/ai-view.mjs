@@ -20,21 +20,30 @@ test('AV1 压缩视图保留关键字段并去掉重复 fieldCells', () => {
   assert.equal(view.counts.plot.complete, raw.buildings.filter(b => b.type === 'plot').length);
   assert.equal(view.counts.hall.complete, raw.buildings.filter(b => b.type === 'hall' && b.complete).length);
   assert.ok(!JSON.stringify(view).includes('fieldCells'), '压缩视图不应带 fieldCells');
+  assert.ok(!JSON.stringify(raw).includes('fieldCells'), '原始 observe 也不应再重复 fieldCells');
+  assert.equal(raw.fields.reduce((n, f) => n + f.cells.length, 0), raw.buildings.filter(b => b.type === 'plot').length);
   const s = viewStats(api);
-  assert.ok(s.ratio >= 4, 't=0 压缩比应 >=4，实际 ' + s.ratio);
+  assert.ok(s.ratio >= 1.5, 't=0 压缩比应 >=1.5，实际 ' + s.ratio);
 });
 
-test('AV2 扩田后压缩比随重复数据增大，计数与原始一致', () => {
+test('AV2 扩田后字段随田格线性增长，计数与原始一致且无重复表达', () => {
   const { api } = bootGame(11, { challenge: true });
+  const raw0 = rawOf(api);
+  const bytes0 = JSON.stringify(raw0).length;
   const cells = api.sites('plot', 30).map(([x, z]) => ({ x, z }));
   assert.equal(api.execute({ type: 'buildArea', building: 'plot', cells, rot: 0 }).ok, true);
   const raw = rawOf(api), view = compactView(api);
   const n = raw.buildings.filter(b => b.type === 'plot').length;
   assert.equal(view.counts.plot.complete + view.counts.plot.pending, n);
   assert.ok(n >= 30);
+  const sealed = raw.fields.flatMap(f => f.cells);
+  assert.equal(sealed.length, n, 'fields 应恰好列出每格耕地一次');
+  assert.equal(new Set(sealed.map(c => c.x + ',' + c.z)).size, n, 'fields 不应有重复田格');
   const rawBytes = JSON.stringify(raw).length, viewBytes = JSON.stringify(view).length;
-  assert.ok(rawBytes / viewBytes >= 8, `39 格田时压缩比应 >=8，实际 ${(rawBytes / viewBytes).toFixed(1)}`);
-  assert.ok(!JSON.stringify(view).includes('fieldCells'));
+  const growth = rawBytes / bytes0, cellGrowth = n / raw0.buildings.filter(b => b.type === 'plot').length;
+  assert.ok(growth < cellGrowth * 1.25, `新增田格的字节增长应近似线性（${growth.toFixed(2)}x vs 田格 ${cellGrowth.toFixed(2)}x）`);
+  assert.ok(rawBytes / viewBytes >= 1.5, `扩田后压缩比应 >=1.5，实际 ${(rawBytes / viewBytes).toFixed(2)}`);
+  assert.ok(!JSON.stringify(view).includes('fieldCells') && !JSON.stringify(raw).includes('fieldCells'));
 });
 
 test('AV3 动作后视图反映施工/完工，动作目录保持可执行语义', () => {

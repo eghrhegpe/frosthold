@@ -14,7 +14,7 @@ export function compactView(api) {
     if (!b.complete) c.pending++;
     else if (b.active === false) c.paused++;
     else c.complete++;
-    if (b.type === 'plot') continue; // 单格耕地每栋都内嵌整片 fieldCells，按计数汇总即可
+    if (b.type === 'plot') continue; // 单格耕地按计数汇总；原始 observe 顶层 fields 已去重
     const x = { id: b.id, type: b.type, x: b.x, z: b.z, complete: !!b.complete, active: b.active !== false };
     if (!b.complete) {
       x.progress = b.progress;
@@ -110,7 +110,7 @@ if (isMain) {
     assert(JSON.stringify(v.resources) === JSON.stringify(raw.resources), '资源一致');
     assert(v.counts.plot.complete === raw.buildings.filter(b => b.type === 'plot').length, '耕地计数');
     assert(JSON.stringify(v).includes('fieldCells') === false, '压缩视图不含 fieldCells');
-    assert(s.ratio >= 2, '压缩比至少 2x');
+    assert(s.ratio >= 1.5, '压缩比至少 1.5x');
     console.log('AI-VIEW CHECK OK');
   }
 }

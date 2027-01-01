@@ -1,0 +1,190 @@
+// 路线 A：AI 试玩依赖的公共 GameAPI 契约（去重字段、revision、挑战账本、清障队列、动作目录、道路、诊断）。
+// 关注数据完整性、动作合法性、状态一致性与规模复杂度，不锁死 JSON 字节数。
+import assert from 'node:assert/strict';
+import { bootGame } from '../experiments/game-api.mjs';
+
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+const plotsOf = raw => raw.buildings.filter(b => b.type === 'plot');
+
+test('AC1 农田顶层去重：每格只出现一次，规模增长近似线性', () => {
+  const { api } = bootGame(11, { challenge: true });
+  const raw0 = api.observe();
+  assert.ok(Array.isArray(raw0.fields) && raw0.fields.length >= 1, 'observe 应有顶层 fields');
+  assert.ok(!JSON.stringify(raw0.buildings).includes('fieldCells'), '建筑摘要不应重复 fieldCells');
+  for (const b of plotsOf(raw0)) {
+    assert.equal(typeof b.fieldId, 'number');
+    assert.equal(typeof b.sown, 'number');
+    assert.equal(b.fieldCells, undefined);
+  }
+  const n0 = plotsOf(raw0).length;
+  assert.equal(raw0.fields.reduce((n, f) => n + f.cells.length, 0), n0, '初始田格恰好列出一次');
+  const bytes0 = JSON.stringify(raw0).length;
+  const cells = api.sites('plot', 30).map(([x, z]) => ({ x, z }));
+  assert.equal(api.execute({ type: 'buildArea', building: 'plot', cells, rot: 0 }).ok, true);
+  const raw = api.observe();
+  const n = plotsOf(raw).length;
+  assert.ok(n >= n0 + 25);
+  const listed = raw.fields.flatMap(f => f.cells);
+  assert.equal(listed.length, n, 'fields 应覆盖全部已建耕地且不重复');
+  assert.equal(new Set(listed.map(c => c.x + ',' + c.z)).size, n);
+  const growth = JSON.stringify(raw).length / bytes0;
+  const cellGrowth = n / n0;
+  assert.ok(growth < cellGrowth * 1.3, `规模增长应近似线性（${growth.toFixed(2)}x vs 田格 ${cellGrowth.toFixed(2)}x）`);
+});
+
+test('AC2 revision 同状态稳定、动作后变化、拒绝零副作用、重载一致', () => {
+  const { api } = bootGame(11, { challenge: true });
+  const o1 = api.observe(), o2 = api.observe();
+  assert.equal(o1.revision, o2.revision);
+  assert.equal(api.revision(), o1.revision);
+  assert.equal(api.legalActions({ sites: false }).revision, o1.revision);
+  const freshSave = api.snapshot().raw;
+  if (freshSave) {
+    const reloaded = bootGame(11, { challenge: true, nativeRaw: freshSave });
+    assert.equal(reloaded.api.observe().revision, o1.revision, '同存档重载 revision 应一致');
+  }
+  const bad = api.execute({ type: 'build', building: 'definitely_not_a_building' });
+  assert.equal(bad.ok, false);
+  assert.equal(api.observe().revision, o1.revision, '被拒绝动作不得改变 revision');
+  const site = api.sites('house', 1)[0];
+  assert.equal(api.execute({ type: 'build', building: 'house', x: site[0], z: site[1], rot: 0 }).ok, true);
+  const r1 = api.observe().revision;
+  assert.notEqual(r1, o1.revision, '合法建造后 revision 必须变化');
+  assert.equal(api.legalActions({ sites: false }).revision, r1);
+  assert.equal(api.advance(1).ok, true);
+  const r2 = api.observe().revision;
+  assert.notEqual(r2, r1, '推进时间后 revision 必须变化');
+});
+
+test('AC3 挑战账本完整：年度历史、目标与奖励进度、旧字段兼容', () => {
+  const { api } = bootGame(11, { challenge: true });
+  const o = api.observe();
+  const c = o.challenge, cur = api.challenge.current();
+  assert.deepEqual(c, cur, 'observe.challenge 应与 challenge.current() 一致');
+  for (const k of ['startYear', 'years', 'result', 'stable', 'durationYears', 'year', 'season', 'annual', 'history', 'bonus', 'goals', 'summary']) assert.ok(k in c, '缺 challenge.' + k);
+  for (const k of ['minPop', 'dry', 'cold', 'raw', 'water', 'forest', 'tools', 'bread']) assert.ok(k in c.annual, '年度账本缺 ' + k);
+  assert.equal(c.bonus.pop20.target, 20);
+  assert.equal(c.bonus.tools6.target, 6);
+  assert.equal(c.bonus.water16.target, 16);
+  assert.equal(typeof c.bonus.pop20.current, 'number');
+  assert.equal(typeof c.bonus.tools6.met, 'boolean');
+  assert.equal(c.goals.length, 2);
+  assert.ok(c.goals.every(g => typeof g.met === 'boolean'));
+  assert.equal(api.advance(360).ok, true);
+  const o2 = api.observe();
+  assert.ok(o2.challenge.history.length >= 1, '一年后应出现年度账本');
+  const row = o2.challenge.history[0];
+  assert.equal(row.year, 1);
+  assert.equal(typeof row.pop, 'number');
+  assert.equal(typeof row.raw, 'number');
+  assert.equal(typeof row.forest, 'number');
+  assert.equal(o2.challenge.year, 2);
+  assert.equal(o2.challenge.years, 1);
+});
+
+test('AC4 清障队列可见且不会重复派单', () => {
+  const { api } = bootGame(11, { challenge: true });
+  const sites = api.clearingSites('quarry', 4);
+  assert.ok(sites.length >= 2);
+  const before = api.observe();
+  assert.ok(Array.isArray(before.clearing));
+  const pick = sites.slice(0, 2).map(s => ({ x: s[0] ?? s.x, z: s[1] ?? s.z }));
+  const r = api.execute({ type: 'clearCells', tool: 'quarry', cells: pick });
+  assert.equal(r.ok, true);
+  const o = api.observe();
+  assert.equal(o.clearing.length, 2);
+  for (const q of o.clearing) {
+    assert.equal(q.kind, 'quarry');
+    assert.equal(q.target, 'rock');
+    assert.equal(typeof q.progress, 'number');
+    assert.equal(typeof q.workTime, 'number');
+    assert.ok(q.worker === null || typeof q.worker === 'object');
+  }
+  const queued = new Set(o.clearing.map(q => q.x + ',' + q.z));
+  const again = api.clearingSites('quarry', 10);
+  for (const s of again) assert.ok(!queued.has((s[0] ?? s.x) + ',' + (s[1] ?? s.z)), '已排队格不应再次被推荐');
+  assert.equal(api.advance(10).ok, true);
+  const o2 = api.observe();
+  assert.ok(o2.clearing.length === 0 || o2.clearing.some(q => q.workTime > 0 || q.progress > 0 || q.worker), '推进后清障应有施工/派工进展');
+  assert.equal(api.advance(40).ok, true);
+  assert.equal(api.observe().clearing.length, 0, '清障完工后应从队列移除');
+  assert.ok(api.observe().resources.stone > before.resources.stone, '清障产出的石料应入库');
+  const la = api.legalActions({ sites: false }).actions;
+  for (const tool of ['quarry', 'fell', 'clearLand']) {
+    const d = la.find(a => a.type === 'clearCells' && a.tool === tool);
+    assert.ok(d, '动作目录缺 clearCells ' + tool);
+    assert.equal(typeof d.available, 'number');
+    assert.equal(d.allowed, d.reasons.length === 0);
+  }
+});
+
+test('AC5 合法动作目录包含 buildArea / clearCells / planRoad / cancelRoad 且格式统一', () => {
+  const { api } = bootGame(11, { challenge: true });
+  const la = api.legalActions({ sites: false });
+  const check = a => { assert.equal(typeof a.allowed, 'boolean'); assert.ok(Array.isArray(a.reasons)); assert.equal(a.allowed, a.reasons.length === 0, a.type + ' allowed/reasons 不一致'); };
+  la.actions.forEach(check);
+  const ba = la.actions.find(a => a.type === 'buildArea');
+  assert.ok(ba && ba.maxCells > 0 && Array.isArray(ba.buildings));
+  assert.ok(ba.buildings.includes('plot'));
+  const pr = la.actions.find(a => a.type === 'planRoad');
+  assert.ok(pr && pr.woodPerTile === 2 && pr.bridgeWood === 6);
+  const r0 = api.observe().revision;
+  const badRoad = api.execute({ type: 'planRoad', cells: [{ x: -1, z: -1 }] });
+  assert.equal(badRoad.ok, false);
+  assert.equal(api.observe().revision, r0, '非法道路动作必须零副作用');
+  const badClear = api.execute({ type: 'clearCells', tool: 'nope', cells: [{ x: 1, z: 1 }] });
+  assert.equal(badClear.ok, false);
+  assert.equal(api.observe().revision, r0);
+});
+
+test('AC6 道路：查询路径、规划扣料、取消退料与队列一致', () => {
+  const { api } = bootGame(11, { challenge: true });
+  let q = null;
+  for (let z = 0; z < 30 && !q; z++) for (let x = 0; x < 30; x++) {
+    const r = api.roadPath({ x, z }, { x: x + 2, z });
+    if (r.ok && r.fresh.length > 0 && r.wood <= 8) { q = { from: { x, z }, to: { x: x + 2, z }, r }; break; }
+  }
+  assert.ok(q, '应能找到一个可铺路的短路径');
+  const wood0 = api.observe().resources.wood;
+  const r0 = api.observe().revision;
+  const plan = api.execute({ type: 'planRoad', from: q.from, to: q.to });
+  assert.equal(plan.ok, true, plan.error);
+  assert.equal(plan.result.wood, q.r.wood);
+  const o = api.observe();
+  assert.equal(o.resources.wood, wood0 - q.r.wood, '铺路应按报价扣木材');
+  assert.equal(o.roads.jobs.length, q.r.fresh.length);
+  assert.ok(o.roads.pendingSites >= q.r.fresh.length);
+  assert.notEqual(o.revision, r0);
+  const la = api.legalActions({ sites: false });
+  assert.equal(la.actions.filter(a => a.type === 'cancelRoad').length, q.r.fresh.length);
+  const job = o.roads.jobs[0];
+  const cancel = api.execute({ type: 'cancelRoad', x: job.x, z: job.z });
+  assert.equal(cancel.ok, true, cancel.error);
+  const o2 = api.observe();
+  assert.equal(o2.resources.wood, o.resources.wood + job.cost, '取消应退还道路木材');
+  assert.equal(o2.roads.jobs.length, q.r.fresh.length - 1);
+  assert.equal(api.execute({ type: 'cancelRoad', x: job.x, z: job.z }).ok, false, '重复取消应失败');
+  assert.equal(api.observe().revision, o2.revision, '失败取消不得改状态');
+});
+
+test('AC7 诊断信息与 tutorial.advice 一致并进入 explain issues', () => {
+  const { api } = bootGame(11, { challenge: true });
+  const check = () => {
+    const o = api.observe();
+    const adv = o.diagnostics && o.diagnostics.advice;
+    assert.ok(adv && typeof adv.title === 'string' && typeof adv.note === 'string' && ['ok', 'warn', 'danger'].includes(adv.level));
+    const direct = api.tutorial.advice();
+    assert.deepEqual(adv, direct, 'observe.diagnostics.advice 应复用 tutorial.advice');
+    const ex = api.explain().issues.find(i => i.code === 'advice_' + adv.level);
+    assert.ok(ex, 'explain issues 应包含当前建议');
+    assert.ok(ex.severity === (adv.level === 'danger' ? 'high' : adv.level === 'warn' ? 'warning' : 'info'));
+    assert.ok(ex.text.includes(adv.title) && ex.text.includes(adv.note));
+  };
+  check();
+  assert.equal(api.advance(120).ok, true);
+  check();
+});
+
+for (const t of tests) { t.fn(); console.log('PASS ' + t.name); }
+console.log(`AI CONTRACT TESTS ${tests.length}/${tests.length} passed`);
