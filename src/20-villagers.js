@@ -157,6 +157,10 @@ function syncVillagerInstance(v){if(v.slot<0)return;const P=villagerParts(),p=v.
  P.body.setMatrixAt(s,p.body.matrixWorld);
  const on=v.cargo.visible;P.log.setMatrixAt(s,on&&p.log.visible?p.log.matrixWorld:_hideMatrix);P.sack.setMatrixAt(s,on&&p.sack.visible?p.sack.matrixWorld:_hideMatrix);P.stone.setMatrixAt(s,on&&p.stoneCargo.visible?p.stoneCargo.matrixWorld:_hideMatrix);
  const cartOn=v.cart?.visible;P.cartBed.setMatrixAt(s,cartOn?p.cartBed.matrixWorld:_hideMatrix);P.cartWheel.setMatrixAt(s,cartOn?p.cartWheel.matrixWorld:_hideMatrix)}
+// 物流专业运输（市集专职搬运／双轮货车）目前尚未立项与实现：默认所有人保持徒手搬运。
+// 小推车模型与推行动画保留在骨架中，待专业搬运机制有独立实验和明确规则后，再在这里按
+// 搬运者等级/岗位返回 true，并补齐装车/卸车过渡、按货物类型区分的装载形态与车轮承重姿态。
+function villagerUsesCart(v){return false}
 function villagerOutfit(v){
  switch(v.state){
   case 'toPickup':case 'toSupply':case 'toSite':return 'porter';

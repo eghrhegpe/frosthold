@@ -928,8 +928,8 @@ function stepVillagers(dt){
   // The outfit is parented to the head: its local offset stays fixed.
   // Rise over the supporting foot, settle when the feet are spread.
   const loaded=v.cargo.visible&&!working;
-  // 搬运工统一推车：只改变外观与姿态，不改携带量、速度或物流规则。
-  const pushing=loaded&&!!v.cart;
+  // 小推车仅在 villagerUsesCart(v) 为真时启用；当前默认徒手搬运，保留模型给未来专业物流阶段。
+  const pushing=loaded&&!!v.cart&&villagerUsesCart(v);
   if(v.cart)v.cart.visible=pushing;
   const gait=moving?Math.sin(v.stride):0,pass=moving?Math.cos(v.stride):0;
   const bob=moving?pass*pass*(pushing?.012:loaded?.018:.031):Math.sin(v.phase*.7)*.009;
