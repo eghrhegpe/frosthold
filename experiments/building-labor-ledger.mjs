@@ -4,7 +4,7 @@
 const TYPES = new Set(['gather', 'hunter', 'woodcutter', 'lumber', 'mine', 'stonePit', 'mill', 'bakery', 'blacksmith', 'tailor']);
 const HAUL_STATES = new Set(['toPickup', 'return', 'toSupply', 'toSite']);
 const WALK_STATES = new Set(['toWork', 'toBuild', 'toRock', 'toRoad', 'toWork']);
-const CATEGORIES = ['working', 'lackingInput', 'selfHaulCommute', 'waitingOutput', 'demandIdle', 'noWorker', 'other'];
+const CATEGORIES = ['working', 'lackingInputWithWorker', 'lackingInputNoWorker', 'selfHaulCommute', 'waitingOutput', 'demandIdle', 'noWorker', 'other'];
 const WORKER_CATEGORIES = ['working', 'hauling', 'walking', 'idleWaiting', 'other'];
 const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
 const round = v => Number.isFinite(v) ? Math.round(v * 1000) / 1000 : v;
@@ -46,7 +46,7 @@ export function makeBuildingLaborLedger(){
         if(target <= 0 || (local <= 1e-9 && (millable <= 1e-9 || committed >= target - 1e-9))){
           cat = 'demandIdle';
         } else if(local <= 1e-9){
-          cat = 'lackingInput';
+          cat = workers.length ? 'lackingInputWithWorker' : 'lackingInputNoWorker';
         } else if(!(limit > 0)){
           cat = 'demandIdle';
         } else if(working){
@@ -67,7 +67,7 @@ export function makeBuildingLaborLedger(){
           }
         }
         if(missing){
-          cat = 'lackingInput';
+          cat = workers.length ? 'lackingInputWithWorker' : 'lackingInputNoWorker';
         } else if(!(limit > 0)){
           cat = 'demandIdle';
         } else if(working){
@@ -151,6 +151,9 @@ export function makeBuildingLaborLedger(){
         o[k] = round(r[k]);
         o.pctOfOpen[k] = pct(r[k], total);
       }
+      const lackingTotal = (r.lackingInputWithWorker || 0) + (r.lackingInputNoWorker || 0);
+      o.lackingInput = round(lackingTotal);
+      o.pctOfOpen.lackingInput = pct(lackingTotal, total);
       o.worker = {seconds: round(r.workerSeconds)};
       for(const k of WORKER_CATEGORIES) o.worker[k] = round(r.worker[k]);
       o.workerPct = {};
