@@ -146,8 +146,9 @@ test('forest food visibility selected and cannot be green with truncated results
 test('forest food capacity selected and cannot be green with truncated results',()=>{
  const cmd=['node','tests/forest-food-capacity.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const full=[1,2,3,4,5,6,7].map(n=>'PASS FC'+n+' exact').join('\n')+'\nFOREST-FOOD-CAPACITY 7/7';
- assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FC5 exact','')));
+ const full=Array.from({length:14},(_,i)=>i+1).map(n=>'PASS FC'+n+' exact').join('\n')+'\nFOREST-FOOD-CAPACITY 14/14';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FC5 exact','')));assert.ok(!resultOK(cmd,0,full.replace('PASS FC14 exact','')));
+ assert.ok(!resultOK(cmd,0,full.replace('14/14','7/7')));assert.ok(!resultOK(cmd,0,full.replace('14/14','11/11')));
 });
 test('formal frost rules selected and truncated result rejected',()=>{
  const cmd=['node','tests/verify_frost_r5.mjs'];must([cmd[1]],['rules']);

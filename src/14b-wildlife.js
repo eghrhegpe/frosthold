@@ -2,7 +2,7 @@
 // 动物不继承树木生命周期：鹿群是区域种群记录，只按季确定性推进繁殖/死亡/承载量，渲染另做代表性个体。
 const herdSpecies={
  // foodReserve 在首版是“繁殖储备”，不是现实生态食物库存；不模拟草料消耗/啃食/冬季短缺。
- deer:{label:'鹿群',meatPerHarvest:2.5,leatherRatio:.4,harvestFloor:4,birthMinPopulation:2,birthFoodCost:5,seasonFoodGain:6},
+ deer:{label:'鹿群',harvestFloor:4,birthMinPopulation:2,birthFoodCost:5,seasonFoodGain:6},
 };
 const herds=[];
 const herdById=new Map();
@@ -19,7 +19,8 @@ function herdLiveForestKeys(){
 function herdLiveHabitat(h,live=herdLiveForestKeys()){
  return [...new Set(h.habitatCellKeys||[])].filter(k=>live.has(k));
 }
-function herdCapacity(h){return Math.floor(herdLiveHabitat(h).length*1.25)}
+function herdCapacityFromCells(cells){return Math.floor(cells.length*1.25)}
+function herdCapacity(h,live=herdLiveForestKeys()){return herdCapacityFromCells(herdLiveHabitat(h,live))}
 function herdCenter(h){
  const cells=(h.habitatCellKeys||[]).map(k=>grid[k]).filter(Boolean);
  if(!cells.length)return {x:0,z:0};
@@ -41,7 +42,7 @@ function ensureWildlife(){
  let cells=[];
  // 保留首发12头的目标，选实际林格最多的邻域（同数取较小格ID），不注入随机流。
  for(const k of keys){const at=grid[k],near=keys.filter(j=>Math.hypot(grid[j].x-at.x,grid[j].z-at.z)<=4.5).slice(0,12);if(near.length>cells.length)cells=near;if(cells.length===12)break;}
- if(cells.length>=4)createHerd('deer',cells,Math.min(12,Math.floor(cells.length*1.25)));
+ if(cells.length>=4)createHerd('deer',cells,Math.min(12,herdCapacityFromCells(cells)));
  return herds;
 }
 function restoreHerds(records,seq,ledger){
@@ -91,37 +92,44 @@ function advanceWildlifeSeason(){
  }
  rebuildHerdVisuals();
 }
-function herdDistanceTo(h,b,excluded=null){
- let best=Infinity;
- for(const key of herdLiveHabitat(h)){
-  if(excluded?.has(grid[key]))continue;
-  const t=grid[key];if(!t)continue;
-  best=Math.min(best,Math.hypot(t.wx-b.x,t.wz-b.z));
- }
- return best;
-}
-function nearestLiveHerd(b,minPopulation,excluded=null){
- let best=null,bestD=Infinity;
+const HERD_HUNT_RADIUS=6.5;
+// 选址预览、派工、捕猎和玩家观察共用同样的活栖息地/距离/保护线。
+function herdHuntRange(b,excluded=null){
+ const live=herdLiveForestKeys(),out=[];
  for(const h of herds){
-  if(h.species!=='deer'||h.population<minPopulation)continue;
-  const d=b?herdDistanceTo(h,b,excluded):herdCapacity(h)>0?0:Infinity;
-  if(d<bestD&&(!b||d<=6.5)){best=h;bestD=d}
+  if(h.species!=='deer')continue;
+  const cells=herdLiveHabitat(h,live).filter(k=>!excluded?.has(grid[k]));
+  const near=cells.filter(k=>!b||Math.hypot(grid[k].wx-b.x,grid[k].wz-b.z)<=HERD_HUNT_RADIUS);
+  if(!near.length)continue;
+  const distance=b?Math.min(...near.map(k=>Math.hypot(grid[k].wx-b.x,grid[k].wz-b.z))):0;
+  out.push({id:h.id,population:h.population,capacity:herdCapacityFromCells(cells),floor:herdSpecies.deer.harvestFloor,
+   harvestable:Math.max(0,h.population-herdSpecies.deer.harvestFloor),liveCellKeys:near,distance});
  }
- return best;
+ return out.sort((a,b)=>a.distance-b.distance||a.id-b.id);
 }
-function harvestableHerd(b){return nearestLiveHerd(b,herdSpecies.deer.harvestFloor+1)}
-// 低于禁猎线仍可建屋等待恢复；灭绝或无有效栖息格不可选址。
-function herdSiteAvailable(x,z,cells){return !!nearestLiveHerd({x,z},1,new Set(cells||[]))}
-function herdAvailable(b){return !!harvestableHerd(b)}
-function harvestWildlife(b,requested=2.5){
+function herdHuntStatus(b,excluded=null){
+ const groups=herdHuntRange(b,excluded),site=groups.find(g=>g.population>0),ready=groups.find(g=>g.harvestable>0);
+ return {mode:'herds',radius:HERD_HUNT_RADIUS,groups,placeable:!!site,ready:!!ready,selectedHerdId:ready?.id??null,
+  liveCellKeys:[...new Set(groups.flatMap(g=>g.liveCellKeys))].sort((a,b)=>a-b),
+  reason:ready?'':site?'鹿群休养（保护线）':groups.length?'附近鹿群已灭绝':'无有效鹿群栖息地'};
+}
+function harvestableHerd(b){const id=herdHuntStatus(b).selectedHerdId;return id==null?null:herdById.get(id)||null}
+function herdSiteAvailable(x,z,cells){return herdHuntStatus({x,z},new Set(cells||[])).placeable}
+function herdAvailable(b){return herdHuntStatus(b).ready}
+function wildlifeSummary(){
+ if(!wildlifeEnabled())return {mode:'legacy-forest',herds:[],ledger:null};
+ const live=herdLiveForestKeys();return {mode:'herds',herds:herds.map(h=>({id:h.id,species:h.species,population:h.population,capacity:herdCapacity(h,live),harvestFloor:herdSpecies[h.species].harvestFloor})),ledger:{...wildlifeLedger}};
+}
+function harvestWildlife(b,requested=buildingDefs.hunter.recipe.outputs.food){
+ if(!wildlifeEnabled()||!Number.isFinite(requested)||requested<=1e-7)return {amount:0,leather:0,herd:null};
  const h=harvestableHerd(b);if(!h)return {amount:0,leather:0,herd:null};
- const sp=herdSpecies[h.species];
+ const recipe=buildingDefs.hunter.recipe.outputs;
  h.population-=1;
  if(h.juveniles>0)h.juveniles-=1;else h.adults=Math.max(0,h.adults-1);
  wildlifeLedger.harvests+=1;
  const amount=Math.max(0,requested);
  rebuildHerdVisuals();
- return {amount,leather:amount*(sp.leatherRatio||.4),herd:h};
+ return {amount,leather:amount/recipe.food*recipe.leather,herd:h};
 }
 
 // 表现层只抽取有限代表个体槽位；改变镜头或代表数量不会改 HerdRecord。

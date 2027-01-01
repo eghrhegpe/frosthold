@@ -10,17 +10,15 @@ const SCENARIO={
  policies:{
   forestry:{defaultPlant:true},
   immigration:{mode:'growth'}, // 自然增长：住房/口粮/健康达标后按 20 s 定时接纳 1 人
-  forage:{perTreeSeasonYield:.75,perCellSeasonYield:1}, // 成树生食额度与地格生态承载量，采集/森林式狩猎全村共享
+  forage:{perTreeSeasonYield:.75,perCellSeasonYield:1}, // 成树生食额度与地格生态承载量，采集全村共享；历史存档森林式狩猎兼容
   labor:{fixedPosts:true,autoFarmHarvest:true},
   production:{fuel:{housingHeat:true}},
   storage:{millOutputHeadroom:12},
  },
- features:{family:true,yearbook:true,wildlife:false},
+ features:{family:true,yearbook:true,wildlife:true},
  guidance:{mode:'free-play',catalog:'default'},
 };
-// 玩家入口：默认关闭野生动物；在地址后加 ?wildlife=1 开启鹿群区域种群。
-const WILDLIFE_QUERY=/(?:^|[?&])wildlife(?:=1)?(?:&|$)/.test(typeof location!=='undefined'&&location.search||'');
-if(WILDLIFE_QUERY)SCENARIO.features.wildlife=true;
+// 新世界统一采用真实鹿群；历史存档的模式由持久化恢复，不由地址栏切换。
 const saveSlot=SCENARIO.saveSlot;
 const LEGACY_CHALLENGE_SLOT='frosthold-first30-v1';
 const BOOT_CHALLENGE_QUERY=/(?:^|[?&])first30(?:=1)?(?:&|$)/.test(typeof location!=='undefined'&&location.search||'');
