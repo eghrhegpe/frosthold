@@ -46,6 +46,10 @@ if(schedule==='fixed'&&pressure!=='active'){console.error('schedule=fixed requir
 const depotCapRaw=param('depot-cap');
 const depotCap=depotCapRaw==null?270:Number(depotCapRaw);
 if(!Number.isFinite(depotCap)||depotCap<=0){console.error(`invalid depot-cap: ${depotCapRaw}`);process.exit(2)}
+const supplySource=param('supply-source')||'first';
+if(!['first','nearest'].includes(supplySource)){console.error(`unknown supply-source: ${supplySource} (available: first, nearest)`);process.exit(2)}
+const roadCost=param('road-cost')||'legacy';
+if(!['legacy','speed'].includes(roadCost)){console.error(`unknown road-cost: ${roadCost} (available: legacy, speed)`);process.exit(2)}
 const DT=5;
 const SAMPLE_STEP=1; // seconds for building-level demand/stop counters; labor uses exact leaf dt
 
@@ -359,7 +363,7 @@ function buildPolicy(api, opts={}){
  const finishStats=()=>{if(!storageVariant)return null;return {...storageStats,avgUtil:storageStats.observSec>0?r2(storageStats.sumUtilT/storageStats.observSec):0,maxUtil:r2(storageStats.maxUtil),timeAt80:r2(storageStats.timeAt80),timeAt90:r2(storageStats.timeAt90),timeFull:r2(storageStats.timeFull),minCap:Number.isFinite(storageStats.minCap)?storageStats.minCap:null}};
  return {step,get log(){return log},get rejects(){return rejects},get opened(){return opened},get storageStats(){return finishStats()}};
 }
-function runAudit(seed,mode,variant='baseline',depotCapOverride=270){
+function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySourceOverride='first',roadCostOverride='legacy'){
  const baseLedger=makeLaborLedger();
  const simRef={sim:null,fn:null};
  const probe=makeProbe(simRef);
@@ -369,7 +373,27 @@ function runAudit(seed,mode,variant='baseline',depotCapOverride=270){
  let sandboxRef=null;
  const boot=bootGame(seed,{
   ledger:baseLedger,tutorial:false,
-  sourcePatch(src,sb){sandboxRef=sb;if(depotCapOverride!==270){const anchor='const depotFoodCapacity=270;';if(!src.includes(anchor))throw new Error('depotFoodCapacity anchor missing');src=src.replace(anchor,`const depotFoodCapacity=${depotCapOverride};`)}return src},
+  sourcePatch(src,sb){sandboxRef=sb;if(depotCapOverride!==270){const anchor='const depotFoodCapacity=270;';if(!src.includes(anchor))throw new Error('depotFoodCapacity anchor missing');src=src.replace(anchor,`const depotFoodCapacity=${depotCapOverride};`)}
+   if(supplySourceOverride!=='first'){
+    sb.__expSupplySource=supplySourceOverride;
+    const flourAnchor=`  if (key === 'flour') {\n    for (const candidate of [null, ...granaries()]) {\n      if (storedFlour(candidate) + 1e-9 < amount) continue;\n      const ap = candidate ? buildingApproach(candidate, v) : stockpileApproach(v);\n      if (ap) { source = ap; store = candidate; break; }\n    }\n  }`;
+    const flourRepl=`  if (key === 'flour') {\n    const candidates = [null, ...granaries()];\n    if (globalThis.__expSupplySource === 'nearest') {\n      let best = null;\n      for (const candidate of candidates) {\n        if (storedFlour(candidate) + 1e-9 < amount) continue;\n        const ap = candidate ? buildingApproach(candidate, v) : stockpileApproach(v);\n        if (!ap) continue;\n        const destAp = buildingApproach(b, { x: ap.x, z: ap.z });\n        if (!destAp) continue;\n        const total = ap.pathCost + destAp.pathCost;\n        if (!best || total < best.total) best = { candidate, ap, total };\n      }\n      if (best) { source = best.ap; store = best.candidate; }\n    } else {\n      for (const candidate of candidates) {\n        if (storedFlour(candidate) + 1e-9 < amount) continue;\n        const ap = candidate ? buildingApproach(candidate, v) : stockpileApproach(v);\n        if (ap) { source = ap; store = candidate; break; }\n      }\n    }\n  }`;
+    if(!src.includes(flourAnchor))throw new Error('flour supply anchor missing');
+    src=src.replace(flourAnchor,flourRepl,1);
+    const grainAnchor=`  for(const store of [null,...granaries()]){\n   const available=Math.min(storedFood(store),millableGrain());\n   const amount=Math.min(GRAIN_PROCESS.waterBatch,room,need,available);\n   if(amount<1e-8)continue;\n   const source=stockpileApproach({...v,lot:{foodKind:'grain',store}});\n   if(!source)continue;\n   const lot={id:groundLotId(),x:source.x,z:source.z,kind:'rawGrain',foodKind:'grain',amount,since:gameTime-.75,mill};\n   if(!reserveLot(v,lot,source.path))continue;\n   const took=p2.food.consumeKind('grain',amount,store);\n   if(took<amount-1e-9){\n    // 理论上只有并发变化才会到这里：把已创建批次的误差扣回，不制造原粮。\n    lot.amount=Math.max(0,took);\n    if(!(lot.amount>1e-8)){groundLots.splice(groundLots.indexOf(lot),1);leaveLot(v);return false;}\n   }\n   groundLots.push(lot);\n   syncDrops();\n   return true;\n  }`;
+    const grainRepl=`  const stores=[null,...granaries()];\n  let pick=null;\n  if(globalThis.__expSupplySource === 'nearest'){\n   for(const store of stores){\n    const available=Math.min(storedFood(store),millableGrain());\n    const amount=Math.min(GRAIN_PROCESS.waterBatch,room,need,available);\n    if(amount<1e-8)continue;\n    const source=stockpileApproach({...v,lot:{foodKind:'grain',store}});\n    if(!source)continue;\n    const destAp=buildingApproach(mill,{x:source.x,z:source.z});\n    if(!destAp)continue;\n    const total=source.pathCost+destAp.pathCost;\n    if(!pick||total<pick.total)pick={store,amount,source,total};\n   }\n  }else{\n   for(const store of stores){\n    const available=Math.min(storedFood(store),millableGrain());\n    const amount=Math.min(GRAIN_PROCESS.waterBatch,room,need,available);\n    if(amount<1e-8)continue;\n    const source=stockpileApproach({...v,lot:{foodKind:'grain',store}});\n    if(!source)continue;\n    pick={store,amount,source};break;\n   }\n  }\n  if(pick){\n   const {store,amount,source}=pick;\n   const lot={id:groundLotId(),x:source.x,z:source.z,kind:'rawGrain',foodKind:'grain',amount,since:gameTime-.75,mill};\n   if(!reserveLot(v,lot,source.path))return false;\n   const took=p2.food.consumeKind('grain',amount,store);\n   if(took<amount-1e-9){\n    lot.amount=Math.max(0,took);\n    if(!(lot.amount>1e-8)){groundLots.splice(groundLots.indexOf(lot),1);leaveLot(v);return false;}\n   }\n   groundLots.push(lot);\n   syncDrops();\n   return true;\n  }`;
+    if(!src.includes(grainAnchor))throw new Error('rawGrain supply anchor missing');
+    src=src.replace(grainAnchor,grainRepl,1);
+   }
+   if(roadCostOverride!=='legacy'){
+    const roadAnchor='return buildingDefs[t.build?.type]?.walkCost??(t.road?.82:1);';
+    if(!src.includes(roadAnchor))throw new Error('road cost anchor missing');
+    src=src.replace(roadAnchor,'return buildingDefs[t.build?.type]?.walkCost??(t.road?(1/ROAD_SPEED_MULT):1);',1);
+    const heurAnchor='f:ng+.82*(Math.abs(goal.x-x)+Math.abs(goal.z-z))';
+    if(!src.includes(heurAnchor))throw new Error('A* heuristic anchor missing');
+    src=src.replace(heurAnchor,'f:ng+(1/ROAD_SPEED_MULT)*(Math.abs(goal.x-x)+Math.abs(goal.z-z))',1);
+   }
+   return src},
   experimentPatch:`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted,gatherDiag:(b)=>({year,seasonIndex,seasonTime,left:forageLeft(b),stats:forageRangeStats(b),forestTrees:forestTrees(b).length})};
 ` + logisticsBatchPatch({mode,radius,waitSec,cap})
  });
@@ -501,8 +525,8 @@ function runAudit(seed,mode,variant='baseline',depotCapOverride=270){
 }
 
 const results=[];
-for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant,depotCap));
-const payload={schema:1,preset:preset||null,variant,placement,schedule,pressure,depotCap,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap,placement,schedule,pressure,depotCap},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
+for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant,depotCap,supplySource,roadCost));
+const payload={schema:1,preset:preset||null,variant,placement,schedule,pressure,depotCap,supplySource,roadCost,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap,placement,schedule,pressure,depotCap,supplySource,roadCost},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
 if(outPath)fs.writeFileSync(outPath,JSON.stringify(payload,null,2)+'\n');
 for(const r of results){
  const x=r.experiment;
