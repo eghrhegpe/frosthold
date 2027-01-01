@@ -26,12 +26,25 @@ const cases=[
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
 test('known industry economics research selects short validation, unknown neighbours stay fail safe',()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
- const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs','experiments/zero-frontier-research.mjs','experiments/zero-frontier-accounting.mjs','tests/zero-frontier-accounting.mjs'];
+ const scripts=['experiments/material-price-model.mjs','experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs','experiments/zero-frontier-research.mjs','experiments/zero-frontier-accounting.mjs','tests/zero-frontier-accounting.mjs'];
  const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios'],['experiments/fixtures/industry-economics/stage-anchors.json','experimental-stage-anchors-not-golden','original'],['experiments/fixtures/industry-economics/zero-frontier.json','zero-resource-frontier-experiment-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-layout.json','zero-resource-frontier-layout-study-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-tool-chain.json','zero-resource-frontier-tool-chain-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-tool-chain-quote-fixed.json','zero-resource-frontier-fixed-mature-quote-study-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-checkpoint-and-forge-capital.json','zero-resource-frontier-checkpoint-and-forge-capital-study-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-unified-food.json','zero-resource-unified-forest-fish-farm-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-anchor-c.json','zero-resource-unified-anchor-c-not-golden','infrastructure']];
- const known=[...scripts,...fixtures.map(([p])=>p)];
+ const materialDoc='docs/material-unit-price-migration.md';
+ const known=[...scripts,...fixtures.map(([p])=>p),materialDoc];
  for(const p of known){assert.deepEqual(ids([p]),['selector','budget']);assert.deepEqual(select([p]).unknown,[]);}
  assert.deepEqual(ids(known),['selector','budget']);
  for(const p of scripts)execFileSync(process.execPath,['--check',path.join(root,p)]);
+ // This model boots current definitions once without advancing ticks. Do not
+ // lock its live anchors to historical H food or tool parameters.
+ const price=JSON.parse(execFileSync(process.execPath,[path.join(root,'experiments/material-price-model.mjs')],{cwd:root,encoding:'utf8'}));
+ assert.equal(price.kind,'material-price-candidate-not-runtime');
+ assert.equal(price.rows.length,23);assert.equal(price.trade.length,9);
+ assert.ok(price.trade.every(q=>q.slack>=0)&&price.liveRules.toolStock===0);
+ assert.ok(price.liveRules.toolMultiplierAtZero>0&&price.liveRules.toolMultiplierAtZero<=1);
+ const modelInputs=dependenciesForGroup(matrix.groups.find(g=>g.id==='selector'),root);
+ for(const p of ['experiments/game-api.mjs','experiments/labor-ledger.mjs','experiments/economy-accounting.mjs','frosthold-threejs.html',materialDoc]){
+  assert.match(modelInputs[p],/^[0-9a-f]{64}$/,p+' must be hashed for live research validation');
+ }
+
  for(const [p,kind,key] of fixtures){const data=JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));assert.equal(data.kind,kind);assert.ok(data[key]&&typeof data[key]==='object'&&!Array.isArray(data[key]));}
  const stage=JSON.parse(fs.readFileSync(path.join(root,'experiments/fixtures/industry-economics/stage-anchors.json'),'utf8'));
  assert.match(stage.sourceTree,/^[0-9a-f]{40}$/);assert.match(stage.designBasis,/^[0-9a-f]{40}$/);
@@ -99,7 +112,7 @@ test('known industry economics research selects short validation, unknown neighb
  }
  // Research evidence shape and provenance, not a requirement to reproduce historical outcomes.
  const selector=matrix.groups.find(g=>g.id==='selector');for(const p of known)assert.ok(selector.cacheInputs.includes(p));
- for(const p of ['experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak','experiments/industry-stage-anchors-extra.mjs','experiments/fixtures/industry-economics/stage-anchors.json.bak','experiments/zero-frontier-other.mjs','experiments/fixtures/industry-economics/zero-frontier.json.bak','experiments/fixtures/industry-economics/zero-frontier-layout.json.bak','experiments/fixtures/industry-economics/zero-frontier-tool-chain.json.bak','experiments/fixtures/industry-economics/zero-frontier-tool-chain-quote-fixed.json.bak','experiments/fixtures/industry-economics/zero-frontier-checkpoint-and-forge-capital.json.bak','experiments/fixtures/industry-economics/zero-frontier-unified-food.json.bak','experiments/fixtures/industry-economics/zero-frontier-anchor-c.json.bak','experiments/zero-frontier-accounting-extra.mjs']){
+ for(const p of ['experiments/material-price-model-extra.mjs','experiments/material-price-model.mjs.bak','experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak','experiments/industry-stage-anchors-extra.mjs','experiments/fixtures/industry-economics/stage-anchors.json.bak','experiments/zero-frontier-other.mjs','experiments/fixtures/industry-economics/zero-frontier.json.bak','experiments/fixtures/industry-economics/zero-frontier-layout.json.bak','experiments/fixtures/industry-economics/zero-frontier-tool-chain.json.bak','experiments/fixtures/industry-economics/zero-frontier-tool-chain-quote-fixed.json.bak','experiments/fixtures/industry-economics/zero-frontier-checkpoint-and-forge-capital.json.bak','experiments/fixtures/industry-economics/zero-frontier-unified-food.json.bak','experiments/fixtures/industry-economics/zero-frontier-anchor-c.json.bak','experiments/zero-frontier-accounting-extra.mjs']){
   const mixed=select([...known,p]);assert.deepEqual(mixed.unknown,[p]);for(const id of [...matrix.full,'browser'])assert.ok(mixed.selected.some(g=>g.id===id));
  }
  // The exact research mapping cannot suppress production/shared-dependency selection.

@@ -24,6 +24,11 @@
         "tools/shared-cache.mjs",
         "tools/cpu-budget-exec.mjs",
         "experiments/industry-economics-model.mjs",
+        "experiments/material-price-model.mjs",
+        "docs/material-unit-price-migration.md",
+        "experiments/game-api.mjs",
+        "experiments/labor-ledger.mjs",
+        "frosthold-threejs.html",
         "experiments/industry-economics-scenarios.mjs",
         "experiments/industry-stage-anchors.mjs",
         "experiments/zero-frontier-research.mjs",
@@ -1515,12 +1520,20 @@
       "reason": "building models/geometry"
     },
     {
-      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors|zero-frontier-research|zero-frontier-accounting)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors|zero-frontier|zero-frontier-layout|zero-frontier-tool-chain|zero-frontier-tool-chain-quote-fixed|zero-frontier-checkpoint-and-forge-capital|zero-frontier-unified-food|zero-frontier-anchor-c)\\.json|tests/zero-frontier-accounting\\.mjs)$",
+      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors|material-price-model|zero-frontier-research|zero-frontier-accounting)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors|zero-frontier|zero-frontier-layout|zero-frontier-tool-chain|zero-frontier-tool-chain-quote-fixed|zero-frontier-checkpoint-and-forge-capital|zero-frontier-unified-food|zero-frontier-anchor-c)\\.json|tests/zero-frontier-accounting\\.mjs)$",
       "groups": [
         "selector",
         "budget"
       ],
       "reason": "known research-only industry economics scripts and evidence outputs; short syntax/schema checks, not a simulation gate"
+    },
+    {
+      "match": "^docs/material-unit-price-migration\\.md$",
+      "groups": [
+        "selector",
+        "budget"
+      ],
+      "reason": "exact material price research document; short live definition and arithmetic check, not a simulation gate"
     },
     {
       "match": "^experiments/economy-accounting\\.mjs$",
