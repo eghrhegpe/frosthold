@@ -123,7 +123,7 @@ function buildCatalog(content){
  if(current?.quickPage!=='build'||current.categoryId!==buildGroup[0]||current.keys!==keys){
   content.innerHTML=`<div data-quick-page="build" data-category-id="${buildGroup[0]}" data-keys="${keys}">
    ${buildTabs()}<div class="toolIcons quickIcons">${items.map(i=>`<button type="button" data-build-card="${i.key}" title="${i.description}">
-    <span class="buildPicture" aria-hidden="true">${i.portrait?'':hudIcon(i.key)}</span><small>${i.label}</small>
+    <span class="buildPicture" aria-hidden="true">${hudIcon(i.key)}</span><small>${i.label}</small>
     <span class="buildCost">${i.cost}</span><span class="buildStatus"></span><span class="buildCondition"></span></button>`).join('')}</div></div>`;
   items.filter(i=>i.portrait).forEach(i=>{
    const icon=content.querySelector(`[data-build-card="${i.key}"] .buildPicture`);
@@ -140,7 +140,7 @@ function buildCatalog(content){
   button.classList.toggle('remembered',!reason&&buildPrefs[buildGroup[0]]===key);
   const title=[description,reason,fullCondition].filter(Boolean).join('\n');
   if(button.title!==title)button.title=title;
-  for(const [selector,text] of [['.buildStatus',reason||'可选址'],['.buildCondition',condition]]){
+  for(const [selector,text] of [['.buildStatus',reason||''],['.buildCondition',condition]]){
    const node=button.querySelector(selector);
    if(node.textContent!==text)node.textContent=text;
   }
