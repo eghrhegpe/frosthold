@@ -102,66 +102,44 @@ function forageCurrentUsed(){
  const st=resources.forestForage;
  return st?.key===forageSeasonKey()&&st.used&&typeof st.used==='object'?st.used:{};
 }
-function forageTreeUsed(used,id){
- const n=Number(used[id]);
- return Number.isFinite(n)?Math.max(0,n):0;
-}
-// 地格的已用额度由原有 treeID 账本推导。包括已砍、幼苗及建筑占用下的历史树 ID，
-// 避免同季砍伐、补种、重建或旧档超额后凭空恢复可采额度；无需第二套持久账本。
-function forageUsedByCell(used){
- const cells=new Map();
- for(const id of Object.keys(used)){
-  const p=treeRecord(Number(id));if(!p)continue;
-  cells.set(p.cell,(cells.get(p.cell)||0)+forageTreeUsed(used,id));
- }
- return cells;
-}
-function forageQuotaParts(ids,used,limit=Infinity){
- const policy=foragePolicy(),perTree=policy.perTreeSeasonYield,perCell=policy.perCellSeasonYield;
- const cells=forageUsedByCell(used),parts=[];
- let left=limit;
- for(const i of ids){
-  if(left<=1e-7)break;
-  const cell=treePositions[i].cell,cellUsed=cells.get(cell)||0;
-  const amount=Math.min(left,perTree-forageTreeUsed(used,i),perCell-cellUsed);
-  if(amount>1e-7){parts.push({i,amount});cells.set(cell,cellUsed+amount);left-=amount;}
- }
- return parts;
-}
 function forageRangeStats(b,footprint=null){
- const ids=forageRangeIds(b,footprint),used=forageCurrentUsed(),policy=foragePolicy();
- const cells=new Map(),cellUsed=forageUsedByCell(used);
- for(const i of ids){const k=treePositions[i].cell;cells.set(k,(cells.get(k)||0)+1)}
- let seasonUsed=0,seasonCapacity=0;
- for(const [cell,n] of cells){
-  seasonUsed+=cellUsed.get(cell)||0;
-  seasonCapacity+=Math.min(n*policy.perTreeSeasonYield,policy.perCellSeasonYield);
+ const ids=forageRangeIds(b,footprint),used=forageCurrentUsed(),perTree=foragePolicy().perTreeSeasonYield??1.5;
+ let seasonUsed=0,seasonRemaining=0;
+ for(const i of ids){
+  const taken=Math.max(0,Number(used[i])||0);
+  seasonUsed+=taken;seasonRemaining+=Math.max(0,perTree-taken);
  }
- const seasonRemaining=forageQuotaParts(ids,used).reduce((n,t)=>n+t.amount,0);
- return {forestCells:cells.size,matureTrees:ids.length,seasonCapacity,seasonUsed,seasonRemaining};
+ return {forestCells:new Set(ids.map(i=>treePositions[i].cell)).size,matureTrees:ids.length,
+  seasonCapacity:ids.length*perTree,seasonUsed,seasonRemaining};
 }
 function forageRangeText(stats){
  const n=x=>Number(x.toFixed(2));
  return `有效林地 ${stats.forestCells} 格 · 成树 ${stats.matureTrees} 棵 · 本季共享额度 ${n(stats.seasonCapacity)} · 已采 ${n(stats.seasonUsed)} · 可采 ${n(stats.seasonRemaining)} 粮`;
 }
-// 共享树与格的本季额度，按离小屋由近到远的成树分配；票据不预留。
+// 社区林食额度：按离小屋由近到远的活树依次分配，每棵树每季 1.5 粮，采集/狩猎共享。
 function forageTicket(b,v,limit=9){
- const state=forageSeasonState(),hut=b.x+','+b.z;
- return forageQuotaParts(forageRangeIds(b),state.used,limit).map(p=>({...p,hut,season:state.key}));
+ const state=forageSeasonState();
+ const key=state.key;
+ const hut=b.x+','+b.z;
+ let left=limit;
+ const parts=[];
+ for(const i of forestTrees(b)){
+  if(left<=1e-7)break;
+  const amount=Math.min(left,(foragePolicy().perTreeSeasonYield??1.5)-(state.used[i]||0));
+  if(amount>1e-7){parts.push({hut,i,amount,season:key});left-=amount}
+ }
+ return parts;
 }
-function forageLeft(b){return forageTicket(b,null,Infinity).length>0}
+function forageLeft(b){return forageTicket(b,null,Infinity).reduce((n,t)=>n+t.amount,0)>1e-7}
 function forageDebit(parts,limit){
- const state=forageSeasonState(),policy=foragePolicy(),cells=forageUsedByCell(state.used);
+ const state=forageSeasonState();
  let taken=0;
  for(const part of parts){
   if(taken>=limit-1e-7)break;
-  const p=treeRecord(part.i);
-  if(part.season!==state.key||!p||removedForest.has(part.i)||grid[p.cell]?.build)continue;
-  const cellUsed=cells.get(p.cell)||0,treeUsed=forageTreeUsed(state.used,part.i);
-  // 再次核对额度和季节，过期、重复或重叠票据不会双扣。
-  const take=Math.min(part.amount,limit-taken,policy.perTreeSeasonYield-treeUsed,policy.perCellSeasonYield-cellUsed);
-  if(!(take>1e-7))continue;
-  state.used[part.i]=treeUsed+take;cells.set(p.cell,cellUsed+take);
+  if(removedForest.has(part.i)||grid[treePositions[part.i].cell].build)continue;
+  const take=Math.min(part.amount,limit-taken);
+  if(take<=1e-7)continue;
+  state.used[part.i]=(state.used[part.i]||0)+take;
   state.huts[part.hut]=(state.huts[part.hut]||0)+take;
   taken+=take;
  }
