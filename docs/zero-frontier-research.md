@@ -224,3 +224,128 @@ A原样复现720：铁匠715.25完成、真实2矿已在匠铺、木0；持续�
 B在t471的矿施工确实已经收到5木且开工，才合法追加一次外围成熟树清障；t629下铁匠时中央及可用木8整、在途木0、实石5，施工实际用了7木，t674中央余木仍1，t678铁匠已收到2矿。原生实际t720保存中最后1木却在 **716.35** 形成针对`woodcutter#6`的`groundLot#156`（`destType=woodcutter,destKey=wood,amount=1`）；铁匠#8本地2矿、0木、中央0木、尚未锻造。A的同类实存档则为`groundLot#160`，同样716.35定向柴场；两臂第二年**没有实际劈柴批次成功**，故这是已核定向预约的资本分配，不是凭空丢木或误把第二年柴火生产当原因。在途不能用来下单；真实8木到账也不足以保证保留锻造部件。下一轮可单独考察工具/取暖真实生产目标对输入预约及安全储备的优先关系，此次不再为求成功改规则或关闭必要柴场。
 
 两个严格720臂实际全年仍保持5人、健康70、首餐后无欠供；第二年实际日粮40.05/40.05，狼24/24，冬热5.4/5.4、无断热，全部独立H源/配方检查0错。B纯策略确实减少2石无效采掘、提前41.75秒完成铁匠，却未打通首件仓储；负结果与A真实恢复成功同样保留。
+
+## 10. Same-unit forest / fishing / field experiment (one year, six arms)
+
+Research only — no production default or published historical fixture was changed.
+The six arms ran on engine tree `9502e3a147362347d5a5ba2f00233ff437f8181d`
+from main `a4f1f1b88f3d2073a458fd23b1b03db523f155d9`, experiment
+revision `6386f547fc3ceb18ea9cf58786ee512345c28227`. The actual resource
+rules and transformed source hash are in
+`experiments/fixtures/industry-economics/zero-frontier-unified-food.json`.
+On an unmodified matching source tree, build with `node build.mjs`, then run
+`node experiments/zero-frontier-research.mjs --food-unified=1`. For the short
+water accounting/ownership/save contract run `--fish-probe=1`; for all
+source anchors without simulating time run `--check-transform=1`.
+
+**Common design.** 90-second seasons; per person annual consumption exactly
+8 (1.6/1.6/1.6/3.2). Five people require 40 annually plus 12 for the actual
+wolf event; a full winter independently costs 5.4 firewood. Normal bare
+speed 0.6: six-second base work becomes ten seconds; a farm action uses
+twice the shared base interval (20 bare / 12 full tools). Both bean and
+barley yield 8 per plot, their existing crop maturity and frost calendars
+are unchanged. The first paid plot costs one real delivered wood. One visible
+mature tree or surface stone unit yields one material unit; every forest
+tree regenerates .5 food entitlement per season, capped at one total per
+cell. Both natural food industries produce at most one food per batch,
+with an actual .5 forest tail permitted when entitlement is exhausted.
+Fishing retains native adjacency, radius 4.5, minimum three effective
+water cells and stable first-built exclusive claim sets, but consumes one
+whole available water cell from a **single world seasonal** ledger per
+one protein lot. No per-hut replenishment or fish biology is invented.
+
+Population, travel, work interruption, hunger, wolves, weather, energy and
+heating execute natively; the H zero-cost hall is an actual blueprint with
+an implicit outdoor depot, not a completed industry or gifted inventory.
+The zero-price two-job gather/fisher camp still requires 3.33 seconds
+construction excluding travel/clearing. Candidate H heat chain costs
+4 wood for forestry and 4 for the cutter; 1 wood becomes 8 fuel at 12
+full-tool / 20 bare seconds. Two strategies prioritize natural food then
+heat; the farm arm uses the **identical forest bridge** to obtain emergency
+first food, prioritizes getting the paid bean plot sown before spring ends,
+then builds heat infrastructure. No pure-agriculture zero-food start was
+asserted: bare beans cannot be first harvested before 162+20 seconds even
+with instantaneous construction and transport. The first year's result
+is an attainable founding sequence, not a sustainable population limit.
+
+### Actual native deliveries and failures, t=360
+
+All six retained five people; all heat demands were exactly 5.4 met from
+16 genuinely produced firewood (no heat shortage). Food numbers below
+are actual consumption or deposited lots, not potential calendar yield.
+
+| Seed / route | First food (s) | Food delivered (natural + farm) | Daily / 40 | Wolf / 12 | Post-first-food shortage (s) | End food | End health |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 11 forest | 18.90 | 58 + 0 | 38.320 | 12 | 0 | 7.68 | 69.89 |
+| 11 fishing | 35.45 | 38 + 0 | 31.076 | 6.578 | 36.20 | 0.35 | 38.82 |
+| 11 farm bridge | 18.90 | 59 + 8 | 38.320 | 12 | 0 | 16.68 | 70.00 |
+| 37 forest | 15.80 | 58 + 0 | 38.596 | 12 | 0 | 7.40 | 69.94 |
+| 37 fishing | 43.55 | 37 + 0 | 31.591 | 5.298 | 32.20 | 0.11 | 42.37 |
+| 37 farm bridge | 15.80 | 58 + 8 | 38.596 | 12 | 0 | 15.40 | 70.00 |
+
+The forest/bridge daily shortfall is entirely the initial wait for first
+food; fishing is **not** a sufficient diet at these actual sites. Both fish
+camps own 20 water cells, of which they harvested only 8–11 per season. The
+physical sites are genuinely farther away (seed 11 camp (6,8), nine
+conservative path cells from depot; seed 37 (6,7), eight path cells and one
+real mature-tree clearance). Both forest camps are about 1.22 world units
+from the depot, with 17 mature forest cells / 17 and 16.5 seasonal food
+capacity initially. The initial terrain/resource-position digests are
+identical across the three arms of each seed. We did not move water, clear
+shore obstacles for free, gift stock, or improve fishing yield to hide its
+logistics bottleneck. The comparison is therefore a real route comparison,
+not an equivalently located intrinsic ingredient-rate test.
+
+Measured work + travel + attributed output haul per deposited food unit:
+forest 13.153 / 13.318 person-seconds, fishing 26.684 / 24.350 (seeds
+11/37); native processing work itself is about ten person-seconds per
+produced unit in each (including incomplete task tail). The fish bottleneck
+is much larger walking and haul occupancy, not exhausted seasonal water
+quota. One true paid field in each bridge arm was actually sown at
+81.25/81.20 seconds and harvested at 186/188.85, with 8 arriving at
+186.8/189.65 s. Both had 40 production
+person-seconds for sow + harvest, and 5.431/5.650 including field travel and
+attributed output haul per received bean unit; land capital/clearing/
+construction are additional costs, not included in that ratio. Neither
+completed a second spring field; bean maturity alone does not fund the
+first meal nor arrive before the actual wolf event. Theoretical five
+8-yield parcels cover only routine 40; 7 cover routine and the one 12-food
+wolf event before spoilage; no conclusion that this many can be legally
+sown by the actual founding crew. In particular, the one-year trial does
+not establish long-term forest regeneration or fish population dynamics.
+
+### Source and quota controls
+
+In all six economic runs, independent per-tree/per-cell food, whole
+water-cell/food lot, mature wood and H wood-to-fuel observers reported
+zero mismatches, zero unknown recipes among observed job callbacks.
+The farm harvest is a separate observed native sow/harvest/drop/delivery
+chain, not a recipe callback checked by that observer. Actual source
+counts, per-season charged IDs, work and transport rows, first/last linked
+lots and explicit fiscal negative results are preserved in the compact
+fixture. At each season boundary the raw saved ledger key identifies the
+**completed** season; site-stat queries already show the **new** season
+capacity. Do not subtract a new-season capacity from the old spent map.
+
+Fourteen independent fish oracle positive/fault controls cover unit size,
+last cell, consumed-cell repeated harvest, exhaustion, two debits, wrong
+quantity/category, foreign/overlapping cell, fraudulent refill and legitimate
+new season. The previous thirty independent wood/rock/gather/recipe
+controls also remain green. A separate native seed 11 contract ran only
+93.5s: first camp owns 20 water with four actually spent by t35.5; duplicate
+site rejected with exact before/after snapshot equality. Actual native
+save/reopen retained the same world ledger and 16 remaining cells (not a
+claim of complete runtime snapshot replay). A legally built second hut's
+12 raw water cells overlapped eight, leaving four exclusive. When first
+hut was demolished at 60.25, successor gained 12 ownership but only six
+unspent, because the six previous debits survived; rebuilt first-site
+camp could not refresh them. Ten cells were spent by t90, read-only
+preview did not reset, and the first actual summer batch at 93.5
+started the next season's ledger. Same-season no-refresh thus has real
+GameAPI evidence as well as independent oracle controls.
+
+Recommendation: keep the single-unit and real seasonal ledger anchors
+as research candidates. Improve coastal logistics/starting layout first
+before changing fish production rate; then test enough annual field
+space and spring crew time. Do not automatically promote the six-arm
+fixture to golden gameplay requirements or infer five-year viability.
