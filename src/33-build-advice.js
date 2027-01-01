@@ -3,15 +3,16 @@
 const BUILD_ADVICE_ORDER=['house','gather','plot','woodcutter','lumber','granary','stoneHouse','mill','bakery','mine','blacksmith','watch','hunter','tailor','stonePit','market','barn','tradingPost','school','dorm'];
 let buildSeqSig='';
 const buildSeqDone=type=>buildings.filter(b=>b.type===type&&b.progress>=1).length;
-function buildSeqAdviceOptions(){
+function buildSeqGoalBlockers(){
+ try{return (typeof goalState==='function'&&goalState().blockers)||[]}catch(e){return []}
+}
+function buildSeqAdviceOptions(blockers=buildSeqGoalBlockers()){
  const out=[],seen=new Set();
  const add=a=>{if(a&&buildingDefs[a.type]&&!seen.has(a.type)){seen.add(a.type);out.push(a)}};
  const blockerAdvice=b=>{
   const m=/data-mode="([A-Za-z]+)"/.exec(b?.attr||'');
   return m&&buildingDefs[m[1]]?{type:m[1],title:b.cta,reason:b.title+'：'+b.detail,blocker:b.id}:null;
  };
- let blockers=[];
- try{blockers=(typeof goalState==='function'&&goalState().blockers)||[]}catch(e){}
  for(const b of blockers)if(b&&b.id==='firewood')add(blockerAdvice(b));
  try{for(const type of BUILD_ADVICE_ORDER)if(buildingDefs[type]&&buildSeqDone(type)===0)add({type,title:buildingDefs[type].label,reason:buildingDefs[type].desc});}catch(e){}
  for(const b of blockers)if(b&&b.id!=='firewood')add(blockerAdvice(b));
@@ -21,11 +22,11 @@ function buildSeqAffordable(type){
  const cost=buildingDefs[type]?.cost||{};
  return ((cost.wood||0)+(cost.stone||0)>0)&&!buildingShortage(cost);
 }
-function buildSeqAdvice(){
- const options=buildSeqAdviceOptions();
+function buildSeqAdvice(blockers=buildSeqGoalBlockers()){
+ const options=buildSeqAdviceOptions(blockers);
  return options.find(a=>buildSeqAffordable(a.type))||options[0]||null;
 }
-function buildSeqWarn(){
+function buildSeqWarn(blockers=buildSeqGoalBlockers()){
  const warns=[];
  const add=(id,text)=>{if(text!==undefined&&text!==null&&String(text))warns.push({id,text:String(text)});};
  try{
@@ -33,7 +34,7 @@ function buildSeqWarn(){
   if(food<P2_LEDGER_LOW_FOOD)add('food',`存粮告急：口粮 ${food}`);
  }catch(e){}
  try{
-  const firewood=(goalState().blockers||[]).find(b=>b&&b.id==='firewood');
+  const firewood=blockers.find(b=>b&&b.id==='firewood');
   if(firewood)add('firewood',`${firewood.title}：${firewood.detail}`);
  }catch(e){}
  try{
@@ -66,10 +67,10 @@ function buildSeqHudEnsure(){
  });
  return hud;
 }
-function buildSeqHudHtml(adv){
+function buildSeqHudHtml(adv,warns=null){
  const rows=p2.pages&&p2.pages.newBuild||[],row=adv?rows.find(r=>r[0]===adv.type):null;
  const shortage=adv?buildEntryAvailability(adv.type).shortage:'';
- const warnHtml=buildSeqWarn().map(w=>`<div class="taskHudWarn" data-build-warn="1">⚠ ${w.text}</div>`).join('');
+ const warnHtml=(warns??buildSeqWarn()).map(w=>`<div class="taskHudWarn" data-build-warn="1">⚠ ${w.text}</div>`).join('');
  return `<div class="taskHudCard">`+
   `<div class="taskHudHead"><b data-build-guide="1">💡 发展建议</b></div>`+
   `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${row[2]}`:''}`:'建筑目录全部开放，按当前需要自由选择'}${shortage?`<br>${shortage}`:''}</span>`+
@@ -77,16 +78,19 @@ function buildSeqHudHtml(adv){
   `</div>${warnHtml}</div>`;
 }
 function buildSeqRefresh(){
- const adv=buildSeqAdvice();
+ // Advice, warning rows and signature observe the same synchronous world state.
+ // Direct callers still compute from current state; never store a frame result.
+ const blockers=buildSeqGoalBlockers(),adv=buildSeqAdvice(blockers);
  const hud=buildSeqHudEnsure();
- const hudHtml=hud?buildSeqHudHtml(adv):'';
+ const warns=hud?buildSeqWarn(blockers):null;
+ const hudHtml=hud?buildSeqHudHtml(adv,warns):'';
  if(hud){
   hud.hidden=!hudHtml;
   if(hud.dataset.source!==hudHtml){hud.dataset.source=hudHtml;hud.innerHTML=hudHtml;}
  }
  if(typeof document==='undefined'||typeof document.querySelectorAll!=='function')return;
  const all=[...document.querySelectorAll('#buildbar [data-build]')];
- const warnSig=buildSeqWarn().map(w=>`${w.id}:${w.text}`).join('|');
+ const warnSig=(warns??buildSeqWarn(blockers)).map(w=>`${w.id}:${w.text}`).join('|');
  const sig=(adv?adv.type:'-')+'|'+warnSig+'|'+all.length;
  if(sig===buildSeqSig)return;
  buildSeqSig=sig;
