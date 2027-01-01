@@ -31,6 +31,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { inputIdentity, selectParallel, runRows, sealReceipt, validateReceipt, startT64, sha256, seeds as challengeSeeds } from './t64-worker.mjs';
+import { seedKeys, readSeedRecords, writeSeedRecords, acquireGroupLock, waitForSeedRecords } from './t64-cache.mjs';
 import { fileURLToPath } from 'node:url';
 import { listSourceModules, readSourceModule } from '../tools/src-modules.mjs';
 
@@ -298,7 +299,7 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
 const goldenPath = path.join(here, 'golden.json');
 const challengePath = path.join(here, 'challenge_golden.json');
 const identity = () => inputIdentity({ htmlPath, htmlBytes, goldenPath: challengePath, primaryGoldenPath: goldenPath,
-  corePath, campaignPath: path.join(root, 'experiments/first-30.mjs') });
+  corePath, campaignPath: path.join(root, 'experiments/first-30.mjs'), policyPath: path.join(root, 'experiments/policy.mjs') });
 const workerArg = args.find(a => a.startsWith('--internal-t64-worker='));
 if (workerArg) {
   const token = workerArg.slice('--internal-t64-worker='.length);
@@ -328,8 +329,32 @@ if (workerArg) {
   process.exit(0);
 }
 const parallelPlan = selectParallel(args, goldenPath, challengePath);
-const t64Job = parallelPlan.enabled ? startT64(corePath, identity()) : null;
-if (args.includes('--parallel-core') && !parallelPlan.enabled) {
+const cacheDisabled = args.includes('--no-t64-cache') || args.includes('--update-challenge-golden') ||
+  args.includes('--serial-core') || process.env.FROSTHOLD_DISABLE_SHARED_CACHE === '1';
+let t64Job = null;
+let t64Shared = null;
+if (parallelPlan.enabled && !cacheDisabled) {
+  // Cache is keyed by simulation inputs only (HTML/core/campaign/policy/seed);
+  // golden files are intentionally excluded so golden-only edits reuse rows.
+  const keys = seedKeys(identity(), challengeSeeds);
+  const cached = readSeedRecords(keys);
+  if (cached) {
+    t64Shared = {mode: 'shared-cache', keys, records: cached};
+  } else {
+    const lock = acquireGroupLock(keys);
+    if (lock) {
+      t64Shared = {mode: 'computed+cached', keys, lock};
+      t64Job = startT64(corePath, identity());
+    } else {
+      // Another worktree is already computing these exact simulation inputs.
+      t64Shared = {mode: 'coalesced-wait', keys};
+    }
+  }
+}
+if (parallelPlan.enabled && cacheDisabled && args.includes('--parallel-core')) {
+  console.log('T6.4 shared cache disabled: explicit full/serial run');
+}
+if (!parallelPlan.enabled && args.includes('--parallel-core')) {
   console.log('T6.4 parallel disabled: '+parallelPlan.reason);
 }
 let challengeMetrics = null;
@@ -2082,18 +2107,59 @@ function scriptedRun() {
   const cgPath = challengePath;
   const seeds = challengeSeeds;
   let records;
-  if (t64Job) {
-    const terminal = await t64Job.done;
-    if (!terminal.ok) throw new Error(terminal.error);
-    // Re-read baseline bytes before accepting to reject any concurrent edit.
-    // The parent still performs its original full golden comparison below.
-    if (JSON.stringify(identity()) !== JSON.stringify(t64Job.identity)) {
-      throw new Error('T6.4 parent inputs changed during parallel run');
+  if (t64Shared?.mode === 'shared-cache') {
+    records = t64Shared.records;
+    challengeMetrics = { mode: 'shared-cache', waitMs: 0,
+      records: records.map(({seed,ticks,boots,wallMs,cached})=>({seed,ticks,boots,wallMs,cached})),
+      keys: t64Shared.keys };
+  } else if (t64Shared?.mode === 'coalesced-wait') {
+    const waitStart = performance.now();
+    const found = await waitForSeedRecords(t64Shared.keys);
+    if (!found) {
+      // Holder exited/failed without publishing; take over and compute now.
+      const lock = acquireGroupLock(t64Shared.keys);
+      if (!lock) throw new Error('T6.4 shared cache lock unavailable after holder exit');
+      t64Shared.lock = lock;
+      t64Job = startT64(corePath, identity());
+      const terminal = await t64Job.done;
+      try {
+        if (!terminal.ok) throw new Error(terminal.error);
+        if (JSON.stringify(identity()) !== JSON.stringify(t64Job.identity)) {
+          throw new Error('T6.4 parent inputs changed during parallel run');
+        }
+        const validated = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
+        writeSeedRecords(t64Shared.keys, validated);
+        records = validated;
+        challengeMetrics = { mode: 'computed+cached-takeover', ...terminal.receipt.payload.metrics,
+          records: records.map(({seed,ticks,boots,wallMs})=>({seed,ticks,boots,wallMs})),
+          receiptSha256: terminal.receipt.sha256, waitMs: performance.now() - waitStart };
+      } finally { lock.release(); }
+    } else {
+      records = found.records;
+      challengeMetrics = { mode: 'shared-cache-coalesced', waitMs: performance.now() - waitStart,
+        records: records.map(({seed,ticks,boots,wallMs,cached})=>({seed,ticks,boots,wallMs,cached})),
+        keys: t64Shared.keys };
     }
-    records = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
+  } else if (t64Job) {
+    let terminal, validated;
+    try {
+      terminal = await t64Job.done;
+      if (!terminal.ok) throw new Error(terminal.error);
+      // Re-read baseline bytes before accepting to reject any concurrent edit.
+      // The parent still performs its original full golden comparison below.
+      if (JSON.stringify(identity()) !== JSON.stringify(t64Job.identity)) {
+        throw new Error('T6.4 parent inputs changed during parallel run');
+      }
+      validated = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
+      if (t64Shared?.lock) writeSeedRecords(t64Shared.keys, validated);
+    } finally {
+      if (t64Shared?.lock) t64Shared.lock.release();
+    }
+    records = validated;
     challengeMetrics = { mode: 'parallel', ...terminal.receipt.payload.metrics,
       records: records.map(({seed,ticks,boots,wallMs})=>({seed,ticks,boots,wallMs})),
-      receiptSha256: terminal.receipt.sha256 };
+      receiptSha256: terminal.receipt.sha256,
+      cache: t64Shared ? 'computed+cached' : 'disabled' };
   } else {
     const start = performance.now();
     records = runRows(boot, runCampaign);

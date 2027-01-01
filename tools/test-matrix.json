@@ -306,11 +306,15 @@
     },
     {
       "id": "worker",
-      "seconds": 3,
+      "seconds": 4,
       "commands": [
         [
           "node",
           "tests/t64-worker.test.mjs"
+        ],
+        [
+          "node",
+          "tests/t64-cache.test.mjs"
         ]
       ],
       "coverage": {
@@ -322,7 +326,10 @@
       },
       "cacheInputs": [
         "tests/t64-worker.test.mjs",
-        "tests/t64-worker.mjs"
+        "tests/t64-worker.mjs",
+        "tests/t64-cache.test.mjs",
+        "tests/t64-cache.mjs",
+        "tools/test-plan.mjs"
       ]
     },
     {
@@ -1479,7 +1486,7 @@
       "reason": "farm/labor ledger tests"
     },
     {
-      "match": "^tests/t64-worker(\\.test)?\\.mjs$",
+      "match": "^tests/t64-(worker|cache)(\\\\.test)?\\\\.mjs$",
       "groups": [
         "worker",
         "core"
