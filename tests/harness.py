@@ -28,7 +28,8 @@ _LOCK_TICKET = None
 _LOCK_HEARTBEAT_SEC = 5.0
 _LOCK_STALE_SEC = 600.0
 _LOCK_POLL_SEC = 0.1
-_LOCK_TIMEOUT_DEFAULT = 900.0
+_LOCK_TIMEOUT_DEFAULT = 300.0
+_LOCK_HOLD_TIMEOUT_DEFAULT = 300.0
 
 def _git_common_dir():
     here = pathlib.Path(__file__).resolve().parent
@@ -235,8 +236,15 @@ def _start_lock_heartbeat(lock, token):
     thread.start()
     _LOCK_STOP, _LOCK_HEARTBEAT = stop, thread
 
-def acquire_browser_lock(timeout=None):
-    """Block until this process owns the single browser slot. Returns a release() callable."""
+def acquire_browser_lock(timeout=None, hold_timeout=None):
+    """Block until this process owns the single browser slot. Returns a release() callable.
+
+    Waiting has two distinguishable phases, both capped at 300 s by default:
+    - queue wait: this ticket is behind older live tickets (fair FIFO queue);
+    - holder wait: this ticket is head and the current Chromium holder has not released the lock yet.
+    `FROSTHOLD_BROWSER_LOCK_TIMEOUT` is the backward-compatible total cap; the two phases can be tuned with
+    `FROSTHOLD_BROWSER_LOCK_QUEUE_TIMEOUT` and `FROSTHOLD_BROWSER_LOCK_HOLD_TIMEOUT` (seconds).
+    """
     global _LOCK_FH, _LOCK_PATH, _LOCK_TOKEN, _LOCK_TICKET
     if os.environ.get("FROSTHOLD_BROWSER_LOCK", "1").strip() in ("0", "false", "off"):
         return lambda: None
@@ -247,6 +255,11 @@ def acquire_browser_lock(timeout=None):
             timeout = float(os.environ.get("FROSTHOLD_BROWSER_LOCK_TIMEOUT", str(_LOCK_TIMEOUT_DEFAULT)))
         except ValueError:
             timeout = _LOCK_TIMEOUT_DEFAULT
+    if hold_timeout is None:
+        try:
+            hold_timeout = float(os.environ.get("FROSTHOLD_BROWSER_LOCK_HOLD_TIMEOUT", str(timeout)))
+        except ValueError:
+            hold_timeout = timeout
     lock = pathlib.Path(os.environ["FROSTHOLD_BROWSER_LOCK_PATH"]) if os.environ.get("FROSTHOLD_BROWSER_LOCK_PATH") \
         else _git_common_dir() / "frosthold-browser.lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
@@ -257,6 +270,9 @@ def acquire_browser_lock(timeout=None):
     queue = _queue_dir(lock)
     ticket = _make_ticket(queue, token, tag)
     t0 = time.time(); announced_at = 0.0
+    # First moment this ticket reached the front of the queue; queue waits and active-holder waits are
+    # reported separately so a busy machine does not look like a stuck Chromium run.
+    head_since = None
     acquired = False
     try:
         while True:
@@ -269,7 +285,12 @@ def acquire_browser_lock(timeout=None):
                 ticket = _make_ticket(queue, token, tag)
                 tickets = _live_tickets(lock)
             head = tickets[0] if tickets else None
-            if head is None or head == ticket:
+            is_head = head is None or head == ticket
+            if is_head and head_since is None:
+                head_since = time.time()
+            elif not is_head:
+                head_since = None
+            if is_head:
                 try:
                     fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
                     try:
@@ -282,16 +303,37 @@ def acquire_browser_lock(timeout=None):
                     # stale lock (dead holder / crashed process / >10 min without heartbeat) gets broken so it
                     # cannot block everyone
                     _try_break_stale_lock(lock)
-            if time.time() - t0 > timeout:
-                pos = tickets.index(ticket) + 1 if ticket in tickets else len(tickets) + 1
-                raise TimeoutError(f"另一个浏览器测试仍占用时段（{_lock_holder_info(lock)}；"
-                                   f"排队第 {pos} 位；锁文件 {lock}）；等 {timeout:g}s 超时。"
-                                   f"可在确认无其它 Chromium 后删除该锁文件。")
             now = time.time()
+            pos = tickets.index(ticket) + 1 if ticket in tickets else len(tickets) + 1
+            queue_wait = max(0.0, (head_since if head_since is not None else now) - t0)
+            holder_wait = max(0.0, now - head_since) if head_since is not None else 0.0
+            queue_limit = min(timeout, float(os.environ.get("FROSTHOLD_BROWSER_LOCK_QUEUE_TIMEOUT", str(timeout))) or timeout)
+            if pos > 1:
+                timed_out = now - t0 > queue_limit
+                phase = "queue"
+            else:
+                timed_out = (now - t0 > timeout) or (holder_wait > hold_timeout)
+                phase = "holder"
+            if timed_out:
+                holder = _lock_holder_info(lock)
+                if phase == "queue":
+                    msg = (f"浏览器测试排队等待超时：排在 {pos} 位，已排队 {now - t0:.1f}s，"
+                           f"当前持有者（{holder}）；锁文件 {lock}。")
+                else:
+                    msg = (f"浏览器测试等待执行时段超时：已排队 {queue_wait:.1f}s，"
+                           f"等待当前持有者 {holder_wait:.1f}s（{holder}）；锁文件 {lock}。")
+                err = TimeoutError(msg + " 可在确认无其它 Chromium 后删除该锁文件。")
+                err.phase = phase
+                err.queue_position = pos
+                err.queue_wait_s = round(queue_wait, 3)
+                err.holder_wait_s = round(holder_wait, 3)
+                err.holder = holder
+                raise err
             if announced_at == 0.0 or now - announced_at > 30.0:
-                pos = tickets.index(ticket) + 1 if ticket in tickets else len(tickets) + 1
-                print(f"  [browser-lock] 另一个浏览器测试正在运行（{_lock_holder_info(lock)}），"
-                      f"排队第 {pos} 位，已等 {int(now - t0)}s（最多 {timeout:g}s）…", flush=True)
+                wait_kind = "排队" if pos > 1 else "等待持有者释放"
+                print(f"  [browser-lock] {wait_kind}（{_lock_holder_info(lock)}），"
+                      f"排队第 {pos} 位，已等 {int(now - t0)}s（排队 {queue_wait:.0f}s / 锁等待 {holder_wait:.0f}s，"
+                      f"最多 {timeout:g}s）…", flush=True)
                 announced_at = now
             time.sleep(_LOCK_POLL_SEC)
     finally:
