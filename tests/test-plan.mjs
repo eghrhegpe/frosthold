@@ -747,6 +747,12 @@ test('information facts select precise native groups and reject incomplete recei
  must(['src/61-game-api.js'],groups.map(g=>g[0]));
  must(['src/70-pages.js'],['production-facts']);must(['src/31-placement.js'],['site-spatial-facts','road-facts']);
 });
+test('wide depot guard selects native oracle and requires complete receipts',()=>{
+ const id='depot-wide-guard',cmd=['node','tests/depot-wide-guard.mjs'],rows=[1,2,3,4].map(n=>'PASS DW'+n+' fixture'),summary='DEPOT-WIDE-GUARD 4/4',valid=[...rows,summary].join('\n');
+ assert.deepEqual(ids([cmd[1]]),[id]);must(['src/40-pathfinding.js'],[id]);
+ assert.ok(select([],'quick').selected.some(g=>g.id===id));assert.ok(select([],'full').selected.some(g=>g.id===id));
+ assert.ok(resultOK(cmd,0,valid));assert.ok(!resultOK(cmd,0,[...rows.slice(1),summary].join('\n')));assert.ok(!resultOK(cmd,0,valid+'\n'+summary));
+});
 test('forest spatial index selects exact native group and requires a complete receipt',()=>{
  const id='forest-space-index',cmd=['node','tests/forest-space-index.mjs'],rows=[1,2,3,4].map(n=>'PASS FSI'+n+' fixture'),summary='FOREST-SPACE-INDEX 4/4',valid=[...rows,summary].join('\n');
  assert.deepEqual(ids([cmd[1]]),[id]);must(['src/48-first-30.js'],[id]);must(['src/00-scene.js'],[id]);

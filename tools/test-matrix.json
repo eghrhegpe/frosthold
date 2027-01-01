@@ -80,6 +80,12 @@
       "noReuse": true
     },
     {
+      "id": "depot-wide-guard",
+      "seconds": 3,
+      "commands": [["node", "tests/depot-wide-guard.mjs"]],
+      "coverage": {"seed":[11,101],"mode":["wide ordered native sites","exact block oracle","distant choke rejection"]}
+    },
+    {
       "id": "forest-space-index",
       "seconds": 3,
       "commands": [["node", "tests/forest-space-index.mjs"]],
@@ -1367,6 +1373,7 @@
   ],
   "quick": [
     "selector",
+    "depot-wide-guard",
     "forest-space-index",
     "target-projection",
     "production-readiness",
@@ -1390,6 +1397,7 @@
   ],
   "full": [
     "selector",
+    "depot-wide-guard",
     "forest-space-index",
     "target-projection",
     "production-readiness",
@@ -1786,6 +1794,16 @@
         "selector"
       ],
       "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
+    },
+    {
+      "match": "^tests/depot-wide-guard\\.mjs$|^src/40-pathfinding\\.js$",
+      "groups": ["depot-wide-guard"],
+      "reason": "wide connectivity proof versus the existing full-label oracle"
+    },
+    {
+      "match": "^docs/depot-wide-performance\\.md$",
+      "groups": ["selector"],
+      "reason": "bounded measured wide-map guard evidence"
     },
     {
       "match": "^tests/forest-space-index\\.mjs$|^src/(00-scene|48-first-30|60-persistence-loop)\\.js$",
@@ -2609,6 +2627,7 @@
   ],
   "reference": [
     "selector",
+    "depot-wide-guard",
     "forest-space-index",
     "target-projection",
     "production-readiness",

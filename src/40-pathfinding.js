@@ -322,8 +322,38 @@ function depotSealedLabeled(G,stamp,W,H){
 // 不碰交付格四邻也可能在远端掐断唯一走廊（割点不贴堆场），所以只按“占地是否落在原村庄块里”放行；
 // 碰到时洪泛到全部未封的邻厅锚点即可判定“仍是唯一邻厅块”，直接放行；
 // 只淹到一部分/淹完仍不全（有别的邻厅块要比较大小）才退回全图重标，保持与旧判据等价。
+// For a large width, prove the cheap sufficient condition locally without
+// using a single 32-bit row mask. Every surviving hall anchor must reach some
+// depot cell in the original village component. Then whichever adjacent
+// component is largest after the proposal still contains a depot cell.
+// If the proof cannot cover every anchor, keep the old exact full-label oracle.
+function depotSealedLocal(G,stamp,W,H){
+ const {q,comp,stampArr,anchorMark,village}=G,N=W*H;
+ if(village<0)return false;
+ const seen=G.localSeen?.length===N?G.localSeen:(G.localSeen=new Uint8Array(N));
+ let remaining=0,head=0,tail=0;
+ for(const k of G.anchors)if(stampArr[k]!==stamp)remaining++;
+ if(!remaining)return false;
+ const visit=k=>{
+  if(!seen[k]&&comp[k]===village&&stampArr[k]!==stamp){
+   seen[k]=1;q[tail++]=k;
+   if(anchorMark[k])remaining--;
+  }
+ };
+ for(const k of G.depot)visit(k);
+ while(remaining&&head<tail){
+  const k=q[head++],x=k%W;
+  if(x>0)visit(k-1);if(x<W-1)visit(k+1);
+  if(k>=W)visit(k-W);if(k<N-W)visit(k+W);
+ }
+ // Clear only visited cells before either returning or reusing G.q in the
+ // full oracle. No result survives a candidate or topology mutation.
+ for(let i=0;i<tail;i++)seen[q[i]]=0;
+ return remaining?depotSealedLabeled(G,stamp,W,H):false;
+}
 function depotSealedAfter(G,stamp,W,H){
- if(G.complexHall||W>31)return depotSealedLabeled(G,stamp,W,H);
+ if(G.complexHall)return depotSealedLabeled(G,stamp,W,H);
+ if(W>31)return depotSealedLocal(G,stamp,W,H);
  const vRows=G.vRows,aRows=G.aRows,dRows=G.dRows,blk=G.blkRows,avail=G.avail,front=G.front,next=G.nextRows,seen=G.seen,tRows=G.tRows;
  const fullMask=(1<<W)-1;
  let remaining=0,anyF=false;

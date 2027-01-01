@@ -65,6 +65,13 @@ function run(reference){
  exact(warm.value,cold.value.ordered.slice(0,3));states.push(snapshot.capture());
  return {snapshot,states,receipts,ordered:cold.value.ordered,report:{treeRecords:sim.treeRecords.length,candidates:cold.value.count,coldWallMs:cold.wallMs,coldCpuMs:cold.cpuMs,coldStats:stats,warmWallMs:warm.wallMs,wood:end.resources.wood,food:end.resources.food,health:end.population.health}};
 }
+// Optional integrated follow-up: verify against the previously recorded
+// ordered list without repeating the ~39-second historical scan.
+if(process.argv.includes('--index-only')){
+ const b=run(false),expected={22:'67a792aab881e92fa6477e744950643ca797ce37367399d2781f37f96fbd376a',36:'23eceb8006d0716be3b818215ff2ed190bd317edf97001d66e6bcb1468b31510',64:'4c3d3011d996ad5dbf7c36dc406de22b6cfaf04ea3c2079c12940ef331055b78',128:'8b026ac1f1af260027841787325912659f240f6c8294bc2fc04d080be67f278c'};
+ const orderedSha256=hash(JSON.stringify(b.ordered));assert.equal(orderedSha256,expected[size]);
+ console.log(JSON.stringify({kind:'integrated-index-only',size,seed,orderedSha256,matchedPrior:true,htmlSha256:hash(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))),guardSourceSha256:hash(fs.readFileSync(new URL('../src/40-pathfinding.js',import.meta.url))),report:b.report},null,2));process.exit(0);
+}
 const a=run(true);console.log('REFERENCE',size,JSON.stringify(a.report));
 const b=run(false);console.log('INDEX',size,JSON.stringify(b.report));
 exact(a.receipts,b.receipts);exact(a.ordered,b.ordered);assert.equal(a.states.length,b.states.length);
