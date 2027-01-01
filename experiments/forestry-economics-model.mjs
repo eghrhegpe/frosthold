@@ -8,10 +8,23 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const scene=read('src/00-scene.js');
 function sp(label){const m=scene.match(new RegExp(label+":\\{label:'[^']+',saplingSeasons:(\\d+),lumberYield:(\\d+)"));if(!m)throw Error('missing treeSpecies '+label);return {saplingSeasons:Number(m[1]),lumberYield:Number(m[2])};}
 const species={oak:sp('oak'),pine:sp('pine')};
-const seasonSec=Number(read('src/16-fields.js').match(/const FARM_SEASON_SECONDS=(\d+)/)[1]);
-const baseWork=6,noToolMult=.65; // matches 45-villager-ai cycle + tests balance contract (裸手工具倍率)
-const cutSec=baseWork/noToolMult, plantSec=baseWork;
+const fields=read('src/16-fields.js');
+const tools=read('src/12-p2-tools.js');
+const scenario=read('src/00-scenario.js');
 const CELLS=12, MIXED={oak:6,pine:6};
+const seasonSec=Number(fields.match(/const FARM_SEASON_SECONDS=(\d+)/)[1]);
+const baseWork=6,noToolMult=Number(tools.match(/const P2_NO_TOOL_MULT=([\d.]+)/)[1]); // read live bare-hand tool multiplier
+const cutSec=baseWork/noToolMult, plantSec=baseWork;
+const farmActionSec=Number(fields.match(/const FARM_ACTION_SEC=(\d+)/)[1]);
+const barleyYield=Number(fields.match(/barley:\{label:'大麦',goods:'rawGrain',yield:(\d+)/)[1]);
+const foragePerCellSeasonYield=Number(scenario.match(/forage:\{perTreeSeasonYield:[\d.]+,perCellSeasonYield:([\d.]+)/)[1]);
+const foragePerCellYear=foragePerCellSeasonYield*4;
+const understoryFoodYear=CELLS*foragePerCellYear;
+const farmFoodYear=CELLS*barleyYield;
+const farmDirectFullToolSec=CELLS*2*farmActionSec/farmFoodYear; // direct sow+harvest sec per food, full tools eta=1
+const farmDirectBareSec=CELLS*2*(farmActionSec/noToolMult)/farmFoodYear;
+const gatherBatchesPerSeasonOneWorker=Math.floor(seasonSec/(baseWork/noToolMult));
+const gatherFoodYearOneWorker=Math.min(understoryFoodYear, gatherBatchesPerSeasonOneWorker*4);
 const cellSplit=(name)=>name==='mixed'?MIXED:{[name]:CELLS};
 function growth(name,density){
  const split=cellSplit(name);let trees=0,wood=0;
@@ -44,9 +57,13 @@ for(const name of ['oak','pine','mixed'])for(const foresters of [1,2,3]){
  const gPerD=growth(name,1).trees;
  thresholds.push({species:name,foresters,laborTreesPerYearHAnchor:r2(labAux),densityBreakEven:r2(labAux/gPerD)});
 }
-const out={constants:{seasonSec,yearSec:seasonSec*4,baseWork,noToolMult,cutSec:r3(cutSec),plantSec,species,cells:CELLS},thresholds,scenarios};
+const out={constants:{seasonSec,yearSec:seasonSec*4,baseWork,noToolMult,cutSec:r3(cutSec),plantSec,species,cells:CELLS,
+ farmActionSec,barleyYield,foragePerCellSeasonYield,foragePerCellYear,understoryFoodYear,farmFoodYear,
+ farmDirectFullToolSec:r2(farmDirectFullToolSec),farmDirectBareSec:r2(farmDirectBareSec),
+ gatherBatchesPerSeasonOneWorker,gatherFoodYearOneWorker},thresholds,scenarios};
 console.log('=== Forestry steady-state model (12 cells, bare hands, 1 tree yield by species) ===');
-console.log('species',JSON.stringify(species),'cutSec',r2(cutSec),'plantSec',plantSec,'yearSec',seasonSec*4);
+console.log('species',JSON.stringify(species),'cutSec',r2(cutSec),'plantSec',plantSec,'yearSec',seasonSec*4,'noToolMult',noToolMult);
+console.log('food anchor: farm',farmFoodYear+'/yr','direct',r2(farmDirectFullToolSec)+'s/food(full)/'+r2(farmDirectBareSec)+'s/food(bare)','| understory',understoryFoodYear+'/yr','1 gatherer bare',gatherFoodYearOneWorker+'/yr');
 console.log('threshold density where growth = labor (H anchor: cut+plant+5s aux):');
 for(const t of thresholds)console.log(` ${t.species} f=${t.foresters}: labor ${t.laborTreesPerYearHAnchor} trees/yr -> D*=${t.densityBreakEven}`);
 for(const density of [3,4,6,8]){
