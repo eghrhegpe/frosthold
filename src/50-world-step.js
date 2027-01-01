@@ -21,7 +21,7 @@ function advanceSeason(){
 // 口径：已完工且有人入住的住宅按整栋基础热负荷耗柴，空屋不耗；单人住一栋与满住同栋
 // 耗柴相同（家庭合住分摊），过早铺大量单人房会有真实供暖成本。基础热负荷在
 // buildingDefs.heatBase（木屋 0.036/s，90s 冬季=3.24，即旧口径 3 床×0.012），
-// 保温系数在 buildingDefs.insulation；石基变体为 0.6（约省 40%，候选未标定）。
+// 保温系数在 buildingDefs.insulation；石基与木屋均为 1。
 // 是否启用供暖只看入住状态（occupants>0），热负荷不再与床位数永久绑定。
 // 无家可归/占用账缺失的村民走人均兜底，避免旧档或超容时漏算；断柴后幸福/健康链路不变，
 // 石基住宅也不免疫断柴。
@@ -70,10 +70,8 @@ function stepWorld(dt){
  try{
  growFields(dt);
  seasonTime+=dt;
- // Phase 4.3 实验早霜：仅 resources.frostExperiment===true 时由 24-frost.js 结算；
- // 默认关闭时连函数调用都不发生，数值/随机流/golden 不变。大跳步跨过降霜时刻也能在
- // 换季清作物（advanceSeason→frostFields）之前标记减产。
- if(p2.frost&&typeof p2.frost.enable==='function'&&p2.frost.enable()&&typeof p2.frost.check==='function')p2.frost.check();
+ // 正式早霜：秋季跨过降霜时刻后、冬季清作物前结算一次；旧档保护由模块自己判断。
+ if(seasonIndex===2)p2.frost.check();
  gameTime+=dt;
  const winter=seasonIndex===3;
  p2.food.consume(villagers.length*dt*(winter?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther),'daily'); // reason 标签只供 17-causal-ledger 记账，不参与数值
@@ -125,8 +123,7 @@ function stepWorld(dt){
   popTimer-=dt;
   if(popTimer<=0){
    // 自然增长只决定「何时尝试」，真正接纳仍走统一的 admissionPlan + admitVillagers。
-   const plan=admissionPlan(1);
-   if(plan.count>0){admitVillagers(plan);popTimer=20;message('新居民来到聚落定居，人口增加！')}
+   if(admitVillagers(1).length>0){popTimer=20;message('新居民来到聚落定居，人口增加！')}
    else if(popTimer<8)popTimer=8;
   }
  }else if(popTimer<8)popTimer=8;

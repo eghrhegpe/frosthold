@@ -1,4 +1,4 @@
-function popCap(){return HALL_BEDS+buildings.filter(b=>b.type==='house'&&b.active!==false&&b.progress===1).length*HOUSE_BEDS}
+function popCap(){return totalBeds()}
 // 自然增长的口粮安全门槛（R10 汇总结论：缺粮链的根因是供给时点错配，不是全年总量不够）。
 // 新增 1 人当场扣 10 口粮，并要一直吃到下茬成熟：有在长作物时用成熟 ETA + 45 秒收获/搬运/磨制
 // 缓冲；看不到在长作物（冬、未播种或不种地）时不假设秋季一定有收成，按一整年（四季 360 秒）口粮
@@ -66,7 +66,7 @@ function buildingDetails(b){
  const def=buildingDefs[b.type],n=x=>Number((x||0).toFixed(1));
  switch(b.type){
  case 'house':case 'hall':case 'dorm':{
-  const cap=b.type==='house'?HOUSE_BEDS:b.type==='hall'?HALL_BEDS:FAMILY_DORM_CAP;
+  const cap=b.type==='house'?houseCapacity(b):b.type==='hall'?HALL_BEDS:FAMILY_DORM_CAP;
   const beds='入住 '+(b.occupants||0)+' / '+cap+' 人';
   const fuel=typeof residentialFuelSummary==='function'?residentialFuelSummary(b):'';
   if(b.type==='hall')return ['',beds+' · '+(jobLimit(b)?'可安排手磨':'手磨待命')+'。全村原粮 '+n(totalGrain())+' · 面粉 '+n(totalFlour())+'。'+(fuel?' · '+fuel:'')];
@@ -93,11 +93,10 @@ function buildingDetails(b){
   return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}
 每棵成树基础产出橡木4 / 松木5；工具只缩短采伐工时，不影响补种。`];
  }
- case 'hunter':case 'gather':{
-  const ids=forestTrees(b);
-  const left=forageTicket(b,null,Infinity).reduce((a,t)=>a+t.amount,0);
-  const reserved=false;
-  return [!ids.length?'缺少森林':left>1e-7||reserved?'':'等待换季',`附近成树 ${ids.length} 棵 · 本季尚可分配 ${n(left)}\n相邻小屋共享同一棵树的采集量${b.type==='hunter'?'，狩猎另得皮革':''}。`];
+ case 'hunter':{const q=huntingStatus(b);return [q.reason,huntingRangeText(q)+' · 单批肉/皮革受工具等倍率影响。'];}
+ case 'gather':{
+  const q=forageRangeStats(b);
+  return [!q.matureTrees?'缺少森林':q.seasonRemaining>1e-7?'':'等待换季',forageRangeText(q)];
  }
  case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
@@ -163,6 +162,11 @@ function buildingInfo(b,index){
   }
  }
  if(paused)state=site?'施工暂停':'已暂停';
+ if(b.upgradeProgress!=null){
+  state=paused?'改造暂停':b.workers.length?'石基改造中':'等待施工队';
+  progress=b.upgradeProgress;
+  meta='石基改造 · 施工期间可正常居住';
+ }
  return {state:state||'已建成',site,paused,productive,crew,target,meta,detail,progress};
 }
 function refreshInspect(b){
@@ -171,9 +175,17 @@ function refreshInspect(b){
  $('inspectState').className=site||paused||/^(等待|缺|无|附近无|暂不|岗位关闭)/.test(state)?'pending':'';
  $('inspectMeta').textContent=meta;
  refreshSiteStaff();
- $('inspectProgress').hidden=!site||progress==null;
- $('inspectProgressText').hidden=!site||progress==null;
- if(site&&progress!=null){
+ const upgrade=$('upgradeHouse');
+ upgrade.hidden=!isWoodHouse(b)||b.upgradeProgress!=null;
+ if(!upgrade.hidden){
+  const missing=Math.ceil(stoneUpgradeCost-resources.stone);
+  upgrade.disabled=paused||missing>0;
+  upgrade.textContent=`升级石基住宅 · ${stoneUpgradeCost} 石料 · `+(paused?'请先启用':missing>0?`还差 ${missing}`:`${houseCapacity(b)} → ${buildingDefs.stoneHouse.beds} 人`);
+ }
+ if(b.type==='house')$('inspectTitle').textContent=resolveBuilding(b.type,houseVariant(b)).definition.label;
+ $('inspectProgress').hidden=progress==null;
+ $('inspectProgressText').hidden=progress==null;
+ if(progress!=null){
   $('inspectFill').style.width=progress*100+'%';
   $('inspectProgressText').textContent=Math.floor(progress*100)+'% · '+state;
  }

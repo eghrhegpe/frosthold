@@ -3,12 +3,11 @@
 // 全量：node tests/economy-conservation.mjs（另跑原五年逐tick审计）
 //
 // 总量口径（与 tests/material-conservation.mjs 的木材/矿石/皮革互补）：
-//   即食食物 F = resources.food（含粮仓 foodStock 的派生总量）
-//               + 磨坊机内/在途原粮 millGrain
+//   快照由 experiments/economy-accounting.mjs 的 snap() 从原始字段独立求和（不读生产统计聚合）：
+//   即食食物 F = resources.food + 磨坊机内/在途原粮 millGrain
 //               + 尚未绑定磨坊的即食批次（foodKind 存在且非 flour，且 !l.mill）
-//   面粉   Q = p2.flour.total()（全村库存 + 建筑缓存 + 送建筑在途）
-//               + 未绑定目的地的地面/在途面粉批次
-//   木柴   H = resources.firewood + buildingInputTotal('firewood') + 地面/在途 firewood 批次
+//   面粉   Q = resources.flour + 建筑 inputs.flour 缓存 + 地面/在途面粉批次
+//   木柴   H = resources.firewood + 建筑 inputs.firewood 缓存 + 地面/在途 firewood 批次
 //   工具   T = resources.tools + 地面/在途 tool 批次
 //   衣物   C = resources.clothes + 地面/在途 clothes 批次
 //   石材   S = resources.stone + 地面/在途 stone 批次；建造石料下单时消耗。
@@ -246,6 +245,12 @@ function directJob(type,input,mutate=null) {
     const r=directJob(type,input);
     check('EC4 recipe '+type+' 独立输入产出与来源',!!r.ok&&r.matched&&sameSnap(r.actual,{...ZERO(),...delta},2e-6),r);
   }
+  {
+    const r=directJob('hunter',{});
+    const mult=r.multiplier;
+    const expected={...ZERO(),food:+(2.5*mult).toFixed(6),leather:+(1*mult).toFixed(6)};
+    check('EC4 recipe hunter 独立输入产出与来源',!!r.ok&&r.matched&&sameSnap(r.actual,expected,2e-6),r);
+  }
   for(const [type,input] of [['woodcutter',{wood:1}],['blacksmith',{ore:2,wood:0}],['tailor',{leather:1}],['bakery',{flour:2,firewood:0}]]) {
     const r=directJob(type,input);
     check('EC4 reject '+type+' 缺料不扣不产',!r.ok&&r.matched&&sameSnap(r.actual,ZERO()),r);
@@ -272,6 +277,10 @@ function directJob(type,input,mutate=null) {
     const orig=f.rule.work;return function(v,b){const old={...(f.sim.resources.pitLeft||{})};const ok=orig.call(this,v,b);f.sim.resources.pitLeft=old;return ok;};
   });
   check('EC4 negative 不扣地层但仍产1石被拒绝',!!noDepletion.ok&&!noDepletion.matched&&!noDepletion.sourceOK&&noDepletion.actual.stone===1,noDepletion);
+  const fakeMeat=directJob('hunter',{},f=>{
+    f.sim.injectExtraDropForTest('hunter',.5);return f.rule.work;
+  });
+  check('EC4 negative 狩猎额外产0.5肉被独立配方拒绝',!!fakeMeat.ok&&!fakeMeat.matched&&Math.abs((fakeMeat.actual.food-fakeMeat.expected.food)-.5)<1e-6,fakeMeat);
 }
 function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   for(let elapsed=0;elapsed<=limit;elapsed+=step){
@@ -495,7 +504,7 @@ for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus 
   if(!site||Math.hypot(site.x-v.x,site.z-v.z)>8)throw Error('market coverage fixture missing');
   sim.seedBuild('market',site.x,site.z);const market=sim.buildings.at(-1);
   const vendor=sim.villagers[2];market.workers=[vendor];vendor.job=market;vendor.state='working';vendor.wait=-1000;
-  sim.resources.frostExperiment=true;b.frostLoss={0:.5};
+  b.frostLoss={0:.5};
  }
  const eta=TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*tools/2, expected=+((crop==='barley'?6:5)*(bonus?1.05*.5:1)).toFixed(2);
  const actualEta=sim.p2.tools.mult(), actualMarket=sim.marketYieldFactor(v), actualUsers=sim.p2.tools.actual();

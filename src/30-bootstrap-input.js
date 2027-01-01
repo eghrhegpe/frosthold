@@ -78,6 +78,11 @@ function closeInspect(){
  cancelDemolition();selected=null;$('inspect').style.display='none';
 }
 $('keepBuilding').onclick=cancelDemolition;
+$('upgradeHouse').onclick=()=>{
+ if(selected&&uiGameAction({type:'upgradeHouse',buildingId:selected.id}).ok){
+  message('已安排石基改造，施工期间可正常居住。');save();
+ }
+};
 $('removeBuilding').onclick=()=>{
  const b=demolitionTarget;
  cancelDemolition();
@@ -222,7 +227,7 @@ function buildingDemolishWoodRefund(b){
 function demolitionBlockReason(b,{houseLoss=0}={}){
  if(!b)return '建筑不存在';
  if(b.type==='hall')return '议事厅不能拆除';
- if(isDemolishCapacityHouse(b)&&popCap()-HOUSE_BEDS*(1+houseLoss)<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
+ if(isDemolishCapacityHouse(b)&&popCap()-houseCapacity(b)-houseLoss<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
  if((b.type==='granary'||b.type==='barn')&&b.progress===1&&storedFood(b)+storedFlour(b)>1e-6)return b.type==='barn'?'仓库仍有库存':'粮仓仍有库存';
  return '';
 }
@@ -282,7 +287,7 @@ function demolishSelected(){
 }
 // 世界生命周期（P0）：重置=同种子重新开始；新建世界=新种子/新地形。二者都清空当前存档再由启动阶段生成世界。
 function worldBootQuery(seed,worldId,width,height){
- const parts=[];if(first30)parts.push('first30=1');if(WILDLIFE_QUERY)parts.push('wildlife=1');
+ const parts=[];if(first30)parts.push('first30=1');
  parts.push('new=1','seed='+((seed>>>0)));
  const w=validWorldDimension(width)?width:WORLD_DEFAULT_WIDTH,h=validWorldDimension(height)?height:WORLD_DEFAULT_HEIGHT;
  const nonDefault=w!==WORLD_DEFAULT_WIDTH||h!==WORLD_DEFAULT_HEIGHT;

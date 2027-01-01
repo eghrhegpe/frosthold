@@ -9,7 +9,7 @@ function fixture(tools,bonus=false){
  const {sim,api,snapshot}=bootGame(37,{tutorial:false});
  for(const b of sim.buildings){b.active=false;b.workers=[];}
  for(const v of sim.villagers)Object.assign(v,{job:null,state:'idle',wait:1e9,retryAt:1e9,readyAt:0,path:[],wandering:false});
- function add(type,at=null){const sites=api.sites(type,sim.grid.length);const capacity=([x,z,rot])=>sim.forageRangeStats({x,z},new Set(sim.footprintCells(type,x,z,rot))).seasonCapacity;const [x,z,rot]=at?sites.sort((a,b)=>Math.hypot(a[0]-at.x,a[1]-at.z)-Math.hypot(b[0]-at.x,b[1]-at.z))[0]:bonus&&type==='gather'?sites.sort((a,b)=>capacity(b)-capacity(a))[0]:sites[0];sim.seedBuild(type,x,z,rot);return sim.buildings.at(-1)}
+ function add(type,at=null){const sites=api.sites(type,sim.grid.length);const [x,z,rot]=at?sites.sort((a,b)=>Math.hypot(a[0]-at.x,a[1]-at.z)-Math.hypot(b[0]-at.x,b[1]-at.z))[0]:sites[0];sim.seedBuild(type,x,z,rot);return sim.buildings.at(-1)}
  const hut=add('gather'),v=sim.villagers[0],second=add('gather',hut),w=sim.villagers[1];
  sim.resources.happiness=100;sim.resources.tools=tools;sim.resources.toolWear=0;sim.resources.food=0;sim.resources.foodTypes={grain:0,vegetable:0,protein:0,fruit:0,bread:0};
  for(const [b,q,wait] of [[hut,v,0],[second,w,-1000]]){b.stopAt=100;b.active=true;b.workers=[q];Object.assign(q,{job:b,state:'working',wait,x:b.x+1,z:b.z,tx:b.x+1,tz:b.z});}
@@ -43,11 +43,11 @@ check('GS4 education+market',()=>{
  const f=fixture(1,true);const boosted=GY*1.2*1.05;assert.ok(f.sim.forageRangeStats(f.hut).seasonRemaining>=GY*1.26,'bonus fixture needs unexhausted forest capacity');const n=cycle(f);assert.equal(n,ticks(BASE/eta(1)));assert.ok(near(f.lot().amount,boosted));assert.ok(near(f.used(),f.lot().amount));console.log('GS RECEIPT',JSON.stringify({bonus:f.lot().amount,time:n*dt}));
 });
 check('GS5 partial tail, shared exhaustion, season reset',()=>{
- const f=fixture(1),a=f.sim.forestTrees(f.hut);const counts=new Map();for(const i of a){const k=f.sim.treeRecords[i].cell;counts.set(k,(counts.get(k)||0)+1);}let total=[...counts.values()].reduce((n,d)=>n+Math.min(d*.75,1),0);assert.ok(total>=GY);
+ const f=fixture(1),a=f.sim.forestTrees(f.hut);let total=a.length*1.5;assert.ok(total>=GY);
  const peer={x:f.hut.x+.001,z:f.hut.z};assert.equal(f.sim.forestTrees(peer).length,a.length);
  assert.ok(near(f.sim.regularForageTake(peer,total-.7),total-.7));
  assert.ok(f.sim.forageLeft(f.hut));cycle(f);assert.ok(near(f.lot().amount,.7));assert.ok(near(f.used(),total));
- assert.equal(f.sim.forageLeft(peer),false);assert.ok(near(f.sim.regularForageTake(peer,GY),0));assert.ok(Object.values(f.sim.forageSeasonState().used).every(x=>x<=.75+1e-8));
+ assert.equal(f.sim.forageLeft(peer),false);assert.ok(near(f.sim.regularForageTake(peer,GY),0));assert.ok(Object.values(f.sim.forageSeasonState().used).every(x=>x<=1.5+1e-8));
  assert.ok(f.sim.save());assert.ok(f.sim.load());assert.equal(f.sim.forageLeft(peer),false);
  f.sim.setSeasonForWorkTest((f.sim.seasonIndex+1)%4);assert.ok(f.sim.forageLeft(peer));assert.equal(f.used(),0);
 });

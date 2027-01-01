@@ -140,10 +140,10 @@ def scenario(pw, url):
                 page.set_viewport_size(dict(width=width, height=height))
                 page.evaluate('inspectAll()')
 
-        with step_check("S50.3 wildlife=1 world renders six herds and keeps them on default-url reload"):
+        with step_check("S50.3 new-world default renders six representative deer and keeps them on reload"):
             page.close()
             wp = ctx.new_page()
-            wp.goto(url + '?wildlife=1', wait_until='load', timeout=60000)
+            wp.goto(url, wait_until='load', timeout=60000)
             wp.wait_for_function(READY, timeout=30000)
             wild = wp.evaluate("() => { const r=window.__frost.scene.getObjectByName('wildlife-herds'); return {root:!!r,count:r?r.children.length:0}; }")
             assert wild['root'] and wild['count'] == 6, wild

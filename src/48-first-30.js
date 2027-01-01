@@ -157,15 +157,6 @@ function forestTrees(b){
  return cached.ids.filter(i=>!removedForest.has(i)&&!grid[treePositions[i].cell].build);
 }
 function forestHabitatCount(x,z){return new Set(forestTrees({x,z}).map(i=>treePositions[i].cell)).size}
-// 采集/狩猎共用场景引擎的公共林食账本（见 46-scenario-engine.js）。
-function lessonForage(v,b){
- const hunt=b.type==='hunter',max=(hunt?2.5:3)*p2.yieldMult(v,b);
- const amount=forageConsume(v,b,max);
- if(amount<=1e-7){releaseVillager(v);return false}
- dropGoods(v,b,hunt?'hunter':'food',amount,hunt?amount/2.5:0);
- return true;
-}
-
 function pendingGoods(kind){
  return groundLots.reduce((n,l)=>n+(l.kind===kind?l.amount:0),0);
 }

@@ -1356,7 +1356,8 @@
         "browser-pages",
         "browser-guidance",
         "browser-controls",
-        "browser-world"
+        "browser-world",
+        "browser-hud"
       ],
       "reason": "management pages"
     },
@@ -1574,7 +1575,7 @@
       "groups": [
         "economy-quick"
       ],
-      "reason": "shared per-tree and per-cell capacity, stale receipts and old saves"
+      "reason": "shared per-tree capacity, stale receipts, old saves and herd hunting contracts"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",

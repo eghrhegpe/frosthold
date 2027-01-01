@@ -33,7 +33,7 @@ function drawRangeMarkers(cloud,points){
 }
 function showWorkRange(x,z){
  const mine=mode==='mine',lumber=mode==='lumber';
- const radius=mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:['gather','hunter'].includes(mode)?4.5:0;
+ const radius=mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:['gather','hunter'].includes(mode)?4.5:0;
  if(!radius)return '';
  const footprint=new Set(footprintCells(mode,x,z,rotation).filter(Boolean));
  const b={type:mode,x,z,rot:rotation};
@@ -46,9 +46,11 @@ function showWorkRange(x,z){
  }else if(mine){
   points=grid.filter(t=>ironSite(t)&&!t.build&&!footprint.has(t)&&Math.hypot(t.wx-x,t.wz-z)<=radius).map(t=>({x:t.wx,z:t.wz}));
   label=`🪨 ${points.length}`;
+ }else if(mode==='hunter'){
+  const q=huntingStatus(b,footprint);points=q.liveCellKeys.map(k=>({x:grid[k].wx,z:grid[k].wz}));label=huntingRangeText(q);
  }else{
   points=forestTrees(b).map(i=>treePositions[i]).filter(p=>!footprint.has(grid[p.cell]));
-  label=mode==='gather'?forageRangeText(forageRangeStats(b,footprint)):`🌲 ${points.length}`;
+  label=forageRangeText(forageRangeStats(b,footprint));
  }
  boundary.geometry.setFromPoints(Array.from({length:96},(_,i)=>{
   const a=i*Math.PI/48,px=x+radius*Math.cos(a),pz=z+radius*Math.sin(a);
@@ -188,7 +190,7 @@ function demolishTilesQuote(tiles){
   const b=t.build;if(!b||seen.has(b))continue;seen.add(b);
   const why=typeof demolitionBlockReason==='function'?demolitionBlockReason(b,{houseLoss}):'';
   if(why)blockedBuildings.push({b,why});
-  else{allowedBuildings.push(b);if(typeof isDemolishCapacityHouse==='function'&&isDemolishCapacityHouse(b))houseLoss++}
+  else{allowedBuildings.push(b);if(typeof isDemolishCapacityHouse==='function'&&isDemolishCapacityHouse(b))houseLoss+=houseCapacity(b)}
  }
  const removedCells=new Set(),pendingRoads=[],doneRoads=[];
  for(const t of valid){
@@ -404,7 +406,7 @@ function planCorners({start:a,end:b}){
  return [a,b,{x:a.x,z:b.z},{x:b.x,z:a.z}];
 }
 function houseOrderBudgetText(){
- const people=HOUSE_BEDS;
+ const people=buildingDefs[mode]?.beds||HOUSE_BEDS;
  const settle=people*10;
  const annual=Math.round(people*FARM_SEASON_SECONDS*(3*GRAIN_PROCESS.rationRateOther+GRAIN_PROCESS.rationRateWinter));
  return `住满 +${people} 人 · 安家 ${settle} 粮 · 每年约多吃 ${annual} 粮`;
@@ -471,7 +473,7 @@ function describePlan(plan,touch){
   const quote=touch&&cost?[(cost.wood||0)+' 木材',cost.stone&&cost.stone+' 石料'].filter(Boolean).join(' + '):'';
   text=first30&&mode==='mill'?lessonRoutePreview(end,why):
    why||name+(preview?' · '+rotation*90+'°':'')+(quote?' · '+quote:'')+(touch?' · 拖动微调':' · 点击放置');
-  if(!why&&mode==='house')text+=' · '+houseOrderBudgetText();
+  if(!why&&buildingDefs[mode]?.beds)text+=' · '+houseOrderBudgetText();
   if(!why&&mode==='stonePit')text+=' · 地下剩余 '+pitStock(footprintCells(mode,end.x,end.z,rotation))+' 石料';
   if(!why&&preview)text+=siteClearingQuote(footprintCells(mode,end.x,end.z,rotation));
  }

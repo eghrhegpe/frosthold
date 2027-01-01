@@ -14,19 +14,19 @@ const SCENARIO = {
   policies: {
     forestry: { defaultPlant: true },
     immigration: { mode: 'growth' },          // 住房/口粮/健康达标后 20s 自然接纳 1 人
-    forage: { perTreeSeasonYield: 0.75, perCellSeasonYield: 1 }, // 公共林食账本：森林式采猎共享成树与林格额度
+    forage: { perTreeSeasonYield: 0.75, perCellSeasonYield: 2 }, // 公共林食账本：每棵成树和每个林格的每季上限；历史猎食兼容，新世界鹿群独立
     labor: { fixedPosts: true, autoFarmHarvest: true },
     production: { fuel: { housingHeat: true } },
     storage: { millOutputHeadroom: 12 },
   },
-  features: { family: true, yearbook: true, wildlife: false },
+  features: { family: true, yearbook: true, wildlife: true },
   guidance: { mode: 'free-play', catalog: 'default' },
 };
 ```
 
 - 存档槽统一为 `frosthold-three-save`；旧挑战槽 `frosthold-first30-v1` 只读兼容，不再写入新存档。
 - 运行期任务开关是 `first30`（由 `attachChallengeTask` / `detachChallengeTask` 维护）；URL 的 `?first30` 只用于首次附加或旧槽迁移，附加后立即清理参数。
-- `features.wildlife` 仍可由 `?wildlife=1` 在启动时开启，默认关闭。
+- 新世界统一启用真实鹿群。旧档明确 `features.wildlife=false`（或无开关且无鹿群记录）保留历史林食狩猎；不依据地址栏切换、不擅自搬迁已有猎屋，不为灭绝或空群补鹿。旧地址参数不再控制模式。
 
 ## 已删除的挑战专属规则
 

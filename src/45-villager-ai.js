@@ -517,7 +517,7 @@ function publishTasks(board){
  const sites=[],production=[],fields=[],grain=[],mills=[],supply=[],heating=[];
  for(const b of buildings){
   if(b.removed)continue;
-  if(b.progress<1)sites.push(b);
+  if(b.progress<1||b.upgradeProgress!=null)sites.push(b);
   if(p2.isJobType(b.type))production.push(b);
   if(isField(b))fields.push(b);
   if(b.type==='mill'||b.type==='hall')grain.push(b);
@@ -548,7 +548,7 @@ function offerConstruction(v,board){
  for(const q of excavations){if(q.worker||!q.t||(!q.trees&&q.t.type!=='rock'))continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
  const sites=board.sites,index=board.clearingIndex??=indexSiteClearing();
  for(const site of sites){
-  if(site.progress>=1||site.removed||site.active===false||site.workers.length)continue;
+  if((site.progress>=1&&site.upgradeProgress==null)||site.removed||site.active===false||site.workers.length)continue;
   const work=getSiteWorkState(site,index);
   if(!work.canClear&&!work.canConstruct)continue;
   const ap=work.canClear?clearingApproach(site,v):siteApproach(site,v);
@@ -752,6 +752,13 @@ function stepVillagers(dt){
    const b=v.job;
    const work=getSiteWorkState(b,board.clearingIndex);
    if(work.canClear){nextSiteTrip(v,b)}
+   else if(work.canConstruct&&b.upgradeProgress!=null){
+    b.upgradeProgress+=dt*.035;
+    if(b.upgradeProgress>=1){
+     finishStoneUpgrade(b);
+     releaseVillager(v);refreshHUD();
+    }
+   }
    else if(work.canConstruct){
     const phase=Math.floor(b.progress*3);
     b.stage='building';b.progress=Math.min(1,b.progress+dt*(b.type==='plot' ? .3 : .035));updateBuildingConstructionVisual(b);
@@ -846,7 +853,7 @@ function stepVillagers(dt){
      continue;
     }
     const b=v.job,rule=p2.jobs[b.type];
-    // 采集/狩猎与其它岗位一样走 p2.jobs[*].work（内部读同一份公共林食账本）。
+    // 采集/狩猎与其它岗位一样走 p2.jobs[*].work，各自读取实际资源账本。
     if(productionJobStopped(b))releaseVillager(v);
     // 仅 work() 返回 true（实际产出）时计周期磨损；stonePit 每批 4 点，其余 1 点。
     else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b)){delete v.workCycleBasis;completeToolAction(v,b,productionToolAction(b))}}

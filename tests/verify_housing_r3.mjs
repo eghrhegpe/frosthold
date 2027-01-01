@@ -304,7 +304,7 @@ function invariant(s, label) {
     check('R10.8a 读档恢复 variant=stone', b2?.variant === 'stone');
     for (const bb of next.buildings) if (['house', 'hall', 'dorm'].includes(bb.type)) bb.occupants = 0;
     b2.occupants = 3; next.villagers.length = 3;
-    check('R10.8a 读档石屋按 0.6 计费（0.0216/s）', approx(next.p2.housingHeat.rate(), 0.0216),
+    check('R10.8a 读档石屋按整栋计费（0.036/s）', approx(next.p2.housingHeat.rate(), 0.036),
       `rate=${next.p2.housingHeat.rate()}`);
   }
 
@@ -357,7 +357,7 @@ function invariant(s, label) {
     check('R10.8c 存读档后同坐标仍是木屋', b2?.variant == null && b2.type === 'house', b2?.variant);
     for (const bb of next.buildings) if (['house', 'hall', 'dorm'].includes(bb.type)) bb.occupants = 0;
     b2.occupants = 3; next.villagers.length = 3;
-    check('R10.8c 木屋按整栋 0.036/s（非石基 0.0216）', approx(next.p2.housingHeat.rate(), 0.036),
+    check('R10.8c 木屋按整栋 0.036/s', approx(next.p2.housingHeat.rate(), 0.036),
       `rate=${next.p2.housingHeat.rate()}`);
   }
 }

@@ -80,8 +80,9 @@ console.log('# R10-E 住宅供暖最小验证\n');
   check('木屋保温系数=1', s.p2.housingHeat.factor(h) === 1);
 
   h.variant = 'stone';
-  check('满住石屋：0.0216/s（约省40%，1.944/冬）', approx(s.p2.housingHeat.rate(), 0.0216), `rate=${s.p2.housingHeat.rate()}`);
-  check('石屋系数=0.6（由 stoneHouse 定义提供）', s.p2.housingHeat.factor(h) === 0.6);
+  h.occupants = 5;
+  check('满住石屋：与木屋同为 0.036/s（3.24/冬）', approx(s.p2.housingHeat.rate(), 0.036), `rate=${s.p2.housingHeat.rate()}`);
+  check('石屋系数=1（由 stoneHouse 定义提供）', s.p2.housingHeat.factor(h) === 1);
   check('石屋 spec.heatBase 与木屋同体量 0.036', s.p2.housingHeat.spec(h)?.heatBase === 0.036);
 
   h.variant = undefined;
@@ -102,7 +103,9 @@ console.log('# R10-E 住宅供暖最小验证\n');
     s.p2.housingHeat.building({ type: 'dorm', progress: 1, occupants: 0 }) === 0);
 
   // 旧内存态 b.stone 仍被识别（迁移前的运行中对象）。
-  check('旧字段 b.stone=true 兼容为石基系数', s.p2.housingHeat.factor({ type: 'house', stone: true }) === 0.6);
+  const legacyStone = { type: 'house', stone: true };
+  check('旧字段 b.stone=true 保持与石基变体相同的热负荷',
+    JSON.stringify(s.p2.housingHeat.spec(legacyStone)) === JSON.stringify(s.p2.housingHeat.spec({ type: 'house', variant: 'stone' })));
   check('无变体标记的旧木屋系数=1', s.p2.housingHeat.factor({ type: 'house' }) === 1);
 }
 
@@ -116,12 +119,12 @@ console.log('# R10-E 住宅供暖最小验证\n');
   check('真实冬季：满住木屋耗柴≈3.24', approx(r.used, 3.24, 0.02), `used=${r.used.toFixed(3)} t=${r.t.toFixed(1)}`);
 }
 {
-  const s = fresh(3);
+  const s = fresh(5);
   const h = firstHouse(s);
-  h.occupants = 3; h.variant = 'stone'; setPop(s, 3);
+  h.occupants = 5; h.variant = 'stone'; setPop(s, 5);
   await advanceToWinter(s);
   const r = await runWinter(s);
-  check('真实冬季：满住石屋耗柴≈1.944（省40%）', approx(r.used, 1.944, 0.03), `used=${r.used.toFixed(3)}`);
+  check('真实冬季：满住石屋耗柴≈3.24', approx(r.used, 3.24, 0.03), `used=${r.used.toFixed(3)}`);
 }
 {
   const s = fresh(1);
@@ -153,7 +156,7 @@ console.log('# R10-E 住宅供暖最小验证\n');
   check('柴不会被扣成负数', s.resources.firewood === 0);
 }
 
-// ── 4. 石基住宅建造：扣石料、记木需求、type=house+variant=stone、+3 床 ──
+// ── 4. 石基住宅建造：扣石料、记木需求、type=house+variant=stone、+5 床 ──
 {
   const s = boot({});
   setup(s, { scene: 'fixed', n: 3 });
@@ -177,7 +180,7 @@ console.log('# R10-E 住宅供暖最小验证\n');
     check('石料在下单时立即扣 20', s.resources.stone === 180, `stone=${s.resources.stone}`);
     check('木材尚未在下单时扣除（走配送预留，与既有建筑一致）', s.resources.wood === 200);
     b.progress = 1; // 模拟完工
-    check('完工后 popCap +3（仍为 3 床）', s.popCap() === capBefore + 3, `${capBefore} -> ${s.popCap()}`);
+    check('完工后 popCap +5', s.popCap() === capBefore + 5, `${capBefore} -> ${s.popCap()}`);
   }
 }
 
@@ -277,11 +280,11 @@ function makeStub() {
   next.load();
   const b2 = next.houseAt(x, z);
   check('读档后 variant 直接恢复', !!b2 && b2.variant === 'stone', b2?.variant);
-  check('保温文案由定义系数派生（约降 40%）', next.insulationText(b2).includes('40%'), next.insulationText(b2));
+  check('同等保温系数不产生节柴文案', next.insulationText(b2) === '', next.insulationText(b2));
   zeroHousing(next);
   b2.occupants = 3; next.villagers.length = 3;
-  check('读档恢复的石屋按 0.6 计费（0.0216/s）',
-    approx(next.p2.housingHeat.rate(), 0.0216), `rate=${next.p2.housingHeat.rate()}`);
+  check('读档恢复的石屋按整栋 0.036/s 计费',
+    approx(next.p2.housingHeat.rate(), 0.036), `rate=${next.p2.housingHeat.rate()}`);
   check('afterLoad 重跑不丢 variant', (() => {
     next.p2.afterLoad.forEach(fn => fn());
     return next.houseAt(x, z)?.variant === 'stone';
@@ -311,7 +314,7 @@ function makeStub() {
     !Array.isArray(old.resources.stoneHouseKeys), JSON.stringify(old.resources.stoneHouseKeys));
   zeroHousing(old);
   b.occupants = 3; old.villagers.length = 3;
-  check('迁移后石屋进入供暖计费（0.0216/s）', approx(old.p2.housingHeat.rate(), 0.0216));
+  check('迁移后石屋进入供暖计费（0.036/s）', approx(old.p2.housingHeat.rate(), 0.036));
 
   old.save();
   const raw2 = JSON.parse(old.savedRaw);
@@ -347,7 +350,7 @@ function makeStub() {
     !!b2 && b2.variant == null && b2.type === 'house', JSON.stringify(b2?.variant));
   zeroHousing(next);
   b2.occupants = 3; next.villagers.length = 3;
-  check('木屋按整栋 0.036/s 计费（不是石基 0.0216）',
+  check('木屋按整栋 0.036/s 计费',
     approx(next.p2.housingHeat.rate(), 0.036), `rate=${next.p2.housingHeat.rate()}`);
   check('存档中没有任何 stoneHouseKeys',
     !('stoneHouseKeys' in JSON.parse(next.savedRaw).resources));

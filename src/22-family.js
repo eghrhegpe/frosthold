@@ -5,11 +5,11 @@
 //
 // 口径（详见 _analysis/r4-family.md）：
 //   * 民居是“一户”：2 名成年成员 + 最多 1 名儿童，共 3 人；儿童在实验中不进入生产岗位。
-//   * 成年男女在“住房空位 + 食物 >=20 + 健康 >=50”同时满足时配对；空置民居先成家，
+//   * 成年男女在“住房空位 + 食物 >=20 + 健康 >=50”同时满足时配对；实际新增人口另走统一 admissionPlan；空置民居先成家，
 //     6 游戏秒完成配对，再经 14 游戏秒生育，总计约 20 游戏秒。
 //   * 宿舍是过渡住房：每栋最多 2 户成年家庭、4 名成人，不能生育；每户使幸福目标 -12，
 //     整栋封顶 -24；宿舍居民的生产周期额外 +1 秒（普通幸福 6s -> 7s，低幸福 9s -> 10s）。
-//   * 生育仍走既有 p2.food.consume(10,'growth')，不新增第二套食物账。
+//   * 生育和整户迁入统一走 admitVillagers，新增每人扣 10 粮并检查未来口粮。
 //
 // 本文件只在开关开启时写 v.sex/v.ageStage/v.familyId/v.spouseIndex/v.childOf 与
 // resources.familyState；这些字段随 resources 整体存档。homeHouseKey 仍由 R3 床位账维护。
@@ -57,10 +57,10 @@ function familyBuildingAtKey(key) {
   return buildings.find(b => houseKey(b) === key);
 }
 function familyCompletedHouses() {
-  return buildings.filter(b => b.type === 'house' && b.progress === 1);
+  return completedHouses();
 }
 function familyCompletedDorms() {
-  return buildings.filter(b => b.type === 'dorm' && b.progress === 1);
+  return buildings.filter(b => b.type === 'dorm' && b.progress === 1 && b.active !== false);
 }
 function familyHouseholdAt(key) {
   const st = familyState();
@@ -90,6 +90,7 @@ function familyFindPair() {
 function familySetHome(v, key, b) {
   if (!v) return;
   const oldKey = v.homeHouseKey;
+  if (oldKey === key) return;
   if (oldKey && oldKey !== key) {
     const old = familyBuildingAtKey(oldKey);
     if (old) old.occupants = Math.max(0, (old.occupants || 0) - 1);
@@ -231,7 +232,7 @@ function familyAssignNewHouseholds() {
 }
 function familyAssignDorms() {
   for (const dorm of familyCompletedDorms()) {
-    if ((dorm.occupants || 0) >= FAMILY_DORM_CAP) continue;
+    if ((dorm.occupants || 0) + 2 > FAMILY_DORM_CAP) continue;
     if (familyDormFamiliesAt(houseKey(dorm)).length >= FAMILY_DORM_HOUSEHOLD_CAP) continue;
     const pair = familyFindPair();
     if (!pair) break;
@@ -273,11 +274,10 @@ function familyGrowChildren(st) {
   }
 }
 function familyBirth(family, house) {
+  if (!house || house.type !== 'house' || house.progress !== 1 || house.active === false) return false;
   if (family.children.length >= FAMILY_MAX_CHILDREN) return false;
   if ((house.occupants || 0) >= FAMILY_HOUSE_CAP) return false;
-  if ((resources.food ?? 0) < FAMILY_FOOD_MIN) return false;
   const childSex = familyNextChildSex();
-  p2.food.consume(10, 'growth');
   familySpawnContext = {
     familyId: family.id,
     houseKey: houseKey(house),
@@ -285,8 +285,10 @@ function familyBirth(family, house) {
     ageStage: 'child',
     sex: childSex,
   };
-  const child = spawnVillager();
-  familySpawnContext = null;
+  let child;
+  try { [child] = admitVillagers(1, { exact: true, readyDelay: 0 }); }
+  finally { familySpawnContext = null; }
+  if (!child) return false;
   const childIndex = villagers.length - 1;
   family.children.push(childIndex);
   family.birthAt = gameTime;
@@ -315,7 +317,7 @@ function familyAdvanceHouseholds(dt) {
   for (const family of st.families) {
     if (family.status === 'dorm') continue;
     const house = familyBuildingAtKey(family.houseKey);
-    if (!house || house.progress < 1) continue;
+    if (!house || house.progress < 1 || house.active === false) continue;
     if (family.status === 'forming') {
       family.formTimer += dt;
       if (family.formTimer >= FAMILY_FORM_SECONDS) {
@@ -344,18 +346,18 @@ function familyGrowthConditions() {
 function familyHasBirthCapacity() {
   return familyCompletedHouses().some(house => {
     const family = familyHouseholdAt(houseKey(house));
-    if (!family) return true;
+    if (!family) return !(house.occupants > 0) && !house.familyId;
     return family.children.length < FAMILY_MAX_CHILDREN &&
       (house.occupants || 0) < FAMILY_HOUSE_CAP;
   });
 }
 function familyHasBirthInProgress() {
   const st = familyState();
-  return st.families.some(f =>
-    f.status === 'active' &&
-    f.children.length < FAMILY_MAX_CHILDREN &&
-    f.birthTimer > 0
-  );
+  return st.families.some(f => {
+    const house = familyBuildingAtKey(f.houseKey);
+    return f.status === 'active' && house?.progress === 1 && house.active !== false &&
+      f.children.length < FAMILY_MAX_CHILDREN && (house.occupants || 0) < FAMILY_HOUSE_CAP;
+  });
 }
 function familyGrowthReason() {
   const c = familyGrowthConditions();
@@ -364,8 +366,16 @@ function familyGrowthReason() {
   if (!familyHasBirthCapacity()) {
     return { code: 'housing', text: '民居已满或没有空置民居：每户仅容纳 2 名成人和 1 名儿童，宿舍不能生育。' };
   }
+  if (familyHasBirthInProgress()) {
+    const plan = admissionPlan(1);
+    if (plan.count !== 1) return { code: 'food', text: plan.reason };
+  }
   if (!familyFindPair() && !familyHasBirthInProgress()) {
-    if (familyVacantHouse()) return { code: 'settler', text: '空民居正在等待新家庭迁入。' };
+    if (familyVacantHouse()) {
+      const plan = admissionPlan(2);
+      if (plan.count !== 2) return { code: 'food', text: plan.reason };
+      return { code: 'settler', text: '空民居正在等待新家庭迁入。' };
+    }
     return { code: 'pair', text: '缺少可配对的成年男女，或所有家庭都已达到实验中的儿童上限。' };
   }
   return { code: 'ready', text: '' };
@@ -376,8 +386,9 @@ function familyAdmitHousehold(dt) {
   if (!house) { familySettlerTimer = Math.max(familySettlerTimer, 8); return false; }
   familySettlerTimer -= dt;
   if (familySettlerTimer > 0) return false;
-  const husband = spawnVillager(), hi = villagers.length - 1;
-  const wife = spawnVillager(), wi = villagers.length - 1;
+  const hi = villagers.length, wi = hi + 1;
+  const [husband, wife] = admitVillagers(2, { exact: true });
+  if (!husband || !wife) { familySettlerTimer = 8; return false; }
   releaseHome(husband);
   releaseHome(wife);
   husband.sex = 'M'; wife.sex = 'F';
@@ -385,7 +396,6 @@ function familyAdmitHousehold(dt) {
   hp.sex = 'M'; hp.familyId = null; hp.spouseIndex = null; hp.childOf = null;
   wp.sex = 'F'; wp.familyId = null; wp.spouseIndex = null; wp.childOf = null;
   familyCreatePair({ v: husband, i: hi }, { v: wife, i: wi }, { type: 'house', b: house });
-  p2.food.consume(10, 'growth');
   familySettlerTimer = 20;
   if (typeof message === 'function') message('一户新家庭迁入聚落。');
   return true;

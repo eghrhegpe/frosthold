@@ -53,7 +53,9 @@ globalThis.__sim = {
   get savedRaw(){return localStorage.getItem('frosthold-three-save')},
   set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
   save, load, placeBuilding, canPlace, seedBuild, stepWorld, spawnVillager, nearestJob,
-  popCap, houseKey, releaseVillager,
+  popCap, houseKey, releaseVillager, readyWorker, admissionPlan,
+  get api(){return GameAPI},
+  setSeason(s,t){seasonIndex=s;seasonTime=t},
   fast(sec, dt){ dt=dt||0.05; for(let i=0,n=Math.round(sec/dt);i<n;i++) stepWorld(dt); return gameTime; },
   completeBuilding(b){ b.progress=1; return b; },
   forceWork(b,v){ b.workers=[v]; v.job=b; v.state='working'; v.wait=0; v.x=b.x+1.3; v.z=b.z; return v; },
@@ -397,5 +399,118 @@ function legacyFamilySave() {
   check('R5.5f peopleSetEnabled(false) 关闭', s3.p2.peopleEnabled() === false);
 }
 
+// ============ 6) 统一接纳：真实食品账、整户原子性、有效住房与公开游戏入口 ============
+// 控制夹具中移除初始配对条件，测试外来家庭（不是通过伪造生产/赠送绕开接纳）。
+function allMale(s){
+  for(const v of s.villagers){
+    v.sex='M';v.familyProfile.sex='M';
+  }
+}
+function settlerFixture(food=150){
+  const s=boot();s.p2.peopleEnable();sustain(s);allMale(s);
+  const house=s.placeComplete('house');s.resources.food=food;
+  return {s,house};
+}
+{
+  const {s,house}=settlerFixture(150), before=s.resources.food;
+  const plan=s.admissionPlan(2);
+  s.p2.familyGrowthTick(20);
+  const [a,b]=s.villagers.slice(-2), families=s.p2.family.families();
+  check('R5.6a 整户按统一2人报价接纳、扣粮20、床位与关系精确',
+    plan.count===2 && s.villagers.length===7 && approx(before-s.resources.food,20,1e-8) &&
+    house.occupants===2 && families.length===1 &&
+    a.familyId===b.familyId && a.spouseIndex===6 && b.spouseIndex===5 &&
+    a.homeHouseKey===keyOf(house) && b.homeHouseKey===keyOf(house),
+    {plan,pop:s.villagers.length,food:s.resources.food,house:house.occupants});
+  check('R5.6b 两名成人各有30秒安置、不能重复派工',
+    a.readyAt===s.gameTime+30 && b.readyAt===a.readyAt &&
+    !s.readyWorker(a) && !s.readyWorker(b));
+  s.p2.familyGrowthTick(0.05);
+  check('R5.6c 同一住宅不重复接纳或扣粮',
+    s.villagers.length===7 && approx(before-s.resources.food,20,1e-8) && house.occupants===2);
+  const pause=s.api.execute({type:'setActive',buildingId:house.id,active:false});
+  const demolish=s.api.execute({type:'demolish',buildingId:house.id});
+  check('R5.6c2 容量不足时含居民民居的暂停和拆除均拒绝，不丢两名居民',
+    !pause.ok && !demolish.ok && s.villagers.length===7 && house.occupants===2 && house.active!==false);
+  s.save();const raw=s.savedRaw;const restored=boot();restored.savedRaw=raw;restored.load();
+  check('R5.6d 原生存档保留新家庭、人口、粮与两人安置截止时刻',
+    restored.villagers.length===7 && approx(restored.resources.food,s.resources.food,1e-8) &&
+    restored.villagers.slice(-2).every(v=>v.readyAt===a.readyAt) &&
+    restored.buildings.find(b=>b.type==='house')?.occupants===2);
+}
+{
+  // 同种地图/房，搜一个只够一人但不足两人的真实预测区间。
+  const {s,house}=settlerFixture();s.setSeason(2,80);
+  for(let qty=20;qty<200;qty++){
+    s.resources.food=qty;if(s.admissionPlan(2).count===1) break;
+  }
+  const plan=s.admissionPlan(2),before=s.resources.food;
+  s.p2.familyGrowthTick(20);
+  check('R5.6e 秋末预测只够一人时整户原子拒绝、不扣粮、不占床',
+    plan.count===1 && s.villagers.length===5 && s.resources.food===before && !house.occupants &&
+    s.p2.family.families().length===0,{plan,before});
+  s.resources.food=150;s.p2.familyGrowthTick(8.05);
+  check('R5.6f 真实储粮恢复才可重新尝试整户',
+    s.villagers.length===7 && s.resources.food===130 && house.occupants===2);
+}
+{
+  const {s,house}=settlerFixture(150);
+  const p=s.api.execute({type:'setActive',buildingId:house.id,active:false});
+  s.p2.familyGrowthTick(22);
+  check('R5.6g API暂停民居后不计容量、不迁入',
+    p.ok && s.popCap()===5 && s.villagers.length===5 && s.resources.food===150);
+  const q=s.api.execute({type:'setActive',buildingId:house.id,active:true});
+  s.p2.familyGrowthTick(22);
+  check('R5.6h API恢复空民居后容量与整户重新开放',
+    q.ok && s.popCap()===8 && s.villagers.length===7 && house.occupants===2);
+}
+{
+  const s=boot();s.p2.peopleEnable();sustain(s);
+  const dorm=s.placeComplete('dorm');
+  const p=s.api.execute({type:'setActive',buildingId:dorm.id,active:false});
+  s.p2.familyGrowthTick(20);
+  check('R5.6h2 暂停宿舍不计床位，不能分配新家庭',
+    p.ok && s.popCap()===5 && !dorm.occupants && s.p2.family.families().length===0);
+}
+{
+  const s=boot();sustain(s);s.p2.peopleEnable();
+  const house=s.placeComplete('house');s.p2.familyGrowthTick(6.1);
+  s.resources.food=20;const before=s.resources.food;
+  s.p2.familyGrowthTick(14.1);
+  check('R5.6i 出生保留原10粮成本，但低粮预测拒绝、不增加人口',
+    s.villagers.length===5 && s.resources.food===before && house.occupants===2);
+  s.resources.food=150;s.p2.familyGrowthTick(14.1);
+  check('R5.6j 补足粮再生育一人，年龄资格不另加安置等待',
+    s.villagers.length===6 && s.resources.food===140 && house.occupants===3 &&
+    s.villagers.at(-1).age===0 && s.villagers.at(-1).readyAt===s.gameTime &&
+    !s.readyWorker(s.villagers.at(-1)));
+}
+{
+  // 用真实API付费建造并推进实际游戏；仅将初始居民设为同一性别及充足食物的隔离条件。
+  const s=boot();s.p2.peopleEnable();allMale(s);sustain(s);s.resources.food=180;
+  const sites=s.api.sites('house',20), [x,z,rot]=sites[0];
+  const r=s.api.execute({type:'build',building:'house',x,z,rot});
+  let paid=0;const original=s.p2.food.consume;
+  s.p2.food.consume=function(n,reason){const took=original.call(this,n,reason);if(reason==='growth')paid+=took;return took};
+  while(r.ok&&s.gameTime<180&&s.villagers.length<7){
+    const a=s.api.execute({type:'advance',seconds:0.5});if(!a.ok)break;
+  }
+  const adults=s.villagers.slice(5);
+  check('R5.6k 公开API真实房屋工地完工、自然整户迁入、只发生20增长粮支付',
+    r.ok && s.villagers.length===7 && paid===20 &&
+    adults.every(v=>v.readyAt-s.gameTime>29 && !s.readyWorker(v)),
+    {time:s.gameTime,paid,adults:adults.length,receipt:r});
+}
+{
+  const s=boot();sustain(s);const house=s.placeComplete('house');
+  s.resources.food=150;let paid=0;const original=s.p2.food.consume;
+  s.p2.food.consume=function(n,reason){const took=original.call(this,n,reason);if(reason==='growth')paid+=took;return took};
+  while(s.gameTime<40&&s.villagers.length<6)s.api.execute({type:'advance',seconds:0.5});
+  check('R5.6l 普通模式保持单人10粮与30秒安置（无家庭字段）',
+    s.villagers.length===6 && paid===10 && !s.readyWorker(s.villagers.at(-1)) &&
+    s.villagers.at(-1).readyAt-s.gameTime>29 &&
+    s.villagers.at(-1).familyId===undefined && house.occupants===1,
+    {time:s.gameTime,pop:s.villagers.length,paid});
+}
 console.log(`\nR5 people verification: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

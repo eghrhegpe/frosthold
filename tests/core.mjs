@@ -2880,6 +2880,8 @@ function scriptedRun() {
 // ---- T9.5 hunter lodge: protein + leather, forest adjacency, stops when forest is cleared ------------------
 {
   const sim = boot(); simCount++;
+  // Historical forest-hunting contract deliberately loads a native old-mode save.
+  sim.save();const oldHunt=JSON.parse(sim.savedRaw);oldHunt.features.wildlife=false;oldHunt.herds=[];oldHunt.herdIdSeq=1;oldHunt.wildlifeLedger={initialPopulation:0,births:0,deaths:0,harvests:0};sim.savedRaw=JSON.stringify(oldHunt);sim.load();
   // silence every existing food/wood producer so the hunter lodge is the only delivery source
   sim.buildings.forEach(b => { if (b.type === 'plot' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false; });
   if (sim.resources.tools !== undefined) sim.resources.tools = 20; // keep 2.1 yield multiplier at 1 if tools slice is merged
@@ -2939,14 +2941,22 @@ function scriptedRun() {
     return null;
   };
 
-  // summer: first two deliveries each add ~2.5 food and ~1 leather; use a fresh year/season quota so warm-up work can't leave a partial batch
-  sim.year = 2; sim.seasonIndex = 1; sim.seasonTime = 0;
+  // 林食是有共享季节额度的资源；本块只验证狩猎配方/夏冬一致/清林停产，
+  // 每次观测前清空本季共享账本，避免配额余额把配方验证误判为缩水（共享额度由 T10.5 覆盖）。
+  const resetForageQuota = () => {
+    const st = sim.resources.forestForage;
+    if (st && typeof st === 'object') { st.used = {}; st.huts = {}; }
+  };
+
+  // summer: first two full-batch observations each add ~2.5 food and ~1 leather
+  sim.year = 2; sim.seasonIndex = 1; sim.seasonTime = 0; resetForageQuota();
   const d1 = awaitDelivery();
+  resetForageQuota();
   const d2 = awaitDelivery();
   const nearD = (d) => d && near(d.foodGain, 2.5, 0.1) && near(d.proteinGain ?? 2.5, 2.5, 0.1) && near(d.leatherGain, 1, 0.001) && near(d.resLeatherGain, 1, 0.001) && d.foodTypesSumOk;
   const summerOk = nearD(d1) && nearD(d2);
-  // winter: carry stays exactly 2.5 food / 1 leather
-  sim.seasonIndex = 3; sim.seasonTime = 0;
+  // winter: carry stays exactly 2.5 food / 1 leather when quota allows a full batch
+  sim.seasonIndex = 3; sim.seasonTime = 0; resetForageQuota();
   const dw = awaitDelivery();
   const winterOk = !!dw && dw.carrySeen && dw.carrySeen.carryAmount === 2.5 && dw.carrySeen.carryLeather === 1 && near(dw.foodGain, 2.5, 0.1) && near(dw.leatherGain, 1, 0.001);
   // clear every live tree within 4.5 of the lodge -> villagers leave the hunter post and leather stops growing
@@ -2964,7 +2974,7 @@ function scriptedRun() {
   const noHunterJobs = sim.villagers.every(v => !v.job || v.job.type !== 'hunter');
   sim.fast(20, 0.05);
   const leatherAfter = sim.deliveries.leather;
-  check('T9.5 hunter lodge requires nearby forest, rejects open ground, hauls 2.5 protein + 1 leather in summer and winter, and stops once forest is cleared',
+  check('T9.5 hunter lodge requires nearby forest, rejects open ground, hauls full 2.5 protein + 1 leather batches in summer and winter when shared forest quota allows, and stops once forest is cleared',
     !!noForestSpot && placedOk && built && summerOk && winterOk && felled > 0 && noHunterJobs && near(leatherAfter, leatherAtStop, 1e-9),
     { noForestSpot, placeSpot, built, d1, d2, dw, felled, noHunterJobs, leatherAtStop, leatherAfter, leather: +sim.resources.leather.toFixed(2) });
 }
@@ -3208,29 +3218,25 @@ function scriptedRun() {
     { cap, rawRoomNoMill, foodRoomNoMill, rawRoom, foodRoom });
 }
 
-// ---- T10.5 regular forest gathering: 63 forest cells x 3 trunks, shared tree and forest-cell seasonal cap, persisted per season ----
+// ---- T10.5 regular forest gathering: 63 forest cells x 3 trunks, shared 1.5/trunk seasonal cap, persisted per season ----
 {
   const sim = boot(); simCount++;
   const forestCells = [...sim.grid].filter(t => t.type === 'forest').length;
   const trunks = sim.treePositions.length;
   const t0 = sim.treePositions[0];
   const b = { x: t0.x, z: t0.z };
-  const ids=sim.forestTrees(b),trees=ids.length,counts=new Map();
-  for(const i of ids){const cell=sim.treePositions[i].cell;counts.set(cell,(counts.get(cell)||0)+1)}
-  const expected=[...counts.values()].reduce((n,k)=>n+Math.min(k*.75,1),0);
+  const trees = sim.forestTrees(b).length;
   const total = sim.regularForageTake(b, 1e6);
   const used = sim.regularForageUsed();
-  const perTreeOk=Object.values(used).every(v=>v<=.75+1e-9);
-  const grouped=new Map();for(const [i,v] of Object.entries(used)){const cell=sim.treePositions[i].cell;grouped.set(cell,(grouped.get(cell)||0)+v)}
-  const perCellOk=[...grouped.values()].every(v=>v<=1+1e-9);
+  const perTreeOk = Object.values(used).every(v => v <= 1.5 + 1e-9);
   const again = sim.regularForageTake({ x: t0.x + 0.01, z: t0.z }, 1e6);
   const leftAfter = sim.regularForageLeft(b);
   sim.save(); sim.load();
   const keptAfterLoad = !sim.regularForageLeft(b);
   sim.seasonIndex = sim.seasonIndex + 1;
   const freshSeason = sim.regularForageLeft(b);
-  check('T10.5 regular gathering shares 0.75 per live trunk and 1 per forest cell per season across huts, survives reload, and resets on season change',
-    forestCells === 63 && trunks === 189 && trees > 0 && near(total, expected, 1e-6) && perTreeOk && perCellOk
+  check('T10.5 regular gathering shares 1.5 food per live trunk per season across huts, survives reload, and resets on season change',
+    forestCells === 63 && trunks === 189 && trees > 0 && near(total, 1.5 * trees, 1e-6) && perTreeOk
     && near(again, 0, 1e-9) && leftAfter === false && keptAfterLoad && freshSeason === true,
     { forestCells, trunks, trees, total, again, leftAfter, keptAfterLoad, freshSeason });
 }
@@ -3490,8 +3496,8 @@ function scriptedRun() {
  check('T12.12 木屋保温：heatBase 来自 house，insulation=1',
    wood&&wood.heatBase===sim.buildingDefs.house.heatBase&&wood.insulation===1,wood);
  const stone=sim.residentialHeatSpec({type:'house',variant:'stone'});
- check('T12.12 石基住宅保温：definition 走 stoneHouse，insulation=0.6 且 heatBase 一致',
-   stone&&stone.heatBase===wood.heatBase&&stone.insulation===0.6,stone);
+ check('T12.12 石基住宅保温：definition 走 stoneHouse，insulation=1 且 heatBase 一致',
+   stone&&stone.heatBase===wood.heatBase&&stone.insulation===1,stone);
  const legacyStone=sim.residentialHeatSpec({type:'house',stone:true});
  check('T12.12 旧内存态 b.stone=true 等价 stone 变体保温',
    legacyStone&&legacyStone.heatBase===stone.heatBase&&legacyStone.insulation===stone.insulation,legacyStone);
@@ -4105,8 +4111,8 @@ simCount+=8;
   check('T47a 两个入口共用同一世界基线：林业默认补种、无 cutPlan 分叉、挑战新伐木场同默认',
     JSON.stringify(fp) === JSON.stringify(cp) && fp.forestry.defaultPlant === true && fp.forestry.cutPlan === undefined
     && fl.plant === true && cl.plant === true && fl.cut === true && cl.cut === true, { fp, cp, fl, cl });
-  check('T47b 两入口林食规则完全相同：每树 0.75 / 每格 1、无单屋上限/首春禁采/派工预留/护树政策',
-    fp.forage.perTreeSeasonYield === .75 && fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perCellSeasonYield === 1 && cp.forage.perCellSeasonYield === 1 && fp.forage.perBuildingSeasonCap === undefined
+  check('T47b 两入口林食规则完全相同：每树 1.5、无单屋上限/首春禁采/派工预留/护树政策',
+    fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perBuildingSeasonCap === undefined
     && fp.forage.firstSeasonAvailable === undefined && fp.forage.reserveOnAssign === undefined
     && fp.forage.protectForageTrees === undefined, { fp: fp.forage, cp: cp.forage });
   check('T47c 两入口生产/劳动/仓储基线相同：无工具订单、无教学救济、无堆场原粮缓冲',
@@ -4156,9 +4162,9 @@ simCount+=8;
   const v = free.villagers[0];
   const key1 = free.year * 4 + free.seasonIndex;
   const ticket = free.forageTicket(b, v, 3);
-  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 0.75、每格 1 且共享',
+  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 1.5 且同树不重复占额',
     free.lesson === null && ticket.length > 0 && ticket.every(t => t.season === key1)
-    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= .75 + 1e-9
+    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= 1.5 + 1e-9
     && pf.perBuildingSeasonCap === undefined && pf.reserveOnAssign === undefined && pf.protectForageTrees === undefined,
     { ticket: ticket.slice(0, 2), pf });
   const before = Object.values(free.regularForageUsed()).reduce((n, x) => n + x, 0);
@@ -4286,7 +4292,7 @@ simCount+=8;
   const takeC = [3, 1.5, 2].map(n => chal.regularForageTake(bC, n));
   check('T23 公共林食账本同机制同额度：无 lesson 也能采，首春/上限/预留/护树旧规则不存在',
     takeF.every((n, i) => Math.abs(n - takeC[i]) < 1e-9) && takeF[0] > 0
-    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= .75 + 1e-9)
+    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= 1.5 + 1e-9)
     && free.SCENARIO.policies.forage.perBuildingSeasonCap === undefined && free.SCENARIO.policies.forage.firstSeasonAvailable === undefined
     && free.SCENARIO.policies.forage.reserveOnAssign === undefined && free.SCENARIO.policies.forage.protectForageTrees === undefined,
     { takeF, takeC });
@@ -5977,10 +5983,10 @@ simCount+=8;
   {pineId,pineLeft,pineMature,pineSaved,cutLot:cutLot?{amount:cutLot.amount,kind:cutLot.kind}:null,yield:pineRec?sim.treeLumberYield(pineRec):null});
 }
 {
- // 鹿群区域种群：默认关闭不改变旧经济；开启后狩猎扣种群、繁殖/死亡守恒、存读不重复。
+ // 鹿群区域种群：新世界默认启用；狩猎扣种群、繁殖/死亡守恒、存读不重复。
  const sim=boot(7);simCount++;
  sim.save();const empty=JSON.parse(sim.savedRaw);
- check('HERD 默认场景不启用鹿群：存档 herds 为空且保存 wildlife=false，旧狩猎经济口径不变',sim.herds.length===0&&Array.isArray(empty.herds)&&empty.herds.length===0&&empty.features?.wildlife===false,
+ check('HERD 新世界默认启用鹿群，首次存档保留实际种群与开关',sim.herds.length===1&&Array.isArray(empty.herds)&&empty.herds.length===1&&empty.features?.wildlife===true,
   {herds:sim.herds.length,saved:empty.herds?.length,wildlife:empty.features?.wildlife});
  sim.SCENARIO.features.wildlife=true;
  sim.ensureWildlife();
@@ -6058,9 +6064,10 @@ simCount+=8;
   !!rh&&rh.adults+rh.juveniles===rh.population&&repaired.wildlifeBalanced(),
   {pop:rh?.population,adults:rh?.adults,juveniles:rh?.juveniles,balanced:repaired.wildlifeBalanced()});
  const base=boot(7);simCount++;base.save();
- const w=boot(7);simCount++;w.SCENARIO.features.wildlife=true;w.savedRaw=base.savedRaw;w.load();w.ensureWildlife();
- check('HERD3.1 旧空存档开启 wildlife 入口后读档自动初始化一个鹿群且再次 ensure 不重复',
-  w.herds.length===1&&w.herds[0].population===12&&w.wildlifeBalanced(),
+ const historical=JSON.parse(base.savedRaw);historical.features.wildlife=false;historical.herds=[];historical.herdIdSeq=1;historical.wildlifeLedger={initialPopulation:0,births:0,deaths:0,harvests:0};
+ const w=boot(7);simCount++;w.savedRaw=JSON.stringify(historical);w.load();
+ check('HERD3.1 显式关闭存档优先于 wildlife 地址入口，不凭空初始化鹿群',
+  w.SCENARIO.features.wildlife===false&&w.herds.length===0&&w.wildlifeBalanced(),
   {herds:w.herds.length,pop:w.herds[0]?.population,balanced:w.wildlifeBalanced()});
  const keep=boot(7);simCount++;keep.savedRaw=sim.savedRaw;keep.load();
  const kh=keep.herds[0],kcell=kh?keep.grid[kh.habitatCellKeys[0]]:null,kbefore=kh?.population,hbefore=keep.wildlifeLedger.harvests;
@@ -6738,7 +6745,7 @@ simCount+=8;
     stone: sim.p2.housingHeat.capacity({type:'house',variant:'stone'}),
     dorm: sim.p2.housingHeat.capacity({type:'dorm',variant:undefined}),
   };
-  const capOk = caps.hall === 6 && caps.house === 4 && caps.stone === 2 && caps.dorm === 6;
+  const capOk = caps.hall === 6 && caps.house === 4 && caps.stone === 4 && caps.dorm === 6;
   const spot = firstSpot(sim, 'house');
   let emptyHouse = null;
   if (spot) { sim.seedBuild('house', spot[0], spot[1]); emptyHouse = sim.buildings.at(-1); }
@@ -6750,7 +6757,7 @@ simCount+=8;
   const emptyOk = !!emptyHouse && (emptyHouse.inputs.firewood || 0) === 0 && (hall.inputs.firewood || 0) === 0
     && !sim.residentialFuelWants(emptyHouse) && !sim.residentialFuelWants(hall)
     && !sim.offerResidentialFuelSupply(sim.villagers[0], [hall, emptyHouse], new Set());
-  check('T64.1 住宅柴垛容量按整冬热负荷取 2 柴整数倍（议事厅6/木屋4/石基2/宿舍6）；空置住宅与空置议事厅不补柴',
+  check('T64.1 住宅柴垛容量按整冬热负荷取 2 柴整数倍（议事厅6/木屋4/石基4/宿舍6）；空置住宅与空置议事厅不补柴',
     capOk && emptyOk, { caps, emptyHouseLocal: emptyHouse?.inputs?.firewood, hallLocal: hall.inputs.firewood });
 }
 
