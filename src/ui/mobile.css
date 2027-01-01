@@ -180,3 +180,156 @@
 [data-portrait]{display:grid;place-items:center;width:clamp(52px,17vw,76px);aspect-ratio:1;pointer-events:none}
 [data-portrait] img{display:block;width:100%;filter:drop-shadow(0 2px 2px #0007)}
 @media (max-height:500px){[data-portrait]{width:34px}}
+
+/* ── 手机竖屏专属重构（≤600px）：全宽底栏 + 底部抽屉；桌面/横屏不受影响 ── */
+@media (max-width:600px){
+ body{--hud-tray:calc(env(safe-area-inset-bottom, 0px) + 60px);--hud-limit:calc(100dvh - var(--hud-top) - var(--hud-tray) - 96px)}
+
+ /* 顶栏：资源条圆角胶囊 + 季节/地图控制同高对齐 */
+ #top{gap:7px}
+ .resources{border-radius:16px;border-color:#4a675d;padding:3px 0}
+ .resources button{min-height:50px}
+ .resources b{font-size:16px}
+ .resources i{font-size:10px;letter-spacing:.1em;color:#a3b9af}
+ .season{height:44px;padding:0 12px;border-radius:14px;border-color:#4a675d;gap:6px}
+ .season small{grid-column:auto;font-size:12px}
+ #mapControls{height:44px;border-radius:14px;border-color:#4a675d}
+ #mapControls button{min-height:44px}
+
+ /* 底部导航：贴底全宽应用栏，选中项有胶囊底 */
+ #navPages{
+  left:0;right:0;bottom:0;width:auto;gap:2px;padding:5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+  border-radius:0;border-left:0;border-right:0;border-bottom:0;
+  background:linear-gradient(180deg,#1d3b39,#0f2524);box-shadow:0 -10px 24px #04141666;
+ }
+ #navPages button{border-radius:12px;min-height:48px;gap:3px;color:#a9c1b7;font-weight:600}
+ #navPages button.active{background:radial-gradient(120% 130% at 50% 0%,#6a5630,#3b3120);border-color:#cfa45f;color:var(--gold);box-shadow:0 1px 0 #ffe2a52e inset}
+ #navPages .uiIcon{width:22px;height:22px}
+
+ /* 底部抽屉：贴边、上圆角、顶部抓握条 */
+ #pagePanel,#inspect{
+  left:0;right:0;width:auto;max-width:none;bottom:var(--hud-tray);
+  border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0;
+  background:linear-gradient(180deg,#183433,#122a2a 22%,#102223);
+  box-shadow:0 -14px 30px #04141673;
+ }
+ #pagePanel::before,#inspect::before{
+  content:"";position:absolute;left:50%;top:7px;transform:translateX(-50%);
+  width:38px;height:4px;border-radius:4px;background:#a9c1b74d;pointer-events:none;z-index:3;
+ }
+ #inspect,#inspect.building{padding:22px 14px 16px;max-height:min(62dvh,var(--hud-limit));border-radius:20px 20px 0 0}
+ #pagePanel{max-height:min(68dvh,var(--hud-limit));border-radius:20px 20px 0 0}
+ #pagePanel:has([data-quick-page=economy]){max-height:var(--hud-limit)}
+ #pagePanel .pageHead{height:52px;padding:8px 8px 4px 16px;background:linear-gradient(180deg,#183433,#16302f);border-bottom:1px solid #ffffff14}
+ .pageHead strong{font-size:17px}
+ #pageContent{padding:10px 14px 12px}
+ .pageSub,.listCard small,#inspectText{font-size:13px}
+ .listCard{border-radius:12px;padding:12px}
+ .statCard{border-radius:12px}
+ .statGrid,.pageActions{gap:8px}
+
+ /* 聚落：概况与显示两组保持两列大按钮 */
+ .settlementQuickGroup>div{gap:6px}
+ #pagePanel .settlementQuickGroup button{min-height:46px;border-radius:12px}
+
+ /* 经济：库存改成四列大格，去掉截断；设置入口降级为横向开关行 */
+ [data-quick-page=economy]{display:flex;flex-direction:column;gap:8px}
+ [data-quick-page=economy] .quickGroup{margin:0}
+ [data-quick-page=economy] .quickGroup h4{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:#9fb6ac;margin:0 2px 4px}
+ [data-quick-page=economy] .quickIcons{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ [data-quick-page=economy] .quickIcons button{
+  height:auto;min-height:56px;padding:5px 4px 5px;gap:0;border-radius:13px;
+  background:linear-gradient(180deg,#20403e,#17302f);border-color:#365450;align-content:center;
+ }
+ [data-quick-page=economy] .quickIcons .quickIcon{font-size:16px;line-height:1.1}
+ [data-quick-page=economy] .quickIcons .quickLabel{font-size:12px;font-weight:600;color:#bcd2c7;overflow:visible;text-overflow:clip}
+ [data-quick-page=economy] .quickIcons small{font-size:15px;font-weight:800;color:#ffe0a0;line-height:1.15}
+ [data-quick-page=economy] .quickIcons button[aria-pressed=true]{background:linear-gradient(180deg,#5e4d30,#40341f);border-color:#d9ae66}
+ [data-quick-page=economy] .quickIcons button[aria-pressed=true] .quickLabel{color:#ffe3ae}
+ [data-quick-page=economy] .quickGroup[data-group=manage] .quickIcons{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ [data-quick-page=economy] .quickGroup[data-group=manage] .quickIcons button{
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;
+  min-height:44px;padding:0 14px;background:#1a3433;border-color:#33504d;
+ }
+ [data-quick-page=economy] .quickGroup[data-group=manage] .quickIcons small{margin-left:auto;font-size:14px}
+ [data-quick-page=economy] #economyDetail{
+  min-height:0;margin-top:0;padding:8px 12px;gap:2px;border-radius:14px;
+  background:linear-gradient(180deg,#19392f,#143028);border-color:#46645a;font-size:13px;line-height:1.55;
+ }
+ [data-quick-page=economy] #economyDetail strong{font-size:15px;color:#fff1cf}
+ [data-quick-page=economy] #economyDetail p{font-size:13px;margin-top:2px}
+ [data-quick-page=economy] #economyDetail svg{height:28px;margin-top:2px}
+
+ /* 居民：上排三块状态大数字，下排两列职业行（图标+名称+在岗/上限） */
+ [data-quick-page=people]{display:flex;flex-direction:column;gap:12px}
+ [data-quick-page=people] .quickPopulation{margin:0;font-size:13px;color:#b9cdc4}
+ [data-quick-page=people] .quickGroup{margin:0}
+ [data-quick-page=people] .quickGroup h4{font-size:12px;font-weight:700;letter-spacing:.1em;color:#9fb6ac;margin:0 2px 6px}
+ [data-quick-page=people] .quickGroup[data-group=state] .quickIcons{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ [data-quick-page=people] .quickGroup[data-group=state] button{
+  min-height:80px;padding:8px 4px;border-radius:13px;align-content:center;
+  background:linear-gradient(180deg,#20403e,#17302f);border-color:#365450;
+ }
+ [data-quick-page=people] .quickGroup[data-group=state] .quickIcon{font-size:20px}
+ [data-quick-page=people] .quickGroup[data-group=state] .quickLabel{font-size:12px}
+ [data-quick-page=people] .quickGroup[data-group=state] small{font-size:19px;color:#ffe0a0}
+ [data-quick-page=people] .quickGroup[data-group=jobs] .quickIcons{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ [data-quick-page=people] .quickGroup[data-group=jobs] button{
+  display:flex;flex-direction:row;align-items:center;gap:9px;min-height:52px;padding:0 12px;border-radius:13px;
+  background:linear-gradient(180deg,#20403e,#17302f);border-color:#365450;
+ }
+ [data-quick-page=people] .quickGroup[data-group=jobs] .quickIcon{font-size:18px}
+ [data-quick-page=people] .quickGroup[data-group=jobs] .quickLabel{flex:1;min-width:0;text-align:left;font-size:13px;font-weight:600}
+ [data-quick-page=people] .quickGroup[data-group=jobs] small{margin-left:auto;font-size:14px;color:#ffe0a0}
+ [data-quick-page=people] .quickIcons button[aria-pressed=true]{background:linear-gradient(180deg,#5e4d30,#40341f);border-color:#d9ae66}
+ [data-quick-page=people] .toolMore{min-height:48px;border-radius:13px;background:#1b3735;border-color:#3c5b55;color:#d8e6df}
+
+ /* 土地：三列大格，末格补满整行 */
+ [data-quick-page=land] .quickIcons{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ [data-quick-page=land] .quickIcons button{
+  min-height:72px;border-radius:13px;background:linear-gradient(180deg,#20403e,#17302f);border-color:#365450;
+ }
+ [data-quick-page=land] .quickIcons button:last-child:nth-child(3n+2){grid-column:span 2}
+ [data-quick-page=land] .quickIcons button[aria-pressed=true]{background:linear-gradient(180deg,#5e4d30,#40341f);border-color:#d9ae66}
+ [data-quick-page=land] .quickIcons .quickLabel{font-size:13px}
+ [data-quick-page=land] .quickIcons small{font-size:15px;color:#ffe0a0}
+
+ /* 建造：两列大卡片，分类做成分段页签 */
+ [data-quick-page=build] .buildTabs{gap:4px;padding:2px 2px 9px;margin-bottom:0}
+ [data-quick-page=build] .buildTabs button{
+  min-height:56px;border-radius:12px;padding:4px 0;font-size:12px;gap:3px;
+  background:#1a3433;border-color:#33504d;color:#b9cec5;
+ }
+ [data-quick-page=build] .buildTabs button[aria-pressed=true]{background:linear-gradient(180deg,#5e4d30,#40341f);border-color:#d9ae66;color:#ffe3ae}
+ [data-quick-page=build] .quickIcons{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:2px}
+ [data-quick-page=build] .quickIcons button{
+  min-height:128px;padding:10px 10px 9px;gap:3px;border-radius:15px;align-content:start;
+  background:linear-gradient(180deg,#20403e,#17302f);border-color:#365450;
+ }
+ [data-quick-page=build] .quickIcons button[aria-pressed=true]{border-color:#d9ae66}
+ [data-quick-page=build] .buildPicture{min-height:50px}
+ [data-quick-page=build] .buildPicture img{max-height:50px;width:auto}
+ [data-quick-page=build] [data-build-card]>small{font-size:15px}
+ [data-quick-page=build] .buildCost{font-size:12.5px;line-height:1.4}
+ [data-quick-page=build] .buildStatus{font-size:12px}
+ [data-quick-page=build] .buildCondition{font-size:11.5px}
+
+ /* 检查面板：分区卡片圆角加大，标题与状态更清楚 */
+ #inspect header{gap:8px;padding-bottom:2px}
+ #inspect #inspectTitle{font-size:17px}
+ #inspect #inspectState{font-size:12px;padding:3px 9px}
+ #inspect .inspect-section{padding:10px 12px;margin-top:8px;border-radius:14px;background:#0e2525cc;border-color:#ffffff17}
+ #inspect .inspect-section-title{font-size:12px;letter-spacing:.1em;color:#9fb6ac;margin-bottom:7px}
+ #inspect .inspect-setting-label{font-size:13px;color:#b9cdc4;min-width:48px}
+ #inspect #sitePriority{border-radius:12px;padding:3px;gap:3px}
+ #inspect #sitePriority button{border-radius:9px;min-height:42px}
+ #inspect #siteToggle,#inspect #forestControls,#inspect #cropControls,#inspect #inspectDetail,#inspect #inspectMorePanel,#inspect #inspectText{border-radius:14px}
+ #inspect #siteToggle{margin-top:10px;min-height:52px;padding:0 14px}
+ #inspect #siteMetaRow{gap:8px}
+ #inspect #siteData{min-height:40px;padding:5px 10px;border-radius:10px}
+ #inspect .inspect-switch-row{gap:8px}
+ #inspect .inspect-switch-row button{border-radius:12px;min-height:50px;padding:8px 12px}
+ #inspect .inspect-switch-row button small{font-size:12px}
+ #inspect .inspect-radio-row{gap:8px}
+ #inspect .inspect-radio-row button{border-radius:12px;min-height:48px}
+}

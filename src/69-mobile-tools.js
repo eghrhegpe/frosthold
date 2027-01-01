@@ -191,7 +191,7 @@ function quickItems(page){
   const icons={food:'🍞',flour:'🥣',wood:'🪵',stone:'🪨',firewood:'🔥',tools:'⚒️',ore:'⛏️'};
  return [
   ...Object.entries(flowKeys).map(([key,label])=>({
-    key,label,icon:icons[key],value:Math.floor(resources[key]||0),detail:()=>{
+    key,label,short:{grain:'原粮',food:'口粮',flour:'面粉',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'}[key],icon:icons[key],value:Math.floor(resources[key]||0),detail:()=>{
      const extra=key==='food'?`储存上限 ${foodCap()}${resources.food<20?' · 存粮告急':''}`:
       key==='firewood'&&seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8?'木柴耗尽，冬季取暖受影响':'';
      return (extra?extra+'<br>':'')+stockTrend(key);
@@ -224,6 +224,10 @@ const ECON_QUICK_GROUPS=[
  {id:'manage',title:'设置与入口',keys:['farm','challenge']}
 ];
 function quickGridHtml(page,items){
+ if(page==='people'){
+  const group=(id,title,rows)=>`<section class="quickGroup" data-group="${id}"><h4>${title}</h4><div class="toolIcons quickIcons">${rows.map(quickButtonHtml).join('')}</div></section>`;
+  return group('state','村民状态',items.slice(0,3))+group('jobs','职业与上限',items.slice(3));
+ }
  if(page!=='economy')return `<div class="toolIcons quickIcons">${items.map(quickButtonHtml).join('')}</div>`;
  return ECON_QUICK_GROUPS.map(g=>{
   const rows=g.keys.map(k=>items.find(i=>i.key===k)).filter(Boolean);
