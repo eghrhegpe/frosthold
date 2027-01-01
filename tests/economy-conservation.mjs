@@ -1,5 +1,6 @@
 // 食物 / 面粉 / 木柴 / 工具 / 衣物统一守恒测试（只读测试，不修改生产代码）。
-// 运行：node build.mjs && node tests/economy-conservation.mjs
+// 运行：node build.mjs && npm run test:economy:quick（短事务检查）
+// 全量：node tests/economy-conservation.mjs（另跑原五年逐tick审计）
 //
 // 总量口径（与 tests/material-conservation.mjs 的木材/矿石/皮革互补）：
 //   即食食物 F = resources.food（含粮仓 foodStock 的派生总量）
@@ -10,6 +11,8 @@
 //   木柴   H = resources.firewood + buildingInputTotal('firewood') + 地面/在途 firewood 批次
 //   工具   T = resources.tools + 地面/在途 tool 批次
 //   衣物   C = resources.clothes + 地面/在途 clothes 批次
+//   石材   S = resources.stone + 地面/在途 stone 批次；建造石料下单时消耗。
+//   地表石源独立按新 clearedRock ID × 5；地下采石按 pitLeft 实际单格-1，并且固定产出1。
 //
 // 允许的源汇事件（不是搬运泄漏）：
 //   - p2.jobs[*].work 的生产/消耗/转换（含磨坊磨粉、面包房烘焙、裁缝、铁匠、劈柴、采集、狩猎）
@@ -57,6 +60,10 @@ globalThis.__sim = {
   get villagers(){return villagers}, get buildings(){return buildings}, get resources(){return resources},
   get grid(){return grid}, get p2(){return p2}, get gameTime(){return gameTime}, get buildingDefs(){return buildingDefs},
   get groundLots(){return groundLots}, get seasonIndex(){return seasonIndex},
+  get api(){return globalThis.GameAPI}, get clearedRock(){return clearedRock}, get excavations(){return excavations}, get roadJobs(){return roadJobs}, get deliveries(){return deliveries},
+  footprintCells, setMode, stagePlacement, pave, cancelRoadJobAt, confirmPlacement(){ $('mobileConfirm').onclick(); },
+  // Deliberate fault injection in an isolated VM only, never the long simulation.
+  injectExtraDropForTest(kind, extra){ const original=dropGoods; dropGoods=function(...args){ if(args[2]===kind)args[3]+=extra;return original.apply(this,args); }; },
   get savedRaw(){return localStorage.getItem('frosthold-three-save')},
   set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
   save, load, placeBuilding, canPlace, seedBuild, stepWorld, inspect, demolishSelected,
@@ -115,7 +122,7 @@ function firstSpot(sim, type, rot = 0) {
   }
   return null;
 }
-const ZERO = () => ({ food: 0, flour: 0, firewood: 0, tools: 0, clothes: 0, wood: 0, ore: 0, leather: 0 });
+const ZERO = () => ({ food: 0, flour: 0, firewood: 0, tools: 0, clothes: 0, wood: 0, ore: 0, leather: 0, stone: 0 });
 const KEYS = Object.keys(ZERO());
 const snap = sim => {
   const r = sim.resources, lots = sim.groundLots, bs = sim.buildings;
@@ -136,13 +143,57 @@ const snap = sim => {
     + lots.reduce((n, l) => n + (l.kind === 'ore' ? (Number(l.amount) || 0) : 0), 0);
   const leather = (Number(r.leather) || 0) + sim.buildingInputTotal('leather')
     + lots.reduce((n, l) => n + (l.kind === 'leather' ? (Number(l.amount) || 0) : 0) + (Number(l.leather) || 0), 0);
-  const out = { food, flour, firewood, tools, clothes, wood, ore, leather };
+  const stone = (Number(r.stone) || 0) + lots.reduce((n, l) => n + (l.kind === 'stone' ? (Number(l.amount) || 0) : 0), 0);
+  const out = { food, flour, firewood, tools, clothes, wood, ore, leather, stone };
   for (const k of KEYS) out[k] = +(Number(out[k]) || 0).toFixed(6);
   return out;
 };
 const sameSnap = (a, b, eps = 1e-4) => KEYS.every(k => Math.abs((a[k] || 0) - (b[k] || 0)) <= eps);
 const addEvent = (ev, delta, sign = 1) => { for (const k of KEYS) ev[k] += sign * (delta[k] || 0); };
 const diffSnap = (a, b) => Object.fromEntries(KEYS.map(k => [k, +((b[k] || 0) - (a[k] || 0)).toFixed(6)]));
+// A narrow independently specified recipe oracle. Numbers are the pinned rules,
+// not before/after deltas. Other jobs retain the existing transport audit until
+// their independent input/yield/season contracts are added.
+const EXACT_JOBS = new Set(['woodcutter','blacksmith','tailor','bakery','mine','stonePit']);
+function expectedRecipe(type, ok, multiplier) {
+  if (!EXACT_JOBS.has(type)) return null;
+  if (!ok) return ZERO();
+  const d = ZERO();
+  switch (type) {
+    case 'woodcutter': return {...d, wood:-2, firewood:+(4*multiplier).toFixed(2)};
+    case 'blacksmith': return {...d, ore:-2, wood:-1, tools:1};
+    case 'tailor': return {...d, leather:-2, clothes:1};
+    case 'bakery': return {...d, flour:-2, firewood:-1, food:3};
+    case 'mine': return {...d, ore:+multiplier.toFixed(2)};
+    case 'stonePit': return {...d, stone:1};
+  }
+}
+function capturePitSource(sim,b) {
+  const cells = sim.footprintCells(b.type,b.x,b.z,b.rot);
+  const width = Math.max(...sim.grid.map(t=>t.x))+1;
+  return {keys:Array.from(cells,t=>String(t.z*width+t.x)), values:{...(sim.resources.pitLeft||{})}};
+}
+function verifyPitSource(before, after, ok) {
+  const count = (record,k)=>record[k]??15;
+  const first = before.keys.find(k=>count(before.values,k)>0);
+  const keys = new Set([...before.keys,...Object.keys(before.values),...Object.keys(after.values)]);
+  if (ok && first===undefined) return false;
+  for (const k of keys) {
+    const previous=count(before.values,k),next=count(after.values,k);
+    if (!Number.isInteger(previous)||previous<0||previous>15||!Number.isInteger(next)||next<0||next>15) return false;
+    if (next!==previous-(ok&&k===first?1:0)) return false;
+  }
+  return true;
+}
+function observeJob(sim,type,rule,fn,v,b,rest=[]) {
+  const before=snap(sim), pitBefore=type==='stonePit'?capturePitSource(sim,b):null;
+  // Rate is read from the existing prestate multiplier contract, never from the produced lot.
+  const multiplier=type==='woodcutter'||type==='mine'?sim.p2.yieldMult(v,b):1;
+  const ok=fn.apply(rule,[v,b,...rest]);
+  const actual=diffSnap(before,snap(sim)), expected=expectedRecipe(type,ok,multiplier);
+  const sourceOK=!pitBefore||verifyPitSource(pitBefore,capturePitSource(sim,b),!!ok);
+  return {ok,actual,expected,sourceOK,matched:!expected||(sameSnap(actual,expected,2e-6)&&sourceOK),multiplier};
+}
 const resetActors = sim => {
   for (const b of sim.buildings) b.active = false;
   for (const v of sim.villagers) {
@@ -158,7 +209,7 @@ function addBuilding(sim, type) {
 
 let pass = 0, fail = 0;
 function check(name, cond, extra) {
-  if (cond) { pass++; console.log(`PASS ${name}`); }
+  if (cond) { pass++; console.log(`PASS ${name}`); if(name.startsWith('EC4')&&extra!==undefined)console.log('EC4-RECEIPT',JSON.stringify({name,...extra})); }
   else { fail++; console.error(`FAIL ${name}`, extra === undefined ? '' : JSON.stringify(extra)); }
 }
 
@@ -226,7 +277,150 @@ function check(name, cond, extra) {
   } else check('EC2.2 面包房夹具可放置', false);
 }
 
-// ============ 3) 五年自动模拟：五类资源逐 tick 守恒 + 年度存读档 ============
+// ============ 4) 独立配方与石材原子源汇（短层 + 五年层共用 oracle） ============
+function recipeFixture(type,input) {
+  const sim=boot();sim.groundLots.length=0;resetActors(sim);
+  sim.resources.tools=0;sim.resources.clothes=0;sim.resources.firewood=50;
+  const b=addBuilding(sim,type);
+  if(!b)throw new Error('fixture missing '+type);
+  b.active=true;
+  b.inputs={...input};
+  return {sim,b,v:sim.villagers[0],rule:sim.p2.jobs[type]};
+}
+function directJob(type,input,mutate=null) {
+  const f=recipeFixture(type,input), fn=mutate?mutate(f):f.rule.work;
+  return observeJob(f.sim,type,f.rule,fn,f.v,f.b);
+}
+{
+  // Fixture resources and completed buildings are deliberately controlled unit-test inputs.
+  // Actual production callbacks still run unmodified (except named negative controls below).
+  for(const [type,input,delta] of [
+    ['woodcutter',{wood:2},{wood:-2,firewood:2.6}],
+    ['blacksmith',{ore:2,wood:1},{ore:-2,wood:-1,tools:1}],
+    ['tailor',{leather:2},{leather:-2,clothes:1}],
+    ['bakery',{flour:2,firewood:1},{flour:-2,firewood:-1,food:3}],
+    ['mine',{}, {ore:.65}],
+    ['stonePit',{}, {stone:1}],
+  ]) {
+    const r=directJob(type,input);
+    check('EC4 recipe '+type+' 独立输入产出与来源',!!r.ok&&r.matched&&sameSnap(r.actual,{...ZERO(),...delta},2e-6),r);
+  }
+  for(const [type,input] of [['woodcutter',{wood:1}],['blacksmith',{ore:2,wood:0}],['tailor',{leather:1}],['bakery',{flour:2,firewood:0}]]) {
+    const r=directJob(type,input);
+    check('EC4 reject '+type+' 缺料不扣不产',!r.ok&&r.matched&&sameSnap(r.actual,ZERO()),r);
+  }
+  // Inject faults only into otherwise freshly booted microfixtures. Old EC3
+  // would whitelist the measured work delta; new oracle must reject it.
+  const over=directJob('woodcutter',{wood:2},f=>{
+    f.sim.injectExtraDropForTest('firewood',1);return f.rule.work;
+  });
+  check('EC4 negative 超产柴 +1 被独立配方拒绝',!!over.ok&&!over.matched&&Math.abs(over.actual.firewood-3.6)<1e-6&&Math.abs(over.expected.firewood-2.6)<1e-6,over);
+  const stolen=directJob('woodcutter',{wood:1},f=>{
+    const orig=f.rule.work;return function(v,b){const ok=orig.call(this,v,b);if(!ok)b.inputs.wood-=.5;return ok;};
+  });
+  check('EC4 negative 失败偷扣 .5 木被拒绝',!stolen.ok&&!stolen.matched&&Math.abs(stolen.actual.wood+.5)<1e-6,stolen);
+  const fakeStone=directJob('stonePit',{},f=>{
+    f.sim.injectExtraDropForTest('stone',1);return f.rule.work;
+  });
+  check('EC4 negative 石坑额外产1石被拒绝',!!fakeStone.ok&&!fakeStone.matched&&fakeStone.sourceOK&&fakeStone.actual.stone===2,fakeStone);
+  const noDepletion=directJob('stonePit',{},f=>{
+    const orig=f.rule.work;return function(v,b){const old={...(f.sim.resources.pitLeft||{})};const ok=orig.call(this,v,b);f.sim.resources.pitLeft=old;return ok;};
+  });
+  check('EC4 negative 不扣地层但仍产1石被拒绝',!!noDepletion.ok&&!noDepletion.matched&&!noDepletion.sourceOK&&noDepletion.actual.stone===1,noDepletion);
+}
+function actualAdvanceUntil(sim,condition,limit=120,step=5) {
+  for(let elapsed=0;elapsed<=limit;elapsed+=step){
+    if(condition())return elapsed;
+    if(elapsed===limit)break;
+    if(!sim.api.advance(step).ok)throw new Error('actual GameAPI advance failed');
+  }
+  return null;
+}
+{
+  // Actual player clearing gesture and already-shared road escrow on the default
+  // fresh map. No free places, unearned resources, production edits or manual lot completion.
+  const sim=boot();
+  const rock=sim.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz))[0];
+  if(!rock)throw Error('surface rock fixture absent');
+  const initial=snap(sim), initialDelivery=sim.deliveries.stone, key=rock.z*(Math.max(...sim.grid.map(t=>t.x))+1)+rock.x;
+  const startSet=new Set(sim.clearedRock);
+  const order=()=>{sim.setMode('quarry');sim.stagePlacement({x:rock.wx,z:rock.wz});sim.confirmPlacement();};
+  order();
+  const original=sim.excavations.find(q=>q.key===key),queued=sim.excavations.length;
+  order(); // repeated order must use at most one native work item
+  const once=original&&sim.excavations.filter(q=>q.key===key).length===1;
+  const road=sim.pave([rock]), roadWood=sim.resources.wood;
+  const cancel=sim.cancelRoadJobAt(rock.x,rock.z), cancelWood=sim.resources.wood;
+  check('EC4 actual 同岩重复下单/铺路取消共享清障且木材仅退一次',
+    !!once&&queued===1&&road&&cancel&&cancelWood===roadWood+2&&!sim.cancelRoadJobAt(rock.x,rock.z)&&sim.excavations.includes(original)&&sim.resources.wood===initial.wood&&snap(sim).stone===initial.stone,
+    {key,queued,road,cancel,roadWood,cancelWood,stone:snap(sim).stone});
+  const mined=actualAdvanceUntil(sim,()=>sim.clearedRock.has(key),120,1);
+  const stoneAfter=snap(sim).stone;
+  const newIds=[...sim.clearedRock].filter(id=>!startSet.has(id));
+  check('EC4 actual 地表石唯一来源恰好+5，非库存虚增',mined!==null&&newIds.length===1&&newIds[0]===key&&rock.type==='grass'&&stoneAfter===initial.stone+5,{mined,key,newIds,stoneAfter,initial:initial.stone});
+  const beforeReload=snap(sim), pendingBefore=sim.groundLots.filter(l=>l.kind==='stone').map(l=>({id:l.id,amount:l.amount}));
+  const saved=sim.save(), raw=saved?JSON.parse(sim.savedRaw):null;
+  const loaded=sim.load();
+  const persistedLots=raw?.groundLots.filter(l=>l.kind==='stone').map(l=>({id:l.id,amount:l.amount}))||[];
+  const preserved=saved===true&&loaded===true&&pendingBefore.length>0&&pendingBefore.reduce((n,l)=>n+l.amount,0)===5&&JSON.stringify(pendingBefore)===JSON.stringify(persistedLots)&&sameSnap(beforeReload,snap(sim));
+  const delivered=actualAdvanceUntil(sim,()=>sim.deliveries.stone>=initialDelivery+5,120);
+  const landed=snap(sim),actualDelivered=sim.deliveries.stone-initialDelivery;
+  check('EC4 actual 石批存读和实际运输一次入库，来源持久化',preserved&&delivered!==null&&actualDelivered===5&&landed.stone===initial.stone+5&&sim.clearedRock.has(key)&&sim.resources.stone===initial.stone+5,{preserved,saved,loaded,pendingBefore,persistedLots,delivered,actualDelivered,landed:landed.stone,inventory:sim.resources.stone});
+  order();sim.api.advance(5);
+  check('EC4 actual 已清地表岩再下单不复生不重复交付',snap(sim).stone===initial.stone+5&&sim.deliveries.stone-initialDelivery===5&&!sim.excavations.some(q=>q.key===key),{stone:snap(sim).stone,delivered:sim.deliveries.stone-initialDelivery});
+}
+{
+  // Surface-source negative through the same real player gesture and step loop,
+  // fault changes actual produced lot, not the independently expected +5.
+  const sim=boot(),rock=sim.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz))[0];
+  if(!rock)throw Error('surface negative fixture absent');
+  const stoneBefore=snap(sim).stone,key=rock.z*(Math.max(...sim.grid.map(t=>t.x))+1)+rock.x;
+  const sourceBefore=new Set(sim.clearedRock);
+  sim.injectExtraDropForTest('stone',1);
+  sim.setMode('quarry');sim.stagePlacement({x:rock.wx,z:rock.wz});sim.confirmPlacement();
+  const mined=actualAdvanceUntil(sim,()=>sim.clearedRock.has(key),120,1);
+  const sourceCount=[...sim.clearedRock].filter(id=>!sourceBefore.has(id)).length;
+  const measured=snap(sim).stone-stoneBefore,expected=sourceCount*5;
+  check('EC4 negative 地表岩一次实际清除却多产1石，独立来源拒绝',mined!==null&&sourceCount===1&&measured===6&&expected===5&&measured!==expected,{mined,sourceCount,measured,expected});
+}
+{
+  // Build a real, legal stonePit through GameAPI on a non-rock footprint;
+  // no fixture material injections, direct work calls or direct delivery.
+  const sim=boot(),api=sim.api,initial=snap(sim),initialDelivery=sim.deliveries.stone;
+  const legal=api.legalActions({types:['build'],siteLimit:12}).actions.find(a=>a.building==='stonePit'&&a.allowed);
+  const site=legal&&api.sites('stonePit',legal.siteCount).find(([x,z,rot])=>Array.from(sim.footprintCells('stonePit',x,z,rot)).every(t=>t.type!=='rock'));
+  const placed=site&&api.execute({type:'build',building:'stonePit',x:site[0],z:site[1],rot:site[2]||0});
+  const b=placed?.ok&&sim.buildings.find(q=>q.id===placed.result.buildingId);
+  check('EC4 actual GameAPI 合法采石场下单本身不造石',!!b&&snap(sim).stone===initial.stone,{site,placed});
+  if(b){
+    const prior=capturePitSource(sim,b);
+    const arrived=actualAdvanceUntil(sim,()=>sim.deliveries.stone>initialDelivery,180);
+    const later=capturePitSource(sim,b);
+    const used=prior.keys.reduce((n,k)=>n+(prior.values[k]??15)-(later.values[k]??15),0);
+    const stock=snap(sim).stone;
+    const carried=sim.groundLots.filter(l=>l.kind==='stone').reduce((n,l)=>n+l.amount,0);
+    check('EC4 actual 真实采石源扣量=库存+在途，至少一次真实交付',arrived!==null&&used>0&&stock-initial.stone===used&&sim.deliveries.stone-initialDelivery>0&&sim.resources.stone-initial.stone+carried===used,{arrived,used,stock,initial:initial.stone,inventory:sim.resources.stone,carried,delivered:sim.deliveries.stone-initialDelivery});
+    const saved=sim.save(),loaded=sim.load();
+    const reloaded=sim.buildings.find(q=>q.id===b.id);
+    check('EC4 actual 采石场已耗地层与石库存读档不回满',saved===true&&loaded===true&&!!reloaded&&snap(sim).stone===stock&&JSON.stringify(capturePitSource(sim,reloaded).values)===JSON.stringify(later.values),{saved,loaded,stone:snap(sim).stone,expected:stock,pitLeft:sim.resources.pitLeft});
+  }else check('EC4 actual 采石场运行与读档',false);
+}
+{
+  // Unlock fixture (equivalent to disabling the build guide, not resources);
+  // actual GameAPI build and demolish spend a real 20-stone house cost.
+  const sim=boot(),api=sim.api;sim.p2.buildSequence.setEnabled(false);
+  const initial=snap(sim),site=api.sites('stoneHouse',12)[0];
+  const build=site&&api.execute({type:'build',building:'stoneHouse',x:site[0],z:site[1],rot:site[2]||0});
+  const paid=snap(sim).stone;
+  const remove=build?.ok&&api.execute({type:'demolish',buildingId:build.result.buildingId});
+  check('EC4 actual 石基民居下单扣20石、取消当前不重复退款',!!build?.ok&&paid===initial.stone-20&&!!remove?.ok&&snap(sim).stone===paid,{site,build,remove,before:initial.stone,paid,final:snap(sim).stone});
+}
+if(process.argv.includes('--quick')){
+  console.log('ECONOMY-CONSERVATION-QUICK: '+pass+'/'+(pass+fail)+' passed');
+  process.exit(fail===0?0:1);
+}
+
+// ============ 3) 五年自动模拟：九类资源逐 tick 守恒 + 年度存读档 ============
 const stats = (() => {
   const sim = boot();
   sim.resources.wood = 800; sim.resources.stone = 800;
@@ -247,7 +441,8 @@ const stats = (() => {
   const byType = {};
   const fieldEvents = [];
   const fieldEventByKind = {};
-  let workCalls = 0, wearEvents = 0, wearMismatch = 0, consumedCalls = 0, fieldCount = 0;
+  let workCalls = 0, wearEvents = 0, wearMismatch = 0, consumedCalls = 0, fieldCount = 0, recipeBad = 0, recipeCalls = 0;
+  const recipeFailures=[];
   sim.installDropGoodsHook();
   sim.installFieldDropRecorder(info => {
     const d = ZERO();
@@ -268,13 +463,16 @@ const stats = (() => {
       if (!rule || typeof rule.work !== 'function' || rule.work.__ecWrapped) continue;
       const orig = rule.work;
       const wrapped = function (v, b) {
-        const before = snap(sim);
-        const ok = orig.apply(this, arguments);
-        const after = snap(sim);
-        const d = diffSnap(before, after);
-        for (const k of KEYS) if (Math.abs(d[k]) > 1e-9) ev[k] += d[k];
-        if (ok) { workCalls++; byType[type] = (byType[type] || 0) + 1; }
-        return ok;
+        const r=observeJob(sim,type,this,orig,v,b,Array.from(arguments).slice(2));
+        if(r.expected){
+          recipeCalls++;
+          if(!r.matched){recipeBad++;if(recipeFailures.length<8)recipeFailures.push({type,t:sim.gameTime,...r});}
+        }
+        // Exact recipes no longer whitelist their own measured production.
+        // Other jobs are still transport-audited with measured source events.
+        addEvent(ev,r.expected??r.actual);
+        if (r.ok) { workCalls++; byType[type] = (byType[type] || 0) + 1; }
+        return r.ok;
       };
       wrapped.__ecWrapped = true;
       rule.work = wrapped;
@@ -354,6 +552,7 @@ const stats = (() => {
     const before = snap(sim);
     const evBefore = { ...ev };
     const clearBefore = sim.buildings.reduce((n, b) => n + (Number(b.clearedWood) || 0), 0);
+    const rocksBefore = sim.clearedRock.size;
     const heat = expectedHeatBurn(dt);
     sim.stepWorld(dt);
     let compWood = 0;
@@ -371,6 +570,8 @@ const stats = (() => {
     heatTotal += heat;
     ev.firewood -= heat;
     ev.wood += clearDelta;
+    // Each real newly-cleared rock is a fixed +5 surface stone event in the pinned rules.
+    ev.stone += (sim.clearedRock.size-rocksBefore)*5;
     ev.wood -= compWood;
 
     const after = snap(sim);
@@ -412,28 +613,29 @@ const stats = (() => {
     }
     if ((i + 1) % ticksPerYear === 0) {
       const pre = snap(sim);
-      sim.save(); sim.load();
+      const saved=sim.save(),loaded=sim.load();
       prevProgress = new Map(sim.buildings.map(b => [b, b.progress]));
       installWrappers();
       const post = snap(sim);
-      if (!sameSnap(pre, post)) loadBad++;
+      if (saved!==true||loaded!==true||!sameSnap(pre, post)) loadBad++;
     }
   }
   const requiredJobs = ['mill', 'bakery', 'tailor', 'hunter', 'mine', 'blacksmith', 'woodcutter'];
-  check('EC3.2 五年逐 tick 八类物资守恒：残差只来自白名单事件',
+  check('EC3.2 五年逐 tick 九类物资守恒：显式石源、独立固定配方与其余白名单事件',
     badTicks === 0 && KEYS.every(k => maxResidual[k] <= 1e-4),
     { badTicks, maxResidual, samples });
+  check('EC3.7 五年真实固定配方独立oracle（其他岗位仍仅运输对账）',recipeCalls>0&&recipeBad===0,{recipeCalls,recipeBad,recipeFailures});
   check('EC3.3 覆盖磨坊/面包房/裁缝/狩猎/采矿/铁匠/劈柴与农田收割、清障、完工、取暖、工具磨损',
     requiredJobs.every(k => (byType[k] || 0) > 0) && fieldCount > 0 &&
     clearedEvents > 0 && completions > 0 && heatTotal > 0 && wearEvents > 0 && consumedCalls > 0,
     { byType, workCalls, fieldCount, fieldEvents, fieldEventByKind, clearedEvents, completions, completedWood, heatTotal: +heatTotal.toFixed(3), wearEvents, consumedCalls });
   check('EC3.4 工具磨损事件严格符合 40 周期阈值（无多扣/漏扣）', wearMismatch === 0, { wearMismatch, wearEvents });
-  check('EC3.5 每年末存读档前后八类物资总量不变', loadBad === 0, { loadBad });
+  check('EC3.5 每年末存读档前后九类物资总量不变', loadBad === 0, { loadBad });
   check('EC3.6 批次引用、施工在途/携带、仓储分区与 foodTypes 投影全程一致',
     refBad === 0 && carryBad === 0 && orphanCarry === 0 && partitionBad === 0 && foodSumBad === 0,
     { refBad, carryBad, orphanCarry, partitionBad, foodSumBad });
   return {
-    placed, workCalls, byType, fieldCount, fieldEventByKind,
+    placed, workCalls, byType, fieldCount, fieldEventByKind,recipeCalls,recipeBad,recipeFailures,
     clearedEvents, completions, completedWood, heatTotal: +heatTotal.toFixed(3),
     wearEvents, consumedCalls, badTicks, loadBad, refBad, carryBad, orphanCarry, partitionBad, foodSumBad,
     maxResidual, final: snap(sim),

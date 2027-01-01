@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
-    "test": "node tests/core.mjs"
+    "test": "node tests/core.mjs",
+    "test:economy:quick": "node tests/economy-conservation.mjs --quick"
   }
 }
