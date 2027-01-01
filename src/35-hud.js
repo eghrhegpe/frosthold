@@ -93,11 +93,10 @@ function buildingDetails(b){
   return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}
 每棵成树基础产出橡木4 / 松木5；工具只缩短采伐工时，不影响补种。`];
  }
- case 'hunter':case 'gather':{
-  const ids=forestTrees(b);
-  const left=forageTicket(b,null,Infinity).reduce((a,t)=>a+t.amount,0);
-  const reserved=false;
-  return [!ids.length?'缺少森林':left>1e-7||reserved?'':'等待换季',`附近成树 ${ids.length} 棵 · 本季尚可分配 ${n(left)}\n相邻小屋共享同一棵树的采集量${b.type==='hunter'?'，狩猎另得皮革':''}。`];
+ case 'hunter':{const q=huntingStatus(b);return [q.reason,huntingRangeText(q)+' · 单批肉/皮革受工具等倍率影响。'];}
+ case 'gather':{
+  const q=forageRangeStats(b);
+  return [!q.matureTrees?'缺少森林':q.seasonRemaining>1e-7?'':'等待换季',forageRangeText(q)];
  }
  case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{

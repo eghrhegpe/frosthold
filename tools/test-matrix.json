@@ -117,6 +117,10 @@
         [
           "node",
           "tests/forest-food-visibility.mjs"
+        ],
+        [
+          "node",
+          "tests/forest-food-capacity.mjs"
         ]
       ],
       "coverage": {
@@ -1352,7 +1356,8 @@
         "browser-pages",
         "browser-guidance",
         "browser-controls",
-        "browser-world"
+        "browser-world",
+        "browser-hud"
       ],
       "reason": "management pages"
     },
@@ -1564,6 +1569,13 @@
         "economy-quick"
       ],
       "reason": "forest food site and shared quota diagnostics"
+    },
+    {
+      "match": "^tests/forest-food-capacity\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "shared per-tree capacity, stale receipts, old saves and herd hunting contracts"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",

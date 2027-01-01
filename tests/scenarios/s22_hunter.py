@@ -21,7 +21,14 @@ def scenario(pw, url):
     print("\n=== S22 hunter lodge: protein + leather, forest adjacency, stops when forest cleared ===")
     b, ctx = launch(pw)
     page, errs, logs = open_game(ctx, url)
-    page.evaluate("() => { window.__frost.gameSpeed = 0 }")
+    # This scenario deliberately tests the historic forest-quota rule, not a new world.
+    historical = page.evaluate("""() => {
+      const F=window.__frost;F.gameSpeed=0;F.save();const d=JSON.parse(localStorage.getItem(F.saveSlot));
+      d.features.wildlife=false;d.herds=[];d.herdIdSeq=1;
+      d.wildlifeLedger={initialPopulation:0,births:0,deaths:0,harvests:0};
+      localStorage.setItem(F.saveSlot,JSON.stringify(d));return F.load() && GameAPI.observe().wildlife.mode==='legacy-forest';
+    }""")
+    check("S22 historical native-world compatibility fixture loaded", historical, historical)
 
     # S22.1 buildbar button, build card, mode switch, placement rules
     ui = page.evaluate(r"""() => {

@@ -28,3 +28,5 @@
 T6.4a（`pop=20、dry=0、cold=0、won=true、有工具`）并跑完整 `node tests/core.mjs`，
 再按通过后的实测结果更新 `tests/challenge_golden.json`；不得只改断言或重录 golden
 来掩盖挑战失败。日常复现命令：`node build.mjs && node tests/core.mjs`。
+
+新世界默认使用真实鹿群狩猎，不扣林食账本；历史存档仍按共享林食狩猎。`tests/forest-food-capacity.mjs` 保留共享林食与鹿群/栖息地合约（FC1–FC14），不再测试已回退的单格上限。

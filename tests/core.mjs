@@ -2878,6 +2878,8 @@ function scriptedRun() {
 // ---- T9.5 hunter lodge: protein + leather, forest adjacency, stops when forest is cleared ------------------
 {
   const sim = boot(); simCount++;
+  // Historical forest-hunting contract deliberately loads a native old-mode save.
+  sim.save();const oldHunt=JSON.parse(sim.savedRaw);oldHunt.features.wildlife=false;oldHunt.herds=[];oldHunt.herdIdSeq=1;oldHunt.wildlifeLedger={initialPopulation:0,births:0,deaths:0,harvests:0};sim.savedRaw=JSON.stringify(oldHunt);sim.load();
   // silence every existing food/wood producer so the hunter lodge is the only delivery source
   sim.buildings.forEach(b => { if (b.type === 'plot' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false; });
   if (sim.resources.tools !== undefined) sim.resources.tools = 20; // keep 2.1 yield multiplier at 1 if tools slice is merged
@@ -5979,10 +5981,10 @@ simCount+=8;
   {pineId,pineLeft,pineMature,pineSaved,cutLot:cutLot?{amount:cutLot.amount,kind:cutLot.kind}:null,yield:pineRec?sim.treeLumberYield(pineRec):null});
 }
 {
- // 鹿群区域种群：默认关闭不改变旧经济；开启后狩猎扣种群、繁殖/死亡守恒、存读不重复。
+ // 鹿群区域种群：新世界默认启用；狩猎扣种群、繁殖/死亡守恒、存读不重复。
  const sim=boot(7);simCount++;
  sim.save();const empty=JSON.parse(sim.savedRaw);
- check('HERD 默认场景不启用鹿群：存档 herds 为空且保存 wildlife=false，旧狩猎经济口径不变',sim.herds.length===0&&Array.isArray(empty.herds)&&empty.herds.length===0&&empty.features?.wildlife===false,
+ check('HERD 新世界默认启用鹿群，首次存档保留实际种群与开关',sim.herds.length===1&&Array.isArray(empty.herds)&&empty.herds.length===1&&empty.features?.wildlife===true,
   {herds:sim.herds.length,saved:empty.herds?.length,wildlife:empty.features?.wildlife});
  sim.SCENARIO.features.wildlife=true;
  sim.ensureWildlife();
@@ -6060,7 +6062,8 @@ simCount+=8;
   !!rh&&rh.adults+rh.juveniles===rh.population&&repaired.wildlifeBalanced(),
   {pop:rh?.population,adults:rh?.adults,juveniles:rh?.juveniles,balanced:repaired.wildlifeBalanced()});
  const base=boot(7);simCount++;base.save();
- const w=boot(7);simCount++;w.SCENARIO.features.wildlife=true;w.savedRaw=base.savedRaw;w.load();
+ const historical=JSON.parse(base.savedRaw);historical.features.wildlife=false;historical.herds=[];historical.herdIdSeq=1;historical.wildlifeLedger={initialPopulation:0,births:0,deaths:0,harvests:0};
+ const w=boot(7);simCount++;w.savedRaw=JSON.stringify(historical);w.load();
  check('HERD3.1 显式关闭存档优先于 wildlife 地址入口，不凭空初始化鹿群',
   w.SCENARIO.features.wildlife===false&&w.herds.length===0&&w.wildlifeBalanced(),
   {herds:w.herds.length,pop:w.herds[0]?.population,balanced:w.wildlifeBalanced()});

@@ -139,12 +139,13 @@ function forageTicket(b,v,limit=9){
 }
 function forageLeft(b){return forageTicket(b,null,Infinity).reduce((n,t)=>n+t.amount,0)>1e-7}
 function forageDebit(parts,limit){
- const state=forageSeasonState();
+ const state=forageSeasonState(),perTree=foragePolicy().perTreeSeasonYield??1.5;
  let taken=0;
  for(const part of parts){
   if(taken>=limit-1e-7)break;
-  if(removedForest.has(part.i)||grid[treePositions[part.i].cell].build)continue;
-  const take=Math.min(part.amount,limit-taken);
+  if(part.season!==state.key||removedForest.has(part.i)||grid[treePositions[part.i].cell].build)continue;
+  const remaining=perTree-(state.used[part.i]||0);
+  const take=Math.min(part.amount,limit-taken,remaining);
   if(take<=1e-7)continue;
   state.used[part.i]=(state.used[part.i]||0)+take;
   state.huts[part.hut]=(state.huts[part.hut]||0)+take;
