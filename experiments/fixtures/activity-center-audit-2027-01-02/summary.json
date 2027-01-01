@@ -1,0 +1,451 @@
+{
+  "generatedAt": "2027-01-01T19:43:28.607Z",
+  "fixtureHash": "ded97f5494a7923b",
+  "arms": [
+    {
+      "arm": "baseline",
+      "years": 1,
+      "snapshot": {
+        "hash": "ded97f5494a7923b",
+        "seed": 77,
+        "startTime": 4320,
+        "pop": 32,
+        "completedBuildings": 58,
+        "homeKeys": 32
+      },
+      "movement": {
+        "totalDist": 8042.88,
+        "byGroup": {
+          "haul": 5612.3,
+          "commute": 1669.91,
+          "work": 98.5,
+          "idle": 662.17
+        },
+        "byRole": {
+          "barn": 10.51,
+          "no-job": 6264.12,
+          "farm": 152.56,
+          "gather": 410.74,
+          "lumber": 857.91,
+          "mine": 216.27,
+          "bakery": 68.28,
+          "mill": 36.04,
+          "blacksmith": 2.76,
+          "woodcutter": 23.73
+        },
+        "movedSamples": 8734
+      },
+      "commute": {
+        "samples": 1504,
+        "meanHomeJobDist": 6.33,
+        "far12Samples": 44,
+        "homeJobDistSum": 9516.28,
+        "far4Samples": 1182,
+        "far8Samples": 355,
+        "far8Share": 0.24,
+        "moveDist": 1667.9,
+        "byRole": {
+          "farm": {
+            "samples": 133,
+            "meanHomeJobDist": 8
+          },
+          "gather": {
+            "samples": 350,
+            "meanHomeJobDist": 7.28
+          },
+          "lumber": {
+            "samples": 730,
+            "meanHomeJobDist": 5.31
+          },
+          "mine": {
+            "samples": 184,
+            "meanHomeJobDist": 7.77
+          },
+          "bakery": {
+            "samples": 60,
+            "meanHomeJobDist": 4.8
+          },
+          "mill": {
+            "samples": 28,
+            "meanHomeJobDist": 8.25
+          },
+          "woodcutter": {
+            "samples": 19,
+            "meanHomeJobDist": 4.12
+          }
+        }
+      },
+      "work": {
+        "samples": 2323,
+        "meanHomeJobDist": 6.67,
+        "far8Samples": 833,
+        "far8Share": 0.36,
+        "byRole": {
+          "woodcutter": {
+            "samples": 36,
+            "meanHomeJobDist": 3.42
+          },
+          "gather": {
+            "samples": 596,
+            "meanHomeJobDist": 7.6
+          },
+          "farm": {
+            "samples": 768,
+            "meanHomeJobDist": 7.82
+          },
+          "lumber": {
+            "samples": 761,
+            "meanHomeJobDist": 4.87
+          },
+          "barn": {
+            "samples": 28,
+            "meanHomeJobDist": 9.49
+          },
+          "mine": {
+            "samples": 54,
+            "meanHomeJobDist": 8.14
+          },
+          "bakery": {
+            "samples": 36,
+            "meanHomeJobDist": 4.15
+          },
+          "mill": {
+            "samples": 20,
+            "meanHomeJobDist": 6.11
+          },
+          "blacksmith": {
+            "samples": 24,
+            "meanHomeJobDist": 5.89
+          }
+        }
+      },
+      "idle": {
+        "samples": 2305,
+        "meanHomeDist": 6.68,
+        "far8Samples": 647,
+        "far8Share": 0.28
+      },
+      "haul": {
+        "moveDist": 5606.12,
+        "farHomeMoveDist": 3068.8,
+        "farHomeShare": 0.55,
+        "farHomeSamples": 2877
+      },
+      "jobs": {
+        "distinctJobIdsTotal": 159,
+        "maxDistinctJobIds": 11,
+        "switchSamples": 134
+      },
+      "end": {
+        "time": 4680,
+        "pop": 32,
+        "food": 335.39,
+        "wood": 243,
+        "stone": 10,
+        "ore": 0,
+        "tools": 18,
+        "firewood": 10.46,
+        "completedBuildings": 59,
+        "obsHash": "5cdad94b1289ff3f"
+      }
+    },
+    {
+      "arm": "home",
+      "years": 1,
+      "snapshot": {
+        "hash": "ded97f5494a7923b",
+        "seed": 77,
+        "startTime": 4320,
+        "pop": 32,
+        "completedBuildings": 58,
+        "homeKeys": 32
+      },
+      "movement": {
+        "totalDist": 8127.07,
+        "byGroup": {
+          "haul": 5266.36,
+          "commute": 2086.23,
+          "work": 108.25,
+          "idle": 666.22
+        },
+        "byRole": {
+          "barn": 10.51,
+          "no-job": 5922.21,
+          "lumber": 983.36,
+          "gather": 541.54,
+          "farm": 257.77,
+          "mine": 245.67,
+          "bakery": 109.66,
+          "mill": 36.79,
+          "blacksmith": 0.75,
+          "woodcutter": 18.83
+        },
+        "movedSamples": 8783
+      },
+      "commute": {
+        "samples": 1857,
+        "meanHomeJobDist": 5.27,
+        "far12Samples": 9,
+        "homeJobDistSum": 9794.3,
+        "far4Samples": 1097,
+        "far8Samples": 355,
+        "far8Share": 0.19,
+        "moveDist": 2083.84,
+        "byRole": {
+          "lumber": {
+            "samples": 831,
+            "meanHomeJobDist": 4.39
+          },
+          "gather": {
+            "samples": 456,
+            "meanHomeJobDist": 6.76
+          },
+          "farm": {
+            "samples": 223,
+            "meanHomeJobDist": 5.54
+          },
+          "mine": {
+            "samples": 213,
+            "meanHomeJobDist": 6.12
+          },
+          "bakery": {
+            "samples": 90,
+            "meanHomeJobDist": 3.8
+          },
+          "mill": {
+            "samples": 30,
+            "meanHomeJobDist": 4.12
+          },
+          "woodcutter": {
+            "samples": 14,
+            "meanHomeJobDist": 4.56
+          }
+        }
+      },
+      "work": {
+        "samples": 2278,
+        "meanHomeJobDist": 5.3,
+        "far8Samples": 555,
+        "far8Share": 0.24,
+        "byRole": {
+          "woodcutter": {
+            "samples": 59,
+            "meanHomeJobDist": 4.48
+          },
+          "gather": {
+            "samples": 559,
+            "meanHomeJobDist": 5.77
+          },
+          "farm": {
+            "samples": 768,
+            "meanHomeJobDist": 5.61
+          },
+          "lumber": {
+            "samples": 734,
+            "meanHomeJobDist": 4.49
+          },
+          "barn": {
+            "samples": 28,
+            "meanHomeJobDist": 9.49
+          },
+          "bakery": {
+            "samples": 43,
+            "meanHomeJobDist": 4.29
+          },
+          "mine": {
+            "samples": 49,
+            "meanHomeJobDist": 6.25
+          },
+          "mill": {
+            "samples": 20,
+            "meanHomeJobDist": 5.17
+          },
+          "blacksmith": {
+            "samples": 18,
+            "meanHomeJobDist": 6.27
+          }
+        }
+      },
+      "idle": {
+        "samples": 2317,
+        "meanHomeDist": 6.48,
+        "far8Samples": 521,
+        "far8Share": 0.22
+      },
+      "haul": {
+        "moveDist": 5260.92,
+        "farHomeMoveDist": 2697.65,
+        "farHomeShare": 0.51,
+        "farHomeSamples": 2526
+      },
+      "jobs": {
+        "distinctJobIdsTotal": 161,
+        "maxDistinctJobIds": 9,
+        "switchSamples": 138
+      },
+      "end": {
+        "time": 4680,
+        "pop": 32,
+        "food": 333.39,
+        "wood": 244,
+        "stone": 10,
+        "ore": 0,
+        "tools": 18,
+        "firewood": 16.46,
+        "completedBuildings": 59,
+        "obsHash": "c3090fd60ccf6448"
+      }
+    },
+    {
+      "arm": "blend",
+      "years": 1,
+      "snapshot": {
+        "hash": "ded97f5494a7923b",
+        "seed": 77,
+        "startTime": 4320,
+        "pop": 32,
+        "completedBuildings": 58,
+        "homeKeys": 32
+      },
+      "movement": {
+        "totalDist": 8112.6,
+        "byGroup": {
+          "haul": 5451.86,
+          "commute": 1934.01,
+          "work": 111.72,
+          "idle": 615.01
+        },
+        "byRole": {
+          "barn": 10.51,
+          "no-job": 6056.52,
+          "lumber": 1056.61,
+          "farm": 226.76,
+          "gather": 386.05,
+          "mine": 225.09,
+          "bakery": 119.78,
+          "mill": 3.55,
+          "blacksmith": 11.18,
+          "woodcutter": 16.59
+        },
+        "movedSamples": 8734
+      },
+      "commute": {
+        "samples": 1729,
+        "meanHomeJobDist": 5.33,
+        "far12Samples": 25,
+        "homeJobDistSum": 9223.86,
+        "far4Samples": 987,
+        "far8Samples": 392,
+        "far8Share": 0.23,
+        "moveDist": 1931.83,
+        "byRole": {
+          "lumber": {
+            "samples": 888,
+            "meanHomeJobDist": 4.48
+          },
+          "farm": {
+            "samples": 202,
+            "meanHomeJobDist": 4.45
+          },
+          "gather": {
+            "samples": 324,
+            "meanHomeJobDist": 6.45
+          },
+          "mine": {
+            "samples": 194,
+            "meanHomeJobDist": 8.5
+          },
+          "bakery": {
+            "samples": 100,
+            "meanHomeJobDist": 4.58
+          },
+          "woodcutter": {
+            "samples": 13,
+            "meanHomeJobDist": 5
+          },
+          "blacksmith": {
+            "samples": 8,
+            "meanHomeJobDist": 10.82
+          }
+        }
+      },
+      "work": {
+        "samples": 2363,
+        "meanHomeJobDist": 5.48,
+        "far8Samples": 479,
+        "far8Share": 0.2,
+        "byRole": {
+          "woodcutter": {
+            "samples": 60,
+            "meanHomeJobDist": 3.86
+          },
+          "gather": {
+            "samples": 644,
+            "meanHomeJobDist": 5.85
+          },
+          "farm": {
+            "samples": 756,
+            "meanHomeJobDist": 6.06
+          },
+          "lumber": {
+            "samples": 717,
+            "meanHomeJobDist": 4.43
+          },
+          "barn": {
+            "samples": 28,
+            "meanHomeJobDist": 9.49
+          },
+          "bakery": {
+            "samples": 50,
+            "meanHomeJobDist": 3.85
+          },
+          "mine": {
+            "samples": 54,
+            "meanHomeJobDist": 6.47
+          },
+          "mill": {
+            "samples": 30,
+            "meanHomeJobDist": 5.61
+          },
+          "blacksmith": {
+            "samples": 24,
+            "meanHomeJobDist": 8.98
+          }
+        }
+      },
+      "idle": {
+        "samples": 2147,
+        "meanHomeDist": 6.87,
+        "far8Samples": 630,
+        "far8Share": 0.29
+      },
+      "haul": {
+        "moveDist": 5445.73,
+        "farHomeMoveDist": 2717.85,
+        "farHomeShare": 0.5,
+        "farHomeSamples": 2569
+      },
+      "jobs": {
+        "distinctJobIdsTotal": 155,
+        "maxDistinctJobIds": 13,
+        "switchSamples": 137
+      },
+      "end": {
+        "time": 4680,
+        "pop": 32,
+        "food": 324.39,
+        "wood": 240,
+        "stone": 10,
+        "ore": 1,
+        "tools": 19,
+        "firewood": 22.46,
+        "completedBuildings": 59,
+        "obsHash": "92013f86632801e0"
+      }
+    }
+  ],
+  "repeat": {
+    "arm": "baseline",
+    "identical": true
+  }
+}
