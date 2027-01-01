@@ -177,9 +177,12 @@ function commitVillagerInstances(){
 let _homeSpotsCache=null,_homeSpotsKey='',_spotsVersion=0;function getHomeSpots(){const key=_spotsVersion+':'+buildings.length+':'+buildings.reduce((n,b)=>n+(b.progress<1?1:0),0)+':'+clearedRock.size;if(_homeSpotsCache&&key===_homeSpotsKey)return _homeSpotsCache;const out=[],cx=Math.floor(1.8+HALF_W),cz=Math.floor(1.8+HALF_H);for(let dz=-3;dz<=3;dz++)for(let dx=-3;dx<=3;dx++){const x=cx+dx,z=cz+dz;if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;const t=grid[z*GRID_W+x];if(t&&t.type!=='water'&&t.type!=='rock'&&!t.build&&Math.hypot(t.wx-1.8,t.wz-1.8)>.9)out.push({x:t.wx,z:t.wz})}out.sort((a,b)=>Math.hypot(a.x-1.8,a.z-1.8)-Math.hypot(b.x-1.8,b.z-1.8));_homeSpotsCache=out;_homeSpotsKey=key;return out}
 let homeSpotCursor=0;
 function spawnVillager(){const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF_H)*GRID_W+Math.floor(s.x+HALF_W)];return t&&!t.build});const spot=spots.length?spots[homeSpotCursor++%spots.length]:{x:1.5,z:1.5};const v=makeVillager(villagers.length);v.slot=_nextVillagerSlot<VILLAGER_CAPACITY?_nextVillagerSlot++:-1;v.x=spot.x;v.z=spot.z;v.homeX=spot.x;v.homeZ=spot.z;v.tx=spot.x;v.tz=spot.z;v.mesh.position.set(v.x,heightAt(v.x,v.z),v.z);villagers.push(v);assignHome(v);syncVillagerInstance(v);commitVillagerInstances();return v}
-// 移除最后一名居民（健康恶化时的流失，不调用 rnd，保持确定性）。
-// 只弹出数组末尾：末尾村民持有最近分配的实例槽位（若有），收缩 _nextVillagerSlot 即可安全隐藏其渲染。
-function removeLastVillager(){if(!villagers.length)return null;const v=villagers[villagers.length-1];releaseHome(v);releaseVillager(v);if(v.slot>=0){_nextVillagerSlot=Math.max(0,Math.min(_nextVillagerSlot,v.slot));v.slot=-1}villagers.pop();commitVillagerInstances();return v}
+// The last villager owns the last occupied instance slot (or no render slot).
+// Save restoration discards the old-world render slot without settling its old
+// jobs or cargo into the newly restored inventory.
+function discardLastVillagerSlot(){if(!villagers.length)return null;const v=villagers.pop();if(v.slot>=0){_nextVillagerSlot=Math.max(0,Math.min(_nextVillagerSlot,v.slot));v.slot=-1}commitVillagerInstances();return v}
+// Health-driven departures still release their real housing and work claims.
+function removeLastVillager(){if(!villagers.length)return null;const v=villagers[villagers.length-1];releaseHome(v);releaseVillager(v);return discardLastVillagerSlot()}
 
 // ===== R3 P1-1 住房入住语义（最小床位账，2026-12-29 实验分支）=====
 // 议事厅床位与民居床位在建筑定义/床位账单点维护；民居按建筑定义（含石基变体）提供床位。

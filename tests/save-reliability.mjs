@@ -49,7 +49,7 @@ function boot({saved,legacy,query='',getFail=false,lateFault=false}={}){
   document:doc,THREE:stub(),OrbitControls:class{constructor(){this.target=stub();}update(){}}
  };
  sandbox.window=sandbox;vm.createContext(sandbox);
- new vm.Script(src+"\nglobalThis.__saveProbe={save,load,newWorld,startFreshWorld,get world(){return WORLD},get rng(){return seed},set rng(v){seed=v},get year(){return year},set year(v){year=v},get resources(){return resources},get paused(){return lessonPaused},get blocked(){return typeof persistenceLoadBlocked!=='undefined'&&persistenceLoadBlocked},get writesBlocked(){return typeof persistenceWriteBlocked!=='undefined'&&persistenceWriteBlocked},get challenge(){return lesson},attachChallengeTask,get speed(){return gameSpeed}};").runInContext(sandbox,{timeout:15000});
+ new vm.Script(src+"\nglobalThis.__saveProbe={save,load,newWorld,startFreshWorld,get world(){return WORLD},get rng(){return seed},set rng(v){seed=v},get year(){return year},set year(v){year=v},get resources(){return resources},get buildings(){return buildings},get villagers(){return villagers},get people(){return p2.people},popCap,admitVillagers,removeLastVillager,get paused(){return lessonPaused},get blocked(){return typeof persistenceLoadBlocked!=='undefined'&&persistenceLoadBlocked},get writesBlocked(){return typeof persistenceWriteBlocked!=='undefined'&&persistenceWriteBlocked},get challenge(){return lesson},attachChallengeTask,get speed(){return gameSpeed}};").runInContext(sandbox,{timeout:15000});
  return {sim:sandbox.__saveProbe,sandbox,els,store,reads,writes,removes,fault,events,timers,doc,loc,warnings,get loop(){return loop;},node,
   fireHidden(){doc.hidden=true;for(const e of events)if(e.event==='visibilitychange')e.fn();},
   fireAuto(){for(const e of timers)if(e.ms===5000)e.fn();}
@@ -75,6 +75,93 @@ check('normal native state roundtrip preserves world ID/seed/RNG/resources/chall
  const x=boot({saved,query:'?seed=999'});assert.equal(x.sandbox.__frostReady,true);assert.equal(x.sim.world.id,data.world.id);assert.equal(x.sim.world.seed,data.world.seed);
  assert.equal(x.sim.rng,data.rngState);assert.equal(x.sim.resources.wood,data.resources.wood);assert.equal(x.sim.year,data.year);assert.ok(x.sim.challenge);assert.ok(x.loop);
  x.fireAuto();assert.equal(JSON.parse(x.store.get(SLOT)).world.id,data.world.id);
+});
+check('native roster survives temporarily reduced housing on cold and in-process reads',()=>{
+ const x=boot({query:'?seed=37'}),api=x.sandbox.GameAPI;
+ x.sim.people.setEnabled(true);
+ const [gx,gz,rot]=api.sites('dorm',1)[0];
+ const placed=api.execute({type:'build',building:'dorm',x:gx,z:gz,rot});
+ assert.ok(placed.ok,JSON.stringify(placed));
+ const dorm=x.sim.buildings.find(b=>b.id===placed.result.buildingId);
+ for(let i=0;i<12&&dorm.progress<1;i++)assert.ok(api.advance(5).ok);
+ assert.equal(dorm.progress,1);
+ assert.equal(x.sim.popCap(),9);
+ assert.equal(x.sim.admitVillagers(2,{exact:true}).length,2);
+ assert.equal(x.sim.villagers.length,7);
+ assert.equal(x.sim.save(),true);
+ const familyRaw=x.store.get(SLOT),activeFamily=boot({saved:familyRaw});
+ assert.equal(activeFamily.sim.people.enabled,true);
+ assert.equal(activeFamily.sim.villagers.length,7);
+ // Native school records serialize ages to three decimals. Compare their
+ // precision rather than requiring live floating-point ages bit-for-bit.
+ const nativeAges=JSON.parse(familyRaw).resources.schoolState.ages;
+ nativeAges.forEach((age,i)=>{if(Number.isFinite(age))assert.equal(activeFamily.sim.villagers[i].age,age)});
+ assert.deepEqual(Array.from(activeFamily.sim.villagers,v=>activeFamily.sim.people.ageYears(v).toFixed(9)),
+  Array.from(x.sim.villagers,v=>x.sim.people.ageYears(v).toFixed(9)));
+ // The supported debug option can be turned off with residents still in the
+ // saved roster. This persistently exercises over-cap without mutating count
+ // fields or depending on an unrelated dorm pause/demolition bug.
+ x.sim.people.setEnabled(false);
+ assert.equal(x.sim.popCap(),5);
+ assert.equal(x.sim.save(),true);
+ const raw=x.store.get(SLOT),prior=JSON.parse(raw);
+ const y=boot({saved:raw});
+ assert.equal(y.sandbox.__frostReady,true);
+ assert.equal(y.sim.popCap(),5);
+ assert.equal(y.sim.villagers.length,7);
+ assert.equal(y.sim.resources.food,prior.resources.food);
+ assert.equal(y.sim.resources.wood,prior.resources.wood);
+ assert.equal(y.sim.world.id,prior.world.id);
+ assert.ok(y.sim.buildings.some(b=>b.id===dorm.id&&b.type==='dorm'));
+ assert.deepEqual(Array.from(y.sim.villagers,v=>v.readyAt),prior.readyTimes);
+ assert.equal(y.sim.admitVillagers(1,{exact:true}).length,0);
+ assert.equal(y.sim.save(),true);
+ assert.equal(JSON.parse(y.store.get(SLOT)).population,7);
+ const active=boot({query:'?seed=37'});
+ active.store.set(SLOT,raw);
+ assert.equal(active.sim.load(),true);
+ assert.equal(active.sim.villagers.length,7);
+ assert.equal(active.sim.villagers[6].readyAt,prior.readyTimes[6]);
+ assert.equal(active.sim.resources.food,prior.resources.food);
+});
+check('a smaller native roster is restored exactly without issuing old-runtime stock refunds',()=>{
+ const x=boot({query:'?seed=37'});
+ while(x.sim.villagers.length>3)x.sim.removeLastVillager();
+ assert.equal(x.sim.save(),true);
+ const raw=x.store.get(SLOT),prior=JSON.parse(raw);
+ assert.equal(prior.population,3);
+ const y=boot({saved:raw});
+ assert.equal(y.sim.villagers.length,3);
+ const running=boot({query:'?seed=37'});
+ const discarded=running.sim.villagers.at(-1);
+ discarded.job={workers:[],materialsInTransit:2};discarded.state='toSupply';discarded.carry='wood';discarded.carryAmount=2;
+ running.store.set(SLOT,raw);
+ assert.equal(running.sim.load(),true);
+ assert.equal(running.sim.villagers.length,3);
+ assert.equal(running.sim.resources.wood,prior.resources.wood);
+});
+check('explicit empty native roster is not replaced with five starter villagers',()=>{
+ const x=boot({query:'?seed=37'});
+ while(x.sim.villagers.length)x.sim.removeLastVillager();
+ assert.equal(x.sim.save(),true);
+ const raw=x.store.get(SLOT);
+ assert.equal(JSON.parse(raw).population,0);
+ assert.equal(boot({saved:raw}).sim.villagers.length,0);
+});
+check('uncorroborated legacy scalar count stays capped and absent count defaults to five',()=>{
+ const legacy={...data,population:7};
+ delete legacy.homeHouses;delete legacy.readyTimes;delete legacy.farmPosts;
+ assert.equal(boot({saved:JSON.stringify(legacy)}).sim.villagers.length,5);
+ delete legacy.population;
+ assert.equal(boot({saved:JSON.stringify(legacy)}).sim.villagers.length,5);
+});
+check('impossible scalar and contradictory native roster fail closed before allocation',()=>{
+ for(const population of [Number.MAX_SAFE_INTEGER,1.5,-1,7]){
+  const raw=JSON.stringify({...data,population});
+  const x=boot({saved:raw});
+  expectClosed(x,raw);
+  assert.ok(x.warnings.some(w=>w.includes('存档人口')),x.warnings.join('; '));
+ }
 });
 check('storage write throws: explicit false; old bytes untouched; retry succeeds only on real write',()=>{
  const x=boot({saved});const last=x.store.get(SLOT);x.sim.resources.wood+=9;x.fault.set=true;

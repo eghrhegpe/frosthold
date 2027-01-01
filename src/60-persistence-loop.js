@@ -85,7 +85,7 @@ function save(){
  }catch(e){reportPersistenceWriteError(e);return false;}
 }
 function loadOnce(rawOverride=null){
- let d=null,normalizedBuildings=null,restoredBuildingIdSeq=0,restoredCropBatchSeq=0,normalizedTrees=null,restoredTreeSeq=0,normalizedHerds=null,restoredHerdSeq=0,restoredWildlifeLedger=null,savedWildlifeFlag=null;
+ let d=null,normalizedBuildings=null,restoredBuildingIdSeq=0,restoredCropBatchSeq=0,normalizedTrees=null,restoredTreeSeq=0,normalizedHerds=null,restoredHerdSeq=0,restoredWildlifeLedger=null,savedWildlifeFlag=null,savedPopulation=5,hasNativeRoster=false;
  // 阶段 1（只解析/迁移/预验证，不写任何游戏状态）：失败直接拒绝整次加载。
  try{
   const overrideIsObject=rawOverride!=null&&typeof rawOverride==='object';
@@ -98,6 +98,19 @@ function loadOnce(rawOverride=null){
   if(overrideIsObject&&d===rawSave){/* 解析对象直接复用；下面预验证/恢复会修改 d，调用方必须传独立副本 */}
   if(d&&d.world&&Number.isInteger(d.world.seed)&&(d.world.seed>>>0)!==WORLD.seed)throw new Error(`存档世界种子 ${d.world.seed} 与当前地图种子 ${WORLD.seed} 不一致`);
   if(d){
+   // Bound untrusted allocation by a loose physical maximum: one maximum-size
+   // household per map cell, plus the hall. This is not a simulation growth cap.
+   const populationBound=HALL_BEDS+grid.length*Math.max(buildingDefs.house.beds,buildingDefs.stoneHouse.beds,FAMILY_DORM_CAP);
+   if(d.population!==undefined){
+    savedPopulation=d.population;
+    if(!Number.isSafeInteger(savedPopulation)||savedPopulation<0||savedPopulation>populationBound)throw new Error('存档人口数无效');
+    const hasReady=Array.isArray(d.readyTimes),hasFarmPosts=Array.isArray(d.farmPosts);
+    hasNativeRoster=hasReady&&hasFarmPosts&&d.readyTimes.length===savedPopulation&&d.farmPosts.length===savedPopulation;
+    // Older saves lack one or more per-person arrays. Preserve their bounded
+    // scalar migration. A complete modern save may infer malformed home
+    // assignments independently, but its roster arrays must agree in length.
+    if(hasReady&&hasFarmPosts&&Array.isArray(d.homeHouses)&&!hasNativeRoster)throw new Error('存档人口与居民记录不一致');
+   }
    // 场景功能开关随本局存档恢复：明确保存的 wildlife 优先；旧档有鹿群但无 features 时推断启用。
    const fw=d.features&&typeof d.features.wildlife==='boolean'?d.features.wildlife:null;
    savedWildlifeFlag=fw??(Array.isArray(d.herds)&&d.herds.length>0);
@@ -265,7 +278,11 @@ function loadOnce(rawOverride=null){
  shadowDirty=true;_spotsVersion++;}catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取失败',e);return false;}
  // 阶段 3：人口、岗位与家庭收尾（只在完整恢复成功后执行）。
  try{
- while(villagers.length<Math.min(d.population||5,popCap()))spawnVillager();villagers.forEach((v,i)=>{
+ // Capacity restricts new admissions, not the restoration of existing
+ // residents. Legacy scalar-only saves retain the historical capped fallback.
+ const restoreCount=hasNativeRoster?savedPopulation:Math.min(savedPopulation||5,popCap());
+ if(hasNativeRoster)while(villagers.length>restoreCount)discardLastVillagerSlot();
+ while(villagers.length<restoreCount)spawnVillager();villagers.forEach((v,i)=>{
  v.readyAt=d.readyTimes?.[i]||0;
  const xy=d.posts?.[i],p=xy&&buildings.find(b=>b.x===xy[0]&&b.z===xy[1]);
  v.post=workOptions.posts&&p?.type==='lumber'&&p.progress>=1&&p.active!==false?p:null;
