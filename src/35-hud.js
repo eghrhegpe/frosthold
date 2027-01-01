@@ -65,11 +65,14 @@ function storageGlobalUsed(except){
 function storageGlobalLeft(except,already=0){
  return Math.max(0,foodCap()-storageGlobalUsed(except)-already);
 }
-function storageRoom(store,except){
- if(store?.active===false)return 0;
+function storageGlobalRoomForLot(lot){
  // 生产链容量要求：全局为磨坊面粉成品保留余量，避免粮食占满后磨完无处入库。
- const rawSlack=except?.kind==='rawGrain'?SCENARIO.policies.storage.millOutputHeadroom:0;
- const globalRoom=foodCap()-storageGlobalUsed(except)-rawSlack;
+ const rawSlack=lot?.kind==='rawGrain'?SCENARIO.policies.storage.millOutputHeadroom:0;
+ return foodCap()-storageGlobalUsed(lot)-rawSlack;
+}
+function storageRoom(store,except,globalRoomForQuery=null){
+ if(store?.active===false)return 0;
+ const globalRoom=globalRoomForQuery?globalRoomForQuery():storageGlobalRoomForLot(except);
  return Math.max(0,Math.min(storageLocalRoom(store,except),globalRoom));
 }
 function refreshHUD(){syncStockpile();
