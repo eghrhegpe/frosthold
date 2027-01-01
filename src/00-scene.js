@@ -62,6 +62,8 @@ let seed=WORLD_BOOT.seed;
 function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 const bootWorld=createWorld({seed:WORLD_BOOT.seed,width:WORLD_BOOT.width,height:WORLD_BOOT.height,id:WORLD_BOOT.id});
 const grid=bootWorld.grid;
+// 按格交通流量：规则网格用稠密 Uint32Array 运行时计数，存档只写非零格。
+let trafficCounts=new Uint32Array(GRID_W*GRID_H),trafficLoaded=new Uint32Array(GRID_W*GRID_H);
 let WORLD={id:bootWorld.id,seed:bootWorld.seed,width:bootWorld.width,height:bootWorld.height,name:WORLD_BOOT.name||null,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION};
 seed=bootWorld.rngState;
 function heightAt(x,z){return .12*Math.sin(x*.55)*Math.cos(z*.38)+.08*Math.sin(z*.7)}

@@ -1,0 +1,315 @@
+{
+  "note": "Synthetic pressure benchmark on an experimental 64x64 world (WORLD_MAX_SIZE patched in memory only). Buildings are seeded via sim.seedBuild and staffLimit is raised so all synthetic villagers can be employed; resources are seeded high. This measures CPU/query scaling, NOT legal economic sustainability.",
+  "builtAt": "2027-01-01T17:44:50.482Z",
+  "seconds": 30,
+  "dt": 0.05,
+  "pops": [
+    50,
+    100,
+    200
+  ],
+  "results": [
+    {
+      "targetPop": 50,
+      "seconds": 30,
+      "ticks": 600,
+      "bootMs": 388,
+      "setupMs": 18.3,
+      "totalMs": 1138.5,
+      "perTickMs": 1.898,
+      "perPopTickMicros": 37.95,
+      "perPopSecondMs": 0.759,
+      "firstTickMs": 471.9,
+      "medianTickMs": 0.76,
+      "p95TickMs": 2.95,
+      "maxTickMs": 471.9,
+      "town": {
+        "counts": {
+          "house": 17,
+          "gather": 4,
+          "lumber": 3,
+          "woodcutter": 2,
+          "mine": 2,
+          "blacksmith": 2,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 2,
+          "barn": 1
+        },
+        "placed": {
+          "house": 17,
+          "gather": 4,
+          "lumber": 3,
+          "woodcutter": 2,
+          "mine": 2,
+          "blacksmith": 2,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 2,
+          "barn": 1
+        },
+        "limited": {},
+        "totalBuildings": 35,
+        "perJobSlots": 7,
+        "grid": {
+          "w": 64,
+          "h": 64
+        },
+        "trees": 1555,
+        "initialBuildings": 36,
+        "population": 50
+      },
+      "final": {
+        "time": 30,
+        "pop": 51,
+        "idle": 3,
+        "states": {
+          "building": 1,
+          "return": 2,
+          "working": 21,
+          "idle": 3,
+          "toWork": 22,
+          "toPickup": 2
+        },
+        "buildings": 36,
+        "groundLots": 5,
+        "food": 999963,
+        "wood": 10000
+      },
+      "query": {
+        "calls": {
+          "reachableApproach": 261,
+          "offerBuildingInputSupply": 178,
+          "buildingInputIncoming": 1186,
+          "productionTargets": 1002,
+          "buildingInputIncomingTotal": 1180,
+          "productionQueue": 116,
+          "findPath": 19
+        },
+        "lotsScanned": {
+          "buildingInputIncoming": 2266,
+          "buildingInputIncomingTotal": 2222
+        },
+        "callsPerTick": {
+          "reachableApproach": 0.43,
+          "offerBuildingInputSupply": 0.3,
+          "buildingInputIncoming": 1.98,
+          "productionTargets": 1.67,
+          "buildingInputIncomingTotal": 1.97,
+          "productionQueue": 0.19,
+          "findPath": 0.03
+        },
+        "callsPerPopTick": {
+          "reachableApproach": 0.009,
+          "offerBuildingInputSupply": 0.006,
+          "buildingInputIncoming": 0.04,
+          "productionTargets": 0.033,
+          "buildingInputIncomingTotal": 0.039,
+          "productionQueue": 0.004,
+          "findPath": 0.001
+        }
+      }
+    },
+    {
+      "targetPop": 100,
+      "seconds": 30,
+      "ticks": 600,
+      "bootMs": 310.2,
+      "setupMs": 18,
+      "totalMs": 2834.9,
+      "perTickMs": 4.725,
+      "perPopTickMicros": 47.25,
+      "perPopSecondMs": 0.945,
+      "firstTickMs": 765.5,
+      "medianTickMs": 1.819,
+      "p95TickMs": 10.2,
+      "maxTickMs": 765.5,
+      "town": {
+        "counts": {
+          "house": 34,
+          "gather": 7,
+          "lumber": 5,
+          "woodcutter": 4,
+          "mine": 3,
+          "blacksmith": 3,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 2,
+          "barn": 1
+        },
+        "placed": {
+          "house": 34,
+          "gather": 7,
+          "lumber": 5,
+          "woodcutter": 4,
+          "mine": 3,
+          "blacksmith": 3,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 2,
+          "barn": 1
+        },
+        "limited": {},
+        "totalBuildings": 61,
+        "perJobSlots": 8,
+        "grid": {
+          "w": 64,
+          "h": 64
+        },
+        "trees": 1555,
+        "initialBuildings": 62,
+        "population": 100
+      },
+      "final": {
+        "time": 30,
+        "pop": 101,
+        "idle": 19,
+        "states": {
+          "building": 1,
+          "idle": 19,
+          "working": 53,
+          "toWork": 25,
+          "toPickup": 3
+        },
+        "buildings": 62,
+        "groundLots": 6,
+        "food": 999937,
+        "wood": 10000
+      },
+      "query": {
+        "calls": {
+          "reachableApproach": 2264,
+          "offerBuildingInputSupply": 672,
+          "buildingInputIncoming": 6563,
+          "productionTargets": 5062,
+          "buildingInputIncomingTotal": 5734,
+          "productionQueue": 395,
+          "findPath": 68
+        },
+        "lotsScanned": {
+          "buildingInputIncoming": 12661,
+          "buildingInputIncomingTotal": 11000
+        },
+        "callsPerTick": {
+          "reachableApproach": 3.77,
+          "offerBuildingInputSupply": 1.12,
+          "buildingInputIncoming": 10.94,
+          "productionTargets": 8.44,
+          "buildingInputIncomingTotal": 9.56,
+          "productionQueue": 0.66,
+          "findPath": 0.11
+        },
+        "callsPerPopTick": {
+          "reachableApproach": 0.038,
+          "offerBuildingInputSupply": 0.011,
+          "buildingInputIncoming": 0.109,
+          "productionTargets": 0.084,
+          "buildingInputIncomingTotal": 0.096,
+          "productionQueue": 0.007,
+          "findPath": 0.001
+        }
+      }
+    },
+    {
+      "targetPop": 200,
+      "seconds": 30,
+      "ticks": 600,
+      "bootMs": 308.9,
+      "setupMs": 53.1,
+      "totalMs": 8115,
+      "perTickMs": 13.525,
+      "perPopTickMicros": 67.63,
+      "perPopSecondMs": 1.353,
+      "firstTickMs": 1905.7,
+      "medianTickMs": 4.527,
+      "p95TickMs": 17.596,
+      "maxTickMs": 1905.7,
+      "town": {
+        "counts": {
+          "house": 67,
+          "gather": 14,
+          "lumber": 10,
+          "woodcutter": 7,
+          "mine": 5,
+          "blacksmith": 5,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 2,
+          "barn": 2
+        },
+        "placed": {
+          "house": 67,
+          "gather": 14,
+          "lumber": 10,
+          "woodcutter": 7,
+          "mine": 5,
+          "blacksmith": 5,
+          "mill": 1,
+          "bakery": 1,
+          "granary": 2,
+          "barn": 2
+        },
+        "limited": {},
+        "totalBuildings": 114,
+        "perJobSlots": 8,
+        "grid": {
+          "w": 64,
+          "h": 64
+        },
+        "trees": 1555,
+        "initialBuildings": 115,
+        "population": 200
+      },
+      "final": {
+        "time": 30,
+        "pop": 201,
+        "idle": 41,
+        "states": {
+          "building": 1,
+          "toWork": 58,
+          "working": 94,
+          "return": 4,
+          "idle": 41,
+          "toPickup": 3
+        },
+        "buildings": 115,
+        "groundLots": 23,
+        "food": 999883,
+        "wood": 10000
+      },
+      "query": {
+        "calls": {
+          "reachableApproach": 7274,
+          "offerBuildingInputSupply": 1249,
+          "buildingInputIncoming": 18109,
+          "productionTargets": 14778,
+          "buildingInputIncomingTotal": 16027,
+          "productionQueue": 728,
+          "findPath": 117
+        },
+        "lotsScanned": {
+          "buildingInputIncoming": 68323,
+          "buildingInputIncomingTotal": 60220
+        },
+        "callsPerTick": {
+          "reachableApproach": 12.12,
+          "offerBuildingInputSupply": 2.08,
+          "buildingInputIncoming": 30.18,
+          "productionTargets": 24.63,
+          "buildingInputIncomingTotal": 26.71,
+          "productionQueue": 1.21,
+          "findPath": 0.2
+        },
+        "callsPerPopTick": {
+          "reachableApproach": 0.061,
+          "offerBuildingInputSupply": 0.01,
+          "buildingInputIncoming": 0.151,
+          "productionTargets": 0.123,
+          "buildingInputIncomingTotal": 0.134,
+          "productionQueue": 0.006,
+          "findPath": 0.001
+        }
+      }
+    }
+  ]
+}

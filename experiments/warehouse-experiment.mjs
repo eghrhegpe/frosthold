@@ -16,6 +16,7 @@ import {makeLaborLedger} from './labor-ledger.mjs';
 import {makeBuildingLaborLedger} from './building-labor-ledger.mjs';
 import {warehouseRuntimePatch, warehouseSourcePatch} from './warehouse-prototype-patch.mjs';
 import {pathHeapPatch} from './perf/path-heap-patch.mjs';
+import {resolveCachePatch} from './perf/resolve-cache-patch.mjs';
 
 const args=process.argv.slice(2);
 const param=k=>args.find(a=>a.startsWith('--'+k+'='))?.split('=').slice(1).join('=');
@@ -26,8 +27,9 @@ const arms=(param('arms')||'baseline,wh30,wh60,wh90').split(',').filter(Boolean)
 const outPath=param('out')||'/tmp/warehouse-experiment.json';
 const DT=5, r2=v=>Math.round(Number(v)*100)/100;
 const opt=param('opt')||'';
-if(opt&&opt!=='pathHeap')throw new Error('unknown --opt='+opt);
+if(opt&&!['pathHeap','resolveCache'].includes(opt))throw new Error('unknown --opt='+opt);
 const optPatch=opt==='pathHeap'?pathHeapPatch:null;
+const optExperiment=opt==='resolveCache'?resolveCachePatch():'';
 const raw=fs.readFileSync(snapshotPath,'utf8');
 const fixtureSeed=JSON.parse(raw).world?.seed;
 assert.equal(fixtureSeed,77,'fixture root seed must be 77');
@@ -158,7 +160,7 @@ function runArm(arm,plan){
   buildingLedger.wrap(baseLedger);
   let sandboxRef=null;
   const patch=warehouseRuntimePatch({capacity})+'\n'+LOGI_AUDIT;
-  const boot=bootGame(77,{tutorial:false,ledger:baseLedger,nativeRaw:raw,sourcePatch:(src,sb)=>{sandboxRef=sb;const w=warehouseSourcePatch(src);return optPatch?optPatch(w):w},experimentPatch:patch});
+  const boot=bootGame(77,{tutorial:false,ledger:baseLedger,nativeRaw:raw,sourcePatch:(src,sb)=>{sandboxRef=sb;const w=warehouseSourcePatch(src);return optPatch?optPatch(w):w},experimentPatch:patch+optExperiment});
   const {api,sim}=boot;
   simRef.sim=sim;
   simRef.fn=sandboxRef.__logiAudit;
@@ -247,7 +249,7 @@ let plan;
   const baseLedger=makeLaborLedger();probe.wrapLedger(baseLedger);
   const buildingLedger=makeBuildingLaborLedger();buildingLedger.wrap(baseLedger);
   let sandboxRef=null;
-  const boot=bootGame(77,{tutorial:false,ledger:false,nativeRaw:raw,sourcePatch:(src,sb)=>{sandboxRef=sb;const w=warehouseSourcePatch(src);return optPatch?optPatch(w):w},experimentPatch:warehouseRuntimePatch({capacity:60})+'\n'+LOGI_AUDIT});
+  const boot=bootGame(77,{tutorial:false,ledger:false,nativeRaw:raw,sourcePatch:(src,sb)=>{sandboxRef=sb;const w=warehouseSourcePatch(src);return optPatch?optPatch(w):w},experimentPatch:warehouseRuntimePatch({capacity:60})+'\n'+LOGI_AUDIT+optExperiment});
   simRef.sim=boot.sim;simRef.wh=boot.sim.experimentProbe;
   plan=planSites(boot.sim,boot.api);
 }

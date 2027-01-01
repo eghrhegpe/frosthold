@@ -1,0 +1,47 @@
+{
+  "fixture": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+  "seconds": 100,
+  "opt": null,
+  "bootMs": 150.7,
+  "totalMs": 2492,
+  "ticks": 2000,
+  "calls": {
+    "reachableApproach": 445,
+    "buildingInputTotal": 4287,
+    "offerBuildingInputSupply": 352,
+    "buildingInputIncoming": 3183,
+    "productionTargets": 2023,
+    "buildingInputIncomingTotal": 2189,
+    "findPath": 1408,
+    "productionQueue": 242,
+    "jobLimit": 4596,
+    "productionJobStopped": 1697
+  },
+  "lotsScanned": {
+    "buildingInputIncoming": 69954,
+    "buildingInputIncomingTotal": 48812
+  },
+  "callsPerTick": {
+    "reachableApproach": 0.22,
+    "buildingInputTotal": 2.14,
+    "offerBuildingInputSupply": 0.18,
+    "buildingInputIncoming": 1.59,
+    "productionTargets": 1.01,
+    "buildingInputIncomingTotal": 1.09,
+    "findPath": 0.7,
+    "productionQueue": 0.12,
+    "jobLimit": 2.3,
+    "productionJobStopped": 0.85
+  },
+  "lotsScannedPerCall": {
+    "buildingInputIncoming": 21.98,
+    "buildingInputIncomingTotal": 22.3
+  },
+  "cache": null,
+  "final": {
+    "time": 4420,
+    "pop": 32,
+    "food": 240,
+    "wood": 206
+  }
+}
