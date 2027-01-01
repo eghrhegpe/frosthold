@@ -321,8 +321,9 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry],[
 #inspect #siteTarget button,#inspect #siteSow,#inspect #demolish{flex:1;min-height:44px}
 #inspect #siteTarget b{min-width:32px;text-align:center}
 #inspect [hidden]{display:none}
-.buildTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:9px}
-.buildTabs button{padding:7px 0;font-size:20px}
+.buildTabs{display:flex;gap:5px;margin-bottom:9px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:1px}
+.buildTabs::-webkit-scrollbar{display:none}
+.buildTabs button{flex:1 0 64px;min-width:64px;padding:7px 0;font-size:20px;scroll-snap-align:center}
 .buildTabs [aria-pressed=true]{background:#56462c;border-color:var(--gold)}
 .quickIcons .remembered{box-shadow:inset 0 -3px var(--gold)}
 [data-quick-page="build"] .quickIcons [data-quick="rotate"]{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px;padding:3px}

@@ -238,17 +238,19 @@ def scenario(pw, url):
             assert p.is_enabled('[data-build-card="hunter"]')
             assert '15 木材' in p.inner_text('[data-build-card="hunter"]')
             assert not p.locator('#pageContent #quickInfo,[data-quick="sites"],.unlockGuide').count()
-            for key in ('gather', 'hunter', 'granary', 'barn'):
+            for key in ('gather', 'hunter', 'plot', 'mill', 'bakery'):
                 assert p.is_visible(f'[data-build-card="{key}"]')
             assert not p.is_visible('[data-build-card="house"]')
             p.click('[data-category="production"]')
             assert p.is_visible('[data-build-card="lumber"]') and p.is_visible('[data-build-card="woodcutter"]')
             assert not p.is_visible('[data-build-card="hunter"]')
-            for group, key in [('food', 'granary'), ('production', 'mine'), ('land', 'road'), ('village', 'house'), ('trade', 'market')]:
+            for group, key in [('logistics', 'granary'), ('production', 'mine'), ('logistics', 'road'), ('village', 'house'), ('trade', 'market')]:
                 p.click(f'[data-category="{group}"]')
                 assert p.is_visible(f'[data-build-card="{key}"]')
+            p.click('[data-category="logistics"]')
+            assert p.is_visible('[data-build-card="barn"]') and p.is_visible('[data-build-card="road"]')
             p.click('[data-category="food"]')
-            assert p.is_visible('[data-build-card="barn"]') and p.is_visible('[data-build-card="hunter"]')
+            assert p.is_visible('[data-build-card="hunter"]')
             assert '15 木材' in p.inner_text('[data-build-card="hunter"]')
 
         with step_check("S49.5 remembered hunter, work options, inspector priority/toggle/target/limit and plot sow/fallow survive reload"):

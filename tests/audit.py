@@ -702,7 +702,7 @@ def scenario_tools(pw, url):
     if grass_c:
         c = grass_c[len(grass_c) // 2]
         w0 = page.evaluate("() => window.__frost.resources.wood")
-        choose_build_card('road', 'land')
+        choose_build_card('road', 'logistics')
         page.mouse.click(c["sx"], c["sy"]); page.wait_for_timeout(200)
         st = page.evaluate("() => ({road: window.__frost.grid[%d*22+%d].road, site: window.__frost.grid[%d*22+%d].roadSite, jobs: window.__frost.roadJobs.length, wood: window.__frost.resources.wood})" % (c["gz"], c["gx"], c["gz"], c["gx"]))
         check("S11.6 road click deducts 2 wood and queues a construction site instead of instant paving",

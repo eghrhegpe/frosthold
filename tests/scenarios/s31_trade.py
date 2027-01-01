@@ -68,7 +68,7 @@ def scenario(pw, url):
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'build') document.querySelector('#navPages [data-page="build"]').click();
-      const tab = document.querySelector('#pageContent [data-category="village"]');
+      const tab = document.querySelector('#pageContent [data-category="trade"]');
       if (tab) tab.click();
       F.renderPage();
       const btn = document.querySelector('#pageContent [data-build-card="tradingPost"]');

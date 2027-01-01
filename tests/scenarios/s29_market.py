@@ -78,14 +78,14 @@ def scenario(pw, url):
     if not page.evaluate("() => document.getElementById('pagePanel').classList.contains('open')"):
         page.evaluate("() => document.getElementById('pagePanel').classList.add('open')")
     page.click('[data-page="build"]'); page.wait_for_timeout(120)
-    cat = page.locator('#pageContent [data-category="village"]')
-    if cat.count():
-        cat.click(); page.wait_for_timeout(120)
-    cards = page.evaluate(r"""() => {
-      const read = k => { const el = document.querySelector('#pageContent [data-build-card="' + k + '"]');
-        return el ? {text: el.textContent.replace(/\s+/g, ' ').trim(), title: el.title, disabled: el.disabled} : null; };
-      return {barn: read('barn'), market: read('market')};
-    }""")
+    def read_card(k, group):
+        tab = page.locator(f'#pageContent [data-category="{group}"]')
+        if tab.count():
+            tab.click(); page.wait_for_timeout(120)
+        return page.evaluate(r"""(k) => {
+          const el = document.querySelector('#pageContent [data-build-card="' + k + '"]');
+          return el ? {text: el.textContent.replace(/\s+/g, ' ').trim(), title: el.title, disabled: el.disabled} : null; }""", k)
+    cards = {'barn': read_card('barn', 'logistics'), 'market': read_card('market', 'trade')}
     barn_card, market_card = cards['barn'], cards['market']
     check("S29.1a 建造目录含仓库/市集卡片（含成本与说明）",
           barn_card is not None and market_card is not None

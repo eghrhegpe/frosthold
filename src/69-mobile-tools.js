@@ -73,12 +73,15 @@ function overviewItems(){
   setting('grid','▦','露天堆场点阵','木材、食物、石料库存 · 仅影响显示')
  ];
 }
+// 分类按玩家目标组织：仓储与道路同属物流；市集是效率/营养服务，贸易站是对外商队，
+// 二者都不负责聚落内部搬运。土地工具只保留框选类地形操作。
 const buildGroups=[
  ['village','house','聚落',['house','watch','school','dorm']],
- ['food','food','食物',['plot','mill','bakery','granary','barn','gather','hunter']],
- ['production','build','生产',['lumber','woodcutter','mine','blacksmith','stonePit','tailor']],
- ['trade','tradingPost','贸易',['market','tradingPost']],
- ['land','road','土地工具',['road','quarry','fell','clearLand','demolish']]
+ ['food','food','食物',['gather','plot','hunter','mill','bakery']],
+ ['production','build','生产',['lumber','woodcutter','stonePit','mine','blacksmith','tailor']],
+ ['logistics','granary','物流',['road','granary','barn']],
+ ['trade','market','贸易',['market','tradingPost']],
+ ['land','land','土地工具',['quarry','fell','clearLand','demolish']]
 ];
 const buildPrefsKey='frosthold.buildMenu.v1';
 let buildPrefs={};
@@ -125,6 +128,8 @@ function buildCatalog(content){
    ${buildTabs()}<div class="toolIcons quickIcons">${items.map(i=>`<button type="button" data-build-card="${i.key}" title="${i.description}">
     <span class="buildPicture" aria-hidden="true">${hudIcon(i.key)}</span><small>${i.label}</small>
     <span class="buildCost">${i.cost}</span><span class="buildStatus"></span><span class="buildCondition"></span><span class="buildFact"></span><span class="buildUpgrade"></span></button>`).join('')}</div></div>`;
+  const tabs=content.querySelector('.buildTabs'),activeTab=tabs?.querySelector('[aria-pressed="true"]');
+  if(tabs&&activeTab)tabs.scrollLeft=Math.max(0,activeTab.offsetLeft-(tabs.clientWidth-activeTab.offsetWidth)/2);
   items.filter(i=>i.portrait).forEach(i=>{
    const icon=content.querySelector(`[data-build-card="${i.key}"] .buildPicture`);
    icon.dataset.portrait=i.key;
