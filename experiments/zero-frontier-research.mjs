@@ -1,0 +1,238 @@
+// Disposable source-transform research harness. No modification to src/ or production
+// defaults. The transformed module still executes ordinary GameAPI + actual world ticks.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {makeLaborLedger} from './labor-ledger.mjs';
+const root=new URL('../',import.meta.url);
+const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
+const base=git('rev-parse','HEAD'),sourceTree=git('rev-parse','HEAD:src');
+if(git('status','--porcelain','--','src','build.mjs','tools/src-modules.mjs','experiments/game-api.mjs','experiments/labor-ledger.mjs','experiments/zero-frontier-research.mjs'))
+ throw Error('Frontier research requires an unmodified checked-out engine to bind the evidence.');
+execFileSync(process.execPath,['build.mjs','--check'],{cwd:root,stdio:['ignore','ignore','inherit']});
+const hostURL=new URL('./game-api.mjs',import.meta.url);
+const html=fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url),'utf8');
+const original=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import .*$/gm,'');
+const hostTemplate=fs.readFileSync(hostURL,'utf8').replace("from './labor-ledger.mjs'",'from '+JSON.stringify(new URL('labor-ledger.mjs',hostURL).href));
+function patchOne(s,old,newValue){assert.equal(s.split(old).length,2,'source anchor must be unique: '+old.slice(0,100));return s.replace(old,newValue)}
+const H={gather:3,lumber:4,woodcutter:4,plot:1,mine:5,blacksmith:7,stonePit:7};
+function transformed(mode){
+ let s=original;
+ const sub=(a,b)=>{s=patchOne(s,a,b)};
+ sub('food:86,flour:0,wood:28,woodReserve:0,stone:0,firewood:12','food:0,flour:0,wood:0,woodReserve:0,stone:0,firewood:0');
+ sub('const FOOD_TYPES_INITIAL={grain:36,vegetable:30,protein:20,fruit:0,bread:0}','const FOOD_TYPES_INITIAL={grain:0,vegetable:0,protein:0,fruit:0,bread:0}');
+ sub("seedBuild('hall',0,0);\nfor(let z=1;z<=3;z++)for(let x=-5;x<-2;x++)seedBuild('plot',x,z);\nrebuildPlots();\nseedBuild('lumber',8,-3);","if(!placeBuilding('hall',0,0,0,false,true))throw Error('zero-cost hall order rejected');\nrebuildPlots();");
+ sub('clearStarterBuffer();seedStarterRoads();','clearStarterBuffer();');
+ if(mode==='native')return s;
+ // Candidate-only corrections: a real completed hall must house existing homeless
+ // villagers; no bed or housing benefit is granted before construction.
+ sub("if(b.type==='plot')rebuildPlots();b.stage='complete';","if(b.type==='plot')rebuildPlots();if(b.type==='hall')reassignDisplacedHomes(villagers.filter(v=>!v.homeHouseKey));b.stage='complete';");
+ // A second deterministic stream changes only visible/physical entity counts, not terrain
+ // cell types or the original future RNG state. Retain all original tree random draws.
+ sub('function generateWorldTerrain(worldSeed,width,height){',`function frontierCount(seed,cell,salt){
+ let x=(seed ^ Math.imul(cell+1,0x9e3779b1) ^ salt)>>>0;
+ x=Math.imul(x^(x>>>16),0x7feb352d); x=Math.imul(x^(x>>>15),0x846ca68b);
+ return 1+((x^(x>>>16))>>>0)%3;
+}
+function generateWorldTerrain(worldSeed,width,height){`);
+ sub('const trees=[];\n for(const t of cells)', 'const trees=[],allTreeSlots=[];\n for(const t of cells)');
+ sub('const id=trees.length;\n   trees.push({id,species:', 'const id=allTreeSlots.length;\n   allTreeSlots.push({keep:k<frontierCount(worldSeed,t.z*width+t.x,0x7cd4e223),id,species:');
+ sub('for(const p of trees)p.rot=next()*6.28;', 'for(const p of allTreeSlots){p.rot=next()*6.28;if(p.keep){delete p.keep;p.id=p.renderSlot=trees.length;trees.push(p)}}');
+ sub('const oldCount=4+Math.floor(next()*3);','t.frontierStoneCount=frontierCount(worldSeed,t.z*width+t.x,0x4af321b2);const oldCount=4+Math.floor(next()*3);');
+ sub('t.boulderIndices=stoneLayout.map(()=>rockInstanceCursor++);','t.boulderIndices=stoneLayout.slice(0,t.frontierStoneCount).map(()=>rockInstanceCursor++);');
+ sub('stoneLayout.forEach(([dx,dz,size],n)=>{','stoneLayout.slice(0,t.frontierStoneCount).forEach(([dx,dz,size],n)=>{');
+ sub("const SURFACE_STONE=5;","const SURFACE_STONE=5; // legacy constants unused by this fresh research case\nfunction frontierRockAmount(t){return t?.frontierStoneCount||0}\nfunction frontierRockSeconds(t){return frontierRockAmount(t)*toolSpeedWorkInterval(null)}");
+ // Aggregate rock-cell work in this prototype is N visible stones, N unit
+ // work times, N wear points, N delivered units; individual partial depletion
+ // and native save migration are NOT claimed.
+ sub('job.stone=SURFACE_STONE;stone+=job.stone','job.stone=frontierRockAmount(t);stone+=job.stone');
+ sub('wood+=ids.filter(id=>!saplings.has(id)).length*2','wood+=ids.filter(id=>!saplings.has(id)).length');
+ sub("o.kind==='rock'?stoneSeconds():3.2","o.kind==='rock'?frontierRockSeconds(o.t):toolSpeedWorkInterval(v)");
+ sub("b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'","b.clearedWood=(b.clearedWood||0)+1;dropGoods(v,b,'wood',1,0,true);gain='木材 ×1'");
+ sub("b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE","b.clearedStone=(b.clearedStone||0)+frontierRockAmount(o.t);dropGoods(v,b,'stone',frontierRockAmount(o.t),0,true);gain='石料 ×'+frontierRockAmount(o.t)");
+ sub('q.progress+dt/3.2','q.progress+dt/toolSpeedWorkInterval(v)');
+ sub("if(mature&&felled)dropGoods(v,null,'wood',2,0,true);","if(mature&&felled)dropGoods(v,null,'wood',1,0,true);");
+ sub('dt/stoneSeconds());setBoulderProgress(q.t','dt/frontierRockSeconds(q.t));setBoulderProgress(q.t');
+ sub("dropGoods(v,null,'stone',SURFACE_STONE);","dropGoods(v,null,'stone',frontierRockAmount(q.t));");
+ sub("surfaceRock:20,service:0","surfaceRock:1,service:0");
+ sub("completeToolAction(v,b,'surfaceRock');","for(let i=0;i<frontierRockAmount(t);i++)completeToolAction(v,b,'surfaceRock');");
+ sub('lumberYield:4,scale:1','lumberYield:1,scale:1');
+ sub('lumberYield:5,scale:1.12','lumberYield:1,scale:1.12');
+ sub("dropGoods(v,b,'wood',+(treeLumberYield(rec)*mult).toFixed(2))","dropGoods(v,b,'wood',1)");
+ sub('buildingDefs.lumber.recipe={outputs:{wood:2}}','buildingDefs.lumber.recipe={outputs:{wood:1}}');
+ sub('buildingDefs.gather.recipe={outputs:{food:3}}','buildingDefs.gather.recipe={outputs:{food:1}}');
+ sub('buildingDefs.woodcutter.recipe={inputs:{wood:2},outputs:{firewood:4}}','buildingDefs.woodcutter.recipe={inputs:{wood:1},outputs:{firewood:8}}');
+ sub("woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:toolSpeedWorkInterval}","woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:()=>toolSpeedInterval(12)}");
+ // Update declared cache minimum as required by new wood recipe, not just work().
+ sub("woodcutter: { key: 'wood',     batch: 2, capacity: 6,  outputWait: 2, label: '木材' }","woodcutter: { key: 'wood',     batch: 1, capacity: 6,  outputWait: 2, label: '木材' }");
+
+ // Declared building rules changed before boot, never edit resources after boot.
+ sub("// Starter buildings placed in the central clearing.",`// Frontier research rules, applied before placement:
+ for(const [type,wood] of Object.entries(${JSON.stringify(H)}))buildingDefs[type].cost.wood=wood;
+ buildingDefs.mine.cost.stone=buildingDefs.blacksmith.cost.stone=5;
+ buildingDefs.gather.jobs=${mode==='camp-fast'?1:2};
+ ${mode.startsWith('camp')?"buildingDefs.gather.cost.wood=0;":""}
+ // Starter buildings placed in the central clearing.`);
+ if(mode.startsWith('camp')){
+  sub("b.type==='plot' ? .3 : .035","(b.type==='plot'||b.type==='gather') ? .3 : .035");
+  if(mode==='camp-fast')sub("gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval}","gather:{stockKey:'food',work:gatherWork,cycle:v=>toolSpeedInterval(p2.workInterval(v)*0.65)}");
+ }
+ // Quote and API return must agree with delivered prototype quantities.
+ sub('job.trees.length*2','job.trees.length');
+ sub('j.trees.length*2','j.trees.length');
+ sub("stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock').length)","stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock').reduce((n,t)=>n+frontierRockAmount(t),0))");
+ sub("count*SURFACE_STONE+' 石料 · 每格 '+stoneSeconds()+' 秒'","count+' 石料 · 每单位 '+toolSpeedWorkInterval(null)+' 秒'");
+ return s;
+}
+const cache=new Map();
+async function nativeBoot(mode){
+ if(cache.has(mode))return cache.get(mode);
+ const source=transformed(mode);
+ const host=hostTemplate.replace(/const html = [^\n]+\nconst gameSrc = [^\n]+\n/,'const gameSrc = '+JSON.stringify(source)+';\n');
+ assert.ok(!host.includes("fs.readFileSync(new URL('../frosthold-threejs.html'"));
+ const boot=(await import('data:text/javascript;base64,'+Buffer.from(host).toString('base64'))).bootGame;
+ cache.set(mode,{boot,sha:createHash('sha256').update(source).digest('hex')});return cache.get(mode);
+}
+const n=r=>Math.round(r*100)/100;
+const args=process.argv.slice(2);
+const opts=Object.fromEntries(args.filter(x=>x.includes('=')).map(x=>x.replace(/^--/,'').split('=')));
+const modes=(opts.modes||'native,paid,camp-steady,camp-fast').split(',');
+const seeds=(opts.seeds||'11,37').split(',').map(Number);
+const configurations=opts.suite==='1'?[
+ {seed:11,mode:'native',until:120,policy:'near-first'},{seed:11,mode:'paid',until:120,policy:'near-first'},
+ ...['camp-steady','camp-fast'].flatMap(mode=>[11,37].map(seed=>({mode,seed,until:360,policy:'near-first'}))),
+ ...[11,37].map(seed=>({seed,mode:'camp-steady',until:360,policy:'balanced'}))
+]:modes.flatMap(mode=>seeds.map(seed=>({mode,seed,until:opts.until?Number(opts.until):mode.startsWith('camp')?360:120,policy:opts.policy||'near-first'})));
+function resources(s){return Object.fromEntries(['wood','food','firewood','stone','ore','tools','flour','leather','clothes'].map(k=>[k,n(s.resources[k]||0)]))}
+function bestSite(h,type,balanced=false){
+ const {api,sim}=h;
+ const sites=api.sites(type,500).map(([x,z,rot])=>{
+  const cells=sim.footprintCells(type,x,z,rot),q=sim.clearingQuote(cells,'clearLand');
+  // clearingQuote deliberately ignores existing buildings, already ruled out by sites().
+  const obstacles=q.jobs.size;
+  const b={type,x,z,rot},distance=Math.hypot(x-1.8,z-1.8);
+  const forage=type==='gather'?sim.forageRangeStats(b,new Set(cells)):null;
+  const mature=type==='lumber'?sim.forestMatureIn(b):0;
+  const outside=type==='lumber'?sim.treeRecords.filter(t=>!sim.removedTrees.has(t.id)&&!sim.grid[t.cell].build&&
+    !sim.grid[t.cell].road&&Math.hypot(t.x-x,t.z-z)<4.8&&
+    !sim.buildings.some(g=>g.type==='gather'&&Math.hypot(g.x-t.x,g.z-t.z)<=4.5)).length:0;
+  return {x,z,rot,obstacles,distance,forage,mature,outside};
+ });
+ sites.sort((a,b)=>{
+  if(type==='gather'){
+   if(balanced){
+    const shortage=s=>Math.max(0,13-s.forage.seasonCapacity);
+    return a.obstacles-b.obstacles||shortage(a)-shortage(b)||a.distance-b.distance;
+   }
+   const quality=s=>s.forage.seasonCapacity>=7?0:s.forage.seasonCapacity>=3?1:2;
+   return a.obstacles-b.obstacles||quality(a)-quality(b)||a.distance-b.distance||b.forage.seasonCapacity-a.forage.seasonCapacity;
+  }
+  if(type==='lumber')return Number(a.mature<9)-Number(b.mature<9)||(balanced?Number(a.outside<6)-Number(b.outside<6):0)||a.obstacles-b.obstacles||a.distance-b.distance||b.mature-a.mature;
+  return a.obstacles-b.obstacles||a.distance-b.distance;
+ });
+ return sites[0];
+}
+async function trial({seed,mode,until:limit,policy}){
+ const balanced=policy==='balanced';
+ const {boot,sha}=await nativeBoot(mode),ledger=makeLaborLedger();
+ const h=boot(seed,{tutorial:false,ledger,...(mode==='native'?{}:{variantPatch:s=>{s.policies.forage={perTreeSeasonYield:.5,perCellSeasonYield:1};}})}),{api,sim}=h;
+ const initial=resources(sim),initialFoodTypes={...sim.resources.foodTypes};
+ assert.ok(Object.values(initial).every(x=>x===0)&&Object.values(initialFoodTypes).every(x=>x===0),'nonzero starting stock');
+ assert.equal(sim.groundLots.length,0);assert.ok(sim.buildings.every(b=>!b.progress&&Object.values(b.inputs||{}).every(x=>x===0)));assert.equal(sim.buildings.length,1);assert.equal(sim.buildings[0].type,'hall');assert.equal(sim.villagers.length,5);assert.equal(sim.grid.filter(t=>t.road||t.roadSite).length,0);
+ const initialSites=sim.buildings.map(b=>({type:b.type,id:b.id,progress:b.progress,cost:b.materialsRequired,stage:b.stage}));
+ const initialMap={trees:sim.treeRecords.filter(t=>!sim.removedTrees.has(t.id)).length,rockCells:sim.grid.filter(t=>t.type==='rock').length,rockUnits:sim.grid.filter(t=>t.type==='rock').reduce((v,t)=>v+(t.frontierStoneCount||5),0)};
+ if(mode!=='native'){
+  const perCell=new Map();for(const t of sim.treeRecords)if(!sim.removedTrees.has(t.id))perCell.set(t.cell,(perCell.get(t.cell)||0)+1);
+  assert.ok([...perCell.values()].every(v=>v>=1&&v<=3),'tree entity density');
+  assert.ok(sim.grid.filter(t=>t.type==='rock').every(t=>t.frontierStoneCount>=1&&t.frontierStoneCount<=3&&t.boulderIndices.length===t.frontierStoneCount),'rock visible count');
+ }
+ const actions=[],samples=[],milestones={};
+ const by=type=>sim.buildings.filter(b=>b.type===type);
+ function act(a,{allowFail=false}={}){const result=api.execute(a);actions.push({time:n(sim.gameTime),action:a,result});if(!allowFail)assert.ok(result.ok,JSON.stringify({a,result}));return result;}
+ function order(type){const site=bestSite(h,type,balanced);if(!site)return false;
+  const action={type:'build',building:type,x:site.x,z:site.z,rot:site.rot};
+  const result=act(action,{allowFail:true});
+  if(!result.ok)return false;
+  const milestone=type+'-ordered';if(!milestones[milestone])milestones[milestone]={time:n(sim.gameTime),site,stock:resources(sim)};
+  if(type==='gather')act({type:'setPriority',buildingId:result.result.buildingId,priority:3});
+  return true;
+ }
+ function fell(count,protect=true){
+  const gs=by('gather'),possible=api.clearingSites('fell',64);
+  possible.sort((a,b)=>{
+   const score=t=>{let p=sim.grid.find(q=>q.x===t.x&&q.z===t.z);return Math.hypot(p.wx-1.8,p.wz-1.8)+(protect&&gs.some(g=>Math.hypot(g.x-p.wx,g.z-p.wz)<4.7)?50:0)};
+   return score(a)-score(b)
+  });
+  const chosen=possible.slice(0,count);if(!chosen.length)return;
+  act({type:'clearCells',tool:'fell',cells:chosen.map(({x,z})=>({x,z}))});
+ }
+ const mark=()=>{for(const k of ['wood','food','stone','firewood','rawGrain'])if(!milestones[k]&&sim.deliveries[k]>0)milestones[k]={time:n(sim.gameTime),delivered:sim.deliveries[k],stock:resources(sim),population:sim.villagers.length,health:n(sim.resources.health)};
+  for(const b of sim.buildings)if(b.progress>=1&&!milestones[b.type+'-complete'])milestones[b.type+'-complete']={time:n(sim.gameTime),id:b.id,stock:resources(sim)};
+  if(!milestones.firstDeparture&&sim.villagers.length<5)milestones.firstDeparture={time:n(sim.gameTime),population:sim.villagers.length};
+ };
+ if(mode.startsWith('camp')){
+  assert.ok(order('gather'),'free camp order rejected');
+ }else{
+  // Cost rejection is observed via the exact public GameAPI, no fabricated inventory.
+  assert.equal(order('gather'),false);
+  fell(3,false);
+ }
+ let nextSample=0,firstFell=false;
+ for(let step=0;sim.gameTime<limit-1e-5;step++){
+  // Bounded public ticks. Only decisions at 1s intervals; milestones observed at
+  // every .25s rather than approximating from a season snapshot.
+  if(step%4===0){
+   const t=sim.gameTime;
+   if(!mode.startsWith('camp')&&!by('gather').length&&sim.resources.wood>=sim.buildingDefs.gather.cost.wood)order('gather');
+   if(mode.startsWith('camp')){
+    const camp=by('gather')[0];
+    if(camp.progress>=1){
+     if(!firstFell){fell(2);firstFell=true;}
+     const newOrder=sim.buildings.some(b=>b.progress<1&&b.type!=='hall');
+     const needWood=by('lumber').length===0?4:by('woodcutter').length===0?4:by('plot').length<3?1:0;
+     if(needWood&&!sim.excavations.length&&sim.resources.wood<needWood)fell(2);
+     if(!newOrder&&sim.excavations.length<=1){
+      // Put early food infrastructure ahead of optional mine/ore or houses.
+      if(t<(balanced?82:75)&&milestones.food&&by('plot').length<(balanced?3:2)&&sim.resources.wood>=1)order('plot');
+      else if(!by('lumber').length&&sim.resources.wood>=4&&t>=35)order('lumber');
+      else if(!by('woodcutter').length&&sim.resources.wood>=4&&by('lumber').some(b=>b.progress>=1))order('woodcutter');
+      else if(t>=90&&by('plot').length<3&&sim.resources.wood>=1&&by('lumber').length&&by('woodcutter').length)order('plot');
+     }
+    }
+   }
+  }
+  assert.ok(api.advance(Math.min(.25,limit-sim.gameTime)).ok);
+  mark();
+  if(sim.gameTime+1e-5>=nextSample){samples.push({time:n(sim.gameTime),stock:resources(sim),p:sim.villagers.length,h:n(sim.resources.health),states:sim.villagers.map(v=>v.state)});nextSample+=15;}
+ }
+ const report=ledger.result(),periods=report.periods;
+ return {seed,mode,policy:balanced?'balanced':'near-first',variantSourceSha256:sha,initial,initialFoodTypes,initialSites,initialMap,actions,limit,milestones,samples,end:resources(sim),endPopulation:sim.villagers.length,endHealth:n(sim.resources.health),totalDelivered:{...sim.deliveries},actualYears:report.years,periods:periods.map(p=>({season:p.season,seconds:p.seconds,minFood:p.minFood,minHealth:p.minHealth,minPopulation:p.minPopulation,foodShortfallSeconds:p.foodShortfallSeconds,heatShortfallSeconds:p.heatShortfallSeconds,foodConsumed:p.consumed,heatBurn:p.heatBurn,heatDemand:p.heatDemand,gather:p.byRole.gather??null,construction:p.byRole.construction??null,actorCounts:p.counts,byRole:p.byRole,produced:p.commodityProduction,delivered:p.commodityDelivered,populationClosure:p.populationClosure,oldRecipeOracleMismatches:p.recipeFailures}))};
+}
+async function rockProbe(seed){
+ const {boot,sha}=await nativeBoot('paid'),h=boot(seed,{tutorial:false}),{api,sim}=h;
+ const site=api.clearingSites('quarry',64).find(s=>s.stone>=2);
+ assert.ok(site);const cell=sim.grid.find(t=>t.x===site.x&&t.z===site.z);
+ assert.equal(site.stone,cell.frontierStoneCount);assert.equal(site.stone,cell.boulderIndices.length);
+ const a={type:'clearCells',tool:'quarry',cells:[{x:site.x,z:site.z}]};
+ assert.ok(api.execute(a).ok);
+ let first=null;
+ for(let i=0;i<260&&!first;i++){assert.ok(api.advance(.25).ok);if(sim.deliveries.stone>0)first=n(sim.gameTime);}
+ assert.ok(first,'stone not delivered');assert.equal(sim.deliveries.stone,site.stone);assert.equal(sim.resources.stone,site.stone);
+ assert.equal(cell.type,'grass');assert.equal(api.execute(a).ok,false);
+ return {seed,quantityVisible:site.stone,firstDeliveredSec:first,delivered:sim.deliveries.stone,secondOrderRejected:true,sourceSha256:sha,note:'one legal whole pile (aggregate per-unit work); no claim of partial depletion or native save migration'};
+}
+function compactRun(run){
+ const years=run.actualYears.map(y=>({year:y.year,seconds:y.seconds,readySeconds:y.readySeconds,foodRequested:y.foodRequested,consumed:y.consumed,heatBurn:y.heatBurn,heatDemand:y.heatDemand,counts:y.counts}));
+ const samples=run.samples.filter((p,i)=>i===0||i===run.samples.length-1||Math.abs(p.time%90)<.3).map(({states,...p})=>p);
+ const periods=run.periods.map(({actorCounts,byRole,...p})=>({...p,workRoles:byRole}));
+ return JSON.parse(JSON.stringify({...run,actualYears:years,samples,periods},(_,v)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*1000)/1000:v));
+}
+const runs=[];
+for(const c of configurations){
+ const {mode,seed}=c;
+ try{const result=await trial(c);runs.push(compactRun(result));console.error(mode,seed,JSON.stringify({milestones:result.milestones,pop:result.endPopulation,end:result.end,health:result.endHealth,shortage:result.periods.reduce((n,p)=>n+p.foodShortfallSeconds,0)}));}
+ catch(e){console.error(mode,seed,e.stack);runs.push({mode,seed,error:String(e.stack||e)});process.exitCode=1;}
+}
+const stoneProbe=opts.rock==='1'||opts.suite==='1'?await rockProbe(11):null;
+console.log(JSON.stringify({stoneProbe,kind:'zero-resource-frontier-experiment-not-golden',base,sourceTree,designBasis:'e787c72bf47cc87720858bc0a847d89c941ba3ba',infrastructure:{implicitDepot:'existing central open-air fixed pile; no completed building/road supplied',hall:'zero-cost legal blueprint at gameTime zero; completed by native workers'},notes:['new-world source transformations only','rock pile counts and N unit labor aggregate; no partial entity depletion/save claim','camp costs zero but player must order, workers build it in 3.33s; paid permanent upgrade not yet modeled','H other population, hunger, weather/health, raids and transport unchanged; current tool recipe/storage behavior partly retained','all initial commodity stocks zero; all actions ordinary GameAPI, no direct work/resource writes'],runs},null,2));
