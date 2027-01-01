@@ -128,6 +128,10 @@
         ],
         [
           "node",
+          "tests/forage-existence.mjs"
+        ],
+        [
+          "node",
           "tests/wildlife-herd-contract.mjs"
         ]
       ],
@@ -1678,6 +1682,13 @@
         "economy-quick"
       ],
       "reason": "shared per-tree capacity, stale receipts, old saves and herd hunting contracts"
+    },
+    {
+      "match": "^tests/forage-existence\\.mjs$|^experiments/forage-existence-benchmark\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "forest food Boolean availability, exact full-ticket oracle and benchmark"
     },
     {
       "match": "^tests/wildlife-herd-contract\\.mjs$",

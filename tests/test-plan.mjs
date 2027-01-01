@@ -206,6 +206,12 @@ test('forest food visibility selected and cannot be green with truncated results
  const full=[1,2,3,4].map(n=>'PASS FV'+n+' exact').join('\n')+'\nFOREST-FOOD-VISIBILITY 4/4';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FV4 exact','')));
 });
+test('forage existence oracle selected and incomplete or duplicate evidence rejected',()=>{
+ const cmd=['node','tests/forage-existence.mjs'];must([cmd[1]],['economy-quick']);must(['experiments/forage-existence-benchmark.mjs'],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const log=Array.from({length:5},(_,i)=>'PASS FE'+(i+1)+' exact').join('\n')+'\nFORAGE-EXISTENCE 5/5';
+ assert.ok(resultOK(cmd,0,log));assert.ok(!resultOK(cmd,0,log.replace('PASS FE5 exact','')));assert.ok(!resultOK(cmd,0,log.replace('PASS FE5 exact','PASS FE1 duplicate')));
+});
 test('forest food capacity selected and cannot be green with truncated results',()=>{
  const cmd=['node','tests/forest-food-capacity.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
