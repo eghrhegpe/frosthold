@@ -149,13 +149,53 @@ function lessonGoals({pop=villagers.length,stable=lesson.stable}={}){
 // Forest food is shared per trunk and season. Tickets reserve the same trees
 // while walking, release on cancellation and debit only the trees still alive.
 const nearTrees=new WeakMap();
+const FOREST_FOOD_RADIUS=4.5;
+// Index geometry, not maturity, occupancy or the seasonal quota. The same
+// version already invalidates per-hut range caches after a new/reused slot or
+// either native tree-record restore. Fell/grow/build only affect the live
+// filter, so historical IDs remain indexed. Coordinates are authoritative:
+// old imported tree positions need not be inside their recorded terrain cell.
+let forestFoodIndex=null;
+function forestFoodBuckets(){
+ if(forestFoodIndex?.version===forestPositionsVersion)return forestFoodIndex;
+ const rows=new Map();
+ for(let i=0;i<treePositions.length;i++){
+  const p=treePositions[i],x=Math.floor(p.x),z=Math.floor(p.z);
+  if(!Number.isSafeInteger(x)||!Number.isSafeInteger(z))continue;
+  let row=rows.get(z);if(!row)rows.set(z,row=new Map());
+  let bucket=row.get(x);if(!bucket)row.set(x,bucket=[]);
+  bucket.push(i);
+ }
+ return forestFoodIndex={version:forestPositionsVersion,rows};
+}
+function forestFoodRange(b){
+ const radius=FOREST_FOOD_RADIUS;
+ // A one-cell conservative margin covers fractional/legacy coordinates and
+ // floating boundary rounding. Very large/non-numeric queries use the exact
+ // original scan rather than iterating unsafe integer coordinates.
+ const x0=Math.floor(b.x-radius)-1,x1=Math.floor(b.x+radius)+1;
+ const z0=Math.floor(b.z-radius)-1,z1=Math.floor(b.z+radius)+1;
+ if(typeof b.x!=='number'||typeof b.z!=='number'||![x0,x1,z0,z1].every(Number.isSafeInteger))
+  return treePositions.map((p,i)=>({i,d:Math.hypot(p.x-b.x,p.z-b.z)})).filter(p=>p.d<=radius).sort((a,b)=>a.d-b.d).map(p=>p.i);
+ const {rows}=forestFoodBuckets(),nearby=[];
+ for(let z=z0;z<=z1;z++){
+  const row=rows.get(z);if(!row)continue;
+  for(let x=x0;x<=x1;x++){
+   const bucket=row.get(x);if(!bucket)continue;
+   for(const i of bucket){
+    const p=treePositions[i],d=Math.hypot(p.x-b.x,p.z-b.z);
+    if(d<=radius)nearby.push({i,d});
+   }
+  }
+ }
+ // The original stable distance sort used array order for equal distance.
+ // Bucket traversal is spatial, so explicitly preserve that tie order.
+ return nearby.sort((a,b)=>a.d-b.d||a.i-b.i).map(p=>p.i);
+}
 function forestTrees(b){
  let cached=nearTrees.get(b);
- if(cached?.version!==forestPositionsVersion){
-  const ids=treePositions.map((p,i)=>({i,d:Math.hypot(p.x-b.x,p.z-b.z)}))
-   .filter(p=>p.d<=4.5).sort((a,b)=>a.d-b.d).map(p=>p.i);
-  nearTrees.set(b,cached={version:forestPositionsVersion,ids});
- }
+ if(cached?.version!==forestPositionsVersion)
+  nearTrees.set(b,cached={version:forestPositionsVersion,ids:forestFoodRange(b)});
  return cached.ids.filter(i=>!removedForest.has(i)&&!grid[treePositions[i].cell].build);
 }
 function forestHabitatCount(x,z){return new Set(forestTrees({x,z}).map(i=>treePositions[i].cell)).size}
