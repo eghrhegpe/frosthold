@@ -228,7 +228,8 @@ function farmBaseWorkInterval(v){
  return FARM_ACTION_SEC;
 }
 // 实际执行与岗位估算共用的周期公式：基础工作间隔 / 工具速度 η。
-// 教育当前只通过 p2.yieldMult 影响产出，不改变周期；不要在这里再乘教育速度，
+// 农田工具仅改变播收工时；教育、市集与霜害通过 p2.fieldYieldMult 影响单畦产出。
+// 教育不改变周期；不要在这里再乘教育速度，
 // 否则会与现有产出倍率重复。若后续教育改为工作速度，应迁入 p2.workInterval(v)。
 function farmActionDuration(v,speed=farmToolSpeed(),baseSec){
  const base=Number.isFinite(baseSec)&&baseSec>0?baseSec:farmBaseWorkInterval(v);
@@ -283,7 +284,7 @@ function farmCalendarSummary(){
  return offset<=0?`入秋即成熟，整季约 ${window} 秒抢收`:`入秋约 ${offset} 秒成熟后约 ${window} 秒抢收`;
 }
 if(typeof buildingDefs!=='undefined'&&buildingDefs.plot){
- buildingDefs.plot.desc='四邻连片；春季整季播种、'+farmCalendarSummary()+'。用工按当季播种/抢收量动态估算，工具越好用时越短。';
+ buildingDefs.plot.desc='四邻连片；春季整季播种、'+farmCalendarSummary()+'。用工按当季播种/抢收量动态估算，工具仅缩短播收工时，不改变基础单畦产量（大麦 6、豆类 5）。';
 }
 function farmWindowSec(phase,defs=null){
  const seasonLength=farmSeasonLength();

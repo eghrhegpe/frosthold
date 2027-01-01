@@ -21,7 +21,7 @@ function run(f,limit=220){let n=0;while(!f.harvest()&&n<limit){f.step();n++}asse
 function ticks(duration){let w=0,n=0;while(w<duration){w+=dt;n++;}return n;}
 for(const tools of [0,1])test('WP1 constant field tools='+tools+' keeps legacy ticks and yield',()=>{
  const f=field(tools),eta=tools?1:.65,n=run(f);
- assert.equal(n,ticks(6/eta));assert.equal(f.harvest().amount,+(6*eta).toFixed(2));console.log('WP RECEIPT',JSON.stringify({tools,ticks:n,seconds:n*dt,amount:f.harvest().amount}));
+ assert.equal(n,ticks(6/eta));assert.equal(f.harvest().amount,6);console.log('WP RECEIPT',JSON.stringify({tools,ticks:n,seconds:n*dt,amount:f.harvest().amount}));
 });
 test('WP2 actual tool arrival at 3s integrates old low-rate work',()=>{
  const f=field(0);for(let n=0;n<60;n++)f.step();
@@ -36,7 +36,7 @@ test('WP3 actual last tool wears out at 3s, past effort is preserved',()=>{
  assert.ok(near(f.v.wait/f.v.workCycleBasis,.5));
  f.sim.resources.toolWear=39;f.sim.p2.afterCycle(null,null,1);assert.equal(f.sim.resources.tools,0);
  const extra=run(f);assert.ok(extra>=92&&extra<=94,'continued seconds '+extra*dt);
- assert.equal(f.harvest().amount,3.9);console.log('WP RECEIPT',JSON.stringify({switch:'wear',ticks:60+extra,seconds:(60+extra)*dt,amount:f.harvest().amount}));
+ assert.equal(f.harvest().amount,6);console.log('WP RECEIPT',JSON.stringify({switch:'wear',ticks:60+extra,seconds:(60+extra)*dt,amount:f.harvest().amount}));
 });
 test('WP4 ordinary clock with changing happiness threshold and already weighted stone step',()=>{
  const {sim}=field(0);
