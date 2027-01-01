@@ -237,6 +237,17 @@ test('demolition authority contract covers each entry and rejects incomplete evi
  const log=Array.from({length:6},(_,i)=>'PASS DG'+(i+1)+' exact').join('\n')+'\nDEMOLITION-RULE-CONTRACTS 6/6';
  assert.ok(resultOK(cmd,0,log));assert.ok(!resultOK(cmd,0,log.replace('PASS DG6 exact','')));assert.ok(!resultOK(cmd,0,log.replace('PASS DG6 exact','PASS DG1 duplicate')));assert.ok(!resultOK(cmd,1,log));
 });
+test('house upgrade receipt retains all original checks and whole-household relocation coverage',()=>{
+ const cmd=['node','tests/house-upgrade.mjs'];must([cmd[1]],['rules']);must(['src/22-family.js'],['rules']);
+ const rows=Array.from({length:22},(_,i)=>'PASS FRH'+(i+1)+' exact').join('\n');
+ const summary='FAMILY-RELOCATION-CONTRACTS 22/22',original='house upgrade passed';
+ const log=rows+'\n'+summary+'\n'+original;
+ assert.ok(resultOK(cmd,0,log));
+ for(const bad of [rows,original,log.replace(original,''),log.replace(summary,''),log.replace('PASS FRH22 exact',''),
+  log.replace('PASS FRH22 exact','PASS FRH1 duplicate'),log+'\n'+summary,log+'\n'+original,log+'\nFAIL FRH1 broken'])
+  assert.ok(!resultOK(cmd,0,bad));
+ assert.ok(!resultOK(cmd,1,log));
+});
 test('farm plan persistence is selected and incomplete, duplicate or failed native receipts are rejected',()=>{
  const cmd=['node','tests/persistence-farm-plan.mjs'];must([cmd[1]],['persistence']);
  assert.ok(matrix.groups.find(g=>g.id==='persistence').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));

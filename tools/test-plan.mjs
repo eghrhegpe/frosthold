@@ -189,6 +189,12 @@ export function resultOK(argv,status,output){
   const rows=[...output.matchAll(/^PASS AC(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
   return [...output.matchAll(/^AI CONTRACT TESTS 11\/11 passed$/gm)].length===1&&rows.join(',')===expected;
  }
+ if(argv.includes('tests/house-upgrade.mjs')){
+  const rows=[...output.matchAll(/^PASS FRH(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+  const expected=Array.from({length:22},(_,i)=>i+1).join(',');
+  return rows.join(',')===expected&&[...output.matchAll(/^FAMILY-RELOCATION-CONTRACTS 22\/22$/gm)].length===1&&
+    [...output.matchAll(/^house upgrade passed$/gm)].length===1&&!/^FAIL FRH\d+ /m.test(output);
+ }
  if(argv.includes('tests/demolition-rule.mjs')){
   const rows=[...output.matchAll(/^PASS DG(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
   return /^DEMOLITION-RULE-CONTRACTS 6\/6$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6';
