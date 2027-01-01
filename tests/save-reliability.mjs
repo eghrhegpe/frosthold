@@ -115,6 +115,13 @@ check('explicit newWorld removes slot only on successful storage delete',()=>{
  const x=boot({saved});x.fault.remove=true;assert.equal(x.sim.newWorld(222),false);assert.equal(x.store.get(SLOT),saved);assert.equal(x.loc.search,'');assert.match(x.node('saveStatus').textContent,/清除存档失败/);
  x.fault.remove=false;assert.equal(x.sim.newWorld(222),222);assert.equal(x.store.has(SLOT),false);assert.match(x.loc.search,/new=1.*seed=222/);x.fireHidden();assert.equal(x.store.has(SLOT),false);
 });
+check('newWorld from a challenge-attached world opens a free-mode world (no first30 in boot query)',()=>{
+ const x=boot({saved});assert.ok(x.sim.challenge,'precondition: current world has the challenge task attached');
+ assert.equal(x.sim.newWorld(333),333);
+ assert.match(x.loc.search,/new=1.*seed=333/,x.loc.search);
+ assert.ok(!/first30/.test(x.loc.search),'new world must not inherit the previous world challenge: '+x.loc.search);
+ const y=boot({query:x.loc.search});assert.equal(y.sandbox.__frostReady,true);assert.equal(y.sim.challenge,null,'fresh new world must boot into free mode');assert.equal(y.sim.world.seed,333);
+});
 check('legacy slot only selected if unified key absent; malformed unified never falls back',()=>{
  const legacy={...data,lesson:data.challenge};delete legacy.world;delete legacy.rngState;delete legacy.challenge;const raw=JSON.stringify(legacy);
  const x=boot({legacy:raw,query:'?first30'});assert.equal(x.sandbox.__frostReady,true);assert.equal(x.sim.resources.wood,data.resources.wood);assert.ok(x.sim.challenge);

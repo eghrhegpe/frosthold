@@ -286,8 +286,10 @@ function demolishSelected(){
  closeInspect();refreshHUD();message('建筑已拆除，回收了部分材料。')
 }
 // 世界生命周期（P0）：重置=同种子重新开始；新建世界=新种子/新地形。二者都清空当前存档再由启动阶段生成世界。
-function worldBootQuery(seed,worldId,width,height){
- const parts=[];if(first30)parts.push('first30=1');
+// keepChallenge 只用于“同一个世界”的重置/恢复；新建世界和切换世界永远以目标世界自己的存档为准，
+// 不能把当前世界的五年挑战任务靠 URL 参数带到另一个世界（否则新世界会直接进入挑战、进不了自由经营）。
+function worldBootQuery(seed,worldId,width,height,keepChallenge=false){
+ const parts=[];if(keepChallenge&&first30)parts.push('first30=1');
  parts.push('new=1','seed='+((seed>>>0)));
  const w=validWorldDimension(width)?width:WORLD_DEFAULT_WIDTH,h=validWorldDimension(height)?height:WORLD_DEFAULT_HEIGHT;
  const nonDefault=w!==WORLD_DEFAULT_WIDTH||h!==WORLD_DEFAULT_HEIGHT;
@@ -307,7 +309,7 @@ function startFreshWorld(seed,worldId=null,confirmedRecovery=false,width=null,he
  const h=validWorldDimension(height)?height:(WORLD.height||WORLD_DEFAULT_HEIGHT);
  try{localStorage.removeItem(saveSlot)}catch(e){reportPersistenceWriteError(e,"clear");return false;}
  resettingSave=true;
- location.search=worldBootQuery(seed,worldId,w,h);
+ location.search=worldBootQuery(seed,worldId,w,h,true);
  return true;
 }
 function newWorld(seed,width=WORLD_DEFAULT_WIDTH,height=WORLD_DEFAULT_HEIGHT){
@@ -356,7 +358,7 @@ function resetCurrentWorld(confirmedRecovery=false){
  store.activeId=WORLD.id;
  writeWorldStore(store);
  resettingSave=true;
- location.search=worldBootQuery(WORLD.seed,WORLD.id,WORLD.width,WORLD.height);
+ location.search=worldBootQuery(WORLD.seed,WORLD.id,WORLD.width,WORLD.height,true);
  return true;
 }
 function switchWorld(id){

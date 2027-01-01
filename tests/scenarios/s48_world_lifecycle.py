@@ -230,7 +230,29 @@ def scenario(pw, url):
             assert reset["wood"] != 77, reset
             assert len(reset["worlds"]) == 1, reset["worlds"]
 
-        with step_check("S48.9 legacy save with a road inside the hall is loaded with a diagnostic and surfaced in overview"):
+        with step_check("S48.9 new world created while current world has the challenge task boots free mode (no inherited first30)"):
+            open_overview(page)
+            page.locator('[data-lesson="enter"]').first.click()
+            page.wait_for_timeout(160)
+            attached = page.evaluate("() => ({active: window.GameAPI.challenge.active, search: location.search})")
+            assert attached["active"] is True, attached
+            page.click('#navPages [data-page="overview"]')
+            page.wait_for_timeout(150)
+            open_overview(page)
+            with page.expect_navigation():
+                page.click('[data-action="world:new"]')
+            ready(page)
+            free = page.evaluate("""() => ({
+              active: window.GameAPI.challenge.active, search: location.search,
+              barHidden: document.getElementById('lessonBar').hidden,
+              worlds: window.__frost.listWorlds().worlds.map(w => ({id: w.id, challenge: !!w.challenge})),
+            })""")
+            assert free["active"] is False, free
+            assert "first30" not in free["search"], free
+            assert free["barHidden"] is True, free
+            assert len(free["worlds"]) == 2, free["worlds"]
+
+        with step_check("S48.10 legacy save with a road inside the hall is loaded with a diagnostic and surfaced in overview"):
             page.evaluate("""() => {
               const f = window.__frost;
               f.save();

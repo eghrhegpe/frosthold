@@ -1280,7 +1280,8 @@
         "zero-start",
         "persistence",
         "browser-build",
-        "browser-roads"
+        "browser-roads",
+        "browser-world"
       ],
       "reason": "startup/input/demolish UI"
     },

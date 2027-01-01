@@ -31,7 +31,7 @@ def main(pw, url):
     page.wait_for_timeout(300)
 
     before_plots = page.evaluate("() => window.__frost.buildings.filter(b => b.type === 'plot').length")
-    choose_build_card(page, "plot", "fields")
+    choose_build_card(page, "plot", "food")
     if page.locator('#pageClose').is_visible():
         page.click('#pageClose'); page.wait_for_timeout(120)
     st_mode = placement_state(page)
@@ -91,7 +91,7 @@ def main(pw, url):
     }""")
     page.wait_for_timeout(300)
     spot = visible_site(page, "gather")
-    choose_build_card(page, "gather", "forest")
+    choose_build_card(page, "gather", "food")
     if page.locator('#pageClose').is_visible():
         page.click('#pageClose'); page.wait_for_timeout(120)
     page.mouse.click(spot["sx"], spot["sy"])

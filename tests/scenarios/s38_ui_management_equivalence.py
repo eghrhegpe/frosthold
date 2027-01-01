@@ -47,7 +47,7 @@ def main(pw, url):
     t = page.evaluate("""() => { window.__frost.gameSpeed = 0; return window.GameAPI.observe().time; }""")
 
     # 1) 建造卡片 + 地图点击：采集小屋
-    gather = click_build(page, "gather", "forest")
+    gather = click_build(page, "gather", "food")
     check("S38.1 浏览器建造卡片+地图点击走 GameAPI 建成采集小屋", gather["type"] == "gather", gather)
 
     # 推进到采集小屋完工（检查面板的生产按钮只在完工建筑上显示）
@@ -79,7 +79,7 @@ def main(pw, url):
           {"before": before_haul, "after": after_haul})
 
     # 4) 再建护林小屋并通过检查面板拆除
-    lumber = click_build(page, "lumber", "forest")
+    lumber = click_build(page, "lumber", "production")
     page.evaluate("""(id) => { const F = window.__frost; F.inspect(F.buildings.find(b => b.id === id)); }""", lumber["id"])
     page.wait_for_timeout(120)
     page.click("#openRemoval"); page.wait_for_timeout(120)

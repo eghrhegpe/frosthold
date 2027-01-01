@@ -67,10 +67,13 @@ def scenario(pw, url):
     # 土地快捷面板（含铺路入口）需告知玩家跨水架桥成本；关闭面板后截取桥面实际画面。
     page.click('#navPages [data-page="land"]')
     page.wait_for_timeout(250)
-    page.click('#pageContent [data-quick="road"]')
-    page.wait_for_timeout(250)
-    land_text = page.text_content("#pageContent")
     road_entries = page.locator('#pageContent [data-mode="road"]').count()
+    if road_entries == 0:
+        opener = page.locator('#pageContent [data-open-build-group="land"]')
+        if opener.count():
+            opener.first.click(); page.wait_for_timeout(220)
+        road_entries = page.locator('#pageContent [data-build-card="road"]').count()
+    land_text = page.text_content("#pageContent")
     check("S39.3 土地面板道路说明告知跨水架桥 6 木材且保留铺路入口",
           "跨水架桥" in land_text and "6 木材" in land_text and road_entries >= 1,
           {"hasBridgeCost": "跨水架桥" in land_text and "6 木材" in land_text, "roadEntry": road_entries})
