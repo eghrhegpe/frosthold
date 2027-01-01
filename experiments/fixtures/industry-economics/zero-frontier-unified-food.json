@@ -687,26 +687,10 @@
        "sourceId": 108,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -716,26 +700,10 @@
        "sourceId": 109,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -745,26 +713,10 @@
        "sourceId": 110,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -774,26 +726,10 @@
        "sourceId": 32,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -803,26 +739,10 @@
        "sourceId": 33,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -832,26 +752,10 @@
        "sourceId": 34,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -861,26 +765,10 @@
        "sourceId": 98,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -890,26 +778,10 @@
        "sourceId": 99,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -919,26 +791,10 @@
        "sourceId": 100,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       }
@@ -960,7 +816,8 @@
        "failed": 0
       }
      }
-    }
+    },
+    "legalFishSites": []
    },
    "actualElapsed": 360,
    "metrics": {
@@ -982,16 +839,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 36,
-        "seasonCapacity": 17,
-        "seasonUsed": 0,
-        "seasonRemaining": 17
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 150,
@@ -1007,16 +855,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 34,
-        "seasonCapacity": 16.5,
-        "seasonUsed": 10,
-        "seasonRemaining": 6.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 165,
@@ -1032,16 +871,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 34,
-        "seasonCapacity": 16.5,
-        "seasonUsed": 11,
-        "seasonRemaining": 5.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 175,
@@ -1057,16 +887,7 @@
        "clothes": 0
       },
       "foodInTransit": 1,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 34,
-        "seasonCapacity": 16.5,
-        "seasonUsed": 13,
-        "seasonRemaining": 3.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 180,
@@ -1082,16 +903,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 34,
-        "seasonCapacity": 16.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 16.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 270,
@@ -1107,16 +919,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 32,
-        "seasonCapacity": 16,
-        "seasonUsed": 0,
-        "seasonRemaining": 16
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 360,
@@ -1132,16 +935,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 31,
-        "seasonCapacity": 15.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 15.5
-       }
-      ]
+      "sown": 0
      }
     ],
     "raidEvents": [
@@ -2134,90 +1928,6 @@
       "quota": 14,
       "adjacent": 2,
       "estimatedCost": 42
-     },
-     {
-      "x": -7,
-      "z": -8,
-      "rot": 0,
-      "pathCells": 16,
-      "obstacles": 1,
-      "wood": 0,
-      "stone": 1,
-      "quota": 20,
-      "adjacent": 2,
-      "estimatedCost": 42
-     },
-     {
-      "x": 6,
-      "z": 7,
-      "rot": 0,
-      "pathCells": 8,
-      "obstacles": 3,
-      "wood": 3,
-      "stone": 0,
-      "quota": 20,
-      "adjacent": 2,
-      "estimatedCost": 46
-     },
-     {
-      "x": -7,
-      "z": -5,
-      "rot": 0,
-      "pathCells": 13,
-      "obstacles": 3,
-      "wood": 3,
-      "stone": 0,
-      "quota": 14,
-      "adjacent": 2,
-      "estimatedCost": 56
-     },
-     {
-      "x": -7,
-      "z": -10,
-      "rot": 0,
-      "pathCells": 18,
-      "obstacles": 2,
-      "wood": 2,
-      "stone": 0,
-      "quota": 14,
-      "adjacent": 2,
-      "estimatedCost": 56
-     },
-     {
-      "x": -7,
-      "z": -7,
-      "rot": 0,
-      "pathCells": 15,
-      "obstacles": 4,
-      "wood": 3,
-      "stone": 1,
-      "quota": 20,
-      "adjacent": 2,
-      "estimatedCost": 70
-     },
-     {
-      "x": 6,
-      "z": 6,
-      "rot": 0,
-      "pathCells": 7,
-      "obstacles": 6,
-      "wood": 6,
-      "stone": 0,
-      "quota": 17,
-      "adjacent": 2,
-      "estimatedCost": 74
-     },
-     {
-      "x": -7,
-      "z": -6,
-      "rot": 0,
-      "pathCells": 14,
-      "obstacles": 6,
-      "wood": 6,
-      "stone": 0,
-      "quota": 17,
-      "adjacent": 2,
-      "estimatedCost": 88
      }
     ],
     "initialCamp": {
@@ -2537,26 +2247,10 @@
        "sourceId": 70,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -2566,26 +2260,10 @@
        "sourceId": 71,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -2595,26 +2273,10 @@
        "sourceId": 72,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -2624,26 +2286,10 @@
        "sourceId": 73,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -2653,26 +2299,10 @@
        "sourceId": 74,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -2682,26 +2312,10 @@
        "sourceId": 5,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -2711,26 +2325,10 @@
        "sourceId": 6,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       }
@@ -2774,8 +2372,7 @@
        "clothes": 0
       },
       "foodInTransit": 3,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 150,
@@ -2791,8 +2388,7 @@
        "clothes": 0
       },
       "foodInTransit": 1,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 165,
@@ -2808,8 +2404,7 @@
        "clothes": 0
       },
       "foodInTransit": 1,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 175,
@@ -2825,8 +2420,7 @@
        "clothes": 0
       },
       "foodInTransit": 1,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 180,
@@ -2842,8 +2436,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 270,
@@ -2859,8 +2452,7 @@
        "clothes": 0
       },
       "foodInTransit": 2,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 360,
@@ -2876,8 +2468,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      }
     ],
     "raidEvents": [
@@ -4225,26 +3816,10 @@
        "sourceId": 108,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -4254,26 +3829,10 @@
        "sourceId": 109,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -4283,26 +3842,10 @@
        "sourceId": 110,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -4312,26 +3855,10 @@
        "sourceId": 32,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -4341,26 +3868,10 @@
        "sourceId": 33,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -4370,26 +3881,10 @@
        "sourceId": 34,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -4399,26 +3894,10 @@
        "sourceId": 98,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -4428,26 +3907,10 @@
        "sourceId": 99,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -4457,26 +3920,10 @@
        "sourceId": 100,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       }
@@ -4498,7 +3945,8 @@
        "failed": 0
       }
      }
-    }
+    },
+    "legalFishSites": []
    },
    "actualElapsed": 360,
    "metrics": {
@@ -4520,16 +3968,7 @@
        "clothes": 0
       },
       "foodInTransit": 1,
-      "sown": 1,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 36,
-        "seasonCapacity": 17,
-        "seasonUsed": 0,
-        "seasonRemaining": 17
-       }
-      ]
+      "sown": 1
      },
      {
       "time": 150,
@@ -4545,16 +3984,7 @@
        "clothes": 0
       },
       "foodInTransit": 1,
-      "sown": 1,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 36,
-        "seasonCapacity": 17,
-        "seasonUsed": 11,
-        "seasonRemaining": 6
-       }
-      ]
+      "sown": 1
      },
      {
       "time": 165,
@@ -4570,16 +4000,7 @@
        "clothes": 0
       },
       "foodInTransit": 1,
-      "sown": 1,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 34,
-        "seasonCapacity": 16.5,
-        "seasonUsed": 14,
-        "seasonRemaining": 3
-       }
-      ]
+      "sown": 1
      },
      {
       "time": 175,
@@ -4595,16 +4016,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 1,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 34,
-        "seasonCapacity": 16.5,
-        "seasonUsed": 15,
-        "seasonRemaining": 2
-       }
-      ]
+      "sown": 1
      },
      {
       "time": 180,
@@ -4620,16 +4032,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 1,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 34,
-        "seasonCapacity": 16.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 16.5
-       }
-      ]
+      "sown": 1
      },
      {
       "time": 270,
@@ -4645,16 +4048,7 @@
        "clothes": 0
       },
       "foodInTransit": 2,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 16,
-        "matureTrees": 32,
-        "seasonCapacity": 15.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 15.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 360,
@@ -4670,16 +4064,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 16,
-        "matureTrees": 32,
-        "seasonCapacity": 15.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 15.5
-       }
-      ]
+      "sown": 0
      }
     ],
     "raidEvents": [
@@ -6099,26 +5484,10 @@
        "sourceId": 58,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -6128,26 +5497,10 @@
        "sourceId": 59,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -6157,26 +5510,10 @@
        "sourceId": 60,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -6186,26 +5523,10 @@
        "sourceId": 111,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -6215,26 +5536,10 @@
        "sourceId": 112,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -6244,26 +5549,10 @@
        "sourceId": 113,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -6273,26 +5562,10 @@
        "sourceId": 66,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -6302,26 +5575,10 @@
        "sourceId": 67,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -6331,26 +5588,10 @@
        "sourceId": 68,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       }
@@ -6372,7 +5613,8 @@
        "failed": 0
       }
      }
-    }
+    },
+    "legalFishSites": []
    },
    "actualElapsed": 360,
    "metrics": {
@@ -6394,16 +5636,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 34,
-        "seasonCapacity": 16.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 16.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 150,
@@ -6419,16 +5652,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 16,
-        "matureTrees": 32,
-        "seasonCapacity": 15.5,
-        "seasonUsed": 10,
-        "seasonRemaining": 5.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 165,
@@ -6444,16 +5668,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 16,
-        "matureTrees": 32,
-        "seasonCapacity": 15.5,
-        "seasonUsed": 12,
-        "seasonRemaining": 3.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 175,
@@ -6469,16 +5684,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 16,
-        "matureTrees": 32,
-        "seasonCapacity": 15.5,
-        "seasonUsed": 14,
-        "seasonRemaining": 1.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 180,
@@ -6494,16 +5700,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 16,
-        "matureTrees": 32,
-        "seasonCapacity": 15.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 15.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 270,
@@ -6519,16 +5716,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 15,
-        "matureTrees": 30,
-        "seasonCapacity": 14.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 14.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 360,
@@ -6544,16 +5732,7 @@
        "clothes": 0
       },
       "foodInTransit": 0.5,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 15,
-        "matureTrees": 30,
-        "seasonCapacity": 14.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 14.5
-       }
-      ]
+      "sown": 0
      }
     ],
     "raidEvents": [
@@ -7566,90 +6745,6 @@
       "quota": 20,
       "adjacent": 2,
       "estimatedCost": 32
-     },
-     {
-      "x": 6,
-      "z": 6,
-      "rot": 0,
-      "pathCells": 7,
-      "obstacles": 2,
-      "wood": 2,
-      "stone": 0,
-      "quota": 17,
-      "adjacent": 2,
-      "estimatedCost": 34
-     },
-     {
-      "x": -7,
-      "z": -9,
-      "rot": 0,
-      "pathCells": 17,
-      "obstacles": 0,
-      "wood": 0,
-      "stone": 0,
-      "quota": 17,
-      "adjacent": 2,
-      "estimatedCost": 34
-     },
-     {
-      "x": -7,
-      "z": -7,
-      "rot": 0,
-      "pathCells": 15,
-      "obstacles": 1,
-      "wood": 1,
-      "stone": 0,
-      "quota": 20,
-      "adjacent": 2,
-      "estimatedCost": 40
-     },
-     {
-      "x": -7,
-      "z": -10,
-      "rot": 0,
-      "pathCells": 18,
-      "obstacles": 1,
-      "wood": 1,
-      "stone": 0,
-      "quota": 14,
-      "adjacent": 2,
-      "estimatedCost": 46
-     },
-     {
-      "x": 6,
-      "z": 5,
-      "rot": 0,
-      "pathCells": 6,
-      "obstacles": 4,
-      "wood": 2,
-      "stone": 2,
-      "quota": 14,
-      "adjacent": 2,
-      "estimatedCost": 52
-     },
-     {
-      "x": -7,
-      "z": -5,
-      "rot": 0,
-      "pathCells": 13,
-      "obstacles": 3,
-      "wood": 0,
-      "stone": 3,
-      "quota": 14,
-      "adjacent": 2,
-      "estimatedCost": 56
-     },
-     {
-      "x": -7,
-      "z": -6,
-      "rot": 0,
-      "pathCells": 14,
-      "obstacles": 4,
-      "wood": 1,
-      "stone": 3,
-      "quota": 17,
-      "adjacent": 2,
-      "estimatedCost": 68
      }
     ],
     "initialCamp": {
@@ -7969,26 +7064,10 @@
        "sourceId": 98,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -7998,26 +7077,10 @@
        "sourceId": 87,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -8027,26 +7090,10 @@
        "sourceId": 88,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -8056,26 +7103,10 @@
        "sourceId": 89,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -8085,26 +7116,10 @@
        "sourceId": 0,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -8114,26 +7129,10 @@
        "sourceId": 90,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -8143,26 +7142,10 @@
        "sourceId": 119,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -8172,26 +7155,10 @@
        "sourceId": 120,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       }
@@ -8235,8 +7202,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 150,
@@ -8252,8 +7218,7 @@
        "clothes": 0
       },
       "foodInTransit": 2,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 165,
@@ -8269,8 +7234,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 175,
@@ -8286,8 +7250,7 @@
        "clothes": 0
       },
       "foodInTransit": 2,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 180,
@@ -8303,8 +7266,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 270,
@@ -8320,8 +7282,7 @@
        "clothes": 0
       },
       "foodInTransit": 1,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      },
      {
       "time": 360,
@@ -8337,8 +7298,7 @@
        "clothes": 0
       },
       "foodInTransit": 1,
-      "sown": 0,
-      "forage": []
+      "sown": 0
      }
     ],
     "raidEvents": [
@@ -9706,26 +8666,10 @@
        "sourceId": 58,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -9735,26 +8679,10 @@
        "sourceId": 59,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -9764,26 +8692,10 @@
        "sourceId": 60,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -9793,26 +8705,10 @@
        "sourceId": 111,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -9822,26 +8718,10 @@
        "sourceId": 112,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -9851,26 +8731,10 @@
        "sourceId": 113,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -9880,26 +8744,10 @@
        "sourceId": 66,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -9909,26 +8757,10 @@
        "sourceId": 67,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       },
@@ -9938,26 +8770,10 @@
        "sourceId": 68,
        "ok": true,
        "actual": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "expected": {
-        "food": 0,
-        "flour": 0,
-        "firewood": 0,
-        "tools": 0,
-        "clothes": 0,
-        "wood": 1,
-        "ore": 0,
-        "leather": 0,
-        "stone": 0
+        "wood": 1
        },
        "matched": true
       }
@@ -9979,7 +8795,8 @@
        "failed": 0
       }
      }
-    }
+    },
+    "legalFishSites": []
    },
    "actualElapsed": 360,
    "metrics": {
@@ -10001,16 +8818,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 1,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 34,
-        "seasonCapacity": 16.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 16.5
-       }
-      ]
+      "sown": 1
      },
      {
       "time": 150,
@@ -10026,16 +8834,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 1,
-      "forage": [
-       {
-        "forestCells": 17,
-        "matureTrees": 34,
-        "seasonCapacity": 16.5,
-        "seasonUsed": 12,
-        "seasonRemaining": 4.5
-       }
-      ]
+      "sown": 1
      },
      {
       "time": 165,
@@ -10051,16 +8850,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 1,
-      "forage": [
-       {
-        "forestCells": 16,
-        "matureTrees": 32,
-        "seasonCapacity": 15.5,
-        "seasonUsed": 13,
-        "seasonRemaining": 2.5
-       }
-      ]
+      "sown": 1
      },
      {
       "time": 175,
@@ -10076,16 +8866,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 1,
-      "forage": [
-       {
-        "forestCells": 16,
-        "matureTrees": 32,
-        "seasonCapacity": 15.5,
-        "seasonUsed": 15,
-        "seasonRemaining": 0.5
-       }
-      ]
+      "sown": 1
      },
      {
       "time": 180,
@@ -10101,16 +8882,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 1,
-      "forage": [
-       {
-        "forestCells": 16,
-        "matureTrees": 32,
-        "seasonCapacity": 15.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 15.5
-       }
-      ]
+      "sown": 1
      },
      {
       "time": 270,
@@ -10126,16 +8898,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 15,
-        "matureTrees": 30,
-        "seasonCapacity": 14.5,
-        "seasonUsed": 0,
-        "seasonRemaining": 14.5
-       }
-      ]
+      "sown": 0
      },
      {
       "time": 360,
@@ -10151,16 +8914,7 @@
        "clothes": 0
       },
       "foodInTransit": 0,
-      "sown": 0,
-      "forage": [
-       {
-        "forestCells": 15,
-        "matureTrees": 29,
-        "seasonCapacity": 14,
-        "seasonUsed": 0,
-        "seasonRemaining": 14
-       }
-      ]
+      "sown": 0
      }
     ],
     "raidEvents": [
