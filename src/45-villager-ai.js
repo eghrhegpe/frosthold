@@ -77,6 +77,30 @@ function forestTask(b,id,{cut,plant}=forestOptions(b),occupied){
  if(stumps.has(id))return plant?'plant':'';
  return cut&&!removedForest.has(id)?'cut':'';
 }
+// Local tree-record lookup for forestry candidate scans. Rebuild only when tree
+// records are added/reused/restored (forestPositionsVersion). Geometry rows keep
+// off-cell legacy coordinates reachable by radius, while cell buckets preserve
+// the original occupied-cell count across every terrain cell.
+let _forestCandidateIndexVersion=-1,_forestCandidateIndex=null;
+function forestCandidateIndex(){
+ if(_forestCandidateIndex?.version===forestPositionsVersion)return _forestCandidateIndex;
+ const rows=new Map(),cells=new Map();
+ for(let i=0;i<treePositions.length;i++){
+  const p=treePositions[i];if(!p)continue;
+  if(Number.isFinite(p.x)&&Number.isFinite(p.z)){
+   const x=Math.floor(p.x),z=Math.floor(p.z);
+   let row=rows.get(z);if(!row)rows.set(z,row=new Map());
+   let bucket=row.get(x);if(!bucket)row.set(x,bucket=[]);
+   bucket.push(i);
+  }
+  if(p.cell!==undefined){
+   const cx=p.cell%GRID_W,cz=Math.floor(p.cell/GRID_W),key=cz*GRID_W+cx;
+   let bucket=cells.get(key);if(!bucket)cells.set(key,bucket=[]);
+   bucket.push(i);
+  }
+ }
+ return _forestCandidateIndex={version:forestPositionsVersion,rows,cells};
+}
 function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOptions(b).plant}={}){
  const result={cut:[],plant:[]};
  cut=cut&&!stockReached(b);
@@ -92,14 +116,36 @@ function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOp
  const R=FORESTRY_RADIUS,bx=b.x,bz=b.z;
  const minX=Math.max(0,Math.floor(bx-R+HALF_W-.5)),maxX=Math.min(GRID_W-1,Math.ceil(bx+R+HALF_W-.5));
  const minZ=Math.max(0,Math.floor(bz-R+HALF_H-.5)),maxZ=Math.min(GRID_H-1,Math.ceil(bz+R+HALF_H-.5));
- treePositions.forEach((p,id)=>{
-  if(occupied&&treeStateOf(p)!=='removed'&&p.cell!==undefined){
-   const cx=p.cell%GRID_W,cz=Math.floor(p.cell/GRID_W);
-   if(cx>=minX&&cx<=maxX&&cz>=minZ&&cz<=maxZ)occupied.set(p.cell,(occupied.get(p.cell)||0)+1);
+ const index=forestCandidateIndex();
+ if(occupied){
+  for(let z=minZ;z<=maxZ;z++)for(let x=minX;x<=maxX;x++){
+   const bucket=index.cells.get(z*GRID_W+x);if(!bucket)continue;
+   for(const id of bucket){
+    const p=treePositions[id];
+    if(treeStateOf(p)!=='removed'&&p.cell!==undefined)occupied.set(p.cell,(occupied.get(p.cell)||0)+1);
+   }
   }
-  if(Math.abs(p.x-bx)>=R||Math.abs(p.z-bz)>=R)return;
+ }
+ const x0=Math.floor(bx-R)-1,x1=Math.floor(bx+R)+1,z0=Math.floor(bz-R)-1,z1=Math.floor(bz+R)+1;
+ let ids=null;
+ if([x0,x1,z0,z1,bx,bz].every(Number.isFinite)&&[x0,x1,z0,z1].every(Number.isSafeInteger)){
+  ids=[];
+  for(let z=z0;z<=z1;z++){
+   const row=index.rows.get(z);if(!row)continue;
+   for(let x=x0;x<=x1;x++){
+    const bucket=row.get(x);if(!bucket)continue;
+    for(const id of bucket)ids.push(id);
+   }
+  }
+  ids.sort((a,b)=>a-b);
+ }else{
+  ids=[];for(let id=0;id<treePositions.length;id++)ids.push(id);
+ }
+ for(const id of ids){
+  const p=treePositions[id];
+  if(Math.abs(p.x-bx)>=R||Math.abs(p.z-bz)>=R)continue;
   add(id,p);
- });
+ }
  if(plant)for(let z=minZ;z<=maxZ;z++)for(let x=minX;x<=maxX;x++){
   const cell=z*GRID_W+x,t=grid[cell];
   add(~cell,{x:t.wx,z:t.wz,cell});
