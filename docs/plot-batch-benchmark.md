@@ -91,8 +91,8 @@ python3 tests/audit.py frosthold-threejs.html s44
 
 ## 相关验证
 
-- `node tests/game-api.mjs`：**22/22 passed**（新增 GA18 buildArea 与逐格 build 完整状态等价；GA19 全局限制/批内 shortage/全失败零副作用；GA20 中期完整状态与失败码优先级；GA21 24 组确定性差分随机；GA22 CLI 反向坐标矩形/全失败不写账本/buildingType 别名）。
-- `node tests/core.mjs`：合并前基线（19dbb08）**521/521 passed**（420 fresh sims，180.6s）；合并最新远端 `5e9d6eb Start new worlds without stone or tools` 后为 **502/520**，18 项失败均来自该提交把新世界起始石料/工具清零而旧断言/golden 尚未同步（水磨、采集、T2/T6/T8 等），与 `buildArea` 改动无关；本改动相关 GA、S42/S43/S44 在合并后均全过。
+- `node tests/game-api.mjs`：**23/23 passed**（新增 GA18 buildArea 与逐格 build 完整状态等价；GA19 全局限制/批内 shortage/全失败零副作用；GA20 中期完整状态与失败码优先级；GA21 40 组确定性差分用例，覆盖全 20 种建筑解锁后的成功/失败路径；GA22 CLI 反向坐标矩形/全失败不写账本/buildingType 别名；GA23 石基住宅 `stoneHouse` 与 `house+variant:'stone'` 同逐格 build 完整状态一致）。
+- `node tests/core.mjs`：最新主线（含上游 `bdb049e`/`f93ec64` 零资源修复）**523/523 passed**（421 fresh sims，168.0s）。
 - `python3 tests/audit.py frosthold-threejs.html s42`：**14/14 passed**：真实拖拽 3×3、2×2 连片耕地只调用 `buildArea`；提交后仍停留 `plot` 模式并继续预览/提交；单座 `gather` 放下后模式保留、预览重新可见、可继续放下第二座；CLI `buildarea`/`build` 的 observe 与原生存档一致。
 - `python3 tests/audit.py frosthold-threejs.html s43`：**10/10 passed**：部分合法/全红格矩形的预览文案、跳过提示、无副作用与模式保留；全红后继续拖拽可建 1 格。
 - `python3 tests/audit.py frosthold-threejs.html s44`：**7/7 passed**：移动端真实 touch 两角点选、确认经 `buildArea` 建 4 格、确认后模式保留与下一格预览/确认。

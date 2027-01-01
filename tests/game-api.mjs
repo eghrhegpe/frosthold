@@ -782,13 +782,18 @@ test('GA20 buildArea 与逐格 build 在中期地面批次/施工队列/资源�
   assert.equal(JSON.stringify(B.api.observe()), JSON.stringify(A.api.observe()), '中期 observe 一致');
 });
 
-test('GA21 buildArea 与逐格 build 的确定性差分用例：成功模式、失败码与最终状态一致', () => {
+test('GA21 buildArea 与逐格 build 的确定性差分用例：全建筑类型解锁后成功模式、失败码与最终状态一致', () => {
   let r = 0x5eed1234;
   const rng = () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return r / 4294967296; };
-  const seeds = [11, 23, 37, 719], targets = ['plot', 'gather', 'woodcutter', 'house', 'lumber'];
-  for (let n = 0; n < 24; n++) {
+  const seeds = [11, 23, 37, 719];
+  const targets = ['plot', 'gather', 'woodcutter', 'house', 'stoneHouse', 'lumber', 'granary', 'watch', 'barn', 'market',
+    'tradingPost', 'school', 'dorm', 'hunter', 'mill', 'bakery', 'mine', 'blacksmith', 'stonePit', 'tailor'];
+  const globalCode = c => ['locked', 'shortage', 'no_legal_site', 'disabled'].includes(c);
+  let exercised = 0;
+  for (let n = 0; n < 40; n++) {
     const seed = seeds[n % seeds.length], target = targets[n % targets.length], rot = n % 4;
-    const probe = bootGame(seed);
+    const prep = g => { g.sim.p2.buildSequence.unlockAll(true); g.sim.resources.wood = 500; g.sim.resources.stone = 200; g.sim.resources.food = 500; };
+    const probe = bootGame(seed); prep(probe);
     const pos = [[0, 4], [1, 4], [2, 4], [3, 4], [0, 0], [30, 30], [-7, -10]];
     for (const [x, z] of probe.api.sites(target, 3)) pos.push([x, z]);
     for (let i = 0; i < 3; i++) pos.push([Math.floor(rng() * 16) - 8, Math.floor(rng() * 16) - 8]);
@@ -796,7 +801,7 @@ test('GA21 buildArea 与逐格 build 的确定性差分用例：成功模式、�
     const count = 1 + Math.floor(rng() * 5);
     for (let i = 0; i < count; i++) { const p = pos[Math.floor(rng() * pos.length)]; cells.push({ x: p[0], z: p[1] }); }
     if (n % 4 === 0) cells.push({ ...cells[0] });
-    const A = bootGame(seed), B = bootGame(seed);
+    const A = bootGame(seed), B = bootGame(seed); prep(A); prep(B);
     const seq = [];
     for (const c of cells) {
       const res = A.api.execute({ type: 'build', building: target, x: c.x, z: c.z, rot });
@@ -804,17 +809,26 @@ test('GA21 buildArea 与逐格 build 的确定性差分用例：成功模式、�
     }
     const area = B.api.execute({ type: 'buildArea', building: target, cells, rot });
     const okCount = seq.filter(x => x.ok).length;
-    assert.equal(area.ok, okCount > 0, `case ${n}: 顶层 ok 与是否存在成功格一致`);
-    const results = area.result?.results || [];
-    assert.equal(JSON.stringify(results.map(x => x.ok)), JSON.stringify(seq.map(x => x.ok)), `case ${n}: 成功模式一致`);
-    for (let i = 0; i < seq.length; i++) {
-      if (seq[i].ok) assert.equal(results[i].buildingId, seq[i].buildingId, `case ${n}#${i}: 建筑 ID 一致`);
-      else assert.equal(results[i].code, seq[i].code, `case ${n}#${i}: 失败码一致`);
+    if (okCount === 0 && seq.every(x => x.code === seq[0].code) && globalCode(seq[0].code)) {
+      // 全局门槛拒绝：与逐格 build 首个失败码一致，且没有逐格结果或任何状态变化。
+      assert.equal(area.ok, false, `case ${n}: 全局拒绝 ok`);
+      assert.equal(area.code, seq[0].code, `case ${n}: 全局拒绝码`);
+      assert.equal((area.result?.results || []).length, 0, `case ${n}: 全局拒绝不应返回逐格结果`);
+    } else {
+      if (okCount > 0) exercised++;
+      assert.equal(area.ok, okCount > 0, `case ${n}: 顶层 ok 与是否存在成功格一致`);
+      const results = area.result?.results || [];
+      assert.equal(JSON.stringify(results.map(x => x.ok)), JSON.stringify(seq.map(x => x.ok)), `case ${n}: 成功模式一致`);
+      for (let i = 0; i < seq.length; i++) {
+        if (seq[i].ok) assert.equal(results[i].buildingId, seq[i].buildingId, `case ${n}#${i}: 建筑 ID 一致`);
+        else assert.equal(results[i].code, seq[i].code, `case ${n}#${i}: 失败码一致`);
+      }
+      if (okCount === 0) assert.equal(area.code, seq.find(x => !x.ok).code, `case ${n}: 全失败顶层失败码一致`);
     }
-    if (okCount === 0) assert.equal(area.code, seq.find(x => !x.ok).code, `case ${n}: 全失败顶层失败码一致`);
     assert.equal(JSON.stringify(savedState(B.sim)), JSON.stringify(savedState(A.sim)), `case ${n}: 存档一致`);
     assert.equal(JSON.stringify(B.api.observe()), JSON.stringify(A.api.observe()), `case ${n}: observe 一致`);
   }
+  assert.ok(exercised >= 20, `差分用例应实际覆盖多种成功路径（实际 ${exercised}）`);
 });
 test('GA22 CLI buildarea 支持反向坐标矩形，全失败不写动作账本，API 接受 buildingType 别名', async () => {
   const { execFileSync } = await import('node:child_process');
@@ -844,5 +858,24 @@ test('GA22 CLI buildarea 支持反向坐标矩形，全失败不写动作账本�
   const b = B.api.execute({ type: 'buildArea', building: 'plot', cells: [{ x: 0, z: 4 }, { x: 1, z: 4 }], rot: 0 });
   assert.equal(a.ok, true); assert.equal(a.result.succeeded, 2);
   assert.equal(JSON.stringify(savedState(A.sim)), JSON.stringify(savedState(B.sim)));
+});
+test('GA23 buildArea 支持石基住宅变体：stoneHouse 与 house+variant 同逐格 build 完整状态一致', () => {
+  const A = bootGame(11), B = bootGame(11), C = bootGame(11);
+  for (const g of [A, B, C]) { g.sim.p2.buildSequence.unlockAll(true); g.sim.resources.wood = 200; g.sim.resources.stone = 100; }
+  const cells = [{ x: 2, z: 4 }, { x: 4, z: 2 }];
+  const seq = cells.map(c => A.api.execute({ type: 'build', building: 'stoneHouse', x: c.x, z: c.z, rot: 0 }));
+  const areaStone = B.api.execute({ type: 'buildArea', building: 'stoneHouse', cells, rot: 0 });
+  const areaVariant = C.api.execute({ type: 'buildArea', building: 'house', variant: 'stone', cells, rot: 0 });
+  assert.deepEqual(seq.map(r => r.ok), [true, true]);
+  for (const [name, area] of [['stoneHouse', areaStone], ['house+stone', areaVariant]]) {
+    assert.equal(area.ok, true, name);
+    assert.equal(area.result.succeeded, 2, name);
+    assert.equal(area.result.failed, 0, name);
+    assert.equal(JSON.stringify(area.result.results.map(r => r.buildingId)), JSON.stringify(seq.map(r => r.result.buildingId)), `${name}: 建筑 ID`);
+  }
+  assert.equal(JSON.stringify(savedState(B.sim)), JSON.stringify(savedState(A.sim)), 'stoneHouse 存档一致');
+  assert.equal(JSON.stringify(savedState(C.sim)), JSON.stringify(savedState(A.sim)), 'house+stone 存档一致');
+  assert.equal(JSON.stringify(B.api.observe()), JSON.stringify(A.api.observe()), 'stoneHouse observe 一致');
+  assert.equal(JSON.stringify(C.api.observe()), JSON.stringify(A.api.observe()), 'house+stone observe 一致');
 });
 console.log(`GAME-API: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);
