@@ -53,7 +53,7 @@ globalThis.__sim = {
     try{return {result:GameAPI.legalActions(options),calls,elapsedMs:performance.now()-start};}
     finally{gameApiSiteScan=orig.site;gameApiClearingCount=orig.clear;gameApiBuildingActionDescriptors=orig.management;p2.frost.quote=orig.frost;}
   },
-  get savedRaw(){return localStorage.getItem(saveSlot)}, set routeSeed(v){seed=v},
+  get savedRaw(){return localStorage.getItem(saveSlot)}, get forestProbe(){return globalThis.__forestProbe}, set routeSeed(v){seed=v},
   get saveSlot(){return saveSlot},
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld, seedBuild, spawnVillager, assignIdle,
   totalGrain, totalFlour, goalState, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot, buildingInputTotal,
@@ -132,6 +132,10 @@ export function bootGame(seed = 11, options = {}) {
     source=source.replace(anchor,'(__variantPatch(SCENARIO));\n'+anchor);
     sandbox.__variantPatch=options.variantPatch;
   }
+  // Experimental-only source instrumentation (e.g. forestry density/rotation probes).
+  // The transform runs inside the Node sandbox before the game module executes and
+  // never touches the built HTML or production rules.
+  if(typeof options.sourcePatch==='function')source=options.sourcePatch(source,sandbox);
   new vm.Script(source + '\n' + HOOK, { filename: 'tianyuan-game-module.js' }).runInContext(sandbox);
   const sim = sandbox.__sim;
   if (!sim || !sim.api) throw new Error('构建产物中未找到 GameAPI；请先执行 node build.mjs');
