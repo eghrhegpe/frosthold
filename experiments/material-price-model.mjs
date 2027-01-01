@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import {bootGame} from './game-api.mjs';
 
-const {sim,api}=bootGame(11,{});
+// Measure the permanent material price namespace, not a fresh-world one-time camp entitlement.
+const {sim,api}=bootGame(11,{historicalFrontierFixture:true});
 const defs=sim.buildingDefs;
 const legacyCosts=sim.p2.materialPrices?.legacy??Object.fromEntries(Object.entries(defs).map(([type,d])=>[type,d.cost]));
 const activeMaterialVersion=sim.p2.materialPrices?.version??1;

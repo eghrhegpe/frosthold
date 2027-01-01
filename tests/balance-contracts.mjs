@@ -137,7 +137,9 @@ export function verifyBalanceContracts() {
   check('B7 bed constants, descriptions and per-building capacity match balance contract', () => {
     const { sim, api } = bootGame(37, { tutorial: false });
     const { beds } = BALANCE;
-    assert.equal(sim.popCap(), beds.hall, 'initial hall beds');
+    assert.equal(sim.popCap(),0,'blueprint provides no beds');
+    for(let i=0;i<2000&&sim.buildings[0].progress<1;i++)sim.stepWorld(.05);
+    assert.equal(sim.popCap(), beds.hall, 'completed initial hall beds');
     assert.equal(sim.p2.family.constants.houseCap, beds.house, 'family house cap');
     assert.equal(sim.p2.family.constants.dormCap, beds.dorm, 'family dorm cap');
     assert.equal(sim.buildingDefs.house.beds, beds.house, 'wood house definition beds');
