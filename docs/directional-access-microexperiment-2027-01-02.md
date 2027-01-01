@@ -30,6 +30,8 @@
 
 ## 实测结果
 
+合并 `origin/main`（含 A* heap 性能提交）后已重新构建并复跑：`access-point-selftest` 7/7、`tests/warehouse-prototype.mjs` 全过、`tests/test-plan.mjs` 64/64，且五组短实验数值与合并前逐项一致。
+
 固定条件：seed 77；仓库固定在合法选址 `(4,2)`（3×3，共享边界 12 格）；`fallbackPenalty=3` 仅作为实验开关，不代表最终数值；单组固定货量 4，竞争组 3 批×4=12；除被测搬运工外其他村民冻结，避免共享劳动调度污染。完整 JSON 见 `access-short-2027-01-02.json`。
 
 ### G1 几何：2×2 / 3×3 四向旋转
@@ -101,7 +103,7 @@ ok 6 no-warehouse behavior unchanged
 warehouse prototype mechanism tests passed
 
 $ node tests/test-plan.mjs
-TEST PLAN CONTRACTS 62/62 passed
+TEST PLAN CONTRACTS 64/64 passed
 
 $ node experiments/access-short-experiment.mjs --out=/tmp/access-short.json
 （G1 9/9；G2/G3/G5 结果见上表；G4 5/5）
