@@ -23,8 +23,8 @@ const verbose = flag('verbose');
 const YEARS = 5, END = YEARS * 360;
 const round = (v, d = 2) => Number.isFinite(v) ? Number(v.toFixed(d)) : v;
 
-export function playChallenge({ seed = 11, opening = 'house', dt = 10, verbose = false } = {}) {
-  const { api } = bootGame(seed, { challenge: true });
+export function playChallenge({ seed = 11, opening = 'house', dt = 10, verbose = false, variantPatch = null } = {}) {
+  const { api } = bootGame(seed, variantPatch ? { challenge: true, variantPatch } : { challenge: true });
   const DT = dt, log = [], years = [], seenYears = new Set();
   const metrics = { ticks: 0, rawObserveBytesMax: 0, rawObserveBytesSum: 0, viewBytesMax: 0, viewBytesSum: 0,
     legalActionsMax: 0, legalCalls: 0, legalMs: 0, advanceMs: 0, actions: 0, rejects: 0, blockedNotes: 0 };

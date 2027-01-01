@@ -264,6 +264,10 @@
         ],
         [
           "node",
+          "tests/design-duel.mjs"
+        ],
+        [
+          "node",
           "tests/game-api-ai-contracts.mjs"
         ]
       ],
@@ -1480,7 +1484,7 @@
       "reason": "CLI/search/snapshot experiments"
     },
     {
-      "match": "^experiments/(ai-view|ai-play-review)\\.mjs$|^tests/(ai-view|game-api-ai-contracts)\\.mjs$",
+      "match": "^experiments/(ai-view|ai-play-review|design-duel)\\.mjs$|^tests/(ai-view|game-api-ai-contracts|design-duel)\\.mjs$",
       "groups": [
         "api"
       ],

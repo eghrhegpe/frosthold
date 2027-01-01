@@ -25,7 +25,7 @@ function makeStub() {
 
 const HOOK = `
 globalThis.__sim = {
-  get api(){return globalThis.GameAPI},
+  get api(){return globalThis.GameAPI}, get scenario(){return SCENARIO},
   get resources(){return resources}, get buildings(){return buildings}, get villagers(){return villagers},
   get grid(){return grid}, get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get year(){return year}, get seasonIndex(){return seasonIndex}, get seasonTime(){return seasonTime},
@@ -98,8 +98,14 @@ export function bootGame(seed = 11, options = {}) {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  const source=options.ledger?instrumentLaborSource(gameSrc):gameSrc;
+  let source=options.ledger?instrumentLaborSource(gameSrc):gameSrc;
   if(options.ledger)sandbox.__laborProbe=options.ledger;
+  if(typeof options.variantPatch==='function'){
+    const anchor='// 新世界统一采用真实鹿群；';
+    if(!source.includes(anchor))throw new Error('variantPatch 锚点缺失：SCENARIO 定义位置已变化');
+    source=source.replace(anchor,'(__variantPatch(SCENARIO));\n'+anchor);
+    sandbox.__variantPatch=options.variantPatch;
+  }
   new vm.Script(source + '\n' + HOOK, { filename: 'tianyuan-game-module.js' }).runInContext(sandbox);
   const sim = sandbox.__sim;
   if (!sim || !sim.api) throw new Error('构建产物中未找到 GameAPI；请先执行 node build.mjs');
