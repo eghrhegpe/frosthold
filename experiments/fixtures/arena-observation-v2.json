@@ -1,0 +1,704 @@
+{
+  "format": "frosthold-arena-observation-v2-fixed-request-experiment",
+  "source": {
+    "head": "402a0ed3d87c3862822540831151237bd2adf4eb",
+    "srcTree": "f32cdf73b71973a09f5e06f07c71c4cd24369d87",
+    "builtHtmlSha256": "b3d3f472212042e4164f4f82f9fdd7a3bea63aa649d0ed97978b90fda5fa13f0",
+    "runnerSha256": "228b1a03ba038a43df92ae1b5549bec2dfc65864e23ea6de3b4afd5e828ec761",
+    "dependencies": {
+      "arena-observation.mjs": "74b89d796124c5338cd9b7cb2e5feb756ab4851e63fce3e1afe9f0d10c5e35d3",
+      "game-api.mjs": "2d7d66763ae8cb50a4ee417e9a442fa36c3791eacbb84fe1e8881cbbf5f706b5",
+      "play-session.mjs": "a72c41ad97e22085c7761e9e59f5f4f504a6d6ad6456edc595c5f57c07c1137e",
+      "labor-ledger.mjs": "2410886aa539c4150ed04c920e387da749189443bec5b9a113b6d61ed452e399"
+    },
+    "node": "24.24.0"
+  },
+  "historical": {
+    "fixture": "arena-v1.json",
+    "source": {
+      "head": "4613eeae4233668eadf2cbbcfa5eecbf1320219c",
+      "srcTree": "fcce119a263693ff57161e42c5e87a8dc2c02a52",
+      "builtHtmlSha256": "f2f75c0ff47a35dfee5c56eb532ea80c55cd670a1faeb9ee23cb29f8556bb0da",
+      "runnerSha256": "c146aeb96096d6cf33d2ba0b2e18400584c4b754a28daca0425e82ebd4b861ca",
+      "node": "24.24.0"
+    },
+    "exactModelExposureRecorded": false,
+    "requestObjectsReencoded": true,
+    "requestCount": 35,
+    "nonTimeReceiptMatch": true,
+    "publicTerminalMatch": true,
+    "note": "Current same-source A/B replay of previously published request objects; neither a historical wire transcript nor new LLM policy. Historical final checkpoint bytes were not published, so no exact cross-source checkpoint claim."
+  },
+  "current": {
+    "seed": 11,
+    "observationCount": 23,
+    "nonObservationResponseCount": 12,
+    "publicFieldComparisons": 1610,
+    "allRequestSimulationHashesEqual": true,
+    "allAttemptReceiptsEqual": true,
+    "allOtherPublicResponsesEqual": true,
+    "initial": {
+      "ok": true,
+      "equal": true,
+      "differences": []
+    },
+    "final": {
+      "ok": true,
+      "equal": true,
+      "differences": []
+    },
+    "delivered": {
+      "food": 68,
+      "flour": 0,
+      "wood": 16,
+      "stone": 0,
+      "firewood": 16,
+      "ore": 0,
+      "tools": 0,
+      "leather": 0,
+      "clothes": 0
+    },
+    "terminal": {
+      "time": 360,
+      "population": {
+        "count": 5,
+        "cap": 5,
+        "ready": 5,
+        "health": 84.8,
+        "happiness": 65,
+        "growthBlock": "housing"
+      },
+      "resources": {
+        "food": 19.75,
+        "grain": 0,
+        "flour": 0,
+        "bread": 0,
+        "wood": 7,
+        "stone": 0,
+        "firewood": 10,
+        "tools": 0,
+        "ore": 0,
+        "leather": 0,
+        "clothes": 0
+      },
+      "wood": {
+        "central": 7,
+        "constructionReserved": 0,
+        "playerReserved": 0,
+        "available": 7
+      },
+      "firewood": {
+        "global": 10,
+        "housingStock": 10.6,
+        "winterTarget": 5.4,
+        "coverage": 1.963,
+        "shortfall": 0,
+        "productionStock": 10.599999999999884
+      }
+    }
+  },
+  "arms": [
+    {
+      "mode": "legacy",
+      "wallMs": 11259.49541,
+      "source": {
+        "head": "402a0ed3d87c3862822540831151237bd2adf4eb",
+        "srcTree": "f32cdf73b71973a09f5e06f07c71c4cd24369d87",
+        "builtHtmlSha256": "b3d3f472212042e4164f4f82f9fdd7a3bea63aa649d0ed97978b90fda5fa13f0",
+        "runnerSha256": "228b1a03ba038a43df92ae1b5549bec2dfc65864e23ea6de3b4afd5e828ec761",
+        "dependencies": {
+          "arena-observation.mjs": "74b89d796124c5338cd9b7cb2e5feb756ab4851e63fce3e1afe9f0d10c5e35d3",
+          "game-api.mjs": "2d7d66763ae8cb50a4ee417e9a442fa36c3791eacbb84fe1e8881cbbf5f706b5",
+          "play-session.mjs": "a72c41ad97e22085c7761e9e59f5f4f504a6d6ad6456edc595c5f57c07c1137e",
+          "labor-ledger.mjs": "2410886aa539c4150ed04c920e387da749189443bec5b9a113b6d61ed452e399"
+        },
+        "node": "24.24.0"
+      },
+      "metrics": {
+        "boots": 1,
+        "actualTicks": 7200,
+        "advanceCalls": 736,
+        "queryCalls": 13,
+        "observationCalls": 23,
+        "rawObservationBytes": 101231,
+        "compactObservationBytes": 53086,
+        "legacyObservationBytes": 105520,
+        "actualObservationBytes": 105589,
+        "requestBytes": 2334,
+        "responseBytes": 123021,
+        "engineMs": 9683.580403000002,
+        "firstFoodDeliveryAt": 19.75,
+        "foodZeroSampleSecondsAfterFirstDelivery": 2,
+        "foodZeroSamplingStepSeconds": 1,
+        "wallSeconds": 10.59
+      },
+      "wireSha256": "68b68aed207be9add57f58fe61e44ad9a634eb3e3f70269bd0bb9f57fcecd620",
+      "fullLedger": {
+        "bytes": 1144512,
+        "sha256": "8b6d168a43deb6b95fa4f6532385d116164f919fc4daec90703478ad220ed112",
+        "archive": {
+          "fixture": "arena-observation-v2-legacy.json.gz",
+          "bytes": 63695,
+          "sha256": "9f4c0e03bfb42ecc446f1391ac640a120c4fdce0a084a9da422efcd0eac9628e",
+          "encoding": "gzip, lossless exact original terminal JSON bytes"
+        }
+      },
+      "verification": {
+        "ok": true,
+        "initial": {
+          "ok": true,
+          "equal": true,
+          "differences": []
+        },
+        "comparison": {
+          "ok": true,
+          "equal": true,
+          "differences": []
+        },
+        "receiptMismatch": null,
+        "checkpointMismatch": null,
+        "checkedRequestStates": 34,
+        "cliComparison": {
+          "ok": true,
+          "equal": true,
+          "differences": []
+        },
+        "finalSha256": "40d72ff877d6e562758edde0f08d198dc12eb5b1348875202693fe2a1d6556ef",
+        "replayedSha256": "40d72ff877d6e562758edde0f08d198dc12eb5b1348875202693fe2a1d6556ef",
+        "initialSha256": "9e133747769d8bf01d483012302352f31d5f78e8e553a6cee15da9b8077b18cd",
+        "verifierBoots": 2,
+        "acceptedActions": 744,
+        "attemptedActions": 745
+      },
+      "observationRows": [
+        {
+          "seq": 1,
+          "op": "init",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 0,
+          "observationBytes": 3347,
+          "responseBytes": 3464,
+          "responseSha256": "258f493c2944e195f82ab7f876552521c64203871fe2f9d7b01ffab3da24bd40"
+        },
+        {
+          "seq": 2,
+          "op": "observe",
+          "mode": "GameAPI.observe",
+          "time": 0,
+          "observationBytes": 3416,
+          "responseBytes": 3488,
+          "responseSha256": "a8a2fb0c4ef4a307b87074d106d2015e446318d971cf60d7e136d8375ffed589"
+        },
+        {
+          "seq": 5,
+          "op": "execute",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 0,
+          "observationBytes": 3522,
+          "responseBytes": 3671,
+          "responseSha256": "7bcf07aeecd177d54004c26d0583121c869fd0e753817e0956311f1cb63bb79c"
+        },
+        {
+          "seq": 6,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 4.2,
+          "observationBytes": 3840,
+          "responseBytes": 4116,
+          "responseSha256": "8c797306e5573e1b4d2588e051afdcddbdbe815c665a0f10dff79e0194a053ba"
+        },
+        {
+          "seq": 8,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 19.75,
+          "observationBytes": 3994,
+          "responseBytes": 4269,
+          "responseSha256": "280abe822408627f7ef32a248909433b2657a4a42234539e4229c5b8506ade84"
+        },
+        {
+          "seq": 9,
+          "op": "execute",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 19.75,
+          "observationBytes": 4255,
+          "responseBytes": 4450,
+          "responseSha256": "982ea5eecfe69dab9c51cf6a9dc4633742cc801987a12abf8533a66e0d2ff450"
+        },
+        {
+          "seq": 10,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 44.75,
+          "observationBytes": 4348,
+          "responseBytes": 4547,
+          "responseSha256": "138fc04c55ad390e83a015a332fc1b975b581e0e28e7a9e1f968032ceaf1b116"
+        },
+        {
+          "seq": 12,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 68.75,
+          "observationBytes": 4029,
+          "responseBytes": 4229,
+          "responseSha256": "76f7467728971d15647e580fe69939a002757ebb53d1de777c3a93e83aaa7c90"
+        },
+        {
+          "seq": 14,
+          "op": "execute",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 68.75,
+          "observationBytes": 4291,
+          "responseBytes": 4488,
+          "responseSha256": "8a6460724576a0e6030a320dc8d33091398270a35324b6b3a25eeb66b3c3cf68"
+        },
+        {
+          "seq": 15,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 70.75,
+          "observationBytes": 4327,
+          "responseBytes": 4598,
+          "responseSha256": "383564b787a27f56b27cc2bea0e4c3e7a8245afaf3375f3381cb081f1e6aa551"
+        },
+        {
+          "seq": 16,
+          "op": "execute",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 70.75,
+          "observationBytes": 4817,
+          "responseBytes": 4967,
+          "responseSha256": "b4b771c9f47c5d7ad1e7d8e395db0f42b4a9dac376a041b7eb1eb0ae4e7dd1f8"
+        },
+        {
+          "seq": 17,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 100.75,
+          "observationBytes": 4516,
+          "responseBytes": 4717,
+          "responseSha256": "aa6a97b71f17c047e4888fa4ee21dc5f79a2e4c4fa3102a869f2480e7405baf5"
+        },
+        {
+          "seq": 18,
+          "op": "execute",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 100.75,
+          "observationBytes": 4516,
+          "responseBytes": 4650,
+          "responseSha256": "fed2815378a864442e450ec7d890bb040eb2e70224e487fe1182b1587dca9ddf"
+        },
+        {
+          "seq": 19,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 140.75,
+          "observationBytes": 4515,
+          "responseBytes": 4716,
+          "responseSha256": "a51742e3454497574697c98c4ae2d25e7524772d5c1ba623dcc2eade0f21e7d1"
+        },
+        {
+          "seq": 20,
+          "op": "execute",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 140.75,
+          "observationBytes": 4802,
+          "responseBytes": 4956,
+          "responseSha256": "02b803c7a4714a38fd5615396b9ff970360ec14dc488ec4e46e42d9f25ffdc10"
+        },
+        {
+          "seq": 21,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 185.75,
+          "observationBytes": 5189,
+          "responseBytes": 5390,
+          "responseSha256": "e675db94034b11e22e35ecd3ed6ce47bd6c0799eed61ea7993ee4ab6029b0599"
+        },
+        {
+          "seq": 25,
+          "op": "execute",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 185.75,
+          "observationBytes": 5584,
+          "responseBytes": 5816,
+          "responseSha256": "ea0ba87421d83798fe01b3c265f57709d0906146bfa23e17292e42a588705f32"
+        },
+        {
+          "seq": 26,
+          "op": "execute",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 185.75,
+          "observationBytes": 5584,
+          "responseBytes": 5707,
+          "responseSha256": "e2dfd07fd2c2a2e1879704d4c6d42948397b06d123385008cf832787e904900d"
+        },
+        {
+          "seq": 27,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 245.75,
+          "observationBytes": 5307,
+          "responseBytes": 5509,
+          "responseSha256": "24ae6b77853d59c897727e79e8ab3dccf42c1eb93258e2713df1912486c00be7"
+        },
+        {
+          "seq": 32,
+          "op": "execute",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 245.75,
+          "observationBytes": 5307,
+          "responseBytes": 5430,
+          "responseSha256": "f1dbbd11f4930479230121c5d89eca37fc8a0b928137e52f4fd6d0bc375aeaf1"
+        },
+        {
+          "seq": 33,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 270,
+          "observationBytes": 5269,
+          "responseBytes": 5473,
+          "responseSha256": "bd4b70174a180e0e62c9429717539f69bba12c59dcc1750211b49c7e4d869fb4"
+        },
+        {
+          "seq": 34,
+          "op": "advance",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 360,
+          "observationBytes": 5407,
+          "responseBytes": 5606,
+          "responseSha256": "a18b609f8e300c0ab8e60e0c0dab66c5d5c0fc14b15909a6fe47bd3c910b4e1a"
+        },
+        {
+          "seq": 35,
+          "op": "finish",
+          "mode": "frosthold-arena-compact-v1",
+          "time": 360,
+          "observationBytes": 5407,
+          "responseBytes": 6488,
+          "responseSha256": "e0abdf36e96b87f65f130763d2d7616c1cad9fb558ccf8796d370ba5972d941a"
+        }
+      ]
+    },
+    {
+      "mode": "compact",
+      "wallMs": 13543.250499000002,
+      "source": {
+        "head": "402a0ed3d87c3862822540831151237bd2adf4eb",
+        "srcTree": "f32cdf73b71973a09f5e06f07c71c4cd24369d87",
+        "builtHtmlSha256": "b3d3f472212042e4164f4f82f9fdd7a3bea63aa649d0ed97978b90fda5fa13f0",
+        "runnerSha256": "228b1a03ba038a43df92ae1b5549bec2dfc65864e23ea6de3b4afd5e828ec761",
+        "dependencies": {
+          "arena-observation.mjs": "74b89d796124c5338cd9b7cb2e5feb756ab4851e63fce3e1afe9f0d10c5e35d3",
+          "game-api.mjs": "2d7d66763ae8cb50a4ee417e9a442fa36c3791eacbb84fe1e8881cbbf5f706b5",
+          "play-session.mjs": "a72c41ad97e22085c7761e9e59f5f4f504a6d6ad6456edc595c5f57c07c1137e",
+          "labor-ledger.mjs": "2410886aa539c4150ed04c920e387da749189443bec5b9a113b6d61ed452e399"
+        },
+        "node": "24.24.0"
+      },
+      "metrics": {
+        "boots": 1,
+        "actualTicks": 7200,
+        "advanceCalls": 736,
+        "queryCalls": 13,
+        "observationCalls": 23,
+        "rawObservationBytes": 101231,
+        "compactObservationBytes": 53086,
+        "legacyObservationBytes": 105520,
+        "actualObservationBytes": 54922,
+        "requestBytes": 2334,
+        "responseBytes": 72441,
+        "engineMs": 12205.730006000002,
+        "firstFoodDeliveryAt": 19.75,
+        "foodZeroSampleSecondsAfterFirstDelivery": 2,
+        "foodZeroSamplingStepSeconds": 1,
+        "wallSeconds": 12.98
+      },
+      "wireSha256": "e4be6555a4f902d5fb2ce0413f94f1e52f6bbc3fb5c53e725f05f9157234ea65",
+      "fullLedger": {
+        "bytes": 956482,
+        "sha256": "c9f6308238ff9a6194a7d6d0deb011b831f8c843a1a76d72cd279ab0cddfa777",
+        "archive": {
+          "fixture": "arena-observation-v2-compact.json.gz",
+          "bytes": 55750,
+          "sha256": "7ca0725b2bd4663fd33a50997291b97892018e2f663b1517a86ac7bacd7c9be4",
+          "encoding": "gzip, lossless exact original terminal JSON bytes"
+        }
+      },
+      "verification": {
+        "ok": true,
+        "initial": {
+          "ok": true,
+          "equal": true,
+          "differences": []
+        },
+        "comparison": {
+          "ok": true,
+          "equal": true,
+          "differences": []
+        },
+        "receiptMismatch": null,
+        "checkpointMismatch": null,
+        "checkedRequestStates": 34,
+        "cliComparison": {
+          "ok": true,
+          "equal": true,
+          "differences": []
+        },
+        "finalSha256": "8527b25d1fe771f5abc69147dff71054e1e688b654717be514abbcc28e42d2d9",
+        "replayedSha256": "8527b25d1fe771f5abc69147dff71054e1e688b654717be514abbcc28e42d2d9",
+        "initialSha256": "8754ae27dac06d0f9dd5427bfff3653e6d659f80f59305ab3170b7199aad4459",
+        "verifierBoots": 2,
+        "acceptedActions": 744,
+        "attemptedActions": 745
+      },
+      "observationRows": [
+        {
+          "seq": 1,
+          "op": "init",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 0,
+          "observationBytes": 1580,
+          "responseBytes": 1701,
+          "responseSha256": "6bbe6a620feebcd2168ba21a2c31de12fc74547bf89825025ce17937eabdc507"
+        },
+        {
+          "seq": 2,
+          "op": "observe",
+          "mode": "GameAPI.observe",
+          "time": 0,
+          "observationBytes": 3416,
+          "responseBytes": 3488,
+          "responseSha256": "a8a2fb0c4ef4a307b87074d106d2015e446318d971cf60d7e136d8375ffed589"
+        },
+        {
+          "seq": 5,
+          "op": "execute",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 0,
+          "observationBytes": 1971,
+          "responseBytes": 2124,
+          "responseSha256": "2916fb1fd74f3a8510f2856d534aee7c33b9d19c97da3844ff8a1fdd0aa44fdd"
+        },
+        {
+          "seq": 6,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 4.2,
+          "observationBytes": 1968,
+          "responseBytes": 2248,
+          "responseSha256": "6896e87fda8c66858d7442d0a977682434585ce2a428c961342064059c9b78a0"
+        },
+        {
+          "seq": 8,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 19.75,
+          "observationBytes": 2001,
+          "responseBytes": 2280,
+          "responseSha256": "5d06dc95aca13520033ca5b972eca7861841ed32e36327ba52860e99ac719b8e"
+        },
+        {
+          "seq": 9,
+          "op": "execute",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 19.75,
+          "observationBytes": 2200,
+          "responseBytes": 2399,
+          "responseSha256": "8c8928400096e4dd39120b46f25d9434cfd7bd7436e51f33621c9662425ec1ad"
+        },
+        {
+          "seq": 10,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 44.75,
+          "observationBytes": 2139,
+          "responseBytes": 2342,
+          "responseSha256": "b4424a63d0806fb016f9345e7c43e29405a84bf302df9558e9e324de135fbca8"
+        },
+        {
+          "seq": 12,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 68.75,
+          "observationBytes": 1890,
+          "responseBytes": 2094,
+          "responseSha256": "1990a79d8f1b1a2a2089e24a35908d7ac6ba08e42b3a281922396997f2aff849"
+        },
+        {
+          "seq": 14,
+          "op": "execute",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 68.75,
+          "observationBytes": 2090,
+          "responseBytes": 2291,
+          "responseSha256": "56d2504ffb6db7293e9a9628dd922e50fa33e07aab4824f05eb6b0084cb4e8a1"
+        },
+        {
+          "seq": 15,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 70.75,
+          "observationBytes": 2110,
+          "responseBytes": 2385,
+          "responseSha256": "66315dea89a0695fc075231c6244cdc07da1aa6d5dacaf02d2918abfe54fb4c1"
+        },
+        {
+          "seq": 16,
+          "op": "execute",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 70.75,
+          "observationBytes": 2596,
+          "responseBytes": 2750,
+          "responseSha256": "fe395335f46fd3ac99348dcdcf46b948bb21f460b0ae80cebbb074b75273225c"
+        },
+        {
+          "seq": 17,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 100.75,
+          "observationBytes": 2375,
+          "responseBytes": 2580,
+          "responseSha256": "40390e66533cc974d94a7d3fd7096390ea38a62d2fe42c5412f76d5004a5f65f"
+        },
+        {
+          "seq": 18,
+          "op": "execute",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 100.75,
+          "observationBytes": 2375,
+          "responseBytes": 2513,
+          "responseSha256": "00b63041fdb9793a7ea9a603895800f861e8bbcc6e1c450f45e5742b01930976"
+        },
+        {
+          "seq": 19,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 140.75,
+          "observationBytes": 2290,
+          "responseBytes": 2495,
+          "responseSha256": "86421032239415bbaf1517c00cfa6177959b45131273c274f3bda4887e482c71"
+        },
+        {
+          "seq": 20,
+          "op": "execute",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 140.75,
+          "observationBytes": 2589,
+          "responseBytes": 2747,
+          "responseSha256": "3ff5d2a9dbf423c3c5df0b242ce21d409727d2b5e7a027fa9c29db2bd061e13b"
+        },
+        {
+          "seq": 21,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 185.75,
+          "observationBytes": 2585,
+          "responseBytes": 2790,
+          "responseSha256": "7d04e6a963b7bceced6569b565a12bf27e4d6bb1ac6b2910a96a3b1f31058434"
+        },
+        {
+          "seq": 25,
+          "op": "execute",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 185.75,
+          "observationBytes": 2887,
+          "responseBytes": 3123,
+          "responseSha256": "f24559663689d6e0c952f09a735ffbe57c4ed5df909b35efc1b5542177d64535"
+        },
+        {
+          "seq": 26,
+          "op": "execute",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 185.75,
+          "observationBytes": 2887,
+          "responseBytes": 3014,
+          "responseSha256": "c84bac4dad9853e59c2815cb5f9a7edc441d56a98eb5f3621c0eee9bcd86592d"
+        },
+        {
+          "seq": 27,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 245.75,
+          "observationBytes": 2626,
+          "responseBytes": 2832,
+          "responseSha256": "cc96da98fa1588a120235d192457bd530ae47411cfd22b2b44886f665275d755"
+        },
+        {
+          "seq": 32,
+          "op": "execute",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 245.75,
+          "observationBytes": 2626,
+          "responseBytes": 2753,
+          "responseSha256": "144e13984b1bd976ac11e312879402a0b54e940b5d77e43602254331ca545135"
+        },
+        {
+          "seq": 33,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 270,
+          "observationBytes": 2533,
+          "responseBytes": 2741,
+          "responseSha256": "db5b592ce3d8a4f42cac1d34a8eab509befcf4fe4be73dc80af4aea1cd41bdb7"
+        },
+        {
+          "seq": 34,
+          "op": "advance",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 360,
+          "observationBytes": 2594,
+          "responseBytes": 2797,
+          "responseSha256": "3df6b4ec17b4444eb15e84329a6ae5e7c040b99f09ccd3aa2408cb2be4ce6cd7"
+        },
+        {
+          "seq": 35,
+          "op": "finish",
+          "mode": "frosthold-arena-observation-v2",
+          "time": 360,
+          "observationBytes": 2594,
+          "responseBytes": 3678,
+          "responseSha256": "f5f6e919b9df3d1c23aa29b411c5a609f94d8bccc0baf43d7efa357630690244"
+        }
+      ]
+    }
+  ],
+  "reductions": {
+    "pairedRawBytes": 101231,
+    "pairedLegacyBytes": 105520,
+    "pairedCompactV2Bytes": 53086,
+    "actualLegacyObservationBytes": 105589,
+    "actualV2ObservationBytes": 54922,
+    "actualLegacyResponseBytes": 123021,
+    "actualV2ResponseBytes": 72441,
+    "projectedVsLegacyRatio": 0.5030894617134193,
+    "actualObservationRatio": 0.5201488791446078,
+    "actualResponseRatio": 0.588850684029556
+  },
+  "transportEvidence": "Each lossless gzip archive is the CURRENT genuine full terminal ledger from that arm, including actual input/output lines/hashes, trusted initial/final checkpoints and native receipts. The original model exposure/relay remains unknown; this archive is a fixed-request engine rerun, never a historical LLM prompt. The compact public replay was separately executed end-to-end and matched all stable response fields.",
+  "compactExactPublicReplay": {
+    "ok": true,
+    "rows": 35,
+    "wireMatches": 34,
+    "requestCheckpoints": 35,
+    "final": {
+      "ok": true,
+      "equal": true,
+      "differences": []
+    },
+    "finalSha256": "8527b25d1fe771f5abc69147dff71054e1e688b654717be514abbcc28e42d2d9",
+    "sourceTree": "f32cdf73b71973a09f5e06f07c71c4cd24369d87",
+    "note": "Original wire is exact; terminal timing values may legitimately vary. Same initial root, actual actions and receipts, and all non-timing public response fields reproduced; no model decisions rerun."
+  },
+  "snapshotFeedbackRegression": {
+    "baselineSource": "8be94d99edf53c4b25e0eb9d55248d7619a2a112",
+    "failingTime": 68.75,
+    "firstFailingRequestSeq": 12,
+    "difference": "runtime.timers.ybFbWasActive.length",
+    "rootCause": "loadOnce afterLoad initialized ybFbFired but snapshot did not capture it",
+    "correctedSource": "f32cdf73b71973a09f5e06f07c71c4cd24369d87",
+    "redExit": 1,
+    "greenExit": 0,
+    "test": "tests/snapshot-feedback.mjs"
+  }
+}

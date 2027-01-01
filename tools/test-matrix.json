@@ -356,11 +356,15 @@
     },
     {
       "id": "arena",
-      "seconds": 6,
+      "seconds": 12,
       "commands": [
         [
           "node",
           "tests/arena.mjs"
+        ],
+        [
+          "node",
+          "tests/snapshot-feedback.mjs"
         ]
       ],
       "coverage": {
@@ -373,7 +377,10 @@
           "bounded event advance",
           "snapshot exact replay",
           "cold CLI equivalence",
-          "road quote/payment"
+          "road quote/payment",
+          "deterministic observation v2 and full/legacy/detail parity",
+          "exact UTF-8 wire ledger and public response replay",
+          "snapshot feedback deduplication"
         ]
       }
     },
@@ -2314,7 +2321,7 @@
       "reason": "industry graph"
     },
     {
-      "match": "^(experiments/(arena|play-session|play-cli)\\.mjs|tests/arena\\.mjs|experiments/fixtures/arena-v1\\.json)$",
+      "match": "^(experiments/(arena|arena-observation|arena-replay|arena-observation-evidence|play-session|play-cli)\\.mjs|tests/(arena|snapshot-feedback)\\.mjs|experiments/fixtures/(arena-v1|arena-observation-v2)\\.json|experiments/fixtures/arena-observation-v2-(legacy|compact)\\.json\\.gz)$",
       "groups": [
         "arena"
       ],

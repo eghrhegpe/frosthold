@@ -3,7 +3,10 @@ import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {Arena, compareIndependent} from '../experiments/arena.mjs';
+import {gunzipSync} from 'node:zlib';
+import {Arena, compareIndependent, canonical, sha} from '../experiments/arena.mjs';
+import {arenaObservationV2,legacyArenaObservation,projectArenaObservation} from '../experiments/arena-observation.mjs';
+import {validateArenaLedger,replayArenaLedger} from '../experiments/arena-replay.mjs';
 import {bootGame} from '../experiments/game-api.mjs';
 import {compactStatus} from '../experiments/play-session.mjs';
 
@@ -162,4 +165,99 @@ assert.equal(evidence.requests.filter(r=>r.request.op==='execute'&&r.ok===false)
 assert.equal(evidence.verification.finalSha256,evidence.verification.replayedSha256);assert.ok(evidence.verification.comparison.equal&&evidence.verification.initial.equal&&evidence.verification.cliComparison.equal);
 assert.match(evidence.recordedAgainst.implementedSource.runnerSha256,/^[0-9a-f]{64}$/);
 pass('actual stdin/stdout JSONL, invalid lines and unknown ops do not corrupt following requests');
-console.log('ARENA-CONTRACTS 8/8');
+// Actual public projections; test on the strict start, real advanced settlement,
+// and the explicitly prebuilt historical fixture (fields/lumber management).
+function projectionContract(h){
+ const root=h.snapshot.capture(),pair=h.api.observeAndExplain(),raw=pair.observation;
+ const v=arenaObservationV2(pair),old=legacyArenaObservation(h.api,pair);
+ const same=(x,y)=>assert.equal(canonical(x),canonical(y));
+ assert.equal(v.schemaVersion,2);same(v,arenaObservationV2(pair));
+ for(const key of ['revision','time','year','season','seasonIndex','seasonTime','resources','wood','needs','materialVersion','frontierVersion','frontierCampAvailable'])same(v[key],raw[key]);
+ same(v.population.growthBlock,raw.population.growthBlock.code);
+ for(const k of ['count','cap','ready','health','happiness'])same(v.population[k],raw.population[k]);
+ for(const k of Object.keys(raw.firewood))same(v.firewood[k],raw.firewood[k]);
+ if(raw.frontierCampAvailable)same(v.frontierCampSite,raw.frontierLayout.selectedCamp);
+ same(v.buildings.map(b=>b.id),raw.buildings.map(b=>b.id));
+ for(const [i,b] of raw.buildings.entries()){
+  const x=v.buildings[i];
+  for(const k of ['id','type','x','z','rot','progress','complete','active','priority','staffLimit','maxJobs','jobLimit','crew','variant','upgradeProgress','beds','storageCapacity','fieldId','crop','sown','fallow','manual','frontierCamp','forestCut','forestPlant','plantSpecies','stopAt'])same(x[k],b[k]);
+  if(!b.complete){same(x.status,b.status);same(x.phase,b.work?.phase);const m=b.materials??b.work?.materials;for(const key of ['required','delivered','inTransit','remaining'])same(x.materials?.[key],m?.[key]);}
+  if(b.forage)same(x.forage,b.forage);
+  if(b.fishery)for(const k of ['seasonCapacity','seasonRemaining','batchYield','ready','sharedWaterCells'])same(x.fishery[k],b.fishery[k]);
+ }
+ const expectedIssues={};
+ for(const issue of pair.explanation.issues){const list=expectedIssues[issue.severity]??(expectedIssues[issue.severity]=[]);list.push(issue.buildingId===undefined?issue.code:{code:issue.code,buildingId:issue.buildingId});}
+ same(v.issues,expectedIssues);
+ same(v.recentEvents,raw.events.slice(-4).map(({t,type,cause,amount})=>({t,type,cause,amount})));
+ if(raw.production.observed)for(const [k,n] of Object.entries(raw.production.observed.deliveredPerYear))same(v.arrivals.received[k],Number((n*raw.production.observed.windowSeconds/360).toFixed(2)));
+ // Full and detail remain actual public API values, not a lossy re-expansion.
+ same(projectArenaObservation(h.api,pair,'full'),raw);
+ same(projectArenaObservation(h.api,pair,'detail'),{...raw,explanation:pair.explanation});
+ same(projectArenaObservation(h.api,pair,'legacy'),old);
+ assert.ok(Buffer.byteLength(JSON.stringify(v))<Buffer.byteLength(JSON.stringify(old)));
+ assert.equal(h.snapshot.compare(root,h.snapshot.capture()).equal,true);
+}
+projectionContract(bootGame(11,{tutorial:false}));projectionContract(a);projectionContract(bootGame(11,{historicalFrontierFixture:true}));
+const modes=new Arena();modes.dispatch({id:1,op:'init',seed:11});
+const mroot=modes.snapshot.capture();
+assert.equal(modes.dispatch({id:2,op:'observe',mode:'not-a-schema'}).code,'badArguments');
+assert.equal(modes.dispatch({id:3,op:'observe',mode:'compact'}).observationSchema,'frosthold-arena-observation-v2');
+assert.equal(modes.dispatch({id:4,op:'observe',mode:'legacy'}).observationSchema,'frosthold-arena-compact-v1');
+assert.ok(modes.dispatch({id:5,op:'observe',mode:'full'}).observation.frontierLayout);
+assert.ok(modes.dispatch({id:6,op:'observe',mode:'detail'}).observation.explanation.issues);
+assert.equal(modes.snapshot.compare(mroot,modes.snapshot.capture()).equal,true);
+pass('deterministic compact v2 retains actionable public fields with complete legacy/full/detail queries; all reads exact');
+
+const auditFolder=fs.mkdtempSync(path.join(os.tmpdir(),'arena-wire-contract-'));
+try{
+ const file=path.join(auditFolder,'terminal.json'),initial=' { "id": 1, "op": "init", "seed": 11 } \r\n';
+ const incoming=Buffer.concat([Buffer.from('not-json\r\n'),Buffer.from([255,10]),Buffer.from(initial),
+  ...[{id:2,op:'observe',mode:'full'},{id:3,op:'observe',mode:'detail'},{id:4,op:'observe',mode:'missing'},
+    {id:5,op:'legal',options:{types:['build'],sites:false}},
+    {id:6,op:'sites',building:'gather',limit:1},
+    {id:7,op:'batch',actions:[build,invalid,never]},
+    {id:8,op:'advance',seconds:15,until:{kind:'buildingComplete',buildingId:2},chunkTicks:1},
+    {id:9,op:'finish'}].map((r,i)=>Buffer.from(JSON.stringify(r)+(i===7?'':'\n')))]);
+ const run=spawnSync(process.execPath,['experiments/arena.mjs','--ledger='+file],{input:incoming});
+ assert.equal(run.status,0,run.stderr.toString());
+ const ledger=JSON.parse(fs.readFileSync(file,'utf8'));
+ assert.ok(validateArenaLedger(ledger).ok);
+ assert.equal(ledger.requests[0].transportError,'badJSON');assert.equal(ledger.requests[1].transportError,'badUTF8');
+ assert.equal(ledger.requests[1].requestWire.encoding,'base64');
+ assert.equal(ledger.requests[2].requestWire.text,initial);
+ assert.ok(!ledger.requests.at(-1).requestWire.text.endsWith('\n'));
+ assert.ok(Buffer.concat(ledger.requests.map(e=>Buffer.from(e.requestWire.text,e.requestWire.encoding))).equals(incoming));
+ assert.ok(Buffer.concat(ledger.requests.map(e=>Buffer.from(e.responseWire.text,e.responseWire.encoding))).equals(run.stdout));
+ assert.equal(run.stdout.toString().includes('"trustedCheckpoint"'),false);
+ const rr=replayArenaLedger(ledger);assert.ok(rr.ok,JSON.stringify(rr));assert.ok(rr.wireMatches>=ledger.requests.length-1);
+ const copy=()=>JSON.parse(JSON.stringify(ledger));
+ const bad=copy();bad.requests[3].responseWire.text+=' ';assert.throws(()=>validateArenaLedger(bad),/wire byte count\/SHA/);
+ const seq=copy();seq.requests[3].seq=9;assert.throws(()=>validateArenaLedger(seq),/sequence/);
+ const src=copy();src.source.builtHtmlSha256='0'.repeat(64);assert.equal(replayArenaLedger(src).phase,'validate');
+ const spoof=copy(),row=spoof.requests.find(e=>e.request?.op==='observe'&&e.request.mode==='full');
+ row.response.observation.resources.wood=7;row.responseWire.text=JSON.stringify(row.response)+'\n';row.responseWire.sha256=sha(row.responseWire.text);
+ row.responseWire.bytes=Buffer.byteLength(row.responseWire.text);assert.ok(validateArenaLedger(spoof).ok);
+ const divergence=replayArenaLedger(spoof);assert.equal(divergence.phase,'response');assert.equal(divergence.seq,row.seq);assert.match(divergence.difference.path,/resources.wood/);
+ const cp=copy();cp.requests[3].stateSha256='0'.repeat(64);assert.equal(replayArenaLedger(cp).phase,'checkpoint');
+ assert.equal(ledger.modelExposure.complete,false);
+}finally{fs.rmSync(auditFolder,{recursive:true,force:true});}
+// Recorded CURRENT two-arm evidence is immutable data. Verify both archived
+// genuine full wire ledgers without running the first year again or requiring
+// future source trees to match the historical executed source.
+const report=JSON.parse(fs.readFileSync(new URL('../experiments/fixtures/arena-observation-v2.json',import.meta.url),'utf8'));
+assert.equal(report.historical.exactModelExposureRecorded,false);
+assert.ok(report.current.allRequestSimulationHashesEqual&&report.current.allAttemptReceiptsEqual&&report.current.final.equal&&report.compactExactPublicReplay.ok);
+const archives=report.arms.map(arm=>{
+ const archive=arm.fullLedger.archive;assert.ok(archive.fixture.match(/^arena-observation-v2-(legacy|compact)\.json\.gz$/));
+ const compressed=fs.readFileSync(new URL('../experiments/fixtures/'+archive.fixture,import.meta.url));
+ assert.equal(compressed.length,archive.bytes);assert.equal(sha(compressed),archive.sha256);
+ const raw=gunzipSync(compressed);
+ assert.equal(raw.length,arm.fullLedger.bytes);assert.equal(sha(raw),arm.fullLedger.sha256);
+ const doc=JSON.parse(raw);assert.ok(validateArenaLedger(doc,{source:false}).ok);assert.equal(doc.requests.length,report.historical.requestCount);
+ assert.ok(doc.final.verification.ok);assert.equal(doc.metrics.actualObservationBytes,arm.metrics.actualObservationBytes);
+ return doc;
+});
+assert.equal(canonical(archives[0].requests.map(e=>e.simulationSha256)),canonical(archives[1].requests.map(e=>e.simulationSha256)));
+assert.equal(canonical(archives[0].attempts),canonical(archives[1].attempts));
+pass('actual JSONL wire byte integrity, malformed lines, EOF, exact public replay and source/sequence/response/state tamper negatives');
+console.log('ARENA-CONTRACTS 10/10');

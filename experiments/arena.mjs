@@ -3,16 +3,16 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import readline from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {bootGame} from './game-api.mjs';
-import {compactStatus, replay} from './play-session.mjs';
+import {replay} from './play-session.mjs';
+import {arenaObservationV2, legacyArenaObservation, OBSERVATION_MODES, observationSchema} from './arena-observation.mjs';
 
 const clone = x => JSON.parse(JSON.stringify(x));
-const canonical = x => x === null || typeof x !== 'object' ? JSON.stringify(x) :
+export const canonical = x => x === null || typeof x !== 'object' ? JSON.stringify(x) :
   Array.isArray(x) ? '[' + x.map(canonical).join(',') + ']' :
   '{' + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => JSON.stringify(k)+':'+canonical(x[k])).join(',') + '}';
-const sha = x => createHash('sha256').update(typeof x === 'string' ? x : canonical(x)).digest('hex');
+export const sha = x => createHash('sha256').update(typeof x === 'string'||Buffer.isBuffer(x) ? x : canonical(x)).digest('hex');
 const bytes = x => Buffer.byteLength(JSON.stringify(x));
 const fail = (error,code='badArguments') => ({ok:false,code,error});
 const round = x => Number(x.toFixed(2));
@@ -24,11 +24,12 @@ const riskKeys = ['food','firewood','health','tools'];
 const plainObject = o=>!!o&&typeof o==='object'&&!Array.isArray(o);
 const validLimit = n=>n===undefined||(Number.isSafeInteger(n)&&n>=1&&n<=64);
 const allowedOps = ['init','observe','legal','sites','clearingSites','roadPath','explain','execute','batch','advance','finish'];
-function sourceMetadata(){
+export function arenaSourceMetadata(){
   const git = (...args) => execFileSync('git',args,{cwd:new URL('../',import.meta.url),encoding:'utf8'}).trim();
   return {head:git('rev-parse','HEAD'),srcTree:git('rev-parse','HEAD:src'),
     builtHtmlSha256:sha(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url),'utf8')),
-    runnerSha256:sha(fs.readFileSync(new URL('./arena.mjs',import.meta.url),'utf8')),
+    runnerSha256:sha(fs.readFileSync(new URL('./arena.mjs',import.meta.url))),
+    dependencies:Object.fromEntries(['arena-observation.mjs','game-api.mjs','play-session.mjs','labor-ledger.mjs'].map(f=>[f,sha(fs.readFileSync(new URL('./'+f,import.meta.url)))])),
     node:process.versions.node};
 }
 function parseUntil(u){
@@ -65,20 +66,24 @@ export function compareIndependent(snapshot,a,b){
   return snapshot.compare(normalizedWorldOnly(a),normalizedWorldOnly(b));
 }
 export class Arena {
-  constructor({ledgerPath=null}={}){
-    this.ledgerPath=ledgerPath;
+  constructor({ledgerPath=null,viewMode='compact',trustedInitialCheckpoint=null}={}){
+    if(!OBSERVATION_MODES.includes(viewMode))throw Error('invalid Arena view mode');
+    this.ledgerPath=ledgerPath;this.viewMode=viewMode;this.trustedInitialCheckpoint=trustedInitialCheckpoint;
     this.entries=[];this.actions=[];this.attempts=[];this.closed=false;this.startedAt=Date.now();
-    this.metrics={boots:0,actualTicks:0,advanceCalls:0,queryCalls:0,observationCalls:0,rawObservationBytes:0,compactObservationBytes:0,requestBytes:0,responseBytes:0,engineMs:0,firstFoodDeliveryAt:null,foodZeroSampleSecondsAfterFirstDelivery:0,foodZeroSamplingStepSeconds:1};
+    this.metrics={boots:0,actualTicks:0,advanceCalls:0,queryCalls:0,observationCalls:0,rawObservationBytes:0,compactObservationBytes:0,legacyObservationBytes:0,actualObservationBytes:0,requestBytes:0,responseBytes:0,engineMs:0,firstFoodDeliveryAt:null,foodZeroSampleSecondsAfterFirstDelivery:0,foodZeroSamplingStepSeconds:1};
   }
-  view(mode='compact'){
-    const pair=this.api.observeAndExplain();
-    const raw=pair.observation, compact={...compactStatus(this.api,pair),materialVersion:raw.materialVersion,frontierVersion:raw.frontierVersion,frontierCampAvailable:raw.frontierCampAvailable,
-      frontierLayout:raw.frontierLayout,clearing:raw.clearing,fields:raw.fields,roads:raw.roads,
-      buildings:raw.buildings.map(b=>({id:b.id,type:b.type,label:b.label,x:b.x,z:b.z,rot:b.rot,progress:b.progress,complete:b.complete,active:b.active,priority:b.priority,staffLimit:b.staffLimit,jobLimit:b.jobLimit,crew:b.crew,status:b.status,stopAt:b.stopAt,crop:b.crop,sown:b.sown,materials:b.materials,forage:b.forage,fishery:b.fishery,hunting:b.hunting,forestCut:b.forestCut,forestPlant:b.forestPlant,plantSpecies:b.plantSpecies}))};
+  view(mode=this.viewMode){
+    if(!OBSERVATION_MODES.includes(mode))throw Error('unknown observation mode');
+    const pair=this.api.observeAndExplain(),raw=pair.observation;
+    const legacy=legacyArenaObservation(this.api,pair),compact=arenaObservationV2(pair);
+    const chosen=mode==='full'?raw:mode==='detail'?{...raw,explanation:pair.explanation}:mode==='legacy'?legacy:compact;
+    this.lastViewMode=mode;
     this.metrics.observationCalls++;
     this.metrics.rawObservationBytes+=bytes(raw);
+    this.metrics.legacyObservationBytes+=bytes(legacy);
     this.metrics.compactObservationBytes+=bytes(compact);
-    return mode==='full'?raw:compact;
+    this.metrics.actualObservationBytes+=bytes(chosen);
+    return chosen;
   }
   init(req){
     if(this.host)return fail('session already initialized','alreadyInitialized');
@@ -86,7 +91,11 @@ export class Arena {
     if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)return fail('seed must be an unsigned integer');
     if(Object.keys(req).some(k=>!['id','op','seed'].includes(k)))return fail('init accepts seed only');
     this.host=bootGame(seed,{tutorial:false});this.metrics.boots++;
-    Object.assign(this,this.host);this.seed=seed;this.meta=sourceMetadata();
+    Object.assign(this,this.host);this.seed=seed;this.meta=arenaSourceMetadata();
+    if(this.trustedInitialCheckpoint){
+      const r=this.snapshot.restore(this.trustedInitialCheckpoint);
+      if(!r.ok||!this.snapshot.compare(this.trustedInitialCheckpoint,this.snapshot.capture()).equal)throw Error('trusted replay initial checkpoint mismatch');
+    }
     this.root=this.snapshot.capture();
     const o=this.view();
     if(o.materialVersion!==2||o.frontierVersion!==1||o.time!==0||o.population.count!==5||
@@ -160,10 +169,22 @@ export class Arena {
     if(!initial.equal)return {ok:false,initial,finalSha256:sha(final)};
     // Re-run attempted actions including genuine rejections and compare receipts.
     // A failed prefix member is not silently dropped; unexecuted tail never runs.
-    let receiptMismatch=null;
-    for(let i=0;i<this.attempts.length;i++){
+    let receiptMismatch=null,checkpointMismatch=null,checkedRequestStates=0,cursor=0;
+    const verifyBoundary=count=>{
+      while(cursor<this.entries.length&&this.entries[cursor].attemptCount===count){
+        const e=this.entries[cursor++];
+        if(e.stateSha256===null)continue; // rejected before real init
+        const actual=sha(cold.snapshot.capture());
+        checkedRequestStates++;
+        if(actual!==e.stateSha256){checkpointMismatch={seq:e.seq,expected:e.stateSha256,actual};return false;}
+      }
+      return true;
+    };
+    verifyBoundary(0);
+    for(let i=0;i<this.attempts.length&&!checkpointMismatch;i++){
       const a=this.attempts[i],r=cold.api.execute(a.action);
       if(canonical(r)!==canonical(a.receipt)){receiptMismatch={index:i,expected:a.receipt,actual:r};break;}
+      verifyBoundary(i+1);
     }
     const end=cold.snapshot.capture(),comparison=cold.snapshot.compare(final,end);
     // Independently replay the old CLI's accepted action ledger from fresh world.
@@ -171,7 +192,7 @@ export class Arena {
     const cli=bootGame(this.seed,{tutorial:false});
     replay(cli.api,{actions:this.actions});
     const cliComparison=compareIndependent(cli.snapshot,final,cli.snapshot.capture());
-    return {ok:!receiptMismatch&&comparison.equal&&cliComparison.equal,initial,comparison,receiptMismatch,cliComparison,
+    return {ok:!receiptMismatch&&!checkpointMismatch&&cursor===this.entries.length&&comparison.equal&&cliComparison.equal,initial,comparison,receiptMismatch,checkpointMismatch,checkedRequestStates,cliComparison,
       finalSha256:sha(final),replayedSha256:sha(end),initialSha256:sha(this.root),verifierBoots:2,acceptedActions:this.actions.length,attemptedActions:this.attempts.length};
   }
   finish(){
@@ -187,7 +208,9 @@ export class Arena {
     if(req.op==='init')return this.init(req);
     if(!this.host)return fail('initialize first','notInitialized');
     switch(req.op){
-      case 'observe': this.metrics.queryCalls++;return {ok:true,observation:this.view(req.mode)};
+      case 'observe':
+        if(req.mode!==undefined&&!OBSERVATION_MODES.includes(req.mode))return fail('unknown observation mode');
+        this.metrics.queryCalls++;return {ok:true,observation:this.view(req.mode??this.viewMode)};
       case 'legal':{
         const o=req.options??{};
         if(!plainObject(o)||(o.types!==undefined&&(!Array.isArray(o.types)||o.types.some(t=>typeof t!=='string')))||(o.siteLimit!==undefined&&(!Number.isInteger(o.siteLimit)||o.siteLimit<0||o.siteLimit>12))||(o.sites!==undefined&&typeof o.sites!=='boolean'))return fail('invalid legal options');
@@ -207,25 +230,49 @@ export class Arena {
       case 'finish':return this.finish();
     }
   }
-  dispatch(req,lineBytes=bytes(req)+1){
+  dispatch(req,wire=null,transportError=null){
     const start=performance.now();let result;
+    const input=wire??Buffer.from(JSON.stringify(req??null)+'\n');
     try{
-      if(typeof req?.id!=='string'&&!Number.isSafeInteger(req?.id))result=fail('request id string or integer required');
+      if(transportError)result=fail(transportError.message,transportError.code);
+      else if(typeof req?.id!=='string'&&!Number.isSafeInteger(req?.id))result=fail('request id string or integer required');
       else result=this.handle(req);
     }catch(error){
       result=fail(String(error?.message||error),'internalError');
-      // Unexpected engine failure is not a valid playable continuation.
       this.closed=true;
     }
-    const response={id:req?.id??null,...result};
+    const response={id:req?.id??null,...result,
+      ...(result.observation?{observationSchema:observationSchema(this.lastViewMode)}:{})};
+    // Serialize once, retain exactly these UTF-8 bytes including the final LF,
+    // and use the same string for the actual stdout write.
+    const output=Buffer.from(JSON.stringify(response)+'\n');
+    const state=this.host?this.snapshot.capture():null;
+    const wireRecord=b=>{
+      const text=b.toString('utf8'),utf8=Buffer.from(text).equals(b);
+      return {encoding:utf8?'utf8':'base64',text:utf8?text:b.toString('base64'),bytes:b.length,sha256:sha(b)};
+    };
     this.metrics.engineMs+=performance.now()-start;
-    this.metrics.requestBytes+=lineBytes;this.metrics.responseBytes+=bytes(response)+1;
-    this.entries.push({request:clone(req??null),response:clone(response)});
+    this.metrics.requestBytes+=input.length;this.metrics.responseBytes+=output.length;
+    this.entries.push({seq:this.entries.length+1,transport:wire?'jsonl':'programmatic',
+      request:clone(req??null),response:clone(response),requestWire:wireRecord(input),responseWire:wireRecord(output),
+      ...(transportError?{transportError:transportError.code}:{}),
+      attemptCount:this.attempts.length,acceptedCount:this.actions.length,
+      stateSha256:state?sha(state):null,simulationSha256:state?sha(normalizedWorldOnly(state)):null});
+    this.lastResponseLine=output.toString('utf8');
     return response;
+  }
+  acceptWire(bytes){
+    const buf=Buffer.isBuffer(bytes)?bytes:Buffer.from(bytes);
+    const line=buf.toString('utf8');
+    if(!Buffer.from(line).equals(buf))return this.dispatch(null,buf,{code:'badUTF8',message:'invalid UTF-8 JSON line'});
+    if(!line.trim())return null; // Blank framing is not a request.
+    let req;try{req=JSON.parse(line);}catch{return this.dispatch(null,buf,{code:'badJSON',message:'invalid JSON line'});}
+    return this.dispatch(req,buf);
   }
   writeLedger(){
     if(!this.ledgerPath)return;
-    const doc={format:'frosthold-arena-v1',mode:'A',source:this.meta,seed:this.seed,initial:this.initial,
+    const doc={format:'frosthold-arena-v2',ledgerVersion:2,protocol:1,mode:'A',observationMode:this.viewMode,source:this.meta,seed:this.seed,initial:this.initial,
+      modelExposure:{complete:false,scope:'engine JSONL; actual downstream prompt/relay/model identity not attested'},
       requests:this.entries,attempts:this.attempts,acceptedActions:this.actions,
       final:this.final??null,metrics:{...this.metrics},
       // Only after terminal finish. Never a public player response or a new init input.
@@ -234,17 +281,25 @@ export class Arena {
   }
 }
 
+// Binary framing keeps actual CRLF, LF and EOF-terminated input bytes. Blank
+// framing is deliberately ignored; malformed nonblank lines get real receipts.
+async function* wireLines(stream){
+  let pending=Buffer.alloc(0);
+  for await(const chunk of stream){
+    pending=Buffer.concat([pending,Buffer.from(chunk)]);
+    let at;
+    while((at=pending.indexOf(10))!==-1){yield pending.subarray(0,at+1);pending=pending.subarray(at+1);}
+  }
+  if(pending.length)yield pending;
+}
 async function main(){
   const path=process.argv.find(a=>a.startsWith('--ledger='))?.slice(9)||null;
-  const arena=new Arena({ledgerPath:path});
-  // Existing engine diagnostics must never contaminate line-delimited protocol.
+  const viewMode=process.argv.find(a=>a.startsWith('--view='))?.slice(7)||'compact';
+  const arena=new Arena({ledgerPath:path,viewMode});
   console.log=(...args)=>console.error(...args);
-  const rl=readline.createInterface({input:process.stdin,crlfDelay:Infinity,terminal:false});
-  for await(const line of rl){
-    if(!line.trim())continue;
-    let req;try{req=JSON.parse(line);}catch{process.stdout.write(JSON.stringify({id:null,ok:false,code:'badJSON',error:'invalid JSON line'})+'\n');continue;}
-    const response=arena.dispatch(req,Buffer.byteLength(line)+1);
-    process.stdout.write(JSON.stringify(response)+'\n');
+  for await(const wire of wireLines(process.stdin)){
+    if(!arena.acceptWire(wire))continue;
+    process.stdout.write(arena.lastResponseLine);
     arena.writeLedger();
     if(arena.closed)break;
   }

@@ -714,11 +714,12 @@ test('AI receipt requires all eleven unique contracts, including dorm constructi
  assert.ok(!resultOK(cmd,0,full.replace('PASS AC11 fixture','PASS AC10 duplicate')));
  assert.ok(!resultOK(cmd,0,full.replace('11/11','10/10')));
 });
-test('Arena selects its short native protocol and requires all eight exact receipts',()=>{
- const cmd=['node','tests/arena.mjs'],rows=Array.from({length:8},(_,i)=>'PASS AR'+(i+1)+' fixture'),summary='ARENA-CONTRACTS 8/8',full=[...rows,summary].join('\n');
- for(const f of ['experiments/arena.mjs','experiments/play-session.mjs','experiments/fixtures/arena-v1.json','tests/arena.mjs'])assert.deepEqual(ids([f]),['arena']);
+test('Arena selects its short native protocol and requires all ten exact receipts',()=>{
+ const cmd=['node','tests/arena.mjs'],rows=Array.from({length:10},(_,i)=>'PASS AR'+(i+1)+' fixture'),summary='ARENA-CONTRACTS 10/10',full=[...rows,summary].join('\n');
+ for(const f of ['experiments/arena.mjs','experiments/arena-observation.mjs','experiments/arena-replay.mjs','experiments/arena-observation-evidence.mjs','experiments/play-session.mjs','experiments/fixtures/arena-v1.json','experiments/fixtures/arena-observation-v2.json','experiments/fixtures/arena-observation-v2-legacy.json.gz','experiments/fixtures/arena-observation-v2-compact.json.gz','tests/arena.mjs','tests/snapshot-feedback.mjs'])assert.deepEqual(ids([f]),['arena']);
  for(const f of ['experiments/game-api.mjs','src/61-game-api.js','src/62-game-snapshot.js','experiments/play-cli.mjs'])must([f],['arena']);
- assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,[...rows.slice(0,7),summary].join('\n')));assert.ok(!resultOK(cmd,0,full.replace('PASS AR8 fixture','PASS AR7 duplicate')));assert.ok(!resultOK(cmd,0,full+'\n'+summary));
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,[...rows.slice(0,9),summary].join('\n')));assert.ok(!resultOK(cmd,0,full.replace('PASS AR10 fixture','PASS AR9 duplicate')));assert.ok(!resultOK(cmd,0,full+'\n'+summary));
+ const fb=['node','tests/snapshot-feedback.mjs'],receipt='PASS SFB1 fixture\nSNAPSHOT-FEEDBACK 1/1';assert.ok(resultOK(fb,0,receipt));assert.ok(!resultOK(fb,0,'SNAPSHOT-FEEDBACK 1/1'));assert.ok(!resultOK(fb,0,receipt+'\n'+receipt));
 });
 test('save reliability receipt requires exactly the ordered 21 named contracts and final summary',()=>{
  const cmd=['node','tests/save-reliability.mjs'], rows=[
