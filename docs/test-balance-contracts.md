@@ -8,7 +8,7 @@ Frosthold 的测试把三类知识混在了一起：
 - **机制规则**：工具有无不影响单批产量；工具覆盖提高速度；工具耗尽后保留磨损余数但不扣成负数。
 - **完整场景**：采集、寻路、运输、建造、交付。
 
-旧 T9.2 用一个测试同时验证以上全部内容，并等待 3×40 次交付来检查磨损；在基线 `0976e33` 上旧 T9.2 本身已经失败（工具批次出现 `carryWithTool:1`，但旧断言只检查 `near` 值而失败点落在后续计数）。同时，修改任一平衡数值都会迫使机制测试跟着改。
+旧 T9.2 用一个测试同时验证以上全部内容，并等待 3×40 次交付来检查磨损；在基线 `0976e33` 上旧 T9.2 本身已经失败（它在长循环夹具里出现 `carryWithTool:1`、`c40a:34` 等不稳定结果）。同时，修改任一平衡数值都会迫使机制测试跟着改。
 
 ## 解决
 
@@ -27,7 +27,7 @@ Frosthold 的测试把三类知识混在了一起：
 4. **选测矩阵同步**
    - `tools/test-matrix.json`：`economy-quick` 新增 `node tests/balance-contracts.mjs`，并增加 `^tests/balance-contracts\.mjs$` 映射，避免未知测试扩大选测。
    - `tools/test-plan.mjs` / `tests/test-plan.mjs`：为平衡契约增加严格 `resultOK`（必须 `BALANCE-CONTRACTS 6/6` 且 B1–B6 全在），并把过期的 `tool-coverage` 7/7 校验同步为当前 12/12。
-5. **不改变游戏生产规则**：只修改测试与测试矩阵；`src/` 未动，构建产物不入库。
+5. **不改变游戏生产规则**：只修改测试与测试矩阵；`src/` 未动，构建产物不入库。合并远端 `5052a72` 时仅补了 `tests/core.mjs` 土地工具预检对新 UI 数据结构的兼容（`quickItems('land')` 不再携带内联 `actions`，改由浏览器场景覆盖“打开土地工具”按钮）。
 
 ## 实际结果
 
@@ -44,8 +44,11 @@ Frosthold 的测试把三类知识混在了一起：
 | `tests/tool-wear-actions.mjs` | 12/12 |
 | `tests/tool-coverage.mjs` | 12/12（0.84s） |
 | `tests/economy-conservation.mjs --quick` | 68/68（1.9s） |
+| `tests/economy-conservation.mjs`（完整） | 75/75 |
 | `tests/test-plan.mjs` | 38/38 |
 | `tests/core.mjs --serial-core` | **521/524**（约 190s，426 次 boot） |
+
+合并最新主干 `5052a72` 后重建（83 modules、865456 bytes）并复跑：上述聚焦测试全部通过，完整 `economy-conservation` 通过，`core --serial-core` 为 **521/524**（185.6s，426 次 boot），失败项仍是下面三项。
 
 失败的三项是 T6.4a、T6.4 五年挑战、T9.5 狩猎小屋。已在同提交 `0976e33` 的独立 worktree 上复跑基线 core：**520/524**，同样只有这三项失败（旧 T9.2 还额外失败）。因此这三项是基线既有失败，不是本改动引入；本改动把旧 T9.2 修到通过。
 
@@ -74,5 +77,6 @@ node tests/core.mjs --serial-core
 - `tests/core.mjs` T9.2/T10.1/T56.1/T62.x：改动集中在这些块；T9.2 用三个新局换取干净夹具（boot 数从 424 增到 426），但不再依赖前一局残留的工人状态。
 - `tests/core.mjs` T10.1 只验证 `planMult()` 计划效率公式；真实执行、冻结覆盖与交付边界的测试仍在 `tests/tool-coverage.mjs`，不要把它当执行覆盖率测试。
 - T9.5 的 `d2` 第二次交付仍出现半批（1.5 蛋白/0.6 皮革），T6.4 挑战仍与 `challenge_golden.json` 不一致；基线同样失败，本轮未修，不要误认为方向 02 回归。
+- `tests/core.mjs` 土地工具预检：跟随远端新 UI 只检查图标/标签/计数/说明文案，不再检查已移除的 `actions` 字段；按钮行为由 `tests/scenarios/s45_unified_demolish.py` 浏览器场景验收。
 - `treeSpecies` 出材、树苗季节长度仍未纳入 `BALANCE`；若后续要集中这些值，需要先通过公开 sim 读取或新增契约导出，不应直接猜。
 - `src/12-p2-tools.js` 顶部注释仍写工具倍率“只乘产出”，与实际“只影响速度”不一致；生产代码本轮冻结，未改。

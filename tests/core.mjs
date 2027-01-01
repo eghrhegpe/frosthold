@@ -904,10 +904,11 @@ const sim0 = boot(); simCount++;
  const items=sim0.quickItems('land');
  const road=items.find(i=>i.key==='road'), clearing=items.find(i=>i.key==='clearing');
  check('Land tools have distinct icons, labels and current totals',
-  new Set(items.map(i=>i.icon)).size===5&&items.every(i=>i.label&&Number.isInteger(i.value))&&items.some(i=>i.key==='demolish'&&i.actions.includes('data-mode="demolish"')));
- check('Reading road costs and action leaves the map in select mode',
-  road.detail.includes('每格 2 木材')&&road.actions.includes('data-mode="road"')&&sim0.mode==='select');
- check('Land tools expose logging and mixed clearing',clearing.actions.includes('data-mode="fell"')&&clearing.actions.includes('data-mode="clearLand"'));
+  new Set(items.map(i=>i.icon)).size===5&&items.every(i=>i.label&&Number.isInteger(i.value)));
+ check('Reading road costs leaves the map in select mode',
+  road.detail.includes('每格 2 木材')&&sim0.mode==='select');
+ check('Land tools expose logging and mixed clearing descriptions',
+  clearing.detail.includes('每棵成树 2 木材')&&clearing.detail.includes('每块岩石 5 石料'));
 }
 {
  const s=boot();simCount++;
