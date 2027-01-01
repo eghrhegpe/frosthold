@@ -75,11 +75,18 @@ function admissionPlan(request=0){
  }
  return {count,reason,cost:10*count,food:resources.food-count*10};
 }
-function admitVillagers(plan){
+// 唯一新增人口事务：在执行时重新报价，家庭必须整户接纳，不能凭旧报价重复扣粮或超床。
+// 婴儿仅免安置等待（年龄资格仍由 peopleCanWork 管理），口粮与床位约束相同。
+function admitVillagers(request=1,{exact=false,readyDelay=30}={}){
+ if(!Number.isInteger(request)||request<=0)return [];
+ const plan=admissionPlan(request);
+ if(!plan.count||(exact&&plan.count!==request))return [];
+ p2.food.consume(plan.cost,'growth');
+ const admitted=[];
  for(let i=0;i<plan.count;i++){
-  p2.food.consume(10);spawnVillager();villagers.at(-1).readyAt=gameTime+30;
+  const v=spawnVillager();v.readyAt=gameTime+readyDelay;admitted.push(v);
  }
- return plan.count;
+ return admitted;
 }
 // ===== 公共林食账本（单一大世界账本，与任务对象是否存在无关）=====
 function foragePolicy(){return SCENARIO.policies.forage}
