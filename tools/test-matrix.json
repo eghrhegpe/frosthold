@@ -295,6 +295,10 @@
         [
           "node",
           "tests/save-reliability.mjs"
+        ],
+        [
+          "node",
+          "tests/persistence-farm-plan.mjs"
         ]
       ],
       "coverage": {
@@ -441,6 +445,10 @@
         [
           "node",
           "tests/verify_market_r5.mjs"
+        ],
+        [
+          "node",
+          "tests/granary-upgrade.mjs"
         ],
         [
           "node",
@@ -1733,7 +1741,7 @@
       "reason": "worker pool tests"
     },
     {
-      "match": "^tests/verify_",
+      "match": "^tests/(verify_|granary-upgrade\\.mjs$)",
       "groups": [
         "rules"
       ],

@@ -24,11 +24,15 @@ function growthBlockReason(){
  if(!p2.wellbeing.allowsGrowth())return {code:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
  return {code:'ready',text:''};
 }
-const granaryCapacity=buildingDefs.granary.storageCapacity;
 // Phase 3.4：barn 仓库是独立食物仓（与粮仓同一套存储/搬运/消耗/存档逻辑）。
 // 没有完工 barn 时 granaries() 只含粮仓，foodCap 与旧公式逐位一致。
 const barnCapacity=buildingDefs.barn.storageCapacity;
-function storageCapacity(b){const def=b&&buildingDefs[b.type];return def&&typeof def.storageCapacity==='number'?def.storageCapacity:0}
+function storageCapacity(b){
+ const type=b?.type;
+ if(type==='barn')return barnCapacity;
+ if(type==='granary')return granaryCapacityFor(b?.variant);
+ return 0;
+}
 function foodCap(){return depotFoodCapacity+granaries().reduce((sum,b)=>sum+storageCapacity(b),0)}
 // 中央堆场容量：聚落级唯一配置（测试侧由 BALANCE.storage.depot 独立校验）。
 const depotFoodCapacity=270;
@@ -164,9 +168,10 @@ function buildingInfo(b,index){
  }
  if(paused)state=site?'施工暂停':'已暂停';
  if(b.upgradeProgress!=null){
-  state=paused?'改造暂停':b.workers.length?'石基改造中':'等待施工队';
+  const upgrade=buildingUpgrade(b);
+  state=paused?'改造暂停':b.workers.length?upgrade.workLabel+'中':'等待施工队';
   progress=b.upgradeProgress;
-  meta='石基改造 · 施工期间可正常居住';
+  meta=upgrade.workLabel+' · '+upgrade.duringWork;
  }
  return {state:state||'已建成',site,paused,productive,crew,target,meta,detail,progress};
 }
@@ -176,14 +181,16 @@ function refreshInspect(b){
  $('inspectState').className=site||paused||/^(等待|缺|无|附近无|暂不|岗位关闭)/.test(state)?'pending':'';
  $('inspectMeta').textContent=meta;
  refreshSiteStaff();
- const upgrade=$('upgradeHouse');
- upgrade.hidden=!isWoodHouse(b)||b.upgradeProgress!=null;
- if(!upgrade.hidden){
-  const missing=Math.ceil(stoneUpgradeCost-resources.stone);
-  upgrade.disabled=paused||missing>0;
-  upgrade.textContent=`升级石基住宅 · ${stoneUpgradeCost} 石料 · `+(paused?'请先启用':missing>0?`还差 ${missing}`:`${houseCapacity(b)} → ${buildingDefs.stoneHouse.beds} 人`);
+ const upgrade=buildingUpgrade(b),upgradeButton=$('upgradeBuilding');
+ upgradeButton.hidden=!upgrade||b.upgradeProgress!=null;
+ if(!upgradeButton.hidden){
+  const missing=Math.ceil(upgrade.stone-resources.stone);
+  upgradeButton.disabled=paused||missing>0;
+  upgradeButton.textContent=`升为${upgrade.label} · ${buildingUpgradeEffect(upgrade)} · ${upgrade.stone} 石料`
+   +(paused?' · 请先启用':missing>0?` · 还差 ${missing}`:'');
  }
  if(b.type==='house')$('inspectTitle').textContent=resolveBuilding(b.type,houseVariant(b)).definition.label;
+ if(b.type==='granary')$('inspectTitle').textContent=b.variant===granaryUpgrade.variant?granaryUpgrade.label:buildingDefs.granary.label;
  $('inspectProgress').hidden=progress==null;
  $('inspectProgressText').hidden=progress==null;
  if(progress!=null){

@@ -1,29 +1,45 @@
 // 世界基线与存档槽在 00-scenario.js 统一声明；这里只定义建筑数据。
 const depotCenter={x:1.8,z:1.8};
 const fieldSurface={half:1.42,top:.14};
-const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮磨成面粉（不可直接食用，供面包房烘焙）。",jobs:1},granary:{label:'粮仓',cost:{wood:20},w:2,d:2,storageCapacity:120,desc:'',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',beds:3,cost:{wood:25},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
+const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮磨成面粉（不可直接食用，供面包房烘焙）。",jobs:1},granary:{label:'粮仓',cost:{wood:20},w:2,d:2,storageCapacity:120,desc:'搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',beds:3,cost:{wood:25},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
  stoneHouse:{label:'石基住宅',cost:{wood:25,stone:20},w:2,d:2,beds:5,desc:'整栋冬季柴耗与普通民居相同。',jobs:0,insulation:1},farm:{walkCost:1.6,label:'农田',cost:{},w:3,d:3,desc:'全田种植，行间可抄近路。先清障再整地，春播秋收',jobs:2},lumber:{label:'护林小屋',cost:{wood:15},w:2,d:2,desc:'可采伐成树，也能在空地种树',jobs:2},woodcutter:{label:'劈柴场',cost:{wood:15},w:2,d:2,desc:'把木材劈成木柴，冬季取暖用',jobs:1},gather:{label:'采集小屋',cost:{wood:10},w:2,d:2,desc:'在森林旁采集食物，不受季节影响',jobs:1},watch:{label:'哨塔',cost:{wood:35,stone:10},w:2,d:2,desc:'自动射击靠近聚落的狼群（无需守卫）',jobs:0},hall:{label:'议事厅',cost:{},w:3,d:3,desc:'聚落中心；空闲居民可手磨原粮成面粉（不可直接食用）。',jobs:1,heatBase:0.06,insulation:1},barn:{label:'仓库',cost:{wood:30,stone:10},w:3,d:3,storageCapacity:30,desc:'',jobs:0},market:{label:'市集',cost:{wood:25,stone:5},w:3,d:3,desc:'3×3 市集，安排 1 名小贩。在岗时覆盖半径 8 格内居民，使其采集/生产效率 +5%；覆盖人数见总览。',jobs:1},tradingPost:{label:'贸易站',cost:{wood:35,stone:15},w:3,d:3,desc:'3×3 贸易站，安排 1 名商人。商队驻留时可按固定报价批量交换木、石、食物、皮革、衣物与工具；未建成时旅商仍按原规则到访。',jobs:1}};
 // R10 住宅热负荷：heatBase 是“有人入住时整栋”的每秒柴耗（90s 冬季口径；木屋 0.036/s = 3.24/冬，
 // 即旧口径 3 床×0.012），insulation 是保温系数。石基与木屋同体量，基础热负荷相同。是否供暖只看入住状态，不再按床位数线性乘算。
 buildingDefs.stoneHouse.heatBase=buildingDefs.house.heatBase;
 buildingDefs.stoneHouse.desc=`人口上限 +${buildingDefs.stoneHouse.beds}。${buildingDefs.stoneHouse.desc}`;
 buildingDefs.house.desc=`人口上限 +${buildingDefs.house.beds}，并吸引新居民入住`;
-buildingDefs.granary.desc=`本仓可储存合计 ${buildingDefs.granary.storageCapacity} 原粮、面粉与即食口粮。搬运者会就近选择有空位的粮仓或中央堆场。`;
 buildingDefs.barn.desc=`3×3 独立仓库，无需岗位。每座完工后新增一处 ${buildingDefs.barn.storageCapacity} 容量的独立食物仓，全村食物上限同步 +${buildingDefs.barn.storageCapacity}。`;
 function houseCapacity(b){return resolveBuilding(b.type,houseVariant(b)).definition.beds}
 // 住宅变体：石基住宅 type 仍是 house，变体是建筑自身持久字段 b.variant（兼容旧内存态 b.stone）。
 function houseVariant(b){if(!b)return undefined;return b.variant||(b.stone===true?'stone':undefined)}
-// 加固期间仍可居住，原屋进度和供暖不变，另记施工进度。
+// 原地升级只更换模型和变体，不更换建筑对象、占地或库存引用。
 const stoneUpgradeCost=buildingDefs.stoneHouse.cost.stone-(buildingDefs.house.cost.stone||0);
-function isWoodHouse(b){return b.type==='house'&&!b.removed&&b.progress>=1&&!houseVariant(b)}
-function finishStoneUpgrade(b){
- const oldBeds=houseCapacity(b);
- const mesh=makeBuilding(b.type,b.x,b.z,b.rot,1,'stone');
+const granaryUpgrade={action:'upgradeGranary',variant:'raised',label:'高架粮仓',stone:20,capacityBonusPct:50,
+ workLabel:'粮仓扩建',duringWork:'施工期间照常收发'};
+const houseUpgrade={action:'upgradeHouse',variant:'stone',label:buildingDefs.stoneHouse.label,stone:stoneUpgradeCost,
+ workLabel:'石基改造',duringWork:'施工期间可正常居住'};
+const granaryCapacity=buildingDefs.granary.storageCapacity;
+buildingDefs.granary.desc=`本仓可储存合计 ${granaryCapacity} 原粮、面粉与即食口粮。${buildingDefs.granary.desc}`;
+function granaryCapacityFor(variant){
+ return variant===granaryUpgrade.variant?Math.round(granaryCapacity*(1+granaryUpgrade.capacityBonusPct/100)):granaryCapacity;
+}
+function buildingUpgrade(b){
+ if(!b||b.removed||!(b.progress>=1)||houseVariant(b))return null;
+ return b.type==='house'?houseUpgrade:b.type==='granary'?granaryUpgrade:null;
+}
+function buildingUpgradeEffect(upgrade){
+ return upgrade===granaryUpgrade
+  ?`仓容 +${upgrade.capacityBonusPct}%（${granaryCapacity} → ${granaryCapacityFor(upgrade.variant)}）`
+  :`床位 ${buildingDefs.house.beds} → ${buildingDefs.stoneHouse.beds} 人`;
+}
+function finishBuildingUpgrade(b){
+ const upgrade=buildingUpgrade(b);
+ const mesh=makeBuilding(b.type,b.x,b.z,b.rot,1,upgrade.variant);
  world.remove(b.mesh);world.remove(b.site);
- b.mesh=mesh;b.site=null;b.variant='stone';b.stage='complete';
+ b.mesh=mesh;b.site=null;b.variant=upgrade.variant;b.stage='complete';
  delete b.upgradeProgress;
  world.add(mesh);shadowDirty=true;
- message(`石基住宅改造完成，床位从 ${oldBeds} 个增至 ${houseCapacity(b)} 个。`);
+ message(`${upgrade.label}完工，${buildingUpgradeEffect(upgrade)}。`);
 }
 // 旧存档兼容边界：读档时一次性把历史表达（type:'stoneHouse' 或 b.stone=true）
 // 归一化为规范身份（type + variant），之后运行时只认规范字段；未知类型/变体直接报错，不静默回退。
@@ -36,7 +52,8 @@ function normalizeSavedBuilding(b){
  }
  const resolved=resolveBuilding(b.type,variant);
  const out={...b,type:resolved.canonicalType,variant:resolved.variant||undefined};
- if(out.upgradeProgress!==undefined&&(!isWoodHouse(out)||!Number.isFinite(out.upgradeProgress)||out.upgradeProgress<0||out.upgradeProgress>=1))throw new Error('石基改造进度无效');
+ if(out.upgradeProgress!==undefined&&(!buildingUpgrade(out)||!Number.isFinite(out.upgradeProgress)||out.upgradeProgress<0||out.upgradeProgress>=1))throw new Error('原地升级进度无效');
+ if(resolved.variantMeta?.upgradeOnly&&!(out.progress>=1))throw new Error('升级变体必须是已完工建筑');
  delete out.stone;
  return out;
 }
@@ -250,6 +267,7 @@ function placeBuilding(type,x,z,rot,free=false,batch=false,variant){
  // 这样床位/家庭/入住/拆除等所有按 type==='house' 的判定无需分叉；变体随建筑自身存档。
  // 身份、定义、占地、名称全部从 resolveBuilding 的同一结果派生。
  const resolvedPlace=resolveBuilding(type,variant);
+ if(resolvedPlace.variantMeta?.upgradeOnly){message('该变体只能通过原地升级获得。');return false}
  const buildType=resolvedPlace.canonicalType,buildVariant=resolvedPlace.variant||undefined,def=resolvedPlace.definition;
  const stoneVariant=buildVariant==='stone';
  if(!canPlace(buildType,x,z,rot)){message('这里无法建造：'+placeBlockReason(buildType,x,z,rot)+'。');return false}
