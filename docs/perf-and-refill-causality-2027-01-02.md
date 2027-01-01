@@ -50,6 +50,8 @@ profile 总计：2610 nodes / 15063 samples / 采样跨度 16.80s。内置模块
 
 #### 自耗时最多的源码模块（基线 profile）
 
+> 术语说明：下表 24.4% 是 `40-pathfinding.js` **整个模块的自耗时占比**，不是 `findPath` 单函数占比。同一 profile 中 `findPath` 自耗时 3089.9ms（18.4%）、inclusive 3607.5ms（21.5%）；后续引用需区分「模块 vs 函数」与「自耗时 vs inclusive」。
+
 | 分类 | 自耗时 ms | 占比 | 说明 |
 | --- | ---: | ---: | --- |
 | `40-pathfinding.js` 寻路 | 4106.2 | 24.4% | `findPath` 3089.9ms、`reachableApproach` 278.9ms、`walkable` 243.4ms、`moveAlongPath` 232.0ms 等 |
@@ -177,7 +179,7 @@ node experiments/smithy/refill-bottleneck-probe.mjs
 | 夹具 | 预设 | 实际结果 | 说明 |
 | --- | --- | --- | --- |
 | `C-available_supply_full_refill` | S=20，local=0，incoming=0，room=8 | **amount=4** | 供应/容量/需求都足时，4 矿能力本身工作正常 |
-| `S-supply_3_between_batch2_and_refill4` | S=3，local=0，room=8 | **amount=2** | 全局可用 3 不足 4，但够 batch 2 → 回退 2 |
+| `S-supply_3_between_batch2_and_refill4` | S=3，local=0，room=8 | **amount=2** | 全局可用 3 不足 4，但够 batch 2 → 回退 2（离散整批回退，不取连续值 3） |
 | `R-intransit_4_plus_local2_room2` | local=2，incoming=4，room=2，S=16 | **amount=2** | 在途 4 已占容量，可用房间只剩 2；R/F 共同限制 |
 | `F-room_2_due_to_local6` | local=6，room=2，S=20 | **amount=2** | 本地缓冲占满，仅剩 2 格 |
 | `D-demand_already_met_tools_cap` | S=20，local=0，room=8，tools=1000（工具上限） | **amount=0，`wants_supply_false`** | 目标/成品已满，需求 D 关闭 |
@@ -186,19 +188,34 @@ node experiments/smithy/refill-bottleneck-probe.mjs
 
 ### 4. 约束模型与可复用产业知识
 
-结合代码与实测，一次补料实际领取量可统一写成：
+结合代码与实测，一次补料实际领取量**不是**连续最小函数，而是带整批回退的离散函数。记：
+
+- \(b\)：基础批量（铁匠铺矿石 2、木材 1）；
+- \(r\)：升级补料量（分料架矿石 4、木材 2）；
+- \(S\)：全局可用库存（供应端）；
+- \(F\)：目的地剩余容量 `capacity − local − incoming`（在途也占容量）；
+- \(M = \min(r, F)\)。
+
+在其他准入条件满足时（\(D/R\) 准入：建筑想补料、非急件已够开工跳过、\(F \ge b\)、全局/预留检查允许等）：
 
 \[
-Q = \min(C, S, D, F, R)
+Q =
+\begin{cases}
+M & S \ge M \quad\text{且}\quad M \ge b \\
+b & b \le S < M \quad\text{且}\quad M \ge b \\
+0 & \text{其他情况（如 } S < b \text{ 或准入失败）}
+\end{cases}
 \]
+
+也就是说，全局库存 3 时矿石基础批量 2、\(M=4\)，实际领取是 **2** 而非连续取值 3；分料架需要 \(S \ge 4\) 且 \(F \ge 4\) 才真正领到 4 矿。`Q=min(C,S,D,F,R)` 只能作为「多约束共同上限」的直觉表达，不能替代上面的离散回退规则。
 
 | 变量 | 含义 | 本轮实测来源 |
 | --- | --- | --- |
-| \(C\) | 补料容量：升级后矿石 4、木材 2 | `blacksmithUpgrade.refill` / `buildingUpgradeRefill` |
+| \(b\) / \(r\) | 基础批量 / 升级补料量：矿石 2→4，木材 1→2 | `blacksmithUpgrade.refill` / `buildingUpgradeRefill` |
 | \(S\) | 全局可领取库存（供应端） | 本次矿石恒为 2，直接导致 4→2 回退 |
 | \(D\) | 目的地需求/生产目标/工具上限；`urgent` 时本地已达开工需求即跳过 | `buildingWantsInputSupply`、急件 `have>=need` 跳过；micro 两条 D 夹具 |
 | \(F\) | 目的地剩余存储空间 `capacity − local − incoming` | 木材槽 capacity=2、在途也计容；木材恒为 room=1 → 1；矿石 room 6→8 充足 |
-| \(R\) | 预留/其他任务/调度时机（急件 vs 常规补给） | 同状态 urgent 跳过、non-urgent 领 4；在途占用属 F/R 边界 |
+| \(R\) | 预留/其他任务/调度时机（急件 vs 常规补给） | 同状态 urgent 跳过、non-urgent 领 4；在途占用属 F/R 边界；提供准入/时机判定 |
 
 **本轮可复用的结论：**
 
