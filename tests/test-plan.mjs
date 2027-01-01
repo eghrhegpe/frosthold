@@ -150,6 +150,13 @@ test('forest food capacity selected and cannot be green with truncated results',
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FC5 exact','')));assert.ok(!resultOK(cmd,0,full.replace('PASS FC14 exact','')));
  assert.ok(!resultOK(cmd,0,full.replace('14/14','7/7')));assert.ok(!resultOK(cmd,0,full.replace('14/14','11/11')));
 });
+test('wildlife herd contract selected and cannot be green with truncated results',()=>{
+ const cmd=['node','tests/wildlife-herd-contract.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=[8,9,10,11].map(n=>'PASS FC'+n+' exact').join('\n')+'\nWILDLIFE-HERD-CONTRACT 4/4';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FC11 exact','')));
+ assert.ok(!resultOK(cmd,0,full.replace('4/4','3/4')));
+});
 test('three-year current fixture and historical reference select contract, truncated receipt is rejected',()=>{
  const cmd=['node','tests/free-reference.test.mjs'];must([cmd[1]],['challenge-contract','core']);must(['tests/golden.meta.json'],['challenge-contract','core']);
  assert.ok(matrix.groups.find(g=>g.id==='challenge-contract').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
