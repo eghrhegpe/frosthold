@@ -66,9 +66,9 @@ window.inspectAll = () => Object.keys(buildingDefs).map(type=>{
     visible('cropControls')!==(progress===1 && (type==='plot' || type==='farm')) ||
      !visible('siteData') ||
      $('inspect').scrollWidth>$('inspect').clientWidth)throw Error(type+' '+progress);
-  if(upgrade&&(!$('upgradeBuilding').textContent.includes(`升为${upgrade.label} · ${upgrade.stone} 石料`)||
-     $('upgradeEffect').textContent!==buildingUpgradeEffect(upgrade)||
-     !$('upgradeNote').textContent.includes(upgrade.duringWork)||
+  if(upgrade&&($('upgradeTitle').textContent!==`升为${upgrade.label}`||
+     Number($('upgradeCost').textContent)!==upgrade.stone||
+     $('upgradeEffect').textContent!==`${buildingUpgradeEffect(upgrade)} · ${upgrade.duringWork}`||
      $('upgradeBuilding').disabled!==(b.active===false||resources.stone<upgrade.stone)))throw Error(type+' upgrade offer');
  }
  return type;

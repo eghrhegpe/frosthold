@@ -70,9 +70,12 @@
  </section>
  <section class="inspect-section" id="inspectUpgrade" aria-labelledby="upgradeHeading" hidden>
   <h3 class="inspect-section-title" id="upgradeHeading">原地升级</h3>
-  <button id="upgradeBuilding" data-ui-role="command" aria-describedby="upgradeEffect upgradeNote"></button>
-  <div id="upgradeEffect"></div>
-  <div id="upgradeNote"></div>
+  <button id="upgradeBuilding" data-ui-role="command" aria-labelledby="upgradeTitle upgradePrice" aria-describedby="upgradeEffect upgradeNote">
+   <span class="upArrow" aria-hidden="true">↑</span>
+   <span class="upBody"><b class="upTitle" id="upgradeTitle"></b><small class="upEffect" id="upgradeEffect"></small></span>
+   <span class="upCost" id="upgradePrice"><strong id="upgradeCost"></strong> <small>石料</small></span>
+   <span class="upNote" id="upgradeNote" hidden></span>
+  </button>
  </section>
  <section class="inspect-section inspect-settings" data-ui-region="object-settings" aria-label="可调整属性">
   <div class="inspect-section-title">可调整属性</div>

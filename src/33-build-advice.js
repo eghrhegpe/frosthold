@@ -68,6 +68,12 @@ function buildingFact(key){
  if(Number.isFinite(def.storageCapacity)&&def.storageCapacity>0)return '仓容 +'+def.storageCapacity;
  return '';
 }
+// 建造列表里的升级线索：直接问 buildingUpgrade 拿到升级动作的标签与石料成本，避免在界面里抄一份。
+function buildingUpgradeHint(key){
+ if(typeof buildingUpgrade!=='function')return '';
+ const up=buildingUpgrade({type:key,progress:1,removed:false});
+ return up?`可升级 ${up.label} · ${up.stone} 石料`:'';
+}
 function buildEntryAvailability(key){
  return {shortage:buildingShortage(key==='road'?{wood:2}:buildingDefs[key]?.cost||{})};
 }

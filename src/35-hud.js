@@ -129,6 +129,10 @@ function buildingDetails(b){
   const q=forageRangeStats(b);
   return [!q.matureTrees?'缺少森林':q.seasonRemaining>1e-7?'':'等待换季',forageRangeText(q)];
  }
+ case 'fisher':{
+  const ready=p2.placeRules.fisher(b.x,b.z,b.rot,footprintCells(b.type,b.x,b.z,b.rot));
+  return [ready?'':'水域不足',p2.pages.productionDesc.fisher];
+ }
  case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
   const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),grain=n(resources.foodTypes.grain),bread=n(t.bread),fuel=n((resources.firewood||0)+(buildingInputTotal('firewood')||0));
@@ -213,9 +217,13 @@ function refreshInspect(b){
  if(!upgradeSection.hidden){
   const missing=Math.ceil(upgrade.stone-resources.stone);
   upgradeButton.disabled=paused||missing>0;
-  upgradeButton.textContent=`升为${upgrade.label} · ${upgrade.stone} 石料`;
-  $('upgradeEffect').textContent=buildingUpgradeEffect(upgrade);
-  $('upgradeNote').textContent=upgrade.duringWork+(paused?' · 请先启用建筑':missing>0?` · 还差 ${missing} 石料`:'');
+  const note=paused?'请先启用建筑':missing>0?`还差 ${missing} 石料`:'';
+  upgradeButton.dataset.ready=upgradeButton.disabled?'0':'1';
+  $('upgradeTitle').textContent=`升为${upgrade.label}`;
+  $('upgradeEffect').textContent=`${buildingUpgradeEffect(upgrade)} · ${upgrade.duringWork}`;
+  $('upgradeCost').textContent=upgrade.stone;
+  $('upgradeNote').textContent=note;
+  $('upgradeNote').hidden=!note;
  }
  if(b.type==='house')$('inspectTitle').textContent=resolveBuilding(b.type,houseVariant(b)).definition.label;
  if(b.type==='granary')$('inspectTitle').textContent=b.variant===granaryUpgrade.variant?granaryUpgrade.label:buildingDefs.granary.label;
