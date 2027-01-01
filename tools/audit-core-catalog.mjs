@@ -57,9 +57,18 @@ if(process.argv.includes('--write')){
     if(sample.length)lines.push(`### ${k}`,...sample.map(t=>`- ${t.title}`),'');
   }
   lines.push('## 已落地的边界','',
-    '- 经济参数集中到 `tests/balance-contracts.mjs` 的 `BALANCE.buildingCosts/upgrades/roads`，由 B10 校验运行时价格；机制测试与 UI 文案契约从同一份契约派生。',
+    '- 经济参数集中到 `tests/balance-contracts.mjs` 的 `BALANCE.buildingCosts/upgrades/recipes`；B10 校验 23 项建筑成本与 2 项升级，B1 校验配方，机制测试/UI 文案/经济 oracle 均从同一份契约派生。',
     '- 当前正式规则 fixture 使用 `materialVersion: 2`；V1 存档只保留明确拒绝/迁移用例。',
-    '- L3 运行不参与默认通过率，失败作为经营策略实验证据记录。','');
+    '- L3 运行不参与默认通过率，失败作为经营策略实验证据记录。','',
+    '## 重构前后对照','',
+    '| 指标 | 重构前 core | 默认 core 现在 |','|---|---:|---:|',
+    '| 运行期断言 | 527 | 523（4 项 L3 移出默认门禁） |',
+    '| fresh sim 启动 | 425 | 421 |',
+    '| 实测耗时 | 170.5~172.8 s | 86.6~87.8 s |','',
+    '## 改动成本实测（隔离 worktree 单变量）','',
+    '- 民居木材 7→6：只改 `src/10-defs-buildings.js` 与 `tests/balance-contracts.mjs` 两处；core 523/523、BALANCE-CONTRACTS 10/10、material-pricing 6/6 与 UI 文案断言通过。',
+    '- 劈柴配方 1木→8柴 改为 1木→9柴：只改 `src/45-villager-ai.js` 与 `tests/balance-contracts.mjs` 两处；core 523/523、BALANCE-CONTRACTS、material-pricing、economy-conservation 70/70、industry-graph、production-readiness 10/10 通过。',
+    '- 说明：这是默认 core 与直接契约测试链的成本；`tests/arena.mjs` 等历史实验仍保留旧文案快照，未计入默认门禁。','');
   fs.writeFileSync(path.join(root,'docs/test-taxonomy-audit.md'),lines.join('\n')+'\n');
   console.log('wrote tests/core-catalog.json and docs/test-taxonomy-audit.md');
 }

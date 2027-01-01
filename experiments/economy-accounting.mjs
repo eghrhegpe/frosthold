@@ -1,3 +1,4 @@
+import { BALANCE } from '../tests/balance-contracts.mjs';
 // Shared independent nine-resource oracle, extracted unchanged from the EC test suite (0e70b0d).
 const ZERO = () => ({ food: 0, flour: 0, firewood: 0, tools: 0, clothes: 0, wood: 0, ore: 0, leather: 0, stone: 0 });
 const KEYS = Object.keys(ZERO());
@@ -51,14 +52,17 @@ function expectedRecipe(type, ok, multiplier, materialV2=false) {
   if (!EXACT_JOBS.has(type)) return null;
   if (!ok) return ZERO();
   const d = ZERO();
+  const recipe = type => BALANCE.recipes[type] || { inputs: {}, outputs: {} };
+  const inputs = type => Object.fromEntries(Object.entries(recipe(type).inputs || {}).map(([k, v]) => [k, -v]));
+  const outputs = type => ({ ...recipe(type).outputs });
   switch (type) {
-    case 'woodcutter': return materialV2?{...d,wood:-1,firewood:8}:{...d,wood:-2,firewood:+(4*multiplier).toFixed(2)};
-    case 'blacksmith': return {...d, ore:-2, wood:-1, tools:1};
-    case 'tailor': return {...d, leather:-2, clothes:1};
-    case 'bakery': return {...d, flour:-2, firewood:-1, food:3};
+    case 'woodcutter': return materialV2?{...d,...inputs(type),...outputs(type)}:{...d,wood:-2,firewood:+(4*multiplier).toFixed(2)};
+    case 'blacksmith': return {...d, ...inputs(type), ...outputs(type)};
+    case 'tailor': return {...d, ...inputs(type), ...outputs(type)};
+    case 'bakery': return {...d, ...inputs(type), food:recipe(type).outputs.bread ?? recipe(type).outputs.food};
     case 'mine': return {...d, ore:+multiplier.toFixed(2)};
-    case 'stonePit': return {...d, stone:1};
-    case 'hunter': return {...d, food:+(2.5*multiplier).toFixed(6), leather:+(1*multiplier).toFixed(6)};
+    case 'stonePit': return {...d, ...outputs(type)};
+    case 'hunter': return {...d, food:+(recipe(type).outputs.food * multiplier).toFixed(6), leather:+(recipe(type).outputs.leather * multiplier).toFixed(6)};
   }
 }
 function capturePitSource(sim,b) {

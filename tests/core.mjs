@@ -2597,6 +2597,7 @@ if (includeStrategy) {
   // 木材会先被搬进劈柴场本地缓存（resources.wood 已扣除，但仍在建筑/在途实体里），
   // 统计消耗时把本地缓存与补料在途批次一起算进系统木材总量。
   const woodTotal=()=>sim.resources.wood+(wc.inputs?.wood||0)+sim.groundLots.reduce((n,l)=>n+(l.dest===wc&&l.kind==='wood'?l.amount:0),0);
+  const wcOut = BALANCE.recipes.woodcutter.outputs.firewood, wcIn = BALANCE.recipes.woodcutter.inputs.wood;
   let firewoodBefore = 0, woodBefore = 0, firewoodAfter = 0, woodAfter = 0, baseDel = -1, prevDel = sim.deliveries.firewood;
   for (let i = 0; i < 4800; i++) {
     // 夹具只测 2木→4柴换算：夏季起步但 240 秒窗口会跨入冬季，入冬即拨回夏季避免取暖消耗混入差值。
@@ -2604,11 +2605,11 @@ if (includeStrategy) {
     sim.stepWorld(0.05);
     const d = sim.deliveries.firewood;
     if (baseDel < 0 && d > prevDel) { baseDel = d; pendingBefore=pendingFuel(); firewoodBefore = sim.resources.firewood; woodBefore = woodTotal(); }
-    else if (baseDel >= 0 && d >= baseDel + 8) { pendingAfter=pendingFuel(); firewoodAfter = sim.resources.firewood; woodAfter = woodTotal(); break; }
+    else if (baseDel >= 0 && d >= baseDel + wcOut) { pendingAfter=pendingFuel(); firewoodAfter = sim.resources.firewood; woodAfter = woodTotal(); break; }
     prevDel = d;
   }
   const dFire = firewoodAfter - firewoodBefore, dWood = woodBefore - woodAfter;
-  check('T8.1 woodcutter consumes 1 wood per 8 firewood and hauls it to the stockpile', placedOk && built && firewoodAfter > 30 && dFire >= 8 && near(dFire % 8, 0, 1e-6) && near(dWood, (dFire+pendingAfter-pendingBefore) / 8, 0.001) && wc.type === 'woodcutter',
+  check(`T8.1 woodcutter consumes ${wcIn} wood per ${wcOut} firewood and hauls it to the stockpile`, placedOk && built && firewoodAfter > 30 && dFire >= wcOut && near(dFire % wcOut, 0, 1e-6) && near(dWood, (dFire+pendingAfter-pendingBefore) / wcOut * wcIn, 0.001) && wc.type === 'woodcutter',
     { spot, built, firewoodBefore, firewoodAfter, woodBefore, woodAfter, deliveriesFirewood: sim.deliveries.firewood });
 }
 // ---- T8.1b woodcutter auto fuel coverage target (housing heat × two seasons reserve) --------------------
