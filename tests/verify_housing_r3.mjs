@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { BALANCE } from './balance-contracts.mjs';
+
+const B = BALANCE.beds;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -123,27 +126,28 @@ function invariant(s, label) {
   return true;
 }
 
-// ---- 1. 初始局面：议事厅 5 床，无民居 ----
+// ---- 1. 初始局面：只有议事厅床位，无民居 ----
 {
   const s = boot();
-  check('R3.1 初始 pop=5/cap=5', s.villagers.length === 5 && s.popCap() === 5, { pop: s.villagers.length, cap: s.popCap() });
-  check('R3.1 议事厅 occupants=5，民居 0，已入住 5', hallOf(s).occupants === 5 && s.houseOccupants() === 0 && s.totalOccupied() === 5);
+  check(`R3.1 初始 pop=${B.hall}/cap=${B.hall}`, s.villagers.length === B.hall && s.popCap() === B.hall, { pop: s.villagers.length, cap: s.popCap() });
+  check(`R3.1 议事厅 occupants=${B.hall}，民居 0，已入住 ${B.hall}`, hallOf(s).occupants === B.hall && s.houseOccupants() === 0 && s.totalOccupied() === B.hall);
   check('R3.1 初始 5 人 key 全部指向议事厅', s.villagers.every(v => v.homeHouseKey === `${hallOf(s).x},${hallOf(s).z}`));
   invariant(s, 'R3.1 初始');
 }
 
-// ---- 2. 民居完工后分配：最少负载优先，每栋 ≤3 ----
+// ---- 2. 民居完工后分配：最少负载优先，每栋不超过契约床位 ----
 {
   const s = boot();
   const spot = s.freeHouseSpot();
   s.placeBuilding('house', spot[0], spot[1], 0, true);
   const house = s.buildings.at(-1);
   s.completeHouse(house);
-  check('R3.2 完工民居使 cap=8', s.popCap() === 8);
+  const cap1 = B.hall + B.house;
+  check(`R3.2 完工民居使 cap=${cap1}`, s.popCap() === cap1);
   s.resources.food = 100; s.resources.health = 85;
-  for (let i = 0; i < 3; i++) s.spawnVillager();
-  check('R3.2 新居民全部进入空民居（议事厅已满 5）', house.occupants === 3 && hallOf(s).occupants === 5, { house: house.occupants, hall: hallOf(s).occupants });
-  check('R3.2 已入住 8/8', s.totalOccupied() === 8 && s.totalBeds() === 8);
+  for (let i = 0; i < B.house; i++) s.spawnVillager();
+  check(`R3.2 新居民全部进入空民居（议事厅已满 ${B.hall}）`, house.occupants === B.house && hallOf(s).occupants === B.hall, { house: house.occupants, hall: hallOf(s).occupants });
+  check(`R3.2 已入住 ${cap1}/${cap1}`, s.totalOccupied() === cap1 && s.totalBeds() === cap1);
   invariant(s, 'R3.2 分配');
 }
 
@@ -153,9 +157,9 @@ function invariant(s, label) {
   const spot = s.freeHouseSpot();
   s.placeBuilding('house', spot[0], spot[1], 0, true);
   const house = s.completeHouse(s.buildings.at(-1));
-  for (let i = 0; i < 3; i++) s.spawnVillager();
+  for (let i = 0; i < B.house; i++) s.spawnVillager();
   const removed = s.removeLastVillager();
-  check('R3.3 removeLastVillager 释放民居床位（3→2）且 key 清空', house.occupants === 2 && removed.homeHouseKey === null && s.totalOccupied() === 7,
+  check(`R3.3 removeLastVillager 释放民居床位（${B.house}→${B.house - 1}）且 key 清空`, house.occupants === B.house - 1 && removed.homeHouseKey === null && s.totalOccupied() === B.hall + B.house - 1,
     { occ: house.occupants, key: removed.homeHouseKey });
   invariant(s, 'R3.3 减员');
 }
@@ -166,24 +170,25 @@ function invariant(s, label) {
   const spotA = s.freeHouseSpot();
   s.placeBuilding('house', spotA[0], spotA[1], 0, true);
   const A = s.completeHouse(s.buildings.at(-1));
-  for (let i = 0; i < 3; i++) s.spawnVillager();
-  // 此时 cap=8/pop=8？不：初始 5 + 3 = 8。减员一名后更宽松；先测满员守卫：
-  check('R3.4a 满员时拆房被守卫拦截（pop=cap=8）', (() => {
+  for (let i = 0; i < B.house; i++) s.spawnVillager();
+  const cap1 = B.hall + B.house;
+  // 满员时拆房必须被守卫拦截。
+  check(`R3.4a 满员时拆房被守卫拦截（pop=cap=${cap1}）`, (() => {
     s.inspect(A); s.demolish();
-    return s.buildings.includes(A) && s.popCap() === 8;
+    return s.buildings.includes(A) && s.popCap() === cap1;
   })());
-  // 减员到 7：守卫条件 popCap-3=5 < 7 仍成立，依旧拦截（与既有 T4.5 一致）。
+  // 减员一名：拆后只剩议事厅 B.hall 床，仍不足，继续拦截（与既有 T4.5 一致）。
   s.removeLastVillager();
   s.inspect(A); s.demolish();
-  check('R3.4b 仅 1 个空余床位时拆房仍被拦截（拆后 5 床 < 7 人）', s.buildings.includes(A) && A.occupants === 2, { occ: A.occupants, cap: s.popCap() });
-  // 再建第二栋民居 B：cap=11，pop=7，拆 A 后 cap=8 足够。
+  check(`R3.4b 仅 1 个空余床位时拆房仍被拦截（拆后 ${B.hall} 床 < ${cap1 - 1} 人）`, s.buildings.includes(A) && A.occupants === B.house - 1, { occ: A.occupants, cap: s.popCap() });
+  // 再建第二栋民居 B：cap=hall+2*house，拆 A 后 cap=hall+house 足够。
   const spotB = s.freeHouseSpot();
   s.placeBuilding('house', spotB[0], spotB[1], 0, true);
-  const B = s.completeHouse(s.buildings.at(-1));
+  const B2 = s.completeHouse(s.buildings.at(-1));
   s.inspect(A); s.demolish();
-  check('R3.4c 容量足够时 A 被拆除，居民改派到 B（B=2，无悬空 key）',
-    !s.buildings.includes(A) && B.occupants === 2 && s.villagers.length === 7 &&
-    s.villagers.every(v => v.homeHouseKey), { B: B.occupants, pop: s.villagers.length });
+  check(`R3.4c 容量足够时 A 被拆除，居民改派到 B（B=${B.house - 1}，无悬空 key）`,
+    !s.buildings.includes(A) && B2.occupants === B.house - 1 && s.villagers.length === cap1 - 1 &&
+    s.villagers.every(v => v.homeHouseKey), { B: B2.occupants, pop: s.villagers.length });
   invariant(s, 'R3.4 拆房改派');
 }
 
@@ -193,35 +198,37 @@ function invariant(s, label) {
   const spot = s.freeHouseSpot();
   s.placeBuilding('house', spot[0], spot[1], 0, true);
   const house = s.completeHouse(s.buildings.at(-1));
-  for (let i = 0; i < 3; i++) s.spawnVillager();
+  for (let i = 0; i < B.house; i++) s.spawnVillager();
+  const cap1 = B.hall + B.house;
   s.save();
   const raw = JSON.parse(s.savedRaw);
-  check('R3.5a 存档含 homeHouses（长度=人口）与建筑 occupants',
-    Array.isArray(raw.homeHouses) && raw.homeHouses.length === 8 &&
-    raw.buildings.some(b => b.type === 'house' && b.occupants === 3), { n: raw.homeHouses?.length });
+  check(`R3.5a 存档含 homeHouses（长度=${cap1}）与建筑 occupants=${B.house}`,
+    Array.isArray(raw.homeHouses) && raw.homeHouses.length === cap1 &&
+    raw.buildings.some(b => b.type === 'house' && b.occupants === B.house), { n: raw.homeHouses?.length });
   const next = boot();
   next.savedRaw = s.savedRaw;
   next.load();
-  check('R3.5b 读档后人口/容量/计数一致', next.villagers.length === 8 && next.popCap() === 8 &&
-    next.hallOccupants() === 5 && next.houseOccupants() === 3 && next.totalOccupied() === 8);
+  check(`R3.5b 读档后人口/容量/计数一致（${cap1}/${cap1}）`, next.villagers.length === cap1 && next.popCap() === cap1 &&
+    next.hallOccupants() === B.hall && next.houseOccupants() === B.house && next.totalOccupied() === cap1);
   invariant(next, 'R3.5 读档');
   next.save();
   const raw2 = JSON.parse(next.savedRaw);
-  check('R3.5c 二次存档 homeHouses 不漂移、occupants 仍为 3',
-    raw2.homeHouses.length === 8 && raw2.buildings.find(b => b.type === 'house').occupants === 3);
+  check(`R3.5c 二次存档 homeHouses 不漂移、occupants 仍为 ${B.house}`,
+    raw2.homeHouses.length === cap1 && raw2.buildings.find(b => b.type === 'house').occupants === B.house);
   const next2 = boot();
   next2.savedRaw = next.savedRaw;
   next2.load();
   invariant(next2, 'R3.5 二次读档');
 }
 
-// ---- 6. 旧档迁移：无 homeHouses/occupants → 议事厅 5 + 民居按序 ≤3，标注推断 ----
+// ---- 6. 旧档迁移：无 homeHouses/occupants → 议事厅 + 民居按契约床位推断，标注推断 ----
 {
   const s = boot();
   const spot = s.freeHouseSpot();
   s.placeBuilding('house', spot[0], spot[1], 0, true);
   s.completeHouse(s.buildings.at(-1));
-  for (let i = 0; i < 3; i++) s.spawnVillager();
+  for (let i = 0; i < B.house; i++) s.spawnVillager();
+  const cap1 = B.hall + B.house;
   s.save();
   const raw = JSON.parse(s.savedRaw);
   delete raw.homeHouses;
@@ -230,9 +237,9 @@ function invariant(s, label) {
   const old = boot();
   old.savedRaw = s.savedRaw;
   old.load();
-  check('R3.6a 旧档推断：议事厅 5、民居 3、人口与容量不变',
-    old.villagers.length === 8 && old.popCap() === 8 &&
-    old.hallOccupants() === 5 && old.houseOccupants() === 3 && old.totalOccupied() === 8,
+  check(`R3.6a 旧档推断：议事厅 ${B.hall}、民居 ${B.house}、人口与容量不变`,
+    old.villagers.length === cap1 && old.popCap() === cap1 &&
+    old.hallOccupants() === B.hall && old.houseOccupants() === B.house && old.totalOccupied() === cap1,
     { hall: old.hallOccupants(), house: old.houseOccupants() });
   check('R3.6b 旧档推断后每人有 key，且标注 homeHousesInferred',
     old.villagers.every(v => v.homeHouseKey) && old.resources.homeHousesInferred === true);
@@ -244,7 +251,7 @@ function invariant(s, label) {
   old.savedRaw = JSON.stringify(rawBad);
   let threw = false;
   try { old.load(); } catch (e) { threw = true; }
-  check('R3.6c homeHouses 长度不符时回退推断且不抛异常', !threw && old.totalOccupied() === 8 && old.resources.homeHousesInferred === true);
+  check('R3.6c homeHouses 长度不符时回退推断且不抛异常', !threw && old.totalOccupied() === B.hall + B.house && old.resources.homeHousesInferred === true);
 
   // 无民居的纯旧档（5 人）：全部归议事厅。
   const raw5 = JSON.parse(s.savedRaw);

@@ -182,9 +182,8 @@ function spawnVillager(){const spots=getHomeSpots().filter(s=>{const t=grid[Math
 function removeLastVillager(){if(!villagers.length)return null;const v=villagers[villagers.length-1];releaseHome(v);releaseVillager(v);if(v.slot>=0){_nextVillagerSlot=Math.max(0,Math.min(_nextVillagerSlot,v.slot));v.slot=-1}villagers.pop();commitVillagerInstances();return v}
 
 // ===== R3 P1-1 住房入住语义（最小床位账，2026-12-29 实验分支）=====
-// 议事厅承载初始 5 个安置名额，每栋完工民居 3 个床位。homeHouseKey 只做床位归属与对账，
+// HALL_BEDS/HOUSE_BEDS 在 10-defs-buildings.js 单点定义；homeHouseKey 只做床位归属与对账，
 // 不驱动回家行为、不代表家庭/生育；homeX/homeZ 仍是出生与空闲行走点（见 getHomeSpots）。
-const HALL_BEDS=5, HOUSE_BEDS=3;
 function houseKey(b){return `${b.x},${b.z}`}
 function hallBuilding(){return buildings.find(b=>b.type==='hall')}
 function completedHouses(){return buildings.filter(b=>b.type==='house'&&b.progress===1&&b.active!==false)}

@@ -99,7 +99,7 @@ globalThis.__sim = {
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
 rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
-  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
+  FARM_SEASON_SECONDS,GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},get roadJobs(){return roadJobs},cancelRoadJobAt,demolishTilesQuote,applyDemolishTiles,removeRoadTile,roadDemolishRefund,demolishBuildingCore,buildingDemolishWoodRefund,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
   attachChallengeTask,detachChallengeTask,lessonSpot,get challengeActive(){return first30},
@@ -1096,15 +1096,17 @@ for(const cancel of [false,true]){
  sim.buildings.push(house);
  const closed=sim.popCap()===beds;
  house.active=true;
- check('Reopening a house restores three beds',closed&&sim.popCap()===beds+3);
+ check('Reopening a house restores its balance-contract beds',closed&&sim.popCap()===beds+BALANCE.beds.house);
 }
 {
  const sim=boot(); simCount++;
  const [x,z]=firstSpot(sim,'house'), before=sim.buildings.length;
  sim.setMode('house');sim.stagePlacement({x,z});
  check('Mobile house preview does not create a construction site',sim.buildings.length===before);
+ const people=BALANCE.beds.house, settle=people*10;
+ const gp=sim.GRAIN_PROCESS, annual=Math.round(people*sim.FARM_SEASON_SECONDS*(3*gp.rationRateOther+gp.rationRateWinter));
  const budget=sim.houseOrderBudgetText();
- check('House placement preview shows beds, settling food and annual food cost',budget.includes('+3 人')&&budget.includes('安家 30 粮')&&budget.includes('每年约多吃 24 粮'));
+ check('House placement preview shows beds, settling food and annual food cost',budget.includes('+'+people+' 人')&&budget.includes('安家 '+settle+' 粮')&&budget.includes('每年约多吃 '+annual+' 粮'),{people,settle,annual,budget});
  sim.setMode('select');sim.confirmPlacement();
  check('Cancelling a mobile preview clears the pending site',sim.buildings.length===before);
  sim.setMode('house');sim.stagePlacement({x,z});sim.confirmPlacement();sim.confirmPlacement();
@@ -3169,7 +3171,7 @@ function scriptedRun() {
   const house = sim.buildings[sim.buildings.length - 1];
   let ticks = 0;
   while (house.progress < 1 && ticks < 8000) { sim.stepWorld(0.05); ticks++; }
-  const capOk = sim.popCap() === 8 && sim.villagers.length === 5;
+  const capOk = sim.popCap() === BALANCE.beds.hall + BALANCE.beds.house && sim.villagers.length === BALANCE.beds.hall;
   // 健康 30（<50）：库存充足也不涨人
   sim.resources.foodTypes = { grain: 60, vegetable: 0, protein: 0, fruit: 0 }; sim.resources.food = 60;
   sim.resources.nutritionRate = sim.p2.wellbeing.nutritionCoverage();

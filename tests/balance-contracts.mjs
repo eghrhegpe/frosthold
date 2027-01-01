@@ -17,6 +17,11 @@ export const BALANCE = deepFreeze({
   toolWearLimit: 40,
   toolCapFloor: 30,
   gatherYield: 3,
+  beds: {
+    hall: 5,
+    house: 3,
+    dorm: 4,
+  },
   recipes: {
     gather: { outputs: { food: 3 } },
     mine: { outputs: { ore: 1 } },
@@ -111,6 +116,36 @@ export function verifyBalanceContracts() {
     assert.deepEqual(Object.keys(table).sort(), Object.keys(BALANCE.buffers).sort());
     for (const [type, expected] of Object.entries(BALANCE.buffers)) {
       assert.deepEqual(normalizedBuffer(table[type]), expected, type);
+    }
+  });
+  check('B7 bed constants, descriptions and capacity formulas match balance contract', () => {
+    const sim = fresh();
+    const { beds } = BALANCE;
+    assert.equal(sim.popCap(), beds.hall, 'initial hall beds');
+    assert.equal(sim.p2.family.constants.houseCap, beds.house, 'family house cap');
+    assert.equal(sim.p2.family.constants.dormCap, beds.dorm, 'family dorm cap');
+    for (const type of ['house', 'stoneHouse']) {
+      assert.ok(sim.buildingDefs[type].desc.includes(`人口上限 +${beds.house}`), `${type} description ${beds.house}`);
+    }
+    let spot = null;
+    for (const t of sim.grid) {
+      if (t.water || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (sim.canPlace('house', x, z, 0)) { spot = [x, z]; break; }
+    }
+    assert.ok(spot, 'legal house spot');
+    sim.seedBuild('house', spot[0], spot[1]);
+    assert.equal(sim.popCap(), beds.hall + beds.house, 'capacity after one house');
+    const hspots = [spot];
+    for (const t of sim.grid) {
+      if (t.water || t.build) continue;
+      if (hspots.length >= 2) break;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (sim.canPlace('house', x, z, 0)) hspots.push([x, z]);
+    }
+    if (hspots.length === 2) {
+      sim.seedBuild('house', hspots[1][0], hspots[1][1]);
+      assert.equal(sim.popCap(), beds.hall + 2 * beds.house, 'capacity after two houses');
     }
   });
   console.log(`BALANCE-CONTRACTS ${passed}/${passed + failed}`);

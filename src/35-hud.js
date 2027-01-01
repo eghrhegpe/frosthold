@@ -1,4 +1,4 @@
-function popCap(){return 5+buildings.filter(b=>b.type==='house'&&b.active!==false&&b.progress===1).length*3}
+function popCap(){return HALL_BEDS+buildings.filter(b=>b.type==='house'&&b.active!==false&&b.progress===1).length*HOUSE_BEDS}
 // 自然增长的口粮安全门槛（R10 汇总结论：缺粮链的根因是供给时点错配，不是全年总量不够）。
 // 新增 1 人当场扣 10 口粮，并要一直吃到下茬成熟：有在长作物时用成熟 ETA + 45 秒收获/搬运/磨制
 // 缓冲；看不到在长作物（冬、未播种或不种地）时不假设秋季一定有收成，按一整年（四季 360 秒）口粮
