@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import { bootGame } from '../experiments/game-api.mjs';
+import { makeLaborLedger } from '../experiments/labor-ledger.mjs';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -110,6 +111,29 @@ test('AC3 挑战账本完整：年度历史、目标与奖励进度、旧字段�
   assert.equal(o2.challenge.years, 1);
 });
 
+// Construct mixed and pure-sapling cells through actual normal foresters, not
+// a synthetic inventory, direct production callback or manually-set tree state.
+function matureClearingQuoteContract(){
+ const ledger=makeLaborLedger(),h=bootGame(11,{tutorial:false,ledger}),{api,sim,snapshot}=h;
+ const lumber=sim.buildings.find(b=>b.type==='lumber');assert.ok(lumber);
+ assert.ok(api.execute({type:'setPriority',buildingId:lumber.id,priority:3}).ok);
+ function cellClasses(){const by=new Map();for(const r of sim.treeRecords){const sap=sim.saplingIds.has(r.id),live=!sim.removedTrees.has(r.id);if(!sap&&!live)continue;const t=sim.grid[r.cell];if(!t||t.build||t.road||t.roadSite||t.type==='rock'||t.type==='water')continue;let c=by.get(r.cell);if(!c){c={t,ids:[],mature:0,saplings:0};by.set(r.cell,c);}c.ids.push(r.id);c.mature+=Number(live&&!sap);c.saplings+=Number(sap);}
+  const listed=new Set(api.clearingSites('fell',64).map(p=>p.x+','+p.z));const cells=[...by.values()].filter(p=>listed.has(p.t.x+','+p.t.z));return [cells.find(c=>c.mature>0&&c.saplings===0),cells.find(c=>c.mature===0&&c.saplings>0),cells.find(c=>c.mature>0&&c.saplings>0)];}
+ let cases;for(let s=0;s<90;s++){assert.ok(api.advance(1).ok);cases=cellClasses();if(cases.every(Boolean))break;}
+ assert.ok(cases?.every(Boolean),'real foresters must create both mixed and all-sapling cells');
+ assert.ok(api.execute({type:'setActive',buildingId:lumber.id,active:false}).ok);
+ const coords=cases.map(({t})=>({x:t.x,z:t.z})),key=t=>t.x+','+t.z,expected=new Map(cases.map(c=>[key(c.t),c.mature*2]));
+ const listed=api.clearingSites('fell',64);for(const c of cases){assert.equal(sim.clearingQuote([c.t],'fell').wood,expected.get(key(c.t)));assert.equal(listed.find(t=>key(t)===key(c.t)).wood,expected.get(key(c.t)),'candidate quote must count only mature trees');}
+ const sum=[...expected.values()].reduce((a,b)=>a+b,0);
+ assert.equal(sim.clearingQuote(cases.map(c=>c.t),'fell').wood,sum);
+ const order={type:'clearCells',tool:'fell',cells:[...coords,coords[2]]};const r=api.execute(order);assert.ok(r.ok);assert.equal(r.result.queued,3,'zero-wood sapling cell still queued; repeat coord deduped');
+ for(const c of cases){assert.equal(r.result.cells.find(q=>key(q)===key(c.t)).wood,expected.get(key(c.t)),'receipt quote');assert.equal(api.observe().clearing.find(q=>key(q)===key(c.t)).wood,expected.get(key(c.t)),'pending task quote');}
+ const negative=()=>{const before=snapshot.capture();assert.equal(api.execute(order).ok,false);const compare=snapshot.compare(before,snapshot.capture());assert.ok(compare.ok&&compare.equal,'duplicate must leave game state unchanged');};
+ negative();for(let i=0;i<180;i++){assert.ok(api.advance(.5).ok);if(!sim.excavations.length&&!sim.groundLots.some(l=>l.source==='clearing'&&l.kind==='wood'))break;}
+ assert.equal(sim.excavations.length,0);assert.ok(cases.every(c=>c.ids.every(id=>sim.removedTrees.has(id)&&!sim.saplingIds.has(id))));
+ negative();const report=ledger.result(),drops=report.events.filter(e=>e.type==='drop'&&e.role==='clearing'&&e.kind==='wood'),delivered=report.events.filter(e=>e.type==='delivery'&&e.source==='clearing').reduce((n,e)=>n+(e.deliveryDelta?.wood||0),0);
+ assert.ok(drops.every(e=>e.amount===2));assert.equal(drops.reduce((n,e)=>n+e.amount,0),sum,'live resource source yields only mature wood');assert.equal(delivered,sum,'actual clearing wood deposited once');
+}
 test('AC4 清障队列可见且不会重复派单', () => {
   const { api } = bootGame(11, { challenge: true });
   const sites = api.clearingSites('quarry', 4);
@@ -137,6 +161,7 @@ test('AC4 清障队列可见且不会重复派单', () => {
   assert.equal(api.advance(40).ok, true);
   assert.equal(api.observe().clearing.length, 0, '清障完工后应从队列移除');
   assert.ok(api.observe().resources.stone > before.resources.stone, '清障产出的石料应入库');
+  matureClearingQuoteContract();
   const la = api.legalActions({ sites: false }).actions;
   for (const tool of ['quarry', 'fell', 'clearLand']) {
     const d = la.find(a => a.type === 'clearCells' && a.tool === tool);

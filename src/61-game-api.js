@@ -201,6 +201,7 @@ function gameApiBuildingSummary(b,index){
  if(isField(b)){const plots=fieldGroup(b),head=plots[0]??b;o.isField=true;o.fieldId=head.id;o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;o.sown=(b.sown||[]).filter(Boolean).length;}
  if(b.type==='gather')o.forage=forageRangeStats(b);
  if(b.type==='hunter')o.hunting=huntingStatus(b);
+ if(b.type==='fisher')o.fishery=fisheryStats(b);
  if(b.type==='house'){
   o.beds=houseCapacity(b);o.variant=houseVariant(b)||null;o.label=resolveBuilding(b.type,o.variant).definition.label;
  }
@@ -242,7 +243,7 @@ function gameApiClearingTasks(){
  for(const q of excavations){
   if(!q||!q.t)continue;
   const w=q.worker,t=q.t;
-  const matureWood=(q.trees||[]).filter(id=>!saplings.has(id)).length*2;
+  const matureWood=clearingJobWood(q);
   out.push({x:t.x,z:t.z,kind:t.type==='rock'?'quarry':q.trees?'fell':t.roadSite?'roadClear':'clearLand',
    target:t.type==='rock'?'rock':q.trees?'trees':'ground',roadSite:!!t.roadSite,
    trees:q.trees?q.trees.length:0,stone:q.stone||0,wood:matureWood,
@@ -791,7 +792,7 @@ function gameApiExecute(action){
   if(!jobs.size)return gameApiFail('没有可清理的目标','blocked');
   for(const job of jobs.values())queueClearJob(job);
   refreshHUD();
-  return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:j.trees?j.trees.length*2:0}))}};
+  return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:clearingJobWood(j)}))}};
  }
  return gameApiFail(`未知动作类型：${type}`,'unknownAction');
 }
@@ -819,7 +820,7 @@ function gameApiClearingSites(tool='quarry',limit=5){
   const {jobs}=clearingQuote([t],tool);
   const job=jobs.values().next().value;
   if(!job)continue;
-  out.push({x:t.x,z:t.z,stone:job.stone||0,wood:job.trees?job.trees.length*2:0});
+  out.push({x:t.x,z:t.z,stone:job.stone||0,wood:clearingJobWood(job)});
   if(out.length>=n)break;
  }
  return out;
@@ -841,6 +842,8 @@ function gameApiExplain(target){
     {forage:forageRangeStats(target,new Set(footprintCells(type,target.x,target.z,target.rot??0).filter(Boolean)))}:{}),
    ...(type==='hunter'&&Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3?
     {hunting:huntingStatus(target,new Set(footprintCells(type,target.x,target.z,target.rot??0).filter(Boolean)))}:{}),
+   ...(type==='fisher'&&Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3?
+    {fishery:fisheryStats(target,new Set(footprintCells(type,target.x,target.z,target.rot??0).filter(Boolean)))}:{}),
    effects:{jobs:def.jobs||0,beds:def.beds||0,annualFoodDemandDelta:def.beds?gameApiRound(def.beds*gameApiAnnualFoodDemand(1),2):0,winterHeatPerSecond:def.heatBase?gameApiRound(def.heatBase*(def.insulation??1),4):0}},
    note:'annualFoodDemandDelta 是按当前口粮消耗速率计算的新增需求，不是扩建后的净余量预测；净余量需实际推进模拟。'};
  }

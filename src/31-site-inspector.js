@@ -25,6 +25,7 @@ function siteFacts(b){
   info=forestCandidateText(forestryCandidates(b,{cut:true,plant:true}))+' · 补种 '+(opts.plant?species:'已关闭（保存选择：'+species+'）');
  }
  if(t==='gather')info=forageRangeText(forageRangeStats(b));
+ if(t==='fisher')info=fisheryRangeText(fisheryStats(b));
  if(t==='hunter')info=huntingRangeText(huntingStatus(b))+' · 皮革库存 '+n(resources.leather);
  if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · '+buildingCacheSummary(b)+' · 全村铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();

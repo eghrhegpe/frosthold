@@ -130,8 +130,8 @@ function buildingDetails(b){
   return [!q.matureTrees?'缺少森林':q.seasonRemaining>1e-7?'':'等待换季',forageRangeText(q)];
  }
  case 'fisher':{
-  const ready=p2.placeRules.fisher(b.x,b.z,b.rot,footprintCells(b.type,b.x,b.z,b.rot));
-  return [ready?'':'水域不足',p2.pages.productionDesc.fisher];
+  const q=fisheryStats(b);
+  return [q.ready?'':q.reason||'水域不足',fisheryRangeText(q)+'。'+p2.pages.productionDesc.fisher];
  }
  case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
