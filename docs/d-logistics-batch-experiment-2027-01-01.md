@@ -140,6 +140,13 @@ D=\max(0,\ 6-\text{本地库存}-\text{在途})
 - **L1/L2 没有独立价值**：无等待时同地点合批几乎不触发；如果生产端要合批，必须配合“延迟认领窗口”或“生产后保留缓冲”，而这两者都与现有自搬机制冲突。
 - 本轮的实验脚本只作为研究证据保留，**生产代码保持不变**；旧 D 审计文档中的旧构建数字与本次最新 main 数字不可混用。
 
+
+## 回归测试说明
+
+- 实验脚本语法检查：`node --check experiments/logistics-batch-patch.mjs` 与 `node --check experiments/d-logistics-batch-experiment.mjs` 均通过。
+- 实验运行：双 seed 主对照与 seed77 L1/L2 补充均正常结束（无 Game API 拒绝动作；结果见 JSON/日志）。
+- 仓库自带 `node tests/core.mjs` 在**干净 origin/main** 上也同样失败（T0.1 html/src 同步检查、Shared plots 系列、Nine residents 及 House placement），不是本次仅新增 `experiments/` 与 `docs/` 引起的回归；本实验未修改任何生产源码或测试。
+
 ## 复现方式
 
 在实验 worktree：
