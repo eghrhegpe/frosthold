@@ -9,15 +9,18 @@ import {makeLaborLedger} from './labor-ledger.mjs';
 import {snap} from './economy-accounting.mjs';
 import {makeAgent} from './adaptive-village-policy.mjs';
 import {assessLegalStrategy,DEFAULT_POLICY} from './legal-free-contract.mjs';
+import {withDesignPreference,DESIGN_PROFILES} from './design-preference-ai.mjs';
 
 const args=process.argv.slice(2),param=k=>args.find(a=>a.startsWith('--'+k+'='))?.split('=').slice(1).join('=');
-const seed=Number(param('seed')??37),years=Number(param('years')??5),out=param('out');
+const seed=Number(param('seed')??37),years=Number(param('years')??5),out=param('out'),profile=param('profile')??'neutral';
+if(!DESIGN_PROFILES[profile])throw new Error('unknown design profile: '+profile);
 assert.ok(Number.isInteger(seed)&&seed>=0&&seed<=0xffffffff&&[3,5].includes(years),'one seed, three or five years only');
 const horizon=years*360, target=DEFAULT_POLICY.targetPopulation;
 if(args.includes('--plan')){
- console.log('LEGAL FREE PLAN '+JSON.stringify({seed,years,horizon,decisionSeconds:15,sampleSeconds:5,policy:DEFAULT_POLICY,initial:'fresh no grants',targetLastFullYear:target,source:'public GameAPI, separate actual ledger'}));process.exit(0);
+ console.log('LEGAL FREE PLAN '+JSON.stringify({seed,years,horizon,decisionSeconds:15,sampleSeconds:5,policy:DEFAULT_POLICY,profile,initial:'fresh no grants',targetLastFullYear:target,source:'public GameAPI, separate actual ledger'}));process.exit(0);
 }
-const t0=performance.now(),ledger=makeLaborLedger(),{api,sim,worldSeed}=bootGame(seed,{ledger,tutorial:false});
+const t0=performance.now(),ledger=makeLaborLedger(),{api:rawApi,sim,worldSeed}=bootGame(seed,{ledger,tutorial:false});
+const api=profile==='neutral'?rawApi:withDesignPreference(rawApi,DESIGN_PROFILES[profile]);
 const initial=api.observe();
 assert.equal(worldSeed,seed);assert.equal(initial.time,0);assert.equal(api.challenge.active,false);
 assert.deepEqual({stone:initial.resources.stone,tools:initial.tools.stock,ore:initial.resources.ore,wood:initial.resources.wood,
@@ -63,7 +66,7 @@ while(executedSeconds<horizon){
 const end=samples.at(-1),measurement=ledger.result();
 const raw=api.snapshot();assert.ok(raw.saved&&raw.raw);
 const finalSave=JSON.parse(raw.raw);
-const receipt={schema:1,seed,world:{seed:rootSave.world.seed,width:rootSave.world.width,height:rootSave.world.height},
+const receipt={schema:1,seed,designProfile:profile,world:{seed:rootSave.world.seed,width:rootSave.world.width,height:rootSave.world.height},
  sourceSha256,years,horizon,executedSeconds,initial:samples[0],end,actualTicks:measurement.periods.reduce((x,p)=>x+p.ticks,0),
  fullYears:measurement.years.map(y=>({...y,minPopulation:Math.min(...measurement.periods.filter(p=>p.year===y.year).map(p=>p.minPopulation)),
    minFood:Math.min(...measurement.periods.filter(p=>p.year===y.year).map(p=>p.minFood)),
@@ -71,6 +74,7 @@ const receipt={schema:1,seed,world:{seed:rootSave.world.seed,width:rootSave.worl
  recipeFailures:measurement.periods.reduce((x,p)=>x+p.recipeFailures,0),eventContinuity:continuity,deliveryMonotonic,
  firstTool:measurement.events.find(e=>e.type==='delivery'&&(e.deliveryDelta?.tools||0)>0)?.t??null,
  actions:agent.log,notes:agent.notes,advances,events:nativeEvents,target,actualWallSeconds:(performance.now()-t0)/1000};
+if(profile!=='neutral')receipt.designRankings=api.preferenceLog||[];
 receipt.assessment=assessLegalStrategy(receipt);
 if(out)fs.writeFileSync(out,JSON.stringify({receipt,samples,measurement,initialSave:rootSave,finalSave},null,2)+'\n');
 console.log('LEGAL FREE RESULT', JSON.stringify(receipt));
