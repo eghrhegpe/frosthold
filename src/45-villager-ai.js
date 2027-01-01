@@ -370,9 +370,9 @@ function rerouteTrip(v){
   case 'toWork':
    if(b.type==='lumber')ap=lumberApproach(b,v);
    else if(isField(b)){
-    if(v.bed!=null&&fieldBedReady(b,v.bed)&&!claims(b.workers,v,'bed').has(v.bed))ap=buildingApproach(b,v);
+    if(v.bed!=null&&fieldBedReady(b,v.bed)&&!claims(b.workers,v,'bed').has(v.bed))ap=buildingApproach(b,v,'worker');
     if(!ap&&continueFieldWork(v,b))return;
-   }else ap=buildingApproach(b,v);
+   }else ap=buildingApproach(b,v,'worker');
    break;
  }
  if(ap){
@@ -538,7 +538,7 @@ function assignProduction(v,region=null,recall=false,tried=null){
  const jobs=productionQueue(v,tried,region);
  for(const {job,bed} of jobs){
   tried?.add(job);
-  const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v);
+  const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v,'worker');
   if(recall&&(!ap?.path?.length||!interruptTask(v,'harvest')))continue;
   if(ap&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
    job.workers.push(v);

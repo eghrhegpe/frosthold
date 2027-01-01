@@ -121,7 +121,7 @@ function offerMillSupply(v,mills){
  for(const mill of workingMills(mills)){
   const incoming=groundLots.reduce((sum,l)=>sum+(l.mill===mill?l.amount:0),0);
   const room=GRAIN_PROCESS.waterInputBuffer-(mill.millGrain||0)-incoming;
-  if(room<1e-8||!buildingApproach(mill,v))continue;
+  if(room<1e-8||!buildingApproach(mill,v,'input'))continue;
   const need=flourBufferTarget()-flourCommitted();
   if(need<1e-8)return false;
   for(const store of [null,...granaries()]){

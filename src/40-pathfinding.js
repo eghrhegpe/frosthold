@@ -80,7 +80,7 @@ function findPath(sx,sz,tx,tz){
 // Multi-target Dijkstra: search once for the nearest reachable work tile.
 // The previous implementation ran a full A* separately for every perimeter tile;
 // several idle villagers doing that every simulation tick could stall the whole page.
-function reachableApproach(v,candidates,site=null,accept=null){
+function reachableApproach(v,candidates,site=null,accept=null,scoreOf=null){
  // Only the clearing crew can cross its own unfinished footprint.
  function passable(x,z){
   if(walkable(x,z))return true;
@@ -94,11 +94,23 @@ function reachableApproach(v,candidates,site=null,accept=null){
  const rawX=clamp(Math.floor(v.x+HALF_W),0,GRID_W-1),rawZ=clamp(Math.floor(v.z+HALF_H),0,GRID_H-1);
  const start=site&&passable(rawX,rawZ)?{x:rawX,z:rawZ}:nearestWalkableCell(rawX,rawZ);if(!start)return null;
  const key=(x,z)=>z*GRID_W+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=[{x:start.x,z:start.z,g:0}],closed=new Set();
- while(open.length){open.sort((a,b)=>a.g-b.g);const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
-  if(goals.has(nk)){const path=[{x:n.x-HALF_W+.5,z:n.z-HALF_H+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF_W+.5,z:cur.z-HALF_H+.5})}path.reverse();const t=goals.get(nk);const ap={...t,path,pathCost:dist.get(nk)};if(!accept||accept(ap))return ap}
+ const goalPath=n=>{const path=[{x:n.x-HALF_W+.5,z:n.z-HALF_H+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF_W+.5,z:cur.z-HALF_H+.5})}return path.reverse()};
+ let best=null;
+ while(open.length){
+  open.sort((a,b)=>a.g-b.g);
+  if(best&&open[0].g>best.score+1e-12)break;
+  const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
+  if(goals.has(nk)){
+   const t=goals.get(nk),ap={...t,path:goalPath(n),pathCost:dist.get(nk)};
+   if(!accept||accept(ap)){
+    if(!scoreOf)return ap;
+    const score=Number(scoreOf(ap));
+    if(Number.isFinite(score)&&(!best||score<best.score-1e-12))best={ap,score};
+   }
+  }
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!passable(x,z)||closed.has(k))continue;const ng=n.g+(travelCost(grid[k]));if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
  }
- return null;
+ return best?best.ap:null;
 }
 // Reservations live only as long as the trip or work state.
 function workSpots(v){
@@ -134,7 +146,7 @@ function siteApproach(b,v,exit=false){
  }
  return reachableApproach(v,candidates,exit?b:null);
 }
-function buildingApproach(b,v){
+function buildingLegacyApproach(b,v){
  if(b.type==='plot'){
   const x=b.x-.5,z=b.z-.5;
   if(!freeStation(workSpots(v),x,z))return null;
@@ -156,6 +168,12 @@ function buildingApproach(b,v){
  const stop=stations.get(Math.floor(ap.z+HALF_H)*GRID_W+Math.floor(ap.x+HALF_W)).stop;
  ap.path.push(stop);
  return {...ap,...stop};
+}
+function buildingApproach(b,v,purpose){
+ const accessDef=buildingDefs[b.type];
+ if(accessDef&&Array.isArray(accessDef.accessPoints)&&accessDef.accessPoints.length)
+  return buildingAccessChoose(b,v,purpose);
+ return buildingLegacyApproach(b,v);
 }
 function stockpileApproach(v,anyStore=false){
  const lot=v.lot;

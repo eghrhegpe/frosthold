@@ -14,7 +14,7 @@ const __whStats = {
   label: '工业仓库（实验）', cost: {wood: 8, stone: 5}, w: 3, d: 3, jobs: 0,
   desc: '实验工业仓库：只储存木材与铁矿石，不增加食物仓容。',
   storage: {capacity: __whCap, accepts: __whAcceptsKinds.slice()},
-  accessPoints: [{x: 0, z: 1.5, role: 'storage'}]
+  accessPoints: [{x: -1, z: 1.5, role: 'storage'}, {x: 0, z: 1.5, role: 'storage'}, {x: 1, z: 1.5, role: 'storage'}]
  };
  if (typeof registerBuildingModel === 'function' && typeof genericBuildingModel === 'function') registerBuildingModel('warehouse', genericBuildingModel);
  function __whAccepts(kind) { return __whAcceptsKinds.includes(kind); }

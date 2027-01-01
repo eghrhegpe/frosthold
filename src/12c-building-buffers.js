@@ -203,13 +203,13 @@ function offerBuildingInputLot(v, b, key) {
     else return null;
   }
   if (b.removed || b.progress < 1 || b.active === false) return null;
-  if (!buildingApproach(b, v)) return null;
+  if (!buildingApproach(b, v, 'input')) return null;
   // 选择真实有库存的来源点：面粉可能在某座粮仓或中央堆场，其他资源都从堆场取。
   let source = null, store;
   if (key === 'flour') {
     for (const candidate of [null, ...granaries()]) {
       if (storedFlour(candidate) + 1e-9 < amount) continue;
-      const ap = candidate ? buildingApproach(candidate, v) : stockpileApproach(v);
+      const ap = candidate ? buildingApproach(candidate, v, 'storage') : stockpileApproach(v);
       if (ap) { source = ap; store = candidate; break; }
     }
   } else {
@@ -348,7 +348,7 @@ function offerResidentialFuelSupply(v, homes, tried) {
   }
   candidates.sort((a, c) => a.fill - c.fill || a.d - c.d);
   for (const { b } of candidates) {
-    if (!buildingApproach(b, v)) continue;
+    if (!buildingApproach(b, v, 'input')) continue;
     if (offerBuildingInputLot(v, b, 'firewood')) { tried?.add(b); return true; }
   }
   return false;

@@ -142,6 +142,36 @@
       "coverage": {"seed":[37],"mode":["real sowing and harvest timing","cross-season starvation","read-only forecast","admission"]}
     },
     {
+      "id": "building-access",
+      "seconds": 4,
+      "commands": [
+        [
+          "node",
+          "tests/building-access.mjs"
+        ],
+        [
+          "node",
+          "experiments/access-point-selftest.mjs"
+        ],
+        [
+          "node",
+          "tests/warehouse-prototype.mjs"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          11
+        ],
+        "mode": [
+          "production footprint boundary",
+          "per-candidate weighted access",
+          "per-role penalties",
+          "explicit legality",
+          "multi-stop face"
+        ]
+      }
+    },
+    {
       "id": "production-facts",
       "seconds": 8,
       "commands": [
@@ -1367,6 +1397,7 @@
     "housing-info",
     "road-facts",
     "site-spatial-facts",
+    "building-access",
     "production-facts",
     "food-forecast",
     "budget",
@@ -1389,6 +1420,7 @@
     "housing-info",
     "road-facts",
     "site-spatial-facts",
+    "building-access",
     "production-facts",
     "food-forecast",
     "budget",
@@ -1819,6 +1851,13 @@
         "site-spatial-facts"
       ],
       "reason": "real exterior access, gathering footprint and forestry opportunity costs"
+    },
+    {
+      "match": "^tests/building-access\\.mjs$|^tests/warehouse-prototype\\.mjs$|^experiments/(access-point-(patch|selftest)|access-short-experiment|warehouse-prototype-.*)\\.m?js$|^src/(10-defs-buildings|10b-building-access|40-pathfinding)\\.js$",
+      "groups": [
+        "building-access"
+      ],
+      "reason": "production building access faces, weighted candidate cost and declared-only legality; experiment/warehouse prototypes delegate the same geometry"
     },
     {
       "match": "^tests/production-facts\\.mjs$|^src/(12c-building-buffers|31-site-inspector|34-industry|35-hud|45-villager-ai|47-production-targets|49-economy|61-game-api|70-pages)\\.js$",
@@ -2536,6 +2575,7 @@
     "src/00-scenario.js",
     "src/00-scene.js",
     "src/10-defs-buildings.js",
+    "src/10b-building-access.js",
     "src/11-p2-hooks.js",
     "src/11b-p2-shared.js",
     "src/12-p2-tools.js",

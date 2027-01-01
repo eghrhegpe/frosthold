@@ -159,12 +159,12 @@ function reserveFoodStore(l,store){
 function foodDeliveryApproach(v){
  if(v.lot?.dest){
   const dest=v.lot.dest;
-  if(!dest.removed&&dest.progress>=1&&dest.active!==false)return buildingApproach(dest,v);
+  if(!dest.removed&&dest.progress>=1&&dest.active!==false)return buildingApproach(dest,v,'input');
   delete v.lot.dest;
  }
  if(v.lot?.mill){
   const mill=v.lot.mill;
-  if(!mill.removed&&mill.active!==false)return buildingApproach(mill,v);
+  if(!mill.removed&&mill.active!==false)return buildingApproach(mill,v,'input');
   delete v.lot.mill;
  }
  const current=stockpileApproach(v);
@@ -179,12 +179,12 @@ function foodDeliveryApproach(v){
 }
 function reserveLot(v,l,path){
  if(l.dest){
-  const destination=buildingApproach(l.dest,v);
+  const destination=buildingApproach(l.dest,v,'input');
   if(!destination)return false;
   if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
   v.lot=l;l.worker=v;return true;
  }
- const destination=l.mill?buildingApproach(l.mill,v):l.foodKind?stockpileApproach({x:l.x,z:l.z,lot:l}):null;
+ const destination=l.mill?buildingApproach(l.mill,v,'input'):l.foodKind?stockpileApproach({x:l.x,z:l.z,lot:l}):null;
  if(l.foodKind&&!destination)return false;
  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
  if(destination&&!l.mill)reserveFoodStore(l,destination.store??null);
