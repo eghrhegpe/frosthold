@@ -203,7 +203,7 @@ function gameApiBuildingSummary(b,index){
  const o={id:b.id,type:b.type,label:buildingDefs[b.type]?.label||b.type,x:b.x,z:b.z,rot:b.rot,progress:gameApiRound(b.progress,3),complete:b.progress>=1,active:b.active!==false,priority:b.priority||1,
   staffLimit:b.staffLimit??max,maxJobs:max,jobLimit:job,crew,productive:!!p2.isProductive(b.type),status:siteStatus(b,work)};
  if(isField(b)){const plots=fieldGroup(b),head=plots[0]??b;o.isField=true;o.fieldId=head.id;o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;o.sown=(b.sown||[]).filter(Boolean).length;}
- if(b.type==='gather')o.forage=forageRangeStats(b);
+ if(b.type==='gather'){o.forage=forageRangeStats(b);if(b.frontierCamp){o.frontierCamp=true;o.label='初建采集营地';}}
  if(b.type==='hunter')o.hunting=huntingStatus(b);
  if(b.type==='fisher')o.fishery=fisheryStats(b);
  if(b.type==='house'){
@@ -304,7 +304,7 @@ function gameApiChallengeState(){
 // 动作后应重新查询；选址缓存使用独立依赖键。
 function gameApiStateRevision(){
  // 不复用含随机世界实例 id 的选址缓存指纹，保证同种子/同存档在重载后 revision 一致。
- let s='W'+WORLD.seed+':'+WORLD.width+':'+WORLD.height+':'+MATERIAL_ECONOMY_VERSION+'|G';
+ let s='W'+WORLD.seed+':'+WORLD.width+':'+WORLD.height+':'+MATERIAL_ECONOMY_VERSION+':'+FRONTIER_VERSION+':'+(frontierCampAvailable()?1:0)+'|G';
  for(const t of grid){if(!t){s+='0';continue;}s+=(t.type||'')+(t.build?'1':'0')+(t.road?'1':'0')+(t.roadSite?'s':'0')+(t.type==='rock'?':'+surfaceRockRemaining(t):'')+';';}
  s+='|B';for(const b of buildings)if(b&&!b.removed)s+=b.id+','+b.type+','+b.x+','+b.z+','+(b.rot||0)+';';
  s+='|C'+[...clearedRock].sort((a,b)=>a-b).join(',')+'|E'+excavations.map(q=>q.key).sort().join(',');
@@ -339,7 +339,7 @@ function gameApiObserve(){
  const tools=gameApiToolsStats();
  const growth=typeof growthBlockReason==='function'?growthBlockReason():{code:'unknown',text:''};
  return {
-  version:GAME_API_VERSION,materialVersion:MATERIAL_ECONOMY_VERSION,
+  version:GAME_API_VERSION,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION,frontierCampAvailable:frontierCampAvailable(),...(strictFrontierEnabled()?{frontierLayout:grid.frontierLayoutPlan??null}:{}),
   revision:gameApiStateRevision(),
   time:gameApiRound(gameTime,2),year,season:['春','夏','秋','冬'][seasonIndex],seasonIndex,seasonTime:gameApiRound(seasonTime,2),
   population:{count:pop,cap:popCap(),ready:labor.ready,health:gameApiRound(resources.health??85,1),happiness:gameApiRound(resources.happiness??85,1),growthBlock:growth},

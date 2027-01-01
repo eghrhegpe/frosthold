@@ -22,7 +22,7 @@ function resourceCellCount(worldSeed,cell,salt){
  x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
  return 1+((x^(x>>>16))>>>0)%3;
 }
-function generateWorldTerrain(worldSeed,width,height,materialVersion=MATERIAL_ECONOMY_VERSION){
+function generateWorldTerrain(worldSeed,width,height,materialVersion=MATERIAL_ECONOMY_VERSION,frontierVersion=FRONTIER_VERSION){
  let state=(worldSeed>>>0);
  const next=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296};
  const hw=width/2,hh=height/2;
@@ -47,6 +47,7 @@ function generateWorldTerrain(worldSeed,width,height,materialVersion=MATERIAL_EC
  for(const t of cells)if(t.type==='rock'){t.rockInitial=t.rockRemaining=materialVersion===2?resourceCellCount(worldSeed,t.z*width+t.x,0x4af321b2):5;const oldCount=4+Math.floor(next()*3);for(let k=0;k<oldCount*8;k++)next();}
  const shoreDraws=Math.max(1,Math.round(width*height/484*90));
  for(let i=0;i<shoreDraws*6;i++)next();
+ if(materialVersion===2&&frontierVersion===1)prepareFrontierLayout(worldSeed,width,height,cells,trees,buckets);
  return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};
 }
 function createWorld(opts={}){
@@ -54,14 +55,14 @@ function createWorld(opts={}){
  if(worldSeed===null)throw new Error('世界种子必须是 0~4294967295 的整数');
  const width=opts.width==null?WORLD_DEFAULT_WIDTH:Number(opts.width),height=opts.height==null?WORLD_DEFAULT_HEIGHT:Number(opts.height);
  if(!validWorldDimensions(width,height))throw new Error(`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数（收到 ${width}×${height}）`);
- const data=generateWorldTerrain(worldSeed,width,height,opts.materialVersion??MATERIAL_ECONOMY_VERSION);
+ const data=generateWorldTerrain(worldSeed,width,height,opts.materialVersion??MATERIAL_ECONOMY_VERSION,opts.frontierVersion??FRONTIER_VERSION);
  return {id:opts.id||makeWorldInstanceId(worldSeed),seed:worldSeed,width,height,grid:data.grid,treePositions:data.treePositions,tileBuckets:data.tileBuckets,rngState:data.rngState};
 }
 let seed=WORLD_BOOT.seed;
 function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 const bootWorld=createWorld({seed:WORLD_BOOT.seed,width:WORLD_BOOT.width,height:WORLD_BOOT.height,id:WORLD_BOOT.id});
 const grid=bootWorld.grid;
-let WORLD={id:bootWorld.id,seed:bootWorld.seed,width:bootWorld.width,height:bootWorld.height,name:WORLD_BOOT.name||null,materialVersion:MATERIAL_ECONOMY_VERSION};
+let WORLD={id:bootWorld.id,seed:bootWorld.seed,width:bootWorld.width,height:bootWorld.height,name:WORLD_BOOT.name||null,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION};
 seed=bootWorld.rngState;
 function heightAt(x,z){return .12*Math.sin(x*.55)*Math.cos(z*.38)+.08*Math.sin(z*.7)}
 // 484 terrain tiles are drawn as 4 InstancedMeshes (one per material) instead of 484 individual meshes: 484 -> 4 draw calls, static matrices uploaded once.

@@ -75,7 +75,10 @@ function storageRoom(store,except,globalRoomForQuery=null){
  const globalRoom=globalRoomForQuery?globalRoomForQuery():storageGlobalRoomForLot(except);
  return Math.max(0,Math.min(storageLocalRoom(store,except),globalRoom));
 }
-function refreshHUD(){syncStockpile();
+// Refresh the sole one-time price projection after placement, native load and snapshot restore.
+let lastFrontierCampPrice=null;
+function syncFrontierCampPrice(){const available=frontierCampAvailable();if(lastFrontierCampPrice===available)return;lastFrontierCampPrice=available;const row=p2.pages.newBuild.find(r=>r[0]==='gather');if(row){row[2]=buildCostText('gather');row[3]=buildShortDesc('gather');}for(const button of document.querySelectorAll('#buildbar [data-build="gather"]'))button.textContent=button.textContent.split(' · ')[0]+' · '+buildCostShort('gather');}
+function refreshHUD(){syncStockpile();syncFrontierCampPrice();
 
  if(selected&&$('inspect').style.display==='block')refreshInspect(selected);
  $('food').textContent=Math.floor(resources.food);$('wood').textContent=Math.floor(resources.wood);$('stone').textContent=Math.floor(resources.stone);$('firewood').textContent=Math.floor(resources.firewood??0);$('pop').textContent=`${villagers.length}/${popCap()}`;const _popEl=$('pop');if(_popEl){const _r=growthBlockReason();_popEl.title=`已入住 ${totalOccupied()}/${totalBeds()}（民居 ${houseOccupants()}/${houseBeds()} · 议事厅 ${hallOccupants()}/${HALL_BEDS}）`+(_r.code==='ready'?'':`；${_r.text}`);}const foodEl=$('food');if(foodEl){foodEl.title='现存即食口粮预计可撑 '+foodCoverageText()+'（不含狼袭等一次性支出）；20粮为增长警戒线';if(resources.food<20)foodEl.dataset.low='1';else delete foodEl.dataset.low}const bodyEl=document.body;if(bodyEl){if(seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8)bodyEl.dataset.firewoodLow='1';else delete bodyEl.dataset.firewoodLow}buildSeqRefresh()}

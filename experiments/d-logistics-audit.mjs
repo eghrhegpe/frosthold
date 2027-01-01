@@ -138,6 +138,70 @@ function makeProbe(simRef){
 }
 function tNow(sim){return Number(sim.gameTime)||0}
 
+
+function makePrecheck(){
+ const drops=[],claims=new Map(); let installed=false;
+ const hooks={
+  drop(v,b,kind,amount,l,t){
+   drops.push({id:l.id,t:Number(t),x:Number(l.x),z:Number(l.z),source:l.source||null,kind:l.kind,foodKind:l.foodKind||null,amount:Number(l.amount)||0,buildingId:b?.id??null,producerId:v?.id??null,dest:l.dest?l.dest.type:null,mill:!!l.mill});
+  },
+  claim(v,l,t){
+   if(!claims.has(l.id))claims.set(l.id,{t:Number(t),actorId:v?.id??null});
+  }
+ };
+ return {
+  install(sb){
+   if(installed)return;installed=true;
+   if(typeof sb.__installLogiPrecheck!=='function')throw Error('precheck installer missing');
+   sb.__installLogiPrecheck(hooks);
+  },
+  summary(){
+   const output=drops.filter(d=>d.amount>1e-8&&!d.dest&&!d.mill);
+   const keyOf=d=>d.kind+(d.foodKind?':'+d.foodKind:'');
+   const food=output.filter(d=>d.kind==='food');
+   const selfHaul=output.filter(d=>{const c=claims.get(d.id);return c&&c.actorId===d.producerId&&c.t-d.t<=0.06}).length;
+   const byKey={},bySource={};
+   for(const d of output){const k=keyOf(d);const r=byKey[k]??={drops:0,units:0,amounts:[]};r.drops++;r.units+=d.amount;r.amounts.push(d.amount);
+    const sk=(d.source||'none')+'|'+k;const sr=bySource[sk]??={drops:0,units:0,amounts:[]};sr.drops++;sr.units+=d.amount;sr.amounts.push(d.amount)}
+   const fmt=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{drops:v.drops,units:r2(v.units),avgAmount:r3(v.units/v.drops),maxAmount:r3(Math.max(...v.amounts))}]));
+   // Same-cell duplicate share (any earlier output drop at exact coords).
+   const cells=new Map();let sameCell=0;
+   for(const d of output){const key=keyOf(d)+'|'+(d.source||'')+'|'+d.x.toFixed(2)+','+d.z.toFixed(2);if(cells.has(key))sameCell++;cells.set(key,(cells.get(key)||0)+1)}
+   function mergeSim(list,R,windowSec,cap){
+    const arr=[...list].sort((a,b)=>a.t-b.t);const batches=[];
+    for(const d of arr){
+     const key=keyOf(d)+'|'+(d.source||'');
+     let best=null,bd=Infinity;
+     for(const b of batches){
+      if(b.key!==key||b.count>=cap||d.t-b.lastT>windowSec+1e-9)continue;
+      const dist=Math.hypot(d.x-b.x,d.z-b.z);
+      if(dist<=R+1e-9&&dist<bd){best=b;bd=dist}
+     }
+     if(best){best.count++;best.units+=d.amount;best.lastT=d.t}
+     else batches.push({key,x:d.x,z:d.z,firstT:d.t,lastT:d.t,count:1,units:d.amount});
+    }
+    const waits=batches.map(b=>b.lastT-b.firstT);
+    const n=arr.length,b=batches.length;
+    return {drops:n,batches:b,savedTrips:n-b,savedPct:pct(n-b,n),avgFirstWaitSec:r2(avg(waits)),p90FirstWaitSec:r2(quantile(waits,.9)),maxFirstWaitSec:r2(Math.max(0,...waits))};
+   }
+   const sims={};
+   for(const [label,list] of [['food',food],['allOutput',output]]){
+    sims[label]={};
+    for(const R of [0.75,1.5,3.0])for(const W of [0,3,6,10]){
+     sims[label][`r${R}_w${W}_cap2`]=mergeSim(list,R,W,2);
+     sims[label][`r${R}_w${W}_cap4`]=mergeSim(list,R,W,4);
+    }
+   }
+   return {
+    definition:'Offline geometry/timing feasibility only from actual drop coordinates/times on disk lots (excludes dest/mill supply lots). Merge simulation is an upper-bound greedy window model, not a live rule change.',
+    outputDrops:output.length,foodDrops:food.length,sameCellDuplicateDrops:sameCell,sameCellDuplicatePct:pct(sameCell,output.length),
+    selfHauledImmediately:selfHaul,selfHauledPct:pct(selfHaul,output.length),claims:claims.size,
+    byKey:fmt(byKey),bySource:fmt(bySource),mergeSimulations:sims
+   };
+  }
+ };
+}
+
 function buildPolicy(api){
  const r2=v=>Number.isFinite(v)?Math.round(v*100)/100:v;
  const log=[];let rejects=0,opened=false,lastClear=-1,lastStone=0,quarryQ=0;const cleared=new Set();
@@ -214,11 +278,26 @@ function runAudit(seed){
  const boot=bootGame(seed,{
   ledger:baseLedger,tutorial:false,
   sourcePatch(src,sb){sandboxRef=sb;return src},
-  experimentPatch:`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted};`
+  experimentPatch:`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted};
+globalThis.__installLogiPrecheck=function(hooks){
+ const origDrop=dropGoods,origReserve=reserveLot;
+ dropGoods=function(v,b,kind,amount){
+  const beforeId=groundLotSeq;
+  const result=origDrop.apply(this,arguments);
+  for(const l of groundLots)if(l.id>beforeId)hooks.drop(v,b,kind,amount,l,gameTime);
+  return result;
+ };
+ reserveLot=function(v,l,path){
+  const result=origReserve.apply(this,arguments);
+  if(result&&l&&l.worker===v)hooks.claim(v,l,gameTime);
+  return result;
+ };
+};`
  });
  const {api,sim}=boot;
  simRef.sim=sim;simRef.fn=sandboxRef.__logiAudit;
  const initial=api.observe();
+ const precheck=makePrecheck();precheck.install(sandboxRef);
  const policy=buildPolicy(api);
  const horizon=years*360;
  let guard=0;
@@ -314,7 +393,8 @@ function runAudit(seed){
   loads:{ordinaryTrips:deliveryTrips,averageLoad:deliveryTrips?r3(avg(allOrdLoads)):0,medianLoad:deliveryTrips?r3(quantile(allOrdLoads,.5)):0,maxLoad:deliveryTrips?r3(Math.max(...allOrdLoads)):0,constructionTrips:cLoads.length,constructionAvgLoad:cLoads.length?r3(avg(cLoads)):0,constructionMaxLoad:cLoads.length?r3(Math.max(...cLoads)):0,byKind:summarize(byKind),byDestination:summarize(byDest),bySource:summarize(bySource)},
   latency:{producedLotToDeliverySec:latSummary,unmatchedDeliveries:deliveries.length-deliveredMatched.length,drops:drops.size,deliveries:deliveries.length,eventCounts:keyEvents},
   demandAndStops:{waitEpisodes:waitSummary,starvedSecondsByBuildingKey:starvedByType,starvedCategorySeconds:finalCats,stockAvailableButStarvedSecondsByBuildingKey:stockAvailByType,gateBlockedSecondsByResource:Object.fromEntries(Object.entries(probe.gateBlocked).map(([k,v])=>[k,r2(v)])),globalShortageSecondsByResource:Object.fromEntries(Object.entries(probe.globalShortage).map(([k,v])=>[k,r2(v)])),openNoWorkerSecondsByType:Object.fromEntries(Object.entries(probe.openNoWorker).map(([k,v])=>[k,r2(v)])),outputFullSecondsByType:Object.fromEntries(Object.entries(probe.outputFull).map(([k,v])=>[k,r2(v)]))},
-  chain
+  chain,
+  precheck:precheck.summary()
  };
 }
 
@@ -332,5 +412,8 @@ for(const r of results){
  console.log(`原料等待 ${JSON.stringify(r.demandAndStops.waitEpisodes)}`);
  console.log(`缺料分类 ${JSON.stringify(r.demandAndStops.starvedCategorySeconds)} · 库存够却缺料 ${JSON.stringify(r.demandAndStops.stockAvailableButStarvedSecondsByBuildingKey)}`);
  console.log(`开岗无工人 ${JSON.stringify(r.demandAndStops.openNoWorkerSecondsByType)} · 成品满停 ${JSON.stringify(r.demandAndStops.outputFullSecondsByType)} · 安全门阻挡 ${JSON.stringify(r.demandAndStops.gateBlockedSecondsByResource)}`);
+ const pc=r.precheck;console.log(`落点预检：产出批次 ${pc.outputDrops}（食物 ${pc.foodDrops}）· 同格重复 ${pc.sameCellDuplicatePct}% · 立即自搬 ${pc.selfHauledPct}%（${pc.selfHauledImmediately}）`);
+ console.log(`合批模拟 food r1.5/w6/cap2 ${JSON.stringify(pc.mergeSimulations.food['r1.5_w6_cap2'])} · r1.5/w6/cap4 ${JSON.stringify(pc.mergeSimulations.food['r1.5_w6_cap4'])}`);
+ console.log(`合批模拟 food r3/w10/cap4 ${JSON.stringify(pc.mergeSimulations.food['r3_w10_cap4'])} · 全部产出 r1.5/w6/cap4 ${JSON.stringify(pc.mergeSimulations.allOutput['r1.5_w6_cap4'])}`);
  console.log(`面包链 ${r.chain.breadChainStagesObserved} 段 · 面包入库 ${r.chain.breadDeliveredUnits} 单位 / 链路 ${r.chain.breadChainTrips} 趟 = ${r.chain.chainTripsPerBreadUnit} 趟每单位\n  链路各段 ${JSON.stringify(r.chain.stages)}`);
 }

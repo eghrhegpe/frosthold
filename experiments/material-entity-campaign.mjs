@@ -11,7 +11,7 @@ const sha=s=>createHash('sha256').update(s).digest('hex');
 const clone=x=>JSON.parse(JSON.stringify(x));
 if(git('status','--porcelain','--','src','experiments/material-entity-campaign.mjs','experiments/game-api.mjs','experiments/economy-accounting.mjs','experiments/labor-ledger.mjs'))throw Error('Campaign requires committed production and host source for its evidence.');
 async function campaign(seed){
- const ledger=makeLaborLedger(),h=bootGame(seed,{tutorial:false,ledger}),{sim,api}=h;
+ const ledger=makeLaborLedger(),h=bootGame(seed,{tutorial:false,ledger,historicalFrontierFixture:true}),{sim,api}=h;
  const initial=clone(api.observe().resources);
  assert.equal(sim.materialVersion,2);assert.deepEqual([initial.wood,initial.stone,initial.tools,initial.food,initial.firewood],[7,0,0,86,12]);
  const initialRoads=sim.grid.filter(t=>t.road).length;

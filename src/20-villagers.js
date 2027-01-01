@@ -194,7 +194,7 @@ function completedHouses(){return buildings.filter(b=>b.type==='house'&&b.progre
 function houseBeds(){return completedHouses().reduce((n,b)=>n+houseCapacity(b),0)}
 function houseOccupants(){return completedHouses().reduce((n,b)=>n+(b.occupants||0),0)}
 function hallOccupants(){const h=hallBuilding();return h?(h.occupants||0):0}
-function totalBeds(){return HALL_BEDS+houseBeds()}
+function totalBeds(){return (hallBuilding()?.progress>=1?HALL_BEDS:0)+houseBeds()}
 function totalOccupied(){return hallOccupants()+houseOccupants()}
 // 选床：已入住最少优先；同负载时距村民出生点近者优先；再按 x/z 稳定排序。
 // 无空床（理论上被 popCap 拦截，旧档超员时可能发生）则 key=null，保留村民、不删人。
@@ -234,7 +234,7 @@ function reassignDisplacedHomes(vs){
 // 只重建床位账，不增删人口、不改 popCap；无法解析或超床位的 key 置空，绝不抛异常中断读档。
 function migrateHousingOccupancy(savedKeys){
  for(const b of buildings)if(b.type==='hall'||b.type==='house')b.occupants=0;
- const hall=hallBuilding();
+ const hall=hallBuilding()?.progress>=1?hallBuilding():null;
  const houses=completedHouses();
  const validKeys=new Set();
  if(hall)validKeys.add(houseKey(hall));

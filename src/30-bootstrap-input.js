@@ -7,12 +7,17 @@ for(const button of document.querySelectorAll('#buildbar [data-build]')){
 }
 // Starter buildings placed in the central clearing.
 function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},...(type==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
-// 所有世界共用同一套默认初始化：议事厅、九格田、护林小屋与起始道路。
-// 自由经营和附加的五年挑战任务必须从完全相同的世界开始，任务不得另设开局模板。
-seedBuild('hall',0,0);
-for(let z=1;z<=3;z++)for(let x=-5;x<-2;x++)seedBuild('plot',x,z);
-rebuildPlots();
-seedBuild('lumber',8,-3);
+// New frontier worlds have a zero-material hall blueprint, not a gift of
+// completed industry. Existing versioned worlds retain their original layout.
+if(strictFrontierEnabled()){
+ if(!placeBuilding('hall',0,0,0,true,true))throw new Error('议事厅蓝图无法建立');
+ rebuildPlots();
+}else{
+ seedBuild('hall',0,0);
+ for(let z=1;z<=3;z++)for(let x=-5;x<-2;x++)seedBuild('plot',x,z);
+ rebuildPlots();
+ seedBuild('lumber',8,-3);
+}
 function seedStarterRoads(){
  // The ring surrounds both the hall and stockpile. The east spur reaches the
  // lumber yard, leaving 2×2 sites on either side for gathering and firewood.
@@ -371,7 +376,7 @@ function newWorld(seed,width=WORLD_DEFAULT_WIDTH,height=WORLD_DEFAULT_HEIGHT){
  try{localStorage.removeItem(saveSlot)}catch(e){reportPersistenceWriteError(e,"clear");return false;}
  const store=readWorldStore();
  const id=makeWorldInstanceId(s);
- upsertWorldRecord(store,{id,seed:s,width:w,height:h,name:nextWorldName(store),materialVersion:2,hasSave:false,
+ upsertWorldRecord(store,{id,seed:s,width:w,height:h,name:nextWorldName(store),materialVersion:2,frontierVersion:1,hasSave:false,
   updatedAt:Date.now(),savedAt:null,year:1,gameTime:0,population:0,buildings:0,challenge:false});
  store.activeId=id;
  writeWorldStore(store);
@@ -392,7 +397,7 @@ function resetCurrentWorld(confirmedRecovery=false){
  const store=readWorldStore();
  const existing=store.worlds.find(w=>w.id===WORLD.id);
  upsertWorldRecord(store,{
-  id:WORLD.id,seed:WORLD.seed,width:WORLD.width,height:WORLD.height,materialVersion:MATERIAL_ECONOMY_VERSION,
+  id:WORLD.id,seed:WORLD.seed,width:WORLD.width,height:WORLD.height,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION,
   name:WORLD.name||existing?.name||nextWorldName(store),
   hasSave:false,updatedAt:Date.now(),savedAt:null,year:1,gameTime:0,population:0,buildings:0,challenge:false,
  });

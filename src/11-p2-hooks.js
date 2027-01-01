@@ -50,19 +50,19 @@
 //      注意：resources 对象在 load() 里会被存档对象整体替换，所以「新开局初始值」要在自己文件顶部直接写
 //      resources.xxx / deliveries.xxx；p2.afterLoad 只负责读档后的回填与迁移。save() 原样保存 resources/deliveries。
 function buildCostText(type){
- const c=materialBuildingCost(type);
+ const c=type==='gather'&&frontierCampAvailable()?{}:materialBuildingCost(type);
  const parts=[];
  if(c.wood)parts.push(`${c.wood} 木材`);
  if(c.stone)parts.push(`${c.stone} 石料`);
  if(c.food)parts.push(`${c.food} 口粮`);
- return parts.length?parts.join(' + '):'免费';
+ return parts.length?parts.join(' + '):type==='gather'&&frontierCampAvailable()?'0 木材（首座营地，仅一次）':'免费';
 }
 function buildCostShort(type){
- const c=materialBuildingCost(type);
+ const c=type==='gather'&&frontierCampAvailable()?{}:materialBuildingCost(type);
  return `${c.wood?`${c.wood}木`:''}${c.stone?`${c.stone}石`:''}${c.food?`${c.food}粮`:''}`||'免费';
 }
 function buildShortDesc(type){
- return {house:`提高人口上限并吸引新居民；完工后可原地升为${houseUpgrade.label}`,granary:`就近接收原粮、面粉与即食口粮，共用 ${granaryCapacity} 仓容；完工后可原地升为${granaryUpgrade.label}`,mill:'邻水把原粮磨成面粉（非即食），供面包房烘焙',plot:'紧邻自动连片，逐格播种、收割谷物',lumber:'在半径内采伐成树、种植树木，两项作业可分别开启',woodcutter:'把木材劈成木柴，冬季取暖用',gather:'需靠近森林，不受季节影响地生产食物',watch:'自动射击靠近聚落的狼群'}[type]||buildingDefs[type]?.desc||'';
+ return {house:`提高人口上限并吸引新居民；完工后可原地升为${houseUpgrade.label}`,granary:`就近接收原粮、面粉与即食口粮，共用 ${granaryCapacity} 仓容；完工后可原地升为${granaryUpgrade.label}`,mill:'邻水把原粮磨成面粉（非即食），供面包房烘焙',plot:'紧邻自动连片，逐格播种、收割谷物',lumber:'在半径内采伐成树、种植树木，两项作业可分别开启',woodcutter:'把木材劈成木柴，冬季取暖用',gather:frontierCampAvailable()?'首座营地仅一次无需木材，建设后按实际森林季配额采食；食物送达堆场才入库':'森林内共享季节配额，每次最多1粮',watch:'自动射击靠近聚落的狼群'}[type]||buildingDefs[type]?.desc||'';
 }
 const p2={
   placeRules:{},

@@ -124,6 +124,7 @@ function lessonWatch(){
 }
 function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  const seconds=foodHorizon().seconds;
+ if(f.edible<=1e-7&&frontierCampAvailable())return ['从零开始：先建营地','首座采集营地仅一次不耗木材。居民必须先施工、采集并运回第一份食物；不要先砍掉营地周围的森林。','danger'];
  if(f.edible<=1e-7)return ['断粮了','先抢运即食口粮，暂停下一次入住。林边采集能绕过加工链。','danger'];
  if(f.oldest>=15){
   const full=groundLots.some(l=>!l.worker&&l.foodKind&&!l.mill&&gameTime-l.since>=15&&!storageCanStoreLot(l));

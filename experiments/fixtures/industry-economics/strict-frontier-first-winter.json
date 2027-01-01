@@ -1,0 +1,1269 @@
+{
+  "kind": "formal-strict-frontier-first-winter-not-golden",
+  "base": "370748826642b21d9a4fddd1cfeb77808bdc579c",
+  "candidate": "6bb2389b22d9f894076f86d60b11002c2dc14307",
+  "sourceTree": "59b3cdb23135ece1e3e7257e8588fd248d55d6ba",
+  "builtHtmlSha256": "324babbc58892dc433a5545e402cf5c49b421d0ba430143389dc34923739187f",
+  "strategyComparison": "One legal policy diff: prioritize woodcutter versus lumber after optional paid field; actual source identical. Birth and all initial food/wood/stone/fuel/tools zero; no input grants. First-lot observation sampled .25s; early shortfall based on period and first arrival, both spring-only. First-year observations, not golden requirements.",
+  "runs": [
+    {
+      "seed": 11,
+      "plan": {
+        "mode": "five-stations",
+        "targetAnnual": 60,
+        "conservativeAnnual": 60,
+        "originalAtSelectedSite": 24,
+        "movedTrees": 18,
+        "selectedCamp": [
+          2,
+          3
+        ],
+        "depotDistance": 1.2165525060596438,
+        "depotPathCells": 0,
+        "reservedSupport": {
+          "lumber": [
+            -4,
+            -3
+          ],
+          "woodcutter": [
+            -6,
+            1
+          ],
+          "mine": [
+            -5,
+            -1
+          ],
+          "blacksmith": [
+            -4,
+            2
+          ],
+          "stoneAccessible": 28,
+          "stoneNear10": 13,
+          "cleanFarmCells": 22
+        }
+      },
+      "initial": {
+        "resources": {
+          "food": 0,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 0,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 0,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "foodTypes": {
+          "grain": 0,
+          "vegetable": 0,
+          "protein": 0,
+          "fruit": 0,
+          "bread": 0
+        },
+        "treeCount": 118,
+        "stoneCount": 28,
+        "population": 5,
+        "hallProgress": 0,
+        "roads": 0,
+        "groundLots": 0
+      },
+      "first": {
+        "gatherComplete": {
+          "time": 4.25,
+          "id": 2,
+          "paidWood": 0
+        },
+        "food": {
+          "time": 19,
+          "amount": 1,
+          "health": 40.02973
+        },
+        "hallComplete": {
+          "time": 28.75,
+          "id": 1,
+          "paidWood": 0
+        },
+        "wood": {
+          "time": 56.5,
+          "amount": 1,
+          "health": 52.29958
+        },
+        "plotComplete": {
+          "time": 80.25,
+          "id": 3,
+          "paidWood": 1
+        },
+        "lumberComplete": {
+          "time": 163.75,
+          "id": 4,
+          "paidWood": 4
+        },
+        "woodcutterComplete": {
+          "time": 242.5,
+          "id": 5,
+          "paidWood": 4
+        },
+        "firewood": {
+          "time": 285.5,
+          "amount": 8,
+          "health": 69.86495
+        },
+        "stone": {
+          "time": 317.75,
+          "amount": 1,
+          "health": 69.97307
+        }
+      },
+      "periods": [
+        {
+          "season": 0,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 40,
+          "minFood": 0,
+          "foodShortfallSeconds": 18.9,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "consumed": {
+            "daily": 6.31999999999982,
+            "unspecified": 0
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 19,
+          "recipeFailures": 0,
+          "populationClosure": 1.4097167877480388e-11,
+          "delivered": {
+            "gather:food": 15,
+            "clearing:wood": 3
+          }
+        },
+        {
+          "season": 1,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 54.49419,
+          "minFood": 4.68,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0,
+            "raid": 12
+          },
+          "consumed": {
+            "daily": 7.999999999999747,
+            "unspecified": 0,
+            "raid": 12
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 22,
+          "recipeFailures": 0,
+          "populationClosure": 1.7905676941154525e-11,
+          "delivered": {
+            "gather:food": 16,
+            "clearing:wood": 3
+          }
+        },
+        {
+          "season": 2,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 54.99438,
+          "minFood": 4.55556,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "consumed": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 25,
+          "recipeFailures": 0,
+          "populationClosure": 1.801936377887614e-11,
+          "delivered": {
+            "gather:food": 14,
+            "lumber:wood": 4,
+            "clearing:wood": 3
+          }
+        },
+        {
+          "season": 3,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 69.70686,
+          "minFood": 7.64,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 15.5,
+          "foodRequested": {
+            "daily": 15.999999999999494
+          },
+          "consumed": {
+            "daily": 15.999999999999494
+          },
+          "heatDemand": 5.4,
+          "heatBurn": 4.47,
+          "recipeCalls": 33,
+          "recipeFailures": 0,
+          "populationClosure": 3.205968823749572e-11,
+          "delivered": {
+            "gather:food": 14,
+            "woodcutter:firewood": 8,
+            "lumber:wood": 1,
+            "quarry:stone": 4
+          }
+        }
+      ],
+      "sow": [],
+      "harvest": [],
+      "sourceSuccess": 14,
+      "sourceMismatches": 0,
+      "recipeFailures": 0,
+      "materialBalance": {
+        "wood": {
+          "produced": 15,
+          "spent": 10,
+          "physical": 5,
+          "residual": 0
+        },
+        "stone": {
+          "produced": 5,
+          "spent": 0,
+          "physical": 5,
+          "residual": 0
+        }
+      },
+      "foodShortfallSeconds": 18.9,
+      "firstFoodShortfallApprox": 18.9,
+      "laterFoodShortfallApprox": 0,
+      "end": {
+        "time": 360,
+        "population": 5,
+        "health": 69.99674,
+        "food": 8.68,
+        "wood": 3,
+        "firewood": 1.994,
+        "stone": 4,
+        "tools": 0,
+        "hallOccupants": 5,
+        "buildings": [
+          {
+            "id": 1,
+            "type": "hall",
+            "progress": 1,
+            "paidWood": 0,
+            "camp": false
+          },
+          {
+            "id": 2,
+            "type": "gather",
+            "progress": 1,
+            "paidWood": 0,
+            "camp": true
+          },
+          {
+            "id": 3,
+            "type": "plot",
+            "progress": 1,
+            "paidWood": 1,
+            "camp": false
+          },
+          {
+            "id": 4,
+            "type": "lumber",
+            "progress": 1,
+            "paidWood": 4,
+            "camp": false
+          },
+          {
+            "id": 5,
+            "type": "woodcutter",
+            "progress": 1,
+            "paidWood": 4,
+            "camp": false
+          }
+        ]
+      },
+      "deliveries": {
+        "food": 59,
+        "flour": 0,
+        "wood": 14,
+        "stone": 4,
+        "firewood": 8,
+        "ore": 0,
+        "tools": 0,
+        "leather": 0,
+        "clothes": 0
+      },
+      "nativeSaveSha256": "6ebae5d380cbe112ce9b95843aadaeb13a13edc262b46408a70c2e32ebde2da4",
+      "coldBalanceEqual": true,
+      "policy": "lumber-first"
+    },
+    {
+      "seed": 37,
+      "plan": {
+        "mode": "five-stations",
+        "targetAnnual": 60,
+        "conservativeAnnual": 60,
+        "originalAtSelectedSite": 14,
+        "movedTrees": 23,
+        "selectedCamp": [
+          3,
+          2
+        ],
+        "depotDistance": 1.2165525060596438,
+        "depotPathCells": 0,
+        "reservedSupport": {
+          "lumber": [
+            -3,
+            -4
+          ],
+          "woodcutter": [
+            -6,
+            1
+          ],
+          "mine": [
+            -5,
+            4
+          ],
+          "blacksmith": [
+            -4,
+            -2
+          ],
+          "stoneAccessible": 65,
+          "stoneNear10": 36,
+          "cleanFarmCells": 21
+        }
+      },
+      "initial": {
+        "resources": {
+          "food": 0,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 0,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 0,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "foodTypes": {
+          "grain": 0,
+          "vegetable": 0,
+          "protein": 0,
+          "fruit": 0,
+          "bread": 0
+        },
+        "treeCount": 130,
+        "stoneCount": 65,
+        "population": 5,
+        "hallProgress": 0,
+        "roads": 0,
+        "groundLots": 0
+      },
+      "first": {
+        "gatherComplete": {
+          "time": 4.25,
+          "id": 2,
+          "paidWood": 0
+        },
+        "food": {
+          "time": 16,
+          "amount": 1,
+          "health": 40.05904
+        },
+        "hallComplete": {
+          "time": 28.75,
+          "id": 1,
+          "paidWood": 0
+        },
+        "wood": {
+          "time": 52.75,
+          "amount": 1,
+          "health": 51.02558
+        },
+        "plotComplete": {
+          "time": 60.5,
+          "id": 3,
+          "paidWood": 1
+        },
+        "lumberComplete": {
+          "time": 142.25,
+          "id": 4,
+          "paidWood": 4
+        },
+        "woodcutterComplete": {
+          "time": 230.5,
+          "id": 5,
+          "paidWood": 4
+        },
+        "firewood": {
+          "time": 267,
+          "amount": 8,
+          "health": 69.65647
+        },
+        "stone": {
+          "time": 295.5,
+          "amount": 1,
+          "health": 69.91738
+        }
+      },
+      "periods": [
+        {
+          "season": 0,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 40,
+          "minFood": 0,
+          "foodShortfallSeconds": 15.8,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "consumed": {
+            "daily": 6.5955555555553635,
+            "unspecified": 0
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 19,
+          "recipeFailures": 0,
+          "populationClosure": 2.091837814077735e-11,
+          "delivered": {
+            "gather:food": 14,
+            "clearing:wood": 3
+          }
+        },
+        {
+          "season": 1,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 54.38284,
+          "minFood": 3.40444,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0,
+            "raid": 12
+          },
+          "consumed": {
+            "daily": 7.999999999999747,
+            "unspecified": 0,
+            "raid": 12
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 22,
+          "recipeFailures": 0,
+          "populationClosure": 2.148681232938543e-11,
+          "delivered": {
+            "gather:food": 16,
+            "clearing:wood": 3,
+            "lumber:wood": 2
+          }
+        },
+        {
+          "season": 2,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 54.99314,
+          "minFood": 3.16,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "consumed": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 29,
+          "recipeFailures": 0,
+          "populationClosure": 2.3590018827235326e-11,
+          "delivered": {
+            "gather:food": 13,
+            "plot:food": 8,
+            "clearing:wood": 3,
+            "lumber:wood": 2,
+            "woodcutter:firewood": 8
+          }
+        },
+        {
+          "season": 3,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 69.70432,
+          "minFood": 13.40444,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 15.999999999999494
+          },
+          "consumed": {
+            "daily": 15.999999999999494
+          },
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeCalls": 28,
+          "recipeFailures": 0,
+          "populationClosure": 2.6204816094832495e-11,
+          "delivered": {
+            "gather:food": 13,
+            "quarry:stone": 5,
+            "lumber:wood": 1,
+            "woodcutter:firewood": 8
+          }
+        }
+      ],
+      "sow": [
+        {
+          "t": 81.2,
+          "crop": "beans",
+          "buildingId": 3
+        }
+      ],
+      "harvest": [
+        {
+          "t": 184.4,
+          "amount": 8,
+          "crop": {
+            "buildingId": 3,
+            "bed": 0,
+            "batchId": 1,
+            "crop": "beans",
+            "heat": 72
+          }
+        }
+      ],
+      "sourceSuccess": 15,
+      "sourceMismatches": 0,
+      "recipeFailures": 0,
+      "materialBalance": {
+        "wood": {
+          "produced": 15,
+          "spent": 11,
+          "physical": 4,
+          "residual": 0
+        },
+        "stone": {
+          "produced": 5,
+          "spent": 0,
+          "physical": 5,
+          "residual": 0
+        }
+      },
+      "foodShortfallSeconds": 15.8,
+      "firstFoodShortfallApprox": 15.8,
+      "laterFoodShortfallApprox": 0,
+      "end": {
+        "time": 360,
+        "population": 5,
+        "health": 69.99672,
+        "food": 13.40444,
+        "wood": 3,
+        "firewood": 10.6,
+        "stone": 5,
+        "tools": 0,
+        "hallOccupants": 5,
+        "buildings": [
+          {
+            "id": 1,
+            "type": "hall",
+            "progress": 1,
+            "paidWood": 0,
+            "camp": false
+          },
+          {
+            "id": 2,
+            "type": "gather",
+            "progress": 1,
+            "paidWood": 0,
+            "camp": true
+          },
+          {
+            "id": 3,
+            "type": "plot",
+            "progress": 1,
+            "paidWood": 1,
+            "camp": false
+          },
+          {
+            "id": 4,
+            "type": "lumber",
+            "progress": 1,
+            "paidWood": 4,
+            "camp": false
+          },
+          {
+            "id": 5,
+            "type": "woodcutter",
+            "progress": 1,
+            "paidWood": 4,
+            "camp": false
+          }
+        ]
+      },
+      "deliveries": {
+        "food": 64,
+        "flour": 0,
+        "wood": 14,
+        "stone": 5,
+        "firewood": 16,
+        "ore": 0,
+        "tools": 0,
+        "leather": 0,
+        "clothes": 0
+      },
+      "nativeSaveSha256": "b177b3d72135e0a0c6eec9c6e764c8622df6c3293cd2b55d452ec9630f2bd4cf",
+      "coldBalanceEqual": true,
+      "policy": "lumber-first"
+    },
+    {
+      "seed": 11,
+      "plan": {
+        "mode": "five-stations",
+        "targetAnnual": 60,
+        "conservativeAnnual": 60,
+        "originalAtSelectedSite": 24,
+        "movedTrees": 18,
+        "selectedCamp": [
+          2,
+          3
+        ],
+        "depotDistance": 1.2165525060596438,
+        "depotPathCells": 0,
+        "reservedSupport": {
+          "lumber": [
+            -4,
+            -3
+          ],
+          "woodcutter": [
+            -6,
+            1
+          ],
+          "mine": [
+            -5,
+            -1
+          ],
+          "blacksmith": [
+            -4,
+            2
+          ],
+          "stoneAccessible": 28,
+          "stoneNear10": 13,
+          "cleanFarmCells": 22
+        }
+      },
+      "initial": {
+        "resources": {
+          "food": 0,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 0,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 0,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "foodTypes": {
+          "grain": 0,
+          "vegetable": 0,
+          "protein": 0,
+          "fruit": 0,
+          "bread": 0
+        },
+        "treeCount": 118,
+        "stoneCount": 28,
+        "population": 5,
+        "hallProgress": 0,
+        "roads": 0,
+        "groundLots": 0
+      },
+      "first": {
+        "gatherComplete": {
+          "time": 4.25,
+          "id": 2,
+          "paidWood": 0
+        },
+        "food": {
+          "time": 19,
+          "amount": 1,
+          "health": 40.02973
+        },
+        "hallComplete": {
+          "time": 28.75,
+          "id": 1,
+          "paidWood": 0
+        },
+        "wood": {
+          "time": 56.5,
+          "amount": 1,
+          "health": 52.29958
+        },
+        "plotComplete": {
+          "time": 80.25,
+          "id": 3,
+          "paidWood": 1
+        },
+        "woodcutterComplete": {
+          "time": 161.75,
+          "id": 4,
+          "paidWood": 4
+        },
+        "firewood": {
+          "time": 195.75,
+          "amount": 8,
+          "health": 59.90727
+        },
+        "lumberComplete": {
+          "time": 271.5,
+          "id": 5,
+          "paidWood": 4
+        },
+        "stone": {
+          "time": 309.5,
+          "amount": 1,
+          "health": 69.96581
+        }
+      },
+      "periods": [
+        {
+          "season": 0,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 40,
+          "minFood": 0,
+          "foodShortfallSeconds": 18.9,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "consumed": {
+            "daily": 6.31999999999982,
+            "unspecified": 0
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 19,
+          "recipeFailures": 0,
+          "populationClosure": 1.4097167877480388e-11,
+          "delivered": {
+            "gather:food": 15,
+            "clearing:wood": 3
+          }
+        },
+        {
+          "season": 1,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 54.49419,
+          "minFood": 4.76,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0,
+            "raid": 12
+          },
+          "consumed": {
+            "daily": 7.999999999999747,
+            "unspecified": 0,
+            "raid": 12
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 20,
+          "recipeFailures": 0,
+          "populationClosure": 1.6086687537608668e-11,
+          "delivered": {
+            "gather:food": 17,
+            "clearing:wood": 3
+          }
+        },
+        {
+          "season": 2,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 54.99438,
+          "minFood": 5.48889,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "consumed": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 21,
+          "recipeFailures": 0,
+          "populationClosure": 1.3869794202037156e-11,
+          "delivered": {
+            "gather:food": 16,
+            "clearing:wood": 5,
+            "woodcutter:firewood": 8
+          }
+        },
+        {
+          "season": 3,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 69.75357,
+          "minFood": 10.11556,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 15.999999999999494
+          },
+          "consumed": {
+            "daily": 15.999999999999494
+          },
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeCalls": 26,
+          "recipeFailures": 0,
+          "populationClosure": 1.8417267710901797e-11,
+          "delivered": {
+            "gather:food": 14,
+            "lumber:wood": 3,
+            "quarry:stone": 5,
+            "woodcutter:firewood": 8
+          }
+        }
+      ],
+      "sow": [],
+      "harvest": [],
+      "sourceSuccess": 17,
+      "sourceMismatches": 0,
+      "recipeFailures": 0,
+      "materialBalance": {
+        "wood": {
+          "produced": 15,
+          "spent": 11,
+          "physical": 4,
+          "residual": 0
+        },
+        "stone": {
+          "produced": 5,
+          "spent": 0,
+          "physical": 5,
+          "residual": 0
+        }
+      },
+      "foodShortfallSeconds": 18.9,
+      "firstFoodShortfallApprox": 18.9,
+      "laterFoodShortfallApprox": 0,
+      "end": {
+        "time": 360,
+        "population": 5,
+        "health": 69.99726,
+        "food": 11.68,
+        "wood": 3,
+        "firewood": 10,
+        "stone": 5,
+        "tools": 0,
+        "hallOccupants": 5,
+        "buildings": [
+          {
+            "id": 1,
+            "type": "hall",
+            "progress": 1,
+            "paidWood": 0,
+            "camp": false
+          },
+          {
+            "id": 2,
+            "type": "gather",
+            "progress": 1,
+            "paidWood": 0,
+            "camp": true
+          },
+          {
+            "id": 3,
+            "type": "plot",
+            "progress": 1,
+            "paidWood": 1,
+            "camp": false
+          },
+          {
+            "id": 4,
+            "type": "woodcutter",
+            "progress": 1,
+            "paidWood": 4,
+            "camp": false
+          },
+          {
+            "id": 5,
+            "type": "lumber",
+            "progress": 1,
+            "paidWood": 4,
+            "camp": false
+          }
+        ]
+      },
+      "deliveries": {
+        "food": 62,
+        "flour": 0,
+        "wood": 14,
+        "stone": 5,
+        "firewood": 16,
+        "ore": 0,
+        "tools": 0,
+        "leather": 0,
+        "clothes": 0
+      },
+      "nativeSaveSha256": "bd8abcd1b57cf76658583340c8bea7f808f754fff8812475f09d124055c6f1d8",
+      "coldBalanceEqual": true,
+      "policy": "fuel-first"
+    },
+    {
+      "seed": 37,
+      "plan": {
+        "mode": "five-stations",
+        "targetAnnual": 60,
+        "conservativeAnnual": 60,
+        "originalAtSelectedSite": 14,
+        "movedTrees": 23,
+        "selectedCamp": [
+          3,
+          2
+        ],
+        "depotDistance": 1.2165525060596438,
+        "depotPathCells": 0,
+        "reservedSupport": {
+          "lumber": [
+            -3,
+            -4
+          ],
+          "woodcutter": [
+            -6,
+            1
+          ],
+          "mine": [
+            -5,
+            4
+          ],
+          "blacksmith": [
+            -4,
+            -2
+          ],
+          "stoneAccessible": 65,
+          "stoneNear10": 36,
+          "cleanFarmCells": 21
+        }
+      },
+      "initial": {
+        "resources": {
+          "food": 0,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 0,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 0,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "foodTypes": {
+          "grain": 0,
+          "vegetable": 0,
+          "protein": 0,
+          "fruit": 0,
+          "bread": 0
+        },
+        "treeCount": 130,
+        "stoneCount": 65,
+        "population": 5,
+        "hallProgress": 0,
+        "roads": 0,
+        "groundLots": 0
+      },
+      "first": {
+        "gatherComplete": {
+          "time": 4.25,
+          "id": 2,
+          "paidWood": 0
+        },
+        "food": {
+          "time": 16,
+          "amount": 1,
+          "health": 40.05904
+        },
+        "hallComplete": {
+          "time": 28.75,
+          "id": 1,
+          "paidWood": 0
+        },
+        "wood": {
+          "time": 52.75,
+          "amount": 1,
+          "health": 51.02558
+        },
+        "plotComplete": {
+          "time": 60.5,
+          "id": 3,
+          "paidWood": 1
+        },
+        "woodcutterComplete": {
+          "time": 143,
+          "id": 4,
+          "paidWood": 4
+        },
+        "firewood": {
+          "time": 176,
+          "amount": 8,
+          "health": 54.99163
+        },
+        "lumberComplete": {
+          "time": 266.75,
+          "id": 5,
+          "paidWood": 4
+        },
+        "stone": {
+          "time": 296.25,
+          "amount": 1,
+          "health": 69.89124
+        }
+      },
+      "periods": [
+        {
+          "season": 0,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 40,
+          "minFood": 0,
+          "foodShortfallSeconds": 15.8,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "consumed": {
+            "daily": 6.5955555555553635,
+            "unspecified": 0
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 19,
+          "recipeFailures": 0,
+          "populationClosure": 2.091837814077735e-11,
+          "delivered": {
+            "gather:food": 14,
+            "clearing:wood": 3
+          }
+        },
+        {
+          "season": 1,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 54.38284,
+          "minFood": 3.48444,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0,
+            "raid": 12
+          },
+          "consumed": {
+            "daily": 7.999999999999747,
+            "unspecified": 0,
+            "raid": 12
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 22,
+          "recipeFailures": 0,
+          "populationClosure": 2.086153472191654e-11,
+          "delivered": {
+            "gather:food": 16.5,
+            "clearing:wood": 3,
+            "woodcutter:firewood": 8
+          }
+        },
+        {
+          "season": 2,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 54.99314,
+          "minFood": 3.54889,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "consumed": {
+            "daily": 7.999999999999747,
+            "unspecified": 0
+          },
+          "heatDemand": 0,
+          "heatBurn": 0,
+          "recipeCalls": 19,
+          "recipeFailures": 0,
+          "populationClosure": 9.492850949754938e-12,
+          "delivered": {
+            "plot:food": 8,
+            "gather:food": 15,
+            "clearing:wood": 6
+          }
+        },
+        {
+          "season": 3,
+          "seconds": 90,
+          "minPopulation": 5,
+          "minHealth": 69.5959,
+          "minFood": 14.90444,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "foodRequested": {
+            "daily": 15.999999999999494
+          },
+          "consumed": {
+            "daily": 15.999999999999494
+          },
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeCalls": 30,
+          "recipeFailures": 0,
+          "populationClosure": 2.808064891723916e-11,
+          "delivered": {
+            "gather:food": 12,
+            "lumber:wood": 3,
+            "quarry:stone": 5
+          }
+        }
+      ],
+      "sow": [
+        {
+          "t": 81.2,
+          "crop": "beans",
+          "buildingId": 3
+        }
+      ],
+      "harvest": [
+        {
+          "t": 183.25,
+          "amount": 8,
+          "crop": {
+            "buildingId": 3,
+            "bed": 0,
+            "batchId": 1,
+            "crop": "beans",
+            "heat": 72
+          }
+        }
+      ],
+      "sourceSuccess": 19,
+      "sourceMismatches": 0,
+      "recipeFailures": 0,
+      "materialBalance": {
+        "wood": {
+          "produced": 17,
+          "spent": 10,
+          "physical": 7,
+          "residual": 0
+        },
+        "stone": {
+          "produced": 5,
+          "spent": 0,
+          "physical": 5,
+          "residual": 0
+        }
+      },
+      "foodShortfallSeconds": 15.8,
+      "firstFoodShortfallApprox": 15.8,
+      "laterFoodShortfallApprox": 0,
+      "end": {
+        "time": 360,
+        "population": 5,
+        "health": 69.99551,
+        "food": 14.90444,
+        "wood": 4,
+        "firewood": 2,
+        "stone": 5,
+        "tools": 0,
+        "hallOccupants": 5,
+        "buildings": [
+          {
+            "id": 1,
+            "type": "hall",
+            "progress": 1,
+            "paidWood": 0,
+            "camp": false
+          },
+          {
+            "id": 2,
+            "type": "gather",
+            "progress": 1,
+            "paidWood": 0,
+            "camp": true
+          },
+          {
+            "id": 3,
+            "type": "plot",
+            "progress": 1,
+            "paidWood": 1,
+            "camp": false
+          },
+          {
+            "id": 4,
+            "type": "woodcutter",
+            "progress": 1,
+            "paidWood": 4,
+            "camp": false
+          },
+          {
+            "id": 5,
+            "type": "lumber",
+            "progress": 1,
+            "paidWood": 4,
+            "camp": false
+          }
+        ]
+      },
+      "deliveries": {
+        "food": 65.5,
+        "flour": 0,
+        "wood": 15,
+        "stone": 5,
+        "firewood": 8,
+        "ore": 0,
+        "tools": 0,
+        "leather": 0,
+        "clothes": 0
+      },
+      "nativeSaveSha256": "b32eb1289dd3a8baa575c0211aa7ac7200032c4aa098f3e96b45d0f3386972ab",
+      "coldBalanceEqual": true,
+      "policy": "fuel-first"
+    }
+  ]
+}
