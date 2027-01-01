@@ -52,6 +52,15 @@ check('H1 kitchen lock may satisfy physical stock but not heat supply; automatic
   assert.ok(bakery.inputs.flour >= 2 && bakery.inputs.firewood >= 1 && p2.bakery.hasFoodRoom());
   assert.equal(p2.bakery.fuelReady(bakery), false);
   assert.deepEqual(decision(bakery).slice(1), [false,true]);
+
+  // Once heat is covered the kitchen can run. If only food storage fills,
+  // reject a new baker, but let an assigned baker wait and retry the batch.
+  const savedFuel=resources.firewood, savedFood=resources.food;
+  resources.firewood=target+1;
+  assert.deepEqual(decision(bakery).slice(1), [true,false]);
+  resources.food=sim.foodCap();
+  assert.deepEqual(decision(bakery).slice(1), [false,false]);
+  resources.food=savedFood; resources.firewood=savedFuel;
 });
 
 let id = 100000;
@@ -105,6 +114,9 @@ check('H5 manual stopAt is the player global-stock limit, not physical or heat-s
   assert.deepEqual(decision(cutter), [1,true,false]);
   assert.ok(api.execute({type:'setStopAt',buildingId:cutter.id,value:null}).ok);
   assert.deepEqual(decision(cutter), [1,true,false]);
+  // A new cutter needs this batch of wood; an existing cutter waits for its delivery.
+  cutter.inputs.wood=0;
+  assert.deepEqual(decision(cutter), [0,false,false]);
 });
 assert.equal(sim.gameTime,0);
 console.log('HEATING-FUEL-CONTRACTS 5/5 (synthetic, 0 simulated seconds)');

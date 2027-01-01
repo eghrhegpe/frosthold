@@ -22,6 +22,14 @@ export function diffPaths(base='HEAD~1',cwd=root){
  const files=[...new Set([...paths(git(['diff','--name-only','-z','--no-renames',resolved,head],cwd)),...paths(git(['diff','--name-only','-z','--no-renames','HEAD'],cwd)),...paths(git(['ls-files','--others','--exclude-standard','-z'],cwd))])].sort();
  return {head,base:resolved,tree:git(['rev-parse','HEAD^{tree}'],cwd).trim(),branch,dirty:git(['status','--porcelain','-z'],cwd)!=='',files};
 }
+// Only fold plain external audit commands running the very same HTML. The
+// runner must attest each folded scenario in this invocation; no cached pass.
+const fullAudit=['python3','tests/audit.py','frosthold-threejs.html'];
+const auditScenario=/^s[1-9]\d*$/;
+const requiredAuditPrefix='--require-scenarios=';
+function plainAuditGroup(g){
+ return g?.external===true&&g.commands?.length===1&&Object.keys(g).every(k=>['id','external','commands','coverage','seconds'].includes(k))&&Object.keys(g.coverage||{}).every(k=>k==='mode')&&fullAudit.every((v,i)=>g.commands[0]?.[i]===v);
+}
 function validPath(p){return typeof p==='string'&&p.length>0&&!path.isAbsolute(p)&&!p.split('/').includes('..');}
 export function select(files,mode='changed',m=matrix){
  const selected=new Set(),reasons={},unknown=[],deferredReasons={};let conservative=false;
@@ -46,9 +54,24 @@ export function select(files,mode='changed',m=matrix){
    if(!selected.has(id))(deferredReasons[id]??=[]).push(p+': '+r.reason);
   }
  }
+ // Only a full browser audit already required by this exact plan can
+ // absorb narrower groups. Differently configured groups remain independent.
+ const covered={},requiredScenarios=new Set();
+ const all=m.groups.find(g=>g.id==='browser');
+ if(selected.has('browser')&&plainAuditGroup(all)&&all.commands[0].length===fullAudit.length){
+  for(const g of m.groups){
+   if(!selected.has(g.id)||!g.id.startsWith('browser-')||!plainAuditGroup(g))continue;
+   const names=g.commands[0].slice(fullAudit.length);
+   if(!names.length||new Set(names).size!==names.length||!names.every(n=>typeof n==='string'&&auditScenario.test(n)&&!requiredScenarios.has(n)))continue;
+   for(const n of names)requiredScenarios.add(n);
+   covered[g.id]={id:g.id,coveredBy:'browser',scenarios:names,reasons:reasons[g.id],reason:'scheduled in the same full browser audit; no independent pass claim'};
+   selected.delete(g.id);
+  }
+ }
+ const required=[...requiredScenarios];
  const deferred=m.groups.filter(g=>deferredReasons[g.id]).map(g=>({id:g.id,status:'pending-formal-gate',requiredMode:m.full.includes(g.id)?'full':'release',estimatedSeconds:g.seconds,reasons:deferredReasons[g.id]}));
  const pending=new Map(deferred.map(g=>[g.id,g]));
- return {selected:m.groups.filter(g=>selected.has(g.id)).map(g=>({...g,reasons:reasons[g.id]})),skipped:m.groups.filter(g=>!selected.has(g.id)).map(g=>pending.has(g.id)?{...pending.get(g.id),reason:'affected; pending formal gate; no new pass claim'}:{id:g.id,reason:'not selected; no new pass claim'}),deferred,unknown,conservative};
+ return {selected:m.groups.filter(g=>selected.has(g.id)).map(g=>({...g,...(g.id==='browser'&&required.length?{commands:[[...fullAudit,requiredAuditPrefix+required.join(',')]],covers:Object.keys(covered)}:{}),reasons:reasons[g.id]})),skipped:m.groups.filter(g=>!selected.has(g.id)).map(g=>pending.has(g.id)?{...pending.get(g.id),reason:'affected; pending formal gate; no new pass claim'}:covered[g.id]||{id:g.id,reason:'not selected; no new pass claim'}),deferred,unknown,conservative};
 }
 function globRegex(pattern){const esc=pattern.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'§§').replace(/\*/g,'[^/]*').replace(/§§/g,'.*').replace(/\?/g,'[^/]');return new RegExp('^'+esc+'$');}
 export function createHasher(cwd=root){
@@ -100,7 +123,17 @@ export function resultOK(argv,status,output){
  if(status!==0||typeof output!=='string'||!output.trim()||/^\s*(?:FAIL|SKIP|ERROR)(?:\s|:)/m.test(output))return false;
  if(argv.includes('--longrun')){const m=output.match(/^LONGRUN-SUMMARY (.+)$/m);if(!m)return false;try{const r=JSON.parse(m[1]);return r.map(x=>x.years).join(',')==='1,5,10'&&r.every(x=>x.freeClean&&x.chalClean&&x.diffs===0&&x.loadDiffs===0&&x.final.pop>0);}catch{return false;}}
  if(argv.includes('tests/core.mjs')&&argv.includes('--parallel-core')){const m=output.match(/CORE SUMMARY: (\d+)\/(\d+) passed/);return !!m&&Number(m[1])>0&&m[1]===m[2];}
- if(argv.includes('tests/audit.py')){const m=output.match(/SUMMARY: (\d+)\/(\d+) passed; (\d+) failed/);return !!m&&Number(m[1])>0&&m[1]===m[2]&&m[3]==='0';}
+ if(argv.includes('tests/audit.py')){
+  const m=output.match(/SUMMARY: (\d+)\/(\d+) passed; (\d+) failed/);
+  if(!m||Number(m[1])<=0||m[1]!==m[2]||m[3]!=='0')return false;
+  const requirements=argv.filter(a=>a.startsWith(requiredAuditPrefix));
+  if(!requirements.length)return true;
+  const rows=[...output.matchAll(/^AUDIT REQUIRED (.+)$/gm)];
+  if(requirements.length!==1||rows.length!==1)return false;
+  const names=requirements[0].slice(requiredAuditPrefix.length).split(',');
+  if(!names.every(n=>auditScenario.test(n))||new Set(names).size!==names.length)return false;
+  try{return JSON.stringify(JSON.parse(rows[0][1]))===JSON.stringify(names);}catch{return false;}
+ }
  if(argv.includes('tests/check_align.py'))return /ALIGN SUMMARY: [1-9]\d* ok, 0 bad, pageerrors: \[\]/.test(output);
  if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
  if(argv.includes('tests/economy-conservation.mjs')){

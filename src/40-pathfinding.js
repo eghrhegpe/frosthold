@@ -116,7 +116,8 @@ function buildingApproach(b,v){
 }
 function stockpileApproach(v,anyStore=false){
  const lot=v.lot;
- const eligible=store=>!lot?.foodKind||(!anyStore&&lot.store!==undefined ? lot.store===store : storageCanReserveLot(store,lot));
+ const eligible=!lot?.foodKind?()=>true:
+  !anyStore&&lot.store!==undefined?store=>lot.store===store:storageLotEligibility(lot);
  const depotEligible=eligible(null);
  const spots=workSpots(v);
  for(const w of villagers){
