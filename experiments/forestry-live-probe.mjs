@@ -111,9 +111,13 @@ function makeSourcePatch(cfg,{cellForage=false,forestMask=null}={}){
   const plantDone='drawRegrowth(id,dur);\n  releaseVillager(v);return;';
   if(!source.includes(plantDone))throw new Error('plant anchor missing');
   source=source.replace(plantDone,'drawRegrowth(id,dur);\n  if(globalThis.__forestProbe){const q=globalThis.__forestProbe,sk=(rec?.species)||(sp?.label)||\'oak\';q.plants++;q.plantSpecies[sk]=(q.plantSpecies[sk]||0)+1}\n  releaseVillager(v);return;');
-  const cutDone=" const mult=p2.nonToolYieldMult(v,b);stumps.add(v.treeId);if(rec)rec.state='stump';\n dropGoods(v,b,'wood',+(treeLumberYield(rec)*mult).toFixed(2));return true;";
-  if(!source.includes(cutDone))throw new Error('cut anchor missing');
-  source=source.replace(cutDone," const mult=p2.nonToolYieldMult(v,b);stumps.add(v.treeId);if(rec)rec.state='stump';\n const __wy=+(treeLumberYield(rec)*mult).toFixed(2);dropGoods(v,b,'wood',__wy);\n if(globalThis.__forestProbe){const q=globalThis.__forestProbe;q.cuts++;q.wood+=__wy;const sk=(rec?.species)||'oak';q.cutSpecies[sk]=(q.cutSpecies[sk]||0)+1}\n return true;");
+  const cutDoneV2="dropGoods(v,b,'wood',entityMaterialsEnabled()?1:+(treeLumberYield(rec)*mult).toFixed(2));return true;";
+  const cutDoneV1=" const mult=p2.nonToolYieldMult(v,b);stumps.add(v.treeId);if(rec)rec.state='stump';\n dropGoods(v,b,'wood',+(treeLumberYield(rec)*mult).toFixed(2));return true;";
+  if(source.includes(cutDoneV2)){
+   source=source.replace(cutDoneV2,"const __wy=entityMaterialsEnabled()?1:+(treeLumberYield(rec)*mult).toFixed(2);dropGoods(v,b,'wood',__wy);\n if(globalThis.__forestProbe){const q=globalThis.__forestProbe;q.cuts++;q.wood+=__wy;const sk=(rec?.species)||'oak';q.cutSpecies[sk]=(q.cutSpecies[sk]||0)+1}\n return true;");
+  }else if(source.includes(cutDoneV1)){
+   source=source.replace(cutDoneV1," const mult=p2.nonToolYieldMult(v,b);stumps.add(v.treeId);if(rec)rec.state='stump';\n const __wy=+(treeLumberYield(rec)*mult).toFixed(2);dropGoods(v,b,'wood',__wy);\n if(globalThis.__forestProbe){const q=globalThis.__forestProbe;q.cuts++;q.wood+=__wy;const sk=(rec?.species)||'oak';q.cutSpecies[sk]=(q.cutSpecies[sk]||0)+1}\n return true;");
+  }else throw new Error('cut anchor missing');
   const foodDone='if(got>1e-7){dropGoods(v,b,\'food\',got);return true}';
   if(!source.includes(foodDone))throw new Error('gather anchor missing');
   source=source.replace(foodDone,'if(got>1e-7){dropGoods(v,b,\'food\',got);if(globalThis.__forestProbe)globalThis.__forestProbe.food+=got;return true}');
@@ -161,7 +165,7 @@ function buildRaw(plan,cfg){
  const raw=JSON.parse(sim.savedRaw);
  raw.buildings=raw.buildings.filter(b=>b.type==='hall'||b.type==='lumber');
  raw.groundLots=[];raw.deliveries={};raw.roadJobs=[];
- raw.roads=[];raw.bridges=[];raw.excavations=[]; // 让走位从零开始，排除既有路网差异
+ raw.roads=[];raw.roadPaidWood=[];raw.bridges=[];raw.excavations=[]; // 让走位从零开始，排除既有路网差异（v2 存档需同步清空道路实付价）
  raw.trees=makeTrees(plan,cfg);raw.treeIdSeq=raw.trees.length;raw.plantedTrees=[];
  raw.resources={...raw.resources,food:100000,flour:0,wood:0,woodReserve:0,stone:0,firewood:100000,ore:0,tools:0,toolWear:0,health:100,happiness:100};
  raw.resources.famineGrace=0;

@@ -1,0 +1,1530 @@
+{
+  "seed": 37,
+  "meta": {
+    "yearSeconds": 360,
+    "dt": 1,
+    "cells": 12,
+    "note": "experimental live probe; cell-based understory + configurable reserve/burst"
+  },
+  "runs": [
+    {
+      "config": {
+        "density": 3,
+        "species": "mixed",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 6,
+        "burst": 2,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 22,
+        "sapling": 14,
+        "stump": 0,
+        "removed": 0
+      },
+      "woodProduced": 38,
+      "cuts": 38,
+      "plants": 38,
+      "foodGathered": 102,
+      "woodPerForesterYear": 6.33,
+      "treesPerForesterYear": 6.33,
+      "laborSecPerWood": 23.211,
+      "cutSpecies": {
+        "oak": 15,
+        "pine": 23
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        6,
+        24
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 882,
+        "cutShare": 0.179,
+        "plantShare": 0.107,
+        "walkShare": 0.122,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.592,
+        "idleReason": {
+          "token": 1215,
+          "reserve": 4,
+          "growth": 47,
+          "other": 12
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 11,
+          "plants": 10,
+          "wood": 11,
+          "food": 32,
+          "mature": 23,
+          "sapling": 12,
+          "stump": 1,
+          "removed": 0,
+          "woodStock": 10,
+          "foodStock": 99980,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 25,
+          "plants": 25,
+          "wood": 25,
+          "food": 67,
+          "mature": 21,
+          "sapling": 15,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 24,
+          "foodStock": 99949,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 38,
+          "plants": 38,
+          "wood": 38,
+          "food": 102,
+          "mature": 22,
+          "sapling": 14,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 38,
+          "foodStock": 99921,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 3488
+    },
+    {
+      "config": {
+        "density": 4,
+        "species": "mixed",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 6,
+        "burst": 2,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 32,
+        "sapling": 16,
+        "stump": 0,
+        "removed": 0
+      },
+      "woodProduced": 51,
+      "cuts": 51,
+      "plants": 51,
+      "foodGathered": 90,
+      "woodPerForesterYear": 8.5,
+      "treesPerForesterYear": 8.5,
+      "laborSecPerWood": 23.569,
+      "cutSpecies": {
+        "pine": 31,
+        "oak": 20
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        7,
+        35
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 1202,
+        "cutShare": 0.236,
+        "plantShare": 0.142,
+        "walkShare": 0.178,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.444,
+        "idleReason": {
+          "token": 899,
+          "reserve": 0,
+          "growth": 30,
+          "other": 29
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 13,
+          "plants": 13,
+          "wood": 13,
+          "food": 32,
+          "mature": 34,
+          "sapling": 14,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 13,
+          "foodStock": 99979,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 33,
+          "plants": 32,
+          "wood": 33,
+          "food": 60,
+          "mature": 27,
+          "sapling": 20,
+          "stump": 1,
+          "removed": 0,
+          "woodStock": 32,
+          "foodStock": 99942,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 51,
+          "plants": 51,
+          "wood": 51,
+          "food": 90,
+          "mature": 32,
+          "sapling": 16,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 50,
+          "foodStock": 99908,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 3140
+    },
+    {
+      "config": {
+        "density": 6,
+        "species": "mixed",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 6,
+        "burst": 2,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 41,
+        "sapling": 31,
+        "stump": 0,
+        "removed": 0
+      },
+      "woodProduced": 74,
+      "cuts": 74,
+      "plants": 74,
+      "foodGathered": 74,
+      "woodPerForesterYear": 12.33,
+      "treesPerForesterYear": 12.33,
+      "laborSecPerWood": 25.243,
+      "cutSpecies": {
+        "oak": 30,
+        "pine": 44
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        12,
+        49
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 1868,
+        "cutShare": 0.346,
+        "plantShare": 0.207,
+        "walkShare": 0.312,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.135,
+        "idleReason": {
+          "token": 231,
+          "reserve": 0,
+          "growth": 12,
+          "other": 49
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 20,
+          "plants": 18,
+          "wood": 20,
+          "food": 27,
+          "mature": 47,
+          "sapling": 23,
+          "stump": 2,
+          "removed": 0,
+          "woodStock": 19,
+          "foodStock": 99975,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 49,
+          "plants": 44,
+          "wood": 49,
+          "food": 50,
+          "mature": 44,
+          "sapling": 23,
+          "stump": 5,
+          "removed": 0,
+          "woodStock": 47,
+          "foodStock": 99934,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 74,
+          "plants": 74,
+          "wood": 74,
+          "food": 74,
+          "mature": 41,
+          "sapling": 31,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 74,
+          "foodStock": 99894,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 2684
+    },
+    {
+      "config": {
+        "density": 8,
+        "species": "mixed",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 6,
+        "burst": 2,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 28,
+        "sapling": 24,
+        "stump": 44,
+        "removed": 0
+      },
+      "woodProduced": 91,
+      "cuts": 91,
+      "plants": 47,
+      "foodGathered": 65,
+      "woodPerForesterYear": 15.17,
+      "treesPerForesterYear": 15.17,
+      "laborSecPerWood": 21.593,
+      "cutSpecies": {
+        "oak": 41,
+        "pine": 50
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        16,
+        65
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 1965,
+        "cutShare": 0.421,
+        "plantShare": 0.133,
+        "walkShare": 0.356,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.09,
+        "idleReason": {
+          "token": 107,
+          "reserve": 0,
+          "growth": 7,
+          "other": 81
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 26,
+          "plants": 20,
+          "wood": 26,
+          "food": 21,
+          "mature": 64,
+          "sapling": 26,
+          "stump": 6,
+          "removed": 0,
+          "woodStock": 25,
+          "foodStock": 99969,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 64,
+          "plants": 27,
+          "wood": 64,
+          "food": 43,
+          "mature": 51,
+          "sapling": 8,
+          "stump": 37,
+          "removed": 0,
+          "woodStock": 62,
+          "foodStock": 99926,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 91,
+          "plants": 47,
+          "wood": 91,
+          "food": 65,
+          "mature": 28,
+          "sapling": 24,
+          "stump": 44,
+          "removed": 0,
+          "woodStock": 90,
+          "foodStock": 99884,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 2608
+    },
+    {
+      "config": {
+        "density": 6,
+        "species": "oak",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 6,
+        "burst": 2,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 40,
+        "sapling": 32,
+        "stump": 0,
+        "removed": 0
+      },
+      "woodProduced": 67,
+      "cuts": 67,
+      "plants": 67,
+      "foodGathered": 78,
+      "woodPerForesterYear": 11.17,
+      "treesPerForesterYear": 11.17,
+      "laborSecPerWood": 24.09,
+      "cutSpecies": {
+        "oak": 67
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        9,
+        49
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 1614,
+        "cutShare": 0.311,
+        "plantShare": 0.188,
+        "walkShare": 0.249,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.253,
+        "idleReason": {
+          "token": 471,
+          "reserve": 0,
+          "growth": 38,
+          "other": 37
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 16,
+          "plants": 15,
+          "wood": 16,
+          "food": 30,
+          "mature": 44,
+          "sapling": 27,
+          "stump": 1,
+          "removed": 0,
+          "woodStock": 15,
+          "foodStock": 99976,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 44,
+          "plants": 43,
+          "wood": 44,
+          "food": 52,
+          "mature": 38,
+          "sapling": 33,
+          "stump": 1,
+          "removed": 0,
+          "woodStock": 43,
+          "foodStock": 99935,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 67,
+          "plants": 67,
+          "wood": 67,
+          "food": 78,
+          "mature": 40,
+          "sapling": 32,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 66,
+          "foodStock": 99897,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 3031
+    },
+    {
+      "config": {
+        "density": 6,
+        "species": "pine",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 6,
+        "burst": 2,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 46,
+        "sapling": 23,
+        "stump": 3,
+        "removed": 0
+      },
+      "woodProduced": 80,
+      "cuts": 80,
+      "plants": 77,
+      "foodGathered": 72,
+      "woodPerForesterYear": 13.33,
+      "treesPerForesterYear": 13.33,
+      "laborSecPerWood": 24.438,
+      "cutSpecies": {
+        "pine": 80
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        14,
+        57
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 1955,
+        "cutShare": 0.372,
+        "plantShare": 0.217,
+        "walkShare": 0.316,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.095,
+        "idleReason": {
+          "token": 149,
+          "reserve": 0,
+          "growth": 10,
+          "other": 46
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 23,
+          "plants": 18,
+          "wood": 23,
+          "food": 25,
+          "mature": 52,
+          "sapling": 15,
+          "stump": 5,
+          "removed": 0,
+          "woodStock": 22,
+          "foodStock": 99972,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 53,
+          "plants": 46,
+          "wood": 53,
+          "food": 48,
+          "mature": 44,
+          "sapling": 21,
+          "stump": 7,
+          "removed": 0,
+          "woodStock": 51,
+          "foodStock": 99932,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 80,
+          "plants": 77,
+          "wood": 80,
+          "food": 72,
+          "mature": 46,
+          "sapling": 23,
+          "stump": 3,
+          "removed": 0,
+          "woodStock": 79,
+          "foodStock": 99891,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 2591
+    },
+    {
+      "config": {
+        "density": 6,
+        "species": "mixed",
+        "foresters": 1,
+        "years": 3,
+        "reserve": 6,
+        "burst": 2,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 21,
+        "sapling": 1,
+        "stump": 50,
+        "removed": 0
+      },
+      "woodProduced": 56,
+      "cuts": 56,
+      "plants": 6,
+      "foodGathered": 62,
+      "woodPerForesterYear": 18.67,
+      "treesPerForesterYear": 18.67,
+      "laborSecPerWood": 19.232,
+      "cutSpecies": {
+        "oak": 27,
+        "pine": 29
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        12,
+        52
+      ],
+      "labor": {
+        "capacityPersonSec": 1080,
+        "assignedPersonSec": 1077,
+        "cutShare": 0.519,
+        "plantShare": 0.034,
+        "walkShare": 0.444,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.003,
+        "idleReason": {
+          "token": 2,
+          "reserve": 0,
+          "growth": 0,
+          "other": 1
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 17,
+          "plants": 5,
+          "wood": 17,
+          "food": 21,
+          "mature": 50,
+          "sapling": 10,
+          "stump": 12,
+          "removed": 0,
+          "woodStock": 16,
+          "foodStock": 99968,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 38,
+          "plants": 5,
+          "wood": 38,
+          "food": 42,
+          "mature": 38,
+          "sapling": 1,
+          "stump": 33,
+          "removed": 0,
+          "woodStock": 37,
+          "foodStock": 99925,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 56,
+          "plants": 6,
+          "wood": 56,
+          "food": 62,
+          "mature": 21,
+          "sapling": 1,
+          "stump": 50,
+          "removed": 0,
+          "woodStock": 56,
+          "foodStock": 99882,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 2545
+    },
+    {
+      "config": {
+        "density": 6,
+        "species": "mixed",
+        "foresters": 3,
+        "years": 3,
+        "reserve": 6,
+        "burst": 2,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 46,
+        "sapling": 26,
+        "stump": 0,
+        "removed": 0
+      },
+      "woodProduced": 75,
+      "cuts": 75,
+      "plants": 75,
+      "foodGathered": 78,
+      "woodPerForesterYear": 8.33,
+      "treesPerForesterYear": 8.33,
+      "laborSecPerWood": 25.027,
+      "cutSpecies": {
+        "oak": 33,
+        "pine": 42
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        12,
+        48
+      ],
+      "labor": {
+        "capacityPersonSec": 3240,
+        "assignedPersonSec": 1877,
+        "cutShare": 0.233,
+        "plantShare": 0.141,
+        "walkShare": 0.205,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.421,
+        "idleReason": {
+          "token": 1116,
+          "reserve": 0,
+          "growth": 103,
+          "other": 144
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 20,
+          "plants": 19,
+          "wood": 20,
+          "food": 29,
+          "mature": 47,
+          "sapling": 24,
+          "stump": 1,
+          "removed": 0,
+          "woodStock": 19,
+          "foodStock": 99976,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 48,
+          "plants": 48,
+          "wood": 48,
+          "food": 53,
+          "mature": 44,
+          "sapling": 28,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 47,
+          "foodStock": 99935,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 75,
+          "plants": 75,
+          "wood": 75,
+          "food": 78,
+          "mature": 46,
+          "sapling": 26,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 74,
+          "foodStock": 99897,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 3132
+    },
+    {
+      "config": {
+        "density": 6,
+        "species": "mixed",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 6,
+        "burst": 1000000000,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 20,
+        "sapling": 52,
+        "stump": 0,
+        "removed": 0
+      },
+      "woodProduced": 73,
+      "cuts": 73,
+      "plants": 73,
+      "foodGathered": 66,
+      "woodPerForesterYear": 12.17,
+      "treesPerForesterYear": 12.17,
+      "laborSecPerWood": 27.301,
+      "cutSpecies": {
+        "oak": 38,
+        "pine": 35
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        6,
+        31
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 1993,
+        "cutShare": 0.338,
+        "plantShare": 0.206,
+        "walkShare": 0.378,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.077,
+        "idleReason": {
+          "token": 0,
+          "reserve": 106,
+          "growth": 4,
+          "other": 57
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 39,
+          "plants": 3,
+          "wood": 39,
+          "food": 19,
+          "mature": 27,
+          "sapling": 9,
+          "stump": 36,
+          "removed": 0,
+          "woodStock": 38,
+          "foodStock": 99967,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 69,
+          "plants": 19,
+          "wood": 69,
+          "food": 40,
+          "mature": 6,
+          "sapling": 16,
+          "stump": 50,
+          "removed": 0,
+          "woodStock": 69,
+          "foodStock": 99923,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 73,
+          "plants": 73,
+          "wood": 73,
+          "food": 66,
+          "mature": 20,
+          "sapling": 52,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 73,
+          "foodStock": 99884,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 2657
+    },
+    {
+      "config": {
+        "density": 6,
+        "species": "mixed",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 0,
+        "burst": 2,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 41,
+        "sapling": 31,
+        "stump": 0,
+        "removed": 0
+      },
+      "woodProduced": 74,
+      "cuts": 74,
+      "plants": 74,
+      "foodGathered": 74,
+      "woodPerForesterYear": 12.33,
+      "treesPerForesterYear": 12.33,
+      "laborSecPerWood": 25.243,
+      "cutSpecies": {
+        "oak": 30,
+        "pine": 44
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        12,
+        49
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 1868,
+        "cutShare": 0.346,
+        "plantShare": 0.207,
+        "walkShare": 0.312,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.135,
+        "idleReason": {
+          "token": 231,
+          "reserve": 0,
+          "growth": 12,
+          "other": 49
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 20,
+          "plants": 18,
+          "wood": 20,
+          "food": 27,
+          "mature": 47,
+          "sapling": 23,
+          "stump": 2,
+          "removed": 0,
+          "woodStock": 19,
+          "foodStock": 99975,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 49,
+          "plants": 44,
+          "wood": 49,
+          "food": 50,
+          "mature": 44,
+          "sapling": 23,
+          "stump": 5,
+          "removed": 0,
+          "woodStock": 47,
+          "foodStock": 99934,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 74,
+          "plants": 74,
+          "wood": 74,
+          "food": 74,
+          "mature": 41,
+          "sapling": 31,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 74,
+          "foodStock": 99894,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 2722
+    },
+    {
+      "config": {
+        "density": 6,
+        "species": "mixed",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 0,
+        "burst": 1000000000,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 15,
+        "sapling": 57,
+        "stump": 0,
+        "removed": 0
+      },
+      "woodProduced": 73,
+      "cuts": 73,
+      "plants": 73,
+      "foodGathered": 35,
+      "woodPerForesterYear": 12.17,
+      "treesPerForesterYear": 12.17,
+      "laborSecPerWood": 27.329,
+      "cutSpecies": {
+        "oak": 36,
+        "pine": 37
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        0,
+        30
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 1995,
+        "cutShare": 0.338,
+        "plantShare": 0.205,
+        "walkShare": 0.381,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.076,
+        "idleReason": {
+          "token": 116,
+          "reserve": 0,
+          "growth": 2,
+          "other": 47
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 39,
+          "plants": 0,
+          "wood": 39,
+          "food": 20,
+          "mature": 27,
+          "sapling": 6,
+          "stump": 39,
+          "removed": 0,
+          "woodStock": 38,
+          "foodStock": 99967,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 72,
+          "plants": 9,
+          "wood": 72,
+          "food": 34,
+          "mature": 0,
+          "sapling": 9,
+          "stump": 63,
+          "removed": 0,
+          "woodStock": 72,
+          "foodStock": 99918,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 73,
+          "plants": 73,
+          "wood": 73,
+          "food": 35,
+          "mature": 15,
+          "sapling": 57,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 73,
+          "foodStock": 99855,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 4419
+    },
+    {
+      "config": {
+        "density": 3,
+        "species": "mixed",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 6,
+        "burst": 1000000000,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 9,
+        "sapling": 16,
+        "stump": 11,
+        "removed": 0
+      },
+      "woodProduced": 69,
+      "cuts": 69,
+      "plants": 58,
+      "foodGathered": 67,
+      "woodPerForesterYear": 11.5,
+      "treesPerForesterYear": 11.5,
+      "laborSecPerWood": 25.42,
+      "cutSpecies": {
+        "oak": 30,
+        "pine": 39
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        6,
+        15
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 1754,
+        "cutShare": 0.319,
+        "plantShare": 0.164,
+        "walkShare": 0.328,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.188,
+        "idleReason": {
+          "token": 0,
+          "reserve": 323,
+          "growth": 11,
+          "other": 72
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 24,
+          "plants": 14,
+          "wood": 24,
+          "food": 23,
+          "mature": 10,
+          "sapling": 16,
+          "stump": 10,
+          "removed": 0,
+          "woodStock": 24,
+          "foodStock": 99970,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 41,
+          "plants": 41,
+          "wood": 41,
+          "food": 47,
+          "mature": 14,
+          "sapling": 22,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 41,
+          "foodStock": 99929,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 69,
+          "plants": 58,
+          "wood": 69,
+          "food": 67,
+          "mature": 9,
+          "sapling": 16,
+          "stump": 11,
+          "removed": 0,
+          "woodStock": 68,
+          "foodStock": 99887,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 2656
+    },
+    {
+      "config": {
+        "density": 3,
+        "species": "mixed",
+        "foresters": 2,
+        "years": 3,
+        "reserve": 0,
+        "burst": 2,
+        "gatherer": true
+      },
+      "endTime": 1080,
+      "trees": {
+        "mature": 24,
+        "sapling": 11,
+        "stump": 1,
+        "removed": 0
+      },
+      "woodProduced": 39,
+      "cuts": 39,
+      "plants": 38,
+      "foodGathered": 103,
+      "woodPerForesterYear": 6.5,
+      "treesPerForesterYear": 6.5,
+      "laborSecPerWood": 22.128,
+      "cutSpecies": {
+        "oak": 15,
+        "pine": 24
+      },
+      "understory": {
+        "cells": 12,
+        "seasonCapacity": 12,
+        "seasonRemaining": 12
+      },
+      "understoryCellsMin": 12,
+      "understoryCellsMax": 12,
+      "matureRange": [
+        6,
+        24
+      ],
+      "labor": {
+        "capacityPersonSec": 2160,
+        "assignedPersonSec": 863,
+        "cutShare": 0.181,
+        "plantShare": 0.108,
+        "walkShare": 0.111,
+        "otherAssignedShare": 0,
+        "vacantShare": 0.6,
+        "idleReason": {
+          "token": 1240,
+          "reserve": 0,
+          "growth": 53,
+          "other": 4
+        }
+      },
+      "years": [
+        {
+          "year": 1,
+          "t": 360,
+          "cuts": 10,
+          "plants": 10,
+          "wood": 10,
+          "food": 33,
+          "mature": 24,
+          "sapling": 12,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 10,
+          "foodStock": 99980,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 2,
+          "t": 720,
+          "cuts": 25,
+          "plants": 25,
+          "wood": 25,
+          "food": 68,
+          "mature": 22,
+          "sapling": 14,
+          "stump": 0,
+          "removed": 0,
+          "woodStock": 25,
+          "foodStock": 99950,
+          "forageCells": 12,
+          "forageCapacity": 12
+        },
+        {
+          "year": 3,
+          "t": 1080,
+          "cuts": 39,
+          "plants": 38,
+          "wood": 39,
+          "food": 103,
+          "mature": 24,
+          "sapling": 11,
+          "stump": 1,
+          "removed": 0,
+          "woodStock": 38,
+          "foodStock": 99922,
+          "forageCells": 12,
+          "forageCapacity": 12
+        }
+      ],
+      "plan": {
+        "cells": 12,
+        "gather": {
+          "x": 7.5,
+          "z": -4.5
+        },
+        "lumber": {
+          "x": 8,
+          "z": -3
+        }
+      },
+      "elapsedMs": 3145
+    }
+  ]
+}

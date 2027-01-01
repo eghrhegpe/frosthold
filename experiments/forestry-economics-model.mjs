@@ -8,6 +8,8 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const scene=read('src/00-scene.js');
 function sp(label){const m=scene.match(new RegExp(label+":\\{label:'[^']+',saplingSeasons:(\\d+),lumberYield:(\\d+)"));if(!m)throw Error('missing treeSpecies '+label);return {saplingSeasons:Number(m[1]),lumberYield:Number(m[2])};}
 const species={oak:sp('oak'),pine:sp('pine')};
+const materialV2=/treeLumberYield\(p\)\{return entityMaterialsEnabled\(\)\?1:/.test(scene);
+const woodPerTree=(name)=>materialV2?1:species[name].lumberYield;
 const fields=read('src/16-fields.js');
 const tools=read('src/12-p2-tools.js');
 const scenario=read('src/00-scenario.js');
@@ -30,7 +32,7 @@ function growth(name,density){
  const split=cellSplit(name);let trees=0,wood=0;
  for(const [s,n] of Object.entries(split)){
   const cycYears=species[s].saplingSeasons/4; // 4 seasons/year
-  trees+=n*density/cycYears;wood+=n*density/cycYears*species[s].lumberYield;
+  trees+=n*density/cycYears;wood+=n*density/cycYears*woodPerTree(s);
  }
  return {trees,wood,avgYield:wood/trees};
 }
@@ -57,12 +59,12 @@ for(const name of ['oak','pine','mixed'])for(const foresters of [1,2,3]){
  const gPerD=growth(name,1).trees;
  thresholds.push({species:name,foresters,laborTreesPerYearHAnchor:r2(labAux),densityBreakEven:r2(labAux/gPerD)});
 }
-const out={constants:{seasonSec,yearSec:seasonSec*4,baseWork,noToolMult,cutSec:r3(cutSec),plantSec,species,cells:CELLS,
+const out={constants:{seasonSec,yearSec:seasonSec*4,baseWork,noToolMult,cutSec:r3(cutSec),plantSec,species,materialV2,woodPerTree:materialV2?1:null,legacyYields:{oak:species.oak.lumberYield,pine:species.pine.lumberYield},cells:CELLS,
  farmActionSec,barleyYield,foragePerCellSeasonYield,foragePerCellYear,understoryFoodYear,farmFoodYear,
  farmDirectFullToolSec:r2(farmDirectFullToolSec),farmDirectBareSec:r2(farmDirectBareSec),
  gatherBatchesPerSeasonOneWorker,gatherFoodYearOneWorker},thresholds,scenarios};
 console.log('=== Forestry steady-state model (12 cells, bare hands, 1 tree yield by species) ===');
-console.log('species',JSON.stringify(species),'cutSec',r2(cutSec),'plantSec',plantSec,'yearSec',seasonSec*4,'noToolMult',noToolMult);
+console.log('species',JSON.stringify(species),'cutSec',r2(cutSec),'plantSec',plantSec,'yearSec',seasonSec*4,'noToolMult',noToolMult,'materialV2',materialV2);
 console.log('food anchor: farm',farmFoodYear+'/yr','direct',r2(farmDirectFullToolSec)+'s/food(full)/'+r2(farmDirectBareSec)+'s/food(bare)','| understory',understoryFoodYear+'/yr','1 gatherer bare',gatherFoodYearOneWorker+'/yr');
 console.log('threshold density where growth = labor (H anchor: cut+plant+5s aux):');
 for(const t of thresholds)console.log(` ${t.species} f=${t.foresters}: labor ${t.laborTreesPerYearHAnchor} trees/yr -> D*=${t.densityBreakEven}`);
