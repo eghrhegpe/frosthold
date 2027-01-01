@@ -180,10 +180,11 @@ function loadOnce(rawOverride=null){
      lot.id=++restoredGroundLotSeq;
     }
    if(Array.isArray(d.trees)){
+    if(d.trees.length>treeCapacity)throw new Error('树木记录超出渲染容量');
     const treeSeen=new Set();normalizedTrees=[];
     for(const raw of d.trees.slice().sort((a,b)=>(a?.id??0)-(b?.id??0))){
-     if(!raw||!Number.isInteger(raw.id)||raw.id<0||treeSeen.has(raw.id)||raw.id!==normalizedTrees.length)throw new Error('树木 ID 归一化失败');
-     if(!Number.isInteger(raw.cell)||!grid[raw.cell])throw new Error('树木地形格无效');
+     if(!raw||!Number.isSafeInteger(raw.id)||raw.id<0||treeSeen.has(raw.id)||raw.id!==normalizedTrees.length)throw new Error('树木 ID 归一化失败');
+     if(!Number.isSafeInteger(raw.cell)||!grid[raw.cell])throw new Error('树木地形格无效');
      treeSeen.add(raw.id);
      const cell=grid[raw.cell];
      normalizedTrees.push({id:raw.id,species:treeSpecies[raw.species]?raw.species:'oak',cell:raw.cell,
@@ -192,7 +193,9 @@ function loadOnce(rawOverride=null){
       state:['mature','sapling','stump','removed'].includes(raw.state)?raw.state:'mature',
       growLeft:Number.isFinite(raw.growLeft)?raw.growLeft:0,planted:!!raw.planted,rot:0});
     }
-    restoredTreeSeq=Math.max(Number.isFinite(d.treeIdSeq)?d.treeIdSeq:0,normalizedTrees.reduce((m,t)=>Math.max(m,t.id+1),0));
+    // IDs above were validated as dense and stable; preserve every real
+    // record without admitting nonexistent gaps from an obsolete cursor.
+    restoredTreeSeq=normalizedTrees.length;
    }
    if(Array.isArray(d.herds)){
     const herdSeen=new Set();normalizedHerds=[];

@@ -143,6 +143,10 @@
         ],
         [
           "node",
+          "tests/forestry-managed-slots.mjs"
+        ],
+        [
+          "node",
           "tests/gather-speed.mjs"
         ],
         [
@@ -1782,6 +1786,14 @@
         "economy-quick"
       ],
       "reason": "tree identity, ecological quotas, cutting speed and planting invariance"
+    },
+    {
+      "match": "^tests/forestry-managed-slots\\.mjs$",
+      "groups": [
+        "economy-quick",
+        "persistence"
+      ],
+      "reason": "modern six planted tree slots, stable identity, real maturity and old native save compatibility"
     },
     {
       "match": "^tests/gather-speed\\.mjs$",

@@ -8,7 +8,7 @@ const eta=(tools,posts=2)=>TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*Math.min(1,to
 let passed=0,failed=0;
 function check(name,fn){try{fn();passed++;console.log('PASS',name)}catch(e){failed++;console.error('FAIL',name,e.stack)}}
 function fixture(tools,species='oak',plant=false){
- const {sim,api,snapshot}=bootGame(37,{tutorial:false});
+ const {sim,api,snapshot}=bootGame(37,{tutorial:false,historicalFrontierFixture:true});
  const yard=sim.buildings.find(b=>b.type==='lumber'),v=sim.villagers[0],w=sim.villagers[1];
  for(const b of sim.buildings){b.active=b===yard;b.workers=[];}
  for(const actor of sim.villagers)Object.assign(actor,{job:null,state:'idle',wait:1e9,retryAt:1e9,readyAt:0,path:[],wandering:false});

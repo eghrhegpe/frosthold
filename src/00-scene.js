@@ -87,7 +87,7 @@ const treeSpecies={
 };
 function treeSpeciesTraitParts(id){
  const sp=treeSpecies[id];if(!sp)return null;
- return {main:`${sp.lumberYield||4} 木材/棵`,sub:`${sp.saplingSeasons||6} 季成材`,title:treeSpeciesTraitText(id)};
+ return {main:`${treeLumberYield({species:id})} 木材/棵`,sub:`${sp.saplingSeasons||6} 季成材`,title:treeSpeciesTraitText(id)};
 }
 function treeSpeciesTraitText(id){
  const sp=treeSpecies[id];if(!sp)return '';
@@ -101,7 +101,10 @@ function treeRecord(id){if(!Number.isInteger(id)||id<0)return null;const rec=tre
 const canopyMat=mats.leaf.clone();
 canopyMat.color.setHex(0xffffff);
 const originalTreeCount=treePositions.length;
-const treeCapacity=originalTreeCount+grid.length;
+const originalTreeRecords=treePositions.map(p=>({...p}));
+const MANAGED_FOREST_SLOT_CAP=6;
+function managedForestSlotCap(){return entityMaterialsEnabled()?MANAGED_FOREST_SLOT_CAP:1}
+const treeCapacity=entityMaterialsEnabled()?Math.max(originalTreeCount+grid.length,grid.length*MANAGED_FOREST_SLOT_CAP):originalTreeCount+grid.length;
 const treeInst=new THREE.InstancedMesh(treeGeo,canopyMat,treeCapacity);
 const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCapacity);treeInst.count=trunkInst.count=originalTreeCount;treePositions.forEach((p,i)=>{dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=p.rot;dummy.updateMatrix();treeInst.setMatrixAt(p.renderSlot,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(p.renderSlot,dummy.matrix)});treeInst.frustumCulled=trunkInst.frustumCulled=false;treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*GRID_W+t.x)),felled=0;for(let i=0;i<treePositions.length;i++)if(ids.has(treePositions[i].cell)&&removeTreeInstance(i))felled++;return felled;}
 // Scatter a few stones and tufts as cheap instances.
@@ -145,32 +148,60 @@ function syncCountryside(season){
  landscapeSeason=season;
 }
 syncCountryside(0);
- // Append at most one new planting slot per tile. Original tree IDs never move;
- // append order is saved so saplings, stumps, and per-tree foraging remain compatible.
+ // Old whole-pile worlds and the pre-TreeRecord save format retain their
+ // one appended slot per cell. Modern worlds instead reuse stable records.
  const plantedTreeIds=new Map();
  let forestPositionsVersion=0;
- function plantedTreeSlot(cell,species='oak'){
+ function legacyPlantedTreeSlot(cell,species='oak'){
   if(plantedTreeIds.has(cell))return plantedTreeIds.get(cell);
   const t=grid[cell];
-  if(!t)return null;
+  if(!t||treePositions.length>=treeCapacity)return null;
   const sp=treeSpecies[species]?species:'oak';
   const id=treeIdSeq++;
   const rec={id,species:sp,x:t.wx,z:t.wz,s:.96*(treeSpecies[sp].scale||1),cell,ageSeasons:0,health:1,state:'mature',planted:true,renderSlot:treePositions.length,rot:0};
   treePositions.push(rec);treeById.set(id,rec);
   plantedTreeIds.set(cell,id);
   treeInst.count=trunkInst.count=treePositions.length;
-  forestPositionsVersion++;
-  landscapeSeason=-1;
+  forestPositionsVersion++;landscapeSeason=-1;
   return id;
  }
+ function plantedTreeSlot(cell,species='oak'){
+  if(!entityMaterialsEnabled())return legacyPlantedTreeSlot(cell,species);
+  const t=grid[cell];if(!forestLand(t))return null;
+  const history=treePositions.filter(p=>p.cell===cell);
+  const occupied=history.filter(p=>treeStateOf(p)!=='removed');
+  if(occupied.length>=managedForestSlotCap())return null;
+  const sp=treeSpecies[species]?species:'oak';
+  // Reuse a fully removed record only: stump/sapling/mature each occupy a
+  // position. Old ID and cell must survive because seasonal forage uses IDs.
+  let rec=history.find(p=>treeStateOf(p)==='removed');
+  if(!rec){
+   if(history.length>=managedForestSlotCap()||treePositions.length>=treeCapacity)return null;
+   // Choose the point with greatest minimum distance from existing trunks.
+   // Original natural tree positions and the world RNG are not changed.
+   const offsets=[[-.34,-.28],[-.34,0],[-.34,.28],[.34,-.28],[.34,0],[.34,.28],[0,-.36],[0,.36],[0,0]];
+   const spacing=off=>Math.min(...history.map(p=>Math.hypot(p.x-t.wx-off[0],p.z-t.wz-off[1])));
+   offsets.sort((a,b)=>spacing(b)-spacing(a));
+   const id=treeIdSeq++,off=offsets[0];
+   rec={id,species:sp,x:t.wx+off[0],z:t.wz+off[1],cell,renderSlot:treePositions.length,rot:0};
+   treePositions.push(rec);treeById.set(id,rec);
+  }
+  rec.species=sp;rec.s=.96*(treeSpecies[sp].scale||1);rec.ageSeasons=0;rec.health=1;rec.state='sapling';rec.growLeft=treeSpecies[sp].saplingSeasons||6;rec.planted=true;
+  removedForest.add(rec.id);saplings.set(rec.id,rec.growLeft);
+  treeInst.count=trunkInst.count=treePositions.length;
+  forestPositionsVersion++;landscapeSeason=-1;
+  return rec.id;
+ }
  function restorePlantedTreeSlots(cells){
-  plantedTreeIds.clear();treePositions.length=originalTreeCount;treeById.clear();
-  for(const rec of treePositions)if(rec)treeById.set(rec.id,rec);
+  // A whole-record load may have replaced the shared boot array in the same
+  // process. Rebuild the original natural records before legacy replay.
+  plantedTreeIds.clear();treePositions.length=0;treeById.clear();
+  for(const original of originalTreeRecords){const rec={...original};treePositions.push(rec);treeById.set(rec.id,rec);drawTreeFull(rec)}
   treeIdSeq=originalTreeCount;
   treeInst.count=trunkInst.count=originalTreeCount;
   forestPositionsVersion++;landscapeSeason=-1;
   for(const cell of cells||[])if(Number.isInteger(cell)&&grid[cell]){
-   const id=plantedTreeSlot(cell);
+   const id=legacyPlantedTreeSlot(cell);
    drawRegrowth(id,0);
   }
  }
@@ -201,8 +232,8 @@ function drawTreeFull(p){
 }
 function redrawTreeRecord(p){
  if(!p)return;
- if(removedForest.has(p.id))hideTreeRenderSlot(p);
- else if(saplings.has(p.id))drawRegrowth(p.id,saplings.get(p.id));
+ if(saplings.has(p.id))drawRegrowth(p.id,saplings.get(p.id));
+ else if(removedForest.has(p.id))hideTreeRenderSlot(p);
  else drawTreeFull(p);
 }
 function repackTreeRenderSlots(order=null){
@@ -239,7 +270,8 @@ function restoreTreeRecords(records,seq){
   else if(p.state==='stump'){removedForest.add(p.id);stumps.add(p.id)}
   else if(p.state==='removed')removedForest.add(p.id);
  }
- treeIdSeq=Math.max(Number.isFinite(seq)?seq:0,treePositions.reduce((m,p)=>Math.max(m,p.id+1),0));
+ // All normalized IDs are dense. A stale cursor cannot create a gap.
+ treeIdSeq=treePositions.length;
  treeInst.count=trunkInst.count=treePositions.length;
  for(const p of treePositions){if(!removedForest.has(p.id)&&!saplings.has(p.id)&&!stumps.has(p.id))p.state='mature'}
  for(const p of treePositions)redrawTreeRecord(p);
