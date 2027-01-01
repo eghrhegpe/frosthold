@@ -408,5 +408,24 @@ check('多仓：不同 store 的本地容量互不挤占', () => {
   });
 });
 
+check('未完工/不在粮仓清单的 store：storedFood/storedFlour 仍读自身字段，与扫描一致', () => {
+  resetWorld();
+  const depot = { id: 'g-depot', type: 'granary', progress: 1, active: true, foodStock: 50, flourStock: 20 };
+  const unfinished = { id: 'g-un', type: 'granary', progress: 0.5, active: true, foodStock: 7, flourStock: 3 };
+  sim.buildings.push(depot, unfinished);
+  sim.resources.food = 80;
+  sim.resources.flour = 35;
+  sim.withTickDispatchCache(() => {
+    sim.markDispatchDirty('storage-facts-unfinished-store');
+    assert.equal(sim.storedFood(unfinished), sim.storedFoodScan(unfinished));
+    assert.equal(sim.storedFlour(unfinished), sim.storedFlourScan(unfinished));
+    assert.equal(sim.storedFood(unfinished), 7);
+    assert.equal(sim.storedFlour(unfinished), 3);
+    assert.equal(sim.storedFood(null), sim.storedFoodScan(null));
+    assert.equal(sim.storedFlour(null), sim.storedFlourScan(null));
+    assert.equal(sim.storageLocalRoom(unfinished, null), sim.storageLocalRoomScan(unfinished, null));
+  });
+});
+
 console.log(`STORAGE-FACTS-SHARED ${failures.length ? 'FAIL' : 'OK'}: ${passed}/${passed + failures.length} checks`);
 if (process.exitCode) process.exit(process.exitCode);

@@ -56,22 +56,21 @@ function storedFlourScan(store){
 }
 function storedFood(store){
  if(_dispatchCacheDisabled||!_dispatchReadCache)return storedFoodScan(store);
- const facts=storageFacts();
  if(store){
-  const item=facts.byStore.get(store);
-  if(item)return item.food;
+  const item=storageFacts().byStore.get(store);
+  // 未完工/已移出清单但仍被查询引用的 store 直接读自身字段，与原口径一致。
+  return item?item.food:(store.foodStock||0);
  }
- return facts.depotFood;
+ return storageFacts().depotFood;
 }
 // 面粉是独立物理库存（不可直接食用），与可食 foodStock 一起占仓容。
 function storedFlour(store){
  if(_dispatchCacheDisabled||!_dispatchReadCache)return storedFlourScan(store);
- const facts=storageFacts();
  if(store){
-  const item=facts.byStore.get(store);
-  if(item)return item.flour;
+  const item=storageFacts().byStore.get(store);
+  return item?item.flour:(store.flourStock||0);
  }
- return facts.depotFlour;
+ return storageFacts().depotFlour;
 }
 function totalFlour(){return Math.max(0,Number(resources.flour)||0)}
 function totalGrain(){return Math.max(0,Number(resources.foodTypes?.grain)||0)}
