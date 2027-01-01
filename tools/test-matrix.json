@@ -22,7 +22,11 @@
         "tools/test-matrix.json",
         "package.json",
         "tools/shared-cache.mjs",
-        "tools/cpu-budget-exec.mjs"
+        "tools/cpu-budget-exec.mjs",
+        "experiments/industry-economics-model.mjs",
+        "experiments/industry-economics-scenarios.mjs",
+        "experiments/fixtures/industry-economics/model.json",
+        "experiments/fixtures/industry-economics/scenarios.json"
       ]
     },
     {
@@ -1460,6 +1464,14 @@
         "browser-build"
       ],
       "reason": "building models/geometry"
+    },
+    {
+      "match": "^(experiments/industry-economics-(model|scenarios)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios)\\.json)$",
+      "groups": [
+        "selector",
+        "budget"
+      ],
+      "reason": "known research-only industry economics scripts and evidence outputs; short syntax/schema checks, not a simulation gate"
     },
     {
       "match": "^experiments/(economy-accounting|labor-ledger|labor-capacity|labor-capacity-report)\\.mjs$",
