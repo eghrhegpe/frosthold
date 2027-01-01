@@ -3,6 +3,7 @@
 import { fork } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync, realpathSync, existsSync } from 'node:fs';
+import {validRecord} from './t64-cache.mjs';
 
 export const seeds = Object.freeze([11, 3, 19]);
 export const ticksPerSeed = 36000;
@@ -54,10 +55,11 @@ export function runRows(boot, runCampaign, checkParent = () => {}) {
     };
     const start = performance.now();
     const row = runCampaign(countedBoot, seed, 'base', false, null, null, true);
-    if (ticks !== ticksPerSeed || boots !== 1 || row.seed !== seed) {
-      throw new Error('T6.4 incomplete seed '+JSON.stringify({seed,ticks,boots,rowSeed:row.seed}));
+    const record={ seed, ticks, boots, row, wallMs: performance.now() - start };
+    if (!validRecord(record,seed)) {
+      throw new Error('T6.4 incomplete seed '+JSON.stringify({seed,ticks,boots,rowSeed:row?.seed}));
     }
-    records.push({ seed, ticks, boots, row, wallMs: performance.now() - start });
+    records.push(record);
   }
   return records;
 }
@@ -81,8 +83,7 @@ export function validateReceipt(receipt, token, identity) {
   }
   for (let i = 0; i < seeds.length; i++) {
     const record = p.records[i], seed = seeds[i];
-    if (!record || record.seed !== seed || record.ticks !== ticksPerSeed ||
-        record.boots !== 1 || !record.row || record.row.seed !== seed) {
+    if (!validRecord(record,seed)) {
       throw new Error('T6.4 receipt bad seed, duplicate, incomplete ticks or row '+seed);
     }
   }

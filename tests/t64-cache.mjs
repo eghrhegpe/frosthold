@@ -60,19 +60,24 @@ export function validRow(row,seed){
   const keys=Object.keys(row);
   if(keys.length!==ROW_FIELDS.length||!ROW_FIELDS.every(k=>Object.hasOwn(row,k)))return false;
   if(row.seed!==seed||row.variant!=='base')return false;
-  for(const k of ['pop','tools','best','dry','cold','lost'])if(!Number.isInteger(row[k])||row[k]<0)return false;
-  for(const k of ['toolTime','food','low','grain','wood'])if(!Number.isFinite(row[k])||row[k]<0)return false;
+  // Evidence is not the victory predicate: seconds and rolling delivery amounts can be fractional,
+  // and an unsuccessful run may never observe its first delivered tool.
+  for(const k of ['pop','tools','lost'])if(!Number.isInteger(row[k])||row[k]<0)return false;
+  for(const k of ['best','dry','cold','food','low','grain','wood'])if(!Number.isFinite(row[k])||row[k]<0)return false;
+  if(row.toolTime!==null&&(!Number.isFinite(row.toolTime)||row.toolTime<0))return false;
   if(!Array.isArray(row.missed)||!row.missed.every(x=>typeof x==='string'))return false;
   return typeof row.won==='boolean'&&typeof row.challenge==='boolean';
+}
+
+export function validRecord(r,seed){
+  return !!r&&typeof r==='object'&&!Array.isArray(r)&&r.seed===seed&&r.ticks===TICKS&&r.boots===1&&
+    Number.isFinite(r.wallMs)&&r.wallMs>=0&&validRow(r.row,seed);
 }
 
 export function validEntry(entry,key,seed){
   if(!entry||entry.schema!==1||entry.kind!=='t64-seed'||entry.key!==key||entry.seed!==seed)return false;
   const r=entry.record;
-  if(!r||typeof r!=='object'||Array.isArray(r))return false;
-  if(r.seed!==seed||r.ticks!==TICKS||r.boots!==1)return false;
-  if(!Number.isFinite(r.wallMs)||r.wallMs<0)return false;
-  if(!validRow(r.row,seed))return false;
+  if(!validRecord(r,seed))return false;
   return typeof entry.recordSha256==='string'&&entry.recordSha256===recordDigest(r);
 }
 
@@ -94,7 +99,7 @@ export function readSeedRecords(keys,cwd=process.cwd()){
 export function writeSeedRecords(keys,records,cwd=process.cwd(),producer={}){
   for(const record of records){
     const key=keys[record.seed];
-    if(!key||record.ticks!==TICKS||record.boots!==1||!Number.isFinite(record.wallMs)||record.wallMs<0||!validRow(record.row,record.seed)){
+    if(!key||!validRecord(record,record.seed)){
       throw new Error('refuse to cache incomplete T6.4 seed '+record.seed);
     }
     const entry={schema:1,kind:'t64-seed',key,seed:record.seed,

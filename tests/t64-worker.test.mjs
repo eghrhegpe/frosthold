@@ -9,7 +9,8 @@ const self = fileURLToPath(import.meta.url);
 const token = '1'.repeat(32);
 const identity = { htmlPath: '/fixture', htmlSha256: 'abc', goldenSha256: 'def',
   primaryGoldenSha256: 'ghi', coreSha256: 'jkl', campaignSha256: 'mno' };
-const records = seeds.map(seed => ({ seed, ticks: 36000, boots: 1, row: { seed, food: 1 } }));
+const rowForSeed=seed=>({seed,variant:'base',pop:20,tools:11,toolTime:1200,best:0,dry:0,cold:0,lost:0,food:200,low:60,grain:90,wood:190,missed:[],won:true,challenge:true,...(seed===11?{pop:17,tools:0,toolTime:null,best:4.25,dry:56.35,cold:.05,missed:['smith'],won:false,challenge:false}:{})});
+const records = seeds.map(seed => ({ seed, ticks: 36000, boots: 1, row: rowForSeed(seed), wallMs:100 }));
 const metrics = { actualBoots: 3 };
 const good = () => sealReceipt(token, identity, records, metrics);
 const send = msg => new Promise((resolve,reject) => process.send(msg,err=>err?reject(err):resolve()));
@@ -46,7 +47,13 @@ if (fault) {
   rejects(sealReceipt(token,identity,[records[0],records[0],records[2]],metrics)); pass('duplicate seed rejects');
   rejects(sealReceipt(token,identity,[...records,{seed:99}],metrics)); pass('extra seed rejects');
   rejects(sealReceipt(token,identity,[{...records[0],ticks:35999},...records.slice(1)],metrics)); pass('shortened tick count rejects');
-  rejects(sealReceipt(token,identity,[{...records[0],row:{seed:3}},...records.slice(1)],metrics)); pass('row identity mismatch rejects');
+  rejects(sealReceipt(token,identity,[{...records[0],row:{...records[0].row,seed:3}},...records.slice(1)],metrics)); pass('row identity mismatch rejects');
+  for(const [key,value] of [['dry',NaN],['cold',Infinity],['best',-.25],['toolTime',-1],['toolTime','none'],['food',null],['pop',.5]])
+    rejects(sealReceipt(token,identity,[{...records[0],row:{...records[0].row,[key]:value}},...records.slice(1)],metrics));
+  const partial={...records[0].row};delete partial.toolTime;
+  rejects(sealReceipt(token,identity,[{...records[0],row:partial},...records.slice(1)],metrics));
+  rejects(sealReceipt(token,identity,[{...records[0],wallMs:NaN},...records.slice(1)],metrics));
+  pass('complete fractional/null failure accepted but invalid field/shape and timing rejected through IPC validation');
   rejects(sealReceipt(token,identity,records,{actualBoots:2})); pass('wrong boot count rejects');
   const exists=self, absent=self+'.missing-baseline';
   assert.equal(selectParallel(['--parallel-core'],exists,exists).enabled,true);
@@ -60,8 +67,12 @@ if (fault) {
   assert.equal(selectParallel(['--parallel-core','--no-t64-cache'],exists,exists).enabled,true);
   pass('plain core runs T6.4 in parallel; serial and all golden update/specialized/missing modes stay serial');
   const fakeBoot=()=>({stepWorld(dt){ assert.equal(dt,.05); }});
-  const fakeRun=(boot,seed)=>{const sim=boot();for(let n=0;n<36000;n++)sim.stepWorld(.05);return {seed};};
-  assert.equal(runRows(fakeBoot,fakeRun).reduce((n,r)=>n+r.ticks,0),108000);
+  const fakeRun=(boot,seed)=>{const sim=boot();for(let n=0;n<36000;n++)sim.stepWorld(.05);return rowForSeed(seed);};
+  const serial=runRows(fakeBoot,fakeRun);assert.equal(serial.reduce((n,r)=>n+r.ticks,0),108000);
+  assert.deepEqual(serial.map(r=>r.row),records.map(r=>r.row));
+  for(const corrupt of [r=>({...r,dry:-1}),r=>({...r,best:Infinity}),r=>({...r,toolTime:NaN}),r=>{delete r.food;return r;}])
+    assert.throws(()=>runRows(fakeBoot,(boot,seed)=>corrupt(fakeRun(boot,seed))),/incomplete seed/);
+  pass('serial full-tick fixture preserves failed evidence and rejects same malformed rows');
   assert.throws(()=>runRows(fakeBoot,(boot,seed)=>{boot().stepWorld(.05);return {seed};}));
   pass('actual tick wrapper rejects shortened synthetic campaign');
   for(const variant of ['good','missing','throw','nonzero','duplicate','signal','malformed','hang']){
