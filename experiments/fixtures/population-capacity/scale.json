@@ -1,0 +1,1275 @@
+{
+  "kind": "population-scale-synthetic-probe",
+  "note": "合成压力世界仅用于性能/吞吐研究，不代表合法经济可持续性；直接注入资源、完工建筑、居民并清零 readyAt。",
+  "targets": [
+    {
+      "id": "target-50",
+      "suite": "target",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 22,
+      "mapCells": 484,
+      "terrain": {
+        "water": 49,
+        "forest": 62,
+        "grass": 355,
+        "rock": 18
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 50,
+        "houses": 15,
+        "housingMode": "wood",
+        "plots": 50
+      },
+      "placed": {
+        "houses": 15,
+        "plots": 50,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 69
+      },
+      "pop": 50,
+      "popCap": 50,
+      "housed": 45,
+      "renderSlots": 50,
+      "unrendered": 0,
+      "assignedJobs": 35,
+      "states": {
+        "toWork": 35,
+        "idle": 15
+      },
+      "jobs": {
+        "gather": 2,
+        "lumber": 2,
+        "plot": 31,
+        "none": 15
+      },
+      "spawnMs": 5,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 1.352,
+        "median": 1.308,
+        "p95": 1.668,
+        "max": 1.75,
+        "total": 16.2,
+        "raw": [
+          1.63,
+          1.31,
+          1.75,
+          1.67,
+          1.23,
+          1.1,
+          1.16,
+          1.27,
+          1.21,
+          1.16,
+          1.31,
+          1.41
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999999.1,
+        "laborIdle": 15,
+        "buildings": 69
+      }
+    },
+    {
+      "id": "target-100",
+      "suite": "target",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 36,
+      "mapCells": 1296,
+      "terrain": {
+        "water": 49,
+        "forest": 205,
+        "grass": 972,
+        "rock": 70
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 100,
+        "houses": 32,
+        "housingMode": "wood",
+        "plots": 100
+      },
+      "placed": {
+        "houses": 32,
+        "plots": 100,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 136
+      },
+      "pop": 100,
+      "popCap": 101,
+      "housed": 95,
+      "renderSlots": 96,
+      "unrendered": 4,
+      "assignedJobs": 70,
+      "states": {
+        "toWork": 70,
+        "idle": 30
+      },
+      "jobs": {
+        "plot": 66,
+        "gather": 2,
+        "lumber": 2,
+        "none": 30
+      },
+      "spawnMs": 12.6,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 2.809,
+        "median": 3.092,
+        "p95": 3.346,
+        "max": 3.44,
+        "total": 33.7,
+        "raw": [
+          2.91,
+          3.09,
+          3.35,
+          3.44,
+          3.09,
+          3.1,
+          3.24,
+          2.23,
+          2.11,
+          2.35,
+          2.44,
+          2.35
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 30,
+        "buildings": 136
+      }
+    },
+    {
+      "id": "target-200",
+      "suite": "target",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 36,
+      "mapCells": 1296,
+      "terrain": {
+        "water": 49,
+        "forest": 205,
+        "grass": 972,
+        "rock": 70
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 200,
+        "houses": 65,
+        "housingMode": "wood",
+        "plots": 200
+      },
+      "placed": {
+        "houses": 65,
+        "plots": 200,
+        "lumber": 2,
+        "gather": 2,
+        "woodcutter": 2,
+        "totalBuildings": 272
+      },
+      "pop": 200,
+      "popCap": 200,
+      "housed": 195,
+      "renderSlots": 96,
+      "unrendered": 104,
+      "assignedJobs": 122,
+      "states": {
+        "toWork": 122,
+        "idle": 78
+      },
+      "jobs": {
+        "plot": 114,
+        "lumber": 4,
+        "gather": 4,
+        "none": 78
+      },
+      "spawnMs": 39.1,
+      "ticks": 4,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 7.027,
+        "median": 7.686,
+        "p95": 7.686,
+        "max": 8.615,
+        "total": 28.1,
+        "raw": [
+          8.61,
+          6.2,
+          5.6,
+          7.69
+        ]
+      },
+      "observed": {
+        "time": 0.4,
+        "season": 0,
+        "food": 49999998.6,
+        "laborIdle": 78,
+        "buildings": 272
+      }
+    },
+    {
+      "id": "target-500",
+      "suite": "target",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 64,
+      "mapCells": 4096,
+      "terrain": {
+        "water": 49,
+        "forest": 721,
+        "grass": 3078,
+        "rock": 248
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 500,
+        "houses": 99,
+        "housingMode": "stone",
+        "plots": 500
+      },
+      "placed": {
+        "houses": 99,
+        "plots": 500,
+        "lumber": 5,
+        "gather": 5,
+        "woodcutter": 5,
+        "totalBuildings": 615
+      },
+      "pop": 500,
+      "popCap": 5,
+      "housed": 5,
+      "renderSlots": 96,
+      "unrendered": 404,
+      "assignedJobs": 384,
+      "states": {
+        "toWork": 384,
+        "idle": 116
+      },
+      "jobs": {
+        "lumber": 10,
+        "plot": 364,
+        "gather": 10,
+        "none": 116
+      },
+      "spawnMs": 39.6,
+      "ticks": 2,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 22.854,
+        "median": 23.903,
+        "p95": 21.793,
+        "max": 23.903,
+        "total": 45.7,
+        "raw": [
+          21.79,
+          23.9
+        ]
+      },
+      "observed": {
+        "time": 0.2,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 116,
+        "buildings": 615
+      }
+    }
+  ],
+  "sweeps": [
+    {
+      "id": "pop-50-on36",
+      "suite": "population-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 36,
+      "mapCells": 1296,
+      "terrain": {
+        "water": 49,
+        "forest": 205,
+        "grass": 972,
+        "rock": 70
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 50,
+        "houses": 15,
+        "housingMode": "wood",
+        "plots": 60
+      },
+      "placed": {
+        "houses": 15,
+        "plots": 60,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 79
+      },
+      "pop": 50,
+      "popCap": 50,
+      "housed": 45,
+      "renderSlots": 50,
+      "unrendered": 0,
+      "assignedJobs": 50,
+      "states": {
+        "toWork": 50
+      },
+      "jobs": {
+        "gather": 2,
+        "plot": 46,
+        "lumber": 2
+      },
+      "spawnMs": 5.1,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 1.514,
+        "median": 1.306,
+        "p95": 1.628,
+        "max": 4.244,
+        "total": 18.2,
+        "raw": [
+          1.49,
+          1.31,
+          1.19,
+          1.63,
+          1.17,
+          1.12,
+          1,
+          1.05,
+          4.24,
+          1.19,
+          1.37,
+          1.39
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999999.1,
+        "laborIdle": 0,
+        "buildings": 79
+      }
+    },
+    {
+      "id": "pop-100-on36",
+      "suite": "population-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 36,
+      "mapCells": 1296,
+      "terrain": {
+        "water": 49,
+        "forest": 205,
+        "grass": 972,
+        "rock": 70
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 100,
+        "houses": 32,
+        "housingMode": "wood",
+        "plots": 60
+      },
+      "placed": {
+        "houses": 32,
+        "plots": 60,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 96
+      },
+      "pop": 100,
+      "popCap": 101,
+      "housed": 95,
+      "renderSlots": 96,
+      "unrendered": 4,
+      "assignedJobs": 30,
+      "states": {
+        "toWork": 30,
+        "idle": 70
+      },
+      "jobs": {
+        "lumber": 2,
+        "plot": 26,
+        "gather": 2,
+        "none": 70
+      },
+      "spawnMs": 11.4,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 2.421,
+        "median": 2.372,
+        "p95": 2.778,
+        "max": 2.885,
+        "total": 29.1,
+        "raw": [
+          2.5,
+          2.78,
+          2.61,
+          2.89,
+          2.33,
+          2.36,
+          2.24,
+          2.37,
+          1.99,
+          2.44,
+          2.31,
+          2.23
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 70,
+        "buildings": 96
+      }
+    },
+    {
+      "id": "pop-200-on36",
+      "suite": "population-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 36,
+      "mapCells": 1296,
+      "terrain": {
+        "water": 49,
+        "forest": 205,
+        "grass": 972,
+        "rock": 70
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 200,
+        "houses": 65,
+        "housingMode": "wood",
+        "plots": 60
+      },
+      "placed": {
+        "houses": 65,
+        "plots": 60,
+        "lumber": 2,
+        "gather": 2,
+        "woodcutter": 2,
+        "totalBuildings": 132
+      },
+      "pop": 200,
+      "popCap": 200,
+      "housed": 195,
+      "renderSlots": 96,
+      "unrendered": 104,
+      "assignedJobs": 5,
+      "states": {
+        "toWork": 5,
+        "idle": 195
+      },
+      "jobs": {
+        "gather": 1,
+        "lumber": 4,
+        "none": 195
+      },
+      "spawnMs": 36.1,
+      "ticks": 4,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 3.765,
+        "median": 3.066,
+        "p95": 3.066,
+        "max": 6.002,
+        "total": 15.1,
+        "raw": [
+          6,
+          3.05,
+          3.07,
+          2.94
+        ]
+      },
+      "observed": {
+        "time": 0.4,
+        "season": 0,
+        "food": 49999998.6,
+        "laborIdle": 195,
+        "buildings": 132
+      }
+    },
+    {
+      "id": "pop-500-on36",
+      "suite": "population-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 36,
+      "mapCells": 1296,
+      "terrain": {
+        "water": 49,
+        "forest": 205,
+        "grass": 972,
+        "rock": 70
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 500,
+        "houses": 165,
+        "housingMode": "wood",
+        "plots": 60
+      },
+      "placed": {
+        "houses": 158,
+        "plots": 60,
+        "lumber": 0,
+        "gather": 0,
+        "woodcutter": 0,
+        "totalBuildings": 219
+      },
+      "pop": 500,
+      "popCap": 479,
+      "housed": 479,
+      "renderSlots": 96,
+      "unrendered": 404,
+      "assignedJobs": 0,
+      "states": {
+        "idle": 500
+      },
+      "jobs": {
+        "none": 500
+      },
+      "spawnMs": 154.9,
+      "ticks": 2,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 7.265,
+        "median": 7.734,
+        "p95": 6.793,
+        "max": 7.734,
+        "total": 14.5,
+        "raw": [
+          7.73,
+          6.79
+        ]
+      },
+      "observed": {
+        "time": 0.2,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 500,
+        "buildings": 219
+      }
+    },
+    {
+      "id": "map-22",
+      "suite": "map-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 22,
+      "mapCells": 484,
+      "terrain": {
+        "water": 49,
+        "forest": 62,
+        "grass": 355,
+        "rock": 18
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 100,
+        "houses": 32,
+        "housingMode": "wood",
+        "plots": 60
+      },
+      "placed": {
+        "houses": 32,
+        "plots": 60,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 96
+      },
+      "pop": 100,
+      "popCap": 101,
+      "housed": 95,
+      "renderSlots": 96,
+      "unrendered": 4,
+      "assignedJobs": 18,
+      "states": {
+        "toWork": 18,
+        "idle": 82
+      },
+      "jobs": {
+        "plot": 14,
+        "gather": 2,
+        "lumber": 2,
+        "none": 82
+      },
+      "spawnMs": 11.2,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 2.123,
+        "median": 2.094,
+        "p95": 2.387,
+        "max": 2.637,
+        "total": 25.5,
+        "raw": [
+          2.11,
+          2.03,
+          2.16,
+          2.64,
+          2.39,
+          1.93,
+          2.04,
+          1.9,
+          1.97,
+          2.05,
+          2.09,
+          2.14
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 82,
+        "buildings": 96
+      }
+    },
+    {
+      "id": "map-36",
+      "suite": "map-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 36,
+      "mapCells": 1296,
+      "terrain": {
+        "water": 49,
+        "forest": 205,
+        "grass": 972,
+        "rock": 70
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 100,
+        "houses": 32,
+        "housingMode": "wood",
+        "plots": 60
+      },
+      "placed": {
+        "houses": 32,
+        "plots": 60,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 96
+      },
+      "pop": 100,
+      "popCap": 101,
+      "housed": 95,
+      "renderSlots": 96,
+      "unrendered": 4,
+      "assignedJobs": 30,
+      "states": {
+        "toWork": 30,
+        "idle": 70
+      },
+      "jobs": {
+        "lumber": 2,
+        "plot": 26,
+        "gather": 2,
+        "none": 70
+      },
+      "spawnMs": 11.4,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 2.577,
+        "median": 2.421,
+        "p95": 3.926,
+        "max": 4.02,
+        "total": 30.9,
+        "raw": [
+          2.32,
+          4.02,
+          2.48,
+          3.93,
+          2.23,
+          2.48,
+          2.14,
+          2.57,
+          1.91,
+          2.42,
+          2.23,
+          2.17
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 70,
+        "buildings": 96
+      }
+    },
+    {
+      "id": "map-64",
+      "suite": "map-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 64,
+      "mapCells": 4096,
+      "terrain": {
+        "water": 49,
+        "forest": 721,
+        "grass": 3078,
+        "rock": 248
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 100,
+        "houses": 32,
+        "housingMode": "wood",
+        "plots": 60
+      },
+      "placed": {
+        "houses": 32,
+        "plots": 60,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 96
+      },
+      "pop": 100,
+      "popCap": 101,
+      "housed": 95,
+      "renderSlots": 96,
+      "unrendered": 4,
+      "assignedJobs": 42,
+      "states": {
+        "toWork": 42,
+        "idle": 58
+      },
+      "jobs": {
+        "plot": 38,
+        "gather": 2,
+        "lumber": 2,
+        "none": 58
+      },
+      "spawnMs": 13.4,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 2.741,
+        "median": 2.741,
+        "p95": 2.84,
+        "max": 4.031,
+        "total": 32.9,
+        "raw": [
+          2.8,
+          2.65,
+          2.84,
+          4.03,
+          2.45,
+          2.76,
+          2.27,
+          2.54,
+          2.25,
+          2.73,
+          2.83,
+          2.74
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 58,
+        "buildings": 96
+      }
+    },
+    {
+      "id": "map-96",
+      "suite": "map-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 96,
+      "mapCells": 9216,
+      "terrain": {
+        "water": 49,
+        "forest": 1726,
+        "grass": 6891,
+        "rock": 550
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 100,
+        "houses": 32,
+        "housingMode": "wood",
+        "plots": 60
+      },
+      "placed": {
+        "houses": 32,
+        "plots": 60,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 96
+      },
+      "pop": 100,
+      "popCap": 101,
+      "housed": 95,
+      "renderSlots": 96,
+      "unrendered": 4,
+      "assignedJobs": 58,
+      "states": {
+        "toWork": 58,
+        "idle": 42
+      },
+      "jobs": {
+        "lumber": 2,
+        "gather": 2,
+        "plot": 54,
+        "none": 42
+      },
+      "spawnMs": 11.2,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 2.826,
+        "median": 2.868,
+        "p95": 3.152,
+        "max": 3.313,
+        "total": 33.9,
+        "raw": [
+          2.93,
+          2.9,
+          2.95,
+          3.31,
+          2.85,
+          2.75,
+          3.15,
+          2.7,
+          2.34,
+          2.3,
+          2.85,
+          2.87
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 42,
+        "buildings": 96
+      }
+    },
+    {
+      "id": "plots-40",
+      "suite": "building-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 36,
+      "mapCells": 1296,
+      "terrain": {
+        "water": 49,
+        "forest": 205,
+        "grass": 972,
+        "rock": 70
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 100,
+        "houses": 32,
+        "housingMode": "wood",
+        "plots": 40
+      },
+      "placed": {
+        "houses": 32,
+        "plots": 40,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 76
+      },
+      "pop": 100,
+      "popCap": 101,
+      "housed": 95,
+      "renderSlots": 96,
+      "unrendered": 4,
+      "assignedJobs": 20,
+      "states": {
+        "toWork": 20,
+        "idle": 80
+      },
+      "jobs": {
+        "lumber": 2,
+        "plot": 16,
+        "gather": 2,
+        "none": 80
+      },
+      "spawnMs": 11.2,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 2.146,
+        "median": 2.132,
+        "p95": 2.609,
+        "max": 2.835,
+        "total": 25.8,
+        "raw": [
+          2.11,
+          2.83,
+          2.29,
+          2.61,
+          1.91,
+          2.13,
+          1.89,
+          1.87,
+          1.71,
+          2.18,
+          2.07,
+          2.14
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 80,
+        "buildings": 76
+      }
+    },
+    {
+      "id": "plots-120",
+      "suite": "building-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 36,
+      "mapCells": 1296,
+      "terrain": {
+        "water": 49,
+        "forest": 205,
+        "grass": 972,
+        "rock": 70
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 100,
+        "houses": 32,
+        "housingMode": "wood",
+        "plots": 120
+      },
+      "placed": {
+        "houses": 32,
+        "plots": 120,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 156
+      },
+      "pop": 100,
+      "popCap": 101,
+      "housed": 95,
+      "renderSlots": 96,
+      "unrendered": 4,
+      "assignedJobs": 90,
+      "states": {
+        "toWork": 90,
+        "idle": 10
+      },
+      "jobs": {
+        "lumber": 2,
+        "plot": 86,
+        "gather": 2,
+        "none": 10
+      },
+      "spawnMs": 11.8,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 3.142,
+        "median": 3.154,
+        "p95": 3.622,
+        "max": 4.807,
+        "total": 37.7,
+        "raw": [
+          2.55,
+          2.71,
+          3.59,
+          4.81,
+          3.62,
+          3.19,
+          3.35,
+          3.15,
+          2.81,
+          2.71,
+          2.36,
+          2.85
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 10,
+        "buildings": 156
+      }
+    },
+    {
+      "id": "plots-240",
+      "suite": "building-sweep",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 36,
+      "mapCells": 1296,
+      "terrain": {
+        "water": 49,
+        "forest": 205,
+        "grass": 972,
+        "rock": 70
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 100,
+        "houses": 32,
+        "housingMode": "wood",
+        "plots": 240
+      },
+      "placed": {
+        "houses": 32,
+        "plots": 240,
+        "lumber": 1,
+        "gather": 1,
+        "woodcutter": 1,
+        "totalBuildings": 276
+      },
+      "pop": 100,
+      "popCap": 101,
+      "housed": 95,
+      "renderSlots": 96,
+      "unrendered": 4,
+      "assignedJobs": 100,
+      "states": {
+        "toWork": 100
+      },
+      "jobs": {
+        "plot": 96,
+        "lumber": 2,
+        "gather": 2
+      },
+      "spawnMs": 13.2,
+      "ticks": 12,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 3.034,
+        "median": 2.84,
+        "p95": 3.869,
+        "max": 5.354,
+        "total": 36.4,
+        "raw": [
+          2.68,
+          2.92,
+          2.84,
+          3.87,
+          2.55,
+          3.01,
+          3.22,
+          5.35,
+          2.47,
+          2.66,
+          2.33,
+          2.48
+        ]
+      },
+      "observed": {
+        "time": 1,
+        "season": 0,
+        "food": 49999998.2,
+        "laborIdle": 0,
+        "buildings": 276
+      }
+    }
+  ],
+  "coldProfile500": {
+    "note": "target-500 合成世界首次 stepWorld 的单独 CPU profile（通过 inspector 仅对测时区间采样，500ms 采样间隔）；该次运行分配前120人岗位，其余保持 idle；其余目标世界为全量派岗。",
+    "result": {
+      "id": "target-500",
+      "suite": "target",
+      "synthetic": true,
+      "evidence": "synthetic-performance-only-not-legal-sustainability",
+      "seed": 11,
+      "size": 64,
+      "mapCells": 4096,
+      "terrain": {
+        "water": 49,
+        "forest": 721,
+        "grass": 3078,
+        "rock": 248
+      },
+      "mapLabel": null,
+      "requested": {
+        "pop": 500,
+        "houses": 99,
+        "housingMode": "stone",
+        "plots": 500
+      },
+      "placed": {
+        "houses": 99,
+        "plots": 500,
+        "lumber": 5,
+        "gather": 5,
+        "woodcutter": 5,
+        "totalBuildings": 615
+      },
+      "pop": 500,
+      "popCap": 5,
+      "housed": 5,
+      "renderSlots": 96,
+      "unrendered": 404,
+      "assignedJobs": 120,
+      "states": {
+        "toWork": 384,
+        "idle": 116
+      },
+      "jobs": {
+        "lumber": 10,
+        "plot": 364,
+        "gather": 10,
+        "none": 116
+      },
+      "spawnMs": 51,
+      "ticks": 1,
+      "dt": 0.05,
+      "tickMs": {
+        "mean": 189400.767,
+        "median": 189400.749,
+        "p95": 189400.749,
+        "max": 189400.749,
+        "total": 189400.8,
+        "raw": [
+          189400.75
+        ]
+      },
+      "observed": {
+        "time": 0.1,
+        "season": 0,
+        "food": 49999999.6,
+        "laborIdle": 116,
+        "buildings": 615
+      }
+    },
+    "totalSamples": 336407,
+    "durationMs": 189445.2,
+    "topSelfTime": [
+      {
+        "function": "reachableApproach",
+        "file": "tianyuan-game-module.js",
+        "line": 10137,
+        "samples": 210587,
+        "sharePct": 62.6
+      },
+      {
+        "function": "(anon)",
+        "file": "tianyuan-game-module.js",
+        "line": 10151,
+        "samples": 48995,
+        "sharePct": 14.6
+      },
+      {
+        "function": "passable",
+        "file": "tianyuan-game-module.js",
+        "line": 10139,
+        "samples": 37103,
+        "sharePct": 11.0
+      },
+      {
+        "function": "(garbage collector)",
+        "file": "",
+        "line": -1,
+        "samples": 11280,
+        "sharePct": 3.4
+      },
+      {
+        "function": "(program)",
+        "file": "",
+        "line": -1,
+        "samples": 8126,
+        "sharePct": 2.4
+      },
+      {
+        "function": "buildingApproach",
+        "file": "tianyuan-game-module.js",
+        "line": 10191,
+        "samples": 5744,
+        "sharePct": 1.7
+      },
+      {
+        "function": "walkable",
+        "file": "tianyuan-game-module.js",
+        "line": 10058,
+        "samples": 5711,
+        "sharePct": 1.7
+      },
+      {
+        "function": "travelCost",
+        "file": "tianyuan-game-module.js",
+        "line": 10073,
+        "samples": 2204,
+        "sharePct": 0.7
+      },
+      {
+        "function": "workSpots",
+        "file": "tianyuan-game-module.js",
+        "line": 10158,
+        "samples": 1682,
+        "sharePct": 0.5
+      },
+      {
+        "function": "firewoodProcessingReserve",
+        "file": "tianyuan-game-module.js",
+        "line": 12553,
+        "samples": 1286,
+        "sharePct": 0.4
+      },
+      {
+        "function": "buildingLane",
+        "file": "tianyuan-game-module.js",
+        "line": 3590,
+        "samples": 825,
+        "sharePct": 0.2
+      },
+      {
+        "function": "firewoodHousingStock",
+        "file": "tianyuan-game-module.js",
+        "line": 2622,
+        "samples": 318,
+        "sharePct": 0.1
+      }
+    ]
+  }
+}

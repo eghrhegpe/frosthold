@@ -74,7 +74,7 @@ function runOne(seed,mode){
  if(sim.villagers.length!==5)throw Error('strict opening must start with five villagers');
  if(sim.grid.some(t=>t.road||t.roadSite||t.bridge))throw Error('strict opening must start without roads');
  const plan=clone(sim.grid.frontierLayoutPlan);
- const actions=[],first={},samples=[],notes=[];
+ const actions=[],first={},samples=[],notes=[],growthSeconds={};
  const by=type=>sim.buildings.filter(b=>b.type===type&&!b.removed);
  const forbidIndustry=mode!=='pro';
  const agentApi=forbidIndustry?{
@@ -158,6 +158,9 @@ function runOne(seed,mode){
   if(sim.gameTime+1e-6>=nextDecision){nextDecision=sim.gameTime+5;agent.step();}
   const dt=Math.min(1,horizon-sim.gameTime);
   const r=api.advance(dt);if(!r.ok)throw Error('legal advance failed '+JSON.stringify(r));
+  const go=api.observe(),gb=go.population.growthBlock||{code:'unknown',text:''};
+  const gkey=gb.code==='food'&&gb.text.startsWith('预计收成')?'forecast':(gb.code||'unknown');
+  growthSeconds[gkey]=Math.round(((growthSeconds[gkey]||0)+dt)*1000)/1000;
   mark();
   if(Math.abs(sim.gameTime%90)<1e-6||horizon-sim.gameTime<1e-6){const o=api.observe();samples.push({time:round(o.time),season:o.seasonIndex,pop:o.population.count,health:round(o.population.health,1),food:round(o.resources.food,2),wood:round(o.resources.wood,2),stone:round(o.resources.stone,2),ore:round(o.resources.ore,2),tools:round(o.tools.stock,2),toolWear:round(sim.resources.toolWear,3),firewood:round(o.firewood.housingStock,2),idle:o.labor.idle,plots:o.buildings.filter(b=>b.type==='plot').length,buildings:o.buildings.filter(b=>b.type!=='plot').map(b=>b.type)});}
  }
@@ -173,7 +176,7 @@ function runOne(seed,mode){
  }
  const roleSummary={};for(const [k,v] of Object.entries(roleRows)){const active=v.work+v.haul+v.walk;roleSummary[k]={work:round(v.work,1),haul:round(v.haul,1),walk:round(v.walk,1),wait:round(v.wait,1),idle:round(v.idle,1),other:round(v.other,1),active:round(active,1)};}
  const industryRole=(role)=>{const r=roleRows[role]||{work:0,wait:0,idle:0,haul:0,walk:0};return {work:round(r.work,1),wait:round(r.wait,1),idle:round(r.idle,1),haul:round(r.haul,1),walk:round(r.walk,1)};};
- return {seed,mode,years,horizon,targetPop,wallSeconds:round((performance.now()-wall0)/1000,1),first,samples,bootstrapEnd,buildings:sim.buildings.filter(b=>b.type!=='plot').map(b=>({type:b.type,variant:b.variant??null,progress:round(b.progress,2),complete:b.progress>=1})),final:{time:round(sim.gameTime),resources:clone(api.observe().resources),deliveries:clone(sim.deliveries),toolWear:round(sim.resources.toolWear,4),pop:sim.villagers.length,plots:sim.buildings.filter(b=>b.type==='plot').length},yearsOut:Object.values(yearRoles),roleSummary,industryRoles:{blacksmith:industryRole('blacksmith'),mine:industryRole('mine'),hall:industryRole('hall'),woodcutter:industryRole('woodcutter'),lumber:industryRole('lumber'),gather:industryRole('gather'),farm:industryRole('farm')},actionCounts:actions.reduce((m,a)=>{const k=a.phase+':'+a.action.type+(a.action.building?':'+a.action.building:'');m[k]=(m[k]||0)+1;return m;},{}),notes:notes.slice(0,30),agentNotes:agent.notes.slice(0,40),nativeSaveSha256:crypto.createHash('sha256').update(raw.raw).digest('hex')};
+ return {seed,mode,years,horizon,targetPop,wallSeconds:round((performance.now()-wall0)/1000,1),first,samples,growthSeconds,bootstrapEnd,buildings:sim.buildings.filter(b=>b.type!=='plot').map(b=>({type:b.type,variant:b.variant??null,progress:round(b.progress,2),complete:b.progress>=1})),final:{time:round(sim.gameTime),resources:clone(api.observe().resources),deliveries:clone(sim.deliveries),toolWear:round(sim.resources.toolWear,4),pop:sim.villagers.length,plots:sim.buildings.filter(b=>b.type==='plot').length},yearsOut:Object.values(yearRoles),roleSummary,industryRoles:{blacksmith:industryRole('blacksmith'),mine:industryRole('mine'),hall:industryRole('hall'),woodcutter:industryRole('woodcutter'),lumber:industryRole('lumber'),gather:industryRole('gather'),farm:industryRole('farm')},actionCounts:actions.reduce((m,a)=>{const k=a.phase+':'+a.action.type+(a.action.building?':'+a.action.building:'');m[k]=(m[k]||0)+1;return m;},{}),notes:notes.slice(0,30),agentNotes:agent.notes.slice(0,40),nativeSaveSha256:crypto.createHash('sha256').update(raw.raw).digest('hex')};
 }
 fs.mkdirSync(path.dirname(outPath),{recursive:true});
 const runs=[];
