@@ -75,3 +75,51 @@ node build.mjs
 node tests/depot-ring.mjs          # 6/6
 node tools/test-plan.mjs quick     # 与 3b9ca16 干净的 quick 红绿一致，另加成 depot-ring 通过
 ```
+
+## 第二轮（同日）：旧档提示 + 守卫开销收敛
+
+第一轮留下的三件事里，`explain`/HUD 对旧存档围死无提示、半径 1.65 三处复制、守卫开销 +13ms 已处理；
+自动选址“保留区”仅做“不再推荐封死位”，未加地图可视化。
+
+### 改法
+
+- `src/40-pathfinding.js`
+  - 新增 `depotGeometry()`：交付格（`d≤1.65`）、首选环带（`0.85≤d≤1.65`）、四邻保留区位图、水域格列表
+    只由地图几何决定，首次调用算一次并挂在守卫缓存上。`stockpileApproach` 与 `lessonMillRoute`（`src/52-lesson-diagnostics.js`）
+    都改用这份几何，0.85/1.65 不再是散落魔法数；搬运工每趟不再对 484 格做 `Math.hypot`，只过 5 格环带。
+  - 连通块标记改为走位图 `mask`（每状态算一次 `walkable()`）+ 时间戳数组 `stampArr` 标候选占地（≤9 格），
+    内层循环只碰类型化数组；签名里的栈桥计数只扫水域格，不再整图扫 484 格。
+  - `depotSealReason` 接受 `placeBlockReason` 已展开的 `cells`，同一候选不再算两遍占地。
+  - 新增 `depotSealedNow()`：现状是否已没有任何可走交付格连到村庄（不含村民占位，纯几何）。
+- `src/61-game-api.js`：`gameApiExplainFromObservation` 在 `depotSealedNow()` 为真时追加
+  `{code:'depot_sealed',severity:'high',text:'中央堆场被围死：…（拆掉堵住堆场周围通道的建筑，至少留一格可走）'}`，
+  排在问题列表第一条（AI/CLI/`explain` 都能看到）。
+- `src/10-defs-buildings.js`：`diagnoseWorldSpatialConflicts` 里压入 `depot-sealed` 条目，
+  读档后既有 HUD“空间冲突 N”与总览警示条会自动带出这条文字。
+- `src/30-bootstrap-input.js`：`demolishBuildingCore` 收尾时，若此前已有空间诊断记录则重跑一次，
+  拆掉堵口建筑后 HUD 提示随拆除消失（没诊断过的世界不额外扫图）。
+- `tools/test-matrix.json`：`depot-ring` 选择规则补上 `52-lesson-diagnostics.js`、`30-bootstrap-input.js`。
+
+### 结果
+
+- `tests/depot-ring.mjs` 扩到 **9/9 通过**：D7 旧档围死 → `explain` 有 `depot_sealed`（high）且 `summary` 含该句，
+  空间诊断 `count=1`；拆掉堵口后 `depotSealedNow()` 变假、issue 消失、诊断清零。D8 正常世界无该 issue、诊断 0。
+  D9 拆除后 `worldSpatialDiagnostics` 自动清零。
+- 同机（守卫前基线 `595894e` 干净 worktree vs 本轮）对比，seed 101 开局 + 3 栋已完工建筑：
+  - `api.legalActions({sites:true})`：39.1ms → 43.5~44.6ms（首轮守卫 +13ms，本轮 **+4.8ms**）；
+  - `canPlace` 2000 次：2.3ms → 3.0ms（首轮 6.8→15.3ms，本轮 **+0.7ms**，约 +0.35µs/次）；
+  - `stockpileApproach` 单次：175µs → 130µs（**-26%**，几何缓存顺带收益）；
+  - `observe` / `explain`：2.4ms / 1.95ms 不变。
+- 回归：`budget`、`design-duel`、`persistence-robustness`、`persistence-building-id`、`forestry-managed-slots`、
+  `test-plan`(61/61)、`demolition-rule`、`game-api`、`site-work`、`snapshot`、`save-reliability`、`persistence-farm-plan`、
+  `economy-conservation`、`material-conservation`、`equivalence` 与守卫前基线结果逐条一致。
+- 浏览器审计（Chromium，此前没跑过）：`python3 tests/audit.py frosthold-threejs.html s1 s3 s4 s5 s9`
+  新代码 12/16、基线 12/16，失败集合逐条相同（既有红：`S1.4 seed lumber yard has trees in reach`、`s3/s4/s5` 场景脚本报错），
+  与本次改动无关。
+
+### 审查重点
+
+- `depotSealedNow()` 只表达“几何上可交付格连不到议事厅”，不含村民占位；`explain` 用它做高危提示，不参与放置拦截。
+- 缓存签名新增依赖：`depotGeometry().water` 在首次调用时快照水域格；地形生成后水域不会变化，若将来支持动态改水需重建几何。
+- 拆除后刷新诊断只触发于“已有诊断条目”的世界，避免正常世界每次拆除都全图重扫。
+- `depot-sealed` 借用了既有“旧存档空间冲突”通道，总览文案仍写“旧存档检测到 N 处空间冲突（例如…）”，措辞略泛但可读。

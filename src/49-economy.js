@@ -330,7 +330,7 @@ function firewoodProcessingReserve(){
   if(!b||b.removed||b.progress<1||b.active===false)continue;
   if(typeof isResidentialHeatBuilding==='function'&&isResidentialHeatBuilding(b))continue;
   if(typeof buildingInputEntries!=='function'||typeof buildingInputRoom!=='function')continue;
-  for(const e of buildingInputEntries(b.type))if(e.key==='firewood')total+=Math.max(0,Number(buildingInputRoom(b,'firewood'))||0);
+  for(const e of buildingInputEntries(b.type,b.variant))if(e.key==='firewood')total+=Math.max(0,Number(buildingInputRoom(b,'firewood'))||0);
  }
  return total;
 }
@@ -360,7 +360,7 @@ function jobLimit(b){
   if(!(b.millGrain>0)&&(millableGrain()<=0||flourCommitted()>=flourBufferTarget()-1e-9))return 0;
  }
  if(b.type!=='mill'&&buildingHasInputBuffer(b)&&b.inputs){
-  for(const entry of buildingInputEntries(b.type))
+  for(const entry of buildingInputEntries(b.type,b.variant))
    if(!buildingInputReady(b,entry.key,entry.need))return 0;
  }
  if(b.type!=='mill'&&b.type!=='hall'&&buildingOutputFull(b))return 0;

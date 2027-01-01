@@ -124,14 +124,15 @@ function stockpileApproach(v,anyStore=false){
   if(w!==v&&['return','toSupply'].includes(w.state)&&w.path?.length)spots.push(w.path.at(-1));
  }
  const candidates=[];
- for(const t of grid){
-  const d=Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z);
-  if(depotEligible&&d<=1.65&&d>=.85&&freeStation(spots,t.wx,t.wz))candidates.push({x:t.wx,z:t.wz});
+ const geom=depotGeometry();
+ if(depotEligible)for(const k of geom.ring){
+  const t=grid[k];
+  if(freeStation(spots,t.wx,t.wz))candidates.push({x:t.wx,z:t.wz});
  }
  // Search all food stops in one weighted traversal, including shared fallback stops.
  const extra=[];
  if(v.lot?.foodKind)for(const b of buildings){
-  if(b.type!=='granary'||b.progress!==1||!eligible(b))continue;
+  if((b.type!=='granary'&&b.type!=='barn')||b.progress!==1||!eligible(b))continue;
   for(const side of [-1,1])for(const offset of [-.5,.5]){
    extra.push({x:b.x+side*1.5,z:b.z+offset,store:b},{x:b.x+offset,z:b.z+side*1.5,store:b});
   }
@@ -140,8 +141,8 @@ function stockpileApproach(v,anyStore=false){
  const free=reachableApproach(v,candidates);
  if(free)return free;
  // In a packed village allow a shared stop instead of starving construction.
- return reachableApproach(v,grid.filter(t=>depotEligible&&Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z)<=1.65)
-  .map(t=>({x:t.wx,z:t.wz})).concat(extra));
+ if(!depotEligible)return reachableApproach(v,extra);
+ return reachableApproach(v,geom.depot.map(k=>({x:grid[k].wx,z:grid[k].wz})).concat(extra));
 }
 // 放置守卫：堆场交付落点与 stockpileApproach 同一口径（距堆场中心 1.65 格内的可走格）。
 // 施工期间占地格一律不可走（耕地/农田也要等完工才可走），所以只要施工态下从议事厅走不到任何交付格，
@@ -150,24 +151,48 @@ function stockpileApproach(v,anyStore=false){
 // 性能：现状连通块按世界状态缓存；“村庄可达区”取与议事厅相邻的最大连通块（围死时堆场口袋虽与议事厅
 // 角格相邻，只是独立小块）。候选占地不碰交付格及其四邻时直接放行，只有碰到的才在扣除占地后重标一次连通块。
 var DEPOT_GUARD=null; // 延迟到首次调用再建：30-bootstrap 开局就会 placeBuilding，早于本文件顶层 const 求值
+// 堆场几何（交付格、首选环带、保留区）只由地图尺寸与格心坐标决定，算一次即可：
+// 既统一了 0.85/1.65 两处半径口径，也把 stockpileApproach 每趟 484 格 Math.hypot 的循环降成 8 格。
+function depotGeometry(){
+ if(DEPOT_GUARD&&DEPOT_GUARD.W===GRID_W&&DEPOT_GUARD.H===GRID_H&&DEPOT_GUARD.depot)return DEPOT_GUARD;
+ const W=GRID_W,H=GRID_H,N=W*H;
+ const g={W,H,near:new Uint8Array(N),depot:[],ring:[],candidates:[],water:[]};
+ for(let k=0;k<N;k++){
+  const t=grid[k];if(!t)continue;
+  if(t.type==='water'||t.bridge)g.water.push(k);
+  const d=Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z);
+  if(d>1.65)continue;
+  g.depot.push(k);
+  if(d>=.85)g.ring.push(k);
+  for(const [dx,dz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+   const x=t.x+dx,z=t.z+dz;if(x>=0&&z>=0&&x<W&&z<H)g.near[z*W+x]=1;
+  }
+ }
+ if(!DEPOT_GUARD)DEPOT_GUARD={sig:null,comp:null,mask:null,scratch:null,q:null,stampArr:null,stamp:0,village:-1};
+ Object.assign(DEPOT_GUARD,g);
+ return DEPOT_GUARD;
+}
 function depotGuardSignature(){
  let h=(buildings.length*31+clearedRock.size)|0;
  for(const b of buildings)if(b)h=(h*31+(b.id*7+(b.removed?3:b.progress>=1?1:0)+(b.rot||0)*13))|0;
- let bridges=0;for(const t of grid)if(t.bridge)bridges++;
+ // 桥只可能出现在水域格上：只扫水域列表，不再整图扫 484 格。
+ let bridges=0;const water=depotGeometry().water;
+ for(let i=0;i<water.length;i++)if(grid[water[i]].bridge)bridges++;
  return h*131+bridges;
 }
-function depotLabelComponents(comp,q,blocked,W,H){
+// 连通块标记：walkMask 是当前状态的 walkable 位图，blockStamp 用时间戳数组标候选占地（≤9 格），
+// 内层循环只碰类型化数组，不再反复调用 walkable()/Set.has()。
+function depotLabelComponents(comp,q,mask,W,H,blockStamp,stamp){
  const N=W*H;comp.fill(-1);const sizes=[];
  for(let k0=0;k0<N;k0++){
-  if(comp[k0]>=0||(blocked&&blocked.has(k0)))continue;
-  const x0=k0%W,z0=(k0-x0)/W;if(!walkable(x0,z0))continue;
+  if(comp[k0]>=0||!mask[k0]||(blockStamp&&blockStamp[k0]===stamp))continue;
   const id=sizes.length;let head=0,tail=0;q[tail++]=k0;comp[k0]=id;
   while(head<tail){
-   const k=q[head++],x=k%W,z=(k-x)/W;
-   if(x>0){const nk=k-1;if(comp[nk]<0&&!(blocked&&blocked.has(nk))&&walkable(x-1,z)){comp[nk]=id;q[tail++]=nk}}
-   if(x<W-1){const nk=k+1;if(comp[nk]<0&&!(blocked&&blocked.has(nk))&&walkable(x+1,z)){comp[nk]=id;q[tail++]=nk}}
-   if(z>0){const nk=k-W;if(comp[nk]<0&&!(blocked&&blocked.has(nk))&&walkable(x,z-1)){comp[nk]=id;q[tail++]=nk}}
-   if(z<H-1){const nk=k+W;if(comp[nk]<0&&!(blocked&&blocked.has(nk))&&walkable(x,z+1)){comp[nk]=id;q[tail++]=nk}}
+   const k=q[head++],x=k%W;
+   if(x>0){const nk=k-1;if(comp[nk]<0&&mask[nk]&&!(blockStamp&&blockStamp[nk]===stamp)){comp[nk]=id;q[tail++]=nk}}
+   if(x<W-1){const nk=k+1;if(comp[nk]<0&&mask[nk]&&!(blockStamp&&blockStamp[nk]===stamp)){comp[nk]=id;q[tail++]=nk}}
+   if(k>=W){const nk=k-W;if(comp[nk]<0&&mask[nk]&&!(blockStamp&&blockStamp[nk]===stamp)){comp[nk]=id;q[tail++]=nk}}
+   if(k<N-W){const nk=k+W;if(comp[nk]<0&&mask[nk]&&!(blockStamp&&blockStamp[nk]===stamp)){comp[nk]=id;q[tail++]=nk}}
   }
   sizes.push(tail);
  }
@@ -188,39 +213,40 @@ function depotVillageComp(comp,sizes,W,H){
  return village;
 }
 function depotGuardState(){
- if(!DEPOT_GUARD)DEPOT_GUARD={sig:'',comp:null,scratch:null,q:null,village:-1,zone:null,depot:null};
+ const G=depotGeometry();
  const sig=depotGuardSignature();
- if(DEPOT_GUARD.sig===sig&&DEPOT_GUARD.comp)return DEPOT_GUARD;
+ if(G.sig===sig&&G.comp)return G;
  const W=GRID_W,H=GRID_H,N=W*H;
- if(!DEPOT_GUARD.comp||DEPOT_GUARD.comp.length!==N){DEPOT_GUARD.comp=new Int32Array(N);DEPOT_GUARD.scratch=new Int32Array(N);DEPOT_GUARD.q=new Int32Array(N);}
- const sizes=depotLabelComponents(DEPOT_GUARD.comp,DEPOT_GUARD.q,null,W,H);
- DEPOT_GUARD.village=depotVillageComp(DEPOT_GUARD.comp,sizes,W,H);
- const zone=new Set(),depot=[];
- for(const t of grid){
-  if(Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z)>1.65)continue;
-  depot.push(t.z*W+t.x);
-  for(const [dx,dz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
-   const x=t.x+dx,z=t.z+dz;if(x>=0&&z>=0&&x<W&&z<H)zone.add(z*W+x);
-  }
- }
- DEPOT_GUARD.sig=sig;DEPOT_GUARD.zone=zone;DEPOT_GUARD.depot=depot;
- return DEPOT_GUARD;
+ if(!G.comp||G.comp.length!==N){G.comp=new Int32Array(N);G.mask=new Uint8Array(N);G.scratch=new Int32Array(N);G.q=new Int32Array(N);G.stampArr=new Int32Array(N);G.stamp=0;}
+ for(let k=0;k<N;k++){const x=k%W;G.mask[k]=walkable(x,(k-x)/W)?1:0;}
+ const sizes=depotLabelComponents(G.comp,G.q,G.mask,W,H,null,0);
+ G.village=depotVillageComp(G.comp,sizes,W,H);
+ G.sig=sig;
+ return G;
 }
-function depotSealReason(type,x,z,rot){
- const cells=footprintCells(type,x,z,rot);
+// 现状是否已经没有任何可走交付格连到村庄（旧存档读入后的真实状态；不依赖村民占位）。
+function depotSealedNow(){
+ const G=depotGuardState(),village=G.village;
+ if(village<0)return false;
+ for(const k of G.depot)if(G.comp[k]===village)return false;
+ return true;
+}
+// cells 由 placeBlockReason 传入（同一格列表不再重复算一遍）；独立调用时省略则自行展开。
+function depotSealReason(type,x,z,rot,cells=null){
+ cells=cells||footprintCells(type,x,z,rot);
  if(!cells.length||cells.some(t=>!t))return '';
- const st=depotGuardState(),W=GRID_W,H=GRID_H,village=st.village;
+ const G=depotGuardState(),W=GRID_W,H=GRID_H,village=G.village;
  if(village<0)return ''; // 没有议事厅或议事厅四周不可走：不做推断
  let beforeOk=false;
- for(const k of st.depot)if(st.comp[k]===village){beforeOk=true;break}
+ for(const k of G.depot)if(G.comp[k]===village){beforeOk=true;break}
  if(!beforeOk)return ''; // 旧存档现状已经围死：不再加码拦截
- const blocked=new Set();let nearby=false;
- for(const c of cells){const k=c.z*W+c.x;blocked.add(k);if(st.zone.has(k))nearby=true}
+ const stamp=++G.stamp,blk=G.stampArr;let nearby=false;
+ for(const c of cells){const k=c.z*W+c.x;blk[k]=stamp;if(G.near[k])nearby=true}
  if(!nearby)return ''; // 不碰交付格及其四邻：交付格的可达性不变
- const sizes=depotLabelComponents(st.scratch,st.q,blocked,W,H);
- const after=depotVillageComp(st.scratch,sizes,W,H);
+ const sizes=depotLabelComponents(G.scratch,G.q,G.mask,W,H,blk,stamp);
+ const after=depotVillageComp(G.scratch,sizes,W,H);
  if(after<0)return ''; // 放置后议事厅四周也不可走：无法判定，不拦截
- for(const k of st.depot)if(st.scratch[k]===after)return '';
+ for(const k of G.depot)if(G.scratch[k]===after)return '';
  return '会把中央堆场围死：施工期间堆场周围没有任何可走的交付格（至少留一条能走到堆场的通道）';
 }
 function sendVillager(v,x,z,state,job=null,route=null){

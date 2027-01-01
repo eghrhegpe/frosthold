@@ -13,9 +13,9 @@ function lessonMillRoute(x,z,rot=0){
    ends.push({x:t.wx+dx,z:t.wz+dz});
  }
  let route=null;
- for(const t of grid){
-  const d=Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z);
-  if(d<.85||d>1.65||cells.includes(t)||!walkable(t.x,t.z))continue;
+ for(const k of depotGeometry().ring){
+  const t=grid[k];
+  if(cells.includes(t)||!walkable(t.x,t.z))continue;
   const ap=reachableApproach({x:t.wx,z:t.wz},ends);
   if(ap&&(!route||ap.pathCost<route.pathCost))route=ap;
  }

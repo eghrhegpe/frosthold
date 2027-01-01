@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 
 const SEAL_WHY='会把中央堆场围死：施工期间堆场周围没有任何可走的交付格（至少留一条能走到堆场的通道）';
-const PROBE='Object.assign(GameAPI,{__depotProbe:{stockpileApproach,foodDeliveryApproach,walkable,depotCenter}});';
+const PROBE='Object.assign(GameAPI,{__depotProbe:{stockpileApproach,foodDeliveryApproach,walkable,depotCenter,depotSealedNow,diagnoseWorldSpatialConflicts,spatial:()=>worldSpatialDiagnostics}});';
 const boot=()=>bootGame(101,{challenge:true,tutorial:false,experimentPatch:PROBE});
 const depotTiles=sim=>Array.from(sim.grid).filter(t=>Math.hypot(t.wx-1.8,t.wz-1.8)<=1.65);
 // 真实 free 放置并立即按竣工态记账，模拟玩家先建好的建筑。
@@ -90,4 +90,39 @@ test('D6 守卫只说一次原因、不改写已有规则：中心格/重叠原�
  assert.equal(sim.placeBlockReason('house',99,99,0),'超出地图边界');
 });
 
-console.log(`depot-ring: ${passed}/6 passed`);
+test('D7 旧存档已围死：explain 报 depot_sealed（高危）、空间诊断进 HUD 列表；拆掉堵口后消失',()=>{
+ const h=nearlySealed(),sim=h.sim,p=h.api.__depotProbe;
+ assert.equal(p.depotSealedNow(),false,'nearly sealed but still reachable by the walkable plot tile');
+ assert.ok(!h.api.explain().issues.some(i=>i.code==='depot_sealed'),'healthy world has no depot_sealed issue');
+ sim.seedBuild('plot',2,0);const blocker=sim.buildings.at(-1);blocker.progress=0;
+ assert.equal(p.depotSealedNow(),true);
+ const ex=h.api.explain();
+ const hit=ex.issues.find(i=>i.code==='depot_sealed');
+ assert.ok(hit,'explain surfaces depot_sealed');assert.equal(hit.severity,'high');assert.match(hit.text,/中央堆场被围死/);
+ assert.ok(ex.summary.includes(hit.text));
+ const diag=p.diagnoseWorldSpatialConflicts();
+ assert.equal(diag.items.filter(i=>i.kind==='depot-sealed').length,1,'spatial diagnostics lists the sealed depot for HUD/总览');
+ assert.equal(diag.count,1);
+ assert.equal(sim.demolishBuildingCore(blocker,{}).ok,true,'demolish the blocking plot site');
+ assert.equal(p.depotSealedNow(),false);
+ assert.ok(!h.api.explain().issues.some(i=>i.code==='depot_sealed'),'issue clears after unsealing');
+ assert.equal(p.diagnoseWorldSpatialConflicts().count,0);
+});
+
+test('D9 拆除刷新 HUD 空间诊断：拆掉堵口建筑后世界自带的“空间冲突”计数随之清零',()=>{
+ const h=nearlySealed(),sim=h.sim,p=h.api.__depotProbe;
+ sim.seedBuild('plot',2,0);const blocker=sim.buildings.at(-1);blocker.progress=0;
+ assert.equal(p.diagnoseWorldSpatialConflicts().count,1);
+ assert.equal(sim.demolishBuildingCore(blocker,{}).ok,true);
+ assert.equal(p.spatial().count,0,'demolish refreshes the stored diagnostics the HUD reads');
+});
+
+test('D8 守卫与诊断不改变正常世界的 explain 与空间诊断',()=>{
+ const h=boot();
+ const ex=h.api.explain();
+ assert.ok(!ex.issues.some(i=>i.code==='depot_sealed'));
+ assert.equal(h.api.__depotProbe.diagnoseWorldSpatialConflicts().count,0);
+ assert.equal(h.api.__depotProbe.depotSealedNow(),false);
+});
+
+console.log(`depot-ring: ${passed}/9 passed`);

@@ -47,6 +47,14 @@ const granaryUpgrade={action:'upgradeGranary',variant:'raised',label:'高架粮�
  workLabel:'粮仓扩建',duringWork:'施工期间照常收发'};
 const houseUpgrade={action:'upgradeHouse',variant:'stone',label:buildingDefs.stoneHouse.label,stone:stoneUpgradeCost,
  workLabel:'石基改造',duringWork:'施工期间可正常居住'};
+const blacksmithUpgrade={action:'upgradeBlacksmith',variant:'sortingRack',label:'分料架铁匠铺',stone:entityMaterialsEnabled()?2:8,refill:{ore:4,wood:2},
+ workLabel:'分料架改造',duringWork:'施工期间照常锻造'};
+const buildingUpgradeActions=[houseUpgrade.action,granaryUpgrade.action,blacksmithUpgrade.action];
+// 升级变体的单次补料量：普通批次 = entry.batch；升级后按 refill 覆写（容量与开工所需 need 不变）。
+function buildingUpgradeRefill(type,variant,key,batch){
+ if(type==='blacksmith'&&variant===blacksmithUpgrade.variant&&blacksmithUpgrade.refill[key])return blacksmithUpgrade.refill[key];
+ return batch;
+}
 const granaryCapacity=buildingDefs.granary.storageCapacity;
 buildingDefs.granary.desc=`本仓可储存合计 ${granaryCapacity} 原粮、面粉与即食口粮。${buildingDefs.granary.desc}`;
 function granaryCapacityFor(variant){
@@ -54,16 +62,17 @@ function granaryCapacityFor(variant){
 }
 function buildingUpgrade(b){
  if(!b||b.removed||!(b.progress>=1)||houseVariant(b))return null;
- return b.type==='house'?houseUpgrade:b.type==='granary'?granaryUpgrade:null;
+ return b.type==='house'?houseUpgrade:b.type==='granary'?granaryUpgrade:b.type==='blacksmith'?blacksmithUpgrade:null;
 }
 function buildingUpgradeEffect(upgrade){
- return upgrade===granaryUpgrade
-  ?`仓容 +${upgrade.capacityBonusPct}%（${granaryCapacity} → ${granaryCapacityFor(upgrade.variant)}）`
-  :`床位 ${buildingDefs.house.beds} → ${buildingDefs.stoneHouse.beds} 人`;
+ if(upgrade===granaryUpgrade)return `仓容 +${upgrade.capacityBonusPct}%（${granaryCapacity} → ${granaryCapacityFor(upgrade.variant)}）`;
+ if(upgrade===blacksmithUpgrade)return entityMaterialsEnabled()?'单次补料 1 炉 → 2 炉（铁矿石 2 → 4、木材 1 → 2）':'单次补料 1 炉 → 2 炉（铁矿石 2 → 4）';
+ return `床位 ${buildingDefs.house.beds} → ${buildingDefs.stoneHouse.beds} 人`;
 }
 // 升级页的前后对比行：与 buildingUpgradeEffect 共用同一组定义，界面不再自己推导数值。
 function buildingUpgradeRows(upgrade){
  if(upgrade===granaryUpgrade)return [{label:'仓容',from:String(granaryCapacity),to:String(granaryCapacityFor(upgrade.variant)),unit:''}];
+ if(upgrade===blacksmithUpgrade)return entityMaterialsEnabled()?[{label:'单次补料',from:'1 炉（2 矿 + 1 木）',to:'2 炉（4 矿 + 2 木）',unit:''}]:[{label:'单次补料',from:'1 炉（2 矿）',to:'2 炉（4 矿）',unit:''}];
  return [{label:'床位',from:String(buildingDefs.house.beds),to:String(buildingDefs.stoneHouse.beds),unit:'人'}];
 }
 function finishBuildingUpgrade(b){
@@ -218,6 +227,7 @@ function diagnoseWorldSpatialConflicts(){
  for(const t of grid){
   if(t.road&&t.type==='water'&&!t.bridge)push('road-on-water',`道路穿过水域 (${t.wx},${t.wz})`,t,[]);
  }
+ if(typeof depotSealedNow==='function'&&depotSealedNow())push('depot-sealed','中央堆场被围死：没有任何可走的交付格，搬运工走不到堆场、全村的货都送不进去（拆掉堵住堆场周围通道的建筑）',null,[]);
  worldSpatialDiagnostics={count:items.length,items:items.slice(0,20),truncated:items.length>20,checkedAt:Date.now()};
  return worldSpatialDiagnostics;
 }
@@ -237,7 +247,7 @@ function placeBlockReason(type,x,z,rot){
  const kind=buildingSpaceKind(type);
  for(const t of cells){const why=spaceCompatReason(kind,t);if(why)return why}
  if(cells.some(t=>t.x===Math.floor(depotCenter.x+HALF_W)&&t.z===Math.floor(depotCenter.z+HALF_H)))return '这里被中央堆场占用';
- const sealWhy=depotSealReason(type,x,z,rot);if(sealWhy)return sealWhy;
+ const sealWhy=depotSealReason(type,x,z,rot,cells);if(sealWhy)return sealWhy;
  if(type==='mill'&&!cells.some(c=>grid.some(t=>t.type==='water'&&Math.abs(t.x-c.x)+Math.abs(t.z-c.z)===1)))return '水磨需要紧邻水域';
  if(type==='gather'&&forestHabitatCount(x,z)<3)return '采集小屋需要附近有至少 3 片森林';
  let heights=cells.map(c=>c.y);

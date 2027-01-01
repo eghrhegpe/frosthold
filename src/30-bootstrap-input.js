@@ -323,6 +323,8 @@ function demolishBuildingCore(b,opts={}){
  }
  if(displacedHomes.length)reassignDisplacedHomes(displacedHomes); // 容量守卫通过后，把被拆民居居民改派到剩余空床
  syncDrops();
+ // 拆掉堵口建筑后刷新旧存档空间诊断，HUD 的“空间冲突”提示随拆除消失（没诊断过的世界不额外扫图）。
+ if(typeof diagnoseWorldSpatialConflicts==='function'&&typeof worldSpatialDiagnostics==='object'&&worldSpatialDiagnostics&&worldSpatialDiagnostics.count)diagnoseWorldSpatialConflicts();
  return {ok:true,refund,id:b.id,type:b.type};
 }
 function demolishSelected(){
