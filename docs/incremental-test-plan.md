@@ -34,7 +34,7 @@
 
 `tests/harness.py` 使用 `.git/frosthold-browser.lock` 与同目录 `.queue/*.ticket`：等待者先登记时间戳票，仅队首尝试持锁，短探针无法反复插队；等待分两阶段计时（排队等待、等待当前持有者释放），默认各最多 300 秒，超时会带 `phase`、排队位置、持有者、已等时长。等待者超时/退出会清理自己的票，持有者崩溃后下个等待者会确认 PID 已死并破锁。
 
-分支日常：`npm run test:changed -- --base=origin/main`（默认复用）；合并：在主 worktree `main` 上跑累计 `--base=last-verified --record-base`，对多个分支影响的测试组按 id 去重；凭证只在输入指纹完全一致时复用，且外部浏览器组从不复用；干净树全部通过、HEAD/树/祖先关系复核后才推进基线，避免连续合并遗漏早期提交。缺少基线时 `--base=last-verified` 直接报错，不静默回退 `HEAD~1`。
+分支日常：`npm run test:changed -- --base=origin/main`（默认复用）；合并：在主 worktree `main` 上跑累计 `--base=last-verified --record-base`，对多个分支影响的测试组按 id 去重；凭证只在输入指纹完全一致时复用，且外部浏览器组从不复用；干净树全部通过、HEAD/树/祖先关系复核后才推进基线，避免连续合并遗漏早期提交。缺少基线时 `--base=last-verified` 直接报错，不静默回退 `HEAD~1`。已有基线时显式 base 必须等于可信基线 head（防止跳过未验证提交）；确需重建用 `full --base=<commit> --record-base --reset-baseline`；推进在基线锁内重新读取并 CAS 校验，多个进程同时推进只有一个成功。
 
 ## 已验证及成本（历史与本次实测分开）
 
