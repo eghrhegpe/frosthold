@@ -227,7 +227,7 @@ function directJob(type,input,mutate=null) {
   // Fixture resources and completed buildings are deliberately controlled unit-test inputs.
   // Actual production callbacks still run unmodified (except named negative controls below).
   for(const [type,input,delta] of [
-    ['woodcutter',{wood:2},{wood:-2,firewood:2.6}],
+    ['woodcutter',{wood:2},{wood:-2,firewood:4}],
     ['blacksmith',{ore:2,wood:1},{ore:-2,wood:-1,tools:1}],
     ['tailor',{leather:2},{leather:-2,clothes:1}],
     ['bakery',{flour:2,firewood:1},{flour:-2,firewood:-1,food:3}],
@@ -246,7 +246,7 @@ function directJob(type,input,mutate=null) {
   const over=directJob('woodcutter',{wood:2},f=>{
     f.sim.injectExtraDropForTest('firewood',1);return f.rule.work;
   });
-  check('EC4 negative 超产柴 +1 被独立配方拒绝',!!over.ok&&!over.matched&&Math.abs(over.actual.firewood-3.6)<1e-6&&Math.abs(over.expected.firewood-2.6)<1e-6,over);
+  check('EC4 negative 超产柴 +1 被独立配方拒绝',!!over.ok&&!over.matched&&Math.abs(over.actual.firewood-5)<1e-6&&Math.abs(over.expected.firewood-4)<1e-6,over);
   const stolen=directJob('woodcutter',{wood:1},f=>{
     const orig=f.rule.work;return function(v,b){const ok=orig.call(this,v,b);if(!ok)b.inputs.wood-=.5;return ok;};
   });

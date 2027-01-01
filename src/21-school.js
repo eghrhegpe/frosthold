@@ -271,7 +271,7 @@ function schoolRegisterUI(){
       '3×3，1 个教师岗位。2 年成年，未成年不能上岗；儿童入学累计学习约 24 秒后毕业，受教育成年工人产量 +20%。']);
   }
   if(!p2.pages.productionTypes.includes('school'))p2.pages.productionTypes.push('school');
-  p2.pages.productionDesc.school='学校：教师每周期招收或培养一名儿童，累计约 24 秒毕业；未成年不能上岗，受教育成年工人产量 ×1.2（普通工种与工具产量倍率叠乘；工具只影响农田播收工时）。';
+  p2.pages.productionDesc.school='学校：教师每周期招收或培养一名儿童，累计约 24 秒毕业；未成年不能上岗，受教育成年工人产量 ×1.2（仍与各产业对应倍率叠乘；工具仅影响农田和劈柴工时）。';
   if(!p2.pages.overviewLines.some(fn=>fn.__schoolLine)){
     const line=function schoolOverviewLine(){
       const kids=villagers.filter(v=>peopleEnabled()&&peopleIsMinor(v)&&!peopleIsEducated(v)).length;

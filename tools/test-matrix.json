@@ -81,6 +81,10 @@
         [
           "node",
           "tests/tool-coverage.mjs"
+        ],
+        [
+          "node",
+          "tests/woodcutter-speed.mjs"
         ]
       ],
       "coverage": {
@@ -809,6 +813,11 @@
       "match": "^tests/tool-coverage\\.mjs$",
       "groups": ["economy-quick"],
       "reason": "planned and execution tool coverage, epoch and API"
+    },
+    {
+      "match": "^tests/woodcutter-speed\\.mjs$",
+      "groups": ["economy-quick"],
+      "reason": "woodcutter physical batch and dynamic tool work duration"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",

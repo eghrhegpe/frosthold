@@ -135,8 +135,8 @@ p2.jobs.blacksmith={
 
 
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
-// 非工具产量因素共享一处；普通工种仍从工具倍率开始按原次序乘算。
-// 农田工具已影响播收工时，不再重复降低每畦产量。霜害标记仅在本次收获消费一次。
+// 非工具产量因素共享一处；尚未迁移的工种仍从工具倍率开始按原次序乘算。
+// 农田和劈柴的工具仅影响工时，不重复降低每批产量；霜害标记仅在收获消费一次。
 function applyNonToolYieldFactors(v,b,mult=1){
   if(typeof schoolYieldFactor==='function')mult*=schoolYieldFactor(v);
   if(typeof marketYieldFactor==='function')mult*=marketYieldFactor(v);
@@ -144,7 +144,8 @@ function applyNonToolYieldFactors(v,b,mult=1){
   return mult;
 }
 p2.yieldMult=function(v,b){return applyNonToolYieldFactors(v,b,p2ToolMult())};
-p2.fieldYieldMult=function(v,b){return applyNonToolYieldFactors(v,b)};
+p2.nonToolYieldMult=function(v,b){return applyNonToolYieldFactors(v,b)};
+p2.fieldYieldMult=p2.nonToolYieldMult;
 p2.afterCycle=(v,b,wear=1)=>{
   if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
   if(resources.tools>0){
