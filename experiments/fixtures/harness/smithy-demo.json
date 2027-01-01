@@ -1,0 +1,385 @@
+{
+  "scenario": "P30-industry",
+  "duration": 120,
+  "variants": [
+    "base",
+    "logistics",
+    "upgrade"
+  ],
+  "seeds": [
+    37
+  ],
+  "jobs": 3,
+  "wallMs": 4090.7,
+  "results": [
+    {
+      "variant": "base",
+      "seed": 37,
+      "scenario": "P30-industry",
+      "duration": 120,
+      "params": {},
+      "restoreMs": 38,
+      "runMs": 3684.6,
+      "wallMs": 3820.9,
+      "result": {
+        "time": 1437.6,
+        "year": 4,
+        "seasonIndex": 3,
+        "pop": 12,
+        "popCap": 17,
+        "health": 92.8,
+        "happiness": 74.6,
+        "resources": {
+          "food": 20.37,
+          "grain": 5.7,
+          "flour": 0,
+          "bread": 0,
+          "wood": 40,
+          "stone": 5,
+          "firewood": 15.26,
+          "tools": 8,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "tools": {
+          "stock": 8,
+          "posts": 12,
+          "coverage": 0.667,
+          "mult": 1,
+          "actualCoverage": 1,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 36
+        },
+        "labor": {
+          "total": 12,
+          "ready": 12,
+          "working": 3,
+          "traveling": 5,
+          "idle": 4,
+          "settling": 0,
+          "assigned": 5,
+          "planned": 8,
+          "buildingsWithOpenJobs": [
+            2,
+            12
+          ]
+        },
+        "buildings": {
+          "total": 29,
+          "complete": 29,
+          "byType": {
+            "hall": 1,
+            "plot": 16,
+            "lumber": 2,
+            "gather": 1,
+            "house": 4,
+            "woodcutter": 1,
+            "granary": 1,
+            "mill": 1,
+            "mine": 1,
+            "blacksmith": 1
+          }
+        },
+        "production": {
+          "targets": {
+            "firewood": {
+              "stock": 18.414600000000817,
+              "target": 15.120000000000001,
+              "pending": null
+            },
+            "tools": {
+              "stock": 9,
+              "target": 13,
+              "pending": 1
+            },
+            "ore": {
+              "stock": 2,
+              "target": 8,
+              "pending": 2
+            },
+            "bakery": {
+              "stock": 5.7013333333642375,
+              "target": 72,
+              "pending": 0
+            }
+          }
+        },
+        "delivered": {
+          "food": 45,
+          "flour": 0,
+          "wood": 120,
+          "stone": 19,
+          "firewood": 48,
+          "ore": 24,
+          "tools": 10,
+          "leather": 0,
+          "clothes": 0,
+          "rawGrain": 320
+        },
+        "variant": "base",
+        "probe": {
+          "blacksmithLots": 9,
+          "oreAmount": 8,
+          "woodAmount": 5
+        },
+        "blacksmith": [
+          {
+            "id": 29,
+            "variant": null,
+            "inputs": {
+              "ore": 0,
+              "wood": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "variant": "logistics",
+      "seed": 37,
+      "scenario": "P30-industry",
+      "duration": 120,
+      "params": {},
+      "restoreMs": 37.3,
+      "runMs": 3772,
+      "wallMs": 3915.6,
+      "result": {
+        "time": 1437.6,
+        "year": 4,
+        "seasonIndex": 3,
+        "pop": 12,
+        "popCap": 17,
+        "health": 92.8,
+        "happiness": 74.6,
+        "resources": {
+          "food": 20.37,
+          "grain": 5.7,
+          "flour": 0,
+          "bread": 0,
+          "wood": 40,
+          "stone": 5,
+          "firewood": 15.26,
+          "tools": 8,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "tools": {
+          "stock": 8,
+          "posts": 12,
+          "coverage": 0.667,
+          "mult": 1,
+          "actualCoverage": 1,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 36
+        },
+        "labor": {
+          "total": 12,
+          "ready": 12,
+          "working": 3,
+          "traveling": 5,
+          "idle": 4,
+          "settling": 0,
+          "assigned": 5,
+          "planned": 8,
+          "buildingsWithOpenJobs": [
+            2,
+            12
+          ]
+        },
+        "buildings": {
+          "total": 29,
+          "complete": 29,
+          "byType": {
+            "hall": 1,
+            "plot": 16,
+            "lumber": 2,
+            "gather": 1,
+            "house": 4,
+            "woodcutter": 1,
+            "granary": 1,
+            "mill": 1,
+            "mine": 1,
+            "blacksmith": 1
+          }
+        },
+        "production": {
+          "targets": {
+            "firewood": {
+              "stock": 18.414600000000817,
+              "target": 15.120000000000001,
+              "pending": null
+            },
+            "tools": {
+              "stock": 9,
+              "target": 13,
+              "pending": 1
+            },
+            "ore": {
+              "stock": 2,
+              "target": 8,
+              "pending": 2
+            },
+            "bakery": {
+              "stock": 5.7013333333642375,
+              "target": 72,
+              "pending": 0
+            }
+          }
+        },
+        "delivered": {
+          "food": 45,
+          "flour": 0,
+          "wood": 120,
+          "stone": 19,
+          "firewood": 48,
+          "ore": 24,
+          "tools": 10,
+          "leather": 0,
+          "clothes": 0,
+          "rawGrain": 320
+        },
+        "variant": "logistics",
+        "probe": {
+          "blacksmithLots": 9,
+          "oreAmount": 8,
+          "woodAmount": 5
+        },
+        "blacksmith": [
+          {
+            "id": 29,
+            "variant": null,
+            "inputs": {
+              "ore": 0,
+              "wood": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "variant": "upgrade",
+      "seed": 37,
+      "scenario": "P30-industry",
+      "duration": 120,
+      "params": {},
+      "restoreMs": 39,
+      "runMs": 3471.4,
+      "wallMs": 3609.1,
+      "result": {
+        "time": 1437.6,
+        "year": 4,
+        "seasonIndex": 3,
+        "pop": 12,
+        "popCap": 17,
+        "health": 92.9,
+        "happiness": 74.6,
+        "resources": {
+          "food": 20.87,
+          "grain": 5.87,
+          "flour": 0,
+          "bread": 0,
+          "wood": 40,
+          "stone": 3,
+          "firewood": 15.26,
+          "tools": 8,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "tools": {
+          "stock": 8,
+          "posts": 12,
+          "coverage": 0.667,
+          "mult": 1,
+          "actualCoverage": 1,
+          "wearPerTool": 40,
+          "wearRemainingToLoss": 33
+        },
+        "labor": {
+          "total": 12,
+          "ready": 12,
+          "working": 2,
+          "traveling": 8,
+          "idle": 2,
+          "settling": 0,
+          "assigned": 5,
+          "planned": 8,
+          "buildingsWithOpenJobs": [
+            2,
+            12
+          ]
+        },
+        "buildings": {
+          "total": 29,
+          "complete": 29,
+          "byType": {
+            "hall": 1,
+            "plot": 16,
+            "lumber": 2,
+            "gather": 1,
+            "house": 4,
+            "woodcutter": 1,
+            "granary": 1,
+            "mill": 1,
+            "mine": 1,
+            "blacksmith": 1
+          }
+        },
+        "production": {
+          "targets": {
+            "firewood": {
+              "stock": 18.414600000000846,
+              "target": 15.120000000000001,
+              "pending": null
+            },
+            "tools": {
+              "stock": 9,
+              "target": 13,
+              "pending": 1
+            },
+            "ore": {
+              "stock": 3,
+              "target": 8,
+              "pending": 3
+            },
+            "bakery": {
+              "stock": 5.872000000030907,
+              "target": 72,
+              "pending": 0
+            }
+          }
+        },
+        "delivered": {
+          "food": 45.5,
+          "flour": 0,
+          "wood": 120,
+          "stone": 19,
+          "firewood": 48,
+          "ore": 24,
+          "tools": 10,
+          "leather": 0,
+          "clothes": 0,
+          "rawGrain": 320
+        },
+        "variant": "upgrade",
+        "probe": {
+          "blacksmithLots": 9,
+          "oreAmount": 8,
+          "woodAmount": 5
+        },
+        "blacksmith": [
+          {
+            "id": 29,
+            "variant": "sortingRack",
+            "inputs": {
+              "ore": 0,
+              "wood": 1
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

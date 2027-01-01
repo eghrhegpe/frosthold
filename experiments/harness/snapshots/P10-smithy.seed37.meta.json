@@ -1,0 +1,10 @@
+{
+  "id": "P10-smithy",
+  "label": "铁匠铺刚产出首件工具",
+  "seed": 37,
+  "time": 1206.4,
+  "digest": "5d97629c",
+  "pop": 12,
+  "policy": "historicalSchedulePolicy:base",
+  "builtAt": "2027-01-01T16:47:48.612Z"
+}

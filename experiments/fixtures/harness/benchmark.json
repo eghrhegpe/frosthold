@@ -1,0 +1,47 @@
+{
+  "kind": "economy-experiment-harness-benchmark",
+  "seed": 37,
+  "machine": {
+    "node": "v22.24.0",
+    "platform": "linux"
+  },
+  "microMs": {
+    "bootFreshMs": 66,
+    "snapshotRestoreP30Ms": 32,
+    "snapshotCaptureP30Ms": 15.4,
+    "observeP30Ms": 4.5,
+    "raw120sP30Ms": 2967.7,
+    "policy120sP30Ms": 4628.6,
+    "policyOverheadPct120s": 56,
+    "raw1yP30Ms": 7690.8,
+    "policy1yP30Ms": 9970.8,
+    "policyOverheadPct1y": 29.6
+  },
+  "forkDeterminism": {
+    "digestA": "0d604633",
+    "digestB": "0d604633",
+    "equal": true
+  },
+  "coldReplay": {
+    "toP10Ms": 31884.4,
+    "reachedAt": 1206.4,
+    "continue1yMs": 10002.8
+  },
+  "coldVsSnapshotProjection": {
+    "note": "8 个变体各观察 1 年的墙钟外推；以实测单次冷重放到 P10 + 1 年政策延续为基准，不是理论模拟量。",
+    "variants": 8,
+    "coldTotalMs": 335097.8,
+    "forkTotalMs": 79766.2,
+    "forkWithOneTimeBuildMs": 111650.6,
+    "savingPctFromZero": 76.2,
+    "savingPctWithOneTimeBuild": 66.7,
+    "coldPerJobMs": 41887.2,
+    "forkPerJobMs": 9970.8
+  },
+  "conclusions": [
+    "启动与快照恢复是毫秒级，不是瓶颈；大头是 stepWorld 的逐 tick 模拟（P30 纯步进约 21ms/模拟秒，叠 1Hz 历史日程策略约 28ms/模拟秒）。",
+    "从 P10 快照分叉 1 年，比从零重放历史到同一时点少一次 30s 级冷重放；8 变体实测外推节省 67%（含一次建快照）~76%（快照已缓存）。",
+    "历史日程策略每秒调用一次 GameAPI legalActions/execute，占 120s 窗口 56%、1 年窗口 30% 墙钟；纯模拟实验应只在决策秒调用策略。",
+    "5 个研究脚本合计耗时主要来自多组 5~8 年冷重放；迁移到快照后常规扫描只跑 30~360s 观察段。"
+  ]
+}
