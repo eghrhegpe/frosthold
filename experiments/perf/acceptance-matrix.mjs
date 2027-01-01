@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // R6 large-scale performance acceptance matrix orchestrator.
 //
-// Default full matrix is intentionally long.  This first revision is validated
-// with --smoke; the full run is deferred until R1-R4 are merged.
+// Default full matrix is intentionally long.  Use --smoke for a fast fixture
+// validation run; full acceptance results are recorded under fixtures/.
 //
 // Every benchmark child is serialized with:
 //   flock /tmp/frosthold-perf-bench.lock -c "<node command>"
@@ -307,12 +307,19 @@ function mdEscape(value) {
 function queryCell(row) {
   const c = row.queries?.calls || {};
   const q = row.queries?.queries || {};
+  const pick = (...keys) => {
+    for (const key of keys) {
+      if (q[key] !== undefined && q[key] !== null) return q[key];
+      if (c[key] !== undefined && c[key] !== null) return c[key];
+    }
+    return 0;
+  };
   const parts = [
-    `offerPickup=${c.offerPickup ?? 0}`,
-    `hasRoom=${q.hasRoom ?? 0}/${q.hasRoomFalse ?? 0}`,
-    `store=${q.storageCanStoreLot ?? 0}/${q.storageCanStoreLotFalse ?? 0}`,
-    `room=${q.storageRoom ?? 0}`,
-    `reserved=${q.reservedFood ?? 0}`,
+    `offerPickup=${pick('offerPickup')}`,
+    `hasRoom=${pick('hasRoom')}/${pick('hasRoomFalse')}`,
+    `store=${pick('storageCanStoreLot', 'storageCanStoreLotScan')}/${pick('storageCanStoreLotFalse')}`,
+    `room=${pick('storageRoom', 'storageRoomScan')}`,
+    `reserved=${pick('reservedFood', 'reservedFoodScan')}`,
   ];
   if (row.lots) {
     parts.push(`claim=${row.lots.claimedEver ?? 0}/${row.lots.created ?? 0}`);
@@ -324,7 +331,7 @@ function queryCell(row) {
 }
 
 const lines = [];
-lines.push('# Frosthold R6 大规模性能验收矩阵（夹具冒烟）');
+lines.push(`# Frosthold R6 大规模性能验收矩阵（${smoke ? '夹具冒烟' : '全量验收'}）`);
 lines.push('');
 lines.push(`- 生成时间：${meta.generatedAt}`);
 lines.push(`- 分支：\`${meta.git.branch}\`，HEAD：\`${meta.git.head}\`，origin/main：\`${meta.git.originMain}\``);
@@ -361,9 +368,15 @@ lines.push('# 极小冒烟：每个场景 1 秒、人口最多 32；S8 只注入
 lines.push('node experiments/perf/acceptance-matrix.mjs --smoke \\');
 lines.push('  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.json');
 lines.push('');
-lines.push('# 全量（后续合并 R1-R4 后执行；当前不要跑）');
-lines.push('node experiments/perf/acceptance-matrix.mjs \\');
-lines.push('  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json');
+if (smoke) {
+  lines.push('# 全量（合并 R1–R4 后执行）');
+  lines.push('node experiments/perf/acceptance-matrix.mjs \\');
+  lines.push('  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json');
+} else {
+  lines.push('# 重新执行全量矩阵');
+  lines.push('node experiments/perf/acceptance-matrix.mjs \\');
+  lines.push('  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json');
+}
 lines.push('```');
 lines.push('');
 lines.push('## 每个场景的实际命令');
@@ -384,10 +397,13 @@ for (const r of rows) {
   lines.push('```');
   lines.push('');
 }
-lines.push('## 待办');
+lines.push('## 结果说明');
 lines.push('');
-lines.push('- [ ] 合并 R1–R4 后在新 main 上跑全量 30s/90s/360s/1000 人矩阵。');
-lines.push('- [ ] 全量结果写入 `matrix.json` / `matrix.md`，并补充前后对照与回归判定。');
+if (smoke) {
+  lines.push('- 当前仅为极小参数冒烟；全量 30s/90s/360s/1000 人结果见 `matrix.json` / `matrix.md`。');
+} else {
+  lines.push('- 本文件由全量矩阵生成；解读、目标达成和前后对照见 `docs/perf-r6-acceptance-matrix-2027-01-02.md`。');
+}
 lines.push('');
 
 fs.writeFileSync(mdPath, lines.join('\n') + '\n');

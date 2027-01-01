@@ -11,6 +11,7 @@ import {
   completeAllBuildings,
   createInjectedLots,
   forceIdleHaulWorkers,
+  reassertUnassignedHaulWorkers,
   hashSave,
   injectDenseForest,
   makeBootSource,
@@ -133,6 +134,9 @@ async function main() {
 
   let carrySamples = 0;
   const metrics = runTicks(sim, effective.seconds, {
+    onBeforeTick: () => {
+      if (scenario === 'S8') reassertUnassignedHaulWorkers(sim);
+    },
     onTick: () => {
       if (scenario !== 'S8') return;
       for (const lot of sim.groundLots) {

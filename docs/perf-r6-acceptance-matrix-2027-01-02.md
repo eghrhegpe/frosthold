@@ -1,284 +1,276 @@
-# R6 大规模性能验收矩阵夹具说明
+# R6 大规模性能验收矩阵：全量结果
 
-日期：2027-01-02  
-分支：`exp/perf-r6-2027-01-02`  
-起点：`origin/main=ff971e2`（工作树创建时；后续 `git fetch` 看到 origin/main 已前进，本提交未合并、未 rebase）
+- 执行日期：2027-01-02
+- 工作树：`/home/user/frosthold/_worktrees/perf-r6`
+- 执行基线：`b84e7e24f3d8dd1932d3973c7fcebcf00b71cf76`
+- 固定 seed：`77`
+- 模拟步长：`0.05s`（20 ticks/s）
+- 矩阵产物：
+  - `experiments/fixtures/perf-r6-2027-01-02/matrix.json`
+  - `experiments/fixtures/perf-r6-2027-01-02/matrix.md`
+  - `experiments/fixtures/perf-r6-2027-01-02/runs/S*.json`
+  - `experiments/fixtures/perf-r6-2027-01-02/before-ff971e2/S1.json|S7.json|S8.json`
 
-本轮只交付**矩阵夹具、确定性场景构造、冒烟证据和复现方式**。没有跑全量 30s/90s/360s/1000 人矩阵；全量等 R1–R4 合并后由同一代理在新 main 上重跑。
+本轮只新增/修改 R6 自己的夹具、矩阵编排和文档；未改 `src/`，未改 `idle-retry-probe.mjs` 等已有共享脚本。
 
-## 1. 新增文件
-
-全部为新增文件，未修改 `src/`、`experiments/perf/idle-retry-probe.mjs`、`experiments/game-api.mjs` 或其他已有共享脚本。
-
-- `experiments/perf/acceptance-matrix.mjs`：矩阵编排、`--scenarios` 子集、flock 串行执行、组合 JSON/Markdown 输出。
-- `experiments/perf/r6-fixture-lib.mjs`：世界尺寸 patch、合成城镇、森林注入、地面批次注入、查询/搬运计数、指标与摘要工具。
-- `experiments/perf/r6-scenario-runner.mjs`：S1/S7/S8 三个自研场景的单场景运行器；S2–S6 直接调用现有 `idle-retry-probe.mjs`。
-- `experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.json`：本轮极小冒烟组合结果。
-- `experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.md`：由脚本生成的冒烟 Markdown 表。
-- `experiments/fixtures/perf-r6-2027-01-02/runs/S*.json`：各场景完整单跑结果（含每秒指标和 S8 lot 事件）。
-
-默认全量输出路径：
-
-```text
-experiments/fixtures/perf-r6-2027-01-02/matrix.json
-experiments/fixtures/perf-r6-2027-01-02/matrix.md
-```
-
-## 2. 复现方式
-
-先构建工作树根目录的游戏产物；该 HTML 不入库：
+## 1. 复现命令
 
 ```bash
 cd /home/user/frosthold/_worktrees/perf-r6
 node build.mjs
-```
 
-极小冒烟（每个场景 1 秒、人口最多 32；S8 只注入 32 批）：
+# 全量：编排器为每个场景加 flock，不要再在外层套同一把锁
+node experiments/perf/acceptance-matrix.mjs \
+  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json \
+  --md-out=experiments/fixtures/perf-r6-2027-01-02/matrix.md
 
-```bash
+# 子集
+node experiments/perf/acceptance-matrix.mjs --scenarios=S3,S5a,S5b,S6,S8
+
+# 极小冒烟
 node experiments/perf/acceptance-matrix.mjs --smoke \
-  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.json \
-  --md-out=experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.md
+  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.json
 ```
 
-只跑子集：
+每个子进程的完整 `flock` 命令、参数和输出路径都写入 `matrix.json` 的 `lockedCommand`。机器上另有代理使用 `/tmp/frosthold-perf-bench.lock`，等待锁是预期行为；本轮未跳过锁。
 
-```bash
-node experiments/perf/acceptance-matrix.mjs \
-  --scenarios=S1,S3,S8 \
-  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.partial.json
-```
+## 2. 全量矩阵结果
 
-全量矩阵（**本轮未执行**；等 R1–R4 合并后在新 main 上跑）：
+下表为单次串行运行。`总耗时` 是子进程 wall time，包含等待锁后的模拟时间；`首 tick`、平均/p95、末秒平均 tick 均来自探针或 R6 runner 的 `performance.now()` 统计。
 
-```bash
-node experiments/perf/acceptance-matrix.mjs \
-  --out=experiments/fixtures/perf-r6-2027-01-02/matrix.json
-```
+| 场景 | 地图/人口/staff/completeAll | 时长 | 总耗时 | 首 tick | 平均 tick | p95 | 末秒平均 tick | saveDigest |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| S1 稳态经营城镇 | 36² / 32 / default / 1 | 360s | 17,960.7ms | 67.5ms | 2.495ms | 4.928ms | 5.081ms | `336c6aa12af68556` |
+| S2 中型城镇 | 64² / 200 / default / 1 | 30s | 4,095.8ms | 290.3ms | 6.826ms | 9.565ms | 6.355ms | `4e7039a1d5acb9eb` |
+| S3 空闲派工压力 | 64² / 500 / default / 1 | 30s | 12,583.1ms | 807.7ms | 20.972ms | 29.059ms | 21.675ms | `32efa71de2492756` |
+| S4 长期物资积累 | 64² / 500 / default / 1 | 90s | 35,871.3ms | 810.3ms | 19.928ms | 30.015ms | 20.105ms | `e7b8d05a19847f4a` |
+| S5a 大地图已完成 | 128² / 1000 / default / 1 | 30s | 31,464.5ms | 6,645.2ms | 52.441ms | 60.295ms | 41.870ms | `ce134f4456fe718e` |
+| S5b 大地图保留未完成建筑 | 128² / 1000 / default / 0 | 30s | 20,359.9ms | 6,797.5ms | 33.933ms | 42.640ms | 20.385ms | `5d7bd74a0d0ad823` |
+| S6 全员就业压力 | 128² / 1000 / raised / 0 | 30s | 33,188.7ms | 14,298.7ms | 55.314ms | 58.537ms | 36.455ms | `559d25a91995bea2` |
+| S7 高密度森林 | 64² / 500 / default / 1 | 90s | 55,518.1ms | 328.4ms | 30.843ms | 53.500ms | 34.880ms | `99959acbba5eb9cf` |
+| S8 真实搬运批次 | 64² / 500 / default / 1 | 30s | 16,154.3ms | 5,247.7ms | 26.924ms | 43.207ms | 25.866ms | `ec6d11f1fe7875b9` |
 
-脚本会为每个子进程执行：
+九个执行条目的子进程耗时合计约 **243.2s**，不含矩阵编排器自身开销和锁等待之外的额外操作。
 
-```bash
-flock -x /tmp/frosthold-perf-bench.lock -c "<node 场景命令>"
-```
+人口为初始值。S1/S2/S3/S4/S5/S6 结束时分别为 36/201/501/504/1001/1001，包含正常出生；因此“32/200/500/1000 人”应理解为初始人口口径。
 
-因此不要在矩阵外层再套同一个 flock：矩阵内部已经逐场景加锁，外层重复持有同一把锁会造成嵌套等待。单独手动运行某个 S1/S7/S8 命令时仍应使用 flock，例如：
+## 3. 关键查询与行为计数
 
-```bash
-flock /tmp/frosthold-perf-bench.lock -c "node experiments/perf/r6-scenario-runner.mjs --scenario=S8 --seed=77 --size=64 --pops=500 --seconds=30 --staff=default --complete-all=1 --lots=1000"
-```
+以下计数来自各场景真实函数包装；`reservedFood=0` 是 R1/R2 后的外层入口口径，不代表底层没有仓储事实读取。
 
-## 3. 矩阵定义与构造
+| 场景 | offerPickup | hasRoom 成功/失败 | storageCanStoreLot 成功/失败 | storageRoom | 其他关键计数 |
+|---|---:|---:|---:|---:|---|
+| S1 | 343,025 | 103/0 | 65/0 | 399 | `pickupRoute=48`、`findPath=683`、`taskOffers=514,596`、`offerProductionTask=171,570` |
+| S2 | 180,022 | 9,596/0 | 572/0 | 2,860 | `productionQueue=90,044`、`assignProduction=90,044`、`offerBuildingInputSupply=180,024` |
+| S3 | 423,439 | 189,481/0 | 10,687/0 | 106,870 | `productionQueue=211,823`、`assignProductionFail=211,629`、`offerBuildingInputSupply=423,465`、`offerMillSupply=211,836` |
+| S4 | 1,341,556 | 1,532,083/0 | 99,225/0 | 992,250 | `productionQueue=670,982`、`assignProductionFail=670,587`、`offerBuildingInputSupply=1,341,587` |
+| S5a | 852,472 | 17/0 | 0/0 | 0 | `productionQueue=426,374`、`assignProductionFail=426,122`、`offerBuildingInputSupply=852,520` |
+| S5b | 83,972 | 16/0 | 0/0 | 0 | `productionQueue=42,124`、`assignProductionFail=41,872`、`offerBuildingInputSupply=84,020` |
+| S6 | 5,363 | 33/0 | 0/0 | 0 | `productionQueue=3,109`、`assignProductionFail=2,278`、`offerBuildingInputSupply=5,411` |
+| S7 | 1,381,592 | 361,086/361,086 | 24,261/24,261 | 242,610 | `findPath=2,881`、`taskOffers=2,072,760`、`offerProductionTask=691,166` |
+| S8 | 1,191 | 8,546/0 | 9,546/0 | 15,365 | `pickupRoute=1,123`、`findPath=1,123`、`storageGlobalRoomForLot=10,604`、`storageLocalRoom=15,418` |
 
-所有场景固定 `seed=77`。S5 按任务要求拆成 `S5a`（completeAll=1）和 `S5b`（completeAll=0）两行，因此 JSON/Markdown 共 9 个执行条目。
+S5a/S5b/S6 的仓储查询接近 0，是因为合成城镇的主要失败路径发生在岗位/建筑输入供给判定，而不是食物 lot 仓储判定。S3/S4 的高 `offerBuildingInputSupply`、`productionQueue` 和 `assignProductionFail` 是下一轮派工热点的直接证据。
 
-| ID | 地图 | 人口 | staff | completeAll | 时长 | 构造与测量范围 |
-|---|---:|---:|---|---:|---:|---|
-| S1 | 36² | 32 | default | 1 | 360s | 完成态稳态城镇：11 屋、3 采集、3 伐木、2 木工、1 采矿、1 铁匠、1 磨坊、1 烘焙、4 粮仓、2 畜棚；初始食物 400、木 240、石 120、工具 24、柴火 120。测长时调度、查询计数、库存与摘要。**不是**法律建造、人口自然增长、季节作物或经济平衡测试。 |
-| S2 | 64² | 200 | default | 1 | 30s | 复用 `idle-retry-probe.mjs` 的合成城镇。 |
-| S3 | 64² | 500 | default | 1 | 30s | 空闲派工压力；复用现有探针。 |
-| S4 | 64² | 500 | default | 1 | 90s | 长时间物资/groundLots/派工累积；复用现有探针。 |
-| S5a | 128² | 1000 | default | 1 | 30s | 大地图派工，强制完成所有未完成建筑。 |
-| S5b | 128² | 1000 | default | 0 | 30s | 大地图派工，保留探针默认未完成对象口径；输出 `incompleteBuildings` 实测数量。 |
-| S6 | 128² | 1000 | raised | 0 | 30s | 全员就业压力；沿用已记录 raised 首 tick 口径，不额外强制完成。 |
-| S7 | 64² | 500 | default | 1 | 90s | 注入约 5200 棵成熟活树，再建标准压力城镇；测高密度森林下的调度/查询。 |
-| S8 | 64² | 500 | default | 1 | 30s | 1000 个真实 `food/grain` 地面批次；居民强制进入 idle/haul，统计认领、携带、交付、仍在场和仓容拒绝。 |
+## 4. S7 森林夹具
 
-S2–S6 的实际命令由编排器生成，形式为：
+### 方案来源
 
-```bash
-node experiments/perf/idle-retry-probe.mjs \
-  --pops=<人口> --seconds=<秒> --staff=<default|raised> \
-  --size=<36|64|128> --completeAll=<0|1> \
-  --out=<runs/S*.json>
-```
+全仓和全部 git refs 未找到权威的“F 方案”：
 
-S1/S7/S8 的形式为：
+- `git grep -n -E 'F方案|方案 F|5200'` 未发现森林密度方案定义。
+- `git log --all -S'5200'` 只命中无关 CSV 数值等文本。
+- 森林调研分支 `exp/forest-generation-survey`（`af91d52`）只有 A/B/C/D 四种静态布局，没有 F。
 
-```bash
-node experiments/perf/r6-scenario-runner.mjs \
-  --scenario=<S1|S7|S8> --seed=77 --size=<尺寸> --pops=<人口> \
-  --seconds=<秒> --staff=<default|raised> --complete-all=<0|1> \
-  [--forest-target=5200] [--lots=1000] \
-  --out=<runs/S*.json>
-```
+因此使用任务允许的确定性实验夹具：在 seed 77 的 64² 世界生成后、建城前，对非水、非建筑格按 `(x,z,seed)` 哈希排序，先每格放 1 棵成熟树，再给哈希靠前的格子加第 2 棵；同时把选中格标记为 `forest`。该注入只存在于实验进程的 source patch/运行时数组，不修改正式世界生成规则。
 
-## 4. S1 的测量边界
-
-S1 没有从空地图走法律建造、建房、播种、收获和人口增长流程；它是一个**已建成、有有限物资缓冲、default staff 的稳态城镇**。
-
-选择 400 食物而不是 1e6，是为了避免中央食物库存把所有食物批次的 `hasRoom` 永久压成 false，同时按当前约 `0.018 food/person/s` 的消耗率，32 人 360s 约需 207 食物，400 初始缓冲可覆盖纯消耗；实际采集/生产仍由游戏规则运行。
-
-因此 S1 的结论范围是：
-
-- 360s 长时运行的 tick 分布、查询计数、groundLots/库存状态和 saveDigest 稳定性；
-- 不证明开局建造链路、人口增长、季节作物、食物经济平衡或长期供需闭环。
-
-若后续要验证“正常经营”的法律开局，应另写基于 GameAPI 合法指令的迁移/建造/播种夹具；本轮没有把它混入性能矩阵。
-
-## 5. S7 森林方案来源与注入方法
-
-### 5.1 全仓检索结论
-
-在工作树和全部 git refs 中检索了 `F方案`、`方案 F`、`5200`、`5,200`、`forest-generation` 等关键词：
-
-- `git grep` 未找到“F方案”或“方案 F”的权威定义。
-- `git log --all -S'5200'` 只命中若干 CSV 数值列等无关文本，没有森林布局定义。
-- 森林调研分支 `exp/forest-generation-survey`（`af91d52`）的 `experiments/forest-generation-survey.mjs` 只有 A/B/C/D 四种静态布局，没有 E/F。
-
-因此本轮没有可引用的“F 方案”权威实现。矩阵按任务目标定义为：**64² 世界、初始化时约 5200 棵可采伐成熟活树**。
-
-### 5.2 确定性注入
-
-注入发生在 `bootGame` 完成世界生成之后、`buildPressureTown` 之前：
-
-1. 枚举 64×64 网格，排除水、已有建筑格；当前实现把其余格作为可造林格（岩石也转为森林地形，仅实验用）。
-2. 用 `(x,z,seed=77)` 的整数 hash 排序，保证每次运行位置一致。
-3. 每个合格格先放 1 棵树；若目标超过合格格数，再给 hash 靠前的格子加第 2 棵。
-4. 树对象使用 `species:'oak'`、`state:'mature'`、`ageSeasons:8`、`health:1`，并写入 `treePositions`；同时把对应 `grid.type` 标为 `forest`。
-5. 不修改正式 `generateWorldTerrain`、森林概率、采伐规则或存档规则；只在实验进程的运行时数据中替换树记录。
-
-冒烟实测（32 人、1s，树注入发生在模拟前）：
+### 实测
 
 ```text
 target=5200
-liveTrees=5200
+injectedLiveTrees=5200
 forestCells=4038
 eligibleCells=4038
 oneTreeCells=2876
 twoTreeCells=1162
 ```
 
-90s 全量运行后，居民采伐会让 `final.liveTrees` 低于初始 5200；组合 JSON 同时保留 `forest.liveTrees`（注入后、模拟前）和 `final.liveTrees`（模拟结束），两者不要混用。
-
-## 6. S8 真实搬运批次
-
-S8 不是创建 1000 个无人处理的静态对象。夹具流程：
-
-1. 建立 64²、500 人所需城镇与粮仓/畜棚。
-2. 把所有居民置为 `idle`，清空 `job/post/path/lot/carry`，并打开 `workOptions.haul`。
-3. 扫描全部可行走、非水、非建筑格，取前 1000 个确定性位置。
-4. 每批创建为：
-   - `kind:'food'`
-   - `foodKind:'grain'`
-   - `amount:0.01`
-   - 唯一 `id`、`fx/fz`、`since=gameTime`、`source:'acceptance-r6-ground-batch'`
-   - `_r6Injected:true` 和稳定批次号。
-5. 实验性把粮仓/畜棚容量常量提升到 20000（仅当前进程 sourcePatch，不改 `buildingDefs` 正式数值），并把初始中央食物/面粉清零，避免 1e6 库存导致 `hasRoom=false`。
-6. 包装真实路径：
-   - `reserveLot`：记录注入批次的认领尝试、成功、失败、认领者和时间；
-   - `finishLot`：记录交付批次、交付量和时间；
-   - 每 tick 扫描仍在场批次的 `worker` 与 `worker.carry`，统计搬运中/当前携带；
-   - 同时记录 `offerPickup`、`pickupRoute`、`findPath`、`hasRoom`、`storageCanStoreLot`、`storageRoom`、`reservedFood` 等计数。
-
-输出字段包括：
+90s 模拟结束时：
 
 ```text
-created
-initialRoomTrue / initialRoomFalse
-reserveAttempts / reserveSuccess / reserveFail
-claimedEver
-pickedUpEver / carrySamples
-deliveredEver / deliveredAmount
-stillGround / inTransit / carriedNow
-unclaimed / claimantCount
-events
+removedTrees=326
+treeRecordCount=5526
+activeTreeRecords=5200
 ```
 
-32 批、32 人、1s 冒烟结果：
+`treeRecords` 是追加式/保留采伐记录的数组，`treeRecordCount` 不等于活树数；夹具终态按“未进入 `removedForest` 且 `state !== 'removed'`”过滤，得到 5,200 条非移除记录。期间存在采伐、林业恢复/新记录追加，因此该数是“当前非移除树记录”口径，不是“初始成熟树仍全部存活”。若报告需要严格的成熟树数量，应再增加 `state==='mature'` 终态统计。
+
+S7 与 `ff971e2` 同夹具对照：
+
+| 指标 | ff971e2 | b84e7e2 | 变化 |
+|---|---:|---:|---:|
+| 总耗时 | 64,364.8ms | 55,518.1ms | -13.7% |
+| 首 tick | 309.8ms | 328.4ms | +6.0% |
+| 平均 tick | 35.758ms | 30.843ms | -13.7% |
+| p95 | 66.952ms | 53.500ms | -20.1% |
+| 末秒平均 tick | 41.987ms | 34.880ms | -16.9% |
+| `storageRoom` | 3,630,170 | 242,610 | -93.3% |
+| `storageCanStoreLot` | 363,017 | 24,261 | -93.3% |
+| `reservedFood` 外层入口 | 3,993,187 | 0 | -100% |
+| saveDigest | `99959acbba5eb9cf` | `99959acbba5eb9cf` | 一致 |
+
+## 5. S8 真实搬运证据
+
+### 注入与容量
+
+S8 先构造 64²、500 人城镇，清空食物库存，将未在搬运途中的居民置为 idle/haul；随后在靠近粮仓/畜棚的可行走格创建 1,000 个唯一地面批次：
 
 ```text
-created=32
-initialRoomTrue=32/32
-claimedEver=17
-deliveredEver=0
-stillGround=32
-inTransit=17
-carriedNow=0
-claimantCount=17
-unclaimed=15
+kind=food
+foodKind=grain
+amount=0.01
+source=acceptance-r6-ground-batch
+_r6Injected=true
 ```
 
-1 秒内居民刚完成认领和寻路，尚未走到批次/仓容，因此交付为 0 是预期的短冒烟现象，不代表全量结果。全量 30s 验收时应重点检查：
+运行时把粮仓/畜棚容量常量提升到 20,000，避免测试被无仓容截断。批次位置按到最近粮仓/畜棚的距离排序，而不是使用地图左上角开始的行优先顺序。
 
-- `claimedEver` 是否接近 1000（受居民数、寻路和批次位置影响）；
-- `pickedUpEver`/`carriedNow` 是否证明实际拿起和搬运；
-- `deliveredEver`/`deliveredAmount` 是否产生真实交付；
-- `initialRoomFalse` 是否为 0；
-- `stillGround`、`inTransit`、`unclaimed` 的剩余分布。
+初版夹具按行优先选位，前 1,000 个可行格可能位于远离仓库的地图边缘，30s 内几乎没有交付。该现象属于**夹具选址/搬运窗口问题**，不是仓储容量失败或生产规则回归。修正为近仓确定性选址，并在每个 tick 前只回收尚未 claim、尚未携带、不在 `toPickup/return/toSupply/toSite` 的居民后，全量出现真实交付。
 
-如果全量仍只有创建数而 `claimedEver=0` 或 `deliveredEver=0`，应判定夹具或搬运链路失败，而不是用“对象已创建”作为通过证据。
+### 30s 全量统计
 
-## 7. 冒烟结果
+```text
+created=1000
+initialRoomTrue=1000/1000
+reserveAttempts=529
+reserveSuccess=529
+reserveFail=0
+claimedEver=529
+deliveredEver=53
+deliveredAmount=0.53
+stillGround=947
+inTransit=476
+carriedNow=76
+unclaimed=471
+claimantCount=476
+carryObservedLots=129
+```
 
-以下为 `--smoke`（每场景 1s、人口最多 32；S8=32 批）的一次机器实测。数值仅证明脚本、世界尺寸、构造、查询包装、存档摘要和输出结构可运行；**不能作为 500/1000 人性能结论**。
+调用计数：
 
-| 场景 | 地图 | 人口 | staff | completeAll | 时长 | 总耗时 | 首 tick | 平均/p95 tick | 末秒平均 | saveDigest |
-|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---|
-| S1 | 36² | 32 | default | 1 | 1s | 125ms | 91.3ms | 6.3/9.5ms | 6.3ms | `eeeaf39f884b0c9c` |
-| S2 | 64² | 32 | default | 1 | 1s | 249ms | 212.0ms | 12.5/212.0ms | 12.5ms | `6d592a100f45d23d` |
-| S3 | 64² | 32 | default | 1 | 1s | 262ms | 223.2ms | 13.1/223.2ms | 13.1ms | `6d592a100f45d23d` |
-| S4 | 64² | 32 | default | 1 | 1s | 229ms | 192.0ms | 11.5/192.0ms | 11.5ms | `6d592a100f45d23d` |
-| S5a | 128² | 32 | default | 1 | 1s | 517ms | 459.1ms | 25.8/459.1ms | 25.9ms | `edeb1ef75e167569` |
-| S5b | 128² | 32 | default | 0 | 1s | 464ms | 443.4ms | 23.2/443.4ms | 23.2ms | `799cacd899a45b41` |
-| S6 | 128² | 32 | raised | 0 | 1s | 900ms | 883.1ms | 45.0/883.1ms | 45.0ms | `1aa3dcfe31de71e3` |
-| S7 | 64² | 32 | default | 1 | 1s | 346ms | 280.6ms | 17.3/34.5ms | 17.3ms | `f433aaab218ce410` |
-| S8 | 64² | 32 | default | 1 | 1s | 310ms | 273.9ms | 15.5/32.8ms | 15.5ms | `812ff4a13985e469` |
+```text
+offerPickup=1191
+reserveLot=615
+finishLot=115
+pickupRoute=1123
+findPath=1123
+storageCanStoreLot=9546
+storageRoom=15365
+storageGlobalRoomForLot=10604
+storageLocalRoom=15418
+```
 
-S7 初始活树 5200/5200；S8 初始仓容可存 32/32，认领成功 17，搬运中 17，认领居民 17。
+其中：
 
-完整机器可读结果见：
+- 529 次成功 claim 均有真实 `reserveLot` 路径；`claimantCount=476` 是去重居民数，因为同一居民完成一次搬运后可再次认领。
+- 53 个注入批次进入 `finishLot` 并交付，交付量合计 0.53。
+- 终态仍有 947 个注入批次在地面：476 个已有 worker 且处于搬运/寻路链，471 个尚未被认领。
+- `carryObservedLots=129` 是逐 tick 扫描到 `worker.carry` 的去重批次样本数；它不是独立的 pickup 事件计数。
+- 第一次交付发生在约 19.9s，说明首批居民的寻路、到达、拾取、返回和入库链路真实跑通，但 30s 窗口内受 500 人搬运吞吐、路径距离和仓库前拥堵限制，不可能交付全部 1,000 批。
+
+S8 与 `ff971e2` 同夹具对照：
+
+| 指标 | ff971e2 | b84e7e2 | 变化 |
+|---|---:|---:|---:|
+| 总耗时 | 15,661.8ms | 16,154.3ms | +3.1% |
+| 首 tick | 5,059.0ms | 5,247.7ms | +3.7% |
+| 平均 tick | 26.103ms | 26.924ms | +3.1% |
+| p95 | 39.984ms | 43.207ms | +8.1% |
+| 末秒平均 tick | 25.548ms | 25.866ms | +1.2% |
+| `reservedFood` 外层入口 | 26,075 | 0 | -100% |
+| saveDigest | `ec6d11f1fe7875b9` | `ec6d11f1fe7875b9` | 一致 |
+
+S8 的墙钟没有获得明显收益，是因为该场景的主要成本是真实移动、寻路和搬运吞吐，而不是食物仓储扫描；R1/R2 的缓存收益在这条短搬运链上不是瓶颈。
+
+## 6. 与改造前基线和 R1–R4 的对照
+
+### 6.1 同夹具 `ff971e2` 对照
+
+R6 夹具文件在 `ff971e2` 不存在；本轮在独立 detached worktree 中复制当前三个 R6 文件、`node build.mjs` 后跑 S1/S7/S8。S8 使用修正后的近仓选址版本。
+
+| 场景 | 指标 | ff971e2 | b84e7e2 | 结论 |
+|---|---|---:|---:|---|
+| S1 | 总耗时 | 18,454.5ms | 17,960.7ms | 约 -2.7%，单轮噪声范围内 |
+| S1 | 末秒平均 tick | 5.113ms | 5.081ms | 基本持平 |
+| S1 | `reservedFood` | 640 | 0 | 外层入口归零 |
+| S1 | digest | `336c6aa12af68556` | `336c6aa12af68556` | 一致 |
+| S7 | 总耗时 | 64,364.8ms | 55,518.1ms | -13.7% |
+| S7 | 末秒平均 tick | 41.987ms | 34.880ms | -16.9% |
+| S7 | `storageRoom` | 3,630,170 | 242,610 | -93.3% |
+| S7 | `reservedFood` | 3,993,187 | 0 | 外层入口归零 |
+| S7 | digest | `99959acbba5eb9cf` | `99959acbba5eb9cf` | 一致 |
+| S8 | 总耗时 | 15,661.8ms | 16,154.3ms | 约 +3.1%，噪声/搬运路径主导 |
+| S8 | 末秒平均 tick | 25.548ms | 25.866ms | 基本持平 |
+| S8 | `reservedFood` | 26,075 | 0 | 外层入口归零 |
+| S8 | 认领/交付 | 529/53 | 529/53 | 行为一致 |
+| S8 | digest | `ec6d11f1fe7875b9` | `ec6d11f1fe7875b9` | 一致 |
+
+### 6.2 已记录的 R1–R4 基线
+
+R1/R2 的 500 人、64²、30s、default 记录：
+
+- R1：`reservedFood` 函数入口仍为 2,154,845 次，但聚合构建仅 235 次、聚合命中 2,142,708 次；估算批次元素访问从约 1.55 亿降到约 1.28–1.69 万。
+- R2：`storageRoom` 从 1,958,950 降到 65,760（-96.64%），`storageLocalRoom` 同步下降，`granaries` 从 784,496 降到 601（-99.92%），`reservedFood` 外层 wrapper 从 2,154,845 降到 0；末秒从 914.8ms 降到 385.5ms。
+- R3：1000 人、128²、raised、2s 首 tick 从约 135,012.3ms 降到 14,458.0ms；`saveDigest=54d4e2ae632a705e`。
+- R4：同一 raised 2s 场景首 tick 约 14.6–15.2s、总耗时约 16.3–17.1s；default 1000 人、128²、completeAll=1、2s 首 tick 约 6.6–7.2s，摘要 `5186ef0aedebe234`；500 人 30s 首 tick 约 0.75–0.90s、总耗时约 13.8–15.0s、摘要 `229e0d18a65894b7`。
+
+本轮 b84 全量 S3 的摘要为 `32efa71de2492756`，与 R4 文档记录的 `229e0d18a65894b7` 不一致。b84 已包含 R1–R4 之后的其他主线提交，因此不能把该差异归因于 R1–R4，也不能在未做同 commit 对拍时宣称“逐位一致”。R1–R4 各自文档中在对应提交上的摘要一致性仍然成立。
+
+S5a/S6 的历史摘要 `5186ef0aedebe234`、`54d4e2ae632a705e` 来自 **2s** 模拟；本轮是 **30s**，模拟状态和 digest 天然不同，不能直接比较摘要。可比较的是首 tick 量级：
+
+| 场景 | 历史首 tick | 本轮 30s 首 tick |
+|---|---:|---:|
+| 1000 default completeAll=1 | R4：6,589.5–7,172.5ms | 6,645.2ms |
+| 1000 raised completeAll=0 | R4：14,595.5–15,515.4ms | 14,298.7ms |
+
+## 7. 用户研究目标逐条判定
+
+| 目标 | 判定 | 实测 |
+|---|---|---|
+| 500 人末秒平均 tick ≤15ms | **未达成** | S3=21.675ms、S4=20.105ms、S7=34.880ms、S8=25.866ms。S2 为 200 人场景，6.355ms 不替代 500 人结论。 |
+| 500 人 30s 总耗时 ≤9s | **未达成** | S3=12,583.1ms。单轮串行且机器可能有非锁内负载，不能据此给出多轮中位数，但本次实测未过线。 |
+| 1000 人 default 末秒 ≤25ms | **未达成（completeAll=1）** | S5a=41.870ms。S5b=20.385ms 虽然过线，但它是 `completeAll=0` 且岗位/建筑供给路径不同，不能替代 S5a。 |
+| 1000 人 raised 末秒 ≤20ms | **未达成** | S6=36.455ms。 |
+| raised 首 tick ≤5s | **未达成** | S6=14,298.7ms；R3/R4 后仍约 14.6–15.2s，本轮没有质变。 |
+| `reservedFood` 扫描量下降 95%+ | **达成（R1/R2 结构性证据）** | R1 估算元素访问约 1.55 亿→1.28–1.69 万；R2 外层 `reservedFood` 入口 2,154,845→0。本轮 S3/S4/S5/S6/S7/S8 外层计数均为 0。 |
+| 大地图首 tick 不出现数量级回退 | **基本达成，但未到目标** | default 1000 人首 tick 约 6.6s，raised 约 14.3s；相对 ff971e2 raised 135s 是数量级改善，但仍高于 5s。 |
+| S8 证明真实认领/搬运/交付 | **达成（有限窗口）** | 529 次成功 claim、129 个携带样本批次、53 次注入批次交付、476 个 worker 仍在搬运链；不是只创建死对象。 |
+| S7 注入约 5200 棵树 | **达成** | 注入 5,200 棵；结束时非移除树记录 5,200，另记录采伐 326 和新增/恢复记录 326。 |
+
+## 8. 新瓶颈、风险与后续建议
+
+1. **派工失败重试仍是稳态主成本。** S3 有 423,439 次 `offerBuildingInputSupply`、211,823 次 `productionQueue`，其中 211,629 次 `assignProductionFail`；S4 分别达到 1,341,587、670,982、670,587。S5a 也有 852,520 次供给查询和 426,374 次岗位队列尝试。下一轮应优先做失败候选的 dirty 代缓存、岗位供给事实和退避/重试预算，而不是继续压缩仓储读取。
+2. **raised 首 tick 仍未过 5s。** R3 的不可达候选剪枝和 R4 的工位事实复用把 135s 降到约 14–15s，但没有达到目标；剩余成本需要真实 CPU profile 或分段计时，不能只凭调用次数推断。
+3. **“建筑集中收尾”口径覆盖不足。** S5b 与 S6 的 `incompleteBuildings` 都只有 1，原因是当前 `seedBuild` 基本直接完成建筑，`completeAll=0` 主要保留初始前沿厅。矩阵只能证明“保留单个未完成对象”的开销，不能证明大量建筑在同一窗口集中收尾的成本。后续应新增“近完工建筑批量存在、统一收尾”的专用夹具。
+4. **S8 的吞吐受真实移动和拥堵限制。** 30s 内仅 53/1000 批完成交付，不代表批次系统失效；但若研究目标是千批吞吐，需要延长模拟时间、增加仓库/卸货点或测量往返路径与仓库前排队，不能把 1000 个对象的创建数当作搬运性能结论。
+5. **S7 的树数口径需要更严格。** 当前终态 `liveTrees` 是“未移除记录”，可能包含 sapling/恢复记录。若报告目标是成熟可采伐树，应额外统计 `state==='mature'`、`ageSeasons` 和当前可采伐集合。
+6. **单轮墙钟不能替代中位数。** 虽然所有子进程使用同一把 `flock`，机器仍有其他代理和系统负载；本轮适合记录趋势和结构计数，严格的验收阈值建议后续每场景至少 3 轮并报告中位数/区间。
+7. **摘要跨提交/跨时长不可直接比较。** 30s 与 2s 的 digest 不同是预期；b84 相对 R1–R4 文档基线还包含后续主线提交。若要验证 R1–R4 的逐位等价，应在对应 commit 上用同参数、同时长复跑，或使用已有测试/对拍产物。
+8. **origin 在执行期间前进。** 本轮开始时工作树位于 b84；执行中远端 `origin/main` 又有新提交。未 fetch/rebase/merge/push，提交仍基于 b84；后续重跑应先在最新 main 上重新 `node build.mjs`。
+
+## 9. S1 测量边界
+
+S1 不是“法律建造、人口自然增长、季节作物和完整经济循环”的验收。它使用 36²、32 初始人口、4 粮仓/2 畜棚和有限初始物资，测量完成态城镇在 360s 内的长时调度、查询、库存和 digest 稳定性。
+
+本轮结束时初始 32 人增长到 36 人，`food=99.27`、`rawGrain=0`、`flour=0`，`groundLots=0`。S1 与 ff971e2 的 digest 完全一致，说明该合成稳态夹具在 R1–R4 后的状态轨迹未发生逐位变化；但它不覆盖法律建造、季节产量、建筑拆除/升级或长期经济平衡。
+
+## 10. 冒烟历史
+
+首次夹具开发时的极小冒烟为 1s、最多 32 人，S8 为 32 批；当时 S8 只有 17 批被认领、交付为 0。该结果仅用于验证脚本和输出结构，不能作为全量搬运结论。修正近仓选址和未出发居民回收后，全量 S8 已产生 53 次真实交付。
+
+冒烟产物保留在：
 
 ```text
 experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.json
 experiments/fixtures/perf-r6-2027-01-02/matrix.smoke.md
 ```
-
-## 8. 组合 JSON 结构
-
-每个场景条目包含：
-
-```json
-{
-  "id": "S8",
-  "matrix": "S8",
-  "label": "...",
-  "params": {"seed": 77, "size": 64, "pops": 500, "seconds": 30, "...": "..."},
-  "construction": "...",
-  "command": "node ...",
-  "lockedCommand": "flock ... -c \"node ...\"",
-  "outFile": "experiments/fixtures/.../runs/S8.json",
-  "durationMs": 0,
-  "exitCode": 0,
-  "metrics": {"totalMs": 0, "firstTickMs": 0, "avgTickMs": 0, "p95TickMs": 0, "lastSecondAvgTickMs": 0},
-  "queries": {"calls": {}, "queries": {}},
-  "final": {},
-  "saveDigest": "...",
-  "forest": {},
-  "lots": {},
-  "incompleteBuildings": 0,
-  "error": null,
-  "result": {}
-}
-```
-
-Markdown 汇总列：场景、地图、人口、staff、completeAll、模拟时长、总耗时、首 tick、平均/p95 tick、末秒平均 tick、关键查询/搬运计数、摘要。
-
-## 9. 已知限制与风险
-
-1. **冒烟不是性能结论**：本轮只有 32 人、1 秒（S8 32 批）；首 tick 和总耗时受机器负载、其他代理基准、flock 等待影响，不能用于回归判定。
-2. **S1 是完成态合成城镇**：不覆盖法律建造、人口自然增长、季节作物和经济平衡；它的价值是长时调度稳定性与查询口径。
-3. **S5 的 completeAll 语义依赖当前源码**：在 `ff971e2` 上，`seedBuild` 创建的建筑 `progress=1`，所以 `completeAll=0` 主要保留初始前沿厅等未完成对象；S5b 冒烟实测 `incompleteBuildings=1`。如果合并 R1–R4 后建造流程改变，矩阵会按新的真实 `incompleteBuildings` 输出，但“大量建筑集中收尾”的专门夹具仍可能需要后续增强。
-4. **S7 是实验性运行时注入**：只替换树记录和网格类型，不改正式森林概率/采伐/存档规则。模拟中的采伐会减少最终活树数；初始数与结束数分别报告。
-5. **S8 为了仓容使用实验容量补丁**：每批仅 0.01 食物，且粮仓/畜棚容量在当前进程中提升到 20000；它验证搬运调度与批次生命周期，不验证真实仓储容量、食物经济或大批量入库后的库存压力。
-6. **S8 全量交付率未知**：1000 个批次分布在整张 64² 地图，路径长度和居民数量会影响 30s 内的交付数。若全量出现大量 `claimedEver>0` 但 `deliveredEver=0`，应先检查路径、目的地、仓容和模拟时长，而不是把创建数当成通过。
-7. **digest 是截断的 16 位 SHA-256**：与现有 idle probe 口径一致；实验字段和存档序列化变化可能导致 digest 变化，跨 R1–R4 比较时应同时看 final 状态与具体规则变更。
-8. **未 push、未合 main**：本提交只包含新增夹具、文档和冒烟产物；`frosthold-threejs.html` 仍按现有约定不入库。
-
-## 10. 全量执行后的待办
-
-- [ ] 合并 R1–R4 后重新 `node build.mjs`，在新 main 上运行默认全量矩阵。
-- [ ] 保存 `matrix.json` / `matrix.md` 到 `experiments/fixtures/perf-r6-2027-01-02/`。
-- [ ] S7 核对初始活树偏差（目标 5200，允许 ±5%）并记录采伐后的最终树数。
-- [ ] S8 核对 1000 批的认领、携带、交付、在场和仓容拒绝统计；若交付异常，定位路径/目的地/时长。
-- [ ] 与 R1–R4 前基线对照，重点看首 tick、p95、末秒平均 tick、查询计数和 saveDigest，而不是只比较总耗时。
