@@ -2763,7 +2763,7 @@ if (includeStrategy) {
   // clear every rock within 2.0 of the mine -> miner releases and nobody keeps a mine job
   let cleared = 0;
   for (const t of sim.grid) if (t.type === 'rock' && Math.hypot(t.wx - mine.x, t.wz - mine.z) <= 2.0) { t.type = 'grass'; cleared++; }
-  sim.fast(60);
+  for (let wait=0; wait<2400 && sim.villagers.some(v=>v.job?.type==='mine'); wait++) sim.stepWorld(0.05);
   const noMineJobs = sim.villagers.every(v => !v.job || v.job.type !== 'mine');
 
   // 2) blacksmith: 2 ore + 1 wood -> 1 tool, tools cap 30
