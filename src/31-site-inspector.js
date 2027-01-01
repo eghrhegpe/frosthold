@@ -25,7 +25,7 @@ function siteBaseFacts(b){
   const reserved=reservedFood(b),desc=buildingDefs[t].desc||'就近接收并储存口粮。';
   return ['📦',n(storedFood(b)+storedFlour(b))+'/'+storageCapacity(b),'本仓库存',desc+(reserved>0?` 在途预留 ${reserved.toFixed(1)}。`:'')];
  }
- const key=siteStockKey(t),stock=n(resources[key]||0);
+ const key=siteStockKey(t),facts=productionFacts(b),stock=facts?.stop?productionNumber(facts.stop.stock):n(resources[key]||0);
  if(!key){const blocked=t==='dorm'?gameApiActiveGuardReason(b,false):'';return ['📖','查看',buildingDefs[t].label,buildingInfo(b).detail+(blocked?' · '+blocked:'')];}
  let info='';
  if(t==='lumber'){
@@ -42,7 +42,7 @@ function siteBaseFacts(b){
  if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())} · 启用水磨 ${workingMills().length}`;
  if(t==='bakery')info=buildingCacheSummary(b)+' · 面粉 '+n(p2.flour.total())+' · 木柴 '+n(resources.firewood);
  if(t==='tailor')info=buildingCacheSummary(b)+' · 皮革 '+n(resources.leather)+' · 成衣 '+n(resources.clothes);
- return [{wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',flour:'🥣',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(stockReached(b)?'已达停产线':'库存停产线'),info];
+ return [{wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',flour:'🥣',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(facts?.stop?.reached?'已达停产线':'库存停产线'),[info,productionStopText(facts?.stop),facts?.inputs.map(productionInputText).join('；'),facts?.reason?.label].filter(Boolean).join(' · ')];
 }
 function siteIcon(id,icon,value,label,visibleLabel){
  const el=$(id);
@@ -137,14 +137,15 @@ function siteStatTiles(b){
    {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z},
    {label:'全村人口',value:villagers.length+'/'+popCap(),sub:''}];
  }
- const key=siteStockKey(t),stock=n(resources[key]||0);
+ const key=siteStockKey(t),facts=productionFacts(b),stop=facts?.stop,stock=stop?productionNumber(stop.stock):n(resources[key]||0);
  if(key&&def){
   const label={food:'口粮',flour:'面粉',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'}[key]||'库存';
   const productive=p2.isProductive(t),crew=productive?primaryCrew(b).length:null,limit=b.staffLimit??maxJobs(b);
-  const stopSub=b.type==='woodcutter'&&b.stopAt==null?`覆盖目标 ${n(woodcutterAutoStopTarget())} 柴`:'达到后暂停';
-  const tiles=[{label:label+'库存',value:String(stock),sub:stockReached(b)?'已达停产线':'全村'},
-   {label:'停产线',value:b.stopAt==null?'自动':String(b.stopAt),sub:stopSub}];
-  if(productive)tiles.push({label:'在岗',value:crew+'/'+limit,sub:crew?'已派工':'等待派工'});
+  const stopSub=stop?.target==null?'不限':(productionStopBasis[stop.basis]||'达到后暂停');
+  const stockSub=stop?.basis&&stop.basis!=='stored'?'中央 '+productionNumber(stop.stored)+(stop.reached?' · 已达停产线':''):stop?.reached?'已达停产线':'全村';
+  const tiles=[{label:label+(stop?.basis&&stop.basis!=='stored'?'停产计量':'库存'),value:String(stock),sub:stockSub},
+   {label:'停产线',value:stop?.target==null?'不限':(stop.automatic?'自动 ':'')+productionNumber(stop.target),sub:stopSub}];
+  if(productive)tiles.push({label:'在岗 / 设定',value:crew+'/'+limit,sub:(facts?.reason?.label||facts?.activity||'')+' · 当前需求 '+(facts?.limit??0)});
   else tiles.push({label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z});
   return tiles;
  }
@@ -194,11 +195,11 @@ function refreshSiteStaff(){
  $('removeBox').hidden=!remove;
  $('demolish').hidden=!remove;
  $('siteSow').textContent=fieldGroup(b).every(p=>p.fallow)?'恢复春播':'暂停播种';
- const supply=(b?.type==='mine'||b?.type==='blacksmith')?productionTargets():null;
- const automatic=b?.type==='woodcutter'?woodcutterAutoStopTarget():b?.type==='mine'?supply.ore.target:b?.type==='blacksmith'?supply.tools.autoTarget:null;
- const cappedManual=b?.type==='blacksmith'&&b.stopAt!=null&&b.stopAt>supply.tools.cap;
- $('targetValue').textContent=cappedManual?`${supply.tools.cap}（上限）`:b.stopAt??(automatic!=null?`自动 ${Math.floor(automatic)}`:'∞');
- $('targetValue').title=cappedManual?`设置 ${b.stopAt}，受工具仓容 ${supply.tools.cap} 限制`:'';
+ const stop=productionFacts(b)?.stop;
+ const automatic=stop?.automatic?stop.target:null;
+ const cappedManual=b.type==='blacksmith'&&b.stopAt!=null&&stop?.target<b.stopAt;
+ $('targetValue').textContent=cappedManual?productionNumber(stop.target)+'（上限）':b.stopAt??(automatic!=null?'自动 '+productionNumber(automatic):'∞');
+ $('targetValue').title=cappedManual?'设置 '+b.stopAt+'，受工具仓容 '+stop.target+' 限制':'';
  $('targetMinus').disabled=b.stopAt===0;
  $('targetReset').textContent=automatic!=null?'自动':'不限';
  $('targetReset').disabled=b.stopAt==null;

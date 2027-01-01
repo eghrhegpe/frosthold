@@ -80,6 +80,28 @@
       "noReuse": true
     },
     {
+      "id": "site-spatial-facts",
+      "seconds": 2,
+      "commands": [
+        [
+          "node",
+          "tests/site-spatial-facts.mjs"
+        ]
+      ],
+      "coverage": {"seed":[11],"mode":["exterior access","gather footprint","forestry eligibility","negative"]}
+    },
+    {
+      "id": "production-facts",
+      "seconds": 8,
+      "commands": [
+        [
+          "node",
+          "tests/production-facts.mjs"
+        ]
+      ],
+      "coverage": {"seed":[11,37],"mode":["live production facts","read-only","negative"]}
+    },
+    {
       "id": "zero-start",
       "seconds": 2,
       "commands": [
@@ -1251,6 +1273,8 @@
   ],
   "quick": [
     "selector",
+    "site-spatial-facts",
+    "production-facts",
     "budget",
     "zero-start",
     "economy-quick",
@@ -1264,6 +1288,8 @@
   ],
   "full": [
     "selector",
+    "site-spatial-facts",
+    "production-facts",
     "budget",
     "zero-start",
     "economy-quick",
@@ -1650,6 +1676,20 @@
         "selector"
       ],
       "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
+    },
+    {
+      "match": "^tests/site-spatial-facts\\.mjs$|^src/(10-defs-buildings|31-placement|31-site-inspector|40-pathfinding|45-villager-ai|46-scenario-engine|48-first-30|61-game-api)\\.js$",
+      "groups": [
+        "site-spatial-facts"
+      ],
+      "reason": "real exterior access, gathering footprint and forestry opportunity costs"
+    },
+    {
+      "match": "^tests/production-facts\\.mjs$|^src/(12c-building-buffers|31-site-inspector|34-industry|35-hud|45-villager-ai|47-production-targets|49-economy|61-game-api|70-pages)\\.js$",
+      "groups": [
+        "production-facts"
+      ],
+      "reason": "actual production slots, committed inventory and shared read-only blockage facts"
     },
     {
       "match": "^experiments/economy-accounting\\.mjs$",
@@ -2401,6 +2441,8 @@
   ],
   "reference": [
     "selector",
+    "site-spatial-facts",
+    "production-facts",
     "budget",
     "zero-start",
     "economy-quick",

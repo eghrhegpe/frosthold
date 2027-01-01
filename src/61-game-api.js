@@ -130,15 +130,16 @@ function gameApiToolsStats(){
   toolWear:gameApiRound(resources.toolWear||0,1),wearPerTool:p2ToolWearLimit(),wearRemainingToLoss:Math.max(0,p2ToolWearLimit()-(resources.toolWear||0))};
 }
 function p2ToolWearLimit(){return typeof P2_TOOL_WEAR_LIMIT==='number'?P2_TOOL_WEAR_LIMIT:40;}
-function gameApiLaborStats(){
+function gameApiLaborStats(facts){
  const buckets=typeof laborBuckets==='function'?laborBuckets():{working:0,traveling:0,idle:0,settling:0};
  const ready=villagers.filter(v=>readyWorker(v)).length;
  const staffed=buildings.filter(b=>groupHead(b)&&b.progress>=1&&p2.isProductive(b.type));
+ const demand=productionLaborFacts(staffed,facts);
  return {total:villagers.length,ready,working:buckets.working,traveling:buckets.traveling,idle:buckets.idle,settling:buckets.settling,
-  assigned:villagers.filter(v=>primaryPost(v)).length,planned:staffed.reduce((n,b)=>n+(jobLimit(b)||0),0),
-  buildingsWithOpenJobs:staffed.filter(b=>jobLimit(b)>0&&primaryCrew(b).length<jobLimit(b)).map(b=>b.id)};
+  assigned:villagers.filter(v=>primaryPost(v)).length,planned:demand.planned,
+  buildingsWithOpenJobs:demand.open};
 }
-function gameApiBuildingBlockers(b,work){
+function gameApiBuildingBlockers(b,work,production){
  const out=[];
  if(!b||b.removed)return [{code:'removed',text:'建筑已不存在'}];
  if(b.progress<1){
@@ -154,54 +155,21 @@ function gameApiBuildingBlockers(b,work){
   if(work.canConstruct&&!b.workers?.length)out.push({code:'waitingWorker',text:'等待施工人员'});
   return out;
  }
- if(b.active===false)out.push({code:'paused',text:'建筑已暂停'});
- if(p2.isProductive(b.type)){
-  if(stockReached(b))out.push({code:'stockReached',text:`库存达到停产线（${buildingDefs[b.type].label}）`});
-  if(typeof buildingOutputFull==='function'&&buildingOutputFull(b))out.push({code:'outputFull',text:'建筑周围未认领成品已达上限，等待搬运'});
-  if(b.type==='mill'&&flourBufferTarget()<=0)out.push({code:'noFlourDemand',text:'没有启用中的面包房需要面粉'});
-  if(b.type==='mill'&&flourBufferTarget()>0&&!(b.millGrain>0)&&millableGrain()<=0)out.push({code:'noMillableGrain',text:'原粮不足以在保留即食安全储备后继续磨粉'});
-  if(b.type==='mill'&&flourBufferTarget()>0&&flourCommitted()>=flourBufferTarget()-1e-9)out.push({code:'flourBufferFull',text:'面粉缓冲已满足'});
-  if(b.type==='hall'&&flourBufferTarget()<=0)out.push({code:'noFlourDemand',text:'没有启用中的面包房需要面粉，手磨待命'});
-  if(b.type!=='mill'&&b.type!=='hall'&&typeof buildingHasInputBuffer==='function'&&buildingHasInputBuffer(b)&&b.inputs){
-   for(const e of buildingInputEntries(b.type,b.variant)){
-    if(!buildingInputReady(b,e.key,e.need)){
-     const local=buildingInputStock(b,e.key),global=resources[e.key]??0;
-     out.push({code:'missingInput',key:e.key,text:`缺少${e.label}（本楼 ${gameApiRound(local,1)}/${e.need}，全村 ${gameApiRound(global,1)}）`});
-    }
-   }
-  }
-  if(isField(b)){
-   const plots=fieldGroup(b);
-   if(plots.length&&plots.every(p=>p.fallow))out.push({code:'fallow',text:'整片田区处于休耕'});
-  }
-  const limit=b.staffLimit??maxJobs(b);
-  if((b.active!==false)&&limit<=0)out.push({code:'noStaffLimit',text:'本楼岗位上限为 0'});
-  else if(isField(b)&&!b.manual&&maxJobs(b)<=0)out.push({code:'seasonIdle',text:'当前季节农田不需要农职'});
- }
- const hunting=b.type==='hunter'?huntingStatus(b):null;
- if(hunting&&!hunting.ready)out.push({code:'noHuntablePrey',text:hunting.reason});
- if(b.type==='lumber'){
-  const fo=forestOptions(b);
-  if(!fo.cut&&!fo.plant)out.push({code:'forestOff',text:'采伐与种植均已关闭'});
-  else if(b.progress>=1&&jobLimit(b)>0&&typeof forestryPlan==='function'){
-   const plan=forestryPlan(b,null,true),raw=forestryCandidates(b,{cut:true,plant:true}),burst=Math.max(1,p2.forestry?.burst||1),tokens=Math.max(0,Math.min(burst,Number(plan.tokens)||0));
-   if(!plan.cutAllowed&&!raw.plant.length)out.push({code:'forestNoWork',text:`暂无可作业林木：保留 ${plan.reserve} 棵成树，采伐额度 ${gameApiRound(tokens,2)}/${burst}（满 1 可采 1 棵），等额度恢复或成树再生`});
-  }
- }
- if(typeof p2.isProductive==='function'&&p2.isProductive(b.type)&&b.progress>=1&&b.active!==false&&jobLimit(b)>0){
-  const crew=primaryCrew(b).length;
-  if(crew<=0&&(!hunting||hunting.ready))out.push({code:'waitingWorkers',text:'岗位已开放但暂无居民在岗'});
- }
+ const facts=production??productionFacts(b);
+ if(facts?.reason)out.push(facts.reason);
+ else if(b.active===false)out.push({code:'paused',text:'建筑已暂停'});
  return out;
 }
-function gameApiBuildingSummary(b,index){
+function gameApiBuildingSummary(b,index,facts){
  const work=b.progress<1?getSiteWorkState(b,index):null;
  const head=b.region?.[0]??b;
  const crew=primaryCrew(b).length;
  const max=typeof maxJobs==='function'?maxJobs(head):(buildingDefs[b.type]?.jobs||0);
- const job=b.progress>=1&&typeof jobLimit==='function'?jobLimit(head):0;
+ const production=b.progress>=1?(facts??productionFacts(head)):null;
+ const job=production?.limit??0;
  const o={id:b.id,type:b.type,label:buildingDefs[b.type]?.label||b.type,x:b.x,z:b.z,rot:b.rot,progress:gameApiRound(b.progress,3),complete:b.progress>=1,active:b.active!==false,priority:b.priority||1,
   staffLimit:b.staffLimit??max,maxJobs:max,jobLimit:job,crew,productive:!!p2.isProductive(b.type),status:siteStatus(b,work)};
+ if(production){o.production=production;o.status=production.label+' · 在岗 '+crew+'/'+production.staffLimit;}
  if(isField(b)){const plots=fieldGroup(b),head=plots[0]??b;o.isField=true;o.fieldId=head.id;o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;o.sown=(b.sown||[]).filter(Boolean).length;}
  if(b.type==='gather'){o.forage=forageRangeStats(b);if(b.frontierCamp){o.frontierCamp=true;o.label='初建采集营地';}}
  if(b.type==='hunter')o.hunting=huntingStatus(b);
@@ -338,7 +306,8 @@ function gameApiObserve(){
  const outlook=foodOutlook();
  const horizon=foodHorizon();
  const storage=gameApiStorageStats();
- const labor=gameApiLaborStats();
+ const facts=new Map(buildings.filter(b=>groupHead(b)&&b.progress>=1&&p2.isJobType(b.type)).map(b=>[b.id,productionFacts(b)]));
+ const labor=gameApiLaborStats(facts);
  const tools=gameApiToolsStats();
  const growth=typeof growthBlockReason==='function'?growthBlockReason():{code:'unknown',text:''};
  return {
@@ -357,7 +326,7 @@ function gameApiObserve(){
   storage,
   labor,
   production:{observed:gameApiProductionWindow(),targets:typeof productionTargets==='function'?productionTargets():null},
-  buildings:buildings.filter(b=>b&&!b.removed).map(b=>gameApiBuildingSummary(b,clearingIndex)),
+  buildings:buildings.filter(b=>b&&!b.removed).map(b=>gameApiBuildingSummary(b,clearingIndex,facts.get((b.region?.[0]??b).id))),
   fields:gameApiFieldsSummary(),
   clearing:gameApiClearingTasks(),
   roads:gameApiRoadSummary(),
@@ -840,7 +809,7 @@ function gameApiExplain(target){
   const building=gameApiBuildingSummary(b);
   building.exteriorAccess=siteExteriorAccess(b);
   if(b.type==='lumber') {const plan=forestryPlan(b,null,true);building.forestry={matureTrees:forestMatureIn(b),eligibleCuts:b.progress>=1&&b.active!==false&&plan.cutAllowed?plan.allowedCuts.size:0,reserve:plan.reserve,tokens:plan.tokens};}
-  return {ok:true,time:gameApiRound(gameTime,2),building,blockers:gameApiBuildingBlockers(b,building.work),detail:siteFacts?siteFacts(b)?.[3]||'':''};
+  return {ok:true,time:gameApiRound(gameTime,2),building,blockers:gameApiBuildingBlockers(b,building.work,building.production),detail:siteFacts?siteFacts(b)?.[3]||'':''};
  }
  if(target&&typeof target==='object'&&target.building!==undefined){
   const type=target.building;
@@ -883,7 +852,7 @@ function gameApiExplainFromObservation(o){
  for(const b of o.buildings){
   const bb=gameApiBuilding(b.id);
   // 单栋详情保留正常等待原因，全村诊断只报告工地缺料。复用 observe 的同轮投影。
-  const blockers=gameApiBuildingBlockers(bb,b.work);
+  const blockers=gameApiBuildingBlockers(bb,b.work,b.production);
   for(const bl of blockers)if(!['paused','waitingWorker','waitingWorkers','waitingDelivery','clearing'].includes(bl.code))issues.push({code:'building_'+bl.code,buildingId:b.id,building:b.type,severity:'info',text:`${b.label}#${b.id}：${bl.text}`});
  }
  const adv=o.diagnostics&&o.diagnostics.advice;

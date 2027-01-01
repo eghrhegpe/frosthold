@@ -96,14 +96,14 @@ function workshopInputStatus(b,key,label){
  return buildingGlobalInputAvailable(key,need)?'等待'+label+'送达':'缺'+label;
 }
 // Read-only inspection. Empty state labels defer to crew and activity below.
-function buildingDetails(b){
+function buildingDetails(b,facts=null){
  const def=buildingDefs[b.type],n=x=>Number((x||0).toFixed(1));
  switch(b.type){
  case 'house':case 'hall':case 'dorm':{
   const cap=b.type==='house'?houseCapacity(b):b.type==='hall'?HALL_BEDS:FAMILY_DORM_CAP;
   const beds='入住 '+(b.occupants||0)+' / '+cap+' 人';
   const fuel=typeof residentialFuelSummary==='function'?residentialFuelSummary(b):'';
-  if(b.type==='hall')return ['',beds+' · '+(jobLimit(b)?'可安排手磨':'手磨待命')+'（基础 '+GRAIN_PROCESS.handCycle+' 秒，工具只缩短工时，满 '+GRAIN_PROCESS.handCycle+' 秒、零工具约 '+(GRAIN_PROCESS.handCycle/P2_NO_TOOL_MULT).toFixed(2)+' 秒，每批计 1 点磨损）'+'。全村原粮 '+n(totalGrain())+' · 面粉 '+n(totalFlour())+'。'+(fuel?' · '+fuel:'')];
+  if(b.type==='hall')return ['',beds+' · '+((facts?.limit??gameApiReadFarmCache(jobLimit,b))?'可安排手磨':'手磨待命')+'（基础 '+GRAIN_PROCESS.handCycle+' 秒，工具只缩短工时，满 '+GRAIN_PROCESS.handCycle+' 秒、零工具约 '+(GRAIN_PROCESS.handCycle/P2_NO_TOOL_MULT).toFixed(2)+' 秒，每批计 1 点磨损）'+'。全村原粮 '+n(totalGrain())+' · 面粉 '+n(totalFlour())+'。'+(fuel?' · '+fuel:'')];
   return [(b.occupants||0)>=cap?'已住满':'有空床',beds+'。'+(b.type==='dorm'?def.desc:'全村人口 '+villagers.length+' / '+popCap()+'。')+(fuel?' '+fuel:'')];
  }
  case 'granary':case 'barn':{
@@ -192,7 +192,13 @@ function buildingInfo(b,index){
    detail=def.desc;
   }
  }else{
-  [state,detail]=buildingDetails(b);
+  const facts=productionFacts(b);
+  [state,detail]=buildingDetails(b,facts);
+  if(facts){
+   if(productive||b.type==='hall')state=facts.label;
+   const stop=productionStopText(facts.stop),input=facts.inputs.map(productionInputText).join('；');
+   if(stop||input)detail+='\n'+[stop,input].filter(Boolean).join(' · ');
+  }
   meta=b.region?'连片 '+b.region.length+' 格 · 生产设置对整片生效':def.w+' × '+def.d+' 格　·　坐标 '+b.x+'，'+b.z;
   if(productive){
    if(!target)state='岗位关闭';

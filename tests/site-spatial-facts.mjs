@@ -49,3 +49,5 @@ const boot=()=>bootGame(11,{tutorial:false});
  assert.ok(inspected.matureTrees>0);assert.equal(inspected.eligibleCuts,0);
  console.log('PASS S3 mature trees are not automatically eligible cuts');
 }
+
+console.log('SITE-SPATIAL-FACTS 3/3');

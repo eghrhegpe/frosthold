@@ -336,51 +336,180 @@ function firewoodProcessingReserve(){
 }
 // 劈柴场自动停产线：一季取暖目标 + 生产建筑木柴缓存容量。手动停产线仍只看全村木柴库存。
 function woodcutterAutoStopTarget(){return fuelCoverTarget()+firewoodProcessingReserve()}
-function stockReached(b){
+// Optional read-only facts expose exactly the same quantity and threshold
+// used by the actual stock gate. Scheduler callers still get a Boolean.
+function stockReached(b,facts=null){
  const key=siteStockKey(b.type);
  if(key==null)return false;
- if(b.type==='woodcutter'&&b.stopAt==null)return heatingFuelSupply()>=woodcutterAutoStopTarget();
- if(b.type==='mine'||b.type==='blacksmith'){
+ const stored=resources[key]??0;
+ let stock=stored,target=b.stopAt??null,basis='stored',reached=false;
+ if(b.type==='woodcutter'&&b.stopAt==null){
+  stock=heatingFuelSupply();target=woodcutterAutoStopTarget();basis='heatingSupply';
+  reached=stock>=target;
+ }else if(b.type==='mine'||b.type==='blacksmith'){
   const t=productionTargets();
-  return b.type==='mine'?t.ore.stock+1e-7>=(b.stopAt??t.ore.target):t.tools.stock>=smithToolGoal(b,t.tools);
- }
- return b.stopAt!=null&&resources[key]>=b.stopAt;
+  if(b.type==='mine'){
+   stock=t.ore.stock;target=b.stopAt??t.ore.target;basis='committedOre';
+   reached=stock+1e-7>=target;
+  }else{
+   stock=t.tools.stock;target=smithToolGoal(b,t.tools);basis='committedTools';
+   reached=stock>=target;
+  }
+ }else reached=b.stopAt!=null&&resources[key]>=target;
+ if(facts)Object.assign(facts,{key,stored,stock,target,basis,reached,automatic:b.stopAt==null,
+  cutOnly:b.type==='lumber'&&forestOptions(b).plant});
+ return reached;
 }
-function productionStockStopped(b){
- return stockReached(b)&&!(b.type==='lumber'&&forestOptions(b).plant);
+function productionStockStopped(b,facts=null){
+ return stockReached(b,facts)&&!(b.type==='lumber'&&forestOptions(b).plant);
 }
 p2.fuelCover={target:fuelCoverTarget,stock:fuelStockIncludingTransit,supply:heatingFuelSupply};
-function jobLimit(b){
- if(productionStockStopped(b))return 0;
- if(b.active===false)return 0;
+function blockedJobLimit(facts,code,key){
+ if(facts){facts.code=code;if(key)facts.key=key;}
+ return 0;
+}
+// Optional explanation follows the same short-circuits as the local job gate.
+// It must never alter the scheduler's result, including an accepted mill batch.
+function jobLimit(b,facts=null){
+ if(productionStockStopped(b,facts?.stop))return blockedJobLimit(facts,'stockReached');
+ if(b.active===false)return blockedJobLimit(facts,'paused');
  if(b.type==='mill'){
-  // 没有面包房时不开磨（已缓存原粮留在机内，等面包房建好再磨）。
-  if(flourBufferTarget()<=0)return 0;
-  // 水磨机内有料时把这一批磨完；空机时若无可磨余粮或面粉缓冲已满则释放磨工。
-  if(!(b.millGrain>0)&&(millableGrain()<=0||flourCommitted()>=flourBufferTarget()-1e-9))return 0;
+  if(flourBufferTarget()<=0)return blockedJobLimit(facts,'noFlourDemand');
+  if(!(b.millGrain>0)){
+   if(millableGrain()<=0)return blockedJobLimit(facts,'noMillableGrain');
+   if(flourCommitted()>=flourBufferTarget()-1e-9)return blockedJobLimit(facts,'flourBufferFull');
+  }
  }
  if(b.type!=='mill'&&buildingHasInputBuffer(b)&&b.inputs){
   for(const entry of buildingInputEntries(b.type,b.variant))
-   if(!buildingInputReady(b,entry.key,entry.need))return 0;
+   if(!buildingInputReady(b,entry.key,entry.need))return blockedJobLimit(facts,'missingInput',entry.key);
  }
- if(b.type!=='mill'&&b.type!=='hall'&&buildingOutputFull(b))return 0;
+ if(b.type!=='mill'&&b.type!=='hall'&&buildingOutputFull(b))return blockedJobLimit(facts,'outputFull');
  const hallTarget=b.type==='hall'?handmillTarget(b):0;
  if(b.type==='hall'||b.type==='mill'){
   const waiting=fieldLots(b).filter(l=>(l.kind==='flour'||l.foodKind==='flour')&&!l.worker);
-  // 水磨：地面未认领面粉批达到 waterOutputWait 批即停，等搬运工腾位。
-  // 手磨：每名在产磨工最多对应 1 批未认领成品（随目标人数伸缩，而非固定 1 或 5）；
-  // 已被搬运者 reserve 的批次带 l.worker，不占用该等待额度。
   const waitCap=b.type==='mill'?GRAIN_PROCESS.waterOutputWait:Math.max(1,hallTarget);
-  if(waiting.length>=waitCap)return 0;
+  if(waiting.length>=waitCap)return blockedJobLimit(facts,'outputFull');
  }
  if(b.type==='hall'){
-  // 手磨是公共劳动：与水磨并行，不再以“没有水磨/水磨闲置”为排他前提。
-  // 只磨超过即食安全储备的原粮，且面粉未达缓冲上限。
-  if(flourBufferTarget()<=0||millableGrain()<=0)return 0;
-  if(flourCommitted()>=flourBufferTarget()-1e-9)return 0;
+  if(flourBufferTarget()<=0)return blockedJobLimit(facts,'noFlourDemand');
+  if(millableGrain()<=0)return blockedJobLimit(facts,'noMillableGrain');
+  if(flourCommitted()>=flourBufferTarget()-1e-9)return blockedJobLimit(facts,'flourBufferFull');
+  if(!hallTarget)return blockedJobLimit(facts,'handmillIdle');
   return hallTarget;
  }
  return b.staffLimit??buildingDefs[b.type].jobs;
+}
+const productionStopBasis={stored:'已入库存量',heatingSupply:'取暖池及待入库木柴',committedOre:'可用及承诺矿石',committedTools:'库存及待入库工具'};
+const productionNumber=n=>Number((Number(n)||0).toFixed(2));
+function productionStopText(stop){
+ if(stop?.target==null)return '';
+ const basis=productionStopBasis[stop.basis]||'停产计量';
+ return basis+' '+productionNumber(stop.stock)+' / '+productionNumber(stop.target)+(stop.basis!=='stored'?' · 中央 '+productionNumber(stop.stored):'')+
+  (stop.reached?(stop.cutOnly?' · 已达采伐线，仍可补种':' · 已达停产线'):'');
+}
+function productionInputFacts(b){
+ if(!buildingHasInputBuffer(b)||!b.inputs||b.type==='mill')return [];
+ return buildingInputEntries(b.type,b.variant).map(e=>{
+  const incoming=buildingInputIncoming(b,e.key),assigned=groundLots.reduce((n,l)=>n+(l.dest===b&&l.kind===e.key&&l.worker?l.amount:0),0),carried=groundLots.reduce((n,l)=>n+(l.dest===b&&l.kind===e.key&&l.worker?.carry?l.amount:0),0);
+  const local=buildingInputStock(b,e.key),stored=Number(resources[e.key])||0;
+  return {key:e.key,label:e.label,need:e.need,refill:e.refill??e.batch,capacity:e.capacity,local,incoming,assigned,carried,stored,
+   available:e.key==='wood'?woodPolicy.available():e.key==='flour'?p2.flour.total():stored,
+   ready:buildingInputReady(b,e.key,e.need),canSupply:buildingCanTakeGlobalInput(b,e.key,e.batch)};
+ });
+}
+function productionInputText(e){
+ return e.label+' 本楼 '+productionNumber(e.local)+'/'+e.need+' · 已安排 '+productionNumber(e.incoming)+'（已认领 '+productionNumber(e.assigned)+'，已提货 '+productionNumber(e.carried)+'） · '+(e.key==='wood'?'可支用':'库存')+' '+productionNumber(e.available);
+}
+// Read-only observational counterpart of the production queue. The local gate
+// explains its own rejection. Role caps, remaining work and per-actor/path
+// conditions are separate; a free slot is not a promise of a reachable worker.
+function productionFacts(b){
+ return gameApiReadFarmCache(()=>{
+  b=b.region?.[0]??b;
+  if(b.progress<1||!p2.isJobType(b.type))return null;
+  const role=roleOf(b),crew=primaryCrew(b),own=v=>onProduction(v)&&(v.job===b||b.region&&v.job.region===b.region);
+  const assigned=villagers.filter(own),roleUsed=villagers.filter(v=>onProduction(v)&&roleOf(v.job)===role).length;
+  const roleCap=Number.isFinite(roleCaps[role])?roleCaps[role]:null;
+  const gate={stop:{}},localLimit=jobLimit(b,gate)||0,stop=gate.stop.key?gate.stop:null;
+  const inputs=productionInputFacts(b);
+  let reason=null,eligibleLimit=localLimit;
+  const set=(code,label,text=label,extra={})=>{reason={code,label,text,...extra};eligibleLimit=0;};
+  // A disabled building or completed production order is not waiting for new input.
+  if(b.active===false)set('paused','已暂停','建筑已暂停');
+  else if(gate.code==='stockReached')set('stockReached','已达停产线',productionStopText(stop));
+  else if((b.staffLimit??maxJobs(b))<=0&&b.type!=='hall')set('noStaffLimit','岗位关闭','本楼岗位上限为 0');
+  else if(roleCap===0)set('roleCap','职业岗位关闭','全村'+(ROLE_LABELS[role]||role)+'职业上限为 0');
+  else if(b.type==='bakery'){
+   const t=productionTargets().bakery;
+   if(t.stock+t.pending+1e-7>=t.target)set('targetReached','储备达标','即食谷物及待运面包已达目标');
+  }else if(b.type==='tailor'&&!tailorNeedsClothes())set('targetReached','储备达标','成衣库存及待运量已覆盖人口');
+  if(!reason&&gate.code){
+   if(gate.code==='missingInput'){
+    const e=inputs.find(e=>e.key===gate.key);
+    if(e){
+     if(e.incoming+e.local+1e-9>=e.need)set('inputDelivery',e.local+e.assigned+1e-9>=e.need?e.label+'配送中':e.label+'已安排，等待搬运',productionInputText(e),{key:e.key});
+     else if(e.canSupply)set('waitingInput', '等待'+e.label+'送达',productionInputText(e),{key:e.key});
+     else if(e.key==='wood'&&e.stored+1e-9>=e.need)set('inputReserved','木材已预留',productionInputText(e),{key:e.key});
+     else if(e.key==='firewood'&&e.stored+1e-9>=e.need)set('fuelReserved','木柴留作取暖',productionInputText(e),{key:e.key});
+     else set('missingInput','缺'+e.label,productionInputText(e),{key:e.key});
+    }else set('missingInput','等待原料');
+   }else{
+    const labels={outputFull:'等待搬运',noFlourDemand:'没有面粉需求',noMillableGrain:'原粮不足或须保留口粮',flourBufferFull:'面粉缓冲已满足',handmillIdle:'手磨待命'};
+    set(gate.code,labels[gate.code]||'等待作业条件');
+   }
+  }
+  if(!reason&&b.type==='gather'){
+   const q=forageRangeStats(b);
+   if(q.seasonRemaining<=1e-7)set('seasonQuota',q.matureTrees?'等待换季':'缺少森林',forageRangeText(q));
+  }
+  if(!reason&&b.type==='fisher'){
+   const q=fisheryStats(b);
+   if(!q.ready)set('noWater',q.reason||'水域不足');
+   else if(!q.seasonRemaining)set('seasonQuota','等待换季',fisheryRangeText(q));
+  }
+  if(!reason&&b.type==='hunter'){
+   const q=huntingStatus(b);
+   if(!q.ready)set('noHuntablePrey',q.reason||'暂无可猎资源');
+  }
+  if(!reason&&b.type==='lumber'&&!assigned.length){
+   const o=forestOptions(b),plan=forestryPlan(b,null,true),raw=forestryCandidates(b,{cut:o.cut,plant:o.plant});
+   if(!o.cut&&!o.plant)set('forestOff','林业作业已关闭');
+   else if(!plan.cutAllowed&&!raw.plant.length)set('forestNoWork','暂无可作业林木',forestryWorkSummary(b));
+  }
+  if(!reason&&b.type==='mine'&&!p2MineHasRock(b.x,b.z))set('noMineRock','附近无岩石');
+  if(!reason&&b.type==='stonePit'&&!p2.jobs.stonePit.canAssign(b))set('stoneExhausted','石料已采尽');
+  if(!reason&&b.type==='bakery'){
+   if(!bakeryFuelReady(b))set('fuelReserved','木柴留作取暖');
+   else if(!bakeryHasFoodRoom())set('outputStorageFull','等待口粮仓位');
+  }
+  if(!reason&&isField(b)){
+   const plots=fieldGroup(b);
+   if(!plots.some(p=>p.progress>=1&&p.active!==false&&(p.type==='farm'?[0,1]:[0]).some(i=>fieldBedReady(p,i))))set(plots.every(p=>p.fallow)?'fallow':'seasonIdle',plots.every(p=>p.fallow)?'整片休耕':'本季暂无可作业农田');
+  }
+  if(!reason&&!eligibleLimit)set('noStaffLimit','暂无岗位需求');
+  const capRoom=roleCap==null?Infinity:Math.max(0,roleCap-roleUsed+assigned.length);
+  const limit=Math.min(eligibleLimit,capRoom);
+  if(!reason&&limit<=0)set('roleCap','职业上限已满','全村'+(ROLE_LABELS[role]||role)+'职业已派 '+roleUsed+'/'+roleCap);
+  const freeSlots=Math.max(0,limit-assigned.length);
+  const activity=assigned.some(v=>v.state==='working')?'工作中':assigned.some(v=>v.state==='toWork')?'前往岗位':crew.length?'已派工 / 支援':'等待派工';
+  if(!reason&&freeSlots>0&&!crew.length)reason={code:'waitingWorkers',label:'等待派工',text:'岗位当前允许派工，尚未有居民认领（不保证路径可达）'};
+  return {role,roleCap,roleUsed,staffLimit:b.staffLimit??maxJobs(b),localLimit,eligibleLimit,limit,freeSlots,crew:crew.length,
+   working:assigned.filter(v=>v.state==='working').length,traveling:assigned.filter(v=>v.state==='toWork').length,stop,inputs,reason,activity,label:reason?.label||activity};
+ });
+}
+// Sum the eligible local demand by role, capped once for that entire role.
+// Do not let three buildings each report the same two shared role slots.
+function productionLaborFacts(staffed=buildings.filter(b=>groupHead(b)&&b.progress>=1&&p2.isProductive(b.type)),facts=null){
+ const byRole=new Map(),byBuilding=new Map(),open=[];
+ for(const b of staffed){
+  const q=facts?.get(b.id)||productionFacts(b);if(!q)continue;
+  byBuilding.set(b.id,q);byRole.set(q.role,(byRole.get(q.role)||0)+q.eligibleLimit);
+  if(q.freeSlots>0)open.push(b.id);
+ }
+ let planned=0;
+ for(const [role,n] of byRole)planned+=Math.min(n,roleCaps[role]??Infinity);
+ return {planned,open,byBuilding};
 }
 function economyPage(){
  const first=ledger[0],last=ledger.at(-1);
