@@ -193,6 +193,14 @@ test('heating fuel contract selected and cannot be green with truncated result',
  assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
  assert.ok(resultOK(cmd,0,complete));
 });
+test('demolition authority contract covers each entry and rejects incomplete evidence',()=>{
+ const cmd=['node','tests/demolition-rule.mjs'];
+ for(const file of [cmd[1],'src/10-defs-buildings.js','src/30-bootstrap-input.js','src/31-placement.js','src/31-site-inspector.js','src/35-hud.js','src/61-game-api.js'])must([file],['demolition-contract']);
+ for(const mode of ['quick','full','release'])assert.ok(ids([],mode).includes('demolition-contract'));
+ assert.ok(matrix.groups.find(g=>g.id==='demolition-contract').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const log=Array.from({length:6},(_,i)=>'PASS DG'+(i+1)+' exact').join('\n')+'\nDEMOLITION-RULE-CONTRACTS 6/6';
+ assert.ok(resultOK(cmd,0,log));assert.ok(!resultOK(cmd,0,log.replace('PASS DG6 exact','')));assert.ok(!resultOK(cmd,0,log.replace('PASS DG6 exact','PASS DG1 duplicate')));assert.ok(!resultOK(cmd,1,log));
+});
 test('farm plan persistence is selected and incomplete, duplicate or failed native receipts are rejected',()=>{
  const cmd=['node','tests/persistence-farm-plan.mjs'];must([cmd[1]],['persistence']);
  assert.ok(matrix.groups.find(g=>g.id==='persistence').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));

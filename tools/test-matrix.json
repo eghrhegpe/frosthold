@@ -339,6 +339,21 @@
       }
     },
     {
+      "id": "demolition-contract",
+      "seconds": 1,
+      "commands": [
+        [
+          "node",
+          "tests/demolition-rule.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "single authority, actual selected cell, batch capacity, immutable rejection"
+        ]
+      }
+    },
+    {
       "id": "site",
       "seconds": 25,
       "commands": [
@@ -1124,7 +1139,8 @@
     "legal-free-contract",
     "challenge-contract",
     "architecture-isolation",
-    "industry-graph"
+    "industry-graph",
+    "demolition-contract"
   ],
   "full": [
     "selector",
@@ -1140,6 +1156,7 @@
     "persistence",
     "snapshot",
     "site",
+    "demolition-contract",
     "fields",
     "worker",
     "rules",
@@ -1767,6 +1784,13 @@
       "reason": "snapshot tests"
     },
     {
+      "match": "^tests/demolition-rule\\.mjs$|^src/(10-defs-buildings|30-bootstrap-input|31-placement|31-site-inspector|35-hud|61-game-api)\\.js$",
+      "groups": [
+        "demolition-contract"
+      ],
+      "reason": "one demolition guard across inspector, action, batch and core"
+    },
+    {
       "match": "^tests/site-work\\.mjs$",
       "groups": [
         "site",
@@ -2144,6 +2168,7 @@
     "persistence",
     "snapshot",
     "site",
+    "demolition-contract",
     "fields",
     "worker",
     "rules",
