@@ -2493,6 +2493,8 @@ function scriptedRun() {
   const nearOk = !!spot && sim.canPlace('mine', spot[0], spot[1], 0) === true;
   const placedMine = !!spot && sim.placeBuilding('mine', spot[0], spot[1], 0, true);
   const mine = sim.buildings[sim.buildings.length - 1];
+  // This rock/transport fixture requests ore explicitly, not the village's small automatic buffer.
+  if (placedMine) mine.stopAt=60;
   sim.fast(220);
   const mineBuilt = placedMine && mine.type === 'mine' && mine.progress >= 1;
   const ore0 = sim.resources.ore, delOre0 = sim.deliveries.ore;
@@ -2518,6 +2520,7 @@ function scriptedRun() {
   if (bsBuilt) {
     sim.resources.ore = base.ore; sim.resources.wood = base.wood; sim.resources.tools = base.tools; sim.resources.toolWear = 0;
     bs.inputs = {};
+    bs.stopAt=30; // test the explicit storage-limit policy, not the automatic replacement buffer
   }
   // 矿石先搬进铁匠铺本地缓存（resources.ore 已扣除，但仍在建筑/在途实体里），
   // 统计消耗时把本地缓存与补料在途批次一起算进系统矿石总量。
@@ -4125,7 +4128,7 @@ simCount+=8;
     return sim.productionTargets().tools;
   };
   const ft = target(free), ct = target(chal);
-  check('T48a 生产目标同基线：工具只补到岗位容量，不读订单/任务字段',
+  check('T48a 生产目标同基线：自动工具补货与仓容分离，不读订单/任务字段',
     ft.demand === ct.demand && ft.target === ct.target && ft.orderDemand === 0 && ct.orderDemand === 0
     && !('toolOrder' in free) && free.lesson === null,
     { ft, ct });
@@ -4281,9 +4284,9 @@ simCount+=8;
 {
   const sim = boot(); simCount++;
   const cap = sim.p2.tools.cap();
-  sim.resources.tools = 20; sim.resources.ore = 0;
-  const t0 = sim.productionTargets();
-  const expectDemand = Math.max(0, cap - 20);
+  sim.resources.tools = 0; sim.resources.ore = 0;
+  const t0 = sim.productionTargets(), posts=sim.p2.tools.posts();
+  const expectDemand = posts>0?Math.min(cap,posts+1):0;
   const capOk = t0.tools.demand === expectDemand && t0.ore.target === expectDemand * 2;
   const mineOpen = sim.productionJobOpen({ type: 'mine' });
   sim.resources.ore = t0.ore.target;
@@ -4295,7 +4298,7 @@ simCount+=8;
   const wcOpen = sim.productionJobOpen(wc);
   sim.resources.firewood = 100;
   const wcStopped = sim.productionJobStopped(wc);
-  check('T31 基线生产目标：工具缺口=容量-库存、矿石=2×工具缺口，矿场/铁匠铺到目标即停，木柴尊重单栋手动停产线',
+  check('T31 基线生产目标：工具缺口=自动补货目标-库存、矿石=2×工具缺口，矿场/铁匠铺到目标即停，木柴尊重单栋手动停产线',
     capOk && mineOpen && mineClosed && smithClosed && wcOpen && wcStopped,
     { cap, demand: t0.tools.demand, oreTarget: t0.ore.target, mineOpen, mineClosed, smithClosed, wcOpen, wcStopped });
 }
@@ -4304,13 +4307,13 @@ simCount+=8;
   const free = boot(), chal = boot(null, true); simCount += 2;
   free.groundLots.splice(0, free.groundLots.length); chal.groundLots.splice(0, chal.groundLots.length);
   chal.deliveries.tools = 3; free.deliveries.tools = 3; // 交付次数不再是上限
-  free.resources.tools = chal.resources.tools = 4;
+  free.resources.tools = chal.resources.tools = 0;
   free.resources.ore = chal.resources.ore = 5;
   free.resources.firewood = chal.resources.firewood = 0;
   const ft = free.productionTargets(), ct = chal.productionTargets();
   const same = JSON.stringify(ft) === JSON.stringify(ct);
   const cap = free.p2.tools.cap();
-  const ok = same && ft.tools.demand === Math.max(0, cap - 4) && ft.ore.target === 2 * ft.tools.demand
+  const ok = same && ft.tools.demand === (ft.tools.posts>0?Math.min(cap,ft.tools.posts+1):0) && ft.ore.target === 2 * ft.tools.demand
     && ft.tools.orderDemand === 0 && ct.tools.orderDemand === 0
     && ft.firewood.target === ct.firewood.target && ft.firewood.target >= 0;
   const bs = { type: 'blacksmith' };
@@ -4322,7 +4325,7 @@ simCount+=8;
   const bsStoppedByWood = !chal.productionJobOpen(bs) && chal.productionJobStopped(bs);
   chal.resources.wood = 100; chal.resources.tools = cap;
   const capDone = chal.productionTargets().tools.demand === 0 && !chal.productionJobOpen(bs) && chal.productionJobStopped(bs);
-  check('T32 挑战附加后生产目标与自由经营逐字段一致：按岗位容量/住宅热负荷，不存在工具订单/人秒预算/计划入住预留',
+  check('T32 挑战附加后生产目标与自由经营逐字段一致：按工具补货/住宅热负荷，不存在工具订单/人秒预算/计划入住预留',
     ok && bsOpen && bsStoppedByOre && bsStoppedByWood && capDone,
     { same, ft, ct, bsOpen, bsStoppedByOre, bsStoppedByWood, capDone });
 }
@@ -4371,7 +4374,7 @@ simCount+=8;
       sim.groundLots.splice(0, sim.groundLots.length, { kind: 'tool', amount: pending });
     }
     const f = free.productionTargets(), c = chal.productionTargets();
-    const expect = Math.max(0, cap - stock - pending);
+    const expect = Math.max(0, (f.tools.posts>0?Math.min(cap,f.tools.posts+1):0) - stock - pending);
     if (JSON.stringify(f) !== JSON.stringify(c) || f.tools.demand !== expect || f.tools.demand < 0
       || f.ore.target !== 2 * expect || f.tools.orderDemand !== 0)
       fails.push({ i, stock, pending, f: f.tools, c: c.tools, expect });

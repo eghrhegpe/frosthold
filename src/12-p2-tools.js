@@ -53,13 +53,17 @@ function p2ToolPosts(){
 }
 // 工具仓储上限：至少 30，且能覆盖当前全部需工具岗位；岗位增加时上限同步增长。
 function p2ToolCap(posts=p2ToolPosts()){return Math.max(P2_TOOLS_CAP,posts)}
+// 覆盖岗位与自动补货目标不同于仓容；保留一件缓冲（不是已标定的维护预测）。
+function p2ToolAutoTarget(posts=p2ToolPosts(),cap=p2ToolCap(posts)){
+  return posts>0?Math.min(cap,posts+1):0;
+}
 function p2ToolMult(){
   const posts=p2ToolPosts();
   if(posts<=0)return 1;
   const ratio=Math.min(1,Math.max(0,(resources.tools||0))/posts);
   return P2_NO_TOOL_MULT+(1-P2_NO_TOOL_MULT)*ratio;
 }
-p2.tools={posts:p2ToolPosts,cap:p2ToolCap,mult:p2ToolMult};
+p2.tools={posts:p2ToolPosts,cap:p2ToolCap,autoTarget:p2ToolAutoTarget,mult:p2ToolMult};
 
 // ── 建筑体块 ────────────────────────────────────────────────────────────────────────
 

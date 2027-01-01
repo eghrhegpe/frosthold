@@ -96,9 +96,13 @@ function refreshSiteStaff(){
  $('siteCrop').hidden=!(data&&done&&isField(b));
  $('demolish').hidden=!remove;
  $('siteSow').textContent=fieldGroup(b).every(p=>p.fallow)?'恢复春播':'暂停播种';
- $('targetValue').textContent=b.stopAt??(b.type==='woodcutter'?`自动 ${Math.floor(fuelCoverTarget())}`:'∞');
+ const supply=(b?.type==='mine'||b?.type==='blacksmith')?productionTargets():null;
+ const automatic=b?.type==='woodcutter'?fuelCoverTarget():b?.type==='mine'?supply.ore.target:b?.type==='blacksmith'?supply.tools.autoTarget:null;
+ const cappedManual=b?.type==='blacksmith'&&b.stopAt!=null&&b.stopAt>supply.tools.cap;
+ $('targetValue').textContent=cappedManual?`${supply.tools.cap}（上限）`:b.stopAt??(automatic!=null?`自动 ${Math.floor(automatic)}`:'∞');
+ $('targetValue').title=cappedManual?`设置 ${b.stopAt}，受工具仓容 ${supply.tools.cap} 限制`:'';
  $('targetMinus').disabled=b.stopAt===0;
- $('targetReset').textContent=b.type==='woodcutter'?'自动':'不限';
+ $('targetReset').textContent=automatic!=null?'自动':'不限';
  $('targetReset').disabled=b.stopAt==null;
  if(remove){
   $('siteHeading').textContent='拆除 · '+buildingDefs[b.type].label;

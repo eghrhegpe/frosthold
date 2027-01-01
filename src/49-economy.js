@@ -313,6 +313,10 @@ function stockReached(b){
  const key=siteStockKey(b.type);
  if(key==null)return false;
  if(b.type==='woodcutter'&&b.stopAt==null)return fuelStockIncludingTransit()>=fuelCoverTarget();
+ if(b.type==='mine'||b.type==='blacksmith'){
+  const t=productionTargets();
+  return b.type==='mine'?t.ore.stock+1e-7>=(b.stopAt??t.ore.target):t.tools.stock>=smithToolGoal(b,t.tools);
+ }
  return b.stopAt!=null&&resources[key]>=b.stopAt;
 }
 function productionStockStopped(b){
