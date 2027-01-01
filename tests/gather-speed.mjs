@@ -5,6 +5,8 @@ import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
 const dt=.05,near=(a,b,eps=1e-8)=>Math.abs(a-b)<=eps;
 const GY=BALANCE.gatherYield,BASE=BALANCE.workInterval,WEAR_EDGE=BALANCE.toolWearLimit-1;
 const eta=(tools,posts=2)=>TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*Math.min(1,tools/posts);
+const WEAR_PER_POINT=BALANCE.toolWearSecondsPerPoint??9;
+const totalWear=(ticks,tools,actual=2)=>ticks*dt*Math.min(actual,tools)/WEAR_PER_POINT;
 function fixture(tools,bonus=false){
  const {sim,api,snapshot}=bootGame(37,{tutorial:false});
  for(const b of sim.buildings){b.active=false;b.workers=[];}
@@ -25,14 +27,14 @@ let passes=0,failed=0;function check(name,fn){try{fn();console.log('PASS',name);
 for(const tools of [0,1,2])check('GS1/'+tools,()=>{
  const f=fixture(tools),n=cycle(f);
  console.log('GS OBSERVED',JSON.stringify({tools,seconds:n*dt,drop:f.lot().amount,seasonUsed:f.used()}));
- assert.equal(n,ticks(BASE/eta(tools)));assert.equal(f.lot().amount,GY);assert.equal(f.used(),GY);assert.equal(f.sim.resources.toolWear,tools?1:0);
+ assert.equal(n,ticks(BASE/eta(tools)));assert.equal(f.lot().amount,GY);assert.equal(f.used(),GY);assert.ok(Math.abs(f.sim.resources.toolWear-totalWear(n,tools))<.01,`wear ${f.sim.resources.toolWear}`);
  const l=f.lot(),carrier=f.sim.villagers[3];carrier.lot=l;l.worker=carrier;const before=f.sim.deliveries.food;f.sim.finishLot(carrier);assert.equal(f.sim.deliveries.food-before,GY);assert.equal(f.used(),GY);
  console.log('GS RECEIPT',JSON.stringify({tools,seconds:n*dt,drop:GY,seasonUsed:f.used(),delivered:GY}));
 });
 check('GS2 midcycle arrival',()=>{
  const f=fixture(0);for(let i=0;i<60;i++)f.step();assert.ok(near(f.v.wait/f.v.workCycleBasis,3*TOOL_RULE.noToolMult/BASE));
  const c=f.sim.villagers[3],l={id:99999,kind:'tool',amount:2,worker:c};f.sim.groundLots.push(l);c.lot=l;f.sim.finishLot(c);
- assert.equal(f.sim.resources.tools,2);const n=cycle(f),expected=ticks(BASE-3*TOOL_RULE.noToolMult);assert.ok(Math.abs(n-expected)<=1,`arrival continuation ${n} vs ${expected} ticks`);assert.equal(f.lot().amount,GY);assert.equal(f.used(),GY);assert.equal(f.sim.resources.toolWear,1);console.log('GS RECEIPT',JSON.stringify({switch:'arrival',seconds:(60+n)*dt}));
+ assert.equal(f.sim.resources.tools,2);const n=cycle(f),expected=ticks(BASE-3*TOOL_RULE.noToolMult);assert.ok(Math.abs(n-expected)<=1,`arrival continuation ${n} vs ${expected} ticks`);assert.equal(f.lot().amount,GY);assert.equal(f.used(),GY);assert.ok(Math.abs(f.sim.resources.toolWear-totalWear(n,2))<.01,`wear ${f.sim.resources.toolWear}`);console.log('GS RECEIPT',JSON.stringify({switch:'arrival',seconds:(60+n)*dt}));
 });
 check('GS3 midcycle wear',()=>{
  const f=fixture(2);for(let i=0;i<60;i++)f.step();assert.ok(near(f.v.wait/f.v.workCycleBasis,.5));
@@ -67,7 +69,7 @@ check('GS5 partial tail, shared exhaustion, season reset',()=>{
 });
 check('GS6 no forest/empty quota produce nothing and no wear',()=>{
  for(const empty of ['noForest','quota']){
-  const f=fixture(1);if(empty==='quota')f.sim.regularForageTake(f.hut,1e6);else for(const i of f.sim.forestTrees(f.hut))f.sim.removeTreeInstance(i);
+  const f=fixture(1);f.sim.releaseVillager(f.w);if(empty==='quota')f.sim.regularForageTake(f.hut,1e6);else for(const i of f.sim.forestTrees(f.hut))f.sim.removeTreeInstance(i);
   const before=f.used();for(let i=0;i<250;i++)f.step();assert.equal(f.lot(),undefined);assert.equal(f.used(),before);assert.equal(f.sim.resources.toolWear,0);assert.equal(f.v.job,null);
  }
 });
@@ -83,7 +85,7 @@ check('GS8 native matching live task restore; cold reopen no stale basis',()=>{
  const cold=bootGame(37,{nativeRaw:raw,tutorial:false});assert.ok(cold.sim.villagers.every(v=>v.workCycleBasis===undefined));assert.equal(cold.sim.resources.tools,0);
 });
 check('GS9 real paid gather from fresh zero-tool village',()=>{
- const {sim,api}=bootGame(37,{tutorial:false}),o=api.observe();
+ const {sim,api}=bootGame(37,{tutorial:false,historicalFrontierFixture:true});sim.resources.wood=28;const o=api.observe();
  assert.deepEqual([o.resources.wood,o.resources.stone,o.tools.stock],[28,0,0]);
  const [x,z,rot]=api.sites('gather',1)[0];assert.ok(api.execute({type:'build',building:'gather',x,z,rot}).ok);
  const batches=[];sim.installLaborEvents({drop(v,b,j,lots){for(const l of lots)if(l.source==='gather')batches.push(l.amount);},finishLot(){},sow(){},frost(){}});

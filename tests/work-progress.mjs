@@ -12,8 +12,9 @@ function field(tools){
  for(const b of sim.buildings){b.active=false;b.workers=[];}
  for(const w of sim.villagers){w.job=null;w.state='idle';w.retryAt=1e9;w.wait=1e9;w.readyAt=0;w.path=[];w.wandering=false;}
  sim.groundLots.length=0;sim.resources.happiness=100;sim.resources.tools=tools;sim.resources.toolWear=0;
- const b=sim.buildings.find(x=>x.type==='plot'),v=sim.villagers[0];
- for(const p of sim.buildings.filter(p=>p.type==="plot")){p.active=true;p.staffLimit=1;}sim.sowBed(b,0);b.sown[0].heat=200;
+ let b=sim.buildings.find(x=>x.type==='plot'),v=sim.villagers[0];
+ if(!b){const spots=api.sites('plot',sim.grid.length);assert.ok(spots.length);sim.seedBuild('plot',...spots[0]);b=sim.buildings.at(-1);}
+ for(const p of sim.buildings.filter(p=>p.type==="plot")){p.active=true;p.staffLimit=1;p.manual=false;}sim.sowBed(b,0);if(!b.sown?.[0])b.sown[0]=sim.cropDefinition?sim.cropDefinition('barley'):{crop:'barley'};b.sown[0].heat=200;
  sim.setSeasonForWorkTest(2);b.workers=[v];v.job=b;v.state='working';v.bed=0;v.x=b.x-.5;v.z=b.z-.5;v.wait=0;
  assert.equal(sim.p2.tools.posts(),1);
  const step=()=>{sim.stepVillagers(dt);sim.setTimeForWorkTest(sim.gameTime+dt);};

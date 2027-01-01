@@ -1,7 +1,7 @@
 // Surface work and underground extraction share tool coverage, never a yield multiplier.
 function stoneSeconds(){
  const coverage=p2ToolCoverage();
- return +(24/(1+coverage)).toFixed(1);
+ return 12/(0.6+0.4*coverage);
 }
 
 // Depletion belongs to map cells, so moving a pit one tile only opens the new strip.
@@ -9,7 +9,7 @@ const PIT_PER_CELL=15;
 function pitStock(cells){
  return cells.reduce((n,t)=>n+(resources.pitLeft?.[t.z*GRID_W+t.x]??PIT_PER_CELL),0);
 }
-const pitDesc='每批 1 石，工具齐备 12 秒，徒手 24 秒。地下每格限采 15 石，拆建不恢复。';
+const pitDesc='每批 1 石，工具齐备 12 秒，徒手 20 秒。地下每格限采 15 石，拆建不恢复。';
 buildingDefs.stonePit={label:'采石场',cost:{wood:25},w:2,d:2,jobs:1,desc:pitDesc,recipe:{outputs:{stone:1}}};
 p2.placeRules.stonePit=(x,z,rot,cells)=>pitStock(cells)>0;
 p2.jobs.stonePit={

@@ -20,7 +20,8 @@ const woodPerCut=4.5; // documented oak4/pine5 average; model rounding only
 const smith=BALANCE.recipes.blacksmith;
 const woodcut=BALANCE.recipes.woodcutter;
 const woodPerTool=smith.inputs.wood, orePerTool=smith.inputs.ore;
-// One tool's supply chain: blacksmith + ore mining + wood cutting; each completed action wears 1 point.
+// Historical one-wear-point-per-action balance model retained for comparison only;
+// the live engine now uses continuous work-time wear tau=9s/point.
 const chainWear=1+orePerTool+(woodPerTool/woodPerCut);
 const netWearBudget=wearLimit-chainWear;
 const chainLaborFull=base*(1+orePerTool+woodPerTool/woodPerCut);
@@ -81,7 +82,7 @@ check('E3 zero-tool is never deadlocked: finite duration base/0.6 and break-even
  for(const r of evaluated){assert.ok(Number.isFinite(r.zero)&&r.zero>r.full);assert.ok(r.coverage>0&&r.coverage<1,`${r.id} coverage ${r.coverage}`);}
  assert.ok(stoneCoverage>0&&stoneCoverage<1);
 });
-check('E4 recipes and per-action tool wear semantics remain unchanged',()=>{
+check('E4 recipes and service-exclusion taxonomy remain unchanged',()=>{
  assert.deepEqual(BALANCE.recipes.hunter,{outputs:{food:2.5,leather:1}});
  assert.deepEqual(BALANCE.recipes.bakery,{inputs:{flour:2,firewood:1},outputs:{bread:3}});
  assert.equal(BALANCE.recipes.mill.inputs.grain,BALANCE.recipes.mill.outputs.flour);
@@ -99,7 +100,7 @@ check('E5 coverage break-even orders slower explicit cycles ahead of faster 6s a
  const field=evaluated.find(r=>r.id==='field');
  assert.ok(field.coverage<hall.coverage);
 });
-check('E6 ordinary construction exclusion is deliberate: one discrete wear point would over-reward a long continuous site',()=>{
+check('E6 historical construction one-wear counterfactual stays excluded by the live engine',()=>{
  assert.ok(buildBase>28&&buildBase<29);
  assert.ok(buildGross>3*evaluated.find(r=>r.id==='gather').gross,'building action far longer than production action');
  assert.ok(buildNetIfOneWear>10);

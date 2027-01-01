@@ -2,7 +2,7 @@
 // 数据契约：
 //   resources.ore        初始 0，下限 0，无上限
 //   resources.tools      初始 0，范围 0..p2ToolCap()（下限 30，随需工具岗位数增长）
-//   resources.toolWear   内部损耗计数 0..39，每 40 个生产周期扣 1 件工具
+//   resources.toolWear   连续损耗计数 0..<40，保留小数；累积满 40 点扣 1 件工具
 //   deliveries.ore / deliveries.tools  初始 0，只增不减
 // 矿场：贴岩石露头（圆心半径 2.0 内至少 1 块原岩格）才能建；岗位与开工时也检查原岩格，否则退岗提示。
 // 铁匠铺：6 s 基础周期消耗 2 ore + 1 wood 产出 1 tool（库存上限为 max(30, 需工具岗位数)），条件不足原地等下一 tick。
@@ -10,7 +10,8 @@
 //   η = 0.6 + 0.4 × min(1, tools / 实际使用人数)；
 //   工具只缩短工时（周期 = 基础周期 / η），不降低单批产量、不减免输入；零工具仍按 η=0.6 正常生产。
 //   名义岗位数（派工估算）= 已完工、未关闭、非服务岗位格数，含加工与铁匠铺；学校/市集/贸易站是纯服务，继续排除。
-// 磨损只属于已完成的动作：所有非服务生产/采集/加工动作 1 点，采石场 4 点，凿岩 20 点，服务 0 点。
+// 磨损按实际作业时间连续累积：仅正在使用工具的岗位按覆盖率计 dW/dt = coverage / P2_TOOL_WEAR_SECONDS_PER_POINT；
+// 满覆盖每 9 秒产生 1 点磨损。服务、补种、施工与赶路不产生磨损；动作完成不再额外扣磨损。
 // 本卡不新增任何 rnd() 调用，不改变既有随机序列。
 
 const P2_TOOLS_CAP=30;
@@ -18,6 +19,7 @@ const P2_TOOL_WEAR_LIMIT=40;
 const P2_BLACKSMITH_ORE_COST=2;
 const P2_BLACKSMITH_WOOD_COST=1;
 const P2_NO_TOOL_MULT=0.6;
+const P2_TOOL_WEAR_SECONDS_PER_POINT=9;
 const P2_MINE_ROCK_RADIUS=2.0;
 
 // 新开局默认值（旧存档由 p2.afterLoad 回填）
@@ -45,11 +47,12 @@ p2.placeRules.mine=(x,z,rot,cells)=>p2MineHasRock(x,z);
 const P2_SERVICE_TYPES=Object.freeze(['school','market','tradingPost']);
 const P2_NO_TOOL_POST_TYPES=P2_SERVICE_TYPES;
 const P2_NO_TOOL_WEAR_TYPES=P2_SERVICE_TYPES;
-// Wear belongs to a completed action, not to the building that will eventually occupy a site.
-const TOOL_WEAR_POINTS=Object.freeze({production:1,harvest:1,stonePit:4,surfaceRock:entityMaterialsEnabled()?1:20,clearTree:entityMaterialsEnabled()?1:0,service:0});
+// Wear is charged continuously on productive tool-work ticks, not on the site/building alone;
+// completeToolAction only validates the actor/target identity for legacy callers.
+const TOOL_ACTION_NAMES=Object.freeze(['production','harvest','stonePit','surfaceRock','clearTree','service']);
 function completeToolAction(v,b,action){
-  if(!Object.hasOwn(TOOL_WEAR_POINTS,action))throw new Error('unknown tool wear action '+action);
-  return p2.afterCycle(v,b,TOOL_WEAR_POINTS[action],action);
+  if(!TOOL_ACTION_NAMES.includes(action))throw new Error('unknown tool action '+action);
+  // 磨损已在作业期间按覆盖率连续结算；完成动作只校验身份，不再施加离散动作磨损。
 }
 function productionToolAction(b){
   return b.type==='stonePit'?'stonePit':P2_NO_TOOL_WEAR_TYPES.includes(b.type)?'service':'production';
@@ -79,9 +82,11 @@ function toolUsingWorker(v){
   const b=v?.job;
   if(!b||!readyWorker(v)||b.removed||b.active===false)return false;
   if(v.state==='toRock'||v.state==='workingRock')
-    return excavations.includes(b)&&b.worker===v&&(b.trees?entityMaterialsEnabled()&&!!clearingTreeWood(b.trees[0]):b.t?.type==='rock');
-  if(v.state==='toBuild'||v.state==='clearingSite')
-    return b.progress<1&&b.workers?.includes(v)&&((b.obstacles?.[b.obstacleIndex]?.kind==='rock'&&b.obstacles[b.obstacleIndex].t?.type==='rock')||(entityMaterialsEnabled()&&b.obstacles?.[b.obstacleIndex]?.kind==='tree'&&!!clearingTreeWood(b.obstacles[b.obstacleIndex].id)));
+    return excavations.includes(b)&&b.worker===v&&(b.trees?entityMaterialsEnabled()&&!!clearingTreeWood(b.trees[0]):!!b.t&&liveSurfaceRock(b.t));
+  if(v.state==='toBuild'||v.state==='clearingSite'){
+    const o=b.obstacles?.[b.obstacleIndex];
+    return b.progress<1&&b.workers?.includes(v)&&((o?.kind==='rock'&&liveSurfaceRock(o.t))||(entityMaterialsEnabled()&&o?.kind==='tree'&&!!clearingTreeWood(o.id)));
+  }
   if(v.state!=='toWork'&&v.state!=='working')return false;
   if(b.progress<1||!b.workers?.includes(v)||!p2.isJobType(b.type)||P2_NO_TOOL_POST_TYPES.includes(b.type))return false;
   if(b.type==='lumber')return !v.planting&&Number.isInteger(v.treeId)&&forestTask(b,v.treeId)==='cut';
@@ -166,28 +171,36 @@ function applyNonToolYieldFactors(v,b,mult=1){
 p2.nonToolYieldMult=function(v,b){return applyNonToolYieldFactors(v,b)};
 p2.yieldMult=p2.nonToolYieldMult;
 p2.fieldYieldMult=p2.nonToolYieldMult;
-p2.afterCycle=(v,b,wear=1,action=null)=>{
-  // Numeric-only calls remain compatible with historical fixtures. Actual gameplay supplies
-  // an action and cannot accidentally inherit the future building's service exemption.
-  if(action!==null){
-    if(!Object.hasOwn(TOOL_WEAR_POINTS,action))throw new Error('unknown tool wear action '+action);
-    wear=TOOL_WEAR_POINTS[action];
-  }else if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
+p2.afterCycle=(v,b,wear=0,action=null)=>{
+  // 显式磨损结算助手：正常生产由 p2ToolWearTick 在作业中调用；历史夹具与受控测试
+  // 仍可直接传入 wear 点数额度。连续模型不使用离散动作权重。
+  if(action!==null)throw new Error('discrete tool wear actions were replaced by continuous work-time wear');
   if(!(wear>0))return;
+  if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
   // Outside a world substep (legacy direct calls), preserve live inventory
   // semantics. Within a substep, only tools already present at its start can
-  // pay wear. Keep the historical threshold remainder, even when stock is 0.
-  const eligible=Math.min(resources.tools,toolStepEpoch?.wearStock??resources.tools);
+  // pay wear. Keep the fractional threshold remainder, even when stock is 0.
+  let eligible=Math.min(resources.tools,toolStepEpoch?.wearStock??resources.tools);
   if(eligible>0){
     resources.toolWear=(resources.toolWear||0)+wear;
-    if(resources.toolWear>=P2_TOOL_WEAR_LIMIT){
+    while(resources.toolWear>=P2_TOOL_WEAR_LIMIT&&eligible>0){
       resources.toolWear-=P2_TOOL_WEAR_LIMIT;
       const spent=Math.min(1,eligible);
       resources.tools=Math.max(0,resources.tools-spent);
+      eligible-=spent;
       if(toolStepEpoch)toolStepEpoch.wearStock=Math.max(0,toolStepEpoch.wearStock-spent);
     }
+    if(resources.toolWear>=P2_TOOL_WEAR_LIMIT)resources.toolWear=P2_TOOL_WEAR_LIMIT-1e-9;
   }
 };
+function p2ToolWearTick(v,dt){
+  if(!toolUsingWorker(v)||!(dt>0))return;
+  const coverage=p2ToolCoverage();
+  if(!(coverage>0))return;
+  // 资格已由 toolUsingWorker 判定（含服务岗位排除、施工清障例外）；传 null 避免按岗位类型二次排除。
+  p2.afterCycle(v,null,coverage*dt/P2_TOOL_WEAR_SECONDS_PER_POINT,null);
+}
+p2.toolWearTick=p2ToolWearTick;
 
 // ── UI 注册 ─────────────────────────────────────────────────────────────────────────
 p2.addBuildButton('mine','⛏ 矿场 · 20木10石');
@@ -195,8 +208,8 @@ p2.addBuildButton('blacksmith','🔨 铁匠铺 · 25木10石');
 p2.pages.newBuild.push(['mine','矿场','20 木材 + 10 石料','靠近金色岩格采铁，清障后仍可采铁']);
 p2.pages.newBuild.push(['blacksmith','铁匠铺','25 木材 + 10 石料','铁矿石与木材锻造工具；本铺按工具覆盖率缩短工时']);
 p2.pages.productionTypes.push('mine','blacksmith');
-p2.pages.productionDesc.mine='靠近金色岩格采铁（清障后仍可采）：每批基础产出 1 铁矿石，工具只缩短作业工时（正常幸福时满工具6秒、徒手约' + toolBareDuration(6) + '秒），再运回堆场';
-p2.pages.productionDesc.blacksmith='基础 6 秒消耗 2 铁矿石 + 1 木材锻造 1 工具并运回堆场（工具只缩短工时：满工具6秒、零工具约' + toolBareDuration(6) + '秒；仍消耗1点磨损，工具上限按需工具岗位数增长）';
+p2.pages.productionDesc.mine='靠近金色岩格采铁（清障后仍可采）：每批基础产出 1 铁矿石，工具只缩短作业工时（正常幸福时满工具6秒、徒手约' + toolBareDuration(6) + '秒），再运回堆场；作业时按工具覆盖率累计磨损';
+p2.pages.productionDesc.blacksmith='基础 6 秒消耗 2 铁矿石 + 1 木材锻造 1 工具并运回堆场（工具只缩短工时：满工具6秒、零工具约' + toolBareDuration(6) + '秒；作业按覆盖率累计磨损，满覆盖每' + P2_TOOL_WEAR_SECONDS_PER_POINT + '秒1点，工具上限按需工具岗位数增长）';
 p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(resources.ore||0)} / 工具 ${Math.floor(resources.tools||0)}/${p2ToolCap()}`);
 
 // ── 读档回填 / 迁移 ─────────────────────────────────────────────────────────────────
@@ -209,7 +222,7 @@ p2.afterLoad.push(()=>{
   resources.ore=Math.max(0,resources.ore);
   // 动态仓容下降只限制新增入库；读档不能删除已有实体工具。
   resources.tools=Math.max(0,resources.tools);
-  resources.toolWear=clamp(Math.floor(resources.toolWear),0,P2_TOOL_WEAR_LIMIT-1);
+  resources.toolWear=Math.max(0,Math.min(P2_TOOL_WEAR_LIMIT-1e-9,Number(resources.toolWear)||0));
   deliveries.ore=Math.max(0,deliveries.ore);
   deliveries.tools=Math.max(0,deliveries.tools);
 });
