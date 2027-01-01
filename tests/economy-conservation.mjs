@@ -581,10 +581,13 @@ const stats = (() => {
   const installWearWrapper = () => {
     if (sim.p2.afterCycle.__ecWrapped) return;
     const orig = sim.p2.afterCycle;
-    const wrapped = function (v, b, wear = 1) {
-      const excluded = !!(b && ['school', 'market', 'tradingPost'].includes(b.type));
+    const wrapped = function (v, b, wear = 1, action = null) {
+      // Independent action oracle; a site's future building type is irrelevant to surface rock wear.
+      const points = action===null ? (b && ['school','market','tradingPost'].includes(b.type) ? 0 : wear)
+        : ({production:1,harvest:1,stonePit:4,surfaceRock:20,service:0})[action];
+      if(!Number.isFinite(points)||(action!==null&&points!==wear))wearMismatch++;
       let expected = 0;
-      if (!excluded && (Number(sim.resources.tools) || 0) > 0 && (Number(sim.resources.toolWear) || 0) + (Number(wear) || 1) >= 40) expected = -1;
+      if (points>0 && (Number(sim.resources.tools) || 0) > 0 && (Number(sim.resources.toolWear) || 0) + points >= 40) expected = -1;
       const toolsBefore = (Number(sim.resources.tools) || 0) + sim.groundLots.reduce((n, l) => n + (l.kind === 'tool' ? (Number(l.amount) || 0) : 0), 0);
       const r = orig.apply(this, arguments);
       const toolsAfter = (Number(sim.resources.tools) || 0) + sim.groundLots.reduce((n, l) => n + (l.kind === 'tool' ? (Number(l.amount) || 0) : 0), 0);
