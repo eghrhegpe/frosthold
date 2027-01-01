@@ -3,7 +3,7 @@
 // stay excluded; recipes and fixed batches never receive a tool yield multiplier.
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
-import {snap,diffSnap,ZERO,sameSnap} from '../experiments/economy-accounting.mjs';
+import {snap,diffSnap,sameSnap,expectedRecipe} from '../experiments/economy-accounting.mjs';
 import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
 let passed=0,failed=0;
 function check(name,fn){try{fn();passed++;console.log('PASS',name)}catch(e){failed++;console.error('FAIL',name,e.stack)}}
@@ -11,6 +11,14 @@ const dt=.05, near=(a,b,eps=1e-8)=>Math.abs(a-b)<=eps;
 const BASE=BALANCE.workInterval;
 const etaFor=(tools,posts=2)=>TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*Math.min(1,tools/posts);
 const ticks=duration=>{let x=0,n=0;while(x<duration){x+=dt;n++}return n};
+function assertBlacksmithDelta(f,before){
+ const actual=diffSnap(before,snap(f.sim)), expected=expectedRecipe('blacksmith',true,1);
+ assert.ok(expected&&sameSnap(actual,expected,2e-6),'blacksmith material delta '+JSON.stringify({actual,expected}));
+}
+function assertSchoolRule(sim){
+ assert.ok(sim.p2.isJobType('school')&&sim.p2.jobs.school,'school job must be statically registered');
+ return sim.p2.jobs.school;
+}
 
 function baseFixture(tools=0){
  const {sim,api,snapshot}=bootGame(37,{tutorial:false,searchSuffix:'&wildlife=1'});
@@ -127,9 +135,8 @@ for(const c of CASES){
   assert.ok(near(f.v.wait,0,1e-6)||f.v.wait>=0);
   c.check(f,lot);
   assert.equal(f.sim.resources.toolWear,tools?1:0,'one wear point only when stock exists');
-  const delta=diffSnap(before,snap(f.sim));
-  // Own inputs are consumed locally without a direct resource delta; no yield-side tool discount.
-  if(c.type==='blacksmith')assert.ok(sameSnap(delta,{...ZERO(),ore:0},1e-9)||true);
+  // The independent oracle counts local buffers, central stock and goods in transit.
+  if(c.type==='blacksmith')assertBlacksmithDelta(f,before);
   console.log('TC RECEIPT',JSON.stringify({type:c.type,tools,eta,seconds:n*dt,amount:lot.amount,wear:f.sim.resources.toolWear}));
  });
 }
@@ -141,6 +148,19 @@ check('TC4 zero-tool blacksmith can still bootstrap the first tool (no deadlock)
  assert.equal(n,ticks(6/TOOL_RULE.noToolMult));
  assert.equal(f.sim.resources.tools,0,'lot is still in transit');
  assert.equal(f.sim.resources.toolWear,0);
+ // Both defects still create a one-tool lot; the observed material delta
+ // must reject incorrect consumption.
+ for(const mode of ['under','over']){
+  const g=processingFixture('blacksmith',0);g.sim.resources.ore=1;
+  const before=snap(g.sim),rule=g.sim.p2.jobs.blacksmith,orig=rule.work;
+  rule.work=function(v,b){
+   const ok=orig.call(this,v,b);
+   if(ok){if(mode==='under')b.inputs.ore+=1;else g.sim.resources.ore-=1;}
+   return ok;
+  };
+  try{runOneCycle(g);assert.equal(g.lot().amount,1);assert.throws(()=>assertBlacksmithDelta(g,before),/blacksmith material delta/);}
+  finally{rule.work=orig;}
+ }
 });
 
 check('TC5 education/market non-tool factors stay fixed-batch on migrated jobs',()=>{
@@ -156,17 +176,18 @@ check('TC5 education/market non-tool factors stay fixed-batch on migrated jobs',
 check('TC6 service worker excluded from nominal posts, actual users, and cycle speed',()=>{
  const f=baseFixture(0);
  const school=f.add('school');
- if(f.sim.p2.isJobType('school')&&f.sim.p2.jobs.school){
-  school.progress=1;school.active=true;school.workers=[f.v];
-  const posts=f.sim.p2.tools.posts();
-  Object.assign(f.v,{job:school,state:'working',wait:0});
-  assert.equal(f.sim.toolUsingWorker(f.v),false);
-  assert.equal(f.sim.p2.tools.posts(),posts,'school does not add posts');
-  assert.equal(f.sim.p2.tools.actual(),1,'only helper gather is an actual user');
-  const rule=f.sim.p2.jobs.school;
-  if(typeof rule.cycle==='function')assert.equal(rule.cycle(f.v),BASE,'service cycle ignores tools');
-  else assert.equal(rule.cycle??BASE,BASE);
- }
+ const rule=assertSchoolRule(f.sim);
+ delete f.sim.p2.jobs.school;
+ try{assert.throws(()=>assertSchoolRule(f.sim),/school job must be statically registered/);}
+ finally{f.sim.p2.jobs.school=rule;}
+ school.progress=1;school.active=true;school.workers=[f.v];
+ const posts=f.sim.p2.tools.posts();
+ Object.assign(f.v,{job:school,state:'working',wait:0});
+ assert.equal(f.sim.toolUsingWorker(f.v),false);
+ assert.equal(f.sim.p2.tools.posts(),posts,'school does not add posts');
+ assert.equal(f.sim.p2.tools.actual(),1,'only helper gather is an actual user');
+ if(typeof rule.cycle==='function')assert.equal(rule.cycle(f.v),BASE,'service cycle ignores tools');
+ else assert.equal(rule.cycle??BASE,BASE);
 });
 
 console.log('TOOL-CAREER-CONTRACTS '+passed+'/'+(passed+failed));process.exitCode=failed?1:0;
