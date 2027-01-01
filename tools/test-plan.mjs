@@ -260,7 +260,7 @@ export function resultWarnings({mode,reuseAllowed,metrics,summaries,history=[],f
 }
 
 // ---- execution ------------------------------------------------------------------------------------------
-function execute(argv,cwd=root){const started=performance.now(),child=spawnSync(argv[0],argv.slice(1),{cwd,encoding:'utf8',maxBuffer:40*1024*1024});const output=(child.stdout||'')+'\n'+(child.stderr||'')+(child.error?'\n'+String(child.error):'');return {status:child.status??1,elapsedMs:Math.round(performance.now()-started),output};}
+function execute(argv,cwd=root,env=undefined){const started=performance.now(),child=spawnSync(argv[0],argv.slice(1),{cwd,encoding:'utf8',maxBuffer:40*1024*1024,env:env||process.env});const output=(child.stdout||'')+'\n'+(child.stderr||'')+(child.error?'\n'+String(child.error):'');return {status:child.status??1,elapsedMs:Math.round(performance.now()-started),output};}
 function findLatestReceipt(layout,groupId){try{const dir=layout.receipts;const candidates=fs.readdirSync(dir).filter(f=>f.startsWith(groupId+'-')&&f.endsWith('.json')).map(f=>{const rest=f.slice(groupId.length+1);return /^[0-9a-f]{64}\.json$/.test(rest)?f:null;}).filter(Boolean).map(f=>({file:f,mtime:fs.statSync(path.join(dir,f)).mtimeMs})).sort((a,b)=>b.mtime-a.mtime);for(const c of candidates){try{const receipt=JSON.parse(fs.readFileSync(path.join(dir,c.file),'utf8'));return {receipt,file:c.file,layout};}catch{}}return null;}catch{return null;}}
 function atomicWrite(file,content){fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.'+process.pid+'.'+Date.now()+'.'+crypto.randomBytes(4).toString('hex')+'.tmp';fs.writeFileSync(tmp,content);fs.renameSync(tmp,file);}
 // Exported for temp-repository / concurrency tests: run one group through the real shared cache path.
@@ -290,8 +290,10 @@ export function executeGroupWithCache(group,opts={}){
    }
   }
   const started=new Date().toISOString(),results=[];console.log('RUN',group.id,group.seconds+'s estimate');
+  // full/release/--no-reuse must execute the real simulation, never reuse T6.4 seed rows.
+  const childEnv=allowReuse?undefined:{...process.env,FROSTHOLD_DISABLE_SHARED_CACHE:'1'};
   for(let i=0;i<group.commands.length;i++){
-   const argv=group.commands[i],r=execute(argv,cwd),passed=resultOK(argv,r.status,r.output),log=group.id+'-'+key+'-'+Date.now()+'-'+i+'.log';
+   const argv=group.commands[i],r=execute(argv,cwd,childEnv),passed=resultOK(argv,r.status,r.output),log=group.id+'-'+key+'-'+Date.now()+'-'+i+'.log';
    fs.writeFileSync(path.join(layout.logs,log),r.output);
    results.push({argv,status:r.status,elapsedMs:r.elapsedMs,passed,log,logSha256:sha(r.output)});
    console.log(passed?'PASS':'FAIL',group.id,argv.join(' '),r.elapsedMs+'ms');if(!passed)console.error(r.output.slice(-5000));
