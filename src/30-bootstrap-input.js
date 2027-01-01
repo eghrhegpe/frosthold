@@ -39,6 +39,7 @@ function uiGameAction(action){
 }
 function toolHint(){
  if(isClearTool())return clearLabels[mode]+(mobileHUD.matches?' · 点两角框选，确认派工':' · 点击单格或拖出矩形，松开派工');
+ if(mode==='demolish')return '拆除'+(mobileHUD.matches?' · 点两角框选，确认执行':' · 点击单格或拖出矩形，松开执行');
  if(mobileHUD.matches){
   if(mode==='select')return '单指平移 · 双指缩放 · 轻点建筑查看';
   if(mode==='plot')return '耕地 · 点第一角，再点另一角或拖动圆环。';
@@ -214,14 +215,32 @@ $('rotateInspect').onclick=()=>{
  message('建筑朝向已旋转。');
  if(mobileHUD.matches)$('rotateInspect').textContent='旋转 90°（当前 '+b.rot*90+'°）';
 };
-function demolishSelected(){if(!selected||selected.type==='hall')return;const b=selected;/* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */if(b.type==='house'&&b.progress>=1&&b.active!==false&&popCap()-3<villagers.length){message('无法拆除：这栋民居里还住着居民（先建好另一栋民居腾出容量）。');return}
+function isDemolishCapacityHouse(b){return !!b&&b.type==='house'&&b.progress>=1&&b.active!==false}
+function buildingDemolishWoodRefund(b){
+ if(!b)return 0;
+ return b.progress<1?(b.materialsDelivered||0):Math.floor((buildingDefs[b.type]?.cost?.wood||0)*.35);
+}
+function demolitionBlockReason(b,{houseLoss=0}={}){
+ if(!b)return '建筑不存在';
+ if(b.type==='hall')return '议事厅不能拆除';
+ if(isDemolishCapacityHouse(b)&&popCap()-HOUSE_BEDS*(1+houseLoss)<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
+ if((b.type==='granary'||b.type==='barn')&&b.progress===1&&storedFood(b)+storedFlour(b)>1e-6)return b.type==='barn'?'仓库仍有库存':'粮仓仍有库存';
+ return '';
+}
+function demolishGuardMessage(why){
+ if(!why)return '';
+ if(why==='议事厅不能拆除')return '';
+ if(why==='这栋民居里还住着居民（先建好另一栋民居腾出容量）')return '无法拆除：'+why+'。';
+ if(why==='仓库仍有库存')return '请先消耗本仓库库存，再拆除仓库。';
+ if(why==='粮仓仍有库存')return '请先消耗本仓库存，再拆除粮仓。';
+ return '无法拆除：'+why+'。';
+}
+// 建筑拆除核心：单座检查面板、批量规划拆除与 GameAPI 共用，不负责弹窗/刷新。
+function demolishBuildingCore(b){
+ const why=demolitionBlockReason(b);if(why)return {ok:false,reason:why};
+ /* a finished house that still shelters settlers cannot be removed while it would leave population above the cap */
  if((b.type==='granary'||b.type==='barn')&&b.progress===1){
   // R5：barn 与粮仓同口径——有食物/原粮存量时禁止拆除，避免存量在拆除后超中央堆场上限或丢失。
-  // 粮仓提示文案保持历史原文；barn 使用「仓库」。
-  if(storedFood(b)+storedFlour(b)>1e-6){
-   message(b.type==='barn'?'请先消耗本仓库库存，再拆除仓库。':'请先消耗本仓库存，再拆除粮仓。');
-   return;
-  }
   for(const v of villagers)if(v.lot?.store===b){
    delete v.lot.store;
    delete v.lot.reserved;
@@ -244,8 +263,8 @@ function demolishSelected(){if(!selected||selected.type==='hall')return;const b=
  // Release every villager bound to this building: builders, haulers and producers, and return wood still on their backs.
  for(const v of villagers){if(v.post===b)v.post=null;if(v.job===b){leaveStation(v);woodPolicy.cancelDelivery(v);if(v.carry==='firewood'&&v.carryAmount>0)resources.firewood+=v.carryAmount;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;v.job=null;v.state='idle';v.path=[];v.wait=0}}
  const displacedHomes=(b.type==='house'&&b.progress>=1)?villagers.filter(v=>v.homeHouseKey===houseKey(b)):[];for(const v of displacedHomes)v.homeHouseKey=null; // 先摘出被拆民居的床位归属，建筑移除后再改派
- if(b.progress<1)resources.wood+=(b.materialsDelivered||0); // wood delivered to an unfinished site has not been built into anything yet
- else resources.wood+=Math.floor((buildingDefs[b.type].cost.wood||0)*.35);
+ const refund=buildingDemolishWoodRefund(b);
+ resources.wood+=refund; // 未完工退已送达木材；已完工回收 35% 木材
  if(b.site){world.remove(b.site);b.site=null}
  world.remove(b.mesh);b.removed=true;b.active=false;shadowDirty=true;
  buildings=buildings.filter(q=>q!==b);grid.forEach(t=>{if(t.build===b)t.build=null});if(isField(b)){
@@ -254,7 +273,14 @@ function demolishSelected(){if(!selected||selected.type==='hall')return;const b=
  }
  if(displacedHomes.length)reassignDisplacedHomes(displacedHomes); // 容量守卫通过后，把被拆民居居民改派到剩余空床
  syncDrops();
- closeInspect();refreshHUD();message('建筑已拆除，回收了部分材料。')}
+ return {ok:true,refund,id:b.id,type:b.type};
+}
+function demolishSelected(){
+ if(!selected||selected.type==='hall')return;
+ const b=selected,r=demolishBuildingCore(b);
+ if(!r.ok){const msg=demolishGuardMessage(r.reason);if(msg)message(msg);return}
+ closeInspect();refreshHUD();message('建筑已拆除，回收了部分材料。')
+}
 // 世界生命周期（P0）：重置=同种子重新开始；新建世界=新种子/新地形。二者都清空当前存档再由启动阶段生成世界。
 function worldBootQuery(seed,worldId,width,height){
  const parts=[];if(first30)parts.push('first30=1');if(WILDLIFE_QUERY)parts.push('wildlife=1');

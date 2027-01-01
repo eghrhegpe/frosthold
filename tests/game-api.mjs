@@ -613,7 +613,7 @@ test('GA17 浏览器玩家 UI 生产写操作统一走 GameAPI，无绕过入口
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
   const files = ['30-bootstrap-input.js', '31-placement.js', '31-site-inspector.js', '32-map-input.js', '35-hud.js', '69-mobile-tools.js', '70-pages.js'];
   const allowedLegacy = {
-    '30-bootstrap-input.js': ['demolishSelected', 'setForestOption', 'setForestPlantSpecies', 'setFieldCrop'],
+    '30-bootstrap-input.js': ['demolishSelected', 'demolishBuildingCore', 'setForestOption', 'setForestPlantSpecies', 'setFieldCrop'],
   };
   const stripFunction = (src, name) => {
     const re = new RegExp(`function\\s+${name}\\s*\\([^)]*\\)\\s*\\{`);
