@@ -29,9 +29,14 @@
  #mapControls button{padding:0;min-width:46px;position:relative}
  #mapControls button+button::before{content:"";position:absolute;left:0;top:12px;height:20px;border-left:1px solid #cadece35}
  #mapControls #mobileSpeed{color:var(--gold);min-width:55px;padding:0 7px}
- #raidAlert{top:calc(var(--hud-top) + 104px);font-size:12px}
- #taskHud{top:calc(var(--hud-top) + 96px);right:var(--hud-right);width:min(218px,calc(100vw - 24px))}
+ #raidAlert{top:calc(var(--hud-top) + 120px);font-size:12px}
+ #taskHud{top:calc(var(--hud-top) + 112px);right:var(--hud-right);width:min(218px,calc(100vw - 24px))}
+ #taskHud .taskHudHead{display:none}
+ #taskHud .taskHudCard{gap:4px;padding:6px 8px}
  #taskHud button{min-height:44px}
+ body:has(#pagePanel.open) #taskHud,
+ body:has(#inspect[style*="block"]) #taskHud,
+ body:not([data-build-mode=select]) #taskHud{display:none}
 
  /* Each tab carries its own visible, accessible label. */
  #navPages{
@@ -88,7 +93,6 @@
  #inspect #staffSetting .stepper button{min-height:44px}
  #inspect .inspect-switch-row button,#inspect .inspect-radio-row button{min-height:44px}
  #inspect #inspectDetail{padding:8px}
- #inspect #siteCrop button{min-height:44px}
  #inspect.building #inspectActions{display:none}
  #forestTitle{margin-top:6px}
  #forestControls{margin-top:4px}

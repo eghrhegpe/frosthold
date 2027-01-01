@@ -15,6 +15,18 @@ def ready(page):
     )
 
 
+def open_world_manager(page):
+    if page.locator("#pagePanel.open").count() == 0:
+        page.click('#navPages [data-page="overview"]')
+        page.wait_for_timeout(120)
+    btn = page.locator('[data-action="world:manage"]')
+    if btn.count():
+        btn.click()
+    else:
+        page.click("#toolMore")
+    page.wait_for_timeout(160)
+
+
 try:
     with sync_playwright() as pw:
         browser, _ = harness.launch(pw)
@@ -45,8 +57,9 @@ try:
         assert base["roads"] == 24, base
         assert base["roadReason"] == "道路上不能建造", base
 
+        open_world_manager(page)
         with page.expect_navigation():
-            page.click("#newWorld")
+            page.click('[data-action="world:new"]')
         ready(page)
         fresh = page.evaluate("""() => {
           const f = window.__frost;
@@ -73,8 +86,9 @@ try:
         assert reloaded["world"]["seed"] == fresh["world"]["seed"], reloaded
         assert reloaded["terrain"] == fresh["terrain"], "reload must restore the saved world's terrain"
 
+        open_world_manager(page)
         with page.expect_navigation():
-            page.click("#reset")
+            page.click('[data-action="world:reset"]')
         ready(page)
         reset = page.evaluate("""() => {
           const f = window.__frost;

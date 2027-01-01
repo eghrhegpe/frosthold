@@ -214,7 +214,7 @@ function lessonClick(cmd){
   if(lessonStopAt===null)lessonRunToNext();
   else{lessonStopAt=null;lessonPaused=true}
  }else if(act==='preview')lessonPreview=arg;
- else if(act==='reset'){$('reset').click();return}
+ else if(act==='reset'){requestResetCurrentWorld();return}
  else if(act==='tab'){activePage='lesson';lessonTab=arg;resetPageScroll();}
  else if(act==='order'){
   if(lessonOrder(arg)){lessonPreview='';lessonMark(null);resetPageScroll()}
@@ -249,7 +249,7 @@ function startLessonUI(){
  let commands=document.querySelector('.fl-commands');
  if(!commands){
   commands=document.createElement('div');commands.className='fl-commands';
-  commands.append($('rotate'),$('speed'),$('reset'));
+  commands.append($('rotate'),$('speed'));
   $('buildbar').parentElement.append(commands);
  }
  $('lessonPause').onclick=()=>lessonClick('pause');
@@ -269,7 +269,7 @@ function stopLessonUI(){
  const bar=$('lessonBar');if(bar)bar.hidden=true;
  const commands=document.querySelector('.fl-commands');
  if(commands){
-  for(const id of ['rotate','speed','reset']){const el=$(id);if(el)$('buildbar').append(el)}
+  for(const id of ['rotate','speed']){const el=$(id);if(el)$('buildbar').append(el)}
   commands.remove();
  }
  if(lessonBarTimer){clearInterval(lessonBarTimer);lessonBarTimer=0}

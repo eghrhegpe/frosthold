@@ -90,7 +90,8 @@ function buildingDetails(b){
   const {cut,plant}=forestOptions(b),candidates=forestryCandidates(b,{cut:true,plant:true});
   const ready=cut&&candidates.cut.length||plant&&candidates.plant.length;
   const state=ready?'':!cut&&!plant?'林业作业已关闭':cut&&plant?'无可作业地块':cut?'无可采伐成树':'无可种植地块';
-  return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}`];
+  return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}
+每棵成树基础产出橡木4 / 松木5；工具只缩短采伐工时，不影响补种。`];
  }
  case 'hunter':case 'gather':{
   const ids=forestTrees(b);

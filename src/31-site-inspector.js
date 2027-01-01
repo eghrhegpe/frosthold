@@ -44,15 +44,10 @@ function siteIcon(id,icon,value,label,visibleLabel){
  const em=el.querySelector('em');
  if(em&&visibleLabel&&em.textContent!==visibleLabel)em.textContent=visibleLabel;
 }
-const siteCropControls={barley:'siteCropBarley',beans:'siteCropBeans'};
 function setRadioState(button,checked){
  if(!button)return;
  button.classList.toggle('active',!!checked);
  button.setAttribute('aria-checked',String(!!checked));
-}
-function refreshSiteCrop(b){
- const active=fieldCropId(b);
- for(const [cropId,id] of Object.entries(siteCropControls))setRadioState($(id),active===cropId);
 }
 function refreshSiteStaff(){
  const b=selected?.region?.[0]??selected;
@@ -86,14 +81,10 @@ function refreshSiteStaff(){
   $('siteAuto').hidden=!isField(b);
   $('siteAuto').disabled=!b.manual;
  }
- const cropControlsVisible=done&&isField(b);
- if(cropControlsVisible)refreshSiteCrop(b);
-
  const remove=siteView==='remove',data=detailOpen&&!remove;
  $('inspectDetail').hidden=!detailOpen;
  $('siteTarget').hidden=!(data&&done&&siteStockKey(b.type));
  $('siteSow').hidden=!(data&&done&&isField(b));
- $('siteCrop').hidden=!(data&&done&&isField(b));
  $('demolish').hidden=!remove;
  $('siteSow').textContent=fieldGroup(b).every(p=>p.fallow)?'恢复春播':'暂停播种';
  const supply=(b?.type==='mine'||b?.type==='blacksmith')?productionTargets():null;
@@ -137,17 +128,6 @@ $('siteSow').onclick=()=>{
  if(!r.ok)return;
  refreshSiteStaff();save();
 };
-for(const [cropId,id] of Object.entries(siteCropControls)){
- $(id).onclick=()=>{
-  const b=selected?.region?.[0]??selected;
-  if(!b||b.removed||!isField(b)||!cropDefinitions[cropId])return;
-  const r=uiGameAction({type:'setFieldCrop',buildingId:b.id,crop:cropId});
-  if(!r.ok)return;
-  refreshSiteStaff();
-  if(selected)refreshInspect(selected);
-  save();
- };
-}
 
 function siteClearingText({automaticRemaining,manualRemaining,manualAssigned}){
  const parts=[];
