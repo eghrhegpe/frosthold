@@ -22,6 +22,29 @@
 
 动作失败统一返回 `{ok:false, error, code}`，不会悄悄改状态。
 
+### 工地查询契约
+
+`GameAPI.observe().buildings` 中的未完工建筑和 `GameAPI.explain({buildingId}).building` 都含有 `work`。自动经营可直接读取它，完工后用 `complete` 判断。单栋查询的 `blockers` 包含当前等待原因，空数组并不保证可以施工。
+
+| 字段 | 语义 |
+|---|---|
+| `phase` | 优先按完工进度判定 `complete`，否则依次检查待清障 `clearing`、木材未送齐 `materials`、可进入主体施工阶段 `building`。暂停不改变阶段。 |
+| `clearing` | `automaticRemaining` 按障碍计数，`manualRemaining` 和 `manualAssigned` 按独立任务地格计数。每格可有多棵树。`pending` 表示任一类仍有剩余。 |
+| `materials` | `required` 为木材总需求，`delivered` 已送达，`inTransit` 已出库，`remaining` 还需取料。仅当送达量满足需求时 `ready` 为真。 |
+| `materials.awaitingArrival` | 剩余木材已全部在途。此时 `remaining=0`，无需再取料，送达前不能施工。 |
+| `paused`、`canClear`、`canDeliver`、`canConstruct` | 暂停、撤销或完工会关闭三项许可。`canClear` 只管建筑施工队。独立清障继续执行，已装货的搬运工在暂停时仍可卸货。 |
+
+例如，一座需要 25 木材的民居已收到 20，另有 5 在途。此时阶段仍是 `materials`，`awaitingArrival=true`，`canDeliver` 和 `canConstruct` 都为假。AI 应等待送达。若玩家暂停工地，送达后阶段变为 `building`，恢复前仍不能施工。
+
+单栋 `blockers[].code` 中，`clearing`、`waitingDelivery`、`waitingWorker` 表示正常等待，`paused` 表示玩家控制。全村 `explain().issues` 省略这些工地状态。出现 `building_materials` 时，单栋 `materials` 阻塞项的 `shortfall` 给出当前缺口，已扣除其他工地的预留与玩家保留量。可检查供木与预留设置。工地许可只表示当前阶段允许发起工作，实际执行还取决于库存、工人、路径和站位。优先级影响调度顺序。取料时重新检查许可和可出库量，抵达工地及施工时复验许可。
+
+#### 世界事实与恢复
+
+- 保存建筑身份与占地、启停和优先级、施工进度、障碍顺序与进度、独立任务地格与进度、木材需求及送达量、在途量和库存。撤销未完工建筑退回已送达和在途木材，独立清障保留。下单已消耗的石料适用原有规则。
+- 普通读档将已出库的在途木材退回库存并重新派工，只保留未清障碍。分支快照另存障碍游标、工人认领、货物和路径，按原顺序和进度续跑。岩石的 `id` 指向当前 `grid[id]`，序列化时不复制地块。
+- `getSiteWorkState(b, index?)` 从当前世界只读推导阶段、许可、剩余量和任务归属。兼容字段 `stage` 不参与许可判断。独立清障通过 `q.t.build` 归属工地。临时索引只在同一轮查询内有效，派工变化由任务引用实时反映，增删任务、改变占地或回档后必须重建。调度在独立任务结束时丢弃本轮索引。
+- 运行 `node build.mjs && node tests/site-work.mjs` 可检查混合工地、道路、农田、索引等价性、暂停、退款和快照恢复。
+
 ### Phase A 契约细节（API v2）
 
 1. **`legalActions` 的 allowed 语义**：建筑的 `allowed` 同时要求 `unlocked`、`funded`（建造成本足）、`hasLegalSite`（整图至少有一个合法坐标）且未 `disabled`；`reasons` 使用稳定代码 `locked` / `shortage` / `no_legal_site` / `disabled`。例如地图填满水磨全部合法选址后，即使解锁且木材充足，也会返回 `hasLegalSite:false`、`allowed:false`、`reasons:["no_legal_site"]`，`execute` 返回同码错误。

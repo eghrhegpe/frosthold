@@ -208,6 +208,7 @@ function getSiteWorkState(b,index){
  const clearing={automaticRemaining,manualRemaining,manualAssigned,pending};
  const required=b.materialsRequired||0,delivered=b.materialsDelivered||0,inTransit=b.materialsInTransit||0;
  const materials={required,delivered,inTransit,remaining:remainingWood(b),ready:delivered>=required};
+ materials.awaitingArrival=!materials.ready&&materials.remaining===0;
  const phase=b.progress>=1?'complete':pending?'clearing':materials.ready?'building':'materials';
  const paused=b.active===false,enabled=!paused&&!b.removed&&phase!=='complete';
  return {phase,paused,clearing,materials,canClear:enabled&&automaticRemaining>0,

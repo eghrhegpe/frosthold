@@ -131,16 +131,17 @@ function gameApiLaborStats(){
   assigned:villagers.filter(v=>primaryPost(v)).length,planned:staffed.reduce((n,b)=>n+(jobLimit(b)||0),0),
   buildingsWithOpenJobs:staffed.filter(b=>jobLimit(b)>0&&primaryCrew(b).length<jobLimit(b)).map(b=>b.id)};
 }
-function gameApiBuildingBlockers(b){
+function gameApiBuildingBlockers(b,work){
  const out=[];
  if(!b||b.removed)return [{code:'removed',text:'建筑已不存在'}];
  if(b.progress<1){
-  const work=getSiteWorkState(b),left=work.materials.remaining;
+  work??=getSiteWorkState(b);
+  const left=work.materials.remaining;
   if(work.paused)out.push({code:'paused',text:'工地已暂停'});
   if(work.clearing.pending)out.push({code:'clearing',text:siteClearingText(work.clearing)});
   if(work.canDeliver){
    const avail=woodPolicy.deliverable(b);
-   if(avail+1e-6<left)out.push({code:'materials',text:`施工木材还差 ${Math.ceil(left-avail)}（需 ${left}，可用 ${gameApiRound(avail,1)}）`});
+   if(avail+1e-6<left)out.push({code:'materials',shortfall:left-avail,text:`施工木材还差 ${Math.ceil(left-avail)}（需 ${left}，可用 ${gameApiRound(avail,1)}）`});
    else if(!b.deliveryWorkers?.length&&!work.materials.inTransit)out.push({code:'waitingDelivery',text:`等待搬运工配送木材（尚需 ${left}）`});
   }
   if(work.canConstruct&&!b.workers?.length)out.push({code:'waitingWorker',text:'等待施工人员'});
@@ -562,7 +563,8 @@ function gameApiExplain(target){
  if(target&&typeof target==='object'&&target.buildingId!==undefined){
   const b=gameApiBuilding(target.buildingId);
   if(!b)return {ok:false,error:'建筑不存在'};
-  return {ok:true,time:gameApiRound(gameTime,2),building:gameApiBuildingSummary(b),blockers:gameApiBuildingBlockers(b),detail:siteFacts?siteFacts(b)?.[3]||'':''};
+  const building=gameApiBuildingSummary(b);
+  return {ok:true,time:gameApiRound(gameTime,2),building,blockers:gameApiBuildingBlockers(b,building.work),detail:siteFacts?siteFacts(b)?.[3]||'':''};
  }
  if(target&&typeof target==='object'&&target.building!==undefined){
   const type=target.building;
@@ -583,8 +585,9 @@ function gameApiExplain(target){
  else if(o.storage.utilization>=0.9)issues.push({code:'storage_tight',severity:'warning',text:`食物仓容利用 ${Math.round(o.storage.utilization*100)}%（${o.storage.used}/${o.storage.cap}）`});
  for(const b of o.buildings){
   const bb=gameApiBuilding(b.id);
-  const blockers=gameApiBuildingBlockers(bb);
-  for(const bl of blockers)if(!['paused','waitingWorker','waitingWorkers','clearing'].includes(bl.code))issues.push({code:'building_'+bl.code,buildingId:b.id,building:b.type,severity:'info',text:`${b.label}#${b.id}：${bl.text}`});
+  // 单栋详情保留正常等待原因，全村诊断只报告工地缺料。复用 observe 的同轮投影。
+  const blockers=gameApiBuildingBlockers(bb,b.work);
+  for(const bl of blockers)if(!['paused','waitingWorker','waitingWorkers','waitingDelivery','clearing'].includes(bl.code))issues.push({code:'building_'+bl.code,buildingId:b.id,building:b.type,severity:'info',text:`${b.label}#${b.id}：${bl.text}`});
  }
  const op=o.production.observed;
  if(op&&o.needs.annualFoodDemand>0){

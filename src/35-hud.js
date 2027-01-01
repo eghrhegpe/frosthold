@@ -146,7 +146,7 @@ function buildingInfo(b,index){
    state='等待材料';
    progress=m.delivered/m.required;
    meta='木材送达 '+m.delivered+' / '+m.required+' · 在途 '+m.inTransit;
-   detail='还需派送 '+m.remaining+' 木材。全村库存 '+Math.floor(resources.wood)+'。';
+   detail=m.awaitingArrival?'剩余木材已全部在途，等待送达。':'还需派送 '+m.remaining+' 木材。全村库存 '+Math.floor(resources.wood)+'。';
   }else{
    state='主体施工';
    progress=b.progress;

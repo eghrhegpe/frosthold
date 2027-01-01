@@ -104,7 +104,7 @@ function gameSnapshotCapture(){
  const raw=collectSaveData();
  delete raw.savedAt; // 诊断时间不属于模拟状态，避免同一状态快照因墙钟时间不同而无法比较
  // 统一 loadOnce 会补出的建筑默认字段，保证「捕获 → 恢复 → 再捕获」的结构可直接比较。
- for(const b of raw.buildings||[]){if(b.stage===undefined)b.stage='clearing';if(b.obstacleIndex===undefined)b.obstacleIndex=0;if(b.obstacles===undefined)b.obstacles=[]}
+ for(const b of raw.buildings||[]){if(b.progress>=1)b.stage='complete';if(b.obstacleIndex===undefined)b.obstacleIndex=0;if(b.obstacles===undefined)b.obstacles=[]}
  const state=gameSnapshotFreeze(gameSnapshotClone(raw));
  const runtime=gameSnapshotFreeze(gameSnapshotClone(gameSnapshotCaptureRuntime()));
  return gameSnapshotFreeze({format:GAME_SNAPSHOT_FORMAT,version:GAME_SNAPSHOT_VERSION,time:state.gameTime,state,runtime});
@@ -124,9 +124,10 @@ function gameSnapshotApplyRuntime(root,rt){
  const sbById=new Map((root.state.buildings||[]).map(b=>[b.id,b]));
  for(const b of buildings){const sb=sbById.get(b.id);if(!sb)continue;
   if(Number.isFinite(sb.staffLimit))b.staffLimit=sb.staffLimit;
-  if(b.progress>=1&&sb.stage!==undefined)b.stage=sb.stage;
   if(Number.isFinite(sb.obstacleIndex))b.obstacleIndex=sb.obstacleIndex;
-  if(Array.isArray(sb.obstacles))b.obstacles=gameSnapshotClone(sb.obstacles);
+  // 普通读档只保留剩余障碍。分支快照要恢复完整顺序和游标，并重新绑定真实地块。
+  if(Array.isArray(sb.obstacles))b.obstacles=sb.obstacles.map(o=>
+   o.kind==='rock'?{...o,t:grid[o.id]}:{...o});
   // 原生读档把施工中的在途木材退款回库存并清零 materialsInTransit（重新派工）；快照必须保留在途批次。
   if(Number.isFinite(sb.materialsInTransit))b.materialsInTransit=sb.materialsInTransit;
   syncSiteStage(b);

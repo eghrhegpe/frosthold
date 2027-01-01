@@ -34,6 +34,7 @@ globalThis.__sim = {
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld,
   totalGrain, totalFlour, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot,
   get rotation(){return rotation}, set rotation(v){rotation=v},
+  getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, get excavations(){return excavations},
   plotRectangle, plantRectangle, pave, roadLand, get roadJobs(){return roadJobs},
 };`;
 
