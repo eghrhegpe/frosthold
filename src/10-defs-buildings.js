@@ -53,7 +53,8 @@ function normalizeSavedBuilding(b){
  const resolved=resolveBuilding(b.type,variant);
  const out={...b,type:resolved.canonicalType,variant:resolved.variant||undefined};
  if(out.upgradeProgress!==undefined&&(!buildingUpgrade(out)||!Number.isFinite(out.upgradeProgress)||out.upgradeProgress<0||out.upgradeProgress>=1))throw new Error('原地升级进度无效');
- if(resolved.variantMeta?.upgradeOnly&&!(out.progress>=1))throw new Error('升级变体必须是已完工建筑');
+ // 旧版可直接下单石基住宅，允许这类在建工地读档后继续施工。
+ if(resolved.variantMeta?.upgradeOnly&&!resolved.variantMeta.legacyConstruction&&!(out.progress>=1))throw new Error('升级变体必须是已完工建筑');
  delete out.stone;
  return out;
 }
@@ -196,6 +197,7 @@ function spaceCompatReason(kind,t,ignore=null){
  return '';
 }
 function placeBlockReason(type,x,z,rot){
+ if(type==='stoneHouse')return '石基住宅只能由民居原地升级获得';
  const cells=footprintCells(type,x,z,rot);
  if(!cells.length||cells.some(t=>!t))return '超出地图边界';
  const kind=buildingSpaceKind(type);

@@ -798,7 +798,7 @@ function stepVillagers(dt){
     q.progress=Math.min(1,q.progress+dt/3.2);
     setTreeClearProgress(id,q.progress);
     if(q.progress>=1){
-     const mature=!removedForest.has(id);
+     const wood=clearingTreeWood(id);
      if(saplings.delete(id))removedForest.delete(id);
      const felled=removeTreeInstance(id);
      q.trees.shift();q.progress=0;
@@ -808,7 +808,7 @@ function stepVillagers(dt){
       delete q.t.clearing;
       board.clearingIndex=null;syncSiteStage(q.t.build);
      }
-     if(mature&&felled)dropGoods(v,null,'wood',2,0,true);
+     if(wood&&felled)dropGoods(v,null,'wood',wood,0,true);
      if(!q.trees.length){releaseVillager(v);refreshHUD()}
     }
    }

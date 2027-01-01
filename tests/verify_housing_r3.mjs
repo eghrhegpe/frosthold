@@ -283,13 +283,22 @@ function invariant(s, label) {
 // ---- 8. R10 变体持久化：b.variant 随建筑白名单存档；旧 stoneHouseKeys 一次性迁移 ----
 {
   const approx = (a, b, tol = 0.03) => Math.abs(a - b) <= b * tol + 1e-9;
+  function loadLegacyStoneHouse(s, x, z) {
+    s.placeBuilding('house', x, z, 0, true);
+    const { id } = s.completeHouse(s.buildings.at(-1));
+    s.save();
+    const legacy = JSON.parse(s.savedRaw);
+    legacy.buildings.find(b => b.id === id).type = 'stoneHouse';
+    s.savedRaw = JSON.stringify(legacy);
+    s.load();
+    return s.buildings.find(b => b.id === id);
+  }
 
-  // 8a 新档直接持久化 variant，读档后石基供暖系数生效。
+  // 8a 旧石屋转为新档的 variant，读档后石基供暖系数生效。
   {
     const s = boot();
     const [x, z] = s.freeHouseSpot();
-    s.placeBuilding('stoneHouse', x, z, 0, true);
-    const b = s.completeHouse(s.buildings.at(-1));
+    const b = loadLegacyStoneHouse(s, x, z);
     check('R10.8a 石基住宅 type=house 且 b.variant=stone', b.type === 'house' && b.variant === 'stone');
     s.villagers.length = 0;
     s.save();
@@ -312,7 +321,7 @@ function invariant(s, label) {
   {
     const s = boot();
     const [x, z] = s.freeHouseSpot();
-    s.placeBuilding('stoneHouse', x, z, 0, true);
+    s.placeBuilding('house', x, z, 0, true);
     s.completeHouse(s.buildings.at(-1));
     s.villagers.length = 0;
     s.save();
@@ -337,8 +346,7 @@ function invariant(s, label) {
   {
     const s = boot();
     const [x, z] = s.freeHouseSpot();
-    s.placeBuilding('stoneHouse', x, z, 0, true);
-    const stone = s.completeHouse(s.buildings.at(-1));
+    const stone = loadLegacyStoneHouse(s, x, z);
     s.villagers.length = 0;
     s.inspect(stone);
     s.demolish();

@@ -131,7 +131,7 @@ function buildingDetails(b){
  }
  case 'fisher':{
   const q=fisheryStats(b);
-  return [!q.ready?q.reason||'水域不足':'',fisheryRangeText(q)+'。每批按附近有效水域格计算；2 个岗位；工具只缩短工时（满6秒、零工具约9.23秒）。'];
+  return [q.ready?'':q.reason||'水域不足',fisheryRangeText(q)+'。'+p2.pages.productionDesc.fisher];
  }
  case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
@@ -212,17 +212,18 @@ function refreshInspect(b){
  $('inspectMeta').textContent=meta;
  refreshSiteStaff();
  const upgrade=buildingUpgrade(b),upgradeButton=$('upgradeBuilding');
- upgradeButton.hidden=!upgrade||b.upgradeProgress!=null;
- if(!upgradeButton.hidden){
+ const upgradeSection=$('inspectUpgrade');
+ upgradeSection.hidden=!upgrade||b.upgradeProgress!=null;
+ if(!upgradeSection.hidden){
   const missing=Math.ceil(upgrade.stone-resources.stone);
   upgradeButton.disabled=paused||missing>0;
-  const note=paused?'请先启用生产':missing>0?`石料还差 ${missing}`:'';
+  const note=paused?'请先启用建筑':missing>0?`还差 ${missing} 石料`:'';
   upgradeButton.dataset.ready=upgradeButton.disabled?'0':'1';
-  upgradeButton.title=`${upgrade.workLabel}：${upgrade.duringWork}。完工后${buildingUpgradeEffect(upgrade)}`;
-  upgradeButton.innerHTML=`<span class="upArrow" aria-hidden="true">↑</span>`+
-   `<span class="upBody"><b class="upTitle">升级为${upgrade.label}</b><small class="upEffect">${buildingUpgradeEffect(upgrade)} · ${upgrade.duringWork}</small></span>`+
-   `<span class="upCost"><strong>${upgrade.stone}</strong><small>石料</small></span>`+
-   (note?`<span class="upNote">${note}</span>`:'');
+  $('upgradeTitle').textContent=`升为${upgrade.label}`;
+  $('upgradeEffect').textContent=`${buildingUpgradeEffect(upgrade)} · ${upgrade.duringWork}`;
+  $('upgradeCost').textContent=upgrade.stone;
+  $('upgradeNote').textContent=note;
+  $('upgradeNote').hidden=!note;
  }
  if(b.type==='house')$('inspectTitle').textContent=resolveBuilding(b.type,houseVariant(b)).definition.label;
  if(b.type==='granary')$('inspectTitle').textContent=b.variant===granaryUpgrade.variant?granaryUpgrade.label:buildingDefs.granary.label;

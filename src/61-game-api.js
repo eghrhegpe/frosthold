@@ -20,7 +20,7 @@ function gameApiBuildingType(){
  return [...new Set(rows.map(r=>r[0]).filter(t=>buildingDefs[t]))];
 }
 function gameApiCatalog(){
- const order=['gather','woodcutter','house','plot','lumber','stonePit','hunting','hunter','granary','mill','watch','barn','stoneHouse','tailor','mine','blacksmith','market','tradingPost','dorm','bakery','school','farm'];
+ const order=['gather','woodcutter','house','plot','lumber','stonePit','hunting','hunter','granary','mill','watch','barn','tailor','mine','blacksmith','market','tradingPost','dorm','bakery','school','farm'];
  const types=gameApiBuildingType();
  return [...new Set([...order.filter(t=>types.includes(t)),...types])];
 }
@@ -243,7 +243,7 @@ function gameApiClearingTasks(){
  for(const q of excavations){
   if(!q||!q.t)continue;
   const w=q.worker,t=q.t;
-  const matureWood=(q.trees||[]).filter(id=>!saplings.has(id)).length*2;
+  const matureWood=clearingJobWood(q);
   out.push({x:t.x,z:t.z,kind:t.type==='rock'?'quarry':q.trees?'fell':t.roadSite?'roadClear':'clearLand',
    target:t.type==='rock'?'rock':q.trees?'trees':'ground',roadSite:!!t.roadSite,
    trees:q.trees?q.trees.length:0,stone:q.stone||0,wood:matureWood,
@@ -518,7 +518,6 @@ function gameApiExecuteBuildArea(action,buildType,rot,variant,resolvedPlace){
  if(st.reasons.includes('no_legal_site'))return gameApiFail('地图上没有合法选址','no_legal_site');
  if(st.disabled)return gameApiFail(st.disabledReason,'disabled');
  const def=buildingDefs[buildType]||{},canonicalType=resolvedPlace.canonicalType;
- const placementVariant=variant||(buildType==='stoneHouse'?'stone':undefined);
  const results=[];
  let succeeded=0;
  for(const cell of cells){
@@ -533,7 +532,7 @@ function gameApiExecuteBuildArea(action,buildType,rot,variant,resolvedPlace){
    results.push({ok:false,x,z,code:'blocked',error:placeBlockReason(buildType,x,z,rot)||'无法在此建造'});
    continue;
   }
-  const ok=placeBuilding(buildType,x,z,rot,false,true,placementVariant);
+  const ok=placeBuilding(buildType,x,z,rot,false,true,variant);
   if(!ok){
    results.push({ok:false,x,z,code:'rejected',error:'游戏拒绝下单（材料或条件不足）'});
    continue;
@@ -566,12 +565,10 @@ function gameApiExecute(action){
   const rot=action.rot===undefined?0:action.rot;
   if(!Number.isInteger(rot)||rot<0||rot>3)return gameApiFail('rot 必须是 0–3 的整数','badArguments');
   const variant=action.variant;
-  if(variant!==undefined){
-   if(typeof variant!=='string'||!variant)return gameApiFail('variant 必须是非空字符串','badArguments');
-   let resolved;
-   try{resolved=resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
-   if(resolved.variantMeta?.upgradeOnly)return gameApiFail('该变体只能通过原地升级获得','blocked');
-  }
+  if(variant!==undefined&&(typeof variant!=='string'||!variant))return gameApiFail('variant 必须是非空字符串','badArguments');
+  let resolvedPlace;
+  try{resolvedPlace=resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
+  if(resolvedPlace.variantMeta?.upgradeOnly)return gameApiFail('该变体只能通过原地升级获得','blocked');
   const shortage=buildingShortage(buildingDefs[buildType].cost||{});
   if(shortage)return gameApiFail(shortage,'shortage');
   const disabled=buildingFeatureBlockReason(buildType);
@@ -581,9 +578,9 @@ function gameApiExecute(action){
   if(legal!==true&&gameApiSiteCount(buildType)<=0)return gameApiFail('地图上没有合法选址','no_legal_site');
   if(disabled)return gameApiFail(disabled,'disabled');
   if(!(legal??canPlace(buildType,action.x,action.z,rot)))return gameApiFail(placeBlockReason(buildType,action.x,action.z,rot)||'无法在此建造','blocked');
-  const ok=placeBuilding(buildType,action.x,action.z,rot,false,false,variant||(buildType==='stoneHouse'?'stone':undefined));
+  const ok=placeBuilding(buildType,action.x,action.z,rot,false,false,variant);
   if(!ok)return gameApiFail('游戏拒绝下单（材料或条件不足）','rejected');
-  const b=buildings.filter(q=>q&&!q.removed&&q.x===action.x&&q.z===action.z&&q.type===(buildType==='stoneHouse'?'house':buildType)).at(-1);
+  const b=buildings.filter(q=>q&&!q.removed&&q.x===action.x&&q.z===action.z&&q.type===resolvedPlace.canonicalType).at(-1);
   return {ok:true,result:{buildingId:b?.id??null,building:buildType,x:action.x,z:action.z,rot}};
  }
  if(type==='buildArea'){
@@ -795,7 +792,7 @@ function gameApiExecute(action){
   if(!jobs.size)return gameApiFail('没有可清理的目标','blocked');
   for(const job of jobs.values())queueClearJob(job);
   refreshHUD();
-  return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:j.trees?j.trees.length*2:0}))}};
+  return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:clearingJobWood(j)}))}};
  }
  return gameApiFail(`未知动作类型：${type}`,'unknownAction');
 }
@@ -823,7 +820,7 @@ function gameApiClearingSites(tool='quarry',limit=5){
   const {jobs}=clearingQuote([t],tool);
   const job=jobs.values().next().value;
   if(!job)continue;
-  out.push({x:t.x,z:t.z,stone:job.stone||0,wood:job.trees?job.trees.length*2:0});
+  out.push({x:t.x,z:t.z,stone:job.stone||0,wood:clearingJobWood(job)});
   if(out.length>=n)break;
  }
  return out;

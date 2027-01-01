@@ -133,7 +133,7 @@ export function verifyBalanceContracts() {
     }
   });
   check('B7 bed constants, descriptions and per-building capacity match balance contract', () => {
-    const sim = fresh();
+    const { sim, api } = bootGame(37, { tutorial: false });
     const { beds } = BALANCE;
     assert.equal(sim.popCap(), beds.hall, 'initial hall beds');
     assert.equal(sim.p2.family.constants.houseCap, beds.house, 'family house cap');
@@ -143,20 +143,19 @@ export function verifyBalanceContracts() {
     for (const [type, expected] of [['house', beds.house], ['stoneHouse', beds.stone]]) {
       assert.ok(sim.buildingDefs[type].desc.includes(`人口上限 +${expected}`), `${type} description ${expected}`);
     }
-    const spots = [];
-    for (const t of sim.grid) {
-      if (spots.length >= 2) break;
-      if (t.water || t.build) continue;
-      const x = Math.round(t.wx), z = Math.round(t.wz);
-      if (sim.canPlace('house', x, z, 0)) spots.push([x, z]);
-    }
-    assert.equal(spots.length, 2, 'two legal house spots');
-    sim.seedBuild('house', spots[0][0], spots[0][1]);
+    const spot = () => api.sites('house', sim.grid.length)
+      .filter(([x, z, rot]) => rot === 0 && sim.footprintCells('house', x, z, 0).every(t => t.type === 'grass'))
+      .sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0];
+    sim.seedBuild('house', ...spot());
     assert.equal(sim.popCap(), beds.hall + beds.house, 'capacity after one wood house');
     // Same building type, stone variant: capacity must follow each building's definition, not a global constant.
-    sim.buildings.at(-1).variant = 'stone';
+    const house = sim.buildings.at(-1);
+    sim.resources.stone = sim.buildingDefs.stoneHouse.cost.stone;
+    assert.ok(api.execute({ type: 'upgradeHouse', buildingId: house.id }).ok, 'start stone upgrade');
+    for (let i = 0; i < 1500 && !house.variant; i++) sim.stepWorld(.05);
+    assert.equal(house.variant, 'stone', 'finish stone upgrade');
     assert.equal(sim.popCap(), beds.hall + beds.stone, 'capacity after one stone house');
-    sim.seedBuild('house', spots[1][0], spots[1][1]);
+    sim.seedBuild('house', ...spot());
     assert.equal(sim.popCap(), beds.hall + beds.stone + beds.house, 'mixed stone + wood capacity');
   });
   check('B8 shared forage policy matches balance contract', () => {

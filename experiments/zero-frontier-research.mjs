@@ -116,12 +116,11 @@ function generateWorldTerrain(worldSeed,width,height){`);
  // work times, N wear points, N delivered units; individual partial depletion
  // and native save migration are NOT claimed.
  sub('job.stone=SURFACE_STONE;stone+=job.stone','job.stone=frontierRockAmount(t);stone+=job.stone');
- sub('wood+=ids.filter(id=>!saplings.has(id)).length*2','wood+=ids.filter(id=>!saplings.has(id)).length');
+ sub('const CLEAR_TREE_WOOD=2;','const CLEAR_TREE_WOOD=1;');
  sub("o.kind==='rock'?stoneSeconds():3.2","o.kind==='rock'?frontierRockSeconds(o.t):toolSpeedWorkInterval(v)");
  sub("b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'","b.clearedWood=(b.clearedWood||0)+1;dropGoods(v,b,'wood',1,0,true);gain='木材 ×1'");
  sub("b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE","b.clearedStone=(b.clearedStone||0)+frontierRockAmount(o.t);dropGoods(v,b,'stone',frontierRockAmount(o.t),0,true);gain='石料 ×'+frontierRockAmount(o.t)");
  sub('q.progress+dt/3.2','q.progress+dt/toolSpeedWorkInterval(v)');
- sub("if(mature&&felled)dropGoods(v,null,'wood',2,0,true);","if(mature&&felled)dropGoods(v,null,'wood',1,0,true);");
  sub('dt/stoneSeconds());setBoulderProgress(q.t','dt/frontierRockSeconds(q.t));setBoulderProgress(q.t');
  sub("dropGoods(v,null,'stone',SURFACE_STONE);","dropGoods(v,null,'stone',frontierRockAmount(q.t));");
  sub("surfaceRock:20,service:0","surfaceRock:1,service:0");
@@ -148,8 +147,6 @@ function generateWorldTerrain(worldSeed,width,height){`);
   if(mode==='camp-fast')sub("gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval}","gather:{stockKey:'food',work:gatherWork,cycle:v=>toolSpeedInterval(p2.workInterval(v)*0.65)}");
  }
  // Quote and API return must agree with delivered prototype quantities.
- sub('job.trees.length*2','job.trees.length');
- sub('j.trees.length*2','j.trees.length');
  sub("stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock').length)","stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock').reduce((n,t)=>n+frontierRockAmount(t),0))");
  sub("count*SURFACE_STONE+' 石料 · 每格 '+stoneSeconds()+' 秒'","count+' 石料 · 每单位 '+toolSpeedWorkInterval(null)+' 秒'");
  return s;
@@ -168,7 +165,7 @@ const args=process.argv.slice(2);
 const opts=Object.fromEntries(args.filter(x=>x.includes('=')).map(x=>x.replace(/^--/,'').split('=')));
 const modes=(opts.modes||'native,paid,camp-steady,camp-fast').split(',');
 const seeds=(opts.seeds||'11,37').split(',').map(Number);
-const configurations=opts['tool-frontier']==='1'?seeds.map(seed=>({seed,mode:'camp-steady',until:opts.until?Number(opts.until):720,policy:'field-first',layout:'near-60',industrial:true})):opts['layout-pairs']==='1'?seeds.flatMap(seed=>['stock','near-60'].map(layout=>({seed,mode:'camp-steady',until:opts.until?Number(opts.until):360,policy:'local-floor',layout}))):opts.suite==='1'?[
+const configurations=opts['tool-frontier']==='1'?seeds.map(seed=>({seed,mode:'camp-steady',until:opts.until?Number(opts.until):720,policy:'field-first',layout:'near-60',industrial:true,industrialStrategy:opts['tool-strategy']||'wood-first'})):opts['layout-pairs']==='1'?seeds.flatMap(seed=>['stock','near-60'].map(layout=>({seed,mode:'camp-steady',until:opts.until?Number(opts.until):360,policy:'local-floor',layout}))):opts.suite==='1'?[
  {seed:11,mode:'native',until:120,policy:'near-first'},{seed:11,mode:'paid',until:120,policy:'near-first'},
  ...['camp-steady','camp-fast'].flatMap(mode=>[11,37].map(seed=>({mode,seed,until:360,policy:'near-first'}))),
  ...[11,37].map(seed=>({seed,mode:'camp-steady',until:360,policy:'balanced'}))
@@ -204,7 +201,8 @@ function bestSite(h,type,policy='near-first'){
  });
  return sites[0];
 }
-async function trial({seed,mode,until:limit,policy,layout='stock',industrial=false}){
+async function trial({seed,mode,until:limit,policy,layout='stock',industrial=false,industrialStrategy='wood-first'}){
+ assert.ok(['wood-first','stone-first'].includes(industrialStrategy),'unknown industrial strategy');
  const balanced=policy!=='near-first',fieldFirst=policy==='field-first',localFloor=policy==='local-floor'||fieldFirst;
  const {boot,sha}=await nativeBoot(mode,layout),ledger=makeLaborLedger(industrial?{recipeObserver:observeHJob,sourceObserver:hSourceObserver}:undefined);
  // A daily shortage event represents the exact native leaf tick; record dt
@@ -223,7 +221,7 @@ async function trial({seed,mode,until:limit,policy,layout='stock',industrial=fal
   assert.ok(sim.grid.filter(t=>t.type==='rock').every(t=>t.frontierStoneCount>=1&&t.frontierStoneCount<=3&&t.boulderIndices.length===t.frontierStoneCount),'rock visible count');
  }
  const actions=[],samples=[],milestones={},stageSnapshots=[];
- const phaseEvidence={firstYearLive:null,negativeControls:[],spatialBlockers:[],treeTransitions:[],speedReceipts:[],toolChain:[]};
+ const phaseEvidence={strategy:industrialStrategy,firstYearLive:null,negativeControls:[],spatialBlockers:[],treeTransitions:[],speedReceipts:[],toolChain:[]};
  const previousTreeState=new Map(),speedSeen=new Set();
  const actorStart=ledger.actorStart;ledger.actorStart=function(v,ready){const token=actorStart.call(this,v,ready);if(industrial&&sim.gameTime>360&&ready&&v.state==='working'&&v.job&&!v.planting&&sim.toolUsingWorker(v)&&typeof sim.p2.jobs[v.job.type]?.cycle==='function'){
   const t=sim.p2.tools,stock=sim.resources.tools,type=v.job.type,actor=sim.villagers.indexOf(v),key=(stock>0?'tool':'bare')+':'+type+':'+actor;
@@ -255,7 +253,7 @@ async function trial({seed,mode,until:limit,policy,layout='stock',industrial=fal
   candidates.sort((a,b)=>a.path/a.stone-b.path/b.stone||a.path-b.path||b.stone-a.stone||a.z-b.z||a.x-b.x);const t=candidates[0];if(!t)return false;
   act({type:'clearCells',tool:'quarry',cells:[{x:t.x,z:t.z}]});return true;
  }
- function safeFell(){const {index,dist}=accessible(),gs=by('gather');const candidates=api.clearingSites('fell',64).map(t=>({...t,path:dist.get(index(t.x,t.z))??Infinity})).filter(t=>Number.isFinite(t.path)&&t.wood>0&&!sim.treeRecords.some(r=>r.cell===index(t.x,t.z)&&gs.some(g=>Math.hypot(g.x-r.x,g.z-r.z)<=4.96)));
+ function safeFell(){const {index,dist}=accessible(),gs=by('gather');const candidates=api.clearingSites('fell',64).map(t=>({...t,path:dist.get(index(t.x,t.z))??Infinity})).filter(t=>Number.isFinite(t.path)&&t.wood>0&&!sim.treeRecords.some(r=>r.cell===index(t.x,t.z)&&(gs.some(g=>Math.hypot(g.x-r.x,g.z-r.z)<=4.96)||industrialStrategy==='stone-first'&&sim.saplingIds.has(r.id))));
   candidates.sort((a,b)=>a.path/a.wood-b.path/b.wood||a.path-b.path||a.z-b.z||a.x-b.x);const t=candidates[0];if(!t)return false;act({type:'clearCells',tool:'fell',cells:[{x:t.x,z:t.z}]});return true;
  }
  let testedClear=false;
@@ -269,8 +267,20 @@ async function trial({seed,mode,until:limit,policy,layout='stock',industrial=fal
   const requiredWood=type==='mine'?5:type==='blacksmith'?7:1,requiredStone=type?5:0;
   // Build one link at a time. Keep real cooking/firewood orders and existing
   // food fields. No additional clearing inside the protected gather ring.
-  if((sim.resources.wood||0)<requiredWood){if(!safeFell()&&!phaseEvidence.spatialBlockers.includes('no accessible non-forage wood'))phaseEvidence.spatialBlockers.push('no accessible non-forage wood');return;}
-  if(requiredStone&&(sim.resources.stone||0)<requiredStone){if(!quarry()&&!phaseEvidence.spatialBlockers.includes('no accessible rock'))phaseEvidence.spatialBlockers.push('no accessible rock');return;}
+  if(industrialStrategy==='stone-first'){
+   // One outstanding clearing order, count only actual unbound in-transit
+   // commodities to avoid repeating a job just before its delivery. Never
+   // count a sapling, nor a local input reserved by another building.
+   const pending=k=>sim.groundLots.filter(l=>l.kind===k&&!l.dest&&!l.mill).reduce((n,l)=>n+l.amount,0);
+   if((sim.resources.stone||0)+pending('stone')<requiredStone){if(!quarry()&&!phaseEvidence.spatialBlockers.includes('no accessible rock'))phaseEvidence.spatialBlockers.push('no accessible rock');return;}
+   if((sim.resources.wood||0)+pending('wood')<requiredWood){if(!safeFell()&&!phaseEvidence.spatialBlockers.includes('no accessible non-forage mature-only wood'))phaseEvidence.spatialBlockers.push('no accessible non-forage mature-only wood');return;}
+   // Promised/in-transit stocks avoid duplicate orders but don't finance a
+   // building; keep waiting for actual warehouse receipt before construction.
+   if((sim.resources.wood||0)<requiredWood||(sim.resources.stone||0)<requiredStone)return;
+  }else{
+   if((sim.resources.wood||0)<requiredWood){if(!safeFell()&&!phaseEvidence.spatialBlockers.includes('no accessible non-forage wood'))phaseEvidence.spatialBlockers.push('no accessible non-forage wood');return;}
+   if(requiredStone&&(sim.resources.stone||0)<requiredStone){if(!quarry()&&!phaseEvidence.spatialBlockers.includes('no accessible rock'))phaseEvidence.spatialBlockers.push('no accessible rock');return;}
+  }
   if(type){const s=strictSite(type);if(!s){if(!phaseEvidence.spatialBlockers.includes('no clean reachable '+type))phaseEvidence.spatialBlockers.push('no clean reachable '+type);return;}
    if(order(type,s)){const b=by(type).at(-1);act({type:'setStopAt',buildingId:b.id,value:type==='mine'?2:1});phaseEvidence.toolChain.push({time:n(sim.gameTime),type,site:s,physicalStock:resources(sim),materialsRequired:b.materialsRequired});}
   }
