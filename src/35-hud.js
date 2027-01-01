@@ -40,34 +40,148 @@ function storageCapacity(b){
  if(type==='granary')return granaryCapacityFor(b?.variant);
  return 0;
 }
-function foodCap(){return depotFoodCapacity+granaries().reduce((sum,b)=>sum+storageCapacity(b),0)}
+function foodCapScan(){return depotFoodCapacity+granariesScan().reduce((sum,b)=>sum+storageCapacity(b),0)}
 // 中央堆场容量：聚落级唯一配置（测试侧由 BALANCE.storage.depot 独立校验）。
 const depotFoodCapacity=270;
-function granaries(){return buildings.filter(b=>(b.type==='granary'||b.type==='barn')&&b.progress===1)}
+function granariesScan(){return buildings.filter(b=>(b.type==='granary'||b.type==='barn')&&b.progress===1)}
+function granaries(){
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return granariesScan();
+ return storageFacts().granaries;
+}
+function storedFoodScan(store){
+ return store ? store.foodStock||0 : Math.max(0,resources.food-granariesScan().reduce((sum,b)=>sum+(b.foodStock||0),0));
+}
+function storedFlourScan(store){
+ return store ? store.flourStock||0 : Math.max(0,(resources.flour||0)-granariesScan().reduce((sum,b)=>sum+(b.flourStock||0),0));
+}
 function storedFood(store){
- return store ? store.foodStock||0 : Math.max(0,resources.food-granaries().reduce((sum,b)=>sum+(b.foodStock||0),0));
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return storedFoodScan(store);
+ const facts=storageFacts();
+ if(store){
+  const item=facts.byStore.get(store);
+  if(item)return item.food;
+ }
+ return facts.depotFood;
 }
 // 面粉是独立物理库存（不可直接食用），与可食 foodStock 一起占仓容。
 function storedFlour(store){
- return store ? store.flourStock||0 : Math.max(0,(resources.flour||0)-granaries().reduce((sum,b)=>sum+(b.flourStock||0),0));
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return storedFlourScan(store);
+ const facts=storageFacts();
+ if(store){
+  const item=facts.byStore.get(store);
+  if(item)return item.flour;
+ }
+ return facts.depotFlour;
 }
 function totalFlour(){return Math.max(0,Number(resources.flour)||0)}
 function totalGrain(){return Math.max(0,Number(resources.foodTypes?.grain)||0)}
+
+// 同一 dirty 代内共享：粮仓清单、各仓容量/库存/全量预留基数、全局资源占用。
+// except 的自身预留不能从基数里永久删除；查询时只加回符合 R1 口径的当前批次贡献。
+const STORAGE_FACTS_KEY='storageFacts:v1';
+function buildStorageFacts(){
+ const list=granariesScan();
+ const reservedAggregate=reservedFoodAggregate();
+ let capacityTotal=depotFoodCapacity;
+ let foodStockTotal=0;
+ let flourStockTotal=0;
+ const byStore=new Map();
+ for(const b of list){
+  const capacity=storageCapacity(b);
+  const food=storedFoodScan(b);
+  const flour=storedFlourScan(b);
+  const reserved=reservedAggregate.byStore.get(b)||0;
+  capacityTotal+=capacity;
+  foodStockTotal+=food;
+  flourStockTotal+=flour;
+  byStore.set(b,{
+   store:b,capacity,food,flour,reserved,
+   base:capacity-food-flour-reserved,
+   active:b.active!==false,
+  });
+ }
+ const depotFood=Math.max(0,resources.food-foodStockTotal);
+ const depotFlour=Math.max(0,(resources.flour||0)-flourStockTotal);
+ const depotReserved=reservedAggregate.byStore.get(null)||0;
+ const depotBase=depotFoodCapacity-depotFood-depotFlour-depotReserved;
+ const flourInput=buildingInputTotal('flour');
+ const millGrain=millGrainTotal();
+ const globalReserved=reservedAggregate.total;
+ // storageLocalRoom(undefined) 的中央库存口径仍扣全部预留；null 才只扣堆场自身。
+ const undefinedBase=depotFoodCapacity-depotFood-depotFlour-globalReserved;
+ // 保持原 storageGlobalUsed 的逐项累加顺序。
+ const globalUsed=resources.food+(resources.flour||0)+flourInput+millGrain+globalReserved;
+ return {
+  granaries:list,
+  capacityTotal,
+  foodStockTotal,
+  flourStockTotal,
+  depotFood,
+  depotFlour,
+  depotReserved,
+  depotBase,
+  undefinedBase,
+  byStore,
+  flourInput,
+  millGrain,
+  globalReserved,
+  globalUsed,
+ };
+}
+function storageFacts(){
+ return memoDispatchRead(STORAGE_FACTS_KEY,buildStorageFacts);
+}
+function foodCap(){
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return foodCapScan();
+ return storageFacts().capacityTotal;
+}
+function storageExceptOwnReserved(except,store){
+ if(!except||!reservedFoodCounts(except)||!reservedFoodMatchesStore(except,store))return 0;
+ return except.reserved||0;
+}
 // 仓容唯一口径：物资本地余量、全局占用/余量、总仓容都在此计算，入库与寻路只复用这些 helper。
+function storageLocalRoomScan(store,except){
+ return (store?storageCapacity(store):depotFoodCapacity)-storedFoodScan(store)-storedFlourScan(store)-reservedFoodScan(store,except);
+}
 function storageLocalRoom(store,except){
- return (store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-storedFlour(store)-reservedFood(store,except);
+ if(_dispatchCacheDisabled||!_dispatchReadCache){
+  return storageLocalRoomScan(store,except);
+ }
+ const facts=storageFacts();
+ const item=store
+  ? facts.byStore.get(store)
+  : { base: store===null ? facts.depotBase : facts.undefinedBase };
+ // 已拆除/未完工但仍被旧批次引用的 store 不在当前 granaries 清单中，回退原扫描。
+ if(!item)return storageLocalRoomScan(store,except);
+ return item.base+storageExceptOwnReserved(except,store);
+}
+function storageGlobalUsedScan(except){
+ return resources.food+(resources.flour||0)+buildingInputTotal('flour')+millGrainTotal()+reservedFoodScan(undefined,except);
 }
 function storageGlobalUsed(except){
- return resources.food+(resources.flour||0)+buildingInputTotal('flour')+millGrainTotal()+reservedFood(undefined,except);
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return storageGlobalUsedScan(except);
+ const facts=storageFacts();
+ return facts.globalUsed-storageExceptOwnReserved(except,undefined);
 }
 // 多仓循环入库时要扣掉本次已入账的 gain；仓储房间查询则额外为原粮批次保留磨坊成品余量。
 function storageGlobalLeft(except,already=0){
  return Math.max(0,foodCap()-storageGlobalUsed(except)-already);
 }
-function storageGlobalRoomForLot(lot){
+function storageGlobalRoomForLotScan(lot){
  // 生产链容量要求：全局为磨坊面粉成品保留余量，避免粮食占满后磨完无处入库。
  const rawSlack=lot?.kind==='rawGrain'?SCENARIO.policies.storage.millOutputHeadroom:0;
- return foodCap()-storageGlobalUsed(lot)-rawSlack;
+ return foodCap()-storageGlobalUsedScan(lot)-rawSlack;
+}
+function storageGlobalRoomForLot(lot){
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return storageGlobalRoomForLotScan(lot);
+ const facts=storageFacts();
+ const rawSlack=lot?.kind==='rawGrain'?SCENARIO.policies.storage.millOutputHeadroom:0;
+ return facts.capacityTotal-storageGlobalUsed(lot)-rawSlack;
+}
+function storageRoomScan(store,except,globalRoomForQuery=null){
+ if(store?.active===false)return 0;
+ const globalRoom=globalRoomForQuery?globalRoomForQuery():storageGlobalRoomForLotScan(except);
+ return Math.max(0,Math.min(storageLocalRoomScan(store,except),globalRoom));
 }
 function storageRoom(store,except,globalRoomForQuery=null){
  if(store?.active===false)return 0;

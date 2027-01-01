@@ -620,6 +620,7 @@ function gameApiExecute(action){
   if(housing)applyFamilyRelocation(housing,b);
   for(const q of displaced)releaseHome(q);
   b.active=want;
+  markDispatchDirty('gameApi.setActive');
   if(displaced.length)reassignDisplacedHomes(displaced);
   sharePlan(b);refreshHUD();
   return {ok:true,result:{buildingId:b.id,active:b.active}};
