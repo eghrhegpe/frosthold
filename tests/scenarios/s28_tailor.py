@@ -72,7 +72,7 @@ def scenario(pw, url):
       document.querySelector('[data-page="build"]').click();
       F.renderPage();
       const content = document.getElementById('pageContent');
-      const cat = content.querySelector('[data-category="industry"]');
+      const cat = content.querySelector('[data-category="production"]');
       if (cat) cat.click();
       const card = content.querySelector('[data-build-card="tailor"]');
       const cardText = card ? card.textContent.replace(/\s+/g, ' ').trim() : null;

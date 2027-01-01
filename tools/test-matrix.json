@@ -1202,9 +1202,10 @@
         "budget",
         "challenge-contract",
         "architecture-isolation",
-        "browser-guidance"
+        "browser-guidance",
+        "core"
       ],
-      "reason": "tutorial/guidance contract"
+      "reason": "tutorial/guidance contract; core T12.3l/m ledger copy"
     },
     {
       "match": "^src/(18-food|19-almanac)",
@@ -1291,9 +1292,10 @@
         "fields",
         "snapshot",
         "browser-roads",
-        "browser-build"
+        "browser-build",
+        "core"
       ],
-      "reason": "pathfinding/road/placement"
+      "reason": "pathfinding/road/placement; core T12.3m task-HUD copy"
     },
     {
       "match": "^src/61-game-api\\.js$",
@@ -1458,9 +1460,10 @@
         "challenge-contract",
         "architecture-isolation",
         "browser-guidance",
-        "browser-hud"
+        "browser-hud",
+        "core"
       ],
-      "reason": "UI copy contract"
+      "reason": "UI copy contract; oracle read by core T12.3m"
     },
     {
       "match": "^tests/longrun\\.mjs$",

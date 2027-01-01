@@ -19,7 +19,7 @@ def scenario(pw, url):
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) panel.classList.add('open');
       if (F.activePage !== 'build') document.querySelector('#navPages [data-page="build"]').click();
-      const fieldsTab = document.querySelector('#pageContent [data-category="fields"]');
+      const fieldsTab = document.querySelector('#pageContent [data-category="food"]');
       if (fieldsTab) fieldsTab.click();
       F.renderPage();
       const btn = document.querySelector('#pageContent [data-build-card="bakery"]');
@@ -32,7 +32,7 @@ def scenario(pw, url):
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) panel.classList.add('open');
       document.querySelector('#navPages [data-page="build"]').click();
-      const fieldsTab = document.querySelector('#pageContent [data-category="fields"]');
+      const fieldsTab = document.querySelector('#pageContent [data-category="food"]');
       if (fieldsTab) fieldsTab.click();
       F.renderPage();
       const card = document.querySelector('#pageContent [data-build-card="bakery"]');

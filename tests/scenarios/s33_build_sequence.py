@@ -113,7 +113,7 @@ def scenario(pw, url):
       F.setMode('select');
       const fieldsTab = document.querySelector('#navPages [data-page="build"]');
       fieldsTab?.click();
-      const cat = document.querySelector('#pageContent [data-category="fields"]');
+      const cat = document.querySelector('#pageContent [data-category="food"]');
       cat?.click();
       F.renderPage();
       const card = document.querySelector('#pageContent [data-build-card="mill"]');

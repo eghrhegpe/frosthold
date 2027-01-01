@@ -42,17 +42,17 @@ def scenario(pw, url):
     page.click('#navPages [data-page="land"]')
     page.wait_for_timeout(250)
     page.screenshot(path=str(SHOT_PANEL))
-    page.click('#pageContent [data-quick="demolish"]')
+    page.click('#pageContent [data-open-build-group="land"]')
     page.wait_for_timeout(250)
     land_text = page.text_content("#pageContent")
-    mode_btn = page.locator('#pageContent [data-mode="demolish"]')
+    mode_btn = page.locator('#pageContent [data-build-card="demolish"]')
     entered = mode_btn.count() == 1
     if entered:
         mode_btn.click()
         page.wait_for_timeout(200)
     state = page.evaluate("() => ({mode: window.__frost.mode, status: document.getElementById('status').textContent || ''})")
-    check("S45.1 土地快捷面板提供“拆除”入口，点击后进入 demolish 规划模式",
-          entered and SHOT_PANEL.is_file() and "框选拆除" in land_text and state["mode"] == "demolish" and "拆除" in state["status"], {"state": state})
+    check("S45.1 土地页跳转到唯一的土地工具分类，点击拆除后进入 demolish 规划模式",
+          entered and SHOT_PANEL.is_file() and "土地工具" in land_text and state["mode"] == "demolish" and "拆除" in state["status"], {"state": state})
 
     if pair:
         p1 = project_cell(page, *pair["a"])
