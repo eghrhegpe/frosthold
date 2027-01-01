@@ -48,7 +48,7 @@ function showWorkRange(x,z){
   label=`🪨 ${points.length}`;
  }else{
   points=forestTrees(b).map(i=>treePositions[i]).filter(p=>!footprint.has(grid[p.cell]));
-  label=`🌲 ${points.length}`;
+  label=mode==='gather'?forageRangeText(forageRangeStats(b,footprint)):`🌲 ${points.length}`;
  }
  boundary.geometry.setFromPoints(Array.from({length:96},(_,i)=>{
   const a=i*Math.PI/48,px=x+radius*Math.cos(a),pz=z+radius*Math.sin(a);

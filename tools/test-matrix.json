@@ -109,6 +109,10 @@
         [
           "node",
           "tests/tool-wear-actions.mjs"
+        ],
+        [
+          "node",
+          "tests/forest-food-visibility.mjs"
         ]
       ],
       "coverage": {
@@ -1539,6 +1543,13 @@
         "economy-quick"
       ],
       "reason": "completed action wear and actual surface-rock source identity"
+    },
+    {
+      "match": "^tests/forest-food-visibility\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "forest food site and shared quota diagnostics"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",

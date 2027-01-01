@@ -94,6 +94,28 @@ function forageSeasonState(){
  if(!st.huts||typeof st.huts!=='object')st.huts={};
  return st;
 }
+// 只读林食概览：预览扣除即将占用的地格，不创建或重置季节账本。
+function forageRangeIds(b,footprint=null){
+ return forestTrees(b).filter(i=>!footprint?.has(grid[treePositions[i].cell]));
+}
+function forageCurrentUsed(){
+ const st=resources.forestForage;
+ return st?.key===forageSeasonKey()&&st.used&&typeof st.used==='object'?st.used:{};
+}
+function forageRangeStats(b,footprint=null){
+ const ids=forageRangeIds(b,footprint),used=forageCurrentUsed(),perTree=foragePolicy().perTreeSeasonYield??1.5;
+ let seasonUsed=0,seasonRemaining=0;
+ for(const i of ids){
+  const taken=Math.max(0,Number(used[i])||0);
+  seasonUsed+=taken;seasonRemaining+=Math.max(0,perTree-taken);
+ }
+ return {forestCells:new Set(ids.map(i=>treePositions[i].cell)).size,matureTrees:ids.length,
+  seasonCapacity:ids.length*perTree,seasonUsed,seasonRemaining};
+}
+function forageRangeText(stats){
+ const n=x=>Number(x.toFixed(2));
+ return `有效林地 ${stats.forestCells} 格 · 成树 ${stats.matureTrees} 棵 · 本季共享额度 ${n(stats.seasonCapacity)} · 已采 ${n(stats.seasonUsed)} · 可采 ${n(stats.seasonRemaining)} 粮`;
+}
 // 社区林食额度：按离小屋由近到远的活树依次分配，每棵树每季 1.5 粮，采集/狩猎共享。
 function forageTicket(b,v,limit=9){
  const state=forageSeasonState();
