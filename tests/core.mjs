@@ -4991,7 +4991,8 @@ simCount+=8;
   const mill = { type: 'mill', progress: 1, active: true, millGrain: 10, x: 0, z: 0, staffLimit: 1 };
   sim.buildings.push(mill);
   sim.resources.foodTypes = { grain: 5, vegetable: 50, protein: 0, fruit: 0, bread: 0 };
-  sim.resources.flour = 195;
+  // 满仓但只留 2 格（< 交易口粮 12），由堆场契约容量推导初始面粉输入。
+  sim.resources.flour = STORAGE.depot - (5 + 50) - 10 - 2;
   sim.resources.leather = 2;
   sim.resources.almanac = { fired: {}, nextId: 1, offer: { id: 1, kind: 'merchant', options: [
     { kind: 'leather_food', costKey: 'leather', cost: 2, food: 12, label: '2 皮革换 12 口粮' },
@@ -5012,7 +5013,8 @@ simCount+=8;
   const post = { type: 'tradingPost', progress: 1, active: true, x: 1, z: 1, staffLimit: 1, workers: [] };
   sim.buildings.push(mill, post);
   sim.resources.foodTypes = { grain: 5, vegetable: 50, protein: 0, fruit: 0, bread: 0 };
-  sim.resources.flour = 195;
+  // 满仓但只留 2 格（< 交易口粮 12），由堆场契约容量推导初始面粉输入。
+  sim.resources.flour = STORAGE.depot - (5 + 50) - 10 - 2;
   sim.resources.leather = 2;
   sim.resources.trade = {};
   sim.p2.trade.openVisit();
