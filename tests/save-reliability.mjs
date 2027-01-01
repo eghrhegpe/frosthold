@@ -49,7 +49,7 @@ function boot({saved,legacy,query='',getFail=false,lateFault=false}={}){
   document:doc,THREE:stub(),OrbitControls:class{constructor(){this.target=stub();}update(){}}
  };
  sandbox.window=sandbox;vm.createContext(sandbox);
- new vm.Script(src+"\nglobalThis.__saveProbe={save,load,newWorld,startFreshWorld,get world(){return WORLD},get rng(){return seed},set rng(v){seed=v},get year(){return year},set year(v){year=v},get resources(){return resources},get buildings(){return buildings},get villagers(){return villagers},get people(){return p2.people},popCap,admitVillagers,removeLastVillager,get paused(){return lessonPaused},get blocked(){return typeof persistenceLoadBlocked!=='undefined'&&persistenceLoadBlocked},get writesBlocked(){return typeof persistenceWriteBlocked!=='undefined'&&persistenceWriteBlocked},get challenge(){return lesson},attachChallengeTask,get speed(){return gameSpeed}};").runInContext(sandbox,{timeout:15000});
+ new vm.Script(src+"\nglobalThis.__saveProbe={save,load,newWorld,startFreshWorld,get world(){return WORLD},get rng(){return seed},set rng(v){seed=v},get year(){return year},set year(v){year=v},get resources(){return resources},get buildings(){return buildings},get villagers(){return villagers},get lots(){return groundLots},sowBed,dropGoods,finishLot,get people(){return p2.people},popCap,admitVillagers,removeLastVillager,get paused(){return lessonPaused},get blocked(){return typeof persistenceLoadBlocked!=='undefined'&&persistenceLoadBlocked},get writesBlocked(){return typeof persistenceWriteBlocked!=='undefined'&&persistenceWriteBlocked},get challenge(){return lesson},attachChallengeTask,get speed(){return gameSpeed}};").runInContext(sandbox,{timeout:15000});
  return {sim:sandbox.__saveProbe,sandbox,els,store,reads,writes,removes,fault,events,timers,doc,loc,warnings,get loop(){return loop;},node,
   fireHidden(){doc.hidden=true;for(const e of events)if(e.event==='visibilitychange')e.fn();},
   fireAuto(){for(const e of timers)if(e.ms===5000)e.fn();}
@@ -75,6 +75,42 @@ check('SR1 normal native state roundtrip preserves world ID/seed/RNG/resources/c
  const x=boot({saved,query:'?seed=999'});assert.equal(x.sandbox.__frostReady,true);assert.equal(x.sim.world.id,data.world.id);assert.equal(x.sim.world.seed,data.world.seed);
  assert.equal(x.sim.rng,data.rngState);assert.equal(x.sim.resources.wood,data.resources.wood);assert.equal(x.sim.year,data.year);assert.ok(x.sim.challenge);assert.ok(x.loop);
  x.fireAuto();assert.equal(JSON.parse(x.store.get(SLOT)).world.id,data.world.id);
+ // Durable cursor assertions belong to the native state roundtrip contract.
+ {
+ const x=boot({query:'?seed=37'});
+ const sow=sim=>{const b=sim.buildings.find(b=>b.type==='plot');sim.sowBed(b,0);const id=b.sown[0].batchId;b.sown[0]=null;return id;};
+ const deliver=sim=>{const v=sim.villagers[0];sim.dropGoods(v,null,'wood',1,0,false,true);const l=sim.lots.at(-1);v.lot=l;l.worker=v;const id=l.id;sim.finishLot(v);assert.equal(sim.lots.length,0);return id;};
+ const crop=sow(x.sim),lot=deliver(x.sim);
+ assert.ok(x.sim.save());const early=x.store.get(SLOT);
+ const futureCrop=sow(x.sim),futureLot=deliver(x.sim);
+ assert.ok(futureCrop>crop&&futureLot>lot);
+ assert.equal(x.sim.load(),true);
+ const cold=boot({saved:early});
+ const rewoundCrop=sow(x.sim),rewoundLot=deliver(x.sim),coldCrop=sow(cold.sim),coldLot=deliver(cold.sim);
+ assert.deepEqual({rewoundCrop,coldCrop,rewoundLot,coldLot},{rewoundCrop:futureCrop,coldCrop:futureCrop,rewoundLot:futureLot,coldLot:futureLot});
+ // Legacy/malformed-low cursors must derive the live lower bound, not inherit
+ // a future branch. Keep one live crop and one in-transit lot across load.
+ const field=x.sim.buildings.find(b=>b.type==='plot');x.sim.sowBed(field,0);
+ const liveCrop=field.sown[0].batchId;
+ x.sim.dropGoods(x.sim.villagers[0],null,'wood',1,0,false,true);
+ const liveLot=x.sim.lots.at(-1).id;
+ assert.ok(x.sim.save());
+ const native=JSON.parse(x.store.get(SLOT));
+ for(const legacy of [true,false]){
+  const altered=JSON.parse(JSON.stringify(native));
+  if(legacy){delete altered.groundLotSeq;delete altered.cropBatchSeq;}
+  else{altered.groundLotSeq=0;altered.cropBatchSeq=0;}
+  const restored=boot({saved:JSON.stringify(altered)});
+  const b=restored.sim.buildings.find(b=>b.type==='plot');assert.equal(b.sown[0].batchId,liveCrop);
+  assert.equal(restored.sim.lots[0].id,liveLot);
+  restored.sim.sowBed(b,0);assert.ok(b.sown[0].batchId>liveCrop);
+  restored.sim.dropGoods(restored.sim.villagers[0],null,'wood',1,0,false,true);
+  assert.ok(restored.sim.lots.at(-1).id>liveLot);
+  assert.equal(new Set(restored.sim.lots.map(l=>l.id)).size,restored.sim.lots.length);
+ }
+ const duplicate=JSON.parse(JSON.stringify(native));duplicate.groundLots.push({...duplicate.groundLots[0]});
+ const raw=JSON.stringify(duplicate);expectClosed(boot({saved:raw}),raw);
+ }
 });
 check('SR2 native roster survives temporarily reduced housing on cold and in-process reads',()=>{
  const x=boot({query:'?seed=37'}),api=x.sandbox.GameAPI;
