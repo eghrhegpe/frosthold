@@ -104,8 +104,11 @@ function forestReservedIds(exclude){
  return ids;
 }
 // 空间资源模型：以具体树木 ID 为预留单位；只有真正覆盖这棵树的护林小屋才检查自己的储备。
-function forestTreeAllowed(treeId,exclude,reserved){
+function forestTreeAllowed(treeId,exclude,reserved,matureByHut=new Map()){
  if(reserved.has(treeId))return false;
+ // Candidate coverage was determined by forestRange below. Count it out only
+ // if the old indexed mature-tree scan would have counted this exact record.
+ const selfCounts=treePositions[treeId]?.cell!==undefined&&!removedForest.has(treeId)&&!stumps.has(treeId);
  const cover=[];
  for(const b of buildings){
   if(b.type!=='lumber'||b.progress<1||b.active===false||!forestOptions(b).cut)continue;
@@ -115,15 +118,18 @@ function forestTreeAllowed(treeId,exclude,reserved){
  if(!cover.length)return false;
  for(const b of cover){
   const reserve=Math.max(0,Number(p2.forestry.reserve)||0);
-  let mature=0;
-  for(let id=0;id<treePositions.length;id++){
-   const p=treePositions[id];
-   if(p.cell===undefined||removedForest.has(id)||stumps.has(id))continue;
-   if(id===treeId||reserved.has(id))continue;
-   if(!forestRange(b,id))continue;
+  let mature=matureByHut.get(b);
+  if(mature===undefined){
+   mature=0;
+   for(let id=0;id<treePositions.length;id++){
+    const p=treePositions[id];
+    if(p.cell===undefined||removedForest.has(id)||stumps.has(id)||reserved.has(id))continue;
+    if(!forestRange(b,id))continue;
     mature++;
+   }
+   matureByHut.set(b,mature);
   }
-  if(mature<reserve)return false;
+  if(mature-(selfCounts?1:0)<reserve)return false;
  }
  return true;
 }
@@ -133,7 +139,13 @@ function forestryPlan(b,exclude=null){
  if(!options.cut)return {mature,reserve,allowedCuts:new Set(),cutAllowed:false,tokens:0};
  const tokens=raw.cut.length?forestCutBudget(b,(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,mature)):0;
  const reserved=forestReservedIds(exclude),allowedCuts=new Set();
- if(tokens>=1)for(const t of raw.cut)if(forestTreeAllowed(t.id,exclude,reserved))allowedCuts.add(t.id);
+ // All candidates in one plan share the same reservation and forest state.
+ // The count map is deliberately ephemeral: a later plan may see new claims,
+ // felled trees, planted trees, or changed hut options, even in the same tick.
+ if(tokens>=1){
+  const matureByHut=new Map();
+  for(const t of raw.cut)if(forestTreeAllowed(t.id,exclude,reserved,matureByHut))allowedCuts.add(t.id);
+ }
  return {mature,reserve,allowedCuts,cutAllowed:allowedCuts.size>0&&tokens>=1,tokens};
 }
 function lumberApproach(b,v){
