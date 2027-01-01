@@ -30,11 +30,11 @@ check('FC9 live mature forest capacity drops with clearing, recovers only throug
  for(const t of f.sim.treeRecords)if(remove.includes(t.cell)&&!f.sim.removedTrees.has(t.id))f.sim.removeTreeInstance(t.id);
  const cut=readWild(f.sim);assert.equal(cut.herds[0].population,12,'no within-season population deletion');
  const reduced=nextWildSeason(cut);assert.equal(reduced.herds[0].population,5);assert.equal(reduced.wildlifeLedger.deaths,7);
- // Reopen the actual changed save and restore a single cleared cell's trees as saplings.
+ // Reopen the actual changed save and restore a single cleared cell's trees as saplings; advance a real season.
  const f2=wildNative(reduced),revive=remove[0];for(const t of f2.sim.treeRecords)if(t.cell===revive){assert.ok(f2.sim.removedTrees.has(t.id));f2.sim.saplingIds.set(t.id,1);}
- f2.sim.growForest();const mature=readWild(f2.sim);assert.equal(mature.herds[0].population,5);
- const regrown=nextWildSeason(mature);assert.equal(regrown.herds[0].population,6);assert.equal(regrown.wildlifeLedger.births,1);
- const f3=wildNative(regrown);for(const t of f3.sim.treeRecords)if(h.habitatCellKeys.includes(t.cell)&&!f3.sim.removedTrees.has(t.id))f3.sim.removeTreeInstance(t.id);
+ const mature=nextWildSeason(readWild(f2.sim));assert.equal(mature.herds[0].population,6);assert.equal(mature.wildlifeLedger.births,1);
+ const stable=nextWildSeason(mature);assert.equal(stable.herds[0].population,6);assert.equal(stable.wildlifeLedger.births,1);
+ const f3=wildNative(stable);for(const t of f3.sim.treeRecords)if(h.habitatCellKeys.includes(t.cell)&&!f3.sim.removedTrees.has(t.id))f3.sim.removeTreeInstance(t.id);
  assert.equal(f3.sim.p2.jobs.hunter.canAssign(hunter),false);assert.equal(readWild(f3.sim).herds[0].population,6);
  const extinct=nextWildSeason(readWild(f3.sim));assert.equal(extinct.herds[0].population,0);assert.equal(extinct.wildlifeLedger.deaths,13);
  assert.equal(nextWildSeason(extinct).herds[0].population,0);
