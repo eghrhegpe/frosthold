@@ -312,6 +312,9 @@ function demolishBuildingCore(b,opts={}){
   if(key==='flour')lot.foodKind='flour';
   groundLots.push(lot);
  }
+ // 拆除会删除在途批次的 store/reserved，也可能把磨坊/建筑输入拆成新地面批；
+ // 若恰好处于派工缓存作用域，必须在所有地面批次字段与数组增删完成后失效。
+ markDispatchDirty('demolishBuilding.groundLots');
  b.inputs={};
  // Release every villager bound to this building: builders, haulers and producers, and return wood still on their backs.
  for(const v of villagers){if(v.post===b)v.post=null;if(v.job===b){leaveStation(v);woodPolicy.cancelDelivery(v);if(v.carry==='firewood'&&v.carryAmount>0)resources.firewood+=v.carryAmount;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;v.job=null;v.state='idle';v.path=[];v.wait=0;delete v.workCycleBasis}}

@@ -372,6 +372,7 @@ function offerBuildingInputLot(v, b, key) {
   }
   lot.reserved = lot.amount;
   groundLots.push(lot);
+  markDispatchDirty('offerBuildingInputLot.pushed');
   syncDrops();
   return lot;
 }

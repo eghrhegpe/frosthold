@@ -151,6 +151,7 @@ function gameSnapshotApplyRuntime(root,rt){
   if(rl.hasReserved&&rl.reserved!==null)l.reserved=rl.reserved;
   if(rl.storeSet){if(rl.storeNull)l.store=null;else if(rl.storeId!==null&&bById.has(rl.storeId))l.store=bById.get(rl.storeId)}
  }
+ markDispatchDirty('snapshotRuntimeLots.fields');
  // 3) 村民：任务引用 + 任务进度/路径/计时器逐个还原；这些字段不是观察投影，而是下一 tick 的输入。
  for(const q of excavations)q.worker=null;
  for(const rj of rt.roadJobs||[]){const j=roadJobs.find(q=>q.x===rj.x&&q.z===rj.z);if(j)j.worker=rj.worker>=0&&villagers[rj.worker]?villagers[rj.worker]:null}
@@ -189,6 +190,7 @@ function gameSnapshotApplyRuntime(root,rt){
   if(p.cargo)p.cargo.visible=!!(p.carry&&(p.carryAmount>0||p.carryLeather>0));
   syncVillagerInstance(p);commitVillagerInstances();
  });
+ markDispatchDirty('snapshotRuntimeLots.worker');
  // 4) 模块级模拟计时器/账本游标/派生缓存。
  const t=rt.timers||{};
  if(t.handmillPlan&&typeof t.handmillPlan==='object'){handmillPlan.nextAt=t.handmillPlan.nextAt;handmillPlan.target=t.handmillPlan.target;handmillPlan.last=t.handmillPlan.last?gameSnapshotClone(t.handmillPlan.last):null}
