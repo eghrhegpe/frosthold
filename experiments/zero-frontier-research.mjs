@@ -116,12 +116,11 @@ function generateWorldTerrain(worldSeed,width,height){`);
  // work times, N wear points, N delivered units; individual partial depletion
  // and native save migration are NOT claimed.
  sub('job.stone=SURFACE_STONE;stone+=job.stone','job.stone=frontierRockAmount(t);stone+=job.stone');
- sub('wood+=ids.filter(id=>!saplings.has(id)).length*2','wood+=ids.filter(id=>!saplings.has(id)).length');
+ sub('const CLEAR_TREE_WOOD=2;','const CLEAR_TREE_WOOD=1;');
  sub("o.kind==='rock'?stoneSeconds():3.2","o.kind==='rock'?frontierRockSeconds(o.t):toolSpeedWorkInterval(v)");
  sub("b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'","b.clearedWood=(b.clearedWood||0)+1;dropGoods(v,b,'wood',1,0,true);gain='木材 ×1'");
  sub("b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE","b.clearedStone=(b.clearedStone||0)+frontierRockAmount(o.t);dropGoods(v,b,'stone',frontierRockAmount(o.t),0,true);gain='石料 ×'+frontierRockAmount(o.t)");
  sub('q.progress+dt/3.2','q.progress+dt/toolSpeedWorkInterval(v)');
- sub("if(mature&&felled)dropGoods(v,null,'wood',2,0,true);","if(mature&&felled)dropGoods(v,null,'wood',1,0,true);");
  sub('dt/stoneSeconds());setBoulderProgress(q.t','dt/frontierRockSeconds(q.t));setBoulderProgress(q.t');
  sub("dropGoods(v,null,'stone',SURFACE_STONE);","dropGoods(v,null,'stone',frontierRockAmount(q.t));");
  sub("surfaceRock:20,service:0","surfaceRock:1,service:0");
@@ -148,8 +147,6 @@ function generateWorldTerrain(worldSeed,width,height){`);
   if(mode==='camp-fast')sub("gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval}","gather:{stockKey:'food',work:gatherWork,cycle:v=>toolSpeedInterval(p2.workInterval(v)*0.65)}");
  }
  // Quote and API return must agree with delivered prototype quantities.
- sub('job.trees.length*2','job.trees.length');
- sub('j.trees.length*2','j.trees.length');
  sub("stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock').length)","stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock').reduce((n,t)=>n+frontierRockAmount(t),0))");
  sub("count*SURFACE_STONE+' 石料 · 每格 '+stoneSeconds()+' 秒'","count+' 石料 · 每单位 '+toolSpeedWorkInterval(null)+' 秒'");
  return s;

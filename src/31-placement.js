@@ -98,6 +98,12 @@ function standingTrees(){
  }
  return byTile;
 }
+// Surface clearing yields wood only from an extant mature tree; seedlings
+// are legal obstacles but not a lumber source. Re-read the state on execution
+// and in the pending queue rather than retaining a stale wood quote.
+const CLEAR_TREE_WOOD=2;
+function clearingTreeWood(id){return treeStateOf(treeRecord(id))==='mature'?CLEAR_TREE_WOOD:0}
+function clearingJobWood(job){return [...new Set(job.trees||[])].reduce((n,id)=>n+clearingTreeWood(id),0)}
 function clearingQuote(tiles,tool,{clearedCells=null}={}){
  const busy=new Set(excavations.map(q=>q.t)),trees=standingTrees(),jobs=new Map();
  let wood=0,stone=0;
@@ -109,7 +115,7 @@ function clearingQuote(tiles,tool,{clearedCells=null}={}){
   if(t.type==='rock'&&tool!=='fell'){
    job.stone=SURFACE_STONE;stone+=job.stone;
   }else if(ids&&tool!=='quarry'&&(forestLand(t)||(ignored&&!t.clearing&&(t.type==='grass'||t.type==='forest')))){
-   job.trees=ids;wood+=ids.filter(id=>!saplings.has(id)).length*2;
+   job.trees=ids;wood+=clearingJobWood(job);
   }else continue;
   jobs.set(t,job);
  }

@@ -243,7 +243,7 @@ function gameApiClearingTasks(){
  for(const q of excavations){
   if(!q||!q.t)continue;
   const w=q.worker,t=q.t;
-  const matureWood=(q.trees||[]).filter(id=>!saplings.has(id)).length*2;
+  const matureWood=clearingJobWood(q);
   out.push({x:t.x,z:t.z,kind:t.type==='rock'?'quarry':q.trees?'fell':t.roadSite?'roadClear':'clearLand',
    target:t.type==='rock'?'rock':q.trees?'trees':'ground',roadSite:!!t.roadSite,
    trees:q.trees?q.trees.length:0,stone:q.stone||0,wood:matureWood,
@@ -795,7 +795,7 @@ function gameApiExecute(action){
   if(!jobs.size)return gameApiFail('没有可清理的目标','blocked');
   for(const job of jobs.values())queueClearJob(job);
   refreshHUD();
-  return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:j.trees?j.trees.length*2:0}))}};
+  return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:clearingJobWood(j)}))}};
  }
  return gameApiFail(`未知动作类型：${type}`,'unknownAction');
 }
@@ -823,7 +823,7 @@ function gameApiClearingSites(tool='quarry',limit=5){
   const {jobs}=clearingQuote([t],tool);
   const job=jobs.values().next().value;
   if(!job)continue;
-  out.push({x:t.x,z:t.z,stone:job.stone||0,wood:job.trees?job.trees.length*2:0});
+  out.push({x:t.x,z:t.z,stone:job.stone||0,wood:clearingJobWood(job)});
   if(out.length>=n)break;
  }
  return out;
