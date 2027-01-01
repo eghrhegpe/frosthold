@@ -49,61 +49,32 @@ function productionTargets(){
   bakery:{stock:bakeryStock,pending:bakeryPending,target:bakeryGoal,flour:p2.flour.total(),bread:Math.max(0,Number(resources.foodTypes?.bread)||0)},
  };
 }
-// 统一岗位开关：目标已满足/原料不足则不开岗（作业中同样检查，不满足就退岗等待再派工）。
-// 只有木柴/矿场/铁匠铺需要生产目标；其它岗位直接返回，不触发生产目标扫描。
+// 现有工人退岗的条件也会阻止新派工。只有两项是开工前的额外要求：
+// 劈柴场要有本批木材，面包房要有可接收本批成品的仓位。这两项不属于批次结束时的退岗判据。
 function productionJobOpen(b,v){
- if(buildingOutputFull(b))return false;
- switch(b.type){
-  case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':case 'tailor':break;
-  default:return true;
+ if(productionJobStopped(b))return false;
+ if(b.type==='woodcutter'){
+  const need=buildingDefs.woodcutter.recipe.inputs.wood;
+  return b.inputs?buildingWoodReady(b,need):woodPolicy.available()>=need;
  }
- const t=productionTargets();
- switch(b.type){
-  case 'woodcutter':{
-   // 手动停产线沿用全局库存；自动目标使用住宅有效供给。与 jobLimit 共用同一判断。
-   if(stockReached(b))return false;
-   // 缓存木材已在补料时尊重过预留；没有缓存的旧对象继续按全村可用木材判断。
-   if(b.inputs)return buildingWoodReady(b,2);
-   return woodPolicy.available()>=2;
-  }
-  case 'mine':return t.ore.stock+1e-7<(b.stopAt??t.ore.target);
-  case 'blacksmith':return t.tools.stock<smithToolGoal(b,t.tools)&&buildingInputReady(b,'ore',buildingDefs.blacksmith.recipe.inputs.ore)&&
-   buildingInputReady(b,'wood',buildingDefs.blacksmith.recipe.inputs.wood);
-  case 'bakery':
-   return t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target&&
-    buildingInputReady(b,'flour',buildingDefs.bakery.recipe.inputs.flour)&&
-    buildingInputReady(b,'firewood',buildingDefs.bakery.recipe.inputs.firewood)&&
-    bakeryFuelReady(b,t.firewood.target)&&bakeryHasFoodRoom();
-  case 'tailor':return tailorNeedsClothes();
- }
- return true;
+ return b.type!=='bakery'||bakeryHasFoodRoom();
 }
-// 作业中检查：目标不再需要该岗位时退岗；此外若玩家已下明确工具订单而原料被订单预留/不足，
-// 岗位也先退下（自由经营没有订单，原料暂缺时保留岗位等下一周期重试，避免来回退岗重派）。
-// 建筑级自动停产线（stockReached/jobLimit）约束新派工；这里约束已有岗位的持续工作。
 function productionJobStopped(b){
  if(buildingOutputFull(b))return true;
  switch(b.type){
-  case 'woodcutter':case 'mine':case 'blacksmith':case 'bakery':case 'tailor':break;
+  // 与编制上限 jobLimit 共用自动/手动停产线；劈柴和裁缝不需要扫描全村的矿冶与面包需求。
+  case 'woodcutter':case 'mine':return stockReached(b);
+  case 'blacksmith':{
+   const {ore,wood}=buildingDefs.blacksmith.recipe.inputs;
+   return stockReached(b)||!buildingInputReady(b,'ore',ore)||!buildingInputReady(b,'wood',wood);
+  }
+  case 'bakery':{
+   const t=productionTargets(),{flour,firewood}=buildingDefs.bakery.recipe.inputs;
+   return !(t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target)||
+    !buildingInputReady(b,'flour',flour)||!buildingInputReady(b,'firewood',firewood)||
+    !bakeryFuelReady(b,t.firewood.target);
+  }
+  case 'tailor':return !tailorNeedsClothes();
   default:return false;
  }
- const t=productionTargets();
- switch(b.type){
-  case 'woodcutter':{
-   if(stockReached(b))return true;
-   if(b.inputs)return false;
-   return false;
-  }
-  case 'mine':return !(t.ore.stock+1e-7<(b.stopAt??t.ore.target));
-  case 'blacksmith':
-   if(t.tools.stock>=smithToolGoal(b,t.tools))return true;
-   return buildingInputReady(b,'ore',buildingDefs.blacksmith.recipe.inputs.ore)===false||buildingInputReady(b,'wood',buildingDefs.blacksmith.recipe.inputs.wood)===false;
-  case 'bakery':
-   return !(t.bakery.stock+t.bakery.pending+1e-7<t.bakery.target)||
-    buildingInputReady(b,'flour',buildingDefs.bakery.recipe.inputs.flour)===false||
-    buildingInputReady(b,'firewood',buildingDefs.bakery.recipe.inputs.firewood)===false||
-    !bakeryFuelReady(b,t.firewood.target);
-  case 'tailor':return !tailorNeedsClothes();
- }
- return false;
 }
