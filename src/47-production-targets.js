@@ -31,7 +31,7 @@ function oreSupplyState(t){
 }
 function productionTargets(){
  // 唯一基线口径：木柴按已入住住宅热负荷备一季；工具补到自动覆盖+缓冲或指定停产线；矿石备 2 矿/件。
- const firewoodTarget=Math.max(0,housingHeatRate()*90);
+ const firewoodTarget=typeof fuelCoverTarget==='function'?fuelCoverTarget():0;
  const firewoodStock=heatingFuelSupply();
  const pendingTool=pendingGoods('tool'),posts=p2ToolPosts(),cap=p2ToolCap(posts),autoTarget=p2ToolAutoTarget(posts,cap);
  const tools={posts,cap,autoTarget,target:autoTarget,stock:resources.tools+pendingTool,pending:pendingTool,orderDemand:0};

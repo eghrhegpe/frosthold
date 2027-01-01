@@ -40,7 +40,10 @@ function worldsOverviewHtml(){
  return `<div class="pageSection" data-world-manager>世界管理 · ${(data.worlds||[]).length} 个世界</div>${rows||'<small>还没有世界。</small>'}<div class="pageActions" data-world-new-form><label>宽 <select data-world-new-width aria-label="新世界宽度">${worldSizeOptionsHtml('width',worldNewWidth)}</select></label><label>高 <select data-world-new-height aria-label="新世界高度">${worldSizeOptionsHtml('height',worldNewHeight)}</select></label><button data-action="world:new">新建世界</button></div><div class="listCard" data-world-reset><div><b>重置当前世界</b><small>清除当前存档，按原种子和尺寸重开；保留世界名称，不影响其他世界。</small></div><button data-action="world:reset" title="清除当前存档并按原种子重开">重置</button></div>`;
 }
 function goalState(){
- const pop=villagers.length,cap=popCap(),winterNeed=pop*90*.012,winterLeft=pop*Math.max(0,90-seasonTime)*.012;
+ const pop=villagers.length,cap=popCap();
+ const seasonSec=typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90;
+ const winterNeed=typeof fuelCoverTarget==='function'?fuelCoverTarget():0;
+ const winterLeft=typeof housingHeatNeed==='function'?housingHeatNeed(Math.max(0,seasonSec-seasonTime)):0;
  const firewood=typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0),grain=totalGrain(),mills=workingMills().length,food=resources.food||0;
  const hasWoodcutter=buildings.some(b=>b.type==='woodcutter'&&b.progress>=1);
  const hasMill=buildings.some(b=>b.type==='mill'&&b.progress>=1);
@@ -54,7 +57,7 @@ function goalState(){
  // 1) 备冬柴：只在秋（保守按整冬储备）和冬（按本冬剩余）提示，春夏不打扰
  const firewoodNeed=seasonIndex===3?Math.max(.5,winterLeft):seasonIndex===2?winterNeed:0;
  if(firewoodNeed>0&&firewood<firewoodNeed)blockers.push({id:'firewood',title:'柴火不足',
-  detail:`木柴 ${Math.floor(firewood)}，${seasonIndex===3?'本冬剩余':'过冬'}约需 ${Math.ceil(firewoodNeed)}（${pop} 人每冬约 ${winterNeed.toFixed(1)}）`,
+  detail:`木柴 ${Math.floor(firewood)}，${seasonIndex===3?'本冬剩余':'过冬'}约需 ${Math.ceil(firewoodNeed)}（当前住宅整冬约 ${winterNeed.toFixed(1)}）`,
   attr:hasWoodcutter?'data-action="page:build"':'data-mode="woodcutter"',cta:hasWoodcutter?'管理劈柴场':'建劈柴场（15 木）'});
  // 2) 原粮富余：三层食物链的可选引导。原粮可直接吃；只有水磨/手磨 + 启用面包房配齐才净增口粮。
  if(grain>=Math.max(24,readyFoodReserve())&&(!hasMill||!hasBakery))blockers.push({id:'grain',title:'原粮富余 · 可选面包链',

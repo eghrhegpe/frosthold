@@ -280,9 +280,8 @@ function residentialFuelTarget(b) {
   if (seasonIndex !== 3) return 0;
   const rate = buildingHeatRate(b);
   if (!(rate > 0)) return 0;
-  const heatMult = resources.clothes > 0 && typeof p2.clothesFuelMult === 'function' ? p2.clothesFuelMult() : 1;
   const season = typeof FARM_SEASON_SECONDS === 'number' ? FARM_SEASON_SECONDS : 90;
-  const remaining = rate * heatMult * Math.max(0, season - seasonTime);
+  const remaining = buildingHeatNeed(b, season - seasonTime);
   return Math.min(cap, Math.max(0, Math.ceil(remaining / 2 - 1e-9) * 2));
 }
 function residentialFuelWants(b) {
@@ -299,7 +298,7 @@ function residentialFuelSummary(b) {
   const inc = residentialFuelIncoming(b);
   const rate = buildingHeatRate(b);
   const season = typeof FARM_SEASON_SECONDS === 'number' ? FARM_SEASON_SECONDS : 90;
-  const need = rate * season;
+  const need = buildingHeatNeed(b, season);
   return `柴垛 ${local.toFixed(1)}/${cap}${inc > 1e-6 ? `（在途 ${inc.toFixed(1)}）` : ''}` + (rate > 0 ? ` · 整冬约需 ${need.toFixed(1)}` : '');
 }
 function offerResidentialFuelSupply(v, homes, tried) {

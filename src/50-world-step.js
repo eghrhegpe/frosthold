@@ -49,6 +49,16 @@ function housingHeatRate(){
  rate+=Math.max(0,villagers.length-housed)*HOMELESS_HEAT_PER_PERSON_SEC;
  return rate;
 }
+// 实际耗柴、住宅整冬/剩余需求、提示层共用同一成衣倍率与热负荷口径。
+function housingHeatMultiplier(){
+ return resources.clothes>0&&typeof p2.clothesFuelMult==='function'?p2.clothesFuelMult():1;
+}
+function buildingHeatNeed(b,seconds){
+ return Math.max(0,buildingHeatRate(b)*housingHeatMultiplier()*Math.max(0,Number(seconds)||0));
+}
+function housingHeatNeed(seconds){
+ return Math.max(0,housingHeatRate()*housingHeatMultiplier()*Math.max(0,Number(seconds)||0));
+}
 p2.housingHeat={
  perOccupant:HOMELESS_HEAT_PER_PERSON_SEC, // 无家可归兜底人均（旧键名保留）
  rate:housingHeatRate,
@@ -80,7 +90,7 @@ function stepWorld(dt){
  if(winter){
   // R10-E + 住宅柴垛：已入住住宅只烧自家本地柴垛；空屋不耗；无家可归者仍从全村库存兜底。
   // 衣物覆盖率降低每栋住宅与无家可归者的实际热耗；本地柴不够时只烧到 0，不跨屋借柴、不虚空补柴。
-  const heatMult=resources.clothes>0&&typeof p2.clothesFuelMult==='function'?p2.clothesFuelMult():1;
+  const heatMult=housingHeatMultiplier();
   let housed=0;
   for(const b of buildings){
    if(!isResidentialHeatBuilding(b))continue;
