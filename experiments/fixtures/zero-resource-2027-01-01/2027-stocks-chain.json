@@ -1,0 +1,2718 @@
+{
+  "seed": 2027,
+  "variant": "stocks",
+  "policy": "chain",
+  "until": 1080,
+  "initial": {
+    "time": 0,
+    "season": 0,
+    "buildings": [
+      {
+        "type": "hall",
+        "x": 0,
+        "z": 0
+      },
+      {
+        "type": "plot",
+        "x": -5,
+        "z": 1
+      },
+      {
+        "type": "plot",
+        "x": -4,
+        "z": 1
+      },
+      {
+        "type": "plot",
+        "x": -3,
+        "z": 1
+      },
+      {
+        "type": "plot",
+        "x": -5,
+        "z": 2
+      },
+      {
+        "type": "plot",
+        "x": -4,
+        "z": 2
+      },
+      {
+        "type": "plot",
+        "x": -3,
+        "z": 2
+      },
+      {
+        "type": "plot",
+        "x": -5,
+        "z": 3
+      },
+      {
+        "type": "plot",
+        "x": -4,
+        "z": 3
+      },
+      {
+        "type": "plot",
+        "x": -3,
+        "z": 3
+      },
+      {
+        "type": "lumber",
+        "x": 8,
+        "z": -3
+      }
+    ],
+    "population": 5,
+    "resources": {
+      "food": 0,
+      "grain": 0,
+      "flour": 0,
+      "bread": 0,
+      "wood": 0,
+      "stone": 0,
+      "firewood": 0,
+      "tools": 0,
+      "ore": 0,
+      "leather": 0,
+      "clothes": 0
+    },
+    "tools": {
+      "stock": 0,
+      "posts": 3,
+      "cap": 30,
+      "coverage": 0,
+      "mult": 0.65,
+      "planCoverage": 0,
+      "planMult": 0.65,
+      "actualUsers": 0,
+      "actualCoverage": 0,
+      "actualMult": 0.65,
+      "toolWear": 0,
+      "wearPerTool": 40,
+      "wearRemainingToLoss": 40
+    }
+  },
+  "samples": [
+    {
+      "t": 0,
+      "year": 1,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": false,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 10,
+      "year": 1,
+      "season": 0,
+      "pop": 5,
+      "health": 45,
+      "happy": 65,
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": false,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 20,
+      "year": 1,
+      "season": 0,
+      "pop": 5,
+      "health": 5,
+      "happy": 65,
+      "food": 0,
+      "wood": 8,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": false,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 2
+    },
+    {
+      "t": 30,
+      "year": 1,
+      "season": 0,
+      "pop": 5,
+      "health": 0,
+      "happy": 65,
+      "food": 0,
+      "wood": 10,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": false,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 4
+    },
+    {
+      "t": 40,
+      "year": 1,
+      "season": 0,
+      "pop": 5,
+      "health": 0,
+      "happy": 65,
+      "food": 0,
+      "wood": 10,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": false,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 6
+    },
+    {
+      "t": 50,
+      "year": 1,
+      "season": 0,
+      "pop": 5,
+      "health": 0,
+      "happy": 65,
+      "food": 0,
+      "wood": 6,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": false,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 7
+    },
+    {
+      "t": 60,
+      "year": 1,
+      "season": 0,
+      "pop": 4,
+      "health": 0,
+      "happy": 65,
+      "food": 0,
+      "wood": 14,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": false,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 8
+    },
+    {
+      "t": 70,
+      "year": 1,
+      "season": 0,
+      "pop": 4,
+      "health": 0,
+      "happy": 65,
+      "food": 0,
+      "wood": 14,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 80,
+      "year": 1,
+      "season": 0,
+      "pop": 4,
+      "health": 2.6,
+      "happy": 65,
+      "food": 2.95,
+      "wood": 20,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 90,
+      "year": 1,
+      "season": 1,
+      "pop": 4,
+      "health": 42.6,
+      "happy": 65,
+      "food": 5.23,
+      "wood": 17,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 100,
+      "year": 1,
+      "season": 1,
+      "pop": 4,
+      "health": 49.7,
+      "happy": 65,
+      "food": 7.51,
+      "wood": 9,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 110,
+      "year": 1,
+      "season": 1,
+      "pop": 4,
+      "health": 51.8,
+      "happy": 65,
+      "food": 9.79,
+      "wood": 13,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 120,
+      "year": 1,
+      "season": 1,
+      "pop": 4,
+      "health": 53,
+      "happy": 65,
+      "food": 12.07,
+      "wood": 13,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": false,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 130,
+      "year": 1,
+      "season": 1,
+      "pop": 4,
+      "health": 53.8,
+      "happy": 65,
+      "food": 11.35,
+      "wood": 15,
+      "stone": 0,
+      "fuel": 0,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 140,
+      "year": 1,
+      "season": 1,
+      "pop": 4,
+      "health": 54.3,
+      "happy": 65,
+      "food": 13.63,
+      "wood": 13,
+      "stone": 0,
+      "fuel": 4,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 150,
+      "year": 1,
+      "season": 1,
+      "pop": 4,
+      "health": 54.6,
+      "happy": 65,
+      "food": 15.91,
+      "wood": 17,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 160,
+      "year": 1,
+      "season": 1,
+      "pop": 4,
+      "health": 54.7,
+      "happy": 65,
+      "food": 18.19,
+      "wood": 17,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 170,
+      "year": 1,
+      "season": 1,
+      "pop": 4,
+      "health": 54.8,
+      "happy": 65,
+      "food": 17.47,
+      "wood": 17,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 180,
+      "year": 1,
+      "season": 2,
+      "pop": 4,
+      "health": 54.9,
+      "happy": 45.8,
+      "food": 7.75,
+      "wood": 21,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 190,
+      "year": 1,
+      "season": 2,
+      "pop": 4,
+      "health": 59.7,
+      "happy": 45,
+      "food": 10.03,
+      "wood": 1,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 200,
+      "year": 1,
+      "season": 2,
+      "pop": 4,
+      "health": 63.8,
+      "happy": 45,
+      "food": 12.31,
+      "wood": 1,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 7
+    },
+    {
+      "t": 210,
+      "year": 1,
+      "season": 2,
+      "pop": 4,
+      "health": 66.2,
+      "happy": 45,
+      "food": 11.59,
+      "wood": 1,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 5
+    },
+    {
+      "t": 220,
+      "year": 1,
+      "season": 2,
+      "pop": 4,
+      "health": 67.7,
+      "happy": 45,
+      "food": 10.87,
+      "wood": 5,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 3
+    },
+    {
+      "t": 230,
+      "year": 1,
+      "season": 2,
+      "pop": 4,
+      "health": 72.4,
+      "happy": 45,
+      "food": 16.15,
+      "wood": 5,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 2
+    },
+    {
+      "t": 240,
+      "year": 1,
+      "season": 2,
+      "pop": 5,
+      "health": 77.3,
+      "happy": 45,
+      "food": 23.43,
+      "wood": 5,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 1
+    },
+    {
+      "t": 250,
+      "year": 1,
+      "season": 2,
+      "pop": 5,
+      "health": 80.4,
+      "happy": 45,
+      "food": 40.53,
+      "wood": 5,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 260,
+      "year": 1,
+      "season": 2,
+      "pop": 5,
+      "health": 82.2,
+      "happy": 45,
+      "food": 54.63,
+      "wood": 5,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 270,
+      "year": 1,
+      "season": 3,
+      "pop": 5,
+      "health": 83.3,
+      "happy": 45,
+      "food": 53.73,
+      "wood": 5,
+      "stone": 0,
+      "fuel": 8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 280,
+      "year": 1,
+      "season": 3,
+      "pop": 5,
+      "health": 84,
+      "happy": 45,
+      "food": 54.98,
+      "wood": 11,
+      "stone": 0,
+      "fuel": 7.4,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 290,
+      "year": 1,
+      "season": 3,
+      "pop": 5,
+      "health": 84.4,
+      "happy": 45,
+      "food": 56.23,
+      "wood": 17,
+      "stone": 0,
+      "fuel": 6.8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 300,
+      "year": 1,
+      "season": 3,
+      "pop": 5,
+      "health": 84.6,
+      "happy": 64.4,
+      "food": 57.48,
+      "wood": 23,
+      "stone": 0,
+      "fuel": 6.2,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 310,
+      "year": 1,
+      "season": 3,
+      "pop": 5,
+      "health": 84.8,
+      "happy": 65,
+      "food": 58.73,
+      "wood": 25,
+      "stone": 0,
+      "fuel": 5.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 320,
+      "year": 1,
+      "season": 3,
+      "pop": 5,
+      "health": 84.9,
+      "happy": 65,
+      "food": 59.98,
+      "wood": 25,
+      "stone": 0,
+      "fuel": 5,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 330,
+      "year": 1,
+      "season": 3,
+      "pop": 5,
+      "health": 84.9,
+      "happy": 65,
+      "food": 61.23,
+      "wood": 27,
+      "stone": 0,
+      "fuel": 4.4,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 340,
+      "year": 1,
+      "season": 3,
+      "pop": 5,
+      "health": 84.9,
+      "happy": 65,
+      "food": 61.73,
+      "wood": 29,
+      "stone": 0,
+      "fuel": 7.8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 350,
+      "year": 1,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 59.98,
+      "wood": 29,
+      "stone": 5,
+      "fuel": 7.2,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 360,
+      "year": 2,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 58.23,
+      "wood": 29,
+      "stone": 10,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 370,
+      "year": 2,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 45.8,
+      "food": 45.33,
+      "wood": 13,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 380,
+      "year": 2,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 47.43,
+      "wood": 13,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 390,
+      "year": 2,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 49.53,
+      "wood": 13,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 1
+    },
+    {
+      "t": 400,
+      "year": 2,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 51.63,
+      "wood": 13,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 2
+    },
+    {
+      "t": 410,
+      "year": 2,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 50.73,
+      "wood": 17,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 3
+    },
+    {
+      "t": 420,
+      "year": 2,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 52.83,
+      "wood": 17,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 4
+    },
+    {
+      "t": 430,
+      "year": 2,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 54.93,
+      "wood": 17,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 5
+    },
+    {
+      "t": 440,
+      "year": 2,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 57.03,
+      "wood": 17,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 7
+    },
+    {
+      "t": 450,
+      "year": 2,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 56.13,
+      "wood": 17,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 460,
+      "year": 2,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 55.23,
+      "wood": 21,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 470,
+      "year": 2,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 57.33,
+      "wood": 21,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 480,
+      "year": 2,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 59.43,
+      "wood": 21,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 490,
+      "year": 2,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 64.4,
+      "food": 61.53,
+      "wood": 21,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 500,
+      "year": 2,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 63.63,
+      "wood": 21,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 510,
+      "year": 2,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 62.73,
+      "wood": 21,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 520,
+      "year": 2,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 67.83,
+      "wood": 25,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 530,
+      "year": 2,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 66.93,
+      "wood": 25,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 540,
+      "year": 2,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 66.28,
+      "wood": 25,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 550,
+      "year": 2,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 65.38,
+      "wood": 25,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 560,
+      "year": 2,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 45.8,
+      "food": 52.48,
+      "wood": 25,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 570,
+      "year": 2,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 51.58,
+      "wood": 25,
+      "stone": 5,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 7
+    },
+    {
+      "t": 580,
+      "year": 2,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 53.68,
+      "wood": 25,
+      "stone": 10,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 5
+    },
+    {
+      "t": 590,
+      "year": 2,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 58.78,
+      "wood": 20,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 3
+    },
+    {
+      "t": 600,
+      "year": 2,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 69.88,
+      "wood": 10,
+      "stone": 0,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 1
+    },
+    {
+      "t": 610,
+      "year": 2,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 80.98,
+      "wood": 5,
+      "stone": 5,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 620,
+      "year": 2,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 92.08,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 630,
+      "year": 2,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 103.18,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 6.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 640,
+      "year": 2,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 107.43,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 650,
+      "year": 2,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 108.68,
+      "wood": 4,
+      "stone": 5,
+      "fuel": 5.4,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 660,
+      "year": 2,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 109.93,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 4.8,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 670,
+      "year": 2,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 45,
+      "food": 108.18,
+      "wood": 4,
+      "stone": 5,
+      "fuel": 8.2,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 680,
+      "year": 2,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 64.2,
+      "food": 109.43,
+      "wood": 4,
+      "stone": 5,
+      "fuel": 7.6,
+      "tools": 0,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 690,
+      "year": 2,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 75.8,
+      "food": 113.68,
+      "wood": 4,
+      "stone": 5,
+      "fuel": 7,
+      "tools": 1,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 700,
+      "year": 2,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 112.18,
+      "wood": 2,
+      "stone": 5,
+      "fuel": 6.4,
+      "tools": 1,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 710,
+      "year": 2,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 110.43,
+      "wood": 2,
+      "stone": 5,
+      "fuel": 5.8,
+      "tools": 2,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 720,
+      "year": 3,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 108.68,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 5.2,
+      "tools": 2,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 730,
+      "year": 3,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 110.78,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 5.2,
+      "tools": 4,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 740,
+      "year": 3,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 112.88,
+      "wood": 2,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 4,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 2
+    },
+    {
+      "t": 750,
+      "year": 3,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 65.8,
+      "food": 105.98,
+      "wood": 2,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 4,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 3
+    },
+    {
+      "t": 760,
+      "year": 3,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 108.08,
+      "wood": 2,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 4,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 5
+    },
+    {
+      "t": 770,
+      "year": 3,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 110.18,
+      "wood": 2,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 5,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 6
+    },
+    {
+      "t": 780,
+      "year": 3,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 109.53,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 5,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 8
+    },
+    {
+      "t": 790,
+      "year": 3,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 108.63,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 6,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 800,
+      "year": 3,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 107.73,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 6,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 810,
+      "year": 3,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 106.83,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 6,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 820,
+      "year": 3,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 105.93,
+      "wood": 0,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 830,
+      "year": 3,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 108.03,
+      "wood": 4,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 840,
+      "year": 3,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 113.13,
+      "wood": 4,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 850,
+      "year": 3,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 115.23,
+      "wood": 4,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 860,
+      "year": 3,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 120.33,
+      "wood": 4,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 870,
+      "year": 3,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 84.2,
+      "food": 119.68,
+      "wood": 4,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 880,
+      "year": 3,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 118.78,
+      "wood": 8,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 890,
+      "year": 3,
+      "season": 1,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 117.88,
+      "wood": 8,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 900,
+      "year": 3,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 116.98,
+      "wood": 8,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 9
+    },
+    {
+      "t": 910,
+      "year": 3,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 116.08,
+      "wood": 8,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 8
+    },
+    {
+      "t": 920,
+      "year": 3,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 127.18,
+      "wood": 8,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 7
+    },
+    {
+      "t": 930,
+      "year": 3,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 132.28,
+      "wood": 8,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 6
+    },
+    {
+      "t": 940,
+      "year": 3,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 65.8,
+      "food": 131.38,
+      "wood": 12,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 4
+    },
+    {
+      "t": 950,
+      "year": 3,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 142.48,
+      "wood": 16,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 6,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 3
+    },
+    {
+      "t": 960,
+      "year": 3,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 153.83,
+      "wood": 16,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 6,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 1
+    },
+    {
+      "t": 970,
+      "year": 3,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 170.93,
+      "wood": 16,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 6,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 980,
+      "year": 3,
+      "season": 2,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 170.03,
+      "wood": 16,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 6,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 990,
+      "year": 3,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 169.13,
+      "wood": 20,
+      "stone": 5,
+      "fuel": 9.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 1000,
+      "year": 3,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 167.38,
+      "wood": 20,
+      "stone": 5,
+      "fuel": 8.6,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 1010,
+      "year": 3,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 171.63,
+      "wood": 20,
+      "stone": 5,
+      "fuel": 8,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 1020,
+      "year": 3,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 172.88,
+      "wood": 24,
+      "stone": 5,
+      "fuel": 7.4,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 1030,
+      "year": 3,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 177.13,
+      "wood": 24,
+      "stone": 5,
+      "fuel": 6.8,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 1040,
+      "year": 3,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 178.38,
+      "wood": 28,
+      "stone": 5,
+      "fuel": 6.2,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 1050,
+      "year": 3,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 65,
+      "food": 176.88,
+      "wood": 32,
+      "stone": 5,
+      "fuel": 5.6,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 1060,
+      "year": 3,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 84.2,
+      "food": 175.13,
+      "wood": 26,
+      "stone": 5,
+      "fuel": 5,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 1070,
+      "year": 3,
+      "season": 3,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 173.38,
+      "wood": 30,
+      "stone": 5,
+      "fuel": 8.4,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    },
+    {
+      "t": 1080,
+      "year": 4,
+      "season": 0,
+      "pop": 5,
+      "health": 85,
+      "happy": 85,
+      "food": 171.63,
+      "wood": 30,
+      "stone": 5,
+      "fuel": 7.8,
+      "tools": 7,
+      "gather": true,
+      "woodcutter": true,
+      "plots": 9,
+      "sown": 0
+    }
+  ],
+  "first": {
+    "food": 80,
+    "popDrop": 60,
+    "gather": 70
+  },
+  "events": [
+    {
+      "t": 30,
+      "kind": "health_zero",
+      "detail": {}
+    },
+    {
+      "t": 60,
+      "kind": "pop_drop",
+      "detail": {
+        "from": 5,
+        "to": 4,
+        "health": 0,
+        "food": 0
+      }
+    },
+    {
+      "t": 70,
+      "kind": "gather_built",
+      "detail": {}
+    },
+    {
+      "t": 80,
+      "kind": "first_food",
+      "detail": {
+        "food": 2.95
+      }
+    },
+    {
+      "t": 130,
+      "kind": "woodcutter_built",
+      "detail": {}
+    },
+    {
+      "t": 240,
+      "kind": "pop_grow",
+      "detail": {
+        "from": 4,
+        "to": 5,
+        "food": 23.43
+      }
+    }
+  ],
+  "actions": [
+    {
+      "t": 0,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 8,
+            "z": 6
+          }
+        ]
+      },
+      "why": "凑木：gather",
+      "ok": true
+    },
+    {
+      "t": 20,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 13,
+            "z": 15
+          }
+        ]
+      },
+      "why": "凑木：gather",
+      "ok": true
+    },
+    {
+      "t": 30,
+      "a": {
+        "type": "build",
+        "building": "gather",
+        "x": 2,
+        "z": 4,
+        "rot": 0
+      },
+      "why": "产业链：gather",
+      "ok": true
+    },
+    {
+      "t": 50,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 11,
+            "z": 5
+          }
+        ]
+      },
+      "why": "凑木：gather",
+      "ok": true
+    },
+    {
+      "t": 80,
+      "a": {
+        "type": "build",
+        "building": "woodcutter",
+        "x": 4,
+        "z": 2,
+        "rot": 0
+      },
+      "why": "产业链：woodcutter",
+      "ok": true
+    },
+    {
+      "t": 100,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 6
+          }
+        ]
+      },
+      "why": "凑木：woodcutter",
+      "ok": true
+    },
+    {
+      "t": 120,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：woodcutter",
+      "ok": true
+    },
+    {
+      "t": 130,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 6
+          }
+        ]
+      },
+      "why": "凑木：granary",
+      "ok": true
+    },
+    {
+      "t": 140,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：granary",
+      "ok": true
+    },
+    {
+      "t": 160,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 10
+          }
+        ]
+      },
+      "why": "凑木：granary",
+      "ok": true
+    },
+    {
+      "t": 170,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 16,
+            "z": 10
+          }
+        ]
+      },
+      "why": "凑木：granary",
+      "ok": true
+    },
+    {
+      "t": 180,
+      "a": {
+        "type": "build",
+        "building": "granary",
+        "x": 0,
+        "z": 4,
+        "rot": 0
+      },
+      "why": "产业链：granary",
+      "ok": true
+    },
+    {
+      "t": 190,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：granary",
+      "ok": true
+    },
+    {
+      "t": 200,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 6
+          }
+        ]
+      },
+      "why": "凑木：granary",
+      "ok": true
+    },
+    {
+      "t": 230,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 16,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：mine",
+      "ok": true
+    },
+    {
+      "t": 250,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 12,
+            "z": 16
+          }
+        ]
+      },
+      "why": "凑木：mine",
+      "ok": true
+    },
+    {
+      "t": 270,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 13,
+            "z": 5
+          }
+        ]
+      },
+      "why": "凑木：mine",
+      "ok": true
+    },
+    {
+      "t": 290,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 13,
+            "z": 16
+          }
+        ]
+      },
+      "why": "凑木：mine",
+      "ok": true
+    },
+    {
+      "t": 310,
+      "a": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 16,
+            "z": 11
+          },
+          {
+            "x": 7,
+            "z": 6
+          }
+        ]
+      },
+      "why": "凑石：mine",
+      "ok": true
+    },
+    {
+      "t": 360,
+      "a": {
+        "type": "build",
+        "building": "mine",
+        "x": 4,
+        "z": 0,
+        "rot": 0
+      },
+      "why": "产业链：mine",
+      "ok": true
+    },
+    {
+      "t": 370,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：mine",
+      "ok": true
+    },
+    {
+      "t": 380,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：mine",
+      "ok": true
+    },
+    {
+      "t": 400,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 16,
+            "z": 10
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 410,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 16,
+            "z": 11
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 430,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 16,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 440,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 16,
+            "z": 7
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 470,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 480,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 490,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 500,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 7
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 510,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 6
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 530,
+      "a": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 7,
+            "z": 15
+          },
+          {
+            "x": 6,
+            "z": 6
+          }
+        ]
+      },
+      "why": "凑石：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 570,
+      "a": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 5,
+            "z": 7
+          }
+        ]
+      },
+      "why": "凑石：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 580,
+      "a": {
+        "type": "build",
+        "building": "blacksmith",
+        "x": 4,
+        "z": 4,
+        "rot": 0
+      },
+      "why": "产业链：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 610,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 630,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 15,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 640,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 9
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    },
+    {
+      "t": 650,
+      "a": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 14,
+            "z": 7
+          }
+        ]
+      },
+      "why": "凑木：blacksmith",
+      "ok": true
+    }
+  ],
+  "min": {
+    "food": 0,
+    "health": 0,
+    "pop": 4,
+    "happy": 45
+  },
+  "end": {
+    "t": 1080,
+    "year": 4,
+    "season": 0,
+    "pop": 5,
+    "health": 85,
+    "happy": 85,
+    "food": 171.63,
+    "wood": 30,
+    "stone": 5,
+    "fuel": 7.8,
+    "tools": 7,
+    "gather": true,
+    "woodcutter": true,
+    "plots": 9,
+    "sown": 0
+  },
+  "final": {
+    "buildings": [
+      {
+        "id": 1,
+        "type": "hall",
+        "progress": 1,
+        "x": 0,
+        "z": 0
+      },
+      {
+        "id": 2,
+        "type": "plot",
+        "progress": 1,
+        "x": -5,
+        "z": 1
+      },
+      {
+        "id": 3,
+        "type": "plot",
+        "progress": 1,
+        "x": -4,
+        "z": 1
+      },
+      {
+        "id": 4,
+        "type": "plot",
+        "progress": 1,
+        "x": -3,
+        "z": 1
+      },
+      {
+        "id": 5,
+        "type": "plot",
+        "progress": 1,
+        "x": -5,
+        "z": 2
+      },
+      {
+        "id": 6,
+        "type": "plot",
+        "progress": 1,
+        "x": -4,
+        "z": 2
+      },
+      {
+        "id": 7,
+        "type": "plot",
+        "progress": 1,
+        "x": -3,
+        "z": 2
+      },
+      {
+        "id": 8,
+        "type": "plot",
+        "progress": 1,
+        "x": -5,
+        "z": 3
+      },
+      {
+        "id": 9,
+        "type": "plot",
+        "progress": 1,
+        "x": -4,
+        "z": 3
+      },
+      {
+        "id": 10,
+        "type": "plot",
+        "progress": 1,
+        "x": -3,
+        "z": 3
+      },
+      {
+        "id": 11,
+        "type": "lumber",
+        "progress": 1,
+        "x": 8,
+        "z": -3
+      },
+      {
+        "id": 12,
+        "type": "gather",
+        "progress": 1,
+        "x": 2,
+        "z": 4
+      },
+      {
+        "id": 13,
+        "type": "woodcutter",
+        "progress": 1,
+        "x": 4,
+        "z": 2
+      },
+      {
+        "id": 14,
+        "type": "granary",
+        "progress": 1,
+        "x": 0,
+        "z": 4
+      },
+      {
+        "id": 15,
+        "type": "mine",
+        "progress": 1,
+        "x": 4,
+        "z": 0
+      },
+      {
+        "id": 16,
+        "type": "blacksmith",
+        "progress": 1,
+        "x": 4,
+        "z": 4
+      }
+    ],
+    "stone": 5,
+    "tools": 7,
+    "deliveries": {
+      "food": 189.75,
+      "flour": 0,
+      "wood": 144,
+      "stone": 25,
+      "firewood": 24,
+      "ore": 16,
+      "tools": 8,
+      "leather": 0,
+      "clothes": 0,
+      "rawGrain": 162
+    },
+    "clearing": 0
+  }
+}
