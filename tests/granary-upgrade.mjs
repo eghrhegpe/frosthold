@@ -20,10 +20,10 @@ const capacity=game=>game.api.observe().buildings.find(b=>b.id===id).storageCapa
 assert.equal(capacity({api}),base);
 assert.equal(sim.foodCap(),initialCap+base);
 assert.equal(api.execute({type:'upgradeHouse',buildingId:id}).code,'blocked');
-sim.resources.stone=19;
+sim.resources.stone=4;
 assert.equal(legal().allowed,false);
 assert.equal(api.execute(action).code,'shortage');
-assert.equal(sim.resources.stone,19);
+assert.equal(sim.resources.stone,4);
 assert.equal(old.upgradeProgress,undefined);
 sim.resources.stone=40;
 assert.equal(legal().allowed,true);
@@ -31,7 +31,7 @@ assert.ok(api.execute({type:'setActive',buildingId:id,active:false}).ok);
 assert.equal(api.execute(action).code,'blocked');
 assert.ok(api.execute({type:'setActive',buildingId:id,active:true}).ok);
 assert.ok(api.execute(action).ok);
-assert.equal(sim.resources.stone,20);
+assert.equal(sim.resources.stone,35);
 assert.equal(api.execute(action).code,'blocked');
 assert.equal(legal(),undefined);
 

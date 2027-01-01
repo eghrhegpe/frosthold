@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 import {BALANCE} from './balance-contracts.mjs';
 let passed=0,failed=0;
-const ROCK_WEAR=20, PIT_WEAR=4;
+const ROCK_WEAR=1, PIT_WEAR=4;
 const BASE=BALANCE.workInterval, LIMIT=BALANCE.toolWearLimit;
 const EDGE=LIMIT-1, ROCK_FIXTURE_WEAR=LIMIT-ROCK_WEAR;
 function check(label,fn){try{fn();passed++;console.log('PASS',label)}catch(e){failed++;console.log('FAIL',label,e.stack)}}
@@ -35,16 +35,16 @@ function independentRock(f){
 }
 const stoneLots=sim=>sim.groundLots.filter(l=>l.kind==='stone');
 const state=sim=>[sim.resources.tools,sim.resources.toolWear,stoneLots(sim).reduce((n,l)=>n+l.amount,0)];
-for(const type of ['house','school','market','tradingPost'])check('WA1 '+type+' site rock completion costs exactly 20 wear',()=>{
- const f=fixture(),{b,o}=rockSite(f,type);f.step();
+for(const type of ['house','school','market','tradingPost'])check('WA1 '+type+' site stone completion costs exactly one wear',()=>{
+ const f=fixture(),{b,o}=rockSite(f,type),initial=o.t.rockRemaining;f.step();
  console.log('WA RECEIPT',JSON.stringify({type,state:state(f.sim),cleared:b.clearedStone,rock:o.t.type}));
- assert.deepEqual(state(f.sim),[1,0,5]);assert.deepEqual(f.events,[{points:20,action:'surfaceRock',type}]);assert.equal(b.clearedStone,5);assert.equal(o.t.type,'grass');
- f.step();assert.deepEqual(state(f.sim),[1,0,5]);
+ assert.deepEqual(state(f.sim),[1,0,1]);assert.deepEqual(f.events,[{points:1,action:'surfaceRock',type}]);assert.equal(b.clearedStone,1);assert.equal(o.t.rockRemaining,initial-1);assert.equal(o.t.type,initial===1?'grass':'rock');
+ f.step();assert.deepEqual(state(f.sim),[1,0,1]);
 });
-check('WA2 independent public quarry has the same 20 wear and 5 stone',()=>{
- const f=fixture(),q=independentRock(f);f.step();assert.deepEqual(state(f.sim),[1,0,5]);assert.deepEqual(f.events,[{points:20,action:'surfaceRock',type:null}]);assert.equal(q.t.type,'grass');
+check('WA2 independent public quarry has the same one wear and one stone',()=>{
+ const f=fixture(),q=independentRock(f),initial=q.t.rockRemaining;f.step();assert.deepEqual(state(f.sim),[1,0,1]);assert.deepEqual(f.events,[{points:1,action:'surfaceRock',type:null}]);assert.equal(q.t.rockRemaining,initial-1);
  // Even a repeated completion attempt cannot debit another tool or duplicate the stone.
- q.worker=f.v;f.v.job=q;f.v.state='workingRock';f.step();assert.deepEqual(state(f.sim),[1,0,5]);
+ assert.equal(f.sim.completeSurfaceRock(f.v,null,q.t,initial),0);assert.deepEqual(state(f.sim),[1,0,1]);
 });
 check('WA3 stale independent rock identity cannot create stone or wear',()=>{
  const f=fixture(),q=independentRock(f),stale={...q.t};assert.ok(f.sim.removeBoulder(q.t));
@@ -57,8 +57,8 @@ check('WA4 stale automatic rock identity cannot create stone or wear',()=>{
  f.step();assert.deepEqual(state(f.sim),[2,ROCK_FIXTURE_WEAR,0]);assert.deepEqual(f.events,[]);assert.equal(b.clearedStone||0,0);
 });
 check('WA5 zero tools still removes actual rock and preserves historical wear remainder',()=>{
- const f=fixture(),q=independentRock(f);f.sim.resources.tools=0;f.sim.resources.toolWear=EDGE;f.step();
- assert.deepEqual(state(f.sim),[0,EDGE,5]);assert.equal(q.t.type,'grass');
+ const f=fixture(),q=independentRock(f),initial=q.t.rockRemaining;f.sim.resources.tools=0;f.sim.resources.toolWear=EDGE;f.step();
+ assert.deepEqual(state(f.sim),[0,EDGE,1]);assert.equal(q.t.rockRemaining,initial-1);
 });
 check('WA6 normal service cycle still incurs zero wear',()=>{
  const f=fixture(),{api,sim,v}=f;
@@ -74,7 +74,7 @@ check('WA7 underground stone has the existing four wear and one stone',()=>{
 check('WA8 ordinary completed recipe has one wear',()=>{
  const f=fixture(),{api,sim,v}=f;
  const spot=api.sites('woodcutter',1)[0];sim.seedBuild('woodcutter',...spot);const b=sim.buildings.at(-1);
- b.active=true;b.workers=[v];b.stopAt=100;b.inputs.wood=BALANCE.recipes.woodcutter.inputs.wood;v.job=b;v.state='working';v.wait=BASE-.001;v.workCycleBasis=BASE;
+ b.active=true;b.workers=[v];b.stopAt=100;b.inputs.wood=BALANCE.recipes.woodcutter.inputs.wood;v.job=b;v.state='working';v.wait=12-.001;v.workCycleBasis=12;
  sim.resources.toolWear=EDGE;f.step();assert.equal(sim.resources.tools,1);assert.equal(sim.resources.toolWear,0);
  assert.deepEqual(f.events,[{points:1,action:'production',type:'woodcutter'}]);
  assert.equal(sim.groundLots.find(l=>l.kind==='firewood').amount,BALANCE.recipes.woodcutter.outputs.firewood);
@@ -83,9 +83,9 @@ check('WA9 field harvest incurs one wear, not a production double charge',()=>{
  const f=fixture(),{sim,v}=f;const b=sim.buildings.find(b=>b.type==='plot');
  for(const p of sim.buildings.filter(p=>p.type==='plot')){p.active=true;p.staffLimit=1;}
  sim.sowBed(b,0);b.sown[0].heat=200;sim.setSeasonForWorkTest(2);
- b.workers=[v];Object.assign(v,{job:b,state:'working',bed:0,x:b.x-.5,z:b.z-.5,wait:BASE-.001,workCycleBasis:BASE});
+ b.workers=[v];Object.assign(v,{job:b,state:'working',bed:0,x:b.x-.5,z:b.z-.5,wait:12-.001,workCycleBasis:12});
  sim.resources.toolWear=EDGE;f.step();assert.equal(sim.resources.tools,1);assert.equal(sim.resources.toolWear,0);
  assert.deepEqual(f.events,[{points:1,action:'harvest',type:'plot'}]);
- assert.equal(sim.groundLots.find(l=>l.kind==='rawGrain').amount,6);
+ assert.equal(sim.groundLots.find(l=>l.kind==='rawGrain').amount,8);
 });
 console.log('WEAR-ACTION-CONTRACTS '+passed+'/'+(passed+failed));process.exitCode=failed?1:0;

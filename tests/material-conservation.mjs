@@ -189,7 +189,7 @@ function check(name, cond, extra) {
     const v = sim.villagers[0];
     let a = snap(sim);
     const okW = sim.p2.jobs.woodcutter.work(v, wc); let b = snap(sim);
-    check('MC1.1 劈柴消耗本地木材 2，总量变化恰好 -2', okW && Math.abs((b.w - a.w) + 2) < 1e-6, { okW, delta: b.w - a.w });
+    check('MC1.1 劈柴消耗本地木材 1，总量变化恰好 -1', okW && Math.abs((b.w - a.w) + 1) < 1e-6, { okW, delta: b.w - a.w });
     resetActors(sim); wc.active = bs.active = tl.active = true;
     a = snap(sim);
     const okB = sim.p2.jobs.blacksmith.work(v, bs); b = snap(sim);
@@ -213,12 +213,12 @@ function check(name, cond, extra) {
   check('MC2.0 补料夹具建筑可放置', !!(wc && bs && tl));
   if (wc && bs && tl) {
     wc.active = bs.active = tl.active = true;
-    bs.inputs = {}; wc.inputs = {}; tl.inputs = {};
+    bs.inputs = {}; wc.inputs = {}; tl.inputs = {};wc.stopAt=100;sim.resources.firewood=0;
     const cases = [
       ['MC2.1 铁匠矿石 7/8 只补 1', bs, 'ore', 7, 1, 8],
       ['MC2.2 铁匠木燃料 1/2 只补 1', bs, 'wood', 1, 1, 2],
       ['MC2.3 裁缝皮革 3/4 只补 1', tl, 'leather', 3, 1, 4],
-      ['MC2.4 劈柴场木材 4/6 只补 2', wc, 'wood', 4, 2, 6],
+      ['MC2.4 劈柴场木材 4/6 只补一枚真实木', wc, 'wood', 4, 1, 6],
       ['MC2.5 铁匠矿石 8/8 满仓拒绝', bs, 'ore', 8, 0, 8],
     ];
     for (const [label, b, key, current, expect, cap] of cases) {
@@ -272,7 +272,7 @@ function check(name, cond, extra) {
       const b = next.buildings.find(x => x.type === type);
       if (!b) { check(`MC3.4 拆除 ${type} 成功`, false); continue; }
       const a = snap(next); next.inspect(b); next.demolishSelected(); const z = snap(next);
-      const salvage = Math.floor((next.buildingDefs[type].cost.wood || 0) * .35);
+      const salvage = 0; // seedBuild never paid wood
       check(`MC3.4 拆除完工 ${type}：退回缓存且木材只增加 35% 回收 ${salvage}`,
         Math.abs((z.w - a.w) - salvage) < 1e-6 && Math.abs(z.o - a.o) < 1e-6 && Math.abs(z.l - a.l) < 1e-6,
         { before: a, after: z, salvage });
@@ -316,7 +316,7 @@ function check(name, cond, extra) {
 }
 
 // ============ 5) 五年自动模拟：逐 tick 事件守恒 + 年度存读档 ============
-const stats = (() => {
+const stats = process.argv.includes('--quick')?null:(() => {
   const sim = boot();
   sim.resources.wood = 500; sim.resources.stone = 500;
   sim.resources.foodTypes = { grain: 200, vegetable: 0, protein: 0, fruit: 0, bread: 0 };

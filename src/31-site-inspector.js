@@ -32,7 +32,7 @@ function siteFacts(b){
  if(t==='hunter')info=huntingRangeText(huntingStatus(b))+' · 皮革库存 '+n(resources.leather);
  if(t==='mine')info=p2MineHasRock(b.x,b.z)?'范围内有岩石':'范围内无岩石';
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · '+buildingCacheSummary(b)+' · 全村铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();
- if(t==='woodcutter')info='每批 2 木材 · '+buildingCacheSummary(b)+' · 全村木材 '+n(resources.wood);
+ if(t==='woodcutter')info='每批 '+buildingDefs.woodcutter.recipe.inputs.wood+' 木材 · '+buildingCacheSummary(b)+' · 全村木材 '+n(resources.wood);
  if(t==='mill')info=`${buildingCacheSummary(b)} · 在途原粮 ${groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)} · 每批最多 ${GRAIN_PROCESS.waterBatch} → 等量面粉`;
  if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())} · 启用水磨 ${workingMills().length}`;
  if(t==='bakery')info=buildingCacheSummary(b)+' · 面粉 '+n(p2.flour.total())+' · 木柴 '+n(resources.firewood);

@@ -19,8 +19,7 @@ check('all new prices and old native price namespace stay separate',()=>{
  const row=api.legalActions({types:['build'],sites:false}).actions.find(r=>r.building==='house');
  assert.deepEqual(clone(row.cost),{wood:7});
  assert.equal(sim.buildingDefs.farm.cost.wood,9*sim.buildingDefs.plot.cost.wood);
- sim.save();const legacy=JSON.parse(sim.savedRaw);delete legacy.world.materialVersion;delete legacy.roadPaidWood;delete legacy.rockEntities;delete legacy.surfaceRockEntities;
- for(const j of legacy.roadJobs||[])delete j.paidWood;
+ const historical=bootGame(seed,{legacyMaterialFixture:true}).sim;assert.equal(historical.materialVersion,1);historical.save();const legacy=JSON.parse(historical.savedRaw);delete legacy.world.materialVersion;
  const old=bootGame(seed,{nativeRaw:JSON.stringify(legacy)});
  assert.equal(old.sim.p2.materialPrices.version,1);
  assert.deepEqual(clone(old.sim.buildingDefs.house.cost),{wood:25});

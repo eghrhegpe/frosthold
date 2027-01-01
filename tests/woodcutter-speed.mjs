@@ -7,7 +7,7 @@ import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
 let passed=0,failed=0;
 function check(name,fn){try{fn();passed++;console.log('PASS',name)}catch(e){failed++;console.error('FAIL',name,e.stack)}}
 const dt=.05,near=(a,b,eps=1e-8)=>Math.abs(a-b)<=eps;
-const BASE=BALANCE.workInterval, WEAR_EDGE=BALANCE.toolWearLimit-1, WC=BALANCE.recipes.woodcutter;
+const BASE=12, WEAR_EDGE=BALANCE.toolWearLimit-1, WC=BALANCE.recipes.woodcutter;
 const etaFor=(tools,posts=2)=>TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*Math.min(1,tools/posts);
 function fixture(tools,wood=WC.inputs.wood,bonus=false){
  const {sim,api,snapshot}=bootGame(37,{tutorial:false});
@@ -33,7 +33,7 @@ function fixture(tools,wood=WC.inputs.wood,bonus=false){
  const step=()=>{sim.stepVillagers(dt);sim.setTimeForWorkTest(sim.gameTime+dt)};
  return {sim,api,snapshot,wc,v,w,step,lot:()=>sim.groundLots.find(l=>l.source==='woodcutter'&&l.kind==='firewood')};
 }
-function cycle(f,max=250){let n=0;while(!f.lot()&&n<max){f.step();n++;}assert.ok(f.lot(),'no production batch');return n;}
+function cycle(f,max=450){let n=0;while(!f.lot()&&n<max){f.step();n++;}assert.ok(f.lot(),'no production batch');return n;}
 function ticks(duration){let x=0,n=0;while(x<duration){x+=dt;n++}return n;}
 function checkBatch(f,before,want=WC.outputs.firewood){const delta=diffSnap(before,snap(f.sim));assert.ok(sameSnap(delta,{...ZERO(),wood:-WC.inputs.wood,firewood:want}),JSON.stringify(delta));assert.equal(f.lot().amount,want);}
 for(const tools of [0,1,2])check('WS1 constant stock '+tools+' fixed physical batch and elapsed speed',()=>{
@@ -55,13 +55,13 @@ check('WS2 actual arrival mid-cycle changes only remaining work',()=>{
  console.log('WS RECEIPT',JSON.stringify({switch:'arrival',seconds:(60+extra)*dt,wood:before.wood-snap(f.sim).wood,batch:f.lot().amount}));
 });
 check('WS3 actual wear mid-cycle does not erase prior work',()=>{
- const f=fixture(2);for(let i=0;i<60;i++)f.step();assert.ok(near(f.v.wait/f.v.workCycleBasis,.5));
+ const f=fixture(2);for(let i=0;i<60;i++)f.step();assert.ok(near(f.v.wait/f.v.workCycleBasis,3/BASE));
  f.sim.resources.toolWear=WEAR_EDGE;f.sim.p2.afterCycle(null,null,1);f.sim.resources.toolWear=WEAR_EDGE;f.sim.p2.afterCycle(null,null,1);
  assert.equal(f.sim.resources.tools,0);const extra=cycle(f),expected=ticks((BASE-3)/TOOL_RULE.noToolMult);assert.ok(Math.abs(extra-expected)<=1,`wear continuation ${extra} vs ${expected} ticks`);assert.equal(f.lot().amount,WC.outputs.firewood);assert.equal(f.wc.inputs.wood,0);
  console.log('WS RECEIPT',JSON.stringify({switch:'wear',seconds:(60+extra)*dt,batch:f.lot().amount}));
 });
-check('WS4 education and market remain independent yield factors',()=>{
- const f=fixture(1,WC.inputs.wood,true),before=snap(f.sim);assert.equal(cycle(f),ticks(BASE/etaFor(1)));checkBatch(f,before,WC.outputs.firewood*1.2*1.05);
+check('WS4 indivisible wood conversion cannot gain material from education or market',()=>{
+ const f=fixture(1,WC.inputs.wood,true),before=snap(f.sim);assert.equal(cycle(f),ticks(BASE/etaFor(1)));checkBatch(f,before,WC.outputs.firewood);
 });
 check('WS5 missing input, pause and real cancellation do not create goods or wear',()=>{
  const f=fixture(1,WC.inputs.wood-1),before=snap(f.sim);for(let i=0;i<230;i++)f.step();
@@ -85,7 +85,7 @@ check('WS7 native matching live task restores prior basis; cold reopen does not 
 });
 check('WS8 true fresh no-tools/no-stone public build and delivery',()=>{
  const {sim,api}=bootGame(719,{tutorial:false}),start=api.observe();
- assert.deepEqual([start.resources.wood,start.resources.firewood,start.tools.stock,start.resources.stone],[28,12,0,0]);
+ assert.deepEqual([start.resources.wood,start.resources.firewood,start.tools.stock,start.resources.stone],[7,12,0,0]);
  const spot=api.sites('woodcutter',1)[0],r=api.execute({type:'build',building:'woodcutter',x:spot[0],z:spot[1],rot:spot[2]});
  assert.ok(r.ok,JSON.stringify(r));const wc=sim.buildings.find(b=>b.type==='woodcutter');
  assert.ok(api.execute({type:'setStopAt',buildingId:wc.id,value:16}).ok);

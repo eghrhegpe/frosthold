@@ -741,4 +741,12 @@ test('save reliability receipt requires exactly the ordered 21 named contracts a
  for(const bad of [join(rows.slice(0,-1)),join([...rows.slice(0,-1),rows[0]]),join([rows[1],rows[0],...rows.slice(2)]),join([...rows.slice(0,-1),'PASS SR21 forged']),full.replace('21/21','17/21'),'PASS any','SAVE RELIABILITY SUMMARY: 1/1 passed',full+'\n'+summary, full+'\nFAIL trailing',full+'\nPASS stray'])assert.ok(!resultOK(cmd,0,bad),bad);
  assert.ok(!resultOK(cmd,1,full));
 });
+test('material receipts require every unique physical contract and select only bounded groups',()=>{
+ for(const [file,prefix,n,summary] of [['tests/material-pricing.mjs','MP',6,'MATERIAL PRICING: 6/6 passed'],['tests/material-entities.mjs','ME',8,'MATERIAL-ENTITY-CONTRACTS 8/8']]){
+  const cmd=['node',file],rows=Array.from({length:n},(_,i)=>'PASS '+prefix+(i+1)+' actual');
+  const text=[...rows,summary].join('\n');assert.ok(resultOK(cmd,0,text));assert.ok(!resultOK(cmd,0,[...rows.slice(0,-1),summary].join('\n')));assert.ok(!resultOK(cmd,0,text+'\n'+summary));assert.ok(!resultOK(cmd,0,text.replace(rows[n-1],rows[0])));
+  assert.ok(ids([file]).includes('economy-quick'));assert.deepEqual(select([file]).unknown,[]);
+ }
+ for(const p of ['experiments/material-entity-campaign.mjs','experiments/fixtures/industry-economics/material-entity-native-first-winter.json']){assert.deepEqual(select([p]).unknown,[]);assert.deepEqual(ids([p]),['selector','budget']);}
+});
 console.log(`TEST PLAN CONTRACTS ${passed}/${passed} passed`);

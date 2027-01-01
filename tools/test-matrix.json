@@ -25,6 +25,8 @@
         "tools/cpu-budget-exec.mjs",
         "experiments/industry-economics-model.mjs",
         "experiments/material-price-model.mjs",
+        "experiments/material-entity-campaign.mjs",
+        "experiments/fixtures/industry-economics/material-entity-native-first-winter.json",
         "docs/material-unit-price-migration.md",
         "experiments/game-api.mjs",
         "experiments/labor-ledger.mjs",
@@ -89,7 +91,7 @@
     },
     {
       "id": "economy-quick",
-      "seconds": 8,
+      "seconds": 12,
       "commands": [
         [
           "node",
@@ -155,6 +157,14 @@
         [
           "node",
           "tests/verify_fisher.mjs"
+        ],
+        [
+          "node",
+          "tests/material-pricing.mjs"
+        ],
+        [
+          "node",
+          "tests/material-entities.mjs"
         ],
         [
           "node",
@@ -1803,6 +1813,20 @@
         "economy-quick"
       ],
       "reason": "shared per-tree capacity, stale receipts, old saves and herd hunting contracts"
+    },
+    {
+      "match": "^tests/(material-pricing|material-entities)\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "material world versions, each paid transaction, entity depletion and native save"
+    },
+    {
+      "match": "^experiments/(material-entity-campaign\\.mjs|fixtures/industry-economics/material-entity-native-first-winter\\.json)$",
+      "groups": [
+        "selector"
+      ],
+      "reason": "specific evidence and bounded legal campaign; no automatic yearly rerun"
     },
     {
       "match": "^tests/forage-existence\\.mjs$|^experiments/forage-existence-benchmark\\.mjs$",

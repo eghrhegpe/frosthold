@@ -92,7 +92,7 @@ globalThis.__sim = {
     frostFields=function(){const before=buildings.filter(isField).flatMap(b=>(b.sown||[]).filter(Boolean).map(c=>({buildingId:b.id,batchId:c.batchId??null,crop:c.id??'barley',stage:cropStage(c)})));const lost=originalFrost();probe.frost(lost,before);return lost;};
   },
   get rotation(){return rotation}, set rotation(v){rotation=v},
-  getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, removeBoulder, completeSurfaceRock, surfaceRockRemaining, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
+  getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, removeBoulder, completeSurfaceRock, surfaceRockRemaining, generateWorldTerrain, offerBuildingInputLot, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
   demolitionBlockReason(b,opts){return demolitionBlockReason(b,opts)}, demolishBuildingCore, buildingDemolishWoodRefund,
   fisheryStats, fisheryBatchYield, fisheryWaterTiles, fisheryRawWaterTiles, fisherWaterCount,
   inspectDemolitionForTest(b){inspect(b);setSiteView('remove');return {pauseDisabled:$('siteToggle').disabled===true,disabled:$('demolish').disabled===true,hidden:$('openRemoval').hidden===true,text:$('inspectText').textContent};},
@@ -110,7 +110,11 @@ export function bootGame(seed = 11, options = {}) {
   const els = new Map(), store = new Map();
   // Optional synthetic, previously saved world supplied by the caller; real native load still validates it.
   if(options.nativeRaw!=null){const data=JSON.parse(options.nativeRaw);if(data.world?.seed!==worldSeed)throw Error('native root seed mismatch');store.set('frosthold-three-save',options.nativeRaw);}
-  const search=options.search!=null?String(options.search):(options.nativeRaw!=null?`?seed=${worldSeed}`:`?new=1&seed=${worldSeed}${options.first30||options.challenge?'&first30=1':''}${options.tutorial===false?'&tutorial=0':''}${options.searchSuffix||''}`);
+  if(options.legacyMaterialFixture===true){
+    if(options.nativeRaw!=null||options.search!=null)throw Error('legacyMaterialFixture needs a fresh historical world fixture');
+    store.set('frosthold-worlds-v1',JSON.stringify({version:1,activeId:'legacy-material-fixture',worlds:[{id:'legacy-material-fixture',seed:worldSeed,width:22,height:22,name:'Legacy material fixture',hasSave:false}]}));
+  }
+  const search=options.legacyMaterialFixture===true?'?new=1&world=legacy-material-fixture&seed='+worldSeed+'&tutorial=0':options.search!=null?String(options.search):(options.nativeRaw!=null?`?seed=${worldSeed}`:`?new=1&seed=${worldSeed}${options.first30||options.challenge?'&first30=1':''}${options.tutorial===false?'&tutorial=0':''}${options.searchSuffix||''}`);
   const location = { search, pathname: '/', hash: '', reload() {} };
   const doc = {
     getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },

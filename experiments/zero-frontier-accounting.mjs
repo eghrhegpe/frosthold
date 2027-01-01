@@ -14,12 +14,12 @@ function observeHGather(sim,rule,fn,v,b,rest=[],fixedLimit=null){
  return {ok,actual,expected,sourceOK,matched:sourceOK&&sameSnap(actual,expected,2e-6),multiplier:m,sourceUsed:used};
 }
 export function observeHJob(sim,type,rule,fn,v,b,rest=[]){
- if(type==='gather')return observeHGather(sim,rule,fn,v,b,rest);
+ if(type==='gather')return observeHGather(sim,rule,fn,v,b,rest,sim.entityMaterialsEnabled?.()?1:null);
  if(type!=='woodcutter'&&type!=='lumber')return observeJob(sim,type,rule,fn,v,b,rest);
  const before=snap(sim),m=type==='woodcutter'?sim.p2.nonToolYieldMult(v,b):1;
  const id=v.treeId,live=type==='lumber'&&!v.planting&&Number.isInteger(id)&&!sim.removedTrees.has(id)&&sim.treeRecords.some(t=>t.id===id&&t.state==='mature');
  const ok=fn.apply(rule,[v,b,...rest]),actual=diffSnap(before,snap(sim));
- const expected=ok?{...ZERO(),...(type==='woodcutter'?{wood:-1,firewood:+(8*m).toFixed(2)}:{wood:1})}:ZERO();
+ const expected=ok?{...ZERO(),...(type==='woodcutter'?{wood:-1,firewood:sim.entityMaterialsEnabled?.()?8:+(8*m).toFixed(2)}:{wood:1})}:ZERO();
  const sourceOK=type!=='lumber'||(!ok?(!live||!sim.removedTrees.has(id)):live&&sim.removedTrees.has(id)&&sim.stumps.has(id));
  return {ok,actual,expected,sourceOK,matched:sameSnap(actual,expected,2e-6)&&sourceOK,multiplier:m};
 }
@@ -59,15 +59,15 @@ export const hSourceObserver={
   else if(token.state==='clearingSite'){const o=j?.obstacles?.[j.obstacleIndex];if(o?.kind==='tree')treeId=o.id;else if(o?.kind==='rock')t=o.t;}
   else return null;
   if(Number.isInteger(treeId)){const rec=sim.treeRecords.find(x=>x.id===treeId);if(!rec)return null;return {kind:'tree',id:treeId,mature:!sim.removedTrees.has(treeId)&&rec.state==='mature',sapling:sim.saplingIds.has(treeId),before:snap(sim)};}
-  if(t){const key=t.z*(Math.max(...sim.grid.map(x=>x.x))+1)+t.x;return {kind:'rock',id:key,t,live:sim.grid[key]===t&&t.type==='rock'&&!sim.clearedRock.has(key),qty:t.frontierStoneCount,visible:t.boulderIndices?.length,storedTools:sim.resources.tools,before:snap(sim)};}
+  if(t){const key=t.z*(Math.max(...sim.grid.map(x=>x.x))+1)+t.x;return {kind:'rock',id:key,t,live:sim.grid[key]===t&&t.type==='rock'&&!sim.clearedRock.has(key),qty:t.frontierStoneCount,visible:t.boulderIndices?.length,entity:!!sim.entityMaterialsEnabled?.(),storedTools:sim.resources.tools,before:snap(sim)};}
   return null;
  },
  end(sim,q){let amount=0,sourceOK=true,completed=false;
   if(q.kind==='tree'){completed=q.mature&&sim.removedTrees.has(q.id);amount=completed?1:0;if(q.sapling&&!sim.saplingIds.has(q.id))completed=true;}
-  else{completed=q.live&&q.t.type!=='rock'&&sim.clearedRock.has(q.id);sourceOK=Number.isInteger(q.qty)&&q.qty>=1&&q.qty<=3&&q.visible===q.qty;amount=completed?q.qty:0;}
+  else if(q.entity){const after=q.t.rockRemaining;completed=q.live&&after===q.qty-1;sourceOK=Number.isInteger(q.qty)&&q.qty>=1&&q.qty<=3&&q.visible>=q.qty&&(completed?(after===0?sim.clearedRock.has(q.id):q.t.type==='rock'):after===q.qty);amount=completed?1:0;}else{completed=q.live&&q.t.type!=='rock'&&sim.clearedRock.has(q.id);sourceOK=Number.isInteger(q.qty)&&q.qty>=1&&q.qty<=3&&q.visible===q.qty;amount=completed?q.qty:0;}
   const actual=diffSnap(q.before,snap(sim)),expected={...ZERO(),[q.kind==='tree'?'wood':'stone']:amount};
   if(!completed&&sameSnap(actual,ZERO(),2e-6)&&sourceOK)return null;
   if(q.kind==='rock'&&q.storedTools!==0)throw Error('H rock source oracle requires separate frozen-step wear contract after tools enter circulation');
-  return {kind:q.kind,sourceId:q.id,ok:completed,actual,expected,sourceOK,matched:sourceOK&&sameSnap(actual,expected,2e-6)};
+  return {kind:q.kind,sourceId:q.entity?q.id+':'+q.qty:q.id,ok:completed,actual,expected,sourceOK,matched:sourceOK&&sameSnap(actual,expected,2e-6)};
  }
 };

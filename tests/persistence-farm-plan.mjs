@@ -20,7 +20,7 @@ function nearBoundary(season){
 function springRoot(){
  const h=nearBoundary(3);advance(h,.3);
  assert.equal(h.sim.year,2);assert.equal(h.sim.seasonIndex,0);
- assert.equal(plots(h).length,9);assert.equal(max(h),2);assert.ok(staff(h).every(n=>n===1),'pending real auto update');
+ assert.equal(plots(h).length,9);assert.equal(max(h),3);assert.ok(staff(h).every(n=>n===1),'pending real auto update');
  return h;
 }
 function timeline(h){
@@ -32,7 +32,7 @@ function test(name,fn){try{fn();passed++;console.log('PASS',name);}catch(e){cons
 test('FP1 winter-to-spring native same-process preserves deferred automatic plan and full future observation',()=>{
  const h=springRoot(),raw=save(h),s=h.snapshot.capture(),original=h.api.observe(),before=plan(h),cursor=clock(h);
  assert.equal(JSON.parse(raw).lastFarmCapCheck,cursor,'planner cursor must be persisted');
- const expected=timeline(h);assert.deepEqual(expected.map(x=>x.staff[0]),[1,1,2,2]);
+ const expected=timeline(h);assert.deepEqual(expected.map(x=>x.staff[0]),[1,1,3,3]);
  assert.ok(h.snapshot.restore(s).ok);h.sim.setSavedRawForWorkTest(raw);assert.equal(h.sim.load(),true);
  assert.deepEqual(plan(h),before);assert.equal(clock(h),cursor);assert.deepEqual(h.api.observe(),original);
  assert.deepEqual(timeline(h),expected,'same-process native continuation must keep the same staffing/worker trajectory');
@@ -40,7 +40,7 @@ test('FP1 winter-to-spring native same-process preserves deferred automatic plan
 test('FP2 cold load preserves shared automatic plan and starts scheduled refresh at saved time',()=>{
  const root=springRoot(),raw=save(root),cursor=clock(root),h=reopen(raw);
  assert.deepEqual(plan(h),plan(root));assert.equal(clock(h),cursor);
- assert.deepEqual(timeline(h).map(x=>x.staff[0]),[1,1,2,2]);
+ assert.deepEqual(timeline(h).map(x=>x.staff[0]),[1,1,3,3]);
  // Native cold boot may normally reassign temporary worker tasks; do not equate it
  // with a full branch snapshot. Exact original plan and refresh phase are required.
 });

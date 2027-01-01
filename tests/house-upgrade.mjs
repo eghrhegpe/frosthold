@@ -11,15 +11,15 @@ const [x,z]=api.sites('house',sim.grid.length).filter(([x,z])=>
   .sort((a,b)=>Math.hypot(...a)-Math.hypot(...b))[0];
 sim.seedBuild('house',x,z);
 const b=sim.buildings.at(-1), action={type:'upgradeHouse',buildingId:b.id};
-sim.resources.stone=19;
+sim.resources.stone=7;
 assert.equal(api.execute(action).code,'shortage');
 assert.equal(b.upgradeProgress,undefined);
-assert.equal(sim.resources.stone,19);
+assert.equal(sim.resources.stone,7);
 sim.resources.stone=40;
 const wood=sim.resources.wood;
 assert.ok(api.execute(action).ok);
 assert.equal(api.execute(action).code,'blocked');
-assert.equal(sim.resources.stone,20);
+assert.equal(sim.resources.stone,32);
 assert.equal(sim.resources.wood,wood);
 for(let i=0;i<1000&&b.upgradeProgress<.25;i++)sim.stepWorld(.05);
 assert.ok(b.upgradeProgress>=.25&&b.upgradeProgress<1);

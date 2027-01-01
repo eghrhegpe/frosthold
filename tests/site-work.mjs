@@ -58,8 +58,8 @@ for (const seed of [11, 3, 19]) {
   assert.equal(s.excavations.length,5);
   const trees=s.excavations.flatMap(q=>q.trees||[]).concat(house().obstacles.filter(o=>o.kind==='tree').map(o=>o.id));
   assert.equal(new Set(trees).size,trees.length);
-  const stone=s.resources.stone+5*(2+house().obstacles.filter(o=>o.kind==='rock').length);
-  const wood=s.resources.wood+2*trees.length-house().materialsRequired;
+  const stone=s.resources.stone+s.excavations.reduce((n,q)=>n+(q.stone||0),0)+house().obstacles.filter(o=>o.kind==='rock').reduce((n,o)=>n+o.t.rockRemaining,0);
+  const wood=s.resources.wood+trees.length-house().materialsRequired-plots.reduce((n,t)=>n+t.build.materialsRequired,0);
   // A stale compatibility field cannot unlock the site or be rewritten by a query.
   const index=s.indexSiteClearing();
   house().stage='complete';
@@ -89,7 +89,7 @@ for (const seed of [11, 3, 19]) {
   // Native saves refund cargo once and reassign workers. Snapshots resume the loaded trips.
   s.save();
   assert.ok(s.load());
-  assert.equal(s.resources.wood,stock+detail.building.work.materials.inTransit);
+  assert.equal(s.resources.wood,stock+loaded.state.buildings.reduce((n,b)=>n+(b.materialsInTransit||0),0));
   assert.equal(house().materialsInTransit,0);
   assert.equal(house().materialsDelivered,detail.building.work.materials.delivered);
   assert.equal(house().stage,'materials');
@@ -112,6 +112,10 @@ for (const seed of [11, 3, 19]) {
     s.footprintCells('house',t.wx+.5,t.wz+.5,0).every(c=>c.type==='grass'));
   assert.ok(s.placeBuilding('house',a.wx+.5,a.wz+.5,0));
   const b=s.buildings.at(-1), buildingId=b.id;
+  // Controlled starting positions ensure a real pre-pickup walking window
+  // even when a seven-wood home needs only one or two trips.
+  const remote=s.grid.filter(t=>t.road&&!t.build).sort((a,b)=>Math.hypot(b.wx-1.8,b.wz-1.8)-Math.hypot(a.wx-1.8,a.wz-1.8))[0];
+  for(const v of s.villagers)Object.assign(v,{x:remote.wx,z:remote.wz,tx:remote.wx,tz:remote.wz,state:'idle',job:null,path:[],wait:0,wandering:false});
   const issues=()=>api.explain().issues.filter(i=>i.buildingId===buildingId);
   const detail=()=>api.explain({buildingId});
   const before=snapshot.capture();

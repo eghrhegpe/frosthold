@@ -71,7 +71,7 @@ const HOOK = `
 let __fieldDropRecorder = null;
 globalThis.__sim = {
   get villagers(){return villagers}, get buildings(){return buildings}, get resources(){return resources},
-  get grid(){return grid}, get p2(){return p2}, get gameTime(){return gameTime}, get buildingDefs(){return buildingDefs},
+  get grid(){return grid}, entityMaterialsEnabled, get p2(){return p2}, get gameTime(){return gameTime}, get buildingDefs(){return buildingDefs},
   get groundLots(){return groundLots}, get seasonIndex(){return seasonIndex},
   get api(){return globalThis.GameAPI}, get clearedRock(){return clearedRock}, get excavations(){return excavations}, get roadJobs(){return roadJobs}, get deliveries(){return deliveries},
   footprintCells, walkable, setMode, stagePlacement, pave, cancelRoadJobAt, confirmPlacement(){ $('mobileConfirm').onclick(); },
@@ -242,8 +242,8 @@ function runShort(){
     const a = snap(sim);
     sim.inspect(bakery); sim.demolishSelected();
     const z = snap(sim);
-    const salvage = Math.floor((sim.buildingDefs.bakery.cost.wood || 0) * .35);
-    check('EC2.2 拆除面包房：面粉 3、木柴 4 缓存全部退回，木材仅增加 35% 回收',
+    const salvage = 0; // seedBuild fixture never paid materials
+    check('EC2.2 拆除面包房：面粉 3、木柴 4 缓存全部退回，免费夹具不产生木材回收',
       Math.abs(z.flour - a.flour) < 1e-6 && Math.abs(z.firewood - a.firewood) < 1e-6 && Math.abs((z.wood - a.wood) - salvage) < 1e-6,
       { before: a, after: z, salvage });
   } else check('EC2.2 面包房夹具可放置', false);
@@ -267,7 +267,7 @@ function directJob(type,input,mutate=null) {
   // Fixture resources and completed buildings are deliberately controlled unit-test inputs.
   // Actual production callbacks still run unmodified (except named negative controls below).
   for(const [type,input,delta] of [
-    ['woodcutter',{wood:2},{wood:-2,firewood:4}],
+    ['woodcutter',{wood:1},{wood:-1,firewood:8}],
     ['blacksmith',{ore:2,wood:1},{ore:-2,wood:-1,tools:1}],
     ['tailor',{leather:2},{leather:-2,clothes:1}],
     ['bakery',{flour:2,firewood:1},{flour:-2,firewood:-1,food:3}],
@@ -283,7 +283,7 @@ function directJob(type,input,mutate=null) {
     const expected={...ZERO(),food:+(2.5*mult).toFixed(6),leather:+(1*mult).toFixed(6)};
     check('EC4 recipe hunter 独立输入产出与来源',!!r.ok&&r.matched&&sameSnap(r.actual,expected,2e-6),r);
   }
-  for(const [type,input] of [['woodcutter',{wood:1}],['blacksmith',{ore:2,wood:0}],['tailor',{leather:1}],['bakery',{flour:2,firewood:0}]]) {
+  for(const [type,input] of [['woodcutter',{wood:0}],['blacksmith',{ore:2,wood:0}],['tailor',{leather:1}],['bakery',{flour:2,firewood:0}]]) {
     const r=directJob(type,input);
     check('EC4 reject '+type+' 缺料不扣不产',!r.ok&&r.matched&&sameSnap(r.actual,ZERO()),r);
   }
@@ -292,8 +292,8 @@ function directJob(type,input,mutate=null) {
   const over=directJob('woodcutter',{wood:2},f=>{
     f.sim.injectExtraDropForTest('firewood',1);return f.rule.work;
   });
-  check('EC4 negative 超产柴 +1 被独立配方拒绝',!!over.ok&&!over.matched&&Math.abs(over.actual.firewood-5)<1e-6&&Math.abs(over.expected.firewood-4)<1e-6,over);
-  const stolen=directJob('woodcutter',{wood:1},f=>{
+  check('EC4 negative 超产柴 +1 被独立配方拒绝',!!over.ok&&!over.matched&&Math.abs(over.actual.firewood-9)<1e-6&&Math.abs(over.expected.firewood-8)<1e-6,over);
+  const stolen=directJob('woodcutter',{wood:.5},f=>{
     const orig=f.rule.work;return function(v,b){const ok=orig.call(this,v,b);if(!ok)b.inputs.wood-=.5;return ok;};
   });
   check('EC4 negative 失败偷扣 .5 木被拒绝',!stolen.ok&&!stolen.matched&&Math.abs(stolen.actual.wood+.5)<1e-6,stolen);
@@ -329,7 +329,7 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   const rock=sim.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz))[0];
   if(!rock)throw Error('surface rock fixture absent');
   const initial=snap(sim), initialDelivery=sim.deliveries.stone, key=rock.z*(Math.max(...sim.grid.map(t=>t.x))+1)+rock.x;
-  const startSet=new Set(sim.clearedRock);
+  const startSet=new Set(sim.clearedRock),physicalUnits=rock.boulderIndices.length;
   const order=()=>{sim.setMode('quarry');sim.stagePlacement({x:rock.wx,z:rock.wz});sim.confirmPlacement();};
   order();
   const original=sim.excavations.find(q=>q.key===key),queued=sim.excavations.length;
@@ -338,22 +338,22 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   const road=sim.pave([rock]), roadWood=sim.resources.wood;
   const cancel=sim.cancelRoadJobAt(rock.x,rock.z), cancelWood=sim.resources.wood;
   check('EC4 actual 同岩重复下单/铺路取消共享清障且木材仅退一次',
-    !!once&&queued===1&&road&&cancel&&cancelWood===roadWood+2&&!sim.cancelRoadJobAt(rock.x,rock.z)&&sim.excavations.includes(original)&&sim.resources.wood===initial.wood&&snap(sim).stone===initial.stone,
+    !!once&&queued===1&&road&&cancel&&cancelWood===roadWood+1&&!sim.cancelRoadJobAt(rock.x,rock.z)&&sim.excavations.includes(original)&&sim.resources.wood===initial.wood&&snap(sim).stone===initial.stone,
     {key,queued,road,cancel,roadWood,cancelWood,stone:snap(sim).stone});
   const mined=actualAdvanceUntil(sim,()=>sim.clearedRock.has(key),120,1);
   const stoneAfter=snap(sim).stone;
   const newIds=[...sim.clearedRock].filter(id=>!startSet.has(id));
-  check('EC4 actual 地表石唯一来源恰好+5，非库存虚增',mined!==null&&newIds.length===1&&newIds[0]===key&&rock.type==='grass'&&stoneAfter===initial.stone+5,{mined,key,newIds,stoneAfter,initial:initial.stone});
+  check('EC4 actual 地表石唯一来源恰好等于可见实体数，非库存虚增',mined!==null&&newIds.length===1&&newIds[0]===key&&rock.type==='grass'&&stoneAfter===initial.stone+physicalUnits,{mined,key,newIds,stoneAfter,initial:initial.stone});
   const beforeReload=snap(sim), pendingBefore=sim.groundLots.filter(l=>l.kind==='stone').map(l=>({id:l.id,amount:l.amount}));
   const saved=sim.save(), raw=saved?JSON.parse(sim.savedRaw):null;
   const loaded=sim.load();
   const persistedLots=raw?.groundLots.filter(l=>l.kind==='stone').map(l=>({id:l.id,amount:l.amount}))||[];
-  const preserved=saved===true&&loaded===true&&pendingBefore.length>0&&pendingBefore.reduce((n,l)=>n+l.amount,0)===5&&JSON.stringify(pendingBefore)===JSON.stringify(persistedLots)&&sameSnap(beforeReload,snap(sim));
-  const delivered=actualAdvanceUntil(sim,()=>sim.deliveries.stone>=initialDelivery+5,120);
+  const preserved=saved===true&&loaded===true&&pendingBefore.length>0&&pendingBefore.reduce((n,l)=>n+l.amount,0)+sim.deliveries.stone-initialDelivery===physicalUnits&&JSON.stringify(pendingBefore)===JSON.stringify(persistedLots)&&sameSnap(beforeReload,snap(sim));
+  const delivered=actualAdvanceUntil(sim,()=>sim.deliveries.stone>=initialDelivery+physicalUnits,120);
   const landed=snap(sim),actualDelivered=sim.deliveries.stone-initialDelivery;
-  check('EC4 actual 石批存读和实际运输一次入库，来源持久化',preserved&&delivered!==null&&actualDelivered===5&&landed.stone===initial.stone+5&&sim.clearedRock.has(key)&&sim.resources.stone===initial.stone+5,{preserved,saved,loaded,pendingBefore,persistedLots,delivered,actualDelivered,landed:landed.stone,inventory:sim.resources.stone});
+  check('EC4 actual 石批存读和实际运输一次入库，来源持久化',preserved&&delivered!==null&&actualDelivered===physicalUnits&&landed.stone===initial.stone+physicalUnits&&sim.clearedRock.has(key)&&sim.resources.stone===initial.stone+physicalUnits,{preserved,saved,loaded,pendingBefore,persistedLots,delivered,actualDelivered,landed:landed.stone,inventory:sim.resources.stone});
   order();sim.api.advance(5);
-  check('EC4 actual 已清地表岩再下单不复生不重复交付',snap(sim).stone===initial.stone+5&&sim.deliveries.stone-initialDelivery===5&&!sim.excavations.some(q=>q.key===key),{stone:snap(sim).stone,delivered:sim.deliveries.stone-initialDelivery});
+  check('EC4 actual 已清地表岩再下单不复生不重复交付',snap(sim).stone===initial.stone+physicalUnits&&sim.deliveries.stone-initialDelivery===physicalUnits&&!sim.excavations.some(q=>q.key===key),{stone:snap(sim).stone,delivered:sim.deliveries.stone-initialDelivery});
 }
 {
   // Surface-source negative through the same real player gesture and step loop,
@@ -361,13 +361,13 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   const sim=boot(),rock=sim.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz))[0];
   if(!rock)throw Error('surface negative fixture absent');
   const stoneBefore=snap(sim).stone,key=rock.z*(Math.max(...sim.grid.map(t=>t.x))+1)+rock.x;
-  const sourceBefore=new Set(sim.clearedRock);
+  const sourceBefore=new Set(sim.clearedRock),physicalUnits=rock.boulderIndices.length;
   sim.injectExtraDropForTest('stone',1);
   sim.setMode('quarry');sim.stagePlacement({x:rock.wx,z:rock.wz});sim.confirmPlacement();
   const mined=actualAdvanceUntil(sim,()=>sim.clearedRock.has(key),120,1);
   const sourceCount=[...sim.clearedRock].filter(id=>!sourceBefore.has(id)).length;
-  const measured=snap(sim).stone-stoneBefore,expected=sourceCount*5;
-  check('EC4 negative 地表岩一次实际清除却多产1石，独立来源拒绝',mined!==null&&sourceCount===1&&measured===6&&expected===5&&measured!==expected,{mined,sourceCount,measured,expected});
+  const measured=snap(sim).stone-stoneBefore,expected=sourceCount*physicalUnits;
+  check('EC4 negative 地表岩一次实际清除却多产1石，独立来源拒绝',mined!==null&&sourceCount===1&&measured===2*physicalUnits&&expected===physicalUnits&&measured!==expected,{mined,sourceCount,measured,expected});
 }
 {
   // Build a real, legal stonePit through GameAPI on a non-rock footprint;
@@ -404,14 +404,14 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   const sim=boot(),api=sim.api;
   const rocks=sim.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz)).slice(0,4);
   for(const rock of rocks){sim.setMode('quarry');sim.stagePlacement({x:rock.wx,z:rock.wz});sim.confirmPlacement();}
-  const arrived=actualAdvanceUntil(sim,()=>sim.resources.stone>=20,240);
+  const arrived=actualAdvanceUntil(sim,()=>sim.resources.stone>=8,240);
   const house=addBuilding(sim,'house');
   if(!house)throw Error('upgrade cottage fixture absent');
   const funded=snap(sim);
   const upgrade=api.execute({type:'upgradeHouse',buildingId:house.id});
   const paid=snap(sim).stone;
   const remove=upgrade.ok&&api.execute({type:'demolish',buildingId:house.id});
-  check('EC4 actual 石基改造下单扣20石、拆除改造中的民居不退石',arrived!==null&&upgrade.ok&&upgrade.result.stone===20&&sim.deliveries.stone>=20&&paid===funded.stone-20&&!!remove?.ok&&snap(sim).stone===paid,{upgrade,remove,before:funded.stone,paid,final:snap(sim).stone,arrived,delivered:sim.deliveries.stone});
+  check('EC4 actual 石基改造下单扣8石、拆除改造中的民居不退石',arrived!==null&&upgrade.ok&&upgrade.result.stone===8&&sim.deliveries.stone>=8&&paid===funded.stone-8&&!!remove?.ok&&snap(sim).stone===paid,{upgrade,remove,before:funded.stone,paid,final:snap(sim).stone,arrived,delivered:sim.deliveries.stone});
 }
 // ============ 5A) Ore ownership / tool capacity persistence (independent of auto goal policy) ============
 {
@@ -639,7 +639,7 @@ function runLong(){
     const wrapped = function (v, b, wear = 1, action = null) {
       // Independent action oracle; a site's future building type is irrelevant to surface rock wear.
       const points = action===null ? (b && ['school','market','tradingPost'].includes(b.type) ? 0 : wear)
-        : ({production:1,harvest:1,stonePit:4,surfaceRock:20,service:0})[action];
+        : ({production:1,harvest:1,stonePit:4,surfaceRock:1,clearTree:1,service:0})[action];
       if(!Number.isFinite(points)||(action!==null&&points!==wear))wearMismatch++;
       let expected = 0,expectedWear=Number(sim.resources.toolWear)||0;
       const stock=Math.max(0,Number(sim.resources.tools)||0);
@@ -709,7 +709,7 @@ function runLong(){
     const before = snap(sim);
     const evBefore = { ...ev };
     const clearBefore = sim.buildings.reduce((n, b) => n + (Number(b.clearedWood) || 0), 0);
-    const rocksBefore = sim.clearedRock.size;
+    const rocksBefore = sim.grid.reduce((n,t)=>n+(t.rockRemaining||0),0);
     const heat = expectedHeatBurn(dt);
     sim.stepWorld(dt);actualTicks++;
     let compWood = 0;
@@ -727,8 +727,8 @@ function runLong(){
     heatTotal += heat;
     ev.firewood -= heat;
     ev.wood += clearDelta;
-    // Each real newly-cleared rock is a fixed +5 surface stone event in the pinned rules.
-    ev.stone += (sim.clearedRock.size-rocksBefore)*5;
+    // Each visible stone is a distinct physical source. Partial depletion counts too.
+    ev.stone += rocksBefore-sim.grid.reduce((n,t)=>n+(t.rockRemaining||0),0);
     ev.wood -= compWood;
 
     const after = snap(sim);

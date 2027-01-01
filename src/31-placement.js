@@ -147,7 +147,7 @@ const roadEndpoint=t=>!!t&&(roadLand(t)||!!(t.road&&t.type==='water'&&roadBridge
 function roadPriceWood(bridge){return entityMaterialsEnabled()?(bridge?2:1):(bridge?6:2)}
 const roadTileCost=t=>roadPriceWood(t.type==='water');
 function roadPriceText(){return '每格 '+roadPriceWood(false)+' 木材 · 跨水架桥 '+roadPriceWood(true)+' 木材'}
-function roadJobPaidWood(t){const job=roadJobAt(t);return entityMaterialsEnabled()&&Number.isFinite(job?.paidWood)?job.paidWood:roadTileCost(t)}
+function roadJobPaidWood(t){const job=roadJobAt(t);return entityMaterialsEnabled()?(job?.paidWood??0):roadTileCost(t)}
 // 道路施工任务：玩家铺路时先扣木材、标出工地，空闲村民到场施工后才成为可通行道路/桥。
 let roadJobs=[];
 const roadJobAt=t=>roadJobs.find(j=>j.x===t.x&&j.z===t.z);

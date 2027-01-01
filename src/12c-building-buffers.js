@@ -183,7 +183,7 @@ function woodcutterOrderNeed(b){
  return Math.max(0,wants-committed);
 }
 function offerBuildingInputLot(v, b, key) {
-  if(entityMaterialsEnabled()&&b.type==='woodcutter'&&!buildingWantsInputSupply(b))return null;
+  if(entityMaterialsEnabled()&&b?.type==='woodcutter'&&!buildingWantsInputSupply(b))return null;
   const entry = buildingInputEntry(b, key);
   if (!entry || !(buildingHasInputBuffer(b) || entry.housing)) return null;
   const amount = Math.min(entry.batch, buildingInputRoom(b, key),key==='wood'?woodcutterOrderNeed(b):Infinity);

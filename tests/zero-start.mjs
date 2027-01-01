@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 let count=0;
 const check=(label,fn)=>{fn();count++;console.log('PASS',label);};
-for(const seed of [719,11,37])check('fresh '+seed+' no stone/tool grants, initial food/wood/fuel unchanged',()=>{
+for(const seed of [719,11,37])check('fresh '+seed+' no stone/tool grants, seven new-unit wood and original food/fuel',()=>{
  const {api,sim}=bootGame(seed),r=api.observe();assert.equal(r.time,0);
- assert.deepEqual([r.resources.stone,r.tools.stock,r.resources.ore,r.resources.wood,r.resources.food,r.resources.firewood],[0,0,0,28,86,12]);
+ assert.deepEqual([r.resources.stone,r.tools.stock,r.resources.ore,r.resources.wood,r.resources.food,r.resources.firewood],[0,0,0,7,86,12]);
  assert.deepEqual([sim.deliveries.stone,sim.deliveries.tools,sim.deliveries.ore,sim.resources.toolWear],[0,0,0,0]);assert.equal(r.tools.mult,.6);
 });
-const fresh=bootGame(719);assert.ok(fresh.sim.save());const raw=JSON.parse(fresh.sim.savedRaw);
+const fresh=bootGame(719,{legacyMaterialFixture:true});assert.ok(fresh.sim.save());const raw=JSON.parse(fresh.sim.savedRaw);
 function loadWith(patch){let d=JSON.parse(JSON.stringify(raw));patch(d.resources);return bootGame(719,{nativeRaw:JSON.stringify(d)});}
 check('old save explicit positive inventory preserved',()=>{
  const a=loadWith(r=>{r.stone=28;r.tools=20;});assert.deepEqual([a.sim.resources.stone,a.sim.resources.tools],[28,20]);assert.ok(a.sim.save()&&a.sim.load());assert.deepEqual([a.sim.resources.stone,a.sim.resources.tools],[28,20]);
@@ -64,9 +64,9 @@ check('zero-stock startup survives on legal food rush under the grace budget (no
  const run=bootGame(719,{nativeRaw:JSON.stringify(raw)}),before=run.sim.villagers.length;
  const cells=[];for(const t of run.sim.grid){if(!t||t.build||t.road||t.roadSite||t.type==='water')continue;let q;try{q=run.sim.clearingQuote([t],'fell')}catch(e){continue}if(q&&q.jobs&&q.jobs.size)cells.push({t,d:Math.hypot(t.wx,t.wz)});}
  cells.sort((a,b)=>a.d-b.d||a.t.z-b.t.z||a.t.x-b.t.x);
- assert.ok(run.api.execute({type:'clearCells',tool:'fell',cells:[{x:cells[0].t.x,z:cells[0].t.z}]}).ok);
+ const chosen=[];let quoted=0;for(const {t} of cells){chosen.push({x:t.x,z:t.z});quoted+=run.sim.clearingQuote([t],'fell').wood;if(quoted>=3)break;}assert.ok(run.api.execute({type:'clearCells',tool:'fell',cells:chosen}).ok);
  let built=false;
- for(let i=0;i<36&&!built;i++){run.api.advance(10);const o=run.api.observe();if(o.resources.wood>=10){const p=run.api.sites('gather',1)[0];built=run.api.execute({type:'build',building:'gather',x:p[0],z:p[1],rot:p[2]}).ok;}}
+ for(let i=0;i<36&&!built;i++){run.api.advance(10);const o=run.api.observe();if(o.resources.wood>=3){const p=run.api.sites('gather',1)[0];built=run.api.execute({type:'build',building:'gather',x:p[0],z:p[1],rot:p[2]}).ok;}}
  assert.ok(built);for(let i=0;i<20;i++)run.api.advance(10);
  assert.equal(run.sim.villagers.length,before,'expected zero pop loss with minimal fell + gather under grace');
  assert.ok(run.api.observe().population.health>25);

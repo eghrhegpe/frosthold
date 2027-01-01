@@ -17,6 +17,7 @@ execFileSync(process.execPath,['build.mjs','--check'],{cwd:root,stdio:['ignore',
 const hostURL=new URL('./game-api.mjs',import.meta.url);
 const html=fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url),'utf8');
 const original=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import .*$/gm,'');
+const formalMaterialEntities=original.includes('function entityMaterialsEnabled()')&&original.includes('function surfaceRockRemaining(t)');
 const hostTemplate=fs.readFileSync(hostURL,'utf8').replace("from './labor-ledger.mjs'",'from '+JSON.stringify(new URL('labor-ledger.mjs',hostURL).href));
 function patchOne(s,old,newValue){assert.equal(s.split(old).length,2,'source anchor must be unique: '+old.slice(0,100));return s.replace(old,newValue)}
 const H={gather:3,lumber:4,woodcutter:4,plot:1,mine:5,blacksmith:7,stonePit:7};
@@ -105,10 +106,36 @@ function transformed(mode,layout='stock',foodAnchor='D'){
  const formalD=s.includes('const P2_NO_TOOL_MULT=0.6;');
  if(formalD)for(const anchor of ['const FARM_ACTION_SEC=12;','return interval*2;','buildingDefs.gather.recipe={outputs:{food:1}}','forage:{perTreeSeasonYield:.5,perCellSeasonYield:1}','rationRateOther:1.6/FARM_SEASON_SECONDS','rationRateWinter:3.2/FARM_SEASON_SECONDS','const FISHERY_BATCH_YIELD=1;','function fisheryDebit(b){',"barley:{label:'大麦',goods:'rawGrain',yield:8,maturity:90","beans:{label:'豆类',goods:'food',foodKind:'vegetable',yield:8,maturity:72"])assert.ok(s.includes(anchor),'incomplete formal D anchor: '+anchor);
 
- sub('food:86,flour:0,wood:28,woodReserve:0,stone:0,firewood:12','food:0,flour:0,wood:0,woodReserve:0,stone:0,firewood:0');
+ sub(formalMaterialEntities?'food:86,flour:0,wood:entityMaterialsEnabled()?7:28,woodReserve:0,stone:0,firewood:12':'food:86,flour:0,wood:28,woodReserve:0,stone:0,firewood:12','food:0,flour:0,wood:0,woodReserve:0,stone:0,firewood:0');
  sub('const FOOD_TYPES_INITIAL={grain:36,vegetable:30,protein:20,fruit:0,bread:0}','const FOOD_TYPES_INITIAL={grain:0,vegetable:0,protein:0,fruit:0,bread:0}');
  sub("seedBuild('hall',0,0);\nfor(let z=1;z<=3;z++)for(let x=-5;x<-2;x++)seedBuild('plot',x,z);\nrebuildPlots();\nseedBuild('lumber',8,-3);","if(!placeBuilding('hall',0,0,0,false,true))throw Error('zero-cost hall order rejected');\nrebuildPlots();");
  sub('clearStarterBuffer();seedStarterRoads();','clearStarterBuffer();');
+ if(formalMaterialEntities){
+  // v2 already performs individual stone and tree work, so applying old H
+  // aggregate transformations would duplicate the economy and break saves.
+  const returnTerrain='return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};';
+  const alias="for(const t of cells)if(t.rockInitial)Object.defineProperty(t,'frontierStoneCount',{get(){return this.rockRemaining}});";
+  const relocated=layout==='near-60'?'('+frontierRelocate.toString()+')(worldSeed,width,height,cells,trees,buckets,60);':'';
+  assert.ok(['stock','near-60'].includes(layout));
+  sub(returnTerrain,alias+'\n'+relocated+'\n'+returnTerrain);
+  if(mode==='native')return s;
+  sub("if(b.type==='plot')rebuildPlots();b.stage='complete';","if(b.type==='plot')rebuildPlots();if(b.type==='hall')reassignDisplacedHomes(villagers.filter(v=>!v.homeHouseKey));b.stage='complete';");
+  sub('// Starter buildings placed in the central clearing.',`// Explicit zero-stock frontier experiment, not ordinary D construction.
+  buildingDefs.gather.jobs=${mode==='camp-fast'?1:2};
+  ${mode.startsWith('camp')?'buildingDefs.gather.cost.wood=0;':''}
+  ${mode==='camp-unified'?'buildingDefs.fisher.cost.wood=0;':''}
+  // Starter buildings placed in the central clearing.`);
+  if(mode.startsWith('camp')){
+   sub("b.type==='plot' ? .3 : .035",mode==='camp-unified'?"(['plot','gather','fisher'].includes(b.type)) ? .3 : .035":"(b.type==='plot'||b.type==='gather') ? .3 : .035");
+   if(mode==='camp-fast')sub("gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval}","gather:{stockKey:'food',work:gatherWork,cycle:v=>toolSpeedInterval(p2.workInterval(v)*0.6)}");
+  }
+  if(foodAnchor==='C'){
+   sub('rationRateOther:1.6/FARM_SEASON_SECONDS','rationRateOther:2/FARM_SEASON_SECONDS');
+   sub('rationRateWinter:3.2/FARM_SEASON_SECONDS','rationRateWinter:4/FARM_SEASON_SECONDS');
+   sub("barley:{label:'大麦',goods:'rawGrain',yield:8,maturity:90","barley:{label:'大麦',goods:'rawGrain',yield:10,maturity:90");
+  }
+  return s;
+ }
  if(mode==='native')return s;
  // Candidate-only corrections: a real completed hall must house existing homeless
  // villagers; no bed or housing benefit is granted before construction.
@@ -540,10 +567,10 @@ async function rockProbe(seed){
  const a={type:'clearCells',tool:'quarry',cells:[{x:site.x,z:site.z}]};
  assert.ok(api.execute(a).ok);
  let first=null;
- for(let i=0;i<260&&!first;i++){assert.ok(api.advance(.25).ok);if(sim.deliveries.stone>0)first=n(sim.gameTime);}
+ for(let i=0;i<420&&sim.deliveries.stone<site.stone;i++){assert.ok(api.advance(.25).ok);if(!first&&sim.deliveries.stone>0)first=n(sim.gameTime);if(!formalMaterialEntities&&first)break;}
  assert.ok(first,'stone not delivered');assert.equal(sim.deliveries.stone,site.stone);assert.equal(sim.resources.stone,site.stone);
  assert.equal(cell.type,'grass');assert.equal(api.execute(a).ok,false);
- return {seed,quantityVisible:site.stone,firstDeliveredSec:first,delivered:sim.deliveries.stone,secondOrderRejected:true,sourceSha256:sha,note:'one legal whole pile (aggregate per-unit work); no claim of partial depletion or native save migration'};
+ return {seed,quantityVisible:site.stone,firstDeliveredSec:first,delivered:sim.deliveries.stone,secondOrderRejected:true,sourceSha256:sha,note:formalMaterialEntities?'real v2 individual stone depletion; see formal material entity contracts for save migration':'one legal whole pile (aggregate per-unit work); no claim of partial depletion or native save migration'};
 }
 // Short candidate-only real GameAPI contract. No longrun, no resource grants:
 // check first-built ownership, same-season persistence and owner removal.
@@ -630,5 +657,5 @@ for(const c of configurations){
  catch(e){console.error(mode,seed,e.stack);runs.push({mode,seed,error:String(e.stack||e)});process.exitCode=1;}
 }
 const stoneProbe=opts.rock==='1'||opts.suite==='1'?await rockProbe(11):null;
-console.log(JSON.stringify({stoneProbe,kind:opts['food-unified']==='1'?(foodAnchor==='C'?'zero-resource-unified-anchor-c-not-golden':'zero-resource-unified-forest-fish-farm-not-golden'):opts['checkpoint-dir']?'zero-resource-frontier-native-checkpoint-tool-continuation-not-golden':opts['tool-frontier']==='1'?'zero-resource-frontier-tool-chain-not-golden':opts['layout-pairs']==='1'?'zero-resource-frontier-layout-pairs-not-golden':opts.policy==='field-first'?'zero-resource-frontier-layout-strategy-not-golden':'zero-resource-frontier-experiment-not-golden',base,sourceTree,...(opts['food-unified']==='1'?{foodAnchor,anchorDesign:FOOD_ANCHORS[foodAnchor]}:{}),designBasis:'e787c72bf47cc87720858bc0a847d89c941ba3ba',infrastructure:{implicitDepot:'existing central open-air fixed pile; no completed building/road supplied',hall:'zero-cost legal blueprint at gameTime zero; completed by native workers'},notes:['new-world source transformations only','rock pile counts and N unit labor aggregate; no partial entity depletion/save claim','camp costs zero but player must order, workers build it in 3.33s; paid permanent upgrade not yet modeled','H other population, hunger, weather/health, raids and transport unchanged; current tool recipe/storage behavior partly retained','all initial commodity stocks zero; all actions ordinary GameAPI, no direct work/resource writes'],runs},null,2));
+console.log(JSON.stringify({stoneProbe,kind:opts['food-unified']==='1'?(foodAnchor==='C'?'zero-resource-unified-anchor-c-not-golden':'zero-resource-unified-forest-fish-farm-not-golden'):opts['checkpoint-dir']?'zero-resource-frontier-native-checkpoint-tool-continuation-not-golden':opts['tool-frontier']==='1'?'zero-resource-frontier-tool-chain-not-golden':opts['layout-pairs']==='1'?'zero-resource-frontier-layout-pairs-not-golden':opts.policy==='field-first'?'zero-resource-frontier-layout-strategy-not-golden':'zero-resource-frontier-experiment-not-golden',base,sourceTree,...(opts['food-unified']==='1'?{foodAnchor,anchorDesign:FOOD_ANCHORS[foodAnchor]}:{}),designBasis:'e787c72bf47cc87720858bc0a847d89c941ba3ba',infrastructure:{implicitDepot:'existing central open-air fixed pile; no completed building/road supplied',hall:'zero-cost legal blueprint at gameTime zero; completed by native workers'},notes:['new-world source transformations only',formalMaterialEntities?'v2 entity depletion from production; prior H evidence is a different source':'rock pile counts and N unit labor aggregate; no partial entity depletion/save claim','camp costs zero but player must order, workers build it in 3.33s; paid permanent upgrade not yet modeled','H other population, hunger, weather/health, raids and transport unchanged; current tool recipe/storage behavior partly retained','all initial commodity stocks zero; all actions ordinary GameAPI, no direct work/resource writes'],runs},null,2));
 }
