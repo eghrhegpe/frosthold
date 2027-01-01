@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { BALANCE } from './balance-contracts.mjs';
 
+const STORAGE = BALANCE.storage;
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const htmlPath = path.join(root, 'frosthold-threejs.html');
@@ -118,37 +120,41 @@ const scatter = (s, x, z, dist = 40) => {
   s.villagers.forEach((v, i) => { v.x = x + dist + i; v.z = z; });
 };
 
-// ---- 1. lot 容量统一：barn 直送批次按 30 截断，granary 仍 120；读档迁移按仓型 ----
+// ---- 1. lot 容量统一：按独立仓容契约做容量-1/等于/加一/超量边界；读档迁移按仓型 ----
 {
-  const s = boot();
-  const barn = placeComplete(s, 'barn');
-  // 中央堆场 200（<270），barn 空；全局剩余 100，但 barn 单仓 room 只有 30。
-  s.resources.food = 200;
-  const gain = s.p2.food.add('grain', 100, barn, {});
-  check('R5.1a barn 的 lot 批次按 30 单仓容量入库（而非旧的 120/全局 100）',
-    approx(gain, 30, 1e-6) && approx(barn.foodStock || 0, 30, 1e-6) && approx(s.resources.food, 230, 1e-6),
-    { gain, stock: barn.foodStock, food: s.resources.food });
+  const baseFood = 200; // 局部场景输入：低于堆场容量，全局余量不是单仓瓶颈
+  const checkBoundary = (type, label) => {
+    const cap = STORAGE[type];
+    const amountFor = delta => delta === cap + 10 ? cap + 10 : cap + delta;
+    for (const [delta, name] of [[-1, '容量-1'], [0, '等于容量'], [1, '容量+1'], [cap + 10, '超量批次']]) {
+      const amount = amountFor(delta);
+      const expected = Math.min(cap, amount);
+      const s = boot();
+      const store = placeComplete(s, type);
+      s.resources.food = baseFood;
+      const gain = s.p2.food.add('grain', amount, store, {});
+      check(`R5.1 ${label} lot 边界${name}：最多入库 ${expected}，单仓不超契约容量`,
+        approx(gain, expected, 1e-6) && approx(store.foodStock || 0, expected, 1e-6) &&
+        approx(s.resources.food, baseFood + expected, 1e-6),
+        { amount, expected, gain, stock: store.foodStock, food: s.resources.food });
+    }
+  };
+  checkBoundary('barn', 'R5.1a barn');
+  checkBoundary('granary', 'R5.1b granary');
 
-  const g = boot();
-  const granary = placeComplete(g, 'granary');
-  g.resources.food = 200;
-  const gainG = g.p2.food.add('grain', 100, granary, {});
-  check('R5.1b granary 的 lot 批次仍按 120 仓容、全局 190 余量，入 100',
-    approx(gainG, 100, 1e-6) && approx(granary.foodStock || 0, 100, 1e-6) && approx(g.resources.food, 300, 1e-6),
-    { gainG, stock: granary.foodStock, food: g.resources.food });
-
-  // 单账本语义：缺失的仓库存量默认 0，读档保留遗留超存总量（300）不丢失、不偷偷按仓型重分摊。
+  // 单账本语义：缺失的仓库存量默认 0，读档保留遗留超存总量不丢失、不偷偷按仓型重分摊。
   const m = boot();
   const b2 = placeComplete(m, 'barn');
-  m.resources.food = 300;
+  const legacyFood = STORAGE.depot + STORAGE.barn;
+  m.resources.food = legacyFood;
   delete b2.foodStock;
   m.save();
   const next = boot();
   next.savedRaw = m.savedRaw;
   next.load();
   const loadedBarn = next.barns()[0];
-  check('R5.1c 读档保留遗留超存食物总量（300），缺失的 barn 存量保持 0（单账本不按仓型重分摊）',
-    approx(loadedBarn.foodStock || 0, 0, 1e-6) && approx(next.resources.food, 300, 1e-6),
+  check('R5.1c 读档保留遗留超存食物总量，缺失的 barn 存量保持 0（单账本不按仓型重分摊）',
+    approx(loadedBarn.foodStock || 0, 0, 1e-6) && approx(next.resources.food, legacyFood, 1e-6),
     { stock: loadedBarn.foodStock, food: next.resources.food });
 }
 
@@ -169,7 +175,7 @@ const scatter = (s, x, z, dist = 40) => {
 
   barn.flourStock = 0;
   s.inspect(barn); s.demolish();
-  check('R5.2c 清空后 barn 可拆除，foodCap 回落 270', !s.buildings.includes(barn) && s.foodCap() === 270);
+  check('R5.2c 清空后 barn 可拆除，foodCap 回落到聚落堆场契约容量', !s.buildings.includes(barn) && s.foodCap() === STORAGE.depot);
 
   const g = boot();
   const granary = placeComplete(g, 'granary');
@@ -278,8 +284,8 @@ const scatter = (s, x, z, dist = 40) => {
   check('R5.5a 木柴/石料无上限：极大值不触发截断，barn 不改变其存量',
     s.resources.wood === 9999 && s.resources.stone === 9999 && s.foodCap() === cap0);
   const barn = placeComplete(s, 'barn');
-  check('R5.5b 完工 barn 仅把食物上限 +30，木/石仍为极大值',
-    s.foodCap() === cap0 + 30 && s.resources.wood === 9999 && s.resources.stone === 9999,
+  check('R5.5b 完工 barn 仅按契约增加食物上限，木/石仍为极大值',
+    s.foodCap() === cap0 + STORAGE.barn && s.resources.wood === 9999 && s.resources.stone === 9999,
     { cap: s.foodCap(), barn: !!barn });
 }
 
@@ -291,8 +297,8 @@ const scatter = (s, x, z, dist = 40) => {
   s.inspect(barn); s.refreshHUD();
   s.openSiteData();
   const dataB = s.siteData();
-  check('R5.6a barn 检视显示 10/30、库存标题与三层食物明细',
-    dataB.value === '10/30' && dataB.title === '本仓库存' &&
+  check('R5.6a barn 检视显示 10/契约仓容、库存标题与三层食物明细',
+    dataB.value === `10/${STORAGE.barn}` && dataB.title === '本仓库存' &&
     /口粮 10\.0/.test(dataB.detail) && /面粉 0\.0（非即食）/.test(dataB.detail) &&
     /在途预留 0\.0/.test(dataB.detail), dataB);
 
@@ -302,8 +308,8 @@ const scatter = (s, x, z, dist = 40) => {
   g.inspect(granary); g.refreshHUD();
   g.openSiteData();
   const dataG = g.siteData();
-  check('R5.6b granary 检视显示 10/120、库存标题与三层食物明细',
-    dataG.value === '10/120' && dataG.title === '本仓库存' &&
+  check('R5.6b granary 检视显示 10/契约仓容、库存标题与三层食物明细',
+    dataG.value === `10/${STORAGE.granary}` && dataG.title === '本仓库存' &&
     /口粮 10\.0/.test(dataG.detail) && /面粉 0\.0（非即食）/.test(dataG.detail) &&
     /在途预留 0\.0/.test(dataG.detail), dataG);
 }

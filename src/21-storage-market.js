@@ -16,7 +16,7 @@
 //  * 市集不耗工具：R6 起 'market' 已加入 12-p2-tools.js 的共享排除名单，
 //    本文件不再包装 p2ToolPosts / p2.afterCycle（原多层包装已删除）。
 
-// 每座仓库容量 barnCapacity=30 定义在 35-hud.js（与 granaryCapacity 同处，foodCap 唯一口径）。
+// 每座仓库容量由 buildingDefs.barn.storageCapacity 单点定义；35-hud.js 的 barnCapacity 仅为派生别名；粮仓支持原地扩容变体。
 const MARKET_RADIUS=8;           // 市集覆盖半径（格，欧氏距离）
 const MARKET_YIELD_BONUS=0.05;   // 被在岗市集覆盖的居民，采集/生产周期产出 +5%
 // R5 多品类分发：在岗市集按「覆盖人口比例 × 当前食物品类多样性」给全村平均营养满足率
@@ -92,7 +92,7 @@ p2.addBuildButton('barn','📦 仓库 · 30木10石');
 p2.addBuildButton('market','🏪 市集 · 25木5石');
 
 p2.pages.newBuild.push(
-  ['barn','仓库','30 木材 + 10 石料','3×3 仓库，无需岗位；每座完工提供 30 食物仓容，食物上限同步 +30。'],
+  ['barn','仓库','30 木材 + 10 石料',`3×3 独立仓库，无需岗位；每座完工新增一处 ${buildingDefs.barn.storageCapacity} 容量的独立食物仓，全村食物上限同步 +${buildingDefs.barn.storageCapacity}。`],
   ['market','市集','25 木材 + 5 石料','3×3 市集，1 个岗位；小贩在岗时半径 8 格内居民采集/生产效率 +5%，并按覆盖比例与食物品类多样性小幅提升营养满足。']
 );
 // 并入「生产建筑管理」与居民页「生产岗位分配」白名单（p2.isProductive）。

@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { BALANCE } from './balance-contracts.mjs';
 
+const STORAGE = BALANCE.storage;
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const htmlPath = path.join(root, 'frosthold-threejs.html');
@@ -100,7 +102,7 @@ const approx = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 // ---- 1. 默认开局：无 barn/market，foodCap=270，覆盖 0，总览行存在且为 0 ----
 {
   const s = boot();
-  check('R4.1a 默认无仓库/市集，foodCap=270', s.foodCap() === 270, { cap: s.foodCap() });
+  check('R4.1a 默认无仓库/市集，foodCap 等于聚落堆场契约容量', s.foodCap() === STORAGE.depot, { cap: s.foodCap() });
   check('R4.1b barns/markets/staffed 均为空，覆盖 0/5',
     s.barns().length === 0 && s.markets().length === 0 && s.staffedMarkets().length === 0 &&
     s.marketCoverage().covered === 0 && s.marketCoverage().total === 5, s.marketCoverage());
@@ -110,9 +112,13 @@ const approx = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
   // 跑 30 秒模拟：默认无建筑，容量与库存守恒方向不变（不新增 rnd，core 已锁随机序列）。
   const food0 = s.resources.food;
   s.fast(30);
-  check('R4.1d 30s 后 foodCap 仍为 270，食物只减不增（无产出建筑）',
-    s.foodCap() === 270 && s.resources.food <= food0 + 1e-6,
+  check('R4.1d 30s 后 foodCap 仍为聚落堆场契约容量，食物只减不增（无产出建筑）',
+    s.foodCap() === STORAGE.depot && s.resources.food <= food0 + 1e-6,
     { food0, food1: s.resources.food });
+  check('R4.1e storageCapacity 仅按仓型定义返回契约容量，未知或缺失类型为 0',
+    s.storageCapacity({ type: 'granary' }) === STORAGE.granary &&
+    s.storageCapacity({ type: 'barn' }) === STORAGE.barn &&
+    s.storageCapacity({ type: 'house' }) === 0 && s.storageCapacity(null) === 0);
 }
 
 // ---- 2. 仓库：施工中不加容量；完工 +30，可实际入库并按仓型记账 ----
@@ -122,22 +128,23 @@ const approx = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
   check('R4.2a 能找到 3×3 仓库位', !!spot, { spot });
   s.placeBuilding('barn', spot[0], spot[1], 0, true);
   const barn = s.buildings.at(-1);
-  check('R4.2b 仓库施工中 foodCap 仍 270', barn.progress < 1 && s.foodCap() === 270, { p: barn.progress, cap: s.foodCap() });
+  check('R4.2b 仓库施工中 foodCap 仍等于聚落堆场契约容量', barn.progress < 1 && s.foodCap() === STORAGE.depot, { p: barn.progress, cap: s.foodCap() });
   s.complete(barn);
-  check('R4.2c 完工仓库 foodCap=300，barns=1，仓容 30',
-    s.foodCap() === 300 && s.barns().length === 1 && s.storageCapacity(barn) === 30,
+  check('R4.2c 完工仓库按契约增加仓容，barns=1',
+    s.foodCap() === STORAGE.depot + STORAGE.barn && s.barns().length === 1 && s.storageCapacity(barn) === STORAGE.barn,
     { cap: s.foodCap(), barns: s.barns().length });
-  // 把食物补到上限：中央堆场 270 装满后，溢出进入仓库 foodStock。
-  s.resources.food = 86;
-  const gain = s.p2.food.add('grain', 300);
-  check('R4.2d 入库受 300 上限约束，且仓库承接溢出（barn.foodStock≈30）',
-    approx(s.resources.food, 300) && approx(gain, 214) && approx(barn.foodStock || 0, 30, 0.5),
+  // 把食物补到契约总仓容：中央堆场装满后，溢出进入仓库 foodStock。
+  const initialFood = s.resources.food;
+  const totalCap = STORAGE.depot + STORAGE.barn;
+  const gain = s.p2.food.add('grain', totalCap);
+  check('R4.2d 入库受总仓容上限约束，且仓库承接溢出（barn.foodStock≈契约仓容）',
+    approx(s.resources.food, totalCap) && approx(gain, totalCap - initialFood) && approx(barn.foodStock || 0, STORAGE.barn, 0.5),
     { food: s.resources.food, gain, barnStock: barn.foodStock });
   // 消耗时仓库存量被优先/同步扣减（p2.food.consume 遍历 granaries，barn 已并入）。
   const before = barn.foodStock || 0;
   s.p2.food.consume(10);
   check('R4.2e 消耗后总食物下降，仓库存量不异常增加',
-    s.resources.food <= 290 + 1e-6 && (barn.foodStock || 0) <= before + 1e-6,
+    s.resources.food <= totalCap - 10 + 1e-6 && (barn.foodStock || 0) <= before + 1e-6,
     { food: s.resources.food, barnStock: barn.foodStock });
 }
 
@@ -213,15 +220,15 @@ const approx = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
   s.placeBuilding('market', spotM[0], spotM[1], 0, true);
   const market = s.complete(s.buildings.at(-1));
   const v0 = s.villagers[0]; v0.x = market.x; v0.z = market.z; v0.job = market; market.workers = [v0];
-  check('R4.5a 拆前 cap=300、覆盖 1', s.foodCap() === 300 && s.marketCoverage().covered === 1);
+  check('R4.5a 拆前 cap=堆场+仓库契约容量、覆盖 1', s.foodCap() === STORAGE.depot + STORAGE.barn && s.marketCoverage().covered === 1);
 
   s.inspect(market); s.demolish();
   check('R4.5b 拆除市集后建筑移除、覆盖归零',
     !s.buildings.includes(market) && s.markets().length === 0 && s.marketCoverage().covered === 0);
 
   s.inspect(barn); s.demolish();
-  check('R4.5c 拆除仓库后 foodCap 回到 270',
-    !s.buildings.includes(barn) && s.foodCap() === 270, { cap: s.foodCap() });
+  check('R4.5c 拆除仓库后 foodCap 回到聚落堆场契约容量',
+    !s.buildings.includes(barn) && s.foodCap() === STORAGE.depot, { cap: s.foodCap() });
 }
 
 // ---- 6. 存档/读档回执：建筑与仓容持久化；工人不持久化（读档后需重新上岗） ----
@@ -230,8 +237,8 @@ const approx = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
   const spotB = s.freeSpot('barn');
   s.placeBuilding('barn', spotB[0], spotB[1], 0, true);
   const barn = s.complete(s.buildings.at(-1));
-  s.resources.food = 86;
-  s.p2.food.add('grain', 300); // 填满中央堆场并把溢出计入 barn
+  const totalCap = STORAGE.depot + STORAGE.barn;
+  s.p2.food.add('grain', totalCap); // 填满中央堆场并把溢出计入 barn
   const barnStock = barn.foodStock || 0;
   const spotM = s.freeSpot('market');
   s.placeBuilding('market', spotM[0], spotM[1], 0, true);
@@ -248,8 +255,8 @@ const approx = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
   const next = boot();
   next.savedRaw = s.savedRaw;
   next.load();
-  check('R4.6b 读档后仓库/市集仍在，foodCap=300，barn 存量一致',
-    next.barns().length === 1 && next.markets().length === 1 && next.foodCap() === 300 &&
+  check('R4.6b 读档后仓库/市集仍在，foodCap=契约总仓容，barn 存量一致',
+    next.barns().length === 1 && next.markets().length === 1 && next.foodCap() === totalCap &&
     approx(next.barns()[0].foodStock || 0, barnStock, 1e-6),
     { cap: next.foodCap(), stock: next.barns()[0]?.foodStock });
   // load 后 workers 统一清空（与所有生产建筑一致），覆盖为 0；重新安排后恢复。

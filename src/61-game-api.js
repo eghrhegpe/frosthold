@@ -200,8 +200,12 @@ function gameApiBuildingSummary(b,index){
  if(b.type==='hunter')o.hunting=huntingStatus(b);
  if(b.type==='house'){
   o.beds=houseCapacity(b);o.variant=houseVariant(b)||null;o.label=resolveBuilding(b.type,o.variant).definition.label;
-  if(b.upgradeProgress!=null)o.upgradeProgress=b.upgradeProgress;
  }
+ if(b.type==='granary'){
+  o.variant=b.variant||null;o.label=b.variant===granaryUpgrade.variant?granaryUpgrade.label:o.label;
+  o.storageCapacity=storageCapacity(b);
+ }
+ if(b.upgradeProgress!=null)o.upgradeProgress=b.upgradeProgress;
  if(b.type==='lumber'){const fo=forestOptions(b);o.forestCut=!!fo.cut;o.forestPlant=!!fo.plant;o.plantSpecies=b.plantSpecies||'oak';}
  if(work)o.work=work;
  if(b.materialsRequired){o.materials={required:b.materialsRequired,delivered:b.materialsDelivered||0,inTransit:b.materialsInTransit||0,remaining:remainingWood(b)};}
@@ -300,7 +304,7 @@ function gameApiStateRevision(){
  s+='|PG'+villagers.length+'|BF';
  for(const b of buildings){
   if(!b||b.removed)continue;
-  s+=b.id+':'+Math.round((b.progress||0)*1e4)+':'+(b.staffLimit??'')+':'+(b.active!==false?1:0)+':'+(b.materialsDelivered||0)+':'+(b.materialsInTransit||0)+':'+(b.priority||1)+':'+(b.manual?1:0)+':'+Math.round((b.upgradeProgress??-1)*100)+';';
+  s+=b.id+':'+Math.round((b.progress||0)*1e4)+':'+(b.staffLimit??'')+':'+(b.active!==false?1:0)+':'+(b.materialsDelivered||0)+':'+(b.materialsInTransit||0)+':'+(b.priority||1)+':'+(b.manual?1:0)+':'+Math.round((b.upgradeProgress??-1)*100)+(b.variant?':'+b.variant:'')+';';
  }
  s+='|RC'+JSON.stringify(roleCaps||{})+'|WO'+JSON.stringify(workOptions||{});
  let h=2166136261>>>0;
@@ -382,6 +386,14 @@ function gameApiBuildingActionDescriptors(b){
  out.push({type:'setPriority',buildingId:b.id,building:b.type,current:b.priority||1,min:1,max:3,allowed:true,reasons:[]});
  const dr=gameApiDemolishReason(b);
  out.push({type:'demolish',buildingId:b.id,building:b.type,allowed:!dr,reasons:dr?['demolish_guard']:[],reason:dr});
+ const upgrade=buildingUpgrade(b);
+ if(upgrade&&b.upgradeProgress==null){
+  const reasons=[],shortage=buildingShortage({stone:upgrade.stone});
+  if(b.active===false)reasons.push('inactive');
+  if(shortage)reasons.push('shortage');
+  out.push({type:upgrade.action,buildingId:b.id,building:b.type,allowed:!reasons.length,reasons,
+   cost:{stone:upgrade.stone},effect:buildingUpgradeEffect(upgrade)});
+ }
  if(b.progress>=1&&p2.isProductive(b.type)){
   const head=b.region?.[0]??b,max=maxJobs(head)||0,limit=head.staffLimit??max;
   out.push({type:'setStaff',buildingId:b.id,building:b.type,current:limit,min:0,max,allowed:true,reasons:[]});
@@ -534,7 +546,9 @@ function gameApiExecute(action){
   const variant=action.variant;
   if(variant!==undefined){
    if(typeof variant!=='string'||!variant)return gameApiFail('variant 必须是非空字符串','badArguments');
-   try{resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
+   let resolved;
+   try{resolved=resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
+   if(resolved.variantMeta?.upgradeOnly)return gameApiFail('该变体只能通过原地升级获得','blocked');
   }
   const st=gameApiBuildState(buildType);
    if(st.reasons.includes('shortage'))return gameApiFail(st.shortage||'资源不足','shortage');
@@ -556,6 +570,7 @@ function gameApiExecute(action){
   if(variant!==undefined&&(typeof variant!=='string'||!variant))return gameApiFail('variant 必须是非空字符串','badArguments');
   let resolvedPlace;
   try{resolvedPlace=resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
+  if(resolvedPlace.variantMeta?.upgradeOnly)return gameApiFail('该变体只能通过原地升级获得','blocked');
   return gameApiExecuteBuildArea(action,buildType,rot,variant,resolvedPlace);
  }
  if(type==='advance'){
@@ -568,17 +583,17 @@ function gameApiExecute(action){
   for(let i=0;i<tickCount;i++)stepWorld(GAME_API_DT);
   return {ok:true,result:{advanced:gameApiRound(tickCount*GAME_API_DT,2),time:gameApiRound(gameTime,2)}};
  }
- if(type==='upgradeHouse'){
+ if(type===houseUpgrade.action||type===granaryUpgrade.action){
   const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
-  const b=v.b;
-  if(!isWoodHouse(b)||b.upgradeProgress!=null||b.active===false)return gameApiFail('只能改造已启用、已完工且未在改造的木屋','blocked');
-  const shortage=buildingShortage({stone:stoneUpgradeCost});
+  const b=v.b,upgrade=buildingUpgrade(b);
+  if(upgrade?.action!==type||b.upgradeProgress!=null||b.active===false)return gameApiFail('只能升级已启用、已完工且未在改造的对应建筑','blocked');
+  const shortage=buildingShortage({stone:upgrade.stone});
   if(shortage)return gameApiFail(shortage,'shortage');
   const site=makeConstructionSite(b.type,b.x,b.z,b.rot);
   world.add(site);b.site=site;b.upgradeProgress=0;
-  resources.stone-=stoneUpgradeCost;
+  resources.stone-=upgrade.stone;
   refreshHUD();
-  return {ok:true,result:{buildingId:b.id,stone:stoneUpgradeCost}};
+  return {ok:true,result:{buildingId:b.id,stone:upgrade.stone}};
  }
  if(type==='demolish'){
   const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
