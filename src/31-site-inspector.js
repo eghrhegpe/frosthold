@@ -1,5 +1,10 @@
 let siteView='',inspectTab='info';
 function siteFacts(b){
+ const facts=siteBaseFacts(b);
+ facts[3]=[facts[3],siteExteriorAccessText(siteExteriorAccess(b))].filter(Boolean).join(' · ');
+ return facts;
+}
+function siteBaseFacts(b){
  const n=Math.floor,t=b.type;
  if(b.progress<1)return ['🔨',n(b.progress*100)+'%','施工进度',siteStatus(b)+' · 在途木材 '+(b.materialsInTransit||0)+' · 施工人员 '+b.workers.length];
  if(isField(b)){

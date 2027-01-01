@@ -147,6 +147,21 @@ function forageRangeStats(b,footprint=null){
  const seasonRemaining=forageQuotaParts(ids,used).reduce((n,t)=>n+t.amount,0);
  return {forestCells:cells.size,matureTrees:ids.length,seasonCapacity,seasonUsed,seasonRemaining};
 }
+// Excluding exactly the proposed footprint uses the same live tree and
+// shared quota accounting as the gathering scheduler; never predicts delivery.
+function siteForageImpact(footprint){
+ const out=[];
+ for(const b of buildings){
+  if(b.removed||b.type!=='gather')continue;
+  const before=forageRangeStats(b),after=forageRangeStats(b,footprint);
+  if(before.matureTrees!==after.matureTrees)out.push({buildingId:b.id,before,after});
+ }
+ return out;
+}
+function siteForageImpactText(impact){
+ const n=x=>Number(x.toFixed(2));
+ return impact.map(({buildingId,before,after})=>`采集 #${buildingId} 成树 ${before.matureTrees}→${after.matureTrees} · 本季配额 ${n(before.seasonCapacity)}→${n(after.seasonCapacity)}（占地影响，非预计入库）`).join(' · ');
+}
 function forageRangeText(stats){
  const n=x=>Number(x.toFixed(2));
  return `有效林地 ${stats.forestCells} 格 · 成树 ${stats.matureTrees} 棵 · 本季共享额度 ${n(stats.seasonCapacity)} · 已采 ${n(stats.seasonUsed)} · 可采 ${n(stats.seasonRemaining)} 粮`;

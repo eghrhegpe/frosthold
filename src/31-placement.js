@@ -16,7 +16,7 @@ rangeOverlay.visible=false;
 rangeOverlay.renderOrder=20;
 scene.add(rangeOverlay);
 function forestCandidateText({cut,plant}){
- return `可采伐 ${cut.length} 棵 · 可种植 ${plant.length} 处`;
+ return `可采伐候选 ${cut.length} 棵（实际采伐受储备、额度及认领限制） · 可种植 ${plant.length} 处`;
 }
 function drawRangeMarkers(cloud,points){
  const geometry=cloud.geometry;
@@ -42,7 +42,8 @@ function showWorkRange(x,z){
   const candidates=forestryCandidates(b,{footprint,cut:true,plant:true});
   points=candidates.cut;
   plants=candidates.plant;
-  label=`金色可采伐 ${points.length} 棵 · 绿色可种植 ${plants.length} 处`;
+  const mature=treePositions.reduce((n,p,id)=>n+(!removedForest.has(id)&&!stumps.has(id)&&forestRange(b,id)&&!footprint.has(grid[p.cell])?1:0),0);
+  label=`范围内成树 ${mature} 棵 · 金色可采伐候选 ${points.length} 棵（非保证可采伐） · 绿色可种植 ${plants.length} 处`;
  }else if(mine){
   points=grid.filter(t=>ironSite(t)&&!t.build&&!footprint.has(t)&&Math.hypot(t.wx-x,t.wz-z)<=radius).map(t=>({x:t.wx,z:t.wz}));
   label=`🪨 ${points.length}`;
@@ -493,6 +494,12 @@ function describePlan(plan,touch){
   if(!why&&buildingDefs[mode]?.beds)text+=' · '+houseOrderBudgetText();
   if(!why&&mode==='stonePit')text+=' · 地下剩余 '+pitStock(footprintCells(mode,end.x,end.z,rotation))+' 石料';
   if(!why&&preview)text+=siteClearingQuote(footprintCells(mode,end.x,end.z,rotation));
+  if(!why&&preview){
+   const b={type:mode,x:end.x,z:end.z,rot:rotation},footprint=new Set(footprintCells(mode,end.x,end.z,rotation));
+   const access=siteExteriorAccessText(siteExteriorAccess(b,true)),impact=siteForageImpactText(siteForageImpact(footprint));
+   if(access)text+=' · 施工期 '+access;
+   if(impact)text+=' · '+impact;
+  }
  }
  rangeOverlay.visible=false;
  if(preview){
