@@ -116,10 +116,10 @@ L3（seed77，六年）主要差异：
 | 文件 | 职责 | 状态 |
 |---|---|---|
 | `experiments/building-labor-ledger.mjs` | 只读观察器：输出 `buildingLabor`（建筑开岗工时账）与 `actorFlow`（村民入岗、离岗原因、采伐/补种拆分、`gatherFailures` 采集失败采样） | 冻结；不修改 `src/`、生产规则或 Game API |
-| `experiments/d-logistics-batch-experiment.mjs` | 唯一实验入口，接入观察器；支持 `--preset=final` 复现本报告 | 冻结；保留 L0–L5 模式与参数校验 |
+| `experiments/d-logistics-batch-experiment.mjs` | 唯一实验入口，接入观察器；`--preset=final` 在**当前 main** 上输出最终观察基线 | 冻结；保留 L0–L5 模式与参数校验 |
 | `experiments/logistics-batch-patch.mjs` | 仅用于 L0–L5 内存补丁的历史实验代码，生产不引用 | 冻结；不再继续调合批/等待参数 |
 
-复现最终观测（在实验 worktree）：
+在最新 main 上自检脚本（输出新基线，不是本报告旧快照）：
 
 ```bash
 cd /home/user/frosthold/_worktrees/d-logistics-audit
