@@ -42,11 +42,11 @@
 ## 实际结果
 
 - `node build.mjs`：82 模块，构建成功。
-- `node tests/core.mjs --parallel-core`：**523/523 passed**（421 个新模拟，约 137 秒）。
+- `node tests/core.mjs --parallel-core`：**526/526 passed**（424 个新模拟，约 135 秒）。
 - `node tests/architecture-isolation.mjs`：8 项断言全过（教程关闭/文案/优先级/移除 water、挑战谓词、策略独立性）。
 - `node tests/architecture-isolation.mjs --full`：seed 11/3/19 在“禁用 water 教学目标+改文案+改优先级”下均与 `challenge_golden.json` 逐字段一致。
 - `python3 tests/first30_browser.py`：通过。
-- `python3 tests/audit.py frosthold-threejs.html s24 s33 s34 s36`：**40/40 passed**。
+- `python3 tests/audit.py frosthold-threejs.html s24 s33 s34 s36 s45`：**44/44 passed**（含合并主线后的统一拆除场景）。
 
 ### 新挑战基线（因为策略改走合法 GameAPI，不是因为教程改动）
 
@@ -71,7 +71,7 @@ node build.mjs
 node tests/core.mjs --lesson30
 node tests/architecture-isolation.mjs
 node tests/architecture-isolation.mjs --full      # 约 85 秒，跑三地图完整五年挑战对照 golden
-node tests/core.mjs --parallel-core              # 约 2m17s，523/523
+node tests/core.mjs --parallel-core              # 约 2m15s，526/526
 python3 tests/first30_browser.py
-python3 tests/audit.py frosthold-threejs.html s24 s33 s34 s36
+python3 tests/audit.py frosthold-threejs.html s24 s33 s34 s36 s45
 ```
