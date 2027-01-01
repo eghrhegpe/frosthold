@@ -2,6 +2,7 @@
 // defaults. The transformed module still executes ordinary GameAPI + actual world ticks.
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -466,7 +467,10 @@ async function resumeCheckpoint(){
  return {kind:'zero-resource-frontier-restored-tool-delivery-not-golden',base,sourceTree,variantSourceSha256:sha,priorHead:prior.base,checkpoint:expected,exactRestore:comparison.equal,rockSignatureEqual:true,playerActions:0,compared780,forgeTimeEqual,forge:forge?{time:forge.t,actual:forge.actual,expected:forge.expected,matched:forge.matched}:null,drop,lotTrail,arrival,linkedLot,actualElapsed:n(sim.gameTime),end:observed(),periods:report.periods.map(p=>({year:p.year,season:p.season,seconds:p.seconds,foodShortfallSeconds:p.foodShortfallSeconds,heatShortfallSeconds:p.heatShortfallSeconds,foodRequested:p.foodRequested,consumed:p.consumed,recipeFailures:p.recipeFailures,populationClosure:p.populationClosure,transport:p.byRole['transport:blacksmith']}))};
 }
 const runs=[];
-if(opts['resume-receipt'])console.log(JSON.stringify(await resumeCheckpoint(),null,2));else{
+if(opts['check-transform']==='1'){
+ const variants=[['native','stock'],...['paid','camp-steady','camp-fast'].flatMap(mode=>['stock','near-60'].map(layout=>[mode,layout]))].map(([mode,layout])=>{const source=transformed(mode,layout);new vm.Script(source,{filename:'frontier-check-'+mode+'-'+layout+'.js'});return {mode,layout,sha256:createHash('sha256').update(source).digest('hex')};});
+ console.log(JSON.stringify({kind:'frontier-source-anchor-compile-only',base,sourceTree,variants},null,2));
+}else if(opts['resume-receipt'])console.log(JSON.stringify(await resumeCheckpoint(),null,2));else{
 for(const c of configurations){
  const {mode,seed}=c;
  try{const result=await trial(c);runs.push(compactRun(result));console.error(mode,seed,JSON.stringify({milestones:result.milestones,pop:result.endPopulation,end:result.end,health:result.endHealth,shortage:result.periods.reduce((n,p)=>n+p.foodShortfallSeconds,0)}));}
