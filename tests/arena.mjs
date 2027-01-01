@@ -11,7 +11,6 @@ let n=0;
 function pass(s){console.log('PASS AR'+(++n)+' '+s);}
 let id=0;
 const a=new Arena(),req=(op,rest={})=>a.dispatch({id:++id,op,...rest});
-const started=performance.now();
 const initial=req('init',{seed:11});assert.ok(initial.ok);
 assert.equal(initial.observation.population.count,5);assert.equal(initial.observation.buildings.length,1);
 assert.ok(Object.values(initial.observation.resources).every(v=>v===0));
@@ -20,6 +19,10 @@ const root=a.snapshot.capture();
 assert.equal(req('init',{seed:37}).ok,false);
 assert.equal(req('snapshot').ok,false);
 assert.equal(req('restore').ok,false);
+assert.equal(req('sites',{building:'missing'}).code,'badArguments');
+assert.equal(req('clearingSites',{tool:'missing'}).code,'badArguments');
+assert.equal(req('legal',{options:{types:7}}).code,'badArguments');
+assert.equal(req('advance',{seconds:1e-8}).ok,false);
 assert.equal(a.snapshot.compare(root,a.snapshot.capture()).equal,true);
 pass('strict real fresh single boot, no private-state commands or restarts');
 
@@ -39,6 +42,14 @@ const batch=req('batch',{actions:[build,invalid,never]});
 assert.equal(batch.ok,false);assert.equal(batch.completed,1);assert.equal(batch.failedAt,1);assert.equal(batch.unattempted,1);assert.equal(batch.results.length,2);
 assert.equal(a.actions.length,1);assert.equal(a.attempts.length,2);assert.equal(a.sim.buildings.length,2);
 assert.equal(a.sim.buildings[0].priority,1);assert.equal(a.attempts[1].receipt.ok,false);
+// A separate real zero-resource compound buildArea has one successful camp;
+ // duplicate/second cells are genuine partial rejections, not extra free camps.
+const area=new Arena();area.dispatch({id:1,op:'init',seed:11});
+const ss=area.dispatch({id:2,op:'sites',building:'gather',limit:4}).sites;
+const p1={x:ss[0][0],z:ss[0][1]},p2={x:ss[1][0],z:ss[1][1]};
+const ar=area.dispatch({id:3,op:'execute',action:{type:'buildArea',building:'gather',rot:ss[0][2],cells:[p1,p1,p2]}});
+assert.ok(ar.ok);assert.equal(area.sim.buildings.length,2);assert.equal(area.actions.length,1);
+assert.ok(area.dispatch({id:4,op:'finish'}).ok);
 const s=a.snapshot.capture();assert.equal(req('execute',{action:invalid}).ok,false);
 assert.equal(a.snapshot.compare(s,a.snapshot.capture()).equal,true);
 assert.equal(req('advance',{seconds:.06}).ok,false);
@@ -67,7 +78,6 @@ assert.equal(cmp.equal,true,JSON.stringify(cmp));
 const finished=req('finish');assert.ok(finished.ok,JSON.stringify(finished.verification));assert.equal(finished.verification.finalSha256,finished.verification.replayedSha256);
 assert.equal(finished.verification.cliComparison.equal,true);assert.equal(finished.verification.receiptMismatch,null);
 assert.equal(a.metrics.boots,1);assert.equal(req('observe').code,'finished');
-const residentMs=performance.now()-started;
 pass('event chunks vs one fixed advance equal complete snapshot; exact root/receipt replay and CLI accepted actions');
 
 const folder=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-arena-test-'));
@@ -75,10 +85,10 @@ try{
  const file=path.join(folder,'state.json');
  const cliArgs=['experiments/play-cli.mjs','--file='+file], cli= (...args)=>{
    const r=spawnSync(process.execPath,[...cliArgs,...args],{encoding:'utf8'});
-   assert.equal(r.status,0,r.stderr||r.stdout);return JSON.parse(r.stdout);
+   assert.equal(r.status,0,r.stderr||r.stdout);coldResponseBytes+=Buffer.byteLength(r.stdout);return JSON.parse(r.stdout);
  };
  const before=performance.now();
- let coldBoots=0, replayTicks=0;
+ let coldBoots=0, replayTicks=0,coldResponseBytes=0;
  function run(...args){if(fs.existsSync(file)){const s=JSON.parse(fs.readFileSync(file,'utf8'));replayTicks+=s.actions.filter(x=>x.type==='advance').reduce((k,x)=>k+Math.round(x.seconds/.05),0);}coldBoots++;return cli(...args);}
  assert.ok(run('init','--seed=11','--tutorial=off').ok);
  assert.ok(run('build','gather',String(spot[0]),String(spot[1]),String(spot[2])).ok);
@@ -86,7 +96,14 @@ try{
  assert.ok(run('advance','1').ok);assert.ok(run('advance','0.1').ok);
  const last=run('status').status, coldMs=performance.now()-before;
  assert.deepEqual(last,JSON.parse(JSON.stringify(compactStatus(a.api))));
- console.log('ARENA-BENCH '+JSON.stringify({residentMs,coldMs,coldBoots,replayTicks,residentTicks:a.metrics.actualTicks,requestBytes:a.metrics.requestBytes,responseBytes:a.metrics.responseBytes,rawObservationBytes:a.metrics.rawObservationBytes,compactObservationBytes:a.metrics.compactObservationBytes,scope:'fixed short sequence, includes trusted verification in resident time'}));
+ const requests=[{op:'init',seed:11},{op:'execute',action:build},...([t,t2,1,.1].map(seconds=>({op:'advance',seconds}))),{op:'observe'},{op:'finish'}].map((r,i)=>({...r,id:i+1}));
+ const input=requests.map(JSON.stringify).join('\n')+'\n';
+ const rs=performance.now(),resident=spawnSync(process.execPath,['experiments/arena.mjs'],{encoding:'utf8',input});
+ const residentWallMs=performance.now()-rs;assert.equal(resident.status,0,resident.stderr);
+ const responses=resident.stdout.trim().split('\n').map(JSON.parse);assert.equal(responses.length,8);assert.ok(responses.every(r=>r.ok));
+ const end=responses.at(-1),m=end.metrics;assert.ok(end.verification.ok);
+ assert.equal(m.actualTicks,a.metrics.actualTicks);assert.equal(responses.at(-2).observation.time,last.time);
+ console.log('ARENA-BENCH '+JSON.stringify({residentWallMs,residentPlayEngineMs:m.engineMs,coldMs,coldBoots,replayTicks,residentBoots:m.boots,residentTicks:m.actualTicks,requestBytes:m.requestBytes,responseBytes:m.responseBytes,rawObservationBytes:m.rawObservationBytes,compactObservationBytes:m.compactObservationBytes,coldResponseBytes,scope:'same fixed seven commands in actual subprocesses; resident wall additionally includes one trusted two-boot verification'}));
 }finally{fs.rmSync(folder,{recursive:true,force:true});}
 pass('real cold CLI subprocess commands produce exactly the same public terminal status');
 

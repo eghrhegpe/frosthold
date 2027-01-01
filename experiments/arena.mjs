@@ -18,9 +18,11 @@ const fail = (error,code='badArguments') => ({ok:false,code,error});
 const round = x => Number(x.toFixed(2));
 const dt = .05, maxTicks = 72000, epsilon = 1e-7;
 const toTicks = s => typeof s === 'number' && Number.isFinite(s) && s > 0 &&
-  s <= maxTicks*dt && Math.abs(s/dt-Math.round(s/dt))<=1e-6 ? Math.round(s/dt) : null;
-const deliveryKeys = ['food','rawGrain','wood','stone','firewood','ore','tool','tools','flour','bread','leather','clothes'];
+  s <= maxTicks*dt && Math.round(s/dt)>=1 && Math.abs(s/dt-Math.round(s/dt))<=1e-6 ? Math.round(s/dt) : null;
+const deliveryKeys = ['food','rawGrain','wood','stone','firewood','ore','tools','flour','bread','leather','clothes'];
 const riskKeys = ['food','firewood','health','tools'];
+const plainObject = o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const validLimit = n=>n===undefined||(Number.isSafeInteger(n)&&n>=1&&n<=64);
 const allowedOps = ['init','observe','legal','sites','clearingSites','roadPath','explain','execute','batch','advance','finish'];
 function sourceMetadata(){
   const git = (...args) => execFileSync('git',args,{cwd:new URL('../',import.meta.url),encoding:'utf8'}).trim();
@@ -65,7 +67,7 @@ export function compareIndependent(snapshot,a,b){
 export class Arena {
   constructor({ledgerPath=null}={}){
     this.ledgerPath=ledgerPath;
-    this.entries=[];this.actions=[];this.attempts=[];this.closed=false;
+    this.entries=[];this.actions=[];this.attempts=[];this.closed=false;this.startedAt=Date.now();
     this.metrics={boots:0,actualTicks:0,advanceCalls:0,queryCalls:0,observationCalls:0,rawObservationBytes:0,compactObservationBytes:0,requestBytes:0,responseBytes:0,engineMs:0,firstFoodDeliveryAt:null,foodZeroSampleSecondsAfterFirstDelivery:0,foodZeroSamplingStepSeconds:1};
   }
   view(mode='compact'){
@@ -89,17 +91,18 @@ export class Arena {
     const o=this.view();
     if(o.materialVersion!==2||o.frontierVersion!==1||o.time!==0||o.population.count!==5||
       Object.values(o.resources).some(n=>n!==0)||o.buildings.length!==1||o.buildings[0].type!=='hall'||o.buildings[0].progress!==0||
-      this.sim.groundLots.length||this.sim.grid.some(t=>t.road||t.roadSite)||Object.values(this.sim.deliveries).some(n=>n!==0)){
+      Object.values(this.sim.resources.foodTypes||{}).some(n=>n!==0)||this.sim.groundLots.length||this.sim.grid.some(t=>t.road||t.roadSite)||Object.values(this.sim.deliveries).some(n=>n!==0)){
       this.closed=true;throw Error('Arena requires the real strict zero-resource opening');
     }
     this.initial=o;
     return {ok:true,mode:'A',seed,observation:o,protocol:1};
   }
   attempt(action){
-    const before=this.sim.gameTime;
+    const before=this.sim.gameTime,beforeState=this.snapshot.capture();
     const receipt=this.api.execute(action);
     const tried={action:clone(action),receipt:clone(receipt),before:round(before),after:round(this.sim.gameTime)};
     this.attempts.push(tried);
+    if(!receipt.ok&&!this.snapshot.compare(beforeState,this.snapshot.capture()).equal)throw Error('rejected GameAPI action changed simulation state');
     if(receipt.ok)this.actions.push(clone(action));
     return receipt;
   }
@@ -139,17 +142,18 @@ export class Arena {
         this.actions.push(action);this.attempts.push({action,receipt:clone(receipt),before:round(before),after:round(this.sim.gameTime)});
         actual+=elapsed;this.metrics.actualTicks+=elapsed;
         if(hadFirst&&zero)this.metrics.foodZeroSampleSecondsAfterFirstDelivery+=elapsed*dt;
-        if(!hadFirst&&(this.sim.deliveries.food||0)>epsilon)this.metrics.firstFoodDeliveryAt=round(this.sim.gameTime);
+        if(!hadFirst&&((this.sim.deliveries.food||0)+(this.sim.deliveries.rawGrain||0))>epsilon)this.metrics.firstFoodDeliveryAt=round(this.sim.gameTime);
       }
       const after=signal(this.sim,u);
       if(detected(u,baseline,after)){event={...u,before:baseline,after,observedAt:round(this.sim.gameTime)};break;}
       if(elapsed!==n){stalled=true;break;}
     }
     return {ok:true,result:{requested:req.seconds,advanced:round(actual*dt),ticks:actual,time:round(this.sim.gameTime),
-      stop:event?'event':stalled?'stalled':'limit',event,eventSampleSeconds:chunkTicks*dt},observation:this.view()};
+      stop:event?'event':stalled?'stalled':'limit',event,eventSampleSeconds:Math.min(chunkTicks,20)*dt},observation:this.view()};
   }
   verify(){
     const final=this.snapshot.capture();
+    this.finalCheckpoint=final;
     const cold=bootGame(this.seed,{tutorial:false});
     const restore=cold.snapshot.restore(this.root);
     const initial=restore.ok?cold.snapshot.compare(this.root,cold.snapshot.capture()):restore;
@@ -174,6 +178,7 @@ export class Arena {
     const observation=this.view(),verification=this.verify();
     this.closed=true;
     this.final={observation,deliveries:clone(this.sim.deliveries),verification};
+    this.metrics.wallSeconds=(Date.now()-this.startedAt)/1000;
     return {ok:verification.ok,observation,verification,metrics:{...this.metrics}};
   }
   handle(req){
@@ -183,10 +188,18 @@ export class Arena {
     if(!this.host)return fail('initialize first','notInitialized');
     switch(req.op){
       case 'observe': this.metrics.queryCalls++;return {ok:true,observation:this.view(req.mode)};
-      case 'legal': this.metrics.queryCalls++;return {ok:true,legal:this.api.legalActions(req.options??{})};
-      case 'sites': this.metrics.queryCalls++;return {ok:true,building:req.building,sites:this.api.sites(req.building,Math.min(64,Math.max(1,req.limit??8)))};
-      case 'clearingSites':this.metrics.queryCalls++;return {ok:true,tool:req.tool,sites:this.api.clearingSites(req.tool,Math.min(64,Math.max(1,req.limit??8)))};
-      case 'roadPath':this.metrics.queryCalls++;return {ok:true,path:this.api.roadPath(req.from,req.to)};
+      case 'legal':{
+        const o=req.options??{};
+        if(!plainObject(o)||(o.types!==undefined&&(!Array.isArray(o.types)||o.types.some(t=>typeof t!=='string')))||(o.siteLimit!==undefined&&(!Number.isInteger(o.siteLimit)||o.siteLimit<0||o.siteLimit>12))||(o.sites!==undefined&&typeof o.sites!=='boolean'))return fail('invalid legal options');
+        this.metrics.queryCalls++;return {ok:true,legal:this.api.legalActions(o)};
+      }
+      case 'sites':
+        if(typeof req.building!=='string'||!Object.hasOwn(this.sim.buildingDefs,req.building)||!validLimit(req.limit))return fail('unknown building or invalid limit');
+        this.metrics.queryCalls++;return {ok:true,building:req.building,sites:this.api.sites(req.building,req.limit??8)};
+      case 'clearingSites':
+        if(!['quarry','fell','clearLand'].includes(req.tool)||!validLimit(req.limit))return fail('unknown clearing tool or invalid limit');
+        this.metrics.queryCalls++;return {ok:true,tool:req.tool,sites:this.api.clearingSites(req.tool,req.limit??8)};
+      case 'roadPath':this.metrics.queryCalls++;return this.api.roadPath(req.from,req.to);
       case 'explain':this.metrics.queryCalls++;return this.api.explain(req.target);
       case 'execute':return this.execute(req);
       case 'batch':return this.batch(req);
@@ -214,7 +227,9 @@ export class Arena {
     if(!this.ledgerPath)return;
     const doc={format:'frosthold-arena-v1',mode:'A',source:this.meta,seed:this.seed,initial:this.initial,
       requests:this.entries,attempts:this.attempts,acceptedActions:this.actions,
-      final:this.final??null,metrics:{...this.metrics}};
+      final:this.final??null,metrics:{...this.metrics},
+      // Only after terminal finish. Never a public player response or a new init input.
+      ...(this.final?{trustedCheckpoint:{initial:this.root,final:this.finalCheckpoint}}:{})};
     const tmp=this.ledgerPath+'.tmp';fs.writeFileSync(tmp,JSON.stringify(doc,null,2)+'\n');fs.renameSync(tmp,this.ledgerPath);
   }
 }
