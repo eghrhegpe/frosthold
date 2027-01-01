@@ -49,7 +49,7 @@
 | 真实短计划 `test-plan changed --base=origin/main` 冷缓存（临时 `--cache-dir`） | selector 6697ms、budget 405ms、python-contracts 4099ms，failed=0 | 墙钟 13186ms（运行内 `wallMs=12388ms`） |
 | 同一真实短计划第二次（热缓存） | selector/python-contracts 复用，budget(`noReuse`) 实跑 395ms；时间加权缓存命中率 100%（5/5 可缓存估时秒），缓存节约历史实测 10796ms，选测节约率 99.48%，综合节约率 99.91% | 墙钟 2300ms（运行内 `wallMs=1410ms`） |
 
-说明：估时来自矩阵秒数，命中率按估时加权；墙钟包含 Node 启动/进程与构建，均有单列。以上冷/热实测在合并最新 `origin/main`（含并行 speed 契约与场景断言修复）后的最终树上执行。未运行完整 core、browser、五年模拟、release；未修改生产代码或 golden。
+说明：估时来自矩阵秒数，命中率按估时加权；墙钟包含 Node 启动/进程与构建，均有单列。以上冷/热实测在合并最新 `origin/main`（含并行 speed 契约与场景断言修复）后的最终树上执行。最终有效验证只运行上述短契约与短计划；期间有一次在未同步最新 `origin/main` 前误用较新远端提交作 base，触发旧树上的 core（523/524，非本轮目标）并已中止后续 browser-pages，同步最新 main 后重跑短计划全部通过。未修改生产代码或 golden。
 
 ## 重点审查位置与剩余风险
 
