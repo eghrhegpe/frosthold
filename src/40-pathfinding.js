@@ -132,7 +132,7 @@ function stockpileApproach(v,anyStore=false){
  // Search all food stops in one weighted traversal, including shared fallback stops.
  const extra=[];
  if(v.lot?.foodKind)for(const b of buildings){
-  if(b.type!=='granary'||b.progress!==1||!eligible(b))continue;
+  if((b.type!=='granary'&&b.type!=='barn')||b.progress!==1||!eligible(b))continue;
   for(const side of [-1,1])for(const offset of [-.5,.5]){
    extra.push({x:b.x+side*1.5,z:b.z+offset,store:b},{x:b.x+offset,z:b.z+side*1.5,store:b});
   }

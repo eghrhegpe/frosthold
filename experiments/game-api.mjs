@@ -62,7 +62,7 @@ globalThis.__sim = {
   },
   get savedRaw(){return localStorage.getItem(saveSlot)}, get forestProbe(){return globalThis.__forestProbe}, get experimentProbe(){return globalThis.__experimentProbe}, set routeSeed(v){seed=v},
   get saveSlot(){return saveSlot},
-  save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld, seedBuild, spawnVillager, assignIdle,
+  save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld, seedBuild, spawnVillager, assignIdle, stockpileApproach, storageRoom,
   totalGrain, totalFlour, goalState, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot, buildingInputTotal,
   get treeRecords(){return treePositions}, get removedTrees(){return removedForest}, get saplingIds(){return saplings}, get stumps(){return stumps},
   lumberApproach, forestryPlan, forestMatureIn, forestReservedIds,
