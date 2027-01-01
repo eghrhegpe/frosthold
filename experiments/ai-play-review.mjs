@@ -8,7 +8,7 @@
 // 输出：每个种子一条结果（人口、粮食、挑战结果、指标与年度轨迹）；--verify 用全新世界按动作时点重放并核对终局。
 import fs from 'node:fs';
 import { bootGame } from './game-api.mjs';
-import { compactView } from './ai-view.mjs';
+import { compactViewWithRaw } from './ai-view.mjs';
 
 const args = process.argv.slice(2);
 const arg = (name, def) => { const a = args.find(x => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : def; };
@@ -26,8 +26,9 @@ const round = (v, d = 2) => Number.isFinite(v) ? Number(v.toFixed(d)) : v;
 export function playChallenge({ seed = 11, opening = 'house', dt = 10, verbose = false, variantPatch = null } = {}) {
   const { api } = bootGame(seed, variantPatch ? { challenge: true, variantPatch } : { challenge: true });
   const DT = dt, log = [], years = [], seenYears = new Set();
+  // 历史报告 legalActionsMax 统计全目录；本版本只查询建造，使用明确的新名称，不伪造全目录值。
   const metrics = { ticks: 0, rawObserveBytesMax: 0, rawObserveBytesSum: 0, viewBytesMax: 0, viewBytesSum: 0,
-    legalActionsMax: 0, legalCalls: 0, legalMs: 0, advanceMs: 0, actions: 0, rejects: 0, blockedNotes: 0 };
+    legalActionsScope: 'build', legalBuildActionsMax: 0, legalCalls: 0, legalMs: 0, advanceMs: 0, actions: 0, rejects: 0, blockedNotes: 0 };
   const noteAt = {};
   let lastLegal = null, lastLegalTime = -1;
   let quarryQueued = 0, lastStone = 0;
@@ -37,12 +38,12 @@ export function playChallenge({ seed = 11, opening = 'house', dt = 10, verbose =
     const time = api.observe().time;
     if (lastLegalTime !== time) {
       const t0 = performance.now();
-      lastLegal = api.legalActions({ sites: false }).actions;
+      lastLegal = api.legalActions({ sites: false, types: ['build'] }).actions;
       metrics.legalMs += performance.now() - t0; metrics.legalCalls++;
-      metrics.legalActionsMax = Math.max(metrics.legalActionsMax, lastLegal.length);
+      metrics.legalBuildActionsMax = Math.max(metrics.legalBuildActionsMax, lastLegal.length);
       lastLegalTime = time;
     }
-    return lastLegal.filter(a => a.type === 'build');
+    return lastLegal;
   };
   const act = (action, reason) => {
     lastLegalTime = -1; lastLegal = null; // 状态版本只能由调用方自己作废：observe().time 在同一 tick 内不变
@@ -88,7 +89,7 @@ export function playChallenge({ seed = 11, opening = 'house', dt = 10, verbose =
 
   const plotTargets = [[0, 15], [360, 20], [720, 25], [1000, 30]];
   while (true) {
-    const view = compactView(api);
+    const { raw, view } = compactViewWithRaw(api);
     if (view.t >= END - 1e-6) break;
     const t = view.t;
     if (!seenYears.has(view.year)) {
@@ -98,7 +99,6 @@ export function playChallenge({ seed = 11, opening = 'house', dt = 10, verbose =
         stone: round(view.resources.stone), tools: round(view.resources.tools), plots: view.counts.plot?.complete || 0,
         houses: view.counts.house?.complete || 0, storage: round(view.storage.utilization, 3) });
     }
-    const raw = api.observe();
     const rawBytes = JSON.stringify(raw).length, viewBytes = JSON.stringify(view).length;
     metrics.ticks++; metrics.rawObserveBytesSum += rawBytes; metrics.rawObserveBytesMax = Math.max(metrics.rawObserveBytesMax, rawBytes);
     metrics.viewBytesSum += viewBytes; metrics.viewBytesMax = Math.max(metrics.viewBytesMax, viewBytes);
@@ -211,7 +211,7 @@ if (isMain) {
     if (!jsonOut) {
       const m = r.metrics, f = r.final;
       console.log(`seed=${seed} opening=${opening} pop=${f.pop}/${f.cap} food=${f.food} wood=${f.wood} firewood=${f.firewood} stone=${f.stone} tools=${f.tools} storage=${Math.round(f.storage * 100)}% challenge=${JSON.stringify(r.challenge.result)} stable=${r.challenge.stable}`);
-      console.log(`  metrics ticks=${m.ticks} actions=${m.actions} rejects=${m.rejects} blockedNotes=${m.blockedNotes} rawObserve avg=${(m.rawObserveBytesAvg / 1024).toFixed(1)}KB max=${(m.rawObserveBytesMax / 1024).toFixed(1)}KB total=${(m.rawObserveBytesSum / 1048576).toFixed(2)}MB viewAvg=${(m.viewBytesAvg / 1024).toFixed(1)}KB max=${(m.viewBytesMax / 1024).toFixed(1)}KB legalMax=${m.legalActionsMax} legalCalls=${m.legalCalls} legalMs=${m.legalMs.toFixed(0)} advanceMs=${m.advanceMs.toFixed(0)}${r.verify ? ' verify=' + JSON.stringify(r.verify) : ''}`);
+      console.log(`  metrics ticks=${m.ticks} actions=${m.actions} rejects=${m.rejects} blockedNotes=${m.blockedNotes} rawObserve avg=${(m.rawObserveBytesAvg / 1024).toFixed(1)}KB max=${(m.rawObserveBytesMax / 1024).toFixed(1)}KB total=${(m.rawObserveBytesSum / 1048576).toFixed(2)}MB viewAvg=${(m.viewBytesAvg / 1024).toFixed(1)}KB max=${(m.viewBytesMax / 1024).toFixed(1)}KB legalBuildMax=${m.legalBuildActionsMax} legalCalls=${m.legalCalls} legalMs=${m.legalMs.toFixed(0)} advanceMs=${m.advanceMs.toFixed(0)}${r.verify ? ' verify=' + JSON.stringify(r.verify) : ''}`);
       console.log('  ' + r.years.map(y => `Y${y.year}:${y.pop}/${y.cap} pop food ${y.food} wood ${y.wood} fw ${y.firewood} plots ${y.plots} houses ${y.houses}`).join(' | '));
     }
   }

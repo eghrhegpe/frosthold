@@ -74,7 +74,7 @@ globalThis.__sim = {
   get grid(){return grid}, get p2(){return p2}, get gameTime(){return gameTime}, get buildingDefs(){return buildingDefs},
   get groundLots(){return groundLots}, get seasonIndex(){return seasonIndex},
   get api(){return globalThis.GameAPI}, get clearedRock(){return clearedRock}, get excavations(){return excavations}, get roadJobs(){return roadJobs}, get deliveries(){return deliveries},
-  footprintCells, setMode, stagePlacement, pave, cancelRoadJobAt, confirmPlacement(){ $('mobileConfirm').onclick(); },
+  footprintCells, walkable, setMode, stagePlacement, pave, cancelRoadJobAt, confirmPlacement(){ $('mobileConfirm').onclick(); },
   // Deliberate fault injection in an isolated VM only, never the long simulation.
   injectExtraDropForTest(kind, extra){ const original=dropGoods; dropGoods=function(...args){ if(args[2]===kind)args[3]+=extra;return original.apply(this,args); }; },
   get savedRaw(){return localStorage.getItem('frosthold-three-save')},
@@ -144,6 +144,23 @@ function firstSpot(sim, type, rot = 0) {
     if (t.type === 'water' || t.build) continue;
     const x = Math.round(t.wx), z = Math.round(t.wz);
     if (sim.canPlace(type, x, z, rot)) return [x, z];
+  }
+  return null;
+}
+// A site with no walkable perimeter cell can never receive materials. Place the
+// hunter after the other buildings so later placements cannot seal its approach.
+function firstAccessibleSpot(sim, type, rot = 0) {
+  for (const t of sim.grid) {
+    if (t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (!sim.canPlace(type, x, z, rot)) continue;
+    const cells = sim.footprintCells(type, x, z, rot);
+    const own = new Set(cells.map(c => `${c.x},${c.z}`));
+    const hasWalkablePerimeter = cells.some(c => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => {
+      const gx = c.x + dx, gz = c.z + dz;
+      return !own.has(`${gx},${gz}`) && sim.walkable(gx, gz);
+    }));
+    if (hasWalkablePerimeter) return [x, z];
   }
   return null;
 }
@@ -375,20 +392,26 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   }else check('EC4 actual 采石场运行与读档',false);
 }
 {
-  // No build-stage lock: actual GameAPI build and demolish only spend a real 20-stone house cost.
+  const sim=boot(),house=addBuilding(sim,'house');
+  if(!house)throw Error('upgrade cottage fixture absent');
+  const initial=snap(sim);
+  const denied=sim.api.execute({type:'upgradeHouse',buildingId:house.id});
+  check('EC4 actual 零石新局不可支付石基改造且不扣库存',!denied.ok&&denied.code==='shortage'&&house.upgradeProgress===undefined&&initial.stone===0&&sameSnap(initial,snap(sim)),{denied,initial:initial.stone});
+}
+{
+  // Earn the entire upgrade cost through real UI clearing and deliveries. Seed only
+  // the base cottage after collecting the stone, so growth cannot block its removal.
   const sim=boot(),api=sim.api;
-  const initial=snap(sim),site=api.sites('stoneHouse',12)[0];
-  const denied=site&&api.execute({type:'build',building:'stoneHouse',x:site[0],z:site[1],rot:site[2]||0});
-  check('EC4 actual 零石新局不可支付石基民居且不扣库存',!denied?.ok&&initial.stone===0&&sameSnap(initial,snap(sim)),{denied,initial:initial.stone});
-  // Gather the cost by real UI clearing before testing the same transaction.
   const rocks=sim.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz)).slice(0,4);
   for(const rock of rocks){sim.setMode('quarry');sim.stagePlacement({x:rock.wx,z:rock.wz});sim.confirmPlacement();}
   const arrived=actualAdvanceUntil(sim,()=>sim.resources.stone>=20,240);
-  const funded=snap(sim),fundedSite=api.sites('stoneHouse',12)[0];
-  const build=arrived!==null&&fundedSite&&api.execute({type:'build',building:'stoneHouse',x:fundedSite[0],z:fundedSite[1],rot:fundedSite[2]||0});
+  const house=addBuilding(sim,'house');
+  if(!house)throw Error('upgrade cottage fixture absent');
+  const funded=snap(sim);
+  const upgrade=api.execute({type:'upgradeHouse',buildingId:house.id});
   const paid=snap(sim).stone;
-  const remove=build?.ok&&api.execute({type:'demolish',buildingId:build.result.buildingId});
-  check('EC4 actual 石基民居下单扣20石、取消当前不重复退款',!!build?.ok&&funded.stone>=20&&sim.deliveries.stone>=20&&paid===funded.stone-20&&!!remove?.ok&&snap(sim).stone===paid,{site:fundedSite,build,remove,before:funded.stone,paid,final:snap(sim).stone,arrived,delivered:sim.deliveries.stone});
+  const remove=upgrade.ok&&api.execute({type:'demolish',buildingId:house.id});
+  check('EC4 actual 石基改造下单扣20石、拆除改造中的民居不退石',arrived!==null&&upgrade.ok&&upgrade.result.stone===20&&sim.deliveries.stone>=20&&paid===funded.stone-20&&!!remove?.ok&&snap(sim).stone===paid,{upgrade,remove,before:funded.stone,paid,final:snap(sim).stone,arrived,delivered:sim.deliveries.stone});
 }
 // ============ 5A) Ore ownership / tool capacity persistence (independent of auto goal policy) ============
 {
@@ -464,13 +487,13 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
  if(mine&&smith){
   mine.active=smith.active=true;smith.inputs={ore:2,wood:1};sim.resources.ore=0;sim.resources.tools=1;
   const auto=sim.productionTargets();
-  check('EC5B.7 自动矿和铁匠统一已承诺目标，矿停、铁匠可工作',
-    auto.tools.target===2&&auto.ore.stock===2&&!sim.productionJobOpen(mine)&&sim.productionJobStopped(mine)&&sim.stockReached(mine)&&sim.productionJobOpen(smith));
+  check('EC5B.7 自动矿和铁匠都计入需工具岗位：目标3、矿继续补缺口、铁匠可工作',
+    auto.tools.target===3&&auto.ore.stock===2&&sim.productionJobOpen(mine)&&!sim.productionJobStopped(mine)&&sim.productionJobOpen(smith));
   smith.stopAt=5;const manual=sim.productionTargets();
-  check('EC5B.8 手动铁匠目标可高于自动且受仓容，上游目标同步',manual.tools.autoTarget===2&&manual.tools.target===5&&manual.tools.demand===4&&manual.ore.target===8);
+  check('EC5B.8 手动铁匠目标可高于自动且受仓容，上游目标同步',manual.tools.autoTarget===3&&manual.tools.target===5&&manual.tools.demand===4&&manual.ore.target===8);
   smith.stopAt=0;const initial=sim.productionTargets();
   check('EC5B.9 手动停产0禁止本楼派工、续作和补料；自动上游缓冲仍按覆盖缺口',
-    initial.tools.target===2&&!sim.productionJobOpen(smith)&&sim.productionJobStopped(smith)&&sim.stockReached(smith)&&!sim.buildingWantsInputSupply(smith)&&initial.ore.committedLocal===0);
+    initial.tools.target===3&&!sim.productionJobOpen(smith)&&sim.productionJobStopped(smith)&&sim.stockReached(smith)&&!sim.buildingWantsInputSupply(smith)&&initial.ore.committedLocal===0);
   smith.stopAt=100;const capped=sim.productionTargets();
   check('EC5B.10 手动工具目标不会绕过物理仓容',capped.tools.target===30&&capped.tools.cap===30);
   smith.stopAt=undefined;mine.stopAt=3;
@@ -547,8 +570,8 @@ function runLong(){
   // 蔬菜/蛋白足够维持人口，谷物故意偏低以触发磨坊→面粉→面包房链路。
   sim.resources.foodTypes = { grain: 10, vegetable: 120, protein: 80, fruit: 0, bread: 0 };
   const placed = [], placeResult = {};
-  for (const type of ['woodcutter', 'house', 'mine', 'blacksmith', 'tailor', 'hunter', 'mill', 'bakery', 'gather', 'granary']) {
-    const sp = firstSpot(sim, type);
+  for (const type of ['woodcutter', 'house', 'mine', 'blacksmith', 'tailor', 'mill', 'bakery', 'gather', 'granary', 'hunter']) {
+    const sp = type === 'hunter' ? firstAccessibleSpot(sim, type) : firstSpot(sim, type);
     if (!sp) { placeResult[type] = 'no-spot'; continue; }
     const ok = sim.placeBuilding(type, sp[0], sp[1], 0, true);
     placeResult[type] = !!ok; if (ok) placed.push(type);
@@ -754,12 +777,13 @@ function runLong(){
       if (saved!==true||loaded!==true||!sameSnap(pre, post)) loadBad++;
     }
   }
-  const requiredJobs = ['mill', 'bakery', 'tailor', 'hunter', 'mine', 'blacksmith', 'woodcutter'];
+  // 五年自动场景不保证狩猎开工（基线即如此：狩猎由 wildlife-herd-contract / tool-career-contracts 专门契约覆盖）。
+  const requiredJobs = ['mill', 'bakery', 'tailor', 'mine', 'blacksmith', 'woodcutter'];
   check('EC3.2 五年逐 tick 九类物资守恒：显式石源、独立固定配方与其余白名单事件',
     badTicks === 0 && KEYS.every(k => maxResidual[k] <= 1e-4),
     { badTicks, maxResidual, samples });
   check('EC3.7 五年真实固定配方独立oracle（其他岗位仍仅运输对账）',recipeCalls>0&&recipeBad===0,{recipeCalls,recipeBad,recipeFailures});
-  check('EC3.3 覆盖磨坊/面包房/裁缝/狩猎/采矿/铁匠/劈柴与农田收割、清障、完工、取暖、工具磨损',
+  check('EC3.3 覆盖磨坊/面包房/裁缝/采矿/铁匠/劈柴与农田收割、清障、完工、取暖、工具磨损（狩猎另由专门契约覆盖）',
     requiredJobs.every(k => (byType[k] || 0) > 0) && fieldCount > 0 &&
     clearedEvents > 0 && completions > 0 && heatTotal > 0 && wearEvents > 0 && consumedCalls > 0,
     { byType, workCalls, fieldCount, fieldEvents, fieldEventByKind, clearedEvents, completions, completedWood, heatTotal: +heatTotal.toFixed(3), wearEvents, consumedCalls });

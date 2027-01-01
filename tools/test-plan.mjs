@@ -22,6 +22,14 @@ export function diffPaths(base='HEAD~1',cwd=root){
  const files=[...new Set([...paths(git(['diff','--name-only','-z','--no-renames',resolved,head],cwd)),...paths(git(['diff','--name-only','-z','--no-renames','HEAD'],cwd)),...paths(git(['ls-files','--others','--exclude-standard','-z'],cwd))])].sort();
  return {head,base:resolved,tree:git(['rev-parse','HEAD^{tree}'],cwd).trim(),branch,dirty:git(['status','--porcelain','-z'],cwd)!=='',files};
 }
+// Only fold plain external audit commands running the very same HTML. The
+// runner must attest each folded scenario in this invocation; no cached pass.
+const fullAudit=['python3','tests/audit.py','frosthold-threejs.html'];
+const auditScenario=/^s[1-9]\d*$/;
+const requiredAuditPrefix='--require-scenarios=';
+function plainAuditGroup(g){
+ return g?.external===true&&g.commands?.length===1&&Object.keys(g).every(k=>['id','external','commands','coverage','seconds'].includes(k))&&Object.keys(g.coverage||{}).every(k=>k==='mode')&&fullAudit.every((v,i)=>g.commands[0]?.[i]===v);
+}
 function validPath(p){return typeof p==='string'&&p.length>0&&!path.isAbsolute(p)&&!p.split('/').includes('..');}
 export function select(files,mode='changed',m=matrix){
  const selected=new Set(),reasons={},unknown=[],deferredReasons={};let conservative=false;
@@ -46,9 +54,24 @@ export function select(files,mode='changed',m=matrix){
    if(!selected.has(id))(deferredReasons[id]??=[]).push(p+': '+r.reason);
   }
  }
+ // Only a full browser audit already required by this exact plan can
+ // absorb narrower groups. Differently configured groups remain independent.
+ const covered={},requiredScenarios=new Set();
+ const all=m.groups.find(g=>g.id==='browser');
+ if(selected.has('browser')&&plainAuditGroup(all)&&all.commands[0].length===fullAudit.length){
+  for(const g of m.groups){
+   if(!selected.has(g.id)||!g.id.startsWith('browser-')||!plainAuditGroup(g))continue;
+   const names=g.commands[0].slice(fullAudit.length);
+   if(!names.length||new Set(names).size!==names.length||!names.every(n=>typeof n==='string'&&auditScenario.test(n)&&!requiredScenarios.has(n)))continue;
+   for(const n of names)requiredScenarios.add(n);
+   covered[g.id]={id:g.id,coveredBy:'browser',scenarios:names,reasons:reasons[g.id],reason:'scheduled in the same full browser audit; no independent pass claim'};
+   selected.delete(g.id);
+  }
+ }
+ const required=[...requiredScenarios];
  const deferred=m.groups.filter(g=>deferredReasons[g.id]).map(g=>({id:g.id,status:'pending-formal-gate',requiredMode:m.full.includes(g.id)?'full':'release',estimatedSeconds:g.seconds,reasons:deferredReasons[g.id]}));
  const pending=new Map(deferred.map(g=>[g.id,g]));
- return {selected:m.groups.filter(g=>selected.has(g.id)).map(g=>({...g,reasons:reasons[g.id]})),skipped:m.groups.filter(g=>!selected.has(g.id)).map(g=>pending.has(g.id)?{...pending.get(g.id),reason:'affected; pending formal gate; no new pass claim'}:{id:g.id,reason:'not selected; no new pass claim'}),deferred,unknown,conservative};
+ return {selected:m.groups.filter(g=>selected.has(g.id)).map(g=>({...g,...(g.id==='browser'&&required.length?{commands:[[...fullAudit,requiredAuditPrefix+required.join(',')]],covers:Object.keys(covered)}:{}),reasons:reasons[g.id]})),skipped:m.groups.filter(g=>!selected.has(g.id)).map(g=>pending.has(g.id)?{...pending.get(g.id),reason:'affected; pending formal gate; no new pass claim'}:covered[g.id]||{id:g.id,reason:'not selected; no new pass claim'}),deferred,unknown,conservative};
 }
 function globRegex(pattern){const esc=pattern.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'§§').replace(/\*/g,'[^/]*').replace(/§§/g,'.*').replace(/\?/g,'[^/]');return new RegExp('^'+esc+'$');}
 export function createHasher(cwd=root){
@@ -100,7 +123,17 @@ export function resultOK(argv,status,output){
  if(status!==0||typeof output!=='string'||!output.trim()||/^\s*(?:FAIL|SKIP|ERROR)(?:\s|:)/m.test(output))return false;
  if(argv.includes('--longrun')){const m=output.match(/^LONGRUN-SUMMARY (.+)$/m);if(!m)return false;try{const r=JSON.parse(m[1]);return r.map(x=>x.years).join(',')==='1,5,10'&&r.every(x=>x.freeClean&&x.chalClean&&x.diffs===0&&x.loadDiffs===0&&x.final.pop>0);}catch{return false;}}
  if(argv.includes('tests/core.mjs')&&argv.includes('--parallel-core')){const m=output.match(/CORE SUMMARY: (\d+)\/(\d+) passed/);return !!m&&Number(m[1])>0&&m[1]===m[2];}
- if(argv.includes('tests/audit.py')){const m=output.match(/SUMMARY: (\d+)\/(\d+) passed; (\d+) failed/);return !!m&&Number(m[1])>0&&m[1]===m[2]&&m[3]==='0';}
+ if(argv.includes('tests/audit.py')){
+  const m=output.match(/SUMMARY: (\d+)\/(\d+) passed; (\d+) failed/);
+  if(!m||Number(m[1])<=0||m[1]!==m[2]||m[3]!=='0')return false;
+  const requirements=argv.filter(a=>a.startsWith(requiredAuditPrefix));
+  if(!requirements.length)return true;
+  const rows=[...output.matchAll(/^AUDIT REQUIRED (.+)$/gm)];
+  if(requirements.length!==1||rows.length!==1)return false;
+  const names=requirements[0].slice(requiredAuditPrefix.length).split(',');
+  if(!names.every(n=>auditScenario.test(n))||new Set(names).size!==names.length)return false;
+  try{return JSON.stringify(JSON.parse(rows[0][1]))===JSON.stringify(names);}catch{return false;}
+ }
  if(argv.includes('tests/check_align.py'))return /ALIGN SUMMARY: [1-9]\d* ok, 0 bad, pageerrors: \[\]/.test(output);
  if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
  if(argv.includes('tests/economy-conservation.mjs')){
@@ -124,6 +157,44 @@ export function resultOK(argv,status,output){
    return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
   }catch{return false;}
  }
+ if(argv.includes('tests/save-reliability.mjs')){
+  const lines=output.trimEnd().split(/\r?\n/), rows=lines.filter(l=>/^PASS(?:\s|:)/.test(l));
+  const expected=[
+   "PASS SR1 normal native state roundtrip preserves world ID/seed/RNG/resources/challenge and schedules autosave",
+   "PASS SR2 native roster survives temporarily reduced housing on cold and in-process reads",
+   "PASS SR3 a smaller native roster is restored exactly without issuing old-runtime stock refunds",
+   "PASS SR4 explicit empty native roster is not replaced with five starter villagers",
+   "PASS SR5 uncorroborated legacy scalar count stays capped and absent count defaults to five",
+   "PASS SR6 impossible scalar and contradictory native roster fail closed before allocation",
+   "PASS SR7 storage write throws: explicit false; old bytes untouched; retry succeeds only on real write",
+   "PASS SR8 invalid save preserved malformed JSON",
+   "PASS SR9 invalid save preserved JSON null",
+   "PASS SR10 invalid save preserved JSON array",
+   "PASS SR11 invalid save preserved empty object",
+   "PASS SR12 invalid save preserved invalid map width",
+   "PASS SR13 invalid save preserved invalid tree identity",
+   "PASS SR14 getItem SecurityError does not select fallback or create new save",
+   "PASS SR15 late p2.onLoad fault after real state restoration invokes rollback, rejects in-load save and blocks failed boot; reload recovers",
+   "PASS SR16 persistent late hook failure also prevents all writes when rollback itself fails",
+   "PASS SR17 failed runtime load leaves original target bytes and inhibits already-installed autosave until actual successful load",
+   "PASS SR18 direct new=1 with existing world stays blocked and never deletes; deliberately cleared boot works",
+   "PASS SR19 explicit newWorld removes slot only on successful storage delete",
+   "PASS SR20 newWorld from a challenge-attached world opens a free-mode world (no first30 in boot query)",
+   "PASS SR21 legacy slot only selected if unified key absent; malformed unified never falls back"
+  ];
+  return lines.at(-1)==='SAVE RELIABILITY SUMMARY: 21/21 passed'&&lines.filter(l=>l.startsWith('SAVE RELIABILITY SUMMARY:')).length===1&&rows.length===expected.length&&rows.every((row,i)=>row===expected[i]);
+ }
+ if(argv.includes('tests/game-api-ai-contracts.mjs')){
+  const expected=Array.from({length:11},(_,i)=>i+1).join(',');
+  const rows=[...output.matchAll(/^PASS AC(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+  return [...output.matchAll(/^AI CONTRACT TESTS 11\/11 passed$/gm)].length===1&&rows.join(',')===expected;
+ }
+ if(argv.includes('tests/house-upgrade.mjs')){
+  const rows=[...output.matchAll(/^PASS FRH(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+  const expected=Array.from({length:22},(_,i)=>i+1).join(',');
+  return rows.join(',')===expected&&[...output.matchAll(/^FAMILY-RELOCATION-CONTRACTS 22\/22$/gm)].length===1&&
+    [...output.matchAll(/^house upgrade passed$/gm)].length===1&&!/^FAIL FRH\d+ /m.test(output);
+ }
  if(argv.includes('tests/demolition-rule.mjs')){
   const rows=[...output.matchAll(/^PASS DG(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
   return /^DEMOLITION-RULE-CONTRACTS 6\/6$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6';
@@ -136,8 +207,20 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/free-reference.test.mjs'))return /^FREE REFERENCE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS FR'+n+' ', 'm').test(output));
  if(argv.includes('tests/challenge-contracts.test.mjs'))return /^CHALLENGE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS CC'+n+' ', 'm').test(output));
  if(argv.includes('tests/verify_frost_r5.mjs'))return /^Frost R5 verification: 52 passed, 0 failed$/m.test(output)&&[...output.matchAll(/^PASS F[0-6]\.[0-9]+ /gm)].length===52;
- if(argv.includes('tests/heating-fuel.mjs'))return /^HEATING-FUEL-CONTRACTS 5\/5 \(synthetic, 0 simulated seconds\)$/m.test(output)&&[1,2,3,4,5].every(n=>new RegExp('^PASS H'+n+' ', 'm').test(output));
+ if(argv.includes('tests/heating-fuel.mjs'))return /^HEATING-FUEL-CONTRACTS 6\/6 \(synthetic, 0 simulated seconds\)$/m.test(output)&&[1,2,3,4,5,6].every(n=>new RegExp('^PASS H'+n+' ', 'm').test(output));
  if(argv.includes('tests/tool-wear-actions.mjs'))return /^WEAR-ACTION-CONTRACTS 12\/12$/m.test(output)&&['house','school','market','tradingPost'].every(t=>new RegExp('^PASS WA1 '+t+' ', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS WA'+n+' ', 'm').test(output));
+ if(argv.includes('tests/tool-career-contracts.mjs')){
+  const career=['TC1','TC2','TC4','TC5','TC6'].every(id=>new RegExp('^PASS '+id+' ', 'm').test(output));
+  const rows=[...output.matchAll(/^PASS TC3 ([a-z]+) tools=([012]) /gm)];
+  const keys=rows.map(m=>m[1]+':'+m[2]).sort().join(',');
+  const want=['blacksmith','tailor','bakery','mill','hall','hunter'].flatMap(t=>[0,1,2].map(n=>t+':'+n)).sort().join(',');
+  return /^TOOL-CAREER-CONTRACTS 23\/23$/m.test(output)&&career&&keys===want&&!/(?:FAIL|SKIP|ERROR)\s/.test(output);
+ }
+ if(argv.includes('tests/tool-career-economics.mjs')){
+  return /^TOOL-CAREER-ECONOMICS 6\/6$/m.test(output)&&[1,2,3,4,5,6].every(n=>new RegExp('^PASS E'+n+' ', 'm').test(output))
+    &&/^TOOL-CAREER-TABLE$/m.test(output)&&/^TOOL-CAREER-MODEL /m.test(output)&&/^TOOL-CAREER-CONSTRUCTION /m.test(output)
+    &&!/(?:FAIL|SKIP|ERROR)\s/.test(output);
+ }
  if(argv.includes('tests/forage-existence.mjs')){
   const rows=[...output.matchAll(/^PASS FE(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
   return /^FORAGE-EXISTENCE 5\/5$/m.test(output)&&rows.join(',')==='1,2,3,4,5';

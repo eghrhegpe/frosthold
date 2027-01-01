@@ -53,7 +53,8 @@ function normalizeSavedBuilding(b){
  const resolved=resolveBuilding(b.type,variant);
  const out={...b,type:resolved.canonicalType,variant:resolved.variant||undefined};
  if(out.upgradeProgress!==undefined&&(!buildingUpgrade(out)||!Number.isFinite(out.upgradeProgress)||out.upgradeProgress<0||out.upgradeProgress>=1))throw new Error('原地升级进度无效');
- if(resolved.variantMeta?.upgradeOnly&&!(out.progress>=1))throw new Error('升级变体必须是已完工建筑');
+ // 旧版可直接下单石基住宅，允许这类在建工地读档后继续施工。
+ if(resolved.variantMeta?.upgradeOnly&&!resolved.variantMeta.legacyConstruction&&!(out.progress>=1))throw new Error('升级变体必须是已完工建筑');
  delete out.stone;
  return out;
 }
@@ -196,6 +197,7 @@ function spaceCompatReason(kind,t,ignore=null){
  return '';
 }
 function placeBlockReason(type,x,z,rot){
+ if(type==='stoneHouse')return '石基住宅只能由民居原地升级获得';
  const cells=footprintCells(type,x,z,rot);
  if(!cells.length||cells.some(t=>!t))return '超出地图边界';
  const kind=buildingSpaceKind(type);
@@ -262,6 +264,12 @@ function buildingShortage(cost){
  if(cost.food>resources.food)needs.push('口粮还差 '+Math.ceil(cost.food-resources.food));
  return needs.join('，');
 }
+// New construction and public preflight share the existing people switch.
+function buildingFeatureBlockReason(type){
+ if(type!=='school'&&type!=='dorm')return '';
+ if(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())return '';
+ return (type==='school'?'学校':'宿舍')+'是实验功能，当前默认关闭';
+}
 function placeBuilding(type,x,z,rot,free=false,batch=false,variant){
  // R10-E：石基住宅是民居的扩容变体（type 仍为 house，b.variant='stone'），
  // 这样床位/家庭/入住/拆除等所有按 type==='house' 的判定无需分叉；变体随建筑自身存档。
@@ -271,8 +279,8 @@ function placeBuilding(type,x,z,rot,free=false,batch=false,variant){
  const buildType=resolvedPlace.canonicalType,buildVariant=resolvedPlace.variant||undefined,def=resolvedPlace.definition;
  const stoneVariant=buildVariant==='stone';
  if(!canPlace(buildType,x,z,rot)){message('这里无法建造：'+placeBlockReason(buildType,x,z,rot)+'。');return false}
- // 学校放置拦截统一走 people 开关。
- if(buildType==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())){message('学校是实验功能，当前默认关闭；可在控制台执行 p2.peopleEnable() 开启。');return false}
+ const featureBlock=buildingFeatureBlockReason(buildType);
+ if(featureBlock){message(featureBlock+'；可在控制台执行 p2.peopleEnable() 开启。');return false}
 const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}
  const cells=footprintCells(buildType,x,z,rot);
  const reserved=new Set(excavations.map(q=>q.t));

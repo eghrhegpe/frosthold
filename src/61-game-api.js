@@ -15,10 +15,12 @@ function gameApiBuilding(id){
  return buildings.find(b=>b&&!b.removed&&b.id===n)||null;
 }
 function gameApiBuildingType(){
- return [...new Set((p2.pages?.newBuild||[]).map(r=>r[0]).filter(t=>buildingDefs[t]))];
+ // Same menu rows as buildItems(): familyBuildRows derives the unified people switch.
+ const rows=p2.familyBuildRows?p2.familyBuildRows():(p2.pages?.newBuild||[]);
+ return [...new Set(rows.map(r=>r[0]).filter(t=>buildingDefs[t]))];
 }
 function gameApiCatalog(){
- const order=['gather','woodcutter','house','plot','lumber','stonePit','hunting','hunter','granary','mill','watch','barn','stoneHouse','tailor','mine','blacksmith','market','tradingPost','dorm','bakery','school','farm'];
+ const order=['gather','woodcutter','house','plot','lumber','stonePit','hunting','hunter','granary','mill','watch','barn','tailor','mine','blacksmith','market','tradingPost','dorm','bakery','school','farm'];
  const types=gameApiBuildingType();
  return [...new Set([...order.filter(t=>types.includes(t)),...types])];
 }
@@ -54,6 +56,7 @@ function gameApiSiteDependencySignature(type,base){
  }
  return s;
 }
+function gameApiSiteAnchor(t){return !!t&&t.type!=='water'&&!t.build;}
 function gameApiSiteScan(type,base=gameApiSiteBaseSignature()){
  const sig=gameApiSiteDependencySignature(type,base);
  const hit=GAME_API_SITE_CACHE.get(type);
@@ -61,7 +64,7 @@ function gameApiSiteScan(type,base=gameApiSiteBaseSignature()){
  const existing=buildings.filter(b=>b&&!b.removed&&b.type===type);
  const all=[],seen=new Set();
  for(const t of grid){
-  if(!t||t.type==='water'||t.build)continue;
+  if(!gameApiSiteAnchor(t))continue;
   const x=Math.round(t.wx),z=Math.round(t.wz),k=x+','+z;
   if(seen.has(k))continue;seen.add(k);
   for(const rot of [0,1,2,3]){
@@ -202,6 +205,7 @@ function gameApiBuildingSummary(b,index){
  if(isField(b)){const plots=fieldGroup(b),head=plots[0]??b;o.isField=true;o.fieldId=head.id;o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;o.sown=(b.sown||[]).filter(Boolean).length;}
  if(b.type==='gather')o.forage=forageRangeStats(b);
  if(b.type==='hunter')o.hunting=huntingStatus(b);
+ if(b.type==='fisher')o.fishery=fisheryStats(b);
  if(b.type==='house'){
   o.beds=houseCapacity(b);o.variant=houseVariant(b)||null;o.label=resolveBuilding(b.type,o.variant).definition.label;
  }
@@ -243,7 +247,7 @@ function gameApiClearingTasks(){
  for(const q of excavations){
   if(!q||!q.t)continue;
   const w=q.worker,t=q.t;
-  const matureWood=(q.trees||[]).filter(id=>!saplings.has(id)).length*2;
+  const matureWood=clearingJobWood(q);
   out.push({x:t.x,z:t.z,kind:t.type==='rock'?'quarry':q.trees?'fell':t.roadSite?'roadClear':'clearLand',
    target:t.type==='rock'?'rock':q.trees?'trees':'ground',roadSite:!!t.roadSite,
    trees:q.trees?q.trees.length:0,stone:q.stone||0,wood:matureWood,
@@ -296,7 +300,8 @@ function gameApiChallengeState(){
   summary:lesson.summary||null,
  };
 }
-// 状态 revision：同一状态稳定、任何可观察变化后变化；调用方用它在动作后作废动作目录/选址缓存。
+// 决策 revision：涵盖时间、地形、存量及选定管理配置，不是完整观察或快照校验。
+// 动作后应重新查询；选址缓存使用独立依赖键。
 function gameApiStateRevision(){
  // 不复用含随机世界实例 id 的选址缓存指纹，保证同种子/同存档在重载后 revision 一致。
  let s='W'+WORLD.seed+':'+WORLD.width+':'+WORLD.height+'|G';
@@ -308,6 +313,8 @@ function gameApiStateRevision(){
  s+='|PG'+villagers.length+'|BF';
  for(const b of buildings){
   if(!b||b.removed)continue;
+  const forest=b.type==='lumber'?forestOptions(b):null;
+  s+='M'+JSON.stringify([b.stopAt??null,isField(b)?[fieldCropId(b),!!b.fallow]:null,forest?[!!forest.cut,!!forest.plant,b.plantSpecies||'oak']:null])+';';
   s+=b.id+':'+Math.round((b.progress||0)*1e4)+':'+(b.staffLimit??'')+':'+(b.active!==false?1:0)+':'+(b.materialsDelivered||0)+':'+(b.materialsInTransit||0)+':'+(b.priority||1)+':'+(b.manual?1:0)+':'+Math.round((b.upgradeProgress??-1)*100)+(b.variant?':'+b.variant:'')+';';
  }
  s+='|RC'+JSON.stringify(roleCaps||{})+'|WO'+JSON.stringify(workOptions||{});
@@ -357,21 +364,29 @@ function gameApiObserve(){
 }
 function gameApiNumber(v){return typeof v==='number'&&Number.isFinite(v);}
 function gameApiFail(error,code='badArguments'){return {ok:false,error,code};}
+// World grid centers are (i - HALF + .5). Invert the rounded scan coordinates,
+// then check the exact same anchor predicates before treating one rot as a witness.
+function gameApiBuildScanAnchor(x,z){
+ const ix=x-Math.round(.5-HALF_W),iz=z-Math.round(.5-HALF_H);
+ if(ix<0||ix>=GRID_W||iz<0||iz>=GRID_H)return false;
+ const t=grid[iz*GRID_W+ix];
+ return gameApiSiteAnchor(t)&&Math.round(t.wx)===x&&Math.round(t.wz)===z;
+}
 function gameApiBuildState(type,base){
  const def=buildingDefs[type]||{},cost=def.cost||{};
  const shortage=buildingShortage(cost);
  const siteCount=gameApiSiteCount(type,base);
- const disabled=type==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled());
+ const disabledReason=buildingFeatureBlockReason(type),disabled=!!disabledReason;
  const reasons=[];
  if(shortage)reasons.push('shortage');
  if(siteCount<=0)reasons.push('no_legal_site');
  if(disabled)reasons.push('disabled');
  return {funded:!shortage,hasLegalSite:siteCount>0,disabled,siteCount,siteCountExact:true,
-  allowed:reasons.length===0,reasons,shortage:shortage||''};
+  allowed:reasons.length===0,reasons,shortage:shortage||'',disabledReason};
 }
 function gameApiActiveGuardReason(b,want){
  if(!b)return '建筑不存在';
- if(b.type==='house'&&b.progress>=1&&b.active!==false&&want===false&&popCap()-houseCapacity(b)<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
+ if(want===false&&b.active!==false)return housingClosurePlan(b).reason;
  return '';
 }
 function gameApiBuildingActionDescriptors(b,want=()=>true){
@@ -505,9 +520,8 @@ function gameApiExecuteBuildArea(action,buildType,rot,variant,resolvedPlace){
  const st=gameApiBuildState(buildType);
  if(st.reasons.includes('shortage'))return gameApiFail(st.shortage||'资源不足','shortage');
  if(st.reasons.includes('no_legal_site'))return gameApiFail('地图上没有合法选址','no_legal_site');
- if(st.disabled)return gameApiFail('学校是实验功能，当前默认关闭','disabled');
+ if(st.disabled)return gameApiFail(st.disabledReason,'disabled');
  const def=buildingDefs[buildType]||{},canonicalType=resolvedPlace.canonicalType;
- const placementVariant=variant||(buildType==='stoneHouse'?'stone':undefined);
  const results=[];
  let succeeded=0;
  for(const cell of cells){
@@ -522,7 +536,7 @@ function gameApiExecuteBuildArea(action,buildType,rot,variant,resolvedPlace){
    results.push({ok:false,x,z,code:'blocked',error:placeBlockReason(buildType,x,z,rot)||'无法在此建造'});
    continue;
   }
-  const ok=placeBuilding(buildType,x,z,rot,false,true,placementVariant);
+  const ok=placeBuilding(buildType,x,z,rot,false,true,variant);
   if(!ok){
    results.push({ok:false,x,z,code:'rejected',error:'游戏拒绝下单（材料或条件不足）'});
    continue;
@@ -555,20 +569,22 @@ function gameApiExecute(action){
   const rot=action.rot===undefined?0:action.rot;
   if(!Number.isInteger(rot)||rot<0||rot>3)return gameApiFail('rot 必须是 0–3 的整数','badArguments');
   const variant=action.variant;
-  if(variant!==undefined){
-   if(typeof variant!=='string'||!variant)return gameApiFail('variant 必须是非空字符串','badArguments');
-   let resolved;
-   try{resolved=resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
-   if(resolved.variantMeta?.upgradeOnly)return gameApiFail('该变体只能通过原地升级获得','blocked');
-  }
-  const st=gameApiBuildState(buildType);
-   if(st.reasons.includes('shortage'))return gameApiFail(st.shortage||'资源不足','shortage');
-  if(st.reasons.includes('no_legal_site'))return gameApiFail('地图上没有合法选址','no_legal_site');
-  if(st.disabled)return gameApiFail('学校是实验功能，当前默认关闭','disabled');
-  if(!canPlace(buildType,action.x,action.z,rot))return gameApiFail(placeBlockReason(buildType,action.x,action.z,rot)||'无法在此建造','blocked');
-  const ok=placeBuilding(buildType,action.x,action.z,rot,false,false,variant||(buildType==='stoneHouse'?'stone':undefined));
+  if(variant!==undefined&&(typeof variant!=='string'||!variant))return gameApiFail('variant 必须是非空字符串','badArguments');
+  let resolvedPlace;
+  try{resolvedPlace=resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
+  if(resolvedPlace.variantMeta?.upgradeOnly)return gameApiFail('该变体只能通过原地升级获得','blocked');
+  const shortage=buildingShortage(buildingDefs[buildType].cost||{});
+  if(shortage)return gameApiFail(shortage,'shortage');
+  const disabled=buildingFeatureBlockReason(buildType);
+  const legal=!disabled&&gameApiBuildScanAnchor(action.x,action.z)?canPlace(buildType,action.x,action.z,rot):null;
+  // A legal rotation at an eligible scan anchor already proves count > 0.
+  // Without that witness, the precise map-wide diagnosis still takes priority.
+  if(legal!==true&&gameApiSiteCount(buildType)<=0)return gameApiFail('地图上没有合法选址','no_legal_site');
+  if(disabled)return gameApiFail(disabled,'disabled');
+  if(!(legal??canPlace(buildType,action.x,action.z,rot)))return gameApiFail(placeBlockReason(buildType,action.x,action.z,rot)||'无法在此建造','blocked');
+  const ok=placeBuilding(buildType,action.x,action.z,rot,false,false,variant);
   if(!ok)return gameApiFail('游戏拒绝下单（材料或条件不足）','rejected');
-  const b=buildings.filter(q=>q&&!q.removed&&q.x===action.x&&q.z===action.z&&q.type===(buildType==='stoneHouse'?'house':buildType)).at(-1);
+  const b=buildings.filter(q=>q&&!q.removed&&q.x===action.x&&q.z===action.z&&q.type===resolvedPlace.canonicalType).at(-1);
   return {ok:true,result:{buildingId:b?.id??null,building:buildType,x:action.x,z:action.z,rot}};
  }
  if(type==='buildArea'){
@@ -620,7 +636,11 @@ function gameApiExecute(action){
   if(typeof action.active!=='boolean')return gameApiFail('setActive 需要布尔值 active','badArguments');
   const want=action.active,why=gameApiActiveGuardReason(v.b,want);
   if(why)return gameApiFail(why,'blocked');
-  const b=v.b,displaced=b.type==='house'&&b.active!==false&&b.progress>=1&&want===false?villagers.filter(q=>q.homeHouseKey===houseKey(b)):[];
+  const b=v.b,closing=b.active!==false&&b.progress>=1&&want===false;
+  const housing=closing&&familyEnabled()&&(b.type==='house'||b.type==='dorm')?housingClosurePlan(b):null;
+  if(housing&&!housing.ok)return gameApiFail(housing.reason,'blocked');
+  const displaced=closing&&!housing&&b.type==='house'?villagers.filter(q=>q.homeHouseKey===houseKey(b)):[];
+  if(housing)applyFamilyRelocation(housing,b);
   for(const q of displaced)releaseHome(q);
   b.active=want;
   if(displaced.length)reassignDisplacedHomes(displaced);
@@ -776,7 +796,7 @@ function gameApiExecute(action){
   if(!jobs.size)return gameApiFail('没有可清理的目标','blocked');
   for(const job of jobs.values())queueClearJob(job);
   refreshHUD();
-  return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:j.trees?j.trees.length*2:0}))}};
+  return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:clearingJobWood(j)}))}};
  }
  return gameApiFail(`未知动作类型：${type}`,'unknownAction');
 }
@@ -804,7 +824,7 @@ function gameApiClearingSites(tool='quarry',limit=5){
   const {jobs}=clearingQuote([t],tool);
   const job=jobs.values().next().value;
   if(!job)continue;
-  out.push({x:t.x,z:t.z,stone:job.stone||0,wood:job.trees?job.trees.length*2:0});
+  out.push({x:t.x,z:t.z,stone:job.stone||0,wood:clearingJobWood(job)});
   if(out.length>=n)break;
  }
  return out;
@@ -826,6 +846,8 @@ function gameApiExplain(target){
     {forage:forageRangeStats(target,new Set(footprintCells(type,target.x,target.z,target.rot??0).filter(Boolean)))}:{}),
    ...(type==='hunter'&&Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3?
     {hunting:huntingStatus(target,new Set(footprintCells(type,target.x,target.z,target.rot??0).filter(Boolean)))}:{}),
+   ...(type==='fisher'&&Number.isInteger(target.x)&&Number.isInteger(target.z)&&Number.isInteger(target.rot??0)&&(target.rot??0)>=0&&(target.rot??0)<=3?
+    {fishery:fisheryStats(target,new Set(footprintCells(type,target.x,target.z,target.rot??0).filter(Boolean)))}:{}),
    effects:{jobs:def.jobs||0,beds:def.beds||0,annualFoodDemandDelta:def.beds?gameApiRound(def.beds*gameApiAnnualFoodDemand(1),2):0,winterHeatPerSecond:def.heatBase?gameApiRound(def.heatBase*(def.insulation??1),4):0}},
    note:'annualFoodDemandDelta 是按当前口粮消耗速率计算的新增需求，不是扩建后的净余量预测；净余量需实际推进模拟。'};
  }

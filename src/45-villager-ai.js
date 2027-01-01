@@ -813,7 +813,7 @@ function stepVillagers(dt){
     q.progress=Math.min(1,q.progress+dt/3.2);
     setTreeClearProgress(id,q.progress);
     if(q.progress>=1){
-     const mature=!removedForest.has(id);
+     const wood=clearingTreeWood(id);
      if(saplings.delete(id))removedForest.delete(id);
      const felled=removeTreeInstance(id);
      q.trees.shift();q.progress=0;
@@ -823,7 +823,7 @@ function stepVillagers(dt){
       delete q.t.clearing;
       board.clearingIndex=null;syncSiteStage(q.t.build);
      }
-     if(mature&&felled)dropGoods(v,null,'wood',2,0,true);
+     if(wood&&felled)dropGoods(v,null,'wood',wood,0,true);
      if(!q.trees.length){releaseVillager(v);refreshHUD()}
     }
    }
@@ -843,8 +843,9 @@ function stepVillagers(dt){
    const increment=v.job.type==='stonePit'?dt*6/stoneSeconds():dt;
    // R10-B：农田周期与 16-fields.js 的岗位估算共用 farmActionDuration(v)：
    // p2.workInterval(v)（幸福/宿舍等个人修正）/工具速度 η。
-   // 农田、劈柴、采矿、采伐、采集的基础节拍为满工具6s，无工具约9.23s；登记动态cycle，补种不受工具影响。
-   // 其它工种仍沿用各自固定周期或 workInterval。
+   // 农田、狩猎、劈柴、采矿、采伐、采集、铁匠、水磨/手磨、裁缝、面包房的基础节拍均按工具 η 缩短；
+   // 登记动态cycle的工种自行决定基础秒数（水磨/手磨保留5/12s），零工具仍可生产。
+   // 纯服务岗位（学校/市集/贸易站）仍用 p2.workInterval 或固定值守，不占工具覆盖。
    let interval;
    // 水磨/议事厅手磨周期登记在 p2.jobs.mill/hall.cycle（49-economy.js）；
    // 农田周期与 16-fields.js 岗位估算共用 farmActionDuration(v)。

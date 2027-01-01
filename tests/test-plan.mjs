@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {extractTests,scanTests,scanFiles} from '../tools/dedupe-scan.mjs';
+import {runFrontierOracleContracts} from './zero-frontier-accounting.mjs';
 import {matrix,select,diffPaths,dependencies,dependenciesForGroup,fingerprint,resultOK,reusable,checkReuse,readBaseline,writeBaseline,verifyAndAdvanceBaseline,defaultBaselineFile,defaultCacheDir,cacheLayout,executeGroupWithCache,parseOptions,planMetrics,planWarnings,resultWarnings,historyLowHit,runtime,mainWorktreeRoot,baselineLockDir,baselineLockKey,acquireFlightLock} from '../tools/test-plan.mjs';
 let passed=0;const test=(label,fn)=>{fn();console.log('PASS',label);passed++;};
 const ids=(files,mode)=>select(files,mode).selected.map(g=>g.id),must=(files,expected)=>{const chosen=ids(files);for(const x of expected)assert.ok(chosen.includes(x),`${files}: missing ${x}`);};
@@ -25,15 +26,49 @@ const cases=[
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
 test('known industry economics research selects short validation, unknown neighbours stay fail safe',()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
- const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs'];
- const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios']];
+ const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs','experiments/zero-frontier-research.mjs','experiments/zero-frontier-accounting.mjs','tests/zero-frontier-accounting.mjs'];
+ const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios'],['experiments/fixtures/industry-economics/stage-anchors.json','experimental-stage-anchors-not-golden','original'],['experiments/fixtures/industry-economics/zero-frontier.json','zero-resource-frontier-experiment-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-layout.json','zero-resource-frontier-layout-study-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-tool-chain.json','zero-resource-frontier-tool-chain-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-tool-chain-quote-fixed.json','zero-resource-frontier-fixed-mature-quote-study-not-golden','infrastructure'],['experiments/fixtures/industry-economics/zero-frontier-checkpoint-and-forge-capital.json','zero-resource-frontier-checkpoint-and-forge-capital-study-not-golden','infrastructure']];
  const known=[...scripts,...fixtures.map(([p])=>p)];
  for(const p of known){assert.deepEqual(ids([p]),['selector','budget']);assert.deepEqual(select([p]).unknown,[]);}
  assert.deepEqual(ids(known),['selector','budget']);
  for(const p of scripts)execFileSync(process.execPath,['--check',path.join(root,p)]);
  for(const [p,kind,key] of fixtures){const data=JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));assert.equal(data.kind,kind);assert.ok(data[key]&&typeof data[key]==='object'&&!Array.isArray(data[key]));}
+ const stage=JSON.parse(fs.readFileSync(path.join(root,'experiments/fixtures/industry-economics/stage-anchors.json'),'utf8'));
+ assert.match(stage.sourceTree,/^[0-9a-f]{40}$/);assert.match(stage.designBasis,/^[0-9a-f]{40}$/);
+ assert.deepEqual(stage.candidates.map(a=>a.name),['light','heavy']);assert.equal(stage.maps.length,5);
+ const runs=stage.partialLive.observations;
+ assert.deepEqual(runs.map(a=>a.seed+':'+a.mode).sort(),['11:current','11:heavy-gather-only','37:current','37:heavy-gather-only']);
+ assert.ok(runs.every(a=>Math.abs(a.seconds-360)<1e-5&&Array.isArray(a.actions)&&a.periods.length===4));
+ // Historical research schema only: do not use its recorded food/health values as goldens.
+ const frontier=JSON.parse(fs.readFileSync(path.join(root,'experiments/fixtures/industry-economics/zero-frontier.json'),'utf8'));
+ assert.match(frontier.base,/^[0-9a-f]{40}$/);assert.match(frontier.sourceTree,/^[0-9a-f]{40}$/);
+ const arms=frontier.runs;assert.equal(arms.length,8);
+ const keys=arms.map(r=>[r.seed,r.mode,r.policy,r.limit].join(':'));
+ assert.equal(new Set(keys).size,8);assert.equal(arms.filter(r=>r.limit===120).length,2);assert.equal(arms.filter(r=>r.limit===360).length,6);
+ assert.ok(arms.every(r=>r.initialSites.length===1&&r.initialSites[0].type==='hall'&&r.initialSites[0].progress===0&&
+  r.initialSites[0].cost===0&&Object.values(r.initial).every(v=>v===0)&&Object.values(r.initialFoodTypes).every(v=>v===0)&&Array.isArray(r.actions)));
+ assert.ok(frontier.stoneProbe.quantityVisible>=1&&frontier.stoneProbe.quantityVisible<=3&&frontier.stoneProbe.delivered===frontier.stoneProbe.quantityVisible);
+ const layouts=JSON.parse(fs.readFileSync(path.join(root,'experiments/fixtures/industry-economics/zero-frontier-layout.json'),'utf8'));
+ assert.match(layouts.productionBasis,/^[0-9a-f]{40}$/);assert.deepEqual(layouts.rounds.map(r=>r.runs.length),[4,2]);
+ for(const round of layouts.rounds){assert.match(round.testedResearchHead,/^[0-9a-f]{40}$/);assert.match(round.testedSourceTree,/^[0-9a-f]{40}$/);assert.ok(round.runs.every(r=>r.limit===360&&r.periods.length===4&&Array.isArray(r.actions)&&r.actions.every(a=>typeof a.ok==='boolean')&&Object.values(r.initial).every(v=>v===0)&&Object.values(r.initialFoodTypes).every(v=>v===0)&&r.initialSites.length===1&&r.initialSites[0].type==='hall'&&r.initialSites[0].progress===0&&/^[0-9a-f]{64}$/.test(r.variantSourceSha256)&&Math.abs(r.metrics.earlyFoodShortfallSeconds+r.metrics.laterFoodShortfallSeconds-r.periods.reduce((n,p)=>n+p.foodShortfallSeconds,0))<.005));}
+ for(const seed of [11,37]){const arms=layouts.rounds.flatMap(round=>round.runs.filter(r=>r.seed===seed));assert.equal(arms.length,3);assert.deepEqual(arms.map(r=>r.layout),['stock','near-60','near-60']);assert.deepEqual(arms.map(r=>r.policy),['local-floor','local-floor','field-first']);for(const k of ['trees','rockCells','rockUnits','rockHash'])assert.ok(arms.every(r=>r.initialMap[k]===arms[0].initialMap[k]));assert.equal(arms[1].variantSourceSha256,arms[2].variantSourceSha256);assert.deepEqual(arms[1].initialMap.layoutPlan,arms[2].initialMap.layoutPlan);}
+ const tools=JSON.parse(fs.readFileSync(path.join(root,'experiments/fixtures/industry-economics/zero-frontier-tool-chain.json'),'utf8'));
+ assert.match(tools.productionBasis,/^[0-9a-f]{40}$/);assert.match(tools.base,/^[0-9a-f]{40}$/);assert.match(tools.sourceTree,/^[0-9a-f]{40}$/);assert.deepEqual(tools.runs.map(r=>r.seed),[11,37]);
+ for(const r of tools.runs){assert.equal(r.limit,720);assert.equal(r.periods.length,8);assert.deepEqual(r.periods.map(p=>p.year+':'+p.season),['1:0','1:1','1:2','1:3','2:0','2:1','2:2','2:3']);assert.ok(Object.values(r.initial).every(v=>v===0)&&Object.values(r.initialFoodTypes).every(v=>v===0)&&r.initialSites.length===1&&r.initialSites[0].type==='hall'&&r.initialSites[0].progress===0);assert.match(r.variantSourceSha256,/^[0-9a-f]{64}$/);assert.ok(r.phaseEvidence.firstYearLive&&r.phaseEvidence.end&&Array.isArray(r.phaseEvidence.treeTransitions)&&Array.isArray(r.phaseEvidence.sourceReceipts)&&r.phaseEvidence.negativeControls.every(n=>n.ok===false&&n.unchanged));assert.ok(Math.abs(r.metrics.earlyFoodShortfallSeconds+r.metrics.laterFoodShortfallSeconds-r.periods.reduce((n,p)=>n+p.foodShortfallSeconds,0))<.005);}
+ assert.equal(runFrontierOracleContracts(),30); // Independent short source/recipe positive and fault controls.
+ const fixed=JSON.parse(fs.readFileSync(path.join(root,'experiments/fixtures/industry-economics/zero-frontier-tool-chain-quote-fixed.json'),'utf8'));
+ assert.match(fixed.productionBasis,/^[0-9a-f]{40}$/);assert.deepEqual(fixed.rounds.map(r=>r.runs.map(a=>a.seed)),[[11,37],[11]]);assert.equal(fixed.rounds[0].testedSourceTree,fixed.rounds[1].testedSourceTree);
+ for(const round of fixed.rounds){assert.match(round.testedResearchHead,/^[0-9a-f]{40}$/);assert.match(round.testedSourceTree,/^[0-9a-f]{40}$/);for(const r of round.runs){assert.equal(r.limit,720);assert.equal(r.periods.length,8);assert.ok(r.initialSites.length===1&&r.initialSites[0].type==='hall'&&r.initialSites[0].progress===0&&Object.values(r.initial).every(v=>v===0)&&Object.values(r.initialFoodTypes).every(v=>v===0));assert.match(r.variantSourceSha256,/^[0-9a-f]{64}$/);assert.ok(r.phaseEvidence.firstYearLive&&r.phaseEvidence.end&&Array.isArray(r.phaseEvidence.sourceReceipts)&&r.phaseEvidence.negativeControls.every(n=>n.ok===false&&n.unchanged));assert.ok(Math.abs(r.metrics.earlyFoodShortfallSeconds+r.metrics.laterFoodShortfallSeconds-r.periods.reduce((n,p)=>n+p.foodShortfallSeconds,0))<.005);}}
+ assert.equal(fixed.rounds[0].runs[0].variantSourceSha256,fixed.rounds[1].runs[0].variantSourceSha256);assert.equal(fixed.rounds[0].runs[0].phaseEvidence.strategy,'wood-first');assert.equal(fixed.rounds[1].runs[0].phaseEvidence.strategy,'stone-first');
+ const checkpoint=JSON.parse(fs.readFileSync(path.join(root,'experiments/fixtures/industry-economics/zero-frontier-checkpoint-and-forge-capital.json'),'utf8'));
+ assert.match(checkpoint.productionBasis,/^[0-9a-f]{40}$/);assert.equal(checkpoint.rounds.length,2);const [a,b]=checkpoint.rounds;
+ assert.ok([a,b].every(r=>/^[0-9a-f]{40}$/.test(r.testedResearchHead)&&/^[0-9a-f]{40}$/.test(r.testedSourceTree)&&r.run.seed===11&&r.run.phaseEvidence.strict720.state.time===720));
+ assert.equal(a.testedSourceTree,b.testedSourceTree);assert.equal(a.run.variantSourceSha256,b.run.variantSourceSha256);assert.deepEqual(a.run.phaseEvidence.firstYearLive,b.run.phaseEvidence.firstYearLive);assert.equal(a.run.phaseEvidence.strategy,'stone-first');assert.equal(b.run.phaseEvidence.strategy,'forge-reserve');
+ for(const round of [a,b]){const r=round.run,c=r.phaseEvidence.checkpoint720;assert.ok(Object.values(r.initial).every(v=>v===0)&&Object.values(r.initialFoodTypes).every(v=>v===0)&&r.initialSites.length===1&&r.initialSites[0].type==='hall'&&r.initialSites[0].progress===0);for(const file of [c.native,c.snapshot]){assert.match(file.sha256,/^[0-9a-f]{64}$/);assert.ok(file.bytes>0);assert.match(file.file,/^seed-11-(stone-first|forge-reserve)-t720-(native|snapshot)\.json$/);}assert.ok(Array.isArray(r.phaseEvidence.nativeGroundLotsAt720)&&Array.isArray(r.phaseEvidence.capitalBudgets));assert.ok(typeof c.nativeCold.compare.equal==='boolean'&&typeof c.branchRestore.compare.equal==='boolean'&&typeof c.liveStillExact.equal==='boolean');}
+ const resume=checkpoint.restoredContinuation.receipt;assert.equal(resume.sourceTree,a.testedSourceTree);assert.equal(resume.variantSourceSha256,a.run.variantSourceSha256);assert.ok(resume.actualElapsed>=780&&resume.actualElapsed<=810);assert.ok(typeof resume.exactRestore==='boolean'&&typeof resume.compared780.sameObservedState==='boolean'&&typeof resume.linkedLot==='boolean');if(resume.linkedLot){assert.equal(resume.drop.lotId,resume.arrival.id);assert.equal(resume.arrival.deliveryDelta.tools,1);}
+ // Research evidence shape and provenance, not a requirement to reproduce historical outcomes.
  const selector=matrix.groups.find(g=>g.id==='selector');for(const p of known)assert.ok(selector.cacheInputs.includes(p));
- for(const p of ['experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak']){
+ for(const p of ['experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak','experiments/industry-stage-anchors-extra.mjs','experiments/fixtures/industry-economics/stage-anchors.json.bak','experiments/zero-frontier-other.mjs','experiments/fixtures/industry-economics/zero-frontier.json.bak','experiments/fixtures/industry-economics/zero-frontier-layout.json.bak','experiments/fixtures/industry-economics/zero-frontier-tool-chain.json.bak','experiments/fixtures/industry-economics/zero-frontier-tool-chain-quote-fixed.json.bak','experiments/fixtures/industry-economics/zero-frontier-checkpoint-and-forge-capital.json.bak','experiments/zero-frontier-accounting-extra.mjs']){
   const mixed=select([...known,p]);assert.deepEqual(mixed.unknown,[p]);for(const id of [...matrix.full,'browser'])assert.ok(mixed.selected.some(g=>g.id===id));
  }
  // The exact research mapping cannot suppress production/shared-dependency selection.
@@ -44,13 +79,16 @@ test('known industry economics research selects short validation, unknown neighb
 test('shared test oracle changes select real short consumers and report pending formal gates',()=>{
  const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
  const allGroups=files=>select(files).selected.map(g=>g.id);
- const balance='tests/balance-contracts.mjs',accounting='experiments/economy-accounting.mjs',equivalence='tests/equivalence.mjs';
- const paths=[balance,accounting,equivalence];
+ const balance='tests/balance-contracts.mjs',accounting='experiments/economy-accounting.mjs',ledger='experiments/labor-ledger.mjs',equivalence='tests/equivalence.mjs';
+ const paths=[balance,accounting,ledger,equivalence];
  const rules=matrix.groups.find(g=>g.id==='rules');
  assert.ok(rules.commands.some(a=>JSON.stringify(a)===JSON.stringify(['node','tests/house-upgrade.mjs'])));
  assert.deepEqual(allGroups(['tests/house-upgrade.mjs']),['rules']);
  assert.deepEqual(allGroups([balance]),['economy-quick','rules']);
- assert.deepEqual(allGroups([accounting]),['economy-quick','labor-ledger']);
+ assert.deepEqual(allGroups([accounting]),['selector','economy-quick','labor-ledger','api']); // AC4 now observes real clearing sources through the shared ledger.
+ assert.deepEqual(allGroups([ledger]),['economy-quick','labor-ledger','api']);
+ assert.deepEqual(allGroups(['experiments/labor-capacity.mjs']),['economy-quick','labor-ledger']);
+ assert.ok(matrix.groups.find(g=>g.id==='selector').cacheInputs.includes(accounting));
  assert.ok(allGroups([equivalence]).includes('core'),'existing actual T59 gate must not be shortened');
  const pending=(p,mode='changed')=>select([p],mode).deferred.map(g=>[g.id,g.requiredMode]);
  assert.deepEqual(pending(balance),[['core','full'],['economy-full','full']]);
@@ -147,6 +185,42 @@ test('granular browser groups compress hot UI changes without core or full brows
  }
 });
 test('unknown source and unresolved Git enlarge, never guess safe',()=>{for(const file of ['src/999-unmapped.js','src/16-new-unknown.js','<unresolved-git-diff>','../unsafe']){const p=select([file]);assert.ok(p.unknown.length);assert.ok(p.selected.some(g=>g.id==='core'));assert.ok(p.selected.some(g=>g.id==='browser'));}});
+test('full browser audit folds only matching scoped subsets and requires execution evidence',()=>{
+ const paths=['src/999-unmapped.js','src/35-hud.js','src/31-placement.js'];
+ const plan=select(paths),browser=plan.selected.find(g=>g.id==='browser');
+ const folded=plan.skipped.filter(g=>g.coveredBy==='browser');
+ assert.deepEqual(folded.map(g=>g.id),['browser-hud','browser-build','browser-build-area']);
+ assert.ok(folded.every(g=>g.reasons.length&&/no independent pass claim/.test(g.reason)));
+ const names=folded.flatMap(g=>g.scenarios),cmd=browser.commands[0];
+ assert.deepEqual(cmd,['python3','tests/audit.py','frosthold-threejs.html','--require-scenarios='+names.join(',')]);
+ assert.deepEqual(browser.covers,folded.map(g=>g.id));
+ const independently=select(paths.slice(1));
+ assert.ok(names.every(n=>independently.selected.some(g=>g.commands.some(c=>c.includes(n)))));
+ for(const g of folded)assert.ok(!plan.selected.some(x=>x.id===g.id));
+ const reference=structuredClone(matrix);
+ const hud=reference.groups.find(g=>g.id==='browser-hud');
+ const negative=(alter)=>{
+  const custom=structuredClone(reference);alter(custom.groups.find(g=>g.id==='browser-hud'));
+  assert.ok(select(paths,'changed',custom).selected.some(g=>g.id==='browser-hud'));
+ };
+ negative(g=>g.commands[0][2]='alternate.html');
+ negative(g=>g.commands.push(['node','other.mjs']));
+ negative(g=>g.commands[0].push('--different-mode'));
+ negative(g=>g.commands[0].push('s13'));
+ negative(g=>g.external=false);
+ negative(g=>g.coverage.seeds=[37]);
+ assert.deepEqual(ids([],'full').filter(id=>id.startsWith('browser')),[]);
+ assert.deepEqual(select([],'release').selected.find(g=>g.id==='browser').commands,matrix.groups.find(g=>g.id==='browser').commands);
+ assert.deepEqual(select(['src/35-hud.js']).selected.find(g=>g.id==='browser-hud').commands,hud.commands);
+ const green='SUMMARY: 15/15 passed; 0 failed (1.0s)\n';
+ const receipt='AUDIT REQUIRED '+JSON.stringify(names)+'\n';
+ assert.ok(resultOK(cmd,0,green+receipt));
+ assert.ok(!resultOK(cmd,0,green));
+ assert.ok(!resultOK(cmd,0,green+'AUDIT REQUIRED '+JSON.stringify(names.slice(1))));
+ assert.ok(!resultOK(cmd,0,green+receipt+receipt));
+ assert.ok(!resultOK(cmd,0,'FAIL s13 ran without any checks\n'+green+receipt));
+ assert.ok(!resultOK(cmd,1,green+receipt));
+});
 test('release includes unchanged full and long cases with independent axes',()=>{const full=ids([],'full'),rel=ids([],'release');assert.ok(full.every(x=>rel.includes(x)));assert.ok(['release-longrun','release-bootstrap','browser','material-full','economy-full','core'].every(x=>rel.includes(x)));const long=matrix.groups.find(g=>g.id==='release-longrun');assert.deepEqual(long.coverage.years,[1,5,10]);assert.ok(long.commands[0].includes('--years=1,5,10'));});
 test('actual result guards reject exit failure, empty, skipped, audit false-green and shortened longrun',()=>{assert.ok(!resultOK(['node','x'],1,'PASS good'));assert.ok(!resultOK(['node','x'],0,''));assert.ok(!resultOK(['node','x'],0,'PASS good\nSKIP rest'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 2/3 passed; 1 failed'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 0/0 passed; 0 failed'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY []'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY [{"years":5,"freeClean":true,"chalClean":true,"diffs":0,"loadDiffs":0,"final":{"pop":5}}]'));assert.ok(resultOK(['node','tests/core.mjs','--parallel-core'],0,'CORE SUMMARY: 523/523 passed; booted 421 fresh sims'));});
 test('economy long supplement selects exactly one short and one long partition, never duplicates the short fixture',()=>{
@@ -186,8 +260,8 @@ test('heating fuel contract selected and cannot be green with truncated result',
  must(['tests/heating-fuel.mjs'],['economy-quick']);
  const g=matrix.groups.find(g=>g.id==='economy-quick'),cmd=['node','tests/heating-fuel.mjs'];
  assert.ok(g.commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const summary='HEATING-FUEL-CONTRACTS 5/5 (synthetic, 0 simulated seconds)';
- const complete=[1,2,3,4,5].map(n=>'PASS H'+n+' exact').join('\n')+'\n'+summary;
+ const summary='HEATING-FUEL-CONTRACTS 6/6 (synthetic, 0 simulated seconds)';
+ const complete=[1,2,3,4,5,6].map(n=>'PASS H'+n+' exact').join('\n')+'\n'+summary;
  assert.ok(!resultOK(cmd,0,'PASS H1 exact'));
  assert.ok(!resultOK(cmd,0,summary));
  assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
@@ -200,6 +274,17 @@ test('demolition authority contract covers each entry and rejects incomplete evi
  assert.ok(matrix.groups.find(g=>g.id==='demolition-contract').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
  const log=Array.from({length:6},(_,i)=>'PASS DG'+(i+1)+' exact').join('\n')+'\nDEMOLITION-RULE-CONTRACTS 6/6';
  assert.ok(resultOK(cmd,0,log));assert.ok(!resultOK(cmd,0,log.replace('PASS DG6 exact','')));assert.ok(!resultOK(cmd,0,log.replace('PASS DG6 exact','PASS DG1 duplicate')));assert.ok(!resultOK(cmd,1,log));
+});
+test('house upgrade receipt retains all original checks and whole-household relocation coverage',()=>{
+ const cmd=['node','tests/house-upgrade.mjs'];must([cmd[1]],['rules']);must(['src/22-family.js'],['rules']);
+ const rows=Array.from({length:22},(_,i)=>'PASS FRH'+(i+1)+' exact').join('\n');
+ const summary='FAMILY-RELOCATION-CONTRACTS 22/22',original='house upgrade passed';
+ const log=rows+'\n'+summary+'\n'+original;
+ assert.ok(resultOK(cmd,0,log));
+ for(const bad of [rows,original,log.replace(original,''),log.replace(summary,''),log.replace('PASS FRH22 exact',''),
+  log.replace('PASS FRH22 exact','PASS FRH1 duplicate'),log+'\n'+summary,log+'\n'+original,log+'\nFAIL FRH1 broken'])
+  assert.ok(!resultOK(cmd,0,bad));
+ assert.ok(!resultOK(cmd,1,log));
 });
 test('farm plan persistence is selected and incomplete, duplicate or failed native receipts are rejected',()=>{
  const cmd=['node','tests/persistence-farm-plan.mjs'];must([cmd[1]],['persistence']);
@@ -258,6 +343,27 @@ test('action wear contract selected; missing service-site rock result rejected',
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
  const full=['house','school','market','tradingPost'].map(t=>'PASS WA1 '+t+' exact').concat([2,3,4,5,6,7,8,9].map(n=>'PASS WA'+n+' exact')).join('\n')+'\nWEAR-ACTION-CONTRACTS 12/12';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS WA1 school exact','')));
+});
+test('tool career unification selected and truncated or partial receipts rejected',()=>{
+ const cmd=['node','tests/tool-career-contracts.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const jobs=['blacksmith','tailor','bakery','mill','hall','hunter'].flatMap(t=>[0,1,2].map(n=>'PASS TC3 '+t+' tools='+n+' fixed batch'));
+ const full=['PASS TC1 unified','PASS TC2 construction'].concat(jobs,['PASS TC4 zero-tool','PASS TC5 education','PASS TC6 service']).join('\n')+'\nTOOL-CAREER-CONTRACTS 23/23';
+ assert.ok(resultOK(cmd,0,full));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS TC3 mill tools=1 fixed batch','')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS TC4 zero-tool\n','')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS TC2 construction','PASS TC2 duplicate').replace('PASS TC6 service','PASS TC2 duplicate')));
+ assert.ok(!resultOK(cmd,0,full.replace('TC6 service','TC2 duplicate')));
+});
+test('tool career economics model selected and incomplete receipt rejected',()=>{
+ const cmd=['node','tests/tool-career-economics.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full='TOOL-CAREER-MODEL {"base":6}\nTOOL-CAREER-TABLE\n|职业|\nTOOL-CAREER-CONSTRUCTION {"base":28.57}\n'+[1,2,3,4,5,6].map(n=>'PASS E'+n+' exact').join('\n')+'\nTOOL-CAREER-ECONOMICS 6/6';
+ assert.ok(resultOK(cmd,0,full));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS E4 exact','')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS E6 exact','PASS E1 duplicate')));
+ assert.ok(!resultOK(cmd,0,full.replace('TOOL-CAREER-TABLE\n','')));
+ assert.ok(!resultOK(cmd,0,full.replace('6/6','5/6')));
 });
 test('forest food visibility selected and cannot be green with truncated results',()=>{
  const cmd=['node','tests/forest-food-visibility.mjs'];must([cmd[1]],['economy-quick']);
@@ -545,5 +651,44 @@ test('dedupe scan preserves string bytes, narrows ID stripping, and reports same
  const r=scanTests(combined);assert.equal(r.blocking.length,0);
  assert.ok(r.review.some(x=>x.code==='REVIEW-BODY-SAME-FILE'));assert.ok(r.review.some(x=>x.code==='REVIEW-BODY-CROSS-FILE'));
  const live=scanFiles(repoRoot);assert.equal(live.blocking.length,0,JSON.stringify(live.blocking));
+});
+test('AI receipt requires all eleven unique contracts, including dorm construction',()=>{
+ const cmd=['node','tests/game-api-ai-contracts.mjs'];
+ const rows=Array.from({length:11},(_,i)=>'PASS AC'+(i+1)+' fixture');
+ const summary='AI CONTRACT TESTS 11/11 passed';
+ const full=[...rows,summary].join('\n');
+ assert.ok(resultOK(cmd,0,full));
+ assert.ok(!resultOK(cmd,0,[...rows.slice(0,10),summary].join('\n')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS AC11 fixture','PASS AC10 duplicate')));
+ assert.ok(!resultOK(cmd,0,full.replace('11/11','10/10')));
+});
+test('save reliability receipt requires exactly the ordered 21 named contracts and final summary',()=>{
+ const cmd=['node','tests/save-reliability.mjs'], rows=[
+   "PASS SR1 normal native state roundtrip preserves world ID/seed/RNG/resources/challenge and schedules autosave",
+   "PASS SR2 native roster survives temporarily reduced housing on cold and in-process reads",
+   "PASS SR3 a smaller native roster is restored exactly without issuing old-runtime stock refunds",
+   "PASS SR4 explicit empty native roster is not replaced with five starter villagers",
+   "PASS SR5 uncorroborated legacy scalar count stays capped and absent count defaults to five",
+   "PASS SR6 impossible scalar and contradictory native roster fail closed before allocation",
+   "PASS SR7 storage write throws: explicit false; old bytes untouched; retry succeeds only on real write",
+   "PASS SR8 invalid save preserved malformed JSON",
+   "PASS SR9 invalid save preserved JSON null",
+   "PASS SR10 invalid save preserved JSON array",
+   "PASS SR11 invalid save preserved empty object",
+   "PASS SR12 invalid save preserved invalid map width",
+   "PASS SR13 invalid save preserved invalid tree identity",
+   "PASS SR14 getItem SecurityError does not select fallback or create new save",
+   "PASS SR15 late p2.onLoad fault after real state restoration invokes rollback, rejects in-load save and blocks failed boot; reload recovers",
+   "PASS SR16 persistent late hook failure also prevents all writes when rollback itself fails",
+   "PASS SR17 failed runtime load leaves original target bytes and inhibits already-installed autosave until actual successful load",
+   "PASS SR18 direct new=1 with existing world stays blocked and never deletes; deliberately cleared boot works",
+   "PASS SR19 explicit newWorld removes slot only on successful storage delete",
+   "PASS SR20 newWorld from a challenge-attached world opens a free-mode world (no first30 in boot query)",
+   "PASS SR21 legacy slot only selected if unified key absent; malformed unified never falls back"
+  ];
+ const summary='SAVE RELIABILITY SUMMARY: 21/21 passed', join=rs=>[...rs,summary].join('\n'), full=join(rows);
+ assert.ok(resultOK(cmd,0,full));
+ for(const bad of [join(rows.slice(0,-1)),join([...rows.slice(0,-1),rows[0]]),join([rows[1],rows[0],...rows.slice(2)]),join([...rows.slice(0,-1),'PASS SR21 forged']),full.replace('21/21','17/21'),'PASS any','SAVE RELIABILITY SUMMARY: 1/1 passed',full+'\n'+summary, full+'\nFAIL trailing',full+'\nPASS stray'])assert.ok(!resultOK(cmd,0,bad),bad);
+ assert.ok(!resultOK(cmd,1,full));
 });
 console.log(`TEST PLAN CONTRACTS ${passed}/${passed} passed`);

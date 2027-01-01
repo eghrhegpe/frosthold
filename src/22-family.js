@@ -4,7 +4,7 @@
 // 原始实现，不推进家庭计时器、不改变 popCap/床位/幸福/工作间隔，也不消费 rnd()。
 //
 // 口径（详见 _analysis/r4-family.md）：
-//   * 民居是“一户”：2 名成年成员 + 最多 1 名儿童，共 3 人；儿童在实验中不进入生产岗位。
+//   * 民居最多一户配偶家庭、同时最多 1 名未成年子女；成年子女可继续住原屋至迁居，物理床位随住宅变体。
 //   * 成年男女在“住房空位 + 食物 >=20 + 健康 >=50”同时满足时配对；实际新增人口另走统一 admissionPlan；空置民居先成家，
 //     6 游戏秒完成配对，再经 14 游戏秒生育，总计约 20 游戏秒。
 //   * 宿舍是过渡住房：每栋最多 2 户成年家庭、4 名成人，不能生育；每户使幸福目标 -12，
@@ -18,7 +18,6 @@ const FAMILY_FOOD_MIN = 20;
 const FAMILY_HEALTH_MIN = 50;
 const FAMILY_FORM_SECONDS = 6;
 const FAMILY_BIRTH_SECONDS = 14;
-const FAMILY_HOUSE_CAP = HOUSE_BEDS;        // 与民居床位同源：2 成人 + 最多 1 儿童
 const FAMILY_MAX_CHILDREN = 1;
 const FAMILY_DORM_HOUSEHOLD_CAP = 2;
 const FAMILY_DORM_CAP = 4;
@@ -222,6 +221,128 @@ function familyMoveWaitingDormFamilies() {
     familyMoveDormToHouse(family, house);
   }
 }
+// 住宅迁居报价必须纯读。成员先按家庭组成整体，再为无家庭的居民分配空床；
+// 只移动本次关闭范围内受影响的居民，不把全村居民重新分配。
+function familyRelocationPlan(excluded) {
+  const closing = new Set(Array.from(excluded).filter(b => b && b.progress >= 1 &&
+    (b.type === 'house' || b.type === 'dorm')));
+  const keys = new Set(Array.from(closing,houseKey));
+  const fail = reason => ({ok:false,reason,moves:[]});
+  const loss = Array.from(closing).reduce((n,b) => n + (b.active === false ? 0 :
+    b.type === 'house' ? houseCapacity(b) : FAMILY_DORM_CAP),0);
+  if (loss > 0 && popCap()-loss < villagers.length) return fail('剩余住房床位不足，无法迁居');
+  // 不调用 familyState()：UI / GameAPI / 框选报价不能创建或修补存档。
+  const families = Array.isArray(resources.familyState?.families) ? resources.familyState.families : [];
+  const moving = new Set(), groups = [], staying = [];
+  for (const f of families) {
+    const members = Array.from(new Set([f.husbandIndex,f.wifeIndex,...(f.children || [])]))
+      .filter(i => Number.isInteger(i) && villagers[i]).map(i => villagers[i]);
+    const origins = new Set([f.houseKey,f.dormKey,...members.map(v => v.homeHouseKey)].filter(Boolean));
+    if (![...origins].some(k => keys.has(k))) {staying.push(f);continue;}
+    if (members.some(v => moving.has(v) || (Number.isInteger(v.familyId) && v.familyId !== f.id)))
+      return fail('家庭成员归属不一致，无法安全迁居');
+    for (const v of members) moving.add(v);
+    const canDorm = f.status !== 'single' && members.length === 2 && !(f.children || []).length &&
+      members.every(v => peopleIsAdult(v));
+    groups.push({family:f,members,origins,canDorm});
+  }
+  const singles = villagers.filter(v => !moving.has(v) && keys.has(v.homeHouseKey));
+  if (singles.some(v => Number.isInteger(v.familyId))) return fail('家庭成员归属不一致，无法安全迁居');
+  if (!groups.length && !singles.length) return {ok:true,reason:'',moves:[]};
+  for (const v of singles) moving.add(v);
+  const fixedByKey = new Map(), releasedByKey = new Map(), claimsByKey = new Map();
+  for (const v of villagers) {
+    const counts = moving.has(v) ? releasedByKey : fixedByKey, key = v.homeHouseKey;
+    if (key) counts.set(key,(counts.get(key)||0)+1);
+  }
+  for (const f of staying) {
+    const members = [f.husbandIndex,f.wifeIndex,...(f.children||[])];
+    if (members.some(i => Number.isInteger(i) && moving.has(villagers[i])))
+      return fail('家庭成员归属不一致，无法安全迁居');
+    for (const key of new Set([f.houseKey,f.dormKey].filter(Boolean)))
+      claimsByKey.set(key,(claimsByKey.get(key)||0)+1);
+  }
+  const available = buildings.filter(b => !b.removed && !closing.has(b) && b.progress === 1 &&
+    (b.type === 'hall' || (b.active !== false && (b.type === 'house' || b.type === 'dorm'))));
+  const keyOf = b => houseKey(b);
+  // 优先保持已有家庭在民居，必要时再采用宿舍优先方案，避免成人双人户占走
+  // 有子女家庭/单身需要的房间。每次都为整个关闭集合排除目标，不分步猜测。
+  const assign = preferHouse => {
+    const rooms = available.map(b => {
+      const key = keyOf(b), fixed = fixedByKey.get(key)||0;
+      const released = releasedByKey.get(key)||0, claims = claimsByKey.get(key)||0;
+      return {b,key,used:Math.max(fixed,(b.occupants||0)-released),claims,
+        cap:b.type === 'hall' ? HALL_BEDS : b.type === 'house' ? houseCapacity(b) : FAMILY_DORM_CAP};
+    });
+    const moves = [];
+    const position = (a,b) => a.b.x-b.b.x || a.b.z-b.b.z;
+    const houses = group => rooms.filter(r => r.b.type === 'house' && r.used === 0 &&
+      !r.claims && r.cap >= group.members.length)
+      .sort((a,b) => a.cap-b.cap || position(a,b));
+    const dorms = group => !group.canDorm ? [] : rooms.filter(r => r.b.type === 'dorm' &&
+      r.claims < FAMILY_DORM_HOUSEHOLD_CAP && r.used+group.members.length <= r.cap)
+      .sort((a,b) => b.used-a.used || position(a,b));
+    const ordered = groups.slice().sort((a,b) => Number(a.canDorm)-Number(b.canDorm) ||
+      b.members.length-a.members.length || a.family.id-b.family.id);
+    for (const group of ordered) {
+      if (!group.members.length) {moves.push({...group,dest:null});continue;}
+      const candidates = preferHouse && group.family.status !== 'dorm' ? [...houses(group),...dorms(group)] :
+        [...dorms(group),...houses(group)];
+      const room = candidates[0];
+      if (!room) return null;
+      ++room.claims; room.used += group.members.length;
+      moves.push({...group,dest:room.b});
+    }
+    for (const v of singles) {
+      // 单身与普通住房账保持相同优先级，不占用宿舍的家庭专用床。
+      const free = rooms.filter(r => r.b.type !== 'dorm' && r.used < r.cap).sort((a,b) =>
+        a.used-b.used || Math.hypot((v.x||0)-a.b.x,(v.z||0)-a.b.z) -
+        Math.hypot((v.x||0)-b.b.x,(v.z||0)-b.b.z) || position(a,b));
+      const room = free[0];
+      if (!room) return null;
+      ++room.used;
+      moves.push({family:null,members:[v],origins:new Set([v.homeHouseKey]),dest:room.b});
+    }
+    return moves;
+  };
+  const moves = assign(true) || assign(false);
+  return moves ? {ok:true,reason:'',moves} : fail('剩余住房无法完整安置家庭及居民，先建好合适住房');
+}
+// 批量拆除复用完整方案，但每步只提交与当前建筑有关的迁居；下一步仍重新报价。
+// 两段提交：先放开本步所有成员旧床，再写新床和家庭位置。没有中途查询或资源结算。
+function applyFamilyRelocation(plan,b) {
+  const key = houseKey(b);
+  const moves = plan.moves.filter(m => m.origins.has(key));
+  // 兼容旧档中家庭成员曾被逐人改派的情况：若本步目的住宅还含有本批其他
+  // 待迁家庭的成员/归属，先将这一依赖也纳入同一事务，避免瞬间超床。
+  for (let i=0;i<moves.length;i++) if (moves[i].dest) {
+    const destKey = houseKey(moves[i].dest);
+    for (const m of plan.moves) if (m.origins.has(destKey) && !moves.includes(m)) moves.push(m);
+  }
+  for (const move of moves) for (const v of move.members) releaseHome(v);
+  for (const {family:f,members,dest} of moves) {
+    if (!f) {familySetHome(members[0],houseKey(dest),dest);continue;}
+    const oldHouse = f.houseKey && familyBuildingAtKey(f.houseKey);
+    const oldDorm = f.dormKey && familyBuildingAtKey(f.dormKey);
+    if (oldHouse && oldHouse.familyId === f.id) oldHouse.familyId = null;
+    if (oldDorm) oldDorm.familyIds = (oldDorm.familyIds || []).filter(id => id !== f.id);
+    if (dest?.type === 'house' && f.status === 'dorm') {
+      familyMoveDormToHouse(f,dest);
+      for (const v of members) familySetHome(v,houseKey(dest),dest);
+      continue;
+    }
+    f.houseKey = dest?.type === 'house' ? houseKey(dest) : null;
+    f.dormKey = dest?.type === 'dorm' ? houseKey(dest) : null;
+    if (!dest) {f.status = 'single';continue;}
+    if (f.dormKey) {
+      if (f.status !== 'dorm') {
+        f.status = 'dorm'; f.formTimer = 0; f.birthTimer = 0; f.formedAt ??= gameTime;
+      }
+      dest.familyIds = [...new Set([...(dest.familyIds||[]),f.id])];
+    } else dest.familyId = f.id;
+    for (const v of members) familySetHome(v,houseKey(dest),dest);
+  }
+}
 function familyAssignNewHouseholds() {
   for (const house of familyCompletedHouses()) {
     if (familyHouseholdAt(houseKey(house)) || (house.occupants || 0) > 0 || house.familyId) continue;
@@ -273,10 +394,13 @@ function familyGrowChildren(st) {
     family.children = keep;
   }
 }
+// 家庭策略与物理容量独立：一次最多育有一名未成年子女，同时必须有实际空床。
+function familyBirthSpace(family,house) {
+  return !!house && house.type === 'house' && house.progress === 1 && house.active !== false &&
+    family.children.length < FAMILY_MAX_CHILDREN && (house.occupants || 0) < houseCapacity(house);
+}
 function familyBirth(family, house) {
-  if (!house || house.type !== 'house' || house.progress !== 1 || house.active === false) return false;
-  if (family.children.length >= FAMILY_MAX_CHILDREN) return false;
-  if ((house.occupants || 0) >= FAMILY_HOUSE_CAP) return false;
+  if (!familyBirthSpace(family,house)) return false;
   const childSex = familyNextChildSex();
   familySpawnContext = {
     familyId: family.id,
@@ -327,8 +451,7 @@ function familyAdvanceHouseholds(dt) {
       continue;
     }
     if (family.status !== 'active') continue;
-    if (family.children.length >= FAMILY_MAX_CHILDREN) continue;
-    if ((house.occupants || 0) >= FAMILY_HOUSE_CAP) continue;
+    if (!familyBirthSpace(family,house)) continue;
     family.birthTimer += dt;
     if (family.birthTimer >= FAMILY_BIRTH_SECONDS) {
       familyBirth(family, house);
@@ -347,16 +470,14 @@ function familyHasBirthCapacity() {
   return familyCompletedHouses().some(house => {
     const family = familyHouseholdAt(houseKey(house));
     if (!family) return !(house.occupants > 0) && !house.familyId;
-    return family.children.length < FAMILY_MAX_CHILDREN &&
-      (house.occupants || 0) < FAMILY_HOUSE_CAP;
+    return familyBirthSpace(family,house);
   });
 }
 function familyHasBirthInProgress() {
   const st = familyState();
   return st.families.some(f => {
     const house = familyBuildingAtKey(f.houseKey);
-    return f.status === 'active' && house?.progress === 1 && house.active !== false &&
-      f.children.length < FAMILY_MAX_CHILDREN && (house.occupants || 0) < FAMILY_HOUSE_CAP;
+    return f.status === 'active' && familyBirthSpace(f,house);
   });
 }
 function familyGrowthReason() {
@@ -364,7 +485,7 @@ function familyGrowthReason() {
   if (!c.foodOk) return { code: 'food', text: `存粮不足：家庭生育需要至少 ${FAMILY_FOOD_MIN} 食物。` };
   if (!c.healthOk) return { code: 'health', text: `健康不足：家庭生育需要健康达到 ${FAMILY_HEALTH_MIN}。` };
   if (!familyHasBirthCapacity()) {
-    return { code: 'housing', text: '民居已满或没有空置民居：每户仅容纳 2 名成人和 1 名儿童，宿舍不能生育。' };
+    return { code: 'housing', text: '没有空置民居或家庭生育空间不足：每户同时最多一名未成年子女，且须有空床。宿舍不能生育。' };
   }
   if (familyHasBirthInProgress()) {
     const plan = admissionPlan(1);
@@ -618,23 +739,10 @@ p2.familyBuildRows = function () {
 };
 
 // 只在开关开启时替换人口/床位/增长解释；关闭时逐字调用原函数。
-const familyOriginalPopCap = popCap;
-popCap = function familyPopCap() {
-  if (!familyEnabled()) return familyOriginalPopCap();
-  const hall = hallBuilding();
-  return (hall && hall.progress === 1 ? HALL_BEDS : 0)
-    + familyCompletedHouses().length * FAMILY_HOUSE_CAP
-    + familyCompletedDorms().length * FAMILY_DORM_CAP;
-};
-const familyOriginalHouseBeds = houseBeds;
-houseBeds = function familyHouseBeds() {
-  if (!familyEnabled()) return familyOriginalHouseBeds();
-  return familyCompletedHouses().length * FAMILY_HOUSE_CAP;
-};
+// 民居和议事厅继续使用普通床位账；只在家庭模式中增加宿舍容量。
 const familyOriginalTotalBeds = totalBeds;
 totalBeds = function familyTotalBeds() {
-  if (!familyEnabled()) return familyOriginalTotalBeds();
-  return HALL_BEDS + houseBeds() + familyCompletedDorms().length * FAMILY_DORM_CAP;
+  return familyOriginalTotalBeds() + (familyEnabled() ? familyCompletedDorms().length * FAMILY_DORM_CAP : 0);
 };
 const familyOriginalTotalOccupied = totalOccupied;
 totalOccupied = function familyTotalOccupied() {
@@ -729,7 +837,7 @@ p2.family = {
     healthMin: FAMILY_HEALTH_MIN,
     formSeconds: FAMILY_FORM_SECONDS,
     birthSeconds: FAMILY_BIRTH_SECONDS,
-    houseCap: FAMILY_HOUSE_CAP,
+    houseCap: HOUSE_BEDS, // 旧诊断字段仅代表普通木屋物理床数
     maxChildren: FAMILY_MAX_CHILDREN,
     dormHouseholdCap: FAMILY_DORM_HOUSEHOLD_CAP,
     dormCap: FAMILY_DORM_CAP,

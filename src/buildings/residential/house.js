@@ -126,4 +126,6 @@ registerBuildingModel('house', function houseBuildingModel(g, ctx) {
 });
 // 变体契约：木屋（无 variant）与石基住宅（variant='stone'）共用同一个 house 模型；
 // 预览器/工具通过 getBuildingVariants('house') 自动列出，不再各自硬编码选项。
-registerBuildingVariant('house', 'stone', { label: '石基住宅', def: 'stoneHouse' });
+registerBuildingVariant('house', 'stone', {
+  label: '石基住宅', def: 'stoneHouse', upgradeOnly: true, legacyConstruction: true,
+});

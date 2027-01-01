@@ -32,6 +32,8 @@
 
 ## 浏览器锁与并行合并流程
 
+若同一次计划已经必须运行完整 `browser`，只有同一 `audit.py`、同一 HTML、没有独立配置或其它命令的外部子组才合并。计划将这些子组标成 `coveredBy: browser`，不单独声明通过；完整审计仍遍历实际场景注册表，并对合并场景逐个要求非空成功结果（`AUDIT REQUIRED`），缺失、无断言或失败都不会通过。未触发完整浏览器时保留原短组；显式 full/release 的实际门禁不减。比如未知源文件和 HUD 同改时，省一次浏览器启动和 s13/s18/s19/s30 四个重复场景，28 秒是该组矩阵估时，不是实测加速。
+
 `tests/harness.py` 使用 `.git/frosthold-browser.lock` 与同目录 `.queue/*.ticket`：等待者先登记时间戳票，仅队首尝试持锁，短探针无法反复插队；等待分两阶段计时（排队等待、等待当前持有者释放），默认各最多 300 秒，超时会带 `phase`、排队位置、持有者、已等时长。等待者超时/退出会清理自己的票，持有者崩溃后下个等待者会确认 PID 已死并破锁。
 
 分支日常：`npm run test:changed -- --base=origin/main`（默认复用）；合并：在主 worktree `main` 上跑累计 `--base=last-verified --record-base`，对多个分支影响的测试组按 id 去重；凭证只在输入指纹完全一致时复用，且外部浏览器组从不复用；干净树全部通过、HEAD/树/祖先关系复核后才推进基线，避免连续合并遗漏早期提交。缺少基线时 `--base=last-verified` 直接报错，不静默回退 `HEAD~1`。已有基线时显式 base 必须等于可信基线 head（防止跳过未验证提交）；确需重建用 `full --base=<commit> --record-base --reset-baseline`；推进在基线锁内重新读取并 CAS 校验，多个进程同时推进只有一个成功。

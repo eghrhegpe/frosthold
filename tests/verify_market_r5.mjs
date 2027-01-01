@@ -50,6 +50,20 @@ globalThis.__sim = {
   get savedRaw(){return localStorage.getItem('frosthold-three-save')},
   set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
   foodCap, storageCapacity, barnCapacity, granaryCapacity,
+  get groundLots(){return groundLots},
+  probeStorage(lot, anyStore, reference=false){
+    const origGlobal=storageGlobalUsed, origCheck=storageLotEligibility;
+    let reads=0;
+    storageGlobalUsed=function(...args){reads++;return origGlobal(...args)};
+    if(reference)storageLotEligibility=l=>store=>storageRoom(store,l)>=lotDeliveryNeed(l)-1e-6;
+    try{
+      const accepts=storageCanStoreLot(lot), eligibleReads=reads;
+      reads=0;
+      const v=villagers[0], ap=stockpileApproach({x:v.x,z:v.z,lot},anyStore);
+      const route=ap?{x:ap.x,z:ap.z,path:ap.path,pathCost:ap.pathCost,store:ap.store?.id??null}:null;
+      return {accepts,route,eligibleReads,routeReads:reads};
+    }finally{storageGlobalUsed=origGlobal;storageLotEligibility=origCheck}
+  },
   barns, granaries, markets, staffedMarkets, marketCoverage, isMarketCovered, marketNutritionExtra,
   placeBuilding, canPlace, inspect, refreshHUD, save, load, stepWorld,
   demolish(){ const el=document.getElementById('demolish'); if(el&&el.onclick) el.onclick(); },
@@ -314,5 +328,34 @@ const scatter = (s, x, z, dist = 40) => {
     /在途预留 0\.0/.test(dataG.detail), dataG);
 }
 
+// ---- 7. 一次候选查询只读取一次全局仓容；保留每仓预留与寻路选择 ----
+{
+  const s=boot(), a=placeComplete(s,'granary'), b=placeComplete(s,'granary'), barn=placeComplete(s,'barn');
+  a.foodStock=STORAGE.granary; b.foodStock=STORAGE.granary-3; barn.flourStock=STORAGE.barn-1;
+  s.resources.food=STORAGE.depot+a.foodStock+b.foodStock;
+  s.resources.flour=barn.flourStock;
+  const reserved={id:8001,kind:'food',foodKind:'grain',store:b,worker:s.villagers[1],reserved:1,amount:1};
+  s.groundLots.push(reserved);
+  const signature=r=>JSON.stringify([r.accepts,r.route]);
+  let equal=true, bounded=true;
+  for(const paused of [false,true]){
+    b.active=!paused;
+    for(const kind of ['food','rawGrain','flour','hunter'])for(const store of [undefined,null,a,b,barn])for(const anyStore of [false,true]){
+      const lot={id:8002,kind,foodKind:kind==='flour'?'flour':kind==='hunter'?'protein':'grain',store,amount:3};
+      const optimized=s.probeStorage(lot,anyStore), original=s.probeStorage(lot,anyStore,true);
+      equal&&=signature(optimized)===signature(original);
+      bounded&&=optimized.eligibleReads<=1&&optimized.routeReads<=1;
+    }
+  }
+  check('R5.7a 多仓共享全局余量不改部分交付、锁仓或寻路选择',equal&&bounded);
+  b.active=true;
+  const lot={id:8002,kind:'food',foodKind:'grain',amount:3};
+  const fresh=s.probeStorage(lot,true), ref=s.probeStorage(lot,true,true);
+  reserved.reserved=3;
+  const after=s.probeStorage(lot,true);
+  check('R5.7b 多仓只读一次全局余量，新的查询重新计算在途预留',
+    fresh.accepts&&!after.accepts&&fresh.eligibleReads===1&&fresh.routeReads===1&&ref.eligibleReads===3&&ref.routeReads===3,
+    {fresh,reference:ref,after});
+}
 console.log(`\nR5 MARKET COMPLETE VERIFY SUMMARY: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

@@ -91,7 +91,7 @@ def scenario(pw, url):
     print("  placement:", spots)
     check("S28.1 build page industry card for 裁缝铺 (25 wood; craft consumes 2 leather) enters tailor mode and closes panel",
           ui["cardText"] is not None and "裁缝铺" in ui["cardText"] and "25 木材" in ui["cardText"]
-          and ui["cardTitle"] is not None and "每 6 秒消耗 2 皮革" in ui["cardTitle"]
+          and ui["cardTitle"] is not None and "消耗 2 皮革缝制 1 成衣" in ui["cardTitle"]
           and ui["clicked"] and ui["modeAfterClick"] == "tailor" and ui["panelClosed"] is True,
           {"ui": ui, "spots": spots})
     check("S28.1b default placement: open grass accepted; water and occupied footprints rejected "

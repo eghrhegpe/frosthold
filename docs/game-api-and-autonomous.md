@@ -26,6 +26,8 @@
 
 `types` 是可选动作类型数组；不传（或非数组）保持既有完整目录，传 `['build']` 只返回建筑候选，传 `['advance']` 不扫描建筑/清障，传空数组返回空动作。筛选不改变完整目录的顺序、字段、合法性、整图精确 `siteCount` 或 `revision`；只请求 `buildArea` 时仍计算所需的真实建筑合法性。重复类型不会重复输出。
 
+`revision()` 是时间、地图、库存和选定管理状态（如停产线、田地作物/休耕、护林开关/树种）的轻量指纹，不是完整观察的校验值，也不能作为跨动作的目录缓存键。执行动作后重新查询；选址缓存由引擎使用独立的依赖键管理。
+
 ### 工地查询契约
 
 `GameAPI.observe().buildings` 中的未完工建筑和 `GameAPI.explain({buildingId}).building` 都含有 `work`。自动经营可直接读取它，完工后用 `complete` 判断。单栋查询的 `blockers` 包含当前等待原因，空数组并不保证可以施工。
@@ -59,7 +61,7 @@
 6. **`setActive` 双目标描述**：每座建筑列出 `active:true` 与 `active:false` 两条目标状态，各自带 `allowed/reasons/reason`；入住的启用民居会返回启用可用、暂停不可用（`reasons:["resident_guard"]`），Agent 不必猜测目标是否合法。
 7. **选址扫描与缓存**：`siteCount` 与 `sites` 共用一次全图扫描（同时产出精确数量与排序后的全部合法位置），并按状态指纹缓存。指纹包含地图格类型/占用/道路、建筑几何、已清理岩石、待挖岩石、`forestPositionsVersion`（仅 `gather/hunter`，覆盖护林种树/恢复树木造成的森林空间变化）、排序后的 `removedForest`（仅 `gather/hunter`）与 `pitLeft`（仅 `stonePit`），不依赖 `gameTime` 或库存。
 
-8. **原地升级**：`upgradeHouse` / `upgradeGranary` 接收 `buildingId`，在对应建筑已完工、启用且尚未升级时可由 `legalActions` 发现。下单扣石料，施工期间保持原功能与容量。高架粮仓只能由 `upgradeGranary` 获得，完工后单仓容量为基础容量的 150%（取整），并继续使用原仓库存与运输目标。
+8. **原地升级**：`upgradeHouse` / `upgradeGranary` 接收 `buildingId`，在对应建筑已完工、启用且尚未升级时可由 `legalActions` 发现。石基住宅和高架粮仓均只能原地升级，不列入建造目录，直接 `build` / `buildArea` 会返回 `blocked`。下单扣石料，施工期间保持原功能与容量；完工后民居从 3 床升至 5 床，粮仓容量为基础容量的 150%（取整）。已有的石基住宅（含旧档在建工地）继续保留。
 
 ### Phase B：浏览器入口统一（已完成）
 

@@ -134,11 +134,16 @@ function pickupRoute(v,l){
 function reservedFood(store,except){
  return groundLots.reduce((sum,l)=>sum+(l!==except&&l.worker&&!l.mill&&l.foodKind&&(store===undefined||l.store===store)?l.reserved||0:0),0);
 }
-function storageCanReserveLot(store,lot){
- return storageRoom(store,lot)>=lotDeliveryNeed(lot)-1e-6;
+// Candidate selection is synchronous and read-only. Keep the global room
+// shared only within this query; reservations and deliveries always read anew.
+function storageLotEligibility(lot){
+ const min=lotDeliveryNeed(lot)-1e-6;
+ let globalRoom;
+ const roomForQuery=()=>globalRoom??=storageGlobalRoomForLot(lot);
+ return store=>storageRoom(store,lot,roomForQuery)>=min;
 }
 function storageCanStoreLot(lot){
- return [null,...granaries()].some(store=>storageCanReserveLot(store,lot));
+ return [null,...granaries()].some(storageLotEligibility(lot));
 }
 function hasRoom(l){
  if(l.dest&&!l.dest.removed&&l.dest.progress>=1&&l.dest.active!==false)return true;

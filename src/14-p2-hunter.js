@@ -21,10 +21,10 @@ function huntingRangeText(q){
 p2.placeRules.hunter=(x,z,rot,cells)=>huntingStatus({x,z},new Set(cells||[])).placeable;
 
 p2.jobs.hunter={
- stockKey:'food',
+ stockKey:'food',cycle:toolSpeedWorkInterval,
  canAssign(b,v){return huntingStatus(b).ready},
  work(v,b){
-  const recipe=buildingDefs.hunter.recipe.outputs,requested=recipe.food*p2.yieldMult(v,b);
+  const recipe=buildingDefs.hunter.recipe.outputs,requested=recipe.food*p2.nonToolYieldMult(v,b);
   let amount,leather;
   if(wildlifeEnabled())({amount,leather}=harvestWildlife(b,requested));
   else {amount=forageConsume(v,b,requested);leather=amount/recipe.food*recipe.leather;}
@@ -35,7 +35,7 @@ p2.jobs.hunter={
 
 p2.pages.newBuild.push(['hunter','狩猎小屋','15 木材','在鹿群活动范围内狩猎，保护低存量鹿群']);
 p2.pages.productionTypes.push('hunter');
-p2.pages.productionDesc.hunter='每批基础 2.5 肉类与 1 皮革（工具等倍率影响），鹿群按季恢复，保护线以下停猎';
+p2.pages.productionDesc.hunter='每批基础 2.5 肉类与 1 皮革；工具只缩短狩猎工时（正常幸福时满工具6秒、零工具约9.23秒），不改变单批产量；鹿群按季恢复，保护线以下停猎';
 p2.pages.overviewLines.push(()=>`狩猎与皮革 · 皮革 ${(resources.leather??0).toFixed(1)} · ${wildlifeEnabled()?'鹿群 '+herds.reduce((n,h)=>n+h.population,0)+' 头':'历史林食规则'}`);
 p2.addBuildButton('hunter','🏹 狩猎小屋 · 15木');
 // leather 的缺省/有限性回填已由文件顶部 p2.ensureResource/ensureDelivery 注册的 afterLoad 完成。

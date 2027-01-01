@@ -70,6 +70,11 @@ function makeStub() {
       if (p === 'then') return undefined;
       if (p === 'length') return 0;
       if (p in t) return t[p];
+      // These Three.js methods are void writes; skipping the unused return
+      // Proxy avoids per-matrix allocation without dropping pose/state writes.
+      if (p === 'setMatrixAt' || p === 'setColorAt' || p === 'updateMatrixWorld' || p === 'updateMatrix') {
+        const noop = () => {}; t[p] = noop; return noop;
+      }
       const v = makeStub();
       t[p] = v;
       return v;
@@ -278,7 +283,7 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
      t.sown[0]=null;
      t.sownYears??=[];
      t.sownYears[0]=year;
-     const amount=+(crop.yield*p2.yieldMult(v,t)).toFixed(2);
+     const amount=+(crop.yield*p2.fieldYieldMult(v,t)).toFixed(2);
      p2.afterCycle(v,t);
      dropGoods(v,t,crop.goods,amount,0,false,true);
     }
@@ -3161,7 +3166,7 @@ function scriptedRun() {
       stintNormal, stintMopey });
 }
 
-// ---- T10.1 tool coverage multiplier: η = 0.65 + 0.35·min(1, tools/posts); posts exclude the blacksmith itself; cap = max(capFloor, posts) ----
+// ---- T10.1 tool coverage multiplier: η = 0.65 + 0.35·min(1, tools/posts); processing jobs (incl. blacksmith) demand tools; cap = max(capFloor, posts) ----
 {
   const sim = boot(); simCount++;
   sim.buildings.forEach(b => { b.active = false; });
@@ -3191,8 +3196,7 @@ function scriptedRun() {
   }
   sim.buildingDefs.lumber.jobs = 2; yard.staffLimit = 2;
   const postsSmall = sim.p2.tools.posts();
-  // 黑匠是服务/锻造岗位，自身不计入需工具岗位（真实建造与产出由 T9.1 覆盖）。
-  // 用完工桩验证排除口径：即使挂 5 个岗位也不抬高 posts/cap。
+  // 铁匠铺是工具加工岗位，按岗位编制计入需工具岗位（不再沿用旧 yieldMult 排除名单）。
   sim.buildingDefs.blacksmith.jobs = 5;
   sim.buildings.push({ type: 'blacksmith', progress: 1, active: true, staffLimit: 5, x: 0, z: 0 });
   const postsWithBs = sim.p2.tools.posts();
@@ -3202,14 +3206,15 @@ function scriptedRun() {
   for (const posts of [2, BALANCE.toolCapFloor, BALANCE.toolCapFloor + 1, 40]) {
     sim.buildingDefs.lumber.jobs = posts; yard.staffLimit = posts;
     const actualPosts = sim.p2.tools.posts();
+    const expectedPosts = posts + 5;
     const cap = sim.p2.tools.cap();
     const expectedCap = Math.max(BALANCE.toolCapFloor, actualPosts);
-    capCases.push({ posts, actualPosts, cap, expectedCap });
-    if (actualPosts !== posts || cap !== expectedCap) capOk = false;
+    capCases.push({ posts, expectedPosts, actualPosts, cap, expectedCap });
+    if (actualPosts !== expectedPosts || cap !== expectedCap) capOk = false;
   }
-  check('T10.1 tool efficiency is continuous over tools/posts grid (no 0-vs-1 cliff, monotonic and saturated), blacksmith posts do not demand tools, cap follows max(capFloor, posts)',
+  check('T10.1 tool efficiency is continuous over tools/posts grid (no 0-vs-1 cliff, monotonic and saturated), blacksmith processing posts demand tools, cap follows max(capFloor, posts)',
     samples === 79 && failures.length === 0 && maxError <= 1e-9 && monotonic && saturation
-    && postsSmall === 2 && postsWithBs === 2 && capOk,
+    && postsSmall === 2 && postsWithBs === 7 && capOk,
     { samples, maxError, monotonic, saturation, failures, postsSmall, postsWithBs, capCases, capFloor: BALANCE.toolCapFloor });
 }
 
@@ -3376,15 +3381,16 @@ function scriptedRun() {
 }
 
 
-// ---- T12.1 建筑目录不再分阶段隐藏：所有建筑均可见，只保留真实资源/选址约束 ----
+// ---- T12.1 建筑目录不再分阶段隐藏：可直接建造的建筑均可见，只保留真实资源/选址约束 ----
 {
   const sim = boot(); simCount++;
   const allRows = sim.p2.pages.newBuild.map(r => r[0]);
   const allTypes = Object.keys(sim.buildingDefs).filter(t => sim.p2.pages.newBuild.some(r => r[0] === t));
   const entries = ['house', 'gather', 'plot', 'mill', 'granary', 'mine', 'blacksmith', 'tailor', 'barn', 'market', 'tradingPost']
     .map(t => ({ t, keys: Object.keys(sim.buildEntryAvailability(t)), shortage: sim.buildEntryAvailability(t).shortage }));
-  check('T12.1 全部建筑行直接展示且入口只有 shortage 真实约束，不再存在阶段锁定字段/API',
+  check('T12.1 可直接建造的建筑行展示且入口只有 shortage 真实约束，没有仅限升级的石基住宅行或阶段锁定字段/API',
     allRows.length === sim.p2.pages.newBuild.length && allRows.includes('mill') && allRows.includes('mine') && allRows.includes('tailor')
+    && !allRows.includes('stoneHouse')
     && entries.every(e => e.keys.join(',') === 'shortage' && typeof e.shortage === 'string')
     && !('buildSequence' in sim.p2) && !('buildSeqState' in sim)
     && sim.p2.buildAdvice && typeof sim.p2.buildAdvice.advice === 'function',
@@ -3481,11 +3487,11 @@ function scriptedRun() {
 // ---- T12.8 阶段 4：全部建筑迁入 src/buildings 注册表（旧 p2.meshes 钩子清空，makeBuilding 全类型可建）----
 {
  const sim=boot();simCount++;
- const expected=['bakery','barn','blacksmith','dorm','farm','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','watch','woodcutter'];
+ const expected=['bakery','barn','blacksmith','dorm','farm','fisher','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','watch','woodcutter'];
  const registered=sim.listBuildingModels();
  // 面包房已转入正式建筑：不再有“只有模型、没有 buildingDefs”的预览候选。
  const previewCandidates=registered.filter(t=>!expected.includes(t));
- check('T12.8 注册表包含全部 21 个正式建筑类型（含面包房 bakery，无预览候选）',
+ check('T12.8 注册表包含全部 22 个正式建筑类型（含面包房 bakery 与渔夫小屋 fisher，无预览候选）',
    expected.every(t=>registered.includes(t))&&registered.length===expected.length&&previewCandidates.length===0,registered);
  check('T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）',sim.p2.meshes===undefined,typeof (sim.p2.meshes));
  const failures=[];
@@ -3539,8 +3545,8 @@ function scriptedRun() {
 {
  const sim=boot();simCount++;
  const houseVariants=sim.getBuildingVariants('house');
- check('T12.10 house 变体表只有 stone，且带展示名与 def 指针',
-   houseVariants.length===1&&houseVariants[0].key==='stone'&&houseVariants[0].label==='石基住宅'&&houseVariants[0].def==='stoneHouse',houseVariants);
+  check('T12.10 house 变体表只有 stone，且带展示名、def 指针与仅限升级标记',
+    houseVariants.length===1&&houseVariants[0].key==='stone'&&houseVariants[0].label==='石基住宅'&&houseVariants[0].def==='stoneHouse'&&houseVariants[0].upgradeOnly===true,houseVariants);
  check('T12.10 无变体建筑 getBuildingVariants 返回空数组',Array.isArray(sim.getBuildingVariants('mill'))&&sim.getBuildingVariants('mill').length===0);
  let err=null;
  try{ sim.registerBuildingVariant('__no_model__','x',{label:'x'}); }catch(e){ err=String(e&&e.message||e); }
@@ -3577,7 +3583,7 @@ function scriptedRun() {
  check('T12.11 保留变体名 default 不可登记',!!e5&&/default/.test(e5),e5);
 }
 
-// ---- T12.12 身份契约最后收敛：保温严格消费 resolveBuilding、旧档迁移边界、放置与别名一致 ----
+// ---- T12.12 身份契约：统一保温、旧档兼容、模型别名与禁止直接放置 ----
 {
  const sim=boot();simCount++;
  const wood=sim.residentialHeatSpec({type:'house'});
@@ -3610,33 +3616,28 @@ function scriptedRun() {
  check('T12.12 读档边界拒绝未登记变体',!!nBadVar&&/建筑变体未登记/.test(nBadVar),nBadVar);
  check('T12.12 读档边界拒绝未知建筑身份',!!nBadType&&/建筑模型未注册/.test(nBadType),nBadType);
 
- const spot=firstSpot(sim,'house');
- const simA=boot(),simB=boot();simCount+=2;
- for(const s of [simA,simB]){ s.resources.wood=200; s.resources.stone=100; }
- const spotA=firstSpot(simA,'house');
- const okA=simA.placeBuilding('stoneHouse',spotA[0],spotA[1],0);
- const okB=simB.placeBuilding('house',spotA[0],spotA[1],0,false,false,'stone');
- const bA=okA?simA.buildings.at(-1):null,bB=okB?simB.buildings.at(-1):null;
- check('T12.12 历史别名 stoneHouse 与规范身份 house+stone 都可放置且落到同一规范身份',
-   !!okA&&!!okB&&bA&&bB&&bA.type==='house'&&bB.type==='house'&&bA.variant==='stone'&&bB.variant==='stone'&&
-   bA.mesh.userData.type===bB.mesh.userData.type&&bA.mesh.userData.variant===bB.mesh.userData.variant,
-   {okA,okB,a:bA&&bA.type+'/'+bA.variant,b:bB&&bB.type+'/'+bB.variant});
- const defA=simA.resolveBuilding('stoneHouse').definition,defB=simA.resolveBuilding('house','stone').definition;
- check('T12.12 两种写法解析到同一份 buildingDefs.stoneHouse 定义（成本/占地/岗位/保温共享）',
-   defA===defB&&defA===simA.buildingDefs.stoneHouse&&
-   simA.footprintCells('house',spotA[0],spotA[1],0).length===simB.footprintCells('house',spotA[0],spotA[1],0).length,
-   {sameDef:defA===defB});
- check('T12.12 两种写法扣费一致（木材/石料/食物与施工材料需求一致）',
-   !!bA&&!!bB&&simA.resources.wood===simB.resources.wood&&simA.resources.stone===simB.resources.stone&&
-   simA.resources.food===simB.resources.food&&bA.materialsRequired===bB.materialsRequired&&bA.staffLimit===bB.staffLimit,
-   {a:simA.resources.stone,b:simB.resources.stone});
- const uA=bA.mesh.userData,uB=bB.mesh.userData;
+  sim.resources.wood=200;sim.resources.stone=100;
+  const [x,z]=firstSpot(sim,'house');
+  const ledger=()=>JSON.stringify([sim.resources.wood,sim.resources.stone,sim.resources.food,sim.buildings.length]);
+  const before=ledger();
+  const attempted=[false,true].flatMap(free=>[
+    sim.placeBuilding('stoneHouse',x,z,0,free),
+    sim.placeBuilding('house',x,z,0,free,false,'stone'),
+  ]);
+  check('T12.12 历史别名 stoneHouse 与规范身份 house+stone 都禁止直接放置，免费放置也不能绕过',
+    attempted.every(ok=>ok===false),attempted);
+  check('T12.12 拒绝放置后不扣库存、不创建工地、不占用地块',
+    ledger()===before&&sim.canPlace('house',x,z,0),{before,after:ledger()});
+  const defA=sim.resolveBuilding('stoneHouse').definition,defB=sim.resolveBuilding('house','stone').definition;
+  check('T12.12 两种写法解析到同一份 buildingDefs.stoneHouse 定义（成本/占地/岗位/保温共享）',
+    defA===defB&&defA===sim.buildingDefs.stoneHouse,{sameDef:defA===defB});
+  const uA=sim.makeBuilding('stoneHouse',x,z,0,.5).userData,uB=sim.makeBuilding('house',x,z,0,.5,'stone').userData;
  check('T12.12 两种写法生成的模型分派一致（同一 house+stone 工厂与位置/阶段参数）',
    uA.type==='house'&&uB.type==='house'&&uA.variant==='stone'&&uB.variant==='stone'&&
    uA.x===uB.x&&uA.z===uB.z&&uA.rot===uB.rot&&uA.progress===uB.progress&&uA.ox===uB.ox&&uA.oz===uB.oz,
    {a:uA,b:uB});
- let placeBad=null;
- try{ simA.placeBuilding('house',spotA[0],spotA[1],0,true,false,'gold'); }catch(e){ placeBad=String(e&&e.message||e); }
+  let placeBad=null;
+  try{ sim.placeBuilding('house',x,z,0,true,false,'gold'); }catch(e){ placeBad=String(e&&e.message||e); }
  check('T12.12 placeBuilding 拒绝未登记变体',!!placeBad&&/建筑变体未登记/.test(placeBad),placeBad);
 }
 
@@ -3657,10 +3658,10 @@ function scriptedRun() {
 
 {
  // 旧档三种表达在预验证边界迁移后都能正常读档
- const sim=boot();simCount++;
- sim.resources.wood=200;sim.resources.stone=100;
- const spot=firstSpot(sim,'house');
- sim.placeBuilding('stoneHouse',spot[0],spot[1],0,true);
+  const sim=boot();simCount++;
+  sim.resources.wood=200;sim.resources.stone=100;
+  const spot=firstSpot(sim,'house');
+  sim.seedBuild('house',spot[0],spot[1]);
  const findStone=()=>sim.buildings.find(b=>b.type==='house'&&b.variant==='stone'&&b.x===spot[0]&&b.z===spot[1]);
  sim.save();
  let d=JSON.parse(sim.savedRaw);
@@ -3684,8 +3685,35 @@ function scriptedRun() {
  hb.type='house';delete hb.variant;delete hb.stone;
  d.resources.stoneHouseKeys=[`${hb.x},${hb.z}`];
  sim.savedRaw=JSON.stringify(d);sim.load();
- check('T12.13 旧版 resources.stoneHouseKeys 坐标迁移在预验证阶段完成读档后生效，并删除旧字段',
-   !!findStone()&&sim.resources.stoneHouseKeys===undefined);
+  check('T12.13 旧版 resources.stoneHouseKeys 坐标迁移在预验证阶段完成读档后生效，并删除旧字段',
+    !!findStone()&&sim.resources.stoneHouseKeys===undefined);
+}
+
+{
+  // 旧版允许直接开工石基住宅：未完工的旧工程按原有材料和施工进度继续，不转成升级工地。
+  const sim=boot();simCount++;
+  sim.resources.wood=200;
+  const [x,z]=firstSpot(sim,'house');
+  sim.placeBuilding('house',x,z,0,true);
+  const {id}=sim.buildings.at(-1);
+  sim.save();
+  const d=JSON.parse(sim.savedRaw);
+  const saved=d.buildings.find(b=>b.id===id);
+  Object.assign(saved,{type:'stoneHouse',progress:.25,materialsDelivered:saved.materialsRequired,obstacles:[]});
+  sim.savedRaw=JSON.stringify(d);
+  const loaded=sim.load();
+  const b=sim.buildings.find(b=>b.id===id);
+  check('T12.13 旧版未完工石基住宅恢复原进度与工地，不当作升级中的木屋',
+    loaded===true&&b?.type==='house'&&b.variant==='stone'&&b.progress===.25&&!!b.site&&b.upgradeProgress===undefined);
+  sim.save();
+  const canonical=JSON.parse(sim.savedRaw).buildings.find(b=>b.id===id);
+  const reloaded=sim.load();
+  const site=sim.buildings.find(b=>b.id===id);
+  if(reloaded)for(let i=0;i<1500&&site?.progress<1;i++)sim.stepWorld(.05);
+  check('T12.13 未完工旧工程再存读保留规范变体，且可继续施工至完工',
+    canonical?.type==='house'&&canonical.variant==='stone'&&canonical.progress===.25&&
+    reloaded===true&&site?.progress===1&&site.variant==='stone'&&site.stage==='complete'&&!site.site,
+    {canonical,loaded,reloaded,progress:site?.progress,stage:site?.stage});
 }
 
 {
@@ -5334,10 +5362,10 @@ simCount+=8;
 {
   // T57.1（P7）：未完工拆除只退已送达木材；石料在开工时一次性扣除且不退款；口粮不变。
   const sim = boot(); simCount++;
-  sim.resources.stone=20; // funded demolish-refund fixture; EC4 proves actual earned stone separately
-  const spot = firstSpot(sim, 'stoneHouse');
+  sim.resources.wood=40; sim.resources.stone=20; // EC4 proves actual earned stone separately
+  const spot = firstSpot(sim, 'watch');
   const stone0 = sim.resources.stone, wood0 = sim.resources.wood, food0 = sim.resources.food;
-  const placed = !!spot && sim.placeBuilding('stoneHouse', spot[0], spot[1], 0, false);
+  const placed = !!spot && sim.placeBuilding('watch', spot[0], spot[1], 0, false);
   const site = placed ? sim.buildings.at(-1) : null;
   const stoneAfterPlace = sim.resources.stone;
   const woodAfterPlace = sim.resources.wood;
@@ -5345,10 +5373,10 @@ simCount+=8;
   const woodBeforeDemolish = sim.resources.wood;
   if (site) { sim.inspect(site); sim.demolish(); }
   const woodRefund = sim.resources.wood - woodBeforeDemolish;
-  check('T57.1 P7 未完工拆除矩阵：石基住宅开工即扣石料20且不退款；已送达木材10原额退回，木材初始不预扣，口粮不变',
+  check('T57.1 P7 未完工拆除矩阵：哨塔开工即扣石料10且不退款；已送达木材10原额退回，木材初始不预扣，口粮不变',
     placed && !!site && !sim.buildings.includes(site)
-    && near(stone0 - stoneAfterPlace, 20, 1e-6) && near(woodAfterPlace, wood0, 1e-6)
-    && near(woodRefund, 10, 1e-6) && near(sim.resources.stone, stone0 - 20, 1e-6)
+    && near(stone0 - stoneAfterPlace, 10, 1e-6) && near(woodAfterPlace, wood0, 1e-6)
+    && near(woodRefund, 10, 1e-6) && near(sim.resources.stone, stone0 - 10, 1e-6)
     && near(sim.resources.food, food0, 1e-6),
     { placed, stone0, stoneAfterPlace, stoneAfterDemolish: sim.resources.stone, wood0, woodAfterPlace, woodRefund, food0, foodAfter: sim.resources.food });
 }

@@ -58,7 +58,6 @@
  <div id="inspectProgress" data-ui-role="status"><i id="inspectFill"></i></div>
  <div id="inspectProgressText" data-ui-role="status"></div>
  <section class="inspect-status-section" data-ui-region="object-status" aria-label="建筑状态">
-   <button id="upgradeBuilding" data-ui-role="command" hidden></button>
   <div class="inspect-meta-row">
    <div id="inspectMeta" data-ui-role="status"></div>
    <button id="siteData" data-ui-role="disclosure" aria-expanded="false" aria-controls="inspectDetail"><span></span><small></small><em></em></button>
@@ -68,6 +67,15 @@
    <div id="siteTarget" data-ui-role="setting-stepper" data-scope="building-stock"><button id="targetMinus" aria-label="降低停产线">−</button><b id="targetValue"></b><button id="targetPlus" aria-label="提高停产线">＋</button><button id="targetReset">不限</button></div>
    <button id="siteSow" data-ui-role="command"></button><button id="demolish" data-ui-role="danger-confirm">确认拆除</button>
   </div>
+ </section>
+ <section class="inspect-section" id="inspectUpgrade" aria-labelledby="upgradeHeading" hidden>
+  <h3 class="inspect-section-title" id="upgradeHeading">原地升级</h3>
+  <button id="upgradeBuilding" data-ui-role="command" aria-labelledby="upgradeTitle upgradePrice" aria-describedby="upgradeEffect upgradeNote">
+   <span class="upArrow" aria-hidden="true">↑</span>
+   <span class="upBody"><b class="upTitle" id="upgradeTitle"></b><small class="upEffect" id="upgradeEffect"></small></span>
+   <span class="upCost" id="upgradePrice"><strong id="upgradeCost"></strong> <small>石料</small></span>
+   <span class="upNote" id="upgradeNote" hidden></span>
+  </button>
  </section>
  <section class="inspect-section inspect-settings" data-ui-region="object-settings" aria-label="可调整属性">
   <div class="inspect-section-title">可调整属性</div>

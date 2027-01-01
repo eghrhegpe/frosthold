@@ -74,7 +74,7 @@ function overviewItems(){
  ];
 }
 const buildGroups=[
- ['village','house','聚落',['house','stoneHouse','watch','school','dorm']],
+ ['village','house','聚落',['house','watch','school','dorm']],
  ['food','food','食物',['plot','mill','bakery','granary','barn','gather','hunter']],
  ['production','build','生产',['lumber','woodcutter','mine','blacksmith','stonePit','tailor']],
  ['trade','tradingPost','贸易',['market','tradingPost']],
@@ -123,8 +123,8 @@ function buildCatalog(content){
  if(current?.quickPage!=='build'||current.categoryId!==buildGroup[0]||current.keys!==keys){
   content.innerHTML=`<div data-quick-page="build" data-category-id="${buildGroup[0]}" data-keys="${keys}">
    ${buildTabs()}<div class="toolIcons quickIcons">${items.map(i=>`<button type="button" data-build-card="${i.key}" title="${i.description}">
-    <span class="buildPicture" aria-hidden="true">${i.portrait?'':hudIcon(i.key)}</span><small>${i.label}</small>
-    <span class="buildCost">${i.cost}</span><span class="buildStatus"></span><span class="buildCondition"></span></button>`).join('')}</div></div>`;
+    <span class="buildPicture" aria-hidden="true">${hudIcon(i.key)}</span><small>${i.label}</small>
+    <span class="buildCost">${i.cost}</span><span class="buildStatus"></span><span class="buildCondition"></span><span class="buildFact"></span><span class="buildUpgrade"></span></button>`).join('')}</div></div>`;
   items.filter(i=>i.portrait).forEach(i=>{
    const icon=content.querySelector(`[data-build-card="${i.key}"] .buildPicture`);
    icon.dataset.portrait=i.key;
@@ -140,7 +140,7 @@ function buildCatalog(content){
   button.classList.toggle('remembered',!reason&&buildPrefs[buildGroup[0]]===key);
   const title=[description,reason,fullCondition].filter(Boolean).join('\n');
   if(button.title!==title)button.title=title;
-  for(const [selector,text] of [['.buildStatus',reason||'可选址'],['.buildCondition',condition]]){
+  for(const [selector,text] of [['.buildStatus',''],['.buildCondition',condition],['.buildFact',typeof buildingFact==='function'?buildingFact(key):''],['.buildUpgrade',typeof buildingUpgradeHint==='function'?buildingUpgradeHint(key):'']]){
    const node=button.querySelector(selector);
    if(node.textContent!==text)node.textContent=text;
   }
@@ -191,7 +191,7 @@ function quickItems(page){
   const icons={food:'🍞',flour:'🥣',wood:'🪵',stone:'🪨',firewood:'🔥',tools:'⚒️',ore:'⛏️'};
  return [
   ...Object.entries(flowKeys).map(([key,label])=>({
-    key,label,icon:icons[key],value:Math.floor(resources[key]||0),detail:()=>{
+    key,label,short:{grain:'原粮',food:'口粮',flour:'面粉',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'}[key],icon:icons[key],value:Math.floor(resources[key]||0),detail:()=>{
      const extra=key==='food'?`储存上限 ${foodCap()}${resources.food<20?' · 存粮告急':''}`:
       key==='firewood'&&seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8?'木柴耗尽，冬季取暖受影响':'';
      return (extra?extra+'<br>':'')+stockTrend(key);
@@ -224,6 +224,10 @@ const ECON_QUICK_GROUPS=[
  {id:'manage',title:'设置与入口',keys:['farm','challenge']}
 ];
 function quickGridHtml(page,items){
+ if(page==='people'){
+  const group=(id,title,rows)=>`<section class="quickGroup" data-group="${id}"><h4>${title}</h4><div class="toolIcons quickIcons">${rows.map(quickButtonHtml).join('')}</div></section>`;
+  return group('state','村民状态',items.slice(0,3))+group('jobs','职业与上限',items.slice(3));
+ }
  if(page!=='economy')return `<div class="toolIcons quickIcons">${items.map(quickButtonHtml).join('')}</div>`;
  return ECON_QUICK_GROUPS.map(g=>{
   const rows=g.keys.map(k=>items.find(i=>i.key===k)).filter(Boolean);

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {makeAgent} from '../experiments/adaptive-village-policy.mjs';
+import {bootGame} from '../experiments/game-api.mjs';
 import {assessLegalStrategy,DEFAULT_POLICY as policy} from '../experiments/legal-free-contract.mjs';
 let n=0;function check(name,fn){fn();console.log('PASS LF'+(++n)+' '+name)}
 // Short structural fixture; never claimed as a real simulated run.
@@ -56,5 +57,26 @@ check('missing industrial stone uses public queried clearing, no repeat order in
  const o=world(b);o.seasonIndex=1;const f=fake(o,[]),a=makeAgent(f.api,policy,1800);
  assert.ok(a.step());assert.equal(f.actions[0].type,'clearCells');assert.equal(f.actions[0].tool,'quarry');
  assert.deepEqual(f.actions[0].cells,[{x:15,z:16},{x:16,z:16}]);assert.ok(!a.step());assert.equal(f.actions.length,1);
+ // A real gather site reserves 10 wood before resources.wood or game time moves.
+ // Do not try the now-unaffordable 15-wood cutter from the prior action list.
+ const live=bootGame(37);live.sim.resources.wood=20;
+ let checks=0;
+ const counted={...live.api,legalActions:(...args)=>{checks++;return live.api.legalActions(...args);}};
+ const normal={houseMinFood:55,maxPlots:15,granaryUtil:.85,fieldCoverageTrigger:1200};
+ const native=makeAgent(counted,normal,120);
+ assert.ok(native.step());assert.equal(live.api.observe().time,0);assert.equal(checks,1);
+ assert.ok(!native.step());assert.equal(checks,2);
+ assert.ok(!native.step());assert.equal(checks,2,'same tick with no new action needs no rescan');
+ assert.deepEqual(native.log.map(r=>[r.action.building,r.ok]),[['gather',true]]);
+
+ const failed=bootGame(37);failed.sim.resources.wood=20;
+ let failedChecks=0;
+ const reject={...failed.api,legalActions:(...args)=>{failedChecks++;return failed.api.legalActions(...args);},
+  execute:action=>failed.api.execute({...action,building:'not-a-building'})};
+ const refused=makeAgent(reject,normal,120);
+ assert.ok(!refused.step());assert.ok(!refused.step());
+ assert.equal(failedChecks,1,'rejected actions do not invalidate the unchanged world');
+ assert.ok(refused.log.length>=2&&refused.log.every(r=>!r.ok&&r.error));
+
 });
 console.log('LEGAL FREE CONTRACTS '+n+'/6');

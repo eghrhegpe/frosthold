@@ -15,15 +15,17 @@ export function makeAgent(api, policy, horizon) {
     noteAt[key] = t;
     notes.push({ t: round(t), reason });
   };
+  let legalCacheTime = null, legalCache = null;
   const act = (action, reason) => {
     const before=policy.sustainable?api.observe():null;
     const r = api.execute(action);
+    // Reservations and management state may change before the clock advances.
+    if (r.ok) { legalCache = null; legalCacheTime = null; }
     const o = api.observe();
     log.push({ t: round(o.time), action, ok: r.ok, error: r.error || '', reason, pop: o.population.count, food: o.resources.food, wood: o.resources.wood });
     if(policy.sustainable)Object.assign(log.at(-1),{receipt:r,before:{food:before.resources.food,wood:before.resources.wood,stone:before.resources.stone,pop:before.population.count}});
     return r.ok;
   };
-  let legalCacheTime = null, legalCache = null;
   function legalActionsCached() {
     const t = api.observe().time;
     if (!legalCache || legalCacheTime !== t) {

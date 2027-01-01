@@ -25,8 +25,19 @@
         "tools/cpu-budget-exec.mjs",
         "experiments/industry-economics-model.mjs",
         "experiments/industry-economics-scenarios.mjs",
+        "experiments/industry-stage-anchors.mjs",
+        "experiments/zero-frontier-research.mjs",
+        "experiments/zero-frontier-accounting.mjs",
+        "experiments/economy-accounting.mjs",
+        "tests/zero-frontier-accounting.mjs",
         "experiments/fixtures/industry-economics/model.json",
-        "experiments/fixtures/industry-economics/scenarios.json"
+        "experiments/fixtures/industry-economics/scenarios.json",
+        "experiments/fixtures/industry-economics/stage-anchors.json",
+        "experiments/fixtures/industry-economics/zero-frontier.json",
+        "experiments/fixtures/industry-economics/zero-frontier-layout.json",
+        "experiments/fixtures/industry-economics/zero-frontier-tool-chain.json",
+        "experiments/fixtures/industry-economics/zero-frontier-tool-chain-quote-fixed.json",
+        "experiments/fixtures/industry-economics/zero-frontier-checkpoint-and-forge-capital.json"
       ]
     },
     {
@@ -120,6 +131,14 @@
         ],
         [
           "node",
+          "tests/tool-career-contracts.mjs"
+        ],
+        [
+          "node",
+          "tests/tool-career-economics.mjs"
+        ],
+        [
+          "node",
           "tests/forest-food-visibility.mjs"
         ],
         [
@@ -187,6 +206,9 @@
       },
       "cacheInputs": [
         "tests/legal-free-contract.mjs",
+        "frosthold-threejs.html",
+        "experiments/game-api.mjs",
+        "experiments/labor-ledger.mjs",
         "experiments/adaptive-village-policy.mjs",
         "experiments/legal-free-contract.mjs",
         "experiments/legal-free-strategy.mjs",
@@ -1491,7 +1513,7 @@
       "reason": "building models/geometry"
     },
     {
-      "match": "^(experiments/industry-economics-(model|scenarios)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios)\\.json)$",
+      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors|zero-frontier-research|zero-frontier-accounting)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors|zero-frontier|zero-frontier-layout|zero-frontier-tool-chain|zero-frontier-tool-chain-quote-fixed|zero-frontier-checkpoint-and-forge-capital)\\.json|tests/zero-frontier-accounting\\.mjs)$",
       "groups": [
         "selector",
         "budget"
@@ -1501,16 +1523,27 @@
     {
       "match": "^experiments/economy-accounting\\.mjs$",
       "groups": [
+        "selector",
         "economy-quick",
-        "labor-ledger"
+        "labor-ledger",
+        "api"
       ],
       "deferGroups": [
         "economy-full"
       ],
-      "reason": "accounting oracle used by quick and long economy tests, woodcutter/mine and labor ledger"
+      "reason": "accounting oracle used by quick and long economy tests, labor ledger, selector-hosted H research oracle controls and AC4 clearing account"
     },
     {
-      "match": "^experiments/(labor-ledger|labor-capacity|labor-capacity-report)\\.mjs$",
+      "match": "^experiments/labor-ledger\\.mjs$",
+      "groups": [
+        "economy-quick",
+        "labor-ledger",
+        "api"
+      ],
+      "reason": "shared labor ledger and real AC4 API clearing account consumer"
+    },
+    {
+      "match": "^experiments/(labor-capacity|labor-capacity-report)\\.mjs$",
       "groups": [
         "economy-quick",
         "labor-ledger"
@@ -1718,6 +1751,20 @@
         "economy-quick"
       ],
       "reason": "completed action wear and actual surface-rock source identity"
+    },
+    {
+      "match": "^tests/tool-career-contracts\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "unified tool posts/users/speed/wear across processing jobs and service exclusion"
+    },
+    {
+      "match": "^tests/tool-career-economics\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "analytic tool replacement cost, net labor saving and break-even coverage model"
     },
     {
       "match": "^tests/forest-food-visibility\\.mjs$",

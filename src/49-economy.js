@@ -182,12 +182,13 @@ function grindGrain(v,b){
  return false;
 }
 // 周期/批量随工种定义登记：45 状态机读 rule.cycle，避免 5s/12s 写在 AI 里。
+// 水磨/手磨各自保留 5s/12s 基础周期，仅除以工具执行倍率 η；不套用默认 6s，也不改变配方。
 buildingDefs.mill.recipe={inputs:{grain:GRAIN_PROCESS.waterBatch},outputs:{flour:GRAIN_PROCESS.waterBatch}};
 buildingDefs.hall.recipe={inputs:{grain:GRAIN_PROCESS.handBatch},outputs:{flour:GRAIN_PROCESS.handBatch}};
-p2.jobs.mill={stockKey:'flour',work:grindGrain,cycle:GRAIN_PROCESS.waterCycle,batch:GRAIN_PROCESS.waterBatch,buffer:GRAIN_PROCESS.waterInputBuffer,outputWait:GRAIN_PROCESS.waterOutputWait};
-p2.jobs.hall={stockKey:'flour',work:grindGrain,cycle:GRAIN_PROCESS.handCycle,batch:GRAIN_PROCESS.handBatch};
+p2.jobs.mill={stockKey:'flour',work:grindGrain,cycle:()=>toolSpeedInterval(GRAIN_PROCESS.waterCycle),batch:GRAIN_PROCESS.waterBatch,buffer:GRAIN_PROCESS.waterInputBuffer,outputWait:GRAIN_PROCESS.waterOutputWait};
+p2.jobs.hall={stockKey:'flour',work:grindGrain,cycle:()=>toolSpeedInterval(GRAIN_PROCESS.handCycle),batch:GRAIN_PROCESS.handBatch};
 p2.pages.productionTypes.push('mill');
-p2.pages.productionDesc.mill=`每批最多加工 ${GRAIN_PROCESS.waterBatch} 原粮，产出等量面粉（不可直接食用，供面包房烘焙）。`;
+p2.pages.productionDesc.mill=`每批最多加工 ${GRAIN_PROCESS.waterBatch} 原粮，产出等量面粉（不可直接食用，供面包房烘焙）；基础周期 ${GRAIN_PROCESS.waterCycle} 秒，工具只缩短工时（满工具 ${GRAIN_PROCESS.waterCycle} 秒、零工具约 ${(GRAIN_PROCESS.waterCycle/P2_NO_TOOL_MULT).toFixed(2)} 秒），每批计 1 点磨损。`;
 function toggleReserve(){
  resources.autoFarm=!resources.autoFarm;
  if(resources.autoFarm){

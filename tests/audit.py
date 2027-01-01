@@ -1193,22 +1193,44 @@ def discover_scenarios(directory=SCENARIO_DIR, existing=SCENARIOS):
 
 SCENARIOS.update(discover_scenarios())
 
-if __name__ == "__main__":
-    html = sys.argv[1]
-    names = sys.argv[2:] or list(SCENARIOS)
+def main(argv):
+    html, *args = argv
+    required = []
+    if args and args[0].startswith("--require-scenarios="):
+        if len(args) != 1:
+            raise SystemExit("--require-scenarios is for a full audit only")
+        required = args[0].split("=", 1)[1].split(",")
+        if len(set(required)) != len(required) or any(key not in SCENARIOS for key in required):
+            raise SystemExit("unknown or duplicate required audit scenario: " + ",".join(required))
+        args = []
+    names = args or list(SCENARIOS)
+    verified_required = set()
     httpd, url = serve(html)
     started = time.time()
     with sync_playwright() as pw:
         try:
             for n in names:
                 t0 = time.time()
+                result_start = len(RESULTS)
                 try:
                     SCENARIOS[n](pw, url)
                 except Exception as e:
                     check(f"{n} crashed", False, repr(e)[:400])
+                if n in required:
+                    scenario_results = RESULTS[result_start:]
+                    if not scenario_results:
+                        check(f"{n} ran without any checks", False)
+                    elif all(row[1] for row in scenario_results):
+                        verified_required.add(n)
                 print(f"  [{n} {time.time() - t0:.1f}s]", flush=True)
         finally:
             close_shared_browser()
     httpd.shutdown()
     fails = [r for r in RESULTS if not r[1]]
     print(f"\nSUMMARY: {len(RESULTS) - len(fails)}/{len(RESULTS)} passed; {len(fails)} failed ({time.time() - started:.1f}s)")
+    if required:
+        print("AUDIT REQUIRED " + json.dumps([n for n in required if n in verified_required]))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

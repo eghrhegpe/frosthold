@@ -33,7 +33,7 @@ function drawRangeMarkers(cloud,points){
 }
 function showWorkRange(x,z){
  const mine=mode==='mine',lumber=mode==='lumber';
- const radius=mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:['gather','hunter'].includes(mode)?4.5:0;
+ const radius=mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:mode==='fisher'?FISHERY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:['gather','hunter'].includes(mode)?4.5:0;
  if(!radius)return '';
  const footprint=new Set(footprintCells(mode,x,z,rotation).filter(Boolean));
  const b={type:mode,x,z,rot:rotation};
@@ -48,6 +48,8 @@ function showWorkRange(x,z){
   label=`🪨 ${points.length}`;
  }else if(mode==='hunter'){
   const q=huntingStatus(b,footprint);points=q.liveCellKeys.map(k=>({x:grid[k].wx,z:grid[k].wz}));label=huntingRangeText(q);
+ }else if(mode==='fisher'){
+  const q=fisheryStats(b,footprint);points=fisheryWaterTiles(b,footprint).map(t=>({x:t.wx,z:t.wz}));label=fisheryRangeText(q);
  }else{
   points=forestTrees(b).map(i=>treePositions[i]).filter(p=>!footprint.has(grid[p.cell]));
   label=forageRangeText(forageRangeStats(b,footprint));
@@ -60,7 +62,7 @@ function showWorkRange(x,z){
  drawRangeMarkers(markers,points);
  drawRangeMarkers(plantMarkers,plants);
  rangeOverlay.visible=true;
- return `${label} · 半径 ${radius} 格`;
+ return mode==='fisher'?label:`${label} · 半径 ${radius} 格`;
 }
 
 // Integer placement anchors follow footprintCells: an odd side centres half a cell before its anchor.
@@ -96,6 +98,12 @@ function standingTrees(){
  }
  return byTile;
 }
+// Surface clearing yields wood only from an extant mature tree; seedlings
+// are legal obstacles but not a lumber source. Re-read the state on execution
+// and in the pending queue rather than retaining a stale wood quote.
+const CLEAR_TREE_WOOD=2;
+function clearingTreeWood(id){return treeStateOf(treeRecord(id))==='mature'?CLEAR_TREE_WOOD:0}
+function clearingJobWood(job){return [...new Set(job.trees||[])].reduce((n,id)=>n+clearingTreeWood(id),0)}
 function clearingQuote(tiles,tool,{clearedCells=null}={}){
  const busy=new Set(excavations.map(q=>q.t)),trees=standingTrees(),jobs=new Map();
  let wood=0,stone=0;
@@ -107,7 +115,7 @@ function clearingQuote(tiles,tool,{clearedCells=null}={}){
   if(t.type==='rock'&&tool!=='fell'){
    job.stone=SURFACE_STONE;stone+=job.stone;
   }else if(ids&&tool!=='quarry'&&(forestLand(t)||(ignored&&!t.clearing&&(t.type==='grass'||t.type==='forest')))){
-   job.trees=ids;wood+=ids.filter(id=>!saplings.has(id)).length*2;
+   job.trees=ids;wood+=clearingJobWood(job);
   }else continue;
   jobs.set(t,job);
  }
@@ -188,7 +196,7 @@ function demolishTilesQuote(tiles){
  let houseLoss=0;
  for(const t of valid){
   const b=t.build;if(!b||seen.has(b))continue;seen.add(b);
-  const why=typeof demolitionBlockReason==='function'?demolitionBlockReason(b,{houseLoss}):'';
+  const why=typeof demolitionBlockReason==='function'?demolitionBlockReason(b,{houseLoss,housingExcluded:allowedBuildings}):'';
   if(why)blockedBuildings.push({b,why});
   else{allowedBuildings.push(b);if(typeof isDemolishCapacityHouse==='function'&&isDemolishCapacityHouse(b))houseLoss+=houseCapacity(b)}
  }
@@ -212,7 +220,7 @@ function applyDemolishTiles(tiles){
  const blockedReasons=new Map();
  for(const b of q.allowedBuildings){
   if(!buildings.includes(b))continue;
-  const r=typeof demolishBuildingCore==='function'?demolishBuildingCore(b):{ok:false,reason:'无法拆除'};
+  const r=typeof demolishBuildingCore==='function'?demolishBuildingCore(b,{housingExcluded:q.allowedBuildings.filter(t=>t!==b&&buildings.includes(t))}):{ok:false,reason:'无法拆除'};
   if(r.ok){removedBuildings++;buildingRefund+=r.refund||0}
   else blockedReasons.set(r.reason,(blockedReasons.get(r.reason)||0)+1);
  }

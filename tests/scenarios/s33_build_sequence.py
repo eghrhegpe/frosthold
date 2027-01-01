@@ -1,9 +1,9 @@
 """S33: 建筑目录全开放、发展建议 HUD 与无阶段存档（旧阶段解锁规则已移除）。"""
 from audit import check, open_game, launch
 
-ALL_BUILDINGS = sorted(["gather", "house", "lumber", "plot", "stonePit", "woodcutter",
-                        "granary", "mill", "bakery", "watch", "mine", "blacksmith", "hunter",
-                        "tailor", "stoneHouse", "barn", "market", "tradingPost"])
+PLACEABLE_BUILDINGS = sorted(["gather", "house", "lumber", "plot", "stonePit", "woodcutter",
+                              "granary", "mill", "bakery", "watch", "mine", "blacksmith", "hunter",
+                              "tailor", "barn", "market", "tradingPost"])
 
 BAR_JS = r"""() => {
   const items = [...document.querySelectorAll('#buildbar [data-build]')].map(b => ({
@@ -82,13 +82,13 @@ def scenario(pw, url):
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
 
-    # ---- S33.1 全部建筑直接可见；卡片只按真实短缺禁用，不含阶段锁 ----
+    # ---- S33.1 可直接建造的建筑全部可见；仅限升级的石基住宅不在建造目录 ----
     cats = page.evaluate(CATS_JS)
     all_cards = cats["cards"]
     locked_meta = {k: c["stageLocked"] for k, c in all_cards.items() if c.get("stageLocked") is not None}
-    check("S33.1 catalog shows every building with no stage-lock metadata; mill is disabled only by real stone shortage",
-          set(ALL_BUILDINGS) <= set(all_cards.keys()) and not locked_meta
-          and "阶段" not in all_cards["mill"]["text"] and "石料还差" in all_cards["mill"]["text"]
+    check("S33.1 catalog shows all directly placeable buildings but no stone house card or stage locks; mill needs stone",
+          set(PLACEABLE_BUILDINGS) <= all_cards.keys() and "stoneHouse" not in all_cards and not locked_meta
+          and "阶段" not in all_cards["mill"]["text"] and "+6面粉 · 5s" in all_cards["mill"]["text"]
           and not cats["popover"], {"locked_meta": locked_meta, "mill": all_cards.get("mill")})
 
     hud1 = page.evaluate(HUD_JS)
@@ -154,10 +154,10 @@ def scenario(pw, url):
               hidden: items.filter(b => b.hidden || b.getAttribute('data-locked')).map(b => b.dataset.build), count: items.length};
     }""")
     bar = page.evaluate(BAR_JS)
-    check("S33.4 p2.buildSequence is gone; buildbar keeps every building button visible with no data-locked marker",
+    check("S33.4 p2.buildSequence is gone; buildbar has no stone house shortcut or locked building buttons",
           state["hasSequence"] is False and state["hasAdvice"] is True
           and state["hidden"] == [] and state["count"] > 0
-          and all(not item["hidden"] and item["locked"] is None for item in bar["items"]),
+          and all(item["id"] != "stoneHouse" and not item["hidden"] and item["locked"] is None for item in bar["items"]),
           {"state": state, "bar": bar["items"][:5]})
 
     # ---- S33.5 读取存档不恢复阶段/不收紧目录：建议由世界状态重新推导 ----
@@ -177,9 +177,10 @@ def scenario(pw, url):
       return {built: F.buildings.filter(b => (b.type === 'house' || b.type === 'gather') && b.progress >= 1).length};
     }""")
     hud_r = page.evaluate(HUD_JS)
-    check("S33.5 reload has no buildStage fields, keeps all cards visible and re-derives woodcutter advice from buildings",
+    check("S33.5 reload has no buildStage fields, keeps placeable cards visible and re-derives woodcutter advice",
           saved["hasStage"] is False and reloaded["built"] == 2
           and hud_r.get("btnMode") == "woodcutter" and hud_r.get("stagePresent") is False
+          and set(PLACEABLE_BUILDINGS) <= cats_r["cards"].keys() and "stoneHouse" not in cats_r["cards"]
           and all(c.get("stageLocked") is None for c in cats_r["cards"].values()), reloaded)
     check("S33.5b desktop session produced no page errors", len(errs) == 0, errs[:3])
 
@@ -188,8 +189,8 @@ def scenario(pw, url):
     mpage, merrs, mlogs = open_game(ctx2, url)
     mpage.evaluate("() => { window.__frost.gameSpeed = 0 }")
     mc = mpage.evaluate(CATS_JS)
-    check("S33.6 mobile catalog shows all buildings with no stage lock, popover or horizontal overflow",
-          set(ALL_BUILDINGS) <= mc["cards"].keys()
+    check("S33.6 mobile catalog shows all placeable buildings, no stone house, stage lock, popover or horizontal overflow",
+          set(PLACEABLE_BUILDINGS) <= mc["cards"].keys() and "stoneHouse" not in mc["cards"]
           and all(c.get("stageLocked") is None for c in mc["cards"].values())
           and not mc["overflow"] and not mc["popover"], mc)
     mhud = mpage.evaluate(HUD_JS)

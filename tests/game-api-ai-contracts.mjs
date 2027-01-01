@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import { bootGame } from '../experiments/game-api.mjs';
+import { makeLaborLedger } from '../experiments/labor-ledger.mjs';
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -56,6 +57,32 @@ test('AC2 revision 同状态稳定、动作后变化、拒绝零副作用、重�
   assert.equal(api.advance(1).ok, true);
   const r2 = api.observe().revision;
   assert.notEqual(r2, r1, '推进时间后 revision 必须变化');
+
+  const managed=bootGame(11,{challenge:true}), a=managed.api;
+  const start=a.observe(), farm=start.buildings.find(b=>b.type==='plot'), lumber=start.buildings.find(b=>b.type==='lumber');
+  assert.ok(farm&&lumber,'challenge fixture must have existing plot and forestry building');
+  for(const action of [
+    ...[0,10.125,'auto'].map(value=>({type:'setStopAt',buildingId:lumber.id,value})),
+    {type:'setFieldCrop',buildingId:farm.id,crop:'beans'},
+    {type:'setFallow',buildingId:farm.id,fallow:true},
+    ...['cut','plant'].map(key=>({type:'setForestOption',buildingId:lumber.id,key,enabled:false})),
+    {type:'setForestSpecies',buildingId:lumber.id,species:'pine'},
+  ]){
+    const before=a.revision();
+    assert.ok(a.execute(action).ok,JSON.stringify(action));
+    const after=a.revision();
+    assert.notEqual(after,before,JSON.stringify(action));
+    assert.equal(a.observe().time,start.time,'management action must not advance time');
+    assert.equal(a.legalActions({sites:false}).revision,after);
+    assert.ok(a.execute(action).ok);
+    assert.equal(a.revision(),after,'repeated setting should be stable');
+  }
+  const final=a.revision();
+  assert.equal(a.execute({type:'setStopAt',buildingId:lumber.id,value:-1}).ok,false);
+  assert.equal(a.revision(),final);
+  assert.ok(managed.sim.save());
+  const managedReload=bootGame(11,{challenge:true,nativeRaw:managed.sim.savedRaw});
+  assert.equal(managedReload.api.revision(),final,'managed revision must survive native reload');
 });
 
 test('AC3 挑战账本完整：年度历史、目标与奖励进度、旧字段兼容', () => {
@@ -84,6 +111,29 @@ test('AC3 挑战账本完整：年度历史、目标与奖励进度、旧字段�
   assert.equal(o2.challenge.years, 1);
 });
 
+// Construct mixed and pure-sapling cells through actual normal foresters, not
+// a synthetic inventory, direct production callback or manually-set tree state.
+function matureClearingQuoteContract(){
+ const ledger=makeLaborLedger(),h=bootGame(11,{tutorial:false,ledger}),{api,sim,snapshot}=h;
+ const lumber=sim.buildings.find(b=>b.type==='lumber');assert.ok(lumber);
+ assert.ok(api.execute({type:'setPriority',buildingId:lumber.id,priority:3}).ok);
+ function cellClasses(){const by=new Map();for(const r of sim.treeRecords){const sap=sim.saplingIds.has(r.id),live=!sim.removedTrees.has(r.id);if(!sap&&!live)continue;const t=sim.grid[r.cell];if(!t||t.build||t.road||t.roadSite||t.type==='rock'||t.type==='water')continue;let c=by.get(r.cell);if(!c){c={t,ids:[],mature:0,saplings:0};by.set(r.cell,c);}c.ids.push(r.id);c.mature+=Number(live&&!sap);c.saplings+=Number(sap);}
+  const listed=new Set(api.clearingSites('fell',64).map(p=>p.x+','+p.z));const cells=[...by.values()].filter(p=>listed.has(p.t.x+','+p.t.z));return [cells.find(c=>c.mature>0&&c.saplings===0),cells.find(c=>c.mature===0&&c.saplings>0),cells.find(c=>c.mature>0&&c.saplings>0)];}
+ let cases;for(let s=0;s<90;s++){assert.ok(api.advance(1).ok);cases=cellClasses();if(cases.every(Boolean))break;}
+ assert.ok(cases?.every(Boolean),'real foresters must create both mixed and all-sapling cells');
+ assert.ok(api.execute({type:'setActive',buildingId:lumber.id,active:false}).ok);
+ const coords=cases.map(({t})=>({x:t.x,z:t.z})),key=t=>t.x+','+t.z,expected=new Map(cases.map(c=>[key(c.t),c.mature*2]));
+ const listed=api.clearingSites('fell',64);for(const c of cases){assert.equal(sim.clearingQuote([c.t],'fell').wood,expected.get(key(c.t)));assert.equal(listed.find(t=>key(t)===key(c.t)).wood,expected.get(key(c.t)),'candidate quote must count only mature trees');}
+ const sum=[...expected.values()].reduce((a,b)=>a+b,0);
+ assert.equal(sim.clearingQuote(cases.map(c=>c.t),'fell').wood,sum);
+ const order={type:'clearCells',tool:'fell',cells:[...coords,coords[2]]};const r=api.execute(order);assert.ok(r.ok);assert.equal(r.result.queued,3,'zero-wood sapling cell still queued; repeat coord deduped');
+ for(const c of cases){assert.equal(r.result.cells.find(q=>key(q)===key(c.t)).wood,expected.get(key(c.t)),'receipt quote');assert.equal(api.observe().clearing.find(q=>key(q)===key(c.t)).wood,expected.get(key(c.t)),'pending task quote');}
+ const negative=()=>{const before=snapshot.capture();assert.equal(api.execute(order).ok,false);const compare=snapshot.compare(before,snapshot.capture());assert.ok(compare.ok&&compare.equal,'duplicate must leave game state unchanged');};
+ negative();for(let i=0;i<180;i++){assert.ok(api.advance(.5).ok);if(!sim.excavations.length&&!sim.groundLots.some(l=>l.source==='clearing'&&l.kind==='wood'))break;}
+ assert.equal(sim.excavations.length,0);assert.ok(cases.every(c=>c.ids.every(id=>sim.removedTrees.has(id)&&!sim.saplingIds.has(id))));
+ negative();const report=ledger.result(),drops=report.events.filter(e=>e.type==='drop'&&e.role==='clearing'&&e.kind==='wood'),delivered=report.events.filter(e=>e.type==='delivery'&&e.source==='clearing').reduce((n,e)=>n+(e.deliveryDelta?.wood||0),0);
+ assert.ok(drops.every(e=>e.amount===2));assert.equal(drops.reduce((n,e)=>n+e.amount,0),sum,'live resource source yields only mature wood');assert.equal(delivered,sum,'actual clearing wood deposited once');
+}
 test('AC4 清障队列可见且不会重复派单', () => {
   const { api } = bootGame(11, { challenge: true });
   const sites = api.clearingSites('quarry', 4);
@@ -111,6 +161,7 @@ test('AC4 清障队列可见且不会重复派单', () => {
   assert.equal(api.advance(40).ok, true);
   assert.equal(api.observe().clearing.length, 0, '清障完工后应从队列移除');
   assert.ok(api.observe().resources.stone > before.resources.stone, '清障产出的石料应入库');
+  matureClearingQuoteContract();
   const la = api.legalActions({ sites: false }).actions;
   for (const tool of ['quarry', 'fell', 'clearLand']) {
     const d = la.find(a => a.type === 'clearCells' && a.tool === tool);
@@ -245,6 +296,99 @@ test('AC9 natural growth projection agrees with real tick and preserves independ
   run({name:'final-cash-reserve',food:21.5,ripe:true,code:'ready'});
   run({name:'immigration-mode-off',mode:'off',code:'ready'});
   run({name:'family-gate',family:true,expectedTimer:.01});
+});
+
+test('AC10 direct build uses a witnessed legal anchor and preserves precise rejected-build priority', () => {
+  const action=(building,x,z,rot=0)=>({type:'build',building,x,z,rot});
+  const fund=sim=>{sim.resources.wood=500;sim.resources.stone=500;};
+  // Cold API cache. Enumerate from the actual world without calling siteCount/sites.
+  for(const [w,h] of [[22,22],[23,20],[20,23]]){
+    const {api,sim}=bootGame(37,{searchSuffix:`&w=${w}&h=${h}`});
+    fund(sim);assert.equal(sim.grid.length,w*h);
+    const legal=sim.grid.flatMap(t=>t.type==='water'||t.build?[]:[0,1,2,3]
+      .map(rot=>action('mine',Math.round(t.wx),Math.round(t.wz),rot)))
+      .filter(a=>sim.canPlace(a.building,a.x,a.z,a.rot));
+    assert.ok(legal.length>4,'real map exposes more than one permitted anchor');
+    // Verify a nonzero rotation can witness membership too, even when the scan
+    // would return a different rotation for the same coordinate.
+    const selected=legal.find(a=>a.rot===3);
+    assert.ok(selected);
+    let evaluations=0;const rule=sim.p2.placeRules.mine;
+    sim.p2.placeRules.mine=(...args)=>{evaluations++;return rule(...args);};
+    try{
+      const built=api.execute(selected);
+      assert.equal(built.ok,true,JSON.stringify(built));
+      assert.equal(evaluations,2,'one point precheck + authoritative placement, not an all-map catalog');
+      assert.deepEqual({...built.result},{buildingId:sim.buildings.at(-1).id,building:'mine',x:selected.x,z:selected.z,rot:3});
+    } finally {sim.p2.placeRules.mine=rule;}
+  }
+  const reject=(s,a,code,error)=>{
+    const before=s.snapshot.capture(),reply=s.api.execute(a);
+    assert.deepEqual({...reply},{ok:false,code,error});
+    assert.ok(s.snapshot.compare(before,s.snapshot.capture()).equal,code+' preserves complete simulation state');
+  };
+  const s=bootGame(37);fund(s.sim);
+  reject(s,action('house',999,999),'blocked','超出地图边界');
+  reject(s,action('school',999,999),'disabled','学校是实验功能，当前默认关闭');
+  reject(s,{...action('granary',999,999),variant:'raised'},'blocked','该变体只能通过原地升级获得');
+  // A funded but disabled school on a map with no eligible cells is still
+  // no_legal_site, and shortage wins if both constraints apply.
+  for(const t of s.sim.grid)t.type='water';
+  reject(s,action('school',0,0),'no_legal_site','地图上没有合法选址');
+  s.sim.resources.wood=0;s.sim.resources.stone=0;
+  reject(s,action('school',0,0),'shortage',s.sim.buildingShortage(s.sim.buildingDefs.school.cost));
+});
+
+test('AC11 shared people gate admits dorm construction only when enabled and preserves existing buildings', () => {
+  const root=bootGame(37),{api,sim,snapshot}=root;
+  sim.resources.wood=500;sim.resources.stone=500;
+  const row=s=>s.api.legalActions({types:['build'],sites:true}).actions.find(a=>a.building==='dorm');
+  const area=s=>s.api.legalActions({types:['buildArea']}).actions[0];
+  const explain=s=>s.api.explain({building:'dorm'}).building;
+  const getCell=s=>{const [x,z,rot]=s.api.sites('dorm',1)[0];return {x,z,rot};};
+  const direct=c=>({type:'build',building:'dorm',...c});
+  const batch=c=>({type:'buildArea',building:'dorm',rot:c.rot,cells:[{x:c.x,z:c.z}]});
+  const deny=(r,a,code,error)=>{
+    const saved=r.snapshot.capture(),reply=r.api.execute(a);
+    assert.deepEqual({...reply},{ok:false,code,error});
+    assert.ok(r.snapshot.compare(saved,r.snapshot.capture()).equal,code+' must preserve full state');
+  };
+  assert.equal(sim.p2.people.enabled,false);
+  assert.equal(row(root),undefined);assert.ok(!area(root).buildings.includes('dorm'));
+  const cell=getCell(root),off=explain(root);
+  assert.equal(off.funded,true);assert.equal(off.hasLegalSite,true);assert.equal(off.disabled,true);
+  assert.equal(off.allowed,false);assert.ok(off.reasons.includes('disabled'));assert.equal(off.sites.length,0);
+  const err='宿舍是实验功能，当前默认关闭';
+  deny(root,direct(cell),'disabled',err);deny(root,batch(cell),'disabled',err);
+  const before=snapshot.capture();
+  assert.equal(sim.placeBuilding('dorm',cell.x,cell.z,cell.rot),false,'raw UI placement is gated too');
+  assert.ok(snapshot.compare(before,snapshot.capture()).equal);
+  sim.resources.wood=0;
+  const shortage=sim.buildingShortage(sim.buildingDefs.dorm.cost);
+  deny(root,direct(cell),'shortage',shortage);deny(root,batch(cell),'shortage',shortage);
+  sim.resources.wood=500;sim.p2.people.setEnabled(true);
+  assert.ok(sim.p2.familyBuildRows().some(r=>r[0]==='dorm'));
+  const on=row(root),detail=explain(root);
+  assert.ok(on&&on.allowed&&detail.allowed&&!detail.disabled);
+  assert.deepEqual({...on.cost},{wood:20});assert.equal(on.siteCount,detail.siteCount);assert.ok(area(root).buildings.includes('dorm'));
+  const built=api.execute(direct(cell));assert.ok(built.ok);
+  const second=api.execute(batch(getCell(root)));assert.ok(second.ok);assert.equal(second.result.succeeded,1);
+  const ids=[built.result.buildingId,second.result.results[0].buildingId];
+  sim.p2.people.setEnabled(false);assert.equal(row(root),undefined);assert.equal(explain(root).disabled,true);
+  assert.equal(sim.save(),true);
+  const reopened=bootGame(37,{nativeRaw:sim.savedRaw});
+  assert.equal(reopened.sim.p2.people.enabled,false);
+  for(const id of ids){
+    assert.ok(reopened.api.observe().buildings.some(b=>b.id===id&&b.type==='dorm'));
+    assert.equal(reopened.api.explain({buildingId:id}).ok,true);
+    const management=reopened.api.legalActions({types:['setPriority']}).actions.find(a=>a.buildingId===id);
+    assert.ok(management&&management.allowed);
+    assert.ok(reopened.api.execute({type:'setPriority',buildingId:id,priority:2}).ok);
+  }
+  const next=getCell(reopened);deny(reopened,direct(next),'disabled',err);deny(reopened,batch(next),'disabled',err);
+  for(const t of reopened.sim.grid)t.type='water';
+  deny(reopened,direct(next),'no_legal_site','地图上没有合法选址');
+  deny(reopened,batch(next),'no_legal_site','地图上没有合法选址');
 });
 
 for (const t of tests) { t.fn(); console.log('PASS ' + t.name); }

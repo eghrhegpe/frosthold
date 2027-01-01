@@ -14,13 +14,12 @@
 //      共享层随后按已完成动作调用 p2.afterCycle(v,b,wear,action)；条件不足返回 false，村民留在原地下一 tick 重试。
 //      开工条件不满足（如森林/岩石被采光）由 work 自己 releaseVillager(v)（或做等价清理）+ message 提示。
 // p2.finishReturn(v)   清空 v.carry/v.carryAmount、隐藏 v.cargo、从岗位名册移除并回到 idle。
-// p2.yieldMult(v,b)    生产周期产量倍率。默认 (v,b)=>1。2.1 覆盖为按工具覆盖率连续计算：
-//      0.65 + 0.35 × min(1, tools / 需工具岗位数)（无此类岗位时为 1）。
-//      尚未迁移的工具产量工种读此倍率（输入不打折）；农田、劈柴、采矿、采伐和采集改读 nonToolYieldMult，仅工具工时受影响。
+// p2.yieldMult(v,b)    历史兼容别名；现与 nonToolYieldMult 等价（只含教育/市集/霜害等非工具因素）。
+//      工具不再乘到单批产量；工具倍率只进入工时（见 toolSpeedWorkInterval）。
 // p2.afterCycle(v,b,wear,action)   完成动作后的副作用，带明确动作身份。2.1 覆盖为工具损耗。
 //      内置 4 种只在实际产出时调用；p2.jobs 注册的工种在 work 返回 true 时由共享层调用。
-// p2.workInterval(v)   完成一个生产周期需要的工作秒数，默认 ()=>6：45 的 working 分支用 v.wait>=p2.workInterval(v) 判定。
-//      2.3 覆盖为：幸福 <30 时 9 秒（摸鱼），否则 6 秒。
+// p2.workInterval(v)   个人基础工作秒数（默认 6，幸福/宿舍修正）：各工种在 toolSpeedWorkInterval
+//      或显式基础周期上除以工具执行倍率 η；零工具 η=0.65 仍可正常完成周期。
 // p2.wellbeingStep(dt) 每 tick 的世界推进钩子，默认空函数：50 在耗粮、耗柴之后调用。2.3 用它让 health/happiness 向目标漂移。
 // p2.isJobType(type)   true = 内置 4 种生产建筑之一，或已注册在 p2.jobs 里的工种。
 //
@@ -63,10 +62,7 @@ function buildCostShort(type){
  return `${c.wood?`${c.wood}木`:''}${c.stone?`${c.stone}石`:''}${c.food?`${c.food}粮`:''}`||'免费';
 }
 function buildShortDesc(type){
- if(type==='stoneHouse'){
-  return buildingDefs.stoneHouse.desc;
- }
- return {house:'提高人口上限并吸引新居民',granary:`就近接收原粮、面粉与即食口粮，共用 ${granaryCapacity} 仓容`,mill:'邻水把原粮磨成面粉（非即食），供面包房烘焙',plot:'紧邻自动连片，逐格播种、收割谷物',lumber:'在半径内采伐成树、种植树木，两项作业可分别开启',woodcutter:'把木材劈成木柴，冬季取暖用',gather:'需靠近森林，不受季节影响地生产食物',watch:'自动射击靠近聚落的狼群'}[type]||buildingDefs[type]?.desc||'';
+ return {house:`提高人口上限并吸引新居民；完工后可原地升为${houseUpgrade.label}`,granary:`就近接收原粮、面粉与即食口粮，共用 ${granaryCapacity} 仓容；完工后可原地升为${granaryUpgrade.label}`,mill:'邻水把原粮磨成面粉（非即食），供面包房烘焙',plot:'紧邻自动连片，逐格播种、收割谷物',lumber:'在半径内采伐成树、种植树木，两项作业可分别开启',woodcutter:'把木材劈成木柴，冬季取暖用',gather:'需靠近森林，不受季节影响地生产食物',watch:'自动射击靠近聚落的狼群'}[type]||buildingDefs[type]?.desc||'';
 }
 const p2={
   placeRules:{},
@@ -83,7 +79,7 @@ const p2={
     kindFor(v){return 'food'},
   },
   pages:{
-    newBuild:['house','stoneHouse','granary','mill','plot','lumber','woodcutter','gather','watch'].map(type=>[
+    newBuild:['house','granary','mill','plot','lumber','woodcutter','gather','watch'].map(type=>[
       type,buildingDefs[type].label,buildCostText(type),buildShortDesc(type)
     ]),
     productionTypes:[],
@@ -97,6 +93,4 @@ p2.finishReturn=function(v){v.carry=null;v.carryAmount=0;v.cargo.visible=false;i
 p2.isProductive=type=>p2.baseProductive.includes(type)||p2.pages.productionTypes.includes(type);
 p2.isJobType=type=>p2.baseProductive.includes(type)||!!p2.jobs[type];
 p2.addBuildButton=(type,label)=>{$('buildbar').querySelector('#rotate').insertAdjacentHTML('beforebegin',`<button data-build="${type}">${label}</button>`)};
-// R10-E：二级石基住宅入口（type 仍是 house 的扩容变体；建造阶段过滤由 33-build-sequence 统一处理，阶段 3「分工」解锁）。
-p2.addBuildButton('stoneHouse',`${buildingDefs.stoneHouse.label} · ${buildCostShort('stoneHouse')}`);
 p2.overviewExtraHtml=()=>p2.pages.overviewLines.map(fn=>{const line=typeof fn==='function'?fn():'';return line?`<div class="pageSection"${typeof fn==='function'&&fn.overviewRow?` data-overview-row="${fn.overviewRow}"`:''}>${line}</div>`:'';}).join('');

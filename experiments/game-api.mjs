@@ -16,6 +16,11 @@ function makeStub() {
       if (p === 'then') return undefined;
       if (p === 'length') return 0;
       if (p in t) return t[p];
+      // These Three.js methods are void writes; skipping the unused return
+      // Proxy avoids per-matrix allocation without dropping pose/state writes.
+      if (p === 'setMatrixAt' || p === 'setColorAt' || p === 'updateMatrixWorld' || p === 'updateMatrix') {
+        const noop = () => {}; t[p] = noop; return noop;
+      }
       const v = makeStub(); t[p] = v; return v;
     },
     set(t, p, v) { t[p] = v; return true; },
@@ -30,6 +35,8 @@ globalThis.__sim = {
   get grid(){return grid}, get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get year(){return year}, get seasonIndex(){return seasonIndex}, get seasonTime(){return seasonTime},
   get p2(){return p2}, get buildingDefs(){return buildingDefs}, get cropDefinitions(){return cropDefinitions}, get groundLots(){return groundLots}, get popCap(){return popCap}, get foodCap(){return foodCap},
+  get toolUsingWorker(){return toolUsingWorker}, get productionToolAction(){return productionToolAction},
+  get P2_SERVICE_TYPES(){return P2_SERVICE_TYPES}, get P2_NO_TOOL_POST_TYPES(){return P2_NO_TOOL_POST_TYPES}, get P2_NO_TOOL_WEAR_TYPES(){return P2_NO_TOOL_WEAR_TYPES},
   industryProducers, industryRecipeOf, industryResourceSupply, industryToolConsumerTypes,
   // Test-only synchronous call counting on the real GameAPI implementation.
   measureObserveQuery(fn){
@@ -87,7 +94,7 @@ globalThis.__sim = {
   get rotation(){return rotation}, set rotation(v){rotation=v},
   getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, removeBoulder, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
   demolitionBlockReason(b,opts){return demolitionBlockReason(b,opts)}, demolishBuildingCore, buildingDemolishWoodRefund,
-  inspectDemolitionForTest(b){inspect(b);setSiteView('remove');return {disabled:$('demolish').disabled===true,hidden:$('openRemoval').hidden===true,text:$('inspectText').textContent};},
+  inspectDemolitionForTest(b){inspect(b);setSiteView('remove');return {pauseDisabled:$('siteToggle').disabled===true,disabled:$('demolish').disabled===true,hidden:$('openRemoval').hidden===true,text:$('inspectText').textContent};},
   clickDemolitionForTest(){return $('demolish').onclick();},
   withDemolitionReasonForTest(b,reason,fn){const original=demolitionBlockReason;demolitionBlockReason=(target,opts)=>target===b?reason:original(target,opts);try{return fn();}finally{demolitionBlockReason=original;}},
   productionJobOpen, productionJobStopped,

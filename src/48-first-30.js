@@ -68,6 +68,8 @@ function lessonAdd(key,n){
 }
 function lessonReceipt(l,gain){
  if(l.kind==='tool')lessonAdd('tools',gain);
+ // 渔夫小屋是自由经营新增水域食物源，不混入教学追踪的森林/水磨/手磨/烘焙收成。
+ if(l.source==='fisher')return;
  // 三层语义：原粮交付已记为农田收成 raw（可直接吃）；面粉交付按水磨/手磨记入 water/hand；
  // 面包交付单列 bread；采集/狩猎/其它即食食品记入 forest。
  if(l.kind==='flour'||l.kind==='food'||l.kind==='hunter'){

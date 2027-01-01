@@ -135,7 +135,7 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   v.educated = true; v.age = 30 * 360;
   s.resources.tools = 0;
   const multOff = s.p2.yieldMult(v, { type: 'gather' });
-  check('R4.1h 关闭时 educated 不产生 +20%（无工具 η=0.65）', approx(multOff, 0.65, 1e-9), { multOff });
+  check('R4.1h 关闭时 educated 不产生 +20%（yieldMult 不含工具倍率）', approx(multOff, 1, 1e-9), { multOff });
 
   const manuallySetAge = s.villagers[0].age; // R4.1h 手工设置；关闭时不应随时间推进
   setSafe(s);
@@ -239,9 +239,9 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
     approx(s.p2.yieldMult(edu, b), 1.2, 1e-9) && approx(s.p2.yieldMult(plain, b), 1, 1e-9),
     { edu: s.p2.yieldMult(edu, b), plain: s.p2.yieldMult(plain, b) });
 
-  s.resources.tools = 0;  // 有需工具岗位 → η=0.65
-  check('R4.4b 无工具：受教育 0.65×1.2=0.78、未教育 0.65',
-    approx(s.p2.yieldMult(edu, b), 0.78, 1e-9) && approx(s.p2.yieldMult(plain, b), 0.65, 1e-9),
+  s.resources.tools = 0;  // 工具不再乘产量：零工具时教育仍只乘 1.2，不乘 0.65
+  check('R4.4b 零工具：受教育 1.2、未教育 1（工时另由工具速度处理）',
+    approx(s.p2.yieldMult(edu, b), 1.2, 1e-9) && approx(s.p2.yieldMult(plain, b), 1, 1e-9),
     { edu: s.p2.yieldMult(edu, b), plain: s.p2.yieldMult(plain, b) });
 
   // 真实木柴周期：4 × 倍率；工具满时毕业生一次掉落 4.8。
@@ -348,7 +348,7 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
   s.resources.tools = 999;
   check('R4.6a 开启时 ×1.2', approx(s.p2.yieldMult(v, { type: 'gather' }), 1.2, 1e-9));
   s.p2.peopleDisable();
-  check('R4.6b 关闭后开关/资源键/UI 还原，产量回到 η=1',
+  check('R4.6b 关闭后开关/资源键/UI 还原，产量回到 1',
     s.p2.people.enabled === false && s.resources.peopleExperiment === undefined &&
     !s.p2.pages.newBuild.some(r => r[0] === 'school') &&
     !s.p2.pages.productionTypes.includes('school') &&

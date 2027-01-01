@@ -65,11 +65,14 @@ function storageGlobalUsed(except){
 function storageGlobalLeft(except,already=0){
  return Math.max(0,foodCap()-storageGlobalUsed(except)-already);
 }
-function storageRoom(store,except){
- if(store?.active===false)return 0;
+function storageGlobalRoomForLot(lot){
  // 生产链容量要求：全局为磨坊面粉成品保留余量，避免粮食占满后磨完无处入库。
- const rawSlack=except?.kind==='rawGrain'?SCENARIO.policies.storage.millOutputHeadroom:0;
- const globalRoom=foodCap()-storageGlobalUsed(except)-rawSlack;
+ const rawSlack=lot?.kind==='rawGrain'?SCENARIO.policies.storage.millOutputHeadroom:0;
+ return foodCap()-storageGlobalUsed(lot)-rawSlack;
+}
+function storageRoom(store,except,globalRoomForQuery=null){
+ if(store?.active===false)return 0;
+ const globalRoom=globalRoomForQuery?globalRoomForQuery():storageGlobalRoomForLot(except);
  return Math.max(0,Math.min(storageLocalRoom(store,except),globalRoom));
 }
 function refreshHUD(){syncStockpile();
@@ -81,6 +84,14 @@ function refreshSeasonHud(){$('season').textContent=['春','夏','秋','冬'][se
 function refreshAlert(){const el=$('raidAlert');if(!el)return;if(raid){const d=Math.hypot(raid.x,raid.z);el.textContent=`⚠ 狼群自西侧逼近 · 距议事厅 ${d.toFixed(1)} 格`+(raid.hp<raid.maxHp?` · 已受创 ${Math.max(0,Math.round((1-raid.hp/raid.maxHp)*100))}%`:'');el.classList.add('show')}else el.classList.remove('show')}
 
 
+// 批次能否开工看本楼已交付的原料。中央储备和在途补料只用于解释为什么还在等。
+function workshopInputStatus(b,key,label){
+ const need=buildingDefs[b.type].recipe.inputs[key];
+ if(buildingInputReady(b,key,need))return '';
+ if(buildingInputIncoming(b,key)>0)return label+'配送中';
+ if(key==='wood')return woodPolicy.shortage(need)||'等待'+label+'送达';
+ return buildingGlobalInputAvailable(key,need)?'等待'+label+'送达':'缺'+label;
+}
 // Read-only inspection. Empty state labels defer to crew and activity below.
 function buildingDetails(b){
  const def=buildingDefs[b.type],n=x=>Number((x||0).toFixed(1));
@@ -89,7 +100,7 @@ function buildingDetails(b){
   const cap=b.type==='house'?houseCapacity(b):b.type==='hall'?HALL_BEDS:FAMILY_DORM_CAP;
   const beds='入住 '+(b.occupants||0)+' / '+cap+' 人';
   const fuel=typeof residentialFuelSummary==='function'?residentialFuelSummary(b):'';
-  if(b.type==='hall')return ['',beds+' · '+(jobLimit(b)?'可安排手磨':'手磨待命')+'。全村原粮 '+n(totalGrain())+' · 面粉 '+n(totalFlour())+'。'+(fuel?' · '+fuel:'')];
+  if(b.type==='hall')return ['',beds+' · '+(jobLimit(b)?'可安排手磨':'手磨待命')+'（基础 '+GRAIN_PROCESS.handCycle+' 秒，工具只缩短工时，满 '+GRAIN_PROCESS.handCycle+' 秒、零工具约 '+(GRAIN_PROCESS.handCycle/P2_NO_TOOL_MULT).toFixed(2)+' 秒，每批计 1 点磨损）'+'。全村原粮 '+n(totalGrain())+' · 面粉 '+n(totalFlour())+'。'+(fuel?' · '+fuel:'')];
   return [(b.occupants||0)>=cap?'已住满':'有空床',beds+'。'+(b.type==='dorm'?def.desc:'全村人口 '+villagers.length+' / '+popCap()+'。')+(fuel?' '+fuel:'')];
  }
  case 'granary':case 'barn':{
@@ -104,7 +115,7 @@ function buildingDetails(b){
  }
  case 'mill':{
   const waiting=fieldLots(b).filter(l=>(l.kind==='flour'||l.foodKind==='flour')&&!l.worker).length;
-  return [waiting>=GRAIN_PROCESS.waterOutputWait?'等待搬运':b.millGrain>0?'':'等待原粮',`待磨原粮 ${n(b.millGrain)} / ${GRAIN_PROCESS.waterInputBuffer} · 面粉待取 ${waiting} 批\n全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())}`];
+  return [waiting>=GRAIN_PROCESS.waterOutputWait?'等待搬运':b.millGrain>0?'':'等待原粮',`待磨原粮 ${n(b.millGrain)} / ${GRAIN_PROCESS.waterInputBuffer} · 面粉待取 ${waiting} 批\n全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())}\n基础 ${GRAIN_PROCESS.waterCycle} 秒/批；工具只缩短工时（满工具 ${GRAIN_PROCESS.waterCycle} 秒、零工具约 ${(GRAIN_PROCESS.waterCycle/P2_NO_TOOL_MULT).toFixed(2)} 秒）`];
  }
  case 'lumber':{
   const {cut,plant}=forestOptions(b),candidates=forestryCandidates(b,{cut:true,plant:true});
@@ -113,18 +124,22 @@ function buildingDetails(b){
   return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}
 每棵成树基础产出橡木4 / 松木5；工具只缩短采伐工时，不影响补种。`];
  }
- case 'hunter':{const q=huntingStatus(b);return [q.reason,huntingRangeText(q)+' · 单批肉/皮革受工具等倍率影响。'];}
+ case 'hunter':{const q=huntingStatus(b);return [q.reason,huntingRangeText(q)+' · 单批肉/皮革固定；工具只缩短工时（满6秒、零工具约9.23秒）。'];}
  case 'gather':{
   const q=forageRangeStats(b);
   return [!q.matureTrees?'缺少森林':q.seasonRemaining>1e-7?'':'等待换季',forageRangeText(q)];
  }
- case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
+ case 'fisher':{
+  const q=fisheryStats(b);
+  return [q.ready?'':q.reason||'水域不足',fisheryRangeText(q)+'。'+p2.pages.productionDesc.fisher];
+ }
+ case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
   const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),grain=n(resources.foodTypes.grain),bread=n(t.bread),fuel=n((resources.firewood||0)+(buildingInputTotal('firewood')||0));
   const lack=!buildingInputReady(b,'flour',2)?'缺少面粉':!buildingInputReady(b,'firewood',1)?'缺少木柴':!bakeryFuelReady(b)?'木柴留作取暖':'';
   const done=eff+1e-7>=t.target;
   const state=lack||(done?'储备达标':'');
-  return [state,`每 6 秒消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库。\n${buildingCacheSummary(b)} · 可用面粉 ${flour}（含建筑缓存） · 原粮 ${grain} + 面包 ${bread} · 待运 ${n(t.pending)} / 即食谷物目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
+  return [state,`每批消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库；基础 6 秒，工具只缩短工时（满6秒、零工具约9.23秒）。\n${buildingCacheSummary(b)} · 可用面粉 ${flour}（含建筑缓存） · 原粮 ${grain} + 面包 ${bread} · 待运 ${n(t.pending)} / 即食谷物目标 ${n(t.target)} · 木柴 ${fuel}\n累计出炉 ${n(resources.breadBaked||0)} 面包 · 已耗面粉 ${n(resources.flourUsed||0)} / 木柴 ${n(resources.bakeryFuelUsed||0)}`];
  }
  case 'stonePit':{
   const left=pitStock(footprintCells(b.type,b.x,b.z,b.rot));
@@ -135,9 +150,9 @@ function buildingDetails(b){
   const t=productionTargets().tools,cap=t.cap,pending=t.pending,goal=smithToolGoal(b,t);
   const state=t.stock>=goal?'补货目标已达':!buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)?'缺铁矿石':!buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)?'缺木材':'';
   return [state,
-   `${buildingCacheSummary(b)} · 每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(resources.ore)} · 木材 ${n(resources.wood)}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)} · 本楼补货目标 ${goal}。工具配齐可将采石工时从 24 秒降至 12 秒`];
+   `${buildingCacheSummary(b)} · 每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(resources.ore)} · 木材 ${n(resources.wood)}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)} · 本楼补货目标 ${goal}。本铺基础 6 秒，工具只缩短锻造工时（满6秒、零工具约9.23秒），每件计 1 点磨损`];
  }
- case 'tailor':return [resources.leather<P2_TAILOR_LEATHER_COST?'缺皮革':'',`${buildingCacheSummary(b)} · 每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];
+ case 'tailor':return [workshopInputStatus(b,'leather','皮革'),`${buildingCacheSummary(b)} · 每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n基础 6 秒，工具只缩短缝制工时（满6秒、零工具约9.23秒），每件计 1 点磨损 · 衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];
  case 'watch':return [raid&&Math.hypot(b.x-raid.x,b.z-raid.z)<=9?'射击中':'警戒中','射程 9 格，自动攻击狼群，无需派人。'];
  case 'market':{
   const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=MARKET_RADIUS).length;
@@ -197,12 +212,18 @@ function refreshInspect(b){
  $('inspectMeta').textContent=meta;
  refreshSiteStaff();
  const upgrade=buildingUpgrade(b),upgradeButton=$('upgradeBuilding');
- upgradeButton.hidden=!upgrade||b.upgradeProgress!=null;
- if(!upgradeButton.hidden){
+ const upgradeSection=$('inspectUpgrade');
+ upgradeSection.hidden=!upgrade||b.upgradeProgress!=null;
+ if(!upgradeSection.hidden){
   const missing=Math.ceil(upgrade.stone-resources.stone);
   upgradeButton.disabled=paused||missing>0;
-  upgradeButton.textContent=`升为${upgrade.label} · ${buildingUpgradeEffect(upgrade)} · ${upgrade.stone} 石料`
-   +(paused?' · 请先启用':missing>0?` · 还差 ${missing}`:'');
+  const note=paused?'请先启用建筑':missing>0?`还差 ${missing} 石料`:'';
+  upgradeButton.dataset.ready=upgradeButton.disabled?'0':'1';
+  $('upgradeTitle').textContent=`升为${upgrade.label}`;
+  $('upgradeEffect').textContent=`${buildingUpgradeEffect(upgrade)} · ${upgrade.duringWork}`;
+  $('upgradeCost').textContent=upgrade.stone;
+  $('upgradeNote').textContent=note;
+  $('upgradeNote').hidden=!note;
  }
  if(b.type==='house')$('inspectTitle').textContent=resolveBuilding(b.type,houseVariant(b)).definition.label;
  if(b.type==='granary')$('inspectTitle').textContent=b.variant===granaryUpgrade.variant?granaryUpgrade.label:buildingDefs.granary.label;
