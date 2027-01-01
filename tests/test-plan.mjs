@@ -25,6 +25,17 @@ test('critical single-file causes do not need coincident test edits',()=>{must([
 test('unknown source and unresolved Git enlarge, never guess safe',()=>{for(const file of ['src/999-unmapped.js','src/16-new-unknown.js','<unresolved-git-diff>','../unsafe']){const p=select([file]);assert.ok(p.unknown.length);assert.ok(p.selected.some(g=>g.id==='core'));assert.ok(p.selected.some(g=>g.id==='browser'));}});
 test('release includes unchanged full and long cases with independent axes',()=>{const full=ids([],'full'),rel=ids([],'release');assert.ok(full.every(x=>rel.includes(x)));assert.ok(['release-longrun','release-bootstrap','browser','material-full','economy-full','core'].every(x=>rel.includes(x)));const long=matrix.groups.find(g=>g.id==='release-longrun');assert.deepEqual(long.coverage.years,[1,5,10]);assert.ok(long.commands[0].includes('--years=1,5,10'));});
 test('actual result guards reject exit failure, empty, skipped, audit false-green and shortened longrun',()=>{assert.ok(!resultOK(['node','x'],1,'PASS good'));assert.ok(!resultOK(['node','x'],0,''));assert.ok(!resultOK(['node','x'],0,'PASS good\nSKIP rest'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 2/3 passed; 1 failed'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 0/0 passed; 0 failed'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY []'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY [{"years":5,"freeClean":true,"chalClean":true,"diffs":0,"loadDiffs":0,"final":{"pop":5}}]'));assert.ok(resultOK(['node','tests/core.mjs','--parallel-core'],0,'CORE SUMMARY: 523/523 passed; booted 421 fresh sims'));});
+test('heating fuel contract selected and cannot be green with truncated result',()=>{
+ must(['tests/heating-fuel.mjs'],['economy-quick']);
+ const g=matrix.groups.find(g=>g.id==='economy-quick'),cmd=['node','tests/heating-fuel.mjs'];
+ assert.ok(g.commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const summary='HEATING-FUEL-CONTRACTS 5/5 (synthetic, 0 simulated seconds)';
+ const complete=[1,2,3,4,5].map(n=>'PASS H'+n+' exact').join('\n')+'\n'+summary;
+ assert.ok(!resultOK(cmd,0,'PASS H1 exact'));
+ assert.ok(!resultOK(cmd,0,summary));
+ assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
+ assert.ok(resultOK(cmd,0,complete));
+});
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-plan-'));
 try{
  const git=(...a)=>execFileSync('git',a,{cwd:tmp,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(tmp,f)),{recursive:true});fs.writeFileSync(path.join(tmp,f),s);};const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};git('init');write('src/12-p2-tools.js','old');write('docs/readme.md','old');const h1=commit();const first=dependencies(tmp);

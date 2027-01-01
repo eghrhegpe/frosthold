@@ -296,12 +296,18 @@ function jobPriority(b){
 }
 // 停产库存键登记在 p2.jobs[type].stockKey（与地面 lot 的 tool/tools 标识不同）；无停产线的岗位不登记。
 function siteStockKey(type){return p2.jobs[type]?.stockKey||null}
-// 木柴自动覆盖目标：按当前已入住住宅的冬季热负荷与一个季节长度推导所需库存。
-// 只读现有状态（housingHeatRate / groundLots），不建立第二套库存或计划器；
-// 已投产但尚未入库的木柴计入覆盖，避免同批反复生产。manual stopAt 始终优先。
+// 全物理木柴库存（守恒和观测）：包括所有建筑缓存与全部在途批次。
 function fuelStockIncludingTransit(){
  let total=(Number(resources.firewood)||0)+(typeof buildingInputTotal==='function'?buildingInputTotal('firewood'):0);
  for(const l of groundLots)if(l.kind==='firewood')total+=Number(l.amount)||0;
+ return total;
+}
+// 自动备暖只看当前住宅可用木柴与未指定去向的已产柴批。
+// firewoodHousingStock 已计入住住宅本地/在途，故只补无 dest 的批次，
+// 不把厨房或空置住宅锁存的木柴误充住宅保障，也不重复计入已绑定住宅批次。
+function heatingFuelSupply(){
+ let total=firewoodHousingStock();
+ for(const l of groundLots)if(l.kind==='firewood'&&!l.dest)total+=Number(l.amount)||0;
  return total;
 }
 function fuelCoverTarget(){
@@ -312,7 +318,7 @@ function fuelCoverTarget(){
 function stockReached(b){
  const key=siteStockKey(b.type);
  if(key==null)return false;
- if(b.type==='woodcutter'&&b.stopAt==null)return fuelStockIncludingTransit()>=fuelCoverTarget();
+ if(b.type==='woodcutter'&&b.stopAt==null)return heatingFuelSupply()>=fuelCoverTarget();
  if(b.type==='mine'||b.type==='blacksmith'){
   const t=productionTargets();
   return b.type==='mine'?t.ore.stock+1e-7>=(b.stopAt??t.ore.target):t.tools.stock>=smithToolGoal(b,t.tools);
@@ -322,7 +328,7 @@ function stockReached(b){
 function productionStockStopped(b){
  return stockReached(b)&&!(b.type==='lumber'&&forestOptions(b).plant);
 }
-p2.fuelCover={target:fuelCoverTarget,stock:fuelStockIncludingTransit};
+p2.fuelCover={target:fuelCoverTarget,stock:fuelStockIncludingTransit,supply:heatingFuelSupply};
 function jobLimit(b){
  if(productionStockStopped(b))return 0;
  if(b.active===false)return 0;

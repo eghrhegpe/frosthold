@@ -57,6 +57,7 @@ globalThis.__sim = {
   },
   get rotation(){return rotation}, set rotation(v){rotation=v},
   getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, get excavations(){return excavations},
+  productionJobOpen, productionJobStopped,
   plotRectangle, plantRectangle, pave, roadLand, get roadJobs(){return roadJobs},
 };`;
 
