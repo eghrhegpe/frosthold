@@ -124,7 +124,7 @@ function buildingDetails(b,facts=null){
   const ready=cut&&candidates.cut.length||plant&&candidates.plant.length;
   const state=ready?'':!cut&&!plant?'林业作业已关闭':cut&&plant?'无可作业地块':cut?'无可采伐成树':'无可种植地块';
   return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}
-每棵成树基础产出 ${entityMaterialsEnabled()?treeLumberYield({species:'oak'})+' 木材':('橡木'+treeLumberYield({species:'oak'})+' / 松木'+treeLumberYield({species:'pine'}))}；${entityMaterialsEnabled()?'人工林每格最多 '+managedForestSlotCap()+' 树位（成树、幼苗和树桩合计）。':'空地可补种。'}优先补种可达的未认领树桩，再采伐（已认领作业继续）。工具只缩短采伐工时，不影响补种。`];
+每棵成树基础产出 ${treeLumberYield({species:'oak'})} 木材；人工林每格最多 ${managedForestSlotCap()} 树位（成树、幼苗和树桩合计）。优先补种可达的未认领树桩，再采伐（已认领作业继续）。工具只缩短采伐工时，不影响补种。`];
  }
  case 'hunter':{const q=huntingStatus(b);return [q.reason,huntingRangeText(q)+' · 单批肉/皮革固定；工具只缩短工时（满6秒、零工具约' + toolBareDuration(6) + '秒）。'];}
  case 'gather':{
@@ -135,7 +135,7 @@ function buildingDetails(b,facts=null){
   const q=fisheryStats(b);
   return [q.ready?(q.seasonRemaining?'':'等待换季'):q.reason||'水域不足',fisheryRangeText(q)+'。'+p2.pages.productionDesc.fisher];
  }
- case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 ${buildingDefs.woodcutter.recipe.inputs.wood} 木材，基础产出 ${buildingDefs.woodcutter.recipe.outputs.firewood} 木柴；工具仅缩短工时（正常幸福时满工具${entityMaterialsEnabled()?12:6}秒、徒手约${toolBareDuration(entityMaterialsEnabled()?12:6)}秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
+ case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 ${buildingDefs.woodcutter.recipe.inputs.wood} 木材，基础产出 ${buildingDefs.woodcutter.recipe.outputs.firewood} 木柴；工具仅缩短工时（正常幸福时满工具12秒、徒手约${toolBareDuration(12)}秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
   const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),grain=n(resources.foodTypes.grain),bread=n(t.bread),fuel=n((resources.firewood||0)+(buildingInputTotal('firewood')||0));
   const lack=!buildingInputReady(b,'flour',2)?'缺少面粉':!buildingInputReady(b,'firewood',1)?'缺少木柴':!bakeryFuelReady(b)?'木柴留作取暖':'';

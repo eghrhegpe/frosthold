@@ -11,7 +11,7 @@
 //   旅商解决即时口粮、裁缝解决冬季柴耗缓冲；两者并存时皮革形成竞争用途，但本基点不含旅商，无代码冲突。
 // 本文件不新增任何 rnd() 调用，不改变既有随机序列。
 
-const P2_TAILOR_WOOD_COST=25;
+const P2_TAILOR_WOOD_COST=7;
 const P2_TAILOR_LEATHER_COST=2;
 const P2_TAILOR_CLOTHES_PER_CYCLE=1;
 const P2_CLOTHES_FUEL_K=0.30;   // 未标定：全员成衣时冬季柴耗最多降 30%，需多 seed/对照局标定

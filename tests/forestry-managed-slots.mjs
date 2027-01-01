@@ -39,10 +39,10 @@ function fill(h,firstSnapshot=false){
  assert.equal(s.groundLots.filter(l=>l.kind==='wood').length,0);assert.ok(f.renderCount===s.treeRecords.length&&f.renderCount<=f.treeCapacity);
  return {startIds,startCount,times,added:active(s,cell).filter(p=>!startIds.has(p.id))};
 }
-check('new natural forest keeps 1–3, v2 capacity six but old v1 one appended slot, no yield inflation',()=>{
+check('V2 natural forest keeps 1–3, capacity six and identity yields are one',()=>{
  for(const seed of [11,37,719]){const {sim:s}=boot(seed),f=s.forestProbe,counts=new Map();for(const p of s.treeRecords)counts.set(p.cell,(counts.get(p.cell)||0)+1);assert.ok([...counts.values()].every(k=>k>=1&&k<=3));assert.equal(f.managedForestSlotCap(),6);assert.equal(f.treeLumberYield({species:'oak'}),1);assert.equal(f.treeLumberYield({species:'pine'}),1);assert.match(f.treeSpeciesTraitParts('pine').main,/^1 木材/);}
- const {sim:s}=boot(37,{legacyMaterialFixture:true}),f=s.forestProbe;assert.equal(s.materialVersion,1);assert.equal(f.managedForestSlotCap(),1);assert.equal(f.treeLumberYield({species:'oak'}),4);assert.equal(f.treeLumberYield({species:'pine'}),5);assert.match(f.treeSpeciesTraitParts('pine').main,/^5 木材/);
- const cell=s.grid.findIndex(t=>t.type==='grass'&&!t.build&&!t.road);const id=s.plantedTreeSlot(cell,'oak'),num=s.treeRecords.length;assert.ok(id>=0);assert.equal(s.plantedTreeSlot(cell,'pine'),id);assert.equal(s.treeRecords.length,num);
+ const {sim:s}=boot(37),f=s.forestProbe;assert.equal(s.materialVersion,2);assert.equal(f.managedForestSlotCap(),6);assert.equal(f.treeLumberYield({species:'oak'}),1);assert.equal(f.treeLumberYield({species:'pine'}),1);assert.match(f.treeSpeciesTraitParts('pine').main,/^1 木材/);
+ const cell=s.grid.findIndex(t=>t.type==='grass'&&!t.build&&!t.road);const id=s.plantedTreeSlot(cell,'oak'),num=s.treeRecords.length;assert.ok(id>=0);const id2=s.plantedTreeSlot(cell,'pine');assert.ok(id2!==null&&id2!==id);assert.equal(s.treeRecords.length,num+1);
 });
 check('actual new planting cycles, full cap, claims, native cold tree identity and sapling draw branch',()=>{
  for(const seed of [11,37]){
@@ -75,11 +75,11 @@ check('actual mature planted ID yields one wood; paid building clearance kills s
  assert.equal(s.buildings.at(-1).progress,1);for(let i=0;i<6;i++)f.growForest();
  assert.ok(s.treeRecords.filter(p=>p.cell===cell).every(p=>f.treeStateOf(p)==='removed'));assert.equal(s.plantedTreeSlot(cell,'pine'),null);
 });
-check('legacy raw rebuilds natural seed identities after full same-process restore; cursor cannot skip ID',()=>{
- const {sim:s}=boot(37,{legacyMaterialFixture:true}),f=s.forestProbe,orig=f.originalTreeRecords,cell=s.grid.findIndex(t=>t.type==='grass'&&!t.build&&!t.road),id=s.plantedTreeSlot(cell,'oak');
+check('raw without tree records rebuilds planted identities after full same-process restore; cursor cannot skip ID',()=>{
+ const {sim:s}=boot(37),f=s.forestProbe,orig=f.originalTreeRecords,cell=s.grid.findIndex(t=>t.type==='grass'&&!t.build&&!t.road),id=s.plantedTreeSlot(cell,'oak');
  assert.ok(s.save());const raw=JSON.parse(s.savedRaw),mut=clone(raw);mut.trees[0].x+=.2;s.setSavedRawForWorkTest(JSON.stringify(mut));assert.ok(s.load());assert.equal(s.treeRecords[0].x,mut.trees[0].x);
  const old={...raw,plantedTrees:[cell,cell],removedForest:[id],stumps:[],saplings:[[id,3]]};delete old.trees;delete old.treeIdSeq;
- s.setSavedRawForWorkTest(JSON.stringify(old));assert.ok(s.load());assert.equal(s.treeRecords.length,orig.length+1);assert.equal(s.treeRecords[0].x,orig[0].x);assert.equal(s.saplingIds.get(id),3);assert.equal(s.materialVersion,1);
+ s.setSavedRawForWorkTest(JSON.stringify(old));assert.ok(s.load());assert.equal(s.treeRecords.length,orig.length+1);assert.equal(s.treeRecords[0].x,orig[0].x);assert.equal(s.saplingIds.get(id),3);assert.equal(s.materialVersion,2);
 });
 check('modern historical 7 valid records survive native load; renderer cap/duplicate reject; safe cursor and reused ID',()=>{
  const {sim:s}=boot(11),f=s.forestProbe;assert.ok(s.save());const raw=JSON.parse(s.savedRaw),c=s.grid.findIndex(t=>t.type==='grass'&&!t.build&&!t.road&&!t.clearing&&f.forestLand(t)),t=s.grid[c],n=raw.trees.length;

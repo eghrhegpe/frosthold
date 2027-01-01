@@ -8,7 +8,10 @@ export function localWoodRuntimePatch({hutId=35,capacity=6,initialLotSeq=null}={
  const __lw0=groundLotSeq,__lwId=${hutId},__lwCap=${capacity},__lwStat={localReceived:0,shippedToInput:0,inputReceived:0,centralFallback:0};
  if(${initialLotSeq===null?'false':JSON.stringify(initialLotSeq)+'!==__lw0'})throw Error('native root lot sequence mismatch');
  const __lwBase={reserve:reserveLot,deliver:foodDeliveryApproach,finish:finishLot,leave:leaveLot,can:buildingCanTakeGlobalInput,input:offerBuildingInputLot};
- function __lwHut(){return buildings.find(b=>b.id===__lwId&&b.type==='lumber'&&!b.removed&&b.progress>=1&&b.active!==false)}
+ function __lwHut(){return buildings.find(b=>b.id===__lwId&&b.type==='lumber'&&!b.removed&&b.progress>=1)}
+ // Storage retains physical quantity even when a hut is disabled. Geometry is
+ // only the first filter; real per-lot approach and loaded delivery still rule.
+ function __lwEligibleHut(){const b=__lwHut();if(!b||b.active===false)return null;const f=buildingAccessFacts(b,'storage');return (f.hasAccessDef?f.cells:f.boundary).some(c=>c.walkable)?b:null}
  function __lwStock(b=__lwHut()){return Number(b?.localWood)||0}
  function __lwReserved(except){return groundLots.reduce((n,l)=>n+(l!==except&&l.localWoodId===__lwId?(l.localWoodQty||0):0),0)}
  function __lwClear(l){if(l){delete l.localWoodId;delete l.localWoodQty;delete l.localWoodEnd}}
@@ -16,14 +19,14 @@ export function localWoodRuntimePatch({hutId=35,capacity=6,initialLotSeq=null}={
  leaveLot=function(v){__lwClear(v.lot);return __lwBase.leave(v)};
  reserveLot=function(v,l,path){
   if(!__lwBase.reserve(v,l,path))return false;
-  const b=__lwHut();
-  if(__lwNew(l)&&__lwStock(b)+__lwReserved(l)+l.amount<=__lwCap+1e-9&&buildingApproach(b,{x:l.x,z:l.z},'storage')){
+  const b=__lwEligibleHut();
+  if(b&&__lwNew(l)&&__lwStock(b)+__lwReserved(l)+l.amount<=__lwCap+1e-9&&buildingApproach(b,{x:l.x,z:l.z},'storage')){
    l.localWoodId=__lwId;l.localWoodQty=l.amount;
   }
   return true;
  };
  foodDeliveryApproach=function(v){
-  const l=v.lot,b=__lwHut();
+  const l=v.lot,b=__lwEligibleHut();
   if(l?.localWoodId===__lwId){
    const ap=b&&__lwStock(b)+__lwReserved(l)+l.amount<=__lwCap+1e-9&&buildingApproach(b,v,'storage');
    if(ap){l.localWoodEnd={x:ap.x,z:ap.z};return ap}
@@ -32,7 +35,7 @@ export function localWoodRuntimePatch({hutId=35,capacity=6,initialLotSeq=null}={
   return __lwBase.deliver(v);
  };
  finishLot=function(v){
-  const l=v.lot,b=__lwHut();
+  const l=v.lot,b=__lwEligibleHut();
   if(l?.localWoodId===__lwId){
    const e=l.localWoodEnd;
    if(b&&e&&Math.hypot(e.x-v.x,e.z-v.z)<.21&&__lwStock(b)+__lwReserved(l)+l.amount<=__lwCap+1e-9){
@@ -51,7 +54,7 @@ export function localWoodRuntimePatch({hutId=35,capacity=6,initialLotSeq=null}={
   return result;
  };
  function __lwPick(v,b,amount){
-  const h=__lwHut();if(!h||h===b||__lwStock(h)+1e-9<amount)return null;
+  const h=__lwEligibleHut();if(!h||h===b||__lwStock(h)+1e-9<amount)return null;
   const ap=buildingApproach(h,v,'storage');if(!ap)return null;
   const target=buildingApproach(b,{x:ap.x,z:ap.z},'input');
   if(!target)return null;
@@ -75,6 +78,6 @@ export function localWoodRuntimePatch({hutId=35,capacity=6,initialLotSeq=null}={
   h.localWood=__lwStock(h)-amount;__lwStat.shippedToInput+=amount;
   l.reserved=amount;groundLots.push(l);syncDrops();return l;
  };
- function localWoodFacts(){return {id:__lwId,capacity:__lwCap,stock:__lwStock(),reserved:__lwReserved(),inTransitExports:groundLots.reduce((n,l)=>n+(l.localWoodExport?l.amount:0),0),...__lwStat}}
+ function localWoodFacts(){return {id:__lwId,capacity:__lwCap,stock:__lwStock(),geometricallyEligible:!!__lwEligibleHut(),reserved:__lwReserved(),inTransitExports:groundLots.reduce((n,l)=>n+(l.localWoodExport?l.amount:0),0),...__lwStat}}
  `;
 }

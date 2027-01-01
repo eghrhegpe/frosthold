@@ -22,7 +22,7 @@ function resourceCellCount(worldSeed,cell,salt){
  x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
  return 1+((x^(x>>>16))>>>0)%3;
 }
-function generateWorldTerrain(worldSeed,width,height,materialVersion=MATERIAL_ECONOMY_VERSION,frontierVersion=FRONTIER_VERSION){
+function generateWorldTerrain(worldSeed,width,height,frontierVersion=FRONTIER_VERSION){
  let state=(worldSeed>>>0);
  const next=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296};
  const hw=width/2,hh=height/2;
@@ -39,15 +39,15 @@ function generateWorldTerrain(worldSeed,width,height,materialVersion=MATERIAL_EC
  for(const t of cells)if(t.type==='forest'){
   for(let k=0;k<3;k++){
    const id=allTreeSlots.length;
-   allTreeSlots.push({keep:materialVersion===1||k<resourceCellCount(worldSeed,t.z*width+t.x,0x7cd4e223),id,species:'oak',x:t.wx+(next()-.5)*.65,z:t.wz+(next()-.5)*.65,s:.75+next()*.55,cell:t.z*width+t.x,ageSeasons:8,health:1,state:'mature',planted:false,renderSlot:id});
+   allTreeSlots.push({keep:k<resourceCellCount(worldSeed,t.z*width+t.x,0x7cd4e223),id,species:'oak',x:t.wx+(next()-.5)*.65,z:t.wz+(next()-.5)*.65,s:.75+next()*.55,cell:t.z*width+t.x,ageSeasons:8,health:1,state:'mature',planted:false,renderSlot:id});
   }
  }
  // 保留旧版随机流顺序：全部树位 → 树朝向 → 每块岩石的旧装饰抽样 → 旧岸边装饰（默认 22×22 保持 90 次）。
  for(const p of allTreeSlots){p.rot=next()*6.28;if(p.keep){delete p.keep;p.id=p.renderSlot=trees.length;trees.push(p)}}
- for(const t of cells)if(t.type==='rock'){t.rockInitial=t.rockRemaining=materialVersion===2?resourceCellCount(worldSeed,t.z*width+t.x,0x4af321b2):5;const oldCount=4+Math.floor(next()*3);for(let k=0;k<oldCount*8;k++)next();}
+ for(const t of cells)if(t.type==='rock'){t.rockInitial=t.rockRemaining=resourceCellCount(worldSeed,t.z*width+t.x,0x4af321b2);const oldCount=4+Math.floor(next()*3);for(let k=0;k<oldCount*8;k++)next();}
  const shoreDraws=Math.max(1,Math.round(width*height/484*90));
  for(let i=0;i<shoreDraws*6;i++)next();
- if(materialVersion===2&&frontierVersion===1)prepareFrontierLayout(worldSeed,width,height,cells,trees,buckets);
+ if(frontierVersion===1)prepareFrontierLayout(worldSeed,width,height,cells,trees,buckets);
  return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};
 }
 function createWorld(opts={}){
@@ -55,7 +55,7 @@ function createWorld(opts={}){
  if(worldSeed===null)throw new Error('世界种子必须是 0~4294967295 的整数');
  const width=opts.width==null?WORLD_DEFAULT_WIDTH:Number(opts.width),height=opts.height==null?WORLD_DEFAULT_HEIGHT:Number(opts.height);
  if(!validWorldDimensions(width,height))throw new Error(`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数（收到 ${width}×${height}）`);
- const data=generateWorldTerrain(worldSeed,width,height,opts.materialVersion??MATERIAL_ECONOMY_VERSION,opts.frontierVersion??FRONTIER_VERSION);
+ const data=generateWorldTerrain(worldSeed,width,height,opts.frontierVersion??FRONTIER_VERSION);
  return {id:opts.id||makeWorldInstanceId(worldSeed),seed:worldSeed,width,height,grid:data.grid,treePositions:data.treePositions,tileBuckets:data.tileBuckets,rngState:data.rngState};
 }
 let seed=WORLD_BOOT.seed;
@@ -105,16 +105,15 @@ canopyMat.color.setHex(0xffffff);
 const originalTreeCount=treePositions.length;
 const originalTreeRecords=treePositions.map(p=>({...p}));
 const MANAGED_FOREST_SLOT_CAP=6;
-function managedForestSlotCap(){return entityMaterialsEnabled()?MANAGED_FOREST_SLOT_CAP:1}
-const treeCapacity=entityMaterialsEnabled()?Math.max(originalTreeCount+grid.length,grid.length*MANAGED_FOREST_SLOT_CAP):originalTreeCount+grid.length;
+function managedForestSlotCap(){return MANAGED_FOREST_SLOT_CAP}
+const treeCapacity=Math.max(originalTreeCount+grid.length,grid.length*MANAGED_FOREST_SLOT_CAP);
 const treeInst=new THREE.InstancedMesh(treeGeo,canopyMat,treeCapacity);
 const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCapacity);treeInst.count=trunkInst.count=originalTreeCount;treePositions.forEach((p,i)=>{dummy.position.set(p.x,p.s*.5+heightAt(p.x,p.z),p.z);dummy.scale.set(p.s,p.s,p.s);dummy.rotation.y=p.rot;dummy.updateMatrix();treeInst.setMatrixAt(p.renderSlot,dummy.matrix);dummy.position.y=.22+heightAt(p.x,p.z);dummy.scale.set(.85,1,.85);dummy.updateMatrix();trunkInst.setMatrixAt(p.renderSlot,dummy.matrix)});treeInst.frustumCulled=trunkInst.frustumCulled=false;treeInst.castShadow=true;treeInst.receiveShadow=true;trunkInst.castShadow=true;deco.add(treeInst,trunkInst);const removedForest=new Set();function clearForestCells(cells){let ids=new Set(cells.filter(Boolean).map(t=>t.z*GRID_W+t.x)),felled=0;for(let i=0;i<treePositions.length;i++)if(ids.has(treePositions[i].cell)&&removeTreeInstance(i))felled++;return felled;}
 // Scatter a few stones and tufts as cheap instances.
 // Small, scattered surface stones: they read as ordinary ground clutter, not giant mineable boulders.
 // Rock tiles remain a finite, non-regenerating obstacle/resource record in the simulation.
-const SURFACE_STONE=5; // legacy whole-rock yield
-function surfaceRockRemaining(t){return t?.type==='rock'?(entityMaterialsEnabled()?t.rockRemaining:SURFACE_STONE):0}
-function surfaceRockWorkSeconds(v){return entityMaterialsEnabled()?toolSpeedWorkInterval(v):stoneSeconds()}
+function surfaceRockRemaining(t){return t?.type==='rock'?t.rockRemaining:0}
+function surfaceRockWorkSeconds(v){return toolSpeedWorkInterval(v)}
 // One cluster per resource tile. Keep every mesh inside its cell, even during excavation.
 const stoneLayout=[[0,0,1.32],[-.23,-.19,.86],[.22,-.2,.73],[-.19,.22,.65],[.23,.18,.9]];
 const boulderGeo=new THREE.DodecahedronGeometry(.15,0),boulderCells=grid.filter(t=>t.type==='rock'),boulderInst=new THREE.InstancedMesh(boulderGeo,mats.stone,boulderCells.length*stoneLayout.length);
@@ -154,21 +153,7 @@ syncCountryside(0);
  // one appended slot per cell. Modern worlds instead reuse stable records.
  const plantedTreeIds=new Map();
  let forestPositionsVersion=0;
- function legacyPlantedTreeSlot(cell,species='oak'){
-  if(plantedTreeIds.has(cell))return plantedTreeIds.get(cell);
-  const t=grid[cell];
-  if(!t||treePositions.length>=treeCapacity)return null;
-  const sp=treeSpecies[species]?species:'oak';
-  const id=treeIdSeq++;
-  const rec={id,species:sp,x:t.wx,z:t.wz,s:.96*(treeSpecies[sp].scale||1),cell,ageSeasons:0,health:1,state:'mature',planted:true,renderSlot:treePositions.length,rot:0};
-  treePositions.push(rec);treeById.set(id,rec);
-  plantedTreeIds.set(cell,id);
-  treeInst.count=trunkInst.count=treePositions.length;
-  forestPositionsVersion++;landscapeSeason=-1;
-  return id;
- }
  function plantedTreeSlot(cell,species='oak'){
-  if(!entityMaterialsEnabled())return legacyPlantedTreeSlot(cell,species);
   const t=grid[cell];if(!forestLand(t))return null;
   const history=treePositions.filter(p=>p.cell===cell);
   const occupied=history.filter(p=>treeStateOf(p)!=='removed');
@@ -194,6 +179,19 @@ syncCountryside(0);
   forestPositionsVersion++;landscapeSeason=-1;
   return rec.id;
  }
+ function replayPlantedTreeSlot(cell,species='oak'){
+  if(plantedTreeIds.has(cell))return plantedTreeIds.get(cell);
+  const t=grid[cell];
+  if(!t||treePositions.length>=treeCapacity)return null;
+  const sp=treeSpecies[species]?species:'oak';
+  const id=treeIdSeq++;
+  const rec={id,species:sp,x:t.wx,z:t.wz,s:.96*(treeSpecies[sp].scale||1),cell,ageSeasons:0,health:1,state:'mature',planted:true,renderSlot:treePositions.length,rot:0};
+  treePositions.push(rec);treeById.set(id,rec);
+  plantedTreeIds.set(cell,id);
+  treeInst.count=trunkInst.count=treePositions.length;
+  forestPositionsVersion++;landscapeSeason=-1;
+  return id;
+ }
  function restorePlantedTreeSlots(cells){
   // A whole-record load may have replaced the shared boot array in the same
   // process. Rebuild the original natural records before legacy replay.
@@ -203,7 +201,7 @@ syncCountryside(0);
   treeInst.count=trunkInst.count=originalTreeCount;
   forestPositionsVersion++;landscapeSeason=-1;
   for(const cell of cells||[])if(Number.isInteger(cell)&&grid[cell]){
-   const id=legacyPlantedTreeSlot(cell);
+   const id=replayPlantedTreeSlot(cell);
    drawRegrowth(id,0);
   }
  }
@@ -249,7 +247,7 @@ function repackTreeRenderSlots(order=null){
  landscapeSeason=-1;syncCountryside(seasonIndex);shadowDirty=true;
  return treePositions.map(p=>({id:p.id,renderSlot:p.renderSlot}));
 }
-function treeLumberYield(p){return entityMaterialsEnabled()?1:((treeSpecies[p?.species]||treeSpecies.oak).lumberYield||4)}
+function treeLumberYield(p){return 1}
 function treeStateOf(p){
  if(!p)return 'removed';
  if(saplings.has(p.id))return 'sapling';
@@ -292,7 +290,7 @@ function removeTreeInstance(i){if(i==null||removedForest.has(i))return false;inv
 function setBoulderProgress(t,progress){
  if(t?.type!=='rock')return;
  stoneLayout.slice(0,t.boulderIndices.length).forEach(([dx,dz,size],n)=>{
-  const depleted=n>=t.rockRemaining,scale=depleted?0:size*(1-(entityMaterialsEnabled()&&n!==t.rockRemaining-1?0:progress)*.85);
+  const depleted=n>=t.rockRemaining,scale=depleted?0:size*(1-(n!==t.rockRemaining-1?0:progress)*.85);
   dummy.position.set(t.wx+dx,depleted?-100:t.y+.045+scale*.075,t.wz+dz);
   dummy.scale.set(scale,scale*.74,scale*.9);
   dummy.rotation.set(.1,n*2.4+t.x+t.z,.12);

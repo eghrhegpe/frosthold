@@ -26,7 +26,7 @@ function seedStarterRoads(){
   const t=grid[(z+HALF_H)*GRID_W+x+HALF_W];
   if(!roadLand(t)||t.type==='rock'||t.road)return;
   t.road=true;
-  if(entityMaterialsEnabled())t.roadPaidWood=0;
+  t.roadPaidWood=0;
   addRoadMesh(t);
  };
  for(let z=-3;z<=2;z++)for(let x=-3;x<=2;x++){
@@ -268,7 +268,7 @@ function housingClosurePlan(b,{houseLoss=0,housingExcluded=[]}={}){
 }
 function buildingDemolishWoodRefund(b){
  if(!b)return 0;
- return b.progress<1?(b.materialsDelivered||0):Math.floor((entityMaterialsEnabled()?(b.materialsDelivered||0):(buildingDefs[b.type]?.cost?.wood||0))*.35);
+ return b.progress<1?(b.materialsDelivered||0):Math.floor((b.materialsDelivered||0)*.35);
 }
 function demolitionBlockReason(b,opts={}){
  if(!b)return '建筑不存在';

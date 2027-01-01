@@ -4,30 +4,18 @@ const WATCH_RANGE_CELLS=9,WATCH_DAMAGE_PER_SEC=3,ROAD_SPEED_MULT=1.35,STONE_ROAD
 let hasStoneRoad=false;
 const depotCenter={x:1.8,z:1.8};
 const fieldSurface={half:1.42,top:.14};
-const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮磨成面粉（不可直接食用，供面包房烘焙）。",jobs:1},granary:{label:'粮仓',cost:{wood:20},w:2,d:2,storageCapacity:120,desc:'搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',beds:3,cost:{wood:25},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
- stoneHouse:{label:'石基住宅',cost:{wood:25,stone:20},w:2,d:2,beds:5,desc:'整栋冬季柴耗与普通民居相同。',jobs:0,insulation:1},farm:{walkCost:1.6,label:'农田',cost:{},w:3,d:3,desc:'全田种植，行间可抄近路。先清障再整地，春播秋收',jobs:2},lumber:{label:'护林小屋',cost:{wood:15},w:2,d:2,desc:'可采伐成树，也能补种树桩、经营林地',jobs:2},woodcutter:{label:'劈柴场',cost:{wood:15},w:2,d:2,desc:'把木材劈成木柴，冬季取暖用',jobs:1},gather:{label:'采集小屋',cost:{wood:10},w:2,d:2,desc:'在森林旁采集食物，半径内共享季节再生额度，每批最多1粮',jobs:2},watch:{label:'哨塔',cost:{wood:35,stone:10},w:2,d:2,desc:'自动射击靠近聚落的狼群（无需守卫）',jobs:0},hall:{label:'议事厅',cost:{},w:3,d:3,desc:'聚落中心；空闲居民可手磨原粮成面粉（不可直接食用）。',jobs:1,heatBase:0.06,insulation:1},barn:{label:'仓库',cost:{wood:30,stone:10},w:3,d:3,storageCapacity:30,desc:'',jobs:0},market:{label:'市集',cost:{wood:25,stone:5},w:3,d:3,desc:'3×3 市集，安排 1 名小贩。在岗时覆盖半径 8 格内居民，使其采集/生产效率 +5%；覆盖人数见总览。',jobs:1},tradingPost:{label:'贸易站',cost:{wood:35,stone:15},w:3,d:3,desc:'3×3 贸易站，安排 1 名商人。商队驻留时可按固定报价批量交换木、石、食物、皮革、衣物与工具；未建成时旅商仍按原规则到访。',jobs:1}};
-// 实体材料世界统一价目；旧世界保留原始定义，不自动转换历史余额。
-const ENTITY_BUILD_COSTS=Object.freeze({
- mill:{wood:5,stone:4},granary:{wood:5},plot:{wood:1},house:{wood:7},stoneHouse:{wood:7,stone:8},
- farm:{wood:9},lumber:{wood:4},woodcutter:{wood:4},gather:{wood:3},watch:{wood:9,stone:5},hall:{},
- barn:{wood:8,stone:5},market:{wood:7,stone:3},tradingPost:{wood:9,stone:8},mine:{wood:5,stone:5},
- blacksmith:{wood:7,stone:5},stonePit:{wood:7},hunter:{wood:4},fisher:{wood:3},tailor:{wood:7},
- bakery:{wood:8,stone:6},school:{wood:8,stone:5},dorm:{wood:5}
-});
-function materialBuildingCost(type,legacy=buildingDefs[type]?.cost||{}){
- if(!entityMaterialsEnabled())return legacy;
- if(!Object.hasOwn(ENTITY_BUILD_COSTS,type))throw new Error('未登记实体单位建筑价格：'+type);
- return ENTITY_BUILD_COSTS[type];
-}
-// 扩展模块注册完后，在首次真实建造前固定当前世界的权威造价。
+const buildingDefs={mill:{label:"水磨",cost:{wood:5,stone:4},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮磨成面粉（不可直接食用，供面包房烘焙）。",jobs:1},granary:{label:'粮仓',cost:{wood:5},w:2,d:2,storageCapacity:120,desc:'搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{wood:1},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',beds:3,cost:{wood:7},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
+ stoneHouse:{label:'石基住宅',cost:{wood:7,stone:8},w:2,d:2,beds:5,desc:'整栋冬季柴耗与普通民居相同。',jobs:0,insulation:1},farm:{walkCost:1.6,label:'农田',cost:{wood:9},w:3,d:3,desc:'全田种植，行间可抄近路。先清障再整地，春播秋收',jobs:2},lumber:{label:'护林小屋',cost:{wood:4},w:2,d:2,desc:'可采伐成树，也能补种树桩、经营林地',jobs:2},woodcutter:{label:'劈柴场',cost:{wood:4},w:2,d:2,desc:'把木材劈成木柴，冬季取暖用',jobs:1},gather:{label:'采集小屋',cost:{wood:3},w:2,d:2,desc:'在森林旁采集食物，半径内共享季节再生额度，每批最多1粮',jobs:2},watch:{label:'哨塔',cost:{wood:9,stone:5},w:2,d:2,desc:'自动射击靠近聚落的狼群（无需守卫）',jobs:0},hall:{label:'议事厅',cost:{},w:3,d:3,desc:'聚落中心；空闲居民可手磨原粮成面粉（不可直接食用）。',jobs:1,heatBase:0.06,insulation:1},barn:{label:'仓库',cost:{wood:8,stone:5},w:3,d:3,storageCapacity:30,desc:'',jobs:0},market:{label:'市集',cost:{wood:7,stone:3},w:3,d:3,desc:'3×3 市集，安排 1 名小贩。在岗时覆盖半径 8 格内居民，使其采集/生产效率 +5%；覆盖人数见总览。',jobs:1},tradingPost:{label:'贸易站',cost:{wood:9,stone:8},w:3,d:3,desc:'3×3 贸易站，安排 1 名商人。商队驻留时可按固定报价批量交换木、石、食物、皮革、衣物与工具；未建成时旅商仍按原规则到访。',jobs:1}};
+// 当前世界只有 V2 实体材料价格：建筑定义中的 cost 即权威价格，不再有旧定义+启动覆盖。
 // The first frontier shelter is one legal player order, not an initial
 // asset. It still needs a worker and uses normal shared forest food capacity.
 // All subsequent gather orders pay their ordinary v2 price.
 function frontierCampAvailable(){return strictFrontierEnabled()&&resources.frontierCampUsed===false}
 function configureMaterialBuildingCosts(){
- const legacy=Object.fromEntries(Object.entries(buildingDefs).map(([type,d])=>[type,{...d.cost}]));
- if(entityMaterialsEnabled())for(const [type,d] of Object.entries(buildingDefs))d.cost={...materialBuildingCost(type,d.cost)};
- p2.materialPrices={version:MATERIAL_ECONOMY_VERSION,legacy};
+ for(const [type,d] of Object.entries(buildingDefs)){
+  if(!d.cost||typeof d.cost!=='object')throw new Error('建筑缺少实体材料价格：'+type);
+ }
+ p2.materialPrices={version:MATERIAL_ECONOMY_VERSION};
  if(strictFrontierEnabled()){
   const permanentCost={...buildingDefs.gather.cost};
   Object.defineProperty(buildingDefs.gather,'cost',{enumerable:true,configurable:false,get(){return frontierCampAvailable()?{wood:0}:permanentCost}});
@@ -44,12 +32,12 @@ function houseCapacity(b){return resolveBuilding(b.type,houseVariant(b)).definit
 // 住宅变体：石基住宅 type 仍是 house，变体是建筑自身持久字段 b.variant（兼容旧内存态 b.stone）。
 function houseVariant(b){if(!b)return undefined;return b.variant||(b.stone===true?'stone':undefined)}
 // 原地升级只更换模型和变体，不更换建筑对象、占地或库存引用。
-const stoneUpgradeCost=materialBuildingCost("stoneHouse").stone-(materialBuildingCost("house").stone||0);
-const granaryUpgrade={action:'upgradeGranary',variant:'raised',label:'高架粮仓',stone:entityMaterialsEnabled()?5:20,capacityBonusPct:50,
+const stoneUpgradeCost=(buildingDefs.stoneHouse.cost.stone||0)-(buildingDefs.house.cost.stone||0);
+const granaryUpgrade={action:'upgradeGranary',variant:'raised',label:'高架粮仓',stone:5,capacityBonusPct:50,
  workLabel:'粮仓扩建',duringWork:'施工期间照常收发'};
 const houseUpgrade={action:'upgradeHouse',variant:'stone',label:buildingDefs.stoneHouse.label,stone:stoneUpgradeCost,
  workLabel:'石基改造',duringWork:'施工期间可正常居住'};
-const blacksmithUpgrade={action:'upgradeBlacksmith',variant:'sortingRack',label:'分料架铁匠铺',stone:entityMaterialsEnabled()?2:8,refill:{ore:4,wood:2},
+const blacksmithUpgrade={action:'upgradeBlacksmith',variant:'sortingRack',label:'分料架铁匠铺',stone:2,refill:{ore:4,wood:2},
  workLabel:'分料架改造',duringWork:'施工期间照常锻造'};
 const buildingUpgradeActions=[houseUpgrade.action,granaryUpgrade.action,blacksmithUpgrade.action];
 // 升级变体的单次补料量：普通批次 = entry.batch；升级后按 refill 覆写（容量与开工所需 need 不变）。
@@ -68,13 +56,13 @@ function buildingUpgrade(b){
 }
 function buildingUpgradeEffect(upgrade){
  if(upgrade===granaryUpgrade)return `仓容 +${upgrade.capacityBonusPct}%（${granaryCapacity} → ${granaryCapacityFor(upgrade.variant)}）`;
- if(upgrade===blacksmithUpgrade)return entityMaterialsEnabled()?'单次补料 1 炉 → 2 炉（铁矿石 2 → 4、木材 1 → 2）':'单次补料 1 炉 → 2 炉（铁矿石 2 → 4）';
+ if(upgrade===blacksmithUpgrade)return '单次补料 1 炉 → 2 炉（铁矿石 2 → 4、木材 1 → 2）';
  return `床位 ${buildingDefs.house.beds} → ${buildingDefs.stoneHouse.beds} 人`;
 }
 // 升级页的前后对比行：与 buildingUpgradeEffect 共用同一组定义，界面不再自己推导数值。
 function buildingUpgradeRows(upgrade){
  if(upgrade===granaryUpgrade)return [{label:'仓容',from:String(granaryCapacity),to:String(granaryCapacityFor(upgrade.variant)),unit:''}];
- if(upgrade===blacksmithUpgrade)return entityMaterialsEnabled()?[{label:'单次补料',from:'1 炉（2 矿 + 1 木）',to:'2 炉（4 矿 + 2 木）',unit:''}]:[{label:'单次补料',from:'1 炉（2 矿）',to:'2 炉（4 矿）',unit:''}];
+ if(upgrade===blacksmithUpgrade)return [{label:'单次补料',from:'1 炉（2 矿 + 1 木）',to:'2 炉（4 矿 + 2 木）',unit:''}];
  return [{label:'床位',from:String(buildingDefs.house.beds),to:String(buildingDefs.stoneHouse.beds),unit:'人'}];
 }
 function finishBuildingUpgrade(b){
@@ -159,7 +147,7 @@ function buildingIdsUnique(list=buildings){
  return true;
 }
 let roleCaps={};
-let resources={food:strictFrontierEnabled()?0:86,flour:0,wood:strictFrontierEnabled()?0:entityMaterialsEnabled()?7:28,woodReserve:0,stone:0,firewood:strictFrontierEnabled()?0:12,...(strictFrontierEnabled()?{frontierCampUsed:false}:{})},deliveries={food:0,flour:0,wood:0,stone:0,firewood:0},builderTarget=2,seasonIndex=0,year=1,seasonTime=0,gameSpeed=1,mode='select',rotation=0,preview=null,selected=null,buildings=[],villagers=[],elapsed=0,raidTimer=150,raid=null,gameTime=0,popTimer=12,effects=[];
+let resources={food:strictFrontierEnabled()?0:86,flour:0,wood:strictFrontierEnabled()?0:7,woodReserve:0,stone:0,firewood:strictFrontierEnabled()?0:12,...(strictFrontierEnabled()?{frontierCampUsed:false}:{})},deliveries={food:0,flour:0,wood:0,stone:0,firewood:0},builderTarget=2,seasonIndex=0,year=1,seasonTime=0,gameSpeed=1,mode='select',rotation=0,preview=null,selected=null,buildings=[],villagers=[],elapsed=0,raidTimer=150,raid=null,gameTime=0,popTimer=12,effects=[];
 function meshOffset(type,rot=0){const def=buildingDefs[type],w=rot%2?def.d:def.w,d=rot%2?def.w:def.d;return [w%2?-.5:0,d%2?-.5:0]/* world-space offset: tiles are centred on half-integers, so an odd-sized footprint (hall/farm 3x3) ends up centred half a cell toward -x/-z of the integer placement point; shift the mesh by the same amount so walls line up with the tiles they occupy */}
 // Shared geometry caches: every building/villager/road reuses the same BufferGeometry + material objects instead of allocating a new one per mesh (fewer GPU buffers, fewer shader state switches).
 const _boxGeoCache=new Map(),_coneGeoCache=new Map(),_edgesGeoCache=new Map(),_siteGeoCache=new Map();

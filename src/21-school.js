@@ -65,7 +65,7 @@ const peopleStats={enrolled:0,graduated:0,dropout:0};
 
 // ---- 建筑定义（静态；关闭时无 UI 入口且 placeBuilding 拦截）----
 Object.assign(buildingDefs,{
-  school:{label:'学校',cost:{wood:30,stone:10},w:3,d:3,
+  school:{label:'学校',cost:{wood:8,stone:5},w:3,d:3,
     desc:'3×3，1 个教师岗位。未成年人入学，累计学习后毕业；未成年不能上岗，受教育成年工人产量 +20%。',
     jobs:1},
 });

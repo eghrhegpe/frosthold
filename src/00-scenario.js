@@ -61,17 +61,16 @@ function parseStoredWorld(raw){
 }
 // Material units belong to the world, not a player toggle.
 function savedMaterialVersion(d){
- const w=d?.world;
- if(!w||!Object.hasOwn(w,'materialVersion'))return 1;
- const v=w.materialVersion;
- if(v!==1&&v!==2)throw new Error('存档材料单位版本不受支持');
- return v;
+ // V1 材料经济已移除：只接受 V2。旧 V1 存档在解析阶段明确拒绝，不混入现行模拟。
+ const v=d?.world?.materialVersion;
+ if(v!==2)throw new Error('仅支持实体材料 V2 存档，V1 经济模式已移除');
+ return 2;
 }
 function savedFrontierVersion(d){
  const w=d?.world;
  if(!w||!Object.hasOwn(w,'frontierVersion'))return 0;
  const v=w.frontierVersion;
- if((v!==0&&v!==1)||(v===1&&savedMaterialVersion(d)!==2))throw new Error('存档开局与地图规则版本不受支持');
+ if(v!==0&&v!==1)throw new Error('存档开局与地图规则版本不受支持');
  return v;
 }
 let worldInstanceSeq=0;
@@ -200,11 +199,11 @@ const WORLD_BOOT=(()=>{
  let seed=WORLD_DEFAULT_SEED,width=WORLD_DEFAULT_WIDTH,height=WORLD_DEFAULT_HEIGHT,id=null,name=null,materialVersion=2,frontierVersion=1;
  if(!error&&!saved&&!fresh){
   const activeRec=store.activeId?store.worlds.find(w=>w.id===store.activeId):null;
-  if(activeRec){seed=activeRec.seed;width=activeRec.width;height=activeRec.height;id=activeRec.id;name=activeRec.name;materialVersion=activeRec.materialVersion===2?2:1;frontierVersion=materialVersion===2&&activeRec.frontierVersion===1?1:0;}
+  if(activeRec){seed=activeRec.seed;width=activeRec.width;height=activeRec.height;id=activeRec.id;name=activeRec.name;materialVersion=2;frontierVersion=activeRec.frontierVersion===1?1:0;}
  }
  if(!error&&queryDimError&&(fresh||(!saved&&!id)))error=queryDimError;
  if(saved){
-  materialVersion=savedMaterialVersion(saved);frontierVersion=savedFrontierVersion(saved);
+  materialVersion=2;frontierVersion=savedFrontierVersion(saved);
   if(savedSeed!==null)seed=savedSeed;
   width=savedWorld&&validWorldDimension(savedWorld.width)?savedWorld.width:WORLD_DEFAULT_WIDTH;
   height=savedWorld&&validWorldDimension(savedWorld.height)?savedWorld.height:WORLD_DEFAULT_HEIGHT;
@@ -215,7 +214,7 @@ const WORLD_BOOT=(()=>{
   if(id===null)id=makeWorldInstanceId(seed);
  }else if(fresh){
   const rec=queryWorldId?store.worlds.find(w=>w.id===queryWorldId):null;
-  if(rec){seed=rec.seed;width=rec.width;height=rec.height;id=rec.id;name=rec.name;materialVersion=rec.materialVersion===2?2:1;frontierVersion=materialVersion===2&&rec.frontierVersion===1?1:0;}
+  if(rec){seed=rec.seed;width=rec.width;height=rec.height;id=rec.id;name=rec.name;materialVersion=2;frontierVersion=rec.frontierVersion===1?1:0;}
   else{
    seed=querySeed!==null?querySeed:WORLD_DEFAULT_SEED;
    width=queryDims?queryDims.width:WORLD_DEFAULT_WIDTH;height=queryDims?queryDims.height:WORLD_DEFAULT_HEIGHT;
@@ -232,10 +231,9 @@ const WORLD_BOOT=(()=>{
  }
  return {seed,width,height,id,name,materialVersion,frontierVersion,fresh,hadSave:!!saved,fromLegacy,error};
 })();
-const MATERIAL_ECONOMY_VERSION=WORLD_BOOT.materialVersion;
+const MATERIAL_ECONOMY_VERSION=2;
 const FRONTIER_VERSION=WORLD_BOOT.frontierVersion;
 function strictFrontierEnabled(){return FRONTIER_VERSION===1}
-function entityMaterialsEnabled(){return MATERIAL_ECONOMY_VERSION===2}
 let freshBootConsumed=false;
 // 新世界启动参数只消费一次：进入游戏后把 ?new=1 与临时 world 参数从地址栏拿掉（保留 seed），
 // 这样玩家之后刷新页面是加载已有世界，而不是再次清档重建。

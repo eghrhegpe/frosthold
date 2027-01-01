@@ -1,0 +1,72 @@
+# core 测试分层盘点（初筛）
+
+- 来源：`tests/core.mjs --list`，静态标题 **464** 条；运行期循环展开断言更多。
+- 分类规则为标题关键词初筛，下一步逐条人工确认；不是最终删并清单。
+- `T6.1 / T6.2 / T6.4` 已改为默认 core 跳过，只有传 `--include-strategy` 才运行，独立长期实验见 `experiments/challenge-strategy-eval.mjs`。
+
+| 分类 | 静态标题数 | 源码 boot( 调用点粗计 |
+|---|---:|---:|
+| L0-invariant | 90 | 76 |
+| L1-economy-mechanic | 108 | 97 |
+| L1-mechanism-other | 250 | 110 |
+| L2-opening-capability | 1 | 0 |
+| L3-strategy | 4 | 1 |
+| historical-compat | 11 | 12 |
+
+## 各分类样例
+
+### L0-invariant
+- Road work survives reload
+- Reload links the original mining job to its plot
+- Manual mining yields once and farming opens after reload
+- Removing granary redirects a loaded carrier without losing its batch
+- Load preserves growth and crop visibility
+- Underground stock survives reload
+- Load restores region cap and individual crops
+- Reload preserves mill-bound grain without duplicate credits
+
+### L1-economy-mechanic
+- T8.2 冬季取暖按 0.012 柴/人·秒从住宅柴垛实体扣除（5 人=0.06/s，全村库存不动），夏季不耗柴
+- T10.2 2 小时旧档跨世界读档后持久状态一致（资源/交付/时间/建筑/批次/地块），再次存读档幂等（无离线推进/无工具柴火磨损）
+- T12.1 可直接建造的建筑行展示且入口只有 shortage 真实约束，没有仅限升级的石基住宅行或阶段锁定字段/API
+- T12.6 旧档缺阶段字段正常读档，全部建筑行仍可选且无水磨不阻挡工具产业
+- T12.8 注册表包含全部 22 个正式建筑类型（含面包房 bakery 与渔夫小屋 fisher，无预览候选）
+- T12.9 已无预览候选（bakery 已接入 buildingDefs，所有注册模型均可建造）
+- T12.9 已注册建筑 mill 正常产出（对照组）
+- T12.10 house 变体表只有 stone，且带展示名、def 指针与仅限升级标记
+
+### L1-mechanism-other
+- T15
+- T16
+- Five winters: survival is independent of mill and smith
+- Five winters: re-score archived winter independently of live population
+- T0.1
+- Shared plots reserve distinct beds and finish
+- Nine residents: one farmer, full storage leaves eight idle
+- Free capacity restarts hauling and one-worker field harvest during construction
+
+### L2-opening-capability
+- T63.7b 重置当前世界仍保留种子/身份，但新世界零库存不继承旧物资
+
+### L3-strategy
+- T6.1 equipped scripted 3-year run keeps every invariant
+- T6.2 equipped scripted 3-year current complete evidence (ration and historical drift reported separately)
+- T6.4a 指定无人值守自给策略：胜利、五年不断粮柴、真实工具与固定行动计划（非官方挑战额外门槛）
+- T6.4 五年挑战 seed 11/3/19 完整实际证据与历史参考完整（数值差异另报）
+
+### historical-compat
+- Legacy surplus survives reload and blocks new deposits
+- Rotated legacy farm migrates once with its plan, two crops and pending grain
+- Migrated grain credited once
+- Legacy quotas ignored on reload while granary stock survives
+- Legacy rotation becomes two enabled switches and is no longer saved as a mode
+- T12.11 旧别名 stoneHouse 归一化为 house+stone（legacyAlias=true）
+- T12.12 旧档 type=stoneHouse 在读档边界迁移为 house+stone 并移除 legacy 字段
+- T50b 旧档 challenge→lesson 字段兼容：挑战进度和真实建筑状态都读回，不重建地形
+
+## 已落地的边界
+
+- 经济参数集中到 `tests/balance-contracts.mjs` 的 `BALANCE.buildingCosts/upgrades/roads`，由 B10 校验运行时价格；机制测试与 UI 文案契约从同一份契约派生。
+- 当前正式规则 fixture 使用 `materialVersion: 2`；V1 存档只保留明确拒绝/迁移用例。
+- L3 运行不参与默认通过率，失败作为经营策略实验证据记录。
+

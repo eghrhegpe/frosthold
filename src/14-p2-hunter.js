@@ -3,7 +3,7 @@
 p2.ensureResource('leather',0,Number.isFinite);
 p2.ensureDelivery('leather',0,Number.isFinite);
 
-buildingDefs.hunter={label:'狩猎小屋',cost:{wood:15},w:2,d:2,desc:'在鹿群活动范围内狩猎，获得肉类与皮革',jobs:1,recipe:{outputs:{food:2.5,leather:1}}};
+buildingDefs.hunter={label:'狩猎小屋',cost:{wood:4},w:2,d:2,desc:'在鹿群活动范围内狩猎，获得肉类与皮革',jobs:1,recipe:{outputs:{food:2.5,leather:1}}};
 
 // 历史世界原规则只读兼容，新世界统一从实际鹿群取样/扣减。
 function huntingStatus(b,footprint=null){

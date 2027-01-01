@@ -4,6 +4,31 @@ import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 
 const PROBE = `
+function __reachableApproachSorted(v,candidates,extraCostOf){
+ const goals=new Map();
+ for(const p of candidates){const gx=Math.floor(p.x+HALF_W),gz=Math.floor(p.z+HALF_H);if(!walkable(gx,gz))continue;const t=grid[gz*GRID_W+gx];if(t)goals.set(gz*GRID_W+gx,{...p,x:t.wx,z:t.wz})}
+ if(!goals.size)return null;
+ const rawX=clamp(Math.floor(v.x+HALF_W),0,GRID_W-1),rawZ=clamp(Math.floor(v.z+HALF_H),0,GRID_H-1);
+ const start=nearestWalkableCell(rawX,rawZ);if(!start)return null;
+ const key=(x,z)=>z*GRID_W+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=[{x:start.x,z:start.z,g:0}],closed=new Set();
+ const goalPath=n=>{const path=[{x:n.x-HALF_W+.5,z:n.z-HALF_H+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF_W+.5,z:cur.z-HALF_H+.5})}return path.reverse()};
+ let best=null;
+ while(open.length){
+  open.sort((a,b)=>a.g-b.g);
+  if(best&&open[0].g>best.score+1e-12)break;
+  const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
+  if(goals.has(nk)){
+   const t=goals.get(nk),ap={...t,path:goalPath(n),pathCost:dist.get(nk)};
+   if(!extraCostOf)return ap;
+   const extra=Number(extraCostOf(ap));
+   if(!Number.isFinite(extra)||extra<0)throw new RangeError('finite non-negative');
+   const score=(Number(ap.pathCost)||0)+extra;
+   if(!best||score<best.score-1e-12)best={ap,score};
+  }
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!walkable(x,z)||closed.has(k))continue;const ng=n.g+(travelCost(grid[k]));if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
+ }
+ return best?best.ap:null;
+}
 globalThis.__experimentProbe = Object.assign(globalThis.__experimentProbe || {}, {
   cellsFor:(b,purpose)=>buildingAccessCells(b,purpose),
   rawCells:b=>buildingAccessRawCells(b),
@@ -12,9 +37,12 @@ globalThis.__experimentProbe = Object.assign(globalThis.__experimentProbe || {},
   runtime:(b,v,purpose)=>buildingAccessRuntimeFacts(b,v,purpose),
   previewText:facts=>buildingAccessPreviewText(facts),
   hasDef:b=>buildingAccessHasDef(b),
+  blockReason:(x,z)=>walkBlockReason(x,z),
+  walkable:(x,z)=>walkable(x,z),
   approach:(b,v,purpose)=>buildingApproach(b,v,purpose),
   legacy:(b,v)=>buildingLegacyApproach(b,v),
-  reachable:(v,candidates,extra)=>reachableApproach(v,candidates,null,null,extra)
+  reachable:(v,candidates,extra)=>reachableApproach(v,candidates,null,null,extra),
+  reachableSorted:(v,candidates,extra)=>__reachableApproachSorted(v,candidates,extra)
 });
 `;
 
@@ -272,5 +300,57 @@ function singleCell(sim, b, point) {
   assert.equal(ignored.accessFacts.validCells, 0);
   assert.equal(p.previewText(ignored.accessFacts), '');
   pass('GameAPI explain exposes accessFacts/accessRuntime and keeps undeclared legacy buildings explicit');
+}
+// BA8: facts blockedReason agrees with walkable on every terrain rule; heap reachableApproach is exact-sort equivalent.
+{
+  const {sim, api, p} = fresh();
+  const b = seedMill(sim, api);
+  const cells = p.boundary(b);
+  const target = cells[0], k = target.gz * sim.GRID_W + target.gx, tile = sim.grid[k];
+  Object.assign(tile, {type: 'grass', build: null, road: false, bridge: false, roadStone: false});
+  const check = (expected, label) => {
+    const f = p.facts(b, 'worker');
+    const c = f.boundary.find(q => key(q) === key(target));
+    assert.equal(c.blockedReason, expected, label + ' reason');
+    assert.equal(c.walkable, expected === null, label + ' walkable');
+    assert.equal(p.blockReason(target.gx, target.gz), expected || '', label + ' shared helper');
+    assert.equal(p.walkable(target.gx, target.gz), expected === null, label + ' walkable() parity');
+  };
+  check(null, 'open grass');
+  tile.type = 'water';
+  check('water', 'water');
+  tile.bridge = true;
+  check(null, 'bridge over water');
+  Object.assign(tile, {type: 'rock', bridge: false});
+  check('rock', 'rock');
+  Object.assign(tile, {type: 'grass', build: {type: 'granary', progress: 0, x: target.x, z: target.z, rot: 0}});
+  check('occupied', 'unfinished building');
+  Object.assign(tile, {build: null});
+  // Exact-sort parity for multi-target Dijkstra with and without preferences on open + 36x36 maps.
+  const compare = (host, label) => {
+    const {sim: s, p: q} = host;
+    const walk = s.grid.filter(t => q.walkable(t.x, t.z));
+    assert.ok(walk.length > 20);
+    let rng = 17;
+    const next = n => ((rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0) % n);
+    for (let i = 0; i < 24; i++) {
+      const v = {x: walk[next(walk.length)].wx, z: walk[next(walk.length)].wz};
+      const candidates = [];
+      for (let j = 0; j < 1 + next(6); j++) {
+        const t = walk[next(walk.length)];
+        candidates.push({x: t.wx, z: t.wz, tag: j, preferencePenalty: next(3) === 0 ? 2 : 0});
+      }
+      const a = q.reachable(v, candidates, c => c.preferencePenalty);
+      const b2 = q.reachableSorted(v, candidates, c => c.preferencePenalty);
+      assert.equal(JSON.stringify(a), JSON.stringify(b2), label + ' weighted parity ' + i);
+      const c = q.reachable(v, candidates);
+      const d = q.reachableSorted(v, candidates);
+      assert.equal(JSON.stringify(c), JSON.stringify(d), label + ' plain parity ' + i);
+    }
+  };
+  compare({sim, p}, 'seed11');
+  const big = bootGame(719, {tutorial: false, search: '?new=1&seed=719&w=36&h=36&tutorial=0', experimentPatch: PROBE});
+  compare({sim: big.sim, p: big.sim.experimentProbe}, 'seed719-36x36');
+  pass('blockedReason shares walkability truth and heap reachableApproach matches exact sorted reference');
 }
 console.log(`BUILDING-ACCESS-CONTRACTS ${checks}/${checks}`);

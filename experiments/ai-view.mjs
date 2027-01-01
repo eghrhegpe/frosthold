@@ -114,7 +114,7 @@ if (isMain) {
     const raw = api.observe(), v = compactView(api);
     assert(v.t === raw.time && v.population.count === raw.population.count, '基础时间/人口');
     assert(JSON.stringify(v.resources) === JSON.stringify(raw.resources), '资源一致');
-    assert(v.counts.plot.complete === raw.buildings.filter(b => b.type === 'plot').length, '耕地计数');
+    assert((v.counts.plot?.complete || 0) === raw.buildings.filter(b => b.type === 'plot').length, '耕地计数');
     assert(JSON.stringify(v).includes('fieldCells') === false, '压缩视图不含 fieldCells');
     assert(s.ratio >= 1.5, '压缩比至少 1.5x');
     console.log('AI-VIEW CHECK OK');

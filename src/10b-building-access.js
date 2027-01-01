@@ -125,14 +125,9 @@ function buildingAccessCells(b, purpose) {
   return out;
 }
 
+// 与 walkable() 共用同一个底层空间事实，避免预览阻挡原因和寻路布尔判定分叉。
 function buildingAccessBlockedReason(gx, gz) {
-  if (gx < 0 || gz < 0 || gx >= GRID_W || gz >= GRID_H) return 'outside_map';
-  const t = grid[gz * GRID_W + gx];
-  if (!t) return 'outside_map';
-  if (t.type === 'rock') return 'rock';
-  if (t.type === 'water' && !t.bridge) return 'water';
-  if (t.build && !buildingLane(t)) return 'occupied';
-  return '';
+  return walkBlockReason(gx, gz);
 }
 
 function buildingAccessReachableFrom(from, cell) {

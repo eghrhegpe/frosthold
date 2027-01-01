@@ -12,9 +12,9 @@ const BUILDING_BUFFERS = {
   bakery:     { key: 'flour',    batch: 2, capacity: 8,  outputWait: 2, label: '面粉',
                 fuel: { key: 'firewood', batch: 2, capacity: 4, need: 1, label: '木柴' } },
   blacksmith: { key: 'ore',      batch: 2, capacity: 8,  outputWait: 2, label: '铁矿石',
-                fuel: { key: 'wood',   get batch(){return entityMaterialsEnabled()?1:2}, capacity: 2, need: 1, label: '木材' } },
+                fuel: { key: 'wood',   batch: 1, capacity: 2, need: 1, label: '木材' } },
   tailor:     { key: 'leather',  batch: 2, capacity: 4,  outputWait: 2, label: '皮革' },
-  woodcutter: { key: 'wood',     get batch(){return entityMaterialsEnabled()?1:2}, capacity: 6,  outputWait: 2, label: '木材' },
+  woodcutter: { key: 'wood',     batch: 1, capacity: 6,  outputWait: 2, label: '木材' },
   gather:     { outputWait: 2 },
   hunter:     { outputWait: 2 },
   mine:       { outputWait: 2 },
@@ -287,7 +287,7 @@ function buildingConsumeInput(b, key, amount) {
 // A full D firewood batch already covers its demand. Count committed
 // input across automatic fuel producers before reserving another wood.
 function woodcutterOrderNeed(b){
- if(!entityMaterialsEnabled()||b.type!=='woodcutter')return Infinity;
+ if(b.type!=='woodcutter')return Infinity;
  const r=buildingDefs.woodcutter.recipe,goal=b.stopAt??woodcutterAutoStopTarget(),stock=b.stopAt==null?heatingFuelSupply():resources.firewood;
  const wants=Math.max(0,Math.ceil((goal-stock-1e-9)/r.outputs.firewood))*r.inputs.wood;
  const peers=b.stopAt==null?buildings.filter(x=>x.type==='woodcutter'&&!x.removed&&x.progress>=1&&x.active!==false&&(x.staffLimit??1)>0&&x.stopAt==null&&!stockReached(x)):[b];
@@ -295,7 +295,7 @@ function woodcutterOrderNeed(b){
  return Math.max(0,wants-committed);
 }
 function offerBuildingInputLot(v, b, key) {
-  if(entityMaterialsEnabled()&&b?.type==='woodcutter'&&!buildingWantsInputSupply(b))return null;
+  if(b?.type==='woodcutter'&&!buildingWantsInputSupply(b))return null;
   markDispatchDirty();
   const entry = buildingInputEntry(b, key);
   if (!entry || !(buildingHasInputBuffer(b) || entry.housing)) return null;

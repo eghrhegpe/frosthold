@@ -1,8 +1,9 @@
 // Transaction-level fixture; not a zero-resource gameplay claim.
 import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
+import {BALANCE} from './balance-contracts.mjs';
 const seed=37, clone=o=>JSON.parse(JSON.stringify(o));
-const approved={mill:{wood:5,stone:4},granary:{wood:5},plot:{wood:1},house:{wood:7},stoneHouse:{wood:7,stone:8},farm:{wood:9},lumber:{wood:4},woodcutter:{wood:4},gather:{wood:3},watch:{wood:9,stone:5},hall:{},barn:{wood:8,stone:5},market:{wood:7,stone:3},tradingPost:{wood:9,stone:8},mine:{wood:5,stone:5},blacksmith:{wood:7,stone:5},stonePit:{wood:7},hunter:{wood:4},fisher:{wood:3},tailor:{wood:7},bakery:{wood:8,stone:6},school:{wood:8,stone:5},dorm:{wood:5}};
+const approved=BALANCE.buildingCosts;
 let passed=0;
 function check(label,fn){fn();console.log('PASS MP'+(++passed)+' '+label)}
 function flatSites(game,type){
@@ -12,19 +13,19 @@ function flatSites(game,type){
 function placeSeed(game,type){
  const [x,z]=flatSites(game,type)[0];game.sim.seedBuild(type,x,z);return game.sim.buildings.at(-1);
 }
-check('all new prices and old native price namespace stay separate',()=>{
+check('all prices have a single V2 source; V1 and missing-version raw are rejected',()=>{
  const {sim,api}=bootGame(seed,{historicalFrontierFixture:true});
  assert.equal(sim.p2.materialPrices.version,2);
  assert.deepEqual(clone(Object.fromEntries(Object.entries(sim.buildingDefs).map(([k,d])=>[k,d.cost]))),approved);
  const row=api.legalActions({types:['build'],sites:false}).actions.find(r=>r.building==='house');
  assert.deepEqual(clone(row.cost),{wood:7});
  assert.equal(sim.buildingDefs.farm.cost.wood,9*sim.buildingDefs.plot.cost.wood);
- const historical=bootGame(seed,{legacyMaterialFixture:true}).sim;assert.equal(historical.materialVersion,1);historical.save();const legacy=JSON.parse(historical.savedRaw);delete legacy.world.materialVersion;
- const old=bootGame(seed,{nativeRaw:JSON.stringify(legacy)});
- assert.equal(old.sim.p2.materialPrices.version,1);
- assert.deepEqual(clone(old.sim.buildingDefs.house.cost),{wood:25});
- assert.deepEqual(clone(old.sim.buildingDefs.plot.cost),{});
- assert.equal(old.sim.resources.wood,legacy.resources.wood);
+ assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw),valid=sim.savedRaw;
+ assert.equal(raw.world.materialVersion,2);
+ for(const make of [()=>({...raw,world:{...raw.world,materialVersion:1}}),()=>{const m=clone(raw);delete m.world.materialVersion;return m}]){
+  const bad=JSON.stringify(make());sim.setSavedRawForWorkTest(bad);assert.equal(sim.load(),false);assert.equal(sim.savedRaw,bad);
+  sim.setSavedRawForWorkTest(valid);assert.ok(sim.load());
+ }
 });
 check('paid plot area reserves each wood and rejects third cell on two-wood budget',()=>{
  const game=bootGame(seed,{historicalFrontierFixture:true}),{sim,api}=game;sim.resources.wood=2;
