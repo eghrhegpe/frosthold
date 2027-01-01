@@ -2141,5 +2141,44 @@
         }
       }
     }
+  },
+  "experimentBaseline": "b787389",
+  "postMergeRecheck": {
+    "mergeCommit": "f2bcf2e",
+    "note": "E1 and E5 full 360s rerun after merging origin/main c087d58: all economic/movement metrics identical; CPU changed only.",
+    "E1": {
+      "A": {
+        "stepMs": 11.29,
+        "move": 8293.81,
+        "food": 87
+      },
+      "B": {
+        "stepMs": 11.34,
+        "move": 8194.67,
+        "food": 74
+      },
+      "C": {
+        "stepMs": 11.65,
+        "move": 8194.67,
+        "food": 74
+      }
+    },
+    "E5": {
+      "A": {
+        "stepMs": 75.29,
+        "move": 25416.36,
+        "food": 215.5
+      },
+      "B": {
+        "stepMs": 43.69,
+        "move": 22085.59,
+        "food": 244.5
+      },
+      "C": {
+        "stepMs": 47.16,
+        "move": 22409.17,
+        "food": 250
+      }
+    }
   }
 }
