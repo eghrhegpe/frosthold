@@ -1,9 +1,6 @@
 function popCap(){return totalBeds()}
-// 自然增长的口粮安全门槛（R10 汇总结论：缺粮链的根因是供给时点错配，不是全年总量不够）。
-// 新增 1 人当场扣 10 口粮，并要一直吃到下茬成熟：有在长作物时用成熟 ETA + 45 秒收获/搬运/磨制
-// 缓冲；看不到在长作物（冬、未播种或不种地）时不假设秋季一定有收成，按一整年（四季 360 秒）口粮
-// 核对。用 foodHorizon 跨季累计（按实际 GRAIN_PROCESS 跨季日耗）；不计尚未入库的收成、采集与狩猎，
-// 宁可晚来一人，也不让聚落“预测丰收→提前增员→青黄不接”。
+// 自然增长继续使用同一粮食预计到账模型与原门槛；修正成熟、收获和消耗时点
+// 可能修正接纳时点，不改变安家费用、住房、健康或安全阈值。预测不保证实际入库。
 const GROWTH_FOOD_RESERVE=10,GROWTH_HARVEST_BUFFER=45,GROWTH_YEAR_SECONDS=360;
 function growthFoodHorizon(){
  try{return foodOutlook(Math.max(0,(resources.food??0)-GROWTH_FOOD_RESERVE),villagers.length+1).horizon;}catch(e){return GROWTH_YEAR_SECONDS}
@@ -26,8 +23,8 @@ function growthBlockReason(){
  const food=resources.food??0;
  if(status==='food')return {code:'food',text:`存粮不足：当前 ${Math.floor(food)}，自然增长至少需要 20 食物。`};
  if(status==='forecast'){
-  const horizon=growthFoodHorizon(),need=GROWTH_FOOD_RESERVE+foodHorizon(horizon,1e9,villagers.length+1).cost;
-  return {code:'food',text:`存粮撑不到下茬收获：当前 ${Math.floor(food)}，新增 1 人要先扣 10 口粮，并撑过约 ${Math.ceil(horizon)} 秒（约需 ${Math.ceil(need)} 食物，含收获/搬运缓冲）。`};
+  const out=foodOutlook(Math.max(0,food-GROWTH_FOOD_RESERVE),villagers.length+1),horizon=out.horizon,need=GROWTH_FOOD_RESERVE+out.stockOnly.need;
+  return {code:'food',text:`预计收成到账仍不足：当前 ${Math.floor(food)}，新增 1 人先扣 10 口粮，约 ${Math.ceil(horizon)} 秒预测期最低 ${out.minStock.toFixed(1)}；若无新入库，需约 ${Math.ceil(need)} 食物（含安家费用）。`};
  }
  if(status==='health')return {code:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
  return {code:'ready',text:''};
