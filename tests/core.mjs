@@ -3207,25 +3207,29 @@ function scriptedRun() {
     { cap, rawRoomNoMill, foodRoomNoMill, rawRoom, foodRoom });
 }
 
-// ---- T10.5 regular forest gathering: 63 forest cells x 3 trunks, shared 1.5/trunk seasonal cap, persisted per season ----
+// ---- T10.5 regular forest gathering: 63 forest cells x 3 trunks, shared tree and forest-cell seasonal cap, persisted per season ----
 {
   const sim = boot(); simCount++;
   const forestCells = [...sim.grid].filter(t => t.type === 'forest').length;
   const trunks = sim.treePositions.length;
   const t0 = sim.treePositions[0];
   const b = { x: t0.x, z: t0.z };
-  const trees = sim.forestTrees(b).length;
+  const ids=sim.forestTrees(b),trees=ids.length,counts=new Map();
+  for(const i of ids){const cell=sim.treePositions[i].cell;counts.set(cell,(counts.get(cell)||0)+1)}
+  const expected=[...counts.values()].reduce((n,k)=>n+Math.min(k*.75,1),0);
   const total = sim.regularForageTake(b, 1e6);
   const used = sim.regularForageUsed();
-  const perTreeOk = Object.values(used).every(v => v <= 1.5 + 1e-9);
+  const perTreeOk=Object.values(used).every(v=>v<=.75+1e-9);
+  const grouped=new Map();for(const [i,v] of Object.entries(used)){const cell=sim.treePositions[i].cell;grouped.set(cell,(grouped.get(cell)||0)+v)}
+  const perCellOk=[...grouped.values()].every(v=>v<=1+1e-9);
   const again = sim.regularForageTake({ x: t0.x + 0.01, z: t0.z }, 1e6);
   const leftAfter = sim.regularForageLeft(b);
   sim.save(); sim.load();
   const keptAfterLoad = !sim.regularForageLeft(b);
   sim.seasonIndex = sim.seasonIndex + 1;
   const freshSeason = sim.regularForageLeft(b);
-  check('T10.5 regular gathering shares 1.5 food per live trunk per season across huts, survives reload, and resets on season change',
-    forestCells === 63 && trunks === 189 && trees > 0 && near(total, 1.5 * trees, 1e-6) && perTreeOk
+  check('T10.5 regular gathering shares 0.75 per live trunk and 1 per forest cell per season across huts, survives reload, and resets on season change',
+    forestCells === 63 && trunks === 189 && trees > 0 && near(total, expected, 1e-6) && perTreeOk && perCellOk
     && near(again, 0, 1e-9) && leftAfter === false && keptAfterLoad && freshSeason === true,
     { forestCells, trunks, trees, total, again, leftAfter, keptAfterLoad, freshSeason });
 }
@@ -4100,8 +4104,8 @@ simCount+=8;
   check('T47a 两个入口共用同一世界基线：林业默认补种、无 cutPlan 分叉、挑战新伐木场同默认',
     JSON.stringify(fp) === JSON.stringify(cp) && fp.forestry.defaultPlant === true && fp.forestry.cutPlan === undefined
     && fl.plant === true && cl.plant === true && fl.cut === true && cl.cut === true, { fp, cp, fl, cl });
-  check('T47b 两入口林食规则完全相同：每树 1.5、无单屋上限/首春禁采/派工预留/护树政策',
-    fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perBuildingSeasonCap === undefined
+  check('T47b 两入口林食规则完全相同：每树 0.75 / 每格 1、无单屋上限/首春禁采/派工预留/护树政策',
+    fp.forage.perTreeSeasonYield === .75 && fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perCellSeasonYield === 1 && cp.forage.perCellSeasonYield === 1 && fp.forage.perBuildingSeasonCap === undefined
     && fp.forage.firstSeasonAvailable === undefined && fp.forage.reserveOnAssign === undefined
     && fp.forage.protectForageTrees === undefined, { fp: fp.forage, cp: cp.forage });
   check('T47c 两入口生产/劳动/仓储基线相同：无工具订单、无教学救济、无堆场原粮缓冲',
@@ -4151,9 +4155,9 @@ simCount+=8;
   const v = free.villagers[0];
   const key1 = free.year * 4 + free.seasonIndex;
   const ticket = free.forageTicket(b, v, 3);
-  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 1.5 且同树不重复占额',
+  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 0.75、每格 1 且共享',
     free.lesson === null && ticket.length > 0 && ticket.every(t => t.season === key1)
-    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= 1.5 + 1e-9
+    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= .75 + 1e-9
     && pf.perBuildingSeasonCap === undefined && pf.reserveOnAssign === undefined && pf.protectForageTrees === undefined,
     { ticket: ticket.slice(0, 2), pf });
   const before = Object.values(free.regularForageUsed()).reduce((n, x) => n + x, 0);
@@ -4281,7 +4285,7 @@ simCount+=8;
   const takeC = [3, 1.5, 2].map(n => chal.regularForageTake(bC, n));
   check('T23 公共林食账本同机制同额度：无 lesson 也能采，首春/上限/预留/护树旧规则不存在',
     takeF.every((n, i) => Math.abs(n - takeC[i]) < 1e-9) && takeF[0] > 0
-    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= 1.5 + 1e-9)
+    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= .75 + 1e-9)
     && free.SCENARIO.policies.forage.perBuildingSeasonCap === undefined && free.SCENARIO.policies.forage.firstSeasonAvailable === undefined
     && free.SCENARIO.policies.forage.reserveOnAssign === undefined && free.SCENARIO.policies.forage.protectForageTrees === undefined,
     { takeF, takeC });
