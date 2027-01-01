@@ -1,7 +1,7 @@
 // ===== P2-2.1：铁矿石与工具（矿场 / 铁匠铺） =====
 // 数据契约：
 //   resources.ore        初始 0，下限 0，无上限
-//   resources.tools      初始 20，范围 0..p2ToolCap()（下限 30，随需工具岗位数增长）
+//   resources.tools      初始 0，范围 0..p2ToolCap()（下限 30，随需工具岗位数增长）
 //   resources.toolWear   内部损耗计数 0..39，每 40 个生产周期扣 1 件工具
 //   deliveries.ore / deliveries.tools  初始 0，只增不减
 // 矿场：贴岩石露头（圆心半径 2.0 内至少 1 块原岩格）才能建；岗位与开工时也检查原岩格，否则退岗提示。
@@ -20,7 +20,7 @@ const P2_MINE_ROCK_RADIUS=2.0;
 
 // 新开局默认值（旧存档由 p2.afterLoad 回填）
 resources.ore=0;
-resources.tools=20;
+resources.tools=0;
 resources.toolWear=0;
 deliveries.ore=0;
 deliveries.tools=0;
