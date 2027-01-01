@@ -37,7 +37,7 @@ export function createHistoricalSchedulePolicy(variant='base'){
  let quarryBatch=null;
  const byId=id=>plans.find(p=>p.id===id);
  function buildingRows(api){
-  const rows=api.legalActions({sites:false}).actions.filter(a=>a.type==='build');
+  const rows=api.legalActions({sites:false,types:['build']}).actions.filter(a=>a.type==='build');
   return new Map(rows.map(r=>[r.building,r]));
  }
  function countOf(o,type){return o.buildings.filter(b=>b.type===type).length;}

@@ -186,5 +186,32 @@ test('AC7 诊断信息与 tutorial.advice 一致并进入 explain issues', () =>
   check();
 });
 
+test('AC8 optional legal action scope returns exact subset and skips unrelated dispatch', () => {
+  const {api,sim,snapshot}=bootGame(11,{challenge:true});
+  // Complete building fixtures add both upgrade and management descriptors without running the calendar.
+  for(const type of ['house','granary']){const site=api.sites(type,1)[0];assert.ok(site);sim.seedBuild(type,...site);}
+  const before=snapshot.capture();
+  const opts={sites:true,siteLimit:2};
+  const baseline=api.legalActions(opts),types=[...new Set(baseline.actions.map(a=>a.type))];
+  assert.ok(types.includes('upgradeHouse')&&types.includes('upgradeGranary')&&types.includes('setForestOption'));
+  for(const scope of [...types.map(t=>[t]),['build','setStaff','advance'],['buildArea','coverFrost'],['advance','advance'],[],['nonexistentAction']]) {
+    const expected={...baseline,actions:baseline.actions.filter(a=>scope.includes(a.type))};
+    assert.equal(JSON.stringify(api.legalActions({...opts,types:scope})),JSON.stringify(expected),scope.join(','));
+  }
+  assert.equal(JSON.stringify(api.legalActions({...opts,types:null})),JSON.stringify(baseline));
+  const all=sim.measureLegalQuery(opts),build=sim.measureLegalQuery({...opts,types:['build']}),advance=sim.measureLegalQuery({...opts,types:['advance']}),area=sim.measureLegalQuery({...opts,types:['buildArea']});
+  assert.ok(all.calls.site>0&&all.calls.management>0&&all.calls.clear===3&&all.calls.frost===1);
+  assert.deepEqual({...build.calls},{site:all.calls.site,clear:0,management:0,frost:0});
+  assert.deepEqual({...advance.calls},{site:0,clear:0,management:0,frost:0});
+  assert.ok(area.calls.site>0&&area.calls.site<all.calls.site&&area.calls.management===0);
+  assert.equal(JSON.stringify(build.result.actions),JSON.stringify(all.result.actions.filter(a=>a.type==='build')));
+  // Warm-query measurements are informative only; exact call counts are the regression gate.
+  const timing={};for(const [key,query] of [['all',opts],['build',{...opts,types:['build']}],['advance',{...opts,types:['advance']}]] ){
+    const ms=[];for(let i=0;i<7;i++)ms.push(sim.measureLegalQuery(query).elapsedMs);timing[key]=ms.sort((a,b)=>a-b)[3];
+  }
+  assert.ok(snapshot.compare(before,snapshot.capture()).equal,'queries must not change the simulation snapshot');
+  console.log('LEGAL QUERY RECEIPT '+JSON.stringify({all:all.calls,build:build.calls,advance:advance.calls,area:area.calls,rows:[all.result.actions.length,build.result.actions.length,advance.result.actions.length],warmMedianMs:timing}));
+});
+
 for (const t of tests) { t.fn(); console.log('PASS ' + t.name); }
 console.log(`AI CONTRACT TESTS ${tests.length}/${tests.length} passed`);

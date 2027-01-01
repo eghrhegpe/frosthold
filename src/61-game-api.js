@@ -377,39 +377,43 @@ function gameApiActiveGuardReason(b,want){
  if(b.type==='house'&&b.progress>=1&&b.active!==false&&want===false&&popCap()-houseCapacity(b)<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
  return '';
 }
-function gameApiBuildingActionDescriptors(b){
+function gameApiBuildingActionDescriptors(b,want=()=>true){
  const out=[];
- const enableReason=gameApiActiveGuardReason(b,true);
- const disableReason=gameApiActiveGuardReason(b,false);
- out.push({type:'setActive',buildingId:b.id,building:b.type,active:true,allowed:!enableReason,reasons:enableReason?['resident_guard']:[],reason:enableReason});
- out.push({type:'setActive',buildingId:b.id,building:b.type,active:false,allowed:!disableReason,reasons:disableReason?['resident_guard']:[],reason:disableReason});
- out.push({type:'setPriority',buildingId:b.id,building:b.type,current:b.priority||1,min:1,max:3,allowed:true,reasons:[]});
- const dr=gameApiDemolishReason(b);
- out.push({type:'demolish',buildingId:b.id,building:b.type,allowed:!dr,reasons:dr?['demolish_guard']:[],reason:dr});
- const upgrade=buildingUpgrade(b);
- if(upgrade&&b.upgradeProgress==null){
+ if(want('setActive')){
+  const enableReason=gameApiActiveGuardReason(b,true);
+  const disableReason=gameApiActiveGuardReason(b,false);
+  out.push({type:'setActive',buildingId:b.id,building:b.type,active:true,allowed:!enableReason,reasons:enableReason?['resident_guard']:[],reason:enableReason});
+  out.push({type:'setActive',buildingId:b.id,building:b.type,active:false,allowed:!disableReason,reasons:disableReason?['resident_guard']:[],reason:disableReason});
+ }
+ if(want('setPriority'))out.push({type:'setPriority',buildingId:b.id,building:b.type,current:b.priority||1,min:1,max:3,allowed:true,reasons:[]});
+ if(want('demolish')){
+  const dr=gameApiDemolishReason(b);
+  out.push({type:'demolish',buildingId:b.id,building:b.type,allowed:!dr,reasons:dr?['demolish_guard']:[],reason:dr});
+ }
+ const upgrade=(want(houseUpgrade.action)||want(granaryUpgrade.action))?buildingUpgrade(b):null;
+ if(upgrade&&want(upgrade.action)&&b.upgradeProgress==null){
   const reasons=[],shortage=buildingShortage({stone:upgrade.stone});
   if(b.active===false)reasons.push('inactive');
   if(shortage)reasons.push('shortage');
   out.push({type:upgrade.action,buildingId:b.id,building:b.type,allowed:!reasons.length,reasons,
    cost:{stone:upgrade.stone},effect:buildingUpgradeEffect(upgrade)});
  }
- if(b.progress>=1&&p2.isProductive(b.type)){
+ if(want('setStaff')&&b.progress>=1&&p2.isProductive(b.type)){
   const head=b.region?.[0]??b,max=maxJobs(head)||0,limit=head.staffLimit??max;
   out.push({type:'setStaff',buildingId:b.id,building:b.type,current:limit,min:0,max,allowed:true,reasons:[]});
  }
- if(b.progress>=1&&isField(b)){
+ if((want('setFieldAuto')||want('setFieldCrop')||want('setFallow'))&&b.progress>=1&&isField(b)){
   const head=b.region?.[0]??b,group=fieldGroup(b),allFallow=group.every(p=>p.fallow);
-  out.push({type:'setFieldAuto',buildingId:b.id,building:b.type,current:!!head.manual,allowed:true,reasons:[]});
-  out.push({type:'setFieldCrop',buildingId:b.id,building:b.type,current:fieldCropId(b),options:Object.keys(cropDefinitions||{}),allowed:true,reasons:[]});
-  out.push({type:'setFallow',buildingId:b.id,building:b.type,fallow:!allFallow,current:allFallow,allowed:true,reasons:[]});
+  if(want('setFieldAuto'))out.push({type:'setFieldAuto',buildingId:b.id,building:b.type,current:!!head.manual,allowed:true,reasons:[]});
+  if(want('setFieldCrop'))out.push({type:'setFieldCrop',buildingId:b.id,building:b.type,current:fieldCropId(b),options:Object.keys(cropDefinitions||{}),allowed:true,reasons:[]});
+  if(want('setFallow'))out.push({type:'setFallow',buildingId:b.id,building:b.type,fallow:!allFallow,current:allFallow,allowed:true,reasons:[]});
  }
- if(siteStockKey&&siteStockKey(b.type)!=null)out.push({type:'setStopAt',buildingId:b.id,building:b.type,current:b.stopAt??null,key:siteStockKey(b.type),allowed:true,reasons:[]});
- if(b.progress>=1&&b.type==='lumber'){
+ if(want('setStopAt')&&siteStockKey&&siteStockKey(b.type)!=null)out.push({type:'setStopAt',buildingId:b.id,building:b.type,current:b.stopAt??null,key:siteStockKey(b.type),allowed:true,reasons:[]});
+ if((want('setForestOption')||want('setForestSpecies'))&&b.progress>=1&&b.type==='lumber'){
   const fo=forestOptions(b);
-  out.push({type:'setForestOption',buildingId:b.id,building:b.type,key:'cut',current:!!fo.cut,enabled:!fo.cut,allowed:true,reasons:[]});
-  out.push({type:'setForestOption',buildingId:b.id,building:b.type,key:'plant',current:!!fo.plant,enabled:!fo.plant,allowed:true,reasons:[]});
-  out.push({type:'setForestSpecies',buildingId:b.id,building:b.type,current:b.plantSpecies||'oak',options:Object.keys(treeSpecies||{}),allowed:true,reasons:[]});
+  if(want('setForestOption'))out.push({type:'setForestOption',buildingId:b.id,building:b.type,key:'cut',current:!!fo.cut,enabled:!fo.cut,allowed:true,reasons:[]});
+  if(want('setForestOption'))out.push({type:'setForestOption',buildingId:b.id,building:b.type,key:'plant',current:!!fo.plant,enabled:!fo.plant,allowed:true,reasons:[]});
+  if(want('setForestSpecies'))out.push({type:'setForestSpecies',buildingId:b.id,building:b.type,current:b.plantSpecies||'oak',options:Object.keys(treeSpecies||{}),allowed:true,reasons:[]});
  }
  return out;
 }
@@ -426,41 +430,51 @@ function gameApiLegalActions(options={}){
  const rawLimit=Number(options.siteLimit);
  const siteLimit=Number.isFinite(rawLimit)?Math.max(0,Math.min(12,Math.round(rawLimit))):includeSites?3:0;
  const actions=[];
- const baseSig=gameApiSiteBaseSignature();
- for(const type of gameApiCatalog()){
-  const def=buildingDefs[type],cost=def?.cost||{};
-  const st=gameApiBuildState(type,baseSig);
-  const row={type:'build',building:type,label:def.label,cost:{...cost},
-   funded:st.funded,disabled:st.disabled,hasLegalSite:st.hasLegalSite,
-   siteCount:st.siteCount,siteCountExact:true,siteCountCapped:false,
-   shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
-   effects:{jobs:def.jobs||0,beds:def.beds||0,annualFoodDemandDelta:def.beds?gameApiRound(def.beds*gameApiAnnualFoodDemand(1),2):0}};
-  if(includeSites&&siteLimit>0&&!st.disabled){
-   row.sites=gameApiSites(type,siteLimit,baseSig);
-   row.sitesTruncated=st.siteCount>row.sites.length;
+ // Optional query scope. Omitted or non-array types preserves the full public catalog.
+ // Dispatch before generating rows, rather than filtering a fully-computed catalog.
+ const types=Array.isArray(options.types)?new Set(options.types):null;
+ const want=type=>!types||types.has(type);
+ const buildRows=[];
+ if(want('build')||want('buildArea')){
+  const baseSig=gameApiSiteBaseSignature();
+  for(const type of gameApiCatalog()){
+   const def=buildingDefs[type],cost=def?.cost||{};
+   const st=gameApiBuildState(type,baseSig);
+   const row={type:'build',building:type,label:def.label,cost:{...cost},
+    funded:st.funded,disabled:st.disabled,hasLegalSite:st.hasLegalSite,
+    siteCount:st.siteCount,siteCountExact:true,siteCountCapped:false,
+    shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
+    effects:{jobs:def.jobs||0,beds:def.beds||0,annualFoodDemandDelta:def.beds?gameApiRound(def.beds*gameApiAnnualFoodDemand(1),2):0}};
+   if(want('build')&&includeSites&&siteLimit>0&&!st.disabled){
+    row.sites=gameApiSites(type,siteLimit,baseSig);
+    row.sitesTruncated=st.siteCount>row.sites.length;
+   }
+   buildRows.push(row);
+   if(want('build'))actions.push(row);
   }
-  actions.push(row);
  }
- const buildRows=actions.filter(a=>a.type==='build');
  const anyBuildable=buildRows.some(a=>a.allowed);
- actions.push({type:'buildArea',allowed:anyBuildable,reasons:anyBuildable?[]:['no_buildable_building'],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,
+ if(want('buildArea'))actions.push({type:'buildArea',allowed:anyBuildable,reasons:anyBuildable?[]:['no_buildable_building'],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,
   buildings:buildRows.filter(a=>a.allowed).map(a=>a.building)});
- for(const tool of ['quarry','fell','clearLand']){
+ if(want('clearCells'))for(const tool of ['quarry','fell','clearLand']){
   const available=gameApiClearingCount(tool);
   actions.push({type:'clearCells',tool,available,maxCells:GAME_API_MAX_BUILD_AREA_CELLS,allowed:available>0,reasons:available>0?[]:['no_target']});
  }
- actions.push({type:'planRoad',allowed:true,reasons:[],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,woodPerTile:2,bridgeWood:6});
- for(const j of gameApiRoadJobsSummary())actions.push({type:'cancelRoad',x:j.x,z:j.z,cost:j.cost,allowed:true,reasons:[]});
- for(const b of buildings)if(b&&!b.removed)actions.push(...gameApiBuildingActionDescriptors(b));
- for(const role of gameApiRoleKeys()){
+ if(want('planRoad'))actions.push({type:'planRoad',allowed:true,reasons:[],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,woodPerTile:2,bridgeWood:6});
+ if(want('cancelRoad'))for(const j of gameApiRoadJobsSummary())actions.push({type:'cancelRoad',x:j.x,z:j.z,cost:j.cost,allowed:true,reasons:[]});
+ if(['setActive','setPriority','demolish',houseUpgrade.action,granaryUpgrade.action,'setStaff','setFieldAuto','setFieldCrop','setFallow','setStopAt','setForestOption','setForestSpecies'].some(want))
+  for(const b of buildings)if(b&&!b.removed)actions.push(...gameApiBuildingActionDescriptors(b,want));
+ if(want('setRoleCap'))for(const role of gameApiRoleKeys()){
   actions.push({type:'setRoleCap',role,current:roleCaps[role]??null,defaultCap:gameApiRoleDefaultCap(role),min:0,allowed:true,reasons:[]});
  }
- for(const key of GAME_API_WORK_KEYS){
+ if(want('setWorkOption'))for(const key of GAME_API_WORK_KEYS){
   if(workOptions&&key in workOptions)actions.push({type:'setWorkOption',key,current:!!workOptions[key],allowed:true,reasons:[]});
  }
- const frost=p2.frost.quote();
- actions.push({type:'coverFrost',allowed:frost.allowed,reasons:frost.code?[frost.code]:[],reason:frost.reason,beds:frost.beds,cost:{wood:frost.wood}});
- actions.push({type:'advance',allowed:true,reasons:[],minSeconds:GAME_API_DT,maxSeconds:GAME_API_MAX_ADVANCE,stepSeconds:GAME_API_DT});
+ if(want('coverFrost')){
+  const frost=p2.frost.quote();
+  actions.push({type:'coverFrost',allowed:frost.allowed,reasons:frost.code?[frost.code]:[],reason:frost.reason,beds:frost.beds,cost:{wood:frost.wood}});
+ }
+ if(want('advance'))actions.push({type:'advance',allowed:true,reasons:[],minSeconds:GAME_API_DT,maxSeconds:GAME_API_MAX_ADVANCE,stepSeconds:GAME_API_DT});
  return {version:GAME_API_VERSION,revision:gameApiStateRevision(),time:gameApiRound(gameTime,2),actions};
 }
 function gameApiSetWorkOption(key,enabled){

@@ -31,6 +31,18 @@ globalThis.__sim = {
   get year(){return year}, get seasonIndex(){return seasonIndex}, get seasonTime(){return seasonTime},
   get p2(){return p2}, get buildingDefs(){return buildingDefs}, get cropDefinitions(){return cropDefinitions}, get groundLots(){return groundLots}, get popCap(){return popCap}, get foodCap(){return foodCap},
   industryProducers, industryRecipeOf, industryResourceSupply, industryToolConsumerTypes,
+  // Test-only instrumentation for real query dispatch; restores all functions before returning.
+  measureLegalQuery(options){
+    const orig={site:gameApiSiteScan,clear:gameApiClearingCount,management:gameApiBuildingActionDescriptors,frost:p2.frost.quote};
+    const calls={site:0,clear:0,management:0,frost:0};
+    gameApiSiteScan=function(...args){calls.site++;return orig.site.apply(this,args)};
+    gameApiClearingCount=function(...args){calls.clear++;return orig.clear.apply(this,args)};
+    gameApiBuildingActionDescriptors=function(...args){calls.management++;return orig.management.apply(this,args)};
+    p2.frost.quote=function(...args){calls.frost++;return orig.frost.apply(this,args)};
+    const start=performance.now();
+    try{return {result:GameAPI.legalActions(options),calls,elapsedMs:performance.now()-start};}
+    finally{gameApiSiteScan=orig.site;gameApiClearingCount=orig.clear;gameApiBuildingActionDescriptors=orig.management;p2.frost.quote=orig.frost;}
+  },
   get savedRaw(){return localStorage.getItem(saveSlot)}, set routeSeed(v){seed=v},
   get saveSlot(){return saveSlot},
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld, seedBuild, spawnVillager, assignIdle,
