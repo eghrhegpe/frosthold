@@ -25,8 +25,8 @@ const cases=[
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
 test('known industry economics research selects short validation, unknown neighbours stay fail safe',()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
- const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs'];
- const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios'],['experiments/fixtures/industry-economics/stage-anchors.json','experimental-stage-anchors-not-golden','original']];
+ const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs','experiments/industry-stage-anchors.mjs','experiments/zero-frontier-research.mjs'];
+ const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios'],['experiments/fixtures/industry-economics/stage-anchors.json','experimental-stage-anchors-not-golden','original'],['experiments/fixtures/industry-economics/zero-frontier.json','zero-resource-frontier-experiment-not-golden','infrastructure']];
  const known=[...scripts,...fixtures.map(([p])=>p)];
  for(const p of known){assert.deepEqual(ids([p]),['selector','budget']);assert.deepEqual(select([p]).unknown,[]);}
  assert.deepEqual(ids(known),['selector','budget']);
@@ -39,8 +39,17 @@ test('known industry economics research selects short validation, unknown neighb
  assert.deepEqual(runs.map(a=>a.seed+':'+a.mode).sort(),['11:current','11:heavy-gather-only','37:current','37:heavy-gather-only']);
  assert.ok(runs.every(a=>Math.abs(a.seconds-360)<1e-5&&Array.isArray(a.actions)&&a.periods.length===4));
  // Historical research schema only: do not use its recorded food/health values as goldens.
+ const frontier=JSON.parse(fs.readFileSync(path.join(root,'experiments/fixtures/industry-economics/zero-frontier.json'),'utf8'));
+ assert.match(frontier.base,/^[0-9a-f]{40}$/);assert.match(frontier.sourceTree,/^[0-9a-f]{40}$/);
+ const arms=frontier.runs;assert.equal(arms.length,8);
+ const keys=arms.map(r=>[r.seed,r.mode,r.policy,r.limit].join(':'));
+ assert.equal(new Set(keys).size,8);assert.equal(arms.filter(r=>r.limit===120).length,2);assert.equal(arms.filter(r=>r.limit===360).length,6);
+ assert.ok(arms.every(r=>r.initialSites.length===1&&r.initialSites[0].type==='hall'&&r.initialSites[0].progress===0&&
+  r.initialSites[0].cost===0&&Object.values(r.initial).every(v=>v===0)&&Object.values(r.initialFoodTypes).every(v=>v===0)&&Array.isArray(r.actions)));
+ assert.ok(frontier.stoneProbe.quantityVisible>=1&&frontier.stoneProbe.quantityVisible<=3&&frontier.stoneProbe.delivered===frontier.stoneProbe.quantityVisible);
+ // Research evidence shape and provenance, not a requirement to reproduce historical outcomes.
  const selector=matrix.groups.find(g=>g.id==='selector');for(const p of known)assert.ok(selector.cacheInputs.includes(p));
- for(const p of ['experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak','experiments/industry-stage-anchors-extra.mjs','experiments/fixtures/industry-economics/stage-anchors.json.bak']){
+ for(const p of ['experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak','experiments/industry-stage-anchors-extra.mjs','experiments/fixtures/industry-economics/stage-anchors.json.bak','experiments/zero-frontier-other.mjs','experiments/fixtures/industry-economics/zero-frontier.json.bak']){
   const mixed=select([...known,p]);assert.deepEqual(mixed.unknown,[p]);for(const id of [...matrix.full,'browser'])assert.ok(mixed.selected.some(g=>g.id===id));
  }
  // The exact research mapping cannot suppress production/shared-dependency selection.

@@ -26,9 +26,11 @@
         "experiments/industry-economics-model.mjs",
         "experiments/industry-economics-scenarios.mjs",
         "experiments/industry-stage-anchors.mjs",
+        "experiments/zero-frontier-research.mjs",
         "experiments/fixtures/industry-economics/model.json",
         "experiments/fixtures/industry-economics/scenarios.json",
-        "experiments/fixtures/industry-economics/stage-anchors.json"
+        "experiments/fixtures/industry-economics/stage-anchors.json",
+        "experiments/fixtures/industry-economics/zero-frontier.json"
       ]
     },
     {
@@ -1504,7 +1506,7 @@
       "reason": "building models/geometry"
     },
     {
-      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors)\\.json)$",
+      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors|zero-frontier-research)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors|zero-frontier)\\.json)$",
       "groups": [
         "selector",
         "budget"
