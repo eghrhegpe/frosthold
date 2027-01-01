@@ -195,6 +195,17 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `src/30-bootstrap-input.js`、`src/69-mobile-tools.js`、`src/70-pages.js`：道路/桥梁成本与说明文案。
 - `tests/core.mjs`、`tests/harness.py`、`tests/scenarios/s39_bridges.py`：T65.1–T65.4、浏览器测试钩子与 S39 场景。
 
+道路施工实体化（P4，本轮）：
+
+- `src/31-placement.js`：`pave(path, instant=false)` 默认不再瞬移成路，而是先扣木材、把新格登记为 `roadJobs`（陆地 1.5 秒、桥 3 秒）并标 `roadSite`；`addRoadSiteMesh/removeRoadSiteMesh/finishRoadTile` 负责工地占位（半透明金色工地垫 + 描边 + 四角木桩，与完成后的棕色路面明显区分）、完工替换为真实道路/桥面与移除任务；`roadQuote` 过滤已有/在建格并返回 `waiting`（该格已有清障任务在排队），`pave` 跨树石时复用/排列已有清障任务并保留原有工人进度（合入主线 `b563a32`/`3006579`），`pave(path, true)` 遇到等待清障的格拒绝并提示，仅保留作测试准备/即时脚本入口；`roadPath` 允许穿过待建格、偏好无树石邻居，在建水面桥不能作为端点且保持不可通行。新增 `cancelRoadJobAt(x,z)`：取消在建道路/桥梁，释放正在前往或施工的居民、移除工地并按 `roadTileCost` 退还单格木材（陆地 2、桥 6）；只取消道路任务，共用的清障任务继续完成、不随道路取消退款。
+- `src/45-villager-ai.js`、`src/20-villagers.js`、`src/40-pathfinding.js`：新增空闲居民任务 `road`，村民寻找工地旁可站立格（桥只能站岸上）后进入 `toRoad → workingRoad`，进度到 1 完工并提示；可被更高优先级任务/暂停中断且保留已完成进度，`workingRoad` 使用锤子动作与建造者外观，`workSpots` 避免多人叠站。
+- `src/00-scene.js`、`src/10-defs-buildings.js`、`src/61-game-api.js`、`src/71-runtime-snapshot.js`：tile 增加 `roadSite:false`；在建道路格阻止建筑放置（“与在建道路重叠，请等待完工”）并禁止森林再生；GameAPI 选址缓存签名和 runtimeSnapshot 加入 `roadSite`，默认格快照不新增字段。
+- `src/60-persistence-loop.js`：仅当 `roadJobs` 非空时写入存档（默认无施工时存档字节不变），读档重建 `roadSite` 标记、工地网格与任务进度，跳过已完工/与建筑冲突的异常项。
+- `src/69-mobile-tools.js`、`src/70-pages.js`：道路工具与土地页说明改为“规划后由空闲居民到场施工”；快捷面板道路项与完整土地页都列出在建道路/桥梁的坐标、进度、成本、状态（居民前往中/施工中/等待空闲居民）和“取消并退 N 木”按钮，点击 `[data-cancel-road]` 走同一 `cancelRoadJobAt`；村民状态标签新增“前往铺路/铺路施工”。
+- `src/62-game-snapshot.js`：Phase C 分支快照同步保存/恢复 `roadJobs` 的 worker 与村民任务引用，避免恢复待建道路时丢失施工者。
+- `tests/core.mjs`：T66.1（规划扣木、工地标记不可建造、施工中存读档进度、完工真实道路、默认存档不写空 `roadJobs`）、T66.2（待建桥不可通行、居民站岸施工、完工可通行）、T67.1（单格道路取消：存读档恢复后取消、原实例取消释放居民、退 2 木材、工地/`roadSite` 清除、可再建）、T67.2（桥梁与相邻陆地分别取消退款、无残留工地）；既有 pave 测试改为显式即时铺设或等待施工。`tests/snapshot.mjs` 新增 SN10 道路施工快照恢复与未来轨迹一致，并含主线 SN9 清障回档。
+- `tests/scenarios/s41_road_construction.py`：真实浏览器入口铺路，验证工地/施工中/完工三态、存档、快捷面板中在建道路列表与取消退款（S41.4）及无页面错误；输出 `tests/shots/s41-road-site.png`、`s41-road-work.png`、`s41-road-done.png`、`s41-road-cancel.png`。
+
 可变地图尺寸与兼容占位清理（P2，本轮）：
 
 - `src/00-scenario.js`：宽高常量与校验、`parseStoredWorld` 尺寸校验、`WORLD_BOOT` 解析 `w/h/size`、`consumeFreshBootQuery` 清理尺寸参数、世界目录宽高护栏与默认值。
@@ -226,7 +237,7 @@ node tests/persistence-robustness.mjs
 node tests/save-reliability.mjs
 node tests/economy-conservation.mjs
 python3 tests/audit.py frosthold-threejs.html
-python3 tests/audit.py frosthold-threejs.html s39   # 桥梁浏览器场景（全量 audit 也会自动发现）
+python3 tests/audit.py frosthold-threejs.html s39 s41   # 桥梁/道路施工浏览器场景（全量 audit 也会自动发现）
 ```
 
 P3（桥梁）实测（2026-12-31，`exp/world-dimensions` 工作树，基于 `4e349df`）：
@@ -240,6 +251,14 @@ P3（桥梁）实测（2026-12-31，`exp/world-dimensions` 工作树，基于 `4
 - `python3 tests/check_align.py frosthold-threejs.html`：31 ok / 0 bad；`node tests/budget.mjs`：3/3 hard gates；全部 `tests/verify_*.mjs`（10 个）通过。
 - `python3 tests/audit.py frosthold-threejs.html`：最终合并后隔离全量 **273/273 passed; 0 failed**（371.2s，含主线 S38 UI 等价 8 项与桥梁 S39 4 项）；此前合并前为 265/265；并行重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。并行重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS）。此前分支在并行跑 core/longrun/浏览器回归的重负载下曾出现 S25.1/s29 偶发，单跑复现 PASS。
 
+P4（道路施工实体化、清障复用与取消施工）实测（2027-01-01，`exp/world-dimensions` 工作树，变基到最新 `origin/main` `72e0904`（含 `b563a32` 道路复用清障、`3f12665` 清障回档修复与 `buildArea` 批量耕地）：
+
+- `node build.mjs --check`：82 个模块，808,491 字节，与 src 一致。
+- `node tests/core.mjs`：**499/499 passed; booted 415 fresh sims**（268,854 ms，并发跑审计时测得；变基前独跑 187,777 ms），含 T66.1/T66.2、T67.1/T67.2 与主线清障复用断言；`--longrun --years=1,5,10` 全 PASS、`diffs:0 / loadDiffs:0`（7.0s / 64.3s / 153.2s）；`--lesson30` PASS。
+- `tests/snapshot.mjs` 10/10（含 SN10 待建道路与施工中村民任务快照恢复、主线 SN9 清障回档）；`game-api.mjs` **19/19**（新增主线 GA18/GA19 buildArea 契约）；`persistence-robustness.mjs` 14/14；`save-reliability.mjs` 15/15；`economy-conservation.mjs` 12/12；`material-conservation.mjs` 27/27；`check_align` 31 ok / 0 bad；`budget` 3/3 硬门禁（23 个浏览器场景编号 19–42，无撞号）；全部 10 个 `verify_*.mjs` 通过。
+- 浏览器：`s39_bridges.py` 4/4、`s41_road_construction.py` **5/5**、主线 `s42_build_area_placement.py` 14/14 PASS；已人工查看 `s41-road-site/work/done/cancel.png`：工地金色垫/角桩、居民锤击施工、完工棕色路面，以及快捷面板中“在建道路 1 格 (6,0) 0% · 等待空闲居民”和“取消 (6,0) 退 2 木”按钮均清晰可辨。
+- 全量隔离审计：**305/306 passed; 1 failed**（601.6s）；唯一失败为高并发负载下已知偶发的 `S25.1`（fresh boot 时 `resources.almanac` 回填检查，重负载窗口期间出现），无并发单独复跑 `s25` **10/10 passed**；S11 道路点击断言为“扣 2 木材生成工地、空闲居民施工后成为真实道路”，S41 覆盖取消，S42 覆盖批量耕地，其余全量通过。
+
 P1 合并基线（保留记录，2026-12-31）：core 477/477、longrun 1/5/10 PASS、lesson30 PASS、persistence-robustness 14/14、save-reliability 15/15、economy-conservation 12/12、material-conservation 27/27、check_align 31/0、verify_* 10 个通过、浏览器回归全 PASS、audit 254/254。
 
 ## 8. 剩余风险与待办
@@ -251,3 +270,4 @@ P1 合并基线（保留记录，2026-12-31）：core 477/477、longrun 1/5/10 P
 5. 可变地图尺寸当前限制为宽、高各自 18~36 的整数（单图最多 36×36=1296 格）；默认 22×22 保持旧种子/存档完全一致。若未来要支持更小/更大或非整数尺寸，需要同步放宽初始布局最小空间与性能预算（地形/树实例/寻路规模）。
 6. 当前 `?new=1` 对已有统一档是闭锁保护，直链尺寸非法同样闭锁且不创建记录；只有显式 `newWorld()` / `resetCurrentWorld()` 会归档并清空统一槽后导航；如果后续增加从其它页面直接拼 URL 新建世界的入口，必须走同一生命周期函数，不能绕过归档/闭锁直接清槽。
 7. 本轮已完成 P3 桥梁。后续可选方向：多世界导入/导出与重命名、多标签存档锁、桥梁拆除/独立桥型与河流地形；当前继续冻结经济规则，不重写模拟引擎。兼容占位 `scenarioRun` / `teachingReliefActive` / `lessonProtected` 已删除。
+8. 道路施工（P4）目前排在空闲任务的搬运/补料之后，劳动力长期被生产/搬运占满时铺路会一直等待；现已提供在建道路的进度列表与取消退款（快捷面板道路项和完整土地页均可操作，陆地退 2、桥退 6，共用清障任务继续完成），但没有拆已完工道路/改道操作，也没有 GameAPI 铺路或取消动作。`pave(path, true)` 即时入口保留给旧测试准备与脚本，正式 UI 铺路均走施工任务。

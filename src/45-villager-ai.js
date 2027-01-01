@@ -41,7 +41,7 @@ function forestTarget(id){
  return t&&{x:t.wx,z:t.wz,cell};
 }
 function forestLand(t){
- return t&&!t.road&&!t.build&&(t.type==='grass'||t.type==='forest')&&
+ return t&&!t.road&&!t.roadSite&&!t.build&&!t.clearing&&(t.type==='grass'||t.type==='forest')&&
   (t.x!==Math.floor(depotCenter.x+HALF_W)||t.z!==Math.floor(depotCenter.z+HALF_H));
 }
 function forestRange(b,id){
@@ -212,7 +212,10 @@ function hasSiteAccess(v,b){
   grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)]?.build===b;
 }
 function nextSiteTrip(v,b){
- const ap=b.obstacleIndex<b.obstacles.length?clearingApproach(b,v):siteApproach(b,v,hasSiteAccess(v,b));
+ const work=getSiteWorkState(b);
+ // 清完自动障碍后仍需让工人走出占地，到达边缘再检查材料。
+ if(!work.canClear&&work.clearing.pending){releaseVillager(v);return}
+ const ap=work.canClear?clearingApproach(b,v):siteApproach(b,v,hasSiteAccess(v,b));
  if(ap)sendVillager(v,ap.x,ap.z,'toBuild',b,ap.path);
  else releaseVillager(v,2);
 }
@@ -270,7 +273,7 @@ function yieldToTraffic(v,dt){
  const cx=Math.floor(v.x+HALF_W)-HALF_W+.5,cz=Math.floor(v.z+HALF_H)-HALF_H+.5;
  let nearest=.85,sideX=0,sideZ=0;
  for(const w of villagers){
-  if(w===v||w.state==='idle'||!w.path?.length||!['toSupply','toSite','toBuild','toWork','toRock','return'].includes(w.state))continue;
+  if(w===v||w.state==='idle'||!w.path?.length||!['toSupply','toSite','toBuild','toWork','toRock','toRoad','return'].includes(w.state))continue;
   const dx=w.tx-w.x,dz=w.tz-w.z,len=Math.hypot(dx,dz);
   if(len<.01)continue;
   const x=v.x-w.x,z=v.z-w.z,along=(x*dx+z*dz)/len,lateral=(x*dz-z*dx)/len;
@@ -294,6 +297,7 @@ function routeOpen(v){
  const x=Math.floor(v.tx+HALF_W),z=Math.floor(v.tz+HALF_H);
  if(walkable(x,z))return true;
  const t=grid[z*GRID_W+x];
+ if(v.state==='toRock'&&t?.build&&t.build===v.job?.t?.build)return t.type!=='rock'&&t.type!=='water';
  return v.state==='toBuild'&&t?.build===v.job&&hasSiteAccess(v,v.job)&&t.type!=='rock'&&t.type!=='water';
 }
 function rerouteTrip(v){
@@ -307,6 +311,7 @@ function rerouteTrip(v){
   case 'toSite':ap=siteApproach(b,v);break;
   case 'toBuild':nextSiteTrip(v,b);return;
   case 'toRock':ap=rockApproach(b,v);break;
+  case 'toRoad':ap=roadJobApproach(b,v);break;
   case 'toWork':
    if(b.type==='lumber')ap=lumberApproach(b,v);
    else if(isField(b)){
@@ -396,7 +401,7 @@ function moveAlongPath(v,dt,speed){
  return false;
 }
 // Voluntary interruptions only. Completion and failed routes settle separately.
-const helperStates=new Set(['toBuild','building','clearingSite','toRock','workingRock','toSupply']);
+const helperStates=new Set(['toBuild','building','clearingSite','toRock','workingRock','toSupply','toRoad','workingRoad']);
 function canInterrupt(v,reason){
  if(reason==='removed')return true; // releaseVillager refunds construction wood
  if(v.carry||v.state==='return'||v.state==='toSite')return false;
@@ -439,7 +444,30 @@ function leaveStation(v){
 }
 function releaseVillager(v,retryDelay=0){woodPolicy.cancelDelivery(v);if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 
-function rockApproach(q,v){const gx=Math.floor(q.t.wx+HALF_W),gz=Math.floor(q.t.wz+HALF_H),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;const t=grid[z*GRID_W+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands)}
+function roadJobApproach(job,v){
+ const t=job?.t||(job?grid[job.z*GRID_W+job.x]:null);if(!t)return null;
+ const spots=workSpots(v),cands=[];
+ const tryCell=(x,z)=>{
+  if(x<0||z<0||x>=GRID_W||z>=GRID_H)return;
+  const c=grid[z*GRID_W+x];if(!c||c.build)return;
+  if(c.type==='water'&&!c.road)return;
+  if(!walkable(x,z)||!freeStation(spots,c.wx,c.wz))return;
+  cands.push({x:c.wx,z:c.wz});
+ };
+ for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])tryCell(t.x+dx,t.z+dz);
+ if(!cands.length&&walkable(t.x,t.z)&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz});
+ return reachableApproach(v,cands);
+}
+function offerRoadJob(v){
+ if(!roadJobs.length)return false;
+ const open=roadJobs.filter(j=>!j.worker&&!j.t.clearing&&j.t.type!=='rock').sort((a,b)=>Math.hypot(a.x+.5-HALF_W-v.x,a.z+.5-HALF_H-v.z)-Math.hypot(b.x+.5-HALF_W-v.x,b.z+.5-HALF_H-v.z));
+ for(const job of open){
+  const ap=roadJobApproach(job,v);
+  if(ap&&sendVillager(v,ap.x,ap.z,'toRoad',job,ap.path)){job.worker=v;return true}
+ }
+ return false;
+}
+function rockApproach(q,v){if(q.trees)return reachableApproach(v,[{x:q.t.wx,z:q.t.wz}],q.t.build);const gx=Math.floor(q.t.wx+HALF_W),gz=Math.floor(q.t.wz+HALF_H),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;const t=grid[z*GRID_W+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands,q.t.build)}
 function assignProduction(v,region=null,recall=false,tried=null){
  const jobs=productionQueue(v,tried,region);
  for(const {job,bed} of jobs){
@@ -464,8 +492,8 @@ function continueFieldWork(v,b){
  return assignProduction(v,fieldGroup(b));
 }
 const WOOD_LOAD=5;
-function needsCarrier(site){
- if(site.progress>=1||site.active===false||(site.obstacleIndex||0)<(site.obstacles?.length||0))return false;
+function needsCarrier(site,index){
+ if(!getSiteWorkState(site,index).canDeliver)return false;
  const crew=site.deliveryWorkers||[];
  // Loaded trips already count in materialsInTransit. Only reserve pending pickups here.
  return crew.length<2&&woodPolicy.deliverable(site)>WOOD_LOAD*crew.filter(w=>w.state==='toSupply').length;
@@ -487,12 +515,12 @@ function publishTasks(board){
  sites.sort((a,b)=>(b.priority||1)-(a.priority||1));
  Object.assign(board,{sites,production,fields,grain,mills,supply,heating,lots:groundLots});
 }
-function offerSiteSupply(v,sites){
+function offerSiteSupply(v,sites,index){
  if(resources.wood<=0)return false;
  let site,distance=Infinity;
  for(const b of sites){
   if(site&&(b.priority||1)<(site.priority||1))break;
-  if(!needsCarrier(b))continue;
+  if(!needsCarrier(b,index))continue;
   const d=Math.hypot(b.x-v.x,b.z-v.z);
   if(d<distance){distance=d;site=b}
  }
@@ -504,20 +532,20 @@ function offerSiteSupply(v,sites){
  return true;
 }
 function offerConstruction(v,board){
- for(const q of excavations){if(q.worker||!q.t||q.t.type!=='rock')continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
- const sites=board.sites;
+ for(const q of excavations){if(q.worker||!q.t||(!q.trees&&q.t.type!=='rock'))continue;const ap=rockApproach(q,v);if(!ap)continue;q.worker=v;if(sendVillager(v,ap.x,ap.z,'toRock',q,ap.path))return true;q.worker=null}
+ const sites=board.sites,index=board.clearingIndex??=indexSiteClearing();
  for(const site of sites){
   if(site.progress>=1||site.removed||site.active===false||site.workers.length)continue;
-  const clearing=(site.obstacleIndex||0)<(site.obstacles?.length||0);
-  if(!clearing&&(site.materialsDelivered||0)<(site.materialsRequired||0))continue;
-  const ap=clearing?clearingApproach(site,v):siteApproach(site,v);
+  const work=getSiteWorkState(site,index);
+  if(!work.canClear&&!work.canConstruct)continue;
+  const ap=work.canClear?clearingApproach(site,v):siteApproach(site,v);
   // A rectangular field may temporarily enclose its own interior sites.
   if(!ap)continue;
   site.workers.push(v);
   if(sendVillager(v,ap.x,ap.z,'toBuild',site,ap.path))return true;
   site.workers=site.workers.filter(w=>w!==v);
  }
- return offerSiteSupply(v,sites);
+ return offerSiteSupply(v,sites,index);
 }
 // One attempt per target per worker, even when multiple priorities overlap.
 // Failed routes never suppress a different worker's claim.
@@ -532,11 +560,12 @@ const taskOffers={
  haul:(v,b,t)=>offerPickup(v,b.lots,t,false),
  construction:offerConstruction,
  heating:(v,b,t)=>offerResidentialFuelSupply(v,b.heating,t),
- production:(v,b,t)=>assignProduction(v,b.production,false,t)
+ production:(v,b,t)=>assignProduction(v,b.production,false,t),
+ road:(v)=>offerRoadJob(v)
 };
 const reliefTasks=['food','mill','grain'];
-const workerTasks=['construction','mill','refill','urgent','production','supply','haul','heating'];
-const farmerTasks=['field','mill','refill','urgent','grain','supply','haul','construction','production','heating'];
+const workerTasks=['construction','mill','refill','urgent','production','supply','haul','road','heating'];
+const farmerTasks=['field','mill','refill','urgent','grain','supply','haul','construction','production','road','heating'];
 function chooseIdleTask(v,board){
  if(!board.sites)publishTasks(board);
  const tried=new Set();
@@ -594,12 +623,13 @@ function stepVillagers(dt){
     if(!yieldToTraffic(v,dt)&&v.wandering&&moveAlongPath(v,dt,.45))v.wandering=false;
    }
   }
-  if(v.state==='toPickup'||v.state==='toSupply'||v.state==='toSite'||v.state==='toBuild'||v.state==='toWork'||v.state==='toRock'||v.state==='return'){
+  if(v.state==='toPickup'||v.state==='toSupply'||v.state==='toSite'||v.state==='toBuild'||v.state==='toWork'||v.state==='toRock'||v.state==='toRoad'||v.state==='return'){
    if(!routeOpen(v))rerouteTrip(v);
    else if(moveAlongPath(v,dt,v.state==='return'||v.state==='toSite'?1.15:1.35)){
     if(v.state==='toPickup')collectLot(v);
     else if(v.state==='toSupply'){
      const job=v.job;if(!job||job.removed){v.job=null;v.state='idle';continue}
+     if(!getSiteWorkState(job).canDeliver){releaseVillager(v);continue}
      v.carry='wood';v.carryAmount=woodPolicy.withdrawForBuilding(job,WOOD_LOAD);
      if(v.carryAmount<=0){job.deliveryWorkers=(job.deliveryWorkers||[]).filter(w=>w!==v);v.carry=null;v.carryAmount=0;v.job=null;v.state='idle';v.retryAt=gameTime+1;continue}
      v.cargo.visible=true;v.cargo.children[0].visible=true;v.cargo.children[1].visible=false;v.cargo.children[2].visible=false;
@@ -610,19 +640,22 @@ function stepVillagers(dt){
 
     }
     else if(v.state==='toSite'){
-     if(v.job&&!v.job.removed){v.job.materialsInTransit=Math.max(0,(v.job.materialsInTransit||0)-(v.carryAmount||0));v.job.materialsDelivered=Math.min(v.job.materialsRequired,(v.job.materialsDelivered||0)+(v.carryAmount||0));v.job.deliveryWorkers=(v.job.deliveryWorkers||[]).filter(w=>w!==v)}
+     if(v.job&&!v.job.removed){v.job.materialsInTransit=Math.max(0,(v.job.materialsInTransit||0)-(v.carryAmount||0));v.job.materialsDelivered=Math.min(v.job.materialsRequired,(v.job.materialsDelivered||0)+(v.carryAmount||0));v.job.deliveryWorkers=(v.job.deliveryWorkers||[]).filter(w=>w!==v);syncSiteStage(v.job)}
      v.carry=null;v.carryAmount=0;v.cargo.visible=false;v.job=null;v.state='idle';
     }
     else if(v.state==='toRock'){
-     if(v.job&&v.job.t&&v.job.t.type==='rock'){v.state='workingRock';v.job.worker=v;v.wait=0;message('居民抵达岩石，开始开凿。')}
+     if(v.job?.trees||v.job?.t?.type==='rock'){v.state='workingRock';v.job.worker=v;v.wait=0;message(v.job.trees?'居民开始伐木。':'居民抵达岩石，开始开凿。')}
+     else releaseVillager(v,1);
+    }
+    else if(v.state==='toRoad'){
+     if(v.job&&roadJobs.includes(v.job)&&v.job.t&&!v.job.t.road){v.state='workingRoad';v.job.worker=v;v.wait=0}
      else releaseVillager(v,1);
     }
     else if(v.state==='toBuild'){
-     if(v.job&&v.job.removed)releaseVillager(v);
-     else if(v.job&&v.job.obstacles&&(v.job.obstacleIndex||0)<v.job.obstacles.length){v.state='clearingSite';v.wait=0;if(!v.job.obstacleIndex)message('施工队抵达工地，开始清理占地障碍。')}
-     else if(v.job&&v.job.materialsDelivered<v.job.materialsRequired)releaseVillager(v,.5);
-     else if(v.job){v.state='building';v.wait=0;v.job.stage='building'}
-     else v.state='idle';
+     const work=v.job&&getSiteWorkState(v.job);
+     if(work?.canClear){v.state='clearingSite';v.wait=0;if(!v.job.obstacleIndex)message('施工队抵达工地，开始清理占地障碍。')}
+     else if(work?.canConstruct){v.state='building';v.wait=0;v.job.stage='building'}
+     else releaseVillager(v,.5);
     }
     else if(v.state==='toWork'){
      if(v.job?.type==='lumber'&&!validTree(v)){releaseVillager(v);continue}
@@ -650,27 +683,59 @@ function stepVillagers(dt){
    if(!o||Math.hypot(target.x-v.x,target.z-v.z)>(o.kind==='tree'?.54:1.01))nextSiteTrip(v,b);
    else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?stoneSeconds():3.2));b.clearProgress=o.progress;
     if(o.kind==='rock'){const t=o.t;if(t&&t.type==='rock')setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
-    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&removeBoulder(o.t)){p2.afterCycle(v,b,20);b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);if(b.obstacleIndex>=b.obstacles.length){b.stage='materials';message('工地障碍已清理，开始准备材料配送。')}
+    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&removeBoulder(o.t)){p2.afterCycle(v,b,20);b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);syncSiteStage(b);if(b.stage!=='clearing')message('工地障碍已清理。')
      nextSiteTrip(v,b);
     }
    }
   }
   else if(v.state==='building'&&v.job){
    const b=v.job;
-   if((b.obstacles?.length||0)>(b.obstacleIndex||0)){nextSiteTrip(v,b)}
-   else if((b.materialsDelivered||0)>=(b.materialsRequired||0)){
+   const work=getSiteWorkState(b,board.clearingIndex);
+   if(work.canClear){nextSiteTrip(v,b)}
+   else if(work.canConstruct){
     const phase=Math.floor(b.progress*3);
     b.stage='building';b.progress=Math.min(1,b.progress+dt*(b.type==='plot' ? .3 : .035));updateBuildingConstructionVisual(b);
     if(workOptions.move&&b.progress<1&&Math.floor(b.progress*3)>phase)shiftStation(v);
     if(b.progress>=1){if(b.type==='plot')rebuildPlots();b.stage='complete';b.mesh.scale.y=1;if(b.site){world.remove(b.site);b.site=null}b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';message(isField(b)?'农田建造完成，可在春季播种。':b.type==='house'?(lesson?'民居已完工，夏末可接纳居民。':'民居建造完成，新居民即将入住！'):'建筑施工完成！');refreshHUD()}
    }
-   else{b.stage='materials';b.workers=b.workers.filter(w=>w!==v);v.job=null;v.state='idle';v.retryAt=gameTime+.5}
+   else{b.stage=work.phase;releaseVillager(v,.5)}
+  }
+  else if(v.state==='workingRoad'&&v.job){
+   const q=v.job;
+   if(!roadJobs.includes(q)){releaseVillager(v);continue}
+   q.progress=Math.min(1,(q.progress||0)+dt/(q.workTime||(q.bridge?3:1.5)));
+   if(q.progress>=1){
+    const t=q.t||grid[q.z*GRID_W+q.x];
+    q.worker=null;finishRoadTile(t);
+    v.job=null;v.state='idle';v.wait=0;v.path=[];
+    message(t&&t.bridge?'桥梁施工完成！':'道路施工完成！');refreshHUD();
+   }
   }
   else if(v.state==='workingRock'&&v.job){
    const q=v.job;
-   if(q.t.type!=='rock'){releaseVillager(v)}
+   if(q.trees){
+    const id=q.trees[0];
+    q.workTime+=dt;
+    q.progress=Math.min(1,q.progress+dt/3.2);
+    setTreeClearProgress(id,q.progress);
+    if(q.progress>=1){
+     const mature=!removedForest.has(id);
+     if(saplings.delete(id))removedForest.delete(id);
+     const felled=removeTreeInstance(id);
+     q.trees.shift();q.progress=0;
+     if(!q.trees.length){
+      clearRegrowth(new Set([q.key]));
+      excavations.splice(excavations.indexOf(q),1);
+      delete q.t.clearing;
+      board.clearingIndex=null;syncSiteStage(q.t.build);
+     }
+     if(mature&&felled)dropGoods(v,null,'wood',2,0,true);
+     if(!q.trees.length){releaseVillager(v);refreshHUD()}
+    }
+   }
+   else if(q.t.type!=='rock'){releaseVillager(v)}
    else{q.workTime=(q.workTime||0)+dt;q.progress=Math.min(1,(q.progress||0)+dt/stoneSeconds());setBoulderProgress(q.t,q.progress);
-    if(q.progress>=1){q.worker=null;p2.afterCycle(v,null,20);removeBoulder(q.t)/* also splices q from excavations */;dropGoods(v,null,'stone',SURFACE_STONE);message('岩石已凿开，石料待运。');refreshHUD()}}
+    if(q.progress>=1){q.worker=null;p2.afterCycle(v,null,20);removeBoulder(q.t);board.clearingIndex=null;syncSiteStage(q.t.build);dropGoods(v,null,'stone',SURFACE_STONE);message('岩石已凿开，石料待运。');refreshHUD()}}
   }
   else if(v.state==='working'&&v.job){
     if(productionStockStopped(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){releaseVillager(v);continue}
@@ -724,7 +789,7 @@ function stepVillagers(dt){
    const delta=Math.atan2(v.x-oldX,v.z-oldZ)-v.mesh.rotation.y;
    v.mesh.rotation.y+=clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-dt*12,dt*12);
   }
-  const working=v.state==='working'||v.state==='building'||v.state==='workingRock'||v.state==='clearingSite';
+  const working=v.state==='working'||v.state==='building'||v.state==='workingRock'||v.state==='clearingSite'||v.state==='workingRoad';
   // One full left-right cycle per tile, including road bonuses and sidesteps.
   if(moving)v.stride=(v.stride+Math.hypot(v.x-oldX,v.z-oldZ)*2*Math.PI)%(2*Math.PI);
   else if(working||(!v.wandering&&v.state==='idle'))v.stride=0;

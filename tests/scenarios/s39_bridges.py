@@ -29,7 +29,7 @@ def scenario(pw, url):
       const quote = F.roadQuote(path);
       F.resources.wood = 60;
       const before = F.resources.wood;
-      const ok = F.pave(path);
+      const ok = F.pave(path, true);
       const after = F.resources.wood;
       const lw = tri.w;
       const walkPath = F.findPath(lw.wx, lw.wz, tri.a.wx, tri.a.wz);

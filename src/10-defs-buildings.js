@@ -79,7 +79,7 @@ function buildingIdsUnique(list=buildings){
  return true;
 }
 let roleCaps={};
-let resources={food:86,flour:0,wood:28,woodReserve:0,stone:28,firewood:12},deliveries={food:0,flour:0,wood:0,stone:0,firewood:0},builderTarget=2,seasonIndex=0,year=1,seasonTime=0,gameSpeed=1,mode='select',rotation=0,preview=null,selected=null,buildings=[],villagers=[],elapsed=0,raidTimer=150,raid=null,gameTime=0,popTimer=12,effects=[];
+let resources={food:86,flour:0,wood:28,woodReserve:0,stone:0,firewood:12},deliveries={food:0,flour:0,wood:0,stone:0,firewood:0},builderTarget=2,seasonIndex=0,year=1,seasonTime=0,gameSpeed=1,mode='select',rotation=0,preview=null,selected=null,buildings=[],villagers=[],elapsed=0,raidTimer=150,raid=null,gameTime=0,popTimer=12,effects=[];
 function meshOffset(type,rot=0){const def=buildingDefs[type],w=rot%2?def.d:def.w,d=rot%2?def.w:def.d;return [w%2?-.5:0,d%2?-.5:0]/* world-space offset: tiles are centred on half-integers, so an odd-sized footprint (hall/farm 3x3) ends up centred half a cell toward -x/-z of the integer placement point; shift the mesh by the same amount so walls line up with the tiles they occupy */}
 // Shared geometry caches: every building/villager/road reuses the same BufferGeometry + material objects instead of allocating a new one per mesh (fewer GPU buffers, fewer shader state switches).
 const _boxGeoCache=new Map(),_coneGeoCache=new Map(),_edgesGeoCache=new Map(),_siteGeoCache=new Map();
@@ -111,15 +111,15 @@ const _ek=def.w+'|'+def.d;let _eg=_edgesGeoCache.get(_ek);if(!_eg){_eg=new THREE
 function cellAt(x,z){let gx=Math.floor(x+HALF_W),gz=Math.floor(z+HALF_H);return grid.find(t=>t.x===gx&&t.z===gz)}
 function footprintCells(type,x,z,rot){const d=buildingDefs[type],w=rot%2?d.d:d.w,dep=rot%2?d.w:d.d;let arr=[];for(let ix=0;ix<w;ix++)for(let iz=0;iz<dep;iz++){let wx=Math.floor(x+HALF_W-w/2)+ix,wz=Math.floor(z+HALF_H-dep/2)+iz;arr.push(wx<0||wx>=GRID_W||wz<0||wz>=GRID_H?undefined:grid[wz*GRID_W+wx])}return arr}
 // 统一空间占用规则（P0）：建筑/道路/资源/水域的关系只由这一张表和 spaceCompatReason 定义，
-// 不在各建筑类型里散落道路判断。树木与可清障岩石的“清障后允许”由施工清障/铺路清林流程执行。
+// 不在各建筑类型里散落道路判断。树木与可清障岩石的“清障后允许”由建筑与道路的清障流程执行。
 const SPACE_RULES={
  building:{building:'forbid',road:'forbid',tree:'clear',rock:'clear',water:'forbid'},
- road:{building:'forbid',road:'allow',tree:'clear',rock:'forbid',water:'forbid'},
+ road:{building:'forbid',road:'allow',tree:'clear',rock:'clear',water:'forbid'},
  bridge:{building:'forbid',road:'allow',tree:'clear',rock:'forbid',water:'allow'},
 };
 const SPACE_REASONS={
  building:{building:'与已有建筑或工地重叠',road:'道路上不能建造',water:'不能建在水域上'},
- road:{building:'道路不能穿过建筑或工地',rock:'道路需要避开岩石',water:'道路不能穿过水域'},
+ road:{building:'道路不能穿过建筑或工地',water:'道路不能穿过水域'},
 };
 function buildingSpaceKind(type){return buildingDefs[type]?.spaceKind||'building'}
 let worldSpatialDiagnostics={count:0,items:[],truncated:false,checkedAt:null};
@@ -158,7 +158,7 @@ function spaceCompatReason(kind,t,ignore=null){
  const rule=SPACE_RULES[kind]||SPACE_RULES.building;
  if(t.type==='water'&&rule.water==='forbid')return SPACE_REASONS[kind]?.water||'不能占用水域';
  if(t.build&&t.build!==ignore&&rule.building==='forbid')return SPACE_REASONS[kind]?.building||'与已有建筑或工地重叠';
- if(t.road&&rule.road==='forbid')return SPACE_REASONS[kind]?.road||'与已有道路重叠';
+ if((t.road||t.roadSite)&&rule.road==='forbid')return t.roadSite?'与在建道路重叠，请等待完工':SPACE_REASONS[kind]?.road||'与已有道路重叠';
  if(t.type==='rock'&&rule.rock==='forbid')return SPACE_REASONS[kind]?.rock||'需要先清理岩石';
  return '';
 }
@@ -168,7 +168,6 @@ function placeBlockReason(type,x,z,rot){
  const kind=buildingSpaceKind(type);
  for(const t of cells){const why=spaceCompatReason(kind,t);if(why)return why}
  if(cells.some(t=>t.x===Math.floor(depotCenter.x+HALF_W)&&t.z===Math.floor(depotCenter.z+HALF_H)))return '这里被中央堆场占用';
- if(excavations.some(q=>cells.includes(q.t)))return '请等待采石完成';
  if(type==='mill'&&!cells.some(c=>grid.some(t=>t.type==='water'&&Math.abs(t.x-c.x)+Math.abs(t.z-c.z)===1)))return '水磨需要紧邻水域';
  if(type==='gather'&&forestHabitatCount(x,z)<3)return '采集小屋需要附近有至少 3 片森林';
  let heights=cells.map(c=>c.y);
@@ -186,6 +185,39 @@ function makeConstructionSite(type,x,z,rot){const def=buildingDefs[type],g=new T
   side.position.set(sign*w/2,.43,0);g.add(side);
  }
  return g}
+// 批量查询只在本轮调度或面板刷新内复用索引。保留任务引用，派工变化立即可见。
+function indexSiteClearing(){
+ const index=new Map();
+ for(const q of excavations){
+  const b=q.t.build;
+  if(!b)continue;
+  if(!index.has(b))index.set(b,[]);
+  index.get(b).push(q);
+ }
+ return index;
+}
+function getSiteWorkState(b,index){
+ const automaticRemaining=Math.max(0,(b.obstacles?.length||0)-(b.obstacleIndex||0));
+ let manualRemaining=0,manualAssigned=0;
+ for(const q of index?(index.get(b)||[]):excavations){
+  if(q.t.build!==b)continue;
+  manualRemaining++;
+  if(q.worker)manualAssigned++;
+ }
+ const pending=automaticRemaining+manualRemaining>0;
+ const clearing={automaticRemaining,manualRemaining,manualAssigned,pending};
+ const required=b.materialsRequired||0,delivered=b.materialsDelivered||0,inTransit=b.materialsInTransit||0;
+ const materials={required,delivered,inTransit,remaining:remainingWood(b),ready:delivered>=required};
+ materials.awaitingArrival=!materials.ready&&materials.remaining===0;
+ const phase=b.progress>=1?'complete':pending?'clearing':materials.ready?'building':'materials';
+ const paused=b.active===false,enabled=!paused&&!b.removed&&phase!=='complete';
+ return {phase,paused,clearing,materials,canClear:enabled&&automaticRemaining>0,
+  canDeliver:enabled&&phase==='materials'&&materials.remaining>0,canConstruct:enabled&&phase==='building'};
+}
+// stage 仅兼容旧存档。判断施工条件始终读取实时状态。
+function syncSiteStage(b){
+ if(b&&!b.removed&&b.progress<1)b.stage=getSiteWorkState(b).phase;
+}
 function remainingWood(b){return Math.max(0,(b.materialsRequired||0)-(b.materialsDelivered||0)-(b.materialsInTransit||0))}
 function reservedWood(except=null){return buildings.reduce((n,b)=>n+(b!==except&&b.progress<1?remainingWood(b):0),0)}
 // Preview, blueprint and placement all subtract wood promised to other sites.
@@ -207,8 +239,12 @@ function placeBuilding(type,x,z,rot,free=false,batch=false,variant){
  if(!canPlace(buildType,x,z,rot)){message('这里无法建造：'+placeBlockReason(buildType,x,z,rot)+'。');return false}
  // 学校放置拦截统一走 people 开关。
  if(buildType==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())){message('学校是实验功能，当前默认关闭；可在控制台执行 p2.peopleEnable() 开启。');return false}
-const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}const cells=footprintCells(buildType,x,z,rot);const cellIds=new Set(cells.map(t=>t.z*GRID_W+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=cells.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*GRID_W+t.x,t,progress:0}))];const requiredWood=def.cost.wood||0;let b={id:nextBuildingId(buildings),type:buildType,x,z,rot,progress:0,inputs:{},...(buildType==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,variant:buildVariant,stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0,buildVariant),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);
- cells.forEach(t=>t.build=b);if(batch)return true;clearDropFootprint();message(`${def.label}施工场已划定。劳动力将先清理占地内的树木和岩石，再配送材料并逐步建造。`);refreshHUD();return true}
+const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}
+ const cells=footprintCells(buildType,x,z,rot);
+ const reserved=new Set(excavations.map(q=>q.t));
+ const unassigned=cells.filter(t=>!reserved.has(t));
+ const cellIds=new Set(unassigned.map(t=>t.z*GRID_W+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=unassigned.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*GRID_W+t.x,t,progress:0}))];const requiredWood=def.cost.wood||0;let b={id:nextBuildingId(buildings),type:buildType,x,z,rot,progress:0,inputs:{},...(buildType==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,variant:buildVariant,stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0,buildVariant),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);
+ cells.forEach(t=>t.build=b);syncSiteStage(b);if(batch)return true;clearDropFootprint();message(`${def.label}施工场已划定。劳动力将先清理占地内的树木和岩石，再配送材料并逐步建造。`);refreshHUD();return true}
 function clearRegrowth(cellIds){
 for(const id of stumps)if(cellIds.has(treePositions[id].cell))stumps.delete(id);
 for(const id of saplings.keys())if(cellIds.has(treePositions[id].cell)){

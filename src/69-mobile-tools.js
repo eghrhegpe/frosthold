@@ -35,6 +35,8 @@ const hudPaths={
  school:'m2 9 10-5 10 5-10 5zM6 12v5l6 3 6-3v-5m4-3v7',
  dorm:'M3 4v16m18 0v-7H3m12 0V8H9v5M3 17h18',
  road:'M3 21 8 3h8l5 18M12 5v2m0 4v3m0 4v3',
+ fell:'M12 2 4 13h4l-5 5h18l-5-5h4ZM12 18v4',
+ clearLand:'M7 3 2 13h10ZM7 13v7M10 20l3-7 5-3 4 10Z',
  quarry:'M3 20l3-9 6-3 5 5 3 7zm3-9 7 4 4-2m-4 2-1 5M15 7l3-4 4 7',
  clearing:'M12 2l7 9h-3l5 7H3l5-7H5zM12 18v4'
 };
@@ -75,7 +77,7 @@ const buildGroups=[
  ['forest','wood','林业',['lumber','gather','hunter','woodcutter']],
  ['fields','food','农业',['plot','mill','bakery']],
  ['industry','build','工业',['mine','blacksmith','stonePit','tailor']],
- ['land','road','基建',['road','quarry']]
+ ['land','road','基建',['road','quarry','fell','clearLand']]
 ];
 const buildPrefsKey='frosthold.buildMenu.v1';
 let buildPrefs={};
@@ -97,13 +99,15 @@ function setting(key,icon,label,detail){
 }
 function buildItems(){
  const rows=p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild;
- const groupKeys=buildGroup[3].filter(k=>['road','quarry'].includes(k)||rows.some(row=>row[0]===k));
+ const groupKeys=buildGroup[3].filter(k=>['road','quarry','fell','clearLand'].includes(k)||rows.some(row=>row[0]===k));
  if(buildGroup[0]==='village')for(const [key] of rows){
   if(!buildGroups.some(g=>g[3].includes(key)))groupKeys.push(key);
  }
  return groupKeys.map(key=>{
   if(key==='road')return {key,label:'道路',cost:'每格 2 木材 · 跨水架桥 6 木材',description:'移速 +35%，桥梁可跨水域'};
-  if(key==='quarry')return {key,label:'开凿岩石',cost:'产出 5 石料',description:'在地图上选择岩石露头'};
+  if(key==='fell')return {key,label:'伐木',cost:'每棵成树 2 木材',description:'框选树木，幼树无产出'};
+  if(key==='clearLand')return {key,label:'清理树石',cost:'同时伐木和采石',description:'框选区域派工'};
+  if(key==='quarry')return {key,label:'开凿岩石',cost:'产出 5 石料',description:'框选岩石露头'};
   const [,label,cost,description]=rows.find(row=>row[0]===key);
   return {key,label,cost,description,portrait:true};
  });
@@ -178,11 +182,15 @@ function quickItems(page){
  if(page==='land'){
   const count=test=>grid.filter(test).length;
   return [
-   {key:'road',icon:'🛤️',label:'道路',short:'道路',value:count(t=>t.road),detail:'每格 2 木材 · 跨水架桥 6 木材 · 移速 +35%',actions:'<button data-mode="road">铺路</button>'},
+   (()=>{const pending=roadJobs.map(j=>{const t=grid[j.z*GRID_W+j.x],pct=Math.floor((j.progress||0)*100),status=j.worker?(j.worker.state==='workingRoad'?'施工中':'居民前往中'):'等待空闲居民';return {t,j,pct,status}});
+    return {key:'road',icon:'🛤️',label:'道路',short:'道路',value:count(t=>t.road),
+     detail:'每格 2 木材 · 跨水架桥 6 木材 · 需居民施工 · 移速 +35%'+(pending.length?'<br>在建道路 '+pending.length+' 格：'+pending.map(x=>`${x.j.bridge?'桥梁':'道路'} (${x.j.x}, ${x.j.z}) ${x.pct}% · ${x.status}`).join('；'):''),
+     actions:'<button data-mode="road">铺路</button>'+pending.map(x=>`<button data-cancel-road="${x.j.x},${x.j.z}">取消 (${x.j.x},${x.j.z}) 退 ${roadTileCost(x.t)} 木</button>`).join('')};
+   })(),
    {key:'quarry',icon:'🪨',label:'岩石露头',short:'岩石',value:count(t=>t.type==='rock'),detail:'开凿 '+stoneSeconds()+' 秒 · 每块 5 石料 · 不再生',actions:'<button data-mode="quarry">采石</button>'},
-   {key:'clearing',icon:'🌲',label:'森林地块',short:'森林',value:count(t=>t.type==='forest'),detail:'工地自动清障 · 每棵树 2 木材 · 每块岩石 5 石料'},
-   {key:'tasks',icon:'⛏️',label:'开凿任务',short:'开凿',value:excavations.length,
-    detail:excavations.map(q=>`(${q.t.x}, ${q.t.z}) · ${q.worker?(q.worker.state==='workingRock'?'开凿中':'前往中'):'待工'} · ${Math.floor(q.progress*100)}%`).join('<br>')||'暂无任务'}
+   {key:'clearing',icon:'🌲',label:'森林地块',short:'森林',value:standingTrees().size,detail:'每棵成树 2 木材 · 每块岩石 5 石料',actions:'<button data-mode="fell">伐木</button><button data-mode="clearLand">清理树石</button>'},
+   {key:'tasks',icon:'⛏️',label:'清障任务',short:'清障',value:excavations.length,
+    detail:excavations.map(q=>`${q.t.roadSite?'道路 · ':''}${q.trees?'伐木':'采石'} (${q.t.x}, ${q.t.z}) · ${q.worker?(q.worker.state==='workingRock'?'清理中':'前往中'):'待工'} · ${Math.floor(q.progress*100)}%`).join('<br>')||'暂无任务'}
   ];
  }
   const icons={food:'🍞',flour:'🥣',wood:'🪵',stone:'🪨',firewood:'🔥',tools:'⚒️',ore:'⛏️'};

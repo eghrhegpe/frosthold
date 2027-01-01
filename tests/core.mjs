@@ -97,7 +97,7 @@ globalThis.__sim = {
 rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
-  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
+  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},get roadJobs(){return roadJobs},cancelRoadJobAt,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
   attachChallengeTask,detachChallengeTask,lessonSpot,get challengeActive(){return first30},
   almanacAccept,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonToolNeed,releaseVillager,
@@ -167,7 +167,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,pla
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
   stagePlacement, houseOrderBudgetText, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
-  goalState,siteStatus,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
+  goalState,siteStatus,buildingInfo,getSiteWorkState,gameApiBuildingBlockers,gameApiBuildingSummary,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
   foodOutlook,fieldHarvestForecast,admissionPlan,spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   treeRecord, treeSpecies, repackTreeRenderSlots, serializeTreeRecords, plantedTreeSlot, treeLumberYield, treeStateOf,
   get treeIdSeq(){return treeIdSeq}, get plantedTreeIds(){return plantedTreeIds},
@@ -791,6 +791,7 @@ if(args.includes('--longrun')){
 function fieldDispatch(harvest,trim){
  simCount++;
  const s=boot(),plots=s.buildings.filter(b=>b.type==='plot');
+ s.resources.tools=20; // equipped fixture: exclusive beds, takeover, and the pre-existing time bound
  for(const b of s.buildings)if(b.type!=='plot')b.active=false;
  s.workOptions.haul=false;
  // R10-B：动态编制随季节/窗宽/工具速度变化，这里显式钉成手动 2 岗，
@@ -879,7 +880,153 @@ const sim0 = boot(); simCount++;
   new Set(items.map(i=>i.icon)).size===4&&items.every(i=>i.label&&Number.isInteger(i.value)));
  check('Reading road costs and action leaves the map in select mode',
   road.detail.includes('每格 2 木材')&&road.actions.includes('data-mode="road"')&&sim0.mode==='select');
- check('Automatic clearing is informational only',clearing.detail.includes('自动清障')&&!clearing.actions);}
+ check('Land tools expose logging and mixed clearing',clearing.actions.includes('data-mode="fell"')&&clearing.actions.includes('data-mode="clearLand"'));
+}
+{
+ const s=boot();simCount++;
+ const start={x:-s.GRID_W/2+.5,z:-s.GRID_H/2+.5},end={x:s.GRID_W/2-.5,z:s.GRID_H/2-.5};
+ const order=tool=>{s.setMode(tool);s.stagePlacement(start);s.stagePlacement(end);s.confirmPlacement()};
+ const rocks=s.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road);
+ const forest=new Set(s.treePositions.filter(p=>!s.removedForest.has(p.id)&&!s.grid[p.cell].build&&!s.grid[p.cell].road).map(p=>p.cell));
+ order('quarry');
+ check('Area mining selects every free rock only',rocks.length>1&&s.excavations.length===rocks.length&&s.excavations.every(q=>rocks.includes(q.t)));
+ order('fell');
+ order('clearLand');
+ check('Area logging and overlapping orders reserve each resource tile once',forest.size>1&&s.excavations.length===rocks.length+forest.size&&new Set(s.excavations.map(q=>q.key)).size===s.excavations.length);
+}
+{
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ s.setMode('clearLand');
+ s.stagePlacement({x:s.GRID_W/2-.5,z:s.GRID_H/2-.5});
+ s.stagePlacement({x:-s.GRID_W/2+.5,z:-s.GRID_H/2+.5});
+ s.confirmPlacement();
+ const initial=s.clearedRock.size,total=s.excavations.length,rocks=s.excavations.filter(q=>!q.trees).length;
+ const trees=s.excavations.flatMap(q=>q.trees||[]);
+ s.fast(500);
+ check('Reverse mixed selection clears the full starting map with five free workers',
+  rocks>0&&total>rocks&&trees.length>0&&!s.excavations.length&&s.clearedRock.size===initial+rocks&&
+  s.treePositions.every(p=>s.removedForest.has(p.id))&&!s.grid.some(t=>t.type==='rock'||t.clearing),{initial,total,rocks,left:s.excavations.length,cleared:s.clearedRock.size,live:s.treePositions.length-s.removedForest.size});
+}
+{
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ const near=type=>s.grid.filter(t=>!t.build&&!t.road&&t.type===type).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz))[0];
+ const trees=near('forest'),rock=near('rock');
+ const wood=s.resources.wood;
+ check('Road reserves trees and rock without deleting either',s.pave([trees])&&s.pave([rock])&&s.excavations.length===2&&!trees.road&&!rock.road&&s.resources.wood===wood-4);
+ check('Pending road blocks competing roads and fields',!s.pave([trees])&&!s.canPlace('plot',rock.wx+.5,rock.wz+.5,0)&&s.resources.wood===wood-4);
+ s.fast(4);s.save();
+ const next=boot();simCount++;next.savedRaw=s.savedRaw;next.load();
+ const jobs=next.excavations.slice(),ids=jobs.find(q=>q.trees)?.trees.slice();
+ check('Road work survives reload',jobs.length===2&&jobs.every(q=>q.t.roadSite)&&next.roadJobs.every(j=>j.progress===0)&&ids?.length);
+ next.fast(100);
+ check('Workers finish both roads and remove the actual obstacles',jobs.every(q=>q.t.road&&!q.t.roadSite)&&!next.roadJobs.length&&ids?.every(id=>next.removedForest.has(id))&&next.excavations.length===0&&jobs.some(q=>next.clearedRock.has(q.key)));
+}
+
+{
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ const near=type=>s.grid.filter(t=>!t.build&&!t.road&&t.type===type).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz))[0];
+ const tiles=[near('forest'),near('rock')];
+ s.setMode('clearLand');
+ for(const t of tiles){s.stagePlacement({x:t.wx,z:t.wz});s.confirmPlacement()}
+ const jobs=s.excavations.slice(),wood=s.resources.wood;
+ const expectedWood=jobs.reduce((n,q)=>n+(q.trees?.length||0)*2,0);
+ for(let i=0;i<100&&!jobs.some(q=>q.progress>0);i++)s.fast(.1);
+ const before=jobs.map(q=>[q.progress,q.worker]);
+ const paths=tiles.map(t=>{const p={x:t.wx+.5,z:t.wz+.5};return s.roadPath(p,p)});
+ check('Road preview reuses manual clearing at both endpoints',jobs.length===2&&paths.every((path,i)=>path[0]===tiles[i]&&s.roadQuote(path).waiting.has(tiles[i])));
+ check('Instant paving cannot erase active work',paths.every(path=>!s.pave(path,true))&&s.resources.wood===wood);
+ check('Planning roads preserves current workers and progress',before.some(([progress])=>progress>0)&&paths.every(path=>s.pave(path))&&
+  s.resources.wood===wood-4&&s.excavations.length===2&&jobs.every((q,i)=>q===s.excavations[i]&&q.progress===before[i][0]&&q.worker===before[i][1]));
+ s.fast(120);
+ check('Reused clearing delivers once and opens both roads',tiles.every(t=>t.road)&&!s.excavations.length&&!s.roadJobs.length&&s.deliveries.stone===5&&s.resources.wood===wood-4+expectedWood,
+  {wood,expectedWood,after:s.resources.wood,stone:s.deliveries.stone});
+}
+{
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ const t=s.grid.find(t=>t.type==='rock'&&!t.build&&!t.road&&Math.hypot(t.wx,t.wz)<7);
+ s.setMode('quarry');s.stagePlacement({x:t.wx,z:t.wz});s.confirmPlacement();
+ const q=s.excavations[0],a={x:t.wx+.5,z:t.wz+.5};
+ for(let i=0;i<150&&!q.progress;i++)s.fast(.1);
+ const {worker,progress}=q;
+ check('Active quarry accepts a plot without restarting the miner',progress>0&&s.plotRectangle(a,a)[0].ok&&s.plantRectangle(a,a)===1&&q.worker===worker&&q.progress===progress&&t.build.obstacles.length===0);
+ s.fast(1);
+ check('Plot waits for manual mining before construction',t.build.progress===0&&!t.build.region&&s.siteStatus(t.build).includes('等待清障'));
+ s.save();
+ const next=boot();simCount++;next.savedRaw=s.savedRaw;next.load();
+ const b=next.grid[q.key].build;
+ check('Reload links the original mining job to its plot',next.excavations[0]?.t.build===b&&next.excavations[0].progress===q.progress&&!b.obstacles.length);
+ for(let i=0;i<1000&&next.excavations.length;i++)next.fast(.1);
+ check('Last independent rock unlocks a zero-cost plot immediately',!next.excavations.length&&b.stage==='building'&&next.getSiteWorkState(b).canConstruct);
+ for(let i=0;i<100&&(b.progress<1||next.deliveries.stone!==5);i++)next.fast(1);
+ check('Manual mining yields once and farming opens after reload',next.deliveries.stone===5&&!next.excavations.length&&b.progress===1&&b.region?.includes(b),{stone:next.deliveries.stone,progress:b.progress});
+}
+{
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ const at=s.grid.map(t=>({x:t.wx+.5,z:t.wz+.5})).find(({x,z})=>{
+  if(!s.canPlace('house',x,z,0))return false;
+  const cells=s.footprintCells('house',x,z,0);
+  return cells.some(t=>t.type==='rock')&&cells.some(t=>t.type==='forest');
+ });
+ const cells=s.footprintCells('house',at.x,at.z,0),rock=cells.find(t=>t.type==='rock');
+ s.setMode('quarry');s.stagePlacement({x:rock.wx,z:rock.wz});s.confirmPlacement();
+ s.placeBuilding('house',at.x,at.z,0);
+ const b=rock.build;
+ check('Mixed footprint assigns only unclaimed obstacles to builders',b.obstacles.some(o=>o.kind==='tree')&&!b.obstacles.some(o=>o.t===rock));
+ const rocks=cells.filter(t=>t.type==='rock').length;
+ const work=s.getSiteWorkState(b),info=s.buildingInfo(b),blocks=s.gameApiBuildingBlockers(b);
+ check('Mixed site reports one clearing blocker and no premature delivery',blocks.length===1&&blocks[0].code==='clearing'&&blocks[0].text===info.meta&&s.siteStatus(b).includes(info.meta)&&info.progress===null);
+ check('Unassigned quarry and automatic crew have independent eligibility',work.clearing.manualAssigned===0&&work.clearing.manualRemaining===1&&work.canClear&&!work.canDeliver&&!work.canConstruct&&!s.needsCarrier(b));
+ b.active=false;
+ const paused=s.gameApiBuildingSummary(b).work;
+ check('Pause prevents builder work without cancelling independent orders',paused.paused&&!paused.canClear&&!paused.canDeliver&&!paused.canConstruct&&paused.clearing.manualRemaining===1);
+ b.active=true;
+ for(let i=0;i<200&&(b.progress<1||s.deliveries.stone!==rocks*5);i++)s.fast(1);
+ check('Both crews finish one house with no duplicate stone',b.progress===1&&s.deliveries.stone===rocks*5&&!s.excavations.length,{progress:b.progress,stone:s.deliveries.stone,rocks});
+}
+for(const cancel of [false,true]){
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ const site=s.grid.map(t=>({x:t.wx+.5,z:t.wz+.5})).filter(a=>s.canPlace('house',a.x,a.z,0))
+  .sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z))
+  .find(a=>s.footprintCells('house',a.x,a.z,0).some(t=>t.type==='forest'));
+ const cells=s.footprintCells('house',site.x,site.z,0);
+ s.setMode('clearLand');
+ for(const t of cells.filter(t=>t.type==='forest'||t.type==='rock')){s.stagePlacement({x:t.wx,z:t.wz});s.confirmPlacement()}
+ const jobs=s.excavations.slice(),ids=jobs.flatMap(q=>q.trees||[]);
+ const wood=s.resources.wood,placed=s.placeBuilding('house',site.x,site.z,0);
+ const b=cells[0].build;
+ check('House reuses tree jobs without duplicating obstacles, cancel='+cancel,placed&&ids.length>0&&jobs.every(q=>q.t.build===b)&&!b.obstacles.length);
+ const initial=s.getSiteWorkState(b);
+ check('All independent cells counted before assignment, cancel='+cancel,initial.clearing.manualRemaining===jobs.length&&!initial.clearing.manualAssigned);
+ s.fast(.5);
+ const assigned=jobs.filter(q=>q.worker).length;
+ check('Live crew counts agree with HUD, cancel='+cancel,assigned>0&&s.getSiteWorkState(b).clearing.manualAssigned===assigned&&s.buildingInfo(b).meta.includes('已派工 '+assigned+' 格'));
+ check('No supply or construction before logging, cancel='+cancel,!b.progress&&!b.materialsInTransit&&!b.deliveryWorkers.length&&!b.workers.length);
+ if(cancel){s.inspect(b);s.demolish()}
+ if(!cancel){
+  b.active=false;
+  for(let i=0;i<150&&s.excavations.length;i++)s.fast(1);
+  check('Independent logging finishes during pause and updates stage',!s.excavations.length&&b.stage==='materials'&&!s.needsCarrier(b)&&s.gameApiBuildingBlockers(b).map(x=>x.code).join()==='paused');
+  b.active=true;
+  const stock=s.resources.wood;
+  s.resources.wood=b.materialsRequired;
+  check('Construction can use its own reserved wood',s.needsCarrier(b)&&s.gameApiBuildingBlockers(b).map(x=>x.code).join()==='waitingDelivery');
+  s.resources.wood=stock;
+  b.materialsInTransit=b.materialsRequired;
+  const transit=s.getSiteWorkState(b);
+  check('Full transit prevents a second pickup and early construction',!transit.canDeliver&&!transit.canConstruct&&!s.needsCarrier(b)&&transit.phase==='materials'&&!s.gameApiBuildingBlockers(b).length);
+  b.materialsInTransit=0;
+ }
+ const expected=wood+ids.length*2-(cancel?0:25);
+ for(let i=0;i<150&&(s.excavations.length||(!cancel&&b.progress<1)||s.resources.wood!==expected);i++)s.fast(1);
+ check('Logging survives '+(cancel?'site cancellation':'house placement'),!s.excavations.length&&ids.every(id=>s.removedForest.has(id))&&(cancel?cells.every(t=>!t.build):b.progress===1)&&s.resources.wood===wood+ids.length*2-(cancel?0:25),
+  {left:s.excavations.length,progress:b.progress,wood:s.resources.wood,trees:ids.length});
+}
 
 {
  const sim=boot(); simCount++;
@@ -1085,10 +1232,6 @@ const sim0 = boot(); simCount++;
  const sim=boot();
  const t=sim.grid.find(t=>t.type==='rock'&&!t.build&&Math.hypot(t.wx,t.wz)<7);
  const a={x:t.wx+.5,z:t.wz+.5};
- const q={t};
- sim.excavations.push(q);
- check('Active quarry excludes competing plot',!sim.plotRectangle(a,a)[0].ok);
- sim.excavations.pop();
  check('Rock preview matches a single plot',sim.plotRectangle(a,a)[0].rock&&sim.plantRectangle(a,a)===1);
  const b=t.build;
  sim.fast(6);
@@ -1194,6 +1337,7 @@ const sim0 = boot(); simCount++;
 
 {
  const sim=boot();simCount++;
+ sim.resources.stone=28; // explicit funded watermill transaction fixture, not a fresh-world assumption
  for(const b of sim.buildings)b.active=false;
  const spot=firstSpot(sim,'mill');
  const placed=!!spot&&sim.placeBuilding('mill',...spot,0);
@@ -1484,6 +1628,7 @@ const sim0 = boot(); simCount++;
 
 {
   const sim = boot(); simCount++;
+  sim.resources.tools=20; // historical fully-equipped no-action stability/traffic fixture
   const w0 = sim.resources.wood, f0 = sim.resources.food;
   let valid=true, cuts=0, closePairs=0, blocked=0;
   for(let tick=0;tick<6000;tick++){
@@ -1523,7 +1668,7 @@ const sim0 = boot(); simCount++;
   // 20 minutes: economy stays finite and non-negative
   sim.fast(900);
   const ok = ['food', 'wood', 'stone'].every(k => Number.isFinite(sim.resources[k]) && sim.resources[k] >= 0);
-  check('T2.3 20 min default run stays sustainable and finite', ok && sim.resources.food > 0.0, { food: +sim.resources.food.toFixed(1), wood: sim.resources.wood, removedForest: sim.removedForest.size });
+  check('T2.3 20 min equipped historical fixture stays sustainable and finite', ok && sim.resources.food > 0.0, { food: +sim.resources.food.toFixed(1), wood: sim.resources.wood, removedForest: sim.removedForest.size });
 }
 
 // Annual cycle with the default settlement and a fully stocked spring pantry.
@@ -1531,6 +1676,7 @@ const sim0 = boot(); simCount++;
 {
   const sim=boot(); simCount++;
   const plots=sim.buildings.filter(b=>b.type==='plot');
+  sim.resources.tools=20; // isolate full-yield seasonal cycle (9×6)
   sim.toggleReserve();
   sim.p2.food.add('grain',sim.foodCap());
   const waitUntil=(pred,maxTicks=6000)=>{for(let i=0;i<maxTicks&&!pred();i++)sim.stepWorld(.05);};
@@ -1569,6 +1715,7 @@ const sim0 = boot(); simCount++;
 }
 {
   const sim=boot(); simCount++;
+  sim.resources.tools=20; // isolate late planting in the last 10 seconds of spring
   sim.seasonTime=80;
   sim.toggleReserve();
   const plots=sim.buildings.filter(b=>b.type==='plot');
@@ -1861,6 +2008,9 @@ const sim0 = boot(); simCount++;
 // ---- T6 golden scripted run (3 game years) ---------------------------------------------------------------
 function scriptedRun() {
   const sim = boot();
+  // This deterministic golden exercises an equipped, funded historical scenario
+  // with directly seeded road/raid state, not a no-grant new-world playthrough.
+  sim.resources.tools=20;sim.resources.stone=28;
   const inv = makeInvariantChecker(sim);
   const tryPlace = (type, rot, preferForest) => {
     for (const t of sim.grid) {
@@ -1915,7 +2065,7 @@ function scriptedRun() {
   } else {
     const golden = JSON.parse(fs.readFileSync(goldenPath, 'utf8'));
     const diffs = compareGolden(golden, run.golden);
-    check('T6.2 scripted 3-year run matches golden.json (deterministic)', diffs.length === 0, diffs.length ? diffs : run.golden);
+    check('T6.2 equipped scripted 3-year fixture matches golden.json (deterministic)', diffs.length === 0, diffs.length ? diffs : run.golden);
     // 比较器自检：运行结果新增字段、缺失字段、数值变化都必须报 diff（防止只遍历 golden 漏掉新字段）。
     const probe = compareGolden({ a: 1, b: [1, 2] }, { a: 1, b: [1, 2], extra: 3 });
     const probeMissing = compareGolden({ a: 1, b: [1, 2] }, { a: 1 });
@@ -1952,6 +2102,11 @@ function scriptedRun() {
   }
   const actual = Object.fromEntries(records.map(r => [String(r.seed), r.row]));
   challengeMetrics.rowsSha256 = sha256(JSON.stringify(actual));
+  // Ordinary survival/self-sufficiency remains an independent requirement. A numerical
+  // baseline update must never treat failed survival or missing tool production as success.
+  check('T6.4a 新局无石无工具挑战实际自给：普通目标胜利、不断粮柴、完成建议且真实交付工具',
+    records.every(({row})=>row.won&&row.dry===0&&row.cold===0&&row.tools>0&&row.toolTime>0&&row.missed.length===0),
+    records.map(({seed,row})=>({seed,pop:row.pop,tools:row.tools,toolTime:row.toolTime,dry:row.dry,cold:row.cold,missed:row.missed,won:row.won,challenge:row.challenge})));
   const updateChallengeGolden = args.includes('--update-challenge-golden');
   if (t64Job && (updateChallengeGolden || !fs.existsSync(cgPath))) throw new Error('parallel golden write forbidden');
   if (updateChallengeGolden || !fs.existsSync(cgPath)) {
@@ -2038,6 +2193,7 @@ function scriptedRun() {
 }
 {
   const sim=boot(); simCount++;
+  sim.resources.tools=20; // full coverage is necessary for the two-post contract
   for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
   sim.workOptions.haul=false;
   sim.seasonIndex=2;sim.seasonTime=30;      // 秋中积压、剩 60s 窗口：9 畦成熟需动态 2 岗追收
@@ -2176,6 +2332,7 @@ function scriptedRun() {
   // T8.1: free-build a woodcutter, let one villager work it, and verify one delivery turns 2 wood into 4 firewood.
   const sim = boot(); simCount++;
   sim.resources.wood = 200; // enough for the site's 15 material wood plus 2 wood per craft cycle
+  sim.resources.tools=20; // exact full-coverage recipe test; zero-tool output separately verified by EC
   sim.buildings.find(b => b.type === 'lumber').active = false; // keep the wood ledger free of lumber income
   const spot = firstSpot(sim, 'woodcutter');
   const placedOk = !!spot && sim.placeBuilding('woodcutter', spot[0], spot[1], 0, true);
@@ -2259,6 +2416,8 @@ function scriptedRun() {
 // ---- T8.3 gather hut: forest adjacency requirement + year-round food production ---------------------------
 {
   const sim = boot(); simCount++;
+  // The 3-food batch assertion intentionally holds tools at full coverage.
+  sim.resources.tools=20;
   // silence every existing food/wood producer so deliveries.food can only come from the gather hut
   sim.buildings.forEach(b => { if (b.type === 'plot' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false; });
   const forestNear = (x, z) => sim.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
@@ -2481,6 +2640,7 @@ function scriptedRun() {
 // ---- T9.3 foodTypes contract + production routing -------------------------------------------------------
 {
   const sim = boot(); simCount++;
+  sim.resources.tools=20; // isolate food-type routing and exact full-coverage batch quantities
   const KINDS = ['grain', 'vegetable', 'protein', 'fruit', 'bread'];
   const sumT = t => KINDS.reduce((s, k) => s + t[k], 0);
   const initOk = !!sim.resources.foodTypes
@@ -3426,12 +3586,14 @@ function scriptedRun() {
     { type: 'granary', progress: 1 }, { type: 'mill', progress: 1 }
   );
   const s = sim.buildSeqState();
+  const unfundedAdvice = sim.buildSeqAdvice(s);
+  sim.resources.stone=10; // specifically fund mine, after proving the zero-stone advice
   const advice = sim.buildSeqAdvice(s);
-  check('T12.3b 阶段 3 分工进度 0/2 时建议矿场；已建成的水磨不在当前阶段候选中，也不会被重复建议',
+  check('T12.3b 阶段 3 分工进度 0/2：零石优先可负担狩猎小屋；已有10石时建议矿场，不重复建议水磨',
     s.index === 2 && s.def.id === 'craft' && s.progress.done === 0 && s.progress.need === 2
-    && advice && advice.type === 'mine'
+    && unfundedAdvice?.type==='hunter' && advice && advice.type === 'mine'
     && advice.type !== 'mill' && advice.type !== 'house',
-    { index: s.index, progress: s.progress, advice });
+    { index: s.index, progress: s.progress, unfundedAdvice, advice });
 }
 
 {
@@ -3625,6 +3787,7 @@ function scriptedRun() {
 // ---- T13: 劳动力展示口径（主岗位 + 差事、去向分桶、施工统计） -------------------------------------------
 {
   const sim=boot(); simCount++;
+  sim.resources.tools=20; // fixed-role UI timing fixture; independently tested zero-tool allocation
   sim.raidTimer=9999;
   for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
   sim.workOptions.haul=false;
@@ -5057,6 +5220,7 @@ simCount+=8;
 {
   // T57.1（P7）：未完工拆除只退已送达木材；石料在开工时一次性扣除且不退款；口粮不变。
   const sim = boot(); simCount++;
+  sim.resources.stone=20; // funded demolish-refund fixture; EC4 proves actual earned stone separately
   const spot = firstSpot(sim, 'stoneHouse');
   const stone0 = sim.resources.stone, wood0 = sim.resources.wood, food0 = sim.resources.food;
   const placed = !!spot && sim.placeBuilding('stoneHouse', spot[0], spot[1], 0, false);
@@ -5820,6 +5984,7 @@ simCount+=8;
  const reps6=sim.herdRepresentativeSlots(h,6),reps2=sim.herdRepresentativeSlots(h,2);
  check('HERD 表现槽位数量(6/2)与模拟身份分离，改变代表个体数不改 HerdRecord',
   reps6.length===6&&reps2.length===2&&JSON.stringify(sim.serializedHerds())===snap,{reps6:reps6.length,reps2:reps2.length});
+ sim.resources.tools=20; // isolate full-coverage wildlife recipe from population conservation
  const cell=sim.grid[h.habitatCellKeys[0]];
  const hunter={x:cell.wx,z:cell.wz,type:'hunter',progress:1,active:true};
  const v=sim.villagers[0];
@@ -6053,7 +6218,7 @@ simCount+=8;
   const mapBefore=s.grid.map(t=>t.type).join('');
   s.resources.wood=100;
   const freeTile=s.grid.find(t=>t.type==='grass'&&!t.road&&!t.build&&Math.abs(t.x-11)>4&&Math.abs(t.z-11)>4);
-  const paved=!!freeTile&&s.pave([freeTile]);
+  const paved=!!freeTile&&s.pave([freeTile],true);
   s.save();
   const raw=s.savedRaw;
   const saved=JSON.parse(raw);
@@ -6101,7 +6266,7 @@ simCount+=8;
   const query=reset.locationSearch,deleted=reset.savedRaw===null;
   const bad=reset.newWorld('not-a-seed');
   check('T63.4 URL 不含删除授权：已有存档时 new=1 闭锁保留原档；缺键时新世界正常初始化；明确 newWorld 成功清除才导航',
-    preserved&&freshSeed===444&&freshId!==oldId&&fresh.worldBoot.fresh===true&&fresh.worldBoot.hadSave===false&&fresh.savedRaw===null&&fresh.locationSearch==='?seed=444'&&
+    preserved&&freshSeed===444&&freshId!==oldId&&fresh.resources.stone===0&&fresh.resources.tools===0&&fresh.worldBoot.fresh===true&&fresh.worldBoot.hadSave===false&&fresh.savedRaw===null&&fresh.locationSearch==='?seed=444'&&
     fresh.grid.map(t=>t.type).join('')!==(()=>{const q=boot(null,false,null,{search:'?seed=333'});simCount++;return q.grid.map(t=>t.type).join('')})()&&
     returned===98765&&deleted&&/new=1/.test(query)&&/seed=98765/.test(query)&&bad===false,
     {preserved,freshSeed,freshIdDiff:freshId!==oldId,fresh:!!fresh.worldBoot.fresh,afterFresh:fresh.locationSearch,query,returned,deleted,bad});
@@ -6134,25 +6299,27 @@ simCount+=8;
  const a=boot(null,false,null,{search:'?seed=719',store}); simCount++;
  a.save();
  const oldId=a.world.id, oldName=a.world.name;
- a.resources.wood=123; a.save();
+ a.resources.wood=123;a.resources.stone=7;a.resources.tools=3; a.save();
  const newSeed=a.newWorld(555);
  const afterNew=a.listWorlds();
  const newId=afterNew.activeId;
  const newRec=afterNew.worlds.find(w=>w.id===newId);
  const query=a.locationSearch;
  const b=boot(null,false,null,{store}); simCount++;
- const bFresh=b.world.id===newId&&b.world.seed===555&&b.worldBoot.hadSave===false&&b.world.name===newRec.name;
- b.resources.wood=77; b.save();
+ const bFresh=b.world.id===newId&&b.world.seed===555&&b.worldBoot.hadSave===false&&b.world.name===newRec.name&&b.resources.stone===0&&b.resources.tools===0&&b.resources.wood===28;
+ b.resources.wood=77;b.resources.stone=5;b.resources.tools=2; b.save();
  const switchedBack=b.switchWorld(oldId);
  const c=boot(null,false,null,{store}); simCount++;
- const cBack=c.world.id===oldId&&c.world.seed===719&&c.resources.wood===123&&c.world.name===oldName;
+ const cBack=c.world.id===oldId&&c.world.seed===719&&c.resources.wood===123&&c.resources.stone===7&&c.resources.tools===3&&c.world.name===oldName;
  const switchedNew=c.switchWorld(newId);
  const d=boot(null,false,null,{store}); simCount++;
- const dBack=d.world.id===newId&&d.world.seed===555&&d.resources.wood===77&&d.world.name===newRec.name;
+ const dBack=d.world.id===newId&&d.world.seed===555&&d.resources.wood===77&&d.resources.stone===5&&d.resources.tools===2&&d.world.name===newRec.name;
  const canDeleteActive=d.deleteWorld(newId)===false;
  const deleted=d.deleteWorld(oldId)===true;
  const finalStore=d.listWorlds();
  const currentKept=d.deleteWorld(oldId)===false;
+ const resetOk=d.resetCurrentWorld();const restarted=boot(null,false,null,{store});simCount++;
+ check('T63.7b 重置当前世界仍保留种子/身份，但不继承石料和工具',resetOk&&restarted.world.id===newId&&restarted.world.seed===555&&restarted.resources.stone===0&&restarted.resources.tools===0&&restarted.resources.wood===28);
  check('T63.7 多世界目录与切换：新建世界登记独立身份/种子并归档旧世界，切换离开再切回能恢复各自世界与经营状态；当前世界不可删除',
   newSeed===555&&afterNew.worlds.length===2&&newRec&&newRec.seed===555&&newRec.name&&newRec.name!==oldName&&/world=/.test(query)&&bFresh&&switchedBack&&cBack&&switchedNew&&dBack&&canDeleteActive&&deleted&&finalStore.worlds.length===1&&finalStore.worlds[0].id===newId&&currentKept,
   {newSeed,worlds:afterNew.worlds.map(w=>({id:w.id,name:w.name,seed:w.seed,hasSave:w.hasSave})),query,bFresh,switchedBack,cBack,switchedNew,dBack,canDeleteActive,deleted,finalIds:finalStore.worlds.map(w=>w.id)});
@@ -6241,7 +6408,7 @@ simCount+=8;
  const path=tri?[tri.a,tri.w,tri.b]:[];
  const quote=sim.roadQuote(path);
  sim.resources.wood=50;
- const paved=sim.pave(path);
+ const paved=sim.pave(path,true);
  const woodAfter=sim.resources.wood;
  const wp=tri?sim.findPath(tri.w.wx,tri.w.wz,tri.a.wx,tri.a.wz):[];
  const wp2=tri?sim.findPath(tri.a.wx,tri.a.wz,tri.w.wx,tri.w.wz):[];
@@ -6286,7 +6453,7 @@ simCount+=8;
 }
 
 {
- // T65.4 道路工具的实际寻路路线可跨水域：用岩石堵住池塘拐角陆地绕行后，roadPath 必须改经水面桥到达对岸。
+ // T65.4 道路工具的实际寻路路线可跨水域：等长路线优先走无需清障的一侧。
  const sim=boot(); simCount++;
  const W=sim.GRID_W;
  const w=sim.grid[6*W+2], a=sim.grid[6*W+3], b=sim.grid[7*W+2], corner=sim.grid[7*W+3];
@@ -6298,12 +6465,134 @@ simCount+=8;
  const expectedWood=quote.fresh.reduce((n,t)=>n+(t.type==='water'?6:2),0);
  sim.resources.wood=200;
  const a0=sim.resources.wood;
- const paved=valid?sim.pave(route):false;
+ const paved=valid?sim.pave(route,true):false;
  const bridgeTiles=route.filter(t=>t.type==='water');
- check('T65.4 道路工具寻路可跨水成桥：陆地拐角被岩石堵住时 roadPath 改经池塘水面，quote 按 6/2 计价，铺设后水路全为桥',
+ check('T65.4 道路工具寻路可跨水成桥：等长路径优先避开需清障的岩格，quote 按 6/2 计价，铺设后水路全为桥',
   valid&&route.length===3&&route[0]===a&&route[1]===w&&route[2]===b&&bridgeTiles.length===1&&quote.why===''&&quote.bridges===waterCount&&quote.wood===expectedWood&&
   paved===true&&sim.resources.wood===a0-expectedWood&&w.road&&w.bridge&&w.roadMesh&&w.roadMesh.userData&&w.roadMesh.userData.bridge===true,
   {valid,route:route.map(t=>[t.x,t.z]),water:waterCount,quoteWood:quote.wood,expectedWood,paved,woodAfter:sim.resources.wood});
+}
+
+// ---- T66 道路施工实体化：规划先扣木材并标工地，村民到场施工后才成为可通行道路/桥 ----------------
+{
+  const sim=boot(); simCount++;
+  const W=sim.GRID_W;
+  let a=null,b=null;
+  for(const t of sim.grid){
+    if(a||!sim.roadLand(t)||t.road||t.build||t.type==='forest')continue;
+    const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>sim.grid[(t.z+dz)*W+(t.x+dx)]).find(n=>n&&sim.roadLand(n)&&!n.road&&!n.build&&n.type==='grass');
+    if(nb&&t.x!==Math.floor(W/2)){a=t;b=nb;break}
+  }
+  const quote=a&&b?sim.roadQuote([a,b]):{fresh:[],wood:0,why:'no fixture'};
+  sim.resources.wood=50;
+  const woodBefore=sim.resources.wood;
+  const planned=!!a&&sim.pave([a,b]);
+  const pendingOk=planned&&quote.why===''&&quote.wood>0&&a.roadSite&&b.roadSite&&!a.road&&!b.road&&!a.roadMesh&&!b.roadMesh&&!!a.roadSiteMesh&&
+    sim.roadJobs.length===2&&sim.resources.wood===woodBefore-quote.wood&&sim.travelCost(a)===1&&
+    /在建道路/.test(sim.spaceCompatReason('building',a))&&sim.roadQuote([a,b]).why!=='';
+  let mid=null;
+  for(let i=0;i<4800&&!mid;i++){
+    sim.stepWorld(.05);
+    const j=sim.roadJobs.find(q=>q.progress>.05);
+    if(j)mid={x:j.x,z:j.z,progress:j.progress,remaining:sim.roadJobs.length};
+  }
+  sim.save();
+  const raw=sim.savedRaw||'';
+  const parsed=raw?JSON.parse(raw):{};
+  const savedJobs=Array.isArray(parsed.roadJobs)?parsed.roadJobs:[];
+  const loaded=boot(null,false,null,{savedRaw:raw}); simCount++;
+  const loadOk=loaded.load();
+  const la=loaded.grid[a.z*W+a.x],lb=loaded.grid[b.z*W+b.x];
+  const restoredMid=!!mid&&loaded.roadJobs.length===sim.roadJobs.length&&loaded.roadJobs.some(j=>j.x===mid.x&&j.z===mid.z&&Math.abs(j.progress-mid.progress)<1e-6)&&
+    loaded.roadJobs.every(j=>j.t&&j.worker===null);
+  const loadPending=loadOk&&!!mid&&savedJobs.length>=1&&savedJobs.some(j=>j.x===mid.x&&j.z===mid.z&&Math.abs(j.progress-mid.progress)<1e-6)&&
+    la&&lb&&(la.roadSite||lb.roadSite)&&!!(la.roadSiteMesh||lb.roadSiteMesh)&&loaded.resources.wood===sim.resources.wood&&loaded.spatialDiagnostics.count===0;
+  loaded.fast(180);
+  const done=loaded.roadJobs.length===0&&la.road&&lb.road&&!la.roadSite&&!lb.roadSite&&!la.roadSiteMesh&&!lb.roadSiteMesh&&
+    !!la.roadMesh&&!!lb.roadMesh&&la.bridge===false&&lb.bridge===false&&
+    loaded.travelCost(la)===.82&&loaded.spatialDiagnostics.count===0;
+  loaded.save();
+  const doneSaved=JSON.parse(loaded.savedRaw||'{}');
+  check('T66.1 铺路需居民施工：规划先扣木材并留下工地与不可建造标记，施工中存档恢复进度，完工后成为真实道路且默认存档不写空任务字段',
+    pendingOk&&!!mid&&savedJobs.length>=1&&loadPending&&restoredMid&&done&&!(('roadJobs') in doneSaved),
+    {pendingOk,quote:{wood:quote.wood},planned,mid,savedJobs:savedJobs.length,loadOk,loadPending,restoredMid,done,hasEmptyJobs:('roadJobs') in doneSaved,woodLoad:loaded.resources.wood});
+}
+{
+  // 待建桥梁在水面格完工前不可通行；居民只能站岸上施工，完工后才可走上桥面。
+  const sim=boot(); simCount++;
+  const W=sim.GRID_W;
+  const w=sim.grid[6*W+2],a=sim.grid[6*W+3],b=sim.grid[7*W+2],corner=sim.grid[7*W+3];
+  const valid=w&&a&&b&&corner&&w.type==='water'&&!w.road&&sim.roadLand(a)&&sim.roadLand(b)&&!a.road&&!b.road;
+  if(valid)corner.type='rock';
+  const route=valid?sim.roadPath({x:a.wx,z:a.wz},{x:b.wx,z:b.wz}):[];
+  const quote=valid?sim.roadQuote(route):{fresh:[],wood:0,why:'invalid'};
+  sim.resources.wood=60;
+  const ok=valid&&route.length===3&&sim.pave(route);
+  const pendingBridge=ok&&w.roadSite&&!w.road&&!w.bridge&&!w.roadMesh&&!sim.walkable(w.x,w.z)&&!!w.roadSiteMesh&&sim.roadJobs.length===3&&sim.resources.wood===60-quote.wood;
+  let midWorker=null;
+  for(let i=0;i<2400&&!midWorker;i++){sim.stepWorld(.05);const v=sim.villagers.find(v=>v.state==='workingRoad');if(v)midWorker={x:v.x,z:v.z,tx:v.job?.x,tz:v.job?.z}}
+  const shoreWork=!!midWorker&&Math.abs(midWorker.x-w.wx)+Math.abs(midWorker.z-w.wz)>1e-6;
+  sim.fast(180);
+  const bridgeDone=w.road&&w.bridge&&!w.roadSite&&w.roadMesh?.userData?.bridge===true&&sim.walkable(w.x,w.z)&&sim.travelCost(w)===.82&&sim.roadJobs.length===0;
+  check('T66.2 待建桥梁施工：完工前水面不可通行，施工者站岸边而非水面，完工后生成桥面并恢复可通行',
+    valid&&route.length===3&&ok&&pendingBridge&&!!midWorker&&shoreWork&&bridgeDone,
+    {valid,route:route.map(t=>[t.x,t.z]),ok,pendingBridge,midWorker,shoreWork,bridgeDone,walkable:sim.walkable(w.x,w.z)});
+}
+
+// ---- T67 在建道路可取消并退还木材：施工者释放、工地移除、架空存档一致 ----------------
+{
+  const sim=boot(); simCount++;
+  for(const b of sim.buildings)b.active=false;
+  sim.fast(1);
+  const W=sim.GRID_W;
+  let t=null;
+  for(const c of sim.grid){
+    if(!sim.roadLand(c)||c.type!=='grass'||c.road||c.build||c.roadSite)continue;
+    const idx=c.z*W+c.x;
+    const tree=sim.treePositions.some(p=>p.cell===idx&&(!sim.removedForest.has(p.id)||sim.saplings.has(p.id)));
+    if(!tree){t=c;break}
+  }
+  sim.resources.wood=50;
+  const planned=!!t&&sim.pave([t]);
+  const job=planned?sim.roadJobs.find(j=>j.x===t.x&&j.z===t.z):null;
+  const pendingOk=planned&&sim.excavations.length===0&&!!job&&t.roadSite&&!t.road&&!!t.roadSiteMesh&&sim.roadJobs.length===1&&sim.resources.wood===48;
+  let worker=null;
+  for(let i=0;i<2400&&!worker;i++){sim.stepWorld(.05);if(job.worker&&(job.worker.state==='toRoad'||job.worker.state==='workingRoad'))worker=job.worker}
+  const assigned=!!worker;
+  sim.save();
+  const raw=sim.savedRaw;
+  const loaded=boot(null,false,null,{savedRaw:raw}); simCount++;
+  const loadOk=loaded.load();
+  const lt=t?loaded.grid[t.z*W+t.x]:null;
+  const restored=loadOk&&lt&&lt.roadSite&&!!lt.roadSiteMesh&&loaded.roadJobs.length===1&&loaded.resources.wood===sim.resources.wood;
+  const loadedCancel=loaded.cancelRoadJobAt(t.x,t.z);
+  const loadedClean=loadedCancel&&loaded.roadJobs.length===0&&!lt.roadSite&&!lt.road&&!lt.roadSiteMesh&&loaded.spaceCompatReason('building',lt)===''&&loaded.travelCost(lt)===1&&loaded.spatialDiagnostics.count===0;
+  const woodBeforeOriginal=sim.resources.wood;
+  const cancelled=sim.cancelRoadJobAt(t.x,t.z);
+  const released=!!worker&&worker.job!==job&&worker.state==='idle'&&!sim.villagers.some(v=>v.job===job);
+  const originalClean=cancelled&&!t.roadSite&&!t.road&&!t.roadSiteMesh&&sim.roadJobs.length===0&&sim.villagers.every(v=>v.job!==job)&&sim.resources.wood===woodBeforeOriginal+2;
+  sim.fast(2);
+  check('T67.1 取消未完工道路：释放前往/施工中的居民、移除工地与 roadSite、退还 2 木材且可重新建造；施工中存档读回后同样可取消',
+    pendingOk&&assigned&&restored&&loadedClean&&released&&originalClean&&loaded.resources.wood===sim.resources.wood-2+2,
+    {pendingOk,assigned,restored,loadedCancel,loadedClean,cancelled,released,originalClean,wood:[woodBeforeOriginal,sim.resources.wood],workerState:worker?.state});
+}
+{
+  const sim=boot(); simCount++;
+  const W=sim.GRID_W;
+  const w=sim.grid[6*W+2],a=sim.grid[6*W+3],b=sim.grid[7*W+2],corner=sim.grid[7*W+3];
+  const valid=w&&a&&b&&corner&&w.type==='water'&&!w.road&&sim.roadLand(a)&&sim.roadLand(b)&&!a.road&&!b.road;
+  if(valid)corner.type='rock';
+  const route=valid?sim.roadPath({x:a.wx,z:a.wz},{x:b.wx,z:b.wz}):[];
+  sim.resources.wood=60;
+  const ok=valid&&route.length===3&&sim.pave(route);
+  const before=sim.roadJobs.length;
+  const bridgeCancel=ok&&sim.cancelRoadJobAt(w.x,w.z);
+  const bridgeRefund=bridgeCancel&&sim.resources.wood===56&&!w.roadSite&&!w.road&&!w.roadSiteMesh&&sim.roadJobs.length===before-1&&a.roadSite&&b.roadSite;
+  const landCancel=bridgeRefund&&sim.cancelRoadJobAt(a.x,a.z)&&sim.cancelRoadJobAt(b.x,b.z);
+  const allBack=landCancel&&sim.roadJobs.length===0&&sim.resources.wood===60&&!a.roadSite&&!b.roadSite&&!a.road&&!b.road&&!w.road&&!w.bridge;
+  check('T67.2 部分取消桥梁施工：水面桥格退还 6 木材而保留相邻陆地道路施工，再取消其余格后木材回到 60、无残留工地',
+    valid&&route.length===3&&ok&&bridgeCancel&&bridgeRefund&&allBack,
+    {valid,route:route.map(t=>[t.x,t.z]),ok,before,bridgeCancel,bridgeRefund,landCancel,allBack,wood:sim.resources.wood,jobs:sim.roadJobs.length});
 }
 
 {

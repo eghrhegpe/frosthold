@@ -4,6 +4,7 @@ const lessonTime=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'
 const lessonN=n=>Number(n.toFixed(1));
 const lessonButton=(cmd,label,cls='',attrs='')=>`<button class="${cls}" data-lesson="${cmd}" ${attrs}>${label}</button>`;
 function lessonPlanText(p){
+ if(p.id==='quarry')return ['采石备料',p.note];
  if(p.type==='plot'){
   const f=plotOutlook(lessonFieldCells(p)),gap=p.count-buildings.filter(b=>b.type==='plot').length;
   return ['扩到 '+p.count+' 格田','本次可添 '+f.added+' 格。'+plotOutlookText(f)+'。'+(gap>0?'还差 '+gap+' 格。':'')];
@@ -17,6 +18,7 @@ function lessonCost(p){
  return [c.wood?c.wood+' 木':'',c.stone?c.stone+' 石':''].filter(Boolean).join(' · ');
 }
 function lessonBlock(p){
+ if(p.id==='quarry'){if(lessonRockJobs(p).length)return '';return excavations.some(q=>!q.trees)||groundLots.some(l=>l.kind==='stone')?'等待已安排石料实际入库':'附近没有可达的地表岩石，请手工开采或建采石场。';}
  if(!p.type)return '';
  if(p.type==='plot')return lessonFieldCells(p).length?'':'没有更多合法耕地';
  const spot=lessonSpot(p);
@@ -30,9 +32,10 @@ function lessonCard(p){
   <header><strong>${title}</strong><span>${due?'建议现在':'建议 '+lessonTime(p.at)}</span></header>
   <p>${note}</p>
   ${p.type?`<div class="fl-between"><b>${lessonCost(p)}</b><span>可用 ${Math.floor(woodPolicy.available())} 木 · ${Math.floor(resources.stone)} 石</span></div>`:''}
+  ${p.id==='quarry'?`<div class="fl-between"><b>已入库石料 ${Math.floor(resources.stone)} / ${lessonStoneNeed()}</b><span>累计交付 ${Math.floor(deliveries.stone||0)}</span></div>`:''}
   ${extra}
   ${block?`<p class="fl-bad">${block}</p>`:''}
-  <div class="fl-actions">${lessonButton('order:'+p.id,p.type?(due?'按建议施工':'提前施工'):'执行','main',block?'disabled':'')}${p.type?lessonButton('pin:'+p.id,lessonPin===p.id?'收起标记':'看位置'):''}${lessonButton('skip:'+p.id,'略过','quiet')}</div>
+  <div class="fl-actions">${lessonButton('order:'+p.id,p.id==='quarry'?'安排采石':p.type?(due?'按建议施工':'提前施工'):'执行','main',block?'disabled':'')}${p.type||p.id==='quarry'?lessonButton('pin:'+p.id,lessonPin===p.id?'收起标记':'看位置'):''}${lessonButton('skip:'+p.id,'略过','quiet')}</div>
  </section>`;
 }
 function lessonPrompt(f,c){
@@ -153,6 +156,7 @@ function lessonDrawMark(cells,route){
 function lessonMark(p){
  lessonPin=p?.id||'';
  if(!p){if(lessonTiles)lessonTiles.visible=false;return}
+ if(p.id==='quarry'){lessonDrawMark(lessonRockJobs(p).map(q=>q.t),null);return;}
  if(p.type==='plot'){
   lessonDrawMark(lessonFieldCells(p).map(t=>footprintCells('plot',t.x,t.z,0)[0]).filter(Boolean),null);
   return;

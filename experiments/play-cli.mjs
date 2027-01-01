@@ -32,6 +32,7 @@ function usage(exitCode = 1) {
 
 真实玩家动作（与浏览器同规则、同扣料）:
   build <type> [x z [rot]]         下单建造；省略坐标自动选距中心最近的合法点
+  buildarea <type> <x1> <z1> <x2> <z2> [rot] 按矩形范围批量下单（顺序部分成功，逐格同 build 规则）
   demolish <id>                    拆除建筑/取消未完工工地
   pause <id> / resume <id>         暂停/恢复建筑
   priority <id> <1-3>              设置优先级
@@ -40,7 +41,9 @@ function usage(exitCode = 1) {
   stopat <id> <value|auto>         设置库存停产线；auto 恢复自动
   crop <id> <crop>                 设置农田品种（barley/beans）
   fallow <id> <on|off>             暂停/恢复播种
+  fieldauto <id>                   农田岗位恢复按面积自动分配
   forest <id> <cut|plant> <on|off> 开关护林小屋采伐/种植
+  species <id> <oak|pine>          设置护林小屋补种树种
   work <posts|haul|crops|move> <on|off> 切换作业开关
   step <秒> / advance <秒>         推进模拟时间（0.05s 的整数倍，单次最多 3600 秒）
 
@@ -174,6 +177,20 @@ if (cmd === 'fork') {
   const r = commitAction(api, state, { type: 'build', building: type, x, z, rot }, label);
   console.log(JSON.stringify({ ok: r.ok, ...r, action: { type: 'build', building: type, x, z, rot } }, null, 2));
   if (!r.ok) process.exitCode = 2;
+} else if (cmd === 'buildarea') {
+  const type = cmdArgs[0];
+  if (!type || cmdArgs.length < 5) throw new Error('buildarea 需要 <type> <x1> <z1> <x2> <z2> [rot]');
+  const x1 = parseNumber(cmdArgs[1], 'x1'), z1 = parseNumber(cmdArgs[2], 'z1');
+  const x2 = parseNumber(cmdArgs[3], 'x2'), z2 = parseNumber(cmdArgs[4], 'z2');
+  const rot = Number.isFinite(Number(cmdArgs[5])) ? Number(cmdArgs[5]) : 0;
+  const cells = [];
+  for (let z = Math.min(z1, z2); z <= Math.max(z1, z2); z++)
+    for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) cells.push({ x, z });
+  const action = { type: 'buildArea', building: type, cells, rot };
+  const label = `buildarea ${type} ${x1} ${z1} ${x2} ${z2} ${rot}`;
+  const r = commitAction(api, state, action, label);
+  console.log(JSON.stringify({ ok: r.ok, ...r, action }, null, 2));
+  if (!r.ok) process.exitCode = 2;
 } else if (cmd === 'demolish') {
   const id = parseNumber(cmdArgs[0], 'buildingId');
   const r = commitAction(api, state, { type: 'demolish', buildingId: id }, `demolish ${id}`);
@@ -216,10 +233,19 @@ if (cmd === 'fork') {
   const id = parseNumber(cmdArgs[0], 'buildingId'), fallow = parseOnOff(cmdArgs[1]);
   const r = commitAction(api, state, { type: 'setFallow', buildingId: id, fallow }, `fallow ${id} ${fallow}`);
   console.log(JSON.stringify({ ok: r.ok, ...r }, null, 2)); if (!r.ok) process.exitCode = 2;
+} else if (cmd === 'fieldauto') {
+  const id = parseNumber(cmdArgs[0], 'buildingId');
+  const r = commitAction(api, state, { type: 'setFieldAuto', buildingId: id }, `fieldauto ${id}`);
+  console.log(JSON.stringify({ ok: r.ok, ...r }, null, 2)); if (!r.ok) process.exitCode = 2;
 } else if (cmd === 'forest') {
   const id = parseNumber(cmdArgs[0], 'buildingId'), key = cmdArgs[1], enabled = parseOnOff(cmdArgs[2]);
   if (key !== 'cut' && key !== 'plant') throw new Error('forest key 需要 cut|plant');
   const r = commitAction(api, state, { type: 'setForestOption', buildingId: id, key, enabled }, `forest ${id} ${key} ${enabled}`);
+  console.log(JSON.stringify({ ok: r.ok, ...r }, null, 2)); if (!r.ok) process.exitCode = 2;
+} else if (cmd === 'species') {
+  const id = parseNumber(cmdArgs[0], 'buildingId'), species = cmdArgs[1];
+  if (species !== 'oak' && species !== 'pine') throw new Error('species 需要 oak|pine');
+  const r = commitAction(api, state, { type: 'setForestSpecies', buildingId: id, species }, `species ${id} ${species}`);
   console.log(JSON.stringify({ ok: r.ok, ...r }, null, 2)); if (!r.ok) process.exitCode = 2;
 } else if (cmd === 'work') {
   const key = cmdArgs[0], enabled = parseOnOff(cmdArgs[1]);

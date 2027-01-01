@@ -170,6 +170,7 @@ function lastEvent(sim, type) {
 {
   // 霜后收获：6 * (1-0.5) = 3
   const sim = boot();
+  sim.resources.tools=20; // isolate frost loss from tool-coverage yield
   sim.resources.frostExperiment = true;
   const b = ripePlot(sim);
   sim.seasonIndex = 2; sim.seasonTime = 84;
@@ -183,6 +184,7 @@ function lastEvent(sim, type) {
 
   // 未降霜（关闭）收获仍为 6
   const sim2 = boot();
+  sim2.resources.tools=20;
   const b2 = ripePlot(sim2);
   const lot2 = harvestOne(sim2, b2);
   check('F2.4 默认收获量保持 6', lot2 && near(lot2.amount, 6, 0.01), lot2 && lot2.amount);
@@ -198,6 +200,7 @@ function lastEvent(sim, type) {
 
   // 可配置损失比例
   const sim4 = boot();
+  sim4.resources.tools=20;
   sim4.resources.frostExperiment = true;
   sim4.p2.frost.config.loss = 0.25;
   const b4 = ripePlot(sim4);
@@ -211,6 +214,7 @@ function lastEvent(sim, type) {
   const sim = boot();
   sim.resources.frostExperiment = true;
   const b = ripePlot(sim);
+  sim.resources.tools=20; // isolate cover from tool-coverage yield
   sim.seasonIndex = 2; sim.seasonTime = 82;
   sim.resources.wood = 5;
   const before = sim.resources.wood;
@@ -259,6 +263,7 @@ function lastEvent(sim, type) {
   const b = ripePlot(sim);
   sim.seasonIndex = 2; sim.seasonTime = 84;
   sim.p2.frost.applyDamage();
+  sim.resources.tools=20; // explicitly save full-coverage yield fixture
   sim.save();
 
   const next = boot();

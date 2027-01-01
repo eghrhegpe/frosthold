@@ -5,6 +5,13 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs --check",
-    "test": "node tests/core.mjs"
+    "test": "node tests/core.mjs",
+    "test:economy:quick": "node tests/economy-conservation.mjs --quick",
+    "test:labor-ledger": "node tests/labor-ledger.mjs",
+    "test:zero-start": "node tests/zero-start.mjs",
+    "test:changed": "node tools/test-plan.mjs changed",
+    "test:quick": "node tools/test-plan.mjs quick",
+    "test:full": "node tools/test-plan.mjs full",
+    "test:release": "node tools/test-plan.mjs release"
   }
 }

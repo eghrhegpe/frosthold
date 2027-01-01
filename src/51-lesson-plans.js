@@ -7,16 +7,18 @@ const lessonPlans=[
  {id:'home2',at:360,type:'house',count:2,note:'第二座民居增加三张床。'},
  {id:'fuel',at:365,type:'woodcutter',note:'建劈柴场，把木材变成过冬木柴。'},
  {id:'timber',at:410,type:'lumber',count:2,note:'第二座护林小屋扩大木材来源；默认采伐与补种都开。'},
+ {id:'quarry',at:480,note:'没有初始石料。先选地表岩石开采，每块 5 石；备齐水磨、矿场、铁匠铺所需 28 石。必须由居民实际采掘并运回仓储，不会直接赠送。'},
  {id:'field20',at:605,type:'plot',count:20,note:'扩到二十格田；也可以先看粮仓和搬运是否跟得上。'},
  {id:'home3',at:720,type:'house',count:3,note:'第三座民居，继续按口粮和健康节奏接纳新居民。'},
- {id:'iron',at:740,type:'mine',note:'建矿场采铁，为工具和后续生产备料。'},
+ {id:'iron',at:740,type:'mine',note:'先准备 10 石料，建矿场采铁，为工具和后续生产备料。'},
  {id:'home4',at:1080,type:'house',count:4,note:'第四座民居增加床位。'},
- {id:'smith',at:1090,type:'blacksmith',note:'建铁匠铺，把矿石和木材做成工具。'},
+ {id:'smith',at:1090,type:'blacksmith',note:'准备 10 石料建铁匠铺，从实际矿石和木材锻造首件工具。'},
  {id:'field25',at:1320,type:'plot',count:25,note:'按人口和搬运能力扩到二十五格田。'},
  {id:'home5',at:1440,type:'house',count:5,note:'第五座民居，给聚落留出继续增长的空间。'},
  {id:'retire',at:1620,note:'第五年试着停采观察：农田、采集和仓储能否支撑聚落。'}
 ];
 function lessonPlanDone(p){
+ if(p.id==='quarry')return resources.stone>=lessonStoneNeed();
  if(p.id==='retire')return !buildings.some(b=>b.type==='gather'&&b.active!==false);
  return buildings.filter(b=>b.type===p.type).length>=(p.count||1);
 }
@@ -29,6 +31,24 @@ function lessonCandidateCells() {
   cells.push({x,z,d:Math.hypot(x+4,z-2),wx:t.wx,wz:t.wz});
  }
  return cells.sort((a,b)=>a.d-b.d||a.z-b.z||a.x-b.x);
+}
+// Remaining actual payments, not a lifetime delivery counter. A player who already
+// has enough stone needs no extra clearing; spending on other buildings may reopen advice.
+function lessonStoneNeed(){
+ return lessonPlans.filter(p=>['water','iron','smith'].includes(p.id)&&!lesson?.skipped?.[p.id]&&!lessonPlanDone(p)).reduce((n,p)=>n+(buildingDefs[p.type].cost.stone||0),0);
+}
+// Reuse the visible player clearing quote; pending jobs and in-transit stone are not stock.
+function lessonRockJobs(p){
+ const pending=excavations.filter(q=>!q.trees&&q.t?.type==='rock').reduce((n,q)=>n+q.stone,0)+groundLots.filter(l=>l.kind==='stone').reduce((n,l)=>n+l.amount,0);
+ const needed=Math.max(0,lessonStoneNeed()-resources.stone-pending),count=Math.ceil(needed/SURFACE_STONE);
+ if(!count)return [];
+ const tiles=grid.filter(t=>t.type==='rock').sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz)||a.z-b.z||a.x-b.x);
+ const jobs=[];
+ for(const job of clearingQuote(tiles,'quarry').jobs.values()){
+  if(!villagers.some(v=>readyWorker(v)&&rockApproach(job,v)))continue;
+  jobs.push(job);if(jobs.length>=count)break;
+ }
+ return jobs;
 }
 function lessonSpot(p){
  if(p.type==='plot')return null;
@@ -59,6 +79,11 @@ function lessonFieldCells(p){
 function lessonOrder(id){
  const p=lessonPlans.find(t=>t.id===id);
  if(!lesson||!p||lessonPlanDone(p))return false;
+ if(p.id==='quarry'){
+  const jobs=lessonRockJobs(p);if(!jobs.length)return false;
+  for(const job of jobs)queueClearJob(job);
+  message('已安排 '+jobs.length+' 块岩石开采，等待石料实际入库。');refreshHUD();return true;
+ }
  if(p.id==='retire'){
   for(const b of buildings)if(b.type==='gather')b.active=false;
   refreshHUD();return true;

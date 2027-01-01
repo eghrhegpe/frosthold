@@ -15,3 +15,6 @@ _serve_viewer/
 
 # Python 缓存
 __pycache__/
+
+# Local test evidence (never commit logs or cached results).
+.test-receipts/

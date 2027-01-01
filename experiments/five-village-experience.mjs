@@ -47,7 +47,7 @@ function boot(seed) {
   math.random = () => { rs = (Math.imul(rs, 1664525) + 1013904223) >>> 0; return rs / 4294967296; };
   const els = new Map();
   const store = new Map();
-  const location = { search: '', pathname: '/', hash: '', reload() {} };
+  const location = { search: `?new=1&seed=${seed >>> 0}`, pathname: '/', hash: '', reload() {} };
   const doc = {
     getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },
     querySelectorAll() { return []; }, querySelector() { return null; },

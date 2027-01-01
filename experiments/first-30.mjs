@@ -8,6 +8,9 @@ const sum=(items,fn)=>items.reduce((a,b)=>a+fn(b),0);
 
 export function runCampaign(boot,seed,variant='base',verbose=false,report=null,quota=null,quiet=false){
  let s=boot(seed,true);
+ assert.equal(s.resources.stone,0,'new challenge must not receive stone');
+ assert.equal(s.resources.tools,0,'new challenge must not receive tools');
+ assert.equal(s.deliveries.stone,0);assert.equal(s.deliveries.tools,0);
  const initialGrain=s.totalGrain();
  if(seed)s.routeSeed=seed;
  let plans=s.lessonPending().map(p=>({...p}));
@@ -95,6 +98,7 @@ function contracts(boot){
  assert(s.lesson&&s.challengeActive);
  const same=boot(11);
  assert(!same.lesson&&!same.challengeActive);
+ for(const sim of [s,same]){assert.equal(sim.resources.stone,0);assert.equal(sim.resources.tools,0);assert.equal(sim.resources.wood,28);assert.equal(sim.deliveries.stone,0);assert.equal(sim.deliveries.tools,0);}
  assert(s.saveSlot===same.saveSlot,'task must share the world save slot');
  assert(s.buildings.length===same.buildings.length,'default world must have same starter buildings');
  assert(s.grid.map(t=>t.type).join('')===same.grid.map(t=>t.type).join(''),'default world terrain must match');
@@ -123,6 +127,14 @@ function contracts(boot){
   if(p.type==='plot')assert(s.lessonFieldCells(p).length>0||s.buildings.filter(b=>b.type==='plot').length>=p.count);
   else assert(s.lessonSpot(p),'no legal spot for '+p.id);
  }
+ // The new optional lesson must create ordinary clearing jobs, not any inventory.
+ const fresh=boot(11,true),quarry=fresh.lessonPlans.find(p=>p.id==='quarry');
+ assert.ok(quarry&&!fresh.lessonPlanDone(quarry)&&fresh.lessonOrder(quarry.id));
+ assert.equal(fresh.resources.stone,0);assert.equal(fresh.deliveries.stone,0);
+ assert.ok(!fresh.lessonPlanDone(quarry));
+ for(let i=0;i<3600&&!fresh.lessonPlanDone(quarry);i++)fresh.stepWorld(.05);
+ assert.ok(fresh.lessonPlanDone(quarry)&&fresh.deliveries.stone>=30);
+ assert.equal(fresh.resources.tools,0);
  console.log('lesson30 OK · attached task shares world/save, detach keeps world, legacy lesson save loads');
 }
 

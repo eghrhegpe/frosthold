@@ -62,7 +62,7 @@ function workSpots(v){
  const spots=[];
  for(const w of villagers){
   if(w===v)continue;
-  if(['working','building','clearingSite','workingRock'].includes(w.state))spots.push(w);
+  if(['working','building','clearingSite','workingRock','workingRoad'].includes(w.state))spots.push(w);
   else if(['toWork','toBuild','toRock','toSite'].includes(w.state)&&w.path?.length)spots.push(w.path.at(-1));
  }
  return spots;

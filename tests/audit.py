@@ -519,8 +519,12 @@ def scenario_tools(pw, url):
         w0 = page.evaluate("() => window.__frost.resources.wood")
         choose_build_card('road', 'land')
         page.mouse.click(c["sx"], c["sy"]); page.wait_for_timeout(200)
-        st = page.evaluate("() => ({road: window.__frost.grid[%d*22+%d].road, wood: window.__frost.resources.wood})" % (c["gz"], c["gx"]))
-        check("S11.6 road click paves the tile for 2 wood", st["road"] is True and abs((w0 - st["wood"]) - 2) < 0.01, (st, w0))
+        st = page.evaluate("() => ({road: window.__frost.grid[%d*22+%d].road, site: window.__frost.grid[%d*22+%d].roadSite, jobs: window.__frost.roadJobs.length, wood: window.__frost.resources.wood})" % (c["gz"], c["gx"], c["gz"], c["gx"]))
+        check("S11.6 road click deducts 2 wood and queues a construction site instead of instant paving",
+              st["site"] is True and st["road"] is False and st["jobs"] >= 1 and abs((w0 - st["wood"]) - 2) < 0.01, (st, w0))
+        page.evaluate("() => window.__frost.fast(90)")
+        st2 = page.evaluate("() => ({road: window.__frost.grid[%d*22+%d].road, site: window.__frost.grid[%d*22+%d].roadSite, mesh: !!window.__frost.grid[%d*22+%d].roadMesh})" % (c["gz"], c["gx"], c["gz"], c["gx"], c["gz"], c["gx"]))
+        check("S11.6b idle villager finishes the road and tile becomes a real road", st2["road"] is True and st2["site"] is False and st2["mesh"] is True, st2)
     check("S11.7 no page errors", len(errs) == 0, errs[:3])
     b.close(); ctx.close()
 
