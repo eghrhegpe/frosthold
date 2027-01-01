@@ -15,7 +15,7 @@
 
 ## 收据与失效
 
-选测负责选择要实际验证的风险；未选择的组标记为 not selected，不算 pass。收据/日志/锁/历史统计共享存放在 Git 公共目录 `.git/frosthold-test-cache/`（不入 Git），因此多个 worktree 只要输入指纹一致即可互相复用；changed/quick 默认复用，`--no-reuse`、full、release 强制实际执行。集成基线**不**放在共享缓存，只存主 worktree 的 `.test-integration/main-baseline.json`，普通 worktree 只读、不能推进。预算组（`noReuse`）与外部浏览器组每次实际执行，不计算哈希也不写缓存凭证。
+选测负责选择要实际验证的风险；未选择的组标记为 not selected，不算 pass。共享测试 oracle 的确证反向消费者用规则 `deferGroups` 标明：普通 changed 先执行相关短消费者（balance → economy-quick/rules，含原先漏登的 house-upgrade；accounting → economy-quick/labor-ledger），受影响的 core/EC 长组另列 `pending-formal-gate`（包含路径、要求的 full/release 阶段与估时），不算已验证、缓存命中或成功收据；等价 oracle 继续执行原 core T59，并明确配对 1/5/10 年仍待 release。已选组不会重复列为 pending；full/release 按原命令重新执行全部正式测试，不复用旧收据。长组实际依赖哈希仍包含这些 oracle，字节变化使旧键失效。收据/日志/锁/历史统计共享存放在 Git 公共目录 `.git/frosthold-test-cache/`（不入 Git），因此多个 worktree 只要输入指纹一致即可互相复用；changed/quick 默认复用，`--no-reuse`、full、release 强制实际执行。集成基线**不**放在共享缓存，只存主 worktree 的 `.test-integration/main-baseline.json`，普通 worktree 只读、不能推进。预算组（`noReuse`）与外部浏览器组每次实际执行，不计算哈希也不写缓存凭证。
 
 收据记录实际命令、种子/年份/模式范围、执行源提交/树/dirty/变化路径、依赖输入 SHA256、运行环境/配置指纹（含 Python 版本）、执行时间与退出码、日志及其 SHA256。共享拼接运行时的测试仍保守使用完整非文档输入闭包；只有经代码核对并显式声明 `cacheInputs` 的组（当前 `selector`、`python-contracts`、独立 `worker` t64 契约）才按声明文件集计算指纹。`tests/test-matrix.json` 的 `reference` 定义参考套件（full 全部 Node 组 + 17 个浏览器短组，不含重复 aggregate browser 与 release-*），用于时间加权诊断。
 

@@ -464,6 +464,10 @@
         ],
         [
           "node",
+          "tests/house-upgrade.mjs"
+        ],
+        [
+          "node",
           "tests/verify_trade_r5.mjs"
         ]
       ],
@@ -1478,12 +1482,23 @@
       "reason": "known research-only industry economics scripts and evidence outputs; short syntax/schema checks, not a simulation gate"
     },
     {
-      "match": "^experiments/(economy-accounting|labor-ledger|labor-capacity|labor-capacity-report)\\.mjs$",
+      "match": "^experiments/economy-accounting\\.mjs$",
       "groups": [
         "economy-quick",
         "labor-ledger"
       ],
-      "reason": "economy/labor experiments"
+      "deferGroups": [
+        "economy-full"
+      ],
+      "reason": "accounting oracle used by quick and long economy tests, woodcutter/mine and labor ledger"
+    },
+    {
+      "match": "^experiments/(labor-ledger|labor-capacity|labor-capacity-report)\\.mjs$",
+      "groups": [
+        "economy-quick",
+        "labor-ledger"
+      ],
+      "reason": "labor experiments"
     },
     {
       "match": "^experiments/game-api\\.mjs$",
@@ -1528,7 +1543,7 @@
       "reason": "challenge tutorial experiment"
     },
     {
-      "match": "^tests/(core\\.mjs|equivalence\\.mjs|intent-audit\\.mjs|posts\\.mjs)$",
+      "match": "^tests/(core\\.mjs|intent-audit\\.mjs|posts\\.mjs)$",
       "groups": [
         "selector",
         "budget",
@@ -1536,6 +1551,19 @@
         "core"
       ],
       "reason": "core regression suite edits"
+    },
+    {
+      "match": "^tests/equivalence\\.mjs$",
+      "groups": [
+        "selector",
+        "budget",
+        "challenge-contract",
+        "core"
+      ],
+      "deferGroups": [
+        "release-longrun"
+      ],
+      "reason": "core T59 and paired 1/5/10-year longrun share simulation projection and diff oracle; keep core gate"
     },
     {
       "match": "^tests/(free-reference(\\.test)?\\.mjs|golden\\.meta\\.json)$",
@@ -1623,9 +1651,14 @@
     {
       "match": "^tests/balance-contracts\\.mjs$",
       "groups": [
-        "economy-quick"
+        "economy-quick",
+        "rules"
       ],
-      "reason": "single test-side balance contract for tuning values"
+      "deferGroups": [
+        "core",
+        "economy-full"
+      ],
+      "reason": "balance oracle used by quick/long economy, housing/house upgrade, family, market and core regression"
     },
     {
       "match": "^tests/tool-coverage\\.mjs$",
@@ -1769,7 +1802,7 @@
       "reason": "worker pool tests"
     },
     {
-      "match": "^tests/(verify_|granary-upgrade\\.mjs$)",
+      "match": "^tests/(verify_|(granary|house)-upgrade\\.mjs$)",
       "groups": [
         "rules"
       ],
