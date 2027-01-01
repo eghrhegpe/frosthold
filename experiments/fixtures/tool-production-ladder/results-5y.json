@@ -1,6 +1,6 @@
 {
   "kind": "tool-production-ladder-legal-3y-not-golden",
-  "generatedAt": "2027-01-01T17:10:20.966Z",
+  "generatedAt": "2027-01-01T17:32:46.125Z",
   "policy": {
     "sustainable": true,
     "targetPopulation": 8,
@@ -27,7 +27,7 @@
       "years": 5,
       "horizon": 1800,
       "targetPop": 8,
-      "wallSeconds": 12.8,
+      "wallSeconds": 14.7,
       "first": {
         "gatherComplete": {
           "time": 4.25,
@@ -131,6 +131,9 @@
           ]
         }
       ],
+      "growthSeconds": {
+        "housing": 1440
+      },
       "bootstrapEnd": {
         "time": 360,
         "resources": {
@@ -1240,7 +1243,7 @@
           "reason": "工具产业等待合法选址/实际材料交付"
         }
       ],
-      "nativeSaveSha256": "8fefa0299faee598c095a7f3756c616ea2a3e5406426f18b93aa8e2e4d3fabcb"
+      "nativeSaveSha256": "64f3e5c0ff83b0f514d0a47e59c46b5b8c5dad333d6610360a56369f94546c0a"
     },
     {
       "seed": 11,
@@ -1248,7 +1251,7 @@
       "years": 5,
       "horizon": 1800,
       "targetPop": 8,
-      "wallSeconds": 13.2,
+      "wallSeconds": 14.8,
       "first": {
         "gatherComplete": {
           "time": 4.25,
@@ -1357,6 +1360,9 @@
           ]
         }
       ],
+      "growthSeconds": {
+        "housing": 1440
+      },
       "bootstrapEnd": {
         "time": 360,
         "resources": {
@@ -2551,7 +2557,7 @@
           "reason": "工具产业等待合法选址/实际材料交付"
         }
       ],
-      "nativeSaveSha256": "89c20ce5438fa985a51579be9144d7fc0c39de698e7766381e52f6c00427e804"
+      "nativeSaveSha256": "ccd386fc7af405595dd21f72434685c2bacae451a9b2444d5077472662a28aef"
     },
     {
       "seed": 11,
@@ -2559,7 +2565,7 @@
       "years": 5,
       "horizon": 1800,
       "targetPop": 8,
-      "wallSeconds": 12,
+      "wallSeconds": 14.6,
       "first": {
         "gatherComplete": {
           "time": 4.25,
@@ -2692,6 +2698,10 @@
           ]
         }
       ],
+      "growthSeconds": {
+        "housing": 1388,
+        "ready": 52
+      },
       "bootstrapEnd": {
         "time": 360,
         "resources": {
@@ -4180,7 +4190,7 @@
           "reason": "暂停扩房与重工业，先留口粮和冬储"
         }
       ],
-      "nativeSaveSha256": "afd6c842c1a6cf70c905e5314153137cf2eccdffd418e6588c236dacc2cd646f"
+      "nativeSaveSha256": "1685debcee1b15fd4c9d8585a372733cda2ec1fba8e76ae9af8ac3ebfc540189"
     },
     {
       "seed": 37,
@@ -4188,7 +4198,7 @@
       "years": 5,
       "horizon": 1800,
       "targetPop": 8,
-      "wallSeconds": 12.5,
+      "wallSeconds": 13.9,
       "first": {
         "gatherComplete": {
           "time": 4.25,
@@ -4292,6 +4302,9 @@
           ]
         }
       ],
+      "growthSeconds": {
+        "housing": 1440
+      },
       "bootstrapEnd": {
         "time": 360,
         "resources": {
@@ -5389,7 +5402,7 @@
           "reason": "工具产业等待合法选址/实际材料交付"
         }
       ],
-      "nativeSaveSha256": "59c802bffd592849e67edd211484302c8bef365e684946a9ae2f54ee66a24745"
+      "nativeSaveSha256": "192474cad5cb6e0ed230b7fc5894ac3d04ac4b2e08f9d26640942324835eeee1"
     },
     {
       "seed": 37,
@@ -5397,7 +5410,7 @@
       "years": 5,
       "horizon": 1800,
       "targetPop": 8,
-      "wallSeconds": 12,
+      "wallSeconds": 13.6,
       "first": {
         "gatherComplete": {
           "time": 4.25,
@@ -5506,6 +5519,9 @@
           ]
         }
       ],
+      "growthSeconds": {
+        "housing": 1440
+      },
       "bootstrapEnd": {
         "time": 360,
         "resources": {
@@ -6712,7 +6728,7 @@
           "reason": "工具产业等待合法选址/实际材料交付"
         }
       ],
-      "nativeSaveSha256": "6adb5f43a42ed1f982cbc9ece54139fe5ec1983eacd196918cd6313cb4013200"
+      "nativeSaveSha256": "8ef5c760b1cc63074c645a4d549f619c20f6f0b9b5e41d65f37892efe30f5b1c"
     },
     {
       "seed": 37,
@@ -6720,7 +6736,7 @@
       "years": 5,
       "horizon": 1800,
       "targetPop": 8,
-      "wallSeconds": 12,
+      "wallSeconds": 14,
       "first": {
         "gatherComplete": {
           "time": 4.25,
@@ -6853,6 +6869,10 @@
           ]
         }
       ],
+      "growthSeconds": {
+        "housing": 1388,
+        "ready": 52
+      },
       "bootstrapEnd": {
         "time": 360,
         "resources": {
@@ -8361,7 +8381,7 @@
           "reason": "等待真实工地完工，保留现有生产劳力"
         }
       ],
-      "nativeSaveSha256": "4cbeb015e57ac5ffc130f4b12a6f98de7fa9e18cfac8c1a03e2ecfa1aa250bf0"
+      "nativeSaveSha256": "43f087ae72101eb33d322bddcf82cd1be0e2439b39e7c0c7692c61c4a315411d"
     },
     {
       "seed": 7,
@@ -8369,7 +8389,7 @@
       "years": 5,
       "horizon": 1800,
       "targetPop": 8,
-      "wallSeconds": 12,
+      "wallSeconds": 14,
       "first": {
         "gatherComplete": {
           "time": 4.25,
@@ -8474,6 +8494,9 @@
           ]
         }
       ],
+      "growthSeconds": {
+        "housing": 1440
+      },
       "bootstrapEnd": {
         "time": 360,
         "resources": {
@@ -9638,7 +9661,7 @@
           "reason": "工具产业等待合法选址/实际材料交付"
         }
       ],
-      "nativeSaveSha256": "b9b81fa1746b60fac13b223e7f491a072e0bec99309b7312da864568bdd931dd"
+      "nativeSaveSha256": "ca485bc548a4b8ea459e5d5566e0c1299debedf83d860d82434486ed6fb8ea7e"
     },
     {
       "seed": 7,
@@ -9646,7 +9669,7 @@
       "years": 5,
       "horizon": 1800,
       "targetPop": 8,
-      "wallSeconds": 13.5,
+      "wallSeconds": 15,
       "first": {
         "gatherComplete": {
           "time": 4.25,
@@ -9754,6 +9777,9 @@
           ]
         }
       ],
+      "growthSeconds": {
+        "housing": 1440
+      },
       "bootstrapEnd": {
         "time": 360,
         "resources": {
@@ -10929,7 +10955,7 @@
           "reason": "工具产业等待合法选址/实际材料交付"
         }
       ],
-      "nativeSaveSha256": "36a33ce9741db22e7e64a51b55cb8937d626b4833681018802607e078ac9ae2c"
+      "nativeSaveSha256": "14adb2d3816f142648a76d32d1d8bbd640bc931533b964f3a13294905c58751c"
     },
     {
       "seed": 7,
@@ -10937,7 +10963,7 @@
       "years": 5,
       "horizon": 1800,
       "targetPop": 8,
-      "wallSeconds": 11.9,
+      "wallSeconds": 14.9,
       "first": {
         "gatherComplete": {
           "time": 4.25,
@@ -11071,6 +11097,10 @@
           ]
         }
       ],
+      "growthSeconds": {
+        "housing": 1388,
+        "ready": 52
+      },
       "bootstrapEnd": {
         "time": 360,
         "resources": {
@@ -12571,7 +12601,7 @@
           "reason": "现有供给与目标优先，等待实际生产/入库"
         }
       ],
-      "nativeSaveSha256": "4a2cb7345f035ccf2b6e7d93b975e9b64b711523d8cdfdbdb20b538fb4d8246e"
+      "nativeSaveSha256": "50865349e7e6d79dd81d5d0053d8a67bf82a7f6def81e465f1640d3f7074be1b"
     }
   ]
 }
