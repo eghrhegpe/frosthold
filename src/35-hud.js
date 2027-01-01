@@ -11,17 +11,25 @@ function growthFoodHorizon(){
 function growthFoodSafe(){
  try{return foodOutlook(Math.max(0,(resources.food??0)-GROWTH_FOOD_RESERVE),villagers.length+1).safe;}catch(e){return true}
 }
-// 自然增长三态阻断原因（判定顺序与 50-world-step 的复合条件一致：住房→食物→健康）。
-// 只做解释，不改变任何阈值、计时、扣粮与生成延迟。
+// 共享普通自然增长的四道门槛：保持实际 tick 的短路顺序和阈值。
+// 这里只决定「是否可推进自然增长计时器」；家庭、移民模式、最终接纳事务各自保持原规则。
+function naturalGrowthStatus(){
+ if(!(villagers.length<popCap()))return 'housing';
+ if(!(resources.food>=20))return 'food';
+ if(!growthFoodSafe())return 'forecast';
+ if(!p2.wellbeing.allowsGrowth())return 'health';
+ return 'ready';
+}
 function growthBlockReason(){
- if(villagers.length>=popCap())return {code:'housing',text:`住房已满：${villagers.length}/${popCap()}，完工新民居后才能继续增长。`};
+ const status=naturalGrowthStatus();
+ if(status==='housing')return {code:'housing',text:`住房已满：${villagers.length}/${popCap()}，完工新民居后才能继续增长。`};
  const food=resources.food??0;
- if(food<20)return {code:'food',text:`存粮不足：当前 ${Math.floor(food)}，自然增长至少需要 20 食物。`};
- if(!growthFoodSafe()){
+ if(status==='food')return {code:'food',text:`存粮不足：当前 ${Math.floor(food)}，自然增长至少需要 20 食物。`};
+ if(status==='forecast'){
   const horizon=growthFoodHorizon(),need=GROWTH_FOOD_RESERVE+foodHorizon(horizon,1e9,villagers.length+1).cost;
   return {code:'food',text:`存粮撑不到下茬收获：当前 ${Math.floor(food)}，新增 1 人要先扣 10 口粮，并撑过约 ${Math.ceil(horizon)} 秒（约需 ${Math.ceil(need)} 食物，含收获/搬运缓冲）。`};
  }
- if(!p2.wellbeing.allowsGrowth())return {code:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
+ if(status==='health')return {code:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
  return {code:'ready',text:''};
 }
 // Phase 3.4：barn 仓库是独立食物仓（与粮仓同一套存储/搬运/消耗/存档逻辑）。
