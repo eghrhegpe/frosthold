@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Read-only duplicate-test scanner. The standard is documented in docs/test-dedup-standard.md.
-// Blocking: duplicate normalized test title across files/blocks, or identical callback body inside one file.
-// Review-only: identical/similar callback bodies across files (parallel fixtures may be intentional).
+// Heuristic search, not a JS parser. Blocking: duplicate normalized test title (identity conflict).
+// Review-only: identical/similar callback bodies (same-file or cross-file); never auto-delete.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -26,8 +26,11 @@ const findMatchingParen=(src,open)=>{
  }
  return -1;
 };
-const stripComments=src=>{
- let out='',i=0,quote=null;
+// Whitespace outside strings is ignored; string/template literal bytes are preserved exactly.
+// This is a lightweight lexical pass (not a JS parser): regex literals/template expressions are approximate.
+const normalizeBody=src=>{
+ let out='',i=0,quote=null,pendingSpace=false;
+ const isWord=c=>!!c&&/[A-Za-z0-9_$]/.test(c);
  while(i<src.length){
   const c=src[i],n=src[i+1];
   if(quote){
@@ -36,8 +39,11 @@ const stripComments=src=>{
    if(c===quote)quote=null;
    i++;continue;
   }
-  if(c==='/'&&n==='/'){while(i<src.length&&src[i]!=='\n')i++;continue;}
-  if(c==='/'&&n==='*'){i+=2;while(i<src.length&&!(src[i]==='*'&&src[i+1]==='/'))i++;i+=2;continue;}
+  if(c==='/'&&n==='/'){while(i<src.length&&src[i]!=='\n')i++;pendingSpace=true;continue;}
+  if(c==='/'&&n==='*'){i+=2;while(i<src.length&&!(src[i]==='*'&&src[i+1]==='/'))i++;i+=2;pendingSpace=true;continue;}
+  if(/\s/.test(c)){pendingSpace=true;i++;continue;}
+  if(pendingSpace&&out&&isWord(out.at(-1))&&isWord(c))out+=' ';
+  pendingSpace=false;
   if(c==='\''||c==='"'||c==='`')quote=c;
   out+=c;i++;
  }
@@ -45,7 +51,7 @@ const stripComments=src=>{
 };
 const hash=s=>crypto.createHash('sha1').update(s).digest('hex').slice(0,16);
 const normalizeTitle=s=>s.replace(/\s+/g,' ').trim();
-const titleCore=s=>normalizeTitle(s).replace(/^[A-Za-z][A-Za-z0-9]*(?:[._-][A-Za-z0-9]+)*\s+/,'').toLowerCase();
+const titleCore=s=>{const n=normalizeTitle(s),m=n.match(/^[A-Z][A-Z0-9]{0,5}\d+(?:[._]\d+)*[a-z]?(?:\s+|$)/);return (m?n.slice(m[0].length):n).toLowerCase();};
 
 export function extractTests(source,file='<inline>'){
  const tests=[];
@@ -60,9 +66,8 @@ export function extractTests(source,file='<inline>'){
   const args=source.slice(open+1,close);
   const afterName=args.slice(args.indexOf(m[2]+m[3]+m[2])+m[3].length+2).replace(/^\s*,\s*/,'').trimStart();
   const isBlock=/^(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>|^function\b/.test(afterName);
-  const body=isBlock?stripComments(afterName).replace(/\s+/g,' ').trim():'';
-  const compact=body.replace(/\s+/g,'');
-  tests.push({file,line,name,core:titleCore(name),isBlock,body,compact,h:isBlock?hash(compact):''});
+  const body=isBlock?normalizeBody(afterName):'';
+  tests.push({file,line,name,core:titleCore(name),isBlock,body,h:isBlock?hash(body):''});
  }
  return tests;
 }
@@ -82,9 +87,11 @@ export function scanTests(tests){
  }
  for(const [h,loc] of byHash){
   if(loc.length<2)continue;
-  const files=new Set(loc.map(x=>x.file));
-  if(files.size===1)blocking.push({code:'DUP-BODY-SAME-FILE',name:loc[0].name,locations:loc.map(x=>`${x.file}:${x.line}`)});
-  else review.push({code:'REVIEW-BODY-CROSS-FILE',name:loc[0].name,locations:loc.map(x=>`${x.file}:${x.line}`)});
+  const byFile=new Map();
+  for(const x of loc){if(!byFile.has(x.file))byFile.set(x.file,[]);byFile.get(x.file).push(x);}
+  const locs=loc.map(x=>`${x.file}:${x.line}`);
+  for(const [file,items] of byFile)if(items.length>1)review.push({code:'REVIEW-BODY-SAME-FILE',name:items[0].name,locations:items.map(x=>`${x.file}:${x.line}`)});
+  if(byFile.size>1)review.push({code:'REVIEW-BODY-CROSS-FILE',name:loc[0].name,locations:locs});
  }
  // Near-duplicate review only: token 4-gram Jaccard on callback blocks.
  const blocks=tests.filter(t=>t.isBlock&&t.body.length>=120).map(t=>{
@@ -112,7 +119,7 @@ export function formatReport(r){
  const lines=[];
  for(const x of r.blocking)lines.push(`BLOCK ${x.code} ${x.name} :: ${x.locations.join(', ')}`);
  for(const x of r.review)lines.push(`REVIEW ${x.code} ${x.name}${x.similarity?` (${x.similarity})`:''} :: ${x.locations.join(', ')}`);
- lines.push(`DEDUPE-SCAN tests=${r.tests.length} callbacks=${r.tests.filter(t=>t.isBlock).length} blocking=${r.blocking.length} review=${r.review.length}`);
+ lines.push(`DEDUPE-SCAN recognized-declarations=${r.tests.length} callbacks=${r.tests.filter(t=>t.isBlock).length} blocking=${r.blocking.length} review=${r.review.length} (heuristic; not full JS coverage)`);
  return lines.join('\n');
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){

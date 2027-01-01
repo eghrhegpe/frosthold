@@ -167,4 +167,4 @@ node tests/core.mjs --serial-core
 
 ## 测试去重扫描
 
-针对重复测试新增只读扫描标准：`node tools/dedupe-scan.mjs`（`npm run test:dupes`），判定级别、复核流程和归属规则见 `docs/test-dedup-standard.md`。当前扫描 `blocking=0`；跨文件平行契约只报 `REVIEW`，不自动删除。`tests/test-plan.mjs` 增加对应契约校验（44/44）。
+针对重复测试新增只读扫描标准：`node tools/dedupe-scan.mjs`（`npm run test:dupes`），判定级别、复核流程和归属规则见 `docs/test-dedup-standard.md`。当前已识别声明扫描 `blocking=0`（仅标题身份冲突阻断）；同文件/跨文件回调体重复和相似度只报 `REVIEW`，不自动删除，也不代表语义重复。`tests/test-plan.mjs` 增加对应契约校验（44/44）。

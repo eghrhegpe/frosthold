@@ -358,14 +358,24 @@ test('worker group covers T6.4 cache and CPU budget contracts; CPU diagnostics w
  assert.ok(!resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:1,cacheEligibleSeconds:1,cacheHitRate:1},summaries:[],history:[],cpuWaitMs:10,cpuBudget:{slots:4,parallelism:4}}).some(x=>x.code.startsWith('cpu-budget')));
 });
 
-test('dedupe scan blocks true duplicate test names and same-file bodies, keeps cross-file analogs as review',()=>{
+test('dedupe scan preserves string bytes, narrows ID stripping, and reports same-file and cross-file bodies as review',()=>{
  const repoRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
  const sameName=[...extractTests("check('FC8 same contract',()=>{assert.ok(1)});",'tests/a.mjs'),...extractTests("check('FC8 same contract',()=>{assert.ok(1)});",'tests/b.mjs')];
- const r1=scanTests(sameName);assert.ok(r1.blocking.some(x=>x.code==='DUP-NAME'));
- const sameBody=[...extractTests("check('one',()=>{assert.equal(1+1,2)});",'tests/a.mjs'),...extractTests("check('two',()=>{assert.equal(1 + 1, 2)});",'tests/a.mjs')];
- const r2=scanTests(sameBody);assert.ok(r2.blocking.some(x=>x.code==='DUP-BODY-SAME-FILE'));
- const cross=[...extractTests("check('MS1 mine',()=>{assert.equal(1+1,2)});",'tests/mine-speed.mjs'),...extractTests("check('WS1 wood',()=>{assert.equal(1+1,2)});",'tests/woodcutter-speed.mjs')];
- const r3=scanTests(cross);assert.equal(r3.blocking.length,0);assert.ok(r3.review.some(x=>x.code==='REVIEW-BODY-CROSS-FILE'));
+ assert.ok(scanTests(sameName).blocking.some(x=>x.code==='DUP-NAME'));
+ const strA=extractTests("check('space',()=>{assert.equal(result, \"a b\")});",'tests/a.mjs')[0];
+ const strB=extractTests("check('nospace',()=>{assert.equal(result, \"ab\")});",'tests/a.mjs')[0];
+ assert.notEqual(strA.h,strB.h);
+ const spA=extractTests("check('spacing',()=>{assert.equal(1+1,2)});",'tests/a.mjs')[0];
+ const spB=extractTests("check('spacing2',()=>{assert.equal(1 + 1, 2)});",'tests/a.mjs')[0];
+ assert.equal(spA.h,spB.h);
+ for(const [name,core] of [['MS7 produces ore','produces ore'],['WS7 produces ore','produces ore'],['Mining produces ore','mining produces ore'],['Forestry produces ore','forestry produces ore']])assert.equal(extractTests(`check('${name}',()=>{})`,'tests/x.mjs')[0].core,core);
+ const combined=[
+  ...extractTests("check('first',()=>{assert.equal(1+1,2)});",'tests/a.mjs'),
+  ...extractTests("check('second',()=>{assert.equal(1 + 1, 2)});",'tests/a.mjs'),
+  ...extractTests("check('third',()=>{assert.equal(1+1,2)});",'tests/b.mjs')
+ ];
+ const r=scanTests(combined);assert.equal(r.blocking.length,0);
+ assert.ok(r.review.some(x=>x.code==='REVIEW-BODY-SAME-FILE'));assert.ok(r.review.some(x=>x.code==='REVIEW-BODY-CROSS-FILE'));
  const live=scanFiles(repoRoot);assert.equal(live.blocking.length,0,JSON.stringify(live.blocking));
 });
 console.log(`TEST PLAN CONTRACTS ${passed}/${passed} passed`);
