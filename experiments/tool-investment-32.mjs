@@ -13,6 +13,7 @@ const args=process.argv.slice(2);
 const param=k=>args.find(a=>a.startsWith('--'+k+'='))?.split('=').slice(1).join('=');
 const fixturePath=param('snapshot')||path.resolve(import.meta.dirname,'fixtures/warehouse-fixture-seed77-12y.json');
 const seconds=Number(param('seconds')||360);
+const warmSeconds=Number(param('warm')||0);
 const arms=(param('arms')||'no_tool,single').split(',').filter(Boolean);
 const outPath=param('out')||path.resolve(import.meta.dirname,'fixtures/tool-investment-32/results.json');
 const raw=fs.readFileSync(fixturePath,'utf8');
@@ -35,15 +36,57 @@ function sectorOf(role){
 const OUT_KEYS=['food','grain','flour','bread','wood','firewood','stone','ore','tools','leather','clothes'];
 const physical=sim=>Object.fromEntries(['food','wood','stone','ore','tools','grain','flour','bread','firewood','leather','clothes'].map(k=>[k,round(sim.resources[k]??0)]));
 
+// Legal low-tool fork: advance the fixture after legally deactivating the mine/blacksmith.
+// No resources are edited; the resulting native save is the only branch root.
+let branchRaw=raw,warm=null;
+if(warmSeconds>0){
+ const {sim,api}=bootGame(77,{nativeRaw:raw,tutorial:false});
+ const warmActions=[];
+ const before={time:round(sim.gameTime),tools:round(sim.resources.tools||0,2),wear:round(sim.resources.toolWear||0,2),food:round(sim.resources.food||0,2),wood:round(sim.resources.wood||0,2),pop:sim.villagers.length};
+ for(const b of sim.buildings.filter(b=>['mine','blacksmith'].includes(b.type)&&!b.removed)){
+  if(b.active!==false){const r=api.execute({type:'setActive',buildingId:b.id,active:false});assert.ok(r.ok,JSON.stringify(r));warmActions.push({t:round(sim.gameTime,2),action:{type:'setActive',buildingId:b.id,active:false},ok:true});}
+ }
+ for(let t=0;t<warmSeconds;t++){const r=api.advance(1);assert.ok(r.ok,JSON.stringify(r));}
+ const snap=api.snapshot();assert.ok(snap.saved&&snap.raw,'warm snapshot failed');branchRaw=snap.raw;
+ warm={seconds:warmSeconds,warmActions,before,after:{time:round(sim.gameTime),tools:round(sim.resources.tools||0,2),wear:round(sim.resources.toolWear||0,2),food:round(sim.resources.food||0,2),wood:round(sim.resources.wood||0,2),pop:sim.villagers.length},rawSha256:crypto.createHash('sha256').update(branchRaw).digest('hex')};
+ console.error('warm low-tool state',JSON.stringify(warm));
+}
+
 function runArm(arm){
  const ledger=makeLaborLedger();
- const {sim,api}=bootGame(77,{nativeRaw:raw,tutorial:false,ledger});
+ const {sim,api}=bootGame(77,{nativeRaw:branchRaw,tutorial:false,ledger});
  const actions=[];
  function act(a){const r=api.execute(a);actions.push({t:round(sim.gameTime,2),action:a,ok:r.ok,error:r.error||null});assert.ok(r.ok,JSON.stringify(r));}
  // Start actions are legal management only; no resources or construction state are touched.
- const industry=sim.buildings.filter(b=>['mine','blacksmith'].includes(b.type)&&!b.removed);
+ let industry=sim.buildings.filter(b=>['mine','blacksmith'].includes(b.type)&&!b.removed);
  if(arm==='no_tool'){
   for(const b of industry)if(b.active!==false)act({type:'setActive',buildingId:b.id,active:false});
+ }else{
+  for(const b of industry)if(b.active===false)act({type:'setActive',buildingId:b.id,active:true});
+ }
+ const expandTried={mine:false,blacksmith:false};
+ let nextExpandAt=5;
+ function maybeExpand(){
+  if(arm!=='expand'||sim.gameTime+1e-6<nextExpandAt)return;
+  nextExpandAt=sim.gameTime+5;
+  const o=api.observe();
+  const activeTool=o.tools.actualUsers>0?o.tools.actualCoverage:1;
+  const stockLow=(Number(o.tools.stock)||0)<Math.max(4,Number(o.tools.actualUsers)||0);
+  if(!(activeTool<0.98||stockLow))return;
+  for(const type of ['mine','blacksmith']){
+   if(expandTried[type])continue;
+   const have=sim.buildings.filter(b=>b.type===type&&!b.removed).length;
+   if(have>=2){expandTried[type]=true;continue;}
+   const legal=api.legalActions({sites:false}).actions.find(a=>a.type==='build'&&a.building===type);
+   if(!legal?.allowed)return;
+   const sites=api.sites(type,1);
+   if(!sites.length)return;
+   const [x,z,rot]=sites[0];
+   const result=api.execute({type:'build',building:type,x,z,rot});
+   actions.push({t:round(sim.gameTime,2),action:{type:'build',building:type,x,z,rot},ok:result.ok,error:result.error||null,source:'expand'});
+   if(result.ok)expandTried[type]=true;
+   return;
+  }
  }
  const start={time:round(sim.gameTime),pop:sim.villagers.length,resources:physical(sim),deliveries:clone(sim.deliveries),tools:clone(api.observe().tools),buildings:industry.map(b=>({id:b.id,type:b.type,active:b.active!==false,x:b.x,z:b.z}))};
  const startEvents=new Set((sim.resources.eventLog||[]).map(e=>e.id));
@@ -77,12 +120,13 @@ function runArm(arm){
  sample();
  for(let t=0;t<seconds;t++){
   const r=api.advance(1);assert.ok(r.ok,'advance failed '+r.error);
+  maybeExpand();
   sample();
   for(const e of sim.resources.eventLog||[])if(!startEvents.has(e.id)&&['food_empty','food_short','firewood_empty_winter','villager_left','health_critical'].includes(e.type)){
    adverse[e.type]=(adverse[e.type]||0)+1;startEvents.add(e.id);
   }
  }
- const end={time:round(sim.gameTime),pop:sim.villagers.length,resources:physical(sim),deliveries:clone(sim.deliveries),tools:clone(api.observe().tools),buildings:industry.map(b=>({id:b.id,type:b.type,active:b.active!==false,progress:round(b.progress,2),workers:(b.workers||[]).length}))};
+ const end={time:round(sim.gameTime),pop:sim.villagers.length,resources:physical(sim),deliveries:clone(sim.deliveries),tools:clone(api.observe().tools),buildings:sim.buildings.filter(b=>['mine','blacksmith'].includes(b.type)&&!b.removed).map(b=>({id:b.id,type:b.type,active:b.active!==false,progress:round(b.progress,2),workers:(b.workers||[]).length}))};
  const led=ledger.result();
  const roles={};
  for(const p of led.periods)for(const [role,row] of Object.entries(p.byRole||{})){
@@ -110,13 +154,14 @@ function runArm(arm){
    wearLossImplied:round((Number(start.tools.stock)||0)+delta('tools')-Number(end.tools.stock),3)},
   safety:{minFood:round(minFood,2),minFirewood:round(minFirewood,2),minHealth:round(minHealth,1),minPop,maxPop,adverse},
   labor:{roles:roundTotals(roles),sectors:roundTotals(sector),closure:round(led.periods.reduce((n,p)=>n+(Number(p.populationSeconds)||0),0),1)},
+  actions,
   samples,
  };
 }
 
 const results=arms.map(a=>{console.error('run arm',a,'seconds',seconds);const r=runArm(a);console.error('done',a,'tools',r.toolEconomy.stockStart+'->'+r.toolEconomy.stockEnd,'delivered',r.toolEconomy.toolsDelivered,'coverageAvg',r.toolEconomy.coverageAvg);return r;});
 const base=results.find(r=>r.arm==='no_tool');
-const summary={kind:'tool-investment-32-legal-midgame',fixture:{path:path.basename(fixturePath),sha256:crypto.createHash('sha256').update(raw).digest('hex'),seed:77,time:fixture.gameTime,pop:results[0]?.start.pop??null},seconds,arms:results.map(r=>({arm:r.arm,toolEconomy:r.toolEconomy,outputs:r.outputs,safety:r.safety,sectors:r.labor.sectors,actions:r.start.buildings}))};
+const summary={kind:'tool-investment-32-legal-midgame',fixture:{path:path.basename(fixturePath),sha256:crypto.createHash('sha256').update(raw).digest('hex'),seed:77,time:fixture.gameTime,pop:results[0]?.start.pop??null},warm,seconds,arms:results.map(r=>({arm:r.arm,toolEconomy:r.toolEconomy,outputs:r.outputs,safety:r.safety,sectors:r.labor.sectors,startBuildings:r.start.buildings,endBuildings:r.end.buildings,actions:r.actions||[]}))};
 if(base)summary.deltaVsNoTool=results.filter(r=>r.arm!=='no_tool').map(r=>({arm:r.arm,outputs:Object.fromEntries(OUT_KEYS.map(k=>[k,round((Number(r.outputs[k])||0)-(Number(base.outputs[k])||0),3)])),workSecondsBySector:Object.fromEntries(Object.keys({...r.labor.sectors,...base.labor.sectors}).map(k=>[k,round(((r.labor.sectors[k]?.work||0)+(r.labor.sectors[k]?.haul||0))-((base.labor.sectors[k]?.work||0)+(base.labor.sectors[k]?.haul||0)),1)])),toolsDeliveredDelta:round(r.toolEconomy.toolsDelivered-base.toolEconomy.toolsDelivered,3)}));
 fs.mkdirSync(path.dirname(outPath),{recursive:true});
 fs.writeFileSync(outPath,JSON.stringify({summary,results},null,2)+'\n');

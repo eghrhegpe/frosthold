@@ -142,9 +142,15 @@ function offerMillSupply(v,mills){
    if(took<amount-1e-9){
     // 理论上只有并发变化才会到这里：把已创建批次的误差扣回，不制造原粮。
     lot.amount=Math.max(0,took);
-    if(!(lot.amount>1e-8)){groundLots.splice(groundLots.indexOf(lot),1);leaveLot(v);return false;}
+    if(!(lot.amount>1e-8)){
+     groundLots.splice(groundLots.indexOf(lot),1);
+     markDispatchDirty('offerMillSupply.cancel');
+     leaveLot(v);
+     return false;
+    }
    }
    groundLots.push(lot);
+   markDispatchDirty('offerMillSupply.pushed');
    syncDrops();
    return true;
   }

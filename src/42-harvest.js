@@ -132,8 +132,38 @@ function pickupRoute(v,l){
  path.push({x:l.x,z:l.z});
  return {x:l.x,z:l.z,path};
 }
-function reservedFood(store,except){
+function reservedFoodScan(store,except){
  return groundLots.reduce((sum,l)=>sum+(l!==except&&l.worker&&!l.mill&&l.foodKind&&(store===undefined||l.store===store)?l.reserved||0:0),0);
+}
+const RESERVED_FOOD_AGGREGATE_KEY='reservedFoodAggregate:v1';
+function reservedFoodMatchesStore(l,store){
+ return store===undefined||l.store===store;
+}
+function reservedFoodCounts(l){
+ return !!(l.worker&&!l.mill&&l.foodKind);
+}
+function buildReservedFoodAggregate(){
+ // 保持原实现的 groundLots 顺序和逐项浮点累加；Map 分桶也按同一顺序更新。
+ let total=0;
+ const byStore=new Map();
+ for(const l of groundLots){
+  if(!reservedFoodCounts(l))continue;
+  const value=l.reserved||0;
+  total+=value;
+  byStore.set(l.store,(byStore.get(l.store)||0)+value);
+ }
+ return {total,byStore};
+}
+function reservedFoodAggregate(){
+ return memoDispatchRead(RESERVED_FOOD_AGGREGATE_KEY,buildReservedFoodAggregate);
+}
+function reservedFood(store,except){
+ // 无 tick/单次只读缓存作用域，或测试显式关闭缓存时，保留原线性扫描。
+ if(_dispatchCacheDisabled||!_dispatchReadCache)return reservedFoodScan(store,except);
+ const aggregate=reservedFoodAggregate();
+ let sum=store===undefined?aggregate.total:(aggregate.byStore.get(store)||0);
+ if(except&&reservedFoodCounts(except)&&reservedFoodMatchesStore(except,store))sum-=except.reserved||0;
+ return sum;
 }
 // Candidate selection is synchronous and read-only. Keep the global room
 // shared only within this query; reservations and deliveries always read anew.
@@ -149,6 +179,7 @@ function storageCanStoreLot(lot){
 function hasRoom(l){
  if(l.dest&&!l.dest.removed&&l.dest.progress>=1&&l.dest.active!==false)return true;
  if(l.mill&&!l.mill.removed&&l.mill.active!==false)return true;
+ if(l.mill)markDispatchDirty('hasRoom.clearMill');
  delete l.mill;
  if(l.foodKind)return storageCanStoreLot(l);
  return l.kind!=='tool'||resources.tools<p2ToolCap();
@@ -156,6 +187,8 @@ function hasRoom(l){
 function reserveFoodStore(l,store){
  l.store=store;
  l.reserved=Math.min(l.amount,storageRoom(store,l));
+ // storageRoom 可能在赋值前构建聚合；赋值后必须使旧代失效，避免后续查询读到旧 store/reserved。
+ markDispatchDirty('reserveFoodStore');
 }
 function foodDeliveryApproach(v){
  if(v.lot?.dest){
@@ -166,6 +199,7 @@ function foodDeliveryApproach(v){
  if(v.lot?.mill){
   const mill=v.lot.mill;
   if(!mill.removed&&mill.active!==false)return buildingApproach(mill,v,'input');
+  markDispatchDirty('foodDeliveryApproach.clearMill');
   delete v.lot.mill;
  }
  const current=stockpileApproach(v);
@@ -184,13 +218,17 @@ function reserveLot(v,l,path){
   const destination=buildingApproach(l.dest,v,'input');
   if(!destination)return false;
   if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
-  v.lot=l;l.worker=v;return true;
+  v.lot=l;l.worker=v;
+  markDispatchDirty('reserveLot.worker');
+  return true;
  }
  const destination=l.mill?buildingApproach(l.mill,v,'input'):l.foodKind?stockpileApproach({x:l.x,z:l.z,lot:l}):null;
  if(l.foodKind&&!destination)return false;
  if(!sendVillager(v,l.x,l.z,'toPickup',null,path))return false;
  if(destination&&!l.mill)reserveFoodStore(l,destination.store??null);
- v.lot=l;l.worker=v;return true;
+ v.lot=l;l.worker=v;
+ markDispatchDirty('reserveLot.worker');
+ return true;
 }
 function activeHaulers(){return villagers.filter(v=>v.lot).length}
 const PICKUP_URGENT_DELAY=6,PICKUP_BACKLOG_DELAY=.75,PICKUP_BACKLOG_LOTS=4;

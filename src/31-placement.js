@@ -215,6 +215,7 @@ function finishRoadTile(t){
   if(!Number.isFinite(t.roadPaidWood))t.roadPaidWood=paidWood??roadTileCost(t);
   t.roadStone=false;t.bridge=t.type==='water';t.road=true;addRoadMesh(t);
  }
+ invalidateWalkConnectivity('finishRoadTile');
  _spotsVersion++;
 }
 function cancelRoadJobAt(x,z,{refund=true,silent=false}={}){
@@ -250,6 +251,7 @@ function removeRoadTile(t,{refund=true}={}){
  t.road=false;t.bridge=false;t.roadSite=false;delete t.roadStone;
  delete t.roadPaidWood;if(amount)resources.wood+=amount;if(stoneAmount)resources.stone+=stoneAmount;
  if(wasStone)hasStoneRoad=grid.some(x=>x&&x.roadStone);
+ invalidateWalkConnectivity('removeRoadTile');
  _spotsVersion++;shadowDirty=true;
  return {x:t.x,z:t.z,refund:amount,refundStone:stoneAmount,water:wasWater,stone:wasStone};
 }

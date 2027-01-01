@@ -1,0 +1,136 @@
+{
+  "scenario": "S1",
+  "seed": 77,
+  "startedAt": "2027-01-01T20:11:59.221Z",
+  "params": {
+    "size": 36,
+    "pops": 32,
+    "seconds": 1,
+    "staff": "default",
+    "completeAll": true,
+    "forestTarget": 0,
+    "lots": 0,
+    "amount": 0.01
+  },
+  "plan": {
+    "scope": "Completed steady-state settlement with a finite food buffer and default staffing. It measures long dispatch/query behavior, not legal bootstrap, population growth, crop seasons, or economic balance.",
+    "resources": "steady",
+    "granaries": 4,
+    "barns": 2,
+    "storageCapacity": null
+  },
+  "construction": {
+    "townCounts": {
+      "house": 11,
+      "gather": 3,
+      "lumber": 2,
+      "woodcutter": 2,
+      "mine": 1,
+      "blacksmith": 1,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 4,
+      "barn": 2
+    },
+    "staffMode": "default",
+    "resources": "steady",
+    "completedBuildings": 1,
+    "incompleteBuildingsAtEnd": 0
+  },
+  "metrics": {
+    "ticks": 20,
+    "totalMs": 84.27135500000003,
+    "firstTickMs": 53.97223600000001,
+    "avgTickMs": 4.213567750000001,
+    "p95TickMs": 5.608132150000047,
+    "maxTickMs": 53.97223600000001,
+    "lastSecondAvgTickMs": 4.2243358,
+    "perSecondMs": [
+      {
+        "second": 1,
+        "ms": 84.486716,
+        "ticks": 20
+      }
+    ],
+    "perSecondQueries": [
+      {
+        "hasRoom": 0,
+        "hasRoomFalse": 0,
+        "storageCanStoreLot": 0,
+        "storageCanStoreLotFalse": 0,
+        "storageRoom": 0,
+        "storageRoomFalse": 0,
+        "storageLocalRoom": 0,
+        "storageGlobalRoomForLot": 0,
+        "reservedFood": 0,
+        "granaries": 0,
+        "buildings": 0,
+        "localRoomForLot": 0,
+        "globalRoomForLot": 0,
+        "offerPickupFalse": 811
+      }
+    ]
+  },
+  "queries": {
+    "hasRoom": 0,
+    "hasRoomFalse": 0,
+    "storageCanStoreLot": 0,
+    "storageCanStoreLotFalse": 0,
+    "storageRoom": 0,
+    "storageRoomFalse": 0,
+    "storageLocalRoom": 0,
+    "storageGlobalRoomForLot": 0,
+    "reservedFood": 0,
+    "granaries": 0,
+    "buildings": 0,
+    "localRoomForLot": 0,
+    "globalRoomForLot": 0,
+    "offerPickupFalse": 811
+  },
+  "calls": {
+    "offerPickup": 811,
+    "reserveLot": 2,
+    "finishLot": 0,
+    "assignIdle": 412,
+    "pickupRoute": 0,
+    "findPath": 5,
+    "taskOffers": 1223,
+    "offerBuildingInputSupply": 0,
+    "offerProductionTask": 411,
+    "offerRefillTask": 412,
+    "offerUrgentFoodTask": 0
+  },
+  "forest": null,
+  "lots": null,
+  "final": {
+    "gameTime": 1.0000000000000002,
+    "population": 32,
+    "buildings": 29,
+    "buildingTypes": {
+      "hall": 1,
+      "house": 11,
+      "gather": 3,
+      "lumber": 2,
+      "woodcutter": 2,
+      "mine": 1,
+      "blacksmith": 1,
+      "mill": 1,
+      "bakery": 1,
+      "granary": 4,
+      "barn": 2
+    },
+    "groundLots": 2,
+    "injectedGroundLots": 0,
+    "food": 399.4311111111108,
+    "rawGrain": 0,
+    "flour": 0,
+    "villagerStates": {
+      "return": 2,
+      "toWork": 10,
+      "idle": 20
+    },
+    "removedTrees": 0,
+    "liveTrees": 404
+  },
+  "saveDigest": "b5bea41b6c623f7c"
+}

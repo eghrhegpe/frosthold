@@ -242,6 +242,7 @@ p2.afterLoad.push(function(){
       delete l.bread;
     }
   }
+  markDispatchDirty('foodKindMigration');
 });
 
 // 总览页「食物构成」独立行（在「中央堆场」之后）。

@@ -254,7 +254,7 @@ async function runOne(N, sec) {
     incompleteBuildings: sim.buildings.filter(b => b.progress < 1 || b.upgradeProgress != null).length,
     town, final: {time: +sim.gameTime.toFixed(2), pop: sim.villagers.length, idle: states.idle || 0, states,
       buildings: sim.buildings.length, groundLots: sim.groundLots.length, food: Math.round(sim.resources.food), wood: Math.round(sim.resources.wood)},
-    cacheOff, worldSize, saveDigest, saveNote, verifyBad, stats, cacheStats: sim.p2.dispatchCache?.stats?.() || null, perTickStats, incomingIndex: sim.p2.__incomingIndexStats || null, woodCache: sim.p2.__woodQueryCacheStats || null, idleBackoff: sim.p2.__idleBackoffStats || null,
+    cacheOff, worldSize, saveDigest, saveNote, verifyBad, stats, cacheStats: sim.p2.dispatchCache?.stats?.() || null, reachabilityStats: sim.p2.reachability?.stats?.() || null, perTickStats, incomingIndex: sim.p2.__incomingIndexStats || null, woodCache: sim.p2.__woodQueryCacheStats || null, idleBackoff: sim.p2.__idleBackoffStats || null,
   };
 }
 
