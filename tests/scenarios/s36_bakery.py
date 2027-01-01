@@ -207,13 +207,11 @@ def scenario(pw, url):
     dom = page.evaluate(r"""() => {
       const F = window.__frost;
       const bakery = F.buildings.find(b => b.type === 'bakery' && b.progress >= 1);
-      // 1) 检视面板 -> 点击站点数据按钮打开详情气泡，读取 buildingDetails 输出
+      // 1) 检视面板 -> 概况页直接读取 buildingDetails 输出（不再藏在折叠下拉中）
       F.inspect(bakery);
       const stateEl = document.getElementById('inspectState');
       const stateText = stateEl ? stateEl.textContent.trim() : null;
-      document.getElementById('siteData').click();
       const detail = document.getElementById('inspectText').textContent.replace(/\s+/g, ' ').trim();
-      document.getElementById('siteData').click();
       // 2) 总览：快速面板 -> 点击“聚落详情”进入完整总览，读取 p2.pages.overviewLines 渲染的面包房账本行
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) panel.classList.add('open');

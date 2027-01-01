@@ -80,10 +80,9 @@ globalThis.__sim = {
     return lines.find(s=>s.startsWith('仓储与市集'))||null;
   },
   inspectText(){ return document.getElementById('inspectText').textContent; },
-  openSiteData(){ document.getElementById('siteData').onclick(); },
+  openSiteData(){},
   siteData(){
-    const el=document.getElementById('siteData');
-    return { value: el.querySelector('small').textContent, title: el.title, detail: document.getElementById('inspectText').textContent };
+    return { html: String(document.getElementById('inspectStats').innerHTML), detail: document.getElementById('inspectText').textContent };
   },
 };`;
 
@@ -311,10 +310,10 @@ const scatter = (s, x, z, dist = 40) => {
   s.inspect(barn); s.refreshHUD();
   s.openSiteData();
   const dataB = s.siteData();
-  check('R5.6a barn 检视显示 10/契约仓容、库存标题与三层食物明细',
-    dataB.value === `10/${STORAGE.barn}` && dataB.title === '本仓库存' &&
-    /口粮 10\.0/.test(dataB.detail) && /面粉 0\.0（非即食）/.test(dataB.detail) &&
-    /在途预留 0\.0/.test(dataB.detail), dataB);
+  check('R5.6a barn 概况数值牌显示 10/契约仓容与即食/面粉明细',
+    dataB.html.includes(`10/${STORAGE.barn}`) && dataB.html.includes('本仓库存') &&
+    dataB.html.includes('即食口粮') && dataB.html.includes('10.0') &&
+    dataB.html.includes('面粉') && dataB.detail.includes(`${STORAGE.barn} 容量`), dataB);
 
   const g = boot();
   const granary = placeComplete(g, 'granary');
@@ -322,10 +321,10 @@ const scatter = (s, x, z, dist = 40) => {
   g.inspect(granary); g.refreshHUD();
   g.openSiteData();
   const dataG = g.siteData();
-  check('R5.6b granary 检视显示 10/契约仓容、库存标题与三层食物明细',
-    dataG.value === `10/${STORAGE.granary}` && dataG.title === '本仓库存' &&
-    /口粮 10\.0/.test(dataG.detail) && /面粉 0\.0（非即食）/.test(dataG.detail) &&
-    /在途预留 0\.0/.test(dataG.detail), dataG);
+  check('R5.6b granary 概况数值牌显示 10/契约仓容与即食/面粉明细',
+    dataG.html.includes(`10/${STORAGE.granary}`) && dataG.html.includes('本仓库存') &&
+    dataG.html.includes('即食口粮') && dataG.html.includes('10.0') &&
+    dataG.html.includes('面粉') && dataG.detail.includes(`合计 ${STORAGE.granary}`), dataG);
 }
 
 // ---- 7. 一次候选查询只读取一次全局仓容；保留每仓预留与寻路选择 ----

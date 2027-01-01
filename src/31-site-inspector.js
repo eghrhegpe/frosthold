@@ -1,4 +1,4 @@
-let siteView='';
+let siteView='',inspectTab='info';
 function siteFacts(b){
  const n=Math.floor,t=b.type;
  if(b.progress<1)return ['🔨',n(b.progress*100)+'%','施工进度',siteStatus(b)+' · 在途木材 '+(b.materialsInTransit||0)+' · 施工人员 '+b.workers.length];
@@ -11,12 +11,15 @@ function siteFacts(b){
    '已播 '+planted+' / '+beds.length+' · 成熟 '+ripe+' · 待运 '+fieldHaulStatus(plots)];
  }
  if(t==='house'){
-  const stone=houseVariant(b)==='stone';
-  const heatNote=stone?' · 整栋柴耗与普通民居相同':'',blocked=gameApiActiveGuardReason(b,false);
-  return ['🛏️',b.active===false?'0':'+'+houseCapacity(b),stone?'石基住宅床位':'住宅床位','全村入住 '+villagers.length+' / '+popCap()+' · 木柴 '+n(resources.firewood)+heatNote+(blocked?' · '+(familyEnabled()?blocked:'剩余床位不足以关闭'):'')];
+  const stone=houseVariant(b)==='stone',blocked=gameApiActiveGuardReason(b,false);
+  const note=stone?'整栋冬季柴耗与普通民居相同':'吸引新居民入住';
+  return ['🛏️',b.active===false?'0':'+'+houseCapacity(b),stone?'石基住宅床位':'住宅床位',note+(blocked?' · '+(familyEnabled()?blocked:'已住满，不能关闭') :'')];
  }
  if(t==='watch')return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒','射程 9 格 · 每秒伤害 3 · '+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')];
- if(t==='granary'||t==='barn')return ['📦',n(storedFood(b)+storedFlour(b))+'/'+storageCapacity(b),'本仓库存','即食口粮 '+storedFood(b).toFixed(1)+' · 面粉 '+storedFlour(b).toFixed(1)+'（非即食） · 在途预留 '+reservedFood(b).toFixed(1)];
+ if(t==='granary'||t==='barn'){
+  const reserved=reservedFood(b),desc=buildingDefs[t].desc||'就近接收并储存口粮。';
+  return ['📦',n(storedFood(b)+storedFlour(b))+'/'+storageCapacity(b),'本仓库存',desc+(reserved>0?` 在途预留 ${reserved.toFixed(1)}。`:'')];
+ }
  const key=siteStockKey(t),stock=n(resources[key]||0);
  if(!key){const blocked=t==='dorm'?gameApiActiveGuardReason(b,false):'';return ['📖','查看',buildingDefs[t].label,buildingInfo(b).detail+(blocked?' · '+blocked:'')];}
  let info='';
@@ -34,9 +37,7 @@ function siteFacts(b){
  if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())} · 启用水磨 ${workingMills().length}`;
  if(t==='bakery')info=buildingCacheSummary(b)+' · 面粉 '+n(p2.flour.total())+' · 木柴 '+n(resources.firewood);
  if(t==='tailor')info=buildingCacheSummary(b)+' · 皮革 '+n(resources.leather)+' · 成衣 '+n(resources.clothes);
- const fuelAuto=t==='woodcutter'&&b.stopAt==null?` · 自动覆盖目标 ${n(woodcutterAutoStopTarget())} 柴`:``;
- return [{wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',flour:'🥣',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(stockReached(b)?'已达停产线':'库存停产线'),
-  info+'。全村库存 '+stock+' · 本楼停产线 '+(b.stopAt??'自动')+fuelAuto];
+ return [{wood:'🪵',ore:'⛏️',tools:'⚒️',food:'🍞',flour:'🥣',firewood:'🔥'}[key],stock,flowKeys[key]+' · '+(stockReached(b)?'已达停产线':'库存停产线'),info];
 }
 function siteIcon(id,icon,value,label,visibleLabel){
  const el=$(id);
@@ -51,16 +52,115 @@ function setRadioState(button,checked){
  button.classList.toggle('active',!!checked);
  button.setAttribute('aria-checked',String(!!checked));
 }
+function setInspectTab(tab){
+ if(!['info','settings','upgrade'].includes(tab))tab='info';
+ const upgradeTab=document.getElementById('inspectTabUpgrade');
+ if(tab==='upgrade'&&upgradeTab.hidden)tab='info';
+ inspectTab=tab;
+ const map={info:'inspectPaneInfo',settings:'inspectPaneSettings',upgrade:'inspectPaneUpgrade'};
+ for(const [key,id] of Object.entries(map)){
+  const pane=$(id),button=document.getElementById(`inspectTab${key[0].toUpperCase()+key.slice(1)}`);
+  if(pane)pane.hidden=key!==tab;
+  if(button)button.setAttribute('aria-selected',String(key===tab));
+ }
+}
+for(const button of document.querySelectorAll('#inspectTabs [data-inspect-tab]')){
+ button.onclick=()=>setInspectTab(button.dataset.inspectTab);
+}
+// 概况页的数值牌：直接读运行时库存/容量/岗位，避免把关键数字藏进折叠气泡。
+function siteStatTiles(b){
+ const n=Math.floor,t=b.type,def=buildingDefs[t];
+ if(b.progress<1){
+  const {clearing,materials:m}=getSiteWorkState(b);
+  if(clearing.pending)return [{label:'施工进度',value:'清障中',sub:siteClearingText(clearing)}];
+  return [{label:'施工进度',value:n(b.progress*100)+'%',sub:m.ready?'主体施工':(m.awaitingArrival?'木料在途':'等待材料')},
+   {label:'木材送达',value:m.delivered+'/'+m.required,sub:m.inTransit?'在途 '+m.inTransit:'已送齐'},
+   {label:'施工人员',value:String(b.workers.length),sub:'人'}];
+ }
+ if(b.upgradeProgress!=null){
+  const up=buildingUpgrade(b);
+  return [{label:'改造进度',value:n(b.upgradeProgress*100)+'%',sub:up?up.workLabel:''},
+   {label:'施工人员',value:String(b.workers.length),sub:'人'},
+   {label:'施工期间',value:b.active===false?'已暂停':'照常运行',sub:up?up.duringWork:''}];
+ }
+ if(isField(b)){
+  const plots=fieldGroup(b),beds=plots.flatMap(p=>p.type==='farm'?[p.sown?.[0],p.sown?.[1]]:[p.sown?.[0]]);
+  const planted=beds.filter(Boolean).length,ripe=beds.filter(c=>cropStage(c)===4).length,paused=plots.filter(p=>p.fallow).length;
+  const phase=paused===plots.length?'休耕':paused?'部分休耕':(b.fallow?'休耕':fieldCropLabel(b));
+  return [{label:'已播',value:planted+'/'+beds.length,sub:'格'},{label:'成熟',value:String(ripe),sub:'格待收'},{label:'当季',value:phase,sub:'待运 '+fieldHaulStatus(plots)}];
+ }
+ if(t==='house'){
+  const stone=houseVariant(b)==='stone';
+  return [{label:stone?'石基床位':'住宅床位',value:b.active===false?'0':'+'+houseCapacity(b),sub:'最多 '+houseCapacity(b)+' 人'},
+   {label:'已入住',value:villagers.length+'/'+popCap(),sub:stone?'石基住宅':'民居'},
+   {label:'全村木柴',value:String(n(resources.firewood)),sub:stone?'柴耗同木屋':'冬季取暖'}];
+ }
+ if(t==='watch'){
+  const dist=raid?Math.hypot(raid.x-b.x,raid.z-b.z):null;
+  return [{label:'射程',value:'9 格'},{label:'伤害',value:'3/秒'},{label:'狼群',value:dist!=null?Math.ceil(dist)+' 格':'无'}];
+ }
+ if(t==='granary'||t==='barn'){
+  const reserved=reservedFood(b);
+  return [{label:'本仓库存',value:n(storedFood(b)+storedFlour(b))+'/'+storageCapacity(b)},
+   {label:'即食口粮',value:storedFood(b).toFixed(1)},
+   {label:'面粉',value:storedFlour(b).toFixed(1),sub:reserved>0?'在途预留 '+reserved.toFixed(1):'非即食'}];
+ }
+ if(t==='bakery'){
+  const tgt=productionTargets().bakery,eff=n(tgt.stock+tgt.pending),flour=n(tgt.flour);
+  const fuel=n((resources.firewood||0)+(typeof buildingInputTotal==='function'?buildingInputTotal('firewood')||0:0));
+  return [{label:'面粉',value:String(flour),sub:'含建筑缓存'},{label:'木柴',value:String(fuel),sub:'全村可用'},
+   {label:'即食谷物',value:String(eff),sub:'目标 '+n(tgt.target)}];
+ }
+ if(t==='tailor'){
+  const cost=typeof P2_TAILOR_LEATHER_COST==='number'?P2_TAILOR_LEATHER_COST:1;
+  return [{label:'皮革',value:String(n(resources.leather)),sub:'全村'},{label:'成衣',value:String(n(resources.clothes)),sub:'已制'},
+   {label:'衣物覆盖',value:Math.round(p2ClothesCoverage()*100)+'%',sub:'每件耗 '+cost+' 皮革'}];
+ }
+ if(t==='market'){
+  const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=MARKET_RADIUS).length;
+  return [{label:'覆盖居民',value:count+' 人',sub:'半径 '+MARKET_RADIUS+' 格'},{label:'产出加成',value:'+'+Math.round(MARKET_YIELD_BONUS*100)+'%',sub:'小贩在岗生效'},
+   {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z}];
+ }
+ if(t==='school'){
+  return [{label:'在读',value:String(villagers.filter(v=>v.enrolled).length),sub:'人'},
+   {label:'已受教育',value:String(villagers.filter(v=>v.educated).length),sub:'人'},
+   {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z}];
+ }
+ if(t==='tradingPost'){
+  const visit=tradeActiveVisit();
+  return [{label:'商队',value:visit?'驻留':'等待',sub:visit?'可在总览交易':'抵达后可交易'},
+   {label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z},
+   {label:'全村人口',value:villagers.length+'/'+popCap(),sub:''}];
+ }
+ const key=siteStockKey(t),stock=n(resources[key]||0);
+ if(key&&def){
+  const label={food:'口粮',flour:'面粉',wood:'木材',stone:'石料',firewood:'木柴',tools:'工具',ore:'铁矿'}[key]||'库存';
+  const productive=p2.isProductive(t),crew=productive?primaryCrew(b).length:null,limit=b.staffLimit??maxJobs(b);
+  const stopSub=b.type==='woodcutter'&&b.stopAt==null?`覆盖目标 ${n(woodcutterAutoStopTarget())} 柴`:'达到后暂停';
+  const tiles=[{label:label+'库存',value:String(stock),sub:stockReached(b)?'已达停产线':'全村'},
+   {label:'停产线',value:b.stopAt==null?'自动':String(b.stopAt),sub:stopSub}];
+  if(productive)tiles.push({label:'在岗',value:crew+'/'+limit,sub:crew?'已派工':'等待派工'});
+  else tiles.push({label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z});
+  return tiles;
+ }
+ const info=buildingInfo(b);
+ return [{label:'占地',value:def.w+'×'+def.d,sub:'坐标 '+b.x+','+b.z},{label:'状态',value:info.state||'已建成',sub:''},{label:'全村人口',value:villagers.length+'/'+popCap(),sub:''}];
+}
+function renderInspectStats(b){
+ const el=$('inspectStats');
+ if(!el)return;
+ const tiles=siteStatTiles(b);
+ const html=tiles.map(t=>`<div class="statTile"><small>${t.label}</small><b>${t.value}</b>${t.sub?`<em>${t.sub}</em>`:''}</div>`).join('');
+ if(el.innerHTML!==html)el.innerHTML=html;
+ el.dataset.count=String(tiles.length);
+}
 function refreshSiteStaff(){
  const b=selected?.region?.[0]??selected;
  if(!b)return;
  const done=b.progress>=1,staff=done&&p2.isProductive(b.type),paused=b.active===false;
  const [icon,value,title,detail]=siteFacts(b);
- const dataLabel=title.includes('库存')?'库存':title.includes('进度')?'进度':title.includes('床位')?'床位':title.includes('警戒')?'警戒':(title.includes('大麦')||title.includes('豆类')||title.includes('混种'))?'农田':'说明';
- siteIcon('siteData',icon,value,title,dataLabel);
- $('siteData').classList.toggle('stopped',done&&stockReached(b));
- const detailOpen=siteView==='data'||siteView==='remove';
- $('siteData').setAttribute('aria-expanded',String(siteView==='data'));
+ renderInspectStats(b);
+ $('inspectText').textContent=detail;
  $('staffSetting').hidden=!staff;
  $('prioritySetting').hidden=done&&!staff&&b.type!=='hall';
  const rank=b.priority||1;
@@ -83,10 +183,10 @@ function refreshSiteStaff(){
   $('siteAuto').hidden=!isField(b);
   $('siteAuto').disabled=!b.manual;
  }
- const remove=siteView==='remove',data=detailOpen&&!remove;
- $('inspectDetail').hidden=!detailOpen;
- $('siteTarget').hidden=!(data&&done&&siteStockKey(b.type));
- $('siteSow').hidden=!(data&&done&&isField(b));
+ const remove=siteView==='remove';
+ $('targetRow').hidden=!(done&&siteStockKey(b.type));
+ $('siteSow').hidden=!(done&&isField(b));
+ $('removeBox').hidden=!remove;
  $('demolish').hidden=!remove;
  $('siteSow').textContent=fieldGroup(b).every(p=>p.fallow)?'恢复春播':'暂停播种';
  const supply=(b?.type==='mine'||b?.type==='blacksmith')?productionTargets():null;
@@ -98,23 +198,21 @@ function refreshSiteStaff(){
  $('targetReset').textContent=automatic!=null?'自动':'不限';
  $('targetReset').disabled=b.stopAt==null;
  if(remove){
-  // Management follows the region head, but the demolition action removes the actual selected cell.
   const target=selected;
-  $('siteHeading').textContent='拆除 · '+buildingDefs[target.type].label;
+  $('siteHeading').textContent='拆除 '+buildingDefs[target.type].label;
   const why=demolitionBlockReason(target);
   const blocked=why==='这栋民居里还住着居民（先建好另一栋民居腾出容量）'?'剩余床位不足':why==='议事厅不能拆除'?'':why;
-  $('inspectText').textContent=blocked||(target.region?'仅拆除所选地格':'回收木材 '+buildingDemolishWoodRefund(target));
+  const hint=$('removeHint');
+  if(hint)hint.textContent=blocked||(target.region?'仅拆除所选地格':'回收木材 '+buildingDemolishWoodRefund(target));
   $('demolish').disabled=!!why;
- }else if(data){
-  $('siteHeading').textContent=title+(paused?' · '+task+'已关闭':'');
-  $('inspectText').textContent=detail;
  }
 }
 function setSiteView(view){
- siteView=view;refreshSiteStaff();
- if(view)$('inspectDetail').scrollIntoView?.({block:'nearest'});
+ siteView=view;
+ if(view==='remove')setInspectTab('settings');
+ refreshSiteStaff();
+ if(view)$('removeBox').scrollIntoView?.({block:'nearest'});
 }
-$('siteData').onclick=()=>setSiteView(siteView==='data'?'':'data');
 $('openRemoval').onclick=()=>setSiteView('remove');
 for(const [id,delta] of Object.entries({targetMinus:-1,targetPlus:1,targetReset:0})){
  $(id).onclick=()=>{

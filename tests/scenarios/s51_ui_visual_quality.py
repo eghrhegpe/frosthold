@@ -93,32 +93,34 @@ def check_viewport(page, url, viewport, shots):
     for sel in ('#inspectState', '#inspectProgressText'):
         tag = page.eval_on_selector(sel, 'e=>e.tagName')
         assert tag not in ('BUTTON', 'A') and page.get_attribute(sel, 'role') not in ('button', 'switch', 'radio'), (sel, tag)
-    assert page.get_attribute('#siteData', 'data-ui-role') == 'disclosure'
-    assert page.get_attribute('#siteData', 'aria-expanded') == 'false'
-    assert not page.locator('#inspectDetail').is_visible()
-    assert page.locator('#siteInfo').count() == 0, '旧居中 #siteInfo popover 应已移除'
+    assert page.locator('#siteData,#inspectDetail,#siteInfo').count() == 0, '库存/数据不再折叠为下拉，旧 popover 已移除'
+    assert page.get_attribute('#inspectTabs', 'role') == 'tablist'
+    assert page.get_attribute('#inspectTabs [data-inspect-tab="info"]', 'aria-selected') == 'true'
+    assert page.locator('#inspectStats .statTile').count() >= 2
+    assert page.locator('#inspectText').is_visible()
+    assert page.locator('#inspectPaneSettings').is_hidden()
     assert page.locator('#openStaff,#inspectStaff,#siteStaffScope').count() == 0
+    assert page.locator('#sitePlantOak,#sitePlantPine,#sitePlant').count() == 0
+    assert page.locator('[role="dialog"][aria-modal="true"]').count() == 0
+    r_inspect, r_stats = rect(page, '#inspect'), rect(page, '#inspectStats')
+    assert inside(r_stats, r_inspect), (viewport, r_stats, r_inspect)
+    assert page.locator('#inspect').evaluate("e=>e.scrollWidth<=e.clientWidth")
+    shots.append(screenshot(page, viewport, 'lumber_default'))
+
+    page.click('#inspectTabSettings')
+    page.wait_for_timeout(80)
+    assert page.locator('#inspectPaneSettings').is_visible() and page.locator('#inspectPaneInfo').is_hidden()
+    assert page.get_attribute('#inspectTabs [data-inspect-tab="settings"]', 'aria-selected') == 'true'
     assert page.locator('#staffSetting').is_visible()
     assert page.get_attribute('#staffSetting', 'data-scope') == 'local-building'
     assert page.get_attribute('#staffSetting', 'title') and '全图职业上限' in page.get_attribute('#staffSetting', 'title')
     assert '/' in page.inner_text('#siteLimit')
-    assert page.locator('#sitePlantOak,#sitePlantPine,#sitePlant').count() == 0
-    assert page.locator('[role="dialog"][aria-modal="true"]').count() == 0
     for sel in ('#siteMinus', '#sitePlus'):
         assert_touch(page, sel)
     r_inspect, r_staff = rect(page, '#inspect'), rect(page, '#staffSetting')
     assert inside(r_staff, r_inspect), (viewport, r_staff, r_inspect)
     assert page.locator('#staffSetting').evaluate("e=>e.scrollWidth<=e.clientWidth")
     shots.append(screenshot(page, viewport, 'lumber_staff_expanded'))
-    chip, panel = rect(page, '#siteData'), rect(page, '#inspect')
-    assert chip['width'] < panel['width'] * 0.7, (viewport, chip, panel)
-
-    page.click('#siteData')
-    assert_contextual(page, '#inspectDetail', '#inspect', '#inspectTitle')
-    assert page.get_attribute('#siteData', 'aria-expanded') == 'true'
-    shots.append(screenshot(page, viewport, 'lumber_default'))
-    page.click('#siteData')
-    assert page.get_attribute('#siteData', 'aria-expanded') == 'false'
 
     # ---------- 2) 交互语义：开关 / 单选 / 禁用 ----------
     assert page.get_attribute('#forestCut', 'role') == 'switch'
@@ -177,7 +179,7 @@ def check_viewport(page, url, viewport, shots):
     assert '已暂停' in page.inner_text('#siteToggleState')
     style_pause = page.eval_on_selector('#siteToggle', 'e=>{const s=getComputedStyle(e);return [s.backgroundColor,s.borderColor].join("|")}')
     assert style_run != style_pause
-    assert page.locator('#inspectDetail').count() == 1
+    assert page.locator('#inspectPaneInfo').count() == 1 and page.locator('#inspectPaneSettings').count() == 1 and page.locator('#inspectPaneUpgrade').count() == 1
     shots.append(screenshot(page, viewport, 'lumber_paused'))
     toggle.click()
     assert toggle.get_attribute('aria-checked') == 'true'
@@ -225,13 +227,16 @@ def check_viewport(page, url, viewport, shots):
     # ---------- 4) 长文本压力：标题、说明、极端值 ----------
     inspect_lumber(page)
     page.evaluate("() => { document.getElementById('inspectTitle').textContent='超长名称的护林小屋与木材加工储备中心'; }")
-    page.click('#siteData')
     overflow = page.evaluate("""() => { const i=document.getElementById('inspect'); return {x:i.scrollWidth>i.clientWidth, hit:(()=>{const t=inspectTitle.getBoundingClientRect();const e=document.elementFromPoint(t.left+t.width/2,t.top+t.height/2);return !!e&&(e===inspectTitle||e.contains(inspectTitle))})()}; }""")
     assert not overflow['x'] and overflow['hit'], overflow
-    page.click('#siteData')
+    page.click('#inspectTabSettings')
+    overflow2 = page.evaluate("() => { const i=document.getElementById('inspect'); return i.scrollWidth>i.clientWidth; }")
+    assert not overflow2, 'settings pane overflow'
 
     # ---------- 5) 视觉状态截图对比 + 模态/上下文规则 ----------
     inspect_lumber(page)
+    page.click('#inspectTabSettings')
+    page.wait_for_timeout(80)
     before = page.locator('#staffSetting').screenshot()
     limit = int(page.inner_text('#siteLimit').split('/')[-1])
     page.click('#siteMinus' if limit > 0 else '#sitePlus')

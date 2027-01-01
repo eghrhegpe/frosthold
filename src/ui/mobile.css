@@ -354,3 +354,28 @@
  #inspect #upgradeBuilding{padding:9px 10px;column-gap:8px;border-radius:14px}
  #inspect #upgradeBuilding .upEffect{font-size:11px}
 }
+
+/* 检查面板三页结构（手机竖屏） */
+#inspectTabs{margin:6px 0 8px;padding:3px;border-radius:12px}
+#inspectTabs button{min-height:42px;font-size:13.5px}
+.inspect-stats{gap:6px;margin:2px 0 6px}
+.inspect-stats .statTile{padding:7px 8px;border-radius:11px}
+.statTile b{font-size:15px}
+.inspect-meta-line{margin:0 2px 6px;font-size:11px}
+#inspect #inspectText{padding:8px 10px;border-radius:11px}
+#inspect .inspect-settings{padding:2px 10px;margin-top:4px;border-radius:14px}
+#inspect .inspect-setting-row{min-height:46px}
+#inspect #siteToggle{min-height:44px;padding:0 2px 0 6px;margin-top:0}
+#inspect #siteToggle .switchTrack{width:40px;height:24px}
+#inspect #siteToggle[aria-checked="true"] .switchTrack::after{left:18px}
+#inspect #forestControls,#inspect #cropControls{margin-top:8px;padding:9px 10px;border-radius:14px}
+#inspect .inspect-commands{padding:6px 10px}
+#inspect .inspect-commands .inspect-section-title{margin:2px 0 4px}
+#inspect .inspect-commands button{min-height:44px}
+.inspect-upgrade-pane{gap:8px}
+.upgrade-compare{padding:9px 11px;border-radius:13px}
+.upgCol b{font-size:15.5px}
+.upgrade-rows{padding:2px 11px;border-radius:13px}
+.upgrade-rows li{min-height:42px}
+.upgrade-during{padding:8px 11px;border-radius:12px}
+#inspect #upgradeBuilding{margin-bottom:0;padding:10px 11px;border-radius:14px}

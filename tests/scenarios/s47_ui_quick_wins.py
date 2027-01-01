@@ -42,26 +42,28 @@ def scenario(pw, url):
               and not t['after']['quickOpen'] and t['after']['actions'] == 0
               for t in toggles.values()), toggles)
 
-    # S47.2 农田检查面板只保留一份作物品种单选组，展开详情后也不重复。
+    # S47.2 农田检查面板：概况页直接展示信息，设置页只保留一份作物品种单选组。
     page.evaluate("() => { window.__frost.inspect(window.__frost.buildings.find(b => b.type === 'plot')); }")
     page.wait_for_timeout(200)
     crop_before = page.evaluate("""() => ({
       siteCrop: document.querySelectorAll('#siteCrop').length,
-      groups: [...document.querySelectorAll('#inspect [role="radiogroup"][aria-label="作物品种"]')].filter(e => e.offsetParent).length,
-      visible: !!document.querySelector('#cropControls')?.offsetParent
+      infoTiles: document.querySelectorAll('#inspectStats .statTile').length,
+      infoText: !!document.querySelector('#inspectText')?.offsetParent,
+      visibleGroups: [...document.querySelectorAll('#inspect [role="radiogroup"][aria-label="作物品种"]')].filter(e => e.offsetParent).length
     })""")
-    page.click('#siteData')
+    page.click('#inspectTabSettings')
     crop_after = page.evaluate("""() => ({
       siteCrop: document.querySelectorAll('#siteCrop').length,
       groups: [...document.querySelectorAll('#inspect [role="radiogroup"][aria-label="作物品种"]')].filter(e => e.offsetParent).length,
-      detailOpen: !!document.querySelector('#inspectDetail')?.offsetParent
+      controlsVisible: !!document.querySelector('#cropControls')?.offsetParent
     })""")
     page.click('#cropBeans')
     checked = page.get_attribute('#cropBeans', 'aria-checked')
     page.click('#cropBarley')
-    check("S47.2 farm inspector exposes exactly one visible crop radiogroup before and after opening details",
-          crop_before['siteCrop'] == 0 and crop_before['groups'] == 1 and crop_before['visible']
-          and crop_after['siteCrop'] == 0 and crop_after['groups'] == 1 and crop_after['detailOpen']
+    check("S47.2 farm inspector shows info tiles on overview and exactly one crop radiogroup in settings",
+          crop_before['siteCrop'] == 0 and crop_before['infoTiles'] >= 2 and crop_before['infoText']
+          and crop_before['visibleGroups'] == 0
+          and crop_after['siteCrop'] == 0 and crop_after['groups'] == 1 and crop_after['controlsVisible']
           and checked == 'true', {'before': crop_before, 'after': crop_after, 'checked': checked})
     page.click('#closeInspect')
 

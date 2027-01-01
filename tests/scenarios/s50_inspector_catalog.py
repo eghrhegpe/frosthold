@@ -59,17 +59,30 @@ window.inspectAll = () => Object.keys(buildingDefs).map(type=>{
   inspect({...b,progress});
   const visible=id=>!!$(id).offsetHeight;
   const upgrade=progress===1&&buildingUpgrade(b);
+  setInspectTab('info');
   if($('inspectTitle').textContent!==buildingDefs[type].label ||
      visible('inspectProgress')!==(progress<1) ||
-     visible('inspectUpgrade')!==!!upgrade ||
-    visible('forestControls')!==(progress===1 && type==='lumber') ||
-    visible('cropControls')!==(progress===1 && (type==='plot' || type==='farm')) ||
-     !visible('siteData') ||
+     $('inspectTabUpgrade').hidden===!!upgrade ||
+     !visible('inspectStats') ||
+     document.querySelectorAll('#inspectStats .statTile').length<1 ||
+     $('inspectText').textContent.trim().length<1 ||
+     $('inspectTabs').hidden ||
      $('inspect').scrollWidth>$('inspect').clientWidth)throw Error(type+' '+progress);
-  if(upgrade&&($('upgradeTitle').textContent!==`升为${upgrade.label}`||
-     Number($('upgradeCost').textContent)!==upgrade.stone||
-     $('upgradeEffect').textContent!==`${buildingUpgradeEffect(upgrade)} · ${upgrade.duringWork}`||
-     $('upgradeBuilding').disabled!==(b.active===false||resources.stone<upgrade.stone)))throw Error(type+' upgrade offer');
+  setInspectTab('settings');
+  if(visible('forestControls')!==(progress===1 && type==='lumber') ||
+    visible('cropControls')!==(progress===1 && (type==='plot' || type==='farm')) ||
+     $('inspect').scrollWidth>$('inspect').clientWidth)throw Error(type+' settings '+progress);
+  if(upgrade){
+   setInspectTab('upgrade');
+   if(!visible('inspectPaneUpgrade')||
+      document.getElementById('upgradeTo').textContent!==upgrade.label||
+      Number($('upgradeCost').textContent)!==upgrade.stone||
+      $('upgradeEffect').textContent!==`开始${upgrade.workLabel}`||
+      $('upgradeDuring').textContent!==upgrade.duringWork||
+      $('upgradeRows').textContent.indexOf(buildingUpgradeRows(upgrade)[0].to)<0||
+      $('upgradeBuilding').disabled!==(b.active===false||resources.stone<upgrade.stone)||
+      $('inspect').scrollWidth>$('inspect').clientWidth)throw Error(type+' upgrade offer');
+  }
  }
  return type;
 });
@@ -121,6 +134,10 @@ def scenario(pw, url):
 
         with step_check("S50.2 lumber/plot inspector controls keep switches, single crop radiogroup and all building definitions overflow-free at 3 viewports"):
             page.mouse.click(*page.evaluate('lumberPoint()'))
+            page.wait_for_timeout(150)
+            assert page.locator('#inspectStats .statTile').count() >= 2 and page.locator('#inspectText').is_visible(), 'A stats/info'
+            assert page.locator('#siteData,#inspectDetail').count() == 0, 'B no siteData'
+            page.click('#inspectTabSettings')
             page.click('#sitePriority [data-priority="2"]')
             assert page.get_attribute('#sitePriority [data-priority="2"]', 'aria-checked') == 'true'
             assert page.evaluate('window.__frost.selected.priority') == 2
@@ -145,20 +162,33 @@ def scenario(pw, url):
             page.click('#forestOak')
             assert page.get_attribute('#forestOak', 'aria-checked') == 'true'
             assert page.locator('#sitePlantPine,#sitePlantOak,#sitePlant').count() == 0
-            page.click('#siteData')
-            assert page.get_attribute('#siteData', 'aria-expanded') == 'true'
-            assert page.locator('#inspectDetail').is_visible()
+            assert page.locator('#staffSetting').is_visible() and page.locator('#targetRow').is_visible(), 'C staff/target '+str({'staff':page.locator('#staffSetting').is_visible(),'target':page.locator('#targetRow').is_visible()})
             page.click('#closeInspect')
             page.mouse.click(*page.evaluate('plotPoint()'))
+            page.wait_for_timeout(150)
             assert page.locator('#siteCrop').count() == 0
-            assert page.locator('#cropControls').is_visible()
-            page.click('#siteData')
+            assert page.locator('#inspectStats').is_visible() and not page.locator('#cropControls').is_visible(), 'D plot default'
+            page.click('#inspectTabSettings')
+            assert page.locator('#cropControls').is_visible(), 'E crop visible'
             assert page.locator('#inspect [role="radiogroup"][aria-label="作物品种"]').count() == 1
             page.click('#cropBeans')
             assert page.get_attribute('#cropBeans', 'aria-checked') == 'true'
             assert page.get_attribute('#cropBarley', 'aria-checked') == 'false'
             page.click('#cropBarley')
             assert page.get_attribute('#cropBarley', 'aria-checked') == 'true'
+            placed = page.evaluate("""() => { const F=window.__frost; F.setMode('select');
+              Object.assign(F.resources,{wood:200,stone:120,firewood:60,food:120});
+              for(const t of F.grid){ if(t&&!t.road&&!t.build&&t.type!=='water'&&F.placeBuilding('house',t.x,t.z,0)){ break; } }
+              let h=null;
+              for(let i=0;i<4;i++){ F.fast(60); h=F.buildings.find(b=>b.type==='house'&&b.progress>=1); if(h)break; }
+              if(h)F.inspect(h);
+              return h?{ok:true,progress:h.progress}:{ok:false}; }""")
+            page.wait_for_timeout(150)
+            assert placed.get('ok') and page.locator('#inspectTabUpgrade').is_visible(), ('F upgrade tab', placed)
+            page.click('#inspectTabUpgrade')
+            assert page.locator('#inspectPaneUpgrade').is_visible() and page.locator('#inspectPaneInfo').is_hidden(), 'G upgrade pane'
+            assert page.inner_text('#upgradeTo') == '石基住宅' and '3 人' in page.inner_text('#upgradeRows') and '5 人' in page.inner_text('#upgradeRows'), 'H upgrade rows '+page.inner_text('#upgradeRows')
+            assert page.get_attribute('#upgradeBuilding', 'data-ready') in ('0', '1'), 'I ready'
             for width, height in [(1360, 800), (360, 740), (320, 568)]:
                 page.set_viewport_size(dict(width=width, height=height))
                 page.evaluate('inspectAll()')
@@ -189,6 +219,7 @@ def scenario(pw, url):
             assert preview['n'] and preview['m'], preview
             assert f"采伐 {preview['n']}" in preview['text'] and f"种植 {preview['m']}" in preview['text'], preview
             page.evaluate("() => { const f=window.__frost; f.setMode('select'); f.inspect(f.buildings.find(b=>b.type==='lumber')); }")
+            page.locator('#inspectTabSettings').tap(); page.wait_for_timeout(80)
             cut = page.locator('#forestCut')
             plant = page.locator('#forestPlant')
             assert '护林小屋' in page.locator('#inspectTitle').inner_text()

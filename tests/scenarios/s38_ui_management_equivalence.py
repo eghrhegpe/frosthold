@@ -58,6 +58,7 @@ def main(pw, url):
     # 2) 检查面板：优先级、暂停、恢复
     page.evaluate("""(id) => { const F = window.__frost; F.inspect(F.buildings.find(b => b.id === id)); }""", gather["id"])
     page.wait_for_timeout(120)
+    page.click('#inspectTabSettings'); page.wait_for_timeout(80)
     page.click("#sitePriority [data-priority=\"2\"]"); page.wait_for_timeout(120)
     p_after = page.evaluate("(id) => window.__frost.buildings.find(b => b.id === id).priority", gather["id"])
     page.click("#siteToggle"); page.wait_for_timeout(120)
@@ -82,6 +83,7 @@ def main(pw, url):
     lumber = click_build(page, "lumber", "production")
     page.evaluate("""(id) => { const F = window.__frost; F.inspect(F.buildings.find(b => b.id === id)); }""", lumber["id"])
     page.wait_for_timeout(120)
+    page.click('#inspectTabSettings'); page.wait_for_timeout(80)
     page.click("#openRemoval"); page.wait_for_timeout(120)
     page.click("#demolish"); page.wait_for_timeout(180)
     lumber_gone = page.evaluate("(id) => !window.__frost.buildings.some(b => b.id === id)", lumber["id"])

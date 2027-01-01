@@ -209,24 +209,29 @@ function refreshInspect(b){
  const {state,site,paused,productive,crew,target,meta,detail,progress}=buildingInfo(b);
  $('inspectState').textContent=state;
  $('inspectState').className=site||paused||/^(等待|缺|无|附近无|暂不|岗位关闭)/.test(state)?'pending':'';
- $('inspectMeta').textContent=meta;
- refreshSiteStaff();
- const upgrade=buildingUpgrade(b),upgradeButton=$('upgradeBuilding');
- const upgradeSection=$('inspectUpgrade');
- upgradeSection.hidden=!upgrade||b.upgradeProgress!=null;
- if(!upgradeSection.hidden){
-  const missing=Math.ceil(upgrade.stone-resources.stone);
-  upgradeButton.disabled=paused||missing>0;
-  const note=paused?'请先启用建筑':missing>0?`还差 ${missing} 石料`:'';
-  upgradeButton.dataset.ready=upgradeButton.disabled?'0':'1';
-  $('upgradeTitle').textContent=`升为${upgrade.label}`;
-  $('upgradeEffect').textContent=`${buildingUpgradeEffect(upgrade)} · ${upgrade.duringWork}`;
-  $('upgradeCost').textContent=upgrade.stone;
-  $('upgradeNote').textContent=note;
-  $('upgradeNote').hidden=!note;
- }
  if(b.type==='house')$('inspectTitle').textContent=resolveBuilding(b.type,houseVariant(b)).definition.label;
  if(b.type==='granary')$('inspectTitle').textContent=b.variant===granaryUpgrade.variant?granaryUpgrade.label:buildingDefs.granary.label;
+ $('inspectMeta').textContent=meta;
+ $('inspectTabs').hidden=false;
+ refreshSiteStaff();
+ const upgrade=buildingUpgrade(b),upgradeButton=$('upgradeBuilding');
+ const hasUpgrade=!!upgrade&&b.upgradeProgress==null;
+ $('inspectTabUpgrade').hidden=!hasUpgrade;
+ if(hasUpgrade){
+  $('upgradeFrom').textContent=$('inspectTitle').textContent;
+  $('upgradeTo').textContent=upgrade.label;
+  const rows=buildingUpgradeRows(upgrade).map(r=>
+   `<li><span>${r.label}</span><b>${r.from}${r.unit?' '+r.unit:''}</b><i aria-hidden="true">→</i><strong>${r.to}${r.unit?' '+r.unit:''}</strong></li>`).join('');
+  if($('upgradeRows').innerHTML!==rows)$('upgradeRows').innerHTML=rows;
+  $('upgradeDuring').textContent=upgrade.duringWork;
+  const missing=Math.max(0,Math.ceil(upgrade.stone-resources.stone));
+  upgradeButton.disabled=paused||missing>0;
+  upgradeButton.dataset.ready=upgradeButton.disabled?'0':'1';
+  $('upgradeEffect').textContent=`开始${upgrade.workLabel}`;
+  $('upgradeCost').textContent=upgrade.stone;
+  $('upgradeNote').textContent=paused?'请先启用建筑':missing>0?`石料还差 ${missing}（现有 ${Math.floor(resources.stone||0)}）`:`完工后${buildingUpgradeEffect(upgrade)}`;
+  $('upgradeNote').hidden=false;
+ }
  $('inspectProgress').hidden=progress==null;
  $('inspectProgressText').hidden=progress==null;
  if(progress!=null){
@@ -237,5 +242,5 @@ function refreshInspect(b){
  if(!site&&b.type==='lumber')refreshForestInspect(b);
  $('cropControls').style.display=!site&&isField(b)?'flex':'none';
  if(!site&&isField(b))refreshCropInspect(b);
-
+ if(inspectTab==='upgrade'&&!hasUpgrade)setInspectTab('info');
 }

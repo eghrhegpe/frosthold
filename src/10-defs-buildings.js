@@ -32,6 +32,11 @@ function buildingUpgradeEffect(upgrade){
   ?`仓容 +${upgrade.capacityBonusPct}%（${granaryCapacity} → ${granaryCapacityFor(upgrade.variant)}）`
   :`床位 ${buildingDefs.house.beds} → ${buildingDefs.stoneHouse.beds} 人`;
 }
+// 升级页的前后对比行：与 buildingUpgradeEffect 共用同一组定义，界面不再自己推导数值。
+function buildingUpgradeRows(upgrade){
+ if(upgrade===granaryUpgrade)return [{label:'仓容',from:String(granaryCapacity),to:String(granaryCapacityFor(upgrade.variant)),unit:''}];
+ return [{label:'床位',from:String(buildingDefs.house.beds),to:String(buildingDefs.stoneHouse.beds),unit:'人'}];
+}
 function finishBuildingUpgrade(b){
  const upgrade=buildingUpgrade(b);
  const mesh=makeBuilding(b.type,b.x,b.z,b.rot,1,upgrade.variant);

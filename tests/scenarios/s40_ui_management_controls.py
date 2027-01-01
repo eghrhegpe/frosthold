@@ -23,6 +23,8 @@ def legal_current(page, action_type, building_id=None, **extra):
 def inspect_building(page, bid):
     page.evaluate("(id) => { const F = window.__frost; F.inspect(F.buildings.find(b => b.id === id)); }", bid)
     page.wait_for_timeout(120)
+    page.click('#inspectTabSettings')
+    page.wait_for_timeout(80)
 
 
 def main(pw, url):
@@ -77,9 +79,8 @@ def main(pw, url):
           before_sp == "oak" and after_sp == "pine", {"before": before_sp, "after": after_sp})
     actions.append({"type": "setForestSpecies", "buildingId": lumber_id, "species": after_sp})
 
-    # 4) 检查面板：库存停产线 +（setStopAt），需先展开“数据”区
+    # 4) 检查面板：库存停产线 +（setStopAt）在设置页
     inspect_building(page, wc_id)
-    page.click("#siteData"); page.wait_for_timeout(120)
     page.click("#targetPlus"); page.wait_for_timeout(120)
     after_target = legal_current(page, "setStopAt", wc_id)["current"]
     check("S40.4 检查面板停产线+真实点击走 GameAPI setStopAt",
@@ -97,7 +98,6 @@ def main(pw, url):
 
     # 6) 农田：暂停播种（setFallow）
     inspect_building(page, plot_id)
-    page.click("#siteData"); page.wait_for_timeout(120)
     page.click("#siteSow"); page.wait_for_timeout(120)
     after_fallow = legal_current(page, "setFallow", plot_id)["current"]
     check("S40.6 检查面板暂停播种真实点击走 GameAPI setFallow", after_fallow is True,

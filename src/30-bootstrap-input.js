@@ -64,7 +64,10 @@ function cancelDemolition(){
  demolitionTarget=null;
  $('inspectNotice').textContent='';
  $('removePrompt').hidden=true;
+ $('removeBox').hidden=true;
+ $('demolish').hidden=true;
  $('inspectActions').hidden=false;
+ if(siteView==='remove'){siteView='';if(selected&&$('inspect').style.display==='block')refreshSiteStaff();}
 }
 function hideInspectMore(){
  const panel=$('inspectMorePanel'),more=$('inspectMore');
@@ -74,6 +77,7 @@ function hideInspectMore(){
 function closeInspect(){
  hideInspectMore();
  siteView='';
+ if(typeof setInspectTab==='function')setInspectTab('info');
  $('inspect').classList.remove('building');
  cancelDemolition();selected=null;$('inspect').style.display='none';
 }
@@ -102,6 +106,7 @@ function inspect(b){
  $('inspect').classList.add('building');
  hideInspectMore();
  siteView='';
+ if(typeof setInspectTab==='function')setInspectTab('info');
  if(typeof pagePanel!=='undefined'&&pagePanel.classList.contains('open'))closePage();
  cancelDemolition();
  $('inspectManage').hidden=!p2.isProductive(b.type);
