@@ -134,3 +134,15 @@ gridPath 使用零基格索引坐标[x,z]，worldDistance为几何格长；缺�
 layers.warehouse 使用独立历史实验场景，coverage=sampled（未记录位置不能推断非法）。
 pairs提供双方排占地后的唯一集合/交集/边际，每个场景只展示自己的坐标与规则。
 highlights 是明确位置和单一指标关键点，不产生综合评分或排行榜。
+
+## 离线交互预览
+
+上述三份真实 JSON 生成后，在仓库根目录执行（不重新运行测绘）：
+
+```sh
+D=experiments/.experiment-cache/spatial-survey
+node experiments/spatial-survey-preview.mjs "$D/seed37-22.json" "$D/seed37-36.json" "$D/seed77-warehouse-history.json" --out="$D/spatial-survey-preview.html"
+node experiments/spatial-survey-preview-check.mjs "$D/spatial-survey-preview.html"
+```
+
+浏览器打开输出 HTML 即可；不需要服务器，也没有外部依赖。独立历史 64² 数据如已保留在 `$D/dd7d0e6/seed11-64.json`，可用同一生成器另输出 `$D/forest-dd7-64-static.html`，不能解释为当前正式大地图。详细验证范围和复现步骤见 [预览器说明](../experiments/spatial-survey-preview.md)。生成数据及 HTML 不入 Git。
