@@ -68,6 +68,7 @@ globalThis.__sim = {
   lumberApproach, forestryPlan, forestMatureIn, forestReservedIds,
   forestTrees, forageLeft, forageTicket, forageDebit, regularForageTake, forageSeasonState, removeTreeInstance,
   forageRangeStats, foragePolicy, siteFacts, showWorkRange, setMode,
+  reachableApproach, invalidateWalkConnectivity, ensureWalkConnectivity, walkBlockReason, finishRoadTile,
   get clearedRock(){return clearedRock}, get cropBeds(){return buildings.filter(isField).flatMap(b=>Array.from({length:farmBeds(b)},(_,bed)=>({buildingId:b.id,crop:fieldCropId(b),bed,stage:cropStage(b.sown?.[bed]),batchId:b.sown?.[bed]?.batchId??null})))},
   get lesson(){return typeof lesson!=='undefined'?lesson:null}, get paused(){return typeof lessonPaused!=='undefined'?lessonPaused:false},
   get stop(){return typeof lessonStopAt!=='undefined'?lessonStopAt:null}, lessonGoals, lessonFlow, lessonCropEta, lessonGrainView,

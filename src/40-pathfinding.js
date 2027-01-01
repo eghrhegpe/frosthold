@@ -62,6 +62,91 @@ function walkBlockReason(x,z){
  if(t.build&&!buildingLane(t))return 'occupied';
  return '';
 }
+
+// R3：reachableApproach 的四邻接连通分量缓存。
+// 标签 0 同时表示界外/岩石/水/非巷道建筑格等不可走格；可走分量从 1 开始。
+// 拓扑写入点必须调用 invalidateWalkConnectivity()；stepWorld 推进 gameTime 时也会
+// 保守重建，因此漏掉的跨 tick 外部写入不会跨模拟时间复用旧标签。
+// 30-bootstrap-input 会在本文件初始化前调用 placeBuilding/seedBuild，因此这里用
+// var 提升；早期失效只记录“尚无标签”，40 初始化时会把计数重置为 0。
+var walkConnectivityCache=null;
+var walkConnectivityEpoch=0;
+var reachabilityStats={
+ calls:0,
+ siteCalls:0,
+ legacyCalls:0,
+ candidateInputs:0,
+ candidateGoals:0,
+ prunedGoals:0,
+ earlyNullAfterPrune:0,
+ componentBuilds:0,
+ invalidations:0,
+ lastComponentCount:0,
+ lastWalkableCells:0,
+ lastLargestComponentCells:0,
+ lastLargestComponentRatio:0
+};
+function invalidateWalkConnectivity(reason='topology'){
+ if(!Number.isFinite(walkConnectivityEpoch))walkConnectivityEpoch=0;
+ walkConnectivityEpoch++;
+ walkConnectivityCache=null;
+ if(reachabilityStats)reachabilityStats.invalidations++;
+}
+function buildWalkConnectivity(){
+ const width=GRID_W,height=GRID_H,total=width*height;
+ const labels=new Int32Array(total);
+ const queue=new Int32Array(total);
+ let componentCount=0,walkableCells=0,largestCells=0;
+ for(let seed=0;seed<total;seed++){
+  if(labels[seed]!==0||!walkable(seed%width,Math.floor(seed/width)))continue;
+  const component=++componentCount;
+  let head=0,tail=0,size=0;
+  queue[tail++]=seed;
+  labels[seed]=component;
+  while(head<tail){
+   const k=queue[head++];
+   const x=k%width,z=(k-x)/width;
+   size++;
+   if(x>0){const nk=k-1;if(labels[nk]===0&&walkable(x-1,z)){labels[nk]=component;queue[tail++]=nk}}
+   if(x+1<width){const nk=k+1;if(labels[nk]===0&&walkable(x+1,z)){labels[nk]=component;queue[tail++]=nk}}
+   if(z>0){const nk=k-width;if(labels[nk]===0&&walkable(x,z-1)){labels[nk]=component;queue[tail++]=nk}}
+   if(z+1<height){const nk=k+width;if(labels[nk]===0&&walkable(x,z+1)){labels[nk]=component;queue[tail++]=nk}}
+  }
+  walkableCells+=size;
+  if(size>largestCells)largestCells=size;
+ }
+ const cache={
+  labels,width,height,gameTime:Number.isFinite(gameTime)?gameTime:0,epoch:walkConnectivityEpoch,
+  componentCount,walkableCells,largestCells,
+  largestComponentRatio:walkableCells?largestCells/walkableCells:0
+ };
+ walkConnectivityCache=cache;
+ reachabilityStats.componentBuilds++;
+ reachabilityStats.lastComponentCount=componentCount;
+ reachabilityStats.lastWalkableCells=walkableCells;
+ reachabilityStats.lastLargestComponentCells=largestCells;
+ reachabilityStats.lastLargestComponentRatio=cache.largestComponentRatio;
+ return cache;
+}
+function ensureWalkConnectivity(){
+ if(walkConnectivityCache&&walkConnectivityCache.width===GRID_W&&walkConnectivityCache.height===GRID_H&&
+    walkConnectivityCache.epoch===walkConnectivityEpoch&&
+    walkConnectivityCache.gameTime===(Number.isFinite(gameTime)?gameTime:0))return walkConnectivityCache;
+ return buildWalkConnectivity();
+}
+if(p2&&typeof p2==='object'){
+ p2.reachability=p2.reachability||{};
+ p2.reachability.setPruneDisabled=(disabled)=>{
+  p2.reachability.pruneDisabled=!!disabled;
+  return p2.reachability.pruneDisabled;
+ };
+ p2.reachability.isDisabled=()=>!!p2.reachability.pruneDisabled;
+ p2.reachability.invalidate=()=>invalidateWalkConnectivity('test-or-external');
+ p2.reachability.stats=()=>({...reachabilityStats});
+ p2.reachability.resetStats=()=>{
+  for(const key of Object.keys(reachabilityStats))reachabilityStats[key]=0;
+ };
+}
 function findPath(sx,sz,tx,tz){
  const toCell=(x,z)=>({x:clamp(Math.floor(x+HALF_W),0,GRID_W-1),z:clamp(Math.floor(z+HALF_H),0,GRID_H-1)});
  const rawS=toCell(sx,sz),rawG=toCell(tx,tz),s0=nearestWalkableCell(rawS.x,rawS.z),goal=nearestWalkableCell(rawG.x,rawG.z);
@@ -95,6 +180,15 @@ function findPath(sx,sz,tx,tz){
 // extraCostOf 只能返回非负的附加选择成本：总分 = pathCost + extraCost。因此 g <= 总分，
 // open 中最小 g 已大于当前最佳总分时可安全提前终止。需要负奖励/倍率评分时不要传入这里。
 function reachableApproach(v,candidates,site=null,accept=null,extraCostOf=null){
+ reachabilityStats.calls++;
+ if(site!==null)reachabilityStats.siteCalls++;
+ if(site!==null||(p2&&p2.reachability&&p2.reachability.isDisabled&&p2.reachability.isDisabled())){
+  reachabilityStats.legacyCalls++;
+  return reachableApproachLegacy(v,candidates,site,accept,extraCostOf);
+ }
+ return reachableApproachPruned(v,candidates,site,accept,extraCostOf);
+}
+function reachableApproachLegacy(v,candidates,site=null,accept=null,extraCostOf=null){
  // Only the clearing crew can cross its own unfinished footprint.
  function passable(x,z){
   if(walkable(x,z))return true;
@@ -103,11 +197,72 @@ function reachableApproach(v,candidates,site=null,accept=null,extraCostOf=null){
   return t.build===site&&t.type!=='rock'&&t.type!=='water';
  }
  const goals=new Map();
- for(const p of candidates){const gx=Math.floor(p.x+HALF_W),gz=Math.floor(p.z+HALF_H);if(!passable(gx,gz))continue;const t=grid[gz*GRID_W+gx];if(t)goals.set(gz*GRID_W+gx,{...p,x:t.wx,z:t.wz})}
+ for(const p of candidates){reachabilityStats.candidateInputs++;const gx=Math.floor(p.x+HALF_W),gz=Math.floor(p.z+HALF_H);if(!passable(gx,gz))continue;const t=grid[gz*GRID_W+gx];if(t){goals.set(gz*GRID_W+gx,{...p,x:t.wx,z:t.wz});reachabilityStats.candidateGoals++}}
  if(!goals.size)return null;
  const rawX=clamp(Math.floor(v.x+HALF_W),0,GRID_W-1),rawZ=clamp(Math.floor(v.z+HALF_H),0,GRID_H-1);
  const start=site&&passable(rawX,rawZ)?{x:rawX,z:rawZ}:nearestWalkableCell(rawX,rawZ);if(!start)return null;
  const key=(x,z)=>z*GRID_W+x,startKey=key(start.x,start.z),dist=new Map([[startKey,0]]),came=new Map(),open=pathOpenQueue('g'),closed=new Set();
+ open.push({x:start.x,z:start.z,g:0});
+ const goalPath=n=>{const path=[{x:n.x-HALF_W+.5,z:n.z-HALF_H+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF_W+.5,z:cur.z-HALF_H+.5})}return path.reverse()};
+ let best=null;
+ while(open.length){
+  if(best&&open.peek().g>best.score+1e-12)break;
+  const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;closed.add(nk);
+  if(goals.has(nk)){
+   const t=goals.get(nk),ap={...t,path:goalPath(n),pathCost:dist.get(nk)};
+   if(!accept||accept(ap)){
+    if(!extraCostOf)return ap;
+    const extra=Number(extraCostOf(ap));
+    if(!Number.isFinite(extra)||extra<0)throw new RangeError('reachableApproach extraCostOf must return a finite non-negative number');
+    const score=(Number(ap.pathCost)||0)+extra;
+    if(!best||score<best.score-1e-12)best={ap,score};
+   }
+  }
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!passable(x,z)||closed.has(k))continue;const ng=n.g+(travelCost(grid[k]));if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}
+ }
+ return best?best.ap:null;
+}
+// R3：site===null 时，Dijkstra 前剔除与起点不在同一四邻接分量的候选。
+// 剩余 goals 的插入顺序、Dijkstra 堆序、accept/extraCostOf 调用和返回对象均保持不变。
+// site!==null 的穿工地特例由外层直接转 legacy，不进入这里。
+function reachableApproachPruned(v,candidates,site=null,accept=null,extraCostOf=null){
+ function passable(x,z){
+  if(walkable(x,z))return true;
+  if(!site||x<0||z<0||x>=GRID_W||z>=GRID_H)return false;
+  const t=grid[z*GRID_W+x];
+  return t.build===site&&t.type!=='rock'&&t.type!=='water';
+ }
+ const goals=new Map();
+ for(const p of candidates){
+  reachabilityStats.candidateInputs++;
+  const gx=Math.floor(p.x+HALF_W),gz=Math.floor(p.z+HALF_H);
+  if(!passable(gx,gz))continue;
+  const t=grid[gz*GRID_W+gx];
+  if(t){
+   goals.set(gz*GRID_W+gx,{...p,x:t.wx,z:t.wz});
+   reachabilityStats.candidateGoals++;
+  }
+ }
+ if(!goals.size)return null;
+ const rawX=clamp(Math.floor(v.x+HALF_W),0,GRID_W-1),rawZ=clamp(Math.floor(v.z+HALF_H),0,GRID_H-1);
+ const start=site&&passable(rawX,rawZ)?{x:rawX,z:rawZ}:nearestWalkableCell(rawX,rawZ);
+ if(!start)return null;
+ const key=(x,z)=>z*GRID_W+x,startKey=key(start.x,start.z);
+ const connectivity=ensureWalkConnectivity();
+ const startComponent=connectivity.labels[startKey];
+ let pruned=0;
+ for(const goalKey of goals.keys()){
+  if(connectivity.labels[goalKey]!==startComponent){
+   goals.delete(goalKey);
+   pruned++;
+  }
+ }
+ reachabilityStats.prunedGoals+=pruned;
+ if(!goals.size){
+  reachabilityStats.earlyNullAfterPrune++;
+  return null;
+ }
+ const dist=new Map([[startKey,0]]),came=new Map(),open=pathOpenQueue('g'),closed=new Set();
  open.push({x:start.x,z:start.z,g:0});
  const goalPath=n=>{const path=[{x:n.x-HALF_W+.5,z:n.z-HALF_H+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF_W+.5,z:cur.z-HALF_H+.5})}return path.reverse()};
  let best=null;

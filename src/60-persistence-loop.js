@@ -301,6 +301,7 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
  }
  // 同一进程内读档/分支回档：先恢复初始岩石与清空挖掘任务，再按存档重放已清除/进行中的项。
  // 否则后续分支清掉的岩石或开凿任务会泄漏到更早的存档/快照。
+ invalidateWalkConnectivity('loadReset');
  if(typeof clearedRock!=='undefined'&&typeof setBoulderProgress==='function'){
   clearedRock.clear();
   for(const t of grid)if(t&&t.boulderIndices&&t.boulderIndices.length){t.type='rock';t.rockRemaining=t.rockInitial;setBoulderProgress(t,0)}
@@ -378,7 +379,7 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
   t.roadSite=true;addRoadSiteMesh(t);
   roadJobs.push({x,z,t,progress:Math.max(0,Math.min(.999,Number(j.progress)||0)),workTime:Number(j.workTime)||(stone?2.5:(t.type==='water'?3:1.5)),bridge:!stone&&t.type==='water',worker:null,...(stone?{stone:true}:{}),paidWood:stone?0:j.paidWood});
  }
- shadowDirty=true;_spotsVersion++;}catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取失败',e);return false;}
+ shadowDirty=true;_spotsVersion++;invalidateWalkConnectivity('loadApplied');}catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取失败',e);invalidateWalkConnectivity('loadFailed');return false;}
  // 阶段 3：人口、岗位与家庭收尾（只在完整恢复成功后执行）。
  try{
  // Capacity restricts new admissions, not the restoration of existing
@@ -409,7 +410,7 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
    else{delete old.worker;delete old.reserved;delete old.store;v.lot=null;v.carry=null;v.carryAmount=0;if(v.cargo)v.cargo.visible=false;if(v.state==='toPickup'||v.state==='return')v.state='idle'}
   }
   restoreProductionCycle(v,d.productionCycles?.[i]);
- });reconcileFarmCrews();if(typeof p2.familyLoadEnd==='function')p2.familyLoadEnd();/* 2026-12-29 P1 修订：离线收益已整体移除。世界只在游戏实际运行时推进——读档不再按离开时长补发食物、不再推进季节/年份，工具损耗与物流同样不模拟。savedAt 字段仍写入存档，但只用于诊断展示；玩家暂停即真暂停。 */p2.afterLoad.forEach(fn=>fn());if(typeof diagnoseWorldSpatialConflicts==='function')diagnoseWorldSpatialConflicts();
+ });reconcileFarmCrews();invalidateWalkConnectivity('loadRestored');if(typeof p2.familyLoadEnd==='function')p2.familyLoadEnd();/* 2026-12-29 P1 修订：离线收益已整体移除。世界只在游戏实际运行时推进——读档不再按离开时长补发食物、不再推进季节/年份，工具损耗与物流同样不模拟。savedAt 字段仍写入存档，但只用于诊断展示；玩家暂停即真暂停。 */p2.afterLoad.forEach(fn=>fn());if(typeof diagnoseWorldSpatialConflicts==='function')diagnoseWorldSpatialConflicts();
  }catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取失败',e);return false;}
  if(rawOverride==null)persistenceLastSavedAt=Number.isFinite(d.savedAt)?d.savedAt:null;
  return true;
@@ -451,6 +452,7 @@ function loadWithRollback(){
    }
   });
   invalidateMineRockCache();
+  invalidateWalkConnectivity('loadRollback');
   if(rolledBack)console.warn('存档读取失败，已回滚到读档前状态');
   else console.warn('存档读取失败，且回滚读档前状态也失败');
  }

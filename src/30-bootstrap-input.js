@@ -7,7 +7,7 @@ for(const button of document.querySelectorAll('#buildbar [data-build]')){
  else if(type==='stoneRoad')button.textContent='石路 · '+roadPriceStone(false)+'石';
 }
 // Starter buildings placed in the central clearing.
-function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},...(type==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b})}
+function seedBuild(type,x,z){let b={id:nextBuildingId(buildings),type,x,z,rot:0,progress:1,inputs:{},...(type==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(type==='house'||type==='hall')?0:undefined,mesh:makeBuilding(type,x,z,0,1),workers:[],deliveryWorkers:[],materialsRequired:0,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:buildingDefs[type].jobs||0};world.add(b.mesh);buildings.push(b);footprintCells(type,x,z,0).forEach(t=>{if(t)t.build=b});invalidateWalkConnectivity('seedBuild')}
 // New frontier worlds have a zero-material hall blueprint, not a gift of
 // completed industry. Existing versioned worlds retain their original layout.
 if(strictFrontierEnabled()){
@@ -248,7 +248,7 @@ $('rotateInspect').onclick=()=>{
   return;
  }
  grid.forEach(t=>{if(t.build===b)t.build=null});
- b.rot=newRot;cells.forEach(t=>{t.build=b});clearDropFootprint();
+ b.rot=newRot;cells.forEach(t=>{t.build=b});invalidateWalkConnectivity('rotateBuilding');clearDropFootprint();
  b.mesh.rotation.y=b.rot*Math.PI/2;
  const [ox,oz]=meshOffset(b.type,b.rot),hy=heightAt(b.x+ox,b.z+oz);
  b.mesh.position.set(b.x+ox,hy,b.z+oz);
@@ -320,7 +320,7 @@ function demolishBuildingCore(b,opts={}){
  resources.wood+=refund; // 未完工退已送达木材；已完工回收 35% 木材
  if(b.site){world.remove(b.site);b.site=null}
  world.remove(b.mesh);b.removed=true;b.active=false;shadowDirty=true;
- buildings=buildings.filter(q=>q!==b);grid.forEach(t=>{if(t.build===b)t.build=null});if(isField(b)){
+ buildings=buildings.filter(q=>q!==b);grid.forEach(t=>{if(t.build===b)t.build=null});invalidateWalkConnectivity('demolishBuilding');if(isField(b)){
   for(const v of villagers)if(v.farmPost===b)v.farmPost=b.region?.find(t=>t!==b)||null;
   if(b.type==='plot')rebuildPlots();
  }
