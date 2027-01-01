@@ -1,0 +1,3509 @@
+{
+  "schema": "frosthold-labor-capacity-experiment-v1",
+  "baseCommit": "67623e655708c13f2b10a014e94d87369187a97c",
+  "baseHtmlSHA": "21df9aa19776cdb66bb26ec23b07213fa003b7aef77837a9cf718ef82724d158",
+  "candidateHtmlSHA": "8bf8f0ae576d9dd6c793aeb9bf95891594b3daef85daddffd9d9d018ae2c7a17",
+  "input": {
+    "seed": 37,
+    "width": 22,
+    "height": 22,
+    "source": "synthetic prior legal simulation checkpoint; native reopen; no injected resources",
+    "rawSHA": "4e9d3d2f37fdc1a4c6ffb51e04f41b6b0893c13517a91935c45f6b9d4b3481e8",
+    "rootSnapshotSHA": "f5e0505e2bc5160d9ee78a70550678861a16f65f4c1ea5e5aa6ae25e7a4ca8b3",
+    "time": 5335,
+    "startingPopulation": 48,
+    "beds": 50,
+    "fields": 74
+  },
+  "protocol": {
+    "seconds": 425,
+    "ticks": 8500,
+    "observationInterval": 5,
+    "completeNaturalYears": [
+      16
+    ],
+    "initialPartialWinterSeconds": 65,
+    "scope": "One complete year, not a multi-year capacity proof. Exact dt selected-task occupancy; physical/gross/credited inventories separate. Reproducibility requires the matching authorized synthetic native root, not included.",
+    "counterfactual": "Only src/16-fields.js barley maturity108→90; yield, food kind, job interval, policy, map, layout unchanged. This candidate is not a production merge."
+  },
+  "arms": {
+    "barley": {
+      "cropReceipt": [],
+      "roots": {
+        "seed": 37,
+        "rootInputSHA": "4e9d3d2f37fdc1a4c6ffb51e04f41b6b0893c13517a91935c45f6b9d4b3481e8",
+        "rootObserveSHA": "eb61627f8818736f2d32a413a21be45291d9169248d81c35928d447b1e43d62c",
+        "rootSnapshotSHA": "f5e0505e2bc5160d9ee78a70550678861a16f65f4c1ea5e5aa6ae25e7a4ca8b3",
+        "normalizedRootNativeSHA": "9ab72b323b42e2f4591fbc82cbb0130cab7299262ca67bd66ea0239b318ef6fa",
+        "world": {
+          "width": 22,
+          "height": 22
+        },
+        "population": 48,
+        "source": "exact native re-open; not continuous predecessor simulation",
+        "crop": "barley",
+        "seconds": 425
+      },
+      "receiptSHA": {
+        "ledger": "6be9ebb914e61a44da77a7037279b1cac35dee3f9b9feddb68d968fea593303e",
+        "report": "75d5470aff150d0b9c1f012e97f4623f5e5f66b9fa57ba876a844dc4c709cc78",
+        "nativeEnd": "1ae65306a067b502afa25a349651105fa4966fc9329c2fbba02612135f035122",
+        "snapshotEnd": "7e6b276a793fd263c270855854f51d49def72585fec0ff14744261ff437cba0c"
+      },
+      "fullYear": {
+        "year": 16,
+        "complete": true,
+        "seconds": 359.9999999999881,
+        "populationSeconds": 18000,
+        "readySeconds": 17995.55,
+        "counts": {
+          "work": 1370.350000000112,
+          "walk": 793.8500000000491,
+          "haul": 3707.9999999988186,
+          "wait": 15.599999999999977,
+          "idle": 12107.750000008986,
+          "other": 4.449999999999992
+        },
+        "byRole": {
+          "transport:plot": {
+            "work": 0,
+            "walk": 0,
+            "haul": 2250.5499999997846,
+            "wait": 0.05,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:blacksmith": {
+            "work": 0,
+            "walk": 0,
+            "haul": 131.24999999999775,
+            "wait": 0.2,
+            "idle": 0,
+            "other": 0
+          },
+          "no-task": {
+            "work": 0,
+            "walk": 0,
+            "haul": 0,
+            "wait": 0,
+            "idle": 12107.750000008986,
+            "other": 4.449999999999992
+          },
+          "woodcutter": {
+            "work": 88.49999999999845,
+            "walk": 14.150000000000064,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:gather": {
+            "work": 0,
+            "walk": 0,
+            "haul": 437.0499999999945,
+            "wait": 3.800000000000001,
+            "idle": 0,
+            "other": 0
+          },
+          "input:blacksmith": {
+            "work": 0,
+            "walk": 0,
+            "haul": 121.44999999999845,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:hunter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 342.8499999999891,
+            "wait": 7.300000000000003,
+            "idle": 0,
+            "other": 0
+          },
+          "mine": {
+            "work": 47.3000000000002,
+            "walk": 119.79999999999936,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:mine": {
+            "work": 0,
+            "walk": 0,
+            "haul": 99.2499999999985,
+            "wait": 2.8500000000000005,
+            "idle": 0,
+            "other": 0
+          },
+          "hunter": {
+            "work": 241.9999999999948,
+            "walk": 83.15000000000065,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "gather": {
+            "work": 139.14999999999995,
+            "walk": 142.59999999999715,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "farm": {
+            "work": 829.20000000012,
+            "walk": 407.00000000002143,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:woodcutter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 48.95000000000043,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:woodcutter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 54.799999999999855,
+            "wait": 1.4000000000000001,
+            "idle": 0,
+            "other": 0
+          },
+          "blacksmith": {
+            "work": 24.20000000000001,
+            "walk": 27.150000000000116,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:house": {
+            "work": 0,
+            "walk": 0,
+            "haul": 211.34999999999556,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:hall": {
+            "work": 0,
+            "walk": 0,
+            "haul": 10.499999999999979,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          }
+        },
+        "closure": 7.967173587530851e-9,
+        "crop": {
+          "sown": 69,
+          "harvested": 66,
+          "gross": 396,
+          "newCropCreditedWithinSameYear": 127.57750000000078,
+          "frostLost": 3
+        },
+        "recipeCalls": 24,
+        "recipeFailures": 0,
+        "unverifiedRecipes": 63,
+        "consumed": {
+          "daily": 400.5000000000126,
+          "raid": 24
+        },
+        "foodRequested": {
+          "daily": 400.5000000000126,
+          "raid": 24
+        },
+        "heatBurn": 53.99999999999819,
+        "heatDemand": 54.000000000001286,
+        "foodShortfallSeconds": 0,
+        "heatShortfallSeconds": 0,
+        "commodityProduction": {
+          "woodcutter:firewood:": 60,
+          "gather:food:vegetable": 48,
+          "hunter:hunter:protein": 96,
+          "mine:ore:": 5,
+          "blacksmith:tool:": 4,
+          "gather:food:fruit": 21,
+          "farm:rawGrain:grain": 396
+        },
+        "commodityDelivered": {
+          "plot:rawGrain": 261.8556499999727,
+          "woodcutter:firewood": 56,
+          "hunter:food": 97,
+          "hunter:leather": 38.80000000000007,
+          "mine:ore": 6,
+          "gather:food": 69,
+          "blacksmith:tools": 4
+        },
+        "beginInventory": {
+          "physical": {
+            "food": 963.4664,
+            "flour": 0,
+            "firewood": 46.7612,
+            "tools": 28,
+            "clothes": 0,
+            "wood": 146.47,
+            "ore": 5.78,
+            "leather": 275.6,
+            "stone": 68
+          },
+          "storedFood": 823.6882500000015,
+          "foodTypes": {
+            "grain": 251.59360000001985,
+            "vegetable": 223.16604999999458,
+            "protein": 233.40909999998468,
+            "fruit": 115.5195000000024,
+            "bread": 0
+          },
+          "firewood": 31.855400000010075,
+          "tools": 27,
+          "deliveries": {
+            "food": 1598.3500000000001,
+            "flour": 0,
+            "wood": 998.4699999999999,
+            "stone": 60,
+            "firewood": 484.25,
+            "ore": 116.78,
+            "tools": 55,
+            "leather": 274.6,
+            "clothes": 0,
+            "rawGrain": 3099.6518500000275
+          },
+          "population": 50,
+          "health": 99.99999999999866,
+          "rawInFlight": 134.2781499999728,
+          "standingCrop": 0,
+          "trees": {
+            "mature": 173,
+            "stumps": 0,
+            "saplings": 0
+          }
+        },
+        "endInventory": {
+          "physical": {
+            "food": 1099.9664,
+            "flour": 0,
+            "firewood": 52.7612,
+            "tools": 28,
+            "clothes": 0,
+            "wood": 112.47,
+            "ore": 2.78,
+            "leather": 314,
+            "stone": 68
+          },
+          "storedFood": 827.0439000000181,
+          "foodTypes": {
+            "grain": 231.2067500000141,
+            "vegetable": 229.67855000000014,
+            "protein": 229.63910000000152,
+            "fruit": 136.51950000000238,
+            "bread": 0
+          },
+          "firewood": 37.37540000000974,
+          "tools": 27,
+          "deliveries": {
+            "food": 1764.3500000000001,
+            "flour": 0,
+            "wood": 998.4699999999999,
+            "stone": 60,
+            "firewood": 540.25,
+            "ore": 122.78,
+            "tools": 59,
+            "leather": 313.4000000000001,
+            "clothes": 0,
+            "rawGrain": 3361.5075
+          },
+          "population": 50,
+          "health": 99.99999999999866,
+          "rawInFlight": 268.4224999999985,
+          "standingCrop": 0,
+          "trees": {
+            "mature": 173,
+            "stumps": 0,
+            "saplings": 0
+          }
+        },
+        "minFood": 815.1110999999785,
+        "minHealth": 99.99999999999866,
+        "minPopulation": 50,
+        "recipeNet": {
+          "food": 165,
+          "flour": 0,
+          "firewood": 60,
+          "tools": 4,
+          "clothes": 0,
+          "wood": -34,
+          "ore": -3,
+          "leather": 38.4,
+          "stone": 0
+        },
+        "expectedMeasuredSourceNet": {
+          "food": 136.49999999998738,
+          "firewood": 6.000000000001812,
+          "tools": 0,
+          "ore": -3,
+          "clothes": 0,
+          "flour": 0,
+          "leather": 38.4
+        },
+        "measuredSourceResidual": {
+          "food": 1.261923898709938e-11,
+          "firewood": -1.8118839761882555e-12,
+          "tools": 0,
+          "ore": -4.440892098500626e-16,
+          "clothes": 0,
+          "flour": 0,
+          "leather": -2.1316282072803006e-14
+        }
+      },
+      "runCrop": {
+        "sown": 69,
+        "harvested": 66,
+        "gross": 396,
+        "credited": 127.57750000000078,
+        "internal": 0,
+        "inFlight": 268.4224999999985,
+        "balance": 7.389644451905042e-13,
+        "frostLost": 3
+      },
+      "firstHarvest": {
+        "gameTime": 5633.9500000117305,
+        "fromAutumnStart": 53.95000001173048
+      },
+      "harvestBySeason": {
+        "0": 0,
+        "1": 0,
+        "2": 66,
+        "3": 0
+      },
+      "harvestBeforeOriginalMaturity": 0,
+      "periods": [
+        {
+          "season": 0,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4495.549999999999,
+          "counts": {
+            "work": 574.750000000025,
+            "walk": 280.9500000000296,
+            "haul": 811.6499999998096,
+            "wait": 4.449999999999992,
+            "idle": 2823.750000001507,
+            "other": 4.449999999999992
+          },
+          "byRole": {
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 421.3000000000615,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 82.29999999999747,
+              "wait": 0.1,
+              "idle": 0,
+              "other": 0
+            },
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 2823.750000001507,
+              "other": 4.449999999999992
+            },
+            "woodcutter": {
+              "work": 20.75000000000016,
+              "walk": 0.15000000000000002,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 142.89999999999824,
+              "wait": 1.0000000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "input:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 17.20000000000011,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 85.69999999999727,
+              "wait": 1.800000000000001,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 12.100000000000037,
+              "walk": 29.30000000000028,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:mine": {
+              "work": 0,
+              "walk": 0,
+              "haul": 27.450000000000255,
+              "wait": 0.7000000000000001,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 60.4999999999987,
+              "walk": 8.04999999999998,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 42.34999999999973,
+              "walk": 10.20000000000001,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "farm": {
+              "work": 426.9500000000628,
+              "walk": 216.90000000001507,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 21.150000000000166,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 13.650000000000059,
+              "wait": 0.8500000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "blacksmith": {
+              "work": 12.100000000000037,
+              "walk": 16.350000000000097,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": 1.3706085155718029e-9,
+          "readyClosure": 1.3715180102735758e-9,
+          "cropProduction": {
+            "woodcutter:firewood:": 16,
+            "gather:food:vegetable": 21,
+            "hunter:hunter:protein": 24,
+            "mine:ore:": 1,
+            "blacksmith:tool:": 2
+          },
+          "actualDeliveries": {
+            "plot:rawGrain": 46.6467499999967,
+            "woodcutter:firewood": 16,
+            "hunter:food": 26.5,
+            "hunter:leather": 10.600000000000023,
+            "mine:ore": 2,
+            "gather:food": 24,
+            "blacksmith:tools": 3
+          },
+          "consumed": {
+            "daily": 81.00000000000243
+          },
+          "heatBurn": 0,
+          "heatDemand": 0,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 927.4664,
+              "flour": 0,
+              "firewood": 62.7612,
+              "tools": 30,
+              "clothes": 0,
+              "wood": 136.47,
+              "ore": 2.78,
+              "leather": 285.2,
+              "stone": 68
+            },
+            "storedFood": 839.8350000000055,
+            "foodTypes": {
+              "grain": 241.45035000001707,
+              "vegetable": 241.45104999999617,
+              "protein": 241.41409999998982,
+              "fruit": 115.5195000000024,
+              "bread": 0
+            },
+            "firewood": 47.85540000001008,
+            "tools": 30,
+            "deliveries": {
+              "food": 1648.8500000000001,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 500.25,
+              "ore": 118.78,
+              "tools": 58,
+              "leather": 285.20000000000005,
+              "clothes": 0,
+              "rawGrain": 3146.298600000024
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 87.63139999997641,
+            "standingCrop": 69,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 823.1482500000016,
+          "minHealth": 99.99999999999866
+        },
+        {
+          "season": 1,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4500,
+          "counts": {
+            "work": 96.89999999999664,
+            "walk": 108.199999999996,
+            "haul": 729.3999999998844,
+            "wait": 2.799999999999998,
+            "idle": 3562.7000000041953,
+            "other": 0
+          },
+          "byRole": {
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 533.2000000000628,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 3562.7000000041953,
+              "other": 0
+            },
+            "farm": {
+              "work": 0.1,
+              "walk": 6.199999999999986,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 60.4999999999987,
+              "walk": 23.5500000000002,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 24.20000000000021,
+              "walk": 65.69999999999841,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 79.54999999999762,
+              "wait": 1.900000000000001,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 58.6999999999988,
+              "wait": 0.8500000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "input:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 50.049999999999294,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 6.0499999999999865,
+              "walk": 12.700000000000045,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "blacksmith": {
+              "work": 6.0499999999999865,
+              "walk": 0.05,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 7.89999999999998,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": 4.072717274539173e-9,
+          "readyClosure": 4.072717274539173e-9,
+          "cropProduction": {
+            "hunter:hunter:protein": 24,
+            "gather:food:vegetable": 12,
+            "blacksmith:tool:": 1
+          },
+          "actualDeliveries": {
+            "plot:rawGrain": 65.76499999997623,
+            "hunter:food": 24,
+            "hunter:leather": 9.600000000000023,
+            "gather:food": 9
+          },
+          "consumed": {
+            "daily": 81.00000000000243,
+            "raid": 12
+          },
+          "heatBurn": 0,
+          "heatDemand": 0,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 870.4664,
+              "flour": 0,
+              "firewood": 62.7612,
+              "tools": 30,
+              "clothes": 0,
+              "wood": 135.47,
+              "ore": 0.78,
+              "leather": 294.8,
+              "stone": 68
+            },
+            "storedFood": 845.6000000000051,
+            "foodTypes": {
+              "grain": 242.92535000000885,
+              "vegetable": 242.93604999999826,
+              "protein": 244.2190999999957,
+              "fruit": 115.5195000000024,
+              "bread": 0
+            },
+            "firewood": 47.85540000001008,
+            "tools": 29,
+            "deliveries": {
+              "food": 1681.8500000000001,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 500.25,
+              "ore": 118.78,
+              "tools": 58,
+              "leather": 294.80000000000007,
+              "clothes": 0,
+              "rawGrain": 3212.0636000000004
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 21.866399999999132,
+            "standingCrop": 69,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 827.3250000000053,
+          "minHealth": 99.99999999999866
+        },
+        {
+          "season": 2,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4500,
+          "counts": {
+            "work": 510.9500000000819,
+            "walk": 232.4000000000186,
+            "haul": 699.7999999999113,
+            "wait": 3.599999999999995,
+            "idle": 3053.250000002342,
+            "other": 0
+          },
+          "byRole": {
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 3053.250000002342,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 24.450000000000212,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 60.4999999999987,
+              "walk": 26.200000000000237,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 286.2500000000308,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 42.34999999999973,
+              "walk": 7.049999999999983,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 151.1000000000001,
+              "wait": 1.0500000000000003,
+              "idle": 0,
+              "other": 0
+            },
+            "input:house": {
+              "work": 0,
+              "walk": 0,
+              "haul": 139.5999999999975,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:hall": {
+              "work": 0,
+              "walk": 0,
+              "haul": 7.699999999999981,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 87.54999999999717,
+              "wait": 1.800000000000001,
+              "idle": 0,
+              "other": 0
+            },
+            "farm": {
+              "work": 402.05000000005714,
+              "walk": 178.7500000000064,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 6.0499999999999865,
+              "walk": 20.400000000000155,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:mine": {
+              "work": 0,
+              "walk": 0,
+              "haul": 3.149999999999997,
+              "wait": 0.7000000000000001,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": 2.3537722881883383e-9,
+          "readyClosure": 2.3537722881883383e-9,
+          "cropProduction": {
+            "gather:food:fruit": 21,
+            "hunter:hunter:protein": 24,
+            "farm:rawGrain:grain": 396,
+            "mine:ore:": 1
+          },
+          "actualDeliveries": {
+            "gather:food": 24,
+            "plot:rawGrain": 36.37499999997635,
+            "blacksmith:tools": 1,
+            "hunter:food": 22.5,
+            "hunter:leather": 9
+          },
+          "consumed": {
+            "daily": 81.00000000000243
+          },
+          "heatBurn": 0,
+          "heatDemand": 0,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 1230.4664,
+              "flour": 0,
+              "firewood": 62.7612,
+              "tools": 28,
+              "clothes": 0,
+              "wood": 135.47,
+              "ore": 1.78,
+              "leather": 304.4,
+              "stone": 68
+            },
+            "storedFood": 847.4750000000042,
+            "foodTypes": {
+              "grain": 237.67534999999697,
+              "vegetable": 235.09105000000127,
+              "protein": 238.18910000000363,
+              "fruit": 136.51950000000238,
+              "bread": 0
+            },
+            "firewood": 17.85540000001008,
+            "tools": 28,
+            "deliveries": {
+              "food": 1728.3500000000001,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 500.25,
+              "ore": 118.78,
+              "tools": 59,
+              "leather": 303.80000000000007,
+              "clothes": 0,
+              "rawGrain": 3248.4385999999768
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 381.49140000002257,
+            "standingCrop": 0,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 830.6789000000009,
+          "minHealth": 99.99999999999866
+        },
+        {
+          "season": 3,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4500,
+          "counts": {
+            "work": 187.75000000000844,
+            "walk": 172.30000000000493,
+            "haul": 1467.1499999992134,
+            "wait": 4.749999999999991,
+            "idle": 2668.0500000009406,
+            "other": 0
+          },
+          "byRole": {
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 90.04999999999703,
+              "wait": 1.800000000000001,
+              "idle": 0,
+              "other": 0
+            },
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 2668.0500000009406,
+              "other": 0
+            },
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 1009.7999999996293,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "farm": {
+              "work": 0.1,
+              "walk": 5.14999999999999,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 23.100000000000193,
+              "walk": 57.399999999998876,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 60.4999999999987,
+              "walk": 25.350000000000225,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:mine": {
+              "work": 0,
+              "walk": 0,
+              "haul": 68.64999999999824,
+              "wait": 1.4500000000000006,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 30.250000000000295,
+              "walk": 59.64999999999875,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:house": {
+              "work": 0,
+              "walk": 0,
+              "haul": 71.74999999999807,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "woodcutter": {
+              "work": 67.7499999999983,
+              "walk": 14.000000000000064,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 27.80000000000026,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 41.1499999999998,
+              "wait": 0.5499999999999999,
+              "idle": 0,
+              "other": 0
+            },
+            "input:hall": {
+              "work": 0,
+              "walk": 0,
+              "haul": 2.799999999999998,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 84.34999999999735,
+              "wait": 0.9000000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "input:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 54.19999999999906,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "blacksmith": {
+              "work": 6.0499999999999865,
+              "walk": 10.750000000000018,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 16.6000000000001,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": 1.673470251262188e-10,
+          "readyClosure": 1.673470251262188e-10,
+          "cropProduction": {
+            "hunter:hunter:protein": 24,
+            "woodcutter:firewood:": 44,
+            "mine:ore:": 3,
+            "gather:food:vegetable": 15,
+            "blacksmith:tool:": 1
+          },
+          "actualDeliveries": {
+            "plot:rawGrain": 113.0689000000234,
+            "hunter:food": 24,
+            "hunter:leather": 9.600000000000023,
+            "mine:ore": 4,
+            "woodcutter:firewood": 40,
+            "gather:food": 12
+          },
+          "consumed": {
+            "daily": 157.50000000000534,
+            "raid": 12
+          },
+          "heatBurn": 53.99999999999819,
+          "heatDemand": 54.000000000001286,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 1099.9664,
+              "flour": 0,
+              "firewood": 52.7612,
+              "tools": 28,
+              "clothes": 0,
+              "wood": 112.47,
+              "ore": 2.78,
+              "leather": 314,
+              "stone": 68
+            },
+            "storedFood": 827.0439000000181,
+            "foodTypes": {
+              "grain": 231.2067500000141,
+              "vegetable": 229.67855000000014,
+              "protein": 229.63910000000152,
+              "fruit": 136.51950000000238,
+              "bread": 0
+            },
+            "firewood": 37.37540000000974,
+            "tools": 27,
+            "deliveries": {
+              "food": 1764.3500000000001,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 540.25,
+              "ore": 122.78,
+              "tools": 59,
+              "leather": 313.4000000000001,
+              "clothes": 0,
+              "rawGrain": 3361.5075
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 268.4224999999985,
+            "standingCrop": 0,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 815.1110999999785,
+          "minHealth": 99.99999999999866
+        }
+      ],
+      "end": {
+        "population": 50,
+        "health": 100,
+        "food": 827.04,
+        "wood": 104.47,
+        "tools": 27,
+        "firewood": 48.76
+      }
+    },
+    "beans": {
+      "cropReceipt": [
+        {
+          "action": {
+            "type": "setFieldCrop",
+            "buildingId": 2,
+            "crop": "beans"
+          },
+          "result": {
+            "ok": true,
+            "result": {
+              "buildingId": 2,
+              "crop": "beans"
+            }
+          }
+        }
+      ],
+      "roots": {
+        "seed": 37,
+        "rootInputSHA": "4e9d3d2f37fdc1a4c6ffb51e04f41b6b0893c13517a91935c45f6b9d4b3481e8",
+        "rootObserveSHA": "eb61627f8818736f2d32a413a21be45291d9169248d81c35928d447b1e43d62c",
+        "rootSnapshotSHA": "f5e0505e2bc5160d9ee78a70550678861a16f65f4c1ea5e5aa6ae25e7a4ca8b3",
+        "normalizedRootNativeSHA": "9ab72b323b42e2f4591fbc82cbb0130cab7299262ca67bd66ea0239b318ef6fa",
+        "world": {
+          "width": 22,
+          "height": 22
+        },
+        "population": 48,
+        "source": "exact native re-open; not continuous predecessor simulation",
+        "crop": "beans",
+        "seconds": 425
+      },
+      "receiptSHA": {
+        "ledger": "eb546b4624165eab49a788ee82ab5422ad22f24c12a3eb80e52f4ab6720f84ec",
+        "report": "d8780be576f67cfd9f3bef8bdecdf046a7ae4230b0d7cbc4e294d8d61a91ac5e",
+        "nativeEnd": "b10823cf8645b81bfeb47df359bb363c958b6b97402dab993537a63654623b66",
+        "snapshotEnd": "3e73eafee3b8a0f747a9b2a9014a305cd24c31cf8da5b34e9a9e4c45a11c7df3"
+      },
+      "fullYear": {
+        "year": 16,
+        "complete": true,
+        "seconds": 359.9999999999881,
+        "populationSeconds": 18000,
+        "readySeconds": 17995.55,
+        "counts": {
+          "work": 1251.7000000000844,
+          "walk": 697.3500000000394,
+          "haul": 4551.1499999980515,
+          "wait": 8.399999999999993,
+          "idle": 11486.950000006727,
+          "other": 4.449999999999992
+        },
+        "byRole": {
+          "transport:plot": {
+            "work": 0,
+            "walk": 0,
+            "haul": 3210.799999999168,
+            "wait": 0.25,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:blacksmith": {
+            "work": 0,
+            "walk": 0,
+            "haul": 156.04999999999728,
+            "wait": 0.9000000000000001,
+            "idle": 0,
+            "other": 0
+          },
+          "no-task": {
+            "work": 0,
+            "walk": 0,
+            "haul": 0,
+            "wait": 0,
+            "idle": 11486.950000006727,
+            "other": 4.449999999999992
+          },
+          "woodcutter": {
+            "work": 89.54999999999839,
+            "walk": 14.650000000000071,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:gather": {
+            "work": 0,
+            "walk": 0,
+            "haul": 371.2999999999917,
+            "wait": 1.8500000000000005,
+            "idle": 0,
+            "other": 0
+          },
+          "input:blacksmith": {
+            "work": 0,
+            "walk": 0,
+            "haul": 141.19999999999735,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:hunter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 180.3999999999949,
+            "wait": 3.1000000000000014,
+            "idle": 0,
+            "other": 0
+          },
+          "mine": {
+            "work": 54.45000000000027,
+            "walk": 104.25000000000074,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:mine": {
+            "work": 0,
+            "walk": 0,
+            "haul": 140.3999999999981,
+            "wait": 0.9,
+            "idle": 0,
+            "other": 0
+          },
+          "hunter": {
+            "work": 139.14999999999753,
+            "walk": 37.40000000000017,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "gather": {
+            "work": 102.85000000000018,
+            "walk": 137.49999999999898,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "farm": {
+            "work": 835.4500000001185,
+            "walk": 387.0500000000166,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:woodcutter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 64.79999999999983,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:woodcutter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 57.099999999999724,
+            "wait": 1.4000000000000001,
+            "idle": 0,
+            "other": 0
+          },
+          "blacksmith": {
+            "work": 30.25000000000006,
+            "walk": 16.5000000000001,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:house": {
+            "work": 0,
+            "walk": 0,
+            "haul": 221.49999999999568,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:hall": {
+            "work": 0,
+            "walk": 0,
+            "haul": 7.599999999999989,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          }
+        },
+        "closure": 4.903995431959629e-9,
+        "crop": {
+          "sown": 69,
+          "harvested": 67,
+          "gross": 335,
+          "newCropCreditedWithinSameYear": 218.18740000001094,
+          "frostLost": 2
+        },
+        "recipeCalls": 25,
+        "recipeFailures": 0,
+        "unverifiedRecipes": 40,
+        "consumed": {
+          "daily": 400.5000000000126,
+          "raid": 24
+        },
+        "foodRequested": {
+          "daily": 400.5000000000126,
+          "raid": 24
+        },
+        "heatBurn": 53.99999999999713,
+        "heatDemand": 54.000000000001286,
+        "foodShortfallSeconds": 0,
+        "heatShortfallSeconds": 0,
+        "commodityProduction": {
+          "woodcutter:firewood:": 60,
+          "gather:food:vegetable": 39,
+          "hunter:hunter:protein": 55.5,
+          "mine:ore:": 5,
+          "blacksmith:tool:": 5,
+          "farm:food:vegetable": 335,
+          "gather:food:fruit": 12
+        },
+        "commodityDelivered": {
+          "plot:rawGrain": 116.52674999997134,
+          "woodcutter:firewood": 56,
+          "hunter:food": 53,
+          "hunter:leather": 21.200000000000045,
+          "mine:ore": 6,
+          "gather:food": 47.04750000000104,
+          "blacksmith:tools": 6,
+          "plot:food": 218.18740000001094
+        },
+        "beginInventory": {
+          "physical": {
+            "food": 963.4664,
+            "flour": 0,
+            "firewood": 46.7612,
+            "tools": 28,
+            "clothes": 0,
+            "wood": 146.47,
+            "ore": 5.78,
+            "leather": 275.6,
+            "stone": 68
+          },
+          "storedFood": 823.6882500000015,
+          "foodTypes": {
+            "grain": 251.59360000001985,
+            "vegetable": 223.16604999999458,
+            "protein": 233.40909999998468,
+            "fruit": 115.5195000000024,
+            "bread": 0
+          },
+          "firewood": 31.855400000010075,
+          "tools": 27,
+          "deliveries": {
+            "food": 1598.3500000000001,
+            "flour": 0,
+            "wood": 998.4699999999999,
+            "stone": 60,
+            "firewood": 484.25,
+            "ore": 116.78,
+            "tools": 55,
+            "leather": 274.6,
+            "clothes": 0,
+            "rawGrain": 3099.6518500000275
+          },
+          "population": 50,
+          "health": 99.99999999999866,
+          "rawInFlight": 134.2781499999728,
+          "standingCrop": 0,
+          "trees": {
+            "mature": 173,
+            "stumps": 0,
+            "saplings": 0
+          }
+        },
+        "endInventory": {
+          "physical": {
+            "food": 980.4664,
+            "flour": 0,
+            "firewood": 52.7612,
+            "tools": 30,
+            "clothes": 0,
+            "wood": 111.47,
+            "ore": 0.78,
+            "leather": 297.8,
+            "stone": 68
+          },
+          "storedFood": 833.9499000000287,
+          "foodTypes": {
+            "grain": 231.95035000000772,
+            "vegetable": 243.48845000002134,
+            "protein": 231.9440999999962,
+            "fruit": 126.56700000000339,
+            "bread": 0
+          },
+          "firewood": 37.37540000001082,
+          "tools": 30,
+          "deliveries": {
+            "food": 1916.584900000012,
+            "flour": 0,
+            "wood": 998.4699999999999,
+            "stone": 60,
+            "firewood": 540.25,
+            "ore": 122.78,
+            "tools": 61,
+            "leather": 295.80000000000007,
+            "clothes": 0,
+            "rawGrain": 3216.178599999999
+          },
+          "population": 50,
+          "health": 99.99999999999866,
+          "rawInFlight": 17.751400000000885,
+          "standingCrop": 0,
+          "trees": {
+            "mature": 173,
+            "stumps": 0,
+            "saplings": 0
+          }
+        },
+        "minFood": 817.462400000029,
+        "minHealth": 99.99999999999866,
+        "minPopulation": 50,
+        "recipeNet": {
+          "food": 106.5,
+          "flour": 0,
+          "firewood": 60,
+          "tools": 5,
+          "clothes": 0,
+          "wood": -35,
+          "ore": -5,
+          "leather": 22.2,
+          "stone": 0
+        },
+        "expectedMeasuredSourceNet": {
+          "food": 16.99999999998738,
+          "firewood": 6.000000000002871,
+          "tools": 2,
+          "ore": -5,
+          "clothes": 0,
+          "flour": 0,
+          "leather": 22.2
+        },
+        "measuredSourceResidual": {
+          "food": 1.261923898709938e-11,
+          "firewood": -2.8705926524708048e-12,
+          "tools": 0,
+          "ore": 0,
+          "clothes": 0,
+          "flour": 0,
+          "leather": -1.0658141036401503e-14
+        }
+      },
+      "runCrop": {
+        "sown": 69,
+        "harvested": 67,
+        "gross": 335,
+        "credited": 218.18740000001094,
+        "internal": 0,
+        "inFlight": 116.8125999999881,
+        "balance": 9.663381206337363e-13,
+        "frostLost": 2
+      },
+      "firstHarvest": {
+        "gameTime": 5571.750000011504,
+        "fromAutumnStart": -8.249999988495802
+      },
+      "harvestBySeason": {
+        "0": 0,
+        "1": 2,
+        "2": 65,
+        "3": 0
+      },
+      "harvestBeforeOriginalMaturity": 36,
+      "periods": [
+        {
+          "season": 0,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4495.549999999999,
+          "counts": {
+            "work": 574.750000000025,
+            "walk": 280.9500000000296,
+            "haul": 811.6499999998096,
+            "wait": 4.449999999999992,
+            "idle": 2823.750000001507,
+            "other": 4.449999999999992
+          },
+          "byRole": {
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 421.3000000000615,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 82.29999999999747,
+              "wait": 0.1,
+              "idle": 0,
+              "other": 0
+            },
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 2823.750000001507,
+              "other": 4.449999999999992
+            },
+            "woodcutter": {
+              "work": 20.75000000000016,
+              "walk": 0.15000000000000002,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 142.89999999999824,
+              "wait": 1.0000000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "input:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 17.20000000000011,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 85.69999999999727,
+              "wait": 1.800000000000001,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 12.100000000000037,
+              "walk": 29.30000000000028,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:mine": {
+              "work": 0,
+              "walk": 0,
+              "haul": 27.450000000000255,
+              "wait": 0.7000000000000001,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 60.4999999999987,
+              "walk": 8.04999999999998,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 42.34999999999973,
+              "walk": 10.20000000000001,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "farm": {
+              "work": 426.9500000000628,
+              "walk": 216.90000000001507,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 21.150000000000166,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 13.650000000000059,
+              "wait": 0.8500000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "blacksmith": {
+              "work": 12.100000000000037,
+              "walk": 16.350000000000097,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": 1.3706085155718029e-9,
+          "readyClosure": 1.3715180102735758e-9,
+          "cropProduction": {
+            "woodcutter:firewood:": 16,
+            "gather:food:vegetable": 21,
+            "hunter:hunter:protein": 24,
+            "mine:ore:": 1,
+            "blacksmith:tool:": 2
+          },
+          "actualDeliveries": {
+            "plot:rawGrain": 46.6467499999967,
+            "woodcutter:firewood": 16,
+            "hunter:food": 26.5,
+            "hunter:leather": 10.600000000000023,
+            "mine:ore": 2,
+            "gather:food": 24,
+            "blacksmith:tools": 3
+          },
+          "consumed": {
+            "daily": 81.00000000000243
+          },
+          "heatBurn": 0,
+          "heatDemand": 0,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 927.4664,
+              "flour": 0,
+              "firewood": 62.7612,
+              "tools": 30,
+              "clothes": 0,
+              "wood": 136.47,
+              "ore": 2.78,
+              "leather": 285.2,
+              "stone": 68
+            },
+            "storedFood": 839.8350000000055,
+            "foodTypes": {
+              "grain": 241.45035000001707,
+              "vegetable": 241.45104999999617,
+              "protein": 241.41409999998982,
+              "fruit": 115.5195000000024,
+              "bread": 0
+            },
+            "firewood": 47.85540000001008,
+            "tools": 30,
+            "deliveries": {
+              "food": 1648.8500000000001,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 500.25,
+              "ore": 118.78,
+              "tools": 58,
+              "leather": 285.20000000000005,
+              "clothes": 0,
+              "rawGrain": 3146.298600000024
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 87.63139999997641,
+            "standingCrop": 69,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 823.1482500000016,
+          "minHealth": 99.99999999999866
+        },
+        {
+          "season": 1,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4500,
+          "counts": {
+            "work": 109.49999999999592,
+            "walk": 113.59999999999569,
+            "haul": 733.149999999881,
+            "wait": 2.25,
+            "idle": 3541.500000004118,
+            "other": 0
+          },
+          "byRole": {
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 535.7000000000605,
+              "wait": 0.1,
+              "idle": 0,
+              "other": 0
+            },
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 3541.500000004118,
+              "other": 0
+            },
+            "farm": {
+              "work": 12.700000000000045,
+              "walk": 11.60000000000003,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 60.4999999999987,
+              "walk": 23.5500000000002,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 24.20000000000021,
+              "walk": 65.69999999999841,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 80.79999999999755,
+              "wait": 1.2500000000000004,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 58.6999999999988,
+              "wait": 0.8500000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "input:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 50.049999999999294,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 6.0499999999999865,
+              "walk": 12.700000000000045,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "blacksmith": {
+              "work": 6.0499999999999865,
+              "walk": 0.05,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 7.89999999999998,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": 3.990862751379609e-9,
+          "readyClosure": 3.990862751379609e-9,
+          "cropProduction": {
+            "hunter:hunter:protein": 24,
+            "gather:food:vegetable": 12,
+            "farm:food:vegetable": 10,
+            "blacksmith:tool:": 1
+          },
+          "actualDeliveries": {
+            "plot:rawGrain": 65.76499999997623,
+            "hunter:food": 22.5,
+            "hunter:leather": 9,
+            "gather:food": 9
+          },
+          "consumed": {
+            "daily": 81.00000000000243,
+            "raid": 12
+          },
+          "heatBurn": 0,
+          "heatDemand": 0,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 880.4664,
+              "flour": 0,
+              "firewood": 62.7612,
+              "tools": 30,
+              "clothes": 0,
+              "wood": 135.47,
+              "ore": 0.78,
+              "leather": 294.8,
+              "stone": 68
+            },
+            "storedFood": 844.1000000000053,
+            "foodTypes": {
+              "grain": 242.8803500000089,
+              "vegetable": 242.84604999999829,
+              "protein": 242.85409999999567,
+              "fruit": 115.5195000000024,
+              "bread": 0
+            },
+            "firewood": 47.85540000001008,
+            "tools": 29,
+            "deliveries": {
+              "food": 1680.3500000000001,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 500.25,
+              "ore": 118.78,
+              "tools": 58,
+              "leather": 294.20000000000005,
+              "clothes": 0,
+              "rawGrain": 3212.0636000000004
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 21.866399999999132,
+            "standingCrop": 67,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 827.3250000000053,
+          "minHealth": 99.99999999999866
+        },
+        {
+          "season": 2,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4500,
+          "counts": {
+            "work": 450.2000000000681,
+            "walk": 223.1500000000165,
+            "haul": 1007.999999999631,
+            "wait": 0.3,
+            "idle": 2818.3500000014874,
+            "other": 0
+          },
+          "byRole": {
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 2818.3500000014874,
+              "other": 0
+            },
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 682.9499999999266,
+              "wait": 0.15000000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "farm": {
+              "work": 395.7500000000557,
+              "walk": 157.2000000000015,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 13.900000000000063,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 24.20000000000021,
+              "walk": 32.600000000000286,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 22.10000000000018,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 87.49999999999717,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 18.150000000000123,
+              "walk": 5.799999999999987,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:house": {
+              "work": 0,
+              "walk": 0,
+              "haul": 142.04999999999805,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:hall": {
+              "work": 0,
+              "walk": 0,
+              "haul": 4.549999999999992,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 12.100000000000037,
+              "walk": 27.550000000000257,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:mine": {
+              "work": 0,
+              "walk": 0,
+              "haul": 54.949999999999015,
+              "wait": 0.1,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": 1.203261490445584e-9,
+          "readyClosure": 1.203261490445584e-9,
+          "cropProduction": {
+            "farm:food:vegetable": 325,
+            "hunter:hunter:protein": 7.5,
+            "gather:food:fruit": 12,
+            "mine:ore:": 2
+          },
+          "actualDeliveries": {
+            "gather:food": 9,
+            "plot:rawGrain": 4.1149999999984175,
+            "hunter:food": 4,
+            "hunter:leather": 1.6000000000000227,
+            "plot:food": 72.93740000000548,
+            "blacksmith:tools": 1,
+            "mine:ore": 1
+          },
+          "consumed": {
+            "daily": 81.00000000000243
+          },
+          "heatBurn": 0,
+          "heatDemand": 0,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 1143.9664,
+              "flour": 0,
+              "firewood": 62.7612,
+              "tools": 28,
+              "clothes": 0,
+              "wood": 135.47,
+              "ore": 2.78,
+              "leather": 297.8,
+              "stone": 68
+            },
+            "storedFood": 853.1524000000312,
+            "foodTypes": {
+              "grain": 242.4503500000084,
+              "vegetable": 246.73845000002356,
+              "protein": 242.4440999999969,
+              "fruit": 121.5195000000024,
+              "bread": 0
+            },
+            "firewood": 17.85540000001008,
+            "tools": 28,
+            "deliveries": {
+              "food": 1766.2874000000056,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 500.25,
+              "ore": 119.78,
+              "tools": 59,
+              "leather": 295.80000000000007,
+              "clothes": 0,
+              "rawGrain": 3216.178599999999
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 17.751400000000885,
+            "standingCrop": 0,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 842.4800000000057,
+          "minHealth": 99.99999999999866
+        },
+        {
+          "season": 3,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4500,
+          "counts": {
+            "work": 117.24999999999548,
+            "walk": 79.64999999999762,
+            "haul": 1998.3499999987303,
+            "wait": 1.4000000000000006,
+            "idle": 2303.349999999614,
+            "other": 0
+          },
+          "byRole": {
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 2303.349999999614,
+              "other": 0
+            },
+            "transport:mine": {
+              "work": 0,
+              "walk": 0,
+              "haul": 57.99999999999884,
+              "wait": 0.1,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 1570.849999999119,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "farm": {
+              "work": 0.05,
+              "walk": 1.3500000000000005,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 24.20000000000021,
+              "walk": 34.700000000000166,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 73.94999999999794,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:house": {
+              "work": 0,
+              "walk": 0,
+              "haul": 79.44999999999763,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "woodcutter": {
+              "work": 68.79999999999824,
+              "walk": 14.500000000000071,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 43.64999999999966,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 43.44999999999967,
+              "wait": 0.5499999999999999,
+              "idle": 0,
+              "other": 0
+            },
+            "input:hall": {
+              "work": 0,
+              "walk": 0,
+              "haul": 3.049999999999997,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 82.19999999999747,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 12.100000000000037,
+              "walk": 29.000000000000277,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "blacksmith": {
+              "work": 12.100000000000037,
+              "walk": 0.1,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 43.74999999999965,
+              "wait": 0.7500000000000001,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": -1.6625563148409128e-9,
+          "readyClosure": -1.6625563148409128e-9,
+          "cropProduction": {
+            "mine:ore:": 2,
+            "woodcutter:firewood:": 44,
+            "blacksmith:tool:": 2,
+            "gather:food:vegetable": 6
+          },
+          "actualDeliveries": {
+            "plot:food": 145.25000000000546,
+            "mine:ore": 3,
+            "woodcutter:firewood": 40,
+            "gather:food": 5.047500000001037,
+            "blacksmith:tools": 2
+          },
+          "consumed": {
+            "daily": 157.50000000000534,
+            "raid": 12
+          },
+          "heatBurn": 53.99999999999713,
+          "heatDemand": 54.000000000001286,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 980.4664,
+              "flour": 0,
+              "firewood": 52.7612,
+              "tools": 30,
+              "clothes": 0,
+              "wood": 111.47,
+              "ore": 0.78,
+              "leather": 297.8,
+              "stone": 68
+            },
+            "storedFood": 833.9499000000287,
+            "foodTypes": {
+              "grain": 231.95035000000772,
+              "vegetable": 243.48845000002134,
+              "protein": 231.9440999999962,
+              "fruit": 126.56700000000339,
+              "bread": 0
+            },
+            "firewood": 37.37540000001082,
+            "tools": 30,
+            "deliveries": {
+              "food": 1916.584900000012,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 540.25,
+              "ore": 122.78,
+              "tools": 61,
+              "leather": 295.80000000000007,
+              "clothes": 0,
+              "rawGrain": 3216.178599999999
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 17.751400000000885,
+            "standingCrop": 0,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 817.462400000029,
+          "minHealth": 99.99999999999866
+        }
+      ],
+      "end": {
+        "population": 50,
+        "health": 100,
+        "food": 833.95,
+        "wood": 104.47,
+        "tools": 30,
+        "firewood": 48.76
+      }
+    },
+    "barley-maturity90": {
+      "cropReceipt": [],
+      "roots": {
+        "seed": 37,
+        "rootInputSHA": "4e9d3d2f37fdc1a4c6ffb51e04f41b6b0893c13517a91935c45f6b9d4b3481e8",
+        "rootObserveSHA": "eb61627f8818736f2d32a413a21be45291d9169248d81c35928d447b1e43d62c",
+        "rootSnapshotSHA": "f5e0505e2bc5160d9ee78a70550678861a16f65f4c1ea5e5aa6ae25e7a4ca8b3",
+        "normalizedRootNativeSHA": "9ab72b323b42e2f4591fbc82cbb0130cab7299262ca67bd66ea0239b318ef6fa",
+        "world": {
+          "width": 22,
+          "height": 22
+        },
+        "population": 48,
+        "source": "exact native re-open; not continuous predecessor simulation",
+        "crop": "barley",
+        "seconds": 425
+      },
+      "receiptSHA": {
+        "ledger": "59ea000ebe6419a360f485cb33011fed0f02bf1614d4edce38eb10269075e22c",
+        "report": "ce02171d6d228688d6267be431d47cf23f5bf67bf7f93e82c399efbbd578034a",
+        "nativeEnd": "4f8a32af5565344085e845324b2d0f01f414dd42daf63ab3326eaad3008dc7f7",
+        "snapshotEnd": "95b8021de72c9bd3694da56371be0a921332494a00f7a2dc11f7a41dab8c8cba"
+      },
+      "fullYear": {
+        "year": 16,
+        "complete": true,
+        "seconds": 359.9999999999881,
+        "populationSeconds": 18000,
+        "readySeconds": 17995.55,
+        "counts": {
+          "work": 1371.55000000011,
+          "walk": 850.8000000000621,
+          "haul": 3810.5999999987253,
+          "wait": 19.249999999999964,
+          "idle": 11943.350000008388,
+          "other": 4.449999999999992
+        },
+        "byRole": {
+          "transport:plot": {
+            "work": 0,
+            "walk": 0,
+            "haul": 2444.6999999997042,
+            "wait": 0.05,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:blacksmith": {
+            "work": 0,
+            "walk": 0,
+            "haul": 148.49999999999787,
+            "wait": 0.9000000000000001,
+            "idle": 0,
+            "other": 0
+          },
+          "no-task": {
+            "work": 0,
+            "walk": 0,
+            "haul": 0,
+            "wait": 0,
+            "idle": 11943.350000008388,
+            "other": 4.449999999999992
+          },
+          "woodcutter": {
+            "work": 88.39999999999846,
+            "walk": 16.400000000000095,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:gather": {
+            "work": 0,
+            "walk": 0,
+            "haul": 331.34999999999394,
+            "wait": 5.700000000000001,
+            "idle": 0,
+            "other": 0
+          },
+          "input:blacksmith": {
+            "work": 0,
+            "walk": 0,
+            "haul": 139.24999999999744,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:hunter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 299.34999999999155,
+            "wait": 8.449999999999998,
+            "idle": 0,
+            "other": 0
+          },
+          "mine": {
+            "work": 57.85000000000032,
+            "walk": 110.9000000000003,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:mine": {
+            "work": 0,
+            "walk": 0,
+            "haul": 123.19999999999874,
+            "wait": 2.2500000000000004,
+            "idle": 0,
+            "other": 0
+          },
+          "hunter": {
+            "work": 230.19999999999547,
+            "walk": 92.85000000000015,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "gather": {
+            "work": 127.05000000000052,
+            "walk": 195.69999999999587,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "farm": {
+            "work": 837.8000000001218,
+            "walk": 404.7500000000218,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:woodcutter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 44.250000000000355,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "transport:woodcutter": {
+            "work": 0,
+            "walk": 0,
+            "haul": 53.399999999999935,
+            "wait": 1.9000000000000004,
+            "idle": 0,
+            "other": 0
+          },
+          "blacksmith": {
+            "work": 30.25000000000006,
+            "walk": 30.20000000000016,
+            "haul": 0,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:house": {
+            "work": 0,
+            "walk": 0,
+            "haul": 220.5999999999936,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          },
+          "input:hall": {
+            "work": 0,
+            "walk": 0,
+            "haul": 5.999999999999992,
+            "wait": 0,
+            "idle": 0,
+            "other": 0
+          }
+        },
+        "closure": 7.286871550604701e-9,
+        "crop": {
+          "sown": 69,
+          "harvested": 67,
+          "gross": 402,
+          "newCropCreditedWithinSameYear": 143.4710999999793,
+          "frostLost": 2
+        },
+        "recipeCalls": 26,
+        "recipeFailures": 0,
+        "unverifiedRecipes": 59,
+        "consumed": {
+          "daily": 400.5000000000126,
+          "raid": 24
+        },
+        "foodRequested": {
+          "daily": 400.5000000000126,
+          "raid": 24
+        },
+        "heatBurn": 53.99999999999767,
+        "heatDemand": 54.000000000001286,
+        "foodShortfallSeconds": 0,
+        "heatShortfallSeconds": 0,
+        "commodityProduction": {
+          "woodcutter:firewood:": 60,
+          "gather:food:vegetable": 48,
+          "hunter:hunter:protein": 92,
+          "mine:ore:": 6,
+          "blacksmith:tool:": 5,
+          "farm:rawGrain:grain": 402,
+          "gather:food:fruit": 15
+        },
+        "commodityDelivered": {
+          "plot:rawGrain": 277.74924999995164,
+          "woodcutter:firewood": 56,
+          "hunter:food": 92,
+          "hunter:leather": 36.80000000000007,
+          "mine:ore": 6,
+          "gather:food": 63,
+          "blacksmith:tools": 5
+        },
+        "beginInventory": {
+          "physical": {
+            "food": 963.4664,
+            "flour": 0,
+            "firewood": 46.7612,
+            "tools": 28,
+            "clothes": 0,
+            "wood": 146.47,
+            "ore": 5.78,
+            "leather": 275.6,
+            "stone": 68
+          },
+          "storedFood": 823.6882500000015,
+          "foodTypes": {
+            "grain": 251.59360000001985,
+            "vegetable": 223.16604999999458,
+            "protein": 233.40909999998468,
+            "fruit": 115.5195000000024,
+            "bread": 0
+          },
+          "firewood": 31.855400000010075,
+          "tools": 27,
+          "deliveries": {
+            "food": 1598.3500000000001,
+            "flour": 0,
+            "wood": 998.4699999999999,
+            "stone": 60,
+            "firewood": 484.25,
+            "ore": 116.78,
+            "tools": 55,
+            "leather": 274.6,
+            "clothes": 0,
+            "rawGrain": 3099.6518500000275
+          },
+          "population": 50,
+          "health": 99.99999999999866,
+          "rawInFlight": 134.2781499999728,
+          "standingCrop": 0,
+          "trees": {
+            "mature": 173,
+            "stumps": 0,
+            "saplings": 0
+          }
+        },
+        "endInventory": {
+          "physical": {
+            "food": 1095.9664,
+            "flour": 0,
+            "firewood": 52.7612,
+            "tools": 29,
+            "clothes": 0,
+            "wood": 111.47,
+            "ore": 1.78,
+            "leather": 312.4,
+            "stone": 68
+          },
+          "storedFood": 831.9374999999978,
+          "foodTypes": {
+            "grain": 234.15534999999403,
+            "vegetable": 233.11354999999955,
+            "protein": 234.14910000000194,
+            "fruit": 130.51950000000238,
+            "bread": 0
+          },
+          "firewood": 37.375400000010316,
+          "tools": 28,
+          "deliveries": {
+            "food": 1753.3500000000001,
+            "flour": 0,
+            "wood": 998.4699999999999,
+            "stone": 60,
+            "firewood": 540.25,
+            "ore": 122.78,
+            "tools": 60,
+            "leather": 311.4000000000001,
+            "clothes": 0,
+            "rawGrain": 3377.401099999979
+          },
+          "population": 50,
+          "health": 99.99999999999866,
+          "rawInFlight": 258.52890000001867,
+          "standingCrop": 0,
+          "trees": {
+            "mature": 173,
+            "stumps": 0,
+            "saplings": 0
+          }
+        },
+        "minFood": 813.7624999999978,
+        "minHealth": 99.99999999999866,
+        "minPopulation": 50,
+        "recipeNet": {
+          "food": 155,
+          "flour": 0,
+          "firewood": 60,
+          "tools": 5,
+          "clothes": 0,
+          "wood": -35,
+          "ore": -4,
+          "leather": 36.8,
+          "stone": 0
+        },
+        "expectedMeasuredSourceNet": {
+          "food": 132.49999999998738,
+          "firewood": 6.000000000002331,
+          "tools": 1,
+          "ore": -4,
+          "clothes": 0,
+          "flour": 0,
+          "leather": 36.8
+        },
+        "measuredSourceResidual": {
+          "food": 1.261923898709938e-11,
+          "firewood": -2.3305801732931286e-12,
+          "tools": 0,
+          "ore": 0,
+          "clothes": 0,
+          "flour": 0,
+          "leather": -4.263256414560601e-14
+        }
+      },
+      "runCrop": {
+        "sown": 69,
+        "harvested": 67,
+        "gross": 402,
+        "credited": 143.4710999999793,
+        "internal": 0,
+        "inFlight": 258.52890000001867,
+        "balance": 2.0463630789890885e-12,
+        "frostLost": 2
+      },
+      "firstHarvest": {
+        "gameTime": 5588.250000011564,
+        "fromAutumnStart": 8.250000011564225
+      },
+      "harvestBySeason": {
+        "0": 0,
+        "1": 0,
+        "2": 67,
+        "3": 0
+      },
+      "harvestBeforeOriginalMaturity": 34,
+      "periods": [
+        {
+          "season": 0,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4495.549999999999,
+          "counts": {
+            "work": 574.750000000025,
+            "walk": 280.9500000000296,
+            "haul": 811.6499999998096,
+            "wait": 4.449999999999992,
+            "idle": 2823.750000001507,
+            "other": 4.449999999999992
+          },
+          "byRole": {
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 421.3000000000615,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 82.29999999999747,
+              "wait": 0.1,
+              "idle": 0,
+              "other": 0
+            },
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 2823.750000001507,
+              "other": 4.449999999999992
+            },
+            "woodcutter": {
+              "work": 20.75000000000016,
+              "walk": 0.15000000000000002,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 142.89999999999824,
+              "wait": 1.0000000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "input:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 17.20000000000011,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 85.69999999999727,
+              "wait": 1.800000000000001,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 12.100000000000037,
+              "walk": 29.30000000000028,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:mine": {
+              "work": 0,
+              "walk": 0,
+              "haul": 27.450000000000255,
+              "wait": 0.7000000000000001,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 60.4999999999987,
+              "walk": 8.04999999999998,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 42.34999999999973,
+              "walk": 10.20000000000001,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "farm": {
+              "work": 426.9500000000628,
+              "walk": 216.90000000001507,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 21.150000000000166,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 13.650000000000059,
+              "wait": 0.8500000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "blacksmith": {
+              "work": 12.100000000000037,
+              "walk": 16.350000000000097,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": 1.3706085155718029e-9,
+          "readyClosure": 1.3715180102735758e-9,
+          "cropProduction": {
+            "woodcutter:firewood:": 16,
+            "gather:food:vegetable": 21,
+            "hunter:hunter:protein": 24,
+            "mine:ore:": 1,
+            "blacksmith:tool:": 2
+          },
+          "actualDeliveries": {
+            "plot:rawGrain": 46.6467499999967,
+            "woodcutter:firewood": 16,
+            "hunter:food": 26.5,
+            "hunter:leather": 10.600000000000023,
+            "mine:ore": 2,
+            "gather:food": 24,
+            "blacksmith:tools": 3
+          },
+          "consumed": {
+            "daily": 81.00000000000243
+          },
+          "heatBurn": 0,
+          "heatDemand": 0,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 927.4664,
+              "flour": 0,
+              "firewood": 62.7612,
+              "tools": 30,
+              "clothes": 0,
+              "wood": 136.47,
+              "ore": 2.78,
+              "leather": 285.2,
+              "stone": 68
+            },
+            "storedFood": 839.8350000000055,
+            "foodTypes": {
+              "grain": 241.45035000001707,
+              "vegetable": 241.45104999999617,
+              "protein": 241.41409999998982,
+              "fruit": 115.5195000000024,
+              "bread": 0
+            },
+            "firewood": 47.85540000001008,
+            "tools": 30,
+            "deliveries": {
+              "food": 1648.8500000000001,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 500.25,
+              "ore": 118.78,
+              "tools": 58,
+              "leather": 285.20000000000005,
+              "clothes": 0,
+              "rawGrain": 3146.298600000024
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 87.63139999997641,
+            "standingCrop": 69,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 823.1482500000016,
+          "minHealth": 99.99999999999866
+        },
+        {
+          "season": 1,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4500,
+          "counts": {
+            "work": 96.89999999999664,
+            "walk": 108.199999999996,
+            "haul": 729.3999999998844,
+            "wait": 2.799999999999998,
+            "idle": 3562.7000000041953,
+            "other": 0
+          },
+          "byRole": {
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 533.2000000000628,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 3562.7000000041953,
+              "other": 0
+            },
+            "farm": {
+              "work": 0.1,
+              "walk": 6.199999999999986,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 60.4999999999987,
+              "walk": 23.5500000000002,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 24.20000000000021,
+              "walk": 65.69999999999841,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 79.54999999999762,
+              "wait": 1.900000000000001,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 58.6999999999988,
+              "wait": 0.8500000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "input:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 50.049999999999294,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 6.0499999999999865,
+              "walk": 12.700000000000045,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "blacksmith": {
+              "work": 6.0499999999999865,
+              "walk": 0.05,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 7.89999999999998,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": 4.072717274539173e-9,
+          "readyClosure": 4.072717274539173e-9,
+          "cropProduction": {
+            "hunter:hunter:protein": 24,
+            "gather:food:vegetable": 12,
+            "blacksmith:tool:": 1
+          },
+          "actualDeliveries": {
+            "plot:rawGrain": 65.76499999997623,
+            "hunter:food": 24,
+            "hunter:leather": 9.600000000000023,
+            "gather:food": 9
+          },
+          "consumed": {
+            "daily": 81.00000000000243,
+            "raid": 12
+          },
+          "heatBurn": 0,
+          "heatDemand": 0,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 870.4664,
+              "flour": 0,
+              "firewood": 62.7612,
+              "tools": 30,
+              "clothes": 0,
+              "wood": 135.47,
+              "ore": 0.78,
+              "leather": 294.8,
+              "stone": 68
+            },
+            "storedFood": 845.6000000000051,
+            "foodTypes": {
+              "grain": 242.92535000000885,
+              "vegetable": 242.93604999999826,
+              "protein": 244.2190999999957,
+              "fruit": 115.5195000000024,
+              "bread": 0
+            },
+            "firewood": 47.85540000001008,
+            "tools": 29,
+            "deliveries": {
+              "food": 1681.8500000000001,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 500.25,
+              "ore": 118.78,
+              "tools": 58,
+              "leather": 294.80000000000007,
+              "clothes": 0,
+              "rawGrain": 3212.0636000000004
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 21.866399999999132,
+            "standingCrop": 69,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 827.3250000000053,
+          "minHealth": 99.99999999999866
+        },
+        {
+          "season": 2,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4500,
+          "counts": {
+            "work": 513.9000000000804,
+            "walk": 302.4500000000345,
+            "haul": 693.5999999999169,
+            "wait": 7.4499999999999815,
+            "idle": 2982.600000002085,
+            "other": 0
+          },
+          "byRole": {
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 2982.600000002085,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 24.40000000000021,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "farm": {
+              "work": 410.7000000000591,
+              "walk": 180.40000000000677,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 370.70000000005,
+              "wait": 0.05,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 30.6000000000003,
+              "walk": 59.49999999999876,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 69.59999999999819,
+              "wait": 2.25,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 60.4999999999987,
+              "walk": 20.400000000000155,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:house": {
+              "work": 0,
+              "walk": 0,
+              "haul": 134.49999999999633,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:hall": {
+              "work": 0,
+              "walk": 0,
+              "haul": 4.699999999999991,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 62.64999999999858,
+              "wait": 3.7499999999999947,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 12.100000000000037,
+              "walk": 42.14999999999974,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:mine": {
+              "work": 0,
+              "walk": 0,
+              "haul": 27.05000000000025,
+              "wait": 1.4000000000000006,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": 2.116394171025604e-9,
+          "readyClosure": 2.116394171025604e-9,
+          "cropProduction": {
+            "farm:rawGrain:grain": 402,
+            "hunter:hunter:protein": 24,
+            "gather:food:fruit": 15,
+            "mine:ore:": 2
+          },
+          "actualDeliveries": {
+            "gather:food": 18,
+            "plot:rawGrain": 42.2699999999777,
+            "hunter:food": 22.5,
+            "hunter:leather": 9,
+            "blacksmith:tools": 1,
+            "mine:ore": 1
+          },
+          "consumed": {
+            "daily": 81.00000000000243
+          },
+          "heatBurn": 0,
+          "heatDemand": 0,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 1230.4664,
+              "flour": 0,
+              "firewood": 62.7612,
+              "tools": 28,
+              "clothes": 0,
+              "wood": 135.47,
+              "ore": 2.78,
+              "leather": 304.4,
+              "stone": 68
+            },
+            "storedFood": 847.3700000000051,
+            "foodTypes": {
+              "grain": 240.60034999999868,
+              "vegetable": 237.4760500000006,
+              "protein": 238.77410000000347,
+              "fruit": 130.51950000000238,
+              "bread": 0
+            },
+            "firewood": 17.85540000001008,
+            "tools": 28,
+            "deliveries": {
+              "food": 1722.3500000000001,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 500.25,
+              "ore": 119.78,
+              "tools": 59,
+              "leather": 303.80000000000007,
+              "clothes": 0,
+              "rawGrain": 3254.333599999978
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 381.5964000000217,
+            "standingCrop": 0,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 840.4789000000068,
+          "minHealth": 99.99999999999866
+        },
+        {
+          "season": 3,
+          "seconds": 89.99999999999703,
+          "ticks": 1800,
+          "populationSeconds": 4500,
+          "readySeconds": 4500,
+          "counts": {
+            "work": 186.00000000000804,
+            "walk": 159.20000000000195,
+            "haul": 1575.9499999991144,
+            "wait": 4.549999999999992,
+            "idle": 2574.3000000005995,
+            "other": 0
+          },
+          "byRole": {
+            "no-task": {
+              "work": 0,
+              "walk": 0,
+              "haul": 0,
+              "wait": 0,
+              "idle": 2574.3000000005995,
+              "other": 0
+            },
+            "transport:plot": {
+              "work": 0,
+              "walk": 0,
+              "haul": 1119.4999999995296,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "farm": {
+              "work": 0.05,
+              "walk": 1.2500000000000004,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:mine": {
+              "work": 0,
+              "walk": 0,
+              "haul": 68.69999999999824,
+              "wait": 0.15000000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "mine": {
+              "work": 27.600000000000257,
+              "walk": 26.750000000000245,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "gather": {
+              "work": 29.90000000000029,
+              "walk": 60.29999999999871,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:hunter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 71.44999999999808,
+              "wait": 1.0000000000000002,
+              "idle": 0,
+              "other": 0
+            },
+            "hunter": {
+              "work": 48.69999999999937,
+              "walk": 40.84999999999982,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 71.99999999999805,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:house": {
+              "work": 0,
+              "walk": 0,
+              "haul": 86.09999999999725,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:gather": {
+              "work": 0,
+              "walk": 0,
+              "haul": 60.14999999999872,
+              "wait": 1.6000000000000008,
+              "idle": 0,
+              "other": 0
+            },
+            "woodcutter": {
+              "work": 67.6499999999983,
+              "walk": 16.250000000000096,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "input:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 23.100000000000193,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:woodcutter": {
+              "work": 0,
+              "walk": 0,
+              "haul": 39.74999999999988,
+              "wait": 1.0500000000000003,
+              "idle": 0,
+              "other": 0
+            },
+            "input:hall": {
+              "work": 0,
+              "walk": 0,
+              "haul": 1.3000000000000005,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "blacksmith": {
+              "work": 12.100000000000037,
+              "walk": 13.800000000000061,
+              "haul": 0,
+              "wait": 0,
+              "idle": 0,
+              "other": 0
+            },
+            "transport:blacksmith": {
+              "work": 0,
+              "walk": 0,
+              "haul": 33.90000000000021,
+              "wait": 0.7500000000000001,
+              "idle": 0,
+              "other": 0
+            }
+          },
+          "unknown": 0,
+          "populationClosure": -2.764863893389702e-10,
+          "readyClosure": -2.764863893389702e-10,
+          "cropProduction": {
+            "gather:food:vegetable": 15,
+            "mine:ore:": 3,
+            "woodcutter:firewood:": 44,
+            "hunter:hunter:protein": 20,
+            "blacksmith:tool:": 2
+          },
+          "actualDeliveries": {
+            "mine:ore": 3,
+            "hunter:food": 19,
+            "hunter:leather": 7.600000000000023,
+            "plot:rawGrain": 123.06750000000102,
+            "woodcutter:firewood": 40,
+            "gather:food": 12,
+            "blacksmith:tools": 1
+          },
+          "consumed": {
+            "daily": 157.50000000000534,
+            "raid": 12
+          },
+          "heatBurn": 53.99999999999767,
+          "heatDemand": 54.000000000001286,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "endInventory": {
+            "physical": {
+              "food": 1095.9664,
+              "flour": 0,
+              "firewood": 52.7612,
+              "tools": 29,
+              "clothes": 0,
+              "wood": 111.47,
+              "ore": 1.78,
+              "leather": 312.4,
+              "stone": 68
+            },
+            "storedFood": 831.9374999999978,
+            "foodTypes": {
+              "grain": 234.15534999999403,
+              "vegetable": 233.11354999999955,
+              "protein": 234.14910000000194,
+              "fruit": 130.51950000000238,
+              "bread": 0
+            },
+            "firewood": 37.375400000010316,
+            "tools": 28,
+            "deliveries": {
+              "food": 1753.3500000000001,
+              "flour": 0,
+              "wood": 998.4699999999999,
+              "stone": 60,
+              "firewood": 540.25,
+              "ore": 122.78,
+              "tools": 60,
+              "leather": 311.4000000000001,
+              "clothes": 0,
+              "rawGrain": 3377.401099999979
+            },
+            "population": 50,
+            "health": 99.99999999999866,
+            "rawInFlight": 258.52890000001867,
+            "standingCrop": 0,
+            "trees": {
+              "mature": 173,
+              "stumps": 0,
+              "saplings": 0
+            }
+          },
+          "minFood": 813.7624999999978,
+          "minHealth": 99.99999999999866
+        }
+      ],
+      "end": {
+        "population": 50,
+        "health": 100,
+        "food": 831.94,
+        "wood": 104.47,
+        "tools": 28,
+        "firewood": 48.76
+      }
+    }
+  },
+  "outcome": "Maturity 90 advanced first harvest by 45.7 seconds and raised gross barley by 6 and same-year new barley delivery by 15.8936. Full physical food at year end was 4 lower than baseline because other food production fell 10. No production promotion based on this one-year result. Beans changed multiple agronomic properties, not just maturity."
+}

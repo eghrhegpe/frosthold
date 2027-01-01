@@ -2,6 +2,7 @@
 // 浏览器里同一个 GameAPI 由 src/61-game-api.js 挂到 globalThis；这里只负责提供 DOM/Three 的最小桩，不实现任何玩法规则。
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {instrumentLaborSource} from './labor-ledger.mjs';
 
 const html = fs.readFileSync(new URL('../frosthold-threejs.html', import.meta.url), 'utf8');
 const gameSrc = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import .*$/gm, '');
@@ -32,16 +33,39 @@ globalThis.__sim = {
   get savedRaw(){return localStorage.getItem(saveSlot)},
   get saveSlot(){return saveSlot},
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld,
-  totalGrain, totalFlour, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot,
+  totalGrain, totalFlour, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot, buildingInputTotal,
+  get treeRecords(){return treePositions}, get removedTrees(){return removedForest}, get saplingIds(){return saplings}, get stumps(){return stumps},
+  get clearedRock(){return clearedRock}, get cropBeds(){return buildings.filter(isField).flatMap(b=>Array.from({length:farmBeds(b)},(_,bed)=>({buildingId:b.id,crop:fieldCropId(b),bed,stage:cropStage(b.sown?.[bed]),batchId:b.sown?.[bed]?.batchId??null})))},
+  installLaborEvents(probe){
+    const originalDrop=dropGoods, originalFinish=finishLot, originalSow=sowBed, originalFrost=frostFields;
+    dropGoods=function(v,b,...args){
+      const idBefore=groundLotSeq, sourceJob=v.job;
+      const result=originalDrop.call(this,v,b,...args);
+      const created=groundLots.filter(l=>l.id>idBefore);
+      probe.drop(v,b,sourceJob,created,args);
+      return result;
+    };
+    finishLot=function(v){
+      const lot=v.lot, before=lot?{id:lot.id,kind:lot.kind,amount:lot.amount,source:lot.source,fx:lot.fx,fz:lot.fz,foodKind:lot.foodKind,destId:lot.dest?.id??null,destType:lot.dest?.type??null,millId:lot.mill?.id??null}:null;
+      const received={...deliveries};
+      const result=originalFinish.call(this,v);
+      probe.finishLot(v,before,lot&&groundLots.includes(lot)?lot.amount:0,received,deliveries);
+      return result;
+    };
+    sowBed=function(b,bed){const result=originalSow(b,bed);probe.sow(b,bed);return result;};
+    frostFields=function(){const before=buildings.filter(isField).flatMap(b=>(b.sown||[]).filter(Boolean).map(c=>({buildingId:b.id,batchId:c.batchId??null,crop:c.id??'barley',stage:cropStage(c)})));const lost=originalFrost();probe.frost(lost,before);return lost;};
+  },
   get rotation(){return rotation}, set rotation(v){rotation=v},
   getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, get excavations(){return excavations},
   plotRectangle, plantRectangle, pave, roadLand, get roadJobs(){return roadJobs},
 };`;
 
-export function bootGame(seed = 11) {
+export function bootGame(seed = 11, options = {}) {
   const worldSeed = Number.isFinite(Number(seed)) ? (Number(seed) >>> 0) : 11;
   const els = new Map(), store = new Map();
-  const location = { search: `?new=1&seed=${worldSeed}`, pathname: '/', hash: '', reload() {} };
+  // Optional synthetic, previously saved world supplied by the caller; real native load still validates it.
+  if(options.nativeRaw!=null){const data=JSON.parse(options.nativeRaw);if(data.world?.seed!==worldSeed)throw Error('native root seed mismatch');store.set('frosthold-three-save',options.nativeRaw);}
+  const location = { search: options.nativeRaw!=null ? `?seed=${worldSeed}` : `?new=1&seed=${worldSeed}`, pathname: '/', hash: '', reload() {} };
   const doc = {
     getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },
     querySelectorAll() { return []; }, querySelector() { return null; },
@@ -62,8 +86,11 @@ export function bootGame(seed = 11) {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  new vm.Script(gameSrc + '\n' + HOOK, { filename: 'tianyuan-game-module.js' }).runInContext(sandbox);
+  const source=options.ledger?instrumentLaborSource(gameSrc):gameSrc;
+  if(options.ledger)sandbox.__laborProbe=options.ledger;
+  new vm.Script(source + '\n' + HOOK, { filename: 'tianyuan-game-module.js' }).runInContext(sandbox);
   const sim = sandbox.__sim;
   if (!sim || !sim.api) throw new Error('构建产物中未找到 GameAPI；请先执行 node build.mjs');
+  if(options.ledger){options.ledger.attach(sim);sim.installLaborEvents(options.ledger);}
   return { sim, api: sim.api, snapshot: sandbox.GameSnapshot, worldSeed };
 }
