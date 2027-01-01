@@ -832,7 +832,12 @@ function gameApiExplain(target){
    effects:{jobs:def.jobs||0,beds:def.beds||0,annualFoodDemandDelta:def.beds?gameApiRound(def.beds*gameApiAnnualFoodDemand(1),2):0,winterHeatPerSecond:def.heatBase?gameApiRound(def.heatBase*(def.insulation??1),4):0}},
    note:'annualFoodDemandDelta 是按当前口粮消耗速率计算的新增需求，不是扩建后的净余量预测；净余量需实际推进模拟。'};
  }
- const o=gameApiObserve(),issues=[];
+ return gameApiExplainFromObservation(gameApiObserve());
+}
+// Internal only: use a real projection captured synchronously by this query.
+// No caller-supplied observation or cross-call cache is accepted by the public API.
+function gameApiExplainFromObservation(o){
+ const issues=[];
  if(o.population.growthBlock.code!=='ready')issues.push({code:'growth_'+o.population.growthBlock.code,severity:'info',text:o.population.growthBlock.text});
  if(o.resources.food<20)issues.push({code:'food_low',severity:'warning',text:`口粮 ${o.resources.food}，低于 20 警戒线`});
  if(!o.needs.foodOutlook.safe)issues.push({code:'food_outlook_unsafe',severity:'high',text:`现有口粮撑不到下一批可食用收成（预测最低 ${o.needs.foodOutlook.minStock}）`});
@@ -869,6 +874,10 @@ function gameApiReadFarmCache(fn,...args){
 const GameAPI={
  version:GAME_API_VERSION,
  observe(){return gameApiReadFarmCache(gameApiObserve)},
+ observeAndExplain(){return gameApiReadFarmCache(()=>{
+  const observation=gameApiObserve();
+  return {observation,explanation:gameApiExplainFromObservation(observation)};
+ })},
  revision(){return gameApiStateRevision()},
  roadPath(from,to){return gameApiRoadPath(from,to)},
  clearingSites(tool='quarry',limit=5){return gameApiClearingSites(tool,limit)},

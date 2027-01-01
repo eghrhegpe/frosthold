@@ -1,12 +1,16 @@
 // AI 决策视图（独立实验，不改 GameAPI 契约）：把原始 GameAPI 观察压成 LLM/脚本可读的小对象。
-// 全部字段只从公开的 GameAPI.observe() / explain() / legalActions() 派生，不读内部状态、不写世界。
+// 全部字段只从公开的 GameAPI.observeAndExplain()（旧 API 回退 observe/explain）/ legalActions() 派生，不读内部状态、不写世界。
 // 用法：
 //   import { compactView, compactLegalActions, viewStats } from './ai-view.mjs';
 //   node experiments/ai-view.mjs --stats   # 打印 t=0 原始/压缩体积对比
 //   node experiments/ai-view.mjs --check   # 断言压缩视图不丢决策关键字段
 
 export function compactView(api) {
-  const o = api.observe();
+  // One trusted observation and its synchronous explanation; retain old adapters and
+  // the historical best-effort explanation behavior if the paired query is unavailable.
+  let paired;
+  try { if (typeof api.observeAndExplain === 'function') paired = api.observeAndExplain(); } catch {}
+  const o = paired?.observation ?? api.observe();
   const counts = {};
   const buildings = [];
   for (const b of o.buildings) {
@@ -33,7 +37,7 @@ export function compactView(api) {
   }
   let issues = [];
   try {
-    const ex = api.explain();
+    const ex = paired?.explanation ?? api.explain();
     issues = (ex.issues || []).map(i => ({ code: i.code, severity: i.severity, text: i.text }));
   } catch {}
   const ch = api.challenge ? api.challenge.current() : null;
