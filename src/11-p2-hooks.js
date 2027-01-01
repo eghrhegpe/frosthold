@@ -16,7 +16,7 @@
 // p2.finishReturn(v)   清空 v.carry/v.carryAmount、隐藏 v.cargo、从岗位名册移除并回到 idle。
 // p2.yieldMult(v,b)    生产周期产量倍率。默认 (v,b)=>1。2.1 覆盖为按工具覆盖率连续计算：
 //      0.65 + 0.35 × min(1, tools / 需工具岗位数)（无此类岗位时为 1）。
-//      尚未迁移的工具产量工种读此倍率（输入不打折）；农田、劈柴和采矿改读 nonToolYieldMult，仅工具工时受影响。
+//      尚未迁移的工具产量工种读此倍率（输入不打折）；农田、劈柴、采矿和采伐改读 nonToolYieldMult，仅工具工时受影响。
 // p2.afterCycle(v,b)   每个完成的生产周期后的副作用，默认空函数。2.1 覆盖为工具损耗。
 //      内置 4 种只在实际产出时调用；p2.jobs 注册的工种在 work 返回 true 时由共享层调用。
 // p2.workInterval(v)   完成一个生产周期需要的工作秒数，默认 ()=>6：45 的 working 分支用 v.wait>=p2.workInterval(v) 判定。

@@ -36,6 +36,7 @@ globalThis.__sim = {
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld, seedBuild, spawnVillager, assignIdle,
   totalGrain, totalFlour, goalState, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot, buildingInputTotal,
   get treeRecords(){return treePositions}, get removedTrees(){return removedForest}, get saplingIds(){return saplings}, get stumps(){return stumps},
+  lumberApproach, forestryPlan, forestMatureIn, forestReservedIds,
   get clearedRock(){return clearedRock}, get cropBeds(){return buildings.filter(isField).flatMap(b=>Array.from({length:farmBeds(b)},(_,bed)=>({buildingId:b.id,crop:fieldCropId(b),bed,stage:cropStage(b.sown?.[bed]),batchId:b.sown?.[bed]?.batchId??null})))},
   get lesson(){return typeof lesson!=='undefined'?lesson:null}, get paused(){return typeof lessonPaused!=='undefined'?lessonPaused:false},
   get stop(){return typeof lessonStopAt!=='undefined'?lessonStopAt:null}, lessonGoals, lessonFlow, lessonCropEta,
