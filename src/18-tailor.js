@@ -4,7 +4,8 @@
 //      成衣不进 foodTypes、不进食物守恒，与 ore/tools/leather 同为独立物理库存。
 //   2) 效果只接一处：冬季柴耗 ×(1-k·衣物覆盖率)，k=P2_CLOTHES_FUEL_K 未标定（先取 0.30）。
 //      默认 clothes=0、不建裁缝铺时覆盖率为 0，50-world-step.js 走原始表达式，数值逐位不变。
-//      衣物暂无磨损/上限/第二出口：clothes≥人口后覆盖率封顶 1，皮革需求会饱和——见分析文档 Q5。
+//      衣物暂无耐久上限/第二出口：clothes≥人口后覆盖率封顶 1，皮革需求会饱和——见分析文档 Q5。
+//      工具只缩短缝制工时，每批计 1 点工具磨损（与全生产工种一致；旧“暂无磨损”文案已废弃）。
 //   3) 只读归因行：工具/皮革的「只增累计入库」与磨损计数此前不在总览交付卡里，玩家无法归因损耗。
 // 与未合入的 events-almanac 旅商（2 皮革→12 口粮，src/19-almanac.js）的关系：
 //   旅商解决即时口粮、裁缝解决冬季柴耗缓冲；两者并存时皮革形成竞争用途，但本基点不含旅商，无代码冲突。
@@ -48,6 +49,7 @@ p2.tailor={needsClothes:tailorNeedsClothes};
 
 // ── 生产工种：皮革 → 成衣。先扣输入，再走通用 dropGoods；成衣在 finishLot 通用 else 分支入库 ──
 p2.jobs.tailor={
+  cycle:toolSpeedWorkInterval,
   canAssign(b,v){return true},
   work(v,b){
     if(buildingOutputFull(b))return false;
@@ -62,9 +64,9 @@ p2.jobs.tailor={
 
 // ── UI 注册（全部为追加，不改既有行） ───────────────────────────────────────────────
 p2.addBuildButton('tailor','🧥 裁缝铺 · 25木');
-p2.pages.newBuild.push(['tailor','裁缝铺','25 木材','每 6 秒消耗 2 皮革缝制 1 成衣；成衣覆盖率降低冬季柴耗（原型数值未标定）']);
+p2.pages.newBuild.push(['tailor','裁缝铺','25 木材','基础 6 秒消耗 2 皮革缝制 1 成衣；工具只缩短缝制工时，成衣覆盖率降低冬季柴耗（原型数值未标定）']);
 p2.pages.productionTypes.push('tailor');
-p2.pages.productionDesc.tailor='每 6 秒消耗 2 皮革缝制 1 成衣并运回堆场（成衣不参与食物消耗；覆盖率满后柴耗减免封顶，暂无磨损）';
+p2.pages.productionDesc.tailor='基础 6 秒消耗 2 皮革缝制 1 成衣并运回堆场；工具只缩短工时（满工具6秒、零工具约9.23秒），每批计 1 点工具磨损；成衣不参与食物消耗，覆盖率满后柴耗减免封顶';
 
 // 衣物覆盖率行（默认 0 件 / 0%）
 p2.pages.overviewLines.push(()=>{

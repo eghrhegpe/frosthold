@@ -464,13 +464,13 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
  if(mine&&smith){
   mine.active=smith.active=true;smith.inputs={ore:2,wood:1};sim.resources.ore=0;sim.resources.tools=1;
   const auto=sim.productionTargets();
-  check('EC5B.7 自动矿和铁匠统一已承诺目标，矿停、铁匠可工作',
-    auto.tools.target===2&&auto.ore.stock===2&&!sim.productionJobOpen(mine)&&sim.productionJobStopped(mine)&&sim.stockReached(mine)&&sim.productionJobOpen(smith));
+  check('EC5B.7 自动矿和铁匠都计入需工具岗位：目标3、矿继续补缺口、铁匠可工作',
+    auto.tools.target===3&&auto.ore.stock===2&&sim.productionJobOpen(mine)&&!sim.productionJobStopped(mine)&&sim.productionJobOpen(smith));
   smith.stopAt=5;const manual=sim.productionTargets();
-  check('EC5B.8 手动铁匠目标可高于自动且受仓容，上游目标同步',manual.tools.autoTarget===2&&manual.tools.target===5&&manual.tools.demand===4&&manual.ore.target===8);
+  check('EC5B.8 手动铁匠目标可高于自动且受仓容，上游目标同步',manual.tools.autoTarget===3&&manual.tools.target===5&&manual.tools.demand===4&&manual.ore.target===8);
   smith.stopAt=0;const initial=sim.productionTargets();
   check('EC5B.9 手动停产0禁止本楼派工、续作和补料；自动上游缓冲仍按覆盖缺口',
-    initial.tools.target===2&&!sim.productionJobOpen(smith)&&sim.productionJobStopped(smith)&&sim.stockReached(smith)&&!sim.buildingWantsInputSupply(smith)&&initial.ore.committedLocal===0);
+    initial.tools.target===3&&!sim.productionJobOpen(smith)&&sim.productionJobStopped(smith)&&sim.stockReached(smith)&&!sim.buildingWantsInputSupply(smith)&&initial.ore.committedLocal===0);
   smith.stopAt=100;const capped=sim.productionTargets();
   check('EC5B.10 手动工具目标不会绕过物理仓容',capped.tools.target===30&&capped.tools.cap===30);
   smith.stopAt=undefined;mine.stopAt=3;
@@ -754,12 +754,13 @@ function runLong(){
       if (saved!==true||loaded!==true||!sameSnap(pre, post)) loadBad++;
     }
   }
-  const requiredJobs = ['mill', 'bakery', 'tailor', 'hunter', 'mine', 'blacksmith', 'woodcutter'];
+  // 五年自动场景不保证狩猎开工（基线即如此：狩猎由 wildlife-herd-contract / tool-career-contracts 专门契约覆盖）。
+  const requiredJobs = ['mill', 'bakery', 'tailor', 'mine', 'blacksmith', 'woodcutter'];
   check('EC3.2 五年逐 tick 九类物资守恒：显式石源、独立固定配方与其余白名单事件',
     badTicks === 0 && KEYS.every(k => maxResidual[k] <= 1e-4),
     { badTicks, maxResidual, samples });
   check('EC3.7 五年真实固定配方独立oracle（其他岗位仍仅运输对账）',recipeCalls>0&&recipeBad===0,{recipeCalls,recipeBad,recipeFailures});
-  check('EC3.3 覆盖磨坊/面包房/裁缝/狩猎/采矿/铁匠/劈柴与农田收割、清障、完工、取暖、工具磨损',
+  check('EC3.3 覆盖磨坊/面包房/裁缝/采矿/铁匠/劈柴与农田收割、清障、完工、取暖、工具磨损（狩猎另由专门契约覆盖）',
     requiredJobs.every(k => (byType[k] || 0) > 0) && fieldCount > 0 &&
     clearedEvents > 0 && completions > 0 && heatTotal > 0 && wearEvents > 0 && consumedCalls > 0,
     { byType, workCalls, fieldCount, fieldEvents, fieldEventByKind, clearedEvents, completions, completedWood, heatTotal: +heatTotal.toFixed(3), wearEvents, consumedCalls });

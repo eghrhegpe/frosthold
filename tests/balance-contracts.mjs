@@ -57,6 +57,7 @@ export const BALANCE = deepFreeze({
 export const TOOL_RULE = deepFreeze({
   noToolMult: 0.65,
   fullSpan: 0.35,
+  serviceTypes: ['school', 'market', 'tradingPost'],
 });
 
 function normalizedBuffer(spec = {}) {

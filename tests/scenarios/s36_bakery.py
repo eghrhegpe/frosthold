@@ -241,7 +241,7 @@ def scenario(pw, url):
     }""")
     print("  DOM:", {k: (v[:160] + '…' if isinstance(v, str) and len(v) > 160 else v) for k, v in dom.items()})
     check("S36.5 检视面板显示面包房原料/独立面粉/独立面包/即食谷物目标/待运/累计产出；完整总览新增面包房账本行（面粉0/原粮44+面包6=即食谷物50/目标48、累计15面包）；建造页生产管理行含面包房",
-          all(k in dom["detail"] for k in ("每 6 秒消耗 2 面粉", "可用面粉 0", "原粮 44", "面包 6", "即食谷物目标 48", "累计出炉 15 面包", "已耗面粉 10 / 木柴 5"))
+          all(k in dom["detail"] for k in ("每批消耗 2 面粉 + 1 木柴烘焙 3 面包", "可用面粉 0", "原粮 44", "面包 6", "即食谷物目标 48", "累计出炉 15 面包", "已耗面粉 10 / 木柴 5"))
           and dom["overviewLine"] is not None and "面粉 0.0" in dom["overviewLine"] and "原粮 44.0 + 面包 6.0 = 即食谷物 50.0" in dom["overviewLine"]
           and "目标 48.0" in dom["overviewLine"] and "累计面包出炉 15" in dom["overviewLine"]
           and dom["overviewBakeryRow"] is not None and dom["prodRow"] is not None and "累计出炉 15 面包" in (dom["prodRow"] or ""),

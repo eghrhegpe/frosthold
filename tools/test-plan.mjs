@@ -123,6 +123,18 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/verify_frost_r5.mjs'))return /^Frost R5 verification: 52 passed, 0 failed$/m.test(output)&&[...output.matchAll(/^PASS F[0-6]\.[0-9]+ /gm)].length===52;
  if(argv.includes('tests/heating-fuel.mjs'))return /^HEATING-FUEL-CONTRACTS 5\/5 \(synthetic, 0 simulated seconds\)$/m.test(output)&&[1,2,3,4,5].every(n=>new RegExp('^PASS H'+n+' ', 'm').test(output));
  if(argv.includes('tests/tool-wear-actions.mjs'))return /^WEAR-ACTION-CONTRACTS 12\/12$/m.test(output)&&['house','school','market','tradingPost'].every(t=>new RegExp('^PASS WA1 '+t+' ', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS WA'+n+' ', 'm').test(output));
+ if(argv.includes('tests/tool-career-contracts.mjs')){
+  const career=['TC1','TC2','TC4','TC5','TC6'].every(id=>new RegExp('^PASS '+id+' ', 'm').test(output));
+  const rows=[...output.matchAll(/^PASS TC3 ([a-z]+) tools=([012]) /gm)];
+  const keys=rows.map(m=>m[1]+':'+m[2]).sort().join(',');
+  const want=['blacksmith','tailor','bakery','mill','hall','hunter'].flatMap(t=>[0,1,2].map(n=>t+':'+n)).sort().join(',');
+  return /^TOOL-CAREER-CONTRACTS 23\/23$/m.test(output)&&career&&keys===want&&!/(?:FAIL|SKIP|ERROR)\s/.test(output);
+ }
+ if(argv.includes('tests/tool-career-economics.mjs')){
+  return /^TOOL-CAREER-ECONOMICS 6\/6$/m.test(output)&&[1,2,3,4,5,6].every(n=>new RegExp('^PASS E'+n+' ', 'm').test(output))
+    &&/^TOOL-CAREER-TABLE$/m.test(output)&&/^TOOL-CAREER-MODEL /m.test(output)&&/^TOOL-CAREER-CONSTRUCTION /m.test(output)
+    &&!/(?:FAIL|SKIP|ERROR)\s/.test(output);
+ }
  if(argv.includes('tests/forage-existence.mjs')){
   const rows=[...output.matchAll(/^PASS FE(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
   return /^FORAGE-EXISTENCE 5\/5$/m.test(output)&&rows.join(',')==='1,2,3,4,5';

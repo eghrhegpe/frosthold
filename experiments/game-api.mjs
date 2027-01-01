@@ -30,6 +30,8 @@ globalThis.__sim = {
   get grid(){return grid}, get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get year(){return year}, get seasonIndex(){return seasonIndex}, get seasonTime(){return seasonTime},
   get p2(){return p2}, get buildingDefs(){return buildingDefs}, get cropDefinitions(){return cropDefinitions}, get groundLots(){return groundLots}, get popCap(){return popCap}, get foodCap(){return foodCap},
+  get toolUsingWorker(){return toolUsingWorker}, get productionToolAction(){return productionToolAction},
+  get P2_SERVICE_TYPES(){return P2_SERVICE_TYPES}, get P2_NO_TOOL_POST_TYPES(){return P2_NO_TOOL_POST_TYPES}, get P2_NO_TOOL_WEAR_TYPES(){return P2_NO_TOOL_WEAR_TYPES},
   industryProducers, industryRecipeOf, industryResourceSupply, industryToolConsumerTypes,
   // Test-only instrumentation for real query dispatch; restores all functions before returning.
   measureLegalQuery(options){

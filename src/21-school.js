@@ -14,12 +14,11 @@
 //   R9 正式规则：2 个游戏年（720s / 12 分钟）成年；未成年一律不得上岗，毕业只影响产量。
 //   儿童满成年年龄仍未毕业则退学为普通成年劳力（educated 仍为 false）。
 //
-// 产量叠乘（p2.yieldMult 包装，仅在启用时安装）：
-//   实际产出 = 基础产量 × η工具 × (educated ? 1.2 : 1)
-//   η工具 来自 12-p2-tools.js 的 p2ToolMult（0.65 + 0.35×min(1, tools/需工具岗位数)）。
-//   教育倍率在工具倍率“之后”乘上；乘法可交换，但实现顺序固定为先工具后教育。
-//   学校教师周期不产生货物，也不计工具损耗与工具岗位分母：R6 起 'school' 已在
-//   12-p2-tools.js 的共享排除名单中，本文件不再包装 p2ToolPosts / p2.afterCycle。
+// 产量叠乘（由 12-p2-tools.js 的 nonToolYieldMult 显式乘入，仅在启用时生效）：
+//   实际产出 = 基础产量 × (educated ? 1.2 : 1)
+//   工具倍率不乘产量，只缩短非服务生产/加工工时（见 12-p2-tools.js）。
+//   学校教师周期不产生货物，也不计工具损耗与工具岗位分母：'school' 属于纯服务岗位，
+//   由 12-p2-tools.js 的统一服务名单排除，本文件不包装 p2ToolPosts / p2.afterCycle。
 //
 // 存档：
 //   60-persistence-loop.js 的 save() 不逐人序列化 villager（只存 homeHouses/readyTimes/farmPosts），
@@ -248,7 +247,7 @@ function schoolRestoreState(){
   }
 }
 
-// ---- 教育产量因子（由 12-p2-tools 的 p2.yieldMult 显式乘入；不再替换函数）----
+// ---- 教育产量因子（由 12-p2-tools 的 nonToolYieldMult 显式乘入；不再替换函数）----
 function schoolYieldFactor(v){
   return peopleEnabled()&&v&&v.educated?SCHOOL_EDUCATED_MULT:1;
 }
@@ -271,7 +270,7 @@ function schoolRegisterUI(){
       '3×3，1 个教师岗位。2 年成年，未成年不能上岗；儿童入学累计学习约 24 秒后毕业，受教育成年工人产量 +20%。']);
   }
   if(!p2.pages.productionTypes.includes('school'))p2.pages.productionTypes.push('school');
-  p2.pages.productionDesc.school='学校：教师每周期招收或培养一名儿童，累计约 24 秒毕业；未成年不能上岗，受教育成年工人产量 ×1.2（仍与各产业对应倍率叠乘；工具仅影响农田、劈柴、采矿、采伐和采集工时）。';
+  p2.pages.productionDesc.school='学校：教师每周期招收或培养一名儿童，累计约 24 秒毕业；未成年不能上岗，受教育成年工人按产业产量 ×1.2（与教育外非工具因素叠乘；工具只缩短所有非服务生产/加工工时，不乘产量）。';
   if(!p2.pages.overviewLines.some(fn=>fn.__schoolLine)){
     const line=function schoolOverviewLine(){
       const kids=villagers.filter(v=>peopleEnabled()&&peopleIsMinor(v)&&!peopleIsEducated(v)).length;

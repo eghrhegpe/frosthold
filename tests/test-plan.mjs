@@ -200,6 +200,27 @@ test('action wear contract selected; missing service-site rock result rejected',
  const full=['house','school','market','tradingPost'].map(t=>'PASS WA1 '+t+' exact').concat([2,3,4,5,6,7,8,9].map(n=>'PASS WA'+n+' exact')).join('\n')+'\nWEAR-ACTION-CONTRACTS 12/12';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS WA1 school exact','')));
 });
+test('tool career unification selected and truncated or partial receipts rejected',()=>{
+ const cmd=['node','tests/tool-career-contracts.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const jobs=['blacksmith','tailor','bakery','mill','hall','hunter'].flatMap(t=>[0,1,2].map(n=>'PASS TC3 '+t+' tools='+n+' fixed batch'));
+ const full=['PASS TC1 unified','PASS TC2 construction'].concat(jobs,['PASS TC4 zero-tool','PASS TC5 education','PASS TC6 service']).join('\n')+'\nTOOL-CAREER-CONTRACTS 23/23';
+ assert.ok(resultOK(cmd,0,full));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS TC3 mill tools=1 fixed batch','')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS TC4 zero-tool\n','')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS TC2 construction','PASS TC2 duplicate').replace('PASS TC6 service','PASS TC2 duplicate')));
+ assert.ok(!resultOK(cmd,0,full.replace('TC6 service','TC2 duplicate')));
+});
+test('tool career economics model selected and incomplete receipt rejected',()=>{
+ const cmd=['node','tests/tool-career-economics.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full='TOOL-CAREER-MODEL {"base":6}\nTOOL-CAREER-TABLE\n|职业|\nTOOL-CAREER-CONSTRUCTION {"base":28.57}\n'+[1,2,3,4,5,6].map(n=>'PASS E'+n+' exact').join('\n')+'\nTOOL-CAREER-ECONOMICS 6/6';
+ assert.ok(resultOK(cmd,0,full));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS E4 exact','')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS E6 exact','PASS E1 duplicate')));
+ assert.ok(!resultOK(cmd,0,full.replace('TOOL-CAREER-TABLE\n','')));
+ assert.ok(!resultOK(cmd,0,full.replace('6/6','5/6')));
+});
 test('forest food visibility selected and cannot be green with truncated results',()=>{
  const cmd=['node','tests/forest-food-visibility.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));

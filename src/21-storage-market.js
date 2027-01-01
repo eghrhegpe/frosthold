@@ -9,7 +9,7 @@
 //    仓库不产出、不招人；未完工不计容量。R5 起拆除前若仍有食物/原粮存量会像粮仓一样拦截
 //    （见 30-bootstrap-input.js），清空后才可拆；旧的「存量回归中央堆场」路径只在空仓时成立。
 //  * market 1 岗位：完工且 workers 名册非空（已分配小贩，含正在前往岗位者）即视为在岗；
-//    半径 MARKET_RADIUS 格内的居民计入覆盖。覆盖居民的采集/生产 yieldMult +MARKET_YIELD_BONUS。
+//    半径 MARKET_RADIUS 格内的居民计入覆盖。覆盖居民的非工具产量 nonToolYieldMult +MARKET_YIELD_BONUS。
 //    R4 只做效率加成；R5 另经 p2.marketNutritionExtra() 给健康目标加可复算的营养分发项
 //    （覆盖比例×品类多样性，见 _analysis/r5-market.md），不引入按居民的品类分配模型。
 //    yieldMult 是 11 文档明确的生产接线点，且默认无市集时倍率严格为 1。
@@ -82,7 +82,7 @@ p2.jobs[MARKET_JOB_TYPE]={
   work(v){if(v)v.wait=0;return true},
 };
 
-// ── 产出加成：仅被在岗市集覆盖的居民 +5%；由 12-p2-tools 的 p2.yieldMult 显式乘入。 ──
+// ── 产出加成：仅被在岗市集覆盖的居民 +5%；由 12-p2-tools 的 nonToolYieldMult 显式乘入。 ──
 function marketYieldFactor(v){
   return isMarketCovered(v)?1+MARKET_YIELD_BONUS:1;
 }

@@ -120,6 +120,14 @@
         ],
         [
           "node",
+          "tests/tool-career-contracts.mjs"
+        ],
+        [
+          "node",
+          "tests/tool-career-economics.mjs"
+        ],
+        [
+          "node",
           "tests/forest-food-visibility.mjs"
         ],
         [
@@ -1668,6 +1676,20 @@
         "economy-quick"
       ],
       "reason": "completed action wear and actual surface-rock source identity"
+    },
+    {
+      "match": "^tests/tool-career-contracts\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "unified tool posts/users/speed/wear across processing jobs and service exclusion"
+    },
+    {
+      "match": "^tests/tool-career-economics\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "analytic tool replacement cost, net labor saving and break-even coverage model"
     },
     {
       "match": "^tests/forest-food-visibility\\.mjs$",

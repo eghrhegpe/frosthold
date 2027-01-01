@@ -278,7 +278,7 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
      t.sown[0]=null;
      t.sownYears??=[];
      t.sownYears[0]=year;
-     const amount=+(crop.yield*p2.yieldMult(v,t)).toFixed(2);
+     const amount=+(crop.yield*p2.fieldYieldMult(v,t)).toFixed(2);
      p2.afterCycle(v,t);
      dropGoods(v,t,crop.goods,amount,0,false,true);
     }
@@ -3159,7 +3159,7 @@ function scriptedRun() {
       stintNormal, stintMopey });
 }
 
-// ---- T10.1 tool coverage multiplier: η = 0.65 + 0.35·min(1, tools/posts); posts exclude the blacksmith itself; cap = max(capFloor, posts) ----
+// ---- T10.1 tool coverage multiplier: η = 0.65 + 0.35·min(1, tools/posts); processing jobs (incl. blacksmith) demand tools; cap = max(capFloor, posts) ----
 {
   const sim = boot(); simCount++;
   sim.buildings.forEach(b => { b.active = false; });
@@ -3189,8 +3189,7 @@ function scriptedRun() {
   }
   sim.buildingDefs.lumber.jobs = 2; yard.staffLimit = 2;
   const postsSmall = sim.p2.tools.posts();
-  // 黑匠是服务/锻造岗位，自身不计入需工具岗位（真实建造与产出由 T9.1 覆盖）。
-  // 用完工桩验证排除口径：即使挂 5 个岗位也不抬高 posts/cap。
+  // 铁匠铺是工具加工岗位，按岗位编制计入需工具岗位（不再沿用旧 yieldMult 排除名单）。
   sim.buildingDefs.blacksmith.jobs = 5;
   sim.buildings.push({ type: 'blacksmith', progress: 1, active: true, staffLimit: 5, x: 0, z: 0 });
   const postsWithBs = sim.p2.tools.posts();
@@ -3200,14 +3199,15 @@ function scriptedRun() {
   for (const posts of [2, BALANCE.toolCapFloor, BALANCE.toolCapFloor + 1, 40]) {
     sim.buildingDefs.lumber.jobs = posts; yard.staffLimit = posts;
     const actualPosts = sim.p2.tools.posts();
+    const expectedPosts = posts + 5;
     const cap = sim.p2.tools.cap();
     const expectedCap = Math.max(BALANCE.toolCapFloor, actualPosts);
-    capCases.push({ posts, actualPosts, cap, expectedCap });
-    if (actualPosts !== posts || cap !== expectedCap) capOk = false;
+    capCases.push({ posts, expectedPosts, actualPosts, cap, expectedCap });
+    if (actualPosts !== expectedPosts || cap !== expectedCap) capOk = false;
   }
-  check('T10.1 tool efficiency is continuous over tools/posts grid (no 0-vs-1 cliff, monotonic and saturated), blacksmith posts do not demand tools, cap follows max(capFloor, posts)',
+  check('T10.1 tool efficiency is continuous over tools/posts grid (no 0-vs-1 cliff, monotonic and saturated), blacksmith processing posts demand tools, cap follows max(capFloor, posts)',
     samples === 79 && failures.length === 0 && maxError <= 1e-9 && monotonic && saturation
-    && postsSmall === 2 && postsWithBs === 2 && capOk,
+    && postsSmall === 2 && postsWithBs === 7 && capOk,
     { samples, maxError, monotonic, saturation, failures, postsSmall, postsWithBs, capCases, capFloor: BALANCE.toolCapFloor });
 }
 
