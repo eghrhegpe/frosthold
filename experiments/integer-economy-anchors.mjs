@@ -64,6 +64,18 @@ const forestCells = new Set(
     .map(t => t.cell),
 ).size;
 const waterCells = sim.grid.filter(t => t.type === 'water').length;
+const barleyCalendar = {
+  maturityOffsetSec: calendar.maturityOffsetSec(barley, 2, seasonLength),
+  harvestWindowSec: calendar.harvestWindowSec(barley, 2, seasonLength),
+};
+const beansCalendar = {
+  maturityOffsetSec: calendar.maturityOffsetSec(beans, 2, seasonLength),
+  harvestWindowSec: calendar.harvestWindowSec(beans, 2, seasonLength),
+};
+assert.ok(Number.isFinite(barleyCalendar.maturityOffsetSec));
+assert.ok(Number.isFinite(barleyCalendar.harvestWindowSec));
+assert.ok(Number.isFinite(beansCalendar.maturityOffsetSec));
+assert.ok(Number.isFinite(beansCalendar.harvestWindowSec));
 const initial = {
   population,
   starterPlots,
@@ -97,8 +109,8 @@ const runtimeFacts = {
     annualConstant: liveAnnual,
   },
   crops: {
-    barley: { yield: barley.yield, maturity: barley.maturity, growth: barley.growth },
-    beans: { yield: beans.yield, maturity: beans.maturity, growth: beans.growth },
+    barley: { yield: barley.yield, maturity: barley.maturity, growth: barley.growth, ...barleyCalendar },
+    beans: { yield: beans.yield, maturity: beans.maturity, growth: beans.growth, ...beansCalendar },
   },
   gather: { batch: gatherBatch, jobs: gatherJobSlots, costWood: defs.gather.cost.wood },
   fisher: {
@@ -131,6 +143,18 @@ function makeScenario(name, config) {
     winterShare: round(quarters[3] / annual, 4),
     barleyYield: fieldYield,
     beansYield: config.beansYield,
+    crops: {
+      barley: {
+        yield: fieldYield,
+        maturityOffsetSec: barleyCalendar.maturityOffsetSec,
+        harvestWindowSec: barleyCalendar.harvestWindowSec,
+      },
+      beans: {
+        yield: config.beansYield,
+        maturityOffsetSec: beansCalendar.maturityOffsetSec,
+        harvestWindowSec: beansCalendar.harvestWindowSec,
+      },
+    },
     gather: {
       batch: config.gatherBatch,
       secBarePerBatch: config.gatherSecBare,
@@ -149,6 +173,9 @@ function makeScenario(name, config) {
       secFullPerFood: round(farmFullPerFood),
       laborAdvantageVsGatherBare: round(gatherBare / farmBarePerFood),
       laborAdvantageVsGatherFull: round(gatherFull / farmFullPerFood),
+      springWindowSec: seasonLength,
+      harvestWindowSec: barleyCalendar.harvestWindowSec,
+      harvestWindowSource: 'runtime calendar.harvestWindowSec(barley, autumn)',
     },
     forest: {
       foodPerCellSeason: config.forestFoodPerCellSeason,
@@ -225,17 +252,29 @@ const winterScenario = makeScenario('candidate-winter-3', {
   label: '整数坐标 · 1/2/2/3 粮',
   quarterFood: [1, 2, 2, 3],
 });
+const tenFoodScenario = makeScenario('candidate-flat-2-winter-4', {
+  ...candidateConfig,
+  label: '整数坐标 · 2/2/2/4 粮',
+  quarterFood: [2, 2, 2, 4],
+  barleyYield: 10,
+  beansYield: 8,
+});
 
 assert.ok(Math.abs(runtimeFacts.consumption.annualPerPop - 8.01) < 1e-9);
 assert.ok(Math.abs(currentScenario.annualPerPop - 8.01) < 1e-9);
 assert.equal(flatScenario.annualPerPop, 8);
 assert.equal(winterScenario.annualPerPop, 8);
+assert.equal(tenFoodScenario.annualPerPop, 10);
 assert.equal(winterScenario.winterShare, 0.375);
 assert.equal(flatScenario.winterShare, 0.25);
+assert.equal(tenFoodScenario.winterShare, 0.4);
 assert.equal(flatScenario.farm.laborAdvantageVsGatherBare, 2);
 assert.equal(flatScenario.farm.laborAdvantageVsGatherFull, 2);
+assert.equal(tenFoodScenario.farm.laborAdvantageVsGatherBare, 2.5);
+assert.equal(tenFoodScenario.farm.laborAdvantageVsGatherFull, 2.5);
 assert.ok(Math.abs(currentScenario.farm.secBarePerFood - currentScenario.gather.secBarePerFood) < 1e-9);
 assert.ok(Math.abs(currentScenario.farm.secFullPerFood - currentScenario.gather.secFullPerFood) < 1e-9);
+assert.ok(Math.abs(currentScenario.farm.harvestWindowSec - barleyCalendar.harvestWindowSec) < 1e-9);
 
 function populationRow(scenario, pop) {
   const demandAnnual = pop * scenario.annualPerPop;
@@ -244,6 +283,8 @@ function populationRow(scenario, pop) {
   const capacity = plotsRequired * scenario.barleyYield;
   const starterCapacity = starterPlots * scenario.barleyYield;
   const starterPeople = starterCapacity / scenario.annualPerPop;
+  const farmLaborBare = plotsRequired * scenario.farm.secBarePerPlot;
+  const farmLaborFull = plotsRequired * scenario.farm.secFullPerPlot;
   return {
     population: pop,
     annualDemand: round(demandAnnual),
@@ -256,10 +297,11 @@ function populationRow(scenario, pop) {
     starterCapacity: round(starterCapacity),
     starterPeopleFed: round(starterPeople),
     starterSurplusPct: pct(starterCapacity / demandAnnual - 1),
-    farmLaborBareSecPerYearForVillage: round(demandAnnual * (scenario.farm.secBarePerFood)),
-    farmLaborFullSecPerYearForVillage: round(demandAnnual * (scenario.farm.secFullPerFood)),
-    farmLaborBarePctOfVillageYear: pct(demandAnnual * scenario.farm.secBarePerFood / (pop * yearSec)),
-    farmLaborFullPctOfVillageYear: pct(demandAnnual * scenario.farm.secFullPerFood / (pop * yearSec)),
+    farmLaborBareSecPerYearForVillage: round(farmLaborBare),
+    farmLaborFullSecPerYearForVillage: round(farmLaborFull),
+    farmLaborBarePctOfVillageYear: pct(farmLaborBare / (pop * yearSec)),
+    farmLaborFullPctOfVillageYear: pct(farmLaborFull / (pop * yearSec)),
+    farmLaborBasis: 'ceil(annualDemand / barleyYield) plots * per-plot sow+harvest seconds',
   };
 }
 
@@ -274,26 +316,59 @@ function starterSweep(scenario, pop = population) {
   }));
 }
 
+function workersForWindow(plots, actionSec, windowSec) {
+  if (!(windowSec > 0)) return null;
+  const capacity = Math.floor(windowSec / actionSec + 1e-9);
+  if (capacity <= 0) return null;
+  return { maxPlotsPerWorker: capacity, workers: Math.ceil(plots / capacity) };
+}
+
 function seasonalLabor(scenario, pop) {
   const row = populationRow(scenario, pop);
   const plots = row.plotsRequired;
-  const capBare = Math.floor(seasonLength / scenario.farm.sowSecBare + 1e-9);
-  const capFull = Math.floor(seasonLength / scenario.farm.sowSecFull + 1e-9);
-  const workersBare = Math.ceil(plots / capBare);
-  const workersFull = Math.ceil(plots / capFull);
+  const springWindow = scenario.farm.springWindowSec;
+  const harvestWindow = scenario.farm.harvestWindowSec;
+  const springBare = workersForWindow(plots, scenario.farm.sowSecBare, springWindow);
+  const autumnBare = workersForWindow(plots, scenario.farm.harvestSecBare, harvestWindow);
+  const springFull = workersForWindow(plots, scenario.farm.sowSecFull, springWindow);
+  const autumnFull = workersForWindow(plots, scenario.farm.harvestSecFull, harvestWindow);
   return {
     population: pop,
     plotsRequired: plots,
-    sowSecBare: scenario.farm.sowSecBare,
-    harvestSecBare: scenario.farm.harvestSecBare,
-    maxPlotsPerWorkerBare: capBare,
-    springWorkersBare: workersBare,
-    autumnWorkersBare: workersBare,
-    springWorkersBarePctOfPop: pct(workersBare / pop),
-    maxPlotsPerWorkerFull: capFull,
-    springWorkersFull: workersFull,
-    autumnWorkersFull: workersFull,
-    springWorkersFullPctOfPop: pct(workersFull / pop),
+    sowSecBare: round(scenario.farm.sowSecBare),
+    harvestSecBare: round(scenario.farm.harvestSecBare),
+    springWindowSec: springWindow,
+    harvestWindowSec: harvestWindow,
+    maxPlotsPerWorkerBareSpring: springBare?.maxPlotsPerWorker ?? 0,
+    maxPlotsPerWorkerBareHarvest: autumnBare?.maxPlotsPerWorker ?? 0,
+    springWorkersBare: springBare?.workers ?? null,
+    autumnWorkersBare: autumnBare?.workers ?? null,
+    springWorkersBarePctOfPop: springBare ? pct(springBare.workers / pop) : null,
+    autumnWorkersBarePctOfPop: autumnBare ? pct(autumnBare.workers / pop) : null,
+    maxPlotsPerWorkerFullSpring: springFull?.maxPlotsPerWorker ?? 0,
+    maxPlotsPerWorkerFullHarvest: autumnFull?.maxPlotsPerWorker ?? 0,
+    springWorkersFull: springFull?.workers ?? null,
+    autumnWorkersFull: autumnFull?.workers ?? null,
+    springWorkersFullPctOfPop: springFull ? pct(springFull.workers / pop) : null,
+    autumnWorkersFullPctOfPop: autumnFull ? pct(autumnFull.workers / pop) : null,
+  };
+}
+
+function cropHarvestRow(scenario, cropKey, pop) {
+  const crop = scenario.crops[cropKey];
+  const demand = pop * scenario.annualPerPop;
+  const plotsRequired = Math.ceil(demand / crop.yield - 1e-9);
+  const bare = workersForWindow(plotsRequired, scenario.farm.harvestSecBare, crop.harvestWindowSec);
+  const full = workersForWindow(plotsRequired, scenario.farm.harvestSecFull, crop.harvestWindowSec);
+  return {
+    population: pop,
+    crop: cropKey,
+    yieldPerPlot: crop.yield,
+    maturityOffsetSec: round(crop.maturityOffsetSec),
+    harvestWindowSec: round(crop.harvestWindowSec),
+    plotsRequired,
+    autumnWorkersBare: bare?.workers ?? null,
+    autumnWorkersFull: full?.workers ?? null,
   };
 }
 
@@ -311,8 +386,51 @@ function lowFoodTable(scenario) {
   });
 }
 
-const populations = [5, 20, 30];
-const scenarios = [currentScenario, flatScenario, winterScenario];
+function coverageFromStock(scenario, pop, stock, startSeason = 0) {
+  let foodLeft = stock;
+  let covered = 0;
+  let endedInSeason = null;
+  const maxSeasons = 200;
+  for (let i = 0; i < maxSeasons; i++) {
+    const season = (startSeason + i) % 4;
+    const need = pop * scenario.quarterFood[season];
+    assert.ok(need > 0);
+    if (foodLeft >= need - 1e-9) {
+      foodLeft -= need;
+      covered += 1;
+    } else {
+      covered += foodLeft / need;
+      endedInSeason = season;
+      foodLeft = 0;
+      break;
+    }
+  }
+  return {
+    seasons: round(covered, 3),
+    fullYears: round(covered / 4, 2),
+    endedInSeason,
+    foodLeft: round(foodLeft),
+  };
+}
+
+function hudCoverageTable(scenario, stock, populations, startSeason = 0) {
+  return populations.map(pop => {
+    const coverage = coverageFromStock(scenario, pop, stock, startSeason);
+    const worstQuarter = pop * Math.max(...scenario.quarterFood);
+    return {
+      population: pop,
+      stock,
+      startSeason: ['spring', 'summer', 'autumn', 'winter'][startSeason],
+      seasonsCovered: coverage.seasons,
+      yearsCovered: coverage.fullYears,
+      endedInSeason: coverage.endedInSeason == null ? null : ['spring', 'summer', 'autumn', 'winter'][coverage.endedInSeason],
+      conservativeWorstSeasonCoverageSeasons: round(stock / worstQuarter, 3),
+    };
+  });
+}
+
+const populations = [5, 20, 30, 100];
+const scenarios = [currentScenario, flatScenario, winterScenario, tenFoodScenario];
 const populationTables = Object.fromEntries(scenarios.map(s => [
   s.name,
   populations.map(pop => populationRow(s, pop)),
@@ -323,12 +441,24 @@ const seasonalTables = Object.fromEntries(scenarios.map(s => [
   populations.map(pop => seasonalLabor(s, pop)),
 ]));
 
+const cropHarvestTables = Object.fromEntries(scenarios.map(s => [
+  s.name,
+  populations.map(pop => ({
+    population: pop,
+    barley: cropHarvestRow(s, 'barley', pop),
+    beans: cropHarvestRow(s, 'beans', pop),
+  })),
+]));
+
 const landTable = populations.map(pop => ({
   population: pop,
   currentFieldCellsRequired: populationRow(currentScenario, pop).plotsRequired,
-  candidateFieldCellsRequired: populationRow(flatScenario, pop).plotsRequired,
-  candidateForestCellsForAllFood: Math.ceil(pop * flatScenario.annualPerPop / flatScenario.forest.foodPerCellYear - 1e-9),
-  candidateWaterCellsForAllFood: Math.ceil(pop * flatScenario.annualPerPop / flatScenario.water.foodPerCellYear - 1e-9),
+  candidate8FieldCellsRequired: populationRow(flatScenario, pop).plotsRequired,
+  candidate10FieldCellsRequired: populationRow(tenFoodScenario, pop).plotsRequired,
+  candidate8ForestCellsForAllFood: Math.ceil(pop * flatScenario.annualPerPop / flatScenario.forest.foodPerCellYear - 1e-9),
+  candidate8WaterCellsForAllFood: Math.ceil(pop * flatScenario.annualPerPop / flatScenario.water.foodPerCellYear - 1e-9),
+  candidate10ForestCellsForAllFood: Math.ceil(pop * tenFoodScenario.annualPerPop / tenFoodScenario.forest.foodPerCellYear - 1e-9),
+  candidate10WaterCellsForAllFood: Math.ceil(pop * tenFoodScenario.annualPerPop / tenFoodScenario.water.foodPerCellYear - 1e-9),
 }));
 
 // Unit-cost coupling is a warning, not a proposed final price list.
@@ -365,17 +495,33 @@ assert.equal(flatScenario.forest.foodPerCellYear, 4);
 assert.equal(flatScenario.forest.peoplePerCell, 0.5);
 assert.equal(populationRow(flatScenario, 5).plotsRequired, 5);
 assert.equal(populationRow(flatScenario, 5).starterSurplusPct, 80);
+assert.equal(populationRow(currentScenario, 5).farmLaborBareSecPerYearForVillage, round(7 * bareActionSec * 2));
 assert.equal(seasonalLabor(flatScenario, 5).springWorkersBare, 2);
 assert.equal(seasonalLabor(flatScenario, 20).springWorkersBare, 5);
 assert.equal(seasonalLabor(flatScenario, 30).springWorkersBare, 8);
 assert.equal(seasonalLabor(flatScenario, 5).springWorkersFull, 1);
 assert.equal(seasonalLabor(flatScenario, 20).springWorkersFull, 3);
 assert.equal(seasonalLabor(flatScenario, 30).springWorkersFull, 5);
+assert.equal(seasonalLabor(tenFoodScenario, 5).plotsRequired, 5);
+assert.equal(seasonalLabor(tenFoodScenario, 20).plotsRequired, 20);
+assert.equal(seasonalLabor(tenFoodScenario, 30).plotsRequired, 30);
+assert.equal(seasonalLabor(tenFoodScenario, 100).plotsRequired, 100);
+assert.equal(seasonalLabor(tenFoodScenario, 100).autumnWorkersBare, 25);
+assert.equal(seasonalLabor(tenFoodScenario, 100).autumnWorkersFull, 15);
+assert.equal(seasonalLabor(tenFoodScenario, 5).harvestWindowSec, barleyCalendar.harvestWindowSec);
+assert.equal(cropHarvestRow(tenFoodScenario, 'barley', 5).harvestWindowSec, round(barleyCalendar.harvestWindowSec));
+assert.equal(cropHarvestRow(tenFoodScenario, 'beans', 5).harvestWindowSec, round(beansCalendar.harvestWindowSec));
 assert.equal(lowFoodTable(flatScenario).find(x => x.population === 5).averageQuarterSeasonsCoveredBy20, 2);
 assert.equal(lowFoodTable(flatScenario).find(x => x.population === 100).averageQuarterSeasonsCoveredBy20, 0.1);
+assert.equal(lowFoodTable(tenFoodScenario).find(x => x.population === 5).averageQuarterSeasonsCoveredBy20, 1.6);
+assert.equal(lowFoodTable(tenFoodScenario).find(x => x.population === 5).winterQuarterSeasonsCoveredBy20, 1);
 assert.ok(lowFoodTable(currentScenario).find(x => x.population === 5).winterQuarterSeasonsCoveredBy20 < 1.3);
-assert.ok(landTable.find(x => x.population === 30).candidateWaterCellsForAllFood > waterCells);
-assert.ok(landTable.find(x => x.population === 30).candidateForestCellsForAllFood < forestCells);
+assert.ok(landTable.find(x => x.population === 30).candidate8WaterCellsForAllFood > waterCells);
+assert.ok(landTable.find(x => x.population === 30).candidate8ForestCellsForAllFood < forestCells);
+assert.equal(landTable.find(x => x.population === 30).candidate10FieldCellsRequired, 30);
+assert.equal(landTable.find(x => x.population === 30).candidate10WaterCellsForAllFood, 75);
+assert.equal(coverageFromStock(tenFoodScenario, 5, 86, 0).seasons, 7.3);
+assert.equal(coverageFromStock(tenFoodScenario, 20, 86, 0).seasons, 2.15);
 
 const report = {
   kind: 'design-experiment-not-golden',
@@ -388,6 +534,7 @@ const report = {
   populationTables,
   starterSweep: Object.fromEntries(scenarios.map(s => [s.name, starterSweep(s, population)])),
   seasonalLabor: seasonalTables,
+  cropHarvest: cropHarvestTables,
   landTable,
   mapAvailability: {
     seed: 719,
@@ -396,12 +543,28 @@ const report = {
     note: 'raw 22x22 map cell counts only; not adjusted for building footprints, radius 4.5, overlapping fishery claims, travel, or locked water corners',
   },
   lowFood20: Object.fromEntries(scenarios.map(s => [s.name, lowFoodTable(s)])),
+  hudSurvival: {
+    formula: 'phase-aware continuous quarters from a fixed stock, starting in spring; no per-tick rounding; also shows conservative stock / (pop * largest quarterly ration)',
+    startingStock: initial.food,
+    byScenario: Object.fromEntries(scenarios.map(s => [s.name, hudCoverageTable(s, initial.food, populations, 0)])),
+    byStockExample: {
+      note: 'same 5-pop village at illustrative stocks; starting stock itself is a separate difficulty variable',
+      rows: [20, 40, 80, 86, 120].map(stock => ({
+        stock,
+        current: coverageFromStock(currentScenario, 5, stock, 0).seasons,
+        candidate8Flat: coverageFromStock(flatScenario, 5, stock, 0).seasons,
+        candidate10: coverageFromStock(tenFoodScenario, 5, stock, 0).seasons,
+      })),
+    },
+  },
   unitCoupling,
   limitations: [
     'analytical steady-state model plus assertions; no production source, map, initial resources, or golden changed',
     'farm/fisher/gather labor is direct station work only; excludes walking, hauling, mood, tool production, tool wear, and frost/season miss',
+    'field labor uses ceil(annualDemand / barleyYield) integer plots; unlike a pure per-food multiplication this reflects small-settlement rounding',
+    'maturity offset and autumn harvest window come from runtime calendar.maturityOffsetSec/harvestWindowSec for each crop; in the current crop curves both barley and beans are mature by autumn start and have a 90s window, so wiring the real functions does not change today’s number but will if maturity/growth curves change',
     'candidate fishing requires a new per-cell quota/claim rule; current main fishery is 0.86-2.5 protein per batch and cannot be obtained by only changing the recipe output',
-    'candidate beans remain at 5; early maturity may still justify choosing beans over barley, but this was not balanced here',
+    'candidate A/B beans stay at 5; candidate C sets beans to 8; early maturity may still justify choosing beans over barley, but this was not balanced here',
     'candidate quarter consumption is a rate policy, not a per-tick discrete meal; continuous integration remains unchanged',
     'prices, starting wood, stock capacity, trade quotes, arrival costs and raid losses are not frozen by this experiment',
   ],
@@ -414,8 +577,10 @@ if (process.argv.includes('--compact')) {
     populationTables: report.populationTables,
     starterSweep: report.starterSweep,
     seasonalLabor: report.seasonalLabor,
+    cropHarvest: report.cropHarvest,
     landTable: report.landTable,
     lowFood20: report.lowFood20,
+    hudSurvival: report.hudSurvival,
     unitCoupling: report.unitCoupling,
   };
   console.log(JSON.stringify(compact, null, 2));
