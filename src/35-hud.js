@@ -100,7 +100,7 @@ function buildingDetails(b){
   const cap=b.type==='house'?houseCapacity(b):b.type==='hall'?HALL_BEDS:FAMILY_DORM_CAP;
   const beds='入住 '+(b.occupants||0)+' / '+cap+' 人';
   const fuel=typeof residentialFuelSummary==='function'?residentialFuelSummary(b):'';
-  if(b.type==='hall')return ['',beds+' · '+(jobLimit(b)?'可安排手磨':'手磨待命')+'（基础 '+GRAIN_PROCESS.handCycle+' 秒，工具只缩短工时，满 '+GRAIN_PROCESS.handCycle+' 秒、零工具约 '+(GRAIN_PROCESS.handCycle/P2_NO_TOOL_MULT).toFixed(2)+' 秒，每批计 1 点磨损）'+'。全村原粮 '+n(totalGrain())+' · 面粉 '+n(totalFlour())+'。'+(fuel?' · '+fuel:'')];
+  if(b.type==='hall')return ['',beds+' · 不设生产岗位；面粉由水磨加工。全村原粮 '+n(totalGrain())+' · 面粉 '+n(totalFlour())+'。'+(fuel?' · '+fuel:'')];
   return [(b.occupants||0)>=cap?'已住满':'有空床',beds+'。'+(b.type==='dorm'?def.desc:'全村人口 '+villagers.length+' / '+popCap()+'。')+(fuel?' '+fuel:'')];
  }
  case 'granary':case 'barn':{

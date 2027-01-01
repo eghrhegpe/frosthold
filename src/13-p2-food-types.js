@@ -1,7 +1,7 @@
 // ===== 切片 2.2 + 三层食品经济：原粮 grain / 面粉 flour / 面包 bread =====
 // 语义（2026-12-31 批准）：
 //   即食口粮 = 原粮 grain + 面包 bread + 蔬菜/蛋白/水果；面粉 flour 不可直接食用，不参与 resources.food。
-//   原粮由农田收获后直接入口（也可送水磨/手磨加工）；水磨/手磨消耗原粮产出面粉；面包房消耗面粉+木柴产出面包。
+//   原粮由农田收获后直接入口（也可送水磨加工）；水磨消耗原粮产出面粉；面包房消耗面粉+木柴产出面包。
 // 唯一可食账本是 resources.foodTypes={grain,vegetable,protein,fruit,bread}；resources.food 是派生总量视图。
 // 面粉是独立物理库存 resources.flour（每仓 flourStock），占仓容但不能吃。
 // 旧存档（food 标量、旧 foodTypes 无 bread、旧 rawGrain 库存、旧 breadStock 标记）只在 load() 边界迁移。
@@ -162,7 +162,7 @@ p2.food={
   kindFor(v){
     const job=v&&v.job;
     if(isField(job))return 'grain';
-    if(job?.type==='mill'||job?.type==='hall')return 'flour';
+    if(job?.type==='mill')return 'flour';
     if(job?.type==='bakery')return 'bread';
     if(job&&job.type==='gather')return seasonIndex===2?'fruit':'vegetable';
     return 'vegetable';
@@ -170,7 +170,7 @@ p2.food={
   readyGrain:readyGrainFood,
 };
 
-// 面粉独立物理库存（不可直接食用）。占仓容，由水磨/手磨产出，只供面包房消耗。
+// 面粉独立物理库存（不可直接食用）。占仓容，由水磨产出，只供面包房消耗。
 p2.flour={
   total(){return Math.max(0,Number(resources.flour)||0)+buildingInputTotal('flour')+buildingInputIncomingTotal('flour')},
   pending(){return pendingFlourAmount()},
@@ -247,5 +247,5 @@ p2.pages.overviewLines[p2.pages.overviewLines.length-1].overviewRow='food-types'
 // 建造页农田/采集小屋说明补品类。
 const _gatherRow=p2.pages.newBuild.find(r=>r[0]==='gather');
 if(_gatherRow)_gatherRow[3]='需靠近森林，不受季节影响地生产食物（春/夏/冬产蔬菜，秋季产水果）';
-p2.pages.productionDesc.farm='春播秋收，原粮收割后可直接食用或送入水磨/手磨磨成面粉';
+p2.pages.productionDesc.farm='春播秋收，原粮收割后可直接食用或送入水磨磨成面粉';
 p2.pages.productionDesc.gather='每批基础采集 3 食物，受共享林食季额度限制；工具仅缩短工时（满6秒、徒手约9.23秒；正常幸福），运回堆场（春/夏/冬为蔬菜，秋季为水果）';

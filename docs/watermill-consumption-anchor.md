@@ -1,4 +1,4 @@
-# 水磨产出锚定与议事厅手磨退场
+# 水磨产出锚定与议事厅手磨彻底取消
 
 状态：设计分支 `design/productivity-stages` 上的实验性修复；不修改主线已发布参数，等产出调和/平衡实验确认后再合并。
 
@@ -30,11 +30,16 @@
 - `jobLimit(mill)` 按机上原粮批次数限制同时派工：机上只有 1 批时只放行 1 名磨工，缓冲到齐 2 批（12 原粮）才同时放行 2 人；
 - 修复了共用缓存下两名工人同时倒计时、先完成者吃掉全部原粮、后完成者白等一个周期却无产出的竞态。现在两批可并行完成，各产出 6 面粉。
 
-### 3. 水磨建成后手磨退场
+### 3. 议事厅手磨彻底取消
 
-- 水磨未建成时，议事厅手磨仍作为零建造成本的空闲劳力应急加工；
-- 只要存在已完工且未暂停的水磨（`completedWatermill()`），`jobLimit(hall)` 与 `handmillTarget(hall)` 返回 0，手磨停用，不再和水磨争面粉缓冲；
-- 水磨被拆除或暂停后，手磨自动恢复。
+用户确认「手磨都可以取消了」后，不再保留「水磨前应急手磨 / 水磨后停用」的双轨过渡，直接把议事厅手磨从生产链移除：
+
+- `buildingDefs.hall.jobs = 0`，议事厅只保留聚落中心与初始住所（5 床、取暖）职责；
+- 删除 `buildingDefs.hall.recipe`、`p2.jobs.hall`、`GRAIN_PROCESS.handBatch/handCycle` 与 `handmillPlan/handmillDemand/handmillTarget/completedWatermill`；`grindGrain` 只处理水磨；
+- `jobLimit(hall)` 恒为 0；村民 AI 的原粮加工岗位列表只含水磨；存档不再写 `handmillPlan`（旧档多余字段加载时忽略），读档时议事厅 `staffLimit` 归 0；
+- 教程/面板/Game API 不再把面粉产出归因于手磨，也不再用「手磨基准」估算水磨节省；历史挑战存档的 `hand` 字段仍可读，但新产出恒为 0。
+
+结果是：**面粉只能由水磨生产**。开局原粮仍可直接食用，面包房要等水磨（20 木 8 石）建成后才能形成「原粮→面粉→面包」净增口粮链；不再存在零建材、不占固定岗位、可与水磨争缓冲的手工磨粉入口。
 
 ## 锚定口径与数值后果
 
@@ -51,7 +56,7 @@
 
 - 表中「原粮等价人数」按直接可食原粮 8.01 份/人/年折算；面粉不自食，经面包房 `2 面粉 → 3 面包` 放大 1.5 倍后得到「面包等价人数」。因此 6 人锚定在直接原粮口径是 12 人（2 岗），在最终面包口径是 18 人。
 - 一座面包房满工具消耗 `2/6 = 0.3333 面粉/秒`；本次锚定后一座 2 岗水磨供应其中 80%，即一座满负荷面包房约需 1.25 座水磨；两个建筑同受工具 η 影响，覆盖率比例不随工具水平变化。
-- 手磨单人 0.1667 面粉/秒，比水磨单岗 0.1335 高 25%；但水磨建成即停手磨，水磨两岗合计 0.267 是单个手磨工人的 1.6 倍，且每 6 面粉才 1 点磨损（手磨每 2 面粉 1 点），代价是 20 木 8 石、固定 2 个岗位。阶段差从旧的 7.2 倍/岗变为「1.6 倍总产能 + 工具磨损更省 + 不再占空闲劳力」，过渡更平滑。
+- 手磨已彻底取消，不再作为水磨的阶段基线。当前阶段差是「开局只能吃原粮、无面粉加工 → 花 20 木 8 石建水磨并固定 2 个岗位后，获得每 6 面粉 1 点磨损的面粉加工能力」；不再出现零成本手磨反压水磨，也不再需要维护两套磨粉规则。
 
 ## 锚定方式是否平滑、能否推广
 
@@ -84,14 +89,15 @@
 
 ## 改动清单
 
-- `src/10-defs-buildings.js`：水磨岗位 1→2，更新水磨/议事厅说明。
-- `src/49-economy.js`：新增口粮锚字段与派生节拍；`jobLimit` 按机上批次预留岗位；`completedWatermill` 让水磨建成后手磨退场；水磨 UI 生产说明改为按锚定公式展示。
-- `experiments/game-api.mjs`：测试宿主暴露只读 `GRAIN_PROCESS`。
-- `tests/balance-contracts.mjs`：新增 B10 锚定/岗位/工具倍率契约。
-- `tests/watermill-anchor.mjs`：新增 A1–A3（锚定、手磨退场、双岗并发与批次预留）。
-- `tests/economy-conservation.mjs`：更新 EC6，验证水磨存在时手磨退场、暂停水磨后恢复。
-- `tests/tool-career-contracts.mjs` / `tests/tool-career-economics.mjs`：同步水磨双岗与更细节拍。
-- `tests/core.mjs`：水磨重载/运输夹具的时间窗口按 44.94 秒周期放宽（不重录 golden）；T12.13 夹具不再同时制造人口/居民数组不一致，让未登记变体预验证继续作为首个拒绝原因。
+- `src/10-defs-buildings.js`：水磨岗位 1→2；议事厅岗位 1→0，说明改为「聚落中心与初始住所，不设生产岗位」。
+- `src/49-economy.js`：新增口粮锚字段与派生节拍；`jobLimit` 按机上批次预留岗位；彻底删除手磨字段、派工函数、配方与工种，`grindGrain` 只处理水磨；水磨 UI 生产说明改为按锚定公式展示。
+- `src/12c-building-buffers.js`、`src/45-villager-ai.js`、`src/46-scenario-engine.js`、`src/48-first-30.js`、`src/52-lesson-diagnostics.js`、`src/61-game-api.js`、`src/62-game-snapshot.js`、`src/71-runtime-snapshot.js`、`src/60-persistence-loop.js`：移除议事厅手磨岗位/缓冲/统计/存档字段，并让旧档场馆 staffLimit 归 0。
+- `src/31-site-inspector.js`、`src/35-hud.js`、`src/13-p2-food-types.js`、`src/19-bakery.js`、`src/70-pages.js`、`src/68-lesson-ui.js`：界面与文案只描述水磨；教程不再展示手磨面粉或手磨基准。
+- `tests/balance-contracts.mjs`：B10 增加议事厅无岗位/无配方/无 p2.jobs 契约；BALANCE 移除手磨配方与缓冲。
+- `tests/watermill-anchor.mjs`：A2 改为验证水磨前后议事厅都无手磨岗位；A3 双岗并发与批次预留不变。
+- `tests/economy-conservation.mjs`：EC6 验证水磨面粉承诺守恒、暂停水磨后议事厅仍无岗位、无手磨生产路径。
+- `tests/tool-career-contracts.mjs` / `tests/tool-career-economics.mjs` / `tools/test-plan.mjs` / `tests/test-plan.mjs`：手磨移出工具岗位/磨损/职业表，工具职业契约由 23 项同步为 20 项。
+- `tests/core.mjs`：手磨专项用例改为「议事厅不产面粉」契约，T55.1 改用水磨验证部分入库；水磨重载/运输夹具的时间窗口按 44.94 秒周期放宽（不重录 golden）。
 - `tools/test-matrix.json`、`tools/test-plan.mjs`、`tests/test-plan.mjs`：接入 `tests/watermill-anchor.mjs` 并同步测试计数。
 - `experiments/watermill-anchor-compare.mjs`：各锚定口径对照表脚本。
 - `docs/watermill-consumption-anchor.md`：本文档。
@@ -113,7 +119,7 @@ node tests/core.mjs --serial-core
 
 ## 未解决风险
 
-- 产出大幅下调对长期挑战、AI 路线与 5/10 年对局的影响尚未跑完；当前只验证机制与核心回归。
+- 取消手磨后，开局到水磨建成前没有面粉/面包加工入口；水磨又是 20 木 8 石的大额前期投入，长期挑战、AI 路线与 5/10 年对局需要重跑确认早期口粮与建设节奏（本次未重录 golden，只验证机制与核心回归 524/524）。
 - 6 人/岗位与「一水磨对一面包房」的 80% 缺口是产品决策，保持为公开参数 `waterAnchorPeople`。
 - 未实现建筑等级系统；仅保证倍率公式可乘入。
 - 本分支尚未合并到 `main`；合并前需重跑依赖输出平衡的挑战/长期测试。

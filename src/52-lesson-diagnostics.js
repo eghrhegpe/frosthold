@@ -26,17 +26,16 @@ function lessonRouteText(route){
  return route?'中央堆场到水磨单程约 '+(route.path.length-1)+' 格。送原粮去磨、运面粉回仓都要走。':'中央堆场外围没有通路，建议另选位置。';
 }
 
-// Compare delivered food, charging in-flight labor as it occurs. The hand
-// baseline is local to this run. Never credit a building with unfinished food.
+// Charge in-flight labor as it occurs. Never credit a building with unfinished food.
+// hand is kept as a zero legacy field so old challenge saves still render.
 function lessonMillReport(){
- const {hand,water,build,first}=lesson.millLog;
+ const {water,build,first}=lesson.millLog;
+ const zero={work:0,walk:0,haul:0,food:0};
  const line=l=>{
-  const total=l.work+l.walk+l.haul;
-  return {...l,total,per60:l.food>=24?60*total/l.food:null};
+  const base=l||zero,total=base.work+base.walk+base.haul;
+  return {...base,total,per60:base.food>=24?60*total/base.food:null};
  };
- const h=line(hand),w=line(water);
- const saved=h.per60===null||w.per60===null?null:h.per60*w.food/60-w.total-build;
- return {hand:h,water:w,build,first,saved};
+ return {hand:line(zero),water:line(water),build,first,saved:null};
 }
 // Keep the fifth-winter result intact even after another decade of play.
 function lessonSummary(){
@@ -113,7 +112,7 @@ function lessonSettlement(n=0){
 }
 function tutorialMillStalled(){
  return activeBakeryExists()&&millableGrain()>=2&&flourCommitted()<flourBufferTarget()&&
-  !workingMills().length&&!villagers.some(v=>v.job?.type==='hall'||v.job?.type==='mill');
+  !workingMills().length&&!villagers.some(v=>v.job?.type==='mill');
 }
 // 教程诊断状态独立于挑战账本；只由界面/提示读取，不参与世界步进。
 function lessonWatch(){
@@ -130,7 +129,7 @@ function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
   return ['有粮等人搬','有 '+Math.floor(f.waiting)+' 粮或面粉待取，最久已等 '+Math.floor(f.oldest)+' 秒。先调人搬运，检查道路。','warn'];
  }
  if(c.ripe&&seasonIndex===2&&seasonTime>=60)return ['霜冻前抢收',c.ripe+' 畦已熟。暂停新工地，入冬未收的作物会损失。','warn'];
- if(tutorialMillStalled())return ['面包房缺面粉','检查水磨或议事厅手磨是否有人/通路；面粉不可直接吃，烤成面包才净增口粮。','warn'];
+ if(tutorialMillStalled())return ['面包房缺面粉','检查水磨是否有人/通路；面粉不可直接吃，烤成面包才净增口粮。','warn'];
  if(seasonIndex>=2&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood+pendingGoods('firewood')))<lessonFuelTarget()-4)
   return ['过冬还缺柴','给劈柴场留人和木材。每批 2 木换 4 柴，送达后可用。','warn'];
  if(seconds<90&&c.eta>seconds&&f.store+f.supply+f.inside+f.field+f.finished<2)

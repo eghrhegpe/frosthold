@@ -46,7 +46,6 @@ function runtimeSnapshot(){
   resources:{...resources},deliveries:{...deliveries},
   population:villagers.length,popCap:popCap(),foodCap:foodCap(),
   labor:typeof laborBuckets==='function'?laborBuckets():null,
-  handmill:handmillPlan.last?{...handmillPlan.last,target:handmillPlan.target,nextAt:round(handmillPlan.nextAt,3)}:null,
   fuelCover:{target:round(fuelCoverTarget(),3),stock:round(fuelStockIncludingTransit(),3)},
   buildings:buildingsSnap,villagers:villagersSnap,groundLots:lots,
   tiles:{size:typeof SIZE==='number'?SIZE:null,width:GRID_W,height:GRID_H,nonDefault:tiles},

@@ -32,7 +32,6 @@ export const BALANCE = deepFreeze({
     blacksmith: { inputs: { ore: 2, wood: 1 }, outputs: { tools: 1 } },
     mill: { inputs: { grain: 6 }, outputs: { flour: 6 } },
     lumber: { outputs: { wood: 2 } },
-    hall: { inputs: { grain: 2 }, outputs: { flour: 2 } },
     stonePit: { outputs: { stone: 1 } },
     hunter: { outputs: { food: 2.5, leather: 1 } },
     tailor: { inputs: { leather: 2 }, outputs: { clothes: 1 } },
@@ -48,7 +47,6 @@ export const BALANCE = deepFreeze({
     hunter: { key: null, batch: null, capacity: null, outputWait: 2, fuel: null },
     mine: { key: null, batch: null, capacity: null, outputWait: 2, fuel: null },
     stonePit: { key: null, batch: null, capacity: null, outputWait: 2, fuel: null },
-    hall: { key: null, batch: null, capacity: null, outputWait: 2, fuel: null },
   },
 });
 
@@ -186,7 +184,7 @@ export function verifyBalanceContracts() {
     add('barn', 0.5);
     assert.equal(sim.foodCap(), depot + granary + 2 * barn, 'unfinished storage adds no capacity');
   });
-  check('B10 watermill anchors per-worker rate to six-person annual ration and exposes two jobs', () => {
+  check('B10 watermill anchors per-worker rate to six-person annual ration and exposes two jobs; hall loses handmill', () => {
     const sim = fresh();
     const gp = sim.GRAIN_PROCESS, v = sim.villagers[0], base = sim.p2.workInterval(v);
     assert.equal(sim.buildingDefs.mill.jobs, 2, 'watermill job slots');
@@ -201,6 +199,9 @@ export function verifyBalanceContracts() {
     const full = sim.p2.jobs.mill.cycle(v);
     assert.ok(Math.abs(zero - gp.waterCycle) < 1e-9 && Math.abs(full - gp.waterCycle) < 1e-9, 'tools scale cycle only');
     assert.equal(base, BALANCE.workInterval);
+    assert.equal(sim.buildingDefs.hall.jobs, 0, 'hall has no handmill post');
+    assert.equal(sim.p2.jobs.hall, undefined, 'hall handmill job is removed');
+    assert.equal(sim.buildingDefs.hall.recipe, undefined, 'hall has no flour recipe');
   });
   console.log(`BALANCE-CONTRACTS ${passed}/${passed + failed}`);
   return failed === 0;

@@ -43,14 +43,8 @@ function baseFixture(tools=0){
 function processingFixture(type,tools){
  const f=baseFixture(tools),{sim,api}=f,{v}=f;
  let target;
- if(type==='hall'){
-  target=sim.buildings.find(x=>x.type==='hall');
-  assert.ok(target);
-  target.active=true;target.workers=[v];
- }else{
-  target=f.add(type);
-  target.active=true;target.workers=[v];
- }
+ target=f.add(type);
+ target.active=true;target.workers=[v];
  let lotSelector;
  if(type==='blacksmith'){
   target.inputs={ore:2,wood:1};target.stopAt=100;
@@ -67,11 +61,6 @@ function processingFixture(type,tools){
   const bakery=f.add('bakery');bakery.active=true;bakery.staffLimit=0; // enables flour buffer without adding a tool post
   sim.resources.foodTypes={grain:24,vegetable:0,protein:0,fruit:0,bread:0};sim.resources.food=24;sim.resources.flour=0;
   lotSelector=()=>sim.groundLots.find(l=>l.source==='mill'&&l.kind==='flour');
- }else if(type==='hall'){
-  target.stopAt=100;
-  const bakery=f.add('bakery');bakery.active=true;bakery.staffLimit=0; // enables flour buffer without adding a tool post
-  sim.resources.foodTypes={grain:24,vegetable:0,protein:0,fruit:0,bread:0};sim.resources.food=24;sim.resources.flour=0;
-  lotSelector=()=>sim.groundLots.find(l=>l.source==='hall'&&l.kind==='flour');
  }else if(type==='hunter'){
   target.stopAt=100;sim.resources.food=0;
   lotSelector=()=>sim.groundLots.find(l=>l.source==='hunter');
@@ -89,15 +78,17 @@ function runOneCycle(f,max=3000){
 
 check('TC1 unified non-service classification and legacy yieldMult alias',()=>{
  const {sim}=bootGame(37,{tutorial:false});
- for(const t of ['blacksmith','hall','mill','tailor','bakery','hunter','mine','woodcutter','gather','lumber','stonePit'])
+ for(const t of ['blacksmith','mill','tailor','bakery','hunter','mine','woodcutter','gather','lumber','stonePit'])
   assert.ok(!sim.P2_SERVICE_TYPES.includes(t),t+' must be a tool post');
+ assert.equal(sim.buildingDefs.hall.jobs,0,'hall is not a tool post');
+ assert.equal(sim.p2.jobs.hall,undefined,'hall has no production job');
  for(const t of ['school','market','tradingPost'])
   assert.ok(sim.P2_SERVICE_TYPES.includes(t)&&sim.P2_NO_TOOL_POST_TYPES.includes(t)&&sim.P2_NO_TOOL_WEAR_TYPES.includes(t),t+' must stay service-only');
  assert.deepEqual([...sim.P2_NO_TOOL_POST_TYPES],[...sim.P2_NO_TOOL_WEAR_TYPES]);
  assert.equal(sim.productionToolAction({type:'school'}),'service');
  assert.equal(sim.productionToolAction({type:'market'}),'service');
  assert.equal(sim.productionToolAction({type:'tradingPost'}),'service');
- for(const t of ['blacksmith','mill','hall','tailor','bakery','hunter'])assert.equal(sim.productionToolAction({type:t}),'production');
+ for(const t of ['blacksmith','mill','tailor','bakery','hunter'])assert.equal(sim.productionToolAction({type:t}),'production');
  // Yield helpers no longer carry tool coverage; tools only enter cycle duration.
  const v=sim.villagers[0],b={type:'gather'},h={type:'hunter'};
  for(const tools of [0,1,2]){
@@ -124,7 +115,6 @@ const CASES=[
  {type:'tailor',base:6,check:(f,lot)=>{assert.equal(lot.amount,1);assert.equal(f.sim.resources.leatherUsed,2);}},
  {type:'bakery',base:6,check:(f,lot)=>{assert.equal(lot.amount,3);assert.equal(f.sim.resources.breadBaked,3);assert.equal(f.sim.resources.flourUsed,2);}},
  {type:'mill',base:sim=>sim.GRAIN_PROCESS.waterCycle,check:(f,lot)=>{assert.equal(lot.amount,6);assert.equal(f.target.millGrain,0);}},
- {type:'hall',base:12,check:(f,lot)=>{assert.equal(lot.amount,2);assert.equal(f.sim.resources.foodTypes.grain,22);}},
  {type:'hunter',base:6,check:(f,lot)=>{assert.equal(lot.amount,2.5);assert.equal(lot.leather,1);}},
 ];
 for(const c of CASES){

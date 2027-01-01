@@ -30,7 +30,6 @@ function siteFacts(b){
  if(t==='blacksmith')info='每件 2 铁矿 + 1 木材 · '+buildingCacheSummary(b)+' · 全村铁矿 '+n(resources.ore)+' · 木材 '+n(resources.wood)+' · 工具容量 '+p2ToolCap();
  if(t==='woodcutter')info='每批 2 木材 · '+buildingCacheSummary(b)+' · 全村木材 '+n(resources.wood);
  if(t==='mill')info=`${buildingCacheSummary(b)} · 在途原粮 ${groundLots.reduce((a,l)=>a+(l.mill===b?l.amount:0),0).toFixed(1)} · 每批最多 ${GRAIN_PROCESS.waterBatch} → 等量面粉`;
- if(t==='hall')info=`手磨每批最多 ${GRAIN_PROCESS.handBatch} · 全村原粮 ${n(totalGrain())} · 面粉 ${n(totalFlour())} · 启用水磨 ${workingMills().length}`;
  if(t==='bakery')info=buildingCacheSummary(b)+' · 面粉 '+n(p2.flour.total())+' · 木柴 '+n(resources.firewood);
  if(t==='tailor')info=buildingCacheSummary(b)+' · 皮革 '+n(resources.leather)+' · 成衣 '+n(resources.clothes);
  const fuelAuto=t==='woodcutter'&&b.stopAt==null?` · 自动覆盖目标 ${n(fuelCoverTarget())} 柴`:``;
@@ -61,10 +60,10 @@ function refreshSiteStaff(){
  const detailOpen=siteView==='data'||siteView==='remove';
  $('siteData').setAttribute('aria-expanded',String(siteView==='data'));
  $('staffSetting').hidden=!staff;
- $('prioritySetting').hidden=done&&!staff&&b.type!=='hall';
+ $('prioritySetting').hidden=done&&!staff;
  const rank=b.priority||1;
  for(const button of document.querySelectorAll('#sitePriority [role="radio"]'))setRadioState(button,Number(button.dataset.priority)===rank);
- const task=done?({house:'床位',dorm:'床位',granary:'收储',watch:'警戒',hall:'手磨'}[b.type]||'生产'):'施工';
+ const task=done?({house:'床位',dorm:'床位',granary:'收储',watch:'警戒',hall:'聚落'}[b.type]||'生产'):'施工';
  siteIcon('siteToggle',paused?'▶':'Ⅱ',paused?'已暂停':task,(paused?'恢复':'暂停')+task,'生产开关');
  $('siteToggle').setAttribute('aria-checked',String(!paused));
  $('siteToggle').disabled=!!gameApiActiveGuardReason(b,false);

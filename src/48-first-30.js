@@ -68,17 +68,17 @@ function lessonAdd(key,n){
 }
 function lessonReceipt(l,gain){
  if(l.kind==='tool')lessonAdd('tools',gain);
- // 三层语义：原粮交付已记为农田收成 raw（可直接吃）；面粉交付按水磨/手磨记入 water/hand；
+ // 三层语义：原粮交付已记为农田收成 raw（可直接吃）；面粉交付只按水磨记入 water；
  // 面包交付单列 bread；采集/狩猎/其它即食食品记入 forest。
  if(l.kind==='flour'||l.kind==='food'||l.kind==='hunter'){
   const key=l.kind==='flour'
-   ?(l.source==='mill'?'water':l.source==='hall'?'hand':null)
-   :(l.source==='bakery'?'bread':l.source==='mill'?'water':l.source==='hall'?'hand':'forest');
+   ?(l.source==='mill'?'water':null)
+   :(l.source==='bakery'?'bread':l.source==='mill'?'water':'forest');
   if(!key)return;
   lessonAdd(key,gain);
-  if(key==='water'||key==='hand'){
-   lesson.millLog[key].food+=gain;
-   if(key==='water'&&gain>0){
+  if(key==='water'){
+   lesson.millLog.water.food+=gain;
+   if(gain>0){
     lesson.millLog.first??=gameTime;
     // A half-open rolling 90 s avoids counting two deliveries exactly 90 s apart.
     const a=lesson.waterDeliveries;
@@ -123,16 +123,16 @@ function lessonTick(dt,winter){
  for(const v of villagers){
   const l=v.lot,b=v.job;
   if(l){
-   const line=l.mill||l.source==='mill'?log.water:l.source==='hall'?log.hand:null;
+   const line=(l.mill||l.source==='mill')?log.water:null;
    if(line)line.haul+=dt;
    if(line||l.source==='plot'||l.source==='farm')lessonAdd('hauling',dt);
-  }else if(b?.type==='mill'||b?.type==='hall'){
+  }else if(b?.type==='mill'){
    // Site delivery and building have the same job object as an operating mill.
-   if(b.type==='mill'&&b.progress<1){log.build+=dt;continue}
-   const line=b.type==='mill'?log.water:log.hand;
+   if(b.progress<1){log.build+=dt;continue}
+   const line=log.water;
    if(v.state==='working'){
     line.work+=dt;
-    if(b.type==='mill')milling=true;
+    milling=true;
    }else line.walk+=dt;
    lessonAdd('grinding',dt);
   }

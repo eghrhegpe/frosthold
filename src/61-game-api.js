@@ -161,8 +161,7 @@ function gameApiBuildingBlockers(b,work){
   if(b.type==='mill'&&flourBufferTarget()<=0)out.push({code:'noFlourDemand',text:'没有启用中的面包房需要面粉'});
   if(b.type==='mill'&&flourBufferTarget()>0&&!(b.millGrain>0)&&millableGrain()<=0)out.push({code:'noMillableGrain',text:'原粮不足以在保留即食安全储备后继续磨粉'});
   if(b.type==='mill'&&flourBufferTarget()>0&&flourCommitted()>=flourBufferTarget()-1e-9)out.push({code:'flourBufferFull',text:'面粉缓冲已满足'});
-  if(b.type==='hall'&&flourBufferTarget()<=0)out.push({code:'noFlourDemand',text:'没有启用中的面包房需要面粉，手磨待命'});
-  if(b.type!=='mill'&&b.type!=='hall'&&typeof buildingHasInputBuffer==='function'&&buildingHasInputBuffer(b)&&b.inputs){
+  if(b.type!=='mill'&&typeof buildingHasInputBuffer==='function'&&buildingHasInputBuffer(b)&&b.inputs){
    for(const e of buildingInputEntries(b.type)){
     if(!buildingInputReady(b,e.key,e.need)){
      const local=buildingInputStock(b,e.key),global=resources[e.key]??0;
@@ -877,13 +876,10 @@ function gameApiExplainFromObservation(o){
  return {ok:true,time:o.time,summary:issues.map(i=>i.text),issues,needs:o.needs,firewood:o.firewood,tools:o.tools,frost:o.frost,storage:o.storage,labor:o.labor,growth:o.population.growthBlock,production:o.production};
 }
 // Public reads must not change dispatch timers/caches for the next actual tick.
-// jobLimit(hall) can recalculate handmillTarget even on a pure observe/explain.
 function gameApiReadFarmCache(fn,...args){
  const speed=farmSpeedCache,computing=farmSpeedComputing;
- const handmill={...handmillPlan};
  try{return fn(...args)}finally{
   farmSpeedCache=speed;farmSpeedComputing=computing;
-  Object.assign(handmillPlan,handmill);
  }
 }
 const GameAPI={

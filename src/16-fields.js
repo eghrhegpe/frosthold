@@ -49,7 +49,7 @@ function cropBatchIdsUnique(list){
  return true;
 }
 const cropDefinitions={
- // 大麦：春播、入秋即成熟，收原粮；原粮可直接食用，也可经水磨/手磨磨成面粉供面包房烘焙。
+ // 大麦：春播、入秋即成熟，收原粮；原粮可直接食用，也可经水磨磨成面粉供面包房烘焙。
  barley:{label:'大麦',goods:'rawGrain',yield:6,maturity:90,growth:[0,1,.40,0],stages:['空畦','已播种','青苗','抽穗','成熟']},
  // 豆类：同一套畦与农事执行器，但更快成熟（夏季）、直接产蔬菜口粮，不经磨坊。
  beans:{label:'豆类',goods:'food',foodKind:'vegetable',yield:5,maturity:72,growth:[0,1,.25,0],stages:['空畦','已播种','豆苗','开花','豆荚成熟'],colorByStage:[0,0xa67a47,0x8fbf57,0x6fa84a,0xa9c95a]}

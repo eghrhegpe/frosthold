@@ -316,8 +316,8 @@ test('action wear contract selected; missing service-site rock result rejected',
 test('tool career unification selected and truncated or partial receipts rejected',()=>{
  const cmd=['node','tests/tool-career-contracts.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const jobs=['blacksmith','tailor','bakery','mill','hall','hunter'].flatMap(t=>[0,1,2].map(n=>'PASS TC3 '+t+' tools='+n+' fixed batch'));
- const full=['PASS TC1 unified','PASS TC2 construction'].concat(jobs,['PASS TC4 zero-tool','PASS TC5 education','PASS TC6 service']).join('\n')+'\nTOOL-CAREER-CONTRACTS 23/23';
+ const jobs=['blacksmith','tailor','bakery','mill','hunter'].flatMap(t=>[0,1,2].map(n=>'PASS TC3 '+t+' tools='+n+' fixed batch'));
+ const full=['PASS TC1 unified','PASS TC2 construction'].concat(jobs,['PASS TC4 zero-tool','PASS TC5 education','PASS TC6 service']).join('\n')+'\nTOOL-CAREER-CONTRACTS 20/20';
  assert.ok(resultOK(cmd,0,full));
  assert.ok(!resultOK(cmd,0,full.replace('PASS TC3 mill tools=1 fixed batch','')));
  assert.ok(!resultOK(cmd,0,full.replace('PASS TC4 zero-tool\n','')));

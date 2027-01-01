@@ -48,14 +48,15 @@ function lessonPrompt(f,c){
  return `<div class="fl-advice ${level}"><b>${title}</b><p>${note}</p></div>`;
 }
 function lessonSaving(m){
- if(m.saved===null)return m.water.food?'等两边各送回 24 面粉再估算':'水磨还没送回面粉';
- return '扣掉施工，估计'+(m.saved>=0?'省下':'多用')+Math.round(Math.abs(m.saved))+' 人秒';
+ if(!m.water.food)return '水磨还没送回面粉';
+ if(m.water.per60===null)return '水磨已入库 '+lessonN(m.water.food)+' 面粉';
+ return '水磨每 60 面粉约 '+Math.round(m.water.per60)+' 人秒';
 }
 function lessonLabor(m,key){
  if(!m)return '';
  const line=(name,l)=>`<p>${name}入库 ${lessonN(l.food)} 面粉${l.per60===null?'':' · 每 60 面粉约 '+Math.round(l.per60)+' 人秒'}<br>磨制 ${Math.round(l.work)} · 到岗 ${Math.round(l.walk)} · 运粮 ${Math.round(l.haul)}</p>`;
  const first=m.first===null?'':`<p>水磨首批面粉 ${lessonTime(m.first+1e-6)} 入库。</p>`;
- const detail=`${line('手磨',m.hand)}${m.build||m.water.total||m.water.food?line('水磨',m.water):''}<p>水磨施工含送料 ${Math.round(m.build)} 人秒。用本局手磨平均工时估算同量面粉。计已派工的在途时间，材料、种田和收粮另算。</p>`;
+ const detail=`${line('水磨',m.water)}<p>水磨施工含送料 ${Math.round(m.build)} 人秒。磨制、到岗、运粮分列；计已派工的在途时间，材料、种田和收粮另算。</p>`;
  return `<section class="fl-card"><b>${lessonSaving(m)}</b>${first}${overviewFoldHtml(key,'磨粉用工 · 累计人秒',detail)}</section>`;
 }
 function lessonPlanView(f,c){
@@ -91,10 +92,10 @@ function lessonGrainView(f,c){
  <section class="fl-card"><b>${villagers.length} 人年吃 ${lessonN(area.need)} 粮 · 至少 ${area.minimum} 格</b>
  <p>已成田 ${area.ready} 格，整地中 ${area.queued} 格。按每格 ${cropDefinitions.barley.yield} 原粮，现有成田满收 ${area.harvest}。${area.short?'还差 '+area.short+' 格，或靠林食补足。':'再看能不能收完、磨完、运到。'}不计自然增长与霜损。</p></section>
  <div class="fl-sub">到账记录</div>
- <section class="fl-card"><b>本季　手磨面粉 ${lessonN(a.hand)} · 水磨面粉 ${lessonN(a.water)} · 面包 ${lessonN(a.bread||0)} · 林食 ${lessonN(a.forest)}</b>
+ <section class="fl-card"><b>本季　水磨面粉 ${lessonN(a.water)} · 面包 ${lessonN(a.bread||0)} · 林食 ${lessonN(a.forest)}</b>
  ${overviewFoldHtml('lesson-arrival','实收与工时明细',`<p>实收 ${lessonN(a.raw)} 原粮（可直接吃），磨粉连路程 ${Math.round(a.grinding)} 人秒，粮食运输 ${Math.round(a.hauling)} 人秒。</p>`)}
- ${last?`<p>上季　手磨面粉 ${lessonN(last.hand)} · 水磨面粉 ${lessonN(last.water)} · 面包 ${lessonN(last.bread||0)} · 林食 ${lessonN(last.forest)}<br>霜损 ${last.lost} 畦 · 断粮 ${lessonN(last.dry)} 秒 · 缺柴 ${lessonN(last.cold)} 秒</p>`:''}
- <p>水磨连续 90 秒最高送回 ${lessonN(lesson.bestWater)} 面粉（非即食）。单人手磨每批 2 原粮要 12 秒；面包房 2 面粉 + 1 木柴 → 3 面包。</p></section>
+ ${last?`<p>上季　水磨面粉 ${lessonN(last.water)} · 面包 ${lessonN(last.bread||0)} · 林食 ${lessonN(last.forest)}<br>霜损 ${last.lost} 畦 · 断粮 ${lessonN(last.dry)} 秒 · 缺柴 ${lessonN(last.cold)} 秒</p>`:''}
+ <p>水磨连续 90 秒最高送回 ${lessonN(lesson.bestWater)} 面粉（非即食）。面包房 2 面粉 + 1 木柴 → 3 面包。</p></section>
  <div class="fl-sub">林地和冬储</div>
  <section class="fl-card"><b>每棵成树每季 ${foragePolicy().perTreeSeasonYield} 粮，每林格合计最多 ${foragePolicy().perCellSeasonYield} 粮 · ${wildlifeEnabled()?'采集全村共享；狩猎独立鹿群':'采集与历史森林式狩猎共享'}</b><p>首春即可采集，无单屋上限；派工不预留树，走到才扣本季额度。冬柴按已入住住宅热负荷备一季（目标 ${lessonN(lessonFuelTarget())} 柴）。</p></section>`;
 }
@@ -103,13 +104,13 @@ function lessonBook(){
  const {pop,stable,tools,bestWater}=s||{pop:villagers.length,stable:false,tools:deliveries.tools||0,bestWater:lesson.bestWater};
  const status=s?(stable?'已完成':'未达成'):year<5?'未开始':a.minPop<14||a.dry>0||a.cold>0?'已失守':'维持中';
  const recap=s?`<section class="fl-card"><header><b>五年总账 · ${s.pop} 人</b><span>余 ${lessonN(s.food)} 口粮</span></header>
- <p>收 ${lessonN(s.raw)} 原粮，磨出 ${lessonN(s.hand+s.water)} 面粉，烤出 ${lessonN(s.bread||0)} 面包。压仓 ${lessonN(s.grain)} 原粮，仓外待运 ${lessonN(s.outside)}。<br>林食 ${lessonN(s.forest)} · 断粮 ${lessonN(s.dry)} 秒 · 缺柴 ${lessonN(s.cold)} 秒</p>
+ <p>收 ${lessonN(s.raw)} 原粮，磨出 ${lessonN(s.water)} 面粉，烤出 ${lessonN(s.bread||0)} 面包。压仓 ${lessonN(s.grain)} 原粮，仓外待运 ${lessonN(s.outside)}。<br>林食 ${lessonN(s.forest)} · 断粮 ${lessonN(s.dry)} 秒 · 缺柴 ${lessonN(s.cold)} 秒</p>
  <strong>${lessonVerdict(s)}</strong></section>`:'';
  const goals=[[pop>=14,'聚落人口',pop+' / 14 人'],[stable,'第五年全年达标',status]];
  const bonuses=[[pop>=20,'聚落扩至 20 人',pop+' / 20 人'],[tools>=6,'新工具入库',tools+' / 6 件'],[bestWater>16,'水磨 90 秒内送回面粉',lessonN(bestWater)+' / >16 面粉']];
  const checks=rows=>rows.map(([ok,key,value])=>`<div class="fl-between fl-check ${ok?'met':''}"><span>${ok?'✓':'○'}　${key}</span><b>${value}</b></div>`).join('');
  const archive=lesson.years.slice().reverse().map(y=>`<section class="fl-card"><header><b>第 ${y.year} 年 · ${y.pop} 人</b><span>年底 ${lessonN(y.food)} 口粮</span></header>
- <p>收 ${lessonN(y.raw)} 原粮 · 手磨面粉 ${lessonN(y.hand)} · 水磨面粉 ${lessonN(y.water)} · 面包 ${lessonN(y.bread||0)} · 林食 ${lessonN(y.forest)}<br>交工具 ${y.tools} · 年底压仓 ${lessonN(y.grain)} 原粮${y.outside==null?'':' · 仓外待运 '+lessonN(y.outside)}<br>最低 ${lessonN(y.minFood)} 粮 · 断粮 ${lessonN(y.dry)} 秒 · 缺柴 ${lessonN(y.cold)} 秒 · 霜损 ${y.lost} 畦</p></section>`).join('');
+ <p>收 ${lessonN(y.raw)} 原粮 · 水磨面粉 ${lessonN(y.water)} · 面包 ${lessonN(y.bread||0)} · 林食 ${lessonN(y.forest)}<br>交工具 ${y.tools} · 年底压仓 ${lessonN(y.grain)} 原粮${y.outside==null?'':' · 仓外待运 '+lessonN(y.outside)}<br>最低 ${lessonN(y.minFood)} 粮 · 断粮 ${lessonN(y.dry)} 秒 · 缺柴 ${lessonN(y.cold)} 秒 · 霜损 ${y.lost} 畦</p></section>`).join('');
  return `<div class="fl-intro"><b>${r?(r.challenge?'五年结算 · 二十人达成':r.won?'五年结算 · 聚落立足':'五年结算 · 未达成'):'第五年冬末结算'}</b>
  <p>${r?'五年成绩已保留，继续经营当前世界不会改变这次结果。':'从任务附加当年起，第五年全年至少 14 人，全年不断粮，冬天不断柴。产业路线由你决定。'}</p>
  ${r&&lessonPaused?lessonButton('pause','继续经营当前世界','main'):''}</div>
@@ -118,7 +119,7 @@ function lessonBook(){
  ${checks(goals)}
  <div class="fl-sub">可选成就 · 不影响通关</div>
  ${checks(bonuses)}
- ${s&&gameTime<=1800+1e-6?'':`<section class="fl-card"><b>第 ${year} 年至今</b><p>收 ${lessonN(a.raw)} 原粮，磨出 ${lessonN(a.hand+a.water)} 面粉，烤出 ${lessonN(a.bread||0)} 面包，林食 ${lessonN(a.forest)}。<br>断粮 ${lessonN(a.dry)} 秒 · 缺柴 ${lessonN(a.cold)} 秒 · 霜损 ${a.lost} 畦</p>
+ ${s&&gameTime<=1800+1e-6?'':`<section class="fl-card"><b>第 ${year} 年至今</b><p>收 ${lessonN(a.raw)} 原粮，磨出 ${lessonN(a.water)} 面粉，烤出 ${lessonN(a.bread||0)} 面包，林食 ${lessonN(a.forest)}。<br>断粮 ${lessonN(a.dry)} 秒 · 缺柴 ${lessonN(a.cold)} 秒 · 霜损 ${a.lost} 畦</p>
  <p>铁矿 ${lessonN(resources.ore)} · 工具库存 ${lessonN(resources.tools)} · 累计交付工具 ${deliveries.tools||0} 件（自动补到岗位容量）</p></section>`}
  ${archive}
  <p class="fl-meta">按游戏时间计。1 年 360 秒，暂停时不计时，倍速会缩短实际时长。挑战任务随当前世界存档，不再独立存档。</p>

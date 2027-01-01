@@ -17,7 +17,7 @@ p2.ensureResource('flourUsed',0,Number.isFinite);
 p2.ensureResource('bakeryFuelUsed',0,Number.isFinite);
 
 Object.assign(buildingDefs,{
-  bakery:{label:'面包房',cost:{wood:P2_BAKERY_WOOD_COST,stone:P2_BAKERY_STONE_COST},w:3,d:3,desc:'消耗水磨/手磨产出的面粉与木柴烘焙面包；原粮+面包达到即食谷物目标后自动停产',jobs:1,recipe:{inputs:{flour:P2_BAKERY_FLOUR_COST,firewood:P2_BAKERY_FIREWOOD_COST},outputs:{bread:P2_BAKERY_BREAD_PER_CYCLE}}},
+  bakery:{label:'面包房',cost:{wood:P2_BAKERY_WOOD_COST,stone:P2_BAKERY_STONE_COST},w:3,d:3,desc:'消耗水磨产出的面粉与木柴烘焙面包；原粮+面包达到即食谷物目标后自动停产',jobs:1,recipe:{inputs:{flour:P2_BAKERY_FLOUR_COST,firewood:P2_BAKERY_FIREWOOD_COST},outputs:{bread:P2_BAKERY_BREAD_PER_CYCLE}}},
 });
 
 // 面包房的谷物储备目标：至少 48，随人口增长（每人 6），不超过当前食物上限。

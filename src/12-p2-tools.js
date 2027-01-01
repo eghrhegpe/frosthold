@@ -155,7 +155,7 @@ p2.jobs.blacksmith={
 
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
 // 非工具产量因素共享一处；它们只改变“每批结算量”，不再混入工具倍率。
-// 所有非服务生产工种（含农田、狩猎、铁匠、水磨/手磨、裁缝、面包房）的工具都只改工时。
+// 所有非服务生产工种（含农田、狩猎、铁匠、水磨、裁缝、面包房）的工具都只改工时。
 function applyNonToolYieldFactors(v,b,mult=1){
   if(typeof schoolYieldFactor==='function')mult*=schoolYieldFactor(v);
   if(typeof marketYieldFactor==='function')mult*=marketYieldFactor(v);

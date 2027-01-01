@@ -11,7 +11,6 @@ const base=sim.p2.workInterval(sim.villagers[0]);
 assert.equal(base,BALANCE.workInterval);
 const eta0=TOOL_RULE.noToolMult;
 const waterCycle=sim.p2.jobs.mill.cycle(sim.villagers[0])*eta0;
-const handCycle=sim.p2.jobs.hall.cycle(sim.villagers[0])*eta0;
 const wearLimit=BALANCE.toolWearLimit;
 const woodPerCut=4.5; // documented oak4/pine5 average; model rounding only
 const smith=BALANCE.recipes.blacksmith;
@@ -23,7 +22,7 @@ const netWearBudget=wearLimit-chainWear;
 const chainLaborFull=base*(1+orePerTool+woodPerTool/woodPerCut);
 const replacementPerWear=chainLaborFull/netWearBudget;
 const bootstrapToolLabor=chainLaborFull/eta0;
-console.log('TOOL-CAREER-MODEL',JSON.stringify({base,eta0,wearLimit,chainWear:+chainWear.toFixed(4),netWearBudget:+netWearBudget.toFixed(4),chainLaborFull:+chainLaborFull.toFixed(3),replacementPerWear:+replacementPerWear.toFixed(4),bootstrapToolLabor:+bootstrapToolLabor.toFixed(3),waterCycle,handCycle}));
+console.log('TOOL-CAREER-MODEL',JSON.stringify({base,eta0,wearLimit,chainWear:+chainWear.toFixed(4),netWearBudget:+netWearBudget.toFixed(4),chainLaborFull:+chainLaborFull.toFixed(3),replacementPerWear:+replacementPerWear.toFixed(4),bootstrapToolLabor:+bootstrapToolLabor.toFixed(3),waterCycle}));
 
 const grain=sim.cropDefinitions.barley?.yield??6;
 const rows=[
@@ -34,7 +33,6 @@ const rows=[
  {id:'field',kind:'农田畦季',base:base*2,wear:1,batch:`${grain} 原粮（播种+收割）`,recipe:null},
  {id:'hunter',kind:'狩猎',base,wear:1,batch:`${BALANCE.recipes.hunter.outputs.food}肉+${BALANCE.recipes.hunter.outputs.leather}皮`,recipe:BALANCE.recipes.hunter},
  {id:'mill',kind:'水磨',base:waterCycle,wear:1,batch:`6原粮→6面粉`,recipe:BALANCE.recipes.mill},
- {id:'hall',kind:'手磨',base:handCycle,wear:1,batch:`2原粮→2面粉`,recipe:BALANCE.recipes.hall},
  {id:'blacksmith',kind:'铁匠',base,wear:1,batch:`${smith.inputs.ore}矿+${smith.inputs.wood}木→${smith.outputs.tools}工具`,recipe:smith},
  {id:'tailor',kind:'裁缝',base,wear:1,batch:`${BALANCE.recipes.tailor.inputs.leather}皮→${BALANCE.recipes.tailor.outputs.clothes}衣`,recipe:BALANCE.recipes.tailor},
  {id:'bakery',kind:'面包房',base,wear:1,batch:`${BALANCE.recipes.bakery.inputs.flour}粉+${BALANCE.recipes.bakery.inputs.firewood}柴→${BALANCE.recipes.bakery.outputs.bread}面包`,recipe:BALANCE.recipes.bakery},
@@ -82,19 +80,18 @@ check('E4 recipes and per-action tool wear semantics remain unchanged',()=>{
  assert.deepEqual(BALANCE.recipes.hunter,{outputs:{food:2.5,leather:1}});
  assert.deepEqual(BALANCE.recipes.bakery,{inputs:{flour:2,firewood:1},outputs:{bread:3}});
  assert.equal(BALANCE.recipes.mill.inputs.grain,BALANCE.recipes.mill.outputs.flour);
- assert.equal(BALANCE.recipes.hall.inputs.grain,BALANCE.recipes.hall.outputs.flour);
+ assert.equal(BALANCE.recipes.hall,undefined,'handmill recipe removed');
  assert.deepEqual(BALANCE.recipes.tailor,{inputs:{leather:2},outputs:{clothes:1}});
  assert.deepEqual(TOOL_RULE.serviceTypes,['school','market','tradingPost']);
  assert.equal(sim.p2.isJobType('house'),false,'ordinary construction is not a production job');
  assert.equal(sim.p2.isJobType('blacksmith'),true);
  assert.equal(sim.p2.isJobType('mill'),true);
- assert.equal(sim.p2.isJobType('hall'),true);
+ assert.equal(sim.p2.isJobType('hall'),false,'hall handmill removed');
 });
 check('E5 coverage break-even falls as a fixed per-action wear is amortized over longer anchored cycles',()=>{
- const mill=evaluated.find(r=>r.id==='mill'),gather=evaluated.find(r=>r.id==='gather'),hall=evaluated.find(r=>r.id==='hall');
- assert.ok(gather.coverage>hall.coverage&&hall.coverage>mill.coverage,JSON.stringify({mill:mill.coverage,gather:gather.coverage,hall:hall.coverage}));
- const field=evaluated.find(r=>r.id==='field');
- assert.ok(Math.abs(field.coverage-hall.coverage)<1e-9);
+ const mill=evaluated.find(r=>r.id==='mill'),gather=evaluated.find(r=>r.id==='gather'),field=evaluated.find(r=>r.id==='field');
+ assert.ok(gather.coverage>field.coverage&&field.coverage>mill.coverage,JSON.stringify({mill:mill.coverage,gather:gather.coverage,field:field.coverage}));
+ assert.ok(!evaluated.some(r=>r.id==='hall'),'hall handmill removed from career table');
 });
 check('E6 ordinary construction exclusion is deliberate: one discrete wear point would over-reward a long continuous site',()=>{
  assert.ok(buildBase>28&&buildBase<29);

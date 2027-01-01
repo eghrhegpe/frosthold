@@ -82,7 +82,7 @@ globalThis.__sim = {
   save, load, placeBuilding, canPlace, seedBuild, stepWorld, inspect, demolishSelected,
   finishLot, offerBuildingInputLot, buildingInputTotal, buildingAcceptsInput, productionTargets, productionJobOpen, productionJobStopped, stockReached, jobLimit, buildingWantsInputSupply,
   setRoleCapForTest(value){roleCaps.blacksmith=value;},
-  handmillDemand, handmillTarget, flourCommitted, flourBufferTarget, setGameTimeForTest(value){gameTime=value},
+  flourCommitted, flourBufferTarget, setGameTimeForTest(value){gameTime=value},
   stepVillagers, setSeasonForFieldTest(value){seasonIndex=value}, farmActionDuration, marketYieldFactor,
   installFieldDropRecorder(rec){ __fieldDropRecorder = rec; },
   installWearEpochRecorder(begin,end){
@@ -497,31 +497,30 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
  }
 }
 
-// EC6: actual finishLot transfer, unchanged physical flour commitment and stable jobs.
+// EC6: actual finishLot transfer, unchanged physical flour commitment, and no hall handmill path.
 for(const local of [4,6]){
  const sim=boot(); resetActors(sim);
- const hall=sim.buildings.find(b=>b.type==='hall'); hall.active=true;
+ const hall=sim.buildings.find(b=>b.type==='hall'); hall.active=true; hall.staffLimit=1;
  const mill=addBuilding(sim,'mill'), bakery=addBuilding(sim,'bakery');
- if(!mill||!bakery)throw Error('handmill fixture missing building');
+ if(!mill||!bakery)throw Error('watermill fixture missing building');
  sim.resources.foodTypes={grain:20,vegetable:45,protein:0,fruit:0,bread:0};
  sim.resources.flour=2; mill.millGrain=2; bakery.inputs.flour=local;
  const carrier=sim.villagers[0]; carrier.state='return'; carrier.carry='flour'; carrier.carryAmount=2;
  const lot={kind:'flour',foodKind:'flour',dest:bakery,destKey:'flour',amount:2,worker:carrier,x:carrier.x,z:carrier.z};
  carrier.lot=lot;sim.groundLots.push(lot);
  for(const v of sim.villagers)v.readyAt=0;
- const expected=0, committed=local+6; // 水磨建成后议事厅手磨退场：缓冲与库存承诺仍守恒，但手磨岗位为0
- const read=()=>({committed:sim.flourCommitted(),buffer:sim.flourBufferTarget(),cap:sim.jobLimit(hall),target:sim.handmillTarget(hall)});
+ const committed=local+6;
+ const read=()=>({committed:sim.flourCommitted(),buffer:sim.flourBufferTarget(),cap:sim.jobLimit(hall)});
  const before=read();
  sim.finishLot(carrier);
  const cached=read(); sim.setGameTimeForTest(sim.gameTime+6); const after=read();
- const same=q=>q.committed===committed&&q.buffer===12&&q.cap===expected&&q.target===expected;
- check('EC6 handmill inventory transfer invariant with watermill retired '+committed,same(before)&&same(cached)&&same(after)&&bakery.inputs.flour===local+2&&!sim.groundLots.includes(lot),{before,cached,after});
+ const same=q=>q.committed===committed&&q.buffer===12&&q.cap===0;
+ check('EC6 watermill flour commitment invariant with hall handmill removed '+committed,same(before)&&same(cached)&&same(after)&&bakery.inputs.flour===local+2&&!sim.groundLots.includes(lot),{before,cached,after});
  mill.active=false; sim.setGameTimeForTest(sim.gameTime+6);
- const preMill=read();
- check('EC6 pre-watermill handmill target keeps buffer capacity rule '+committed,preMill.cap===(local===4?1:0)&&preMill.target===(local===4?1:0),preMill);
- const manual=sim.handmillDemand({flour:2,localFlour:1,pendingFlour:1,millGrain:1,buffer:12,rawAvail:20,idleReady:8});
- const explicit=sim.handmillDemand({committed:7,buffer:12,rawAvail:20,idleReady:8});
- check('EC6 handmill explicit overrides '+committed,manual.committed===5&&manual.desired===4&&explicit.committed===7&&explicit.desired===3,{manual,explicit});
+ const paused=read();
+ check('EC6 pausing watermill keeps hall job limit zero and buffer rule stable '+committed,paused.cap===0&&paused.buffer===12&&paused.committed===committed,paused);
+ const removed=sim.buildingDefs.hall.jobs===0&&sim.p2.jobs.hall===undefined&&sim.buildingDefs.hall.recipe===undefined&&sim.jobLimit(hall)===0;
+ check('EC6 hall has no handmill production path '+committed,removed,{jobs:sim.buildingDefs.hall.jobs,job:sim.p2.jobs.hall,recipe:sim.buildingDefs.hall.recipe,limit:sim.jobLimit(hall)});
 }
 // EC7: real harvest branch: one ripe bed, two tool-using jobs, no other world advancement.
 for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus of [false,true]){

@@ -59,9 +59,9 @@ function goalState(){
  if(firewoodNeed>0&&firewood<firewoodNeed)blockers.push({id:'firewood',title:'柴火不足',
   detail:`木柴 ${Math.floor(firewood)}，${seasonIndex===3?'本冬剩余':'过冬'}约需 ${Math.ceil(firewoodNeed)}（当前住宅整冬约 ${winterNeed.toFixed(1)}）`,
   attr:hasWoodcutter?'data-action="page:build"':'data-mode="woodcutter"',cta:hasWoodcutter?'管理劈柴场':'建劈柴场（15 木）'});
- // 2) 原粮富余：三层食物链的可选引导。原粮可直接吃；只有水磨/手磨 + 启用面包房配齐才净增口粮。
+ // 2) 原粮富余：三层食物链的可选引导。原粮可直接吃；只有水磨 + 启用面包房配齐才净增口粮。
  if(grain>=Math.max(24,readyFoodReserve())&&(!hasMill||!hasBakery))blockers.push({id:'grain',title:'原粮富余 · 可选面包链',
-  detail:`${grain.toFixed(1)} 原粮已可直接食用；水磨/手磨把富余原粮磨成面粉（非即食），面包房 2 面粉 + 1 木柴 → 3 面包，才会净增口粮`,
+  detail:`${grain.toFixed(1)} 原粮已可直接食用；水磨把富余原粮磨成面粉（非即食），面包房 2 面粉 + 1 木柴 → 3 面包，才会净增口粮`,
   attr:!hasMill?'data-mode="mill"':'data-mode="bakery"',cta:!hasMill?'建水磨（20 木 8 石）':'建面包房（30 木 12 石）'});
  // 3) 住房满：口粮够、健康达标，但没床位
  if(pop>=cap&&food>=20&&p2.wellbeing.allowsGrowth())blockers.push({id:'housing',title:'住房已满',

@@ -1,6 +1,5 @@
 // Watermill production-anchor contract: per-worker rate comes from consumption,
-// two job slots scale linearly, tools scale cycle only, and hall handmill retires
-// once a completed watermill exists.
+// two job slots scale linearly, tools scale cycle only, and hall handmill is gone.
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
 
@@ -52,12 +51,14 @@ check('A1 anchor rate is per job and two jobs fit in one watermill', () => {
   assert.equal(mill.staffLimit, 2);
 });
 
-check('A2 completed watermill retires hall handmill; unfinished/absent mill keeps it available', () => {
+check('A2 hall has no handmill job before or after watermill', () => {
   const { sim } = makeMillWorld(1);
   const hall = sim.buildings.find(b => b.type === 'hall');
   hall.active = true;
   hall.staffLimit = 1;
-  assert.equal(sim.jobLimit(hall), 0, 'completed mill disables hall handmill');
+  assert.equal(sim.buildingDefs.hall.jobs, 0, 'hall has no job slots');
+  assert.equal(sim.p2.jobs.hall, undefined, 'hall has no grinding job');
+  assert.equal(sim.jobLimit(hall), 0, 'completed mill world: hall job limit is zero');
   const pre = bootGame(37, { tutorial: false }).sim;
   for (const b of pre.buildings) if (b.type !== 'hall') b.active = false;
   const preHall = pre.buildings.find(b => b.type === 'hall');
@@ -68,7 +69,9 @@ check('A2 completed watermill retires hall handmill; unfinished/absent mill keep
   pre.resources.foodTypes = { grain: 42, vegetable: 0, protein: 0, fruit: 0, bread: 0 };
   pre.resources.food = 42; pre.resources.flour = 0;
   for (const v of pre.villagers) v.readyAt = 0;
-  assert.ok(pre.jobLimit(preHall) > 0, 'pre-mill handmill remains available as bootstrap');
+  assert.equal(pre.jobLimit(preHall), 0, 'pre-mill world: hall job limit is zero too');
+  assert.equal(pre.buildingDefs.hall.recipe, undefined, 'hall has no flour recipe');
+  assert.equal(pre.p2.jobs.hall, undefined, 'hall stays out of p2.jobs');
 });
 
 check('A3 mill with two batches admits two workers and finishes both batches concurrently', () => {

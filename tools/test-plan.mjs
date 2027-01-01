@@ -213,8 +213,8 @@ export function resultOK(argv,status,output){
   const career=['TC1','TC2','TC4','TC5','TC6'].every(id=>new RegExp('^PASS '+id+' ', 'm').test(output));
   const rows=[...output.matchAll(/^PASS TC3 ([a-z]+) tools=([012]) /gm)];
   const keys=rows.map(m=>m[1]+':'+m[2]).sort().join(',');
-  const want=['blacksmith','tailor','bakery','mill','hall','hunter'].flatMap(t=>[0,1,2].map(n=>t+':'+n)).sort().join(',');
-  return /^TOOL-CAREER-CONTRACTS 23\/23$/m.test(output)&&career&&keys===want&&!/(?:FAIL|SKIP|ERROR)\s/.test(output);
+  const want=['blacksmith','tailor','bakery','mill','hunter'].flatMap(t=>[0,1,2].map(n=>t+':'+n)).sort().join(',');
+  return /^TOOL-CAREER-CONTRACTS 20\/20$/m.test(output)&&career&&keys===want&&!/(?:FAIL|SKIP|ERROR)\s/.test(output);
  }
  if(argv.includes('tests/tool-career-economics.mjs')){
   return /^TOOL-CAREER-ECONOMICS 6\/6$/m.test(output)&&[1,2,3,4,5,6].every(n=>new RegExp('^PASS E'+n+' ', 'm').test(output))

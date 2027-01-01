@@ -38,7 +38,7 @@ function makeStub() {
 }
 
 const HOOK = `globalThis.__sim = {
-  get resources(){return resources}, get p2(){return p2},
+  get resources(){return resources}, get p2(){return p2}, get buildingDefs(){return buildingDefs},
   stockReached, siteStockKey,
 };`;
 
@@ -78,11 +78,12 @@ function check(name, cond, extra) {
 
 const s = boot();
 
-// 1) 停产库存键只登记在 p2.jobs，且与三层食物语义（水磨/手磨停产看独立面粉库存 flour）精确集合一致。
+// 1) 停产库存键只登记在 p2.jobs，且与水磨停产看独立面粉库存 flour 精确集合一致；议事厅手磨已移除。
 const expected = {
   lumber: 'wood', woodcutter: 'firewood', hunter: 'food', gather: 'food',
-  mill: 'flour', hall: 'flour', mine: 'ore', blacksmith: 'tools',
+  mill: 'flour', mine: 'ore', blacksmith: 'tools',
 };
+check('hall handmill removed from p2.jobs', s.p2.jobs.hall === undefined && s.buildingDefs.hall.jobs === 0);
 for (const [type, key] of Object.entries(expected)) {
   check(`stockKey ${type}=${key}`, s.p2.jobs[type]?.stockKey === key, s.p2.jobs[type]?.stockKey);
 }

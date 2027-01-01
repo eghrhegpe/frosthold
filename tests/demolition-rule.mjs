@@ -17,8 +17,7 @@ function checkDenied(h,b,why,uiText){
  const beforeRead=h.snapshot.capture(),d=descriptor(h,b);assert.ok(d);assert.equal(d.allowed,false);assert.deepEqual(Array.from(d.reasons),['demolish_guard']);assert.equal(d.reason,why);
  assert.equal(h.sim.demolitionBlockReason(b),why);const q=h.sim.demolishTilesQuote(cells(h,b));assert.equal(q.allowedBuildings.length,0);assert.equal(q.blockedBuildings.length,1);assert.equal(q.blockedBuildings[0].why,why);assert.equal(q.buildingRefund,0);unchanged(h,beforeRead,'legal query and batch quote are read-only');
  const ui=h.sim.inspectDemolitionForTest(b);assert.equal(ui.disabled,true);if(uiText!==undefined)assert.equal(ui.text,uiText);
- // Opening the hall inspector can legitimately refresh the existing handmill planner;
- // assert the actual rejected actions are read-only starting from the open inspector.
+ // Assert the actual rejected actions are read-only starting from the open inspector.
  const before=h.snapshot.capture();
  const denied=h.api.execute(action(b));assert.equal(denied.ok,false);assert.equal(denied.code,'blocked');assert.equal(denied.error,why);
  assert.equal(h.sim.clickDemolitionForTest(),false); // direct event invocation still hits the real API guard

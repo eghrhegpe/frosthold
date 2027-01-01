@@ -19,7 +19,6 @@ const BUILDING_BUFFERS = {
   hunter:     { outputWait: 2 },
   mine:       { outputWait: 2 },
   stonePit:   { outputWait: 2 },
-  hall:       { outputWait: 2 },
 };
 p2.buildingBuffers = BUILDING_BUFFERS;
 

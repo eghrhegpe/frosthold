@@ -22,14 +22,14 @@ function fieldHarvestForecast(){
  return {eta,ready,growing,yield:ready+growing,late,beds,items};
 }
 function foodArrivalSchedule(){
- // 新三层语义：原粮收获入库后即可直接食用；水磨/手磨把原粮变成不可直接吃的面粉，
+ // 新三层语义：原粮收获入库后即可直接食用；水磨把原粮变成不可直接吃的面粉，
  // 面包房才有 2→3 的净增口粮。为避免二次预测/把面粉当口粮，这里只预测“成熟→收割搬运入库”的
  // 可食原粮到账；加工链带来的增量按保守忽略（面包依赖面粉/木柴/劳力，不作为默认救命粮）。
  const arrivals=[];
  const activeMills=buildings.filter(b=>b.type==='mill'&&b.progress===1&&b.active!==false);
  const water=activeMills.length>0;
- const batch=water?GRAIN_PROCESS.waterBatch:GRAIN_PROCESS.handBatch;
- const cycle=water?GRAIN_PROCESS.waterCycle:GRAIN_PROCESS.handCycle;
+ const batch=GRAIN_PROCESS.waterBatch;
+ const cycle=GRAIN_PROCESS.waterCycle;
  const field=fieldHarvestForecast();
  for(const it of field.items.slice().sort((a,b)=>a.eta-b.eta)){
   // 新三层语义：原粮/豆类收获搬运入库后都可直接食用，不再经过“必须磨成粉才能吃”的二次转换。

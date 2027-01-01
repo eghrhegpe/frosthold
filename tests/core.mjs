@@ -109,7 +109,7 @@ globalThis.__sim = {
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
 rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
-  FARM_SEASON_SECONDS,GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
+  FARM_SEASON_SECONDS,GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},get roadJobs(){return roadJobs},cancelRoadJobAt,demolishTilesQuote,applyDemolishTiles,removeRoadTile,roadDemolishRefund,demolishBuildingCore,buildingDemolishWoodRefund,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
   attachChallengeTask,detachChallengeTask,lessonSpot,get challengeActive(){return first30},
@@ -2436,26 +2436,27 @@ function scriptedRun() {
   const sim=boot(); simCount++;
   for(const b of sim.buildings)if(b.type!=='hall')b.active=false;
   enableActiveBakery(sim);
-  // 三层语义：手磨不再“变出即食口粮”，只把超过原粮安全储备的富余原粮磨成不可直接食用的面粉；
-  // 没有原粮/只有安全储备内口粮时不磨。
+  // 手磨已取消：即使有启用面包房、原粮高于安全储备，议事厅也不派工、不产面粉。
+  const hall=sim.buildings.find(b=>b.type==='hall');
+  hall.active=true; hall.staffLimit=1;
   sim.resources.food=0;
   sim.resources.foodTypes={grain:0,vegetable:0,protein:0,fruit:0,bread:0};
   sim.resources.flour=0;
   const flourDel0=sim.deliveries.flour||0;
   sim.fast(40);
-  const noStarterGrind=(sim.deliveries.flour||0)===flourDel0&&sim.resources.foodTypes.grain===0;
+  const noStarterFlour=(sim.deliveries.flour||0)===flourDel0&&sim.resources.flour===0&&sim.resources.foodTypes.grain===0;
   const reserveNow=sim.readyFoodReserve();
   // 只有安全储备线以下的口粮：不磨，只被居民正常吃掉。
   sim.resources.foodTypes={grain:reserveNow-1,vegetable:0,protein:0,fruit:0,bread:0};
   sim.fast(20);
-  const belowReserveNoGrind=(sim.deliveries.flour||0)===flourDel0&&sim.resources.flour===0;
-  // 给到安全储备 +4：最多只需磨一批 2 就能不碰安全储备，绝不把口粮磨空。
+  const belowReserveNoFlour=(sim.deliveries.flour||0)===flourDel0&&sim.resources.flour===0;
+  // 给到安全储备 +4：议事厅仍不产面粉，多余原粮留在即食账本里。
   sim.resources.foodTypes={grain:reserveNow+4,vegetable:0,protein:0,fruit:0,bread:0};
   sim.fast(40);
-  const handFlour=(sim.deliveries.flour||0)-flourDel0;
-  check('Hall hand milling preserves the raw-grain safety reserve: no grain or at/below reserve -> no flour; surplus above reserve is milled into non-edible flour only',
-    noStarterGrind&&belowReserveNoGrind&&handFlour>=2&&sim.resources.flour>=2&&sim.resources.foodTypes.grain<reserveNow+4,
-    { noStarterGrind, belowReserveNoGrind, handFlour, flour:sim.resources.flour, grain:sim.resources.foodTypes.grain, reserveNow });
+  const surplusFlour=(sim.deliveries.flour||0)-flourDel0;
+  check('Hall handmill is removed: even with an active bakery and surplus grain above the safety reserve it has no job limit and produces no flour',
+    noStarterFlour&&belowReserveNoFlour&&surplusFlour===0&&sim.resources.flour===0&&sim.jobLimit(hall)===0&&sim.p2.jobs.hall===undefined,
+    { noStarterFlour, belowReserveNoFlour, surplusFlour, flour:sim.resources.flour, grain:sim.resources.foodTypes.grain, reserveNow, hallLimit:sim.jobLimit(hall) });
   sim.spawnVillager();
 
   const newcomer=sim.villagers.at(-1);
@@ -2853,44 +2854,35 @@ function scriptedRun() {
     && near(dAutumn.food1 - dAutumn.food0, 3, 0.05)
     && near(dAutumn.del, 3, 1e-6);
 
-  // Hand milling ships two grain rations per batch.
-  // R10-B：手磨改为“补峰值缺口 / 原粮积压≥24”的滞回调度（r10HallTarget），食物充足且原粮很少时不磨。
-  // 这里直接造缺口并投 2 原粮，精确验证每批 2 口粮（农田→原粮的产出由秋收用例覆盖）。
+  // 手磨已取消：即使有启用面包房、原粮高于安全储备，议事厅也不再产出面粉。
   if (hut) hut.active = false;
   for(let i=0;i<1600&&sim.groundLots.some(l=>l.source==='gather');i++)tick();
   check('Paused gatherer still delivers all harvested fruit',!sim.groundLots.some(l=>l.source==='gather'));
   for(const b of sim.buildings)if(b.type==='plot')b.active=false;
-  // 三层语义：手磨只在即食口粮高于安全储备时把多余原粮磨成不可直接食用的面粉（每批 2）。
-  // 造 20 原粮（安全储备 12，可磨 8），等面粉交付 +2，同时原粮 -2、即食总量不因此增加。
+  const hall=sim.buildings.find(b=>b.type==='hall');
+  hall.active=true; hall.staffLimit=1;
   const reserveNow=sim.readyFoodReserve();
   setStock(reserveNow+8, 0, 0, 0);
   sim.resources.flour=0; sim.resources.foodTypes.bread=0;
   const flourBefore=sim.deliveries.flour||0;
   const farmStart={...sim.resources.foodTypes};
   sim.seasonIndex = 1; sim.seasonTime = 0;
-  let dFarm=null;
-  for(let i=0;i<2400&&!dFarm;i++){
-    const t=tick();
-    const dFl=(sim.deliveries.flour||0)-flourBefore;
-    if(dFl>1e-9)dFarm={before:farmStart,after:{...t},dFlour:dFl,flour:sim.resources.flour,food1:sim.resources.food,ticks:i+1};
-  }
-  const farmOk = !!dFarm
-    && dFarm.after.grain < dFarm.before.grain - 1 // 原粮被磨走，但磨的是超出安全储备的部分
-    && dFarm.dFlour >= 2 - 1e-6
-    && dFarm.flour >= 2 - 1e-6
-    && near(dFarm.after.vegetable, dFarm.before.vegetable, 1e-9)
-    && near(dFarm.after.fruit, dFarm.before.fruit, 1e-9);
+  for(let i=0;i<1200;i++)tick();
+  const farmAfter={...sim.resources.foodTypes};
+  const farmOk = sim.jobLimit(hall)===0 && sim.p2.jobs.hall===undefined && sim.buildingDefs.hall.recipe===undefined
+    && (sim.deliveries.flour||0)===flourBefore && sim.resources.flour===0 && sim.groundLots.length===0;
+  const dFarm={before:farmStart,after:farmAfter,dFlour:0,flour:sim.resources.flour,ticks:1200};
 
   const afterT = sim.resources.foodTypes;
   const finalOk = KINDS.every(k => typeof afterT[k] === 'number' && Number.isFinite(afterT[k]) && afterT[k] >= 0)
     && Math.abs(sumT(afterT) - sim.resources.food) < 0.01 && sim.resources.food <= sim.foodCap();
 
-  check('T9.3 foodTypes five-key contract (grain/vegetable/protein/fruit/bread), sum===food≈86 at boot; gather routes vegetable (summer)/fruit (autumn), hand milling converts surplus grain to non-edible flour in batches of two',
+  check('T9.3 foodTypes five-key contract (grain/vegetable/protein/fruit/bread), sum===food≈86 at boot; gather routes vegetable (summer)/fruit (autumn), hall handmill produces no flour',
     initOk && near(initSum, 86, 1e-6) && near(initFood, 86, 1e-9) && initSum === 86
     && placedOk && built && summerOk && autumnOk && farmOk && finalOk && worstDiff < 0.01,
     { initSum, initFood, placedOk, built, spot: placeSpot, summer: dSummer && { dVeg: +(dSummer.after.vegetable - dSummer.before.vegetable).toFixed(4), dFood: +(dSummer.food1 - dSummer.food0).toFixed(4), ticks: dSummer.ticks },
       autumn: dAutumn && { dFruit: +(dAutumn.after.fruit - dAutumn.before.fruit).toFixed(4), dVeg: +(dAutumn.after.vegetable - dAutumn.before.vegetable).toFixed(4), ticks: dAutumn.ticks },
-      farm: dFarm && { dGrain: +(dFarm.after.grain - dFarm.before.grain).toFixed(4), dFlour: +dFarm.dFlour.toFixed(4), ticks: dFarm.ticks },
+      farm: { grain: +(farmAfter.grain - farmStart.grain).toFixed(4), flour: sim.resources.flour, hallLimit: sim.jobLimit(hall) },
       worstDiff: +worstDiff.toFixed(6), finalFood: +sim.resources.food.toFixed(3) });
 }
 
@@ -5218,11 +5210,11 @@ simCount+=8;
       deliveryRaw: after.deliveries.rawGrain || 0, lots: after.groundLots });
 }
 {
-  // T55.1（P3）：手磨完整转化与部分交付：2 原粮 -> 独立面粉地面批次2 -> 容量只够 1 时部分入库，余量留批次后再入。
+  // T55.1（P3）：水磨完整转化与部分交付：机内 2 原粮 -> 独立面粉地面批次2 -> 容量只够 1 时部分入库，余量留批次后再入。
   const sim = boot(); simCount++;
   sim.buildings.splice(0, sim.buildings.length);
-  const hall = { type: 'hall', progress: 1, active: true, x: 0, z: 0, staffLimit: 1 };
-  sim.buildings.push(hall);
+  const mill = { type: 'mill', progress: 1, active: true, x: 0, z: 0, staffLimit: 1, millGrain: 2, inputs: {} };
+  sim.buildings.push(mill);
   sim.buildings.push({ type: 'bakery', progress: 1, active: true, removed: false, x: 1, z: 1, staffLimit: 0, inputs: {} });
   sim.groundLots.splice(0, sim.groundLots.length);
   // 总口粮仍占满仓容（仓容-1），但只有 40 原粮（低于面包房目标 48），方案 A 下才允许磨粉。
@@ -5231,15 +5223,15 @@ simCount+=8;
   const v1 = sim.villagers[0], v2 = sim.villagers[1], v3 = sim.villagers[2];
   [v1, v2, v3].forEach(v => sim.releaseVillager(v));
   const p0 = captureAccountProjection(sim);
-  v1.job = hall;
-  sim.grindGrain(v1, hall);
+  v1.job = mill;
+  const groundStarted = sim.grindGrain(v1, mill);
   const p1 = captureAccountProjection(sim);
-  const lot = sim.groundLots.find(l => l.kind === 'flour' && l.source === 'hall');
-  const groundOk = near(p0.foodTypes.grain - p1.foodTypes.grain, 2, 1e-6)
-    && near(lot?.amount || 0, 2, 1e-6) && near(p1.resources.flour, 0, 1e-6) && near(p1.resources.food, p0.resources.food - 2, 1e-6)
+  const lot = sim.groundLots.find(l => l.kind === 'flour' && l.source === 'mill');
+  const groundOk = groundStarted && near(p0.foodTypes.grain - p1.foodTypes.grain, 0, 1e-6)
+    && near(p0.millInternal - p1.millInternal, 2, 1e-6)
+    && near(lot?.amount || 0, 2, 1e-6) && near(p1.resources.flour, 0, 1e-6) && near(p1.resources.food, p0.resources.food, 1e-6)
     && sameProjection(p0.deliveries, p1.deliveries);
-  // 先把可食库存补回仓容-1（只剩 1 格）；面粉批次 2 只能先入 1，余 1 留在批次。
-  sim.resources.foodTypes.vegetable += 2;
+  // 水磨只消耗机内原粮，即食库存仍占仓容-1（只剩 1 格）；面粉批次 2 只能先入 1，余 1 留在批次。
   if (lot?.worker) sim.leaveLot(lot.worker);
   v2.lot = lot; lot.worker = v2; v2.carry = 'flour'; v2.carryAmount = lot.amount;
   const del0 = sim.deliveries.flour || 0;
@@ -5256,12 +5248,12 @@ simCount+=8;
   const del1 = sim.deliveries.flour || 0;
   sim.finishLot(v3);
   const pEnd = captureAccountProjection(sim);
-  check('T55.1 P3 手磨完整转化与部分交付：原粮2→独立面粉批次2（即食口粮-2、deliveries不变）；容量只剩1时入库1/余1留批次，腾出空间后余量再入1，最终面粉2且即食不增加',
+  check('T55.1 P3 水磨完整转化与部分交付：机内原粮2→独立面粉批次2（即食库存不变、deliveries不变）；容量只剩1时入库1/余1留批次，腾出空间后余量再入1，最终面粉2且即食不增加',
     groundOk && near(firstGain, 1, 1e-6) && near(firstDel, 1, 1e-6) && near(remaining, 1, 1e-6)
     && near(foodAfterFirst, STORAGE.depot - 1, 1e-6)
     && near((sim.deliveries.flour || 0) - del1, 1, 1e-6)
     && near(pEnd.resources.flour, 2, 1e-6) && pEnd.groundLots.length === 0
-    && near(pEnd.foodTypes.grain, 38, 1e-6) && near(pEnd.resources.food, STORAGE.depot - 2, 1e-6)
+    && near(pEnd.foodTypes.grain, 40, 1e-6) && near(pEnd.resources.food, STORAGE.depot - 2, 1e-6)
     && near(pEnd.resources.food + pEnd.resources.flour + 1 - 2, p0.resources.food, 1e-6),
     { groundOk, firstGain, firstDel, remaining, foodAfterFirst, secondDel: (sim.deliveries.flour || 0) - del1,
       flourEnd: pEnd.resources.flour, foodEnd: pEnd.resources.food, grainEnd: pEnd.foodTypes.grain, groundEnd: pEnd.groundLots });
@@ -7047,13 +7039,14 @@ simCount+=8;
 
   const sim=boot(); simCount++;
   for(const b of sim.buildings)b.active=false;
+  const hall=sim.buildings.find(b=>b.type==='hall'); hall.active=true; hall.staffLimit=1;
   sim.groundLots.splice(0, sim.groundLots.length);
   sim.resources.foodTypes={grain:60,vegetable:0,protein:0,fruit:0,bread:0};
   sim.resources.flour=0;
   const mill={type:'mill',x:0,z:0,progress:1,active:true,millGrain:6,workers:[],staffLimit:1,inputs:{}};
   sim.buildings.push(mill);
   const noBakery=sim.activeBakeryExists()===false && sim.flourBufferTarget()===0
-    && sim.jobLimit(mill)===0 && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired===0;
+    && sim.jobLimit(mill)===0 && sim.jobLimit(hall)===0;
   const v=sim.villagers[0];
   const noSupply=sim.offerMillSupply(v,[mill])===false;
   mill.millGrain=0; // 机内已无在制原粮，才能单独观察“目标已达成 → 面粉目标为 0”
@@ -7061,18 +7054,19 @@ simCount+=8;
   sim.buildings.push(marker);
   // 启用面包房但即食谷物 60≥目标48：不应继续磨粉。
   const met=sim.activeBakeryExists()===true && sim.flourBufferTarget()===0
-    && sim.jobLimit(mill)===0 && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired===0;
+    && sim.jobLimit(mill)===0 && sim.jobLimit(hall)===0;
   // 低于目标：42→目标48，缺口 6 需要 12 面粉，达到缓冲上限 12。
   sim.resources.foodTypes={grain:42,vegetable:0,protein:0,fruit:0,bread:0};
   const withBakery=sim.activeBakeryExists()===true && sim.flourBufferTarget()===12
-    && sim.jobLimit(mill)===1 && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired>0;
-  check('T62.10 无启用面包房不磨粉；有启用面包房但即食目标已达成也不磨粉；目标不足时恢复自适应面粉目标（缺口6→12）',
+    && sim.jobLimit(mill)===1 && sim.jobLimit(hall)===0;
+  check('T62.10 无启用面包房不磨粉；有启用面包房但即食目标已达成也不磨粉；目标不足时恢复自适应面粉目标（缺口6→12）；议事厅始终无手磨岗位',
     noBakery&&noSupply&&met&&withBakery,{noBakery,noSupply,met,withBakery,millGrain:mill.millGrain});
 }
 {
   // T62.11 P1-1 方案 A：有启用面包房但成品已够时不磨粉；缺口存在时目标随已承诺量保持不变（不越磨越缺）。
   const sim=boot(); simCount++;
   for(const b of sim.buildings)b.active=false;
+  const hall=sim.buildings.find(b=>b.type==='hall'); hall.active=true; hall.staffLimit=1;
   sim.groundLots.splice(0, sim.groundLots.length);
   sim.resources.flour=0;
   sim.buildings.push({type:'bakery',x:1,z:1,progress:1,active:true,removed:false,staffLimit:0,inputs:{}});
@@ -7080,8 +7074,7 @@ simCount+=8;
   sim.buildings.push(mill);
   // 有面包房但即食谷物 60≥48：目标为0，磨坊空机不派工、手磨不派工。
   sim.resources.foodTypes={grain:60,vegetable:0,protein:0,fruit:0,bread:0};
-  const metStops=sim.flourBufferTarget()===0 && sim.jobLimit(mill)===0
-    && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired===0;
+  const metStops=sim.flourBufferTarget()===0 && sim.jobLimit(mill)===0 && sim.jobLimit(hall)===0;
   // 缺口 6（原粮 42/目标 48）：需要 6 批面包=12 面粉；随着原粮进入机内/已承诺，目标保持 12。
   sim.resources.foodTypes={grain:42,vegetable:0,protein:0,fruit:0,bread:0};
   const need12=sim.flourBufferTarget()===12;
@@ -7089,9 +7082,8 @@ simCount+=8;
   const stableWithMill=sim.flourBufferTarget()===12;
   mill.millGrain=0; sim.resources.foodTypes.grain=44; sim.resources.flour=4; // 已有 4 面粉
   // 44 原粮 + 4 面粉×1.5=50≥48：不再新磨，但保留已承诺的 4 面粉让面包房完成。
-  const existingCovers=sim.flourBufferTarget()===4 && sim.jobLimit(mill)===0
-    && sim.handmillDemand({rawAvail:40,idleReady:5,activeCrew:0}).desired===0;
-  check('T62.11 P1-1 面包房目标已达成时面粉目标为0不再新磨；仍缺粮时按缺口给出目标且不随已承诺量膨胀；已有面粉够用时只保留存量不再新磨',
+  const existingCovers=sim.flourBufferTarget()===4 && sim.jobLimit(mill)===0 && sim.jobLimit(hall)===0;
+  check('T62.11 P1-1 面包房目标已达成时面粉目标为0不再新磨；仍缺粮时按缺口给出目标且不随已承诺量膨胀；已有面粉够用时只保留存量不再新磨；议事厅无手磨岗位',
     metStops&&need12&&stableWithMill&&existingCovers,
     {metStops,need12,stableWithMill,existingCovers,targetNow:sim.flourBufferTarget()});
 }
