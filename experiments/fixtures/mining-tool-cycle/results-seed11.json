@@ -1,0 +1,1994 @@
+{
+  "kind": "mining-tool-cycle-audit-seed11-legal-midgame",
+  "note": "只读观测：从已提交合法中期存档启动，不注入资源、不写经营动作；仅用 GameAPI.advance 推进时间。",
+  "seed": 11,
+  "seconds": 360,
+  "midgame": {
+    "time": 1615,
+    "resources": {
+      "food": 50.33,
+      "grain": 0,
+      "flour": 0,
+      "bread": 0,
+      "wood": 23,
+      "stone": 0,
+      "firewood": 9.8,
+      "tools": 0,
+      "ore": 22,
+      "leather": 0,
+      "clothes": 0
+    },
+    "deliveries": {
+      "food": 319,
+      "flour": 0,
+      "wood": 52,
+      "stone": 10,
+      "firewood": 32,
+      "ore": 22,
+      "tools": 0,
+      "leather": 0,
+      "clothes": 0
+    },
+    "buildings": [
+      {
+        "id": 1,
+        "type": "hall",
+        "variant": null,
+        "progress": 1,
+        "complete": true
+      },
+      {
+        "id": 2,
+        "type": "gather",
+        "variant": null,
+        "progress": 1,
+        "complete": true
+      },
+      {
+        "id": 4,
+        "type": "woodcutter",
+        "variant": null,
+        "progress": 1,
+        "complete": true
+      },
+      {
+        "id": 5,
+        "type": "lumber",
+        "variant": null,
+        "progress": 1,
+        "complete": true
+      },
+      {
+        "id": 8,
+        "type": "gather",
+        "variant": null,
+        "progress": 1,
+        "complete": true
+      },
+      {
+        "id": 9,
+        "type": "mine",
+        "variant": null,
+        "progress": 1,
+        "complete": true
+      },
+      {
+        "id": 11,
+        "type": "blacksmith",
+        "variant": null,
+        "progress": 0,
+        "complete": false
+      }
+    ]
+  },
+  "start": {
+    "time": 1615,
+    "season": 1,
+    "pop": 5,
+    "resources": {
+      "food": 50.33,
+      "grain": 0,
+      "flour": 0,
+      "bread": 0,
+      "wood": 23,
+      "stone": 0,
+      "firewood": 9.8,
+      "tools": 0,
+      "ore": 22,
+      "leather": 0,
+      "clothes": 0
+    },
+    "deliveries": {
+      "food": 319,
+      "flour": 0,
+      "wood": 52,
+      "stone": 10,
+      "firewood": 32,
+      "ore": 22,
+      "tools": 0,
+      "leather": 0,
+      "clothes": 0
+    },
+    "inventory": {
+      "ore": 22,
+      "tools": 0,
+      "wood": 23
+    },
+    "toolWear": 0,
+    "buildings": [
+      {
+        "id": 9,
+        "type": "mine",
+        "progress": 1,
+        "complete": true,
+        "active": true,
+        "staffLimit": 1,
+        "openPosts": 0,
+        "workers": 0,
+        "localInputs": {},
+        "stopAt": null,
+        "stopped": true,
+        "workerStates": []
+      },
+      {
+        "id": 11,
+        "type": "blacksmith",
+        "progress": 0,
+        "complete": false,
+        "active": true,
+        "staffLimit": 1,
+        "openPosts": 0,
+        "workers": 0,
+        "localInputs": {},
+        "stopAt": null,
+        "stopped": true,
+        "workerStates": []
+      }
+    ]
+  },
+  "end": {
+    "time": 1975,
+    "season": 1,
+    "pop": 5,
+    "resources": {
+      "food": 82.83,
+      "grain": 0,
+      "flour": 0,
+      "bread": 0,
+      "wood": 23,
+      "stone": 0,
+      "firewood": 12.7,
+      "tools": 12,
+      "ore": 0,
+      "leather": 0,
+      "clothes": 0
+    },
+    "deliveries": {
+      "food": 403.5,
+      "flour": 0,
+      "wood": 68,
+      "stone": 10,
+      "firewood": 40,
+      "ore": 26,
+      "tools": 13,
+      "leather": 0,
+      "clothes": 0
+    },
+    "inventory": {
+      "ore": 0,
+      "tools": 12,
+      "wood": 24
+    },
+    "toolWear": 18.0145,
+    "buildings": [
+      {
+        "id": 9,
+        "type": "mine",
+        "progress": 1,
+        "complete": true,
+        "active": true,
+        "staffLimit": 1,
+        "openPosts": 0,
+        "workers": 0,
+        "localInputs": {},
+        "stopAt": null,
+        "stopped": true,
+        "workerStates": []
+      },
+      {
+        "id": 11,
+        "type": "blacksmith",
+        "progress": 1,
+        "complete": true,
+        "active": true,
+        "staffLimit": 1,
+        "openPosts": 0,
+        "workers": 0,
+        "localInputs": {
+          "ore": 0,
+          "wood": 0
+        },
+        "stopAt": null,
+        "stopped": true,
+        "workerStates": []
+      }
+    ]
+  },
+  "output": {
+    "oreDelivered": 4,
+    "toolsDelivered": 13,
+    "toolsStart": 0,
+    "toolsEnd": 12,
+    "toolsConsumedOrElsewhere": 1,
+    "toolWearCounterStart": 0,
+    "toolWearCounterEnd": 18.0145,
+    "toolWearCounterMax": 39.981,
+    "wearCounterWrapEventsObserved": 1
+  },
+  "stopReasons": {
+    "mine": {
+      "target_or_stock_reached": 219.5,
+      "unstaffed": 87,
+      "traveling_or_handling": 28.5,
+      "working": 25
+    },
+    "blacksmith": {
+      "building": 44.5,
+      "no_open_posts": 24,
+      "traveling_or_handling": 6.5,
+      "working": 87.5,
+      "unstaffed": 5.5,
+      "missing_ore": 51,
+      "target_or_stock_reached": 141
+    }
+  },
+  "labor": {
+    "mine": {
+      "work": 24.7,
+      "walk": 29,
+      "haul": 0,
+      "wait": 0,
+      "idle": 0,
+      "other": 0
+    },
+    "blacksmith": {
+      "work": 87,
+      "walk": 7.6,
+      "haul": 0,
+      "wait": 0,
+      "idle": 0,
+      "other": 0
+    }
+  },
+  "samples": [
+    {
+      "time": 1620,
+      "season": 2,
+      "pop": 5,
+      "ore": 22,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "building"
+        }
+      ]
+    },
+    {
+      "time": 1625,
+      "season": 2,
+      "pop": 5,
+      "ore": 22,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "building"
+        }
+      ]
+    },
+    {
+      "time": 1630,
+      "season": 2,
+      "pop": 5,
+      "ore": 22,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 0,
+          "state": "building"
+        }
+      ]
+    },
+    {
+      "time": 1635,
+      "season": 2,
+      "pop": 5,
+      "ore": 22,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 0,
+          "state": "building"
+        }
+      ]
+    },
+    {
+      "time": 1640,
+      "season": 2,
+      "pop": 5,
+      "ore": 22,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 0,
+          "state": "building"
+        }
+      ]
+    },
+    {
+      "time": 1645,
+      "season": 2,
+      "pop": 5,
+      "ore": 22,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 0,
+          "state": "building"
+        }
+      ]
+    },
+    {
+      "time": 1650,
+      "season": 2,
+      "pop": 5,
+      "ore": 22,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 0,
+          "state": "building"
+        }
+      ]
+    },
+    {
+      "time": 1655,
+      "season": 2,
+      "pop": 5,
+      "ore": 22,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 0,
+          "state": "building"
+        }
+      ]
+    },
+    {
+      "time": 1660,
+      "season": 2,
+      "pop": 5,
+      "ore": 22,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "no_open_posts"
+        }
+      ]
+    },
+    {
+      "time": 1665,
+      "season": 2,
+      "pop": 5,
+      "ore": 20,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1670,
+      "season": 2,
+      "pop": 5,
+      "ore": 20,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1675,
+      "season": 2,
+      "pop": 5,
+      "ore": 18,
+      "tools": 0,
+      "toolWear": 0,
+      "deliveriesOre": 22,
+      "deliveriesTools": 0,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ]
+    },
+    {
+      "time": 1680,
+      "season": 2,
+      "pop": 5,
+      "ore": 18,
+      "tools": 1,
+      "toolWear": 0.47,
+      "deliveriesOre": 22,
+      "deliveriesTools": 1,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1685,
+      "season": 2,
+      "pop": 5,
+      "ore": 18,
+      "tools": 1,
+      "toolWear": 0.95,
+      "deliveriesOre": 22,
+      "deliveriesTools": 1,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1690,
+      "season": 2,
+      "pop": 5,
+      "ore": 16,
+      "tools": 2,
+      "toolWear": 1.74,
+      "deliveriesOre": 22,
+      "deliveriesTools": 2,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1695,
+      "season": 2,
+      "pop": 5,
+      "ore": 16,
+      "tools": 2,
+      "toolWear": 2.06,
+      "deliveriesOre": 22,
+      "deliveriesTools": 2,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "traveling_or_handling"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "no_open_posts"
+        }
+      ]
+    },
+    {
+      "time": 1700,
+      "season": 2,
+      "pop": 5,
+      "ore": 14,
+      "tools": 3,
+      "toolWear": 2.31,
+      "deliveriesOre": 22,
+      "deliveriesTools": 3,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1705,
+      "season": 2,
+      "pop": 5,
+      "ore": 12,
+      "tools": 3,
+      "toolWear": 3.39,
+      "deliveriesOre": 22,
+      "deliveriesTools": 3,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "no_open_posts"
+        }
+      ]
+    },
+    {
+      "time": 1710,
+      "season": 3,
+      "pop": 5,
+      "ore": 12,
+      "tools": 3,
+      "toolWear": 4.2,
+      "deliveriesOre": 22,
+      "deliveriesTools": 3,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1715,
+      "season": 3,
+      "pop": 5,
+      "ore": 11,
+      "tools": 4,
+      "toolWear": 5.53,
+      "deliveriesOre": 23,
+      "deliveriesTools": 4,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "no_open_posts"
+        }
+      ]
+    },
+    {
+      "time": 1720,
+      "season": 3,
+      "pop": 5,
+      "ore": 11,
+      "tools": 5,
+      "toolWear": 6.86,
+      "deliveriesOre": 23,
+      "deliveriesTools": 5,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1725,
+      "season": 3,
+      "pop": 5,
+      "ore": 9,
+      "tools": 6,
+      "toolWear": 8.23,
+      "deliveriesOre": 23,
+      "deliveriesTools": 6,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ]
+    },
+    {
+      "time": 1730,
+      "season": 3,
+      "pop": 5,
+      "ore": 9,
+      "tools": 6,
+      "toolWear": 10.1,
+      "deliveriesOre": 23,
+      "deliveriesTools": 6,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1735,
+      "season": 3,
+      "pop": 5,
+      "ore": 7,
+      "tools": 7,
+      "toolWear": 11.51,
+      "deliveriesOre": 23,
+      "deliveriesTools": 7,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1740,
+      "season": 3,
+      "pop": 5,
+      "ore": 7,
+      "tools": 7,
+      "toolWear": 13.58,
+      "deliveriesOre": 23,
+      "deliveriesTools": 7,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1745,
+      "season": 3,
+      "pop": 5,
+      "ore": 5,
+      "tools": 8,
+      "toolWear": 14.76,
+      "deliveriesOre": 23,
+      "deliveriesTools": 8,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "no_open_posts"
+        }
+      ]
+    },
+    {
+      "time": 1750,
+      "season": 3,
+      "pop": 5,
+      "ore": 5,
+      "tools": 8,
+      "toolWear": 16.6,
+      "deliveriesOre": 23,
+      "deliveriesTools": 8,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1755,
+      "season": 3,
+      "pop": 5,
+      "ore": 3,
+      "tools": 9,
+      "toolWear": 17.83,
+      "deliveriesOre": 23,
+      "deliveriesTools": 9,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "traveling_or_handling"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1760,
+      "season": 3,
+      "pop": 5,
+      "ore": 1,
+      "tools": 10,
+      "toolWear": 18.24,
+      "deliveriesOre": 23,
+      "deliveriesTools": 10,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "traveling_or_handling"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ]
+    },
+    {
+      "time": 1765,
+      "season": 3,
+      "pop": 5,
+      "ore": 1,
+      "tools": 10,
+      "toolWear": 18.78,
+      "deliveriesOre": 23,
+      "deliveriesTools": 10,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1770,
+      "season": 3,
+      "pop": 5,
+      "ore": 1,
+      "tools": 10,
+      "toolWear": 20.04,
+      "deliveriesOre": 23,
+      "deliveriesTools": 10,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1775,
+      "season": 3,
+      "pop": 5,
+      "ore": 1,
+      "tools": 11,
+      "toolWear": 20.93,
+      "deliveriesOre": 23,
+      "deliveriesTools": 11,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "missing_ore"
+        }
+      ]
+    },
+    {
+      "time": 1780,
+      "season": 3,
+      "pop": 5,
+      "ore": 0,
+      "tools": 11,
+      "toolWear": 21.2,
+      "deliveriesOre": 24,
+      "deliveriesTools": 11,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1785,
+      "season": 3,
+      "pop": 5,
+      "ore": 0,
+      "tools": 11,
+      "toolWear": 21.61,
+      "deliveriesOre": 24,
+      "deliveriesTools": 11,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1790,
+      "season": 3,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 22.19,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1795,
+      "season": 3,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 22.85,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1800,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 22.94,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1805,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 23.89,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1810,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 25.68,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1815,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 26.86,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1820,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 28.86,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1825,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 30.87,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1830,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 32.53,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1835,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 34.36,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1840,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 36.19,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1845,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 36.95,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1850,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 38.06,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1855,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 38.81,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1860,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 39.32,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1865,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 39.98,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1870,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 11,
+      "toolWear": 0.18,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "traveling_or_handling"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "missing_ore"
+        }
+      ]
+    },
+    {
+      "time": 1875,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 11,
+      "toolWear": 0.29,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "missing_ore"
+        }
+      ]
+    },
+    {
+      "time": 1880,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 11,
+      "toolWear": 1.26,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "missing_ore"
+        }
+      ]
+    },
+    {
+      "time": 1885,
+      "season": 0,
+      "pop": 5,
+      "ore": 0,
+      "tools": 11,
+      "toolWear": 1.52,
+      "deliveriesOre": 24,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 1,
+          "state": "unstaffed"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "missing_ore"
+        }
+      ]
+    },
+    {
+      "time": 1890,
+      "season": 1,
+      "pop": 5,
+      "ore": 1,
+      "tools": 11,
+      "toolWear": 1.53,
+      "deliveriesOre": 25,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "traveling_or_handling"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "missing_ore"
+        }
+      ]
+    },
+    {
+      "time": 1895,
+      "season": 1,
+      "pop": 5,
+      "ore": 1,
+      "tools": 11,
+      "toolWear": 3.65,
+      "deliveriesOre": 25,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "missing_ore"
+        }
+      ]
+    },
+    {
+      "time": 1900,
+      "season": 1,
+      "pop": 5,
+      "ore": 1,
+      "tools": 11,
+      "toolWear": 4.93,
+      "deliveriesOre": 25,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "missing_ore"
+        }
+      ]
+    },
+    {
+      "time": 1905,
+      "season": 1,
+      "pop": 5,
+      "ore": 1,
+      "tools": 11,
+      "toolWear": 6.19,
+      "deliveriesOre": 25,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "missing_ore"
+        }
+      ]
+    },
+    {
+      "time": 1910,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 11,
+      "toolWear": 7.58,
+      "deliveriesOre": 26,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1915,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 11,
+      "toolWear": 9.61,
+      "deliveriesOre": 26,
+      "deliveriesTools": 12,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 1,
+          "open": 1,
+          "state": "working"
+        }
+      ]
+    },
+    {
+      "time": 1920,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 10.96,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1925,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 12.14,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1930,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 13.39,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1935,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 13.65,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1940,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 14.06,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1945,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 14.42,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1950,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 14.76,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1955,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 15.32,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1960,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 15.63,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1965,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 16.4,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1970,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 17.46,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    },
+    {
+      "time": 1975,
+      "season": 1,
+      "pop": 5,
+      "ore": 0,
+      "tools": 12,
+      "toolWear": 18.01,
+      "deliveriesOre": 26,
+      "deliveriesTools": 13,
+      "mine": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ],
+      "blacksmith": [
+        {
+          "w": 0,
+          "open": 0,
+          "state": "target_or_stock_reached"
+        }
+      ]
+    }
+  ],
+  "policyWindowSeconds": 360
+}

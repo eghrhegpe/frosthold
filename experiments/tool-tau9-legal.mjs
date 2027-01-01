@@ -15,13 +15,15 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const args=process.argv.slice(2);
 const arg=(name,def)=>{const p=args.find(a=>a.startsWith('--'+name+'='));return p?p.slice(name.length+3):def;};
 const seeds=arg('seeds','11,37,7').split(',').map(Number);
-const years=Number(arg('years',10)), horizon=years*360;
+const years=Number(arg('years',10));
 const targetPop=Number(arg('targetPop',12));
 const outPath=arg('out',path.resolve(import.meta.dirname,'fixtures/tool-tau9-legal/results.json'));
 const policy=Object.freeze({sustainable:true,targetPopulation:targetPop,houseMinFood:60,granaryUtil:.78,maxPlots:24,fieldCoverageTrigger:1200});
 
-export function runOne(seed){
+export function runOne(seed,opts={}){
  const wall0=performance.now();
+ const horizon=opts.stopAt??years*360;
+ const bootstrapHorizon=Math.min(360,horizon);
  const ledger=makeLaborLedger();
  const {sim,api}=bootGame(seed,{tutorial:false,ledger});
  const initial=clone(api.observe());
@@ -81,7 +83,7 @@ export function runOne(seed){
  if(!order('gather'))throw Error('zero-material gather order must be legal');
  if(sim.resources.frontierCampUsed!==true)throw Error('frontier free camp flag not set');
  // 1) First year bootstrap: mirrors strict-frontier-first-winter's observation rules.
- for(let step=0;sim.gameTime<360-1e-5;step++){
+ for(let step=0;sim.gameTime<bootstrapHorizon-1e-5;step++){
   if(step%4===0){
    const t=sim.gameTime,camp=by('gather')[0],fields=by('plot');
    for(const p of fields.filter(p=>p.progress>=1&&p.crop!=='beans'&&t<90))act({type:'setFieldCrop',buildingId:p.id,crop:'beans'},'bootstrap');
@@ -149,6 +151,7 @@ export function runOne(seed){
   notes:notes.slice(0,40),agentNotes:agent.notes.slice(0,80),
   nativeSaveSha256:crypto.createHash('sha256').update(raw.raw).digest('hex'),wallSeconds:round((performance.now()-wall0)/1000,1)
  };
+ if(opts.includeSave)summary.saveRaw=raw.raw;
  return {summary,actions,periods:result.periods,events:result.events};
 }
 const isMain=process.argv[1]&&path.resolve(process.argv[1])===path.resolve(import.meta.filename);
