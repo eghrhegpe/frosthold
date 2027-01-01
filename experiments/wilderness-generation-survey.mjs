@@ -21,13 +21,15 @@ const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
 const git=(...a)=>execFileSync('git',a,{encoding:'utf8'}).trim();
 const source={head:git('rev-parse','HEAD'),sourceTree:git('rev-parse','HEAD:src'),htmlSha256:hash(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url)))};
 
-const f2Scale=Number(arg('f2scale','2.6'));const f2Trans=Number(arg('f2-trans','0.36'));const f2Outer=Number(arg('f2-outer','0.46'));const f2Alpha=Number(arg('f2-alpha','1'));const variantKeys=arg('variants','D,E,F,F2').split(',');
+const f2Scale=Number(arg('f2scale','2.6'));const f2Trans=Number(arg('f2-trans','0.36'));const f2Outer=Number(arg('f2-outer','0.46'));const f2Alpha=Number(arg('f2-alpha','1'));const f3AlphaNear=Number(arg('f3-alpha-near','0.6'));const f3AlphaOuter=Number(arg('f3-alpha-outer','1.0'));const variantKeys=arg('variants','D,E,F,F2,F3').split(',');
 const mapsOut=arg('maps','');const mapSeeds=arg('map-seeds','719').split(',').map(Number);const mapSizes=arg('map-sizes','36').split(',').map(Number);const mapVariants=arg('map-variants','F,F2').split(',');
 const noiseCode=scale=>`
  const f2hash=(ix,iz)=>{let h=(Math.imul(ix|0,374761393)+Math.imul(iz|0,668265263)+Math.imul(worldSeed>>>0,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296};
  const f2val=(x,z)=>{const ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz,sx=fx*fx*(3-2*fx),sz=fz*fz*(3-2*fz);const a=f2hash(ix,iz),b=f2hash(ix+1,iz),c=f2hash(ix,iz+1),d=f2hash(ix+1,iz+1);return (a+(b-a)*sx)*(1-sz)+(c+(d-c)*sx)*sz};
  const f2noise=(x,z)=>{let n=0,amp=1,tot=0;const fr=[1,2.03,4.1];for(let o=0;o<3;o++){const f=fr[o]/${scale};n+=f2val(x*f+(worldSeed%97)*0.31+o*17.3,z*f+(worldSeed%89)*0.37+o*9.7)*amp;tot+=amp;amp*=.5}return n/tot};
+ const f2u=(x,z)=>{const ix=Math.round(x*2),iz=Math.round(z*2);let h=(Math.imul(ix|0,668265263)+Math.imul(iz|0,2246822519)+Math.imul((worldSeed>>>0)^0x9e3779b9,3266489917))|0;h=Math.imul(h^(h>>>15),2246822519);h^=h>>>13;return (h>>>0)/4294967296};
 `;
+const postNoise=(an,ao)=>`const zoneTotal=[0,0];for(const t of cells){if(t.type==='water')continue;const rr=Math.hypot(t.wx,t.wz);if(rr<=6.2||(Math.abs(t.wx)<4.5&&Math.abs(t.wz)<4.5))continue;zoneTotal[rr<=11.2?0:1]++;}for(const band of [0,1]){const frac=band===0?${f2Trans}:${f2Outer};const k=Math.round(zoneTotal[band]*frac);const alpha=band===0?${an}:${ao};const raw=cells.filter(t=>t._cand&&t._band===band).sort((a,b)=>b._noise-a._noise||a.z-b.z||a.x-b.x);const n=raw.length;for(let i=0;i<n;i++){const q=n>1?(n-1-i)/(n-1):0.5;raw[i]._score=alpha*q+(1-alpha)*raw[i]._rand;}raw.sort((a,b)=>b._score-a._score||a.z-b.z||a.x-b.x);for(let i=0;i<Math.min(k,n);i++){const t=raw[i];t.type='forest';buckets[t.z*width+t.x]='forest';}}for(const t of cells){delete t._cand;delete t._band;delete t._noise;delete t._rand;delete t._score;}`;
 const variants={
  D:{label:'双森林中心（上一轮 D 参考）',radiusInfo:{core:6.2},
    terrain:"const dg=Math.hypot(wx-2,wz-7),dl=Math.hypot(wx+3,wz+6);const forestP=dg<=6.8?.62:(dl<=5.6?.46:0);if(plaza)type='grass';else if(waterCorner)type='water';else if(r<forestP&&(dg<=6.8||dl<=5.6)&&Math.hypot(wx+5,wz-2)>4)type='forest';else if(r<.25)type='rock';",
@@ -39,12 +41,17 @@ const variants={
    terrain:"const rr=Math.hypot(wx,wz);if(plaza)type='grass';else if(waterCorner)type='water';else if(r<.08)type='rock';else if(rr<=6.2)type='grass';else if(rr<=11.2){if(r<.08+.50)type='forest';}else if(r<.08+.45)type='forest';",
    treePrep:"const rr=Math.hypot(t.wx,t.wz);const nTreesForCell=rr<=11.2?2:3;"},
  F2:{label:'F + 空间相关低频噪声（3层 value noise，按区域分位保持森林覆盖率）',
-   terrain:`const rr=Math.hypot(wx,wz);if(plaza)type='grass';else if(waterCorner)type='water';else if(r<.08)type='rock';else if(rr<=6.2)type='grass';else{cand=true;candBand=rr<=11.2?0:1;candNoise=${f2Alpha>=1?'f2noise(wx,wz)':`${f2Alpha}*f2noise(wx,wz)+(1-${f2Alpha})*next()`};}`,
+   terrain:`const rr=Math.hypot(wx,wz);if(plaza)type='grass';else if(waterCorner)type='water';else if(r<.08)type='rock';else if(rr<=6.2)type='grass';else{cand=true;candBand=rr<=11.2?0:1;candNoise=f2noise(wx,wz);candRand=f2u(wx,wz);}`,
    treePrep:"const rr=Math.hypot(t.wx,t.wz);const nTreesForCell=rr<=11.2?2:3;",
    noiseScale:f2Scale,
-   postTerrain:`const zoneTotal=[0,0];for(const t of cells){if(t.type==='water')continue;const rr=Math.hypot(t.wx,t.wz);if(rr<=6.2||(Math.abs(t.wx)<4.5&&Math.abs(t.wz)<4.5))continue;zoneTotal[rr<=11.2?0:1]++;}for(const band of [0,1]){const frac=band===0?${f2Trans}:${f2Outer};const k=Math.round(zoneTotal[band]*frac);const cands=cells.filter(t=>t._cand&&t._band===band).sort((a,b)=>b._noise-a._noise||a.z-b.z||a.x-b.x);for(let i=0;i<Math.min(k,cands.length);i++){const t=cands[i];t.type='forest';buckets[t.z*width+t.x]='forest';}}for(const t of cells){delete t._cand;delete t._band;delete t._noise;}`},
+   postTerrain:postNoise(f2Alpha,f2Alpha)},
+ F3:{label:'F + 径向空间相关（近郊较弱、外围强聚集；按带分位保持覆盖）',
+   terrain:`const rr=Math.hypot(wx,wz);if(plaza)type='grass';else if(waterCorner)type='water';else if(r<.08)type='rock';else if(rr<=6.2)type='grass';else{cand=true;candBand=rr<=11.2?0:1;candNoise=f2noise(wx,wz);candRand=f2u(wx,wz);}`,
+   treePrep:"const rr=Math.hypot(t.wx,t.wz);const nTreesForCell=rr<=11.2?2:3;",
+   noiseScale:f2Scale,
+   postTerrain:postNoise(f3AlphaNear,f3AlphaOuter)},
 };
-const coreRadius={D:6.2,E:6.2,F:6.2};
+const coreRadius={D:6.2,E:6.2,F:6.2,F2:6.2,F3:6.2};
 
 function terrainFunction(v){
  return `function generateWorldTerrain(worldSeed,width,height,frontierVersion=FRONTIER_VERSION){
@@ -54,11 +61,11 @@ function terrainFunction(v){
 ${v.noiseScale?noiseCode(v.noiseScale):''}
  const cells=[],buckets=[];
  for(let z=0;z<height;z++)for(let x=0;x<width;x++){
-  const wx=x-hw+.5,wz=z-hh+.5,r=next();let type='grass';let cand=false,candBand=0,candNoise=0;
+  const wx=x-hw+.5,wz=z-hh+.5,r=next();let type='grass';let cand=false,candBand=0,candNoise=0,candRand=0;
   const plaza=Math.abs(wx)<4.5&&Math.abs(wz)<4.5;
   const waterCorner=(x<3&&z<7)||(x>=width-4&&z>=height-7);
   ${v.terrain}
-  const y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,bridge:false,roadSite:false,y,_cand:cand,_band:candBand,_noise:candNoise};
+  const y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,bridge:false,roadSite:false,y,_cand:cand,_band:candBand,_noise:candNoise,_rand:candRand};
   cells.push(t);buckets.push(type==='water'?'water':type==='forest'?'forest':(type==='rock'||r>.5)?'grass':'grass2');
  }
  ${v.postTerrain||''}
@@ -249,6 +256,38 @@ function runDynamic(variant,size,seed){
   finalHealth:obs.population?.health??null,error,elapsedMs:Math.round(performance.now()-t0),curve,
  };
 }
+if(mode==='export-html'){
+ const size=Number(arg('map-size','64')),key=arg('variant','F3');
+ assert.ok(output,'missing --out');
+ const html=fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url),'utf8');
+ const re=/<script type="module">([\s\S]*?)<\/script>/;const m=html.match(re);assert.ok(m,'module script not found');
+ const patched=sourcePatch({key,...variants[key]},'raw',size)(m[1]);
+ fs.writeFileSync(output,html.slice(0,m.index)+'<script type="module">'+patched+'</script>'+html.slice(m.index+m[0].length));
+ console.error('wrote',output,size,key,patched.length);
+}
+if(mode==='query-bench'){
+ const reps=Number(arg('reps','40'));
+ const pct=(a,p)=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.max(0,Math.floor((b.length-1)*p)))]:null};
+ const timeFn=(fn,n)=>{const xs=[];for(let i=0;i<n;i++){const t=performance.now();fn();xs.push(performance.now()-t);}return {medianMs:pct(xs,.5),p95Ms:pct(xs,.95),meanMs:xs.reduce((a,b)=>a+b,0)/xs.length,reps:n};};
+ const rows=[];
+ for(const size of sizes)for(const key of variantKeys){
+  const v={key,...variants[key]};const t0=performance.now();
+  const {sim}=bootGame(1,{search:'?new=1&seed=1&size='+size+'&tutorial=0',sourcePatch:sourcePatch(v,'raw',size),experimentPatch:probe});
+  const bootMs=performance.now()-t0;const trees=sim.treeRecords.length,forestCells=sim.grid.filter(t=>t.type==='forest').length;
+  const sites=[[7,7],[-7,7],[7,-7],[-7,-7]].filter(([x,z])=>Math.abs(x)<size/2-1&&Math.abs(z)<size/2-1);
+  for(const [x,z] of sites){
+   const b={id:99999,type:'lumber',x,z,rot:0,forestCut:true,forestPlant:true,progress:1,active:true,stopAt:null,workers:[]};
+   sim.forestMatureIn(b);sim.experimentProbe.surveyForest(b,new Set());
+   const mature=sim.forestMatureIn(b);
+   const scanWarm=timeFn(()=>sim.forestMatureIn(b),reps);
+   const cand=timeFn(()=>sim.experimentProbe.surveyForest(b,new Set()),reps);
+   rows.push({size,variant:key,seed:1,x,z,bootMs:+bootMs.toFixed(1),trees,forestCells,mature,scanWarmMs:+scanWarm.medianMs.toFixed(4),scanWarmP95Ms:+scanWarm.p95Ms.toFixed(4),candidateMs:+cand.medianMs.toFixed(4),candidateP95Ms:+cand.p95Ms.toFixed(4),reps});
+  }
+ }
+ const out={schema:'frosthold-forestry-query-bench-v1',source,rows};
+ if(output)fs.writeFileSync(output,JSON.stringify(out)+'\n');
+ console.error(JSON.stringify(rows,null,1));
+}
 if(mode==='dynamic'){
  const rows=[];for(const size of sizes)for(const [key,v] of Object.entries(variants).filter(([k])=>variantKeys.includes(k)))for(const seed of seeds)rows.push(runDynamic({key,...v},size,seed));
  const out={schema:'frosthold-wilderness-first-year-v1',source,seeds,sizes,policy:'near-best gather with >=4 footprint trees (else near-best); wood>=4 -> near-best non-overlapping lumber; run 360s; no roads/new houses/extra buildings',rows,summary:null};
@@ -261,7 +300,7 @@ if(mode==='dynamic'){
  if(csv){const keys=['seed','size','variant','gatherCap','gatherDone','lumberBuilt','lumberAt','lumberDone','minFood','finalFood','deliveredFood','finalWood','deliveredWood','minPop','finalPop','finalHealth','error'];fs.writeFileSync(csv,keys.join(',')+'\n'+rows.map(r=>[r.seed,r.size,r.variant,r.gatherSite?.cap??'',r.gatherComplete,r.lumberBuilt,r.lumberAt??'',r.lumberComplete,r.minFood,r.finalFood,r.deliveredFood,r.finalWood,r.deliveredWood,r.minPop,r.finalPop,r.finalHealth,r.error??''].join(',')).join('\n')+'\n');}
  console.error(JSON.stringify(out.summary.map(s=>({v:s.variant,size:s.size,minPop:s.minPop.mean.toFixed(2),finalPop:s.finalPop.mean.toFixed(2),minFood:s.minFood.mean.toFixed(2),delFood:s.deliveredFood.mean.toFixed(1),delWood:s.deliveredWood.mean.toFixed(1),lumber:s.lumberBuilt,gatherDone:s.gatherComplete,n:s.n})),null,1));
  if(!output)console.log(JSON.stringify(out));
-}else{
+}else if(mode==='static'){
 const p_treeState=(sim,t)=>sim.experimentProbe.treeStateOf(t);const mapRows=[];
 const rows=[],outputData={schema:'frosthold-wilderness-generation-survey-v1',source,seeds,sizes,variants:Object.entries(variants).map(([key,v])=>({key,label:v.label,terrain:v.terrain,treePrep:v.treePrep||null})),rows:null,summary:null};
 for(const layout of layouts)for(const size of sizes)for(const [key,v] of Object.entries(variants).filter(([k])=>variantKeys.includes(k))){
