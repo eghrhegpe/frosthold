@@ -60,8 +60,8 @@ Frosthold 的测试把三类知识混在了一起：
 | `tests/gather-speed.mjs` | 11/11 |
 | `tests/forest-food-visibility.mjs` | 4/4 |
 | `tests/forest-food-capacity.mjs` | 14/14（每树 0.75、每林格 2；FC8–FC14 覆盖默认鹿群/历史林猎兼容） |
-| `tests/test-plan.mjs` | 39/39（保留 `forest-food-capacity` 14/14 校验） |
-| `tests/core.mjs` | **524/524**（178.2s，426 次 boot；包含 T6.4a/T6.4/T9.2/T9.5） |
+| `tests/test-plan.mjs` | 40/40（含 `forest-food-capacity` 14/14 与挑战证据契约校验） |
+| `tests/core.mjs` | **524/524**（180.4s，426 次 boot；含 T6.4a/T6.4 当前生存契约与历史参考、T9.2/T9.5/T10.5） |
 
 `core.mjs` 的总耗时与基线相当，未测到加速；本改动的收益是删除 120 次交付循环、扩大 T10.1 组合覆盖、让调平衡不再被迫改机制测试，并恢复了被未验证林食上限破坏的挑战基线。
 
