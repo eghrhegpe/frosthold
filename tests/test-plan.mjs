@@ -313,12 +313,12 @@ test('cache diagnostics: shared worktree cache, cold/warm timing, concurrent sin
   const git=(...a)=>execFileSync('git',a,{cwd:repo,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();
   const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(repo,f)),{recursive:true});fs.writeFileSync(path.join(repo,f),s);};
   const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};
-  const runScript=`import fs from 'node:fs';\nconst countFile=process.env.FIXTURE_COUNT;\nlet count=0;try{count=Number(fs.readFileSync(countFile,'utf8'))||0;}catch{}\nfs.writeFileSync(countFile,String(count+1));\nconst sleepMs=Number(process.env.FIXTURE_SLEEP_MS||0);\nif(sleepMs>0)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,sleepMs);\nif(process.env.FIXTURE_FAIL==='1'){console.log('FAIL fixture');process.exit(1);}\nconsole.log('PASS fixture',count+1);\n`;
+  const runScript=`import fs from 'node:fs';\nconst countFile=process.env.FIXTURE_COUNT;\nlet count=0;try{count=Number(fs.readFileSync(countFile,'utf8'))||0;}catch{}\nfs.writeFileSync(countFile,String(count+1));\nif(process.env.FIXTURE_MUTATE_INPUT)fs.writeFileSync('input.txt',process.env.FIXTURE_MUTATE_INPUT);\nconst sleepMs=Number(process.env.FIXTURE_SLEEP_MS||0);\nif(sleepMs>0)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,sleepMs);\nif(process.env.FIXTURE_FAIL==='1'){console.log('FAIL fixture');process.exit(1);}\nconsole.log('PASS fixture',count+1);\n`;
   git('init');git('symbolic-ref','HEAD','refs/heads/main');write('run.mjs',runScript);write('input.txt','input-v1');write('unrelated.js','u1');write('docs/readme.md','d1');const baseHead=commit();
   process.env.FIXTURE_COUNT=countFile;
   const reset=()=>fs.writeFileSync(countFile,'0'),count=()=>Number(fs.readFileSync(countFile,'utf8')||0);
   const fixtureGroup=id=>({id,seconds:2,commands:[['node','run.mjs']],coverage:{mode:['fixture'],years:[0]},cacheInputs:['run.mjs','input.txt']});
-  fs.writeFileSync(childFile,`import fs from 'node:fs';\nimport {executeGroupWithCache} from '${planModuleUrl}';\nconst job=JSON.parse(fs.readFileSync(process.env.PLAN_JOB_FILE,'utf8'));\nconst r=executeGroupWithCache(job.group,job.opts);\nfs.writeFileSync(process.env.PLAN_OUT,JSON.stringify(r));\n`);
+  fs.writeFileSync(childFile,`import fs from 'node:fs';\nimport {executeGroupWithCache} from '${planModuleUrl}';\nconst job=JSON.parse(fs.readFileSync(process.env.PLAN_JOB_FILE,'utf8'));\nif(process.env.PLAN_WAIT_MARKER){const open=fs.openSync;fs.openSync=function(file,flags,...args){try{return open.call(this,file,flags,...args);}catch(e){if(file===process.env.PLAN_WATCH_LOCK&&flags==='wx'&&e.code==='EEXIST')fs.writeFileSync(process.env.PLAN_WAIT_MARKER,'waiting');throw e;}};}\nconst r=executeGroupWithCache(job.group,job.opts);\nfs.writeFileSync(process.env.PLAN_OUT,JSON.stringify(r));\n`);
   const q=p=>`'${String(p).replace(/'/g,"'\\''")}'`;
   const runJob=(cwd,group,opts={},env={})=>{
    const n=++jobSeq,jobFile=path.join(helperDir,'job-'+n+'.json'),outFile=path.join(helperDir,'out-'+n+'.json');
@@ -345,6 +345,48 @@ test('cache diagnostics: shared worktree cache, cold/warm timing, concurrent sin
    reset();const cg=fixtureGroup('concurrent');const started=Date.now();const rs=runConcurrent([{cwd:repo,group:cg},{cwd:repo,group:cg}],{FIXTURE_SLEEP_MS:'450'});const wall=Date.now()-started;
    assert.deepEqual(rs.map(r=>r.status).sort(),['passed','reused']);assert.equal(count(),1);assert.equal(rs[0].fingerprint,rs[1].fingerprint);assert.ok(Math.max(...rs.map(r=>r.flightWaitMs||0))>0);
    console.log(`TIMING singleflight two-process wall=${wall}ms statuses=${rs.map(r=>r.status).join('+')} waitMs=${rs.map(r=>r.flightWaitMs||0).join(',')}`);
+  });
+  test('exact receipt A→B→A beats newer other key; invalid or missing exact never falls back',()=>{
+   reset();const g=fixtureGroup('exact-key');const a=runJob(repo,g);assert.equal(a.status,'passed');
+   const bInput='input-exact-B';write('input.txt',bInput);commit();const b=runJob(repo,g);assert.equal(b.status,'passed');assert.notEqual(a.fingerprint,b.fingerprint);
+   // Explicit distinct mtimes remove file timestamp granularity ambiguity.
+   fs.utimesSync(a.receiptFile,new Date(1000),new Date(1000));fs.utimesSync(b.receiptFile,new Date(2000),new Date(2000));
+   const aData=fs.readFileSync(a.receiptFile,'utf8');write('input.txt','input-v1');commit();
+   const hot=runJob(repo,g);assert.equal(hot.status,'reused');assert.equal(hot.fingerprint,a.fingerprint);assert.equal(count(),2);assert.equal(hot.receipt,a.receiptFile);
+   // Both distinct keys are genuine across worktrees while the other key is newer.
+   fs.writeFileSync(path.join(wtPath,'input.txt'),bInput);const pair=runConcurrent([{cwd:repo,group:g},{cwd:wtPath,group:g}]);
+   assert.deepEqual(pair.map(r=>r.status),['reused','reused']);assert.deepEqual(pair.map(r=>r.fingerprint),[a.fingerprint,b.fingerprint]);assert.equal(count(),2);
+   fs.writeFileSync(path.join(wtPath,'input.txt'),'input-v1');
+   // A valid-looking but misnamed receipt must never rescue malformed/failed/missing exact evidence.
+   fs.writeFileSync(b.receiptFile,aData);fs.utimesSync(b.receiptFile,new Date(5000000000000),new Date(5000000000000));
+   fs.writeFileSync(a.receiptFile,'{bad json');let r=runJob(repo,g);assert.equal(r.status,'passed');assert.equal(r.cache.reason,'receipt-unreadable');assert.equal(count(),3);
+   let bad=JSON.parse(fs.readFileSync(a.receiptFile,'utf8'));bad.status='failed';fs.writeFileSync(a.receiptFile,JSON.stringify(bad));r=runJob(repo,g);assert.equal(r.status,'passed');assert.equal(r.cache.reason,'previous-failed');assert.equal(count(),4);
+   fs.unlinkSync(a.receiptFile);r=runJob(repo,g);assert.equal(r.status,'passed');assert.equal(r.cache.reason,'exact-receipt-missing');assert.equal(count(),5);
+   // Two processes must repair the same invalid key once, even with another newer key.
+   bad=JSON.parse(fs.readFileSync(a.receiptFile,'utf8'));fs.appendFileSync(path.join(cacheLayout(defaultCacheDir(repo)).logs,bad.results[0].log),'\nTAMPER');
+   const repaired=runConcurrent([{cwd:repo,group:g},{cwd:wtPath,group:g}],{FIXTURE_SLEEP_MS:'450'});
+   assert.deepEqual(repaired.map(x=>x.status).sort(),['passed','reused']);assert.equal(count(),6);assert.ok(repaired.some(x=>x.cache.reason==='log-hash-mismatch'));assert.ok(repaired.some(x=>x.cache.singleflightReused));
+   console.log('TIMING exact-key A→B→A reused actual original '+hot.originalElapsedMs+'ms; 2 commands executed across 3 requests');
+  });
+  test('source changed during real flight wait rejects stale receipt and does not publish under old key',()=>{
+   reset();const g=fixtureGroup('wait-input-change'),a=runJob(repo,g);assert.equal(a.status,'passed');
+   const layout=cacheLayout(defaultCacheDir(repo)),old=fs.readFileSync(a.receiptFile,'utf8');fs.unlinkSync(a.receiptFile);
+   const lock=acquireFlightLock(layout.locks,a.fingerprint,1000);assert.ok(lock.acquired);
+   const n=++jobSeq,jobFile=path.join(helperDir,'job-'+n+'.json'),outFile=path.join(helperDir,'out-'+n+'.json'),marker=path.join(helperDir,'wait-'+n);
+   fs.writeFileSync(jobFile,JSON.stringify({group:g,opts:{cwd:repo,lockTimeoutMs:10000}}));
+   const child=spawn('node',[childFile],{cwd:helperDir,env:{...process.env,FIXTURE_COUNT:countFile,PLAN_JOB_FILE:jobFile,PLAN_OUT:outFile,PLAN_WAIT_MARKER:marker,PLAN_WATCH_LOCK:lock.path},stdio:'ignore'});
+   const waitFor=file=>{const t=Date.now();while(!fs.existsSync(file)&&Date.now()-t<8000)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,20);assert.ok(fs.existsSync(file),'missing synchronization '+file);};
+   try{
+    waitFor(marker);write('input.txt','wait-changed'); // Actual lock open returned EEXIST; waiter already captured A.
+    fs.writeFileSync(a.receiptFile,old);lock.release();waitFor(outFile);
+    const r=JSON.parse(fs.readFileSync(outFile,'utf8'));assert.equal(r.status,'failed');assert.equal(r.cache.reason,'inputs-changed-before-reuse');assert.ok(r.cache.changedInputs.includes('input.txt'));assert.ok(r.flightWaitMs>0);assert.equal(r.receiptFile,null);assert.equal(count(),1);assert.equal(fs.readFileSync(a.receiptFile,'utf8'),old);
+   }finally{lock.release();try{child.kill();}catch{}write('input.txt','input-v1');}
+   assert.equal(runJob(repo,g).status,'reused');assert.equal(count(),1);
+   // The existing post-run guard also rejects a real command that changes its input.
+   reset();const m=fixtureGroup('during-execution-change'),changed=runJob(repo,m,{}, {FIXTURE_MUTATE_INPUT:'execution-changed'});
+   assert.equal(changed.status,'failed');assert.equal(changed.results[0].passed,true);assert.equal(count(),1);
+   const receipt=JSON.parse(fs.readFileSync(changed.receiptFile,'utf8'));assert.equal(receipt.status,'failed');assert.notEqual(receipt.inputAfter,receipt.fingerprint);
+   write('input.txt','input-v1');const retried=runJob(repo,m);assert.equal(retried.status,'passed');assert.equal(retried.cache.reason,'previous-failed');assert.equal(count(),2);
   });
   test('isolated cacheInputs ignores unrelated files, re-executes on real dependencies; runtime closure stays conservative',()=>{
    reset();const iso=fixtureGroup('isolation');let r=runJob(repo,iso);assert.equal(r.status,'passed');assert.equal(count(),1);
