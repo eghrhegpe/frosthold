@@ -87,11 +87,23 @@ function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOp
   const task=forestTask(b,id,options,occupied);
   if(task)result[task].push({...p,id});
  }
+ // forestRange() rejects anything outside FORESTRY_RADIUS, so only scan that bounding
+ // window. Keep the original id/cell iteration order so candidate tie-breaking is unchanged.
+ const R=FORESTRY_RADIUS,bx=b.x,bz=b.z;
+ const minX=Math.max(0,Math.floor(bx-R+HALF_W-.5)),maxX=Math.min(GRID_W-1,Math.ceil(bx+R+HALF_W-.5));
+ const minZ=Math.max(0,Math.floor(bz-R+HALF_H-.5)),maxZ=Math.min(GRID_H-1,Math.ceil(bz+R+HALF_H-.5));
  treePositions.forEach((p,id)=>{
-  if(occupied&&treeStateOf(p)!=='removed')occupied.set(p.cell,(occupied.get(p.cell)||0)+1);
+  if(occupied&&treeStateOf(p)!=='removed'&&p.cell!==undefined){
+   const cx=p.cell%GRID_W,cz=Math.floor(p.cell/GRID_W);
+   if(cx>=minX&&cx<=maxX&&cz>=minZ&&cz<=maxZ)occupied.set(p.cell,(occupied.get(p.cell)||0)+1);
+  }
+  if(Math.abs(p.x-bx)>=R||Math.abs(p.z-bz)>=R)return;
   add(id,p);
  });
- if(plant)grid.forEach((t,cell)=>add(~cell,{x:t.wx,z:t.wz,cell}));
+ if(plant)for(let z=minZ;z<=maxZ;z++)for(let x=minX;x<=maxX;x++){
+  const cell=z*GRID_W+x,t=grid[cell];
+  add(~cell,{x:t.wx,z:t.wz,cell});
+ }
  return result;
 }
 const FOREST_REGROW_SECONDS=(typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90)*6;
@@ -179,7 +191,7 @@ function forestryPlan(b,exclude=null,readOnly=false,candidates=null){
 }
 // 检查面板与 GameAPI 共用的林业作业摘要：与调度同一口径（保留树/采伐额度/是否可砍）。
 function forestryWorkSummary(b){
- const plan=forestryPlan(b,null,true),raw=forestryCandidates(b,{cut:true,plant:true});
+ const raw=forestryCandidates(b,{cut:true,plant:true}),plan=forestryPlan(b,null,true,raw);
  const burst=Math.max(1,p2.forestry?.burst||1);
  const tokens=Math.max(0,Math.min(burst,Number(plan.tokens)||0));
  const cut=b.progress>=1&&b.active!==false&&plan.cutAllowed?`${plan.allowedCuts.size}`:'0';

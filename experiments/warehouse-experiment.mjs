@@ -182,11 +182,17 @@ function runArm(arm,plan){
   markPhase('setup');
   const start=api.observe();
   const horizon=start.time+years*360;
-  let guard=0;
-  while(api.observe().time<horizon-1e-6){
+  let guard=0,t=start.time;
+  // advance() already returns the authoritative rounded game time; calling observe()
+  // only to read .time rebuilt the full GameAPI projection twice per step.
+  while(t<horizon-1e-6){
     if(++guard>20000)throw new Error('experiment loop guard');
-    const t=api.observe().time,step=Math.min(DT,horizon-t);
-    if(step>0){const r=api.advance(step);assert.ok(r.ok,`advance failed: ${JSON.stringify(r)}`);}
+    const step=Math.min(DT,horizon-t);
+    if(step>0){
+      const r=api.advance(step);assert.ok(r.ok,`advance failed: ${JSON.stringify(r)}`);
+      const nextT=r.result?.time;assert.ok(Number.isFinite(nextT),`advance returned no time: ${JSON.stringify(r)}`);
+      t=nextT;
+    }
   }
   markPhase('advance');
   buildingLedger.finish(sim);
