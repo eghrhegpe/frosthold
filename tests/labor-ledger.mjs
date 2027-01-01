@@ -9,6 +9,7 @@ function exact(label){
  assert.ok(cmp.equal,label+' '+JSON.stringify(cmp.differences));
 }
 exact('fresh same seeded state');
+a.sim.resources.wood=20;b.sim.resources.wood=20;
 const road=a.sim.grid.filter(t=>!t.road&&!t.build&&t.type==='grass'&&a.sim.roadLand(t)).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz))[0];
 assert.ok(road);
 const path=g=>[g.sim.grid.find(t=>t.x===road.x&&t.z===road.z)];

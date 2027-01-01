@@ -41,7 +41,7 @@ check('FC9 live mature forest capacity drops with clearing, recovers only throug
  assert.equal(nextWildSeason(extinct).herds[0].population,0);
 });
 check('FC10 actual GameAPI hunter sites and production agree on live herd, no stale site cache',()=>{
- const {sim,api}=wild(),raw=readWild(sim),keys=raw.herds[0].habitatCellKeys;
+ const {sim,api}=wild();sim.resources.wood=60;const raw=readWild(sim),keys=raw.herds[0].habitatCellKeys;
  const sites=api.sites('hunter',sim.grid.length);assert.ok(sites.length>0);
  const [x,z,rot]=sites[0];assert.ok(sim.p2.jobs.hunter.canAssign({x,z,type:'hunter'}));
  const out=api.execute({type:'build',building:'hunter',x,z,rot});assert.ok(out.ok,JSON.stringify(out));
@@ -64,7 +64,7 @@ check('FC11 existing save owns mode and empty/extinct population, legacy non-emp
 });
 check('FC12 new-world default across six real seeds, actual paid hunter first delivery',()=>{
  for(const seed of [3,7,11,19,37,719]){
-  const {sim,api}=bootGame(seed,{tutorial:false});const before=readWild(sim);assert.equal(before.features.wildlife,true);assert.equal(api.observe().wildlife.mode,'herds');
+  const {sim,api}=bootGame(seed,{tutorial:false});sim.resources.wood=60;const before=readWild(sim);assert.equal(before.features.wildlife,true);assert.equal(api.observe().wildlife.mode,'herds');
   const [x,z,rot]=api.sites('hunter',1)[0],site=api.explain({building:'hunter',x,z,rot}).building.hunting;
   assert.ok(site.placeable&&site.ready&&site.radius===6.5);assert.equal(site.mode,'herds');
   sim.setMode('hunter');sim.rotation=rot;assert.ok(sim.showWorkRange(x,z).includes('鹿群 #'+site.selectedHerdId));

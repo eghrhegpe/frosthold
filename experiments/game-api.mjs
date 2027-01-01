@@ -95,7 +95,7 @@ globalThis.__sim = {
   getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, removeBoulder, completeSurfaceRock, surfaceRockRemaining, generateWorldTerrain, offerBuildingInputLot, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
   demolitionBlockReason(b,opts){return demolitionBlockReason(b,opts)}, demolishBuildingCore, buildingDemolishWoodRefund,
   fisheryStats, fisheryBatchYield, fisheryWaterTiles, fisheryRawWaterTiles, fisherWaterCount,
-  inspectDemolitionForTest(b){inspect(b);setSiteView('remove');return {pauseDisabled:$('siteToggle').disabled===true,disabled:$('demolish').disabled===true,hidden:$('openRemoval').hidden===true,text:$('inspectText').textContent};},
+  inspectDemolitionForTest(b){inspect(b);setSiteView('remove');return {pauseDisabled:$('siteToggle').disabled===true,disabled:$('demolish').disabled===true,hidden:$('openRemoval').hidden===true,text:$('removeHint').textContent};},
   clickDemolitionForTest(){return $('demolish').onclick();},
   withDemolitionReasonForTest(b,reason,fn){const original=demolitionBlockReason;demolitionBlockReason=(target,opts)=>target===b?reason:original(target,opts);try{return fn();}finally{demolitionBlockReason=original;}},
   productionJobOpen, productionJobStopped,

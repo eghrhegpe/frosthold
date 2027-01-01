@@ -93,7 +93,7 @@ const approx = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
 {
   const s = boot();
   check('F1.1 渔夫小屋定义存在且成本/占地/岗位符合契约',
-    s.buildingDefs.fisher && s.buildingDefs.fisher.cost.wood === 12 && s.buildingDefs.fisher.w === 2 && s.buildingDefs.fisher.d === 2 && s.buildingDefs.fisher.jobs === 2 && s.buildingDefs.fisher.recipe.outputs.food === 1,
+    s.buildingDefs.fisher && s.buildingDefs.fisher.cost.wood === 3 && s.buildingDefs.fisher.w === 2 && s.buildingDefs.fisher.d === 2 && s.buildingDefs.fisher.jobs === 2 && s.buildingDefs.fisher.recipe.outputs.food === 1,
     s.buildingDefs.fisher);
   check('F1.2 渔夫小屋模型已注册且 makeBuilding 可生成',
     s.listBuildingModels().includes('fisher') && typeof s.getBuildingModel('fisher') === 'function' && !!s.makeBuilding('fisher', 3, 4, 0, 1));

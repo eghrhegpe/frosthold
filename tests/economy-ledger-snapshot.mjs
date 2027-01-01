@@ -1,7 +1,7 @@
 // Observe actual world step samples and verify historical contents / replay without exemptions.
 import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
-const {sim,api,snapshot}=bootGame(37);
+const {sim,api,snapshot}=bootGame(37);sim.resources.foodTypes.grain=10;sim.resources.food=10;
 const root=snapshot.capture(), row=s=>s.runtime.timers.economyLedger[0];
 const original=JSON.stringify(row(root));
 assert.ok(row(root).stock.foodTypes&&Number.isFinite(row(root).stock.foodTypes.grain));

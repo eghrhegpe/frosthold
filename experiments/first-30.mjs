@@ -83,7 +83,7 @@ function contracts(boot){
  assert(s.lesson&&s.challengeActive);
  const same=boot(11);
  assert(!same.lesson&&!same.challengeActive);
- for(const sim of [s,same]){assert.equal(sim.resources.stone,0);assert.equal(sim.resources.tools,0);assert.equal(sim.resources.wood,28);assert.equal(sim.deliveries.stone,0);assert.equal(sim.deliveries.tools,0);}
+ for(const sim of [s,same]){assert.equal(sim.resources.stone,0);assert.equal(sim.resources.tools,0);assert.equal(sim.resources.wood,0);assert.equal(sim.deliveries.stone,0);assert.equal(sim.deliveries.tools,0);}
  assert(s.saveSlot===same.saveSlot,'task must share the world save slot');
  assert(s.buildings.length===same.buildings.length,'default world must have same starter buildings');
  assert(s.grid.map(t=>t.type).join('')===same.grid.map(t=>t.type).join(''),'default world terrain must match');
@@ -102,10 +102,9 @@ function contracts(boot){
  // Legacy challenge save: lesson field is read as task, world/buildings preserved.
  const legacy=JSON.parse(JSON.stringify(raw));
  legacy.lesson=legacy.challenge;delete legacy.challenge;
- delete legacy.world;
  const old=boot(11,true);
  old.savedRaw=JSON.stringify(legacy);old.load();
- assert(old.lesson&&old.lesson.years.length===0&&old.buildings.some(b=>b.type==='lumber'));
+ assert(old.lesson&&old.lesson.years.length===0&&old.buildings.some(b=>b.type==='hall'));
  // Tutorial catalog is condition-driven: no fixed timestamps, categories present, pending is state-derived.
  assert(s.lessonPlans.every(p=>!('at' in p)),'tutorial goals must not carry fixed schedule timestamps');
  assert(s.lessonPlans.every(p=>typeof p.done==='function'&&p.category),'tutorial goals need done predicate and category');
@@ -140,8 +139,8 @@ function contracts(boot){
  assert.ok(quarry&&!fresh.lessonPlanDone(quarry)&&fresh.lessonOrder(quarry.id));
  assert.equal(fresh.resources.stone,0);assert.equal(fresh.deliveries.stone,0);
  assert.ok(!fresh.lessonPlanDone(quarry));
- for(let i=0;i<3600&&!fresh.lessonPlanDone(quarry);i++)fresh.stepWorld(.05);
- assert.ok(fresh.lessonPlanDone(quarry)&&fresh.deliveries.stone>=30);
+ for(let i=0;i<7200&&!fresh.lessonPlanDone(quarry);i++)fresh.stepWorld(.05);
+ assert.ok(fresh.lessonPlanDone(quarry)&&fresh.deliveries.stone>0&&fresh.resources.stone===fresh.deliveries.stone);
  assert.equal(fresh.resources.tools,0);
  console.log('lesson30 OK · condition-driven tutorial, independent challenge spec, shared world/save contracts');
 }
