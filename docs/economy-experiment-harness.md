@@ -143,14 +143,17 @@ export function collect(world) { return world.metrics(); }
 | `industry-baseline` | 铁匠铺净产出、运输工时 | 全部 `src/**` + `build.mjs` + harness 运行时 + job 及其本地 import + 初始快照 + 参数/种子/时长/变体 | 引擎相关源码、快照、脚本或参数变化 |
 | `economy-experiment` | 多年人口、粮食、工具库存 | 在产业基准基础上再包含策略/场景与 runner 相关输入 | 世界规则、策略、场景或参数变化 |
 
-实现（`fingerprint.mjs`）：
+实现（`fingerprint.mjs`，缓存 schema=2）：
 
-- 所有输入按内容 SHA-256 哈希，canonical JSON 汇总成指纹 key；不依赖 git commit 号，因此只改文档/其他无关文件不会让结果失效。
-- **保守原则**：job 没声明 `cache.category/dependencies`、依赖文件缺失或不支持通配符时，不猜测依赖，退回全引擎+harness+脚本+快照+参数的完整指纹。
+- 所有输入按内容 SHA-256 哈希，canonical JSON 汇总成指纹 key；不依赖 git commit 号，因此只改文档/其他无关文件不会让结果失效。指纹同时记录运行环境 `{node, platform, arch}` 并纳入 key（不作为性能测量复用）。
+- **构建产物一致性**：worker 实际执行的是构建产物 `frosthold-threejs.html`，因此保守指纹同时包含其内容哈希；`runner` 计算指纹前和 worker 启动前都会调用 `node build.mjs --check`，构建产物缺失或落后于 `src/` 时直接报错，而不是出现“源码 B 的指纹 + 实际跑旧产物 A”的错误命中。
+- **保守原则**：job 没声明 `cache.category/dependencies`、声明依赖不存在/是通配符、或无法静态解析动态导入/文件读取时，不猜测依赖，退回全引擎+构建产物+harness/runner+脚本+快照+参数的完整指纹，并记录 `fallbackReason`。
+- **import 识别**：不是自研完整 JS 分析器。静态匹配 `import/export ... from`、副作用 `import '...'`、字面量 `import('...')` 和 `require('...')` 的本地相对模块并递归哈希；遇到非字面量动态 `import()`/`require()` 或 `readFile/readFileSync/createReadStream` 时标记 uncertain，扩大哈希到整个 `experiments/` 的代码/数据（除缓存/快照），宁多失效不误命中。
+- `runner.mjs` 也进入运行时指纹（它决定恢复快照、setup/run/collect 调用与参数传递的执行语义）；`benchmark.mjs`、`report.mjs` 与 `cache-contracts.mjs` 不进入业务结果指纹。
 - 快照文件参与哈希（内容变化即失效，不仅是文件名）；`variant` 名称、`params`、`seed`、`duration`、`extra.scenario` 都参与 key。
-- 缓存保存在 `experiments/.experiment-cache/<key前两位>/<key>.json`（已 gitignore，本地增量）；写入用临时文件 + rename 原子替换。缓存条目包含 `{schema,key,fingerprint,result}`。
-- 命中时 `runner` 不启动子进程，直接返回缓存结果并标记 `cache:{hit:true,key}`；`--refresh` 强制重跑，`--no-cache` 完全绕过缓存。
-- `cache-contracts.mjs` 已验证：相同输入同 key；参数/种子/变体/时长/快照内容变化均换 key；数学契约显式依赖只哈希声明文件；未声明依赖回退保守指纹；runner 第二次命中缓存且结果与首次一致（实测墙钟 0.2ms），`--refresh`/参数变化会重跑。
+- 缓存保存在 `experiments/.experiment-cache/<key前两位>/<key>.json`（已 gitignore，本地增量）；写入用临时文件 + rename 原子替换。缓存条目包含 `{schema,key,fingerprint,result}`；schema 版本变化后旧缓存自动忽略。
+- 命中时 `runner` 不启动子进程，结果标记 `timingSource:'cache'`、`cache:{hit:true,key,readMs,cachedTiming:{restoreMs,runMs,wallMs}}`；顶层的 `runMs/wallMs` 保留历史计算耗时，本次读取耗时看 `cache.readMs`（汇总看 `cache.readMs`），新执行任务标记 `timingSource:'executed'`。`--refresh` 强制重跑，`--no-cache` 完全绕过缓存。
+- `cache-contracts.mjs` 已验证：相同输入同 key；参数/种子/变体/时长/快照/构建产物内容变化均换 key；构建产物缺失报错；数学契约显式依赖只哈希声明文件，缺失/通配符依赖回退保守指纹；静态/动态字面量 import 依赖变化失效，不确定读取扩大范围并记录原因；runner 进入指纹；第二次命中记录读取耗时且结果与首次一致（实测墙钟约 0.2~0.3ms），`--refresh`/参数变化会重跑。
 
 ### 6.2 报告自动生成
 
@@ -160,7 +163,7 @@ export function collect(world) { return world.metrics(); }
 
 ## 7. 边界与未解决
 
-- `P50-pressure` 尚未生成：现有历史日程策略在 7 年内稳定在 10~16 人口，不满足 30+；需要先有后期增长/物流压力控制器，再补快照。接口与注册项已留好。
+- `P50-pressure` 尚未生成：现有历史日程策略在 7 年内稳定在 10~16 人口，不满足 30+；需要先有后期增长/物流压力控制器，再补快照。接口与注册项已留好。区分两种用途：**真实经营快照**（经济平衡/产业投资回报，必须由合法经营生成）与**合成承压快照**（仅用于 50/100 人 CPU、寻路、仓储吞吐性能测试，可构造但必须显式标注，不能拿来证明经济平衡）；不要用合成世界绕过经营平衡研究，也不要让性能测试被后期策略成熟度阻塞。
 - `P10-smithy` 快照口粮偏紧，不适合不经策略直接长跑 1 年以上；已在场景说明标注。
 - 并行按任务起子进程，每进程会各自加载一次构建产物（启动约 66ms、常驻内存约一个 Node 进程），并发数建议按机器内存设置。
 - 快照恢复验证了种子/材料版本/前沿版本一致才允许；跨版本源码变更后应重建快照或重新校验兼容性。

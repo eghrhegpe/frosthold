@@ -13,7 +13,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createWorld} from './world.mjs';
 import {loadScenario, scenarioPath} from './scenarios.mjs';
-import {computeFingerprint, jobCacheOptions, readCache, writeCache, defaultCacheDir} from './fingerprint.mjs';
+import {computeFingerprint, jobCacheOptions, readCache, writeCache, defaultCacheDir, assertBuildFresh} from './fingerprint.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -38,6 +38,7 @@ async function runSingle(args) {
   const scenario = args.scenario || job.defaults?.scenario || 'P30-industry';
   const duration = Number(args.duration ?? job.defaults?.duration ?? 120);
   const params = args.params ? JSON.parse(args.params) : {};
+  assertBuildFresh();
   const t0 = performance.now();
   const world = createWorld({seed, ...(job.boot || {}), ...(variant.boot || {})});
   const snapshot = loadScenario(scenario, seed).snapshot;
@@ -113,17 +114,28 @@ export async function runExperiment({
   }
   const started = performance.now();
   const results = [];
-  let cacheHits = 0, cacheMisses = 0;
+  let cacheHits = 0, cacheMisses = 0, cacheReadMs = 0;
   let cursor = 0;
+  const round1 = v => Math.round(v * 10) / 10;
   async function worker() {
     while (cursor < tasks.length) {
       const i = cursor++;
       const {args, fingerprint} = tasks[i];
       if (cache && !refresh) {
+        const readStart = performance.now();
         const hit = readCache(fingerprint.key, cacheDir);
+        const readMs = round1(performance.now() - readStart);
         if (hit) {
           cacheHits++;
-          results[i] = {...hit.result, cache: {hit: true, key: fingerprint.key}};
+          cacheReadMs += readMs;
+          results[i] = {
+            ...hit.result,
+            timingSource: 'cache',
+            cache: {
+              hit: true, key: fingerprint.key, readMs,
+              cachedTiming: {restoreMs: hit.result.restoreMs, runMs: hit.result.runMs, wallMs: hit.result.wallMs},
+            },
+          };
           continue;
         }
       }
@@ -132,13 +144,13 @@ export async function runExperiment({
         writeCache(fingerprint.key, fingerprint, fresh, cacheDir);
         cacheMisses++;
       }
-      results[i] = {...fresh, cache: cache ? {hit: false, key: fingerprint.key} : {enabled: false}};
+      results[i] = {...fresh, timingSource: 'executed', cache: cache ? {hit: false, key: fingerprint.key} : {enabled: false}};
     }
   }
   await Promise.all(Array.from({length: Math.max(1, Math.min(jobs, tasks.length))}, worker));
   const payload = {
     scenario: chosenScenario, duration: chosenDuration, variants: chosenVariants, seeds: chosenSeeds,
-    jobs, cache: {enabled: cache, refresh: !!refresh, hits: cacheHits, misses: cacheMisses, dir: cache ? path.relative(ROOT, cacheDir) : null},
+    jobs, cache: {enabled: cache, refresh: !!refresh, hits: cacheHits, misses: cacheMisses, readMs: round1(cacheReadMs), dir: cache ? path.relative(ROOT, cacheDir) : null},
     wallMs: Math.round((performance.now() - started) * 10) / 10, results,
   };
   if (out) {
