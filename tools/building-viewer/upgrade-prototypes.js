@@ -1,6 +1,6 @@
 // 只拼入独立建筑预览器。原型不进入游戏模型注册表、经济或存档。
 function installUpgradePrototypes() {
-  for (const [type, key, label, build] of [
+  for (const [type, key, label, build, accessPoints] of [
     ['mill', 'twinMillstones', '双磨盘水磨（预制）', twinMillstonesModel],
     ['bakery', 'coveredPrep', '备料面包房（预制）', coveredPrepBakeryModel],
     ['market', 'coveredStalls', '有棚市集（预制）', coveredStallsMarketModel],
@@ -13,13 +13,19 @@ function installUpgradePrototypes() {
     ['stonePit', 'derrickYard', '吊架采石场（预制）', derrickYardQuarryModel],
     ['tradingPost', 'coveredDock', '带顶卸货贸易站（预制）', coveredDockTradingPostModel],
     ['hunter', 'hideFrame', '晾皮狩猎小屋（预制）', hideFrameHunterModel],
+    ['lumber', 'timberCollect', '林边集材小屋（预制）', timberCollectForesterModel, [
+      {x:.5,z:-1.5,roles:['input'],penalty:0}, {x:.5,z:1.5,roles:['output'],penalty:0},
+    ]],
+    ['granary', 'millLoading', '带棚装卸粮仓（预制）', millLoadingGranaryModel, [
+      {x:-.5,z:1.5,roles:['input','output'],penalty:0},
+    ]],
   ]) {
     const base = getBuildingModel(type);
     registerBuildingModel(type, (g, ctx) => {
       if (ctx.variant === key) build(g, ctx, base);
       else base(g, ctx);
     });
-    registerBuildingVariant(type, key, { label, prototype: true });
+    registerBuildingVariant(type, key, { label, prototype: true, ...(accessPoints ? {accessPoints} : {}) });
   }
 }
 
@@ -571,4 +577,107 @@ function hideFrameHunterModel(g, { box, roofPart, gable, mats }) {
   box(.315,.069,.228,fur,-.499,.363,.662);
   box(.274,.048,.207,hide,-.47,.408,.679);
   for (const x of [-.812,-.242]) box(.15,.085,.139,mats.stone,x,.127,.849);
+}
+
+function timberCollectForesterModel(g, { box, roofPart, gable, mats }) {
+  const beam=cottagePaint(0x554231), cedar=cottagePaint(0x937451), tile=cottagePaint(0x536755);
+  const bark=cottagePaint(0x79573e), end=cottagePaint(0xd0a16b), stone=cottagePaint(0x858478);
+  g.add(createSoilPad({width:1.93,depth:1.93,thickness:.082,material:mats.soil}));
+
+  // 小屋只占左侧，主视觉是右侧贯通的集材棚。不是苗床，也没有第二个加工工位。
+  g.add(createStonePlinth({width:.78,depth:1.28,height:.14,material:stone,x:-.52,z:-.16}));
+  box(.74,.92,1.23,cedar,-.52,.602,-.16);
+  for (const x of [-.858,-.177]) for (const z of [-.746,.431]) box(.074,.929,.079,beam,x,.604,z);
+  for (const y of [.34,.62,.9]) box(.76,.038,1.24,beam,-.52,y,-.16);
+  gable(.74,1.23,1.064,.38,.057,cedar,tile,beam,-.52,-.16);
+  const door=createDoor({width:.294,height:.604,depth:.06,slabMaterial:beam,
+    handleMaterial:mats.gold,handleSize:.036,handleDepth:.028,handleX:.088,handleY:.31,handleZ:.042});
+  door.position.set(-.52,.142,.468); g.add(door);
+  box(.388,.073,.23,stone,-.52,.113,.547);
+  box(.23,.132,.045,beam,-.52,.911,.473);
+  box(.121,.026,.021,end,-.52,.918,.505);
+
+  // 两端开放，同一低货台供林侧卸下原木、路侧取走；台面与左侧的架木区分开。
+  const platform=(z,role)=>{
+    box(.77,.086,.31,stone,.514,.125,z).userData.auditPart=role;
+    for (const dx of [-.21,0,.21]) box(.197,.022,.264,cedar,.514+dx,.181,z);
+  };
+  platform(-.798,'forest-intake');
+  platform(.798,'road-pickup');
+  for (const x of [-.093,.857]) for (const z of [-.703,.705]) {
+    box(.13,.092,.14,stone,x,.133,z);
+    box(.085,.975,.085,beam,x,.662,z);
+    box(.069,.24,.068,cedar,x,1.022,z+(z>0?-.068:.068)).rotation.x=z>0?-.54:.54;
+  }
+  for (const x of [-.093,.857]) box(.107,.092,1.50,beam,x,1.142,.001);
+  for (const z of [-.704,.706]) box(1.052,.079,.079,beam,.382,1.129,z);
+  for (let i=0;i<6;i++) {
+    const x=-.074+i*.178;
+    roofPart(box(.182,.068,1.69,i%3===0?tile:cedar,x,1.274-x*.197,.003)).rotation.z=-.194;
+  }
+
+  // 垫木上的整木只有一个堆位。浅色截面朝路侧，不能误看成劈好的柴垛。
+  for (const z of [-.43,.31]) box(.51,.089,.102,beam,.19,.155,z);
+  for (const [x,y] of [[.05,.273],[.24,.273],[.137,.428]]) {
+    box(.178,.164,.996,bark,x,y,-.055);
+    for (const z of [-.558,.448]) box(.142,.127,.019,end,x,y,z);
+    box(.064,.055,.022,cedar,x+.016,y-.006,.461);
+  }
+  for (const z of [-.49,.355]) box(.084,.465,.081,beam,.362,.321,z);
+  box(.1,.10,.549,cedar,.798,.357,.09);
+  box(.09,.29,.079,beam,.798,.236,.298);
+}
+
+function millLoadingGranaryModel(g, { box, roofPart, gable, mats }) {
+  const stone=cottagePaint(0x817b70), beam=cottagePaint(0x58453a), board=cottagePaint(0xab8458);
+  const roof=cottagePaint(0x636c65), cladding=cottagePaint(0x9a703e), ochre=cottagePaint(0xd4ae62);
+  g.add(createSoilPad({width:1.94,depth:1.92,thickness:.082,material:mats.soil}));
+
+  // 保留高脚粮仓、麦穗标记和通风楼；仓体不做成高架升级的加高版本。
+  const cx=-.022,cz=-.302;
+  const piers=createStonePiers({spanX:1.34,spanZ:1.02,width:.226,depth:.22,height:.31,baseY:.08,material:stone});
+  piers.position.set(cx,0,cz); g.add(piers);
+  box(1.48,.95,1.13,board,cx,.845,cz);
+  box(1.55,.09,1.21,beam,cx,.38,cz);
+  for (const x of [-.746,.701]) for (const z of [-.847,.244]) box(.09,1.005,.09,beam,x,.866,z);
+  for (const y of [.552,.756,.964]) box(1.492,.029,1.14,cladding,cx,y,cz);
+  box(1.55,.094,1.173,ochre,cx,1.293,cz);
+  gable(1.47,1.13,1.325,.72,.064,board,roof,beam,cx,cz);
+  roofPart(box(.351,.283,.339,board,cx,2.09,cz-.045));
+  for (const y of [2.053,2.135]) roofPart(box(.28,.029,.02,beam,cx,y,cz+.13));
+  roofPart(box(.45,.075,.437,roof,cx,2.246,cz-.045));
+
+  const door=createDoor({width:.36,height:.682,depth:.069,slabMaterial:beam,
+    handleMaterial:mats.gold,handleSize:.042,handleDepth:.03,handleX:.109,handleY:.327,handleZ:.046});
+  door.position.set(-.492,.397,.286); g.add(door);
+  const signX=.11;
+  box(.264,.285,.047,beam,signX,1.60,.283);
+  box(.025,.238,.027,ochre,signX,1.603,.317);
+  for (const s of [-1,1]) for (let i=0;i<3;i++)
+    box(.082,.039,.028,ochre,signX+s*.052,1.536+i*.059,.318).rotation.z=s*.46;
+
+  // 同一前侧装卸面，从低踏板接到仓门；一侧放袋托，另一侧留净通道。
+  box(1.53,.118,.526,beam,-.022,.317,.555);
+  for (let i=0;i<7;i++) box(.213,.072,.519,i%3===0?cladding:board,-.698+i*.225,.38,.556);
+  box(.56,.076,.196,stone,-.494,.123,.862).userData.auditPart='mill-landing';
+  box(.503,.13,.292,board,-.494,.225,.736);
+  box(.489,.085,.146,board,-.494,.321,.692);
+  for (const x of [-.741,.69]) {
+    box(.093,.79,.094,beam,x,.777,.738);
+    box(.069,.236,.082,board,x,1.077,.63).rotation.x=-.52;
+  }
+  box(1.549,.08,.084,beam,-.023,1.17,.75);
+  for (let i=0;i<8;i++) {
+    const x=-.728+i*.20;
+    roofPart(box(.202,.054,.684,i%4===0?cladding:roof,x,1.29,.56)).rotation.x=.178;
+  }
+  roofPart(box(1.59,.079,.056,beam,-.025,1.231,.894));
+
+  box(.462,.071,.366,beam,.383,.465,.552);
+  for (const x of [.246,.499]) box(.076,.039,.271,board,x,.502,.55);
+  for (const [x,y,z,w,h,d] of [[.286,.607,.526,.225,.194,.251],[.497,.592,.583,.19,.163,.221],
+    [.333,.76,.499,.19,.135,.211]]) {
+    box(w,h,d,mats.sack,x,y,z);
+    box(w*.54,.034,d*.58,board,x,y+h/2+.012,z);
+  }
 }

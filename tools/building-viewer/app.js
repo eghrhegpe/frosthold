@@ -92,15 +92,20 @@ const accessArrowMaterial = new THREE.MeshBasicMaterial({ color: 0xf4eee0, toneM
 const accessRoles = {
   worker: { material: new THREE.MeshBasicMaterial({ color: 0x52decc, toneMapped: false }), geometry: new THREE.CylinderGeometry(.108, .108, .014, 20) },
   cargo: { material: new THREE.MeshBasicMaterial({ color: 0xffbd59, toneMapped: false }), geometry: boxGeo(.188, .014, .188) },
+  input: { material: new THREE.MeshBasicMaterial({ color: 0x99cfff, toneMapped: false }), geometry: boxGeo(.155, .014, .155).clone().rotateY(Math.PI / 4) },
+  output: { material: new THREE.MeshBasicMaterial({ color: 0xffbd59, toneMapped: false }), geometry: boxGeo(.188, .014, .188) },
 };
 const accessArrow = new THREE.ConeGeometry(.088, .15, 3).rotateX(-Math.PI / 2);
+
+function selectedAccessPoints() {
+  return getBuildingVariants(viewerState.type).find(v => v.key === viewerState.variant)?.accessPoints ?? [];
+}
 
 function rebuildAccessMarkers() {
   accessGroup.clear();
   accessGroup.position.copy(model.position);
   accessGroup.rotation.copy(model.rotation);
-  const variant = getBuildingVariants(viewerState.type).find(v => v.key === viewerState.variant);
-  for (const point of variant?.accessPoints ?? []) {
+  for (const point of selectedAccessPoints()) {
     const marker = new THREE.Group();
     marker.position.set(point.x, .045, point.z);
     marker.rotation.y = point.z > 0 ? 0 : Math.PI;
@@ -290,7 +295,9 @@ function syncUI() {
   $('chkGround').checked = viewerState.ground;
   $('chkShadow').checked = viewerState.shadow;
   $('chkAccess').checked = viewerState.access;
-  $('accessLegend').hidden = viewerState.type !== VIEWER_APARTMENT;
+  const roles = new Set(selectedAccessPoints().flatMap(point => point.roles));
+  $('accessLegend').hidden = roles.size === 0;
+  for (const item of $('accessLegend').querySelectorAll('[data-role]')) item.hidden = !roles.has(item.dataset.role);
   for (const b of document.querySelectorAll('#rotBtns button')) b.classList.toggle('on', Number(b.dataset.rot) === viewerState.rot);
   document.body.classList.toggle('no-ui', !viewerState.ui);
   updateHud();
