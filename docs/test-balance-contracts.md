@@ -59,7 +59,8 @@ Frosthold 的测试把三类知识混在了一起：
 | `tests/balance-contracts.mjs` | 6/6 |
 | `tests/gather-speed.mjs` | 11/11 |
 | `tests/forest-food-visibility.mjs` | 4/4 |
-| `tests/forest-food-capacity.mjs` | 14/14（每树 0.75、每林格 2；FC8–FC14 覆盖默认鹿群/历史林猎兼容） |
+| `tests/forest-food-capacity.mjs` | 7/7（每树 0.75、每林格 2，共享额度/陈旧票据/旧档） |
+| `tests/wildlife-herd-contract.mjs` | 7/7（FC8–FC14 鹿群/栖息地/历史林猎兼容，已去重） |
 | `tests/test-plan.mjs` | 40/40（含 `forest-food-capacity` 14/14 与挑战证据契约校验） |
 | `tests/core.mjs` | **524/524**（180.4s，426 次 boot；含 T6.4a/T6.4 当前生存契约与历史参考、T9.2/T9.5/T10.5） |
 
