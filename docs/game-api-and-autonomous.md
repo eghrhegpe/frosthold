@@ -183,3 +183,17 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 - 连片耕地已改走 `GameAPI.buildArea`：64 格中位从 201.3ms 降到 8.8ms（复跑 9.2ms，约 22–23×），全局检查一次、逐格局部检查并复用统一 `placeBuilding`，顺序部分成功语义与逐格 build 完整状态一致；批量提交后浏览器仍停留在放置模式并可继续预览下一块（见 `docs/plot-batch-benchmark.md`）。
 - 历史 `tests/touch_browser.py` 已退役（由 Git 保存）：其仍使用 `[data-mobile-tool]` / `#mobileToolInfo` 旧选择器，且假设道路确认后立即成为 `t.road`、未考虑起始道路；旧版 `tools/test-matrix.json` 的 `browser` 组还向它传入脚本不接受的 HTML 位置参数。当前交互契约已迁移至 `tests/scenarios/s46_interaction_contracts.py`，并由 `s44`/`s45`/`s46` 覆盖当前移动端与统一拆除流程。
 - 旧实验 loader `village-depth.mjs` / `five-village-experience.mjs` 已修复 seed 注入；旧 `docs/village-depth.md` 归档数字需注意是修复前结果。
+
+
+### 正式早霜覆盖
+
+正常世界与五年挑战共用秋末早霜：80 秒预警，86 秒尚未收割且未覆盖的作物
+产量减半；入冬未收仍全损。 `GameAPI.observe().frost`、`legalActions()` 的
+`coverFrost` 报价给出当前可覆盖畦数、木材成本和阻塞原因。
+`GameAPI.execute({type:'coverFrost'})` 与总览按钮共用事务，每畦耗 1 可用木材，
+资金不足、已覆盖、窗口结束均不扣费，不改变其他农业规则。
+
+原实验开关键只在旧档迁移读取并删除：已开始的旧无早霜秋季（以及历史已过降霜时刻
+但无结算记录的旧档）不会追溯减产，下个秋季自动执行正式机制；
+既有早霜记录、覆盖状态、损失与库存保持。新档使用 `resources.frost.rulesVersion`，
+不再有实验开关。这不是长期平衡验证。
