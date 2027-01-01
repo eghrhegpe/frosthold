@@ -173,7 +173,7 @@ function renderPage(){
   if(activePage==='land'){
    const section=[...content.querySelectorAll('.pageSection')].find(el=>el.textContent.trim()==='土地工具');
    if(section){let node=section.nextElementSibling;section.remove();while(node&&!node.classList.contains('pageSection')){const next=node.nextElementSibling;if(node.querySelector('[data-mode]'))node.remove();node=next}}
-   const shortcut=document.createElement('div');shortcut.className='pageActions';shortcut.innerHTML='<button data-open-build-group="land">打开土地工具</button>';
+   const shortcut=document.createElement('div');shortcut.className='pageActions';shortcut.innerHTML='<button data-open-build-group="land">打开土地工具</button><button data-traffic-heat="1">'+(trafficHeatOn?'关闭交通热力':'交通热力')+'</button>';
    const stats=content.querySelector('.statGrid');if(stats)stats.after(shortcut);else content.prepend(shortcut);
   }
   if(tools&&mobileToolDetails)managedCard()?.setAttribute('aria-current','true');
