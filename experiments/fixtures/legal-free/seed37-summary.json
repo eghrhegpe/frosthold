@@ -1,0 +1,1485 @@
+{
+  "schema": 1,
+  "recordedSource": "c32f90fc35ffde9b9f1a9d87221fc9e76d721d8d",
+  "sourceSha256": "8ed653c205287479630516461f7563b7afed465012c3277d2b9782428c9f233a",
+  "seed": 37,
+  "world": {
+    "seed": 37,
+    "width": 22,
+    "height": 22
+  },
+  "years": 5,
+  "horizon": 1800,
+  "executedSeconds": 1800,
+  "actualTicks": 36000,
+  "actualWallSeconds": 48.50810019000001,
+  "target": 8,
+  "assessment": {
+    "structure": true,
+    "survival": true,
+    "industry": true,
+    "targetYear": true,
+    "ok": true
+  },
+  "firstTool": 338.9000000000428,
+  "recipeFailures": 0,
+  "eventContinuity": true,
+  "deliveryMonotonic": true,
+  "actionCount": 17,
+  "advanceCount": 360,
+  "nativeEventCount": 21,
+  "actions": [
+    {
+      "t": 0,
+      "action": {
+        "type": "build",
+        "building": "gather",
+        "x": 4,
+        "z": 5,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "口粮年需求 40、现库存 86，且无已完工采集小屋：先补非季节口粮来源（采集小屋 10木；选址 4,5）",
+      "pop": 5,
+      "food": 86,
+      "wood": 28,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 12,
+          "building": "gather",
+          "x": 4,
+          "z": 5,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 86,
+        "wood": 28,
+        "stone": 0,
+        "pop": 5
+      }
+    },
+    {
+      "t": 15,
+      "action": {
+        "type": "build",
+        "building": "woodcutter",
+        "x": 2,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "冬季木柴目标 5.4、现库存 12，且无已完工劈柴场：先补木柴来源（劈柴场 15木；选址 2,4）",
+      "pop": 5,
+      "food": 84.65,
+      "wood": 18,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 13,
+          "building": "woodcutter",
+          "x": 2,
+          "z": 4,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 84.65,
+        "wood": 18,
+        "stone": 0,
+        "pop": 5
+      }
+    },
+    {
+      "t": 75,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -3,
+        "z": 0,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "春播窗口内预留足量田地，不把秋冬临时加田当本季粮（单格耕地 0木；选址 -3,0）",
+      "pop": 5,
+      "food": 79.25,
+      "wood": 21,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 14,
+          "building": "plot",
+          "x": -3,
+          "z": 0,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 79.25,
+        "wood": 21,
+        "stone": 0,
+        "pop": 5
+      }
+    },
+    {
+      "t": 90,
+      "action": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 12,
+            "z": 6
+          },
+          {
+            "x": 15,
+            "z": 9
+          }
+        ]
+      },
+      "ok": true,
+      "error": "",
+      "reason": "下一合法产业缺石，先做少量实物采石",
+      "pop": 5,
+      "food": 77.9,
+      "wood": 25,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "tool": "quarry",
+          "queued": 2,
+          "cells": [
+            {
+              "x": 12,
+              "z": 6,
+              "stone": 5,
+              "wood": 0
+            },
+            {
+              "x": 15,
+              "z": 9,
+              "stone": 5,
+              "wood": 0
+            }
+          ]
+        }
+      },
+      "before": {
+        "food": 77.9,
+        "wood": 25,
+        "stone": 0,
+        "pop": 5
+      }
+    },
+    {
+      "t": 135,
+      "action": {
+        "type": "build",
+        "building": "mine",
+        "x": 4,
+        "z": 2,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "口粮安全，补齐当前缺失的工具产业链（矿场 20木 10石；选址 4,2）",
+      "pop": 5,
+      "food": 73.85,
+      "wood": 33,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 15,
+          "building": "mine",
+          "x": 4,
+          "z": 2,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 73.85,
+        "wood": 33,
+        "stone": 10,
+        "pop": 5
+      }
+    },
+    {
+      "t": 210,
+      "action": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 8,
+            "z": 15
+          }
+        ]
+      },
+      "ok": true,
+      "error": "",
+      "reason": "下一合法产业缺石，先做少量实物采石",
+      "pop": 5,
+      "food": 55.1,
+      "wood": 25,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "tool": "quarry",
+          "queued": 1,
+          "cells": [
+            {
+              "x": 8,
+              "z": 15,
+              "stone": 5,
+              "wood": 0
+            }
+          ]
+        }
+      },
+      "before": {
+        "food": 55.1,
+        "wood": 25,
+        "stone": 5,
+        "pop": 5
+      }
+    },
+    {
+      "t": 255,
+      "action": {
+        "type": "clearCells",
+        "tool": "quarry",
+        "cells": [
+          {
+            "x": 16,
+            "z": 10
+          }
+        ]
+      },
+      "ok": true,
+      "error": "",
+      "reason": "下一合法产业缺石，先做少量实物采石",
+      "pop": 5,
+      "food": 99.05,
+      "wood": 29,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "tool": "quarry",
+          "queued": 1,
+          "cells": [
+            {
+              "x": 16,
+              "z": 10,
+              "stone": 5,
+              "wood": 0
+            }
+          ]
+        }
+      },
+      "before": {
+        "food": 99.05,
+        "wood": 29,
+        "stone": 5,
+        "pop": 5
+      }
+    },
+    {
+      "t": 270,
+      "action": {
+        "type": "build",
+        "building": "blacksmith",
+        "x": 0,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "口粮安全，补齐当前缺失的工具产业链（铁匠铺 25木 10石；选址 0,4）",
+      "pop": 5,
+      "food": 103.7,
+      "wood": 29,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 16,
+          "building": "blacksmith",
+          "x": 0,
+          "z": 4,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 103.7,
+        "wood": 29,
+        "stone": 10,
+        "pop": 5
+      }
+    },
+    {
+      "t": 330,
+      "action": {
+        "type": "clearCells",
+        "tool": "fell",
+        "cells": [
+          {
+            "x": 10,
+            "z": 6
+          }
+        ]
+      },
+      "ok": true,
+      "error": "",
+      "reason": "下一工程缺木，只清理采集/护林圈外地块",
+      "pop": 5,
+      "food": 93.2,
+      "wood": 16,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "tool": "fell",
+          "queued": 1,
+          "cells": [
+            {
+              "x": 10,
+              "z": 6,
+              "stone": 0,
+              "wood": 6
+            }
+          ]
+        }
+      },
+      "before": {
+        "food": 93.2,
+        "wood": 16,
+        "stone": 5,
+        "pop": 5
+      }
+    },
+    {
+      "t": 360,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -4,
+        "z": 0,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "春播窗口内预留足量田地，不把秋冬临时加田当本季粮（单格耕地 0木；选址 -4,0）",
+      "pop": 5,
+      "food": 87.95,
+      "wood": 24,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 17,
+          "building": "plot",
+          "x": -4,
+          "z": 0,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 87.95,
+        "wood": 24,
+        "stone": 5,
+        "pop": 5
+      }
+    },
+    {
+      "t": 375,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -5,
+        "z": 0,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "春播窗口内预留足量田地，不把秋冬临时加田当本季粮（单格耕地 0木；选址 -5,0）",
+      "pop": 5,
+      "food": 74.6,
+      "wood": 26,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 18,
+          "building": "plot",
+          "x": -5,
+          "z": 0,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 74.6,
+        "wood": 26,
+        "stone": 5,
+        "pop": 5
+      }
+    },
+    {
+      "t": 390,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -3,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "春播窗口内预留足量田地，不把秋冬临时加田当本季粮（单格耕地 0木；选址 -3,4）",
+      "pop": 5,
+      "food": 73.25,
+      "wood": 26,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 19,
+          "building": "plot",
+          "x": -3,
+          "z": 4,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 73.25,
+        "wood": 26,
+        "stone": 5,
+        "pop": 5
+      }
+    },
+    {
+      "t": 405,
+      "action": {
+        "type": "build",
+        "building": "plot",
+        "x": -4,
+        "z": 4,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "春播窗口内预留足量田地，不把秋冬临时加田当本季粮（单格耕地 0木；选址 -4,4）",
+      "pop": 5,
+      "food": 71.9,
+      "wood": 26,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 20,
+          "building": "plot",
+          "x": -4,
+          "z": 4,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 71.9,
+        "wood": 26,
+        "stone": 5,
+        "pop": 5
+      }
+    },
+    {
+      "t": 720,
+      "action": {
+        "type": "setStopAt",
+        "buildingId": 13,
+        "value": 10
+      },
+      "ok": true,
+      "error": "",
+      "reason": "扩屋前先预留新增住宅冬柴",
+      "pop": 5,
+      "food": 107.9,
+      "wood": 64,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 13,
+          "stopAt": 10
+        }
+      },
+      "before": {
+        "food": 107.9,
+        "wood": 64,
+        "stone": 5,
+        "pop": 5
+      }
+    },
+    {
+      "t": 765,
+      "action": {
+        "type": "build",
+        "building": "house",
+        "x": 4,
+        "z": 0,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "人口接近现有容量、已造出工具、粮食预测与新增冬柴安全（民居 25木；选址 4,0）",
+      "pop": 5,
+      "food": 91.85,
+      "wood": 72,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 21,
+          "building": "house",
+          "x": 4,
+          "z": 0,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 91.85,
+        "wood": 72,
+        "stone": 5,
+        "pop": 5
+      }
+    },
+    {
+      "t": 915,
+      "action": {
+        "type": "build",
+        "building": "gather",
+        "x": 6,
+        "z": -1,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "粮食预测不足，选另一具实际林食额度的位置（采集小屋 10木；选址 6,-1）",
+      "pop": 8,
+      "food": 44.05,
+      "wood": 71,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 22,
+          "building": "gather",
+          "x": 6,
+          "z": -1,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 44.05,
+        "wood": 71,
+        "stone": 5,
+        "pop": 8
+      }
+    },
+    {
+      "t": 1680,
+      "action": {
+        "type": "build",
+        "building": "granary",
+        "x": 2,
+        "z": 6,
+        "rot": 0
+      },
+      "ok": true,
+      "error": "",
+      "reason": "实际仓容紧张，补仓后再扩田（粮仓 20木；选址 2,6）",
+      "pop": 8,
+      "food": 225.16,
+      "wood": 235,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 23,
+          "building": "granary",
+          "x": 2,
+          "z": 6,
+          "rot": 0
+        }
+      },
+      "before": {
+        "food": 225.16,
+        "wood": 235,
+        "stone": 5,
+        "pop": 8
+      }
+    }
+  ],
+  "initial": {
+    "label": "fresh",
+    "time": 0,
+    "year": 1,
+    "season": 0,
+    "pop": 5,
+    "cap": 5,
+    "health": 85,
+    "food": 86,
+    "wood": 28,
+    "stone": 0,
+    "ore": 0,
+    "tools": 0,
+    "fuel": 12,
+    "fuelTarget": 5.4,
+    "grain": 36,
+    "storage": 0.319,
+    "idle": 5,
+    "physical": {
+      "food": 86,
+      "flour": 0,
+      "firewood": 12,
+      "tools": 0,
+      "clothes": 0,
+      "wood": 28,
+      "ore": 0,
+      "leather": 0,
+      "stone": 0
+    },
+    "delivery": {
+      "food": 0,
+      "flour": 0,
+      "wood": 0,
+      "stone": 0,
+      "firewood": 0,
+      "ore": 0,
+      "tools": 0,
+      "leather": 0,
+      "clothes": 0
+    },
+    "trees": {
+      "mature": 189,
+      "stumps": 0,
+      "saplings": 0
+    },
+    "wildlife": {
+      "mode": "herds",
+      "herds": [
+        {
+          "id": 1,
+          "species": "deer",
+          "population": 12,
+          "capacity": 15,
+          "harvestFloor": 4
+        }
+      ],
+      "ledger": {
+        "initialPopulation": 12,
+        "births": 0,
+        "deaths": 0,
+        "harvests": 0
+      }
+    },
+    "plots": 9,
+    "buildings": [
+      {
+        "id": 1,
+        "type": "hall",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 0,
+        "z": 0
+      },
+      {
+        "id": 11,
+        "type": "lumber",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 8,
+        "z": -3
+      }
+    ]
+  },
+  "end": {
+    "label": "year",
+    "time": 1800,
+    "year": 6,
+    "season": 0,
+    "pop": 8,
+    "cap": 8,
+    "health": 100,
+    "food": 252.39,
+    "wood": 245,
+    "stone": 15,
+    "ore": 0,
+    "tools": 7,
+    "fuel": 15.28,
+    "fuelTarget": 8.64,
+    "grain": 100.78,
+    "storage": 0.647,
+    "idle": 4,
+    "physical": {
+      "food": 252.3943,
+      "flour": 0,
+      "firewood": 15.28,
+      "tools": 7,
+      "clothes": 0,
+      "wood": 257,
+      "ore": 0,
+      "leather": 0,
+      "stone": 15
+    },
+    "delivery": {
+      "food": 180.5,
+      "flour": 0,
+      "wood": 384,
+      "stone": 35,
+      "firewood": 40,
+      "ore": 28,
+      "tools": 14,
+      "leather": 0,
+      "clothes": 0,
+      "rawGrain": 390
+    },
+    "trees": {
+      "mature": 186,
+      "stumps": 2,
+      "saplings": 31
+    },
+    "wildlife": {
+      "mode": "herds",
+      "herds": [
+        {
+          "id": 1,
+          "species": "deer",
+          "population": 13,
+          "capacity": 13,
+          "harvestFloor": 4
+        }
+      ],
+      "ledger": {
+        "initialPopulation": 12,
+        "births": 3,
+        "deaths": 2,
+        "harvests": 0
+      }
+    },
+    "plots": 14,
+    "buildings": [
+      {
+        "id": 1,
+        "type": "hall",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 0,
+        "z": 0
+      },
+      {
+        "id": 11,
+        "type": "lumber",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 8,
+        "z": -3
+      },
+      {
+        "id": 12,
+        "type": "gather",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 4,
+        "z": 5
+      },
+      {
+        "id": 13,
+        "type": "woodcutter",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 2,
+        "z": 4
+      },
+      {
+        "id": 15,
+        "type": "mine",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 4,
+        "z": 2
+      },
+      {
+        "id": 16,
+        "type": "blacksmith",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 0,
+        "z": 4
+      },
+      {
+        "id": 21,
+        "type": "house",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 4,
+        "z": 0
+      },
+      {
+        "id": 22,
+        "type": "gather",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 6,
+        "z": -1
+      },
+      {
+        "id": 23,
+        "type": "granary",
+        "progress": 1,
+        "active": true,
+        "priority": 1,
+        "x": 2,
+        "z": 6
+      }
+    ]
+  },
+  "fullYears": [
+    {
+      "year": 1,
+      "periods": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seconds": 359.9999999999881,
+      "populationSeconds": 1800,
+      "readySeconds": 1800,
+      "counts": {
+        "work": 864.6000000000596,
+        "walk": 174.14999999999827,
+        "haul": 421.099999999995,
+        "wait": 5.249999999999998,
+        "idle": 334.8999999999895,
+        "other": 0
+      },
+      "recipeCalls": 12,
+      "recipeFailures": 0,
+      "unverifiedRecipes": 47,
+      "heatBurn": 5.400000000000205,
+      "heatDemand": 5.400000000000094,
+      "heatShortfallSeconds": 0,
+      "foodShortfallSeconds": 0,
+      "toolWearLoss": 0,
+      "consumed": {
+        "daily": 40.04999999999992,
+        "unspecified": 0,
+        "raid": 12
+      },
+      "foodRequested": {
+        "daily": 40.04999999999992,
+        "unspecified": 0,
+        "raid": 12
+      },
+      "commodityProduction": {
+        "lumber:wood:": 56,
+        "clearing:wood:": 18,
+        "gather:food:vegetable": 6,
+        "quarry:stone:": 20,
+        "clearing:stone:": 5,
+        "farm:rawGrain:grain": 54,
+        "mine:ore:": 9,
+        "blacksmith:tool:": 3
+      },
+      "commodityDelivered": {
+        "lumber:wood": 56,
+        "clearing:wood": 14,
+        "quarry:stone": 20,
+        "clearing:stone": 5,
+        "plot:rawGrain": 54,
+        "mine:ore": 7,
+        "blacksmith:tools": 2
+      },
+      "complete": true,
+      "closure": 4.229150363244116e-11,
+      "minPopulation": 5,
+      "minFood": 54.082999999999245,
+      "minHealth": 85
+    },
+    {
+      "year": 2,
+      "periods": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seconds": 359.9999999999881,
+      "populationSeconds": 1800,
+      "readySeconds": 1800,
+      "counts": {
+        "work": 556.2499999999976,
+        "walk": 293.1999999999919,
+        "haul": 334.1999999999998,
+        "wait": 4.249999999999999,
+        "idle": 612.1000000000232,
+        "other": 0
+      },
+      "recipeCalls": 13,
+      "recipeFailures": 0,
+      "unverifiedRecipes": 48,
+      "heatBurn": 5.400000000000116,
+      "heatDemand": 5.400000000000094,
+      "heatShortfallSeconds": 0,
+      "foodShortfallSeconds": 0,
+      "toolWearLoss": 1,
+      "consumed": {
+        "daily": 40.04999999999992,
+        "raid": 24,
+        "unspecified": 0
+      },
+      "foodRequested": {
+        "daily": 40.04999999999992,
+        "raid": 24,
+        "unspecified": 0
+      },
+      "commodityProduction": {
+        "blacksmith:tool:": 5,
+        "mine:ore:": 7,
+        "lumber:wood:": 48,
+        "farm:rawGrain:grain": 84,
+        "woodcutter:firewood:": 4
+      },
+      "commodityDelivered": {
+        "mine:ore": 9,
+        "blacksmith:tools": 6,
+        "clearing:wood": 4,
+        "lumber:wood": 48,
+        "plot:rawGrain": 84,
+        "woodcutter:firewood": 4
+      },
+      "complete": true,
+      "closure": 1.2732925824820995e-11,
+      "minPopulation": 5,
+      "minFood": 43.56049999999668,
+      "minHealth": 85
+    },
+    {
+      "year": 3,
+      "periods": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seconds": 359.9999999999881,
+      "populationSeconds": 2533.6499999999323,
+      "readySeconds": 2443.6499999999596,
+      "counts": {
+        "work": 590.5000000000178,
+        "walk": 275.1499999999924,
+        "haul": 506.750000000023,
+        "wait": 351.69999999998856,
+        "idle": 719.5500000000727,
+        "other": 89.99999999999703
+      },
+      "recipeCalls": 12,
+      "recipeFailures": 0,
+      "unverifiedRecipes": 48,
+      "heatBurn": 8.639999999999942,
+      "heatDemand": 8.64000000000018,
+      "heatShortfallSeconds": 0,
+      "foodShortfallSeconds": 0,
+      "toolWearLoss": 1,
+      "consumed": {
+        "daily": 57.8456999999987,
+        "raid": 24,
+        "unspecified": 0,
+        "growth": 30
+      },
+      "foodRequested": {
+        "daily": 57.8456999999987,
+        "raid": 24,
+        "unspecified": 0,
+        "growth": 30
+      },
+      "commodityProduction": {
+        "woodcutter:firewood:": 24,
+        "lumber:wood:": 76,
+        "mine:ore:": 4,
+        "blacksmith:tool:": 2,
+        "farm:rawGrain:grain": 84,
+        "clearing:wood:": 2,
+        "gather:food:fruit": 3,
+        "gather:food:vegetable": 19.75
+      },
+      "commodityDelivered": {
+        "mine:ore": 4,
+        "lumber:wood": 72,
+        "woodcutter:firewood": 16,
+        "blacksmith:tools": 2,
+        "plot:rawGrain": 84,
+        "clearing:wood": 2,
+        "gather:food": 22.75
+      },
+      "complete": true,
+      "closure": 1.5870682545937598e-10,
+      "minPopulation": 5,
+      "minFood": 40.411099999987464,
+      "minHealth": 85
+    },
+    {
+      "year": 4,
+      "periods": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seconds": 359.9999999999881,
+      "populationSeconds": 2879.999999999905,
+      "readySeconds": 2879.999999999905,
+      "counts": {
+        "work": 656.6500000000178,
+        "walk": 356.5999999999906,
+        "haul": 610.550000000009,
+        "wait": 369.99999999998755,
+        "idle": 886.2000000000891,
+        "other": 0
+      },
+      "recipeCalls": 9,
+      "recipeFailures": 0,
+      "unverifiedRecipes": 72,
+      "heatBurn": 8.639999999999922,
+      "heatDemand": 8.64000000000018,
+      "heatShortfallSeconds": 0,
+      "foodShortfallSeconds": 0,
+      "toolWearLoss": 2,
+      "consumed": {
+        "daily": 64.07999999999787,
+        "raid": 24
+      },
+      "foodRequested": {
+        "daily": 64.07999999999787,
+        "raid": 24
+      },
+      "commodityProduction": {
+        "mine:ore:": 4,
+        "gather:food:vegetable": 52,
+        "lumber:wood:": 96,
+        "blacksmith:tool:": 2,
+        "gather:food:fruit": 15.75,
+        "woodcutter:firewood:": 12,
+        "farm:rawGrain:grain": 84
+      },
+      "commodityDelivered": {
+        "lumber:wood": 96,
+        "mine:ore": 4,
+        "gather:food": 67.75,
+        "blacksmith:tools": 2,
+        "woodcutter:firewood": 12,
+        "plot:rawGrain": 84
+      },
+      "complete": true,
+      "closure": 1.8917489796876907e-10,
+      "minPopulation": 8,
+      "minFood": 92.15349999999663,
+      "minHealth": 96.16664376531722
+    },
+    {
+      "year": 5,
+      "periods": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seconds": 359.9999999999881,
+      "populationSeconds": 2879.999999999905,
+      "readySeconds": 2879.999999999905,
+      "counts": {
+        "work": 725.9000000000318,
+        "walk": 426.2499999999861,
+        "haul": 770.0000000000528,
+        "wait": 260.39999999999225,
+        "idle": 697.4500000000551,
+        "other": 0
+      },
+      "recipeCalls": 6,
+      "recipeFailures": 0,
+      "unverifiedRecipes": 75,
+      "heatBurn": 8.639999999999961,
+      "heatDemand": 8.64000000000018,
+      "heatShortfallSeconds": 0,
+      "foodShortfallSeconds": 0,
+      "toolWearLoss": 3,
+      "consumed": {
+        "daily": 64.07999999999787,
+        "raid": 24,
+        "unspecified": 0
+      },
+      "foodRequested": {
+        "daily": 64.07999999999787,
+        "raid": 24,
+        "unspecified": 0
+      },
+      "commodityProduction": {
+        "lumber:wood:": 92,
+        "gather:food:vegetable": 66,
+        "mine:ore:": 4,
+        "gather:food:fruit": 18,
+        "blacksmith:tool:": 2,
+        "farm:rawGrain:grain": 84,
+        "clearing:stone:": 10
+      },
+      "commodityDelivered": {
+        "lumber:wood": 92,
+        "mine:ore": 4,
+        "gather:food": 90,
+        "blacksmith:tools": 2,
+        "plot:rawGrain": 84,
+        "woodcutter:firewood": 8,
+        "clearing:stone": 10
+      },
+      "complete": true,
+      "closure": 2.1327650756575167e-10,
+      "minPopulation": 8,
+      "minFood": 156.72990000001812,
+      "minHealth": 99.99894661127546
+    }
+  ],
+  "annualCheckpoints": [
+    {
+      "label": "year",
+      "time": 360,
+      "year": 2,
+      "season": 0,
+      "pop": 5,
+      "cap": 5,
+      "health": 85,
+      "food": 87.95,
+      "wood": 24,
+      "stone": 5,
+      "ore": 1,
+      "tools": 2,
+      "fuel": 6.6,
+      "fuelTarget": 5.4,
+      "grain": 54.83,
+      "storage": 0.326,
+      "idle": 1,
+      "physical": {
+        "food": 93.95,
+        "flour": 0,
+        "firewood": 6.6,
+        "tools": 3,
+        "clothes": 0,
+        "wood": 29,
+        "ore": 3,
+        "leather": 0,
+        "stone": 5
+      },
+      "delivery": {
+        "food": 0,
+        "flour": 0,
+        "wood": 70,
+        "stone": 25,
+        "firewood": 0,
+        "ore": 7,
+        "tools": 2,
+        "leather": 0,
+        "clothes": 0,
+        "rawGrain": 54
+      },
+      "trees": {
+        "mature": 166,
+        "stumps": 2,
+        "saplings": 31
+      },
+      "wildlife": {
+        "mode": "herds",
+        "herds": [
+          {
+            "id": 1,
+            "species": "deer",
+            "population": 13,
+            "capacity": 13,
+            "harvestFloor": 4
+          }
+        ],
+        "ledger": {
+          "initialPopulation": 12,
+          "births": 3,
+          "deaths": 2,
+          "harvests": 0
+        }
+      },
+      "plots": 10
+    },
+    {
+      "label": "year",
+      "time": 720,
+      "year": 3,
+      "season": 0,
+      "pop": 5,
+      "cap": 5,
+      "health": 85,
+      "food": 107.9,
+      "wood": 64,
+      "stone": 5,
+      "ore": 0,
+      "tools": 7,
+      "fuel": 5.2,
+      "fuelTarget": 5.4,
+      "grain": 77.61,
+      "storage": 0.4,
+      "idle": 1,
+      "physical": {
+        "food": 113.9,
+        "flour": 0,
+        "firewood": 5.2,
+        "tools": 7,
+        "clothes": 0,
+        "wood": 70,
+        "ore": 0,
+        "leather": 0,
+        "stone": 5
+      },
+      "delivery": {
+        "food": 0,
+        "flour": 0,
+        "wood": 122,
+        "stone": 25,
+        "firewood": 4,
+        "ore": 16,
+        "tools": 8,
+        "leather": 0,
+        "clothes": 0,
+        "rawGrain": 138
+      },
+      "trees": {
+        "mature": 183,
+        "stumps": 0,
+        "saplings": 38
+      },
+      "wildlife": {
+        "mode": "herds",
+        "herds": [
+          {
+            "id": 1,
+            "species": "deer",
+            "population": 13,
+            "capacity": 13,
+            "harvestFloor": 4
+          }
+        ],
+        "ledger": {
+          "initialPopulation": 12,
+          "births": 3,
+          "deaths": 2,
+          "harvests": 0
+        }
+      },
+      "plots": 14
+    },
+    {
+      "label": "year",
+      "time": 1080,
+      "year": 4,
+      "season": 0,
+      "pop": 8,
+      "cap": 8,
+      "health": 96.2,
+      "food": 102.8,
+      "wood": 93,
+      "stone": 5,
+      "ore": 0,
+      "tools": 8,
+      "fuel": 12.56,
+      "fuelTarget": 8.64,
+      "grain": 52.83,
+      "storage": 0.381,
+      "idle": 4,
+      "physical": {
+        "food": 108.8043,
+        "flour": 0,
+        "firewood": 20.56,
+        "tools": 8,
+        "clothes": 0,
+        "wood": 99,
+        "ore": 0,
+        "leather": 0,
+        "stone": 5
+      },
+      "delivery": {
+        "food": 22.75,
+        "flour": 0,
+        "wood": 196,
+        "stone": 25,
+        "firewood": 20,
+        "ore": 20,
+        "tools": 10,
+        "leather": 0,
+        "clothes": 0,
+        "rawGrain": 222
+      },
+      "trees": {
+        "mature": 188,
+        "stumps": 1,
+        "saplings": 30
+      },
+      "wildlife": {
+        "mode": "herds",
+        "herds": [
+          {
+            "id": 1,
+            "species": "deer",
+            "population": 13,
+            "capacity": 13,
+            "harvestFloor": 4
+          }
+        ],
+        "ledger": {
+          "initialPopulation": 12,
+          "births": 3,
+          "deaths": 2,
+          "harvests": 0
+        }
+      },
+      "plots": 14
+    },
+    {
+      "label": "year",
+      "time": 1440,
+      "year": 5,
+      "season": 0,
+      "pop": 8,
+      "cap": 8,
+      "health": 100,
+      "food": 166.47,
+      "wood": 177,
+      "stone": 5,
+      "ore": 0,
+      "tools": 8,
+      "fuel": 15.92,
+      "fuelTarget": 8.64,
+      "grain": 73.02,
+      "storage": 0.617,
+      "idle": 4,
+      "physical": {
+        "food": 172.4743,
+        "flour": 0,
+        "firewood": 23.92,
+        "tools": 8,
+        "clothes": 0,
+        "wood": 187,
+        "ore": 0,
+        "leather": 0,
+        "stone": 5
+      },
+      "delivery": {
+        "food": 90.5,
+        "flour": 0,
+        "wood": 292,
+        "stone": 25,
+        "firewood": 32,
+        "ore": 24,
+        "tools": 12,
+        "leather": 0,
+        "clothes": 0,
+        "rawGrain": 306
+      },
+      "trees": {
+        "mature": 189,
+        "stumps": 1,
+        "saplings": 29
+      },
+      "wildlife": {
+        "mode": "herds",
+        "herds": [
+          {
+            "id": 1,
+            "species": "deer",
+            "population": 13,
+            "capacity": 13,
+            "harvestFloor": 4
+          }
+        ],
+        "ledger": {
+          "initialPopulation": 12,
+          "births": 3,
+          "deaths": 2,
+          "harvests": 0
+        }
+      },
+      "plots": 14
+    },
+    {
+      "label": "year",
+      "time": 1800,
+      "year": 6,
+      "season": 0,
+      "pop": 8,
+      "cap": 8,
+      "health": 100,
+      "food": 252.39,
+      "wood": 245,
+      "stone": 15,
+      "ore": 0,
+      "tools": 7,
+      "fuel": 15.28,
+      "fuelTarget": 8.64,
+      "grain": 100.78,
+      "storage": 0.647,
+      "idle": 4,
+      "physical": {
+        "food": 252.3943,
+        "flour": 0,
+        "firewood": 15.28,
+        "tools": 7,
+        "clothes": 0,
+        "wood": 257,
+        "ore": 0,
+        "leather": 0,
+        "stone": 15
+      },
+      "delivery": {
+        "food": 180.5,
+        "flour": 0,
+        "wood": 384,
+        "stone": 35,
+        "firewood": 40,
+        "ore": 28,
+        "tools": 14,
+        "leather": 0,
+        "clothes": 0,
+        "rawGrain": 390
+      },
+      "trees": {
+        "mature": 186,
+        "stumps": 2,
+        "saplings": 31
+      },
+      "wildlife": {
+        "mode": "herds",
+        "herds": [
+          {
+            "id": 1,
+            "species": "deer",
+            "population": 13,
+            "capacity": 13,
+            "harvestFloor": 4
+          }
+        ],
+        "ledger": {
+          "initialPopulation": 12,
+          "births": 3,
+          "deaths": 2,
+          "harvests": 0
+        }
+      },
+      "plots": 14
+    }
+  ]
+}
