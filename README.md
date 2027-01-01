@@ -79,7 +79,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 云端/无缓存环境：浏览器测试的 `tests/harness.py` 会优先用 `tests/vendor/` 里的 Three.js r180 本地镜像（`three.module.js`、`three.core.js`、`addons/controls/OrbitControls.js`，MIT；仅改服务的测试 HTML，生产模板仍走 CDN），避免冷启动从 jsDelivr 拉 2 MB 拖到 30–60 秒超时；删除 `tests/vendor/` 即自动回退 CDN。
 
-浏览器测试会通过 `.git/frosthold-browser.lock` 全机串行（headless SwiftShader 并行会互相拖慢到 30 秒超时）。锁文件记录持有者 PID/tag/目录并每 5 秒续心跳；持有进程退出或被杀后下次自动清理，释放时只删自己的锁。`FROSTHOLD_BROWSER_LOCK_TIMEOUT` 可调排队上限（秒，默认 300），`FROSTHOLD_BROWSER_LOCK=0` 关闭互斥。`tests/audit.py` 一次运行只启动一个 Chromium（每个场景仍是独立 context/localStorage），末尾输出各场景耗时；锁行为回归：`python3 tests/test_browser_lock.py`。
+浏览器测试会通过 `.git/frosthold-browser.lock` 全机串行（headless SwiftShader 并行会互相拖慢到 30 秒超时）。锁文件记录持有者 PID/tag/目录并每 5 秒续心跳；持有进程退出或被杀后下次自动清理，释放时只删自己的锁。等待者在 `.git/frosthold-browser.lock.queue/` 登记 FIFO 排队票，短探针反复释放/重抢不会插队饿死等待中的长审计。`FROSTHOLD_BROWSER_LOCK_TIMEOUT` 可调排队上限（秒，默认 900），`FROSTHOLD_BROWSER_LOCK=0` 关闭互斥。`tests/audit.py` 一次运行只启动一个 Chromium（每个场景仍是独立 context/localStorage），末尾输出各场景耗时；锁行为回归：`python3 tests/test_browser_lock.py`。
 
 场景文件 `tests/scenarios/s<N>_<name>.py` 启动时会校验编号唯一、且文件名前缀与文件内 `S<N>.` 检查标签一致；数字撞号或标签不一致直接非零退出并列出问题文件（纯扫描函数 `audit.scan_scenario_files`，单测见 `tests/test_audit_scenarios.py`；无 `S<数字>.` 标签的文件不检查）。`open_game` 对导航瞬态超时最多重试一次，仍失败则照常报错，不会放宽任何断言。
 
