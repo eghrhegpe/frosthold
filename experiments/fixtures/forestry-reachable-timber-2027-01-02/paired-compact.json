@@ -1,0 +1,5899 @@
+{
+  "schema": "frosthold-reachable-timber-v1",
+  "studies": [
+    {
+      "name": "hut14-180s",
+      "proof": {
+        "hutId": 14,
+        "physicalEndpoints": [
+          {
+            "gx": 12,
+            "gz": 11,
+            "x": 1.5,
+            "z": 0.5,
+            "walkable": true,
+            "blocked": false,
+            "blockedReason": null
+          }
+        ],
+        "residentsReachable": 32,
+        "source": "037fc91e840f849856919c041172476be61b6943",
+        "sourceTree": "291f80511cd4eb8ef97af0e88285cf8271ee13c6",
+        "htmlSha256": "40b05e7be8f7cb46ce2fbb84d009f0f6b6940b4108869109d9041e5e8d4aa61d",
+        "fixtureSha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+        "rootDigest": "6f5eefec",
+        "dt": 0.05,
+        "horizon": 180,
+        "initialTreeRecordsOnRoad": [],
+        "hutStorageAccess": {
+          "type": "lumber",
+          "rot": 0,
+          "purpose": "storage",
+          "hasAccessDef": false,
+          "validCells": 0,
+          "walkableCells": 0,
+          "reachableCells": null,
+          "cells": [],
+          "boundary": [
+            {
+              "gx": 12,
+              "gz": 8,
+              "x": 1.5,
+              "z": -2.5,
+              "walkable": false,
+              "blocked": true,
+              "blockedReason": "occupied"
+            },
+            {
+              "gx": 13,
+              "gz": 8,
+              "x": 2.5,
+              "z": -2.5,
+              "walkable": false,
+              "blocked": true,
+              "blockedReason": "occupied"
+            },
+            {
+              "gx": 11,
+              "gz": 9,
+              "x": 0.5,
+              "z": -1.5,
+              "walkable": false,
+              "blocked": true,
+              "blockedReason": "occupied"
+            },
+            {
+              "gx": 14,
+              "gz": 9,
+              "x": 3.5,
+              "z": -1.5,
+              "walkable": false,
+              "blocked": true,
+              "blockedReason": "occupied"
+            },
+            {
+              "gx": 11,
+              "gz": 10,
+              "x": 0.5,
+              "z": -0.5,
+              "walkable": false,
+              "blocked": true,
+              "blockedReason": "occupied"
+            },
+            {
+              "gx": 14,
+              "gz": 10,
+              "x": 3.5,
+              "z": -0.5,
+              "walkable": false,
+              "blocked": true,
+              "blockedReason": "occupied"
+            },
+            {
+              "gx": 12,
+              "gz": 11,
+              "x": 1.5,
+              "z": 0.5,
+              "walkable": true,
+              "blocked": false,
+              "blockedReason": null
+            },
+            {
+              "gx": 13,
+              "gz": 11,
+              "x": 2.5,
+              "z": 0.5,
+              "walkable": false,
+              "blocked": true,
+              "blockedReason": "occupied"
+            }
+          ]
+        },
+        "roadForestLand": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "initialMatureInHut": 15,
+        "road": {
+          "cells": [
+            [
+              9,
+              4
+            ],
+            [
+              8,
+              4
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              7,
+              6
+            ],
+            [
+              7,
+              7
+            ]
+          ],
+          "quote": {
+            "wood": 6,
+            "stone": 0,
+            "bridges": 0
+          }
+        }
+      },
+      "rawResultSha256": "8d2ad418b462f4537784f440e737e4b94a219b118a5192011ddfc553c2667ee0",
+      "rawResultBytes": 217256,
+      "arms": [
+        {
+          "arm": "A",
+          "initial": {
+            "t": 4320,
+            "pop": 32,
+            "health": 85.0,
+            "food": 285.388889,
+            "central": 192,
+            "physical": 215,
+            "local": null,
+            "mature": 15,
+            "tokens": 0.02963,
+            "eligible": 0,
+            "firewood": 21.704,
+            "tools": 20,
+            "inputWood": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "wood": 1
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "wood": 1
+              }
+            ],
+            "deliveries": {
+              "food": 458,
+              "flour": 62,
+              "wood": 442,
+              "stone": 50,
+              "firewood": 256,
+              "ore": 71,
+              "tools": 35,
+              "leather": 0,
+              "clothes": 0,
+              "rawGrain": 1780.0
+            }
+          },
+          "final": {
+            "t": 4500,
+            "pop": 32,
+            "health": 85.0,
+            "food": 199.488889,
+            "central": 202,
+            "physical": 210,
+            "local": null,
+            "mature": 24,
+            "tokens": 0.167593,
+            "eligible": 0,
+            "firewood": 25.704,
+            "tools": 18,
+            "inputWood": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "wood": 0
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "wood": 2
+              }
+            ],
+            "deliveries": {
+              "food": 496.5,
+              "flour": 64,
+              "wood": 456,
+              "stone": 50,
+              "firewood": 264,
+              "ore": 72,
+              "tools": 35,
+              "leather": 0,
+              "clothes": 0,
+              "rawGrain": 1780.0
+            }
+          },
+          "actions": [
+            {
+              "t": 4320,
+              "action": {
+                "type": "setActive",
+                "buildingId": 13,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 13,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setActive",
+                "buildingId": 35,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 35,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setStaff",
+                "buildingId": 14,
+                "limit": 2
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "headId": 14,
+                  "staffLimit": 2,
+                  "previous": 2,
+                  "max": 2
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setRoleCap",
+                "role": "lumber",
+                "limit": 2
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "role": "lumber",
+                  "cap": 2
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setStopAt",
+                "buildingId": 14,
+                "value": null
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "stopAt": null
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setPriority",
+                "buildingId": 14,
+                "priority": 3
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "priority": 3
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setForestOption",
+                "buildingId": 14,
+                "key": "cut",
+                "enabled": true
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "key": "cut",
+                  "enabled": true
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setForestOption",
+                "buildingId": 14,
+                "key": "plant",
+                "enabled": true
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "key": "plant",
+                  "enabled": true
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setForestSpecies",
+                "buildingId": 14,
+                "species": "oak"
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "species": "oak"
+                }
+              }
+            }
+          ],
+          "samples": [
+            {
+              "t": 4320,
+              "pop": 32,
+              "health": 85.0,
+              "food": 285.388889,
+              "central": 192,
+              "physical": 215,
+              "local": null,
+              "mature": 15,
+              "tokens": 0.02963,
+              "eligible": 0,
+              "firewood": 21.704,
+              "tools": 20,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 1
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 1
+                }
+              ],
+              "deliveries": {
+                "food": 458,
+                "flour": 62,
+                "wood": 442,
+                "stone": 50,
+                "firewood": 256,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4335,
+              "pop": 32,
+              "health": 85.0,
+              "food": 278.855556,
+              "central": 188,
+              "physical": 214,
+              "local": null,
+              "mature": 15,
+              "tokens": 0.446296,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 19,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 460,
+                "flour": 62,
+                "wood": 442,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4350,
+              "pop": 32,
+              "health": 85.0,
+              "food": 273.322222,
+              "central": 188,
+              "physical": 214,
+              "local": null,
+              "mature": 15,
+              "tokens": 0.862963,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 19,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 463,
+                "flour": 62,
+                "wood": 442,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4365,
+              "pop": 32,
+              "health": 85.0,
+              "food": 267.788889,
+              "central": 191,
+              "physical": 206,
+              "local": null,
+              "mature": 15,
+              "tokens": 0.27963,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 19,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 468,
+                "flour": 62,
+                "wood": 445,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4380,
+              "pop": 32,
+              "health": 85.0,
+              "food": 260.255556,
+              "central": 196,
+              "physical": 207,
+              "local": null,
+              "mature": 14,
+              "tokens": 0.674815,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 469,
+                "flour": 62,
+                "wood": 450,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4395,
+              "pop": 32,
+              "health": 85.0,
+              "food": 250.722222,
+              "central": 197,
+              "physical": 207,
+              "local": null,
+              "mature": 14,
+              "tokens": 0.063704,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 470,
+                "flour": 62,
+                "wood": 451,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4410,
+              "pop": 32,
+              "health": 85.0,
+              "food": 247.188889,
+              "central": 199,
+              "physical": 207,
+              "local": null,
+              "mature": 18,
+              "tokens": 0.452593,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 475,
+                "flour": 62,
+                "wood": 453,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4425,
+              "pop": 32,
+              "health": 85.0,
+              "food": 243.655556,
+              "central": 199,
+              "physical": 208,
+              "local": null,
+              "mature": 17,
+              "tokens": 0.950093,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 482,
+                "flour": 62,
+                "wood": 453,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4440,
+              "pop": 32,
+              "health": 85.0,
+              "food": 239.122222,
+              "central": 200,
+              "physical": 208,
+              "local": null,
+              "mature": 17,
+              "tokens": 0.422315,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 486,
+                "flour": 62,
+                "wood": 454,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4455,
+              "pop": 32,
+              "health": 85.0,
+              "food": 234.588889,
+              "central": 200,
+              "physical": 209,
+              "local": null,
+              "mature": 16,
+              "tokens": 0.888796,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 490,
+                "flour": 64,
+                "wood": 454,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4470,
+              "pop": 32,
+              "health": 85.0,
+              "food": 228.555556,
+              "central": 200,
+              "physical": 209,
+              "local": null,
+              "mature": 16,
+              "tokens": 0.333241,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 492.5,
+                "flour": 64,
+                "wood": 454,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4485,
+              "pop": 32,
+              "health": 85.0,
+              "food": 220.022222,
+              "central": 201,
+              "physical": 210,
+              "local": null,
+              "mature": 15,
+              "tokens": 0.750093,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 494.5,
+                "flour": 64,
+                "wood": 455,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4500,
+              "pop": 32,
+              "health": 85.0,
+              "food": 199.488889,
+              "central": 202,
+              "physical": 210,
+              "local": null,
+              "mature": 24,
+              "tokens": 0.167593,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 496.5,
+                "flour": 64,
+                "wood": 456,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            }
+          ],
+          "summary": {
+            "newMade": 4,
+            "centralDirect": 4,
+            "localReceived": 0,
+            "exportedCentral": 0,
+            "exportedInput": 0,
+            "pendingNew": 0,
+            "pendingExport": 0,
+            "localStock": 0,
+            "oldDelivered": 10,
+            "completedBuildingWood": 8,
+            "woodResidual": 0,
+            "minFood": 199.488889,
+            "minHealth": 85.0,
+            "minPop": 32,
+            "maxPop": 32,
+            "ticks": 3600,
+            "popSec": 5760.0,
+            "closure": 0.0,
+            "labor": {
+              "14": {
+                "assigned": 114.55,
+                "travel": 65.65,
+                "travelDistance": 82.404658,
+                "cutPaid": 24.7,
+                "work": 48.9,
+                "plantPaid": 24.2
+              }
+            },
+            "woodUses": {
+              "woodcutter": 1
+            },
+            "woodUsesBySink": {
+              "10": 1
+            },
+            "foodUses": {
+              "daily": {
+                "requested": 102.4,
+                "actual": 102.4
+              },
+              "raid": {
+                "requested": 12,
+                "actual": 12
+              }
+            },
+            "transportSummary": {
+              "old": {
+                "lots": 10,
+                "emptySeconds": 244.2,
+                "emptyDistance": 308.9475,
+                "emptyStationary": 15.35,
+                "emptyMoving": 228.85,
+                "loadedSeconds": 253.0,
+                "loadedDistance": 274.62,
+                "loadedMoving": 238.8,
+                "loadedStationary": 14.2
+              },
+              "other": {
+                "lots": 1,
+                "emptySeconds": 0.05,
+                "emptyDistance": 0,
+                "emptyStationary": 0.05,
+                "loadedSeconds": 9.4,
+                "loadedDistance": 10.1775,
+                "loadedStationary": 0.55,
+                "loadedMoving": 8.85
+              },
+              "new": {
+                "lots": 4,
+                "emptySeconds": 33.95,
+                "emptyDistance": 42.66,
+                "emptyStationary": 2.35,
+                "emptyMoving": 31.6,
+                "loadedSeconds": 51.0,
+                "loadedDistance": 55.2,
+                "loadedMoving": 48.0,
+                "loadedStationary": 3.0
+              }
+            },
+            "inputConsumptionBounds": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "initial": 1,
+                "localArrived": 0,
+                "otherArrived": 0,
+                "used": 1,
+                "final": 0,
+                "localConsumedLower": 0,
+                "localConsumedUpper": 0
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "initial": 1,
+                "localArrived": 0,
+                "otherArrived": 1,
+                "used": 0,
+                "final": 2,
+                "localConsumedLower": 0,
+                "localConsumedUpper": 0
+              }
+            ],
+            "completedCentralTransport": {
+              "n": 4,
+              "min": 11.45,
+              "median": 22.075,
+              "max": 29.35
+            }
+          },
+          "cuts": [
+            {
+              "t": 4368.5,
+              "hut": 14,
+              "id": 368,
+              "actor": 12
+            },
+            {
+              "t": 4423.75,
+              "hut": 14,
+              "id": 151,
+              "actor": 13
+            },
+            {
+              "t": 4452.35,
+              "hut": 14,
+              "id": 155,
+              "actor": 11
+            },
+            {
+              "t": 4470.25,
+              "hut": 14,
+              "id": 470,
+              "actor": 15
+            }
+          ],
+          "plants": [
+            {
+              "t": 4374.6,
+              "hut": 14,
+              "id": 368,
+              "target": 368,
+              "actor": 12
+            },
+            {
+              "t": 4429.85,
+              "hut": 14,
+              "id": 151,
+              "target": 151,
+              "actor": 13
+            },
+            {
+              "t": 4460.7,
+              "hut": 14,
+              "id": 155,
+              "target": 155,
+              "actor": 2
+            },
+            {
+              "t": 4476.35,
+              "hut": 14,
+              "id": 470,
+              "target": 470,
+              "actor": 15
+            }
+          ],
+          "newDrops": [
+            {
+              "t": 4368.5,
+              "actor": 12,
+              "id": 1574,
+              "hut": 14,
+              "source": "lumber",
+              "origin": [
+                -0.263398,
+                -5.739816
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4423.75,
+              "actor": 13,
+              "id": 1591,
+              "hut": 14,
+              "source": "lumber",
+              "origin": [
+                -1.679816,
+                -3.323398
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4452.35,
+              "actor": 11,
+              "id": 1600,
+              "hut": 14,
+              "source": "lumber",
+              "origin": [
+                -1.679816,
+                -3.883398
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4470.25,
+              "actor": 15,
+              "id": 1604,
+              "hut": 14,
+              "source": "lumber",
+              "origin": [
+                4.679816,
+                -5.323398
+              ],
+              "qty": 1
+            }
+          ],
+          "newReceipts": [
+            {
+              "t": 4398.2,
+              "id": 1574,
+              "actor": 3,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                0.429617,
+                1.499981
+              ],
+              "target": [
+                0.5,
+                1.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4435.25,
+              "id": 1591,
+              "actor": 1,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                0.430252,
+                1.499983
+              ],
+              "target": [
+                0.5,
+                1.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4475.4,
+              "id": 1600,
+              "actor": 14,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                0.430861,
+                1.499986
+              ],
+              "target": [
+                0.5,
+                1.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4491.6,
+              "id": 1604,
+              "actor": 16,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                0.494281,
+                2.417767
+              ],
+              "target": [
+                0.5,
+                2.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            }
+          ],
+          "newWoodTransportByLot": {
+            "1574": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 14.95,
+              "emptyDistance": 18.8325,
+              "emptyStationary": 1.0,
+              "emptyMoving": 13.95,
+              "loadedSeconds": 14.4,
+              "loadedDistance": 15.5825,
+              "loadedMoving": 13.55,
+              "loadedStationary": 0.85
+            },
+            "1591": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 3.1,
+              "emptyDistance": 3.8475,
+              "emptyMoving": 2.85,
+              "emptyStationary": 0.25,
+              "loadedSeconds": 8.35,
+              "loadedDistance": 9.0275,
+              "loadedMoving": 7.85,
+              "loadedStationary": 0.5
+            },
+            "1600": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 14.6,
+              "emptyDistance": 18.4275,
+              "emptyMoving": 13.65,
+              "emptyStationary": 0.95,
+              "loadedSeconds": 8.4,
+              "loadedDistance": 9.085,
+              "loadedMoving": 7.9,
+              "loadedStationary": 0.5
+            },
+            "1604": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 1.3,
+              "emptyDistance": 1.5525,
+              "emptyMoving": 1.15,
+              "emptyStationary": 0.15,
+              "loadedSeconds": 19.85,
+              "loadedDistance": 21.505,
+              "loadedMoving": 18.7,
+              "loadedStationary": 1.15
+            }
+          },
+          "newClaims": [
+            {
+              "t": 4368.9,
+              "actor": 3,
+              "id": 1574,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                1.443239,
+                0.539814
+              ],
+              "to": [
+                -0.263398,
+                -5.739816
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4423.85,
+              "actor": 1,
+              "id": 1591,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -2.937747,
+                -1.518529
+              ],
+              "to": [
+                -1.679816,
+                -3.323398
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4452.45,
+              "actor": 14,
+              "id": 1600,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -7.707926,
+                5.939742
+              ],
+              "to": [
+                -1.679816,
+                -3.883398
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4470.5,
+              "actor": 16,
+              "id": 1604,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                5.46041,
+                -5.214074
+              ],
+              "to": [
+                4.679816,
+                -5.323398
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            }
+          ],
+          "newPicks": [
+            {
+              "t": 4383.8,
+              "actor": 3,
+              "id": 1574,
+              "group": "new",
+              "pos": [
+                -0.325552,
+                -5.694582
+              ],
+              "target": [
+                -0.5,
+                -5.5
+              ]
+            },
+            {
+              "t": 4426.9,
+              "actor": 1,
+              "id": 1591,
+              "group": "new",
+              "pos": [
+                -1.631813,
+                -3.34257
+              ],
+              "target": [
+                -1.5,
+                -3.5
+              ]
+            },
+            {
+              "t": 4467,
+              "actor": 14,
+              "id": 1600,
+              "group": "new",
+              "pos": [
+                -1.662665,
+                -3.833652
+              ],
+              "target": [
+                -1.5,
+                -3.5
+              ]
+            },
+            {
+              "t": 4471.75,
+              "actor": 16,
+              "id": 1604,
+              "group": "new",
+              "pos": [
+                4.648188,
+                -5.368529
+              ],
+              "target": [
+                4.5,
+                -5.5
+              ]
+            }
+          ],
+          "newPending": [],
+          "localFifoRemainder": [],
+          "localExportLineage": [],
+          "productDrops": [
+            {
+              "t": 4332.05,
+              "id": 1560,
+              "kind": "firewood",
+              "source": "woodcutter",
+              "qty": 8,
+              "sinkId": 10
+            }
+          ],
+          "productNewDelivered": [
+            {
+              "t": 4332.85,
+              "id": 1560,
+              "kind": "firewood",
+              "source": "woodcutter",
+              "amount": 8,
+              "qty": 8
+            }
+          ],
+          "finalDigest": "db0c3158"
+        },
+        {
+          "arm": "C",
+          "initial": {
+            "t": 4320,
+            "pop": 32,
+            "health": 85.0,
+            "food": 285.388889,
+            "central": 192,
+            "physical": 215,
+            "local": {
+              "id": 14,
+              "capacity": 6,
+              "stock": 0,
+              "geometricallyEligible": true,
+              "reserved": 0,
+              "inTransitExports": 0,
+              "localReceived": 0,
+              "shippedToInput": 0,
+              "inputReceived": 0,
+              "centralFallback": 0
+            },
+            "mature": 15,
+            "tokens": 0.02963,
+            "eligible": 0,
+            "firewood": 21.704,
+            "tools": 20,
+            "inputWood": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "wood": 1
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "wood": 1
+              }
+            ],
+            "deliveries": {
+              "food": 458,
+              "flour": 62,
+              "wood": 442,
+              "stone": 50,
+              "firewood": 256,
+              "ore": 71,
+              "tools": 35,
+              "leather": 0,
+              "clothes": 0,
+              "rawGrain": 1780.0
+            }
+          },
+          "final": {
+            "t": 4500,
+            "pop": 32,
+            "health": 85.0,
+            "food": 199.488889,
+            "central": 198,
+            "physical": 210,
+            "local": {
+              "id": 14,
+              "capacity": 6,
+              "stock": 3,
+              "geometricallyEligible": true,
+              "reserved": 1,
+              "inTransitExports": 0,
+              "localReceived": 3,
+              "shippedToInput": 0,
+              "inputReceived": 0,
+              "centralFallback": 0
+            },
+            "mature": 24,
+            "tokens": 0.17713,
+            "eligible": 0,
+            "firewood": 25.704,
+            "tools": 18,
+            "inputWood": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "wood": 0
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "wood": 2
+              }
+            ],
+            "deliveries": {
+              "food": 494.5,
+              "flour": 68,
+              "wood": 452,
+              "stone": 50,
+              "firewood": 264,
+              "ore": 72,
+              "tools": 35,
+              "leather": 0,
+              "clothes": 0,
+              "rawGrain": 1780.0
+            }
+          },
+          "actions": [
+            {
+              "t": 4320,
+              "action": {
+                "type": "setActive",
+                "buildingId": 13,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 13,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setActive",
+                "buildingId": 35,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 35,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setStaff",
+                "buildingId": 14,
+                "limit": 2
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "headId": 14,
+                  "staffLimit": 2,
+                  "previous": 2,
+                  "max": 2
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setRoleCap",
+                "role": "lumber",
+                "limit": 2
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "role": "lumber",
+                  "cap": 2
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setStopAt",
+                "buildingId": 14,
+                "value": null
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "stopAt": null
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setPriority",
+                "buildingId": 14,
+                "priority": 3
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "priority": 3
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setForestOption",
+                "buildingId": 14,
+                "key": "cut",
+                "enabled": true
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "key": "cut",
+                  "enabled": true
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setForestOption",
+                "buildingId": 14,
+                "key": "plant",
+                "enabled": true
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "key": "plant",
+                  "enabled": true
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setForestSpecies",
+                "buildingId": 14,
+                "species": "oak"
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "species": "oak"
+                }
+              }
+            }
+          ],
+          "samples": [
+            {
+              "t": 4320,
+              "pop": 32,
+              "health": 85.0,
+              "food": 285.388889,
+              "central": 192,
+              "physical": 215,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 0,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 0,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 15,
+              "tokens": 0.02963,
+              "eligible": 0,
+              "firewood": 21.704,
+              "tools": 20,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 1
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 1
+                }
+              ],
+              "deliveries": {
+                "food": 458,
+                "flour": 62,
+                "wood": 442,
+                "stone": 50,
+                "firewood": 256,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4335,
+              "pop": 32,
+              "health": 85.0,
+              "food": 278.855556,
+              "central": 188,
+              "physical": 214,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 0,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 0,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 15,
+              "tokens": 0.446296,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 19,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 460,
+                "flour": 62,
+                "wood": 442,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4350,
+              "pop": 32,
+              "health": 85.0,
+              "food": 273.322222,
+              "central": 188,
+              "physical": 214,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 0,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 0,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 15,
+              "tokens": 0.862963,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 19,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 463,
+                "flour": 62,
+                "wood": 442,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4365,
+              "pop": 32,
+              "health": 85.0,
+              "food": 267.788889,
+              "central": 191,
+              "physical": 206,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 0,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 0,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 15,
+              "tokens": 0.27963,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 19,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 468,
+                "flour": 62,
+                "wood": 445,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4380,
+              "pop": 32,
+              "health": 85.0,
+              "food": 260.255556,
+              "central": 196,
+              "physical": 207,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 0,
+                "geometricallyEligible": true,
+                "reserved": 1,
+                "inTransitExports": 0,
+                "localReceived": 0,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 14,
+              "tokens": 0.674815,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 469,
+                "flour": 62,
+                "wood": 450,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4395,
+              "pop": 32,
+              "health": 85.0,
+              "food": 250.722222,
+              "central": 197,
+              "physical": 207,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 0,
+                "geometricallyEligible": true,
+                "reserved": 1,
+                "inTransitExports": 0,
+                "localReceived": 0,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 14,
+              "tokens": 0.063704,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 470,
+                "flour": 62,
+                "wood": 451,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4410,
+              "pop": 32,
+              "health": 85.0,
+              "food": 247.188889,
+              "central": 198,
+              "physical": 207,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 1,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 1,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 18,
+              "tokens": 0.452593,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 475,
+                "flour": 62,
+                "wood": 452,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4425,
+              "pop": 32,
+              "health": 85.0,
+              "food": 243.655556,
+              "central": 198,
+              "physical": 208,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 1,
+                "geometricallyEligible": true,
+                "reserved": 1,
+                "inTransitExports": 0,
+                "localReceived": 1,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 17,
+              "tokens": 0.950093,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 482,
+                "flour": 62,
+                "wood": 452,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4440,
+              "pop": 32,
+              "health": 85.0,
+              "food": 238.122222,
+              "central": 198,
+              "physical": 208,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 2,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 2,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 17,
+              "tokens": 0.422315,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 485,
+                "flour": 62,
+                "wood": 452,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4455,
+              "pop": 32,
+              "health": 85.0,
+              "food": 237.088889,
+              "central": 198,
+              "physical": 209,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 2,
+                "geometricallyEligible": true,
+                "reserved": 1,
+                "inTransitExports": 0,
+                "localReceived": 2,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 16,
+              "tokens": 0.889815,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 492.5,
+                "flour": 64,
+                "wood": 452,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4470,
+              "pop": 32,
+              "health": 85.0,
+              "food": 230.555556,
+              "central": 198,
+              "physical": 209,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 3,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 3,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 16,
+              "tokens": 0.334259,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 494.5,
+                "flour": 64,
+                "wood": 452,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4485,
+              "pop": 32,
+              "health": 85.0,
+              "food": 222.022222,
+              "central": 198,
+              "physical": 210,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 3,
+                "geometricallyEligible": true,
+                "reserved": 1,
+                "inTransitExports": 0,
+                "localReceived": 3,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 15,
+              "tokens": 0.758796,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 494.5,
+                "flour": 68,
+                "wood": 452,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4500,
+              "pop": 32,
+              "health": 85.0,
+              "food": 199.488889,
+              "central": 198,
+              "physical": 210,
+              "local": {
+                "id": 14,
+                "capacity": 6,
+                "stock": 3,
+                "geometricallyEligible": true,
+                "reserved": 1,
+                "inTransitExports": 0,
+                "localReceived": 3,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 24,
+              "tokens": 0.17713,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 494.5,
+                "flour": 68,
+                "wood": 452,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            }
+          ],
+          "summary": {
+            "newMade": 4,
+            "centralDirect": 0,
+            "localReceived": 3,
+            "exportedCentral": 0,
+            "exportedInput": 0,
+            "pendingNew": 1,
+            "pendingExport": 0,
+            "localStock": 3,
+            "oldDelivered": 10,
+            "completedBuildingWood": 8,
+            "woodResidual": 0,
+            "minFood": 199.488889,
+            "minHealth": 85.0,
+            "minPop": 32,
+            "maxPop": 32,
+            "ticks": 3600,
+            "popSec": 5760.0,
+            "closure": 0.0,
+            "labor": {
+              "14": {
+                "assigned": 131.85,
+                "travel": 83.45,
+                "travelDistance": 104.989242,
+                "cutPaid": 24.2,
+                "work": 48.4,
+                "plantPaid": 24.2
+              }
+            },
+            "woodUses": {
+              "woodcutter": 1
+            },
+            "woodUsesBySink": {
+              "10": 1
+            },
+            "foodUses": {
+              "daily": {
+                "requested": 102.4,
+                "actual": 102.4
+              },
+              "raid": {
+                "requested": 12,
+                "actual": 12
+              }
+            },
+            "transportSummary": {
+              "old": {
+                "lots": 10,
+                "emptySeconds": 244.2,
+                "emptyDistance": 308.9475,
+                "emptyStationary": 15.35,
+                "emptyMoving": 228.85,
+                "loadedSeconds": 253.0,
+                "loadedDistance": 274.62,
+                "loadedMoving": 238.8,
+                "loadedStationary": 14.2
+              },
+              "other": {
+                "lots": 1,
+                "emptySeconds": 0.05,
+                "emptyDistance": 0,
+                "emptyStationary": 0.05,
+                "loadedSeconds": 9.4,
+                "loadedDistance": 10.1775,
+                "loadedStationary": 0.55,
+                "loadedMoving": 8.85
+              },
+              "new": {
+                "lots": 4,
+                "emptySeconds": 31.75,
+                "emptyDistance": 39.825,
+                "emptyStationary": 2.25,
+                "emptyMoving": 29.5,
+                "loadedSeconds": 52.3,
+                "loadedDistance": 56.695,
+                "loadedMoving": 49.3,
+                "loadedStationary": 3.0
+              }
+            },
+            "inputConsumptionBounds": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "initial": 1,
+                "localArrived": 0,
+                "otherArrived": 0,
+                "used": 1,
+                "final": 0,
+                "localConsumedLower": 0,
+                "localConsumedUpper": 0
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "initial": 1,
+                "localArrived": 0,
+                "otherArrived": 1,
+                "used": 0,
+                "final": 2,
+                "localConsumedLower": 0,
+                "localConsumedUpper": 0
+              }
+            ],
+            "completedCentralTransport": {
+              "n": 0,
+              "min": null,
+              "median": null,
+              "max": null
+            }
+          },
+          "cuts": [
+            {
+              "t": 4368.5,
+              "hut": 14,
+              "id": 368,
+              "actor": 12
+            },
+            {
+              "t": 4423.75,
+              "hut": 14,
+              "id": 151,
+              "actor": 13
+            },
+            {
+              "t": 4452.5,
+              "hut": 14,
+              "id": 155,
+              "actor": 11
+            },
+            {
+              "t": 4474.45,
+              "hut": 14,
+              "id": 27,
+              "actor": 5
+            }
+          ],
+          "plants": [
+            {
+              "t": 4374.6,
+              "hut": 14,
+              "id": 368,
+              "target": 368,
+              "actor": 12
+            },
+            {
+              "t": 4429.85,
+              "hut": 14,
+              "id": 151,
+              "target": 151,
+              "actor": 13
+            },
+            {
+              "t": 4458.6,
+              "hut": 14,
+              "id": 155,
+              "target": 155,
+              "actor": 11
+            },
+            {
+              "t": 4495.55,
+              "hut": 14,
+              "id": 27,
+              "target": 27,
+              "actor": 15
+            }
+          ],
+          "newDrops": [
+            {
+              "t": 4368.5,
+              "actor": 12,
+              "id": 1574,
+              "hut": 14,
+              "source": "lumber",
+              "origin": [
+                -0.263398,
+                -5.739816
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4423.75,
+              "actor": 13,
+              "id": 1591,
+              "hut": 14,
+              "source": "lumber",
+              "origin": [
+                -1.679816,
+                -3.323398
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4452.5,
+              "actor": 11,
+              "id": 1601,
+              "hut": 14,
+              "source": "lumber",
+              "origin": [
+                -1.683851,
+                -3.88159
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4474.45,
+              "actor": 5,
+              "id": 1604,
+              "hut": 14,
+              "source": "lumber",
+              "origin": [
+                0.376573,
+                -5.73644
+              ],
+              "qty": 1
+            }
+          ],
+          "newReceipts": [
+            {
+              "t": 4400.05,
+              "id": 1574,
+              "actor": 3,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": 14,
+              "export": false,
+              "destId": null,
+              "central": 0,
+              "local": 1,
+              "input": 0,
+              "pos": [
+                1.500848,
+                0.559941
+              ],
+              "target": [
+                1.5,
+                0.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4437.8,
+              "id": 1591,
+              "actor": 1,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": 14,
+              "export": false,
+              "destId": null,
+              "central": 0,
+              "local": 1,
+              "input": 0,
+              "pos": [
+                1.497126,
+                0.557317
+              ],
+              "target": [
+                1.5,
+                0.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4466,
+              "id": 1601,
+              "actor": 8,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": 14,
+              "export": false,
+              "destId": null,
+              "central": 0,
+              "local": 1,
+              "input": 0,
+              "pos": [
+                1.506817,
+                0.551843
+              ],
+              "target": [
+                1.5,
+                0.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            }
+          ],
+          "newWoodTransportByLot": {
+            "1574": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 14.95,
+              "emptyDistance": 18.8325,
+              "emptyStationary": 1.0,
+              "emptyMoving": 13.95,
+              "loadedSeconds": 16.25,
+              "loadedDistance": 17.595,
+              "loadedMoving": 15.3,
+              "loadedStationary": 0.95
+            },
+            "1591": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 3.8,
+              "emptyDistance": 4.725,
+              "emptyMoving": 3.5,
+              "emptyStationary": 0.3,
+              "loadedSeconds": 10.2,
+              "loadedDistance": 11.04,
+              "loadedMoving": 9.6,
+              "loadedStationary": 0.6
+            },
+            "1601": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 2.95,
+              "emptyDistance": 3.645,
+              "emptyMoving": 2.7,
+              "emptyStationary": 0.25,
+              "loadedSeconds": 10.3,
+              "loadedDistance": 11.155,
+              "loadedMoving": 9.7,
+              "loadedStationary": 0.6
+            },
+            "1604": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 10.05,
+              "emptyDistance": 12.6225,
+              "emptyMoving": 9.35,
+              "emptyStationary": 0.7,
+              "loadedSeconds": 15.55,
+              "loadedDistance": 16.905,
+              "loadedMoving": 14.7,
+              "loadedStationary": 0.85
+            }
+          },
+          "newClaims": [
+            {
+              "t": 4368.9,
+              "actor": 3,
+              "id": 1574,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                1.443239,
+                0.539814
+              ],
+              "to": [
+                -0.263398,
+                -5.739816
+              ],
+              "localWoodId": 14,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4423.85,
+              "actor": 1,
+              "id": 1591,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -3.140055,
+                -1.526899
+              ],
+              "to": [
+                -1.679816,
+                -3.323398
+              ],
+              "localWoodId": 14,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4452.8,
+              "actor": 8,
+              "id": 1601,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -3.372441,
+                -2.502949
+              ],
+              "to": [
+                -1.683851,
+                -3.88159
+              ],
+              "localWoodId": 14,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4474.45,
+              "actor": 14,
+              "id": 1604,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -7.666686,
+                -3.685908
+              ],
+              "to": [
+                0.376573,
+                -5.73644
+              ],
+              "localWoodId": 14,
+              "destId": null,
+              "localWoodExport": false
+            }
+          ],
+          "newPicks": [
+            {
+              "t": 4383.8,
+              "actor": 3,
+              "id": 1574,
+              "group": "new",
+              "pos": [
+                -0.325552,
+                -5.694582
+              ],
+              "target": [
+                -0.5,
+                -5.5
+              ]
+            },
+            {
+              "t": 4427.6,
+              "actor": 1,
+              "id": 1591,
+              "group": "new",
+              "pos": [
+                -1.650418,
+                -3.380729
+              ],
+              "target": [
+                -1.5,
+                -3.5
+              ]
+            },
+            {
+              "t": 4455.7,
+              "actor": 8,
+              "id": 1601,
+              "group": "new",
+              "pos": [
+                -1.674268,
+                -3.840118
+              ],
+              "target": [
+                -1.5,
+                -3.5
+              ]
+            },
+            {
+              "t": 4484.45,
+              "actor": 14,
+              "id": 1604,
+              "group": "new",
+              "pos": [
+                0.424945,
+                -5.682283
+              ],
+              "target": [
+                0.5,
+                -5.5
+              ]
+            }
+          ],
+          "newPending": [
+            {
+              "id": 1604,
+              "source": "lumber",
+              "qty": 1,
+              "claimed": true,
+              "localWoodId": 14,
+              "localWoodExport": false,
+              "destId": null
+            }
+          ],
+          "localFifoRemainder": [
+            {
+              "originId": 1574,
+              "amount": 1,
+              "t": 4400.05
+            },
+            {
+              "originId": 1591,
+              "amount": 1,
+              "t": 4437.8
+            },
+            {
+              "originId": 1601,
+              "amount": 1,
+              "t": 4466
+            }
+          ],
+          "localExportLineage": [],
+          "productDrops": [
+            {
+              "t": 4332.05,
+              "id": 1560,
+              "kind": "firewood",
+              "source": "woodcutter",
+              "qty": 8,
+              "sinkId": 10
+            }
+          ],
+          "productNewDelivered": [
+            {
+              "t": 4332.85,
+              "id": 1560,
+              "kind": "firewood",
+              "source": "woodcutter",
+              "amount": 8,
+              "qty": 8
+            }
+          ],
+          "finalDigest": "6b09e28b"
+        }
+      ]
+    },
+    {
+      "name": "newsite-90s",
+      "proof": {
+        "hutId": 60,
+        "preparation": {
+          "originalRawSha": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "site": {
+            "x": -2,
+            "z": -7,
+            "rot": 0
+          },
+          "hutId": 60,
+          "actions": [
+            {
+              "t": 4320,
+              "action": {
+                "type": "setActive",
+                "buildingId": 13,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 13,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setActive",
+                "buildingId": 14,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setActive",
+                "buildingId": 35,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 35,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setRoleCap",
+                "role": "lumber",
+                "limit": 2
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "role": "lumber",
+                  "cap": 2
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "build",
+                "building": "lumber",
+                "x": -2,
+                "z": -7,
+                "rot": 0
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "building": "lumber",
+                  "x": -2,
+                  "z": -7,
+                  "rot": 0
+                }
+              }
+            },
+            {
+              "t": 4320,
+              "action": {
+                "type": "setPriority",
+                "buildingId": 60,
+                "priority": 3
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "priority": 3
+                }
+              }
+            }
+          ],
+          "completed": true,
+          "elapsed": 44,
+          "progress": 1,
+          "material": {
+            "required": 4,
+            "delivered": 4,
+            "inTransit": 0
+          },
+          "initialTime": 4320,
+          "endTime": 4364,
+          "pop": 32,
+          "woodPhysical": 202,
+          "central": 187,
+          "nativeSha": "cbd024f77955e398e42d2bc06af9eb8cf11d858330a0d5f8b719ee9752af826f",
+          "snapshotSha": "54d09c8af4b55e45a2fb203783265870553a9282827a154362044cbcf5d998d9",
+          "snapshotDigest": "50ecb769"
+        },
+        "physicalEndpoints": [
+          {
+            "gx": 8,
+            "gz": 2,
+            "x": -2.5,
+            "z": -8.5,
+            "walkable": true,
+            "blocked": false,
+            "blockedReason": null
+          },
+          {
+            "gx": 9,
+            "gz": 2,
+            "x": -1.5,
+            "z": -8.5,
+            "walkable": true,
+            "blocked": false,
+            "blockedReason": null
+          },
+          {
+            "gx": 7,
+            "gz": 3,
+            "x": -3.5,
+            "z": -7.5,
+            "walkable": true,
+            "blocked": false,
+            "blockedReason": null
+          },
+          {
+            "gx": 10,
+            "gz": 3,
+            "x": -0.5,
+            "z": -7.5,
+            "walkable": true,
+            "blocked": false,
+            "blockedReason": null
+          },
+          {
+            "gx": 7,
+            "gz": 4,
+            "x": -3.5,
+            "z": -6.5,
+            "walkable": true,
+            "blocked": false,
+            "blockedReason": null
+          },
+          {
+            "gx": 10,
+            "gz": 4,
+            "x": -0.5,
+            "z": -6.5,
+            "walkable": true,
+            "blocked": false,
+            "blockedReason": null
+          }
+        ],
+        "residentsReachable": 32,
+        "source": "037fc91e840f849856919c041172476be61b6943",
+        "sourceTree": "291f80511cd4eb8ef97af0e88285cf8271ee13c6",
+        "htmlSha256": "40b05e7be8f7cb46ce2fbb84d009f0f6b6940b4108869109d9041e5e8d4aa61d",
+        "fixtureSha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+        "nativeRootSha256": "cbd024f77955e398e42d2bc06af9eb8cf11d858330a0d5f8b719ee9752af826f",
+        "rootDigest": "50ecb769",
+        "dt": 0.05,
+        "horizon": 90,
+        "initialTreeRecordsOnRoad": [],
+        "hutStorageAccess": {
+          "type": "lumber",
+          "rot": 0,
+          "purpose": "storage",
+          "hasAccessDef": false,
+          "validCells": 0,
+          "walkableCells": 0,
+          "reachableCells": null,
+          "cells": [],
+          "boundary": [
+            {
+              "gx": 8,
+              "gz": 2,
+              "x": -2.5,
+              "z": -8.5,
+              "walkable": true,
+              "blocked": false,
+              "blockedReason": null
+            },
+            {
+              "gx": 9,
+              "gz": 2,
+              "x": -1.5,
+              "z": -8.5,
+              "walkable": true,
+              "blocked": false,
+              "blockedReason": null
+            },
+            {
+              "gx": 7,
+              "gz": 3,
+              "x": -3.5,
+              "z": -7.5,
+              "walkable": true,
+              "blocked": false,
+              "blockedReason": null
+            },
+            {
+              "gx": 10,
+              "gz": 3,
+              "x": -0.5,
+              "z": -7.5,
+              "walkable": true,
+              "blocked": false,
+              "blockedReason": null
+            },
+            {
+              "gx": 7,
+              "gz": 4,
+              "x": -3.5,
+              "z": -6.5,
+              "walkable": true,
+              "blocked": false,
+              "blockedReason": null
+            },
+            {
+              "gx": 10,
+              "gz": 4,
+              "x": -0.5,
+              "z": -6.5,
+              "walkable": true,
+              "blocked": false,
+              "blockedReason": null
+            },
+            {
+              "gx": 8,
+              "gz": 5,
+              "x": -2.5,
+              "z": -5.5,
+              "walkable": false,
+              "blocked": true,
+              "blockedReason": "occupied"
+            },
+            {
+              "gx": 9,
+              "gz": 5,
+              "x": -1.5,
+              "z": -5.5,
+              "walkable": false,
+              "blocked": true,
+              "blockedReason": "occupied"
+            }
+          ]
+        },
+        "roadForestLand": [],
+        "initialMatureInHut": 45,
+        "road": null
+      },
+      "rawResultSha256": "e2ab0e5977d57340e5d0b121237fa459fca78e5de4516bfac93f98b695ed3af3",
+      "rawResultBytes": 140982,
+      "arms": [
+        {
+          "arm": "A",
+          "initial": {
+            "t": 4364,
+            "pop": 32,
+            "health": 85.0,
+            "food": 264.357778,
+            "central": 187,
+            "physical": 202,
+            "local": null,
+            "mature": 45,
+            "tokens": 0.025,
+            "eligible": 0,
+            "firewood": 29.704,
+            "tools": 19,
+            "inputWood": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "wood": 0
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "wood": 2
+              }
+            ],
+            "deliveries": {
+              "food": 464,
+              "flour": 62,
+              "wood": 445,
+              "stone": 50,
+              "firewood": 264,
+              "ore": 71,
+              "tools": 35,
+              "leather": 0,
+              "clothes": 0,
+              "rawGrain": 1780.0
+            }
+          },
+          "final": {
+            "t": 4454,
+            "pop": 32,
+            "health": 85.0,
+            "food": 232.657778,
+            "central": 200,
+            "physical": 209,
+            "local": null,
+            "mature": 43,
+            "tokens": 1.269444,
+            "eligible": 42,
+            "firewood": 23.704,
+            "tools": 18,
+            "inputWood": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "wood": 0
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "wood": 2
+              }
+            ],
+            "deliveries": {
+              "food": 491.5,
+              "flour": 62,
+              "wood": 458,
+              "stone": 50,
+              "firewood": 264,
+              "ore": 72,
+              "tools": 35,
+              "leather": 0,
+              "clothes": 0,
+              "rawGrain": 1780.0
+            }
+          },
+          "actions": [
+            {
+              "t": 4364,
+              "action": {
+                "type": "setActive",
+                "buildingId": 13,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 13,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setActive",
+                "buildingId": 14,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setActive",
+                "buildingId": 35,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 35,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setStaff",
+                "buildingId": 60,
+                "limit": 2
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "headId": 60,
+                  "staffLimit": 2,
+                  "previous": 2,
+                  "max": 2
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setRoleCap",
+                "role": "lumber",
+                "limit": 2
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "role": "lumber",
+                  "cap": 2
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setStopAt",
+                "buildingId": 60,
+                "value": null
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "stopAt": null
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setPriority",
+                "buildingId": 60,
+                "priority": 3
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "priority": 3
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setForestOption",
+                "buildingId": 60,
+                "key": "cut",
+                "enabled": true
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "key": "cut",
+                  "enabled": true
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setForestOption",
+                "buildingId": 60,
+                "key": "plant",
+                "enabled": true
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "key": "plant",
+                  "enabled": true
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setForestSpecies",
+                "buildingId": 60,
+                "species": "oak"
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "species": "oak"
+                }
+              }
+            }
+          ],
+          "samples": [
+            {
+              "t": 4364,
+              "pop": 32,
+              "health": 85.0,
+              "food": 264.357778,
+              "central": 187,
+              "physical": 202,
+              "local": null,
+              "mature": 45,
+              "tokens": 0.025,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 19,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 464,
+                "flour": 62,
+                "wood": 445,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4379,
+              "pop": 32,
+              "health": 85.0,
+              "food": 258.824444,
+              "central": 191,
+              "physical": 204,
+              "local": null,
+              "mature": 43,
+              "tokens": 1.230093,
+              "eligible": 43,
+              "firewood": 29.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 469,
+                "flour": 62,
+                "wood": 449,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4394,
+              "pop": 32,
+              "health": 85.0,
+              "food": 249.291111,
+              "central": 195,
+              "physical": 205,
+              "local": null,
+              "mature": 42,
+              "tokens": 1.405278,
+              "eligible": 42,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 470,
+                "flour": 62,
+                "wood": 453,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4409,
+              "pop": 32,
+              "health": 85.0,
+              "food": 244.757778,
+              "central": 196,
+              "physical": 205,
+              "local": null,
+              "mature": 42,
+              "tokens": 1.571944,
+              "eligible": 41,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 474,
+                "flour": 62,
+                "wood": 454,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4424,
+              "pop": 32,
+              "health": 85.0,
+              "food": 247.224444,
+              "central": 197,
+              "physical": 207,
+              "local": null,
+              "mature": 45,
+              "tokens": 1.976667,
+              "eligible": 45,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 485,
+                "flour": 62,
+                "wood": 455,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4439,
+              "pop": 32,
+              "health": 85.0,
+              "food": 236.691111,
+              "central": 197,
+              "physical": 209,
+              "local": null,
+              "mature": 43,
+              "tokens": 1.075,
+              "eligible": 43,
+              "firewood": 23.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 487,
+                "flour": 62,
+                "wood": 455,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4454,
+              "pop": 32,
+              "health": 85.0,
+              "food": 232.657778,
+              "central": 200,
+              "physical": 209,
+              "local": null,
+              "mature": 43,
+              "tokens": 1.269444,
+              "eligible": 42,
+              "firewood": 23.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 491.5,
+                "flour": 62,
+                "wood": 458,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            }
+          ],
+          "summary": {
+            "newMade": 7,
+            "centralDirect": 6,
+            "localReceived": 0,
+            "exportedCentral": 0,
+            "exportedInput": 0,
+            "pendingNew": 1,
+            "pendingExport": 0,
+            "localStock": 0,
+            "oldDelivered": 7,
+            "completedBuildingWood": 0,
+            "woodResidual": 0,
+            "minFood": 232.657778,
+            "minHealth": 85.0,
+            "minPop": 32,
+            "maxPop": 32,
+            "ticks": 1800,
+            "popSec": 2880.0,
+            "closure": -0.0,
+            "labor": {
+              "60": {
+                "assigned": 180.2,
+                "travel": 83.7,
+                "travelDistance": 104.82868,
+                "cutPaid": 48.1,
+                "work": 96.5,
+                "plantPaid": 48.4
+              }
+            },
+            "woodUses": {},
+            "woodUsesBySink": {},
+            "foodUses": {
+              "daily": {
+                "requested": 51.2,
+                "actual": 51.2
+              }
+            },
+            "transportSummary": {
+              "old": {
+                "lots": 7,
+                "loadedSeconds": 115.35,
+                "loadedDistance": 125.1775,
+                "loadedStationary": 6.5,
+                "loadedMoving": 108.85
+              },
+              "new": {
+                "lots": 7,
+                "emptySeconds": 55.8,
+                "emptyDistance": 69.93,
+                "emptyMoving": 51.8,
+                "emptyStationary": 4.0,
+                "loadedSeconds": 87.35,
+                "loadedDistance": 94.645,
+                "loadedStationary": 5.05,
+                "loadedMoving": 82.3
+              }
+            },
+            "inputConsumptionBounds": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "initial": 0,
+                "localArrived": 0,
+                "otherArrived": 0,
+                "used": 0,
+                "final": 0,
+                "localConsumedLower": 0,
+                "localConsumedUpper": 0
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "initial": 2,
+                "localArrived": 0,
+                "otherArrived": 0,
+                "used": 0,
+                "final": 2,
+                "localConsumedLower": 0,
+                "localConsumedUpper": 0
+              }
+            ],
+            "completedCentralTransport": {
+              "n": 6,
+              "min": 9.15,
+              "median": 21.225,
+              "max": 31.2
+            }
+          },
+          "cuts": [
+            {
+              "t": 4369.9,
+              "hut": 60,
+              "id": 151,
+              "actor": 1
+            },
+            {
+              "t": 4373,
+              "hut": 60,
+              "id": 325,
+              "actor": 5
+            },
+            {
+              "t": 4392.2,
+              "hut": 60,
+              "id": 0,
+              "actor": 5
+            },
+            {
+              "t": 4416.25,
+              "hut": 60,
+              "id": 12,
+              "actor": 13
+            },
+            {
+              "t": 4419.55,
+              "hut": 60,
+              "id": 2,
+              "actor": 10
+            },
+            {
+              "t": 4432.1,
+              "hut": 60,
+              "id": 1,
+              "actor": 10
+            },
+            {
+              "t": 4434,
+              "hut": 60,
+              "id": 11,
+              "actor": 5
+            }
+          ],
+          "plants": [
+            {
+              "t": 4376,
+              "hut": 60,
+              "id": 151,
+              "target": 151,
+              "actor": 1
+            },
+            {
+              "t": 4379.1,
+              "hut": 60,
+              "id": 325,
+              "target": 325,
+              "actor": 5
+            },
+            {
+              "t": 4383.6,
+              "hut": 60,
+              "id": 496,
+              "target": -162,
+              "actor": 1
+            },
+            {
+              "t": 4394.3,
+              "hut": 60,
+              "id": 497,
+              "target": -162,
+              "actor": 11
+            },
+            {
+              "t": 4411.7,
+              "hut": 60,
+              "id": 0,
+              "target": 0,
+              "actor": 10
+            },
+            {
+              "t": 4425.65,
+              "hut": 60,
+              "id": 2,
+              "target": 2,
+              "actor": 10
+            },
+            {
+              "t": 4427.8,
+              "hut": 60,
+              "id": 12,
+              "target": 12,
+              "actor": 5
+            },
+            {
+              "t": 4440.1,
+              "hut": 60,
+              "id": 11,
+              "target": 11,
+              "actor": 5
+            }
+          ],
+          "newDrops": [
+            {
+              "t": 4369.9,
+              "actor": 1,
+              "id": 1576,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -1.600679,
+                -3.514452
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4373,
+              "actor": 5,
+              "id": 1578,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -2.944757,
+                -3.739632
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4392.2,
+              "actor": 5,
+              "id": 1586,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -3.014554,
+                -10.073249
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4416.25,
+              "actor": 13,
+              "id": 1590,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -0.917827,
+                -8.742473
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4419.55,
+              "actor": 10,
+              "id": 1593,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -1.951077,
+                -10.809218
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4432.1,
+              "actor": 10,
+              "id": 1600,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -1.960788,
+                -10.389997
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4434,
+              "actor": 5,
+              "id": 1604,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -0.974367,
+                -8.844934
+              ],
+              "qty": 1
+            }
+          ],
+          "newReceipts": [
+            {
+              "t": 4381.75,
+              "id": 1576,
+              "actor": 2,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                0.430638,
+                1.499985
+              ],
+              "target": [
+                0.5,
+                1.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4382.15,
+              "id": 1578,
+              "actor": 6,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                0.430209,
+                1.499983
+              ],
+              "target": [
+                0.5,
+                1.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4423.35,
+              "id": 1586,
+              "actor": 6,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                0.494338,
+                2.417812
+              ],
+              "target": [
+                0.5,
+                2.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4439.75,
+              "id": 1590,
+              "actor": 14,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                0.430397,
+                1.499984
+              ],
+              "target": [
+                0.5,
+                1.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4448.45,
+              "id": 1593,
+              "actor": 2,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                0.494271,
+                2.417759
+              ],
+              "target": [
+                0.5,
+                2.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4451.3,
+              "id": 1600,
+              "actor": 10,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                1.505957,
+                0.564914
+              ],
+              "target": [
+                1.5,
+                0.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            }
+          ],
+          "newWoodTransportByLot": {
+            "1576": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 3.25,
+              "emptyDistance": 4.05,
+              "emptyMoving": 3.0,
+              "emptyStationary": 0.25,
+              "loadedSeconds": 8.4,
+              "loadedDistance": 9.085,
+              "loadedStationary": 0.5,
+              "loadedMoving": 7.9
+            },
+            "1578": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 1.5,
+              "emptyDistance": 1.8225,
+              "emptyMoving": 1.35,
+              "emptyStationary": 0.15,
+              "loadedSeconds": 7.65,
+              "loadedDistance": 8.28,
+              "loadedMoving": 7.2,
+              "loadedStationary": 0.45
+            },
+            "1586": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 15.1,
+              "emptyDistance": 19.035,
+              "emptyStationary": 1.0,
+              "emptyMoving": 14.1,
+              "loadedSeconds": 16.1,
+              "loadedDistance": 17.48,
+              "loadedMoving": 15.2,
+              "loadedStationary": 0.9
+            },
+            "1590": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 7.75,
+              "emptyDistance": 9.72,
+              "emptyStationary": 0.55,
+              "emptyMoving": 7.2,
+              "loadedSeconds": 15.5,
+              "loadedDistance": 16.79,
+              "loadedMoving": 14.6,
+              "loadedStationary": 0.9
+            },
+            "1593": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 11.35,
+              "emptyDistance": 14.2425,
+              "emptyStationary": 0.8,
+              "emptyMoving": 10.55,
+              "loadedSeconds": 17.35,
+              "loadedDistance": 18.8025,
+              "loadedMoving": 16.35,
+              "loadedStationary": 1.0
+            },
+            "1600": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 0.75,
+              "emptyDistance": 0.7425,
+              "emptyMoving": 0.55,
+              "emptyStationary": 0.2,
+              "loadedSeconds": 18.45,
+              "loadedDistance": 20.01,
+              "loadedMoving": 17.4,
+              "loadedStationary": 1.05
+            },
+            "1604": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 16.1,
+              "emptyDistance": 20.3175,
+              "emptyStationary": 1.05,
+              "emptyMoving": 15.05,
+              "loadedSeconds": 3.9,
+              "loadedDistance": 4.1975,
+              "loadedMoving": 3.65,
+              "loadedStationary": 0.25
+            }
+          },
+          "newClaims": [
+            {
+              "t": 4370.15,
+              "actor": 2,
+              "id": 1576,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -2.536827,
+                -1.988884
+              ],
+              "to": [
+                -1.600679,
+                -3.514452
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4373.05,
+              "actor": 6,
+              "id": 1578,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -2.798571,
+                -2.501075
+              ],
+              "to": [
+                -2.944757,
+                -3.739632
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4392.2,
+              "actor": 6,
+              "id": 1586,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                1.493583,
+                0.580421
+              ],
+              "to": [
+                -3.014554,
+                -10.073249
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4416.55,
+              "actor": 14,
+              "id": 1590,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -3.497269,
+                -2.57175
+              ],
+              "to": [
+                -0.917827,
+                -8.742473
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4419.8,
+              "actor": 2,
+              "id": 1593,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                5.506597,
+                -3.532916
+              ],
+              "to": [
+                -1.951077,
+                -10.809218
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4432.15,
+              "actor": 10,
+              "id": 1600,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -1.960788,
+                -10.389997
+              ],
+              "to": [
+                -1.960788,
+                -10.389997
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4434.05,
+              "actor": 15,
+              "id": 1604,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                1.493919,
+                0.568948
+              ],
+              "to": [
+                -0.974367,
+                -8.844934
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            }
+          ],
+          "newPicks": [
+            {
+              "t": 4373.35,
+              "actor": 2,
+              "id": 1576,
+              "group": "new",
+              "pos": [
+                -1.55252,
+                -3.5308
+              ],
+              "target": [
+                -1.5,
+                -3.5
+              ]
+            },
+            {
+              "t": 4374.5,
+              "actor": 6,
+              "id": 1578,
+              "group": "new",
+              "pos": [
+                -2.900551,
+                -3.679688
+              ],
+              "target": [
+                -2.5,
+                -3.5
+              ]
+            },
+            {
+              "t": 4407.25,
+              "actor": 6,
+              "id": 1586,
+              "group": "new",
+              "pos": [
+                -3.054987,
+                -10.139925
+              ],
+              "target": [
+                -3.5,
+                -10.5
+              ]
+            },
+            {
+              "t": 4424.25,
+              "actor": 14,
+              "id": 1590,
+              "group": "new",
+              "pos": [
+                -0.892219,
+                -8.67903
+              ],
+              "target": [
+                -0.5,
+                -8.5
+              ]
+            },
+            {
+              "t": 4431.1,
+              "actor": 2,
+              "id": 1593,
+              "group": "new",
+              "pos": [
+                -1.88862,
+                -10.783491
+              ],
+              "target": [
+                -1.5,
+                -10.5
+              ]
+            },
+            {
+              "t": 4432.85,
+              "actor": 10,
+              "id": 1600,
+              "group": "new",
+              "pos": [
+                -1.895133,
+                -10.40567
+              ],
+              "target": [
+                -1.5,
+                -10.5
+              ]
+            },
+            {
+              "t": 4450.1,
+              "actor": 15,
+              "id": 1604,
+              "group": "new",
+              "pos": [
+                -0.940789,
+                -8.818534
+              ],
+              "target": [
+                -0.5,
+                -8.5
+              ]
+            }
+          ],
+          "newPending": [
+            {
+              "id": 1604,
+              "source": "lumber",
+              "qty": 1,
+              "claimed": true,
+              "localWoodId": null,
+              "localWoodExport": false,
+              "destId": null
+            }
+          ],
+          "localFifoRemainder": [],
+          "localExportLineage": [],
+          "productDrops": [],
+          "productNewDelivered": [],
+          "finalDigest": "c06f82f0"
+        },
+        {
+          "arm": "C",
+          "initial": {
+            "t": 4364,
+            "pop": 32,
+            "health": 85.0,
+            "food": 264.357778,
+            "central": 187,
+            "physical": 202,
+            "local": {
+              "id": 60,
+              "capacity": 6,
+              "stock": 0,
+              "geometricallyEligible": true,
+              "reserved": 0,
+              "inTransitExports": 0,
+              "localReceived": 0,
+              "shippedToInput": 0,
+              "inputReceived": 0,
+              "centralFallback": 0
+            },
+            "mature": 45,
+            "tokens": 0.025,
+            "eligible": 0,
+            "firewood": 29.704,
+            "tools": 19,
+            "inputWood": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "wood": 0
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "wood": 2
+              }
+            ],
+            "deliveries": {
+              "food": 464,
+              "flour": 62,
+              "wood": 445,
+              "stone": 50,
+              "firewood": 264,
+              "ore": 71,
+              "tools": 35,
+              "leather": 0,
+              "clothes": 0,
+              "rawGrain": 1780.0
+            }
+          },
+          "final": {
+            "t": 4454,
+            "pop": 32,
+            "health": 85.0,
+            "food": 235.657778,
+            "central": 195,
+            "physical": 210,
+            "local": {
+              "id": 60,
+              "capacity": 6,
+              "stock": 6,
+              "geometricallyEligible": true,
+              "reserved": 0,
+              "inTransitExports": 0,
+              "localReceived": 6,
+              "shippedToInput": 0,
+              "inputReceived": 0,
+              "centralFallback": 1
+            },
+            "mature": 42,
+            "tokens": 1.353611,
+            "eligible": 42,
+            "firewood": 25.704,
+            "tools": 18,
+            "inputWood": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "wood": 0
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "wood": 2
+              }
+            ],
+            "deliveries": {
+              "food": 492.5,
+              "flour": 62,
+              "wood": 453,
+              "stone": 50,
+              "firewood": 264,
+              "ore": 72,
+              "tools": 35,
+              "leather": 0,
+              "clothes": 0,
+              "rawGrain": 1780.0
+            }
+          },
+          "actions": [
+            {
+              "t": 4364,
+              "action": {
+                "type": "setActive",
+                "buildingId": 13,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 13,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setActive",
+                "buildingId": 14,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 14,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setActive",
+                "buildingId": 35,
+                "active": false
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 35,
+                  "active": false
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setStaff",
+                "buildingId": 60,
+                "limit": 2
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "headId": 60,
+                  "staffLimit": 2,
+                  "previous": 2,
+                  "max": 2
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setRoleCap",
+                "role": "lumber",
+                "limit": 2
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "role": "lumber",
+                  "cap": 2
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setStopAt",
+                "buildingId": 60,
+                "value": null
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "stopAt": null
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setPriority",
+                "buildingId": 60,
+                "priority": 3
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "priority": 3
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setForestOption",
+                "buildingId": 60,
+                "key": "cut",
+                "enabled": true
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "key": "cut",
+                  "enabled": true
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setForestOption",
+                "buildingId": 60,
+                "key": "plant",
+                "enabled": true
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "key": "plant",
+                  "enabled": true
+                }
+              }
+            },
+            {
+              "t": 4364,
+              "action": {
+                "type": "setForestSpecies",
+                "buildingId": 60,
+                "species": "oak"
+              },
+              "result": {
+                "ok": true,
+                "result": {
+                  "buildingId": 60,
+                  "species": "oak"
+                }
+              }
+            }
+          ],
+          "samples": [
+            {
+              "t": 4364,
+              "pop": 32,
+              "health": 85.0,
+              "food": 264.357778,
+              "central": 187,
+              "physical": 202,
+              "local": {
+                "id": 60,
+                "capacity": 6,
+                "stock": 0,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 0,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 45,
+              "tokens": 0.025,
+              "eligible": 0,
+              "firewood": 29.704,
+              "tools": 19,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 464,
+                "flour": 62,
+                "wood": 445,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4379,
+              "pop": 32,
+              "health": 85.0,
+              "food": 258.824444,
+              "central": 191,
+              "physical": 204,
+              "local": {
+                "id": 60,
+                "capacity": 6,
+                "stock": 2,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 2,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 43,
+              "tokens": 1.230093,
+              "eligible": 43,
+              "firewood": 29.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 469,
+                "flour": 62,
+                "wood": 449,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4394,
+              "pop": 32,
+              "health": 85.0,
+              "food": 249.291111,
+              "central": 193,
+              "physical": 205,
+              "local": {
+                "id": 60,
+                "capacity": 6,
+                "stock": 2,
+                "geometricallyEligible": true,
+                "reserved": 1,
+                "inTransitExports": 0,
+                "localReceived": 2,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 42,
+              "tokens": 1.405185,
+              "eligible": 42,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 470,
+                "flour": 62,
+                "wood": 451,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4409,
+              "pop": 32,
+              "health": 85.0,
+              "food": 244.757778,
+              "central": 194,
+              "physical": 205,
+              "local": {
+                "id": 60,
+                "capacity": 6,
+                "stock": 3,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 3,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 42,
+              "tokens": 1.571852,
+              "eligible": 41,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 474,
+                "flour": 62,
+                "wood": 452,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 71,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4424,
+              "pop": 32,
+              "health": 85.0,
+              "food": 248.224444,
+              "central": 194,
+              "physical": 207,
+              "local": {
+                "id": 60,
+                "capacity": 6,
+                "stock": 3,
+                "geometricallyEligible": true,
+                "reserved": 2,
+                "inTransitExports": 0,
+                "localReceived": 3,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 45,
+              "tokens": 0.972037,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 486,
+                "flour": 62,
+                "wood": 452,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4439,
+              "pop": 32,
+              "health": 85.0,
+              "food": 241.691111,
+              "central": 194,
+              "physical": 209,
+              "local": {
+                "id": 60,
+                "capacity": 6,
+                "stock": 5,
+                "geometricallyEligible": true,
+                "reserved": 1,
+                "inTransitExports": 0,
+                "localReceived": 5,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 0
+              },
+              "mature": 43,
+              "tokens": 0.18,
+              "eligible": 0,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 488,
+                "flour": 62,
+                "wood": 452,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            },
+            {
+              "t": 4454,
+              "pop": 32,
+              "health": 85.0,
+              "food": 235.657778,
+              "central": 195,
+              "physical": 210,
+              "local": {
+                "id": 60,
+                "capacity": 6,
+                "stock": 6,
+                "geometricallyEligible": true,
+                "reserved": 0,
+                "inTransitExports": 0,
+                "localReceived": 6,
+                "shippedToInput": 0,
+                "inputReceived": 0,
+                "centralFallback": 1
+              },
+              "mature": 42,
+              "tokens": 1.353611,
+              "eligible": 42,
+              "firewood": 25.704,
+              "tools": 18,
+              "inputWood": [
+                {
+                  "id": 10,
+                  "type": "woodcutter",
+                  "wood": 0
+                },
+                {
+                  "id": 39,
+                  "type": "blacksmith",
+                  "wood": 2
+                }
+              ],
+              "deliveries": {
+                "food": 492.5,
+                "flour": 62,
+                "wood": 453,
+                "stone": 50,
+                "firewood": 264,
+                "ore": 72,
+                "tools": 35,
+                "leather": 0,
+                "clothes": 0,
+                "rawGrain": 1780.0
+              }
+            }
+          ],
+          "summary": {
+            "newMade": 8,
+            "centralDirect": 1,
+            "localReceived": 6,
+            "exportedCentral": 0,
+            "exportedInput": 0,
+            "pendingNew": 1,
+            "pendingExport": 0,
+            "localStock": 6,
+            "oldDelivered": 7,
+            "completedBuildingWood": 0,
+            "woodResidual": 0,
+            "minFood": 235.657778,
+            "minHealth": 85.0,
+            "minPop": 32,
+            "maxPop": 32,
+            "ticks": 1800,
+            "popSec": 2880.0,
+            "closure": -0.0,
+            "labor": {
+              "60": {
+                "assigned": 180.3,
+                "travel": 74.6,
+                "travelDistance": 93.018949,
+                "cutPaid": 48.25,
+                "work": 105.7,
+                "plantPaid": 57.45
+              }
+            },
+            "woodUses": {},
+            "woodUsesBySink": {},
+            "foodUses": {
+              "daily": {
+                "requested": 51.2,
+                "actual": 51.2
+              }
+            },
+            "transportSummary": {
+              "old": {
+                "lots": 7,
+                "loadedSeconds": 115.25,
+                "loadedDistance": 125.0625,
+                "loadedStationary": 6.5,
+                "loadedMoving": 108.75
+              },
+              "new": {
+                "lots": 8,
+                "emptySeconds": 57.9,
+                "emptyDistance": 72.63,
+                "emptyMoving": 53.8,
+                "emptyStationary": 4.1,
+                "loadedSeconds": 38.35,
+                "loadedDistance": 41.4575,
+                "loadedStationary": 2.3,
+                "loadedMoving": 36.05
+              }
+            },
+            "inputConsumptionBounds": [
+              {
+                "id": 10,
+                "type": "woodcutter",
+                "initial": 0,
+                "localArrived": 0,
+                "otherArrived": 0,
+                "used": 0,
+                "final": 0,
+                "localConsumedLower": 0,
+                "localConsumedUpper": 0
+              },
+              {
+                "id": 39,
+                "type": "blacksmith",
+                "initial": 2,
+                "localArrived": 0,
+                "otherArrived": 0,
+                "used": 0,
+                "final": 2,
+                "localConsumedLower": 0,
+                "localConsumedUpper": 0
+              }
+            ],
+            "completedCentralTransport": {
+              "n": 1,
+              "min": 19.25,
+              "median": 19.25,
+              "max": 19.25
+            }
+          },
+          "cuts": [
+            {
+              "t": 4369.9,
+              "hut": 60,
+              "id": 151,
+              "actor": 1
+            },
+            {
+              "t": 4373,
+              "hut": 60,
+              "id": 325,
+              "actor": 5
+            },
+            {
+              "t": 4392.2,
+              "hut": 60,
+              "id": 0,
+              "actor": 5
+            },
+            {
+              "t": 4417.2,
+              "hut": 60,
+              "id": 12,
+              "actor": 13
+            },
+            {
+              "t": 4419.65,
+              "hut": 60,
+              "id": 2,
+              "actor": 10
+            },
+            {
+              "t": 4429.5,
+              "hut": 60,
+              "id": 11,
+              "actor": 13
+            },
+            {
+              "t": 4432.2,
+              "hut": 60,
+              "id": 1,
+              "actor": 10
+            },
+            {
+              "t": 4446.8,
+              "hut": 60,
+              "id": 7,
+              "actor": 10
+            }
+          ],
+          "plants": [
+            {
+              "t": 4376,
+              "hut": 60,
+              "id": 151,
+              "target": 151,
+              "actor": 1
+            },
+            {
+              "t": 4379.1,
+              "hut": 60,
+              "id": 325,
+              "target": 325,
+              "actor": 5
+            },
+            {
+              "t": 4383.55,
+              "hut": 60,
+              "id": 496,
+              "target": -162,
+              "actor": 1
+            },
+            {
+              "t": 4395,
+              "hut": 60,
+              "id": 497,
+              "target": -162,
+              "actor": 11
+            },
+            {
+              "t": 4411.8,
+              "hut": 60,
+              "id": 0,
+              "target": 0,
+              "actor": 10
+            },
+            {
+              "t": 4423.3,
+              "hut": 60,
+              "id": 12,
+              "target": 12,
+              "actor": 13
+            },
+            {
+              "t": 4425.75,
+              "hut": 60,
+              "id": 2,
+              "target": 2,
+              "actor": 10
+            },
+            {
+              "t": 4438.3,
+              "hut": 60,
+              "id": 1,
+              "target": 1,
+              "actor": 10
+            },
+            {
+              "t": 4442.75,
+              "hut": 60,
+              "id": 11,
+              "target": 11,
+              "actor": 15
+            }
+          ],
+          "newDrops": [
+            {
+              "t": 4369.9,
+              "actor": 1,
+              "id": 1576,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -1.600679,
+                -3.514452
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4373,
+              "actor": 5,
+              "id": 1578,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -2.944757,
+                -3.739632
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4392.2,
+              "actor": 5,
+              "id": 1586,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -3.014554,
+                -10.073249
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4417.2,
+              "actor": 13,
+              "id": 1590,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -0.917827,
+                -8.742473
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4419.65,
+              "actor": 10,
+              "id": 1593,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -1.951077,
+                -10.809218
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4429.5,
+              "actor": 13,
+              "id": 1600,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -0.974367,
+                -8.844934
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4432.2,
+              "actor": 10,
+              "id": 1601,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                -1.960788,
+                -10.389997
+              ],
+              "qty": 1
+            },
+            {
+              "t": 4446.8,
+              "actor": 10,
+              "id": 1609,
+              "hut": 60,
+              "source": "lumber",
+              "origin": [
+                0.32512,
+                -9.976134
+              ],
+              "qty": 1
+            }
+          ],
+          "newReceipts": [
+            {
+              "t": 4378.3,
+              "id": 1576,
+              "actor": 2,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": 60,
+              "export": false,
+              "destId": null,
+              "central": 0,
+              "local": 1,
+              "input": 0,
+              "pos": [
+                -3.506587,
+                -6.467147
+              ],
+              "target": [
+                -3.5,
+                -6.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4379,
+              "id": 1578,
+              "actor": 6,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": 60,
+              "export": false,
+              "destId": null,
+              "central": 0,
+              "local": 1,
+              "input": 0,
+              "pos": [
+                -3.541096,
+                -6.431734
+              ],
+              "target": [
+                -3.5,
+                -6.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4396.45,
+              "id": 1586,
+              "actor": 5,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": 60,
+              "export": false,
+              "destId": null,
+              "central": 0,
+              "local": 1,
+              "input": 0,
+              "pos": [
+                -2.488102,
+                -8.562911
+              ],
+              "target": [
+                -2.5,
+                -8.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4430.4,
+              "id": 1593,
+              "actor": 14,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": 60,
+              "export": false,
+              "destId": null,
+              "central": 0,
+              "local": 1,
+              "input": 0,
+              "pos": [
+                -1.488731,
+                -8.564177
+              ],
+              "target": [
+                -1.5,
+                -8.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4435,
+              "id": 1590,
+              "actor": 4,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": 60,
+              "export": false,
+              "destId": null,
+              "central": 0,
+              "local": 1,
+              "input": 0,
+              "pos": [
+                -0.501459,
+                -7.543048
+              ],
+              "target": [
+                -0.5,
+                -7.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4451.65,
+              "id": 1601,
+              "actor": 14,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": null,
+              "export": false,
+              "destId": null,
+              "central": 1,
+              "local": 0,
+              "input": 0,
+              "pos": [
+                0.430077,
+                1.499983
+              ],
+              "target": [
+                0.5,
+                1.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            },
+            {
+              "t": 4453.65,
+              "id": 1600,
+              "actor": 3,
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "localId": 60,
+              "export": false,
+              "destId": null,
+              "central": 0,
+              "local": 1,
+              "input": 0,
+              "pos": [
+                -1.422561,
+                -8.503617
+              ],
+              "target": [
+                -1.5,
+                -8.5
+              ],
+              "remaining": 0,
+              "qty": 1
+            }
+          ],
+          "newWoodTransportByLot": {
+            "1576": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 3.25,
+              "emptyDistance": 4.05,
+              "emptyMoving": 3.0,
+              "emptyStationary": 0.25,
+              "loadedSeconds": 4.95,
+              "loadedDistance": 5.3475,
+              "loadedStationary": 0.3,
+              "loadedMoving": 4.65
+            },
+            "1578": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 1.5,
+              "emptyDistance": 1.8225,
+              "emptyMoving": 1.35,
+              "emptyStationary": 0.15,
+              "loadedSeconds": 4.5,
+              "loadedDistance": 4.8875,
+              "loadedMoving": 4.25,
+              "loadedStationary": 0.25
+            },
+            "1586": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 0.95,
+              "emptyDistance": 1.1475,
+              "emptyMoving": 0.85,
+              "emptyStationary": 0.1,
+              "loadedSeconds": 3.3,
+              "loadedDistance": 3.565,
+              "loadedMoving": 3.1,
+              "loadedStationary": 0.2
+            },
+            "1590": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 15.7,
+              "emptyDistance": 19.7775,
+              "emptyStationary": 1.05,
+              "emptyMoving": 14.65,
+              "loadedSeconds": 1.3,
+              "loadedDistance": 1.38,
+              "loadedMoving": 1.2,
+              "loadedStationary": 0.1
+            },
+            "1593": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 8.35,
+              "emptyDistance": 10.4625,
+              "emptyStationary": 0.6,
+              "emptyMoving": 7.75,
+              "loadedSeconds": 2.3,
+              "loadedDistance": 2.4725,
+              "loadedMoving": 2.15,
+              "loadedStationary": 0.15
+            },
+            "1600": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 22.4,
+              "emptyDistance": 28.2825,
+              "emptyMoving": 20.95,
+              "emptyStationary": 1.45,
+              "loadedSeconds": 1.25,
+              "loadedDistance": 1.3225,
+              "loadedMoving": 1.15,
+              "loadedStationary": 0.1
+            },
+            "1601": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 2.65,
+              "emptyDistance": 3.24,
+              "emptyMoving": 2.4,
+              "emptyStationary": 0.25,
+              "loadedSeconds": 16.6,
+              "loadedDistance": 17.9975,
+              "loadedMoving": 15.65,
+              "loadedStationary": 0.95
+            },
+            "1609": {
+              "group": "new",
+              "source": "lumber",
+              "amount": 1,
+              "emptySeconds": 3.1,
+              "emptyDistance": 3.8475,
+              "emptyMoving": 2.85,
+              "emptyStationary": 0.25,
+              "loadedSeconds": 4.15,
+              "loadedDistance": 4.485,
+              "loadedMoving": 3.9,
+              "loadedStationary": 0.25
+            }
+          },
+          "newClaims": [
+            {
+              "t": 4370.15,
+              "actor": 2,
+              "id": 1576,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -2.536827,
+                -1.988884
+              ],
+              "to": [
+                -1.600679,
+                -3.514452
+              ],
+              "localWoodId": 60,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4373.05,
+              "actor": 6,
+              "id": 1578,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -2.798571,
+                -2.501075
+              ],
+              "to": [
+                -2.944757,
+                -3.739632
+              ],
+              "localWoodId": 60,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4392.25,
+              "actor": 5,
+              "id": 1586,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -3.014554,
+                -10.073249
+              ],
+              "to": [
+                -3.014554,
+                -10.073249
+              ],
+              "localWoodId": 60,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4418.05,
+              "actor": 4,
+              "id": 1590,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                1.586098,
+                0.477281
+              ],
+              "to": [
+                -0.917827,
+                -8.742473
+              ],
+              "localWoodId": 60,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4419.8,
+              "actor": 14,
+              "id": 1593,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -3.500024,
+                -2.558245
+              ],
+              "to": [
+                -1.951077,
+                -10.809218
+              ],
+              "localWoodId": 60,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4430.05,
+              "actor": 3,
+              "id": 1600,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -5.690769,
+                9.749848
+              ],
+              "to": [
+                -0.974367,
+                -8.844934
+              ],
+              "localWoodId": 60,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4432.45,
+              "actor": 14,
+              "id": 1601,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -2.335655,
+                -8.334557
+              ],
+              "to": [
+                -1.960788,
+                -10.389997
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            },
+            {
+              "t": 4446.8,
+              "actor": 15,
+              "id": 1609,
+              "group": "new",
+              "source": "lumber",
+              "from": [
+                -1.902741,
+                -8.298424
+              ],
+              "to": [
+                0.32512,
+                -9.976134
+              ],
+              "localWoodId": null,
+              "destId": null,
+              "localWoodExport": false
+            }
+          ],
+          "newPicks": [
+            {
+              "t": 4373.35,
+              "actor": 2,
+              "id": 1576,
+              "group": "new",
+              "pos": [
+                -1.55252,
+                -3.5308
+              ],
+              "target": [
+                -1.5,
+                -3.5
+              ]
+            },
+            {
+              "t": 4374.5,
+              "actor": 6,
+              "id": 1578,
+              "group": "new",
+              "pos": [
+                -2.900551,
+                -3.679688
+              ],
+              "target": [
+                -2.5,
+                -3.5
+              ]
+            },
+            {
+              "t": 4393.15,
+              "actor": 5,
+              "id": 1586,
+              "group": "new",
+              "pos": [
+                -3.06525,
+                -10.117815
+              ],
+              "target": [
+                -3.5,
+                -10.5
+              ]
+            },
+            {
+              "t": 4428.1,
+              "actor": 14,
+              "id": 1593,
+              "group": "new",
+              "pos": [
+                -1.907339,
+                -10.792857
+              ],
+              "target": [
+                -1.5,
+                -10.5
+              ]
+            },
+            {
+              "t": 4433.7,
+              "actor": 4,
+              "id": 1590,
+              "group": "new",
+              "pos": [
+                -0.883016,
+                -8.721459
+              ],
+              "target": [
+                -0.5,
+                -8.5
+              ]
+            },
+            {
+              "t": 4435.05,
+              "actor": 14,
+              "id": 1601,
+              "group": "new",
+              "pos": [
+                -1.887861,
+                -10.387551
+              ],
+              "target": [
+                -1.5,
+                -10.5
+              ]
+            },
+            {
+              "t": 4449.85,
+              "actor": 15,
+              "id": 1609,
+              "group": "new",
+              "pos": [
+                0.339084,
+                -9.925289
+              ],
+              "target": [
+                0.5,
+                -9.5
+              ]
+            },
+            {
+              "t": 4452.4,
+              "actor": 3,
+              "id": 1600,
+              "group": "new",
+              "pos": [
+                -0.934493,
+                -8.812376
+              ],
+              "target": [
+                -0.5,
+                -8.5
+              ]
+            }
+          ],
+          "newPending": [
+            {
+              "id": 1609,
+              "source": "lumber",
+              "qty": 1,
+              "claimed": true,
+              "localWoodId": null,
+              "localWoodExport": false,
+              "destId": null
+            }
+          ],
+          "localFifoRemainder": [
+            {
+              "originId": 1576,
+              "amount": 1,
+              "t": 4378.3
+            },
+            {
+              "originId": 1578,
+              "amount": 1,
+              "t": 4379
+            },
+            {
+              "originId": 1586,
+              "amount": 1,
+              "t": 4396.45
+            },
+            {
+              "originId": 1593,
+              "amount": 1,
+              "t": 4430.4
+            },
+            {
+              "originId": 1590,
+              "amount": 1,
+              "t": 4435
+            },
+            {
+              "originId": 1600,
+              "amount": 1,
+              "t": 4453.65
+            }
+          ],
+          "localExportLineage": [],
+          "productDrops": [],
+          "productNewDelivered": [],
+          "finalDigest": "c5637ef2"
+        }
+      ]
+    }
+  ],
+  "nativeReadOnlyDemandFacts": {
+    "queryAfterCommonPolicyWholeSnapshotUnchanged": true,
+    "hut14Root": {
+      "woodcutter10": {
+        "wood": 1,
+        "room": 5,
+        "heatingSupply": 32.9712,
+        "target": 35.56,
+        "jobs": 1,
+        "orderNeed": 0
+      },
+      "blacksmith39": {
+        "wood": 1,
+        "woodRoom": 1,
+        "ore": 0,
+        "centralOre": 1,
+        "oreTarget": 2,
+        "jobLimit": 0,
+        "blocker": "missingInput ore",
+        "toolCurrent": 20,
+        "toolTarget": 21
+      }
+    },
+    "hut60BuiltRoot": {
+      "woodcutter10": {
+        "wood": 0,
+        "heatingSupply": 40.9712,
+        "target": 36.56,
+        "jobs": 0,
+        "stockReached": true,
+        "wantsInputSupply": false,
+        "orderNeed": 0
+      },
+      "blacksmith39": {
+        "wood": 2,
+        "woodRoom": 0,
+        "ore": 0,
+        "centralOre": 1,
+        "oreTarget": 2,
+        "jobLimit": 0,
+        "blocker": "missingInput ore",
+        "toolCurrent": 19,
+        "toolTarget": 20
+      }
+    }
+  }
+}

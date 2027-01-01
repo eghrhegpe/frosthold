@@ -41,4 +41,14 @@ const transfer=p.offerBuildingInputLot(carrier,cutter,'wood');assert.ok(transfer
 assert.equal(transfer.amount,1);assert.equal(p.localWoodFacts().stock,5);assert.equal(cutter.inputs?.wood??0,0);assert.equal(physical(),7);
 waitUntil(()=>!sim.groundLots.includes(transfer));assert.equal(cutter.inputs.wood,1);assert.equal(sim.resources.wood,1);assert.equal(p.localWoodFacts().stock,5);assert.equal(physical(),7);
 trace.push({inputLot:transfer.id,arrival:sim.gameTime,central:sim.resources.wood,local:p.localWoodFacts().stock,cutterWood:cutter.inputs.wood,physical:physical()});
-console.log(JSON.stringify({fixture:'controlled mechanism only; native movement and work',trace,passed:['six local arrivals','cancel keeps same lot/returns reserved capacity','seventh full-store fallback to central','physical local-to-woodcutter input']},null,2));
+// New experiment guard: stopping an idle completed store removes geometric
+// eligibility for new orders but must never hide the physical 5 units.
+assert.ok(api.execute({type:'setActive',buildingId:hut.id,active:false}).ok);
+assert.equal(p.localWoodFacts().geometricallyEligible,false);
+assert.equal(p.localWoodFacts().stock,5);
+assert.equal(physical(),7);
+assert.ok(api.execute({type:'setActive',buildingId:hut.id,active:true}).ok);
+assert.equal(p.localWoodFacts().geometricallyEligible,true);
+assert.equal(p.localWoodFacts().stock,5);
+assert.equal(physical(),7);
+console.log(JSON.stringify({fixture:'controlled mechanism only; native movement and work',trace,passed:['six local arrivals','cancel keeps same lot/returns reserved capacity','seventh full-store fallback to central','physical local-to-woodcutter input','pause/resume preserves physical stock while gating new local eligibility']},null,2));
