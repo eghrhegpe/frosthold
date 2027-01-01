@@ -1,20 +1,34 @@
-// D-economy logistics batch experiments: L0 baseline, L3 production-side merge + bounded wait,
-// L4 water-mill whole-batch supply request, L5 both. Gameplay variants are injected in memory only;
-// src/ and the built HTML are never changed. Public GameAPI actions only, no resource injection.
-// Usage: node build.mjs && node experiments/d-logistics-batch-experiment.mjs --seeds=77,23 --years=5 --modes=l0,l3,l4,l5 [--radius=1.5 --wait=6 --cap=2 --out=file.json]
+// Frozen D-economy logistics experiment runner. Modes: l0 baseline, l1/l2 merge-only probes,
+// l3 production-side merge + bounded wait, l4 water-mill whole-batch supply request, l5 both.
+// Gameplay variants are injected in memory only; src/ and the built HTML are never changed.
+// Public GameAPI actions only, no resource injection. The runner also attaches the read-only
+// building-labor-ledger observer and emits buildingLabor + actorFlow in each result.
+//
+// Canonical final observation (reproduces docs/building-labor-ledger-2027-01-01.md):
+//   node build.mjs && node experiments/d-logistics-batch-experiment.mjs --preset=final --out=/tmp/building-labor-ledger-final.json > /tmp/building-labor-ledger-final.log
+// Frozen L0-L5 suite:
+//   node build.mjs && node experiments/d-logistics-batch-experiment.mjs --seeds=77,23 --years=6 --modes=l0,l3,l4,l5 --radius=1.5 --wait=6 --cap=2 --out=/tmp/logi-exp-6y.json
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import {bootGame} from './game-api.mjs';
 import {makeLaborLedger} from './labor-ledger.mjs';
 import {logisticsBatchPatch} from './logistics-batch-patch.mjs';
+import {makeBuildingLaborLedger} from './building-labor-ledger.mjs';
 
 const args=process.argv.slice(2);
 const param=k=>args.find(a=>a.startsWith('--'+k+'='))?.split('=').slice(1).join('=');
-const seeds=(param('seeds')||'77,23').split(',').map(Number);
-const years=Number(param('years')||5);
+const preset=param('preset')||'';
+if(preset&&preset!=='final'){console.error(`unknown preset: ${preset} (available: final)`);process.exit(2)}
+const finalPreset=preset==='final';
+const seeds=(param('seeds')||(finalPreset?'77':'77,23')).split(',').map(Number);
+const years=Number(param('years')||(finalPreset?6:5));
 const outPath=param('out');
-const modes=(param('modes')||'l0,l3,l4,l5').split(',').map(x=>x.trim()).filter(Boolean);
+const modes=(param('modes')||(finalPreset?'l0,l3':'l0,l3,l4,l5')).split(',').map(x=>x.trim()).filter(Boolean);
+const KNOWN_MODES=new Set(['l0','l1','l2','l3','l4','l5']);
+if(!seeds.length||seeds.some(n=>!Number.isFinite(n))){console.error('invalid --seeds');process.exit(2)}
+if(!(years>0)){console.error('invalid --years');process.exit(2)}
+if(!modes.length||modes.some(m=>!KNOWN_MODES.has(m))){console.error(`unknown mode in --modes=${modes.join(',')} (available: l0,l1,l2,l3,l4,l5)`);process.exit(2)}
 const radius=Number(param('radius')||1.5);
 const waitSec=Number(param('wait')||6);
 const cap=Number(param('cap')||2);
@@ -293,16 +307,19 @@ function runAudit(seed,mode){
  const baseLedger=makeLaborLedger();
  const simRef={sim:null,fn:null};
  const probe=makeProbe(simRef);
+ const buildingLedger=makeBuildingLaborLedger();
  probe.wrapLedger(baseLedger);
+ buildingLedger.wrap(baseLedger);
  let sandboxRef=null;
  const boot=bootGame(seed,{
   ledger:baseLedger,tutorial:false,
   sourcePatch(src,sb){sandboxRef=sb;return src},
-  experimentPatch:`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted};
+  experimentPatch:`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted,gatherDiag:(b)=>({year,seasonIndex,seasonTime,left:forageLeft(b),stats:forageRangeStats(b),forestTrees:forestTrees(b).length})};
 ` + logisticsBatchPatch({mode,radius,waitSec,cap})
  });
  const {api,sim}=boot;
  simRef.sim=sim;simRef.fn=sandboxRef.__logiAudit;
+ buildingLedger.attach(sim,sandboxRef.__logiAudit);
  const initial=api.observe();
  const policy=buildPolicy(api);
  const horizon=years*360;
@@ -314,6 +331,9 @@ function runAudit(seed,mode){
   if(step>0){const r=api.advance(step);assert.ok(r.ok,`advance failed: ${JSON.stringify(r)}`);}
  }
  probe.finish(sim);
+ buildingLedger.finish(sim);
+ const buildingLabor=buildingLedger.summary();
+ const actorFlow=buildingLedger.flowSummary(sim);
  const lr=baseLedger.result();
  const final=api.observe();
  // Aggregate exact labor person-time.
@@ -415,6 +435,8 @@ function runAudit(seed,mode){
    loadedHaulSeconds:r2(probe.loadedHaulSec),emptyHaulSeconds:r2(probe.emptyHaulSec),loadedHaulDistance:r2(probe.loadedHaulDist),emptyHaulDistance:r2(probe.emptyHaulDist),loadedMotionSeconds:r2(probe.loadedMotionSec),emptyMotionSeconds:r2(probe.emptyMotionSec),avgLoadedSpeed:probe.loadedMotionSec>0?r3(probe.loadedHaulDist/probe.loadedMotionSec):null,avgEmptySpeed:probe.emptyMotionSec>0?r3(probe.emptyHaulDist/probe.emptyMotionSec):null},
   loads:{ordinaryTrips:deliveryTrips,averageLoad:deliveryTrips?r3(avg(allOrdLoads)):0,medianLoad:deliveryTrips?r3(quantile(allOrdLoads,.5)):0,maxLoad:deliveryTrips?r3(Math.max(...allOrdLoads)):0,constructionTrips:cLoads.length,constructionAvgLoad:cLoads.length?r3(avg(cLoads)):0,constructionMaxLoad:cLoads.length?r3(Math.max(...cLoads)):0,byKind:summarize(byKind),byDestination:summarize(byDest),bySource:summarize(bySource)},
   latency:{producedLotToDeliverySec:latSummary,unmatchedDeliveries:deliveries.length-deliveredMatched.length,drops:drops.size,deliveries:deliveries.length,eventCounts:keyEvents},
+  buildingLabor,
+  actorFlow,
   demandAndStops:{waitEpisodes:waitSummary,starvedSecondsByBuildingKey:starvedByType,starvedCategorySeconds:finalCats,stockAvailableButStarvedSecondsByBuildingKey:stockAvailByType,gateBlockedSecondsByResource:Object.fromEntries(Object.entries(probe.gateBlocked).map(([k,v])=>[k,r2(v)])),globalShortageSecondsByResource:Object.fromEntries(Object.entries(probe.globalShortage).map(([k,v])=>[k,r2(v)])),openNoWorkerSecondsByType:Object.fromEntries(Object.entries(probe.openNoWorker).map(([k,v])=>[k,r2(v)])),outputFullSecondsByType:Object.fromEntries(Object.entries(probe.outputFull).map(([k,v])=>[k,r2(v)]))},
   chain,
   experiment:exp
@@ -423,7 +445,7 @@ function runAudit(seed,mode){
 
 const results=[];
 for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode));
-const payload={schema:1,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap},note:'Experiment-only in-memory L3/L4 variants; public GameAPI actions only; fixed audit stimulus policy; not production-rule change.',results};
+const payload={schema:1,preset:preset||null,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
 if(outPath)fs.writeFileSync(outPath,JSON.stringify(payload,null,2)+'\n');
 for(const r of results){
  const x=r.experiment;
@@ -434,6 +456,8 @@ for(const r of results){
  console.log(`按物资 ${JSON.stringify(r.loads.byKind)}`);
  console.log(`原料等待 ${JSON.stringify(r.demandAndStops.waitEpisodes)} · 缺料分类 ${JSON.stringify(r.demandAndStops.starvedCategorySeconds)}`);
  console.log(`开岗无工人 ${JSON.stringify(r.demandAndStops.openNoWorkerSecondsByType)} · 成品满停 ${JSON.stringify(r.demandAndStops.outputFullSecondsByType)} · 安全门阻挡 ${JSON.stringify(r.demandAndStops.gateBlockedSecondsByResource)}`);
+ console.log(`建筑工时账 ${JSON.stringify(r.buildingLabor)}`);
+ console.log(`村民流动账 ${JSON.stringify(r.actorFlow)}`);
  console.log(`实验统计 ${JSON.stringify(x.stats)}`);
  console.log(`认领 ${JSON.stringify(x.claims)} · 首餐 ${x.firstDailyConsumeT}s / 首次食物交付 ${x.firstFoodDeliveryT}s / 首次食物产出 ${x.firstFoodDropT}s · minFood ${x.minFood} · 缺粮短耗 ${x.foodShortfallSeconds}s`);
  console.log(`水磨供料 ${JSON.stringify(x.mill)}`);

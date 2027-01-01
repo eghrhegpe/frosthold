@@ -17,7 +17,7 @@ function lumberWork(v,b){
  if(!validTree(v)||(!v.planting&&stockReached(b))){releaseVillager(v);return}
  if(v.planting){
   const id=v.treeId<0?plantedTreeSlot(~v.treeId,b.plantSpecies||'oak'):v.treeId;
-  const rec=treeRecord(id),sp=treeSpecies[rec?.species]||treeSpecies.oak,dur=sp.saplingSeasons||6;
+  const rec=treeRecord(id);if(!rec){releaseVillager(v);return false}const sp=treeSpecies[rec.species]||treeSpecies.oak,dur=sp.saplingSeasons||6;
   stumps.delete(id);removedForest.add(id);saplings.set(id,dur);
   if(rec){rec.state='sapling';rec.growLeft=dur;rec.ageSeasons=0}
   drawRegrowth(id,dur);
@@ -53,7 +53,13 @@ function forestRange(b,id){
 }
 function forestTask(b,id,{cut,plant}=forestOptions(b),occupied){
  if(!forestRange(b,id))return '';
- if(id<0)return plant&&!(occupied?occupied.has(~id):treePositions.some((p,i)=>p.cell===~id&&(!removedForest.has(i)||stumps.has(i)||saplings.has(i))))?'plant':'';
+ if(id<0){
+  const cell=~id,count=occupied?occupied.get(cell)||0:treePositions.filter(p=>p.cell===cell&&treeStateOf(p)!=='removed').length;
+  if(!plant||count>=managedForestSlotCap())return '';
+  // Existing imported oversized history is retained; never exceed actual
+  // renderer capacity or schedule a nonexistent slot when globally full.
+  return !entityMaterialsEnabled()||treePositions.length<treeCapacity||treePositions.some(p=>p.cell===cell&&treeStateOf(p)==='removed')?'plant':'';
+ }
  if(stumps.has(id))return plant?'plant':'';
  return cut&&!removedForest.has(id)?'cut':'';
 }
@@ -61,14 +67,14 @@ function forestryCandidates(b,{footprint,cut=forestOptions(b).cut,plant=forestOp
  const result={cut:[],plant:[]};
  cut=cut&&!stockReached(b);
  if(!cut&&!plant)return result;
- const options={cut,plant},occupied=plant?new Set():null;
+ const options={cut,plant},occupied=plant?new Map():null;
  function add(id,p){
   if(footprint?.has(grid[p.cell]))return;
   const task=forestTask(b,id,options,occupied);
   if(task)result[task].push({...p,id});
  }
  treePositions.forEach((p,id)=>{
-  if(occupied&&(!removedForest.has(id)||stumps.has(id)||saplings.has(id)))occupied.add(p.cell);
+  if(occupied&&treeStateOf(p)!=='removed')occupied.set(p.cell,(occupied.get(p.cell)||0)+1);
   add(id,p);
  });
  if(plant)grid.forEach((t,cell)=>add(~cell,{x:t.wx,z:t.wz,cell}));
@@ -170,14 +176,14 @@ function lumberApproach(b,v){
  const work=forestryCandidates(b,{cut:plan.cutAllowed||ownClaim!=null,plant:forestOptions(b).plant});
  if(plan.allowedCuts)work.cut=work.cut.filter(p=>plan.allowedCuts.has(p.id)||(ownClaim!=null&&p.id===ownClaim));
  const own=[],cut=[],stump=[],grow=[],spots=workSpots(v);
- // 先砍成熟树、再在树桩上补种、最后才是空地上的新树位：采伐与补种都开时不会因为
- // 一口气种满整圈空地而让成熟树闲着（旧顺序 plant→cut 会让工人先种完 60 多棵再砍）。
+ // 已认领作业继续；未认领且可达的树桩先补种，再砍成熟树，最后才是新树位。
+ // 保留既有认领、路径失败回退、采伐额度和储备判断；不为补满空地拖延所有采伐。
  for(const task of ['cut','plant'])for(const p of work[task]){
   if(busy.has(p.id))continue;
   const plant=task==='plant';
   (v.job===b&&p.id===v.treeId&&plant===v.planting?own:!plant?cut:plant&&p.id>=0?stump:grow).push({...p,plant});
  }
- for(const pool of [own,cut,stump,grow]){
+ for(const pool of [own,stump,cut,grow]){
   if(!pool.length)continue;
   const route=reachableApproach(v,pool,null,ap=>{
    const from=ap.path.at(-2)||v;

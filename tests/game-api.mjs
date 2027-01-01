@@ -597,7 +597,7 @@ test('GA15 选址缓存随世界变化失效，siteCount/sites 与整图直接�
 });
 
 test('GA16 森林种植会增加 forestPositionsVersion，gather 选址缓存随之失效', () => {
-  const { sim, api } = bootGame(11);
+  const { sim, api } = bootGame(11,{experimentPatch:'globalThis.__forestProbe={growForest};'});
   const directCount = type => directSiteCount(sim, type);
   const before = api.siteCount('gather');
   assert.equal(before, directCount('gather'));
@@ -627,7 +627,9 @@ test('GA16 森林种植会增加 forestPositionsVersion，gather 选址缓存随
     if (id != null) planted++;
   }
   assert.ok(planted >= 3, '应能种下至少 3 棵新树');
-  assert.equal(sim.canPlace('gather', target.x, target.z, target.rot), true, '种树后原本缺森林的选址应变为合法');
+  assert.equal(sim.canPlace('gather', target.x, target.z, target.rot), false, '幼苗尚未提供成熟森林');
+  for(let i=0;i<6;i++)sim.forestProbe.growForest();
+  assert.equal(sim.canPlace('gather', target.x, target.z, target.rot), true, '真实生长成熟后原本缺森林的选址应变为合法');
   const after = api.siteCount('gather');
   assert.equal(after, directCount('gather'), '种植后 siteCount 必须重算并与整图直接扫描一致');
   assert.ok(after > before, '新增森林应增加合法采集小屋选址数量');

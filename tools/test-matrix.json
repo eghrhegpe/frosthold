@@ -28,6 +28,10 @@
         "experiments/material-entity-campaign.mjs",
         "experiments/strict-frontier-first-winter.mjs",
         "experiments/forestry-frontier-experiment.mjs",
+        "experiments/forestry-protection-patches.mjs",
+        "experiments/forestry-protection-checkpoint.mjs",
+        "experiments/forestry-protection-overlap.mjs",
+        "experiments/fixtures/industry-economics/forestry-protection-competition.json",
         "experiments/forestry-frontier-patches.mjs",
         "experiments/forestry-frontier-checkpoint.mjs",
         "experiments/forestry-frontier-contracts.mjs",
@@ -136,6 +140,14 @@
         [
           "node",
           "tests/lumber-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/forestry-managed-slots.mjs"
+        ],
+        [
+          "node",
+          "tests/forestry-stump-priority.mjs"
         ],
         [
           "node",
@@ -1780,6 +1792,21 @@
       "reason": "tree identity, ecological quotas, cutting speed and planting invariance"
     },
     {
+      "match": "^tests/forestry-managed-slots\\.mjs$",
+      "groups": [
+        "economy-quick",
+        "persistence"
+      ],
+      "reason": "modern six planted tree slots, stable identity, real maturity and old native save compatibility"
+    },
+    {
+      "match": "^tests/forestry-stump-priority\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "stump-first priority preserving active claims, real route fallback and harvest token"
+    },
+    {
       "match": "^tests/gather-speed\\.mjs$",
       "groups": [
         "economy-quick"
@@ -1848,6 +1875,13 @@
         "selector"
       ],
       "reason": "strict-zero forestry comparison; schema and bounded controlled contracts, never automatic two-year runs"
+    },
+    {
+      "match": "^experiments/forestry-protection-(patches|checkpoint|overlap)\\.mjs$|^experiments/fixtures/industry-economics/forestry-protection-competition\\.json$|^docs/forestry-protection-competition\\.md$",
+      "groups": [
+        "selector"
+      ],
+      "reason": "bounded same-checkpoint and controlled overlap forest-protection research"
     },
     {
       "match": "^tests/forage-existence\\.mjs$|^experiments/forage-existence-benchmark\\.mjs$",

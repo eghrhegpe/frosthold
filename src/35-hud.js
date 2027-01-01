@@ -125,7 +125,7 @@ function buildingDetails(b){
   const ready=cut&&candidates.cut.length||plant&&candidates.plant.length;
   const state=ready?'':!cut&&!plant?'林业作业已关闭':cut&&plant?'无可作业地块':cut?'无可采伐成树':'无可种植地块';
   return [state,`${forestCandidateText(candidates)} · 半径 ${FORESTRY_RADIUS} 格\n采伐树木：${cut?'开启':'关闭'} · 种植树木：${plant?'开启':'关闭'}
-每棵成树基础产出橡木4 / 松木5；工具只缩短采伐工时，不影响补种。`];
+每棵成树基础产出 ${entityMaterialsEnabled()?treeLumberYield({species:'oak'})+' 木材':('橡木'+treeLumberYield({species:'oak'})+' / 松木'+treeLumberYield({species:'pine'}))}；${entityMaterialsEnabled()?'人工林每格最多 '+managedForestSlotCap()+' 树位（成树、幼苗和树桩合计）。':'空地可补种。'}优先补种可达的未认领树桩，再采伐（已认领作业继续）。工具只缩短采伐工时，不影响补种。`];
  }
  case 'hunter':{const q=huntingStatus(b);return [q.reason,huntingRangeText(q)+' · 单批肉/皮革固定；工具只缩短工时（满6秒、零工具约' + toolBareDuration(6) + '秒）。'];}
  case 'gather':{
