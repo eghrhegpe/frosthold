@@ -100,7 +100,7 @@ function loadOnce(rawOverride=null){
   if(d){
    // 场景功能开关随本局存档恢复：明确保存的 wildlife 优先；旧档有鹿群但无 features 时推断启用。
    const fw=d.features&&typeof d.features.wildlife==='boolean'?d.features.wildlife:null;
-   if(fw===true||(fw===null&&Array.isArray(d.herds)&&d.herds.length>0))savedWildlifeFlag=true;
+   savedWildlifeFlag=fw??(Array.isArray(d.herds)&&d.herds.length>0);
    // R10 旧档坐标迁移：预验证阶段在存档副本上把 resources.stoneHouseKeys 折算成建筑 variant。
    if(d.resources&&Array.isArray(d.resources.stoneHouseKeys)&&d.resources.stoneHouseKeys.length){
     const stoneKeys=new Set(d.resources.stoneHouseKeys);
@@ -168,7 +168,7 @@ function loadOnce(rawOverride=null){
    if(Number.isInteger(d.world.height))WORLD.height=d.world.height;
   }
   if(Number.isInteger(d.rngState))seed=d.rngState>>>0;
-  if(savedWildlifeFlag===true&&!(SCENARIO.features&&SCENARIO.features.wildlife))SCENARIO.features.wildlife=true;
+  if(savedWildlifeFlag!==null)SCENARIO.features.wildlife=savedWildlifeFlag;
   buildingIdSeq=restoredBuildingIdSeq;cropBatchSeq=Math.max(cropBatchSeq,restoredCropBatchSeq);
   if(d.tutorial&&typeof d.tutorial==='object'&&typeof tutorialApplySaved==='function')tutorialApplySaved(d.tutorial);
   // 挑战任务是世界存档上的可选对象：新档写 challenge，旧档回退读 lesson；解除任务后存档不再带任务。
@@ -184,7 +184,8 @@ function loadOnce(rawOverride=null){
   delete resources.millReadyAt;delete resources.millOn;
  }
  if(resources.firewood==null)resources.firewood=30;for(const savedSite of normalizedBuildings)resources.wood+=(savedSite.materialsInTransit||0);deliveries=d.deliveries||deliveries;if(deliveries.firewood==null)deliveries.firewood=0;popTimer=d.popTimer??12;
- if(normalizedHerds){restoreHerds(normalizedHerds,restoredHerdSeq,restoredWildlifeLedger);if(typeof ensureWildlife==='function'&&typeof wildlifeEnabled==='function'&&wildlifeEnabled()&&!herds.length)ensureWildlife()}else if(typeof ensureWildlife==='function'){ensureWildlife()}
+ // 现有存档的空种群是已保存事实，不允许因加载或 URL 补出新鹿。
+ restoreHerds(normalizedHerds||[],restoredHerdSeq,restoredWildlifeLedger);
  if(normalizedTrees){
   restoreTreeRecords(normalizedTrees,restoredTreeSeq);
  }else{

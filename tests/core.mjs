@@ -6056,9 +6056,9 @@ simCount+=8;
   !!rh&&rh.adults+rh.juveniles===rh.population&&repaired.wildlifeBalanced(),
   {pop:rh?.population,adults:rh?.adults,juveniles:rh?.juveniles,balanced:repaired.wildlifeBalanced()});
  const base=boot(7);simCount++;base.save();
- const w=boot(7);simCount++;w.SCENARIO.features.wildlife=true;w.savedRaw=base.savedRaw;w.load();w.ensureWildlife();
- check('HERD3.1 旧空存档开启 wildlife 入口后读档自动初始化一个鹿群且再次 ensure 不重复',
-  w.herds.length===1&&w.herds[0].population===12&&w.wildlifeBalanced(),
+ const w=boot(7);simCount++;w.SCENARIO.features.wildlife=true;w.savedRaw=base.savedRaw;w.load();
+ check('HERD3.1 显式关闭存档优先于 wildlife 地址入口，不凭空初始化鹿群',
+  w.SCENARIO.features.wildlife===false&&w.herds.length===0&&w.wildlifeBalanced(),
   {herds:w.herds.length,pop:w.herds[0]?.population,balanced:w.wildlifeBalanced()});
  const keep=boot(7);simCount++;keep.savedRaw=sim.savedRaw;keep.load();
  const kh=keep.herds[0],kcell=kh?keep.grid[kh.habitatCellKeys[0]]:null,kbefore=kh?.population,hbefore=keep.wildlifeLedger.harvests;
