@@ -44,19 +44,18 @@
 - `node tests/building-access.mjs`：`BUILDING-ACCESS-CONTRACTS 5/5`。
 - `node experiments/access-point-selftest.mjs`：`ACCESS-POINT SELFTEST 7/7`（A1–A7）。
 - `node tests/warehouse-prototype.mjs`：机制测试通过（含共享边界四边）。
-- `node experiments/access-short-experiment.mjs`：G1 `9/9`、G4 `5/5`；G2/G3/G5 的交付量、单位人秒、等待、停靠格与兜底次数与上一轮逐项一致（委托重构没有改变实验结果）。
+- `node experiments/access-short-experiment.mjs`：G1 `9/9`、G4 `5/5`；G2/G3/G5 的交付量、单位人秒、等待、停靠格与兜底次数与上一轮逐项一致；合并全部上游提交后输出 JSON 与 `/tmp/access-short-new.json` 逐字节相同。
 - `node tests/economy-conservation.mjs --quick`：`70/70 passed`（43 boots）。
-- 相关回归：`path-priority 3/3`、`site-spatial-facts 3/3`、`production-facts 7/7`、`production-readiness 10/10`、`depot-ring 12/12`、`demolition-rule 6/6`、`housing-info 6/6`、`production-target-projection 3/3`、`challenge-contracts 6/6`、`test-plan 66/66`（合并上游新增 forestry 组后）。
-- `node build.mjs --check`：87 个模块一致。
+- 相关回归：`path-priority 3/3`、`site-spatial-facts 3/3`、`production-facts 7/7`、`production-readiness 10/10`、`depot-wide-guard 4/4`、`depot-ring 12/12`、`demolition-rule 6/6`、`housing-info 6/6`、`production-target-projection 3/3`、`forest-space-index 4/4`、`challenge-contracts 6/6`、`test-plan 67/67`。
+- `node tests/core.mjs --parallel-core`：`CORE SUMMARY: 527/527 passed`（425 fresh sims，171811 ms）。
+- `node build.mjs --check`：87 个模块一致（1,067,661 字节）。
 
-### 基线已知失败（干净 HEAD `33449e1` 可复现，非本次改动引入）
+### 与上游合并后的 core 基线（含一处上游回归修复）
 
-在独立 worktree 检出干净 `33449e1` 后构建并运行，同样失败：
-
-- `node tests/core.mjs`（含 `--parallel-core`）：T0.1 构建/JS 源码比较（import 行剔除后留下空行导致 `html is stale` 误报）、共享耕地 4 项（默认开局没有 plot，`steps=1`）、`Nine residents...` 与随后 `House placement failed`。
-- `node tests/game-api.mjs`：GA18/GA19/GA20/GA22 的 buildArea 相关断言失败。
-
-本次未修复这些无关基线失败。合并 `origin/main` 的 3 个上游提交（`a4dc738`、`f7cacb2`、`6e6f734`）后，已在当前工作树重新构建并复跑本表测试：BA 5/5、自测 7/7、仓库原型、economy-quick 70/70、test-plan 66/66 全部通过；短实验 JSON 与合并前逐字节一致。
+- 首次合并上游道路/性能提交后，完整 core 为 `526/527 passed`，唯一失败为 T8.3（采集小屋附近森林砍光后仍有 `job=gather`，`noGatherJobs:false`）。
+- 为区分来源，在独立 worktree 检出干净 `origin/main`（`dd7d0e6`，不含本分支任何改动）后重新构建并运行 `node tests/core.mjs --only=T8.3`：同样 `65/66`、`noGatherJobs:false`，确认失败来自上游而非本轮生产访问接线。此前摘要中 33449e1 的 T0.1/共享耕地/GA18 等失败已由上游提交修复。
+- 根因：上游 `4ea35d9` 在 `toolWorkReady` 为 false 且 `v.wait>0` 时直接 `continue` 以保留已付部分工时；采集中途森林被砍光后 `toolWorkReady` 恒为 false，worker 永远停在 `working`，既不会触发 `gatherWork` 的退岗也不会再产出。
+- 修复提交 `111fde5`：仅当采集中且附近森林已不在（`!gatherForestOk(job)`）时，即使有部分工时也直接 `releaseVillager`；配额耗尽、成品满仓与其他工种缺料仍保留部分工时。修复后 T8.3 通过，`production-readiness 10/10` 保持通过。
 
 ## 复现
 
@@ -70,6 +69,8 @@ node tests/warehouse-prototype.mjs
 node experiments/access-short-experiment.mjs --out=/tmp/access-short.json
 node tests/economy-conservation.mjs --quick
 node tests/test-plan.mjs
+node tests/production-readiness.mjs
+node tests/core.mjs --parallel-core
 ```
 
 ## 需要重点审查/未解决风险
