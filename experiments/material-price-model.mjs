@@ -3,8 +3,19 @@
 import assert from 'node:assert/strict';
 import {bootGame} from './game-api.mjs';
 
-const {sim}=bootGame(11,{});
+const {sim,api}=bootGame(11,{});
 const defs=sim.buildingDefs;
+const observation=api.observe();
+const liveRules={
+ toolMultiplierAtZero:sim.p2.tools.mult(),toolStock:sim.resources.tools,
+ annualFoodPerPerson:observation.needs.annualFoodDemand/observation.population.count,
+ crops:Object.fromEntries(Object.entries(sim.cropDefinitions).map(([k,v])=>[k,v.yield])),
+ forage:sim.foragePolicy(),gatherBatch:defs.gather.recipe.outputs.food,
+ fisherBatchMax:defs.fisher.recipe.outputs.food,
+};
+assert.equal(liveRules.toolStock,0,'first-material model requires zero tools');
+assert.ok(liveRules.toolMultiplierAtZero>0&&liveRules.toolMultiplierAtZero<=1);
+
 const round=n=>Math.round(n*100)/100;
 const H={
  gather:{wood:3},lumber:{wood:4},woodcutter:{wood:4},plot:{wood:1},
@@ -38,6 +49,7 @@ const rates={
  old:{woodFull:6/4,woodBare:6/.65/4,stoneSurfaceFull:12/5,stoneSurfaceBare:24/5,stonePitFull:12,stonePitBare:24},
  H:{woodFull:6,woodBare:6/.65,stoneSurfaceFull:6,stoneSurfaceBare:6/.65,stonePitFull:12,stonePitBare:24},
  D:{woodFull:6,woodBare:6/.6,stoneSurfaceFull:6,stoneSurfaceBare:6/.6,stonePitFull:12,stonePitBare:24},
+ liveEta:{woodFull:6,woodBare:6/liveRules.toolMultiplierAtZero,stoneSurfaceFull:6,stoneSurfaceBare:6/liveRules.toolMultiplierAtZero,stonePitFull:12,stonePitBare:24},
  sustainable:{woodFull:12,woodBare:6/.6+6,stoneSurfaceFull:6,stoneSurfaceBare:6/.6,stonePitFull:12,stonePitBare:24}
 };
 function materials(c,phase,tool,stoneMode='Surface'){
@@ -45,7 +57,7 @@ function materials(c,phase,tool,stoneMode='Surface'){
  return round((c.wood||0)*r['wood'+suffix]+(c.stone||0)*r['stone'+stoneMode+suffix]);
 }
 const rows=expected.map(k=>{
- const d=defs[k],c=costs[k],labor={legacyFull:materials(d.cost,'old','full'),HFull:materials(c,'H','full'),HBare:materials(c,'H','bare'),DBare:materials(c,'D','bare'),sustainableFull:materials(c,'sustainable','full','Pit')};
+ const d=defs[k],c=costs[k],labor={legacyFull:materials(d.cost,'old','full'),HFull:materials(c,'H','full'),HBare:materials(c,'H','bare'),DBare:materials(c,'D','bare'),currentEtaBare:materials(c,'liveEta','bare'),sustainableFull:materials(c,'sustainable','full','Pit')};
  return {type:k,label:d.label,old:d.cost,candidate:c,tiles:d.w*d.d,jobs:d.jobs,bedCount:d.beds??null,storage:d.storageCapacity??null,labor,materialsPerTile:round(((c.wood||0)+(c.stone||0))/(d.w*d.d))};
 });
 const trade=[
@@ -81,7 +93,7 @@ const horizon={
   sustainableFull:materials({wood:12,stone:10},'sustainable','full','Pit'),
   directToolFull:24,steadyToolFull:30,netWearPoints:36,steadyOrdinarySavingSeconds:round(6/.65-6-30/36)},
 };
-console.log(JSON.stringify({kind:'material-price-candidate-not-runtime',rates,rows,upgrade,road,trade:tradeChecks,potential,horizon,recipes:{
+console.log(JSON.stringify({kind:'material-price-candidate-not-runtime',liveRules,rates,rows,upgrade,road,trade:tradeChecks,potential,horizon,recipes:{
  live: Object.fromEntries(expected.filter(k=>defs[k].recipe).map(k=>[k,defs[k].recipe])),
  candidate:{lumber:{wood:1},gather:{food:1},woodcutter:{inputs:{wood:1},outputs:{firewood:8},baseSeconds:12},surfaceRock:{stonePerEntity:1,wear:1}},
  retainedSmithBuffer:sim.p2.buildingBuffers.blacksmith,
