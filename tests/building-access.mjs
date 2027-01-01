@@ -371,4 +371,40 @@ function singleCell(sim, b, point) {
   compare({sim: big.sim, p: big.sim.experimentProbe}, 'seed719-36x36');
   pass('blockedReason shares walkability truth and heap reachableApproach matches exact sorted reference');
 }
+{
+  const {sim, api, p} = fresh();
+  const spot = api.sites('house', sim.grid.length)[0];
+  assert.ok(spot, 'house site');
+  assert.ok(sim.placeBuilding('house', ...spot, true));
+  const house = sim.buildings.filter(b => b.type === 'house').at(-1);
+  house.progress = 1; house.materialsDelivered = house.materialsRequired; house.stage = 'complete';
+  sim.invalidateWalkConnectivity('testHouse');
+  const boundary = p.boundary(house);
+  const open = boundary.filter(c => {
+    const t = sim.grid[c.gz * sim.GRID_W + c.gx];
+    return p.walkable(c.gx, c.gz) && t && !t.build && !t.road && sim.placeBlockReason('plot', c.x, c.z, 0) === '';
+  });
+  assert.ok(open.length >= 2, 'need two open boundary cells, got ' + open.length);
+  const [c1, c2] = open;
+  for (const c of boundary) {
+    if (c.gx === c1.gx && c.gz === c1.gz) continue;
+    if (c.gx === c2.gx && c.gz === c2.gz) continue;
+    const t = sim.grid[c.gz * sim.GRID_W + c.gx];
+    if (!t || t.build) continue;
+    Object.assign(t, {type: 'water', road: false, roadSite: false, roadStone: false, bridge: false});
+  }
+  sim.invalidateWalkConnectivity('testWaterRing');
+  sim.depotGuardState().sigA = -999; // test mutates tile types directly; force mask rebuild
+  const G = sim.depotGuardState();
+  const inVillage = c => G.comp[c.gz * sim.GRID_W + c.gx] === G.village;
+  assert.ok(inVillage(c1) && inVillage(c2), 'both remaining doors reachable from hall');
+  assert.equal(sim.placeBlockReason('plot', c1.x, c1.z, 0), '', 'blocking one of two doors is allowed');
+  const t2 = sim.grid[c2.gz * sim.GRID_W + c2.gx];
+  Object.assign(t2, {type: 'water', road: false, roadSite: false, roadStone: false, bridge: false});
+  sim.invalidateWalkConnectivity('testLastDoorWater');
+  sim.depotGuardState().sigA = -999;
+  const why = sim.placeBlockReason('plot', c1.x, c1.z, 0);
+  assert.ok(/入口|通行/.test(why), 'last door placement must be rejected, got: ' + why);
+  pass('placement rejects sealing the last reachable approach of an existing building');
+}
 console.log(`BUILDING-ACCESS-CONTRACTS ${checks}/${checks}`);

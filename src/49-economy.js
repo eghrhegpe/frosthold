@@ -49,6 +49,11 @@ function flourCommitted(){return memoDispatchRead('flourCommitted',()=>flourPipe
 function activeBakeryExists(){
  return memoDispatchRead('activeBakeryExists',()=>buildings.some(b=>b&&!b.removed&&b.type==='bakery'&&b.progress>=1&&b.active!==false));
 }
+// 冬季门禁看得见的当前可烤面包房：燃料预留锁死时，不再为它新增磨粉目标。
+function winterBakeryCanBake(){
+ if(typeof bakeryFuelReady!=='function')return true;
+ return buildings.some(b=>b&&!b.removed&&b.type==='bakery'&&b.progress>=1&&b.active!==false&&bakeryFuelReady(b));
+}
 // 方案 A（缺粮应急加工）：面粉目标不再只看“有没有面包房”，而是看面包房是否真的还缺面粉：
 // 即食谷物（原粮+面包+待运面包）加上已承诺面粉/机内原粮全部烤成面包后的投影，若仍低于
 // bakeryTarget()，才按缺口补磨；已达目标时返回当前 committed（不再新磨，但已进机/在途的原粮可走完）。
@@ -58,6 +63,8 @@ function flourBufferTarget(){
  return memoDispatchRead('flourBufferTarget',()=>{
  if(!activeBakeryExists())return 0;
  const committed=flourCommitted();
+ // 冬季燃料预留锁住全部面包房时，不把可直食原粮继续磨成面粉；保留 committed（机内/在途可走完）。
+ if(seasonIndex===3&&!winterBakeryCanBake())return committed;
  const ready=readyGrainFood()+bakeryPendingBread();
  const flourPerBatch=P2_BAKERY_FLOUR_COST,breadPerBatch=P2_BAKERY_BREAD_PER_CYCLE;
  const yieldPerFlour=breadPerBatch/flourPerBatch;
@@ -337,6 +344,16 @@ function fuelCoverTarget(){
   return Math.max(0,rate*season);
  });
 }
+// 实际放行门槛：非冬季沿用整季规划储备；冬季只锁住剩余季节尚未消耗的取暖需求，
+// 避免整季常数在冬天线性消耗后把供暖池/面包房永远压在门槛下。
+function fuelReserveGate(){
+ return memoDispatchRead('fuelReserveGate',()=>{
+  if(seasonIndex!==3)return fuelCoverTarget();
+  const season=typeof FARM_SEASON_SECONDS==='number'?FARM_SEASON_SECONDS:90;
+  const remaining=Math.max(0,season-(Number(seasonTime)||0));
+  return typeof housingHeatNeed==='function'?housingHeatNeed(remaining):fuelCoverTarget()*remaining/season;
+ });
+}
 // 生产建筑（面包房）本楼木柴缓存还缺多少：它们会把木柴搬出取暖池。
 // 自动劈柴线要把这份尚未填满的加工需求算进去，否则取暖池一到采暖目标就停产，
 // 而面包房取柴又要求取暖池扣掉本批后不低于采暖目标，两边夹成永远差 1 柴的死区。
@@ -353,7 +370,7 @@ function firewoodProcessingReserve(){
  });
 }
 // 劈柴场自动停产线：一季取暖目标 + 生产建筑木柴缓存容量。手动停产线仍只看全村木柴库存。
-function woodcutterAutoStopTarget(){return fuelCoverTarget()+firewoodProcessingReserve()}
+function woodcutterAutoStopTarget(){return fuelReserveGate()+firewoodProcessingReserve()}
 // Optional read-only facts expose exactly the same quantity and threshold
 // used by the actual stock gate. Scheduler callers still get a Boolean.
 function stockReached(b,facts=null,query=null){

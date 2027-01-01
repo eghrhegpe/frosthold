@@ -740,6 +740,55 @@ function depotSealReason(type,x,z,rot,cells=null){
  if(!touchesVillage)return ''; // 占地全在原村庄块之外：块内结构与邻厅块都不变
  return depotSealedAfter(G,stamp,W,H)?DEPOT_SEAL_TEXT:'';
 }
+const APPROACH_SEAL_TEXT='会把已有建筑的入口围死：至少保留一条从议事厅走到该建筑入口的通道';
+function approachWatchGroups(b){
+ const label=(typeof buildingDefs!=='undefined'&&buildingDefs[b.type]&&buildingDefs[b.type].label)||b.type;
+ if(typeof buildingAccessHasDef==='function'&&buildingAccessHasDef(b)){
+  const groups=[];
+  for(const purpose of ['worker','input','output','cargo','storage']){
+   const cells=buildingAccessCells(b,purpose);
+   if(!cells.length)continue;
+   const keys=[];
+   for(const c of cells)keys.push(c.gz*GRID_W+c.gx);
+   groups.push({label,keys});
+  }
+  return groups;
+ }
+ if(b.type==='plot'||b.type==='farm')return [];
+ if(typeof buildingAccessBoundaryCells!=='function')return [];
+ const keys=[];
+ for(const c of buildingAccessBoundaryCells(b))keys.push(c.gz*GRID_W+c.gx);
+ return keys.length?[{label,keys}]:[];
+}
+// 新放置不得让既有已完工建筑失去原本连到议事厅主区域的全部入口格。
+// 在候选占地上临时打戳后重标一次连通块；旧档里已经失去入口的建筑不参与（只拦“放置造成的新丧失”）。
+function approachSealReason(type,x,z,rot,cells=null){
+ cells=cells||footprintCells(type,x,z,rot);
+ if(!cells.length||cells.some(t=>!t))return '';
+ const G=depotGuardState(),village=G.village;
+ if(village<0)return '';
+ const watched=[];
+ for(const b of buildings){
+  if(!b||b.removed||b.progress<1)continue;
+  for(const g of approachWatchGroups(b)){
+   const live=g.keys.filter(k=>G.mask[k]&&G.comp[k]===village);
+   if(live.length)watched.push({label:g.label,keys:live});
+  }
+ }
+ if(!watched.length)return '';
+ const W=GRID_W,H=GRID_H,stamp=++G.stamp,blk=G.stampArr;
+ let touches=false;
+ for(const c of cells){const k=c.z*W+c.x;blk[k]=stamp;if(G.mask[k]&&G.comp[k]===village)touches=true}
+ if(!touches)return '';
+ const afterSizes=depotLabelComponents(G.scratch,G.q,G.mask,W,H,G.stampArr,stamp);
+ const comp=G.scratch;
+ const after=depotVillageComp(comp,afterSizes,W,H);
+ if(after<0)return '';
+ for(const w of watched){
+  if(!w.keys.some(k=>comp[k]===after))return APPROACH_SEAL_TEXT+'（'+w.label+'）';
+ }
+ return '';
+}
 // Informational only: count distinct exterior walkable cells and connections to
 // the hall-adjacent village component. A proposed footprint is fully blocked
 // during construction; ignore temporary worker reservations, not terrain.

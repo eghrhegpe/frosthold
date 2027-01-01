@@ -43,7 +43,7 @@ function productionToolTarget(){
 }
 function productionFirewoodTarget(){
  return memoDispatchRead('productionFirewoodTarget',()=>{
- const target=typeof fuelCoverTarget==='function'?fuelCoverTarget():0;
+ const target=typeof fuelReserveGate==='function'?fuelReserveGate():(typeof fuelCoverTarget==='function'?fuelCoverTarget():0);
  return {stock:heatingFuelSupply(),target};
  });
 }

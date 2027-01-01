@@ -1561,7 +1561,10 @@ for(const cancel of [false,true]){
  sim.fast(300);
  check('Watermill uses construction materials',placed&&mill.progress===1&&mill.materialsDelivered===5,{placed,progress:mill.progress,delivered:mill.materialsDelivered});
  mill.staffLimit=1;
- enableActiveBakery(sim);
+ const winterBakery=enableActiveBakery(sim);
+ // 夹具：此时已 fast(300) 进入冬季，给合成面包房本楼柴与取暖池，明确它具备烘烤条件；
+ // 否则新冬季门禁会按设计停止为燃料锁死的面包房新增磨粉。
+ winterBakery.inputs.firewood=4; sim.resources.firewood=100;
  // 方案 A：只有面包房实际缺面粉才磨。把即食原粮压到 30（目标 48 下方），再加 12 原粮后缺口足够触发上限 12 面粉。
  sim.resources.foodTypes={grain:30,vegetable:0,protein:0,fruit:0,bread:0};
  sim.resources.flour=0;

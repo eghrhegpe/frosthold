@@ -308,6 +308,7 @@ function firewoodHousingStock() {
   return total;
 }
 function firewoodHousingReserve() {
+  if (typeof fuelReserveGate === 'function') return fuelReserveGate();
   return typeof fuelCoverTarget === 'function' ? fuelCoverTarget() : 0;
 }
 // 某座建筑能否从全村库存再拿一份输入：
@@ -317,12 +318,16 @@ function buildingCanTakeGlobalInput(b, key, amount) {
   if (key !== 'firewood') return buildingGlobalInputAvailable(key, amount);
   if ((Number(resources.firewood) || 0) + 1e-9 < amount) return false;
   if (typeof isResidentialHeatBuilding === 'function' && isResidentialHeatBuilding(b)) return true;
-  return firewoodHousingStock() - amount + 1e-9 >= firewoodHousingReserve();
+  const pool = typeof heatingFuelSupply === 'function' ? heatingFuelSupply() : firewoodHousingStock();
+  return pool - amount + 1e-9 >= firewoodHousingReserve();
 }
 function buildingGlobalInputAvailable(key, amount) {
   if (key === 'flour') return p2.flour.total() + 1e-9 >= amount;
   if (key === 'wood') return woodPolicy.available() + 1e-9 >= amount;
-  if (key === 'firewood') return firewoodHousingStock() - amount + 1e-9 >= firewoodHousingReserve();
+  if (key === 'firewood') {
+    const pool = typeof heatingFuelSupply === 'function' ? heatingFuelSupply() : firewoodHousingStock();
+    return pool - amount + 1e-9 >= firewoodHousingReserve();
+  }
   return (Number(resources[key]) || 0) + 1e-9 >= amount;
 }
 // 真实建筑从本地缓存扣一批原料；没有 inputs 的测试桩直接扣全村库存（旧行为）。
