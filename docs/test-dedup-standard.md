@@ -51,6 +51,6 @@
 ## 当前基线（2027-01-01）
 
 - `FC8–FC11` 曾同时在 `forest-food-capacity.mjs` 与 `wildlife-herd-contract.mjs`；拆分后 `forest` 保留 `FC1–FC7`（7/7），`wildlife` 保留 `FC8–FC14`（7/7）。
-- 当前扫描：`recognized-declarations=1068 callbacks=207 blocking=0 review=8`（启发式，非全 JS 覆盖）；8 条复核项为矿场/伐木场平行契约及 R5/R4 内联标题前缀相似，均非重复。
+- 当前扫描：`recognized-declarations=1070 callbacks=209 blocking=0 review=8`（启发式，非全 JS 覆盖）；8 条复核项为矿场/伐木场平行契约及 R5/R4 内联标题前缀相似，均非重复。
 - 扫描器回归覆盖三个已知反例：字符串内空格保留、编号前缀不误删普通单词、同文件重复在跨文件重复存在时仍报告 `REVIEW-BODY-SAME-FILE`。
 - 工具职责到此冻结：不再扩展手写 JS 解析器、不增加复杂相似度算法、不自动删除测试。
