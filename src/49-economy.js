@@ -6,9 +6,12 @@ const ledger=[];
 // 不再在状态机里散落 5/12/2/6/24/8.01 这类重复数字。
 const GRAIN_PROCESS={
  handBatch:2,           // 议事厅手磨：每批消耗的原粮与产出的面粉
- waterBatch:6,          // 水磨：每批最多加工的原粮
+ waterBatch:6,          // 水磨：每批最多加工的原粮；只是搬运/加工批大小，不再定义产能
  handCycle:12,          // 手磨一个加工周期（秒）
- waterCycle:5,          // 水磨一个加工周期（秒）
+ waterAnchorPeople:6,   // 水磨产出锚点：每名磨工按 6 人全年口粮折算效率（不是按每批 6 个面粉）
+ yearSeconds:360,       // 与 4×FARM_SEASON_SECONDS 一致；年度口粮需求折算到每秒的分母
+ waterRatePerJob:6*8.01/360, // = waterAnchorPeople×annualFoodPerPop/yearSeconds；工具η或未来建筑等级都乘在这一比率上
+ waterCycle:6/(6*8.01/360),  // = waterBatch/waterRatePerJob（满工具）；工具只缩短工时，零工具约69.14秒/批
  waterInputBuffer:12,   // 水磨机内+在途原粮缓冲：与 flourBuffer 对齐（2 批×6，避免配置24但实际只到12）
  waterOutputWait:2,     // 水磨地面未被认领的成品批上限；达到后磨工释放去搬运
  backlogRaw:24,         // 旧口径残留字段：仅保留兼容性读取；水磨/手磨派工改用下面的面粉缓冲与安全储备
@@ -95,6 +98,7 @@ function handmillDemand(input={}){
 }
 // 带滞回的议事厅派工目标；已在岗人数作为下限，避免目标收缩时打断进行中的批次。
 function handmillTarget(b){
+ if(completedWatermill())return 0;
  const active=hallCrewCount(b);
  if(gameTime<handmillPlan.nextAt)return Math.max(active,handmillPlan.target);
  const idleReady=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
@@ -115,6 +119,11 @@ function readyWorker(v){return !(v.readyAt>gameTime)&&p2.peopleCanWork(v)}
 function workingMills(candidates=buildings){
  if(roleCaps.mill===0)return [];
  return candidates.filter(b=>!b.removed&&b.type==='mill'&&b.progress===1&&!stockReached(b)&&b.active!==false&&b.staffLimit>0);
+}
+// 水磨建成后，议事厅手磨只作为建水磨前的公共应急设施退场；避免无成本空闲劳力
+// 与有建造成本/固定岗位的水磨争同一个面粉缓冲，导致锚定后的水磨被手磨支配。
+function completedWatermill(){
+ return buildings.some(b=>b&&!b.removed&&b.type==='mill'&&b.progress===1&&b.active!==false);
 }
 function offerMillSupply(v,mills){
  if(flourBufferTarget()<=0||millableGrain()<=0||flourCommitted()>=flourBufferTarget())return false;
@@ -188,7 +197,7 @@ buildingDefs.hall.recipe={inputs:{grain:GRAIN_PROCESS.handBatch},outputs:{flour:
 p2.jobs.mill={stockKey:'flour',work:grindGrain,cycle:()=>toolSpeedInterval(GRAIN_PROCESS.waterCycle),batch:GRAIN_PROCESS.waterBatch,buffer:GRAIN_PROCESS.waterInputBuffer,outputWait:GRAIN_PROCESS.waterOutputWait};
 p2.jobs.hall={stockKey:'flour',work:grindGrain,cycle:()=>toolSpeedInterval(GRAIN_PROCESS.handCycle),batch:GRAIN_PROCESS.handBatch};
 p2.pages.productionTypes.push('mill');
-p2.pages.productionDesc.mill=`每批最多加工 ${GRAIN_PROCESS.waterBatch} 原粮，产出等量面粉（不可直接食用，供面包房烘焙）；基础周期 ${GRAIN_PROCESS.waterCycle} 秒，工具只缩短工时（满工具 ${GRAIN_PROCESS.waterCycle} 秒、零工具约 ${(GRAIN_PROCESS.waterCycle/P2_NO_TOOL_MULT).toFixed(2)} 秒），每批计 1 点磨损。`;
+p2.pages.productionDesc.mill=`最多 ${buildingDefs.mill.jobs} 个磨工岗位；每名磨工按 ${GRAIN_PROCESS.waterAnchorPeople} 人全年口粮/${GRAIN_PROCESS.yearSeconds} 秒锚定效率（${GRAIN_PROCESS.waterRatePerJob.toFixed(4)} 面粉/秒），满工具每批 ${GRAIN_PROCESS.waterBatch} 原粮约 ${GRAIN_PROCESS.waterCycle.toFixed(2)} 秒（零工具约 ${(GRAIN_PROCESS.waterCycle/P2_NO_TOOL_MULT).toFixed(2)} 秒）；产出等量面粉（不可直接食用，供面包房烘焙），每批计 1 点磨损。`;
 function toggleReserve(){
  resources.autoFarm=!resources.autoFarm;
  if(resources.autoFarm){
@@ -359,13 +368,22 @@ function jobLimit(b){
   if(waiting.length>=waitCap)return 0;
  }
  if(b.type==='hall'){
-  // 手磨是公共劳动：与水磨并行，不再以“没有水磨/水磨闲置”为排他前提。
+  // 水磨未建成时，手磨是空闲居民的公共应急劳动；水磨建成后手磨退场。
+  if(completedWatermill())return 0;
   // 只磨超过即食安全储备的原粮，且面粉未达缓冲上限。
   if(flourBufferTarget()<=0||millableGrain()<=0)return 0;
   if(flourCommitted()>=flourBufferTarget()-1e-9)return 0;
   return hallTarget;
  }
- return b.staffLimit??buildingDefs[b.type].jobs;
+ const limit=b.staffLimit??buildingDefs[b.type].jobs;
+ // 每个在岗/在途磨工必须对应一份机上原粮批次，避免两名工人同时开工后只有一批料、
+ // 后完成者白等一个周期却磨不出面粉。批次到齐（缓冲12=2批）后才会同时放行2人。
+ if(b.type==='mill'){
+  const batches=Math.floor(((b.millGrain||0)+1e-6)/GRAIN_PROCESS.waterBatch);
+  // 空机等待供料时保留 1 个待岗名额（与原契约一致）；机上每多一批才多放行 1 人。
+  return Math.min(limit,Math.max(1,batches));
+ }
+ return limit;
 }
 function economyPage(){
  const first=ledger[0],last=ledger.at(-1);

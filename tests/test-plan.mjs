@@ -207,13 +207,13 @@ test('economy long supplement selects exactly one short and one long partition, 
 });
 test('economy partition receipts reject truncated, duplicate, substituted, shortened or incomplete runs',()=>{
  const path='tests/economy-conservation.mjs',short=['node',path,'--quick'],long=['node',path,'--long-only'];
- const shortCases=[['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',12]].flatMap(([p,n])=>Array.from({length:n},(_,i)=>'PASS '+p+i+' exact'));
+ const shortCases=[['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',6],['EC7 ',12]].flatMap(([p,n])=>Array.from({length:n},(_,i)=>'PASS '+p+i+' exact'));
  const longCases=Array.from({length:7},(_,i)=>'PASS EC3.'+(i+1)+' exact');
- const shortBody=shortCases.join('\n')+'\nECONOMY-CONSERVATION-PARTITION {"partition":"short","passed":70,"failed":0,"boots":42}\n';
+ const shortBody=shortCases.join('\n')+'\nECONOMY-CONSERVATION-PARTITION {"partition":"short","passed":72,"failed":0,"boots":42}\n';
  const longBody=longCases.join('\n')+'\nECONOMY-CONSERVATION-SUMMARY {"actualTicks":36000,"yearLoads":5}\nECONOMY-CONSERVATION-PARTITION {"partition":"long","passed":7,"failed":0,"boots":1}\n';
- const shortLog=shortBody+'ECONOMY-CONSERVATION-QUICK: 70/70 passed',longLog=longBody+'ECONOMY-CONSERVATION-LONG: 7/7 passed';
+ const shortLog=shortBody+'ECONOMY-CONSERVATION-QUICK: 72/72 passed',longLog=longBody+'ECONOMY-CONSERVATION-LONG: 7/7 passed';
  assert.ok(resultOK(short,0,shortLog));assert.ok(resultOK(long,0,longLog));
- assert.ok(resultOK(['node',path],0,shortBody+longBody+'ECONOMY-CONSERVATION: 77/77 passed'));
+ assert.ok(resultOK(['node',path],0,shortBody+longBody+'ECONOMY-CONSERVATION: 79/79 passed'));
  for(const bad of [shortLog.replace(shortCases[0]+'\n',''),shortLog.replace(shortCases[0],shortCases[1]),shortLog.replace(shortCases[0],'PASS EC4 replaced'),shortLog.replace('"partition":"short"','"partition":"long"')])assert.ok(!resultOK(short,0,bad));
  for(const bad of [longLog.replace('36000','35999'),longLog.replace('"yearLoads":5','"yearLoads":4'),longLog.replace(longCases[0]+'\n',''),longLog.replace(longCases[0],longCases[1]),shortBody+longLog])assert.ok(!resultOK(long,0,bad));
  assert.ok(!resultOK(long,0,shortLog));assert.ok(!resultOK(short,0,longLog));assert.ok(!resultOK(long,1,longLog));
@@ -270,7 +270,7 @@ test('actual tool coverage contract selected; shortened result rejected',()=>{
 test('balance contract selected; missing bed/buffer contract rejected',()=>{
  const cmd=['node','tests/balance-contracts.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const full=[1,2,3,4,5,6,7,8,9].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 9/9';
+ const full=[1,2,3,4,5,6,7,8,9,10].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 10/10';
  assert.ok(!resultOK(cmd,0,full.replace('PASS B9 exact\n','').replace('9/9','8/8')));
  assert.ok(!resultOK(cmd,0,full.replace('PASS B9 exact','PASS B8 duplicate')));
  assert.ok(!resultOK(cmd,0,full+'\nPASS B9 duplicate'));

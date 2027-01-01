@@ -144,8 +144,8 @@ export function resultOK(argv,status,output){
   const expected=short?['short']:[];if(long)expected.push('long');
   try{
    const partitions=rows.map(m=>JSON.parse(m[1]));
-   if(partitions.map(r=>r.partition).join(',')!==expected.join(',')||partitions.some(r=>r.failed!==0||!Number.isInteger(r.boots)||r.boots<=0||r.passed!==(r.partition==='short'?70:7)))return false;
-   if(short){for(const [prefix,n] of [['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',12]])if(checks.filter(c=>c.startsWith(prefix)).length!==n)return false;}
+   if(partitions.map(r=>r.partition).join(',')!==expected.join(',')||partitions.some(r=>r.failed!==0||!Number.isInteger(r.boots)||r.boots<=0||r.passed!==(r.partition==='short'?72:7)))return false;
+   if(short){for(const [prefix,n] of [['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',6],['EC7 ',12]])if(checks.filter(c=>c.startsWith(prefix)).length!==n)return false;}
    if(long){
     const summary=output.match(/^ECONOMY-CONSERVATION-SUMMARY (.+)$/m);
     if(!summary||partitions.find(r=>r.partition==='long').boots!==1)return false;
@@ -153,7 +153,7 @@ export function resultOK(argv,status,output){
     if(stats.actualTicks!==36000||stats.yearLoads!==5)return false;
     for(let i=1;i<=7;i++)if(checks.filter(c=>c.startsWith('EC3.'+i+' ')).length!==1)return false;
    }
-   const total=(short?70:0)+(long?7:0),label=short&&long?'ECONOMY-CONSERVATION':short?'ECONOMY-CONSERVATION-QUICK':'ECONOMY-CONSERVATION-LONG';
+   const total=(short?72:0)+(long?7:0),label=short&&long?'ECONOMY-CONSERVATION':short?'ECONOMY-CONSERVATION-QUICK':'ECONOMY-CONSERVATION-LONG';
    return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
   }catch{return false;}
  }
@@ -233,9 +233,10 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/mine-speed.mjs'))return /^MINE-SPEED-CONTRACTS 10\/10$/m.test(output)&&[2,3,4,5,6,7,8].every(n=>new RegExp('^PASS MS'+n+' ', 'm').test(output))&&[0,1,2].every(n=>new RegExp('^PASS MS1 constant stock '+n+' ', 'm').test(output));
  if(argv.includes('tests/woodcutter-speed.mjs'))return /^WOODCUTTER-SPEED-CONTRACTS 10\/10$/m.test(output)&&[2,3,4,5,6,7,8].every(n=>new RegExp('^PASS WS'+n+' ', 'm').test(output))&&[0,1,2].every(n=>new RegExp('^PASS WS1 constant stock '+n+' ', 'm').test(output));
  if(argv.includes('tests/tool-coverage.mjs'))return /^TOOL-COVERAGE-CONTRACTS 12\/12 \(short fixtures\)$/m.test(output)&&Array.from({length:12},(_,i)=>i+1).every(n=>new RegExp('^PASS C'+n+' ', 'm').test(output));
+ if(argv.includes('tests/watermill-anchor.mjs'))return /^WATERMILL-ANCHOR 3\/3$/m.test(output)&&[1,2,3].every(n=>new RegExp('^PASS A'+n+' ','m').test(output));
  if(argv.includes('tests/balance-contracts.mjs')){
   const rows=[...output.matchAll(/^PASS B(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
-  return /^BALANCE-CONTRACTS 9\/9$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6,7,8,9';
+  return /^BALANCE-CONTRACTS 10\/10$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6,7,8,9,10';
  }
  if(argv.includes('tests/economy-ledger-snapshot.mjs'))return /^ECONOMY-LEDGER-SNAPSHOT 3\/3$/m.test(output)&&[1,2,3].every(n=>new RegExp('^PASS EL'+n+' ', 'm').test(output));
  if(argv.includes('tests/work-progress.mjs'))return /^WORK-PROGRESS-CONTRACTS 8\/8$/m.test(output)&&[1,2,3,4,5,6,7].every(n=>new RegExp('^PASS WP'+n+' ', 'm').test(output));

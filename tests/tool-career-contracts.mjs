@@ -77,11 +77,11 @@ function processingFixture(type,tools){
   lotSelector=()=>sim.groundLots.find(l=>l.source==='hunter');
  }else throw new Error('unknown fixture '+type);
  Object.assign(v,{job:target,state:'working',wait:0,x:target.x+1,z:target.z,tx:target.x+1,tz:target.z});
- assert.equal(sim.p2.tools.posts(),2,'nominal posts include '+type+' and helper gather');
+ assert.equal(sim.p2.tools.posts(),type==='mill'?1+sim.buildingDefs.mill.jobs:2,'nominal posts include '+type+' and helper gather');
  assert.equal(sim.p2.tools.actual(),2,'actual users include '+type+' worker and helper');
  return {...f,target,lot:lotSelector};
 }
-function runOneCycle(f,max=420){
+function runOneCycle(f,max=3000){
  let n=0;while(!f.lot()&&n<max){f.step();n++;}
  assert.ok(f.lot(),'no completed batch');
  return n;
@@ -123,7 +123,7 @@ const CASES=[
  {type:'blacksmith',base:6,check:(f,lot)=>{assert.equal(lot.amount,1);assert.equal(f.target.inputs.ore,0);assert.equal(f.target.inputs.wood,0);}},
  {type:'tailor',base:6,check:(f,lot)=>{assert.equal(lot.amount,1);assert.equal(f.sim.resources.leatherUsed,2);}},
  {type:'bakery',base:6,check:(f,lot)=>{assert.equal(lot.amount,3);assert.equal(f.sim.resources.breadBaked,3);assert.equal(f.sim.resources.flourUsed,2);}},
- {type:'mill',base:5,check:(f,lot)=>{assert.equal(lot.amount,6);assert.equal(f.target.millGrain,0);}},
+ {type:'mill',base:sim=>sim.GRAIN_PROCESS.waterCycle,check:(f,lot)=>{assert.equal(lot.amount,6);assert.equal(f.target.millGrain,0);}},
  {type:'hall',base:12,check:(f,lot)=>{assert.equal(lot.amount,2);assert.equal(f.sim.resources.foodTypes.grain,22);}},
  {type:'hunter',base:6,check:(f,lot)=>{assert.equal(lot.amount,2.5);assert.equal(lot.leather,1);}},
 ];
@@ -131,7 +131,8 @@ for(const c of CASES){
  for(const tools of [0,1,2])check('TC3 '+c.type+' tools='+tools+' fixed batch, cycle=base/eta, wear consistent',()=>{
   const f=processingFixture(c.type,tools),eta=etaFor(tools),before=snap(f.sim);
   const n=runOneCycle(f),lot=f.lot();
-  assert.equal(n,ticks(c.base/eta),'cycle duration');
+  const base=typeof c.base==='function'?c.base(f.sim):c.base;
+  assert.equal(n,ticks(base/eta),'cycle duration');
   assert.ok(near(f.v.wait,0,1e-6)||f.v.wait>=0);
   c.check(f,lot);
   assert.equal(f.sim.resources.toolWear,tools?1:0,'one wear point only when stock exists');

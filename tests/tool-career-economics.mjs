@@ -90,9 +90,9 @@ check('E4 recipes and per-action tool wear semantics remain unchanged',()=>{
  assert.equal(sim.p2.isJobType('mill'),true);
  assert.equal(sim.p2.isJobType('hall'),true);
 });
-check('E5 coverage break-even orders slower explicit cycles ahead of faster 6s actions',()=>{
+check('E5 coverage break-even falls as a fixed per-action wear is amortized over longer anchored cycles',()=>{
  const mill=evaluated.find(r=>r.id==='mill'),gather=evaluated.find(r=>r.id==='gather'),hall=evaluated.find(r=>r.id==='hall');
- assert.ok(mill.coverage>gather.coverage&&gather.coverage>hall.coverage,JSON.stringify({mill:mill.coverage,gather:gather.coverage,hall:hall.coverage}));
+ assert.ok(gather.coverage>hall.coverage&&hall.coverage>mill.coverage,JSON.stringify({mill:mill.coverage,gather:gather.coverage,hall:hall.coverage}));
  const field=evaluated.find(r=>r.id==='field');
  assert.ok(Math.abs(field.coverage-hall.coverage)<1e-9);
 });

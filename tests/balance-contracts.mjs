@@ -186,6 +186,22 @@ export function verifyBalanceContracts() {
     add('barn', 0.5);
     assert.equal(sim.foodCap(), depot + granary + 2 * barn, 'unfinished storage adds no capacity');
   });
+  check('B10 watermill anchors per-worker rate to six-person annual ration and exposes two jobs', () => {
+    const sim = fresh();
+    const gp = sim.GRAIN_PROCESS, v = sim.villagers[0], base = sim.p2.workInterval(v);
+    assert.equal(sim.buildingDefs.mill.jobs, 2, 'watermill job slots');
+    assert.equal(gp.waterAnchorPeople, 6, 'anchor population');
+    assert.equal(gp.yearSeconds, 4 * (sim.p2.farmCalendar?.seasonLength || 90), 'year seconds');
+    const expectedRate = gp.waterAnchorPeople * gp.annualFoodPerPop / gp.yearSeconds;
+    assert.ok(Math.abs(gp.waterRatePerJob - expectedRate) < 1e-12, 'anchored rate');
+    assert.ok(Math.abs(gp.waterCycle - gp.waterBatch / expectedRate) < 1e-9, 'cycle derived from anchored rate');
+    sim.resources.tools = 0;
+    const zero = sim.p2.jobs.mill.cycle(v) * 0.65;
+    sim.resources.tools = 100;
+    const full = sim.p2.jobs.mill.cycle(v);
+    assert.ok(Math.abs(zero - gp.waterCycle) < 1e-9 && Math.abs(full - gp.waterCycle) < 1e-9, 'tools scale cycle only');
+    assert.equal(base, BALANCE.workInterval);
+  });
   console.log(`BALANCE-CONTRACTS ${passed}/${passed + failed}`);
   return failed === 0;
 }

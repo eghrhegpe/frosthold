@@ -509,13 +509,16 @@ for(const local of [4,6]){
  const lot={kind:'flour',foodKind:'flour',dest:bakery,destKey:'flour',amount:2,worker:carrier,x:carrier.x,z:carrier.z};
  carrier.lot=lot;sim.groundLots.push(lot);
  for(const v of sim.villagers)v.readyAt=0;
- const expected=local===4?1:0, committed=local+6;
+ const expected=0, committed=local+6; // 水磨建成后议事厅手磨退场：缓冲与库存承诺仍守恒，但手磨岗位为0
  const read=()=>({committed:sim.flourCommitted(),buffer:sim.flourBufferTarget(),cap:sim.jobLimit(hall),target:sim.handmillTarget(hall)});
  const before=read();
  sim.finishLot(carrier);
  const cached=read(); sim.setGameTimeForTest(sim.gameTime+6); const after=read();
  const same=q=>q.committed===committed&&q.buffer===12&&q.cap===expected&&q.target===expected;
- check('EC6 handmill inventory transfer invariant '+committed,same(before)&&same(cached)&&same(after)&&bakery.inputs.flour===local+2&&!sim.groundLots.includes(lot),{before,cached,after});
+ check('EC6 handmill inventory transfer invariant with watermill retired '+committed,same(before)&&same(cached)&&same(after)&&bakery.inputs.flour===local+2&&!sim.groundLots.includes(lot),{before,cached,after});
+ mill.active=false; sim.setGameTimeForTest(sim.gameTime+6);
+ const preMill=read();
+ check('EC6 pre-watermill handmill target keeps buffer capacity rule '+committed,preMill.cap===(local===4?1:0)&&preMill.target===(local===4?1:0),preMill);
  const manual=sim.handmillDemand({flour:2,localFlour:1,pendingFlour:1,millGrain:1,buffer:12,rawAvail:20,idleReady:8});
  const explicit=sim.handmillDemand({committed:7,buffer:12,rawAvail:20,idleReady:8});
  check('EC6 handmill explicit overrides '+committed,manual.committed===5&&manual.desired===4&&explicit.committed===7&&explicit.desired===3,{manual,explicit});

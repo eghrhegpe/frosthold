@@ -1479,13 +1479,13 @@ for(const cancel of [false,true]){
  sim.resources.foodTypes.grain=grain0+12; // 30+12=42<48，目标缓冲封顶 12，预计只磨 12
  const beforeFlour=sim.deliveries.flour||0;
  let sawTransport=false,sawBuffer=false;
- for(let i=0;i<1800&&sim.deliveries.flour-beforeFlour<12-1e-9;i++){
+ for(let i=0;i<7200&&sim.deliveries.flour-beforeFlour<12-1e-9;i++){ // 2 batches at anchored 6-person/job cycle need ~90s plus hauling
   sim.stepWorld(.05);
   if(!sawTransport&&sim.groundLots.some(l=>l.mill===mill&&l.worker)){
    sawTransport=true;
    sim.save();
    const loaded=boot();simCount++;loaded.savedRaw=sim.savedRaw;loaded.load();
-   loaded.fast(100);
+   loaded.fast(300);
    check('Reload preserves mill-bound grain without duplicate credits',
     near((loaded.deliveries.flour||0)-beforeFlour,12)&&loaded.resources.flour===12&&
     loaded.totalGrain()<=grain0+12+1e-6&&loaded.totalGrain()>=0&&

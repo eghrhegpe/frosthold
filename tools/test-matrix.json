@@ -141,6 +141,10 @@
         [
           "node",
           "tests/wildlife-herd-contract.mjs"
+        ],
+        [
+          "node",
+          "tests/watermill-anchor.mjs"
         ]
       ],
       "coverage": {
@@ -2121,6 +2125,13 @@
         "selector"
       ],
       "reason": "industry graph"
+    },
+    {
+      "match": "^tests/watermill\\-anchor\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "watermill consumption anchor, two job slots and hall handmill retirement"
     }
   ],
   "knownTopLevelSource": [
