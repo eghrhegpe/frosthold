@@ -33,7 +33,7 @@ function gameApiSiteBaseSignature(){
  for(let i=0;i<grid.length;i++){
   const t=grid[i];
   if(!t){s+='0';continue;}
-  s+=(t.type||'')+(t.build?'1':'0')+(t.road?'1':'0')+(t.roadStone?'S':'')+(t.roadSite?'s':'0')+(t.type==='rock'?':'+surfaceRockRemaining(t):'')+';';
+  s+=(t.type||'')+(t.build?'1':'0')+(t.road?'1':'0')+(t.roadStone?'S':'')+(t.roadUpgrade?'U':'')+(t.roadSite?'s':'0')+(t.type==='rock'?':'+surfaceRockRemaining(t):'')+';';
  }
  s+='|B';
  for(const b of buildings)if(b&&!b.removed)s+=b.id+','+b.type+','+b.x+','+b.z+','+(b.rot||0)+';';
@@ -236,6 +236,7 @@ function gameApiRoadJobsSummary(){
   out.push({x:j.x,z:j.z,bridge:!!j.bridge,progress:gameApiRound(j.progress||0,3),
    workTime:j.workTime||(j.stone?2.5:j.bridge?3:1.5),cost:roadJobPaidWood(t),
    ...(j.stone?{stone:true,costStone:roadPriceStone(false)}:{}),
+   ...(j.upgrade?{upgrade:true}:{}),
    worker:j.worker?{state:j.worker.state,assigned:true}:null});
  }
  return out;
@@ -243,7 +244,8 @@ function gameApiRoadJobsSummary(){
 function gameApiRoadSummary(){
  let built=0,bridges=0,stone=0,roadSite=0;
  for(const t of grid)if(t){if(t.road){built++;if(t.roadStone)stone++;if(t.bridge||t.type==='water')bridges++;}if(t.roadSite)roadSite++;}
- return {built,bridges,...(stone?{stone}:{}),pendingSites:roadSite,jobs:gameApiRoadJobsSummary()};
+ const jobs=gameApiRoadJobsSummary(),upgrading=jobs.filter(j=>j.upgrade).length;
+ return {built,bridges,...(stone?{stone}:{}),...(upgrading?{upgrading}:{}),pendingSites:roadSite,jobs};
 }
 function gameApiChallengeState(){
  if(typeof lesson==='undefined'||!lesson)return null;
@@ -278,7 +280,7 @@ function gameApiChallengeState(){
 function gameApiStateRevision(){
  // 不复用含随机世界实例 id 的选址缓存指纹，保证同种子/同存档在重载后 revision 一致。
  let s='W'+WORLD.seed+':'+WORLD.width+':'+WORLD.height+':'+MATERIAL_ECONOMY_VERSION+':'+FRONTIER_VERSION+':'+(frontierCampAvailable()?1:0)+'|G';
- for(const t of grid){if(!t){s+='0';continue;}s+=(t.type||'')+(t.build?'1':'0')+(t.road?'1':'0')+(t.roadStone?'S':'')+(t.roadSite?'s':'0')+(t.type==='rock'?':'+surfaceRockRemaining(t):'')+';';}
+ for(const t of grid){if(!t){s+='0';continue;}s+=(t.type||'')+(t.build?'1':'0')+(t.road?'1':'0')+(t.roadStone?'S':'')+(t.roadUpgrade?'U':'')+(t.roadSite?'s':'0')+(t.type==='rock'?':'+surfaceRockRemaining(t):'')+';';}
  s+='|B';for(const b of buildings)if(b&&!b.removed)s+=b.id+','+b.type+','+b.x+','+b.z+','+(b.rot||0)+';';
  s+='|C'+[...clearedRock].sort((a,b)=>a-b).join(',')+'|E'+excavations.map(q=>q.key).sort().join(',');
  s+='|T'+gameApiRound(gameTime,3)+':'+seasonIndex+':'+gameApiRound(seasonTime,2);
@@ -447,8 +449,8 @@ function gameApiLegalActions(options={}){
   const available=gameApiClearingCount(tool);
   actions.push({type:'clearCells',tool,available,maxCells:GAME_API_MAX_BUILD_AREA_CELLS,allowed:available>0,reasons:available>0?[]:['no_target']});
  }
- if(want('planRoad'))actions.push({type:'planRoad',allowed:true,reasons:[],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,woodPerTile:roadPriceWood(false),bridgeWood:roadPriceWood(true),stonePerTile:roadPriceStone(false)});
- if(want('cancelRoad'))for(const j of gameApiRoadJobsSummary())actions.push({type:'cancelRoad',x:j.x,z:j.z,cost:j.cost,...(j.stone?{stone:true,costStone:j.costStone}:{}),allowed:true,reasons:[]});
+ if(want('planRoad'))actions.push({type:'planRoad',allowed:true,reasons:[],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,woodPerTile:roadPriceWood(false),bridgeWood:roadPriceWood(true),stonePerTile:roadPriceStone(false),upgradeWood:true});
+ if(want('cancelRoad'))for(const j of gameApiRoadJobsSummary())actions.push({type:'cancelRoad',x:j.x,z:j.z,cost:j.cost,...(j.stone?{stone:true,costStone:j.costStone}:{}),...(j.upgrade?{upgrade:true}:{}),allowed:true,reasons:[]});
  if(['setActive','setPriority','demolish',...buildingUpgradeActions,'setStaff','setFieldAuto','setFieldCrop','setFallow','setStopAt','setForestOption','setForestSpecies'].some(want))
   for(const b of buildings)if(b&&!b.removed)actions.push(...gameApiBuildingActionDescriptors(b,want));
  if(want('setRoleCap'))for(const role of gameApiRoleKeys()){
@@ -745,16 +747,17 @@ function gameApiExecute(action){
   if(q.why)return gameApiFail(q.why,'blocked');
   const path=tiles.slice();
   if(!pave(path,false,{stone}))return gameApiFail('铺路被游戏拒绝','rejected');
-  return {ok:true,result:{cells:q.fresh.map(t=>[t.x,t.z]),fresh:q.fresh.length,wood:q.wood,stone:q.stone,surface:stone?'stone':'wood',bridges:q.bridges,path:path.map(t=>[t.x,t.z])}};
+  return {ok:true,result:{cells:q.fresh.map(t=>[t.x,t.z]),fresh:q.fresh.length,upgrades:q.upgrades.map(t=>[t.x,t.z]),upgradeCount:q.upgrades.length,wood:q.wood,stone:q.stone,surface:stone?'stone':'wood',bridges:q.bridges,path:path.map(t=>[t.x,t.z])}};
  }
  if(type==='cancelRoad'){
   if(!Number.isInteger(action.x)||!Number.isInteger(action.z)||action.x<0||action.z<0||action.x>=GRID_W||action.z>=GRID_H)
    return gameApiFail('cancelRoad 需要地图内整数坐标 x z','badArguments');
   const t=grid[action.z*GRID_W+action.x];
-  if(!t||!t.roadSite||!roadJobAt(t))return gameApiFail('这里没有在建道路','notFound');
-  const job=roadJobAt(t),refund=roadJobPaidWood(t),refundStone=job.stone?roadPriceStone(false):0;
+  const job=t?roadJobAt(t):null;
+  if(!t||!job||(!t.roadSite&&!job.upgrade))return gameApiFail('这里没有在建道路','notFound');
+  const refund=roadJobPaidWood(t),refundStone=job.stone?roadPriceStone(false):0;
   if(!cancelRoadJobAt(action.x,action.z,{refund:true}))return gameApiFail('取消失败','rejected');
-  return {ok:true,result:{x:action.x,z:action.z,refund,...(refundStone?{stone:true,refundStone}:{})}};
+  return {ok:true,result:{x:action.x,z:action.z,refund,...(refundStone?{stone:true,refundStone}:{}),...(job.upgrade?{upgrade:true}:{})}};
  }
  if(type==='clearCells'){
   const tool=action.tool;
@@ -789,7 +792,7 @@ function gameApiRoadPath(from,to,opts={}){
  if(!path.length)return {ok:false,why:stone?'道路不通：石路需在陆地或已有道路上铺设，不能穿过建筑或水域，且不能新建石桥':'道路不通：起点和终点需在陆地或已有道路上，并避开建筑',path:[],fresh:[],wood:0,bridges:0};
  const q=roadQuote(path,{stone});
  return {ok:!q.why,why:q.why||'',path:path.map(t=>[t.x,t.z]),fresh:q.fresh.map(t=>[t.x,t.z]),
-  wood:q.wood,...(q.stone?{stone:q.stone}:{}),bridges:q.bridges,waiting:q.waiting.size};
+  upgrades:q.upgrades.map(t=>[t.x,t.z]),upgradeCount:q.upgrades.length,wood:q.wood,...(q.stone?{stone:q.stone}:{}),bridges:q.bridges,waiting:q.waiting.size};
 }
 function gameApiClearingSites(tool='quarry',limit=5){
  if(!['quarry','fell','clearLand'].includes(tool))return [];
@@ -879,6 +882,19 @@ function gameApiReadFarmCache(fn,...args){
   Object.assign(handmillPlan,handmill);
  }
 }
+function gameApiTraffic(){
+ const cells=[];let total=0,loaded=0;
+ for(let k=0;k<trafficCounts.length;k++){
+  const n=trafficCounts[k];if(!n)continue;
+  const t=grid[k],x=k%GRID_W,z=(k-x)/GRID_W,l=trafficLoaded[k]||0;
+  const surface=t?.road?(t.roadStone?'stone':t.bridge?'bridge':'wood'):'ground';
+  const savingPerPass=surface==='wood'?1/ROAD_SPEED_MULT-1/STONE_ROAD_SPEED_MULT:surface==='ground'?1-1/STONE_ROAD_SPEED_MULT:0;
+  total+=n;loaded+=l;
+  cells.push({x,z,count:n,loaded:l,surface,estimatedStoneRoadSavingSeconds:+(n*Math.max(0,savingPerPass)).toFixed(2)});
+ }
+ cells.sort((a,b)=>b.count-a.count||a.z-b.z||a.x-b.x);
+ return {ok:true,time:gameTime,total,loaded,cells};
+}
 const GameAPI={
  version:GAME_API_VERSION,
  observe(){return gameApiReadFarmCache(gameApiObserve)},
@@ -888,6 +904,7 @@ const GameAPI={
  })},
  revision(){return gameApiStateRevision()},
  roadPath(from,to,opts){return gameApiRoadPath(from,to,opts)},
+ traffic(){return gameApiTraffic()},
  clearingSites(tool='quarry',limit=5){return gameApiClearingSites(tool,limit)},
  tutorial:{
   get enabled(){return typeof tutorialEnabled==='function'?tutorialEnabled():true;},

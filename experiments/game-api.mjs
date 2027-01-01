@@ -62,7 +62,7 @@ globalThis.__sim = {
   },
   get savedRaw(){return localStorage.getItem(saveSlot)}, get forestProbe(){return globalThis.__forestProbe}, get experimentProbe(){return globalThis.__experimentProbe}, set routeSeed(v){seed=v},
   get saveSlot(){return saveSlot},
-  save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld, seedBuild, spawnVillager, assignIdle, stockpileApproach, storageRoom,
+  save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld, seedBuild, rebuildPlots, spawnVillager, assignIdle, stockpileApproach, storageRoom,
   totalGrain, totalFlour, goalState, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot, buildingInputTotal,
   get treeRecords(){return treePositions}, get removedTrees(){return removedForest}, get saplingIds(){return saplings}, get stumps(){return stumps},
   lumberApproach, forestryPlan, forestMatureIn, forestReservedIds,
@@ -102,7 +102,7 @@ globalThis.__sim = {
   stepVillagers, farmActionDuration, sowBed, shiftStation, sendVillager, releaseVillager, finishLot, seedBuild, advanceProductionClock,
   setSeasonForWorkTest(value){seasonIndex=value}, setTimeForWorkTest(value){gameTime=value},
   setSavedRawForWorkTest(value){localStorage.setItem(saveSlot,value)},
-  plotRectangle, plantRectangle, pave, roadLand, roadQuote, roadPath, travelCost, removeRoadTile, roadPriceWood, roadPriceStone, cancelRoadJobAt, moveAlongPath, depotGeometry, depotSealReason, get GRID_W(){return GRID_W}, get GRID_H(){return GRID_H}, get HALF_W(){return HALF_W}, get HALF_Z(){return HALF_H}, get depotCenter(){return depotCenter}, get hasStoneRoad(){return hasStoneRoad}, get roadJobs(){return roadJobs},
+  plotRectangle, plantRectangle, pave, roadLand, roadQuote, roadPath, travelCost, removeRoadTile, roadPriceWood, roadPriceStone, cancelRoadJobAt, moveAlongPath, depotGeometry, depotSealReason, depotCriticalDeliveryCells, depotSealedNow, depotGuardState, get GRID_W(){return GRID_W}, get GRID_H(){return GRID_H}, get HALF_W(){return HALF_W}, get HALF_Z(){return HALF_H}, get depotCenter(){return depotCenter}, get hasStoneRoad(){return hasStoneRoad}, get roadJobs(){return roadJobs},
 };`;
 
 export function bootGame(seed = 11, options = {}) {
@@ -115,7 +115,7 @@ export function bootGame(seed = 11, options = {}) {
     const materialVersion=options.legacyMaterialFixture===true?1:2;
     store.set('frosthold-worlds-v1',JSON.stringify({version:1,activeId:'historical-frontier-fixture',worlds:[{id:'historical-frontier-fixture',seed:worldSeed,width:22,height:22,name:'Historical opening fixture',materialVersion,frontierVersion:0,hasSave:false}]}));
   }
-  const search=options.legacyMaterialFixture===true||options.historicalFrontierFixture===true?'?new=1&world=historical-frontier-fixture&seed='+worldSeed+'&tutorial=0':options.search!=null?String(options.search):(options.nativeRaw!=null?`?seed=${worldSeed}`:`?new=1&seed=${worldSeed}${options.first30||options.challenge?'&first30=1':''}${options.tutorial===false?'&tutorial=0':''}${options.searchSuffix||''}`);
+  const search=options.legacyMaterialFixture===true||options.historicalFrontierFixture===true?'?new=1&world=historical-frontier-fixture&seed='+worldSeed+'&tutorial=0'+(options.challenge||options.first30?'&first30=1':''):options.search!=null?String(options.search):(options.nativeRaw!=null?`?seed=${worldSeed}`:`?new=1&seed=${worldSeed}${options.first30||options.challenge?'&first30=1':''}${options.tutorial===false?'&tutorial=0':''}${options.searchSuffix||''}`);
   const location = { search, pathname: '/', hash: '', reload() {} };
   const doc = {
     getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },

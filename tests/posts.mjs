@@ -1,8 +1,37 @@
+// 严格零库存开局不再预置农田与护林小屋；岗位/林务夹具显式种回旧开局的建筑与库存。
+function starter(s,{lumber=true,plots=true}={}){
+ s.resources.wood=200;s.resources.food=200;
+ const nearestGrassBlock=()=>{
+  const cell=(x,z)=>s.grid.find(t=>t&&t.x===x&&t.z===z);
+  let best=null,bestD=1e9;
+  for(let z=1;z<20;z++)for(let x=1;x<20;x++){
+   const area=[];let ok=true;
+   for(let dz=0;dz<3&&ok;dz++)for(let dx=0;dx<3;dx++){
+    const t=cell(x+dx,z+dz);
+    if(!t||t.build||t.road||t.type!=='grass'||t.clearing){ok=false;break}
+    area.push(t);
+   }
+   if(!ok)continue;
+   const d=Math.max(...area.map(t=>Math.abs(t.wx)+Math.abs(t.wz)));
+   if(d<bestD){bestD=d;best=area;}
+  }
+  return best||[];
+ }
+ if(lumber&&!s.buildings.some(b=>b.type==='lumber')){
+  const t=s.grid.find(t=>t&&t.type==='grass'&&!t.build&&!t.road&&!t.clearing&&Math.abs(t.wx)+Math.abs(t.wz)<=6);
+  if(t)s.seedBuild('lumber',t.wx+.5,t.wz+.5);
+ }
+ if(plots&&!s.buildings.some(b=>b.type==='plot')){
+  for(const t of nearestGrassBlock())s.seedBuild('plot',t.wx+.5,t.wz+.5);
+  s.rebuildPlots();
+ }
+ return s;
+}
 // Paired replay. Clock and construction orders are independent of worker decisions.
 export function replay(boot,firstSpot){
  const seed=12345;
  for(const mode of ['normal','haul','short'])for(const posts of [false,true]){
-  const s=boot(seed),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
+  const s=starter(boot(seed)),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
   s.workOptions.posts=posts;
   if(mode==='haul')s.workOptions.haul=false;
   if(mode==='short')s.removeLastVillager();
@@ -42,7 +71,7 @@ export function replay(boot,firstSpot){
 
 export function postChecks(boot,firstSpot,check){
  {
-  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
+  const s=starter(boot(12345)),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
   for(const b of s.buildings)b.active=b===yard;
   yard.staffLimit=2;
   const [a,b]=s.villagers.slice(-2);
@@ -60,7 +89,7 @@ export function postChecks(boot,firstSpot,check){
   check('Demolition releases tree',!a.job&&a.treeId==null&&!yard.workers.includes(a));
  }
  {
-  const s=boot(12345);
+  const s=starter(boot(12345));
   for(const b of s.buildings)b.active=b.type==='plot';
   // R10-B 动态用工：无工具 η≈.65 时，9 畦春窗（90s）需求为 ceil(54/(90*.65*.75))=2；
   // 再把地块组钉成手动 2 岗，避免季节/积温刷新改变本用例的双人前提。
@@ -96,7 +125,7 @@ export function postChecks(boot,firstSpot,check){
  }
 
  {
-  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
+  const s=starter(boot(12345)),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
   for(const b of s.buildings)b.active=b===yard;
   s.buildingDefs.lumber.jobs=yard.staffLimit=3;
   const crew=s.villagers.slice(-3);
@@ -109,7 +138,7 @@ export function postChecks(boot,firstSpot,check){
   for(const v of crew)s.releaseVillager(v);
  }
  {
-  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
+  const s=starter(boot(12345)),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
   for(const b of s.buildings)b.active=b===yard;
   const [a,...blockers]=s.villagers.slice(-4),ids=[];
   // Discover four reachable cells in search order, keeping one trunk per cell.
@@ -132,7 +161,7 @@ export function postChecks(boot,firstSpot,check){
   check('Skip blocked trees for the fourth cell',a.job===yard&&a.treeId===ids[3]&&a.path.length>0);
  }
  {
-  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
+  const s=starter(boot(12345)),yard=s.buildings.find(b=>b.type==='lumber');s.p2.forestry.burst=99;s.p2.forestry.reserve=0;
   const [a,b]=s.villagers.slice(-2);
   s.workOptions.posts=true;
   for(const site of s.buildings)site.active=site===yard;
@@ -155,7 +184,7 @@ export function postChecks(boot,firstSpot,check){
   check('T19 采伐区耗尽后空闲时释放岗位',!a.post&&!b.post&&!s.primaryCrew(yard).length);
  }
  for(const action of ['pause','site','role','remove','death','resume']){
-  const s=boot(12345),yard=s.buildings.find(b=>b.type==='lumber'),v=s.villagers.at(-1);
+  const s=starter(boot(12345)),yard=s.buildings.find(b=>b.type==='lumber'),v=s.villagers.at(-1);
   s.workOptions.posts=true;
   for(const b of s.buildings)b.active=b===yard;
   yard.staffLimit=1;
