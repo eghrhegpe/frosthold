@@ -1,17 +1,12 @@
-"""Phase UI-1 三层验收：几何正确性、交互语义正确性、视觉状态正确性。
+"""S51: Phase UI-1 三层验收（几何、交互语义、视觉状态）在 5 个视口下的真实浏览器检查。
 
-运行：node build.mjs && python3 tests/ui_visual_quality.py
-截图输出：tests/artifacts/ui_quality/（普通测试产物，不入库；视觉参考/缺陷证据在 tests/shots/）
+截图输出 tests/artifacts/ui_quality/（普通测试产物，不入库）。
 """
 import pathlib
-import sys
+from audit import step_check, ScenarioStepFailed, launch
 
-import harness
-from playwright.sync_api import sync_playwright
-
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 SHOTS = ROOT / 'tests' / 'artifacts' / 'ui_quality'
-SHOTS.mkdir(parents=True, exist_ok=True)
 VIEWPORTS = [(320, 568), (360, 740), (390, 844), (844, 390), (1280, 800)]
 TAG = {320: '320x568', 360: '360x740', 390: '390x844', 844: '844x390', 1280: '1280x800'}
 
@@ -22,17 +17,21 @@ GEOM_JS = r"""sel => {
     display:cs.display,visibility:cs.visibility,opacity:parseFloat(cs.opacity)};
 }"""
 
+
 def rect(page, sel):
     r = page.evaluate(GEOM_JS, sel)
     assert r and r['display'] != 'none' and r['visibility'] != 'hidden' and r['width'] > 0 and r['height'] > 0, (sel, r)
     return r
 
+
 def inside(inner, outer, tol=1.5):
     return (inner['left'] >= outer['left'] - tol and inner['right'] <= outer['right'] + tol
             and inner['top'] >= outer['top'] - tol and inner['bottom'] <= outer['bottom'] + tol)
 
+
 def intersects(a, b):
     return min(a['right'], b['right']) > max(a['left'], b['left']) and min(a['bottom'], b['bottom']) > max(a['top'], b['top'])
+
 
 def visible_hit(page, sel):
     return page.evaluate("""sel => {
@@ -44,15 +43,18 @@ def visible_hit(page, sel):
       return !!hit && (hit===el || el.contains(hit) || hit.contains(el));
     }""", sel)
 
+
 def fresh_game(page, url):
-    page.goto(url, wait_until='load')
+    page.goto(url, wait_until='load', timeout=60000)
     page.wait_for_function("() => window.__frost && document.getElementById('loading').classList.contains('hide')", timeout=30000)
     page.evaluate("() => { window.__frost.gameSpeed=0; window.__frost.fast(5); window.__frost.setMode('select'); }")
     page.wait_for_timeout(80)
 
+
 def inspect_lumber(page):
     page.evaluate("() => { const F=window.__frost; F.setMode('select'); F.inspect(F.buildings.find(b=>b.type==='lumber')); }")
     page.wait_for_timeout(60)
+
 
 def assert_contextual(page, layer_sel, source_sel, header_sel):
     layer = page.locator(layer_sel)
@@ -65,14 +67,17 @@ def assert_contextual(page, layer_sel, source_sel, header_sel):
     assert page.locator('[popover-open]').count() == 0, '不应出现打开的 popover'
     assert page.evaluate("() => { const e=document.querySelector('#inspect'); return e.scrollWidth<=e.clientWidth; }"), '检查面板横向溢出'
 
+
 def assert_touch(page, sel, min_size=44):
     r = rect(page, sel)
     assert r['width'] >= min_size - 0.5 and r['height'] >= min_size - 0.5, (sel, r)
+
 
 def screenshot(page, viewport, state):
     path = SHOTS / f'{TAG[viewport[0]]}_{state}.png'
     page.screenshot(path=str(path))
     return path
+
 
 def check_viewport(page, url, viewport, shots):
     w, h = viewport
@@ -85,7 +90,6 @@ def check_viewport(page, url, viewport, shots):
     assert page.locator('#inspect [data-ui-region="object-status"]').count() == 1
     assert page.locator('#inspect [data-ui-region="object-settings"]').count() == 1
     assert page.locator('#inspect [data-ui-region="object-commands"]').count() == 1
-    # 只读状态不伪装成按钮
     for sel in ('#inspectState', '#inspectProgressText'):
         tag = page.eval_on_selector(sel, 'e=>e.tagName')
         assert tag not in ('BUTTON', 'A') and page.get_attribute(sel, 'role') not in ('button', 'switch', 'radio'), (sel, tag)
@@ -93,8 +97,6 @@ def check_viewport(page, url, viewport, shots):
     assert page.get_attribute('#siteData', 'aria-expanded') == 'false'
     assert not page.locator('#inspectDetail').is_visible()
     assert page.locator('#siteInfo').count() == 0, '旧居中 #siteInfo popover 应已移除'
-
-    # 岗位：在岗/上限直接显示在同一个步进器里，不再另起“在岗”行
     assert page.locator('#openStaff,#inspectStaff,#siteStaffScope').count() == 0
     assert page.locator('#staffSetting').is_visible()
     assert page.get_attribute('#staffSetting', 'data-scope') == 'local-building'
@@ -108,11 +110,9 @@ def check_viewport(page, url, viewport, shots):
     assert inside(r_staff, r_inspect), (viewport, r_staff, r_inspect)
     assert page.locator('#staffSetting').evaluate("e=>e.scrollWidth<=e.clientWidth")
     shots.append(screenshot(page, viewport, 'lumber_staff_expanded'))
-    # 库存摘要只是标题行里的紧凑 chip，不占一整行
     chip, panel = rect(page, '#siteData'), rect(page, '#inspect')
     assert chip['width'] < panel['width'] * 0.7, (viewport, chip, panel)
 
-    # 检查面板详情内联 + 无居中 popover
     page.click('#siteData')
     assert_contextual(page, '#inspectDetail', '#inspect', '#inspectTitle')
     assert page.get_attribute('#siteData', 'aria-expanded') == 'true'
@@ -141,7 +141,6 @@ def check_viewport(page, url, viewport, shots):
     page.click('#forestPine')
     assert page.locator('#forestPine').get_attribute('aria-checked') == 'true'
     assert page.locator('#forestOak').get_attribute('aria-checked') == 'false'
-    # 关闭种植：两个树种真实 disabled，视觉可区分，脚本 click 也不改值
     plant.click()
     assert plant.get_attribute('aria-checked') == 'false'
     assert page.locator('#forestSpecies').get_attribute('aria-disabled') == 'true'
@@ -159,13 +158,11 @@ def check_viewport(page, url, viewport, shots):
     plant.click()
     paint_enabled = page.eval_on_selector('#forestPine', 'e=>{const s=getComputedStyle(e);return [s.opacity,s.color,s.backgroundColor].join("|")}')
     assert style_disabled != paint_enabled, (style_disabled, paint_enabled)
-    # 采伐独立开关
     cut = page.locator('#forestCut'); before_cut = cut.get_attribute('aria-checked')
     cut.click()
     assert cut.get_attribute('aria-checked') != before_cut
     assert plant.get_attribute('aria-checked') == 'true', '采伐开关不应改变种植开关'
 
-    # 优先级单选 + 生产开关
     page.click('#sitePriority [data-priority="3"]')
     assert page.get_attribute('#sitePriority [data-priority="3"]', 'aria-checked') == 'true'
     assert page.get_attribute('#sitePriority [data-priority="2"]', 'aria-checked') == 'false'
@@ -185,7 +182,6 @@ def check_viewport(page, url, viewport, shots):
     toggle.click()
     assert toggle.get_attribute('aria-checked') == 'true'
 
-    # 更多操作内联，不弹 popover
     if page.locator('#inspectMore').is_visible():
         page.click('#inspectMore')
         assert_contextual(page, '#inspectMorePanel', '#inspect', '#inspectTitle')
@@ -220,10 +216,8 @@ def check_viewport(page, url, viewport, shots):
     assert page.locator('#quickInfo [data-action^="cap:lumber:"]').count() >= 2
     shots.append(screenshot(page, viewport, 'people_cap_inline'))
 
-    # 点击详情里的定位按钮仍能离开面板并回到建筑检查（上下文流程保持）
     page.click('#navPages [data-page="overview"]')
     page.click('[data-quick="completed"]')
-    idx = page.get_attribute('#quickInfo [data-inspect]', 'data-inspect')
     page.locator('#quickInfo [data-inspect]').first.click()
     assert not page.locator('#pagePanel').is_visible(), '定位建筑后经营面板应收起'
     assert page.locator('#inspect').is_visible() and page.get_attribute('#inspect', 'data-ui-surface') == 'contextual'
@@ -243,7 +237,6 @@ def check_viewport(page, url, viewport, shots):
     page.click('#siteMinus' if limit > 0 else '#sitePlus')
     after = page.locator('#staffSetting').screenshot()
     assert before != after, '岗位上限调整后界面截图应发生变化'
-    # 上下文层允许覆盖地图（不要求重叠 0）；仅校验可见层分类合法，modal 必须完整模态语义
     layers = page.evaluate("""() => [...document.querySelectorAll('[data-ui-surface]')].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed').map(e=>({id:e.id,surface:e.dataset.uiSurface,role:e.getAttribute('role'),modal:e.getAttribute('aria-modal')}))""")
     for layer in layers:
         assert layer['surface'] in ('contextual', 'modal'), layer
@@ -251,25 +244,27 @@ def check_viewport(page, url, viewport, shots):
             assert layer['role'] == 'dialog' and layer['modal'] == 'true', layer
 
 
-def main():
-    server, url = harness.serve(ROOT / 'frosthold-threejs.html')
+def scenario(pw, url):
+    print("\n=== S51 UI visual quality across 5 viewports ===")
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    b, _ = launch(pw, 1280, 800)
     errors, shots = [], []
     try:
-        with sync_playwright() as pw:
-            browser, _ = harness.launch(pw)
-            for viewport in VIEWPORTS:
-                ctx = browser.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, is_mobile=viewport[0] <= 500, has_touch=viewport[0] <= 500)
+        for i, viewport in enumerate(VIEWPORTS, 1):
+            with step_check(f"S51.{i} UI geometry/semantics/visual state at {TAG[viewport[0]]} ({len(shots)} shots so far)"):
+                ctx = b.new_context(
+                    viewport={'width': viewport[0], 'height': viewport[1]},
+                    is_mobile=viewport[0] <= 500,
+                    has_touch=viewport[0] <= 500,
+                )
                 page = ctx.new_page()
                 page.set_default_timeout(8000)
                 page.on('pageerror', lambda e: errors.append(str(e)))
-                check_viewport(page, url, viewport, shots)
-                page.close(); ctx.close()
-                print(f'PASS viewport {TAG[viewport[0]]}', flush=True)
-            assert not errors, errors
-            browser.close()
-        print(f'PASS ui_visual_quality: {len(VIEWPORTS)} viewports, {len(shots)} screenshots -> {SHOTS}')
-    finally:
-        server.shutdown()
-
-if __name__ == '__main__':
-    main()
+                try:
+                    check_viewport(page, url, viewport, shots)
+                    assert not errors, errors
+                finally:
+                    page.close()
+                    ctx.close()
+    except ScenarioStepFailed:
+        pass

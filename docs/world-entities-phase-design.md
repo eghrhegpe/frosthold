@@ -149,7 +149,7 @@ HerdRecord {
 1. **先树身份迁移**：完成 `TreeRecord/treeId/renderSlot` 与旧档迁移，补 `tests/core.mjs` 树身份存读/槽位重排测试；不同时引入动物。
 2. **再第二树种**：在树身份稳定后加 `treeSpecies` 与一个第二树种，验证采伐/补种/林食/存档；资源产出走现有物流链。
 3. **最后鹿群种群**：先只做区域种群与一个猎鹿产出链路；狼袭事件保持原样；不做个体 AI。
-4. 每个切片都必须更新 `docs/` 交接说明，跑 `node build.mjs && node tests/core.mjs && node tests/budget.mjs && python3 tests/check_align.py frosthold-threejs.html`，涉及界面/建造面板时补浏览器截图或对应 Playwright 场景审查。
+4. 每个切片都必须更新 `docs/` 交接说明，跑 `node build.mjs && node tests/core.mjs && node tests/budget.mjs && python3 tests/audit.py frosthold-threejs.html s53`，涉及界面/建造面板时补浏览器截图或对应 Playwright 场景审查。
 5. 若默认场景开启鹿群或改变树木/狩猎数值，必须把变更视为有意基线更新并重跑/审阅 `tests/golden.json`、`docs/strategy-curves.json`；未准备好前优先以场景配置项隔离，不偷偷改变既有默认曲线。
 
 ## 五、明确不做
