@@ -103,16 +103,16 @@
    <div class="inspect-subsection" id="forestSpecies" role="radiogroup" aria-label="补种树种" data-ui-role="setting-radio">
     <div class="inspect-subhead">补种树种</div>
     <div class="inspect-radio-row">
-     <button id="forestOak" role="radio" aria-checked="true"><span>橡树</span><small class="radioMeta" id="forestOakMeta"></small></button>
-     <button id="forestPine" role="radio" aria-checked="false"><span>松树</span><small class="radioMeta" id="forestPineMeta"></small></button>
+     <button id="forestOak" class="speciesChoice" role="radio" aria-checked="true"><span class="speciesArt" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M18 24h4l1 11h-6z" fill="#7a5230"/><path d="M20 5l11 7-2 12-9 5V5z" fill="#58ad69"/><path d="M20 5L9 12l2 12 9 5V5z" fill="#2f7a49"/><path d="M20 5l11 7-2 12-9 5z" fill="#4aa061"/></svg></span><span class="speciesLabel"><b>橡树</b></span><span class="speciesData"><b id="forestOakMain"></b><small id="forestOakMeta"></small></span></button>
+     <button id="forestPine" class="speciesChoice" role="radio" aria-checked="false"><span class="speciesArt" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M18 28h4l1 7h-6z" fill="#7a5230"/><path d="M20 4l7 10h-14z" fill="#3f9160"/><path d="M20 12l10 11H10z" fill="#2f7a52"/><path d="M20 20l12 12H8z" fill="#4fa56b"/></svg></span><span class="speciesLabel"><b>松树</b></span><span class="speciesData"><b id="forestPineMain"></b><small id="forestPineMeta"></small></span></button>
     </div>
    </div>
   </div>
   <div id="cropControls" data-ui-surface="contextual" data-ui-role="setting-radio" aria-label="农田管理">
    <div class="inspect-subhead">作物品种</div>
    <div class="inspect-radio-row" role="radiogroup" aria-label="作物品种" title="全片统一品种；已播种的作物保持原品种，新播种按当前选择">
-    <button id="cropBarley" role="radio" aria-checked="true"><span>大麦 · 原粮</span><small class="radioMeta" id="cropBarleyMeta"></small></button>
-    <button id="cropBeans" role="radio" aria-checked="false"><span>豆类 · 蔬菜</span><small class="radioMeta" id="cropBeansMeta"></small></button>
+    <button id="cropBarley" class="speciesChoice" role="radio" aria-checked="true"><span class="speciesArt" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 36V8" stroke="#c79a45" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M20 34c-5-2-8-6-8-11 5 2 8 6 8 11z" fill="#4f9a58"/><path d="M20 9c-4 2-5 6-5 10 4-2 5-6 5-10zM20 9c4 2 5 6 5 10-4-2-5-6-5-10z" fill="#e8c15a"/><path d="M20 16c-4 2-5 6-5 10 4-2 5-6 5-10zM20 16c4 2 5 6 5 10-4-2-5-6-5-10z" fill="#d9ae45"/><path d="M20 23c-3 2-4 5-4 8 3-2 4-5 4-8zM20 23c3 2 4 5 4 8-3-2-4-5-4-8z" fill="#e8c15a"/></svg></span><span class="speciesLabel"><b>大麦</b><small>原粮 · 可磨粉</small></span><span class="speciesData"><b id="cropBarleyMain"></b><small id="cropBarleyMeta"></small></span></button>
+    <button id="cropBeans" class="speciesChoice" role="radio" aria-checked="false"><span class="speciesArt" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M17 8c9 1 15 7 15 17-9 3-17-3-18-12z" fill="#4fa564"/><path d="M17 8c9 1 15 7 15 17-5-1-9-4-12-9z" fill="#3f8d55"/><circle cx="21" cy="16" r="3.3" fill="#b8e08a"/><circle cx="26" cy="22" r="3.3" fill="#b8e08a"/><circle cx="19" cy="23" r="3.1" fill="#a5d377"/><path d="M13 7c-4 1-6 4-6 8 3 1 6-1 7-4z" fill="#3a7d4c"/></svg></span><span class="speciesLabel"><b>豆类</b><small>蔬菜 · 直接即食</small></span><span class="speciesData"><b id="cropBeansMain"></b><small id="cropBeansMeta"></small></span></button>
    </div>
    <button id="siteSow" data-ui-role="command" hidden></button>
   </div>

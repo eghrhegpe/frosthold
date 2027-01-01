@@ -152,9 +152,13 @@ function refreshForestInspect(b){
  for(const [species,id] of Object.entries(forestSpeciesControls)){
   const button=$(id);setRadioState(button,activeSpecies===species);
   button.disabled=!options.plant;
-  const meta=$(id+'Meta'),trait=typeof treeSpeciesTraitText==='function'?treeSpeciesTraitText(species):'';
-  if(meta&&meta.textContent!==trait)meta.textContent=trait;
-  button.title=trait;
+  const parts=typeof treeSpeciesTraitParts==='function'?treeSpeciesTraitParts(species):null;
+  if(parts){
+   const main=$(id+'Main'),meta=$(id+'Meta');
+   if(main&&main.textContent!==parts.main)main.textContent=parts.main;
+   if(meta&&meta.textContent!==parts.sub)meta.textContent=parts.sub;
+   button.title=parts.title;
+  }
  }
  if(speciesGroup){
   speciesGroup.classList.toggle('disabled',!options.plant);
@@ -197,9 +201,14 @@ function refreshCropInspect(b){
  const active=fieldCropId(b);
  for(const [cropId,id] of Object.entries(cropControls)){
   const button=$(id);setRadioState(button,active===cropId);
-  const meta=$(id+'Meta'),trait=typeof cropTraitText==='function'?cropTraitText(cropId):'';
-  if(meta&&meta.textContent!==trait)meta.textContent=trait;
-  if(button)button.title=trait;
+  const parts=typeof cropTraitParts==='function'?cropTraitParts(cropId):null;
+  if(parts&&button){
+   const main=$(id+'Main'),meta=$(id+'Meta'),label=button.querySelector('.speciesLabel small');
+   if(main&&main.textContent!==parts.main)main.textContent=parts.main;
+   if(meta&&meta.textContent!==parts.sub)meta.textContent=parts.sub;
+   if(label&&label.textContent!==parts.use)label.textContent=parts.use;
+   button.title=parts.title;
+  }
  }
 }
 function setFieldCrop(b,cropId){
