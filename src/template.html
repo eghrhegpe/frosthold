@@ -70,28 +70,6 @@
   </section>
  </div>
  <div id="inspectPaneSettings" class="inspect-pane" role="tabpanel" aria-labelledby="inspectTabSettings" hidden>
-  <section class="inspect-section inspect-settings" data-ui-region="object-settings" aria-label="可调整属性">
-   <div class="inspect-setting-row" id="staffSetting" data-ui-role="setting-stepper" data-scope="local-building" title="岗位上限只影响本楼；全图职业上限在「居民」调整" hidden>
-    <span class="inspect-setting-label" title="岗位上限只影响本楼；全图职业上限在「居民」调整">岗位</span>
-    <div class="stepper"><button id="siteMinus" aria-label="降低本楼岗位上限">−</button><output id="siteLimit" aria-live="polite"></output><button id="sitePlus" aria-label="提高本楼岗位上限">＋</button><button id="siteAuto" title="按田区自动分配岗位">自动</button></div>
-   </div>
-   <div class="inspect-setting-row" id="prioritySetting" title="优先级越高，分配岗位时越先得到工人">
-    <span class="inspect-setting-label">优先级</span>
-    <div id="sitePriority" role="radiogroup" aria-label="优先级" data-ui-role="setting-segmented">
-     <button role="radio" data-priority="1" aria-checked="true">低</button>
-     <button role="radio" data-priority="2" aria-checked="false">中</button>
-     <button role="radio" data-priority="3" aria-checked="false">高</button>
-    </div>
-   </div>
-   <div class="inspect-setting-row inspect-run-row">
-    <span class="inspect-setting-label">运行</span>
-    <button id="siteToggle" role="switch" aria-checked="true" data-ui-role="setting-switch"><span></span><small></small><b id="siteToggleState"></b><i class="switchTrack" aria-hidden="true"></i></button>
-   </div>
-   <div class="inspect-setting-row" id="targetRow" hidden>
-    <span class="inspect-setting-label">停产线</span>
-    <div id="siteTarget" data-ui-role="setting-stepper" data-scope="building-stock"><button id="targetMinus" aria-label="降低停产线">−</button><b id="targetValue"></b><button id="targetPlus" aria-label="提高停产线">＋</button><button id="targetReset">不限</button></div>
-   </div>
-  </section>
   <div id="forestControls" data-ui-surface="contextual" data-ui-role="setting-group" aria-label="林业作业">
    <div class="inspect-subsection">
     <div class="inspect-subhead" id="forestSubhead">工作模式</div>
@@ -116,6 +94,28 @@
    </div>
    <button id="siteSow" data-ui-role="command" hidden></button>
   </div>
+  <section class="inspect-section inspect-settings" data-ui-region="object-settings" aria-label="可调整属性">
+   <div class="inspect-setting-row" id="staffSetting" data-ui-role="setting-stepper" data-scope="local-building" title="岗位上限只影响本楼；全图职业上限在「居民」调整" hidden>
+    <span class="inspect-setting-label" title="岗位上限只影响本楼；全图职业上限在「居民」调整">岗位</span>
+    <div class="stepper"><button id="siteMinus" aria-label="降低本楼岗位上限">−</button><output id="siteLimit" aria-live="polite"></output><button id="sitePlus" aria-label="提高本楼岗位上限">＋</button><button id="siteAuto" title="按田区自动分配岗位">自动</button></div>
+   </div>
+   <div class="inspect-setting-row" id="prioritySetting" title="优先级越高，分配岗位时越先得到工人">
+    <span class="inspect-setting-label">优先级</span>
+    <div id="sitePriority" role="radiogroup" aria-label="优先级" data-ui-role="setting-segmented">
+     <button role="radio" data-priority="1" aria-checked="true">低</button>
+     <button role="radio" data-priority="2" aria-checked="false">中</button>
+     <button role="radio" data-priority="3" aria-checked="false">高</button>
+    </div>
+   </div>
+   <div class="inspect-setting-row inspect-run-row">
+    <span class="inspect-setting-label">运行</span>
+    <button id="siteToggle" role="switch" aria-checked="true" data-ui-role="setting-switch"><span></span><small></small><b id="siteToggleState"></b><i class="switchTrack" aria-hidden="true"></i></button>
+   </div>
+   <div class="inspect-setting-row" id="targetRow" hidden>
+    <span class="inspect-setting-label">停产线</span>
+    <div id="siteTarget" data-ui-role="setting-stepper" data-scope="building-stock"><button id="targetMinus" aria-label="降低停产线">−</button><b id="targetValue"></b><button id="targetPlus" aria-label="提高停产线">＋</button><button id="targetReset">不限</button></div>
+   </div>
+  </section>
   <section class="inspect-section inspect-commands" id="inspectActions" data-ui-region="object-commands" aria-label="建筑操作">
    <div class="inspect-section-title">建筑操作</div>
    <button id="inspectManage" class="mobileOnly" data-ui-role="command" hidden>管理生产</button>

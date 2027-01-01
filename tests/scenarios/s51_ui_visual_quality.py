@@ -117,6 +117,8 @@ def check_viewport(page, url, viewport, shots):
     assert '/' in page.inner_text('#siteLimit')
     for sel in ('#siteMinus', '#sitePlus'):
         assert_touch(page, sel)
+    page.locator('#staffSetting').scroll_into_view_if_needed()
+    page.wait_for_timeout(60)
     r_inspect, r_staff = rect(page, '#inspect'), rect(page, '#staffSetting')
     assert inside(r_staff, r_inspect), (viewport, r_staff, r_inspect)
     assert page.locator('#staffSetting').evaluate("e=>e.scrollWidth<=e.clientWidth")
