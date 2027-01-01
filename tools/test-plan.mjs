@@ -34,6 +34,8 @@ export function select(files,mode='changed',m=matrix){
   }
   if(unknown.length) {put(m.full,'unmapped/invalid paths: '+unknown.join(', '));put(['browser'],'unmapped path may impact browser');}
  }else throw Error('unknown mode '+mode);
+ // economy-full is the EC3 long supplement, not a second run of the short transactions.
+ if(selected.has('economy-full')&&!selected.has('economy-quick'))put(['economy-quick'],'required short partition for economy-full');
  for(const id of selected)if(!m.groups.some(g=>g.id===id))throw Error('unknown group '+id);
  return {selected:m.groups.filter(g=>selected.has(g.id)).map(g=>({...g,reasons:reasons[g.id]})),skipped:m.groups.filter(g=>!selected.has(g.id)).map(g=>({id:g.id,reason:'not selected; no new pass claim'})),unknown,conservative};
 }
@@ -90,6 +92,27 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/audit.py')){const m=output.match(/SUMMARY: (\d+)\/(\d+) passed; (\d+) failed/);return !!m&&Number(m[1])>0&&m[1]===m[2]&&m[3]==='0';}
  if(argv.includes('tests/check_align.py'))return /ALIGN SUMMARY: [1-9]\d* ok, 0 bad, pageerrors: \[\]/.test(output);
  if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
+ if(argv.includes('tests/economy-conservation.mjs')){
+  const short=!argv.includes('--long-only'),long=!argv.includes('--quick');
+  if(!short&&!long)return false;
+  const rows=[...output.matchAll(/^ECONOMY-CONSERVATION-PARTITION (.+)$/gm)];
+  const checks=[...output.matchAll(/^PASS (EC[^\n]+)$/gm)].map(m=>m[1]);
+  const expected=short?['short']:[];if(long)expected.push('long');
+  try{
+   const partitions=rows.map(m=>JSON.parse(m[1]));
+   if(partitions.map(r=>r.partition).join(',')!==expected.join(',')||partitions.some(r=>r.failed!==0||!Number.isInteger(r.boots)||r.boots<=0||r.passed!==(r.partition==='short'?70:7)))return false;
+   if(short){for(const [prefix,n] of [['EC1.',3],['EC2.',3],['EC4 ',27],['EC5A.',9],['EC5B.',12],['EC6 ',4],['EC7 ',12]])if(checks.filter(c=>c.startsWith(prefix)).length!==n)return false;}
+   if(long){
+    const summary=output.match(/^ECONOMY-CONSERVATION-SUMMARY (.+)$/m);
+    if(!summary||partitions.find(r=>r.partition==='long').boots!==1)return false;
+    const stats=JSON.parse(summary[1]);
+    if(stats.actualTicks!==36000||stats.yearLoads!==5)return false;
+    for(let i=1;i<=7;i++)if(checks.filter(c=>c.startsWith('EC3.'+i+' ')).length!==1)return false;
+   }
+   const total=(short?70:0)+(long?7:0),label=short&&long?'ECONOMY-CONSERVATION':short?'ECONOMY-CONSERVATION-QUICK':'ECONOMY-CONSERVATION-LONG';
+   return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
+  }catch{return false;}
+ }
  if(argv.includes('tests/legal-free-contract.mjs'))return /^LEGAL FREE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS LF'+n+' ', 'm').test(output));
  if(argv.includes('tests/free-reference.test.mjs'))return /^FREE REFERENCE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS FR'+n+' ', 'm').test(output));
  if(argv.includes('tests/challenge-contracts.test.mjs'))return /^CHALLENGE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS CC'+n+' ', 'm').test(output));
@@ -104,7 +127,10 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/mine-speed.mjs'))return /^MINE-SPEED-CONTRACTS 10\/10$/m.test(output)&&[2,3,4,5,6,7,8].every(n=>new RegExp('^PASS MS'+n+' ', 'm').test(output))&&[0,1,2].every(n=>new RegExp('^PASS MS1 constant stock '+n+' ', 'm').test(output));
  if(argv.includes('tests/woodcutter-speed.mjs'))return /^WOODCUTTER-SPEED-CONTRACTS 10\/10$/m.test(output)&&[2,3,4,5,6,7,8].every(n=>new RegExp('^PASS WS'+n+' ', 'm').test(output))&&[0,1,2].every(n=>new RegExp('^PASS WS1 constant stock '+n+' ', 'm').test(output));
  if(argv.includes('tests/tool-coverage.mjs'))return /^TOOL-COVERAGE-CONTRACTS 12\/12 \(short fixtures\)$/m.test(output)&&Array.from({length:12},(_,i)=>i+1).every(n=>new RegExp('^PASS C'+n+' ', 'm').test(output));
- if(argv.includes('tests/balance-contracts.mjs'))return /^BALANCE-CONTRACTS 7\/7$/m.test(output)&&[1,2,3,4,5,6,7].every(n=>new RegExp('^PASS B'+n+' ', 'm').test(output));
+ if(argv.includes('tests/balance-contracts.mjs')){
+  const rows=[...output.matchAll(/^PASS B(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+  return /^BALANCE-CONTRACTS 8\/8$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6,7,8';
+ }
  if(argv.includes('tests/economy-ledger-snapshot.mjs'))return /^ECONOMY-LEDGER-SNAPSHOT 3\/3$/m.test(output)&&[1,2,3].every(n=>new RegExp('^PASS EL'+n+' ', 'm').test(output));
  if(argv.includes('tests/work-progress.mjs'))return /^WORK-PROGRESS-CONTRACTS 8\/8$/m.test(output)&&[1,2,3,4,5,6,7].every(n=>new RegExp('^PASS WP'+n+' ', 'm').test(output));
  // Existing self-validating Node/Python programs retain their exit-code assertions.

@@ -1,0 +1,2627 @@
+[
+  {
+    "meta": {
+      "arm": "base",
+      "seed": 11,
+      "seconds": 720,
+      "dt": 10,
+      "startTime": 0,
+      "endTime": 720,
+      "note": "fresh real game; arms differ only by legal GameAPI actions"
+    },
+    "plan": [],
+    "actions": [],
+    "clearingQueued": 0,
+    "rejects": 0,
+    "initial": {
+      "labor": {
+        "planned": 4,
+        "assigned": 0,
+        "ready": 5,
+        "total": 5,
+        "openJobs": 2
+      },
+      "food": 86,
+      "grain": 36,
+      "wood": 28,
+      "stone": 0,
+      "firewood": 12,
+      "tools": 0,
+      "pop": 5,
+      "cap": 5
+    },
+    "final": {
+      "pop": 5,
+      "cap": 5,
+      "health": 85,
+      "happiness": 65,
+      "food": 77.9,
+      "grain": 45.74,
+      "flour": 0,
+      "bread": 0,
+      "wood": 76,
+      "stone": 0,
+      "firewood": 1.2,
+      "ore": 0,
+      "tools": 0,
+      "toolCoverage": 0,
+      "toolMult": 0.65,
+      "toolPosts": 3,
+      "storageUsed": 77.9,
+      "storageCap": 270,
+      "roadsBuilt": 24,
+      "labor": {
+        "total": 5,
+        "ready": 5,
+        "working": 1,
+        "traveling": 0,
+        "idle": 4,
+        "settling": 0,
+        "assigned": 1,
+        "planned": 3,
+        "buildingsWithOpenJobs": [
+          2,
+          11
+        ]
+      }
+    },
+    "delivered": {
+      "wood": 48,
+      "rawGrain": 108
+    },
+    "minFood": 45.75,
+    "minHealth": 85,
+    "events": {
+      "drop": 30,
+      "recipe": 78,
+      "sow": 18,
+      "delivery": 36,
+      "consume": 3,
+      "frost": 2
+    },
+    "labor": {
+      "popSeconds": 3600,
+      "readySeconds": 3600,
+      "workPct": 23.4,
+      "walkPct": 12.6,
+      "haulPct": 8,
+      "waitPct": 0.2,
+      "idlePct": 55.8,
+      "otherPct": 0,
+      "noTaskIdlePct": 55.8,
+      "onPostIdlePct": 0,
+      "onPostWaitPct": 0.2,
+      "roles": {
+        "farm": {
+          "workPct": 9.2,
+          "walkPct": 2.2,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "lumber": {
+          "workPct": 14.1,
+          "walkPct": 10.4,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "no-task": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 55.8,
+          "waitPct": 0
+        },
+        "transport:lumber": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 2.7,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "input:hall": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.3,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:plot": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 5,
+          "idlePct": 0,
+          "waitPct": 0.1
+        }
+      }
+    },
+    "samples": [
+      {
+        "t": 10,
+        "food": 85.1,
+        "grain": 35.1,
+        "flour": 0,
+        "bread": 0,
+        "wood": 28,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 120,
+        "food": 75.2,
+        "grain": 27.6,
+        "flour": 0,
+        "bread": 0,
+        "wood": 40,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 240,
+        "food": 88.4,
+        "grain": 55.28,
+        "flour": 0,
+        "bread": 0,
+        "wood": 44,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 360,
+        "food": 87.95,
+        "grain": 54.83,
+        "flour": 0,
+        "bread": 0,
+        "wood": 44,
+        "stone": 0,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 480,
+        "food": 65.15,
+        "grain": 32.03,
+        "flour": 0,
+        "bread": 0,
+        "wood": 44,
+        "stone": 0,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 600,
+        "food": 84.35,
+        "grain": 52.19,
+        "flour": 0,
+        "bread": 0,
+        "wood": 56,
+        "stone": 0,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 720,
+        "food": 77.9,
+        "grain": 45.74,
+        "flour": 0,
+        "bread": 0,
+        "wood": 76,
+        "stone": 0,
+        "firewood": 1.2,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      }
+    ],
+    "buildings": {
+      "hall": 1,
+      "plot": 9,
+      "lumber": 1
+    }
+  },
+  {
+    "meta": {
+      "arm": "placebo",
+      "seed": 11,
+      "seconds": 720,
+      "dt": 10,
+      "startTime": 0,
+      "endTime": 720,
+      "note": "fresh real game; arms differ only by legal GameAPI actions"
+    },
+    "plan": [
+      [
+        "granary",
+        2
+      ]
+    ],
+    "actions": [
+      {
+        "t": 0,
+        "type": "build",
+        "building": "granary"
+      },
+      {
+        "t": 110,
+        "type": "build",
+        "building": "granary"
+      }
+    ],
+    "clearingQueued": 0,
+    "rejects": 0,
+    "initial": {
+      "labor": {
+        "planned": 4,
+        "assigned": 0,
+        "ready": 5,
+        "total": 5,
+        "openJobs": 2
+      },
+      "food": 86,
+      "grain": 36,
+      "wood": 28,
+      "stone": 0,
+      "firewood": 12,
+      "tools": 0,
+      "pop": 5,
+      "cap": 5
+    },
+    "final": {
+      "pop": 5,
+      "cap": 5,
+      "health": 85,
+      "happiness": 65,
+      "food": 77.9,
+      "grain": 45.82,
+      "flour": 0,
+      "bread": 0,
+      "wood": 48,
+      "stone": 0,
+      "firewood": 1.2,
+      "ore": 0,
+      "tools": 0,
+      "toolCoverage": 0,
+      "toolMult": 0.65,
+      "toolPosts": 3,
+      "storageUsed": 77.9,
+      "storageCap": 510,
+      "roadsBuilt": 24,
+      "labor": {
+        "total": 5,
+        "ready": 5,
+        "working": 1,
+        "traveling": 0,
+        "idle": 4,
+        "settling": 0,
+        "assigned": 1,
+        "planned": 3,
+        "buildingsWithOpenJobs": [
+          2,
+          11
+        ]
+      }
+    },
+    "delivered": {
+      "wood": 60,
+      "rawGrain": 108
+    },
+    "minFood": 45.75,
+    "minHealth": 85,
+    "events": {
+      "sow": 18,
+      "drop": 36,
+      "recipe": 78,
+      "delivery": 42,
+      "consume": 4,
+      "frost": 2
+    },
+    "labor": {
+      "popSeconds": 3600,
+      "readySeconds": 3600,
+      "workPct": 25.7,
+      "walkPct": 10.1,
+      "haulPct": 9.8,
+      "waitPct": 0.2,
+      "idlePct": 54.2,
+      "otherPct": 0,
+      "noTaskIdlePct": 54.2,
+      "onPostIdlePct": 0,
+      "onPostWaitPct": 0.2,
+      "roles": {
+        "construction-supply:granary": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.3,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "farm": {
+          "workPct": 9.2,
+          "walkPct": 1.9,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "lumber": {
+          "workPct": 14.3,
+          "walkPct": 8.1,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "construction:granary": {
+          "workPct": 2.1,
+          "walkPct": 0.1,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:lumber": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 2.8,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "no-task": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 54.2,
+          "waitPct": 0
+        },
+        "transport:clearing": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 1.1,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "input:hall": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.3,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:plot": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 5.2,
+          "idlePct": 0,
+          "waitPct": 0.1
+        }
+      }
+    },
+    "samples": [
+      {
+        "t": 10,
+        "food": 85.1,
+        "grain": 35.1,
+        "flour": 0,
+        "bread": 0,
+        "wood": 8,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 120,
+        "food": 75.2,
+        "grain": 27.6,
+        "flour": 0,
+        "bread": 0,
+        "wood": 20,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 240,
+        "food": 88.4,
+        "grain": 55.28,
+        "flour": 0,
+        "bread": 0,
+        "wood": 16,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 360,
+        "food": 87.95,
+        "grain": 54.83,
+        "flour": 0,
+        "bread": 0,
+        "wood": 16,
+        "stone": 0,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 480,
+        "food": 65.15,
+        "grain": 32.03,
+        "flour": 0,
+        "bread": 0,
+        "wood": 16,
+        "stone": 0,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 600,
+        "food": 84.35,
+        "grain": 52.27,
+        "flour": 0,
+        "bread": 0,
+        "wood": 24,
+        "stone": 0,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 720,
+        "food": 77.9,
+        "grain": 45.82,
+        "flour": 0,
+        "bread": 0,
+        "wood": 48,
+        "stone": 0,
+        "firewood": 1.2,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      }
+    ],
+    "buildings": {
+      "hall": 1,
+      "plot": 9,
+      "lumber": 1,
+      "granary": 2
+    }
+  },
+  {
+    "meta": {
+      "arm": "processing",
+      "seed": 11,
+      "seconds": 720,
+      "dt": 10,
+      "startTime": 0,
+      "endTime": 720,
+      "note": "fresh real game; arms differ only by legal GameAPI actions"
+    },
+    "plan": [
+      [
+        "mill",
+        1
+      ],
+      [
+        "bakery",
+        1
+      ]
+    ],
+    "actions": [
+      {
+        "t": 0,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 0,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 30,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 30,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 40,
+        "type": "build",
+        "building": "mill"
+      },
+      {
+        "t": 70,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 180,
+        "type": "build",
+        "building": "bakery"
+      }
+    ],
+    "clearingQueued": 5,
+    "rejects": 0,
+    "initial": {
+      "labor": {
+        "planned": 4,
+        "assigned": 0,
+        "ready": 5,
+        "total": 5,
+        "openJobs": 2
+      },
+      "food": 86,
+      "grain": 36,
+      "wood": 28,
+      "stone": 0,
+      "firewood": 12,
+      "tools": 0,
+      "pop": 5,
+      "cap": 5
+    },
+    "final": {
+      "pop": 5,
+      "cap": 5,
+      "health": 85,
+      "happiness": 30,
+      "food": 66.9,
+      "grain": 36.7,
+      "flour": 4,
+      "bread": 3,
+      "wood": 24,
+      "stone": 5,
+      "firewood": 0,
+      "ore": 0,
+      "tools": 0,
+      "toolCoverage": 0,
+      "toolMult": 0.65,
+      "toolPosts": 3,
+      "storageUsed": 78.9,
+      "storageCap": 270,
+      "roadsBuilt": 24,
+      "labor": {
+        "total": 5,
+        "ready": 5,
+        "working": 0,
+        "traveling": 1,
+        "idle": 4,
+        "settling": 0,
+        "assigned": 1,
+        "planned": 4,
+        "buildingsWithOpenJobs": [
+          2,
+          11,
+          13
+        ]
+      }
+    },
+    "delivered": {
+      "food": 3,
+      "flour": 14,
+      "wood": 46,
+      "stone": 25,
+      "rawGrain": 108
+    },
+    "minFood": 34.43,
+    "minHealth": 85,
+    "events": {
+      "sow": 18,
+      "drop": 40,
+      "recipe": 78,
+      "delivery": 54,
+      "consume": 4,
+      "frost": 2
+    },
+    "labor": {
+      "popSeconds": 3600,
+      "readySeconds": 3600,
+      "workPct": 28.3,
+      "walkPct": 10.9,
+      "haulPct": 11.2,
+      "waitPct": 0.4,
+      "idlePct": 49.2,
+      "otherPct": 0,
+      "noTaskIdlePct": 49.2,
+      "onPostIdlePct": 0,
+      "onPostWaitPct": 0.4,
+      "roles": {
+        "clear:rock": {
+          "workPct": 3.3,
+          "walkPct": 0.6,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "farm": {
+          "workPct": 9.2,
+          "walkPct": 1.9,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "lumber": {
+          "workPct": 13.2,
+          "walkPct": 8,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "transport:lumber": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 2.2,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "transport:quarry": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.8,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "construction:mill": {
+          "workPct": 1.1,
+          "walkPct": 0.2,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "construction-supply:mill": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.8,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "no-task": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 49.2,
+          "waitPct": 0
+        },
+        "transport:clearing": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.7,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "construction-supply:bakery": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.5,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "construction:bakery": {
+          "workPct": 0.8,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:plot": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 4.8,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "input:mill": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.4,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "input:bakery": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.5,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "mill": {
+          "workPct": 0.4,
+          "walkPct": 0.2,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:mill": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.2,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "bakery": {
+          "workPct": 0.2,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:bakery": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "input:hall": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.3,
+          "idlePct": 0,
+          "waitPct": 0
+        }
+      }
+    },
+    "samples": [
+      {
+        "t": 10,
+        "food": 85.1,
+        "grain": 35.1,
+        "flour": 0,
+        "bread": 0,
+        "wood": 28,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 120,
+        "food": 75.2,
+        "grain": 27.6,
+        "flour": 0,
+        "bread": 0,
+        "wood": 26,
+        "stone": 17,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 240,
+        "food": 76.4,
+        "grain": 43.28,
+        "flour": 4,
+        "bread": 0,
+        "wood": 0,
+        "stone": 5,
+        "firewood": 10,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 360,
+        "food": 78.95,
+        "grain": 42.83,
+        "flour": 2,
+        "bread": 3,
+        "wood": 0,
+        "stone": 5,
+        "firewood": 4.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 480,
+        "food": 54.15,
+        "grain": 19.02,
+        "flour": 4,
+        "bread": 3,
+        "wood": 0,
+        "stone": 5,
+        "firewood": 4.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 600,
+        "food": 73.35,
+        "grain": 43.15,
+        "flour": 4,
+        "bread": 3,
+        "wood": 8,
+        "stone": 5,
+        "firewood": 4.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 720,
+        "food": 66.9,
+        "grain": 36.7,
+        "flour": 4,
+        "bread": 3,
+        "wood": 24,
+        "stone": 5,
+        "firewood": 0,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      }
+    ],
+    "buildings": {
+      "hall": 1,
+      "plot": 9,
+      "lumber": 1,
+      "mill": 1,
+      "bakery": 1
+    }
+  },
+  {
+    "meta": {
+      "arm": "tools",
+      "seed": 11,
+      "seconds": 720,
+      "dt": 10,
+      "startTime": 0,
+      "endTime": 720,
+      "note": "fresh real game; arms differ only by legal GameAPI actions"
+    },
+    "plan": [
+      [
+        "mine",
+        1
+      ],
+      [
+        "blacksmith",
+        1
+      ]
+    ],
+    "actions": [
+      {
+        "t": 0,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 0,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 30,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 30,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 40,
+        "type": "build",
+        "building": "mine"
+      },
+      {
+        "t": 70,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 90,
+        "type": "build",
+        "building": "blacksmith"
+      }
+    ],
+    "clearingQueued": 5,
+    "rejects": 0,
+    "initial": {
+      "labor": {
+        "planned": 4,
+        "assigned": 0,
+        "ready": 5,
+        "total": 5,
+        "openJobs": 2
+      },
+      "food": 86,
+      "grain": 36,
+      "wood": 28,
+      "stone": 0,
+      "firewood": 12,
+      "tools": 0,
+      "pop": 5,
+      "cap": 5
+    },
+    "final": {
+      "pop": 5,
+      "cap": 5,
+      "health": 85,
+      "happiness": 85,
+      "food": 77.9,
+      "grain": 45.99,
+      "flour": 0,
+      "bread": 0,
+      "wood": 31,
+      "stone": 5,
+      "firewood": 1.2,
+      "ore": 0,
+      "tools": 5,
+      "toolCoverage": 1,
+      "toolMult": 1,
+      "toolPosts": 4,
+      "storageUsed": 77.9,
+      "storageCap": 270,
+      "roadsBuilt": 24,
+      "labor": {
+        "total": 5,
+        "ready": 5,
+        "working": 1,
+        "traveling": 0,
+        "idle": 4,
+        "settling": 0,
+        "assigned": 1,
+        "planned": 3,
+        "buildingsWithOpenJobs": [
+          2,
+          11
+        ]
+      }
+    },
+    "delivered": {
+      "wood": 54,
+      "stone": 25,
+      "ore": 10,
+      "tools": 5,
+      "rawGrain": 108
+    },
+    "minFood": 45.45,
+    "minHealth": 85,
+    "events": {
+      "sow": 18,
+      "drop": 56,
+      "recipe": 87,
+      "delivery": 70,
+      "consume": 4,
+      "frost": 2
+    },
+    "labor": {
+      "popSeconds": 3600,
+      "readySeconds": 3600,
+      "workPct": 27.9,
+      "walkPct": 11.1,
+      "haulPct": 11.7,
+      "waitPct": 0.5,
+      "idlePct": 48.8,
+      "otherPct": 0,
+      "noTaskIdlePct": 48.8,
+      "onPostIdlePct": 0,
+      "onPostWaitPct": 0.5,
+      "roles": {
+        "clear:rock": {
+          "workPct": 3.3,
+          "walkPct": 0.6,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "farm": {
+          "workPct": 6.8,
+          "walkPct": 1.7,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "lumber": {
+          "workPct": 12.5,
+          "walkPct": 7.8,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "transport:lumber": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 2,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "transport:quarry": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.8,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "construction:mine": {
+          "workPct": 1.6,
+          "walkPct": 0.2,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:clearing": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 1.9,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "no-task": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 48.8,
+          "waitPct": 0
+        },
+        "construction-supply:mine": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.6,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "construction-supply:blacksmith": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.1,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "construction:blacksmith": {
+          "workPct": 0.8,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "mine": {
+          "workPct": 2,
+          "walkPct": 0.6,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "input:blacksmith": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.2,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:mine": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.9,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "blacksmith": {
+          "workPct": 0.8,
+          "walkPct": 0.2,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:blacksmith": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.2,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "input:hall": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.2,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:plot": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 5,
+          "idlePct": 0,
+          "waitPct": 0
+        }
+      }
+    },
+    "samples": [
+      {
+        "t": 10,
+        "food": 85.1,
+        "grain": 35.1,
+        "flour": 0,
+        "bread": 0,
+        "wood": 28,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 120,
+        "food": 75.2,
+        "grain": 27.6,
+        "flour": 0,
+        "bread": 0,
+        "wood": 13,
+        "stone": 5,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 240,
+        "food": 94.4,
+        "grain": 61.28,
+        "flour": 0,
+        "bread": 0,
+        "wood": 11,
+        "stone": 5,
+        "firewood": 12,
+        "tools": 4,
+        "ore": 0,
+        "coverage": 1,
+        "mult": 1,
+        "pop": 5
+      },
+      {
+        "t": 360,
+        "food": 87.95,
+        "grain": 54.83,
+        "flour": 0,
+        "bread": 0,
+        "wood": 11,
+        "stone": 5,
+        "firewood": 6.6,
+        "tools": 5,
+        "ore": 0,
+        "coverage": 1,
+        "mult": 1,
+        "pop": 5
+      },
+      {
+        "t": 480,
+        "food": 65.15,
+        "grain": 32.03,
+        "flour": 0,
+        "bread": 0,
+        "wood": 11,
+        "stone": 5,
+        "firewood": 6.6,
+        "tools": 5,
+        "ore": 0,
+        "coverage": 1,
+        "mult": 1,
+        "pop": 5
+      },
+      {
+        "t": 600,
+        "food": 78.35,
+        "grain": 46.44,
+        "flour": 0,
+        "bread": 0,
+        "wood": 19,
+        "stone": 5,
+        "firewood": 6.6,
+        "tools": 5,
+        "ore": 0,
+        "coverage": 1,
+        "mult": 1,
+        "pop": 5
+      },
+      {
+        "t": 720,
+        "food": 77.9,
+        "grain": 45.99,
+        "flour": 0,
+        "bread": 0,
+        "wood": 31,
+        "stone": 5,
+        "firewood": 1.2,
+        "tools": 5,
+        "ore": 0,
+        "coverage": 1,
+        "mult": 1,
+        "pop": 5
+      }
+    ],
+    "buildings": {
+      "hall": 1,
+      "plot": 9,
+      "lumber": 1,
+      "mine": 1,
+      "blacksmith": 1
+    }
+  },
+  {
+    "meta": {
+      "arm": "base",
+      "seed": 37,
+      "seconds": 720,
+      "dt": 10,
+      "startTime": 0,
+      "endTime": 720,
+      "note": "fresh real game; arms differ only by legal GameAPI actions"
+    },
+    "plan": [],
+    "actions": [],
+    "clearingQueued": 0,
+    "rejects": 0,
+    "initial": {
+      "labor": {
+        "planned": 4,
+        "assigned": 0,
+        "ready": 5,
+        "total": 5,
+        "openJobs": 2
+      },
+      "food": 86,
+      "grain": 36,
+      "wood": 28,
+      "stone": 0,
+      "firewood": 12,
+      "tools": 0,
+      "pop": 5,
+      "cap": 5
+    },
+    "final": {
+      "pop": 5,
+      "cap": 5,
+      "health": 85,
+      "happiness": 65,
+      "food": 77.9,
+      "grain": 45.59,
+      "flour": 0,
+      "bread": 0,
+      "wood": 128,
+      "stone": 0,
+      "firewood": 1.2,
+      "ore": 0,
+      "tools": 0,
+      "toolCoverage": 0,
+      "toolMult": 0.65,
+      "toolPosts": 3,
+      "storageUsed": 77.9,
+      "storageCap": 270,
+      "roadsBuilt": 24,
+      "labor": {
+        "total": 5,
+        "ready": 5,
+        "working": 0,
+        "traveling": 2,
+        "idle": 3,
+        "settling": 0,
+        "assigned": 1,
+        "planned": 3,
+        "buildingsWithOpenJobs": [
+          2,
+          11
+        ]
+      }
+    },
+    "delivered": {
+      "wood": 100,
+      "rawGrain": 108
+    },
+    "minFood": 45.93,
+    "minHealth": 85,
+    "events": {
+      "sow": 18,
+      "drop": 44,
+      "recipe": 94,
+      "delivery": 49,
+      "consume": 3,
+      "frost": 2
+    },
+    "labor": {
+      "popSeconds": 3600,
+      "readySeconds": 3600,
+      "workPct": 27.3,
+      "walkPct": 13.8,
+      "haulPct": 13.1,
+      "waitPct": 0.2,
+      "idlePct": 45.6,
+      "otherPct": 0,
+      "noTaskIdlePct": 45.6,
+      "onPostIdlePct": 0,
+      "onPostWaitPct": 0.2,
+      "roles": {
+        "farm": {
+          "workPct": 9.2,
+          "walkPct": 2.3,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "lumber": {
+          "workPct": 18,
+          "walkPct": 11.4,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "no-task": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 45.6,
+          "waitPct": 0
+        },
+        "transport:lumber": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 8,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "input:hall": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.5,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:plot": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 4.6,
+          "idlePct": 0,
+          "waitPct": 0.1
+        }
+      }
+    },
+    "samples": [
+      {
+        "t": 10,
+        "food": 85.1,
+        "grain": 35.1,
+        "flour": 0,
+        "bread": 0,
+        "wood": 28,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 120,
+        "food": 75.2,
+        "grain": 27.6,
+        "flour": 0,
+        "bread": 0,
+        "wood": 52,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 240,
+        "food": 88.4,
+        "grain": 55.28,
+        "flour": 0,
+        "bread": 0,
+        "wood": 72,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 360,
+        "food": 87.95,
+        "grain": 54.83,
+        "flour": 0,
+        "bread": 0,
+        "wood": 84,
+        "stone": 0,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 480,
+        "food": 65.15,
+        "grain": 32.03,
+        "flour": 0,
+        "bread": 0,
+        "wood": 96,
+        "stone": 0,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 600,
+        "food": 84.35,
+        "grain": 52.04,
+        "flour": 0,
+        "bread": 0,
+        "wood": 112,
+        "stone": 0,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 720,
+        "food": 77.9,
+        "grain": 45.59,
+        "flour": 0,
+        "bread": 0,
+        "wood": 128,
+        "stone": 0,
+        "firewood": 1.2,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      }
+    ],
+    "buildings": {
+      "hall": 1,
+      "plot": 9,
+      "lumber": 1
+    }
+  },
+  {
+    "meta": {
+      "arm": "placebo",
+      "seed": 37,
+      "seconds": 720,
+      "dt": 10,
+      "startTime": 0,
+      "endTime": 720,
+      "note": "fresh real game; arms differ only by legal GameAPI actions"
+    },
+    "plan": [
+      [
+        "granary",
+        2
+      ]
+    ],
+    "actions": [
+      {
+        "t": 0,
+        "type": "build",
+        "building": "granary"
+      },
+      {
+        "t": 30,
+        "type": "build",
+        "building": "granary"
+      }
+    ],
+    "clearingQueued": 0,
+    "rejects": 0,
+    "initial": {
+      "labor": {
+        "planned": 4,
+        "assigned": 0,
+        "ready": 5,
+        "total": 5,
+        "openJobs": 2
+      },
+      "food": 86,
+      "grain": 36,
+      "wood": 28,
+      "stone": 0,
+      "firewood": 12,
+      "tools": 0,
+      "pop": 5,
+      "cap": 5
+    },
+    "final": {
+      "pop": 5,
+      "cap": 5,
+      "health": 85,
+      "happiness": 65,
+      "food": 77.9,
+      "grain": 45.77,
+      "flour": 0,
+      "bread": 0,
+      "wood": 94,
+      "stone": 5,
+      "firewood": 1.2,
+      "ore": 0,
+      "tools": 0,
+      "toolCoverage": 0,
+      "toolMult": 0.65,
+      "toolPosts": 3,
+      "storageUsed": 77.9,
+      "storageCap": 510,
+      "roadsBuilt": 24,
+      "labor": {
+        "total": 5,
+        "ready": 5,
+        "working": 0,
+        "traveling": 2,
+        "idle": 3,
+        "settling": 0,
+        "assigned": 1,
+        "planned": 3,
+        "buildingsWithOpenJobs": [
+          2,
+          11
+        ]
+      }
+    },
+    "delivered": {
+      "wood": 106,
+      "stone": 5,
+      "rawGrain": 108
+    },
+    "minFood": 45.4,
+    "minHealth": 85,
+    "events": {
+      "drop": 48,
+      "sow": 18,
+      "recipe": 94,
+      "delivery": 53,
+      "consume": 4,
+      "frost": 2
+    },
+    "labor": {
+      "popSeconds": 3600,
+      "readySeconds": 3600,
+      "workPct": 29.8,
+      "walkPct": 13.3,
+      "haulPct": 13.4,
+      "waitPct": 0.3,
+      "idlePct": 43.2,
+      "otherPct": 0,
+      "noTaskIdlePct": 43.2,
+      "onPostIdlePct": 0,
+      "onPostWaitPct": 0.3,
+      "roles": {
+        "construction:granary": {
+          "workPct": 2.5,
+          "walkPct": 0.3,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "farm": {
+          "workPct": 9.2,
+          "walkPct": 2.5,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "lumber": {
+          "workPct": 18,
+          "walkPct": 10.5,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "transport:lumber": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 7.2,
+          "idlePct": 0,
+          "waitPct": 0.2
+        },
+        "no-task": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 43.2,
+          "waitPct": 0
+        },
+        "construction-supply:granary": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.5,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:clearing": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.5,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "input:hall": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.6,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:plot": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 4.6,
+          "idlePct": 0,
+          "waitPct": 0.1
+        }
+      }
+    },
+    "samples": [
+      {
+        "t": 10,
+        "food": 85.1,
+        "grain": 35.1,
+        "flour": 0,
+        "bread": 0,
+        "wood": 28,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 120,
+        "food": 75.2,
+        "grain": 27.6,
+        "flour": 0,
+        "bread": 0,
+        "wood": 18,
+        "stone": 5,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 240,
+        "food": 88.4,
+        "grain": 55.28,
+        "flour": 0,
+        "bread": 0,
+        "wood": 38,
+        "stone": 5,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 360,
+        "food": 87.95,
+        "grain": 54.83,
+        "flour": 0,
+        "bread": 0,
+        "wood": 50,
+        "stone": 5,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 480,
+        "food": 65.15,
+        "grain": 32.03,
+        "flour": 0,
+        "bread": 0,
+        "wood": 62,
+        "stone": 5,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 600,
+        "food": 78.35,
+        "grain": 46.22,
+        "flour": 0,
+        "bread": 0,
+        "wood": 74,
+        "stone": 5,
+        "firewood": 6.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 720,
+        "food": 77.9,
+        "grain": 45.77,
+        "flour": 0,
+        "bread": 0,
+        "wood": 94,
+        "stone": 5,
+        "firewood": 1.2,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      }
+    ],
+    "buildings": {
+      "hall": 1,
+      "plot": 9,
+      "lumber": 1,
+      "granary": 2
+    }
+  },
+  {
+    "meta": {
+      "arm": "processing",
+      "seed": 37,
+      "seconds": 720,
+      "dt": 10,
+      "startTime": 0,
+      "endTime": 720,
+      "note": "fresh real game; arms differ only by legal GameAPI actions"
+    },
+    "plan": [
+      [
+        "mill",
+        1
+      ],
+      [
+        "bakery",
+        1
+      ]
+    ],
+    "actions": [
+      {
+        "t": 0,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 0,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 30,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 30,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 40,
+        "type": "build",
+        "building": "mill"
+      },
+      {
+        "t": 80,
+        "type": "build",
+        "building": "bakery"
+      }
+    ],
+    "clearingQueued": 4,
+    "rejects": 0,
+    "initial": {
+      "labor": {
+        "planned": 4,
+        "assigned": 0,
+        "ready": 5,
+        "total": 5,
+        "openJobs": 2
+      },
+      "food": 86,
+      "grain": 36,
+      "wood": 28,
+      "stone": 0,
+      "firewood": 12,
+      "tools": 0,
+      "pop": 5,
+      "cap": 5
+    },
+    "final": {
+      "pop": 5,
+      "cap": 5,
+      "health": 85,
+      "happiness": 30,
+      "food": 68.9,
+      "grain": 34.14,
+      "flour": 4,
+      "bread": 9,
+      "wood": 92,
+      "stone": 10,
+      "firewood": 0,
+      "ore": 0,
+      "tools": 0,
+      "toolCoverage": 0,
+      "toolMult": 0.65,
+      "toolPosts": 3,
+      "storageUsed": 80.9,
+      "storageCap": 270,
+      "roadsBuilt": 24,
+      "labor": {
+        "total": 5,
+        "ready": 5,
+        "working": 1,
+        "traveling": 0,
+        "idle": 4,
+        "settling": 0,
+        "assigned": 1,
+        "planned": 4,
+        "buildingsWithOpenJobs": [
+          2,
+          11,
+          13
+        ]
+      }
+    },
+    "delivered": {
+      "food": 9,
+      "flour": 18,
+      "wood": 114,
+      "stone": 30,
+      "rawGrain": 108
+    },
+    "minFood": 36.94,
+    "minHealth": 85,
+    "events": {
+      "sow": 18,
+      "drop": 65,
+      "recipe": 99,
+      "delivery": 83,
+      "consume": 5,
+      "frost": 2
+    },
+    "labor": {
+      "popSeconds": 3600,
+      "readySeconds": 3600,
+      "workPct": 34.4,
+      "walkPct": 13,
+      "haulPct": 15.4,
+      "waitPct": 0.6,
+      "idlePct": 36.6,
+      "otherPct": 0,
+      "noTaskIdlePct": 36.6,
+      "onPostIdlePct": 0,
+      "onPostWaitPct": 0.6,
+      "roles": {
+        "clear:rock": {
+          "workPct": 2.7,
+          "walkPct": 0.3,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "farm": {
+          "workPct": 9.2,
+          "walkPct": 1.9,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "lumber": {
+          "workPct": 17.3,
+          "walkPct": 10.2,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "transport:lumber": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 6.1,
+          "idlePct": 0,
+          "waitPct": 0.2
+        },
+        "transport:quarry": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.3,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "construction:mill": {
+          "workPct": 1.7,
+          "walkPct": 0.1,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:clearing": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 1.6,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "no-task": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 36.6,
+          "waitPct": 0
+        },
+        "construction:bakery": {
+          "workPct": 2,
+          "walkPct": 0.2,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "construction-supply:mill": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.8,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "construction-supply:bakery": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.3,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "input:mill": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.6,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "input:bakery": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.4,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "mill": {
+          "workPct": 0.7,
+          "walkPct": 0.3,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:mill": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.8,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "bakery": {
+          "workPct": 0.7,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:bakery": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "transport:plot": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 4.4,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "input:hall": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.2,
+          "idlePct": 0,
+          "waitPct": 0
+        }
+      }
+    },
+    "samples": [
+      {
+        "t": 10,
+        "food": 85.1,
+        "grain": 35.1,
+        "flour": 0,
+        "bread": 0,
+        "wood": 28,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 120,
+        "food": 75.2,
+        "grain": 27.6,
+        "flour": 0,
+        "bread": 0,
+        "wood": 50,
+        "stone": 5,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 240,
+        "food": 81.4,
+        "grain": 43.67,
+        "flour": 8,
+        "bread": 9,
+        "wood": 36,
+        "stone": 10,
+        "firewood": 8,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 360,
+        "food": 80.95,
+        "grain": 43.22,
+        "flour": 8,
+        "bread": 9,
+        "wood": 52,
+        "stone": 10,
+        "firewood": 2.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 480,
+        "food": 56.15,
+        "grain": 18.42,
+        "flour": 4,
+        "bread": 9,
+        "wood": 64,
+        "stone": 10,
+        "firewood": 2.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 600,
+        "food": 81.35,
+        "grain": 46.59,
+        "flour": 4,
+        "bread": 9,
+        "wood": 76,
+        "stone": 10,
+        "firewood": 2.6,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 720,
+        "food": 68.9,
+        "grain": 34.14,
+        "flour": 4,
+        "bread": 9,
+        "wood": 92,
+        "stone": 10,
+        "firewood": 0,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      }
+    ],
+    "buildings": {
+      "hall": 1,
+      "plot": 9,
+      "lumber": 1,
+      "mill": 1,
+      "bakery": 1
+    }
+  },
+  {
+    "meta": {
+      "arm": "tools",
+      "seed": 37,
+      "seconds": 720,
+      "dt": 10,
+      "startTime": 0,
+      "endTime": 720,
+      "note": "fresh real game; arms differ only by legal GameAPI actions"
+    },
+    "plan": [
+      [
+        "mine",
+        1
+      ],
+      [
+        "blacksmith",
+        1
+      ]
+    ],
+    "actions": [
+      {
+        "t": 0,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 0,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 30,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 40,
+        "type": "build",
+        "building": "mine"
+      },
+      {
+        "t": 40,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 70,
+        "type": "clearCells",
+        "tool": "quarry"
+      },
+      {
+        "t": 80,
+        "type": "build",
+        "building": "blacksmith"
+      }
+    ],
+    "clearingQueued": 5,
+    "rejects": 0,
+    "initial": {
+      "labor": {
+        "planned": 4,
+        "assigned": 0,
+        "ready": 5,
+        "total": 5,
+        "openJobs": 2
+      },
+      "food": 86,
+      "grain": 36,
+      "wood": 28,
+      "stone": 0,
+      "firewood": 12,
+      "tools": 0,
+      "pop": 5,
+      "cap": 5
+    },
+    "final": {
+      "pop": 5,
+      "cap": 5,
+      "health": 85,
+      "happiness": 85,
+      "food": 77.9,
+      "grain": 46.38,
+      "flour": 0,
+      "bread": 0,
+      "wood": 79,
+      "stone": 5,
+      "firewood": 1.2,
+      "ore": 0,
+      "tools": 5,
+      "toolCoverage": 1,
+      "toolMult": 1,
+      "toolPosts": 4,
+      "storageUsed": 77.9,
+      "storageCap": 270,
+      "roadsBuilt": 24,
+      "labor": {
+        "total": 5,
+        "ready": 5,
+        "working": 1,
+        "traveling": 1,
+        "idle": 3,
+        "settling": 0,
+        "assigned": 1,
+        "planned": 3,
+        "buildingsWithOpenJobs": [
+          2,
+          11
+        ]
+      }
+    },
+    "delivered": {
+      "wood": 102,
+      "stone": 25,
+      "ore": 12,
+      "tools": 6,
+      "rawGrain": 108
+    },
+    "minFood": 45.18,
+    "minHealth": 85,
+    "events": {
+      "sow": 18,
+      "drop": 69,
+      "recipe": 111,
+      "delivery": 83,
+      "consume": 5,
+      "frost": 2,
+      "wear": 1
+    },
+    "labor": {
+      "popSeconds": 3600,
+      "readySeconds": 3600,
+      "workPct": 31.6,
+      "walkPct": 13.8,
+      "haulPct": 14.4,
+      "waitPct": 0.6,
+      "idlePct": 39.5,
+      "otherPct": 0,
+      "noTaskIdlePct": 39.5,
+      "onPostIdlePct": 0,
+      "onPostWaitPct": 0.6,
+      "roles": {
+        "clear:rock": {
+          "workPct": 3.3,
+          "walkPct": 0.4,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "farm": {
+          "workPct": 6.8,
+          "walkPct": 1.9,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "lumber": {
+          "workPct": 16.2,
+          "walkPct": 10.8,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "transport:lumber": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 6.2,
+          "idlePct": 0,
+          "waitPct": 0.2
+        },
+        "transport:quarry": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.3,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "no-task": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 39.5,
+          "waitPct": 0
+        },
+        "construction:mine": {
+          "workPct": 1.1,
+          "walkPct": 0.1,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:clearing": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.4,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "construction-supply:mine": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.4,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "construction-supply:blacksmith": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.3,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "construction:blacksmith": {
+          "workPct": 0.8,
+          "walkPct": 0,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "mine": {
+          "workPct": 2.3,
+          "walkPct": 0.5,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:mine": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.9,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "input:blacksmith": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.3,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "blacksmith": {
+          "workPct": 1,
+          "walkPct": 0.1,
+          "haulPct": 0,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:blacksmith": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.1,
+          "idlePct": 0,
+          "waitPct": 0.1
+        },
+        "input:hall": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.3,
+          "idlePct": 0,
+          "waitPct": 0
+        },
+        "transport:plot": {
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 5.4,
+          "idlePct": 0,
+          "waitPct": 0
+        }
+      }
+    },
+    "samples": [
+      {
+        "t": 10,
+        "food": 85.1,
+        "grain": 35.1,
+        "flour": 0,
+        "bread": 0,
+        "wood": 28,
+        "stone": 0,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 120,
+        "food": 75.2,
+        "grain": 27.6,
+        "flour": 0,
+        "bread": 0,
+        "wood": 11,
+        "stone": 5,
+        "firewood": 12,
+        "tools": 0,
+        "ore": 0,
+        "coverage": 0,
+        "mult": 0.65,
+        "pop": 5
+      },
+      {
+        "t": 240,
+        "food": 76.4,
+        "grain": 43.28,
+        "flour": 0,
+        "bread": 0,
+        "wood": 27,
+        "stone": 5,
+        "firewood": 12,
+        "tools": 5,
+        "ore": 0,
+        "coverage": 1,
+        "mult": 1,
+        "pop": 5
+      },
+      {
+        "t": 360,
+        "food": 87.95,
+        "grain": 54.83,
+        "flour": 0,
+        "bread": 0,
+        "wood": 39,
+        "stone": 5,
+        "firewood": 6.6,
+        "tools": 5,
+        "ore": 0,
+        "coverage": 1,
+        "mult": 1,
+        "pop": 5
+      },
+      {
+        "t": 480,
+        "food": 65.15,
+        "grain": 32.03,
+        "flour": 0,
+        "bread": 0,
+        "wood": 51,
+        "stone": 5,
+        "firewood": 6.6,
+        "tools": 5,
+        "ore": 0,
+        "coverage": 1,
+        "mult": 1,
+        "pop": 5
+      },
+      {
+        "t": 600,
+        "food": 72.35,
+        "grain": 40.83,
+        "flour": 0,
+        "bread": 0,
+        "wood": 63,
+        "stone": 5,
+        "firewood": 6.6,
+        "tools": 4,
+        "ore": 0,
+        "coverage": 1,
+        "mult": 1,
+        "pop": 5
+      },
+      {
+        "t": 720,
+        "food": 77.9,
+        "grain": 46.38,
+        "flour": 0,
+        "bread": 0,
+        "wood": 79,
+        "stone": 5,
+        "firewood": 1.2,
+        "tools": 5,
+        "ore": 0,
+        "coverage": 1,
+        "mult": 1,
+        "pop": 5
+      }
+    ],
+    "buildings": {
+      "hall": 1,
+      "plot": 9,
+      "lumber": 1,
+      "mine": 1,
+      "blacksmith": 1
+    }
+  }
+]

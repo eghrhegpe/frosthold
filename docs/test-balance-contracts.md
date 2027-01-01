@@ -165,6 +165,21 @@ node tests/core.mjs --serial-core
 - `experiments/r10-economic-snapshot.mjs` 仍有历史报告用的“床位常量=3/5”快照校验，未接入 `tools/test-matrix.json`；改容量时该报告需要同步更新并重生成 `docs/r10-economic-snapshot.md`。
 - 远端新增的 `tests/house-upgrade.mjs` 目前未接入 `tools/test-matrix.json` / test-plan 默认套件；本次已手工运行通过并参数化，建议后续接入选测矩阵。
 
+## 补充：下一批相似硬编码审计（2027-01-01，仅隔离实验）
+
+在床位改造合并且同步 `origin/main` 后，对同类“改一个平衡值 → 多处源码副本/文案/测试断言跟着改”的风险做只读审计，并在独立临时 worktree 里做单点变异测量（不改主分支生产代码）：
+
+| 候选 | 源码位置/重复情况 | 实测单点变异 | 结论 |
+| --- | --- | --- | --- |
+| **仓容**（堆场 270 / 粮仓 120 / 仓库 30） | `src/35-hud.js` 三个 `const`，但 `src/10-defs-buildings.js`、`src/11-p2-hooks.js`、`src/21-storage-market.js` 在描述/短文案/按钮页重复写 120/+30；测试 `tests/core.mjs` 约 19 处、`verify_market_r4.mjs` 约 20 处、`verify_market_r5.mjs` 约 19 处出现相关字面量 | 隔离 worktree 只改 `granaryCapacity=120→150`，重建后 `core --serial-core` **519/524（5 项失败）**：Food uses closer granary、Occupied storage cannot be demolished、Autumn batch reserves/credited、T51.1；`verify_market_r4/r5` 另有大量 270/300/120/30 断言会失败；`test-plan`/`house-upgrade`/`verify_family_r4` 不受影响 | **最接近床位问题，优先做**：在 `buildingDefs.granary/barn` 增加单点容量字段，派生 `granaryCapacity/barnCapacity/storageCapacity` 和所有描述；`BALANCE.storage` 增加 `{depot,granary,barn}`；把 core 与 market r4/r5 的容量期望改由契约/初始快照推导 |
+| **住宅取暖**（木屋 0.036/s、议事厅 0.06/s、宿舍 0.048/s、保温系数、冬季 90s 与柴垛容量） | `buildingDefs` 单点定义基础热负荷，但 `dorm.heatBase=0.048` 在 `50-world-step.js` 另写；`BALANCE` 无取暖契约；测试 `core T8/T64`、`heating-fuel`、`verify_housing_r3 R10.8`、`house-upgrade` 写死 0.036/0.06/0.012/5.4/6/4/4/6 等 | 隔离 worktree 只改 `house.heatBase=0.036→0.05`，重建后 `verify_housing_r3` 2 项失败、`house-upgrade` 1 项失败（`capacity(house)===4`）、`core --serial-core` 523/524（T64.1 柴垛容量 6/4/4/6 失败）；`heating-fuel` 未失败是因为只改了木屋、未改议事厅 0.06 | **第二优先**：增加 `BALANCE.heat`（各住宅 `heatBase/insulation` 或至少 `winterSeconds`）并让 T64/heating-fuel/house-upgrade 由公式推导容量与库存期望；同时保持 T8 的“按热负荷扣柴”语义测试独立 |
+| **建筑造价与相关文案** | 实际造价在 `buildingDefs.*.cost` 有多处分模块定义；`src/12-p2-tools.js`、`12b-stone.js`、`18-tailor.js`、`19-bakery.js`、`21-school.js`、`21-storage-market.js`、`22-family.js`、`23-trade.js`、`49-economy.js`、`69-mobile-tools.js`、`70-pages.js` 等约 18 个源码文件、56 行硬编码“20 木/30 木/12 石”等按钮与文案；测试 `core T46/T57`、`verify_school_r4`、`verify_trade_r5` 等写死具体造价 | 未跑变异（范围偏大） | 造价本体已有单点，主要风险是文案与断言重复；建议先把按钮/CTA/建筑短描述改为从 `buildingDefs.cost` 生成，再按需参数化 3~4 个建筑定义测试 |
+| **市集覆盖/加成**（半径 8、产出 +5%、营养 +5%） | `21-storage-market.js` 顶部常量单点，但同文件描述/生产说明重复写“半径 8/5%”；测试 `verify_market_r4` 写死 1.05/8 格边界 | 未跑变异 | 规模较小，可在做仓容时顺手把描述改为插值；测试改读契约或 `marketCoverage()` 暴露的 radius |
+| **食物/季节/农田节奏**（rationRate 0.035/0.018、季长 90、成熟 90 等） | `GRAIN_PROCESS`、`FARM_SEASON_SECONDS`、`cropDefinitions` 已是源码单点；但 `core T9.6/T10.4`、`r10-farm-impl.test.mjs` 等硬编码 0.035/90，且大量 golden/五年挑战快照随人口与季节轨迹变化 | 未跑变异 | 更多属于确定性模拟基线与玩法快照，改造收益低于仓容/取暖，且必须人工确认 golden，不建议作为下一刀 |
+| **家庭/宿舍参数**（宿舍 12%/户、幸福上限 24、配对 6s、生育 14s、家庭儿童上限 1） | `22-family.js` 顶部一组常量；`BALANCE` 目前只覆盖 `dorm` 床位；`verify_family_r4`/`verify_people_r5` 写死 61/73、12/24 等 | 未跑变异 | 若后续触发家庭平衡调整再做契约；涉及玩法语义，改动前需要单独确认 |
+
+审计结论：**下一刀建议做“仓容”**，结构与床位最像（生产常量 + 描述副本 + 多个独立测试写死 270/120/30/300/390），而且已有可复现的变异数字作为验收基线；取暖作为第二个小步紧随其后。
+
 ## 测试去重扫描
 
 针对重复测试新增只读扫描标准：`node tools/dedupe-scan.mjs`（`npm run test:dupes`），判定级别、复核流程和归属规则见 `docs/test-dedup-standard.md`。当前已识别声明扫描 `blocking=0`（仅标题身份冲突阻断）；同文件/跨文件回调体重复和相似度只报 `REVIEW`，不自动删除，也不代表语义重复。`tests/test-plan.mjs` 增加对应契约校验（44/44）。
