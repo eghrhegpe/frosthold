@@ -15,6 +15,7 @@ import {bootGame} from './game-api.mjs';
 import {makeLaborLedger} from './labor-ledger.mjs';
 import {makeBuildingLaborLedger} from './building-labor-ledger.mjs';
 import {warehouseRuntimePatch, warehouseSourcePatch} from './warehouse-prototype-patch.mjs';
+import {pathHeapPatch} from './perf/path-heap-patch.mjs';
 
 const args=process.argv.slice(2);
 const param=k=>args.find(a=>a.startsWith('--'+k+'='))?.split('=').slice(1).join('=');
@@ -24,6 +25,9 @@ const years=Number(param('years')||4);
 const arms=(param('arms')||'baseline,wh30,wh60,wh90').split(',').filter(Boolean);
 const outPath=param('out')||'/tmp/warehouse-experiment.json';
 const DT=5, r2=v=>Math.round(Number(v)*100)/100;
+const opt=param('opt')||'';
+if(opt&&opt!=='pathHeap')throw new Error('unknown --opt='+opt);
+const optPatch=opt==='pathHeap'?pathHeapPatch:null;
 const raw=fs.readFileSync(snapshotPath,'utf8');
 const fixtureSeed=JSON.parse(raw).world?.seed;
 assert.equal(fixtureSeed,77,'fixture root seed must be 77');
@@ -154,7 +158,7 @@ function runArm(arm,plan){
   buildingLedger.wrap(baseLedger);
   let sandboxRef=null;
   const patch=warehouseRuntimePatch({capacity})+'\n'+LOGI_AUDIT;
-  const boot=bootGame(77,{tutorial:false,ledger:baseLedger,nativeRaw:raw,sourcePatch:(src,sb)=>{sandboxRef=sb;return warehouseSourcePatch(src)},experimentPatch:patch});
+  const boot=bootGame(77,{tutorial:false,ledger:baseLedger,nativeRaw:raw,sourcePatch:(src,sb)=>{sandboxRef=sb;const w=warehouseSourcePatch(src);return optPatch?optPatch(w):w},experimentPatch:patch});
   const {api,sim}=boot;
   simRef.sim=sim;
   simRef.fn=sandboxRef.__logiAudit;
@@ -237,7 +241,7 @@ let plan;
   const baseLedger=makeLaborLedger();probe.wrapLedger(baseLedger);
   const buildingLedger=makeBuildingLaborLedger();buildingLedger.wrap(baseLedger);
   let sandboxRef=null;
-  const boot=bootGame(77,{tutorial:false,ledger:false,nativeRaw:raw,sourcePatch:(src,sb)=>{sandboxRef=sb;return warehouseSourcePatch(src)},experimentPatch:warehouseRuntimePatch({capacity:60})+'\n'+LOGI_AUDIT});
+  const boot=bootGame(77,{tutorial:false,ledger:false,nativeRaw:raw,sourcePatch:(src,sb)=>{sandboxRef=sb;const w=warehouseSourcePatch(src);return optPatch?optPatch(w):w},experimentPatch:warehouseRuntimePatch({capacity:60})+'\n'+LOGI_AUDIT});
   simRef.sim=boot.sim;simRef.wh=boot.sim.experimentProbe;
   plan=planSites(boot.sim,boot.api);
 }
@@ -249,6 +253,6 @@ for(const arm of arms){
   results.push(r);
   console.log(arm,JSON.stringify({ms:r.wallMs,phases:r.phaseMs,pop:r.final.pop,food:r.final.food,wood:r.final.wood,ore:r.final.ore,warehouseWood:r.final.warehouseWood,warehouseOre:r.final.warehouseOre,haul:r.transportPersonSeconds,pStores:r.warehouse.finalStores,stats:r.warehouse.stats,watches:r.constructionWatches.map(w=>({id:w.id,done:w.completedAt,pend:w.pendingSec}))}));
 }
-const report={meta:{fixture:snapshotPath,fixtureHash,seed:fixtureSeed,years,horizonSeconds:years*360,arms,planned:plan,note:'warehouse seeded free via sim.seedBuild to isolate storage-node logistics; price/capacity/persistence/demolition not final; production src unchanged'},results};
+const report={meta:{fixture:snapshotPath,fixtureHash,seed:fixtureSeed,years,horizonSeconds:years*360,arms,opt:opt||null,planned:plan,note:'warehouse seeded free via sim.seedBuild to isolate storage-node logistics; price/capacity/persistence/demolition not final; production src unchanged'},results};
 fs.writeFileSync(outPath,JSON.stringify(report,null,2));
 console.log('wrote',outPath);
