@@ -38,8 +38,8 @@ function fisheryRawWaterTiles(b, footprint=null){
 function fisherySortedHuts(){
   return buildings.filter(h=>h&&!h.removed&&h.type==='fisher').sort((a,b)=>(Number.isFinite(a.id)?a.id:0)-(Number.isFinite(b.id)?b.id:0));
 }
-// 同一片水域格只计入先建的渔夫小屋：先建者的原始范围先占用水域格，后来的小屋只统计未被占用的剩余水域格。
-// 不新增持久账本，按稳定建筑 ID 排序即可在存读档和施工/完工切换后得到同一结果。
+// 同一片水域格只计入先下单（含施工工地）的渔夫小屋：先下单者的原始范围先占用水域格，后来的小屋只统计未被占用的剩余水域格。
+// 不新增持久账本，按稳定建筑 ID 排序即可在存读档、暂停施工/停产、拆除与完工切换后得到同一结果；水磨不参与水域格排他计数。
 function fisheryClaimSets(b, footprint=null){
   const target=buildings.includes(b)?b
     :buildings.find(h=>h&&!h.removed&&h.type==='fisher'&&h.x===b.x&&h.z===b.z)||null;
@@ -58,7 +58,7 @@ function fisheryClaimSets(b, footprint=null){
   const raw=fisheryRawWaterTiles(b,footprint);
   return {raw,effective:raw.filter(t=>!claimed.has(t))};
 }
-// 对外展示的有效水域：只返回未被先建渔夫小屋占用的水域格。
+// 对外展示的有效水域：只返回未被先下单渔夫小屋（含施工工地）占用的水域格。
 function fisheryWaterTiles(b, footprint=null){
   return fisheryClaimSets(b,footprint).effective;
 }
@@ -85,7 +85,7 @@ function fisheryStats(b, footprint=null){
 function fisheryRangeText(q){
   if(!q)return '无水域数据';
   const n=x=>Number((Number(x)||0).toFixed(2));
-  const shared=q.sharedWaterCells>0?` · 与先建小屋重叠 ${q.sharedWaterCells} 格未重复计入`:'';
+  const shared=q.sharedWaterCells>0?` · 与先下单小屋重叠 ${q.sharedWaterCells} 格未重复计入`:'';
   return `有效水域 ${q.waterCells} 格${shared} · 邻水 ${q.adjacentWater} 格 · 每批 ${n(q.batchYield)} 蛋白/人（2 岗满员 ${n(q.batchYield*2)}） · 半径 ${q.radius} 格${q.reason?' · '+q.reason:''}`;
 }
 
@@ -112,9 +112,9 @@ p2.jobs.fisher={
   },
 };
 
-p2.pages.newBuild.push(['fisher','渔夫小屋','12 木材','紧邻水域建造，2 个岗位；每批按附近未占用有效水域格计算（0.86~2.5 蛋白/人），同一水域格先建优先、不重复计数，不需要鹿群或耕地']);
+p2.pages.newBuild.push(['fisher','渔夫小屋','12 木材','紧邻水域建造，2 个岗位；每批按附近未占用有效水域格计算（0.86~2.5 蛋白/人），同一水域格先下单优先（含施工工地）、不重复计数，不需要鹿群或耕地']);
 p2.pages.productionTypes.push('fisher');
-p2.pages.productionDesc.fisher='每批按未占用有效水域 0.86~2.5 蛋白/人（半径 4.5 格；已计入先建渔夫小屋的水域格不重复计数）；2 个岗位；工具只缩短工时（正常幸福时满工具6秒、零工具约9.23秒），不改变单批产量';
+p2.pages.productionDesc.fisher='每批按未占用有效水域 0.86~2.5 蛋白/人（半径 4.5 格；已计入先下单渔夫小屋（含施工工地）的水域格不重复计数）；2 个岗位；工具只缩短工时（正常幸福时满工具6秒、零工具约9.23秒），不改变单批产量';
 p2.pages.overviewLines.push(()=>{
   const done=buildings.filter(b=>b.type==='fisher'&&b.progress>=1);
   const cells=done.reduce((n,b)=>n+fisheryStats(b).waterCells,0);

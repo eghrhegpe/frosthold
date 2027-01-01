@@ -94,6 +94,7 @@ globalThis.__sim = {
   get rotation(){return rotation}, set rotation(v){rotation=v},
   getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, removeBoulder, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
   demolitionBlockReason(b,opts){return demolitionBlockReason(b,opts)}, demolishBuildingCore, buildingDemolishWoodRefund,
+  fisheryStats, fisheryBatchYield, fisheryWaterTiles, fisheryRawWaterTiles, fisherWaterCount,
   inspectDemolitionForTest(b){inspect(b);setSiteView('remove');return {pauseDisabled:$('siteToggle').disabled===true,disabled:$('demolish').disabled===true,hidden:$('openRemoval').hidden===true,text:$('inspectText').textContent};},
   clickDemolitionForTest(){return $('demolish').onclick();},
   withDemolitionReasonForTest(b,reason,fn){const original=demolitionBlockReason;demolitionBlockReason=(target,opts)=>target===b?reason:original(target,opts);try{return fn();}finally{demolitionBlockReason=original;}},
@@ -143,6 +144,7 @@ export function bootGame(seed = 11, options = {}) {
   // The transform runs inside the Node sandbox before the game module executes and
   // never touches the built HTML or production rules.
   if(typeof options.sourcePatch==='function')source=options.sourcePatch(source,sandbox);
+  if(typeof options.experimentPatch==='string')source += '\n' + options.experimentPatch + '\n';
   new vm.Script(source + '\n' + HOOK, { filename: 'tianyuan-game-module.js' }).runInContext(sandbox);
   const sim = sandbox.__sim;
   if (!sim || !sim.api) throw new Error('构建产物中未找到 GameAPI；请先执行 node build.mjs');

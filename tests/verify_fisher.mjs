@@ -45,6 +45,7 @@ globalThis.__sim = {
   set raidTimer(v){raidTimer=v},
   placeBuilding, canPlace, save, load, stepWorld, makeBuilding, footprintCells, walkable, fisherWaterCount,
   fisheryStats, fisheryRangeText, fisheryWaterTiles, fisheryRawWaterTiles, siteFacts, maxJobs, gameApiObserve, gameApiExplain,
+  demolishBuildingCore,
   fisherRangePreview(x,z,rot=0){mode='fisher';rotation=rot;return showWorkRange(x,z)},
   listBuildingModels, getBuildingModel,
   fast(sec, dt){ dt=dt||0.05; for(let i=0,n=Math.round(sec/dt);i<n;i++) stepWorld(dt); return gameTime; },
@@ -334,6 +335,132 @@ function expectedYield(w) {
       qBAfterRemove.batchYield === expectedYield(pair.B.rawCount),
       { qBAfterRemove });
   }
+}
+
+// ---- 5. 先下单预留语义：施工工地/暂停施工/停产/取消蓝图/存读档/水磨共置 ----
+{
+  function findPair(s) {
+    const sites = [];
+    for (const t of s.grid) {
+      if (t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      const cells = s.footprintCells('fisher', x, z, 0);
+      if (!cells.length || cells.some(c => !c || c.type === 'water' || c.build)) continue;
+      const fp = new Set(cells);
+      const raw = s.fisheryRawWaterTiles({ type: 'fisher', x, z, rot: 0 }, fp);
+      if (raw.length < 3 || s.fisherWaterCount(cells) < 1) continue;
+      sites.push({ x, z, cells: new Set(cells.map(c => `${c.x},${c.z}`)), raw: new Set(raw.map(w => `${w.x},${w.z}`)), rawCount: raw.length });
+    }
+    let pair = null;
+    for (const A of sites) for (const B of sites) {
+      if (A === B) continue;
+      const overlap = [...B.raw].filter(k => A.raw.has(k)).length;
+      if (overlap <= 0 || B.rawCount - overlap < 3) continue;
+      if ([...B.cells].some(k => A.cells.has(k))) continue;
+      if (!pair || overlap > pair.overlap) pair = { A, B, overlap, residualB: B.rawCount - overlap };
+    }
+    return pair;
+  }
+  const s = boot();
+  s.raidTimer = 1e9;
+  s.buildings.forEach(b => { if (b.type !== 'hall' && b.type !== 'house') b.active = false; });
+  const pair = findPair(s);
+  const placedA = pair && s.placeBuilding('fisher', pair.A.x, pair.A.z, 0, true);
+  const A = s.buildings.at(-1);
+  const placedB = pair && s.placeBuilding('fisher', pair.B.x, pair.B.z, 0, true);
+  const B = s.buildings.at(-1);
+  const qASite = A && s.fisheryStats(A);
+  const qBSite = B && s.fisheryStats(B);
+  check('F5.1 先下单的施工工地（progress=0）也预留水域格，后来工地只计剩余有效水域',
+    !!pair && placedA && placedB && A.progress === 0 && B.progress === 0 &&
+    qASite.waterCells === pair.A.rawCount && qBSite.rawWaterCells === pair.B.rawCount &&
+    qBSite.sharedWaterCells === pair.overlap && qBSite.waterCells === pair.residualB && qBSite.ready === true,
+    { qASite, qBSite });
+  // 暂停施工（active=false）不释放占用。
+  A.active = false;
+  const qBPaused = s.fisheryStats(B);
+  A.active = true;
+  check('F5.2 暂停施工仍保留水域预留，不因工地暂停释放给后来小屋',
+    qBPaused.waterCells === qBSite.waterCells && qBPaused.sharedWaterCells === pair.overlap && qBPaused.batchYield === qBSite.batchYield,
+    { qBPaused });
+  // 暂停状态存读档保留，并按稳定 ID 维持同一占用。
+  s.save();
+  const rawSave = s.savedRaw;
+  const restored = boot();
+  restored.savedRaw = rawSave;
+  restored.load();
+  const rA = restored.buildings.find(x => x.type === 'fisher' && x.id === A.id);
+  const rB = restored.buildings.find(x => x.type === 'fisher' && x.id === B.id);
+  const rqA = rA && restored.fisheryStats(rA), rqB = rB && restored.fisheryStats(rB);
+  check('F5.3 施工工地存读档后按稳定 ID 恢复同一预留与有效水域',
+    !!rA && !!rB && rqA.waterCells === qASite.waterCells && rqB.waterCells === qBSite.waterCells &&
+    rqB.sharedWaterCells === pair.overlap && rqB.batchYield === qBSite.batchYield,
+    { rqA, rqB });
+  // 完工后停产（active=false）仍保留占用。
+  A.progress = 1; A.stage = 'complete'; if (A.site) A.site.visible = false; A.active = false;
+  const qBStopped = s.fisheryStats(B);
+  check('F5.4 已完工小屋停产（active=false）仍保留水域占用，后来小屋不重新计入',
+    qBStopped.waterCells === qBSite.waterCells && qBStopped.sharedWaterCells === pair.overlap && qBStopped.batchYield === qBSite.batchYield,
+    { qBStopped });
+  // 拆除已完工先下单小屋释放水域。
+  const rmA = s.demolishBuildingCore(A);
+  const qBReleased = s.fisheryStats(B);
+  check('F5.5 拆除已完工先下单小屋后释放水域格，后来小屋恢复完整原始水域',
+    rmA.ok === true && qBReleased.sharedWaterCells === 0 && qBReleased.waterCells === pair.B.rawCount,
+    { rmA, qBReleased });
+
+  // 取消施工蓝图（拆除工地）同样释放预留。
+  const s2 = boot();
+  s2.raidTimer = 1e9;
+  s2.buildings.forEach(b => { if (b.type !== 'hall' && b.type !== 'house') b.active = false; });
+  const p2 = findPair(s2);
+  s2.placeBuilding('fisher', p2.A.x, p2.A.z, 0, true); const C = s2.buildings.at(-1);
+  s2.placeBuilding('fisher', p2.B.x, p2.B.z, 0, true); const D = s2.buildings.at(-1);
+  const qDBeforeCancel = s2.fisheryStats(D);
+  const rmC = s2.demolishBuildingCore(C);
+  const qDAfterCancel = s2.fisheryStats(D);
+  check('F5.6 取消先下单的施工蓝图（拆除工地）后释放预留，后来工地恢复完整原始水域',
+    rmC.ok === true && qDBeforeCancel.sharedWaterCells === p2.overlap && qDAfterCancel.sharedWaterCells === 0 && qDAfterCancel.waterCells === p2.B.rawCount,
+    { rmC, qDBeforeCancel, qDAfterCancel });
+
+  // 水磨与渔夫小屋不互相扣除水域产能：在渔夫小屋同一水域旁放水磨，水域读数不变。
+  const s3 = boot();
+  s3.raidTimer = 1e9;
+  s3.buildings.forEach(b => { if (b.type !== 'hall' && b.type !== 'house') b.active = false; });
+  let F = null;
+  for (const t of s3.grid) {
+    if (t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (!s3.canPlace('fisher', x, z, 0)) continue;
+    const cells = s3.footprintCells('fisher', x, z, 0);
+    const raw = s3.fisheryRawWaterTiles({ type: 'fisher', x, z, rot: 0 }, new Set(cells));
+    const st = s3.fisheryStats({ type: 'fisher', x, z, rot: 0 }, new Set(cells));
+    if (raw.length >= 3 && st.ready) { F = { x, z, cells, raw }; break; }
+  }
+  let millSpot = null;
+  if (F) {
+    const fCells = new Set(F.cells.map(c => `${c.x},${c.z}`));
+    const rawKeys = new Set(F.raw.map(w => `${w.x},${w.z}`));
+    for (const t of s3.grid) {
+      if (t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (!s3.canPlace('mill', x, z, 0)) continue;
+      const mc = s3.footprintCells('mill', x, z, 0);
+      if (!mc.length || mc.some(c => !c || c.type === 'water' || c.build || fCells.has(`${c.x},${c.z}`))) continue;
+      const touches = mc.some(c => [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dz]) => rawKeys.has(`${c.x + dx},${c.z + dz}`)));
+      if (touches) { millSpot = { x, z, cells: mc }; break; }
+    }
+  }
+  const qFBeforeMill = F && s3.fisheryStats({ type: 'fisher', x: F.x, z: F.z, rot: 0 }, new Set(s3.footprintCells('fisher', F.x, F.z, 0)));
+  const placedMill = millSpot && s3.placeBuilding('mill', millSpot.x, millSpot.z, 0, true);
+  const mill = s3.buildings.at(-1);
+  if (mill && mill.type === 'mill') { mill.progress = 1; mill.stage = 'complete'; if (mill.site) mill.site.visible = false; }
+  const qFAfterMill = F && s3.fisheryStats({ type: 'fisher', x: F.x, z: F.z, rot: 0 }, new Set(s3.footprintCells('fisher', F.x, F.z, 0)));
+  check('F5.7 水磨与渔夫小屋共置同一水域不互相扣除：渔夫小屋原始/有效水域与单批产量不变',
+    !!F && !!millSpot && placedMill === true && s3.buildings.some(b => b.type === 'mill' && !b.removed) &&
+    qFBeforeMill.rawWaterCells === qFAfterMill.rawWaterCells && qFBeforeMill.waterCells === qFAfterMill.waterCells &&
+    qFBeforeMill.batchYield === qFAfterMill.batchYield && qFAfterMill.sharedWaterCells === 0,
+    { F: F && { x: F.x, z: F.z, raw: F.raw.length }, millSpot: millSpot && { x: millSpot.x, z: millSpot.z }, qFBeforeMill, qFAfterMill, placedMill });
 }
 
 console.log(`FISHER CONTRACTS ${pass}/${pass + fail}`);
