@@ -10,10 +10,13 @@ Covers:
     are not falsely flagged
   * non-scenario files (README, notes, files without the s<N>_ prefix) are ignored
 """
+from contextlib import nullcontext, redirect_stdout
+from io import StringIO
 import pathlib
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -152,6 +155,51 @@ class RealScenarioDirTests(unittest.TestCase):
         # a real collision); every discovered name is a callable or a broken stub.
         for name, fn in audit.SCENARIOS.items():
             self.assertTrue(callable(fn), f"{name} is not callable")
+
+
+class RequiredScenarioTests(unittest.TestCase):
+    def run_audit(self, selection):
+        calls = []
+        httpd = Mock()
+        def passing(name):
+            def scenario(pw, url):
+                calls.append(name)
+                audit.check(name + " real check fixture", True)
+            return scenario
+        def no_checks(pw, url):
+            calls.append("s3")
+        with patch.multiple(audit, RESULTS=[], SCENARIOS={
+            "s1": passing("s1"), "s2": passing("s2"), "s3": no_checks,
+        }, serve=Mock(return_value=(httpd, "http://fixture")), sync_playwright=nullcontext):
+            with redirect_stdout(StringIO()) as log:
+                audit.main(["fixture.html", *selection])
+        httpd.shutdown.assert_called_once()
+        return calls, log.getvalue()
+
+    def test_full_run_attests_required_checks_and_keeps_unrequested_registry_entries(self):
+        calls, log = self.run_audit(["--require-scenarios=s2,s1"])
+        self.assertEqual(calls, ["s1", "s2", "s3"])
+        self.assertIn('AUDIT REQUIRED ["s2", "s1"]', log)
+        self.assertIn("2/2 passed; 0 failed", log)
+
+    def test_required_scenario_cannot_pass_without_checks(self):
+        calls, log = self.run_audit(["--require-scenarios=s1,s3"])
+        self.assertEqual(calls, ["s1", "s2", "s3"])
+        self.assertIn("FAIL s3 ran without any checks", log)
+        self.assertIn("2/3 passed; 1 failed", log)
+        self.assertIn('AUDIT REQUIRED ["s1"]', log)
+
+    def test_unknown_required_scenario_fails_before_opening_browser(self):
+        with patch.object(audit, "serve") as serve:
+            with self.assertRaises(SystemExit):
+                audit.main(["fixture.html", "--require-scenarios=s9999"])
+            serve.assert_not_called()
+
+    def test_standalone_short_run_unchanged(self):
+        calls, log = self.run_audit(["s2"])
+        self.assertEqual(calls, ["s2"])
+        self.assertIn("1/1 passed; 0 failed", log)
+        self.assertNotIn("AUDIT REQUIRED", log)
 
 
 if __name__ == "__main__":

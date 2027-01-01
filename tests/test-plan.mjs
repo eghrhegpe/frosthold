@@ -147,6 +147,42 @@ test('granular browser groups compress hot UI changes without core or full brows
  }
 });
 test('unknown source and unresolved Git enlarge, never guess safe',()=>{for(const file of ['src/999-unmapped.js','src/16-new-unknown.js','<unresolved-git-diff>','../unsafe']){const p=select([file]);assert.ok(p.unknown.length);assert.ok(p.selected.some(g=>g.id==='core'));assert.ok(p.selected.some(g=>g.id==='browser'));}});
+test('full browser audit folds only matching scoped subsets and requires execution evidence',()=>{
+ const paths=['src/999-unmapped.js','src/35-hud.js','src/31-placement.js'];
+ const plan=select(paths),browser=plan.selected.find(g=>g.id==='browser');
+ const folded=plan.skipped.filter(g=>g.coveredBy==='browser');
+ assert.deepEqual(folded.map(g=>g.id),['browser-hud','browser-build','browser-build-area']);
+ assert.ok(folded.every(g=>g.reasons.length&&/no independent pass claim/.test(g.reason)));
+ const names=folded.flatMap(g=>g.scenarios),cmd=browser.commands[0];
+ assert.deepEqual(cmd,['python3','tests/audit.py','frosthold-threejs.html','--require-scenarios='+names.join(',')]);
+ assert.deepEqual(browser.covers,folded.map(g=>g.id));
+ const independently=select(paths.slice(1));
+ assert.ok(names.every(n=>independently.selected.some(g=>g.commands.some(c=>c.includes(n)))));
+ for(const g of folded)assert.ok(!plan.selected.some(x=>x.id===g.id));
+ const reference=structuredClone(matrix);
+ const hud=reference.groups.find(g=>g.id==='browser-hud');
+ const negative=(alter)=>{
+  const custom=structuredClone(reference);alter(custom.groups.find(g=>g.id==='browser-hud'));
+  assert.ok(select(paths,'changed',custom).selected.some(g=>g.id==='browser-hud'));
+ };
+ negative(g=>g.commands[0][2]='alternate.html');
+ negative(g=>g.commands.push(['node','other.mjs']));
+ negative(g=>g.commands[0].push('--different-mode'));
+ negative(g=>g.commands[0].push('s13'));
+ negative(g=>g.external=false);
+ negative(g=>g.coverage.seeds=[37]);
+ assert.deepEqual(ids([],'full').filter(id=>id.startsWith('browser')),[]);
+ assert.deepEqual(select([],'release').selected.find(g=>g.id==='browser').commands,matrix.groups.find(g=>g.id==='browser').commands);
+ assert.deepEqual(select(['src/35-hud.js']).selected.find(g=>g.id==='browser-hud').commands,hud.commands);
+ const green='SUMMARY: 15/15 passed; 0 failed (1.0s)\n';
+ const receipt='AUDIT REQUIRED '+JSON.stringify(names)+'\n';
+ assert.ok(resultOK(cmd,0,green+receipt));
+ assert.ok(!resultOK(cmd,0,green));
+ assert.ok(!resultOK(cmd,0,green+'AUDIT REQUIRED '+JSON.stringify(names.slice(1))));
+ assert.ok(!resultOK(cmd,0,green+receipt+receipt));
+ assert.ok(!resultOK(cmd,0,'FAIL s13 ran without any checks\n'+green+receipt));
+ assert.ok(!resultOK(cmd,1,green+receipt));
+});
 test('release includes unchanged full and long cases with independent axes',()=>{const full=ids([],'full'),rel=ids([],'release');assert.ok(full.every(x=>rel.includes(x)));assert.ok(['release-longrun','release-bootstrap','browser','material-full','economy-full','core'].every(x=>rel.includes(x)));const long=matrix.groups.find(g=>g.id==='release-longrun');assert.deepEqual(long.coverage.years,[1,5,10]);assert.ok(long.commands[0].includes('--years=1,5,10'));});
 test('actual result guards reject exit failure, empty, skipped, audit false-green and shortened longrun',()=>{assert.ok(!resultOK(['node','x'],1,'PASS good'));assert.ok(!resultOK(['node','x'],0,''));assert.ok(!resultOK(['node','x'],0,'PASS good\nSKIP rest'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 2/3 passed; 1 failed'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 0/0 passed; 0 failed'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY []'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY [{"years":5,"freeClean":true,"chalClean":true,"diffs":0,"loadDiffs":0,"final":{"pop":5}}]'));assert.ok(resultOK(['node','tests/core.mjs','--parallel-core'],0,'CORE SUMMARY: 523/523 passed; booted 421 fresh sims'));});
 test('economy long supplement selects exactly one short and one long partition, never duplicates the short fixture',()=>{
