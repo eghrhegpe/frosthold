@@ -332,6 +332,59 @@ function gameApiRequireBuildingId(value){
  if(!b)return gameApiFail(`建筑不存在：${value}`,'notFound');
  return {ok:true,b};
 }
+const GAME_API_MAX_BUILD_AREA_CELLS=4096;
+// 批量建造（如连片耕地）：全局阶段/资源/功能/是否有合法选址只检查一次；
+// 随后按给定格序逐格做局部 canPlace 与资源检查，并复用统一 placeBuilding 实现。
+// 语义与逐格 execute(build) 等价：顺序部分成功，已成功格不回滚，失败格返回原因。
+function gameApiExecuteBuildArea(action,buildType,rot,variant,resolvedPlace){
+ const cells=action.cells;
+ if(!Array.isArray(cells)||cells.length===0)return gameApiFail('buildArea 需要非空的 cells 数组','badArguments');
+ if(cells.length>GAME_API_MAX_BUILD_AREA_CELLS)return gameApiFail(`buildArea 单次最多 ${GAME_API_MAX_BUILD_AREA_CELLS} 格`,'badArguments');
+ for(let i=0;i<cells.length;i++){
+  const c=cells[i];
+  if(!c||typeof c!=='object'||Array.isArray(c)||!Number.isInteger(c.x)||!Number.isInteger(c.z))
+   return gameApiFail(`buildArea 的 cells[${i}] 需要整数坐标 x z`,'badArguments');
+ }
+ const st=gameApiBuildState(buildType);
+ if(st.reasons.includes('locked'))return gameApiFail(st.blockReason,'locked');
+ if(st.reasons.includes('shortage'))return gameApiFail(st.shortage||'资源不足','shortage');
+ if(st.reasons.includes('no_legal_site'))return gameApiFail('地图上没有合法选址','no_legal_site');
+ if(st.disabled)return gameApiFail('学校是实验功能，当前默认关闭','disabled');
+ const def=buildingDefs[buildType]||{},canonicalType=resolvedPlace.canonicalType;
+ const placementVariant=variant||(buildType==='stoneHouse'?'stone':undefined);
+ const results=[];
+ let succeeded=0;
+ for(const cell of cells){
+  const x=cell.x,z=cell.z;
+  if(!canPlace(buildType,x,z,rot)){
+   results.push({ok:false,x,z,code:'blocked',error:placeBlockReason(buildType,x,z,rot)||'无法在此建造'});
+   continue;
+  }
+  const shortage=buildingShortage(def.cost||{});
+  if(shortage){
+   results.push({ok:false,x,z,code:'shortage',error:shortage});
+   continue;
+  }
+  const ok=placeBuilding(buildType,x,z,rot,false,true,placementVariant);
+  if(!ok){
+   results.push({ok:false,x,z,code:'rejected',error:'游戏拒绝下单（材料或条件不足）'});
+   continue;
+  }
+  const b=buildings.filter(q=>q&&!q.removed&&q.x===x&&q.z===z&&q.type===canonicalType).at(-1);
+  results.push({ok:true,x,z,rot,buildingId:b?.id??null});
+  succeeded++;
+  clearDropFootprint();
+ }
+ const failures=results.filter(r=>!r.ok);
+ const result={mode:'partial_sequential',building:buildType,rot,requested:cells.length,succeeded,failed:failures.length,
+  complete:failures.length===0,partial:succeeded>0&&failures.length>0,results,failures};
+ if(succeeded>0)refreshHUD();
+ if(succeeded===0){
+  const first=failures[0]||{code:'rejected',error:'没有可建造的格'};
+  return {ok:false,code:first.code,error:first.error,result};
+ }
+ return {ok:true,result};
+}
 function gameApiExecute(action){
  if(!action||typeof action!=='object'||Array.isArray(action))return gameApiFail('动作必须是带 type 的对象','badArguments');
  const type=action.type;
@@ -358,6 +411,18 @@ function gameApiExecute(action){
   if(!ok)return gameApiFail('游戏拒绝下单（材料或条件不足）','rejected');
   const b=buildings.filter(q=>q&&!q.removed&&q.x===action.x&&q.z===action.z&&q.type===(buildType==='stoneHouse'?'house':buildType)).at(-1);
   return {ok:true,result:{buildingId:b?.id??null,building:buildType,x:action.x,z:action.z,rot}};
+ }
+ if(type==='buildArea'){
+  const buildType=action.building??action.buildingType;
+  if(typeof buildType!=='string'||!buildType)return gameApiFail('buildArea 需要 building','badArguments');
+  if(!buildingDefs[buildType])return gameApiFail(`未知建筑类型：${buildType}`,'unknownBuilding');
+  const rot=action.rot===undefined?0:action.rot;
+  if(!Number.isInteger(rot)||rot<0||rot>3)return gameApiFail('rot 必须是 0–3 的整数','badArguments');
+  const variant=action.variant;
+  if(variant!==undefined&&(typeof variant!=='string'||!variant))return gameApiFail('variant 必须是非空字符串','badArguments');
+  let resolvedPlace;
+  try{resolvedPlace=resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
+  return gameApiExecuteBuildArea(action,buildType,rot,variant,resolvedPlace);
  }
  if(type==='advance'){
   const seconds=action.seconds;

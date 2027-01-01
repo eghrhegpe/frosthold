@@ -1,4 +1,4 @@
-# 连片耕地性能基准（P1）
+# 连片耕地性能基准与 buildArea（P1）
 
 ## 问题
 
@@ -23,7 +23,7 @@ T(N) \approx N \cdot (T_{\text{fingerprint}} + T_{\text{site scan}})
 - 场景：种子 11、默认 22×22 地图；`(0,4)-(7,11)` 是 8×8 全合法连续耕地（无岩石/水/建筑），可完整种下 64 格。
 - 每档重新创建世界，记录 `plantRectangle` 调用耗时中位数（Node 22.24.0，linux，纯模拟 + 桩环境；不包含 WebGL 渲染，`refreshHUD` 只在整个矩形完成后调用一次）。
 
-## 实际结果
+## 改造前基线（逐格 `build`）
 
 | 边长 | 格数 | 实际种下 | 中位耗时 (ms) | 每格 (ms) | 最小–最大 (ms) |
 |---:|---:|---:|---:|---:|---:|
@@ -36,28 +36,60 @@ T(N) \approx N \cdot (T_{\text{fingerprint}} + T_{\text{site scan}})
 | 7 | 49 | 49 | 142.5 | 2.91 | 141.7–145.0 |
 | 8 | 64 | 64 | 201.3 | 3.15 | 199.5–205.6 |
 
-1 格中位 2.9ms，64 格中位 201.3ms，约 3.15ms/格，随格数近似线性增长。每格成本里全图选址扫描是主要部分（22×22 地图约 484 格 × 4 朝向）。
+## 实现：`buildArea` 批量动作
 
-## 结论与边界
+`src/61-game-api.js` 新增动作：
 
-- **当前 22×22 默认地图**：种子 11 最大连续空地为 8×8，64 格约 200ms，表现为一次可感知的释放卡顿，但还不至于阻塞游玩。
-- **真实风险**：单格 `siteCount` 扫描随地图面积增长；未来 30–36 尺寸地图或更大片空地会把“200ms”继续放大，且 UI 释放一次会同时触发预览/落格两次矩形检查。
-- **本轮不直接改生产 GameAPI 契约**：是否增加批量 `buildArea` 属于动作契约扩展，先保留测量结果与设计边界，等待确认后再实施。
-- 若确认要做，建议语义：
-  - 一次检查全局建造阶段、资源与功能限制；
-  - 按既定格序逐格执行局部合法性检查与统一建造实现，保持顺序“部分成功”语义，失败格返回原因；
-  - 不在每格重复全图 `siteCount`，统一刷新 HUD，返回成功格列表/数量；
-  - 用基准与现有 `build` 行为回归（包括在途材料、施工队列、事件账本）证明等价后再替换 `plantRectangle`。
+```js
+{ type: 'buildArea', building: 'plot', cells: [{ x: 0, z: 4 }, ...], rot: 0 }
+```
+
+语义：
+
+- **全局检查一次**：`gameApiBuildState` 只调用一次，统一检查阶段锁定、资源、功能禁用与 `no_legal_site`；参数非法（空 cells、非整数坐标、超过 4096 格、非法 variant/rot）在任何写入前拒绝，零副作用。
+- **逐格局部检查**：按 `cells` 给定顺序逐格 `canPlace`、`buildingShortage`，每个成功格仍调用统一 `placeBuilding(..., batch=true)`，不绕过成本/清障/施工队列/建筑 ID 分配。
+- **顺序部分成功**：失败的格记录 `{ok:false,x,z,code,error}` 并继续后续格，已成功格不回滚；`results` 保持请求格序，`failures` 为失败子集，`succeeded/failed/complete/partial` 为汇总。
+- **一次收尾**：每个成功格仍执行 `clearDropFootprint()`（保持与逐格 `build` 一致的地面批次位置），整个批次结束后 `refreshHUD()` 只调用一次。
+- **返回**：至少成功一格返回 `{ok:true,result:{mode:'partial_sequential',requested,succeeded,failed,complete,partial,results,failures,...}}`；全部失败返回 `{ok:false,code:第一个失败码,error,result}`。
+- **等价性**：`tests/game-api.mjs` 的 GA18 对同一组含重复格的坐标同时跑“逐格 build”和一次 `buildArea`，比对完整 `observe()`、原生存档、live 状态与建筑 ID 一致；GA19 覆盖全局 locked/shortage 零副作用、批内资源耗尽时第一格成功第二格 `shortage`、全失败零副作用。
+
+### 浏览器/CLI 接入
+
+- `src/31-placement.js` 的 `plantRectangle` 把矩形内 `plotRectangle` 判为 `ok` 的格一次提交 `buildArea`，不再逐格调用 `build`。
+- **放置模式与预览保留**：批量提交后仍停留在 `plot` 放置模式、建造卡片保持激活，下一次拖拽立即显示矩形预览与可建格数；单座建筑放下后也保持原放置模式，鼠标移到下一个位置时建筑预览恢复可见（S42 用真实鼠标操作验证）。
+- `experiments/play-cli.mjs` 新增 `buildarea <type> <x1> <z1> <x2> <z2> [rot]`，按与浏览器矩形相同的 `z` 外层、`x` 内层顺序生成 cells，并把完整 `buildArea` 动作写入动作账本。
+
+## 实际结果（改造后 `buildArea`）
+
+同机、同脚本、同样 5 轮中位数：
+
+| 边长 | 格数 | 实际种下 | 中位耗时 (ms) | 每格 (ms) | 最小–最大 (ms) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 1 | 3.8 | 3.75 | 3.1–7.2 |
+| 2 | 4 | 4 | 4.5 | 1.12 | 3.5–5.9 |
+| 3 | 9 | 9 | 4.6 | 0.51 | 3.9–8.1 |
+| 4 | 16 | 16 | 4.8 | 0.30 | 4.5–9.3 |
+| 5 | 25 | 25 | 6.7 | 0.27 | 5.4–10.3 |
+| 6 | 36 | 36 | 6.5 | 0.18 | 6.5–10.8 |
+| 7 | 49 | 49 | 7.7 | 0.16 | 7.4–9.4 |
+| 8 | 64 | 64 | 8.8 | 0.14 | 8.4–11.4 |
+
+- **64 格从 201.3ms 降到 8.8ms（复跑 9.2ms，约 22–23× 提速）**，每格从 3.15ms 降到 0.14ms。
+- 1 格从 2.9ms 到 3.4–3.8ms 属于单次测量噪声/一次额外全局扫描固定成本；4 格起耗时基本不再随格数线性增长（主要成本是开头一次全图扫描 + 本地局部检查）。
+- 结论：当前默认 22×22 地图上 64 格释放卡顿已从约 200ms 降到约 9ms；大地图上的重复全图扫描问题也通过“一次全局检查 + 逐格局部检查”消除。后续若增加更大批量/多格建筑，可沿用同一 `buildArea` 结构，但需继续按实际需求测量。
 
 ## 复现
 
 ```bash
 node build.mjs
 node experiments/plot-batch-benchmark.mjs --rounds=5
+node tests/game-api.mjs
+python3 tests/audit.py frosthold-threejs.html s42
 ```
 
 ## 相关验证
 
-- `node tests/game-api.mjs`：17/17 passed（含 GA15 选址缓存失效、GA16 森林种植失效、GA17 静态防绕过）。
-- `python3 tests/audit.py frosthold-threejs.html s40`：13/13 passed（补齐剩余管理控件真实 UI 与 CLI 等价）。
-- 旧实验 loader 已修复：`experiments/village-depth.mjs`、`experiments/five-village-experience.mjs` 按传入 `--seeds` 注入 `?new=1&seed=N`，不同种子现在生成不同世界。
+- `node tests/game-api.mjs`：**19/19 passed**（新增 GA18 buildArea 与逐格 build 完整状态等价；GA19 全局限制/批内 shortage/全失败零副作用）。
+- `node tests/core.mjs`：**497/497 passed**（412 fresh sims，182.6s）。
+- `python3 tests/audit.py frosthold-threejs.html s42`：**14/14 passed**：真实拖拽 3×3、2×2 连片耕地只调用 `buildArea`；提交后仍停留 `plot` 模式并继续预览/提交；单座 `gather` 放下后模式保留、预览重新可见、可继续放下第二座；CLI `buildarea`/`build` 的 observe 与原生存档一致。
+- 旧实验 loader `village-depth.mjs`、`five-village-experience.mjs` 已修复 `?new=1&seed=` 注入（见 `docs/game-api-and-autonomous.md`）。

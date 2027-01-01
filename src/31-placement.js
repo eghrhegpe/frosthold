@@ -120,12 +120,10 @@ function clearingRectangle(a,b,tool){
 }
 function plantRectangle(a,b,limit=Infinity){
  const cells=plotRectangle(a,b);
- let count=0;
- for(const t of cells)if(count<limit&&t.ok){
-  const r=GameAPI.execute({type:'build',building:'plot',x:t.x,z:t.z,rot:rotation});
-  if(r.ok)count++;
- }
- if(count){clearDropFootprint();refreshHUD()}
+ const legal=cells.filter(t=>t.ok);
+ const chosen=(Number.isFinite(limit)?legal.slice(0,Math.max(0,Math.floor(limit))):legal).map(t=>({x:t.x,z:t.z}));
+ const r=chosen.length?GameAPI.execute({type:'buildArea',building:'plot',cells:chosen,rot:rotation}):null;
+ const count=Number(r?.result?.succeeded)||0;
  message('已划定 '+count+' 格耕地，跳过 '+(cells.length-count)+' 格。');
  return count;
 }

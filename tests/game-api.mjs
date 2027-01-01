@@ -330,6 +330,17 @@ test('GA9 非法参数被拒绝且世界状态完全不变（持久状态、账�
     { type: 'setForestSpecies', buildingId: lumberId, species: 'bamboo' },
     { type: 'setForestSpecies', buildingId: gatherId, species: 'oak' },
     { type: 'setWorkOption', key: 'nope', enabled: true }, { type: 'setWorkOption', key: 'posts', enabled: 'yes' },
+    { type: 'buildArea' }, { type: 'buildArea', building: 'plot' },
+    { type: 'buildArea', building: 'plot', cells: [] }, { type: 'buildArea', building: 'plot', cells: 'nope' },
+    { type: 'buildArea', building: 'plot', cells: [{ x: 0, z: 4, rot: 0 }], rot: 4 },
+    { type: 'buildArea', building: 'plot', cells: [{ x: 0.5, z: 4 }], rot: 0 },
+    { type: 'buildArea', building: 'plot', cells: [{ x: 0, z: 4 }, null], rot: 0 },
+    { type: 'buildArea', building: 'noSuchBuilding', cells: [{ x: 0, z: 4 }], rot: 0 },
+    { type: 'buildArea', building: 'stoneHouse', cells: [{ x: 0, z: 4 }], rot: 0 },
+    { type: 'buildArea', building: 'house', cells: [{ x: 0, z: 4 }], rot: 0, variant: 123 },
+    { type: 'buildArea', building: 'house', cells: [{ x: 0, z: 4 }], rot: 0, variant: '' },
+    { type: 'buildArea', building: 'house', cells: [{ x: 0, z: 4 }], rot: 0, variant: 'noSuchVariant' },
+    { type: 'buildArea', building: 'plot', cells: Array.from({ length: 4097 }, () => ({ x: 0, z: 4 })), rot: 0 },
   ];
   for (const action of invalid) {
     const r = api.execute(action);
@@ -629,8 +640,104 @@ test('GA17 浏览器玩家 UI 生产写操作统一走 GameAPI，无绕过入口
     });
   }
   const uiText = files.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
-  for (const action of ['build', 'demolish', 'setActive', 'setPriority', 'setStaff', 'setRoleCap', 'setStopAt', 'setFieldCrop', 'setFallow', 'setFieldAuto', 'setForestOption', 'setForestSpecies', 'setWorkOption']) {
+  for (const action of ['build', 'buildArea', 'demolish', 'setActive', 'setPriority', 'setStaff', 'setRoleCap', 'setStopAt', 'setFieldCrop', 'setFallow', 'setFieldAuto', 'setForestOption', 'setForestSpecies', 'setWorkOption']) {
     assert.ok(new RegExp(`type\\s*:\\s*'${action}'`).test(uiText), `玩家 UI 未接入 GameAPI 动作 ${action}`);
+  }
+});
+test('GA18 buildArea 顺序部分成功、逐格等价于 build，并保留统一建造实现', () => {
+  const cells = [{ x: 0, z: 4 }, { x: 1, z: 4 }, { x: 2, z: 4 }, { x: 1, z: 4 }, { x: 3, z: 4 }];
+  const A = bootGame(11), B = bootGame(11);
+  const seq = [];
+  for (const c of cells) {
+    const r = A.api.execute({ type: 'build', building: 'plot', x: c.x, z: c.z, rot: 0 });
+    seq.push(r);
+  }
+  assert.equal(seq.filter(r => r.ok).length, 4);
+  assert.equal(seq[3].ok, false);
+  const area = B.api.execute({ type: 'buildArea', building: 'plot', cells, rot: 0 });
+  assert.equal(area.ok, true);
+  assert.equal(area.result.mode, 'partial_sequential');
+  assert.equal(area.result.building, 'plot');
+  assert.equal(area.result.rot, 0);
+  assert.equal(area.result.requested, cells.length);
+  assert.equal(area.result.succeeded, 4);
+  assert.equal(area.result.failed, 1);
+  assert.equal(area.result.complete, false);
+  assert.equal(area.result.partial, true);
+  assert.equal(area.result.results.length, cells.length);
+  assert.equal(area.result.failures.length, 1);
+  assert.equal(area.result.results[3].ok, false);
+  assert.equal(area.result.results[3].code, 'blocked');
+  assert.ok(area.result.results[3].error);
+  assert.deepEqual(area.result.failures[0], area.result.results[3]);
+  assert.equal(JSON.stringify(area.result.results.filter(r => r.ok).map(r => r.buildingId)), JSON.stringify(seq.filter(r => r.ok).map(r => r.result.buildingId)));
+  assert.equal(JSON.stringify(savedState(B.sim)), JSON.stringify(savedState(A.sim)));
+  assert.equal(JSON.stringify(liveState(B.sim)), JSON.stringify(liveState(A.sim)));
+  assert.equal(JSON.stringify(B.api.observe()), JSON.stringify(A.api.observe()));
+  assertLedger(B.api, B.sim, 'buildArea plot');
+});
+
+test('GA19 buildArea 全局限制只检查一次式拒绝，批内资源耗尽按顺序部分成功，全失败无副作用', () => {
+  {
+    const { sim, api } = bootGame(11);
+    const before = { saved: (sim.save(), sim.savedRaw), live: JSON.stringify(liveState(sim)) };
+    const locked = api.execute({ type: 'buildArea', building: 'stoneHouse', cells: [{ x: 0, z: 4 }], rot: 0 });
+    assert.equal(locked.ok, false);
+    assert.equal(locked.code, 'locked');
+    assert.equal(sim.savedRaw, before.saved);
+    assert.equal(JSON.stringify(liveState(sim)), before.live);
+  }
+  {
+    const { sim, api } = bootGame(11);
+    const before = { saved: (sim.save(), sim.savedRaw), live: JSON.stringify(liveState(sim)) };
+    const blocked = api.execute({ type: 'buildArea', building: 'plot', cells: [{ x: 0, z: 0 }, { x: 0, z: 0 }], rot: 0 });
+    assert.equal(blocked.ok, false);
+    assert.equal(blocked.code, 'blocked');
+    assert.equal(blocked.result.succeeded, 0);
+    assert.equal(blocked.result.failed, 2);
+    assert.equal(blocked.result.results.length, 2);
+    assert.ok(blocked.result.failures.every(f => f.code === 'blocked' && f.error));
+    assert.equal(sim.savedRaw, before.saved);
+    assert.equal(JSON.stringify(liveState(sim)), before.live);
+  }
+  {
+    const { sim, api } = bootGame(11);
+    sim.resources.wood = 0;
+    const before = { saved: (sim.save(), sim.savedRaw), live: JSON.stringify(liveState(sim)) };
+    const shortage = api.execute({ type: 'buildArea', building: 'gather', cells: [{ x: 0, z: 4 }], rot: 0 });
+    assert.equal(shortage.ok, false);
+    assert.equal(shortage.code, 'shortage');
+    assert.equal(sim.savedRaw, before.saved);
+    assert.equal(JSON.stringify(liveState(sim)), before.live);
+  }
+  {
+    const { sim, api } = bootGame(11);
+    sim.resources.wood = 15;
+    const spots = [], used = new Set();
+    for (const t of sim.grid) {
+      if (!t || t.type === 'water' || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      const key = x + ',' + z;
+      if (used.has(key) || !sim.canPlace('gather', x, z, 0)) continue;
+      const cells = sim.footprintCells('gather', x, z, 0).filter(Boolean);
+      const ids = cells.map(c => c.x + ',' + c.z);
+      if (ids.some(id => used.has(id))) continue;
+      if (spots.some(sp => Math.hypot(sp.x - x, sp.z - z) < 4)) continue;
+      spots.push({ x, z });
+      ids.forEach(id => used.add(id));
+      if (spots.length >= 2) break;
+    }
+    assert.equal(spots.length, 2, '应有两个同朝向且不重叠的采集小屋选址');
+    const area = api.execute({ type: 'buildArea', building: 'gather', cells: spots, rot: 0 });
+    assert.equal(area.ok, true);
+    assert.equal(area.result.succeeded, 1);
+    assert.equal(area.result.failed, 1);
+    assert.equal(area.result.partial, true);
+    assert.equal(area.result.results[0].ok, true);
+    assert.equal(area.result.results[1].code, 'shortage');
+    assert.ok(area.result.results[1].error);
+    assert.ok(Number.isInteger(area.result.results[0].buildingId));
+    assertLedger(api, sim, 'buildArea gather partial shortage');
   }
 });
 console.log(`GAME-API: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);

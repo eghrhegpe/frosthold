@@ -16,7 +16,7 @@
 |---|---|---|
 | 观察 | `GameAPI.observe()` | 三层信息：①现状（人口、资源、建筑、仓容、劳动力、事件）；②需求/能力（年口粮需求、食物覆盖秒数、最近生产窗口折算的年入库）；③未来风险（口粮展望 `needs.foodOutlook`、木柴覆盖与缺口、工具磨损与覆盖、仓容利用率、成长阻断、建造阶段） |
 | 合法行动 | `GameAPI.legalActions({sites, siteLimit})` | 统一目录包含全部可执行动作类型：`build`、`advance`、`demolish`、`setActive`、`setPriority`、`setStaff`、`setRoleCap`、`setStopAt`、`setFieldCrop`、`setFallow`、`setFieldAuto`、`setForestOption`、`setForestSpecies`、`setWorkOption`。每条描述均含 `allowed` 与 `reasons`（原因代码）；建筑动作额外拆出 `unlocked`、`funded`、`hasLegalSite`、`disabled`、`siteCount`、`siteCountExact`、`siteCountCapped` 与 `sitesTruncated` |
-| 执行 | `GameAPI.execute(action)` / `GameAPI.advance(seconds)` / `GameAPI.executeBatch(actions)` | 所有动作先做参数与对象校验，再调用真实玩家入口（`placeBuilding`、`demolishSelected`、`adjustStaff`、`changeRoleCap` 等）。拒绝动作不修改世界状态、不写存档。`advance` 只接受 0.05 秒整数倍，单次上限 3600 秒 |
+| 执行 | `GameAPI.execute(action)` / `GameAPI.advance(seconds)` / `GameAPI.executeBatch(actions)` | 所有动作先做参数与对象校验，再调用真实玩家入口（`placeBuilding`、`demolishSelected`、`adjustStaff`、`changeRoleCap` 等）。拒绝动作不修改世界状态、不写存档。`advance` 只接受 0.05 秒整数倍，单次上限 3600 秒。`buildArea` 为批量建造动作：一次全局检查后按给定格序逐格复用 `placeBuilding`，顺序部分成功，返回每格结果与失败原因（详见 `docs/plot-batch-benchmark.md`） |
 | 解释 | `GameAPI.explain()` / `explain({building:'granary'})` / `explain({buildingId:12})` | 无参数返回当前问题清单（口粮/木柴/工具/仓容/生产/建筑阻塞/成长）；按建筑类型返回解锁、资金、合法选址、禁用、原因代码、效果；按建筑 ID 返回当前阻塞。`annualFoodDemandDelta` 明确标注为静态新增需求，**不是**扩建后的净余量预测 |
 | 选址 | `GameAPI.sites(type, limit)` / `siteCount(type)` | `sites()` 按距中央堆场距离排序（农田优先邻接已有耕地）并受 `limit` 截断；`siteCount()` 是整张地图的精确计数，不再用 200 截断，`siteCountExact:true`、`siteCountCapped:false` |
 
@@ -36,10 +36,10 @@
 
 目标：浏览器按钮、CLI、Agent 共用同一套命令契约；GameAPI 决定动作能否执行，UI 只负责选择、预览、动画和呈现。
 
-- **B1 建造入口**：建造卡片经地图/地块确认后，放置调用 `GameAPI.execute({type:'build', building, x, z, rot})`，单格耕地与连片划定也逐格走该入口；原有预览、选址、旋转、动画、HUD 和阶段锁定保持不变。
+- **B1 建造入口**：建造卡片经地图/地块确认后，放置调用 `GameAPI.execute({type:'build', building, x, z, rot})`；连片耕地改走一次 `GameAPI.execute({type:'buildArea', building:'plot', cells, rot})`（逐格仍复用统一 `placeBuilding`，顺序部分成功）。原有预览、选址、旋转、动画、HUD 和阶段锁定保持不变；批量提交后仍停留在 `plot` 放置模式并可继续拖出下一块预览。
 - **B2 建筑管理入口**：检查面板、站点信息面板、建筑管理页和农田/护林控件全部改为 `GameAPI.execute` 薄封装，覆盖 `demolish`、`setActive`、`setPriority`、`setStaff`、`setRoleCap`、`setStopAt`、`setFieldCrop`、`setFallow`、`setFieldAuto`、`setForestOption`、`setForestSpecies`、`setWorkOption`。底层实现函数仍是 GameAPI 的后端，不再由按钮直接调用；`demolish` 修正了 API 临时选中目标后不恢复已拆除对象的问题。
 - **B3 等价验证**：`tests/scenarios/s38_ui_management_equivalence.py` 用真实 UI 按钮（建造卡片+地图点击、检查面板优先级/暂停/恢复/拆除、建筑管理页自动搬运）与 CLI 同种子同动作序列对照，验证完整 `observe()` 投影一致，并且去掉 `savedAt`/随机 `world.id` 后的原生存档 JSON 一致。
-- **B4 入口覆盖检查**：`GA17` 静态扫描玩家 UI 模块，禁止 `placeBuilding`、`demolishSelected`、`adjustStaff`、`changeRoleCap`、`setFieldAuto`、`setForestOption`、`setForestPlantSpecies`、`setFieldCrop` 等生产写入绕过 GameAPI，并确认 13 类动作均在 UI 中接入；列入允许例外的只有 GameAPI 自己调用的底层实现函数。
+- **B4 入口覆盖检查**：`GA17` 静态扫描玩家 UI 模块，禁止 `placeBuilding`、`demolishSelected`、`adjustStaff`、`changeRoleCap`、`setFieldAuto`、`setForestOption`、`setForestPlantSpecies`、`setFieldCrop` 等生产写入绕过 GameAPI，并确认 13 类动作及 `buildArea` 均在 UI 中接入；列入允许例外的只有 GameAPI 自己调用的底层实现函数。
 
 当前仍未纳入 GameAPI 的玩家操作：道路铺设、开凿岩石、建筑旋转、木材保留策略、`work:grid` 显示开关，以及教学脚本 `src/51-lesson-plans.js` 的自动演示建造。它们不属于本轮 B2 的生产建筑管理清单，保持原有行为；后续若纳入需先扩展动作目录与契约测试。
 
@@ -56,6 +56,7 @@ node experiments/play-cli.mjs --file /tmp/play.json explain
 node experiments/play-cli.mjs --file /tmp/play.json explain build granary
 node experiments/play-cli.mjs --file /tmp/play.json build gather
 node experiments/play-cli.mjs --file /tmp/play.json build woodcutter
+node experiments/play-cli.mjs --file /tmp/play.json buildarea plot 0 4 2 6 0
 node experiments/play-cli.mjs --file /tmp/play.json advance 720
 node experiments/play-cli.mjs --file /tmp/play.json explain building 12
 node experiments/play-cli.mjs --file /tmp/play.json staff 12 0
@@ -64,7 +65,7 @@ node experiments/play-cli.mjs --file /tmp/play.json history
 node experiments/play-cli.mjs --file /tmp/play.json fork /tmp/play-b.json
 ```
 
-支持的命令：`init / status / observe / legal / explain [build <type>|building <id>] / build / demolish / pause / resume / toggle / priority / staff / rolecap / stopat / crop / fallow / fieldauto / forest / species / work / step / advance / spots / fork / history / reset`。`fieldauto` 与 `species` 分别对应 `setFieldAuto` 和 `setForestSpecies`，与浏览器检查面板共用同一 GameAPI 动作。错误命令返回非零退出码且不写入动作账本。
+支持的命令：`init / status / observe / legal / explain [build <type>|building <id>] / build / buildarea <type> <x1> <z1> <x2> <z2> [rot] / demolish / pause / resume / toggle / priority / staff / rolecap / stopat / crop / fallow / fieldauto / forest / species / work / step / advance / spots / fork / history / reset`。`buildarea` 对应 `buildArea`（矩形范围按 z 外层、x 内层生成 cells）；`fieldauto` 与 `species` 分别对应 `setFieldAuto` 和 `setForestSpecies`，与浏览器检查面板共用同一 GameAPI 动作。错误命令返回非零退出码且不写入动作账本。
 
 已知边界：`fork` 只是复制动作账本，不是瞬态运行分支；Phase C 已补上内存分支快照 `GameSnapshot`（见 `docs/phase-c-snapshot.md`，`tests/snapshot.mjs`），恢复基于模拟状态契约 + runtime 精确回填，不再需要每个分支从头重放。`legalActions` 的 `siteCount` 是整图精确计数，`sites` 每次只给每类建筑最多 12 个示例坐标。尚未包装所有建筑相关操作（例如部分实验功能/学校默认关闭）。
 
@@ -119,28 +120,29 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 
 - 本轮搜索层只做到**规则策略 + 三种参数扫描 + 失误恢复**，尚未实现 Beam Search / 蒙特卡洛树搜索；原因是当前 `fork` 还需从头重放动作账本，做树搜索成本高。先把统一 API、观察/行动/解释契约和规则基线跑通。
 - 未做强化学习，符合“先可解释策略搜索”的约定。
-- 世界种子修复：旧 `experiments/village-depth.mjs` 和 `experiments/five-village-experience.mjs` 的 loader 仍使用 `location.search=''`，`seed` 参数没有注入 `?new=1&seed=`（旧实验的 11/23 实际是默认 719 世界的两次重复运行）；新 `experiments/game-api.mjs` 已修正，旧脚本暂未改。
+- 世界种子修复：旧 `experiments/village-depth.mjs` 和 `experiments/five-village-experience.mjs` 的 loader 曾使用 `location.search=''`，`seed` 参数没有注入 `?new=1&seed=`（旧实验的 11/23 实际是默认 719 世界的两次重复运行）；现在已修复为 `?new=1&seed=N`，不同种子生成不同地图与年度结果。
 
 ## 验证状态
 
 | 项目 | 结果 |
 |---|---|
 | `node build.mjs` | 通过，产物含 `src/61-game-api.js` |
-| `node tests/game-api.mjs` | **17/17 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行含 setActive 双目标、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致、GA15 选址缓存失效与整图直接扫描一致、GA16 森林种植使选址缓存失效、GA17 玩家 UI 无绕过 GameAPI 的生产写操作） |
-| `node tests/core.mjs` | **480/480 passed**（400 fresh sims，230.4s） |
+| `node tests/game-api.mjs` | **19/19 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行含 setActive 双目标、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致、GA15 选址缓存失效与整图直接扫描一致、GA16 森林种植使选址缓存失效、GA17 玩家 UI 无绕过 GameAPI 的生产写操作、GA18 buildArea 与逐格 build 完整状态等价、GA19 buildArea 全局限制/批内 shortage/全失败零副作用） |
+| `node tests/core.mjs` | **497/497 passed**（412 fresh sims，182.6s，含合并最新主线后的道路/快照用例） |
 | `node tests/economy-conservation.mjs` | **12/12 passed** |
 | `node tests/persistence-robustness.mjs` | **14/14 passed** |
 | `node tests/persistence-building-id.mjs` | **18/18 passed** |
-| `python3 tests/audit.py frosthold-threejs.html` | 合并 UI-1 前全量 **269/269 passed**（402.2s，含 S37 7/7、S38 8/8）；合并 `origin/main` UI-1 后定向 s10/s11/s33/s37 **33/33**、s38 **8/8**，另 `inspect_browser.py` / `forester_browser.py` / `quick_panels.py` / `ui_visual_quality.py` 全过 |
-| `node tests/snapshot.mjs` | **9/9 passed**（Phase C 快照捕获/恢复、在途施工、狼群事件、分支隔离、拒绝安全性、比较/摘要、分支清障回档岩石恢复） |
+| `python3 tests/audit.py frosthold-threejs.html` | 合并 UI-1 前全量 **269/269 passed**（402.2s，含 S37 7/7、S38 8/8）；合并 `origin/main` UI-1 后定向 s10/s11/s33/s37 **33/33**、s38 **8/8**；本轮 `s42` **14/14 passed**（见下） |
+| `node tests/snapshot.mjs` | **10/10 passed**（Phase C 快照捕获/恢复、在途施工、狼群事件、分支隔离、拒绝安全性、比较/摘要、分支清障回档岩石恢复、SN10 待建道路与施工任务恢复） |
 | `node experiments/snapshot-benchmark.mjs --rounds 15` | 通过：恢复中位 3.21ms，对比动作账本重放 3698.1ms（约 1152×） |
 | `node experiments/beam-search.mjs --width 2 --depth 3 --interval 60 --seed 11` | 通过：27 候选/32 恢复，最优路线重放终局一致 |
 | `node experiments/search-compare.mjs --seeds=11,23,37 --depth 3 --interval 60 --mcts-iters=24` | 通过：MCTS it24 在种子 11/23 超过 Beam w2，种子 37 打平；全部重放一致 |
 | `node tests/budget.mjs` | **3/3 hard gates passed**，2 条体积提醒 |
 | `python3 tests/check_align.py frosthold-threejs.html` | **31 ok, 0 bad** |
 | `node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json` | 15 组全部完成，无异常退出 |
-| `node experiments/plot-batch-benchmark.mjs --rounds=5` | 通过：64 格连片耕地中位 201.3ms（3.15ms/格，8×8 全合法区域，Node 无头） |
+| `node experiments/plot-batch-benchmark.mjs --rounds=5` | 通过：改造前逐格 build 64 格中位 201.3ms（3.15ms/格）；改为 `buildArea` 后 64 格中位 **8.8ms（复跑 9.2ms，0.14ms/格，约 22–23×）**，4 格起不再随格数线性增长 |
 | `python3 tests/audit.py frosthold-threejs.html s40` | **13/13 passed**：岗位±/农田自动/停产线/作物/休耕/采伐开关/树种/职业上限均由真实 DOM 点击触发，observe 与原生存档同 CLI 一致 |
+| `python3 tests/audit.py frosthold-threejs.html s42` | **14/14 passed**：真实拖拽连片耕地只调用 `buildArea`（9+4 格）；提交后仍保留 `plot` 模式与下一次预览；单座建筑放下后模式保留且预览恢复可见、可连续建造；CLI `buildarea`/`build` observe 与原生存档一致 |
 | `node experiments/village-depth.mjs --seeds=11,23 --years=1 --json`、`five-village-experience.mjs` 同参数 | 通过：不同种子生成不同地图与年度结果，loader 不再统一落回默认种子 |
 
 ## 未解决风险
@@ -152,4 +154,4 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 - `legalActions` 首次全图扫描约 0.17 秒，同状态缓存命中约 1 毫秒；120 秒推进后因伐木改变 `removedForest` 只重算 `gather/hunter`，约 28 毫秒。种子 11 五条路线总模拟时间由 Phase A 精确计数版的 134.5 秒降至 92.9 秒；三种子 15 组总模拟时间由 352.6 秒降至 283.5 秒（合并最新主线后复跑；旧截断基线 262.0 秒，结果除耗时外与两者一致）。当前剩余差距主要来自状态变化后的首次扫描、`legalActions` 每次计算状态指纹以及 `sites()` 调用。
 - 规则策略的“仓容≥85% 扩仓”在种子 11/23 没成功扩仓，原因是当时木材不够；这符合真实资源约束，但也说明规则没有提前为粮仓留木材（观察到最终仓容 96% 才停在 20 木门槛附近，是下一轮可改进的策略点，不是经济规则问题）。
 - 时间/随机事件验收只覆盖 5 年；50 人、10 年、多季节/多霜冻序列尚未跑。
-- 连片耕地当前逐格 `GameAPI.execute(build)`：64 格中位 201.3ms，地图继续放大时选址全图扫描会随面积退化；是否新增批量 `buildArea` 契约待确认（见 `docs/plot-batch-benchmark.md`）。旧实验 loader `village-depth.mjs` / `five-village-experience.mjs` 已修复 seed 注入；旧 `docs/village-depth.md` 归档数字需注意是修复前结果。
+- 连片耕地已改走 `GameAPI.buildArea`：64 格中位从 201.3ms 降到 8.8ms（复跑 9.2ms，约 22–23×），全局检查一次、逐格局部检查并复用统一 `placeBuilding`，顺序部分成功语义与逐格 build 完整状态一致；批量提交后浏览器仍停留在放置模式并可继续预览下一块（见 `docs/plot-batch-benchmark.md`）。旧实验 loader `village-depth.mjs` / `five-village-experience.mjs` 已修复 seed 注入；旧 `docs/village-depth.md` 归档数字需注意是修复前结果。
