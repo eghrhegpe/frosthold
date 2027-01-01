@@ -37,11 +37,11 @@ globalThis.__sim = {
   totalGrain, totalFlour, goalState, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot, buildingInputTotal,
   get treeRecords(){return treePositions}, get removedTrees(){return removedForest}, get saplingIds(){return saplings}, get stumps(){return stumps},
   lumberApproach, forestryPlan, forestMatureIn, forestReservedIds,
-  forestTrees, forageLeft, regularForageTake, forageSeasonState, removeTreeInstance,
-  forageRangeStats, forageTicket, forageDebit, growForest, siteFacts, showWorkRange, setMode,
+  forestTrees, forageLeft, forageTicket, forageDebit, regularForageTake, forageSeasonState, removeTreeInstance,
+  forageRangeStats, foragePolicy, siteFacts, showWorkRange, setMode,
   get clearedRock(){return clearedRock}, get cropBeds(){return buildings.filter(isField).flatMap(b=>Array.from({length:farmBeds(b)},(_,bed)=>({buildingId:b.id,crop:fieldCropId(b),bed,stage:cropStage(b.sown?.[bed]),batchId:b.sown?.[bed]?.batchId??null})))},
   get lesson(){return typeof lesson!=='undefined'?lesson:null}, get paused(){return typeof lessonPaused!=='undefined'?lessonPaused:false},
-  get stop(){return typeof lessonStopAt!=='undefined'?lessonStopAt:null}, lessonGoals, lessonFlow, lessonCropEta,
+  get stop(){return typeof lessonStopAt!=='undefined'?lessonStopAt:null}, lessonGoals, lessonFlow, lessonCropEta, lessonGrainView,
   get lessonReady(){(typeof lessonFlow==='function')&&(typeof lessonGoals==='function')},
   installLaborEvents(probe){
     const originalDrop=dropGoods, originalFinish=finishLot, originalSow=sowBed, originalFrost=frostFields;

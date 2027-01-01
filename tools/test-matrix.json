@@ -165,6 +165,14 @@
       "commands": [
         [
           "node",
+          "tests/challenge-contracts.test.mjs"
+        ],
+        [
+          "node",
+          "tests/free-reference.test.mjs"
+        ],
+        [
+          "node",
           "tests/core.mjs",
           "--lesson30"
         ]
@@ -191,7 +199,7 @@
           "tutorial off/copy/priority/water removal",
           "challenge predicates",
           "policy independence",
-          "same golden"
+          "same-version paired observation and native save"
         ]
       }
     },
@@ -1364,7 +1372,8 @@
         "browser-pages",
         "browser-guidance",
         "browser-controls",
-        "browser-world"
+        "browser-world",
+        "browser-hud"
       ],
       "reason": "management pages"
     },
@@ -1460,6 +1469,22 @@
         "core"
       ],
       "reason": "core regression suite edits"
+    },
+    {
+      "match": "^tests/(free-reference(\\.test)?\\.mjs|golden\\.meta\\.json)$",
+      "groups": [
+        "challenge-contract",
+        "core"
+      ],
+      "reason": "equipped free-play evidence and historical reference contract"
+    },
+    {
+      "match": "^tests/(challenge-contracts(\\.test)?\\.mjs|challenge_golden\\.meta\\.json)$",
+      "groups": [
+        "challenge-contract",
+        "core"
+      ],
+      "reason": "current challenge evidence and immutable historical replay contract"
     },
     {
       "match": "^tests/(golden\\.json|challenge_golden\\.json)$",
@@ -1589,7 +1614,7 @@
       "groups": [
         "economy-quick"
       ],
-      "reason": "shared per-tree and per-cell capacity, stale receipts and old saves"
+      "reason": "shared per-tree capacity, stale receipts, old saves and herd hunting contracts"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",

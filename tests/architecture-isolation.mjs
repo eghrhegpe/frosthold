@@ -1,41 +1,67 @@
 // 架构隔离验证：教程条件/文案/优先级、挑战定义、经营策略三者不应改变核心模拟结果。
 //   node tests/architecture-isolation.mjs
-//   node tests/architecture-isolation.mjs --full   # 额外跑三地图五年挑战，验证改水磨教学目标不改 golden
+//   node tests/architecture-isolation.mjs --full   # 三地图同版五年挑战，原版与改教程实际配对
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {fileURLToPath} from 'node:url';
 import {bootGame} from '../experiments/game-api.mjs';
 import {createHistoricalSchedulePolicy} from '../experiments/policy.mjs';
 import {runCampaign} from '../experiments/first-30.mjs';
+import {runRows,seeds,sha256} from './t64-worker.mjs';
 
 const full=process.argv.includes('--full');
-const n=x=>+x.toFixed(6);
-function advance(api,seconds){for(let left=seconds;left>1e-9;left-=10)api.advance(Math.min(10,left));}
-function sanitizeSave(raw){const o=JSON.parse(raw);delete o.savedAt;delete o.challenge;delete o.tutorial;if(o.world)delete o.world.id;return JSON.stringify(o);}
+function advance(api,seconds){for(let left=seconds;left>1e-9;left-=10)assert.ok(api.advance(Math.min(10,left)).ok);}
+function sanitizeSave(raw,keepChallenge=false){const o=JSON.parse(raw);delete o.savedAt;if(!keepChallenge)delete o.challenge;delete o.tutorial;if(o.world)delete o.world.id;return JSON.stringify(o);}
+function captureState(sim,api,keepChallenge=false){
+ assert.equal(sim.save(),true,'isolation evidence requires actual native save');
+ return {state:JSON.stringify(api.observe()),raw:sanitizeSave(sim.savedRaw,keepChallenge)};
+}
+// The same exact comparator guards fixed commands, short strategy and full campaign.
+function sameState(label,a,b){
+ assert.deepEqual(a.actions,b.actions,label+': player commands and results must be identical');
+ assert.equal(a.state,b.state,label+': observe state must be identical');
+ assert.equal(a.raw,b.raw,label+': saved simulation state must be identical');
+}
+function trackActions(api){
+ const actions=[],execute=api.execute;
+ api.execute=function(action){const input=JSON.parse(JSON.stringify(action)),result=execute.call(this,action);actions.push({input,result:JSON.parse(JSON.stringify(result))});return result;};
+ return actions;
+}
+function changeTutorial(api){
+ assert.ok(api.tutorial.setGoalEnabled('water',false));
+ api.tutorial.setGoalCopy('gather','教程文案修改回归');
+ api.tutorial.setGoalPriority('quarry',1000);
+}
+function bootCampaign(seed,mutate=null){
+ // Do not override search with '?first30': that omits seed and silently boots 719.
+ const g=bootGame(seed,{first30:true});
+ if(mutate)mutate(g.api);
+ return g;
+}
+function terrainHash(sim){return sha256(JSON.stringify(sim.grid.map(t=>[t.x,t.z,t.type,t.y])));}
+function nativeWorld(sim,seed){
+ const raw=JSON.parse(sim.savedRaw);assert.equal(raw.world.seed,seed,'actual saved world seed must match case');
+ assert.ok(raw.world.id,'actual world ID required');return raw.world;
+}
 function fixedWorld(opts={},mutate=null){
  const {sim,api}=bootGame(11,opts);
  if(mutate)mutate(api);
- const actions=[];
+ const actions=trackActions(api);
  function build(type){
   const spots=api.sites(type,1);
   if(!spots.length){actions.push([type,false,'no-site']);return;}
   const [x,z,rot]=spots[0];
-  const r=api.execute({type:'build',building:type,x,z,rot});
-  actions.push([type,!!r.ok,r.ok?'queued':r.error]);
+  api.execute({type:'build',building:type,x,z,rot});
  }
  build('gather');advance(api,30);
  build('house');advance(api,40);
  build('plot');advance(api,60);
  const rocks=api.clearingSites('quarry',2);
- if(rocks.length){const r=api.execute({type:'clearCells',tool:'quarry',cells:rocks.map(({x,z})=>({x,z}))});actions.push(['clearCells',!!r.ok,r.ok?r.result.queued:r.error]);}
+ if(rocks.length)api.execute({type:'clearCells',tool:'quarry',cells:rocks.map(({x,z})=>({x,z}))});
  advance(api,60);
- sim.save();
- return {state:JSON.stringify(api.observe()),raw:sanitizeSave(sim.savedRaw),actions,pending:api.tutorial.pending().map(p=>p.id)};
+ return {...captureState(sim,api),actions,pending:api.tutorial.pending().map(p=>p.id)};
 }
 function sameRun(label,a,b){
- assert.deepEqual(a.actions,b.actions,label+': fixed player commands must behave identically');
- assert.equal(a.state,b.state,label+': observe state must be identical');
- assert.equal(a.raw,b.raw,label+': saved simulation state must be identical');
+ sameState(label,a,b);
  console.log('OK',label,'actions='+a.actions.length+', pendingA='+a.pending.length+', pendingB='+b.pending.length);
 }
 
@@ -70,44 +96,74 @@ function sameRun(label,a,b){
 
 // 3) 独立经营策略不读取教程定义/状态。
 function runPolicy(mutate=null,ticks=4800){
- const {sim,api}=bootGame(11,{first30:true});
- if(mutate)mutate(api);
+ const {sim,api}=bootCampaign(11,mutate),actions=trackActions(api);
  const policy=createHistoricalSchedulePolicy('base');
  for(let tick=0;tick<ticks;tick++){
   if(!(tick%20))policy.step(api);
   sim.stepWorld(.05);
  }
- sim.save();
- return {state:JSON.stringify(api.observe()),raw:sanitizeSave(sim.savedRaw),ordered:policy.ordered()};
+ return {...captureState(sim,api),actions,ordered:policy.ordered()};
 }
 {
  const a=runPolicy();
  const b=runPolicy(api=>{api.tutorial.setEnabled(false);api.tutorial.setGoalCopy('water','已改教程文案');api.tutorial.setGoalPriority('quarry',999);});
  const c=runPolicy(api=>api.tutorial.setGoalEnabled('water',false));
- assert.deepEqual(a.ordered,b.ordered);
- assert.equal(a.state,b.state);assert.equal(a.raw,b.raw);
- assert.equal(a.state,c.state);assert.equal(a.raw,c.raw);
+ sameState('教程关闭与策略独立',a,b);sameState('移除目标与策略独立',a,c);
+ assert.deepEqual(a.ordered,b.ordered);assert.deepEqual(a.ordered,c.ordered);
  const src=fs.readFileSync(new URL('../experiments/policy.mjs',import.meta.url),'utf8');
  assert.ok(!/lessonPending|lessonOrder|lessonPlanDone|tutorial/i.test(src),'policy.mjs 不应引用教程实现');
- console.log('OK 独立策略在教程关闭/改文案/移除水磨目标后结果完全一致');
+ console.log('OK 独立策略在教程关闭/改文案/移除水磨目标后结果及实际命令完全一致');
 }
 
-// 4) 完整三地图五年挑战：改教程 water 步骤后仍与 challenge_golden.json 逐字段一致。
+// 4) Short controls exercise the same full-campaign boot and exact-state comparator.
+// A real paid build is a deliberately changed simulation input, not a fabricated receipt.
+{
+ for(const seed of seeds){
+  const a=bootCampaign(seed),b=bootCampaign(seed,changeTutorial);
+  const before={...captureState(a.sim,a.api,true),actions:[]},after={...captureState(b.sim,b.api,true),actions:[]};
+  const wa=nativeWorld(a.sim,seed),wb=nativeWorld(b.sim,seed);assert.notEqual(wa.id,wb.id);assert.equal(terrainHash(a.sim),terrainHash(b.sim));
+  sameState('当前同种子开局 '+seed,before,after);
+  if(seed===seeds[0]){
+   const trace=trackActions(b.api),[x,z,rot]=b.api.sites('gather',1)[0];
+   assert.ok(b.api.execute({type:'build',building:'gather',x,z,rot}).ok);
+   const changed={...captureState(b.sim,b.api,true),actions:trace};
+   assert.throws(()=>sameState('真实命令分叉',before,changed),/player commands/);
+   // Even if an action trace were missing, different live/save results must not pass.
+   assert.throws(()=>sameState('实际状态分叉',before,{...changed,actions:[]}),/observe state/);
+   assert.throws(()=>sameState('实际存档分叉',before,{...changed,actions:[],state:before.state}),/saved simulation state/);
+  }
+ }
+ const wrong=bootGame(seeds[0],{first30:true,search:'?first30'});captureState(wrong.sim,wrong.api,true);
+ assert.throws(()=>nativeWorld(wrong.sim,seeds[0]),/actual saved world seed/);
+ console.log('OK 三个真实开局 seed/独立世界身份/地形，旧漏seed入口与实际付费建造分叉负控拒绝');
+}
+
+// 5) Full isolation compares CURRENT runs with genuinely equal initial map/RNG and policy.
+// No historical golden is used here; historical comparison remains an explicit core replay.
+function captureCampaigns(mutate=null){
+ const evidence=new Map();let current,trace,mapSha256;
+ const records=runRows((seed)=>{current=bootCampaign(seed,mutate);trace=trackActions(current.api);mapSha256=terrainHash(current.sim);return current.sim;},
+  (boot,seed,variant,verbose,_report,quota,quiet)=>{
+   const report={},row=runCampaign(boot,seed,variant,verbose,report,quota,quiet);
+   const state=captureState(current.sim,current.api,true),world=nativeWorld(current.sim,seed);
+   assert.ok(Math.abs(current.sim.gameTime-1800)<1e-5,'five-year elapsed simulation must equal 1800s');
+   evidence.set(seed,{...state,world,mapSha256,actions:trace,row,samples:report[variant].samples});
+   return row;
+  });
+ return {records,evidence};
+}
 if(full){
- const golden=JSON.parse(fs.readFileSync(new URL('./challenge_golden.json',import.meta.url),'utf8'));
- for(const seed of [11,3,19]){
-  const bootWithTutorialChanges=(s,first30)=>{
-   const g=bootGame(s,{first30:true,search:'?first30'});
-   g.sim.routeSeed=s;
-   assert(g.api.tutorial.setGoalEnabled('water',false));
-   g.api.tutorial.setGoalCopy('gather','教程文案修改回归');
-   g.api.tutorial.setGoalPriority('quarry',1000);
-   return g.sim;
-  };
-  const row=runCampaign(bootWithTutorialChanges,seed,'base',false,null,null,true);
-  const g=golden.seeds[String(seed)];
-  assert.ok(g,'golden missing seed '+seed);
-  assert.deepEqual(row,g,'seed '+seed+' 与五挑战 golden 不一致');
-  console.log('OK 五年挑战 seed',seed,'修改 water 教学步骤后与 golden 完全一致');
+ // runRows enforces 36,000 actual .05-second ticks and one independent boot per seed per arm.
+ const base=captureCampaigns(),changed=captureCampaigns(changeTutorial);
+ for(const [i,seed] of seeds.entries()){
+  const a=base.evidence.get(seed),b=changed.evidence.get(seed);
+  assert.notEqual(a.world.id,b.world.id);assert.equal(a.mapSha256,b.mapSha256);
+  assert.equal(base.records[i].seed,seed);assert.equal(changed.records[i].seed,seed);
+  sameState('当前同源五年挑战 '+seed,a,b);
+  assert.deepEqual(a.row,b.row,'current campaign rows diverged at seed '+seed);
+  assert.deepEqual(a.samples,b.samples,'current campaign trajectories diverged at seed '+seed);
+  console.log('ISOLATION-CAMPAIGN '+JSON.stringify({seed,ticksPerArm:base.records[i].ticks,bootsPerArm:base.records[i].boots,
+   terrainSha256:a.mapSha256,actions:a.actions.length,samples:a.samples.length,actionSha256:sha256(JSON.stringify(a.actions)),
+   trajectorySha256:sha256(JSON.stringify(a.samples)),observeSha256:sha256(a.state),saveSha256:sha256(a.raw),base:a.row,changed:b.row}));
  }
 }

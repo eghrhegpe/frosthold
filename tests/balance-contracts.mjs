@@ -17,6 +17,12 @@ export const BALANCE = deepFreeze({
   toolWearLimit: 40,
   toolCapFloor: 30,
   gatherYield: 3,
+  beds: {
+    hall: 5,
+    house: 3,
+    stone: 5,
+    dorm: 4,
+  },
   recipes: {
     gather: { outputs: { food: 3 } },
     mine: { outputs: { ore: 1 } },
@@ -112,6 +118,33 @@ export function verifyBalanceContracts() {
     for (const [type, expected] of Object.entries(BALANCE.buffers)) {
       assert.deepEqual(normalizedBuffer(table[type]), expected, type);
     }
+  });
+  check('B7 bed constants, descriptions and per-building capacity match balance contract', () => {
+    const sim = fresh();
+    const { beds } = BALANCE;
+    assert.equal(sim.popCap(), beds.hall, 'initial hall beds');
+    assert.equal(sim.p2.family.constants.houseCap, beds.house, 'family house cap');
+    assert.equal(sim.p2.family.constants.dormCap, beds.dorm, 'family dorm cap');
+    assert.equal(sim.buildingDefs.house.beds, beds.house, 'wood house definition beds');
+    assert.equal(sim.buildingDefs.stoneHouse.beds, beds.stone, 'stone house definition beds');
+    for (const [type, expected] of [['house', beds.house], ['stoneHouse', beds.stone]]) {
+      assert.ok(sim.buildingDefs[type].desc.includes(`人口上限 +${expected}`), `${type} description ${expected}`);
+    }
+    const spots = [];
+    for (const t of sim.grid) {
+      if (spots.length >= 2) break;
+      if (t.water || t.build) continue;
+      const x = Math.round(t.wx), z = Math.round(t.wz);
+      if (sim.canPlace('house', x, z, 0)) spots.push([x, z]);
+    }
+    assert.equal(spots.length, 2, 'two legal house spots');
+    sim.seedBuild('house', spots[0][0], spots[0][1]);
+    assert.equal(sim.popCap(), beds.hall + beds.house, 'capacity after one wood house');
+    // Same building type, stone variant: capacity must follow each building's definition, not a global constant.
+    sim.buildings.at(-1).variant = 'stone';
+    assert.equal(sim.popCap(), beds.hall + beds.stone, 'capacity after one stone house');
+    sim.seedBuild('house', spots[1][0], spots[1][1]);
+    assert.equal(sim.popCap(), beds.hall + beds.stone + beds.house, 'mixed stone + wood capacity');
   });
   console.log(`BALANCE-CONTRACTS ${passed}/${passed + failed}`);
   return failed === 0;

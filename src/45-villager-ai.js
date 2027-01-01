@@ -853,7 +853,7 @@ function stepVillagers(dt){
      continue;
     }
     const b=v.job,rule=p2.jobs[b.type];
-    // 采集/狩猎与其它岗位一样走 p2.jobs[*].work（内部读同一份公共林食账本）。
+    // 采集/狩猎与其它岗位一样走 p2.jobs[*].work，各自读取实际资源账本。
     if(productionJobStopped(b))releaseVillager(v);
     // 仅 work() 返回 true（实际产出）时计周期磨损；stonePit 每批 4 点，其余 1 点。
     else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b)){delete v.workCycleBasis;completeToolAction(v,b,productionToolAction(b))}}

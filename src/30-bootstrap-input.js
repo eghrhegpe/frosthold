@@ -287,7 +287,7 @@ function demolishSelected(){
 }
 // 世界生命周期（P0）：重置=同种子重新开始；新建世界=新种子/新地形。二者都清空当前存档再由启动阶段生成世界。
 function worldBootQuery(seed,worldId,width,height){
- const parts=[];if(first30)parts.push('first30=1');if(WILDLIFE_QUERY)parts.push('wildlife=1');
+ const parts=[];if(first30)parts.push('first30=1');
  parts.push('new=1','seed='+((seed>>>0)));
  const w=validWorldDimension(width)?width:WORLD_DEFAULT_WIDTH,h=validWorldDimension(height)?height:WORLD_DEFAULT_HEIGHT;
  const nonDefault=w!==WORLD_DEFAULT_WIDTH||h!==WORLD_DEFAULT_HEIGHT;

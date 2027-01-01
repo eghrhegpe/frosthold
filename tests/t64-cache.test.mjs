@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {seedKey,seedKeys,readSeedRecords,writeSeedRecords,acquireGroupLock,waitForSeedRecords,groupLockState,validEntry,seedEntryPath,seedCacheDir} from './t64-cache.mjs';
+import {seedKey,seedKeys,readSeedRecords,writeSeedRecords,acquireGroupLock,waitForSeedRecords,groupLockState,validEntry,validRow,recordDigest,seedEntryPath,seedCacheDir} from './t64-cache.mjs';
 
 const self=fileURLToPath(import.meta.url);
 const tmp=process.env.FROSTHOLD_TEST_CACHE_DIR||fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-t64-cache-'));
@@ -80,6 +80,26 @@ try{
   const goldenChanged={...identity,goldenSha256:'g2',primaryGoldenSha256:'p2'};
   const reused=readSeedRecords(seedKeys(goldenChanged,seeds),tmp);
   assert.ok(reused&&reused.length===3,'golden-only change must still hit simulated rows');
+ });
+ test('complete failed campaign evidence survives cache; invalid numerics, shape and checksum do not',()=>{
+  const keys=seedKeys({...identity,htmlSha256:'failed-campaign'},seeds);
+  const failed={...fakeRows[11],pop:17,tools:0,toolTime:null,best:4.25,dry:56.35,cold:.05,missed:['smith'],won:false,challenge:false};
+  const rs=fakeRecords.map(r=>r.seed===11?{...r,row:failed}:r);
+  assert.ok(validRow(failed,11));
+  assert.equal(failed.won&&failed.dry===0&&failed.cold===0&&failed.tools>0&&failed.toolTime>0&&failed.missed.length===0,false,'valid evidence is not a successful challenge');
+  writeSeedRecords(keys,rs,tmp,{test:'failed-but-complete'});
+  const hit=readSeedRecords(keys,tmp).find(r=>r.seed===11);assert.deepEqual(hit.row,failed);
+  const path11=seedEntryPath(keys[11],tmp),entry=JSON.parse(fs.readFileSync(path11,'utf8'));
+  for(const key of ['best','dry','cold','toolTime','food'])for(const value of [-.05,NaN,Infinity,-Infinity,'1']){
+   const row={...failed,[key]:value},record={...entry.record,row};
+   assert.ok(!validRow(row,11));assert.ok(!validEntry({...entry,record,recordSha256:recordDigest(record)},keys[11],11));
+   assert.throws(()=>writeSeedRecords(keys,[record],tmp));
+  }
+  for(const key of ['best','dry','cold','toolTime']){const row={...failed};delete row[key];assert.ok(!validRow(row,11));}
+  for(const key of ['pop','tools','lost'])assert.ok(!validRow({...failed,[key]:.5},11));
+  const tampered={...entry,record:{...entry.record,row:{...failed,dry:56.36}}};
+  fs.writeFileSync(path11,JSON.stringify(tampered));assert.equal(readSeedRecords(keys,tmp),null);
+  writeSeedRecords(keys,rs,tmp);assert.deepEqual(readSeedRecords(keys,tmp).find(r=>r.seed===11).row,failed);
  });
  test('group lock blocks a live holder, releases cleanly and reclaims a dead-PID lock',()=>{
   fs.rmSync(tmp,{recursive:true,force:true});fs.mkdirSync(tmp,{recursive:true});

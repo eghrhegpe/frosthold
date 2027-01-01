@@ -53,16 +53,24 @@
 - `node tests/core.mjs`：`CORE SUMMARY: 523/524 passed`，失败 T12.3m。
 - 结论：规则 `^tests/ui-copy-contract\.mjs$` 漏掉读取该真值的 `core`。
 
-## 4. 修复（只把已有 `core` 加入三条既有规则，不新增组/测试/字段）
+### 3.5 确认漏检 4：`src/70-pages.js` 总览存粮告警文案
+变异：总览告警 `⚠ 存粮告急：当前存粮` → `⚠ 口粮紧张：当前存粮`。
+- 选测：`budget`、`browser-pages`、`browser-guidance`、`browser-controls`、`browser-world`（预估 212s）；`browser-hud` 与 `core` 在 skipped。
+- 选中 5 组全部通过（`failed: 0`，实际 182.6s）。
+- 直接运行 `python3 tests/audit.py frosthold-threejs.html s13 s18 s19 s30`（browser-hud 组命令）：`SUMMARY: 33/35 passed; 2 failed (26.6s)`，失败 S30.3 与 S30.5b（`.overview-alert-food` 文案不含“存粮告急”）。
+- 结论：规则 `^src/70-pages\.js$` 漏掉 `browser-hud`。
+
+## 4. 修复（只把已有组加入既有规则，不新增组/测试/字段）
 
 `tools/test-matrix.json`：
 - `^src/(17-|17b-|48-|51-|52-)` 的 groups 增加 `core`；
 - `^src/(33-|40-)` 的 groups 增加 `core`；
-- `^tests/ui-copy-contract\.mjs$` 的 groups 增加 `core`。
+- `^tests/ui-copy-contract\.mjs$` 的 groups 增加 `core`；
+- `^src/70-pages\.js$` 的 groups 增加 `browser-hud`（本机实测 browser-hud 约 26.6s，矩阵预估 28s）；同步更新 `tests/test-plan.mjs` 的既有“细粒度浏览器分组”预期表（70-pages 必须含 `browser-hud`，时长上限 220→240s），未新增测试用例。
 
-验证：`select(['src/17-causal-ledger.js'])`、`select(['src/33-build-advice.js'])`、`select(['tests/ui-copy-contract.mjs'])` 均包含 `core`；`node tests/test-plan.mjs` 35/35 通过；`node tests/budget.mjs` 3/3 hard gates 通过。
+验证：`select(['src/17-causal-ledger.js'])`、`select(['src/33-build-advice.js'])`、`select(['tests/ui-copy-contract.mjs'])` 均包含 `core`，`select(['src/70-pages.js'])` 包含 `browser-hud`；`node tests/test-plan.mjs` 37/37 通过，`node tests/budget.mjs` 3/3 hard gates 通过。
 
-代价：改到这三类路径时选测会多跑 `core`（本机实测 108–166s，矩阵预估 170s）；例如 `src/33-*` 预估从 178s 变为约 348s。这是用更多默认时长换正确性，未新增缓存或分组来规避。
+代价：改到前三类路径时选测会多跑 `core`（本机实测 108–166s，矩阵预估 170s），例如 `src/33-*` 预估从 178s 变为约 348s；改 `src/70-pages.js` 预估从 212s 变为约 240s。这是用更多默认时长换正确性，未新增缓存或分组来规避。
 
 ## 5. fast-check 小而真实的性质/对拍实验
 
@@ -90,8 +98,7 @@ FROSTHOLD_REPO=$PWD node docs/evidence-quality/fast-check-properties.mjs
 
 ## 6. 未见效/未解决风险
 
-- `^src/70-pages.js$` 静态候选：`overview-alert-food` 文案被 `tests/scenarios/s30_ui_quiet.py`（`browser-hud`）断言，而该规则不含 `browser-hud`，也未确认是否被 `core` 断言；未做负控运行，因此未改规则。
-- `^src/(33-|40-)` 命中 `browser-roads/browser-build` 而未命中断言同文案的 `browser-pages`（`s33`/`s34` 场景）；本次只补了已实测的 `core`。
+- `^src/(33-|40-)` 仍未命中 `browser-pages`（`s33`/`s34` 同时有 HUD 文案与 DOM 指针/点击可用性断言）：HUD 标题文案变异已被新补的 `core` 捕获（`select(['src/33-build-advice.js'])` 含 `core`），但 `s33`/`s34` 里仅由 `browser-pages` 覆盖的 DOM 交互断言是否会被其他选中组漏掉，尚未做负控。
 - 历史回放仍是文件级，不代表行为级零漏检；同类 UI 文案/契约真值编辑可能还有未发现规则缺口。
 - 三处 `core` 补入显著抬高默认选测时长；若后续要降成本，需要另行实验（例如已有 core 子集能力），本轮按“不堆新规则/分组”未做。
 - 动态 LD_PRELOAD 观测依赖 Linux；审计用的 `/tmp/audit-open.so`、缓存与日志为一次性产物，未入库（探针源码已存档）。

@@ -15,7 +15,7 @@ Frosthold 的测试把三类知识混在了一起：
 1. **测试侧单一平衡契约**：新增 `tests/balance-contracts.mjs`。
    - `BALANCE` 集中冻结平衡值：作业周期、工具磨损阈值、工具容量下限、采集产量、采集/矿场/劈柴场/铁匠铺配方、10 类建筑缓存表规格。
    - `TOOL_RULE` 单独保存机制系数：`noToolMult=0.65`、`fullSpan=0.35`。
-   - 主入口 `verifyBalanceContracts()` 用 B1–B6 把生产配置与契约对齐；这是允许在每次调平衡时更新的配置契约测试。
+   - 主入口 `verifyBalanceContracts()` 用 B1–B7 把生产配置与契约对齐（B7 覆盖住房床位常量与文案）；这是允许在每次调平衡时更新的配置契约测试。
 2. **机制测试从契约取输入，用独立公式推导期望**
    - `gather-speed`、`work-progress`、`lumber-speed`、`mine-speed`、`woodcutter-speed`、`tool-coverage`、`tool-wear-actions`、`economy-conservation` 改用 `BALANCE` / `TOOL_RULE` 里的平衡输入和工具公式；不再散落写死 3/6/40/39/19/20/68 等期望。
    - 仍保留少量局部场景常量：例如 `lumber-speed` 的橡树/松树出材 4/5 因为 `bootGame` 没有暴露 `treeSpecies`，暂未纳入契约。
@@ -26,7 +26,7 @@ Frosthold 的测试把三类知识混在了一起：
    - T62.1–62.5：建筑缓存表、面包房/裁缝铺/劈柴场夹具改读 `BALANCE.buffers`；T62.5 的“全村+本地+在途”三批总账使用契约批大小构造。
 4. **选测矩阵同步**
    - `tools/test-matrix.json`：`economy-quick` 新增 `node tests/balance-contracts.mjs`，并增加 `^tests/balance-contracts\.mjs$` 映射，避免未知测试扩大选测。
-   - `tools/test-plan.mjs` / `tests/test-plan.mjs`：为平衡契约增加严格 `resultOK`（必须 `BALANCE-CONTRACTS 6/6` 且 B1–B6 全在），并把过期的 `tool-coverage` 7/7 校验同步为当前 12/12。
+   - `tools/test-plan.mjs` / `tests/test-plan.mjs`：为平衡契约增加严格 `resultOK`（必须 `BALANCE-CONTRACTS 7/7` 且 B1–B7 全在），并把过期的 `tool-coverage` 7/7 校验同步为当前 12/12。
 5. **不改变游戏生产规则**：只修改测试与测试矩阵；`src/` 未动，构建产物不入库。合并远端 `5052a72` 时仅补了 `tests/core.mjs` 土地工具预检对新 UI 数据结构的兼容（`quickItems('land')` 不再携带内联 `actions`，改由浏览器场景覆盖“打开土地工具”按钮）。
 
 ## 实际结果
@@ -35,7 +35,7 @@ Frosthold 的测试把三类知识混在了一起：
 
 | 测试 | 结果 |
 | --- | --- |
-| `tests/balance-contracts.mjs` | 6/6 |
+| `tests/balance-contracts.mjs` | 7/7 |
 | `tests/gather-speed.mjs` | 11/11 |
 | `tests/work-progress.mjs` | 8/8 |
 | `tests/lumber-speed.mjs` | 12/12 |
@@ -48,17 +48,28 @@ Frosthold 的测试把三类知识混在了一起：
 | `tests/test-plan.mjs` | 38/38 |
 | `tests/core.mjs --serial-core` | **521/524**（约 190s，426 次 boot） |
 
-合并最新主干 `5052a72` 后重建（83 modules、865456 bytes）并复跑：上述聚焦测试全部通过，完整 `economy-conservation` 通过，`core --serial-core` 为 **521/524**（185.6s，426 次 boot），失败项仍是下面三项。
+合并最新主干 `5052a72` 后的原始复跑：上述聚焦测试全部通过，完整 `economy-conservation` 通过，`core --serial-core` 为 **521/524**（185.6s，426 次 boot），失败项是 T6.4a、T6.4 五年挑战、T9.5 狩猎小屋；在 `0976e33` 基线复跑为 **520/524**（旧 T9.2 还额外失败）。方向 02 本身把旧 T9.2 修到通过，未改生产规则。
 
-失败的三项是 T6.4a、T6.4 五年挑战、T9.5 狩猎小屋。已在同提交 `0976e33` 的独立 worktree 上复跑基线 core：**520/524**，同样只有这三项失败（旧 T9.2 还额外失败）。因此这三项是基线既有失败，不是本改动引入；本改动把旧 T9.2 修到通过。
+### 合并后的根因修复（2027-01-01）
 
-`core.mjs` 的总耗时（约 190s）与基线（约 200s，含噪声）相当，未测到加速；本改动的收益是删除 120 次交付循环、扩大 T10.1 组合覆盖、让调平衡不再被迫改机制测试。
+后续定位到三项失败来自 `924e979` 的林食单格上限（每树 0.75、每林格 1）：它未验证长期平衡，导致五年挑战种子 11 从 `pop 20 / won true / dry 0` 退化为 `pop 17 / won false / dry 56.35`。按 `docs/forest-food-capacity.md` 恢复并校准林食单格上限为每树 0.75、每林格 2（0.75/1 会破坏五年挑战），三个挑战种子均通过后更新 challenge golden；T9.5 夹具在每个观测批次前清空本季共享账本，只验证狩猎配方、夏冬一致与清林停产；T10.5 继续验证共享额度。合并后重建并回归：
+
+| 测试 | 合并后结果 |
+| --- | --- |
+| `tests/balance-contracts.mjs` | 6/6 |
+| `tests/gather-speed.mjs` | 11/11 |
+| `tests/forest-food-visibility.mjs` | 4/4 |
+| `tests/forest-food-capacity.mjs` | 14/14（每树 0.75、每林格 2；FC8–FC14 覆盖默认鹿群/历史林猎兼容） |
+| `tests/test-plan.mjs` | 40/40（含 `forest-food-capacity` 14/14 与挑战证据契约校验） |
+| `tests/core.mjs` | **524/524**（180.4s，426 次 boot；含 T6.4a/T6.4 当前生存契约与历史参考、T9.2/T9.5/T10.5） |
+
+`core.mjs` 的总耗时与基线相当，未测到加速；本改动的收益是删除 120 次交付循环、扩大 T10.1 组合覆盖、让调平衡不再被迫改机制测试，并恢复了被未验证林食上限破坏的挑战基线。
 
 ## 复现
 
 ```bash
-cd /home/user/frosthold/_worktrees/ui-quick-wins
-node build.mjs                    # 修改 src 后需要；当前测试只改 tests/tools
+cd /home/user/frosthold
+node build.mjs                    # 修改 src 后需要；仅改 tests/tools 可跳过
 node tests/balance-contracts.mjs
 node tests/tool-coverage.mjs
 node tests/gather-speed.mjs
@@ -69,14 +80,86 @@ node tests/woodcutter-speed.mjs
 node tests/tool-wear-actions.mjs
 node tests/economy-conservation.mjs --quick
 node tests/test-plan.mjs
-node tests/core.mjs --serial-core
+node tests/core.mjs
 ```
 
 ## 需要重点审查的位置与未解决风险
 
 - `tests/core.mjs` T9.2/T10.1/T56.1/T62.x：改动集中在这些块；T9.2 用三个新局换取干净夹具（boot 数从 424 增到 426），但不再依赖前一局残留的工人状态。
 - `tests/core.mjs` T10.1 只验证 `planMult()` 计划效率公式；真实执行、冻结覆盖与交付边界的测试仍在 `tests/tool-coverage.mjs`，不要把它当执行覆盖率测试。
-- T9.5 的 `d2` 第二次交付仍出现半批（1.5 蛋白/0.6 皮革），T6.4 挑战仍与 `challenge_golden.json` 不一致；基线同样失败，本轮未修，不要误认为方向 02 回归。
+- T9.5 夹具主动清空本季林食账本，只验证完整批次配方与清林停产；共享额度耗尽/部分批次由 T10.5 和 `tests/forest-food-visibility.mjs` 覆盖。
+- 林食单格上限保留为每树 0.75、每林格 2；调整额度前必须先满足 `docs/forest-food-capacity.md` 中的三挑战种子与完整 core 门槛，不能只重录 golden。
 - `tests/core.mjs` 土地工具预检：跟随远端新 UI 只检查图标/标签/计数/说明文案，不再检查已移除的 `actions` 字段；按钮行为由 `tests/scenarios/s45_unified_demolish.py` 浏览器场景验收。
 - `treeSpecies` 出材、树苗季节长度仍未纳入 `BALANCE`；若后续要集中这些值，需要先通过公开 sim 读取或新增契约导出，不应直接猜。
 - `src/12-p2-tools.js` 顶部注释仍写工具倍率“只乘产出”，与实际“只影响速度”不一致；生产代码本轮冻结，未改。
+
+## 补充：住房床位单点化与契约测试
+
+### 问题
+
+“每栋民居 3 床”原先在源码有 3 套独立表达：
+
+- `src/35-hud.js`：`popCap(){return 5 + houses * 3}` 字面量
+- `src/20-villagers.js`：`HALL_BEDS=5, HOUSE_BEDS=3`
+- `src/22-family.js`：`FAMILY_HOUSE_CAP = 3`
+- 外加 `src/10-defs-buildings.js` / `src/11-p2-hooks.js` 的“人口上限 +3”文案。
+
+第一次容量 3→4 变异实验（只改 3 个行为常量）实测新增 12 项失败：`verify_housing_r3` 5 项、`verify_family_r4` 3 项、`core` 4 项（含 T6.2 golden 轨迹漂移和 T10.3 容量门控）。这说明当时是“源码副本 × 测试副本”的线性放大，不是指数级；但每改一次平衡值都要人工追着测试改。
+
+### 解决（合并 origin/main a9f66b9 之后）
+
+远端已经先把住宅升级做成每栋容量模型（`house.beds=3`、`stoneHouse.beds=5`、`houseCapacity(b)` 按 `b.variant` 解析、`popCap(){return totalBeds()}`、`houseBeds()` 逐栋求和、升级施工状态与 `tests/house-upgrade.mjs`）。本次合并保留该架构，并在其上补齐单点与测试解耦：
+
+- `src/10-defs-buildings.js`：保留每栋 `beds`、`houseCapacity(b)` 与石基改造逻辑；新增 `buildingDefs.house.desc` 由 `beds` 生成，石基描述继续由 `stoneHouse.beds` 生成，不再手写“+3/+5”。
+- `src/20-villagers.js`：保留 `HALL_BEDS=5` 和 `HOUSE_BEDS=buildingDefs.house.beds` 作为派生别名；`houseBeds/assignHome/migrateHousingOccupancy` 全部按每栋 `houseCapacity(b)` 计床位（木屋 3、石基 5）。
+- `src/22-family.js`：`FAMILY_HOUSE_CAP = HOUSE_BEDS`，与民居定义同源（不再单独写 3）；远端统一准入/家庭逻辑保留。
+- `src/35-hud.js`：`popCap()` 使用 `totalBeds()`；`src/11-p2-hooks.js` 石基短描述直接复用生成后的 `buildingDefs.stoneHouse.desc`。
+- `src/70-pages.js`：修复总览页住宅列表仍用 `HOUSE_BEDS` 显示石基住宅容量的遗漏，改为 `houseCapacity(b)`。
+- `tests/balance-contracts.mjs`：`BALANCE.beds = { hall: 5, house: 3, stone: 5, dorm: 4 }`；B7 校验定义、描述、初始/木屋/石基变体/石基+木屋混合容量。
+- 测试参数化：`tests/core.mjs` 的“重开恢复床位”、房屋预算文案（`+N 人`/安家粮/年耗粮）、T10.3 容量门控均按 `BALANCE.beds` 与公式推导；`tests/verify_housing_r3.mjs`、`tests/verify_family_r4.mjs` 的容量/总床位期望改读 `BALANCE.beds`；远端新增的 `tests/house-upgrade.mjs` 也改读 `BALANCE.beds`（原写死 8/10/13/5）。旧档迁移夹具跟随当前契约。
+- 修复 `verify_family_r4` R4.6/R4.7 的夹具隔离：显式设置 `s.resources.tools = 20`，避免默认 `tools=0` 把宿舍幸福基线从 85 拉到 65。
+- `tools/test-plan.mjs` 与 `tests/test-plan.mjs` 的 `balance-contracts` 严格校验保持 7/7（B1–B7）。
+
+### 结果
+
+正常值构建（83 modules）后：
+
+| 测试 | 结果 |
+| --- | --- |
+| `tests/balance-contracts.mjs` | 7/7（B7 通过） |
+| `tests/verify_housing_r3.mjs` | 40/40 |
+| `tests/verify_family_r4.mjs` | 44/44 |
+| `tests/house-upgrade.mjs` | 通过 |
+| `tests/economy-conservation.mjs --quick` | 70/70 |
+| `tests/economy-conservation.mjs`（完整） | 76/77（EC3.3 既有场景覆盖失败，见风险） |
+| `tests/test-plan.mjs` | 40/40 |
+| `tests/challenge-contracts.test.mjs` | 6/6 |
+| `tests/core.mjs --serial-core` | 524/524（约 187 秒） |
+
+合并后同一口径变异（只改 `src/10-defs-buildings.js` 中 `house.beds` 3→4，并同步契约 `BALANCE.beds.house=4`，石基仍 5，重建后）：
+
+- `balance-contracts` 7/7、`verify_housing_r3` 40/40、`verify_family_r4` 44/44、`house-upgrade` 通过
+- `core --serial-core` 522/524（干净基线 524/524）：新增失败为 **T6.2**（三年确定性模拟 golden 快照，人口轨迹变化）与 **T6.4a**（无人值守挑战策略五年生存结果随人口轨迹变化），不是容量断言
+- 对比第一次变异的 12 项新增失败，降到 2 项需要人工审阅的玩法基线；没有单元/集成容量测试再因床位变化而失败
+- 该变异在合并 `origin/main`（含 ea84b51 的挑战契约拆分）之后复测；此前一版结果（T6.2 + T6.4a + T6.4 三项）中的 T6.4 历史 golden 已被远端改为独立契约
+
+### 复现与审查风险
+
+```bash
+cd /home/user/frosthold/_worktrees/ui-quick-wins
+node build.mjs
+node tests/balance-contracts.mjs
+node tests/verify_housing_r3.mjs
+node tests/verify_family_r4.mjs
+node tests/house-upgrade.mjs
+node tests/test-plan.mjs
+node tests/economy-conservation.mjs --quick
+node tests/core.mjs --serial-core
+```
+
+- 改木屋/石基床位只需改 `src/10-defs-buildings.js` 中对应 `beds` 与 `tests/balance-contracts.mjs` 的 `BALANCE.beds.house/stone`；其余容量逻辑与测试由每栋解析/契约推导。
+- **家庭语义风险（未改）**：`22-family.js` 的 `familyPopCap/familyHouseBeds/familyTotalBeds` 仍按 `familyCompletedHouses().length * FAMILY_HOUSE_CAP` 汇总，而 `FAMILY_HOUSE_CAP` 跟随木屋床位 3；家庭模式下石基住宅的 5 床物理容量仍被按每户 3 床计，且 `FAMILY_MAX_CHILDREN=1` 使家庭户最多 3 人、多出的 2 床闲置。这是远端既有家庭模型语义，本次没有改动；若要家庭模式也吃满 5 床，需要单独设计多户/多人入住规则并用 `houseCapacity(b)` 汇总。
+- **Golden 必须人工确认**：T6.2 是整段确定性模拟 golden 快照，T6.4a 是五年无人值守挑战策略结果；容量变化会改变人口轨迹与结局，必须根据设计意图人工确认后决定是否重录，不能自动改写期望。
+- **合并后既有失败**：完整 `tests/economy-conservation.mjs` 为 76/77，EC3.3 因覆盖场景未出现狩猎调用（`byType` 无 `hunter`）失败；在 `origin/main`（a9f66b9）原样基线上实测结果相同（76/77、同一失败），不是本次床位改造引入；快速档 70/70 与 core 524/524 均通过。
+- `experiments/r10-economic-snapshot.mjs` 仍有历史报告用的“床位常量=3/5”快照校验，未接入 `tools/test-matrix.json`；改容量时该报告需要同步更新并重生成 `docs/r10-economic-snapshot.md`。
+- 远端新增的 `tests/house-upgrade.mjs` 目前未接入 `tools/test-matrix.json` / test-plan 默认套件；本次已手工运行通过并参数化，建议后续接入选测矩阵。
