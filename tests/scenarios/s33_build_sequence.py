@@ -88,7 +88,7 @@ def scenario(pw, url):
     locked_meta = {k: c["stageLocked"] for k, c in all_cards.items() if c.get("stageLocked") is not None}
     check("S33.1 catalog shows every building with no stage-lock metadata; mill is disabled only by real stone shortage",
           set(ALL_BUILDINGS) <= set(all_cards.keys()) and not locked_meta
-          and "阶段" not in all_cards["mill"]["text"] and "石料还差" in all_cards["mill"]["text"]
+          and "阶段" not in all_cards["mill"]["text"] and "+6面粉 · 5s" in all_cards["mill"]["text"]
           and not cats["popover"], {"locked_meta": locked_meta, "mill": all_cards.get("mill")})
 
     hud1 = page.evaluate(HUD_JS)

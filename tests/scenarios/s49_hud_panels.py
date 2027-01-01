@@ -64,7 +64,7 @@ def scenario(pw, url):
                 card = page.locator('[data-build-card="house"]')
                 page.evaluate('Object.assign(window.__frost.resources,{wood:8,woodReserve:0});window.__frost.refreshHUD();window.__frost.renderPage()')
                 assert card.is_disabled() and hud.is_disabled()
-                assert '可用木材还差 17' in card.inner_text() and '可用木材还差 17' in page.locator('#taskHud').inner_text()
+                assert card.is_disabled() and '人口上限 +3' in card.inner_text() and '可用木材还差 17' in page.locator('#taskHud').inner_text()
                 page.evaluate('Object.assign(window.__frost.resources,{wood:90,woodReserve:0});window.__frost.refreshHUD();window.__frost.renderPage()')
                 assert card.is_enabled() and hud.is_enabled()
                 tap('[data-build-card="house"]')

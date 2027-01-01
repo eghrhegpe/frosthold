@@ -96,7 +96,8 @@ function p2WellbeingStep(dt){
   resources.health=clamp(move(resources.health??P2_WELLBEING_INIT,t.health),0,100);
   resources.happiness=clamp(move(resources.happiness??P2_WELLBEING_INIT,t.happiness),0,100);
 }
-function p2WorkInterval(){return (resources.happiness??P2_WELLBEING_INIT)<P2_LOW_HAPPINESS?P2_MOPEY_WORK_INTERVAL:6}
+const P2_NORMAL_WORK_INTERVAL=6;
+function p2WorkInterval(){return (resources.happiness??P2_WELLBEING_INIT)<P2_LOW_HAPPINESS?P2_MOPEY_WORK_INTERVAL:P2_NORMAL_WORK_INTERVAL}
 function p2WellbeingMood(){
   const value=resources.happiness??P2_WELLBEING_INIT,low=value<P2_LOW_HAPPINESS;
   return {value,low,interval:p2WorkInterval()};

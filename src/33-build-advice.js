@@ -44,6 +44,30 @@ function buildSeqWarn(blockers=buildSeqGoalBlockers()){
  return warns.slice(0,2);
 }
 // Keep instructions and catalog cards on the same rules as placement: only real cost blocks.
+// 建造卡片右上角的产出摘要：产出取自建筑配方（industryRecipeOf），工时取各岗位/加工声明的名义满工具周期，
+// 不在界面里重复维护数字。无法归类的建筑（道路工具、纯功能建筑）返回空串。
+function buildingNominalCycle(key){
+ if(typeof GRAIN_PROCESS!=='undefined'&&key==='mill')return GRAIN_PROCESS.waterCycle;
+ if(key==='stonePit')return 12; // 与 pitDesc「工具齐备 12 秒」一致
+ if(typeof p2!=='undefined'&&p2.jobs&&p2.jobs[key]&&typeof p2.jobs[key].cycle==='function')
+  return typeof P2_NORMAL_WORK_INTERVAL!=='undefined'?P2_NORMAL_WORK_INTERVAL:6;
+ return 0;
+}
+function buildingFact(key){
+ if(key==='road')return '';
+ const def=buildingDefs[key];if(!def)return '';
+ const recipe=typeof industryRecipeOf==='function'?industryRecipeOf(key):null;
+ const outs=recipe?Object.entries(recipe.outputs).filter(([,v])=>Number(v)>0):[];
+ if(outs.length){
+  const label=k=>typeof industryResourceLabel==='function'?industryResourceLabel(k):k;
+  const parts=outs.map(([k,v])=>'+'+industryRound(v)+label(k));
+  const sec=buildingNominalCycle(key);
+  return parts.join(' ')+(sec?' · '+sec+'s':'');
+ }
+ if(Number.isFinite(def.beds)&&def.beds>0)return '人口上限 +'+def.beds;
+ if(Number.isFinite(def.storageCapacity)&&def.storageCapacity>0)return '仓容 +'+def.storageCapacity;
+ return '';
+}
 function buildEntryAvailability(key){
  return {shortage:buildingShortage(key==='road'?{wood:2}:buildingDefs[key]?.cost||{})};
 }
