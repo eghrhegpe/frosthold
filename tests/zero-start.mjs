@@ -20,7 +20,7 @@ check('missing, null, and invalid old inventory fields do not produce resources'
  for(const modify of [r=>{delete r.tools;delete r.stone;},r=>{r.tools=null;r.stone=null;},r=>{r.tools='bad';r.stone='bad';},r=>{r.tools=-3;r.stone=-2;}]){
   const a=loadWith(modify);assert.deepEqual([a.sim.resources.stone,a.sim.resources.tools],[0,0]);assert.equal(a.api.observe().tools.mult,.65);
   const before=JSON.stringify(a.api.observe().resources),[x,z,rot]=a.api.sites('house',1)[0];
-  const receipt=a.api.execute({type:'build',building:'stoneHouse',x,z,rot});assert.equal(receipt.ok,false);assert.equal(receipt.code,'blocked');assert.equal(JSON.stringify(a.api.observe().resources),before);
+  const receipt=a.api.execute({type:'build',building:'stoneHouse',x,z,rot});assert.equal(receipt.ok,false);assert.equal(receipt.code,'shortage');assert.equal(JSON.stringify(a.api.observe().resources),before);
  }
 });
 check('historical mill refund once, not a new-world bonus',()=>{
