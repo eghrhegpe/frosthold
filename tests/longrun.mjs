@@ -159,7 +159,8 @@ function clean(seen) {
     && !seen.winterEmpty && !seen.idleTooLong && !seen.unfilledTooLong;
 }
 
-function runScale(boot, years, seed) {
+function* runScales(boot, yearsList, seed) {
+  const started = Date.now();
   // 真入口：只依赖种子与默认世界创建，挑战入口只是多附着一个观察任务。
   const free = boot(seed), chal = boot(seed, true);
   // 真入口从默认聚落开局（28 木/28 石），按真实资源积累逐座放置；
@@ -178,7 +179,8 @@ function runScale(boot, years, seed) {
   const diffs = [], loadDiffs = [];
   let ticks = 0;
   const winterMin = { food: Infinity, firewood: Infinity };
-  const totalTicks = years * TICKS_PER_YEAR;
+  const totalTicks = Math.ceil(yearsList.at(-1) * TICKS_PER_YEAR);
+  let checkpoint = 0;
   for (let i = 0; i < totalTicks; i++) {
     const t = free.gameTime;
     const yearIndex = Math.floor((t + 1e-9) / YEAR_SECONDS);
@@ -224,27 +226,36 @@ function runScale(boot, years, seed) {
       if (pairDiff.length && loadDiffs.length < 12) loadDiffs.push({ label: `year${yearIndex + 1}-pair-after-load`, pairs: pairDiff.slice(0, 4) });
       fCheck.tick(); cCheck.tick();
     }
+    // Read-only final observations belong to this horizon only. The live
+    // checker and earlier receipts must not be changed by later years.
+    while (checkpoint < yearsList.length && ticks >= Math.ceil(yearsList[checkpoint] * TICKS_PER_YEAR)) {
+      const years = yearsList[checkpoint++];
+      const finalDiffs = structuredClone(diffs);
+      if (!free.villagers.length) finalDiffs.push({ label: 'population-extinct' });
+      const snapFree = projectSimulation(free), snapChal = projectSimulation(chal);
+      const finalDiff = diffSnapshots(snapFree, snapChal);
+      if (finalDiff.length) finalDiffs.push({ label: 'final', pairs: finalDiff.slice(0, 6) });
+      const idleMax = Math.max(0, ...[...fCheck.idleMax.values(), ...cCheck.idleMax.values()]);
+      const unfilledMax = Math.max(0, ...[...fCheck.unfilledMax.values(), ...cCheck.unfilledMax.values()]);
+      const result = {
+        years, seed, ticks,
+        built: structuredClone(built), diffs: finalDiffs, loadDiffs: structuredClone(loadDiffs),
+        freeSeen: structuredClone(fCheck.seen), chalSeen: structuredClone(cCheck.seen),
+        freeClean: clean(fCheck.seen), chalClean: clean(cCheck.seen),
+        idleMax, unfilledMax, winterMin: { ...winterMin },
+        final: {
+          time: free.gameTime, year: free.year, season: free.seasonIndex + 1,
+          pop: free.villagers.length, popCap: free.popCap(), food: +free.resources.food.toFixed(2),
+          wood: +free.resources.wood.toFixed(2), firewood: +free.resources.firewood.toFixed(2),
+          stone: +free.resources.stone.toFixed(2), rawGrain: +(free.resources.rawGrain || 0).toFixed(2),
+          tools: +free.resources.tools.toFixed(2), buildings: free.buildings.length, lots: free.groundLots.length,
+          deliveries: Object.fromEntries(Object.entries(free.deliveries).map(([k, v]) => [k, +v.toFixed(2)])),
+        },
+      };
+      result.elapsedMs = Date.now() - started;
+      yield result;
+    }
   }
-  if (!free.villagers.length) diffs.push({ label: 'population-extinct' });
-  const snapFree = projectSimulation(free), snapChal = projectSimulation(chal);
-  const finalDiff = diffSnapshots(snapFree, snapChal);
-  if (finalDiff.length) diffs.push({ label: 'final', pairs: finalDiff.slice(0, 6) });
-  const idleMax = Math.max(0, ...[...fCheck.idleMax.values(), ...cCheck.idleMax.values()]);
-  const unfilledMax = Math.max(0, ...[...fCheck.unfilledMax.values(), ...cCheck.unfilledMax.values()]);
-  return {
-    years, seed, ticks, built, diffs, loadDiffs,
-    freeSeen: fCheck.seen, chalSeen: cCheck.seen,
-    freeClean: clean(fCheck.seen), chalClean: clean(cCheck.seen),
-    idleMax, unfilledMax, winterMin,
-    final: {
-      time: free.gameTime, year: free.year, season: free.seasonIndex + 1,
-      pop: free.villagers.length, popCap: free.popCap(), food: +free.resources.food.toFixed(2),
-      wood: +free.resources.wood.toFixed(2), firewood: +free.resources.firewood.toFixed(2),
-      stone: +free.resources.stone.toFixed(2), rawGrain: +(free.resources.rawGrain || 0).toFixed(2),
-      tools: +free.resources.tools.toFixed(2), buildings: free.buildings.length, lots: free.groundLots.length,
-      deliveries: Object.fromEntries(Object.entries(free.deliveries).map(([k, v]) => [k, +v.toFixed(2)])),
-    },
-  };
 }
 
 export function run(boot, check, args) {
@@ -254,11 +265,14 @@ export function run(boot, check, args) {
   const only = opt('only');
   const names = { 1: 'short', 5: 'medium', 10: 'long' };
   const results = [];
-  for (const years of yearsList) {
-    if (only && !only.split(',').includes(String(years))) continue;
-    const started = Date.now();
-    const r = runScale(boot, years, seed);
-    r.elapsedMs = Date.now() - started;
+  const chosen = yearsList.filter(years => !only || only.split(',').includes(String(years)));
+  // A nonascending/custom list retains its original fresh-run semantics.
+  // Ascending horizons share only the exact deterministic prefix, each still
+  // receiving the original final checks and the cumulative elapsed time.
+  const ascending = !only && chosen.every((years, i) => i === 0 || years > chosen[i - 1]);
+  const batches = ascending ? [chosen] : chosen.map(years => [years]);
+  for (const batch of batches.filter(b => b.length)) for (const r of runScales(boot, batch, seed)) {
+    const years = r.years;
     results.push(r);
     const tag = names[years] || `${years}y`;
     // 默认聚落资源有限，允许后续建筑在观察窗口内继续攒材料（列表记录已建成尝试）；
