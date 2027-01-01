@@ -1,12 +1,13 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Frosthold · 真实地图测绘</title>
 <style>
 :root{color-scheme:dark;--bg:#142323;--panel:#1c3030;--card:#263b39;--ink:#f2ebd9;--muted:#adc1b9;--line:#53665d;--gold:#e5bd77;--water:#427c94;--forest:#42694b;--grass:#758563;--rock:#8a8a80}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5}header{padding:22px clamp(14px,3vw,44px);border-bottom:1px solid var(--line);background:linear-gradient(120deg,#233e38,#142323)}h1{font-weight:650;margin:0 0 5px;font-size:25px;letter-spacing:.02em}h2,h3{margin:0 0 8px;font-size:16px}h3{font-size:14px;color:var(--gold)}p{margin:0 0 10px}small,.muted{color:var(--muted)}.sub{font-size:14px;color:var(--muted)}main{max-width:1460px;margin:auto;padding:18px clamp(10px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,1fr);gap:14px}section{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:15px;min-width:0}.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:end;margin-bottom:12px}.controls label{flex:1 1 125px;display:grid;gap:3px;color:var(--muted);font-size:12px}select,button{background:#243a39;color:var(--ink);border:1px solid #647972;border-radius:6px;padding:9px;font-size:14px;min-width:0;max-width:100%;cursor:pointer}select:focus,button:focus,canvas:focus{outline:2px solid var(--gold);outline-offset:2px}canvas{width:100%;max-width:840px;display:block;margin:auto;aspect-ratio:1;image-rendering:auto;background:#172725;border:1px solid #657a70;border-radius:6px;cursor:crosshair}.mapWrap{width:100%;display:flex;justify-content:center}.legend{display:grid;gap:6px;margin:9px 0 4px}.scale{height:14px;border:1px solid #98ada5;border-radius:4px;background:linear-gradient(90deg,#32598f,#59a6a5,#efc879)}.scalelabels{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}.states,.terrain{display:flex;gap:8px 12px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}.chip{width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:4px;border:1px solid #b1c9be}.unknown{background:repeating-linear-gradient(45deg,#38434b,#38434b 3px,#82909b 4px,#82909b 5px)}.unreachable{background:repeating-linear-gradient(-45deg,#93502f,#93502f 3px,#efb272 4px,#efb272 5px)}.illegal{background:repeating-linear-gradient(45deg,#523943,#523943 2px,#b8738a 3px,#b8738a 4px)}.unmeasured{background:#364643;border-style:dashed}.card{padding:11px;background:var(--card);border-radius:8px;margin-bottom:10px}.badge{display:inline-block;padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--gold);font-size:12px;margin-bottom:7px}.details{display:grid;gap:8px}.kv{display:grid;grid-template-columns:minmax(95px,.6fr) minmax(0,1fr);gap:4px 8px;border-bottom:1px solid #53665d;padding-bottom:5px}.kv dt{margin:0;color:var(--muted);overflow-wrap:anywhere;font-size:12px}.kv dd{margin:0;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.unit{font-size:12px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d2ded6;font-family:ui-monospace,monospace;font-size:12px;line-height:1.45;margin:8px 0 0;max-height:440px;overflow:auto}details{margin:8px 0}summary{cursor:pointer;color:#e3cc9f}footer{padding:0 22px 18px;color:var(--muted);font-size:12px}.warn{border-left:3px solid #e4b46a;background:#3c3629;padding:8px 10px;color:#f1d9ac;margin:8px 0}.kbd{font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.stat{font-size:20px;font-weight:650;color:#fff4d7}.footnote{font-size:12px;color:var(--muted);margin-top:9px}@media(max-width:780px){main{grid-template-columns:1fr}.controls label{flex-basis:45%}header{padding:13px}section{padding:11px}}
-</style></head><body><header><h1>Frosthold · 真实地图测绘</h1><p class="sub">单指标观察 · 资源潜力、实际可达与经营证据分开。未验证的净收益不会显示成颜色评分。</p></header><main><section><div class="controls"><label>真实世界<select id="world"></select></label><label>建筑类型<select id="layer"></select></label><label>证据图层<select id="dimension"><option value="resource">资源潜力</option><option value="access">实际可达 / 路径及模型</option><option value="net">净经营收益 / 未知</option></select></label><label>指标（原始单位）<select id="metric"></select></label><label>旋转<select id="rotation"><option value="any">任意（第一条实测旋转）</option><option value="0">0°</option><option value="1">90°</option><option value="2">180°</option><option value="3">270°</option></select></label></div><div class="card" id="metricInfo"></div><div class="mapWrap"><canvas id="map" width="760" height="760" tabindex="0" role="img" aria-label="真实地图格和候选锚点，使用箭头移动选择"></canvas></div><div class="kbd"><span id="coords" class="muted">选择一个网格</span><span><button id="prev" aria-label="上一个候选">上一个</button> <button id="next" aria-label="下一个候选">下一个</button></span></div><div class="legend" id="legend"><div id="scaleBar" class="scale"></div><div class="scalelabels"><span id="min"></span><span id="max"></span></div><small id="rangeText"></small></div><div class="states"><span><i class="chip unknown"></i>未知值</span><span><i class="chip unreachable"></i>不可达</span><span><i class="chip illegal"></i>不合法</span><span><i class="chip unmeasured"></i>未测/无对应旋转</span></div><div class="terrain" style="margin-top:9px"><span><i class="chip" style="background:#758563"></i>草地</span><span><i class="chip" style="background:#42694b"></i>森林</span><span><i class="chip" style="background:#427c94"></i>水域</span><span><i class="chip" style="background:#8a8a80"></i>岩石</span><span><i class="chip" style="background:#352c27"></i>建筑/工地</span><span>• 树木分布</span><span style="color:#fff4d7">白框＝选定 footprint</span><span style="color:#aff5ff">青线＝当前所选路径指标的实测网格路线</span></div><p class="footnote">世界 X 向右、Z 向下；着色小方块对应游戏原生世界坐标的候选锚点，不是建筑中心。旋转决定实际占地；可点击格子复核。</p></section>
-<section><h2>位置与计算明细</h2><div id="worldFacts" class="card"></div><div id="detail"></div><details open><summary>关键位置与联合候选</summary><div id="highlights"></div><div id="pairs"></div></details><details open><summary>证据来源与模型限制</summary><pre id="evidence"></pre></details><details><summary>当前层原始声明与假设</summary><pre id="layerMeta"></pre></details></section></main><footer>本文件包含原始测绘 JSON；没有接入新模拟器，也没有在线资源。显示值依数据契约，缺失的值不会转换为 0。</footer>
+[hidden]{display:none!important}.studyLegend{margin:9px 0;display:flex;gap:6px 12px;flex-wrap:wrap;color:var(--muted);font-size:12px}.studyLegend b{color:var(--ink)}.studySummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+</style></head><body><header><h1>Frosthold · 真实地图测绘</h1><p class="sub" id="nativeSubtitle">单指标观察 · 资源潜力、实际可达与经营证据分开。未验证的净收益不会显示成颜色评分。</p><p id="studySubtitle" class="sub" hidden>公寓入口对照 · 固定布局下比较居民与搬运的静态路径，不是运行时通勤、拥堵或经济指标。</p></header><main><section><div class="controls"><label id="sourceControl" hidden>数据来源 / 类型<select id="source"></select></label><label><span id="worldLabel">真实世界</span><select id="world"></select></label><label id="popControl" hidden>人口<select id="population"></select></label><label id="scenarioControl" hidden>入口方案<select id="scenario"></select></label><label id="flowControl" hidden>道路权重<select id="flow"><option value="resident">居民负荷（人）</option><option value="cargo">搬运负荷（趟）</option></select></label><label id="layerControl">建筑类型<select id="layer"></select></label><label id="dimensionControl">证据图层<select id="dimension"><option value="resource">资源潜力</option><option value="access">实际可达 / 路径及模型</option><option value="net">净经营收益 / 未知</option></select></label><label id="metricControl">指标（原始单位）<select id="metric"></select></label><label id="rotationControl">旋转<select id="rotation"><option value="any">任意（第一条实测旋转）</option><option value="0">0°</option><option value="1">90°</option><option value="2">180°</option><option value="3">270°</option></select></label></div><div class="card" id="metricInfo"></div><div class="mapWrap"><canvas id="map" width="760" height="760" tabindex="0" role="img" aria-label="地图网格，使用箭头移动选择"></canvas></div><div class="kbd"><span id="coords" class="muted">选择一个网格</span><span><button id="prev" aria-label="上一个候选">上一个</button> <button id="next" aria-label="下一个候选">下一个</button></span></div><div class="legend" id="legend"><div id="scaleBar" class="scale"></div><div class="scalelabels"><span id="min"></span><span id="max"></span></div><small id="rangeText"></small></div><div class="studyLegend" id="studyLegend" hidden><span><i class="chip" style="background:#94705a"></i>公寓 footprint</span><span><i class="chip" style="background:#786d56"></i>现有道路 / 桥</span><span style="color:#a9def1">◇ 仓库投递环</span><span style="color:#b7ffbb">○ 居民门</span><span style="color:#ffe39a">□ 搬运门</span><span style="color:#ffa89d">× 不可达入口</span><span><i class="chip" style="background:#427c94"></i>水域</span><span><i class="chip" style="background:#8a8a80"></i>岩石</span><span style="color:#dceaa7">• 原有成树</span><span><b>线宽</b>＝所选道路负荷；<b>白框</b>＝所选格</span></div><div class="states" id="nativeStates"><span><i class="chip unknown"></i>未知值</span><span><i class="chip unreachable"></i>不可达</span><span><i class="chip illegal"></i>不合法</span><span><i class="chip unmeasured"></i>未测/无对应旋转</span></div><div class="terrain" id="nativeTerrain" style="margin-top:9px"><span><i class="chip" style="background:#758563"></i>草地</span><span><i class="chip" style="background:#42694b"></i>森林</span><span><i class="chip" style="background:#427c94"></i>水域</span><span><i class="chip" style="background:#8a8a80"></i>岩石</span><span><i class="chip" style="background:#352c27"></i>建筑/工地</span><span>• 树木分布</span><span style="color:#fff4d7">白框＝选定 footprint</span><span style="color:#aff5ff">青线＝当前所选路径指标的实测网格路线</span></div><p class="footnote" id="nativeFootnote">世界 X 向右、Z 向下；着色小方块对应游戏原生世界坐标的候选锚点，不是建筑中心。旋转决定实际占地；可点击格子复核。</p></section>
+<section><h2>位置与计算明细</h2><div id="worldFacts" class="card"></div><section id="studySummary" hidden></section><div id="detail"></div><details id="nativeHighlights" open><summary>关键位置与联合候选</summary><div id="highlights"></div><div id="pairs"></div></details><details open><summary>证据来源与模型限制</summary><pre id="evidence"></pre></details><details><summary>当前层原始声明与假设</summary><pre id="layerMeta"></pre></details></section></main><footer>本文件包含原始测绘 JSON；没有接入新模拟器，也没有在线资源。显示值依数据契约，缺失的值不会转换为 0。</footer>
 <script type="application/json" id="survey-data">SURVEY_DATA_SLOT</script>
 <script id="survey-ui">
 'use strict';
-const maps=JSON.parse(document.getElementById('survey-data').textContent),$=id=>document.getElementById(id);const worldSel=$('world'),layerSel=$('layer'),metricSel=$('metric'),dimensionSel=$('dimension'),rotSel=$('rotation'),canvas=$('map'),ctx=canvas.getContext('2d');
+const documents=JSON.parse(document.getElementById('survey-data').textContent),maps=documents.filter(m=>m.schema==='frosthold-spatial-survey-v1'),studies=documents.filter(m=>m.schema==='frosthold-apartment-access-v1'),$=id=>document.getElementById(id);const worldSel=$('world'),layerSel=$('layer'),metricSel=$('metric'),dimensionSel=$('dimension'),rotSel=$('rotation'),canvas=$('map'),ctx=canvas.getContext('2d');
 const fmt=v=>v===null||v===undefined?'未知':typeof v==='number'?(Number.isInteger(v)?String(v):String(Number(v.toPrecision(6)))):typeof v==='boolean'?(v?'是':'否'):typeof v==='string'?v:JSON.stringify(v);
 const labels={lumber:'护林 / 伐木',gather:'采集',warehouse:'工业仓储',fisher:'捕鱼',hunter:'狩猎',mine:'矿场'};
 const terrainColors={grass:'#758563',forest:'#42694b',water:'#427c94',rock:'#8a8a80'};
@@ -47,7 +48,125 @@ let detailListsKey=null;
 function showHighlights(){const m=model.m,e=layerEntry(m,model.k),key=worldSel.value+'|'+model.k;if(detailListsKey===key)return;detailListsKey=key;const h=m.highlights??e?.highlights,rows=Array.isArray(h)?h:[],container=$('highlights');container.textContent='';if(!h){container.textContent='未提供关键位置。';}else if(!rows.length){const pre=document.createElement('pre');pre.textContent=JSON.stringify(h,null,2);container.append(pre);}else for(const v of rows){const c=document.createElement('div');c.className='card';const title=document.createElement('h3');title.textContent=v.label||v.title||v.name||v.id||'关键位置';c.append(title);const id=v.siteId||v.id||v.site?.id;siteButton(c,id,'定位');if(v.reason){const p=document.createElement('p');p.textContent=fmt(v.reason);c.append(p);}block(c,'关键点原始记录',v);container.append(c);}const ps=$('pairs');ps.textContent='';const pairs=m.pairs??e?.pairs;if(!Array.isArray(pairs)){const p=document.createElement('p');p.className='muted';p.textContent='未提供联合候选，不能把单点结果相加。';ps.append(p);return;}for(const pair of pairs){const c=document.createElement('div');c.className='card';const h=document.createElement('h3');h.textContent='联合候选 · '+(labels[pair.type]||pair.type||'');c.append(h);siteButton(c,pair.firstSiteId,'位置 A');siteButton(c,pair.secondSiteId,'位置 B');for(const [k,label] of Object.entries({firstTreeCount:'A 树数',secondTreeCount:'B 树数',intersectionCount:'重叠树数',unionCount:'合计去重树数',secondUniqueCount:'B 独有树数'}))appendKV(c,label,pair[k]==null?null:fmt(pair[k])+' 棵');appendKV(c,'净木产出 / 经营收益',pair.netWoodYield??null);if(pair.reason){const p=document.createElement('p');p.className='warn';p.textContent=fmt(pair.reason);c.append(p);}block(c,'联合候选完整树 ID 与计算依据',pair);ps.append(c);}}
 function detail(){const el=$('detail');el.textContent='';if(selection==null||!model.byCell.has(selection)){$('coords').textContent='选择一个网格查看真实数据';const p=document.createElement('p');p.className='muted';p.textContent='点击地图上的方块，或使用箭头键移动格子，查看该格实际资源与建筑候选原值。';el.append(p);return;}const {c,s,list,state,knownLegalRot}=model.byCell.get(selection);const anchor=[Math.round(c.wx),Math.round(c.wz)];$('coords').textContent=`格 #${c.cell} · 表格(${c.x},${c.z}) · 锚点(${anchor.join(',')})`;const card=document.createElement('div');card.className='card';const title=document.createElement('h3');title.textContent='锚点 ('+anchor.join(', ')+')';card.append(title);appendKV(card,'网格中心',[c.wx,c.wz]);appendKV(card,'地形',c.type);appendKV(card,'当前通行',c.walkable);appendKV(card,'树木原始记录',c.trees);appendKV(card,'现有建筑 ID',c.buildId);const stateText={value:'有实测值',terrain:'实测候选',unknown:'未知（未证实）',unreachable:'不可达（实际通行字段）',illegal:'不合法（明确判定/完整扫描无该旋转）',unmeasured:'未实测或无对应旋转'};appendKV(card,'状态',stateText[state]);if(!s){const p=document.createElement('p');p.className='warn';p.textContent=knownLegalRot?'该旋转可能合法，但没有该旋转的测算记录。':state==='illegal'?'该层声明完整扫描，未提供当前旋转的合法候选。':'数据未提供该位置候选，不能判断其合法性或经济价值。';card.append(p);el.append(card);block(el,'该地图格原始 JSON',c);return;}appendKV(card,'候选 ID',s.id);appendKV(card,'显示旋转',rotSel.value==='any'?s.rot*90+'°':Number(rotSel.value)*90+'°');appendKV(card,'实测规范旋转',s.rot*90+'°（同 footprint 的合法旋转共享此记录）');appendKV(card,'已知合法旋转',s.legalRotations?.map(v=>v*90+'°')??list.map(v=>v.rot*90+'°'));appendKV(card,'footprint 网格索引',s.footprint);appendKV(card,'实际通行判断',siteReach(s));if(model.metric){const value=get(s,model.metric.key);const label=document.createElement('div');label.className='stat';label.textContent=fmt(value)+(typeof value==='number'?' '+model.metric.unit:'');card.append(label);appendKV(card,'计算字段',model.metric.key);if(value==null){const p=document.createElement('p');p.className='warn';p.textContent='当前指标没有已验证数值。请看原始记录中的假设、原因，不能用 0 填补。';card.append(p);}}if(model.k==='warehouse'){const p=document.createElement('p');p.className='warn';p.textContent='仓库只显示历史原型的理想重载路线模型，未付费建成、未实际入仓；产地节约不是完整产业链净收益。黄点为原存档真实地面木批次（重合点标批数）。';card.append(p);if(s.access?.blocked&&s.access?.fallback)appendKV(card,'入口实际状态','样本设计入口阻塞，几何查询采用兜底入口（不代表最新正式规则）');}el.append(card);if(model.k==='warehouse'){const w=layerEntry(model.m,model.k),v=s.warehouse||{},lotCard=document.createElement('div');lotCard.className='card';const h=document.createElement('h3');h.textContent='逐批路线边界（理想重载人秒，不是实测工时）';lotCard.append(h);for(let i=0;i<(w?.lotIds||[]).length;i++){const q=x=>x===null?'不可达':x===undefined?'未测':fmt(x);appendKV(lotCard,'批 #'+w.lotIds[i]+' @ '+fmt(w.lotPositions?.[i]),'原中央 '+q(w.baselineDepot?.[i])+' ｜拟建后中央 '+q(v.postBuildDepot?.[i])+' ｜假想仓 '+q(v.outputToWh?.[i]));}el.append(lotCard);}
  for(const [name,group] of Object.entries(s)){if(!group||typeof group!=='object'||Array.isArray(group))continue;const b=document.createElement('div');b.className='card';const h=document.createElement('h3');h.textContent=name==='forest'?'森林资源与配额':name==='access'?'真实可达与路径':name==='warehouse'?'仓储机制/界限':name;b.append(h);for(const [key,v] of Object.entries(group))appendKV(b,key,v);el.append(b);}block(el,'该位置的完整原始计算/假设/证据 JSON',s);block(el,'该地图格原始 JSON',c);}
-function selectCell(k){if(model.byCell.has(k)){selection=k;redraw();}}
-canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),g=model.geom,u=(e.clientX-r.left)*canvas.width/r.width,v=(e.clientY-r.top)*canvas.height/r.height,x=Math.floor((u-g.ox)/g.cell),z=Math.floor((v-g.oz)/g.cell);if(x>=0&&x<g.w&&z>=0&&z<g.h)selectCell(z*g.w+x);});canvas.addEventListener('keydown',e=>{const g=model.geom,k=selection??0;let d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-g.w,ArrowDown:g.w}[e.key];if(d!==undefined){e.preventDefault();selectCell(Math.max(0,Math.min(g.w*g.h-1,k+d)));}});function nav(d){const keys=[...model.byCell.values()].filter(x=>x.s).map(x=>x.c.cell);if(!keys.length)return;const pos=keys.indexOf(selection);selectCell(keys[((pos<0?(d>0?-1:0):pos)+d+keys.length)%keys.length]);}$('prev').onclick=()=>nav(-1);$('next').onclick=()=>nav(1);
-for(let i=0;i<maps.length;i++){const m=maps[i];opt(worldSel,String(i),`${m.world.width}×${m.world.height} · seed ${m.world.seed} · t=${fmt(m.world.time)} · ${shortSource(m)}${evidenceHead(m)?' / 历史证据 '+evidenceHead(m).slice(0,8):''}${m.world.experimentalSize?' · 实验尺寸':''}`);}worldSel.onchange=mapUpdate;layerSel.onchange=layerUpdate;metricSel.onchange=redraw;dimensionSel.onchange=metricUpdate;rotSel.onchange=redraw;mapUpdate();
+ const sourceSel=$('source'),popSel=$('population'),scenarioSel=$('scenario'),flowSel=$('flow');
+ const isStudy=()=>sourceSel.value==='study', selectedStudy=()=>studies[Number(worldSel.value)||0];
+ const selectedLayout=()=>selectedStudy().layouts.find(l=>String(l.pop)===popSel.value);
+ const modeWorld={};
+ function sourceUpdate(){
+  const study=isStudy();
+  for(const id of ['popControl','scenarioControl','flowControl','studySubtitle','studyLegend','studySummary'])$(id).hidden=!study;
+  for(const id of ['layerControl','dimensionControl','metricControl','rotationControl','nativeSubtitle','legend','nativeStates','nativeTerrain','nativeFootnote','nativeHighlights'])$(id).hidden=study;
+  $('worldLabel').textContent=study?'研究种子':'真实世界';
+  $('prev').textContent=study?'上一入口':'上一个';$('next').textContent=study?'下一入口':'下一个';
+  $('prev').setAttribute('aria-label',study?'上一个入口':'上一个候选');$('next').setAttribute('aria-label',study?'下一个入口':'下一个候选');
+  const options=(study?studies:maps).map((m,i)=>[String(i),study
+   ?`${m.parameters.size}×${m.parameters.size} · seed ${m.parameters.seed} · ${m.parameters.path??'grid'}`
+   :`${m.world.width}×${m.world.height} · seed ${m.world.seed} · t=${fmt(m.world.time)} · ${shortSource(m)}${evidenceHead(m)?' / 历史证据 '+evidenceHead(m).slice(0,8):''}${m.world.experimentalSize?' · 实验尺寸':''}`]);
+  optionReset(worldSel,options,modeWorld[sourceSel.value]);worldUpdate();
+ }
+ function worldUpdate(){
+  modeWorld[sourceSel.value]=worldSel.value;
+  if(!isStudy()){mapUpdate();return;}
+  optionReset(popSel,selectedStudy().parameters.pops.map(p=>[String(p),p+' 人']),popSel.value);studyPopUpdate();
+ }
+ function studyPopUpdate(){
+  optionReset(scenarioSel,selectedLayout().scenarios.map(s=>[s.id,s.label]),scenarioSel.value);studyScenarioUpdate();
+ }
+ function studyScenarioUpdate(){selection=null;studyRedraw()}
+ const studyTerrain={'.':['陆地','#758563'],'#':['岩石','#8a8a80'],'~':['水域','#427c94'],'B':['原有建筑','#352c27'],'=':['现有道路','#786d56'],'+':['现有桥','#a58c6d']};
+ const studyStats={pop:['目标人口','人'],placedBuildings:['公寓数量','栋'],unhoused:['未安置居民','人'],footprintCells:['公寓占地','格'],routeCells:['共同道路网络','格'],residentRouteCells:['居民道路网络','格'],newRoadCells:['新道路格','格'],residentSteps:['居民步数合计','人·步'],meanResidentSteps:['平均居民步数','步/人'],meanResidentPathCost:['平均居民路径代价','代价单位/人'],peakEntranceResidentLoad:['入口峰值居民负荷','人'],peakRoadResidentLoad:['道路格峰值居民负荷','人'],peakRoadCargoTrips:['道路格峰值搬运负荷','趟'],cargoPathCost:['搬运路径代价合计','趟·代价单位'],cargoTripsServed:['搬运可达趟数','趟'],cargoTripsUnserved:['搬运不可达趟数','趟'],extraCargoRoadCells:['搬运附加道路格','格'],cargoSteps:['搬运步数合计','趟·步'],residentsUnserved:['未服务居民','人']};
+ const withUnit=(v,unit)=>v==null?null:fmt(v)+' '+unit;
+ function studyRedraw(){
+  const m=selectedStudy(),{parameters:p,map}=m,layout=selectedLayout(),scenario=layout.scenarios.find(s=>s.id===scenarioSel.value),size=p.size;
+  const side=canvas.width,pad=24,cell=(side-2*pad)/size,geom={cell,ox:pad,oz:pad,w:size,h:size},ring=new Set(map.depotRing);
+  const byCell=new Map(Array.from({length:size*size},(_,k)=>{
+   const x=k%size,z=Math.floor(k/size);
+   return [k,{c:{cell:k,x,z},terrain:map.terrain[z][x],forest:map.forest[z][x]==='f',depot:ring.has(k),entries:[],building:null,road:null}];
+  }));
+  for(const [i,[x,z,rot]] of layout.buildings.entries()){
+   const [w,d]=rot%2?[p.d,p.w]:[p.w,p.d];
+   for(let dz=0;dz<d;dz++)for(let dx=0;dx<w;dx++)byCell.get((z+dz)*size+x+dx).building=i;
+  }
+  for(const e of scenario.entries)if(e[0]!==null)byCell.get(e[0]).entries.push(e);
+  for(const r of scenario.routes)byCell.get(r[0]).road=r;
+  model={m,layout,scenario,geom,byCell};
+  const routeIndex=flowSel.value==='cargo'?3:2,unit=routeIndex===3?'趟':'人',roadColor=routeIndex===3?'#ffce77':'#98efff';
+  let maxLoad=0;for(const s of layout.scenarios)for(const r of s.routes)maxLoad=Math.max(maxLoad,r[routeIndex]);
+  const center=k=>[pad+(k%size+.5)*cell,pad+(Math.floor(k/size)+.5)*cell];
+  ctx.clearRect(0,0,side,side);ctx.fillStyle='#172725';ctx.fillRect(0,0,side,side);
+  for(const {c,terrain,forest,building} of byCell.values()){
+   const [x,y,a,b]=rectFor(c,geom);
+   ctx.fillStyle=building!==null?'#94705a':studyTerrain[terrain][1];ctx.fillRect(x,y,a,b);
+   ctx.lineWidth=.5;ctx.strokeStyle='#17272577';ctx.strokeRect(x,y,a,b);
+   if(forest){ctx.fillStyle='#dceaa7';ctx.beginPath();ctx.arc(x+a*.18,y+b*.18,Math.max(1,Math.min(2.4,a*.1)),0,Math.PI*2);ctx.fill();}
+  }
+  for(const [i,[x,z,rot]] of layout.buildings.entries()){
+   const [w,d]=rot%2?[p.d,p.w]:[p.w,p.d];
+   ctx.strokeStyle='#f2c4a2';ctx.lineWidth=1;ctx.strokeRect(pad+x*cell,pad+z*cell,w*cell,d*cell);
+   if(cell*w>=22){ctx.textAlign='center';ctx.font='bold 10px system-ui';ctx.fillStyle='#fff0d5';ctx.fillText('#'+(i+1),pad+(x+w/2)*cell,pad+(z+d/2)*cell+3);}
+  }
+  ctx.lineCap='round';
+  for(const r of scenario.routes){
+   const [k,parent]=r,load=r[routeIndex],a=center(k);
+   ctx.strokeStyle=load?roadColor:'#a7b4ac';ctx.fillStyle=ctx.strokeStyle;
+   ctx.lineWidth=load?Math.min(cell*.76,1.3+cell*.55*Math.sqrt(load/Math.max(1,maxLoad))):Math.min(cell*.25,1.2);
+   if(parent>=0){ctx.setLineDash(load?[]:[2,2]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...center(parent));ctx.stroke();}
+   else{ctx.beginPath();ctx.arc(...a,ctx.lineWidth*.5,0,Math.PI*2);ctx.fill();}
+  }
+  ctx.setLineDash([]);ctx.lineCap='butt';
+  for(const k of ring){
+   const [x,z]=center(k),r=cell*.31;ctx.strokeStyle='#a9def1';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(x-r,z);ctx.lineTo(x,z-r);ctx.lineTo(x+r,z);ctx.lineTo(x,z+r);ctx.closePath();ctx.stroke();
+  }
+  for(const [k,{entries}] of byCell){
+   const [x,z]=center(k);
+   for(const [i,[, , , ,reachable,roles]] of entries.entries()){
+    const r=cell*(entries.length>1?.22:.32),u=x+(i-(entries.length-1)/2)*r*1.4;
+    ctx.lineWidth=Math.max(1.1,Math.min(2,cell*.12));ctx.fillStyle='#172725';
+    if(!reachable){ctx.fillRect(u-r,z-r,r*2,r*2);ctx.strokeStyle='#ffa89d';ctx.beginPath();ctx.moveTo(u-r,z-r);ctx.lineTo(u+r,z+r);ctx.moveTo(u-r,z+r);ctx.lineTo(u+r,z-r);ctx.stroke();continue;}
+    const cargo=roles?.includes('cargo'),resident=roles?.includes('worker');
+    if(cargo){ctx.strokeStyle='#ffe39a';ctx.fillRect(u-r,z-r,r*2,r*2);ctx.strokeRect(u-r,z-r,r*2,r*2);}
+    if(resident||!cargo){ctx.strokeStyle='#b7ffbb';ctx.beginPath();ctx.arc(u,z,r*(cargo?.65:1),0,Math.PI*2);if(!cargo)ctx.fill();ctx.stroke();}
+   }
+  }
+  if(selection!=null){const [x,y,a,b]=rectFor(byCell.get(selection).c,geom);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(x+.75,y+.75,a-1.5,b-1.5);}
+  ctx.font='12px system-ui';ctx.fillStyle='#b7c9be';ctx.textAlign='center';
+  for(let i=0;i<size;i+=Math.max(1,Math.ceil(size/9))){ctx.fillText(String(i),pad+(i+.5)*cell,pad-6);ctx.fillText(String(i),pad-12,pad+(i+.5)*cell+4);}
+  $('metricInfo').textContent=`${scenario.label} · 道路线宽按当前人口各方案统一范围（0–${maxLoad} ${unit}），虚线＝所选负荷为 0。权重不是流率或拥堵实测。`;
+  $('worldFacts').textContent=`种子 ${p.seed} · ${size}×${size} · 目标 ${layout.pop} 人 · ${p.w}×${p.d} 公寓 · ${p.beds} 床/栋 · 议事厅 ${p.hallBeds} 床 · ${p.path??'grid'} 路径。固定占地，不在查看器中重算。`;
+  const summary=$('studySummary'), h=document.createElement('h3'), grid=document.createElement('div');
+  h.textContent='方案原值 · '+scenario.label;grid.className='studySummary';summary.textContent='';summary.append(h,grid);
+  for(const [k,[label,u]] of Object.entries(studyStats))if(Object.hasOwn(scenario.summary,k))appendKV(grid,label,withUnit(scenario.summary[k],u));
+  const outside=scenario.entries.filter(e=>e[0]===null);
+  if(outside.length)appendKV(summary,'地图外入口（不可达，未绘入地图）',outside.map(e=>'公寓 #'+(e[1]+1)+' '+fmt(e[5])).join('；'));
+  $('evidence').textContent=JSON.stringify({schema:m.schema,parameters:p,source:m.source,evidence:m.evidence,depotRing:map.depotRing},null,2);
+  $('layerMeta').textContent=JSON.stringify({id:scenario.id,label:scenario.label,summary:scenario.summary},null,2);
+  studyDetail();
+ }
+ function studyDetail(){
+  const el=$('detail');el.textContent='';
+  if(selection==null){$('coords').textContent='选择格子（X 向右，Z 向下）';el.textContent='点击公寓、入口或道路格查看占地、所属楼栋、入口状态与道路原始负荷。';return;}
+  const {c,terrain,forest,depot,entries,building,road}=model.byCell.get(selection),card=document.createElement('div'),h=document.createElement('h3');
+  $('coords').textContent=`格 #${c.cell} · (${c.x}, ${c.z})`;
+  card.className='card';h.textContent=$('coords').textContent;card.append(h);el.append(card);
+  appendKV(card,'底图地形',studyTerrain[terrain][0]);appendKV(card,'原有成树 / 仓库投递环',`${fmt(forest)} / ${fmt(depot)}`);
+  if(building!==null){
+   const [x,z,rot,n]=model.layout.buildings[building];appendKV(card,'公寓 #'+(building+1),`左上角 (${x}, ${z}) · ${rot*90}° · ${n} 人`);
+   const own=model.scenario.entries.filter(e=>e[1]===building);
+   for(const e of own)appendKV(card,'所属入口',e[0]===null?`地图外 · 不可达 · ${fmt(e[5])}`:`格 #${e[0]} · ${e[4]?'可达':'不可达'} · ${fmt(e[5])}`);
+   block(card,'公寓原始记录 [x, z, rot, residents]',model.layout.buildings[building]);
+  }
+  for(const e of entries){
+   appendKV(card,`公寓 #${e[1]+1} 入口`,e[4]?'可达':'不可达');appendKV(card,'入口角色',e[5]);
+   appendKV(card,'入口居民负荷',withUnit(e[2],'人'));appendKV(card,'入口搬运负荷',withUnit(e[3],'趟'));
+   block(card,'入口原始记录 [cell, buildingIndex, residentLoad, cargoTrips, isReachable, roles]',e);
+  }
+  if(road){
+   appendKV(card,'道路格下一格',road[1]<0?'无':'格 #'+road[1]);appendKV(card,'道路居民负荷',withUnit(road[2],'人'));appendKV(card,'道路搬运负荷',withUnit(road[3],'趟'));
+   block(card,'道路原始记录 [cell, parent, residentLoad, cargoTrips]',road);
+  }
+ }
+ function selectCell(k){if(model.byCell.has(k)){selection=k;if(isStudy())studyRedraw();else redraw();}}
+canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),g=model.geom,u=(e.clientX-r.left)*canvas.width/r.width,v=(e.clientY-r.top)*canvas.height/r.height,x=Math.floor((u-g.ox)/g.cell),z=Math.floor((v-g.oz)/g.cell);if(x>=0&&x<g.w&&z>=0&&z<g.h)selectCell(z*g.w+x);});canvas.addEventListener('keydown',e=>{const g=model.geom,k=selection??0;let d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-g.w,ArrowDown:g.w}[e.key];if(d!==undefined){e.preventDefault();selectCell(Math.max(0,Math.min(g.w*g.h-1,k+d)));}});function nav(d){const keys=[...model.byCell.values()].filter(x=>isStudy()?x.entries.length:x.s).map(x=>x.c.cell);if(!keys.length)return;const pos=keys.indexOf(selection);selectCell(keys[((pos<0?(d>0?-1:0):pos)+d+keys.length)%keys.length]);}$('prev').onclick=()=>nav(-1);$('next').onclick=()=>nav(1);
+ if(maps.length)opt(sourceSel,'survey','原生地图测绘');if(studies.length)opt(sourceSel,'study','公寓入口对照实验');$('sourceControl').hidden=!(maps.length&&studies.length);
+ sourceSel.onchange=sourceUpdate;worldSel.onchange=worldUpdate;popSel.onchange=studyPopUpdate;scenarioSel.onchange=studyScenarioUpdate;flowSel.onchange=studyRedraw;layerSel.onchange=layerUpdate;metricSel.onchange=redraw;dimensionSel.onchange=metricUpdate;rotSel.onchange=redraw;sourceUpdate();
 </script></body></html>

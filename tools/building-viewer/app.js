@@ -18,6 +18,7 @@ const VIEWER_SUPPLEMENT_DEFS = {
 };
 for (const [t, d] of Object.entries(VIEWER_SUPPLEMENT_DEFS)) if (!buildingDefs[t]) buildingDefs[t] = d;
 installUpgradePrototypes();
+installApartmentPrototype();
 function viewerDef(type) {
   return buildingDefs[type] || { label: type, w: 2, d: 2 };
 }
@@ -34,7 +35,7 @@ const VIEWER_SEASONS = {
 };
 const viewerState = {
   type: 'house', variant: '', rot: 0, progress: 1, season: 'spring',
-  outline: true, grid: true, ground: true, shadow: true, ui: true, bgOverride: null,
+  outline: true, grid: true, ground: true, shadow: true, access: true, ui: true, bgOverride: null,
 };
 
 const stageEl = document.getElementById('stage');
@@ -83,6 +84,41 @@ const gridMat = new THREE.LineBasicMaterial({ color: 0x3d4a3c, transparent: true
 let gridKey = '';
 let model = null;
 
+// Access tiles are scene overlays, never traversed as part of the building geometry.
+const accessGroup = new THREE.Group();
+scene.add(accessGroup);
+const accessBaseMaterial = new THREE.MeshBasicMaterial({ color: 0x26333b, toneMapped: false });
+const accessArrowMaterial = new THREE.MeshBasicMaterial({ color: 0xf4eee0, toneMapped: false });
+const accessRoles = {
+  worker: { material: new THREE.MeshBasicMaterial({ color: 0x52decc, toneMapped: false }), geometry: new THREE.CylinderGeometry(.108, .108, .014, 20) },
+  cargo: { material: new THREE.MeshBasicMaterial({ color: 0xffbd59, toneMapped: false }), geometry: boxGeo(.188, .014, .188) },
+};
+const accessArrow = new THREE.ConeGeometry(.088, .15, 3).rotateX(-Math.PI / 2);
+
+function rebuildAccessMarkers() {
+  accessGroup.clear();
+  accessGroup.position.copy(model.position);
+  accessGroup.rotation.copy(model.rotation);
+  const variant = getBuildingVariants(viewerState.type).find(v => v.key === viewerState.variant);
+  for (const point of variant?.accessPoints ?? []) {
+    const marker = new THREE.Group();
+    marker.position.set(point.x, .045, point.z);
+    marker.rotation.y = point.z > 0 ? 0 : Math.PI;
+    marker.userData.accessPoint = point;
+    marker.add(new THREE.Mesh(boxGeo(.58, .045, .55), accessBaseMaterial));
+    const arrow = new THREE.Mesh(accessArrow, accessArrowMaterial);
+    arrow.position.set(0, .038, -.166);
+    marker.add(arrow);
+    point.roles.forEach((role, i) => {
+      const { geometry, material } = accessRoles[role];
+      const icon = new THREE.Mesh(geometry, material);
+      icon.position.set((i - (point.roles.length - 1) / 2) * .246, .03, .066);
+      marker.add(icon);
+    });
+    accessGroup.add(marker);
+  }
+}
+
 function syncGrid() {
   const def = viewerDef(viewerState.type);
   const rot = viewerState.rot;
@@ -121,6 +157,7 @@ function rebuildModel() {
   model = makeBuilding(type, 0, 0, viewerState.rot, 1, variant);
   scene.add(model);
   applyProgress();
+  rebuildAccessMarkers();
   syncGrid();
 }
 
@@ -181,7 +218,8 @@ function updateHud() {
   const stats = document.getElementById('stats');
   if (stats) stats.innerHTML = `面数 <b>${st.triangles.toLocaleString()}</b> · 网格 <b>${st.meshes}</b><br>` +
     `绘制调用 <b>${info.calls}</b> · 本帧三角 <b>${info.triangles.toLocaleString()}</b><br>` +
-    `占地 <b>${def.w}×${def.d}</b> · 方向 <b>${viewerState.rot * 90}°</b>`;
+    `占地 <b>${def.w}×${def.d}</b> · 方向 <b>${viewerState.rot * 90}°</b>` +
+    (viewerState.type === VIEWER_APARTMENT ? `<br>仅研究预览 · 假设床位 <b>${def.beds}</b>` : '');
   const badge = document.getElementById('badge');
   const variantLabel = getBuildingVariants(viewerState.type).find(v => v.key === viewerState.variant)?.label;
   if (badge) badge.textContent = `${variantLabel || def.label} · ${viewerState.rot * 90}° · ${Math.round(viewerState.progress * 100)}% · ${VIEWER_SEASONS[viewerState.season].label}` +
@@ -197,11 +235,13 @@ function renderFrame() {
 
 function exportPNG() {
   const prevBg = scene.background, gv = groundMesh.visible, gr = gridGroup.visible;
+  const av = accessGroup.visible;
   const prevOutline = viewerState.outline;
   scene.background = null;
   renderer.setClearColor(0x000000, 0);
   groundMesh.visible = false;
   gridGroup.visible = false;
+  accessGroup.visible = false;
   if (model) model.traverse(o => { if (o.isLineSegments && o.material === mats.outline) o.visible = prevOutline; });
   renderer.render(scene, camera);
   const url = renderer.domElement.toDataURL('image/png');
@@ -209,6 +249,7 @@ function exportPNG() {
   renderer.setClearColor(prevBg || 0x000000, 1);
   groundMesh.visible = gv;
   gridGroup.visible = gr;
+  accessGroup.visible = av;
   renderer.render(scene, camera);
   return url;
 }
@@ -221,13 +262,16 @@ for (const t of VIEWER_TYPES) {
   opt.value = t; opt.textContent = viewerDef(t).label + (t === 'stoneHouse' ? '' : `（${t}）`);
   selType.appendChild(opt);
 }
-// 变体下拉完全由注册表驱动（getBuildingVariants），不再在预览器里硬编码；默认项是「基础」。
+// 变体来自注册表；研究公寓只有三个具名方案，没有额外的「基础」选项。
 let variantOptionsKey = '';
 function syncVariantOptions(type) {
   if (variantOptionsKey === type) return;
   variantOptionsKey = type;
   const baseLabel = type === 'house' ? '木屋' : '基础';
-  const opts = [{ key: '', label: baseLabel }, ...getBuildingVariants(type)];
+  const variants = getBuildingVariants(type);
+  const opts = type === VIEWER_APARTMENT
+    ? VIEWER_APARTMENT_STUDY.variants.map(v => variants.find(o => o.key === v.id))
+    : [{ key: '', label: baseLabel }, ...variants];
   selVariant.replaceChildren(...opts.map(o => {
     const el = document.createElement('option');
     el.value = o.key; el.textContent = o.label;
@@ -245,6 +289,8 @@ function syncUI() {
   $('chkGrid').checked = viewerState.grid;
   $('chkGround').checked = viewerState.ground;
   $('chkShadow').checked = viewerState.shadow;
+  $('chkAccess').checked = viewerState.access;
+  $('accessLegend').hidden = viewerState.type !== VIEWER_APARTMENT;
   for (const b of document.querySelectorAll('#rotBtns button')) b.classList.toggle('on', Number(b.dataset.rot) === viewerState.rot);
   document.body.classList.toggle('no-ui', !viewerState.ui);
   updateHud();
@@ -261,10 +307,13 @@ function setOptions(opts = {}, { refit = null } = {}) {
   if (opts.grid !== undefined) viewerState.grid = !!opts.grid;
   if (opts.ground !== undefined) viewerState.ground = !!opts.ground;
   if (opts.shadow !== undefined) viewerState.shadow = !!opts.shadow;
+  if (opts.access !== undefined) viewerState.access = !!opts.access;
   if (opts.ui !== undefined) viewerState.ui = !!opts.ui;
   if (opts.bg !== undefined) viewerState.bgOverride = (opts.bg === null || opts.bg === '' || opts.bg === 'default') ? null : opts.bg;
   if (!VIEWER_TYPES.includes(viewerState.type)) viewerState.type = prevType;
-  if (!getBuildingVariants(viewerState.type).some(v => v.key === viewerState.variant)) viewerState.variant = '';
+  if (!getBuildingVariants(viewerState.type).some(v => v.key === viewerState.variant)) {
+    viewerState.variant = viewerState.type === VIEWER_APARTMENT ? VIEWER_APARTMENT_DEFAULT : '';
+  }
   const typeChanged = viewerState.type !== prevType || viewerState.variant !== prevVariant;
   const geomChanged = typeChanged || viewerState.rot !== prevRot || opts.force;
   applySeason();
@@ -275,6 +324,7 @@ function setOptions(opts = {}, { refit = null } = {}) {
     applyProgress();
     syncGrid();
   }
+  accessGroup.visible = viewerState.access;
   syncUI();
   renderFrame();
 }
@@ -289,6 +339,7 @@ $('chkOutline').addEventListener('change', () => setOptions({ outline: $('chkOut
 $('chkGrid').addEventListener('change', () => setOptions({ grid: $('chkGrid').checked }));
 $('chkGround').addEventListener('change', () => setOptions({ ground: $('chkGround').checked }));
 $('chkShadow').addEventListener('change', () => setOptions({ shadow: $('chkShadow').checked }));
+$('chkAccess').addEventListener('change', () => setOptions({ access: $('chkAccess').checked }));
 $('btnReset').addEventListener('click', () => { fitCamera(); renderFrame(); });
 $('btnExport').addEventListener('click', () => {
   const a = document.createElement('a');
@@ -316,6 +367,7 @@ const boot = {
   grid: boolParam(qp.get('grid'), true),
   ground: boolParam(qp.get('ground'), true),
   shadow: boolParam(qp.get('shadow'), true),
+  access: boolParam(qp.get('access'), true),
   ui: boolParam(qp.get('ui'), true),
   bg: qp.get('bg'),
 };
@@ -343,6 +395,12 @@ window.__viewer = {
   def: (type) => viewerDef(type),
   set: (opts, refit) => { setOptions(opts, { refit: refit === undefined ? null : refit }); return viewerState; },
   getState: () => ({ ...viewerState, stats: modelStats(), render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles } }),
+  // Read the drawn markers' world-space centres (including the model's odd-footprint offset).
+  accessMarkers: () => accessGroup.children.map(marker => {
+    const { x, z, roles, penalty } = marker.userData.accessPoint;
+    const world = marker.getWorldPosition(new THREE.Vector3());
+    return { x, z, roles: [...roles], penalty, world: { x: world.x, z: world.z }, visible: accessGroup.visible };
+  }),
   // geometry() 默认返回模型局部坐标（刚体旋转/平移前的构件相对关系）；
   // geometry({world:true}) 返回世界坐标并附带模型原点，供四向占地边界检查。
   geometry: (opts) => {

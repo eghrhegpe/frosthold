@@ -7,7 +7,17 @@ import {bootGame} from './game-api.mjs';
 const WORLD_LIMIT = 'WORLD_MAX_SIZE=36';
 const dirs = [[0,-1],[-1,0],[1,0],[0,1]];
 export const defaults = Object.freeze({seed:77,size:64,pops:Object.freeze([20,50,100,200,500]),blockWidth:12});
+export const apartmentStudy = JSON.parse(readFileSync(new URL('../tools/building-viewer/apartment-study.json',import.meta.url),'utf8'));
 const round = n => Math.round(n*100)/100;
+
+export function bootPlanningWorld(seed,size,experimentPatch) {
+  return bootGame(seed,{search:`?new=1&seed=${seed}&size=${size}&tutorial=0`,
+    sourcePatch:src=>{
+      if (size<=36) return src;
+      assert.ok(src.includes(WORLD_LIMIT),'in-memory map size override anchor changed');
+      return src.replace(WORLD_LIMIT,'WORLD_MAX_SIZE=64');
+    },experimentPatch});
+}
 
 function pathsFrom(terrain, reserved, sources, size) {
   const parent = new Int32Array(terrain.length).fill(-2), distance = new Int32Array(terrain.length).fill(-1);
@@ -112,12 +122,7 @@ export function planHousing({seed=defaults.seed,size=defaults.size,pops=defaults
   assert.ok(Array.isArray(pops)&&pops.length>0&&pops.every(p=>Number.isSafeInteger(p)&&p>0),'pops must be positive integers');
   assert.ok(Number.isInteger(blockWidth)&&blockWidth>=3&&blockWidth<=size,'blockWidth must be in 3..size');
   pops=[...new Set(pops)].sort((a,b)=>a-b);
-  const {sim,snapshot}=bootGame(seed,{search:`?new=1&seed=${seed}&size=${size}&tutorial=0`,
-    sourcePatch:src=>{
-      if (size<=36) return src;
-      assert.ok(src.includes(WORLD_LIMIT),'in-memory map size override anchor changed');
-      return src.replace(WORLD_LIMIT,'WORLD_MAX_SIZE=64');
-    },experimentPatch:'globalThis.__experimentProbe={hallBeds:HALL_BEDS, terrainWalkable:walkable};'});
+  const {sim,snapshot}=bootPlanningWorld(seed,size,'globalThis.__experimentProbe={hallBeds:HALL_BEDS, terrainWalkable:walkable};');
   assert.equal(sim.GRID_W,size); assert.equal(sim.GRID_H,size);
   const before=snapshot.capture();
   const {hallBeds,terrainWalkable}=sim.experimentProbe, depot=sim.depotGeometry();
@@ -130,7 +135,8 @@ export function planHousing({seed=defaults.seed,size=defaults.size,pops=defaults
   const {house,stoneHouse}=sim.buildingDefs;
   const schemes=[{id:'house',w:house.w,d:house.d,beds:house.beds,hypothetical:false},
     {id:'stoneHouse',w:stoneHouse.w,d:stoneHouse.d,beds:stoneHouse.beds,hypothetical:false},
-    {id:'duplex',w:2,d:2,beds:8,hypothetical:true},{id:'apartment',w:3,d:3,beds:18,hypothetical:true}];
+    {id:'duplex',w:2,d:2,beds:8,hypothetical:true},
+    {id:'apartment',w:apartmentStudy.w,d:apartmentStudy.d,beds:apartmentStudy.beds,hypothetical:true}];
   const result={schemaVersion:1,parameters:{seed,size,pops,blockWidth,hallBeds,maxFootprintGrade:context.grade},
     map:{terrain:Array.from({length:size},(_,z)=>terrain.slice(z*size,(z+1)*size).join('')),
       forest:Array.from({length:size},(_,z)=>forest.slice(z*size,(z+1)*size).map(v=>v?'f':'.').join('')),

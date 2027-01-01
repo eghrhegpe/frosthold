@@ -39,7 +39,9 @@ for (const rel of modelParts) {
   if (!text.endsWith('\n')) text += '\n';
   body += `\n// ===== ${rel} =====\n` + text;
 }
-for (const extra of ['viewer-runtime.js', 'upgrade-prototypes.js', 'app.js']) {
+const apartmentStudy = JSON.parse(fs.readFileSync(path.join(viewerDir, 'apartment-study.json'), 'utf8'));
+body += `\n// ===== tools/building-viewer/apartment-study.json =====\nconst VIEWER_APARTMENT_STUDY = ${JSON.stringify(apartmentStudy).replace(/</g, '\\u003c')};\n`;
+for (const extra of ['viewer-runtime.js', 'upgrade-prototypes.js', 'apartment-prototype.js', 'app.js']) {
   let text = fs.readFileSync(path.join(viewerDir, extra), 'utf8').replace(/\r\n/g, '\n');
   if (!text.endsWith('\n')) text += '\n';
   body += `\n// ===== tools/building-viewer/${extra} =====\n` + text;
