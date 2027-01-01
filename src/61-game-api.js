@@ -351,13 +351,6 @@ function gameApiObserve(){
   events:gameApiEvents(),
  };
 }
-function gameApiDemolishReason(b){
- if(!b)return '建筑不存在';
- if(b.type==='hall')return '议事厅不能拆除';
- if(b.type==='house'&&b.progress>=1&&b.active!==false&&popCap()-houseCapacity(b)<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
- if((b.type==='granary'||b.type==='barn')&&b.progress===1&&storedFood(b)+storedFlour(b)>1e-6)return b.type==='barn'?'仓库仍有库存':'粮仓仍有库存';
- return '';
-}
 function gameApiNumber(v){return typeof v==='number'&&Number.isFinite(v);}
 function gameApiFail(error,code='badArguments'){return {ok:false,error,code};}
 function gameApiBuildState(type,base){
@@ -384,7 +377,7 @@ function gameApiBuildingActionDescriptors(b){
  out.push({type:'setActive',buildingId:b.id,building:b.type,active:true,allowed:!enableReason,reasons:enableReason?['resident_guard']:[],reason:enableReason});
  out.push({type:'setActive',buildingId:b.id,building:b.type,active:false,allowed:!disableReason,reasons:disableReason?['resident_guard']:[],reason:disableReason});
  out.push({type:'setPriority',buildingId:b.id,building:b.type,current:b.priority||1,min:1,max:3,allowed:true,reasons:[]});
- const dr=gameApiDemolishReason(b);
+ const dr=demolitionBlockReason(b);
  out.push({type:'demolish',buildingId:b.id,building:b.type,allowed:!dr,reasons:dr?['demolish_guard']:[],reason:dr});
  const upgrade=buildingUpgrade(b);
  if(upgrade&&b.upgradeProgress==null){
@@ -597,7 +590,7 @@ function gameApiExecute(action){
  }
  if(type==='demolish'){
   const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
-  const why=gameApiDemolishReason(v.b);
+  const why=demolitionBlockReason(v.b);
   if(why)return gameApiFail(why,'blocked');
   const old=selected;selected=v.b;
   try{demolishSelected()}finally{selected=old&&!old.removed?old:null}
