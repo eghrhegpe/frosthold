@@ -1,0 +1,6791 @@
+{
+  "schema": "warehouse-paid-site-run-v1",
+  "source": "3600bcc940e7f1892aa5fe44ea05aec8c01c1d6f",
+  "fixtureSha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+  "fullRecordSha256": "b80a1af6007ef5ab1cb8b76e29fdc4c80e49786216e3e886df2786959577d0d6",
+  "experiment": {
+    "capacity": 60,
+    "mode": "D",
+    "fallbackPenalty": 3,
+    "prototypeCost": {
+      "wood": 8,
+      "stone": 5
+    },
+    "horizon": 360,
+    "dt": 0.05,
+    "callSeconds": 5,
+    "actions": "only prototype paid build at t0 (A/B); central no build; all other policies untouched"
+  },
+  "historicalComparison": {
+    "source": {
+      "head": "dd7d0e677a045a97a3215f1c4437327523967f39",
+      "fixture": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+      "fixtureSha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+      "ruleSource": "warehouse-prototype-patch.mjs + access-point-patch.mjs historical modes A/D; independent short native-host route study on this exact head; recorded measurements, not regenerated under later native access implementation"
+    },
+    "lotIds": [
+      732,
+      737,
+      743,
+      748,
+      752,
+      756,
+      1534,
+      1539,
+      1544,
+      1547,
+      1548,
+      1549,
+      1550,
+      1551,
+      1553,
+      1554
+    ],
+    "idealCentralLoadedSeconds": 237.572,
+    "sites": [
+      {
+        "x": 5,
+        "z": -6,
+        "idealWarehouseLoadedSeconds": 139.312,
+        "conditionalLoadedDelta": 98.26,
+        "lostDepotRoutes": 0,
+        "lostDepotLotIds": []
+      },
+      {
+        "x": 1,
+        "z": -7,
+        "idealWarehouseLoadedSeconds": 128.008,
+        "conditionalLoadedDelta": 109.564,
+        "lostDepotRoutes": 3,
+        "lostDepotLotIds": [
+          1544,
+          1548,
+          1550
+        ]
+      }
+    ]
+  },
+  "initial": {
+    "digest": "6f5eefec",
+    "central": {
+      "wood": 192,
+      "ore": 1,
+      "stone": 10,
+      "food": 285.38888888902625,
+      "firewood": 21.70400000000215,
+      "tools": 20
+    },
+    "industry": [
+      {
+        "id": 10,
+        "type": "woodcutter",
+        "progress": 1,
+        "active": true,
+        "inputs": {
+          "wood": 1
+        },
+        "workers": 0,
+        "stage": "complete",
+        "obstacles": 0,
+        "clearingRemaining": null,
+        "materialsDelivered": 4,
+        "materialsInTransit": 0,
+        "jobLimit": 1
+      },
+      {
+        "id": 13,
+        "type": "lumber",
+        "progress": 1,
+        "active": true,
+        "inputs": {},
+        "workers": 0,
+        "stage": "complete",
+        "obstacles": 0,
+        "clearingRemaining": null,
+        "materialsDelivered": 4,
+        "materialsInTransit": 0,
+        "jobLimit": 2
+      },
+      {
+        "id": 14,
+        "type": "lumber",
+        "progress": 1,
+        "active": true,
+        "inputs": {},
+        "workers": 0,
+        "stage": "complete",
+        "obstacles": 0,
+        "clearingRemaining": null,
+        "materialsDelivered": 4,
+        "materialsInTransit": 0,
+        "jobLimit": 2
+      },
+      {
+        "id": 35,
+        "type": "lumber",
+        "progress": 1,
+        "active": true,
+        "inputs": {},
+        "workers": 0,
+        "stage": "complete",
+        "obstacles": 0,
+        "clearingRemaining": null,
+        "materialsDelivered": 4,
+        "materialsInTransit": 0,
+        "jobLimit": 2
+      },
+      {
+        "id": 37,
+        "type": "mine",
+        "progress": 1,
+        "active": true,
+        "inputs": {},
+        "workers": 0,
+        "stage": "complete",
+        "obstacles": 0,
+        "clearingRemaining": null,
+        "materialsDelivered": 5,
+        "materialsInTransit": 0,
+        "jobLimit": 1
+      },
+      {
+        "id": 39,
+        "type": "blacksmith",
+        "progress": 1,
+        "active": true,
+        "inputs": {
+          "wood": 1,
+          "ore": 0
+        },
+        "workers": 0,
+        "stage": "complete",
+        "obstacles": 0,
+        "clearingRemaining": null,
+        "materialsDelivered": 7,
+        "materialsInTransit": 0,
+        "jobLimit": 0
+      }
+    ],
+    "population": 32,
+    "lotIds": [
+      732,
+      737,
+      743,
+      748,
+      752,
+      756,
+      1534,
+      1539,
+      1544,
+      1547,
+      1548,
+      1549,
+      1550,
+      1551,
+      1553,
+      1554
+    ]
+  },
+  "arms": [
+    {
+      "name": "central",
+      "geometry": [
+        {
+          "x": 5,
+          "z": -6,
+          "rot": 0,
+          "legal": true,
+          "reason": ""
+        },
+        {
+          "x": 1,
+          "z": -7,
+          "rot": 0,
+          "legal": true,
+          "reason": ""
+        }
+      ],
+      "verifiedPrefixSeconds": 180,
+      "receipt": null,
+      "siteFacts": null,
+      "postActionStock": {
+        "wood": 192,
+        "ore": 1,
+        "stone": 10,
+        "food": 285.38888888902625,
+        "firewood": 21.70400000000215,
+        "tools": 20
+      },
+      "completedAt": null,
+      "finalCentral": {
+        "wood": 214,
+        "ore": 0,
+        "stone": 10,
+        "food": 333.3888888890231,
+        "firewood": 13.732600000000314,
+        "tools": 17
+      },
+      "finalHealth": 84.999999999999,
+      "finalPopulation": 32,
+      "materialBalance": {
+        "wood": {
+          "initial": {
+            "central": 192,
+            "warehouses": 0,
+            "groundAndTransportLots": 16,
+            "workerAssignedSubset": 0,
+            "destinationInputSubset": 0,
+            "industrialLocal": 2
+          },
+          "final": {
+            "central": 214,
+            "warehouses": 0,
+            "groundAndTransportLots": 37,
+            "workerAssignedSubset": 13,
+            "destinationInputSubset": 0,
+            "industrialLocal": 3
+          },
+          "initialTotal": 210,
+          "finalTotal": 254,
+          "gross": 54,
+          "recipes": 7,
+          "construction": 3,
+          "residual": 0
+        },
+        "ore": {
+          "initial": {
+            "central": 1,
+            "warehouses": 0,
+            "groundAndTransportLots": 0,
+            "workerAssignedSubset": 0,
+            "destinationInputSubset": 0,
+            "industrialLocal": 0
+          },
+          "final": {
+            "central": 0,
+            "warehouses": 0,
+            "groundAndTransportLots": 2,
+            "workerAssignedSubset": 2,
+            "destinationInputSubset": 0,
+            "industrialLocal": 0
+          },
+          "initialTotal": 1,
+          "finalTotal": 2,
+          "gross": 5,
+          "recipes": 4,
+          "construction": 0,
+          "residual": 0
+        }
+      },
+      "finalWarehouse": [],
+      "finalIndustrialPipelines": [
+        {
+          "id": 732,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 737,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 743,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 748,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 752,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 756,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1577,
+          "kind": "wood",
+          "amount": 1,
+          "x": 8.768100678648716,
+          "z": 3.4007547367792506,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1610,
+          "kind": "wood",
+          "amount": 1,
+          "x": 4.4928969412120825,
+          "z": 7.53471273674338,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1611,
+          "kind": "wood",
+          "amount": 1,
+          "x": 0.734458335634401,
+          "z": -5.124974024023171,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1621,
+          "kind": "wood",
+          "amount": 1,
+          "x": 0.6415460499847685,
+          "z": -5.958796019805617,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1627,
+          "kind": "wood",
+          "amount": 1,
+          "x": -0.6239300713062981,
+          "z": -4.9086276496454175,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1633,
+          "kind": "wood",
+          "amount": 1,
+          "x": -2.305383113601218,
+          "z": -3.133889216779585,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1635,
+          "kind": "wood",
+          "amount": 1,
+          "x": 8.312880683686767,
+          "z": 3.0483914936684533,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1638,
+          "kind": "wood",
+          "amount": 1,
+          "x": 8.581215264935716,
+          "z": 3.4728596024988794,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1656,
+          "kind": "wood",
+          "amount": 1,
+          "x": -2.632402769304117,
+          "z": -3.6503717231229977,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1657,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.3395389685322916,
+          "z": 0.8453225203798218,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1671,
+          "kind": "wood",
+          "amount": 1,
+          "x": -2.872496810237054,
+          "z": -3.4874614887899353,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1674,
+          "kind": "ore",
+          "amount": 1,
+          "x": 2.4768521654345297,
+          "z": 8.492132367954731,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1678,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.702822219153497,
+          "z": 7.989656152230982,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1679,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.1971640454935468,
+          "z": -6.4897850138483095,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1680,
+          "kind": "ore",
+          "amount": 1,
+          "x": 2.4768521654345297,
+          "z": 8.492132367954731,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1703,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.263397870668548,
+          "z": 7.7398161986137115,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1706,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.940678894520349,
+          "z": 0.4344522235003892,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1707,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.059321105479651,
+          "z": 0.7944522235003892,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1713,
+          "kind": "wood",
+          "amount": 1,
+          "x": -0.9406788945203491,
+          "z": -4.7944522235003895,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1714,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.943397870668548,
+          "z": 7.7398161986137115,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1715,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.9433978706685482,
+          "z": 0.7398161986137122,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1726,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.3181001122667395,
+          "z": -6.3202910699451165,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1736,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.943397870668548,
+          "z": -3.739816198613712,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1740,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.4652334059711298,
+          "z": -6.40523340597113,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1741,
+          "kind": "wood",
+          "amount": 1,
+          "x": 7.297177780846502,
+          "z": 3.0103438477690183,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1742,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.989656152230982,
+          "z": -3.6571777808465025,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1743,
+          "kind": "wood",
+          "amount": 1,
+          "x": 2.056602129331452,
+          "z": -6.2601838013862885,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1744,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.989656152230982,
+          "z": -3.702822219153498,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1746,
+          "kind": "wood",
+          "amount": 1,
+          "x": -2.056602129331452,
+          "z": -3.739816198613712,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1747,
+          "kind": "wood",
+          "amount": 1,
+          "x": 2.056602129331452,
+          "z": -6.7398161986137115,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1752,
+          "kind": "wood",
+          "amount": 1,
+          "x": 3.2978084340434113,
+          "z": -5.991607093546353,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1754,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.679816198613712,
+          "z": -3.323397870668548,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1758,
+          "kind": "wood",
+          "amount": 1,
+          "x": 7.943397870668548,
+          "z": 3.739816198613712,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        }
+      ],
+      "finalIndustry": [
+        {
+          "id": 10,
+          "type": "woodcutter",
+          "progress": 1,
+          "active": true,
+          "inputs": {
+            "wood": 1
+          },
+          "workers": 1,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 1
+        },
+        {
+          "id": 13,
+          "type": "lumber",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 2,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 2
+        },
+        {
+          "id": 14,
+          "type": "lumber",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 0,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 2
+        },
+        {
+          "id": 35,
+          "type": "lumber",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 2,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 2
+        },
+        {
+          "id": 37,
+          "type": "mine",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 1,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 5,
+          "materialsInTransit": 0,
+          "jobLimit": 1
+        },
+        {
+          "id": 39,
+          "type": "blacksmith",
+          "progress": 1,
+          "active": true,
+          "inputs": {
+            "wood": 2,
+            "ore": 0
+          },
+          "workers": 0,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 7,
+          "materialsInTransit": 0,
+          "jobLimit": 0
+        }
+      ],
+      "deltaDeliveries": {
+        "wood": 33,
+        "ore": 3,
+        "stone": 0,
+        "food": 70,
+        "firewood": 32,
+        "tools": 2
+      },
+      "stats": {
+        "deposited": {
+          "wood": 0,
+          "ore": 0
+        },
+        "depositTrips": 0,
+        "inputFromWarehouse": {
+          "wood": 0,
+          "ore": 0
+        },
+        "inputTripsFromWarehouse": 0,
+        "constructionFromWarehouse": 0,
+        "constructionTripsFromWarehouse": 0,
+        "spendFromWarehouse": 0,
+        "withdrawFromCentral": 3
+      },
+      "labor": {
+        "work": 2221.9,
+        "walk": 1557.75,
+        "haul": 5286.25,
+        "wait": 1183.4,
+        "idle": 1270.7,
+        "other": 0,
+        "populationSeconds": 11520,
+        "routeBlockedSeconds": 1143.7,
+        "idleRetrySeconds": 1236.5,
+        "haulDistance": 6237.0575,
+        "haulMotionSeconds": 4952.65
+      },
+      "industrialHaul": {
+        "industryInput": {
+          "emptySeconds": 93.65,
+          "emptyDistance": 117.72,
+          "emptyStationarySeconds": 6.45,
+          "emptyMotionSeconds": 87.2,
+          "loadedSeconds": 79.65,
+          "loadedDistance": 76.1875,
+          "loadedStationarySeconds": 13.4,
+          "loadedMotionSeconds": 66.25,
+          "rerouteSeconds": 9
+        },
+        "industryOutput": {
+          "emptySeconds": 1609.5,
+          "emptyDistance": 2029.32,
+          "emptyStationarySeconds": 106.3,
+          "emptyMotionSeconds": 1503.2,
+          "loadedSeconds": 1921.3,
+          "loadedDistance": 882.625,
+          "loadedMotionSeconds": 767.5,
+          "loadedStationarySeconds": 1153.8,
+          "rerouteSeconds": 1107.7
+        }
+      },
+      "production": {
+        "woodcutter:firewood": 40,
+        "lumber:wood": 54,
+        "mine:ore": 5,
+        "blacksmith:tool": 2
+      },
+      "recipeSuccess": {
+        "woodcutter": 5,
+        "lumber": 54,
+        "mine": 5,
+        "blacksmith": 2
+      },
+      "recipeFailures": {
+        "lumber": 59
+      },
+      "originalLots": {
+        "all": 16,
+        "deliveredIds": [
+          1544,
+          1550,
+          1548,
+          1547,
+          1549,
+          1551,
+          1554,
+          1539,
+          1553,
+          1534
+        ],
+        "remainingIds": [
+          732,
+          737,
+          743,
+          748,
+          752,
+          756
+        ]
+      },
+      "actualWarehouseIn": [],
+      "warehouseSourcedOrders": [],
+      "inputsDelivered": [
+        {
+          "seq": 3,
+          "type": "delivery",
+          "t": 4329.300000006984,
+          "year": 13,
+          "season": 0,
+          "actor": 2,
+          "id": 1556,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 4,
+          "type": "delivery",
+          "t": 4329.450000006985,
+          "year": 13,
+          "season": 0,
+          "actor": 31,
+          "id": 1558,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 185,
+          "type": "delivery",
+          "t": 4432.55000000736,
+          "year": 13,
+          "season": 1,
+          "actor": 26,
+          "id": 1607,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 190,
+          "type": "delivery",
+          "t": 4440.450000007389,
+          "year": 13,
+          "season": 1,
+          "actor": 5,
+          "id": 1598,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 22,
+          "destType": "bakery",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 209,
+          "type": "delivery",
+          "t": 4453.850000007437,
+          "year": 13,
+          "season": 1,
+          "actor": 19,
+          "id": 1595,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 22,
+          "destType": "bakery",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 245,
+          "type": "delivery",
+          "t": 4486.950000007558,
+          "year": 13,
+          "season": 1,
+          "actor": 23,
+          "id": 1617,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 318,
+          "type": "delivery",
+          "t": 4528.250000007708,
+          "year": 13,
+          "season": 2,
+          "actor": 29,
+          "id": 1631,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 22,
+          "destType": "bakery",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 321,
+          "type": "delivery",
+          "t": 4530.500000007716,
+          "year": 13,
+          "season": 2,
+          "actor": 1,
+          "id": 1643,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 370,
+          "type": "delivery",
+          "t": 4552.350000007796,
+          "year": 13,
+          "season": 2,
+          "actor": 3,
+          "id": 1669,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 417,
+          "type": "delivery",
+          "t": 4581.600000007902,
+          "year": 13,
+          "season": 2,
+          "actor": 8,
+          "id": 1695,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 433,
+          "type": "delivery",
+          "t": 4591.150000007937,
+          "year": 13,
+          "season": 3,
+          "actor": 15,
+          "id": 1700,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 42,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 436,
+          "type": "delivery",
+          "t": 4595.400000007952,
+          "year": 13,
+          "season": 3,
+          "actor": 30,
+          "id": 1659,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 47,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 440,
+          "type": "delivery",
+          "t": 4596.800000007957,
+          "year": 13,
+          "season": 3,
+          "actor": 3,
+          "id": 1702,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 444,
+          "type": "delivery",
+          "t": 4599.450000007967,
+          "year": 13,
+          "season": 3,
+          "actor": 2,
+          "id": 1709,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 1,
+          "destType": "hall",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 484,
+          "type": "delivery",
+          "t": 4616.400000008029,
+          "year": 13,
+          "season": 3,
+          "actor": 29,
+          "id": 1705,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 49,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 487,
+          "type": "delivery",
+          "t": 4618.200000008035,
+          "year": 13,
+          "season": 3,
+          "actor": 12,
+          "id": 1729,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 42,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 492,
+          "type": "delivery",
+          "t": 4621.950000008049,
+          "year": 13,
+          "season": 3,
+          "actor": 3,
+          "id": 1708,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 48,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 509,
+          "type": "delivery",
+          "t": 4631.600000008084,
+          "year": 13,
+          "season": 3,
+          "actor": 19,
+          "id": 1730,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 48,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 517,
+          "type": "delivery",
+          "t": 4636.200000008101,
+          "year": 13,
+          "season": 3,
+          "actor": 27,
+          "id": 1719,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 40,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 518,
+          "type": "delivery",
+          "t": 4637.000000008104,
+          "year": 13,
+          "season": 3,
+          "actor": 5,
+          "id": 1725,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 522,
+          "type": "delivery",
+          "t": 4639.800000008114,
+          "year": 13,
+          "season": 3,
+          "actor": 20,
+          "id": 1723,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 15,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 523,
+          "type": "delivery",
+          "t": 4640.700000008117,
+          "year": 13,
+          "season": 3,
+          "actor": 24,
+          "id": 1724,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 1,
+          "destType": "hall",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 537,
+          "type": "delivery",
+          "t": 4654.8500000081685,
+          "year": 13,
+          "season": 3,
+          "actor": 21,
+          "id": 1739,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 546,
+          "type": "delivery",
+          "t": 4658.650000008182,
+          "year": 13,
+          "season": 3,
+          "actor": 32,
+          "id": 1720,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 41,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 547,
+          "type": "delivery",
+          "t": 4660.400000008189,
+          "year": 13,
+          "season": 3,
+          "actor": 30,
+          "id": 1722,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 54,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 554,
+          "type": "delivery",
+          "t": 4666.450000008211,
+          "year": 13,
+          "season": 3,
+          "actor": 25,
+          "id": 1731,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 49,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 555,
+          "type": "delivery",
+          "t": 4666.750000008212,
+          "year": 13,
+          "season": 3,
+          "actor": 23,
+          "id": 1749,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 565,
+          "type": "delivery",
+          "t": 4673.650000008237,
+          "year": 13,
+          "season": 3,
+          "actor": 22,
+          "id": 1755,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        }
+      ],
+      "samples": [
+        {
+          "elapsed": 30,
+          "central": {
+            "wood": 188,
+            "ore": 0,
+            "stone": 10,
+            "food": 273.32222222236453,
+            "firewood": 29.70400000000215,
+            "tools": 19
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 0,
+            "ore": 0,
+            "stone": 0,
+            "food": 5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 60,
+          "central": {
+            "wood": 193,
+            "ore": 0,
+            "stone": 10,
+            "food": 260.7555555556969,
+            "firewood": 29.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 5,
+            "ore": 0,
+            "stone": 0,
+            "food": 11.5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 90,
+          "central": {
+            "wood": 196,
+            "ore": 0,
+            "stone": 10,
+            "food": 247.68888888902927,
+            "firewood": 29.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 8,
+            "ore": 0,
+            "stone": 0,
+            "food": 17.5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 120,
+          "central": {
+            "wood": 198,
+            "ore": 0,
+            "stone": 10,
+            "food": 234.62222222236164,
+            "firewood": 25.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 10,
+            "ore": 1,
+            "stone": 0,
+            "food": 23.5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 150,
+          "central": {
+            "wood": 202,
+            "ore": 0,
+            "stone": 10,
+            "food": 229.05555555569407,
+            "firewood": 25.70400000000215,
+            "tools": 19
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 15,
+            "ore": 1,
+            "stone": 0,
+            "food": 37,
+            "firewood": 8,
+            "tools": 1
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 180,
+          "central": {
+            "wood": 206,
+            "ore": 0,
+            "stone": 10,
+            "food": 197.9888888890264,
+            "firewood": 23.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 19,
+            "ore": 1,
+            "stone": 0,
+            "food": 37,
+            "firewood": 8,
+            "tools": 1
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 210,
+          "central": {
+            "wood": 208,
+            "ore": 0,
+            "stone": 10,
+            "food": 200.42222222235876,
+            "firewood": 21.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 21,
+            "ore": 2,
+            "stone": 0,
+            "food": 48.5,
+            "firewood": 8,
+            "tools": 1
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 240,
+          "central": {
+            "wood": 209,
+            "ore": 0,
+            "stone": 10,
+            "food": 272.7360000001441,
+            "firewood": 21.70400000000215,
+            "tools": 17
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 23,
+            "ore": 2,
+            "stone": 0,
+            "food": 52.5,
+            "firewood": 8,
+            "tools": 1
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 270,
+          "central": {
+            "wood": 211,
+            "ore": 0,
+            "stone": 10,
+            "food": 373.7204444445929,
+            "firewood": 17.70400000000215,
+            "tools": 17
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 26,
+            "ore": 3,
+            "stone": 0,
+            "food": 58,
+            "firewood": 8,
+            "tools": 1
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 300,
+          "central": {
+            "wood": 212,
+            "ore": 0,
+            "stone": 10,
+            "food": 386.65555555569364,
+            "firewood": 2.113600000002944,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 28,
+            "ore": 3,
+            "stone": 0,
+            "food": 63,
+            "firewood": 16,
+            "tools": 2
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 330,
+          "central": {
+            "wood": 214,
+            "ore": 0,
+            "stone": 10,
+            "food": 366.5222222223584,
+            "firewood": 7.978399999999997,
+            "tools": 17
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 31,
+            "ore": 3,
+            "stone": 0,
+            "food": 69,
+            "firewood": 24,
+            "tools": 2
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 360,
+          "central": {
+            "wood": 214,
+            "ore": 0,
+            "stone": 10,
+            "food": 333.3888888890231,
+            "firewood": 13.732600000000314,
+            "tools": 17
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 33,
+            "ore": 3,
+            "stone": 0,
+            "food": 70,
+            "firewood": 32,
+            "tools": 2
+          },
+          "site": null,
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "A",
+      "geometry": [
+        {
+          "x": 5,
+          "z": -6,
+          "rot": 0,
+          "legal": true,
+          "reason": ""
+        },
+        {
+          "x": 1,
+          "z": -7,
+          "rot": 0,
+          "legal": true,
+          "reason": ""
+        }
+      ],
+      "verifiedPrefixSeconds": 180,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 60,
+          "building": "warehouse",
+          "x": 5,
+          "z": -6,
+          "rot": 0
+        }
+      },
+      "siteFacts": {
+        "id": 60,
+        "obstacles": 26,
+        "stage": "clearing",
+        "access": {
+          "type": "warehouse",
+          "rot": 0,
+          "purpose": "storage",
+          "declared": true,
+          "hasAccessDef": true,
+          "cells": [
+            {
+              "gx": 14,
+              "gz": 6,
+              "x": 3.5,
+              "z": -4.5,
+              "rules": [
+                {
+                  "role": "storage",
+                  "penalty": 0
+                }
+              ],
+              "roles": [
+                "storage"
+              ],
+              "matchedRoles": [
+                "storage"
+              ],
+              "penalty": 0,
+              "walkable": false,
+              "blocked": true
+            },
+            {
+              "gx": 15,
+              "gz": 6,
+              "x": 4.5,
+              "z": -4.5,
+              "rules": [
+                {
+                  "role": "storage",
+                  "penalty": 0
+                }
+              ],
+              "roles": [
+                "storage"
+              ],
+              "matchedRoles": [
+                "storage"
+              ],
+              "penalty": 0,
+              "walkable": false,
+              "blocked": true
+            },
+            {
+              "gx": 16,
+              "gz": 6,
+              "x": 5.5,
+              "z": -4.5,
+              "rules": [
+                {
+                  "role": "storage",
+                  "penalty": 0
+                }
+              ],
+              "roles": [
+                "storage"
+              ],
+              "matchedRoles": [
+                "storage"
+              ],
+              "penalty": 0,
+              "walkable": true,
+              "blocked": false
+            }
+          ],
+          "boundary": [
+            {
+              "gx": 14,
+              "gz": 2,
+              "x": 3.5,
+              "z": -8.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 15,
+              "gz": 2,
+              "x": 4.5,
+              "z": -8.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 16,
+              "gz": 2,
+              "x": 5.5,
+              "z": -8.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 13,
+              "gz": 3,
+              "x": 2.5,
+              "z": -7.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 17,
+              "gz": 3,
+              "x": 6.5,
+              "z": -7.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 13,
+              "gz": 4,
+              "x": 2.5,
+              "z": -6.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 17,
+              "gz": 4,
+              "x": 6.5,
+              "z": -6.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 13,
+              "gz": 5,
+              "x": 2.5,
+              "z": -5.5,
+              "walkable": false,
+              "blocked": true
+            },
+            {
+              "gx": 17,
+              "gz": 5,
+              "x": 6.5,
+              "z": -5.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 14,
+              "gz": 6,
+              "x": 3.5,
+              "z": -4.5,
+              "walkable": false,
+              "blocked": true
+            },
+            {
+              "gx": 15,
+              "gz": 6,
+              "x": 4.5,
+              "z": -4.5,
+              "walkable": false,
+              "blocked": true
+            },
+            {
+              "gx": 16,
+              "gz": 6,
+              "x": 5.5,
+              "z": -4.5,
+              "walkable": true,
+              "blocked": false
+            }
+          ]
+        }
+      },
+      "postActionStock": {
+        "wood": 192,
+        "ore": 1,
+        "stone": 5,
+        "food": 285.38888888902625,
+        "firewood": 21.70400000000215,
+        "tools": 20
+      },
+      "completedAt": 279.7,
+      "finalCentral": {
+        "wood": 209,
+        "ore": 0,
+        "stone": 5,
+        "food": 328.8888888890245,
+        "firewood": 8.543000000003673,
+        "tools": 16
+      },
+      "finalHealth": 84.999999999999,
+      "finalPopulation": 32,
+      "materialBalance": {
+        "wood": {
+          "initial": {
+            "central": 192,
+            "warehouses": 0,
+            "groundAndTransportLots": 16,
+            "workerAssignedSubset": 0,
+            "destinationInputSubset": 0,
+            "industrialLocal": 2
+          },
+          "final": {
+            "central": 209,
+            "warehouses": 40,
+            "groundAndTransportLots": 11,
+            "workerAssignedSubset": 5,
+            "destinationInputSubset": 2,
+            "industrialLocal": 2
+          },
+          "initialTotal": 210,
+          "finalTotal": 262,
+          "gross": 68,
+          "recipes": 5,
+          "construction": 11,
+          "residual": 0
+        },
+        "ore": {
+          "initial": {
+            "central": 1,
+            "warehouses": 0,
+            "groundAndTransportLots": 0,
+            "workerAssignedSubset": 0,
+            "destinationInputSubset": 0,
+            "industrialLocal": 0
+          },
+          "final": {
+            "central": 0,
+            "warehouses": 0,
+            "groundAndTransportLots": 6,
+            "workerAssignedSubset": 6,
+            "destinationInputSubset": 1,
+            "industrialLocal": 0
+          },
+          "initialTotal": 1,
+          "finalTotal": 6,
+          "gross": 9,
+          "recipes": 4,
+          "construction": 0,
+          "residual": 0
+        }
+      },
+      "finalWarehouse": [
+        {
+          "id": 60,
+          "x": 5,
+          "z": -6,
+          "active": true,
+          "storage": {
+            "wood": 40,
+            "ore": 0
+          },
+          "roomWood": 13,
+          "roomOre": 13,
+          "reservedWood": 7,
+          "total": 40
+        }
+      ],
+      "finalIndustrialPipelines": [
+        {
+          "id": 732,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 737,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 743,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 748,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 752,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 756,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1653,
+          "kind": "wood",
+          "amount": 1,
+          "x": 8.649656152230982,
+          "z": 3.017177780846502,
+          "worker": true,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1741,
+          "kind": "ore",
+          "amount": 1,
+          "x": 2.490013337966361,
+          "z": 8.548859902372472,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1746,
+          "kind": "ore",
+          "amount": 1,
+          "x": 2.490013337966361,
+          "z": 8.548859902372472,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1750,
+          "kind": "wood",
+          "amount": 1,
+          "x": 0.5,
+          "z": 1.5,
+          "worker": true,
+          "storeId": null,
+          "destId": 10,
+          "reserved": 1
+        },
+        {
+          "id": 1753,
+          "kind": "ore",
+          "amount": 1,
+          "x": 2.490013337966361,
+          "z": 8.548859902372472,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1756,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.9433978706685482,
+          "z": -7.2601838013862885,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1757,
+          "kind": "ore",
+          "amount": 1,
+          "x": 2.490013337966361,
+          "z": 8.548859902372472,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1763,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.5,
+          "z": 0.5,
+          "worker": true,
+          "storeId": null,
+          "destId": 39,
+          "reserved": 1
+        },
+        {
+          "id": 1764,
+          "kind": "ore",
+          "amount": 1,
+          "x": 2.490013337966361,
+          "z": 8.548859902372472,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1765,
+          "kind": "ore",
+          "amount": 1,
+          "x": 6.5,
+          "z": -7.5,
+          "worker": true,
+          "storeId": null,
+          "destId": 39,
+          "reserved": 1
+        },
+        {
+          "id": 1767,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.69,
+          "z": -7.22,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        }
+      ],
+      "finalIndustry": [
+        {
+          "id": 10,
+          "type": "woodcutter",
+          "progress": 1,
+          "active": true,
+          "inputs": {
+            "wood": 1
+          },
+          "workers": 1,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 1
+        },
+        {
+          "id": 13,
+          "type": "lumber",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 2,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 2
+        },
+        {
+          "id": 14,
+          "type": "lumber",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 1,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 2
+        },
+        {
+          "id": 35,
+          "type": "lumber",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 1,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 2
+        },
+        {
+          "id": 37,
+          "type": "mine",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 0,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 5,
+          "materialsInTransit": 0,
+          "jobLimit": 1
+        },
+        {
+          "id": 39,
+          "type": "blacksmith",
+          "progress": 1,
+          "active": true,
+          "inputs": {
+            "wood": 1,
+            "ore": 0
+          },
+          "workers": 0,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 7,
+          "materialsInTransit": 0,
+          "jobLimit": 0
+        },
+        {
+          "id": 60,
+          "type": "warehouse",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 0,
+          "stage": "complete",
+          "obstacles": 26,
+          "clearingRemaining": 0,
+          "materialsDelivered": 8,
+          "materialsInTransit": 0,
+          "jobLimit": 0
+        }
+      ],
+      "deltaDeliveries": {
+        "wood": 75,
+        "ore": 4,
+        "stone": 0,
+        "food": 63.5,
+        "firewood": 24,
+        "tools": 1
+      },
+      "stats": {
+        "deposited": {
+          "wood": 40,
+          "ore": 2
+        },
+        "depositTrips": 42,
+        "inputFromWarehouse": {
+          "wood": 0,
+          "ore": 2
+        },
+        "inputTripsFromWarehouse": 2,
+        "constructionFromWarehouse": 0,
+        "constructionTripsFromWarehouse": 0,
+        "spendFromWarehouse": 0,
+        "withdrawFromCentral": 11
+      },
+      "labor": {
+        "work": 2308.6,
+        "walk": 1645.9,
+        "haul": 5716.65,
+        "wait": 824.4,
+        "idle": 1024.45,
+        "other": 0,
+        "populationSeconds": 11520,
+        "routeBlockedSeconds": 789.7,
+        "idleRetrySeconds": 1001.2,
+        "haulDistance": 6727.3975,
+        "haulMotionSeconds": 5354.65
+      },
+      "industrialHaul": {
+        "industryInput": {
+          "emptySeconds": 61.75,
+          "emptyDistance": 77.355,
+          "emptyStationarySeconds": 4.45,
+          "loadedSeconds": 71.35,
+          "loadedDistance": 69.7475,
+          "loadedStationarySeconds": 10.7,
+          "loadedMotionSeconds": 60.65,
+          "emptyMotionSeconds": 57.3,
+          "rerouteSeconds": 6.7
+        },
+        "industryOutput": {
+          "emptySeconds": 1690.7,
+          "emptyDistance": 2123.01,
+          "emptyMotionSeconds": 1572.6,
+          "emptyStationarySeconds": 118.1,
+          "loadedSeconds": 1968.45,
+          "loadedDistance": 1330.895,
+          "loadedMotionSeconds": 1157.3,
+          "loadedStationarySeconds": 811.15,
+          "rerouteSeconds": 741
+        },
+        "warehouseConstruction": {
+          "emptySeconds": 36.9,
+          "emptyDistance": 46.44,
+          "emptyMotionSeconds": 34.4,
+          "emptyStationarySeconds": 2.5,
+          "loadedSeconds": 35.15,
+          "loadedDistance": 38.18,
+          "loadedStationarySeconds": 1.95,
+          "loadedMotionSeconds": 33.2
+        }
+      },
+      "production": {
+        "woodcutter:firewood": 24,
+        "lumber:wood": 42,
+        "clearing:wood": 26,
+        "mine:ore": 9,
+        "blacksmith:tool": 2
+      },
+      "recipeSuccess": {
+        "woodcutter": 3,
+        "lumber": 42,
+        "mine": 9,
+        "blacksmith": 2
+      },
+      "recipeFailures": {
+        "lumber": 48
+      },
+      "originalLots": {
+        "all": 16,
+        "deliveredIds": [
+          1550,
+          1544,
+          1548,
+          1547,
+          1553,
+          1534,
+          1554,
+          1551,
+          1549,
+          1539
+        ],
+        "remainingIds": [
+          732,
+          737,
+          743,
+          748,
+          752,
+          756
+        ]
+      },
+      "actualWarehouseIn": [
+        {
+          "t": 4600.6,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1601,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4600.75,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1611,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4604.6,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1617,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4612.8,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1615,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4613.7,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1730,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4614.15,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1642,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4614.5,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1633,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4619.55,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1598,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4619.95,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1606,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4621.05,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1650,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4622.75,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1645,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4623.05,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1644,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4623.3,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1607,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4623.75,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1646,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4624.3,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1634,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4626.4,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1621,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4627.25,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1672,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4627.65,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1595,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4628.55,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1639,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4629.55,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1649,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4630.1,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1721,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4630.7,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1656,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4632.2,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1631,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4633.8,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1605,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4634.2,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1652,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4634.25,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1664,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4637.05,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1651,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4639.15,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1735,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4639.6,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1662,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4640.4,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1636,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4642.65,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1734,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4646.2,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1597,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4647.5,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1736,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4647.95,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1610,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4648.85,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1705,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4651.3,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1677,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4654.45,
+          "event": "warehouseIn",
+          "kind": "ore",
+          "amount": 1,
+          "lot": {
+            "id": 1643,
+            "kind": "ore",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4659.85,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1745,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4661.1,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1733,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4665.2,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1671,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4674.9,
+          "event": "warehouseIn",
+          "kind": "ore",
+          "amount": 1,
+          "lot": {
+            "id": 1612,
+            "kind": "ore",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4675.4,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1726,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        }
+      ],
+      "warehouseSourcedOrders": [
+        {
+          "t": 4654.500000008167,
+          "lotId": 1747,
+          "kind": "ore",
+          "amount": 1,
+          "warehouseAmount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "deliveryReceipt": {
+            "seq": 557,
+            "type": "delivery",
+            "t": 4661.1500000081915,
+            "year": 13,
+            "season": 3,
+            "actor": 13,
+            "id": 1747,
+            "kind": "ore",
+            "amount": 1,
+            "destId": 39,
+            "destType": "blacksmith",
+            "millId": null,
+            "origin": "other-transfer",
+            "remaining": 0,
+            "deliveryDelta": {}
+          }
+        },
+        {
+          "t": 4674.950000008242,
+          "lotId": 1765,
+          "kind": "ore",
+          "amount": 1,
+          "warehouseAmount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "deliveryReceipt": null
+        }
+      ],
+      "inputsDelivered": [
+        {
+          "seq": 3,
+          "type": "delivery",
+          "t": 4327.300000006977,
+          "year": 13,
+          "season": 0,
+          "actor": 3,
+          "id": 1556,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 4,
+          "type": "delivery",
+          "t": 4329.300000006984,
+          "year": 13,
+          "season": 0,
+          "actor": 32,
+          "id": 1558,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 226,
+          "type": "delivery",
+          "t": 4464.450000007476,
+          "year": 13,
+          "season": 1,
+          "actor": 18,
+          "id": 1632,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 237,
+          "type": "delivery",
+          "t": 4472.0500000075035,
+          "year": 13,
+          "season": 1,
+          "actor": 16,
+          "id": 1635,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 238,
+          "type": "delivery",
+          "t": 4475.650000007517,
+          "year": 13,
+          "season": 1,
+          "actor": 8,
+          "id": 1627,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 22,
+          "destType": "bakery",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 257,
+          "type": "delivery",
+          "t": 4484.90000000755,
+          "year": 13,
+          "season": 1,
+          "actor": 18,
+          "id": 1641,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 262,
+          "type": "delivery",
+          "t": 4494.800000007586,
+          "year": 13,
+          "season": 1,
+          "actor": 3,
+          "id": 1625,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 22,
+          "destType": "bakery",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 279,
+          "type": "delivery",
+          "t": 4506.550000007629,
+          "year": 13,
+          "season": 2,
+          "actor": 23,
+          "id": 1658,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 42,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 304,
+          "type": "delivery",
+          "t": 4520.1500000076785,
+          "year": 13,
+          "season": 2,
+          "actor": 25,
+          "id": 1659,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 1,
+          "destType": "hall",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 319,
+          "type": "delivery",
+          "t": 4531.100000007718,
+          "year": 13,
+          "season": 2,
+          "actor": 32,
+          "id": 1655,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 48,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 348,
+          "type": "delivery",
+          "t": 4552.050000007795,
+          "year": 13,
+          "season": 2,
+          "actor": 27,
+          "id": 1657,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 49,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 389,
+          "type": "delivery",
+          "t": 4573.050000007871,
+          "year": 13,
+          "season": 2,
+          "actor": 19,
+          "id": 1654,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 47,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 417,
+          "type": "delivery",
+          "t": 4583.000000007907,
+          "year": 13,
+          "season": 2,
+          "actor": 4,
+          "id": 1717,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 1,
+          "destType": "hall",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 418,
+          "type": "delivery",
+          "t": 4583.950000007911,
+          "year": 13,
+          "season": 2,
+          "actor": 27,
+          "id": 1716,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 15,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 438,
+          "type": "delivery",
+          "t": 4599.6000000079675,
+          "year": 13,
+          "season": 3,
+          "actor": 5,
+          "id": 1713,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 54,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 441,
+          "type": "delivery",
+          "t": 4600.000000007969,
+          "year": 13,
+          "season": 3,
+          "actor": 27,
+          "id": 1723,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 463,
+          "type": "delivery",
+          "t": 4612.550000008015,
+          "year": 13,
+          "season": 3,
+          "actor": 8,
+          "id": 1711,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 41,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 511,
+          "type": "delivery",
+          "t": 4642.800000008125,
+          "year": 13,
+          "season": 3,
+          "actor": 19,
+          "id": 1709,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 40,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 517,
+          "type": "delivery",
+          "t": 4646.250000008137,
+          "year": 13,
+          "season": 3,
+          "actor": 9,
+          "id": 1740,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 557,
+          "type": "delivery",
+          "t": 4661.1500000081915,
+          "year": 13,
+          "season": 3,
+          "actor": 13,
+          "id": 1747,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 569,
+          "type": "delivery",
+          "t": 4669.450000008222,
+          "year": 13,
+          "season": 3,
+          "actor": 24,
+          "id": 1758,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 42,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 579,
+          "type": "delivery",
+          "t": 4672.650000008233,
+          "year": 13,
+          "season": 3,
+          "actor": 19,
+          "id": 1738,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        }
+      ],
+      "samples": [
+        {
+          "elapsed": 30,
+          "central": {
+            "wood": 188,
+            "ore": 0,
+            "stone": 5,
+            "food": 273.32222222236453,
+            "firewood": 29.70400000000215,
+            "tools": 19
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 0,
+            "ore": 0,
+            "stone": 0,
+            "food": 5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "clearing",
+            "obstacles": 26,
+            "clearingRemaining": 25,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 60,
+          "central": {
+            "wood": 193,
+            "ore": 0,
+            "stone": 5,
+            "food": 259.7555555556969,
+            "firewood": 29.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 5,
+            "ore": 0,
+            "stone": 0,
+            "food": 10.5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "clearing",
+            "obstacles": 26,
+            "clearingRemaining": 21,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 90,
+          "central": {
+            "wood": 196,
+            "ore": 0,
+            "stone": 5,
+            "food": 249.68888888902927,
+            "firewood": 29.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 8,
+            "ore": 0,
+            "stone": 0,
+            "food": 17.5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "clearing",
+            "obstacles": 26,
+            "clearingRemaining": 16,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 120,
+          "central": {
+            "wood": 199,
+            "ore": 0,
+            "stone": 5,
+            "food": 232.62222222236164,
+            "firewood": 29.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 11,
+            "ore": 0,
+            "stone": 0,
+            "food": 19.5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "clearing",
+            "obstacles": 26,
+            "clearingRemaining": 11,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 150,
+          "central": {
+            "wood": 200,
+            "ore": 0,
+            "stone": 5,
+            "food": 226.555555555694,
+            "firewood": 25.70400000000215,
+            "tools": 17
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 12,
+            "ore": 2,
+            "stone": 0,
+            "food": 32.5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "clearing",
+            "obstacles": 26,
+            "clearingRemaining": 8,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 180,
+          "central": {
+            "wood": 201,
+            "ore": 0,
+            "stone": 5,
+            "food": 200.48888888902644,
+            "firewood": 25.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 14,
+            "ore": 2,
+            "stone": 0,
+            "food": 37.5,
+            "firewood": 8,
+            "tools": 1
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "clearing",
+            "obstacles": 26,
+            "clearingRemaining": 4,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 210,
+          "central": {
+            "wood": 202,
+            "ore": 0,
+            "stone": 5,
+            "food": 190.42222222235876,
+            "firewood": 15.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 15,
+            "ore": 2,
+            "stone": 0,
+            "food": 44.5,
+            "firewood": 8,
+            "tools": 1
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "materials",
+            "obstacles": 26,
+            "clearingRemaining": 0,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 240,
+          "central": {
+            "wood": 196,
+            "ore": 0,
+            "stone": 5,
+            "food": 257.3555555556911,
+            "firewood": 15.70400000000215,
+            "tools": 17
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 17,
+            "ore": 2,
+            "stone": 0,
+            "food": 48.5,
+            "firewood": 8,
+            "tools": 1
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "materials",
+            "obstacles": 26,
+            "clearingRemaining": 0,
+            "materialsDelivered": 0,
+            "materialsInTransit": 8,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        },
+        {
+          "elapsed": 270,
+          "central": {
+            "wood": 200,
+            "ore": 0,
+            "stone": 5,
+            "food": 378.28888888903026,
+            "firewood": 5.70400000000215,
+            "tools": 17
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 21,
+            "ore": 2,
+            "stone": 0,
+            "food": 50.5,
+            "firewood": 8,
+            "tools": 1
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0.6614999999999992,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "building",
+            "obstacles": 26,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        },
+        {
+          "elapsed": 300,
+          "central": {
+            "wood": 202,
+            "ore": 0,
+            "stone": 5,
+            "food": 389.155555555695,
+            "firewood": 4.6240000000020025,
+            "tools": 17
+          },
+          "warehouse": [
+            {
+              "id": 60,
+              "x": 5,
+              "z": -6,
+              "active": true,
+              "storage": {
+                "wood": 9,
+                "ore": 0
+              },
+              "roomWood": 33,
+              "roomOre": 33,
+              "reservedWood": 18,
+              "total": 9
+            }
+          ],
+          "deltaDeliveries": {
+            "wood": 33,
+            "ore": 2,
+            "stone": 0,
+            "food": 55.5,
+            "firewood": 8,
+            "tools": 1
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 1,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "complete",
+            "obstacles": 26,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 9,
+              "ore": 0
+            },
+            "depositTrips": 9,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        },
+        {
+          "elapsed": 330,
+          "central": {
+            "wood": 205,
+            "ore": 0,
+            "stone": 5,
+            "food": 357.02222222235974,
+            "firewood": 11.163200000002348,
+            "tools": 16
+          },
+          "warehouse": [
+            {
+              "id": 60,
+              "x": 5,
+              "z": -6,
+              "active": true,
+              "storage": {
+                "wood": 35,
+                "ore": 0
+              },
+              "roomWood": 18,
+              "roomOre": 18,
+              "reservedWood": 7,
+              "total": 35
+            }
+          ],
+          "deltaDeliveries": {
+            "wood": 64,
+            "ore": 2,
+            "stone": 0,
+            "food": 57.5,
+            "firewood": 16,
+            "tools": 1
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 1,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "complete",
+            "obstacles": 26,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 35,
+              "ore": 0
+            },
+            "depositTrips": 35,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        },
+        {
+          "elapsed": 360,
+          "central": {
+            "wood": 209,
+            "ore": 0,
+            "stone": 5,
+            "food": 328.8888888890245,
+            "firewood": 8.543000000003673,
+            "tools": 16
+          },
+          "warehouse": [
+            {
+              "id": 60,
+              "x": 5,
+              "z": -6,
+              "active": true,
+              "storage": {
+                "wood": 40,
+                "ore": 0
+              },
+              "roomWood": 13,
+              "roomOre": 13,
+              "reservedWood": 7,
+              "total": 40
+            }
+          ],
+          "deltaDeliveries": {
+            "wood": 75,
+            "ore": 4,
+            "stone": 0,
+            "food": 63.5,
+            "firewood": 24,
+            "tools": 1
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 1,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "complete",
+            "obstacles": 26,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 40,
+              "ore": 2
+            },
+            "depositTrips": 42,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 2
+            },
+            "inputTripsFromWarehouse": 2,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        }
+      ]
+    },
+    {
+      "name": "B",
+      "geometry": [
+        {
+          "x": 5,
+          "z": -6,
+          "rot": 0,
+          "legal": true,
+          "reason": ""
+        },
+        {
+          "x": 1,
+          "z": -7,
+          "rot": 0,
+          "legal": true,
+          "reason": ""
+        }
+      ],
+      "verifiedPrefixSeconds": 180,
+      "receipt": {
+        "ok": true,
+        "result": {
+          "buildingId": 60,
+          "building": "warehouse",
+          "x": 1,
+          "z": -7,
+          "rot": 0
+        }
+      },
+      "siteFacts": {
+        "id": 60,
+        "obstacles": 18,
+        "stage": "clearing",
+        "access": {
+          "type": "warehouse",
+          "rot": 0,
+          "purpose": "storage",
+          "declared": true,
+          "hasAccessDef": true,
+          "cells": [
+            {
+              "gx": 10,
+              "gz": 5,
+              "x": -0.5,
+              "z": -5.5,
+              "rules": [
+                {
+                  "role": "storage",
+                  "penalty": 0
+                }
+              ],
+              "roles": [
+                "storage"
+              ],
+              "matchedRoles": [
+                "storage"
+              ],
+              "penalty": 0,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 11,
+              "gz": 5,
+              "x": 0.5,
+              "z": -5.5,
+              "rules": [
+                {
+                  "role": "storage",
+                  "penalty": 0
+                }
+              ],
+              "roles": [
+                "storage"
+              ],
+              "matchedRoles": [
+                "storage"
+              ],
+              "penalty": 0,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 12,
+              "gz": 5,
+              "x": 1.5,
+              "z": -5.5,
+              "rules": [
+                {
+                  "role": "storage",
+                  "penalty": 0
+                }
+              ],
+              "roles": [
+                "storage"
+              ],
+              "matchedRoles": [
+                "storage"
+              ],
+              "penalty": 0,
+              "walkable": false,
+              "blocked": true
+            }
+          ],
+          "boundary": [
+            {
+              "gx": 10,
+              "gz": 1,
+              "x": -0.5,
+              "z": -9.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 11,
+              "gz": 1,
+              "x": 0.5,
+              "z": -9.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 12,
+              "gz": 1,
+              "x": 1.5,
+              "z": -9.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 9,
+              "gz": 2,
+              "x": -1.5,
+              "z": -8.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 13,
+              "gz": 2,
+              "x": 2.5,
+              "z": -8.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 9,
+              "gz": 3,
+              "x": -1.5,
+              "z": -7.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 13,
+              "gz": 3,
+              "x": 2.5,
+              "z": -7.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 9,
+              "gz": 4,
+              "x": -1.5,
+              "z": -6.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 13,
+              "gz": 4,
+              "x": 2.5,
+              "z": -6.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 10,
+              "gz": 5,
+              "x": -0.5,
+              "z": -5.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 11,
+              "gz": 5,
+              "x": 0.5,
+              "z": -5.5,
+              "walkable": true,
+              "blocked": false
+            },
+            {
+              "gx": 12,
+              "gz": 5,
+              "x": 1.5,
+              "z": -5.5,
+              "walkable": false,
+              "blocked": true
+            }
+          ]
+        }
+      },
+      "postActionStock": {
+        "wood": 192,
+        "ore": 1,
+        "stone": 5,
+        "food": 285.38888888902625,
+        "firewood": 21.70400000000215,
+        "tools": 20
+      },
+      "completedAt": 199.7,
+      "finalCentral": {
+        "wood": 202,
+        "ore": 0,
+        "stone": 5,
+        "food": 320.3888888890222,
+        "firewood": 5.777600000003885,
+        "tools": 17
+      },
+      "finalHealth": 84.999999999999,
+      "finalPopulation": 32,
+      "materialBalance": {
+        "wood": {
+          "initial": {
+            "central": 192,
+            "warehouses": 0,
+            "groundAndTransportLots": 16,
+            "workerAssignedSubset": 0,
+            "destinationInputSubset": 0,
+            "industrialLocal": 2
+          },
+          "final": {
+            "central": 202,
+            "warehouses": 38,
+            "groundAndTransportLots": 16,
+            "workerAssignedSubset": 7,
+            "destinationInputSubset": 2,
+            "industrialLocal": 2
+          },
+          "initialTotal": 210,
+          "finalTotal": 258,
+          "gross": 66,
+          "recipes": 7,
+          "construction": 11,
+          "residual": 0
+        },
+        "ore": {
+          "initial": {
+            "central": 1,
+            "warehouses": 0,
+            "groundAndTransportLots": 0,
+            "workerAssignedSubset": 0,
+            "destinationInputSubset": 0,
+            "industrialLocal": 0
+          },
+          "final": {
+            "central": 0,
+            "warehouses": 0,
+            "groundAndTransportLots": 3,
+            "workerAssignedSubset": 3,
+            "destinationInputSubset": 1,
+            "industrialLocal": 0
+          },
+          "initialTotal": 1,
+          "finalTotal": 3,
+          "gross": 8,
+          "recipes": 6,
+          "construction": 0,
+          "residual": 0
+        }
+      },
+      "finalWarehouse": [
+        {
+          "id": 60,
+          "x": 1,
+          "z": -7,
+          "active": true,
+          "storage": {
+            "wood": 38,
+            "ore": 0
+          },
+          "roomWood": 15,
+          "roomOre": 15,
+          "reservedWood": 7,
+          "total": 38
+        }
+      ],
+      "finalIndustrialPipelines": [
+        {
+          "id": 732,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 737,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 743,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 748,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 752,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 756,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.5,
+          "z": 2.5,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1544,
+          "kind": "wood",
+          "amount": 1,
+          "x": -0.05660212933145195,
+          "z": -5.2601838013862885,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1548,
+          "kind": "wood",
+          "amount": 1,
+          "x": -0.010343847769017978,
+          "z": -4.657177780846503,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1550,
+          "kind": "wood",
+          "amount": 1,
+          "x": -0.3503438477690182,
+          "z": -5.9828222191534985,
+          "worker": false,
+          "storeId": null,
+          "destId": null,
+          "reserved": 0
+        },
+        {
+          "id": 1731,
+          "kind": "ore",
+          "amount": 1,
+          "x": 2.511351932350749,
+          "z": 8.569413145995915,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1738,
+          "kind": "wood",
+          "amount": 1,
+          "x": 7.940678894520349,
+          "z": 3.205547776499611,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1753,
+          "kind": "wood",
+          "amount": 1,
+          "x": 5.989656152230982,
+          "z": -3.6571777808465025,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1755,
+          "kind": "wood",
+          "amount": 1,
+          "x": 3.4652334059711296,
+          "z": -7.5947665940288696,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1758,
+          "kind": "wood",
+          "amount": 1,
+          "x": -1.5,
+          "z": -7.5,
+          "worker": true,
+          "storeId": null,
+          "destId": 39,
+          "reserved": 1
+        },
+        {
+          "id": 1759,
+          "kind": "wood",
+          "amount": 1,
+          "x": 7.943397870668548,
+          "z": 3.739816198613712,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1760,
+          "kind": "wood",
+          "amount": 1,
+          "x": 1.5,
+          "z": 0.5,
+          "worker": true,
+          "storeId": null,
+          "destId": 10,
+          "reserved": 1
+        },
+        {
+          "id": 1761,
+          "kind": "ore",
+          "amount": 1,
+          "x": 2.4896515654943108,
+          "z": 8.550830815261598,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1762,
+          "kind": "wood",
+          "amount": 1,
+          "x": 3.989656152230982,
+          "z": -6.657177780846503,
+          "worker": true,
+          "storeId": 60,
+          "destId": null,
+          "reserved": 1
+        },
+        {
+          "id": 1763,
+          "kind": "ore",
+          "amount": 1,
+          "x": -1.5,
+          "z": -6.5,
+          "worker": true,
+          "storeId": null,
+          "destId": 39,
+          "reserved": 1
+        }
+      ],
+      "finalIndustry": [
+        {
+          "id": 10,
+          "type": "woodcutter",
+          "progress": 1,
+          "active": true,
+          "inputs": {
+            "wood": 1
+          },
+          "workers": 1,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 1
+        },
+        {
+          "id": 13,
+          "type": "lumber",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 1,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 2
+        },
+        {
+          "id": 14,
+          "type": "lumber",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 0,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 2
+        },
+        {
+          "id": 35,
+          "type": "lumber",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 2,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 4,
+          "materialsInTransit": 0,
+          "jobLimit": 2
+        },
+        {
+          "id": 37,
+          "type": "mine",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 1,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 5,
+          "materialsInTransit": 0,
+          "jobLimit": 1
+        },
+        {
+          "id": 39,
+          "type": "blacksmith",
+          "progress": 1,
+          "active": true,
+          "inputs": {
+            "wood": 1,
+            "ore": 0
+          },
+          "workers": 0,
+          "stage": "complete",
+          "obstacles": 0,
+          "clearingRemaining": null,
+          "materialsDelivered": 7,
+          "materialsInTransit": 0,
+          "jobLimit": 0
+        },
+        {
+          "id": 60,
+          "type": "warehouse",
+          "progress": 1,
+          "active": true,
+          "inputs": {},
+          "workers": 0,
+          "stage": "complete",
+          "obstacles": 18,
+          "clearingRemaining": 0,
+          "materialsDelivered": 8,
+          "materialsInTransit": 0,
+          "jobLimit": 0
+        }
+      ],
+      "deltaDeliveries": {
+        "wood": 68,
+        "ore": 6,
+        "stone": 0,
+        "food": 57,
+        "firewood": 24,
+        "tools": 2
+      },
+      "stats": {
+        "deposited": {
+          "wood": 40,
+          "ore": 5
+        },
+        "depositTrips": 45,
+        "inputFromWarehouse": {
+          "wood": 2,
+          "ore": 5
+        },
+        "inputTripsFromWarehouse": 7,
+        "constructionFromWarehouse": 0,
+        "constructionTripsFromWarehouse": 0,
+        "spendFromWarehouse": 0,
+        "withdrawFromCentral": 11
+      },
+      "labor": {
+        "work": 2354.45,
+        "walk": 1515.45,
+        "haul": 5941.05,
+        "wait": 767.95,
+        "idle": 941.1,
+        "other": 0,
+        "populationSeconds": 11520,
+        "routeBlockedSeconds": 733,
+        "idleRetrySeconds": 916.9,
+        "haulDistance": 6997.165,
+        "haulMotionSeconds": 5566.9
+      },
+      "industrialHaul": {
+        "industryInput": {
+          "emptySeconds": 89.55,
+          "emptyDistance": 112.455,
+          "emptyStationarySeconds": 6.25,
+          "loadedSeconds": 78.75,
+          "loadedDistance": 84.64,
+          "loadedStationarySeconds": 5.15,
+          "loadedMotionSeconds": 73.6,
+          "emptyMotionSeconds": 83.3
+        },
+        "industryOutput": {
+          "emptySeconds": 1739.35,
+          "emptyDistance": 2183.6925,
+          "emptyMotionSeconds": 1617.55,
+          "emptyStationarySeconds": 121.8,
+          "loadedSeconds": 1826.75,
+          "loadedDistance": 1237.86,
+          "loadedMotionSeconds": 1076.4,
+          "loadedStationarySeconds": 750.35,
+          "rerouteSeconds": 685
+        },
+        "warehouseConstruction": {
+          "emptySeconds": 24.1,
+          "emptyDistance": 30.375,
+          "emptyMotionSeconds": 22.5,
+          "emptyStationarySeconds": 1.6,
+          "loadedSeconds": 27.35,
+          "loadedDistance": 29.67,
+          "loadedStationarySeconds": 1.55,
+          "loadedMotionSeconds": 25.8
+        }
+      },
+      "production": {
+        "woodcutter:firewood": 32,
+        "lumber:wood": 48,
+        "clearing:wood": 18,
+        "mine:ore": 8,
+        "blacksmith:tool": 3
+      },
+      "recipeSuccess": {
+        "woodcutter": 4,
+        "lumber": 48,
+        "mine": 8,
+        "blacksmith": 3
+      },
+      "recipeFailures": {
+        "lumber": 53
+      },
+      "originalLots": {
+        "all": 16,
+        "deliveredIds": [
+          1553,
+          1547,
+          1554,
+          1539,
+          1551,
+          1549,
+          1534
+        ],
+        "remainingIds": [
+          732,
+          737,
+          743,
+          748,
+          752,
+          756,
+          1544,
+          1548,
+          1550
+        ]
+      },
+      "actualWarehouseIn": [
+        {
+          "t": 4528.9,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1659,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4529.85,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1586,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4530.65,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1613,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4532,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1598,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4532.15,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1617,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4533.6,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1603,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4535.95,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1599,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4535.95,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1616,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4536.1,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1626,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4542.1,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1628,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4542.7,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1595,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4544.95,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1591,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4546.8,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1667,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4547.45,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1596,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4548.5,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1623,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4550.75,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1624,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4550.8,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1637,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4555.45,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1635,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4560.15,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1642,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4560.45,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1614,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4561.95,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1648,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4563.65,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1629,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4564.1,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1622,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4564.55,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1641,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4566.05,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1632,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4571.3,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1633,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4571.5,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1630,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4597.7,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1647,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4598.75,
+          "event": "warehouseIn",
+          "kind": "ore",
+          "amount": 1,
+          "lot": {
+            "id": 1618,
+            "kind": "ore",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4602.1,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1698,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4604.25,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1702,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4606.5,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1699,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4611.8,
+          "event": "warehouseIn",
+          "kind": "ore",
+          "amount": 1,
+          "lot": {
+            "id": 1636,
+            "kind": "ore",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4631.05,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1728,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4633.65,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1740,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4640.85,
+          "event": "warehouseIn",
+          "kind": "ore",
+          "amount": 1,
+          "lot": {
+            "id": 1578,
+            "kind": "ore",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4643.1,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1737,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4648.6,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1739,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4652.85,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1744,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4659.5,
+          "event": "warehouseIn",
+          "kind": "ore",
+          "amount": 1,
+          "lot": {
+            "id": 1734,
+            "kind": "ore",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4662.5,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1750,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4665.15,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1748,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4668.35,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1754,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4673.15,
+          "event": "warehouseIn",
+          "kind": "wood",
+          "amount": 1,
+          "lot": {
+            "id": 1749,
+            "kind": "wood",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        },
+        {
+          "t": 4679.8,
+          "event": "warehouseIn",
+          "kind": "ore",
+          "amount": 1,
+          "lot": {
+            "id": 1726,
+            "kind": "ore",
+            "amount": 1,
+            "storeId": 60,
+            "destId": null
+          }
+        }
+      ],
+      "warehouseSourcedOrders": [
+        {
+          "t": 4598.750000007964,
+          "lotId": 1706,
+          "kind": "ore",
+          "amount": 1,
+          "warehouseAmount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "deliveryReceipt": {
+            "seq": 518,
+            "type": "delivery",
+            "t": 4637.850000008107,
+            "year": 13,
+            "season": 3,
+            "actor": 27,
+            "id": 1706,
+            "kind": "ore",
+            "amount": 1,
+            "destId": 39,
+            "destType": "blacksmith",
+            "millId": null,
+            "origin": "other-transfer",
+            "remaining": 0,
+            "deliveryDelta": {}
+          }
+        },
+        {
+          "t": 4611.850000008012,
+          "lotId": 1722,
+          "kind": "ore",
+          "amount": 1,
+          "warehouseAmount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "deliveryReceipt": {
+            "seq": 480,
+            "type": "delivery",
+            "t": 4618.900000008038,
+            "year": 13,
+            "season": 3,
+            "actor": 1,
+            "id": 1722,
+            "kind": "ore",
+            "amount": 1,
+            "destId": 39,
+            "destType": "blacksmith",
+            "millId": null,
+            "origin": "other-transfer",
+            "remaining": 0,
+            "deliveryDelta": {}
+          }
+        },
+        {
+          "t": 4640.900000008118,
+          "lotId": 1745,
+          "kind": "ore",
+          "amount": 1,
+          "warehouseAmount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "deliveryReceipt": {
+            "seq": 533,
+            "type": "delivery",
+            "t": 4649.80000000815,
+            "year": 13,
+            "season": 3,
+            "actor": 21,
+            "id": 1745,
+            "kind": "ore",
+            "amount": 1,
+            "destId": 39,
+            "destType": "blacksmith",
+            "millId": null,
+            "origin": "other-transfer",
+            "remaining": 0,
+            "deliveryDelta": {}
+          }
+        },
+        {
+          "t": 4644.000000008129,
+          "lotId": 1747,
+          "kind": "wood",
+          "amount": 1,
+          "warehouseAmount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "deliveryReceipt": {
+            "seq": 541,
+            "type": "delivery",
+            "t": 4655.900000008172,
+            "year": 13,
+            "season": 3,
+            "actor": 27,
+            "id": 1747,
+            "kind": "wood",
+            "amount": 1,
+            "destId": 39,
+            "destType": "blacksmith",
+            "millId": null,
+            "origin": "other-transfer",
+            "remaining": 0,
+            "deliveryDelta": {}
+          }
+        },
+        {
+          "t": 4659.550000008186,
+          "lotId": 1752,
+          "kind": "ore",
+          "amount": 1,
+          "warehouseAmount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "deliveryReceipt": {
+            "seq": 559,
+            "type": "delivery",
+            "t": 4666.450000008211,
+            "year": 13,
+            "season": 3,
+            "actor": 22,
+            "id": 1752,
+            "kind": "ore",
+            "amount": 1,
+            "destId": 39,
+            "destType": "blacksmith",
+            "millId": null,
+            "origin": "other-transfer",
+            "remaining": 0,
+            "deliveryDelta": {}
+          }
+        },
+        {
+          "t": 4672.600000008233,
+          "lotId": 1758,
+          "kind": "wood",
+          "amount": 1,
+          "warehouseAmount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "deliveryReceipt": null
+        },
+        {
+          "t": 4679.8500000082595,
+          "lotId": 1763,
+          "kind": "ore",
+          "amount": 1,
+          "warehouseAmount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "deliveryReceipt": null
+        }
+      ],
+      "inputsDelivered": [
+        {
+          "seq": 3,
+          "type": "delivery",
+          "t": 4327.300000006977,
+          "year": 13,
+          "season": 0,
+          "actor": 3,
+          "id": 1556,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 4,
+          "type": "delivery",
+          "t": 4329.300000006984,
+          "year": 13,
+          "season": 0,
+          "actor": 29,
+          "id": 1558,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 211,
+          "type": "delivery",
+          "t": 4450.350000007425,
+          "year": 13,
+          "season": 1,
+          "actor": 5,
+          "id": 1611,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 22,
+          "destType": "bakery",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 222,
+          "type": "delivery",
+          "t": 4459.300000007457,
+          "year": 13,
+          "season": 1,
+          "actor": 9,
+          "id": 1608,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 22,
+          "destType": "bakery",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 290,
+          "type": "delivery",
+          "t": 4524.100000007693,
+          "year": 13,
+          "season": 2,
+          "actor": 12,
+          "id": 1657,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 335,
+          "type": "delivery",
+          "t": 4550.70000000779,
+          "year": 13,
+          "season": 2,
+          "actor": 16,
+          "id": 1646,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 22,
+          "destType": "bakery",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 403,
+          "type": "delivery",
+          "t": 4587.5000000079235,
+          "year": 13,
+          "season": 2,
+          "actor": 14,
+          "id": 1693,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 42,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 419,
+          "type": "delivery",
+          "t": 4597.350000007959,
+          "year": 13,
+          "season": 3,
+          "actor": 31,
+          "id": 1695,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 425,
+          "type": "delivery",
+          "t": 4599.150000007966,
+          "year": 13,
+          "season": 3,
+          "actor": 14,
+          "id": 1705,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 448,
+          "type": "delivery",
+          "t": 4607.450000007996,
+          "year": 13,
+          "season": 3,
+          "actor": 16,
+          "id": 1714,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 15,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 453,
+          "type": "delivery",
+          "t": 4609.450000008003,
+          "year": 13,
+          "season": 3,
+          "actor": 9,
+          "id": 1707,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 1,
+          "destType": "hall",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 463,
+          "type": "delivery",
+          "t": 4613.200000008017,
+          "year": 13,
+          "season": 3,
+          "actor": 7,
+          "id": 1700,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 48,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 466,
+          "type": "delivery",
+          "t": 4613.750000008019,
+          "year": 13,
+          "season": 3,
+          "actor": 14,
+          "id": 1723,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 467,
+          "type": "delivery",
+          "t": 4614.350000008021,
+          "year": 13,
+          "season": 3,
+          "actor": 16,
+          "id": 1721,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 42,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 476,
+          "type": "delivery",
+          "t": 4617.050000008031,
+          "year": 13,
+          "season": 3,
+          "actor": 6,
+          "id": 1697,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 49,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 480,
+          "type": "delivery",
+          "t": 4618.900000008038,
+          "year": 13,
+          "season": 3,
+          "actor": 1,
+          "id": 1722,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 488,
+          "type": "delivery",
+          "t": 4621.900000008049,
+          "year": 13,
+          "season": 3,
+          "actor": 26,
+          "id": 1717,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 1,
+          "destType": "hall",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 506,
+          "type": "delivery",
+          "t": 4629.700000008077,
+          "year": 13,
+          "season": 3,
+          "actor": 13,
+          "id": 1712,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 54,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 507,
+          "type": "delivery",
+          "t": 4630.850000008081,
+          "year": 13,
+          "season": 3,
+          "actor": 20,
+          "id": 1696,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 47,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 518,
+          "type": "delivery",
+          "t": 4637.850000008107,
+          "year": 13,
+          "season": 3,
+          "actor": 27,
+          "id": 1706,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 524,
+          "type": "delivery",
+          "t": 4640.100000008115,
+          "year": 13,
+          "season": 3,
+          "actor": 2,
+          "id": 1724,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 48,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 530,
+          "type": "delivery",
+          "t": 4644.30000000813,
+          "year": 13,
+          "season": 3,
+          "actor": 28,
+          "id": 1710,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 40,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 533,
+          "type": "delivery",
+          "t": 4649.80000000815,
+          "year": 13,
+          "season": 3,
+          "actor": 21,
+          "id": 1745,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 541,
+          "type": "delivery",
+          "t": 4655.900000008172,
+          "year": 13,
+          "season": 3,
+          "actor": 27,
+          "id": 1747,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 542,
+          "type": "delivery",
+          "t": 4656.350000008174,
+          "year": 13,
+          "season": 3,
+          "actor": 10,
+          "id": 1751,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 551,
+          "type": "delivery",
+          "t": 4663.650000008201,
+          "year": 13,
+          "season": 3,
+          "actor": 7,
+          "id": 1725,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 49,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 559,
+          "type": "delivery",
+          "t": 4666.450000008211,
+          "year": 13,
+          "season": 3,
+          "actor": 22,
+          "id": 1752,
+          "kind": "ore",
+          "amount": 1,
+          "destId": 39,
+          "destType": "blacksmith",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 561,
+          "type": "delivery",
+          "t": 4667.000000008213,
+          "year": 13,
+          "season": 3,
+          "actor": 29,
+          "id": 1711,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 41,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 569,
+          "type": "delivery",
+          "t": 4670.550000008226,
+          "year": 13,
+          "season": 3,
+          "actor": 20,
+          "id": 1742,
+          "kind": "wood",
+          "amount": 1,
+          "destId": 10,
+          "destType": "woodcutter",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        },
+        {
+          "seq": 580,
+          "type": "delivery",
+          "t": 4679.500000008258,
+          "year": 13,
+          "season": 3,
+          "actor": 30,
+          "id": 1727,
+          "kind": "firewood",
+          "amount": 2,
+          "destId": 47,
+          "destType": "house",
+          "millId": null,
+          "origin": "other-transfer",
+          "remaining": 0,
+          "deliveryDelta": {}
+        }
+      ],
+      "samples": [
+        {
+          "elapsed": 30,
+          "central": {
+            "wood": 188,
+            "ore": 0,
+            "stone": 5,
+            "food": 272.82222222236453,
+            "firewood": 29.70400000000215,
+            "tools": 19
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 0,
+            "ore": 0,
+            "stone": 0,
+            "food": 4.5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "clearing",
+            "obstacles": 18,
+            "clearingRemaining": 16,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 60,
+          "central": {
+            "wood": 192,
+            "ore": 0,
+            "stone": 5,
+            "food": 255.7555555556969,
+            "firewood": 29.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 4,
+            "ore": 0,
+            "stone": 0,
+            "food": 6.5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "clearing",
+            "obstacles": 18,
+            "clearingRemaining": 12,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 90,
+          "central": {
+            "wood": 194,
+            "ore": 0,
+            "stone": 5,
+            "food": 241.68888888902927,
+            "firewood": 29.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 6,
+            "ore": 0,
+            "stone": 0,
+            "food": 11.5,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "clearing",
+            "obstacles": 18,
+            "clearingRemaining": 7,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 120,
+          "central": {
+            "wood": 198,
+            "ore": 0,
+            "stone": 5,
+            "food": 229.12222222236164,
+            "firewood": 25.70400000000215,
+            "tools": 18
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 10,
+            "ore": 0,
+            "stone": 0,
+            "food": 18,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "clearing",
+            "obstacles": 18,
+            "clearingRemaining": 3,
+            "materialsDelivered": 0,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 3
+          }
+        },
+        {
+          "elapsed": 150,
+          "central": {
+            "wood": 196,
+            "ore": 0,
+            "stone": 5,
+            "food": 223.05555555569407,
+            "firewood": 25.70400000000215,
+            "tools": 17
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 13,
+            "ore": 0,
+            "stone": 0,
+            "food": 29,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "materials",
+            "obstacles": 18,
+            "clearingRemaining": 0,
+            "materialsDelivered": 5,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 8
+          }
+        },
+        {
+          "elapsed": 180,
+          "central": {
+            "wood": 197,
+            "ore": 0,
+            "stone": 5,
+            "food": 191.9888888890264,
+            "firewood": 23.70400000000215,
+            "tools": 17
+          },
+          "warehouse": [],
+          "deltaDeliveries": {
+            "wood": 17,
+            "ore": 0,
+            "stone": 0,
+            "food": 31,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 0.3114999999999993,
+            "active": true,
+            "inputs": {},
+            "workers": 1,
+            "stage": "building",
+            "obstacles": 18,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 0,
+              "ore": 0
+            },
+            "depositTrips": 0,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        },
+        {
+          "elapsed": 210,
+          "central": {
+            "wood": 199,
+            "ore": 0,
+            "stone": 5,
+            "food": 184.92222222235878,
+            "firewood": 23.70400000000215,
+            "tools": 17
+          },
+          "warehouse": [
+            {
+              "id": 60,
+              "x": 1,
+              "z": -7,
+              "active": true,
+              "storage": {
+                "wood": 2,
+                "ore": 0
+              },
+              "roomWood": 50,
+              "roomOre": 50,
+              "reservedWood": 8,
+              "total": 2
+            }
+          ],
+          "deltaDeliveries": {
+            "wood": 21,
+            "ore": 1,
+            "stone": 0,
+            "food": 41,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 1,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "complete",
+            "obstacles": 18,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 2,
+              "ore": 0
+            },
+            "depositTrips": 2,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        },
+        {
+          "elapsed": 240,
+          "central": {
+            "wood": 202,
+            "ore": 0,
+            "stone": 5,
+            "food": 192.85555555569115,
+            "firewood": 23.70400000000215,
+            "tools": 16
+          },
+          "warehouse": [
+            {
+              "id": 60,
+              "x": 1,
+              "z": -7,
+              "active": true,
+              "storage": {
+                "wood": 18,
+                "ore": 0
+              },
+              "roomWood": 30,
+              "roomOre": 30,
+              "reservedWood": 12,
+              "total": 18
+            }
+          ],
+          "deltaDeliveries": {
+            "wood": 40,
+            "ore": 1,
+            "stone": 0,
+            "food": 44,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 1,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "complete",
+            "obstacles": 18,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 18,
+              "ore": 0
+            },
+            "depositTrips": 18,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        },
+        {
+          "elapsed": 270,
+          "central": {
+            "wood": 203,
+            "ore": 0,
+            "stone": 5,
+            "food": 335.788888889028,
+            "firewood": 15.70400000000215,
+            "tools": 16
+          },
+          "warehouse": [
+            {
+              "id": 60,
+              "x": 1,
+              "z": -7,
+              "active": true,
+              "storage": {
+                "wood": 27,
+                "ore": 0
+              },
+              "roomWood": 27,
+              "roomOre": 27,
+              "reservedWood": 6,
+              "total": 27
+            }
+          ],
+          "deltaDeliveries": {
+            "wood": 51,
+            "ore": 1,
+            "stone": 0,
+            "food": 45,
+            "firewood": 8,
+            "tools": 0
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 1,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "complete",
+            "obstacles": 18,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 27,
+              "ore": 0
+            },
+            "depositTrips": 27,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 0
+            },
+            "inputTripsFromWarehouse": 0,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        },
+        {
+          "elapsed": 300,
+          "central": {
+            "wood": 205,
+            "ore": 0,
+            "stone": 5,
+            "food": 371.65555555569273,
+            "firewood": 2.01500000000299,
+            "tools": 17
+          },
+          "warehouse": [
+            {
+              "id": 60,
+              "x": 1,
+              "z": -7,
+              "active": true,
+              "storage": {
+                "wood": 31,
+                "ore": 0
+              },
+              "roomWood": 26,
+              "roomOre": 26,
+              "reservedWood": 3,
+              "total": 31
+            }
+          ],
+          "deltaDeliveries": {
+            "wood": 59,
+            "ore": 3,
+            "stone": 0,
+            "food": 50,
+            "firewood": 16,
+            "tools": 1
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 1,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "complete",
+            "obstacles": 18,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 31,
+              "ore": 2
+            },
+            "depositTrips": 33,
+            "inputFromWarehouse": {
+              "wood": 0,
+              "ore": 2
+            },
+            "inputTripsFromWarehouse": 2,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        },
+        {
+          "elapsed": 330,
+          "central": {
+            "wood": 204,
+            "ore": 0,
+            "stone": 5,
+            "food": 349.52222222235747,
+            "firewood": 7.4696000000041165,
+            "tools": 16
+          },
+          "warehouse": [
+            {
+              "id": 60,
+              "x": 1,
+              "z": -7,
+              "active": true,
+              "storage": {
+                "wood": 34,
+                "ore": 0
+              },
+              "roomWood": 21,
+              "roomOre": 21,
+              "reservedWood": 5,
+              "total": 34
+            }
+          ],
+          "deltaDeliveries": {
+            "wood": 63,
+            "ore": 4,
+            "stone": 0,
+            "food": 54,
+            "firewood": 24,
+            "tools": 1
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 1,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "complete",
+            "obstacles": 18,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 35,
+              "ore": 3
+            },
+            "depositTrips": 38,
+            "inputFromWarehouse": {
+              "wood": 1,
+              "ore": 3
+            },
+            "inputTripsFromWarehouse": 4,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        },
+        {
+          "elapsed": 360,
+          "central": {
+            "wood": 202,
+            "ore": 0,
+            "stone": 5,
+            "food": 320.3888888890222,
+            "firewood": 5.777600000003885,
+            "tools": 17
+          },
+          "warehouse": [
+            {
+              "id": 60,
+              "x": 1,
+              "z": -7,
+              "active": true,
+              "storage": {
+                "wood": 38,
+                "ore": 0
+              },
+              "roomWood": 15,
+              "roomOre": 15,
+              "reservedWood": 7,
+              "total": 38
+            }
+          ],
+          "deltaDeliveries": {
+            "wood": 68,
+            "ore": 6,
+            "stone": 0,
+            "food": 57,
+            "firewood": 24,
+            "tools": 2
+          },
+          "site": {
+            "id": 60,
+            "type": "warehouse",
+            "progress": 1,
+            "active": true,
+            "inputs": {},
+            "workers": 0,
+            "stage": "complete",
+            "obstacles": 18,
+            "clearingRemaining": 0,
+            "materialsDelivered": 8,
+            "materialsInTransit": 0,
+            "jobLimit": 0
+          },
+          "stats": {
+            "deposited": {
+              "wood": 40,
+              "ore": 5
+            },
+            "depositTrips": 45,
+            "inputFromWarehouse": {
+              "wood": 2,
+              "ore": 5
+            },
+            "inputTripsFromWarehouse": 7,
+            "constructionFromWarehouse": 0,
+            "constructionTripsFromWarehouse": 0,
+            "spendFromWarehouse": 0,
+            "withdrawFromCentral": 11
+          }
+        }
+      ]
+    }
+  ]
+}
