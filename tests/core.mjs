@@ -337,11 +337,11 @@ if (parallelPlan.enabled && !cacheDisabled) {
   // Cache is keyed by simulation inputs only (HTML/core/campaign/policy/seed);
   // golden files are intentionally excluded so golden-only edits reuse rows.
   const keys = seedKeys(identity(), challengeSeeds);
-  const cached = readSeedRecords(keys);
+  const cached = readSeedRecords(keys, root);
   if (cached) {
     t64Shared = {mode: 'shared-cache', keys, records: cached};
   } else {
-    const lock = acquireGroupLock(keys);
+    const lock = acquireGroupLock(keys, root);
     if (lock) {
       t64Shared = {mode: 'computed+cached', keys, lock};
       t64Job = startT64(corePath, identity());
@@ -360,7 +360,7 @@ if (!parallelPlan.enabled && args.includes('--parallel-core')) {
 let challengeMetrics = null;
 if (args.includes('--profile-core')) process.on('exit', () => {
   console.log('CORE PROFILE '+JSON.stringify({
-    mode: t64Job ? 'parallel' : 'serial',
+    mode: challengeMetrics?.mode || (t64Job ? 'parallel' : 'serial'),
     parentBoots: actualBoots,
     suiteMs: performance.now() - suiteStart,
     parentResourceUsage: process.resourceUsage(),
@@ -2114,10 +2114,10 @@ function scriptedRun() {
       keys: t64Shared.keys };
   } else if (t64Shared?.mode === 'coalesced-wait') {
     const waitStart = performance.now();
-    const found = await waitForSeedRecords(t64Shared.keys);
+    const found = await waitForSeedRecords(t64Shared.keys, root);
     if (!found) {
       // Holder exited/failed without publishing; take over and compute now.
-      const lock = acquireGroupLock(t64Shared.keys);
+      const lock = acquireGroupLock(t64Shared.keys, root);
       if (!lock) throw new Error('T6.4 shared cache lock unavailable after holder exit');
       t64Shared.lock = lock;
       t64Job = startT64(corePath, identity());
@@ -2128,7 +2128,7 @@ function scriptedRun() {
           throw new Error('T6.4 parent inputs changed during parallel run');
         }
         const validated = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
-        writeSeedRecords(t64Shared.keys, validated);
+        writeSeedRecords(t64Shared.keys, validated, root);
         records = validated;
         challengeMetrics = { mode: 'computed+cached-takeover', ...terminal.receipt.payload.metrics,
           records: records.map(({seed,ticks,boots,wallMs})=>({seed,ticks,boots,wallMs})),
@@ -2151,7 +2151,7 @@ function scriptedRun() {
         throw new Error('T6.4 parent inputs changed during parallel run');
       }
       validated = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
-      if (t64Shared?.lock) writeSeedRecords(t64Shared.keys, validated);
+      if (t64Shared?.lock) writeSeedRecords(t64Shared.keys, validated, root);
     } finally {
       if (t64Shared?.lock) t64Shared.lock.release();
     }

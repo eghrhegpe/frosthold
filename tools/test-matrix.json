@@ -20,7 +20,8 @@
         "tools/test-plan.mjs",
         "tests/test-plan.mjs",
         "tools/test-matrix.json",
-        "package.json"
+        "package.json",
+        "tools/shared-cache.mjs"
       ]
     },
     {
@@ -306,7 +307,7 @@
     },
     {
       "id": "worker",
-      "seconds": 4,
+      "seconds": 5,
       "commands": [
         [
           "node",
@@ -315,6 +316,10 @@
         [
           "node",
           "tests/t64-cache.test.mjs"
+        ],
+        [
+          "node",
+          "tests/cpu-budget.test.mjs"
         ]
       ],
       "coverage": {
@@ -329,7 +334,9 @@
         "tests/t64-worker.mjs",
         "tests/t64-cache.test.mjs",
         "tests/t64-cache.mjs",
-        "tools/test-plan.mjs"
+        "tests/cpu-budget.test.mjs",
+        "tools/test-plan.mjs",
+        "tools/shared-cache.mjs"
       ]
     },
     {
@@ -1486,7 +1493,7 @@
       "reason": "farm/labor ledger tests"
     },
     {
-      "match": "^tests/t64-(worker|cache)(\\\\.test)?\\\\.mjs$",
+      "match": "^tests/t64-(worker|cache)(\\.test)?\\.mjs$|^tests/cpu-budget\\.test\\.mjs$",
       "groups": [
         "worker",
         "core"
