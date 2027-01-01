@@ -145,16 +145,19 @@ for(const [cropId,id] of Object.entries(siteCropControls)){
  };
 }
 
-function siteStatus(b){
+function siteClearingText({automaticRemaining,manualRemaining,manualAssigned}){
+ const parts=[];
+ if(automaticRemaining)parts.push('施工队剩余 '+automaticRemaining+' 处');
+ if(manualRemaining)parts.push('独立清障 '+manualRemaining+' 格（已派工 '+manualAssigned+' 格）');
+ return parts.join(' · ');
+}
+function siteStatus(b,work){
  if(b.progress<1){
-  const pending=excavations.filter(q=>q.t.build===b);
-  if(pending.length)return (b.active===false?'工地已暂停 · ':'')+'等待清障 · 已派工 '+pending.length+' 格';
-  const clearing=(b.obstacleIndex||0)<(b.obstacles?.length||0),stage=clearing?'清障 '+(b.obstacleIndex||0)+'/'+(b.obstacles?.length||0):'木材 '+Math.floor(b.materialsDelivered||0)+'/'+(b.materialsRequired||0);
-  const wait=b.active===false?'已暂停':b.workers.length?'施工中':
-   !clearing&&remainingWood(b)?
-   (b.deliveryWorkers?.length?'运料中':woodPolicy.deliverable(b)?'等运料':'木材不足或已预留'):
-   b.materialsInTransit?'运料中':'等施工';
-  return wait+' · '+stage+' · '+Math.floor(b.progress*100)+'%';
+  const {paused,clearing,materials:m}=work||getSiteWorkState(b);
+  if(clearing.pending)return (paused?'工地已暂停 · ':'')+'等待清障 · '+siteClearingText(clearing);
+  const wait=paused?'已暂停':m.ready?(b.workers.length?'施工中':'等施工'):
+   b.deliveryWorkers?.length||m.inTransit?'运料中':woodPolicy.deliverable(b)?'等运料':'木材不足或已预留';
+  return wait+' · 木材 '+Math.floor(m.delivered)+'/'+m.required+' · '+Math.floor(b.progress*100)+'%';
  }
  return '在岗 '+primaryCrew(b).length+'/'+(b.staffLimit??maxJobs(b))+(b.region?' · '+b.region.length+' 格':'');
 }

@@ -185,9 +185,37 @@ function makeConstructionSite(type,x,z,rot){const def=buildingDefs[type],g=new T
   side.position.set(sign*w/2,.43,0);g.add(side);
  }
  return g}
-// 手动清障仍由原工人完成。通过地块关联工地，撤销和读档无需维护第二份任务。
-function siteClearingPending(b){
- return (b.obstacleIndex||0)<(b.obstacles?.length||0)||excavations.some(q=>q.t.build===b);
+// 批量查询只在本轮调度或面板刷新内复用索引。保留任务引用，派工变化立即可见。
+function indexSiteClearing(){
+ const index=new Map();
+ for(const q of excavations){
+  const b=q.t.build;
+  if(!b)continue;
+  if(!index.has(b))index.set(b,[]);
+  index.get(b).push(q);
+ }
+ return index;
+}
+function getSiteWorkState(b,index){
+ const automaticRemaining=Math.max(0,(b.obstacles?.length||0)-(b.obstacleIndex||0));
+ let manualRemaining=0,manualAssigned=0;
+ for(const q of index?(index.get(b)||[]):excavations){
+  if(q.t.build!==b)continue;
+  manualRemaining++;
+  if(q.worker)manualAssigned++;
+ }
+ const pending=automaticRemaining+manualRemaining>0;
+ const clearing={automaticRemaining,manualRemaining,manualAssigned,pending};
+ const required=b.materialsRequired||0,delivered=b.materialsDelivered||0,inTransit=b.materialsInTransit||0;
+ const materials={required,delivered,inTransit,remaining:remainingWood(b),ready:delivered>=required};
+ const phase=b.progress>=1?'complete':pending?'clearing':materials.ready?'building':'materials';
+ const paused=b.active===false,enabled=!paused&&!b.removed&&phase!=='complete';
+ return {phase,paused,clearing,materials,canClear:enabled&&automaticRemaining>0,
+  canDeliver:enabled&&phase==='materials'&&materials.remaining>0,canConstruct:enabled&&phase==='building'};
+}
+// stage 仅兼容旧存档。判断施工条件始终读取实时状态。
+function syncSiteStage(b){
+ if(b&&!b.removed&&b.progress<1)b.stage=getSiteWorkState(b).phase;
 }
 function remainingWood(b){return Math.max(0,(b.materialsRequired||0)-(b.materialsDelivered||0)-(b.materialsInTransit||0))}
 function reservedWood(except=null){return buildings.reduce((n,b)=>n+(b!==except&&b.progress<1?remainingWood(b):0),0)}
@@ -215,7 +243,7 @@ const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage
  const reserved=new Set(excavations.map(q=>q.t));
  const unassigned=cells.filter(t=>!reserved.has(t));
  const cellIds=new Set(unassigned.map(t=>t.z*GRID_W+t.x));clearRegrowth(cellIds);const treeIds=treePositions.map((p,i)=>({p,i})).filter(o=>cellIds.has(o.p.cell)&&!removedForest.has(o.i)).map(o=>o.i);const rockTiles=unassigned.filter(t=>t.type==='rock');const obstacles=[...treeIds.map(i=>({kind:'tree',id:i,progress:0})),...rockTiles.map(t=>({kind:'rock',id:t.z*GRID_W+t.x,t,progress:0}))];const requiredWood=def.cost.wood||0;let b={id:nextBuildingId(buildings),type:buildType,x,z,rot,progress:0,inputs:{},...(buildType==='lumber'?{forestCut:true,forestPlant:SCENARIO.policies.forestry.defaultPlant}:{}),occupants:(buildType==='house'||buildType==='hall'||buildType==='dorm')?0:undefined,variant:buildVariant,stage:'clearing',obstacles,obstacleIndex:0,clearProgress:0,mesh:makeBuilding(buildType,x,z,rot,0,buildVariant),site:makeConstructionSite(buildType,x,z,rot),workers:[],deliveryWorkers:[],materialsRequired:requiredWood,materialsDelivered:0,materialsInTransit:0,active:true,priority:1,staffLimit:def.jobs||0};world.add(b.mesh);world.add(b.site);shadowDirty=true;buildings.push(b);
- cells.forEach(t=>t.build=b);if(batch)return true;clearDropFootprint();message(`${def.label}施工场已划定。劳动力将先清理占地内的树木和岩石，再配送材料并逐步建造。`);refreshHUD();return true}
+ cells.forEach(t=>t.build=b);syncSiteStage(b);if(batch)return true;clearDropFootprint();message(`${def.label}施工场已划定。劳动力将先清理占地内的树木和岩石，再配送材料并逐步建造。`);refreshHUD();return true}
 function clearRegrowth(cellIds){
 for(const id of stumps)if(cellIds.has(treePositions[id].cell))stumps.delete(id);
 for(const id of saplings.keys())if(cellIds.has(treePositions[id].cell)){

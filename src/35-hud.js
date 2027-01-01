@@ -131,24 +131,27 @@ function buildingDetails(b){
  default:return ['',def.desc];
  }
 }
-function buildingInfo(b){
+function buildingInfo(b,index){
  const def=buildingDefs[b.type],site=b.progress<1,productive=p2.isProductive(b.type),paused=b.active===false;
  const crew=productive&&!site?primaryCrew(b):[],target=b.staffLimit??maxJobs(b);
  let state,detail,meta,progress;
  if(site){
-  const obstacles=b.obstacles||[],done=b.obstacleIndex||0,required=b.materialsRequired||0,got=b.materialsDelivered||0,transit=b.materialsInTransit||0;
-  const clearing=done<obstacles.length,supply=!clearing&&got<required;
-  state=clearing?'清理地块':supply?'等待材料':'主体施工';
-  progress=clearing?(done+(obstacles[done].progress||0))/obstacles.length:supply?got/required:b.progress;
-  meta=clearing?'已清理 '+done+' / '+obstacles.length+' 处':supply?'木材送达 '+got+' / '+required+' · 在途 '+transit:'主体进度 '+Math.floor(progress*100)+'%';
-  detail=clearing?'当前障碍为'+(obstacles[done].kind==='rock'?'岩石':'树木')+'。清障完成后才能施工。':supply?'还需派送 '+Math.max(0,required-got-transit)+' 木材。全村库存 '+Math.floor(resources.wood)+'。':def.desc;
-  const pending=excavations.filter(q=>q.t.build===b);
-  if(pending.length){
+  const {clearing,materials:m}=getSiteWorkState(b,index);
+  if(clearing.pending){
    state='等待清障';
-   meta='沿用已派工清障 '+pending.length+' 格';
-   const current=pending.find(q=>q.worker)||pending[0];
-   progress=current.progress||0;
-   detail=(current.trees?'伐木':'采石')+' ('+current.t.x+', '+current.t.z+') · 清障完成后再运料施工。';
+   meta=siteClearingText(clearing);
+   progress=null;
+   detail='占地内的树石全部清完后才能'+(m.ready?'施工。':'运料。');
+  }else if(!m.ready){
+   state='等待材料';
+   progress=m.delivered/m.required;
+   meta='木材送达 '+m.delivered+' / '+m.required+' · 在途 '+m.inTransit;
+   detail='还需派送 '+m.remaining+' 木材。全村库存 '+Math.floor(resources.wood)+'。';
+  }else{
+   state='主体施工';
+   progress=b.progress;
+   meta='主体进度 '+Math.floor(progress*100)+'%';
+   detail=def.desc;
   }
  }else{
   [state,detail]=buildingDetails(b);
@@ -167,9 +170,9 @@ function refreshInspect(b){
  $('inspectState').className=site||paused||/^(等待|缺|无|附近无|暂不|岗位关闭)/.test(state)?'pending':'';
  $('inspectMeta').textContent=meta;
  refreshSiteStaff();
- $('inspectProgress').hidden=!site;
- $('inspectProgressText').hidden=!site;
- if(site){
+ $('inspectProgress').hidden=!site||progress==null;
+ $('inspectProgressText').hidden=!site||progress==null;
+ if(site&&progress!=null){
   $('inspectFill').style.width=progress*100+'%';
   $('inspectProgressText').textContent=Math.floor(progress*100)+'% · '+state;
  }

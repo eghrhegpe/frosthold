@@ -167,7 +167,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,pla
   buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
   stagePlacement, houseOrderBudgetText, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
-  goalState,siteStatus,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
+  goalState,siteStatus,buildingInfo,getSiteWorkState,gameApiBuildingBlockers,gameApiBuildingSummary,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
   foodOutlook,fieldHarvestForecast,admissionPlan,spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   treeRecord, treeSpecies, repackTreeRenderSlots, serializeTreeRecords, plantedTreeSlot, treeLumberYield, treeStateOf,
   get treeIdSeq(){return treeIdSeq}, get plantedTreeIds(){return plantedTreeIds},
@@ -952,7 +952,9 @@ const sim0 = boot(); simCount++;
  const next=boot();simCount++;next.savedRaw=s.savedRaw;next.load();
  const b=next.grid[q.key].build;
  check('Reload links the original mining job to its plot',next.excavations[0]?.t.build===b&&next.excavations[0].progress===q.progress&&!b.obstacles.length);
- next.fast(100);
+ for(let i=0;i<1000&&next.excavations.length;i++)next.fast(.1);
+ check('Last independent rock unlocks a zero-cost plot immediately',!next.excavations.length&&b.stage==='building'&&next.getSiteWorkState(b).canConstruct);
+ for(let i=0;i<100&&(b.progress<1||next.deliveries.stone!==5);i++)next.fast(1);
  check('Manual mining yields once and farming opens after reload',next.deliveries.stone===5&&!next.excavations.length&&b.progress===1&&b.region?.includes(b),{stone:next.deliveries.stone,progress:b.progress});
 }
 {
@@ -969,7 +971,14 @@ const sim0 = boot(); simCount++;
  const b=rock.build;
  check('Mixed footprint assigns only unclaimed obstacles to builders',b.obstacles.some(o=>o.kind==='tree')&&!b.obstacles.some(o=>o.t===rock));
  const rocks=cells.filter(t=>t.type==='rock').length;
- s.fast(200);
+ const work=s.getSiteWorkState(b),info=s.buildingInfo(b),blocks=s.gameApiBuildingBlockers(b);
+ check('Mixed site reports one clearing blocker and no premature delivery',blocks.length===1&&blocks[0].code==='clearing'&&blocks[0].text===info.meta&&s.siteStatus(b).includes(info.meta)&&info.progress===null);
+ check('Unassigned quarry and automatic crew have independent eligibility',work.clearing.manualAssigned===0&&work.clearing.manualRemaining===1&&work.canClear&&!work.canDeliver&&!work.canConstruct&&!s.needsCarrier(b));
+ b.active=false;
+ const paused=s.gameApiBuildingSummary(b).work;
+ check('Pause prevents builder work without cancelling independent orders',paused.paused&&!paused.canClear&&!paused.canDeliver&&!paused.canConstruct&&paused.clearing.manualRemaining===1);
+ b.active=true;
+ for(let i=0;i<200&&(b.progress<1||s.deliveries.stone!==rocks*5);i++)s.fast(1);
  check('Both crews finish one house with no duplicate stone',b.progress===1&&s.deliveries.stone===rocks*5&&!s.excavations.length,{progress:b.progress,stone:s.deliveries.stone,rocks});
 }
 for(const cancel of [false,true]){
@@ -985,10 +994,29 @@ for(const cancel of [false,true]){
  const wood=s.resources.wood,placed=s.placeBuilding('house',site.x,site.z,0);
  const b=cells[0].build;
  check('House reuses tree jobs without duplicating obstacles, cancel='+cancel,placed&&ids.length>0&&jobs.every(q=>q.t.build===b)&&!b.obstacles.length);
+ const initial=s.getSiteWorkState(b);
+ check('All independent cells counted before assignment, cancel='+cancel,initial.clearing.manualRemaining===jobs.length&&!initial.clearing.manualAssigned);
  s.fast(.5);
+ const assigned=jobs.filter(q=>q.worker).length;
+ check('Live crew counts agree with HUD, cancel='+cancel,assigned>0&&s.getSiteWorkState(b).clearing.manualAssigned===assigned&&s.buildingInfo(b).meta.includes('已派工 '+assigned+' 格'));
  check('No supply or construction before logging, cancel='+cancel,!b.progress&&!b.materialsInTransit&&!b.deliveryWorkers.length&&!b.workers.length);
  if(cancel){s.inspect(b);s.demolish()}
- s.fast(150);
+ if(!cancel){
+  b.active=false;
+  for(let i=0;i<150&&s.excavations.length;i++)s.fast(1);
+  check('Independent logging finishes during pause and updates stage',!s.excavations.length&&b.stage==='materials'&&!s.needsCarrier(b)&&s.gameApiBuildingBlockers(b).map(x=>x.code).join()==='paused');
+  b.active=true;
+  const stock=s.resources.wood;
+  s.resources.wood=b.materialsRequired;
+  check('Construction can use its own reserved wood',s.needsCarrier(b)&&s.gameApiBuildingBlockers(b).map(x=>x.code).join()==='waitingDelivery');
+  s.resources.wood=stock;
+  b.materialsInTransit=b.materialsRequired;
+  const transit=s.getSiteWorkState(b);
+  check('Full transit prevents a second pickup and early construction',!transit.canDeliver&&!transit.canConstruct&&!s.needsCarrier(b)&&transit.phase==='materials'&&!s.gameApiBuildingBlockers(b).length);
+  b.materialsInTransit=0;
+ }
+ const expected=wood+ids.length*2-(cancel?0:25);
+ for(let i=0;i<150&&(s.excavations.length||(!cancel&&b.progress<1)||s.resources.wood!==expected);i++)s.fast(1);
  check('Logging survives '+(cancel?'site cancellation':'house placement'),!s.excavations.length&&ids.every(id=>s.removedForest.has(id))&&(cancel?cells.every(t=>!t.build):b.progress===1)&&s.resources.wood===wood+ids.length*2-(cancel?0:25),
   {left:s.excavations.length,progress:b.progress,wood:s.resources.wood,trees:ids.length});
 }

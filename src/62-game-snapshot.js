@@ -124,11 +124,12 @@ function gameSnapshotApplyRuntime(root,rt){
  const sbById=new Map((root.state.buildings||[]).map(b=>[b.id,b]));
  for(const b of buildings){const sb=sbById.get(b.id);if(!sb)continue;
   if(Number.isFinite(sb.staffLimit))b.staffLimit=sb.staffLimit;
-  if(sb.stage!==undefined)b.stage=sb.stage;
+  if(b.progress>=1&&sb.stage!==undefined)b.stage=sb.stage;
   if(Number.isFinite(sb.obstacleIndex))b.obstacleIndex=sb.obstacleIndex;
   if(Array.isArray(sb.obstacles))b.obstacles=gameSnapshotClone(sb.obstacles);
   // 原生读档把施工中的在途木材退款回库存并清零 materialsInTransit（重新派工）；快照必须保留在途批次。
   if(Number.isFinite(sb.materialsInTransit))b.materialsInTransit=sb.materialsInTransit;
+  syncSiteStage(b);
  }
  // 1) 建筑上的村民引用（workers / deliveryWorkers）与 excavation.worker 是对象引用，需按快照重建。
  for(const b of buildings){b.workers=[];b.deliveryWorkers=[];if('worker' in b)b.worker=null}

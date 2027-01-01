@@ -135,19 +135,15 @@ function gameApiBuildingBlockers(b){
  const out=[];
  if(!b||b.removed)return [{code:'removed',text:'建筑已不存在'}];
  if(b.progress<1){
-  const left=typeof remainingWood==='function'?remainingWood(b):0;
-  const obstacles=(b.obstacles||[]).length;
-  const clearLeft=Math.max(0,obstacles-(b.obstacleIndex||0));
-  const pending=excavations.filter(q=>q.t.build===b).length;
-  if(pending)out.push({code:'clearing',text:`等待已派工的清障任务完成（${pending} 格）`});
-  if(clearLeft>0)out.push({code:'clearing',text:`施工前需清理占地障碍 ${obstacles-(b.obstacleIndex||0)} 处`});
-  if(left>1e-6){
-   const avail=typeof woodPolicy!=='undefined'&&woodPolicy.available?woodPolicy.available():resources.wood;
+  const work=getSiteWorkState(b),left=work.materials.remaining;
+  if(work.paused)out.push({code:'paused',text:'工地已暂停'});
+  if(work.clearing.pending)out.push({code:'clearing',text:siteClearingText(work.clearing)});
+  if(work.canDeliver){
+   const avail=woodPolicy.deliverable(b);
    if(avail+1e-6<left)out.push({code:'materials',text:`施工木材还差 ${Math.ceil(left-avail)}（需 ${left}，可用 ${gameApiRound(avail,1)}）`});
-   else if(!pending&&!(b.deliveryWorkers?.length)&&!(b.materialsInTransit>0))out.push({code:'waitingDelivery',text:`等待搬运工配送木材（尚需 ${left}）`});
+   else if(!b.deliveryWorkers?.length&&!work.materials.inTransit)out.push({code:'waitingDelivery',text:`等待搬运工配送木材（尚需 ${left}）`});
   }
-  if(b.active===false)out.push({code:'paused',text:'工地已暂停'});
-  if(!pending&&!b.workers?.length)out.push({code:'waitingWorker',text:'等待施工人员'});
+  if(work.canConstruct&&!b.workers?.length)out.push({code:'waitingWorker',text:'等待施工人员'});
   return out;
  }
  if(b.active===false)out.push({code:'paused',text:'建筑已暂停'});
@@ -184,21 +180,24 @@ function gameApiBuildingBlockers(b){
  }
  return out;
 }
-function gameApiBuildingSummary(b){
+function gameApiBuildingSummary(b,index){
+ const work=b.progress<1?getSiteWorkState(b,index):null;
  const head=b.region?.[0]??b;
  const crew=primaryCrew(b).length;
  const max=typeof maxJobs==='function'?maxJobs(head):(buildingDefs[b.type]?.jobs||0);
  const job=b.progress>=1&&typeof jobLimit==='function'?jobLimit(head):0;
  const o={id:b.id,type:b.type,label:buildingDefs[b.type]?.label||b.type,x:b.x,z:b.z,rot:b.rot,progress:gameApiRound(b.progress,3),complete:b.progress>=1,active:b.active!==false,priority:b.priority||1,
-  staffLimit:b.staffLimit??max,maxJobs:max,jobLimit:job,crew,productive:!!p2.isProductive(b.type),status:siteStatus(b)};
+  staffLimit:b.staffLimit??max,maxJobs:max,jobLimit:job,crew,productive:!!p2.isProductive(b.type),status:siteStatus(b,work)};
  if(isField(b)){const plots=fieldGroup(b);o.isField=true;o.fieldCells=plots.map(p=>({id:p.id,x:p.x,z:p.z,fallow:!!p.fallow,crop:fieldCropId(p),sown:(p.sown||[]).filter(Boolean).length}));o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;}
  if(b.type==='lumber'){const fo=forestOptions(b);o.forestCut=!!fo.cut;o.forestPlant=!!fo.plant;o.plantSpecies=b.plantSpecies||'oak';}
+ if(work)o.work=work;
  if(b.materialsRequired){o.materials={required:b.materialsRequired,delivered:b.materialsDelivered||0,inTransit:b.materialsInTransit||0,remaining:remainingWood(b)};}
  if(b.stopAt!==undefined)o.stopAt=b.stopAt;
  else if(siteStockKey&&siteStockKey(b.type)!=null)o.stopAt=null;
  return o;
 }
 function gameApiObserve(){
+ const clearingIndex=indexSiteClearing();
  const pop=villagers.length;
  const fuelTarget=fuelCoverTarget();
  const fuelStock=typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood||0);
@@ -221,7 +220,7 @@ function gameApiObserve(){
   labor,
   production:{observed:gameApiProductionWindow(),targets:typeof productionTargets==='function'?productionTargets():null},
   buildSequence:gameApiBuildSequence(),
-  buildings:buildings.filter(b=>b&&!b.removed).map(gameApiBuildingSummary),
+  buildings:buildings.filter(b=>b&&!b.removed).map(b=>gameApiBuildingSummary(b,clearingIndex)),
   events:gameApiEvents(),
  };
 }

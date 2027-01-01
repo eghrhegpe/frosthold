@@ -363,7 +363,7 @@ function describePlan(plan,touch){
   text=(path.length?'新铺 '+fresh.length+' 格 · '+wood+' 木材'+(bridges?'（含桥 '+bridges+' 格）':''):'')+
    (path.length>fresh.length?' · 沿用/在建 '+(path.length-fresh.length)+' 格':'');
   if(jobs.size||waiting.size)text+=' · 金格先清障 '+(jobs.size+waiting.size)+' 格';
-  if(waiting.size)text+='（已派工 '+waiting.size+' 格）';
+  if(waiting.size)text+='（沿用清障 '+waiting.size+' 格）';
   text+=(why?(text?' · ':'')+why:'')+(touch?' · 点终点或拖圆环':' · 松开铺路');
  }else{
   why=siteIssue(end);
