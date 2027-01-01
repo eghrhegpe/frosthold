@@ -54,7 +54,7 @@ function classify(token,blocked,cancelled,failed) {
  if(token.state==='idle')return 'idle';
  return 'other';
 }
-export function makeLaborLedger() {
+export function makeLaborLedger({recipeObserver=observeJob,sourceObserver=null}={}) {
  const periods=[],events=[],identities=new WeakMap(),actors=new Map(),harvest=new WeakMap();
  let actorSeq=0,sequence=0,sim,active=null,tick=null,fuelBefore=0,heatDemand=0,period=null;
  const initialLots=new Set(), producedLots=new Set();
@@ -72,7 +72,7 @@ export function makeLaborLedger() {
    for(const [type,rule] of Object.entries(p2.jobs))if(rule&&typeof rule.work==='function'){
     const original=rule.work;
     rule.work=function(v,b,...rest){
-     const r=observeJob(sim,type,this,original,v,b,rest);
+     const r=recipeObserver(sim,type,this,original,v,b,rest);
      if(period){
       if(!r.ok&&active&&active.v===v)active.failed=true;
       if(r.expected){period.recipeCalls++;addEvent(period.recipeExpected,r.expected);if(!r.matched)period.recipeFailures++;}
@@ -111,6 +111,7 @@ export function makeLaborLedger() {
    fail(tick&&tick.seen&&!tick.seen.has(v)&&!active,'duplicate actor step');
    tick.seen.add(v);const job=v.job,lot=v.lot;
    const token={v,ready,state:v.state,job,lot,x:v.x,z:v.z,role:roleOf(v,v.state,job,lot),retry:v.state==='idle'&&(v.retryAt||0)>sim.gameTime&&!!v.lastBlockReason,wander:v.state==='idle'&&!!v.wandering,pickupYoung:!!lot&&sim.gameTime-lot.since<.75,failed:false};
+   token.sourceAudit=sourceObserver?.begin(sim,v,token)??null;
    active=token;return token;
   },
   actorEnd(v,token,blocked,cancelled){
@@ -124,6 +125,7 @@ export function makeLaborLedger() {
    if(k==='walk'&&token.moved){period.travelMotionSeconds+=dt;period.travelDistance+=distance;}
    if(k==='haul'&&token.moved){period.haulMotionSeconds+=dt;period.haulDistance+=distance;}
    if(blocked)period.routeBlockedSeconds+=dt;if(k==='idle'&&token.wander)period.idleWanderingSeconds+=dt;if(k==='idle'&&token.retry)period.idleRetrySeconds+=dt;
+   if(token.sourceAudit){const r=sourceObserver.end(sim,token.sourceAudit);if(r){period.recipeCalls++;addEvent(period.recipeExpected,r.expected);addEvent(period.recipeDelta,r.actual);if(!r.matched)period.recipeFailures++;event('source-action',r)}}
    tick.count++;active=null;
   },
   endActors(){fail(!active&&tick.count===tick.n&&tick.readyCount===tick.ready,'actor/time denominator does not close');},

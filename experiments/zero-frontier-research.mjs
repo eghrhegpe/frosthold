@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {makeLaborLedger} from './labor-ledger.mjs';
+import {observeHJob,hSourceObserver} from './zero-frontier-accounting.mjs';
 const root=new URL('../',import.meta.url);
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
 const base=git('rev-parse','HEAD'),sourceTree=git('rev-parse','HEAD:src');
-if(git('status','--porcelain','--','src','build.mjs','tools/src-modules.mjs','experiments/game-api.mjs','experiments/labor-ledger.mjs','experiments/economy-accounting.mjs','experiments/zero-frontier-research.mjs'))
+if(git('status','--porcelain','--','src','build.mjs','tools/src-modules.mjs','experiments/game-api.mjs','experiments/labor-ledger.mjs','experiments/economy-accounting.mjs','experiments/zero-frontier-accounting.mjs','experiments/zero-frontier-research.mjs'))
  throw Error('Frontier research requires an unmodified checked-out engine to bind the evidence.');
 execFileSync(process.execPath,['build.mjs','--check'],{cwd:root,stdio:['ignore','ignore','inherit']});
 const hostURL=new URL('./game-api.mjs',import.meta.url);
@@ -205,7 +206,7 @@ function bestSite(h,type,policy='near-first'){
 }
 async function trial({seed,mode,until:limit,policy,layout='stock',industrial=false}){
  const balanced=policy!=='near-first',fieldFirst=policy==='field-first',localFloor=policy==='local-floor'||fieldFirst;
- const {boot,sha}=await nativeBoot(mode,layout),ledger=makeLaborLedger();
+ const {boot,sha}=await nativeBoot(mode,layout),ledger=makeLaborLedger(industrial?{recipeObserver:observeHJob,sourceObserver:hSourceObserver}:undefined);
  // A daily shortage event represents the exact native leaf tick; record dt
  // rather than guessing from 0.25-second public milestone samples.
  const tickDt=new Map(),originalBegin=ledger.worldBegin;
@@ -226,7 +227,7 @@ async function trial({seed,mode,until:limit,policy,layout='stock',industrial=fal
  const previousTreeState=new Map(),speedSeen=new Set();
  const actorStart=ledger.actorStart;ledger.actorStart=function(v,ready){const token=actorStart.call(this,v,ready);if(industrial&&sim.gameTime>360&&ready&&v.state==='working'&&v.job&&!v.planting&&sim.toolUsingWorker(v)&&typeof sim.p2.jobs[v.job.type]?.cycle==='function'){
   const t=sim.p2.tools,stock=sim.resources.tools,type=v.job.type,actor=sim.villagers.indexOf(v),key=(stock>0?'tool':'bare')+':'+type+':'+actor;
-  if(!speedSeen.has(key)){speedSeen.add(key);phaseEvidence.speedReceipts.push({time:sim.gameTime,actor,type,storedTools:stock,actual:t.actual(),coverage:t.coverage(),factor:t.mult(),base:sim.p2.workInterval(v),cycle:sim.p2.jobs[type].cycle(v),progressTimer:v.wait,cycleBasis:v.workCycleBasis??null});}
+  if(!speedSeen.has(key)){speedSeen.add(key);phaseEvidence.speedReceipts.push({time:sim.gameTime,actor,type,storedTools:stock,actual:t.actual(),coverage:t.coverage(),factor:t.mult(),personalBase:sim.p2.workInterval(v),cycleBase:sim.p2.jobs[type].cycle(v)*t.mult(),cycle:sim.p2.jobs[type].cycle(v),progressTimer:v.wait,cycleBasis:v.workCycleBasis??null});}
  }return token;};
  function recordForest(){if(!industrial)return;for(const r of sim.treeRecords){const state=sim.saplingIds.has(r.id)?'sapling':sim.stumps.has(r.id)?'stump':sim.removedTrees.has(r.id)?'removed':'mature',old=previousTreeState.get(r.id);
   if(old!==state){if(old!==undefined||state!=='mature'||sim.gameTime>.3)phaseEvidence.treeTransitions.push({time:n(sim.gameTime),id:r.id,cell:r.cell,species:r.species,from:old??null,to:state,growLeft:sim.saplingIds.get?.(r.id)??null,inGather:state==='mature'&&by('gather').some(g=>sim.forestTrees(g).includes(r.id))});previousTreeState.set(r.id,state);}
@@ -356,11 +357,11 @@ async function trial({seed,mode,until:limit,policy,layout='stock',industrial=fal
  const firstFood=report.events.find(e=>e.type==='delivery'&&(e.deliveryDelta?.food||0)>0),shortageEvents=report.events.filter(e=>e.type==='consume'&&e.reason==='daily'&&e.requested-e.actual>1e-8);
  let beforeFood=0,afterFood=0;for(const e of shortageEvents){const dt=tickDt.get(Math.round(e.t*1e6));assert.ok(dt>0,'unbound shortage dt');if(!firstFood||e.seq<firstFood.seq)beforeFood+=dt;else afterFood+=dt;}
  assert.ok(Math.abs(beforeFood+afterFood-periods.reduce((n,p)=>n+p.foodShortfallSeconds,0))<1e-6,'daily shortage closure');
- if(industrial){phaseEvidence.end=liveState();phaseEvidence.toolDeliveryEvents=report.events.filter(e=>e.type==='delivery'&&((e.deliveryDelta?.tools||0)>0||(e.deliveryDelta?.ore||0)>0)).map(e=>({t:e.t,source:e.source,kind:e.kind,deliveryDelta:e.deliveryDelta}));phaseEvidence.productionReceipts=report.events.filter(e=>e.type==='recipe'&&['mine','blacksmith','woodcutter','lumber'].includes(e.job)&&e.ok).map(e=>({t:e.t,job:e.job,actor:e.actor,buildingId:e.buildingId,actual:e.actual,expected:e.expected,matched:e.matched}));}
+ if(industrial){phaseEvidence.end=liveState();phaseEvidence.toolDeliveryEvents=report.events.filter(e=>e.type==='delivery'&&((e.deliveryDelta?.tools||0)>0||(e.deliveryDelta?.ore||0)>0)).map(e=>({t:e.t,source:e.source,kind:e.kind,deliveryDelta:e.deliveryDelta}));phaseEvidence.sourceReceipts=report.events.filter(e=>e.type==='source-action');phaseEvidence.recipeSummary={};for(const e of report.events.filter(e=>e.type==='recipe'&&e.expected)){const b=phaseEvidence.recipeSummary[e.job]??={calls:0,success:0,mismatches:0};b.calls++;if(e.ok)b.success++;if(!e.matched)b.mismatches++;}phaseEvidence.productionReceipts=report.events.filter(e=>e.type==='recipe'&&['mine','blacksmith','woodcutter','lumber'].includes(e.job)&&e.ok).map(e=>({t:e.t,job:e.job,actor:e.actor,buildingId:e.buildingId,actual:e.actual,expected:e.expected,matched:e.matched}));}
  const metrics={firstActualFoodSec:firstFood?.t??null,earlyFoodShortfallSeconds:beforeFood,laterFoodShortfallSeconds:afterFood,stageSnapshots,raidEvents:report.events.filter(e=>e.type==='consume'&&e.reason==='raid').map(e=>({t:e.t,requested:e.requested,consumed:e.actual})),
   raidRequested:periods.reduce((n,p)=>n+(p.foodRequested.raid||0),0),raidConsumed:periods.reduce((n,p)=>n+(p.consumed.raid||0),0),dailyRequested:periods.reduce((n,p)=>n+(p.foodRequested.daily||0),0),dailyConsumed:periods.reduce((n,p)=>n+(p.consumed.daily||0),0),
   sowEvents:report.events.filter(e=>e.type==='sow').map(e=>({t:e.t,crop:e.crop,buildingId:e.buildingId})),harvestEvents:report.events.filter(e=>e.type==='drop'&&e.crop).map(e=>({t:e.t,amount:e.amount,crop:e.crop.crop,buildingId:e.crop.buildingId}))};
- return {seed,mode,policy,layout,industrial,phaseEvidence:industrial?phaseEvidence:undefined,metrics,variantSourceSha256:sha,initial,initialFoodTypes,initialSites,initialMap,actions,limit,milestones,samples,end:resources(sim),endPopulation:sim.villagers.length,endHealth:n(sim.resources.health),totalDelivered:{...sim.deliveries},actualYears:report.years,periods:periods.map(p=>({year:p.year,season:p.season,seconds:p.seconds,minFood:p.minFood,minHealth:p.minHealth,minPopulation:p.minPopulation,foodShortfallSeconds:p.foodShortfallSeconds,heatShortfallSeconds:p.heatShortfallSeconds,foodConsumed:p.consumed,heatBurn:p.heatBurn,heatDemand:p.heatDemand,gather:p.byRole.gather??null,construction:p.byRole.construction??null,actorCounts:p.counts,byRole:p.byRole,produced:p.commodityProduction,delivered:p.commodityDelivered,populationClosure:p.populationClosure,oldRecipeOracleMismatches:p.recipeFailures}))};
+ return {seed,mode,policy,layout,industrial,phaseEvidence:industrial?phaseEvidence:undefined,metrics,variantSourceSha256:sha,initial,initialFoodTypes,initialSites,initialMap,actions,limit,milestones,samples,end:resources(sim),endPopulation:sim.villagers.length,endHealth:n(sim.resources.health),totalDelivered:{...sim.deliveries},actualYears:report.years,periods:periods.map(p=>({year:p.year,season:p.season,seconds:p.seconds,minFood:p.minFood,minHealth:p.minHealth,minPopulation:p.minPopulation,foodShortfallSeconds:p.foodShortfallSeconds,heatShortfallSeconds:p.heatShortfallSeconds,foodConsumed:p.consumed,heatBurn:p.heatBurn,heatDemand:p.heatDemand,gather:p.byRole.gather??null,construction:p.byRole.construction??null,actorCounts:p.counts,byRole:p.byRole,produced:p.commodityProduction,delivered:p.commodityDelivered,populationClosure:p.populationClosure,...(industrial?{recipeCalls:p.recipeCalls,unverifiedRecipes:p.unverifiedRecipes,recipeFailures:p.recipeFailures}:{oldRecipeOracleMismatches:p.recipeFailures})}))};
 }
 async function rockProbe(seed){
  const {boot,sha}=await nativeBoot('paid'),h=boot(seed,{tutorial:false}),{api,sim}=h;
