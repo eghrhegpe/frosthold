@@ -17,11 +17,19 @@ export const BALANCE = deepFreeze({
   toolWearLimit: 40,
   toolCapFloor: 30,
   gatherYield: 3,
+  forage: { perTreeSeasonYield: .75, perCellSeasonYield: 2 },
   recipes: {
     gather: { outputs: { food: 3 } },
     mine: { outputs: { ore: 1 } },
     woodcutter: { inputs: { wood: 2 }, outputs: { firewood: 4 } },
     blacksmith: { inputs: { ore: 2, wood: 1 }, outputs: { tools: 1 } },
+    mill: { inputs: { grain: 6 }, outputs: { flour: 6 } },
+    lumber: { outputs: { wood: 2 } },
+    hall: { inputs: { grain: 2 }, outputs: { flour: 2 } },
+    stonePit: { outputs: { stone: 1 } },
+    hunter: { outputs: { food: 2.5, leather: 1 } },
+    tailor: { inputs: { leather: 2 }, outputs: { clothes: 1 } },
+    bakery: { inputs: { flour: 2, firewood: 1 }, outputs: { bread: 3 } },
   },
   buffers: {
     mill: { key: 'grain', batch: 6, capacity: 12, outputWait: 2, fuel: null },
@@ -68,10 +76,13 @@ export function verifyBalanceContracts() {
   };
   const fresh = () => bootGame(37, { tutorial: false }).sim;
 
-  check('B1 production recipes match balance contract', () => {
+  check('B1 every recipe-bearing building is covered by balance contract', () => {
     const sim = fresh();
-    for (const type of ['gather', 'mine', 'woodcutter', 'blacksmith']) {
-      const actual = JSON.parse(JSON.stringify(sim.buildingDefs[type].recipe));
+    const recipeDefs = Object.fromEntries(Object.entries(sim.buildingDefs).filter(([, d]) => d.recipe));
+    assert.deepEqual(Object.keys(recipeDefs).sort(), Object.keys(BALANCE.recipes).sort(),
+      'new recipe building must be added to BALANCE.recipes');
+    for (const type of Object.keys(recipeDefs)) {
+      const actual = JSON.parse(JSON.stringify(recipeDefs[type].recipe));
       assert.deepEqual(actual, BALANCE.recipes[type], type);
     }
     assert.equal(sim.buildingDefs.gather.recipe.outputs.food, BALANCE.gatherYield);
@@ -112,6 +123,12 @@ export function verifyBalanceContracts() {
     for (const [type, expected] of Object.entries(BALANCE.buffers)) {
       assert.deepEqual(normalizedBuffer(table[type]), expected, type);
     }
+  });
+  check('B7 shared forage policy matches balance contract', () => {
+    const sim = fresh();
+    const actual = sim.foragePolicy();
+    assert.equal(actual.perTreeSeasonYield, BALANCE.forage.perTreeSeasonYield);
+    assert.equal(actual.perCellSeasonYield, BALANCE.forage.perCellSeasonYield);
   });
   console.log(`BALANCE-CONTRACTS ${passed}/${passed + failed}`);
   return failed === 0;
