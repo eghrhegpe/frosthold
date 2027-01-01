@@ -71,7 +71,7 @@ const HOOK = `
 let __fieldDropRecorder = null;
 globalThis.__sim = {
   get villagers(){return villagers}, get buildings(){return buildings}, get resources(){return resources},
-  get grid(){return grid}, entityMaterialsEnabled, get p2(){return p2}, get gameTime(){return gameTime}, get buildingDefs(){return buildingDefs},
+  get grid(){return grid}, entityMaterialsEnabled:()=>true, get p2(){return p2}, get gameTime(){return gameTime}, get buildingDefs(){return buildingDefs},
   get groundLots(){return groundLots}, get seasonIndex(){return seasonIndex},
   get api(){return globalThis.GameAPI}, get clearedRock(){return clearedRock}, get excavations(){return excavations}, get roadJobs(){return roadJobs}, get deliveries(){return deliveries},
   footprintCells, walkable, setMode, stagePlacement, pave, cancelRoadJobAt, confirmPlacement(){ $('mobileConfirm').onclick(); },
@@ -266,14 +266,12 @@ function directJob(type,input,mutate=null) {
 {
   // Fixture resources and completed buildings are deliberately controlled unit-test inputs.
   // Actual production callbacks still run unmodified (except named negative controls below).
-  for(const [type,input,delta] of [
-    ['woodcutter',{wood:1},{wood:-1,firewood:8}],
-    ['blacksmith',{ore:2,wood:1},{ore:-2,wood:-1,tools:1}],
-    ['tailor',{leather:2},{leather:-2,clothes:1}],
-    ['bakery',{flour:2,firewood:1},{flour:-2,firewood:-1,food:3}],
-    ['mine',{}, {ore:1}],
-    ['stonePit',{}, {stone:1}],
-  ]) {
+  for(const type of ['woodcutter','blacksmith','tailor','bakery','mine','stonePit']) {
+    const rule=BALANCE.recipes[type];
+    const input={...(rule.inputs||{})};
+    const delta={};
+    for(const [k,v] of Object.entries(input))delta[k]=-v;
+    for(const [k,v] of Object.entries(rule.outputs||{}))delta[type==='bakery'&&k==='bread'?'food':k]=v;
     const r=directJob(type,input);
     check('EC4 recipe '+type+' 独立输入产出与来源',!!r.ok&&r.matched&&sameSnap(r.actual,{...ZERO(),...delta},2e-6),r);
   }
@@ -292,7 +290,8 @@ function directJob(type,input,mutate=null) {
   const over=directJob('woodcutter',{wood:2},f=>{
     f.sim.injectExtraDropForTest('firewood',1);return f.rule.work;
   });
-  check('EC4 negative 超产柴 +1 被独立配方拒绝',!!over.ok&&!over.matched&&Math.abs(over.actual.firewood-9)<1e-6&&Math.abs(over.expected.firewood-8)<1e-6,over);
+  const wcOut=BALANCE.recipes.woodcutter.outputs.firewood;
+  check('EC4 negative 超产柴 +1 被独立配方拒绝',!!over.ok&&!over.matched&&Math.abs(over.actual.firewood-(wcOut+1))<1e-6&&Math.abs(over.expected.firewood-wcOut)<1e-6,over);
   const stolen=directJob('woodcutter',{wood:.5},f=>{
     const orig=f.rule.work;return function(v,b){const ok=orig.call(this,v,b);if(!ok)b.inputs.wood-=.5;return ok;};
   });

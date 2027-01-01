@@ -2,6 +2,7 @@
 // 运行：node build.mjs && node tests/industry-graph.mjs
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
+import { BALANCE } from './balance-contracts.mjs';
 
 let passed = 0;
 function test(name, fn) {
@@ -45,10 +46,10 @@ test('IG1 产业图由现有 recipe 自动生成：铁匠铺产出工具、矿�
     const g = api.industry.graph();
     assert.ok(g && Array.isArray(g.edges) && Array.isArray(g.buildings), 'graph 结构完整');
     const edge = (from, to, kind) => g.edges.find(e => e.from === from && e.to === to && e.kind === kind);
-    assert.equal(edge('blacksmith', 'tools', 'output')?.qty, 1);
-    assert.equal(edge('ore', 'blacksmith', 'input')?.qty, 2);
-    assert.equal(edge('mine', 'ore', 'output')?.qty, 1);
-    assert.equal(edge('woodcutter', 'firewood', 'output')?.qty, 8);
+    assert.equal(edge('blacksmith', 'tools', 'output')?.qty, BALANCE.recipes.blacksmith.outputs.tools);
+    assert.equal(edge('ore', 'blacksmith', 'input')?.qty, BALANCE.recipes.blacksmith.inputs.ore);
+    assert.equal(edge('mine', 'ore', 'output')?.qty, BALANCE.recipes.mine.outputs.ore);
+    assert.equal(edge('woodcutter', 'firewood', 'output')?.qty, BALANCE.recipes.woodcutter.outputs.firewood);
     assert.ok(edge('tools', 'mine', 'tool_use'), '矿场消耗工具');
     assert.ok(g.cycles.length > 0 && g.cycles.some(c => c.includes('tools')), '工具自身消耗形成循环');
     assert.ok(g.cycles.length < 12, '循环检测有界，不无限递归');

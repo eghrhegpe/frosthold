@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T18:57:56.218Z",
+  "generatedAt": "2027-01-01T19:12:27.501Z",
   "core": "tests/core.mjs",
   "staticTitleCount": 464,
   "note": "标题来自 node tests/core.mjs --list 的静态目录；循环内动态展开的断言使运行期总数更高。boot 调用点为源码粗计，不等同运行期 fresh sim 数。",
@@ -961,7 +961,7 @@
     },
     {
       "index": 187,
-      "title": "T8.1 woodcutter consumes 1 wood per 8 firewood and hauls it to the stockpile",
+      "title": "T8.1 woodcutter consumes ${wcIn} wood per ${wcOut} firewood and hauls it to the stockpile",
       "category": "L1-mechanism-other"
     },
     {

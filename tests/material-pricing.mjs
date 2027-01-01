@@ -18,7 +18,7 @@ check('all prices have a single V2 source; V1 and missing-version raw are reject
  assert.equal(sim.p2.materialPrices.version,2);
  assert.deepEqual(clone(Object.fromEntries(Object.entries(sim.buildingDefs).map(([k,d])=>[k,d.cost]))),approved);
  const row=api.legalActions({types:['build'],sites:false}).actions.find(r=>r.building==='house');
- assert.deepEqual(clone(row.cost),{wood:7});
+ assert.deepEqual(clone(row.cost),approved.house);
  assert.equal(sim.buildingDefs.farm.cost.wood,9*sim.buildingDefs.plot.cost.wood);
  assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw),valid=sim.savedRaw;
  assert.equal(raw.world.materialVersion,2);
@@ -47,15 +47,16 @@ check('free starter and completed paid building use delivered wood, not list pri
  const game=bootGame(seed,{historicalFrontierFixture:true}),{sim}=game;
  const starter=sim.buildings.find(b=>b.type==='lumber');
  assert.equal(sim.buildingDemolishWoodRefund(starter),0);
- sim.resources.wood=7;
+ const houseWood=approved.house.wood;
+ sim.resources.wood=houseWood;
  const [x,z]=flatSites(game,'house')[0];
  assert.ok(game.api.execute({type:'build',building:'house',x,z,rot:0}).ok);
  const b=sim.buildings.at(-1);
- assert.equal(b.materialsRequired,7);assert.equal(sim.buildingDemolishWoodRefund(b),0);
+ assert.equal(b.materialsRequired,houseWood);assert.equal(sim.buildingDemolishWoodRefund(b),0);
  if(starter)game.api.execute({type:'setActive',buildingId:starter.id,active:false});
  for(let i=0;i<2200&&b.progress<1;i++)sim.stepWorld(.05);
- assert.equal(b.progress,1);assert.equal(b.materialsDelivered,7);
- assert.equal(sim.buildingDemolishWoodRefund(b),2);
+ assert.equal(b.progress,1);assert.equal(b.materialsDelivered,houseWood);
+ assert.equal(sim.buildingDemolishWoodRefund(b),Math.floor(houseWood*.35));
 });
 check('road paid cancellation and complete dismantle cannot manufacture wood',()=>{
  const {sim,api}=bootGame(seed,{historicalFrontierFixture:true});sim.resources.wood=8;
