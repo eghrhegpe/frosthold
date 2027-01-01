@@ -28,6 +28,10 @@
         "experiments/material-entity-campaign.mjs",
         "experiments/strict-frontier-first-winter.mjs",
         "experiments/forestry-frontier-experiment.mjs",
+        "experiments/forestry-protection-patches.mjs",
+        "experiments/forestry-protection-checkpoint.mjs",
+        "experiments/forestry-protection-overlap.mjs",
+        "experiments/fixtures/industry-economics/forestry-protection-competition.json",
         "experiments/forestry-frontier-patches.mjs",
         "experiments/forestry-frontier-checkpoint.mjs",
         "experiments/forestry-frontier-contracts.mjs",
@@ -1848,6 +1852,13 @@
         "selector"
       ],
       "reason": "strict-zero forestry comparison; schema and bounded controlled contracts, never automatic two-year runs"
+    },
+    {
+      "match": "^experiments/forestry-protection-(patches|checkpoint|overlap)\\.mjs$|^experiments/fixtures/industry-economics/forestry-protection-competition\\.json$|^docs/forestry-protection-competition\\.md$",
+      "groups": [
+        "selector"
+      ],
+      "reason": "bounded same-checkpoint and controlled overlap forest-protection research"
     },
     {
       "match": "^tests/forage-existence\\.mjs$|^experiments/forage-existence-benchmark\\.mjs$",
