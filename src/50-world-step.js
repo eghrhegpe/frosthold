@@ -66,6 +66,8 @@ function stepWorld(dt){
   const part=90-seasonTime;
   stepWorld(part);stepWorld(dt-part);return;
  }
+ const previousToolEpoch=beginToolStep();
+ try{
  growFields(dt);
  seasonTime+=dt;
  // Phase 4.3 实验早霜：仅 resources.frostExperiment===true 时由 24-frost.js 结算；
@@ -136,4 +138,5 @@ function stepWorld(dt){
  if(lesson)lessonCheckStop();
  sampleEconomy();
  /* no DOM writes here: refreshHUD / refreshSeasonHud / refreshAlert run from the render loop at 10 Hz real time, so simulation cost stays independent of the number of viewers (and of fast-forward) */
+ }finally{endToolStep(previousToolEpoch);}
 }

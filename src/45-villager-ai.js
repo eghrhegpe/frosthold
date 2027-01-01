@@ -6,7 +6,7 @@ function gatherForestOk(b){return forestTrees(b).length>0}
 buildingDefs.woodcutter.recipe={inputs:{wood:2},outputs:{firewood:4}};
 buildingDefs.gather.recipe={outputs:{food:3}};
 buildingDefs.lumber.recipe={outputs:{wood:2}};
-function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=buildingDefs.woodcutter.recipe;if(buildingConsumeInput(b,'wood',r.inputs.wood)){dropGoods(v,b,'firewood',+(r.outputs.firewood*p2.yieldMult(v,b)).toFixed(2));return true}}
+function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=buildingDefs.woodcutter.recipe;if(buildingConsumeInput(b,'wood',r.inputs.wood)){dropGoods(v,b,'firewood',+(r.outputs.firewood*p2.nonToolYieldMult(v,b)).toFixed(2));return true}}
 function gatherWork(v,b){
  if(!gatherForestOk(b)){releaseVillager(v);message('采集小屋附近的森林已被砍光，请保留森林或迁建。');return false}
  const got=forageConsume(v,b,buildingDefs.gather.recipe.outputs.food*p2.yieldMult(v,b));
@@ -29,7 +29,7 @@ function lumberWork(v,b){
  dropGoods(v,b,'wood',+(treeLumberYield(rec)*mult).toFixed(2));return true;
 }
 Object.assign(p2.jobs,{
- woodcutter:{stockKey:'firewood',work:woodcutterWork},
+ woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:v=>p2.workInterval(v)/p2ToolMult()},
  gather:{stockKey:'food',work:gatherWork},
  lumber:{stockKey:'wood',work:lumberWork},
 });
@@ -794,12 +794,14 @@ function stepVillagers(dt){
    const increment=v.job.type==='stonePit'?dt*6/stoneSeconds():dt;
    // R10-B：农田周期与 16-fields.js 的岗位估算共用 farmActionDuration(v)：
    // p2.workInterval(v)（幸福/宿舍等个人修正）/工具速度 η。
-   // 当前标准锚点：满工具 6s，无工具 η=.65 时约 9.23s；其它工种仍走 workInterval。
+   // 农田、劈柴的基础节拍为满工具6s，无工具约9.23s；劈柴登记动态cycle。
+   // 其它工种仍沿用各自固定周期或 workInterval。
    let interval;
    // 水磨/议事厅手磨周期登记在 p2.jobs.mill/hall.cycle（49-economy.js）；
    // 农田周期与 16-fields.js 岗位估算共用 farmActionDuration(v)。
    const processingRule=p2.jobs[v.job.type];
-   if(processingRule?.cycle)interval=processingRule.cycle;
+   if(typeof processingRule?.cycle==='function')interval=processingRule.cycle(v);
+   else if(processingRule?.cycle)interval=processingRule.cycle;
    else if(typeof isField==='function'&&isField(v.job)&&typeof farmActionDuration==='function')interval=farmActionDuration(v);
    else interval=p2.workInterval(v);
    advanceProductionClock(v,interval,increment);

@@ -114,8 +114,13 @@ function gameApiToolsStats(){
  const posts=typeof p2ToolPosts==='function'?p2ToolPosts():0;
  const count=Number(resources.tools)||0;
  const cap=typeof p2ToolCap==='function'?p2ToolCap():30;
- const mult=typeof p2ToolMult==='function'?p2ToolMult():1;
- return {stock:gameApiRound(count,2),posts,cap,coverage:posts>0?gameApiRound(Math.min(1,count/posts),3):1,mult:gameApiRound(mult,3),toolWear:gameApiRound(resources.toolWear||0,1),wearPerTool:p2ToolWearLimit(),wearRemainingToLoss:Math.max(0,p2ToolWearLimit()-(resources.toolWear||0))};
+ const actualUsers=p2.tools.actual(),actualCoverage=p2.tools.coverage(),actualMult=p2.tools.mult();
+ const planCoverage=p2.tools.planCoverage(),planMult=p2.tools.planMult();
+ // coverage keeps its historical nominal meaning (including the no-posts convention);
+ // callers comparing current execution must use actualCoverage/actualMult.
+ return {stock:gameApiRound(count,2),posts,cap,coverage:posts>0?gameApiRound(Math.min(1,count/posts),3):1,mult:gameApiRound(actualMult,3),
+  planCoverage:gameApiRound(planCoverage,3),planMult:gameApiRound(planMult,3),actualUsers,actualCoverage:gameApiRound(actualCoverage,3),actualMult:gameApiRound(actualMult,3),
+  toolWear:gameApiRound(resources.toolWear||0,1),wearPerTool:p2ToolWearLimit(),wearRemainingToLoss:Math.max(0,p2ToolWearLimit()-(resources.toolWear||0))};
 }
 function p2ToolWearLimit(){return typeof P2_TOOL_WEAR_LIMIT==='number'?P2_TOOL_WEAR_LIMIT:40;}
 function gameApiLaborStats(){
@@ -606,7 +611,8 @@ function gameApiExplain(target){
  if(o.resources.food<20)issues.push({code:'food_low',severity:'warning',text:`口粮 ${o.resources.food}，低于 20 警戒线`});
  if(!o.needs.foodOutlook.safe)issues.push({code:'food_outlook_unsafe',severity:'high',text:`现有口粮撑不到下一批可食用收成（预测最低 ${o.needs.foodOutlook.minStock}）`});
  if(o.firewood.shortfall>1e-6)issues.push({code:'firewood_shortfall',severity:(o.seasonIndex===3?'high':'warning'),text:`木柴 ${o.firewood.housingStock}，冬季覆盖目标 ${o.firewood.winterTarget}，差 ${o.firewood.shortfall}`});
- if(o.tools.posts>0&&o.tools.stock<o.tools.posts)issues.push({code:'tool_shortage',severity:'warning',text:`工具 ${o.tools.stock} 低于需工具岗位 ${o.tools.posts}，产出倍率 ${o.tools.mult}`});
+ if(o.tools.posts>0&&o.tools.stock<o.tools.posts)issues.push({code:'tool_shortage',severity:'warning',text:`工具库存 ${o.tools.stock} 低于计划岗位 ${o.tools.posts}，备货覆盖 ${Math.round(o.tools.planCoverage*100)}%`});
+ if(o.tools.actualUsers>0&&o.tools.actualCoverage<1)issues.push({code:'tool_execution_shortage',severity:'warning',text:`当前使用工具的已派工居民 ${o.tools.actualUsers} 人，执行覆盖 ${Math.round(o.tools.actualCoverage*100)}%，工具倍率 ${o.tools.actualMult}`});
  if(o.storage.utilization>=1)issues.push({code:'storage_full',severity:'high',text:`食物仓容已满 ${o.storage.used}/${o.storage.cap}`});
  else if(o.storage.utilization>=0.9)issues.push({code:'storage_tight',severity:'warning',text:`食物仓容利用 ${Math.round(o.storage.utilization*100)}%（${o.storage.used}/${o.storage.cap}）`});
  for(const b of o.buildings){
@@ -622,11 +628,15 @@ function gameApiExplain(target){
  }
  return {ok:true,time:o.time,summary:issues.map(i=>i.text),issues,needs:o.needs,firewood:o.firewood,tools:o.tools,storage:o.storage,labor:o.labor,growth:o.population.growthBlock,production:o.production};
 }
-// Calculating dynamic farm demand can re-enter p2ToolPosts. Public reads must
-// not change the recursion seed used by the next actual simulation tick.
+// Public reads must not change dispatch timers/caches for the next actual tick.
+// jobLimit(hall) can recalculate handmillTarget even on a pure observe/explain.
 function gameApiReadFarmCache(fn,...args){
  const speed=farmSpeedCache,computing=farmSpeedComputing;
- try{return fn(...args)}finally{farmSpeedCache=speed;farmSpeedComputing=computing;}
+ const handmill={...handmillPlan};
+ try{return fn(...args)}finally{
+  farmSpeedCache=speed;farmSpeedComputing=computing;
+  Object.assign(handmillPlan,handmill);
+ }
 }
 const GameAPI={
  version:GAME_API_VERSION,

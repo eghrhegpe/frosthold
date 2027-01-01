@@ -40,8 +40,10 @@ class BrowserLockTests(unittest.TestCase):
         self.assertEqual(data["pid"], os.getpid())
         self.assertTrue(data["token"])
         self.assertEqual(data["tag"], pathlib.Path(sys.argv[0]).stem or "browser")
+        self.assertEqual(list(harness._queue_dir(self.lock).glob("*.ticket")), [], "acquired holder must not keep a queue ticket")
         release()
         self.assertFalse(self.lock.exists())
+        self.assertEqual(list(harness._queue_dir(self.lock).glob("*.ticket")), [])
 
     def test_wait_times_out_with_holder_info(self):
         self._seed_lock({"pid": os.getpid(), "token": "other", "tag": "audit", "cwd": os.getcwd(),
@@ -53,6 +55,45 @@ class BrowserLockTests(unittest.TestCase):
         self.assertIn("pid", msg)
         self.assertIn("tag audit", msg)
         self.assertEqual(self.lock.read_text(encoding="utf-8"), before, "waiting must not touch the holder's lock")
+        self.assertEqual(list(harness._queue_dir(self.lock).glob("*.ticket")), [], "timeout must leave no stale ticket")
+
+    def test_waiting_ticket_keeps_priority_against_immediate_reacquire(self):
+        release = harness.acquire_browser_lock(timeout=1)
+        child = (
+            "import sys, time; sys.path.insert(0, r'" + str(pathlib.Path(__file__).resolve().parent) + "');"
+            "import harness; r=harness.acquire_browser_lock(timeout=5); print('child acquired', flush=True);"
+            "time.sleep(0.5); r(); print('child released', flush=True)"
+        )
+        env = dict(os.environ, FROSTHOLD_BROWSER_LOCK_PATH=str(self.lock))
+        proc = subprocess.Popen([sys.executable, "-c", child], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, env=env)
+        queue = harness._queue_dir(self.lock)
+        deadline = time.time() + 5
+        while time.time() < deadline and not list(queue.glob("*.ticket")):
+            time.sleep(0.02)
+        self.assertTrue(list(queue.glob("*.ticket")), "child waiter must register a queue ticket")
+        release()
+        with self.assertRaises(TimeoutError):
+            # The parent re-acquires immediately after release, but the queued child is ahead of it.
+            harness.acquire_browser_lock(timeout=0.15)
+        out, err = proc.communicate(timeout=10)
+        self.assertEqual(proc.returncode, 0, err)
+        self.assertIn("child acquired", out)
+        self.assertIn("child released", out)
+        self.assertFalse(self.lock.exists())
+        self.assertEqual(list(queue.glob("*.ticket")), [])
+
+    def test_dead_waiting_ticket_is_pruned(self):
+        dead = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"],
+                              capture_output=True, text=True, check=True)
+        dead_pid = int(dead.stdout.strip())
+        queue = harness._queue_dir(self.lock)
+        queue.mkdir(parents=True, exist_ok=True)
+        (queue / f"{time.time_ns():020d}-{dead_pid}-deadbeef.ticket").write_text("{}", encoding="utf-8")
+        release = harness.acquire_browser_lock(timeout=1)
+        self.assertEqual(json.loads(self.lock.read_text(encoding="utf-8"))["pid"], os.getpid())
+        release()
+        self.assertEqual(list(queue.glob("*.ticket")), [])
 
     def test_dead_holder_lock_is_broken(self):
         dead = subprocess.run([sys.executable, "-c", "import os; print(os.getpid())"],

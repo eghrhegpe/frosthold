@@ -18,7 +18,7 @@ function makeCtx(speed = 1) {
     resources: { autoFarm: false, tools: 20, happiness: 85 },
     clamp: (v, min, max) => Math.max(min, Math.min(max, v)),
     p2: {
-      tools: { mult: () => speed },
+      tools: { mult: () => speed, planMult: () => ctx.p2.tools.mult() },
       wellbeingStep: null,
       workInterval: (v) => (ctx.resources.happiness < 30 ? 9 : (v?.__interval ?? 6)),
       ensureResource: (key, value) => { if (ctx.resources[key] == null) ctx.resources[key] = value; },
@@ -174,6 +174,9 @@ const approx = (actual, expected, eps = 1e-9) => assert.ok(Math.abs(actual - exp
   ok('春播9畦满工具 cap=1', c.maxJobs(head) === 1);
   c.p2.tools.mult = () => .65;
   ok('春播9畦无工具 cap=2', c.maxJobs(head) === 2);
+  c.p2.tools.planMult = () => 1;
+  ok('计划与执行各自独立：计划cap=1而实际动作仍9.23s', c.maxJobs(head)===1&&Math.abs(c.farmActionDuration({})-6/.65)<1e-9);
+  c.p2.tools.planMult = () => c.p2.tools.mult();
 
   c.seasonIndex = 2; c.seasonTime = 0;
   nine.forEach(t => { t.sown = [{}]; t.sownYears = [1]; });

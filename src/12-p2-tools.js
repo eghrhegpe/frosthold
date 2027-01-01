@@ -49,7 +49,11 @@ function p2ToolPosts(){
     if(!b||b.progress<1||b.active===false)continue;
     if(!p2.isJobType(b.type)||P2_NO_TOOL_POST_TYPES.includes(b.type))continue;
     if(!groupHead(b))continue;
-    n+=Math.min(maxJobs(b)??0,b.staffLimit??buildingDefs[b.type].jobs??0);
+    // 自动田区的名义备货岗位用满工具的固定参考需求，不由当前覆盖率反向定义。
+    if(isField(b)){
+      const nominal=plannedFarmToolJobs(b);
+      n+=b.manual?Math.min(nominal,b.staffLimit??nominal):nominal;
+    }else n+=Math.min(maxJobs(b)??0,b.staffLimit??buildingDefs[b.type].jobs??0);
   }
   return n;
 }
@@ -59,13 +63,42 @@ function p2ToolCap(posts=p2ToolPosts()){return Math.max(P2_TOOLS_CAP,posts)}
 function p2ToolAutoTarget(posts=p2ToolPosts(),cap=p2ToolCap(posts)){
   return posts>0?Math.min(cap,posts+1):0;
 }
-function p2ToolMult(){
-  const posts=p2ToolPosts();
-  if(posts<=0)return 1;
-  const ratio=Math.min(1,Math.max(0,(resources.tools||0))/posts);
-  return P2_NO_TOOL_MULT+(1-P2_NO_TOOL_MULT)*ratio;
+// 一个村民最多占用一份全局工具预算。名义编制、搬运、普通施工和树木清障
+// 都不占执行覆盖。需工具的真实岗位与两类岩石任务共享同一个分母。
+function toolUsingWorker(v){
+  const b=v?.job;
+  if(!b||!readyWorker(v)||b.removed||b.active===false)return false;
+  if(v.state==='toRock'||v.state==='workingRock')
+    return excavations.includes(b)&&b.worker===v&&!b.trees&&b.t?.type==='rock';
+  if(v.state==='toBuild'||v.state==='clearingSite')
+    return b.progress<1&&b.workers?.includes(v)&&b.obstacles?.[b.obstacleIndex]?.kind==='rock'
+      &&b.obstacles[b.obstacleIndex].t?.type==='rock';
+  if(v.state!=='toWork'&&v.state!=='working')return false;
+  if(b.progress<1||!b.workers?.includes(v)||!p2.isJobType(b.type)||P2_NO_TOOL_POST_TYPES.includes(b.type))return false;
+  if(b.type==='lumber')return !v.planting&&Number.isInteger(v.treeId)&&forestTask(b,v.treeId)==='cut';
+  if(isField(b))return v.bed!=null&&fieldBedReady(b,v.bed);
+  return true;
 }
-p2.tools={posts:p2ToolPosts,cap:p2ToolCap,autoTarget:p2ToolAutoTarget,mult:p2ToolMult};
+function actualToolUsers(){return villagers.reduce((n,v)=>n+(toolUsingWorker(v)?1:0),0);}
+function toolCoverage(stock,users){return Math.min(1,Math.max(0,Number(stock)||0)/Math.max(1,users));}
+function toolFactor(coverage){return P2_NO_TOOL_MULT+(1-P2_NO_TOOL_MULT)*coverage;}
+// 冻结每个实际 world 子步（包括换季切分）的使用者与工具总数；子步内入库、磨损、
+// 完成/改派不再反向改变本步其他人的效率。子步之外可实时只读推导，不写入存档。
+let toolStepEpoch=null;
+function beginToolStep(){
+  const previous=toolStepEpoch;
+  toolStepEpoch={actual:actualToolUsers(),stock:Math.max(0,Number(resources.tools)||0),posts:p2ToolPosts()};
+  return previous;
+}
+function endToolStep(previous){toolStepEpoch=previous;}
+function p2ToolActual(){return toolStepEpoch?.actual??actualToolUsers();}
+function p2ToolCoverage(){return toolCoverage(toolStepEpoch?.stock??resources.tools,p2ToolActual());}
+function p2ToolMult(){return toolFactor(p2ToolCoverage());}
+// 派工估算固定用名义编制和本步工具存量，不读实际使用人数，从而切断编制反馈环。
+function p2ToolPlanCoverage(){return toolCoverage(toolStepEpoch?.stock??resources.tools,toolStepEpoch?.posts??p2ToolPosts());}
+function p2ToolPlanMult(){return toolFactor(p2ToolPlanCoverage());}
+p2.tools={posts:p2ToolPosts,cap:p2ToolCap,autoTarget:p2ToolAutoTarget,mult:p2ToolMult,
+  actual:p2ToolActual,coverage:p2ToolCoverage,planCoverage:p2ToolPlanCoverage,planMult:p2ToolPlanMult};
 
 // ── 建筑体块 ────────────────────────────────────────────────────────────────────────
 
@@ -102,8 +135,8 @@ p2.jobs.blacksmith={
 
 
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
-// 非工具产量因素共享一处；普通工种仍从工具倍率开始按原次序乘算。
-// 农田工具已影响播收工时，不再重复降低每畦产量。霜害标记仅在本次收获消费一次。
+// 非工具产量因素共享一处；尚未迁移的工种仍从工具倍率开始按原次序乘算。
+// 农田和劈柴的工具仅影响工时，不重复降低每批产量；霜害标记仅在收获消费一次。
 function applyNonToolYieldFactors(v,b,mult=1){
   if(typeof schoolYieldFactor==='function')mult*=schoolYieldFactor(v);
   if(typeof marketYieldFactor==='function')mult*=marketYieldFactor(v);
@@ -111,7 +144,8 @@ function applyNonToolYieldFactors(v,b,mult=1){
   return mult;
 }
 p2.yieldMult=function(v,b){return applyNonToolYieldFactors(v,b,p2ToolMult())};
-p2.fieldYieldMult=function(v,b){return applyNonToolYieldFactors(v,b)};
+p2.nonToolYieldMult=function(v,b){return applyNonToolYieldFactors(v,b)};
+p2.fieldYieldMult=p2.nonToolYieldMult;
 p2.afterCycle=(v,b,wear=1)=>{
   if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
   if(resources.tools>0){

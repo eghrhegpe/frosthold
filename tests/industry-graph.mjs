@@ -56,8 +56,13 @@ test('IG2 修改生产配方后依赖图与推导自动更新，不需要同步�
     recipe.inputs.ore = 7;
     const g = api.industry.graph();
     assert.equal(g.edges.find(e => e.from === 'ore' && e.to === 'blacksmith' && e.kind === 'input')?.qty, 7);
+    // 初始 2 个护林岗位 + 满效参考春播 9 畦所需 1 岗 = P3。
+    // 独立断言新备货口径，仍以固定配方变异验证真正的依赖推导。
+    const targets = sim.productionTargets().tools;
+    assert.equal(targets.posts, 3, '满效参考计划是 2 护林 + 1 春播岗');
+    assert.equal(targets.demand, 4, '零库存 P+1 补货缺 4 件');
     const inf = api.industry.infer('tools');
-    assert.equal(issue(inf, 'raw_shortage', 'ore', 'mine')?.required, 35, '5 件工具缺口 × 7 矿石');
+    assert.equal(issue(inf, 'raw_shortage', 'ore', 'mine')?.required, 28, '4 件工具缺口 × 7 矿石');
   } finally { recipe.inputs.ore = old; }
 });
 

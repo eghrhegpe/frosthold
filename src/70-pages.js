@@ -47,6 +47,7 @@ function goalState(){
  const hasBakery=buildings.some(b=>b.type==='bakery'&&b.progress>=1);
  const hasBlacksmith=buildings.some(b=>b.type==='blacksmith'&&b.progress>=1);
  const posts=p2.tools?p2.tools.posts():0,tools=resources.tools||0;
+ const actual=p2.tools.actual(),actualText=actual>0?`当前用工具的已派工居民 ${actual} 人，执行覆盖 ${Math.round(p2.tools.coverage()*100)}%，工具倍率 ${p2.tools.mult().toFixed(2)}`:'当前无用工具的已派工作业';
  const pendingLots=groundLots.filter(l=>!l.worker&&l.amount>1e-6);
  const idleWorkers=villagers.filter(v=>readyWorker(v)&&v.state==='idle').length;
  const blockers=[];
@@ -65,7 +66,7 @@ function goalState(){
   attr:'data-mode="house"',cta:'建民居（25 木）'});
  // 4) 工具低于需工具岗位数
  if(posts>0&&tools<posts)blockers.push({id:'tools',title:'工具不足',
-  detail:`铁制工具 ${Math.floor(tools)} 把 < 岗位 ${posts} 个，工具倍率降到 ${p2.tools.mult().toFixed(2)}`,
+  detail:`备货：铁制工具 ${Math.floor(tools)} 把 < 计划岗位 ${posts} 个；${actualText}`,
   attr:hasBlacksmith?'data-action="page:build"':'data-mode="blacksmith"',cta:hasBlacksmith?'管理铁匠铺':'建铁匠铺（25 木 10 石）'});
  // 5) 有货没人搬
  if(pendingLots.length&&idleWorkers){
@@ -79,7 +80,7 @@ function goalState(){
   {id:'firewood',label:'备冬柴',status:hit('firewood')?'active':(pop>0&&firewood>=winterNeed?'done':'waiting'),detail:`${Math.floor(firewood)}/${Math.ceil(winterNeed)}`},
   {id:'grain',label:'面包链 · 可选',status:hit('grain')?'active':(hasMill&&hasBakery?'done':'waiting'),detail:(hasMill&&hasBakery)?`水磨 ${mills} · 面粉 ${totalFlour().toFixed(1)}`:`原粮 ${grain.toFixed(1)}`},
   {id:'housing',label:'空余住房',status:hit('housing')?'active':(pop<cap?'done':'waiting'),detail:`${pop}/${cap}`},
-  {id:'tools',label:'工具够用',status:hit('tools')?'active':(posts===0||tools>=posts?'done':'waiting'),detail:`${Math.floor(tools)}/${posts}`},
+  {id:'tools',label:'工具够用',status:hit('tools')?'active':(posts===0||tools>=posts?'done':'waiting'),detail:`备货 ${Math.floor(tools)}/${posts}`},
  ];
  return {phase:['春季开局','夏季扩张','秋季备冬','冬季求生'][seasonIndex]||'',steps,blockers};
 }

@@ -77,6 +77,14 @@
         [
           "node",
           "tests/economy-ledger-snapshot.mjs"
+        ],
+        [
+          "node",
+          "tests/tool-coverage.mjs"
+        ],
+        [
+          "node",
+          "tests/woodcutter-speed.mjs"
         ]
       ],
       "coverage": {
@@ -800,6 +808,16 @@
       "match": "^tests/economy-ledger-snapshot\\.mjs$",
       "groups": ["economy-quick"],
       "reason": "historical economy samples and exact replay"
+    },
+    {
+      "match": "^tests/tool-coverage\\.mjs$",
+      "groups": ["economy-quick"],
+      "reason": "planned and execution tool coverage, epoch and API"
+    },
+    {
+      "match": "^tests/woodcutter-speed\\.mjs$",
+      "groups": ["economy-quick"],
+      "reason": "woodcutter physical batch and dynamic tool work duration"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",
