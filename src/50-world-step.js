@@ -123,8 +123,7 @@ function stepWorld(dt){
   popTimer-=dt;
   if(popTimer<=0){
    // 自然增长只决定「何时尝试」，真正接纳仍走统一的 admissionPlan + admitVillagers。
-   const plan=admissionPlan(1);
-   if(plan.count>0){admitVillagers(plan);popTimer=20;message('新居民来到聚落定居，人口增加！')}
+   if(admitVillagers(1).length>0){popTimer=20;message('新居民来到聚落定居，人口增加！')}
    else if(popTimer<8)popTimer=8;
   }
  }else if(popTimer<8)popTimer=8;
