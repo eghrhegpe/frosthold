@@ -97,7 +97,7 @@ p2.yieldMult=function(v,b){
 | 农田/单格耕地 | 每畦 `6` 原粮；作物定义 `barley` | 无种子成本；每畦一次播种 | 动作间隔 `6*0.25=1.5s`；但必须成熟或可播种，未就绪会释放工人 | 收获乘 `yieldMult`；霜害只在该畦有 `frostLoss` 时乘 `1-loss`；完成后 `afterCycle` | 成熟积温 145；季节系数 `[0.4,1,0.55,0]`；春播、秋季收获，冬季未收由 `frostFields()` 清空。来源：`src/16-fields.js:24-76`、`src/45-villager-ai.js:565-587` |
 | 伐木 | 每棵树 `4` 木材 | 每次正常采伐移除一个活树实例；树桩可补种 | 通用 6s 门槛；实际还受寻路、树位和搬运影响 | `4*yieldMult`；`afterCycle` 默认磨损 1 | 森林有有限树位；补种后树桩按季节恢复，UI 文案为 6 季。来源：`src/00-scene.js:55-62`、`src/45-villager-ai.js:37-40`、`src/45-villager-ai.js:608-618` |
 | 劈柴 | `4` 木柴 | 完成时若 `woodPolicy.spend(2)` 成功则扣 2 木材；不足则留在岗位重试 | 通用 6s；木材不足时不完成批次、不重置等待 | `4*yieldMult`；`afterCycle` 磨损 1。**投入不随倍率减少或增加** | 教程中还有冬储目标、木材预留和工具订单优先级；`stopAt` 可在达到木柴库存后停工。来源：`src/45-villager-ai.js:594-599`、`src/16-resource-policy.js:1-26`、`src/49-economy.js:172-175` |
-| 普通采集 | 意图量 `3*yieldMult`，实际可拿量由森林容量截断 | 每棵活树每季共享 `0.75` 粮、每林格最多 `2` 粮；`regularForageTake` 按树与林格分配 | 通用 6s；若本季无剩余，工人被移出岗位 | 实际掉落 `got`，不是直接掉落 `want`；`afterCycle` 只在 `got>1e-7` 时调用 | 普通模式按 `year*4+seasonIndex` 记季节用量；教程模式另有每屋 9 粮、每树 1.5 粮和预约 ticket。来源：`src/45-villager-ai.js:4-30`、`src/45-villager-ai.js:600-607`、`src/48-first-30.js:148-175` |
+| 普通采集 | 意图量 `3*yieldMult`，实际可拿量由森林容量截断 | 每棵活树每季共享 `0.75` 粮、每林格最多 `2` 粮；`regularForageTake` 按树与林格分配 | 通用 6s；若本季无剩余，工人被移出岗位 | 实际掉落 `got`，不是直接掉落 `want`；`afterCycle` 只在 `got>1e-7` 时调用 | 世界统一按 `year*4+seasonIndex` 记季节用量，无教学独立配额/ticket。来源：`src/45-villager-ai.js:4-30`、`src/45-villager-ai.js:600-607`、`src/48-first-30.js:148-175` |
 | 狩猎（普通） | `2.5` 食物 + `1` 皮革 | 要求附近至少有活树；不直接扣树或季节采集量 | 通用 6s | 两者都乘 `yieldMult`；`afterCycle` 磨损 1 | 普通模式没有独立鹿群/狩猎配额；森林是地点门控。教程模式走 `forageTicket`，皮革按 `amount/2.5` 派生。来源：`src/14-p2-hunter.js:6-17`、`src/45-villager-ai.js:340`、`src/48-first-30.js:161-174` |
 | 采矿 | `1` 矿石 | 附近有原岩格或已清岩格；当前没有逐批扣矿石储量 | 通用 6s | `1*yieldMult`；`afterCycle` 磨损 1 | 清障后的岩格仍可采矿；是否存在隐藏储量字段未在 `src/12-p2-tools.js` 中实现。来源：`src/12-p2-tools.js:33-35`、`src/12-p2-tools.js:96-102` |
 | 采石场 | `1` 石/批 | 地下每格 15 石；2×2 建筑共 4 格、60 石；拆建不恢复 | `stoneSeconds()`，满工具 12s、无工具 24s；进度按 `dt*6/stoneSeconds()` 累加，阈值 6 | **不乘 `yieldMult`**；每次磨损 4 | 容量由 `pitStock()` 实时计算，采尽后工人送回最后一批并转岗。来源：`src/12b-stone.js:2-30`、`src/45-villager-ai.js:563` |
@@ -175,7 +175,7 @@ p2.yieldMult=function(v,b){
 
 当前口径并不统一：
 
-- **林食**：普通采集按每棵活树每季 `1.5` 粮共享，`regularForageTake` 会截断 `want`；因此提高 `yieldMult` 不一定提高单季总采集量，只会提高请求量和可能的无效周期。来源：`src/45-villager-ai.js:15-30`。
+- **林食**：采集按每棵活树每季 `0.75` 粮、每林格每季 `2` 粮共享，`regularForageTake` 会按树和格截断 `want`；因此提高 `yieldMult` 不一定提高单季总采集量，只会提高请求量和可能的无效周期。来源：`src/45-villager-ai.js:15-30`。
 - **伐木**：每个正常采伐周期移除一棵树；树桩可补种，补种按季节恢复。产量倍率提高的是“每棵树掉落多少木材”，但不增加树的数量或再生速度。
 - **狩猎**：普通模式只检查附近是否有活树，没有独立的动物种群、繁殖或狩猎配额；教程模式才复用林食 ticket。
 - **农田**：每畦一季一茬，成熟积温 145，季节生长系数决定实际成熟速度；霜害是作物损失，不是劳动速度。

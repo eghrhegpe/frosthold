@@ -17,6 +17,6 @@
 
 ## 平衡参数变更记录
 
-林食按「每棵成树 `0.75`、每个林格 `2`」共享额度；用地格总上限取代无限单树累加，同时保留 22×22 挑战地图上足够的口粮。曾测试的 `0.75/1` 会让五年挑战种子 11 退化为 `pop 17 / dry 56.35 / won false`；`0.75/2` 三个挑战种子（3/11/19）均为 `pop 20、dry 0、cold 0、lost 0、won true`，随后按实测结果更新 `tests/challenge_golden.json` 并跑完整 core。
+林食按「每棵成树 `0.75`、每个林格 `2`」共享额度；用地格总上限取代无限单树累加，同时保留 22×22 挑战地图上足够的口粮。曾测试的 `0.75/1` 会让五年挑战种子 11 退化为 `pop 17 / dry 56.35 / won false`；`0.75/2` 三个挑战种子（3/11/19）均为 `pop 20、dry 0、cold 0、lost 0、won true`，随后更新 `tests/challenge_golden.json` 与历史参考元数据，并跑完整 core：**524/524 通过**（426 次 boot，180.4s）。
 
 新世界默认使用真实鹿群狩猎，不扣林食账本；历史存档仍按共享林食狩猎。`tests/forest-food-capacity.mjs` 的 FC1–FC14 覆盖单树/单格共享额度、陈旧票据、旧档兼容、鹿群与历史林猎兼容。复现：`node build.mjs && node tests/forest-food-capacity.mjs && node tests/core.mjs`。
