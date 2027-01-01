@@ -23,6 +23,24 @@ const cases=[
  ['7b4021c',['docs/game-api-and-autonomous.md','tests/snapshot.mjs'],['snapshot']]
 ];
 for(const [sha,files,expected] of cases)test('historical '+sha,()=>{must(files,expected);if(!expected.length)assert.deepEqual(ids(files),[]);});
+test('known industry economics research selects short validation, unknown neighbours stay fail safe',()=>{
+ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+ const scripts=['experiments/industry-economics-model.mjs','experiments/industry-economics-scenarios.mjs'];
+ const fixtures=[['experiments/fixtures/industry-economics/model.json','economic-design-model-not-golden','runtime'],['experiments/fixtures/industry-economics/scenarios.json','economic-design-live-scenarios-not-golden','scenarios']];
+ const known=[...scripts,...fixtures.map(([p])=>p)];
+ for(const p of known){assert.deepEqual(ids([p]),['selector','budget']);assert.deepEqual(select([p]).unknown,[]);}
+ assert.deepEqual(ids(known),['selector','budget']);
+ for(const p of scripts)execFileSync(process.execPath,['--check',path.join(root,p)]);
+ for(const [p,kind,key] of fixtures){const data=JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));assert.equal(data.kind,kind);assert.ok(data[key]&&typeof data[key]==='object'&&!Array.isArray(data[key]));}
+ const selector=matrix.groups.find(g=>g.id==='selector');for(const p of known)assert.ok(selector.cacheInputs.includes(p));
+ for(const p of ['experiments/industry-economics-other.mjs','experiments/fixtures/industry-economics/other.json','experiments/fixtures/industry-economics/model.json.bak']){
+  const mixed=select([...known,p]);assert.deepEqual(mixed.unknown,[p]);for(const id of [...matrix.full,'browser'])assert.ok(mixed.selected.some(g=>g.id===id));
+ }
+ // The exact research mapping cannot suppress production/shared-dependency selection.
+ for(const p of ['src/49-economy.js','src/12-p2-tools.js','experiments/game-api.mjs']){
+  const before=ids([p]),after=ids([...known,p]);for(const id of before)assert.ok(after.includes(id),`${p}: lost ${id}`);
+ }
+});
 test('critical single-file causes do not need coincident test edits',()=>{must(['src/12-p2-tools.js'],['zero-start','economy-quick','challenge-contract']);must(['src/12b-stone.js'],['economy-quick']);must(['src/42-harvest.js'],['economy-quick']);must(['src/61-game-api.js'],['api']);must(['src/62-game-snapshot.js'],['snapshot','persistence','browser-save']);must(['tests/scenarios/s44_mobile_build_area_preview.py'],['browser-build-area','budget']);must(['tests/challenge_golden.json'],['challenge-contract','core']);});
 test('changed-domain selector covers unified demolish, mobile planning and snapshot changes',()=>{
  must(['src/31-placement.js','tests/scenarios/s45_unified_demolish.py'],['browser-build','browser-build-area','site','api','budget']);
@@ -187,6 +205,12 @@ test('forest food visibility selected and cannot be green with truncated results
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
  const full=[1,2,3,4].map(n=>'PASS FV'+n+' exact').join('\n')+'\nFOREST-FOOD-VISIBILITY 4/4';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FV4 exact','')));
+});
+test('forage existence oracle selected and incomplete or duplicate evidence rejected',()=>{
+ const cmd=['node','tests/forage-existence.mjs'];must([cmd[1]],['economy-quick']);must(['experiments/forage-existence-benchmark.mjs'],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const log=Array.from({length:5},(_,i)=>'PASS FE'+(i+1)+' exact').join('\n')+'\nFORAGE-EXISTENCE 5/5';
+ assert.ok(resultOK(cmd,0,log));assert.ok(!resultOK(cmd,0,log.replace('PASS FE5 exact','')));assert.ok(!resultOK(cmd,0,log.replace('PASS FE5 exact','PASS FE1 duplicate')));
 });
 test('forest food capacity selected and cannot be green with truncated results',()=>{
  const cmd=['node','tests/forest-food-capacity.mjs'];must([cmd[1]],['economy-quick']);

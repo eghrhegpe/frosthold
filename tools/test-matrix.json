@@ -22,7 +22,11 @@
         "tools/test-matrix.json",
         "package.json",
         "tools/shared-cache.mjs",
-        "tools/cpu-budget-exec.mjs"
+        "tools/cpu-budget-exec.mjs",
+        "experiments/industry-economics-model.mjs",
+        "experiments/industry-economics-scenarios.mjs",
+        "experiments/fixtures/industry-economics/model.json",
+        "experiments/fixtures/industry-economics/scenarios.json"
       ]
     },
     {
@@ -121,6 +125,10 @@
         [
           "node",
           "tests/forest-food-capacity.mjs"
+        ],
+        [
+          "node",
+          "tests/forage-existence.mjs"
         ],
         [
           "node",
@@ -1462,6 +1470,14 @@
       "reason": "building models/geometry"
     },
     {
+      "match": "^(experiments/industry-economics-(model|scenarios)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios)\\.json)$",
+      "groups": [
+        "selector",
+        "budget"
+      ],
+      "reason": "known research-only industry economics scripts and evidence outputs; short syntax/schema checks, not a simulation gate"
+    },
+    {
       "match": "^experiments/(economy-accounting|labor-ledger|labor-capacity|labor-capacity-report)\\.mjs$",
       "groups": [
         "economy-quick",
@@ -1666,6 +1682,13 @@
         "economy-quick"
       ],
       "reason": "shared per-tree capacity, stale receipts, old saves and herd hunting contracts"
+    },
+    {
+      "match": "^tests/forage-existence\\.mjs$|^experiments/forage-existence-benchmark\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "forest food Boolean availability, exact full-ticket oracle and benchmark"
     },
     {
       "match": "^tests/wildlife-herd-contract\\.mjs$",

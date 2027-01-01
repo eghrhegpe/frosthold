@@ -37,9 +37,26 @@ export function selectParallel(args, goldenPath, challengePath) {
 }
 
 // This wrapper counts actual calls; no shortened/replayed ticks, no shared context.
-export function runRows(boot, runCampaign, checkParent = () => {}) {
+export function requestedSeeds(subset=seeds){
+  if(!Array.isArray(subset)||!subset.length||subset.length!==new Set(subset).size||
+    JSON.stringify(subset)!==JSON.stringify(seeds.filter(seed=>subset.includes(seed))))
+    throw new Error('T6.4 invalid requested seed subset');
+  return [...subset];
+}
+
+export function parseWorkerRequest(arg){
+  const match=/^([a-f0-9]{32})(?::(\d+(?:,\d+)*))?$/.exec(arg);
+  if(!match)throw new Error('T6.4 invalid internal worker request');
+  return {token:match[1],requested:requestedSeeds(match[2]?match[2].split(',').map(Number):seeds)};
+}
+
+export function assertInputIdentity(expected,actual){
+  if(JSON.stringify(expected)!==JSON.stringify(actual))throw new Error('T6.4 parent inputs changed during parallel run');
+}
+
+export function runRows(boot, runCampaign, checkParent = () => {}, subset=seeds) {
   const records = [];
-  for (const seed of seeds) {
+  for (const seed of requestedSeeds(subset)) {
     let ticks = 0, boots = 0;
     const countedBoot = (...opts) => {
       const sim = boot(...opts);
@@ -69,7 +86,8 @@ export function sealReceipt(token, identity, records, metrics) {
   return { payload, sha256: sha256(JSON.stringify(payload)) };
 }
 
-export function validateReceipt(receipt, token, identity) {
+export function validateReceipt(receipt, token, identity, subset=seeds) {
+  const expected=requestedSeeds(subset);
   const p = receipt?.payload;
   if (!p || typeof p !== 'object' || receipt.sha256 !== sha256(JSON.stringify(p))) {
     throw new Error('invalid T6.4 receipt checksum');
@@ -78,16 +96,16 @@ export function validateReceipt(receipt, token, identity) {
       JSON.stringify(p.identity) !== JSON.stringify(identity)) {
     throw new Error('T6.4 receipt input identity mismatch');
   }
-  if (!Array.isArray(p.records) || p.records.length !== seeds.length) {
+  if (!Array.isArray(p.records) || p.records.length !== expected.length) {
     throw new Error('T6.4 receipt missing or extra seeds');
   }
-  for (let i = 0; i < seeds.length; i++) {
-    const record = p.records[i], seed = seeds[i];
+  for (let i = 0; i < expected.length; i++) {
+    const record = p.records[i], seed = expected[i];
     if (!validRecord(record,seed)) {
       throw new Error('T6.4 receipt bad seed, duplicate, incomplete ticks or row '+seed);
     }
   }
-  if (p.metrics?.actualBoots !== seeds.length) throw new Error('T6.4 receipt invalid actual boot count');
+  if (p.metrics?.actualBoots !== expected.length) throw new Error('T6.4 receipt invalid actual boot count');
   return p.records;
 }
 
@@ -136,8 +154,9 @@ export function launchWorker(scriptPath, args, { timeoutMs = 10*60*1000 } = {}) 
   return { done, pid: child.pid, stop: () => kill('SIGKILL') };
 }
 
-export function startT64(corePath, identity) {
+export function startT64(corePath, identity, subset=seeds) {
+  const requested=requestedSeeds(subset);
   const token = randomBytes(16).toString('hex');
-  const job = launchWorker(corePath, [identity.htmlPath, '--internal-t64-worker='+token]);
-  return { ...job, token, identity };
+  const job = launchWorker(corePath, [identity.htmlPath, '--internal-t64-worker='+token+':'+requested.join(',')]);
+  return { ...job, token, identity, requested };
 }

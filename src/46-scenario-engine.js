@@ -156,7 +156,20 @@ function forageTicket(b,v,limit=9){
  const state=forageSeasonState(),hut=b.x+','+b.z;
  return forageQuotaParts(forageRangeIds(b),state.used,limit).map(p=>({...p,hut,season:state.key}));
 }
-function forageLeft(b){return forageTicket(b,null,Infinity).length>0}
+function forageLeft(b){
+ // The scheduler only asks whether a first positive quota part exists. Before
+ // that first part, the full ticket algorithm has not altered any cell total.
+ // Retain the old seasonal ledger initialization, live-tree filtering and
+ // exact epsilon; do not allocate and decorate an unlimited ticket for a probe.
+ const state=forageSeasonState(),policy=foragePolicy();
+ let cells=null;
+ for(const i of forestTrees(b)){
+  if(!(policy.perTreeSeasonYield-forageTreeUsed(state.used,i)>1e-7))continue;
+  cells??=forageUsedByCell(state.used);
+  if(policy.perCellSeasonYield-(cells.get(treePositions[i].cell)||0)>1e-7)return true;
+ }
+ return false;
+}
 function forageDebit(parts,limit){
  const state=forageSeasonState(),policy=foragePolicy(),cells=forageUsedByCell(state.used);
  let taken=0;

@@ -15,12 +15,14 @@
 | 能力 | 调用 | 说明 |
 |---|---|---|
 | 观察 | `GameAPI.observe()` | 三层信息：①现状（人口、资源、建筑、仓容、劳动力、事件）；②需求/能力（年口粮需求、食物覆盖秒数、最近生产窗口折算的年入库）；③未来风险（口粮展望 `needs.foodOutlook`、木柴覆盖与缺口、工具磨损与覆盖、仓容利用率、成长阻断、建造阶段） |
-| 合法行动 | `GameAPI.legalActions({sites, siteLimit})` | 统一目录包含全部可执行动作类型：`build`、`advance`、`demolish`、`setActive`、`setPriority`、`setStaff`、`setRoleCap`、`setStopAt`、`setFieldCrop`、`setFallow`、`setFieldAuto`、`setForestOption`、`setForestSpecies`、`setWorkOption`。每条描述均含 `allowed` 与 `reasons`（原因代码）；建筑动作额外拆出 `unlocked`、`funded`、`hasLegalSite`、`disabled`、`siteCount`、`siteCountExact`、`siteCountCapped` 与 `sitesTruncated` |
+| 合法行动 | `GameAPI.legalActions({sites, siteLimit, types})` | 统一目录包含全部可执行动作类型：`build`、`advance`、`demolish`、`setActive`、`setPriority`、`setStaff`、`setRoleCap`、`setStopAt`、`setFieldCrop`、`setFallow`、`setFieldAuto`、`setForestOption`、`setForestSpecies`、`setWorkOption`。每条描述均含 `allowed` 与 `reasons`（原因代码）；建筑动作额外拆出 `unlocked`、`funded`、`hasLegalSite`、`disabled`、`siteCount`、`siteCountExact`、`siteCountCapped` 与 `sitesTruncated` |
 | 执行 | `GameAPI.execute(action)` / `GameAPI.advance(seconds)` / `GameAPI.executeBatch(actions)` | 所有动作先做参数与对象校验，再调用真实玩家入口（`placeBuilding`、`demolishSelected`、`adjustStaff`、`changeRoleCap` 等）。拒绝动作不修改世界状态、不写存档。`advance` 只接受 0.05 秒整数倍，单次上限 3600 秒。`buildArea` 为批量建造动作：一次全局检查后按给定格序逐格复用 `placeBuilding`，顺序部分成功，返回每格结果与失败原因（详见 `docs/plot-batch-benchmark.md`） |
 | 解释 | `GameAPI.explain()` / `explain({building:'granary'})` / `explain({buildingId:12})` | 无参数返回当前问题清单（口粮/木柴/工具/仓容/生产/建筑阻塞/成长）；按建筑类型返回解锁、资金、合法选址、禁用、原因代码、效果；按建筑 ID 返回当前阻塞。`annualFoodDemandDelta` 明确标注为静态新增需求，**不是**扩建后的净余量预测 |
 | 选址 | `GameAPI.sites(type, limit)` / `siteCount(type)` | `sites()` 按距中央堆场距离排序（农田优先邻接已有耕地）并受 `limit` 截断；`siteCount()` 是整张地图的精确计数，不再用 200 截断，`siteCountExact:true`、`siteCountCapped:false` |
 
 动作失败统一返回 `{ok:false, error, code}`，不会悄悄改状态。
+
+`types` 是可选动作类型数组；不传（或非数组）保持既有完整目录，传 `['build']` 只返回建筑候选，传 `['advance']` 不扫描建筑/清障，传空数组返回空动作。筛选不改变完整目录的顺序、字段、合法性、整图精确 `siteCount` 或 `revision`；只请求 `buildArea` 时仍计算所需的真实建筑合法性。重复类型不会重复输出。
 
 ### 工地查询契约
 

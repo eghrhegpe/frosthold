@@ -123,6 +123,10 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/verify_frost_r5.mjs'))return /^Frost R5 verification: 52 passed, 0 failed$/m.test(output)&&[...output.matchAll(/^PASS F[0-6]\.[0-9]+ /gm)].length===52;
  if(argv.includes('tests/heating-fuel.mjs'))return /^HEATING-FUEL-CONTRACTS 5\/5 \(synthetic, 0 simulated seconds\)$/m.test(output)&&[1,2,3,4,5].every(n=>new RegExp('^PASS H'+n+' ', 'm').test(output));
  if(argv.includes('tests/tool-wear-actions.mjs'))return /^WEAR-ACTION-CONTRACTS 12\/12$/m.test(output)&&['house','school','market','tradingPost'].every(t=>new RegExp('^PASS WA1 '+t+' ', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS WA'+n+' ', 'm').test(output));
+ if(argv.includes('tests/forage-existence.mjs')){
+  const rows=[...output.matchAll(/^PASS FE(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+  return /^FORAGE-EXISTENCE 5\/5$/m.test(output)&&rows.join(',')==='1,2,3,4,5';
+ }
  if(argv.includes('tests/forest-food-capacity.mjs'))return /^FOREST-FOOD-CAPACITY 7\/7$/m.test(output)&&Array.from({length:7},(_,i)=>i+1).every(n=>new RegExp('^PASS FC'+n+' ', 'm').test(output));
  if(argv.includes('tests/wildlife-herd-contract.mjs'))return /^WILDLIFE-HERD-CONTRACT 7\/7$/m.test(output)&&[8,9,10,11,12,13,14].every(n=>new RegExp('^PASS FC'+n+' ', 'm').test(output));
  if(argv.includes('tests/forest-food-visibility.mjs'))return /^FOREST-FOOD-VISIBILITY 4\/4$/m.test(output)&&[1,2,3,4].every(n=>new RegExp('^PASS FV'+n+' ', 'm').test(output));

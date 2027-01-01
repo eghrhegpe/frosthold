@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
-import { launchWorker, sealReceipt, validateReceipt, selectParallel, runRows, seeds } from './t64-worker.mjs';
+import { launchWorker, sealReceipt, validateReceipt, selectParallel, runRows, seeds, startT64, parseWorkerRequest, assertInputIdentity } from './t64-worker.mjs';
 
 const self = fileURLToPath(import.meta.url);
 const token = '1'.repeat(32);
@@ -15,7 +15,13 @@ const metrics = { actualBoots: 3 };
 const good = () => sealReceipt(token, identity, records, metrics);
 const send = msg => new Promise((resolve,reject) => process.send(msg,err=>err?reject(err):resolve()));
 const fault = process.argv.find(v=>v.startsWith('--fault='))?.split('=')[1];
-if (fault) {
+const internal=process.argv.find(v=>v.startsWith('--internal-t64-worker='));
+if(internal){
+  const {token:requestToken,requested}=parseWorkerRequest(internal.slice('--internal-t64-worker='.length));
+  let boots=0;
+  const actual=runRows(()=>{boots++;return {stepWorld(){}};},(boot,seed)=>{const sim=boot();for(let n=0;n<36000;n++)sim.stepWorld(.05);return rowForSeed(seed);},()=>{},requested);
+  await send(sealReceipt(requestToken,identity,actual,{actualBoots:boots}));process.exit(0);
+}else if (fault) {
   if (fault === 'supervisor') {
     const job = launchWorker(self,['--fault=hang'],{timeoutMs:30000});
     await send({pid:job.pid});
@@ -75,6 +81,19 @@ if (fault) {
   pass('serial full-tick fixture preserves failed evidence and rejects same malformed rows');
   assert.throws(()=>runRows(fakeBoot,(boot,seed)=>{boot().stepWorld(.05);return {seed};}));
   pass('actual tick wrapper rejects shortened synthetic campaign');
+  // Same worker launch, request parser, counted execution and terminal receipt
+  // as core. Only a cheap tick fixture replaces the economic simulation.
+  const partialJob=startT64(self,identity,[3]),partialResult=await partialJob.done;
+  assert.ok(partialResult.ok);const selected=validateReceipt(partialResult.receipt,partialJob.token,identity,partialJob.requested);
+  assert.deepEqual(selected.map(r=>r.seed),[3]);assert.equal(selected[0].ticks,36000);assert.equal(partialResult.receipt.payload.metrics.actualBoots,1);
+  assert.throws(()=>validateReceipt(partialResult.receipt,partialJob.token,identity));
+  assert.throws(()=>validateReceipt(partialResult.receipt,partialJob.token,identity,[19]));
+  for(const subset of [[],[3,11],[3,3],[99]])assert.throws(()=>startT64(self,identity,subset),/invalid requested/);
+  assert.throws(()=>validateReceipt(sealReceipt(token,identity,[records[1]],{actualBoots:3}),token,identity,[3]));
+  assert.throws(()=>validateReceipt(sealReceipt(token,identity,[{...records[1],ticks:35999}],{actualBoots:1}),token,identity,[3]));
+  assert.throws(()=>assertInputIdentity(identity,{...identity,coreSha256:'changed'}));assert.doesNotThrow(()=>assertInputIdentity(identity,{...identity}));
+  assert.throws(()=>parseWorkerRequest(token+':19,3'));
+  pass('actual subset worker executes one boot/36000 ticks, complete full gate rejects partial and source drift');
   for(const variant of ['good','missing','throw','nonzero','duplicate','signal','malformed','hang']){
     const job=launchWorker(self,['--fault='+variant],{timeoutMs:variant==='hang'?500:10000});
     const terminal=await job.done;

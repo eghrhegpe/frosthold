@@ -86,14 +86,35 @@ export function readSeedRecord(key,seed,cwd=process.cwd()){
   return validEntry(entry,key,seed)?entry.record:null;
 }
 
-export function readSeedRecords(keys,cwd=process.cwd()){
-  const records=[];
-  for(const seed of Object.keys(keys)){
-    const r=readSeedRecord(keys[seed],Number(seed),cwd);
-    if(!r)return null;
-    records.push({...r,cached:true});
+// Preserve requested order (numeric object keys alone sort 3 before 11).
+// A missing/corrupt entry does not invalidate independently verified siblings.
+export function partitionSeedRecords(keys,cwd=process.cwd(),order=Object.keys(keys).map(Number)){
+  if(order.length!==Object.keys(keys).length||new Set(order).size!==order.length||order.some(seed=>!Object.hasOwn(keys,seed)))
+    throw new Error('T6.4 partition seed set mismatch');
+  const records=[],missing=[];
+  for(const seed of order){
+    const r=readSeedRecord(keys[seed],seed,cwd);
+    if(r)records.push({...r,cached:true});else missing.push(seed);
   }
-  return records;
+  return {records,missing};
+}
+
+export function readSeedRecords(keys,cwd=process.cwd(),order=Object.keys(keys).map(Number)){
+  const p=partitionSeedRecords(keys,cwd,order);
+  return p.missing.length?null:p.records;
+}
+
+// Only a complete, unique, validated full set can reach the original gates.
+export function mergeSeedRecords(order,cached,computed){
+  const bySeed=new Map();
+  for(const [rows,isCached] of [[cached,true],[computed,false]]){
+    for(const r of rows){
+      if(!order.includes(r.seed)||bySeed.has(r.seed)||!validRecord(r,r.seed))throw new Error('T6.4 invalid/duplicate merged seed '+r.seed);
+      bySeed.set(r.seed,{...r,cached:isCached});
+    }
+  }
+  if(new Set(order).size!==order.length||bySeed.size!==order.length)throw new Error('T6.4 incomplete merged seed set');
+  return order.map(seed=>bySeed.get(seed));
 }
 
 export function writeSeedRecords(keys,records,cwd=process.cwd(),producer={}){

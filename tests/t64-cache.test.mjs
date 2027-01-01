@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {seedKey,seedKeys,readSeedRecords,writeSeedRecords,acquireGroupLock,waitForSeedRecords,groupLockState,validEntry,validRow,recordDigest,seedEntryPath,seedCacheDir} from './t64-cache.mjs';
+import {seedKey,seedKeys,readSeedRecords,partitionSeedRecords,mergeSeedRecords,writeSeedRecords,acquireGroupLock,waitForSeedRecords,groupLockState,validEntry,validRow,recordDigest,seedEntryPath,seedCacheDir} from './t64-cache.mjs';
 
 const self=fileURLToPath(import.meta.url);
 const tmp=process.env.FROSTHOLD_TEST_CACHE_DIR||fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-t64-cache-'));
@@ -22,10 +22,13 @@ if(process.argv.includes('--cache-child')){
  if(pre){process.stdout.write(JSON.stringify({role:'hit',waitMs:0,records:pre})+'\n');process.exit(0);}
  const lock=acquireGroupLock(keys,tmp);
  if(lock){
+  const plan=partitionSeedRecords(keys,tmp,seeds);
   await new Promise(r=>setTimeout(r,800));
-  writeSeedRecords(keys,fakeRecords,tmp,{test:'child-owner'});
+  const fresh=fakeRecords.filter(r=>plan.missing.includes(r.seed));
+  mergeSeedRecords(seeds,plan.records,fresh);
+  writeSeedRecords(keys,fresh,tmp,{test:'child-owner'});
   lock.release();
-  process.stdout.write(JSON.stringify({role:'owner',keys})+'\n');
+  process.stdout.write(JSON.stringify({role:'owner',keys,computed:plan.missing})+'\n');
  }else{
   const found=await waitForSeedRecords(keys,tmp,{timeoutMs:10000,pollMs:25});
   process.stdout.write(JSON.stringify({role:found?'waiter':'none',waitMs:found?.waitMs??0,records:found?.records??null})+'\n');
@@ -81,6 +84,18 @@ try{
   const reused=readSeedRecords(seedKeys(goldenChanged,seeds),tmp);
   assert.ok(reused&&reused.length===3,'golden-only change must still hit simulated rows');
  });
+ test('one missing or corrupt seed preserves siblings and complete ordered merge gates',()=>{
+  const keys=seedKeys({...identity,htmlSha256:'partial'},seeds);
+  writeSeedRecords(keys,fakeRecords.filter(r=>r.seed!==3),tmp);
+  let plan=partitionSeedRecords(keys,tmp,seeds);assert.deepEqual(plan.records.map(r=>r.seed),[11,19]);assert.deepEqual(plan.missing,[3]);assert.equal(readSeedRecords(keys,tmp),null);
+  const fresh=fakeRecords.filter(r=>r.seed===3);const combined=mergeSeedRecords(seeds,plan.records,fresh);
+  assert.deepEqual(combined.map(r=>[r.seed,r.cached]),[[11,true],[3,false],[19,true]]);
+  assert.throws(()=>mergeSeedRecords(seeds,plan.records,[]));assert.throws(()=>mergeSeedRecords(seeds,plan.records,[fresh[0],fresh[0]]));
+  assert.throws(()=>mergeSeedRecords(seeds,plan.records,[{...fresh[0],ticks:35999}]));
+  const unaffected=fs.readFileSync(seedEntryPath(keys[19],tmp),'utf8');writeSeedRecords(keys,fresh,tmp);assert.equal(fs.readFileSync(seedEntryPath(keys[19],tmp),'utf8'),unaffected);
+  fs.writeFileSync(seedEntryPath(keys[11],tmp),'bad-json');plan=partitionSeedRecords(keys,tmp,seeds);assert.deepEqual(plan.missing,[11]);assert.deepEqual(plan.records.map(r=>r.seed),[3,19]);
+  assert.deepEqual(partitionSeedRecords(seedKeys({...identity,htmlSha256:'changed-source'},seeds),tmp,seeds).missing,seeds);
+ });
  test('complete failed campaign evidence survives cache; invalid numerics, shape and checksum do not',()=>{
   const keys=seedKeys({...identity,htmlSha256:'failed-campaign'},seeds);
   const failed={...fakeRows[11],pop:17,tools:0,toolTime:null,best:4.25,dry:56.35,cold:.05,missed:['smith'],won:false,challenge:false};
@@ -113,16 +128,19 @@ try{
   fs.writeFileSync(lockPath,JSON.stringify({pid:99999999,token:'dead',started:new Date().toISOString(),key:lock.groupKey}));
   const reclaimed=acquireGroupLock(keys,tmp);assert.ok(reclaimed,'dead holder lock must be reclaimed');reclaimed.release();
  });
- await testAsync('two concurrent processes compute identical T6.4 seeds once and both receive same rows',async()=>{
+ await testAsync('two concurrent processes fill only missing seed once and both receive all rows',async()=>{
   fs.rmSync(tmp,{recursive:true,force:true});fs.mkdirSync(tmp,{recursive:true});
   const spawnChild=()=>new Promise((resolve,reject)=>{
    const c=spawn(process.execPath,[self,'--cache-child'],{env:{...process.env,FROSTHOLD_TEST_CACHE_DIR:tmp},stdio:['ignore','pipe','pipe']});
    let out='',err='';c.stdout.on('data',d=>out+=d);c.stderr.on('data',d=>err+=d);
    c.on('close',code=>{if(code!==0)reject(new Error('child '+code+' '+err));else resolve(JSON.parse(out.trim()));});
   });
+  const keys=seedKeys(identity,seeds);writeSeedRecords(keys,fakeRecords.filter(r=>r.seed!==3),tmp,{test:'two-cached'});
+  const before=fs.readFileSync(seedEntryPath(keys[11],tmp),'utf8');
   const [a,b]=await Promise.all([spawnChild(),spawnChild()]);
   const roles=[a.role,b.role].sort();assert.deepEqual(roles,['owner','waiter']);
-  const waiter=a.role==='waiter'?a:b;
+  const waiter=a.role==='waiter'?a:b,owner=a.role==='owner'?a:b;
+  assert.deepEqual(owner.computed,[3]);assert.equal(fs.readFileSync(seedEntryPath(keys[11],tmp),'utf8'),before);
   assert.ok(waiter.waitMs>=250,'waiter should actually wait for owner compute');
   assert.equal(waiter.records.length,3);assert.deepEqual(waiter.records.map(r=>r.seed).sort((a,b)=>a-b),[3,11,19]);
   const rowBySeed=Object.fromEntries(fakeRecords.map(r=>[r.seed,r.row]));
