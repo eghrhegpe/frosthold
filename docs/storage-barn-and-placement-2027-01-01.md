@@ -1,5 +1,7 @@
 # 仓库送达缺陷修复与选址策略实验（2027-01-01）
 
+> 后续隔离与压力实验（固定排程、≥90%延迟扩容、不扩容）见 `storage-isolation-and-pressure-2027-01-02.md`。
+
 ## 1. 先修了一个让上一轮仓库数据作废的缺陷
 
 检查源码时发现 `src/40-pathfinding.js` 的 `stockpileApproach()` 只为 `granary` 生成食物送达停靠点：

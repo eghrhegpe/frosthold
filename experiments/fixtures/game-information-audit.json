@@ -1,0 +1,683 @@
+{
+  "format": "frosthold-game-information-audit-v1",
+  "source": {
+    "baseline": "1d1063617162837acdc7c9cf94169d056404b4d6",
+    "executionCommit": "1d1063617162837acdc7c9cf94169d056404b4d6",
+    "srcTree": "bee1697996f8982817d6423ee3320ed29b1b8bf9",
+    "htmlSHA256": "5aeb8cbcc6fc2efbc192c00c6ddca6f290c07b780cf80f2fda815f81c6ed488e",
+    "node": "v24.24.0"
+  },
+  "scope": "Unmodified real GameAPI and read-only game information helpers; two strict worlds and two explicit historical D opening fixtures. No Arena or LLM replay. No rendered browser screenshot.",
+  "cases": [
+    {
+      "kind": "resources-and-production",
+      "seed": 11,
+      "frontierVersion": 1,
+      "beforeFish": {
+        "forestCells": 17,
+        "matureTrees": 36,
+        "seasonCapacity": 17,
+        "seasonUsed": 10,
+        "seasonRemaining": 7
+      },
+      "t100_75": {
+        "time": 100.75,
+        "wood": {
+          "central": 5,
+          "constructionReserved": 3,
+          "playerReserved": 0,
+          "available": 2
+        },
+        "industryWood": {
+          "key": "wood",
+          "stock": 5,
+          "central": 5,
+          "local": 0,
+          "pending": 6,
+          "physicalStock": 11,
+          "inTransit": 6,
+          "stranded": 0
+        },
+        "depositedWood": 5,
+        "buildQuote": {
+          "type": "woodcutter",
+          "label": "劈柴场",
+          "cost": {
+            "wood": 4
+          },
+          "funded": false,
+          "hasLegalSite": true,
+          "disabled": false,
+          "shortage": "可用木材还差 2",
+          "allowed": false,
+          "reasons": [
+            "shortage"
+          ],
+          "siteCount": 359,
+          "siteCountExact": true,
+          "sites": [
+            [
+              3,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              0,
+              0
+            ]
+          ],
+          "effects": {
+            "jobs": 1,
+            "beds": 0,
+            "annualFoodDemandDelta": 0,
+            "winterHeatPerSecond": 0
+          }
+        },
+        "forage": {
+          "forestCells": 16,
+          "matureTrees": 33,
+          "seasonCapacity": 16,
+          "seasonUsed": 1,
+          "seasonRemaining": 15
+        },
+        "rejection": {
+          "ok": false,
+          "error": "可用木材还差 2",
+          "code": "shortage"
+        },
+        "rejectUnchanged": true
+      },
+      "t185_75": {
+        "time": 185.75,
+        "wood": {
+          "central": 4,
+          "constructionReserved": 0,
+          "playerReserved": 0,
+          "available": 4
+        },
+        "firewood": {
+          "global": 0,
+          "housingStock": 0,
+          "winterTarget": 5.4,
+          "coverage": 0,
+          "shortfall": 5.4
+        },
+        "jobLimit": 0,
+        "staffLimit": 1,
+        "crew": 0,
+        "input": {
+          "need": 1,
+          "local": 0,
+          "incoming": 1
+        },
+        "lots": [
+          {
+            "id": 40,
+            "kind": "wood",
+            "amount": 1,
+            "worker": "toPickup"
+          }
+        ],
+        "uiState": "木材配送中",
+        "uiTiles": [
+          {
+            "label": "木柴库存",
+            "value": "0",
+            "sub": "全村"
+          },
+          {
+            "label": "停产线",
+            "value": "自动",
+            "sub": "覆盖目标 5 柴"
+          },
+          {
+            "label": "在岗",
+            "value": "0/1",
+            "sub": "等待派工"
+          }
+        ],
+        "explainBlockers": [
+          {
+            "code": "missingInput",
+            "key": "wood",
+            "text": "缺少木材（本楼 0/1，全村 4）"
+          }
+        ],
+        "explainDetail": "每批 1 木材 · 木材缓存 0.0/6（0/6 批） · 成品待运 0/2 批 · 全村木材 4",
+        "productionSupply": 0,
+        "stopTarget": 5.3999999999999995,
+        "stockReached": false,
+        "depositedFirewood": 0
+      },
+      "t245_75": {
+        "time": 245.75,
+        "wood": {
+          "central": 8,
+          "constructionReserved": 0,
+          "playerReserved": 0,
+          "available": 8
+        },
+        "firewood": {
+          "global": 2,
+          "housingStock": 8,
+          "winterTarget": 5.4,
+          "coverage": 1.481,
+          "shortfall": 0
+        },
+        "jobLimit": 0,
+        "staffLimit": 1,
+        "crew": 0,
+        "input": {
+          "need": 1,
+          "local": 0,
+          "incoming": 0
+        },
+        "lots": [],
+        "uiState": "等待木材送达",
+        "uiTiles": [
+          {
+            "label": "木柴库存",
+            "value": "2",
+            "sub": "已达停产线"
+          },
+          {
+            "label": "停产线",
+            "value": "自动",
+            "sub": "覆盖目标 5 柴"
+          },
+          {
+            "label": "在岗",
+            "value": "0/1",
+            "sub": "等待派工"
+          }
+        ],
+        "explainBlockers": [
+          {
+            "code": "stockReached",
+            "text": "库存达到停产线（劈柴场）"
+          },
+          {
+            "code": "missingInput",
+            "key": "wood",
+            "text": "缺少木材（本楼 0/1，全村 8）"
+          }
+        ],
+        "explainDetail": "每批 1 木材 · 木材缓存 0.0/6（0/6 批） · 成品待运 0/2 批 · 全村木材 8",
+        "productionSupply": 8,
+        "stopTarget": 5.3999999999999995,
+        "stockReached": true,
+        "depositedFirewood": 8
+      }
+    },
+    {
+      "kind": "role-cap",
+      "seed": 11,
+      "frontierVersion": 1,
+      "time": 35,
+      "cap": 0,
+      "states": [
+        "idle",
+        "idle",
+        "idle",
+        "idle",
+        "idle"
+      ],
+      "labor": {
+        "total": 5,
+        "ready": 5,
+        "working": 0,
+        "traveling": 0,
+        "idle": 5,
+        "settling": 0,
+        "assigned": 0,
+        "planned": 2,
+        "buildingsWithOpenJobs": [
+          2
+        ]
+      },
+      "building": {
+        "id": 2,
+        "type": "gather",
+        "label": "初建采集营地",
+        "x": 2,
+        "z": 3,
+        "rot": 0,
+        "progress": 1,
+        "complete": true,
+        "active": true,
+        "priority": 1,
+        "staffLimit": 2,
+        "maxJobs": 2,
+        "jobLimit": 2,
+        "crew": 0,
+        "productive": true,
+        "status": "在岗 0/2",
+        "forage": {
+          "forestCells": 17,
+          "matureTrees": 36,
+          "seasonCapacity": 17,
+          "seasonUsed": 3,
+          "seasonRemaining": 14
+        },
+        "frontierCamp": true,
+        "stopAt": null
+      },
+      "blockers": [
+        {
+          "code": "waitingWorkers",
+          "text": "岗位已开放但暂无居民在岗"
+        }
+      ]
+    },
+    {
+      "kind": "roads",
+      "seed": 11,
+      "frontierVersion": 0,
+      "cells": [
+        {
+          "x": 12,
+          "z": 12
+        },
+        {
+          "x": 12,
+          "z": 11
+        }
+      ],
+      "quote": {
+        "wood": 2,
+        "why": "",
+        "land": [
+          true,
+          true
+        ]
+      },
+      "path": {
+        "ok": false,
+        "why": "道路不通：起点和终点需在陆地或已有道路上，并避开建筑",
+        "path": [],
+        "fresh": [],
+        "wood": 0,
+        "bridges": 0
+      },
+      "fromTo": {
+        "ok": false,
+        "error": "道路不通：起点和终点需在陆地或已有道路上，并避开建筑",
+        "code": "blocked"
+      },
+      "rejectUnchanged": true,
+      "explicitCells": {
+        "ok": true,
+        "result": {
+          "cells": [
+            [
+              12,
+              12
+            ],
+            [
+              12,
+              11
+            ]
+          ],
+          "fresh": 2,
+          "wood": 2,
+          "bridges": 0,
+          "path": [
+            [
+              12,
+              12
+            ],
+            [
+              12,
+              11
+            ]
+          ]
+        }
+      },
+      "time": 0.05,
+      "states": [
+        "toWork",
+        "toWork",
+        "toWork",
+        "workingRoad",
+        "toRoad"
+      ],
+      "road": {
+        "built": 24,
+        "bridges": 0,
+        "pendingSites": 2,
+        "jobs": [
+          {
+            "x": 12,
+            "z": 12,
+            "bridge": false,
+            "progress": 0,
+            "workTime": 1.5,
+            "cost": 1,
+            "worker": {
+              "state": "toRoad",
+              "assigned": true
+            }
+          },
+          {
+            "x": 12,
+            "z": 11,
+            "bridge": false,
+            "progress": 0,
+            "workTime": 1.5,
+            "cost": 1,
+            "worker": {
+              "state": "workingRoad",
+              "assigned": true
+            }
+          }
+        ]
+      },
+      "reported": {
+        "total": 5,
+        "ready": 5,
+        "working": 0,
+        "traveling": 3,
+        "idle": 2,
+        "settling": 0,
+        "assigned": 3,
+        "planned": 3,
+        "buildingsWithOpenJobs": []
+      },
+      "expected": {
+        "working": 1,
+        "traveling": 4,
+        "idle": 0
+      }
+    },
+    {
+      "kind": "crop-forecast",
+      "seed": 37,
+      "frontierVersion": 0,
+      "time": 90.05,
+      "season": "夏",
+      "seasonTime": 0.05,
+      "forecast": {
+        "eta": 71.95,
+        "ready": 0,
+        "growing": 72,
+        "yield": 72,
+        "late": 0,
+        "beds": 9,
+        "items": [
+          {
+            "eta": 0,
+            "raw": 8,
+            "goods": "food",
+            "foodKind": "vegetable",
+            "source": "growing",
+            "x": -5,
+            "z": 1
+          },
+          {
+            "eta": 0,
+            "raw": 8,
+            "goods": "food",
+            "foodKind": "vegetable",
+            "source": "growing",
+            "x": -4,
+            "z": 1
+          },
+          {
+            "eta": 0,
+            "raw": 8,
+            "goods": "food",
+            "foodKind": "vegetable",
+            "source": "growing",
+            "x": -3,
+            "z": 1
+          },
+          {
+            "eta": 0,
+            "raw": 8,
+            "goods": "food",
+            "foodKind": "vegetable",
+            "source": "growing",
+            "x": -5,
+            "z": 2
+          },
+          {
+            "eta": 0,
+            "raw": 8,
+            "goods": "food",
+            "foodKind": "vegetable",
+            "source": "growing",
+            "x": -4,
+            "z": 2
+          },
+          {
+            "eta": 0,
+            "raw": 8,
+            "goods": "food",
+            "foodKind": "vegetable",
+            "source": "growing",
+            "x": -3,
+            "z": 2
+          },
+          {
+            "eta": 0,
+            "raw": 8,
+            "goods": "food",
+            "foodKind": "vegetable",
+            "source": "growing",
+            "x": -5,
+            "z": 3
+          },
+          {
+            "eta": 0,
+            "raw": 8,
+            "goods": "food",
+            "foodKind": "vegetable",
+            "source": "growing",
+            "x": -4,
+            "z": 3
+          },
+          {
+            "eta": 0,
+            "raw": 8,
+            "goods": "food",
+            "foodKind": "vegetable",
+            "source": "growing",
+            "x": -3,
+            "z": 3
+          }
+        ]
+      },
+      "arrivals": [
+        {
+          "t": 18,
+          "amount": 8,
+          "source": "growing"
+        },
+        {
+          "t": 18,
+          "amount": 8,
+          "source": "growing"
+        },
+        {
+          "t": 18,
+          "amount": 8,
+          "source": "growing"
+        },
+        {
+          "t": 18,
+          "amount": 8,
+          "source": "growing"
+        },
+        {
+          "t": 18,
+          "amount": 8,
+          "source": "growing"
+        },
+        {
+          "t": 18,
+          "amount": 8,
+          "source": "growing"
+        },
+        {
+          "t": 18,
+          "amount": 8,
+          "source": "growing"
+        },
+        {
+          "t": 18,
+          "amount": 8,
+          "source": "growing"
+        },
+        {
+          "t": 18,
+          "amount": 8,
+          "source": "growing"
+        }
+      ],
+      "outlook": {
+        "safe": true,
+        "short": false,
+        "horizon": 180,
+        "minStock": 76.4,
+        "expectedEdible": 72,
+        "nextArrival": 18
+      },
+      "crops": [
+        {
+          "id": 2,
+          "sown": [
+            {
+              "id": "beans",
+              "batchId": 9,
+              "start": 67.09999999999833,
+              "heat": 0.05
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "sown": [
+            {
+              "id": "beans",
+              "batchId": 8,
+              "start": 64.74999999999847,
+              "heat": 0.05
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "sown": [
+            {
+              "id": "beans",
+              "batchId": 3,
+              "start": 25.400000000000226,
+              "heat": 0.05
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "sown": [
+            {
+              "id": "beans",
+              "batchId": 7,
+              "start": 57.14999999999889,
+              "heat": 0.05
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "sown": [
+            {
+              "id": "beans",
+              "batchId": 5,
+              "start": 43.89999999999964,
+              "heat": 0.05
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "sown": [
+            {
+              "id": "beans",
+              "batchId": 1,
+              "start": 23.050000000000193,
+              "heat": 0.05
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "sown": [
+            {
+              "id": "beans",
+              "batchId": 6,
+              "start": 45.449999999999555,
+              "heat": 0.05
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "sown": [
+            {
+              "id": "beans",
+              "batchId": 4,
+              "start": 35.55000000000012,
+              "heat": 0.05
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "sown": [
+            {
+              "id": "beans",
+              "batchId": 2,
+              "start": 23.800000000000203,
+              "heat": 0.05
+            }
+          ]
+        }
+      ],
+      "goalCards": [
+        {
+          "id": "grain",
+          "title": "原粮富余 · 可选面包链",
+          "detail": "29.0 原粮已可直接食用；水磨/手磨把富余原粮磨成面粉（非即食），面包房 2 面粉 + 1 木柴 → 3 面包，才会净增口粮",
+          "attr": "data-mode=\"mill\"",
+          "cta": "建水磨（20 木 8 石）"
+        },
+        {
+          "id": "housing",
+          "title": "住房已满",
+          "detail": "人口 5/5，已入住 5/5（民居 0/0，议事厅 5/5）；口粮够、健康达标，但没有空床位，新居民不会来",
+          "attr": "data-mode=\"house\"",
+          "cta": "建民居（25 木）"
+        },
+        {
+          "id": "tools",
+          "title": "工具不足",
+          "detail": "备货：铁制工具 0 把 < 计划岗位 2 个；当前无用工具的已派工作业",
+          "attr": "data-mode=\"blacksmith\"",
+          "cta": "建铁匠铺（25 木 10 石）"
+        }
+      ],
+      "realMillCost": "5 木材 + 4 石料",
+      "afterPredictedArrival": {
+        "time": 108.05,
+        "actualDelivery": 0,
+        "readyBeds": 0
+      }
+    }
+  ]
+}

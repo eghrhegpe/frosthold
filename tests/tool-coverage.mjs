@@ -1,5 +1,11 @@
 // Focused tool coverage contracts. Synthetic assignments isolate coverage, plus
 // actual short world steps for wear and snapshot boundaries. Not a growth study.
+// Contract split: C1-C3/C5-C12 are mechanism invariants (coverage, frozen epoch,
+// snapshot/observe/plan semantics); C4/C6 and epoch delivery assertions pin the
+// CURRENT discrete action-wear balance contract and are expected inputs when
+// evaluating the unified work-time wear candidate.
+// Fixture note (2027-01 world layout): new games start with only the hall; tests
+// seed their own plots/road tiles instead of relying on removed starter farms.
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
 import { BALANCE, TOOL_RULE } from './balance-contracts.mjs';
@@ -11,9 +17,23 @@ function assign(v,b,state='working'){
  v.job=b;v.state=state;v.readyAt=0;v.bed=0;
  b.workers??=[];if(!b.workers.includes(v))b.workers.push(v);
 }
+function bootWithPlots(seed=37,n=4){
+ const g=bootGame(seed),{sim,api}=g;
+ let plots=sim.buildings.filter(b=>b.type==='plot');
+ for(const [x,z,rot] of api.sites('plot',sim.grid.length)){
+  if(plots.length>=n)break;
+  sim.seedBuild('plot',x,z,rot);
+  plots=sim.buildings.filter(b=>b.type==='plot');
+ }
+ assert.ok(plots.length>=n,'plot fixture sites '+plots.length);
+ const road=sim.grid.find(t=>t.type==='grass'&&!t.build&&!t.road&&!t.trees?.length);
+ assert.ok(road,'road fixture tile');road.road=true;
+ return {...g,plots};
+}
+function ensureRoad(sim){let t=sim.grid.find(x=>x.road&&!x.build);if(!t){t=sim.grid.find(x=>x.type==='grass'&&!x.build&&!x.road&&!x.trees?.length);assert.ok(t,'road fixture tile');t.road=true;}return t;}
 function idle(v){if(v.job?.workers)v.job.workers=v.job.workers.filter(w=>w!==v);v.job=null;v.state='idle';}
 check('C1 four workers/four tools unaffected by 20 empty planned posts',()=>{
- const {sim}=bootGame(37),t=sim.p2.tools,fields=sim.buildings.filter(b=>b.type==='plot');
+ const {sim,plots:fields}=bootWithPlots(37),t=sim.p2.tools;
  for(let i=0;i<4;i++)assign(sim.villagers[i],fields[i],i===0?'toWork':'working');
  sim.resources.tools=4;
  const expected=t.posts();
@@ -25,7 +45,7 @@ check('C1 four workers/four tools unaffected by 20 empty planned posts',()=>{
  fields[0].workers.push(sim.villagers[0]);assert.equal(t.actual(),4);
 });
 check('C2 zero stock/zero nominal plan, first manual rock worker not free full speed',()=>{
- const {sim}=bootGame(37),t=sim.p2.tools;
+ const {sim}=bootWithPlots(37,0),t=sim.p2.tools;
  for(const b of sim.buildings)b.active=false;
  sim.resources.tools=0;assert.equal(t.posts(),0);assert.equal(t.actual(),0);near(t.mult(),TOOL_RULE.noToolMult);
  const rock=sim.grid.find(x=>x.type==='rock'&&!x.build&&!x.road);
@@ -38,7 +58,7 @@ check('C2 zero stock/zero nominal plan, first manual rock worker not free full s
  v.job.trees=[0];assert.equal(t.actual(),sim.removedTrees.has(0)?0:1);v.job.trees=[-1];assert.equal(t.actual(),0);
 });
 check('C3 cancellation, pause, no-ready and irrelevant tasks excluded; nominal plan invariant to A',()=>{
- const {sim}=bootGame(37),t=sim.p2.tools,fields=sim.buildings.filter(b=>b.type==='plot');
+ const {sim,plots:fields}=bootWithPlots(37),t=sim.p2.tools;
  const [a,b,c,d]=sim.villagers;
  assign(a,fields[0]);assign(b,fields[1]);assign(c,fields[2]);assign(d,fields[3]);
  sim.resources.tools=2;const P=t.posts(),plan=t.planMult();assert.equal(t.actual(),4);near(t.coverage(),.5);
@@ -50,12 +70,12 @@ check('C3 cancellation, pause, no-ready and irrelevant tasks excluded; nominal p
  assert.equal(sim.gameTime,0);
 });
 check('C4 actual wear completion uses frozen coverage until next world boundary',()=>{
- const {sim,api}=bootGame(37);const {p2,resources}=sim,t=p2.tools;
+ const g=bootWithPlots(37),{sim,api}=g;const {p2,resources}=sim,t=p2.tools;
  const site=api.sites('woodcutter',sim.grid.length).find(([x,z,rot])=>sim.footprintCells('woodcutter',x,z,rot).every(t=>t.type==='grass'));assert.ok(site);
  assert.ok(sim.placeBuilding('woodcutter',...site,true));const cut=sim.buildings.at(-1);
  cut.progress=1;cut.materialsDelivered=cut.materialsRequired;cut.stage='complete';cut.inputs.wood=6;cut.stopAt=100;resources.firewood=0;
  const a=sim.villagers[0];assign(a,cut);a.wait=12-.001;a.workCycleBasis=12;
- const b=sim.villagers[1],field=sim.buildings.find(b=>b.type==='plot');assign(b,field);
+ const b=sim.villagers[1],field=g.plots[0];assign(b,field);
  b.wait=0;b.workCycleBasis=BASE/(TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*.5);
  resources.tools=1;resources.toolWear=W;
  assert.equal(t.actual(),2);near(t.coverage(),.5);near(t.mult(),.8);
@@ -70,7 +90,7 @@ check('C4 actual wear completion uses frozen coverage until next world boundary'
 check('C5 bounded real step and read-only observe/restore without farm recursion',()=>{
  const {sim,api,snapshot}=bootGame(37);
  assert.ok(api.advance(2).ok);const before=snapshot.capture();
- assert.ok(Number.isFinite(sim.p2.tools.posts()));assert.ok(Number.isFinite(sim.p2.farmCalendar.maxJobs(sim.buildings.find(b=>b.type==='plot'))));
+ assert.ok(Number.isFinite(sim.p2.tools.posts()));assert.ok(Number.isFinite(sim.p2.farmCalendar.maxJobs({type:'plot'})));
  api.observe();api.explain();api.legalActions({sites:false});
  assert.ok(snapshot.compare(before,snapshot.capture()).equal);
  const fresh=bootGame(37),ss=fresh.snapshot,aa=fresh.api,t=fresh.sim.p2.tools;
@@ -84,12 +104,12 @@ check('C5 bounded real step and read-only observe/restore without farm recursion
  assert.ok(Number.isFinite(re.sim.p2.tools.actual()));
 });
 check('C6 real tool delivery is frozen for current stone action and effective next step',()=>{
- const {sim}=bootGame(37),t=sim.p2.tools;
+ const {sim,plots}=bootWithPlots(37,1),t=sim.p2.tools;
  const rock=sim.grid.find(x=>x.type==='rock'&&!x.build&&!x.road);
  const q=[...sim.clearingQuote([rock],'quarry').jobs.values()][0];sim.queueClearJob(q);
  const [carrier,miner,farmer]=sim.villagers;
  miner.state='workingRock';miner.job=q;miner.readyAt=0;q.worker=miner;
- const field=sim.buildings.find(b=>b.type==='plot');assign(farmer,field);
+ const field=plots[0];assign(farmer,field);
  // A synthetic already-carried batch at a real walkable stockpile station,
  // then let actual return/finishLot execute during world step.
  const {wx:x,wz:z}=sim.grid.find(x=>x.road&&!x.build);
@@ -106,7 +126,7 @@ check('C6 real tool delivery is frozen for current stone action and effective ne
  sim.stepWorld(.05);near(q.progress,.05/10+.05/nextSeconds);
 });
 check('C7 actual API / overview separate plan shortage from execution shortage',()=>{
- const {sim,api,snapshot}=bootGame(37),fields=sim.buildings.filter(b=>b.type==='plot');
+ const {sim,api,snapshot,plots:fields}=bootWithPlots(37);
  for(const v of sim.villagers)idle(v);
  sim.resources.tools=1;assign(sim.villagers[0],fields[0]);
  const p=sim.p2.tools.posts();assert.ok(p>1);
@@ -131,7 +151,7 @@ check('C7 actual API / overview separate plan shortage from execution shortage',
 // Near-complete public quarry jobs and real finishLot delivery exercise one
 // synchronous world substep in a controlled, deterministic actor order.
 function epochFixture(stock,wear){
- const g=bootGame(37,{tutorial:false}),{sim}=g;
+ const g=bootGame(37,{tutorial:false}),{sim}=g;ensureRoad(sim);
  for(const b of sim.buildings){b.active=false;b.workers=[];}
  for(const v of sim.villagers)Object.assign(v,{job:null,state:'idle',path:[],readyAt:0,retryAt:1e9,wait:1e9,wandering:false,age:3600});
  Object.assign(sim.resources,{tools:stock,toolWear:wear,happiness:100,peopleExperiment:true});

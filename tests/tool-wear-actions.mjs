@@ -1,4 +1,8 @@
 // Actual completion branches with controlled near-complete tasks (no long simulation).
+// WA1-WA9 pin the historical discrete action-wear balance contract (1 point per
+// action, stonePit 4, surfaceRock 1, service 0). The service exemption and exactly-
+// one-stone/no-duplicate mechanism checks are invariants; point values are not
+// universal invariants and must be re-baselined if unified work-time wear is adopted.
 import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 import {BALANCE} from './balance-contracts.mjs';
@@ -80,7 +84,8 @@ check('WA8 ordinary completed recipe has one wear',()=>{
  assert.equal(sim.groundLots.find(l=>l.kind==='firewood').amount,BALANCE.recipes.woodcutter.outputs.firewood);
 });
 check('WA9 field harvest incurs one wear, not a production double charge',()=>{
- const f=fixture(),{sim,v}=f;const b=sim.buildings.find(b=>b.type==='plot');
+ const f=fixture(),{sim,v}=f;let b=sim.buildings.find(b=>b.type==='plot');
+ if(!b){const site=f.api.sites('plot',1)[0];assert.ok(site,'plot fixture site');sim.seedBuild('plot',...site);b=sim.buildings.find(b=>b.type==='plot');}
  for(const p of sim.buildings.filter(p=>p.type==='plot')){p.active=true;p.staffLimit=1;}
  sim.sowBed(b,0);b.sown[0].heat=200;sim.setSeasonForWorkTest(2);
  b.workers=[v];Object.assign(v,{job:b,state:'working',bed:0,x:b.x-.5,z:b.z-.5,wait:12-.001,workCycleBasis:12});

@@ -1,6 +1,9 @@
 // Research/model receipt used to choose the tool-career migration scope before code changes.
 // It is an analytical model (not a simulation golden): it prices one tool through its real
 // recipe chain, then compares full-tool labor savings net of replacement labor for every job.
+// This file is a HISTORICAL ECONOMIC BALANCE CONTRACT (post-migration pricing receipt),
+// not a mechanism invariant; keep it for comparing candidate wear models, not as a gate
+// that forbids revisiting durability.
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
 import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
