@@ -164,3 +164,7 @@ node tests/core.mjs --serial-core
 - **合并后既有失败**：完整 `tests/economy-conservation.mjs` 为 76/77，EC3.3 因覆盖场景未出现狩猎调用（`byType` 无 `hunter`）失败；在 `origin/main`（a9f66b9）原样基线上实测结果相同（76/77、同一失败），不是本次床位改造引入；快速档 70/70 与 core 524/524 均通过。
 - `experiments/r10-economic-snapshot.mjs` 仍有历史报告用的“床位常量=3/5”快照校验，未接入 `tools/test-matrix.json`；改容量时该报告需要同步更新并重生成 `docs/r10-economic-snapshot.md`。
 - 远端新增的 `tests/house-upgrade.mjs` 目前未接入 `tools/test-matrix.json` / test-plan 默认套件；本次已手工运行通过并参数化，建议后续接入选测矩阵。
+
+## 测试去重扫描
+
+针对重复测试新增只读扫描标准：`node tools/dedupe-scan.mjs`（`npm run test:dupes`），判定级别、复核流程和归属规则见 `docs/test-dedup-standard.md`。当前扫描 `blocking=0`；跨文件平行契约只报 `REVIEW`，不自动删除。`tests/test-plan.mjs` 增加对应契约校验（44/44）。

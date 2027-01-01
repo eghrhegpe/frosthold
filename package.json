@@ -13,6 +13,7 @@
     "test:quick": "node tools/test-plan.mjs quick",
     "test:full": "node tools/test-plan.mjs full",
     "test:release": "node tools/test-plan.mjs release",
-    "test:core": "node tests/core.mjs"
+    "test:core": "node tests/core.mjs",
+    "test:dupes": "node tools/dedupe-scan.mjs"
   }
 }
