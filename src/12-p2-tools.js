@@ -138,7 +138,7 @@ p2.jobs.blacksmith={
 
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
 // 非工具产量因素共享一处；尚未迁移的工种仍从工具倍率开始按原次序乘算。
-// 农田、劈柴、采矿和采伐的工具仅影响工时，不重复降低每批产量；霜害标记仅在收获消费一次。
+// 农田、劈柴、采矿、采伐和采集的工具仅影响工时，不重复降低每批产量；霜害标记仅在收获消费一次。
 function applyNonToolYieldFactors(v,b,mult=1){
   if(typeof schoolYieldFactor==='function')mult*=schoolYieldFactor(v);
   if(typeof marketYieldFactor==='function')mult*=marketYieldFactor(v);

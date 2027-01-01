@@ -93,6 +93,10 @@
         [
           "node",
           "tests/lumber-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/gather-speed.mjs"
         ]
       ],
       "coverage": {
@@ -1387,6 +1391,13 @@
         "economy-quick"
       ],
       "reason": "tree identity, ecological quotas, cutting speed and planting invariance"
+    },
+    {
+      "match": "^tests/gather-speed\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "gather speed, shared forest quota, partial batch, save and real delivery"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",
