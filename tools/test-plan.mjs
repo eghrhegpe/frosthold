@@ -51,6 +51,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/audit.py')){const m=output.match(/SUMMARY: (\d+)\/(\d+) passed; (\d+) failed/);return !!m&&Number(m[1])>0&&m[1]===m[2]&&m[3]==='0';}
  if(argv.includes('tests/check_align.py'))return /ALIGN SUMMARY: [1-9]\d* ok, 0 bad, pageerrors: \[\]/.test(output);
  if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
+ if(argv.includes('tests/heating-fuel.mjs'))return /^HEATING-FUEL-CONTRACTS 5\/5 \(synthetic, 0 simulated seconds\)$/m.test(output)&&[1,2,3,4,5].every(n=>new RegExp('^PASS H'+n+' ', 'm').test(output));
  // Existing self-validating Node/Python programs retain their exit-code assertions.
  // Positive nonempty output rejects no-op commands; explicit FAIL/SKIP/ERROR above cannot be cached.
  return /(?:\bPASS\b|\bpassed\b|\bOK\b|\bRan [1-9]\d* tests?\b)/i.test(output);

@@ -65,6 +65,10 @@
           "node",
           "tests/economy-conservation.mjs",
           "--quick"
+        ],
+        [
+          "node",
+          "tests/heating-fuel.mjs"
         ]
       ],
       "coverage": {
@@ -749,6 +753,11 @@
         "persistence"
       ],
       "reason": "fresh resource contract"
+    },
+    {
+      "match": "^tests/heating-fuel\\.mjs$",
+      "groups": ["economy-quick"],
+      "reason": "heating fuel destination and stop threshold contract"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",

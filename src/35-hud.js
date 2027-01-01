@@ -112,10 +112,10 @@ function buildingDetails(b){
  }
  case 'mine':return [p2MineHasRock(b.x,b.z)?'':'附近无岩石','岩格清理后仍可采铁。全村铁矿石 '+n(resources.ore)+'。'];
  case 'blacksmith':{
-  const cap=p2ToolCap(),pending=groundLots.reduce((a,l)=>a+(l.kind==='tool'?l.amount:0),0);
-  const state=resources.tools+pending>=cap?'工具已满':!buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)?'缺铁矿石':!buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)?'缺木材':'';
+  const t=productionTargets().tools,cap=t.cap,pending=t.pending,goal=smithToolGoal(b,t);
+  const state=t.stock>=goal?'补货目标已达':!buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST)?'缺铁矿石':!buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST)?'缺木材':'';
   return [state,
-   `${buildingCacheSummary(b)} · 每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(resources.ore)} · 木材 ${n(resources.wood)}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)}。工具配齐可将采石工时从 24 秒降至 12 秒`];
+   `${buildingCacheSummary(b)} · 每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(resources.ore)} · 木材 ${n(resources.wood)}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)} · 本楼补货目标 ${goal}。工具配齐可将采石工时从 24 秒降至 12 秒`];
  }
  case 'tailor':return [resources.leather<P2_TAILOR_LEATHER_COST?'缺皮革':'',`${buildingCacheSummary(b)} · 每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];
  case 'watch':return [raid&&Math.hypot(b.x-raid.x,b.z-raid.z)<=9?'射击中':'警戒中','射程 9 格，自动攻击狼群，无需派人。'];

@@ -148,6 +148,7 @@ def scenario(pw, url):
       F.resources.ore = 0; F.resources.wood = 0; F.resources.tools = 20; F.resources.toolWear = 0;
       if (!bs.inputs) bs.inputs = {};
       bs.inputs.ore = 8; bs.inputs.wood = 2;
+      bs.stopAt = 30; // Explicit storage-capacity fixture; not the automatic replacement target.
       const baseDel = F.deliveries.tools || 0;
       let first = null, second = null;
       for (let i = 0; i < 8000; i++) {

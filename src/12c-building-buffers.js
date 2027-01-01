@@ -226,7 +226,7 @@ function buildingWantsInputSupply(b) {
     if (t && t.stock + t.pending + 1e-7 >= t.target) return false;
   } else if (b.type === 'blacksmith') {
     const t = typeof productionTargets === 'function' ? productionTargets() : null;
-    if (t && t.tools.demand <= 0) return false;
+    if (roleCaps.blacksmith===0 || (t && t.tools.stock>=smithToolGoal(b,t.tools))) return false;
     if ((Number(resources.tools) || 0) + (typeof pendingGoods === 'function' ? pendingGoods('tool') : 0) >= p2ToolCap()) return false;
   } else if (b.type === 'woodcutter') {
     if (typeof stockReached === 'function' && stockReached(b)) return false;

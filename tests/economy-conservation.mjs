@@ -68,8 +68,9 @@ globalThis.__sim = {
   get savedRaw(){return localStorage.getItem('frosthold-three-save')},
   set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
   save, load, placeBuilding, canPlace, seedBuild, stepWorld, inspect, demolishSelected,
-  finishLot, offerBuildingInputLot, buildingInputTotal, buildingAcceptsInput, productionTargets, productionJobOpen, productionJobStopped,
+  finishLot, offerBuildingInputLot, buildingInputTotal, buildingAcceptsInput, productionTargets, productionJobOpen, productionJobStopped, stockReached, jobLimit, buildingWantsInputSupply,
   setRoleCapForTest(value){roleCaps.blacksmith=value;},
+  handmillDemand, handmillTarget, flourCommitted, flourBufferTarget, setGameTimeForTest(value){gameTime=value},
   installFieldDropRecorder(rec){ __fieldDropRecorder = rec; },
   installDropGoodsHook(){
     if (dropGoods.__mcFieldHook) return;
@@ -398,6 +399,73 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
  check('EC5A.7 超仓容旧库存不能继续入库，也不丢待运工具',sim.resources.tools===34&&sim.deliveries.tools===before&&sim.groundLots.includes(lot)&&lot.amount===1);
 }
 
+// ============ 5B) Automatic tool goal is a policy, not a physical capacity ============
+{
+  const sim=boot();resetActors(sim);sim.groundLots.length=0;sim.resources.tools=0;sim.resources.ore=0;
+  const t0=sim.productionTargets().tools;
+  check('EC5B.1 无覆盖岗：需求0，容量30，既有库存不会被自动目标扣减',t0.posts===0&&t0.autoTarget===0&&t0.cap===30&&t0.demand===0);
+  sim.buildings.find(b=>b.type==='lumber').active=true;
+  for(let i=0;i<3;i++){const b=addBuilding(sim,'gather');if(b)b.active=true;}
+  const t5=sim.productionTargets().tools;
+  check('EC5B.2 5名义岗：满效需5、补货6、容量30、空库存矿目标12',t5.posts===5&&t5.autoTarget===6&&t5.cap===30&&t5.demand===6&&Math.abs(sim.p2.tools.mult()-.65)<1e-9&&sim.productionTargets().ore.target===12,t5);
+  sim.resources.tools=5;
+  const full=sim.productionTargets().tools;
+  check('EC5B.3 5库存已满覆盖但仍有1件缓冲需求',full.demand===1&&sim.p2.tools.mult()===1);
+  sim.resources.tools=4;sim.groundLots.push({kind:'tool',amount:2});
+  const pending=sim.productionTargets().tools;
+  check('EC5B.4 在途工具只计补货，不冒充覆盖',pending.stock===6&&pending.demand===0&&Math.abs(sim.p2.tools.mult()-.93)<1e-9,pending);
+  // Nominal-slot fixture only, no fake population or world stepping.
+  sim.groundLots.length=0;
+  for(let i=0;i<27;i++)sim.buildings.push({type:'gather',active:true,progress:1,staffLimit:1});
+  sim.resources.tools=31;const high=sim.productionTargets().tools;
+  check('EC5B.5 32名义岗：容量32与目标32，不虚增额外储备',high.posts===32&&high.cap===32&&high.autoTarget===32&&high.demand===1,high);
+}
+{
+ const sim=boot();resetActors(sim);sim.groundLots.length=0;
+ const mine=addBuilding(sim,'mine'),smith=addBuilding(sim,'blacksmith');
+ check('EC5B.6 真实工业夹具可放置',!!mine&&!!smith);
+ if(mine&&smith){
+  mine.active=smith.active=true;smith.inputs={ore:2,wood:1};sim.resources.ore=0;sim.resources.tools=1;
+  const auto=sim.productionTargets();
+  check('EC5B.7 自动矿和铁匠统一已承诺目标，矿停、铁匠可工作',
+    auto.tools.target===2&&auto.ore.stock===2&&!sim.productionJobOpen(mine)&&sim.productionJobStopped(mine)&&sim.stockReached(mine)&&sim.productionJobOpen(smith));
+  smith.stopAt=5;const manual=sim.productionTargets();
+  check('EC5B.8 手动铁匠目标可高于自动且受仓容，上游目标同步',manual.tools.autoTarget===2&&manual.tools.target===5&&manual.tools.demand===4&&manual.ore.target===8);
+  smith.stopAt=0;const initial=sim.productionTargets();
+  check('EC5B.9 手动停产0禁止本楼派工、续作和补料；自动上游缓冲仍按覆盖缺口',
+    initial.tools.target===2&&!sim.productionJobOpen(smith)&&sim.productionJobStopped(smith)&&sim.stockReached(smith)&&!sim.buildingWantsInputSupply(smith)&&initial.ore.committedLocal===0);
+  smith.stopAt=100;const capped=sim.productionTargets();
+  check('EC5B.10 手动工具目标不会绕过物理仓容',capped.tools.target===30&&capped.tools.cap===30);
+  smith.stopAt=undefined;mine.stopAt=3;
+  check('EC5B.11 手动矿目标覆盖自动，三入口同开',sim.productionJobOpen(mine)&&!sim.productionJobStopped(mine)&&!sim.stockReached(mine));
+  mine.stopAt=2;
+  check('EC5B.12 矿达到手动目标，三入口同停',!sim.productionJobOpen(mine)&&sim.productionJobStopped(mine)&&sim.stockReached(mine));
+ }
+}
+
+// EC6: actual finishLot transfer, unchanged physical flour commitment and stable jobs.
+for(const local of [4,6]){
+ const sim=boot(); resetActors(sim);
+ const hall=sim.buildings.find(b=>b.type==='hall'); hall.active=true;
+ const mill=addBuilding(sim,'mill'), bakery=addBuilding(sim,'bakery');
+ if(!mill||!bakery)throw Error('handmill fixture missing building');
+ sim.resources.foodTypes={grain:20,vegetable:45,protein:0,fruit:0,bread:0};
+ sim.resources.flour=2; mill.millGrain=2; bakery.inputs.flour=local;
+ const carrier=sim.villagers[0]; carrier.state='return'; carrier.carry='flour'; carrier.carryAmount=2;
+ const lot={kind:'flour',foodKind:'flour',dest:bakery,destKey:'flour',amount:2,worker:carrier,x:carrier.x,z:carrier.z};
+ carrier.lot=lot;sim.groundLots.push(lot);
+ for(const v of sim.villagers)v.readyAt=0;
+ const expected=local===4?1:0, committed=local+6;
+ const read=()=>({committed:sim.flourCommitted(),buffer:sim.flourBufferTarget(),cap:sim.jobLimit(hall),target:sim.handmillTarget(hall)});
+ const before=read();
+ sim.finishLot(carrier);
+ const cached=read(); sim.setGameTimeForTest(sim.gameTime+6); const after=read();
+ const same=q=>q.committed===committed&&q.buffer===12&&q.cap===expected&&q.target===expected;
+ check('EC6 handmill inventory transfer invariant '+committed,same(before)&&same(cached)&&same(after)&&bakery.inputs.flour===local+2&&!sim.groundLots.includes(lot),{before,cached,after});
+ const manual=sim.handmillDemand({flour:2,localFlour:1,pendingFlour:1,millGrain:1,buffer:12,rawAvail:20,idleReady:8});
+ const explicit=sim.handmillDemand({committed:7,buffer:12,rawAvail:20,idleReady:8});
+ check('EC6 handmill explicit overrides '+committed,manual.committed===5&&manual.desired===4&&explicit.committed===7&&explicit.desired===3,{manual,explicit});
+}
 if(process.argv.includes('--quick')){
   console.log('ECONOMY-CONSERVATION-QUICK: '+pass+'/'+(pass+fail)+' passed');
   process.exit(fail===0?0:1);
