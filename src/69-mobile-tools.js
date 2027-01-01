@@ -35,6 +35,7 @@ const hudPaths={
  school:'m2 9 10-5 10 5-10 5zM6 12v5l6 3 6-3v-5m4-3v7',
  dorm:'M3 4v16m18 0v-7H3m12 0V8H9v5M3 17h18',
  road:'M3 21 8 3h8l5 18M12 5v2m0 4v3m0 4v3',
+ stoneRoad:'M3 21 8 3h8l5 18M4 11h16M6 16h12M8 7h8',
  fell:'M12 2 4 13h4l-5 5h18l-5-5h4ZM12 18v4',
  clearLand:'M7 3 2 13h10ZM7 13v7M10 20l3-7 5-3 4 10Z',
  demolish:'M4 20 18 6l-3-3L1 17zM14 4l6 6M8 20h12',
@@ -79,7 +80,7 @@ const buildGroups=[
  ['village','house','聚落',['house','watch','school','dorm']],
  ['food','food','食物',['gather','plot','hunter','mill','bakery']],
  ['production','build','生产',['lumber','woodcutter','stonePit','mine','blacksmith','tailor']],
- ['logistics','granary','物流',['road','granary','barn']],
+ ['logistics','granary','物流',['road','stoneRoad','granary','barn']],
  ['trade','market','贸易',['market','tradingPost']],
  ['land','land','土地工具',['quarry','fell','clearLand','demolish']]
 ];
@@ -102,12 +103,13 @@ function setting(key,icon,label,detail){
 }
 function buildItems(){
  const rows=p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild;
- const groupKeys=buildGroup[3].filter(k=>['road','quarry','fell','clearLand','demolish'].includes(k)||rows.some(row=>row[0]===k));
+ const groupKeys=buildGroup[3].filter(k=>['road','stoneRoad','quarry','fell','clearLand','demolish'].includes(k)||rows.some(row=>row[0]===k));
  if(buildGroup[0]==='village')for(const [key] of rows){
   if(!buildGroups.some(g=>g[3].includes(key)))groupKeys.push(key);
  }
  return groupKeys.map(key=>{
   if(key==='road')return {key,label:'道路',cost:roadPriceText(),description:`移速 +${Math.round((ROAD_SPEED_MULT-1)*100)}%，桥梁可跨水域`};
+  if(key==='stoneRoad')return {key,label:'石路',cost:stoneRoadPriceText(),description:`移速 +${Math.round((STONE_ROAD_SPEED_MULT-1)*100)}%，耗石料、仅陆地；不可原地升级木路`};
   if(key==='fell')return {key,label:'伐木',cost:'每棵成树 '+CLEAR_TREE_WOOD+' 木材',description:'框选树木，幼树无产出'};
   if(key==='clearLand')return {key,label:'清理树石',cost:'同时伐木和采石',description:'框选区域派工'};
   if(key==='quarry')return {key,label:'开凿岩石',cost:entityMaterialsEnabled()?'每块 1 石料':'每格 5 石料',description:'框选岩石露头'};
@@ -183,8 +185,8 @@ function quickItems(page){
   return [
    (()=>{const pending=roadJobs.map(j=>{const t=grid[j.z*GRID_W+j.x],pct=Math.floor((j.progress||0)*100),status=j.worker?(j.worker.state==='workingRoad'?'施工中':'居民前往中'):'等待空闲居民';return {t,j,pct,status}});
     return {key:'road',icon:'🛤️',label:'道路',short:'道路',value:count(t=>t.road),
-     detail:roadPriceText()+' · 需居民施工 · 移速 +35%'+(pending.length?'<br>在建道路 '+pending.length+' 格：'+pending.map(x=>`${x.j.bridge?'桥梁':'道路'} (${x.j.x}, ${x.j.z}) ${x.pct}% · ${x.status}`).join('；'):''),
-      actions:pending.map(x=>`<button data-cancel-road="${x.j.x},${x.j.z}">取消 (${x.j.x},${x.j.z}) 退 ${roadJobPaidWood(x.t)} 木</button>`).join('')};
+     detail:roadPriceText()+' · 石路 '+stoneRoadPriceText()+' · 需居民施工 · 木路移速 +'+Math.round((ROAD_SPEED_MULT-1)*100)+'% / 石路 +'+Math.round((STONE_ROAD_SPEED_MULT-1)*100)+'%'+(pending.length?'<br>在建道路 '+pending.length+' 格：'+pending.map(x=>`${x.j.stone?'石路':x.j.bridge?'桥梁':'道路'} (${x.j.x}, ${x.j.z}) ${x.pct}% · ${x.status}`).join('；'):''),
+      actions:pending.map(x=>`<button data-cancel-road="${x.j.x},${x.j.z}">取消 (${x.j.x},${x.j.z}) 退 ${x.j.stone?roadPriceStone(false)+' 石':roadJobPaidWood(x.t)+' 木'}</button>`).join('')};
     })(),
     {key:'quarry',icon:'🪨',label:'岩石露头',short:'岩石',value:count(t=>t.type==='rock'),detail:'开凿 '+surfaceRockWorkSeconds(null)+' 秒 · '+(entityMaterialsEnabled()?'每块 1':'每格 5')+' 石料 · 不再生'},
     {key:'clearing',icon:'🌲',label:'森林地块',short:'森林',value:standingTrees().size,detail:'每棵成树 '+CLEAR_TREE_WOOD+' 木材 · '+(entityMaterialsEnabled()?'每块岩石 1 石料':'每格岩石 5 石料')},

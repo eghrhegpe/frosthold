@@ -1,5 +1,7 @@
 // 世界基线与存档槽在 00-scenario.js 统一声明；这里只定义建筑数据。
-const WATCH_RANGE_CELLS=9,WATCH_DAMAGE_PER_SEC=3,ROAD_SPEED_MULT=1.35;
+const WATCH_RANGE_CELLS=9,WATCH_DAMAGE_PER_SEC=3,ROAD_SPEED_MULT=1.35,STONE_ROAD_SPEED_MULT=1.65,STONE_ROAD_TRAVEL_COST=1/STONE_ROAD_SPEED_MULT;
+// 石路只铺新陆地格；存在石路时 A* 启发式降到石路单位成本以下，保持可采纳。
+let hasStoneRoad=false;
 const depotCenter={x:1.8,z:1.8};
 const fieldSurface={half:1.42,top:.14};
 const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮磨成面粉（不可直接食用，供面包房烘焙）。",jobs:1},granary:{label:'粮仓',cost:{wood:20},w:2,d:2,storageCapacity:120,desc:'搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',beds:3,cost:{wood:25},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
@@ -169,6 +171,12 @@ function addRoadMesh(t){
   const deck=new THREE.Mesh(boxGeo(.98,.08,.98),mats.road);deck.position.y=.09;deck.castShadow=true;deck.receiveShadow=true;g.add(deck);
   for(const sx of [-1,1])for(const sz of [-1,1]){const post=new THREE.Mesh(boxGeo(.075,.24,.075),mats.wood);post.position.set(sx*.43,.16,sz*.43);post.castShadow=true;g.add(post)}
   for(const s of [-1,1]){const beam=new THREE.Mesh(boxGeo(.98,.05,.07),mats.wood);beam.position.set(0,.02,s*.31);beam.castShadow=true;g.add(beam)}
+  g.position.set(t.wx,t.y,t.wz);world.add(g);t.roadMesh=g;return g;
+ }
+ if(t.roadStone){
+  const g=new THREE.Group();g.userData={road:true,stone:true};
+  const slab=new THREE.Mesh(boxGeo(.94,.055,.94),mats.roadStone);slab.position.y=.028;slab.receiveShadow=true;slab.castShadow=true;g.add(slab);
+  for(const sx of [-1,1])for(const sz of [-1,1]){const seam=new THREE.Mesh(boxGeo(.035,.012,.86),mats.dark);seam.position.set(sx*.31,.061,0);seam.receiveShadow=true;g.add(seam)}
   g.position.set(t.wx,t.y,t.wz);world.add(g);t.roadMesh=g;return g;
  }
  const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);t.roadMesh=m;return m}

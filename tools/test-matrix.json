@@ -469,6 +469,43 @@
       }
     },
     {
+      "id": "stone-road",
+      "seconds": 8,
+      "commands": [
+        [
+          "node",
+          "tests/stone-road.mjs"
+        ],
+        [
+          "node",
+          "experiments/stone-road-strategy-experiment.mjs",
+          "--out=/tmp/stone-road-strategy-latest.json"
+        ],
+        [
+          "node",
+          "experiments/d-logistics-batch-experiment.mjs",
+          "--seeds=77",
+          "--years=1",
+          "--modes=l0",
+          "--road-cost=speed",
+          "--out=/tmp/stone-road-dlog-smoke.json"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          101,
+          11
+        ],
+        "mode": [
+          "stone road quote/job/cancel",
+          "save/load/demolish",
+          "legacy material prices",
+          "real moveAlongPath speed",
+          "depot seal warning road protection"
+        ]
+      }
+    },
+    {
       "id": "site",
       "seconds": 25,
       "commands": [
@@ -1260,7 +1297,8 @@
     "architecture-isolation",
     "industry-graph",
     "demolition-contract",
-    "depot-ring"
+    "depot-ring",
+    "stone-road"
   ],
   "full": [
     "selector",
@@ -1279,6 +1317,7 @@
     "site",
     "demolition-contract",
     "depot-ring",
+    "stone-road",
     "fields",
     "worker",
     "rules",
@@ -2025,6 +2064,13 @@
         "depot-ring"
       ],
       "reason": "depot delivery ring seal guard across placement reason, auto-site scan and build action"
+    },
+    {
+      "match": "^tests/stone-road\\.mjs$|^experiments/(stone-road-strategy-experiment|d-logistics-batch-experiment)\\.mjs$|^src/(10-defs-buildings|30-bootstrap-input|31-placement|33-build-advice|40-pathfinding|45-villager-ai|60-persistence-loop|61-game-api|69-mobile-tools|70-pages|71-runtime-snapshot|template\\.html|buildings/core/materials\\.js)$",
+      "groups": [
+        "stone-road"
+      ],
+      "reason": "stone road surface across quote, build/cancel/demolish, persistence, movement speed, UI and depot-seal-aware road strategy"
     },
     {
       "match": "^tests/site-work\\.mjs$",
