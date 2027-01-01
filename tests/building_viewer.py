@@ -86,14 +86,14 @@ def shot(args):
 
 
 def check_upgrade_prototypes(page):
-    prototypes = {"mill": "twinMillstones", "bakery": "coveredPrep", "market": "coveredStalls",
-                  "woodcutter": "dryingRack",
-                  "tailor": "displayBay", "lumber": "seedlingYard",
-                  "fisher": "netShelter", "gather": "sortingShelf",
-                  "mine": "bracedShaft", "stonePit": "derrickYard",
-                  "tradingPost": "coveredDock", "hunter": "hideFrame"}
+    prototypes = [("mill", "twinMillstones"), ("bakery", "coveredPrep"), ("market", "coveredStalls"),
+                  ("woodcutter", "dryingRack"), ("tailor", "displayBay"), ("lumber", "seedlingYard"),
+                  ("fisher", "netShelter"), ("gather", "sortingShelf"),
+                  ("mine", "bracedShaft"), ("stonePit", "derrickYard"),
+                  ("tradingPost", "coveredDock"), ("hunter", "hideFrame"),
+                  ("lumber", "timberCollect"), ("granary", "millLoading")]
     failures = []
-    for type_, variant in prototypes.items():
+    for type_, variant in prototypes:
         page.locator("#selType").select_option(type_)
         factory = page.evaluate("() => window.__viewer.structure()")
         page.locator("#selVariant").select_option(variant)
@@ -103,11 +103,28 @@ def check_upgrade_prototypes(page):
           const meta = v.variants(type).find(m => m.key === variant);
           const registered = meta?.prototype === true && v.getState().variant === variant;
           const complete = v.structure();
-          const limit = [];
+          const limit = [], accessErrors = [];
+          const expected = variant === 'timberCollect'
+            ? [[.5,-1.5,'input','forest-intake'], [.5,1.5,'output','road-pickup']]
+            : variant === 'millLoading' ? [[-.5,1.5,'input,output','mill-landing']] : [];
+          const close = (a,b) => Math.abs(a-b) < 1e-5;
           for (let rot = 0; rot < 4; rot++) {
             v.set({rot});
             const {meshes, origin} = v.geometry({world:true});
             const [w, d] = rot % 2 ? [footprint.d, footprint.w] : [footprint.w, footprint.d];
+            const markers = v.accessMarkers();
+            if (markers.length !== expected.length) accessErrors.push(`count/${rot}`);
+            for (const [x,z,roles,part] of expected) {
+              const [u,t] = [[x,z],[z,-x],[-x,-z],[-z,x]][rot];
+              const marker = markers.find(m=>m.x===x && m.z===z && m.roles.join(',')===roles);
+              if (!marker || !close(marker.world.x,origin.x+u) || !close(marker.world.z,origin.z+t))
+                accessErrors.push(`${part}/marker/${rot}`);
+              // The physical landing sits under that face, while its external access tile stays separate.
+              const local = v.geometry().meshes.find(m=>m.role===part)?.tris.flatMap(q=>[q.slice(0,3),q.slice(3,6),q.slice(6,9)]) ?? [];
+              const xs = local.map(p=>p[0]), zs = local.map(p=>p[2]);
+              if (!local.length || Math.min(...xs)>x || Math.max(...xs)<x || !zs.some(c=>c*Math.sign(z)>.88))
+                accessErrors.push(`${part}/landing/${rot}`);
+            }
             for (const {role, tris} of meshes) {
               // 面包房保留现有模型；只审新增备料构件，不改原版的屋檐与门边麻袋。
               if (variant === 'coveredPrep' && role !== 'coveredPrep') continue;
@@ -120,13 +137,22 @@ def check_upgrade_prototypes(page):
           v.set({progress:.3});
           const staged = v.getState().stats.roofHidden > 0;
           v.set({rot:0, progress:1, variant:'', season:'spring'});
-          return { registered, complete, overflow:[...new Set(limit)], staged, restored:v.structure() };
+          const restored = v.structure();
+          if (v.accessMarkers().length) accessErrors.push('base-marker-leak');
+          if (variant === 'millLoading') {
+            v.set({variant:'raised'});
+            if (v.accessMarkers().length || v.getState().variant!=='raised' || v.structure().size.y<=restored.size.y)
+              accessErrors.push('raised-granary-changed');
+            v.set({variant:''});
+          }
+          return { registered, complete, overflow:[...new Set(limit)], staged, restored, accessErrors };
         }""", {"type": type_, "variant": variant})
         ok = (result["registered"] and result["complete"]["triangles"] > 0
               and result["complete"]["triangles"] != factory["triangles"] and not result["overflow"]
-              and result["staged"] and result["restored"]["triangles"] == factory["triangles"])
+              and result["staged"] and result["restored"]["triangles"] == factory["triangles"]
+              and not result["accessErrors"])
         print(f"  {'PASS' if ok else 'FAIL'} prototype {type_}/{variant}: "
-              f"{result['complete']['triangles']} tris, overflow rotations={result['overflow']}")
+              f"{result['complete']['triangles']} tris, overflow rotations={result['overflow']}, access={result['accessErrors']}")
         if not ok:
             failures.append(type_ + "/" + variant)
     # URL entry, not just the dropdown; unrelated variants must not leak when switching buildings.

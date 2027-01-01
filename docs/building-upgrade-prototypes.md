@@ -16,15 +16,19 @@
 | 采石场 | 吊架采石场 `stonePit/derrickYard` | 2×2 | 裸露阶梯岩面、木质吊架和前部石块装卸台；吊块是静态造型，不暗示石料产量增加。 |
 | 贸易站 | 带顶卸货贸易站 `tradingPost/coveredDock` | 3×3 | 保留蓝幌商人屋，侧棚下有装卸台、木箱和一辆货车；没有新增摊位，不承诺提高交易额度。 |
 | 狩猎小屋 | 晾皮狩猎小屋 `hunter/hideFrame` | 2×2 | 保留鹿角门楣，前院用斜撑木架和张绳摊开一张兽皮；不代表猎场扩大或皮革增产。 |
+| 护林小屋 | 林边集材小屋 `lumber/timberCollect` | 2×2 | 保留小工屋，右侧是单个整木堆位和两端开放的集材棚：林侧来料、路侧出货，不增加树位或采伐工位。 |
+| 粮仓 | 带棚装卸粮仓 `granary/millLoading` | 2×2 | 保留独立石墩、麦穗标记和通风楼；同一面向水磨的装卸台上，踏道与待运粮袋分开。不同于正式的高架扩容变体。 |
 
 分料架铁匠铺 `blacksmith/sortingRack` 已转为正式变体，预览器直接使用游戏模型，不再重复登记预制。
+
+集材小屋和装卸粮仓可在独立预览器切换「显示入口格」。标记跟随朝向，但只表达预想的交接面，不接入实际路径调度。已有[集材实验](forestry-reachable-timber-2027-01-02.md)表明首段运得快不等于木材能接着送到下游；[水磨搬运研究](r10-grind-logistics-report.md)也应区分原粮送料与成品搬出。这一轮均不指定缓冲量、仓容增幅或节省工时。
 
 运行 `node tools/build-viewer.mjs`，通过 HTTP 打开 `building-viewer.html`，选建筑后切换「基础」和带「预制」的变体。也可直接附上 `?type=mill&variant=twinMillstones`，再旋转、换季、调整施工进度或导出透明 PNG。
 
 批量导出原版和预制版对照：
 
 ```sh
-python3 tools/building_sheets.py sheet upgrades.png --types mill,bakery,market,blacksmith,woodcutter,tailor,lumber,fisher,gather,mine,stonePit,tradingPost,hunter --include-variants --cols 2
+python3 tools/building_sheets.py sheet upgrades.png --types mill,bakery,market,blacksmith,woodcutter,tailor,lumber,fisher,gather,mine,stonePit,tradingPost,hunter,granary --include-variants --cols 2
 ```
 
 模型工厂在 `tools/building-viewer/upgrade-prototypes.js`。如果后来选用某款，迁移对应模型到游戏建筑模型目录，由最终升级方案决定变体名、经济效果和接入条件，不要把预览注册直接搬进游戏。
