@@ -33,7 +33,7 @@ function bakeryPendingBread(){
 function bakeryHasFoodRoom(){
   const cycle=buildingDefs.bakery.recipe.outputs.bread;
   const probe={kind:'food',foodKind:'bread',amount:cycle};
-  return [null,...granaries()].some(store=>storageRoom(store,probe)>=Math.min(cycle,2)-1e-6);
+  return storageCanStoreLot(probe);
 }
 
 // 面包房燃料安全线：木柴先保冬季取暖储备（productionTargets().firewood.target）。

@@ -46,16 +46,23 @@ function storedFlour(store){
 }
 function totalFlour(){return Math.max(0,Number(resources.flour)||0)}
 function totalGrain(){return Math.max(0,Number(resources.foodTypes?.grain)||0)}
+// 仓容唯一口径：物资本地余量、全局占用/余量、总仓容都在此计算，入库与寻路只复用这些 helper。
+function storageLocalRoom(store,except){
+ return (store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-storedFlour(store)-reservedFood(store,except);
+}
+function storageGlobalUsed(except){
+ return resources.food+(resources.flour||0)+buildingInputTotal('flour')+millGrainTotal()+reservedFood(undefined,except);
+}
+// 多仓循环入库时要扣掉本次已入账的 gain；仓储房间查询则额外为原粮批次保留磨坊成品余量。
+function storageGlobalLeft(except,already=0){
+ return Math.max(0,foodCap()-storageGlobalUsed(except)-already);
+}
 function storageRoom(store,except){
  if(store?.active===false)return 0;
- const free=(store?storageCapacity(store):depotFoodCapacity)-storedFood(store)-storedFlour(store);
- // 场景策略：中央堆场为可食口粮交付保留的容量（原粮批次在落地前仍用同一预留规则）。
- const storagePolicy=SCENARIO.policies.storage;
- const buffer=0;
  // 生产链容量要求：全局为磨坊面粉成品保留余量，避免粮食占满后磨完无处入库。
- const rawSlack=except?.kind==='rawGrain'?storagePolicy.millOutputHeadroom:0;
- const globalRoom=foodCap()-resources.food-(resources.flour||0)-buildingInputTotal('flour')-millGrainTotal()-reservedFood(undefined,except)-rawSlack;
- return Math.max(0,Math.min(free-buffer-reservedFood(store,except),globalRoom));
+ const rawSlack=except?.kind==='rawGrain'?SCENARIO.policies.storage.millOutputHeadroom:0;
+ const globalRoom=foodCap()-storageGlobalUsed(except)-rawSlack;
+ return Math.max(0,Math.min(storageLocalRoom(store,except),globalRoom));
 }
 function refreshHUD(){syncStockpile();
 

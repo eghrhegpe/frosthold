@@ -125,8 +125,7 @@ function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  const seconds=foodHorizon().seconds;
  if(f.edible<=1e-7)return ['断粮了','先抢运即食口粮，暂停下一次入住。林边采集能绕过加工链。','danger'];
  if(f.oldest>=15){
-  const full=groundLots.some(l=>!l.worker&&l.foodKind&&!l.mill&&gameTime-l.since>=15&&
-   ![null,...granaries()].some(s=>storageRoom(s,l)>=lotDeliveryNeed(l)-1e-6));
+  const full=groundLots.some(l=>!l.worker&&l.foodKind&&!l.mill&&gameTime-l.since>=15&&!storageCanStoreLot(l));
   if(full)return ['仓位不够','即食口粮和面粉都在等仓容；先吃原粮/面包，必要时增建粮仓或仓库。','danger'];
   return ['有粮等人搬','有 '+Math.floor(f.waiting)+' 粮或面粉待取，最久已等 '+Math.floor(f.oldest)+' 秒。先调人搬运，检查道路。','warn'];
  }
