@@ -154,6 +154,8 @@ export function collect(world) { return world.metrics(); }
 - 缓存保存在 `experiments/.experiment-cache/<key前两位>/<key>.json`（已 gitignore，本地增量）；写入用临时文件 + rename 原子替换。缓存条目包含 `{schema,key,fingerprint,result}`；schema 版本变化后旧缓存自动忽略。
 - 命中时 `runner` 不启动子进程，结果标记 `timingSource:'cache'`、`cache:{hit:true,key,readMs,cachedTiming:{restoreMs,runMs,wallMs}}`；顶层的 `runMs/wallMs` 保留历史计算耗时，本次读取耗时看 `cache.readMs`（汇总看 `cache.readMs`），新执行任务标记 `timingSource:'executed'`。`--refresh` 强制重跑，`--no-cache` 完全绕过缓存。
 - `cache-contracts.mjs` 已验证：相同输入同 key；参数/种子/变体/时长/快照/构建产物内容变化均换 key；构建产物缺失报错；数学契约显式依赖只哈希声明文件，缺失/通配符依赖回退保守指纹；静态/动态字面量 import 依赖变化失效，不确定读取扩大范围并记录原因；runner 进入指纹；第二次命中记录读取耗时且结果与首次一致（实测墙钟约 0.2~0.3ms），`--refresh`/参数变化会重跑。
+- **使用约定**：`math-contract` 精简指纹只适用于真正独立于模拟引擎的纯数学实验；任何调用世界模拟/GameAPI/构建产物的任务都必须使用保守指纹（`industry-baseline`/`economy-experiment` 或未声明依赖）。
+- 缓存命中耗时 0.2~0.3ms 仅指读取缓存条目的时间；完整 runner 命令的端到端耗时还包括进程启动、构建一致性检查（`build.mjs --check`）与指纹计算，不应把命中读取耗时当作命令总耗时。
 
 ### 6.2 报告自动生成
 
