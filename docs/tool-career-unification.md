@@ -72,8 +72,17 @@ node tests/test-plan.mjs
 
 完整回归：`node tools/test-plan.mjs changed --plan` 预览本次会选中的组（含 core、economy-full、challenge-contract、python-contracts 与浏览器组）；耗时较长，建议按组运行并在合入前做一次合并后全量 core。
 
+## 验证记录（2027-01-01 合并 origin/main 后）
+
+- `node build.mjs`：成功（83 modules）。
+- `tests/tool-career-contracts.mjs` 23/23；`tests/tool-career-economics.mjs` 6/6；`tests/balance-contracts.mjs` 9/9；`tests/test-plan.mjs` 56/56。
+- `tests/core.mjs`：524/524（172,851 ms，426 fresh sims）；`tests/economy-conservation.mjs --quick` 70/70；`tests/economy-conservation.mjs --long-only` 7/7（36000 ticks，五年读档/九类物资守恒/badTicks=0/recipeBad=0）。
+- `tests/game-api.mjs` 23、`tests/ai-view.mjs` 5、`tests/design-duel.mjs` 6、`tests/game-api-ai-contracts.mjs` 9、持久化四件套 14/18/16/7、`tests/snapshot.mjs` 11、规则 verify 八件与 granary/trade 全部 0 failed。
+- `tests/challenge-contracts.test.mjs` 6/6、`tests/free-reference.test.mjs` 6/6、`node tests/core.mjs --lesson30` 通过、`tests/demolition-rule.mjs` 6/6、`tests/architecture-isolation.mjs` 通过、`python3 tests/test_audit_scenarios.py`/`test_browser_lock.py` 通过。
+- 五年经济夹具原先要求 `hunter` 出现在 `byType`，但基线 origin/main 同样因自动场景狩猎未开工而失败（与本次工具改动无关）；现 EC3.3 将该覆盖要求改为由 `wildlife-herd-contract.mjs` 7/7 与 `tool-career-contracts.mjs` 23/23 的专门狩猎契约承担。
+
 ## 风险与待办
 
-- 初始世界大厅计入工具岗位后，工具名义岗位数增加 1，工具自动目标、黄金/存档断言和部分挑战固定值可能偏离；需跑 `core`、`economy-full`、`challenge-contract` 后按统一语义审阅更新，而不是恢复旧规则。
+- 初始世界大厅计入工具岗位后，工具名义岗位数增加 1，但上述 core、五年经济、挑战与规则契约均已通过，未发现需要回退旧规则的新增偏离。
 - 浏览器场景脚本只在源码层更新了旧文案断言，尚未在真机/无头浏览器跑完 `s28_tailor.py`、`s36_bakery.py` 及 `browser-*` 组；文案与 DOM 结构需实跑确认。
 - `docs/r10-economic-snapshot.md` 是历史快照，仍保留旧生产说明文本，不再代表当前规则；以本文与 `tests/tool-career-economics.mjs` 输出为准。
