@@ -3216,29 +3216,34 @@ function scriptedRun() {
     { cap, rawRoomNoMill, foodRoomNoMill, rawRoom, foodRoom });
 }
 
-// ---- T10.5 regular forest gathering: 63 forest cells x 3 trunks, shared 1.5/trunk seasonal cap, persisted per season ----
+// ---- T10.5 regular forest gathering: shared .75/tree and 2/cell seasonal cap, persisted per season ----
 {
   const sim = boot(); simCount++;
   const forestCells = [...sim.grid].filter(t => t.type === 'forest').length;
   const trunks = sim.treePositions.length;
   const t0 = sim.treePositions[0];
   const b = { x: t0.x, z: t0.z };
-  const trees = sim.forestTrees(b).length;
+  const ids = sim.forestTrees(b), trees = ids.length;
+  const cellCounts = new Map();
+  for (const id of ids) { const cell = sim.treePositions[id].cell; cellCounts.set(cell, (cellCounts.get(cell) || 0) + 1); }
+  const expected = [...cellCounts.values()].reduce((sum, n) => sum + Math.min(.75 * n, 2), 0);
   const total = sim.regularForageTake(b, 1e6);
   const used = sim.regularForageUsed();
-  const perTreeOk = Object.values(used).every(v => v <= 1.5 + 1e-9);
+  const perTreeOk = Object.values(used).every(v => v <= .75 + 1e-9);
+  const cellUsed = new Map();
+  for (const [id, amount] of Object.entries(used)) { const cell = sim.treePositions[Number(id)].cell; cellUsed.set(cell, (cellUsed.get(cell) || 0) + amount); }
+  const perCellOk = [...cellUsed.values()].every(v => v <= 2 + 1e-9);
   const again = sim.regularForageTake({ x: t0.x + 0.01, z: t0.z }, 1e6);
   const leftAfter = sim.regularForageLeft(b);
   sim.save(); sim.load();
   const keptAfterLoad = !sim.regularForageLeft(b);
   sim.seasonIndex = sim.seasonIndex + 1;
   const freshSeason = sim.regularForageLeft(b);
-  check('T10.5 regular gathering shares 1.5 food per live trunk per season across huts, survives reload, and resets on season change',
-    forestCells === 63 && trunks === 189 && trees > 0 && near(total, 1.5 * trees, 1e-6) && perTreeOk
+  check('T10.5 regular gathering shares .75 per tree and 2 per cell per season across huts, survives reload, and resets on season change',
+    forestCells === 63 && trunks === 189 && trees > 0 && near(total, expected, 1e-6) && perTreeOk && perCellOk
     && near(again, 0, 1e-9) && leftAfter === false && keptAfterLoad && freshSeason === true,
-    { forestCells, trunks, trees, total, again, leftAfter, keptAfterLoad, freshSeason });
+    { forestCells, trunks, trees, expected, total, again, leftAfter, keptAfterLoad, freshSeason });
 }
-
 
 // T11 — wood commitments and physical deliveries
 {
