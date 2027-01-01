@@ -57,4 +57,4 @@ node experiments/d-logistics-batch-experiment.mjs --seeds=77 --years=16 --modes=
 node experiments/d-logistics-batch-experiment.mjs --seeds=77 --years=16 --modes=l0 --variant=baseline --out=/tmp/base16.json
 ```
 
-脚本语法检查通过；基线策略在未传 `--variant` 时仍沿用原固定策略。高仓储变体结果 JSON：`storage-pressure-followup-2027-01-01.json`（seed77 16年 storage）；基线对照 JSON：`storage-pressure-baseline-2027-01-01.json`。
+本次数值测于 `7742feb`（含 `c946a2c` 小推车回退）快照；脚本已合入后续 main，若未来规则改动导致数值变化，以复跑输出为准。脚本语法检查通过；基线策略在未传 `--variant` 时仍沿用原固定策略。高仓储变体结果 JSON：`storage-pressure-followup-2027-01-01.json`（seed77 16年 storage）；基线对照 JSON：`storage-pressure-baseline-2027-01-01.json`。
