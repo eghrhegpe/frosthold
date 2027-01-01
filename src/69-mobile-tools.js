@@ -5,7 +5,7 @@ const hudPaths={
  build:'M10 10 3 17a2 2 0 0 0 3 3l7-7M6 7l5-5 4 1 7 7-4 4-7-7z',
  economy:'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
  people:'M5 8a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M2 20a6.5 6 0 0 1 13 0M16 5a3 3 0 0 1 0 6m1 3a6 6 0 0 1 5 6',
- land:'M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18',
+ land:'M2 20 8 10l4 5 3-3 7 8H2zm4-2h2m2 0h2m2 0h2m2 0h2',
  food:'M3 21 16 8q-1-6 5-6 1 7-5 6m-4 4q-5-2-3-8 5 2 3 8 2 5 8 3-2-5-8-3m-5 5q-5-2-3-8 5 2 3 8 2 5 8 3-2-5-8-3',
  wood:'M2 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0m2-3L16 4a4 4 0 0 1 5 6L9 19M13 10l5-4M6 16h.1',
  stone:'m2 16 4-9 9-4 6 6 1 8-9 4-9-2zM6 7l5 5 10-3m-10 3 2 9',
@@ -48,7 +48,7 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afte
 
 const mobileToolPages = {
  build: {title:'建造',details:'生产管理'},
- land:{title:'规划',details:'开发详情'},
+ land:{title:'土地',details:'土地管理'},
  overview:{title:'聚落',details:'聚落详情'},
  economy:{title:'经济',details:'经济详情'}
 };
@@ -74,11 +74,11 @@ function overviewItems(){
  ];
 }
 const buildGroups=[
- ['village','house','聚落',['house','stoneHouse','granary','watch','barn','market','tradingPost','school','dorm']],
- ['forest','wood','林业',['lumber','gather','hunter','woodcutter']],
- ['fields','food','农业',['plot','mill','bakery']],
- ['industry','build','工业',['mine','blacksmith','stonePit','tailor']],
- ['land','road','基建',['road','quarry','fell','clearLand','demolish']]
+ ['village','house','聚落',['house','stoneHouse','watch','school','dorm']],
+ ['food','food','食物',['plot','mill','bakery','granary','barn','gather','hunter']],
+ ['production','build','生产',['lumber','woodcutter','mine','blacksmith','stonePit','tailor']],
+ ['trade','tradingPost','贸易',['market','tradingPost']],
+ ['land','road','土地工具',['road','quarry','fell','clearLand','demolish']]
 ];
 const buildPrefsKey='frosthold.buildMenu.v1';
 let buildPrefs={};
@@ -180,11 +180,11 @@ function quickItems(page){
    (()=>{const pending=roadJobs.map(j=>{const t=grid[j.z*GRID_W+j.x],pct=Math.floor((j.progress||0)*100),status=j.worker?(j.worker.state==='workingRoad'?'施工中':'居民前往中'):'等待空闲居民';return {t,j,pct,status}});
     return {key:'road',icon:'🛤️',label:'道路',short:'道路',value:count(t=>t.road),
      detail:'每格 2 木材 · 跨水架桥 6 木材 · 需居民施工 · 移速 +35%'+(pending.length?'<br>在建道路 '+pending.length+' 格：'+pending.map(x=>`${x.j.bridge?'桥梁':'道路'} (${x.j.x}, ${x.j.z}) ${x.pct}% · ${x.status}`).join('；'):''),
-     actions:'<button data-mode="road">铺路</button>'+pending.map(x=>`<button data-cancel-road="${x.j.x},${x.j.z}">取消 (${x.j.x},${x.j.z}) 退 ${roadTileCost(x.t)} 木</button>`).join('')};
-   })(),
-   {key:'quarry',icon:'🪨',label:'岩石露头',short:'岩石',value:count(t=>t.type==='rock'),detail:'开凿 '+stoneSeconds()+' 秒 · 每块 5 石料 · 不再生',actions:'<button data-mode="quarry">采石</button>'},
-   {key:'clearing',icon:'🌲',label:'森林地块',short:'森林',value:standingTrees().size,detail:'每棵成树 2 木材 · 每块岩石 5 石料',actions:'<button data-mode="fell">伐木</button><button data-mode="clearLand">清理树石</button>'},
-   {key:'demolish',icon:'🧹',label:'拆除',short:'拆除',value:count(t=>t.road||t.roadSite)+buildings.filter(b=>b.type!=='hall').length,detail:'框选拆除树木、岩石、道路与建筑：树石派工清障，建筑按规则回收木材（未完工退已送木材），在建道路全额退、已建成道路/桥回收 50%；议事厅/仍住人的民居/有库存的仓库自动跳过',actions:'<button data-mode="demolish">开始拆除</button>'},
+      actions:pending.map(x=>`<button data-cancel-road="${x.j.x},${x.j.z}">取消 (${x.j.x},${x.j.z}) 退 ${roadTileCost(x.t)} 木</button>`).join('')};
+    })(),
+    {key:'quarry',icon:'🪨',label:'岩石露头',short:'岩石',value:count(t=>t.type==='rock'),detail:'开凿 '+stoneSeconds()+' 秒 · 每块 5 石料 · 不再生'},
+    {key:'clearing',icon:'🌲',label:'森林地块',short:'森林',value:standingTrees().size,detail:'每棵成树 2 木材 · 每块岩石 5 石料'},
+    {key:'demolish',icon:'🧹',label:'拆除',short:'拆除',value:count(t=>t.road||t.roadSite)+buildings.filter(b=>b.type!=='hall').length,detail:'框选拆除树木、岩石、道路与建筑：树石派工清障，建筑按规则回收木材（未完工退已送木材），在建道路全额退、已建成道路/桥回收 50%；议事厅/仍住人的民居/有库存的仓库自动跳过'},
    {key:'tasks',icon:'⛏️',label:'清障任务',short:'清障',value:excavations.length,
     detail:excavations.map(q=>`${q.t.roadSite?'道路 · ':''}${q.trees?'伐木':'采石'} (${q.t.x}, ${q.t.z}) · ${q.worker?(q.worker.state==='workingRock'?'清理中':'前往中'):'待工'} · ${Math.floor(q.progress*100)}%`).join('<br>')||'暂无任务'}
   ];
@@ -245,7 +245,8 @@ function quickPanel(content,page){
     ${page==='people'?'<p class="quickPopulation pageSub"></p>':''}
      ${settlement?overviewQuickGroups():quickGridHtml(page,items)}
      <div class="toolInfo quickInfo" id="${detailId}" role="region" data-ui-surface="contextual" aria-labelledby="quickTitle" ${economy?'':'hidden'}><div class="toolCopy"><strong id="quickTitle"></strong><p></p></div><div class="quickActions"></div></div>
-    ${settlement?`<div class="settlementChallenge"><button data-action="world:manage" data-world-quick>当前：${worldEsc(WORLD.name||'世界')} · 管理世界 ›</button></div>`:''}
+     ${page==='land'?'<div class="pageActions"><button data-open-build-group="land">打开土地工具</button></div>':''}
+     ${settlement?`<div class="settlementChallenge"><button data-action="world:manage" data-world-quick>当前：${worldEsc(WORLD.name||'世界')} · 管理世界 ›</button></div>`:''}
     ${settlement?`<div class="settlementChallenge">${lesson?lessonButton('tab:plan','五年挑战 ›'):lessonButton('enter','附加五年挑战 ›')}</div>`:''}
    ${page==='people'?'<button class="toolMore" data-mobile-details="true">居民详情 ›</button>':''}</div>`;
  }

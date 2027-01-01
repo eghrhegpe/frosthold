@@ -44,8 +44,10 @@ with sync_playwright() as pw:
         assert before!=p.inner_text('.quickInfo strong')
         tap('#navPages [data-page="land"]')
         assert not p.is_visible('#quickInfo')
-        tap('[data-quick="road"]')
-        tap('#quickInfo [data-mode="road"]')
+        assert not p.locator('#pageContent [data-mode]').count()
+        tap('#pageContent [data-open-build-group="land"]')
+        assert p.is_visible('[data-category="land"][aria-pressed="true"]')
+        tap('[data-build-card="road"]')
         assert p.locator('body').get_attribute('data-build-mode')=='road'
         tap('#navPages [data-page="people"]')
         tap('[data-quick="builder"]')
@@ -115,7 +117,8 @@ with sync_playwright() as pw:
             p.click('[data-quick="'+key+'"]')
             p.wait_for_timeout(1100)
             if key=='quarry':
-                assert p.is_visible('#quickInfo [data-mode="quarry"]')
+                assert not p.locator('#quickInfo [data-mode]').count()
+                assert p.is_visible('#pageContent [data-open-build-group="land"]')
             else:
                 assert p.is_visible('#economyDetail') and '库存' in p.inner_text('#economyDetail')
         p.click('#navPages [data-page="people"]')
@@ -139,16 +142,21 @@ with sync_playwright() as pw:
         p.click('[data-quick="lumber"]')
         assert p.is_enabled('[data-action="cap:lumber:reset"]')
         p.click('#navPages [data-page="build"]')
-        p.click('[data-category="forest"]')
+        p.click('[data-category="food"]')
         assert p.is_enabled('[data-build-card="hunter"]')
         assert '15 木材' in p.inner_text('[data-build-card="hunter"]')
         assert not p.locator('#pageContent #quickInfo,[data-quick="sites"],.unlockGuide').count()
-        for key in ('lumber','gather','hunter','woodcutter'):
+        for key in ('gather','hunter','granary','barn'):
             assert p.is_visible(f'[data-build-card="{key}"]')
         assert not p.is_visible('[data-build-card="house"]')
-        for group,key in [('fields','mill'),('industry','mine'),('land','road'),('forest','hunter')]:
+        p.click('[data-category="production"]')
+        assert p.is_visible('[data-build-card="lumber"]') and p.is_visible('[data-build-card="woodcutter"]')
+        assert not p.is_visible('[data-build-card="hunter"]')
+        for group,key in [('food','granary'),('production','mine'),('land','road'),('village','house'),('trade','market')]:
             p.click(f'[data-category="{group}"]')
             assert p.is_visible(f'[data-build-card="{key}"]')
+        p.click('[data-category="food"]')
+        assert p.is_visible('[data-build-card="barn"]') and p.is_visible('[data-build-card="hunter"]')
         assert '15 木材' in p.inner_text('[data-build-card="hunter"]')
         p.evaluate('window.__frost.resources.wood=100;window.__frost.renderPage()')
         p.click('[data-build-card="hunter"]')
@@ -166,7 +174,7 @@ with sync_playwright() as pw:
             assert icon.inner_text()!=before
         p.reload()
         p.click('#navPages [data-page="build"]')
-        assert p.is_visible('[data-category="forest"][aria-pressed=true]')
+        assert p.is_visible('[data-category="food"][aria-pressed=true]')
         assert p.is_visible('[data-build-card="hunter"]')
         assert p.locator('body').get_attribute('data-build-mode')=='select'
         p.click('#toolMore')

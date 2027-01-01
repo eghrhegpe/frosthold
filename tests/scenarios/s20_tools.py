@@ -28,7 +28,7 @@ def scenario(pw, url):
         page.wait_for_timeout(120)
         if page.locator('[data-mobile-details="true"]').count():
             page.click('[data-mobile-details="true"]'); page.wait_for_timeout(120)
-        cat = page.locator('[data-category="industry"]')
+        cat = page.locator('[data-category="production"]')
         if cat.count():
             cat.click(); page.wait_for_timeout(120)
 

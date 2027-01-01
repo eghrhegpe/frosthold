@@ -44,8 +44,8 @@ def main(pw, url):
     if page.locator('#pageClose').is_visible():
         tap('#pageClose'); page.wait_for_timeout(150)
     tap('#navPages [data-page="build"]'); page.wait_for_timeout(250)
-    if page.locator('[data-category="fields"]').count():
-        tap('[data-category="fields"]'); page.wait_for_timeout(200)
+    if page.locator('[data-category="food"]').count():
+        tap('[data-category="food"]'); page.wait_for_timeout(200)
     tap('[data-build-card="plot"]'); page.wait_for_timeout(250)
     st0 = state()
     check("S44.1 触屏点击建造卡片进入 plot 模式并收起页面", st0["mode"] == "plot" and not st0["pageOpen"], st0)

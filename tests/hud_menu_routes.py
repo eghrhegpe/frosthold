@@ -15,7 +15,7 @@ try:
         # 地图是默认背景与返回状态，不再占独立经营导航项。
         assert page.locator('#mobileMap').count() == 0
         assert page.locator('#navPages button').count() == 5
-        assert page.locator('#navPages [data-page]').all_inner_texts() == ['聚落', '建造', '经济', '居民', '规划']
+        assert page.locator('#navPages [data-page]').all_inner_texts() == ['聚落', '建造', '经济', '居民', '土地']
         for width, height in [(360, 640), (390, 706), (430, 850)]:
             page.set_viewport_size({'width': width, 'height': height})
             tap = lambda selector: page.locator(selector).tap()
