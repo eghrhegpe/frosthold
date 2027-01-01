@@ -59,7 +59,7 @@ export const hSourceObserver={
   else if(token.state==='clearingSite'){const o=j?.obstacles?.[j.obstacleIndex];if(o?.kind==='tree')treeId=o.id;else if(o?.kind==='rock')t=o.t;}
   else return null;
   if(Number.isInteger(treeId)){const rec=sim.treeRecords.find(x=>x.id===treeId);if(!rec)return null;return {kind:'tree',id:treeId,mature:!sim.removedTrees.has(treeId)&&rec.state==='mature',sapling:sim.saplingIds.has(treeId),before:snap(sim)};}
-  if(t){const key=t.z*(Math.max(...sim.grid.map(x=>x.x))+1)+t.x;return {kind:'rock',id:key,t,live:sim.grid[key]===t&&t.type==='rock'&&!sim.clearedRock.has(key),qty:t.frontierStoneCount,visible:t.boulderIndices?.length,entity:!!sim.entityMaterialsEnabled?.(),storedTools:sim.resources.tools,before:snap(sim)};}
+  if(t){const key=t.z*(Math.max(...sim.grid.map(x=>x.x))+1)+t.x;return {kind:'rock',id:key,t,live:sim.grid[key]===t&&t.type==='rock'&&!sim.clearedRock.has(key),qty:sim.entityMaterialsEnabled?.()?t.rockRemaining:t.frontierStoneCount,visible:t.boulderIndices?.length,entity:!!sim.entityMaterialsEnabled?.(),storedTools:sim.resources.tools,before:snap(sim)};}
   return null;
  },
  end(sim,q){let amount=0,sourceOK=true,completed=false;

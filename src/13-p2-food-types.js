@@ -7,7 +7,7 @@
 // 旧存档（food 标量、旧 foodTypes 无 bread、旧 rawGrain 库存、旧 breadStock 标记）只在 load() 边界迁移。
 const FOOD_KINDS=['grain','vegetable','protein','fruit','bread'];
 const FOOD_KIND_LABELS={grain:'原粮',vegetable:'蔬菜',protein:'肉类',fruit:'水果',bread:'面包'};
-const FOOD_TYPES_INITIAL={grain:36,vegetable:30,protein:20,fruit:0,bread:0};
+const FOOD_TYPES_INITIAL=strictFrontierEnabled()?{grain:0,vegetable:0,protein:0,fruit:0,bread:0}:{grain:36,vegetable:30,protein:20,fruit:0,bread:0};
 
 function foodTypesComplete(t){
   return !!t&&typeof t==='object'&&FOOD_KINDS.every(k=>typeof t[k]==='number'&&Number.isFinite(t[k]));
