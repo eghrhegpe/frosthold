@@ -172,7 +172,6 @@ function depotGeometry(){
  Object.assign(DEPOT_GUARD,g);
  return DEPOT_GUARD;
 }
-function depotGuardSignature(){return depotGuardState()} // 兼容旧探针名（签名已内联进 depotGuardState 的校验）
 // 连通块标记：walkMask 是当前状态的 walkable 位图，blockStamp 用时间戳数组标候选占地（≤9 格），
 // 内层循环只碰类型化数组，不再反复调用 walkable()/Set.has()。
 function depotLabelComponents(comp,q,mask,W,H,blockStamp,stamp){
@@ -330,7 +329,7 @@ function depotSealReason(type,x,z,rot,cells=null){
   if(G.mask[k]&&G.comp[k]===village)touchesVillage=true;
  }
  if(!touchesVillage)return ''; // 占地全在原村庄块之外：块内结构与邻厅块都不变
- return depotSealedAfter(G,stamp,W,H)?'会把中央堆场围死：施工期间堆场周围没有任何可走的交付格（至少留一条能走到堆场的通道）':'';
+ return depotSealedAfter(G,stamp,W,H)?DEPOT_SEAL_TEXT:'';
 }
 function sendVillager(v,x,z,state,job=null,route=null){
  // A fresh assignment cannot inherit the old clock; same-cycle station moves carry a waypoint marker.

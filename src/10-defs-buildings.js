@@ -199,6 +199,7 @@ const SPACE_REASONS={
  road:{building:'道路不能穿过建筑或工地',water:'道路不能穿过水域'},
 };
 function buildingSpaceKind(type){return buildingDefs[type]?.spaceKind||'building'}
+const DEPOT_SEAL_TEXT='会把中央堆场围死：施工期间堆场周围没有任何可走的交付格（至少留一条能走到堆场的通道）';
 let worldSpatialDiagnostics={count:0,items:[],truncated:false,checkedAt:null};
 // 旧存档空间冲突诊断（P1）：只读扫描并记录，不修改建筑/道路坐标，也不阻止读档。
 // 新放置由 SPACE_RULES 拦截；这里专门把历史存档中已经存在的重叠显性化，供 HUD/总览提示玩家处理。

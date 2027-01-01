@@ -409,10 +409,13 @@ function updatePreview({x,z},why){
   else if(o.isMesh&&o.userData.baseColor)o.material.color.copy(o.userData.baseColor).lerp(tint,why ? .45 : .08);
  });
  const cells=footprintCells(mode,x,z,rotation);
+ // 堆场交付区提示（复用 depotGeometry 的同一份几何，不另写半径）：普通预览淡黄；会把堆场围死时整片交付区转红。
+ const sealHit=why===DEPOT_SEAL_TEXT;
+ const zone=typeof depotGeometry==='function'?depotGeometry().depot.map(k=>grid[k]):[];
  if(mode==='mine'){
   const sites=grid.filter(t=>ironSite(t)&&!cells.includes(t));
-  showCells([...cells,...sites],t=>cells.includes(t)?(why?planBad:planGood):planRock);
- }else showCells(cells,t=>why?planBad:t.type==='rock'?planRock:planGood);
+  showCells([...cells,...sites,...zone],t=>cells.includes(t)?(why?planBad:planGood):zone.includes(t)?(sealHit?planBad:0xffd94a):planRock);
+ }else showCells([...cells,...zone],t=>cells.includes(t)?(why?planBad:t.type==='rock'?planRock:planGood):zone.includes(t)?(sealHit?planBad:0xffd94a):planGood);
 }
 function planCorners({start:a,end:b}){
  if(samePoint(a,b))return [a];
