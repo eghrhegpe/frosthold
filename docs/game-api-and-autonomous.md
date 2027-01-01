@@ -151,7 +151,7 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 |---|---|
 | `node build.mjs` | 通过，产物含 `src/61-game-api.js` |
 | `node tests/game-api.mjs` | **22/22 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行含 setActive 双目标、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致、GA15 选址缓存失效与整图直接扫描一致、GA16 森林种植使选址缓存失效、GA17 玩家 UI 无绕过 GameAPI 的生产写操作、GA18 buildArea 与逐格 build 完整状态等价、GA19 buildArea 全局限制/批内 shortage/全失败零副作用、GA20 中期地面批次/施工队列/失败码优先级、GA21 24 组确定性差分随机、GA22 CLI 反向矩形/失败不写账本/buildingType 别名） |
-| `node tests/core.mjs` | **521/521 passed**（420 fresh sims，180.6s，含合并最新主线后的道路/快照/增量任务用例） |
+| `node tests/core.mjs` | 合并前基线（19dbb08）**521/521 passed**（420 fresh sims，180.6s）；合并远端 `5e9d6eb` 起始石料/工具清零后 **502/520**（18 项旧断言/golden 尚未同步，与 buildArea 无关；GA 与 S42/S43/S44 均全过） |
 | `node tests/economy-conservation.mjs` | **12/12 passed** |
 | `node tests/persistence-robustness.mjs` | **14/14 passed** |
 | `node tests/persistence-building-id.mjs` | **18/18 passed** |
