@@ -195,7 +195,7 @@ function gameApiBuildingSummary(b,index){
  const job=b.progress>=1&&typeof jobLimit==='function'?jobLimit(head):0;
  const o={id:b.id,type:b.type,label:buildingDefs[b.type]?.label||b.type,x:b.x,z:b.z,rot:b.rot,progress:gameApiRound(b.progress,3),complete:b.progress>=1,active:b.active!==false,priority:b.priority||1,
   staffLimit:b.staffLimit??max,maxJobs:max,jobLimit:job,crew,productive:!!p2.isProductive(b.type),status:siteStatus(b,work)};
- if(isField(b)){const plots=fieldGroup(b);o.isField=true;o.fieldCells=plots.map(p=>({id:p.id,x:p.x,z:p.z,fallow:!!p.fallow,crop:fieldCropId(p),sown:(p.sown||[]).filter(Boolean).length}));o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;}
+ if(isField(b)){const plots=fieldGroup(b),head=plots[0]??b;o.isField=true;o.fieldId=head.id;o.crop=fieldCropId(b);o.fallow=plots.every(p=>p.fallow);o.manual=!!b.manual;o.sown=(b.sown||[]).filter(Boolean).length;}
  if(b.type==='gather')o.forage=forageRangeStats(b);
  if(b.type==='hunter')o.hunting=huntingStatus(b);
  if(b.type==='house'){
@@ -208,6 +208,109 @@ function gameApiBuildingSummary(b,index){
  if(b.stopAt!==undefined)o.stopAt=b.stopAt;
  else if(siteStockKey&&siteStockKey(b.type)!=null)o.stopAt=null;
  return o;
+}
+function gameApiRoundShallow(obj,digits=3){
+ const out={};
+ if(!obj||typeof obj!=='object')return out;
+ for(const k of Object.keys(obj)){const v=obj[k];out[k]=typeof v==='number'?gameApiRound(v,digits):v;}
+ return out;
+}
+// 农田按田区去重一次：每格建筑只保留自己的 crop/fallow/sown，不再在每栋建筑里重复整片 fieldCells。
+function gameApiFieldsSummary(){
+ const groups=[],seen=new Set();
+ for(const b of buildings){
+  if(!b||b.removed||!isField(b))continue;
+  const plots=fieldGroup(b),head=plots[0]??b;
+  if(seen.has(head))continue;seen.add(head);
+  const cells=plots.filter(p=>p&&!p.removed).map(p=>({id:p.id,x:p.x,z:p.z,fallow:!!p.fallow,crop:fieldCropId(p),sown:(p.sown||[]).filter(Boolean).length}));
+  if(!cells.length)continue;
+  groups.push({id:head.id,type:head.type,cells,crop:fieldCropId(head),fallow:cells.every(c=>c.fallow),manual:!!head.manual,
+   staffLimit:head.staffLimit??null,maxJobs:typeof maxJobs==='function'?maxJobs(head):0,
+   jobLimit:head.progress>=1&&typeof jobLimit==='function'?jobLimit(head):0});
+ }
+ return groups;
+}
+function gameApiClearingTasks(){
+ const out=[];
+ for(const q of excavations){
+  if(!q||!q.t)continue;
+  const w=q.worker,t=q.t;
+  const matureWood=(q.trees||[]).filter(id=>!saplings.has(id)).length*2;
+  out.push({x:t.x,z:t.z,kind:t.type==='rock'?'quarry':q.trees?'fell':t.roadSite?'roadClear':'clearLand',
+   target:t.type==='rock'?'rock':q.trees?'trees':'ground',roadSite:!!t.roadSite,
+   trees:q.trees?q.trees.length:0,stone:q.stone||0,wood:matureWood,
+   progress:gameApiRound(q.progress||0,3),workTime:gameApiRound(q.workTime||0,2),
+   worker:w?{state:w.state,assigned:true}:null});
+ }
+ return out;
+}
+function gameApiRoadJobsSummary(){
+ const out=[];
+ for(const j of roadJobs){
+  const t=j.t||grid[j.z*GRID_W+j.x];
+  if(!t)continue;
+  out.push({x:j.x,z:j.z,bridge:!!j.bridge,progress:gameApiRound(j.progress||0,3),
+   workTime:j.workTime||(j.bridge?3:1.5),cost:roadTileCost(t),
+   worker:j.worker?{state:j.worker.state,assigned:true}:null});
+ }
+ return out;
+}
+function gameApiRoadSummary(){
+ let built=0,bridges=0,roadSite=0;
+ for(const t of grid)if(t){if(t.road){built++;if(t.bridge||t.type==='water')bridges++;}if(t.roadSite)roadSite++;}
+ return {built,bridges,pendingSites:roadSite,jobs:gameApiRoadJobsSummary()};
+}
+function gameApiChallengeState(){
+ if(typeof lesson==='undefined'||!lesson)return null;
+ const spec=typeof CHALLENGE_SPEC!=='undefined'?CHALLENGE_SPEC:null;
+ const pop=villagers.length;
+ const tools=typeof deliveries!=='undefined'?Number(deliveries.tools)||0:0;
+ const bonus={};
+ if(spec&&spec.bonusPredicates){
+  bonus.pop20={target:20,current:pop,met:!!spec.bonusPredicates.pop20({pop})};
+  bonus.tools6={target:6,current:tools,met:!!spec.bonusPredicates.tools6({tools})};
+  bonus.water16={target:16,current:gameApiRound(lesson.bestWater||0,2),met:!!spec.bonusPredicates.water16({bestWater:lesson.bestWater||0})};
+ }
+ const goals=spec&&Array.isArray(spec.goals)?spec.goals.map(g=>({id:g.id,label:g.label,met:!!g.test({pop,stable:!!lesson.stable})})):[];
+ const startYear=lesson.startYear||1,dur=spec?spec.durationYears:5;
+ return {
+  startYear,durationYears:dur,
+  year:Math.max(1,Math.min(dur,year-startYear+1)),
+  years:lesson.years.length,
+  result:lesson.result||null,
+  stable:!!lesson.stable,
+  paused:typeof lessonPaused!=='undefined'&&!!lessonPaused,
+  recap:typeof lessonRecap!=='undefined'&&!!lessonRecap,
+  season:gameApiRoundShallow(lesson.season||{}),
+  annual:gameApiRoundShallow(lesson.annual||{}),
+  history:(lesson.years||[]).map(y=>({...gameApiRoundShallow(y),year:y.year})),
+  bonus,goals,
+  summary:lesson.summary||null,
+ };
+}
+// 状态 revision：同一状态稳定、任何可观察变化后变化；调用方用它在动作后作废动作目录/选址缓存。
+function gameApiStateRevision(){
+ // 不复用含随机世界实例 id 的选址缓存指纹，保证同种子/同存档在重载后 revision 一致。
+ let s='W'+WORLD.seed+':'+WORLD.width+':'+WORLD.height+'|G';
+ for(const t of grid){if(!t){s+='0';continue;}s+=(t.type||'')+(t.build?'1':'0')+(t.road?'1':'0')+(t.roadSite?'s':'0')+';';}
+ s+='|B';for(const b of buildings)if(b&&!b.removed)s+=b.id+','+b.type+','+b.x+','+b.z+','+(b.rot||0)+';';
+ s+='|C'+[...clearedRock].sort((a,b)=>a-b).join(',')+'|E'+excavations.map(q=>q.key).sort().join(',');
+ s+='|T'+gameApiRound(gameTime,3)+':'+seasonIndex+':'+gameApiRound(seasonTime,2);
+ s+='|R';for(const k of ['food','wood','stone','firewood','tools','ore','leather','clothes','health','happiness','flour','bread'])s+=k+':'+Math.round((resources[k]||0)*100)+',';
+ s+='|PG'+villagers.length+'|BF';
+ for(const b of buildings){
+  if(!b||b.removed)continue;
+  s+=b.id+':'+Math.round((b.progress||0)*1e4)+':'+(b.staffLimit??'')+':'+(b.active!==false?1:0)+':'+(b.materialsDelivered||0)+':'+(b.materialsInTransit||0)+':'+(b.priority||1)+':'+(b.manual?1:0)+':'+Math.round((b.upgradeProgress??-1)*100)+';';
+ }
+ s+='|RC'+JSON.stringify(roleCaps||{})+'|WO'+JSON.stringify(workOptions||{});
+ let h=2166136261>>>0;
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+ return h.toString(16).padStart(8,'0');
+}
+function gameApiAdvice(){
+ if(typeof lessonAdvice!=='function')return null;
+ const a=lessonAdvice();
+ return a?{title:a[0],note:a[1],level:a[2]}:null;
 }
 function gameApiObserve(){
  const clearingIndex=indexSiteClearing();
@@ -222,6 +325,7 @@ function gameApiObserve(){
  const growth=typeof growthBlockReason==='function'?growthBlockReason():{code:'unknown',text:''};
  return {
   version:GAME_API_VERSION,
+  revision:gameApiStateRevision(),
   time:gameApiRound(gameTime,2),year,season:['春','夏','秋','冬'][seasonIndex],seasonIndex,seasonTime:gameApiRound(seasonTime,2),
   population:{count:pop,cap:popCap(),ready:labor.ready,health:gameApiRound(resources.health??85,1),happiness:gameApiRound(resources.happiness??85,1),growthBlock:growth},
   resources:{food:gameApiRound(resources.food,2),grain:gameApiRound(totalGrain(),2),flour:gameApiRound(totalFlour(),2),bread:gameApiRound(resources.foodTypes?.bread||0,2),wood:gameApiRound(resources.wood,2),stone:gameApiRound(resources.stone,2),firewood:gameApiRound(resources.firewood||0,2),tools:gameApiRound(resources.tools,2),ore:gameApiRound(resources.ore||0,2),leather:gameApiRound(resources.leather||0,2),clothes:gameApiRound(resources.clothes||0,2)},
@@ -235,6 +339,11 @@ function gameApiObserve(){
   labor,
   production:{observed:gameApiProductionWindow(),targets:typeof productionTargets==='function'?productionTargets():null},
   buildings:buildings.filter(b=>b&&!b.removed).map(b=>gameApiBuildingSummary(b,clearingIndex)),
+  fields:gameApiFieldsSummary(),
+  clearing:gameApiClearingTasks(),
+  roads:gameApiRoadSummary(),
+  challenge:gameApiChallengeState(),
+  diagnostics:{advice:gameApiAdvice()},
   events:gameApiEvents(),
  };
 }
@@ -320,6 +429,16 @@ function gameApiLegalActions(options={}){
   }
   actions.push(row);
  }
+ const buildRows=actions.filter(a=>a.type==='build');
+ const anyBuildable=buildRows.some(a=>a.allowed);
+ actions.push({type:'buildArea',allowed:anyBuildable,reasons:anyBuildable?[]:['no_buildable_building'],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,
+  buildings:buildRows.filter(a=>a.allowed).map(a=>a.building)});
+ for(const tool of ['quarry','fell','clearLand']){
+  const available=gameApiClearingCount(tool);
+  actions.push({type:'clearCells',tool,available,maxCells:GAME_API_MAX_BUILD_AREA_CELLS,allowed:available>0,reasons:available>0?[]:['no_target']});
+ }
+ actions.push({type:'planRoad',allowed:true,reasons:[],maxCells:GAME_API_MAX_BUILD_AREA_CELLS,woodPerTile:2,bridgeWood:6});
+ for(const j of gameApiRoadJobsSummary())actions.push({type:'cancelRoad',x:j.x,z:j.z,cost:j.cost,allowed:true,reasons:[]});
  for(const b of buildings)if(b&&!b.removed)actions.push(...gameApiBuildingActionDescriptors(b));
  for(const role of gameApiRoleKeys()){
   actions.push({type:'setRoleCap',role,current:roleCaps[role]??null,defaultCap:gameApiRoleDefaultCap(role),min:0,allowed:true,reasons:[]});
@@ -330,7 +449,7 @@ function gameApiLegalActions(options={}){
  const frost=p2.frost.quote();
  actions.push({type:'coverFrost',allowed:frost.allowed,reasons:frost.code?[frost.code]:[],reason:frost.reason,beds:frost.beds,cost:{wood:frost.wood}});
  actions.push({type:'advance',allowed:true,reasons:[],minSeconds:GAME_API_DT,maxSeconds:GAME_API_MAX_ADVANCE,stepSeconds:GAME_API_DT});
- return {version:GAME_API_VERSION,time:gameApiRound(gameTime,2),actions};
+ return {version:GAME_API_VERSION,revision:gameApiStateRevision(),time:gameApiRound(gameTime,2),actions};
 }
 function gameApiSetWorkOption(key,enabled){
  if(!workOptions||!['posts','haul','crops','move'].includes(key))return {ok:false,error:'不支持的工作开关'};
@@ -582,6 +701,38 @@ function gameApiExecute(action){
   if(r.ok)refreshHUD();
   return r;
  }
+ if(type==='planRoad'){
+  let tiles;
+  if(Array.isArray(action.cells)){
+   if(!action.cells.length||action.cells.length>GAME_API_MAX_BUILD_AREA_CELLS)return gameApiFail(`planRoad 需要 1–${GAME_API_MAX_BUILD_AREA_CELLS} 格 cells`,'badArguments');
+   tiles=[];
+   for(const c of action.cells){
+    if(!c||typeof c!=='object'||!Number.isInteger(c.x)||!Number.isInteger(c.z)||c.x<0||c.z<0||c.x>=GRID_W||c.z>=GRID_H)
+     return gameApiFail('planRoad 的 cells 需要地图内整数坐标 x z','badArguments');
+    const t=grid[c.z*GRID_W+c.x];
+    if(!t)return gameApiFail('planRoad 坐标没有对应地块','badArguments');
+    tiles.push(t);
+   }
+  }else if(action.from&&action.to){
+   const rp=gameApiRoadPath(action.from,action.to);
+   if(!rp.ok)return gameApiFail(rp.why||'道路不通','blocked');
+   tiles=rp.path.map(([x,z])=>grid[z*GRID_W+x]);
+  }else return gameApiFail('planRoad 需要 cells 数组或 from/to 坐标','badArguments');
+  const q=roadQuote(tiles);
+  if(q.why)return gameApiFail(q.why,'blocked');
+  const path=tiles.slice();
+  if(!pave(path,false))return gameApiFail('铺路被游戏拒绝','rejected');
+  return {ok:true,result:{cells:q.fresh.map(t=>[t.x,t.z]),fresh:q.fresh.length,wood:q.wood,bridges:q.bridges,path:path.map(t=>[t.x,t.z])}};
+ }
+ if(type==='cancelRoad'){
+  if(!Number.isInteger(action.x)||!Number.isInteger(action.z)||action.x<0||action.z<0||action.x>=GRID_W||action.z>=GRID_H)
+   return gameApiFail('cancelRoad 需要地图内整数坐标 x z','badArguments');
+  const t=grid[action.z*GRID_W+action.x];
+  if(!t||!t.roadSite||!roadJobAt(t))return gameApiFail('这里没有在建道路','notFound');
+  const refund=roadTileCost(t);
+  if(!cancelRoadJobAt(action.x,action.z,{refund:true}))return gameApiFail('取消失败','rejected');
+  return {ok:true,result:{x:action.x,z:action.z,refund}};
+ }
  if(type==='clearCells'){
   const tool=action.tool;
   if(!['quarry','fell','clearLand'].includes(tool))return gameApiFail('clearCells 的 tool 须为 quarry、fell 或 clearLand','badArguments');
@@ -602,6 +753,19 @@ function gameApiExecute(action){
   return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:j.trees?j.trees.length*2:0}))}};
  }
  return gameApiFail(`未知动作类型：${type}`,'unknownAction');
+}
+function gameApiClearingCount(tool='quarry'){
+ if(!['quarry','fell','clearLand'].includes(tool))return 0;
+ return clearingQuote(grid,tool).jobs.size;
+}
+function gameApiRoadPath(from,to){
+ const okPt=p=>p&&typeof p==='object'&&Number.isInteger(p.x)&&Number.isInteger(p.z)&&p.x>=0&&p.z>=0&&p.x<GRID_W&&p.z<GRID_H;
+ if(!okPt(from)||!okPt(to))return {ok:false,why:'起点和终点需要地图内整数坐标 x z',path:[],fresh:[],wood:0,bridges:0};
+ const path=roadPath({x:from.x,z:from.z},{x:to.x,z:to.z});
+ if(!path.length)return {ok:false,why:'道路不通：起点和终点需在陆地或已有道路上，并避开建筑',path:[],fresh:[],wood:0,bridges:0};
+ const q=roadQuote(path);
+ return {ok:!q.why,why:q.why||'',path:path.map(t=>[t.x,t.z]),fresh:q.fresh.map(t=>[t.x,t.z]),
+  wood:q.wood,bridges:q.bridges,waiting:q.waiting.size};
 }
 function gameApiClearingSites(tool='quarry',limit=5){
  if(!['quarry','fell','clearLand'].includes(tool))return [];
@@ -654,6 +818,8 @@ function gameApiExplain(target){
   const blockers=gameApiBuildingBlockers(bb,b.work);
   for(const bl of blockers)if(!['paused','waitingWorker','waitingWorkers','waitingDelivery','clearing'].includes(bl.code))issues.push({code:'building_'+bl.code,buildingId:b.id,building:b.type,severity:'info',text:`${b.label}#${b.id}：${bl.text}`});
  }
+ const adv=o.diagnostics&&o.diagnostics.advice;
+ if(adv)issues.push({code:'advice_'+adv.level,severity:adv.level==='danger'?'high':adv.level==='warn'?'warning':'info',text:`${adv.title}：${adv.note}`,advice:adv});
  const op=o.production.observed;
  if(op&&o.needs.annualFoodDemand>0){
   const deliveredFood=(op.deliveredPerYear.food||0)+(op.deliveredPerYear.rawGrain||0);
@@ -674,6 +840,8 @@ function gameApiReadFarmCache(fn,...args){
 const GameAPI={
  version:GAME_API_VERSION,
  observe(){return gameApiReadFarmCache(gameApiObserve)},
+ revision(){return gameApiStateRevision()},
+ roadPath(from,to){return gameApiRoadPath(from,to)},
  clearingSites(tool='quarry',limit=5){return gameApiClearingSites(tool,limit)},
  tutorial:{
   get enabled(){return typeof tutorialEnabled==='function'?tutorialEnabled():true;},
@@ -696,7 +864,7 @@ const GameAPI={
   get active(){return typeof lesson!=='undefined'&&!!lesson;},
   get spec(){return typeof CHALLENGE_SPEC!=='undefined'?CHALLENGE_SPEC:null;},
   evaluate(args){return typeof challengeEvaluate==='function'?challengeEvaluate(args):{won:false,challenge:false};},
-  current(){return typeof lesson==='undefined'||!lesson?null:{startYear:lesson.startYear,years:lesson.years.length,result:lesson.result||null,stable:!!lesson.stable};}
+  current(){return gameApiChallengeState();}
  },
  industry:{
   groups(){return Object.values(INDUSTRY_GROUPS).map(g=>({...g}));},

@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { BALANCE } from './balance-contracts.mjs';
+
+const B = BALANCE.beds;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -129,7 +132,7 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
   check('R4.0 默认 p2.people.enabled=false', s.p2.people.enabled === false);
   check('R4.0 默认 resources.people/school/familyExperiment 均不写入', s.resources.peopleExperiment === undefined && s.resources.schoolExperiment === undefined && s.resources.familyExperiment === undefined);
   check('R4.0 默认 familyState 懒创建为 null', s.p2.family.state() === null);
-  check('R4.0 默认 popCap=5', s.popCap() === 5);
+  check(`R4.0 默认 popCap=${B.hall}`, s.popCap() === B.hall);
 
   s.save();
   const raw = JSON.parse(s.savedRaw);
@@ -139,7 +142,7 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
 
   sustain(s);
   const house = s.placeComplete('house');
-  check('R4.0 默认民居可完工且容量仍为 8', !!house && s.popCap() === 8);
+  check(`R4.0 默认民居可完工且容量仍为 ${B.hall + B.house}`, !!house && s.popCap() === B.hall + B.house);
   const before = s.villagers.length;
   s.fast(25);
   check('R4.0 默认旧增长路径仍会刷成人移民（25s 内 +1）', s.villagers.length === before + 1,
@@ -241,14 +244,15 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
   const s = boot();
   s.p2.peopleEnable();
   sustain(s);
+  s.resources.tools = 20; // isolate dorm penalty from tool-dependent base happiness (boot tools=0)
   const dorm = s.placeComplete('dorm');
   check('R4.6 宿舍建筑已注册并可完工', !!dorm && dorm.type === 'dorm' && dorm.occupants === 0);
 
   s.fast(10);
   const dormFamilies = s.p2.family.dormFamiliesAt(keyOf(dorm));
-  check('R4.6 一栋宿舍可容纳 2 户成年家庭/4 名成人',
+  check(`R4.6 一栋宿舍可容纳 2 户成年家庭/${B.dorm} 名成人`,
     dormFamilies.length === 2 &&
-    dorm.occupants === 4 &&
+    dorm.occupants === B.dorm &&
     dorm.familyIds.length === 2 &&
     s.villagers.filter(v => v.ageStage === 'child').length === 0,
     { families: dormFamilies.length, occupants: dorm.occupants, ids: dorm.familyIds });
@@ -337,7 +341,7 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
     norm(raw2.resources.familyState.profiles) === norm(raw.resources.familyState.profiles));
 }
 
-// 6. 旧 R3 床位口径在开关开启时仍可复算（实验户均 3 人，与 HOUSE_BEDS=3 一致）。
+// 6. 旧 R3 床位口径在开关开启时仍可复算（家庭户占用 2 成人+1 儿童，总床位按契约推导）。
 {
   const s = boot();
   s.p2.peopleEnable();
@@ -345,9 +349,9 @@ function childCount(s) { return s.villagers.filter(v => v.ageStage === 'child').
   const h1 = s.placeComplete('house');
   const h2 = s.placeComplete('house');
   s.fast(45); // 两栋空屋各自完成 20s 生育
-  check('R4.13 两户均为 3 人，议事厅余 1 名单身成人，床位守恒（3+3+1=7）',
+  check(`R4.13 两户均为 3 人，议事厅余 1 名单身成人，总床位=${B.hall}+2*${B.house}`,
     h1.occupants === 3 && h2.occupants === 3 &&
-    s.totalOccupied() === 7 && s.totalBeds() === 11 &&
+    s.totalOccupied() === 7 && s.totalBeds() === B.hall + 2 * B.house &&
     s.villagers.length === 7,
     { h1: h1.occupants, h2: h2.occupants, occupied: s.totalOccupied(), beds: s.totalBeds(), pop: s.villagers.length });
 }

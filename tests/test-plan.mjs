@@ -101,11 +101,11 @@ test('actual tool coverage contract selected; shortened result rejected',()=>{
  const full=Array.from({length:12},(_,i)=>i+1).map(n=>'PASS C'+n+' exact').join('\n')+'\nTOOL-COVERAGE-CONTRACTS 12/12 (short fixtures)';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS C12 exact','')));
 });
-test('balance contract selected; missing building buffer contract rejected',()=>{
+test('balance contract selected; missing bed/buffer contract rejected',()=>{
  const cmd=['node','tests/balance-contracts.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const full=[1,2,3,4,5,6].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 6/6';
- assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS B6 exact','')));
+ const full=[1,2,3,4,5,6,7].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 7/7';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS B7 exact','')));
 });
 test('woodcutter speed contract selected; missing half-coverage result rejected',()=>{
  const cmd=['node','tests/woodcutter-speed.mjs'];must([cmd[1]],['economy-quick']);
@@ -149,6 +149,12 @@ test('forest food capacity selected and cannot be green with truncated results',
  const full=Array.from({length:14},(_,i)=>i+1).map(n=>'PASS FC'+n+' exact').join('\n')+'\nFOREST-FOOD-CAPACITY 14/14';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FC5 exact','')));assert.ok(!resultOK(cmd,0,full.replace('PASS FC14 exact','')));
  assert.ok(!resultOK(cmd,0,full.replace('14/14','7/7')));assert.ok(!resultOK(cmd,0,full.replace('14/14','11/11')));
+});
+test('three-year current fixture and historical reference select contract, truncated receipt is rejected',()=>{
+ const cmd=['node','tests/free-reference.test.mjs'];must([cmd[1]],['challenge-contract','core']);must(['tests/golden.meta.json'],['challenge-contract','core']);
+ assert.ok(matrix.groups.find(g=>g.id==='challenge-contract').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=Array.from({length:6},(_,i)=>'PASS FR'+(i+1)+' fixture').join('\n')+'\nFREE REFERENCE CONTRACTS 6/6';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FR3 fixture','')));
 });
 test('current challenge evidence and historical reference always select contract, truncated receipt is rejected',()=>{
  const cmd=['node','tests/challenge-contracts.test.mjs'];must([cmd[1]],['challenge-contract','core']);must(['tests/challenge_golden.meta.json'],['challenge-contract','core']);

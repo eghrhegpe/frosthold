@@ -1,0 +1,151 @@
+{
+  "source": {
+    "yieldPerPlot": 6,
+    "annualFoodPerPop": 8.01,
+    "toolLow": 0.65,
+    "toolWearLimit": 40,
+    "bakeryBreadPerWorkerYear": 180,
+    "millFlourPerWorkerYear": 432,
+    "buildingSizes": {
+      "plot": 1,
+      "house": 4,
+      "stoneHouse": 4,
+      "hall": 9,
+      "lumber": 4,
+      "woodcutter": 4,
+      "gather": 4,
+      "granary": 4,
+      "barn": 9,
+      "mill": 4,
+      "bakery": 9,
+      "mine": 4,
+      "blacksmith": 4,
+      "stonePit": 4
+    },
+    "costs": {
+      "house": {
+        "wood": 25
+      },
+      "stoneHouse": {
+        "wood": 25,
+        "stone": 20
+      },
+      "stonePit": {
+        "wood": 25
+      },
+      "granary": {
+        "wood": 20
+      },
+      "mill": {
+        "wood": 20,
+        "stone": 8
+      },
+      "bakery": {
+        "wood": 30,
+        "stone": 12
+      },
+      "mine": {
+        "wood": 20,
+        "stone": 10
+      },
+      "blacksmith": {
+        "wood": 25,
+        "stone": 10
+      }
+    }
+  },
+  "usableLand": 435,
+  "metrics": {
+    "toolSavingPerToolSec": 129.23,
+    "toolDirectLaborSec": 18,
+    "toolNetMaxSavingSecPerTool": 111.23,
+    "processingExtraLandPer180Food": 0.11,
+    "processingLandPerPersonBase": 1.33,
+    "processingLandPerPersonProc": 1.34,
+    "stonePitLaborPerStoneFullTool": 12,
+    "stonePitLaborPerPit": 720,
+    "roadSpeedFactor": 1.35
+  },
+  "perPerson": [
+    {
+      "pop": 20,
+      "plotsBase": 27,
+      "plotsProc": 18,
+      "woodHouses": 5,
+      "stoneHouses": 3,
+      "pits": 1,
+      "granaries": 0,
+      "bakeries": 1,
+      "mills": 1,
+      "landWood": 92,
+      "landProc": 96,
+      "landStone": 88,
+      "landStoneNoPit": 84,
+      "landStoneProc": 92,
+      "feasibleWood": true,
+      "feasibleProc": true,
+      "feasibleStone": true,
+      "feasibleStoneProc": true
+    },
+    {
+      "pop": 50,
+      "plotsBase": 67,
+      "plotsProc": 45,
+      "woodHouses": 15,
+      "stoneHouses": 9,
+      "pits": 3,
+      "granaries": 2,
+      "bakeries": 3,
+      "mills": 1,
+      "landWood": 180,
+      "landProc": 189,
+      "landStone": 168,
+      "landStoneNoPit": 156,
+      "landStoneProc": 177,
+      "feasibleWood": true,
+      "feasibleProc": true,
+      "feasibleStone": true,
+      "feasibleStoneProc": true
+    },
+    {
+      "pop": 100,
+      "plotsBase": 134,
+      "plotsProc": 89,
+      "woodHouses": 32,
+      "stoneHouses": 19,
+      "pits": 7,
+      "granaries": 5,
+      "bakeries": 5,
+      "mills": 2,
+      "landWood": 327,
+      "landProc": 335,
+      "landStone": 303,
+      "landStoneNoPit": 275,
+      "landStoneProc": 311,
+      "feasibleWood": true,
+      "feasibleProc": true,
+      "feasibleStone": true,
+      "feasibleStoneProc": true
+    },
+    {
+      "pop": 200,
+      "plotsBase": 267,
+      "plotsProc": 178,
+      "woodHouses": 65,
+      "stoneHouses": 39,
+      "pits": 13,
+      "granaries": 12,
+      "bakeries": 9,
+      "mills": 3,
+      "landWood": 620,
+      "landProc": 624,
+      "landStone": 568,
+      "landStoneNoPit": 516,
+      "landStoneProc": 572,
+      "feasibleWood": false,
+      "feasibleProc": false,
+      "feasibleStone": false,
+      "feasibleStoneProc": false
+    }
+  ]
+}

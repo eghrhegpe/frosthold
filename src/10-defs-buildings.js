@@ -7,6 +7,7 @@ const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"�
 // 即旧口径 3 床×0.012），insulation 是保温系数。石基与木屋同体量，基础热负荷相同。是否供暖只看入住状态，不再按床位数线性乘算。
 buildingDefs.stoneHouse.heatBase=buildingDefs.house.heatBase;
 buildingDefs.stoneHouse.desc=`人口上限 +${buildingDefs.stoneHouse.beds}。${buildingDefs.stoneHouse.desc}`;
+buildingDefs.house.desc=`人口上限 +${buildingDefs.house.beds}，并吸引新居民入住`;
 function houseCapacity(b){return resolveBuilding(b.type,houseVariant(b)).definition.beds}
 // 住宅变体：石基住宅 type 仍是 house，变体是建筑自身持久字段 b.variant（兼容旧内存态 b.stone）。
 function houseVariant(b){if(!b)return undefined;return b.variant||(b.stone===true?'stone':undefined)}

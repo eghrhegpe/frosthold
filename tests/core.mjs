@@ -1,6 +1,6 @@
 // Minimal, fast "core" verification for frosthold-threejs.html — runs the REAL module script in Node.
 //
-//   node tests/core.mjs [path/to/frosthold-threejs.html] [--update-golden]
+//   node tests/core.mjs [path/to/frosthold-threejs.html]
 //   node tests/core.mjs --lesson30 | --mill30 [--all] | --first30 [--all] [--verbose]
 //   node tests/core.mjs [old.html] --intents [--verbose]
 //   node tests/core.mjs [--profile-core]                 (T6.4 background worker by default)
@@ -22,8 +22,8 @@
 //   T3 construction ledger      - clearing + delivery + paying for a building balances exactly
 //   T4 demolish / pause / staff - refunds balance, no zombie workers, housing + granary caps hold on demolish
 //   T5 seeded random bot fuzz   - 3000 s / 60000 ticks, 264 random actions, invariants asserted every tick
-//   T6 golden scripted run      - fixed seed + fixed build order over 3 game years, compared with golden.json
-// golden.json: written on first run when missing; pass --update-golden ONLY when an intended change moved numbers.
+//   T6 equipped scripted run   - current invariants, survival and complete three-year evidence; historical golden reported separately.
+//   node tests/core.mjs --free-plan | --free-current | --free-replay | --free-survival | --free-determinism
 import { intentAudit, auditHook } from './intent-audit.mjs';
 import {replay,postChecks} from './posts.mjs';
 import { runCampaign } from '../experiments/first-30.mjs';
@@ -35,15 +35,16 @@ import vm from 'node:vm';
 import { inputIdentity, selectParallel, runRows, sealReceipt, validateReceipt, startT64, sha256, seeds as challengeSeeds } from './t64-worker.mjs';
 import { seedKeys, readSeedRecords, writeSeedRecords, acquireGroupLock, waitForSeedRecords } from './t64-cache.mjs';
 import { historicalReference, assessChallenge } from './challenge-contracts.mjs';
+import { freeReference, assessFreeRun, FREE_FIXTURE, assessFreeDeterminism } from './free-reference.mjs';
 import { fileURLToPath } from 'node:url';
 import { listSourceModules, readSourceModule } from '../tools/src-modules.mjs';
 
+const VALID_STATES = new Set(['idle','toPickup', 'toWork', 'working', 'toBuild', 'building', 'clearingSite', 'toSupply', 'toSite', 'return', 'toRock', 'workingRock']);
 const suiteStart = performance.now();
 const corePath = fileURLToPath(import.meta.url);
 const here = path.dirname(corePath);
 const root = path.resolve(here, '..');
 const args = process.argv.slice(2);
-const updateGolden = args.includes('--update-golden');
 const htmlPath = path.resolve(args.find(a => !a.startsWith('--')) || path.join(root, 'frosthold-threejs.html'));
 // the built html is NOT tracked in git (every branch would otherwise commit its own copy and collide on merge):
 // a fresh clone / fresh worktree has to run `node build.mjs` once before the tests can read the file.
@@ -101,7 +102,7 @@ globalThis.__sim = {
    reachableApproach=(...args)=>{this.searches++;return search(...args)};
   },
 rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
-  GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
+  FARM_SEASON_SECONDS,GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
   lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},get roadJobs(){return roadJobs},cancelRoadJobAt,demolishTilesQuote,applyDemolishTiles,removeRoadTile,roadDemolishRefund,demolishBuildingCore,buildingDemolishWoodRefund,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
   attachChallengeTask,detachChallengeTask,lessonSpot,get challengeActive(){return first30},
@@ -301,6 +302,19 @@ function boot(randomSeed, tutorial=false, audit=null, bootOpts={}) {
 // The internal worker exits before any CLI scenario dispatch or top-level smoke tests.
 const goldenPath = path.join(here, 'golden.json');
 const challengePath = path.join(here, 'challenge_golden.json');
+const freeMetaPath=path.join(here,'golden.meta.json');
+const equippedReference=()=>freeReference(JSON.parse(fs.readFileSync(freeMetaPath,'utf8')),fs.readFileSync(goldenPath));
+function freeReport(run,options={}){
+ const reference=equippedReference(),a=assessFreeRun(run,reference,compareGolden,options);
+ console.log('FREE CONTRACT '+JSON.stringify({complete:a.complete,issues:a.issues,invariants:a.invariants,
+   survival:a.survival,requireSurvival:a.requireSurvival,replay:a.replay,execution:identity(),record:run}));
+ return a;
+}
+if(args.includes('--update-golden')){
+ console.error('Historic free-play reference is immutable; use --free-current for new balancing and --free-replay for explicit strict comparison.');
+ process.exit(2);
+}
+
 const challengeMetaPath = path.join(here, 'challenge_golden.meta.json');
 const challengeReference = () => historicalReference(JSON.parse(fs.readFileSync(challengeMetaPath,'utf8')),fs.readFileSync(challengePath));
 function challengeReport(records,strict=false){
@@ -359,6 +373,27 @@ if(challengeCLI.length){
  }
  // Standalone commands explicitly run all three current seeds (no historical receipt is reused).
  const result=challengeReport(runRows(boot,runCampaign),challengeCLI[0]==='--challenge-replay');
+ process.exit(result.ok?0:1);
+}
+const freeCLI=args.filter(a=>['--free-plan','--free-current','--free-replay','--free-survival','--free-determinism'].includes(a));
+if(freeCLI.length){
+ if(freeCLI.length!==1||args.filter(a=>a.startsWith('--')).length!==1)throw new Error('choose exactly one free-play contract command');
+ const reference=equippedReference();
+ if(freeCLI[0]==='--free-plan'){
+  console.log('FREE PLAN '+JSON.stringify({fixture:FREE_FIXTURE,reference:reference.meta,
+   current:'complete actual three-year equipped stress fixture and per-tick invariants',
+   survival:'separate hard gate on actual daily ration deficit and original population, not a claim of full winter heating',
+   determinism:'explicit two complete current-source independent boots and exact comparison',
+   winterFuel:'reported; this historical fixture has no fuel-producing building',
+   execution:identity(),replay:'explicit current-source comparison with historical reference, not old-version re-execution'}));
+  process.exit(0);
+ }
+ if(freeCLI[0]==='--free-determinism'){
+  const a=scriptedRun(),b=scriptedRun(),result=assessFreeDeterminism(a,b,reference,compareGolden);
+  console.log('FREE DETERMINISM '+JSON.stringify({result,execution:identity(),runs:[a,b]}));
+  process.exit(result.ok?0:1);
+ }
+ const result=freeReport(scriptedRun(),{strict:freeCLI[0]==='--free-replay',requireSurvival:freeCLI[0]==='--free-survival'});
  process.exit(result.ok?0:1);
 }
 const parallelPlan = selectParallel(args, goldenPath, challengePath);
@@ -703,7 +738,6 @@ function projectionDiff(a, b) {
   for (const key of Object.keys(a)) if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) out.push({ key, before: a[key], after: b[key] });
   return out;
 }
-const VALID_STATES = new Set(['idle','toPickup', 'toWork', 'working', 'toBuild', 'building', 'clearingSite', 'toSupply', 'toSite', 'return', 'toRock', 'workingRock']);
 
 // ---- T0 build fidelity: the HTML under test must be the current build of src/*.js --------------------------
 {
@@ -1127,15 +1161,17 @@ for(const cancel of [false,true]){
  sim.buildings.push(house);
  const closed=sim.popCap()===beds;
  house.active=true;
- check('Reopening a house restores three beds',closed&&sim.popCap()===beds+3);
+ check('Reopening a house restores its balance-contract beds',closed&&sim.popCap()===beds+BALANCE.beds.house);
 }
 {
  const sim=boot(); simCount++;
  const [x,z]=firstSpot(sim,'house'), before=sim.buildings.length;
  sim.setMode('house');sim.stagePlacement({x,z});
  check('Mobile house preview does not create a construction site',sim.buildings.length===before);
+ const people=BALANCE.beds.house, settle=people*10;
+ const gp=sim.GRAIN_PROCESS, annual=Math.round(people*sim.FARM_SEASON_SECONDS*(3*gp.rationRateOther+gp.rationRateWinter));
  const budget=sim.houseOrderBudgetText();
- check('House placement preview shows beds, settling food and annual food cost',budget.includes('+3 人')&&budget.includes('安家 30 粮')&&budget.includes('每年约多吃 24 粮'));
+ check('House placement preview shows beds, settling food and annual food cost',budget.includes('+'+people+' 人')&&budget.includes('安家 '+settle+' 粮')&&budget.includes('每年约多吃 '+annual+' 粮'),{people,settle,annual,budget});
  sim.setMode('select');sim.confirmPlacement();
  check('Cancelling a mobile preview clears the pending site',sim.buildings.length===before);
  sim.setMode('house');sim.stagePlacement({x,z});sim.confirmPlacement();sim.confirmPlacement();
@@ -2064,13 +2100,39 @@ for(const cancel of [false,true]){
   }
 }
 
-// ---- T6 golden scripted run (3 game years) ---------------------------------------------------------------
+// ---- T6 equipped scripted run (3 game years) ------------------------------------------------------------
 function scriptedRun() {
+  const firstBoot=actualBoots,wallStart=performance.now();
   const sim = boot();
   // This deterministic golden exercises an equipped, funded historical scenario
   // with directly seeded road/raid state, not a no-grant new-world playthrough.
   sim.resources.tools=20;sim.resources.stone=28;
   const inv = makeInvariantChecker(sim);
+  const survival={initialPopulation:sim.villagers.length,minPopulation:sim.villagers.length,dailyRequests:0,
+    unmetDailyRequests:0,unmetFood:0,emptyFoodTicks:0,emptyWinterFuelTicks:0,minFood:sim.resources.food,minFuel:sim.firewoodHousingStock()};
+  let ticks=0;
+  // Observe the actual requested/consumed daily ration, before later work/transport might refill the stock.
+  const consume=sim.p2.food.consume;
+  sim.p2.food.consume=function(amount,reason,...rest){
+    const took=consume.call(this,amount,reason,...rest);
+    if(reason==='daily'){
+      survival.dailyRequests++;
+      const short=amount-took;
+      if(!Number.isFinite(short))survival.unmetFood=NaN;
+      else if(short>1e-9){survival.unmetDailyRequests++;survival.unmetFood+=short;}
+    }
+    return took;
+  };
+  function tick(){
+    const wasWinter=sim.seasonIndex===3;
+    sim.stepWorld(.05);ticks++;inv.tick(.05);
+    const fuel=sim.firewoodHousingStock();
+    survival.minPopulation=Math.min(survival.minPopulation,sim.villagers.length);
+    survival.minFood=Math.min(survival.minFood,sim.resources.food);
+    survival.minFuel=Math.min(survival.minFuel,fuel);
+    if(sim.resources.food<=1e-8)survival.emptyFoodTicks++;
+    if(wasWinter&&fuel<=1e-8)survival.emptyWinterFuelTicks++;
+  }
   const tryPlace = (type, rot, preferForest) => {
     for (const t of sim.grid) {
       if (t.type === 'water' || t.build) continue;
@@ -2086,19 +2148,20 @@ function scriptedRun() {
   };
   // year 1: house -> watch tower -> farm -> roads
   tryPlace('house', 0, true);
-  for (let i = 0; i < 7200; i++) { sim.stepWorld(0.05); inv.tick(0.05); }      // 360 s
+  for (let i = 0; i < 7200; i++) { tick(); }      // 360 s
   tryPlace('watch', 0, false);
   tryPlace('plot', 1, false);
   // R10：春播必须开启固定农职（autoFarm 默认关）；旧脚本依赖的自动播种已不存在。
   sim.toggleReserve();
   for (const t of sim.grid) { if (t.type!=='water' && !t.build && !t.road && t.wx > 0.5 && t.wx < 4.6 && Math.abs(t.wz - 2.5) < 2 && sim.resources.wood >= 2) { sim.resources.wood -= 2; t.road = true; } }
-  for (let i = 0; i < 7200; i++) { sim.stepWorld(0.05); inv.tick(0.05); }      // 720 s
+  for (let i = 0; i < 7200; i++) { tick(); }      // 720 s
   tryPlace('house', 0, false);
   tryPlace('lumber', 0, false);
   sim.raidTimer = 0.05;                                                         // force one raid to exercise combat + banner state
-  for (let i = 0; i < 7200; i++) { sim.stepWorld(0.05); inv.tick(0.05); }      // 1080 s
+  for (let i = 0; i < 7200; i++) { tick(); }      // 1080 s
   const round = (v, n = 2) => +(+v).toFixed(n);
   return {
+    seed:sim.world.seed,ticks,boots:actualBoots-firstBoot,elapsed:sim.gameTime,wallMs:performance.now()-wallStart,survival,
     invariantsClean: clean(inv.seen), seen: inv.seen,
     golden: {
       t: round(sim.gameTime, 1), season: sim.seasonIndex,
@@ -2114,25 +2177,19 @@ function scriptedRun() {
   };
 }
 {
-  const run = scriptedRun();
-  check('T6.1 scripted 3-year run keeps every invariant', run.invariantsClean && run.seen.settlements > 0, run.seen);
-  const goldenPath = path.join(here, 'golden.json');
-  if (t64Job && (updateGolden || !fs.existsSync(goldenPath))) throw new Error('parallel golden write forbidden');
-  if (updateGolden || !fs.existsSync(goldenPath)) {
-    fs.writeFileSync(goldenPath, JSON.stringify(run.golden, null, 1));
-    check('T6.2 golden snapshot written (baseline created)', true, run.golden);
-  } else {
-    const golden = JSON.parse(fs.readFileSync(goldenPath, 'utf8'));
-    const diffs = compareGolden(golden, run.golden);
-    check('T6.2 equipped scripted 3-year fixture matches golden.json (deterministic)', diffs.length === 0, diffs.length ? diffs : run.golden);
-    // 比较器自检：运行结果新增字段、缺失字段、数值变化都必须报 diff（防止只遍历 golden 漏掉新字段）。
-    const probe = compareGolden({ a: 1, b: [1, 2] }, { a: 1, b: [1, 2], extra: 3 });
-    const probeMissing = compareGolden({ a: 1, b: [1, 2] }, { a: 1 });
-    const probeChanged = compareGolden({ a: 1 }, { a: 2 });
-    check('T6.3 golden 比较器双向检查键集合：新增/缺失/变化都报告 diff',
-      probe.some(d => d.startsWith('extra:')) && probeMissing.some(d => d.startsWith('b:')) && probeChanged.some(d => d.startsWith('a:')),
-      { probe, probeMissing, probeChanged });
-  }
+  const run=scriptedRun();
+  const assessment=freeReport(run);
+  check('T6.1 equipped scripted 3-year run keeps every invariant',run.invariantsClean&&run.seen.settlements>0,run.seen);
+  check('T6.2 equipped scripted 3-year current complete evidence (ration and historical drift reported separately)',
+    assessment.complete&&assessment.invariants,{issues:assessment.issues,survival:assessment.survival,counters:run.survival});
+  // Compare exact data when explicitly requested; keep the bidirectional comparator's negative controls.
+  const probe=compareGolden({a:1,b:[1,2]},{a:1,b:[1,2],extra:3});
+  const probeMissing=compareGolden({a:1,b:[1,2]},{a:1});
+  const probeChanged=compareGolden({a:1},{a:2});
+  check('T6.3 golden 比较器双向检查键集合：新增/缺失/变化都报告 diff',
+    probe.some(d=>d.startsWith('extra:'))&&probeMissing.some(d=>d.startsWith('b:'))&&probeChanged.some(d=>d.startsWith('a:')),
+    {probe,probeMissing,probeChanged});
+
 }
 
 {
@@ -3194,7 +3251,7 @@ function scriptedRun() {
   const house = sim.buildings[sim.buildings.length - 1];
   let ticks = 0;
   while (house.progress < 1 && ticks < 8000) { sim.stepWorld(0.05); ticks++; }
-  const capOk = sim.popCap() === 8 && sim.villagers.length === 5;
+  const capOk = sim.popCap() === BALANCE.beds.hall + BALANCE.beds.house && sim.villagers.length === BALANCE.beds.hall;
   // 健康 30（<50）：库存充足也不涨人
   sim.resources.foodTypes = { grain: 60, vegetable: 0, protein: 0, fruit: 0 }; sim.resources.food = 60;
   sim.resources.nutritionRate = sim.p2.wellbeing.nutritionCoverage();

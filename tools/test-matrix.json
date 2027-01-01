@@ -169,6 +169,10 @@
         ],
         [
           "node",
+          "tests/free-reference.test.mjs"
+        ],
+        [
+          "node",
           "tests/core.mjs",
           "--lesson30"
         ]
@@ -195,7 +199,7 @@
           "tutorial off/copy/priority/water removal",
           "challenge predicates",
           "policy independence",
-          "same golden"
+          "same-version paired observation and native save"
         ]
       }
     },
@@ -225,6 +229,14 @@
         [
           "node",
           "tests/game-api.mjs"
+        ],
+        [
+          "node",
+          "tests/ai-view.mjs"
+        ],
+        [
+          "node",
+          "tests/game-api-ai-contracts.mjs"
         ]
       ],
       "coverage": {
@@ -1433,6 +1445,13 @@
       "reason": "CLI/search/snapshot experiments"
     },
     {
+      "match": "^experiments/(ai-view|ai-play-review)\\.mjs$|^tests/(ai-view|game-api-ai-contracts)\\.mjs$",
+      "groups": [
+        "api"
+      ],
+      "reason": "AI 决策视图/试玩实验与公共接口契约（只读 GameAPI 公共接口）"
+    },
+    {
       "match": "^experiments/first-30\\.mjs$",
       "groups": [
         "challenge-contract",
@@ -1450,6 +1469,14 @@
         "core"
       ],
       "reason": "core regression suite edits"
+    },
+    {
+      "match": "^tests/(free-reference(\\.test)?\\.mjs|golden\\.meta\\.json)$",
+      "groups": [
+        "challenge-contract",
+        "core"
+      ],
+      "reason": "equipped free-play evidence and historical reference contract"
     },
     {
       "match": "^tests/(challenge-contracts(\\.test)?\\.mjs|challenge_golden\\.meta\\.json)$",

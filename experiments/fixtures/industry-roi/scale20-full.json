@@ -1,0 +1,236 @@
+[
+  {
+    "meta": {
+      "strategy": "full",
+      "seconds": 720,
+      "dt": 10,
+      "seed": 11
+    },
+    "initial": {
+      "t": 1230,
+      "pop": 20,
+      "food": 74.6,
+      "wood": 58,
+      "stone": 10,
+      "tools": 0,
+      "firewood": 23.6
+    },
+    "final": {
+      "t": 1950,
+      "pop": 20,
+      "cap": 20,
+      "health": 96.8,
+      "happiness": 85,
+      "food": 107.7,
+      "grain": 62.76,
+      "flour": 0,
+      "bread": 0,
+      "wood": 29,
+      "stone": 10,
+      "ore": 0,
+      "tools": 9,
+      "firewood": 22.76,
+      "storageCap": 510,
+      "storageUsed": 119.7,
+      "toolCoverage": 1,
+      "toolMult": 1,
+      "roadsBuilt": 40
+    },
+    "state": {
+      "actions": 18,
+      "rejects": 0,
+      "builds": {
+        "mine": 1,
+        "granary": 2,
+        "mill": 1,
+        "blacksmith": 1,
+        "bakery": 1
+      },
+      "spent": {
+        "wood": 167,
+        "stone": 40
+      },
+      "upgrades": 0,
+      "roads": 0,
+      "roadTiles": 16,
+      "roadPlans": 4,
+      "clearingQueued": 8,
+      "rejectLog": [],
+      "_rp": [
+        "2,0-6,0",
+        "2,0-2,2",
+        "2,0-10,1",
+        "2,0-6,3",
+        "2,0-10,4"
+      ]
+    },
+    "delivered": {
+      "food": 5.5,
+      "flour": 0,
+      "wood": 170,
+      "stone": 40,
+      "firewood": 44,
+      "ore": 20,
+      "tools": 10,
+      "leather": 0,
+      "clothes": 0,
+      "rawGrain": 396
+    },
+    "minFood": 56.75,
+    "minHealth": 96.8,
+    "minPop": 20,
+    "eventCounts": {
+      "drop": 174,
+      "delivery": 223,
+      "recipe": 111,
+      "consume": 8,
+      "frost": 2,
+      "sow": 65,
+      "wear": 1
+    },
+    "labor": {
+      "popSeconds": 14400,
+      "workPct": 16.2,
+      "walkPct": 6.4,
+      "haulPct": 20,
+      "idlePct": 56.7,
+      "waitPct": 0.3,
+      "consumedFood": 356.4,
+      "byRoleTop": [
+        {
+          "role": "farm",
+          "workPct": 7.26,
+          "walkPct": 1.96,
+          "haulPct": 0,
+          "waitPct": 0,
+          "idlePct": 0
+        },
+        {
+          "role": "transport:plot",
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 5.13,
+          "waitPct": 0.06,
+          "idlePct": 0
+        },
+        {
+          "role": "lumber",
+          "workPct": 3.09,
+          "walkPct": 1.75,
+          "haulPct": 0,
+          "waitPct": 0.01,
+          "idlePct": 0
+        },
+        {
+          "role": "transport:clearing",
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 3.2,
+          "waitPct": 0.01,
+          "idlePct": 0
+        },
+        {
+          "role": "transport:mine",
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 3.01,
+          "waitPct": 0.01,
+          "idlePct": 0
+        },
+        {
+          "role": "transport:lumber",
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 3,
+          "waitPct": 0.02,
+          "idlePct": 0
+        },
+        {
+          "role": "mine",
+          "workPct": 1.2,
+          "walkPct": 0.64,
+          "haulPct": 0,
+          "waitPct": 0,
+          "idlePct": 0
+        },
+        {
+          "role": "clear:rock",
+          "workPct": 1.34,
+          "walkPct": 0.45,
+          "haulPct": 0,
+          "waitPct": 0,
+          "idlePct": 0
+        },
+        {
+          "role": "clear:tree",
+          "workPct": 0.31,
+          "walkPct": 0.63,
+          "haulPct": 0,
+          "waitPct": 0,
+          "idlePct": 0
+        },
+        {
+          "role": "transport:quarry",
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.92,
+          "waitPct": 0.01,
+          "idlePct": 0
+        },
+        {
+          "role": "input:house",
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.78,
+          "waitPct": 0.15,
+          "idlePct": 0
+        },
+        {
+          "role": "construction-supply:granary",
+          "workPct": 0,
+          "walkPct": 0,
+          "haulPct": 0.73,
+          "waitPct": 0,
+          "idlePct": 0
+        }
+      ],
+      "heatBurn": 42.84,
+      "fuelShortSeconds": 10.1,
+      "toolWearLoss": 1
+    },
+    "land": {
+      "usable": 435,
+      "buildingFootprint": 103,
+      "roadsBuilt": 40,
+      "occupied": 143,
+      "totalUtilizationPct": 32.9,
+      "footprintByType": {
+        "hall": 9,
+        "plot": 33,
+        "lumber": 4,
+        "woodcutter": 4,
+        "gather": 4,
+        "house": 20,
+        "mine": 4,
+        "granary": 8,
+        "mill": 4,
+        "blacksmith": 4,
+        "bakery": 9
+      },
+      "unusedPct": 67.1
+    },
+    "buildings": {
+      "hall": 1,
+      "plot": 33,
+      "lumber": 1,
+      "woodcutter": 1,
+      "gather": 1,
+      "house": 5,
+      "mine": 1,
+      "granary": 2,
+      "mill": 1,
+      "blacksmith": 1,
+      "bakery": 1
+    }
+  }
+]
