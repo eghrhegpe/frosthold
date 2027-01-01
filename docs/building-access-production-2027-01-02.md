@@ -48,7 +48,7 @@
 - `node tests/economy-conservation.mjs --quick`：`70/70 passed`（43 boots）。
 - 相关回归：`path-priority 3/3`、`site-spatial-facts 3/3`、`production-facts 7/7`、`production-readiness 10/10`、`depot-wide-guard 4/4`、`depot-ring 12/12`、`demolition-rule 6/6`、`housing-info 6/6`、`production-target-projection 3/3`、`forest-space-index 4/4`、`challenge-contracts 6/6`、`test-plan 67/67`。
 - `node tests/core.mjs --parallel-core`：`CORE SUMMARY: 527/527 passed`（425 fresh sims，171811 ms）。
-- `node build.mjs --check`：87 个模块一致（1,067,661 字节）。
+- `node build.mjs --check`：87 个模块一致（1,067,710 字节）。
 
 ### 与上游合并后的 core 基线（含一处上游回归修复）
 
