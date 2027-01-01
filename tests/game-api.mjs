@@ -282,7 +282,7 @@ test('GA8 所有动作类型可从 legalActions 发现，允许的动作可执�
   const { api } = bootGame(11);
   assert.equal(api.execute(buildAction(api, 'gather')).ok, true);
   assert.equal(api.advance(300).ok, true);
-  const expected = ['build', 'setActive', 'setPriority', 'demolish', 'setStaff', 'setStopAt', 'setFieldCrop', 'setFallow', 'setFieldAuto', 'setForestOption', 'setForestSpecies', 'setRoleCap', 'setWorkOption', 'advance'];
+  const expected = ['build', 'setActive', 'setPriority', 'demolish', 'setStaff', 'setStopAt', 'setFieldCrop', 'setFallow', 'setFieldAuto', 'setForestOption', 'setForestSpecies', 'setRoleCap', 'setWorkOption', 'coverFrost', 'advance'];
   const la = api.legalActions({ sites: false });
   for (const type of expected) assert.ok(la.actions.some(a => a.type === type), `动作目录缺少 ${type}`);
   for (const a of la.actions) {

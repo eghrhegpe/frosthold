@@ -149,6 +149,12 @@ test('forest food capacity selected and cannot be green with truncated results',
  const full=[1,2,3,4,5,6,7].map(n=>'PASS FC'+n+' exact').join('\n')+'\nFOREST-FOOD-CAPACITY 7/7';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS FC5 exact','')));
 });
+test('formal frost rules selected and truncated result rejected',()=>{
+ const cmd=['node','tests/verify_frost_r5.mjs'];must([cmd[1]],['rules']);
+ assert.ok(matrix.groups.find(g=>g.id==='rules').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=Array.from({length:52},(_,i)=>'PASS F'+(i%7)+'.1 receipt '+i).join('\n')+'\nFrost R5 verification: 52 passed, 0 failed';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS F0.1 receipt 0\n','')));
+});
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-plan-'));
 try{
  const git=(...a)=>execFileSync('git',a,{cwd:tmp,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(tmp,f)),{recursive:true});fs.writeFileSync(path.join(tmp,f),s);};const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};git('init');write('src/12-p2-tools.js','old');write('docs/readme.md','old');const h1=commit();const first=dependencies(tmp);

@@ -1,7 +1,7 @@
-"""S32: Phase 4.3 experimental early-frost damage (frostExperiment flag).
+"""S32: Formal early-frost damage.
 
 Reuses 19-almanac's frost_warning banner/ledger and p2.onStep; no parallel disaster
-system. Default-off must leave the simulation and overview unchanged; when enabled,
+system. The default world already has this rule:
 the warning window is followed by a deterministic frost hit, uncovered standing
 crops take a yield-loss marker, and the wood cover action protects a bed.
 
@@ -9,13 +9,13 @@ Files under test: src/24-frost.js, src/19-almanac.js, src/50-world-step.js,
 src/16-fields.js, src/60-persistence-loop.js, src/70-pages.js.
 
 Locks:
-  S32.1 default off: crossing the frost time logs no frost_damage and shows no
+  S32.1 default rule: crossing the frost time logs one frost_damage and shows no
         cover action; overview keeps exactly 6 .statCard.
-  S32.2 enabled: warning ledger + cover button; clicking cover spends wood and
+  S32.2 default warning: warning ledger + cover button; clicking cover spends wood and
         records frost_cover with crop.covered=true.
   S32.3 a second uncovered bed takes frostLoss at the hit time; frost_damage is
         logged once and the post-hit banner explains the reduction; 6 cards intact.
-  S32.4 save/reload keeps the experiment flag, fired state and bed frostLoss.
+  S32.4 save/reload keeps the rules version, fired state and bed frostLoss.
   S32.5 no page errors.
 """
 from audit import check, open_game, launch
@@ -42,6 +42,7 @@ def _clear_crops(page):
     """Remove any naturally sown starter crops so bed counts are deterministic."""
     return page.evaluate(r"""() => {
       const F = window.__frost;
+      for (const v of F.villagers) v.readyAt=1e9;
       for (const b of F.buildings) {
         if (b.type === 'plot' || b.type === 'farm') {
           b.sown = []; b.sownYears = [];
@@ -85,9 +86,9 @@ def _plot_at(page, x, z):
 
 
 def scenario(pw, url):
-    print("\n=== S32 early-frost experiment: warning -> cover -> damage ===")
+    print("\n=== S32 formal early frost: warning -> cover -> damage ===")
 
-    # ---- S32.1 default off: no damage, no cover UI, 6 cards -------------------
+    # ---- S32.1 default frost: damage, closed coverage window, 6 cards -------------------
     b, ctx = launch(pw)
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0 }")
@@ -97,25 +98,27 @@ def scenario(pw, url):
       const F = window.__frost;
       F.seasonIndex = 2; F.seasonTime = 82; F.resources.firewood = 30;
       F.step(0.05);
-      F.fast(6); // 82 -> 88, crosses the experimental 86s hit time while disabled
+      F.fast(6); // 82 -> 88, crosses the formal 86s hit time
     }""")
-    off = page.evaluate(r"""() => ({
-      exp: window.__frost.resources.frostExperiment,
+    first = page.evaluate(r"""() => ({
+      version: window.__frost.resources.frost.rulesVersion,
+      oldFlag: Object.hasOwn(window.__frost.resources,"frostExperiment"),
       damage: window.__frost.resources.eventLog.filter(e => e.type === 'frost_damage').length,
       cover: window.__frost.resources.eventLog.filter(e => e.type === 'frost_cover').length,
       bedLoss: (window.__frost.buildings.find(q => q.frostLoss) || {}).frostLoss || null,
     })""")
     ov0 = _overview(page)
-    check("S32.1 default-off crossing frost time logs no damage/cover and shows no cover button; 6 cards",
-          placed["ok"] and off["exp"] is False and off["damage"] == 0 and off["cover"] == 0
-          and off["bedLoss"] is None and len(ov0["frostBtns"]) == 0 and ov0["statCards"] == 6,
-          {"placed": placed, "off": off, "btns": ov0["frostBtns"], "cards": ov0["statCards"]})
+    check("S32.1 default crossing frost time logs one damage, no cover and closes button; 6 cards",
+          placed["ok"] and first["version"] == 1 and first["oldFlag"] is False and first["damage"] == 1 and first["cover"] == 0
+          and first["bedLoss"] and near_loss(first["bedLoss"].get("0")) and len(ov0["frostBtns"]) == 0 and ov0["statCards"] == 6,
+          {"placed": placed, "default": first, "btns": ov0["frostBtns"], "cards": ov0["statCards"]})
     page.close()
+    ctx.close()
 
-    # ---- S32.2 enabled: warning + cover action -------------------------------
+    # ---- S32.2 default warning: warning + cover action -------------------------------
+    ctx = b.new_context(viewport={"width": 1280, "height": 800})
     page2, errs2, logs2 = open_game(ctx, url)
     page2.evaluate("() => { window.__frost.gameSpeed = 0 }")
-    page2.evaluate("() => { window.__frost.resources.frostExperiment = true }")
     _clear_crops(page2)
     a = _place_ripe_plot(page2)
     page2.evaluate(r"""() => {
@@ -131,7 +134,7 @@ def scenario(pw, url):
     }""")
     ov1 = _overview(page2)
     cover_btn = next((x for x in ov1["frostBtns"] if x["act"] == "cover"), None)
-    check("S32.2a enabled autumn warning shows exactly one cover button with cost",
+    check("S32.2a default autumn warning shows exactly one cover button with cost",
           a["ok"] and warn["warn"] == 1 and cover_btn is not None and not cover_btn["disabled"]
           and "1 畦" in cover_btn["text"] and "耗 1 木" in cover_btn["text"],
           {"a": a, "warn": warn, "btns": ov1["frostBtns"]})
@@ -182,11 +185,11 @@ def scenario(pw, url):
           banner is not None and "减产" in banner and ov2["statCards"] == 6,
           {"banner": banner, "cards": ov2["statCards"]})
 
-    # ---- S32.4 persistence: flag + fired + bed loss survive reload ------------
+    # ---- S32.4 persistence: rules version + fired + bed loss survive reload ------------
     page2.evaluate("() => window.__frost.save()")
     saved_raw = page2.evaluate(r"""() => {
       const raw = JSON.parse(localStorage.getItem('frosthold-three-save'));
-      return {exp: raw.resources.frostExperiment, fired: raw.resources.frost?.fired,
+      return {version: raw.resources.frost.rulesVersion, oldFlag:Object.hasOwn(raw.resources,"frostExperiment"), fired: raw.resources.frost?.fired,
               frostLoss: raw.buildings.map(b => b.frostLoss).filter(Boolean),
               covered: raw.buildings.map(b => b.sown?.[0]?.covered).filter(Boolean)};
     }""")
@@ -196,12 +199,12 @@ def scenario(pw, url):
     kept = page3.evaluate(r"""() => {
       const F = window.__frost;
       const lossBeds = F.buildings.filter(b => b.frostLoss).map(b => b.frostLoss[0]);
-      return {exp: F.resources.frostExperiment, fired: F.resources.frost?.fired,
+      return {version: F.resources.frost.rulesVersion, oldFlag:Object.hasOwn(F.resources,"frostExperiment"), fired: F.resources.frost?.fired,
               lossBeds, covered: F.buildings.some(b => b.sown?.[0]?.covered)};
     }""")
-    check("S32.4 save/reload keeps experiment flag, fired year and frostLoss marker",
-          saved_raw["exp"] is True and saved_raw["fired"] and len(saved_raw["frostLoss"]) == 1
-          and kept["exp"] is True and kept["fired"] and abs(kept["lossBeds"][0] - 0.5) < 0.01
+    check("S32.4 save/reload keeps formal rules version, fired year and frostLoss marker",
+          saved_raw["version"] == 1 and saved_raw["oldFlag"] is False and saved_raw["fired"] and len(saved_raw["frostLoss"]) == 1
+          and kept["version"] == 1 and kept["oldFlag"] is False and kept["fired"] and abs(kept["lossBeds"][0] - 0.5) < 0.01
           and kept["covered"] is True,
           {"saved": saved_raw, "kept": kept})
 

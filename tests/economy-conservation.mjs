@@ -495,7 +495,7 @@ for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus 
   if(!site||Math.hypot(site.x-v.x,site.z-v.z)>8)throw Error('market coverage fixture missing');
   sim.seedBuild('market',site.x,site.z);const market=sim.buildings.at(-1);
   const vendor=sim.villagers[2];market.workers=[vendor];vendor.job=market;vendor.state='working';vendor.wait=-1000;
-  sim.resources.frostExperiment=true;b.frostLoss={0:.5};
+  b.frostLoss={0:.5};
  }
  const eta=TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*tools/2, expected=+((crop==='barley'?6:5)*(bonus?1.05*.5:1)).toFixed(2);
  const actualEta=sim.p2.tools.mult(), actualMarket=sim.marketYieldFactor(v), actualUsers=sim.p2.tools.actual();

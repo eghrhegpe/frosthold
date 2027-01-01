@@ -70,10 +70,8 @@ function stepWorld(dt){
  try{
  growFields(dt);
  seasonTime+=dt;
- // Phase 4.3 实验早霜：仅 resources.frostExperiment===true 时由 24-frost.js 结算；
- // 默认关闭时连函数调用都不发生，数值/随机流/golden 不变。大跳步跨过降霜时刻也能在
- // 换季清作物（advanceSeason→frostFields）之前标记减产。
- if(p2.frost&&typeof p2.frost.enable==='function'&&p2.frost.enable()&&typeof p2.frost.check==='function')p2.frost.check();
+ // 正式早霜：秋季跨过降霜时刻后、冬季清作物前结算一次；旧档保护由模块自己判断。
+ if(seasonIndex===2)p2.frost.check();
  gameTime+=dt;
  const winter=seasonIndex===3;
  p2.food.consume(villagers.length*dt*(winter?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther),'daily'); // reason 标签只供 17-causal-ledger 记账，不参与数值

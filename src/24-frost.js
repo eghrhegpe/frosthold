@@ -1,12 +1,12 @@
-// ===== Phase 4.3 实验原型：早霜冻害（复用 19-almanac 的 frost_warning 与 p2 账本/步进）=====
+// ===== 正式季节规则：早霜冻害（复用 19-almanac 的 frost_warning 与 p2 账本/步进）=====
 // 契约来源：docs/banished-remake-plan.md Phase 4.3；_analysis/r5-frost.md。
 //
 // 设计边界（反臃肿）：
 //   - 不新建灾害/事件/账本框架。预警仍由 19-almanac.js 在秋末最后 10 秒产生（frost_warning），
 //     本文件只在预警窗口结束后把「减产」落到作物上，并通过 p2.registerLedgerType 注册
 //     frost_damage / frost_cover 两个账本类型。
-//   - 核心模拟默认关闭：resources.frostExperiment !== true 时，本文件所有函数立即返回，
-//     不改变数值、随机流、存档结构与 golden；50-world-step.js 的霜检调用也由开关门控。
+//   - 正式规则：自由经营和挑战共享同一时序。仅迁移历史未启用档的当前秋季，
+//     不追溯伤害当时无此规则的作物；下一个秋季自动使用正式规则。
 //   - 固定时序、确定性：不调用 Math.random/rnd()。秋末 seasonTime>=FROST_HIT_AT（默认 86s，
 //     即 80s 预警后 6 秒）对仍在地里、未覆盖的作物按 FROST_LOSS 比例减产；当季只结算一次。
 //
@@ -21,9 +21,9 @@
 // 总览横幅由 19-almanac.js 通过 p2.frost.warningText / p2.frost.bannerActions 两个钩子渲染，
 // 不新增 .statCard。
 //
-// 存档：resources.frostExperiment / resources.frost 随 resources 整体入档；b.frostLoss 是
+// 存档：resources.frost 随 resources 整体入档，旧 frostExperiment 仅由 onLoad 迁移；b.frostLoss 是
 // 建筑级字段，已在 60-persistence-loop.js 的 buildings 序列化白名单中补登；crop.covered
-// 随 sown 作物对象自动入档。旧档缺字段由 p2.ensureResource + p2.onLoad 回填。
+// 随 sown 作物对象自动入档。旧档缺字段由 p2.onLoad 回填。
 
 const FROST_CONFIG = {
   hitAt: 86,                 // 秋末第 86 秒降霜（预警 80s 起，提前 6 秒）；与 ALMANAC_FROST_WARN_AT=80 配合
@@ -31,19 +31,20 @@ const FROST_CONFIG = {
   coverWoodPerBed: 1,        // 每畦覆盖保温消耗的木材
 };
 
-function frostEnabled(){
-  return typeof resources!=='undefined' && resources && resources.frostExperiment===true;
+const FROST_RULES_VERSION=1;
+function frostSkippedThisAutumn(){
+  return seasonIndex===2&&resources.frost?.skipYear===year;
 }
 function frostState(){
-  if(!resources.frost || typeof resources.frost!=='object') resources.frost={};
+  if(!resources.frost || typeof resources.frost!=='object' || Array.isArray(resources.frost)) resources.frost={rulesVersion:FROST_RULES_VERSION};
   const f=resources.frost;
-  if(!f.fired || typeof f.fired!=='object') f.fired={};
+  if(!f.fired || typeof f.fired!=='object' || Array.isArray(f.fired)) f.fired={};
   if(typeof f.lastHit!=='object'||f.lastHit===null) f.lastHit=null;
   return f;
 }
 function frostHasHit(){
   const f=resources.frost;
-  return !!(f && f.fired && f.fired[year]);
+  return !!(f && f.fired && Object.hasOwn(f.fired,year));
 }
 
 // 只读枚举：仍在地里（heat!=null）的作物畦。与 19-almanac.almanacStandingCrops 同口径，
@@ -60,16 +61,15 @@ function frostStandingBeds(){
 }
 // 预警期可覆盖的畦：在田、未覆盖、尚未降霜。
 function frostCoverableBeds(){
-  if(seasonIndex!==2 || seasonTime<ALMANAC_FROST_WARN_AT || seasonTime>=FROST_CONFIG.hitAt) return [];
+  if(seasonIndex!==2 || seasonTime<ALMANAC_FROST_WARN_AT || seasonTime>=FROST_CONFIG.hitAt || frostSkippedThisAutumn() || frostHasHit()) return [];
   return frostStandingBeds().filter(({crop})=>!crop.covered);
 }
 
 // 实际降霜结算。幂等：同一游戏年只结算一次（fired[year]）。
 // 返回 {damaged,covered,loss}；无作物或已结算时返回 null。
 function frostApplyDamage(){
-  if(!frostEnabled()) return null;
+  if(seasonIndex!==2 || seasonTime+1e-8<FROST_CONFIG.hitAt || frostSkippedThisAutumn() || frostHasHit()) return null;
   const f=frostState();
-  if(f.fired[year]) return null;
   const loss=FROST_CONFIG.loss;
   let damaged=0, covered=0;
   for(const {b,i,crop} of frostStandingBeds()){
@@ -102,35 +102,38 @@ function frostApplyDamage(){
 
 // 50-world-step.js 在每个季节分段推进后、换季前调用；大跳步跨过时也能在入冬清作物前结算。
 function frostCheck(){
-  if(!frostEnabled()) return;
-  if(seasonIndex!==2) return;
-  if(seasonTime<FROST_CONFIG.hitAt) return;
+  if(seasonIndex!==2 || seasonTime+1e-8<FROST_CONFIG.hitAt) return;
   frostApplyDamage();
 }
 
-// 玩家覆盖保温：预警窗口内、降霜前，按畦扣木材；木材不足整体不执行（不部分扣减）。
+// 同一只读报价供玩家 UI 和 GameAPI。无有效窗口、旧档保护、已结算或无目标均不可消费木料。
+function frostCoverQuote(){
+  const beds=frostCoverableBeds().length,wood=beds*FROST_CONFIG.coverWoodPerBed;
+  let reason='',code='';
+  if(frostSkippedThisAutumn()){code='legacySeason';reason='本秋沿用旧档规则，不追溯早霜；下年正式生效。';}
+  else if(seasonIndex!==2||seasonTime<ALMANAC_FROST_WARN_AT||seasonTime>=FROST_CONFIG.hitAt||frostHasHit()){
+    code='outsideWindow';reason='仅秋末预警至早霜前可覆盖。';
+  }else if(!beds){code='noBeds';reason='没有尚未覆盖的在田作物。';}
+  else if(!woodPolicy.canSpend(wood)){code='shortage';reason=`可用木材不足，覆盖 ${beds} 畦需要 ${wood} 木材。`;}
+  return {allowed:!code,code,reason,beds,wood};
+}
+// 玩家覆盖保温：一次性核对实际作物和可用木；报价未通过则无任何物料/账本变动。
 function frostCover(){
-  if(!frostEnabled()) return;
+  const q=frostCoverQuote();
+  if(!q.allowed)return {ok:false,error:q.reason,code:q.code};
   const beds=frostCoverableBeds();
-  if(beds.length<=0) return;
-  const cost=beds.length*FROST_CONFIG.coverWoodPerBed;
-  if(!woodPolicy.spend(cost)){
-    if(typeof message==='function') message(`可用木材不足，覆盖 ${beds.length} 畦作物需要 ${cost} 木材。`);
-    return;
-  }
-
+  if(beds.length!==q.beds||!woodPolicy.spend(q.wood))return {ok:false,error:'覆盖条件已变化或可用木材不足。',code:'shortage'};
   for(const {crop} of beds) crop.covered=true;
   try{
-    p2LedgerPush('frost_cover','frost_cover',{amount:beds.length,cost});
+    p2LedgerPush('frost_cover','frost_cover',{amount:beds.length,cost:q.wood});
   }catch(e){ /* 账本不可用不影响模拟 */ }
-  if(typeof save==='function') save();
-  if(typeof renderPage==='function') renderPage();
+  return {ok:true,result:{beds:beds.length,woodSpent:q.wood}};
 }
 
 // ── 收获减产因子：由 12-p2-tools 的 p2.fieldYieldMult 显式乘入，只对本季被霜标记的畦生效 ──
 function frostYieldFactor(v,b){
   try{
-    if(frostEnabled() && v && b && isField(b) && v.bed!=null && b.frostLoss){
+    if(v && b && isField(b) && v.bed!=null && b.frostLoss){
       const loss=b.frostLoss[v.bed];
       if(typeof loss==='number' && loss>0 && loss<1){
         // 收获结算发生在 sown[bed]=null 之后；标记在此消费，避免重复乘算。
@@ -142,34 +145,34 @@ function frostYieldFactor(v,b){
   return 1;
 }
 
-// ── 总览横幅钩子（19-almanac.js 在预警文案处调用；关闭时返回 null/''，原文案逐字保留）──
+// ── 总览横幅：明确早霜与入冬两个不同截止点 ──
 function frostWarningText(){
-  if(!frostEnabled() || seasonIndex!==2) return null;
-  if(!frostHasHit()) return null;
+  if(seasonIndex!==2 || seasonTime<ALMANAC_FROST_WARN_AT) return null;
+  if(frostSkippedThisAutumn())return '本秋沿用旧档规则，不触发早霜减产；入冬仍未收作物全损。明年早霜正式生效。';
+  if(!frostHasHit())return `早霜预警 · 约 ${Math.max(0,Math.ceil(FROST_CONFIG.hitAt-seasonTime))} 秒后未覆盖作物减产 ${Math.round(FROST_CONFIG.loss*100)}%，入冬未收仍全损。`;
   const last=resources.frost && resources.frost.lastHit;
   const damaged=last?.damaged??0;
   const covered=last?.covered??0;
   const pct=Math.round(FROST_CONFIG.loss*100);
   if(damaged>0){
-    return `早霜已降临 · ${damaged} 畦未收作物减产 ${pct}%，尽快抢收；已覆盖的 ${covered} 畦不受影响。`;
+    return `早霜已降临 · ${damaged} 畦未收作物减产 ${pct}%，尽快抢收；已覆盖的 ${covered} 畦不受早霜影响；入冬未收仍全损。`;
   }
-  return `早霜已降临 · 已覆盖的 ${covered} 畦作物安然无恙。`;
+  return `早霜已降临 · 已覆盖的 ${covered} 畦未减产；入冬未收仍全损。`;
 }
 function frostBannerActions(){
-  if(!frostEnabled() || seasonIndex!==2) return '';
-  if(frostHasHit()) return '';
-  const beds=frostCoverableBeds();
-  if(beds.length<=0){
+  if(seasonIndex!==2 || seasonTime<ALMANAC_FROST_WARN_AT || seasonTime>=FROST_CONFIG.hitAt || frostSkippedThisAutumn() || frostHasHit()) return '';
+  const q=frostCoverQuote();
+  if(q.beds<=0){
     // 仍有在田作物但都已覆盖：给一句状态，不显示按钮。
     const standing=frostStandingBeds().length;
-    return standing>0 ? '<small style="display:block;margin-top:4px">在田作物均已覆盖保温，等待霜期过去。</small>' : '';
+    return standing>0 ? '<small style="display:block;margin-top:4px">在田作物均已覆盖保温，仍须入冬前抢收。</small>' : '';
   }
-  const cost=beds.length*FROST_CONFIG.coverWoodPerBed;
-  const can=woodPolicy.canSpend(cost);
+  const cost=q.wood;
+  const can=q.allowed;
   return `<div class="pageActions" style="margin-top:6px">
-      <button type="button" data-frost-action="cover"${can?'':' disabled'}>覆盖保温（${beds.length} 畦 · 耗 ${cost} 木）</button>
+      <button type="button" data-frost-action="cover"${can?'':' disabled'}>覆盖保温（${q.beds} 畦 · 耗 ${cost} 木）</button>
     </div>
-    <small style="display:block;margin-top:4px">降霜前覆盖可避免减产；每畦耗 ${FROST_CONFIG.coverWoodPerBed} 木材，霜后不可再覆盖。</small>`;
+    <small style="display:block;margin-top:4px">覆盖可避免本次早霜减产，每畦耗 ${FROST_CONFIG.coverWoodPerBed} 木材；霜后不可再覆盖，入冬未收仍全损。</small>`;
 }
 
 // 点击委托：与 19-almanac 的 data-almanac-action 监听并存（不 stopPropagation）。
@@ -179,7 +182,8 @@ if(typeof document!=='undefined' && document.addEventListener){
     if(!btn) return;
     if(btn.dataset.frostAction==='cover'){
       ev.preventDefault();
-      frostCover();
+      const r=uiGameAction({type:'coverFrost'});
+      if(r.ok){save();renderPage();}
     }
   });
 }
@@ -195,19 +199,22 @@ p2.registerLedgerType('frost_cover',{
   detail:ev=>`${ev.amount??0} 畦作物覆盖保温（耗木 ${ev.cost??0}）`,
 });
 
-// ── 读档回填：开关默认 false；frost 状态对象补 fired/lastHit；非严格布尔的旧值收敛为 false ──
-p2.ensureResource('frostExperiment',()=>false);
-p2.ensureResource('frost',()=>({fired:{},lastHit:null}));
+// 唯一正式规则：新开局无实验旗标。原 onLoad 钩子在存档季节/年份和建筑恢复后运行。
+// 旧 false、缺字段或非布尔值档，只保护已经开始且此前无早霜的当年秋季；
+// 历史 true 若已经经过降霜时刻却没有结算记录，同样不做读档追溯。已记录灾损不变。
+resources.frost={rulesVersion:FROST_RULES_VERSION,fired:{},lastHit:null};
 p2.onLoad(function(){
-  if(resources.frostExperiment!==true) resources.frostExperiment=false;
-  if(!resources.frost || typeof resources.frost!=='object') resources.frost={fired:{},lastHit:null};
-  if(!resources.frost.fired || typeof resources.frost.fired!=='object') resources.frost.fired={};
-  if(resources.frost.lastHit===undefined) resources.frost.lastHit=null;
+  const legacy=resources.frost?.rulesVersion!==FROST_RULES_VERSION||Object.hasOwn(resources,'frostExperiment');
+  const oldEnabled=resources.frostExperiment===true;
+  const f=frostState();
+  if(legacy&&seasonIndex===2&&!frostHasHit()&&(!oldEnabled||seasonTime>=FROST_CONFIG.hitAt))
+    f.skipYear=year;
+  f.rulesVersion=FROST_RULES_VERSION;
+  delete resources.frostExperiment;
 });
 
-// 测试/实验只读与操作入口（不暴露给自动流程写默认路径；开关只能由测试/存档显式打开）。
 p2.frost={
-  enable:frostEnabled,
+  quote:frostCoverQuote,
   config:FROST_CONFIG,
   state:frostState,
   hasHit:frostHasHit,
