@@ -17,7 +17,7 @@ function nearestWalkableCell(cx,cz,maxRadius=7){
  return null;
 }
 function travelCost(t){
- return buildingDefs[t.build?.type]?.walkCost??(t.road?.82:1);
+ return buildingDefs[t.build?.type]?.walkCost??(t.road?(t.roadStone?STONE_ROAD_TRAVEL_COST:.82):1);
 }
 function inField(x,z){
  return isField(grid[Math.floor(z+HALF_H)*GRID_W+Math.floor(x+HALF_W)]?.build);
@@ -26,11 +26,12 @@ function findPath(sx,sz,tx,tz){
  const toCell=(x,z)=>({x:clamp(Math.floor(x+HALF_W),0,GRID_W-1),z:clamp(Math.floor(z+HALF_H),0,GRID_H-1)});
  const rawS=toCell(sx,sz),rawG=toCell(tx,tz),s0=nearestWalkableCell(rawS.x,rawS.z),goal=nearestWalkableCell(rawG.x,rawG.z);
  if(!s0||!goal)return [];
- const key=(x,z)=>z*GRID_W+x,open=[{...s0,g:0,f:Math.abs(goal.x-s0.x)+Math.abs(goal.z-s0.z)}],came=new Map(),cost=new Map([[key(s0.x,s0.z),0]]),closed=new Set();
+ const hStep=hasStoneRoad?STONE_ROAD_TRAVEL_COST:.82;
+ const key=(x,z)=>z*GRID_W+x,open=[{...s0,g:0,f:hStep*(Math.abs(goal.x-s0.x)+Math.abs(goal.z-s0.z))}],came=new Map(),cost=new Map([[key(s0.x,s0.z),0]]),closed=new Set();
  while(open.length){open.sort((a,b)=>a.f-b.f);const n=open.shift(),nk=key(n.x,n.z);if(closed.has(nk))continue;
   if(n.x===goal.x&&n.z===goal.z){const path=[{x:n.x-HALF_W+.5,z:n.z-HALF_H+.5}];let cur=n;while(came.has(key(cur.x,cur.z))){cur=came.get(key(cur.x,cur.z));path.push({x:cur.x-HALF_W+.5,z:cur.z-HALF_H+.5})}return path.reverse()}
   closed.add(nk);
-  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!walkable(x,z)||closed.has(k))continue;const step=travelCost(grid[k]),ng=n.g+step;if(ng<(cost.get(k)??Infinity)){cost.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng,f:ng+.82*(Math.abs(goal.x-x)+Math.abs(goal.z-z))})}}
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!walkable(x,z)||closed.has(k))continue;const step=travelCost(grid[k]),ng=n.g+step;if(ng<(cost.get(k)??Infinity)){cost.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng,f:ng+hStep*(Math.abs(goal.x-x)+Math.abs(goal.z-z))})}}
  }
  return [];
 }
