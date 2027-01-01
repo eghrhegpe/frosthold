@@ -80,7 +80,9 @@ function findPath(sx,sz,tx,tz){
 // Multi-target Dijkstra: search once for the nearest reachable work tile.
 // The previous implementation ran a full A* separately for every perimeter tile;
 // several idle villagers doing that every simulation tick could stall the whole page.
-function reachableApproach(v,candidates,site=null,accept=null,scoreOf=null){
+// extraCostOf 只能返回非负的附加选择成本：总分 = pathCost + extraCost。因此 g <= 总分，
+// open 中最小 g 已大于当前最佳总分时可安全提前终止。需要负奖励/倍率评分时不要传入这里。
+function reachableApproach(v,candidates,site=null,accept=null,extraCostOf=null){
  // Only the clearing crew can cross its own unfinished footprint.
  function passable(x,z){
   if(walkable(x,z))return true;
@@ -103,9 +105,11 @@ function reachableApproach(v,candidates,site=null,accept=null,scoreOf=null){
   if(goals.has(nk)){
    const t=goals.get(nk),ap={...t,path:goalPath(n),pathCost:dist.get(nk)};
    if(!accept||accept(ap)){
-    if(!scoreOf)return ap;
-    const score=Number(scoreOf(ap));
-    if(Number.isFinite(score)&&(!best||score<best.score-1e-12))best={ap,score};
+    if(!extraCostOf)return ap;
+    const extra=Number(extraCostOf(ap));
+    if(!Number.isFinite(extra)||extra<0)throw new RangeError('reachableApproach extraCostOf must return a finite non-negative number');
+    const score=(Number(ap.pathCost)||0)+extra;
+    if(!best||score<best.score-1e-12)best={ap,score};
    }
   }
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=n.x+dx,z=n.z+dz,k=key(x,z);if(!passable(x,z)||closed.has(k))continue;const ng=n.g+(travelCost(grid[k]));if(ng<(dist.get(k)??Infinity)){dist.set(k,ng);came.set(k,{x:n.x,z:n.z});open.push({x,z,g:ng})}}

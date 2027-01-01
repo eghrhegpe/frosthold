@@ -437,7 +437,7 @@ function planLayer(geometry,count,opacity,order){
 }
 function showCells(tiles,color,handles=[]){
  tilesOverlay??=planLayer(new THREE.PlaneGeometry(.92,.92).rotateX(-Math.PI/2),GRID_W*GRID_H,.55,91);
- handlesOverlay??=planLayer(new THREE.RingGeometry(.16,.31,24).rotateX(-Math.PI/2),4,1,92);
+ handlesOverlay??=planLayer(new THREE.RingGeometry(.16,.31,24).rotateX(-Math.PI/2),64,1,92);
  const mat=new THREE.Matrix4(),ink=new THREE.Color();
  function draw(layer,items,tint){
   layer.count=0;
@@ -507,16 +507,25 @@ function updatePreview({x,z},why){
  const zone=typeof depotGeometry==='function'?depotGeometry().depot.map(k=>grid[k]):[];
  const critTiles=typeof depotCriticalDeliveryCells==='function'?depotCriticalDeliveryCells().map(k=>grid[k]):[];
  const inZone=new Set(zone),inCrit=new Set(critTiles);
+ // 建筑入口预览直接读取同一份生产事实：优先面青绿、备用面琥珀、地形/占用阻挡红，格上同时画入环。
+ const access=typeof buildingAccessFacts==='function'?buildingAccessFacts({type:mode,x,z,rot:rotation},'*'):null;
+ const accessCells=access&&access.hasAccessDef?access.cells:[];
+ const accessByKey=new Map(accessCells.map(c=>[c.gz*GRID_W+c.gx,c]));
+ const overlay=[...cells,...(mode==='mine'?grid.filter(t=>ironSite(t)&&!cells.includes(t)):[]),...zone,...critTiles];
+ const seen=new Set(overlay.map(t=>t&&t.z*GRID_W+t.x));
+ for(const c of accessCells){
+  const t=grid[c.gz*GRID_W+c.gx];
+  if(t&&!seen.has(c.gz*GRID_W+c.gx)){overlay.push(t);seen.add(c.gz*GRID_W+c.gx)}
+ }
  const tintCell=(t)=>{
+  const ac=accessByKey.get(t.z*GRID_W+t.x);
+  if(ac)return ac.blocked?planBad:ac.preferencePenalty>0?0xffc857:0x7dffd0;
   if(cells.includes(t))return why?planBad:(inCrit.has(t)?0xff9b42:planGood);
   if(inCrit.has(t))return 0xff9b42;
   if(inZone.has(t))return sealHit?planBad:0xffd94a;
   return mode==='mine'?planRock:planGood;
  };
- if(mode==='mine'){
-  const sites=grid.filter(t=>ironSite(t)&&!cells.includes(t));
-  showCells([...cells,...sites,...zone,...critTiles],tintCell);
- }else showCells([...cells,...zone,...critTiles],tintCell);
+ showCells(overlay,tintCell,accessCells.map(c=>grid[c.gz*GRID_W+c.gx]).filter(Boolean));
 }
 function planCorners({start:a,end:b}){
  if(samePoint(a,b))return [a];
@@ -606,6 +615,11 @@ function describePlan(plan,touch){
    if(impact)text+=' · '+impact;
    const crit=typeof depotCriticalDeliveryCells==='function'?depotCriticalDeliveryCells().length:0;
    if(crit)text+=' · 橙色关键交付格 '+crit+' 格';
+  }
+  if(preview&&typeof buildingAccessFacts==='function'&&typeof buildingAccessPreviewText==='function'){
+   const access=buildingAccessFacts({type:mode,x:end.x,z:end.z,rot:rotation},'*');
+   const accessText=buildingAccessPreviewText(access);
+   if(accessText)text+=' · '+accessText;
   }
  }
  rangeOverlay.visible=false;

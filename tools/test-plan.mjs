@@ -250,7 +250,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/food-forecast.mjs')){const rows=[...output.matchAll(/^PASS FF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4'&&[...output.matchAll(/^FOOD-FORECAST 4\/4$/gm)].length===1;}
  if(argv.includes('tests/site-spatial-facts.mjs')){const rows=[...output.matchAll(/^PASS S(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^SITE-SPATIAL-FACTS 3\/3$/gm)].length===1;}
  if(argv.includes('tests/production-facts.mjs')){const rows=[...output.matchAll(/^PASS PF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7'&&[...output.matchAll(/^PRODUCTION FACTS CONTRACTS 7\/7 passed$/gm)].length===1;}
- if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 5\/5$/gm)].length===1;}
+ if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 7\/7$/gm)].length===1;}
  if(argv.includes('experiments/access-point-selftest.mjs'))return /^ACCESS-POINT SELFTEST 7\/7$/m.test(output)&&[...output.matchAll(/^PASS A[1-7] /gm)].length===9;
  if(argv.includes('tests/warehouse-prototype.mjs'))return /^warehouse prototype mechanism tests passed$/m.test(output);
  if(argv.includes('tests/arena.mjs')){const rows=[...output.matchAll(/^PASS AR(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9,10'&&[...output.matchAll(/^ARENA-CONTRACTS 10\/10$/gm)].length===1;}

@@ -20,12 +20,14 @@ export function accessRuntimeSource() {
   return `(function(){
  if(globalThis.__buildingAccess)return;
  const cfg={mode:'off',building:'mill',points:[],fallbackPenalty:3};
- function normPoints(pts){return (Array.isArray(pts)?pts:[]).map(p=>({x:Number(p.x)||0,z:Number(p.z)||0,role:p.role||'cargo',roles:Array.isArray(p.roles)?p.roles.slice():null,penalty:Number.isFinite(Number(p.penalty))?Number(p.penalty):0}))}
+ function normPoints(pts){return (Array.isArray(pts)?pts:[]).map(p=>{const raw=p.preferencePenalty!==undefined?p.preferencePenalty:p.penalty;const pref=Number(raw);return {x:Number(p.x)||0,z:Number(p.z)||0,role:p.role||'cargo',roles:Array.isArray(p.roles)?p.roles.slice():null,preferencePenalty:Number.isFinite(pref)?Math.max(0,pref):0}})}
  function decorate(ap,kind){
   if(!ap)return null;
   ap._accessKind=kind;
-  ap._accessPenalty=Number.isFinite(Number(ap.penalty))?Number(ap.penalty):0;
-  ap._accessScore=(Number(ap.pathCost)||0)+ap._accessPenalty;
+  const pref=Number(Number.isFinite(Number(ap.preferencePenalty))?ap.preferencePenalty:(Number.isFinite(Number(ap.penalty))?ap.penalty:0));
+  ap._accessPreferencePenalty=pref;
+  ap._accessPenalty=pref;
+  ap._accessScore=(Number(ap.pathCost)||0)+pref;
   return ap;
  }
  function choose(b,v,mode,purpose,spotsOverride){
@@ -39,7 +41,7 @@ export function accessRuntimeSource() {
   const matched=new Set(geom.map(c=>c.gz*GRID_W+c.gx));
   const freeGeom=geom.filter(c=>freeStation(spots,c.x,c.z));
   const prefAp=decorate(reachableApproach(v,freeGeom,null,null,
-   a=>(Number(a.pathCost)||0)+(Number(a.penalty)||0)),'preferred');
+   a=>Number(Number.isFinite(Number(a.preferencePenalty))?a.preferencePenalty:a.penalty)||0),'preferred');
   if(mode==='C')return prefAp;
   if(mode==='B'){
    if(prefAp)return prefAp;
@@ -49,9 +51,9 @@ export function accessRuntimeSource() {
   if(mode==='D'){
    if(def.accessFallback===false)return prefAp;
    const fbPenalty=Number.isFinite(Number(def.accessFallbackPenalty))?Number(def.accessFallbackPenalty):Number(cfg.fallbackPenalty);
-   const other=freeAll.filter(c=>!matched.has(c.gz*GRID_W+c.gx)).map(c=>({...c,penalty:fbPenalty}));
+   const other=freeAll.filter(c=>!matched.has(c.gz*GRID_W+c.gx)).map(c=>({...c,preferencePenalty:fbPenalty,penalty:fbPenalty}));
    const fbAp=decorate(reachableApproach(v,other,null,null,
-    a=>(Number(a.pathCost)||0)+(Number(a.penalty)||0)),'fallback');
+    a=>Number(Number.isFinite(Number(a.preferencePenalty))?a.preferencePenalty:a.penalty)||0),'fallback');
    if(prefAp&&(!fbAp||prefAp._accessScore<=fbAp._accessScore+1e-12))return prefAp;
    return fbAp||prefAp||null;
   }
