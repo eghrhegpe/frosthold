@@ -1282,6 +1282,11 @@
       "reason": "food types/farm rules"
     },
     {
+      "match": "^src/14c-p2-fisher\\.js$",
+      "groups": ["budget","economy-quick","labor-ledger","api","persistence","site","browser-inspector","browser-food"],
+      "reason": "fishery geometry, actual seasonal cell spend, native saves and visible stats"
+    },
+    {
       "match": "^src/(14-|14b-)",
       "groups": [
         "budget",
@@ -2176,6 +2181,7 @@
     "src/13-p2-food-types.js",
     "src/14-p2-hunter.js",
     "src/14b-wildlife.js",
+    "src/14c-p2-fisher.js",
     "src/15-p2-wellbeing.js",
     "src/16-fields.js",
     "src/16-resource-policy.js",
