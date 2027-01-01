@@ -436,7 +436,37 @@ function compactRun(run){
  const periods=run.periods.map(({actorCounts,byRole,...p})=>({...p,workRoles:byRole}));
  return JSON.parse(JSON.stringify({...run,actualYears:years,samples,periods},(_,v)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*1000)/1000:v));
 }
+// Bounded read-back of the actual persisted research checkpoint. The original
+// continuous A arm issued no new player orders from t720 to t780. This replay
+// uses precisely the same no-order interval, compares observed t780 state and
+// first forged event, and then stops at actual warehouse delivery or t810.
+async function resumeCheckpoint(){
+ const prior=JSON.parse(fs.readFileSync(opts['resume-receipt'],'utf8')),r=prior.runs.find(r=>r.seed===11&&r.phaseEvidence?.strategy==='stone-first');
+ assert.ok(r&&r.actualElapsed===780&&prior.sourceTree===sourceTree,'checkpoint receipt/source mismatch');
+ assert.ok(!r.actions.some(a=>a.time>=720),'unexpected player activity in original continuation');
+ const {boot,sha}=await nativeBoot(r.mode,r.layout);assert.equal(sha,r.variantSourceSha256,'transformed engine mismatch');
+ const expected=r.phaseEvidence.checkpoint720,dir=path.resolve(opts['checkpoint-dir']);
+ function read(x){const raw=fs.readFileSync(path.join(dir,path.basename(x.file)));assert.equal(raw.length,x.bytes);assert.equal(createHash('sha256').update(raw).digest('hex'),x.sha256);return raw.toString('utf8');}
+ const raw=read(expected.native),full=JSON.parse(read(expected.snapshot)),ledger=makeLaborLedger({recipeObserver:observeHJob,sourceObserver:hSourceObserver});
+ const h=boot(11,{nativeRaw:raw,tutorial:false,ledger,variantPatch:s=>{s.policies.forage={perTreeSeasonYield:.5,perCellSeasonYield:1};}}),{api,sim,snapshot}=h;
+ const restored=snapshot.restore(full),comparison=snapshot.compare(full,snapshot.capture());assert.ok(restored.ok&&comparison.ok&&comparison.equal,'exact persisted H snapshot restore failed');
+ const rock={grid:sim.grid.filter(t=>t.type==='rock').map(t=>[t.x,t.z,t.frontierStoneCount,t.boulderIndices?.length]),cleared:[...sim.clearedRock].sort((a,b)=>a-b),excavations:sim.excavations.map(q=>({key:q.key,stone:q.stone??null,trees:q.trees??null}))};
+ assert.equal(createHash('sha256').update(JSON.stringify(rock)).digest('hex'),expected.liveRockSha256,'H terrain/active clearing signature');
+ function observed(){return {time:n(sim.gameTime),stock:resources(sim),population:sim.villagers.length,health:n(sim.resources.health),happiness:n(sim.resources.happiness),buildingSites:sim.buildings.map(b=>({id:b.id,type:b.type,x:b.x,z:b.z,progress:b.progress,inputs:{...b.inputs},materialsRequired:b.materialsRequired,materialsDelivered:b.materialsDelivered,active:b.active})),forage:sim.buildings.filter(b=>b.type==='gather').map(b=>sim.forageRangeStats(b)),forest:{mature:sim.treeRecords.filter(r=>!sim.removedTrees.has(r.id)).length,stumps:sim.stumps.size,saplings:sim.saplingIds.size},remainingSurfaceStone:sim.grid.filter(t=>t.type==='rock').reduce((n,t)=>n+t.frontierStoneCount,0),inTransit:sim.groundLots.map(l=>({kind:l.kind,amount:l.amount})),fuelLocal:sim.buildings.reduce((n,b)=>n+(b.inputs?.firewood||0),0)};}
+ const lotTrail=[],upper=Math.min(Number(opts.until||810),810);assert.ok(upper>=780,'resume must first recheck witnessed t780');let compared780=null,lastLotKey=null;
+ for(let steps=0;sim.gameTime<upper-1e-5;steps++){
+  assert.ok(api.advance(Math.min(.25,upper-sim.gameTime)).ok);
+  const lots=sim.groundLots.filter(l=>l.kind==='tool').map(l=>({id:l.id,amount:l.amount,kind:l.kind,source:l.source,worker:l.worker?sim.villagers.indexOf(l.worker):null,workerState:l.worker?.state??null,workerLot:l.worker?.lot?.id??null,workerCarry:l.worker?.carry??null,x:l.x,z:l.z}));
+  const key=JSON.stringify(lots.map(l=>[l.id,l.worker,l.workerState,l.workerCarry,l.workerLot]));if(key!==lastLotKey){lastLotKey=key;lotTrail.push({time:n(sim.gameTime),storedTools:sim.resources.tools,lots});}
+  if(Math.abs(sim.gameTime-780)<1e-5){const actual=observed(),old=r.phaseEvidence.end,differences=Object.keys(old).filter(k=>JSON.stringify(old[k])!==JSON.stringify(actual[k]));compared780={actual,sameObservedState:differences.length===0,differences};if(differences.length)break;}
+  if(sim.gameTime>=780-1e-5&&sim.deliveries.tools>0)break;
+ }
+ const report=ledger.result(),drop=report.events.find(e=>e.type==='drop'&&e.kind==='tool'),forge=report.events.find(e=>e.type==='recipe'&&e.job==='blacksmith'&&e.ok),arrival=report.events.find(e=>e.type==='delivery'&&e.kind==='tool'&&(e.deliveryDelta?.tools||0)>0);
+ const oldForge=r.phaseEvidence.productionReceipts.find(e=>e.job==='blacksmith'&&e.t>=720),forgeTimeEqual=!!(forge&&oldForge&&Math.abs(forge.t-oldForge.t)<1e-5),linkedLot=!!(drop&&arrival&&drop.lotId===arrival.id);
+ return {kind:'zero-resource-frontier-restored-tool-delivery-not-golden',base,sourceTree,variantSourceSha256:sha,priorHead:prior.base,checkpoint:expected,exactRestore:comparison.equal,rockSignatureEqual:true,playerActions:0,compared780,forgeTimeEqual,forge:forge?{time:forge.t,actual:forge.actual,expected:forge.expected,matched:forge.matched}:null,drop,lotTrail,arrival,linkedLot,actualElapsed:n(sim.gameTime),end:observed(),periods:report.periods.map(p=>({year:p.year,season:p.season,seconds:p.seconds,foodShortfallSeconds:p.foodShortfallSeconds,heatShortfallSeconds:p.heatShortfallSeconds,foodRequested:p.foodRequested,consumed:p.consumed,recipeFailures:p.recipeFailures,populationClosure:p.populationClosure,transport:p.byRole['transport:blacksmith']}))};
+}
 const runs=[];
+if(opts['resume-receipt'])console.log(JSON.stringify(await resumeCheckpoint(),null,2));else{
 for(const c of configurations){
  const {mode,seed}=c;
  try{const result=await trial(c);runs.push(compactRun(result));console.error(mode,seed,JSON.stringify({milestones:result.milestones,pop:result.endPopulation,end:result.end,health:result.endHealth,shortage:result.periods.reduce((n,p)=>n+p.foodShortfallSeconds,0)}));}
@@ -444,3 +474,4 @@ for(const c of configurations){
 }
 const stoneProbe=opts.rock==='1'||opts.suite==='1'?await rockProbe(11):null;
 console.log(JSON.stringify({stoneProbe,kind:opts['checkpoint-dir']?'zero-resource-frontier-native-checkpoint-tool-continuation-not-golden':opts['tool-frontier']==='1'?'zero-resource-frontier-tool-chain-not-golden':opts['layout-pairs']==='1'?'zero-resource-frontier-layout-pairs-not-golden':opts.policy==='field-first'?'zero-resource-frontier-layout-strategy-not-golden':'zero-resource-frontier-experiment-not-golden',base,sourceTree,designBasis:'e787c72bf47cc87720858bc0a847d89c941ba3ba',infrastructure:{implicitDepot:'existing central open-air fixed pile; no completed building/road supplied',hall:'zero-cost legal blueprint at gameTime zero; completed by native workers'},notes:['new-world source transformations only','rock pile counts and N unit labor aggregate; no partial entity depletion/save claim','camp costs zero but player must order, workers build it in 3.33s; paid permanent upgrade not yet modeled','H other population, hunger, weather/health, raids and transport unchanged; current tool recipe/storage behavior partly retained','all initial commodity stocks zero; all actions ordinary GameAPI, no direct work/resource writes'],runs},null,2));
+}
