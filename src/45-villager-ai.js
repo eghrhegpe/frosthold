@@ -578,7 +578,10 @@ function moveAlongPath(v,dt,speed){
  const final=v.pathIndex===v.path.length-1;
  const precision=final&&(v.state==='toBuild'||(v.state==='toWork'&&(v.job?.type==='lumber'||isField(v.job))));
  if(d<(precision?.005:.09)){
-  if(final)return true;
+  if(final){
+   if(WORK_STATION_CURRENT_STATES.includes(v.state)||WORK_STATION_PATH_STATES.includes(v.state))resetWorkStationIndex('arriveStation');
+   return true;
+  }
   const next=v.path[++v.pathIndex];
   v.tx=next.x;v.tz=next.z;
   return false;
@@ -681,7 +684,7 @@ function leaveStation(v){
  v.treeId=v.bed=null;
  if(v.job?.workers)v.job.workers=v.job.workers.filter(w=>w!==v);
 }
-function releaseVillager(v,retryDelay=0){markDispatchDirty('releaseVillager');invalidateDispatchRoleCounts();delete v.workCycleBasis;woodPolicy.cancelDelivery(v);if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
+function releaseVillager(v,retryDelay=0){resetWorkStationIndex('releaseVillager');markDispatchDirty('releaseVillager');invalidateDispatchRoleCounts();delete v.workCycleBasis;woodPolicy.cancelDelivery(v);if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 
 function roadJobApproach(job,v){
  const t=job?.t||(job?grid[job.z*GRID_W+job.x]:null);if(!t)return null;
@@ -708,10 +711,23 @@ function offerRoadJob(v){
 }
 function rockApproach(q,v){if(q.trees)return reachableApproach(v,[{x:q.t.wx,z:q.t.wz}],q.t.build);const gx=Math.floor(q.t.wx+HALF_W),gz=Math.floor(q.t.wz+HALF_H),cands=[],spots=workSpots(v);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=gx+dx,z=gz+dz;if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;const t=grid[z*GRID_W+x];if(t&&freeStation(spots,t.wx,t.wz))cands.push({x:t.wx,z:t.wz})}return reachableApproach(v,cands,q.t.build)}
 function assignProduction(v,region=null,recall=false,tried=null){
+ beginWorkStationBatch();
+ try{
  const jobs=productionQueue(v,tried,region);
+ const pruneEnabled=!(p2.jobPrune?.isDisabled?.()||p2.reachability?.isDisabled?.());
+ let startInfo=null;
  for(const {job,bed} of jobs){
   tried?.add(job);
-  const ap=job.type==='lumber'?lumberApproach(job,v):buildingApproach(job,v,'worker');
+  let ap;
+  if(job.type==='lumber'){
+   ap=lumberApproach(job,v);
+  }else if(pruneEnabled&&buildingAccessHasDef(job)){
+   if(!startInfo)startInfo=workerStartComponent(v);
+   ap=buildingWorkerApproachPruned(job,v,startInfo);
+  }else{
+   jobPruneStats.legacyCalls++;
+   ap=buildingApproach(job,v,'worker');
+  }
   if(recall&&(!ap?.path?.length||!interruptTask(v,'harvest')))continue;
   if(ap&&sendVillager(v,ap.x,ap.z,'toWork',job,ap.path)){
    job.workers.push(v);
@@ -725,6 +741,9 @@ function assignProduction(v,region=null,recall=false,tried=null){
  }
  if(jobs.length&&!recall){v.retryAt=gameTime+2;v.lastBlockReason='岗位周围没有可达的工作位置'}
  return false;
+ }finally{
+  endWorkStationBatch();
+ }
 }
 function continueFieldWork(v,b){
  leaveStation(v);

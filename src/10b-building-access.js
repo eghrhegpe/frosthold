@@ -105,9 +105,24 @@ function buildingAccessRawCells(b) {
 
 // 纯几何筛选：只返回该用途下建筑定义明确允许的交互格，并带上该用途的 preferencePenalty。
 // 返回对象仍保留所有 rules/roles，供旋转预览和 GameAPI 说明“这一格还能做什么”。
+// R4：同一建筑/朝向/坐标的入口几何与用途过滤结果在当前世界状态下可复用。
+// 旋转、移动、读档都会改变 b.x/b.z/b.rot 或产生新建筑对象；缓存只保存纯几何，
+// 不包含 walkable、工位占用、路径成本或村民状态。
+const buildingAccessCellsCache = new WeakMap();
 function buildingAccessCells(b, purpose) {
+  const rot = (((b.rot || 0) % 4) + 4) % 4;
+  const points = buildingDefs[b.type]?.accessPoints || null;
+  const signature = `${b.x}|${b.z}|${rot}|${GRID_W}x${GRID_H}`;
+  let entry = buildingAccessCellsCache.get(b);
+  if (!entry || entry.signature !== signature || entry.points !== points) {
+    entry = {signature, points, byPurpose: new Map()};
+    buildingAccessCellsCache.set(b, entry);
+  }
+  const purposeKey = purpose || '*';
+  const cached = entry.byPurpose.get(purposeKey);
+  if (cached) return cached;
+
   const raw = buildingAccessRawCells(b);
-  if (!raw.length) return [];
   const out = [];
   for (const cell of raw) {
     const matched = cell.rules.filter(r => matchAccessPurpose(r.role, purpose));
@@ -122,6 +137,7 @@ function buildingAccessCells(b, purpose) {
       penalty: preferencePenalty // 旧调用点兼容别名；语义同 preferencePenalty
     });
   }
+  entry.byPurpose.set(purposeKey, out);
   return out;
 }
 
@@ -207,8 +223,7 @@ function buildingAccessPreviewText(facts) {
 function buildingAccessChoose(b, v, purpose) {
   const cells = buildingAccessCells(b, purpose);
   if (!cells.length) return null;
-  const spots = workSpots(v);
-  const candidates = cells.filter(c => walkable(c.gx, c.gz) && freeStation(spots, c.x, c.z))
+  const candidates = cells.filter(c => walkable(c.gx, c.gz) && dispatchStationFree(c.x, c.z, v))
     .map(c => ({...c, preferencePenalty: Number(c.preferencePenalty) || 0, penalty: Number(c.preferencePenalty) || 0}));
   if (!candidates.length) return null;
   const ap = reachableApproach(v, candidates, null, null,

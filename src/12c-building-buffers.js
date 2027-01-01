@@ -137,6 +137,34 @@ function markDispatchDirty(source = 'other') {
 // full-villager crowd loops. Change it between steps, never mid-tick.
 p2.dispatchCache = { setDisabled: setDispatchCacheDisabled, isDisabled: () => _dispatchCacheDisabled,
   resetStats: resetDispatchCacheStats, stats: () => _dispatchCacheStats };
+
+// R4：首次派工入口剪枝的测试开关。默认启用共享入口事实；关闭后 assignProduction
+// 逐建筑走原始 buildingApproach/workSpots/reachableApproach 路径。
+const jobPruneStats = {
+  calls: 0,
+  legacyCalls: 0,
+  noAccessCells: 0,
+  noStartCell: 0,
+  inputCells: 0,
+  terrainRejected: 0,
+  componentRejected: 0,
+  stationRejected: 0,
+  eligibleCells: 0,
+  earlyNull: 0,
+  reachableCalls: 0,
+  reachableNull: 0,
+  reachableSuccess: 0,
+  stationChecks: 0,
+  stationBlocked: 0
+};
+let jobPruneDisabled = false;
+p2.jobPrune = {
+  setDisabled(disabled) { jobPruneDisabled = !!disabled; return jobPruneDisabled; },
+  setPruneDisabled(disabled) { return p2.jobPrune.setDisabled(disabled); },
+  isDisabled: () => jobPruneDisabled,
+  resetStats() { for (const k of Object.keys(jobPruneStats)) jobPruneStats[k] = 0; },
+  stats() { return {...jobPruneStats}; }
+};
 function memoDispatchRead(key, fn) {
   const cache = _dispatchReadCache;
   if (!cache || _dispatchCacheDisabled) return fn();
