@@ -4114,8 +4114,9 @@ simCount+=8;
   check('T47a 两个入口共用同一世界基线：林业默认补种、无 cutPlan 分叉、挑战新伐木场同默认',
     JSON.stringify(fp) === JSON.stringify(cp) && fp.forestry.defaultPlant === true && fp.forestry.cutPlan === undefined
     && fl.plant === true && cl.plant === true && fl.cut === true && cl.cut === true, { fp, cp, fl, cl });
-  check('T47b 两入口林食规则完全相同：每树 1.5、无单屋上限/首春禁采/派工预留/护树政策',
-    fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perBuildingSeasonCap === undefined
+  check('T47b 两入口林食规则完全相同：每树 0.75、每林格 2，无单屋上限/首春禁采/派工预留/护树政策',
+    fp.forage.perTreeSeasonYield === .75 && fp.forage.perCellSeasonYield === 2
+    && fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perCellSeasonYield === cp.forage.perCellSeasonYield && fp.forage.perBuildingSeasonCap === undefined
     && fp.forage.firstSeasonAvailable === undefined && fp.forage.reserveOnAssign === undefined
     && fp.forage.protectForageTrees === undefined, { fp: fp.forage, cp: cp.forage });
   check('T47c 两入口生产/劳动/仓储基线相同：无工具订单、无教学救济、无堆场原粮缓冲',
@@ -4165,9 +4166,10 @@ simCount+=8;
   const v = free.villagers[0];
   const key1 = free.year * 4 + free.seasonIndex;
   const ticket = free.forageTicket(b, v, 3);
-  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 1.5 且同树不重复占额',
+  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 0.75、每林格 2 且同树不重复占额',
     free.lesson === null && ticket.length > 0 && ticket.every(t => t.season === key1)
-    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= 1.5 + 1e-9
+    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= .75 + 1e-9
+    && pf.perTreeSeasonYield === .75 && pf.perCellSeasonYield === 2
     && pf.perBuildingSeasonCap === undefined && pf.reserveOnAssign === undefined && pf.protectForageTrees === undefined,
     { ticket: ticket.slice(0, 2), pf });
   const before = Object.values(free.regularForageUsed()).reduce((n, x) => n + x, 0);
@@ -4295,7 +4297,8 @@ simCount+=8;
   const takeC = [3, 1.5, 2].map(n => chal.regularForageTake(bC, n));
   check('T23 公共林食账本同机制同额度：无 lesson 也能采，首春/上限/预留/护树旧规则不存在',
     takeF.every((n, i) => Math.abs(n - takeC[i]) < 1e-9) && takeF[0] > 0
-    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= 1.5 + 1e-9)
+    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= .75 + 1e-9)
+    && free.SCENARIO.policies.forage.perTreeSeasonYield === .75 && free.SCENARIO.policies.forage.perCellSeasonYield === 2
     && free.SCENARIO.policies.forage.perBuildingSeasonCap === undefined && free.SCENARIO.policies.forage.firstSeasonAvailable === undefined
     && free.SCENARIO.policies.forage.reserveOnAssign === undefined && free.SCENARIO.policies.forage.protectForageTrees === undefined,
     { takeF, takeC });

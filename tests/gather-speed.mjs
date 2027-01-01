@@ -43,11 +43,11 @@ check('GS4 education+market',()=>{
  const f=fixture(1,true);const boosted=GY*1.2*1.05;assert.ok(f.sim.forageRangeStats(f.hut).seasonRemaining>=GY*1.26,'bonus fixture needs unexhausted forest capacity');const n=cycle(f);assert.equal(n,ticks(BASE/eta(1)));assert.ok(near(f.lot().amount,boosted));assert.ok(near(f.used(),f.lot().amount));console.log('GS RECEIPT',JSON.stringify({bonus:f.lot().amount,time:n*dt}));
 });
 check('GS5 partial tail, shared exhaustion, season reset',()=>{
- const f=fixture(1),a=f.sim.forestTrees(f.hut);let total=a.length*1.5;assert.ok(total>=GY);
+ const f=fixture(1),a=f.sim.forestTrees(f.hut),total=f.sim.forageRangeStats(f.hut).seasonCapacity;assert.ok(total>=GY);
  const peer={x:f.hut.x+.001,z:f.hut.z};assert.equal(f.sim.forestTrees(peer).length,a.length);
  assert.ok(near(f.sim.regularForageTake(peer,total-.7),total-.7));
  assert.ok(f.sim.forageLeft(f.hut));cycle(f);assert.ok(near(f.lot().amount,.7));assert.ok(near(f.used(),total));
- assert.equal(f.sim.forageLeft(peer),false);assert.ok(near(f.sim.regularForageTake(peer,GY),0));assert.ok(Object.values(f.sim.forageSeasonState().used).every(x=>x<=1.5+1e-8));
+ assert.equal(f.sim.forageLeft(peer),false);assert.ok(near(f.sim.regularForageTake(peer,GY),0));assert.ok(Object.values(f.sim.forageSeasonState().used).every(x=>x<=.75+1e-8));
  assert.ok(f.sim.save());assert.ok(f.sim.load());assert.equal(f.sim.forageLeft(peer),false);
  f.sim.setSeasonForWorkTest((f.sim.seasonIndex+1)%4);assert.ok(f.sim.forageLeft(peer));assert.equal(f.used(),0);
 });
