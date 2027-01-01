@@ -1,0 +1,3477 @@
+{
+  "kind": "tool-tau9-legal-zero-stock-10y-not-golden",
+  "generatedAt": "2027-01-01T16:43:34.468Z",
+  "base": {
+    "head": null
+  },
+  "policy": {
+    "sustainable": true,
+    "targetPopulation": 12,
+    "houseMinFood": 60,
+    "granaryUtil": 0.78,
+    "maxPlots": 24,
+    "fieldCoverageTrigger": 1200
+  },
+  "years": 10,
+  "runs": [
+    {
+      "seed": 11,
+      "years": [
+        {
+          "year": 1,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 0,
+          "minHealth": 40,
+          "minPhysicalFuel": 0,
+          "foodShortfallSeconds": 18.9,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 6.252776074688882e-11,
+          "counts": {
+            "work": 983.1,
+            "walk": 128.2,
+            "haul": 411.8,
+            "wait": 33.3,
+            "idle": 243.5,
+            "other": 0
+          }
+        },
+        {
+          "year": 2,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 0,
+          "minHealth": 51.1,
+          "minPhysicalFuel": 5.2,
+          "foodShortfallSeconds": 4.75,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 1.0231815394945443e-10,
+          "counts": {
+            "work": 1114.6,
+            "walk": 346.2,
+            "haul": 196.6,
+            "wait": 44.3,
+            "idle": 98.2,
+            "other": 0
+          }
+        },
+        {
+          "year": 3,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 6.16,
+          "minHealth": 66,
+          "minPhysicalFuel": 5.2,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 1.1164047464262694e-10,
+          "counts": {
+            "work": 1148.4,
+            "walk": 284.2,
+            "haul": 245.2,
+            "wait": 52.9,
+            "idle": 69.4,
+            "other": 0
+          }
+        },
+        {
+          "year": 4,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 26.08,
+          "minHealth": 70,
+          "minPhysicalFuel": 3.41,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 1.1505107977427542e-10,
+          "counts": {
+            "work": 1165.5,
+            "walk": 231,
+            "haul": 306.4,
+            "wait": 54.9,
+            "idle": 42.3,
+            "other": 0
+          }
+        },
+        {
+          "year": 5,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 2006.4,
+          "minPopulation": 5,
+          "minFood": 57.05,
+          "minHealth": 70,
+          "minPhysicalFuel": 6.15,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 8.597,
+          "heatBurn": 8.597,
+          "recipeFailures": 0,
+          "closure": 1.2505552149377763e-10,
+          "counts": {
+            "work": 1123.1,
+            "walk": 259.6,
+            "haul": 409.9,
+            "wait": 62.7,
+            "idle": 61,
+            "other": 90
+          }
+        },
+        {
+          "year": 6,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 2880,
+          "minPopulation": 8,
+          "minFood": 41.09,
+          "minHealth": 70,
+          "minPhysicalFuel": 9.8,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 8.64,
+          "heatBurn": 8.64,
+          "recipeFailures": 0,
+          "closure": 2.928572939708829e-10,
+          "counts": {
+            "work": 1254.1,
+            "walk": 657.4,
+            "haul": 771.7,
+            "wait": 77.2,
+            "idle": 119.7,
+            "other": 0
+          }
+        },
+        {
+          "year": 7,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 3434.85,
+          "minPopulation": 8,
+          "minFood": 40.83,
+          "minHealth": 70,
+          "minPhysicalFuel": 11.16,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 11.88,
+          "heatBurn": 11.88,
+          "recipeFailures": 0,
+          "closure": 3.333298081997782e-10,
+          "counts": {
+            "work": 1292.9,
+            "walk": 643.1,
+            "haul": 783.6,
+            "wait": 47.4,
+            "idle": 578.1,
+            "other": 89.8
+          }
+        },
+        {
+          "year": 8,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 4613.75,
+          "minPopulation": 11,
+          "minFood": 21.51,
+          "minHealth": 70,
+          "minPhysicalFuel": 13.28,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 15.12,
+          "heatBurn": 15.12,
+          "recipeFailures": 0,
+          "closure": 3.155946615152061e-10,
+          "counts": {
+            "work": 1375.7,
+            "walk": 898.6,
+            "haul": 851.1,
+            "wait": 44.1,
+            "idle": 1354.5,
+            "other": 89.8
+          }
+        },
+        {
+          "year": 9,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 5040,
+          "minPopulation": 14,
+          "minFood": 0,
+          "minHealth": 49.5,
+          "minPhysicalFuel": 18.16,
+          "foodShortfallSeconds": 2.3,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 15.12,
+          "heatBurn": 15.12,
+          "recipeFailures": 0,
+          "closure": 1.6916601452976465e-10,
+          "counts": {
+            "work": 1509.7,
+            "walk": 889.3,
+            "haul": 985,
+            "wait": 44.7,
+            "idle": 1611.4,
+            "other": 0
+          }
+        },
+        {
+          "year": 10,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 5040,
+          "minPopulation": 14,
+          "minFood": 25.37,
+          "minHealth": 67,
+          "minPhysicalFuel": 15.04,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 15.12,
+          "heatBurn": 15.12,
+          "recipeFailures": 0,
+          "closure": 1.127773430198431e-10,
+          "counts": {
+            "work": 1511.4,
+            "walk": 923.7,
+            "haul": 1021.8,
+            "wait": 48.1,
+            "idle": 1535.1,
+            "other": 0
+          }
+        }
+      ],
+      "horizon": 3600,
+      "policy": {
+        "sustainable": true,
+        "targetPopulation": 12,
+        "houseMinFood": 60,
+        "granaryUtil": 0.78,
+        "maxPlots": 24,
+        "fieldCoverageTrigger": 1200
+      },
+      "initial": {
+        "resources": {
+          "food": 0,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 0,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 0,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "hallProgress": 0,
+        "pop": 5,
+        "trees": 118,
+        "rock": 28
+      },
+      "bootstrapEnd": {
+        "time": 360,
+        "resources": {
+          "food": 11.68,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 3,
+          "stone": 5,
+          "firewood": 10,
+          "tools": 0,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "tools": 0,
+        "firewood": 10,
+        "buildings": [
+          {
+            "type": "hall",
+            "progress": 1
+          },
+          {
+            "type": "gather",
+            "progress": 1
+          },
+          {
+            "type": "plot",
+            "progress": 1
+          },
+          {
+            "type": "woodcutter",
+            "progress": 1
+          },
+          {
+            "type": "lumber",
+            "progress": 1
+          }
+        ]
+      },
+      "first": {
+        "gatherComplete": {
+          "time": 4.25,
+          "id": 2
+        },
+        "food": {
+          "time": 19,
+          "amount": 1,
+          "health": 40.03
+        },
+        "hallComplete": {
+          "time": 28.75,
+          "id": 1
+        },
+        "wood": {
+          "time": 56.5,
+          "amount": 1,
+          "health": 52.3
+        },
+        "plotComplete": {
+          "time": 80.25,
+          "id": 3
+        },
+        "woodcutterComplete": {
+          "time": 161.75,
+          "id": 4
+        },
+        "firewood": {
+          "time": 195.75,
+          "amount": 8,
+          "health": 59.907
+        },
+        "lumberComplete": {
+          "time": 271.5,
+          "id": 5
+        },
+        "stone": {
+          "time": 309.5,
+          "amount": 1,
+          "health": 69.966
+        },
+        "mineComplete": {
+          "time": 1170,
+          "id": 11
+        },
+        "ore": {
+          "time": 1189,
+          "amount": 1,
+          "health": 70
+        },
+        "blacksmithComplete": {
+          "time": 1594,
+          "id": 13
+        },
+        "toolIndustryComplete": {
+          "time": 1594,
+          "id": 13
+        },
+        "tools": {
+          "time": 1608,
+          "amount": 1,
+          "health": 70
+        },
+        "houseComplete": {
+          "time": 1700,
+          "id": 14
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 2,
+          "type": "gather",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 4,
+          "type": "woodcutter",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 5,
+          "type": "lumber",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 8,
+          "type": "gather",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 11,
+          "type": "mine",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 13,
+          "type": "blacksmith",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 14,
+          "type": "house",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 15,
+          "type": "lumber",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 21,
+          "type": "house",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 23,
+          "type": "house",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        }
+      ],
+      "final": {
+        "time": 3600,
+        "resources": {
+          "food": 117.02,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 194,
+          "stone": 0,
+          "firewood": 13.15,
+          "tools": 15,
+          "ore": 1,
+          "leather": 0,
+          "clothes": 0
+        },
+        "toolWear": 36.1374,
+        "deliveries": {
+          "food": 1110,
+          "flour": 0,
+          "wood": 308,
+          "stone": 10,
+          "firewood": 112,
+          "ore": 57,
+          "tools": 28,
+          "leather": 0,
+          "clothes": 0
+        },
+        "pop": 14,
+        "plots": 22,
+        "trees": 164,
+        "rockRemaining": 18
+      },
+      "samples": [
+        {
+          "time": 450,
+          "season": 1,
+          "pop": 5,
+          "cap": 5,
+          "health": 54.5,
+          "food": 4.88,
+          "wood": 6,
+          "stone": 5,
+          "ore": 0,
+          "tools": 0,
+          "toolWear": 0,
+          "firewood": 10.6,
+          "fireTarget": 5.4,
+          "idle": 0,
+          "plots": 3,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber"
+          ]
+        },
+        {
+          "time": 540,
+          "season": 2,
+          "pop": 5,
+          "cap": 5,
+          "health": 55,
+          "food": 10.88,
+          "wood": 8,
+          "stone": 5,
+          "ore": 0,
+          "tools": 0,
+          "toolWear": 0,
+          "firewood": 10.6,
+          "fireTarget": 5.4,
+          "idle": 0,
+          "plots": 3,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber"
+          ]
+        },
+        {
+          "time": 2430,
+          "season": 3,
+          "pop": 11,
+          "cap": 11,
+          "health": 70,
+          "food": 115.08,
+          "wood": 51,
+          "stone": 0,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 8.976,
+          "firewood": 25.16,
+          "fireTarget": 11.88,
+          "idle": 6,
+          "plots": 11,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house"
+          ]
+        },
+        {
+          "time": 2520,
+          "season": 0,
+          "pop": 11,
+          "cap": 11,
+          "health": 70,
+          "food": 76.88,
+          "wood": 61,
+          "stone": 0,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 24.765,
+          "firewood": 21.28,
+          "fireTarget": 11.88,
+          "idle": 7,
+          "plots": 11,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house"
+          ]
+        },
+        {
+          "time": 2610,
+          "season": 1,
+          "pop": 11,
+          "cap": 14,
+          "health": 70,
+          "food": 66.78,
+          "wood": 62,
+          "stone": 0,
+          "ore": 1,
+          "tools": 14,
+          "toolWear": 16.776,
+          "firewood": 21.28,
+          "fireTarget": 11.88,
+          "idle": 4,
+          "plots": 13,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 2700,
+          "season": 2,
+          "pop": 13,
+          "cap": 14,
+          "health": 70,
+          "food": 22.31,
+          "wood": 75,
+          "stone": 0,
+          "ore": 1,
+          "tools": 14,
+          "toolWear": 32.732,
+          "firewood": 21.28,
+          "fireTarget": 15.12,
+          "idle": 7,
+          "plots": 13,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 2790,
+          "season": 3,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 93.76,
+          "wood": 83,
+          "stone": 0,
+          "ore": 2,
+          "tools": 14,
+          "toolWear": 24.682,
+          "firewood": 29.28,
+          "fireTarget": 15.12,
+          "idle": 9,
+          "plots": 13,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 2880,
+          "season": 0,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 44.46,
+          "wood": 93,
+          "stone": 0,
+          "ore": 2,
+          "tools": 14,
+          "toolWear": 39.499,
+          "firewood": 22.16,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 13,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 2970,
+          "season": 1,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 28.06,
+          "wood": 102,
+          "stone": 0,
+          "ore": 1,
+          "tools": 14,
+          "toolWear": 2.654,
+          "firewood": 22.16,
+          "fireTarget": 15.12,
+          "idle": 6,
+          "plots": 18,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3060,
+          "season": 2,
+          "pop": 14,
+          "cap": 14,
+          "health": 50.9,
+          "food": 0.16,
+          "wood": 117,
+          "stone": 0,
+          "ore": 1,
+          "tools": 14,
+          "toolWear": 18.776,
+          "firewood": 22.16,
+          "fireTarget": 15.12,
+          "idle": 6,
+          "plots": 18,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3150,
+          "season": 3,
+          "pop": 14,
+          "cap": 14,
+          "health": 66.6,
+          "food": 120.32,
+          "wood": 128,
+          "stone": 0,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 17.093,
+          "firewood": 30.16,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 18,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3240,
+          "season": 0,
+          "pop": 14,
+          "cap": 14,
+          "health": 67,
+          "food": 70.02,
+          "wood": 143,
+          "stone": 0,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 35.215,
+          "firewood": 23.04,
+          "fireTarget": 15.12,
+          "idle": 10,
+          "plots": 18,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3330,
+          "season": 1,
+          "pop": 14,
+          "cap": 14,
+          "health": 67,
+          "food": 54.12,
+          "wood": 153,
+          "stone": 0,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 5.21,
+          "firewood": 23.04,
+          "fireTarget": 15.12,
+          "idle": 4,
+          "plots": 22,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3420,
+          "season": 2,
+          "pop": 14,
+          "cap": 14,
+          "health": 67,
+          "food": 25.72,
+          "wood": 169,
+          "stone": 0,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 19.971,
+          "firewood": 23.04,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 22,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3510,
+          "season": 3,
+          "pop": 14,
+          "cap": 14,
+          "health": 69.9,
+          "food": 168.32,
+          "wood": 179,
+          "stone": 0,
+          "ore": 1,
+          "tools": 15,
+          "toolWear": 23.115,
+          "firewood": 31.04,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 22,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3600,
+          "season": 0,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 117.02,
+          "wood": 194,
+          "stone": 0,
+          "ore": 1,
+          "tools": 15,
+          "toolWear": 36.137,
+          "firewood": 15.92,
+          "fireTarget": 15.12,
+          "idle": 9,
+          "plots": 22,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        }
+      ],
+      "survival": false,
+      "toolIndustryStarted": true,
+      "firstTool": 1608,
+      "firstFirewood": 195.75,
+      "actionCounts": {
+        "bootstrap:build:gather": 1,
+        "bootstrap:setPriority": 2,
+        "bootstrap:clearCells": 7,
+        "bootstrap:build:plot": 1,
+        "bootstrap:setFieldCrop": 1,
+        "bootstrap:build:woodcutter": 1,
+        "bootstrap:build:lumber": 1
+      },
+      "notes": [],
+      "agentNotes": [
+        {
+          "t": 360,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 415,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 480,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 600,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 665,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 730,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 800,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 850,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 970,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 1045,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1165,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1170,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 1280,
+          "reason": "工具产业等待合法选址/实际材料交付"
+        },
+        {
+          "t": 1400,
+          "reason": "工具产业等待合法选址/实际材料交付"
+        },
+        {
+          "t": 1525,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1535,
+          "reason": "工具产业等待合法选址/实际材料交付"
+        },
+        {
+          "t": 1595,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1645,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1715,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1765,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1795,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 1835,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1890,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1955,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1965,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2075,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 2165,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2285,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2300,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 2340,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2420,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 2495,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2525,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2635,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2755,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 2760,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2885,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2905,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3025,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3115,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 3180,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3245,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 3335,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3455,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3460,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 3580,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        }
+      ],
+      "nativeSaveSha256": "7c679faad3377217b48b1e5210d856d4fb0330a953dceb0f0f89cde789dc93f1",
+      "wallSeconds": 71.8
+    },
+    {
+      "seed": 37,
+      "years": [
+        {
+          "year": 1,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 0,
+          "minHealth": 40,
+          "minPhysicalFuel": 0,
+          "foodShortfallSeconds": 15.8,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 8.276401786133647e-11,
+          "counts": {
+            "work": 1047.8,
+            "walk": 128.6,
+            "haul": 384.3,
+            "wait": 37.9,
+            "idle": 201.4,
+            "other": 0
+          }
+        },
+        {
+          "year": 2,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 2.94,
+          "minHealth": 61.4,
+          "minPhysicalFuel": 2.6,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 1.1436895874794573e-10,
+          "counts": {
+            "work": 1159.4,
+            "walk": 291,
+            "haul": 219.6,
+            "wait": 45.7,
+            "idle": 84.3,
+            "other": 0
+          }
+        },
+        {
+          "year": 3,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 14.93,
+          "minHealth": 70,
+          "minPhysicalFuel": 5.2,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 1.227817847393453e-10,
+          "counts": {
+            "work": 1186.9,
+            "walk": 261.3,
+            "haul": 220.7,
+            "wait": 53.3,
+            "idle": 77.8,
+            "other": 0
+          }
+        },
+        {
+          "year": 4,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 28.25,
+          "minHealth": 70,
+          "minPhysicalFuel": 2.4,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 1.014086592476815e-10,
+          "counts": {
+            "work": 1123.2,
+            "walk": 214.2,
+            "haul": 390.8,
+            "wait": 61.3,
+            "idle": 10.6,
+            "other": 0
+          }
+        },
+        {
+          "year": 5,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 2449.35,
+          "minPopulation": 5,
+          "minFood": 36.85,
+          "minHealth": 70,
+          "minPhysicalFuel": 2.4,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 8.64,
+          "heatBurn": 8.64,
+          "recipeFailures": 0,
+          "closure": 1.5688783605583012e-10,
+          "counts": {
+            "work": 894.2,
+            "walk": 366,
+            "haul": 896.5,
+            "wait": 54.8,
+            "idle": 147.9,
+            "other": 90
+          }
+        },
+        {
+          "year": 6,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 3388.8,
+          "minPopulation": 8,
+          "minFood": 13.86,
+          "minHealth": 70,
+          "minPhysicalFuel": 13.76,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 11.88,
+          "heatBurn": 11.88,
+          "recipeFailures": 0,
+          "closure": 2.5420376914553344e-10,
+          "counts": {
+            "work": 1118.9,
+            "walk": 859.4,
+            "haul": 771.8,
+            "wait": 46.9,
+            "idle": 532,
+            "other": 60
+          }
+        },
+        {
+          "year": 7,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 3736.3,
+          "minPopulation": 10,
+          "minFood": 0,
+          "minHealth": 40.3,
+          "minPhysicalFuel": 11.88,
+          "foodShortfallSeconds": 64.25,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 11.88,
+          "heatBurn": 11.88,
+          "recipeFailures": 0,
+          "closure": 3.6698111216537654e-10,
+          "counts": {
+            "work": 1174,
+            "walk": 942.9,
+            "haul": 801.1,
+            "wait": 38.9,
+            "idle": 749.5,
+            "other": 30
+          }
+        },
+        {
+          "year": 8,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 3960,
+          "minPopulation": 11,
+          "minFood": 0,
+          "minHealth": 2.4,
+          "minPhysicalFuel": 14,
+          "foodShortfallSeconds": 21.35,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 11.88,
+          "heatBurn": 11.88,
+          "recipeFailures": 0,
+          "closure": 4.911271389573812e-10,
+          "counts": {
+            "work": 1339.4,
+            "walk": 1028.4,
+            "haul": 995.5,
+            "wait": 64.6,
+            "idle": 532.3,
+            "other": 0
+          }
+        },
+        {
+          "year": 9,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 4507.7,
+          "minPopulation": 11,
+          "minFood": 23.54,
+          "minHealth": 70,
+          "minPhysicalFuel": 14.12,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 15.12,
+          "heatBurn": 15.12,
+          "recipeFailures": 0,
+          "closure": 4.247340257279575e-10,
+          "counts": {
+            "work": 1440,
+            "walk": 1047,
+            "haul": 1258.9,
+            "wait": 68.3,
+            "idle": 603.8,
+            "other": 89.8
+          }
+        },
+        {
+          "year": 10,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 5040,
+          "minPopulation": 14,
+          "minFood": 57.31,
+          "minHealth": 70,
+          "minPhysicalFuel": 19,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 15.12,
+          "heatBurn": 15.12,
+          "recipeFailures": 0,
+          "closure": 4.1109160520136356e-10,
+          "counts": {
+            "work": 1571.6,
+            "walk": 1110.8,
+            "haul": 1334.6,
+            "wait": 75.5,
+            "idle": 947.6,
+            "other": 0
+          }
+        }
+      ],
+      "horizon": 3600,
+      "policy": {
+        "sustainable": true,
+        "targetPopulation": 12,
+        "houseMinFood": 60,
+        "granaryUtil": 0.78,
+        "maxPlots": 24,
+        "fieldCoverageTrigger": 1200
+      },
+      "initial": {
+        "resources": {
+          "food": 0,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 0,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 0,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "hallProgress": 0,
+        "pop": 5,
+        "trees": 130,
+        "rock": 65
+      },
+      "bootstrapEnd": {
+        "time": 360,
+        "resources": {
+          "food": 15.9,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 4,
+          "stone": 5,
+          "firewood": 2,
+          "tools": 0,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "tools": 0,
+        "firewood": 2,
+        "buildings": [
+          {
+            "type": "hall",
+            "progress": 1
+          },
+          {
+            "type": "gather",
+            "progress": 1
+          },
+          {
+            "type": "plot",
+            "progress": 1
+          },
+          {
+            "type": "woodcutter",
+            "progress": 1
+          },
+          {
+            "type": "lumber",
+            "progress": 1
+          }
+        ]
+      },
+      "first": {
+        "gatherComplete": {
+          "time": 4.25,
+          "id": 2
+        },
+        "food": {
+          "time": 16,
+          "amount": 1,
+          "health": 40.059
+        },
+        "hallComplete": {
+          "time": 28.75,
+          "id": 1
+        },
+        "wood": {
+          "time": 52.75,
+          "amount": 1,
+          "health": 51.026
+        },
+        "plotComplete": {
+          "time": 60.5,
+          "id": 3
+        },
+        "woodcutterComplete": {
+          "time": 143,
+          "id": 4
+        },
+        "firewood": {
+          "time": 176,
+          "amount": 8,
+          "health": 54.992
+        },
+        "lumberComplete": {
+          "time": 266.75,
+          "id": 5
+        },
+        "stone": {
+          "time": 296.25,
+          "amount": 1,
+          "health": 69.891
+        },
+        "mineComplete": {
+          "time": 1045,
+          "id": 11
+        },
+        "ore": {
+          "time": 1056,
+          "amount": 1,
+          "health": 70
+        },
+        "blacksmithComplete": {
+          "time": 1324,
+          "id": 13
+        },
+        "toolIndustryComplete": {
+          "time": 1324,
+          "id": 13
+        },
+        "tools": {
+          "time": 1339,
+          "amount": 1,
+          "health": 70
+        },
+        "houseComplete": {
+          "time": 1552,
+          "id": 14
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 2,
+          "type": "gather",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 4,
+          "type": "woodcutter",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 5,
+          "type": "lumber",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 8,
+          "type": "gather",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 11,
+          "type": "mine",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 13,
+          "type": "blacksmith",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 14,
+          "type": "house",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 15,
+          "type": "lumber",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 16,
+          "type": "house",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 27,
+          "type": "house",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        }
+      ],
+      "final": {
+        "time": 3600,
+        "resources": {
+          "food": 152.21,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 159,
+          "stone": 3,
+          "firewood": 18.2,
+          "tools": 14,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "toolWear": 0.3045,
+        "deliveries": {
+          "food": 1124,
+          "flour": 0,
+          "wood": 273,
+          "stone": 13,
+          "firewood": 120,
+          "ore": 60,
+          "tools": 29,
+          "leather": 0,
+          "clothes": 0
+        },
+        "pop": 14,
+        "plots": 20,
+        "trees": 178,
+        "rockRemaining": 52
+      },
+      "samples": [
+        {
+          "time": 450,
+          "season": 1,
+          "pop": 5,
+          "cap": 5,
+          "health": 69.4,
+          "food": 8.9,
+          "wood": 7,
+          "stone": 5,
+          "ore": 0,
+          "tools": 0,
+          "toolWear": 0,
+          "firewood": 10.6,
+          "fireTarget": 5.4,
+          "idle": 0,
+          "plots": 3,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber"
+          ]
+        },
+        {
+          "time": 540,
+          "season": 2,
+          "pop": 5,
+          "cap": 5,
+          "health": 69.7,
+          "food": 15.9,
+          "wood": 8,
+          "stone": 5,
+          "ore": 0,
+          "tools": 0,
+          "toolWear": 0,
+          "firewood": 10.6,
+          "fireTarget": 5.4,
+          "idle": 0,
+          "plots": 3,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber"
+          ]
+        },
+        {
+          "time": 2430,
+          "season": 3,
+          "pop": 11,
+          "cap": 11,
+          "health": 64.7,
+          "food": 59.78,
+          "wood": 47,
+          "stone": 1,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 23.566,
+          "firewood": 21.88,
+          "fireTarget": 11.88,
+          "idle": 6,
+          "plots": 11,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house"
+          ]
+        },
+        {
+          "time": 2520,
+          "season": 0,
+          "pop": 11,
+          "cap": 11,
+          "health": 65.5,
+          "food": 20.08,
+          "wood": 55,
+          "stone": 1,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 35.655,
+          "firewood": 18,
+          "fireTarget": 11.88,
+          "idle": 7,
+          "plots": 11,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house"
+          ]
+        },
+        {
+          "time": 2610,
+          "season": 1,
+          "pop": 11,
+          "cap": 11,
+          "health": 65.5,
+          "food": 13.98,
+          "wood": 57,
+          "stone": 1,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 30.516,
+          "firewood": 18,
+          "fireTarget": 11.88,
+          "idle": 3,
+          "plots": 14,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house"
+          ]
+        },
+        {
+          "time": 2700,
+          "season": 2,
+          "pop": 11,
+          "cap": 11,
+          "health": 9.7,
+          "food": 0,
+          "wood": 70,
+          "stone": 1,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 9.51,
+          "firewood": 18,
+          "fireTarget": 11.88,
+          "idle": 4,
+          "plots": 14,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house"
+          ]
+        },
+        {
+          "time": 2790,
+          "season": 3,
+          "pop": 11,
+          "cap": 11,
+          "health": 69.2,
+          "food": 98.95,
+          "wood": 78,
+          "stone": 1,
+          "ore": 1,
+          "tools": 14,
+          "toolWear": 4.499,
+          "firewood": 26,
+          "fireTarget": 11.88,
+          "idle": 5,
+          "plots": 14,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house"
+          ]
+        },
+        {
+          "time": 2880,
+          "season": 0,
+          "pop": 11,
+          "cap": 11,
+          "health": 70,
+          "food": 64.75,
+          "wood": 91,
+          "stone": 1,
+          "ore": 1,
+          "tools": 14,
+          "toolWear": 22.638,
+          "firewood": 14.12,
+          "fireTarget": 11.88,
+          "idle": 5,
+          "plots": 14,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house"
+          ]
+        },
+        {
+          "time": 2970,
+          "season": 1,
+          "pop": 11,
+          "cap": 11,
+          "health": 70,
+          "food": 60.65,
+          "wood": 93,
+          "stone": 1,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 27.11,
+          "firewood": 22.12,
+          "fireTarget": 11.88,
+          "idle": 0,
+          "plots": 16,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3060,
+          "season": 2,
+          "pop": 13,
+          "cap": 14,
+          "health": 70,
+          "food": 24.01,
+          "wood": 102,
+          "stone": 1,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 5.705,
+          "firewood": 22.12,
+          "fireTarget": 15.12,
+          "idle": 4,
+          "plots": 16,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3150,
+          "season": 3,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 134.01,
+          "wood": 108,
+          "stone": 1,
+          "ore": 1,
+          "tools": 14,
+          "toolWear": 5.871,
+          "firewood": 30.12,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 16,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3240,
+          "season": 0,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 90.71,
+          "wood": 119,
+          "stone": 1,
+          "ore": 1,
+          "tools": 14,
+          "toolWear": 26.666,
+          "firewood": 23,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 16,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3330,
+          "season": 1,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 81.81,
+          "wood": 123,
+          "stone": 1,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 34.638,
+          "firewood": 23,
+          "fireTarget": 15.12,
+          "idle": 2,
+          "plots": 20,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3420,
+          "season": 2,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 60.41,
+          "wood": 140,
+          "stone": 3,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 14.355,
+          "firewood": 23,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 20,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3510,
+          "season": 3,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 195.01,
+          "wood": 147,
+          "stone": 3,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 20.521,
+          "firewood": 31,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 20,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3600,
+          "season": 0,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 152.21,
+          "wood": 159,
+          "stone": 3,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 0.305,
+          "firewood": 23.88,
+          "fireTarget": 15.12,
+          "idle": 7,
+          "plots": 20,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        }
+      ],
+      "survival": false,
+      "toolIndustryStarted": true,
+      "firstTool": 1339,
+      "firstFirewood": 176,
+      "actionCounts": {
+        "bootstrap:build:gather": 1,
+        "bootstrap:setPriority": 2,
+        "bootstrap:clearCells": 7,
+        "bootstrap:build:plot": 1,
+        "bootstrap:setFieldCrop": 1,
+        "bootstrap:build:woodcutter": 1,
+        "bootstrap:build:lumber": 1
+      },
+      "notes": [],
+      "agentNotes": [
+        {
+          "t": 360,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 410,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 480,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 600,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 625,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 720,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 795,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 840,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 960,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1045,
+          "reason": "工具产业等待合法选址/实际材料交付"
+        },
+        {
+          "t": 1085,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1110,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 1220,
+          "reason": "工具产业等待合法选址/实际材料交付"
+        },
+        {
+          "t": 1240,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 1285,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1325,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1445,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1460,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1565,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1605,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 1685,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1765,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1890,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1895,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2015,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2135,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2165,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2255,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2375,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2495,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2525,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2615,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2735,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2755,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 2855,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2885,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2925,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 3005,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 3015,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3110,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 3220,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3245,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 3265,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 3385,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 3400,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3505,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        }
+      ],
+      "nativeSaveSha256": "3691606989c4141bd5d785cca236e1a336890d4b3d97e0552f31fee03bb5aaa4",
+      "wallSeconds": 54.3
+    },
+    {
+      "seed": 7,
+      "years": [
+        {
+          "year": 1,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 0,
+          "minHealth": 40,
+          "minPhysicalFuel": 0,
+          "foodShortfallSeconds": 17.7,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 7.844391802791506e-11,
+          "counts": {
+            "work": 1035,
+            "walk": 141.6,
+            "haul": 413.7,
+            "wait": 33.4,
+            "idle": 176.3,
+            "other": 0
+          }
+        },
+        {
+          "year": 2,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 4.13,
+          "minHealth": 64.6,
+          "minPhysicalFuel": 3.67,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 8.822098607197404e-11,
+          "counts": {
+            "work": 1067.4,
+            "walk": 307.9,
+            "haul": 310.9,
+            "wait": 50.4,
+            "idle": 63.5,
+            "other": 0
+          }
+        },
+        {
+          "year": 3,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 11.65,
+          "minHealth": 67.1,
+          "minPhysicalFuel": 5.2,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 1.1186784831807017e-10,
+          "counts": {
+            "work": 1152.7,
+            "walk": 290.3,
+            "haul": 257.2,
+            "wait": 59,
+            "idle": 40.8,
+            "other": 0
+          }
+        },
+        {
+          "year": 4,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 1800,
+          "minPopulation": 5,
+          "minFood": 43.23,
+          "minHealth": 70,
+          "minPhysicalFuel": 1.44,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 5.4,
+          "heatBurn": 5.4,
+          "recipeFailures": 0,
+          "closure": 1.3801582099404186e-10,
+          "counts": {
+            "work": 1247.3,
+            "walk": 228.3,
+            "haul": 233.7,
+            "wait": 68.2,
+            "idle": 22.5,
+            "other": 0
+          }
+        },
+        {
+          "year": 5,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 2425.65,
+          "minPopulation": 5,
+          "minFood": 59.2,
+          "minHealth": 70,
+          "minPhysicalFuel": 9.28,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 8.64,
+          "heatBurn": 8.64,
+          "recipeFailures": 0,
+          "closure": 2.0736479200422764e-10,
+          "counts": {
+            "work": 1277.2,
+            "walk": 423,
+            "haul": 535.7,
+            "wait": 76.4,
+            "idle": 23.4,
+            "other": 90
+          }
+        },
+        {
+          "year": 6,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 3653.75,
+          "minPopulation": 8,
+          "minFood": 45.07,
+          "minHealth": 70,
+          "minPhysicalFuel": 11.76,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 15.12,
+          "heatBurn": 15.12,
+          "recipeFailures": 0,
+          "closure": 3.0877345125190914e-10,
+          "counts": {
+            "work": 1423.9,
+            "walk": 754.6,
+            "haul": 748.3,
+            "wait": 64.9,
+            "idle": 542.2,
+            "other": 119.9
+          }
+        },
+        {
+          "year": 7,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 4974.6,
+          "minPopulation": 12,
+          "minFood": 3.98,
+          "minHealth": 57.6,
+          "minPhysicalFuel": 16.64,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 15.12,
+          "heatBurn": 15.12,
+          "recipeFailures": 0,
+          "closure": 3.610693966038525e-10,
+          "counts": {
+            "work": 1407.5,
+            "walk": 1078.3,
+            "haul": 823.8,
+            "wait": 60.8,
+            "idle": 1544.4,
+            "other": 59.9
+          }
+        },
+        {
+          "year": 8,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 5040,
+          "minPopulation": 14,
+          "minFood": 0,
+          "minHealth": 45,
+          "minPhysicalFuel": 13.52,
+          "foodShortfallSeconds": 14.75,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 15.12,
+          "heatBurn": 15.12,
+          "recipeFailures": 0,
+          "closure": 3.510649548843503e-10,
+          "counts": {
+            "work": 1460.4,
+            "walk": 972.6,
+            "haul": 1042.6,
+            "wait": 62,
+            "idle": 1502.5,
+            "other": 0
+          }
+        },
+        {
+          "year": 9,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 5040,
+          "minPopulation": 14,
+          "minFood": 6.76,
+          "minHealth": 61.5,
+          "minPhysicalFuel": 14.4,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 15.12,
+          "heatBurn": 15.12,
+          "recipeFailures": 0,
+          "closure": 4.120010999031365e-10,
+          "counts": {
+            "work": 1474.7,
+            "walk": 1045.4,
+            "haul": 1120.6,
+            "wait": 64.1,
+            "idle": 1335.3,
+            "other": 0
+          }
+        },
+        {
+          "year": 10,
+          "complete": true,
+          "seconds": 360,
+          "populationSeconds": 5040,
+          "minPopulation": 14,
+          "minFood": 38.13,
+          "minHealth": 70,
+          "minPhysicalFuel": 15.28,
+          "foodShortfallSeconds": 0,
+          "heatShortfallSeconds": 0,
+          "heatDemand": 15.12,
+          "heatBurn": 15.12,
+          "recipeFailures": 0,
+          "closure": 3.292370820418e-10,
+          "counts": {
+            "work": 1631.7,
+            "walk": 954.2,
+            "haul": 1050.1,
+            "wait": 63.4,
+            "idle": 1340.6,
+            "other": 0
+          }
+        }
+      ],
+      "horizon": 3600,
+      "policy": {
+        "sustainable": true,
+        "targetPopulation": 12,
+        "houseMinFood": 60,
+        "granaryUtil": 0.78,
+        "maxPlots": 24,
+        "fieldCoverageTrigger": 1200
+      },
+      "initial": {
+        "resources": {
+          "food": 0,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 0,
+          "stone": 0,
+          "firewood": 0,
+          "tools": 0,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "hallProgress": 0,
+        "pop": 5,
+        "trees": 143,
+        "rock": 52
+      },
+      "bootstrapEnd": {
+        "time": 360,
+        "resources": {
+          "food": 17.07,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 4,
+          "stone": 6,
+          "firewood": 10,
+          "tools": 0,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "tools": 0,
+        "firewood": 10,
+        "buildings": [
+          {
+            "type": "hall",
+            "progress": 1
+          },
+          {
+            "type": "gather",
+            "progress": 1
+          },
+          {
+            "type": "plot",
+            "progress": 1
+          },
+          {
+            "type": "woodcutter",
+            "progress": 1
+          },
+          {
+            "type": "lumber",
+            "progress": 1
+          }
+        ]
+      },
+      "first": {
+        "gatherComplete": {
+          "time": 4.25,
+          "id": 2
+        },
+        "food": {
+          "time": 17.75,
+          "amount": 1,
+          "health": 40.015
+        },
+        "hallComplete": {
+          "time": 28.75,
+          "id": 1
+        },
+        "wood": {
+          "time": 46.25,
+          "amount": 1,
+          "health": 50.385
+        },
+        "plotComplete": {
+          "time": 61.75,
+          "id": 3
+        },
+        "woodcutterComplete": {
+          "time": 134.5,
+          "id": 4
+        },
+        "firewood": {
+          "time": 163.25,
+          "amount": 8,
+          "health": 54.987
+        },
+        "lumberComplete": {
+          "time": 250.5,
+          "id": 5
+        },
+        "stone": {
+          "time": 288.25,
+          "amount": 1,
+          "health": 69.869
+        },
+        "mineComplete": {
+          "time": 1027,
+          "id": 10
+        },
+        "ore": {
+          "time": 1041,
+          "amount": 1,
+          "health": 70
+        },
+        "blacksmithComplete": {
+          "time": 1505,
+          "id": 13
+        },
+        "toolIndustryComplete": {
+          "time": 1505,
+          "id": 13
+        },
+        "tools": {
+          "time": 1519,
+          "amount": 1,
+          "health": 70
+        },
+        "houseComplete": {
+          "time": 1560,
+          "id": 14
+        }
+      },
+      "buildings": [
+        {
+          "id": 1,
+          "type": "hall",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 2,
+          "type": "gather",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 4,
+          "type": "woodcutter",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 5,
+          "type": "lumber",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 8,
+          "type": "gather",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 10,
+          "type": "mine",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 13,
+          "type": "blacksmith",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 14,
+          "type": "house",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 15,
+          "type": "lumber",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 17,
+          "type": "house",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        },
+        {
+          "id": 18,
+          "type": "house",
+          "variant": null,
+          "progress": 1,
+          "complete": true
+        }
+      ],
+      "final": {
+        "time": 3600,
+        "resources": {
+          "food": 145.33,
+          "grain": 0,
+          "flour": 0,
+          "bread": 0,
+          "wood": 185,
+          "stone": 2,
+          "firewood": 16.03,
+          "tools": 15,
+          "ore": 0,
+          "leather": 0,
+          "clothes": 0
+        },
+        "toolWear": 34.7894,
+        "deliveries": {
+          "food": 1205,
+          "flour": 0,
+          "wood": 303,
+          "stone": 12,
+          "firewood": 128,
+          "ore": 60,
+          "tools": 30,
+          "leather": 0,
+          "clothes": 0
+        },
+        "pop": 14,
+        "plots": 21,
+        "trees": 185,
+        "rockRemaining": 40
+      },
+      "samples": [
+        {
+          "time": 450,
+          "season": 1,
+          "pop": 5,
+          "cap": 5,
+          "health": 69.8,
+          "food": 10.07,
+          "wood": 8,
+          "stone": 6,
+          "ore": 0,
+          "tools": 0,
+          "toolWear": 0,
+          "firewood": 10.6,
+          "fireTarget": 5.4,
+          "idle": 0,
+          "plots": 3,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber"
+          ]
+        },
+        {
+          "time": 540,
+          "season": 2,
+          "pop": 5,
+          "cap": 5,
+          "health": 70,
+          "food": 14.07,
+          "wood": 11,
+          "stone": 6,
+          "ore": 0,
+          "tools": 0,
+          "toolWear": 0,
+          "firewood": 10.6,
+          "fireTarget": 5.4,
+          "idle": 0,
+          "plots": 3,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather"
+          ]
+        },
+        {
+          "time": 2430,
+          "season": 3,
+          "pop": 14,
+          "cap": 14,
+          "health": 69.7,
+          "food": 69.96,
+          "wood": 36,
+          "stone": 1,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 35.834,
+          "firewood": 26.64,
+          "fireTarget": 15.12,
+          "idle": 9,
+          "plots": 10,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 2520,
+          "season": 0,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 26.66,
+          "wood": 46,
+          "stone": 1,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 15.095,
+          "firewood": 19.52,
+          "fireTarget": 15.12,
+          "idle": 7,
+          "plots": 10,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 2610,
+          "season": 1,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 17.76,
+          "wood": 56,
+          "stone": 1,
+          "ore": 1,
+          "tools": 14,
+          "toolWear": 17.389,
+          "firewood": 19.52,
+          "fireTarget": 15.12,
+          "idle": 4,
+          "plots": 14,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 2700,
+          "season": 2,
+          "pop": 14,
+          "cap": 14,
+          "health": 45.9,
+          "food": 7.53,
+          "wood": 73,
+          "stone": 1,
+          "ore": 1,
+          "tools": 14,
+          "toolWear": 37.656,
+          "firewood": 19.52,
+          "fireTarget": 15.12,
+          "idle": 9,
+          "plots": 14,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 2790,
+          "season": 3,
+          "pop": 14,
+          "cap": 14,
+          "health": 69.3,
+          "food": 85.63,
+          "wood": 82,
+          "stone": 1,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 35.978,
+          "firewood": 35.52,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 14,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 2880,
+          "season": 0,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 42.33,
+          "wood": 96,
+          "stone": 1,
+          "ore": 0,
+          "tools": 14,
+          "toolWear": 15.545,
+          "firewood": 20.4,
+          "fireTarget": 15.12,
+          "idle": 9,
+          "plots": 14,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 2970,
+          "season": 1,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 32.43,
+          "wood": 103,
+          "stone": 1,
+          "ore": 1,
+          "tools": 15,
+          "toolWear": 19.256,
+          "firewood": 20.4,
+          "fireTarget": 15.12,
+          "idle": 5,
+          "plots": 17,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3060,
+          "season": 2,
+          "pop": 14,
+          "cap": 14,
+          "health": 65.7,
+          "food": 9.53,
+          "wood": 117,
+          "stone": 1,
+          "ore": 1,
+          "tools": 15,
+          "toolWear": 37.334,
+          "firewood": 20.4,
+          "fireTarget": 15.12,
+          "idle": 7,
+          "plots": 17,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3150,
+          "season": 3,
+          "pop": 14,
+          "cap": 14,
+          "health": 69.8,
+          "food": 118.63,
+          "wood": 128,
+          "stone": 1,
+          "ore": 0,
+          "tools": 16,
+          "toolWear": 39.412,
+          "firewood": 28.4,
+          "fireTarget": 15.12,
+          "idle": 9,
+          "plots": 17,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3240,
+          "season": 0,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 73.33,
+          "wood": 142,
+          "stone": 1,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 17.945,
+          "firewood": 21.28,
+          "fireTarget": 15.12,
+          "idle": 9,
+          "plots": 17,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3330,
+          "season": 1,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 62.43,
+          "wood": 150,
+          "stone": 2,
+          "ore": 0,
+          "tools": 16,
+          "toolWear": 28.773,
+          "firewood": 21.28,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 21,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3420,
+          "season": 2,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 40.53,
+          "wood": 161,
+          "stone": 2,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 7.567,
+          "firewood": 21.28,
+          "fireTarget": 15.12,
+          "idle": 6,
+          "plots": 21,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3510,
+          "season": 3,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 190.63,
+          "wood": 173,
+          "stone": 2,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 15.217,
+          "firewood": 29.28,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 21,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        },
+        {
+          "time": 3600,
+          "season": 0,
+          "pop": 14,
+          "cap": 14,
+          "health": 70,
+          "food": 145.33,
+          "wood": 185,
+          "stone": 2,
+          "ore": 0,
+          "tools": 15,
+          "toolWear": 34.789,
+          "firewood": 22.16,
+          "fireTarget": 15.12,
+          "idle": 8,
+          "plots": 21,
+          "buildings": [
+            "hall",
+            "gather",
+            "woodcutter",
+            "lumber",
+            "gather",
+            "mine",
+            "blacksmith",
+            "house",
+            "lumber",
+            "house",
+            "house"
+          ]
+        }
+      ],
+      "survival": false,
+      "toolIndustryStarted": true,
+      "firstTool": 1519,
+      "firstFirewood": 163.25,
+      "actionCounts": {
+        "bootstrap:build:gather": 1,
+        "bootstrap:setPriority": 2,
+        "bootstrap:clearCells": 7,
+        "bootstrap:build:plot": 1,
+        "bootstrap:setFieldCrop": 1,
+        "bootstrap:build:woodcutter": 1,
+        "bootstrap:build:lumber": 1
+      },
+      "notes": [],
+      "agentNotes": [
+        {
+          "t": 360,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 480,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 505,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 610,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 725,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 730,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 850,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 940,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1030,
+          "reason": "工具产业等待合法选址/实际材料交付"
+        },
+        {
+          "t": 1085,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1150,
+          "reason": "工具产业等待合法选址/实际材料交付"
+        },
+        {
+          "t": 1270,
+          "reason": "工具产业等待合法选址/实际材料交付"
+        },
+        {
+          "t": 1390,
+          "reason": "工具产业等待合法选址/实际材料交付"
+        },
+        {
+          "t": 1445,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1505,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1620,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1650,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1770,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1805,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 1910,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 1955,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2005,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2030,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 2125,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2165,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2255,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2375,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2495,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2525,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2615,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2735,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2855,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 2885,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 2975,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3095,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3115,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 3215,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3245,
+          "reason": "等待真实工地完工，保留现有生产劳力"
+        },
+        {
+          "t": 3340,
+          "reason": "暂停扩房与重工业，先留口粮和冬储"
+        },
+        {
+          "t": 3455,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        },
+        {
+          "t": 3575,
+          "reason": "现有供给与目标优先，等待实际生产/入库"
+        }
+      ],
+      "nativeSaveSha256": "9104de7c8b70bb0ed0ae4c175e9969e7667e733783f5067be0c1002e203899a7",
+      "wallSeconds": 58.4
+    }
+  ]
+}

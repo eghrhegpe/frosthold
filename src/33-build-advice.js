@@ -55,6 +55,7 @@ function buildingNominalCycle(key){
 }
 function buildingFact(key){
  if(key==='road')return `移速 +${Math.round((ROAD_SPEED_MULT-1)*100)}%`;
+ if(key==='stoneRoad')return `移速 +${Math.round((STONE_ROAD_SPEED_MULT-1)*100)}%`;
  if(key==='watch')return `射程 ${WATCH_RANGE_CELLS} 格 · 每秒伤害 ${WATCH_DAMAGE_PER_SEC}`;
  if(key==='market')return `效率 +${Math.round(MARKET_YIELD_BONUS*100)}% · 半径 ${MARKET_RADIUS} 格`;
  if(key==='tradingPost')return `商队每 ${TRADE_VISIT_INTERVAL} 秒到访`;
@@ -78,7 +79,8 @@ function buildingUpgradeHint(key){
  return up?`可升级 ${up.label} · ${up.stone} 石料`:'';
 }
 function buildEntryAvailability(key){
- return {shortage:buildingShortage(key==='road'?{wood:2}:buildingDefs[key]?.cost||{})};
+ const cost=key==='road'?{wood:roadPriceWood(false)}:key==='stoneRoad'?{stone:roadPriceStone(false)}:buildingDefs[key]?.cost||{};
+ return {shortage:buildingShortage(cost)};
 }
 function startBuildEntry(key){
  const {shortage}=buildEntryAvailability(key);

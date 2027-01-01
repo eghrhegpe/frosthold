@@ -87,10 +87,11 @@ def shot(args):
 
 def check_upgrade_prototypes(page):
     prototypes = {"mill": "twinMillstones", "bakery": "coveredPrep", "market": "coveredStalls",
-                  "blacksmith": "sortingRack", "woodcutter": "dryingRack",
+                  "woodcutter": "dryingRack",
                   "tailor": "displayBay", "lumber": "seedlingYard",
                   "fisher": "netShelter", "gather": "sortingShelf",
-                  "mine": "bracedShaft", "stonePit": "derrickYard"}
+                  "mine": "bracedShaft", "stonePit": "derrickYard",
+                  "tradingPost": "coveredDock", "hunter": "hideFrame"}
     failures = []
     for type_, variant in prototypes.items():
         page.locator("#selType").select_option(type_)
@@ -162,6 +163,12 @@ def smoke(args):
         var_ok = any(v.get("key") == "stone" and v.get("label") == "石基住宅" for v in vars_house)
         print("variants(house):", "PASS" if var_ok else "FAIL", vars_house)
         if not var_ok: failures.append("variants")
+        # 分料架已进入正式游戏，预览器应直接使用正式变体，不再重复登记预制。
+        vars_smithy = page.evaluate("() => window.__viewer.variants('blacksmith')")
+        smithy_ok = sum(v.get("key") == "sortingRack" for v in vars_smithy) == 1 and any(
+            v.get("key") == "sortingRack" and v.get("upgradeOnly") and not v.get("prototype") for v in vars_smithy)
+        print("variants(blacksmith):", "PASS" if smithy_ok else "FAIL", vars_smithy)
+        if not smithy_ok: failures.append("variants-blacksmith")
         # 变体 + 进度阶段 + 透明导出
         page.evaluate("() => window.__viewer.set({type:'house', variant:'stone', rot:1, progress:1, season:'winter'}, true)")
         st_stone = page.evaluate("() => window.__viewer.getState()")

@@ -1,5 +1,7 @@
 // 世界基线与存档槽在 00-scenario.js 统一声明；这里只定义建筑数据。
-const WATCH_RANGE_CELLS=9,WATCH_DAMAGE_PER_SEC=3,ROAD_SPEED_MULT=1.35;
+const WATCH_RANGE_CELLS=9,WATCH_DAMAGE_PER_SEC=3,ROAD_SPEED_MULT=1.35,STONE_ROAD_SPEED_MULT=1.65,STONE_ROAD_TRAVEL_COST=1/STONE_ROAD_SPEED_MULT;
+// 石路只铺新陆地格；存在石路时 A* 启发式降到石路单位成本以下，保持可采纳。
+let hasStoneRoad=false;
 const depotCenter={x:1.8,z:1.8};
 const fieldSurface={half:1.42,top:.14};
 const buildingDefs={mill:{label:"水磨",cost:{wood:20,stone:8},w:2,d:2,desc:"邻水建造。安排一名磨工，将原粮磨成面粉（不可直接食用，供面包房烘焙）。",jobs:1},granary:{label:'粮仓',cost:{wood:20},w:2,d:2,storageCapacity:120,desc:'搬运者会就近选择有空位的粮仓或中央堆场。',jobs:0},plot:{walkCost:1.6,label:'单格耕地',cost:{},w:1,d:1,desc:'四邻连片；春季整季播种，入秋成熟后需在窗口内抢收。用工按当季播种/抢收量动态估算，工具越好用时越短。',jobs:1},house:{label:'民居',beds:3,cost:{wood:25},w:2,d:2,desc:'人口上限 +3，并吸引新居民入住',jobs:0,heatBase:0.036,insulation:1},
@@ -171,6 +173,12 @@ function addRoadMesh(t){
   for(const s of [-1,1]){const beam=new THREE.Mesh(boxGeo(.98,.05,.07),mats.wood);beam.position.set(0,.02,s*.31);beam.castShadow=true;g.add(beam)}
   g.position.set(t.wx,t.y,t.wz);world.add(g);t.roadMesh=g;return g;
  }
+ if(t.roadStone){
+  const g=new THREE.Group();g.userData={road:true,stone:true};
+  const slab=new THREE.Mesh(boxGeo(.94,.055,.94),mats.roadStone);slab.position.y=.028;slab.receiveShadow=true;slab.castShadow=true;g.add(slab);
+  for(const sx of [-1,1])for(const sz of [-1,1]){const seam=new THREE.Mesh(boxGeo(.035,.012,.86),mats.dark);seam.position.set(sx*.31,.061,0);seam.receiveShadow=true;g.add(seam)}
+  g.position.set(t.wx,t.y,t.wz);world.add(g);t.roadMesh=g;return g;
+ }
  const m=new THREE.Mesh(boxGeo(.92,.035,.92),mats.road);m.position.set(t.wx,t.y+.025,t.wz);m.receiveShadow=true;world.add(m);t.roadMesh=m;return m}
 const _plainConeCache=new Map();function plainConeGeo(r,h){const k='p'+r+'|'+h;let g=_plainConeCache.get(k);if(!g){g=new THREE.ConeGeometry(r,h,4);_plainConeCache.set(k,g)}return g}
 // 配色/共享材质与各建筑模型在 src/buildings/ 下（core/palette.js、core/materials.js、parts/*、<分类>/*.js）；
@@ -199,6 +207,7 @@ const SPACE_REASONS={
  road:{building:'道路不能穿过建筑或工地',water:'道路不能穿过水域'},
 };
 function buildingSpaceKind(type){return buildingDefs[type]?.spaceKind||'building'}
+const DEPOT_SEAL_TEXT='会把中央堆场围死：施工期间堆场周围没有任何可走的交付格（至少留一条能走到堆场的通道）';
 let worldSpatialDiagnostics={count:0,items:[],truncated:false,checkedAt:null};
 // 旧存档空间冲突诊断（P1）：只读扫描并记录，不修改建筑/道路坐标，也不阻止读档。
 // 新放置由 SPACE_RULES 拦截；这里专门把历史存档中已经存在的重叠显性化，供 HUD/总览提示玩家处理。

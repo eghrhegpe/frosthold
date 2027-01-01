@@ -111,7 +111,27 @@ def step_check(name):
     else:
         check(name, True)
 
-def open_game(ctx, url):
+# 历史开局夹具：S1/S3/S4/S5 断言的是“带护林小屋/麦畦与启动木材”的旧开局（frontierVersion 0）。
+# 当前新世界默认是零库存开局（frontierVersion 1），所以这些场景显式用历史夹具世界启动，
+# 与无头宿主 experiments/game-api.mjs 的 historicalFrontierFixture 同一份 localStorage 记录。
+LEGACY_FIXTURE_SEED = 719
+LEGACY_WORLD_ID = "historical-frontier-fixture"
+LEGACY_FIXTURE_INIT = (
+    "try{localStorage.setItem('frosthold-worlds-v1',JSON.stringify({version:1,activeId:'" + LEGACY_WORLD_ID + "',"
+    "worlds:[{id:'" + LEGACY_WORLD_ID + "',seed:" + str(LEGACY_FIXTURE_SEED) + ",width:22,height:22,"
+    "name:'Historical opening fixture',materialVersion:2,frontierVersion:0,hasSave:false}]}));}catch(e){}"
+)
+
+
+def open_legacy_query(url):
+    q = f"new=1&world={LEGACY_WORLD_ID}&seed={LEGACY_FIXTURE_SEED}&tutorial=0"
+    return url + ("&" if "?" in url else "?") + q
+
+
+def open_game(ctx, url, legacy_fixture=False):
+    if legacy_fixture:
+        ctx.add_init_script(LEGACY_FIXTURE_INIT)
+        url = open_legacy_query(url)
     page = ctx.new_page()
     errs, logs = [], []
     page.on("pageerror", lambda e: errs.append(str(e)))
@@ -305,7 +325,7 @@ WORLD_SCAN = r"""() => {
 def scenario_initial(pw, url):
     print("\n=== S1 initial world sanity ===")
     b, ctx = launch(pw)
-    page, errs, logs = open_game(ctx, url)
+    page, errs, logs = open_game(ctx, url, legacy_fixture=True)
     scan = page.evaluate(WORLD_SCAN)
     check("S1.1 no page errors at load", len(errs) == 0, errs[:3])
     check("S1.2 no trees inside starter building footprints", len(scan["treesIn"]) == 0, scan["treesIn"][:8])
@@ -357,7 +377,7 @@ def scenario_default_run(pw, url, seconds=300):
 def scenario_build(pw, url):
     print("\n=== S3 construction flow (house on tiles containing trees/rocks) ===")
     b, ctx = launch(pw)
-    page, errs, logs = open_game(ctx, url)
+    page, errs, logs = open_game(ctx, url, legacy_fixture=True)
     # silence the lumber yard so the only wood change comes from the house site itself
     page.evaluate("() => { const F = window.__frost; const l = F.buildings.find(b => b.type === 'lumber'); l.active = false; F.fast(45); }")
     spot = page.evaluate("""() => {
@@ -393,7 +413,9 @@ def scenario_build(pw, url):
     check("S3.3 construction completes within 180s", house["progress"] >= 1, house["progress"])
     cleared_forest = s["removedForest"] - before["removedForest"]
     cleared_rock = s["clearedRock"] - before["clearedRock"]
-    expected_wood = before["wood"] - 25 + cleared_forest * 2
+    # 造价/清树返木随材料经济口径（旧档 25/2，实体单位 7/1）变化，从当前世界实测值取，不写死。
+    tree_wood = page.evaluate("() => window.__frost.clearTreeWood")
+    expected_wood = before["wood"] - house["req"] + cleared_forest * tree_wood
     print(f"  clearedForest={cleared_forest} clearedRock={cleared_rock} wood {before['wood']} -> {s['wood']} stone {before['stone']} -> {s['stone']}")
     check("S3.4 site clearing actually happened (trees/rocks removed)", cleared_forest + cleared_rock >= 1, (cleared_forest, cleared_rock))
     check("S3.5 cleared wood is credited to stock (land page: 木材入库)", abs(s["wood"] - expected_wood) < 0.01, f"observed {s['wood']}, expected {expected_wood}")
@@ -407,7 +429,7 @@ def scenario_build(pw, url):
 def scenario_demolish(pw, url):
     print("\n=== S4 demolish semantics ===")
     b, ctx = launch(pw)
-    page, errs, logs = open_game(ctx, url)
+    page, errs, logs = open_game(ctx, url, legacy_fixture=True)
     page.evaluate("() => window.__frost.fast(20)")
     page.evaluate("""() => { const F = window.__frost; for(const b of F.buildings.filter(b=>b.type==='plot')) {F.inspect(b);document.getElementById('demolish').click()} F.fast(20); }""")
     s = page.evaluate("() => window.__frost.snapshot()")
@@ -446,7 +468,7 @@ def scenario_demolish(pw, url):
 def scenario_ui_click(pw, url):
     print("\n=== S5 real pointer UI: place house by clicking canvas ===")
     b, ctx = launch(pw)
-    page, errs, logs = open_game(ctx, url + "?buildseq=0")
+    page, errs, logs = open_game(ctx, url + "?buildseq=0", legacy_fixture=True)
     page.click("#pageClose")
     page.wait_for_timeout(200)
     page.evaluate("() => { window.__frost.gameSpeed = 0; }")
@@ -655,7 +677,7 @@ def scenario_staff(pw, url):
 def scenario_tools(pw, url):
     print("\n=== S11 island tools via real UI clicks (quarry / road) ===")
     b, ctx = launch(pw)
-    page, errs, logs = open_game(ctx, url + "?buildseq=0")
+    page, errs, logs = open_game(ctx, url + "?buildseq=0", legacy_fixture=True)
     page.click("#pageClose"); page.wait_for_timeout(200)
     page.evaluate("() => { window.__frost.gameSpeed = 0; }")
 

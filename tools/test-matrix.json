@@ -80,6 +80,61 @@
       "noReuse": true
     },
     {
+      "id": "housing-info",
+      "seconds": 3,
+      "commands": [
+        [
+          "node",
+          "tests/housing-info.mjs"
+        ]
+      ],
+      "coverage": {"seed":[11],"mode":["strict and legacy price setup","actual hall completion","local occupancy","actual admission"]}
+    },
+    {
+      "id": "road-facts",
+      "seconds": 3,
+      "commands": [
+        [
+          "node",
+          "tests/road-facts.mjs"
+        ]
+      ],
+      "coverage": {"seed":[11,37],"mode":["even/odd world coordinates","public road/cells equivalence","actual road labor"]}
+    },
+    {
+      "id": "site-spatial-facts",
+      "seconds": 2,
+      "commands": [
+        [
+          "node",
+          "tests/site-spatial-facts.mjs"
+        ]
+      ],
+      "coverage": {"seed":[11],"mode":["exterior access","gather footprint","forestry eligibility","negative"]}
+    },
+    {
+      "id": "food-forecast",
+      "seconds": 3,
+      "commands": [
+        [
+          "node",
+          "tests/food-forecast.mjs"
+        ]
+      ],
+      "coverage": {"seed":[37],"mode":["real sowing and harvest timing","cross-season starvation","read-only forecast","admission"]}
+    },
+    {
+      "id": "production-facts",
+      "seconds": 8,
+      "commands": [
+        [
+          "node",
+          "tests/production-facts.mjs"
+        ]
+      ],
+      "coverage": {"seed":[11,37],"mode":["live production facts","read-only","negative"]}
+    },
+    {
       "id": "zero-start",
       "seconds": 2,
       "commands": [
@@ -465,6 +520,43 @@
           "auto-site",
           "legacy sealed save",
           "negative"
+        ]
+      }
+    },
+    {
+      "id": "stone-road",
+      "seconds": 8,
+      "commands": [
+        [
+          "node",
+          "tests/stone-road.mjs"
+        ],
+        [
+          "node",
+          "experiments/stone-road-strategy-experiment.mjs",
+          "--out=/tmp/stone-road-strategy-latest.json"
+        ],
+        [
+          "node",
+          "experiments/d-logistics-batch-experiment.mjs",
+          "--seeds=77",
+          "--years=1",
+          "--modes=l0",
+          "--road-cost=speed",
+          "--out=/tmp/stone-road-dlog-smoke.json"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          101,
+          11
+        ],
+        "mode": [
+          "stone road quote/job/cancel",
+          "save/load/demolish",
+          "legacy material prices",
+          "real moveAlongPath speed",
+          "depot seal warning road protection"
         ]
       }
     },
@@ -1251,6 +1343,11 @@
   ],
   "quick": [
     "selector",
+    "housing-info",
+    "road-facts",
+    "site-spatial-facts",
+    "production-facts",
+    "food-forecast",
     "budget",
     "zero-start",
     "economy-quick",
@@ -1260,10 +1357,16 @@
     "architecture-isolation",
     "industry-graph",
     "demolition-contract",
-    "depot-ring"
+    "depot-ring",
+    "stone-road"
   ],
   "full": [
     "selector",
+    "housing-info",
+    "road-facts",
+    "site-spatial-facts",
+    "production-facts",
+    "food-forecast",
     "budget",
     "zero-start",
     "economy-quick",
@@ -1279,6 +1382,7 @@
     "site",
     "demolition-contract",
     "depot-ring",
+    "stone-road",
     "fields",
     "worker",
     "rules",
@@ -1650,6 +1754,41 @@
         "selector"
       ],
       "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
+    },
+    {
+      "match": "^tests/housing-info\\.mjs$|^src/(10-defs-buildings|11-p2-hooks|20-villagers|22-family|31-site-inspector|35-hud|46-scenario-engine|49-economy|61-game-api|70-pages)\\.js$",
+      "groups": [
+        "housing-info"
+      ],
+      "reason": "actual usable beds, resident occupancy and real CTA/admission quotes"
+    },
+    {
+      "match": "^tests/road-facts\\.mjs$|^src/(31-placement|49-economy|61-game-api)\\.js$",
+      "groups": [
+        "road-facts"
+      ],
+      "reason": "exact grid road endpoints, real orders and labor categories"
+    },
+    {
+      "match": "^tests/site-spatial-facts\\.mjs$|^src/(10-defs-buildings|31-placement|31-site-inspector|40-pathfinding|45-villager-ai|46-scenario-engine|48-first-30|61-game-api)\\.js$",
+      "groups": [
+        "site-spatial-facts"
+      ],
+      "reason": "real exterior access, gathering footprint and forestry opportunity costs"
+    },
+    {
+      "match": "^tests/production-facts\\.mjs$|^src/(12c-building-buffers|31-site-inspector|34-industry|35-hud|45-villager-ai|47-production-targets|49-economy|61-game-api|70-pages)\\.js$",
+      "groups": [
+        "production-facts"
+      ],
+      "reason": "actual production slots, committed inventory and shared read-only blockage facts"
+    },
+    {
+      "match": "^tests/food-forecast\\.mjs$|^src/(12-p2-tools|16-fields|18-food-diagnostic|24-frost|35-hud|45-villager-ai|46-scenario-engine|49-economy|50-world-step|52-lesson-diagnostics|61-game-api)\\.js$",
+      "groups": [
+        "food-forecast"
+      ],
+      "reason": "harvest estimate and stock-only seasonal consumption with real admission gate"
     },
     {
       "match": "^experiments/economy-accounting\\.mjs$",
@@ -2027,6 +2166,13 @@
       "reason": "depot delivery ring seal guard across placement reason, auto-site scan and build action"
     },
     {
+      "match": "^tests/stone-road\\.mjs$|^experiments/(stone-road-strategy-experiment|d-logistics-batch-experiment)\\.mjs$|^src/(10-defs-buildings|30-bootstrap-input|31-placement|33-build-advice|40-pathfinding|45-villager-ai|60-persistence-loop|61-game-api|69-mobile-tools|70-pages|71-runtime-snapshot|template\\.html|buildings/core/materials\\.js)$",
+      "groups": [
+        "stone-road"
+      ],
+      "reason": "stone road surface across quote, build/cancel/demolish, persistence, movement speed, UI and depot-seal-aware road strategy"
+    },
+    {
       "match": "^tests/site-work\\.mjs$",
       "groups": [
         "site",
@@ -2401,6 +2547,11 @@
   ],
   "reference": [
     "selector",
+    "housing-info",
+    "road-facts",
+    "site-spatial-facts",
+    "production-facts",
+    "food-forecast",
     "budget",
     "zero-start",
     "economy-quick",

@@ -380,6 +380,7 @@ window.__frost = {
   get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v},
   get seasonTime(){return seasonTime}, set seasonTime(v){seasonTime=v},
   get SEASON_YIELD(){return SEASON_YIELD},
+  get clearTreeWood(){return CLEAR_TREE_WOOD},
   get year(){return year},
   get raid(){return raid},
   get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},

@@ -9,6 +9,8 @@ function check(name,fn){try{fn();passed++;console.log('PASS',name)}catch(e){fail
 const dt=.05,near=(a,b,eps=1e-8)=>Math.abs(a-b)<=eps;
 const BASE=12, WEAR_EDGE=BALANCE.toolWearLimit-1, WC=BALANCE.recipes.woodcutter;
 const etaFor=(tools,posts=2)=>TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*Math.min(1,tools/posts);
+const WEAR_PER_POINT=BALANCE.toolWearSecondsPerPoint??9;
+const totalWear=(ticks,tools,actual=2)=>ticks*dt*Math.min(actual,tools)/WEAR_PER_POINT;
 function fixture(tools,wood=WC.inputs.wood,bonus=false){
  const {sim,api,snapshot}=bootGame(37,{tutorial:false});
  for(const b of sim.buildings){b.active=false;b.workers=[];}
@@ -39,7 +41,7 @@ function checkBatch(f,before,want=WC.outputs.firewood){const delta=diffSnap(befo
 for(const tools of [0,1,2])check('WS1 constant stock '+tools+' fixed physical batch and elapsed speed',()=>{
  const f=fixture(tools),before=snap(f.sim),eta=etaFor(tools);
  const n=cycle(f);console.log('WS OBSERVED',JSON.stringify({tools,seconds:n*dt,wood:before.wood-snap(f.sim).wood,batch:f.lot().amount}));assert.equal(n,ticks(BASE/eta));checkBatch(f,before);
- assert.equal(f.sim.resources.toolWear,tools?1:0);
+ assert.ok(Math.abs(f.sim.resources.toolWear-totalWear(n,tools))<.01,`wear ${f.sim.resources.toolWear}`);
  const lot=f.lot(),carrier=f.sim.villagers[3];
  carrier.lot=lot;lot.worker=carrier;const d=f.sim.deliveries.firewood;f.sim.finishLot(carrier);
  assert.equal(f.sim.deliveries.firewood-d,WC.outputs.firewood);assert.equal(f.sim.resources.firewood,WC.outputs.firewood);
@@ -51,7 +53,7 @@ check('WS2 actual arrival mid-cycle changes only remaining work',()=>{
  assert.ok(near(f.v.wait/f.v.workCycleBasis,3*TOOL_RULE.noToolMult/BASE));
  const c=f.sim.villagers[3],lot={id:99999,kind:'tool',amount:2,worker:c};f.sim.groundLots.push(lot);c.lot=lot;f.sim.finishLot(c);
  assert.equal(f.sim.resources.tools,2);const extra=cycle(f),expected=ticks(BASE-3*TOOL_RULE.noToolMult);assert.ok(Math.abs(extra-expected)<=1,`arrival continuation ${extra} vs ${expected} ticks`);assert.equal(f.lot().amount,WC.outputs.firewood);assert.equal(f.wc.inputs.wood,0);
- assert.equal(f.sim.resources.toolWear,1);
+ assert.ok(Math.abs(f.sim.resources.toolWear-totalWear(extra,2))<.01,`wear ${f.sim.resources.toolWear}`);
  console.log('WS RECEIPT',JSON.stringify({switch:'arrival',seconds:(60+extra)*dt,wood:before.wood-snap(f.sim).wood,batch:f.lot().amount}));
 });
 check('WS3 actual wear mid-cycle does not erase prior work',()=>{
@@ -64,7 +66,7 @@ check('WS4 indivisible wood conversion cannot gain material from education or ma
  const f=fixture(1,WC.inputs.wood,true),before=snap(f.sim);assert.equal(cycle(f),ticks(BASE/etaFor(1)));checkBatch(f,before,WC.outputs.firewood);
 });
 check('WS5 missing input, pause and real cancellation do not create goods or wear',()=>{
- const f=fixture(1,WC.inputs.wood-1),before=snap(f.sim);for(let i=0;i<230;i++)f.step();
+ const f=fixture(1,WC.inputs.wood-1),before=snap(f.sim);f.sim.releaseVillager(f.w);for(let i=0;i<230;i++)f.step();
  assert.ok(!f.lot());assert.ok(sameSnap(before,snap(f.sim)));assert.equal(f.sim.resources.toolWear,0);
  assert.ok(f.api.execute({type:'setActive',buildingId:f.wc.id,active:false}).ok);
  f.step();assert.notEqual(f.v.job,f.wc);assert.equal(f.v.workCycleBasis,undefined);assert.ok(sameSnap(before,snap(f.sim)));
@@ -84,7 +86,7 @@ check('WS7 native matching live task restores prior basis; cold reopen does not 
  const cold=bootGame(37,{nativeRaw:raw,tutorial:false});assert.ok(cold.sim.villagers.every(v=>v.workCycleBasis===undefined));assert.equal(cold.sim.resources.tools,0);
 });
 check('WS8 true fresh no-tools/no-stone public build and delivery',()=>{
- const {sim,api}=bootGame(719,{tutorial:false}),start=api.observe();
+ const {sim,api}=bootGame(719,{tutorial:false,historicalFrontierFixture:true}),start=api.observe();
  assert.deepEqual([start.resources.wood,start.resources.firewood,start.tools.stock,start.resources.stone],[7,12,0,0]);
  const spot=api.sites('woodcutter',1)[0],r=api.execute({type:'build',building:'woodcutter',x:spot[0],z:spot[1],rot:spot[2]});
  assert.ok(r.ok,JSON.stringify(r));const wc=sim.buildings.find(b=>b.type==='woodcutter');

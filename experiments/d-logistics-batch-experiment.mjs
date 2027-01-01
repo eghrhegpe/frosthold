@@ -387,12 +387,12 @@ function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySource
     src=src.replace(grainAnchor,grainRepl,1);
    }
    if(roadCostOverride!=='legacy'){
-    const roadAnchor='return buildingDefs[t.build?.type]?.walkCost??(t.road?.82:1);';
+    const roadAnchor='return buildingDefs[t.build?.type]?.walkCost??(t.road?(t.roadStone?STONE_ROAD_TRAVEL_COST:.82):1);';
     if(!src.includes(roadAnchor))throw new Error('road cost anchor missing');
-    src=src.replace(roadAnchor,'return buildingDefs[t.build?.type]?.walkCost??(t.road?(1/ROAD_SPEED_MULT):1);',1);
-    const heurAnchor='f:ng+.82*(Math.abs(goal.x-x)+Math.abs(goal.z-z))';
+    src=src.replace(roadAnchor,'return buildingDefs[t.build?.type]?.walkCost??(t.road?(t.roadStone?STONE_ROAD_TRAVEL_COST:(1/ROAD_SPEED_MULT)):1);',1);
+    const heurAnchor='const hStep=hasStoneRoad?STONE_ROAD_TRAVEL_COST:.82;';
     if(!src.includes(heurAnchor))throw new Error('A* heuristic anchor missing');
-    src=src.replace(heurAnchor,'f:ng+(1/ROAD_SPEED_MULT)*(Math.abs(goal.x-x)+Math.abs(goal.z-z))',1);
+    src=src.replace(heurAnchor,'const hStep=hasStoneRoad?STONE_ROAD_TRAVEL_COST:(1/ROAD_SPEED_MULT);',1);
    }
    return src},
   experimentPatch:`globalThis.__logiAudit={buildingHasInputBuffer,buildingInputEntries,buildingInputStock,buildingInputIncoming,buildingInputRoom,buildingInputReady,buildingWantsInputSupply,buildingOutputFull,buildingGlobalInputAvailable,buildingCanTakeGlobalInput,productionJobOpen,productionJobStopped,productionTargets,jobLimit,millableGrain,flourBufferTarget,flourCommitted,gatherDiag:(b)=>({year,seasonIndex,seasonTime,left:forageLeft(b),stats:forageRangeStats(b),forestTrees:forestTrees(b).length})};

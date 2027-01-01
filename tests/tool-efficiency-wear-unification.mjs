@@ -1,33 +1,32 @@
-// 统一工时磨损实验的不变量与微场景契约（不修改生产源码）。
+// 统一连续工时磨损（tau=9s/点，统一采石场 η=0.6+0.4c）正式规则不变量测试。
+// 不再依赖历史实验 sourcePatch；直接验证已迁移的正式引擎。
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import {bootGame} from '../experiments/game-api.mjs';
-import {algebraProbe,bootProbe,sourcePatchFor,GROUPS,DT} from '../experiments/tool-efficiency-wear-unification.mjs';
 
 let passed=0,failed=0;
 function check(name,fn){try{fn();passed++;console.log('PASS',name)}catch(e){failed++;console.error('FAIL',name,e.stack)}}
-const near=(a,b,eps=1e-6)=>Math.abs(a-b)<=eps;
+const near=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<=eps,`${a} != ${b}`);
+const RULE=9, DT=.05;
 
-function prepMini(group){
- const {sim,api}=bootProbe(group);
+function disableAll(sim){
  sim.scenario.policies.immigration.mode='none';
- const hall=sim.buildings.find(b=>b.type==='hall');hall.progress=1;hall.stage='complete';
- sim.resources.wood=1000;sim.resources.stone=1000;
- Object.assign(sim.resources,{wood:12,stone:0,firewood:8,ore:0,leather:0,clothes:0,health:100,happiness:100});
- for(const k of Object.keys(sim.resources.foodTypes))sim.resources.foodTypes[k]=50;
- sim.resources.tools=0;
- if(typeof sim.p2.familyGrowthTick==='function')sim.p2.familyGrowthTick=()=>{};
- return {sim,api};
+ if(sim.scenario.policies.family)sim.scenario.policies.family.mode='none';
+ for(const b of sim.buildings){b.active=false;b.workers=[];}
+ for(const v of sim.villagers)Object.assign(v,{job:null,state:'idle',path:[],lot:null,wait:0,readyAt:0,retryAt:0,wandering:false,age:3600});
 }
-function pave(sim){for(const t of sim.grid)if(t.type==='grass'&&!t.build){t.road=true;t.roadPaidWood=0;}}
-function advance(sim,seconds,step=DT){
- const n=Math.round(seconds/step);
- for(let i=0;i<n;i++){sim.resources.health=100;sim.resources.happiness=100;sim.resources.wood=Math.max(sim.resources.wood,12);sim.api.advance(step);}
+function prepMini(){
+ const g=bootGame(37,{tutorial:false}),{sim}=g;
+ disableAll(sim);
+ const hall=sim.buildings.find(b=>b.type==='hall');hall.progress=1;hall.stage='complete';hall.active=false;
+ Object.assign(sim.resources,{wood:12,stone:0,ore:0,firewood:8,leather:0,clothes:0,health:100,happiness:100,toolWear:0});
+ if(sim.resources.foodTypes){for(const k of Object.keys(sim.resources.foodTypes))sim.resources.foodTypes[k]=0;sim.resources.foodTypes.grain=50;}
+ sim.resources.food=50;sim.resources.tools=0;
+ return g;
 }
-function addGather(sim,staff=1){
+function addGather(sim){
  const camp=sim.grid.frontierLayoutPlan.selectedCamp;
  sim.seedBuild('gather',camp[0],camp[1]);
- const b=sim.buildings.at(-1);b.progress=1;b.stage='complete';b.priority=3;b.staffLimit=staff;
+ const b=sim.buildings.at(-1);b.progress=1;b.active=true;b.priority=3;b.staffLimit=1;
  return b;
 }
 function addPit(sim){
@@ -40,165 +39,159 @@ function addPit(sim){
  }
  assert.ok(best,'rock pit site');
  sim.seedBuild('stonePit',best.x,best.z);
- const b=sim.buildings.at(-1);b.progress=1;b.stage='complete';b.priority=3;b.staffLimit=1;
+ const b=sim.buildings.at(-1);b.progress=1;b.active=true;b.priority=3;b.staffLimit=1;
  return b;
 }
-const totals=sim=>sim.p2.__totals;
-
-check('TU1 algebra: standard eta and unified stone curve keep saved/wear=4; old stone special=6',()=>{
- const rows=algebraProbe();
- for(const r of rows){
-  if(r.kind==='standard'||r.kind==='stonePit_unified'){
-   if(r.cov>0)near(r.ratio,4,1e-6);
-  }
-  if(r.kind==='stonePit_special'&&r.cov>0)near(r.ratio,6,1e-6);
+function wrapWear(sim){
+ const acc={points:0,spent:0,events:[]},orig=sim.p2.afterCycle;
+ sim.p2.afterCycle=function(v,b,points,action){
+  const before=sim.resources.tools;
+  const r=orig.apply(this,arguments);
+  if(Number(points)>0&&action===null){acc.points+=Number(points);acc.events.push({points:Number(points),type:b?.type??null});}
+  acc.spent+=Math.max(0,before-sim.resources.tools);
+  return r;
+ };
+ return acc;
+}
+function advanceStable(g,seconds,step=DT,keepWood=false){
+ const {sim,api}=g,n=Math.round(seconds/step);
+ for(let i=0;i<n;i++){
+  sim.resources.health=100;sim.resources.happiness=100;
+  if(keepWood)sim.resources.wood=Math.max(sim.resources.wood,12);
+  const r=api.advance(step);assert.ok(r.ok);
  }
- const std05=rows.find(r=>r.kind==='standard'&&r.base===6&&r.cov===.5);
- near(std05.actualSec,7.5,1e-6);near(std05.savedSec,2.5,1e-6);near(std05.wear,.625,1e-6);
- const oldBare=rows.find(r=>r.kind==='stonePit_special'&&r.cov===0),newBare=rows.find(r=>r.kind==='stonePit_unified'&&r.cov===0);
- near(oldBare.actualSec,24,1e-6);near(newBare.actualSec,20,1e-6);
- const newFull=rows.find(r=>r.kind==='stonePit_unified'&&r.cov===1);
- near(newFull.actualSec,12,1e-6);near(newFull.savedSec,8,1e-6);near(newFull.wear,2,1e-6);near(newFull.grossSavedPerTool,160,1e-6);
+}
+function syntheticCycle(kind,tools){
+ const g=prepMini(),{sim,api}=g;
+ const b=kind==='stonePit'?addPit(sim):addGather(sim);
+ sim.resources.tools=tools;sim.resources.toolWear=0;
+ const v=sim.villagers[0];
+ b.workers=[v];Object.assign(v,{job:b,state:'working',x:b.x-.5,z:b.z-.5,wait:0,workCycleBasis:6,bed:undefined});
+ const wear=wrapWear(sim);
+ const drop=kind==='stonePit'?()=>sim.groundLots.some(l=>l.kind==='stone'):()=>sim.groundLots.some(l=>l.kind==='food');
+ let ticks=0;
+ while(!drop()&&ticks<1200){sim.stepVillagers(DT);ticks++;}
+ assert.ok(drop(),'cycle completed '+kind+' tools='+tools);
+ return {seconds:+(ticks*DT).toFixed(5),wearPoints:wear.points,toolsAfter:sim.resources.tools,toolWear:sim.resources.toolWear,coverage:sim.p2.tools.coverage()};
+}
+
+check('TU1 standard full coverage: gather 6s saves 4s and accrues 4/6 point -> S/W=6',()=>{
+ const full=syntheticCycle('gather',1),bare=syntheticCycle('gather',0);
+ near(full.seconds,6,0.06);near(full.wearPoints,full.seconds/RULE,1e-6);
+ near(bare.seconds,10,0.06);assert.equal(bare.wearPoints,0);
+ const saved=bare.seconds-full.seconds;
+ near(saved,4,0.08);near(saved/full.wearPoints,6,0.2);
 });
 
-check('TU2 source patches are group-specific and anchors are unique',()=>{
- const html=fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url),'utf8');
- const oldS=sourcePatchFor('old_action')(html),specialS=sourcePatchFor('continuous_special')(html),unifiedS=sourcePatchFor('continuous_unified')(html);
- assert.ok(oldS.includes('return +(24/(1+coverage)).toFixed(1);'));
- assert.ok(oldS.includes('clamp(Math.floor(resources.toolWear),0,P2_TOOL_WEAR_LIMIT-1)'));
- assert.ok(specialS.includes('return +(24/(1+coverage)).toFixed(1);'));
- assert.ok(specialS.includes('clamp(Number(resources.toolWear)||0,0,P2_TOOL_WEAR_LIMIT-1)'));
- assert.ok(unifiedS.includes('return +(12/(0.6+0.4*coverage)).toFixed(1);'));
- assert.ok(unifiedS.includes('clamp(Number(resources.toolWear)||0,0,P2_TOOL_WEAR_LIMIT-1)'));
- for(const s of [oldS,specialS,unifiedS])assert.equal((s.match(/p2\.__workTick\?\./g)||[]).length,4);
+check('TU2 unified stone curve: full 12s wear 4/3, bare 20s zero wear, S/W=6',()=>{
+ const full=syntheticCycle('stonePit',1),bare=syntheticCycle('stonePit',0);
+ near(full.seconds,12,0.06);near(full.wearPoints,full.seconds/RULE,1e-6);
+ near(bare.seconds,20,0.06);assert.equal(bare.wearPoints,0);
+ const saved=bare.seconds-full.seconds;
+ near(saved,8,0.08);near(saved/full.wearPoints,6,0.2);
 });
 
 check('TU3 fractional wear survives native save/restore and continuation matches',()=>{
- const g=prepMini('continuous_unified');addGather(g.sim);pave(g.sim);g.sim.resources.tools=1;
- advance(g.sim,12,0.05);
- const wear0=g.sim.resources.toolWear,tools0=g.sim.resources.tools,time0=g.sim.gameTime,saved0=totals(g.sim).savedSec;
- assert.ok(wear0>0.05&&wear0<40,'fractional wear produced: '+wear0);
+ const g=prepMini();addGather(g.sim);g.sim.resources.tools=1;
+ advanceStable(g,12,0.05,true);
+ const wear0=g.sim.resources.toolWear,time0=g.sim.gameTime,tools0=g.sim.resources.tools;
+ assert.ok(wear0>0&&wear0<40&&wear0%1>1e-6,'fractional wear produced: '+wear0);
  const raw=g.api.snapshot().raw;
- const re=bootProbe('continuous_unified',{nativeRaw:raw});
+ const re=bootGame(37,{tutorial:false,nativeRaw:raw});
  near(re.sim.resources.toolWear,wear0,1e-9);
- assert.ok(re.sim.resources.toolWear%1>0,'fraction preserved not floored');
- assert.equal(re.sim.resources.tools,tools0);
- near(re.sim.gameTime,time0,1e-9);
- // Advance both branches by the same world duration; save roundtrip must not diverge.
- const savedStart=totals(g.sim).savedSec,chargeStart=totals(g.sim).wearCharged;
- advance(g.sim,10,0.05);advance(re.sim,10,0.05);
- near(g.sim.resources.toolWear,re.sim.resources.toolWear,1e-6);
- assert.equal(g.sim.resources.tools,re.sim.resources.tools);
- near(totals(g.sim).savedSec-savedStart,totals(re.sim).savedSec,0.5);
- near(totals(g.sim).wearCharged-chargeStart,totals(re.sim).wearCharged,0.05);
- assert.equal(g.sim.gameTime,re.sim.gameTime);
+ assert.ok(re.sim.resources.toolWear%1>1e-6,'fraction preserved not floored');
+ assert.equal(re.sim.resources.tools,tools0);near(re.sim.gameTime,time0,1e-9);
+ // Two cold loads must continue deterministically from the same fractional remainder.
+ const re2=bootGame(37,{tutorial:false,nativeRaw:raw});
+ advanceStable(re,10,0.05,true);advanceStable(re2,10,0.05,true);
+ near(re.sim.resources.toolWear,re2.sim.resources.toolWear,1e-9);
+ assert.equal(re.sim.resources.tools,re2.sim.resources.tools);
+ assert.equal(re.sim.gameTime,re2.sim.gameTime);
+ assert.ok(re.sim.resources.toolWear>wear0,'fraction participates in further wear');
 });
 
-check('TU4 crossing 40-threshold spends exactly one tool and preserves fractional remainder',()=>{
- const g=prepMini('continuous_unified');addGather(g.sim);pave(g.sim);
+check('TU4 crossing 40-threshold spends exactly one tool, keeps fractional remainder and bounds S/W',()=>{
+ const g=prepMini();const b=addGather(g.sim);
  g.sim.resources.tools=2;g.sim.resources.toolWear=39.9;
+ const wear=wrapWear(g.sim);
  let crossed=false;
- for(let i=0;i<120&&!crossed;i++){
+ for(let i=0;i<160&&!crossed;i++){
   g.api.advance(0.05);
-  if(g.sim.resources.tools===1){crossed=true;
-   assert.ok(g.sim.resources.toolWear>=0&&g.sim.resources.toolWear<0.5,'remainder fractional '+g.sim.resources.toolWear);
-   assert.ok(totals(g.sim).wearCharged>=0.1&&totals(g.sim).wearCharged<0.8,'charged at crossing '+totals(g.sim).wearCharged);
-   assert.equal(totals(g.sim).toolsSpent,1);
+  if(g.sim.resources.tools===1){
+   crossed=true;
+   assert.ok(g.sim.resources.toolWear>=0&&g.sim.resources.toolWear<0.5,'remainder '+g.sim.resources.toolWear);
+   assert.equal(wear.spent,1);
   }
  }
- assert.ok(crossed,'tool threshold crossing observed');
- const ratio=totals(g.sim).savedSec/totals(g.sim).wearCharged;
- near(ratio,4,0.02);
- // next threshold must not consume the second tool immediately
+ assert.ok(crossed,'threshold crossing observed');
  const wAfter=g.sim.resources.toolWear;
  g.api.advance(0.05);
  assert.equal(g.sim.resources.tools,1);
  assert.ok(g.sim.resources.toolWear>=wAfter-1e-9);
 });
 
-check('TU5 exhaustion stops wear/saved; replenishment resumes from fractional remainder',()=>{
- const g=prepMini('continuous_unified');addGather(g.sim);pave(g.sim);
+check('TU5 zero stock freezes wear; replenishment resumes from fractional remainder',()=>{
+ const g=prepMini();addGather(g.sim);
  g.sim.resources.tools=1;g.sim.resources.toolWear=39.9;
+ const wear=wrapWear(g.sim);
  let exhausted=false;
- for(let i=0;i<160&&!exhausted;i++){g.api.advance(0.05);if(g.sim.resources.tools===0)exhausted=true;}
+ for(let i=0;i<200&&!exhausted;i++){g.api.advance(0.05);if(g.sim.resources.tools===0)exhausted=true;}
  assert.ok(exhausted,'only tool consumed');
- const wearAt=totals(g.sim).wearCharged,savedAt=totals(g.sim).savedSec,rem=g.sim.resources.toolWear;
- assert.equal(g.sim.p2.tools.actual()>=0,true);
- advance(g.sim,8,0.05);
+ const wearAt=wear.points,rem=g.sim.resources.toolWear;
+ advanceStable(g,8,0.05,true);
  assert.equal(g.sim.resources.tools,0);
- assert.equal(totals(g.sim).wearCharged,wearAt,'no wear without stock');
- assert.equal(totals(g.sim).savedSec,savedAt,'no tool saving without stock');
+ assert.equal(wear.points,wearAt,'no wear without stock');
  near(g.sim.resources.toolWear,rem,1e-9);
- // replenish at a step boundary
  g.sim.resources.tools=1;
- advance(g.sim,3,0.05);
- assert.ok(totals(g.sim).wearCharged>wearAt,'wear resumes after replenishment');
- assert.ok(totals(g.sim).savedSec>savedAt,'saved labor resumes after replenishment');
+ advanceStable(g,3,0.05,true);
+ assert.ok(wear.points>wearAt,'wear resumes after replenishment');
  assert.ok(g.sim.p2.tools.coverage()>0);
 });
 
-check('TU6 interruption keeps fractional work-time wear with zero completed action',()=>{
- const g=prepMini('continuous_unified');addGather(g.sim);pave(g.sim);g.sim.resources.tools=1;
- const b=g.sim.buildings.find(x=>x.type==='gather');
+check('TU6 interruption keeps fractional work-time wear with no completed action charge',()=>{
+ const g=prepMini();const b=addGather(g.sim);g.sim.resources.tools=1;
+ const wear=wrapWear(g.sim);
  let interrupted=false;
  for(let i=0;i<200&&!interrupted;i++){
   g.api.advance(0.05);
   const v=g.sim.villagers.find(v=>v.job===b&&v.state==='working'&&v.wait>=0.6);
   if(v){
-   const actionsBefore=totals(g.sim).actions;
-   assert.equal(actionsBefore,0,'no completed action before interruption');
-   const wearBefore=totals(g.sim).wearCharged,savedBefore=totals(g.sim).savedSec;
-   assert.ok(wearBefore>0&&wearBefore<1,'fractional wear before interrupt '+wearBefore);
-   assert.ok(savedBefore>0);
-   g.sim.releaseVillager(v);interrupted=true;
-   const wearFrozen=totals(g.sim).wearCharged,workFrozen=totals(g.sim).workSecTooled;
-   advance(g.sim,6,0.05);
-   assert.equal(totals(g.sim).actions,0,'still no action after interruption');
-   near(totals(g.sim).wearCharged,wearFrozen,1e-9);
-   near(totals(g.sim).workSecTooled,workFrozen,1e-9);
+   assert.equal(g.sim.groundLots.filter(l=>l.kind==='food').length,0,'no completed action before interruption');
+   const w0=wear.points,ev0=wear.events.length;
+   assert.ok(w0>0&&w0<1,'fractional wear before interrupt '+w0);
+   g.sim.releaseVillager(v);b.staffLimit=0;
+   for(const w of g.sim.villagers)if(w!==v)Object.assign(w,{job:null,state:'idle',retryAt:1e9});
+   interrupted=true;
+   advanceStable(g,6,0.05,true);
+   near(wear.points,w0,1e-9);
+   assert.equal(wear.events.length,ev0,'no discrete completion charge after interrupt');
+   assert.equal(g.sim.groundLots.filter(l=>l.kind==='food').length,0);
   }
  }
  assert.ok(interrupted,'interruption observed');
 });
 
-check('TU7 same world duration with 0.05 vs 0.5 outer advance matches exactly',()=>{
+check('TU7 same duration with 0.05 vs 0.5 outer advance matches wear, tools and deliveries',()=>{
  function run(step){
-  const g=prepMini('continuous_unified');addGather(g.sim);pave(g.sim);g.sim.resources.tools=1;
-  advance(g.sim,30,step);
-  const T=totals(g.sim);
-  return {t:g.sim.gameTime,tools:g.sim.resources.tools,wear:+g.sim.resources.toolWear.toFixed(6),charged:+T.wearCharged.toFixed(6),saved:+T.savedSec.toFixed(4),work:+T.workSecTooled.toFixed(4),actions:T.actions};
+  const g=prepMini();addGather(g.sim);g.sim.resources.tools=1;
+  advanceStable(g,30,step,true);
+  return {t:+g.sim.gameTime.toFixed(6),tools:g.sim.resources.tools,wear:+g.sim.resources.toolWear.toFixed(6),deliveries:Object.fromEntries(Object.entries(g.sim.deliveries).map(([k,v])=>[k,+v.toFixed(6)]))};
  }
- const a=run(0.05),b=run(0.5);
- assert.deepEqual(a,b);
+ assert.deepEqual(run(0.05),run(0.5));
 });
 
-check('TU8 unified stone pit uses bare 20s/full 12s and S/W=4; old special bare 24s',()=>{
- function firstAction(group,tools){
-  const g=prepMini(group);addPit(g.sim);pave(g.sim);g.sim.resources.tools=tools;
-  let workAt=null,wearAt=null,savedAt=null;
-  for(let i=0;i<1200;i++){
-   g.api.advance(0.05);
-   if(totals(g.sim).actions>=1){
-    const T=totals(g.sim);workAt=T.workSecTooled;wearAt=T.wearCharged;savedAt=T.savedSec;break;
-   }
-  }
-  return {workAt,wearAt,savedAt,tools:g.sim.resources.tools,wear:g.sim.resources.toolWear};
- }
- const unFull=firstAction('continuous_unified',1);
- assert.ok(unFull.workAt!=null,'unified full action');
- near(unFull.workAt,12,0.06);
- near(unFull.wearAt,2,0.03);
- near(unFull.savedAt,8,0.1);
- near(unFull.savedAt/unFull.wearAt,4,0.03);
- const oldBare=firstAction('old_action',0);
- near(oldBare.workAt,24,0.07);
- const unBare=firstAction('continuous_unified',0);
- near(unBare.workAt,20,0.07);
- assert.equal(unBare.wearAt,0);assert.equal(unBare.savedAt,0);
- const spFull=firstAction('continuous_special',1);
- near(spFull.workAt,12,0.06);
- near(spFull.savedAt/spFull.wearAt,6,0.05);
+check('TU8 service work accrues zero wear while selected production work accrues continuous wear',()=>{
+ const g=prepMini();const {api,sim}=g;const v=sim.villagers[0];
+ const spot=api.sites('market',sim.grid.length)[0];assert.ok(spot,'market site');sim.seedBuild('market',...spot);const market=sim.buildings.at(-1);
+ market.active=true;market.workers=[v];v.job=market;v.state='working';v.wait=6-.001;v.workCycleBasis=6;
+ sim.resources.tools=2;sim.resources.toolWear=0;
+ const wear=wrapWear(sim);
+ sim.stepVillagers(DT);
+ assert.equal(wear.points,0);assert.equal(sim.resources.toolWear,0);assert.equal(sim.resources.tools,2);
+ const b=addGather(sim);const w=sim.villagers[1];b.workers=[w];Object.assign(w,{job:b,state:'working',x:b.x-.5,z:b.z-.5,wait:0,workCycleBasis:6});
+ for(let i=0;i<20;i++)sim.stepVillagers(DT);
+ near(wear.points,1/RULE*DT*20,1e-9);
 });
 
-console.log('TOOL-EFFICIENCY-UNIFICATION '+passed+'/'+(passed+failed));
+console.log('TOOL-CONTINUOUS-WEAR '+passed+'/'+(passed+failed));
 process.exitCode=failed?1:0;

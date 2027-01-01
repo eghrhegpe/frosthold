@@ -5,6 +5,8 @@ import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
 const dt=.05,close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 const BASE=BALANCE.workInterval, WEAR_EDGE=BALANCE.toolWearLimit-1;
 const eta=(tools,posts=2)=>TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*Math.min(1,tools/posts);
+const WEAR_PER_POINT=BALANCE.toolWearSecondsPerPoint??9;
+const totalWear=(ticks,tools,actual=2)=>ticks*dt*Math.min(actual,tools)/WEAR_PER_POINT;
 let passed=0,failed=0;
 function check(name,fn){try{fn();passed++;console.log('PASS',name)}catch(e){failed++;console.error('FAIL',name,e.stack)}}
 function fixture(tools,species='oak',plant=false){
@@ -34,7 +36,7 @@ function ticks(seconds){let n=0,x=0;while(x<seconds){x+=dt;n++}return n;}
 function finish(f){let n=0;while((f.plant?f.v.job===f.yard:!f.lot())&&n<220){f.step();n++;}assert.ok(f.plant?f.v.job!==f.yard:f.lot());return n;}
 for(const species of ['oak','pine'])for(const tools of [0,1,2])check(`LS1 ${species} tools=${tools}`,()=>{
  const f=fixture(tools,species),n=finish(f),q=1;
- assert.equal(n,ticks(BASE/eta(tools)));assert.equal(f.lot().amount,q);assert.equal(f.sim.resources.toolWear,tools?1:0);
+ assert.equal(n,ticks(BASE/eta(tools)));assert.equal(f.lot().amount,q);assert.ok(Math.abs(f.sim.resources.toolWear-totalWear(n,tools))<.01,`wear ${f.sim.resources.toolWear}`);
  assert.ok(f.sim.stumps.has(f.id)&&f.sim.removedTrees.has(f.id));assert.equal(f.sim.treeRecords[f.id].state,'stump');assert.equal(f.sim.forestMatureIn(f.yard),f.mature-1);assert.equal(f.yard.forestCutTokens,1);
  const lot=f.lot(),c=f.sim.villagers[3];c.lot=lot;lot.worker=c;const d=f.sim.deliveries.wood;f.sim.finishLot(c);close(f.sim.deliveries.wood-d,q);
  console.log('LS RECEIPT',JSON.stringify({species,tools,eta,seconds:n*dt,treeId:f.id,trees:1,batch:q,delivered:q,token:f.yard.forestCutTokens,wear:f.sim.resources.toolWear}));
@@ -42,7 +44,7 @@ for(const species of ['oak','pine'])for(const tools of [0,1,2])check(`LS1 ${spec
 check('LS2 delivery during cut preserves previous work',()=>{
  const f=fixture(0);for(let i=0;i<60;i++)f.step();close(f.v.wait/f.v.workCycleBasis,3*TOOL_RULE.noToolMult/BASE);
  const c=f.sim.villagers[3],lot={id:99999,kind:'tool',amount:2,worker:c};f.sim.groundLots.push(lot);c.lot=lot;f.sim.finishLot(c);assert.equal(f.sim.resources.tools,2);
- const n=finish(f),expected=ticks(BASE-3*TOOL_RULE.noToolMult);assert.ok(Math.abs(n-expected)<=1,`delivery continuation ${n} vs ${expected} ticks`);assert.equal(f.lot().amount,1);assert.equal(f.sim.resources.toolWear,1);
+ const n=finish(f),expected=ticks(BASE-3*TOOL_RULE.noToolMult);assert.ok(Math.abs(n-expected)<=1,`delivery continuation ${n} vs ${expected} ticks`);assert.equal(f.lot().amount,1);assert.ok(Math.abs(f.sim.resources.toolWear-totalWear(n,2))<.01,`wear ${f.sim.resources.toolWear}`);
  console.log('LS RECEIPT',JSON.stringify({switch:'delivery',seconds:(60+n)*dt,batch:f.lot().amount}));
 });
 check('LS3 wear then restore preserves remaining cut and claims',()=>{
@@ -53,7 +55,7 @@ check('LS3 wear then restore preserves remaining cut and claims',()=>{
  console.log('LS RECEIPT',JSON.stringify({switch:'wear',seconds:(60+n)*dt,batch:f.lot().amount,restore:true}));
 });
 for(const species of ['oak','pine'])for(const tools of [0,2])check(`LS4 planting ${species} tools=${tools}`,()=>{
- const f=fixture(tools,species,true),n=finish(f);assert.equal(n,ticks(BASE));assert.equal(f.sim.resources.toolWear,0);assert.equal(f.lot(),undefined);
+ const f=fixture(tools,species,true),n=finish(f);assert.equal(n,ticks(BASE));assert.ok(Math.abs(f.sim.resources.toolWear-totalWear(n,tools,1))<.01,`wear ${f.sim.resources.toolWear}`);assert.equal(f.lot(),undefined);
  const newTree=f.sim.treeRecords.find(r=>!f.beforeIds.has(r.id));assert.ok(newTree);assert.equal(newTree.species,species);assert.equal(newTree.state,'sapling');assert.equal(f.sim.saplingIds.get(newTree.id),species==='pine'?4:6);
  assert.equal(f.sim.forestMatureIn(f.yard),f.mature);console.log('LS RECEIPT',JSON.stringify({species,tools,plantSeconds:n*dt,id:newTree.id,growLeft:f.sim.saplingIds.get(newTree.id)}));
 });

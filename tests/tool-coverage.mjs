@@ -1,15 +1,14 @@
 // Focused tool coverage contracts. Synthetic assignments isolate coverage, plus
 // actual short world steps for wear and snapshot boundaries. Not a growth study.
-// Contract split: C1-C3/C5-C12 are mechanism invariants (coverage, frozen epoch,
-// snapshot/observe/plan semantics); C4/C6 and epoch delivery assertions pin the
-// CURRENT discrete action-wear balance contract and are expected inputs when
-// evaluating the unified work-time wear candidate.
+// Contract split: C1-C3/C5/C7 are coverage/plan invariants; C4/C6/C8-C12 pin the
+// unified continuous work-time wear contract (tau=9s/point, frozen epoch coverage,
+// fractional threshold spending, delivery/trade only visible from the next epoch).
 // Fixture note (2027-01 world layout): new games start with only the hall; tests
 // seed their own plots/road tiles instead of relying on removed starter farms.
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
 import { BALANCE, TOOL_RULE } from './balance-contracts.mjs';
-const LIMIT=BALANCE.toolWearLimit, W=LIMIT-1, ROCK_WEAR=1, R=W+ROCK_WEAR-LIMIT, BASE=BALANCE.workInterval;
+const LIMIT=BALANCE.toolWearLimit, W=LIMIT-1, BASE=BALANCE.workInterval, DT=.05, TICK=DT/(BALANCE.toolWearSecondsPerPoint??9);
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8, `${a} != ${b}`);
 let count=0;
 function check(name,fn){fn();count++;console.log('PASS',name);}
@@ -69,7 +68,7 @@ check('C3 cancellation, pause, no-ready and irrelevant tasks excluded; nominal p
  c.state='working';c.bed=undefined;assert.equal(t.actual(),0);
  assert.equal(sim.gameTime,0);
 });
-check('C4 actual wear completion uses frozen coverage until next world boundary',()=>{
+check('C4 continuous wear accrues at frozen execution coverage inside a world substep',()=>{
  const g=bootWithPlots(37),{sim,api}=g;const {p2,resources}=sim,t=p2.tools;
  const site=api.sites('woodcutter',sim.grid.length).find(([x,z,rot])=>sim.footprintCells('woodcutter',x,z,rot).every(t=>t.type==='grass'));assert.ok(site);
  assert.ok(sim.placeBuilding('woodcutter',...site,true));const cut=sim.buildings.at(-1);
@@ -80,12 +79,18 @@ check('C4 actual wear completion uses frozen coverage until next world boundary'
  resources.tools=1;resources.toolWear=W;
  assert.equal(t.actual(),2);near(t.coverage(),.5);near(t.mult(),.8);
  const events=[],orig=p2.afterCycle;
- p2.afterCycle=function(v,job,wear){const before=[resources.tools,t.coverage(),t.actual()];const r=orig.apply(this,arguments);events.push({type:job?.type,before,after:[resources.tools,t.coverage(),t.actual()]});return r;};
- sim.stepWorld(.05);p2.afterCycle=orig;
- const event=events.find(e=>e.type==='woodcutter');assert.ok(event,JSON.stringify(events));
- assert.deepEqual(event.before,[1,.5,2]);assert.deepEqual(event.after,[0,.5,2]);
- assert.equal(resources.tools,0);near(t.coverage(),0);near(t.mult(),TOOL_RULE.noToolMult);
- sim.stepWorld(.05);near(t.coverage(),0);
+ p2.afterCycle=function(v,job,wear,action){
+  const before=[resources.tools,resources.toolWear,t.coverage(),t.actual()];
+  const r=orig.apply(this,arguments);
+  if(action===null&&Number(wear)>0)events.push({type:job?.type,before,wear:Number(wear),after:[resources.tools,resources.toolWear,t.coverage(),t.actual()]});
+  return r;
+ };
+ sim.stepWorld(DT);p2.afterCycle=orig;
+ assert.ok(events.length>=1,JSON.stringify(events));
+ const frozen=events.find(e=>Math.abs(e.wear-TICK*.5)<1e-9);
+ assert.ok(frozen,'wear at frozen coverage 0.5: '+JSON.stringify(events));
+ assert.deepEqual(frozen.before,[1,W,.5,2]);
+ assert.equal(resources.tools,1);near(resources.toolWear,W+events.reduce((n,e)=>n+e.wear,0),1e-9);near(events.reduce((n,e)=>n+e.wear,0),TICK,1e-9);
 });
 check('C5 bounded real step and read-only observe/restore without farm recursion',()=>{
  const {sim,api,snapshot}=bootGame(37);
@@ -160,7 +165,7 @@ function epochFixture(stock,wear){
  sim.p2.afterCycle=function(v,b,wear,action){
   const before=[sim.resources.tools,sim.resources.toolWear,sim.p2.tools.coverage()];
   const r=orig.apply(this,arguments);
-  events.push({action,before,after:[sim.resources.tools,sim.resources.toolWear,sim.p2.tools.coverage()]});
+  if(action===null&&Number(wear)>0)events.push({type:b?.type??null,wear:Number(wear),before,after:[sim.resources.tools,sim.resources.toolWear,sim.p2.tools.coverage()]});
   return r;
  };
  sim.installLaborEvents({drop(){},sow(){},frost(){},finishLot(v,before,remaining,d0,d1){
@@ -183,87 +188,72 @@ function queueToolDelivery(f,v){
  v.lot=lot;sim.groundLots.push(lot);
 }
 const wearState=sim=>[sim.resources.tools,sim.resources.toolWear];
-check('C8 zero epoch stock: same-step delivered tool cannot pay the old completed rock wear',()=>{
+check('C8 zero epoch stock: same-step delivered tool cannot pay old work; no wear accrued at frozen coverage 0',()=>{
  const f=epochFixture(0,W),[carrier,miner]=f.sim.villagers;
  queueToolDelivery(f,carrier);const rock=queueRock(f,miner);
- f.sim.stepWorld(.05);
+ f.sim.stepWorld(DT);
  assert.equal(rock.t.rockRemaining,rock.fixtureInitial-1);
- assert.deepEqual(f.events,[
-  {delivery:1,stock:1,coverage:0},
-  {action:'surfaceRock',before:[1,W,0],after:[1,W,0]},
- ]);
+ assert.deepEqual(f.events,[{delivery:1,stock:1,coverage:0}]);
  assert.deepEqual(wearState(f.sim),[1,W]);
 });
-check('C9 last old tool breaks; delivery between later completed actions is not old wear budget',()=>{
- const f=epochFixture(1,W),[miner1,carrier,miner2,miner3]=f.sim.villagers;
- const rocks=[queueRock(f,miner1),queueRock(f,miner2),queueRock(f,miner3)];
- queueToolDelivery(f,carrier);
- f.sim.stepWorld(.05);
- assert.ok(rocks.every(q=>q.t.rockRemaining===q.fixtureInitial-1));
- assert.deepEqual(f.events,[
-  {action:'surfaceRock',before:[1,W,1/3],after:[0,R,1/3]},
-  {delivery:1,stock:1,coverage:1/3},
-  {action:'surfaceRock',before:[1,R,1/3],after:[1,R,1/3]},
-  {action:'surfaceRock',before:[1,R,1/3],after:[1,R,1/3]},
- ]);
- assert.deepEqual(wearState(f.sim),[1,R]);
- // A native save preserves the historical remainder, but never a transient
- // epoch budget. The next real substep must be able to wear the delivered tool.
+check('C9 old threshold spends from epoch budget; delivered tool survives and accrues next epoch',()=>{
+ const f=epochFixture(1,LIMIT-.004),[carrier,miner]=f.sim.villagers;
+ queueToolDelivery(f,carrier);const rock=queueRock(f,miner);
+ f.sim.stepWorld(DT);
+ assert.equal(rock.t.rockRemaining,rock.fixtureInitial-1);
+ const ev=f.events.find(e=>e.wear>0);assert.ok(ev,'continuous tick recorded');
+ near(ev.wear,DT/(BALANCE.toolWearSecondsPerPoint??9),1e-9);
+ assert.equal(f.sim.resources.tools,1,'delivered tool remains after old tool breaks');
+ near(f.sim.resources.toolWear,ev.wear-.004,1e-7);
+ const rem=f.sim.resources.toolWear;
+ // Native save preserves fractional remainder and never transient epoch budget.
  const saved=f.api.snapshot().raw,re=bootGame(37,{nativeRaw:saved,tutorial:false});
- assert.deepEqual(wearState(re.sim),[1,R]);
- // Both native cold restore and precise runtime restore must start fresh
- // epoch budgets, not inherit depleted transient state from the old step.
- const nextTwoRocks=g=>{
-  for(const v of g.sim.villagers)Object.assign(v,{state:'idle',job:null,path:[],lot:null,retryAt:1e9,readyAt:0,age:3600});
-  queueRock(g,g.sim.villagers[0]);queueRock(g,g.sim.villagers[2]);
-  g.sim.stepWorld(.05);
-  assert.deepEqual(wearState(g.sim),[1,2]);
- };
- nextTwoRocks(re);
- const precise=f.snapshot.capture(),expectedCount=f.events.length;
- nextTwoRocks(f);
- assert.equal(f.events.length,expectedCount+2);
- const future=f.snapshot.capture();
- assert.ok(f.snapshot.restore(precise).ok);
- assert.deepEqual(wearState(f.sim),[1,R]);
- nextTwoRocks(f);
- const replay=f.snapshot.compare(future,f.snapshot.capture());
- assert.ok(replay.equal,JSON.stringify(replay.differences));
+ assert.deepEqual(wearState(re.sim),[1,rem]);
+ for(const v of re.sim.villagers)Object.assign(v,{state:'idle',job:null,path:[],lot:null,retryAt:1e9,readyAt:0,age:3600});
+ queueRock(re,re.sim.villagers[0]);re.sim.stepWorld(DT);
+ assert.equal(re.sim.resources.tools,1);
+ assert.ok(re.sim.resources.toolWear>rem,'next epoch can wear from fractional remainder');
+ assert.ok(Math.abs((re.sim.resources.toolWear-rem)-DT/(BALANCE.toolWearSecondsPerPoint??9))<1e-6);
 });
-check('C10 without delivery the original two tools pay their ordered existing action wear',()=>{
- const f=epochFixture(2,W),actors=f.sim.villagers.slice(0,4);
+check('C10 no delivery: four miners at 2 tools (coverage .5) accrue four proportional ticks and spend one at threshold',()=>{
+ const f=epochFixture(2,LIMIT-.004),actors=f.sim.villagers.slice(0,4);
  assert.equal(actors.length,4);
  const rocks=actors.map(v=>queueRock(f,v));
- f.sim.stepWorld(.05);
+ f.sim.stepWorld(DT);
  assert.ok(rocks.every(q=>q.t.rockRemaining===q.fixtureInitial-1));
- assert.deepEqual(f.events.map(e=>e.after?.slice(0,2)),[[1,R],[1,1],[1,2],[1,3]]);
- assert.deepEqual(wearState(f.sim),[1,3]);
+ const ev=f.events.filter(e=>e.wear>0);assert.equal(ev.length,4);
+ near(ev[0].wear,DT/(BALANCE.toolWearSecondsPerPoint??9)*.5,1e-9);
+ near(ev[3].wear,DT/(BALANCE.toolWearSecondsPerPoint??9)*.5,1e-9,'coverage stays frozen at .5 inside the epoch');
+ assert.equal(f.sim.resources.tools,1);
+ const total=ev.reduce((n,e)=>n+e.wear,0);
+ near(f.sim.resources.toolWear,(total-.004)%LIMIT,1e-6);
 });
 check('C11 legal inter-step tool trades change the next epoch, not the earlier wear',()=>{
  const f=epochFixture(1,W),{sim,api}=f;
  const place=api.sites('tradingPost',1)[0];assert.ok(place);
  sim.seedBuild('tradingPost',...place);sim.buildings.at(-1).active=true;
  sim.p2.trade.openVisit();
- // Sell the one tool via the existing trade entry; no step is in progress.
  sim.resources.foodTypes={grain:5,vegetable:0,protein:0,fruit:0,bread:0};
  assert.ok(sim.p2.trade.execute('tools_to_food',1).ok);
  assert.deepEqual(wearState(sim),[0,W]);
- queueRock(f,sim.villagers[0]);sim.stepWorld(.05);
+ queueRock(f,sim.villagers[0]);sim.stepWorld(DT);
  assert.deepEqual(wearState(sim),[0,W]);
- // Trade buys one real tool, available from the next step.
  sim.resources.ore=4;
  assert.ok(sim.p2.trade.execute('ore_to_tools',1).ok);
  assert.deepEqual(wearState(sim),[1,W]);
- queueRock(f,sim.villagers[1]);sim.stepWorld(.05);
- assert.deepEqual(wearState(sim),[0,R]);
+ queueRock(f,sim.villagers[1]);sim.stepWorld(DT);
+ assert.equal(sim.resources.tools,1);
+ near(sim.resources.toolWear,W+DT/(BALANCE.toolWearSecondsPerPoint??9),1e-6);
 });
-check('C12 legacy fractional old stock cannot charge the delivered new tool',()=>{
+check('C12 fractional old stock only accrues fractional wear; delivery never retroactively charges new tool',()=>{
  const f=epochFixture(.5,W),[carrier,miner]=f.sim.villagers;
- queueToolDelivery(f,carrier);queueRock(f,miner);f.sim.stepWorld(.05);
- assert.deepEqual(f.events,[
-  {delivery:1,stock:1.5,coverage:.5},
-  {action:'surfaceRock',before:[1.5,W,.5],after:[1,R,.5]},
- ]);
- assert.deepEqual(wearState(f.sim),[1,R]);
+ queueToolDelivery(f,carrier);queueRock(f,miner);f.sim.stepWorld(DT);
+ const ev=f.events.find(e=>e.wear>0);assert.ok(ev);
+ near(ev.wear,DT/(BALANCE.toolWearSecondsPerPoint??9)*.5,1e-9);
+ assert.equal(ev.before[0],1.5);assert.equal(ev.before[1],W);assert.equal(ev.before[2],.5);
+ const toolDel=f.events.find(e=>e.delivery);
+ assert.deepEqual(toolDel,{delivery:1,stock:1.5,coverage:.5});
+ assert.equal(f.sim.resources.tools,1.5);
+ near(f.sim.resources.toolWear,W+ev.wear,1e-7);
 });
 console.log(`TOOL-COVERAGE-CONTRACTS ${count}/12 (short fixtures)`);

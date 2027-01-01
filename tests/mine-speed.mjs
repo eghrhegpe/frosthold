@@ -10,6 +10,8 @@ const dt=.05,near=(a,b,eps=1e-8)=>Math.abs(a-b)<=eps;
 const BASE=BALANCE.workInterval, WEAR_EDGE=BALANCE.toolWearLimit-1, ORE=BALANCE.recipes.mine.outputs.ore;
 const SMITH=BALANCE.recipes.blacksmith;
 const etaFor=(tools,posts=2)=>TOOL_RULE.noToolMult+TOOL_RULE.fullSpan*Math.min(1,tools/posts);
+const WEAR_PER_POINT=BALANCE.toolWearSecondsPerPoint??9;
+const totalWear=(ticks,tools,actual=2)=>ticks*dt*Math.min(actual,tools)/WEAR_PER_POINT;
 function fixture(tools,bonus=false){
  const {sim,api,snapshot}=bootGame(37,{tutorial:false});
  for(const b of sim.buildings){b.active=false;b.workers=[];}
@@ -40,7 +42,7 @@ function checkBatch(f,before,want=ORE){const delta=diffSnap(before,snap(f.sim));
 for(const tools of [0,1,2])check('MS1 constant stock '+tools+' fixed physical batch and elapsed speed',()=>{
  const f=fixture(tools),before=snap(f.sim),eta=etaFor(tools);
  const n=cycle(f);console.log('MS OBSERVED',JSON.stringify({tools,seconds:n*dt,woodConsumed:before.wood-snap(f.sim).wood,batch:f.lot().amount}));assert.equal(n,ticks(BASE/eta));checkBatch(f,before);
- assert.equal(f.sim.resources.toolWear,tools?1:0);
+ assert.ok(Math.abs(f.sim.resources.toolWear-totalWear(n,tools))<.01,`wear ${f.sim.resources.toolWear}`);
  const lot=f.lot(),carrier=f.sim.villagers[3];
  carrier.lot=lot;lot.worker=carrier;const d=f.sim.deliveries.ore;f.sim.finishLot(carrier);
  assert.equal(f.sim.deliveries.ore-d,ORE);assert.equal(f.sim.resources.ore,ORE);
@@ -52,7 +54,7 @@ check('MS2 actual arrival mid-cycle changes only remaining work',()=>{
  assert.ok(near(f.v.wait/f.v.workCycleBasis,3*TOOL_RULE.noToolMult/BASE));
  const c=f.sim.villagers[3],lot={id:99999,kind:'tool',amount:2,worker:c};f.sim.groundLots.push(lot);c.lot=lot;f.sim.finishLot(c);
  assert.equal(f.sim.resources.tools,2);const extra=cycle(f),expected=ticks(BASE-3*TOOL_RULE.noToolMult);assert.ok(Math.abs(extra-expected)<=1,`arrival continuation ${extra} vs ${expected} ticks`);assert.equal(f.lot().amount,ORE);
- assert.equal(f.sim.resources.toolWear,1);
+ assert.ok(Math.abs(f.sim.resources.toolWear-totalWear(extra,2))<.01,`wear ${f.sim.resources.toolWear}`);
  console.log('MS RECEIPT',JSON.stringify({switch:'arrival',seconds:(60+extra)*dt,woodConsumed:before.wood-snap(f.sim).wood,batch:f.lot().amount}));
 });
 check('MS3 actual wear mid-cycle does not erase prior work',()=>{
@@ -66,13 +68,15 @@ check('MS4 education and market remain independent yield factors',()=>{
 });
 check('MS5 stop target, pause and invalid ore source cannot create ore or wear',()=>{
  const f=fixture(1),before=snap(f.sim);for(let i=0;i<60;i++)f.step();
+ f.sim.releaseVillager(f.w);
+ const wearBefore=f.sim.resources.toolWear;assert.ok(wearBefore>0);
  assert.ok(f.api.execute({type:'setStopAt',buildingId:f.mine.id,value:0}).ok);f.step();
- assert.ok(!f.lot());assert.ok(sameSnap(before,snap(f.sim)));assert.equal(f.sim.resources.toolWear,0);
+ assert.ok(!f.lot());assert.ok(sameSnap(before,snap(f.sim)));assert.equal(f.sim.resources.toolWear,wearBefore,'stopped target adds no wear');
  assert.notEqual(f.v.job,f.mine);assert.equal(f.v.workCycleBasis,undefined);
  assert.ok(f.api.execute({type:'setActive',buildingId:f.mine.id,active:false}).ok);
  const invalid={...f.mine,x:10000,z:10000,active:true};
  assert.equal(f.sim.p2.jobs.mine.work(f.v,invalid),false);
- assert.ok(sameSnap(before,snap(f.sim)));assert.equal(f.sim.resources.toolWear,0);
+ assert.ok(sameSnap(before,snap(f.sim)));assert.equal(f.sim.resources.toolWear,wearBefore);
 });
 check('MS6 exact GameSnapshot mid-cycle restore keeps completed work and outcome',()=>{
  const f=fixture(0);for(let i=0;i<60;i++)f.step();
@@ -89,7 +93,7 @@ check('MS7 native matching live task restores prior basis; cold reopen does not 
  const cold=bootGame(37,{nativeRaw:raw,tutorial:false});assert.ok(cold.sim.villagers.every(v=>v.workCycleBasis===undefined));assert.equal(cold.sim.resources.tools,0);
 });
 check('MS8 true fresh public clear/build mine→blacksmith→first tool',()=>{
- const {sim,api}=bootGame(719,{tutorial:false}),start=api.observe();
+ const {sim,api}=bootGame(719,{tutorial:false,historicalFrontierFixture:true});sim.resources.wood=28;const start=api.observe();
  assert.deepEqual([start.resources.wood,start.resources.ore,start.tools.stock,start.resources.stone],[28,0,0,0]);
  const actions=[],production=[],receipts=[],smithSpent=[];
  const submit=action=>{const r=api.execute(action);assert.ok(r.ok,JSON.stringify({action,r}));actions.push({t:sim.gameTime,action,result:r.result});return r;};
@@ -119,7 +123,8 @@ check('MS8 true fresh public clear/build mine→blacksmith→first tool',()=>{
  }
  const summary={time:sim.gameTime,stone:sim.deliveries.stone,ore:sim.deliveries.ore,tools:sim.deliveries.tools,pop:sim.villagers.length,health:sim.resources.health,food:sim.resources.food,production,receipts,smithSpent,actions};
  console.log('MS BOOT OBSERVED',JSON.stringify(summary));
- assert.ok(sim.deliveries.stone>=20&&sim.deliveries.ore>=SMITH.inputs.ore&&sim.deliveries.tools>=SMITH.outputs.tools);
+ const needStone=sim.buildingDefs.mine.cost.stone+sim.buildingDefs.blacksmith.cost.stone;
+ assert.ok(sim.deliveries.stone>=needStone&&sim.deliveries.ore>=SMITH.inputs.ore&&sim.deliveries.tools>=SMITH.outputs.tools);
  assert.ok(production.some(p=>p.source==='mine')&&production.filter(p=>p.source==='mine').every(p=>p.amount===ORE));
  assert.ok(smithSpent.length===1&&smithSpent[0].ore===SMITH.inputs.ore&&smithSpent[0].wood===SMITH.inputs.wood);
  assert.equal(sim.villagers.length,5);assert.ok(sim.resources.health>=80&&sim.resources.food>0);

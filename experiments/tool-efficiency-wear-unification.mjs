@@ -2,7 +2,8 @@
 // 三组：
 //   old_action          —— 现行离散动作磨损（采石场 24/(1+c) 特殊曲线）
 //   continuous_special  —— 连续工时磨损 dW/dt=c/6（采石场仍保留 24/(1+c)）
-//   continuous_unified  —— 连续工时磨损 dW/dt=c/6 + 采石场统一 η=0.6+0.4c（满工具12s、裸手20s）
+//   continuous_unified  —— 连续工时磨损 dW/dt=c/τ + 采石场统一 η=0.6+0.4c（满工具12s、裸手20s）
+// 其中 τ（--tau，默认 6 秒/点）是唯一全局磨损平衡参数；财务/行业归因只记录与积分。
 // 受控城镇夹具沿用全行业研究：P10/P30/P50，固定 1 座全行业生产建筑、ceil(P/3) 民居、
 // max(9,round(1.2P)) 田块；人口/健康/幸福度冻结，食物与木有最低安全垫，隔离工具产业闭环。
 // 实验臂只记录与积分，不修改正式 src；唯一非等价经济候选是 unified 的采石场裸手20s。
@@ -55,13 +56,15 @@ export function algebraProbe(){
  return rows;
 }
 
-export function experimentPatchFor(group){
+export function experimentPatchFor(group,tau=6){
  if(!GROUPS.includes(group))throw new Error('bad group '+group);
+ if(!(Number.isFinite(tau)&&tau>0))throw new Error('bad tau '+tau);
  return `
 {
  const __group=${JSON.stringify(group)};
+ const __tau=${JSON.stringify(Number(tau))};
  const __rawAfter=p2.afterCycle;
- const __blankTotals=()=>({ticks:0,tooledTicks:0,workSecAll:0,workSecTooled:0,wearReq:0,wearCharged:0,toolsSpent:0,savedSec:0,covSum:0,covTicks:0,covMin:9,covMax:0,covChanges:0,lastCov:null,actions:0,actionsByType:{},workByType:{},workBySector:{},usersMax:0});
+ const __blankTotals=()=>({ticks:0,tooledTicks:0,workSecAll:0,workSecTooled:0,wearReq:0,wearCharged:0,toolsSpent:0,savedSec:0,covSum:0,covTicks:0,covMin:9,covMax:0,covChanges:0,lastCov:null,actions:0,actionsByType:{},workByType:{},workBySector:{},wearByType:{},wearBySector:{},toolsSpentByType:{},toolsSpentBySector:{},usersMax:0});
  p2.__totals=__blankTotals();
  const __sector=(type)=>{
   if(type==='plot')return '农业';
@@ -95,6 +98,9 @@ export function experimentPatchFor(group){
    let charged=(aw-bw)+(bt-at)*40;if(charged<0)charged+=40;
    const spent=Math.max(0,bt-at);
    const T=p2.__totals;T.wearReq+=Number(wear)||0;T.wearCharged+=charged;T.toolsSpent+=spent;
+   const sec=__sector(type);
+   T.wearByType[type]=(T.wearByType[type]||0)+charged;T.wearBySector[sec]=(T.wearBySector[sec]||0)+charged;
+   T.toolsSpentByType[type]=(T.toolsSpentByType[type]||0)+spent;T.toolsSpentBySector[sec]=(T.toolsSpentBySector[sec]||0)+spent;
    return ret;
   }
   return undefined;
@@ -116,13 +122,17 @@ export function experimentPatchFor(group){
   const savedRate=(stone&&__group!=='continuous_unified')?cov:(2/3)*cov;
   const saved=savedRate*dt;T.savedSec+=saved;
   if(__group!=='old_action'){
-   const wear=(cov/6)*dt;T.wearReq+=wear;
+   const wear=(cov/__tau)*dt;T.wearReq+=wear;
    if(wear>0){
     const bw=resources.toolWear||0,bt=resources.tools||0;
     __rawAfter.call(p2,v,null,wear,null);
     const aw=resources.toolWear||0,at=resources.tools||0;
     let charged=(aw-bw)+(bt-at)*40;if(charged<0)charged+=40;
-    T.wearCharged+=charged;T.toolsSpent+=Math.max(0,bt-at);
+    const spent=Math.max(0,bt-at);
+    T.wearCharged+=charged;T.toolsSpent+=spent;
+    const sec=__sector(type);
+    T.wearByType[type]=(T.wearByType[type]||0)+charged;T.wearBySector[sec]=(T.wearBySector[sec]||0)+charged;
+    T.toolsSpentByType[type]=(T.toolsSpentByType[type]||0)+spent;T.toolsSpentBySector[sec]=(T.toolsSpentBySector[sec]||0)+spent;
    }
   }
  };
@@ -130,12 +140,12 @@ export function experimentPatchFor(group){
 `;
 }
 
-export function bootProbe(group='continuous_unified',{seed=SEED,sourcePatch=null,experimentPatch=null,nativeRaw=null}={}){
- return bootGame(seed,{tutorial:false,sourcePatch:sourcePatch??sourcePatchFor(group),experimentPatch:experimentPatch??experimentPatchFor(group),nativeRaw});
+export function bootProbe(group='continuous_unified',{seed=SEED,sourcePatch=null,experimentPatch=null,nativeRaw=null,tau=6}={}){
+ return bootGame(seed,{tutorial:false,sourcePatch:sourcePatch??sourcePatchFor(group),experimentPatch:experimentPatch??experimentPatchFor(group,tau),nativeRaw});
 }
 
-function buildTown(P,group){
- const {sim,api}=bootGame(SEED,{tutorial:false,sourcePatch:sourcePatchFor(group),experimentPatch:experimentPatchFor(group)});
+function buildTown(P,group,tau=6){
+ const {sim,api}=bootGame(SEED,{tutorial:false,sourcePatch:sourcePatchFor(group),experimentPatch:experimentPatchFor(group,tau)});
  sim.scenario.policies.immigration.mode='none';
  const hall=sim.buildings.find(b=>b.type==='hall');hall.progress=1;hall.stage='complete';
  sim.resources.wood=1000;sim.resources.stone=1000;
@@ -164,12 +174,12 @@ function buildTown(P,group){
 const cloneMap=m=>Object.fromEntries(Object.entries(m).map(([k,v])=>[k,v]));
 const mapDelta=(a,b)=>{const out={};for(const k of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){const d=+((b[k]||0)-(a[k]||0)).toFixed(6);if(Math.abs(d)>1e-9)out[k]=d;}return out;};
 const num=(x,d=3)=>+Number(x||0).toFixed(d);
-function snapTotals(T){return {ticks:T.ticks,tooledTicks:T.tooledTicks,workSecAll:T.workSecAll,workSecTooled:T.workSecTooled,wearReq:T.wearReq,wearCharged:T.wearCharged,toolsSpent:T.toolsSpent,savedSec:T.savedSec,covSum:T.covSum,covTicks:T.covTicks,covMin:T.covMin,covMax:T.covMax,covChanges:T.covChanges,actions:T.actions,actionsByType:cloneMap(T.actionsByType),workByType:cloneMap(T.workByType),workBySector:cloneMap(T.workBySector),usersMax:T.usersMax};}
+function snapTotals(T){return {ticks:T.ticks,tooledTicks:T.tooledTicks,workSecAll:T.workSecAll,workSecTooled:T.workSecTooled,wearReq:T.wearReq,wearCharged:T.wearCharged,toolsSpent:T.toolsSpent,savedSec:T.savedSec,covSum:T.covSum,covTicks:T.covTicks,covMin:T.covMin,covMax:T.covMax,covChanges:T.covChanges,actions:T.actions,actionsByType:cloneMap(T.actionsByType),workByType:cloneMap(T.workByType),workBySector:cloneMap(T.workBySector),wearByType:cloneMap(T.wearByType),wearBySector:cloneMap(T.wearBySector),toolsSpentByType:cloneMap(T.toolsSpentByType),toolsSpentBySector:cloneMap(T.toolsSpentBySector),usersMax:T.usersMax};}
 
-export function runCase(P,group,years=YEARS){
+export function runCase(P,group,years=YEARS,tau=6){
  if(!GROUPS.includes(group))throw Error('bad group '+group);
  const t0=Date.now();
- const {sim,api}=buildTown(P,group);
+ const {sim,api}=buildTown(P,group,tau);
  Object.assign(sim.resources,{wood:12,stone:0,firewood:typeof sim.p2.fuelCover?.target==='function'?sim.p2.fuelCover.target():6,ore:0,leather:0,clothes:0,health:100,happiness:100});
  for(const k of Object.keys(sim.resources.foodTypes))sim.resources.foodTypes[k]=P;
  sim.resources.foodTypes.grain=P*2;
@@ -198,6 +208,10 @@ export function runCase(P,group,years=YEARS){
   const actionsByType=mapDelta(prev.actionsByType,cur.actionsByType);
   const workByType=mapDelta(prev.workByType,cur.workByType);
   const workBySector=mapDelta(prev.workBySector,cur.workBySector);
+  const wearByType=mapDelta(prev.wearByType,cur.wearByType);
+  const wearBySector=mapDelta(prev.wearBySector,cur.wearBySector);
+  const toolsSpentByType=mapDelta(prev.toolsSpentByType,cur.toolsSpentByType);
+  const toolsSpentBySector=mapDelta(prev.toolsSpentBySector,cur.toolsSpentBySector);
   const ticks=cur.ticks-prev.ticks, tooledTicks=cur.tooledTicks-prev.tooledTicks;
   const wearReq=cur.wearReq-prev.wearReq, wearCharged=cur.wearCharged-prev.wearCharged, savedSec=cur.savedSec-prev.savedSec;
   const toolsSpent=cur.toolsSpent-prev.toolsSpent;
@@ -230,6 +244,10 @@ export function runCase(P,group,years=YEARS){
    woodStock:num(sim.resources.wood,3),foodStock:num(Object.values(sim.resources.foodTypes).reduce((a,b)=>a+b,0),2),
    workByType:Object.fromEntries(Object.entries(workByType).map(([k,v])=>[k,num(v,1)])),
    workBySector:Object.fromEntries(Object.entries(workBySector).map(([k,v])=>[k,num(v,1)])),
+   wearByType:Object.fromEntries(Object.entries(wearByType).map(([k,v])=>[k,num(v,3)])),
+   wearBySector:Object.fromEntries(Object.entries(wearBySector).map(([k,v])=>[k,num(v,3)])),
+   toolsSpentByType:Object.fromEntries(Object.entries(toolsSpentByType).map(([k,v])=>[k,num(v,3)])),
+   toolsSpentBySector:Object.fromEntries(Object.entries(toolsSpentBySector).map(([k,v])=>[k,num(v,3)])),
    elapsedMs:Date.now()-t0
   });
   prev=cur;prevDel=del;
@@ -268,10 +286,14 @@ export function runCase(P,group,years=YEARS){
    netSavedPerToolTransport:(()=>{const w=sum(ys,'wearCharged');return w>1e-9?num(40*sum(ys,'savedSec')/w-45.11,2):null;})(),
    netSavedPerToolStation:(()=>{const w=sum(ys,'wearCharged');return w>1e-9?num(40*sum(ys,'savedSec')/w-33.33,2):null;})(),
    steadyWorkBySector:(()=>{const out={};for(const r of ys)for(const [k,v] of Object.entries(r.workBySector))out[k]=(out[k]||0)+v/3;return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,num(v,1)]).sort((a,b)=>b[1]-a[1]));})(),
-   steadyActionsByType:(()=>{const out={};for(const r of ys)for(const [k,v] of Object.entries(r.actionsByType))out[k]=(out[k]||0)+v/3;return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,num(v,2)]).sort((a,b)=>b[1]-a[1]));})()
+   steadyActionsByType:(()=>{const out={};for(const r of ys)for(const [k,v] of Object.entries(r.actionsByType))out[k]=(out[k]||0)+v/3;return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,num(v,2)]).sort((a,b)=>b[1]-a[1]));})(),
+   steadyWearByType:(()=>{const out={};for(const r of ys)for(const [k,v] of Object.entries(r.wearByType||{}))out[k]=(out[k]||0)+v/3;return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,num(v,3)]).sort((a,b)=>b[1]-a[1]));})(),
+   steadyWearBySector:(()=>{const out={};for(const r of ys)for(const [k,v] of Object.entries(r.wearBySector||{}))out[k]=(out[k]||0)+v/3;return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,num(v,3)]).sort((a,b)=>b[1]-a[1]));})(),
+   steadyToolsSpentBySector:(()=>{const out={};for(const r of ys)for(const [k,v] of Object.entries(r.toolsSpentBySector||{}))out[k]=(out[k]||0)+v/3;return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,num(v,3)]).sort((a,b)=>b[1]-a[1]));})(),
+   steadyToolIndustryWearPoints:(()=>{let w=0;for(const r of ys)w+=((r.wearBySector?.['矿冶']||0))/3;return num(w,3);})(),steadyToolIndustryToolsSpent:(()=>{let w=0;for(const r of ys)w+=((r.toolsSpentBySector?.['矿冶']||0))/3;return num(w,3);})()
   };
  }
- const result={P,group,seed:SEED,years,dt:DT,yearSeconds:YEAR_SECONDS,plots:sim.buildings.filter(b=>b.type==='plot').length,houses:sim.buildings.filter(b=>b.type==='house').length,initial,end:{tools:num(sim.resources.tools,3),toolWear:num(sim.resources.toolWear,3),deliveries:{tools:num(sim.deliveries.tools,3),ore:num(sim.deliveries.ore,3),stone:num(sim.deliveries.stone,3)},endPop:sim.villagers.length,ageSeconds:num(sim.gameTime,1)},windows,yearly,elapsedMs:Date.now()-t0};
+ const result={P,group,tau,seed:SEED,years,dt:DT,yearSeconds:YEAR_SECONDS,plots:sim.buildings.filter(b=>b.type==='plot').length,houses:sim.buildings.filter(b=>b.type==='house').length,initial,end:{tools:num(sim.resources.tools,3),toolWear:num(sim.resources.toolWear,3),deliveries:{tools:num(sim.deliveries.tools,3),ore:num(sim.deliveries.ore,3),stone:num(sim.deliveries.stone,3)},endPop:sim.villagers.length,ageSeconds:num(sim.gameTime,1)},windows,yearly,elapsedMs:Date.now()-t0};
  return result;
 }
 
@@ -299,11 +321,12 @@ if(isMain){
   console.log('merged',runs.length,'runs ->',out);
   process.exit(0);
  }
- const p=Number(args.p||10), group=args.group||'old_action', years=Number(args.years||YEARS);
+ const p=Number(args.p||10), group=args.group||'old_action', years=Number(args.years||YEARS), tau=Number(args.tau||6);
  if(!GROUPS.includes(group))throw Error('bad --group '+group);
- const out=args.out||path.join(REPO,`experiments/fixtures/tool-efficiency-unification/P${p}-${group}.json`);
+ if(!(Number.isFinite(tau)&&tau>0))throw Error('bad --tau '+tau);
+ const out=args.out||path.join(REPO,`experiments/fixtures/tool-efficiency-unification/P${p}-${group}${tau===6?'':`-tau${tau}`}.json`);
  const t0=Date.now();
- const result=runCase(p,group,years);
+ const result=runCase(p,group,years,tau);
  fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify({meta:meta(),...result},null,2));
  console.log('wrote',out,'elapsed',((Date.now()-t0)/1000).toFixed(1)+'s','steady3',JSON.stringify(result.windows.H3&&{tools:result.windows.H3.steadyAnnualToolsConsumed,cov:result.windows.H3.steadyCoverageActiveAvg,stone:result.windows.H3.steadyAnnualStoneDelivered,bs:result.windows.H3.steadyAnnualBlacksmithActions}));
 }

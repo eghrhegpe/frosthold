@@ -7,6 +7,20 @@ buildingDefs.woodcutter.recipe={inputs:{get wood(){return entityMaterialsEnabled
 buildingDefs.gather.recipe={outputs:{food:1}};
 buildingDefs.lumber.recipe={outputs:{get wood(){return entityMaterialsEnabled()?1:2}}};
 function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=buildingDefs.woodcutter.recipe;if(buildingConsumeInput(b,'wood',r.inputs.wood)){dropGoods(v,b,'firewood',entityMaterialsEnabled()?r.outputs.firewood:+(r.outputs.firewood*p2.nonToolYieldMult(v,b)).toFixed(2));return true}}
+// Continuous wear only accrues while a tool-using job can actually perform productive work.
+// A worker stuck on a missing input/empty quota/output-full job is not doing tool labor.
+function toolWorkReady(v,b){
+ if(!b)return true;
+ if(b.type==='woodcutter'){const r=buildingDefs.woodcutter.recipe;return buildingInputReady(b,'wood',r.inputs.wood)}
+ if(b.type==='blacksmith'){
+  if(buildingOutputFull(b))return false;
+  if(resources.tools+groundLots.reduce((n,l)=>n+(l.kind==='tool'?l.amount:0),0)>=p2ToolCap())return false;
+  const r=buildingDefs.blacksmith.recipe;
+  return buildingInputReady(b,'ore',r.inputs.ore)&&buildingInputReady(b,'wood',r.inputs.wood);
+ }
+ if(b.type==='gather')return gatherForestOk(b)&&forageLeft(b);
+ return true;
+}
 function gatherWork(v,b){
  if(!gatherForestOk(b)){releaseVillager(v);message('采集小屋附近的森林已被砍光，请保留森林或迁建。');return false}
  const got=forageConsume(v,b,buildingDefs.gather.recipe.outputs.food);
@@ -166,8 +180,8 @@ function forestryWorkSummary(b){
  const plan=forestryPlan(b,null,true),raw=forestryCandidates(b,{cut:true,plant:true});
  const burst=Math.max(1,p2.forestry?.burst||1);
  const tokens=Math.max(0,Math.min(burst,Number(plan.tokens)||0));
- const cut=plan.cutAllowed?`${plan.allowedCuts.size}`:'0';
- return `保留 ${plan.reserve} 棵 · 可采伐 ${cut} 棵（采伐额度 ${tokens.toFixed(2)}/${burst}） · 可种植 ${raw.plant.length} 处`;
+ const cut=b.progress>=1&&b.active!==false&&plan.cutAllowed?`${plan.allowedCuts.size}`:'0';
+ return `范围内成树 ${forestMatureIn(b)} 棵 · 保留 ${plan.reserve} 棵 · 可采伐 ${cut} 棵（采伐额度 ${tokens.toFixed(2)}/${burst}） · 可种植 ${raw.plant.length} 处`;
 }
 function lumberApproach(b,v){
  const busy=claims(villagers.filter(w=>w.job?.type==='lumber'),v,'treeId');
@@ -420,7 +434,8 @@ function moveAlongPath(v,dt,speed){
   return false;
  }
  const gx=Math.floor(v.x+HALF_W),gz=Math.floor(v.z+HALF_H);
- const step=Math.min(d,speed*dt*(grid[gz*GRID_W+gx]?.road?ROAD_SPEED_MULT:1));
+ const cell=grid[gz*GRID_W+gx];
+ const step=Math.min(d,speed*dt*(cell?.road?(cell.roadStone?STONE_ROAD_SPEED_MULT:ROAD_SPEED_MULT):1));
  const ux=dx/d,uz=dz/d;
  let turn=0;
  // Maintain forward progress and converge on the original waypoint.
@@ -777,7 +792,7 @@ function stepVillagers(dt){
    const b=v.job,o=b.obstacles[b.obstacleIndex];
    const target=o&&clearingTarget(o);
    if(!o||Math.hypot(target.x-v.x,target.z-v.z)>(o.kind==='tree'?.54:1.01))nextSiteTrip(v,b);
-   else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?surfaceRockWorkSeconds(v):entityMaterialsEnabled()?toolSpeedWorkInterval(v):3.2));b.clearProgress=o.progress;
+   else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?surfaceRockWorkSeconds(v):entityMaterialsEnabled()?toolSpeedWorkInterval(v):3.2));p2.toolWearTick?.(v,dt);b.clearProgress=o.progress;
     if(o.kind==='rock'){const t=o.t;if(liveSurfaceRock(t))setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
     if(o.progress>=1){let gain='';
      if(o.kind==='tree'){
@@ -828,7 +843,7 @@ function stepVillagers(dt){
    if(q.trees){
     const id=q.trees[0];
     q.workTime+=dt;
-    q.progress=Math.min(1,q.progress+dt/(entityMaterialsEnabled()?toolSpeedWorkInterval(v):3.2));
+    q.progress=Math.min(1,q.progress+dt/(entityMaterialsEnabled()?toolSpeedWorkInterval(v):3.2));p2.toolWearTick?.(v,dt);
     setTreeClearProgress(id,q.progress);
     if(q.progress>=1){
      const wood=clearingTreeWood(id);
@@ -849,7 +864,7 @@ function stepVillagers(dt){
     const i=excavations.indexOf(q);if(i>=0)excavations.splice(i,1);
     releaseVillager(v);board.clearingIndex=null;
    }
-   else{q.workTime=(q.workTime||0)+dt;q.progress=Math.min(1,(q.progress||0)+dt/surfaceRockWorkSeconds(v));setBoulderProgress(q.t,q.progress);
+   else{q.workTime=(q.workTime||0)+dt;q.progress=Math.min(1,(q.progress||0)+dt/surfaceRockWorkSeconds(v));p2.toolWearTick?.(v,dt);setBoulderProgress(q.t,q.progress);
     if(q.progress>=1){
      const expected=q.expectedRemaining??q.stone??surfaceRockRemaining(q.t);
      // The last unit removes the job; detach before completion to avoid
@@ -879,7 +894,9 @@ function stepVillagers(dt){
    else if(processingRule?.cycle)interval=processingRule.cycle;
    else if(typeof isField==='function'&&isField(v.job)&&typeof farmActionDuration==='function')interval=farmActionDuration(v);
    else interval=p2.workInterval(v);
+   const toolReady=toolWorkReady(v,v.job);
    advanceProductionClock(v,interval,increment);
+   if(toolReady)p2.toolWearTick?.(v,dt);
    if(isField(v.job)){
     if(v.bed==null||!fieldBedReady(v.job,v.bed)){releaseVillager(v);continue}
     if(!v.job.sown?.[v.bed]&&v.wait>=interval){
@@ -908,7 +925,7 @@ function stepVillagers(dt){
     const b=v.job,rule=p2.jobs[b.type];
     // 采集/狩猎与其它岗位一样走 p2.jobs[*].work，各自读取实际资源账本。
     if(productionJobStopped(b))releaseVillager(v);
-    // 仅 work() 返回 true（实际产出）时计周期磨损；stonePit 每批 4 点，其余 1 点。
+    // 连续磨损已在工作 tick 按 c/9 积分；这里只做动作完成时的身份校验与交付，不再按批补扣离散磨损。
     else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b)){delete v.workCycleBasis;completeToolAction(v,b,productionToolAction(b))}}
    }
   }

@@ -4,8 +4,10 @@ import { BALANCE } from './balance-contracts.mjs';
 
 const B = BALANCE.beds;
 
+// This pre-frontier upgrade contract assumes an established completed hall.
+// Keep that historical opening explicit; strict zero-start is tested separately.
 // Only seed the original cottage and stone; use actual dispatch and native saves.
-const {sim,api}=bootGame(37);
+const {sim,api}=bootGame(37,{historicalFrontierFixture:true});
 const [x,z]=api.sites('house',sim.grid.length).filter(([x,z])=>
   sim.footprintCells('house',x,z,0).every(t=>t.type==='grass'))
   .sort((a,b)=>Math.hypot(...a)-Math.hypot(...b))[0];
@@ -86,7 +88,7 @@ function upgradeFamilyTestHouse(game,b){
  return mid;
 }
 {
- const game=bootGame(37),{sim,api}=game;
+ const game=bootGame(37,{historicalFrontierFixture:true}),{sim,api}=game;
  sim.p2.peopleEnable();sim.resources.food=270;sim.resources.foodTypes={grain:270};sim.resources.health=100;
  const b=seedFamilyTestHouse(game);
  const tick=dt=>sim.p2.familyGrowthTick(dt);
@@ -124,7 +126,7 @@ function upgradeFamilyTestHouse(game,b){
  assert.equal(cold.api.execute({type:'demolish',buildingId:b.id}).code,'blocked');
 }
 {
- const game=bootGame(37),{sim,api}=game;
+ const game=bootGame(37,{historicalFrontierFixture:true}),{sim,api}=game;
  const ordinary=seedFamilyTestHouse(game);
  while(sim.villagers.length<B.hall+B.house)sim.spawnVillager();
  sim.p2.peopleEnable();
@@ -152,7 +154,7 @@ function add(h,type,variant){
  const b=h.sim.buildings.at(-1);if(variant)b.variant=variant;return b;
 }
 const families=h=>h.sim.p2.family.families();
-function boot(){const h=bootGame(37);h.sim.p2.peopleEnable();Object.assign(h.sim.resources,{food:100,health:100,foodTypes:{grain:100,vegetable:0,protein:0,fruit:0},nutritionRate:{grain:1,vegetable:1,protein:1,fruit:1}});return h}
+function boot(){const h=bootGame(37,{historicalFrontierFixture:true});h.sim.p2.peopleEnable();Object.assign(h.sim.resources,{food:100,health:100,foodTypes:{grain:100,vegetable:0,protein:0,fruit:0},nutritionRate:{grain:1,vegetable:1,protein:1,fruit:1}});return h}
 function dormFixture(){const h=boot(),d=add(h,'dorm');assert.ok(h.api.advance(10).ok);assert.equal(d.occupants,4);assert.equal(families(h).filter(f=>f.dormKey===key(d)).length,2);return {h,d}}
 function childFixture(){const h=boot(),d=add(h,'house','stone');assert.ok(h.api.advance(21).ok);assert.equal(families(h).filter(f=>f.houseKey===key(d)).length,1);assert.equal(families(h).find(f=>f.houseKey===key(d)).children.length,1);return {h,d}}
 function invariant(h,beforeFamilies,n){

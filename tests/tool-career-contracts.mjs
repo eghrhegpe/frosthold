@@ -1,9 +1,7 @@
 // Tool semantics unification contracts: all non-service production/processing jobs
-// share tool posts + actual users + work-time speed + per-action wear; service jobs
-// stay excluded; recipes and fixed batches never receive a tool yield multiplier.
-// Contract split: job classification/recipe/fixed-batch/cycle-speed are mechanism
-// invariants; the literal `toolWear===1` receipt in TC3 pins the current per-action
-// balance contract and is a migration input, not a universal invariant.
+// share tool posts + actual users + work-time speed + continuous work-time wear tau=9;
+// service jobs stay excluded; recipes and fixed batches never receive a tool yield multiplier.
+// TC3 pins continuous wear receipt (elapsed tool-user seconds × coverage / 9).
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
 import {snap,diffSnap,sameSnap,expectedRecipe} from '../experiments/economy-accounting.mjs';
@@ -138,7 +136,8 @@ for(const c of CASES){
   assert.equal(n,ticks(c.base/eta),'cycle duration');
   assert.ok(near(f.v.wait,0,1e-6)||f.v.wait>=0);
   c.check(f,lot);
-  assert.equal(f.sim.resources.toolWear,tools?1:0,'one wear point only when stock exists');
+  const expectedWear=tools?n*dt*Math.min(1,tools/2)/(BALANCE.toolWearSecondsPerPoint??9):0;
+  near(f.sim.resources.toolWear,expectedWear,1e-6);
   // The independent oracle counts local buffers, central stock and goods in transit.
   if(c.type==='blacksmith')assertBlacksmithDelta(f,before);
   console.log('TC RECEIPT',JSON.stringify({type:c.type,tools,eta,seconds:n*dt,amount:lot.amount,wear:f.sim.resources.toolWear}));
