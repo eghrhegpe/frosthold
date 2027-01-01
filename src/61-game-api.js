@@ -226,6 +226,7 @@ function gameApiObserve(){
    foodOutlook:{safe:outlook.safe,short:outlook.short,horizon:gameApiRound(outlook.horizon,1),minStock:gameApiRound(outlook.minStock,2),expectedEdible:gameApiRound(outlook.expectedEdible,2),nextArrival:Number.isFinite(outlook.nextArrival)?gameApiRound(outlook.nextArrival,1):null}},
   firewood:{global:gameApiRound(resources.firewood||0,2),housingStock:gameApiRound(fuelStock,2),winterTarget:gameApiRound(fuelTarget,2),coverage:fuelTarget>0?gameApiRound(fuelStock/fuelTarget,3):1,shortfall:gameApiRound(Math.max(0,fuelTarget-fuelStock),2)},
   tools,
+  frost:{...p2.frost.quote(),hitAt:p2.frost.config.hitAt,loss:p2.frost.config.loss},
   storage,
   labor,
   production:{observed:gameApiProductionWindow(),targets:typeof productionTargets==='function'?productionTargets():null},
@@ -322,6 +323,8 @@ function gameApiLegalActions(options={}){
  for(const key of GAME_API_WORK_KEYS){
   if(workOptions&&key in workOptions)actions.push({type:'setWorkOption',key,current:!!workOptions[key],allowed:true,reasons:[]});
  }
+ const frost=p2.frost.quote();
+ actions.push({type:'coverFrost',allowed:frost.allowed,reasons:frost.code?[frost.code]:[],reason:frost.reason,beds:frost.beds,cost:{wood:frost.wood}});
  actions.push({type:'advance',allowed:true,reasons:[],minSeconds:GAME_API_DT,maxSeconds:GAME_API_MAX_ADVANCE,stepSeconds:GAME_API_DT});
  return {version:GAME_API_VERSION,time:gameApiRound(gameTime,2),actions};
 }
@@ -397,6 +400,7 @@ function gameApiExecute(action){
  if(!action||typeof action!=='object'||Array.isArray(action))return gameApiFail('动作必须是带 type 的对象','badArguments');
  const type=action.type;
  if(typeof type!=='string'||!type)return gameApiFail('动作缺少 type','badArguments');
+ if(type==='coverFrost')return p2.frost.cover();
  if(type==='build'){
   const buildType=action.building??action.buildingType;
   if(typeof buildType!=='string'||!buildType)return gameApiFail('build 需要 building','badArguments');
@@ -649,7 +653,7 @@ function gameApiExplain(target){
   const deliveredFood=(op.deliveredPerYear.food||0)+(op.deliveredPerYear.rawGrain||0);
   if(op.windowSeconds>=60&&deliveredFood>0&&deliveredFood<o.needs.annualFoodDemand*0.9)issues.push({code:'observed_food_below_demand',severity:'warning',text:`最近 ${Math.round(op.windowSeconds)} 秒折算年入库可食粮 ${gameApiRound(deliveredFood,1)}，低于年需求 ${o.needs.annualFoodDemand}（短窗口观测，仅作预警）`});
  }
- return {ok:true,time:o.time,summary:issues.map(i=>i.text),issues,needs:o.needs,firewood:o.firewood,tools:o.tools,storage:o.storage,labor:o.labor,growth:o.population.growthBlock,production:o.production};
+ return {ok:true,time:o.time,summary:issues.map(i=>i.text),issues,needs:o.needs,firewood:o.firewood,tools:o.tools,frost:o.frost,storage:o.storage,labor:o.labor,growth:o.population.growthBlock,production:o.production};
 }
 // Public reads must not change dispatch timers/caches for the next actual tick.
 // jobLimit(hall) can recalculate handmillTarget even on a pure observe/explain.
