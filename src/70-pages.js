@@ -26,7 +26,7 @@ function worldEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 let worldNewWidth=WORLD_DEFAULT_WIDTH,worldNewHeight=WORLD_DEFAULT_HEIGHT;
 const WORLD_SIZE_OPTIONS=[18,20,22,24,26,28,30,32,34,36];
 function worldSizeOptionsHtml(key,selected){
- return WORLD_SIZE_OPTIONS.map(n=>`<option value="${n}"${n===selected?' selected':''}>${n}×${n}</option>`).join('');
+ return WORLD_SIZE_OPTIONS.map(n=>`<option value="${n}"${n===selected?' selected':''}>${n}</option>`).join('');
 }
 function worldsOverviewHtml(){
  const data=typeof listWorlds==='function'?listWorlds():{worlds:[],activeId:null};
@@ -37,7 +37,7 @@ function worldsOverviewHtml(){
   const actions=current?'<span class="tag">当前</span>':`<button data-action="world:switch:${encodeURIComponent(w.id)}">切换</button><button data-action="world:delete:${encodeURIComponent(w.id)}">删除</button>`;
   return `<div class="listCard" data-world-id="${worldEsc(w.id)}"><div><b>${worldEsc(w.name||'未命名世界')}${current?' · 当前世界':''}</b><small>${meta}</small></div><div class="rowActions">${actions}</div></div>`;
  }).join('');
- return `<div class="pageSection" data-world-manager>世界管理 · ${(data.worlds||[]).length} 个世界</div>${rows||'<small>还没有世界。</small>'}<div class="pageActions" data-world-new-form><label>宽 <select data-world-new-width aria-label="新世界宽度">${worldSizeOptionsHtml('width',worldNewWidth)}</select></label><label>高 <select data-world-new-height aria-label="新世界高度">${worldSizeOptionsHtml('height',worldNewHeight)}</select></label><button data-action="world:new">新建世界</button></div><div class="listCard" data-world-reset><div><b>重置当前世界</b><small>清除当前存档，按原种子和尺寸重开；保留世界名称，不影响其他世界。</small></div><button data-action="world:reset" title="清除当前存档并按原种子重开">重置</button></div>`;
+ return `<div class="pageSection" data-world-manager>世界管理 · ${(data.worlds||[]).length} 个世界</div>${rows||'<small>还没有世界。</small>'}<div class="pageActions" data-world-new-form><label>宽 <select data-world-new-width aria-label="新世界宽度">${worldSizeOptionsHtml('width',worldNewWidth)}</select></label><label>高 <select data-world-new-height aria-label="新世界高度">${worldSizeOptionsHtml('height',worldNewHeight)}</select></label><button data-action="world:new">新建世界</button></div><p class="worldNewHint">新世界使用新的随机种子；宽高决定地图格数（默认 22×22，越大越慢热）。新世界默认自由经营，需要时可在「聚落」给世界附加五年挑战。</p><div class="listCard" data-world-reset><div><b>重置当前世界</b><small>清除当前存档，按原种子和尺寸重开；保留世界名称，不影响其他世界。</small></div><button data-action="world:reset" title="清除当前存档并按原种子重开">重置</button></div>`;
 }
 function goalState(){
  const pop=villagers.length,cap=popCap();
