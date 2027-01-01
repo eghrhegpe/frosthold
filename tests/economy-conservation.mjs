@@ -74,7 +74,7 @@ globalThis.__sim = {
   get grid(){return grid}, get p2(){return p2}, get gameTime(){return gameTime}, get buildingDefs(){return buildingDefs},
   get groundLots(){return groundLots}, get seasonIndex(){return seasonIndex},
   get api(){return globalThis.GameAPI}, get clearedRock(){return clearedRock}, get excavations(){return excavations}, get roadJobs(){return roadJobs}, get deliveries(){return deliveries},
-  footprintCells, setMode, stagePlacement, pave, cancelRoadJobAt, confirmPlacement(){ $('mobileConfirm').onclick(); },
+  footprintCells, walkable, setMode, stagePlacement, pave, cancelRoadJobAt, confirmPlacement(){ $('mobileConfirm').onclick(); },
   // Deliberate fault injection in an isolated VM only, never the long simulation.
   injectExtraDropForTest(kind, extra){ const original=dropGoods; dropGoods=function(...args){ if(args[2]===kind)args[3]+=extra;return original.apply(this,args); }; },
   get savedRaw(){return localStorage.getItem('frosthold-three-save')},
@@ -144,6 +144,23 @@ function firstSpot(sim, type, rot = 0) {
     if (t.type === 'water' || t.build) continue;
     const x = Math.round(t.wx), z = Math.round(t.wz);
     if (sim.canPlace(type, x, z, rot)) return [x, z];
+  }
+  return null;
+}
+// A site with no walkable perimeter cell can never receive materials. Place the
+// hunter after the other buildings so later placements cannot seal its approach.
+function firstAccessibleSpot(sim, type, rot = 0) {
+  for (const t of sim.grid) {
+    if (t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    if (!sim.canPlace(type, x, z, rot)) continue;
+    const cells = sim.footprintCells(type, x, z, rot);
+    const own = new Set(cells.map(c => `${c.x},${c.z}`));
+    const hasWalkablePerimeter = cells.some(c => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => {
+      const gx = c.x + dx, gz = c.z + dz;
+      return !own.has(`${gx},${gz}`) && sim.walkable(gx, gz);
+    }));
+    if (hasWalkablePerimeter) return [x, z];
   }
   return null;
 }
@@ -547,8 +564,8 @@ function runLong(){
   // 蔬菜/蛋白足够维持人口，谷物故意偏低以触发磨坊→面粉→面包房链路。
   sim.resources.foodTypes = { grain: 10, vegetable: 120, protein: 80, fruit: 0, bread: 0 };
   const placed = [], placeResult = {};
-  for (const type of ['woodcutter', 'house', 'mine', 'blacksmith', 'tailor', 'hunter', 'mill', 'bakery', 'gather', 'granary']) {
-    const sp = firstSpot(sim, type);
+  for (const type of ['woodcutter', 'house', 'mine', 'blacksmith', 'tailor', 'mill', 'bakery', 'gather', 'granary', 'hunter']) {
+    const sp = type === 'hunter' ? firstAccessibleSpot(sim, type) : firstSpot(sim, type);
     if (!sp) { placeResult[type] = 'no-spot'; continue; }
     const ok = sim.placeBuilding(type, sp[0], sp[1], 0, true);
     placeResult[type] = !!ok; if (ok) placed.push(type);

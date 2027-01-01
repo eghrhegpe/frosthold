@@ -6,7 +6,7 @@
 - 默认五年夹具中 `hunter` 被放在世界坐标 `(-7,-10)`（网格左上角、紧邻水域和地图边界）。等后续建筑放置完成后，它四周被水域、地图边界和其他建筑包围，施工场地没有任何可步行的邻接格；`siteApproach` 始终返回 `null`。
 - 因此狩猎小屋永远停在施工阶段 `progress=0`、`materialsDelivered=0`，从未成为完工生产建筑：`productionQueue` 会跳过 `progress<1` 的建筑，`p2.jobs.hunter.work` 从未被调用，`byType` 自然没有 `hunter`。这是**夹具放置顺序与地形耦合导致的确定性失败**，不是随机经营轨迹碰巧没发生。
 - 在独立临时探针中，仅把 `hunter` 改到其他 9 栋建筑之后、选一个完工后有可步行邻接格的 `(0,-10)` 放置，五年长模拟立刻变为：完工 10/10、`hunter` 实际工作 25 次、EC3.3 通过、长层 7/7、守恒残差全部在浮点误差内、`recipeBad=0`。这排除了“人口 8 人少于 9 个生产岗位”作为根因。
-- 本轮为只读取证：未修改生产代码或测试，临时探针脚本运行后已删除。
+- 初轮为只读取证：未修改生产代码或测试，临时探针脚本运行后已删除；后续已按最小方案修复夹具（见文末）。
 
 ## 实测证据
 
@@ -75,3 +75,19 @@
 - 默认主线上 EC3.3 仍为红；在测试夹具修复前，`economy-conservation` 全量结果不能当作全绿。
 - 本轮只定位了 EC3.3；其他使用 `firstSpot`/`tryPlace` 或“首个 `canPlace` 点”的夹具尚未逐个审查是否同样存在可达性/放置顺序耦合。
 - 本轮未修改 `tests/economy-conservation.mjs` 或任何 `src/` 文件；探针只证明“可达放置能修复 EC3.3”，不代表已授权落地测试改动。
+
+## 后续最小修复（已实施）
+
+按建议仅调整 `tests/economy-conservation.mjs` 五年夹具，不修改生产代码、不改断言要求：
+
+- 测试沙箱 `HOOK` 增加只读暴露 `walkable`，用于放置前检查工地邻接格。
+- 新增 `firstAccessibleSpot(sim, type, rot)`：在 `canPlace` 之外要求占地至少有一个非自身、可步行的正交邻格。
+- 五年夹具把 `hunter` 移到其他 9 栋建筑之后，并使用 `firstAccessibleSpot` 选址，避免先放置后被后续建筑封死入口；其余 9 栋仍使用原 `firstSpot`。
+
+验证：
+
+- `node build.mjs && node tests/economy-conservation.mjs`：`77/77 passed`（短层 70 + 长层 7）。
+- 长层统计：`completions=10`（此前 9）；`byType.hunter=25`；`workCalls=269`；`recipeBad=0`；`badTicks=0`；EC3.1/EC3.2/EC3.3/EC3.7 全部通过。
+- 结论：EC3.3 从既有确定性失败恢复为通过，且没有放宽守恒或覆盖断言。
+
+剩余边界：`firstAccessibleSpot` 只保证放置时存在可步行邻格且 `hunter` 最后放置，因此后续不会被其他建筑封住；其他仍使用 `firstSpot` 的夹具若存在类似围死风险，尚未逐项审查。
