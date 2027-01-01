@@ -18,6 +18,7 @@ export const BALANCE = deepFreeze({
   toolCapFloor: 30,
   gatherYield: 3,
   forage: { perTreeSeasonYield: .75, perCellSeasonYield: 2 },
+  storage: { depot: 270, granary: 120, barn: 30 },
   beds: {
     hall: 5,
     house: 3,
@@ -162,6 +163,27 @@ export function verifyBalanceContracts() {
     const actual = sim.foragePolicy();
     assert.equal(actual.perTreeSeasonYield, BALANCE.forage.perTreeSeasonYield);
     assert.equal(actual.perCellSeasonYield, BALANCE.forage.perCellSeasonYield);
+  });
+  check('B9 storage capacities, derived totals and descriptions match balance contract', () => {
+    const sim = fresh();
+    const { depot, granary, barn } = BALANCE.storage;
+    assert.equal(sim.foodCap(), depot, 'initial depot only capacity');
+    assert.equal(sim.buildingDefs.granary.storageCapacity, granary, 'granary definition capacity');
+    assert.equal(sim.buildingDefs.barn.storageCapacity, barn, 'barn definition capacity');
+    assert.ok(sim.buildingDefs.granary.desc.includes(`${granary} 原粮`), 'granary description uses contract capacity');
+    assert.ok(sim.buildingDefs.barn.desc.includes('独立食物仓'), 'barn description states independent storage');
+    assert.ok(sim.buildingDefs.barn.desc.includes(`${barn} 容量`), 'barn description uses contract capacity');
+    assert.ok(!sim.buildingDefs.barn.desc.includes('中央堆场可用空间'), 'barn must not claim to expand depot capacity');
+    const rows = sim.p2.pages.newBuild;
+    const granaryRow = rows.find(r => r[0] === 'granary');
+    const barnRow = rows.find(r => r[0] === 'barn');
+    assert.ok(granaryRow && granaryRow[3].includes(`${granary} 仓容`), 'granary build row description uses contract capacity');
+    assert.ok(barnRow && barnRow[3].includes('独立食物仓') && barnRow[3].includes(`${barn}`), 'barn build row description uses contract capacity');
+    const add = (type, progress = 1) => sim.buildings.push({ type, progress, foodStock: 0, flourStock: 0, active: true, x: 0, z: 0 });
+    add('granary'); add('barn'); add('barn');
+    assert.equal(sim.foodCap(), depot + granary + 2 * barn, 'completed storage adds independent capacity');
+    add('barn', 0.5);
+    assert.equal(sim.foodCap(), depot + granary + 2 * barn, 'unfinished storage adds no capacity');
   });
   console.log(`BALANCE-CONTRACTS ${passed}/${passed + failed}`);
   return failed === 0;

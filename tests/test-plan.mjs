@@ -139,10 +139,10 @@ test('actual tool coverage contract selected; shortened result rejected',()=>{
 test('balance contract selected; missing bed/buffer contract rejected',()=>{
  const cmd=['node','tests/balance-contracts.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
- const full=[1,2,3,4,5,6,7,8].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 8/8';
- assert.ok(!resultOK(cmd,0,full.replace('PASS B8 exact\n','').replace('8/8','7/7')));
- assert.ok(!resultOK(cmd,0,full.replace('PASS B8 exact','PASS B7 duplicate')));
- assert.ok(!resultOK(cmd,0,full+'\nPASS B8 duplicate'));
+ const full=[1,2,3,4,5,6,7,8,9].map(n=>'PASS B'+n+' exact').join('\n')+'\nBALANCE-CONTRACTS 9/9';
+ assert.ok(!resultOK(cmd,0,full.replace('PASS B9 exact\n','').replace('9/9','8/8')));
+ assert.ok(!resultOK(cmd,0,full.replace('PASS B9 exact','PASS B8 duplicate')));
+ assert.ok(!resultOK(cmd,0,full+'\nPASS B9 duplicate'));
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS B7 exact','')));
 });
 test('woodcutter speed contract selected; missing half-coverage result rejected',()=>{

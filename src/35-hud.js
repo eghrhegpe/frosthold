@@ -24,12 +24,13 @@ function growthBlockReason(){
  if(!p2.wellbeing.allowsGrowth())return {code:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
  return {code:'ready',text:''};
 }
-const granaryCapacity=120;
-// Phase 3.4：barn 仓库是容量 30 的独立食物仓（与粮仓同一套存储/搬运/消耗/存档逻辑）。
+const granaryCapacity=buildingDefs.granary.storageCapacity;
+// Phase 3.4：barn 仓库是独立食物仓（与粮仓同一套存储/搬运/消耗/存档逻辑）。
 // 没有完工 barn 时 granaries() 只含粮仓，foodCap 与旧公式逐位一致。
-const barnCapacity=30;
-function storageCapacity(b){return b&&b.type==='barn'?barnCapacity:granaryCapacity}
+const barnCapacity=buildingDefs.barn.storageCapacity;
+function storageCapacity(b){const def=b&&buildingDefs[b.type];return def&&typeof def.storageCapacity==='number'?def.storageCapacity:0}
 function foodCap(){return depotFoodCapacity+granaries().reduce((sum,b)=>sum+storageCapacity(b),0)}
+// 中央堆场容量：聚落级唯一配置（测试侧由 BALANCE.storage.depot 独立校验）。
 const depotFoodCapacity=270;
 function granaries(){return buildings.filter(b=>(b.type==='granary'||b.type==='barn')&&b.progress===1)}
 function storedFood(store){
