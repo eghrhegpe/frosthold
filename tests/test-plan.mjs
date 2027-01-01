@@ -748,7 +748,7 @@ test('material receipts require every unique physical contract and select only b
   assert.ok(ids([file]).includes('economy-quick'));assert.deepEqual(select([file]).unknown,[]);
  }
  for(const p of ['experiments/material-entity-campaign.mjs','experiments/fixtures/industry-economics/material-entity-native-first-winter.json']){assert.deepEqual(select([p]).unknown,[]);assert.deepEqual(ids([p]),['selector']);}
- const data=JSON.parse(fs.readFileSync(path.join(repoRoot,'experiments/fixtures/industry-economics/material-entity-native-first-winter.json'),'utf8'));
+ const data=JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),'../experiments/fixtures/industry-economics/material-entity-native-first-winter.json'),'utf8'));
  assert.equal(data.kind,'new-material-version-normal-start-not-golden');assert.match(data.sourceTree,/^[0-9a-f]{40}$/);assert.match(data.builtHtmlSha256,/^[0-9a-f]{64}$/);assert.deepEqual(data.runs.map(r=>r.seed),[11,37]);
  for(const r of data.runs){assert.equal(r.initial.wood,7);assert.equal(r.initial.stone,0);assert.equal(r.initial.tools,0);assert.equal(r.initial.food,86);assert.equal(r.yearOne.t,360);assert.equal(r.yearOne.pop,5);assert.ok(r.firstTool>0&&r.firstTool<=360);assert.equal(r.periods.length,4);assert.ok(r.periods.every(p=>p.foodShortfallSeconds===0&&p.heatShortfallSeconds===0&&p.recipeFailures===0));assert.ok(r.recipeSummary.blacksmith.matched>0);}
 });

@@ -82,7 +82,7 @@ check('legacy raw keeps actual units and paid construction, cross-version branch
  assert.ok(s.save());assert.equal(JSON.parse(s.savedRaw).world.materialVersion,1);
  const modern=bootGame(37,{tutorial:false}),snapshot=modern.snapshot.capture();assert.equal(modern.snapshot.restore(old.snapshot.capture()).code,'worldMismatch');assert.ok(modern.snapshot.compare(snapshot,modern.snapshot.capture()).equal);
 });
-check('new material save rejects missing/invalid resource identity before mutating existing world',()=>{
+check('new material save rejects invalid identifiers, preserves native bytes and physical state',()=>{
  const h=bootGame(11,{tutorial:false}),{sim,snapshot}=h;
  assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw),orig=snapshot.capture(),key=sim.grid.findIndex(t=>t.rockInitial===3);
  for(const change of [d=>{d.world.materialVersion=3},d=>{d.rockRemaining=[[key,9]]},d=>{d.rockRemaining=[[key,2],[key,1]]},d=>{d.rockRemaining=[[key,2]];d.clearedRock.push(key)},d=>{delete d.roadPaidWood},d=>{d.roadPaidWood[0][1]=9}]){
