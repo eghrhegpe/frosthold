@@ -73,9 +73,6 @@ def scenario(pw, url):
         ctx, page, errors = new_context_page(b, 1280, 800)
         page.goto(url, wait_until="load", timeout=60000)
         ready(page)
-        page.evaluate("() => localStorage.clear()")
-        page.reload()
-        ready(page)
 
         base = {}
         with step_check("S48.1 default world has seed 719, 22x22 terrain, 24 starter roads and blocks building on road"):
@@ -144,9 +141,6 @@ def scenario(pw, url):
         # ---- world_manager.py ----
         ctx, page, errors = new_context_page(b, 1280, 800)
         page.goto(url, wait_until="load", timeout=60000)
-        ready(page)
-        page.evaluate("() => localStorage.clear()")
-        page.reload()
         ready(page)
         base = snap(page)
 

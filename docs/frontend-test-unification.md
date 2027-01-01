@@ -24,7 +24,7 @@
 
 | 新场景 | 合并的原脚本 | 检查数 / 本次实测 |
 |---|---|---|
-| `s48_world_lifecycle.py` | `world_lifecycle.py` + `world_manager.py` | 9/9，49.2s（含旧档空间冲突提示） |
+| `s48_world_lifecycle.py` | `world_lifecycle.py` + `world_manager.py` | 9/9，41.6s（含旧档空间冲突提示；新 Context 本身存储隔离，已去掉冗余 clear+reload） |
 | `s49_hud_panels.py` | `hud_menu_routes.py` + `quick_panels.py` | 5/5，74.7s（3 视口 HUD 路由 + 移动端管理/桌面快捷盘） |
 | `s50_inspector_catalog.py` | `inspect_browser.py` + `forester_browser.py` + `build_catalog.py` + `starter_layout.py` | 6/6，45.5s |
 | `s51_ui_visual_quality.py` | `ui_visual_quality.py` | 5/5，61.2s（5 视口 30 张截图写 `tests/artifacts/ui_quality/`） |
@@ -135,6 +135,7 @@ npm run test:changed -- --base=origin/main --reuse --plan
 ## 未解决风险
 
 - 本次只跑了迁移后的 6 个新场景与选测/门禁契约，未重跑完整 `audit.py` / `core.mjs` / `release`；全量发布仍需 `npm run test:release`。
+- S49 的 4 处 `wait_for_timeout(1100)` 曾做条件等待对照实验：S49 72.3s→73.0s（噪声内），且会改变原等待语义，未保留；S49.1 三视口完整业务循环约 17.8s，是否做正交拆分需单独契约对照，本轮未改。
 - `s48`（49s）、`s49`（75s）仍偏长；它们覆盖的是多步骤真实 UI 操作，统一入口省掉的是多次浏览器/服务器启动，不是交互步骤本身。后续可用覆盖率 TIA 或拆成更细场景继续压缩。
 - `s49`/`s50` 场景内仍有 `wait_for_timeout(1100)` 等旧脚本等待；本次保留原时序以免引入偶发失败，后续可在证据充分时改为事件等待。
 - `tests/visual_audit_r4.py`、`profile.py`、`shots.py` 以及建筑预览器相关脚本（`building_*`）属于人工审计/画像/3D 资产工具，未并入 `audit.py`；如果把它们也视为前端回归，可再单独迁移，但不应混进每次 UI 改动的短组。
