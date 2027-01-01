@@ -33,7 +33,7 @@ function drawRangeMarkers(cloud,points){
 }
 function showWorkRange(x,z){
  const mine=mode==='mine',lumber=mode==='lumber';
- const radius=mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:['gather','hunter'].includes(mode)?4.5:0;
+ const radius=mine?P2_MINE_ROCK_RADIUS:lumber?FORESTRY_RADIUS:mode==='fisher'?FISHERY_RADIUS:mode==='hunter'&&wildlifeEnabled()?HERD_HUNT_RADIUS:['gather','hunter'].includes(mode)?4.5:0;
  if(!radius)return '';
  const footprint=new Set(footprintCells(mode,x,z,rotation).filter(Boolean));
  const b={type:mode,x,z,rot:rotation};
@@ -48,6 +48,8 @@ function showWorkRange(x,z){
   label=`🪨 ${points.length}`;
  }else if(mode==='hunter'){
   const q=huntingStatus(b,footprint);points=q.liveCellKeys.map(k=>({x:grid[k].wx,z:grid[k].wz}));label=huntingRangeText(q);
+ }else if(mode==='fisher'){
+  const q=fisheryStats(b,footprint);points=fisheryWaterTiles(b,footprint).map(t=>({x:t.wx,z:t.wz}));label=fisheryRangeText(q);
  }else{
   points=forestTrees(b).map(i=>treePositions[i]).filter(p=>!footprint.has(grid[p.cell]));
   label=forageRangeText(forageRangeStats(b,footprint));
@@ -60,7 +62,7 @@ function showWorkRange(x,z){
  drawRangeMarkers(markers,points);
  drawRangeMarkers(plantMarkers,plants);
  rangeOverlay.visible=true;
- return `${label} · 半径 ${radius} 格`;
+ return mode==='fisher'?label:`${label} · 半径 ${radius} 格`;
 }
 
 // Integer placement anchors follow footprintCells: an odd side centres half a cell before its anchor.
