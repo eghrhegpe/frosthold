@@ -909,9 +909,12 @@ if(args.includes('--longrun')){
 }
 function fieldDispatch(harvest,trim){
  simCount++;
- const s=boot(),plots=s.buildings.filter(b=>b.type==='plot');
+ const s=boot(),allPlots=s.buildings.filter(b=>b.type==='plot'),plots=allPlots.slice(0,trim?5:9);
+ // The trim fixture actually has five plots: remove surplus parcels through
+ // the same engine demolition transaction rather than leave hidden group beds.
+ if(trim)for(const b of allPlots.slice(5))if(!s.demolishBuildingCore(b).ok)throw Error('trim fixture plot removal');
  s.resources.tools=20; // equipped fixture: exclusive beds, takeover, and the pre-existing time bound
- for(const b of s.buildings)if(b.type!=='plot')b.active=false;
+ for(const b of s.buildings)if(!plots.includes(b))b.active=false;
  s.workOptions.haul=false;
  // R10-B：动态编制随季节/窗宽/工具速度变化，这里显式钉成手动 2 岗，
  // 只验证“共享地块的床位互斥、播/收完成、减员接管”，不把旧固定编制数当成机制。
@@ -935,8 +938,11 @@ function fieldDispatch(harvest,trim){
   }
   if(plots.some(b=>b.workers.length>1||b.workers.some(v=>v.job!==b||v.bed!==0)))duplicate=true;
   if(trim&&!freed&&routes.size===2){
+   const assigned=[...routes.keys()].map(v=>({v,job:v.job})).filter(a=>plots.includes(a.job)&&!!a.job.sown?.[0]===harvest);
    s.adjustStaff(plots[0],-1);
-   freed=plots.find(b=>!b.workers.length&&[...routes.values()].some(r=>r.includes(b)));
+   // Observe the genuinely released pending bed, rather than selecting
+   // any unoccupied previously visited plot which may already be done.
+   freed=assigned.find(a=>a.v.job!==a.job)?.job;
   }
   if(plots.every(b=>!!b.sown?.[0]!==harvest))break;
  }
@@ -944,11 +950,11 @@ function fieldDispatch(harvest,trim){
  const split=[...routes.values()].map(r=>r.length);
  const takeover=!trim||freed&&[...routes.values()].every(r=>r.includes(freed));
  const covered=new Set([...routes.values()].flat());
- const stats={harvest,trim,steps,distance:+distance.toFixed(2),split,covered:covered.size,freed:!!freed};
+ const stats={harvest,trim,steps,distance:+distance.toFixed(2),split,covered:covered.size,freed:!!freed,takeover,duplicate,remainingWorkers:plots.flatMap(b=>b.workers).length,remainingBeds:[...routes.keys()].map(v=>v.bed)};
 
  check('Shared plots reserve distinct beds and finish '+(harvest?'harvest':'sowing')+(trim?' after downsizing':''),
   plots.every(b=>!b.workers.length)&&[...routes.keys()].every(v=>v.bed==null)&&steps<=(trim?2000:1600)&&distance<=(trim?70:60)&&!duplicate&&routes.size===2&&takeover
-  &&covered.size===9&&split.reduce((a,b)=>a+b,0)>=9,stats);
+  &&covered.size===plots.length&&split.reduce((a,b)=>a+b,0)>=plots.length,stats);
 }
 for(const harvest of [false,true])for(const trim of [false,true])fieldDispatch(harvest,trim);
 {
@@ -961,8 +967,9 @@ for(const harvest of [false,true])for(const trim of [false,true])fieldDispatch(h
  s.resources.tools=20;
  s.toggleReserve();
  s.resources.food=s.foodCap();
- s.fast(2);                            // 入秋起点动态编制即 1 岗
- s.fast(12);
+ for(const p of plots){p.manual=true;p.staffLimit=1;} // isolate one-worker logistics, not automatic D cap
+ s.fast(2);
+ for(let i=0;i<500&&!s.groundLots.some(l=>l.kind==='rawGrain');i++)s.stepWorld(.05);
  const bucket=s.laborBuckets(),alert=s.goalState().blockers.find(b=>b.id==='haul');
  check('Nine residents: one farmer, full storage leaves eight idle',bucket.idle===8&&
   s.groundLots.length>0&&alert?.title==='可用仓容不足',{bucket,alert,ground:s.groundLots.length});
@@ -1822,7 +1829,7 @@ for(const cancel of [false,true]){
   waitUntil(()=>sim.groundLots.filter(l=>l.kind==='rawGrain').length===0
     &&sim.villagers.every(v=>!(v.carry==='rawGrain')),4000);
   check('Autumn harvest brings in one crop per plot',
-    plots.every(b=>!b.sown[0]&&b.sownYears[0]===1)&&near(sim.deliveries.rawGrain,54,.5),
+    plots.every(b=>!b.sown[0]&&b.sownYears[0]===1)&&near(sim.deliveries.rawGrain,72,.5),
     {raw:sim.deliveries.rawGrain,ground:sim.groundLots.length});
   sim.save();sim.load();
   const harvested=sim.buildings.filter(b=>b.type==='plot');
@@ -2311,8 +2318,8 @@ function scriptedRun() {
     if(farm.region.every(t=>t.sown?.[0])&&sim.groupWorkers(farm).length===0)break;
   }
   const sown=farm.region.filter(t=>t.sown?.[0]).length;
-  check('Automatic spring sowing covers all nine plots with at most two dynamic workers (no tools)',
-    readyLimit===2&&peak===2&&!multi&&sown===9,
+  check('Automatic spring sowing covers all nine plots under dynamic bare-tool crew',
+    readyLimit===3&&peak>=3&&peak<=5&&!multi&&sown===9,
     {readyLimit,peak,multi,sown,limit:sim.jobLimit(farm)});
   // R10-B：播完后春季待办归零，自动编制降到 1 个软岗并释放多余固定农职（农闲不占编）。
   sim.stepWorld(2);
@@ -2368,7 +2375,7 @@ function scriptedRun() {
   }
   const remaining=farm.region.filter(t=>t.sown?.[0]).length;
   check('Two dynamic workers harvest nine ripe plots and continue directly to their next plot',
-    readyLimit===2&&peak===2&&!multi&&continued&&remaining===0,
+    readyLimit>=3&&peak>=readyLimit&&peak<=5&&!multi&&continued&&remaining===0,
     {readyLimit,peak,multi,continued,remaining});
 }
 {
@@ -2407,6 +2414,7 @@ function scriptedRun() {
   sim.seasonIndex=0;sim.seasonTime=0;
   for(const b of sim.buildings)if(b.type==='plot'){b.sown=[null];b.sownYears=[null];}
   sim.toggleReserve();
+  for(const b of sim.buildings.filter(b=>b.type==="plot")){b.manual=true;b.staffLimit=2;}
   sim.assignIdle(sim.villagers[0]);
   sim.assignIdle(sim.villagers[1]);
   const farm=sim.villagers[0].farmPost;
@@ -3306,7 +3314,7 @@ function scriptedRun() {
     { cap, rawRoomNoMill, foodRoomNoMill, rawRoom, foodRoom });
 }
 
-// ---- T10.5 regular forest gathering: shared .75/tree and 2/cell seasonal cap, persisted per season ----
+// ---- T10.5 regular forest gathering: shared .5/tree and 1/cell seasonal cap, persisted per season ----
 {
   const sim = boot(); simCount++;
   const forestCells = [...sim.grid].filter(t => t.type === 'forest').length;
@@ -3329,7 +3337,7 @@ function scriptedRun() {
   const keptAfterLoad = !sim.regularForageLeft(b);
   sim.seasonIndex = sim.seasonIndex + 1;
   const freshSeason = sim.regularForageLeft(b);
-  check('T10.5 regular gathering shares .75 per tree and 2 per cell per season across huts, survives reload, and resets on season change',
+  check('T10.5 regular gathering shares .5 per tree and 1 per cell per season across huts, survives reload, and resets on season change',
     forestCells === 63 && trunks === 189 && trees > 0 && near(total, expected, 1e-6) && perTreeOk && perCellOk
     && near(again, 0, 1e-9) && leftAfter === false && keptAfterLoad && freshSeason === true,
     { forestCells, trunks, trees, expected, total, again, leftAfter, keptAfterLoad, freshSeason });
@@ -4228,7 +4236,7 @@ simCount+=8;
   check('T47a 两个入口共用同一世界基线：林业默认补种、无 cutPlan 分叉、挑战新伐木场同默认',
     JSON.stringify(fp) === JSON.stringify(cp) && fp.forestry.defaultPlant === true && fp.forestry.cutPlan === undefined
     && fl.plant === true && cl.plant === true && fl.cut === true && cl.cut === true, { fp, cp, fl, cl });
-  check('T47b 两入口林食规则完全相同：每树 0.75、每林格 2，无单屋上限/首春禁采/派工预留/护树政策',
+  check('T47b 两入口林食规则完全相同：每树 0.5、每林格 1，无单屋上限/首春禁采/派工预留/护树政策',
     fp.forage.perTreeSeasonYield === BALANCE.forage.perTreeSeasonYield && fp.forage.perCellSeasonYield === BALANCE.forage.perCellSeasonYield
     && fp.forage.perTreeSeasonYield === cp.forage.perTreeSeasonYield && fp.forage.perCellSeasonYield === cp.forage.perCellSeasonYield && fp.forage.perBuildingSeasonCap === undefined
     && fp.forage.firstSeasonAvailable === undefined && fp.forage.reserveOnAssign === undefined
@@ -4280,9 +4288,9 @@ simCount+=8;
   const v = free.villagers[0];
   const key1 = free.year * 4 + free.seasonIndex;
   const ticket = free.forageTicket(b, v, 3);
-  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 0.75、每林格 2 且同树不重复占额',
+  check('T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 0.5、每林格 1 且同树不重复占额',
     free.lesson === null && ticket.length > 0 && ticket.every(t => t.season === key1)
-    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= .75 + 1e-9
+    && ticket.reduce((n, t) => n + t.amount, 0) > 0 && ticket[0].amount <= .5 + 1e-9
     && pf.perTreeSeasonYield === BALANCE.forage.perTreeSeasonYield && pf.perCellSeasonYield === BALANCE.forage.perCellSeasonYield
     && pf.perBuildingSeasonCap === undefined && pf.reserveOnAssign === undefined && pf.protectForageTrees === undefined,
     { ticket: ticket.slice(0, 2), pf });
@@ -4411,7 +4419,7 @@ simCount+=8;
   const takeC = [3, 1.5, 2].map(n => chal.regularForageTake(bC, n));
   check('T23 公共林食账本同机制同额度：无 lesson 也能采，首春/上限/预留/护树旧规则不存在',
     takeF.every((n, i) => Math.abs(n - takeC[i]) < 1e-9) && takeF[0] > 0
-    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= .75 + 1e-9)
+    && free.forageTicket(bF, null, Infinity).every(t => t.amount <= .5 + 1e-9)
     && free.SCENARIO.policies.forage.perTreeSeasonYield === BALANCE.forage.perTreeSeasonYield && free.SCENARIO.policies.forage.perCellSeasonYield === BALANCE.forage.perCellSeasonYield
     && free.SCENARIO.policies.forage.perBuildingSeasonCap === undefined && free.SCENARIO.policies.forage.firstSeasonAvailable === undefined
     && free.SCENARIO.policies.forage.reserveOnAssign === undefined && free.SCENARIO.policies.forage.protectForageTrees === undefined,

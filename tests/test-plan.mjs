@@ -422,6 +422,12 @@ test('forage existence oracle selected and incomplete or duplicate evidence reje
  assert.ok(resultOK(cmd,0,log));assert.ok(!resultOK(cmd,0,log.replace('PASS FE5 exact','')));assert.ok(!resultOK(cmd,0,log.replace('PASS FE5 exact','PASS FE1 duplicate')));
 });
 test('forest food capacity selected and cannot be green with truncated results',()=>{
+ const fish=['node','tests/verify_fisher.mjs'];must([fish[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(fish)));
+ const fishIds=['F1.1','F1.2','F1.3','F1.4','F2.1','F2.2','F2.3','F2.4','F2.5','F2.6','F2.7','F3.1','F3.2','F3.3','F3.3b','F3.4','F3.5','F3.6','F3.7','F4.1','F4.2','F4.3','F4.4','F4.5','F4.6','F4.7b','F4.7','F5.1','F5.2','F5.3','F5.4','F5.5','F5.6','F5.7','F6.1','F6.2','F6.3','F6.4','F6.5','F6.6','F6.7','F6.8','F6.9'];
+ const fishLog=fishIds.map(id=>'PASS '+id+' contract').join('\n')+'\nFISHER CONTRACTS 43/43';
+ assert.ok(resultOK(fish,0,fishLog));assert.ok(!resultOK(fish,0,fishLog.replace('PASS F4.7b contract','')));assert.ok(!resultOK(fish,0,fishLog.replace('PASS F4.7b contract','PASS F4.7 contract')));
+
  const cmd=['node','tests/forest-food-capacity.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
  const full=Array.from({length:7},(_,i)=>i+1).map(n=>'PASS FC'+n+' exact').join('\n')+'\nFOREST-FOOD-CAPACITY 7/7';

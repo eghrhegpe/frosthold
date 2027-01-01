@@ -225,6 +225,11 @@ export function resultOK(argv,status,output){
   const rows=[...output.matchAll(/^PASS FE(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
   return /^FORAGE-EXISTENCE 5\/5$/m.test(output)&&rows.join(',')==='1,2,3,4,5';
  }
+ if(argv.includes('tests/verify_fisher.mjs')){
+  const ids=[...output.matchAll(/^PASS (F[1-6]\.\d+b?) /gm)].map(m=>m[1]);
+  const expected=['F1.1','F1.2','F1.3','F1.4','F2.1','F2.2','F2.3','F2.4','F2.5','F2.6','F2.7','F3.1','F3.2','F3.3','F3.3b','F3.4','F3.5','F3.6','F3.7','F4.1','F4.2','F4.3','F4.4','F4.5','F4.6','F4.7b','F4.7','F5.1','F5.2','F5.3','F5.4','F5.5','F5.6','F5.7','F6.1','F6.2','F6.3','F6.4','F6.5','F6.6','F6.7','F6.8','F6.9'];
+  return /^FISHER CONTRACTS 43\/43$/m.test(output)&&ids.join(',')===expected.join(',')&&!/(?:FAIL|SKIP|ERROR)\s/.test(output);
+ }
  if(argv.includes('tests/forest-food-capacity.mjs'))return /^FOREST-FOOD-CAPACITY 7\/7$/m.test(output)&&Array.from({length:7},(_,i)=>i+1).every(n=>new RegExp('^PASS FC'+n+' ', 'm').test(output));
  if(argv.includes('tests/wildlife-herd-contract.mjs'))return /^WILDLIFE-HERD-CONTRACT 7\/7$/m.test(output)&&[8,9,10,11,12,13,14].every(n=>new RegExp('^PASS FC'+n+' ', 'm').test(output));
  if(argv.includes('tests/forest-food-visibility.mjs'))return /^FOREST-FOOD-VISIBILITY 4\/4$/m.test(output)&&[1,2,3,4].every(n=>new RegExp('^PASS FV'+n+' ', 'm').test(output));

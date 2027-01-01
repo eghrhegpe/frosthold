@@ -481,3 +481,53 @@ benchmark. A/B remain theoretical comparators for exploring start-spring
 relief (B) versus winter simplification (A). Keep starting field endowment
 independent of the economic anchor; judge genuine delivered food, shortage
 windows and unmet demand instead of closing population alone.
+
+## 12. Formal D food/work migration (first independent production slice)
+
+Unlike the research above, this change updates the normal production engine:
+continuous seasonal ration 1.6/1.6/1.6/3.2 (8 per resident-year), ordinary
+tool speed .6+.4×coverage (only time), 12/20 second farm actions and eight
+food per both crop parcels, two gathering posts with .5/tree and 1/cell
+per season, maximum one natural food per batch, and two fish posts consuming
+exactly one valid water-cell seasonal unit into one protein lot. Former forest
+hunting saves keep the shared ledger; old same-season spent amounts in
+excess of the new ceiling are not truncated/refunded. New fishery spent
+is world/season/cell keyed, independent of its current hut owner.
+A depleted hut remains a valid site but stops assignment until the next
+season. No per-tick rounding, no crop maturity/frost change, no altered
+tool-wear policy or initial resources. Stored meal coverage integrates
+remaining time in the actual season; the historical 20-food growth
+warning remains a distinct condition.
+
+This is not the H material-price transition: current tree/stone yields,
+all building and road prices, upgrades, trade, woodcutter recipe, and
+starter settlement stay unchanged. Do not use the former H zero-resource
+research receipt as proof that formal zero-stock deployment is safe.
+Research source detection explicitly verifies already-applied D anchors;
+a new H run on the formal D source is a **new** run, never the prior
+historical receipt. Exact historic experiments still require their
+recorded run head/source tree.
+
+One actual native seed37 first winter at formal source tree
+aafac28697f892c8aa553ba4b4e512788ba32ebe (208bcd2): normal default 86
+food, nine free fields, original 12 firewood. Two public paid building
+orders (gather, woodcutter) and actual 360s ticks; no gifted stock or
+settlement editing. All nine fields delivered 72 raw grain, 22
+gathered food deposited, daily 8/8/8/16 fully consumed, wolf12/12,
+winter heat5.4/5.4, no shortage, population5, closing food128,
+health99.996. Initial fuel carried the winter (no new firewood delivery);
+this is **only current ordinary-start evidence**, not H material/zero
+starter qualification. The separate original zero-inventory contract
+still includes the free starter fields and existing famine grace, another
+explicitly different fixture.
+
+Independent short verification on formal production source: real harvest
+and economy 70/70, actual ordinary/farm progress 8/8, tool coverage12/12,
+gather11/11, forest7/7 including old over-cap read, fish43/43 including actual
+worker lot/delivery, native read, overlapping site/depleted/rebuild
+and next-season controls, tool careers23/23, balance9/9, zero-start10/10,
+farm VM25/25. The short fixture for two workers shrinking to one uses
+five parcels (9×12 cannot fit the 90s window with one full-tool worker).
+No historical golden was re-recorded; the five-year challenge and full
+core were not executed to certify this economic balance. Material/price
+coordinated migration and truly zero-stock default remain separate gates.
