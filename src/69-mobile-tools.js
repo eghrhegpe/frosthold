@@ -95,8 +95,7 @@ function buildTabs(){
 }
 function setting(key,icon,label,detail){
  const on=workOptions[key];
- return {key,icon,label,value:on?'开':'关',on,detail,
-  actions:`<button data-action="work:${key}" aria-pressed="${on}" aria-label="${label}">${on?'关闭':'开启'}</button>`};
+ return {key,icon,label,value:on?'开':'关',on,detail};
 }
 function buildItems(){
  const rows=p2.familyBuildRows?p2.familyBuildRows():p2.pages.newBuild;
@@ -213,7 +212,7 @@ function overviewQuickGroups(){
   const slug=overviewGroupSlug[title]||'metrics';
   const kind=slug==='display'?'switch':'chip';
   return `<section class="settlementQuickGroup settlementQuickGroup--${slug}" data-group="${slug}" aria-label="${title}">
-  <h3>${title}</h3><div>${entries.map(([key,label])=>`<button data-quick="${key}" data-kind="${kind}"><span>${label}</span><small></small></button>`).join('')}</div></section>`;
+  <h3>${title}</h3><div>${entries.map(([key,label])=>`<button data-quick="${key}" data-kind="${kind}"${kind==='switch'?' role="switch" aria-checked="false"':''}><span>${label}</span><small></small></button>`).join('')}</div></section>`;
  }).join('');
 }
 function quickButtonHtml(i){
@@ -264,12 +263,21 @@ function quickPanel(content,page){
  if(detailEl)detailEl.hidden=!item;
  for(const i of items){
   const b=content.querySelector('[data-quick="'+i.key+'"]');
+   if(settlement&&i.on!==undefined){
+    const on=!!i.on,value=b.querySelector('small'),text=on?'开':'关';
+    if(value.textContent!==text)value.textContent=text;
+    if(b.dataset.on!==String(on))b.dataset.on=String(on);
+    b.setAttribute('role','switch');
+    b.setAttribute('aria-checked',String(on));
+    b.removeAttribute('aria-pressed');
+    if(b.title!==i.detail)b.title=i.detail||'';
+    continue;
+   }
    b.setAttribute('aria-pressed',String(i===item&&(economy||!!selected)));
    if(settlement){
     const value=b.querySelector('small');
-    const text=i.on===undefined?String(i.value):i.on?'开':'关';
+    const text=String(i.value);
     if(value.textContent!==text)value.textContent=text;
-    if(i.on!==undefined)b.dataset.on=String(!!i.on);
     b.setAttribute('aria-controls','quickInfo');
     continue;
    }

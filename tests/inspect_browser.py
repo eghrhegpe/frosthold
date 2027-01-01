@@ -95,12 +95,15 @@ if __name__ == '__main__':
             assert page.locator('#inspectDetail').is_visible()
             page.click('#closeInspect')
             page.mouse.click(*page.evaluate('plotPoint()'))
+            assert page.locator('#siteCrop').count() == 0
+            assert page.locator('#cropControls').is_visible()
             page.click('#siteData')
-            page.click('#siteCropBeans')
-            assert page.get_attribute('#siteCropBeans', 'aria-checked') == 'true'
-            assert page.get_attribute('#siteCropBarley', 'aria-checked') == 'false'
-            page.click('#siteCropBarley')
-            assert page.get_attribute('#siteCropBarley', 'aria-checked') == 'true'
+            assert page.locator('#inspect [role="radiogroup"][aria-label="作物品种"]').count() == 1
+            page.click('#cropBeans')
+            assert page.get_attribute('#cropBeans', 'aria-checked') == 'true'
+            assert page.get_attribute('#cropBarley', 'aria-checked') == 'false'
+            page.click('#cropBarley')
+            assert page.get_attribute('#cropBarley', 'aria-checked') == 'true'
             for width, height in [(1360,800),(360,740),(320,568)]:
                 page.set_viewport_size(dict(width=width,height=height))
                 print(width, page.evaluate('inspectAll()'))
