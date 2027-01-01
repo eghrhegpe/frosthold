@@ -174,6 +174,7 @@ function gameApiBuildingSummary(b,index,facts){
  if(b.type==='gather'){o.forage=forageRangeStats(b);if(b.frontierCamp){o.frontierCamp=true;o.label='初建采集营地';}}
  if(b.type==='hunter')o.hunting=huntingStatus(b);
  if(b.type==='fisher')o.fishery=fisheryStats(b);
+ const housing=housingBuildingFacts(b);if(housing)o.housing=housing;
  if(b.type==='house'){
   o.beds=houseCapacity(b);o.variant=houseVariant(b)||null;o.label=resolveBuilding(b.type,o.variant).definition.label;
  }
@@ -314,7 +315,7 @@ function gameApiObserve(){
   version:GAME_API_VERSION,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION,frontierCampAvailable:frontierCampAvailable(),...(strictFrontierEnabled()?{frontierLayout:grid.frontierLayoutPlan??null}:{}),
   revision:gameApiStateRevision(),
   time:gameApiRound(gameTime,2),year,season:['春','夏','秋','冬'][seasonIndex],seasonIndex,seasonTime:gameApiRound(seasonTime,2),
-  population:{count:pop,cap:popCap(),ready:labor.ready,health:gameApiRound(resources.health??85,1),happiness:gameApiRound(resources.happiness??85,1),growthBlock:growth},
+  population:{count:pop,cap:popCap(),housing:housingSummary(),ready:labor.ready,health:gameApiRound(resources.health??85,1),happiness:gameApiRound(resources.happiness??85,1),growthBlock:growth},
   resources:{food:gameApiRound(resources.food,2),grain:gameApiRound(totalGrain(),2),flour:gameApiRound(totalFlour(),2),bread:gameApiRound(resources.foodTypes?.bread||0,2),wood:gameApiRound(resources.wood,2),stone:gameApiRound(resources.stone,2),firewood:gameApiRound(resources.firewood||0,2),tools:gameApiRound(resources.tools,2),ore:gameApiRound(resources.ore||0,2),leather:gameApiRound(resources.leather||0,2),clothes:gameApiRound(resources.clothes||0,2)},
   wood:{central:gameApiRound(resources.wood,2),constructionReserved:gameApiRound(reservedWood(),2),playerReserved:gameApiRound(woodPolicy.playerReserve(),2),available:gameApiRound(woodPolicy.available(),2)},
   needs:{annualFoodDemand:gameApiRound(gameApiAnnualFoodDemand(pop),2),foodCoverageSeconds:Number.isFinite(horizon.seconds)?gameApiRound(horizon.seconds,1):null,

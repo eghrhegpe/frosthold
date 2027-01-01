@@ -19,7 +19,7 @@ function naturalGrowthStatus(){
 }
 function growthBlockReason(){
  const status=naturalGrowthStatus();
- if(status==='housing')return {code:'housing',text:`住房已满：${villagers.length}/${popCap()}，完工新民居后才能继续增长。`};
+ if(status==='housing')return {code:'housing',text:hallBuilding()?.progress<1?`议事厅施工中：当前可用床位 ${popCap()}，尚有 ${housingSummary().unhoused} 人未入住；完工新增 ${HALL_BEDS} 床。`:`住房已满：${villagers.length}/${popCap()}，完工新民居后才能继续增长。`};
  const food=resources.food??0;
  if(status==='food')return {code:'food',text:`存粮不足：当前 ${Math.floor(food)}，自然增长至少需要 20 食物。`};
  if(status==='forecast'){
@@ -27,6 +27,8 @@ function growthBlockReason(){
   return {code:'food',text:`预计收成到账仍不足：当前 ${Math.floor(food)}，新增 1 人先扣 10 口粮，约 ${Math.ceil(horizon)} 秒预测期最低 ${out.minStock.toFixed(1)}；若无新入库，需约 ${Math.ceil(need)} 食物（含安家费用）。`};
  }
  if(status==='health')return {code:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
+ const plan=admissionPlan(1);
+ if(!plan.count)return {code:'food',text:plan.reason,timerEligible:true};
  return {code:'ready',text:''};
 }
 // Phase 3.4：barn 仓库是独立食物仓（与粮仓同一套存储/搬运/消耗/存档逻辑）。
@@ -78,7 +80,7 @@ function syncFrontierCampPrice(){const available=frontierCampAvailable();if(last
 function refreshHUD(){syncStockpile();syncFrontierCampPrice();
 
  if(selected&&$('inspect').style.display==='block')refreshInspect(selected);
- $('food').textContent=Math.floor(resources.food);$('wood').textContent=Math.floor(resources.wood);$('stone').textContent=Math.floor(resources.stone);$('firewood').textContent=Math.floor(resources.firewood??0);$('pop').textContent=`${villagers.length}/${popCap()}`;const _popEl=$('pop');if(_popEl){const _r=growthBlockReason();_popEl.title=`已入住 ${totalOccupied()}/${totalBeds()}（民居 ${houseOccupants()}/${houseBeds()} · 议事厅 ${hallOccupants()}/${HALL_BEDS}）`+(_r.code==='ready'?'':`；${_r.text}`);}const foodEl=$('food');if(foodEl){foodEl.title='现存即食口粮预计可撑 '+foodCoverageText()+'（不含狼袭等一次性支出）；20粮为增长警戒线';if(resources.food<20)foodEl.dataset.low='1';else delete foodEl.dataset.low}const bodyEl=document.body;if(bodyEl){if(seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8)bodyEl.dataset.firewoodLow='1';else delete bodyEl.dataset.firewoodLow}buildSeqRefresh()}
+ $('food').textContent=Math.floor(resources.food);$('wood').textContent=Math.floor(resources.wood);$('wood').title='中央 '+gameApiRound(resources.wood)+' · 施工预留 '+gameApiRound(reservedWood())+' · 玩家保留 '+gameApiRound(woodPolicy.playerReserve())+' · 可支用 '+gameApiRound(woodPolicy.available());$('stone').textContent=Math.floor(resources.stone);$('firewood').textContent=Math.floor(resources.firewood??0);$('pop').textContent=`${villagers.length}/${popCap()}`;const _popEl=$('pop');if(_popEl){const _r=growthBlockReason();_popEl.title=`已入住 ${totalOccupied()}/${totalBeds()}（民居 ${houseOccupants()}/${houseBeds()} · 议事厅 ${hallOccupants()}/${hallBeds()}）`+(_r.code==='ready'?'':`；${_r.text}`);}const foodEl=$('food');if(foodEl){foodEl.title='现存即食口粮预计可撑 '+foodCoverageText()+'（不含狼袭等一次性支出）；20粮为增长警戒线';if(resources.food<20)foodEl.dataset.low='1';else delete foodEl.dataset.low}const bodyEl=document.body;if(bodyEl){if(seasonIndex===3&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood??0))<=1e-8)bodyEl.dataset.firewoodLow='1';else delete bodyEl.dataset.firewoodLow}buildSeqRefresh()}
 function refreshSeasonHud(){$('season').textContent=['春','夏','秋','冬'][seasonIndex]+' · 第'+year+'年';$('clock').textContent=`${Math.floor(seasonTime/15)%6+6}:00`}
 // Persistent raid banner: unlike the 3-second status line it stays visible until the wolves are gone.
 function refreshAlert(){const el=$('raidAlert');if(!el)return;if(raid){const d=Math.hypot(raid.x,raid.z);el.textContent=`⚠ 狼群自西侧逼近 · 距议事厅 ${d.toFixed(1)} 格`+(raid.hp<raid.maxHp?` · 已受创 ${Math.max(0,Math.round((1-raid.hp/raid.maxHp)*100))}%`:'');el.classList.add('show')}else el.classList.remove('show')}
@@ -97,7 +99,7 @@ function buildingDetails(b,facts=null){
  const def=buildingDefs[b.type],n=x=>Number((x||0).toFixed(1));
  switch(b.type){
  case 'house':case 'hall':case 'dorm':{
-  const cap=b.type==='house'?houseCapacity(b):b.type==='hall'?HALL_BEDS:FAMILY_DORM_CAP;
+  const cap=housingBuildingFacts(b).usableBeds;
   const beds='入住 '+(b.occupants||0)+' / '+cap+' 人';
   const fuel=typeof residentialFuelSummary==='function'?residentialFuelSummary(b):'';
   if(b.type==='hall')return ['',beds+' · '+((facts?.limit??gameApiReadFarmCache(jobLimit,b))?'可安排手磨':'手磨待命')+'（基础 '+GRAIN_PROCESS.handCycle+' 秒，工具只缩短工时，满 '+GRAIN_PROCESS.handCycle+' 秒、零工具约 '+(GRAIN_PROCESS.handCycle/P2_NO_TOOL_MULT).toFixed(2)+' 秒，每批计 1 点磨损）'+'。全村原粮 '+n(totalGrain())+' · 面粉 '+n(totalFlour())+'。'+(fuel?' · '+fuel:'')];

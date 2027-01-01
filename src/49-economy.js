@@ -535,7 +535,7 @@ function economyPage(){
  <div class="pageSection">原粮 → 面粉 → 面包加工</div>
  <p class="pageSub">仓内原粮 ${totalGrain().toFixed(1)}（可直接食用） · 面粉 ${totalFlour().toFixed(1)}（非即食中间品） · 面包 ${Math.max(0,Number(resources.foodTypes?.bread)||0).toFixed(1)} · 启用水磨 ${workingMills().length} 座</p>
  <p class="pageSub">农田收获的原粮可直接入口，也可在保留即食安全储备（当前 ${readyFoodReserve().toFixed(1)} 份）后送入水磨/手磨磨成面粉；面粉只供面包房消耗，不能直接吃。水磨与手磨按面粉缓冲派工，不会为面包房磨走居民最后一批口粮。</p>
- <div class="pageActions"><button data-mode="mill">选址建造水磨 · 20 木 8 石</button></div>
+ <div class="pageActions"><button data-mode="mill">选址建造水磨 · ${buildCostText('mill')}</button></div>
  <div class="pageSection">农田自动调度 · ${reserveStatus}</div>
  <p class="pageSub">农田按当季工作量动态估算用工（春播整季、${typeof farmCalendarSummary==='function'?farmCalendarSummary():'入秋成熟后抢收'}；工具越好单格用时越短），农闲时可送料、磨粮和搬运。粮仓满时收获留在地面待运，入冬仍在田里的作物会受霜损失。</p>
  <div class="pageActions">${pageButton(resources.autoFarm?'关闭固定农职':'启用固定农职','reserve')}</div>

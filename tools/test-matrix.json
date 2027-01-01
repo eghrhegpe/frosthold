@@ -80,6 +80,17 @@
       "noReuse": true
     },
     {
+      "id": "housing-info",
+      "seconds": 3,
+      "commands": [
+        [
+          "node",
+          "tests/housing-info.mjs"
+        ]
+      ],
+      "coverage": {"seed":[11],"mode":["strict and legacy price setup","actual hall completion","local occupancy","actual admission"]}
+    },
+    {
       "id": "road-facts",
       "seconds": 3,
       "commands": [
@@ -1295,6 +1306,7 @@
   ],
   "quick": [
     "selector",
+    "housing-info",
     "road-facts",
     "site-spatial-facts",
     "production-facts",
@@ -1312,6 +1324,7 @@
   ],
   "full": [
     "selector",
+    "housing-info",
     "road-facts",
     "site-spatial-facts",
     "production-facts",
@@ -1702,6 +1715,13 @@
         "selector"
       ],
       "reason": "bounded recorded game-information audit; historical research, not an automatic simulation gate"
+    },
+    {
+      "match": "^tests/housing-info\\.mjs$|^src/(10-defs-buildings|11-p2-hooks|20-villagers|22-family|31-site-inspector|35-hud|46-scenario-engine|49-economy|61-game-api|70-pages)\\.js$",
+      "groups": [
+        "housing-info"
+      ],
+      "reason": "actual usable beds, resident occupancy and real CTA/admission quotes"
     },
     {
       "match": "^tests/road-facts\\.mjs$|^src/(31-placement|49-economy|61-game-api)\\.js$",
@@ -2481,6 +2501,7 @@
   ],
   "reference": [
     "selector",
+    "housing-info",
     "road-facts",
     "site-spatial-facts",
     "production-facts",

@@ -95,9 +95,9 @@ function siteStatTiles(b){
   return [{label:'已播',value:planted+'/'+beds.length,sub:'格'},{label:'成熟',value:String(ripe),sub:'格待收'},{label:'当季',value:phase,sub:'待运 '+fieldHaulStatus(plots)}];
  }
  if(t==='house'){
-  const stone=houseVariant(b)==='stone';
-  return [{label:stone?'石基床位':'住宅床位',value:b.active===false?'0':'+'+houseCapacity(b),sub:'最多 '+houseCapacity(b)+' 人'},
-   {label:'已入住',value:villagers.length+'/'+popCap(),sub:stone?'石基住宅':'民居'},
+  const stone=houseVariant(b)==='stone',housing=housingBuildingFacts(b);
+  return [{label:stone?'石基床位':'住宅床位',value:String(housing.usableBeds),sub:'最多 '+housing.nominalBeds+' 人'},
+   {label:'已入住',value:housing.occupants+'/'+housing.usableBeds,sub:stone?'石基住宅':'民居'},
    {label:'全村木柴',value:String(n(resources.firewood)),sub:stone?'柴耗同木屋':'冬季取暖'}];
  }
  if(t==='watch'){

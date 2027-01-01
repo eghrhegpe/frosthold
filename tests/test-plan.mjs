@@ -225,10 +225,10 @@ test('granular browser groups compress hot UI changes without core or full brows
   // Keep the historical UI/browser/regression ceiling unchanged. New
   // independently verified native information contracts have their own small
   // additive budget; do not hide them inside the old estimated seconds.
-  const nativeInfo=new Set(['production-facts','site-spatial-facts','road-facts','food-forecast']);
+  const nativeInfo=new Set(['production-facts','site-spatial-facts','road-facts','food-forecast','housing-info']);
   const secs=s.selected.filter(g=>!nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
   const added=s.selected.filter(g=>nativeInfo.has(g.id)).reduce((n,g)=>n+g.seconds,0);
-  assert.ok(added<=16,file+' added information checks exceed 16 estimate seconds: '+added);
+  assert.ok(added<=19,file+' added information checks exceed 19 estimate seconds: '+added);
   for(const x of expected)assert.ok(got.includes(x),file+' missing '+x+' got '+got.join(','));
   assert.ok(!got.includes('core'),file+' must not trigger core');
   assert.ok(!got.includes('browser'),file+' must not trigger full browser');
@@ -733,7 +733,8 @@ test('information facts select precise native groups and reject incomplete recei
   ['production-facts','PF',7,'PRODUCTION FACTS CONTRACTS 7/7 passed'],
   ['site-spatial-facts','S',3,'SITE-SPATIAL-FACTS 3/3'],
   ['road-facts','RFI',3,'ROAD-FACTS 3/3'],
-  ['food-forecast','FF',4,'FOOD-FORECAST 4/4']
+  ['food-forecast','FF',4,'FOOD-FORECAST 4/4'],
+  ['housing-info','HFI',6,'HOUSING-INFO 6/6']
  ];
  for(const [id,prefix,n,summary] of groups){
   const file='tests/'+id+'.mjs',cmd=['node',file],rows=Array.from({length:n},(_,i)=>'PASS '+prefix+(i+1)+' fixture'),full=[...rows,summary].join('\n');
