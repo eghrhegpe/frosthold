@@ -160,8 +160,10 @@ function forestTreeAllowed(treeId,exclude,reserved,matureByHut=new Map()){
  }
  return true;
 }
-function forestryPlan(b,exclude=null,readOnly=false){
- const options=forestOptions(b),raw=forestryCandidates(b,{cut:true,plant:true});
+// The quota plan only uses cut candidates. An approach can pass its own
+// freshly scanned candidates; the quota plan updates only token/clock fields.
+function forestryPlan(b,exclude=null,readOnly=false,candidates=null){
+ const options=forestOptions(b),raw=candidates??forestryCandidates(b,{cut:true,plant:false});
  const reserve=Math.max(0,Number(p2.forestry.reserve)||0),mature=raw.cut.length;
  if(!options.cut)return {mature,reserve,allowedCuts:new Set(),cutAllowed:false,tokens:0};
  const tokens=raw.cut.length?(readOnly?forestCutTokensPreview(b):forestCutBudget(b,(p2.forestry.regrow||FOREST_REGROW_SECONDS)/Math.max(1,mature))):0;
@@ -185,9 +187,12 @@ function forestryWorkSummary(b){
 }
 function lumberApproach(b,v){
  const busy=claims(villagers.filter(w=>w.job?.type==='lumber'),v,'treeId');
- const plan=forestryPlan(b,v);
+ const raw=forestryCandidates(b,{cut:true,plant:forestOptions(b).plant});
+ const plan=forestryPlan(b,v,false,raw);
  const ownClaim=v.job===b&&v.planting===false&&validTree(v)?v.treeId:null;
- const work=forestryCandidates(b,{cut:plan.cutAllowed||ownClaim!=null,plant:forestOptions(b).plant});
+ // No tree, stock, occupancy or reservation changes between these operations.
+ // Keep original cut eligibility and candidate order; do not cache across calls.
+ const work={cut:plan.cutAllowed||ownClaim!=null?raw.cut:[],plant:raw.plant};
  if(plan.allowedCuts)work.cut=work.cut.filter(p=>plan.allowedCuts.has(p.id)||(ownClaim!=null&&p.id===ownClaim));
  const own=[],cut=[],stump=[],grow=[],spots=workSpots(v);
  // 已认领作业继续；未认领且可达的树桩先补种，再砍成熟树，最后才是新树位。
