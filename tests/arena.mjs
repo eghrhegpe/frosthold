@@ -118,7 +118,36 @@ for(const [legacy,expected] of [[false,[1,2]],[true,[2,6]]]){
  assert.equal(sim.resources.wood,wood-expected[0]);
  const refund=api.execute({type:'cancelRoad',...cell});assert.ok(refund.ok);assert.equal(refund.result.refund,expected[0]);assert.equal(sim.resources.wood,wood);
 }
-pass('modern and legacy road catalogue prices agree with actual quoted paid/refunded materials');
+
+// Explicit historical-frontier v2 opening fixture, not Arena A. The starting
+// seven historical wood are really paid through two roads, then a new fisher
+// reserves three of the five remaining central wood without delivering it yet.
+{
+ const {api,sim,snapshot}=bootGame(11,{historicalFrontierFixture:true});
+ for(let i=0;i<2;i++){
+  const tile=sim.grid.find(t=>!t.road&&!t.roadSite&&!t.build&&t.type==='grass'&&api.roadPath({x:t.x,z:t.z},{x:t.x,z:t.z}).ok);
+  assert.ok(tile);assert.ok(api.execute({type:'planRoad',cells:[{x:tile.x,z:tile.z}]}).ok);
+ }
+ assert.equal(sim.resources.wood,5);
+ const s=api.sites('fisher',1)[0];assert.ok(s);
+ const b=api.execute({type:'build',building:'fisher',x:s[0],z:s[1],rot:s[2]});assert.ok(b.ok);
+ assert.deepEqual(JSON.parse(JSON.stringify(api.observe().wood)),{central:5,constructionReserved:3,playerReserved:0,available:2});
+ assert.deepEqual(JSON.parse(JSON.stringify(compactStatus(api).wood)),{central:5,constructionReserved:3,playerReserved:0,available:2});
+ const q=api.legalActions({types:['build'],sites:false}).actions.find(r=>r.building==='woodcutter');
+ assert.equal(q.funded,false);assert.match(q.shortage,/差 2/);
+ const site=api.sites('woodcutter',1)[0],before=snapshot.capture(),r=api.execute({type:'build',building:'woodcutter',x:site[0],z:site[1],rot:site[2]});
+ assert.equal(r.ok,false);assert.match(r.error,/差 2/);assert.equal(snapshot.compare(before,snapshot.capture()).equal,true);
+ assert.ok(api.execute({type:'demolish',buildingId:b.result.buildingId}).ok);
+ assert.equal(api.observe().wood.available,5);
+}
+for(const [legacy,phrase] of [[false,'1 木换 8 柴'],[true,'2 木换 4 柴']]){
+ // Explicit isolated diagnostic fixture, not a replay or a production outcome.
+ const {sim,api}=bootGame(11,legacy?{legacyMaterialFixture:true}:{historicalFrontierFixture:true});
+ sim.setSeasonForWorkTest(2);sim.resources.firewood=0;
+ assert.equal(sim.buildingDefs.woodcutter.recipe.inputs.wood,legacy?2:1);
+ assert.match(api.observe().diagnostics.advice.note,new RegExp(phrase));
+}
+pass('modern and legacy road quote/payment, real wood commitment and recipe-consistent diagnostic');
 
 const proc=spawnSync(process.execPath,['experiments/arena.mjs'],{encoding:'utf8',input:'not-json\n'+JSON.stringify({id:'init',op:'init',seed:11})+'\n'+JSON.stringify({id:'bad',op:'nope'})+'\n'+JSON.stringify({id:'good',op:'observe'})+'\n'});
 assert.equal(proc.status,0,proc.stderr);
