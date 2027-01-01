@@ -50,7 +50,7 @@
 //      注意：resources 对象在 load() 里会被存档对象整体替换，所以「新开局初始值」要在自己文件顶部直接写
 //      resources.xxx / deliveries.xxx；p2.afterLoad 只负责读档后的回填与迁移。save() 原样保存 resources/deliveries。
 function buildCostText(type){
- const c=type==='gather'&&frontierCampAvailable()?{}:materialBuildingCost(type);
+ const c=type==='gather'&&frontierCampAvailable()?{}:buildingDefs[type].cost;
  const parts=[];
  if(c.wood)parts.push(`${c.wood} 木材`);
  if(c.stone)parts.push(`${c.stone} 石料`);
@@ -58,7 +58,7 @@ function buildCostText(type){
  return parts.length?parts.join(' + '):type==='gather'&&frontierCampAvailable()?'0 木材（首座营地，仅一次）':'免费';
 }
 function buildCostShort(type){
- const c=type==='gather'&&frontierCampAvailable()?{}:materialBuildingCost(type);
+ const c=type==='gather'&&frontierCampAvailable()?{}:buildingDefs[type].cost;
  return `${c.wood?`${c.wood}木`:''}${c.stone?`${c.stone}石`:''}${c.food?`${c.food}粮`:''}`||'免费';
 }
 function buildShortDesc(type){

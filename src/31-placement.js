@@ -111,7 +111,7 @@ function standingTrees(){
 // Surface clearing yields wood only from an extant mature tree; seedlings
 // are legal obstacles but not a lumber source. Re-read the state on execution
 // and in the pending queue rather than retaining a stale wood quote.
-const CLEAR_TREE_WOOD=entityMaterialsEnabled()?1:2;
+const CLEAR_TREE_WOOD=1;
 function clearingTreeWood(id){return treeStateOf(treeRecord(id))==='mature'?CLEAR_TREE_WOOD:0}
 function clearingJobWood(job){return [...new Set(job.trees||[])].reduce((n,id)=>n+clearingTreeWood(id),0)}
 function clearingQuote(tiles,tool,{clearedCells=null}={}){
@@ -159,13 +159,13 @@ const roadTraversableFor=(t,stone)=>stone?!!t&&(roadLand(t)||(!!t.road&&roadBrid
 const roadEndpointFor=(t,stone)=>!!t&&(roadLand(t)||(!stone&&!!t.road&&roadBridgeLand(t)));
 const roadTraversable=t=>roadTraversableFor(t,false);
 const roadEndpoint=t=>roadEndpointFor(t,false);
-function roadPriceWood(bridge){return entityMaterialsEnabled()?(bridge?2:1):(bridge?6:2)}
-function roadPriceStone(bridge){return bridge?0:(entityMaterialsEnabled()?1:2)}
+function roadPriceWood(bridge){return bridge?2:1}
+function roadPriceStone(bridge){return bridge?0:1}
 const roadTileCost=t=>roadPriceWood(t.type==='water');
 const roadStoneTileCost=t=>roadPriceStone(false);
 function roadPriceText(){return '每格 '+roadPriceWood(false)+' 木材 · 跨水架桥 '+roadPriceWood(true)+' 木材'}
 function stoneRoadPriceText(){return '每格 '+roadPriceStone(false)+' 石料 · 仅陆地，不新建石桥，木路可直接升级'}
-function roadJobPaidWood(t){const job=roadJobAt(t);if(job?.stone)return 0;return entityMaterialsEnabled()?(job?.paidWood??0):roadTileCost(t)}
+function roadJobPaidWood(t){const job=roadJobAt(t);if(job?.stone)return 0;return job?.paidWood??0}
 // 道路施工任务：玩家铺路时先扣料、标出工地，空闲村民到场施工后才成为可通行道路/桥。
 let roadJobs=[];
 const roadJobAt=t=>roadJobs.find(j=>j.x===t.x&&j.z===t.z);
@@ -191,7 +191,7 @@ function addRoadUpgradeMesh(t){
 function removeRoadUpgradeMesh(t){if(t.roadUpgradeMesh){world.remove(t.roadUpgradeMesh);t.roadUpgradeMesh=null}}
 function roadUpgradeWoodRefundTotal(tiles){return tiles.reduce((n,t)=>n+roadUpgradeWoodRefund(t),0);}
 function roadUpgradeWoodRefund(t){
- if(entityMaterialsEnabled())return Math.floor((Number.isFinite(t.roadPaidWood)?t.roadPaidWood:0)*.5);
+ return Math.floor((Number.isFinite(t.roadPaidWood)?t.roadPaidWood:0)*.5);
  return Math.max(1,Math.floor(roadTileCost(t)*.5));
 }
 function finishRoadTile(t){
@@ -208,11 +208,11 @@ function finishRoadTile(t){
   t.roadPaidWood=0;
   t.roadStone=true;t.bridge=false;t.road=true;addRoadMesh(t);hasStoneRoad=true;
  }else if(stone){
-  if(entityMaterialsEnabled()&&!Number.isFinite(t.roadPaidWood))t.roadPaidWood=0;
+  if(!Number.isFinite(t.roadPaidWood))t.roadPaidWood=0;
   if(t.roadMesh){world.remove(t.roadMesh);t.roadMesh=null}
   t.roadStone=true;t.bridge=false;t.road=true;addRoadMesh(t);hasStoneRoad=true;
  }else if(!t.road){
-  if(entityMaterialsEnabled()&&!Number.isFinite(t.roadPaidWood))t.roadPaidWood=paidWood??roadTileCost(t);
+  if(!Number.isFinite(t.roadPaidWood))t.roadPaidWood=paidWood??roadTileCost(t);
   t.roadStone=false;t.bridge=t.type==='water';t.road=true;addRoadMesh(t);
  }
  _spotsVersion++;
@@ -237,7 +237,7 @@ function cancelRoadJobAt(x,z,{refund=true,silent=false}={}){
  if(!silent){const label=upgrade?'石路升级':job.stone?'石路':(t.type==='water'?'桥梁':'道路');const parts=[];if(cost)parts.push(cost+' 木材');if(costStone)parts.push(costStone+' 石料');message('已取消'+label+'施工，退还 '+parts.join('、')+'。');}
  return true;
 }
-const roadDemolishRefund=t=>t.roadStone?(entityMaterialsEnabled()?Math.floor((t.roadPaidWood??0)*.5):0):(entityMaterialsEnabled()?Math.floor((t.roadPaidWood??0)*.5):Math.max(1,Math.floor(roadTileCost(t)*.5)));
+const roadDemolishRefund=t=>t.roadStone?Math.floor((t.roadPaidWood??0)*.5):Math.floor((t.roadPaidWood??0)*.5);
 const roadDemolishStoneRefund=t=>t.roadStone?Math.floor(roadStoneTileCost(t)*.5):0;
 function removeRoadTile(t,{refund=true}={}){
  if(!t||!t.road)return null;
@@ -314,7 +314,7 @@ function applyDemolishTiles(tiles){
  const parts=[];
  if(removedBuildings)parts.push('拆除 '+removedBuildings+' 处建筑（回收 '+buildingRefund+' 木材）');
  if(cancelled)parts.push('取消 '+cancelled+' 格在建道路（退还 '+[cancelledRefund?cancelledRefund+' 木材':null,cancelledRefundStone?cancelledRefundStone+' 石料':null].filter(Boolean).join('、')+'）');
- if(removedRoads)parts.push('拆除 '+removedRoads+' 格道路/桥梁（回收 '+[roadRefund?roadRefund+' 木材':null,roadRefundStone?roadRefundStone+' 石料':null].filter(Boolean).join('、')+'）');
+ if(removedRoads){const refunds=[roadRefund?roadRefund+' 木材':null,roadRefundStone?roadRefundStone+' 石料':null].filter(Boolean);parts.push('拆除 '+removedRoads+' 格道路/桥梁'+(refunds.length?'（回收 '+refunds.join('、')+'）':''));}
  if(queued)parts.push('安排 '+queued+' 格清障');
  const blockedTotal=[...blockedReasons.values()].reduce((n,v)=>n+v,0);
  const blockedText=blockedTotal?[...blockedReasons.keys()].join('；'):'';
@@ -385,7 +385,7 @@ function pave(path,instant=false,opts={}){
   clearRegrowth(new Set(fresh.map(t=>t.z*GRID_W+t.x)));clearForestCells(fresh);
   for(const t of fresh)if(t.type==='rock')removeBoulder(t);
   for(const t of upgrades){t.roadUpgrade=true;finishRoadTile(t)}
-  for(const t of fresh){if(entityMaterialsEnabled())t.roadPaidWood=stone?0:roadTileCost(t);if(stone)t.roadStone=true;finishRoadTile(t)}
+  for(const t of fresh){t.roadPaidWood=stone?0:roadTileCost(t);if(stone)t.roadStone=true;finishRoadTile(t)}
   shadowDirty=true;refreshHUD();
   const label=stone?(upgrades.length?'石路':'石路'):('道路'+(bridges?'（含 '+bridges+' 格桥梁）':''));
   const parts=[];if(fresh.length)parts.push('新铺 '+fresh.length+' 格');if(upgrades.length)parts.push('升级 '+upgrades.length+' 格木路');
@@ -399,12 +399,12 @@ function pave(path,instant=false,opts={}){
   if(jobs.has(t))queueClearJob(jobs.get(t));
   else if(!waiting.has(t))clearRegrowth(new Set([t.z*GRID_W+t.x]));
   const job={x:t.x,z:t.z,t,progress:0,workTime:stone?2.5:(t.type==='water'?3:1.5),bridge:!stone&&t.type==='water',stone,worker:null};
-  if(entityMaterialsEnabled())job.paidWood=stone?0:roadTileCost(t);
+  job.paidWood=stone?0:roadTileCost(t);
   roadJobs.push(job);t.roadSite=true;addRoadSiteMesh(t);
  }
  for(const t of upgrades){
   t.roadUpgrade=true;addRoadUpgradeMesh(t);
-  const job={x:t.x,z:t.z,t,progress:0,workTime:2.5,bridge:false,stone:true,upgrade:true,worker:null,...(entityMaterialsEnabled()?{paidWood:0}:{})};
+  const job={x:t.x,z:t.z,t,progress:0,workTime:2.5,bridge:false,stone:true,upgrade:true,worker:null,paidWood:0};
   roadJobs.push(job);
  }
  shadowDirty=true;refreshHUD();
@@ -424,7 +424,7 @@ function siteClearingQuote(tiles){
 }
 function stoneQuote(tiles){
  const count=tiles.length,stone=tiles.reduce((n,t)=>n+surfaceRockRemaining(t),0);
- return count?' · 金色岩格 '+count+' · 自动清障 +'+stone+' 石料 · '+(entityMaterialsEnabled()?'每块 ':'每格 ')+surfaceRockWorkSeconds(null)+' 秒':'';
+ return count?' · 金色岩格 '+count+' · 自动清障 +'+stone+' 石料 · 每块 '+surfaceRockWorkSeconds(null)+' 秒':'';
 }
 const planRock=0xffba36,planGood=0x54eb91,planBad=0xff5656;
 function planLayer(geometry,count,opacity,order){

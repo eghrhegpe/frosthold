@@ -12,19 +12,19 @@ function flatSites(game,type){
 function placeSeed(game,type){
  const [x,z]=flatSites(game,type)[0];game.sim.seedBuild(type,x,z);return game.sim.buildings.at(-1);
 }
-check('all new prices and old native price namespace stay separate',()=>{
+check('all prices have a single V2 source; V1 and missing-version raw are rejected',()=>{
  const {sim,api}=bootGame(seed,{historicalFrontierFixture:true});
  assert.equal(sim.p2.materialPrices.version,2);
  assert.deepEqual(clone(Object.fromEntries(Object.entries(sim.buildingDefs).map(([k,d])=>[k,d.cost]))),approved);
  const row=api.legalActions({types:['build'],sites:false}).actions.find(r=>r.building==='house');
  assert.deepEqual(clone(row.cost),{wood:7});
  assert.equal(sim.buildingDefs.farm.cost.wood,9*sim.buildingDefs.plot.cost.wood);
- const historical=bootGame(seed,{legacyMaterialFixture:true}).sim;assert.equal(historical.materialVersion,1);historical.save();const legacy=JSON.parse(historical.savedRaw);delete legacy.world.materialVersion;
- const old=bootGame(seed,{nativeRaw:JSON.stringify(legacy)});
- assert.equal(old.sim.p2.materialPrices.version,1);
- assert.deepEqual(clone(old.sim.buildingDefs.house.cost),{wood:25});
- assert.deepEqual(clone(old.sim.buildingDefs.plot.cost),{});
- assert.equal(old.sim.resources.wood,legacy.resources.wood);
+ assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw),valid=sim.savedRaw;
+ assert.equal(raw.world.materialVersion,2);
+ for(const make of [()=>({...raw,world:{...raw.world,materialVersion:1}}),()=>{const m=clone(raw);delete m.world.materialVersion;return m}]){
+  const bad=JSON.stringify(make());sim.setSavedRawForWorkTest(bad);assert.equal(sim.load(),false);assert.equal(sim.savedRaw,bad);
+  sim.setSavedRawForWorkTest(valid);assert.ok(sim.load());
+ }
 });
 check('paid plot area reserves each wood and rejects third cell on two-wood budget',()=>{
  const game=bootGame(seed,{historicalFrontierFixture:true}),{sim,api}=game;sim.resources.wood=2;

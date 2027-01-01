@@ -6,8 +6,8 @@
 //   生产目标：即食谷物储备（原粮+面包，含待运面包）低于 bakeryTarget() 且面粉/木柴/仓容满足时才开岗；达到目标停产。
 //   调度复用 p2.jobs.bakery + productionJobOpen / productionJobStopped / productionTargets，
 //   不新增独立调度系统。累计统计写入 resources，随存档自动保存。
-const P2_BAKERY_WOOD_COST=30;
-const P2_BAKERY_STONE_COST=12;
+const P2_BAKERY_WOOD_COST=8;
+const P2_BAKERY_STONE_COST=6;
 const P2_BAKERY_FLOUR_COST=2;
 const P2_BAKERY_FIREWOOD_COST=1;
 const P2_BAKERY_BREAD_PER_CYCLE=3;

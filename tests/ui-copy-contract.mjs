@@ -2,10 +2,10 @@
 export const UI_COPY_CONTRACT = {
   taskHudFresh: `<div class="taskHudCard">`
     + `<div class="taskHudHead"><b data-build-guide="1">💡 发展建议</b></div>`
-    + `<div class="taskHudRow"><span>建议：民居 · 25 木材</span>`
+    + `<div class="taskHudRow"><span>建议：民居 · 7 木材</span>`
     + `<button class="primary" data-mode="house" data-build-advice="house">建民居</button></div>`
     + `</div>`,
-  taskHudShortageWood15: '建议：民居 · 25 木材<br>可用木材还差 15',
+  taskHudShortageWood15: '建议：民居 · 7 木材<br>可用木材还差 4',
   taskHudDisabledAdvice: 'data-build-advice="house" disabled',
   taskHudFoodWarn19_9: '<div class="taskHudWarn" data-build-warn="1">⚠ 存粮告急：口粮 19.9</div>',
   warningFoodTokens: ['存粮告急', '19.9'],

@@ -30,9 +30,9 @@ deliveries.ore=0;
 deliveries.tools=0;
 
 Object.assign(buildingDefs,{
-  mine:{label:'矿场',cost:{wood:20,stone:10},w:2,d:2,desc:'靠近金色岩格采铁，清障后仍可采铁',jobs:1,
+  mine:{label:'矿场',cost:{wood:5,stone:5},w:2,d:2,desc:'靠近金色岩格采铁，清障后仍可采铁',jobs:1,
     recipe:{outputs:{ore:1}}},
-  blacksmith:{label:'铁匠铺',cost:{wood:25,stone:10},w:2,d:2,desc:'铁矿石与木材锻造工具，本铺也按工具覆盖率缩短锻造工时',jobs:1,
+  blacksmith:{label:'铁匠铺',cost:{wood:7,stone:5},w:2,d:2,desc:'铁矿石与木材锻造工具，本铺也按工具覆盖率缩短锻造工时',jobs:1,
     recipe:{inputs:{ore:P2_BLACKSMITH_ORE_COST,wood:P2_BLACKSMITH_WOOD_COST},outputs:{tools:1}}},
 });
 
@@ -91,10 +91,10 @@ function toolUsingWorker(v){
   const b=v?.job;
   if(!b||!readyWorker(v)||b.removed||b.active===false)return false;
   if(v.state==='toRock'||v.state==='workingRock')
-    return excavations.includes(b)&&b.worker===v&&(b.trees?entityMaterialsEnabled()&&!!clearingTreeWood(b.trees[0]):!!b.t&&liveSurfaceRock(b.t));
+    return excavations.includes(b)&&b.worker===v&&(b.trees?!!clearingTreeWood(b.trees[0]):!!b.t&&liveSurfaceRock(b.t));
   if(v.state==='toBuild'||v.state==='clearingSite'){
     const o=b.obstacles?.[b.obstacleIndex];
-    return b.progress<1&&b.workers?.includes(v)&&((o?.kind==='rock'&&liveSurfaceRock(o.t))||(entityMaterialsEnabled()&&o?.kind==='tree'&&!!clearingTreeWood(o.id)));
+    return b.progress<1&&b.workers?.includes(v)&&((o?.kind==='rock'&&liveSurfaceRock(o.t))||(o?.kind==='tree'&&!!clearingTreeWood(o.id)));
   }
   if(v.state!=='toWork'&&v.state!=='working')return false;
   if(b.progress<1||!b.workers?.includes(v)||!p2.isJobType(b.type)||P2_NO_TOOL_POST_TYPES.includes(b.type))return false;

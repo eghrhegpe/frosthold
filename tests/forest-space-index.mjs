@@ -75,14 +75,14 @@ const check=(sim,b)=>eq(sim.forestTrees(b),sim.experimentProbe.reference(b));
  console.log('PASS FSI3 live occupancy/fell/grow, append/reuse, repack, native and full snapshot restore');
 }
 {
- const {sim}=boot(37,{legacyMaterialFixture:true}),q=sim.experimentProbe;
+ const {sim}=boot(37),q=sim.experimentProbe;
  const cell=sim.grid.findIndex((t,i)=>!t.build&&t.type==='grass'&&!sim.treeRecords.some(p=>p.cell===i));
  const t=sim.grid[cell],b={x:t.wx,z:t.wz};assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw);
  const before=q.index();
  delete raw.trees;raw.plantedTrees=[cell,cell];raw.removedForest=[];
  sim.setSavedRawForWorkTest(JSON.stringify(raw));assert.ok(sim.load());assert.notEqual(q.index(),before);check(sim,b);
  assert.equal(sim.treeRecords.filter(p=>p.cell===cell).length,1);
- const reset=boot(37,{legacyMaterialFixture:true});check(reset.sim,b);assert.equal(reset.sim.treeRecords.filter(p=>p.cell===cell).length,0);
+ const reset=boot(37);check(reset.sim,b);assert.equal(reset.sim.treeRecords.filter(p=>p.cell===cell).length,0);
  console.log('PASS FSI4 same-process legacy tree-slot restore and independent fresh reset');
 }
 console.log('FOREST-SPACE-INDEX 4/4');

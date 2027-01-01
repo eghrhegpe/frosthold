@@ -527,7 +527,7 @@ function migrateField(b){
   const bed=row&&Math.abs(dx)+Math.abs(dz)===1?(row>0?1:0):null;
   // 旧 farm 的 ID 只能留给第一格；其余格在读档预验证阶段由 ensureUniqueBuildingIds 分配新 ID。
   const materialShare=total=>{const n=Math.max(0,Number(total)||0);return Math.floor(n/9)+Math.min(1,Math.max(0,n%9-idx))};
-  const paid=entityMaterialsEnabled()?{materialsRequired:materialShare(b.materialsRequired),materialsDelivered:materialShare(b.materialsDelivered),materialsInTransit:materialShare(b.materialsInTransit),clearedWood:materialShare(b.clearedWood),clearedStone:materialShare(b.clearedStone)}:{};
+  const paid={materialsRequired:materialShare(b.materialsRequired),materialsDelivered:materialShare(b.materialsDelivered),materialsInTransit:materialShare(b.materialsInTransit),clearedWood:materialShare(b.clearedWood),clearedStone:materialShare(b.clearedStone)};
   return {...b,...paid,...(idx?{id:undefined}:{}),type:'plot',x:c.wx+.5,z:c.wz+.5,rot:0,manual:b.manual??(b.staffLimit<2),sown:[b.sown?.[bed]??null],sownYears:[b.sownYears?.[bed]??null]};
  });
 }

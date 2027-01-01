@@ -108,7 +108,7 @@ function frostCheck(){
 
 // 同一只读报价供玩家 UI 和 GameAPI。无有效窗口、旧档保护、已结算或无目标均不可消费木料。
 function frostCoverQuote(){
-  const beds=frostCoverableBeds().length,wood=entityMaterialsEnabled()?Math.ceil(beds/4):beds*FROST_CONFIG.coverWoodPerBed;
+  const beds=frostCoverableBeds().length,wood=Math.ceil(beds/4);
   let reason='',code='';
   if(frostSkippedThisAutumn()){code='legacySeason';reason='本秋沿用旧档规则，不追溯早霜；下年正式生效。';}
   else if(seasonIndex!==2||seasonTime<ALMANAC_FROST_WARN_AT||seasonTime>=FROST_CONFIG.hitAt||frostHasHit()){
@@ -172,7 +172,7 @@ function frostBannerActions(){
   return `<div class="pageActions" style="margin-top:6px">
       <button type="button" data-frost-action="cover"${can?'':' disabled'}>覆盖保温（${q.beds} 畦 · 耗 ${cost} 木）</button>
     </div>
-    <small style="display:block;margin-top:4px">覆盖可避免本次早霜减产，${entityMaterialsEnabled()?'每4畦耗1木材（不足4畦也耗1）':'每畦耗 '+FROST_CONFIG.coverWoodPerBed+' 木材'}；霜后不可再覆盖，入冬未收仍全损。</small>`;
+    <small style="display:block;margin-top:4px">覆盖可避免本次早霜减产，每4畦耗1木材（不足4畦也耗1）；霜后不可再覆盖，入冬未收仍全损。</small>`;
 }
 
 // 点击委托：与 19-almanac 的 data-almanac-action 监听并存（不 stopPropagation）。

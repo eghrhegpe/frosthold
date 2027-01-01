@@ -1,0 +1,66 @@
+// 只读盘点 tests/core.mjs 的测试标题与分层（初筛），用于后续迁移与删并决策。
+// 用法：node tools/audit-core-catalog.mjs [--write]
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const corePath=path.join(root,'tests/core.mjs');
+const output=execFileSync(process.execPath,[corePath,'--list'],{cwd:root,encoding:'utf8'});
+const titles=output.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&s!=='标题');
+const src=fs.readFileSync(corePath,'utf8');
+
+const rules=[
+  ['L3-strategy',/^(T6\.1|T6\.2|T6\.4)\b|自给策略|策略实验|scripted 3-year/i],
+  ['historical-compat',/旧存档|旧挑战存档|兼容|legacy|migrat|V1/i],
+  ['L2-opening-capability',/零库存|正式开局|首冬|first winter|自给城镇/i],
+  ['L1-economy-mechanic',/成本|价格|配方|产出|生产|建造|施工|民居|农田|耕地|水磨|磨粉|面包|劈柴|护林|采伐|补种|粮仓|仓库|仓储|道路|桥梁|拆除|升级|工具|岗位|劳力|工人|居民|食物|粮食|木材|岩石|矿石|铁匠|取暖|木柴|贸易|市集|种植|收获|迁移|住房/i],
+  ['L0-invariant',/守恒|不变量|不变|存读档|存档|读档|save|load|reload|状态|空间|寻路|path|网格|grid|占地|占用|连通|拒绝|释放|保留|取消|一致|等价|确定|随机|边界|异常|崩溃|finite|零副作用/i],
+];
+function classify(title){
+  for(const [name,re] of rules)if(re.test(title))return name;
+  return 'L1-mechanism-other';
+}
+const counts={}; const tests=titles.map((title,index)=>{
+  const category=classify(title);
+  counts[category]=(counts[category]||0)+1;
+  return {index,title,category};
+});
+
+// 源码里 boot( 调用点的粗略归属：按最近一个 check 标题归组，只作启动开销线索。
+const bootCounts={};
+let current=null;
+for(const line of src.split(/\r?\n/)){
+  const m=line.match(/check\(\s*['"`]([^'"`]+)/);
+  if(m)current=classify(m[1]);
+  const calls=(line.match(/\bboot\s*\(/g)||[]).length;
+  if(calls&&current)bootCounts[current]=(bootCounts[current]||0)+calls;
+}
+const totalTitles=titles.length;
+const report={generatedAt:new Date().toISOString(),core:'tests/core.mjs',staticTitleCount:totalTitles,
+  note:'标题来自 node tests/core.mjs --list 的静态目录；循环内动态展开的断言使运行期总数更高。boot 调用点为源码粗计，不等同运行期 fresh sim 数。',
+  optInStrategy:['T6.1','T6.2','T6.4'], counts, staticBootCallSites:bootCounts, tests};
+
+if(process.argv.includes('--write')){
+  fs.writeFileSync(path.join(root,'tests/core-catalog.json'),JSON.stringify(report,null,2)+'\n');
+  const ordered=['L0-invariant','L1-economy-mechanic','L1-mechanism-other','L2-opening-capability','L3-strategy','historical-compat'];
+  const lines=['# core 测试分层盘点（初筛）','',
+    `- 来源：\`tests/core.mjs --list\`，静态标题 **${totalTitles}** 条；运行期循环展开断言更多。`,
+    '- 分类规则为标题关键词初筛，下一步逐条人工确认；不是最终删并清单。',
+    '- `T6.1 / T6.2 / T6.4` 已改为默认 core 跳过，只有传 `--include-strategy` 才运行，独立长期实验见 `experiments/challenge-strategy-eval.mjs`。','',
+    '| 分类 | 静态标题数 | 源码 boot( 调用点粗计 |','|---|---:|---:|',
+    ...ordered.map(k=>`| ${k} | ${counts[k]||0} | ${bootCounts[k]||0} |`),'',
+    '## 各分类样例',''];
+  for(const k of ordered){
+    const sample=tests.filter(t=>t.category===k).slice(0,8);
+    if(sample.length)lines.push(`### ${k}`,...sample.map(t=>`- ${t.title}`),'');
+  }
+  lines.push('## 已落地的边界','',
+    '- 经济参数集中到 `tests/economic-contract.json`，由 `tests/economic-contract.mjs` 校验运行时价格（25 项）。',
+    '- 当前正式规则 fixture 使用 `materialVersion: 2`；V1 存档只保留明确拒绝/迁移用例。',
+    '- L3 运行不参与默认通过率，失败作为经营策略实验证据记录。','');
+  fs.writeFileSync(path.join(root,'docs/test-taxonomy-audit.md'),lines.join('\n')+'\n');
+  console.log('wrote tests/core-catalog.json and docs/test-taxonomy-audit.md');
+}
+console.log(JSON.stringify({staticTitleCount:totalTitles,counts,staticBootCallSites:bootCounts},null,2));

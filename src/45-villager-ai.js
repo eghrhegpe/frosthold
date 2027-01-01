@@ -3,10 +3,10 @@ let _freeHomeSpots=null,_freeHomeSpotsKey='';
 function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF_H)*GRID_W+Math.floor(s.x+HALF_W)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
 function gatherForestOk(b){return forestTrees(b).length>0}
 // R8：劈柴/采集/伐木周期迁入 p2.jobs；仅实际产出返回 true（外层计磨损），不足/采尽/补种/树失则等待或退岗。
-buildingDefs.woodcutter.recipe={inputs:{get wood(){return entityMaterialsEnabled()?1:2}},outputs:{get firewood(){return entityMaterialsEnabled()?8:4}}};
+buildingDefs.woodcutter.recipe={inputs:{wood:1},outputs:{firewood:8}};
 buildingDefs.gather.recipe={outputs:{food:1}};
-buildingDefs.lumber.recipe={outputs:{get wood(){return entityMaterialsEnabled()?1:2}}};
-function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=buildingDefs.woodcutter.recipe;if(buildingConsumeInput(b,'wood',r.inputs.wood)){dropGoods(v,b,'firewood',entityMaterialsEnabled()?r.outputs.firewood:+(r.outputs.firewood*p2.nonToolYieldMult(v,b)).toFixed(2));return true}}
+buildingDefs.lumber.recipe={outputs:{wood:1}};
+function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=buildingDefs.woodcutter.recipe;if(buildingConsumeInput(b,'wood',r.inputs.wood)){dropGoods(v,b,'firewood',r.outputs.firewood);return true}}
 // Continuous wear only accrues while a tool-using job can actually perform productive work.
 // A worker stuck on a missing input/empty quota/output-full job is not doing tool labor.
 function toolWorkReady(v,b){
@@ -40,10 +40,10 @@ function lumberWork(v,b){
  const rec=treeRecord(v.treeId),sp=treeSpecies[rec?.species]||treeSpecies.oak;
  if(!removeTreeInstance(v.treeId)){releaseVillager(v);return}
  const mult=p2.nonToolYieldMult(v,b);stumps.add(v.treeId);if(rec)rec.state='stump';
- dropGoods(v,b,'wood',entityMaterialsEnabled()?1:+(treeLumberYield(rec)*mult).toFixed(2));return true;
+ dropGoods(v,b,'wood',1);return true;
 }
 Object.assign(p2.jobs,{
- woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:v=>entityMaterialsEnabled()?toolSpeedInterval(p2.workInterval(v)*2):toolSpeedWorkInterval(v)},
+ woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:v=>toolSpeedInterval(p2.workInterval(v)*2)},
  gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval},
  lumber:{stockKey:'wood',work:lumberWork,cycle:v=>v?.planting?p2.workInterval(v):toolSpeedWorkInterval(v)},
 });
@@ -73,7 +73,7 @@ function forestTask(b,id,{cut,plant}=forestOptions(b),occupied){
   if(!plant||count>=managedForestSlotCap())return '';
   // Existing imported oversized history is retained; never exceed actual
   // renderer capacity or schedule a nonexistent slot when globally full.
-  return !entityMaterialsEnabled()||treePositions.length<treeCapacity||treePositions.some(p=>p.cell===cell&&treeStateOf(p)==='removed')?'plant':'';
+  return treePositions.length<treeCapacity||treePositions.some(p=>p.cell===cell&&treeStateOf(p)==='removed')?'plant':'';
  }
  if(stumps.has(id))return plant?'plant':'';
  return cut&&!removedForest.has(id)?'cut':'';
@@ -772,11 +772,11 @@ function restoreProductionCycle(v,record){
 function liveSurfaceRock(t){return !!t&&grid[t.z*GRID_W+t.x]===t&&t.type==='rock';}
 function completeSurfaceRock(v,b,t,expectedRemaining=surfaceRockRemaining(t)){
  if(!liveSurfaceRock(t)||surfaceRockRemaining(t)!==expectedRemaining||!expectedRemaining)return 0;
- if(entityMaterialsEnabled()&&expectedRemaining>1){
+ if(expectedRemaining>1){
   t.rockRemaining--;setBoulderProgress(t,0);shadowDirty=true;
  }else if(!removeBoulder(t))return 0;
  completeToolAction(v,b,'surfaceRock');
- return entityMaterialsEnabled()?1:SURFACE_STONE;
+ return 1;
 }
 function stepVillagers(dt){
  const board={};
@@ -871,7 +871,7 @@ function stepVillagers(dt){
    const b=v.job,o=b.obstacles[b.obstacleIndex];
    const target=o&&clearingTarget(o);
    if(!o||Math.hypot(target.x-v.x,target.z-v.z)>(o.kind==='tree'?.54:1.01))nextSiteTrip(v,b);
-   else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?surfaceRockWorkSeconds(v):entityMaterialsEnabled()?toolSpeedWorkInterval(v):3.2));p2.toolWearTick?.(v,dt);b.clearProgress=o.progress;
+   else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?surfaceRockWorkSeconds(v):toolSpeedWorkInterval(v)));p2.toolWearTick?.(v,dt);b.clearProgress=o.progress;
     if(o.kind==='rock'){const t=o.t;if(liveSurfaceRock(t))setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
     if(o.progress>=1){let gain='';
      if(o.kind==='tree'){
@@ -922,7 +922,7 @@ function stepVillagers(dt){
    if(q.trees){
     const id=q.trees[0];
     q.workTime+=dt;
-    q.progress=Math.min(1,q.progress+dt/(entityMaterialsEnabled()?toolSpeedWorkInterval(v):3.2));p2.toolWearTick?.(v,dt);
+    q.progress=Math.min(1,q.progress+dt/toolSpeedWorkInterval(v));p2.toolWearTick?.(v,dt);
     setTreeClearProgress(id,q.progress);
     if(q.progress>=1){
      const wood=clearingTreeWood(id);
@@ -948,7 +948,7 @@ function stepVillagers(dt){
      const expected=q.expectedRemaining??q.stone??surfaceRockRemaining(q.t);
      // The last unit removes the job; detach before completion to avoid
      // releasing the producer before the real lot is created.
-     if(expected===surfaceRockRemaining(q.t)&&(!entityMaterialsEnabled()||expected===1))q.worker=null;
+     if(expected===surfaceRockRemaining(q.t)&&expected===1)q.worker=null;
      const amount=completeSurfaceRock(v,null,q.t,expected);
      if(liveSurfaceRock(q.t)){
       q.progress=0;q.stone=q.expectedRemaining=surfaceRockRemaining(q.t);

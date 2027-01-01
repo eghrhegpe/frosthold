@@ -8,15 +8,14 @@ let pass=0;
 function check(label,fn){fn();console.log('PASS ME'+(++pass)+' '+label)}
 function until(h,done,limit=150,dt=.05){for(let i=0;i<=limit/dt;i++){if(done())return h.sim.gameTime;assert.ok(h.api.advance(dt).ok)}assert.fail('time limit '+h.sim.gameTime)}
 function quarry(h,units=3){const site=h.api.clearingSites('quarry',64).find(t=>t.stone===units);assert.ok(site);return {site,t:h.sim.grid.find(t=>t.x===site.x&&t.z===site.z),a:{type:'clearCells',tool:'quarry',cells:[site]}};}
-check('new material worlds have deterministic 1–3 actual entities and legacy identity unchanged',()=>{
+check('new material worlds have deterministic 1–3 actual entities (V2 only)',()=>{
  const h=bootGame(11,{tutorial:false,historicalFrontierFixture:true});assert.equal(h.sim.materialVersion,2);assert.equal(h.sim.resources.wood,7);
  for(const seed of [11,37,719])for(const [w,z] of [[22,22],[18,36]]){
-  const a=h.sim.generateWorldTerrain(seed,w,z,1,0),b=h.sim.generateWorldTerrain(seed,w,z,2,0);
+  const a=h.sim.generateWorldTerrain(seed,w,z,0),b=h.sim.generateWorldTerrain(seed,w,z,0);
   assert.equal(a.rngState,b.rngState);assert.deepEqual(clone(a.grid.map(t=>[t.x,t.z,t.type,t.y])),clone(b.grid.map(t=>[t.x,t.z,t.type,t.y])));
   const per=new Map();for(const r of b.treePositions){assert.equal(r.id,r.renderSlot);per.set(r.cell,(per.get(r.cell)||0)+1);}
   assert.equal(per.size,b.grid.filter(t=>t.type==='forest').length);assert.ok([...per.values()].every(n=>n>=1&&n<=3));
   assert.ok(b.grid.filter(t=>t.type==='rock').every(t=>Number.isInteger(t.rockRemaining)&&t.rockRemaining>=1&&t.rockRemaining<=3));
-  assert.ok(a.grid.filter(t=>t.type==='rock').every(t=>t.rockRemaining===5));
  }
 });
 check('three actual stone units, partial native load, stale and repeated action negatives',()=>{
@@ -71,16 +70,20 @@ check('road payment anchors survive cold load and free roads cannot create wood'
  const final=bootGame(37,{nativeRaw:cold.sim.savedRaw,tutorial:false}),r=final.sim.grid[t.z*22+t.x];assert.equal(r.roadPaidWood,1);assert.equal(final.sim.demolishTilesQuote([r]).doneRoadRefund,0);
  const before=final.sim.resources.wood;final.sim.applyDemolishTiles([r]);assert.equal(final.sim.resources.wood,before);
 });
-check('legacy raw keeps actual units and paid construction, cross-version branches reject atomically',()=>{
- const old=bootGame(37,{legacyMaterialFixture:true}),{sim,api}=old;assert.equal(sim.materialVersion,1);assert.equal(sim.resources.wood,28);
- const [x,z,rot]=api.sites('gather',1)[0],b=api.execute({type:'build',building:'gather',x,z,rot});assert.ok(b.ok);
- const q=sim.buildings.find(q=>q.id===b.result.buildingId);assert.equal(q.materialsRequired,10);
- const t=sim.grid.filter(t=>t.type==='grass'&&!t.road&&sim.roadLand(t)).sort((a,b)=>Math.hypot(a.wx-1.8,a.wz-1.8)-Math.hypot(b.wx-1.8,b.wz-1.8))[0];assert.ok(api.execute({type:'planRoad',cells:[{x:t.x,z:t.z}]}).ok);
- assert.equal(sim.resources.wood,26);assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw);
- delete raw.world.materialVersion;const cold=bootGame(37,{nativeRaw:JSON.stringify(raw)}),s=cold.sim;assert.equal(s.materialVersion,1);assert.equal(s.resources.wood,26);
- assert.equal(s.grid.filter(t=>t.type==='rock')[0].rockRemaining,5);assert.equal(s.buildings.find(v=>v.id===q.id).materialsRequired,10);assert.equal(cold.api.execute({type:'cancelRoad',x:t.x,z:t.z}).result.refund,2);
- assert.ok(s.save());assert.equal(JSON.parse(s.savedRaw).world.materialVersion,1);
- const modern=bootGame(37,{tutorial:false,historicalFrontierFixture:true}),snapshot=modern.snapshot.capture();assert.equal(modern.snapshot.restore(old.snapshot.capture()).code,'worldMismatch');assert.ok(modern.snapshot.compare(snapshot,modern.snapshot.capture()).equal);
+check('V1 raw or missing materialVersion is rejected atomically and never mutates the live world',()=>{
+ const modern=bootGame(37,{tutorial:false,historicalFrontierFixture:true}),{sim}=modern;
+ assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw),valid=sim.savedRaw;
+ const snapshotState=()=>({t:sim.gameTime,wood:sim.resources.wood,food:sim.resources.food,stone:sim.resources.stone,v:sim.villagers.length,b:sim.buildings.length});
+ const before=JSON.stringify(snapshotState());
+ for(const bad of [
+  d=>{d.world.materialVersion=1},
+  d=>{delete d.world.materialVersion},
+ ]){
+  const copy=clone(raw);bad(copy);const rawText=JSON.stringify(copy);
+  sim.setSavedRawForWorkTest(rawText);assert.equal(sim.load(),false);assert.equal(sim.savedRaw,rawText);
+  assert.equal(JSON.stringify(snapshotState()),before);
+  sim.setSavedRawForWorkTest(valid);assert.ok(sim.load());
+ }
 });
 check('new material save rejects invalid identifiers, preserves native bytes and physical state',()=>{
  const h=bootGame(11,{tutorial:false,historicalFrontierFixture:true}),{sim,snapshot}=h;

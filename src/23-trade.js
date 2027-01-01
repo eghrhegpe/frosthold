@@ -10,7 +10,7 @@
 //   * 商队计时挂在 p2.onStep（19 之后注册），不新增 setInterval 或第二套事件系统。
 //   * resources.trade 仅在存在贸易站或已有 trade 存档时惰性创建；旧档无贸易站时不回填新键。
 
-const TRADE_POST_COST = materialBuildingCost("tradingPost");
+const TRADE_POST_COST = buildingDefs.tradingPost.cost;
 const TRADE_POST_W = 3;
 const TRADE_POST_D = 3;
 const TRADE_POST_JOBS = 1;
@@ -55,7 +55,7 @@ const LEGACY_TRADE_QUOTES = [
 
 const ENTITY_TRADE_PRICES={wood_to_stone:[3,1],stone_to_wood:[4,1],food_to_wood:[8,1],food_to_stone:[6,1]};
 const TRADE_QUOTES=LEGACY_TRADE_QUOTES.map(q=>{
- const price=entityMaterialsEnabled()&&ENTITY_TRADE_PRICES[q.id];
+ const price=ENTITY_TRADE_PRICES[q.id];
  if(!price)return q;
  const [fromCost,toAmount]=price;
  return {...q,fromCost,toAmount,label:fromCost+' '+TRADE_RESOURCE_NAMES[q.fromKey]+' → '+toAmount+' '+TRADE_RESOURCE_NAMES[q.toKey]};

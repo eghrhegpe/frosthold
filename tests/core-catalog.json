@@ -1,0 +1,2348 @@
+{
+  "generatedAt": "2027-01-01T18:48:08.172Z",
+  "core": "tests/core.mjs",
+  "staticTitleCount": 464,
+  "note": "标题来自 node tests/core.mjs --list 的静态目录；循环内动态展开的断言使运行期总数更高。boot 调用点为源码粗计，不等同运行期 fresh sim 数。",
+  "optInStrategy": [
+    "T6.1",
+    "T6.2",
+    "T6.4"
+  ],
+  "counts": {
+    "L1-mechanism-other": 250,
+    "L0-invariant": 90,
+    "historical-compat": 11,
+    "L3-strategy": 4,
+    "L1-economy-mechanic": 108,
+    "L2-opening-capability": 1
+  },
+  "staticBootCallSites": {
+    "L1-mechanism-other": 110,
+    "L0-invariant": 76,
+    "historical-compat": 12,
+    "L3-strategy": 1,
+    "L1-economy-mechanic": 97
+  },
+  "tests": [
+    {
+      "index": 0,
+      "title": "T15",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 1,
+      "title": "T16",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 2,
+      "title": "Five winters: survival is independent of mill and smith",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 3,
+      "title": "Five winters: re-score archived winter independently of live population",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 4,
+      "title": "T0.1",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 5,
+      "title": "Shared plots reserve distinct beds and finish",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 6,
+      "title": "Nine residents: one farmer, full storage leaves eight idle",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 7,
+      "title": "Free capacity restarts hauling and one-worker field harvest during construction",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 8,
+      "title": "Idle crew finishes supplied house automatically",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 9,
+      "title": "Children excluded from available idle labor",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 10,
+      "title": "Land tools have distinct icons, labels and current totals",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 11,
+      "title": "Reading road costs leaves the map in select mode",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 12,
+      "title": "Land tools expose logging and mixed clearing descriptions",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 13,
+      "title": "Area mining selects every free rock only",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 14,
+      "title": "Area logging and overlapping orders reserve each resource tile once",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 15,
+      "title": "Reverse mixed selection clears the full starting map with five free workers",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 16,
+      "title": "Road reserves trees and rock without deleting either",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 17,
+      "title": "Pending road blocks competing roads and fields",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 18,
+      "title": "Road work survives reload",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 19,
+      "title": "Workers finish both roads and remove the actual obstacles",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 20,
+      "title": "Road preview reuses manual clearing at both endpoints",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 21,
+      "title": "Instant paving cannot erase active work",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 22,
+      "title": "Planning roads preserves current workers and progress",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 23,
+      "title": "Reused clearing delivers once and opens both roads",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 24,
+      "title": "Active quarry accepts a plot without restarting the miner",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 25,
+      "title": "Plot waits for manual mining before construction",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 26,
+      "title": "Reload links the original mining job to its plot",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 27,
+      "title": "Last independent rock clears the rock and leaves only the one-wood material stage",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 28,
+      "title": "Manual mining yields once and farming opens after reload",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 29,
+      "title": "Mixed footprint assigns only unclaimed obstacles to builders",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 30,
+      "title": "Mixed site reports one clearing blocker and no premature delivery",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 31,
+      "title": "Unassigned quarry and automatic crew have independent eligibility",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 32,
+      "title": "Pause prevents builder work without cancelling independent orders",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 33,
+      "title": "Both crews finish one house with no duplicate stone",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 34,
+      "title": "House reuses tree jobs without duplicating obstacles, cancel=",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 35,
+      "title": "All independent cells counted before assignment, cancel=",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 36,
+      "title": "Live crew counts agree with HUD, cancel=",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 37,
+      "title": "No supply or construction before logging, cancel=",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 38,
+      "title": "Independent logging finishes during pause and updates stage",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 39,
+      "title": "Construction can use its own reserved wood",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 40,
+      "title": "Full transit prevents a second pickup and early construction",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 41,
+      "title": "Logging survives",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 42,
+      "title": "Shared lumber cap gates both sites without filling new slots or changing local limits",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 43,
+      "title": "Only the selected producer stops at its stock threshold and reopens below it",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 44,
+      "title": "Closed granary keeps inventory and refuses new reservations",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 45,
+      "title": "Spring sowing respects the local fallow switch",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 46,
+      "title": "Reopening a house restores its balance-contract beds",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 47,
+      "title": "Mobile house preview does not create a construction site",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 48,
+      "title": "House placement preview shows beds, settling food and annual food cost",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 49,
+      "title": "Cancelling a mobile preview clears the pending site",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 50,
+      "title": "Mobile confirmation commits the chosen site exactly once",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 51,
+      "title": "Food uses a closer granary while timber still goes to the depot",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 52,
+      "title": "Removing granary redirects a loaded carrier without losing its batch",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 53,
+      "title": "Granary construction adds no capacity until completion",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 54,
+      "title": "Occupied storage cannot be demolished",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 55,
+      "title": "Legacy surplus survives reload and blocks new deposits",
+      "category": "historical-compat"
+    },
+    {
+      "index": 56,
+      "title": "Raw grain delivery respects barn storageCapacity, not granary capacity",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 57,
+      "title": "Starter footprints and one-cell buffer have no live resources",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 58,
+      "title": "All nine planted tiles allow crossing without a road",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 59,
+      "title": "Rotation preserves passage between crops",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 60,
+      "title": "Field shortcut keeps walkers between rows",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 61,
+      "title": "A short road detour wins over crossing three planted tiles",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 62,
+      "title": "Unfinished field has no public through route",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 63,
+      "title": "Seedlings grow during work suspension",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 64,
+      "title": "Load preserves growth and crop visibility",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 65,
+      "title": "Mature field awaits harvest without delivering on its own",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 66,
+      "title": "Rotated legacy farm migrates once with its plan, two crops and pending grain",
+      "category": "historical-compat"
+    },
+    {
+      "index": 67,
+      "title": "Migrated grain credited once",
+      "category": "historical-compat"
+    },
+    {
+      "index": 68,
+      "title": "Hand mining takes 20 seconds",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 69,
+      "title": "Equipped mining takes 12 seconds",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 70,
+      "title": "Pit depletes only on real output",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 71,
+      "title": "Underground stock survives reload",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 72,
+      "title": "Exhausted pit stops hiring",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 73,
+      "title": "Rebuild cannot reset depleted cells",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 74,
+      "title": "Surface mining fixed yield and work time, tools=",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 75,
+      "title": "Rock preview matches a single plot",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 76,
+      "title": "No cultivation before stone clearance",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 77,
+      "title": "Cleared plot joins farmland and yields stone once",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 78,
+      "title": "Reverse drag skips occupied plot",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 79,
+      "title": "Builders finish enclosed first plot after perimeter opens",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 80,
+      "title": "Nine walkable single plots share three dynamic farm jobs with base village storage",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 81,
+      "title": "Farmer visits tile centres and harvest reaches depot",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 82,
+      "title": "Load restores region cap and individual crops",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 83,
+      "title": "Remove central column to split independent regions",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 84,
+      "title": "Completing a bridge reconnects both regions",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 85,
+      "title": "Merging fields pauses if any paused, keeps max priority, ORs manual plans and clamps to dynamic demand; split fills planted fragment first",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 86,
+      "title": "Restoring automatic management clears inherited manual caps for a connected field only",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 87,
+      "title": "Watermill is a riverside construction site",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 88,
+      "title": "Watermill uses construction materials",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 89,
+      "title": "Reload preserves mill-bound grain without duplicate credits",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 90,
+      "title": "Watermill receives physical grain deliveries and converts exactly once into non-edible flour",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 91,
+      "title": "Formal runtime food conservation: cumulative produced = delivered + still on ground/carried",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 92,
+      "title": "T1.1 world booted: 22x22 tiles, 2 buildings and 9 plots, 5 villagers",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 93,
+      "title": "T1.2 no rock clutter inside starter footprints",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 94,
+      "title": "T1.3 no villager spawns inside the hall",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 95,
+      "title": "T1.4 starter resources are finite",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 96,
+      "title": "Stockpile center stays open for carriers and excludes new buildings",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 97,
+      "title": "Returning cargo and incoming builders reserve separate stops",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 98,
+      "title": "A saturated stockpile still accepts deliveries",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 99,
+      "title": "Construction overrides industry and haulers put tools away",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 100,
+      "title": "Farm approach ends directly beside the field",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 101,
+      "title": "Hoe station is 0.20 outside the plot and stays on the reachable tile",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 102,
+      "title": "Reserve distinct stations before arrival",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 103,
+      "title": "Release station on departure",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 104,
+      "title": "Opposite lanes separate walkers and preserve endpoints",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 105,
+      "title": "Sealed field has no distant fallback workstation",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 106,
+      "title": "Idle walks stay on passable ground",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 107,
+      "title": "Loaded worker replans around a newly occupied waypoint",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 108,
+      "title": "Sealed depot keeps cargo in transit without phantom delivery",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 109,
+      "title": "Reopened depot receives the same cargo exactly once",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 110,
+      "title": "Blocked construction delivery retains its reservation",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 111,
+      "title": "Construction delivery resumes and releases its reservation once",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 112,
+      "title": "Harvest helpers reach a field and reserve each load once",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 113,
+      "title": "Reload restores grain at pickup without crediting in-flight cargo",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 114,
+      "title": "New footprint moves pending pickup to a walkable tile",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 115,
+      "title": "Switching off drains all staged loads exactly once",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 116,
+      "title": "Partial capacity leaves the surplus in the field",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 117,
+      "title": "Island land is open without spending food, water stays blocked",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 118,
+      "title": "Save omits retired land claims",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 119,
+      "title": "Felled timber rests on ground before self pickup",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 120,
+      "title": "Timber credited once despite stopping lumber production",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 121,
+      "title": "Autumn batch reserves the farther granary when nearby storage is full",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 122,
+      "title": "Autumn batch is credited to the reserved granary on arrival",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 123,
+      "title": "Legacy quotas ignored on reload while granary stock survives",
+      "category": "historical-compat"
+    },
+    {
+      "index": 124,
+      "title": "Fresh autumn grain waits when the next worker takes a production job",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 125,
+      "title": "Aged batch sends the next idle worker to clear autumn grain",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 126,
+      "title": "Available storage and a hauler clear the autumn batch",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 127,
+      "title": "Two minutes of traffic stay passable and reduce crowding",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 128,
+      "title": "Lumberjacks cut only their own nearby trunk",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 129,
+      "title": "T2.1 300 s: lumber yard produces wood",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 130,
+      "title": "T2.2 300 s: farm delivers raw grain, food stays within capacity",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 131,
+      "title": "T2.3 20 min equipped historical fixture stays sustainable and finite",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 132,
+      "title": "A full spring pantry still allows sowing",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 133,
+      "title": "Summer fields grow without harvest delivery",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 134,
+      "title": "Autumn harvest brings in one crop per plot",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 135,
+      "title": "Winter rest survives reload and delivers no extra crop",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 136,
+      "title": "Spring opens a new cycle on the same plots",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 137,
+      "title": "Late spring planting can run out of growing time before frost",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 138,
+      "title": "Frost clears unfinished crops without producing food",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 139,
+      "title": "T3 clearing crew reaches each trunk with an axe",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 140,
+      "title": "T3.1 house placed on forest tiles completes within 200 s",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 141,
+      "title": "T3.2 wood ledger balances: start + 1 per cleared tree - 7 cost",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 142,
+      "title": "T3.3 cleared obstacles are recorded on the building",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 143,
+      "title": "T3 rock crew uses a pick from the adjacent tile and finishes construction",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 144,
+      "title": "Stockpile has 96 distinct slots",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 145,
+      "title": "Work and pile options persist independently",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 146,
+      "title": "Switching off mid-shift preserves farm work and destination",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 147,
+      "title": "Farm still delivers with hidden stockpile",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 148,
+      "title": "Builders change stations and finish construction",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 149,
+      "title": "T4.1 demolishing a building removes it and releases every worker",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 150,
+      "title": "T4.2 demolish refund matches rule (unfinished: delivered, finished: 35% of cost)",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 151,
+      "title": "T4.2b plot costs one wood",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 152,
+      "title": "T4.3 no villager stays stuck in build states after demolish",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 153,
+      "title": "T4.4 deactivating a staffed farm releases its workers immediately",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 154,
+      "title": "T4.5 occupied house cannot be demolished (pop would exceed the housing cap)",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 155,
+      "title": "T4.6 removing a plot keeps stored food and capacity",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 156,
+      "title": "T5.1 bot fuzz: 3000 s /",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 157,
+      "title": "T5.2 bot fuzz: every invariant held on every tick",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 158,
+      "title": "T5.3 bot fuzz: world still alive at the end (villagers + buildings + finite stock)",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 159,
+      "title": "Starter timber covers a hut but not a hut plus house",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 160,
+      "title": "Planting converts logged stumps into immature trees without cutting",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 161,
+      "title": "Independent forestry switches, stumps and growth survive reload",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 162,
+      "title": "Only mature trees return to the harvest pool",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 163,
+      "title": "Forester lodge can be built with no mature forest in range",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 164,
+      "title": "Only legal unoccupied soil is offered for planting",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 165,
+      "title": "Workers can plant a new seedling on empty soil",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 166,
+      "title": "New tree IDs and growth progress persist in a fresh scene",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 167,
+      "title": "Both switches expose cut and plant jobs; new mature trees support foraging",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 168,
+      "title": "Both switches off stops forestry jobs",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 169,
+      "title": "Legacy rotation becomes two enabled switches and is no longer saved as a mode",
+      "category": "historical-compat"
+    },
+    {
+      "index": 170,
+      "title": "T6.1 equipped scripted 3-year run keeps every invariant",
+      "category": "L3-strategy"
+    },
+    {
+      "index": 171,
+      "title": "T6.2 equipped scripted 3-year current complete evidence (ration and historical drift reported separately)",
+      "category": "L3-strategy"
+    },
+    {
+      "index": 172,
+      "title": "T6.3 golden 比较器双向检查键集合：新增/缺失/变化都报告 diff",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 173,
+      "title": "T6.4a 指定无人值守自给策略：胜利、五年不断粮柴、真实工具与固定行动计划（非官方挑战额外门槛）",
+      "category": "L3-strategy"
+    },
+    {
+      "index": 174,
+      "title": "T6.4 五年挑战 seed 11/3/19 完整实际证据与历史参考完整（数值差异另报）",
+      "category": "L3-strategy"
+    },
+    {
+      "index": 175,
+      "title": "Manual cuts preserve returning loads",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 176,
+      "title": "Automatic spring sowing covers all nine plots under dynamic bare-tool crew",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 177,
+      "title": "Finished spring sowing releases the extra farm post but keeps one soft post",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 178,
+      "title": "Retained farm post survives a summer reload and the group harvests all nine before winter",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 179,
+      "title": "Two dynamic workers harvest nine ripe plots and continue directly to their next plot",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 180,
+      "title": "Ripe harvest outranks sowing and gets a pre-winter priority boost",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 181,
+      "title": "Empty summer fields keep their farm posts without sending anyone into the field",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 182,
+      "title": "Grain backlog sends a general worker to haul while the fixed crew stays on spring sowing",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 183,
+      "title": "Mill respects committed wood",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 184,
+      "title": "Hall hand milling preserves the raw-grain safety reserve: no grain or at/below reserve -> no flour; surplus above reserve is milled into non-edible flour only",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 185,
+      "title": "P0 settlement delays recruitment",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 186,
+      "title": "T7.1 villager instancing capacity: 96 rendered slots, overflow simulated with slot=-1",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 187,
+      "title": "T8.1 woodcutter consumes 1 wood per 8 firewood and hauls it to the stockpile",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 188,
+      "title": "T8.1b woodcutter auto target covers one winter heat load; stops adding fuel once stock+lots reach target; manual stopAt still overrides",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 189,
+      "title": "T8.2 冬季取暖按 0.012 柴/人·秒从住宅柴垛实体扣除（5 人=0.06/s，全村库存不动），夏季不耗柴",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 190,
+      "title": "T8.3 gather hut requires nearby forest, rejects open ground, hauls 1 food per cycle even in winter, and stops once forest is cleared",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 191,
+      "title": "T9.1 mine requires rock (reject open ground, accept near rock), hauls ore, stops when rock cleared; blacksmith turns 2 ore + 1 wood into 1 tool and caps at 30",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 192,
+      "title": "T9.2 gather batch yield is independent of tool stock; continuous wear crossing limit spends one tool; zero tools preserve wear remainder without negative stock",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 193,
+      "title": "Summer batch retains its type across seasons",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 194,
+      "title": "Paused gatherer still delivers all harvested fruit",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 195,
+      "title": "T9.3 foodTypes five-key contract (grain/vegetable/protein/fruit/bread), sum===food≈86 at boot; gather routes vegetable (summer)/fruit (autumn), hand milling converts surplus grain to non-edible flour in batches of two",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 196,
+      "title": "T9.6 consume takes from the largest category only (winter pop*1*(3.2/90)), ties/order respected; removing fields keeps types non-negative and sum===food",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 197,
+      "title": "T9.5 hunter lodge requires nearby forest, rejects open ground, hauls full 2.5 protein + 1 leather batches in summer and winter when shared forest quota allows, and stops once forest is cleared",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 198,
+      "title": "T9.4 health follows per-capita nutrition coverage (smoothed EMA, famine -40) while happiness follows warmth / tools / breach; happiness<30 lengthens the R10 6s farm stint (9s/η)",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 199,
+      "title": "T10.1 tool efficiency is continuous over tools/posts grid (no 0-vs-1 cliff, monotonic and saturated), blacksmith processing posts demand tools, cap follows max(capFloor, posts)",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 200,
+      "title": "T10.2 2 小时旧档跨世界读档后持久状态一致（资源/交付/时间/建筑/批次/地块），再次存读档幂等（无离线推进/无工具柴火磨损）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 201,
+      "title": "T10.3 growth is gated by health (>=50) and sustained famine sheds villagers (~1 per 40 s) while never emptying the village",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 202,
+      "title": "T10.4 raw-grain storage keeps one mill batch free and counts mill input, so a full harvest cannot deadlock milling",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 203,
+      "title": "T10.5 regular gathering shares .5 per tree and 1 per cell per season across huts, survives reload, and resets on season change",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 204,
+      "title": "T11.1 Two commitments leave five free",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 205,
+      "title": "T11.2 Reject six atomically, accept five",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 206,
+      "title": "T11.3 Emergency bypasses only player reserve",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 207,
+      "title": "T11.4 Road respects sites",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 208,
+      "title": "T11.5 Smith preserves ore and wood",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 209,
+      "title": "T11.6 Cutter respects sites",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 210,
+      "title": "T11.6b Cutter consumes only the two free units",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 211,
+      "title": "T11.7 Shipment leaves free stock unchanged",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 212,
+      "title": "T11.8 Load refunds transit and rebuilds commitments",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 213,
+      "title": "T11.9 Interrupted shipment refunded once",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 214,
+      "title": "T11.10 Site cannot take other commitments",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 215,
+      "title": "T11.11 Demolition refunds delivered and releases outstanding",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 216,
+      "title": "T12.1 可直接建造的建筑行展示且入口只有 shortage 真实约束，没有仅限升级的石基住宅行或阶段锁定字段/API",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 217,
+      "title": "T12.2 自由经营与五年挑战建筑目录/建议一致，挑战不关闭目录也不存在 buildSequence 特性",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 218,
+      "title": "T12.5 存档不含 buildStage/buildSeqSeenStage，读档后发展建议按当前建筑状态重算",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 219,
+      "title": "T12.6 旧档缺阶段字段正常读档，全部建筑行仍可选且无水磨不阻挡工具产业",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 220,
+      "title": "T12.7 注册表包含 house，且 listBuildingModels 返回排序数组",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 221,
+      "title": "T12.7 未注册类型 getBuildingModel 返回 null",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 222,
+      "title": "T12.7 house 工厂组合出足量屋身子节点（含嵌套零件组：基础/门窗/框架/烟囱/庭院）",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 223,
+      "title": "T12.7 存在 roof 阶段标记子节点（屋顶/山墙构件）",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 224,
+      "title": "T12.7 Recess 内收作用于屋身：多个子节点/零件组 scale.z≈0.68、门前方向 z 被平移",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 225,
+      "title": "T12.7 庭院作为最后一个子节点加入且未被 Recess 缩放（vertex-color yard）",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 226,
+      "title": "T12.7 棋盘格翻转：(floor(x/2)+floor(z/2)) 为奇数时庭院 scale.x=-1",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 227,
+      "title": "T12.8 注册表包含全部 22 个正式建筑类型（含面包房 bakery 与渔夫小屋 fisher，无预览候选）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 228,
+      "title": "T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 229,
+      "title": "T12.8 makeBuilding 对全部建筑类型（含 house 石基变体、stoneHouse 归一化）不抛错且 userData 正确",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 230,
+      "title": "T12.9 buildingDefs 里的每个正式建筑（stoneHouse 归一化为 house）都命中注册表，不漏注册",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 231,
+      "title": "T12.9 注册表里没有孤儿模型：每个已注册类型要么有 buildingDefs，要么在预览器候选中显式登记",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 232,
+      "title": "T12.9 已无预览候选（bakery 已接入 buildingDefs，所有注册模型均可建造）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 233,
+      "title": "T12.9 makeBuilding 对未注册类型直接抛错（不静默走 genericBuildingModel）",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 234,
+      "title": "T12.9 已注册建筑 mill 正常产出（对照组）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 235,
+      "title": "T12.9b 预览器补齐的运行期 def（含 bakery）与游戏定义逐项一致，无预览候选",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 236,
+      "title": "T12.10 house 变体表只有 stone，且带展示名、def 指针与仅限升级标记",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 237,
+      "title": "T12.10 无变体建筑 getBuildingVariants 返回空数组",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 238,
+      "title": "T12.10 未先注册模型就登记变体会抛错",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 239,
+      "title": "T12.10 空变体名会抛错",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 240,
+      "title": "T12.11 旧别名 stoneHouse 归一化为 house+stone（legacyAlias=true）",
+      "category": "historical-compat"
+    },
+    {
+      "index": 241,
+      "title": "T12.11 默认变体始终有效（变体省略/空串/default 都等价）",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 242,
+      "title": "T12.11 未登记变体在 resolveBuilding 报错并列出可用项",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 243,
+      "title": "T12.11 旧别名+冲突变体报错",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 244,
+      "title": "T12.11 未知类型报错",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 245,
+      "title": "T12.11 makeBuilding 传入未登记变体直接抛错",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 246,
+      "title": "T12.11 保留变体名 default 不可登记",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 247,
+      "title": "T12.12 木屋保温：heatBase 来自 house，insulation=1",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 248,
+      "title": "T12.12 石基住宅保温：definition 走 stoneHouse，insulation=1 且 heatBase 一致",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 249,
+      "title": "T12.12 旧内存态 b.stone=true 等价 stone 变体保温",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 250,
+      "title": "T12.12 residentialHeatSpec 对未登记变体不再吞异常回退，直接报错",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 251,
+      "title": "T12.12 residentialHeatSpec 对未知建筑身份直接报错",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 252,
+      "title": "T12.12 旧档 type=stoneHouse 在读档边界迁移为 house+stone 并移除 legacy 字段",
+      "category": "historical-compat"
+    },
+    {
+      "index": 253,
+      "title": "T12.12 旧档 b.stone=true 在读档边界迁移为 variant=stone 并移除 stone 字段",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 254,
+      "title": "T12.12 已是规范身份的建筑保持不变（幂等）",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 255,
+      "title": "T12.12 读档边界拒绝未登记变体",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 256,
+      "title": "T12.12 读档边界拒绝未知建筑身份",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 257,
+      "title": "T12.12 历史别名 stoneHouse 与规范身份 house+stone 都禁止直接放置，免费放置也不能绕过",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 258,
+      "title": "T12.12 拒绝放置后不扣库存、不创建工地、不占用地块",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 259,
+      "title": "T12.12 两种写法解析到同一份 buildingDefs.stoneHouse 定义（成本/占地/岗位/保温共享）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 260,
+      "title": "T12.12 两种写法生成的模型分派一致（同一 house+stone 工厂与位置/阶段参数）",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 261,
+      "title": "T12.12 placeBuilding 拒绝未登记变体",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 262,
+      "title": "T12.13 variant=stone 与旧字段 stone=true 表达同一身份：允许迁移并移除旧字段",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 263,
+      "title": "T12.13 variant 与旧字段 stone=true 表达不同身份：拒绝迁移并报冲突",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 264,
+      "title": "T12.13 旧档 type=stoneHouse 读档后归一化为 house+stone",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 265,
+      "title": "T12.13 旧档 b.stone=true 读档后归一化为 variant=stone 且不保留 stone 字段",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 266,
+      "title": "T12.13 旧版 resources.stoneHouseKeys 坐标迁移在预验证阶段完成读档后生效，并删除旧字段",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 267,
+      "title": "T12.13 旧版未完工石基住宅恢复原进度与工地，不当作升级中的木屋",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 268,
+      "title": "T12.13 未完工旧工程再存读保留规范变体，且可继续施工至完工",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 269,
+      "title": "T12.13 未登记变体存档在预验证阶段被拒绝：load 提前返回，运行时状态零修改",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 270,
+      "title": "T12.3 开局建议先给民居；建成 1 栋民居后改为下一个未建且可负担的采集小屋，不依赖阶段表",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 271,
+      "title": "T12.3a 秋季缺柴时缺柴 blocker 的建议排在常规未建建筑之前",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 272,
+      "title": "T12.3b 所有候选都付不起时保留首个未建建议，HUD 展示缺口并禁用按钮",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 273,
+      "title": "T12.3e buildSeqWarn 口粮 19.96 向下取一位小数，只给存粮告急且不出现“20（低于”的矛盾文案",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 274,
+      "title": "T12.3f 口粮不低于 20 时不产生存粮警示",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 275,
+      "title": "T12.3g 警示按存粮→柴火→健康排序，最多保留 2 条；口粮低时健康原因不抢先",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 276,
+      "title": "T12.3h 柴火警示之后追加健康警示，健康文案沿用 growthBlockReason",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 277,
+      "title": "T12.3i 资源充足且无警示时 HUD 只有发展建议头、建议行与按钮，不再出现阶段/进度字段",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 278,
+      "title": "T12.3j 建议资源不足时复用 buildingShortage 写出缺口并禁用建议按钮",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 279,
+      "title": "T12.3k HUD 卡片内追加 data-build-warn 警示，且不添加 pointer-events:auto",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 280,
+      "title": "T12.3l 年账 food_low 口粮向下取到 0.1（逐字文案见 T12.3m 契约快照）",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 281,
+      "title": "T12.3m UI 文案契约快照：任务 HUD 新/缺口/警示、警示词、年账措辞与 ui-copy-contract.mjs 一致",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 282,
+      "title": "T12.4 无 buildSequence/unlockAll/setEnabled 旁路，自由与挑战目录完整且存档无 buildStage",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 283,
+      "title": "T13.1 固定农职农夫搬运时仍算田区在岗，居民行显示“农夫 · 正在搬运（…）”（R10-B 动态编制：当前春/夏软上限 1 岗）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 284,
+      "title": "T13.2 劳动力去向四桶之和等于人口",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 285,
+      "title": "T13.3 工地清障计入“正在工作/施工”与建筑工统计，自动施工文案注明每处工地 1 人",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 286,
+      "title": "T13.4 普通模式固定农夫农闲时能接下工地施工（不再被早退拦下）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 287,
+      "title": "T13.6 暂停的田块不召回农夫",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 288,
+      "title": "T13.5 成熟后固定农夫归田并释放工地",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 289,
+      "title": "T14.1 已派出的村民不能重复接单",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 290,
+      "title": "T14.2 一趟木材只派一人",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 291,
+      "title": "T14.3 超过一趟仍可并行送料",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 292,
+      "title": "T14.4 暂停工地取消未取货的差事",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 293,
+      "title": "T14.5 堆场封闭时改接生产，清除失败冷却",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 294,
+      "title": "T14.6 共用工地队列按优先级领单并实时扣除预约",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 295,
+      "title": "T14.7 释放预约后同轮可重新认领",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 296,
+      "title": "T14.8 同轮生产岗位只接受一人",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 297,
+      "title": "T14.9 岗位释放后同轮可重新认领",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 298,
+      "title": "T14.10 同轮新增货物可见且只能领取一次",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 299,
+      "title": "T17 全员减员记录覆盖四组回放，限制清零的个人计时",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 300,
+      "title": "T17 区分同区换格、两秒内折返、超时重领和手动暂停",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 301,
+      "title": "T17 同伐木场换树折返只统计实际回走距离",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 302,
+      "title": "T17 九格田短时减员后整组完成收割，产量不变",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 303,
+      "title": "T18 暂停时存档释放农职，旧档暂停田不再占岗",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 304,
+      "title": "T18 暂停整片田释放唯一农职，另一块田能收完",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 305,
+      "title": "T18 暂停整片田释放唯一农职（跨区抢收半段因夹具限制显式跳过，见日志）",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 306,
+      "title": "T15 暂停后已装货的木材仍交付一次",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 307,
+      "title": "T20a 秋季缺柴且未建劈柴场时建议劈柴场，不被阶段候选（民居）抢先",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 308,
+      "title": "T20b 春夏无柴火 blocker，发展建议仍从民居开始",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 309,
+      "title": "T20c 民居付不起时改建议付得起的阶段候选（采集小屋）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 310,
+      "title": "T20d 候选都付不起时保留首个未建建议（民居），HUD 写出缺口并禁用按钮",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 311,
+      "title": "T20e 护林小屋默认采伐与补种都开",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 312,
+      "title": "T20f 旧档 forestMode=${mode} 迁移为 cut=${cut} plant=${plant}",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 313,
+      "title": "T20g 新格式存档缺省（没有 forestMode/开关字段）恢复为采伐+补种都开",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 314,
+      "title": "T20h 存档里显式关闭的开关读档仍尊重（都关）",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 315,
+      "title": "T47a 两个入口共用同一世界基线：林业默认补种、无 cutPlan 分叉、挑战新伐木场同默认",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 316,
+      "title": "T47b 两入口林食规则完全相同：每树 0.5、每林格 1，无单屋上限/首春禁采/派工预留/护树政策",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 317,
+      "title": "T47c 两入口生产/劳动/仓储基线相同：无工具订单、无教学救济、无堆场原粮缓冲",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 318,
+      "title": "T47d 旧档缺林业开关时按唯一默认恢复（采伐+补种）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 319,
+      "title": "T48a 生产目标同基线：自动工具补货与仓容分离，不读订单/任务字段",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 320,
+      "title": "T48b 挑战任务不暴露旧订单/配额别名，任务对象不含 quota/order/protect/helpUntil",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 321,
+      "title": "T49a 公共林食单一大世界账本：票据带季 key，无 lesson 也可用，每树每季 0.5、每林格 1 且同树不重复占额",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 322,
+      "title": "T49b 林食消费只扣一次公共账本，不预留树、不写任务字段",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 323,
+      "title": "T49c 存档只写世界/挑战二选一字段：无任务不带 challenge/lesson/scenarioRun 旧任务块（占位对象已删除）",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 324,
+      "title": "T50a 同一世界运行中解除/附加挑战任务不改变时间、资源、建筑、村民、道路或林地核心状态",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 325,
+      "title": "T50b 旧档 challenge→lesson 字段兼容：挑战进度和真实建筑状态都读回，不重建地形",
+      "category": "historical-compat"
+    },
+    {
+      "index": 326,
+      "title": "T20i 秋季无在长作物且口粮撑不到下茬收获时，自然增长暂停并给出原因",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 327,
+      "title": "T20j 口粮充足后恢复自然增长",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 328,
+      "title": "T21a 唯一基线配置：自由经营与挑战读取同一 SCENARIO（自然增长、狼袭开、发展建议/年册/固定岗开，无阶段锁特性）",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 329,
+      "title": "T21b 挑战附加不关闭狼袭/发展建议/年册/固定岗，也不打开自动农职，且与自由经营建议一致",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 330,
+      "title": "T21c 跨 90 s 边界当步换季并保留余量",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 331,
+      "title": "T22a 两个入口的默认初始世界完全一致（同种子/地形/树位/起始建筑/村民/库存/道路），只有任务对象不同",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 332,
+      "title": "T22b 相同初始世界与相同操作跑 240 s 后核心状态逐字段一致（不含 lesson 任务进度）",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 333,
+      "title": "T22c 同一世界中途附加/解除挑战任务不改变核心模拟结果",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 334,
+      "title": "T22d 两个入口写入同一个世界存档槽，存档核心字段一致，仅 challenge 可选对象不同",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 335,
+      "title": "T23 公共林食账本同机制同额度：无 lesson 也能采，首春/上限/预留/护树旧规则不存在",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 336,
+      "title": "T31 基线生产目标：工具缺口=自动补货目标-库存、矿石=2×工具缺口，矿场/铁匠铺到目标即停，木柴尊重单栋手动停产线",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 337,
+      "title": "T32 挑战附加后生产目标与自由经营逐字段一致：按工具补货/住宅热负荷，不存在工具订单/人秒预算/计划入住预留",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 338,
+      "title": "T33 单一木柴目标同时约束派工与已上岗工人：低于目标继续、达到目标退岗（不再有物理线/场景线两套目标）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 339,
+      "title": "T34 非生产岗位（农田/采集/护林）的派工与退岗检查不触发生产目标计算；矿场/铁匠铺必须依赖生产目标",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 340,
+      "title": "T45 生产目标性质：库存/在途单调、缺口非负、补满归零、矿石=2×缺口、两个入口逐字段一致",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 341,
+      "title": "T35 仓储契约与容量边界：两入口共用同一 storage 政策；millOutputHeadroom=waterBatch×waterOutputWait，且确实限制原粮预留",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 342,
+      "title": "T36 容量账本不重复计数：即食 50 + 面粉 40 + 磨坊机内 10 + 去磨坊在途 6 + 已预留 5 = 111；成品余量=仓容-111，原粮余量再扣 12",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 343,
+      "title": "T37 原粮搬运预留释放与结算：取消只释放一次；部分交付 4 且余 6 原地保留、预留清空；完整交付余 6 后批次移除且交付只累计一次",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 344,
+      "title": "T38 磨坊面粉入库不死锁：原粮 252+机内 6 占满除余量外的容量时原粮不可再预留；磨出 6 面粉可预留并交付，总占用不超过仓容",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 345,
+      "title": "T39 跨入口容量行为等价：同库存/批次下原粮与成品余量逐项一致",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 346,
+      "title": "T40 成熟作物触发抢收：固定农职村民在可中断帮工状态被召回并派往成熟田块",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 347,
+      "title": "T41 未成熟作物不触发抢收：允许尝试但无成熟田块，不产生 harvest 中断也不改派农田",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 348,
+      "title": "T42 中断安全矩阵：六类帮工状态可中断；携带货物、回程/toSite、生产状态（toWork/working）、待取/空闲均不可召回；无农职或关闭固定农职也不允许",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 349,
+      "title": "T43 抢收结束后固定农职身份保留：farmPost 仍在同田区，同一农职能继续承接同组下一块成熟田并完成收割",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 350,
+      "title": "T44 两入口秋收召回同基线：默认都开启自动农职抢收并产生相同召回结果，挑战不关闭该机制",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 351,
+      "title": "T46.0 面包房已注册 buildingDefs：3×3 / 8木6石 / 1 岗，目录直接可见并只受真实短缺约束",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 352,
+      "title": "T46.1 每批消耗 2 独立面粉 + 1 木柴产出 3 独立面包：原粮 44 不变、面粉 4→0、面包 0→6、木柴安全线+5→安全线+3、即食谷物 44→50 达目标停产",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 353,
+      "title": "T46.2 本地缺木柴不开岗（全村有柴但本楼空柴垛也不开）、本地独立面粉+木柴且未达目标正常开岗；存档保留面包房与三层库存/累计统计/本地柴垛，旧档缺字段回填 0 且 breadStock/rawGrain 迁移移除；面包本身不能当面粉回炉",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 354,
+      "title": "T46.3 待运面包（foodKind=bread，source=bakery）计入面包房在途：原粮45+在途3=目标48时停产，不再按原粮/错误的 grain 口径超产",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 355,
+      "title": "T46.4 面包房燃料安全线：本地无柴不开岗；总木柴扣1后低于取暖储备也不工作；安全线以上工作一批只扣本地1柴、全村储备不变，随后停在线上",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 356,
+      "title": "T47 旧档迁移：旧四键 foodTypes + 堆场原粮 + 面包子标记 + 粮仓原粮无损并入原粮/面包独立账本，旧在途面包/原粮批次改新语义，且不重复计数",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 357,
+      "title": "T47.2 仅有旧标量 food 的存档：food 不变、rawGrain 并入可食原粮、breadStock 从旧 food 中拆成独立面包，合计守恒不额外造粮",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 358,
+      "title": "T51.1 P4 共享容量多仓入账：中央堆场与粮仓合计最多只能吃满共享余量，food+flour+millGrain≤foodCap",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 359,
+      "title": "T52.1 P5 旅商口粮容量不足回滚原子性：五个 foodTypes、面粉库存、粮仓 foodStock 与全部库存恢复为操作前状态",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 360,
+      "title": "T52.2 P5 贸易站口粮部分入账回滚原子性：交易失败后 foodTypes/粮仓/皮革/库存/贸易统计全部与操作前一致",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 361,
+      "title": "T53.1 P1 水磨完整转化链：原粮12→供料批次6+6→机内12→加工6+6→独立面粉批次→resources.flour与deliveries.flour逐笔+12，即食food与原粮-12，deliveries.food/rawGrain不误增",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 362,
+      "title": "T53.2 P1 粮仓原粮供料：从对应 granary.foodStock 与 grain 账本扣6并生成带 mill 引用的原粮批次6，中央堆场与面粉/交付不变",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 363,
+      "title": "T54.1 P2 磨坊拆除机内原粮回地面批次：拆除不丢原粮、不直接记交付；随后入库 grain+6 且 deliveries.rawGrain+6",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 364,
+      "title": "T54.2 P2 磨坊拆除时在途原粮批次不丢失：批次改判为普通原粮入库，grain=40 且 deliveries.rawGrain=6，不进入已拆除磨坊",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 365,
+      "title": "T55.1 P3 手磨完整转化与部分交付：原粮2→独立面粉批次2（即食口粮-2、deliveries不变）；容量只剩1时入库1/余1留批次，腾出空间后余量再入1，最终面粉2且即食不增加",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 366,
+      "title": "T56.1 P6 工具全链路：2矿+1木→工具批次1→入库+1；满仓时批次余额不丢失；达到磨损阈值磨损-1；贸易补满最后格后批次等待腾位再入账，deliveries.tools只随入库+2",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 367,
+      "title": "T57.1 P7 未完工拆除矩阵：哨塔开工即扣石料5且不退款；已送达木材10原额退回，木材初始不预扣，口粮不变",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 368,
+      "title": "T57.2 P7 完工拆除退款：民居完工后拆除退 floor(7×35%)=2 木材，石料与口粮账户不变",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 369,
+      "title": "T58.1 P8 狩猎批次原子交付：仓容只剩1时禁止搬整批；异常部分入库不提前发皮革，肉类补齐后皮革0.5与deliveries.food/protein各+2一起结清",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 370,
+      "title": "T58.2 P8 裁缝衣物批次：2皮革→成衣批次1（生产时只扣皮革2、leatherUsed+2，deliveries不变）→入库成衣+1/deliveries.clothes+1；余皮革1时不能开第二批次",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 371,
+      "title": "T59.1 P9 贸易站逐报价账本：9 个报价各成交1批，来源扣成本/目标加产出/其他库存不变，deliveries不误增，剩余批数与deals/totalBatches正确，eventLog带quoteId记录",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 372,
+      "title": "T59.2 P9 贸易工具上限：工具已满30时 4矿石→1工具 被拒绝，矿石/工具/成交统计/报价剩余均保持原值",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 373,
+      "title": "T60.1 P10 存档在途投影：磨坊机内7、磨坊在途批次4、地面原粮3、狩猎批次2+皮革0.5、粮仓/仓库食品与独立面粉库存、foodTypes、面粉4、工具磨损39与皮革消耗4精确往返，磨坊引用重连",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 374,
+      "title": "T60.2 P10 跨季在途守恒：秋末读档后0.2s入冬（season→3），地面/机内原粮只随正常进食减少、磨坊机内7不丢失、独立面粉5保留，foodTypes=口粮，二次存读投影一致",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 375,
+      "title": "T61.1 P11 100 seed 随机挑战不变量压力：100 seed × 60s（",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 376,
+      "title": "T61.2 木柴场详情检查不抛未定义变量：自动覆盖目标文案正常计算",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 377,
+      "title": "T19 runtime snapshot exposes resources/pop/jobs/in-transit/tiles/buildings as detached JSON data",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 378,
+      "title": "P1-PORT 储备线：7棵时可再砍1棵，6棵时不可再砍",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 379,
+      "title": "P1-PORT 在途采伐按树木 ID 预留：同树被占则不再放行",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 380,
+      "title": "P1-PORT 部分重叠/分布不均：B 到储备线不锁死 A 的专属树；重叠树仍按覆盖它的小屋校验",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 381,
+      "title": "P1-PORT 部分重叠/分布不均：找到可用重叠布局",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 382,
+      "title": "P1-PORT 完整重叠规划：8棵成树→1棵在途→2棵在途时 allowedCuts 逐个收紧，预留满后为0",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 383,
+      "title": "P1-PORT 120 s 内每秒存读一次，木材产出不超过正常游玩（+4 容差）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 384,
+      "title": "P1-PORT 建筑 ID 与采伐令牌跨存读稳定：花光后存读不回满、反复存读不累加",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 385,
+      "title": "P1-PORT 地面批次存读：ID 保持且不重复，村民 v.lot 重绑到新批次对象",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 386,
+      "title": "P1-PORT 三层语义：成熟原粮收割+搬运入库后即可直接食用（不再必须经过磨粉加工）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 387,
+      "title": "P1-PORT 有水磨只影响非即食面粉/面包链，不会让即食原粮更早到账（原粮可直接吃）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 388,
+      "title": "P1-PORT 预测按整个窗口的最低库存判定：3粮虽然后续有收成也会在到账前断粮；80粮安全",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 389,
+      "title": "P1-PORT admissionPlan 接入粮食预测：无地在长时 50 粮拒绝增员，60 粮放行",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 390,
+      "title": "T59a 两个真实入口启动的默认世界核心投影逐字段一致（无政策覆盖/无共享夹具/无借档），仅任务对象与世界实例身份不同",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 391,
+      "title": "T59b 两真实入口同操作跑 180 s（含铺路/固定农职切换/木材保留，跨两次换季）各检查点核心投影一致，任务进度不进入核心差异",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 392,
+      "title": "T59c 两入口各自存读档后 RNG 精确恢复、核心投影一致（挑战任务随世界存档恢复），继续 5 s 仍一致",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 393,
+      "title": "T59d diff 工具不是自证：注入村民岗位/农职、建筑工人引用、林食账本、面粉库存与树木记录差异都能被定位到具体路径",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 394,
+      "title": "T59e normalizePersistence 只归一化明确派生字段（年鉴 UI 标记/批次 reserved），真实资源与村民状态变化仍被检出",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 395,
+      "title": "IDENTITY 旧农田展开的 9 格 plot 各自持有唯一有限 ID，存读后保持稳定",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 396,
+      "title": "IDENTITY 已保存的重复建筑 ID 读档自动修复，地块坐标与引用不丢失；旧作物批次获得独立 ID",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 397,
+      "title": "CROP2 春播按地块品种种下豆类，并分配独立稳定的作物批次 ID",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 398,
+      "title": "CROP2 豆类在夏季 75 秒内成熟，而大麦在相同积温下未成熟",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 399,
+      "title": "CROP2 预测把豆类当作直接可食用蔬菜：收割工时加预计搬运后到账，不经过磨坊",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 400,
+      "title": "CROP2 豆类地块、成熟状态与独立批次 ID 跨存读保持，田间品种选择也能恢复",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 401,
+      "title": "CROP2 豆类秋收经地面批次入仓为蔬菜口粮：资源到账、原粮不变、不依赖磨坊",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 402,
+      "title": "TREE3 稳定 treeId 与 renderSlot 分离：重排渲染槽位不改变模拟身份与坐标",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 403,
+      "title": "TREE3 旧档（无 trees 字段）读档把砍伐/树桩/树苗/补种映射到稳定 TreeRecord，迁移后再存只写 trees",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 404,
+      "title": "TREE3 连续 5 次存读树 ID/位置/状态不重复不丢失",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 405,
+      "title": "TREE3 第二树种松树与橡树树苗成熟季数不同；V2 实体采伐统一 1 木材",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 406,
+      "title": "TREE3 松树按 4 季树苗周期长成，采伐经 dropGoods 产出 1 木材批次",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 407,
+      "title": "HERD 新世界默认启用鹿群，首次存档保留实际种群与开关",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 408,
+      "title": "HERD 启用后生成一个稳定鹿群区域种群（无个体 AI），区域承载量可计算",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 409,
+      "title": "HERD 表现槽位数量(6/2)与模拟身份分离，改变代表个体数不改 HerdRecord",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 410,
+      "title": "HERD 狩猎直接扣减最近鹿群 1 头并走 dropGoods 产生蛋白/皮革地面批次",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 411,
+      "title": "HERD 按季确定性推进并保持种群守恒：初始+出生-死亡-捕猎=当前",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 412,
+      "title": "HERD 鹿群 ID、人口、栖息地与捕猎账本跨存读保持，开启场景重新载入不重复生成",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 413,
+      "title": "TREE3.1 树木 ID 与数组下标边界：槽位重排与存读后建筑清障、林职预留仍指向同一树记录",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 414,
+      "title": "HERD3.1 鹿群账本守恒：基准+出生-死亡-捕猎=总人口，且逐群成年+幼年=总人口",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 415,
+      "title": "HERD3.1 存档预验证强制成年+幼年=总人口，损坏拆分在恢复时被归一化且账本仍平",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 416,
+      "title": "HERD3.1 显式关闭存档优先于 wildlife 地址入口，不凭空初始化鹿群",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 417,
+      "title": "HERD3.1 默认地址重开 wildlife 存档会恢复开关并按鹿群狩猎，不混用森林林食账本",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 418,
+      "title": "HERD3.1 旧档有 herds 但无 features 字段时读档推断为 wildlife 启用，不改写鹿群与账本",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 419,
+      "title": "T62.1 建筑缓存表（主原料批大小/容量、燃料缓存、成品等待上限）与平衡契约完全一致",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 420,
+      "title": "T62.2 面包房补料：整批独立面粉从全村库存搬入本地（至少一批、容量内、总量不变），本地一批+仓内一批仍占满全村仓容",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 421,
+      "title": "T62.2b 面包房本地消耗：工作扣本地一批面粉+一份木柴（全村库存不变）并产1批面包；成品待运达到 outputWait 后拒绝下一批",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 422,
+      "title": "T62.3 建筑本地缓存跨存读保留且不计入全村库存；拆除时本地皮革作为地面批次退回，不凭空消失",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 423,
+      "title": "T62.4 在途补料（已抱起 carry）仍占本地缓存容量：补一批后 room=容量-批大小，并发补料不能超上限",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 424,
+      "title": "T62.5 面粉总账 p2.flour.total 包含全村、本地缓存与在途补料三批，补料途中面粉不消失也不重复",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 425,
+      "title": "T62.6 同会话读档后批次 store 重绑到当前建筑实例（不是旧 hall 对象），所有批次仓引用均可达",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 426,
+      "title": "T63.1 世界创建是确定性过程：同种子同参数重现同地图/同树位，不同种子产生不同有效地图，超出 18~36 的尺寸显式拒绝",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 427,
+      "title": "T63.2 种子入口创建新世界；读档保留世界身份/种子/同一地图，已建道路不会因存读档丢失或改变",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 428,
+      "title": "T63.3 新档读档采用世界身份；缺少 world 元数据的 V1 旧档被明确拒绝且原档不被改写",
+      "category": "historical-compat"
+    },
+    {
+      "index": 429,
+      "title": "T63.4 URL 不含删除授权：已有存档时 new=1 闭锁保留原档；缺键时新世界正常初始化；明确 newWorld 成功清除才导航",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 430,
+      "title": "T63.5 统一空间规则：建筑不能压道路、道路不能穿建筑/水域，桥可跨水且与道路连接；铺路不会覆盖道路上的建筑",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 431,
+      "title": "T63.7b 重置当前世界仍保留种子/身份，但新世界零库存不继承旧物资",
+      "category": "L2-opening-capability"
+    },
+    {
+      "index": 432,
+      "title": "T63.7 多世界目录与切换：新建世界登记独立身份/种子并归档旧世界，切换离开再切回能恢复各自世界与经营状态；当前世界不可删除",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 433,
+      "title": "T63.8 旧存档空间冲突只读诊断：检测建筑压道路/建筑重叠/道路穿水域，不阻止读档、不重写坐标且新档无冲突",
+      "category": "historical-compat"
+    },
+    {
+      "index": 434,
+      "title": "T63.9 可变地图尺寸：URL w/h 创建 28×18 矩形世界，格子宽高/坐标/初始布局正确，居民模拟正常运行，存档读档保持尺寸与地图",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 435,
+      "title": "T63.10 多世界不同尺寸共存：拒绝越界新尺寸且不导航；new=28×18→30×20 后切换回旧世界仍恢复原尺寸/地图/资源",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 436,
+      "title": "T63.11 方形尺寸快捷参数 size 与非法尺寸闭锁：?size=26 创建 26×26；最小 18×18 仍能放下初始布局；w=99 读出显式尺寸错误且不创建世界、不留下存档",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 437,
+      "title": "T65.1 桥梁报价与铺设：跨水格 2 木材、陆地格 1 木材，铺后水面格 road+bridge 且生成桥网格，寻路可走上桥面",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 438,
+      "title": "T65.2 桥梁存读档：存档 bridges 字段保留桥面与可通行状态，新档读回无空间冲突",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 439,
+      "title": "T65.3 桥梁端点与旧档边界：孤立水面/纯水面路径拒绝铺路且不扣木材；缺 bridges 的旧档穿水道路仍报 road-on-water 而非自动升级",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 440,
+      "title": "T65.4 道路工具寻路可跨水成桥：等长路径优先避开需清障的岩格，quote 按 2/1 计价，铺设后水路全为桥",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 441,
+      "title": "T66.1 铺路需居民施工：规划先扣木材并留下工地与不可建造标记，施工中存档恢复进度，完工后成为真实道路且默认存档不写空任务字段",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 442,
+      "title": "T66.2 待建桥梁施工：完工前水面不可通行，施工者站岸边而非水面，完工后生成桥面并恢复可通行",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 443,
+      "title": "T67.1 取消未完工道路：释放前往/施工中的居民、移除工地与 roadSite、退还 1 木材且可重新建造；施工中存档读回后同样可取消",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 444,
+      "title": "T67.2 部分取消桥梁施工：水面桥格退还 2 木材而保留相邻陆地道路施工，再取消其余格后木材回到 60、无残留工地",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 445,
+      "title": "T68.1 统一拆除一次处理完工道路、建筑、在建道路、岩石与树木：按规则回收/退款、工地移除、树石排队清障且不产生空间冲突",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 446,
+      "title": "T68.2 统一拆除跳过受保护建筑：框选议事厅被拒绝、建筑保留、木材不变且明确提示不能拆除",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 447,
+      "title": "T68.3 混合范围部分成功：同一矩形同时框选道路与议事厅时拆掉道路并跳过议事厅，结果消息分别列出",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 448,
+      "title": "T62.7 面包房木柴补料：从全村库存以实体批次送入（在途可见），至少2柴且≤容量4，总木柴量恒=安全线+5，且补料后全村仍不低于取暖安全线",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 449,
+      "title": "T62.7b 拆除面包房：本地木柴缓存作为地面木柴批次退回",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 450,
+      "title": "T62.7c 铁匠铺木材补料：2 木材进入本地缓存，总木材量恒=10；补料来自实体库存而非免费生成",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 451,
+      "title": "T64.1 住宅柴垛容量按整冬热负荷取 2 柴整数倍（议事厅6/木屋4/石基4/宿舍6）；空置住宅与空置议事厅不补柴",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 452,
+      "title": "T64.2 秋季住宅柴垛补料：议事厅以每批2柴从全村库存搬到本地，装满容量6；过程在途可见、总柴量守恒12、不超容量",
+      "category": "L0-invariant"
+    },
+    {
+      "index": 453,
+      "title": "T64.3 冬季已入住议事厅只扣本地柴垛（10秒 6→5.4，全村库存12不动）；空置住宅的存柴4不消耗",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 454,
+      "title": "T64.4 空柴垛按 0.06/s 从全村应急兜底扣柴（不免费取暖、不出现负缓存）；面包房补料守住取暖储备线（储备线/余1柴仍禁止，余2柴才可搬），住宅补料不占储备",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 455,
+      "title": "T64.5 存档读档保留住宅柴垛（议事厅4.5柴）；拆除住宅时柴垛3柴作为地面木柴批次退回",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 456,
+      "title": "T62.8 挑战附加不引入工具订单木材预留：劈柴场补料按玩家保留后的可用木材，0 木不补、1 木可补",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 457,
+      "title": "T62.9 裁缝铺成衣覆盖满后停止自动生产与补皮革，覆盖不足时恢复",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 458,
+      "title": "T63.6 旧挑战存档兼容：统一槽为空时从旧槽读取真实世界/任务并保存到统一槽；统一槽已有世界时 ?first30 只附加任务不切世界",
+      "category": "historical-compat"
+    },
+    {
+      "index": 459,
+      "title": "T62.10 无启用面包房不磨粉；有启用面包房但即食目标已达成也不磨粉；目标不足时恢复自适应面粉目标（缺口6→12）",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 460,
+      "title": "T62.11 P1-1 面包房目标已达成时面粉目标为0不再新磨；仍缺粮时按缺口给出目标且不随已承诺量膨胀；已有面粉够用时只保留存量不再新磨",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 461,
+      "title": "T62.11 补料扣减失败不得删除无关地面批次（lot 尚未入列，无 splice(-1) 副作用）",
+      "category": "L1-mechanism-other"
+    },
+    {
+      "index": 462,
+      "title": "T62.12 拆除目标的面粉退款排除自身预留并按容量入账：满仓边界剩余批次保留，腾位后可继续入库，总量守恒",
+      "category": "L1-economy-mechanic"
+    },
+    {
+      "index": 463,
+      "title": "T62.13 读档目标重绑校验建筑类型与接收槽位：旧面包房位置变成粮仓时面粉批次不绑定、不锁进错误 inputs，按可入库口径退回",
+      "category": "L1-economy-mechanic"
+    }
+  ]
+}

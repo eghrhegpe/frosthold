@@ -77,7 +77,7 @@ function collectSaveData(){
  if(typeof p2.familySerialize==='function')p2.familySerialize();
  if(typeof p2.peopleSync==='function')p2.peopleSync();
  const productionCycles=villagers.map(captureProductionCycle);
- return {...(productionCycles.some(Boolean)?{productionCycles}:{}),world:{id:WORLD.id,name:WORLD.name||null,seed:WORLD.seed,width:WORLD.width,height:WORLD.height,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION},rngState:seed>>>0,buildingIdSeq,cropBatchSeq,groundLotSeq,roleCaps,lastFarmCapCheck,tutorial:typeof tutorialSnapshot==='function'?tutorialSnapshot():undefined,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millId:mill?mill.id:undefined,destId:dest?dest.id:undefined,destType:dest?dest.type:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant,upgradeProgress,frontierCamp})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant,upgradeProgress,frontierCamp})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),...(grid.some(t=>t.roadStone)?{stoneRoads:grid.filter(t=>t.roadStone).map(t=>[t.x,t.z])}:{}),...(entityMaterialsEnabled()?{roadPaidWood:grid.filter(t=>t.road).map(t=>[t.z*GRID_W+t.x,t.roadPaidWood??0])}:{}),bridges:grid.filter(t=>t.bridge).map(t=>[t.x,t.z]),...(roadJobs.length?{roadJobs:roadJobs.map(j=>({x:j.x,z:j.z,progress:j.progress||0,workTime:j.workTime||(j.stone?2.5:j.bridge?3:1.5),...(j.stone?{stone:true}:{}),...(j.upgrade?{upgrade:true}:{}),...(entityMaterialsEnabled()?{paidWood:j.stone?0:j.paidWood}:{})}))}:{}),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],...(entityMaterialsEnabled()?{rockRemaining:grid.filter(t=>t.type==='rock'&&t.rockRemaining<t.rockInitial).map(t=>[t.z*GRID_W+t.x,t.rockRemaining])}:{}),excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime,trees:q.trees?.slice()})),...(trafficCounts.some(Boolean)?{traffic:sparseTrafficList(trafficCounts)}:{}),...(trafficLoaded.some(Boolean)?{trafficLoaded:sparseTrafficList(trafficLoaded)}:{})};
+ return {...(productionCycles.some(Boolean)?{productionCycles}:{}),world:{id:WORLD.id,name:WORLD.name||null,seed:WORLD.seed,width:WORLD.width,height:WORLD.height,materialVersion:MATERIAL_ECONOMY_VERSION,frontierVersion:FRONTIER_VERSION},rngState:seed>>>0,buildingIdSeq,cropBatchSeq,groundLotSeq,roleCaps,lastFarmCapCheck,tutorial:typeof tutorialSnapshot==='function'?tutorialSnapshot():undefined,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millId:mill?mill.id:undefined,destId:dest?dest.id:undefined,destType:dest?dest.type:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant,upgradeProgress,frontierCamp})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant,upgradeProgress,frontierCamp})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),...(grid.some(t=>t.roadStone)?{stoneRoads:grid.filter(t=>t.roadStone).map(t=>[t.x,t.z])}:{}),roadPaidWood:grid.filter(t=>t.road).map(t=>[t.z*GRID_W+t.x,t.roadPaidWood??0]),bridges:grid.filter(t=>t.bridge).map(t=>[t.x,t.z]),...(roadJobs.length?{roadJobs:roadJobs.map(j=>({x:j.x,z:j.z,progress:j.progress||0,workTime:j.workTime||(j.stone?2.5:j.bridge?3:1.5),...(j.stone?{stone:true}:{}),...(j.upgrade?{upgrade:true}:{}),paidWood:j.stone?0:j.paidWood}))}:{}),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],rockRemaining:grid.filter(t=>t.type==='rock'&&t.rockRemaining<t.rockInitial).map(t=>[t.z*GRID_W+t.x,t.rockRemaining]),excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime,trees:q.trees?.slice()})),...(trafficCounts.some(Boolean)?{traffic:sparseTrafficList(trafficCounts)}:{}),...(trafficLoaded.some(Boolean)?{trafficLoaded:sparseTrafficList(trafficLoaded)}:{})};
 }
 function save(){
  if(resettingSave||persistenceLoading||persistenceLoadBlocked||persistenceWriteBlocked)return false;
@@ -135,7 +135,7 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
     }
    }
   }
-  if(d&&entityMaterialsEnabled()){
+  if(d){
    if(d.resources.millReadyAt!=null)throw new Error('新材料世界不能携带旧水磨退款标记');
    const remaining=d.rockRemaining;
    if(!Array.isArray(remaining))throw new Error('新材料存档缺少地表石状态');
@@ -310,7 +310,7 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
   excavations.length=0;
  }
  (d.clearedRock||[]).forEach(i=>{let t=grid[i];if(t&&t.type==='rock')removeBoulder(t)});
- if(entityMaterialsEnabled())for(const [k,n] of d.rockRemaining){grid[k].rockRemaining=n;setBoulderProgress(grid[k],0)}
+ for(const [k,n] of d.rockRemaining){grid[k].rockRemaining=n;setBoulderProgress(grid[k],0)}
  for(const q of d.excavations||[]){
   const t=grid[q.key];
   if(!t||excavations.some(job=>job.t===t))continue;
@@ -363,7 +363,7 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
  roadJobs=[];
  const savedRoadPayments=new Map(d.roadPaidWood||[]);
  const savedBridges=new Set((d.bridges||[]).filter(b=>Array.isArray(b)).map(([x,z])=>z*GRID_W+x));
- for(const [x,z] of (d.roads||[])){if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;let t=grid[z*GRID_W+x];if(t&&!t.road){const k=t.z*GRID_W+t.x;t.roadStone=savedStoneRoadKeys.has(k);if(t.roadStone)hasStoneRoad=true;t.bridge=!t.roadStone&&t.type==='water'&&savedBridges.has(k);t.road=true;if(entityMaterialsEnabled())t.roadPaidWood=savedRoadPayments.get(k);addRoadMesh(t)}}
+ for(const [x,z] of (d.roads||[])){if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;let t=grid[z*GRID_W+x];if(t&&!t.road){const k=t.z*GRID_W+t.x;t.roadStone=savedStoneRoadKeys.has(k);if(t.roadStone)hasStoneRoad=true;t.bridge=!t.roadStone&&t.type==='water'&&savedBridges.has(k);t.road=true;t.roadPaidWood=savedRoadPayments.get(k);addRoadMesh(t)}}
  for(const j of (d.roadJobs||[])){
   if(!j||!Number.isInteger(j.x)||!Number.isInteger(j.z))continue;
   const x=j.x,z=j.z;if(x<0||z<0||x>=GRID_W||z>=GRID_H)continue;
@@ -371,12 +371,12 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
   if(upgrade){
    if(!t||!t.road||t.roadStone||t.roadSite||t.bridge||!stone)continue;
    t.roadUpgrade=true;addRoadUpgradeMesh(t);
-   roadJobs.push({x,z,t,progress:Math.max(0,Math.min(.999,Number(j.progress)||0)),workTime:Number(j.workTime)||2.5,bridge:false,stone:true,upgrade:true,worker:null,...(entityMaterialsEnabled()?{paidWood:0}:{})});
+   roadJobs.push({x,z,t,progress:Math.max(0,Math.min(.999,Number(j.progress)||0)),workTime:Number(j.workTime)||2.5,bridge:false,stone:true,upgrade:true,worker:null,paidWood:0});
    continue;
   }
   if(!t||t.road||t.roadSite||t.build||(stone&&t.type==='water'))continue;
   t.roadSite=true;addRoadSiteMesh(t);
-  roadJobs.push({x,z,t,progress:Math.max(0,Math.min(.999,Number(j.progress)||0)),workTime:Number(j.workTime)||(stone?2.5:(t.type==='water'?3:1.5)),bridge:!stone&&t.type==='water',worker:null,...(stone?{stone:true}:{}),...(entityMaterialsEnabled()?{paidWood:stone?0:j.paidWood}:{})});
+  roadJobs.push({x,z,t,progress:Math.max(0,Math.min(.999,Number(j.progress)||0)),workTime:Number(j.workTime)||(stone?2.5:(t.type==='water'?3:1.5)),bridge:!stone&&t.type==='water',worker:null,...(stone?{stone:true}:{}),paidWood:stone?0:j.paidWood});
  }
  shadowDirty=true;_spotsVersion++;}catch(e){persistenceLoadError=String(e?.message||e);console.warn('存档读取失败',e);return false;}
  // 阶段 3：人口、岗位与家庭收尾（只在完整恢复成功后执行）。

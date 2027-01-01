@@ -30,7 +30,7 @@ function makeStub() {
 
 const HOOK = `
 globalThis.__sim = {
-  get api(){return globalThis.GameAPI}, get scenario(){return SCENARIO}, get materialVersion(){return MATERIAL_ECONOMY_VERSION}, entityMaterialsEnabled, get frontierVersion(){return FRONTIER_VERSION}, strictFrontierEnabled,
+  get api(){return globalThis.GameAPI}, get scenario(){return SCENARIO}, get materialVersion(){return MATERIAL_ECONOMY_VERSION}, entityMaterialsEnabled:()=>true, get frontierVersion(){return FRONTIER_VERSION}, strictFrontierEnabled,
   get resources(){return resources}, get buildings(){return buildings}, get villagers(){return villagers},
   get grid(){return grid}, get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get year(){return year}, get seasonIndex(){return seasonIndex}, get seasonTime(){return seasonTime},
@@ -112,10 +112,10 @@ export function bootGame(seed = 11, options = {}) {
   if(options.nativeRaw!=null){const data=JSON.parse(options.nativeRaw);if(data.world?.seed!==worldSeed)throw Error('native root seed mismatch');store.set('frosthold-three-save',options.nativeRaw);}
   if(options.legacyMaterialFixture===true||options.historicalFrontierFixture===true){
     if(options.nativeRaw!=null||options.search!=null)throw Error('historical fixture needs a separate fresh world fixture');
-    const materialVersion=options.legacyMaterialFixture===true?1:2;
-    store.set('frosthold-worlds-v1',JSON.stringify({version:1,activeId:'historical-frontier-fixture',worlds:[{id:'historical-frontier-fixture',seed:worldSeed,width:22,height:22,name:'Historical opening fixture',materialVersion,frontierVersion:0,hasSave:false}]}));
+    if(options.legacyMaterialFixture===true)throw new Error('V1 材料经济已移除，测试夹具不能再启动 legacyMaterialFixture');
+    store.set('frosthold-worlds-v1',JSON.stringify({version:1,activeId:'historical-frontier-fixture',worlds:[{id:'historical-frontier-fixture',seed:worldSeed,width:22,height:22,name:'Historical opening fixture',materialVersion:2,frontierVersion:0,hasSave:false}]}));
   }
-  const search=options.legacyMaterialFixture===true||options.historicalFrontierFixture===true?'?new=1&world=historical-frontier-fixture&seed='+worldSeed+'&tutorial=0'+(options.challenge||options.first30?'&first30=1':''):options.search!=null?String(options.search):(options.nativeRaw!=null?`?seed=${worldSeed}`:`?new=1&seed=${worldSeed}${options.first30||options.challenge?'&first30=1':''}${options.tutorial===false?'&tutorial=0':''}${options.searchSuffix||''}`);
+  const search=options.historicalFrontierFixture===true?'?new=1&world=historical-frontier-fixture&seed='+worldSeed+'&tutorial=0'+(options.challenge||options.first30?'&first30=1':''):options.search!=null?String(options.search):(options.nativeRaw!=null?`?seed=${worldSeed}`:`?new=1&seed=${worldSeed}${options.first30||options.challenge?'&first30=1':''}${options.tutorial===false?'&tutorial=0':''}${options.searchSuffix||''}`);
   const location = { search, pathname: '/', hash: '', reload() {} };
   const doc = {
     getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },

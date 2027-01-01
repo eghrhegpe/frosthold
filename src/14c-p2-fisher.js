@@ -5,7 +5,7 @@ const FISHERY_MIN_WATER=3;
 const FISHERY_BATCH_YIELD=1;
 
 buildingDefs.fisher={
-  label:'渔夫小屋',cost:{wood:12},w:2,d:2,
+  label:'渔夫小屋',cost:{wood:3},w:2,d:2,
   desc:'紧邻水域建造，2 个岗位。每个有效水域格每季1粮，每批1蛋白。',
   jobs:2,recipe:{outputs:{food:FISHERY_BATCH_YIELD}},
 };
