@@ -169,6 +169,10 @@
         ],
         [
           "node",
+          "tests/free-reference.test.mjs"
+        ],
+        [
+          "node",
           "tests/core.mjs",
           "--lesson30"
         ]
@@ -1450,6 +1454,14 @@
         "core"
       ],
       "reason": "core regression suite edits"
+    },
+    {
+      "match": "^tests/(free-reference(\\.test)?\\.mjs|golden\\.meta\\.json)$",
+      "groups": [
+        "challenge-contract",
+        "core"
+      ],
+      "reason": "equipped free-play evidence and historical reference contract"
     },
     {
       "match": "^tests/(challenge-contracts(\\.test)?\\.mjs|challenge_golden\\.meta\\.json)$",

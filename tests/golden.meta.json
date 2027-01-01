@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "historical-equipped-free-reference",
+  "referencePresentAt": "94f9e928247b74bed22496872b1831edc6e8a91f",
+  "recordedSourceCommit": null,
+  "goldenSha256": "affc6d3bb692037fd0402f4b537d86083b4b7fd3b71e0d31fc7367739ee03f6d",
+  "seed": 719,
+  "ticks": 21600,
+  "dt": 0.05,
+  "initialFixture": {
+    "tools": 20,
+    "stone": 28
+  },
+  "provenance": "Exact reference bytes present at referencePresentAt; original simulation source/recording invocation not independently established."
+}
