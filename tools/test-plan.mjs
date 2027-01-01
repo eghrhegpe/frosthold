@@ -151,27 +151,37 @@ export function writeBaseline(file,record){
  if(!record||record.schema!==1||record.branch!=='main'||!BASELINE_MODES.includes(record.mode)||!/^[0-9a-f]{40}$/.test(record.head||'')||!/^[0-9a-f]{40}$/.test(record.base||'')||record.clean!==true||record.testsPassed!==true||!Number.isFinite(Date.parse(record.recordedAt)))return false;
  fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.'+process.pid+'.'+Date.now()+'.'+crypto.randomBytes(4).toString('hex')+'.tmp';fs.writeFileSync(tmp,JSON.stringify(record,null,2)+'\n');fs.renameSync(tmp,file);return true;
 }
-export function verifyAndAdvanceBaseline({cwd=root,file=defaultBaselineFile(cwd),mode,startDiff,baselineAtStart=null,failed=0}){
+export function baselineLockDir(file){return path.join(path.dirname(file),'locks');}
+export function baselineLockKey(file){return sha('main-integration-baseline:'+path.resolve(file));}
+function resolveCommit(cwd,ref){try{return git(['rev-parse','--verify',ref+'^{commit}'],cwd).trim();}catch{return null;}}
+export function verifyAndAdvanceBaseline({cwd=root,file=defaultBaselineFile(cwd),mode,startDiff,baselineAtStart=null,failed=0,resetBaseline=false,lockTimeoutMs=5000}){
  const reject=reason=>({recorded:false,reason,file});
  if(mode==='quick')return reject('quick mode cannot advance main integration baseline');
  if(!BASELINE_MODES.includes(mode))return reject(`${mode} mode cannot advance main integration baseline`);
+ if(resetBaseline&&mode!=='full')return reject('reset-baseline requires full mode for a trusted rebuild');
  if(failed)return reject('tests failed');
  if(!startDiff||!startDiff.head||!startDiff.base||!startDiff.tree)return reject('test run did not record a complete diff baseline');
  if(startDiff.dirty)return reject('working tree was dirty at test start');
  if(startDiff.branch!=='main')return reject(`test start branch was ${startDiff.branch||'detached'}, not main`);
  const mainRoot=mainWorktreeRoot(cwd);if(path.resolve(mainRoot)!==path.resolve(cwd))return reject('not the main worktree');
- let branch;try{branch=git(['symbolic-ref','--short','HEAD'],cwd).trim();}catch{return reject('HEAD is detached');}
- if(branch!=='main')return reject(`branch is ${branch}, not main`);
- const head=git(['rev-parse','HEAD'],cwd).trim();if(head!==startDiff.head)return reject('HEAD changed during tests');
- const tree=git(['rev-parse','HEAD^{tree}'],cwd).trim();if(tree!==startDiff.tree)return reject('tree changed during tests');
- if(git(['status','--porcelain','-z'],cwd)!=='')return reject('working tree changed during tests');
- try{git(['merge-base','--is-ancestor',startDiff.base,head],cwd);}catch{return reject('base is not an ancestor of HEAD');}
- const currentBaseline=readBaseline(file);const expectedHead=baselineAtStart?.head||null;
- if((currentBaseline?.head||null)!==expectedHead)return reject('main integration baseline changed concurrently');
- if(expectedHead)try{git(['merge-base','--is-ancestor',expectedHead,head],cwd);}catch{return reject('previous integration baseline is not an ancestor of HEAD');}
- const record={schema:1,branch:'main',head,base:startDiff.base,mode,clean:true,testsPassed:true,recordedAt:new Date().toISOString()};
- if(!writeBaseline(file,record))return reject('baseline metadata rejected');
- return {recorded:true,file,record};
+ const expectedHead=baselineAtStart?.head||null;
+ const lock=acquireFlightLock(baselineLockDir(file),baselineLockKey(file),lockTimeoutMs);
+ if(!lock.acquired)return reject(lock.timeout?'main integration baseline lock timeout':'main integration baseline lock busy');
+ try{
+  let branch;try{branch=git(['symbolic-ref','--short','HEAD'],cwd).trim();}catch{return reject('HEAD is detached');}
+  if(branch!=='main')return reject(`branch is ${branch}, not main`);
+  const head=git(['rev-parse','HEAD'],cwd).trim();if(head!==startDiff.head)return reject('HEAD changed during tests');
+  const tree=git(['rev-parse','HEAD^{tree}'],cwd).trim();if(tree!==startDiff.tree)return reject('tree changed during tests');
+  if(git(['status','--porcelain','-z'],cwd)!=='')return reject('working tree changed during tests');
+  try{git(['merge-base','--is-ancestor',startDiff.base,head],cwd);}catch{return reject('base is not an ancestor of HEAD');}
+  if(expectedHead&&!resetBaseline&&startDiff.base!==expectedHead)return reject(`base ${startDiff.base} does not match trusted integration baseline ${expectedHead}; refusing to skip unverified commits`);
+  if(expectedHead)try{git(['merge-base','--is-ancestor',expectedHead,head],cwd);}catch{return reject('previous integration baseline is not an ancestor of HEAD');}
+  const currentBaseline=readBaseline(file);
+  if((currentBaseline?.head||null)!==expectedHead)return reject('main integration baseline changed concurrently');
+  const record={schema:1,branch:'main',head,base:startDiff.base,mode,clean:true,testsPassed:true,recordedAt:new Date().toISOString()};
+  if(!writeBaseline(file,record))return reject('baseline metadata rejected');
+  return {recorded:true,file,record};
+ }finally{lock.release();}
 }
 export function readHistory(cacheDir,limit=50){try{return fs.readFileSync(path.join(cacheDir,'stats','history.jsonl'),'utf8').split('\n').filter(Boolean).slice(-limit).map(x=>JSON.parse(x));}catch{return [];}}
 export function appendHistory(cacheDir,record){fs.mkdirSync(path.join(cacheDir,'stats'),{recursive:true});fs.appendFileSync(path.join(cacheDir,'stats','history.jsonl'),JSON.stringify(record)+'\n');}
@@ -326,12 +336,13 @@ export function executeGroupWithCache(group,opts={}){
 }
 export function parseOptions(argv,{cwd=root}={}){
  const args=[...argv],mode=args.shift()||'changed';
- const o={mode,base:'HEAD~1',baseSource:'default',baseExplicit:false,plan:false,reuse:true,recordBase:false,cacheDir:null,baselineFile:null,baselineAtStart:null,error:null};
+ const o={mode,base:'HEAD~1',baseSource:'default',baseExplicit:false,plan:false,reuse:true,recordBase:false,resetBaseline:false,cacheDir:null,baselineFile:null,baselineAtStart:null,error:null};
  for(const a of args){
   if(a==='--plan')o.plan=true;
   else if(a==='--reuse')o.reuse=true;
   else if(a==='--no-reuse')o.reuse=false;
   else if(a==='--record-base')o.recordBase=true;
+  else if(a==='--reset-baseline')o.resetBaseline=true;
   else if(a.startsWith('--base=')){o.base=a.slice(7);o.baseExplicit=true;}
   else if(a.startsWith('--cache-dir='))o.cacheDir=path.resolve(a.slice(12));
   else if(a.startsWith('--receipts='))o.cacheDir=path.resolve(a.slice(11));
@@ -340,16 +351,30 @@ export function parseOptions(argv,{cwd=root}={}){
  }
  o.cacheDir=o.cacheDir||defaultCacheDir(cwd);
  o.baselineFile=o.baselineFile||defaultBaselineFile(cwd);
+ const existingBaseline=readBaseline(o.baselineFile);
  if(o.base==='last-verified'){
-  const saved=readBaseline(o.baselineFile);
-  if(!saved){o.base=null;o.error=`missing trusted main integration baseline at ${o.baselineFile}; refusing --base=last-verified (no implicit HEAD~1 fallback)`;}
-  else{o.base=saved.head;o.baseSource='last-verified';o.baselineAtStart=saved;}
+  if(!existingBaseline){o.base=null;o.error=`missing trusted main integration baseline at ${o.baselineFile}; refusing --base=last-verified (no implicit HEAD~1 fallback)`;}
+  else{o.base=existingBaseline.head;o.baseSource='last-verified';o.baselineAtStart=existingBaseline;}
  }else if(o.baseExplicit)o.baseSource='explicit';
  if(o.recordBase){
   if(!o.baseExplicit&&o.baseSource!=='last-verified')o.error=o.error||'--record-base requires --base=last-verified or explicit --base=<commit>; refusing implicit HEAD~1';
   if(o.mode==='quick')o.error=o.error||'quick mode cannot advance main integration baseline';
   if(!BASELINE_MODES.includes(o.mode))o.error=o.error||`${o.mode} mode cannot advance main integration baseline`;
+  if(o.resetBaseline){
+   if(!o.recordBase)o.error=o.error||'--reset-baseline requires --record-base';
+   if(o.mode!=='full')o.error=o.error||'--reset-baseline requires full mode for a trusted rebuild';
+   if(o.baseSource!=='explicit')o.error=o.error||'--reset-baseline requires explicit --base=<commit>';
+   if(existingBaseline)o.baselineAtStart=existingBaseline;
+  }else if(o.baseSource==='explicit'&&existingBaseline){
+   const resolved=resolveCommit(cwd,o.base);
+   if(!resolved)o.error=o.error||`explicit base ${o.base} cannot be resolved`;
+   else if(resolved!==existingBaseline.head)o.error=o.error||`explicit base ${o.base} skips trusted baseline ${existingBaseline.head}; use --base=last-verified for normal advance or --reset-baseline with full mode to rebuild`;
+   else o.baselineAtStart=existingBaseline;
+  }
  }
+ if(o.resetBaseline&&!o.recordBase)o.error=o.error||'--reset-baseline requires --record-base';
+ if(o.resetBaseline&&o.mode!=='full')o.error=o.error||'--reset-baseline requires full mode for a trusted rebuild';
+ if(o.resetBaseline&&o.baseSource!=='explicit')o.error=o.error||'--reset-baseline requires explicit --base=<commit>';
  o.reuseAllowed=o.reuse&&['changed','quick'].includes(o.mode);
  return o;
 }
@@ -358,7 +383,7 @@ export function main(argv=process.argv.slice(2)){
  if(o.error){console.error('ERROR [baseline] '+o.error);return 2;}
  let diff;try{diff=diffPaths(o.base);}catch(e){diff={base:o.base,head:null,tree:null,branch:null,dirty:true,files:['<unresolved-git-diff>'],error:String(e.message)};}
  const selection=select(diff.files,o.mode),metrics=planMetrics(selection);
- const plan={schema:1,mode:o.mode,...diff,estimatedSeconds:metrics.selectedSeconds,estimateNote:'Planning estimates in matrix seconds, not current measurements. Source is a shared JS scope; full/release still required before release.',baseSource:o.baseSource,baselineFile:o.baselineFile,baselineHead:o.baselineAtStart?.head||null,reusePolicy:o.reuseAllowed?'changed/quick reuse enabled by default; external/noReuse groups execute; explicit --no-reuse forces execute':'execute selected groups without reuse (full/release or --no-reuse)',cacheDir:o.cacheDir,cacheLayout:cacheLayout(o.cacheDir),diagnostics:{...metrics,selectionSavings:metrics.selectionSavings,cacheHitRate:null},...selection};
+ const plan={schema:1,mode:o.mode,...diff,estimatedSeconds:metrics.selectedSeconds,estimateNote:'Planning estimates in matrix seconds, not current measurements. Source is a shared JS scope; full/release still required before release.',baseSource:o.baseSource,resetBaseline:o.resetBaseline,baselineFile:o.baselineFile,baselineHead:o.baselineAtStart?.head||null,reusePolicy:o.reuseAllowed?'changed/quick reuse enabled by default; external/noReuse groups execute; explicit --no-reuse forces execute':'execute selected groups without reuse (full/release or --no-reuse)',cacheDir:o.cacheDir,cacheLayout:cacheLayout(o.cacheDir),diagnostics:{...metrics,selectionSavings:metrics.selectionSavings,cacheHitRate:null},...selection};
  const planWarns=planWarnings({mode:o.mode,diff,selection,metrics});
  if(o.plan){plan.warnings=planWarns;console.log(JSON.stringify(plan,null,2));return 0;}
  if(!selection.selected.length){
@@ -389,7 +414,7 @@ export function main(argv=process.argv.slice(2)){
  console.log('TEST EFFICIENCY',JSON.stringify({referenceSeconds:diag.referenceSeconds,selectedSeconds:metrics.selectedSeconds,selectionSavings:diag.selectionSavings,cacheEligibleSeconds:eligibleSeconds,cacheHitRate,reusedGroups:diag.reusedGroups,executedGroups:diag.executedGroups,executedActualMs:executedMs,cacheSavedSeconds:reusedSeconds,cacheSavedOriginalMs:reusedOriginalMs,comprehensiveSavings:diag.comprehensiveSavings,queueWaitMs:diag.queueWaitMs,cpuWaitMs,cpuBudget,hashMs,warnings:warnings.length,invalidations:diag.invalidations.map(x=>({group:x.group,reason:x.reason,changedInputs:x.changedInputs.length}))}));
  let baseRecord=null,baseFailed=false;
  if(o.recordBase){
-  baseRecord=verifyAndAdvanceBaseline({cwd:root,file:o.baselineFile,mode:o.mode,startDiff:diff,baselineAtStart:o.baselineAtStart,failed});
+  baseRecord=verifyAndAdvanceBaseline({cwd:root,file:o.baselineFile,mode:o.mode,startDiff:diff,baselineAtStart:o.baselineAtStart,failed,resetBaseline:o.resetBaseline});
   if(!baseRecord.recorded){console.error('ERROR [baseline] '+baseRecord.reason);baseFailed=true;}else console.log('BASELINE RECORDED',baseRecord.record.head);
  }
  console.log('TEST PLAN RESULT',JSON.stringify({mode:o.mode,head:diff.head,base:diff.base,baseSource:o.baseSource,baselineFile:o.baselineFile,baselineHead:o.baselineAtStart?.head||null,selected:summary,skipped:selection.skipped,failed,buildMs:created.elapsedMs,diagnostics:diag,warnings,...(baseRecord?{baseRecord}:{})},null,2));

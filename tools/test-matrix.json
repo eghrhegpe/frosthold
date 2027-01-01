@@ -339,6 +339,7 @@
         "tests/t64-cache.test.mjs",
         "tests/t64-cache.mjs",
         "tests/cpu-budget.test.mjs",
+        "tools/test-matrix.json",
         "tools/test-plan.mjs",
         "tools/shared-cache.mjs"
       ]

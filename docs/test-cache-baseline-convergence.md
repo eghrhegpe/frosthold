@@ -59,3 +59,33 @@
 - 收据仍是本机共享目录中的本地运行记录，不是远程签名；跨机器/CI 不共享。缓存目录可按需清理（`.git/frosthold-test-cache/`），删除后只是冷启动，不会伪造通过。
 - 浏览器组保持 external 不缓存；`noReuse` 的 budget 每次实跑（388ms），这是为了保留预算门禁语义；如果后续改为可缓存，需要先声明 `cacheInputs` 并核对 build/场景依赖。
 - 纯文档/零选组不推进基线（保守）；`full`/`release` 强制实际执行但仍可为后续 changed 留下有效凭证；`quick` 只可复用、永不推进基线。
+
+## 第三阶段：证据质量与正确性（2027-01-01，基于合并后的 `6411d73`）
+
+范围仍限于测试基础设施：只合入有实测证据的契约修复，不改 `src/`、不迁移 Bazel/Nx、不自研框架、不重录 golden，未运行完整 core/browser、五年模拟或 release。
+
+### 1. 集成基线跳跃与并发 CAS 修复（`tools/test-plan.mjs`、`tests/test-plan.mjs`）
+
+- **问题**：已有可信基线时，`--record-base --base=<较新祖先>` 仍可通过；`verifyAndAdvanceBaseline` 只检查 `startDiff.base` 是 HEAD 祖先、旧基线是 HEAD 祖先，不要求 `startDiff.base === baselineAtStart.head`，因此存在跳过未验证提交的缺口。同时 `readBaseline → 检查 → writeBaseline` 只有单文件原子 rename，没有跨进程锁，两个推进者可能同时通过旧基线检查后先后覆盖。
+- **修复**：普通推进要求显式 base 解析后等于当前可信基线 head；`parseOptions` 提前拒绝跳跃并保留只读 `--plan --base=<任意提交>`；确需重建只能 `full --base=<commit> --record-base --reset-baseline`。`verifyAndAdvanceBaseline` 在 `.test-integration/locks/` 的基线锁内重新执行分支/HEAD/tree/干净/祖先校验，并重新读取基线比较 `baselineAtStart.head`，不一致即 `main integration baseline changed concurrently`；默认等锁 5s。
+- **验证**：临时 Git 仓库负控：已有基线 h0 时显式 base=h3 被 CLI 与 verify 双重拒绝；`--reset-baseline` 在 changed 被拒、在 full 下成功重建 h3；持有基线锁期间子进程推进等待，主进程先写入 h4 并释放锁后，子进程复核拒绝并发冲突且基线保持 h4。`tests/test-plan.mjs` 35/35 通过（约 8.7s 单次）。
+
+### 2. `cacheInputs` 动态依赖审计（Open 追踪，一次性探针不提交）
+
+- **方法**：`strace` 不可用，使用临时 `/tmp/audit-open.so`（LD_PRELOAD 记录只读 `open/openat` 绝对路径，过滤 `.git/` 与 `.test-integration/` 外的仓库路径）分别运行 selector（`node tests/test-plan.mjs`）、worker（3 条 `node tests/*.test.mjs`）与 python-contracts（2 条 Python 契约测试）；Python 用 `PYTHONPYCACHEPREFIX` 指向临时目录，避免只读旧 `__pycache__` 而漏掉源码访问。
+- **观测与修正**：
+  - selector 观测 4 个 tracked 文件（`tests/test-plan.mjs`、`tools/test-plan.mjs`、`tools/shared-cache.mjs`、`tools/test-matrix.json`），声明多保留 `package.json`（保守，无遗漏）。
+  - python-contracts 清理缓存影响后观测 38 个源码文件（测试入口、`audit.py`、`harness.py`、`scenarios/s19..s53`），全部被现有声明覆盖；`tests/harness.py` 此前被旧 `.pyc` 遮蔽，重定向 pycache 后确认实际读取。
+  - worker 观测 8 个 tracked 文件，其中 `tools/test-matrix.json` 未在 `cacheInputs` 中（worker 测试导入 `tools/test-plan.mjs` 时顶层 JSON 被加载）；已补入矩阵并在 `tests/test-plan.mjs` 契约断言，防止矩阵改动时 worker 错误复用旧凭证。
+- **限制**：动态观测只证明当前命令在本次 fixture 下的读取集合，不替代保守闭包；未来测试新增读取文件仍需同步清单。探针脚本与日志不提交仓库。
+
+### 3. 历史缺陷回放（python-contracts 有效性证据）
+
+- 在隔离 `/tmp` 副本中把 `tests/harness.py` 回退到 `add1a9c^`（修复“等待上限/分阶段超时”之前），保留当前 `tests/test_browser_lock.py` 运行：12 个测试中 2 失败 1 错误（`TimeoutError` 缺少 `phase`、阶段文案不匹配），退出码 1，耗时约 3.5s。
+- 结论：python-contracts 的浏览器锁契约能捕获该历史回归；未运行完整 core/browser，也不宣称全矩阵漏检率为 0。
+
+### 4. 剩余风险
+
+- 基线锁只保护 `verifyAndAdvanceBaseline` 的检查+写入；测试执行本身无锁（且不应持锁跑长测试），并发推进者会在写前复核阶段被拒绝，属于安全失败。
+- `--reset-baseline` 仍要求 `startDiff.base` 和旧基线都是 HEAD 祖先，只放宽“必须等于旧基线 head”，并且强制 full 实跑；若未来需要跨无关历史重建，需另行设计。
+- 动态审计未覆盖环境变量、Python/Node 版本之外的外部工具版本；runtime 指纹继续覆盖 Node/Python 版本，缓存仍为本机记录而非远程签名。

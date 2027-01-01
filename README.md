@@ -192,7 +192,7 @@ Get-Content -Raw -Encoding utf8 prompt.txt | doubao -p - -C "_worktrees\<任务�
 node build.mjs
 npm run test:changed -- --base=last-verified --record-base
 ```
-缺少基线时 `--base=last-verified` 会直接报错，不会退回 `HEAD~1`；首次或显式重建时传 `--base=<上次集成提交>`。changed/quick 默认复用有效凭证（`--no-reuse` 强制实跑；full/release 也强制实跑）。显式全量/发布门禁才跑完整套件：
+缺少基线时 `--base=last-verified` 会直接报错，不会退回 `HEAD~1`；首次集成显式传 `--base=<上次集成提交>`。已有可信基线后，普通推进只接受 `--base=last-verified` 或与当前基线 head 相同的显式 base，不能借显式 base 跳过未验证提交；确需重建时用 `full --base=<commit> --record-base --reset-baseline`。推进在 `.test-integration/locks/` 文件锁内复核并写入，并发推进只有一个成功。changed/quick 默认复用有效凭证（`--no-reuse` 强制实跑；full/release 也强制实跑）。显式全量/发布门禁才跑完整套件：
 
 ```powershell
 npm run test:full

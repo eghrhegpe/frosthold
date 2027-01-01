@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {execFileSync} from 'node:child_process';
-import {matrix,select,diffPaths,dependencies,dependenciesForGroup,fingerprint,resultOK,reusable,checkReuse,readBaseline,writeBaseline,verifyAndAdvanceBaseline,defaultBaselineFile,defaultCacheDir,cacheLayout,executeGroupWithCache,parseOptions,planMetrics,planWarnings,resultWarnings,historyLowHit,runtime,mainWorktreeRoot} from '../tools/test-plan.mjs';
+import {execFileSync,spawn} from 'node:child_process';
+import {matrix,select,diffPaths,dependencies,dependenciesForGroup,fingerprint,resultOK,reusable,checkReuse,readBaseline,writeBaseline,verifyAndAdvanceBaseline,defaultBaselineFile,defaultCacheDir,cacheLayout,executeGroupWithCache,parseOptions,planMetrics,planWarnings,resultWarnings,historyLowHit,runtime,mainWorktreeRoot,baselineLockDir,baselineLockKey,acquireFlightLock} from '../tools/test-plan.mjs';
 let passed=0;const test=(label,fn)=>{fn();console.log('PASS',label);passed++;};
 const ids=(files,mode)=>select(files,mode).selected.map(g=>g.id),must=(files,expected)=>{const chosen=ids(files);for(const x of expected)assert.ok(chosen.includes(x),`${files}: missing ${x}`);};
 // Paths from actual historical main commits (do not require a full Git history for routine execution).
@@ -175,6 +175,46 @@ test('five consecutive commits stay covered; main integration baseline rejects m
   const wtStart=diffPaths(h7,wtPath);const wtRes=verifyAndAdvanceBaseline({cwd:wtPath,file:baselineFile,mode:'changed',startDiff:wtStart,baselineAtStart:readBaseline(baselineFile),failed:0});assert.ok(!wtRes.recorded);assert.equal(readBaseline(baselineFile).head,h5);
  }finally{if(wtPath){try{fs.rmSync(wtPath,{recursive:true,force:true});}catch{}}fs.rmSync(repo,{recursive:true,force:true});}
 });
+test('baseline refuses explicit base jump and serializes concurrent advances with lock CAS',()=>{
+ const repo=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-baseline-jump-')),helperDir=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-baseline-helper-'));
+ try{
+  const git=(...a)=>execFileSync('git',a,{cwd:repo,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();
+  const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(repo,f)),{recursive:true});fs.writeFileSync(path.join(repo,f),s);};
+  const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};
+  git('init');git('symbolic-ref','HEAD','refs/heads/main');write('.gitignore','.test-integration/\n');write('docs/readme.md','v1');const h0=commit();
+  const baselineFile=path.join(repo,'.test-integration','main-baseline.json');
+  const init=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'full',startDiff:diffPaths(h0,repo),baselineAtStart:null,failed:0});assert.ok(init.recorded);
+  write('docs/readme.md','v2');const h1=commit();write('docs/readme.md','v3');const h2=commit();write('docs/readme.md','v4');const h3=commit();
+  const jumpDiff=diffPaths(h3,repo);
+  const jumpOpts=parseOptions(['changed','--base='+h3,'--record-base','--plan'],{cwd:repo,baselineFile});
+  assert.ok(jumpOpts.error&&/skips trusted baseline/.test(jumpOpts.error),'CLI explicit base must not skip baseline commits');
+  const jump=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:jumpDiff,baselineAtStart:readBaseline(baselineFile),failed:0});
+  assert.ok(!jump.recorded&&/does not match trusted integration baseline/.test(jump.reason));assert.equal(readBaseline(baselineFile).head,h0);
+  assert.equal(parseOptions(['changed','--base='+h3,'--plan'],{cwd:repo,baselineFile}).error,null,'explicit base remains allowed for read-only planning');
+  const badReset=parseOptions(['changed','--base='+h3,'--record-base','--reset-baseline'],{cwd:repo,baselineFile});
+  assert.ok(badReset.error&&/requires full mode/.test(badReset.error),'reset baseline must require full mode');
+  const resetOpts=parseOptions(['full','--base='+h3,'--record-base','--reset-baseline'],{cwd:repo,baselineFile});
+  assert.equal(resetOpts.error,null);assert.equal(resetOpts.baselineAtStart.head,h0);
+  const reset=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'full',startDiff:jumpDiff,baselineAtStart:resetOpts.baselineAtStart,failed:0,resetBaseline:true});
+  assert.ok(reset.recorded);assert.equal(readBaseline(baselineFile).head,h3);
+  write('docs/readme.md','v5');const h4=commit();const nextDiff=diffPaths(h3,repo),oldBaseline=readBaseline(baselineFile);
+  const childFile=path.join(helperDir,'advance.mjs'),jobFile=path.join(helperDir,'job.json'),outFile=path.join(helperDir,'out.json');
+  const moduleUrl=new URL('../tools/test-plan.mjs',import.meta.url).href;
+  fs.writeFileSync(childFile,`import fs from 'node:fs';\nimport {verifyAndAdvanceBaseline} from '${moduleUrl}';\nconst job=JSON.parse(fs.readFileSync(process.env.PLAN_JOB_FILE,'utf8'));\nconst r=verifyAndAdvanceBaseline(job);\nfs.writeFileSync(process.env.PLAN_OUT,JSON.stringify(r));\n`);
+  fs.writeFileSync(jobFile,JSON.stringify({cwd:repo,file:baselineFile,mode:'changed',startDiff:nextDiff,baselineAtStart:oldBaseline,failed:0,lockTimeoutMs:5000}));
+  const lock=acquireFlightLock(baselineLockDir(baselineFile),baselineLockKey(baselineFile),1000);assert.ok(lock.acquired);
+  const child=spawn('node',[childFile],{env:{...process.env,PLAN_JOB_FILE:jobFile,PLAN_OUT:outFile},stdio:'ignore'});
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,300);
+  const winner={schema:1,branch:'main',head:h4,base:h3,mode:'changed',clean:true,testsPassed:true,recordedAt:new Date().toISOString()};
+  assert.ok(writeBaseline(baselineFile,winner),'concurrent writer advances baseline while verifier waits');
+  lock.release();
+  const waitStart=Date.now();while(!fs.existsSync(outFile)&&Date.now()-waitStart<5000)Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,25);
+  const result=JSON.parse(fs.readFileSync(outFile,'utf8'));
+  assert.ok(!result.recorded&&/changed concurrently/.test(result.reason),'waiter must re-read baseline under lock and reject CAS conflict');
+  assert.equal(readBaseline(baselineFile).head,h4);
+  try{child.kill();}catch{}
+ }finally{fs.rmSync(repo,{recursive:true,force:true});fs.rmSync(helperDir,{recursive:true,force:true});}
+});
 const group={id:'sample',commands:[['node','tests/sample.mjs']],coverage:{seed:[11],years:[5],mode:['challenge']}};const key=fingerprint(group,{input:'hash'},{node:'v1'}),text='PASS sample\n',digest=crypto.createHash('sha256').update(text).digest('hex');const receipt={schema:1,status:'passed',fingerprint:key,inputAfter:key,group:'sample',origin:{head:'fixture-head'},ended:new Date().toISOString(),elapsedMs:1,inputs:{input:'hash'},context:{node:'v1'},results:[{argv:group.commands[0],status:0,passed:true,log:'sample.log',logSha256:digest}]};
 test('receipt exact match; changed dependency/seed/config, failure, truncation, corrupt log and external are never reusable',()=>{const read=()=>text;assert.ok(reusable(receipt,group,key,read));assert.ok(!reusable(receipt,{...group,external:true},key,read));assert.ok(!reusable({...receipt,status:'failed'},group,key,read));assert.ok(!reusable({...receipt,origin:null},group,key,read));assert.ok(!reusable({...receipt,inputs:{input:'wrong'}},group,key,read));assert.ok(!reusable({...receipt,results:[]},group,key,read));assert.ok(!reusable(receipt,group,key,()=>text+'!'));assert.ok(!reusable(receipt,group,fingerprint(group,{input:'changed'},{node:'v1'}),read));assert.notEqual(key,fingerprint({...group,coverage:{...group.coverage,years:[1]}},{input:'hash'},{node:'v1'}));assert.notEqual(key,fingerprint(group,{input:'hash'},{node:'v2'}));});
 test('cache diagnostics: shared worktree cache, cold/warm timing, concurrent singleflight, isolation and corrupt/failed/context guards',()=>{
@@ -259,7 +299,7 @@ test('worker group covers T6.4 cache and CPU budget contracts; CPU diagnostics w
  const w=matrix.groups.find(g=>g.id==='worker');
  const commands=w.commands.map(c=>c[c.length-1]);
  for(const f of ['tests/t64-worker.test.mjs','tests/t64-cache.test.mjs','tests/cpu-budget.test.mjs'])assert.ok(commands.includes(f),'worker missing '+f);
- for(const f of ['tests/t64-cache.mjs','tests/cpu-budget.test.mjs','tools/shared-cache.mjs'])assert.ok(w.cacheInputs.includes(f),'worker cacheInputs missing '+f);
+ for(const f of ['tests/t64-cache.mjs','tests/cpu-budget.test.mjs','tools/shared-cache.mjs','tools/test-matrix.json'])assert.ok(w.cacheInputs.includes(f),'worker cacheInputs missing '+f);
  const warns=resultWarnings({mode:'changed',reuseAllowed:true,metrics:{cacheEligibleGroups:1,cacheEligibleSeconds:1,cacheHitRate:1},summaries:[],history:[],flightWaitMs:0,executedMs:100,flightTimeouts:0,cpuWaitMs:6000,cpuBudget:{slots:8,physical:4}});
  const codes=warns.map(x=>x.code);
  assert.ok(codes.includes('cpu-budget-contention'));assert.ok(codes.includes('cpu-budget-overcommit'));
