@@ -2,12 +2,12 @@
 // recipes and existing oracle remain unchanged. Fixed expected amounts are
 // design facts, not values copied from the just-mutated production rules.
 import {ZERO,snap,diffSnap,sameSnap,observeJob} from './economy-accounting.mjs';
-function observeHGather(sim,rule,fn,v,b,rest=[]){
+function observeHGather(sim,rule,fn,v,b,rest=[],fixedLimit=null){
  const key=sim.year*4+sim.seasonIndex,read=()=>sim.resources.forestForage?.key===key?{...sim.resources.forestForage.used}:{};
  const old=read(),before=snap(sim),rec=new Map(sim.treeRecords.map(t=>[t.id,t.cell]));
  const allowed=new Set(sim.forestTrees(b)),m=sim.p2.nonToolYieldMult(v,b),cells=u=>{const c=new Map();for(const [id,n] of Object.entries(u)){const k=rec.get(+id);if(k!==undefined)c.set(k,(c.get(k)||0)+n)}return c};
  const c0=cells(old),avail=new Map();for(const id of allowed){const c=rec.get(id);avail.set(c,(avail.get(c)||0)+Math.max(0,.5-(old[id]||0)))}
- const quota=[...avail].reduce((s,[c,n])=>s+Math.min(n,Math.max(0,1-(c0.get(c)||0))),0),want=Math.min(m,quota);
+ const quota=[...avail].reduce((s,[c,n])=>s+Math.min(n,Math.max(0,1-(c0.get(c)||0))),0),want=Math.min(fixedLimit??m,quota);
  const ok=fn.apply(rule,[v,b,...rest]),now=read(),actual=diffSnap(before,snap(sim)),expected={...ZERO(),food:want};
  let used=0,sourceOK=true;const c1=cells(now);for(const id of new Set([...Object.keys(old),...Object.keys(now)])){const a=old[id]??0,z=now[id]??0,d=z-a;sourceOK&&=rec.has(+id)&&Number.isFinite(a)&&Number.isFinite(z)&&a>=0&&z>=0&&z<=.5+1e-7&&d>=-1e-7&&(d<=1e-7||allowed.has(+id));used+=d}
  sourceOK&&=[...c1.values()].every(n=>n<=1+1e-7)&&Math.abs(used-want)<2e-6&&!!ok===(want>1e-7);
@@ -22,6 +22,32 @@ export function observeHJob(sim,type,rule,fn,v,b,rest=[]){
  const expected=ok?{...ZERO(),...(type==='woodcutter'?{wood:-1,firewood:+(8*m).toFixed(2)}:{wood:1})}:ZERO();
  const sourceOK=type!=='lumber'||(!ok?(!live||!sim.removedTrees.has(id)):live&&sim.removedTrees.has(id)&&sim.stumps.has(id));
  return {ok,actual,expected,sourceOK,matched:sameSnap(actual,expected,2e-6)&&sourceOK,multiplier:m};
+}
+// Candidate only: each fish batch is one whole unit from one currently
+// owned water cell. The oracle checks the raw world ledger before and after,
+// not the just-produced amount or a hut-local counter. Geometry/claim ownership
+// is provided by the native claim function, independent of season accounting.
+export function observeUnifiedFoodJob(sim,type,rule,fn,v,b,rest=[]){
+ if(type==='gather')return observeHGather(sim,rule,fn,v,b,rest,1);
+ if(type!=='fisher')return observeHJob(sim,type,rule,fn,v,b,rest);
+ const key=sim.year*4+sim.seasonIndex,read=()=>sim.resources.fisheryForage?.key===key?{...sim.resources.fisheryForage.used}:{};
+ const old=read(),before=snap(sim),width=Math.max(...sim.grid.map(t=>t.x))+1;
+ const cell=t=>String(t.z*width+t.x),valid=new Set(sim.grid.filter(t=>t.type==='water').map(cell));
+ const raw=h=>new Set(sim.grid.filter(t=>t.type==='water'&&Math.hypot(t.wx-h.x,t.wz-h.z)<=4.5+1e-9).map(cell));
+ const claimed=new Set(sim.buildings.filter(h=>h!==b&&!h.removed&&h.type==='fisher'&&h.id<b.id).flatMap(h=>[...raw(h)])),owned=new Set([...raw(b)].filter(k=>!claimed.has(k)));
+ const adjacent=sim.footprintCells('fisher',b.x,b.z,b.rot||0).some(t=>t&&sim.grid.some(q=>q.type==='water'&&Math.abs(q.x-t.x)+Math.abs(q.z-t.z)===1));
+ const want=adjacent&&owned.size>=3&&[...owned].some(k=>!old[k])?1:0,lotIds=new Set(sim.groundLots.map(l=>l.id));
+ const ok=fn.apply(rule,[v,b,...rest]),after=read(),actual=diffSnap(before,snap(sim)),expected={...ZERO(),food:want};
+ let spent=0,sourceOK=true;
+ for(const k of new Set([...Object.keys(old),...Object.keys(after)])){
+  const a=old[k]??0,z=after[k]??0,d=z-a;
+  sourceOK&&=valid.has(k)&&[0,1].includes(a)&&[0,1].includes(z)&&d>=0&&(d===0||owned.has(k));
+  spent+=d;
+ }
+ const lots=sim.groundLots.filter(l=>!lotIds.has(l.id));
+ sourceOK&&=lots.length===want&&lots.every(l=>l.kind==='food'&&l.foodKind==='protein'&&l.amount===1&&!l.leather);
+ sourceOK&&=spent===want&&!!ok===!!want;
+ return {ok,actual,expected,sourceOK,matched:sourceOK&&sameSnap(actual,expected,2e-6),multiplier:1,sourceUsed:spent};
 }
 // Observe already executed native actor branches, never invoke work ourselves.
 // Research starts with no tools; all deliberate raw-resource clearing finishes
