@@ -355,6 +355,29 @@
       }
     },
     {
+      "id": "arena",
+      "seconds": 6,
+      "commands": [
+        [
+          "node",
+          "tests/arena.mjs"
+        ]
+      ],
+      "coverage": {
+        "seed": [
+          11
+        ],
+        "mode": [
+          "public resident JSONL",
+          "partial sequential actions",
+          "bounded event advance",
+          "snapshot exact replay",
+          "cold CLI equivalence",
+          "road quote/payment"
+        ]
+      }
+    },
+    {
       "id": "persistence",
       "seconds": 12,
       "commands": [
@@ -1215,6 +1238,7 @@
     "architecture-isolation",
     "industry-graph",
     "api",
+    "arena",
     "persistence",
     "snapshot",
     "site",
@@ -1312,7 +1336,16 @@
     },
     {
       "match": "^src/14c-p2-fisher\\.js$",
-      "groups": ["budget","economy-quick","labor-ledger","api","persistence","site","browser-inspector","browser-food"],
+      "groups": [
+        "budget",
+        "economy-quick",
+        "labor-ledger",
+        "api",
+        "persistence",
+        "site",
+        "browser-inspector",
+        "browser-food"
+      ],
       "reason": "fishery geometry, actual seasonal cell spend, native saves and visible stats"
     },
     {
@@ -1402,7 +1435,8 @@
         "snapshot",
         "persistence",
         "api",
-        "browser-save"
+        "browser-save",
+        "arena"
       ],
       "reason": "snapshot contract"
     },
@@ -1462,7 +1496,8 @@
         "site",
         "zero-start",
         "browser-management",
-        "browser-controls"
+        "browser-controls",
+        "arena"
       ],
       "reason": "GameAPI contract and UI adapters"
     },
@@ -1610,7 +1645,8 @@
         "api",
         "snapshot",
         "site",
-        "browser-management"
+        "browser-management",
+        "arena"
       ],
       "reason": "GameAPI experiment wrapper"
     },
@@ -2246,6 +2282,13 @@
         "selector"
       ],
       "reason": "industry graph"
+    },
+    {
+      "match": "^(experiments/(arena|play-session|play-cli)\\.mjs|tests/arena\\.mjs|experiments/fixtures/arena-v1\\.json)$",
+      "groups": [
+        "arena"
+      ],
+      "reason": "resident public JSONL and old CLI replay contract; short only"
     }
   ],
   "knownTopLevelSource": [
@@ -2317,6 +2360,7 @@
     "architecture-isolation",
     "industry-graph",
     "api",
+    "arena",
     "persistence",
     "snapshot",
     "site",

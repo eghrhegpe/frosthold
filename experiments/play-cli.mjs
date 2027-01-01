@@ -3,15 +3,17 @@
 // 用法见 help 或 docs/game-api-and-autonomous.md。
 import fs from 'node:fs';
 import { bootGame } from './game-api.mjs';
+import { compactStatus, replay } from './play-session.mjs';
 
 const argv = process.argv.slice(2);
-let file = null, seedOverride = null, siteLimitOverride = null;
+let file = null, seedOverride = null, siteLimitOverride = null, tutorialOff = false;
 const rest = [];
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--file') { file = argv[++i]; continue; }
   if (a.startsWith('--file=')) { file = a.slice(7); continue; }
   if (a.startsWith('--seed=')) { seedOverride = Number(a.slice(7)); continue; }
+  if (a === '--tutorial=off') { tutorialOff = true; continue; }
   if (a.startsWith('--sites=')) { siteLimitOverride = Number(a.slice(8)); continue; }
   rest.push(a);
 }
@@ -22,7 +24,7 @@ function usage(exitCode = 1) {
   console.log(`用法: node experiments/play-cli.mjs --file <state.json> <command> [args]
 
 观察与规则:
-  init [--seed=11]                 新建真实世界存档并写入状态文件
+  init [--seed=11] [--tutorial=off]                 新建真实世界存档并写入状态文件
   status                           关键经营状态摘要
   observe                          完整 GameAPI.observe()（库存/产能/风险/建筑）
   legal [--sites=N]                列出当前合法动作（含锁定、材料缺口、选址）
@@ -77,30 +79,6 @@ function commitAction(api, state, action, label) {
   writeState(state);
   return { ...r, observation: compactStatus(api) };
 }
-function compactStatus(api) {
-  const o = api.observe();
-  const ex = api.explain();
-  return {
-    time: o.time, year: o.year, season: o.season, seasonTime: o.seasonTime,
-    population: o.population, resources: o.resources, needs: o.needs,
-    firewood: o.firewood, tools: o.tools, storage: o.storage, labor: o.labor,
-    production: o.production,
-    buildings: o.buildings.map(b => ({ id: b.id, type: b.type, label: b.label, x: b.x, z: b.z, progress: b.progress, active: b.active, priority: b.priority, staffLimit: b.staffLimit, maxJobs: b.maxJobs, jobLimit: b.jobLimit, crew: b.crew, status: b.status, stopAt: b.stopAt, crop: b.crop, fallow: b.fallow })),
-    issues: ex.issues || [], recentEvents: o.events.slice(-4),
-  };
-}
-function replay(api, state) {
-  for (let i = 0; i < (state.actions || []).length; i++) {
-    const a = state.actions[i];
-    if (a.type === 'step' || a.type === 'advance') {
-      const r = api.advance(Number(a.seconds));
-      if (!r.ok) throw new Error(`回放失败 @${i} ${a.type}: ${r.error}`);
-    } else {
-      const r = api.execute(a);
-      if (!r.ok) throw new Error(`回放失败 @${i} ${a.type}: ${r.error}`);
-    }
-  }
-}
 function parseOnOff(v) {
   if (v === 'on' || v === '1' || v === 'true') return true;
   if (v === 'off' || v === '0' || v === 'false') return false;
@@ -122,15 +100,15 @@ if (cmd === 'reset') {
 
 if (cmd === 'init') {
   const seed = Number.isFinite(seedOverride) ? seedOverride : 11;
-  const { sim, api, worldSeed } = bootGame(seed);
-  const state = { format: 'tianyuan-play-cli-v2', seed, worldSeed, actions: [], history: [] };
+  const { sim, api, worldSeed } = bootGame(seed, tutorialOff?{tutorial:false}:{});
+  const state = { format: 'tianyuan-play-cli-v2', seed, worldSeed, ...(tutorialOff?{tutorial:false}:{}), actions: [], history: [] };
   writeState(state);
   console.log(JSON.stringify({ ok: true, file, seed, worldSeed, status: compactStatus(api), observation: api.observe() }, null, 2));
   process.exit(0);
 }
 
 const state = readState();
-const { sim, api } = bootGame(state.worldSeed ?? state.seed ?? 11);
+const { sim, api } = bootGame(state.worldSeed ?? state.seed ?? 11, state.tutorial===false?{tutorial:false}:{});
 replay(api, state);
 
 if (cmd === 'fork') {
