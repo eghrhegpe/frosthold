@@ -587,7 +587,7 @@ def scenario(pw, url):
             sites: F.roadJobs.map(j => [j.x, j.z]), buildings: F.buildings.map(b => b.id)};
         }""")
         from audit import choose_build_card
-        choose_build_card(page, "road", "land")
+        choose_build_card(page, "road", "logistics")
         if page.locator('#pageClose').is_visible():
             page.click('#pageClose'); page.wait_for_timeout(150)
         page.wait_for_timeout(180)
@@ -616,7 +616,7 @@ def scenario(pw, url):
               {"mode": mode_road, "preview": preview_status, "mid": mid, "cancelled": cancelled})
 
         # 第二次拖拽真实提交并验证施工队列与完工通车
-        choose_build_card(page, "road", "land")
+        choose_build_card(page, "road", "logistics")
         if page.locator('#pageClose').is_visible():
             page.click('#pageClose'); page.wait_for_timeout(150)
         page.wait_for_timeout(180)

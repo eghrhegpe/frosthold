@@ -295,10 +295,10 @@
  [data-quick-page=land] .quickIcons small{font-size:15px;color:#ffe0a0}
 
  /* 建造：两列大卡片，分类做成分段页签 */
- [data-quick-page=build] .buildTabs{gap:4px;padding:2px 2px 9px;margin-bottom:0}
+ [data-quick-page=build] .buildTabs{gap:5px;padding:2px 2px 9px;margin-bottom:0;scroll-snap-type:x mandatory}
  [data-quick-page=build] .buildTabs button{
-  min-height:56px;border-radius:12px;padding:4px 0;font-size:12px;gap:3px;
-  background:#1a3433;border-color:#33504d;color:#b9cec5;
+  flex:0 0 76px;min-width:76px;min-height:56px;border-radius:12px;padding:4px 0;font-size:12px;gap:3px;
+  background:#1a3433;border-color:#33504d;color:#b9cec5;scroll-snap-align:center;
  }
  [data-quick-page=build] .buildTabs button[aria-pressed=true]{background:linear-gradient(180deg,#5e4d30,#40341f);border-color:#d9ae66;color:#ffe3ae}
  [data-quick-page=build] .quickIcons{grid-template-columns:1fr;gap:6px;padding:2px}
@@ -390,3 +390,7 @@
 #inspect .speciesLabel b{font-size:13.5px}
 #inspect .speciesLabel small,#inspect .speciesData small{font-size:11px}
 #inspect .speciesData b{font-size:13px}
+
+/* 建造分类滑动栏：左右可滑，活动页签自动居中 */
+[data-quick-page=build] .buildTabs{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+[data-quick-page=build] .buildTabs::after{content:"";flex:0 0 2px}
