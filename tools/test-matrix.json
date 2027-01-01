@@ -165,6 +165,10 @@
       "commands": [
         [
           "node",
+          "tests/challenge-contracts.test.mjs"
+        ],
+        [
+          "node",
           "tests/core.mjs",
           "--lesson30"
         ]
@@ -1446,6 +1450,14 @@
         "core"
       ],
       "reason": "core regression suite edits"
+    },
+    {
+      "match": "^tests/(challenge-contracts(\\.test)?\\.mjs|challenge_golden\\.meta\\.json)$",
+      "groups": [
+        "challenge-contract",
+        "core"
+      ],
+      "reason": "current challenge evidence and immutable historical replay contract"
     },
     {
       "match": "^tests/(golden\\.json|challenge_golden\\.json)$",
