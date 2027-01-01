@@ -48,17 +48,27 @@ Frosthold 的测试把三类知识混在了一起：
 | `tests/test-plan.mjs` | 38/38 |
 | `tests/core.mjs --serial-core` | **521/524**（约 190s，426 次 boot） |
 
-合并最新主干 `5052a72` 后重建（83 modules、865456 bytes）并复跑：上述聚焦测试全部通过，完整 `economy-conservation` 通过，`core --serial-core` 为 **521/524**（185.6s，426 次 boot），失败项仍是下面三项。
+合并最新主干 `5052a72` 后的原始复跑：上述聚焦测试全部通过，完整 `economy-conservation` 通过，`core --serial-core` 为 **521/524**（185.6s，426 次 boot），失败项是 T6.4a、T6.4 五年挑战、T9.5 狩猎小屋；在 `0976e33` 基线复跑为 **520/524**（旧 T9.2 还额外失败）。方向 02 本身把旧 T9.2 修到通过，未改生产规则。
 
-失败的三项是 T6.4a、T6.4 五年挑战、T9.5 狩猎小屋。已在同提交 `0976e33` 的独立 worktree 上复跑基线 core：**520/524**，同样只有这三项失败（旧 T9.2 还额外失败）。因此这三项是基线既有失败，不是本改动引入；本改动把旧 T9.2 修到通过。
+### 合并后的根因修复（2027-01-01）
 
-`core.mjs` 的总耗时（约 190s）与基线（约 200s，含噪声）相当，未测到加速；本改动的收益是删除 120 次交付循环、扩大 T10.1 组合覆盖、让调平衡不再被迫改机制测试。
+后续定位到三项失败来自 `924e979` 的林食单格上限（每树 0.75、每林格 1）：它未验证长期平衡，导致五年挑战种子 11 从 `pop 20 / won true / dry 0` 退化为 `pop 17 / won false / dry 56.35`。已回退该提交（详见 `docs/forest-food-capacity.md`），恢复每树每季 1.5 的共享账本；T9.5 夹具在每个观测批次前清空本季共享账本，只验证狩猎配方、夏冬一致与清林停产；T10.5 继续验证共享额度。合并后重建并回归：
+
+| 测试 | 合并后结果 |
+| --- | --- |
+| `tests/balance-contracts.mjs` | 6/6 |
+| `tests/gather-speed.mjs` | 11/11 |
+| `tests/forest-food-visibility.mjs` | 4/4 |
+| `tests/test-plan.mjs` | 37/37（回退移除了已删除的 `forest-food-capacity` 合约项） |
+| `tests/core.mjs` | **524/524**（178.2s，426 次 boot；包含 T6.4a/T6.4/T9.2/T9.5） |
+
+`core.mjs` 的总耗时与基线相当，未测到加速；本改动的收益是删除 120 次交付循环、扩大 T10.1 组合覆盖、让调平衡不再被迫改机制测试，并恢复了被未验证林食上限破坏的挑战基线。
 
 ## 复现
 
 ```bash
-cd /home/user/frosthold/_worktrees/ui-quick-wins
-node build.mjs                    # 修改 src 后需要；当前测试只改 tests/tools
+cd /home/user/frosthold
+node build.mjs                    # 修改 src 后需要；仅改 tests/tools 可跳过
 node tests/balance-contracts.mjs
 node tests/tool-coverage.mjs
 node tests/gather-speed.mjs
@@ -69,14 +79,15 @@ node tests/woodcutter-speed.mjs
 node tests/tool-wear-actions.mjs
 node tests/economy-conservation.mjs --quick
 node tests/test-plan.mjs
-node tests/core.mjs --serial-core
+node tests/core.mjs
 ```
 
 ## 需要重点审查的位置与未解决风险
 
 - `tests/core.mjs` T9.2/T10.1/T56.1/T62.x：改动集中在这些块；T9.2 用三个新局换取干净夹具（boot 数从 424 增到 426），但不再依赖前一局残留的工人状态。
 - `tests/core.mjs` T10.1 只验证 `planMult()` 计划效率公式；真实执行、冻结覆盖与交付边界的测试仍在 `tests/tool-coverage.mjs`，不要把它当执行覆盖率测试。
-- T9.5 的 `d2` 第二次交付仍出现半批（1.5 蛋白/0.6 皮革），T6.4 挑战仍与 `challenge_golden.json` 不一致；基线同样失败，本轮未修，不要误认为方向 02 回归。
+- T9.5 夹具主动清空本季林食账本，只验证完整批次配方与清林停产；共享额度耗尽/部分批次由 T10.5 和 `tests/forest-food-visibility.mjs` 覆盖。
+- 林食单格上限已回退；若未来重新引入，必须先满足 `docs/forest-food-capacity.md` 中的三挑战种子与完整 core 门槛，不能只重录 golden。
 - `tests/core.mjs` 土地工具预检：跟随远端新 UI 只检查图标/标签/计数/说明文案，不再检查已移除的 `actions` 字段；按钮行为由 `tests/scenarios/s45_unified_demolish.py` 浏览器场景验收。
 - `treeSpecies` 出材、树苗季节长度仍未纳入 `BALANCE`；若后续要集中这些值，需要先通过公开 sim 读取或新增契约导出，不应直接猜。
 - `src/12-p2-tools.js` 顶部注释仍写工具倍率“只乘产出”，与实际“只影响速度”不一致；生产代码本轮冻结，未改。
