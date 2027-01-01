@@ -247,12 +247,13 @@ function placeBlockReason(type,x,z,rot){
  const kind=buildingSpaceKind(type);
  for(const t of cells){const why=spaceCompatReason(kind,t);if(why)return why}
  if(cells.some(t=>t.x===Math.floor(depotCenter.x+HALF_W)&&t.z===Math.floor(depotCenter.z+HALF_H)))return '这里被中央堆场占用';
- const sealWhy=depotSealReason(type,x,z,rot,cells);if(sealWhy)return sealWhy;
  if(type==='mill'&&!cells.some(c=>grid.some(t=>t.type==='water'&&Math.abs(t.x-c.x)+Math.abs(t.z-c.z)===1)))return '水磨需要紧邻水域';
  if(type==='gather'&&forestHabitatCount(x,z)<3)return '采集小屋需要附近有至少 3 片森林';
  let heights=cells.map(c=>c.y);
  if(Math.max(...heights)-Math.min(...heights)>.42)return '地面坡度过大（高差超过 0.42）';
  if(p2.placeRules[type]&&!p2.placeRules[type](x,z,rot,cells))return type==='mine'?'需要靠近岩石或已清理的岩格':type==='stonePit'?'此处地下石料已耗尽':'选址不满足该建筑的条件';
+ // 堆场围死检查放最后：它是唯一需要连通性判定的规则，前面的廉价规则已经筛掉大多数候选。
+ const sealWhy=depotSealReason(type,x,z,rot,cells);if(sealWhy)return sealWhy;
  return '';
 }
 function canPlace(type,x,z,rot){return !placeBlockReason(type,x,z,rot)}

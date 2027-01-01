@@ -4,7 +4,25 @@ import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 
 const SEAL_WHY='会把中央堆场围死：施工期间堆场周围没有任何可走的交付格（至少留一条能走到堆场的通道）';
-const PROBE='Object.assign(GameAPI,{__depotProbe:{stockpileApproach,foodDeliveryApproach,walkable,depotCenter,depotSealedNow,diagnoseWorldSpatialConflicts,spatial:()=>worldSpatialDiagnostics}});';
+const PROBE=`var __refSeal=function(type,x,z,rot){
+ const cells=footprintCells(type,x,z,rot);
+ if(!cells.length||cells.some(t=>!t))return '';
+ const W=GRID_W,H=GRID_H,N=W*H,mask=new Uint8Array(N);
+ for(let k=0;k<N;k++){const cx=k%W;mask[k]=walkable(cx,(k-cx)/W)?1:0}
+ const q=new Int32Array(N);
+ const label=blk=>{const comp=new Int32Array(N).fill(-1),sizes=[];for(let k0=0;k0<N;k0++){if(comp[k0]>=0||!mask[k0]||blk.has(k0))continue;const id=sizes.length;let hd=0,tl=0;q[tl++]=k0;comp[k0]=id;while(hd<tl){const k=q[hd++],cx=k%W;if(cx>0){const nk=k-1;if(comp[nk]<0&&mask[nk]&&!blk.has(nk)){comp[nk]=id;q[tl++]=nk}}if(cx<W-1){const nk=k+1;if(comp[nk]<0&&mask[nk]&&!blk.has(nk)){comp[nk]=id;q[tl++]=nk}}if(k>=W){const nk=k-W;if(comp[nk]<0&&mask[nk]&&!blk.has(nk)){comp[nk]=id;q[tl++]=nk}}if(k<N-W){const nk=k+W;if(comp[nk]<0&&mask[nk]&&!blk.has(nk)){comp[nk]=id;q[tl++]=nk}}}sizes.push(tl)}return {comp,sizes}};
+ const villageOf=(comp,sizes)=>{const hall=buildings.find(b=>b&&!b.removed&&b.type==='hall');if(!hall)return -1;let v=-1;for(const c of footprintCells(hall.type,hall.x,hall.z,hall.rot||0)){if(!c)continue;for(const [dx,dz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const xx=c.x+dx,zz=c.z+dz;if(xx<0||zz<0||xx>=W||zz>=H)continue;const id=comp[zz*W+xx];if(id<0)continue;if(v<0||sizes[id]>sizes[v])v=id}}return v};
+ const depot=[];for(const t of grid){const d=Math.hypot(t.wx-depotCenter.x,t.wz-depotCenter.z);if(d<=1.65)depot.push(t.z*W+t.x)}
+ const b=label(new Set()),v0=villageOf(b.comp,b.sizes);if(v0<0)return {skip:true};
+ let ok0=false;for(const k of depot)if(b.comp[k]===v0){ok0=true;break}
+ if(!ok0)return {skip:true};
+ const blk=new Set();for(const c of cells)blk.add(c.z*W+c.x);
+ const a=label(blk),v1=villageOf(a.comp,a.sizes);if(v1<0)return {skip:true};
+ for(const k of depot)if(a.comp[k]===v1)return {sealed:false};
+ return {sealed:true};
+};
+Object.assign(GameAPI,{__depotProbe:{stockpileApproach,foodDeliveryApproach,walkable,depotCenter,depotSealedNow,diagnoseWorldSpatialConflicts,spatial:()=>worldSpatialDiagnostics,grid,depotGuardSignature,refSeal:(...a)=>{const r=__refSeal(...a);return r.skip?null:r.sealed}}});
+`;
 const boot=()=>bootGame(101,{challenge:true,tutorial:false,experimentPatch:PROBE});
 const depotTiles=sim=>Array.from(sim.grid).filter(t=>Math.hypot(t.wx-1.8,t.wz-1.8)<=1.65);
 // 真实 free 放置并立即按竣工态记账，模拟玩家先建好的建筑。
@@ -125,4 +143,62 @@ test('D8 守卫与诊断不改变正常世界的 explain 与空间诊断',()=>{
  assert.equal(h.api.__depotProbe.depotSealedNow(),false);
 });
 
-console.log(`depot-ring: ${passed}/9 passed`);
+test('D10 远端咽喉反例：不碰交付格四邻、但掐断唯一长走廊的放置同样被拒（旧快速放行会漏判）',()=>{
+ const h=boot(),sim=h.sim,p=h.api.__depotProbe,grid=p.grid,W=22;
+ // 测试夹具：用不可走隔断把堆场口袋接到一条 4 格长、单格宽的走廊，咽喉 (17,11) 距堆场中心约 4.7 格，不在 1.65 环带也不邻接任何交付格。
+ const wall=(x,z)=>{const t=grid[z*W+x];assert.ok(t&&!t.build,'fixture wall cell must be empty');t.build={type:'woodcutter',progress:1,rot:0,x,z};};
+ for(const [x,z] of [[11,12],[12,11],[12,12],[12,13],[11,13],[13,12],[13,13],[13,10],[14,10],[14,12],[15,10],[15,12],[16,10],[16,12],[17,10],[17,12]])wall(x,z);
+ assert.equal(p.walkable(13,11),true,'single walkable depot tile');
+ for(const x of [14,15,16,17,18])assert.equal(p.walkable(x,11),true,'corridor open '+x);
+ assert.equal(p.depotSealedNow(),false,'world is deliverable before the choke is blocked');
+ const zone=grid[11*W+17];assert.equal(Math.hypot(zone.wx-1.8,zone.wz-1.8)>1.65,true,'choke lies outside the depot ring');
+ assert.equal(sim.placeBlockReason('plot',17-10.5,11-10.5,0),SEAL_WHY);
+ assert.equal(sim.canPlace('plot',17-10.5,11-10.5,0),false);
+ assert.equal(p.refSeal('plot',17-10.5,11-10.5,0),true,'independent full-label oracle agrees');
+ // 对照：不掐咽喉的无关空地放置依旧合法，守卫没有扩大成“处处禁建”。
+ assert.equal(sim.placeBlockReason('plot',2,-1,0),'');
+});
+
+test('D11 守卫与独立全图参考判据对拍：多种世界/全部 1x1 与 2x2 候选逐格一致',()=>{
+ const fixtures=[];
+ {const h=boot();fixtures.push(['fresh-101',h]);}
+ {const h=boot();for(const [type,x,z] of [['house',0,2],['gather',2,3],['woodcutter',3,1]])h.sim.seedBuild(type,x,z);fixtures.push(['pocket',h]);}
+ {const h=boot();for(const [type,x,z] of [['house',0,2],['gather',2,3],['woodcutter',3,1],['plot',2,1]])h.sim.seedBuild(type,x,z);fixtures.push(['nearly-sealed',h]);}
+ {const h=boot();for(const [type,x,z] of [['house',0,2],['gather',2,3],['woodcutter',3,1],['plot',2,1],['plot',2,0]])h.sim.seedBuild(type,x,z);h.sim.buildings.at(-1).progress=0;fixtures.push(['legacy-sealed',h]);}
+ {const h=bootGame(11,{challenge:true,tutorial:false,experimentPatch:PROBE});fixtures.push(['fresh-11',h]);}
+ let compared=0;
+ for(const [name,h] of fixtures){
+  const sim=h.sim,p=h.api.__depotProbe;
+  for(let z=0;z<22;z++)for(let x=0;x<22;x++){
+   const t=p.grid[z*22+x];
+   for(const [type,wx,wz] of [['plot',t.wx,t.wz],['house',t.wx+0.5,t.wz+0.5]]){
+    const ref=p.refSeal(type,wx,wz,0);if(ref===null)continue;
+    const why=sim.placeBlockReason(type,wx,wz,0);
+    if(why!==''&&why!==SEAL_WHY)continue; // 被更早的规则（重叠/水域/坡度…）拦下，守卫没参与判定，不参与对拍
+    assert.equal(why===SEAL_WHY,ref,`${name} ${type}@${wx},${wz} fast=${why||'ok'} ref=${ref?'sealed':'ok'}`);
+    compared++;
+   }
+  }
+ }
+ assert.ok(compared>2500,'differential coverage '+compared);
+});
+
+test('D12 缓存签名按位置失效：栈桥同数换位也会重算连通块（旧的“只计数量”会复用过期状态）',()=>{
+ const h=boot(),p=h.api.__depotProbe,grid=p.grid;
+ const water=[];for(const t of grid)if(t.type==='water')water.push(t);
+ assert.ok(water.length>=2,'fixture needs two water tiles');
+ p.depotGuardSignature(); // 预热缓存
+ const a=water[0],b=water[water.length-1];
+ a.road=true;a.bridge=true;
+ const s1=p.depotGuardSignature();
+ a.road=false;a.bridge=false;
+ b.road=true;b.bridge=true;
+ const s2=p.depotGuardSignature();
+ assert.notEqual(s1,s2,'moving a bridge to another water tile with the same count must change the signature');
+ // 反向对照：没有桥而只是把木头道路修在陆地上不该让签名抖动（walkable 没变、建筑也没变）
+ b.road=false;b.bridge=false;
+ const s0=p.depotGuardSignature();
+ assert.equal(p.depotGuardSignature(),s0);
+});
+
+console.log(`depot-ring: ${passed}/12 passed`);

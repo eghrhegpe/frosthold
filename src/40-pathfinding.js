@@ -172,14 +172,7 @@ function depotGeometry(){
  Object.assign(DEPOT_GUARD,g);
  return DEPOT_GUARD;
 }
-function depotGuardSignature(){
- let h=(buildings.length*31+clearedRock.size)|0;
- for(const b of buildings)if(b)h=(h*31+(b.id*7+(b.removed?3:b.progress>=1?1:0)+(b.rot||0)*13))|0;
- // 桥只可能出现在水域格上：只扫水域列表，不再整图扫 484 格。
- let bridges=0;const water=depotGeometry().water;
- for(let i=0;i<water.length;i++)if(grid[water[i]].bridge)bridges++;
- return h*131+bridges;
-}
+function depotGuardSignature(){return depotGuardState()} // 兼容旧探针名（签名已内联进 depotGuardState 的校验）
 // 连通块标记：walkMask 是当前状态的 walkable 位图，blockStamp 用时间戳数组标候选占地（≤9 格），
 // 内层循环只碰类型化数组，不再反复调用 walkable()/Set.has()。
 function depotLabelComponents(comp,q,mask,W,H,blockStamp,stamp){
@@ -212,16 +205,60 @@ function depotVillageComp(comp,sizes,W,H){
  }
  return village;
 }
+// 签名单独放小函数，避免把热路径糊进大函数导致优化器放弃内联。
+var DEPOT_SIG_A=0,DEPOT_SIG_B=0;
+function depotComputeSignature(){
+ let ha=(buildings.length*31+131)|0,hb=0;
+ for(let i=0;i<buildings.length;i++){
+  const q=buildings[i];if(!q)continue;
+  const px=Math.round(q.x*4)|0,pz=Math.round(q.z*4)|0,fl=(q.rot||0)*13+(q.removed?3:q.progress>=1?1:0);
+  ha=(Math.imul(ha,31)+q.id*7)|0;hb=(Math.imul(hb,131)+q.id)|0;
+  ha=(Math.imul(ha,31)+(px*64+pz))|0;hb=(Math.imul(hb,131)+(px*31+pz))|0;
+  ha=(Math.imul(ha,31)+fl)|0;hb=(Math.imul(hb,131)+fl*3)|0;
+ }
+ for(const k of clearedRock){ha=(Math.imul(ha,31)+k*17+3)|0;hb=(Math.imul(hb,131)+k*7)|0;}
+ const water=DEPOT_GUARD&&DEPOT_GUARD.water;let bridges=0;
+ for(let i=0;i<water.length;i++){const k=water[i];if(grid[k].bridge){bridges++;ha=(Math.imul(ha,31)+k*13+5)|0;hb=(Math.imul(hb,131)+k*11)|0;}}
+ ha=(Math.imul(ha,31)+bridges)|0;hb=(Math.imul(hb,131)+bridges*17)|0;
+ DEPOT_SIG_A=ha;DEPOT_SIG_B=hb;
+}
+function depotGuardSignature(){const G=depotGeometry();depotComputeSignature();return DEPOT_SIG_A+'|'+DEPOT_SIG_B;}
 function depotGuardState(){
  const G=depotGeometry();
- const sig=depotGuardSignature();
- if(G.sig===sig&&G.comp)return G;
+ depotComputeSignature();
+ const ha=DEPOT_SIG_A,hb=DEPOT_SIG_B;
+ if(G.sigA===ha&&G.sigB===hb&&G.comp)return G;
  const W=GRID_W,H=GRID_H,N=W*H;
- if(!G.comp||G.comp.length!==N){G.comp=new Int32Array(N);G.mask=new Uint8Array(N);G.scratch=new Int32Array(N);G.q=new Int32Array(N);G.stampArr=new Int32Array(N);G.stamp=0;}
+ if(!G.comp||G.comp.length!==N){
+  G.comp=new Int32Array(N);G.mask=new Uint8Array(N);G.scratch=new Int32Array(N);G.q=new Int32Array(N);G.stampArr=new Int32Array(N);G.stamp=0;
+  G.anchorMark=new Uint8Array(N);G.anchors=[];
+  G.vRows=new Uint32Array(H);G.aRows=new Uint32Array(H);G.dRows=new Uint32Array(H);
+  G.blkRows=new Uint32Array(H);G.avail=new Uint32Array(H);G.front=new Uint32Array(H);G.nextRows=new Uint32Array(H);G.seen=new Uint32Array(H);G.tRows=new Uint32Array(H);
+ }
  for(let k=0;k<N;k++){const x=k%W;G.mask[k]=walkable(x,(k-x)/W)?1:0;}
  const sizes=depotLabelComponents(G.comp,G.q,G.mask,W,H,null,0);
  G.village=depotVillageComp(G.comp,sizes,W,H);
- G.sig=sig;
+ // 议事厅四周（含自身占地）的可走格 = 旧判据里“村庄连通块”的候选。正常世界它们全在村庄块内；
+ // 若出现落在别的块里的锚点（旧档口袋贴角），走全图重标兜底，保证与旧语义一致。
+ G.anchors=[];G.anchorMark.fill(0);G.complexHall=false;
+ const hall=buildings.find(b=>b&&!b.removed&&b.type==='hall');
+ if(hall)for(const c of footprintCells(hall.type,hall.x,hall.z,hall.rot||0)){
+  if(!c)continue;
+  for(const [dx,dz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+   const x=c.x+dx,z=c.z+dz;if(x<0||z<0||x>=W||z>=H)continue;
+   const k=z*W+x;if(!G.mask[k]||G.anchorMark[k])continue;
+   G.anchorMark[k]=1;G.anchors.push(k);
+   if(G.village>=0&&G.comp[k]!==G.village)G.complexHall=true;
+  }
+ }
+ // 行位图（每行 1 个 32 位字，位 x = 格 x）：村庄块、邻厅锚点、可交付格。
+ G.vRows.fill(0);G.aRows.fill(0);G.dRows.fill(0);
+ if(G.village>=0){
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const k=z*W+x;if(G.mask[k]&&G.comp[k]===G.village)G.vRows[z]|=1<<x;}
+  for(const k of G.anchors)if(G.comp[k]===G.village)G.aRows[(k/W)|0]|=1<<(k%W);
+  for(const k of G.depot)if(G.mask[k]&&G.comp[k]===G.village)G.dRows[(k/W)|0]|=1<<(k%W);
+ }
+ G.sigA=ha;G.sigB=hb;
  return G;
 }
 // 现状是否已经没有任何可走交付格连到村庄（旧存档读入后的真实状态；不依赖村民占位）。
@@ -230,6 +267,52 @@ function depotSealedNow(){
  if(village<0)return false;
  for(const k of G.depot)if(G.comp[k]===village)return false;
  return true;
+}
+// 全图重标后的精确判定（旧判据）：扣掉候选占地后重算连通块，看交付格是否落在与议事厅相邻的最大块里。
+function depotSealedLabeled(G,stamp,W,H){
+ const sizes=depotLabelComponents(G.scratch,G.q,G.mask,W,H,G.stampArr,stamp);
+ const after=depotVillageComp(G.scratch,sizes,W,H);
+ if(after<0)return false; // 放置后议事厅四周也不可走：无法判定，不拦截
+ for(const k of G.depot)if(G.scratch[k]===after)return false;
+ return true;
+}
+// 扣除开工占地后，从堆场交付格在原村庄块内做位图洪泛（每行 32 位：左右移位 + 相邻行按位或）。
+// 不碰交付格四邻也可能在远端掐断唯一走廊（割点不贴堆场），所以只按“占地是否落在原村庄块里”放行；
+// 碰到时洪泛到全部未封的邻厅锚点即可判定“仍是唯一邻厅块”，直接放行；
+// 只淹到一部分/淹完仍不全（有别的邻厅块要比较大小）才退回全图重标，保持与旧判据等价。
+function depotSealedAfter(G,stamp,W,H){
+ if(G.complexHall||W>31)return depotSealedLabeled(G,stamp,W,H);
+ const vRows=G.vRows,aRows=G.aRows,dRows=G.dRows,blk=G.blkRows,avail=G.avail,front=G.front,next=G.nextRows,seen=G.seen,tRows=G.tRows;
+ const fullMask=(1<<W)-1;
+ let remaining=0,anyF=false;
+ for(let z=0;z<H;z++){
+  const a=vRows[z]&~blk[z];avail[z]=a;
+  let t=aRows[z]&a;tRows[z]=t;
+  while(t){t&=t-1;remaining++}
+  const f=dRows[z]&a;front[z]=f;seen[z]=f;if(f)anyF=true;
+ }
+ if(!remaining)return false; // 议事厅周围能站人的格全被封：与旧判据一致放行
+ if(!anyF)return depotSealedLabeled(G,stamp,W,H);
+ // 起点本身若是邻厅锚点（交付格贴着议事厅），直接计入已覆盖。
+ for(let z=0;z<H;z++){let h=seen[z]&tRows[z];while(h){h&=h-1;remaining--}}
+ if(!remaining)return false;
+ for(let iter=0;iter<H+W+2;iter++){
+  let grew=false;
+  for(let z=0;z<H;z++){
+   const f=front[z];let n=((f<<1)|(f>>>1))&fullMask;
+   if(z>0)n|=front[z-1];if(z<H-1)n|=front[z+1];
+   n&=avail[z]&~seen[z];
+   next[z]=n;
+   if(n){
+    grew=true;seen[z]|=n;
+    let h=n&tRows[z];while(h){h&=h-1;remaining--}
+   }
+  }
+  if(!remaining)return false;
+  if(!grew)break;
+  for(let z=0;z<H;z++)front[z]=next[z];
+ }
+ return depotSealedLabeled(G,stamp,W,H);
 }
 // cells 由 placeBlockReason 传入（同一格列表不再重复算一遍）；独立调用时省略则自行展开。
 function depotSealReason(type,x,z,rot,cells=null){
@@ -240,14 +323,14 @@ function depotSealReason(type,x,z,rot,cells=null){
  let beforeOk=false;
  for(const k of G.depot)if(G.comp[k]===village){beforeOk=true;break}
  if(!beforeOk)return ''; // 旧存档现状已经围死：不再加码拦截
- const stamp=++G.stamp,blk=G.stampArr;let nearby=false;
- for(const c of cells){const k=c.z*W+c.x;blk[k]=stamp;if(G.near[k])nearby=true}
- if(!nearby)return ''; // 不碰交付格及其四邻：交付格的可达性不变
- const sizes=depotLabelComponents(G.scratch,G.q,G.mask,W,H,blk,stamp);
- const after=depotVillageComp(G.scratch,sizes,W,H);
- if(after<0)return ''; // 放置后议事厅四周也不可走：无法判定，不拦截
- for(const k of G.depot)if(G.scratch[k]===after)return '';
- return '会把中央堆场围死：施工期间堆场周围没有任何可走的交付格（至少留一条能走到堆场的通道）';
+ const stamp=++G.stamp,blk=G.stampArr;let touchesVillage=false;
+ G.blkRows.fill(0);
+ for(const c of cells){
+  const k=c.z*W+c.x;blk[k]=stamp;G.blkRows[c.z]|=1<<c.x;
+  if(G.mask[k]&&G.comp[k]===village)touchesVillage=true;
+ }
+ if(!touchesVillage)return ''; // 占地全在原村庄块之外：块内结构与邻厅块都不变
+ return depotSealedAfter(G,stamp,W,H)?'会把中央堆场围死：施工期间堆场周围没有任何可走的交付格（至少留一条能走到堆场的通道）':'';
 }
 function sendVillager(v,x,z,state,job=null,route=null){
  // A fresh assignment cannot inherit the old clock; same-cycle station moves carry a waypoint marker.
