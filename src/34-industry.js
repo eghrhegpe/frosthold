@@ -1,26 +1,13 @@
 // 产业知识：从各建筑已声明的 recipe（以及作物/原粮加工现有数据）自动构建投入产出关系，
 // 并按反向需求推导瓶颈。这里只读世界状态，不执行生产、不修改经济参数、也不构成建筑锁。
-const INDUSTRY_GROUPS={
- tools:{id:'tools',label:'工具产业',target:'tools',unit:'件'},
- food:{id:'food',label:'粮食产业',target:'food',unit:'口粮'},
- heating:{id:'heating',label:'供暖产业',target:'firewood',unit:'木柴'},
- clothes:{id:'clothes',label:'服装产业',target:'clothes',unit:'件'},
-};
-const INDUSTRY_RESOURCE_LABELS={food:'口粮',grain:'原粮',flour:'面粉',bread:'面包',vegetable:'蔬菜',protein:'蛋白',fruit:'水果',wood:'木材',firewood:'木柴',stone:'石料',ore:'铁矿石',tools:'工具',leather:'皮革',clothes:'成衣'};
-const INDUSTRY_EDIBLE=new Set(['food','grain','bread','vegetable','protein','fruit']);
-function industryRound(v){return Number.isFinite(v)?Math.round(v*100)/100:v;}
-function industryResourceLabel(id){return INDUSTRY_RESOURCE_LABELS[id]||id;}
-function industryRecipeOf(type){
- const def=buildingDefs[type];if(!def)return null;
- if(type==='plot'||type==='farm'){
-  const crop=typeof cropDefinitions!=='undefined'?cropDefinitions[DEFAULT_CROP_ID]:null;
-  if(!crop)return null;
-  const goods=crop.goods==='rawGrain'?'grain':(crop.foodKind||crop.goods);
-  return {inputs:{},outputs:{[goods]:Number(crop.yield)||0}};
- }
- if(!def.recipe)return null;
- return {inputs:{...(def.recipe.inputs||{})},outputs:{...(def.recipe.outputs||{})}};
+// 产业常量与纯拓扑计算（配方、生产者、依赖边与环）在 src/lib/industry-topology.mjs：
+// Node 测试直接 import 那个模块；build.mjs 把同一份源码内联进单文件作用域，
+// 所以浏览器与 Node 共用同一份实现，这里只保留读世界状态的装饰与推导。
+function industryCropContext(){
+ return {defs:buildingDefs,crops:typeof cropDefinitions!=='undefined'?cropDefinitions:null,
+  defaultCropId:typeof DEFAULT_CROP_ID!=='undefined'?DEFAULT_CROP_ID:'barley'};
 }
+function industryRecipeOf(type){return topologyRecipeOf(type,industryCropContext());}
 function industryStockOf(key){
  if(key==='tools')return Math.max(0,Number(resources.tools)||0);
  if(key==='ore')return Math.max(0,Number(resources.ore)||0);
@@ -61,20 +48,7 @@ function industryToolConsumerTypes(){
  const excluded=typeof P2_NO_TOOL_POST_TYPES!=='undefined'?new Set(P2_NO_TOOL_POST_TYPES):new Set();
  return [...types].filter(t=>buildingDefs[t]&&p2.jobs&&p2.jobs[t]&&!excluded.has(t));
 }
-function industryProducers(resource){
- const out=[];
- for(const type of Object.keys(buildingDefs)){
-  const recipe=industryRecipeOf(type);if(!recipe)continue;
-  let amount=0;
-  if(resource==='food'){
-   for(const [k,v] of Object.entries(recipe.outputs))if(INDUSTRY_EDIBLE.has(k))amount+=Number(v)||0;
-  }else{
-   amount=Number(recipe.outputs[resource])||0;
-  }
-  if(amount>0)out.push({type,amount,recipe});
- }
- return out;
-}
+function industryProducers(resource){return topologyProducers(resource,{defs:buildingDefs});}
 function industryDemand(spec){
  if(spec.id==='tools'){
   const t=productionTargets().tools;
@@ -95,46 +69,22 @@ function industryDemand(spec){
  return {stock,target,demand:Math.max(0,target-stock)};
 }
 function industryGraph(){
- const types=Object.keys(buildingDefs).filter(t=>industryRecipeOf(t));
- const resources=new Set(['tools','ore','wood','food','grain','flour','bread','firewood','leather','clothes','stone']);
- const nodes=[],edges=[];
- for(const type of types){
-  const recipe=industryRecipeOf(type);
-  const list=buildings.filter(b=>b&&!b.removed&&b.type===type);
-  nodes.push({id:type,label:buildingDefs[type].label,jobs:buildingDefs[type].jobs||0,
+ const topo=topologyGraph({...industryCropContext(),toolConsumerTypes:industryToolConsumerTypes(),wearLimit:typeof P2_TOOL_WEAR_LIMIT!=='undefined'?P2_TOOL_WEAR_LIMIT:40});
+ const nodes=topo.buildings.map(n=>{
+  const list=buildings.filter(b=>b&&!b.removed&&b.type===n.id);
+  return {id:n.id,label:n.label,jobs:n.jobs,
    built:list.filter(b=>b.progress>=1).length,pending:list.filter(b=>b.progress<1).length,
-   active:list.filter(b=>b.progress>=1&&b.active!==false).length,recipe});
-  for(const [res,qty] of Object.entries(recipe.inputs)){resources.add(res);edges.push({from:res,to:type,kind:'input',qty:industryRound(qty)});}
-  for(const [res,qty] of Object.entries(recipe.outputs)){resources.add(res);edges.push({from:type,to:res,kind:'output',qty:industryRound(qty)});}
- }
- for(const type of industryToolConsumerTypes()){
-  resources.add('tools');
-  edges.push({from:'tools',to:type,kind:'tool_use',qty:industryRound(1/(P2_TOOL_WEAR_LIMIT||40)),wearLimit:P2_TOOL_WEAR_LIMIT||40});
- }
- const resourceNodes=[...resources].sort().map(id=>{
+   active:list.filter(b=>b.progress>=1&&b.active!==false).length,recipe:n.recipe};
+ });
+ const resourceNodes=topo.resources.map(id=>{
   const supply=industryResourceSupply(id);
   return {id,label:industryResourceLabel(id),edible:INDUSTRY_EDIBLE.has(id),stock:industryRound(supply.stock),physicalStock:industryRound(supply.physicalStock)};
  });
  return {time:industryRound(typeof gameTime==='number'?gameTime:0),groups:Object.values(INDUSTRY_GROUPS).map(g=>({...g})),
-  resources:resourceNodes,buildings:nodes,edges,cycles:industryFindCycles()};
+  resources:resourceNodes,buildings:nodes,edges:topo.edges,cycles:topo.cycles};
 }
 function industryFindCycles(){
- const cycles=[],seen=new Set(),consumers=new Set(industryToolConsumerTypes());
- function visit(resource,path){
-  if(path.includes(resource)){
-   const start=path.indexOf(resource),cycle=[...path.slice(start),resource],key=cycle.join('>');
-   if(!seen.has(key)){seen.add(key);cycles.push(cycle);}
-   return;
-  }
-  if(path.length>8)return;
-  const next=[...path,resource];
-  for(const producer of industryProducers(resource)){
-   for(const input of Object.keys(producer.recipe.inputs))visit(input,next);
-   if(consumers.has(producer.type))visit('tools',next);
-  }
- }
- for(const g of Object.values(INDUSTRY_GROUPS))visit(g.target,[]);
- return cycles;
+ return topologyFindCycles({...industryCropContext(),toolConsumerTypes:industryToolConsumerTypes(),wearLimit:typeof P2_TOOL_WEAR_LIMIT!=='undefined'?P2_TOOL_WEAR_LIMIT:40});
 }
 function industryInfer(groupId='tools'){
  const spec=INDUSTRY_GROUPS[groupId];

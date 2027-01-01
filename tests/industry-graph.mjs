@@ -2,6 +2,7 @@
 // 运行：node build.mjs && node tests/industry-graph.mjs
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
+import { topologyGraph, topologyProducers, topologyRecipeOf } from '../src/lib/industry-topology.mjs';
 
 let passed = 0;
 function test(name, fn) {
@@ -221,6 +222,24 @@ test('IG9 教程关闭/跳过/文案变化不改变合法动作与世界模拟�
   // 同一 GameAPI 合法动作接口：Policy 也通过 legalActions/execute，而不是绕过合法性。
   const legal = b.api.legalActions({ type: 'build' }).actions.find(x => x.building === 'mine' && x.allowed);
   assert.ok(legal, '合法矿场动作可直接执行');
+});
+
+test('IG10 纯拓扑模块与打包单 HTML 内的产业图/recipe/生产者逐项一致', () => {
+  const { sim, api } = boot();
+  const ctx = { defs: sim.buildingDefs, crops: sim.cropDefinitions, defaultCropId: 'barley', toolConsumerTypes: sim.industryToolConsumerTypes(), wearLimit: 40 };
+  const bundled = JSON.parse(JSON.stringify(api.industry.graph()));
+  const topo = topologyGraph(ctx);
+  assert.deepEqual(topo.buildings.map(n => [n.id, n.label, n.jobs, n.recipe]), bundled.buildings.map(n => [n.id, n.label, n.jobs, n.recipe]), '节点/配方一致');
+  assert.deepEqual(topo.edges, bundled.edges, '依赖边一致');
+  assert.deepEqual(topo.cycles, bundled.cycles, '循环一致');
+  assert.deepEqual(topo.resources, bundled.resources.map(r => r.id), '资源集合一致');
+  for (const type of Object.keys(sim.buildingDefs)) {
+    assert.equal(JSON.stringify(topologyRecipeOf(type, ctx)), JSON.stringify(sim.industryRecipeOf(type)), 'recipe: ' + type);
+  }
+  for (const res of ['tools', 'ore', 'wood', 'food', 'grain', 'bread', 'flour', 'firewood', 'clothes', 'stone', 'leather']) {
+    const pick = list => JSON.stringify((list || []).map(p => [p.type, p.amount, p.recipe]));
+    assert.equal(pick(topologyProducers(res, { defs: sim.buildingDefs })), pick(sim.industryProducers(res)), 'producers: ' + res);
+  }
 });
 
 console.log(`INDUSTRY-SUMMARY: ${passed} passed`);

@@ -32,7 +32,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { inputIdentity, selectParallel, runRows, sealReceipt, validateReceipt, startT64, sha256, seeds as challengeSeeds } from './t64-worker.mjs';
 import { fileURLToPath } from 'node:url';
-import { listSourceModules, readSourceModule } from '../tools/src-modules.mjs';
+import { listSourceModules, readSourceModule, inlineSourceModule } from '../tools/src-modules.mjs';
 
 const suiteStart = performance.now();
 const corePath = fileURLToPath(import.meta.url);
@@ -655,7 +655,7 @@ const VALID_STATES = new Set(['idle','toPickup', 'toWork', 'working', 'toBuild',
     // 模块顺序与 build.mjs / bloat-report / verify_event_catalog 共用 tools/src-modules.mjs
     // （顶层 *.js 排序，src/buildings/** 整组插在 10 与 11 之间）。
     const parts = listSourceModules(srcDir);
-    const fromSrc = parts.map(f => readSourceModule(srcDir, f)).join('');
+    const fromSrc = parts.map(f => inlineSourceModule(readSourceModule(srcDir, f))).join('');
     check('T0.1 ' + path.basename(htmlPath) + ' matches src/*.js (' + parts.length + ' modules) — run `node build.mjs` after editing src', norm(gameSrc) === norm(fromSrc),
       norm(gameSrc) === norm(fromSrc) ? parts.length + ' modules in sync' : 'html is stale: src/ was edited without rebuilding');
   }

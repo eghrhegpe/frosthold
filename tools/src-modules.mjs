@@ -56,6 +56,15 @@ export function listSourceModules(srcDir) {
   }
   sub.sort(compareBuildingModules);
 
+  const libDir = path.join(srcDir, 'lib');
+  const lib = [];
+  if (fs.existsSync(libDir)) {
+    for (const ent of fs.readdirSync(libDir, { withFileTypes: true })) {
+      if (ent.isFile() && ent.name.endsWith('.mjs')) lib.push('lib/' + ent.name);
+    }
+    lib.sort();
+  }
+
   let insertAt = top.findIndex(f => f === TOP_ANCHOR);
   if (insertAt === -1) {
     // 兜底：找不到 10 号文件时，插到第一个 11- 号文件之前；再不行就追加到末尾。
@@ -65,10 +74,17 @@ export function listSourceModules(srcDir) {
     insertAt += 1; // 10-defs-buildings.js 之后
   }
 
-  return [...top.slice(0, insertAt), ...sub, ...top.slice(insertAt)];
+  return [...top.slice(0, insertAt), ...sub, ...lib, ...top.slice(insertAt)];
 }
 
 // 读取某个模块的源码（统一用 posix 相对路径拼绝对路径）。
 export function readSourceModule(srcDir, relPath) {
   return fs.readFileSync(path.join(srcDir, relPath), 'utf8');
+}
+
+// src/lib/*.mjs are real ES modules so Node tests can import them directly; the single-HTML
+// build has one shared script scope with no imports, so top-level `export ` keywords are
+// stripped when inlining. build.mjs and tests/core.mjs T0.1 must both call this helper.
+export function inlineSourceModule(text) {
+  return text.replace(/^export\s+(?=(?:async\s+)?function\b|const\b|let\b|var\b|class\b)/gm, '');
 }

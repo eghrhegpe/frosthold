@@ -197,6 +197,26 @@
       }
     },
     {
+      "id": "industry-module",
+      "seconds": 1,
+      "commands": [
+        [
+          "node",
+          "tests/industry-topology.test.mjs"
+        ]
+      ],
+      "cacheInputs": [
+        "src/lib/industry-topology.mjs",
+        "tests/industry-topology.test.mjs"
+      ],
+      "coverage": {
+        "mode": [
+          "pure module import",
+          "topology recipe/producers/graph"
+        ]
+      }
+    },
+    {
       "id": "api",
       "seconds": 60,
       "commands": [
@@ -1021,7 +1041,8 @@
     "labor-ledger",
     "challenge-contract",
     "architecture-isolation",
-    "industry-graph"
+    "industry-graph",
+    "industry-module"
   ],
   "full": [
     "selector",
@@ -1839,12 +1860,13 @@
       "reason": "budget report"
     },
     {
-      "match": "^src/34-industry\\.js$|^tests/industry-graph\\.mjs$",
+      "match": "^src/34-industry\\.js$|^src/lib/industry-topology\\.mjs$|^tests/industry-graph\\.mjs$",
       "groups": [
+        "industry-module",
         "industry-graph",
         "selector"
       ],
-      "reason": "industry graph"
+      "reason": "industry graph / topology module"
     }
   ],
   "knownTopLevelSource": [
