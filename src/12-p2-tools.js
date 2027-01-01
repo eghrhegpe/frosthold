@@ -43,6 +43,15 @@ p2.placeRules.mine=(x,z,rot,cells)=>p2MineHasRock(x,z);
 const P2_NO_TOOL_POST_TYPES=['blacksmith','hall','mill','tailor','bakery','school','market','tradingPost'];
 // 服务岗位的工作周期也不计工具磨损（铁匠铺/裁缝保持既有磨损行为不变）。
 const P2_NO_TOOL_WEAR_TYPES=['school','market','tradingPost'];
+// Wear belongs to a completed action, not to the building that will eventually occupy a site.
+const TOOL_WEAR_POINTS=Object.freeze({production:1,harvest:1,stonePit:4,surfaceRock:20,service:0});
+function completeToolAction(v,b,action){
+  if(!Object.hasOwn(TOOL_WEAR_POINTS,action))throw new Error('unknown tool wear action '+action);
+  return p2.afterCycle(v,b,TOOL_WEAR_POINTS[action],action);
+}
+function productionToolAction(b){
+  return b.type==='stonePit'?'stonePit':P2_NO_TOOL_WEAR_TYPES.includes(b.type)?'service':'production';
+}
 function p2ToolPosts(){
   let n=0;
   for(const b of buildings){
@@ -148,8 +157,14 @@ function applyNonToolYieldFactors(v,b,mult=1){
 p2.yieldMult=function(v,b){return applyNonToolYieldFactors(v,b,p2ToolMult())};
 p2.nonToolYieldMult=function(v,b){return applyNonToolYieldFactors(v,b)};
 p2.fieldYieldMult=p2.nonToolYieldMult;
-p2.afterCycle=(v,b,wear=1)=>{
-  if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
+p2.afterCycle=(v,b,wear=1,action=null)=>{
+  // Numeric-only calls remain compatible with historical fixtures. Actual gameplay supplies
+  // an action and cannot accidentally inherit the future building's service exemption.
+  if(action!==null){
+    if(!Object.hasOwn(TOOL_WEAR_POINTS,action))throw new Error('unknown tool wear action '+action);
+    wear=TOOL_WEAR_POINTS[action];
+  }else if(b&&P2_NO_TOOL_WEAR_TYPES.includes(b.type))return;
+  if(!(wear>0))return;
   if(resources.tools>0){
     resources.toolWear=(resources.toolWear||0)+wear;
     if(resources.toolWear>=P2_TOOL_WEAR_LIMIT){

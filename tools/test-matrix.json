@@ -104,6 +104,10 @@
         [
           "node",
           "tests/gather-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/tool-wear-actions.mjs"
         ]
       ],
       "coverage": {
@@ -1516,6 +1520,13 @@
         "economy-quick"
       ],
       "reason": "gather speed, shared forest quota, partial batch, save and real delivery"
+    },
+    {
+      "match": "^tests/tool-wear-actions\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "completed action wear and actual surface-rock source identity"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",

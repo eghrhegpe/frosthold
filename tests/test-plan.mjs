@@ -125,6 +125,12 @@ test('gather speed contract selected; missing seasonal quota result rejected',()
  const full=[0,1,2].map(n=>'PASS GS1/'+n).concat([2,3,4,5,6,7,8,9].map(n=>'PASS GS'+n+' exact')).join('\n')+'\nGATHER-SPEED-CONTRACTS 11/11';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS GS5 exact','')));
 });
+test('action wear contract selected; missing service-site rock result rejected',()=>{
+ const cmd=['node','tests/tool-wear-actions.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=['house','school','market','tradingPost'].map(t=>'PASS WA1 '+t+' exact').concat([2,3,4,5,6,7,8,9].map(n=>'PASS WA'+n+' exact')).join('\n')+'\nWEAR-ACTION-CONTRACTS 12/12';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS WA1 school exact','')));
+});
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-plan-'));
 try{
  const git=(...a)=>execFileSync('git',a,{cwd:tmp,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(tmp,f)),{recursive:true});fs.writeFileSync(path.join(tmp,f),s);};const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};git('init');write('src/12-p2-tools.js','old');write('docs/readme.md','old');const h1=commit();const first=dependencies(tmp);

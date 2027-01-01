@@ -62,7 +62,7 @@ globalThis.__sim = {
     frostFields=function(){const before=buildings.filter(isField).flatMap(b=>(b.sown||[]).filter(Boolean).map(c=>({buildingId:b.id,batchId:c.batchId??null,crop:c.id??'barley',stage:cropStage(c)})));const lost=originalFrost();probe.frost(lost,before);return lost;};
   },
   get rotation(){return rotation}, set rotation(v){rotation=v},
-  getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
+  getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, removeBoulder, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
   productionJobOpen, productionJobStopped,
   stepVillagers, farmActionDuration, sowBed, shiftStation, sendVillager, releaseVillager, finishLot, seedBuild, advanceProductionClock,
   setSeasonForWorkTest(value){seasonIndex=value}, setTimeForWorkTest(value){gameTime=value},

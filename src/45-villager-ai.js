@@ -640,6 +640,14 @@ function restoreProductionCycle(v,record){
   if(matching){tail.resumeWork=record.wait;tail.resumeBasis=record.basis;}
  }
 }
+// A rock source is the actual grid cell; an old object with matching coordinates is not
+// a second resource. Both site and independent quarry completion share this success gate.
+function liveSurfaceRock(t){return !!t&&grid[t.z*GRID_W+t.x]===t&&t.type==='rock';}
+function completeSurfaceRock(v,b,t){
+ if(!liveSurfaceRock(t)||!removeBoulder(t))return false;
+ completeToolAction(v,b,'surfaceRock');
+ return true;
+}
 function stepVillagers(dt){
  const board={};
  for(const v of villagers){
@@ -734,8 +742,8 @@ function stepVillagers(dt){
    const target=o&&clearingTarget(o);
    if(!o||Math.hypot(target.x-v.x,target.z-v.z)>(o.kind==='tree'?.54:1.01))nextSiteTrip(v,b);
    else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?stoneSeconds():3.2));b.clearProgress=o.progress;
-    if(o.kind==='rock'){const t=o.t;if(t&&t.type==='rock')setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
-    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&removeBoulder(o.t)){p2.afterCycle(v,b,20);b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);syncSiteStage(b);if(b.stage!=='clearing')message('工地障碍已清理。')
+    if(o.kind==='rock'){const t=o.t;if(liveSurfaceRock(t))setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
+    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&completeSurfaceRock(v,b,o.t)){b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);syncSiteStage(b);if(b.stage!=='clearing')message('工地障碍已清理。')
      nextSiteTrip(v,b);
     }
    }
@@ -785,9 +793,16 @@ function stepVillagers(dt){
      if(!q.trees.length){releaseVillager(v);refreshHUD()}
     }
    }
-   else if(q.t.type!=='rock'){releaseVillager(v)}
+   else if(!excavations.includes(q)||!liveSurfaceRock(q.t)){
+    const i=excavations.indexOf(q);if(i>=0)excavations.splice(i,1);
+    releaseVillager(v);board.clearingIndex=null;
+   }
    else{q.workTime=(q.workTime||0)+dt;q.progress=Math.min(1,(q.progress||0)+dt/stoneSeconds());setBoulderProgress(q.t,q.progress);
-    if(q.progress>=1){q.worker=null;p2.afterCycle(v,null,20);removeBoulder(q.t);board.clearingIndex=null;syncSiteStage(q.t.build);dropGoods(v,null,'stone',SURFACE_STONE);message('岩石已凿开，石料待运。');refreshHUD()}}
+    if(q.progress>=1){
+     q.worker=null;
+     if(completeSurfaceRock(v,null,q.t)){board.clearingIndex=null;syncSiteStage(q.t.build);dropGoods(v,null,'stone',SURFACE_STONE);message('岩石已凿开，石料待运。');refreshHUD()}
+     else releaseVillager(v);
+    }}
   }
   else if(v.state==='working'&&v.job){
     if(productionStockStopped(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){releaseVillager(v);continue}
@@ -825,7 +840,7 @@ function stepVillagers(dt){
      b.sownYears[v.bed]=year;
      const amount=+(fieldCrop.yield*p2.fieldYieldMult(v,b)).toFixed(2);
       delete v.workCycleBasis;
-     p2.afterCycle(v,b);
+     completeToolAction(v,b,'harvest');
      const continuing=continueFieldWork(v,b);
      dropGoods(v,b,fieldCrop.goods,amount,0,false,continuing,fieldCrop.foodKind??null);
      continue;
@@ -834,7 +849,7 @@ function stepVillagers(dt){
     // 采集/狩猎与其它岗位一样走 p2.jobs[*].work（内部读同一份公共林食账本）。
     if(productionJobStopped(b))releaseVillager(v);
     // 仅 work() 返回 true（实际产出）时计周期磨损；stonePit 每批 4 点，其余 1 点。
-    else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b)){delete v.workCycleBasis;p2.afterCycle(v,b,b.type==='stonePit'?4:1)}}
+    else if(rule){if(buildingOutputFull(b))releaseVillager(v);else if(rule.work(v,b)){delete v.workCycleBasis;completeToolAction(v,b,productionToolAction(b))}}
    }
   }
   const tile=grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)];
