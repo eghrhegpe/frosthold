@@ -84,6 +84,10 @@ const treeSpecies={
  oak:{label:'橡树',saplingSeasons:6,lumberYield:4,scale:1},
  pine:{label:'松树',saplingSeasons:4,lumberYield:5,scale:1.12},
 };
+function treeSpeciesTraitParts(id){
+ const sp=treeSpecies[id];if(!sp)return null;
+ return {main:`${sp.lumberYield||4} 木材/棵`,sub:`${sp.saplingSeasons||6} 季成材`,title:treeSpeciesTraitText(id)};
+}
 function treeSpeciesTraitText(id){
  const sp=treeSpecies[id];if(!sp)return '';
  return `成材 ${treeLumberYield({species:id})} 木材 · 补种 ${sp.saplingSeasons||6} 季成材`;

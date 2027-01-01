@@ -383,3 +383,10 @@
 /* 作物/树种选项属性行（手机） */
 #inspect .inspect-radio-row button{min-height:56px;padding:7px 8px;border-radius:12px}
 #inspect .inspect-radio-row .radioMeta{font-size:10.5px;line-height:1.35}
+
+/* 作物/树种选择行（手机） */
+#inspect .inspect-radio-row{gap:7px}
+#inspect .inspect-radio-row .speciesChoice{min-height:60px;padding:8px 10px;border-radius:12px}
+#inspect .speciesLabel b{font-size:13.5px}
+#inspect .speciesLabel small,#inspect .speciesData small{font-size:11px}
+#inspect .speciesData b{font-size:13px}

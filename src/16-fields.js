@@ -81,6 +81,13 @@ function cropMatureSeasonText(def){
  }
  return '';
 }
+function cropTraitParts(cropId){
+ const def=cropDefinitions[cropId];if(!def)return null;
+ const kind=def.goods==='rawGrain'?'原粮':FOOD_KIND_LABELS[def.foodKind]||'口粮';
+ const use=def.goods==='rawGrain'?'可磨粉':'直接即食';
+ return {main:`${def.yield} ${kind}/格`,sub:cropMatureSeasonText(def),use:kind+' · '+use,
+  title:cropTraitText(cropId)};
+}
 function cropTraitText(cropId){
  const def=cropDefinitions[cropId];if(!def)return '';
  const kind=def.goods==='rawGrain'?'原粮':FOOD_KIND_LABELS[def.foodKind]||'口粮';
