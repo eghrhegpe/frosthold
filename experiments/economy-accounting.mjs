@@ -46,7 +46,7 @@ const diffSnap = (a, b) => Object.fromEntries(KEYS.map(k => [k, +((b[k] || 0) - 
 // A narrow independently specified recipe oracle. Numbers are the pinned rules,
 // not before/after deltas. Other jobs retain the existing transport audit until
 // their independent input/yield/season contracts are added.
-const EXACT_JOBS = new Set(['woodcutter','blacksmith','tailor','bakery','mine','stonePit']);
+const EXACT_JOBS = new Set(['woodcutter','blacksmith','tailor','bakery','mine','stonePit','hunter']);
 function expectedRecipe(type, ok, multiplier) {
   if (!EXACT_JOBS.has(type)) return null;
   if (!ok) return ZERO();
@@ -58,6 +58,7 @@ function expectedRecipe(type, ok, multiplier) {
     case 'bakery': return {...d, flour:-2, firewood:-1, food:3};
     case 'mine': return {...d, ore:+multiplier.toFixed(2)};
     case 'stonePit': return {...d, stone:1};
+    case 'hunter': return {...d, food:+(2.5*multiplier).toFixed(6), leather:+(1*multiplier).toFixed(6)};
   }
 }
 function capturePitSource(sim,b) {
@@ -80,7 +81,7 @@ function verifyPitSource(before, after, ok) {
 function observeJob(sim,type,rule,fn,v,b,rest=[]) {
   const before=snap(sim), pitBefore=type==='stonePit'?capturePitSource(sim,b):null;
   // Rate is read from the existing prestate multiplier contract, never from the produced lot.
-  const multiplier=(type==='woodcutter'||type==='mine')?sim.p2.nonToolYieldMult(v,b):1;
+  const multiplier=(type==='woodcutter'||type==='mine')?sim.p2.nonToolYieldMult(v,b):(type==='hunter'?sim.p2.yieldMult(v,b):1);
   const ok=fn.apply(rule,[v,b,...rest]);
   const actual=diffSnap(before,snap(sim)), expected=expectedRecipe(type,ok,multiplier);
   const sourceOK=!pitBefore||verifyPitSource(pitBefore,capturePitSource(sim,b),!!ok);
