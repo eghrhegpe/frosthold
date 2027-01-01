@@ -195,6 +195,9 @@
       },
       "cacheInputs": [
         "tests/legal-free-contract.mjs",
+        "frosthold-threejs.html",
+        "experiments/game-api.mjs",
+        "experiments/labor-ledger.mjs",
         "experiments/adaptive-village-policy.mjs",
         "experiments/legal-free-contract.mjs",
         "experiments/legal-free-strategy.mjs",
