@@ -1,7 +1,7 @@
 # 建筑入口通行事实统一、可达寻路堆化与 GameAPI 测试夹具迁移
 
 日期：2027-01-02  
-基于：`b5d10dc`，已 rebase 到 `d573acf`（含 `6622fa3` 移除 V1 材料运行与默认 core 门禁拆分）
+基于：`b5d10dc`，已 rebase 到 `e65f9e3`（含 `6622fa3` 移除 V1 材料运行与默认 core 门禁拆分、`e65f9e3` 测试契约归并）
 
 ## 问题
 
@@ -46,7 +46,7 @@
 
 ## 实际结果
 
-运行环境为当前工作树（已 rebase 到 `d573acf`，V1 材料运行已移除，`materialVersion=2`、`frontierVersion=1`），严格零库存新世界开局；涉及建设的用例使用上述显式夹具，不是对完整经济规则的验证。上游 V1 移除把默认 core 门禁改为跳过 T6.1/T6.2/T6.4 长期策略，因此 core 数量从 rebase 前的 527 变为 523。
+运行环境为当前工作树（已 rebase 到 `e65f9e3`，V1 材料运行已移除，`materialVersion=2`、`frontierVersion=1`），严格零库存新世界开局；涉及建设的用例使用上述显式夹具，不是对完整经济规则的验证。上游 V1 移除把默认 core 门禁改为跳过 T6.1/T6.2/T6.4 长期策略，因此 core 数量从 rebase 前的 527 变为 523。
 
 | 命令 | 结果 |
 | --- | --- |
@@ -65,7 +65,7 @@
 
 ### Rebase 后确认的上游既有失败（非本提交引入）
 
-以下四项在干净 `origin/main`（`d573acf`）上单独复现同样失败，来自 `6622fa3` 移除 V1 材料运行后遗留的测试/实验夹具失配；本提交未混入这轮 V1 迁移：
+以下四项在干净 `origin/main`（`d573acf`）上单独复现同样失败；`e65f9e3` 只改了测试契约清单，四项失败仍在，来自 `6622fa3` 移除 V1 材料运行后遗留的测试/实验夹具失配；本提交未混入这轮 V1 迁移：
 
 - `tests/game-api-ai-contracts.mjs`：仍传入已被拒绝的 `legacyMaterialFixture: true`；
 - `tests/zero-start.mjs`：仍用旧 5 参数调用 `generateWorldTerrain(seed,22,22,2,1)`，第 4 参现为 `frontierVersion`；

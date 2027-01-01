@@ -399,7 +399,7 @@ const __whStats = {
   return (Number(resources[key]) || 0) + 1e-9 >= amount;
  }
  function offerBuildingInputLot(v, b, key) {
-  if (entityMaterialsEnabled() && b?.type === 'woodcutter' && !buildingWantsInputSupply(b)) return null;
+  if (b?.type === 'woodcutter' && !buildingWantsInputSupply(b)) return null;
   const entry = buildingInputEntry(b, key);
   if (!entry || !(buildingHasInputBuffer(b) || entry.housing)) return null;
   const refill = entry.refill || entry.batch;
