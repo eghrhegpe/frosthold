@@ -438,7 +438,7 @@ function plotOutlookText(f){
  const timing=f.sowLeft>5?'约 '+Math.floor(f.sowLeft)+' 秒内要播完，还要留抢收时间':'新田按来春播种规划';
  return '全村 '+f.count+' 格 · 至多 '+f.capacity+' 岗'+(f.paused?' · '+f.paused+' 格暂停':'')+' · 满收 '+f.yield+' '+(f.yieldLabel||'原粮')+'。'+timing;
 }
-function rebuildPlots(){
+function rebuildPlots(savedPlots=null){
  // Snapshot existing regional plans before graph changes:
  // merge = pause if any paused, strongest priority, manual posts add up;
  // split = planted fragments take priority and fill up first, then larger/first fragments;
@@ -476,11 +476,21 @@ function rebuildPlots(){
    head.active=head.active!==false;
    head.priority=head.priority||1;
    head.manual=!!head.manual;
-   head.staffLimit=head.manual?Math.min(capacity,Math.max(0,head.staffLimit??0)):capacity;
+   // Native restore is not a merge/split or a scheduled labor-plan update. A
+   // valid shared cap may temporarily differ from maxJobs (season transition,
+   // timer phase, manual plan). Preserve the already committed group plan;
+   // incomplete or inconsistent legacy fields retain the original fallback.
+   const saved=savedPlots?.get(head.id);
+   const valid=saved&&typeof saved.manual==='boolean'&&Number.isInteger(saved.staffLimit)&&
+    saved.staffLimit>=(saved.manual?0:FARM_MIN_POSTS)&&saved.staffLimit<=farmGroupBeds(head)&&
+    group.every(t=>{const row=savedPlots.get(t.id);return row?.manual===saved.manual&&row.staffLimit===saved.staffLimit});
+   head.staffLimit=valid?saved.staffLimit:head.manual?Math.min(capacity,Math.max(0,head.staffLimit??0)):capacity;
   }
   sharePlan(head);
  }
- reconcileFarmCrews();
+ // loadOnce restores villagers' saved posts against the new groups in phase 3;
+ // do not reconcile or interrupt workers against obsolete object references.
+ if(!savedPlots)reconcileFarmCrews();
 }
 // Expand saved fields before creating any meshes. Unfinished sites keep their construction state.
 function migrateField(b){

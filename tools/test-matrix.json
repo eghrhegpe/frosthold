@@ -295,6 +295,10 @@
         [
           "node",
           "tests/save-reliability.mjs"
+        ],
+        [
+          "node",
+          "tests/persistence-farm-plan.mjs"
         ]
       ],
       "coverage": {

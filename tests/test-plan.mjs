@@ -124,6 +124,13 @@ test('heating fuel contract selected and cannot be green with truncated result',
  assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
  assert.ok(resultOK(cmd,0,complete));
 });
+test('farm plan persistence is selected and incomplete, duplicate or failed native receipts are rejected',()=>{
+ const cmd=['node','tests/persistence-farm-plan.mjs'];must([cmd[1]],['persistence']);
+ assert.ok(matrix.groups.find(g=>g.id==='persistence').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const log=Array.from({length:7},(_,i)=>'PASS FP'+(i+1)+' exact').join('\n')+'\nFARM-PLAN-PERSISTENCE 7/7';
+ assert.ok(resultOK(cmd,0,log));assert.ok(!resultOK(cmd,0,log.replace('PASS FP7 exact','')));
+ assert.ok(!resultOK(cmd,0,log.replace('PASS FP7 exact','PASS FP1 duplicate')));assert.ok(!resultOK(cmd,1,log));
+});
 test('historical economy sample replay selected; truncated result rejected',()=>{
  const cmd=['node','tests/economy-ledger-snapshot.mjs'];must([cmd[1]],['economy-quick']);
  assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));

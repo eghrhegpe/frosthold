@@ -113,6 +113,10 @@ export function resultOK(argv,status,output){
    return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
   }catch{return false;}
  }
+ if(argv.includes('tests/persistence-farm-plan.mjs')){
+  const rows=[...output.matchAll(/^PASS FP(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+  return /^FARM-PLAN-PERSISTENCE 7\/7$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6,7';
+ }
  if(argv.includes('tests/legal-free-contract.mjs'))return /^LEGAL FREE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS LF'+n+' ', 'm').test(output));
  if(argv.includes('tests/free-reference.test.mjs'))return /^FREE REFERENCE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS FR'+n+' ', 'm').test(output));
  if(argv.includes('tests/challenge-contracts.test.mjs'))return /^CHALLENGE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS CC'+n+' ', 'm').test(output));

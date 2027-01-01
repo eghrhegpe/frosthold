@@ -111,8 +111,8 @@ function gameSnapshotCapture(){
 }
 function gameSnapshotApplyRuntime(root,rt){
  const v=list=>list.map(i=>villagers[i]).filter(Boolean);
- // rebuildPlots 在阶段 3 村民/家庭尚未收尾时会按当时可用劳力重算自动田区 staffLimit；
- // 读档后必须以存档里冻结的值回填，否则恢复瞬间的观察投影会与原分支不同。
+ // 原生读档恢复有效共享农田计划及刷新游标；分支快照仍以冻结值为最终真源，
+ // 包括非农田建筑和兼容旧版快照中的运行时字段。
  // 阶段 2 会做旧版迁移/默认值补齐（如在途木材退款、年度回顾年份补默认）；快照以冻结的 resources 为最终真源。
  const sr=root.state.resources;
  if(sr&&typeof sr==='object'){
