@@ -131,7 +131,7 @@ function plantRectangle(a,b,limit=Infinity){
 }
 // Find a shortest four-connected route. Prefer clear neighbors when distances tie.
 // Unlike a walking trip, never substitute a different destination for a blocked end.
-const roadLand=t=>!!t&&!spaceCompatReason('road',t)&&(t.roadSite||!excavations.some(q=>q.t===t));
+const roadLand=t=>!!t&&!spaceCompatReason('road',t);
 const roadBridgeLand=t=>!!t&&t.type==='water'&&!spaceCompatReason('bridge',t);
 const roadTraversable=t=>roadLand(t)||roadBridgeLand(t);
 const roadEndpoint=t=>!!t&&(roadLand(t)||!!(t.road&&t.type==='water'&&roadBridgeLand(t)));
@@ -187,14 +187,17 @@ function roadQuote(path){
  const fresh=traversable&&contiguous?[...new Set(path.filter(t=>!t.road&&!t.roadSite))]:[];
  const bridgeCount=fresh.filter(t=>t.type==='water').length;
  const wood=fresh.reduce((n,t)=>n+roadTileCost(t),0);
- const why=!endpointsOk||!traversable?'道路不通：起点和终点需在陆地或已有道路上，并避开建筑和清障任务':
+ const why=!endpointsOk||!traversable?'道路不通：起点和终点需在陆地或已有道路上，并避开建筑':
   !contiguous?'道路不通：路径需要连续相邻的格子':
   !wood?(path.some(t=>t.roadSite)&&path.every(t=>t.road||t.roadSite)?'这些格已有道路或在施工中，可向外延伸':'已有道路，可向外延伸'):buildingShortage({wood});
- return {fresh,wood,bridges:bridgeCount,why};
+ const pending=new Set(excavations.map(q=>q.t));
+ const waiting=new Set(fresh.filter(t=>pending.has(t)));
+ return {fresh,wood,bridges:bridgeCount,waiting,why};
 }
 function pave(path,instant=false){
- const {fresh,wood,bridges,why}=roadQuote(path);
+ const {fresh,wood,bridges,waiting,why}=roadQuote(path);
  if(why){message(why);return false}
+ if(instant&&waiting.size){message('请等待清障完成。');return false}
  if(!woodPolicy.spend(wood))return false;
  if(instant){
   clearRegrowth(new Set(fresh.map(t=>t.z*GRID_W+t.x)));clearForestCells(fresh);
@@ -206,7 +209,7 @@ function pave(path,instant=false){
  const {jobs}=clearingQuote(fresh,'clearLand');
  for(const t of fresh){
   if(jobs.has(t))queueClearJob(jobs.get(t));
-  else clearRegrowth(new Set([t.z*GRID_W+t.x]));
+  else if(!waiting.has(t))clearRegrowth(new Set([t.z*GRID_W+t.x]));
   const job={x:t.x,z:t.z,t,progress:0,workTime:t.type==='water'?3:1.5,bridge:t.type==='water',worker:null};
   roadJobs.push(job);t.roadSite=true;addRoadSiteMesh(t);
  }
@@ -334,14 +337,15 @@ function describePlan(plan,touch){
   else text+='。'+plotOutlookText(f);
   text+=touch?(samePoint(start,end)?' · 点另一角或拖圆环':' · 拖边角调整，拖内部移动'):'。松开确认，Esc 取消。';
  }else if(mode==='road'){
-  const path=plan.path=roadPath(start,end),{fresh,wood,bridges,why:issue}=roadQuote(path);
+  const path=plan.path=roadPath(start,end),{fresh,wood,bridges,waiting,why:issue}=roadQuote(path);
   why=issue;
   const ends=planCorners(plan).map(planCell);
   const {jobs}=clearingQuote(fresh,'clearLand');
-  showCells(path.length?path:ends,t=>(t.road||t.roadSite)?0x66caff:why?planBad:jobs.has(t)?planRock:planGood,ends);
+  showCells(path.length?path:ends,t=>(t.road||t.roadSite)?0x66caff:why?planBad:(jobs.has(t)||waiting.has(t))?planRock:planGood,ends);
   text=(path.length?'新铺 '+fresh.length+' 格 · '+wood+' 木材'+(bridges?'（含桥 '+bridges+' 格）':''):'')+
    (path.length>fresh.length?' · 沿用/在建 '+(path.length-fresh.length)+' 格':'');
-  if(jobs.size)text+=' · 金格先清障 '+jobs.size+' 格';
+  if(jobs.size||waiting.size)text+=' · 金格先清障 '+(jobs.size+waiting.size)+' 格';
+  if(waiting.size)text+='（已派工 '+waiting.size+' 格）';
   text+=(why?(text?' · ':'')+why:'')+(touch?' · 点终点或拖圆环':' · 松开铺路');
  }else{
   why=siteIssue(end);

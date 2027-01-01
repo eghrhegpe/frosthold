@@ -918,6 +918,27 @@ const sim0 = boot(); simCount++;
 }
 
 {
+ const s=boot();simCount++;
+ for(const b of s.buildings)b.active=false;
+ const near=type=>s.grid.filter(t=>!t.build&&!t.road&&t.type===type).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz))[0];
+ const tiles=[near('forest'),near('rock')];
+ s.setMode('clearLand');
+ for(const t of tiles){s.stagePlacement({x:t.wx,z:t.wz});s.confirmPlacement()}
+ const jobs=s.excavations.slice(),wood=s.resources.wood;
+ const expectedWood=jobs.reduce((n,q)=>n+(q.trees?.length||0)*2,0);
+ for(let i=0;i<100&&!jobs.some(q=>q.progress>0);i++)s.fast(.1);
+ const before=jobs.map(q=>[q.progress,q.worker]);
+ const paths=tiles.map(t=>{const p={x:t.wx+.5,z:t.wz+.5};return s.roadPath(p,p)});
+ check('Road preview reuses manual clearing at both endpoints',jobs.length===2&&paths.every((path,i)=>path[0]===tiles[i]&&s.roadQuote(path).waiting.has(tiles[i])));
+ check('Instant paving cannot erase active work',paths.every(path=>!s.pave(path,true))&&s.resources.wood===wood);
+ check('Planning roads preserves current workers and progress',before.some(([progress])=>progress>0)&&paths.every(path=>s.pave(path))&&
+  s.resources.wood===wood-4&&s.excavations.length===2&&jobs.every((q,i)=>q===s.excavations[i]&&q.progress===before[i][0]&&q.worker===before[i][1]));
+ s.fast(120);
+ check('Reused clearing delivers once and opens both roads',tiles.every(t=>t.road)&&!s.excavations.length&&!s.roadJobs.length&&s.deliveries.stone===5&&s.resources.wood===wood-4+expectedWood,
+  {wood,expectedWood,after:s.resources.wood,stone:s.deliveries.stone});
+}
+
+{
  const sim=boot(); simCount++;
  const a=sim.buildings.find(b=>b.type==='lumber');
  const b={...a,workers:[],x:a.x+1};
