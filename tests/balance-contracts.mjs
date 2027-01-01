@@ -13,6 +13,33 @@ const deepFreeze = value => {
 };
 
 export const BALANCE = deepFreeze({
+  buildingCosts: {
+    house: { wood: 7 },
+    stoneHouse: { wood: 7, stone: 8 },
+    plot: { wood: 1 },
+    farm: { wood: 9 },
+    woodcutter: { wood: 4 },
+    lumber: { wood: 4 },
+    gather: { wood: 3 },
+    mill: { wood: 5, stone: 4 },
+    granary: { wood: 5 },
+    barn: { wood: 8, stone: 5 },
+    market: { wood: 7, stone: 3 },
+    tradingPost: { wood: 9, stone: 8 },
+    hall: {},
+    mine: { wood: 5, stone: 5 },
+    blacksmith: { wood: 7, stone: 5 },
+    stonePit: { wood: 7 },
+    watch: { wood: 9, stone: 5 },
+    hunter: { wood: 4 },
+    fisher: { wood: 3 },
+    tailor: { wood: 7 },
+    bakery: { wood: 8, stone: 6 },
+    school: { wood: 8, stone: 5 },
+    dorm: { wood: 5 },
+  },
+  upgrades: { granary: { stone: 5 }, blacksmith: { stone: 2 } },
+  roads: { woodLand: { wood: 1 }, woodBridge: { wood: 2 }, stoneLand: { stone: 1 } },
   workInterval: 6,
   farm: { base:12, barley:8, beans:8 },
   toolWearLimit: 40,
@@ -188,6 +215,19 @@ export function verifyBalanceContracts() {
     assert.equal(sim.foodCap(), depot + granary + 2 * barn, 'completed storage adds independent capacity');
     add('barn', 0.5);
     assert.equal(sim.foodCap(), depot + granary + 2 * barn, 'unfinished storage adds no capacity');
+  });
+  check('B10 building/upgrade costs match balance contract', () => {
+    const { sim } = bootGame(37, { historicalFrontierFixture: true, sourcePatch: s => s + '\nglobalThis.__experimentProbe={granaryUpgrade,blacksmithUpgrade};\n' });
+    const clean = cost => Object.fromEntries(Object.entries(cost || {}).filter(([, v]) => v > 0));
+    for (const [type, expected] of Object.entries(BALANCE.buildingCosts)) {
+      assert.ok(sim.buildingDefs[type], `missing building def ${type}`);
+      assert.deepEqual(clean(sim.buildingDefs[type].cost), expected, `cost ${type}`);
+    }
+    for (const [type, expected] of Object.entries(BALANCE.upgrades)) {
+      const up = sim.experimentProbe?.[`${type}Upgrade`];
+      assert.ok(up, `missing upgrade def ${type}`);
+      assert.deepEqual(Object.fromEntries(['wood', 'stone'].filter(k => up[k] > 0).map(k => [k, up[k]])), expected, `upgrade ${type}`);
+    }
   });
   console.log(`BALANCE-CONTRACTS ${passed}/${passed + failed}`);
   return failed === 0;

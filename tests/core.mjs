@@ -1971,9 +1971,10 @@ for(const cancel of [false,true]){
   }
   check('T3 clearing crew reaches each trunk with an axe',aligned && seenTrees.size===b.obstacles.length);
   const treesCleared = sim.removedForest.size - rf0, rocksCleared = sim.clearedRock.size - cr0;
-  const expected = w0 + treesCleared * 1 - 7;
+  const houseCost = BALANCE.buildingCosts.house.wood;
+  const expected = w0 + treesCleared * 1 - houseCost;
   check('T3.1 house placed on forest tiles completes within 200 s', okPlace && b.progress >= 1 && treesCleared >= 1, { spot, progress: b.progress, obstacles: b.obstacles.length, treesCleared });
-  check('T3.2 wood ledger balances: start + 1 per cleared tree - 7 cost', rocksCleared === 0 && near(sim.resources.wood, expected, 0.001), { observed: sim.resources.wood, expected, treesCleared, rocksCleared });
+  check(`T3.2 wood ledger balances: start + 1 per cleared tree - ${houseCost} cost`, rocksCleared === 0 && near(sim.resources.wood, expected, 0.001), { observed: sim.resources.wood, expected, treesCleared, rocksCleared });
   check('T3.3 cleared obstacles are recorded on the building', (b.obstacles || []).length === treesCleared + rocksCleared && b.clearedWood === treesCleared * 1, { clearedWood: b.clearedWood, clearedStone: b.clearedStone });
 }
 
@@ -2052,7 +2053,7 @@ for(const cancel of [false,true]){
   const woodBefore = sim.resources.wood, delBefore = refundHouse.materialsDelivered || 0, prog = refundHouse.progress;
   sim.inspect(refundHouse); sim.demolish();
   const refund = sim.resources.wood - woodBefore;
-  const expectRefund = prog >= 1 ? Math.floor(7 * 0.35) : delBefore; // V2 house costs 7 wood; finished refund = 35%
+  const expectRefund = prog >= 1 ? Math.floor(BALANCE.buildingCosts.house.wood * 0.35) : delBefore; // finished refund = 35%
   check('T4.2 demolish refund matches rule (unfinished: delivered, finished: 35% of cost)', near(refund, expectRefund, 0.001), { refund, expectRefund, prog });
   check('T4.2b plot costs one wood', sim.buildingDefs.plot.cost.wood===1);
   sim.fast(60);
@@ -3863,7 +3864,7 @@ if (includeStrategy) {
   const adv = sim.buildSeqAdvice();
   const html = adv ? sim.p2.buildAdvice.hudHtml(adv) : '';
   check('T12.3b 所有候选都付不起时保留首个未建建议，HUD 展示缺口并禁用按钮',
-    adv && adv.type === 'house' && html.includes('data-build-advice="house" disabled') && html.includes('可用木材还差 7'),
+    adv && adv.type === 'house' && html.includes('data-build-advice="house" disabled') && html.includes(`可用木材还差 ${BALANCE.buildingCosts.house.wood}`),
     { adv, html });
 }
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T18:48:08.172Z",
+  "generatedAt": "2027-01-01T18:57:56.218Z",
   "core": "tests/core.mjs",
   "staticTitleCount": 464,
   "note": "标题来自 node tests/core.mjs --list 的静态目录；循环内动态展开的断言使运行期总数更高。boot 调用点为源码粗计，不等同运行期 fresh sim 数。",
@@ -731,7 +731,7 @@
     },
     {
       "index": 141,
-      "title": "T3.2 wood ledger balances: start + 1 per cleared tree - 7 cost",
+      "title": "T3.2 wood ledger balances: start + 1 per cleared tree - ${houseCost} cost",
       "category": "L1-mechanism-other"
     },
     {

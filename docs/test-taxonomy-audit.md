@@ -66,7 +66,7 @@
 
 ## 已落地的边界
 
-- 经济参数集中到 `tests/economic-contract.json`，由 `tests/economic-contract.mjs` 校验运行时价格（25 项）。
+- 经济参数集中到 `tests/balance-contracts.mjs` 的 `BALANCE.buildingCosts/upgrades/roads`，由 B10 校验运行时价格；机制测试与 UI 文案契约从同一份契约派生。
 - 当前正式规则 fixture 使用 `materialVersion: 2`；V1 存档只保留明确拒绝/迁移用例。
 - L3 运行不参与默认通过率，失败作为经营策略实验证据记录。
 

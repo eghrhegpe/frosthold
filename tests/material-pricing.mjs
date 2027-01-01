@@ -1,8 +1,9 @@
 // Transaction-level fixture; not a zero-resource gameplay claim.
 import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
+import {BALANCE} from './balance-contracts.mjs';
 const seed=37, clone=o=>JSON.parse(JSON.stringify(o));
-const approved={mill:{wood:5,stone:4},granary:{wood:5},plot:{wood:1},house:{wood:7},stoneHouse:{wood:7,stone:8},farm:{wood:9},lumber:{wood:4},woodcutter:{wood:4},gather:{wood:3},watch:{wood:9,stone:5},hall:{},barn:{wood:8,stone:5},market:{wood:7,stone:3},tradingPost:{wood:9,stone:8},mine:{wood:5,stone:5},blacksmith:{wood:7,stone:5},stonePit:{wood:7},hunter:{wood:4},fisher:{wood:3},tailor:{wood:7},bakery:{wood:8,stone:6},school:{wood:8,stone:5},dorm:{wood:5}};
+const approved=BALANCE.buildingCosts;
 let passed=0;
 function check(label,fn){fn();console.log('PASS MP'+(++passed)+' '+label)}
 function flatSites(game,type){
