@@ -288,5 +288,57 @@ test('AC10 direct build uses a witnessed legal anchor and preserves precise reje
   reject(s,action('school',0,0),'shortage',s.sim.buildingShortage(s.sim.buildingDefs.school.cost));
 });
 
+test('AC11 shared people gate admits dorm construction only when enabled and preserves existing buildings', () => {
+  const root=bootGame(37),{api,sim,snapshot}=root;
+  sim.resources.wood=500;sim.resources.stone=500;
+  const row=s=>s.api.legalActions({types:['build'],sites:true}).actions.find(a=>a.building==='dorm');
+  const area=s=>s.api.legalActions({types:['buildArea']}).actions[0];
+  const explain=s=>s.api.explain({building:'dorm'}).building;
+  const getCell=s=>{const [x,z,rot]=s.api.sites('dorm',1)[0];return {x,z,rot};};
+  const direct=c=>({type:'build',building:'dorm',...c});
+  const batch=c=>({type:'buildArea',building:'dorm',rot:c.rot,cells:[{x:c.x,z:c.z}]});
+  const deny=(r,a,code,error)=>{
+    const saved=r.snapshot.capture(),reply=r.api.execute(a);
+    assert.deepEqual({...reply},{ok:false,code,error});
+    assert.ok(r.snapshot.compare(saved,r.snapshot.capture()).equal,code+' must preserve full state');
+  };
+  assert.equal(sim.p2.people.enabled,false);
+  assert.equal(row(root),undefined);assert.ok(!area(root).buildings.includes('dorm'));
+  const cell=getCell(root),off=explain(root);
+  assert.equal(off.funded,true);assert.equal(off.hasLegalSite,true);assert.equal(off.disabled,true);
+  assert.equal(off.allowed,false);assert.ok(off.reasons.includes('disabled'));assert.equal(off.sites.length,0);
+  const err='宿舍是实验功能，当前默认关闭';
+  deny(root,direct(cell),'disabled',err);deny(root,batch(cell),'disabled',err);
+  const before=snapshot.capture();
+  assert.equal(sim.placeBuilding('dorm',cell.x,cell.z,cell.rot),false,'raw UI placement is gated too');
+  assert.ok(snapshot.compare(before,snapshot.capture()).equal);
+  sim.resources.wood=0;
+  const shortage=sim.buildingShortage(sim.buildingDefs.dorm.cost);
+  deny(root,direct(cell),'shortage',shortage);deny(root,batch(cell),'shortage',shortage);
+  sim.resources.wood=500;sim.p2.people.setEnabled(true);
+  assert.ok(sim.p2.familyBuildRows().some(r=>r[0]==='dorm'));
+  const on=row(root),detail=explain(root);
+  assert.ok(on&&on.allowed&&detail.allowed&&!detail.disabled);
+  assert.deepEqual({...on.cost},{wood:20});assert.equal(on.siteCount,detail.siteCount);assert.ok(area(root).buildings.includes('dorm'));
+  const built=api.execute(direct(cell));assert.ok(built.ok);
+  const second=api.execute(batch(getCell(root)));assert.ok(second.ok);assert.equal(second.result.succeeded,1);
+  const ids=[built.result.buildingId,second.result.results[0].buildingId];
+  sim.p2.people.setEnabled(false);assert.equal(row(root),undefined);assert.equal(explain(root).disabled,true);
+  assert.equal(sim.save(),true);
+  const reopened=bootGame(37,{nativeRaw:sim.savedRaw});
+  assert.equal(reopened.sim.p2.people.enabled,false);
+  for(const id of ids){
+    assert.ok(reopened.api.observe().buildings.some(b=>b.id===id&&b.type==='dorm'));
+    assert.equal(reopened.api.explain({buildingId:id}).ok,true);
+    const management=reopened.api.legalActions({types:['setPriority']}).actions.find(a=>a.buildingId===id);
+    assert.ok(management&&management.allowed);
+    assert.ok(reopened.api.execute({type:'setPriority',buildingId:id,priority:2}).ok);
+  }
+  const next=getCell(reopened);deny(reopened,direct(next),'disabled',err);deny(reopened,batch(next),'disabled',err);
+  for(const t of reopened.sim.grid)t.type='water';
+  deny(reopened,direct(next),'no_legal_site','地图上没有合法选址');
+  deny(reopened,batch(next),'no_legal_site','地图上没有合法选址');
+});
+
 for (const t of tests) { t.fn(); console.log('PASS ' + t.name); }
 console.log(`AI CONTRACT TESTS ${tests.length}/${tests.length} passed`);

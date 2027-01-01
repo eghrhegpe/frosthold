@@ -262,6 +262,12 @@ function buildingShortage(cost){
  if(cost.food>resources.food)needs.push('口粮还差 '+Math.ceil(cost.food-resources.food));
  return needs.join('，');
 }
+// New construction and public preflight share the existing people switch.
+function buildingFeatureBlockReason(type){
+ if(type!=='school'&&type!=='dorm')return '';
+ if(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())return '';
+ return (type==='school'?'学校':'宿舍')+'是实验功能，当前默认关闭';
+}
 function placeBuilding(type,x,z,rot,free=false,batch=false,variant){
  // R10-E：石基住宅是民居的扩容变体（type 仍为 house，b.variant='stone'），
  // 这样床位/家庭/入住/拆除等所有按 type==='house' 的判定无需分叉；变体随建筑自身存档。
@@ -271,8 +277,8 @@ function placeBuilding(type,x,z,rot,free=false,batch=false,variant){
  const buildType=resolvedPlace.canonicalType,buildVariant=resolvedPlace.variant||undefined,def=resolvedPlace.definition;
  const stoneVariant=buildVariant==='stone';
  if(!canPlace(buildType,x,z,rot)){message('这里无法建造：'+placeBlockReason(buildType,x,z,rot)+'。');return false}
- // 学校放置拦截统一走 people 开关。
- if(buildType==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled())){message('学校是实验功能，当前默认关闭；可在控制台执行 p2.peopleEnable() 开启。');return false}
+ const featureBlock=buildingFeatureBlockReason(buildType);
+ if(featureBlock){message(featureBlock+'；可在控制台执行 p2.peopleEnable() 开启。');return false}
 const cost=def.cost||{};const shortage=!free&&buildingShortage(cost);if(shortage){message(shortage+'。');return false}if(!free){resources.stone-=(cost.stone||0);p2.food.consume(cost.food||0)}
  const cells=footprintCells(buildType,x,z,rot);
  const reserved=new Set(excavations.map(q=>q.t));

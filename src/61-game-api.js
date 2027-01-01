@@ -15,7 +15,9 @@ function gameApiBuilding(id){
  return buildings.find(b=>b&&!b.removed&&b.id===n)||null;
 }
 function gameApiBuildingType(){
- return [...new Set((p2.pages?.newBuild||[]).map(r=>r[0]).filter(t=>buildingDefs[t]))];
+ // Same menu rows as buildItems(): familyBuildRows derives the unified people switch.
+ const rows=p2.familyBuildRows?p2.familyBuildRows():(p2.pages?.newBuild||[]);
+ return [...new Set(rows.map(r=>r[0]).filter(t=>buildingDefs[t]))];
 }
 function gameApiCatalog(){
  const order=['gather','woodcutter','house','plot','lumber','stonePit','hunting','hunter','granary','mill','watch','barn','stoneHouse','tailor','mine','blacksmith','market','tradingPost','dorm','bakery','school','farm'];
@@ -354,9 +356,6 @@ function gameApiObserve(){
 }
 function gameApiNumber(v){return typeof v==='number'&&Number.isFinite(v);}
 function gameApiFail(error,code='badArguments'){return {ok:false,error,code};}
-function gameApiBuildDisabled(type){
- return type==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled());
-}
 // World grid centers are (i - HALF + .5). Invert the rounded scan coordinates,
 // then check the exact same anchor predicates before treating one rot as a witness.
 function gameApiBuildScanAnchor(x,z){
@@ -369,13 +368,13 @@ function gameApiBuildState(type,base){
  const def=buildingDefs[type]||{},cost=def.cost||{};
  const shortage=buildingShortage(cost);
  const siteCount=gameApiSiteCount(type,base);
- const disabled=gameApiBuildDisabled(type);
+ const disabledReason=buildingFeatureBlockReason(type),disabled=!!disabledReason;
  const reasons=[];
  if(shortage)reasons.push('shortage');
  if(siteCount<=0)reasons.push('no_legal_site');
  if(disabled)reasons.push('disabled');
  return {funded:!shortage,hasLegalSite:siteCount>0,disabled,siteCount,siteCountExact:true,
-  allowed:reasons.length===0,reasons,shortage:shortage||''};
+  allowed:reasons.length===0,reasons,shortage:shortage||'',disabledReason};
 }
 function gameApiActiveGuardReason(b,want){
  if(!b)return '建筑不存在';
@@ -513,7 +512,7 @@ function gameApiExecuteBuildArea(action,buildType,rot,variant,resolvedPlace){
  const st=gameApiBuildState(buildType);
  if(st.reasons.includes('shortage'))return gameApiFail(st.shortage||'资源不足','shortage');
  if(st.reasons.includes('no_legal_site'))return gameApiFail('地图上没有合法选址','no_legal_site');
- if(st.disabled)return gameApiFail('学校是实验功能，当前默认关闭','disabled');
+ if(st.disabled)return gameApiFail(st.disabledReason,'disabled');
  const def=buildingDefs[buildType]||{},canonicalType=resolvedPlace.canonicalType;
  const placementVariant=variant||(buildType==='stoneHouse'?'stone':undefined);
  const results=[];
@@ -571,12 +570,12 @@ function gameApiExecute(action){
   }
   const shortage=buildingShortage(buildingDefs[buildType].cost||{});
   if(shortage)return gameApiFail(shortage,'shortage');
-  const disabled=gameApiBuildDisabled(buildType);
+  const disabled=buildingFeatureBlockReason(buildType);
   const legal=!disabled&&gameApiBuildScanAnchor(action.x,action.z)?canPlace(buildType,action.x,action.z,rot):null;
   // A legal rotation at an eligible scan anchor already proves count > 0.
   // Without that witness, the precise map-wide diagnosis still takes priority.
   if(legal!==true&&gameApiSiteCount(buildType)<=0)return gameApiFail('地图上没有合法选址','no_legal_site');
-  if(disabled)return gameApiFail('学校是实验功能，当前默认关闭','disabled');
+  if(disabled)return gameApiFail(disabled,'disabled');
   if(!(legal??canPlace(buildType,action.x,action.z,rot)))return gameApiFail(placeBlockReason(buildType,action.x,action.z,rot)||'无法在此建造','blocked');
   const ok=placeBuilding(buildType,action.x,action.z,rot,false,false,variant||(buildType==='stoneHouse'?'stone':undefined));
   if(!ok)return gameApiFail('游戏拒绝下单（材料或条件不足）','rejected');
