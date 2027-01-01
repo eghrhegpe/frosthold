@@ -35,7 +35,8 @@
         "experiments/fixtures/industry-economics/stage-anchors.json",
         "experiments/fixtures/industry-economics/zero-frontier.json",
         "experiments/fixtures/industry-economics/zero-frontier-layout.json",
-        "experiments/fixtures/industry-economics/zero-frontier-tool-chain.json"
+        "experiments/fixtures/industry-economics/zero-frontier-tool-chain.json",
+        "experiments/fixtures/industry-economics/zero-frontier-tool-chain-quote-fixed.json"
       ]
     },
     {
@@ -1511,7 +1512,7 @@
       "reason": "building models/geometry"
     },
     {
-      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors|zero-frontier-research|zero-frontier-accounting)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors|zero-frontier|zero-frontier-layout|zero-frontier-tool-chain)\\.json|tests/zero-frontier-accounting\\.mjs)$",
+      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors|zero-frontier-research|zero-frontier-accounting)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors|zero-frontier|zero-frontier-layout|zero-frontier-tool-chain|zero-frontier-tool-chain-quote-fixed)\\.json|tests/zero-frontier-accounting\\.mjs)$",
       "groups": [
         "selector",
         "budget"
@@ -1523,15 +1524,25 @@
       "groups": [
         "selector",
         "economy-quick",
-        "labor-ledger"
+        "labor-ledger",
+        "api"
       ],
       "deferGroups": [
         "economy-full"
       ],
-      "reason": "accounting oracle used by quick and long economy tests, labor ledger and selector-hosted H research oracle controls"
+      "reason": "accounting oracle used by quick and long economy tests, labor ledger, selector-hosted H research oracle controls and AC4 clearing account"
     },
     {
-      "match": "^experiments/(labor-ledger|labor-capacity|labor-capacity-report)\\.mjs$",
+      "match": "^experiments/labor-ledger\\.mjs$",
+      "groups": [
+        "economy-quick",
+        "labor-ledger",
+        "api"
+      ],
+      "reason": "shared labor ledger and real AC4 API clearing account consumer"
+    },
+    {
+      "match": "^experiments/(labor-capacity|labor-capacity-report)\\.mjs$",
       "groups": [
         "economy-quick",
         "labor-ledger"
