@@ -1,6 +1,9 @@
 // Tool semantics unification contracts: all non-service production/processing jobs
 // share tool posts + actual users + work-time speed + per-action wear; service jobs
 // stay excluded; recipes and fixed batches never receive a tool yield multiplier.
+// Contract split: job classification/recipe/fixed-batch/cycle-speed are mechanism
+// invariants; the literal `toolWear===1` receipt in TC3 pins the current per-action
+// balance contract and is a migration input, not a universal invariant.
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
 import {snap,diffSnap,sameSnap,expectedRecipe} from '../experiments/economy-accounting.mjs';
@@ -22,6 +25,7 @@ function assertSchoolRule(sim){
 
 function baseFixture(tools=0){
  const {sim,api,snapshot}=bootGame(37,{tutorial:false,searchSuffix:'&wildlife=1'});
+ const hall=sim.buildings.find(b=>b.type==='hall');if(hall){hall.progress=1;hall.stage='complete';}
  for(const b of sim.buildings){b.active=false;b.workers=[];}
  for(const v of sim.villagers){Object.assign(v,{job:null,state:'idle',wait:1e9,retryAt:1e9,readyAt:0,path:[],wandering:false});}
  sim.resources.happiness=100;sim.resources.tools=tools;sim.resources.toolWear=0;
