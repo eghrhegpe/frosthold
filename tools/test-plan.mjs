@@ -258,6 +258,10 @@ export function resultOK(argv,status,output){
  }
  if(argv.includes('tests/economy-ledger-snapshot.mjs'))return /^ECONOMY-LEDGER-SNAPSHOT 3\/3$/m.test(output)&&[1,2,3].every(n=>new RegExp('^PASS EL'+n+' ', 'm').test(output));
  if(argv.includes('tests/work-progress.mjs'))return /^WORK-PROGRESS-CONTRACTS 8\/8$/m.test(output)&&[1,2,3,4,5,6,7].every(n=>new RegExp('^PASS WP'+n+' ', 'm').test(output));
+ if(argv.includes('experiments/stone-road-strategy-experiment.mjs')){
+  try{const j=JSON.parse(output);return j.schema===1&&j.kind==='stone-road-strategy-controlled-probe'&&j.speedProbe?.ratios?.stoneVsWood>0&&j.ignoreWarning?.depotSealedNow===true&&j.warningProtectionStone?.after?.depotSealedNow===false;}catch{return false;}
+ }
+ if(argv.includes('experiments/d-logistics-batch-experiment.mjs'))return /^=== 对照表 ===$/m.test(output)&&/^l0 \| 77 \| 5 \|/m.test(output);
  // Existing self-validating Node/Python programs retain their exit-code assertions.
  // Positive nonempty output rejects no-op commands; explicit FAIL/SKIP/ERROR above cannot be cached.
  return /(?:\bPASS\b|\bpassed\b|\bOK\b|\bRan [1-9]\d* tests?\b)/i.test(output);

@@ -130,6 +130,7 @@ node tools/test-plan.mjs quick
 
 - `node tests/industry-graph.mjs`：9 passed。
 - `node tests/industry-economics.mjs`：3 passed（公式、只读、live 一致）。
-- `node tools/test-plan.mjs quick`：exit 0，`failed: 0`（含经济/劳动/工具/产业图等 21 组）。
+- `node tools/test-plan.mjs quick`：exit 0，`failed: 0`（含经济/劳动/工具/产业图等 21 组，合并 `origin/main` 后复跑）。
+- 合并 `origin/main` 时发现新 `stone-road` 组的两个实验命令只输出 JSON/对照表、没有 `PASS/passed` 字样，被 `resultOK` 默认规则误判失败；已在 `tools/test-plan.mjs` 为这两个结构化探针加入明确字段校验（JSON schema/kind/关键探针字段；d-log 对照表 l0 行），避免重复测试并让 `quick` 全绿。
 - 未纳入 quick 的 `tests/game-api.mjs` 在本分支仍是旧严格边疆开局契约（如期望首日 food=86，而当前严格零库存分支为 0），运行有 14 项既有失败，与本轮新增 `industry.economics` 无关；若要把 game-api 纳入全绿门禁，应另立任务按严格边疆夹具更新测试，不在本轮伪装通过。
 - 未解决风险：`industryToolEconomics()` 的 `methods/sortingRack/ladder5y` 是带 evidence 标签的实验常量，重跑实验后需人工同步；`manual T45` 仍是 sandbox 实验补丁非正式规则；专业模式首件工具慢包含 adaptive 策略建造时机因素；分料架是否保留应结合后续 50 人真实种子的缓存/运输收益再定，当前证据只支持“弱独立劳动升级”。
