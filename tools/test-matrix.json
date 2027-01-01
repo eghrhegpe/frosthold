@@ -27,6 +27,11 @@
         "experiments/material-price-model.mjs",
         "experiments/material-entity-campaign.mjs",
         "experiments/strict-frontier-first-winter.mjs",
+        "experiments/forestry-frontier-experiment.mjs",
+        "experiments/forestry-frontier-patches.mjs",
+        "experiments/forestry-frontier-checkpoint.mjs",
+        "experiments/forestry-frontier-contracts.mjs",
+        "experiments/fixtures/industry-economics/forestry-frontier-competition.json",
         "experiments/fixtures/industry-economics/strict-frontier-first-winter.json",
         "experiments/fixtures/industry-economics/material-entity-native-first-winter.json",
         "docs/material-unit-price-migration.md",
@@ -1836,6 +1841,13 @@
         "selector"
       ],
       "reason": "actual bounded frontier study and separately reported policy comparison"
+    },
+    {
+      "match": "^experiments/forestry-frontier-(experiment|patches|checkpoint|contracts)\\.mjs$|^experiments/fixtures/industry-economics/forestry-frontier-competition\\.json$|^docs/forestry-frontier-competition\\.md$",
+      "groups": [
+        "selector"
+      ],
+      "reason": "strict-zero forestry comparison; schema and bounded controlled contracts, never automatic two-year runs"
     },
     {
       "match": "^tests/forage-existence\\.mjs$|^experiments/forage-existence-benchmark\\.mjs$",
