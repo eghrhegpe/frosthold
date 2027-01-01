@@ -172,6 +172,10 @@
 
 读档会重新分派部分在途任务，秒级交付时间可能略有变化。这里验证了特定存读点的资源守恒和最终成绩。
 
+### 教程/挑战/策略分离（2027-01）
+
+教程现在是条件驱动提示（`src/51-lesson-plans.js` 的 `done(ctx)/priority(ctx)`），挑战是独立的 `CHALLENGE_SPEC` + `challengeEvaluate()`，自动经营基准在 `experiments/policy.mjs`，只通过 `GameAPI` 观察和执行合法动作。改教学步骤不再影响五年挑战结果，详见 [解耦说明](tutorial-challenge-policy-decoupling.md)。
+
 ### 可复现检查
 
 在独立工作区根目录执行。脚本走游戏的下单入口，除明确标注的微观对照外不预建。不改自由经营的金样。默认 `--first30` 选行走序列 11，加 `--seed=0` 保留游戏原始序列。

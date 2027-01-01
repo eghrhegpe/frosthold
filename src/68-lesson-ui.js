@@ -4,13 +4,14 @@ const lessonTime=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'
 const lessonN=n=>Number(n.toFixed(1));
 const lessonButton=(cmd,label,cls='',attrs='')=>`<button class="${cls}" data-lesson="${cmd}" ${attrs}>${label}</button>`;
 function lessonPlanText(p){
- if(p.id==='quarry')return ['采石备料',p.note];
+ const ctx=tutorialCtx();
+ if(p.id==='quarry')return ['采石备料',tutorialGoalNote(p,ctx)];
+ if(p.kind==='knowledge')return [tutorialGoalTitle(p,ctx),tutorialGoalNote(p,ctx)];
  if(p.type==='plot'){
-  const f=plotOutlook(lessonFieldCells(p)),gap=p.count-buildings.filter(b=>b.type==='plot').length;
-  return ['扩到 '+p.count+' 格田','本次可添 '+f.added+' 格。'+plotOutlookText(f)+'。'+(gap>0?'还差 '+gap+' 格。':'')];
+  const f=plotOutlook(lessonFieldCells(p)),need=ctx.acreage.minimum;
+  return [String(tutorialGoalTitle(p,ctx)),'至少需 '+need+' 格，现有 '+ctx.plots+' 格；本次可添 '+f.added+' 格。'+plotOutlookText(f)+'。' + (ctx.acreage.short>0?'还差 '+ctx.acreage.short+' 格。':'')];
  }
- if(p.type==='house')return ['建第 '+p.count+' 座民居',p.note||'完工增加 3 张床；居民按口粮和健康自然增长。'];
- return [p.id==='retire'?'暂停采集观察':(p.id==='water'?'在近岸建水磨':'建'+buildingDefs[p.type].label),p.note||''];
+ return [typeof tutorialGoalTitle(p,ctx)==='string'?tutorialGoalTitle(p,ctx):'建'+(buildingDefs[p.type]?.label||p.id),tutorialGoalNote(p,ctx)];
 }
 function lessonCost(p){
  const c=buildingDefs[p.type]?.cost;
@@ -18,27 +19,31 @@ function lessonCost(p){
  return [c.wood?c.wood+' 木':'',c.stone?c.stone+' 石':''].filter(Boolean).join(' · ');
 }
 function lessonBlock(p){
+ if(p.kind==='knowledge')return '';
  if(p.id==='quarry'){if(lessonRockJobs(p).length)return '';return excavations.some(q=>!q.trees)||groundLots.some(l=>l.kind==='stone')?'等待已安排石料实际入库':'附近没有可达的地表岩石，请手工开采或建采石场。';}
  if(!p.type)return '';
- if(p.type==='plot')return lessonFieldCells(p).length?'':'没有更多合法耕地';
+ if(p.type==='plot')return lessonFieldCells(p).length?'':'当前没有需要补的合法耕地';
  const spot=lessonSpot(p);
  if(!spot)return '当前世界没有可用空地';
  return placeBlockReason(p.type,spot.x,spot.z,0)||buildingShortage(buildingDefs[p.type].cost);
 }
 function lessonCard(p){
- const [title,note]=lessonPlanText(p),due=p.at<=gameTime+.00001,block=lessonBlock(p),spot=p.type&&p.type!=='plot'?lessonSpot(p):null;
+ const [title,note]=lessonPlanText(p),block=lessonBlock(p),spot=p.type&&p.type!=='plot'?lessonSpot(p):null;
  const extra=p.id==='water'&&spot?`<p>${placeBlockReason('mill',spot.x,spot.z,0)?'':lessonRouteText(lessonMillRoute(spot.x,spot.z))}</p>`:'';
- return `<section class="fl-card">
-  <header><strong>${title}</strong><span>${due?'建议现在':'建议 '+lessonTime(p.at)}</span></header>
+ const label=p.kind==='knowledge'?'记下了':p.id==='quarry'?'安排采石':p.type?'按建议施工':'执行';
+ const cmd=p.kind==='knowledge'?'know:'+p.id:'order:'+p.id;
+ return `<section class="fl-card" data-tutorial-goal="${p.id}" data-tutorial-category="${p.category||''}">
+  <header><strong>${title}</strong><span>${TUTORIAL_CATEGORY_LABELS[p.category]||'当前建议'}</span></header>
   <p>${note}</p>
   ${p.type?`<div class="fl-between"><b>${lessonCost(p)}</b><span>可用 ${Math.floor(woodPolicy.available())} 木 · ${Math.floor(resources.stone)} 石</span></div>`:''}
   ${p.id==='quarry'?`<div class="fl-between"><b>已入库石料 ${Math.floor(resources.stone)} / ${lessonStoneNeed()}</b><span>累计交付 ${Math.floor(deliveries.stone||0)}</span></div>`:''}
   ${extra}
   ${block?`<p class="fl-bad">${block}</p>`:''}
-  <div class="fl-actions">${lessonButton('order:'+p.id,p.id==='quarry'?'安排采石':p.type?(due?'按建议施工':'提前施工'):'执行','main',block?'disabled':'')}${p.type||p.id==='quarry'?lessonButton('pin:'+p.id,lessonPin===p.id?'收起标记':'看位置'):''}${lessonButton('skip:'+p.id,'略过','quiet')}</div>
+  <div class="fl-actions">${lessonButton(cmd,label,'main',block?'disabled':'')}${p.type||p.id==='quarry'?lessonButton('pin:'+p.id,lessonPin===p.id?'收起标记':'看位置'):''}${lessonButton('skip:'+p.id,'略过','quiet')}</div>
  </section>`;
 }
 function lessonPrompt(f,c){
+ if(!tutorialEnabled())return '';
  const [title,note,level]=lessonAdvice(f,c);
  return `<div class="fl-advice ${level}"><b>${title}</b><p>${note}</p></div>`;
 }
@@ -54,15 +59,12 @@ function lessonLabor(m,key){
  return `<section class="fl-card"><b>${lessonSaving(m)}</b>${first}${overviewFoldHtml(key,'磨粉用工 · 累计人秒',detail)}</section>`;
 }
 function lessonPlanView(f,c){
- const next=lessonPending(),p=next[0];
- const focus=p;
- const preview=focus&&focus.at-gameTime>30&&lessonPreview!==focus.id;
- const decision=focus&&lessonPlanText(focus)[0];
+ const next=lessonPending(),focus=next[0];
  const mill=lesson.millLog.water.food?lessonMillReport():null;
  const stop=lessonStopAt??lessonNextStop();
- const runTo=gameTime<1800-1e-6&&(!focus||focus.at>gameTime+1e-6||lessonBlock(focus))?
-  `<div class="fl-actions">${lessonButton('next',lessonStopAt===null?'三倍速到 '+lessonTime(stop+1e-6)+' 暂停':'取消定时 · '+lessonTime(stop+1e-6))}</div>`:'';
- const following=next.filter(t=>t!==focus).slice(0,3);
+ const runTo=gameTime<1800-1e-6?
+  `<div class="fl-actions">${lessonButton('next',lessonStopAt===null?'快进 60 秒检查':'取消定时 · '+lessonTime(stop+1e-6))}</div>`:'';
+ const following=next.slice(1,4);
  const first=gameTime<.01&&lessonPaused;
  const constructing=buildings.filter(b=>b.progress<1);
  const under=constructing.filter(b=>b.type!=='plot');
@@ -70,13 +72,12 @@ function lessonPlanView(f,c){
  return `${first?`<div class="fl-intro"><b>五年，从同一座世界出发</b><p>挑战只是附加在当前世界上的任务：地图、开局、人口、林食、生产与存档规则和自由经营完全相同。五年内守住 14 人、全年不断粮、冬天不断柴。</p>
  <div class="fl-actions">${lessonButton('pause','开始第一春','main')}<span>随当前世界存档 · 可随时解除</span></div></div>`:''}
  ${!first?lessonPrompt(f,c):''}
- ${preview?`<section class="fl-card"><header><strong>${decision}</strong><span>建议 ${lessonTime(focus.at)}</span></header><p>${lessonPlanText(focus)[1]}</p>
- <div class="fl-actions">${lessonButton('preview:'+focus.id,'提前安排')}</div></section>`:focus?lessonCard(focus):`<section class="fl-card"><b>看年账，检查过冬准备</b><p>${lesson.result?'五年成绩已保留，可继续经营当前世界。':'还能继续自由规划聚落。第五年冬末结算一次。'}</p>${lessonButton('tab:book','查看年账')}</section>`}
- ${!first||focus?.at>gameTime?runTo:''}
+ ${focus?lessonCard(focus):`<section class="fl-card"><b>看年账，检查过冬准备</b><p>${lesson.result?'五年成绩已保留，可继续经营当前世界。':'还能继续自由规划聚落。第五年冬末结算一次。'}</p>${lessonButton('tab:book','查看年账')}</section>`}
+ ${!first?runTo:''}
  ${mill&&gameTime>=900?`<div class="fl-actions"><span>水磨已交 ${lessonN(mill.water.food)} 面粉。${lessonSaving(mill)}。</span>${lessonButton('tab:flow','查用工')}</div>`:''}
  ${constructing.length?`<p class="fl-meta">施工中　${[...under.map(b=>buildingDefs[b.type].label+' '+Math.floor(b.progress*100)+'%'),plots?plots+' 格田':''].filter(Boolean).join(' · ')}</p>`:''}
- ${following.length?`<div class="fl-sub">接下来 · 可自行改顺序</div>${following.map(t=>`<div class="fl-row"><time>${lessonTime(t.at)}</time><b>${lessonPlanText(t)[0]}</b><span>${lessonCost(t)||'建议'}</span></div>`).join('')}`:''}
- ${Object.keys(lesson.skipped||{}).length?lessonButton('restore','恢复略过的建议','quiet'):''}`;
+ ${following.length?`<div class="fl-sub">其它可做 · 按当前状态排序</div>${following.map(t=>`<div class="fl-row"><time>${TUTORIAL_CATEGORY_LABELS[t.category]||'建议'}</time><b>${lessonPlanText(t)[0]}</b><span>${lessonCost(t)||'建议'}</span></div>`).join('')}`:''}
+ ${Object.keys(tutorialState.skipped||{}).length?lessonButton('restore','恢复略过的建议','quiet'):''}`;
 }
 function lessonGrainView(f,c){
  const bins=[['田边原粮',f.field],['送磨原粮',f.supply],['磨内原粮',f.inside],['地面面粉',f.flourGround],['即食成品待运',f.finished],['即食口粮',f.edible]];
@@ -170,7 +171,7 @@ function lessonMark(p){
 }
 function lessonBar(){
  if(!lesson)return;
- if(lessonPin&&lessonPlanDone(lessonPlans.find(p=>p.id===lessonPin)))lessonMark(null);
+ if(lessonPin&&!lessonPlans.some(p=>p.id===lessonPin&&tutorialState.skipped[p.id]!==true&&lessonPlanDone(p)))lessonMark(null);
  if(lessonStopped&&!lessonRecap){
   lessonStopped=false;lessonTab='plan';activePage='lesson';renderPage();resetPageScroll();save();
  }
@@ -184,7 +185,7 @@ function lessonBar(){
   pauseBtn.setAttribute('aria-pressed',String(lessonPaused));
  }
  if(openBtn){
-  openBtn.textContent=lessonTime(gameTime+1e-6)+'　'+(lessonPaused?'五年挑战':advice[2]!=='ok'?advice[0]:next&&next.at<=gameTime?lessonPlanText(next)[0]:'口粮约 '+Math.floor(foodHorizon().seconds)+' 秒');
+  openBtn.textContent=lessonTime(gameTime+1e-6)+'　'+(lessonPaused?'五年挑战':advice[2]!=='ok'?advice[0]:next?lessonPlanText(next)[0]:'口粮约 '+Math.floor(foodHorizon().seconds)+' 秒');
   openBtn.dataset.level=lessonPaused?'ok':advice[2];
  }
 }
@@ -217,19 +218,15 @@ function lessonClick(cmd){
  else if(act==='tab'){activePage='lesson';lessonTab=arg;resetPageScroll();}
  else if(act==='order'){
   if(lessonOrder(arg)){lessonPreview='';lessonMark(null);resetPageScroll()}
- }else if(act==='delay'){
-  if(lessonDelayWater(!lesson.lateWater)){
-   lessonPreview='';lessonMark(null);
-   if(lessonStopAt!==null)lessonStopAt=lessonNextStop();
-   message(lesson.lateWater?'水磨计划延后。':'水磨计划恢复。');
-  }
+ }else if(act==='know'){
+  tutorialMarkKnown(arg);lessonPreview='';lessonMark(null);
  }else if(act==='skip'){
-  lesson.skipped??={};lesson.skipped[arg]=true;lessonMark(null);
+  tutorialSkip(arg);lessonMark(null);
  }else if(act==='pin'){
   lessonMark(lessonPin===arg?null:lessonPlans.find(p=>p.id===arg));
   if(lessonPin&&mobileHUD.matches)closePage();
- }else if(act==='restore')lesson.skipped={};
- if(['order','delay','skip','restore'].includes(act))save();
+ }else if(act==='restore')tutorialRestore();
+ if(['order','know','skip','restore'].includes(act))save();
  if(act==='tab'||pagePanel.classList.contains('open'))renderPage();
  lessonBar();refreshHUD();
 }
@@ -256,7 +253,7 @@ function startLessonUI(){
   $('buildbar').parentElement.append(commands);
  }
  $('lessonPause').onclick=()=>lessonClick('pause');
- $('lessonOpen').onclick=()=>lessonClick('tab:'+(lessonAdvice()[2]==='ok'||lessonPaused||lessonPending().some(p=>p.at<=gameTime+1e-6)?'plan':'flow'));
+ $('lessonOpen').onclick=()=>lessonClick('tab:'+(lessonPaused||lessonAdvice()[2]==='ok'||lessonPending().length===0?'plan':'flow'));
  if(!lessonUIStarted){
   lessonUIStarted=true;
   lessonBarTimer=setInterval(lessonBar,500);

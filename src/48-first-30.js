@@ -1,5 +1,26 @@
+// 五年挑战定义：独立的初始条件、时限、目标谓词与结算规则。
+// 它不读取教程目标/提示顺序，也不创建自己的世界、存档槽、布局或模拟规则。
+const CHALLENGE_SPEC=Object.freeze({
+ id:'five-year-village',
+ title:'五年挑战',
+ durationYears:5,
+ timeLimitSeconds:1800,
+ initial:{stone:0,tools:0,wood:28,food:86,firewood:12,ore:0},
+ goals:Object.freeze([
+  {id:'settle',label:'聚落人口',test:({pop})=>pop>=14},
+  {id:'stable',label:'第五年全年达标',test:({stable})=>!!stable}
+ ]),
+ bonusPredicates:Object.freeze({
+  pop20:({pop})=>pop>=20,
+  tools6:({tools})=>tools>=6,
+  water16:({bestWater})=>bestWater>16
+ })
+});
+function challengeEvaluate({pop=villagers.length,stable=!!lesson?.stable}={}){
+ const won=CHALLENGE_SPEC.goals.every(g=>g.test({pop,stable}));
+ return {won,challenge:won&&pop>=20};
+}
 // 五年挑战任务对象：附加在世界存档上的观察/目标层。
-// 它不创建自己的世界、存档槽、开局布局或模拟规则；同世界可随时附加或解除任务。
 // All counters use game seconds. Only finishLot can award a delivery.
 function lessonPeriod(){
  return {minPop:villagers.length,dry:0,cold:0,lost:0,raw:0,hand:0,water:0,forest:0,bread:0,tools:0,paid:0,
@@ -25,6 +46,7 @@ function attachChallengeTask(saved=null,{pause=false}={}){
   if(!Number.isFinite(lesson.startYear))lesson.startYear=1;
   delete lesson.forestUsed;delete lesson.huts;delete lesson.forestForageKey;
   delete lesson.quota;delete lesson.quotaYear;delete lesson.order;delete lesson.protect;delete lesson.helpUntil;
+  delete lesson.skipped;delete lesson.lateWater;
  }
  // 旧存档在第五年冬末已结算：按冻结的 summary 重新评分，不跟随之后继续经营的新人口。
  if(lesson.result&&lesson.summary)lesson.result=lessonGoals(lesson.summary);
@@ -80,7 +102,7 @@ function lessonRollover(lost){
    fuel:resources.firewood,wood:resources.wood});
   if(lesson.years.length>10)lesson.years.shift();
   lesson.stable=a.minPop>=14&&a.dry===0&&a.cold===0;
-  if(year===(lesson.startYear||1)+5){
+  if(year===(lesson.startYear||1)+CHALLENGE_SPEC.durationYears){
    lesson.result=lessonGoals();
    lesson.summary=lessonSummary();
    lessonPaused=true;lessonRecap=true;
@@ -115,16 +137,11 @@ function lessonTick(dt,winter){
    lessonAdd('grinding',dt);
   }
  }
- // 水磨闲置计时改为“有可磨余粮且面粉缓冲未满却未在磨”，不再把全部原粮当待磨库存。
- if(gameTime>=(lesson.sampleAt||0)){
-  lesson.sampleAt=gameTime+.99999;
-  lessonWatch();
- }
+ // 水磨闲置计时仅为挑战统计；不调用教程诊断，不改变模拟经济。
  lesson.waterIdle=!milling&&typeof millableGrain==='function'&&millableGrain()>0&&flourCommitted()<GRAIN_PROCESS.flourBuffer&&workingMills().length?lesson.waterIdle+dt:0;
 }
 function lessonGoals({pop=villagers.length,stable=lesson.stable}={}){
- const won=pop>=14&&stable;
- return {won,challenge:won&&pop>=20};
+ return challengeEvaluate({pop,stable});
 }
 
 // Forest food is shared per trunk and season. Tickets reserve the same trees

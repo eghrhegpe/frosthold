@@ -30,12 +30,15 @@ globalThis.__sim = {
   get grid(){return grid}, get deliveries(){return deliveries}, get gameTime(){return gameTime},
   get year(){return year}, get seasonIndex(){return seasonIndex}, get seasonTime(){return seasonTime},
   get p2(){return p2}, get groundLots(){return groundLots}, get popCap(){return popCap}, get foodCap(){return foodCap},
-  get savedRaw(){return localStorage.getItem(saveSlot)},
+  get savedRaw(){return localStorage.getItem(saveSlot)}, set routeSeed(v){seed=v},
   get saveSlot(){return saveSlot},
   save, load, placeBuilding, canPlace, placeBlockReason, buildingShortage, footprintCells, stepWorld,
   totalGrain, totalFlour, readyWorker, roleWorkers, jobLimit, productionTargets, adjustStaff, plantedTreeSlot, buildingInputTotal,
   get treeRecords(){return treePositions}, get removedTrees(){return removedForest}, get saplingIds(){return saplings}, get stumps(){return stumps},
   get clearedRock(){return clearedRock}, get cropBeds(){return buildings.filter(isField).flatMap(b=>Array.from({length:farmBeds(b)},(_,bed)=>({buildingId:b.id,crop:fieldCropId(b),bed,stage:cropStage(b.sown?.[bed]),batchId:b.sown?.[bed]?.batchId??null})))},
+  get lesson(){return typeof lesson!=='undefined'?lesson:null}, get paused(){return typeof lessonPaused!=='undefined'?lessonPaused:false},
+  get stop(){return typeof lessonStopAt!=='undefined'?lessonStopAt:null}, lessonGoals, lessonFlow, lessonCropEta,
+  get lessonReady(){(typeof lessonFlow==='function')&&(typeof lessonGoals==='function')},
   installLaborEvents(probe){
     const originalDrop=dropGoods, originalFinish=finishLot, originalSow=sowBed, originalFrost=frostFields;
     dropGoods=function(v,b,...args){
@@ -65,7 +68,8 @@ export function bootGame(seed = 11, options = {}) {
   const els = new Map(), store = new Map();
   // Optional synthetic, previously saved world supplied by the caller; real native load still validates it.
   if(options.nativeRaw!=null){const data=JSON.parse(options.nativeRaw);if(data.world?.seed!==worldSeed)throw Error('native root seed mismatch');store.set('frosthold-three-save',options.nativeRaw);}
-  const location = { search: options.nativeRaw!=null ? `?seed=${worldSeed}` : `?new=1&seed=${worldSeed}`, pathname: '/', hash: '', reload() {} };
+  const search=options.search!=null?String(options.search):(options.nativeRaw!=null?`?seed=${worldSeed}`:`?new=1&seed=${worldSeed}${options.first30||options.challenge?'&first30=1':''}${options.tutorial===false?'&tutorial=0':''}${options.searchSuffix||''}`);
+  const location = { search, pathname: '/', hash: '', reload() {} };
   const doc = {
     getElementById(id) { if (!els.has(id)) els.set(id, makeStub()); return els.get(id); },
     querySelectorAll() { return []; }, querySelector() { return null; },

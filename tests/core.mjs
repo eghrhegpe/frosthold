@@ -78,6 +78,7 @@ import { projectSimulation, diffSnapshots, snapshotJSON, normalizePersistence } 
 
 const HOOK = `
 globalThis.__sim = {
+   get api(){return globalThis.GameAPI},
    forestRange,forestTask,forestTrees,forestryCandidates,forestOptions,productionQueue,hasRoom,pickupRoute,needsCarrier,setForestOption,clearingApproach,
   get legacyQuotas(){return typeof builderTarget!=='undefined'},
   get GRID_W(){return GRID_W}, get GRID_H(){return GRID_H}, get HALF_W(){return HALF_W}, get HALF_H(){return HALF_H},

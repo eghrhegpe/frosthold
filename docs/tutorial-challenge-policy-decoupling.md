@@ -1,0 +1,77 @@
+# 教程、五年挑战、自动经营策略与回归测试解耦
+
+## 问题
+
+旧实现把四件事绑在同一份固定日程上：
+
+- `src/51-lesson-plans.js` 的 `lessonPlans` 用 `at` 秒数写死教学步骤，`lessonOrder()` 既当教学下单入口，又被 `experiments/first-30.mjs` 当作五年挑战自动经营脚本。
+- 挑战结算、诊断 `lessonAdvice()` 直接读写 `lesson.skipped/lateWater/stallSince`，挑战成绩与教学步骤互相污染。
+- 改一条教学步骤（例如 water）会改变三地图五年挑战模拟，迫使重录 `tests/challenge_golden.json`。
+- 旧脚本绕过 GameAPI：`lessonOrder()` 直接调用 `placeBuilding()`，而正式 `GameAPI.build` 会校验建造阶段锁；所以旧基线在“没建水磨/粮仓”时仍能建矿场、铁匠铺。
+
+## 解决方法
+
+1. **教程变成条件驱动的提示目录**（`src/51-lesson-plans.js`）
+   - 每个目标有 `category / done(ctx) / priority(ctx)`，没有 `at` 秒数。
+   - 分类：粮食安全、住房、冬季取暖、工具生产、产业解锁、经营知识。
+   - `tutorialState` 独立保存 `enabled/skipped/known/stallSince`；`lessonPending()` 每次按当前世界状态排序返回，`lessonNextStop()` 只是 `gameTime + 60` 检查点。
+   - `src/68-lesson-ui.js` 按当前建议/条件展示卡片与提示，不再读 `p.at` 或挑战 `lesson.skipped`。
+   - 知识目标 `winter_check` 通过 `tutorialMarkKnown()` 标记。
+
+2. **五年挑战独立定义**（`src/48-first-30.js`）
+   - `CHALLENGE_SPEC`：`five-year-village`，`durationYears: 5`，`timeLimitSeconds: 1800`，初始条件与目标谓词 `settle`（pop≥14）、`stable`。
+   - `challengeEvaluate({pop, stable})` 纯函数结算；`lessonGoals()` 只委托它。
+   - 挑战任务账本只记录挑战统计（年账、霜损、水磨统计），不再调用 `lessonWatch()`，不读写教程状态。
+
+3. **自动经营策略独立**（`experiments/policy.mjs`）
+   - `HISTORICAL_SCHEDULE` + `createHistoricalSchedulePolicy(variant)` 是历史固定日程基准策略。
+   - 只通过 `GameAPI.observe/legalActions/sites/clearingSites/execute` 行动；不 import 教程、不读 `lessonPending/lessonOrder/lessonPlanDone`。
+   - 为遵守阶段锁，历史策略在可选步骤中显式建 `granary + mill` 解锁矿场/铁匠铺；这是策略选择，不是教程或挑战规则。
+
+4. **GameAPI 补齐独立操作面**（`src/61-game-api.js`）
+   - `clearingSites(tool, limit)` 与 `execute({type:'clearCells', tool, cells})`：通过正式清障报价/任务下单，不送资源。
+   - `GameAPI.tutorial`：`enabled / goals() / pending() / advice() / setEnabled() / setGoalCopy() / setGoalPriority() / setGoalEnabled() / reset()`（用于隔离验证与只读诊断）。
+   - `GameAPI.challenge`：`active / spec / evaluate() / current()`。
+
+5. **测试契约重构**
+   - `tests/core.mjs --lesson30` / `experiments/first-30.mjs::contracts()`：验证条件目标、独立挑战谓词、共享世界/存档、采石实际交付。
+   - `tests/architecture-isolation.mjs`：固定种子+固定玩家命令比较完整观察状态与存档，验证教程关闭/改文案/改优先级/移除 water 目标、挑战附加、策略运行均不改变核心模拟。
+   - `node tests/architecture-isolation.mjs --full`：三地图跑完整五年挑战，并断言与 `tests/challenge_golden.json` 逐字段一致；证明改 water 教学步骤不再重录 golden。
+   - `tools/test-matrix.json` 增加 `architecture-isolation` 分组与路径规则。
+
+## 实际结果
+
+- `node build.mjs`：82 模块，构建成功。
+- `node tests/core.mjs --parallel-core`：**523/523 passed**（421 个新模拟，约 137 秒）。
+- `node tests/architecture-isolation.mjs`：8 项断言全过（教程关闭/文案/优先级/移除 water、挑战谓词、策略独立性）。
+- `node tests/architecture-isolation.mjs --full`：seed 11/3/19 在“禁用 water 教学目标+改文案+改优先级”下均与 `challenge_golden.json` 逐字段一致。
+- `python3 tests/first30_browser.py`：通过。
+- `python3 tests/audit.py frosthold-threejs.html s24 s33 s34 s36`：**40/40 passed**。
+
+### 新挑战基线（因为策略改走合法 GameAPI，不是因为教程改动）
+
+| seed | pop | tools | toolTime | food | grain | won | challenge |
+|---|---:|---:|---:|---:|---:|---|---|
+| 11 | 20 | 10 | 1584 | 146.86 | 49.09 | true | true |
+| 3 | 20 | 4 | 1709 | 136.76 | 39.65 | true | true |
+| 19 | 20 | 6 | 1645 | 142.90 | 41.70 | true | true |
+
+旧基线 tools=29 来自 `lessonOrder()` 绕过 GameAPI 阶段锁；新策略遵守玩家真实可用的合法动作，必须自建粮仓+水磨解锁分工阶段。经济配方、产量、初始资源、季节参数均未改。
+
+## 需要重点审查
+
+1. **阶段锁与挑战目标**：挑战教学不再强调水磨，但建造阶段 3（矿场/铁匠铺）仍要求“粮仓+水磨”全部完工；玩家若坚持不建水磨，将无法通过正常 UI 解锁工具生产。是否放宽阶段前置属于后续产品决策，不在本次解耦中修改。
+2. **教程状态未入档**：`tutorialState.skipped/known/enabled` 当前是会话状态，不改变模拟存档；如希望跨读档记住“已学会冬季备柴”，需要单独设计持久化字段（避免污染核心 golden）。
+3. **策略里的 granary/water 是历史基准策略选择**：它让旧实验仍能产出工具；不是教程要求，也不影响玩家其他通关路线。
+
+## 复现方式
+
+```bash
+node build.mjs
+node tests/core.mjs --lesson30
+node tests/architecture-isolation.mjs
+node tests/architecture-isolation.mjs --full      # 约 85 秒，跑三地图完整五年挑战对照 golden
+node tests/core.mjs --parallel-core              # 约 2m17s，523/523
+python3 tests/first30_browser.py
+python3 tests/audit.py frosthold-threejs.html s24 s33 s34 s36
+```

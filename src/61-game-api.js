@@ -558,7 +558,42 @@ function gameApiExecute(action){
   if(r.ok)refreshHUD();
   return r;
  }
+ if(type==='clearCells'){
+  const tool=action.tool;
+  if(!['quarry','fell','clearLand'].includes(tool))return gameApiFail('clearCells 的 tool 须为 quarry、fell 或 clearLand','badArguments');
+  if(!Array.isArray(action.cells)||action.cells.length===0)return gameApiFail('clearCells 需要非空的 cells 数组','badArguments');
+  if(action.cells.length>GAME_API_MAX_BUILD_AREA_CELLS)return gameApiFail(`clearCells 单次最多 ${GAME_API_MAX_BUILD_AREA_CELLS} 格`,'badArguments');
+  const tiles=[];
+  for(const c of action.cells){
+   if(!c||typeof c!=='object'||!Number.isInteger(c.x)||!Number.isInteger(c.z)||c.x<0||c.x>=GRID_W||c.z<0||c.z>=GRID_H)
+    return gameApiFail('clearCells 的 cells 需要地图内整数坐标 x z','badArguments');
+   const t=grid[c.z*GRID_W+c.x];
+   if(!t)return gameApiFail('clearCells 坐标没有对应地块','badArguments');
+   tiles.push(t);
+  }
+  const {jobs}=clearingQuote(tiles,tool);
+  if(!jobs.size)return gameApiFail('没有可清理的目标','blocked');
+  for(const job of jobs.values())queueClearJob(job);
+  refreshHUD();
+  return {ok:true,result:{tool,queued:jobs.size,cells:[...jobs.values()].map(j=>({x:j.t.x,z:j.t.z,stone:j.stone||0,wood:j.trees?j.trees.length*2:0}))}};
+ }
  return gameApiFail(`未知动作类型：${type}`,'unknownAction');
+}
+function gameApiClearingSites(tool='quarry',limit=5){
+ if(!['quarry','fell','clearLand'].includes(tool))return [];
+ const n=Math.max(0,Math.min(64,Math.floor(Number(limit)||5)));
+ if(!n)return [];
+ const tiles=grid.filter(t=>t&&!t.build&&!t.road&&!t.roadSite&&t.type!=='water'&&(t.type==='rock'||forestLand(t)))
+  .sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz)||a.z-b.z||a.x-b.x);
+ const out=[];
+ for(const t of tiles){
+  const {jobs}=clearingQuote([t],tool);
+  const job=jobs.values().next().value;
+  if(!job)continue;
+  out.push({x:t.x,z:t.z,stone:job.stone||0,wood:job.trees?job.trees.length*2:0});
+  if(out.length>=n)break;
+ }
+ return out;
 }
 function gameApiExplain(target){
  if(target&&typeof target==='object'&&target.buildingId!==undefined){
@@ -606,6 +641,26 @@ function gameApiReadFarmCache(fn,...args){
 const GameAPI={
  version:GAME_API_VERSION,
  observe(){return gameApiReadFarmCache(gameApiObserve)},
+ clearingSites(tool='quarry',limit=5){return gameApiClearingSites(tool,limit)},
+ tutorial:{
+  get enabled(){return typeof tutorialEnabled==='function'?tutorialEnabled():true;},
+  setEnabled(on){return typeof tutorialSetEnabled==='function'?tutorialSetEnabled(on):false;},
+  goals(){return typeof lessonPlans==='undefined'?[]:lessonPlans.map(p=>({id:p.id,category:p.category||null,kind:p.kind||null,type:p.type||null,
+   label:typeof tutorialGoalTitle==='function'?tutorialGoalTitle(p):p.title,note:typeof tutorialGoalNote==='function'?tutorialGoalNote(p):(p.note||''),
+   done:typeof lessonPlanDone==='function'?!!lessonPlanDone(p):false,priority:typeof p.priority==='function'?p.priority(tutorialCtx()):0}));},
+  pending(){return typeof lessonPending==='undefined'?[]:lessonPending().map(p=>({id:p.id,category:p.category||null,kind:p.kind||null,type:p.type||null,title:p.title,note:p.note,priority:p.priority}));},
+  advice(){if(typeof lessonAdvice!=='function')return null;const [title,note,level]=lessonAdvice();return {title,note,level};},
+  setGoalCopy(id,text){return typeof tutorialSetGoalCopy==='function'&&tutorialSetGoalCopy(id,text);},
+  setGoalPriority(id,priority){return typeof tutorialSetGoalPriority==='function'&&tutorialSetGoalPriority(id,priority);},
+  setGoalEnabled(id,enabled){return typeof tutorialSetGoalEnabled==='function'&&tutorialSetGoalEnabled(id,enabled);},
+  reset(){if(typeof tutorialReset==='function')tutorialReset();return true;}
+ },
+ challenge:{
+  get active(){return typeof lesson!=='undefined'&&!!lesson;},
+  get spec(){return typeof CHALLENGE_SPEC!=='undefined'?CHALLENGE_SPEC:null;},
+  evaluate(args){return typeof challengeEvaluate==='function'?challengeEvaluate(args):{won:false,challenge:false};},
+  current(){return typeof lesson==='undefined'||!lesson?null:{startYear:lesson.startYear,years:lesson.years.length,result:lesson.result||null,stable:!!lesson.stable};}
+ },
  legalActions(options){return gameApiReadFarmCache(gameApiLegalActions,options)},
  execute:gameApiExecute,
  advance(seconds){return gameApiExecute({type:'advance',seconds})},

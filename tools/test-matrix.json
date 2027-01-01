@@ -122,6 +122,24 @@
       }
     },
     {
+      "id": "architecture-isolation",
+      "seconds": 5,
+      "commands": [
+        [
+          "node",
+          "tests/architecture-isolation.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "tutorial off/copy/priority/water removal",
+          "challenge predicates",
+          "policy independence",
+          "same golden"
+        ]
+      }
+    },
+    {
       "id": "api",
       "seconds": 60,
       "commands": [
@@ -521,7 +539,8 @@
     "zero-start",
     "economy-quick",
     "labor-ledger",
-    "challenge-contract"
+    "challenge-contract",
+    "architecture-isolation"
   ],
   "full": [
     "selector",
@@ -530,6 +549,7 @@
     "economy-quick",
     "labor-ledger",
     "challenge-contract",
+    "architecture-isolation",
     "api",
     "persistence",
     "snapshot",
@@ -621,7 +641,8 @@
         "challenge-contract",
         "economy-quick",
         "rules",
-        "core"
+        "core",
+        "architecture-isolation"
       ],
       "reason": "challenge/diagnostics/history"
     },
@@ -684,7 +705,9 @@
       "match": "^experiments/game-api\\.mjs$",
       "scope": "full",
       "groups": [
-        "browser-build"
+        "browser-build",
+        "challenge-contract",
+        "architecture-isolation"
       ],
       "reason": "shared VM host"
     },
@@ -702,9 +725,20 @@
       "scope": "full",
       "groups": [
         "challenge-contract",
-        "release-longrun"
+        "release-longrun",
+        "architecture-isolation"
       ],
       "reason": "shared core/long/golden/campaign harness"
+    },
+    {
+      "match": "^experiments/policy\\.mjs$|^tests/architecture-isolation\\.mjs$",
+      "scope": "full",
+      "groups": [
+        "architecture-isolation",
+        "challenge-contract",
+        "release-longrun"
+      ],
+      "reason": "independent policy/interfaces and isolation tests; golden/long baselines may move"
     },
     {
       "match": "^experiments/zero-start-bootstrap\\.mjs$|^tests/zero-start\\.mjs$",

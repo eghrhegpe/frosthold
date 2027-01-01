@@ -1,29 +1,84 @@
-// 挑战任务的教学里程碑：只是建议，不自动触发、不锁定建筑、不改模拟规则。
-// 地点由当前世界的统一空间规则动态寻找，不再写死旧挑战布局的坐标；世界怎么变，建议就跟着找合法空地。
+// 条件驱动的教程/知识目标目录。教程只读取当前世界状态并给玩家建议；
+// 它不保存挑战胜负、不驱动自动经营策略、也不参与模拟数值。
+const TUTORIAL_CATEGORY_LABELS={food:'粮食安全',housing:'住房',fuel:'冬季取暖',tools:'工具生产',industry:'产业解锁',knowledge:'经营知识'};
+const TUTORIAL_QUERY_OFF=/(?:^|[?&])tutorial=0(?:&|$)/.test(typeof location!=='undefined'&&location.search||'');
+let tutorialState={enabled:!TUTORIAL_QUERY_OFF,skipped:{},known:{},stallSince:null,overrides:{copy:{},priority:{},disabled:{}}};
+function tutorialReset(){tutorialState={enabled:!TUTORIAL_QUERY_OFF,skipped:{},known:{},stallSince:null,overrides:{copy:{},priority:{},disabled:{}}};}
+function tutorialSetGoalCopy(id,text){if(!id)return false;if(text==null)delete tutorialState.overrides.copy[id];else tutorialState.overrides.copy[id]=String(text);return true;}
+function tutorialSetGoalPriority(id,priority){if(!id)return false;if(priority==null)delete tutorialState.overrides.priority[id];else tutorialState.overrides.priority[id]=Number(priority);return true;}
+function tutorialSetGoalEnabled(id,enabled){if(!id)return false;if(enabled)delete tutorialState.overrides.disabled[id];else tutorialState.overrides.disabled[id]=true;return true;}
+function tutorialEnabled(){return tutorialState.enabled!==false;}
+function tutorialSetEnabled(on){tutorialState.enabled=!!on;return tutorialEnabled();}
+function tutorialMarkKnown(id){if(!id)return false;tutorialState.known[id]=true;return true;}
+function tutorialSkip(id){tutorialState.skipped[id]=true;}
+function tutorialRestore(){tutorialState.skipped={};}
+
+function tutorialCtx(){
+ const list=(type,complete=false)=>buildings.filter(b=>b&&!b.removed&&b.type===type&&(!complete||b.progress>=1));
+ const stage=typeof buildSeqState==='function'?buildSeqState():{index:0,unlocked:[],next:null};
+ const acreage=typeof lessonAcreage==='function'?lessonAcreage():{minimum:0,short:0,need:0};
+ const fuelStock=typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood||0);
+ const fuelTarget=typeof lessonFuelTarget==='function'?lessonFuelTarget():0;
+ const toolNeed=typeof lessonToolNeed==='function'?lessonToolNeed():0;
+ const seconds=typeof foodHorizon==='function'?foodHorizon().seconds:Infinity;
+ const byType={};
+ for(const b of buildings)if(b&&!b.removed&&b.type)byType[b.type]=(byType[b.type]||0)+1;
+ return {byType,pop:villagers.length,cap:popCap(),houses:byType.house||0,gather:byType.gather||0,woodcutters:byType.woodcutter||0,
+  lumber:byType.lumber||0,granaries:(byType.granary||0)+(byType.barn||0),mills:byType.mill||0,mines:byType.mine||0,blacksmiths:byType.blacksmith||0,
+  plots:buildings.filter(b=>b&&b.type==='plot'&&!b.removed).length,acreage,stage,
+  food:resources.food,foodSeconds:seconds,stone:resources.stone,wood:resources.wood,tools:resources.tools,toolNeed,
+  fuelStock,fuelTarget,fuelShort:Math.max(0,fuelTarget-fuelStock),seasonIndex};
+}
+function tutorialGoalNote(p,ctx=tutorialCtx()){
+ if(Object.prototype.hasOwnProperty.call(tutorialState.overrides.copy,p.id))return tutorialState.overrides.copy[p.id];
+ if(typeof p.note==='function')return p.note(ctx);
+ if(p.id==='quarry')return '没有初始石料。优先开凿地表岩石并等石料实际入库；当前待建产业还差 '+Math.max(0,lessonStoneNeed()-ctx.stone)+' 石料。';
+ return p.note||'';
+}
+function tutorialGoalTitle(p,ctx=tutorialCtx()){
+ if(typeof p.title==='function')return p.title(ctx);
+ if(p.id==='field')return '补足耕地（至少 '+ctx.acreage.minimum+' 格）';
+ return p.title||p.id;
+}
+// 目标目录：完成条件全部是当前世界/知识谓词；priority(ctx) 只决定提示顺序，不写死时间。
 const lessonPlans=[
- {id:'forest',at:0,type:'gather',note:'在聚落附近建采集小屋，先补上麦熟前的口粮。'},
- {id:'home1',at:35,type:'house',count:1,note:'建第一座民居增加床位；居民会按住房、口粮和健康自然增长。'},
- {id:'field15',at:230,type:'plot',count:15,note:'在现有九格田外补到十五格，给增长的人口多留口粮。'},
- {id:'home2',at:360,type:'house',count:2,note:'第二座民居增加三张床。'},
- {id:'fuel',at:365,type:'woodcutter',note:'建劈柴场，把木材变成过冬木柴。'},
- {id:'timber',at:410,type:'lumber',count:2,note:'第二座护林小屋扩大木材来源；默认采伐与补种都开。'},
- {id:'quarry',at:480,note:'没有初始石料。先选地表岩石开采，每块 5 石；备齐水磨、矿场、铁匠铺所需 28 石。必须由居民实际采掘并运回仓储，不会直接赠送。'},
- {id:'field20',at:605,type:'plot',count:20,note:'扩到二十格田；也可以先看粮仓和搬运是否跟得上。'},
- {id:'home3',at:720,type:'house',count:3,note:'第三座民居，继续按口粮和健康节奏接纳新居民。'},
- {id:'iron',at:740,type:'mine',note:'先准备 10 石料，建矿场采铁，为工具和后续生产备料。'},
- {id:'home4',at:1080,type:'house',count:4,note:'第四座民居增加床位。'},
- {id:'smith',at:1090,type:'blacksmith',note:'准备 10 石料建铁匠铺，从实际矿石和木材锻造首件工具。'},
- {id:'field25',at:1320,type:'plot',count:25,note:'按人口和搬运能力扩到二十五格田。'},
- {id:'home5',at:1440,type:'house',count:5,note:'第五座民居，给聚落留出继续增长的空间。'},
- {id:'retire',at:1620,note:'第五年试着停采观察：农田、采集和仓储能否支撑聚落。'}
+ {id:'gather',category:'food',type:'gather',kind:'building',title:'建采集小屋',note:'在聚落附近建采集小屋，先补上麦熟前的口粮。',
+  priority:ctx=>ctx.gather?-Infinity:(ctx.foodSeconds<150?100:72),done:ctx=>ctx.gather>=1},
+ {id:'house1',category:'housing',type:'house',count:1,kind:'building',title:'建第一座民居',note:'住房将满时补一座民居；居民会按住房、口粮和健康自然增长。',
+  priority:ctx=>ctx.houses>=1?-Infinity:(ctx.pop>=ctx.cap?96:58),done:ctx=>ctx.houses>=1},
+ {id:'field',category:'food',type:'plot',kind:'building',repeatable:true,title:ctx=>'补足耕地（至少 '+ctx.acreage.minimum+' 格）',
+  note:ctx=>'只种小麦养 '+ctx.pop+' 人至少需要 '+ctx.acreage.minimum+' 格田，现有 '+ctx.plots+' 格；按当前人口和搬运能力补齐，不必追求固定格数。',
+  priority:ctx=>ctx.acreage.short>0?(ctx.foodSeconds<180?88:62):-Infinity,done:ctx=>ctx.acreage.short<=0},
+ {id:'woodcutter',category:'fuel',type:'woodcutter',kind:'building',title:'建劈柴场',note:'把木材变成过冬木柴；秋季前检查劈柴场是否有人和木材。',
+  priority:ctx=>ctx.woodcutters>=1?-Infinity:((ctx.seasonIndex>=2||ctx.fuelShort>4)?94:56),done:ctx=>ctx.woodcutters>=1},
+ {id:'lumber',category:'industry',type:'lumber',count:2,kind:'building',title:'扩建护林小屋',note:'木材是建房、造田和过冬的共用投入；第二座护林小屋默认采伐与补种都开。',
+  priority:ctx=>ctx.lumber>=2?-Infinity:(ctx.wood<40?52:28),done:ctx=>ctx.lumber>=2},
+ {id:'quarry',category:'industry',action:'quarry',kind:'building',title:'采石备料',note:ctx=>'没有初始石料。优先开凿地表岩石并等石料实际入库；当前待建产业还差 '+Math.max(0,lessonStoneNeed()-ctx.stone)+' 石料。',
+  priority:ctx=>ctx.stone<lessonStoneNeed()?(ctx.stone===0?74:36):-Infinity,done:ctx=>ctx.stone>=lessonStoneNeed()},
+ {id:'granary',category:'industry',type:'granary',count:1,kind:'building',title:'建粮仓',note:'储藏与加工阶段先用粮仓扩大仓储，再按口粮余量决定要不要建水磨。',
+  priority:ctx=>ctx.stage.index>=1&&ctx.granaries<1?68:-Infinity,done:ctx=>ctx.granaries>=1},
+ {id:'water',category:'industry',type:'mill',count:1,kind:'building',title:'在近岸建水磨（可选）',note:'原粮可以直接吃；有余粮时再考虑水磨磨粉 → 面包房烤面包，这是净增口粮的可选链，不做也不影响挑战通关。',
+  priority:ctx=>ctx.stage.index>=1&&ctx.granaries>=1&&ctx.mills<1?42:-Infinity,done:ctx=>ctx.mills>=1},
+ {id:'iron',category:'tools',type:'mine',count:1,kind:'building',title:'建矿场采铁',note:'采集铁矿，为工具提供原料；工具不足会拖慢所有岗位。',
+  priority:ctx=>ctx.stage.unlocked.has('mine')&&ctx.mines<1?(ctx.tools<ctx.toolNeed?86:40):-Infinity,done:ctx=>ctx.mines>=1},
+ {id:'smith',category:'tools',type:'blacksmith',count:1,kind:'building',title:'建铁匠铺',note:'从矿石和木材锻造工具；先看工具覆盖是否低于岗位需求。',
+  priority:ctx=>ctx.stage.unlocked.has('blacksmith')&&ctx.blacksmiths<1?(ctx.tools<ctx.toolNeed?90:42):-Infinity,done:ctx=>ctx.blacksmiths>=1},
+ {id:'winter_check',category:'knowledge',kind:'knowledge',title:'冬季取暖要提前备柴',note:'每批 2 木换 4 柴；入秋后检查住宅柴垛是否接近目标。',
+  priority:ctx=>ctx.seasonIndex>=1&&ctx.woodcutters>=1&&ctx.fuelShort>4?76:-Infinity,
+  done:ctx=>!!tutorialState.known.winter_check||(ctx.woodcutters>=1&&ctx.seasonIndex>=2&&ctx.fuelShort<=4),keepKnown:true}
 ];
-function lessonPlanDone(p){
- if(p.id==='quarry')return resources.stone>=lessonStoneNeed();
- if(p.id==='retire')return !buildings.some(b=>b.type==='gather'&&b.active!==false);
- return buildings.filter(b=>b.type===p.type).length>=(p.count||1);
+function lessonPlanDone(p,ctx=tutorialCtx()){
+ if(typeof p==='string')p=lessonPlans.find(g=>g.id===p);
+ if(!p)return false;
+ if(tutorialState.overrides.disabled[p.id])return true;
+ if(tutorialState.known[p.id])return true;
+ if(p.done)return !!p.done(ctx);
+ if(p.type==='plot')return ctx.plots>=(p.count??ctx.plots+ctx.acreage.short);
+ if(p.type)return (ctx.byType[p.type]||0)>=(p.count||1);
+ return false;
 }
 // 按离聚落中心由近到远扫描合法地块；统一走 canPlace/spaceCompatReason，不维护教学专用坐标表。
-function lessonCandidateCells() {
+function lessonCandidateCells(){
  const cells=[];
  for(const t of grid){
   if(t.type==='water')continue;
@@ -35,7 +90,14 @@ function lessonCandidateCells() {
 // Remaining actual payments, not a lifetime delivery counter. A player who already
 // has enough stone needs no extra clearing; spending on other buildings may reopen advice.
 function lessonStoneNeed(){
- return lessonPlans.filter(p=>['water','iron','smith'].includes(p.id)&&!lesson?.skipped?.[p.id]&&!lessonPlanDone(p)).reduce((n,p)=>n+(buildingDefs[p.type].cost.stone||0),0);
+ const ctx=tutorialCtx();
+ let need=0;
+ for(const p of lessonPlans){
+  if(p.id==='quarry'||!p.type||tutorialState.skipped[p.id])continue;
+  const cost=(buildingDefs[p.type]?.cost?.stone)||0;
+  if(cost&&!lessonPlanDone(p,ctx))need+=cost;
+ }
+ return need;
 }
 // Reuse the visible player clearing quote; pending jobs and in-transit stone are not stock.
 function lessonRockJobs(p){
@@ -65,9 +127,11 @@ function lessonSpot(p){
  for(const c of lessonCandidateCells())if(canPlace(type,c.x,c.z,0))return {x:c.x,z:c.z};
  return null;
 }
-// 农田候选：从现有九格田向外找可耕格；返回与 plotOutlook/标记兼容的 {x,z,ok} 列表。
+// 农田候选：按当前人口需要的缺口找可耕格；返回与 plotOutlook/标记兼容的 {x,z,ok} 列表。
 function lessonFieldCells(p){
- const remaining=Math.max(0,p.count-buildings.filter(b=>b.type==='plot').length);
+ const ctx=tutorialCtx();
+ const target=p.count??(ctx.plots+Math.max(0,ctx.acreage.short));
+ const remaining=Math.max(0,target-ctx.plots);
  if(!remaining)return [];
  const out=[];
  for(const c of lessonCandidateCells()){
@@ -78,15 +142,12 @@ function lessonFieldCells(p){
 }
 function lessonOrder(id){
  const p=lessonPlans.find(t=>t.id===id);
- if(!lesson||!p||lessonPlanDone(p))return false;
+ if(!tutorialEnabled()||!p||tutorialState.overrides.disabled[p.id]||lessonPlanDone(p))return false;
+ if(p.kind==='knowledge'){tutorialMarkKnown(p.id);refreshHUD();return true;}
  if(p.id==='quarry'){
   const jobs=lessonRockJobs(p);if(!jobs.length)return false;
   for(const job of jobs)queueClearJob(job);
   message('已安排 '+jobs.length+' 块岩石开采，等待石料实际入库。');refreshHUD();return true;
- }
- if(p.id==='retire'){
-  for(const b of buildings)if(b.type==='gather')b.active=false;
-  refreshHUD();return true;
  }
  if(p.type==='plot'){
   const cells=lessonFieldCells(p);
@@ -99,25 +160,23 @@ function lessonOrder(id){
  if(!spot)return false;
  return placeBuilding(p.type,spot.x,spot.z,0);
 }
-function lessonDelayWater(delay){
- const water=lessonPlans.find(t=>t.id==='water');
- if(!lesson||!water||lessonPlanDone(water)||gameTime>=water.at+180)return false;
- lesson.lateWater=!!delay;
- return true;
-}
+// 兼容旧调用：固定时间的水磨步骤已取消；教程只按条件给出可选水磨建议。
+function lessonDelayWater(){return false;}
 function lessonPending(){
- if(lesson.result)return [];
- return lessonPlans.filter(p=>!lessonPlanDone(p)&&!lesson.skipped?.[p.id])
-  .map(p=>p.id==='water'&&lesson.lateWater?{...p,at:p.at+180}:p)
-  .sort((a,b)=>a.at-b.at);
+ if(!tutorialEnabled())return [];
+ const ctx=tutorialCtx();
+ for(const p of lessonPlans)if(p.keepKnown&&lessonPlanDone(p,ctx))tutorialState.known[p.id]=true;
+ return lessonPlans.map((p,i)=>{
+  const override=tutorialState.overrides.priority[p.id];
+  const priority=Number.isFinite(override)?override:(typeof p.priority==='function'?p.priority(ctx):0);
+  return {p,i,priority};
+ }).filter(({p,priority})=>Number.isFinite(priority)&&!lessonPlanDone(p,ctx)&&!tutorialState.skipped[p.id])
+  .sort((a,b)=>b.priority-a.priority||a.i-b.i)
+  .map(({p,priority})=>({...p,title:tutorialGoalTitle(p,ctx),note:tutorialGoalNote(p,ctx),priority}));
 }
-
-// Stop at a decision or suggested time, without advancing a single unpaid tick.
+function lessonNextStop(){return Math.min(gameTime+60,1800);}
+// Stop at a check point, without advancing a single unpaid tick.
 let lessonStopAt=null,lessonStopped=false;
-function lessonNextStop(){
- const future=lessonPending().filter(p=>p.at>gameTime+1e-6);
- return Math.min(...future.map(p=>p.at),gameTime+60,1800);
-}
 function lessonRunToNext(){
  if(!lesson||gameTime>=1800-1e-6)return;
  lessonStopAt=lessonNextStop();

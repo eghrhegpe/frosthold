@@ -37,7 +37,7 @@ node build.mjs        # 由 src/ 拼出 frosthold-threejs.html（构建产物不
 
 构建后双击 [play-first-30.html](play-first-30.html) 进入独立存档，或在游戏中切换模式。开局暂停，先看「本季」的采集小屋和第一栋民居。每年夏末自行决定接几人，「粮路」可追踪田边到成品的每一袋粮。「年账」记录实际入库和五冬结算。关键差额、水磨首批入库时间和本季收成默认可见；六桶库存、实收与工时拆解、手磨/水磨每送回 60 粮的人秒明细收在可展开的「磨粮用工」等折叠区里，展开后原文仍在。1 倍速共 30 分钟，可三倍速运行到下一次决定。
 
-[设计与实测](docs/first-30-minutes.md) · [离线对照五条路线](docs/first-30-minutes.html) · [按季预算试算](docs/first-30-budget.html)
+[设计与实测](docs/first-30-minutes.md) · [离线对照五条路线](docs/first-30-minutes.html) · [按季预算试算](docs/first-30-budget.html) · [教程/挑战/策略解耦说明](docs/tutorial-challenge-policy-decoupling.md)
 
 ### 建造按阶段解锁
 

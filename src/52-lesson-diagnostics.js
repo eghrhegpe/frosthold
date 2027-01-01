@@ -111,14 +111,15 @@ function lessonSettlement(n=0){
  const delay=60-seasonTime;
  return {delay,expense:0,min:Math.max(12,villagers.length*90*.018),gap:Math.max(0,villagers.length*90*.018-resources.food)};
 }
-function lessonWatch(){
- const f=lessonFlow();
- // 只有已经存在启用面包房、原粮够磨、却没人磨粉时才算加工卡点；原粮本身是即食口粮，不因没磨而告警。
- const stalled=activeBakeryExists()&&millableGrain()>=2&&flourCommitted()<flourBufferTarget()&&
+function tutorialMillStalled(){
+ return activeBakeryExists()&&millableGrain()>=2&&flourCommitted()<flourBufferTarget()&&
   !workingMills().length&&!villagers.some(v=>v.job?.type==='hall'||v.job?.type==='mill');
- if(!stalled)lesson.stallSince=null;
- else lesson.stallSince??=gameTime;
- lesson.backlogSince=null;
+}
+// 教程诊断状态独立于挑战账本；只由界面/提示读取，不参与世界步进。
+function lessonWatch(){
+ const stalled=tutorialMillStalled();
+ if(!stalled)tutorialState.stallSince=null;
+ else tutorialState.stallSince??=gameTime;
 }
 function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  const seconds=foodHorizon().seconds;
@@ -130,7 +131,7 @@ function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
   return ['有粮等人搬','有 '+Math.floor(f.waiting)+' 粮或面粉待取，最久已等 '+Math.floor(f.oldest)+' 秒。先调人搬运，检查道路。','warn'];
  }
  if(c.ripe&&seasonIndex===2&&seasonTime>=60)return ['霜冻前抢收',c.ripe+' 畦已熟。暂停新工地，入冬未收的作物会损失。','warn'];
- if(lesson.stallSince!=null&&gameTime-lesson.stallSince>=15)return ['面包房缺面粉','检查水磨或议事厅手磨是否有人/通路；面粉不可直接吃，烤成面包才净增口粮。','warn'];
+ if(tutorialMillStalled())return ['面包房缺面粉','检查水磨或议事厅手磨是否有人/通路；面粉不可直接吃，烤成面包才净增口粮。','warn'];
  if(seasonIndex>=2&&(typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood+pendingGoods('firewood')))<lessonFuelTarget()-4)
   return ['过冬还缺柴','给劈柴场留人和木材。每批 2 木换 4 柴，送达后可用。','warn'];
  if(seconds<90&&c.eta>seconds&&f.store+f.supply+f.inside+f.field+f.finished<2)
