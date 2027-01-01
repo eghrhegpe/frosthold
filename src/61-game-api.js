@@ -54,6 +54,7 @@ function gameApiSiteDependencySignature(type,base){
  }
  return s;
 }
+function gameApiSiteAnchor(t){return !!t&&t.type!=='water'&&!t.build;}
 function gameApiSiteScan(type,base=gameApiSiteBaseSignature()){
  const sig=gameApiSiteDependencySignature(type,base);
  const hit=GAME_API_SITE_CACHE.get(type);
@@ -61,7 +62,7 @@ function gameApiSiteScan(type,base=gameApiSiteBaseSignature()){
  const existing=buildings.filter(b=>b&&!b.removed&&b.type===type);
  const all=[],seen=new Set();
  for(const t of grid){
-  if(!t||t.type==='water'||t.build)continue;
+  if(!gameApiSiteAnchor(t))continue;
   const x=Math.round(t.wx),z=Math.round(t.wz),k=x+','+z;
   if(seen.has(k))continue;seen.add(k);
   for(const rot of [0,1,2,3]){
@@ -353,11 +354,22 @@ function gameApiObserve(){
 }
 function gameApiNumber(v){return typeof v==='number'&&Number.isFinite(v);}
 function gameApiFail(error,code='badArguments'){return {ok:false,error,code};}
+function gameApiBuildDisabled(type){
+ return type==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled());
+}
+// World grid centers are (i - HALF + .5). Invert the rounded scan coordinates,
+// then check the exact same anchor predicates before treating one rot as a witness.
+function gameApiBuildScanAnchor(x,z){
+ const ix=x-Math.round(.5-HALF_W),iz=z-Math.round(.5-HALF_H);
+ if(ix<0||ix>=GRID_W||iz<0||iz>=GRID_H)return false;
+ const t=grid[iz*GRID_W+ix];
+ return gameApiSiteAnchor(t)&&Math.round(t.wx)===x&&Math.round(t.wz)===z;
+}
 function gameApiBuildState(type,base){
  const def=buildingDefs[type]||{},cost=def.cost||{};
  const shortage=buildingShortage(cost);
  const siteCount=gameApiSiteCount(type,base);
- const disabled=type==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled());
+ const disabled=gameApiBuildDisabled(type);
  const reasons=[];
  if(shortage)reasons.push('shortage');
  if(siteCount<=0)reasons.push('no_legal_site');
@@ -557,11 +569,15 @@ function gameApiExecute(action){
    try{resolved=resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
    if(resolved.variantMeta?.upgradeOnly)return gameApiFail('该变体只能通过原地升级获得','blocked');
   }
-  const st=gameApiBuildState(buildType);
-   if(st.reasons.includes('shortage'))return gameApiFail(st.shortage||'资源不足','shortage');
-  if(st.reasons.includes('no_legal_site'))return gameApiFail('地图上没有合法选址','no_legal_site');
-  if(st.disabled)return gameApiFail('学校是实验功能，当前默认关闭','disabled');
-  if(!canPlace(buildType,action.x,action.z,rot))return gameApiFail(placeBlockReason(buildType,action.x,action.z,rot)||'无法在此建造','blocked');
+  const shortage=buildingShortage(buildingDefs[buildType].cost||{});
+  if(shortage)return gameApiFail(shortage,'shortage');
+  const disabled=gameApiBuildDisabled(buildType);
+  const legal=!disabled&&gameApiBuildScanAnchor(action.x,action.z)?canPlace(buildType,action.x,action.z,rot):null;
+  // A legal rotation at an eligible scan anchor already proves count > 0.
+  // Without that witness, the precise map-wide diagnosis still takes priority.
+  if(legal!==true&&gameApiSiteCount(buildType)<=0)return gameApiFail('地图上没有合法选址','no_legal_site');
+  if(disabled)return gameApiFail('学校是实验功能，当前默认关闭','disabled');
+  if(!(legal??canPlace(buildType,action.x,action.z,rot)))return gameApiFail(placeBlockReason(buildType,action.x,action.z,rot)||'无法在此建造','blocked');
   const ok=placeBuilding(buildType,action.x,action.z,rot,false,false,variant||(buildType==='stoneHouse'?'stone':undefined));
   if(!ok)return gameApiFail('游戏拒绝下单（材料或条件不足）','rejected');
   const b=buildings.filter(q=>q&&!q.removed&&q.x===action.x&&q.z===action.z&&q.type===(buildType==='stoneHouse'?'house':buildType)).at(-1);

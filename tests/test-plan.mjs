@@ -41,6 +41,57 @@ test('known industry economics research selects short validation, unknown neighb
   const before=ids([p]),after=ids([...known,p]);for(const id of before)assert.ok(after.includes(id),`${p}: lost ${id}`);
  }
 });
+test('shared test oracle changes select real short consumers and report pending formal gates',()=>{
+ const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+ const allGroups=files=>select(files).selected.map(g=>g.id);
+ const balance='tests/balance-contracts.mjs',accounting='experiments/economy-accounting.mjs',equivalence='tests/equivalence.mjs';
+ const paths=[balance,accounting,equivalence];
+ const rules=matrix.groups.find(g=>g.id==='rules');
+ assert.ok(rules.commands.some(a=>JSON.stringify(a)===JSON.stringify(['node','tests/house-upgrade.mjs'])));
+ assert.deepEqual(allGroups(['tests/house-upgrade.mjs']),['rules']);
+ assert.deepEqual(allGroups([balance]),['economy-quick','rules']);
+ assert.deepEqual(allGroups([accounting]),['economy-quick','labor-ledger']);
+ assert.ok(allGroups([equivalence]).includes('core'),'existing actual T59 gate must not be shortened');
+ const pending=(p,mode='changed')=>select([p],mode).deferred.map(g=>[g.id,g.requiredMode]);
+ assert.deepEqual(pending(balance),[['core','full'],['economy-full','full']]);
+ assert.deepEqual(pending(accounting),[['economy-full','full']]);
+ assert.deepEqual(pending(equivalence),[['release-longrun','release']]);
+ assert.deepEqual(pending(balance,'full'),[]);assert.deepEqual(pending(accounting,'full'),[]);
+ assert.deepEqual(pending(equivalence,'full'),[['release-longrun','release']]);
+ for(const p of paths){
+  assert.deepEqual(pending(p,'release'),[]);const plan=select([p]);
+  for(const d of plan.deferred){
+   assert.ok(plan.skipped.some(s=>s.id===d.id&&s.status==='pending-formal-gate'&&s.reason.includes('no new pass claim')));
+   assert.ok(!plan.selected.some(g=>g.id===d.id));
+   const group=matrix.groups.find(g=>g.id===d.id),hash=changed=>({hash:file=>file===p?changed:'same'});
+   // Actual group dependency closure, not a guessed flag: old formal receipt key
+   // cannot satisfy the new helper bytes even if ordinary changed mode skips it.
+   const before=dependenciesForGroup(group,repo,hash('before')),after=dependenciesForGroup(group,repo,hash('after'));
+   assert.ok(Object.hasOwn(before,p));assert.notEqual(fingerprint(group,before,{}),fingerprint(group,after,{}));
+   assert.ok(select([],d.requiredMode).selected.some(g=>g.id===d.id));
+  }
+ }
+ assert.deepEqual(select([balance,'tests/core.mjs','tests/economy-conservation.mjs']).deferred,[],'selected consumer may not also be pending');
+ assert.equal(parseOptions(['full','--plan'],{cwd:repo}).reuseAllowed,false);
+ assert.equal(parseOptions(['release','--plan'],{cwd:repo}).reuseAllowed,false);
+ // Direct reverse imports in test files must name a runnable short group or a
+ // reported pending formal consumer, not disappear behind a mapped helper path.
+ for(const p of paths){
+  const basename=path.basename(p),s=select([p]),accounted=new Set([...s.selected,...s.deferred].map(g=>g.id));
+  const files=fs.readdirSync(path.join(repo,'tests')).filter(f=>f.endsWith('.mjs')&&f!=='test-plan.mjs');
+  for(const f of files){
+   const src=fs.readFileSync(path.join(repo,'tests',f),'utf8');
+   if(!src.split('\n').some(line=>/^import\b/.test(line)&&line.includes(basename)))continue;
+   const consumers=f==='longrun.mjs'?['release-longrun']:matrix.groups.filter(g=>g.commands.some(a=>a.includes('tests/'+f))).map(g=>g.id);
+   // core.mjs also hosts special short commands which do not use every imported
+   // oracle. Its actual baseline/equivalence consumer is the core group.
+   const ids=f==='core.mjs'?['core']:consumers;
+   assert.ok(ids.length,p+' imported by orphan '+f);assert.ok(ids.every(id=>accounted.has(id)),p+' missing consumer '+f+': '+ids.join(','));
+  }
+ }
+ const invalid={...matrix,rules:[{match:'^target$',groups:[],deferGroups:['not-a-formal-group'],reason:'invalid'}]};
+ assert.throws(()=>select(['target'],'changed',invalid),/deferred group has no formal gate/);
+});
 test('critical single-file causes do not need coincident test edits',()=>{must(['src/12-p2-tools.js'],['zero-start','economy-quick','challenge-contract']);must(['src/12b-stone.js'],['economy-quick']);must(['src/42-harvest.js'],['economy-quick']);must(['src/61-game-api.js'],['api']);must(['src/62-game-snapshot.js'],['snapshot','persistence','browser-save']);must(['tests/scenarios/s44_mobile_build_area_preview.py'],['browser-build-area','budget']);must(['tests/challenge_golden.json'],['challenge-contract','core']);});
 test('changed-domain selector covers unified demolish, mobile planning and snapshot changes',()=>{
  must(['src/31-placement.js','tests/scenarios/s45_unified_demolish.py'],['browser-build','browser-build-area','site','api','budget']);
@@ -96,6 +147,42 @@ test('granular browser groups compress hot UI changes without core or full brows
  }
 });
 test('unknown source and unresolved Git enlarge, never guess safe',()=>{for(const file of ['src/999-unmapped.js','src/16-new-unknown.js','<unresolved-git-diff>','../unsafe']){const p=select([file]);assert.ok(p.unknown.length);assert.ok(p.selected.some(g=>g.id==='core'));assert.ok(p.selected.some(g=>g.id==='browser'));}});
+test('full browser audit folds only matching scoped subsets and requires execution evidence',()=>{
+ const paths=['src/999-unmapped.js','src/35-hud.js','src/31-placement.js'];
+ const plan=select(paths),browser=plan.selected.find(g=>g.id==='browser');
+ const folded=plan.skipped.filter(g=>g.coveredBy==='browser');
+ assert.deepEqual(folded.map(g=>g.id),['browser-hud','browser-build','browser-build-area']);
+ assert.ok(folded.every(g=>g.reasons.length&&/no independent pass claim/.test(g.reason)));
+ const names=folded.flatMap(g=>g.scenarios),cmd=browser.commands[0];
+ assert.deepEqual(cmd,['python3','tests/audit.py','frosthold-threejs.html','--require-scenarios='+names.join(',')]);
+ assert.deepEqual(browser.covers,folded.map(g=>g.id));
+ const independently=select(paths.slice(1));
+ assert.ok(names.every(n=>independently.selected.some(g=>g.commands.some(c=>c.includes(n)))));
+ for(const g of folded)assert.ok(!plan.selected.some(x=>x.id===g.id));
+ const reference=structuredClone(matrix);
+ const hud=reference.groups.find(g=>g.id==='browser-hud');
+ const negative=(alter)=>{
+  const custom=structuredClone(reference);alter(custom.groups.find(g=>g.id==='browser-hud'));
+  assert.ok(select(paths,'changed',custom).selected.some(g=>g.id==='browser-hud'));
+ };
+ negative(g=>g.commands[0][2]='alternate.html');
+ negative(g=>g.commands.push(['node','other.mjs']));
+ negative(g=>g.commands[0].push('--different-mode'));
+ negative(g=>g.commands[0].push('s13'));
+ negative(g=>g.external=false);
+ negative(g=>g.coverage.seeds=[37]);
+ assert.deepEqual(ids([],'full').filter(id=>id.startsWith('browser')),[]);
+ assert.deepEqual(select([],'release').selected.find(g=>g.id==='browser').commands,matrix.groups.find(g=>g.id==='browser').commands);
+ assert.deepEqual(select(['src/35-hud.js']).selected.find(g=>g.id==='browser-hud').commands,hud.commands);
+ const green='SUMMARY: 15/15 passed; 0 failed (1.0s)\n';
+ const receipt='AUDIT REQUIRED '+JSON.stringify(names)+'\n';
+ assert.ok(resultOK(cmd,0,green+receipt));
+ assert.ok(!resultOK(cmd,0,green));
+ assert.ok(!resultOK(cmd,0,green+'AUDIT REQUIRED '+JSON.stringify(names.slice(1))));
+ assert.ok(!resultOK(cmd,0,green+receipt+receipt));
+ assert.ok(!resultOK(cmd,0,'FAIL s13 ran without any checks\n'+green+receipt));
+ assert.ok(!resultOK(cmd,1,green+receipt));
+});
 test('release includes unchanged full and long cases with independent axes',()=>{const full=ids([],'full'),rel=ids([],'release');assert.ok(full.every(x=>rel.includes(x)));assert.ok(['release-longrun','release-bootstrap','browser','material-full','economy-full','core'].every(x=>rel.includes(x)));const long=matrix.groups.find(g=>g.id==='release-longrun');assert.deepEqual(long.coverage.years,[1,5,10]);assert.ok(long.commands[0].includes('--years=1,5,10'));});
 test('actual result guards reject exit failure, empty, skipped, audit false-green and shortened longrun',()=>{assert.ok(!resultOK(['node','x'],1,'PASS good'));assert.ok(!resultOK(['node','x'],0,''));assert.ok(!resultOK(['node','x'],0,'PASS good\nSKIP rest'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 2/3 passed; 1 failed'));assert.ok(!resultOK(['python3','tests/audit.py'],0,'SUMMARY: 0/0 passed; 0 failed'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY []'));assert.ok(!resultOK(['node','tests/core.mjs','--longrun'],0,'LONGRUN-SUMMARY [{"years":5,"freeClean":true,"chalClean":true,"diffs":0,"loadDiffs":0,"final":{"pop":5}}]'));assert.ok(resultOK(['node','tests/core.mjs','--parallel-core'],0,'CORE SUMMARY: 523/523 passed; booted 421 fresh sims'));});
 test('economy long supplement selects exactly one short and one long partition, never duplicates the short fixture',()=>{
@@ -141,6 +228,14 @@ test('heating fuel contract selected and cannot be green with truncated result',
  assert.ok(!resultOK(cmd,0,summary));
  assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
  assert.ok(resultOK(cmd,0,complete));
+});
+test('demolition authority contract covers each entry and rejects incomplete evidence',()=>{
+ const cmd=['node','tests/demolition-rule.mjs'];
+ for(const file of [cmd[1],'src/10-defs-buildings.js','src/30-bootstrap-input.js','src/31-placement.js','src/31-site-inspector.js','src/35-hud.js','src/61-game-api.js'])must([file],['demolition-contract']);
+ for(const mode of ['quick','full','release'])assert.ok(ids([],mode).includes('demolition-contract'));
+ assert.ok(matrix.groups.find(g=>g.id==='demolition-contract').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const log=Array.from({length:6},(_,i)=>'PASS DG'+(i+1)+' exact').join('\n')+'\nDEMOLITION-RULE-CONTRACTS 6/6';
+ assert.ok(resultOK(cmd,0,log));assert.ok(!resultOK(cmd,0,log.replace('PASS DG6 exact','')));assert.ok(!resultOK(cmd,0,log.replace('PASS DG6 exact','PASS DG1 duplicate')));assert.ok(!resultOK(cmd,1,log));
 });
 test('farm plan persistence is selected and incomplete, duplicate or failed native receipts are rejected',()=>{
  const cmd=['node','tests/persistence-farm-plan.mjs'];must([cmd[1]],['persistence']);

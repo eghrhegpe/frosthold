@@ -129,7 +129,7 @@ function stepWorld(dt){
  // back into population instead of being a decorative number.
  if(typeof p2.peopleEnabled==='function'&&p2.peopleEnabled()){
   p2.familyGrowthTick(dt);
- }else if(SCENARIO.policies.immigration.mode==='growth'&&villagers.length<popCap()&&resources.food>=20&&growthFoodSafe()&&p2.wellbeing.allowsGrowth()){
+ }else if(SCENARIO.policies.immigration.mode==='growth'&&naturalGrowthStatus()==='ready'){
   popTimer-=dt;
   if(popTimer<=0){
    // 自然增长只决定「何时尝试」，真正接纳仍走统一的 admissionPlan + admitVillagers。

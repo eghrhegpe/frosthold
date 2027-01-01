@@ -22,9 +22,17 @@ export function diffPaths(base='HEAD~1',cwd=root){
  const files=[...new Set([...paths(git(['diff','--name-only','-z','--no-renames',resolved,head],cwd)),...paths(git(['diff','--name-only','-z','--no-renames','HEAD'],cwd)),...paths(git(['ls-files','--others','--exclude-standard','-z'],cwd))])].sort();
  return {head,base:resolved,tree:git(['rev-parse','HEAD^{tree}'],cwd).trim(),branch,dirty:git(['status','--porcelain','-z'],cwd)!=='',files};
 }
+// Only fold plain external audit commands running the very same HTML. The
+// runner must attest each folded scenario in this invocation; no cached pass.
+const fullAudit=['python3','tests/audit.py','frosthold-threejs.html'];
+const auditScenario=/^s[1-9]\d*$/;
+const requiredAuditPrefix='--require-scenarios=';
+function plainAuditGroup(g){
+ return g?.external===true&&g.commands?.length===1&&Object.keys(g).every(k=>['id','external','commands','coverage','seconds'].includes(k))&&Object.keys(g.coverage||{}).every(k=>k==='mode')&&fullAudit.every((v,i)=>g.commands[0]?.[i]===v);
+}
 function validPath(p){return typeof p==='string'&&p.length>0&&!path.isAbsolute(p)&&!p.split('/').includes('..');}
 export function select(files,mode='changed',m=matrix){
- const selected=new Set(),reasons={},unknown=[];let conservative=false;
+ const selected=new Set(),reasons={},unknown=[],deferredReasons={};let conservative=false;
  const put=(ids,reason)=>{for(const id of ids){selected.add(id);(reasons[id]??=[]).push(reason);}};
  if(mode==='quick'||mode==='full'||mode==='release'){put(m[mode==='quick'?'quick':'full'],'explicit '+mode);if(mode==='release')put(m.release,'release-only actual long/browser gates');}
  else if(mode==='changed'){
@@ -37,7 +45,33 @@ export function select(files,mode='changed',m=matrix){
  // economy-full is the EC3 long supplement, not a second run of the short transactions.
  if(selected.has('economy-full')&&!selected.has('economy-quick'))put(['economy-quick'],'required short partition for economy-full');
  for(const id of selected)if(!m.groups.some(g=>g.id===id))throw Error('unknown group '+id);
- return {selected:m.groups.filter(g=>selected.has(g.id)).map(g=>({...g,reasons:reasons[g.id]})),skipped:m.groups.filter(g=>!selected.has(g.id)).map(g=>({id:g.id,reason:'not selected; no new pass claim'})),unknown,conservative};
+ // A shared test helper can affect an expensive consumer even when ordinary
+ // changed mode selects a short consumer. Report the affected formal gate as
+ // pending, never passed/reused. Full/release still execute their actual suites.
+ for(const p of files)if(validPath(p))for(const r of m.rules.filter(r=>new RegExp(r.match).test(p))){
+  for(const id of r.deferGroups||[]){
+   if(!m.groups.some(g=>g.id===id)||(!m.full.includes(id)&&!(m.release||[]).includes(id)))throw Error('deferred group has no formal gate '+id);
+   if(!selected.has(id))(deferredReasons[id]??=[]).push(p+': '+r.reason);
+  }
+ }
+ // Only a full browser audit already required by this exact plan can
+ // absorb narrower groups. Differently configured groups remain independent.
+ const covered={},requiredScenarios=new Set();
+ const all=m.groups.find(g=>g.id==='browser');
+ if(selected.has('browser')&&plainAuditGroup(all)&&all.commands[0].length===fullAudit.length){
+  for(const g of m.groups){
+   if(!selected.has(g.id)||!g.id.startsWith('browser-')||!plainAuditGroup(g))continue;
+   const names=g.commands[0].slice(fullAudit.length);
+   if(!names.length||new Set(names).size!==names.length||!names.every(n=>typeof n==='string'&&auditScenario.test(n)&&!requiredScenarios.has(n)))continue;
+   for(const n of names)requiredScenarios.add(n);
+   covered[g.id]={id:g.id,coveredBy:'browser',scenarios:names,reasons:reasons[g.id],reason:'scheduled in the same full browser audit; no independent pass claim'};
+   selected.delete(g.id);
+  }
+ }
+ const required=[...requiredScenarios];
+ const deferred=m.groups.filter(g=>deferredReasons[g.id]).map(g=>({id:g.id,status:'pending-formal-gate',requiredMode:m.full.includes(g.id)?'full':'release',estimatedSeconds:g.seconds,reasons:deferredReasons[g.id]}));
+ const pending=new Map(deferred.map(g=>[g.id,g]));
+ return {selected:m.groups.filter(g=>selected.has(g.id)).map(g=>({...g,...(g.id==='browser'&&required.length?{commands:[[...fullAudit,requiredAuditPrefix+required.join(',')]],covers:Object.keys(covered)}:{}),reasons:reasons[g.id]})),skipped:m.groups.filter(g=>!selected.has(g.id)).map(g=>pending.has(g.id)?{...pending.get(g.id),reason:'affected; pending formal gate; no new pass claim'}:covered[g.id]||{id:g.id,reason:'not selected; no new pass claim'}),deferred,unknown,conservative};
 }
 function globRegex(pattern){const esc=pattern.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'§§').replace(/\*/g,'[^/]*').replace(/§§/g,'.*').replace(/\?/g,'[^/]');return new RegExp('^'+esc+'$');}
 export function createHasher(cwd=root){
@@ -89,7 +123,17 @@ export function resultOK(argv,status,output){
  if(status!==0||typeof output!=='string'||!output.trim()||/^\s*(?:FAIL|SKIP|ERROR)(?:\s|:)/m.test(output))return false;
  if(argv.includes('--longrun')){const m=output.match(/^LONGRUN-SUMMARY (.+)$/m);if(!m)return false;try{const r=JSON.parse(m[1]);return r.map(x=>x.years).join(',')==='1,5,10'&&r.every(x=>x.freeClean&&x.chalClean&&x.diffs===0&&x.loadDiffs===0&&x.final.pop>0);}catch{return false;}}
  if(argv.includes('tests/core.mjs')&&argv.includes('--parallel-core')){const m=output.match(/CORE SUMMARY: (\d+)\/(\d+) passed/);return !!m&&Number(m[1])>0&&m[1]===m[2];}
- if(argv.includes('tests/audit.py')){const m=output.match(/SUMMARY: (\d+)\/(\d+) passed; (\d+) failed/);return !!m&&Number(m[1])>0&&m[1]===m[2]&&m[3]==='0';}
+ if(argv.includes('tests/audit.py')){
+  const m=output.match(/SUMMARY: (\d+)\/(\d+) passed; (\d+) failed/);
+  if(!m||Number(m[1])<=0||m[1]!==m[2]||m[3]!=='0')return false;
+  const requirements=argv.filter(a=>a.startsWith(requiredAuditPrefix));
+  if(!requirements.length)return true;
+  const rows=[...output.matchAll(/^AUDIT REQUIRED (.+)$/gm)];
+  if(requirements.length!==1||rows.length!==1)return false;
+  const names=requirements[0].slice(requiredAuditPrefix.length).split(',');
+  if(!names.every(n=>auditScenario.test(n))||new Set(names).size!==names.length)return false;
+  try{return JSON.stringify(JSON.parse(rows[0][1]))===JSON.stringify(names);}catch{return false;}
+ }
  if(argv.includes('tests/check_align.py'))return /ALIGN SUMMARY: [1-9]\d* ok, 0 bad, pageerrors: \[\]/.test(output);
  if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
  if(argv.includes('tests/economy-conservation.mjs')){
@@ -112,6 +156,10 @@ export function resultOK(argv,status,output){
    const total=(short?70:0)+(long?7:0),label=short&&long?'ECONOMY-CONSERVATION':short?'ECONOMY-CONSERVATION-QUICK':'ECONOMY-CONSERVATION-LONG';
    return checks.length===total&&new Set(checks).size===total&&output.split('\n').includes(`${label}: ${total}/${total} passed`);
   }catch{return false;}
+ }
+ if(argv.includes('tests/demolition-rule.mjs')){
+  const rows=[...output.matchAll(/^PASS DG(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
+  return /^DEMOLITION-RULE-CONTRACTS 6\/6$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6';
  }
  if(argv.includes('tests/persistence-farm-plan.mjs')){
   const rows=[...output.matchAll(/^PASS FP(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
@@ -474,7 +522,7 @@ export function main(argv=process.argv.slice(2)){
   baseRecord=verifyAndAdvanceBaseline({cwd:root,file:o.baselineFile,mode:o.mode,startDiff:diff,baselineAtStart:o.baselineAtStart,failed,resetBaseline:o.resetBaseline});
   if(!baseRecord.recorded){console.error('ERROR [baseline] '+baseRecord.reason);baseFailed=true;}else console.log('BASELINE RECORDED',baseRecord.record.head);
  }
- console.log('TEST PLAN RESULT',JSON.stringify({mode:o.mode,head:diff.head,base:diff.base,baseSource:o.baseSource,baselineFile:o.baselineFile,baselineHead:o.baselineAtStart?.head||null,selected:summary,skipped:selection.skipped,failed,buildMs:created.elapsedMs,diagnostics:diag,warnings,...(baseRecord?{baseRecord}:{})},null,2));
+ console.log('TEST PLAN RESULT',JSON.stringify({mode:o.mode,head:diff.head,base:diff.base,baseSource:o.baseSource,baselineFile:o.baselineFile,baselineHead:o.baselineAtStart?.head||null,selected:summary,skipped:selection.skipped,deferred:selection.deferred,failed,buildMs:created.elapsedMs,diagnostics:diag,warnings,...(baseRecord?{baseRecord}:{})},null,2));
  return failed||baseFailed?1:0;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===own){try{process.exitCode=main();}catch(e){console.error(e);process.exitCode=1;}}

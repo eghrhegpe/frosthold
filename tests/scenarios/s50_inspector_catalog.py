@@ -29,6 +29,23 @@ window.checkDetails=()=>{
  Object.assign(b,{type:'blacksmith',progress:1,active:false});
  check('已暂停',buildingInfo(b).state);
  check('可采伐',buildingInfo(buildings.find(t=>t.type==='lumber')).detail);
+ // 已备料、待配送、在途和真正短缺不能都由中央库存解释。与真实派工使用同一建筑状态。
+ for(const [type,key,name] of [['woodcutter','wood','木材'],['tailor','leather','皮革']]){
+  const b={type,x:0,z:0,progress:1,workers:[],inputs:{[key]:2},staffLimit:1,stopAt:1000},before=resources[key];
+  const delivery={dest:b,kind:key,amount:2}, expect=(state,limit)=>{
+   if(buildingInfo(b).state!==state||jobLimit(b)!==limit)throw Error(type+' inspect/limit: '+buildingInfo(b).state+' / '+jobLimit(b));
+  };
+  try{
+   resources[key]=0;expect('等待派工',1);
+   b.inputs[key]=0;expect('缺'+name,0);
+   resources[key]=100;expect('等待'+name+'送达',0);
+   resources[key]=0;groundLots.push(delivery);expect(name+'配送中',0);
+  }finally{
+   const i=groundLots.indexOf(delivery);if(i>=0)groundLots.splice(i,1);
+   resources[key]=before;
+  }
+ }
+
  const previous=activePage;
  activePage='build';
  renderPage();

@@ -97,10 +97,12 @@ function refreshSiteStaff(){
  $('targetReset').textContent=automatic!=null?'自动':'不限';
  $('targetReset').disabled=b.stopAt==null;
  if(remove){
-  $('siteHeading').textContent='拆除 · '+buildingDefs[b.type].label;
-  const why=demolitionBlockReason(b);
+  // Management follows the region head, but the demolition action removes the actual selected cell.
+  const target=selected;
+  $('siteHeading').textContent='拆除 · '+buildingDefs[target.type].label;
+  const why=demolitionBlockReason(target);
   const blocked=why==='这栋民居里还住着居民（先建好另一栋民居腾出容量）'?'剩余床位不足':why==='议事厅不能拆除'?'':why;
-  $('inspectText').textContent=blocked||(b.region?'仅拆除所选地格':'回收木材 '+(done?Math.floor((buildingDefs[b.type].cost.wood||0)*.35):b.materialsDelivered||0));
+  $('inspectText').textContent=blocked||(target.region?'仅拆除所选地格':'回收木材 '+buildingDemolishWoodRefund(target));
   $('demolish').disabled=!!why;
  }else if(data){
   $('siteHeading').textContent=title+(paused?' · '+task+'已关闭':'');

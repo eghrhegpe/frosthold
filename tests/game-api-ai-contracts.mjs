@@ -1,6 +1,7 @@
 // 路线 A：AI 试玩依赖的公共 GameAPI 契约（去重字段、revision、挑战账本、清障队列、动作目录、道路、诊断）。
 // 关注数据完整性、动作合法性、状态一致性与规模复杂度，不锁死 JSON 字节数。
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import { bootGame } from '../experiments/game-api.mjs';
 
 const tests = [];
@@ -211,6 +212,80 @@ test('AC8 optional legal action scope returns exact subset and skips unrelated d
   }
   assert.ok(snapshot.compare(before,snapshot.capture()).equal,'queries must not change the simulation snapshot');
   console.log('LEGAL QUERY RECEIPT '+JSON.stringify({all:all.calls,build:build.calls,advance:advance.calls,area:area.calls,rows:[all.result.actions.length,build.result.actions.length,advance.result.actions.length],warmMedianMs:timing}));
+});
+
+test('AC9 natural growth projection agrees with real tick and preserves independent admission and family gates', () => {
+  // Controlled fixtures use the real world, stock ledger and simulation ticks; not a natural-play strategy.
+  const run=({name,house=true,food=100,health=85,ripe=false,mode='growth',family=false,timer=.01,code,text,expectedPop=0,expectedTimer=8})=>{
+    const {api,sim,snapshot}=bootGame(11,{tutorial:false,variantPatch:s=>{s.policies.immigration.mode=mode}});
+    if(house){const site=api.sites('house',1)[0];assert.ok(site);sim.seedBuild('house',...site);}
+    sim.resources.food=food;sim.resources.health=health;
+    if(ripe){sim.setSeasonForWorkTest(2);for(const b of sim.buildings.filter(b=>b.type==='plot')){sim.sowBed(b,0);b.sown[0].heat=sim.cropDefinitions[b.sown[0].id].maturity;}}
+    if(family)sim.p2.people.setEnabled(true);
+    const setup=JSON.parse(JSON.stringify(snapshot.capture()));setup.state.popTimer=timer;
+    assert.ok(snapshot.restore(setup).ok,'restore exact timer fixture');
+    const before=snapshot.capture(),o=api.observe();assert.equal(before.state.popTimer,timer);
+    if(code){assert.equal(o.population.growthBlock.code,code,name);if(text)assert.match(o.population.growthBlock.text,text);}
+    assert.ok(api.advance(.05).ok);
+    const after=snapshot.capture(),delta=after.state.population-before.state.population;
+    assert.equal(delta,expectedPop,name+' population');assert.ok(Math.abs(after.state.popTimer-expectedTimer)<1e-8,name+' popTimer '+after.state.popTimer);
+    const foodSpent=before.state.resources.food-after.state.resources.food;
+    assert.ok(Math.abs(foodSpent-(before.state.population*.05*.018+delta*10))<1e-7,name+' exact food ledger '+foodSpent);
+    if(delta){assert.ok(Math.abs(after.runtime.villagers.at(-1).readyAt-(after.state.gameTime+30))<1e-7,'newcomer gets existing settlement delay');}
+    const normalized=JSON.parse(JSON.stringify(after));delete normalized.state.world.id;
+    console.log('GROWTH RECEIPT '+JSON.stringify({name,pop:[before.state.population,after.state.population],foodSpent,timer:[timer,after.state.popTimer],block:o.population.growthBlock,digest:createHash('sha256').update(JSON.stringify(normalized)).digest('hex')}));
+  };
+  run({name:'housing-first',house:false,food:10,health:40,code:'housing'});
+  run({name:'cash-minimum',food:19,health:40,code:'food',text:/存粮不足/});
+  run({name:'forecast-before-health',food:30,health:40,code:'food',text:/撑不到下茬/});
+  run({name:'health',health:40,code:'health',text:/健康不足/});
+  run({name:'ready-countdown',timer:10,code:'ready',expectedTimer:9.95});
+  run({name:'admitted',code:'ready',expectedPop:1,expectedTimer:20});
+  // Forecast is safe after subtracting 10 food, but the admission transaction still requires a 12-food reserve.
+  run({name:'final-cash-reserve',food:21.5,ripe:true,code:'ready'});
+  run({name:'immigration-mode-off',mode:'off',code:'ready'});
+  run({name:'family-gate',family:true,expectedTimer:.01});
+});
+
+test('AC10 direct build uses a witnessed legal anchor and preserves precise rejected-build priority', () => {
+  const action=(building,x,z,rot=0)=>({type:'build',building,x,z,rot});
+  const fund=sim=>{sim.resources.wood=500;sim.resources.stone=500;};
+  // Cold API cache. Enumerate from the actual world without calling siteCount/sites.
+  for(const [w,h] of [[22,22],[23,20],[20,23]]){
+    const {api,sim}=bootGame(37,{searchSuffix:`&w=${w}&h=${h}`});
+    fund(sim);assert.equal(sim.grid.length,w*h);
+    const legal=sim.grid.flatMap(t=>t.type==='water'||t.build?[]:[0,1,2,3]
+      .map(rot=>action('mine',Math.round(t.wx),Math.round(t.wz),rot)))
+      .filter(a=>sim.canPlace(a.building,a.x,a.z,a.rot));
+    assert.ok(legal.length>4,'real map exposes more than one permitted anchor');
+    // Verify a nonzero rotation can witness membership too, even when the scan
+    // would return a different rotation for the same coordinate.
+    const selected=legal.find(a=>a.rot===3);
+    assert.ok(selected);
+    let evaluations=0;const rule=sim.p2.placeRules.mine;
+    sim.p2.placeRules.mine=(...args)=>{evaluations++;return rule(...args);};
+    try{
+      const built=api.execute(selected);
+      assert.equal(built.ok,true,JSON.stringify(built));
+      assert.equal(evaluations,2,'one point precheck + authoritative placement, not an all-map catalog');
+      assert.deepEqual({...built.result},{buildingId:sim.buildings.at(-1).id,building:'mine',x:selected.x,z:selected.z,rot:3});
+    } finally {sim.p2.placeRules.mine=rule;}
+  }
+  const reject=(s,a,code,error)=>{
+    const before=s.snapshot.capture(),reply=s.api.execute(a);
+    assert.deepEqual({...reply},{ok:false,code,error});
+    assert.ok(s.snapshot.compare(before,s.snapshot.capture()).equal,code+' preserves complete simulation state');
+  };
+  const s=bootGame(37);fund(s.sim);
+  reject(s,action('house',999,999),'blocked','超出地图边界');
+  reject(s,action('school',999,999),'disabled','学校是实验功能，当前默认关闭');
+  reject(s,{...action('granary',999,999),variant:'raised'},'blocked','该变体只能通过原地升级获得');
+  // A funded but disabled school on a map with no eligible cells is still
+  // no_legal_site, and shortage wins if both constraints apply.
+  for(const t of s.sim.grid)t.type='water';
+  reject(s,action('school',0,0),'no_legal_site','地图上没有合法选址');
+  s.sim.resources.wood=0;s.sim.resources.stone=0;
+  reject(s,action('school',0,0),'shortage',s.sim.buildingShortage(s.sim.buildingDefs.school.cost));
 });
 
 for (const t of tests) { t.fn(); console.log('PASS ' + t.name); }

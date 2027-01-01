@@ -11,17 +11,25 @@ function growthFoodHorizon(){
 function growthFoodSafe(){
  try{return foodOutlook(Math.max(0,(resources.food??0)-GROWTH_FOOD_RESERVE),villagers.length+1).safe;}catch(e){return true}
 }
-// 自然增长三态阻断原因（判定顺序与 50-world-step 的复合条件一致：住房→食物→健康）。
-// 只做解释，不改变任何阈值、计时、扣粮与生成延迟。
+// 共享普通自然增长的四道门槛：保持实际 tick 的短路顺序和阈值。
+// 这里只决定「是否可推进自然增长计时器」；家庭、移民模式、最终接纳事务各自保持原规则。
+function naturalGrowthStatus(){
+ if(!(villagers.length<popCap()))return 'housing';
+ if(!(resources.food>=20))return 'food';
+ if(!growthFoodSafe())return 'forecast';
+ if(!p2.wellbeing.allowsGrowth())return 'health';
+ return 'ready';
+}
 function growthBlockReason(){
- if(villagers.length>=popCap())return {code:'housing',text:`住房已满：${villagers.length}/${popCap()}，完工新民居后才能继续增长。`};
+ const status=naturalGrowthStatus();
+ if(status==='housing')return {code:'housing',text:`住房已满：${villagers.length}/${popCap()}，完工新民居后才能继续增长。`};
  const food=resources.food??0;
- if(food<20)return {code:'food',text:`存粮不足：当前 ${Math.floor(food)}，自然增长至少需要 20 食物。`};
- if(!growthFoodSafe()){
+ if(status==='food')return {code:'food',text:`存粮不足：当前 ${Math.floor(food)}，自然增长至少需要 20 食物。`};
+ if(status==='forecast'){
   const horizon=growthFoodHorizon(),need=GROWTH_FOOD_RESERVE+foodHorizon(horizon,1e9,villagers.length+1).cost;
   return {code:'food',text:`存粮撑不到下茬收获：当前 ${Math.floor(food)}，新增 1 人要先扣 10 口粮，并撑过约 ${Math.ceil(horizon)} 秒（约需 ${Math.ceil(need)} 食物，含收获/搬运缓冲）。`};
  }
- if(!p2.wellbeing.allowsGrowth())return {code:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
+ if(status==='health')return {code:'health',text:`健康不足：当前 ${Math.round(resources.health??85)}，自然增长需要健康达到 50。`};
  return {code:'ready',text:''};
 }
 // Phase 3.4：barn 仓库是独立食物仓（与粮仓同一套存储/搬运/消耗/存档逻辑）。
@@ -57,11 +65,14 @@ function storageGlobalUsed(except){
 function storageGlobalLeft(except,already=0){
  return Math.max(0,foodCap()-storageGlobalUsed(except)-already);
 }
-function storageRoom(store,except){
- if(store?.active===false)return 0;
+function storageGlobalRoomForLot(lot){
  // 生产链容量要求：全局为磨坊面粉成品保留余量，避免粮食占满后磨完无处入库。
- const rawSlack=except?.kind==='rawGrain'?SCENARIO.policies.storage.millOutputHeadroom:0;
- const globalRoom=foodCap()-storageGlobalUsed(except)-rawSlack;
+ const rawSlack=lot?.kind==='rawGrain'?SCENARIO.policies.storage.millOutputHeadroom:0;
+ return foodCap()-storageGlobalUsed(lot)-rawSlack;
+}
+function storageRoom(store,except,globalRoomForQuery=null){
+ if(store?.active===false)return 0;
+ const globalRoom=globalRoomForQuery?globalRoomForQuery():storageGlobalRoomForLot(except);
  return Math.max(0,Math.min(storageLocalRoom(store,except),globalRoom));
 }
 function refreshHUD(){syncStockpile();
@@ -73,6 +84,14 @@ function refreshSeasonHud(){$('season').textContent=['春','夏','秋','冬'][se
 function refreshAlert(){const el=$('raidAlert');if(!el)return;if(raid){const d=Math.hypot(raid.x,raid.z);el.textContent=`⚠ 狼群自西侧逼近 · 距议事厅 ${d.toFixed(1)} 格`+(raid.hp<raid.maxHp?` · 已受创 ${Math.max(0,Math.round((1-raid.hp/raid.maxHp)*100))}%`:'');el.classList.add('show')}else el.classList.remove('show')}
 
 
+// 批次能否开工看本楼已交付的原料。中央储备和在途补料只用于解释为什么还在等。
+function workshopInputStatus(b,key,label){
+ const need=buildingDefs[b.type].recipe.inputs[key];
+ if(buildingInputReady(b,key,need))return '';
+ if(buildingInputIncoming(b,key)>0)return label+'配送中';
+ if(key==='wood')return woodPolicy.shortage(need)||'等待'+label+'送达';
+ return buildingGlobalInputAvailable(key,need)?'等待'+label+'送达':'缺'+label;
+}
 // Read-only inspection. Empty state labels defer to crew and activity below.
 function buildingDetails(b){
  const def=buildingDefs[b.type],n=x=>Number((x||0).toFixed(1));
@@ -110,7 +129,7 @@ function buildingDetails(b){
   const q=forageRangeStats(b);
   return [!q.matureTrees?'缺少森林':q.seasonRemaining>1e-7?'':'等待换季',forageRangeText(q)];
  }
- case 'woodcutter':return [woodPolicy.shortage(2),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
+ case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约9.23秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
   const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),grain=n(resources.foodTypes.grain),bread=n(t.bread),fuel=n((resources.firewood||0)+(buildingInputTotal('firewood')||0));
   const lack=!buildingInputReady(b,'flour',2)?'缺少面粉':!buildingInputReady(b,'firewood',1)?'缺少木柴':!bakeryFuelReady(b)?'木柴留作取暖':'';
@@ -129,7 +148,7 @@ function buildingDetails(b){
   return [state,
    `${buildingCacheSummary(b)} · 每件需 ${P2_BLACKSMITH_ORE_COST} 铁矿石和 ${P2_BLACKSMITH_WOOD_COST} 木材。全村铁矿石 ${n(resources.ore)} · 木材 ${n(resources.wood)}\n工具 ${n(resources.tools)} / ${cap} · 待入库 ${n(pending)} · 本楼补货目标 ${goal}。工具配齐可将采石工时从 24 秒降至 12 秒`];
  }
- case 'tailor':return [resources.leather<P2_TAILOR_LEATHER_COST?'缺皮革':'',`${buildingCacheSummary(b)} · 每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];
+ case 'tailor':return [workshopInputStatus(b,'leather','皮革'),`${buildingCacheSummary(b)} · 每件需 ${P2_TAILOR_LEATHER_COST} 皮革。全村皮革 ${n(resources.leather)} · 成衣 ${n(resources.clothes)}\n衣物覆盖率 ${Math.round(p2ClothesCoverage()*100)}%`];
  case 'watch':return [raid&&Math.hypot(b.x-raid.x,b.z-raid.z)<=9?'射击中':'警戒中','射程 9 格，自动攻击狼群，无需派人。'];
  case 'market':{
   const count=villagers.filter(v=>Math.hypot(v.x-b.x,v.z-b.z)<=MARKET_RADIUS).length;
