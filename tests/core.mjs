@@ -3030,10 +3030,11 @@ function scriptedRun() {
   const yard = sim.buildings.find(b => b.type === 'lumber');
   sim.buildingDefs.lumber.jobs = 2;
   yard.active = true; yard.staffLimit = 2;
-  sim.resources.tools = 20; const mFull = sim.p2.yieldMult(null, null);   // 20 >= posts 2 -> 1
-  sim.resources.tools = 1;  const mHalf = sim.p2.yieldMult(null, null);   // 0.65 + 0.35*0.5
-  sim.resources.tools = 0;  const mNone = sim.p2.yieldMult(null, null);   // 0.65, no cliff between 0 and 1
-  sim.resources.tools = 2;  const mEdge = sim.p2.yieldMult(null, null);   // posts covered -> 1
+  // 45c4535 起 yieldMult 使用真实在岗工具使用者；此处无在岗村民，改测派工估算用的 planMult。
+  sim.resources.tools = 20; const mFull = sim.p2.tools.planMult();   // 20 >= posts 2 -> 1
+  sim.resources.tools = 1;  const mHalf = sim.p2.tools.planMult();   // 0.65 + 0.35*0.5
+  sim.resources.tools = 0;  const mNone = sim.p2.tools.planMult();   // 0.65, no cliff between 0 and 1
+  sim.resources.tools = 2;  const mEdge = sim.p2.tools.planMult();   // posts covered -> 1
   const capSmall = sim.p2.tools.cap(), postsSmall = sim.p2.tools.posts();
   // 黑匠是服务/锻造岗位，自身不计入需工具岗位（真实建造与产出由 T9.1 覆盖）。
   // 用完工桩验证排除口径：即使挂 5 个岗位也不抬高 posts/cap。
@@ -3045,7 +3046,7 @@ function scriptedRun() {
   const postsBig = sim.p2.tools.posts();                                  // 40 lumber + 0 blacksmith
   const capBig = sim.p2.tools.cap();
   sim.resources.tools = 20;
-  const mBig = sim.p2.yieldMult(null, null);                              // 0.65 + 0.35*0.5
+  const mBig = sim.p2.tools.planMult();                                   // 0.65 + 0.35*0.5
   check('T10.1 tool efficiency is continuous in tools/posts (0.65..1, no 0-vs-1 cliff), blacksmith posts do not demand tools, tool cap scales past the old 30 wall',
     postsSmall === 2 && postsWithBs === 2 && near(mFull, 1) && near(mHalf, 0.825) && near(mNone, 0.65) && near(mEdge, 1)
     && capSmall === 30 && postsBig === 40 && capBig === 40 && near(mBig, 0.825),
