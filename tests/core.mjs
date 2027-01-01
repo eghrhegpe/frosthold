@@ -2612,7 +2612,7 @@ function scriptedRun() {
     }
     return count;
   };
-  // tools=0 -> gather carries 3 * 0.65 = 1.95; tools=1 -> carries 3
+  // tools=0/1 both produce 3 per full gather batch; tools now affect duration only
   if (built) { sim.resources.tools = 0; sim.resources.toolWear = 0; sim.resources.food = 0; }
   const carryNoTools = built ? stepToGatherReturn() : null;
   const noToolsDelivered = built ? stepToFoodDelivery() : false;
@@ -2630,8 +2630,8 @@ function scriptedRun() {
   if (built) { sim.resources.tools = 20; sim.resources.toolWear = 0; sim.resources.food = 0; }
   const c40c = built ? stepDeliveries(40) : 0;
   const after40c = { tools: sim.resources.tools, toolWear: sim.resources.toolWear };
-  check('T9.2 no tools -> gather yields 3*0.65=1.95; with tools -> 3; 40 cycles wear 1 tool (1->0), then no further wear at 0; 20->19 after 40 cycles',
-    built && carryNoTools !== null && near(carryNoTools, 1.95, 0.01) && noToolsDelivered
+  check('T9.2 no tools/with tools -> gather both yield 3 per full batch; 40 cycles wear 1 tool (1->0), then no further wear at 0; 20->19 after 40 cycles',
+    built && carryNoTools !== null && near(carryNoTools, 3, 0.01) && noToolsDelivered
     && carryWithTool !== null && near(carryWithTool, 3, 0.01) && withToolDelivered
     && c40a === 40 && after40a.tools === 0 && after40a.toolWear === 0
     && c40b === 40 && after40b.tools === 0 && after40b.toolWear === 0
@@ -5891,12 +5891,12 @@ simCount+=8;
   yard.forestCut=true;yard.forestPlant=false;yard.stopAt=null;yard.forestCutTokens=2;
   const v=sim.villagers[0];
   v.job=yard;v.planting=false;v.treeId=pineId;v.x=pineRec.x;v.z=pineRec.z;v.path=[];v.state='toWork';
-  if(!sim.p2.yieldMult)cutLot=null;
-  const mult=sim.p2.yieldMult(v,yard);
+  if(!sim.p2.nonToolYieldMult)cutLot=null;
+  const mult=sim.p2.nonToolYieldMult(v,yard);
   const ok=sim.p2.jobs.lumber.work(v,yard);
   cutLot=ok?sim.groundLots.find(l=>l.kind==='wood'&&Math.abs(l.amount-5*mult)<1e-6):null;
  }
- check('TREE3 松树按 4 季树苗周期长成，采伐经 dropGoods 产出高于橡树的 5×倍率木材批次',
+ check('TREE3 松树按 4 季树苗周期长成，采伐经 dropGoods 产出高于橡树的 5×非工具倍率木材批次',
   pineId>=0&&pineLeft>=1&&pineLeft<=4&&pineMature&&pineSaved&&!!cutLot&&sim.treeLumberYield(pineRec)===5,
   {pineId,pineLeft,pineMature,pineSaved,cutLot:cutLot?{amount:cutLot.amount,kind:cutLot.kind}:null,yield:pineRec?sim.treeLumberYield(pineRec):null});
 }

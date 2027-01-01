@@ -68,9 +68,9 @@ test('WP7 real gather ordinary work uses integrated changing happiness threshold
  const t=sim.grid.find(t=>sim.canPlace('gather',Math.round(t.wx),Math.round(t.wz),0));
  assert.ok(t);sim.seedBuild('gather',Math.round(t.wx),Math.round(t.wz));const b=sim.buildings.at(-1);
  b.workers=[v];v.job=b;v.state='working';v.wait=0;delete v.workCycleBasis;
- for(let n=0;n<60;n++)f.step();assert.ok(near(v.wait/v.workCycleBasis,.5));
- sim.resources.happiness=0;let n=0;while(!sim.groundLots.some(l=>l.source==='gather')&&n<120){f.step();n++;}
- assert.ok(n>=90&&n<=92,'ordinary continuation '+n*dt);
+ for(let n=0;n<60;n++)f.step();assert.ok(near(v.wait/v.workCycleBasis,3*.65/6));
+ sim.resources.happiness=0;let n=0;while(!sim.groundLots.some(l=>l.source==='gather')&&n<220){f.step();n++;}
+ assert.ok(n>=186&&n<=188,'ordinary continuation '+n*dt);
 });
 console.log('WORK-PROGRESS-CONTRACTS '+passed+'/'+(passed+failed));
 process.exitCode=failed?1:0;

@@ -317,9 +317,6 @@ body:is([data-build-mode=plot],[data-build-mode=road],[data-build-mode=quarry],[
 .siteIcons button:disabled em{color:#829490}
 #inspect #inspectDetail p{font-size:13px;margin:6px 0 10px}
 #inspect #siteTarget{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-#inspect #siteCrop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-bottom:8px}
-#inspect #siteCrop button{min-height:38px;padding:4px 6px;font-size:12px}
-#inspect #siteCrop button[aria-checked="true"]{background:#e5c477;color:#251e11;border-color:#ffdea0}
 #inspect #siteTarget button,#inspect #siteSow,#inspect #demolish{flex:1;min-height:44px}
 #inspect #siteTarget b{min-width:32px;text-align:center}
 #inspect [hidden]{display:none}

@@ -65,7 +65,7 @@ function verifyPitSource(before, after, ok) {
 function observeJob(sim,type,rule,fn,v,b,rest=[]) {
   const before=snap(sim), pitBefore=type==='stonePit'?capturePitSource(sim,b):null;
   // Rate is read from the existing prestate multiplier contract, never from the produced lot.
-  const multiplier=type==='woodcutter'?sim.p2.nonToolYieldMult(v,b):type==='mine'?sim.p2.yieldMult(v,b):1;
+  const multiplier=(type==='woodcutter'||type==='mine')?sim.p2.nonToolYieldMult(v,b):1;
   const ok=fn.apply(rule,[v,b,...rest]);
   const actual=diffSnap(before,snap(sim)), expected=expectedRecipe(type,ok,multiplier);
   const sourceOK=!pitBefore||verifyPitSource(pitBefore,capturePitSource(sim,b),!!ok);

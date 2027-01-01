@@ -74,18 +74,20 @@ with sync_playwright() as pw:
         assert '人口 / 住房容量' in p.inner_text('.quickPopulation') and '空闲' in p.inner_text('.quickPopulation')
         assert not p.is_visible('#quickInfo')
         assert p.is_visible('[data-quick="lumber"]')
-        # 总览快捷盘可直接切换两个显示开关，aria-pressed 与图标开/关同步。
+        # 总览快捷盘可直接切换两个显示开关：点击即生效，不再先展开详情再点第二个按钮。
         p.click('#navPages [data-page="overview"]')
+        assert not p.is_visible('#quickInfo')
         for key in ('crops','grid'):
             icon=p.locator('[data-quick="'+key+'"]')
+            assert icon.get_attribute('role')=='switch'
+            assert icon.get_attribute('aria-pressed') is None
+            checked=icon.get_attribute('aria-checked')
             before=icon.inner_text()
             icon.click()
-            btn=p.locator('#quickInfo [data-action="work:'+key+'"]')
-            assert btn.is_visible()
-            pressed=btn.get_attribute('aria-pressed')
-            btn.click()
-            assert btn.get_attribute('aria-pressed')!=pressed
+            assert icon.get_attribute('aria-checked')!=checked
             assert icon.inner_text()!=before
+            assert not p.is_visible('#quickInfo')
+            assert p.locator('#quickInfo [data-action="work:'+key+'"]').count()==0
         # 建造页快捷盘与完整作业页都不再出现这两个显示开关。
         p.click('#navPages [data-page="build"]')
         assert p.locator('[data-quick="crops"]').count()==0

@@ -71,6 +71,8 @@ try:
         page.evaluate("() => { const f = window.__frost; f.resources.wood = 321; f.save(); }")
         open_overview(page)
         assert page.locator("[data-world-manager]").count() == 1, "world manager section missing from overview"
+        assert page.evaluate("""() => { const p=document.querySelector('#pagePanel'), m=document.querySelector('[data-world-manager]'); const pr=p.getBoundingClientRect(), mr=m.getBoundingClientRect(); return p.scrollTop>0 && mr.top>=pr.top && mr.top<pr.bottom-10; }"""), "管理世界入口应把世界管理滚入桌面面板视口"
+        assert page.locator('[data-action="world:reset"]').count() == 1
         assert page.locator("[data-world-id]").count() == 1, "fresh boot should have one world"
 
         # 从总览的世界管理新建第二个世界（工具栏 #newWorld 的同一条生命周期）。
@@ -143,7 +145,7 @@ try:
 
         # 重置只重置当前世界并保留世界身份/名称/种子，不影响其他世界目录。
         with page.expect_navigation():
-            page.click("#reset")
+            page.click('[data-action="world:reset"]')
         ready(page)
         reset = snap(page)
         assert reset["id"] == fresh["id"] and reset["seed"] == fresh["seed"], reset

@@ -91,6 +91,18 @@
         [
           "node",
           "tests/woodcutter-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/mine-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/lumber-speed.mjs"
+        ],
+        [
+          "node",
+          "tests/gather-speed.mjs"
         ]
       ],
       "coverage": {
@@ -1381,6 +1393,27 @@
         "economy-quick"
       ],
       "reason": "woodcutter speed contract"
+    },
+    {
+      "match": "^tests/mine-speed\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "mine speed contract"
+    },
+    {
+      "match": "^tests/lumber-speed\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "tree identity, ecological quotas, cutting speed and planting invariance"
+    },
+    {
+      "match": "^tests/gather-speed\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "gather speed, shared forest quota, partial batch, save and real delivery"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",
