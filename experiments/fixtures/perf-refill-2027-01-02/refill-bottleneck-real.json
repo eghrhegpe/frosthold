@@ -1,0 +1,911 @@
+{
+  "meta": {
+    "source": "P30-industry seed37 upgraded sortingRack blacksmith",
+    "duration": 300,
+    "productionSrcChanged": false,
+    "model": "Q=min(C,S,D,F,R); C=refill capacity, S=global stock, D=demand/need, F=local+incoming room, R=reserve/route"
+  },
+  "real": {
+    "callSummary": {
+      "total": 34282,
+      "urgent": 17217,
+      "supply": 17065,
+      "distinctTimes": 4568,
+      "distinctVillagers": 12,
+      "entriesPerCallAvg": 2
+    },
+    "scenario": "P30-industry",
+    "seed": 37,
+    "duration": 300,
+    "startTime": 1317.5999999993494,
+    "endTime": 1617.5999999990765,
+    "upgradeDoneAt": 1357.599999999313,
+    "blacksmithId": 29,
+    "finalVariant": "sortingRack",
+    "initial": {
+      "tools": {
+        "stock": 6,
+        "posts": 12,
+        "coverage": 0.5,
+        "mult": 1,
+        "actualCoverage": 1,
+        "wearPerTool": 40,
+        "wearRemainingToLoss": 14.138948412698142
+      },
+      "ore": 1,
+      "wood": 26
+    },
+    "final": {
+      "tools": {
+        "stock": 13,
+        "posts": 12,
+        "coverage": 1,
+        "mult": 1,
+        "actualCoverage": 1,
+        "wearPerTool": 40,
+        "wearRemainingToLoss": 15.20561507936526
+      },
+      "ore": 0,
+      "wood": 68
+    },
+    "lots": [
+      {
+        "callId": 7,
+        "t": 1324.5,
+        "villagerIdx": 3,
+        "destId": 29,
+        "variant": null,
+        "key": "wood",
+        "urgent": false,
+        "amount": 1,
+        "reason": "claimed",
+        "before": {
+          "key": "wood",
+          "bat": 1,
+          "need": 1,
+          "cap": 2,
+          "refill": 1,
+          "local": 1,
+          "incoming": 0,
+          "room": 1,
+          "have": 1,
+          "stock": 27,
+          "order": 1,
+          "wants": true,
+          "outputFull": false,
+          "primary": false
+        },
+        "lotId": 268,
+        "source": {
+          "x": 2.5,
+          "z": 2.5
+        },
+        "distCarrierToDest": 3.85,
+        "distSourceToDest": 3.81
+      },
+      {
+        "callId": 20,
+        "t": 1331.2,
+        "villagerIdx": 11,
+        "destId": 29,
+        "variant": null,
+        "key": "ore",
+        "urgent": false,
+        "amount": 2,
+        "reason": "claimed",
+        "before": {
+          "key": "ore",
+          "bat": 2,
+          "need": 2,
+          "cap": 8,
+          "refill": 2,
+          "local": 0,
+          "incoming": 2,
+          "room": 6,
+          "have": 2,
+          "stock": 2,
+          "order": 2,
+          "wants": true,
+          "outputFull": false,
+          "primary": true
+        },
+        "lotId": 274,
+        "source": {
+          "x": 0.5,
+          "z": 2.5
+        },
+        "distCarrierToDest": 5.7,
+        "distSourceToDest": 4.95
+      },
+      {
+        "callId": 4812,
+        "t": 1376.2,
+        "villagerIdx": 3,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "wood",
+        "urgent": false,
+        "amount": 1,
+        "reason": "room_limited",
+        "before": {
+          "key": "wood",
+          "bat": 1,
+          "need": 1,
+          "cap": 2,
+          "refill": 2,
+          "local": 1,
+          "incoming": 0,
+          "room": 1,
+          "have": 1,
+          "stock": 33,
+          "order": 1,
+          "wants": true,
+          "outputFull": false,
+          "primary": false
+        },
+        "lotId": 293,
+        "source": {
+          "x": 0.5,
+          "z": 2.5
+        },
+        "distCarrierToDest": 5.81,
+        "distSourceToDest": 4.95
+      },
+      {
+        "callId": 4880,
+        "t": 1377.8,
+        "villagerIdx": 5,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "ore",
+        "urgent": false,
+        "amount": 2,
+        "reason": "supply_fallback_batch",
+        "before": {
+          "key": "ore",
+          "bat": 2,
+          "need": 2,
+          "cap": 8,
+          "refill": 4,
+          "local": 2,
+          "incoming": 0,
+          "room": 6,
+          "have": 2,
+          "stock": 2,
+          "order": 4,
+          "wants": true,
+          "outputFull": false,
+          "primary": true
+        },
+        "lotId": 294,
+        "source": {
+          "x": 2.5,
+          "z": 0.5
+        },
+        "distCarrierToDest": 4.75,
+        "distSourceToDest": 5.7
+      },
+      {
+        "callId": 5967,
+        "t": 1391.65,
+        "villagerIdx": 1,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "wood",
+        "urgent": false,
+        "amount": 1,
+        "reason": "room_limited",
+        "before": {
+          "key": "wood",
+          "bat": 1,
+          "need": 1,
+          "cap": 2,
+          "refill": 2,
+          "local": 1,
+          "incoming": 0,
+          "room": 1,
+          "have": 1,
+          "stock": 34,
+          "order": 1,
+          "wants": true,
+          "outputFull": false,
+          "primary": false
+        },
+        "lotId": 301,
+        "source": {
+          "x": 0.5,
+          "z": 1.5
+        },
+        "distCarrierToDest": 5.47,
+        "distSourceToDest": 5.7
+      },
+      {
+        "callId": 6589,
+        "t": 1399.15,
+        "villagerIdx": 7,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "ore",
+        "urgent": false,
+        "amount": 2,
+        "reason": "supply_fallback_batch",
+        "before": {
+          "key": "ore",
+          "bat": 2,
+          "need": 2,
+          "cap": 8,
+          "refill": 4,
+          "local": 2,
+          "incoming": 0,
+          "room": 6,
+          "have": 2,
+          "stock": 2,
+          "order": 4,
+          "wants": true,
+          "outputFull": false,
+          "primary": true
+        },
+        "lotId": 303,
+        "source": {
+          "x": 2.5,
+          "z": 0.5
+        },
+        "distCarrierToDest": 5.8,
+        "distSourceToDest": 5.7
+      },
+      {
+        "callId": 7778,
+        "t": 1411.5,
+        "villagerIdx": 11,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "wood",
+        "urgent": false,
+        "amount": 1,
+        "reason": "room_limited",
+        "before": {
+          "key": "wood",
+          "bat": 1,
+          "need": 1,
+          "cap": 2,
+          "refill": 2,
+          "local": 1,
+          "incoming": 0,
+          "room": 1,
+          "have": 1,
+          "stock": 36,
+          "order": 1,
+          "wants": true,
+          "outputFull": false,
+          "primary": false
+        },
+        "lotId": 310,
+        "source": {
+          "x": 2.5,
+          "z": 0.5
+        },
+        "distCarrierToDest": 5.75,
+        "distSourceToDest": 5.7
+      },
+      {
+        "callId": 8878,
+        "t": 1428.25,
+        "villagerIdx": 2,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "wood",
+        "urgent": false,
+        "amount": 1,
+        "reason": "room_limited",
+        "before": {
+          "key": "wood",
+          "bat": 1,
+          "need": 1,
+          "cap": 2,
+          "refill": 2,
+          "local": 1,
+          "incoming": 0,
+          "room": 1,
+          "have": 1,
+          "stock": 39,
+          "order": 1,
+          "wants": true,
+          "outputFull": false,
+          "primary": false
+        },
+        "lotId": 316,
+        "source": {
+          "x": 2.5,
+          "z": 0.5
+        },
+        "distCarrierToDest": 7.05,
+        "distSourceToDest": 5.7
+      },
+      {
+        "callId": 9052,
+        "t": 1435.6,
+        "villagerIdx": 1,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "ore",
+        "urgent": true,
+        "amount": 2,
+        "reason": "supply_fallback_batch",
+        "before": {
+          "key": "ore",
+          "bat": 2,
+          "need": 2,
+          "cap": 8,
+          "refill": 4,
+          "local": 0,
+          "incoming": 0,
+          "room": 8,
+          "have": 0,
+          "stock": 2,
+          "order": 4,
+          "wants": true,
+          "outputFull": false,
+          "primary": true
+        },
+        "lotId": 320,
+        "source": {
+          "x": 2.5,
+          "z": 2.5
+        },
+        "distCarrierToDest": 4.68,
+        "distSourceToDest": 3.81
+      },
+      {
+        "callId": 9552,
+        "t": 1449.3,
+        "villagerIdx": 6,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "ore",
+        "urgent": false,
+        "amount": 2,
+        "reason": "supply_fallback_batch",
+        "before": {
+          "key": "ore",
+          "bat": 2,
+          "need": 2,
+          "cap": 8,
+          "refill": 4,
+          "local": 2,
+          "incoming": 0,
+          "room": 6,
+          "have": 2,
+          "stock": 2,
+          "order": 4,
+          "wants": true,
+          "outputFull": false,
+          "primary": true
+        },
+        "lotId": 327,
+        "source": {
+          "x": 2.5,
+          "z": 2.5
+        },
+        "distCarrierToDest": 3.85,
+        "distSourceToDest": 3.81
+      },
+      {
+        "callId": 9562,
+        "t": 1466.35,
+        "villagerIdx": 1,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "wood",
+        "urgent": false,
+        "amount": 1,
+        "reason": "room_limited",
+        "before": {
+          "key": "wood",
+          "bat": 1,
+          "need": 1,
+          "cap": 2,
+          "refill": 2,
+          "local": 1,
+          "incoming": 0,
+          "room": 1,
+          "have": 1,
+          "stock": 46,
+          "order": 1,
+          "wants": true,
+          "outputFull": false,
+          "primary": false
+        },
+        "lotId": 333,
+        "source": {
+          "x": 0.5,
+          "z": 1.5
+        },
+        "distCarrierToDest": 5.65,
+        "distSourceToDest": 5.7
+      },
+      {
+        "callId": 9622,
+        "t": 1467.8,
+        "villagerIdx": 3,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "wood",
+        "urgent": false,
+        "amount": 1,
+        "reason": "room_limited",
+        "before": {
+          "key": "wood",
+          "bat": 1,
+          "need": 1,
+          "cap": 2,
+          "refill": 2,
+          "local": 0,
+          "incoming": 1,
+          "room": 1,
+          "have": 1,
+          "stock": 45,
+          "order": 1,
+          "wants": true,
+          "outputFull": false,
+          "primary": false
+        },
+        "lotId": 335,
+        "source": {
+          "x": 2.5,
+          "z": 2.5
+        },
+        "distCarrierToDest": 4.06,
+        "distSourceToDest": 3.81
+      },
+      {
+        "callId": 9632,
+        "t": 1480.3,
+        "villagerIdx": 5,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "ore",
+        "urgent": true,
+        "amount": 2,
+        "reason": "supply_fallback_batch",
+        "before": {
+          "key": "ore",
+          "bat": 2,
+          "need": 2,
+          "cap": 8,
+          "refill": 4,
+          "local": 0,
+          "incoming": 0,
+          "room": 8,
+          "have": 0,
+          "stock": 2,
+          "order": 4,
+          "wants": true,
+          "outputFull": false,
+          "primary": true
+        },
+        "lotId": 341,
+        "source": {
+          "x": 0.5,
+          "z": 1.5
+        },
+        "distCarrierToDest": 5.65,
+        "distSourceToDest": 5.7
+      },
+      {
+        "callId": 11790,
+        "t": 1505.5,
+        "villagerIdx": 2,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "wood",
+        "urgent": false,
+        "amount": 1,
+        "reason": "room_limited",
+        "before": {
+          "key": "wood",
+          "bat": 1,
+          "need": 1,
+          "cap": 2,
+          "refill": 2,
+          "local": 1,
+          "incoming": 0,
+          "room": 1,
+          "have": 1,
+          "stock": 48,
+          "order": 1,
+          "wants": true,
+          "outputFull": false,
+          "primary": false
+        },
+        "lotId": 347,
+        "source": {
+          "x": 0.5,
+          "z": 1.5
+        },
+        "distCarrierToDest": 9.95,
+        "distSourceToDest": 5.7
+      },
+      {
+        "callId": 13211,
+        "t": 1520,
+        "villagerIdx": 11,
+        "destId": 29,
+        "variant": "sortingRack",
+        "key": "ore",
+        "urgent": true,
+        "amount": 2,
+        "reason": "supply_fallback_batch",
+        "before": {
+          "key": "ore",
+          "bat": 2,
+          "need": 2,
+          "cap": 8,
+          "refill": 4,
+          "local": 0,
+          "incoming": 0,
+          "room": 8,
+          "have": 0,
+          "stock": 2,
+          "order": 4,
+          "wants": true,
+          "outputFull": false,
+          "primary": true
+        },
+        "lotId": 351,
+        "source": {
+          "x": 2.5,
+          "z": 0.5
+        },
+        "distCarrierToDest": 7.5,
+        "distSourceToDest": 5.7
+      }
+    ],
+    "deliveries": [
+      {
+        "t": 1323,
+        "lotId": 260,
+        "villagerIdx": 2,
+        "destId": 29,
+        "key": "wood",
+        "amount": 1,
+        "decisionT": null,
+        "waitSec": null,
+        "distSourceToDest": 3.81
+      },
+      {
+        "t": 1333.8,
+        "lotId": 259,
+        "villagerIdx": 5,
+        "destId": 29,
+        "key": "ore",
+        "amount": 2,
+        "decisionT": null,
+        "waitSec": null,
+        "distSourceToDest": 6.04
+      },
+      {
+        "t": 1337,
+        "lotId": 268,
+        "villagerIdx": 3,
+        "destId": 29,
+        "key": "wood",
+        "amount": 1,
+        "decisionT": 1324.5,
+        "waitSec": 12.5,
+        "distSourceToDest": 3.81
+      },
+      {
+        "t": 1343,
+        "lotId": 274,
+        "villagerIdx": 11,
+        "destId": 29,
+        "key": "ore",
+        "amount": 2,
+        "decisionT": 1331.2,
+        "waitSec": 11.8,
+        "distSourceToDest": 4.95
+      },
+      {
+        "t": 1388.3,
+        "lotId": 293,
+        "villagerIdx": 3,
+        "destId": 29,
+        "key": "wood",
+        "amount": 1,
+        "decisionT": 1376.2,
+        "waitSec": 12.1,
+        "distSourceToDest": 4.95
+      },
+      {
+        "t": 1392.5,
+        "lotId": 294,
+        "villagerIdx": 5,
+        "destId": 29,
+        "key": "ore",
+        "amount": 2,
+        "decisionT": 1377.8,
+        "waitSec": 14.7,
+        "distSourceToDest": 5.7
+      },
+      {
+        "t": 1405.85,
+        "lotId": 301,
+        "villagerIdx": 1,
+        "destId": 29,
+        "key": "wood",
+        "amount": 1,
+        "decisionT": 1391.65,
+        "waitSec": 14.2,
+        "distSourceToDest": 5.7
+      },
+      {
+        "t": 1413.4,
+        "lotId": 303,
+        "villagerIdx": 7,
+        "destId": 29,
+        "key": "ore",
+        "amount": 2,
+        "decisionT": 1399.15,
+        "waitSec": 14.25,
+        "distSourceToDest": 5.7
+      },
+      {
+        "t": 1424.95,
+        "lotId": 310,
+        "villagerIdx": 11,
+        "destId": 29,
+        "key": "wood",
+        "amount": 1,
+        "decisionT": 1411.5,
+        "waitSec": 13.45,
+        "distSourceToDest": 5.7
+      },
+      {
+        "t": 1442.25,
+        "lotId": 316,
+        "villagerIdx": 2,
+        "destId": 29,
+        "key": "wood",
+        "amount": 1,
+        "decisionT": 1428.25,
+        "waitSec": 14,
+        "distSourceToDest": 5.7
+      },
+      {
+        "t": 1448,
+        "lotId": 320,
+        "villagerIdx": 1,
+        "destId": 29,
+        "key": "ore",
+        "amount": 2,
+        "decisionT": 1435.6,
+        "waitSec": 12.4,
+        "distSourceToDest": 3.81
+      },
+      {
+        "t": 1461.65,
+        "lotId": 327,
+        "villagerIdx": 6,
+        "destId": 29,
+        "key": "ore",
+        "amount": 2,
+        "decisionT": 1449.3,
+        "waitSec": 12.35,
+        "distSourceToDest": 3.81
+      },
+      {
+        "t": 1477.3,
+        "lotId": 333,
+        "villagerIdx": 1,
+        "destId": 29,
+        "key": "wood",
+        "amount": 1,
+        "decisionT": 1466.35,
+        "waitSec": 10.95,
+        "distSourceToDest": 5.7
+      },
+      {
+        "t": 1479.95,
+        "lotId": 335,
+        "villagerIdx": 3,
+        "destId": 29,
+        "key": "wood",
+        "amount": 1,
+        "decisionT": 1467.8,
+        "waitSec": 12.15,
+        "distSourceToDest": 3.81
+      },
+      {
+        "t": 1491.3,
+        "lotId": 341,
+        "villagerIdx": 5,
+        "destId": 29,
+        "key": "ore",
+        "amount": 2,
+        "decisionT": 1480.3,
+        "waitSec": 11,
+        "distSourceToDest": 5.7
+      },
+      {
+        "t": 1520.55,
+        "lotId": 347,
+        "villagerIdx": 2,
+        "destId": 29,
+        "key": "wood",
+        "amount": 1,
+        "decisionT": 1505.5,
+        "waitSec": 15.05,
+        "distSourceToDest": 5.7
+      },
+      {
+        "t": 1535.75,
+        "lotId": 351,
+        "villagerIdx": 11,
+        "destId": 29,
+        "key": "ore",
+        "amount": 2,
+        "decisionT": 1520,
+        "waitSec": 15.75,
+        "distSourceToDest": 5.7
+      }
+    ],
+    "summary": {
+      "total": 15,
+      "byReason": {
+        "claimed": 2,
+        "room_limited": 7,
+        "supply_fallback_batch": 6
+      },
+      "byKey": {
+        "wood": 8,
+        "ore": 7
+      },
+      "byVariant": {
+        "plain": 2,
+        "sortingRack": 13
+      },
+      "amounts": {
+        "wood:1": 8,
+        "ore:2": 7
+      }
+    }
+  },
+  "micro": [
+    {
+      "name": "C-available_supply_full_refill",
+      "refill": 4,
+      "batch": 2,
+      "need": 2,
+      "capacity": 8,
+      "oreStock": 20,
+      "local": 0,
+      "incoming": 0,
+      "room": 8,
+      "afterStock": 16,
+      "amount": 4,
+      "accepted": true,
+      "lots": [
+        {
+          "amount": 4,
+          "id": 1
+        }
+      ]
+    },
+    {
+      "name": "S-supply_3_between_batch2_and_refill4",
+      "refill": 4,
+      "batch": 2,
+      "need": 2,
+      "capacity": 8,
+      "oreStock": 3,
+      "local": 0,
+      "incoming": 0,
+      "room": 8,
+      "afterStock": 1,
+      "amount": 2,
+      "accepted": true,
+      "lots": [
+        {
+          "amount": 2,
+          "id": 1
+        }
+      ]
+    },
+    {
+      "name": "F-room_2_due_to_local6",
+      "refill": 4,
+      "batch": 2,
+      "need": 2,
+      "capacity": 8,
+      "oreStock": 20,
+      "local": 6,
+      "incoming": 0,
+      "room": 2,
+      "afterStock": 18,
+      "amount": 2,
+      "accepted": true,
+      "lots": [
+        {
+          "amount": 2,
+          "id": 1
+        }
+      ]
+    },
+    {
+      "name": "R-intransit_4_plus_local2_room2",
+      "refill": 4,
+      "batch": 2,
+      "need": 2,
+      "capacity": 8,
+      "oreStock": 16,
+      "local": 2,
+      "incoming": 4,
+      "room": 2,
+      "afterStock": 18,
+      "amount": 2,
+      "accepted": true,
+      "lots": [
+        {
+          "amount": 4,
+          "id": 1
+        },
+        {
+          "amount": 2,
+          "id": 2
+        }
+      ]
+    },
+    {
+      "name": "D-demand_already_met_tools_cap",
+      "refill": 4,
+      "batch": 2,
+      "need": 2,
+      "capacity": 8,
+      "oreStock": 20,
+      "local": 0,
+      "incoming": 0,
+      "room": 8,
+      "afterStock": 20,
+      "amount": 0,
+      "accepted": false,
+      "reason": "wants_supply_false",
+      "lots": []
+    },
+    {
+      "name": "D-urgent_has_need_skips_refill",
+      "refill": 4,
+      "batch": 2,
+      "need": 2,
+      "capacity": 8,
+      "oreStock": 20,
+      "local": 2,
+      "incoming": 0,
+      "room": 6,
+      "afterStock": 20,
+      "amount": 0,
+      "accepted": false,
+      "reason": "urgent_need_already_met",
+      "lots": []
+    },
+    {
+      "name": "D-supply_nonurgent_local2_claims_full",
+      "refill": 4,
+      "batch": 2,
+      "need": 2,
+      "capacity": 8,
+      "oreStock": 20,
+      "local": 2,
+      "incoming": 0,
+      "room": 6,
+      "afterStock": 16,
+      "amount": 4,
+      "accepted": true,
+      "lots": [
+        {
+          "amount": 4,
+          "id": 1
+        }
+      ]
+    }
+  ]
+}
