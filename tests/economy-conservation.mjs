@@ -73,6 +73,13 @@ globalThis.__sim = {
   handmillDemand, handmillTarget, flourCommitted, flourBufferTarget, setGameTimeForTest(value){gameTime=value},
   stepVillagers, setSeasonForFieldTest(value){seasonIndex=value}, farmActionDuration, marketYieldFactor,
   installFieldDropRecorder(rec){ __fieldDropRecorder = rec; },
+  installWearEpochRecorder(begin,end){
+    // Independent observation of actual substep entry, including season cuts.
+    // Do not read the implementation's remaining wear stock.
+    const originalBegin=beginToolStep,originalEnd=endToolStep;
+    beginToolStep=function(){begin(Number(resources.tools)||0);return originalBegin.apply(this,arguments);};
+    endToolStep=function(){try{return originalEnd.apply(this,arguments);}finally{end();}};
+  },
   installDropGoodsHook(){
     if (dropGoods.__mcFieldHook) return;
     const orig = dropGoods;
@@ -531,6 +538,8 @@ const stats = (() => {
   const fieldEventByKind = {};
   let workCalls = 0, wearEvents = 0, wearMismatch = 0, consumedCalls = 0, fieldCount = 0, recipeBad = 0, recipeCalls = 0;
   const recipeFailures=[];
+  const wearEpochs=[];
+  sim.installWearEpochRecorder(stock=>wearEpochs.push(Math.max(0,stock)),()=>wearEpochs.pop());
   sim.installDropGoodsHook();
   sim.installFieldDropRecorder(info => {
     const d = ZERO();
@@ -586,12 +595,22 @@ const stats = (() => {
       const points = action===null ? (b && ['school','market','tradingPost'].includes(b.type) ? 0 : wear)
         : ({production:1,harvest:1,stonePit:4,surfaceRock:20,service:0})[action];
       if(!Number.isFinite(points)||(action!==null&&points!==wear))wearMismatch++;
-      let expected = 0;
-      if (points>0 && (Number(sim.resources.tools) || 0) > 0 && (Number(sim.resources.toolWear) || 0) + points >= 40) expected = -1;
+      let expected = 0,expectedWear=Number(sim.resources.toolWear)||0;
+      const stock=Math.max(0,Number(sim.resources.tools)||0);
+      const ownBudget=wearEpochs.length?wearEpochs.at(-1):stock;
+      const eligible=Math.min(stock,ownBudget);
+      if(points>0&&eligible>0){
+        expectedWear+=points;
+        if(expectedWear>=40){
+          expectedWear-=40;expected=-Math.min(1,eligible);
+          if(wearEpochs.length)wearEpochs[wearEpochs.length-1]+=expected;
+        }
+      }
       const toolsBefore = (Number(sim.resources.tools) || 0) + sim.groundLots.reduce((n, l) => n + (l.kind === 'tool' ? (Number(l.amount) || 0) : 0), 0);
       const r = orig.apply(this, arguments);
       const toolsAfter = (Number(sim.resources.tools) || 0) + sim.groundLots.reduce((n, l) => n + (l.kind === 'tool' ? (Number(l.amount) || 0) : 0), 0);
-      if (Math.abs((toolsAfter - toolsBefore) - expected) > 1e-7) wearMismatch++;
+      if (Math.abs((toolsAfter - toolsBefore) - expected) > 1e-7
+          || Math.abs(sim.resources.toolWear-expectedWear)>1e-7) wearMismatch++;
       ev.tools += expected;
       if (expected) wearEvents++;
       return r;
