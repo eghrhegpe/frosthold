@@ -597,15 +597,21 @@ function gameApiExplain(target){
  }
  return {ok:true,time:o.time,summary:issues.map(i=>i.text),issues,needs:o.needs,firewood:o.firewood,tools:o.tools,storage:o.storage,labor:o.labor,growth:o.population.growthBlock,buildSequence:o.buildSequence,production:o.production};
 }
+// Calculating dynamic farm demand can re-enter p2ToolPosts. Public reads must
+// not change the recursion seed used by the next actual simulation tick.
+function gameApiReadFarmCache(fn,...args){
+ const speed=farmSpeedCache,computing=farmSpeedComputing;
+ try{return fn(...args)}finally{farmSpeedCache=speed;farmSpeedComputing=computing;}
+}
 const GameAPI={
  version:GAME_API_VERSION,
- observe:gameApiObserve,
- legalActions:gameApiLegalActions,
+ observe(){return gameApiReadFarmCache(gameApiObserve)},
+ legalActions(options){return gameApiReadFarmCache(gameApiLegalActions,options)},
  execute:gameApiExecute,
  advance(seconds){return gameApiExecute({type:'advance',seconds})},
- explain:gameApiExplain,
- sites:gameApiSites,
- siteCount:gameApiSiteCount,
+ explain(target){return gameApiReadFarmCache(gameApiExplain,target)},
+ sites(type,limit){return gameApiReadFarmCache(gameApiSites,type,limit)},
+ siteCount(type){return gameApiReadFarmCache(gameApiSiteCount,type)},
  executeBatch(actions){
   if(!Array.isArray(actions))return {ok:false,error:'actions 必须是数组',code:'badArguments',mode:'partial_sequential',rolledBack:false,completed:0,results:[]};
   const results=[];

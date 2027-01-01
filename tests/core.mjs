@@ -783,6 +783,7 @@ if(args.includes('--longrun')){
 function fieldDispatch(harvest,trim){
  simCount++;
  const s=boot(),plots=s.buildings.filter(b=>b.type==='plot');
+ s.resources.tools=20; // equipped fixture: exclusive beds, takeover, and the pre-existing time bound
  for(const b of s.buildings)if(b.type!=='plot')b.active=false;
  s.workOptions.haul=false;
  // R10-B：动态编制随季节/窗宽/工具速度变化，这里显式钉成手动 2 岗，
@@ -1330,6 +1331,7 @@ for(const cancel of [false,true]){
 
 {
  const sim=boot();simCount++;
+ sim.resources.stone=28; // explicit funded watermill transaction fixture, not a fresh-world assumption
  for(const b of sim.buildings)b.active=false;
  const spot=firstSpot(sim,'mill');
  const placed=!!spot&&sim.placeBuilding('mill',...spot,0);
@@ -1620,6 +1622,7 @@ for(const cancel of [false,true]){
 
 {
   const sim = boot(); simCount++;
+  sim.resources.tools=20; // historical fully-equipped no-action stability/traffic fixture
   const w0 = sim.resources.wood, f0 = sim.resources.food;
   let valid=true, cuts=0, closePairs=0, blocked=0;
   for(let tick=0;tick<6000;tick++){
@@ -1659,7 +1662,7 @@ for(const cancel of [false,true]){
   // 20 minutes: economy stays finite and non-negative
   sim.fast(900);
   const ok = ['food', 'wood', 'stone'].every(k => Number.isFinite(sim.resources[k]) && sim.resources[k] >= 0);
-  check('T2.3 20 min default run stays sustainable and finite', ok && sim.resources.food > 0.0, { food: +sim.resources.food.toFixed(1), wood: sim.resources.wood, removedForest: sim.removedForest.size });
+  check('T2.3 20 min equipped historical fixture stays sustainable and finite', ok && sim.resources.food > 0.0, { food: +sim.resources.food.toFixed(1), wood: sim.resources.wood, removedForest: sim.removedForest.size });
 }
 
 // Annual cycle with the default settlement and a fully stocked spring pantry.
@@ -1667,6 +1670,7 @@ for(const cancel of [false,true]){
 {
   const sim=boot(); simCount++;
   const plots=sim.buildings.filter(b=>b.type==='plot');
+  sim.resources.tools=20; // isolate full-yield seasonal cycle (9×6)
   sim.toggleReserve();
   sim.p2.food.add('grain',sim.foodCap());
   const waitUntil=(pred,maxTicks=6000)=>{for(let i=0;i<maxTicks&&!pred();i++)sim.stepWorld(.05);};
@@ -1705,6 +1709,7 @@ for(const cancel of [false,true]){
 }
 {
   const sim=boot(); simCount++;
+  sim.resources.tools=20; // isolate late planting in the last 10 seconds of spring
   sim.seasonTime=80;
   sim.toggleReserve();
   const plots=sim.buildings.filter(b=>b.type==='plot');
@@ -1997,6 +2002,9 @@ for(const cancel of [false,true]){
 // ---- T6 golden scripted run (3 game years) ---------------------------------------------------------------
 function scriptedRun() {
   const sim = boot();
+  // This deterministic golden exercises an equipped, funded historical scenario
+  // with directly seeded road/raid state, not a no-grant new-world playthrough.
+  sim.resources.tools=20;sim.resources.stone=28;
   const inv = makeInvariantChecker(sim);
   const tryPlace = (type, rot, preferForest) => {
     for (const t of sim.grid) {
@@ -2051,7 +2059,7 @@ function scriptedRun() {
   } else {
     const golden = JSON.parse(fs.readFileSync(goldenPath, 'utf8'));
     const diffs = compareGolden(golden, run.golden);
-    check('T6.2 scripted 3-year run matches golden.json (deterministic)', diffs.length === 0, diffs.length ? diffs : run.golden);
+    check('T6.2 equipped scripted 3-year fixture matches golden.json (deterministic)', diffs.length === 0, diffs.length ? diffs : run.golden);
     // 比较器自检：运行结果新增字段、缺失字段、数值变化都必须报 diff（防止只遍历 golden 漏掉新字段）。
     const probe = compareGolden({ a: 1, b: [1, 2] }, { a: 1, b: [1, 2], extra: 3 });
     const probeMissing = compareGolden({ a: 1, b: [1, 2] }, { a: 1 });
@@ -2088,6 +2096,11 @@ function scriptedRun() {
   }
   const actual = Object.fromEntries(records.map(r => [String(r.seed), r.row]));
   challengeMetrics.rowsSha256 = sha256(JSON.stringify(actual));
+  // Ordinary survival/self-sufficiency remains an independent requirement. A numerical
+  // baseline update must never treat failed survival or missing tool production as success.
+  check('T6.4a 新局无石无工具挑战实际自给：普通目标胜利、不断粮柴、完成建议且真实交付工具',
+    records.every(({row})=>row.won&&row.dry===0&&row.cold===0&&row.tools>0&&row.toolTime>0&&row.missed.length===0),
+    records.map(({seed,row})=>({seed,pop:row.pop,tools:row.tools,toolTime:row.toolTime,dry:row.dry,cold:row.cold,missed:row.missed,won:row.won,challenge:row.challenge})));
   const updateChallengeGolden = args.includes('--update-challenge-golden');
   if (t64Job && (updateChallengeGolden || !fs.existsSync(cgPath))) throw new Error('parallel golden write forbidden');
   if (updateChallengeGolden || !fs.existsSync(cgPath)) {
@@ -2174,6 +2187,7 @@ function scriptedRun() {
 }
 {
   const sim=boot(); simCount++;
+  sim.resources.tools=20; // full coverage is necessary for the two-post contract
   for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
   sim.workOptions.haul=false;
   sim.seasonIndex=2;sim.seasonTime=0;       // 秋收窗口：9 畦成熟，满工具动态上限 2
@@ -2312,6 +2326,7 @@ function scriptedRun() {
   // T8.1: free-build a woodcutter, let one villager work it, and verify one delivery turns 2 wood into 4 firewood.
   const sim = boot(); simCount++;
   sim.resources.wood = 200; // enough for the site's 15 material wood plus 2 wood per craft cycle
+  sim.resources.tools=20; // exact full-coverage recipe test; zero-tool output separately verified by EC
   sim.buildings.find(b => b.type === 'lumber').active = false; // keep the wood ledger free of lumber income
   const spot = firstSpot(sim, 'woodcutter');
   const placedOk = !!spot && sim.placeBuilding('woodcutter', spot[0], spot[1], 0, true);
@@ -2395,6 +2410,8 @@ function scriptedRun() {
 // ---- T8.3 gather hut: forest adjacency requirement + year-round food production ---------------------------
 {
   const sim = boot(); simCount++;
+  // The 3-food batch assertion intentionally holds tools at full coverage.
+  sim.resources.tools=20;
   // silence every existing food/wood producer so deliveries.food can only come from the gather hut
   sim.buildings.forEach(b => { if (b.type === 'plot' || b.type === 'lumber' || b.type === 'woodcutter') b.active = false; });
   const forestNear = (x, z) => sim.grid.filter(t => t.type === 'forest' && !t.build && Math.hypot(t.wx - x, t.wz - z) <= 4.5).length;
@@ -2617,6 +2634,7 @@ function scriptedRun() {
 // ---- T9.3 foodTypes contract + production routing -------------------------------------------------------
 {
   const sim = boot(); simCount++;
+  sim.resources.tools=20; // isolate food-type routing and exact full-coverage batch quantities
   const KINDS = ['grain', 'vegetable', 'protein', 'fruit', 'bread'];
   const sumT = t => KINDS.reduce((s, k) => s + t[k], 0);
   const initOk = !!sim.resources.foodTypes
@@ -3557,12 +3575,14 @@ function scriptedRun() {
     { type: 'granary', progress: 1 }, { type: 'mill', progress: 1 }
   );
   const s = sim.buildSeqState();
+  const unfundedAdvice = sim.buildSeqAdvice(s);
+  sim.resources.stone=10; // specifically fund mine, after proving the zero-stone advice
   const advice = sim.buildSeqAdvice(s);
-  check('T12.3b 阶段 3 分工进度 0/2 时建议矿场；已建成的水磨不在当前阶段候选中，也不会被重复建议',
+  check('T12.3b 阶段 3 分工进度 0/2：零石优先可负担狩猎小屋；已有10石时建议矿场，不重复建议水磨',
     s.index === 2 && s.def.id === 'craft' && s.progress.done === 0 && s.progress.need === 2
-    && advice && advice.type === 'mine'
+    && unfundedAdvice?.type==='hunter' && advice && advice.type === 'mine'
     && advice.type !== 'mill' && advice.type !== 'house',
-    { index: s.index, progress: s.progress, advice });
+    { index: s.index, progress: s.progress, unfundedAdvice, advice });
 }
 
 {
@@ -3756,6 +3776,7 @@ function scriptedRun() {
 // ---- T13: 劳动力展示口径（主岗位 + 差事、去向分桶、施工统计） -------------------------------------------
 {
   const sim=boot(); simCount++;
+  sim.resources.tools=20; // fixed-role UI timing fixture; independently tested zero-tool allocation
   sim.raidTimer=9999;
   for(const b of sim.buildings)if(b.type!=='plot')b.active=false;
   sim.workOptions.haul=false;
@@ -5188,6 +5209,7 @@ simCount+=8;
 {
   // T57.1（P7）：未完工拆除只退已送达木材；石料在开工时一次性扣除且不退款；口粮不变。
   const sim = boot(); simCount++;
+  sim.resources.stone=20; // funded demolish-refund fixture; EC4 proves actual earned stone separately
   const spot = firstSpot(sim, 'stoneHouse');
   const stone0 = sim.resources.stone, wood0 = sim.resources.wood, food0 = sim.resources.food;
   const placed = !!spot && sim.placeBuilding('stoneHouse', spot[0], spot[1], 0, false);
@@ -5951,6 +5973,7 @@ simCount+=8;
  const reps6=sim.herdRepresentativeSlots(h,6),reps2=sim.herdRepresentativeSlots(h,2);
  check('HERD 表现槽位数量(6/2)与模拟身份分离，改变代表个体数不改 HerdRecord',
   reps6.length===6&&reps2.length===2&&JSON.stringify(sim.serializedHerds())===snap,{reps6:reps6.length,reps2:reps2.length});
+ sim.resources.tools=20; // isolate full-coverage wildlife recipe from population conservation
  const cell=sim.grid[h.habitatCellKeys[0]];
  const hunter={x:cell.wx,z:cell.wz,type:'hunter',progress:1,active:true};
  const v=sim.villagers[0];
@@ -6232,7 +6255,7 @@ simCount+=8;
   const query=reset.locationSearch,deleted=reset.savedRaw===null;
   const bad=reset.newWorld('not-a-seed');
   check('T63.4 URL 不含删除授权：已有存档时 new=1 闭锁保留原档；缺键时新世界正常初始化；明确 newWorld 成功清除才导航',
-    preserved&&freshSeed===444&&freshId!==oldId&&fresh.worldBoot.fresh===true&&fresh.worldBoot.hadSave===false&&fresh.savedRaw===null&&fresh.locationSearch==='?seed=444'&&
+    preserved&&freshSeed===444&&freshId!==oldId&&fresh.resources.stone===0&&fresh.resources.tools===0&&fresh.worldBoot.fresh===true&&fresh.worldBoot.hadSave===false&&fresh.savedRaw===null&&fresh.locationSearch==='?seed=444'&&
     fresh.grid.map(t=>t.type).join('')!==(()=>{const q=boot(null,false,null,{search:'?seed=333'});simCount++;return q.grid.map(t=>t.type).join('')})()&&
     returned===98765&&deleted&&/new=1/.test(query)&&/seed=98765/.test(query)&&bad===false,
     {preserved,freshSeed,freshIdDiff:freshId!==oldId,fresh:!!fresh.worldBoot.fresh,afterFresh:fresh.locationSearch,query,returned,deleted,bad});
@@ -6265,25 +6288,27 @@ simCount+=8;
  const a=boot(null,false,null,{search:'?seed=719',store}); simCount++;
  a.save();
  const oldId=a.world.id, oldName=a.world.name;
- a.resources.wood=123; a.save();
+ a.resources.wood=123;a.resources.stone=7;a.resources.tools=3; a.save();
  const newSeed=a.newWorld(555);
  const afterNew=a.listWorlds();
  const newId=afterNew.activeId;
  const newRec=afterNew.worlds.find(w=>w.id===newId);
  const query=a.locationSearch;
  const b=boot(null,false,null,{store}); simCount++;
- const bFresh=b.world.id===newId&&b.world.seed===555&&b.worldBoot.hadSave===false&&b.world.name===newRec.name;
- b.resources.wood=77; b.save();
+ const bFresh=b.world.id===newId&&b.world.seed===555&&b.worldBoot.hadSave===false&&b.world.name===newRec.name&&b.resources.stone===0&&b.resources.tools===0&&b.resources.wood===28;
+ b.resources.wood=77;b.resources.stone=5;b.resources.tools=2; b.save();
  const switchedBack=b.switchWorld(oldId);
  const c=boot(null,false,null,{store}); simCount++;
- const cBack=c.world.id===oldId&&c.world.seed===719&&c.resources.wood===123&&c.world.name===oldName;
+ const cBack=c.world.id===oldId&&c.world.seed===719&&c.resources.wood===123&&c.resources.stone===7&&c.resources.tools===3&&c.world.name===oldName;
  const switchedNew=c.switchWorld(newId);
  const d=boot(null,false,null,{store}); simCount++;
- const dBack=d.world.id===newId&&d.world.seed===555&&d.resources.wood===77&&d.world.name===newRec.name;
+ const dBack=d.world.id===newId&&d.world.seed===555&&d.resources.wood===77&&d.resources.stone===5&&d.resources.tools===2&&d.world.name===newRec.name;
  const canDeleteActive=d.deleteWorld(newId)===false;
  const deleted=d.deleteWorld(oldId)===true;
  const finalStore=d.listWorlds();
  const currentKept=d.deleteWorld(oldId)===false;
+ const resetOk=d.resetCurrentWorld();const restarted=boot(null,false,null,{store});simCount++;
+ check('T63.7b 重置当前世界仍保留种子/身份，但不继承石料和工具',resetOk&&restarted.world.id===newId&&restarted.world.seed===555&&restarted.resources.stone===0&&restarted.resources.tools===0&&restarted.resources.wood===28);
  check('T63.7 多世界目录与切换：新建世界登记独立身份/种子并归档旧世界，切换离开再切回能恢复各自世界与经营状态；当前世界不可删除',
   newSeed===555&&afterNew.worlds.length===2&&newRec&&newRec.seed===555&&newRec.name&&newRec.name!==oldName&&/world=/.test(query)&&bFresh&&switchedBack&&cBack&&switchedNew&&dBack&&canDeleteActive&&deleted&&finalStore.worlds.length===1&&finalStore.worlds[0].id===newId&&currentKept,
   {newSeed,worlds:afterNew.worlds.map(w=>({id:w.id,name:w.name,seed:w.seed,hasSave:w.hasSave})),query,bFresh,switchedBack,cBack,switchedNew,dBack,canDeleteActive,deleted,finalIds:finalStore.worlds.map(w=>w.id)});

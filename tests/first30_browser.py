@@ -15,6 +15,7 @@ def core(f):
         world:{...f.worldMeta}, boot:{...f.worldBoot}, saveSlot:f.saveSlot,
         lesson:!!f.lesson, active:f.challengeActive, paused:f.lessonPaused,
         gameTime:f.gameTime, seed:f.worldMeta.seed,
+        inventory:{stone:f.resources.stone,tools:f.resources.tools},
         buildings:f.buildings.map(b => [b.id,b.type,b.x,b.z,b.rot,Math.round((b.progress||0)*1000)]),
         roads:f.grid.filter(t => t.road).map(t => [t.x,t.z]),
         grid:f.grid.map(t => t.type + ':' + (t.rock?1:0) + ':' + (t.road?1:0)).join(''),
@@ -46,6 +47,7 @@ def main():
             free = core(page)
             assert not free['lesson'] and not free['active'] and free['saveSlot'] == 'frosthold-three-save', free
             assert free['world']['seed'] == 719 and len(free['roads']) == 24, free
+            assert free['inventory'] == {'stone': 0, 'tools': 0}, free['inventory']
             assert any(b[1] == 'lumber' and b[2] == 8 and b[3] == -3 for b in free['buildings']), free['buildings']
             assert '附加五年挑战' in (free['button'] or ''), free['button']
 
@@ -57,6 +59,7 @@ def main():
             assert attached['active'] and attached['lesson'] and attached['world']['id'] == free['world']['id'], attached
             assert attached['seed'] == 719 and attached['buildings'] == free['buildings'] and attached['roads'] == free['roads']
             assert attached['grid'] == free['grid']
+            assert attached['inventory'] == free['inventory'], attached['inventory']
             assert attached['saved'] and 'challenge' in attached['saved'] and 'lesson' not in attached['saved']
             assert attached['search'] == '', attached['search']
             assert '本季' in attached['panel'] and '年账' in attached['panel'], attached['panel']
@@ -101,6 +104,8 @@ def main():
             page.evaluate('window.__frost.gameSpeed=0')
             fresh_chal = core(page)
             assert fresh_chal['lesson'] and fresh_chal['active']
+            assert fresh_chal['inventory'] == {'stone': 0, 'tools': 0}, fresh_chal['inventory']
+            assert 'quarry' in fresh_chal['pending'], fresh_chal['pending']
             assert fresh_chal['world']['seed'] == 719 and fresh_chal['buildings'] == free['buildings'], fresh_chal['buildings']
             assert fresh_chal['roads'] == free['roads'] and fresh_chal['grid'] == free['grid']
             assert fresh_chal['saved'] and 'challenge' in fresh_chal['saved'] and fresh_chal['search'] == '', fresh_chal['search']
@@ -110,6 +115,7 @@ def main():
             legacy = json.loads(json.dumps(fresh_chal['saved']))
             legacy['lesson'] = legacy['challenge']; legacy.pop('challenge', None)
             legacy['gameTime'] = 33.25
+            legacy['resources']['stone'] = 7; legacy['resources']['tools'] = 3
             legacy_raw = json.dumps(legacy, ensure_ascii=False)
             page.close()
             page = ctx.new_page()
@@ -121,6 +127,7 @@ def main():
             migrated = core(page)
             assert migrated['boot']['fromLegacy'] is True, migrated['boot']
             assert migrated['lesson'] and migrated['world']['id'] == fresh_chal['world']['id']
+            assert migrated['inventory'] == {'stone': 7, 'tools': 3}, migrated['inventory']
             assert [[b[1],b[2],b[3],b[4]] for b in migrated['buildings']] == [[b[1],b[2],b[3],b[4]] for b in fresh_chal['buildings']] and abs(migrated['gameTime'] - 33.25) < 0.5, migrated['gameTime']
             assert migrated['legacy'] and 'lesson' in migrated['legacy']
             page.evaluate('window.__frost.save()')

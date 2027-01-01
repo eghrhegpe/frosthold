@@ -7,6 +7,7 @@
     "check": "node build.mjs --check",
     "test": "node tests/core.mjs",
     "test:economy:quick": "node tests/economy-conservation.mjs --quick",
-    "test:labor-ledger": "node tests/labor-ledger.mjs"
+    "test:labor-ledger": "node tests/labor-ledger.mjs",
+    "test:zero-start": "node tests/zero-start.mjs"
   }
 }

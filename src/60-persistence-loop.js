@@ -181,6 +181,8 @@ function loadOnce(rawOverride=null){
   else if(lesson)detachChallengeTask();
  groundLots.splice(0,groundLots.length,...(d.groundLots||d.grainLots?.map(l=>({...l,kind:'food',foodKind:'grain',source:'farm'}))||[]));workOptions.posts=SCENARIO.policies.labor.fixedPosts&&d.workOptions?.posts===true;workOptions.haul=d.workOptions?.haul!==false;workOptions.crops=d.workOptions?.crops!==false;workOptions.move=d.workOptions?.move===true;workOptions.grid=d.workOptions?.grid!==false;if(typeof p2.familyLoadBegin==='function')p2.familyLoadBegin();roleCaps=d.roleCaps||{};resources=d.resources||resources;if(typeof foodLedgerNormalize==='function')foodLedgerNormalize(resources);
  pendingHomeHouses=Array.isArray(d.homeHouses)?d.homeHouses:null;
+ // 老档缺失或非法石料字段按零处理；已有合法库存与历史退款保留。
+ if(!Number.isFinite(resources.stone)||resources.stone<0)resources.stone=0;
  if(resources.millReadyAt!=null){
   resources.wood+=20;resources.stone+=8;
   delete resources.millReadyAt;delete resources.millOn;

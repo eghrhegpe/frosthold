@@ -126,7 +126,7 @@ p2.pages.overviewLines.push(()=>`矿冶与工具 · 铁矿石 ${Math.floor(resou
 // ── 读档回填 / 迁移 ─────────────────────────────────────────────────────────────────
 p2.afterLoad.push(()=>{
   if(resources.ore==null||!Number.isFinite(resources.ore))resources.ore=0;
-  if(resources.tools==null||!Number.isFinite(resources.tools))resources.tools=20;
+  if(resources.tools==null||!Number.isFinite(resources.tools))resources.tools=0;
   if(resources.toolWear==null||!Number.isFinite(resources.toolWear))resources.toolWear=0;
   if(deliveries.ore==null||!Number.isFinite(deliveries.ore))deliveries.ore=0;
   if(deliveries.tools==null||!Number.isFinite(deliveries.tools))deliveries.tools=0;

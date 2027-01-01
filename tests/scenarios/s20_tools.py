@@ -40,7 +40,19 @@ def scenario(pw, url):
       const read = el => el ? {text: el.textContent.replace(/\\s+/g, ' ').trim(), title: el.title, disabled: el.disabled} : null;
       return {mine: read(mine), smith: read(smith)};
     }""")
-    print("  build cards:", ui)
+    print("  zero-stock build cards:", ui)
+    initial = page.evaluate("() => ({stone: window.__frost.resources.stone, tools: window.__frost.resources.tools})")
+    check("S20.0 fresh zero-stone/zero-tool world cannot fund mine or smith even after test-only stage unlock",
+          initial == {"stone": 0, "tools": 0} and bool(ui["mine"]) and ui["mine"]["disabled"] and bool(ui["smith"]) and ui["smith"]["disabled"],
+          {"initial": initial, "ui": ui})
+    # Fund only this placement-card fixture; real zero-stock bootstrap has its own no-injection test.
+    page.evaluate("() => { const F=window.__frost; F.resources.stone=28; F.resources.wood=28; F.refreshHUD(); }")
+    open_build_category()
+    ui = page.evaluate("""() => {
+      const read=el=>el?{text:el.textContent.replace(/\\s+/g,' ').trim(),title:el.title,disabled:el.disabled}:null;
+      return {mine:read(document.querySelector('#pageContent [data-build-card="mine"]')),smith:read(document.querySelector('#pageContent [data-build-card="blacksmith"]'))};
+    }""")
+    print("  explicitly funded build cards:", ui)
     m_mine = {"clicked": False, "mode": None}
     m_smith = {"clicked": False, "mode": None}
     if ui["mine"] and not ui["mine"]["disabled"]:
@@ -223,7 +235,7 @@ def scenario(pw, url):
     check("S20.5 save + reload preserves resources.ore / tools / toolWear (7 / 13 / 27)",
           saved["ore"] == 7 and saved["tools"] == 13 and saved["toolWear"] == 27, saved)
 
-    # old save without the new fields should backfill defaults (ore 0, tools 20, toolWear 0)
+    # old save without the new fields should backfill zero (ore 0, tools 0, toolWear 0)
     page2.evaluate("""() => {
       const d = JSON.parse(localStorage.getItem('frosthold-three-save'));
       delete d.resources.ore; delete d.resources.tools; delete d.resources.toolWear;
@@ -239,8 +251,8 @@ def scenario(pw, url):
       return {ore: F.resources.ore, tools: F.resources.tools, toolWear: F.resources.toolWear,
               delOre: F.deliveries.ore, delTools: F.deliveries.tools}; }""")
     print("  old-save backfill:", old)
-    check("S20.5b old save missing ore/tools/toolWear backfills 0 / 20 / 0",
-          old["ore"] == 0 and old["tools"] == 20 and old["toolWear"] == 0
+    check("S20.5b old save missing ore/tools/toolWear backfills 0 / 0 / 0",
+          old["ore"] == 0 and old["tools"] == 0 and old["toolWear"] == 0
           and old["delOre"] == 0 and old["delTools"] == 0, old)
 
     # ---- S20.6 page errors --------------------------------------------------------------------------

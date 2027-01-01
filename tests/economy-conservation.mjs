@@ -339,10 +339,17 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   // actual GameAPI build and demolish spend a real 20-stone house cost.
   const sim=boot(),api=sim.api;sim.p2.buildSequence.setEnabled(false);
   const initial=snap(sim),site=api.sites('stoneHouse',12)[0];
-  const build=site&&api.execute({type:'build',building:'stoneHouse',x:site[0],z:site[1],rot:site[2]||0});
+  const denied=site&&api.execute({type:'build',building:'stoneHouse',x:site[0],z:site[1],rot:site[2]||0});
+  check('EC4 actual 零石新局不可支付石基民居且不扣库存',!denied?.ok&&initial.stone===0&&sameSnap(initial,snap(sim)),{denied,initial:initial.stone});
+  // Gather the cost by real UI clearing before testing the same transaction.
+  const rocks=sim.grid.filter(t=>t.type==='rock'&&!t.build&&!t.road).sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz)).slice(0,4);
+  for(const rock of rocks){sim.setMode('quarry');sim.stagePlacement({x:rock.wx,z:rock.wz});sim.confirmPlacement();}
+  const arrived=actualAdvanceUntil(sim,()=>sim.resources.stone>=20,240);
+  const funded=snap(sim),fundedSite=api.sites('stoneHouse',12)[0];
+  const build=arrived!==null&&fundedSite&&api.execute({type:'build',building:'stoneHouse',x:fundedSite[0],z:fundedSite[1],rot:fundedSite[2]||0});
   const paid=snap(sim).stone;
   const remove=build?.ok&&api.execute({type:'demolish',buildingId:build.result.buildingId});
-  check('EC4 actual 石基民居下单扣20石、取消当前不重复退款',!!build?.ok&&paid===initial.stone-20&&!!remove?.ok&&snap(sim).stone===paid,{site,build,remove,before:initial.stone,paid,final:snap(sim).stone});
+  check('EC4 actual 石基民居下单扣20石、取消当前不重复退款',!!build?.ok&&funded.stone>=20&&sim.deliveries.stone>=20&&paid===funded.stone-20&&!!remove?.ok&&snap(sim).stone===paid,{site:fundedSite,build,remove,before:funded.stone,paid,final:snap(sim).stone,arrived,delivered:sim.deliveries.stone});
 }
 if(process.argv.includes('--quick')){
   console.log('ECONOMY-CONSERVATION-QUICK: '+pass+'/'+(pass+fail)+' passed');
