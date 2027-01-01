@@ -2,6 +2,7 @@
 // 不预设建造序列、不直接改资源、不绕过建造成本与建造阶段解锁。
 // 用法：node build.mjs && node experiments/autonomous-5-11.mjs [--seeds=11,23,37] [--years=5] [--json]
 import { bootGame } from './game-api.mjs';
+import { makeAgent } from './adaptive-village-policy.mjs';
 
 const args = process.argv.slice(2);
 const seeds = (args.find(a => a.startsWith('--seeds='))?.slice(8) || '11,23,37').split(',').map(Number);
@@ -24,111 +25,10 @@ function summary(o) {
     events: o.events.length,
   };
 }
-function buildingsOf(o, type) { return o.buildings.filter(b => b.type === type); }
-function completeOf(o, type) { return o.buildings.filter(b => b.type === type && b.complete && b.active !== false).length; }
-function pendingOf(o, type) { return o.buildings.filter(b => b.type === type && !b.complete).length; }
-
-function makeAgent(api, policy) {
-  const log = [];
-  const notes = [];
-  const noteAt = {};
-  const note = (key, reason) => {
-    const t = api.observe().time;
-    if (t - (noteAt[key] ?? -1e9) < 120) return;
-    noteAt[key] = t;
-    notes.push({ t: round(t), reason });
-  };
-  const act = (action, reason) => {
-    const r = api.execute(action);
-    const o = api.observe();
-    log.push({ t: round(o.time), action, ok: r.ok, error: r.error || '', reason, pop: o.population.count, food: o.resources.food, wood: o.resources.wood });
-    return r.ok;
-  };
-  let legalCacheTime = null, legalCache = null;
-  function legalActionsCached() {
-    const t = api.observe().time;
-    if (!legalCache || legalCacheTime !== t) {
-      legalCacheTime = t;
-      legalCache = api.legalActions({ sites: false }).actions;
-    }
-    return legalCache;
-  }
-  function legalBuild(type) {
-    return legalActionsCached().find(a => a.type === 'build' && a.building === type) || null;
-  }
-  function tryBuild(type, reasonPrefix) {
-    const b = legalBuild(type);
-    if (!b || !b.allowed) return false;
-    const spots = api.sites(type, 1);
-    if (!spots.length) return false;
-    const [x, z, rot] = spots[0];
-    return act({ type: 'build', building: type, x, z, rot }, `${reasonPrefix}（${b.label} ${b.cost.wood || 0}木${b.cost.stone ? ' ' + b.cost.stone + '石' : ''}；选址 ${x},${z}）`);
-  }
-  function step() {
-    const o = api.observe();
-    const t = o.time;
-    if (t >= YEARS * 360 - 1e-6) return false;
-    const ex = api.explain();
-    const fireRisk = o.firewood.shortfall > 1e-6;
-    const foodSafe = o.needs.foodOutlook.safe && o.resources.food >= policy.houseMinFood;
-    const foodCover = o.needs.foodCoverageSeconds ?? 0;
-    const plots = buildingsOf(o, 'plot').length;
-    const gatherDone = completeOf(o, 'gather');
-    const woodDone = completeOf(o, 'woodcutter');
-    const housesDone = completeOf(o, 'house');
-    const housesPending = pendingOf(o, 'house');
-
-    // 1) 先把非季节口粮和冬季木柴来源立起来：按当前缺口决定，不写死顺序。
-    if (gatherDone === 0 && pendingOf(o, 'gather') === 0 && (woodDone > 0 || o.resources.wood >= 10)) {
-      if (tryBuild('gather', `口粮年需求 ${round(o.needs.annualFoodDemand)}、现库存 ${round(o.resources.food)}，且无已完工采集小屋：先补非季节口粮来源`)) return true;
-    }
-    if (woodDone === 0 && pendingOf(o, 'woodcutter') === 0 && (gatherDone > 0 || o.resources.wood >= 15)) {
-      if (tryBuild('woodcutter', `冬季木柴目标 ${round(o.firewood.winterTarget)}、现库存 ${round(o.firewood.housingStock)}，且无已完工劈柴场：先补木柴来源`)) return true;
-    }
-
-    // 2) 扩房：只有口粮展望安全、木柴不紧缺、没有在途民居时才扩张。
-    const maxHouses = policy.maxHouses ?? 2;
-    if (housesDone + housesPending < maxHouses && housesPending === 0) {
-      const nearlyFull = o.population.count >= o.population.cap - 1 || housesDone >= 1;
-      const needHouse = o.population.count < 11 && (o.population.count >= o.population.cap - 1 || (housesDone === 1 && o.population.count >= (policy.house2Pop ?? 7)));
-      if (gatherDone > 0 && woodDone > 0 && nearlyFull && needHouse) {
-        if (!foodSafe) note('house_food', `暂缓扩建：口粮展望${o.needs.foodOutlook.safe ? '安全' : '不安全'}（预测最低 ${round(o.needs.foodOutlook.minStock)}）、库存 ${round(o.resources.food)}，低于扩房门槛 ${policy.houseMinFood}`);
-        else if (fireRisk) note('house_fire', `暂缓扩建：木柴 ${round(o.firewood.housingStock)} 低于冬季目标 ${round(o.firewood.winterTarget)}`);
-        else if (tryBuild('house', `人口 ${o.population.count}/${o.population.cap}、口粮展望安全（${round(o.needs.foodOutlook.minStock)} 最低）、木柴覆盖 ${round(o.firewood.coverage)} 倍：可扩房`)) return true;
-      }
-    }
-
-    // 3) 仓容：粮食余量接近上限且粮仓已解锁时才扩仓。
-    const hasGranaryPending = pendingOf(o, 'granary') + pendingOf(o, 'barn') > 0;
-    if (o.storage.utilization >= policy.granaryUtil) {
-      const g = legalBuild('granary');
-      if (g?.allowed && hasGranaryPending === 0) {
-        if (tryBuild('granary', `食物仓容利用 ${Math.round(o.storage.utilization * 100)}%，接近满仓：提前扩仓`)) return true;
-      } else if (!g?.allowed) note('granary_wait', `仓容利用 ${Math.round(o.storage.utilization * 100)}% 但暂不能扩仓：${g?.blockReason || g?.shortage || '条件不足'}`);
-    }
-
-    // 4) 口粮余量变薄或进入 8 人后，用空闲劳动力扩田（0 木成本，受阶段解锁约束）。
-    const maxPlots = policy.maxPlots ?? 15;
-    const wantMorePlots = gatherDone > 0 && woodDone > 0 && plots < maxPlots && o.labor.idle >= 2 && (foodCover < policy.fieldCoverageTrigger || o.population.count >= 8);
-    if (wantMorePlots && pendingOf(o, 'plot') < (policy.maxPendingPlots ?? 2)) {
-      if (tryBuild('plot', `口粮覆盖 ${round(foodCover)} 秒、人口 ${o.population.count}、空闲 ${o.labor.idle} 人：用空闲劳动力扩田（当前 ${plots}/${maxPlots} 格）`)) return true;
-    }
-
-    // 5) 工具：工具库存低于需工具岗位且已解锁矿场/铁匠铺时补工具链。
-    if (o.tools.posts > 0 && o.tools.stock < o.tools.posts && legalBuild('mine')?.allowed) {
-      if (tryBuild('mine', `工具 ${o.tools.stock} 低于需工具岗位 ${o.tools.posts}：补铁矿来源`)) return true;
-    }
-    if (o.tools.posts > 0 && o.tools.stock < o.tools.posts && legalBuild('blacksmith')?.allowed) {
-      if (tryBuild('blacksmith', `工具 ${o.tools.stock} 低于需工具岗位 ${o.tools.posts}：补铁匠铺`)) return true;
-    }
-    return false;
-  }
-  return { step, log, notes };
-}
 
 function runOne(seed, strategy, policy = {}) {
   const { api } = bootGame(seed);
-  const agent = strategy === 'manual' ? makeManual(api) : makeAgent(api, policy);
+  const agent = strategy === 'manual' ? makeManual(api) : makeAgent(api, policy, YEARS*360);
   if (strategy === 'recover') {
     const spots = api.sites('house', 1);
     if (spots.length) {

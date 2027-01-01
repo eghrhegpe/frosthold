@@ -164,6 +164,30 @@
       }
     },
     {
+      "id": "legal-free-contract",
+      "seconds": 1,
+      "commands": [
+        [
+          "node",
+          "tests/legal-free-contract.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "current legal policy and receipt negative controls, no long simulation"
+        ]
+      },
+      "cacheInputs": [
+        "tests/legal-free-contract.mjs",
+        "experiments/adaptive-village-policy.mjs",
+        "experiments/legal-free-contract.mjs",
+        "experiments/legal-free-strategy.mjs",
+        "experiments/autonomous-5-11.mjs",
+        "tools/test-matrix.json",
+        "tools/test-plan.mjs"
+      ]
+    },
+    {
       "id": "challenge-contract",
       "seconds": 5,
       "commands": [
@@ -1072,6 +1096,7 @@
     "zero-start",
     "economy-quick",
     "labor-ledger",
+    "legal-free-contract",
     "challenge-contract",
     "architecture-isolation",
     "industry-graph"
@@ -1082,6 +1107,7 @@
     "zero-start",
     "economy-quick",
     "labor-ledger",
+    "legal-free-contract",
     "challenge-contract",
     "architecture-isolation",
     "industry-graph",
@@ -1454,6 +1480,13 @@
         "api"
       ],
       "reason": "AI 决策视图/试玩实验与公共接口契约（只读 GameAPI 公共接口）"
+    },
+    {
+      "match": "^experiments/(adaptive-village-policy|autonomous-5-11|legal-free-(contract|strategy))\\.mjs$|^tests/legal-free-contract\\.mjs$|^experiments/fixtures/legal-free/.*$",
+      "groups": [
+        "legal-free-contract"
+      ],
+      "reason": "independent legal strategy policy/receipt contract (short)"
     },
     {
       "match": "^experiments/first-30\\.mjs$",
@@ -2033,6 +2066,7 @@
     "zero-start",
     "economy-quick",
     "labor-ledger",
+    "legal-free-contract",
     "challenge-contract",
     "architecture-isolation",
     "industry-graph",
