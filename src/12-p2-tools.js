@@ -52,7 +52,7 @@ function p2ToolPosts(){
   return n;
 }
 // 工具仓储上限：至少 30，且能覆盖当前全部需工具岗位；岗位增加时上限同步增长。
-function p2ToolCap(){return Math.max(P2_TOOLS_CAP,p2ToolPosts())}
+function p2ToolCap(posts=p2ToolPosts()){return Math.max(P2_TOOLS_CAP,posts)}
 function p2ToolMult(){
   const posts=p2ToolPosts();
   if(posts<=0)return 1;
@@ -131,7 +131,8 @@ p2.afterLoad.push(()=>{
   if(deliveries.ore==null||!Number.isFinite(deliveries.ore))deliveries.ore=0;
   if(deliveries.tools==null||!Number.isFinite(deliveries.tools))deliveries.tools=0;
   resources.ore=Math.max(0,resources.ore);
-  resources.tools=clamp(resources.tools,0,p2ToolCap());
+  // 动态仓容下降只限制新增入库；读档不能删除已有实体工具。
+  resources.tools=Math.max(0,resources.tools);
   resources.toolWear=clamp(Math.floor(resources.toolWear),0,P2_TOOL_WEAR_LIMIT-1);
   deliveries.ore=Math.max(0,deliveries.ore);
   deliveries.tools=Math.max(0,deliveries.tools);

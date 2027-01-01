@@ -227,4 +227,38 @@ test('SN10 待建道路与施工中的村民任务可精确恢复，恢复后继
   assert.equal(same(api.observe(), expected), true, '道路施工恢复后的未来轨迹应一致');
 });
 
+test('SN11 统一拆除排队的树木/岩石清障任务在快照恢复后保留进度与村民绑定，后续轨迹一致', () => {
+  const { sim, api, snapshot } = bootGame(37);
+  let tree = null, rock = null;
+  for (const tp of sim.treeRecords) {
+    if (tp.cell === undefined || sim.removedTrees.has(tp.id) || sim.saplingIds.has(tp.id)) continue;
+    const t = sim.grid[tp.cell];
+    if (!t || t.build || t.road || t.roadSite || t.type === 'water' || sim.excavations.some(q => q.t === t)) continue;
+    tree = t; break;
+  }
+  rock = sim.grid.find(t => t && t.type === 'rock' && !t.build && !t.road && !t.roadSite && !sim.excavations.some(q => q.t === t));
+  assert.ok(tree && rock, '世界应同时存在可清障的树木与岩石格');
+  const q = sim.clearingQuote([tree, rock], 'clearLand');
+  assert.equal(q.jobs.size, 2, '清障报价应生成树木与岩石两个任务');
+  for (const job of q.jobs.values()) sim.queueClearJob(job);
+  sim.stepWorld(1);
+  assert.ok(sim.excavations.some(e => e.worker), '清障任务应有村民接手');
+  assert.ok(sim.excavations.some(e => e.trees && e.trees.length), '应保留树木任务字段');
+  assert.ok(sim.excavations.some(e => e.stone > 0), '应保留岩石任务字段');
+  const s = snapshot.capture();
+  const obs = api.observe();
+  const jobs = () => sim.excavations.map(e => ({ x: e.t.x, z: e.t.z, progress: e.progress, worker: !!e.worker, trees: e.trees ? e.trees.length : 0, stone: e.stone || 0 }));
+  const beforeJobs = jobs();
+  assert.equal(snapshot.restore(s).ok, true);
+  assert.equal(same(api.observe(), obs), true, '恢复后观察投影一致');
+  assert.deepEqual(jobs(), beforeJobs, '恢复后清障任务进度、字段与村民绑定一致');
+  assert.equal(snapshot.compare(s, snapshot.capture()).equal, true, '捕获→恢复→再捕获状态一致');
+  api.advance(90);
+  const after = api.observe();
+  assert.equal(sim.excavations.length, 0, '清障任务应在推进后完成');
+  assert.equal(snapshot.restore(s).ok, true);
+  api.advance(90);
+  assert.equal(same(api.observe(), after), true, '清障完成后的轨迹应一致');
+});
+
 console.log(`SNAPSHOT: ${passed} passed${process.exitCode ? ' (with failures)' : ''}`);

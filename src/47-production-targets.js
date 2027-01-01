@@ -1,21 +1,46 @@
 // 生产目标（Phase 4）：把统一的经营基线目标翻译成库存缺口，供派工（productionQueue）与作业中检查共用。
 // 自由经营与附加五年挑战任务共用同一套缺口公式、岗位开关与停产判断；具体生产仍由 p2.jobs[*] 执行。
+// 原料承诺只计启用且编制非零的铁匠；不代表已有通路或工人在岗。
+function smithSupplyEnabled(b){
+ return !!b&&b.type==='blacksmith'&&!b.removed&&b.progress>=1&&b.active!==false
+  &&(b.staffLimit??buildingDefs.blacksmith.jobs)>0&&roleCaps.blacksmith!==0;
+}
+function oreSupplyState(t){
+ const central=Math.max(0,Number(resources.ore)||0),eligible=new Set();
+ let local=0,committedLocal=0,pending=0,committedTransit=0,unbound=0;
+ for(const b of buildings){
+  if(b.removed)continue;
+  const amount=buildingInputStock(b,'ore')||0;
+  local+=amount;
+  if(smithSupplyEnabled(b)&&t.demand>0&&(b.stopAt==null||resources.tools<b.stopAt)){
+   eligible.add(b);committedLocal+=amount;
+  }
+ }
+ for(const l of groundLots)if(l.kind==='ore'){
+  const amount=Math.max(0,Number(l.amount)||0);
+  pending+=amount;
+  if(!l.dest)unbound+=amount;
+  else if(eligible.has(l.dest))committedTransit+=amount;
+ }
+ const committed=committedLocal+committedTransit;
+ return {stock:central+unbound+committed,central,unbound,committedLocal,committedTransit,
+  local,pending,physicalStock:central+local+pending,strandedLocal:local-committedLocal,strandedTransit:pending-unbound-committedTransit};
+}
 function productionTargets(){
  // 唯一基线口径：木柴按已入住住宅热负荷备一季；工具补到岗位容量；矿石备 2 矿/件。
  const firewoodTarget=Math.max(0,housingHeatRate()*90);
  const firewoodStock=fuelStockIncludingTransit();
- const pendingTool=pendingGoods('tool');
- const toolTarget=p2ToolCap();
- const toolDemand=Math.max(0,toolTarget-resources.tools-pendingTool);
- const oreStock=resources.ore+pendingGoods('ore');
- const oreTarget=toolDemand*P2_BLACKSMITH_ORE_COST;
+ const pendingTool=pendingGoods('tool'),posts=p2ToolPosts(),cap=p2ToolCap(posts);
+ // This correctness commit preserves the existing capacity-sized automatic buffer.
+ const tools={posts,cap,autoTarget:cap,target:cap,stock:resources.tools+pendingTool,pending:pendingTool,orderDemand:0};
+ tools.demand=Math.max(0,tools.target-tools.stock);
+ const ore={...oreSupplyState(tools),target:tools.demand*P2_BLACKSMITH_ORE_COST};
  const bakeryStock=typeof readyGrainFood==='function'?readyGrainFood():(Number(resources.foodTypes?.grain)||0)+(Number(resources.foodTypes?.bread)||0);
  const bakeryPending=typeof bakeryPendingBread==='function'?bakeryPendingBread():0;
  const bakeryGoal=typeof bakeryTarget==='function'?bakeryTarget():0;
  return {
   firewood:{stock:firewoodStock,target:firewoodTarget},
-  tools:{demand:toolDemand,orderDemand:0,target:toolTarget,stock:resources.tools+pendingTool},
-  ore:{stock:oreStock,target:oreTarget},
+  tools,ore,
   bakery:{stock:bakeryStock,pending:bakeryPending,target:bakeryGoal,flour:p2.flour.total(),bread:Math.max(0,Number(resources.foodTypes?.bread)||0)},
  };
 }
