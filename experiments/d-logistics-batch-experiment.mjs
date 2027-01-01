@@ -56,6 +56,7 @@ if(!['off','A','B','C'].includes(accessMode)){console.error(`unknown access-mode
 const millRotRaw=param('mill-rot');
 const millRot=millRotRaw==null||millRotRaw==='auto'?null:Number(millRotRaw);
 if(millRot!=null&&!(Number.isInteger(millRot)&&millRot>=0&&millRot<=3)){console.error(`invalid mill-rot: ${millRotRaw} (available: auto, 0..3)`);process.exit(2)}
+const snapshotOut=param('snapshot-out')||null;
 const DT=5;
 const SAMPLE_STEP=1; // seconds for building-level demand/stop counters; labor uses exact leaf dt
 
@@ -371,7 +372,7 @@ function buildPolicy(api, opts={}){
  const finishStats=()=>{if(!storageVariant)return null;return {...storageStats,avgUtil:storageStats.observSec>0?r2(storageStats.sumUtilT/storageStats.observSec):0,maxUtil:r2(storageStats.maxUtil),timeAt80:r2(storageStats.timeAt80),timeAt90:r2(storageStats.timeAt90),timeFull:r2(storageStats.timeFull),minCap:Number.isFinite(storageStats.minCap)?storageStats.minCap:null}};
  return {step,get log(){return log},get rejects(){return rejects},get opened(){return opened},get storageStats(){return finishStats()}};
 }
-function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySourceOverride='first',roadCostOverride='legacy',accessModeOverride='off',millRotOverride=null){
+function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySourceOverride='first',roadCostOverride='legacy',accessModeOverride='off',millRotOverride=null,snapshotOut=null){
  const baseLedger=makeLaborLedger();
  const simRef={sim:null,fn:null};
  const probe=makeProbe(simRef);
@@ -425,6 +426,12 @@ function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySource
  const actorFlow=buildingLedger.flowSummary(sim);
  const lr=baseLedger.result();
  const final=api.observe();
+ if(snapshotOut){
+  const saved=sim.save();
+  if(!saved)throw new Error('snapshot save failed');
+  fs.mkdirSync(new URL('.', 'file://'+snapshotOut).pathname||'.',{recursive:true});
+  fs.writeFileSync(snapshotOut,sim.savedRaw);
+ }
  // Aggregate exact labor person-time.
  const acc={work:0,walk:0,haul:0,wait:0,idle:0,other:0,popSeconds:0,readySeconds:0};const roleAcc={};
  for(const p of lr.periods){
@@ -535,7 +542,7 @@ function runAudit(seed,mode,variant='baseline',depotCapOverride=270,supplySource
 }
 
 const results=[];
-for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant,depotCap,supplySource,roadCost,accessMode,millRot));
+for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant,depotCap,supplySource,roadCost,accessMode,millRot,seeds.length===1&&modes.length===1?snapshotOut:null));
 const payload={schema:1,preset:preset||null,variant,placement,schedule,pressure,depotCap,supplySource,roadCost,accessMode,millRot,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap,placement,schedule,pressure,depotCap,supplySource,roadCost,accessMode,millRot},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
 if(outPath)fs.writeFileSync(outPath,JSON.stringify(payload,null,2)+'\n');
 for(const r of results){
