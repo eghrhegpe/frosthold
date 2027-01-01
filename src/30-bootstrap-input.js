@@ -107,7 +107,7 @@ function inspect(b){
  $('inspectManage').hidden=!p2.isProductive(b.type);
  $('rotateInspect').disabled=false;
  $('rotateInspect').textContent=mobileHUD.matches?'旋转 90°（当前 '+b.rot*90+'°）':'旋转建筑 90°';
- selected=b;$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('demolish').disabled=b.type==='hall';
+ selected=b;$('inspect').style.display='block';$('inspectTitle').textContent=buildingDefs[b.type].label;$('demolish').disabled=!!demolitionBlockReason(b);
  $('inspect').scrollTop=0;
  refreshInspect(b);
 }
@@ -281,7 +281,7 @@ function demolishBuildingCore(b){
  return {ok:true,refund,id:b.id,type:b.type};
 }
 function demolishSelected(){
- if(!selected||selected.type==='hall')return;
+ if(!selected)return;
  const b=selected,r=demolishBuildingCore(b);
  if(!r.ok){const msg=demolishGuardMessage(r.reason);if(msg)message(msg);return}
  closeInspect();refreshHUD();message('建筑已拆除，回收了部分材料。')

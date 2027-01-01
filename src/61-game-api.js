@@ -351,13 +351,6 @@ function gameApiObserve(){
   events:gameApiEvents(),
  };
 }
-function gameApiDemolishReason(b){
- if(!b)return '建筑不存在';
- if(b.type==='hall')return '议事厅不能拆除';
- if(b.type==='house'&&b.progress>=1&&b.active!==false&&popCap()-houseCapacity(b)<villagers.length)return '这栋民居里还住着居民（先建好另一栋民居腾出容量）';
- if((b.type==='granary'||b.type==='barn')&&b.progress===1&&storedFood(b)+storedFlour(b)>1e-6)return b.type==='barn'?'仓库仍有库存':'粮仓仍有库存';
- return '';
-}
 function gameApiNumber(v){return typeof v==='number'&&Number.isFinite(v);}
 function gameApiFail(error,code='badArguments'){return {ok:false,error,code};}
 function gameApiBuildState(type,base){
@@ -387,7 +380,7 @@ function gameApiBuildingActionDescriptors(b,want=()=>true){
  }
  if(want('setPriority'))out.push({type:'setPriority',buildingId:b.id,building:b.type,current:b.priority||1,min:1,max:3,allowed:true,reasons:[]});
  if(want('demolish')){
-  const dr=gameApiDemolishReason(b);
+  const dr=demolitionBlockReason(b);
   out.push({type:'demolish',buildingId:b.id,building:b.type,allowed:!dr,reasons:dr?['demolish_guard']:[],reason:dr});
  }
  const upgrade=(want(houseUpgrade.action)||want(granaryUpgrade.action))?buildingUpgrade(b):null;
@@ -611,7 +604,7 @@ function gameApiExecute(action){
  }
  if(type==='demolish'){
   const v=gameApiRequireBuildingId(action.buildingId);if(!v.ok)return v;
-  const why=gameApiDemolishReason(v.b);
+  const why=demolitionBlockReason(v.b);
   if(why)return gameApiFail(why,'blocked');
   const old=selected;selected=v.b;
   try{demolishSelected()}finally{selected=old&&!old.removed?old:null}
@@ -832,7 +825,12 @@ function gameApiExplain(target){
    effects:{jobs:def.jobs||0,beds:def.beds||0,annualFoodDemandDelta:def.beds?gameApiRound(def.beds*gameApiAnnualFoodDemand(1),2):0,winterHeatPerSecond:def.heatBase?gameApiRound(def.heatBase*(def.insulation??1),4):0}},
    note:'annualFoodDemandDelta 是按当前口粮消耗速率计算的新增需求，不是扩建后的净余量预测；净余量需实际推进模拟。'};
  }
- const o=gameApiObserve(),issues=[];
+ return gameApiExplainFromObservation(gameApiObserve());
+}
+// Internal only: use a real projection captured synchronously by this query.
+// No caller-supplied observation or cross-call cache is accepted by the public API.
+function gameApiExplainFromObservation(o){
+ const issues=[];
  if(o.population.growthBlock.code!=='ready')issues.push({code:'growth_'+o.population.growthBlock.code,severity:'info',text:o.population.growthBlock.text});
  if(o.resources.food<20)issues.push({code:'food_low',severity:'warning',text:`口粮 ${o.resources.food}，低于 20 警戒线`});
  if(!o.needs.foodOutlook.safe)issues.push({code:'food_outlook_unsafe',severity:'high',text:`现有口粮撑不到下一批可食用收成（预测最低 ${o.needs.foodOutlook.minStock}）`});
@@ -869,6 +867,10 @@ function gameApiReadFarmCache(fn,...args){
 const GameAPI={
  version:GAME_API_VERSION,
  observe(){return gameApiReadFarmCache(gameApiObserve)},
+ observeAndExplain(){return gameApiReadFarmCache(()=>{
+  const observation=gameApiObserve();
+  return {observation,explanation:gameApiExplainFromObservation(observation)};
+ })},
  revision(){return gameApiStateRevision()},
  roadPath(from,to){return gameApiRoadPath(from,to)},
  clearingSites(tool='quarry',limit=5){return gameApiClearingSites(tool,limit)},

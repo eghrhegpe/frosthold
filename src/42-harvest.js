@@ -134,13 +134,17 @@ function pickupRoute(v,l){
 function reservedFood(store,except){
  return groundLots.reduce((sum,l)=>sum+(l!==except&&l.worker&&!l.mill&&l.foodKind&&(store===undefined||l.store===store)?l.reserved||0:0),0);
 }
+function storageCanReserveLot(store,lot){
+ return storageRoom(store,lot)>=lotDeliveryNeed(lot)-1e-6;
+}
+function storageCanStoreLot(lot){
+ return [null,...granaries()].some(store=>storageCanReserveLot(store,lot));
+}
 function hasRoom(l){
  if(l.dest&&!l.dest.removed&&l.dest.progress>=1&&l.dest.active!==false)return true;
  if(l.mill&&!l.mill.removed&&l.mill.active!==false)return true;
  delete l.mill;
- if(l.foodKind){
-  return [null,...granaries()].some(store=>storageRoom(store,l)>=lotDeliveryNeed(l)-1e-6);
- }
+ if(l.foodKind)return storageCanStoreLot(l);
  return l.kind!=='tool'||resources.tools<p2ToolCap();
 }
 function reserveFoodStore(l,store){

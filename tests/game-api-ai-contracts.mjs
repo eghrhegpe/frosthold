@@ -1,6 +1,7 @@
 // 路线 A：AI 试玩依赖的公共 GameAPI 契约（去重字段、revision、挑战账本、清障队列、动作目录、道路、诊断）。
 // 关注数据完整性、动作合法性、状态一致性与规模复杂度，不锁死 JSON 字节数。
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import { bootGame } from '../experiments/game-api.mjs';
 
 const tests = [];
@@ -211,6 +212,39 @@ test('AC8 optional legal action scope returns exact subset and skips unrelated d
   }
   assert.ok(snapshot.compare(before,snapshot.capture()).equal,'queries must not change the simulation snapshot');
   console.log('LEGAL QUERY RECEIPT '+JSON.stringify({all:all.calls,build:build.calls,advance:advance.calls,area:area.calls,rows:[all.result.actions.length,build.result.actions.length,advance.result.actions.length],warmMedianMs:timing}));
+});
+
+test('AC9 natural growth projection agrees with real tick and preserves independent admission and family gates', () => {
+  // Controlled fixtures use the real world, stock ledger and simulation ticks; not a natural-play strategy.
+  const run=({name,house=true,food=100,health=85,ripe=false,mode='growth',family=false,timer=.01,code,text,expectedPop=0,expectedTimer=8})=>{
+    const {api,sim,snapshot}=bootGame(11,{tutorial:false,variantPatch:s=>{s.policies.immigration.mode=mode}});
+    if(house){const site=api.sites('house',1)[0];assert.ok(site);sim.seedBuild('house',...site);}
+    sim.resources.food=food;sim.resources.health=health;
+    if(ripe){sim.setSeasonForWorkTest(2);for(const b of sim.buildings.filter(b=>b.type==='plot')){sim.sowBed(b,0);b.sown[0].heat=sim.cropDefinitions[b.sown[0].id].maturity;}}
+    if(family)sim.p2.people.setEnabled(true);
+    const setup=JSON.parse(JSON.stringify(snapshot.capture()));setup.state.popTimer=timer;
+    assert.ok(snapshot.restore(setup).ok,'restore exact timer fixture');
+    const before=snapshot.capture(),o=api.observe();assert.equal(before.state.popTimer,timer);
+    if(code){assert.equal(o.population.growthBlock.code,code,name);if(text)assert.match(o.population.growthBlock.text,text);}
+    assert.ok(api.advance(.05).ok);
+    const after=snapshot.capture(),delta=after.state.population-before.state.population;
+    assert.equal(delta,expectedPop,name+' population');assert.ok(Math.abs(after.state.popTimer-expectedTimer)<1e-8,name+' popTimer '+after.state.popTimer);
+    const foodSpent=before.state.resources.food-after.state.resources.food;
+    assert.ok(Math.abs(foodSpent-(before.state.population*.05*.018+delta*10))<1e-7,name+' exact food ledger '+foodSpent);
+    if(delta){assert.ok(Math.abs(after.runtime.villagers.at(-1).readyAt-(after.state.gameTime+30))<1e-7,'newcomer gets existing settlement delay');}
+    const normalized=JSON.parse(JSON.stringify(after));delete normalized.state.world.id;
+    console.log('GROWTH RECEIPT '+JSON.stringify({name,pop:[before.state.population,after.state.population],foodSpent,timer:[timer,after.state.popTimer],block:o.population.growthBlock,digest:createHash('sha256').update(JSON.stringify(normalized)).digest('hex')}));
+  };
+  run({name:'housing-first',house:false,food:10,health:40,code:'housing'});
+  run({name:'cash-minimum',food:19,health:40,code:'food',text:/存粮不足/});
+  run({name:'forecast-before-health',food:30,health:40,code:'food',text:/撑不到下茬/});
+  run({name:'health',health:40,code:'health',text:/健康不足/});
+  run({name:'ready-countdown',timer:10,code:'ready',expectedTimer:9.95});
+  run({name:'admitted',code:'ready',expectedPop:1,expectedTimer:20});
+  // Forecast is safe after subtracting 10 food, but the admission transaction still requires a 12-food reserve.
+  run({name:'final-cash-reserve',food:21.5,ripe:true,code:'ready'});
+  run({name:'immigration-mode-off',mode:'off',code:'ready'});
+  run({name:'family-gate',family:true,expectedTimer:.01});
 });
 
 for (const t of tests) { t.fn(); console.log('PASS ' + t.name); }

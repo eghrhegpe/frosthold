@@ -30,7 +30,9 @@
 
 **确认存在独立业务规则副本，而非单纯分层。** 合理的分层应保留（预检/合法动作查询只做解释与提前拒绝，最终执行层必须校验），但两处完整规则和一处 UI 预检应共享一个判定谓词。当前如果以后给仓储增加独立种子库存，或修改住宅允许拆除条件，需要同时改 `demolitionBlockReason`、`gameApiDemolishReason`、`31-site-inspector.js` 预检（以及 `demolishSelected` 的 hall 早退），漏改任一入口就会出现“按钮禁用但 AI 允许”或“AI 拒绝但批量拆除允许”的不一致。
 
-## 二、共享拆除判定设计（待确认后实施）
+## 二、共享拆除判定实施（最小收敛）
+
+已实施：继续以 `demolitionBlockReason(b,{houseLoss})` 作为唯一业务判定，不新增 `demolitionPrecondition`。`61-game-api.js` 删除 `gameApiDemolishReason` 并直接复用；`31-site-inspector.js` 拆除视图直接调用共享函数并保留原面板文案；`30-bootstrap-input.js` 的 `demolishSelected` 移除重复 hall 早退，由执行核心统一拦截（`demolishGuardMessage` 对议事厅仍保持静默）。以下保留原设计记录：
 
 不引入通用规则引擎，只抽一个纯判定函数，保留现有 UI/GameAPI 接口和 reason 文本：
 

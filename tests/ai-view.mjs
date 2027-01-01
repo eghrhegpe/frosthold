@@ -78,5 +78,37 @@ test('AV4 compactLegalActions 与原始等价且更小', () => {
   assert.ok(ratio >= 2, '动作目录应明显变小，实际 ' + ratio.toFixed(2));
 });
 
+test('AV5 paired observation and explanation match separate public reads, with one real projection', () => {
+  const {api,sim,snapshot}=bootGame(11,{challenge:true});
+  const legacy={observe:()=>api.observe(),explain:()=>api.explain(),challenge:api.challenge};
+  const check=(phase)=>{
+    const before=snapshot.capture();
+    const old=sim.measureObserveQuery(()=>({observation:api.observe(),explanation:api.explain()}));
+    const pair=sim.measureObserveQuery(()=>api.observeAndExplain());
+    assert.deepEqual({...old.calls},{observe:2,explain:1});
+    assert.deepEqual({...pair.calls},{observe:1,explain:1});
+    assert.equal(JSON.stringify(pair.result),JSON.stringify(old.result),phase+' full projection');
+    // Old API adapters and the actual modern compact-view path produce exactly the same JSON.
+    const legacyView=sim.measureObserveQuery(()=>compactView(legacy));
+    const compact=sim.measureObserveQuery(()=>compactView(api));
+    assert.deepEqual({...legacyView.calls},{observe:2,explain:1});
+    assert.deepEqual({...compact.calls},{observe:1,explain:1});
+    assert.equal(JSON.stringify(compact.result),JSON.stringify(legacyView.result),phase+' compact view');
+    assert.equal(JSON.stringify(compactView({...legacy,observeAndExplain(){throw Error('unavailable')}})),JSON.stringify(compact.result));
+    // No external observation can inject fabricated resources or suppress issues.
+    const fake=JSON.parse(JSON.stringify(pair.result.observation));fake.resources.food=-999;fake.buildings=[];
+    assert.equal(JSON.stringify(api.observeAndExplain(fake)),JSON.stringify(pair.result));
+    assert.equal(api.explainFromObservation,undefined);
+    pair.result.observation.resources.food=-999;
+    assert.equal(JSON.stringify(api.observeAndExplain()),JSON.stringify(old.result),'fresh projection ignores altered return object');
+    assert.ok(snapshot.compare(before,snapshot.capture()).equal,'paired and separate queries must preserve simulation snapshot');
+    const median=fn=>{const a=Array.from({length:7},()=>sim.measureObserveQuery(fn).elapsedMs).sort((a,b)=>a-b);return a[3]};
+    console.log('OBSERVE REUSE RECEIPT '+JSON.stringify({phase,buildings:old.result.observation.buildings.length,observationBytes:JSON.stringify(old.result.observation).length,compactBytes:JSON.stringify(compact.result).length,legacy:legacyView.calls,paired:compact.calls,medianMs:{legacy:median(()=>compactView(legacy)),paired:median(()=>compactView(api))}}));
+  };
+  check('initial');
+  const cells=api.sites('plot',30).map(([x,z])=>({x,z}));assert.ok(api.execute({type:'buildArea',building:'plot',cells,rot:0}).ok);
+  assert.ok(api.advance(.1).ok);check('expanded pending sites');
+});
+
 for (const t of tests) { t.fn(); console.log('PASS ' + t.name); }
 console.log(`AI VIEW TESTS ${tests.length}/${tests.length} passed`);

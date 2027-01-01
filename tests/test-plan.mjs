@@ -41,6 +41,57 @@ test('known industry economics research selects short validation, unknown neighb
   const before=ids([p]),after=ids([...known,p]);for(const id of before)assert.ok(after.includes(id),`${p}: lost ${id}`);
  }
 });
+test('shared test oracle changes select real short consumers and report pending formal gates',()=>{
+ const repo=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+ const allGroups=files=>select(files).selected.map(g=>g.id);
+ const balance='tests/balance-contracts.mjs',accounting='experiments/economy-accounting.mjs',equivalence='tests/equivalence.mjs';
+ const paths=[balance,accounting,equivalence];
+ const rules=matrix.groups.find(g=>g.id==='rules');
+ assert.ok(rules.commands.some(a=>JSON.stringify(a)===JSON.stringify(['node','tests/house-upgrade.mjs'])));
+ assert.deepEqual(allGroups(['tests/house-upgrade.mjs']),['rules']);
+ assert.deepEqual(allGroups([balance]),['economy-quick','rules']);
+ assert.deepEqual(allGroups([accounting]),['economy-quick','labor-ledger']);
+ assert.ok(allGroups([equivalence]).includes('core'),'existing actual T59 gate must not be shortened');
+ const pending=(p,mode='changed')=>select([p],mode).deferred.map(g=>[g.id,g.requiredMode]);
+ assert.deepEqual(pending(balance),[['core','full'],['economy-full','full']]);
+ assert.deepEqual(pending(accounting),[['economy-full','full']]);
+ assert.deepEqual(pending(equivalence),[['release-longrun','release']]);
+ assert.deepEqual(pending(balance,'full'),[]);assert.deepEqual(pending(accounting,'full'),[]);
+ assert.deepEqual(pending(equivalence,'full'),[['release-longrun','release']]);
+ for(const p of paths){
+  assert.deepEqual(pending(p,'release'),[]);const plan=select([p]);
+  for(const d of plan.deferred){
+   assert.ok(plan.skipped.some(s=>s.id===d.id&&s.status==='pending-formal-gate'&&s.reason.includes('no new pass claim')));
+   assert.ok(!plan.selected.some(g=>g.id===d.id));
+   const group=matrix.groups.find(g=>g.id===d.id),hash=changed=>({hash:file=>file===p?changed:'same'});
+   // Actual group dependency closure, not a guessed flag: old formal receipt key
+   // cannot satisfy the new helper bytes even if ordinary changed mode skips it.
+   const before=dependenciesForGroup(group,repo,hash('before')),after=dependenciesForGroup(group,repo,hash('after'));
+   assert.ok(Object.hasOwn(before,p));assert.notEqual(fingerprint(group,before,{}),fingerprint(group,after,{}));
+   assert.ok(select([],d.requiredMode).selected.some(g=>g.id===d.id));
+  }
+ }
+ assert.deepEqual(select([balance,'tests/core.mjs','tests/economy-conservation.mjs']).deferred,[],'selected consumer may not also be pending');
+ assert.equal(parseOptions(['full','--plan'],{cwd:repo}).reuseAllowed,false);
+ assert.equal(parseOptions(['release','--plan'],{cwd:repo}).reuseAllowed,false);
+ // Direct reverse imports in test files must name a runnable short group or a
+ // reported pending formal consumer, not disappear behind a mapped helper path.
+ for(const p of paths){
+  const basename=path.basename(p),s=select([p]),accounted=new Set([...s.selected,...s.deferred].map(g=>g.id));
+  const files=fs.readdirSync(path.join(repo,'tests')).filter(f=>f.endsWith('.mjs')&&f!=='test-plan.mjs');
+  for(const f of files){
+   const src=fs.readFileSync(path.join(repo,'tests',f),'utf8');
+   if(!src.split('\n').some(line=>/^import\b/.test(line)&&line.includes(basename)))continue;
+   const consumers=f==='longrun.mjs'?['release-longrun']:matrix.groups.filter(g=>g.commands.some(a=>a.includes('tests/'+f))).map(g=>g.id);
+   // core.mjs also hosts special short commands which do not use every imported
+   // oracle. Its actual baseline/equivalence consumer is the core group.
+   const ids=f==='core.mjs'?['core']:consumers;
+   assert.ok(ids.length,p+' imported by orphan '+f);assert.ok(ids.every(id=>accounted.has(id)),p+' missing consumer '+f+': '+ids.join(','));
+  }
+ }
+ const invalid={...matrix,rules:[{match:'^target$',groups:[],deferGroups:['not-a-formal-group'],reason:'invalid'}]};
+ assert.throws(()=>select(['target'],'changed',invalid),/deferred group has no formal gate/);
+});
 test('critical single-file causes do not need coincident test edits',()=>{must(['src/12-p2-tools.js'],['zero-start','economy-quick','challenge-contract']);must(['src/12b-stone.js'],['economy-quick']);must(['src/42-harvest.js'],['economy-quick']);must(['src/61-game-api.js'],['api']);must(['src/62-game-snapshot.js'],['snapshot','persistence','browser-save']);must(['tests/scenarios/s44_mobile_build_area_preview.py'],['browser-build-area','budget']);must(['tests/challenge_golden.json'],['challenge-contract','core']);});
 test('changed-domain selector covers unified demolish, mobile planning and snapshot changes',()=>{
  must(['src/31-placement.js','tests/scenarios/s45_unified_demolish.py'],['browser-build','browser-build-area','site','api','budget']);
@@ -141,6 +192,14 @@ test('heating fuel contract selected and cannot be green with truncated result',
  assert.ok(!resultOK(cmd,0,summary));
  assert.ok(!resultOK(cmd,0,complete.replace('PASS H5 exact','')));
  assert.ok(resultOK(cmd,0,complete));
+});
+test('demolition authority contract covers each entry and rejects incomplete evidence',()=>{
+ const cmd=['node','tests/demolition-rule.mjs'];
+ for(const file of [cmd[1],'src/10-defs-buildings.js','src/30-bootstrap-input.js','src/31-placement.js','src/31-site-inspector.js','src/35-hud.js','src/61-game-api.js'])must([file],['demolition-contract']);
+ for(const mode of ['quick','full','release'])assert.ok(ids([],mode).includes('demolition-contract'));
+ assert.ok(matrix.groups.find(g=>g.id==='demolition-contract').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const log=Array.from({length:6},(_,i)=>'PASS DG'+(i+1)+' exact').join('\n')+'\nDEMOLITION-RULE-CONTRACTS 6/6';
+ assert.ok(resultOK(cmd,0,log));assert.ok(!resultOK(cmd,0,log.replace('PASS DG6 exact','')));assert.ok(!resultOK(cmd,0,log.replace('PASS DG6 exact','PASS DG1 duplicate')));assert.ok(!resultOK(cmd,1,log));
 });
 test('farm plan persistence is selected and incomplete, duplicate or failed native receipts are rejected',()=>{
  const cmd=['node','tests/persistence-farm-plan.mjs'];must([cmd[1]],['persistence']);

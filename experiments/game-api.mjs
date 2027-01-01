@@ -33,6 +33,16 @@ globalThis.__sim = {
   get toolUsingWorker(){return toolUsingWorker}, get productionToolAction(){return productionToolAction},
   get P2_SERVICE_TYPES(){return P2_SERVICE_TYPES}, get P2_NO_TOOL_POST_TYPES(){return P2_NO_TOOL_POST_TYPES}, get P2_NO_TOOL_WEAR_TYPES(){return P2_NO_TOOL_WEAR_TYPES},
   industryProducers, industryRecipeOf, industryResourceSupply, industryToolConsumerTypes,
+  // Test-only synchronous call counting on the real GameAPI implementation.
+  measureObserveQuery(fn){
+    const observe=gameApiObserve,explain=gameApiExplainFromObservation;
+    const calls={observe:0,explain:0};
+    gameApiObserve=function(...args){calls.observe++;return observe.apply(this,args)};
+    gameApiExplainFromObservation=function(...args){calls.explain++;return explain.apply(this,args)};
+    const start=performance.now();
+    try{return {result:fn(),calls,elapsedMs:performance.now()-start};}
+    finally{gameApiObserve=observe;gameApiExplainFromObservation=explain;}
+  },
   // Test-only instrumentation for real query dispatch; restores all functions before returning.
   measureLegalQuery(options){
     const orig={site:gameApiSiteScan,clear:gameApiClearingCount,management:gameApiBuildingActionDescriptors,frost:p2.frost.quote};
@@ -78,6 +88,10 @@ globalThis.__sim = {
   },
   get rotation(){return rotation}, set rotation(v){rotation=v},
   getSiteWorkState, indexSiteClearing, clearingQuote, queueClearJob, removeBoulder, demolishTilesQuote, applyDemolishTiles, get excavations(){return excavations},
+  demolitionBlockReason(b,opts){return demolitionBlockReason(b,opts)}, demolishBuildingCore, buildingDemolishWoodRefund,
+  inspectDemolitionForTest(b){inspect(b);setSiteView('remove');return {disabled:$('demolish').disabled===true,hidden:$('openRemoval').hidden===true,text:$('inspectText').textContent};},
+  clickDemolitionForTest(){return $('demolish').onclick();},
+  withDemolitionReasonForTest(b,reason,fn){const original=demolitionBlockReason;demolitionBlockReason=(target,opts)=>target===b?reason:original(target,opts);try{return fn();}finally{demolitionBlockReason=original;}},
   productionJobOpen, productionJobStopped,
   stepVillagers, farmActionDuration, sowBed, shiftStation, sendVillager, releaseVillager, finishLot, seedBuild, advanceProductionClock,
   setSeasonForWorkTest(value){seasonIndex=value}, setTimeForWorkTest(value){gameTime=value},
