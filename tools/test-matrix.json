@@ -121,6 +121,10 @@
         [
           "node",
           "tests/forest-food-capacity.mjs"
+        ],
+        [
+          "node",
+          "tests/wildlife-herd-contract.mjs"
         ]
       ],
       "coverage": {
@@ -1648,6 +1652,13 @@
         "economy-quick"
       ],
       "reason": "shared per-tree capacity, stale receipts, old saves and herd hunting contracts"
+    },
+    {
+      "match": "^tests/wildlife-herd-contract\\.mjs$",
+      "groups": [
+        "economy-quick"
+      ],
+      "reason": "wildlife herd recovery, live habitat, GameAPI sites and saved mode ownership"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",

@@ -59,7 +59,8 @@ Frosthold 的测试把三类知识混在了一起：
 | `tests/balance-contracts.mjs` | 6/6 |
 | `tests/gather-speed.mjs` | 11/11 |
 | `tests/forest-food-visibility.mjs` | 4/4 |
-| `tests/forest-food-capacity.mjs` | 14/14（每树 0.75、每林格 2；FC8–FC14 覆盖默认鹿群/历史林猎兼容） |
+| `tests/forest-food-capacity.mjs` | 7/7（每树 0.75、每林格 2，共享额度/陈旧票据/旧档） |
+| `tests/wildlife-herd-contract.mjs` | 7/7（FC8–FC14 鹿群/栖息地/历史林猎兼容，已去重） |
 | `tests/test-plan.mjs` | 40/40（含 `forest-food-capacity` 14/14 与挑战证据契约校验） |
 | `tests/core.mjs` | **524/524**（180.4s，426 次 boot；含 T6.4a/T6.4 当前生存契约与历史参考、T9.2/T9.5/T10.5） |
 
@@ -178,3 +179,7 @@ node tests/core.mjs --serial-core
 | **家庭/宿舍参数**（宿舍 12%/户、幸福上限 24、配对 6s、生育 14s、家庭儿童上限 1） | `22-family.js` 顶部一组常量；`BALANCE` 目前只覆盖 `dorm` 床位；`verify_family_r4`/`verify_people_r5` 写死 61/73、12/24 等 | 未跑变异 | 若后续触发家庭平衡调整再做契约；涉及玩法语义，改动前需要单独确认 |
 
 审计结论：**下一刀建议做“仓容”**，结构与床位最像（生产常量 + 描述副本 + 多个独立测试写死 270/120/30/300/390），而且已有可复现的变异数字作为验收基线；取暖作为第二个小步紧随其后。
+
+## 测试去重扫描
+
+针对重复测试新增只读扫描标准：`node tools/dedupe-scan.mjs`（`npm run test:dupes`），判定级别、复核流程和归属规则见 `docs/test-dedup-standard.md`。当前扫描 `blocking=0`；跨文件平行契约只报 `REVIEW`，不自动删除。`tests/test-plan.mjs` 增加对应契约校验（44/44）。
