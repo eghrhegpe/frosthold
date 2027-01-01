@@ -6,6 +6,8 @@
 //
 // Canonical final observation (reproduces docs/building-labor-ledger-2027-01-01.md):
 //   node build.mjs && node experiments/d-logistics-batch-experiment.mjs --preset=final --out=/tmp/building-labor-ledger-final.json > /tmp/building-labor-ledger-final.log
+// High-storage/high-population follow-up (optional policy variant, same read-only observer):
+//   node experiments/d-logistics-batch-experiment.mjs --seeds=77 --years=16 --modes=l0 --variant=storage --out=/tmp/storage16.json
 // Frozen L0-L5 suite:
 //   node build.mjs && node experiments/d-logistics-batch-experiment.mjs --seeds=77,23 --years=6 --modes=l0,l3,l4,l5 --radius=1.5 --wait=6 --cap=2 --out=/tmp/logi-exp-6y.json
 import fs from 'node:fs';
@@ -32,6 +34,8 @@ if(!modes.length||modes.some(m=>!KNOWN_MODES.has(m))){console.error(`unknown mod
 const radius=Number(param('radius')||1.5);
 const waitSec=Number(param('wait')||6);
 const cap=Number(param('cap')||2);
+const variant=param('variant')||'baseline';
+if(!['baseline','storage'].includes(variant)){console.error(`unknown variant: ${variant} (available: baseline, storage)`);process.exit(2)}
 const DT=5;
 const SAMPLE_STEP=1; // seconds for building-level demand/stop counters; labor uses exact leaf dt
 
@@ -221,8 +225,10 @@ function makePrecheck(){
  };
 }
 
-function buildPolicy(api){
+function buildPolicy(api, opts={}){
+ const storageVariant=opts.variant==='storage';
  const r2=v=>Number.isFinite(v)?Math.round(v*100)/100:v;
+ const storageStats={samples:0,maxUtil:0,avgUtil:0,timeAt80:0,timeAt90:0,timeFull:0,minCap:Infinity,finalCap:0,observSec:0,sumUtilT:0,lastT:null};
  const log=[];let rejects=0,opened=false,nextFellAt=-99,nextQuarryAt=-99;
  const act=(a,reason)=>{const r=api.execute(a);const o=api.observe();log.push({t:r2(o.time),ok:r.ok,reason,action:a,error:r.error||''});if(!r.ok)rejects++;return r.ok};
  const done=(o,t)=>o.buildings.filter(b=>b.type===t&&b.complete).length;
@@ -252,6 +258,11 @@ function buildPolicy(api){
  }
  function step(){
   const o=api.observe();if(o.time>=years*360-1e-6)return false;
+  if(storageVariant&&o.storage){
+   const st=o.storage, u=Number(st.utilization)||0, dt=storageStats.lastT==null?0:Math.max(0,o.time-storageStats.lastT);
+   storageStats.samples++;storageStats.maxUtil=Math.max(storageStats.maxUtil,u);storageStats.minCap=Math.min(storageStats.minCap,Number(st.cap)||Infinity);storageStats.finalCap=Number(st.cap)||0;storageStats.lastT=o.time;
+   if(dt>0){storageStats.observSec+=dt;storageStats.sumUtilT+=u*dt;if(u>=0.8)storageStats.timeAt80+=dt;if(u>=0.9)storageStats.timeAt90+=dt;if(u>=0.999)storageStats.timeFull+=dt;}
+  }
   if(!opened){opened=true;buildType(o,'gather','开局：免费采集营地');queueClear('fell',1,'开局：砍1棵备木');return true}
   const wood=Number(o.resources.wood)||0,food=Number(o.resources.food)||0,stone=Number(o.resources.stone)||0;
   const pop=o.population.count,cap=o.population.cap;
@@ -272,7 +283,7 @@ function buildPolicy(api){
   // then save for mill (20w/8s) -> bakery (30w/12s) -> growth/industry.
   const houses=done(o,'house')+pend(o,'house');
   const lumbers=done(o,'lumber')+pend(o,'lumber');
-  const targetPlots=chainDone?(pop>=8?20:16):(pop>=8?12:8);
+  const targetPlots=storageVariant?(chainDone?(pop>=24?32:pop>=16?28:pop>=10?24:16):(pop>=8?12:8)):(chainDone?(pop>=8?20:16):(pop>=8?12:8));
   if(plots<targetPlots&&wood>=1&&!pending&&o.time<years*360-180&&(plots<6||done(o,'woodcutter')>=1)){
    const room=Math.min(targetPlots-plots,Math.max(1,Math.floor(wood/(plots<6?1:2))),plots<6?4:3);
    if(room>0){if(addPlots(o,room,`扩田到${targetPlots}`))return true}
@@ -290,20 +301,27 @@ function buildPolicy(api){
   }
   if(chainDone){
    // Growth and second gather after the processing chain is online.
-   const houseTarget=o.year>=4?5:o.year>=2?Math.min(5,1+o.year):2;
+   const houseTarget=storageVariant?(o.year>=8?9:o.year>=6?8:o.year>=4?7:o.year>=2?Math.min(5,1+o.year):2):(o.year>=4?5:o.year>=2?Math.min(5,1+o.year):2);
    const holdForTools=pop>=11&&(done(o,'mine')===0||done(o,'blacksmith')===0);
    if(!holdForTools&&houses<houseTarget&&!pending&&wood>=7&&food>=18){if(buildType(o,'house',`民居 ${houses+1} pop${pop}/${cap}`))return true}
-   if(pop>=8&&done(o,'gather')+pend(o,'gather')<2&&wood>=3&&food>=15&&!pending&&o.labor.idle>=1){if(buildType(o,'gather','第二采集营地'))return true}
+   if(pop>=8&&done(o,'gather')+pend(o,'gather')<(storageVariant&&pop>=16?3:2)&&wood>=3&&food>=15&&!pending&&o.labor.idle>=1){if(buildType(o,'gather','第二采集营地'))return true}
    if(!pending&&food>=18){
     if(done(o,'mine')+pend(o,'mine')===0&&wood>=10&&stone>=10){if(buildType(o,'mine','审计刺激：补矿场'))return true}
     else if(done(o,'mine')>=1&&done(o,'blacksmith')+pend(o,'blacksmith')===0&&wood>=15&&stone>=10){if(buildType(o,'blacksmith','审计刺激：补铁匠铺'))return true}
    }
-   if(o.storage.utilization>=0.78&&done(o,'granary')+pend(o,'granary')===0&&wood>=20&&!pending){if(buildType(o,'granary','仓容紧张补粮仓'))return true}
+   if(storageVariant){
+    const storageUtil=Number(o.storage?.utilization)||0;
+    const granaries=done(o,'granary')+pend(o,'granary'), barns=done(o,'barn')+pend(o,'barn');
+    if(storageUtil>=0.50&&granaries<2&&!pending){if(buildType(o,'granary','高仓储实验：补粮仓'))return true}
+    if(storageUtil>=0.55&&barns<4&&!pending){if(buildType(o,'barn','高仓储实验：补仓库'))return true}
+   }else if(o.storage.utilization>=0.78&&done(o,'granary')+pend(o,'granary')===0&&wood>=20&&!pending){if(buildType(o,'granary','仓容紧张补粮仓'))return true}
   }
   return false;
- } return {step,get log(){return log},get rejects(){return rejects},get opened(){return opened}};
+ }
+ const finishStats=()=>{if(!storageVariant)return null;return {...storageStats,avgUtil:storageStats.observSec>0?r2(storageStats.sumUtilT/storageStats.observSec):0,maxUtil:r2(storageStats.maxUtil),timeAt80:r2(storageStats.timeAt80),timeAt90:r2(storageStats.timeAt90),timeFull:r2(storageStats.timeFull),minCap:Number.isFinite(storageStats.minCap)?storageStats.minCap:null}};
+ return {step,get log(){return log},get rejects(){return rejects},get opened(){return opened},get storageStats(){return finishStats()}};
 }
-function runAudit(seed,mode){
+function runAudit(seed,mode,variant='baseline'){
  const baseLedger=makeLaborLedger();
  const simRef={sim:null,fn:null};
  const probe=makeProbe(simRef);
@@ -321,7 +339,7 @@ function runAudit(seed,mode){
  simRef.sim=sim;simRef.fn=sandboxRef.__logiAudit;
  buildingLedger.attach(sim,sandboxRef.__logiAudit);
  const initial=api.observe();
- const policy=buildPolicy(api);
+ const policy=buildPolicy(api,{variant});
  const horizon=years*360;
  let guard=0;
  while(api.observe().time<horizon-1e-6){
@@ -429,6 +447,7 @@ function runAudit(seed,mode){
  const keyEvents=((()=>{const c={};for(const e of lr.events)add(c,e.type,1);return c})());
  return {
   seed,mode,years,horizon,initial:{time:initial.time,pop:initial.population.count,food:r2(initial.resources.food),wood:r2(initial.resources.wood),firewood:r2(initial.firewood.housingStock)},
+  storage:{final:final.storage||null,flow:policy.storageStats},
   final:{time:r2(final.time),pop:final.population.count,cap:final.population.cap,food:r2(final.resources.food),grain:r2(final.resources.grain),flour:r2(final.resources.flour),bread:r2(final.resources.bread),wood:r2(final.resources.wood),firewood:r2(final.firewood.housingStock),tools:r2(final.tools.stock),buildings:final.buildings.reduce((m,b)=>{if(b.complete)m[b.type]=(m[b.type]||0)+1;return m},{}),groundLots:sim.groundLots.reduce((m,l)=>{m[l.kind]=(m[l.kind]||0)+l.amount;return m},{}),groundLotCount:sim.groundLots.length},
   actions:{total:policy.log.length,rejects:policy.rejects,built:buildingsBuilt},
   labor:{populationSeconds:r2(acc.popSeconds),readySeconds:r2(acc.readySeconds),workPct:pct(acc.work,acc.popSeconds),walkPct:pct(acc.walk,acc.popSeconds),haulPct:pct(acc.haul,acc.popSeconds),waitPct:pct(acc.wait,acc.popSeconds),idlePct:pct(acc.idle,acc.popSeconds),haulReadyPct:pct(acc.haul,acc.readySeconds),haulSeconds:r2(acc.haul),haulByRole:Object.fromEntries(Object.entries(haulByRole).map(([k,v])=>[k,r2(v)])),inputHaulSeconds:r2(inputHaul),outputHaulSeconds:r2(outputHaul),constructionHaulSeconds:r2(constructionHaul),otherHaulSeconds:r2(otherHaul),inputHaulShareOfHaulPct:pct(inputHaul,acc.haul),outputHaulShareOfHaulPct:pct(outputHaul,acc.haul),constructionHaulShareOfHaulPct:pct(constructionHaul,acc.haul),season:Object.fromEntries(Object.entries(seasonLabor).map(([s,v])=>[s,{haulPct:pct(v.haul,v.pop),inputPct:pct(v.input,v.pop),outputPct:pct(v.output,v.pop),constructionPct:pct(v.construction,v.pop),workPct:pct(v.work,v.pop),idlePct:pct(v.idle,v.pop)}])),
@@ -444,13 +463,13 @@ function runAudit(seed,mode){
 }
 
 const results=[];
-for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode));
-const payload={schema:1,preset:preset||null,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
+for(const mode of modes)for(const seed of seeds)results.push(runAudit(seed,mode,variant));
+const payload={schema:1,preset:preset||null,variant,generatedAt:new Date().toISOString(),buildSha256:crypto.createHash('sha256').update(fs.readFileSync(new URL('../frosthold-threejs.html',import.meta.url))).digest('hex'),policyName:'fixed-d-chain-stimulus',modes,params:{radius,waitSec,cap},note:'Frozen experiment-only in-memory variants; public GameAPI actions only; fixed audit stimulus policy; read-only building/actor flow observer; not production-rule change.',results};
 if(outPath)fs.writeFileSync(outPath,JSON.stringify(payload,null,2)+'\n');
 for(const r of results){
  const x=r.experiment;
  console.log(`\n=== ${r.mode.toUpperCase()} seed ${r.seed} · ${r.years}年 · pop ${r.final.pop} · 粮 ${r.final.food} · 木 ${r.final.wood} · 工具 ${r.final.tools} ===`);
- console.log(`建筑 ${JSON.stringify(r.final.buildings)} · 动作 ${r.actions.total} 拒绝 ${r.actions.rejects} · 地面滞留 ${r.final.groundLotCount} 批`);
+ console.log(`建筑 ${JSON.stringify(r.final.buildings)} · 动作 ${r.actions.total} 拒绝 ${r.actions.rejects} · 地面滞留 ${r.final.groundLotCount} 批${r.storage?.flow?` · 仓储利用率 max${r.storage.flow.maxUtil} avg${r.storage.flow.avgUtil} / ≥90% ${r.storage.flow.timeAt90}s / 满 ${r.storage.flow.timeFull}s`:''}`);
  console.log(`搬运工时：占全村 ${r.labor.haulPct}% / ready ${r.labor.haulReadyPct}% · 输入 ${r.labor.inputHaulShareOfHaulPct}% / 产物 ${r.labor.outputHaulShareOfHaulPct}% / 施工 ${r.labor.constructionHaulShareOfHaulPct}%`);
  console.log(`装卸批次：普通 ${r.loads.ordinaryTrips} 趟均载 ${r.loads.averageLoad} / 最大 ${r.loads.maxLoad} · 施工 ${r.loads.constructionTrips} 趟均载 ${r.loads.constructionAvgLoad}`);
  console.log(`按物资 ${JSON.stringify(r.loads.byKind)}`);
