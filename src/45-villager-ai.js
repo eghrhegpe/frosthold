@@ -414,7 +414,7 @@ function moveAlongPath(v,dt,speed){
   return false;
  }
  const gx=Math.floor(v.x+HALF_W),gz=Math.floor(v.z+HALF_H);
- const step=Math.min(d,speed*dt*(grid[gz*GRID_W+gx]?.road?1.35:1));
+ const step=Math.min(d,speed*dt*(grid[gz*GRID_W+gx]?.road?ROAD_SPEED_MULT:1));
  const ux=dx/d,uz=dz/d;
  let turn=0;
  // Maintain forward progress and converge on the original waypoint.

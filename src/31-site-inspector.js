@@ -15,7 +15,7 @@ function siteFacts(b){
   const note=stone?'整栋冬季柴耗与普通民居相同':'吸引新居民入住';
   return ['🛏️',b.active===false?'0':'+'+houseCapacity(b),stone?'石基住宅床位':'住宅床位',note+(blocked?' · '+(familyEnabled()?blocked:'已住满，不能关闭') :'')];
  }
- if(t==='watch')return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒','射程 9 格 · 每秒伤害 3 · '+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')];
+ if(t==='watch')return ['🏹',raid?Math.ceil(Math.hypot(raid.x-b.x,raid.z-b.z))+'格':'—','哨塔警戒',`射程 ${WATCH_RANGE_CELLS} 格 · 每秒伤害 ${WATCH_DAMAGE_PER_SEC} · `+(raid?'狼群距离 '+Math.hypot(raid.x-b.x,raid.z-b.z).toFixed(1)+' 格':'无狼群')];
  if(t==='granary'||t==='barn'){
   const reserved=reservedFood(b),desc=buildingDefs[t].desc||'就近接收并储存口粮。';
   return ['📦',n(storedFood(b)+storedFlour(b))+'/'+storageCapacity(b),'本仓库存',desc+(reserved>0?` 在途预留 ${reserved.toFixed(1)}。`:'')];

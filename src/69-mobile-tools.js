@@ -104,7 +104,7 @@ function buildItems(){
   if(!buildGroups.some(g=>g[3].includes(key)))groupKeys.push(key);
  }
  return groupKeys.map(key=>{
-  if(key==='road')return {key,label:'道路',cost:roadPriceText(),description:'移速 +35%，桥梁可跨水域'};
+  if(key==='road')return {key,label:'道路',cost:roadPriceText(),description:`移速 +${Math.round((ROAD_SPEED_MULT-1)*100)}%，桥梁可跨水域`};
   if(key==='fell')return {key,label:'伐木',cost:'每棵成树 '+CLEAR_TREE_WOOD+' 木材',description:'框选树木，幼树无产出'};
   if(key==='clearLand')return {key,label:'清理树石',cost:'同时伐木和采石',description:'框选区域派工'};
   if(key==='quarry')return {key,label:'开凿岩石',cost:entityMaterialsEnabled()?'每块 1 石料':'每格 5 石料',description:'框选岩石露头'};
