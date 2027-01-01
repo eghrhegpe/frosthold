@@ -38,7 +38,8 @@
         "experiments/fixtures/industry-economics/zero-frontier-tool-chain.json",
         "experiments/fixtures/industry-economics/zero-frontier-tool-chain-quote-fixed.json",
         "experiments/fixtures/industry-economics/zero-frontier-checkpoint-and-forge-capital.json",
-        "experiments/fixtures/industry-economics/zero-frontier-unified-food.json"
+        "experiments/fixtures/industry-economics/zero-frontier-unified-food.json",
+        "experiments/fixtures/industry-economics/zero-frontier-anchor-c.json"
       ]
     },
     {
@@ -1514,7 +1515,7 @@
       "reason": "building models/geometry"
     },
     {
-      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors|zero-frontier-research|zero-frontier-accounting)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors|zero-frontier|zero-frontier-layout|zero-frontier-tool-chain|zero-frontier-tool-chain-quote-fixed|zero-frontier-checkpoint-and-forge-capital|zero-frontier-unified-food)\\.json|tests/zero-frontier-accounting\\.mjs)$",
+      "match": "^(experiments/(industry-economics-(model|scenarios)|industry-stage-anchors|zero-frontier-research|zero-frontier-accounting)\\.mjs|experiments/fixtures/industry-economics/(model|scenarios|stage-anchors|zero-frontier|zero-frontier-layout|zero-frontier-tool-chain|zero-frontier-tool-chain-quote-fixed|zero-frontier-checkpoint-and-forge-capital|zero-frontier-unified-food|zero-frontier-anchor-c)\\.json|tests/zero-frontier-accounting\\.mjs)$",
       "groups": [
         "selector",
         "budget"
