@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import {ZERO, KEYS, snap, sameSnap, addEvent, diffSnap, observeJob, capturePitSource} from '../experiments/economy-accounting.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -121,78 +122,6 @@ function firstSpot(sim, type, rot = 0) {
     if (sim.canPlace(type, x, z, rot)) return [x, z];
   }
   return null;
-}
-const ZERO = () => ({ food: 0, flour: 0, firewood: 0, tools: 0, clothes: 0, wood: 0, ore: 0, leather: 0, stone: 0 });
-const KEYS = Object.keys(ZERO());
-const snap = sim => {
-  const r = sim.resources, lots = sim.groundLots, bs = sim.buildings;
-  const millGrain = bs.reduce((n, b) => n + (b.type === 'mill' ? (Number(b.millGrain) || 0) : 0), 0)
-    + lots.reduce((n, l) => n + (l.mill ? (Number(l.amount) || 0) : 0), 0);
-  const readyLots = lots.reduce((n, l) => n + (l.foodKind && l.foodKind !== 'flour' && l.kind !== 'flour' && !l.mill ? (Number(l.amount) || 0) : 0), 0);
-  const food = (Number(r.food) || 0) + millGrain + readyLots;
-  const flour = (sim.p2.flour?.total ? sim.p2.flour.total() : (Number(r.flour) || 0))
-    + lots.reduce((n, l) => n + (((l.kind === 'flour' || l.foodKind === 'flour') && !l.dest) ? (Number(l.amount) || 0) : 0), 0);
-  const firewood = (Number(r.firewood) || 0) + sim.buildingInputTotal('firewood')
-    + lots.reduce((n, l) => n + (l.kind === 'firewood' ? (Number(l.amount) || 0) : 0), 0);
-  const tools = (Number(r.tools) || 0) + lots.reduce((n, l) => n + (l.kind === 'tool' ? (Number(l.amount) || 0) : 0), 0);
-  const clothes = (Number(r.clothes) || 0) + lots.reduce((n, l) => n + (l.kind === 'clothes' ? (Number(l.amount) || 0) : 0), 0);
-  const wood = (Number(r.wood) || 0) + sim.buildingInputTotal('wood')
-    + lots.reduce((n, l) => n + (l.kind === 'wood' ? (Number(l.amount) || 0) : 0), 0)
-    + bs.reduce((n, b) => n + (b && !b.removed && b.progress < 1 ? (Number(b.materialsInTransit) || 0) + (Number(b.materialsDelivered) || 0) : 0), 0);
-  const ore = (Number(r.ore) || 0) + sim.buildingInputTotal('ore')
-    + lots.reduce((n, l) => n + (l.kind === 'ore' ? (Number(l.amount) || 0) : 0), 0);
-  const leather = (Number(r.leather) || 0) + sim.buildingInputTotal('leather')
-    + lots.reduce((n, l) => n + (l.kind === 'leather' ? (Number(l.amount) || 0) : 0) + (Number(l.leather) || 0), 0);
-  const stone = (Number(r.stone) || 0) + lots.reduce((n, l) => n + (l.kind === 'stone' ? (Number(l.amount) || 0) : 0), 0);
-  const out = { food, flour, firewood, tools, clothes, wood, ore, leather, stone };
-  for (const k of KEYS) out[k] = +(Number(out[k]) || 0).toFixed(6);
-  return out;
-};
-const sameSnap = (a, b, eps = 1e-4) => KEYS.every(k => Math.abs((a[k] || 0) - (b[k] || 0)) <= eps);
-const addEvent = (ev, delta, sign = 1) => { for (const k of KEYS) ev[k] += sign * (delta[k] || 0); };
-const diffSnap = (a, b) => Object.fromEntries(KEYS.map(k => [k, +((b[k] || 0) - (a[k] || 0)).toFixed(6)]));
-// A narrow independently specified recipe oracle. Numbers are the pinned rules,
-// not before/after deltas. Other jobs retain the existing transport audit until
-// their independent input/yield/season contracts are added.
-const EXACT_JOBS = new Set(['woodcutter','blacksmith','tailor','bakery','mine','stonePit']);
-function expectedRecipe(type, ok, multiplier) {
-  if (!EXACT_JOBS.has(type)) return null;
-  if (!ok) return ZERO();
-  const d = ZERO();
-  switch (type) {
-    case 'woodcutter': return {...d, wood:-2, firewood:+(4*multiplier).toFixed(2)};
-    case 'blacksmith': return {...d, ore:-2, wood:-1, tools:1};
-    case 'tailor': return {...d, leather:-2, clothes:1};
-    case 'bakery': return {...d, flour:-2, firewood:-1, food:3};
-    case 'mine': return {...d, ore:+multiplier.toFixed(2)};
-    case 'stonePit': return {...d, stone:1};
-  }
-}
-function capturePitSource(sim,b) {
-  const cells = sim.footprintCells(b.type,b.x,b.z,b.rot);
-  const width = Math.max(...sim.grid.map(t=>t.x))+1;
-  return {keys:Array.from(cells,t=>String(t.z*width+t.x)), values:{...(sim.resources.pitLeft||{})}};
-}
-function verifyPitSource(before, after, ok) {
-  const count = (record,k)=>record[k]??15;
-  const first = before.keys.find(k=>count(before.values,k)>0);
-  const keys = new Set([...before.keys,...Object.keys(before.values),...Object.keys(after.values)]);
-  if (ok && first===undefined) return false;
-  for (const k of keys) {
-    const previous=count(before.values,k),next=count(after.values,k);
-    if (!Number.isInteger(previous)||previous<0||previous>15||!Number.isInteger(next)||next<0||next>15) return false;
-    if (next!==previous-(ok&&k===first?1:0)) return false;
-  }
-  return true;
-}
-function observeJob(sim,type,rule,fn,v,b,rest=[]) {
-  const before=snap(sim), pitBefore=type==='stonePit'?capturePitSource(sim,b):null;
-  // Rate is read from the existing prestate multiplier contract, never from the produced lot.
-  const multiplier=type==='woodcutter'||type==='mine'?sim.p2.yieldMult(v,b):1;
-  const ok=fn.apply(rule,[v,b,...rest]);
-  const actual=diffSnap(before,snap(sim)), expected=expectedRecipe(type,ok,multiplier);
-  const sourceOK=!pitBefore||verifyPitSource(pitBefore,capturePitSource(sim,b),!!ok);
-  return {ok,actual,expected,sourceOK,matched:!expected||(sameSnap(actual,expected,2e-6)&&sourceOK),multiplier};
 }
 const resetActors = sim => {
   for (const b of sim.buildings) b.active = false;
