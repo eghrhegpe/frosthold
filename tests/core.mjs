@@ -34,8 +34,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 const STORAGE = BALANCE.storage;
-import { inputIdentity, selectParallel, runRows, sealReceipt, validateReceipt, startT64, sha256, seeds as challengeSeeds } from './t64-worker.mjs';
-import { seedKeys, readSeedRecords, writeSeedRecords, acquireGroupLock, waitForSeedRecords } from './t64-cache.mjs';
+import { inputIdentity, selectParallel, runRows, sealReceipt, validateReceipt, startT64, parseWorkerRequest, assertInputIdentity, sha256, seeds as challengeSeeds } from './t64-worker.mjs';
+import { seedKeys, partitionSeedRecords, mergeSeedRecords, writeSeedRecords, acquireGroupLock, waitForSeedRecords } from './t64-cache.mjs';
 import { historicalReference, assessChallenge } from './challenge-contracts.mjs';
 import { freeReference, assessFreeRun, FREE_FIXTURE, assessFreeDeterminism } from './free-reference.mjs';
 import { fileURLToPath } from 'node:url';
@@ -331,13 +331,14 @@ if(args.includes('--update-challenge-golden')){
  process.exit(2);
 }
 
-const identity = () => inputIdentity({ htmlPath, htmlBytes, goldenPath: challengePath, primaryGoldenPath: goldenPath,
+const identity = (bytes=htmlBytes) => inputIdentity({ htmlPath, htmlBytes:bytes, goldenPath: challengePath, primaryGoldenPath: goldenPath,
   corePath, campaignPath: path.join(root, 'experiments/first-30.mjs'), policyPath: path.join(root, 'experiments/policy.mjs'),
   workerPath: path.join(root, 'tests/t64-worker.mjs') });
+const verifyCurrentIdentity = expected=>assertInputIdentity(expected,identity(fs.readFileSync(htmlPath)));
 const workerArg = args.find(a => a.startsWith('--internal-t64-worker='));
 if (workerArg) {
-  const token = workerArg.slice('--internal-t64-worker='.length);
-  if (!process.send || !/^[a-f0-9]{32}$/.test(token) ||
+  const {token,requested} = parseWorkerRequest(workerArg.slice('--internal-t64-worker='.length));
+  if (!process.send ||
       args.filter(a => a.startsWith('--')).length !== 1 || args.length !== 2) {
     throw new Error('T6.4 worker requires the internal IPC-only entry point');
   }
@@ -349,8 +350,9 @@ if (workerArg) {
     if (!process.connected || process.ppid !== parentPid) throw new Error('T6.4 worker parent gone');
   };
   const start = performance.now();
-  const records = runRows(boot, runCampaign, alive);
+  const records = runRows(boot, runCampaign, alive, requested);
   alive();
+  verifyCurrentIdentity(workerIdentity);
   const receipt = sealReceipt(token, workerIdentity, records, {
     wallMs: performance.now() - start,
     resourceUsage: process.resourceUsage(),
@@ -403,21 +405,39 @@ const cacheDisabled = args.includes('--no-t64-cache') || args.includes('--update
   args.includes('--serial-core') || process.env.FROSTHOLD_DISABLE_SHARED_CACHE === '1';
 let t64Job = null;
 let t64Shared = null;
+// Singleflight remains keyed by the complete three-seed identity; different
+// partial misses never create overlapping workers in separate worktrees.
+function startMissingT64(keys,expected,lock){
+  try {
+    verifyCurrentIdentity(expected);
+    const plan=partitionSeedRecords(keys,root,challengeSeeds);
+    if(!plan.missing.length){lock.release();return {shared:{mode:'shared-cache',keys,expected,records:plan.records},job:null};}
+    return {shared:{mode:'computed+cached',keys,expected,lock,records:plan.records},job:startT64(corePath,expected,plan.missing)};
+  }catch(e){lock.release();throw e;}
+}
+async function finishMissingT64(shared,job){
+  try {
+    const terminal=await job.done;
+    if(!terminal.ok)throw new Error(terminal.error);
+    verifyCurrentIdentity(shared.expected);
+    const validated=validateReceipt(terminal.receipt,job.token,job.identity,job.requested);
+    const records=mergeSeedRecords(challengeSeeds,shared.records,validated);
+    writeSeedRecords(shared.keys,validated,root);
+    return {records,receipt:terminal.receipt};
+  }finally{shared.lock.release();}
+}
 if (parallelPlan.enabled && !cacheDisabled) {
-  // Cache is keyed by simulation inputs only (HTML/core/campaign/policy/seed);
-  // golden files are intentionally excluded so golden-only edits reuse rows.
-  const keys = seedKeys(identity(), challengeSeeds);
-  const cached = readSeedRecords(keys, root);
-  if (cached) {
-    t64Shared = {mode: 'shared-cache', keys, records: cached};
+  // Cache keys exclude golden files; current comparison inputs still bind the
+  // worker receipt and are rechecked before adopting any cached/merged result.
+  const expected=identity(),keys=seedKeys(expected,challengeSeeds),plan=partitionSeedRecords(keys,root,challengeSeeds);
+  if (!plan.missing.length) {
+    t64Shared = {mode: 'shared-cache', keys, expected, records:plan.records};
   } else {
     const lock = acquireGroupLock(keys, root);
     if (lock) {
-      t64Shared = {mode: 'computed+cached', keys, lock};
-      t64Job = startT64(corePath, identity());
+      const started=startMissingT64(keys,expected,lock);t64Shared=started.shared;t64Job=started.job;
     } else {
-      // Another worktree is already computing these exact simulation inputs.
-      t64Shared = {mode: 'coalesced-wait', keys};
+      t64Shared = {mode: 'coalesced-wait', keys, expected};
     }
   }
 }
@@ -2202,58 +2222,43 @@ function scriptedRun() {
   const seeds = challengeSeeds;
   let records;
   if (t64Shared?.mode === 'shared-cache') {
+    verifyCurrentIdentity(t64Shared.expected);
     records = t64Shared.records;
-    challengeMetrics = { mode: 'shared-cache', waitMs: 0,
+    challengeMetrics = { mode: 'shared-cache', waitMs: 0,actualBoots:0,
       records: records.map(({seed,ticks,boots,wallMs,cached})=>({seed,ticks,boots,wallMs,cached})),
       keys: t64Shared.keys };
   } else if (t64Shared?.mode === 'coalesced-wait') {
     const waitStart = performance.now();
     const found = await waitForSeedRecords(t64Shared.keys, root);
+    verifyCurrentIdentity(t64Shared.expected);
     if (!found) {
-      // Holder exited/failed without publishing; take over and compute now.
+      // Holder exited/failed: re-read exact entries under the original full-set
+      // lock; only still-missing seeds are recomputed (including partial writes).
       const lock = acquireGroupLock(t64Shared.keys, root);
       if (!lock) throw new Error('T6.4 shared cache lock unavailable after holder exit');
-      t64Shared.lock = lock;
-      t64Job = startT64(corePath, identity());
-      const terminal = await t64Job.done;
-      try {
-        if (!terminal.ok) throw new Error(terminal.error);
-        if (JSON.stringify(identity()) !== JSON.stringify(t64Job.identity)) {
-          throw new Error('T6.4 parent inputs changed during parallel run');
-        }
-        const validated = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
-        writeSeedRecords(t64Shared.keys, validated, root);
-        records = validated;
-        challengeMetrics = { mode: 'computed+cached-takeover', ...terminal.receipt.payload.metrics,
-          records: records.map(({seed,ticks,boots,wallMs})=>({seed,ticks,boots,wallMs})),
-          receiptSha256: terminal.receipt.sha256, waitMs: performance.now() - waitStart };
-      } finally { lock.release(); }
+      const started=startMissingT64(t64Shared.keys,t64Shared.expected,lock);
+      t64Shared=started.shared;t64Job=started.job;
+      if(t64Job){
+        const done=await finishMissingT64(t64Shared,t64Job);records=done.records;
+        challengeMetrics = { mode: 'computed+cached-takeover', ...done.receipt.payload.metrics,
+          records: records.map(({seed,ticks,boots,wallMs,cached})=>({seed,ticks,boots,wallMs,cached})),
+          receiptSha256:done.receipt.sha256,waitMs:performance.now()-waitStart };
+      }else{
+        records=t64Shared.records;
+        challengeMetrics={mode:'shared-cache-coalesced',actualBoots:0,waitMs:performance.now()-waitStart,
+          records:records.map(({seed,ticks,boots,wallMs,cached})=>({seed,ticks,boots,wallMs,cached})),keys:t64Shared.keys};
+      }
     } else {
-      records = found.records;
-      challengeMetrics = { mode: 'shared-cache-coalesced', waitMs: performance.now() - waitStart,
+      records = mergeSeedRecords(challengeSeeds,found.records,[]);
+      challengeMetrics = { mode: 'shared-cache-coalesced',actualBoots:0,waitMs: performance.now() - waitStart,
         records: records.map(({seed,ticks,boots,wallMs,cached})=>({seed,ticks,boots,wallMs,cached})),
         keys: t64Shared.keys };
     }
   } else if (t64Job) {
-    let terminal, validated;
-    try {
-      terminal = await t64Job.done;
-      if (!terminal.ok) throw new Error(terminal.error);
-      // Re-read baseline bytes before accepting to reject any concurrent edit.
-      // The parent checks receipt completeness, current outcomes and reports historical drift below.
-      if (JSON.stringify(identity()) !== JSON.stringify(t64Job.identity)) {
-        throw new Error('T6.4 parent inputs changed during parallel run');
-      }
-      validated = validateReceipt(terminal.receipt, t64Job.token, t64Job.identity);
-      if (t64Shared?.lock) writeSeedRecords(t64Shared.keys, validated, root);
-    } finally {
-      if (t64Shared?.lock) t64Shared.lock.release();
-    }
-    records = validated;
-    challengeMetrics = { mode: 'parallel', ...terminal.receipt.payload.metrics,
-      records: records.map(({seed,ticks,boots,wallMs})=>({seed,ticks,boots,wallMs})),
-      receiptSha256: terminal.receipt.sha256,
-      cache: t64Shared ? 'computed+cached' : 'disabled' };
+    const done=await finishMissingT64(t64Shared,t64Job);records=done.records;
+    challengeMetrics = { mode: 'parallel', ...done.receipt.payload.metrics,
+      records: records.map(({seed,ticks,boots,wallMs,cached})=>({seed,ticks,boots,wallMs,cached})),
+      receiptSha256: done.receipt.sha256,cache:'computed+cached' };
   } else {
     const start = performance.now();
     records = runRows(boot, runCampaign);
@@ -7186,5 +7191,5 @@ simCount+=8;
 // ---- summary ----------------------------------------------------------------------------------------------
 const ms = performance.now() - suiteStart;
 const fails = results.filter(r => !r.ok);
-console.log(`\nCORE SUMMARY: ${results.length - fails.length}/${results.length} passed; booted ${actualBoots + (challengeMetrics?.mode === 'parallel' ? challengeMetrics.actualBoots : 0)} fresh sims; ${ms.toFixed(0)} ms total`);
+console.log(`\nCORE SUMMARY: ${results.length - fails.length}/${results.length} passed; booted ${actualBoots + (challengeMetrics?.actualBoots || 0)} fresh sims; ${ms.toFixed(0)} ms total`);
 process.exit(fails.length ? 1 : 0);
