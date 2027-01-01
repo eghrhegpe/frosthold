@@ -1,0 +1,74 @@
+{
+  "note": "Experimental 64x64 world via in-memory WORLD_MAX_SIZE patch (src unchanged). 22x22 is the production default; pathfinding sample uses 200 deterministic far pairs on walkable cells.",
+  "results": [
+    {
+      "size": 22,
+      "actual": {
+        "w": 22,
+        "h": 22
+      },
+      "bootMs": 109.6,
+      "tiles": 484,
+      "water": 49,
+      "rock": 24,
+      "walkableCells": 402,
+      "trees": 104,
+      "legalHouseSites2x2Step2": 70,
+      "pathfinding": {
+        "calls": 200,
+        "hits": 200,
+        "fails": 0,
+        "avgSteps": 24.4,
+        "totalMs": 40,
+        "avgMs": 0.2,
+        "avgGeomDist": 17.85
+      }
+    },
+    {
+      "size": 36,
+      "actual": {
+        "w": 36,
+        "h": 36
+      },
+      "bootMs": 138.4,
+      "tiles": 1296,
+      "water": 49,
+      "rock": 71,
+      "walkableCells": 1167,
+      "trees": 404,
+      "legalHouseSites2x2Step2": 246,
+      "pathfinding": {
+        "calls": 200,
+        "hits": 200,
+        "fails": 0,
+        "avgSteps": 41,
+        "totalMs": 108.6,
+        "avgMs": 0.543,
+        "avgGeomDist": 30.05
+      }
+    },
+    {
+      "size": 64,
+      "actual": {
+        "w": 64,
+        "h": 64
+      },
+      "bootMs": 400.5,
+      "tiles": 4096,
+      "water": 49,
+      "rock": 238,
+      "walkableCells": 3800,
+      "trees": 1555,
+      "legalHouseSites2x2Step2": 890,
+      "pathfinding": {
+        "calls": 200,
+        "hits": 200,
+        "fails": 0,
+        "avgSteps": 72.4,
+        "totalMs": 262.9,
+        "avgMs": 1.314,
+        "avgGeomDist": 53.56
+      }
+    }
+  ]
+}
