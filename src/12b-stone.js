@@ -1,6 +1,6 @@
 // Surface work and underground extraction share tool coverage, never a yield multiplier.
 function stoneSeconds(){
- const coverage=Math.min(1,(resources.tools||0)/Math.max(1,p2ToolPosts()));
+ const coverage=p2ToolCoverage();
  return +(24/(1+coverage)).toFixed(1);
 }
 

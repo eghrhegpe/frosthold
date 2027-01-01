@@ -413,7 +413,7 @@ function actualAdvanceUntil(sim,condition,limit=120,step=5) {
   check('EC5B.3 5库存已满覆盖但仍有1件缓冲需求',full.demand===1&&sim.p2.tools.mult()===1);
   sim.resources.tools=4;sim.groundLots.push({kind:'tool',amount:2});
   const pending=sim.productionTargets().tools;
-  check('EC5B.4 在途工具只计补货，不冒充覆盖',pending.stock===6&&pending.demand===0&&Math.abs(sim.p2.tools.mult()-.93)<1e-9,pending);
+  check('EC5B.4 在途工具只计补货，不冒充覆盖',pending.stock===6&&pending.demand===0&&Math.abs(sim.p2.tools.planMult()-.93)<1e-9&&sim.p2.tools.actual()===0&&sim.p2.tools.mult()===1,pending);
   // Nominal-slot fixture only, no fake population or world stepping.
   sim.groundLots.length=0;
   for(let i=0;i<27;i++)sim.buildings.push({type:'gather',active:true,progress:1,staffLimit:1});
@@ -470,12 +470,13 @@ for(const local of [4,6]){
 for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus of [false,true]){
  const sim=boot();resetActors(sim);sim.setSeasonForFieldTest(2);
  sim.resources.happiness=100;sim.resources.tools=tools;sim.resources.toolWear=0;
- const b=sim.buildings.find(b=>b.type==='plot'), lumber=sim.buildings.find(b=>b.type==='lumber');
+ const b=sim.buildings.find(b=>b.type==='plot'), secondJob=addBuilding(sim,'gather');
+ if(!secondJob)throw Error('second actual tool-user fixture missing');
  const v=sim.villagers[0], logger=sim.villagers[1];
  for(const w of sim.villagers){w.retryAt=1e9;w.wait=1e9;w.readyAt=0;w.wandering=false}
  b.active=true;b.staffLimit=1;b.sown=[{id:crop,heat:200,start:0}];b.sownYears=[1];
  b.workers=[v];v.job=b;v.state='working';v.bed=0;v.x=b.x-.5;v.z=b.z-.5;v.wait=0;
- lumber.active=true;lumber.staffLimit=1;lumber.workers=[logger];logger.job=lumber;logger.state='working';logger.wait=-1000;
+ secondJob.active=true;secondJob.staffLimit=1;secondJob.workers=[logger];logger.job=secondJob;logger.state='working';logger.wait=-1000;
  if(bonus){
   const site=sim.grid.map(t=>({x:Math.round(t.wx),z:Math.round(t.wz)})).filter(t=>sim.canPlace('market',t.x,t.z,0)).sort((a,c)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(c.x-v.x,c.z-v.z))[0];
   if(!site||Math.hypot(site.x-v.x,site.z-v.z)>8)throw Error('market coverage fixture missing');
@@ -484,14 +485,14 @@ for(const crop of ['barley','beans'])for(const tools of [0,1,2])for(const bonus 
   sim.resources.frostExperiment=true;b.frostLoss={0:.5};
  }
  const eta=.65+.35*tools/2, expected=+((crop==='barley'?6:5)*(bonus?1.05*.5:1)).toFixed(2);
- const actualEta=sim.p2.tools.mult(), actualMarket=sim.marketYieldFactor(v);
+ const actualEta=sim.p2.tools.mult(), actualMarket=sim.marketYieldFactor(v), actualUsers=sim.p2.tools.actual();
  const actualDuration=sim.farmActionDuration(v), before=snap(sim);
  let events=[];sim.installDropGoodsHook();sim.installFieldDropRecorder(e=>events.push(e));
  let elapsed=0;
  while(!events.length&&elapsed<12){sim.stepVillagers(.05);elapsed+=.05;sim.setGameTimeForTest(elapsed)}
  const delta=diffSnap(before,snap(sim)), event=events[0];
  check('EC7 harvest '+crop+' tools='+tools+' bonus='+bonus,
-  Math.abs(actualEta-eta)<1e-9&&Math.abs(actualDuration-6/eta)<1e-8&&Math.abs(actualMarket-(bonus?1.05:1))<1e-9&&
+  actualUsers===2&&Math.abs(actualEta-eta)<1e-9&&Math.abs(actualDuration-6/eta)<1e-8&&Math.abs(actualMarket-(bonus?1.05:1))<1e-9&&
   events.length===1&&Math.abs(elapsed-6/eta)<.051&&event.amount===expected&&event.kind===(crop==='barley'?'rawGrain':'food')&&
   b.sown[0]===null&&(!bonus||b.frostLoss[0]===undefined)&&Math.abs(delta.food-expected)<1e-9&&
   KEYS.filter(k=>k!=='food').every(k=>delta[k]===0)&&sim.resources.toolWear===(tools>0?1:0),

@@ -200,21 +200,11 @@ function farmHarvestWindowSec(def=null,seasonIndex=2,seasonLength=FARM_SEASON_SE
  const offset=farmMaturityOffsetSec(def,seasonIndex,length);
  return Number.isFinite(offset)?Math.max(0,length-offset):0;
 }
+// 保留旧快照字段兼容性；工具速度现在是无副作用的全局执行覆盖推导。
 let farmSpeedCache=1;
 let farmSpeedComputing=false;
-function farmToolSpeed(){
- // p2.tools.mult() 内部会经 p2ToolPosts→maxJobs 回到这里；重入时直接用缓存，
- // 避免“岗位数→工具覆盖率→岗位数”的递归。
- if(farmSpeedComputing)return farmSpeedCache;
- try{
-  if(typeof p2!=='undefined'&&p2.tools&&typeof p2.tools.mult==='function'){
-   farmSpeedComputing=true;
-   farmSpeedCache=p2.tools.mult();
-   farmSpeedComputing=false;
-  }
- }catch(e){farmSpeedComputing=false;}
- return farmSpeedCache;
-}
+function farmToolSpeed(){return p2.tools.mult();}
+function farmPlanningToolSpeed(){return p2.tools.planMult();}
 // 农田动作的基础节拍：始终走 p2.workInterval(v)，因此幸福度（6↔9）、宿舍额外工时，
 // 以及未来移入该钩子的其他个人修正都会自动进入估算。v 为空时取全局当前状态；
 // 家庭宿舍包装对空村民返回 false，所以不会误加宿舍修正。
@@ -308,10 +298,14 @@ function farmLaborNeed(beds,windowSec,speed,baseSec){
 }
 // 兼容旧调用：按春季满窗、当前工具速度和全局工作节拍估算单组容量。
 function plotJobs(count){
- return farmLaborNeed(count,FARM_SPRING_WINDOW,farmToolSpeed(),farmBaseWorkInterval(null));
+ return farmLaborNeed(count,FARM_SPRING_WINDOW,farmPlanningToolSpeed(),farmBaseWorkInterval(null));
 }
 function maxJobs(b){
  if(!b||!isField(b))return buildingDefs[b?.type]?.jobs??0;
+ return fieldJobsAtSpeed(b,farmPlanningToolSpeed());
+}
+function plannedFarmToolJobs(b){return fieldJobsAtSpeed(b,1,farmBaseWorkInterval(null));}
+function fieldJobsAtSpeed(b,speed,baseSec=farmEstimateBaseSec(b)){
  const phase=farmPhase();
  if(phase==='spring'||phase==='autumn'){
   const beds=farmGroupBeds(b);
@@ -324,8 +318,8 @@ function maxJobs(b){
   return farmLaborNeed(
    pending,
    farmWindowSec(phase,standing),
-   farmToolSpeed(),
-   farmEstimateBaseSec(b)
+   speed,
+   baseSec
   );
  }
  // 夏/冬无播种与抢收窗口：自动编制降到最低软岗；手动编制不受此覆盖。
@@ -361,7 +355,7 @@ if(typeof p2!=='undefined'){
   farmBaseWorkInterval,farmActionDuration,farmEstimateWorker,farmEstimateBaseSec,
   baseWorkInterval:farmBaseWorkInterval,actionDuration:farmActionDuration,
   estimateCandidates:farmEstimateCandidates,estimateWorker:farmEstimateWorker,estimateBaseSec:farmEstimateBaseSec,
-  toolSpeed:farmToolSpeed,
+  toolSpeed:farmToolSpeed,planningToolSpeed:farmPlanningToolSpeed,plannedToolJobs:plannedFarmToolJobs,
   farmWindowSec,farmLaborNeed,farmPhase,maxJobs,updateFarmLaborCaps
  };
  if(typeof p2.wellbeingStep==='function'){

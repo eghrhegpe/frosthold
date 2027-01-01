@@ -80,12 +80,13 @@ p2.pages.overviewLines.push(()=>{
   const toolCap=p2ToolCap?p2ToolCap():30;
   const wear=resources.toolWear||0;
   const posts=p2ToolPosts?p2ToolPosts():0;
-  const mult=p2ToolMult?p2ToolMult():1;
+  const actual=p2.tools.actual();
+  const execution=actual>0?`已派工用工具 ${actual} 人，执行覆盖 ${Math.round(p2.tools.coverage()*100)}%，工具倍率 ${p2.tools.mult().toFixed(2)}`:'当前无用工具的已派工作业';
   const leather=Math.floor(resources.leather||0);
   const dTools=Math.round((deliveries.tools||0)*10)/10;
   const dLeather=Math.round((deliveries.leather||0)*10)/10;
   const used=Math.floor(resources.leatherUsed||0);
-  return `<span class="overview-ledger">工具/皮革台账 · 工具累计入库 ${dTools}（库存 ${tools}/${toolCap}，磨损 ${wear}/40，需岗 ${posts}，倍率 ${mult.toFixed(2)}）`
+  return `<span class="overview-ledger">工具/皮革台账 · 工具累计入库 ${dTools}（库存 ${tools}/${toolCap}，磨损 ${wear}/40，计划岗位 ${posts}，${execution}）`
     + `；皮革累计入库 ${dLeather}（库存 ${leather}，裁缝消耗 ${used}）</span>`;
 });
 

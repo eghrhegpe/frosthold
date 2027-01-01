@@ -52,6 +52,12 @@ test('historical economy sample replay selected; truncated result rejected',()=>
  const full=[1,2,3].map(n=>'PASS EL'+n+' exact').join('\n')+'\nECONOMY-LEDGER-SNAPSHOT 3/3';
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS EL3 exact','')));
 });
+test('actual tool coverage contract selected; shortened result rejected',()=>{
+ const cmd=['node','tests/tool-coverage.mjs'];must([cmd[1]],['economy-quick']);
+ assert.ok(matrix.groups.find(g=>g.id==='economy-quick').commands.some(a=>JSON.stringify(a)===JSON.stringify(cmd)));
+ const full=[1,2,3,4,5,6,7].map(n=>'PASS C'+n+' exact').join('\n')+'\nTOOL-COVERAGE-CONTRACTS 7/7 (short fixtures)';
+ assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,full.replace('PASS C7 exact','')));
+});
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'frosthold-plan-'));
 try{
  const git=(...a)=>execFileSync('git',a,{cwd:tmp,stdio:['ignore','pipe','pipe'],encoding:'utf8'}).trim();const write=(f,s)=>{fs.mkdirSync(path.dirname(path.join(tmp,f)),{recursive:true});fs.writeFileSync(path.join(tmp,f),s);};const commit=()=>{git('add','.');git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-m','fixture');return git('rev-parse','HEAD');};git('init');write('src/12-p2-tools.js','old');write('docs/readme.md','old');const h1=commit();const first=dependencies(tmp);

@@ -77,6 +77,10 @@
         [
           "node",
           "tests/economy-ledger-snapshot.mjs"
+        ],
+        [
+          "node",
+          "tests/tool-coverage.mjs"
         ]
       ],
       "coverage": {
@@ -800,6 +804,11 @@
       "match": "^tests/economy-ledger-snapshot\\.mjs$",
       "groups": ["economy-quick"],
       "reason": "historical economy samples and exact replay"
+    },
+    {
+      "match": "^tests/tool-coverage\\.mjs$",
+      "groups": ["economy-quick"],
+      "reason": "planned and execution tool coverage, epoch and API"
     },
     {
       "match": "^tests/economy-conservation\\.mjs$",

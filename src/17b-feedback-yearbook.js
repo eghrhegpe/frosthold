@@ -18,7 +18,7 @@ const YB_FB_TOASTERS=['grain','housing','tools','haul'];
 const YB_FB_MESSAGES={
   grain:'目标达成：原粮积压已缓解，水磨开始磨粉。',
   housing:'目标达成：空余住房增加，新居民可以入住了。',
-  tools:'目标达成：工具已配齐，生产效率恢复。',
+  tools:'目标达成：计划岗位的工具已备齐。',
   haul:'目标达成：待运物资已全部安排搬运。',
 };
 let ybFbLastYear=year;
