@@ -3725,7 +3725,8 @@ function scriptedRun() {
  sim.save();
  const d=JSON.parse(sim.savedRaw);
  d.buildings.find(b=>b.x===spot[0]&&b.z===spot[1]).variant='gold';
- d.year=99;d.seasonIndex=3;d.resources.wood=777;d.population=12;
+ // 保持人口与居民/农活数组一致，确保本用例只触发未登记建筑变体这一条预校验错误
+ d.year=99;d.seasonIndex=3;d.resources.wood=777;d.population=sim.villagers.length;
  sim.savedRaw=JSON.stringify(d);
  const snap=()=>({
   wood:sim.resources.wood,stone:sim.resources.stone,food:sim.resources.firewood,
