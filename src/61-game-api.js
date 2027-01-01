@@ -339,7 +339,7 @@ function gameApiObserve(){
  const tools=gameApiToolsStats();
  const growth=typeof growthBlockReason==='function'?growthBlockReason():{code:'unknown',text:''};
  return {
-  version:GAME_API_VERSION,
+  version:GAME_API_VERSION,materialVersion:MATERIAL_ECONOMY_VERSION,
   revision:gameApiStateRevision(),
   time:gameApiRound(gameTime,2),year,season:['春','夏','秋','冬'][seasonIndex],seasonIndex,seasonTime:gameApiRound(seasonTime,2),
   population:{count:pop,cap:popCap(),ready:labor.ready,health:gameApiRound(resources.health??85,1),happiness:gameApiRound(resources.happiness??85,1),growthBlock:growth},

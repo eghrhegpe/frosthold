@@ -121,13 +121,13 @@ function lessonStoneNeed(){
 // Reuse the visible player clearing quote; pending jobs and in-transit stone are not stock.
 function lessonRockJobs(p){
  const pending=excavations.filter(q=>!q.trees&&q.t?.type==='rock').reduce((n,q)=>n+q.stone,0)+groundLots.filter(l=>l.kind==='stone').reduce((n,l)=>n+l.amount,0);
- const needed=Math.max(0,lessonStoneNeed()-resources.stone-pending),count=Math.ceil(needed/SURFACE_STONE);
- if(!count)return [];
+ const needed=Math.max(0,lessonStoneNeed()-resources.stone-pending);
+ if(!needed)return [];
  const tiles=grid.filter(t=>t.type==='rock').sort((a,b)=>Math.hypot(a.wx,a.wz)-Math.hypot(b.wx,b.wz)||a.z-b.z||a.x-b.x);
- const jobs=[];
+ const jobs=[];let quoted=0;
  for(const job of clearingQuote(tiles,'quarry').jobs.values()){
   if(!villagers.some(v=>readyWorker(v)&&rockApproach(job,v)))continue;
-  jobs.push(job);if(jobs.length>=count)break;
+  jobs.push(job);quoted+=job.stone;if(quoted>=needed)break;
  }
  return jobs;
 }

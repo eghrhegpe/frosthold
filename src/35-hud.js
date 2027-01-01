@@ -133,7 +133,7 @@ function buildingDetails(b){
   const q=fisheryStats(b);
   return [q.ready?(q.seasonRemaining?'':'等待换季'):q.reason||'水域不足',fisheryRangeText(q)+'。'+p2.pages.productionDesc.fisher];
  }
- case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 2 木材，基础产出 4 木柴；工具仅缩短工时（正常幸福时满工具6秒、徒手约${toolBareDuration(6)}秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
+ case 'woodcutter':return [workshopInputStatus(b,'wood','木材'),`每批消耗 ${buildingDefs.woodcutter.recipe.inputs.wood} 木材，基础产出 ${buildingDefs.woodcutter.recipe.outputs.firewood} 木柴；工具仅缩短工时（正常幸福时满工具${entityMaterialsEnabled()?12:6}秒、徒手约${toolBareDuration(entityMaterialsEnabled()?12:6)}秒）。\n${buildingCacheSummary(b)} · 全村木材 ${n(resources.wood)} · 木柴 ${n(resources.firewood)}`];
  case 'bakery':{
   const t=productionTargets().bakery,eff=t.stock+t.pending,flour=n(t.flour),grain=n(resources.foodTypes.grain),bread=n(t.bread),fuel=n((resources.firewood||0)+(buildingInputTotal('firewood')||0));
   const lack=!buildingInputReady(b,'flour',2)?'缺少面粉':!buildingInputReady(b,'firewood',1)?'缺少木柴':!bakeryFuelReady(b)?'木柴留作取暖':'';

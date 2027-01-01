@@ -3,10 +3,10 @@ let _freeHomeSpots=null,_freeHomeSpotsKey='';
 function getFreeHomeSpots(){const key=_spotsVersion+'|'+buildings.length+'|'+clearedRock.size+'|'+buildings.map(b=>b.x+','+b.z+','+b.rot).join(';');if(_freeHomeSpots&&key===_freeHomeSpotsKey)return _freeHomeSpots;const spots=getHomeSpots().filter(s=>{const t=grid[Math.floor(s.z+HALF_H)*GRID_W+Math.floor(s.x+HALF_W)];return t&&!t.build});_freeHomeSpots=spots;_freeHomeSpotsKey=key;return spots}
 function gatherForestOk(b){return forestTrees(b).length>0}
 // R8：劈柴/采集/伐木周期迁入 p2.jobs；仅实际产出返回 true（外层计磨损），不足/采尽/补种/树失则等待或退岗。
-buildingDefs.woodcutter.recipe={inputs:{wood:2},outputs:{firewood:4}};
+buildingDefs.woodcutter.recipe={inputs:{get wood(){return entityMaterialsEnabled()?1:2}},outputs:{get firewood(){return entityMaterialsEnabled()?8:4}}};
 buildingDefs.gather.recipe={outputs:{food:1}};
-buildingDefs.lumber.recipe={outputs:{wood:2}};
-function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=buildingDefs.woodcutter.recipe;if(buildingConsumeInput(b,'wood',r.inputs.wood)){dropGoods(v,b,'firewood',+(r.outputs.firewood*p2.nonToolYieldMult(v,b)).toFixed(2));return true}}
+buildingDefs.lumber.recipe={outputs:{get wood(){return entityMaterialsEnabled()?1:2}}};
+function woodcutterWork(v,b){if(buildingOutputFull(b))return false;const r=buildingDefs.woodcutter.recipe;if(buildingConsumeInput(b,'wood',r.inputs.wood)){dropGoods(v,b,'firewood',entityMaterialsEnabled()?r.outputs.firewood:+(r.outputs.firewood*p2.nonToolYieldMult(v,b)).toFixed(2));return true}}
 function gatherWork(v,b){
  if(!gatherForestOk(b)){releaseVillager(v);message('采集小屋附近的森林已被砍光，请保留森林或迁建。');return false}
  const got=forageConsume(v,b,buildingDefs.gather.recipe.outputs.food);
@@ -26,10 +26,10 @@ function lumberWork(v,b){
  const rec=treeRecord(v.treeId),sp=treeSpecies[rec?.species]||treeSpecies.oak;
  if(!removeTreeInstance(v.treeId)){releaseVillager(v);return}
  const mult=p2.nonToolYieldMult(v,b);stumps.add(v.treeId);if(rec)rec.state='stump';
- dropGoods(v,b,'wood',+(treeLumberYield(rec)*mult).toFixed(2));return true;
+ dropGoods(v,b,'wood',entityMaterialsEnabled()?1:+(treeLumberYield(rec)*mult).toFixed(2));return true;
 }
 Object.assign(p2.jobs,{
- woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:toolSpeedWorkInterval},
+ woodcutter:{stockKey:'firewood',work:woodcutterWork,cycle:v=>entityMaterialsEnabled()?toolSpeedInterval(p2.workInterval(v)*2):toolSpeedWorkInterval(v)},
  gather:{stockKey:'food',work:gatherWork,cycle:toolSpeedWorkInterval},
  lumber:{stockKey:'wood',work:lumberWork,cycle:v=>v?.planting?p2.workInterval(v):toolSpeedWorkInterval(v)},
 });
@@ -670,10 +670,13 @@ function restoreProductionCycle(v,record){
 // A rock source is the actual grid cell; an old object with matching coordinates is not
 // a second resource. Both site and independent quarry completion share this success gate.
 function liveSurfaceRock(t){return !!t&&grid[t.z*GRID_W+t.x]===t&&t.type==='rock';}
-function completeSurfaceRock(v,b,t){
- if(!liveSurfaceRock(t)||!removeBoulder(t))return false;
+function completeSurfaceRock(v,b,t,expectedRemaining=surfaceRockRemaining(t)){
+ if(!liveSurfaceRock(t)||surfaceRockRemaining(t)!==expectedRemaining||!expectedRemaining)return 0;
+ if(entityMaterialsEnabled()&&expectedRemaining>1){
+  t.rockRemaining--;setBoulderProgress(t,0);shadowDirty=true;
+ }else if(!removeBoulder(t))return 0;
  completeToolAction(v,b,'surfaceRock');
- return true;
+ return entityMaterialsEnabled()?1:SURFACE_STONE;
 }
 function stepVillagers(dt){
  const board={};
@@ -768,9 +771,18 @@ function stepVillagers(dt){
    const b=v.job,o=b.obstacles[b.obstacleIndex];
    const target=o&&clearingTarget(o);
    if(!o||Math.hypot(target.x-v.x,target.z-v.z)>(o.kind==='tree'?.54:1.01))nextSiteTrip(v,b);
-   else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?stoneSeconds():3.2));b.clearProgress=o.progress;
+   else{o.progress=Math.min(1,o.progress+dt/(o.kind==='rock'?surfaceRockWorkSeconds(v):entityMaterialsEnabled()?toolSpeedWorkInterval(v):3.2));b.clearProgress=o.progress;
     if(o.kind==='rock'){const t=o.t;if(liveSurfaceRock(t))setBoulderProgress(t,o.progress)}else setTreeClearProgress(o.id,o.progress);
-    if(o.progress>=1){let gain='';if(o.kind==='tree'){removeTreeInstance(o.id);b.clearedWood=(b.clearedWood||0)+2;dropGoods(v,b,'wood',2,0,true);gain='木材 ×2'}else if(o.kind==='rock'&&completeSurfaceRock(v,b,o.t)){b.clearedStone=(b.clearedStone||0)+SURFACE_STONE;dropGoods(v,b,'stone',SURFACE_STONE,0,true);gain='石料 ×'+SURFACE_STONE}b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);syncSiteStage(b);if(b.stage!=='clearing')message('工地障碍已清理。')
+    if(o.progress>=1){let gain='';
+     if(o.kind==='tree'){
+      const wood=clearingTreeWood(o.id);
+      if(removeTreeInstance(o.id)&&wood){completeToolAction(v,b,'clearTree');b.clearedWood=(b.clearedWood||0)+wood;dropGoods(v,b,'wood',wood,0,true);gain='木材 ×'+wood}
+     }else if(o.kind==='rock'){
+      const amount=completeSurfaceRock(v,b,o.t,o.expectedRemaining??surfaceRockRemaining(o.t));
+      if(amount){b.clearedStone=(b.clearedStone||0)+amount;dropGoods(v,b,'stone',amount,0,true);gain='石料 ×'+amount}
+      if(liveSurfaceRock(o.t)){o.progress=0;o.expectedRemaining=surfaceRockRemaining(o.t);b.clearProgress=0;continue}
+     }
+     b.obstacleIndex++;b.clearProgress=0;message(`工地清障 ${b.obstacleIndex}/${b.obstacles.length} 完成（${gain}待运）`);syncSiteStage(b);if(b.stage!=='clearing')message('工地障碍已清理。')
      nextSiteTrip(v,b);
     }
    }
@@ -810,7 +822,7 @@ function stepVillagers(dt){
    if(q.trees){
     const id=q.trees[0];
     q.workTime+=dt;
-    q.progress=Math.min(1,q.progress+dt/3.2);
+    q.progress=Math.min(1,q.progress+dt/(entityMaterialsEnabled()?toolSpeedWorkInterval(v):3.2));
     setTreeClearProgress(id,q.progress);
     if(q.progress>=1){
      const wood=clearingTreeWood(id);
@@ -823,7 +835,7 @@ function stepVillagers(dt){
       delete q.t.clearing;
       board.clearingIndex=null;syncSiteStage(q.t.build);
      }
-     if(wood&&felled)dropGoods(v,null,'wood',wood,0,true);
+     if(wood&&felled){completeToolAction(v,null,'clearTree');dropGoods(v,null,'wood',wood,0,true);}
      if(!q.trees.length){releaseVillager(v);refreshHUD()}
     }
    }
@@ -831,10 +843,17 @@ function stepVillagers(dt){
     const i=excavations.indexOf(q);if(i>=0)excavations.splice(i,1);
     releaseVillager(v);board.clearingIndex=null;
    }
-   else{q.workTime=(q.workTime||0)+dt;q.progress=Math.min(1,(q.progress||0)+dt/stoneSeconds());setBoulderProgress(q.t,q.progress);
+   else{q.workTime=(q.workTime||0)+dt;q.progress=Math.min(1,(q.progress||0)+dt/surfaceRockWorkSeconds(v));setBoulderProgress(q.t,q.progress);
     if(q.progress>=1){
-     q.worker=null;
-     if(completeSurfaceRock(v,null,q.t)){board.clearingIndex=null;syncSiteStage(q.t.build);dropGoods(v,null,'stone',SURFACE_STONE);message('岩石已凿开，石料待运。');refreshHUD()}
+     const expected=q.expectedRemaining??q.stone??surfaceRockRemaining(q.t);
+     // The last unit removes the job; detach before completion to avoid
+     // releasing the producer before the real lot is created.
+     if(expected===surfaceRockRemaining(q.t)&&(!entityMaterialsEnabled()||expected===1))q.worker=null;
+     const amount=completeSurfaceRock(v,null,q.t,expected);
+     if(liveSurfaceRock(q.t)){
+      q.progress=0;q.stone=q.expectedRemaining=surfaceRockRemaining(q.t);
+      if(amount)dropGoods(v,null,'stone',amount,0,false,true);
+     }else if(amount){board.clearingIndex=null;syncSiteStage(q.t.build);dropGoods(v,null,'stone',amount);message('岩石已凿开，石料待运。');refreshHUD()}
      else releaseVillager(v);
     }}
   }

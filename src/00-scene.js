@@ -17,7 +17,12 @@ const mats=createMats(); // 材质定义在 src/buildings/core/materials.js（�
 const ground=new THREE.Group();scene.add(ground);const world=new THREE.Group();scene.add(world);const deco=new THREE.Group();scene.add(deco);
 // 世界创建（P0）：地图是 G(seed,width,height) 的确定性输出，不在页面启动时隐式写死。
 // 地形尺寸由世界宽高决定（18~36 的整数，可矩形）；默认 22×22 保持与既有种子/存档完全一致。
-function generateWorldTerrain(worldSeed,width,height){
+function resourceCellCount(worldSeed,cell,salt){
+ let x=(worldSeed^Math.imul(cell+1,0x9e3779b1)^salt)>>>0;
+ x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
+ return 1+((x^(x>>>16))>>>0)%3;
+}
+function generateWorldTerrain(worldSeed,width,height,materialVersion=MATERIAL_ECONOMY_VERSION){
  let state=(worldSeed>>>0);
  const next=()=>{state=(state*1664525+1013904223)>>>0;return state/4294967296};
  const hw=width/2,hh=height/2;
@@ -30,16 +35,16 @@ function generateWorldTerrain(worldSeed,width,height){
   const y=heightAt(wx,wz);const t={x,z,wx,wz,type,build:null,road:false,bridge:false,roadSite:false,y};
   cells.push(t);buckets.push(type==='water'?'water':type==='forest'?'forest':(type==='rock'||r>.5)?'grass':'grass2');
  }
- const trees=[];
+ const trees=[],allTreeSlots=[];
  for(const t of cells)if(t.type==='forest'){
   for(let k=0;k<3;k++){
-   const id=trees.length;
-   trees.push({id,species:'oak',x:t.wx+(next()-.5)*.65,z:t.wz+(next()-.5)*.65,s:.75+next()*.55,cell:t.z*width+t.x,ageSeasons:8,health:1,state:'mature',planted:false,renderSlot:id});
+   const id=allTreeSlots.length;
+   allTreeSlots.push({keep:materialVersion===1||k<resourceCellCount(worldSeed,t.z*width+t.x,0x7cd4e223),id,species:'oak',x:t.wx+(next()-.5)*.65,z:t.wz+(next()-.5)*.65,s:.75+next()*.55,cell:t.z*width+t.x,ageSeasons:8,health:1,state:'mature',planted:false,renderSlot:id});
   }
  }
  // 保留旧版随机流顺序：全部树位 → 树朝向 → 每块岩石的旧装饰抽样 → 旧岸边装饰（默认 22×22 保持 90 次）。
- for(const p of trees)p.rot=next()*6.28;
- for(const t of cells)if(t.type==='rock'){const oldCount=4+Math.floor(next()*3);for(let k=0;k<oldCount*8;k++)next();}
+ for(const p of allTreeSlots){p.rot=next()*6.28;if(p.keep){delete p.keep;p.id=p.renderSlot=trees.length;trees.push(p)}}
+ for(const t of cells)if(t.type==='rock'){t.rockInitial=t.rockRemaining=materialVersion===2?resourceCellCount(worldSeed,t.z*width+t.x,0x4af321b2):5;const oldCount=4+Math.floor(next()*3);for(let k=0;k<oldCount*8;k++)next();}
  const shoreDraws=Math.max(1,Math.round(width*height/484*90));
  for(let i=0;i<shoreDraws*6;i++)next();
  return {seed:worldSeed>>>0,width,height,grid:cells,treePositions:trees,tileBuckets:buckets,rngState:state};
@@ -49,14 +54,14 @@ function createWorld(opts={}){
  if(worldSeed===null)throw new Error('世界种子必须是 0~4294967295 的整数');
  const width=opts.width==null?WORLD_DEFAULT_WIDTH:Number(opts.width),height=opts.height==null?WORLD_DEFAULT_HEIGHT:Number(opts.height);
  if(!validWorldDimensions(width,height))throw new Error(`地图尺寸必须为 ${WORLD_MIN_SIZE}~${WORLD_MAX_SIZE} 的整数（收到 ${width}×${height}）`);
- const data=generateWorldTerrain(worldSeed,width,height);
+ const data=generateWorldTerrain(worldSeed,width,height,opts.materialVersion??MATERIAL_ECONOMY_VERSION);
  return {id:opts.id||makeWorldInstanceId(worldSeed),seed:worldSeed,width,height,grid:data.grid,treePositions:data.treePositions,tileBuckets:data.tileBuckets,rngState:data.rngState};
 }
 let seed=WORLD_BOOT.seed;
 function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 const bootWorld=createWorld({seed:WORLD_BOOT.seed,width:WORLD_BOOT.width,height:WORLD_BOOT.height,id:WORLD_BOOT.id});
 const grid=bootWorld.grid;
-let WORLD={id:bootWorld.id,seed:bootWorld.seed,width:bootWorld.width,height:bootWorld.height,name:WORLD_BOOT.name||null};
+let WORLD={id:bootWorld.id,seed:bootWorld.seed,width:bootWorld.width,height:bootWorld.height,name:WORLD_BOOT.name||null,materialVersion:MATERIAL_ECONOMY_VERSION};
 seed=bootWorld.rngState;
 function heightAt(x,z){return .12*Math.sin(x*.55)*Math.cos(z*.38)+.08*Math.sin(z*.7)}
 // 484 terrain tiles are drawn as 4 InstancedMeshes (one per material) instead of 484 individual meshes: 484 -> 4 draw calls, static matrices uploaded once.
@@ -97,18 +102,20 @@ const trunkInst=new THREE.InstancedMesh(trunkGeo,mats.wood,treeCapacity);treeIns
 // Scatter a few stones and tufts as cheap instances.
 // Small, scattered surface stones: they read as ordinary ground clutter, not giant mineable boulders.
 // Rock tiles remain a finite, non-regenerating obstacle/resource record in the simulation.
-const SURFACE_STONE=5;
+const SURFACE_STONE=5; // legacy whole-rock yield
+function surfaceRockRemaining(t){return t?.type==='rock'?(entityMaterialsEnabled()?t.rockRemaining:SURFACE_STONE):0}
+function surfaceRockWorkSeconds(v){return entityMaterialsEnabled()?toolSpeedWorkInterval(v):stoneSeconds()}
 // One cluster per resource tile. Keep every mesh inside its cell, even during excavation.
 const stoneLayout=[[0,0,1.32],[-.23,-.19,.86],[.22,-.2,.73],[-.19,.22,.65],[.23,.18,.9]];
 const boulderGeo=new THREE.DodecahedronGeometry(.15,0),boulderCells=grid.filter(t=>t.type==='rock'),boulderInst=new THREE.InstancedMesh(boulderGeo,mats.stone,boulderCells.length*stoneLayout.length);
 let rockInstanceCursor=0;
 for(const t of boulderCells){
- t.boulderIndices=stoneLayout.map(()=>rockInstanceCursor++);
+ t.boulderIndices=stoneLayout.slice(0,t.rockInitial).map(()=>rockInstanceCursor++);
  setBoulderProgress(t,0);
 }
 boulderInst.count=rockInstanceCursor;boulderInst.instanceMatrix.needsUpdate=true;boulderInst.castShadow=true;deco.add(boulderInst);const clearedRock=new Set(),excavations=[];
 function hideRockInstances(t){if(!t)return;for(const i of (t.boulderIndices||[])){dummy.position.set(0,-100,0);dummy.scale.set(0,0,0);dummy.updateMatrix();boulderInst.setMatrixAt(i,dummy.matrix)}boulderInst.instanceMatrix.needsUpdate=true}
-function removeBoulder(t){if(!t||t.type!=='rock')return false;hideRockInstances(t);clearedRock.add(t.z*GRID_W+t.x);t.type='grass';/* rock tiles already live in the 'grass' terrain instance bucket, so the ground colour is identical without touching the instanced mesh; a rock tile can also be removed by a construction crew: drop any quarry job pointing at it and free its worker */for(let i=excavations.length-1;i>=0;i--){const q=excavations[i];if(q.key===t.z*GRID_W+t.x||q.t===t){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0;}}excavations.splice(i,1);}}return true;}function setTreeClearProgress(i,progress){if(i==null||removedForest.has(i))return;const p=treeRecord(i);if(!p)return;const slot=p.renderSlot;dummy.position.set(p.x,heightAt(p.x,p.z)+p.s*.5*(1-progress*.7),p.z);dummy.scale.set(p.s,p.s*(1-progress*.72),p.s);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();treeInst.setMatrixAt(slot,dummy.matrix);dummy.position.set(p.x,heightAt(p.x,p.z)+.22,p.z);dummy.scale.set(.85,1-progress*.65,.85);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();trunkInst.setMatrixAt(slot,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true}
+function removeBoulder(t){if(!t||t.type!=='rock')return false;hideRockInstances(t);t.rockRemaining=0;clearedRock.add(t.z*GRID_W+t.x);t.type='grass';/* rock tiles already live in the 'grass' terrain instance bucket, so the ground colour is identical without touching the instanced mesh; a rock tile can also be removed by a construction crew: drop any quarry job pointing at it and free its worker */for(let i=excavations.length-1;i>=0;i--){const q=excavations[i];if(q.key===t.z*GRID_W+t.x||q.t===t){if(q.worker){const w=q.worker;q.worker=null;if(w.job===q){w.job=null;w.state='idle';w.path=[];w.wait=0;}}excavations.splice(i,1);}}return true;}function setTreeClearProgress(i,progress){if(i==null||removedForest.has(i))return;const p=treeRecord(i);if(!p)return;const slot=p.renderSlot;dummy.position.set(p.x,heightAt(p.x,p.z)+p.s*.5*(1-progress*.7),p.z);dummy.scale.set(p.s,p.s*(1-progress*.72),p.s);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();treeInst.setMatrixAt(slot,dummy.matrix);dummy.position.set(p.x,heightAt(p.x,p.z)+.22,p.z);dummy.scale.set(.85,1-progress*.65,.85);dummy.rotation.set(0,0,progress*.48);dummy.updateMatrix();trunkInst.setMatrixAt(slot,dummy.matrix);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true}
 // Meadow, grass, understory, river and canopy swatches. No simulation RNG calls.
 const countrysideSeasons=[
  [0xa4c779,0xadc97f,0x7ca15d,0x73acb2,[0x75a755,0x92b960,0x61964d,0x87b55d,0xe8b7b0],[0x2f6148,0x356b50,0x28523f,0x3f7558]],
@@ -204,7 +211,7 @@ function repackTreeRenderSlots(order=null){
  landscapeSeason=-1;syncCountryside(seasonIndex);shadowDirty=true;
  return treePositions.map(p=>({id:p.id,renderSlot:p.renderSlot}));
 }
-function treeLumberYield(p){return (treeSpecies[p?.species]||treeSpecies.oak).lumberYield||4}
+function treeLumberYield(p){return entityMaterialsEnabled()?1:((treeSpecies[p?.species]||treeSpecies.oak).lumberYield||4)}
 function treeStateOf(p){
  if(!p)return 'removed';
  if(saplings.has(p.id))return 'sapling';
@@ -245,9 +252,9 @@ function growForest(){
 function removeTreeInstance(i){if(i==null||removedForest.has(i))return false;const p=treeRecord(i);if(!p)return false;hideTreeRenderSlot(p);treeInst.instanceMatrix.needsUpdate=true;trunkInst.instanceMatrix.needsUpdate=true;removedForest.add(i);p.state='removed';shadowDirty=true;return true}
 function setBoulderProgress(t,progress){
  if(t?.type!=='rock')return;
- stoneLayout.forEach(([dx,dz,size],n)=>{
-  const scale=size*(1-progress*.85);
-  dummy.position.set(t.wx+dx,t.y+.045+scale*.075,t.wz+dz);
+ stoneLayout.slice(0,t.boulderIndices.length).forEach(([dx,dz,size],n)=>{
+  const depleted=n>=t.rockRemaining,scale=depleted?0:size*(1-(entityMaterialsEnabled()&&n!==t.rockRemaining-1?0:progress)*.85);
+  dummy.position.set(t.wx+dx,depleted?-100:t.y+.045+scale*.075,t.wz+dz);
   dummy.scale.set(scale,scale*.74,scale*.9);
   dummy.rotation.set(.1,n*2.4+t.x+t.z,.12);
   dummy.updateMatrix();

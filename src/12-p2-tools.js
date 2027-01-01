@@ -46,7 +46,7 @@ const P2_SERVICE_TYPES=Object.freeze(['school','market','tradingPost']);
 const P2_NO_TOOL_POST_TYPES=P2_SERVICE_TYPES;
 const P2_NO_TOOL_WEAR_TYPES=P2_SERVICE_TYPES;
 // Wear belongs to a completed action, not to the building that will eventually occupy a site.
-const TOOL_WEAR_POINTS=Object.freeze({production:1,harvest:1,stonePit:4,surfaceRock:20,service:0});
+const TOOL_WEAR_POINTS=Object.freeze({production:1,harvest:1,stonePit:4,surfaceRock:entityMaterialsEnabled()?1:20,clearTree:entityMaterialsEnabled()?1:0,service:0});
 function completeToolAction(v,b,action){
   if(!Object.hasOwn(TOOL_WEAR_POINTS,action))throw new Error('unknown tool wear action '+action);
   return p2.afterCycle(v,b,TOOL_WEAR_POINTS[action],action);
@@ -74,16 +74,14 @@ function p2ToolCap(posts=p2ToolPosts()){return Math.max(P2_TOOLS_CAP,posts)}
 function p2ToolAutoTarget(posts=p2ToolPosts(),cap=p2ToolCap(posts)){
   return posts>0?Math.min(cap,posts+1):0;
 }
-// 一个村民最多占用一份全局工具预算。名义编制、搬运、普通施工和树木清障
-// 都不占执行覆盖。需工具的真实岗位与两类岩石任务共享同一个分母。
+// 同一真实工人只占一份工具预算；D 材料单位中的成树清障也需要工具。
 function toolUsingWorker(v){
   const b=v?.job;
   if(!b||!readyWorker(v)||b.removed||b.active===false)return false;
   if(v.state==='toRock'||v.state==='workingRock')
-    return excavations.includes(b)&&b.worker===v&&!b.trees&&b.t?.type==='rock';
+    return excavations.includes(b)&&b.worker===v&&(b.trees?entityMaterialsEnabled()&&!!clearingTreeWood(b.trees[0]):b.t?.type==='rock');
   if(v.state==='toBuild'||v.state==='clearingSite')
-    return b.progress<1&&b.workers?.includes(v)&&b.obstacles?.[b.obstacleIndex]?.kind==='rock'
-      &&b.obstacles[b.obstacleIndex].t?.type==='rock';
+    return b.progress<1&&b.workers?.includes(v)&&((b.obstacles?.[b.obstacleIndex]?.kind==='rock'&&b.obstacles[b.obstacleIndex].t?.type==='rock')||(entityMaterialsEnabled()&&b.obstacles?.[b.obstacleIndex]?.kind==='tree'&&!!clearingTreeWood(b.obstacles[b.obstacleIndex].id)));
   if(v.state!=='toWork'&&v.state!=='working')return false;
   if(b.progress<1||!b.workers?.includes(v)||!p2.isJobType(b.type)||P2_NO_TOOL_POST_TYPES.includes(b.type))return false;
   if(b.type==='lumber')return !v.planting&&Number.isInteger(v.treeId)&&forestTask(b,v.treeId)==='cut';

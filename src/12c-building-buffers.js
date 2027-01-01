@@ -12,9 +12,9 @@ const BUILDING_BUFFERS = {
   bakery:     { key: 'flour',    batch: 2, capacity: 8,  outputWait: 2, label: '面粉',
                 fuel: { key: 'firewood', batch: 2, capacity: 4, need: 1, label: '木柴' } },
   blacksmith: { key: 'ore',      batch: 2, capacity: 8,  outputWait: 2, label: '铁矿石',
-                fuel: { key: 'wood',   batch: 2, capacity: 2, need: 1, label: '木材' } },
+                fuel: { key: 'wood',   get batch(){return entityMaterialsEnabled()?1:2}, capacity: 2, need: 1, label: '木材' } },
   tailor:     { key: 'leather',  batch: 2, capacity: 4,  outputWait: 2, label: '皮革' },
-  woodcutter: { key: 'wood',     batch: 2, capacity: 6,  outputWait: 2, label: '木材' },
+  woodcutter: { key: 'wood',     get batch(){return entityMaterialsEnabled()?1:2}, capacity: 6,  outputWait: 2, label: '木材' },
   gather:     { outputWait: 2 },
   hunter:     { outputWait: 2 },
   mine:       { outputWait: 2 },
@@ -172,10 +172,21 @@ function buildingConsumeInput(b, key, amount) {
   return true;
 }
 // 把一批主原料从全村库存搬到建筑。返回实际创建的地面批次；失败返回 null。
+// A full D firewood batch already covers its demand. Count committed
+// input across automatic fuel producers before reserving another wood.
+function woodcutterOrderNeed(b){
+ if(!entityMaterialsEnabled()||b.type!=='woodcutter')return Infinity;
+ const r=buildingDefs.woodcutter.recipe,goal=b.stopAt??woodcutterAutoStopTarget(),stock=b.stopAt==null?heatingFuelSupply():resources.firewood;
+ const wants=Math.max(0,Math.ceil((goal-stock-1e-9)/r.outputs.firewood))*r.inputs.wood;
+ const peers=b.stopAt==null?buildings.filter(x=>x.type==='woodcutter'&&!x.removed&&x.progress>=1&&x.active!==false&&(x.staffLimit??1)>0&&x.stopAt==null&&!stockReached(x)):[b];
+ const committed=peers.reduce((n,x)=>n+(buildingInputStock(x,'wood')||0)+buildingInputIncoming(x,'wood'),0);
+ return Math.max(0,wants-committed);
+}
 function offerBuildingInputLot(v, b, key) {
+  if(entityMaterialsEnabled()&&b.type==='woodcutter'&&!buildingWantsInputSupply(b))return null;
   const entry = buildingInputEntry(b, key);
   if (!entry || !(buildingHasInputBuffer(b) || entry.housing)) return null;
-  const amount = Math.min(entry.batch, buildingInputRoom(b, key));
+  const amount = Math.min(entry.batch, buildingInputRoom(b, key),key==='wood'?woodcutterOrderNeed(b):Infinity);
   if (!(amount > 1e-8) || !buildingCanTakeGlobalInput(b, key, amount)) return null;
   if (b.removed || b.progress < 1 || b.active === false) return null;
   if (!buildingApproach(b, v)) return null;
@@ -252,7 +263,7 @@ function offerBuildingInputSupply(v, targets, tried, urgent = false) {
       if (urgent && have + 1e-9 >= entry.need) continue;
       const room = buildingInputRoom(b, entry.key);
       if (room + 1e-9 < entry.batch) continue;
-      if (!buildingCanTakeGlobalInput(b, entry.key, Math.min(entry.batch, room))) continue;
+      const orderAmount=Math.min(entry.batch,room,entry.key==='wood'?woodcutterOrderNeed(b):Infinity);if(!(orderAmount>1e-8)||!buildingCanTakeGlobalInput(b,entry.key,orderAmount))continue;
       candidates.push({ b, entry, d: Math.hypot(b.x - v.x, b.z - v.z) });
     }
   }

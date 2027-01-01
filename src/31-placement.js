@@ -101,7 +101,7 @@ function standingTrees(){
 // Surface clearing yields wood only from an extant mature tree; seedlings
 // are legal obstacles but not a lumber source. Re-read the state on execution
 // and in the pending queue rather than retaining a stale wood quote.
-const CLEAR_TREE_WOOD=2;
+const CLEAR_TREE_WOOD=entityMaterialsEnabled()?1:2;
 function clearingTreeWood(id){return treeStateOf(treeRecord(id))==='mature'?CLEAR_TREE_WOOD:0}
 function clearingJobWood(job){return [...new Set(job.trees||[])].reduce((n,id)=>n+clearingTreeWood(id),0)}
 function clearingQuote(tiles,tool,{clearedCells=null}={}){
@@ -113,7 +113,7 @@ function clearingQuote(tiles,tool,{clearedCells=null}={}){
   const ids=trees.get(t);
   const job={t,key:t.z*GRID_W+t.x,progress:0,workTime:0,worker:null};
   if(t.type==='rock'&&tool!=='fell'){
-   job.stone=SURFACE_STONE;stone+=job.stone;
+   job.stone=surfaceRockRemaining(t);job.expectedRemaining=job.stone;stone+=job.stone;
   }else if(ids&&tool!=='quarry'&&(forestLand(t)||(ignored&&!t.clearing&&(t.type==='grass'||t.type==='forest')))){
    job.trees=ids;wood+=clearingJobWood(job);
   }else continue;
@@ -322,10 +322,11 @@ let tilesOverlay,handlesOverlay;
 function siteClearingQuote(tiles){
  const pending=new Set(excavations.map(q=>q.t));
  const waiting=tiles.filter(t=>pending.has(t)).length;
- return (waiting?' · 沿用清障 '+waiting+' 格':'')+stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock').length);
+ return (waiting?' · 沿用清障 '+waiting+' 格':'')+stoneQuote(tiles.filter(t=>!pending.has(t)&&t.type==='rock'));
 }
-function stoneQuote(count){
- return count?' · 金色岩格 '+count+' · 自动清障 +'+count*SURFACE_STONE+' 石料 · 每格 '+stoneSeconds()+' 秒':'';
+function stoneQuote(tiles){
+ const count=tiles.length,stone=tiles.reduce((n,t)=>n+surfaceRockRemaining(t),0);
+ return count?' · 金色岩格 '+count+' · 自动清障 +'+stone+' 石料 · '+(entityMaterialsEnabled()?'每块 ':'每格 ')+surfaceRockWorkSeconds(null)+' 秒':'';
 }
 const planRock=0xffba36,planGood=0x54eb91,planBad=0xff5656;
 function planLayer(geometry,count,opacity,order){
