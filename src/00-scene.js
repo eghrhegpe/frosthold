@@ -86,7 +86,7 @@ const treeSpecies={
 };
 function treeSpeciesTraitText(id){
  const sp=treeSpecies[id];if(!sp)return '';
- return `成材 ${sp.lumberYield||4} 木材 · 补种 ${sp.saplingSeasons||6} 季成材`;
+ return `成材 ${treeLumberYield({species:id})} 木材 · 补种 ${sp.saplingSeasons||6} 季成材`;
 }
 const trunkGeo=new THREE.CylinderGeometry(.09,.13,.48,5);
 const treePositions=bootWorld.treePositions;
