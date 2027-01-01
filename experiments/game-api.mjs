@@ -102,7 +102,7 @@ globalThis.__sim = {
   stepVillagers, farmActionDuration, sowBed, shiftStation, sendVillager, releaseVillager, finishLot, seedBuild, advanceProductionClock,
   setSeasonForWorkTest(value){seasonIndex=value}, setTimeForWorkTest(value){gameTime=value},
   setSavedRawForWorkTest(value){localStorage.setItem(saveSlot,value)},
-  plotRectangle, plantRectangle, pave, roadLand, get roadJobs(){return roadJobs},
+  plotRectangle, plantRectangle, pave, roadLand, roadQuote, roadPath, travelCost, removeRoadTile, roadPriceWood, roadPriceStone, cancelRoadJobAt, moveAlongPath, depotGeometry, depotSealReason, get GRID_W(){return GRID_W}, get GRID_H(){return GRID_H}, get HALF_W(){return HALF_W}, get HALF_Z(){return HALF_H}, get depotCenter(){return depotCenter}, get hasStoneRoad(){return hasStoneRoad}, get roadJobs(){return roadJobs},
 };`;
 
 export function bootGame(seed = 11, options = {}) {
