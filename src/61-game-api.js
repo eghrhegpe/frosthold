@@ -106,11 +106,6 @@ function gameApiStorageStats(){
  const cap=foodCap();
  return {food:gameApiRound(food,2),flour:gameApiRound(flour,2),flourCached:gameApiRound(inBuildings,2),millGrain:gameApiRound(inMills,2),used:gameApiRound(used,2),cap:gameApiRound(cap,2),utilization:cap>0?gameApiRound(used/cap,3):0};
 }
-function gameApiBuildSequence(){
- if(typeof buildSeqState!=='function')return null;
- const s=buildSeqState();
- return {active:buildSeqActive(),index:s.index,id:s.def.id,name:s.def.name,unlocked:[...s.unlocked],next:s.next?{id:s.next.id,name:s.next.name,unlocks:[...s.next.unlocks]}:null,progress:s.progress};
-}
 function gameApiEvents(limit=12){
  const arr=Array.isArray(resources.eventLog)?resources.eventLog:[];
  return arr.slice(-limit).map(e=>({t:roundMaybe(e.t),year:e.year,season:e.season,type:e.type,cause:e.cause,pop:e.pop,food:e.food,firewood:e.firewood,health:e.health,happiness:e.happiness,amount:e.amount}));
@@ -220,7 +215,6 @@ function gameApiObserve(){
   storage,
   labor,
   production:{observed:gameApiProductionWindow(),targets:typeof productionTargets==='function'?productionTargets():null},
-  buildSequence:gameApiBuildSequence(),
   buildings:buildings.filter(b=>b&&!b.removed).map(b=>gameApiBuildingSummary(b,clearingIndex)),
   events:gameApiEvents(),
  };
@@ -236,17 +230,15 @@ function gameApiNumber(v){return typeof v==='number'&&Number.isFinite(v);}
 function gameApiFail(error,code='badArguments'){return {ok:false,error,code};}
 function gameApiBuildState(type,base){
  const def=buildingDefs[type]||{},cost=def.cost||{};
- const locked=typeof buildSeqBlockReason==='function'?buildSeqBlockReason(type):'';
  const shortage=buildingShortage(cost);
  const siteCount=gameApiSiteCount(type,base);
  const disabled=type==='school'&&!(typeof p2!=='undefined'&&p2&&typeof p2.peopleEnabled==='function'&&p2.peopleEnabled());
  const reasons=[];
- if(locked)reasons.push('locked');
  if(shortage)reasons.push('shortage');
  if(siteCount<=0)reasons.push('no_legal_site');
  if(disabled)reasons.push('disabled');
- return {unlocked:!locked,funded:!shortage,hasLegalSite:siteCount>0,disabled,siteCount,siteCountExact:true,
-  allowed:reasons.length===0,reasons,blockReason:locked||'',shortage:shortage||''};
+ return {funded:!shortage,hasLegalSite:siteCount>0,disabled,siteCount,siteCountExact:true,
+  allowed:reasons.length===0,reasons,shortage:shortage||''};
 }
 function gameApiActiveGuardReason(b,want){
  if(!b)return '建筑不存在';
@@ -299,11 +291,11 @@ function gameApiLegalActions(options={}){
   const def=buildingDefs[type],cost=def?.cost||{};
   const st=gameApiBuildState(type,baseSig);
   const row={type:'build',building:type,label:def.label,cost:{...cost},
-   unlocked:st.unlocked,funded:st.funded,disabled:st.disabled,hasLegalSite:st.hasLegalSite,
+   funded:st.funded,disabled:st.disabled,hasLegalSite:st.hasLegalSite,
    siteCount:st.siteCount,siteCountExact:true,siteCountCapped:false,
-   blockReason:st.blockReason,shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
+   shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
    effects:{jobs:def.jobs||0,beds:type==='house'?HOUSE_BEDS:type==='stoneHouse'?HOUSE_BEDS:0,annualFoodDemandDelta:type==='house'||type==='stoneHouse'?gameApiRound(HOUSE_BEDS*gameApiAnnualFoodDemand(1),2):0}};
-  if(includeSites&&siteLimit>0&&st.unlocked&&!st.disabled){
+  if(includeSites&&siteLimit>0&&!st.disabled){
    row.sites=gameApiSites(type,siteLimit,baseSig);
    row.sitesTruncated=st.siteCount>row.sites.length;
   }
@@ -348,7 +340,6 @@ function gameApiExecuteBuildArea(action,buildType,rot,variant,resolvedPlace){
    return gameApiFail(`buildArea 的 cells[${i}] 需要整数坐标 x z`,'badArguments');
  }
  const st=gameApiBuildState(buildType);
- if(st.reasons.includes('locked'))return gameApiFail(st.blockReason,'locked');
  if(st.reasons.includes('shortage'))return gameApiFail(st.shortage||'资源不足','shortage');
  if(st.reasons.includes('no_legal_site'))return gameApiFail('地图上没有合法选址','no_legal_site');
  if(st.disabled)return gameApiFail('学校是实验功能，当前默认关闭','disabled');
@@ -405,8 +396,7 @@ function gameApiExecute(action){
    try{resolveBuilding(buildType,variant)}catch(e){return gameApiFail(e.message||'建筑变体不合法','badArguments')}
   }
   const st=gameApiBuildState(buildType);
-  if(st.reasons.includes('locked'))return gameApiFail(st.blockReason,'locked');
-  if(st.reasons.includes('shortage'))return gameApiFail(st.shortage||'资源不足','shortage');
+   if(st.reasons.includes('shortage'))return gameApiFail(st.shortage||'资源不足','shortage');
   if(st.reasons.includes('no_legal_site'))return gameApiFail('地图上没有合法选址','no_legal_site');
   if(st.disabled)return gameApiFail('学校是实验功能，当前默认关闭','disabled');
   if(!canPlace(buildType,action.x,action.z,rot))return gameApiFail(placeBlockReason(buildType,action.x,action.z,rot)||'无法在此建造','blocked');
@@ -606,8 +596,8 @@ function gameApiExplain(target){
   const type=target.building;
   if(typeof type!=='string'||!buildingDefs[type])return {ok:false,error:`未知建筑类型：${type}`};
   const st=gameApiBuildState(type),def=buildingDefs[type];
-  return {ok:true,time:gameApiRound(gameTime,2),building:{type,label:def.label,cost:{...def.cost},unlocked:st.unlocked,funded:st.funded,hasLegalSite:st.hasLegalSite,disabled:st.disabled,blockReason:st.blockReason,shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
-   siteCount:st.siteCount,siteCountExact:true,sites:st.unlocked&&!st.disabled?gameApiSites(type,3):[],
+  return {ok:true,time:gameApiRound(gameTime,2),building:{type,label:def.label,cost:{...def.cost},funded:st.funded,hasLegalSite:st.hasLegalSite,disabled:st.disabled,shortage:st.shortage,allowed:st.allowed,reasons:st.reasons,
+   siteCount:st.siteCount,siteCountExact:true,sites:!st.disabled?gameApiSites(type,3):[],
    effects:{jobs:def.jobs||0,beds:type==='house'?HOUSE_BEDS:type==='stoneHouse'?HOUSE_BEDS:0,annualFoodDemandDelta:type==='house'||type==='stoneHouse'?gameApiRound(HOUSE_BEDS*gameApiAnnualFoodDemand(1),2):0,winterHeatPerSecond:def.heatBase?gameApiRound(def.heatBase*(def.insulation??1),4):0}},
    note:'annualFoodDemandDelta 是按当前口粮消耗速率计算的新增需求，不是扩建后的净余量预测；净余量需实际推进模拟。'};
  }
@@ -630,7 +620,7 @@ function gameApiExplain(target){
   const deliveredFood=(op.deliveredPerYear.food||0)+(op.deliveredPerYear.rawGrain||0);
   if(op.windowSeconds>=60&&deliveredFood>0&&deliveredFood<o.needs.annualFoodDemand*0.9)issues.push({code:'observed_food_below_demand',severity:'warning',text:`最近 ${Math.round(op.windowSeconds)} 秒折算年入库可食粮 ${gameApiRound(deliveredFood,1)}，低于年需求 ${o.needs.annualFoodDemand}（短窗口观测，仅作预警）`});
  }
- return {ok:true,time:o.time,summary:issues.map(i=>i.text),issues,needs:o.needs,firewood:o.firewood,tools:o.tools,storage:o.storage,labor:o.labor,growth:o.population.growthBlock,buildSequence:o.buildSequence,production:o.production};
+ return {ok:true,time:o.time,summary:issues.map(i=>i.text),issues,needs:o.needs,firewood:o.firewood,tools:o.tools,storage:o.storage,labor:o.labor,growth:o.population.growthBlock,production:o.production};
 }
 // Calculating dynamic farm demand can re-enter p2ToolPosts. Public reads must
 // not change the recursion seed used by the next actual simulation tick.
@@ -653,6 +643,10 @@ const GameAPI={
   setGoalCopy(id,text){return typeof tutorialSetGoalCopy==='function'&&tutorialSetGoalCopy(id,text);},
   setGoalPriority(id,priority){return typeof tutorialSetGoalPriority==='function'&&tutorialSetGoalPriority(id,priority);},
   setGoalEnabled(id,enabled){return typeof tutorialSetGoalEnabled==='function'&&tutorialSetGoalEnabled(id,enabled);},
+  state(){return typeof tutorialSnapshot==='function'?tutorialSnapshot():null;},
+  skip(id){if(typeof tutorialSkip==='function')tutorialSkip(id);return true;},
+  restore(){if(typeof tutorialRestore==='function')tutorialRestore();return true;},
+  markKnown(id){return typeof tutorialMarkKnown==='function'&&tutorialMarkKnown(id);},
   reset(){if(typeof tutorialReset==='function')tutorialReset();return true;}
  },
  challenge:{
@@ -660,6 +654,11 @@ const GameAPI={
   get spec(){return typeof CHALLENGE_SPEC!=='undefined'?CHALLENGE_SPEC:null;},
   evaluate(args){return typeof challengeEvaluate==='function'?challengeEvaluate(args):{won:false,challenge:false};},
   current(){return typeof lesson==='undefined'||!lesson?null:{startYear:lesson.startYear,years:lesson.years.length,result:lesson.result||null,stable:!!lesson.stable};}
+ },
+ industry:{
+  groups(){return Object.values(INDUSTRY_GROUPS).map(g=>({...g}));},
+  graph(){return typeof industryGraph==='function'?industryGraph():null;},
+  infer(group='tools'){return typeof industryInfer==='function'?industryInfer(group):{ok:false,error:'产业模块未加载'};}
  },
  legalActions(options){return gameApiReadFarmCache(gameApiLegalActions,options)},
  execute:gameApiExecute,

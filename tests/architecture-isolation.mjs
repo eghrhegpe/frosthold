@@ -11,7 +11,7 @@ import {runCampaign} from '../experiments/first-30.mjs';
 const full=process.argv.includes('--full');
 const n=x=>+x.toFixed(6);
 function advance(api,seconds){for(let left=seconds;left>1e-9;left-=10)api.advance(Math.min(10,left));}
-function sanitizeSave(raw){const o=JSON.parse(raw);delete o.savedAt;delete o.challenge;if(o.world)delete o.world.id;return JSON.stringify(o);}
+function sanitizeSave(raw){const o=JSON.parse(raw);delete o.savedAt;delete o.challenge;delete o.tutorial;if(o.world)delete o.world.id;return JSON.stringify(o);}
 function fixedWorld(opts={},mutate=null){
  const {sim,api}=bootGame(11,opts);
  if(mutate)mutate(api);

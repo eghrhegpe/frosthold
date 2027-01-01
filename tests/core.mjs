@@ -125,7 +125,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,pla
   get buildingDefs(){return buildingDefs},
   placeBuilding, canPlace, footprintCells, setMode, inspect, refreshHUD, save, load, stepWorld, assignIdle, releaseVillager,
   forestryPlan, forestTreeAllowed, forestReservedIds, forestMatureIn, forestCutBudget, forestCutSpend,
-  toggleReserve, adjustStaff, buildSeqState,
+  toggleReserve, adjustStaff,
   // 阶段 1/3 建筑注册表与独立建筑工厂（仅新增的 T12.7 结构断言使用）。
   makeBuilding, getBuildingModel, listBuildingModels, getBuildingVariants, registerBuildingVariant, resolveBuilding, genericBuildingModel,
   residentialHeatSpec, houseVariant, normalizeSavedBuilding,
@@ -166,7 +166,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,pla
   },
   countProductionTargets(fn){const orig=productionTargets;let n=0;productionTargets=()=>{n++;return orig()};try{const r=fn();return {n,r}}finally{productionTargets=orig}},
   regularForageUsed, regularForageLeft, regularForageTake, forageLeft, admissionPlan, forageConsume, productionTargets, productionJobOpen, productionJobStopped,
-  buildSeqState, buildSeqVisibleRows, buildSeqAdvice, buildSeqBlockReason, buildSeqDone, growthBlockReason, SCENARIO,
+  buildSeqAdvice, buildSeqWarn, buildEntryAvailability, growthBlockReason, SCENARIO,
   stagePlacement, houseOrderBudgetText, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,
   goalState,siteStatus,buildingInfo,getSiteWorkState,gameApiBuildingBlockers,gameApiBuildingSummary,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
@@ -505,12 +505,11 @@ if(args.includes('--strategy')){
  const countOf=(sim,t)=>sim.buildings.filter(b=>b.type===t&&b.progress>=1&&b.active!==false).length;
  const sample=sim=>{
   let block='';try{const g=sim.growthBlockReason?.();block=g?.code||''}catch(e){block='n/a'}
-  const gs=sim.buildSeqState?.()||{index:0};
   return {t:Math.round(sim.gameTime),y:sim.year,season:sim.seasonIndex+1,pop:sim.villagers.length,cap:sim.popCap(),
    food:fmt(sim.resources.food),rawGrain:fmt(sim.resources.rawGrain??0),wood:fmt(sim.resources.wood),firewood:fmt(sim.resources.firewood??0),
    stone:fmt(sim.resources.stone),tools:fmt(sim.resources.tools??0),mature:matureOf(sim),stumps:sim.stumps.size,saplings:sim.saplings.size,
    buildings:sim.buildings.length,lumber:countOf(sim,'lumber'),gather:countOf(sim,'gather'),house:countOf(sim,'house'),mill:countOf(sim,'mill'),
-   farm:sim.buildings.filter(b=>b.type==='plot'&&b.active!==false).length,stage:gs.index+1,growth:block,
+   farm:sim.buildings.filter(b=>b.type==='plot'&&b.active!==false).length,growth:block,
    dw:fmt(sim.deliveries?.wood??0),df:fmt(sim.deliveries?.food??0),dore:fmt(sim.deliveries?.ore??0),dtools:fmt(sim.deliveries?.tools??0)};
  };
  const trySpot=(sim,type,rot)=>{
@@ -521,8 +520,6 @@ if(args.includes('--strategy')){
   return null;
  };
  const planBuild=(sim,type,rot=0)=>{
-  const block=sim.buildSeqBlockReason(type);
-  if(block)return {ok:false,reason:'locked:'+block};
   const def=sim.buildingDefs[type],cost=def.cost||{};
   if((cost.stone||0)>sim.resources.stone)return {ok:false,reason:'stone'};
   if((cost.food||0)>sim.resources.food)return {ok:false,reason:'food'};
@@ -3211,74 +3208,65 @@ function scriptedRun() {
 }
 
 
-// ---- T12.1 build sequence: default start exposes only the stage-1 catalog, locked buildings explain themselves ----
+// ---- T12.1 建筑目录不再分阶段隐藏：所有建筑均可见，只保留真实资源/选址约束 ----
 {
   const sim = boot(); simCount++;
-  const st = sim.buildSeqState();
-  const unlocked = [...st.unlocked].sort().join(',');
-  const rowTotal = sim.p2.pages.newBuild.length;
-  const rows = sim.buildSeqVisibleRows(sim.p2.pages.newBuild).map(r => r[0]);
   const allRows = sim.p2.pages.newBuild.map(r => r[0]);
-  const millBlock = sim.buildSeqBlockReason('mill');
-  check('T12.1 fresh settlement is in build stage 1 (settle): only house/plot/lumber/woodcutter/gather are unlocked; locked mill/granary/mine/tailor are hidden from build rows with a stage reason',
-    st.index === 0 && st.def.id === 'settle' && unlocked === 'gather,house,lumber,plot,stonePit,woodcutter'
-    && rows.join(',') === 'house,plot,lumber,woodcutter,gather,stonePit'
-    && allRows.length === rowTotal && allRows.includes('mill') && allRows.includes('tailor')
-    && sim.buildSeqBlockReason('gather') === '' && millBlock.includes('阶段 2') && millBlock.includes('（0/2）'),
-    { index: st.index, unlocked, rows, allRows: allRows.length, millBlock });
+  const allTypes = Object.keys(sim.buildingDefs).filter(t => sim.p2.pages.newBuild.some(r => r[0] === t));
+  const entries = ['house', 'gather', 'plot', 'mill', 'granary', 'mine', 'blacksmith', 'tailor', 'barn', 'market', 'tradingPost']
+    .map(t => ({ t, keys: Object.keys(sim.buildEntryAvailability(t)), shortage: sim.buildEntryAvailability(t).shortage }));
+  check('T12.1 全部建筑行直接展示且入口只有 shortage 真实约束，不再存在阶段锁定字段/API',
+    allRows.length === sim.p2.pages.newBuild.length && allRows.includes('mill') && allRows.includes('mine') && allRows.includes('tailor')
+    && entries.every(e => e.keys.join(',') === 'shortage' && typeof e.shortage === 'string')
+    && !('buildSequence' in sim.p2) && !('buildSeqState' in sim)
+    && sim.p2.buildAdvice && typeof sim.p2.buildAdvice.advice === 'function',
+    { rows: allRows.length, allTypes: allTypes.length, entries });
 }
 
-// ---- T12.2 stage advance counts only completed buildings of the stage's own list ----
+// ---- T12.2 自由经营与挑战共享同一建筑合法性规则（不再靠阶段表解锁） ----
+{
+  const free = boot(), chal = boot(null, true); simCount += 2;
+  const freeRows = free.p2.pages.newBuild.map(r => r[0]);
+  const chalRows = chal.p2.pages.newBuild.map(r => r[0]);
+  const freeAdvice = free.buildSeqAdvice();
+  const chalAdvice = chal.buildSeqAdvice();
+  check('T12.2 自由经营与五年挑战建筑目录/建议一致，挑战不关闭目录也不存在 buildSequence 特性',
+    JSON.stringify(freeRows) === JSON.stringify(chalRows)
+    && free.SCENARIO.features.buildSequence === undefined && chal.SCENARIO.features.buildSequence === undefined
+    && freeAdvice && chalAdvice && freeAdvice.type === chalAdvice.type,
+    { freeRows: freeRows.length, freeAdvice, chalAdvice });
+}
+
+// ---- T12.5 阶段状态不落存档：读档后建议由当前世界重新推导 ----
 {
   const sim = boot(); simCount++;
-  sim.buildings.push({ type: 'house', progress: 1 });
-  let st = sim.buildSeqState();
-  const afterOne = st.index;
-  sim.buildings.push({ type: 'gather', progress: 0.5 });
-  st = sim.buildSeqState();
-  const afterHalf = st.index;
-  sim.buildings.push({ type: 'gather', progress: 1 });
-  st = sim.buildSeqState();
-  const s2 = { index: st.index, has: ['granary', 'mill', 'bakery'].every(t => st.unlocked.has(t)) && !st.unlocked.has('watch'), millBlock: sim.buildSeqBlockReason('mill'), mineBlock: sim.buildSeqBlockReason('mine') };
-  sim.buildings.push({ type: 'granary', progress: 1 });
-  st = sim.buildSeqState();
-  const s2Half = { index: st.index, progress: st.progress && st.progress.done };
-  sim.buildings.push({ type: 'mill', progress: 1 });
-  st = sim.buildSeqState();
-  const s3 = { index: st.index, crop: st.def.id, has: ['mine', 'blacksmith', 'watch', 'hunter', 'tailor', 'stoneHouse'].every(t => st.unlocked.has(t)) };
-  sim.buildings.push({ type: 'mine', progress: 1 }, { type: 'blacksmith', progress: 1 });
-  st = sim.buildSeqState();
-  const rows = sim.buildSeqVisibleRows(sim.p2.pages.newBuild).map(r => r[0]);
-  const s4 = { index: st.index, crop: st.def.id, next: st.next, rows, allOpen: ['barn', 'market', 'tradingPost', 'tailor', 'mill', 'mine', 'bakery', 'watch'].every(t => sim.buildSeqBlockReason(t) === '') };
-  check('T12.2 build stages advance on completed buildings only: 0 (house 1/2, gather half-built) -> 1 after 2 completed -> stage2 needs granary+mill (half 1/2 stays) -> 2 after both -> 3 after 2 craft buildings; stage 4 unlocks every remaining row',
-    afterOne === 0 && afterHalf === 0 && s2.index === 1 && s2.has && s2.millBlock === '' && s2.mineBlock.includes('阶段 3')
-    && s2Half.index === 1 && s2Half.progress === 1
-    && s3.index === 2 && s3.crop === 'craft' && s3.has
-    && s4.index === 3 && s4.crop === 'prosper' && s4.next === null && s4.rows.length === sim.p2.pages.newBuild.length && s4.allOpen,
-    { afterOne, afterHalf, s2, s2Half, s3, s4: { index: s4.index, rows: s4.rows.length, allOpen: s4.allOpen } });
+  const before = sim.buildSeqAdvice();
+  sim.seedBuild('house', ...firstSpot(sim, 'house'));
+  const afterHouse = sim.buildSeqAdvice();
+  sim.save();
+  const saved = JSON.parse(sim.savedRaw);
+  const restored = boot(); simCount++; restored.savedRaw = sim.savedRaw; restored.load();
+  const restoredAdvice = restored.buildSeqAdvice();
+  check('T12.5 存档不含 buildStage/buildSeqSeenStage，读档后发展建议按当前建筑状态重算',
+    !('buildStage' in saved) && !('buildSeqSeenStage' in saved)
+    && before && afterHouse && before.type === 'house' && afterHouse.type !== 'house'
+    && restoredAdvice && restoredAdvice.type === afterHouse.type,
+    { before, afterHouse, restoredAdvice, keys: Object.keys(saved).filter(k => /build/i.test(k)) });
 }
 
+// ---- T12.6 旧档缺少阶段字段仍可读取，建筑目录不因旧档收紧 ----
 {
- const sim=boot();simCount++;
- sim.buildings.push({type:'house',progress:1},{type:'house',progress:1});
- const unlocked=sim.buildSeqState().index;
- sim.buildings.splice(-2);
- sim.save();
- const restored=boot();simCount++;restored.savedRaw=sim.savedRaw;restored.load();
- const retained=restored.buildSeqState().index;
- restored.buildings.push({type:'granary',progress:1},{type:'mill',progress:1});
- check('T12.5 拆除前置建筑并读档后保留阶段，仍能继续晋升',unlocked===1&&retained===1&&restored.buildSeqState().index===2);
-}
-
-{
- const sim=boot();simCount++;
- sim.seedBuild('granary',...firstSpot(sim,'granary'));
- sim.seedBuild('mill',...firstSpot(sim,'mill'));
- sim.save();
- const legacy=JSON.parse(sim.savedRaw);
- delete legacy.buildStage;
- const restored=boot();simCount++;restored.savedRaw=JSON.stringify(legacy);restored.load();
- check('T12.6 旧档缺前置建筑时按已完工粮仓+水磨恢复阶段',restored.buildSeqState().index===2);
+  const sim = boot(); simCount++;
+  sim.seedBuild('granary', ...firstSpot(sim, 'granary'));
+  sim.save();
+  const legacy = JSON.parse(sim.savedRaw);
+  delete legacy.buildStage; delete legacy.buildSeqSeenStage;
+  const restored = boot(); simCount++; restored.savedRaw = JSON.stringify(legacy); restored.load();
+  const rows = restored.p2.pages.newBuild.map(r => r[0]);
+  check('T12.6 旧档缺阶段字段正常读档，全部建筑行仍可选且无水磨不阻挡工具产业',
+    rows.includes('mine') && rows.includes('blacksmith') && rows.includes('mill')
+    && restored.buildEntryAvailability('mine').shortage !== undefined,
+    { rows: rows.length, mineShortage: restored.buildEntryAvailability('mine').shortage });
 }
 
 // ---- T12.7 建筑模型注册表（阶段 1/3）：house 注册、stone 变体分发与积木结构 ----
@@ -3546,7 +3534,7 @@ function scriptedRun() {
  const snap=()=>({
   wood:sim.resources.wood,stone:sim.resources.stone,food:sim.resources.firewood,
   buildings:sim.buildings.length,bType:sim.buildings[0]&&sim.buildings[0].type,bVariant:sim.buildings[0]&&sim.buildings[0].variant,
-  villagers:sim.villagers.length,year:sim.year,season:sim.seasonIndex,stage:sim.buildSeqState().index,
+  villagers:sim.villagers.length,year:sim.year,season:sim.seasonIndex,
   roads:sim.grid.filter(t=>t.road).length
  });
  const before=JSON.stringify(snap());
@@ -3557,94 +3545,42 @@ function scriptedRun() {
    before===after&&/建筑变体未登记/.test(warned),{before:JSON.parse(before),after:JSON.parse(after),warned:warned.slice(0,80)});
 }
 
-// ---- T12.3 阶段目标优先；阶段候选齐全后才回退 goal blocker ----
+// ---- T12.3 自由发展建议：按状态推荐可负担的未建建筑，硬警告优先，HUD 只做建议 ----
 {
   const sim = boot(); simCount++;
   const a0 = sim.buildSeqAdvice();
   sim.buildings.push({ type: 'house', progress: 1 });
   const a1 = sim.buildSeqAdvice();
-  check('T12.3 开局阶段建议先给民居；建成 1 栋民居后按阶段顺序改给采集小屋，不被住房 blocker 抢先',
+  check('T12.3 开局建议先给民居；建成 1 栋民居后改为下一个未建且可负担的采集小屋，不依赖阶段表',
     a0 && a0.type === 'house' && /民居/.test(a0.title) && a1 && a1.type === 'gather' && /采集小屋/.test(a1.title),
     { a0: a0 && { type: a0.type, title: a0.title }, a1: a1 && { type: a1.type, title: a1.title } });
 }
 
 {
   const sim = boot(); simCount++;
-  sim.buildings.push({ type: 'house', progress: 1 }, { type: 'gather', progress: 1 });
-  const s = sim.buildSeqState();
-  for (let i = 0; i < 3; i++) sim.spawnVillager();
-  sim.resources.food = 50;
-  sim.resources.health = 85;
-  const housing = sim.goalState().blockers.find(b => b.id === 'housing');
-  const advice = sim.buildSeqAdvice(s);
-  check('T12.3a 阶段 2 即使住房已满，也优先建议尚未建成的粮仓，而不是回退到民居 blocker',
-    s.index === 1 && s.def.id === 'process'
-    && !!housing && /data-mode="house"/.test(housing.attr || '')
-    && advice && advice.type === 'granary' && /粮仓/.test(advice.title),
-    { index: s.index, housing: housing && { id: housing.id, attr: housing.attr, cta: housing.cta }, advice });
+  sim.seasonIndex = 2; sim.resources.firewood = 0;
+  const fire = sim.goalState().blockers.find(b => b.id === 'firewood');
+  const adv = sim.buildSeqAdvice();
+  check('T12.3a 秋季缺柴时缺柴 blocker 的建议排在常规未建建筑之前',
+    !!fire && /data-mode="woodcutter"/.test(fire.attr) && adv && adv.type === 'woodcutter' && adv.title === fire.cta,
+    { fire, adv });
 }
 
 {
   const sim = boot(); simCount++;
-  sim.buildings.push(
-    { type: 'house', progress: 1 }, { type: 'gather', progress: 1 },
-    { type: 'granary', progress: 1 }, { type: 'mill', progress: 1 }
-  );
-  const s = sim.buildSeqState();
-  const unfundedAdvice = sim.buildSeqAdvice(s);
-  sim.resources.stone=10; // specifically fund mine, after proving the zero-stone advice
-  const advice = sim.buildSeqAdvice(s);
-  check('T12.3b 阶段 3 分工进度 0/2：零石优先可负担狩猎小屋；已有10石时建议矿场，不重复建议水磨',
-    s.index === 2 && s.def.id === 'craft' && s.progress.done === 0 && s.progress.need === 2
-    && unfundedAdvice?.type==='hunter' && advice && advice.type === 'mine'
-    && advice.type !== 'mill' && advice.type !== 'house',
-    { index: s.index, progress: s.progress, unfundedAdvice, advice });
-}
-
-{
-  const sim = boot(); simCount++;
-  sim.buildings.push(
-    { type: 'house', progress: 1 }, { type: 'gather', progress: 1 },
-    { type: 'granary', progress: 1 }, { type: 'mill', progress: 1 },
-    { type: 'mine', progress: 1 }, { type: 'blacksmith', progress: 1 }
-  );
-  const s = sim.buildSeqState();
-  for (const type of s.def.unlocks) {
-    if (sim.buildingDefs[type] && sim.buildSeqDone(type) === 0) {
-      sim.buildings.push({ type, progress: 1 });
-    }
-  }
-  sim.seasonIndex = 0;
-  sim.resources.food = 50;
-  sim.resources.firewood = 999;
-  sim.resources.stone = 999;
-  sim.resources.tools = 999;
-  sim.resources.rawGrain = 0;
-  sim.groundLots.length = 0;
-  const blockers = sim.goalState().blockers;
-  const adviceWhenClear = sim.buildSeqAdvice(s);
-  check('T12.3c 空阶段且当前候选全部建成、没有已解锁 goal blocker 时返回 null',
-    s.index === 3 && s.def.id === 'prosper' && !s.def.advance
-    && adviceWhenClear === null
-    && blockers.every(b => !/data-mode="([A-Za-z]+)"/.test(b.attr || '')),
-    { index: s.index, adviceWhenClear, blockers: blockers.map(b => ({ id: b.id, attr: b.attr })) });
-
-  for (let i = 0; i < 3; i++) sim.spawnVillager();
-  const housing = sim.goalState().blockers.find(b => b.id === 'housing');
-  const adviceWhenBlocked = sim.buildSeqAdvice(s);
-  check('T12.3d 空阶段候选齐全后，可回退到已解锁且带 data-mode 的 goal blocker，并使用 cta/title/detail',
-    !!housing && adviceWhenBlocked
-    && adviceWhenBlocked.type === 'house'
-    && adviceWhenBlocked.title === housing.cta
-    && adviceWhenBlocked.reason === `${housing.title}：${housing.detail}`,
-    { housing: housing && { id: housing.id, cta: housing.cta, title: housing.title, detail: housing.detail }, adviceWhenBlocked });
+  sim.resources.wood = 0; sim.resources.stone = 0;
+  const adv = sim.buildSeqAdvice();
+  const html = adv ? sim.p2.buildAdvice.hudHtml(adv) : '';
+  check('T12.3b 所有候选都付不起时保留首个未建建议，HUD 展示缺口并禁用按钮',
+    adv && adv.type === 'house' && html.includes('data-build-advice="house" disabled') && html.includes('可用木材还差 25'),
+    { adv, html });
 }
 
 {
   const sim = boot(); simCount++;
   sim.resources.food = 19.96;
   const before = { food: sim.resources.food, firewood: sim.resources.firewood, seasonIndex: sim.seasonIndex };
-  const warns = sim.p2.buildSequence.warn();
+  const warns = sim.p2.buildAdvice.warn();
   check('T12.3e buildSeqWarn 口粮 19.96 向下取一位小数，只给存粮告急且不出现“20（低于”的矛盾文案',
     Array.isArray(warns) && warns.length === 1 && warns[0].id === 'food'
     && warns[0].text.includes('存粮告急') && warns[0].text.includes('19.9')
@@ -3657,7 +3593,7 @@ function scriptedRun() {
 {
   const sim = boot(); simCount++;
   sim.resources.food = 50;
-  const warns = sim.p2.buildSequence.warn();
+  const warns = sim.p2.buildAdvice.warn();
   check('T12.3f 口粮不低于 20 时不产生存粮警示',
     Array.isArray(warns) && !warns.some(w => w.id === 'food'), warns);
 }
@@ -3668,7 +3604,7 @@ function scriptedRun() {
   sim.seasonIndex = 2;
   sim.resources.firewood = 0;
   sim.resources.health = 10;
-  const warns = sim.p2.buildSequence.warn();
+  const warns = sim.p2.buildAdvice.warn();
   check('T12.3g 警示按存粮→柴火→健康排序，最多保留 2 条；口粮低时健康原因不抢先',
     warns.length === 2 && warns[0].id === 'food' && warns[1].id === 'firewood'
     && warns[0].text.includes('19.9') && warns[1].text.includes('柴火不足')
@@ -3679,11 +3615,11 @@ function scriptedRun() {
 {
   const sim = boot(); simCount++;
   sim.buildings.push({ type: 'house', progress: 1 });
-  sim.resources.food = 500; // 口粮充足到能过增长门槛（新增人口需撑到下茬收获），才能测到健康阻断
+  sim.resources.food = 500;
   sim.resources.health = 10;
   sim.seasonIndex = 2;
   sim.resources.firewood = 0;
-  const warns = sim.p2.buildSequence.warn();
+  const warns = sim.p2.buildAdvice.warn();
   check('T12.3h 柴火警示之后追加健康警示，健康文案沿用 growthBlockReason',
     warns.length === 2 && warns[0].id === 'firewood' && warns[1].id === 'health'
     && warns[1].text.includes('健康不足'),
@@ -3692,21 +3628,18 @@ function scriptedRun() {
 
 {
   const sim = boot(); simCount++;
-  const s = sim.buildSeqState();
-  const advice = sim.buildSeqAdvice(s);
-  const prog = s.progress;
-  const html = sim.p2.buildSequence.hudHtml(s, advice, prog);
-  check('T12.3i 资源充足且无警示时 HUD 首行、第二行、按钮结构正确（逐字文案见 T12.3m 契约快照）',
-    s.index === 0 && prog.done === 0 && prog.need === 2
-    && advice && advice.type === 'house'
-    && html.includes('class="taskHudCard"') && html.includes('data-build-stage="settle"')
-    && html.includes('data-build-progress') && html.includes('data-mode="house"')
-    && html.includes('data-build-advice="house"') && !html.includes('data-build-warn'),
-    { stage: s.index, progress: prog, advice, html });
+  const advice = sim.buildSeqAdvice();
+  const html = sim.p2.buildAdvice.hudHtml(advice);
+  check('T12.3i 资源充足且无警示时 HUD 只有发展建议头、建议行与按钮，不再出现阶段/进度字段',
+    advice && advice.type === 'house'
+    && html.includes('class="taskHudCard"') && html.includes('data-build-guide="1"')
+    && html.includes('data-mode="house"') && html.includes('data-build-advice="house"')
+    && !html.includes('data-build-stage') && !html.includes('data-build-progress') && !html.includes('data-build-warn'),
+    { advice, html });
 
   sim.resources.wood = 10;
-  const shortageHtml = sim.p2.buildSequence.hudHtml(s, advice, prog);
-  check('T12.3j 建议资源不足时复用 buildEntryAvailability/buildingShortage 写出缺口并禁用建议按钮（与建造目录同一套入口校验）',
+  const shortageHtml = sim.p2.buildAdvice.hudHtml(advice);
+  check('T12.3j 建议资源不足时复用 buildingShortage 写出缺口并禁用建议按钮',
     shortageHtml.includes('<br>')
     && shortageHtml.includes(`data-mode="house"`)
     && shortageHtml.includes(`data-build-advice="house" disabled`),
@@ -3714,7 +3647,7 @@ function scriptedRun() {
 
   sim.resources.wood = 300;
   sim.resources.food = 19.96;
-  const warnHtml = sim.p2.buildSequence.hudHtml(s, advice, prog);
+  const warnHtml = sim.p2.buildAdvice.hudHtml(advice);
   check('T12.3k HUD 卡片内追加 data-build-warn 警示，且不添加 pointer-events:auto',
     warnHtml.includes('data-build-warn="1"')
     && warnHtml.includes('data-build-advice="house"')
@@ -3733,18 +3666,15 @@ function scriptedRun() {
     { food: ev.food, detail });
 }
 {
-  // T12.3m：集中管理的 UI 文案契约快照；玩法状态断言与逐字文案分离，改文案只需更新 tests/ui-copy-contract.mjs。
   const sim = boot(); simCount++;
-  const s = sim.buildSeqState();
-  const advice = sim.buildSeqAdvice(s);
-  const prog = s.progress;
-  const fresh = sim.p2.buildSequence.hudHtml(s, advice, prog);
+  const advice = sim.buildSeqAdvice();
+  const fresh = sim.p2.buildAdvice.hudHtml(advice);
   sim.resources.wood = 10;
-  const shortage = sim.p2.buildSequence.hudHtml(s, advice, prog);
+  const shortage = sim.p2.buildAdvice.hudHtml(advice);
   sim.resources.wood = 300;
   sim.resources.food = 19.96;
-  const warnHtml = sim.p2.buildSequence.hudHtml(s, advice, prog);
-  const foodWarns = sim.p2.buildSequence.warn();
+  const warnHtml = sim.p2.buildAdvice.hudHtml(advice);
+  const foodWarns = sim.p2.buildAdvice.warn();
   const ev = sim.p2.ledgerPush('food_low', 'threshold');
   const detail = sim.p2.ledgerDetail(ev);
   sim.buildings.push({ type: 'house', progress: 1 });
@@ -3752,7 +3682,7 @@ function scriptedRun() {
   sim.seasonIndex = 2;
   sim.resources.firewood = 0;
   sim.resources.health = 10;
-  const chainWarns = sim.p2.buildSequence.warn();
+  const chainWarns = sim.p2.buildAdvice.warn();
   const C = UI_COPY;
   const fireWarn = chainWarns.find(w => w.id === 'firewood');
   const healthWarn = chainWarns.find(w => w.id === 'health');
@@ -3770,23 +3700,18 @@ function scriptedRun() {
       foodWarns: foodWarns.map(w => w.text), chainWarns: chainWarns.map(w => ({ id: w.id, text: w.text })), detail });
 }
 
-// ---- T12.4 unlockAll / setEnabled / first30 bypasses ----
+// ---- T12.4 阶段旁路 API 已彻底移除：自由经营与挑战只按真实条件判断 ----
 {
   const sim = boot(); simCount++;
-  sim.p2.buildSequence.unlockAll(true);
-  const allOpen = ['mill', 'granary', 'mine', 'blacksmith', 'hunter', 'tailor', 'barn', 'market', 'tradingPost'].every(t => sim.buildSeqBlockReason(t) === '');
-  const rowsOpen = sim.buildSeqVisibleRows(sim.p2.pages.newBuild).length;
-  sim.p2.buildSequence.unlockAll(false);
-  const relocked = sim.buildSeqBlockReason('mill').includes('阶段 2');
-  sim.p2.buildSequence.setEnabled(false);
-  const offRows = sim.buildSeqVisibleRows(sim.p2.pages.newBuild).length;
-  const offBlock = sim.buildSeqBlockReason('tailor');
-  sim.p2.buildSequence.setEnabled(true);
-  const simL = boot(null, true); simCount++;
-  const chalGating = simL.p2.buildSequence.enabled() && simL.buildSeqBlockReason('mill').includes('阶段 2') && simL.buildSeqVisibleRows(simL.p2.pages.newBuild).length < simL.p2.pages.newBuild.length;
-  check('T12.4 debug bypasses work: unlockAll shows every building and clears block reasons, setEnabled(false) disables gating entirely; 附加挑战不关闭阶段锁定，re-enabling restores stage locks',
-    allOpen && rowsOpen === sim.p2.pages.newBuild.length && relocked && offRows === sim.p2.pages.newBuild.length && offBlock === '' && chalGating,
-    { allOpen, rowsOpen, relocked, offRows, offBlock, chalGating });
+  const chal = boot(null, true); simCount++;
+  const rows = sim.p2.pages.newBuild.map(r => r[0]);
+  const chalRows = chal.p2.pages.newBuild.map(r => r[0]);
+  const saved = JSON.parse((sim.save(), sim.savedRaw));
+  check('T12.4 无 buildSequence/unlockAll/setEnabled 旁路，自由与挑战目录完整且存档无 buildStage',
+    !('buildSequence' in sim.p2) && !('unlockAll' in (sim.p2.buildSequence || {}))
+    && rows.join(',') === chalRows.join(',') && rows.includes('mine') && rows.includes('mill')
+    && !('buildStage' in saved) && !('buildSeqSeenStage' in saved),
+    { rows: rows.length, keys: Object.keys(saved).filter(k => /build/i.test(k)) });
 }
 
 // ---- T13: 劳动力展示口径（主岗位 + 差事、去向分桶、施工统计） -------------------------------------------
@@ -4051,15 +3976,14 @@ simCount+=8;
   check('T20a 秋季缺柴且未建劈柴场时建议劈柴场，不被阶段候选（民居）抢先',
     !!fire && /data-mode="woodcutter"/.test(fire.attr) && adv && adv.type === 'woodcutter' && adv.title === fire.cta, { fire, adv });
   sim.seasonIndex = 0;
-  check('T20b 春夏无柴火 blocker，阶段建议仍从民居开始', sim.buildSeqAdvice()?.type === 'house');
+  check('T20b 春夏无柴火 blocker，发展建议仍从民居开始', sim.buildSeqAdvice()?.type === 'house');
   sim.resources.wood = 12;
   const adv2 = sim.buildSeqAdvice();
   check('T20c 民居付不起时改建议付得起的阶段候选（采集小屋）', adv2 && adv2.type === 'gather', { adv2 });
   sim.resources.wood = 2;
   const adv3 = sim.buildSeqAdvice();
-  const s3 = sim.buildSeqState();
-  check('T20d 候选都付不起时保留首个阶段目标（民居），HUD 写出缺口并禁用按钮',
-    adv3 && adv3.type === 'house' && sim.p2.buildSequence.hudHtml(s3, adv3, s3.progress).includes('data-build-advice="house" disabled'), { adv3 });
+  check('T20d 候选都付不起时保留首个未建建议（民居），HUD 写出缺口并禁用按钮',
+    adv3 && adv3.type === 'house' && sim.p2.buildAdvice.hudHtml(adv3).includes('data-build-advice="house" disabled'), { adv3 });
 }
 {
   const sim = boot(); simCount++;
@@ -4221,15 +4145,16 @@ simCount+=8;
 {
   const free = boot(), chal = boot(null, true); simCount += 2;
   const cfg = free.SCENARIO;
-  check('T21a 唯一基线配置：自由经营与挑战读取同一 SCENARIO（自然增长、狼袭开、阶段建议/年册/固定岗开）',
+  check('T21a 唯一基线配置：自由经营与挑战读取同一 SCENARIO（自然增长、狼袭开、发展建议/年册/固定岗开，无阶段锁特性）',
     JSON.stringify(cfg) === JSON.stringify(chal.SCENARIO) && cfg.id === 'free' && cfg.policies.immigration.mode === 'growth'
-    && cfg.environment.events.raids === true && cfg.features.buildSequence === true && cfg.features.yearbook === true
-    && cfg.features.family === true && cfg.policies.labor.fixedPosts === true && cfg.policies.labor.autoFarmHarvest === true,
+    && cfg.environment.events.raids === true && cfg.features.buildSequence === undefined && cfg.features.yearbook === true
+    && cfg.features.family === true && cfg.policies.labor.fixedPosts === true && cfg.policies.labor.autoFarmHarvest === true
+    && !!free.p2.buildAdvice,
     cfg);
-  check('T21b 挑战附加不关闭狼袭/阶段建议/年册/固定岗，也不打开自动农职',
-    chal.SCENARIO.environment.events.raids === true && chal.SCENARIO.features.buildSequence === true
+  check('T21b 挑战附加不关闭狼袭/发展建议/年册/固定岗，也不打开自动农职，且与自由经营建议一致',
+    chal.SCENARIO.environment.events.raids === true && chal.SCENARIO.features.buildSequence === undefined
     && chal.SCENARIO.features.yearbook === true && chal.SCENARIO.policies.labor.fixedPosts === true
-    && !chal.resources.autoFarm && chal.buildSeqState().index === free.buildSeqState().index,
+    && !chal.resources.autoFarm && chal.buildSeqAdvice()?.type === free.buildSeqAdvice()?.type,
     { raid: chal.SCENARIO.environment.events.raids, autoFarm: chal.resources.autoFarm });
   free.seasonTime = 90 - 0.01; free.stepWorld(0.02);
   check('T21c 跨 90 s 边界当步换季并保留余量', free.seasonIndex === 1 && Math.abs(free.seasonTime - 0.01) < 1e-6,
@@ -4690,10 +4615,10 @@ simCount+=8;
 {
   const sim = boot(); simCount++;
   const def = sim.buildingDefs.bakery;
-  const st1 = sim.buildSeqBlockReason('bakery');
+  const st1 = sim.buildEntryAvailability('bakery').shortage;
   const stageOk = def && def.label === '面包房' && def.w === 3 && def.d === 3 && def.jobs === 1
     && def.cost && def.cost.wood === 30 && def.cost.stone === 12
-    && sim.buildSeqState().index === 0 && st1.includes('阶段 2');
+    && typeof st1 === 'string' && sim.p2.pages.newBuild.some(r => r[0] === 'bakery');
   let spot = null;
   for (const t of sim.grid) {
     if (t.type === 'water' || t.build) continue;
@@ -4702,7 +4627,7 @@ simCount+=8;
   }
   const placed = !!spot && sim.placeBuilding('bakery', spot[0], spot[1], 0, true);
   const bakery = sim.buildings.at(-1);
-  check('T46.0 面包房已注册 buildingDefs：3×3 / 30木12石 / 1 岗，属于阶段 2 储藏与加工解锁且可放置',
+  check('T46.0 面包房已注册 buildingDefs：3×3 / 30木12石 / 1 岗，目录直接可见并只受真实短缺约束',
     stageOk && placed && bakery && bakery.type === 'bakery', {def, st1, spot, placed});
   for (const b of sim.buildings) if (b !== bakery) b.active = false;
   for (const v of sim.villagers) { v.job = null; v.state = 'idle'; v.path = []; v.carry = null; v.carryAmount = 0; v.lot = null; v.wait = 0; }

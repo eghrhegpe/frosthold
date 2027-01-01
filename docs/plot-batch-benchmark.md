@@ -46,7 +46,7 @@ T(N) \approx N \cdot (T_{\text{fingerprint}} + T_{\text{site scan}})
 
 语义：
 
-- **全局检查一次**：`gameApiBuildState` 只调用一次，统一检查阶段锁定、资源、功能禁用与 `no_legal_site`；参数非法（空 cells、非整数坐标、超过 4096 格、非法 variant/rot）在任何写入前拒绝，零副作用。
+- **全局检查一次**：`gameApiBuildState` 只调用一次，统一检查资源、功能禁用与 `no_legal_site`；参数非法（空 cells、非整数坐标、超过 4096 格、非法 variant/rot）在任何写入前拒绝，零副作用。
 - **逐格局部检查**：按 `cells` 给定顺序逐格检查批内剩余资源 `buildingShortage` 与选址 `canPlace`（顺序与单格 `build` 的全局检查一致：资源不足 `shortage` 优先于选址阻塞 `blocked`），每个成功格仍调用统一 `placeBuilding(..., batch=true)`，不绕过成本/清障/施工队列/建筑 ID 分配。
 - **顺序部分成功**：失败的格记录 `{ok:false,x,z,code,error}` 并继续后续格，已成功格不回滚；`results` 保持请求格序，`failures` 为失败子集，`succeeded/failed/complete/partial` 为汇总。
 - **一次收尾**：每个成功格仍执行 `clearDropFootprint()`（保持与逐格 `build` 一致的地面批次位置），整个批次结束后 `refreshHUD()` 只调用一次。

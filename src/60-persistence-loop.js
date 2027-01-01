@@ -71,7 +71,7 @@ function restoreForestOptions(b){
 function collectSaveData(){
  if(typeof p2.familySerialize==='function')p2.familySerialize();
  if(typeof p2.peopleSync==='function')p2.peopleSync();
- return {world:{id:WORLD.id,name:WORLD.name||null,seed:WORLD.seed,width:WORLD.width,height:WORLD.height},rngState:seed>>>0,buildingIdSeq,cropBatchSeq,buildStage:buildSeqState().index,roleCaps,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millId:mill?mill.id:undefined,destId:dest?dest.id:undefined,destType:dest?dest.type:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),bridges:grid.filter(t=>t.bridge).map(t=>[t.x,t.z]),...(roadJobs.length?{roadJobs:roadJobs.map(j=>({x:j.x,z:j.z,progress:j.progress||0,workTime:j.workTime||(j.bridge?3:1.5)}))}:{}),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime,trees:q.trees?.slice()}))};
+ return {world:{id:WORLD.id,name:WORLD.name||null,seed:WORLD.seed,width:WORLD.width,height:WORLD.height},rngState:seed>>>0,buildingIdSeq,cropBatchSeq,roleCaps,tutorial:typeof tutorialSnapshot==='function'?tutorialSnapshot():undefined,challenge:lesson||undefined,features:{wildlife:typeof wildlifeEnabled==='function'?!!wildlifeEnabled():false},savedAt:Date.now(),groundLots:groundLots.map(({worker,store,reserved,mill,dest,...lot})=>({...lot,millId:mill?mill.id:undefined,destId:dest?dest.id:undefined,destType:dest?dest.type:undefined})),workOptions,posts:workOptions.posts?villagers.map(v=>v.post?[v.post.x,v.post.z]:null):undefined,farmPosts:villagers.map(v=>v.farmPost?[v.farmPost.x,v.farmPost.z]:null),readyTimes:villagers.map(v=>v.readyAt||0),resources,deliveries,seasonIndex,year,seasonTime,gameTime,popTimer,population:villagers.length,homeHouses:villagers.map(v=>v.homeHouseKey||null),buildings:buildings.map(({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles,clearedWood,clearedStone,millGrain,inputs,foodStock,flourStock,occupants,variant})=>({id,type,x,z,rot,forestCut,forestPlant,plantSpecies,forestCutTokens,forestCutClock,sown,sownYears,frostLoss,manual,progress,active,priority,staffLimit,stopAt,fallow,crop,materialsRequired,materialsDelivered,materialsInTransit,stage,obstacleIndex,obstacles:obstacles?.map(o=>({kind:o.kind,id:o.id,progress:o.progress})),clearedWood,clearedStone,millGrain,inputs:inputs&&typeof inputs==='object'?{...inputs}:{},foodStock,flourStock,occupants,variant})),roads:grid.filter(t=>t.road).map(t=>[t.x,t.z]),bridges:grid.filter(t=>t.bridge).map(t=>[t.x,t.z]),...(roadJobs.length?{roadJobs:roadJobs.map(j=>({x:j.x,z:j.z,progress:j.progress||0,workTime:j.workTime||(j.bridge?3:1.5)}))}:{}),trees:serializeTreeRecords(),treeIdSeq,herds:serializeHerds(),herdIdSeq,wildlifeLedger:{...wildlifeLedger},clearedRock:[...clearedRock],excavations:excavations.map(q=>({key:q.key,progress:q.progress,workTime:q.workTime,trees:q.trees?.slice()}))};
 }
 function save(){
  if(resettingSave||persistenceLoading||persistenceLoadBlocked||persistenceWriteBlocked)return false;
@@ -168,13 +168,8 @@ function loadOnce(rawOverride=null){
   }
   if(Number.isInteger(d.rngState))seed=d.rngState>>>0;
   if(savedWildlifeFlag===true&&!(SCENARIO.features&&SCENARIO.features.wildlife))SCENARIO.features.wildlife=true;
-  buildSeqSeenStage=-1;buildingIdSeq=restoredBuildingIdSeq;cropBatchSeq=Math.max(cropBatchSeq,restoredCropBatchSeq);
-  buildSeqPeak=Number.isInteger(d?.buildStage)&&BUILD_STAGES[d.buildStage]?d.buildStage:0;
-  if(d.buildStage==null){
-   // Older settlements may have demolished prerequisites.
-   for(const b of normalizedBuildings)if(b.progress>=1)
-    buildSeqPeak=Math.max(buildSeqPeak,BUILD_STAGES.findIndex(s=>s.unlocks.includes(b.type)));
-  }
+  buildingIdSeq=restoredBuildingIdSeq;cropBatchSeq=Math.max(cropBatchSeq,restoredCropBatchSeq);
+  if(d.tutorial&&typeof d.tutorial==='object'&&typeof tutorialApplySaved==='function')tutorialApplySaved(d.tutorial);
   // 挑战任务是世界存档上的可选对象：新档写 challenge，旧档回退读 lesson；解除任务后存档不再带任务。
   const savedChallenge=d.challenge&&typeof d.challenge==='object'?d.challenge:(d.lesson&&typeof d.lesson==='object'?d.lesson:null);
   if(savedChallenge){if(lesson)detachChallengeTask();attachChallengeTask(savedChallenge);}
@@ -310,7 +305,6 @@ function load(){
 }
 function loadWithRollback(){
  const backupWildlife=!!(SCENARIO.features&&SCENARIO.features.wildlife);
- const backupBuildSeqSeenStage=buildSeqSeenStage;
  const backupTileTypes=grid.map(t=>t.type);
  const backupClearedRock=new Set(typeof clearedRock!=='undefined'?clearedRock:[]);
  let backupRaw=null;
@@ -322,7 +316,6 @@ function loadWithRollback(){
   const rolledBack=loadOnce(backupRaw);
   persistenceLoadError=targetError;
   if(SCENARIO.features)SCENARIO.features.wildlife=backupWildlife;
-  buildSeqSeenStage=backupBuildSeqSeenStage;
   if(typeof clearedRock!=='undefined'){ clearedRock.clear(); backupClearedRock.forEach(k=>clearedRock.add(k)); }
   grid.forEach((t,i)=>{
    if(backupTileTypes[i]==='rock'&&t.type!=='rock'){

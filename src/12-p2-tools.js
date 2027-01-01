@@ -26,8 +26,10 @@ deliveries.ore=0;
 deliveries.tools=0;
 
 Object.assign(buildingDefs,{
-  mine:{label:'矿场',cost:{wood:20,stone:10},w:2,d:2,desc:'靠近金色岩格采铁，清障后仍可采铁',jobs:1},
-  blacksmith:{label:'铁匠铺',cost:{wood:25,stone:10},w:2,d:2,desc:'铁矿石与木材锻造工具，配齐后采石工时减半',jobs:1},
+  mine:{label:'矿场',cost:{wood:20,stone:10},w:2,d:2,desc:'靠近金色岩格采铁，清障后仍可采铁',jobs:1,
+    recipe:{outputs:{ore:1}}},
+  blacksmith:{label:'铁匠铺',cost:{wood:25,stone:10},w:2,d:2,desc:'铁矿石与木材锻造工具，配齐后采石工时减半',jobs:1,
+    recipe:{inputs:{ore:P2_BLACKSMITH_ORE_COST,wood:P2_BLACKSMITH_WOOD_COST},outputs:{tools:1}}},
 });
 
 function ironSite(t){return t&&(t.type==='rock'||clearedRock.has(t.z*GRID_W+t.x))}
@@ -75,7 +77,8 @@ p2.jobs.mine={
   canAssign(b,v){return p2MineHasRock(b.x,b.z)},
   work(v,b){
     if(!p2MineHasRock(b.x,b.z)){releaseVillager(v);message('矿场附近的岩石露头已采尽，请靠近原岩格建造。');return false}
-    dropGoods(v,b,'ore',+(1*p2.yieldMult(v,b)).toFixed(2));
+    const recipe=buildingDefs.mine.recipe.outputs;
+    dropGoods(v,b,'ore',+(recipe.ore*p2.yieldMult(v,b)).toFixed(2));
     return true;
   },
 };
@@ -86,12 +89,13 @@ p2.jobs.blacksmith={
     if(buildingOutputFull(b))return false;
     if(resources.tools+groundLots.reduce((n,l)=>n+(l.kind==='tool'?l.amount:0),0)>=p2ToolCap())return false;
     // 先确认本地矿石与木材都够，再一起扣本地缓存；旧测试桩没有 inputs 时回退到全村库存。
-    if(!buildingInputReady(b,'ore',P2_BLACKSMITH_ORE_COST))return false;
-    if(!buildingInputReady(b,'wood',P2_BLACKSMITH_WOOD_COST))return false;
-    if(!buildingConsumeInput(b,'ore',P2_BLACKSMITH_ORE_COST))return false;
-    if(!buildingConsumeInput(b,'wood',P2_BLACKSMITH_WOOD_COST))return false;
+    const recipe=buildingDefs.blacksmith.recipe;
+    if(!buildingInputReady(b,'ore',recipe.inputs.ore))return false;
+    if(!buildingInputReady(b,'wood',recipe.inputs.wood))return false;
+    if(!buildingConsumeInput(b,'ore',recipe.inputs.ore))return false;
+    if(!buildingConsumeInput(b,'wood',recipe.inputs.wood))return false;
 
-    dropGoods(v,b,'tool',1);
+    dropGoods(v,b,'tool',recipe.outputs.tools);
     return true;
   },
 };

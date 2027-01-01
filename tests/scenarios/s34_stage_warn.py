@@ -1,4 +1,4 @@
-"""S34: 阶段建议与生存卡点拆层：低粮只警告，不顶替建造目标。"""
+"""S34: 发展建议与生存卡点拆层：低粮只警告，不顶替建造建议。"""
 from audit import check, open_game, launch
 
 BUILD_TWO_JS = r"""() => {
@@ -24,7 +24,6 @@ BUILD_TWO_JS = r"""() => {
   F.setMode('select');
   return {
     hp, gp, built: built(), steps,
-    stage: F.p2.buildSequence.state().index,
     pop: F.villagers.length, cap: F.popCap(),
   };
 }"""
@@ -59,8 +58,9 @@ HUD_JS = r"""() => {
   return {
     exists: true,
     hidden: !!hud.hidden,
-    title: stage ? stage.textContent.trim() : null,
-    prog: prog ? prog.textContent.trim() : null,
+    guide: !!hud.querySelector('[data-build-guide]'),
+    stagePresent: !!stage,
+    progPresent: !!prog,
     text: hud.textContent.replace(/\s+/g, ' ').trim(),
     adviceAttr: btn ? btn.dataset.buildAdvice : null,
     btnMode: btn ? btn.dataset.mode : null,
@@ -112,11 +112,11 @@ def scenario(pw, url):
     page, errs, logs = open_game(ctx, url)
     page.evaluate("() => { window.__frost.gameSpeed = 0; window.__frost.refreshHUD(); }")
     hud = page.evaluate(HUD_JS)
-    print("  desktop initial:", {k: hud.get(k) for k in ("title", "prog", "btnMode", "btnText", "warns", "box", "hitSelf")})
-    check("S34.1 desktop initial HUD keeps stage-1 house advice and has no survival warning",
-          hud.get("exists") and not hud.get("hidden")
-          and hud.get("title") == "📜 1/4 · 站稳脚跟" and hud.get("prog") == "0/2"
-          and "建议：民居 · 25 木材" in hud.get("text", "")
+    print("  desktop initial:", {k: hud.get(k) for k in ("guide", "stagePresent", "btnMode", "btnText", "warns", "box", "hitSelf")})
+    check("S34.1 desktop initial HUD shows development advice without stage/progress fields and has no survival warning",
+          hud.get("exists") and not hud.get("hidden") and hud.get("guide") is True
+          and hud.get("stagePresent") is False and hud.get("progPresent") is False
+          and "发展建议" in hud.get("text", "") and "建议：民居 · 25 木材" in hud.get("text", "")
           and hud.get("adviceAttr") == "house" and hud.get("btnMode") == "house"
           and hud.get("btnText") == "建民居" and hud.get("warns") == []
           and hud.get("hitSelf") is False, hud)
@@ -148,30 +148,30 @@ def scenario(pw, url):
       F.refreshHUD();
     }""")
     recovered = page.evaluate(HUD_JS)
-    check("S34.3 restoring food to >=20 removes the warning and keeps the stage advice",
+    check("S34.3 restoring food to >=20 removes the warning and keeps the development advice",
           recovered.get("warns") == [] and "建议：民居" in recovered.get("text", "")
           and recovered.get("btnMode") == "house", recovered)
 
-    # ---- S34.4 阶段 2 住房满：goal blocker 不抢占粮仓建议 -------------------------------------
+    # ---- S34.4 民居/采集建成后建议继续按未建顺序推进到劈柴场，不被阶段或住房 blocker 固定 ----
     progress = page.evaluate(BUILD_TWO_JS)
-    print("  stage advance:", progress)
+    print("  build progress:", progress)
     filled = page.evaluate(FILL_POP_JS)
     print("  population fill:", filled)
     stage2 = page.evaluate(HUD_JS)
-    print("  stage2 full housing:", {k: stage2.get(k) for k in ("title", "prog", "text", "btnMode", "warns", "box")})
-    check("S34.4 after house+gather and population reaches cap, advice remains granary and no food warning appears",
-          progress.get("built") == 2 and progress.get("stage") == 1
+    print("  after house+gather:", {k: stage2.get(k) for k in ("guide", "stagePresent", "text", "btnMode", "warns", "box")})
+    check("S34.4 after house+gather and population reaches cap, advice moves to woodcutter with no stage UI or food warning",
+          progress.get("built") == 2
           and filled.get("pop") == filled.get("cap")
-          and stage2.get("title") == "📜 2/4 · 储藏与加工"
-          and "建议：粮仓" in stage2.get("text", "")
-          and stage2.get("adviceAttr") == "granary" and stage2.get("btnMode") == "granary"
-          and stage2.get("btnText") == "建粮仓" and stage2.get("warns") == []
+          and stage2.get("guide") is True and stage2.get("stagePresent") is False
+          and "建议：劈柴场" in stage2.get("text", "")
+          and stage2.get("adviceAttr") == "woodcutter" and stage2.get("btnMode") == "woodcutter"
+          and stage2.get("btnText") == "建劈柴场" and stage2.get("warns") == []
           and stage2.get("hitSelf") is False,
           {"progress": progress, "filled": filled, "hud": stage2})
 
-    page.locator('#taskHud [data-build-advice="granary"]').click(timeout=5000)
-    check("S34.4b granary advice button is actually clickable and enters granary placement",
-          page.evaluate("() => window.__frost.mode") == "granary",
+    page.locator('#taskHud [data-build-advice="woodcutter"]').click(timeout=5000)
+    check("S34.4b woodcutter advice button is actually clickable and enters woodcutter placement",
+          page.evaluate("() => window.__frost.mode") == "woodcutter",
           page.evaluate("() => window.__frost.mode"))
     page.evaluate("() => window.__frost.setMode('select')")
 
@@ -183,24 +183,24 @@ def scenario(pw, url):
     }""")
     shortage = page.evaluate(HUD_JS)
     print("  wood shortage:", {k: shortage.get(k) for k in ("text", "btnMode", "disabled", "warns")})
-    check("S34.5 insufficient wood shows the shortage wording from buildingShortage and disables the granary advice button",
-          "建议：粮仓" in shortage.get("text", "")
+    check("S34.5 insufficient wood shows the shortage wording from buildingShortage and disables the woodcutter advice button",
+          "建议：劈柴场" in shortage.get("text", "")
           and "可用木材还差" in shortage.get("text", "")
           and any(ch.isdigit() for ch in shortage.get("text", "").split("可用木材还差", 1)[1])
-          and shortage.get("adviceAttr") == "granary" and shortage.get("btnMode") == "granary"
+          and shortage.get("adviceAttr") == "woodcutter" and shortage.get("btnMode") == "woodcutter"
           and shortage.get("disabled") is True, shortage)
-    page.locator('#taskHud [data-build-advice="granary"]').click(force=True, timeout=5000)
+    page.locator('#taskHud [data-build-advice="woodcutter"]').click(force=True, timeout=5000)
     check("S34.5b a disabled advice button cannot enter placement while wood is short",
-          page.evaluate("() => window.__frost.mode") != "granary",
+          page.evaluate("() => window.__frost.mode") != "woodcutter",
           page.evaluate("() => window.__frost.mode"))
     page.evaluate(r"""() => {
       const F = window.__frost;
       F.resources.wood = 300;
       F.refreshHUD();
     }""")
-    page.locator('#taskHud [data-build-advice="granary"]').click(timeout=5000)
-    check("S34.5c once wood is available the advice button enters granary placement again",
-          page.evaluate("() => window.__frost.mode") == "granary",
+    page.locator('#taskHud [data-build-advice="woodcutter"]').click(timeout=5000)
+    check("S34.5c once wood is available the advice button enters woodcutter placement again",
+          page.evaluate("() => window.__frost.mode") == "woodcutter",
           page.evaluate("() => window.__frost.mode"))
     page.evaluate("() => window.__frost.setMode('select')")
 
@@ -231,11 +231,11 @@ def scenario(pw, url):
     mobile = mpage.evaluate(HUD_JS)
     mb = mobile.get("box") or {}
     mc = mobile.get("card") or {}
-    print("  mobile low food:", {k: mobile.get(k) for k in ("title", "btnMode", "warns", "box", "card", "doc", "hitSelf")})
+    print("  mobile low food:", {k: mobile.get(k) for k in ("guide", "stagePresent", "btnMode", "warns", "box", "card", "doc", "hitSelf")})
     check("S34.7 mobile HUD shows advice and low-food warning inside 360x740 without horizontal overflow",
           mobile_before.get("exists") and not mobile_before.get("hidden")
-          and mobile_before.get("adviceAttr") == "house"
-          and mobile.get("title") == "📜 1/4 · 站稳脚跟"
+          and mobile_before.get("adviceAttr") == "house" and mobile.get("guide") is True
+          and mobile.get("stagePresent") is False
           and mobile.get("adviceAttr") == "house" and mobile.get("btnMode") == "house"
           and len(mobile.get("warns", [])) == 1
           and "存粮告急" in mobile["warns"][0]["text"]

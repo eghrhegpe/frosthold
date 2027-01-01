@@ -19,7 +19,7 @@ check('old explicit zero stays zero on load, save, and re-open',()=>{
 check('missing, null, and invalid old inventory fields do not produce resources',()=>{
  for(const modify of [r=>{delete r.tools;delete r.stone;},r=>{r.tools=null;r.stone=null;},r=>{r.tools='bad';r.stone='bad';},r=>{r.tools=-3;r.stone=-2;}]){
   const a=loadWith(modify);assert.deepEqual([a.sim.resources.stone,a.sim.resources.tools],[0,0]);assert.equal(a.api.observe().tools.mult,.65);
-  const before=JSON.stringify(a.api.observe().resources),site=a.api.sites('stoneHouse',1)[0];a.sim.p2.buildSequence.setEnabled(false);
+  const before=JSON.stringify(a.api.observe().resources),site=a.api.sites('stoneHouse',1)[0];
   const receipt=a.api.execute({type:'build',building:'stoneHouse',x:site[0],z:site[1],rot:site[2]});assert.equal(receipt.ok,false);assert.equal(JSON.stringify(a.api.observe().resources),before);
  }
 });

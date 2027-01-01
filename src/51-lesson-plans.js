@@ -4,6 +4,21 @@ const TUTORIAL_CATEGORY_LABELS={food:'粮食安全',housing:'住房',fuel:'冬�
 const TUTORIAL_QUERY_OFF=/(?:^|[?&])tutorial=0(?:&|$)/.test(typeof location!=='undefined'&&location.search||'');
 let tutorialState={enabled:!TUTORIAL_QUERY_OFF,skipped:{},known:{},stallSince:null,overrides:{copy:{},priority:{},disabled:{}}};
 function tutorialReset(){tutorialState={enabled:!TUTORIAL_QUERY_OFF,skipped:{},known:{},stallSince:null,overrides:{copy:{},priority:{},disabled:{}}};}
+function tutorialSnapshot(){
+ return {enabled:tutorialState.enabled!==false,
+  skipped:Object.keys(tutorialState.skipped).filter(k=>tutorialState.skipped[k]).sort(),
+  known:Object.keys(tutorialState.known).filter(k=>tutorialState.known[k]).sort()};
+}
+function tutorialApplySaved(data){
+ if(!data||typeof data!=='object')return false;
+ const ids=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.keys(v).filter(k=>v[k]):[]);
+ const skipped={},known={};
+ for(const id of ids(data.skipped??data.dismissedGoals))if(typeof id==='string'&&id)skipped[id]=true;
+ for(const id of ids(data.known??data.acknowledgedGoals))if(typeof id==='string'&&id)known[id]=true;
+ tutorialState.enabled=data.enabled!==false;
+ tutorialState.skipped=skipped;tutorialState.known=known;tutorialState.stallSince=null;
+ return true;
+}
 function tutorialSetGoalCopy(id,text){if(!id)return false;if(text==null)delete tutorialState.overrides.copy[id];else tutorialState.overrides.copy[id]=String(text);return true;}
 function tutorialSetGoalPriority(id,priority){if(!id)return false;if(priority==null)delete tutorialState.overrides.priority[id];else tutorialState.overrides.priority[id]=Number(priority);return true;}
 function tutorialSetGoalEnabled(id,enabled){if(!id)return false;if(enabled)delete tutorialState.overrides.disabled[id];else tutorialState.overrides.disabled[id]=true;return true;}
@@ -15,8 +30,8 @@ function tutorialRestore(){tutorialState.skipped={};}
 
 function tutorialCtx(){
  const list=(type,complete=false)=>buildings.filter(b=>b&&!b.removed&&b.type===type&&(!complete||b.progress>=1));
- const stage=typeof buildSeqState==='function'?buildSeqState():{index:0,unlocked:[],next:null};
  const acreage=typeof lessonAcreage==='function'?lessonAcreage():{minimum:0,short:0,need:0};
+ const toolsIndustry=typeof industryInfer==='function'?industryInfer('tools'):null;
  const fuelStock=typeof firewoodHousingStock==='function'?firewoodHousingStock():(resources.firewood||0);
  const fuelTarget=typeof lessonFuelTarget==='function'?lessonFuelTarget():0;
  const toolNeed=typeof lessonToolNeed==='function'?lessonToolNeed():0;
@@ -25,7 +40,7 @@ function tutorialCtx(){
  for(const b of buildings)if(b&&!b.removed&&b.type)byType[b.type]=(byType[b.type]||0)+1;
  return {byType,pop:villagers.length,cap:popCap(),houses:byType.house||0,gather:byType.gather||0,woodcutters:byType.woodcutter||0,
   lumber:byType.lumber||0,granaries:(byType.granary||0)+(byType.barn||0),mills:byType.mill||0,mines:byType.mine||0,blacksmiths:byType.blacksmith||0,
-  plots:buildings.filter(b=>b&&b.type==='plot'&&!b.removed).length,acreage,stage,
+  plots:buildings.filter(b=>b&&b.type==='plot'&&!b.removed).length,acreage,toolsIndustry,
   food:resources.food,foodSeconds:seconds,stone:resources.stone,wood:resources.wood,tools:resources.tools,toolNeed,
   fuelStock,fuelTarget,fuelShort:Math.max(0,fuelTarget-fuelStock),seasonIndex};
 }
@@ -55,14 +70,18 @@ const lessonPlans=[
   priority:ctx=>ctx.lumber>=2?-Infinity:(ctx.wood<40?52:28),done:ctx=>ctx.lumber>=2},
  {id:'quarry',category:'industry',action:'quarry',kind:'building',title:'采石备料',note:ctx=>'没有初始石料。优先开凿地表岩石并等石料实际入库；当前待建产业还差 '+Math.max(0,lessonStoneNeed()-ctx.stone)+' 石料。',
   priority:ctx=>ctx.stone<lessonStoneNeed()?(ctx.stone===0?74:36):-Infinity,done:ctx=>ctx.stone>=lessonStoneNeed()},
- {id:'granary',category:'industry',type:'granary',count:1,kind:'building',title:'建粮仓',note:'储藏与加工阶段先用粮仓扩大仓储，再按口粮余量决定要不要建水磨。',
-  priority:ctx=>ctx.stage.index>=1&&ctx.granaries<1?68:-Infinity,done:ctx=>ctx.granaries>=1},
+ {id:'granary',category:'industry',type:'granary',count:1,kind:'building',title:'建粮仓',note:'粮仓扩大本仓储存，按口粮余量决定要不要继续建水磨；没有粮仓也能先建其他生产建筑。',
+  priority:ctx=>ctx.granaries<1&&ctx.food>=30&&(ctx.gather>=1||ctx.houses>=1)?68:-Infinity,done:ctx=>ctx.granaries>=1},
  {id:'water',category:'industry',type:'mill',count:1,kind:'building',title:'在近岸建水磨（可选）',note:'原粮可以直接吃；有余粮时再考虑水磨磨粉 → 面包房烤面包，这是净增口粮的可选链，不做也不影响挑战通关。',
-  priority:ctx=>ctx.stage.index>=1&&ctx.granaries>=1&&ctx.mills<1?42:-Infinity,done:ctx=>ctx.mills>=1},
- {id:'iron',category:'tools',type:'mine',count:1,kind:'building',title:'建矿场采铁',note:'采集铁矿，为工具提供原料；工具不足会拖慢所有岗位。',
-  priority:ctx=>ctx.stage.unlocked.has('mine')&&ctx.mines<1?(ctx.tools<ctx.toolNeed?86:40):-Infinity,done:ctx=>ctx.mines>=1},
- {id:'smith',category:'tools',type:'blacksmith',count:1,kind:'building',title:'建铁匠铺',note:'从矿石和木材锻造工具；先看工具覆盖是否低于岗位需求。',
-  priority:ctx=>ctx.stage.unlocked.has('blacksmith')&&ctx.blacksmiths<1?(ctx.tools<ctx.toolNeed?90:42):-Infinity,done:ctx=>ctx.blacksmiths>=1},
+  priority:ctx=>ctx.granaries>=1&&ctx.mills<1&&ctx.food>=30?42:-Infinity,done:ctx=>ctx.mills>=1},
+ {id:'iron',category:'tools',type:'mine',count:1,kind:'building',title:'建矿场采铁',note:'按工具产业缺口推导：只有原料库存不足且缺矿场时才推荐；已有矿石库存不会强制先建矿场。',
+  priority:ctx=>ctx.mines<1&&ctx.toolsIndustry?.bottlenecks?.some(b=>b.resource==='ore'&&b.building==='mine')?86:-Infinity,done:ctx=>ctx.mines>=1},
+ {id:'smith',category:'tools',type:'blacksmith',count:1,kind:'building',title:'建铁匠铺',note:'从矿石和木材锻造工具；只有工具缺口且缺少铁匠铺时才推荐。',
+  priority:ctx=>ctx.blacksmiths<1&&ctx.toolsIndustry?.bottlenecks?.some(b=>b.building==='blacksmith'&&b.kind==='building_missing')?90:-Infinity,done:ctx=>ctx.blacksmiths>=1},
+ {id:'tool_advice',category:'knowledge',kind:'knowledge',title:ctx=>{const b=ctx.toolsIndustry?.bottlenecks?.[0];return b?'工具供应提示：'+b.message:'工具供应状态';},
+  note:ctx=>{const r=ctx.toolsIndustry?.recommendations||[];return r.length?'可按需要处理：'+r.map(x=>(buildingDefs[x.building]?.label||x.resource||x.kind)).filter((v,i,a)=>a.indexOf(v)===i).join('、'):'当前工具库存与岗位可满足需求。';},
+  priority:ctx=>ctx.toolsIndustry?.bottlenecks?.some(b=>['worker_shortage','in_transit','target_limit','capacity_shortage','raw_shortage'].includes(b.kind))?70:-Infinity,
+  done:ctx=>!!tutorialState.known.tool_advice||!(ctx.toolsIndustry?.bottlenecks?.length)},
  {id:'winter_check',category:'knowledge',kind:'knowledge',title:'冬季取暖要提前备柴',note:'每批 2 木换 4 柴；入秋后检查住宅柴垛是否接近目标。',
   priority:ctx=>ctx.seasonIndex>=1&&ctx.woodcutters>=1&&ctx.fuelShort>4?76:-Infinity,
   done:ctx=>!!tutorialState.known.winter_check||(ctx.woodcutters>=1&&ctx.seasonIndex>=2&&ctx.fuelShort<=4),keepKnown:true}

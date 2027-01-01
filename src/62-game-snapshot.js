@@ -79,7 +79,6 @@ function gameSnapshotCaptureRuntime(){
    homeSpotCursor:Number.isFinite(homeSpotCursor)?homeSpotCursor:0,
    nextVillagerSlot:Number.isFinite(_nextVillagerSlot)?_nextVillagerSlot:0,
    spotsVersion:Number.isFinite(_spotsVersion)?_spotsVersion:0,
-   buildSeqDisabled:!!buildSeqDisabled,buildSeqUnlockedAll:!!buildSeqUnlockedAll,buildSeqSeenStage:Number.isFinite(buildSeqSeenStage)?buildSeqSeenStage:-1,
    lessonPaused:!!lessonPaused,lessonStopAt:lessonStopAt??null,lessonStopped:!!lessonStopped,lessonRecap:!!lessonRecap,
   },
  };
@@ -209,7 +208,6 @@ function gameSnapshotApplyRuntime(root,rt){
  if(Number.isFinite(t.nextVillagerSlot))_nextVillagerSlot=t.nextVillagerSlot;
  if(Number.isFinite(t.spotsVersion))_spotsVersion=t.spotsVersion;
  _homeSpotsCache=null;_homeSpotsKey='';_freeHomeSpots=null;_freeHomeSpotsKey='';
- buildSeqDisabled=!!t.buildSeqDisabled;buildSeqUnlockedAll=!!t.buildSeqUnlockedAll;if(Number.isFinite(t.buildSeqSeenStage))buildSeqSeenStage=t.buildSeqSeenStage;buildSeqSig='';
  lessonPaused=!!t.lessonPaused;lessonStopAt=t.lessonStopAt??null;lessonStopped=!!t.lessonStopped;lessonRecap=!!t.lessonRecap;
  // 5) loadOnce 阶段 3 的 spawnVillager 会消耗 rnd() 初始化外观相位/等待；快照的 RNG 恢复必须以快照值为最终真源。
  seed=root.state.rngState>>>0;

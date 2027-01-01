@@ -28,7 +28,6 @@ def scenario(pw, url):
     }""")
     ui = page.evaluate(r"""() => {
       const F = window.__frost;
-      F.p2.buildSequence.unlockAll(true); F.refreshHUD();
       F.resources.wood = 200; F.resources.stone = 100;
       const panel = document.getElementById('pagePanel');
       if (!panel.classList.contains('open')) panel.classList.add('open');
@@ -48,8 +47,9 @@ def scenario(pw, url):
               kindBakery: F.p2.food.kindFor({job:{type:'bakery'}})};
     }""")
     print("  initial:", init, "\n  ui:", ui)
-    check("S36.1 未解锁阶段 2「储藏与加工」时农业分类卡片锁定；解锁后面包房卡片可点进入放置模式并关闭面板（p2.food.kindFor=bakery→bread）",
-          init["disabled"] is True and init["stageLocked"] == "1" and "第 2 阶段解锁" in (init["text"] or "")
+    check("S36.1 开局石料不足时面包房卡片只按真实短缺禁用且无阶段锁字段；补足资源后可点进入放置模式并关闭面板（p2.food.kindFor=bakery→bread）",
+          init["disabled"] is True and init["stageLocked"] is None and "阶段" not in (init["text"] or "")
+          and "石料" in (init["text"] or "")
           and ui["cardText"] is not None and "面包房" in ui["cardText"] and "30 木材" in ui["cardText"] and "12 石料" in ui["cardText"]
           and ui["disabled"] is False and ui["mode"] == "bakery" and ui["closed"] is True
           and ui["isProd"] and ui["hasDesc"] and ui["kindBakery"] == "bread",

@@ -181,6 +181,8 @@ function grindGrain(v,b){
  return false;
 }
 // 周期/批量随工种定义登记：45 状态机读 rule.cycle，避免 5s/12s 写在 AI 里。
+buildingDefs.mill.recipe={inputs:{grain:GRAIN_PROCESS.waterBatch},outputs:{flour:GRAIN_PROCESS.waterBatch}};
+buildingDefs.hall.recipe={inputs:{grain:GRAIN_PROCESS.handBatch},outputs:{flour:GRAIN_PROCESS.handBatch}};
 p2.jobs.mill={stockKey:'flour',work:grindGrain,cycle:GRAIN_PROCESS.waterCycle,batch:GRAIN_PROCESS.waterBatch,buffer:GRAIN_PROCESS.waterInputBuffer,outputWait:GRAIN_PROCESS.waterOutputWait};
 p2.jobs.hall={stockKey:'flour',work:grindGrain,cycle:GRAIN_PROCESS.handCycle,batch:GRAIN_PROCESS.handBatch};
 p2.pages.productionTypes.push('mill');
