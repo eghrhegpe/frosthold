@@ -150,8 +150,8 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 | 项目 | 结果 |
 |---|---|
 | `node build.mjs` | 通过，产物含 `src/61-game-api.js` |
-| `node tests/game-api.mjs` | **22/22 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行含 setActive 双目标、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致、GA15 选址缓存失效与整图直接扫描一致、GA16 森林种植使选址缓存失效、GA17 玩家 UI 无绕过 GameAPI 的生产写操作、GA18 buildArea 与逐格 build 完整状态等价、GA19 buildArea 全局限制/批内 shortage/全失败零副作用、GA20 中期地面批次/施工队列/失败码优先级、GA21 24 组确定性差分随机、GA22 CLI 反向矩形/失败不写账本/buildingType 别名） |
-| `node tests/core.mjs` | 合并前基线（19dbb08）**521/521 passed**（420 fresh sims，180.6s）；合并远端 `5e9d6eb` 起始石料/工具清零后 **502/520**（18 项旧断言/golden 尚未同步，与 buildArea 无关；GA 与 S42/S43/S44 均全过） |
+| `node tests/game-api.mjs` | **23/23 passed**（GA1–GA7 原有 + GA8 动作目录完整/可执行含 setActive 双目标、GA9 拒绝零副作用、GA10 legalActions/execute 一致含无选址、GA11 资源账本不变量、GA12 批量部分成功、GA13 完整存档连续/分段一致、GA14 浏览器底层入口与 API 一致、GA15 选址缓存失效与整图直接扫描一致、GA16 森林种植使选址缓存失效、GA17 玩家 UI 无绕过 GameAPI 的生产写操作、GA18 buildArea 与逐格 build 完整状态等价、GA19 buildArea 全局限制/批内 shortage/全失败零副作用、GA20 中期地面批次/施工队列/失败码优先级、GA21 40 组全建筑类型确定性差分、GA22 CLI 反向矩形/失败不写账本/buildingType 别名、GA23 石基住宅变体等价） |
+| `node tests/core.mjs` | **526/526 passed**（424 fresh sims，169.5s；含上游 `bdb049e`/`f93ec64` 零资源合同修复与 `a97a27e` 统一拆除） |
 | `node tests/economy-conservation.mjs` | **12/12 passed** |
 | `node tests/persistence-robustness.mjs` | **14/14 passed** |
 | `node tests/persistence-building-id.mjs` | **18/18 passed** |
@@ -168,6 +168,7 @@ node experiments/autonomous-5-11.mjs --seeds=11,23,37 --years=5 --json > /tmp/au
 | `python3 tests/audit.py frosthold-threejs.html s42` | **14/14 passed**：真实拖拽连片耕地只调用 `buildArea`（9+4 格）；提交后仍保留 `plot` 模式与下一次预览；单座建筑放下后模式保留且预览恢复可见、可连续建造；CLI `buildarea`/`build` observe 与原生存档一致 |
 | `python3 tests/audit.py frosthold-threejs.html s43` | **10/10 passed**：部分合法/全红格矩形预览与跳过提示、全红不调用 GameAPI、模式保留、全红后继续建 1 格 |
 | `python3 tests/audit.py frosthold-threejs.html s44` | **7/7 passed**：移动端真实触屏两角点选、确认经 `buildArea` 建 4 格、模式保留、再点地图恢复预览并继续建下一格 |
+| `python3 tests/audit.py frosthold-threejs.html s37 s38 s40 s42 s43 s44 s45` | 测试收敛后合跑 **63/63 passed**；CLI/重放/存档归一化/建造卡片与投影辅助统一在 `tests/audit.py`，断言不变 |
 | `node experiments/village-depth.mjs --seeds=11,23 --years=1 --json`、`five-village-experience.mjs` 同参数 | 通过：不同种子生成不同地图与年度结果，loader 不再统一落回默认种子 |
 
 ## 未解决风险

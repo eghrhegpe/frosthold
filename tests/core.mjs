@@ -98,7 +98,7 @@ globalThis.__sim = {
 rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,plantRectangle,plotRectangle,seedBuild, rebuildPlots, groupWorkers, findPath, travelCost, cropOffsets, clearDropFootprint, groundLots, dropMeshes, finishLot, reservedFood, storedFood, storedFlour, totalFlour, readyFoodReserve, millableGrain, cropStage, workOptions, pileSlot, sendVillager, stockpileApproach, workTool, walkingLane, buildingApproach, siteApproach, walkable, HALF, adjustStaff, setFieldAuto, toggleReserve, jobPriority, jobLimit, totalGrain, readyWorker, ledger, cropDefinitions, fieldCropId, sowBed,
   GRAIN_PROCESS,leaveLot,reserveFoodStore,reserveLot,offerMillSupply,grindGrain,handmillDemand,flourBufferTarget,activeBakeryExists,canInterrupt,harvestRecallAllowed,chooseIdleTask,
   buildingInputRoom,buildingInputTotal,buildingUnclaimedOutput,offerBuildingInputLot,ensureBuildingInputs,buildingWantsInputSupply,offerBuildingInputSupply,residentialFuelWants,residentialFuelTarget,residentialFuelCapacity,residentialFuelSummary,offerResidentialFuelSupply,buildingCanTakeGlobalInput,firewoodHousingStock,firewoodHousingReserve,isResidentialHeatBuilding,
-  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},get roadJobs(){return roadJobs},cancelRoadJobAt,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
+  lessonFlow,lessonCropEta,lessonAdvice,foodHorizon,lessonSettlement,lessonPlans,lessonPlanDone,lessonOrder,get lesson(){return lesson},get spatialDiagnostics(){return worldSpatialDiagnostics},get roadJobs(){return roadJobs},cancelRoadJobAt,demolishTilesQuote,applyDemolishTiles,removeRoadTile,roadDemolishRefund,demolishBuildingCore,buildingDemolishWoodRefund,saveSlot,reservedWood,buildingShortage,storageRoom,lessonGoals,lessonFuelTarget,forestTrees,forageTicket,
   attachChallengeTask,detachChallengeTask,lessonSpot,get challengeActive(){return first30},
   almanacAccept,
   lessonDelayWater,lessonPending,lessonNextStop,lessonRunToNext,lessonReceipt,lessonWatch,lessonAcreage,lessonFieldCells,plotOutlook,lessonBook,lessonMillReport,lessonMillRoute,lessonRouteText,lessonJobOpen,lessonToolNeed,releaseVillager,
@@ -114,6 +114,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,reservedWood,pla
   get seasonIndex(){return seasonIndex}, set seasonIndex(v){seasonIndex=v}, get seasonTime(){return seasonTime}, set seasonTime(v){seasonTime=v},
   get raid(){return raid}, get raidTimer(){return raidTimer}, set raidTimer(v){raidTimer=v},
   get mode(){return mode},
+  get statusText(){return document.getElementById('status').textContent||''},
   get selected(){return selected},
   get popTimer(){return popTimer}, set popTimer(v){popTimer=v}, get year(){return year}, set year(v){year=v},
   get savedRaw(){return localStorage.getItem(saveSlot)}, set savedRaw(v){localStorage.setItem(saveSlot,v)},
@@ -878,7 +879,7 @@ const sim0 = boot(); simCount++;
  const items=sim0.quickItems('land');
  const road=items.find(i=>i.key==='road'), clearing=items.find(i=>i.key==='clearing');
  check('Land tools have distinct icons, labels and current totals',
-  new Set(items.map(i=>i.icon)).size===4&&items.every(i=>i.label&&Number.isInteger(i.value)));
+  new Set(items.map(i=>i.icon)).size===5&&items.every(i=>i.label&&Number.isInteger(i.value))&&items.some(i=>i.key==='demolish'&&i.actions.includes('data-mode="demolish"')));
  check('Reading road costs and action leaves the map in select mode',
   road.detail.includes('每格 2 木材')&&road.actions.includes('data-mode="road"')&&sim0.mode==='select');
  check('Land tools expose logging and mixed clearing',clearing.actions.includes('data-mode="fell"')&&clearing.actions.includes('data-mode="clearLand"'));
@@ -6594,6 +6595,69 @@ simCount+=8;
   check('T67.2 部分取消桥梁施工：水面桥格退还 6 木材而保留相邻陆地道路施工，再取消其余格后木材回到 60、无残留工地',
     valid&&route.length===3&&ok&&bridgeCancel&&bridgeRefund&&allBack,
     {valid,route:route.map(t=>[t.x,t.z]),ok,before,bridgeCancel,bridgeRefund,landCancel,allBack,wood:sim.resources.wood,jobs:sim.roadJobs.length});
+}
+
+// ---- T68 统一拆除规划：一次清理建筑、在建/完工道路、树木与岩石，按规则回收并排队清障 ----
+{
+  const sim=boot(); simCount++;
+  for(const b of sim.buildings)b.active=false;
+  sim.fast(1);
+  sim.resources.wood=100;
+  const road=sim.grid.find(t=>t.road&&t.type==='grass'&&!t.bridge&&!t.build);
+  const spot=firstSpot(sim,'house');
+  if(spot)sim.seedBuild('house',spot[0],spot[1]);
+  const house=sim.buildings.at(-1),houseTiles=house?sim.grid.filter(t=>t.build===house):[];
+  const rock=sim.grid.find(t=>t.type==='rock'&&!t.build&&!t.road&&!t.roadSite&&!sim.excavations.some(q=>q.t===t));
+  let treeTile=null;
+  for(const tp of sim.treePositions){
+   if(tp.cell===undefined||sim.removedForest.has(tp.id)&&!sim.saplings.has(tp.id))continue;
+   const t=sim.grid[tp.cell];
+   if(!t||t===rock||t.build||t.road||t.roadSite||t.type==='water'||sim.excavations.some(q=>q.t===t))continue;
+   treeTile=t;break;
+  }
+  let pending=null;
+  for(const t of sim.grid){
+   if(!sim.roadLand(t)||t.road||t.build||t.roadSite||t.type!=='grass')continue;
+   const idx=t.z*sim.GRID_W+t.x;
+   if(sim.treePositions.some(p=>p.cell===idx&&(!sim.removedForest.has(p.id)||sim.saplings.has(p.id))))continue;
+   if(sim.pave([t])){pending=t;break}
+  }
+  const tiles=[road,...houseTiles,rock,treeTile,pending].filter(Boolean);
+  const q=sim.demolishTilesQuote(tiles);
+  const before=sim.resources.wood,diagBefore=sim.spatialDiagnostics.count;
+  const applied=sim.applyDemolishTiles(tiles);
+  const jobRock=rock&&sim.excavations.find(j=>j.t===rock),jobTree=treeTile&&sim.excavations.find(j=>j.t===treeTile);
+  const ok=!!road&&!!house&&!!rock&&!!treeTile&&!!pending&&houseTiles.length===4&&q.allowedBuildings.includes(house)&&q.doneRoads.includes(road)&&q.pendingRoads.includes(pending)&&q.clearJobs.has(rock)&&q.clearJobs.has(treeTile)&&q.clearJobs.size===sim.excavations.length&&q.clearJobs.size>=2&&q.blockedBuildings.length===0&&
+   applied&&!road.road&&!road.roadMesh&&!sim.buildings.includes(house)&&houseTiles.every(t=>!t.build)&&
+   !pending.road&&!pending.roadSite&&!sim.roadJobs.length&&!!jobRock&&!!jobTree&&sim.resources.wood===before+q.totalRefund&&
+   sim.spatialDiagnostics.count===diagBefore;
+  check('T68.1 统一拆除一次处理完工道路、建筑、在建道路、岩石与树木：按规则回收/退款、工地移除、树石排队清障且不产生空间冲突',
+    ok,{road:!!road,house:!!house,houseTiles:houseTiles.length,rock:!!rock,tree:!!treeTile,pending:!!pending,
+     q:{allowed:q.allowedBuildings.length,done:q.doneRoads.length,pending:q.pendingRoads.length,clear:q.clearJobs.size,totalRefund:q.totalRefund},
+     applied,wood:[before,sim.resources.wood],jobs:sim.excavations.map(j=>({x:j.t.x,z:j.t.z,trees:!!j.trees,stone:j.stone||0})),diag:[diagBefore,sim.spatialDiagnostics.count]});
+}
+{
+  const sim=boot(); simCount++;
+  const hall=sim.buildings.find(b=>b.type==='hall'),hallTiles=hall?sim.grid.filter(t=>t.build===hall):[];
+  const q=sim.demolishTilesQuote(hallTiles),before=sim.resources.wood;
+  const applied=sim.applyDemolishTiles(hallTiles);
+  check('T68.2 统一拆除跳过受保护建筑：框选议事厅被拒绝、建筑保留、木材不变且明确提示不能拆除',
+    hallTiles.length>0&&q.blockedBuildings.length===1&&q.blockedBuildings[0].why==='议事厅不能拆除'&&q.allowedBuildings.length===0&&
+    applied===false&&sim.buildings.includes(hall)&&hallTiles.every(t=>t.build===hall)&&sim.resources.wood===before&&
+    sim.statusText.includes('议事厅不能拆除'),
+    {blocked:q.blockedBuildings.map(x=>x.why),applied,wood:[before,sim.resources.wood],status:sim.statusText});
+}
+{
+  const sim=boot(); simCount++;
+  const hall=sim.buildings.find(b=>b.type==='hall'),hallTiles=hall?sim.grid.filter(t=>t.build===hall):[];
+  const road=sim.grid.find(t=>t.road&&t.type==='grass'&&!t.bridge&&!t.build);
+  const tiles=[road,...hallTiles].filter(Boolean);
+  const before=sim.resources.wood,q=sim.demolishTilesQuote(tiles),applied=sim.applyDemolishTiles(tiles);
+  check('T68.3 混合范围部分成功：同一矩形同时框选道路与议事厅时拆掉道路并跳过议事厅，结果消息分别列出',
+    !!road&&hallTiles.length>0&&q.allowedBuildings.length===0&&q.blockedBuildings.length===1&&q.doneRoads.includes(road)&&
+    applied===true&&!road.road&&!road.roadMesh&&sim.buildings.includes(hall)&&sim.resources.wood===before+1&&
+    sim.statusText.includes('拆除 1 格道路/桥梁（回收 1 木材）')&&sim.statusText.includes('跳过 1 处建筑（议事厅不能拆除）'),
+    {applied,wood:[before,sim.resources.wood],status:sim.statusText});
 }
 
 {

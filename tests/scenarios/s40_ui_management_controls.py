@@ -8,18 +8,8 @@ S38 覆盖 build/priority/pause/removal/work:haul；本场景补齐：
 准备阶段用 GameAPI 调同一真实建造/推进规则搭好木屋、劈柴场和两块农田，随后每个管理动作都由
 真实 DOM 点击触发，最后比较完整 observe() 投影与原生存档。场景编号顺延为 S40（S39 已被桥梁场景占用）。
 """
-import json, pathlib, subprocess
-from audit import check, open_game, launch
-
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-CLI = ROOT / "experiments" / "play-cli.mjs"
-
-
-def cli_json(*args):
-    r = subprocess.run(["node", str(CLI), *args], cwd=str(ROOT), capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError(f"CLI failed {args}: {r.stderr or r.stdout}")
-    return json.loads(r.stdout)
+from audit import (check, open_game, launch, cli_run, cli_json, stable_json, json_value_diff,
+                   capture_browser_state, normalize_saved, cli_replay_save)
 
 
 def legal_current(page, action_type, building_id=None, **extra):
@@ -141,16 +131,11 @@ def main(pw, url):
           {"before": cap_before, "after": cap_after})
     actions.append({"type": "setRoleCap", "role": "farm", "limit": cap_after})
 
-    browser = page.evaluate("""() => {
-      const F = window.__frost, api = window.GameAPI;
-      F.save();
-      return {obs: JSON.parse(JSON.stringify(api.observe())), saved: JSON.parse(localStorage.getItem(F.saveSlot))};
-    }""")
+    browser = capture_browser_state(page)
 
     # CLI 走同一准备与动作序列（新增 fieldauto/species 命令也在这里被真实调用）
     f = "/tmp/s40-cli.json"
-    cli_json("--file", f, "reset", ok=False) if False else None
-    subprocess.run(["node", str(CLI), "--file", f, "reset"], cwd=str(ROOT), capture_output=True, text=True)
+    cli_run("--file", f, "reset")
     cli_json("--file", f, "init", "--seed=11")
     if t0 > 1e-9:
         cli_json("--file", f, "advance", f"{t0:.2f}")
@@ -172,38 +157,15 @@ def main(pw, url):
         elif t == "setRoleCap": cli_json("--file", f, "rolecap", a["role"], str(a["limit"]))
         else: raise RuntimeError("unknown action " + t)
     cli_obs = cli_json("--file", f, "observe")["observation"]
-    same_obs = json.dumps(cli_obs, sort_keys=True, ensure_ascii=False) == json.dumps(browser["obs"], sort_keys=True, ensure_ascii=False)
-    obs_diff = []
-    if not same_obs:
-        for k in sorted(set(cli_obs) | set(browser["obs"])):
-            if json.dumps(cli_obs.get(k), sort_keys=True, ensure_ascii=False) != json.dumps(browser["obs"].get(k), sort_keys=True, ensure_ascii=False):
-                obs_diff.append({"key": k, "browser": browser["obs"].get(k), "cli": cli_obs.get(k)})
+    same_obs = stable_json(cli_obs) == stable_json(browser["obs"])
+    obs_diff = json_value_diff(browser["obs"], cli_obs, "browser", "cli")
     check("S40.11 浏览器真实管理控件动作与 CLI 完整 observe 投影一致", same_obs,
           {"actions": len(actions), "browserTime": browser["obs"]["time"], "cliTime": cli_obs["time"], "diff": obs_diff[:2]})
 
-    script = """import fs from 'node:fs';
-import { bootGame } from './experiments/game-api.mjs';
-const st = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
-const { sim, api } = bootGame(st.worldSeed ?? st.seed);
-for (const a of st.actions || []) {
-  const r = a.type === 'advance' ? api.advance(a.seconds) : api.execute(a);
-  if (!r.ok) throw new Error((a.type || 'action') + ': ' + r.error);
-}
-if (!sim.save()) throw new Error('save failed');
-console.log(sim.savedRaw);"""
-    r = subprocess.run(["node", "--input-type=module", "-e", script, f], cwd=str(ROOT), capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError("CLI save replay failed: " + (r.stderr or r.stdout))
-    cli_saved = json.loads(r.stdout)
-    bs, cs = dict(browser["saved"]), dict(cli_saved)
-    bs.pop("savedAt", None); cs.pop("savedAt", None)
-    bs.get("world", {}).pop("id", None); cs.get("world", {}).pop("id", None)
-    same_save = json.dumps(cs, sort_keys=True, ensure_ascii=False) == json.dumps(bs, sort_keys=True, ensure_ascii=False)
-    save_diff = []
-    if not same_save:
-        for k in sorted(set(bs) | set(cs)):
-            if json.dumps(bs.get(k), sort_keys=True, ensure_ascii=False) != json.dumps(cs.get(k), sort_keys=True, ensure_ascii=False):
-                save_diff.append(k)
+    cli_saved = cli_replay_save(f)
+    bs, cs = normalize_saved(browser["saved"]), normalize_saved(cli_saved)
+    same_save = stable_json(cs) == stable_json(bs)
+    save_diff = [d["key"] for d in json_value_diff(bs, cs, "browser", "cli")]
     check("S40.12 浏览器真实管理控件动作与 CLI 原生存档一致（忽略 savedAt/world.id）", same_save,
           {"diffKeys": save_diff[:5]})
     check("S40.13 浏览器无页面错误", len(errs) == 0, errs[:3])

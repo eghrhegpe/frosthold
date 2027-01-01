@@ -21,3 +21,12 @@
 ## 已验证及成本（bdb049e 基底，V1，历史与实测分开）
 
 选择器固定历史路径+真实临时 Git 项目负控 16/16，覆盖零赠料、独立经济石源、buildArea 失败优先级、道路回档、UI/纯文档、多场景、未知、重命名、未攒齐证据、失败/截断/损坏/配置与种子变化。实际最终冷 quick：selector 0.337s、budget 0.601s、zero-start 1.412s、economic quick 3.109s、labor-ledger 3.043s、challenge 1.446s，含构建约 10.242s（6组全部实际通过；非全量的性能替代）。此前 `5e9d6eb` 上的零启动候选完整 core 523/523、421 boot 217.827s；`0e70b0d` 的经济五年守恒 36/36、74.57s（旧合同），两者只是不同范围/版本的参考，不是 V1 当前完整重跑或同一测试集合的加速比。`--plan` 的耗时是保守估值，运行展示真实墙钟；不冒称测得子进程峰值内存，后续可独立画像。当前轮未执行新 full/release/真实浏览器，发布前必须执行正式入口。
+
+## 场景辅助复用约定（测试收敛）
+
+新增浏览器/CLI 场景时先复用 `tests/audit.py` 的模块级辅助，避免再复制一份 CLI 调用、存档重放或 UI 定位代码：
+
+- CLI 与等价比较：`cli_run`、`cli_json`、`stable_json`、`json_value_diff`、`capture_browser_state`、`normalize_saved`、`cli_replay_save`；
+- 建造/耕地真实 UI：`choose_build_card`、`project_tile`、`visible_sites`、`visible_site`、`install_api_call_log`、`api_call_log`、`placement_state`。
+
+`tests/scenarios/s37`（CLI 投影）、`s38`/`s40`（管理控件）、`s42`/`s43`/`s44`（buildArea 放置与预览）已统一使用这些辅助；场景文件只保留自己的操作序列、断言和证据。`tests/game-api.mjs` 内部同样集中了 `runCli`、`directSiteCount`、`findSpacedSites`、`unlockTestWorld`、`assertSameGameState`，新增 API 回归时不再复制选址扫描、解锁和完整状态比较。共享辅助不改变任何断言阈值或检查编号；场景独有的移动端 touch、检查面板操作仍留在各自场景。

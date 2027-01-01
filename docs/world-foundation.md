@@ -206,6 +206,14 @@ Task/Quest = attached to a World; observes state, defines goals/tutorial/score,
 - `tests/core.mjs`：T66.1（规划扣木、工地标记不可建造、施工中存读档进度、完工真实道路、默认存档不写空 `roadJobs`）、T66.2（待建桥不可通行、居民站岸施工、完工可通行）、T67.1（单格道路取消：存读档恢复后取消、原实例取消释放居民、退 2 木材、工地/`roadSite` 清除、可再建）、T67.2（桥梁与相邻陆地分别取消退款、无残留工地）；既有 pave 测试改为显式即时铺设或等待施工。`tests/snapshot.mjs` 新增 SN10 道路施工快照恢复与未来轨迹一致，并含主线 SN9 清障回档。
 - `tests/scenarios/s41_road_construction.py`：真实浏览器入口铺路，验证工地/施工中/完工三态、存档、快捷面板中在建道路列表与取消退款（S41.4）及无页面错误；输出 `tests/shots/s41-road-site.png`、`s41-road-work.png`、`s41-road-done.png`、`s41-road-cancel.png`。
 
+统一拆除规划（P5，本轮）：
+
+- 问题：此前道路没有拆除入口，建筑必须先点选开检查面板再确认拆除，树石又是另一套清障工具，大规模改规划需要逐格逐座处理。
+- `src/30-bootstrap-input.js`：把 `demolishSelected` 拆成 `demolitionBlockReason` / `buildingDemolishWoodRefund` / `demolishBuildingCore`，保留单座拆除原有提示（含仓库库存原文）、库存退回地面、未完工退回已送达木材、完工回收 35% 木材、民居容量守卫与床位改派；`demolishSelected` 与 GameAPI 单座拆除继续复用同一核心。
+- `src/31-placement.js`：`isRectangleTool/isAreaTool` 纳入 `demolish`；`demolishTilesQuote(tiles)` 汇总范围内可拆建筑、受保护建筑原因、待完工道路、已建成道路/桥、树石清障任务及预计回收；`applyDemolishTiles(tiles)` 按同一报价依次移除建筑、取消在建道路（释放居民并全额退还 2/6 木材）、拆除已建成道路/桥（退 50%：陆地 1、桥 3 木材，移除 `roadMesh`/`road`/`bridge` 标记），再重新计算树石清障并排队（复用已有清障任务）；议事厅、仍住人的民居、有库存的仓库跳过并返回原因；无实际变化返回 false 且不改状态。`clearingQuote` 新增可选 `clearedCells` 供预览精确忽略将被拆掉的建筑/道路占位（建筑占地内仍存活树苗/树木也计入清障预览，与执行后重新报价一致）。
+- UI：`src/69-mobile-tools.js` 土地快捷面板新增“拆除”项（计数为道路/在建道路 + 非议事厅建筑数），建造目录“基建”新增拆除卡片；`src/70-pages.js` 完整土地页新增“统一拆除”卡片；`src/template.html` 工具栏加拆除按钮；`describePlan` 中用绿色标可拆/可清障格、金色标岩石、红色标不可拆格或空地，并显示回收木材/清障数与跳过原因；`applyPlan` 接入 demolish 后保持规划模式可继续框选。
+- 测试：`tests/core.mjs` 新增 T68.1（完工道路 + 建筑 + 在建道路 + 岩石 + 树木同一矩形一次处理，回收/退款总计 11 木材、树石排入清障、空间冲突不新增）、T68.2（框选议事厅被拒且保留）、T68.3（道路与议事厅同框时拆道路并跳过议事厅）；`tests/scenarios/s45_unified_demolish.py` 4 项覆盖快捷入口、真实鼠标拖拽拆 2 格道路回收 2 木材、框选议事厅被拒与无页面错误，截图 `tests/shots/s45-demolish-panel.png`、`s45-demolish.png`。
+
 可变地图尺寸与兼容占位清理（P2，本轮）：
 
 - `src/00-scenario.js`：宽高常量与校验、`parseStoredWorld` 尺寸校验、`WORLD_BOOT` 解析 `w/h/size`、`consumeFreshBootQuery` 清理尺寸参数、世界目录宽高护栏与默认值。
@@ -259,15 +267,23 @@ P4（道路施工实体化、清障复用与取消施工）实测（2027-01-01�
 - 浏览器：`s39_bridges.py` 4/4、`s41_road_construction.py` **5/5**、主线 `s42_build_area_placement.py` 14/14 PASS；已人工查看 `s41-road-site/work/done/cancel.png`：工地金色垫/角桩、居民锤击施工、完工棕色路面，以及快捷面板中“在建道路 1 格 (6,0) 0% · 等待空闲居民”和“取消 (6,0) 退 2 木”按钮均清晰可辨。
 - 全量隔离审计：**305/306 passed; 1 failed**（601.6s）；唯一失败为高并发负载下已知偶发的 `S25.1`（fresh boot 时 `resources.almanac` 回填检查，重负载窗口期间出现），无并发单独复跑 `s25` **10/10 passed**；S11 道路点击断言为“扣 2 木材生成工地、空闲居民施工后成为真实道路”，S41 覆盖取消，S42 覆盖批量耕地，其余全量通过。
 
+P5（统一拆除规划）实测（2027-01-01，`exp/world-dimensions` 工作树，已变基到 `origin/main` `e839a0b`，含 `bdb049e` 零资源开局契约修复、buildArea 场景 S43/S44 与 GA20–GA22）：
+
+- `node build.mjs --check`：82 个模块，822,596 字节，与 src 一致。
+- `node tests/core.mjs`：**526/526 passed**（233,970 ms，booted 424 fresh sims），新增 T68.1/T68.2/T68.3 全 PASS（T68.1 实测预览清障 3 格，含建筑占地内 1 棵树，与实际排队一致；回收/退款 11 木材；空间冲突 0→0）。
+- 其他 Node 回归：`--lesson30` PASS；`snapshot` 10/10、`game-api` **23/23**、`persistence-robustness` 14/14、`save-reliability` 15/15、`economy-conservation` **37/37**、`material-conservation` 27/27、`persistence-building-id` 18/18、`site-work` OK、`labor-ledger` OK；`check_align` 31 ok / 0 bad；`budget` 3/3（26 个场景，编号 19–45，无撞号）。
+- 本提交相关浏览器：统一拆除场景因主线已占用 S43/S44 改号为 `s45_unified_demolish.py`，**4/4 PASS**（土地快捷面板“拆除”入口、真实鼠标拖拽拆 2 格道路回收 2 木材、框选议事厅被拒、无页面错误）；`tests/shots/s45-demolish-panel.png`、`s45-demolish.png` 已人工查看。
+- 主线既有遗留（与本轮拆除改动无关，工作日志保留）：`--longrun` 的 T62 1/5/10 因自存档投影 `loadDiffs` 失败（字段为 `deliveryWorkers.length` / `materialsInTransit` / `staffLimit`，属工地配送与岗位上限投影，本提交未改读档/调度）；`verify_family_r4.mjs` 失败；全量隔离审计 **320/328 passed**（635.2s），失败为 `S2.8`、`S10.2`、`S12.2`、`S12.3`、`S21.4`、`S23.1`、`S25.1`、`S29.1b`；其中 `S25.1` 为高并发下已知偶发，无并发单跑 `s25` **10/10 passed**；`S43` 10/10、`S44` 7/7、`S45` 4/4 通过。
+
 P1 合并基线（保留记录，2026-12-31）：core 477/477、longrun 1/5/10 PASS、lesson30 PASS、persistence-robustness 14/14、save-reliability 15/15、economy-conservation 12/12、material-conservation 27/27、check_align 31/0、verify_* 10 个通过、浏览器回归全 PASS、audit 254/254。
 
 ## 8. 剩余风险与待办
 
-1. 空间规则对旧存档中的既有重叠不做强制清理，只新增只读诊断并在总览/快捷面板提示；新放置/旋转/铺路仍由同一张表禁止新重叠。桥梁已按道路跨水实现（水面 6 木材、需两端连通、存读档区分新桥与旧档穿水冲突）；当前没有独立拆桥/改道操作，也没有河流地形生成，桥梁主要作为池塘拐角/被阻断岸边之外的替代通路。
+1. 空间规则对旧存档中的既有重叠不做强制清理，只新增只读诊断并在总览/快捷面板提示；新放置/旋转/铺路仍由同一张表禁止新重叠。桥梁已按道路跨水实现（水面 6 木材、需两端连通、存读档区分新桥与旧档穿水冲突）；桥梁/道路现已可通过统一拆除规划批量移除（回收 50%），当前没有单独改道/重建桥型操作，也没有河流地形生成，桥梁主要作为池塘拐角/被阻断岸边之外的替代通路。
 2. 旧挑战槽迁移是“统一槽为空时一次性只读迁移”；若用户先用统一槽开了新世界，再打开 `?first30` 只会在新世界附加任务，不会加载旧挑战世界（符合“新建与加载分离”的约定，但旧世界需在统一槽为空时迁移）。
 3. 挑战目标/金色数值已按统一基线重标定：取消工具订单后工具自然补到岗位容量，`challenge_golden.json` 中 seeds 3/11/19 的结果已更新；后续若重新设计教学任务目标，需要再次评估 `won/challenge` 判定与 UI 文案。
 4. 多世界目前只在浏览器 localStorage 内管理，不提供世界重命名、导入/导出或跨设备同步；切换世界通过整页刷新完成，因此同一浏览器多标签页同时玩不同世界仍可能互相覆盖存档，后续如需多标签并发需增加存储锁或独立槽位直接加载。
 5. 可变地图尺寸当前限制为宽、高各自 18~36 的整数（单图最多 36×36=1296 格）；默认 22×22 保持旧种子/存档完全一致。若未来要支持更小/更大或非整数尺寸，需要同步放宽初始布局最小空间与性能预算（地形/树实例/寻路规模）。
 6. 当前 `?new=1` 对已有统一档是闭锁保护，直链尺寸非法同样闭锁且不创建记录；只有显式 `newWorld()` / `resetCurrentWorld()` 会归档并清空统一槽后导航；如果后续增加从其它页面直接拼 URL 新建世界的入口，必须走同一生命周期函数，不能绕过归档/闭锁直接清槽。
 7. 本轮已完成 P3 桥梁。后续可选方向：多世界导入/导出与重命名、多标签存档锁、桥梁拆除/独立桥型与河流地形；当前继续冻结经济规则，不重写模拟引擎。兼容占位 `scenarioRun` / `teachingReliefActive` / `lessonProtected` 已删除。
-8. 道路施工（P4）目前排在空闲任务的搬运/补料之后，劳动力长期被生产/搬运占满时铺路会一直等待；现已提供在建道路的进度列表与取消退款（快捷面板道路项和完整土地页均可操作，陆地退 2、桥退 6，共用清障任务继续完成），但没有拆已完工道路/改道操作，也没有 GameAPI 铺路或取消动作。`pave(path, true)` 即时入口保留给旧测试准备与脚本，正式 UI 铺路均走施工任务。
+8. 道路施工（P4）目前排在空闲任务的搬运/补料之后，劳动力长期被生产/搬运占满时铺路会一直等待；现已提供在建道路的进度列表与取消退款（陆地退 2、桥退 6，共用清障任务继续完成）。统一拆除（P5）已可从规划页矩形拆除树木/岩石（派工清障）、在建道路（全额退）、已建成道路/桥（回收 50%）与建筑（单座核心同规则：未完工退已送木材、完工回收 35%，受保护建筑跳过），但拆除尚不支持单步撤销；GameAPI 仍只有单座 `demolish`，没有批量拆除/铺路/拆路动作；`pave(path, true)` 即时入口保留给旧测试准备与脚本，正式 UI 铺路均走施工任务。

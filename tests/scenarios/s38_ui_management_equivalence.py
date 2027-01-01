@@ -6,65 +6,9 @@
 - 建筑管理页切换自动搬运；
 CLI 侧执行同一动作序列，比较完整 observe() 投影与去掉随机字段后的存档。
 """
-import json, pathlib, subprocess
-from audit import check, open_game, launch
-
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-CLI = ROOT / "experiments" / "play-cli.mjs"
-
-
-def cli(*args, ok=True):
-    r = subprocess.run(["node", str(CLI), *args], cwd=str(ROOT), capture_output=True, text=True)
-    if ok and r.returncode != 0:
-        raise RuntimeError(f"CLI failed {args}: {r.stderr or r.stdout}")
-    return r
-
-
-def cli_json(*args):
-    r = cli(*args, ok=False)
-    if r.returncode != 0:
-        raise RuntimeError(f"CLI failed {args}: {r.stderr or r.stdout}")
-    return json.loads(r.stdout)
-
-
-def choose_build_card(page, key, category):
-    on_build = page.evaluate("""() => document.getElementById('pagePanel').classList.contains('open') && document.querySelector('#navPages [data-page=\"build\"]').classList.contains('active')""")
-    if not on_build:
-        page.click('[data-page="build"]')
-        page.wait_for_timeout(150)
-    if page.locator('[data-build-card]').count() == 0 and page.locator('#toolMore').is_visible():
-        page.click('#toolMore')
-        page.wait_for_timeout(150)
-    cat = page.locator(f'[data-category="{category}"]')
-    if cat.count():
-        cat.click()
-        page.wait_for_timeout(120)
-    card = page.locator(f'[data-build-card="{key}"]')
-    if not card.count():
-        raise RuntimeError(f"找不到建造卡片 {key}")
-    card.click()
-    page.wait_for_timeout(150)
-
-
-def visible_site(page, building, limit=16):
-    cands = page.evaluate("""([type, lim]) => {
-      const F = window.__frost, r = F.renderer.domElement.getBoundingClientRect();
-      const V = F.camera.position.constructor;
-      const out = [];
-      for (const [x, z, rot] of window.GameAPI.sites(type, lim)) {
-        const tile = F.grid.find(t => t && Math.round(t.wx) === x && Math.round(t.wz) === z);
-        if (!tile) continue;
-        // 偶数宽深建筑（采集小屋/护林小屋 2×2）锚点就在世界整数中心；点在格心会落在取整边界上。
-        const v = new V(x, 0, z).project(F.camera);
-        const sx = r.left + (v.x + 1) / 2 * r.width;
-        const sy = r.top + (1 - v.y) / 2 * r.height;
-        if (sx > 440 && sx < 1230 && sy > 175 && sy < 685) out.push({x, z, rot, sx, sy});
-      }
-      return out;
-    }""", [building, limit])
-    if not cands:
-        raise RuntimeError(f"屏幕上没有 {building} 可见合法选址")
-    return cands[0]
+from audit import (check, open_game, launch, cli_run, cli_json, stable_json, json_value_diff,
+                   capture_browser_state, normalize_saved, cli_replay_save,
+                   choose_build_card, visible_site)
 
 
 def click_build(page, building, category):
@@ -143,15 +87,11 @@ def main(pw, url):
     lumber_gone = page.evaluate("(id) => !window.__frost.buildings.some(b => b.id === id)", lumber["id"])
     check("S38.4 检查面板拆除按钮通过 GameAPI 移除护林小屋", lumber_gone, {"removed": lumber["id"]})
 
-    browser = page.evaluate("""() => {
-      const api = window.GameAPI;
-      window.__frost.save();
-      return {obs: JSON.parse(JSON.stringify(api.observe())), saved: JSON.parse(localStorage.getItem(window.__frost.saveSlot))};
-    }""")
+    browser = capture_browser_state(page)
 
     # CLI 同一动作序列
     f = "/tmp/s38-cli.json"
-    cli("--file", f, "reset", ok=False)
+    cli_run("--file", f, "reset")
     cli_json("--file", f, "init", "--seed=11")
     if t > 1e-9:
         cli_json("--file", f, "advance", f"{t:.2f}")
@@ -166,36 +106,17 @@ def main(pw, url):
     cli_json("--file", f, "demolish", str(l["result"]["buildingId"]))
     cli_obs = cli_json("--file", f, "observe")["observation"]
 
-    same_obs = json.dumps(cli_obs, sort_keys=True, ensure_ascii=False) == json.dumps(browser["obs"], sort_keys=True, ensure_ascii=False)
-    obs_diff = []
-    if not same_obs:
-        for k in sorted(set(cli_obs) | set(browser["obs"])):
-            if json.dumps(cli_obs.get(k), sort_keys=True, ensure_ascii=False) != json.dumps(browser["obs"].get(k), sort_keys=True, ensure_ascii=False):
-                obs_diff.append({"key": k, "browser": browser["obs"].get(k), "cli": cli_obs.get(k)})
+    same_obs = stable_json(cli_obs) == stable_json(browser["obs"])
+    obs_diff = json_value_diff(browser["obs"], cli_obs, "browser", "cli")
     check("S38.5 浏览器真实 UI 动作与 CLI 完整 observe 投影一致", same_obs,
           {"t": t, "browserTime": browser["obs"]["time"], "cliTime": cli_obs["time"],
            "browserBuildings": len(browser["obs"]["buildings"]), "cliBuildings": len(cli_obs["buildings"]),
            "diff": obs_diff[:2]})
 
     # 用 CLI 状态文件的动作账本重放并导出原生存档，比较浏览器与无头存档
-    script = """import fs from 'node:fs';
-import { bootGame } from './experiments/game-api.mjs';
-const st = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
-const { sim, api } = bootGame(st.worldSeed ?? st.seed);
-for (const a of st.actions || []) {
-  const r = a.type === 'advance' ? api.advance(a.seconds) : api.execute(a);
-  if (!r.ok) throw new Error((a.type || 'action') + ': ' + r.error);
-}
-if (!sim.save()) throw new Error('save failed');
-console.log(sim.savedRaw);"""
-    r = subprocess.run(["node", "--input-type=module", "-e", script, f], cwd=str(ROOT), capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError("CLI save replay failed: " + (r.stderr or r.stdout))
-    cli_saved = json.loads(r.stdout)
-    bs, cs = dict(browser["saved"]), dict(cli_saved)
-    bs.pop("savedAt", None); cs.pop("savedAt", None)
-    bs.get("world", {}).pop("id", None); cs.get("world", {}).pop("id", None)
-    same_save = json.dumps(cs, sort_keys=True, ensure_ascii=False) == json.dumps(bs, sort_keys=True, ensure_ascii=False)
+    cli_saved = cli_replay_save(f)
+    bs, cs = normalize_saved(browser["saved"]), normalize_saved(cli_saved)
+    same_save = stable_json(cs) == stable_json(bs)
     check("S38.6 浏览器真实 UI 动作与 CLI 原生存档一致（忽略 savedAt/world.id）", same_save,
           {"browserKeys": sorted(bs.keys()), "cliKeys": sorted(cs.keys())})
     check("S38.7 浏览器无页面错误", len(errs) == 0, errs[:3])
