@@ -197,7 +197,7 @@ node experiments/tool-handcraft-experiment.mjs --mode=all --seeds=11,37 --out=ex
 本次执行结果：
 
 - 实验全量：退出码 0，四组共 `native 10`（5 变体×2 seed×2 年快照）、`wear 8`、`farm 4`、`endpoint 8` 全部完成；数据无缺失，`results.json` 中 `model` 完整。
-- 相关既有回归：`node tests/tool-career-contracts.mjs` 23/23，`node tests/tool-career-economics.mjs` 6/6，`node tests/tool-coverage.mjs` 12/12，`node tests/tool-wear-actions.mjs` 12/12（合计 53/53）。
+- 合并 `origin/main`（零库存开局 `02c34ab` 之后）重建并复跑相关测试：`tool-career-economics` 6/6、`zero-start` 13/13；`tool-career-contracts` 20/23（TC3 三次）、`tool-coverage` 在 fixture 取不到建筑对象时崩溃、`tool-wear-actions` 11/12（WA9 田块缺失）。失败都来自旧测试仍假设新世界自带议事厅/采集屋/田块；与本实验改动无关，但说明本实验的 `runNative`/`runEndpoint` 直接跑在零库存新世界也需要适配。
 - 脚本语法：`node --check experiments/tool-handcraft-experiment.mjs` 通过。
 
 本轮改动清单：
