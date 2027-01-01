@@ -44,7 +44,7 @@ globalThis.__sim = {
   set savedRaw(v){localStorage.setItem('frosthold-three-save',v)},
   set raidTimer(v){raidTimer=v},
   placeBuilding, canPlace, save, load, stepWorld, makeBuilding, footprintCells, walkable, fisherWaterCount,
-  fisheryStats, fisheryRangeText, fisheryWaterTiles, siteFacts, maxJobs, gameApiObserve, gameApiExplain,
+  fisheryStats, fisheryRangeText, fisheryWaterTiles, fisheryRawWaterTiles, siteFacts, maxJobs, gameApiObserve, gameApiExplain,
   fisherRangePreview(x,z,rot=0){mode='fisher';rotation=rot;return showWorkRange(x,z)},
   listBuildingModels, getBuildingModel,
   fast(sec, dt){ dt=dt||0.05; for(let i=0,n=Math.round(sec/dt);i<n;i++) stepWorld(dt); return gameTime; },
@@ -220,6 +220,120 @@ function expectedYield(w) {
   restored.savedRaw = raw;
   restored.load();
   check('F3.6 存读档后渔夫小屋仍在世界里', restored.buildings.some(x => x.type === 'fisher'));
+}
+
+// ---- 4. 多小屋限制：同一水域格只计入先建小屋（先建优先、不重复计数、无持久账本） ----
+{
+  const s = boot();
+  s.raidTimer = 1e9;
+  s.buildings.forEach(b => { if (b.type !== 'hall' && b.type !== 'house') b.active = false; });
+  const sites = [];
+  for (const t of s.grid) {
+    if (t.type === 'water' || t.build) continue;
+    const x = Math.round(t.wx), z = Math.round(t.wz);
+    const cells = s.footprintCells('fisher', x, z, 0);
+    if (!cells.length || cells.some(c => !c || c.type === 'water' || c.build)) continue;
+    const keys = new Set(cells.map(c => `${c.x},${c.z}`));
+    const hasAccess = cells.some(c => [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dz]) => {
+      const gx = c.x + dx, gz = c.z + dz;
+      return !keys.has(`${gx},${gz}`) && s.walkable(gx, gz);
+    }));
+    if (!hasAccess) continue;
+    const fp = new Set(cells);
+    const raw = s.fisheryRawWaterTiles({ type: 'fisher', x, z, rot: 0 }, fp);
+    if (raw.length < 3 || s.fisherWaterCount(cells) < 1) continue;
+    sites.push({ x, z, cells: keys, raw: new Set(raw.map(w => `${w.x},${w.z}`)), rawCount: raw.length });
+  }
+  const freshLegal = sites.filter(v => s.canPlace('fisher', v.x, v.z, 0));
+  // 找同片水域上两个不重叠占地的点位：先建 A 后建 B，B 仍有 ≥3 格未占用水域。
+  let pair = null;
+  for (const A of freshLegal) {
+    for (const B of freshLegal) {
+      if (A === B) continue;
+      const overlap = [...B.raw].filter(k => A.raw.has(k)).length;
+      if (overlap <= 0 || B.rawCount - overlap < 3) continue;
+      if ([...B.cells].some(k => A.cells.has(k))) continue;
+      if (!pair || overlap > pair.overlap) pair = { A, B, overlap, residualB: B.rawCount - overlap };
+    }
+  }
+  check('F4.1 默认地图存在同一水域可先建 A 后建 B 的两座小屋（B 仍有 ≥3 格未占用水域）', !!pair, pair && {
+    A: { x: pair.A.x, z: pair.A.z, raw: pair.A.rawCount },
+    B: { x: pair.B.x, z: pair.B.z, raw: pair.B.rawCount },
+    overlap: pair.overlap, residualB: pair.residualB,
+  });
+  if (pair) {
+    const placedA = s.placeBuilding('fisher', pair.A.x, pair.A.z, 0, true);
+    const A = s.buildings.at(-1);
+    if (A && A.type === 'fisher') { A.progress = 1; A.stage = 'complete'; if (A.site) A.site.visible = false; }
+    const qA0 = s.fisheryStats(A);
+    const qB = s.fisheryStats({ type: 'fisher', x: pair.B.x, z: pair.B.z, rot: 0 }, new Set(s.footprintCells('fisher', pair.B.x, pair.B.z, 0)));
+    const bLegal = s.canPlace('fisher', pair.B.x, pair.B.z, 0);
+    check('F4.2 先建 A 后，B 只得到未占用剩余水域格；重叠格不重复计数且动态产量按有效格下降',
+      placedA && qA0.waterCells === pair.A.rawCount && qA0.sharedWaterCells === 0 &&
+      qB.rawWaterCells === pair.B.rawCount && qB.sharedWaterCells === pair.overlap &&
+      qB.waterCells === pair.B.rawCount - pair.overlap && qB.ready === true && bLegal === true &&
+      qB.batchYield === expectedYield(qB.waterCells) && qB.batchYield < expectedYield(pair.B.rawCount),
+      { qA0, qB, bLegal });
+    const placedB = s.placeBuilding('fisher', pair.B.x, pair.B.z, 0, true);
+    const B = s.buildings.at(-1);
+    if (B && B.type === 'fisher') { B.progress = 1; B.stage = 'complete'; if (B.site) B.site.visible = false; }
+    const qA1 = s.fisheryStats(A), qB1 = s.fisheryStats(B);
+    const union = new Set([...pair.A.raw, ...pair.B.raw]);
+    check('F4.3 放置并完工 B 后：A 产量不被后来者削减，两座合计有效水域格数等于水域并集（无重复计数）',
+      placedB && qA1.waterCells === qA0.waterCells && qA1.batchYield === qA0.batchYield &&
+      qB1.waterCells === qB.waterCells && qB1.sharedWaterCells === pair.overlap &&
+      qA1.waterCells + qB1.waterCells === union.size &&
+      s.fisheryRangeText(qB1).includes(`重叠 ${pair.overlap} 格未重复计入`),
+      { qA1, qB1, union: union.size });
+    // 玩家/检视/GameAPI 仍暴露同一份排他计数结果。
+    const obs = s.gameApiObserve();
+    const obsB = obs.buildings.find(x => x.id === B.id);
+    const expB = s.gameApiExplain({ building: 'fisher', x: pair.B.x, z: pair.B.z, rot: 0 });
+    const detailB = s.siteFacts(B);
+    check('F4.4 检视面板、GameAPI observe/explain 对第二座小屋显示相同的有效/重叠水域格',
+      obsB && obsB.fishery && obsB.fishery.waterCells === qB1.waterCells && obsB.fishery.sharedWaterCells === pair.overlap &&
+      expB.ok && expB.building.fishery.waterCells === qB1.waterCells && expB.building.fishery.sharedWaterCells === pair.overlap &&
+      detailB[3].includes(`有效水域 ${qB1.waterCells} 格`) && detailB[3].includes(`重叠 ${pair.overlap} 格`),
+      { obs: obsB && obsB.fishery, exp: expB.building && expB.building.fishery, detail: detailB[3] });
+
+    // 同一水域上被 A 占满的点位：即使原始水域 ≥3 格也不能再建（不能靠多铺小屋重复吃同一片水面）。
+    let blocked = null;
+    for (const C of sites) {
+      if (C === pair.A || C === pair.B) continue;
+      if ([...C.cells].some(k => pair.A.cells.has(k) || pair.B.cells.has(k))) continue;
+      const qC = s.fisheryStats({ type: 'fisher', x: C.x, z: C.z, rot: 0 }, new Set(s.footprintCells('fisher', C.x, C.z, 0)));
+      if (qC.rawWaterCells >= 3 && qC.sharedWaterCells > 0 && qC.waterCells < 3 && qC.adjacentWater > 0 && s.canPlace('fisher', C.x, C.z, 0) === false) {
+        blocked = { C, qC };
+        break;
+      }
+    }
+    check('F4.5 原始水域足够但剩余未占用水域不足 3 格的第三点位被拒绝，并给出占用原因',
+      !!blocked && blocked.qC.ready === false && blocked.qC.batchYield === 0 && blocked.qC.reason.includes('占用'),
+      blocked && { x: blocked.C.x, z: blocked.C.z, qC: blocked.qC });
+
+    // 存读档后按稳定建筑 ID 重算同一占用水域格，不新增持久账本。
+    s.save();
+    const rawSave = s.savedRaw;
+    const restored = boot();
+    restored.savedRaw = rawSave;
+    restored.load();
+    const rA = restored.buildings.find(x => x.type === 'fisher' && x.id === A.id);
+    const rB = restored.buildings.find(x => x.type === 'fisher' && x.id === B.id);
+    const rqA = rA && restored.fisheryStats(rA), rqB = rB && restored.fisheryStats(rB);
+    check('F4.6 存读档后两座小屋按稳定建筑 ID 恢复相同排他计数与产量',
+      !!rqA && !!rqB && rqA.waterCells === qA1.waterCells && rqB.waterCells === qB1.waterCells &&
+      rqB.sharedWaterCells === pair.overlap && rqB.batchYield === qB1.batchYield,
+      { rqA, rqB });
+
+    // 拆除先建 A 后，其水域占用释放，B 回到完整原始水域口径。
+    const arr = s.buildings;
+    arr.splice(arr.indexOf(A), 1);
+    const qBAfterRemove = s.fisheryStats(B);
+    check('F4.7 拆除先建小屋后释放水域格，后来小屋重新计入原先重叠的水域',
+      qBAfterRemove.sharedWaterCells === 0 && qBAfterRemove.waterCells === pair.B.rawCount &&
+      qBAfterRemove.batchYield === expectedYield(pair.B.rawCount),
+      { qBAfterRemove });
+  }
 }
 
 console.log(`FISHER CONTRACTS ${pass}/${pass + fail}`);
