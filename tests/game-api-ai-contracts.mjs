@@ -247,5 +247,46 @@ test('AC9 natural growth projection agrees with real tick and preserves independ
   run({name:'family-gate',family:true,expectedTimer:.01});
 });
 
+test('AC10 direct build uses a witnessed legal anchor and preserves precise rejected-build priority', () => {
+  const action=(building,x,z,rot=0)=>({type:'build',building,x,z,rot});
+  const fund=sim=>{sim.resources.wood=500;sim.resources.stone=500;};
+  // Cold API cache. Enumerate from the actual world without calling siteCount/sites.
+  for(const [w,h] of [[22,22],[23,20],[20,23]]){
+    const {api,sim}=bootGame(37,{searchSuffix:`&w=${w}&h=${h}`});
+    fund(sim);assert.equal(sim.grid.length,w*h);
+    const legal=sim.grid.flatMap(t=>t.type==='water'||t.build?[]:[0,1,2,3]
+      .map(rot=>action('mine',Math.round(t.wx),Math.round(t.wz),rot)))
+      .filter(a=>sim.canPlace(a.building,a.x,a.z,a.rot));
+    assert.ok(legal.length>4,'real map exposes more than one permitted anchor');
+    // Verify a nonzero rotation can witness membership too, even when the scan
+    // would return a different rotation for the same coordinate.
+    const selected=legal.find(a=>a.rot===3);
+    assert.ok(selected);
+    let evaluations=0;const rule=sim.p2.placeRules.mine;
+    sim.p2.placeRules.mine=(...args)=>{evaluations++;return rule(...args);};
+    try{
+      const built=api.execute(selected);
+      assert.equal(built.ok,true,JSON.stringify(built));
+      assert.equal(evaluations,2,'one point precheck + authoritative placement, not an all-map catalog');
+      assert.deepEqual({...built.result},{buildingId:sim.buildings.at(-1).id,building:'mine',x:selected.x,z:selected.z,rot:3});
+    } finally {sim.p2.placeRules.mine=rule;}
+  }
+  const reject=(s,a,code,error)=>{
+    const before=s.snapshot.capture(),reply=s.api.execute(a);
+    assert.deepEqual({...reply},{ok:false,code,error});
+    assert.ok(s.snapshot.compare(before,s.snapshot.capture()).equal,code+' preserves complete simulation state');
+  };
+  const s=bootGame(37);fund(s.sim);
+  reject(s,action('house',999,999),'blocked','超出地图边界');
+  reject(s,action('school',999,999),'disabled','学校是实验功能，当前默认关闭');
+  reject(s,{...action('granary',999,999),variant:'raised'},'blocked','该变体只能通过原地升级获得');
+  // A funded but disabled school on a map with no eligible cells is still
+  // no_legal_site, and shortage wins if both constraints apply.
+  for(const t of s.sim.grid)t.type='water';
+  reject(s,action('school',0,0),'no_legal_site','地图上没有合法选址');
+  s.sim.resources.wood=0;s.sim.resources.stone=0;
+  reject(s,action('school',0,0),'shortage',s.sim.buildingShortage(s.sim.buildingDefs.school.cost));
+});
+
 for (const t of tests) { t.fn(); console.log('PASS ' + t.name); }
 console.log(`AI CONTRACT TESTS ${tests.length}/${tests.length} passed`);
