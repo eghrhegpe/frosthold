@@ -199,3 +199,39 @@ if(full){
    trajectorySha256:sha256(JSON.stringify(a.samples)),observeSha256:sha256(a.state),saveSha256:sha256(a.raw),base:a.row,changed:b.row}));
  }
 }
+
+// Exercise the real year rollover and archive with a headless observer at the popup entry point.
+// The short clock fixture changes only calendar position, never the rollover logic.
+{
+ const setup=(options={})=>{
+  const shown=[],probe={};
+  const game=bootGame(11,{tutorial:false,...options,sourcePatch(source,sandbox){
+   sandbox.__yearbookNote=y=>shown.push(y);
+   sandbox.__yearbookProbe=probe;
+   return source+`
+    const originalYearbookPopup=ybFbShowYearbook;
+    ybFbShowYearbook=function(y){__yearbookNote(y);return originalYearbookPopup(y);};
+    __yearbookProbe.winterEnd=function(y=year){year=y;seasonIndex=3;seasonTime=89.95;};
+    __yearbookProbe.detach=detachChallengeTask;
+   `;
+  }});
+  return {...game,shown,probe};
+ };
+ const free=setup();
+ free.probe.winterEnd();free.sim.stepWorld(.05);free.sim.stepWorld(.05);
+ assert.deepEqual(free.shown,[1]);assert.equal(free.sim.resources.yearbookShownYear,2);
+ const challenge=setup({challenge:true});
+ challenge.probe.winterEnd();challenge.sim.stepWorld(.05);challenge.sim.stepWorld(.05);
+ assert.deepEqual(challenge.shown,[]);assert.equal(challenge.api.challenge.current().history[0].year,1);
+ assert.equal(challenge.sim.resources.yearbookShownYear,2);assert.ok(challenge.sim.save());
+ const cold=setup({nativeRaw:challenge.sim.savedRaw});
+ assert.equal(cold.api.challenge.active,true);assert.equal(cold.api.challenge.current().history[0].year,1);
+ cold.probe.winterEnd();cold.sim.stepWorld(.05);cold.sim.stepWorld(.05);
+ assert.deepEqual(cold.shown,[]);assert.equal(cold.api.challenge.current().history[1].year,2);
+ cold.probe.winterEnd(5);cold.sim.stepWorld(.05);cold.sim.stepWorld(.05);
+ assert.deepEqual(cold.shown,[]);assert.ok(cold.api.challenge.current().result);
+ assert.equal(cold.api.challenge.current().recap,true);
+ cold.probe.detach();cold.probe.winterEnd();cold.sim.stepWorld(.05);cold.sim.stepWorld(.05);
+ assert.deepEqual(cold.shown,[6]);
+ console.log('OK 年度回顾只在自由经营弹出；挑战年账、读档和最终结算保留');
+}
