@@ -104,7 +104,8 @@ function productionObjectModel(b){
    transit={label:'在途任务',value:String(taskCount),sub:transitSub};
   }else if(key&&tiles.length>=2){
    goal={label:'生产目标',value:String(tiles[1].value),sub:[tiles[1].label,tiles[1].sub].filter(Boolean).join(' · ')};
-   current={label:'当前库存',value:String(tiles[0].value),sub:[tiles[0].label,tiles[0].sub].filter(Boolean).join(' · ')};
+   const committed=stop?.basis?.startsWith('committed');
+   current={label:committed?tiles[0].label:'当前库存',value:String(tiles[0].value),sub:[committed?'':tiles[0].label,tiles[0].sub].filter(Boolean).join(' · ')};
    transit={label:'在途任务',value:String(taskCount),sub:transitSub};
   }else{
    goal={label:'生产目标',value:info.state,sub:'持续运行'};
@@ -178,7 +179,7 @@ function siteBaseFacts(b,facts){
  if(t==='stonePit'){
   const s=facts?.stop?.stoneSupply;
   if(s){
-   const stoneLife=lotLifecycleSummary(groundLots.filter(l=>l?.kind==='stone'));
+   const stoneLife=s.lifecycle;
    info=buildingInfo(b).detail+' · 公共可用石料 '+productionNumber(s.publicAvailable)+'（堆场 '+productionNumber(s.warehouse)+'） · '+lotLifecycleTotalText(stoneLife)+' · 建设下单即扣石';
   }else info=buildingInfo(b).detail;
  }
