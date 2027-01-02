@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {bootGame} from '../experiments/game-api.mjs';
 import {fixtureSite} from './workshop-batch-fixture.mjs';
 const game=bootGame(37,{tutorial:false,experimentPatch:`globalThis.__experimentProbe={
- inspect(b){inspect(b);refreshInspect(b);return {detail:$('inspectText').textContent,note:$('upgradeNote').textContent}},
+ inspect(b){inspect(b);refreshInspect(b);const m=siteOverviewModel(b);return {detail:$('inspectText').textContent,diagnostics:m.diagnostics.join(' | '),note:$('upgradeNote').textContent}},
  diagnosis:buildingEconomyDiagnosis
 };`});
 const {sim,api,snapshot}=game,probe=sim.experimentProbe;
@@ -13,7 +13,8 @@ const diagnosis=b=>api.explain({buildingId:b.id}).building.diagnosis;
 assert.equal(diagnosis(wood).category,'material');
 sim.resources.stone=25;
 const panel=probe.inspect(wood);
-assert.match(panel.detail,/经营限制：原料/);
+assert.match(panel.diagnostics,/经营限制：原料/);
+assert.doesNotMatch(panel.detail,/经营限制：原料/);
 assert.match(panel.note,/先解决原料不足/);
 assert.equal(diagnosis(wood).upgrade.improves,'workstation');
 assert.equal(api.execute({type:'setStopAt',buildingId:wood.id,value:0}).ok,true);

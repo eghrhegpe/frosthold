@@ -218,7 +218,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,roadPriceWood,ro
   buildSeqAdvice, buildSeqWarn, buildEntryAvailability, growthBlockReason, SCENARIO,
   stagePlacement, houseOrderBudgetText, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,buildGroups,buildingFact,
-  goalState,siteStatus,buildingInfo,getSiteWorkState,gameApiBuildingBlockers,gameApiBuildingSummary,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
+  goalState,siteStatus,siteOverviewModel,buildingInfo,getSiteWorkState,gameApiBuildingBlockers,gameApiBuildingSummary,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
   foodOutlook,fieldHarvestForecast,admissionPlan,spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   treeRecord, treeSpecies, repackTreeRenderSlots, serializeTreeRecords, plantedTreeSlot, treeLumberYield, treeStateOf,
   get treeIdSeq(){return treeIdSeq}, get plantedTreeIds(){return plantedTreeIds},
@@ -3552,6 +3552,17 @@ if (includeStrategy) {
     && fact('fisher').includes('每批') && fact('fisher').includes('水域季额')
     && fact('gather').includes('共享季额') && fact('hunter').includes('猎场季额'),
     { bakery: fact('bakery'), mill: fact('mill'), fisher: fact('fisher'), gather: fact('gather'), hunter: fact('hunter') });
+  const whSpot = firstSpot(sim, 'warehouse');
+  sim.seedBuild('warehouse', whSpot[0], whSpot[1]);
+  const wh = sim.buildings.at(-1), om = sim.siteOverviewModel(wh);
+  check('T12.1d 工业堆场概况分层：主数值牌只留占地/状态/容量，仓储占用与接收状态结构化，在途/道路/经营诊断降为明细',
+    om.tiles.map(t => t.label).join(',') === '占地,状态,容量'
+    && om.tiles.every(t => t.value && t.sub)
+    && om.breakdown && om.breakdown.title === '仓储占用' && om.breakdown.rows.map(r => r.label).join(',') === '木材,石料,矿石'
+    && om.receiving && om.receiving.title === '接收物资' && om.receiving.rows.every(r => r.value === '接收中')
+    && om.detail.includes('关闭接收不影响已有库存取用') && !om.detail.includes('在途预留')
+    && om.diagnostics.join(' | ').includes('在途预留') && om.hideMeta === true,
+    { tiles: om.tiles, breakdown: om.breakdown, receiving: om.receiving, detail: om.detail, diagnostics: om.diagnostics });
 }
 
 // ---- T12.2 自由经营与挑战共享同一建筑合法性规则（不再靠阶段表解锁） ----
