@@ -1,0 +1,51 @@
+{
+  "frontierCampAvailable": false,
+  "frontierCampUsed": true,
+  "camps": [
+    {
+      "id": 2,
+      "x": 2,
+      "z": 4,
+      "frontierCamp": true,
+      "label": "初建采集营地",
+      "variant": null,
+      "maxJobs": 2,
+      "staffLimit": 2,
+      "cycleMultiplier": 1,
+      "cost": {
+        "wood": 3
+      }
+    },
+    {
+      "id": 34,
+      "x": 6,
+      "z": 10,
+      "frontierCamp": false,
+      "label": "采集小屋",
+      "variant": null,
+      "maxJobs": 2,
+      "staffLimit": 2,
+      "cycleMultiplier": 1,
+      "cost": {
+        "wood": 3
+      }
+    }
+  ],
+  "ups": [
+    {
+      "buildingId": 34,
+      "building": "gather",
+      "allowed": true,
+      "reasons": [],
+      "cost": {
+        "stone": 2
+      },
+      "effect": "每批作业时间缩短 20%"
+    }
+  ],
+  "directFrontierUpgrade": {
+    "ok": false,
+    "error": "只能升级已启用、已完工且未在改造的对应建筑",
+    "code": "blocked"
+  }
+}

@@ -19,8 +19,14 @@
 // - 主吞吐指标：finishLot 前后批次余量差，只计 lot.since >= measureStart 的目标营地新批次（deliveredFood / deliveredLots）；
 // - seasonUsed 增量只作配额余量辅助参考；其跨季/小图口径与实际入库批次不严格 1:1，不用于主结论。
 //
-// 用法：node experiments/gather-cart-three-factor.mjs [--preset=clean|wild] [--json=out.json]
-//        [--only=arm1,arm2] [--warmup=240] [--window=1080] [--smoke]
+// 调度对照（--dispatch=old|same-tick，默认 old）：old 保持主线现行认领顺序；same-tick 仅通过只读实验
+// sourcePatch 在 dropGoods 掉落新采集粮批次的同一 tick 内、释放生产工人之前，让在岗未携货的市集小贩
+// 优先 offerPickup（等价于主线“下一 tick 市集优先”提前到掉落当前 tick；不改主线源码/规则）。
+// 额外观测：全村餐饮入库 allDeliveredFood/allDeliveredLots（finishLot 所有食物类批次），
+// foodStockStart/End，普通村民承运人秒 pickupFoot+deliverFoot，推车承运占比。
+//
+// 用法：node experiments/gather-cart-three-factor.mjs [--preset=clean|wild] [--dispatch=old|same-tick]
+//        [--json=out.json] [--only=arm1,arm2] [--warmup=240] [--window=1080] [--smoke]
 import fs from 'node:fs';
 import {bootGame} from './game-api.mjs';
 
@@ -40,6 +46,8 @@ const presets = {
     note: '22x22/25人合法存档；仅5条木柴/木材在途，无农田积压',
   },
 };
+const dispatchMode = args.dispatch || 'old';
+if(!['old','same-tick'].includes(dispatchMode)) throw new Error('unknown dispatch: ' + dispatchMode);
 const preset = presets[args.preset || 'clean'];
 if(!preset) throw new Error('unknown preset: ' + args.preset);
 const savePath = preset.savePath;
@@ -63,15 +71,18 @@ function makeGatherProbe(){
   const completedTripSeconds = {cart: {pickup: [], deliver: []}, foot: {pickup: [], deliver: []}};
   let sim = null, counting = false, campX = 0, campZ = 0, pending = null;
   let deliveredFood = 0, deliveredLots = 0, measureStart = 0;
+  let allDeliveredFood = 0, allDeliveredLots = 0;
   const deliveryEvents = [];
   const probe = {
+    counting: false,
+    debugPriority: {drops:0, marketSamples:0, states:{}, tried:0, won:0},
     bind(s){
       sim = s;
       const camp = s.buildings.find(b => b.id === targetCampId);
       campX = camp.x; campZ = camp.z;
     },
-    start(t){ counting = true; measureStart = t; },
-    stop(){ counting = false; },
+    start(t){ counting = true; probe.counting = true; measureStart = t; },
+    stop(){ counting = false; probe.counting = false; },
     tick(dt){
       if(!counting || !sim) return;
       for(const v of sim.villagers){
@@ -110,24 +121,27 @@ function makeGatherProbe(){
         before: Number(l.amount) || 0, since: Number(l.since) || 0, lotRef: l,
         cart: !!(v.job && v.job.type === 'market' && v.lot),
         store: l.store ? (l.store.type + '#' + l.store.id) : 'central', lotId: l.id,
+        kind: l.kind || null, foodKind: l.foodKind || null,
         t: Number(now) || 0,
       };
     },
     afterFinish(v){
       if(!pending) return;
-      if(pending.ours){
-        const after = Number(pending.lotRef.amount) || 0;
-        const gain = Math.max(0, pending.before - after);
-        if(gain > 1e-9){
-          deliveredFood += gain; deliveredLots += 1;
-          stores[pending.store] = (stores[pending.store] || 0) + 1;
-          deliveryEvents.push({t: round(pending.t), store: pending.store, carrier: pending.cart ? 'cart' : 'foot', amount: round(gain)});
-          const tr = trips.get(pending.lotId);
-          if(tr && !tr.completed){
-            tr.completed = true;
-            completedTripSeconds[tr.carrier].pickup.push(tr.pickup);
-            completedTripSeconds[tr.carrier].deliver.push(tr.deliver);
-          }
+      const after = Number(pending.lotRef.amount) || 0;
+      const gain = Math.max(0, pending.before - after);
+      const foodKinds = ['food','flour','rawGrain','hunter'];
+      if(gain > 1e-9 && foodKinds.includes(pending.kind)){
+        allDeliveredFood += gain; allDeliveredLots += 1;
+      }
+      if(pending.ours && gain > 1e-9){
+        deliveredFood += gain; deliveredLots += 1;
+        stores[pending.store] = (stores[pending.store] || 0) + 1;
+        deliveryEvents.push({t: round(pending.t), store: pending.store, carrier: pending.cart ? 'cart' : 'foot', amount: round(gain)});
+        const tr = trips.get(pending.lotId);
+        if(tr && !tr.completed){
+          tr.completed = true;
+          completedTripSeconds[tr.carrier].pickup.push(tr.pickup);
+          completedTripSeconds[tr.carrier].deliver.push(tr.deliver);
         }
       }
       pending = null;
@@ -146,21 +160,45 @@ function makeGatherProbe(){
           deliverMedian: d.length ? round(median(d)) : null,
         };
       }
-      return {sec: {...sec}, deliveredFood: round(deliveredFood), deliveredLots, stores: {...stores}, workers: workersOut, tripStats, cartWorkerIds: [...cartWorkerIds], deliveryEvents};
+      return {sec: {...sec}, deliveredFood: round(deliveredFood), deliveredLots, allDeliveredFood: round(allDeliveredFood), allDeliveredLots, stores: {...stores}, workers: workersOut, tripStats, cartWorkerIds: [...cartWorkerIds], deliveryEvents, debugPriority: probe.debugPriority};
     },
   };
   return probe;
 }
 
-function makeSourcePatch(probe){
+function makeSourcePatch(probe, dispatch='old'){
   return function(source, sandbox){
     sandbox.__gatherCartProbe = probe;
+    sandbox.__gatherCartSameTickPriority = dispatch === 'same-tick';
     const stepAnchor = 'function stepVillagersImpl(dt){';
     if(source.indexOf(stepAnchor) < 0 || source.indexOf(stepAnchor) !== source.lastIndexOf(stepAnchor)) throw new Error('stepVillagersImpl anchor changed');
     source = source.replace(stepAnchor, stepAnchor + '\n if(globalThis.__gatherCartProbe)globalThis.__gatherCartProbe.tick(dt);');
     const finishAnchor = '     finishLot(v);';
     if(source.indexOf(finishAnchor) < 0 || source.indexOf(finishAnchor) !== source.lastIndexOf(finishAnchor)) throw new Error('finishLot anchor changed');
     source = source.replace(finishAnchor, '     if(globalThis.__gatherCartProbe)globalThis.__gatherCartProbe.beforeFinish(v, typeof gameTime === \'number\' ? gameTime : 0);\n' + finishAnchor + '\n     if(globalThis.__gatherCartProbe)globalThis.__gatherCartProbe.afterFinish(v);');
+    if(dispatch === 'same-tick'){
+      const dropAnchor = ' syncDrops();\n if(keepWorker)return;\n releaseVillager(v);';
+      if(source.indexOf(dropAnchor) < 0 || source.indexOf(dropAnchor) !== source.lastIndexOf(dropAnchor)) throw new Error('dropGoods anchor changed');
+      const dropPatch = ` syncDrops();
+ if(globalThis.__gatherCartSameTickPriority && b?.type === 'gather' && kind === 'food' && !keepWorker && l.amount > 0 && !l.worker){
+  const __dbg = globalThis.__gatherCartProbe?.counting ? globalThis.__gatherCartProbe.debugPriority : null;
+  if(__dbg){
+   __dbg.drops++;
+   for(const w of villagers){ if(w.job?.type === 'market'){ __dbg.marketSamples++; const k = w.state + '/' + (w.lot ? 'lot' : 'free') + '/' + w.job.active; __dbg.states[k] = (__dbg.states[k] || 0) + 1; } }
+  }
+  for(const w of villagers){
+   if(w === v || w.state !== 'working' || w.job?.type !== 'market' || w.job.active === false || w.job.removed) continue;
+   if(__dbg) __dbg.tried++;
+   const market = w.job, retry = w.pickupRetry;
+   w.pickupRetry = 0; // 新批次掉落属于新的认领事件，不受本 tick 稍早失败写入的 pickupRetry 阻挡
+   if(offerPickup(w, [l], new Set(), false)){ w.job = market; invalidateDispatchRoleCounts(); if(__dbg) __dbg.won++; break; }
+   w.pickupRetry = retry;
+  }
+ }
+ if(keepWorker)return;
+ releaseVillager(v);`;
+      source = source.replace(dropAnchor, dropPatch);
+    }
     return source;
   };
 }
@@ -180,10 +218,10 @@ function isolateOnlyCamp(api, keepId){
   return {off, failed};
 }
 
-function runArm(arm){
+function runArm(arm, dispatch='old'){
   const raw = fs.readFileSync(savePath, 'utf8');
   const probe = makeGatherProbe();
-  const {api, sim} = bootGame(seed, {nativeRaw: raw, sourcePatch: makeSourcePatch(probe)});
+  const {api, sim} = bootGame(seed, {nativeRaw: raw, sourcePatch: makeSourcePatch(probe, dispatch)});
   probe.bind(sim);
   // 先下达建造/升级，再推进时间：升级施工入口与生产岗位共用 site.workers，
   // 若目标营地已先被派满生产工人，offerConstruction 会跳过它（既有机制；脚本在此避开）。
@@ -240,6 +278,7 @@ function runArm(arm){
   const toolsWarm = {stock: oWarm.tools.stock, posts: oWarm.tools.posts, actualUsers: oWarm.tools.actualUsers, actualCoverage: round(oWarm.tools.actualCoverage, 3), actualMult: round(oWarm.tools.actualMult, 3)};
   const marketWarm = {id: mbWarm.id, active: mbWarm.active, crew: mbWarm.crew, staffLimit: mbWarm.staffLimit, completedAt: marketState.completedAt, deactivatedAt: marketState.deactivatedAt};
 
+  const foodStockStart = Number(oWarm.resources.food) || 0;
   probe.start(tMeasureStart);
   let lastUsed = sim.forageRangeStats(camp0).seasonUsed;
   let batches = 0;
@@ -262,7 +301,7 @@ function runArm(arm){
   const statsEnd = sim.forageRangeStats(camp0);
   const sumBatches = p.tripStats.cart.completedTrips + p.tripStats.foot.completedTrips;
   return {
-    arm: arm.name, near: arm.near, cart: arm.cart, upgraded: arm.upgraded,
+    arm: arm.name, dispatch, near: arm.near, cart: arm.cart, upgraded: arm.upgraded,
     isolated: iso,
     campStart: {x: camp0.x, z: camp0.z, forestCells: stats0.forestCells, seasonCapacity: round(stats0.seasonCapacity)},
     nearGranaryBuilt: granaryBuild ? granaryBuild.result : null,
@@ -286,8 +325,13 @@ function runArm(arm){
     cartWorkerIds: p.cartWorkerIds,
     deliveredFood: p.deliveredFood,
     deliveredLots: p.deliveredLots,
+    allDeliveredFood: p.allDeliveredFood,
+    allDeliveredLots: p.allDeliveredLots,
+    foodStockStart: round(foodStockStart),
+    ordinaryCarrierSeconds: round(p.sec.pickupFoot + p.sec.deliverFoot),
     deliveryLotsByCarrier: {cart: p.tripStats.cart.completedTrips, foot: p.tripStats.foot.completedTrips},
     deliveryEvents: p.deliveryEvents,
+    debugPriority: p.debugPriority,
     tripStats: p.tripStats,
     deliveryStores: p.stores,
     popEnd: oEnd.population.count,
@@ -304,7 +348,7 @@ const arms = only ? allArms.filter(a => only.includes(a.name)) : allArms;
 const results = [];
 for(const arm of arms){
   const t0 = Date.now();
-  const r = runArm(arm);
+  const r = runArm(arm, dispatchMode);
   r.elapsedMs = Date.now() - t0;
   r.workSecondsPerBatch = r.deliveredLots ? round(r.personSeconds.work / r.deliveredLots, 2) : null;
   results.push(r);
@@ -328,7 +372,7 @@ for(const near of [true, false]) for(const upgraded of [false, true]){
 }
 for(const r of results){ r.cartSharePct = cartShare(r); r.workSharePct = workShare(r); }
 const summary = {
-  meta: {preset: args.preset || 'clean', note: preset.note, save: savePath, seed, warmupSeconds: warmup, windowSeconds: windowSec, campId: targetCampId, nearGranarySite, marketSite, command: `node experiments/gather-cart-three-factor.mjs --preset=${args.preset || 'clean'} --warmup=${warmup} --window=${windowSec}`},
+  meta: {preset: args.preset || 'clean', dispatch: dispatchMode, note: preset.note, save: savePath, seed, warmupSeconds: warmup, windowSeconds: windowSec, campId: targetCampId, nearGranarySite, marketSite, command: `node experiments/gather-cart-three-factor.mjs --preset=${args.preset || 'clean'} --dispatch=${dispatchMode} --warmup=${warmup} --window=${windowSec}`},
   arms: results,
   pairs,
 };

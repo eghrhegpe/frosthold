@@ -1,0 +1,78 @@
+discovered scenario s19 <- tests/scenarios/s19_lowfire.py
+discovered scenario s20 <- tests/scenarios/s20_tools.py
+discovered scenario s21 <- tests/scenarios/s21_foodtypes.py
+discovered scenario s22 <- tests/scenarios/s22_hunter.py
+discovered scenario s23 <- tests/scenarios/s23_wellbeing.py
+discovered scenario s24 <- tests/scenarios/s24_first_year.py
+discovered scenario s25 <- tests/scenarios/s25_almanac.py
+discovered scenario s26 <- tests/scenarios/s26_yearbook_feedback.py
+discovered scenario s27 <- tests/scenarios/s27_food_chain_diag.py
+discovered scenario s28 <- tests/scenarios/s28_tailor.py
+discovered scenario s29 <- tests/scenarios/s29_market.py
+discovered scenario s30 <- tests/scenarios/s30_ui_quiet.py
+discovered scenario s31 <- tests/scenarios/s31_trade.py
+discovered scenario s32 <- tests/scenarios/s32_frost.py
+discovered scenario s33 <- tests/scenarios/s33_build_sequence.py
+discovered scenario s34 <- tests/scenarios/s34_stage_warn.py
+discovered scenario s36 <- tests/scenarios/s36_bakery.py
+discovered scenario s37 <- tests/scenarios/s37_game_api_equivalence.py
+discovered scenario s38 <- tests/scenarios/s38_ui_management_equivalence.py
+discovered scenario s39 <- tests/scenarios/s39_bridges.py
+discovered scenario s40 <- tests/scenarios/s40_ui_management_controls.py
+discovered scenario s41 <- tests/scenarios/s41_road_construction.py
+discovered scenario s42 <- tests/scenarios/s42_build_area_placement.py
+discovered scenario s43 <- tests/scenarios/s43_build_area_partial_preview.py
+discovered scenario s44 <- tests/scenarios/s44_mobile_build_area_preview.py
+discovered scenario s45 <- tests/scenarios/s45_unified_demolish.py
+discovered scenario s46 <- tests/scenarios/s46_interaction_contracts.py
+discovered scenario s47 <- tests/scenarios/s47_ui_quick_wins.py
+discovered scenario s48 <- tests/scenarios/s48_world_lifecycle.py
+discovered scenario s49 <- tests/scenarios/s49_hud_panels.py
+discovered scenario s50 <- tests/scenarios/s50_inspector_catalog.py
+discovered scenario s51 <- tests/scenarios/s51_ui_visual_quality.py
+discovered scenario s52 <- tests/scenarios/s52_first30_entry.py
+discovered scenario s53 <- tests/scenarios/s53_building_align.py
+discovered scenario s54 <- tests/scenarios/s54_production_manager.py
+
+=== S34 stage advice vs survival warning split ===
+  desktop initial: {'guide': True, 'stagePresent': False, 'btnMode': 'gather', 'btnText': '建采集小屋', 'warns': [{'text': '⚠ 存粮告急：口粮 0', 'visible': False}], 'box': {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}, 'hitSelf': False}
+PASS S34.1 strict desktop initial HUD shows free-camp advice + spring countdown without stage/progress fields; food=0 truthfully warns | {'exists': True, 'hidden': False, 'guide': True, 'stagePresent': False, 'progPresent': False, 'text': '💡 发展建议春播剩 90 秒：尚无耕地，春季结束前播下才赶得上今年收成建议：采集小屋 · 0 木材（首座营地，仅一次）建造：材料已足，可立即建造建采集小屋⚠ 存粮告急：口粮 0', 'adviceAttr': 'gather', 'btnMode': 'gather', 'btnText': '建采集小屋', 'disabled': False, 'warns': [{'text': '⚠ 存粮告急：口粮 0', 'visible': False}], 'box': {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}, 'card': {'scrollWidth': 0, 'clientWidth': 0, 'scrollHeight': 0, 'clientHeight': 0}, 'doc': {'scrollWidth': 1360, 'clientWidth': 1360}, 'hitSelf': False, 'probe': 'CANVAS.'}
+  desktop low food: {'text': '💡 发展建议春播剩 90 秒：尚无耕地，春季结束前播下才赶得上今年收成建议：采集小屋 · 0 木材（首座营地，仅一次）建造：材料已足，可立即建造建采集小屋⚠ 存粮告急：口粮 19', 'adviceAttr': 'gather', 'btnMode': 'gather', 'warns': [{'text': '⚠ 存粮告急：口粮 19', 'visible': False}], 'box': {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}, 'hitSelf': False, 'probe': 'CANVAS.'}
+PASS S34.2 low food keeps exactly one 存粮告急 row (with the current value) while free-camp advice stays unchanged | {'exists': True, 'hidden': False, 'guide': True, 'stagePresent': False, 'progPresent': False, 'text': '💡 发展建议春播剩 90 秒：尚无耕地，春季结束前播下才赶得上今年收成建议：采集小屋 · 0 木材（首座营地，仅一次）建造：材料已足，可立即建造建采集小屋⚠ 存粮告急：口粮 19', 'adviceAttr': 'gather', 'btnMode': 'gather', 'btnText': '建采集小屋', 'disabled': False, 'warns': [{'text': '⚠ 存粮告急：口粮 19', 'visible': False}], 'box': {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}, 'card': {'scrollWidth': 0, 'clientWidth': 0, 'scrollHeight': 0, 'clientHeight': 0}, 'doc': {'scrollWidth': 1360, 'clientWidth': 1360}, 'hitSelf': False, 'probe': 'CANVAS.'}
+PASS S34.3 restoring food to >=20 removes the warning and keeps the development advice | {'exists': True, 'hidden': False, 'guide': True, 'stagePresent': False, 'progPresent': False, 'text': '💡 发展建议春播剩 90 秒：尚无耕地，春季结束前播下才赶得上今年收成建议：采集小屋 · 0 木材（首座营地，仅一次）建造：材料已足，可立即建造建采集小屋', 'adviceAttr': 'gather', 'btnMode': 'gather', 'btnText': '建采集小屋', 'disabled': False, 'warns': [], 'box': {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}, 'card': {'scrollWidth': 0, 'clientWidth': 0, 'scrollHeight': 0, 'clientHeight': 0}, 'doc': {'scrollWidth': 1360, 'clientWidth': 1360}, 'hitSelf': False, 'probe': 'CANVAS.'}
+  build progress: {'hp': True, 'gp': True, 'built': 2, 'steps': 2848, 'pop': 5, 'cap': 8}
+  population fill: {'pop': 8, 'cap': 8, 'food': 500, 'season': 1}
+  after house+gather: {'guide': True, 'stagePresent': False, 'text': '💡 发展建议建议：劈柴场 · 4 木材建造：材料已足，可立即建造建劈柴场', 'btnMode': 'woodcutter', 'warns': [], 'box': {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}}
+FAIL S34.4 after one house fills up again, advice repeats 民居 (same type recommended by real bed shortage) with no stage UI or food warning | {'progress': {'hp': True, 'gp': True, 'built': 2, 'steps': 2848, 'pop': 5, 'cap': 8}, 'filled': {'pop': 8, 'cap': 8, 'food': 500, 'season': 1}, 'hud': {'exists': True, 'hidden': False, 'guide': True, 'stagePresent': False, 'progPresent': False, 'text': '💡 发展建议建议：劈柴场 · 4 木材建造：材料已足，可立即建造建劈柴场', 'adviceAttr': 'woodcutter', 'btnMode': 'woodcutter', 'btnText': '建劈柴场', 'disabled': False, 'warns': [], 'box': {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}, 'card': {'scrollWidth': 0, 'clientWidth': 0, 'scrollHeight': 0, 'clientHeight': 0}, 'doc': {'scrollWidth': 1360, 'clientWidth': 1360}, 'hitSelf': False, 'probe': 'CANVAS.'}}
+SKIP  S34.4b repeated house advice button is actually clickable and enters house placement (after s34 crash)
+SKIP  S34.5 insufficient wood shows the shortage wording from buildingShortage and disables the house advice button (after s34 crash)
+SKIP  S34.5b a disabled advice button cannot enter placement while wood is short (after s34 crash)
+SKIP  S34.5c once wood is available the advice button enters house placement again (after s34 crash)
+SKIP  S34.6 desktop session has no pageerror or application console error (after s34 crash)
+SKIP  S34.7 mobile HUD shows advice and low-food warning inside 360x740 without horizontal overflow (after s34 crash)
+SKIP  S34.8 mobile session has no pageerror or console error (after s34 crash)
+s34 CRASH: TimeoutError('Locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator("#taskHud [data-build-advice=\\"house\\"]")\n')
+FAIL s34 crashed | TimeoutError('Locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for locator("#taskHud [data-build-advice=\\"house\\"]")\n')
+  [s34 15.4s]
+
+=== S36 bakery integration: build menu, paid construction, mill -> flour -> bread, persistence ===
+  initial: {'disabled': True, 'stageLocked': None, 'text': '面包房 8 木材 + 6 石料2 面粉 + 1 木柴 → +3面包 · 6s可升级 备料面包房 · 2 石料'} 
+  ui: {'cardText': '面包房 8 木材 + 6 石料2 面粉 + 1 木柴 → +3面包 · 6s可升级 备料面包房 · 2 石料', 'disabled': False, 'mode': 'bakery', 'closed': True, 'isProd': True, 'hasDesc': True, 'kindBakery': 'bread'}
+FAIL S36.1 开局石料不足时面包房卡片只按真实短缺禁用且无阶段锁字段；补足资源后可点进入放置模式并关闭面板（p2.food.kindFor=bakery→bread） | {'init': {'disabled': True, 'stageLocked': None, 'text': '面包房 8 木材 + 6 石料2 面粉 + 1 木柴 → +3面包 · 6s可升级 备料面包房 · 2 石料'}, 'ui': {'cardText': '面包房 8 木材 + 6 石料2 面粉 + 1 木柴 → +3面包 · 6s可升级 备料面包房 · 2 石料', 'disabled': False, 'mode': 'bakery', 'closed': True, 'isProd': True, 'hasDesc': True, 'kindBakery': 'bread'}}
+  construction: {'spot': {'x': -5, 'z': -4}, 'placed': True, 'stone0': 100, 'stone1': 94, 'stone2': 94, 'wood0': 200, 'wood1': 200, 'wood2': 192, 'need': 8, 'progress': 1, 'delivered': 8, 'workers': 0, 'steps': 16000, 'type': 'bakery', 'costDiff': 6, 'woodCostNet': 8}
+FAIL S36.2 真实付费放置：立即扣 12 石、放置时未预扣木材、工地需运 30 木材；工人运输施工后 3×3 面包房完工（木材净耗 30） | {'spot': {'x': -5, 'z': -4}, 'placed': True, 'stone0': 100, 'stone1': 94, 'stone2': 94, 'wood0': 200, 'wood1': 200, 'wood2': 192, 'need': 8, 'progress': 1, 'delivered': 8, 'workers': 0, 'steps': 16000, 'type': 'bakery', 'costDiff': 6, 'woodCostNet': 8}
+  mill->bakery chain: {'millPlaced': False, 'millBuilt': True, 'grain': 6, 'bread': 0, 'flour': 0, 'baked': 0, 'used': 0, 'fuel': 0, 'dFood': 0, 'dFlour': 0, 'fuelLeft': 10, 'carryFood': False, 'sawFlourLot': False, 'target': 48, 'pending': 0, 'millGrainIn': 0, 'lots': 0}
+FAIL S36.3 磨坊→面包房链：6 原粮→水磨 6 独立面粉（不可直接食用）→面包房消耗 2 面粉+1 木柴/批产出 3 面包，3 批后原粮 0、面粉 0、面包 9、耗面粉 6/木柴 3、面包交付 +9 | {'millPlaced': False, 'millBuilt': True, 'grain': 6, 'bread': 0, 'flour': 0, 'baked': 0, 'used': 0, 'fuel': 0, 'dFood': 0, 'dFlour': 0, 'fuelLeft': 10, 'carryFood': False, 'sawFlourLot': False, 'target': 48, 'pending': 0, 'millGrainIn': 0, 'lots': 0}
+  target stop: {'grain': 44, 'bread': 6, 'flour': 0, 'firewood': 8.399999999999999, 'fuelReserve': 5.3999999999999995, 'fireMinusReserve': 2.999999999999999, 'baked': 6, 'used': 4, 'fuel': 2, 'dFood': 6, 'workers': 0, 'sawWorking': True, 'sawStoppedIdle': True, 'pending': 0, 'lots': 0}
+PASS S36.4 生产目标停产：原粮 44/目标 48 时开工，恰好烘焙 2 批后原粮 44、面包 6（即食谷物 50≥48）、面粉 4→0、总木柴安全线+5→安全线+3、面包+6、耗面粉+4/木柴+2，面包房工人退岗停止再产 | {'grain': 44, 'bread': 6, 'flour': 0, 'firewood': 8.399999999999999, 'fuelReserve': 5.3999999999999995, 'fireMinusReserve': 2.999999999999999, 'baked': 6, 'used': 4, 'fuel': 2, 'dFood': 6, 'workers': 0, 'sawWorking': True, 'sawStoppedIdle': True, 'pending': 0, 'lots': 0}
+  DOM: {'detail': '每批消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库；基础 6 秒，工具只缩短工时（满6秒、零工具约10秒）。 面粉缓存 0.0/8（0/4 批） · 木柴缓存 2.0/4（1/2 批） · 成品待运 0/2 批 · 可用面粉 0（含建筑缓存） · 原粮 44 + 面包 6 · 待运 0 / …', 'stateText': '储备达标', 'overviewLine': '面包房 · 面粉 0.0（非即食） · 原粮 44.0 + 面包 6.0 = 即食谷物 50.0 / 目标 48.0 · 累计面包出炉 6（耗面粉 4 / 木柴 2）', 'overviewBakeryRow': '面包房消耗水磨/手磨产出的面粉与木柴烘焙面包；原粮+面包达到即食谷物目标后自动停产查看', 'prodRow': '面包房储备达标 生产目标48即食谷物 · 已达标当前库存50原粮 44 + 面包 6在途任务0面粉/木柴无在途原料生产诊断储备达标即食谷物及待运面包已达目标 管理详情 ›', 'baked': 6, 'used': 4, 'fuel': 2, 'grain': 44, 'bread': 6, 'flour': 0, 'target': 48}
+FAIL S36.5 检视面板显示面包房原料/独立面粉/独立面包/即食谷物目标/待运/累计产出；完整总览新增面包房账本行（面粉0/原粮44+面包6=即食谷物50/目标48、累计15面包）；建造页生产管理行含面包房 | {'detail': '每批消耗 2 面粉 + 1 木柴烘焙 3 面包；面粉不可直接食用，面包独立入库；基础 6 秒，工具只缩短工时（满6秒、零工具约10秒）。 面粉缓存 0.0/8（0/4 批） · 木柴缓存 2.0/4（1/2 批） · 成品待运 0/2 批 · 可用面粉 0（含建筑缓存） · 原粮 44 + 面包 6 · 待运 0 / 即食谷物目标 48 · 木柴 8.4 累计出炉 6 面包 · 已耗面粉 4 / 木柴 2 面粉 本楼 0/2 · 已安排 0（已认领 0，已提货 0） · 库存 0；木柴 本楼 2/1 · 已安排 0（已认领 0，已提货 0） · 库存 6.4', 'stateText': '储备达标', 'overviewLine': '面包房 · 面粉 0.0（非即食） · 原粮 44.0 + 面包 6.0 = 即食谷物 50.0 / 目标 48.0 · 累计面包出炉 6（耗面粉 4 / 木柴 2）', 'overviewBakeryRow': '面包房消耗水磨/手磨产出的面粉与木柴烘焙面包；原粮+面包达到即食谷物目标后自动停产查看', 'prodRow': '面包房储备达标 生产目标48即食谷物 · 已达标当前库存50原粮 44 + 面包 6在途任务0面粉/木柴无在途原料生产诊断储备达标即食谷物及待运面包已达目标 管理详情 ›', 'baked': 6, 'used': 4, 'fuel': 2, 'grain': 44, 'bread': 6, 'flour': 0, 'target': 48}
+PASS S36.6 真实游戏内面包房截图已生成 | /home/user/Doubao/chats/38463058777256962/bakery-gameplay.png
+  reload: {'has': True, 'built': True, 'grain': 44, 'bread': 6, 'flour': 0, 'firewood': 8.399999999999999, 'fuelReserve': 5.3999999999999995, 'baked': 6, 'used': 4, 'fuel': 2, 'workers': 0, 'target': 48}
+FAIL S36.7 存档读取后面包房仍在（3×3 已完工）、原粮 44/独立面包 6/面粉 0/总木柴=安全线+3/累计面包 15/耗面粉 10/耗木柴 5 保留，且无页面错误 | {'saved': {'has': True, 'built': True, 'grain': 44, 'bread': 6, 'flour': 0, 'firewood': 8.399999999999999, 'fuelReserve': 5.3999999999999995, 'baked': 6, 'used': 4, 'fuel': 2, 'workers': 0, 'target': 48}, 'errs': []}
+  [s36 23.1s]
+
+SUMMARY: 5/12 passed; 7 failed (39.3s)
+AUDIT COVERAGE {"executed": 11, "passed": 5, "failed": 6, "skipped": 7, "crashed": 1}
+  s34: executed=4 passed=3 failed=1 skipped=7 crashed=1 skip=['S34.4b repeated house advice button is actually clickable and enters house placement', 'S34.5 insufficient wood shows the shortage wording from buildingShortage and disables the house advice button', 'S34.5b a disabled advice button cannot enter placement while wood is short', 'S34.5c once wood is available the advice button enters house placement again', 'S34.6 desktop session has no pageerror or application console error', 'S34.7 mobile HUD shows advice and low-food warning inside 360x740 without horizontal overflow', 'S34.8 mobile session has no pageerror or console error']
+  (CRASH/SKIP are scenario-level coverage state; the SUMMARY passed/failed line above is unchanged.)

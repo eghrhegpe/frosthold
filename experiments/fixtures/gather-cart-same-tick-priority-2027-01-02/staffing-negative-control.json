@@ -1,0 +1,731 @@
+{
+  "meta": {
+    "save": "experiments/fixtures/winter-fuel-gate/pop25-legal-save-3240.json",
+    "seed": 2027,
+    "campId": 34,
+    "generatedAt": "2027-01-02T12:35:28.009Z"
+  },
+  "cases": [
+    {
+      "case": "empty_immediate",
+      "before": {
+        "label": "before_order",
+        "time": 3240,
+        "season": "春",
+        "progress": -1,
+        "variant": null,
+        "active": true,
+        "crew": 0,
+        "status": "等待派工 · 在岗 0/2",
+        "siteWorkers": 0,
+        "siteWorkerIds": [],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 7
+      },
+      "order": {
+        "ok": true,
+        "result": {
+          "buildingId": 34,
+          "stone": 2
+        }
+      },
+      "ordered": {
+        "label": "ordered",
+        "time": 3240,
+        "season": "春",
+        "progress": 0,
+        "variant": null,
+        "active": true,
+        "crew": 0,
+        "status": "等待派工 · 在岗 0/2",
+        "siteWorkers": 0,
+        "siteWorkerIds": [],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      },
+      "completedAt": 3286,
+      "end": {
+        "label": "end",
+        "time": 3286,
+        "season": "春",
+        "progress": -1,
+        "variant": "sortingShelf",
+        "active": true,
+        "crew": 2,
+        "status": "前往岗位 · 在岗 2/2",
+        "siteWorkers": 2,
+        "siteWorkerIds": [
+          null,
+          null
+        ],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      },
+      "stone": 5
+    },
+    {
+      "case": "staffed_2",
+      "staffReady": true,
+      "before": {
+        "label": "before_order",
+        "time": 3241,
+        "season": "春",
+        "progress": -1,
+        "variant": null,
+        "active": true,
+        "crew": 2,
+        "status": "前往岗位 · 在岗 2/2",
+        "siteWorkers": 2,
+        "siteWorkerIds": [
+          null,
+          null
+        ],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 7
+      },
+      "order": {
+        "ok": true,
+        "result": {
+          "buildingId": 34,
+          "stone": 2
+        }
+      },
+      "ordered": {
+        "label": "ordered",
+        "time": 3241,
+        "season": "春",
+        "progress": 0,
+        "variant": null,
+        "active": true,
+        "crew": 2,
+        "status": "前往岗位 · 在岗 2/2",
+        "siteWorkers": 2,
+        "siteWorkerIds": [
+          null,
+          null
+        ],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      },
+      "timeline": [
+        {
+          "label": "t+1",
+          "time": 3242,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 2,
+          "status": "前往岗位 · 在岗 2/2",
+          "siteWorkers": 2,
+          "siteWorkerIds": [
+            null,
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+2",
+          "time": 3243,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 2,
+          "status": "前往岗位 · 在岗 2/2",
+          "siteWorkers": 2,
+          "siteWorkerIds": [
+            null,
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+3",
+          "time": 3244,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 2,
+          "status": "前往岗位 · 在岗 2/2",
+          "siteWorkers": 2,
+          "siteWorkerIds": [
+            null,
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+5",
+          "time": 3246,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 2,
+          "status": "前往岗位 · 在岗 2/2",
+          "siteWorkers": 2,
+          "siteWorkerIds": [
+            null,
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+10",
+          "time": 3251,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 2,
+          "status": "前往岗位 · 在岗 2/2",
+          "siteWorkers": 2,
+          "siteWorkerIds": [
+            null,
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+20",
+          "time": 3261,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 2,
+          "status": "前往岗位 · 在岗 2/2",
+          "siteWorkers": 2,
+          "siteWorkerIds": [
+            null,
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+30",
+          "time": 3271,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 2,
+          "status": "工作中 · 在岗 2/2",
+          "siteWorkers": 2,
+          "siteWorkerIds": [
+            null,
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+60",
+          "time": 3301,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 1,
+          "status": "前往岗位 · 在岗 1/2",
+          "siteWorkers": 1,
+          "siteWorkerIds": [
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+120",
+          "time": 3361,
+          "season": "夏",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 2,
+          "status": "前往岗位 · 在岗 2/2",
+          "siteWorkers": 2,
+          "siteWorkerIds": [
+            null,
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+300",
+          "time": 3541,
+          "season": "冬",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 2,
+          "status": "前往岗位 · 在岗 2/2",
+          "siteWorkers": 2,
+          "siteWorkerIds": [
+            null,
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        }
+      ],
+      "completedAt": 3812,
+      "end": {
+        "label": "end",
+        "time": 3812,
+        "season": "秋",
+        "progress": -1,
+        "variant": "sortingShelf",
+        "active": true,
+        "crew": 2,
+        "status": "前往岗位 · 在岗 2/2",
+        "siteWorkers": 2,
+        "siteWorkerIds": [
+          null,
+          null
+        ],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      }
+    },
+    {
+      "case": "paused_before_order",
+      "pause": {
+        "ok": true,
+        "result": {
+          "buildingId": 34,
+          "active": false
+        }
+      },
+      "before": {
+        "label": "paused",
+        "time": 3241,
+        "season": "春",
+        "progress": -1,
+        "variant": null,
+        "active": false,
+        "crew": 2,
+        "status": "已暂停 · 在岗 2/2",
+        "siteWorkers": 2,
+        "siteWorkerIds": [
+          null,
+          null
+        ],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 7
+      },
+      "order": {
+        "ok": false,
+        "error": "只能升级已启用、已完工且未在改造的对应建筑",
+        "code": "blocked"
+      },
+      "end": {
+        "label": "after10",
+        "time": 3251,
+        "season": "春",
+        "progress": -1,
+        "variant": null,
+        "active": false,
+        "crew": 0,
+        "status": "已暂停 · 在岗 0/2",
+        "siteWorkers": 0,
+        "siteWorkerIds": [],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 7
+      }
+    },
+    {
+      "case": "release_partial_1",
+      "staff": {
+        "ok": true,
+        "result": {
+          "buildingId": 34,
+          "headId": 34,
+          "staffLimit": 1,
+          "previous": 2,
+          "max": 2
+        }
+      },
+      "before": {
+        "label": "staff1",
+        "time": 3242,
+        "season": "春",
+        "progress": -1,
+        "variant": null,
+        "active": true,
+        "crew": 1,
+        "status": "前往岗位 · 在岗 1/1",
+        "siteWorkers": 1,
+        "siteWorkerIds": [
+          null
+        ],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 7
+      },
+      "order": {
+        "ok": true,
+        "result": {
+          "buildingId": 34,
+          "stone": 2
+        }
+      },
+      "ordered": {
+        "label": "ordered",
+        "time": 3242,
+        "season": "春",
+        "progress": 0,
+        "variant": null,
+        "active": true,
+        "crew": 1,
+        "status": "前往岗位 · 在岗 1/1",
+        "siteWorkers": 1,
+        "siteWorkerIds": [
+          null
+        ],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      },
+      "timeline": [
+        {
+          "label": "t+1",
+          "time": 3243,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 1,
+          "status": "前往岗位 · 在岗 1/1",
+          "siteWorkers": 1,
+          "siteWorkerIds": [
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+5",
+          "time": 3247,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 1,
+          "status": "前往岗位 · 在岗 1/1",
+          "siteWorkers": 1,
+          "siteWorkerIds": [
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+10",
+          "time": 3252,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 1,
+          "status": "前往岗位 · 在岗 1/1",
+          "siteWorkers": 1,
+          "siteWorkerIds": [
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+30",
+          "time": 3272,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 1,
+          "status": "工作中 · 在岗 1/1",
+          "siteWorkers": 1,
+          "siteWorkerIds": [
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+60",
+          "time": 3302,
+          "season": "春",
+          "progress": 0.6037,
+          "variant": null,
+          "active": true,
+          "crew": 0,
+          "status": "等待派工 · 在岗 0/1",
+          "siteWorkers": 1,
+          "siteWorkerIds": [
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        }
+      ],
+      "completedAt": 3314,
+      "end": {
+        "label": "end",
+        "time": 3314,
+        "season": "春",
+        "progress": -1,
+        "variant": "sortingShelf",
+        "active": true,
+        "crew": 1,
+        "status": "前往岗位 · 在岗 1/1",
+        "siteWorkers": 1,
+        "siteWorkerIds": [
+          null
+        ],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      }
+    },
+    {
+      "case": "release_all_0",
+      "staff": {
+        "ok": true,
+        "result": {
+          "buildingId": 34,
+          "headId": 34,
+          "staffLimit": 0,
+          "previous": 2,
+          "max": 2
+        }
+      },
+      "before": {
+        "label": "staff0",
+        "time": 3242,
+        "season": "春",
+        "progress": -1,
+        "variant": null,
+        "active": true,
+        "crew": 0,
+        "status": "岗位关闭 · 在岗 0/0",
+        "siteWorkers": 0,
+        "siteWorkerIds": [],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 7
+      },
+      "order": {
+        "ok": true,
+        "result": {
+          "buildingId": 34,
+          "stone": 2
+        }
+      },
+      "ordered": {
+        "label": "ordered",
+        "time": 3242,
+        "season": "春",
+        "progress": 0,
+        "variant": null,
+        "active": true,
+        "crew": 0,
+        "status": "岗位关闭 · 在岗 0/0",
+        "siteWorkers": 0,
+        "siteWorkerIds": [],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      },
+      "timeline": [
+        {
+          "label": "t+1",
+          "time": 3243,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 0,
+          "status": "岗位关闭 · 在岗 0/0",
+          "siteWorkers": 1,
+          "siteWorkerIds": [
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+5",
+          "time": 3247,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 0,
+          "status": "岗位关闭 · 在岗 0/0",
+          "siteWorkers": 1,
+          "siteWorkerIds": [
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+10",
+          "time": 3252,
+          "season": "春",
+          "progress": 0,
+          "variant": null,
+          "active": true,
+          "crew": 0,
+          "status": "岗位关闭 · 在岗 0/0",
+          "siteWorkers": 1,
+          "siteWorkerIds": [
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        },
+        {
+          "label": "t+30",
+          "time": 3272,
+          "season": "春",
+          "progress": 0.4602,
+          "variant": null,
+          "active": true,
+          "crew": 0,
+          "status": "岗位关闭 · 在岗 0/0",
+          "siteWorkers": 1,
+          "siteWorkerIds": [
+            null
+          ],
+          "freeWorkers": 0,
+          "workState": null,
+          "stone": 5
+        }
+      ],
+      "completedAt": 3288,
+      "end": {
+        "label": "end",
+        "time": 3288,
+        "season": "春",
+        "progress": -1,
+        "variant": "sortingShelf",
+        "active": true,
+        "crew": 0,
+        "status": "岗位关闭 · 在岗 0/0",
+        "siteWorkers": 0,
+        "siteWorkerIds": [],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      }
+    },
+    {
+      "case": "recover_after_120",
+      "order": {
+        "ok": true,
+        "result": {
+          "buildingId": 34,
+          "stone": 2
+        }
+      },
+      "stuck": {
+        "label": "stuck_120",
+        "time": 3361,
+        "season": "夏",
+        "progress": 0,
+        "variant": null,
+        "active": true,
+        "crew": 2,
+        "status": "前往岗位 · 在岗 2/2",
+        "siteWorkers": 2,
+        "siteWorkerIds": [
+          null,
+          null
+        ],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      },
+      "staff": {
+        "ok": true,
+        "result": {
+          "buildingId": 34,
+          "headId": 34,
+          "staffLimit": 0,
+          "previous": 2,
+          "max": 2
+        }
+      },
+      "released": {
+        "label": "released_all",
+        "time": 3362,
+        "season": "夏",
+        "progress": 0,
+        "variant": null,
+        "active": true,
+        "crew": 0,
+        "status": "岗位关闭 · 在岗 0/0",
+        "siteWorkers": 1,
+        "siteWorkerIds": [
+          null
+        ],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      },
+      "completedAt": 3406,
+      "end": {
+        "label": "end",
+        "time": 3406,
+        "season": "夏",
+        "progress": -1,
+        "variant": "sortingShelf",
+        "active": true,
+        "crew": 0,
+        "status": "岗位关闭 · 在岗 0/0",
+        "siteWorkers": 0,
+        "siteWorkerIds": [],
+        "freeWorkers": 0,
+        "workState": null,
+        "stone": 5
+      }
+    }
+  ]
+}
