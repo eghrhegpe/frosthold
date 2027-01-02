@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2027-01-02T00:55:37.517Z",
+  "params": {
+    "size": 128,
+    "pops": 1000,
+    "seconds": 2,
+    "staff": "raised",
+    "maxFields": 128
+  },
+  "runs": [
+    {
+      "useP4": true,
+      "metrics": {
+        "ticks": 40,
+        "totalMs": 11223.3,
+        "firstTickMs": 9447.49,
+        "avgTickMs": 280.58,
+        "p95TickMs": 75.18,
+        "lastSecondAvgTickMs": 39.28
+      },
+      "timing": {
+        "directMs": 4455.36,
+        "p4Ms": 790.39,
+        "calls": 4392,
+        "eligible": 3992,
+        "fallback": 0,
+        "mismatch": 0,
+        "maxDirectMs": 44.431,
+        "maxP4Ms": 35.33
+      },
+      "p4": {
+        "queries": 3992,
+        "fallbacks": 3625,
+        "fieldsBuilt": 41,
+        "hits": 326,
+        "misses": 41,
+        "evictions": 0,
+        "buildMs": 681.0435450000018,
+        "queryMs": 6.307555000011234,
+        "fallbackMs": 22.254600999992363,
+        "lastBuildMs": 19.19864400000006,
+        "lastQueryMs": 0.016756000000896165,
+        "reverseBuilt": 0,
+        "reverseRawMismatch": 0,
+        "reverseSafeHits": 0,
+        "reverseFallback": 0,
+        "reverseAmbiguous": 0
+      }
+    }
+  ]
+}
