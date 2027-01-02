@@ -1,12 +1,12 @@
 # 研究资产整理与知识索引（2027-01-02）
 
-范围：只整理研究知识的表达、索引与原始证据存储；**不开展新经济实验、不改生产规则/平衡参数/golden**。基线 `e4af4dea50fa77b520bde40ea868de9f505d2257`。
+范围：只整理研究知识的表达、索引与原始证据存储；**不开展新经济实验、不改生产规则/平衡参数/golden**。起点基线 `e4af4dea50fa77b520bde40ea868de9f505d2257`；提交前合并上游 `25bb3ec53ae939481355c62b9d27d2c5a79c249b`（并行性能/测试清理），最终体积对比以 `25bb3ec` 为整理前基线。
 
 ## 结论先行
 
-1. 建立 **L0 [research-current.md](research-current.md)**（14,997 字节、94 行）与 **L1 [research-index.json](research-index.json)**（33 条实验/实现/审计记录，含完整提交、输入输出 SHA-256、状态与替代关系），并加轻量校验工具 `tools/research-index-check.mjs`。
-2. **只归档无代码读取者的历史大 JSON**：18 个文件由 49,860,769 字节压到 3,568,408 字节，净省 **46,292,361 字节（原始 18 个文件的 92.8%）**；总跟踪体积 **99.03 → 54.95 MiB（−44.08 MiB，约 −44.5%）**。关键合法存档、测试夹具、`summary.json` 保持明文可读。
-3. 未发现阻塞级重复代码/重复动态模拟；`dedupe-scan` 给出 `blocking=0, review=7`（均为既有 mine/woodcutter 等同类测试标题/正文相似，非重复运行证据）。`quick` 仍是 23 组 50 条命令（约 105 秒估算），历史长周期研究未进 quick；本轮没有新增任何 quick 测试。
+1. 建立 **L0 [research-current.md](research-current.md)**（15,393 字节、94 行）与 **L1 [research-index.json](research-index.json)**（35 条实验/实现/审计记录，含完整提交、输入输出 SHA-256、状态与替代关系；合并上游后补入 P2b/P6b 两条），并加轻量校验工具 `tools/research-index-check.mjs`。
+2. **只归档无代码读取者的历史大 JSON**：18 个文件由 49,860,769 字节压到 3,568,408 字节，净省 **46,292,361 字节（原始 18 个文件的 92.8%）**；总跟踪体积 **102.50 → 58.42 MiB（−44.08 MiB，约 −43.0%；起点 e4af4de 时 99.03 MiB，上游新增约 3.47 MiB）**。关键合法存档、测试夹具、`summary.json` 保持明文可读。
+3. 未发现阻塞级重复代码/重复动态模拟；`dedupe-scan` 给出 `blocking=0, review=7`（均为既有 mine/woodcutter 等同类测试标题/正文相似，非重复运行证据）。`quick` 仍是 23 组 49 条命令（约 105 秒估算），历史长周期研究未进 quick；本轮没有新增任何 quick 测试。
 4. 重复事实源只做“新文档不复制大表、旧报告保留证据原文”的收敛：新 L0 只写结论/边界并链接证据；新增/修改的 README 与脚本指向 `summary`/raw，不再另抄一份年度数字。
 
 ## 一、整理前后文件体积
@@ -15,10 +15,10 @@
 
 | 范围 | 整理前文件数 / 体积 | 整理后文件数 / 体积 | 变化 |
 | --- | ---: | ---: | ---: |
-| 总计 | 1,287 / 99.03 MiB | 1,291 / 54.95 MiB | **−44.08 MiB（−44.5%）** |
-| `docs/` | 214 / 4.05 MiB | 217 / 4.11 MiB | +3 文件，+0.06 MiB（当前知识 + 索引 + 本报告） |
-| `experiments/` | 675 / 73.64 MiB | 675 / 29.49 MiB | −44.15 MiB |
-| └ `experiments/fixtures/` | 429 / 68.56 MiB | 429 / 24.41 MiB | −44.15 MiB |
+| 总计 | 1,343 / 102.50 MiB | 1,347 / 58.42 MiB | **−44.08 MiB（−43.0%）** |
+| `docs/` | 218 / 4.12 MiB | 221 / 4.19 MiB | +3 文件，+0.07 MiB（当前知识 + 索引 + 本报告） |
+| `experiments/` | 727 / 77.03 MiB | 727 / 32.88 MiB | −44.15 MiB |
+| └ `experiments/fixtures/` | 479 / 71.91 MiB | 479 / 27.76 MiB | −44.15 MiB |
 | `tests/` | 189 / 10.12 MiB | 189 / 10.12 MiB | 不变 |
 | `tools/` | 18 / 0.26 MiB | 19 / 0.27 MiB | +校验工具 |
 | `src/` | 93 / 1.10 MiB | 93 / 1.10 MiB | 不变（生产规则未改） |
@@ -27,8 +27,8 @@
 
 | 文件 | 大小 | 说明 |
 | --- | ---: | --- |
-| `docs/research-current.md` | 14,997 B / 94 行 | 当前结论、适用边界、未解决问题；只写结论不搬大表 |
-| `docs/research-index.json` | 41,556 B / 1,096 行 | 33 条记录：33 个提交、16 个输入哈希、22 个输出哈希；机器可读，按需查单条 |
+| `docs/research-current.md` | 15,393 B / 94 行 | 当前结论、适用边界、未解决问题；只写结论不搬大表 |
+| `docs/research-index.json` | 44,712 B / 1,163 行 | 35 条记录：35 个提交、16 个输入哈希、25 个输出哈希；机器可读，按需查单条 |
 | `tools/research-index-check.mjs` | 3,984 B / 85 行 | 校验路径、SHA-256、提交存在性、`supersedes`/`supersededBy` 对称性 |
 
 日常推荐阅读顺序：`AGENTS.md` → `docs/research-current.md` → 相关 `src/`/`tests/`；做机制研究时再查 `docs/research-index.json` 的对应条目 → 实验 README/报告 → 脚本或解压 `.json.gz`。`docs/` 其余 200+ 份历史报告不默认加载。
@@ -64,7 +64,7 @@
 - 18 个文件的均无 `tests/` 或工具代码直接按完整路径读取；`matrix.json`、`results-industrial-warehouse-720s.json` 等只作为实验生成脚本的默认/示例输出路径出现，已同步支持 `.gz`。
 - 已加 gzip 写出：`experiments/food-growth-50/food-growth-50-experiment.mjs`、`experiments/perf/r6-fixture-lib.mjs`（`writeJson`）、`experiments/perf/acceptance-matrix.mjs` 默认矩阵输出、`experiments/tool-investment-32.mjs`、`experiments/tool-spatial-32.mjs`、`experiments/tool-warehouse-proto-32.mjs`、`experiments/industrial-warehouse-economics.mjs`。所有相关脚本 `node --check` 通过，`writeJson` gz 往返读取通过。
 - 未迁移（保持明文）：关键合法存档（`pop50-*.json`、`pop25-legal-save-3240.json`、`pop29-g2-*.json`、`warehouse-fixture-seed77-12y.json`、`f3-mid719-32.json`、`experiments/harness/snapshots/*.json`）、测试夹具（`industry-economics/scenarios.json`、`tool-demand/results.json`、`tool-production-ladder/*.json` 等有代码读取者的文件）及所有 `summary`/报告引用的可读小 JSON。只压了 18 个最大且无读取者的历史 raw，避免为压缩改测试夹具接口。
-- 文档中的机器日志（`.log`）保留当时原文，未回写旧的 `.json` 名称；`.md` 报告与 README 的链接已改为 `.json.gz`。全部 46 个 `.json.gz`（含实验目录内重复路径枚举）均可 `gzip` 解压并解析为合法 JSON。
+- 文档中的机器日志（`.log`）保留当时原文，未回写旧的 `.json` 名称；`.md` 报告与 README 的链接已改为 `.json.gz`。全部 23 个跟踪 `.json.gz`均可 `gzip` 解压并解析为合法 JSON。
 
 ## 三、重复内容与测试重复启动审计
 
@@ -73,20 +73,20 @@
 - **测试代码去重扫描**：`node tools/dedupe-scan.mjs` → `blocking=0, review=7`；7 条 review 为 `mine-speed.mjs` 与 `woodcutter-speed.mjs` 的 4 条同名/近同名断言（机制对称，属刻意并列）以及 `verify_people_r5.mjs`/`verify_school_r4.mjs` 的 1 条相同标题/正文提示。未改测试，避免把对称回归强行合并成共享夹具遮蔽职业差异。
 ### 本轮验证结果
 
-- `node tools/research-index-check.mjs`：`RESEARCH-INDEX CHECK OK entries=33 commits=33 inputs=16 outputs=22 warnings=0`。
+- `node tools/research-index-check.mjs`：`RESEARCH-INDEX CHECK OK entries=35 commits=35 inputs=16 outputs=25 warnings=0`。
 - `node tests/test-plan.mjs quick`：`TEST PLAN CONTRACTS 67/67 passed`（测试计划契约，不是完整套件）。
-- `node tools/test-plan.mjs quick`：23 组中 18 组通过、5 组失败（`target-projection`、`housing-info`、`building-access/access-point-selftest`、`challenge-contract/core --lesson30`、`stone-road` 的旧 R3/策略实验）。在干净 `e4af4de` 独立工作树复跑这 5 个命令，失败位置与断言全部一致（多为旧 V1 材料夹具已移除或既有 snapshot/寻路/lesson30 基线），**不是本轮 gzip/索引改动造成的回归**。其余 quick 命令（含 `stone-road` 的 d-logistics 冒烟、economy-quick 22 条）均通过。
-- 7 个改动/新增实验写出脚本 `node --check` 通过；`r6-fixture-lib.writeJson` gzip 写出/解压往返测试通过；全部 46 个 `.json.gz` 可解压并解析为合法 JSON；`git diff --check` 无空白错误。
+- `node tools/test-plan.mjs quick`（合并上游 `25bb3ec` 后）：23 组中 22 组通过、仅 `target-projection` 失败。在干净 `25bb3ec` 独立工作树复跑 `tests/production-target-projection.mjs` 同样在 snapshot 比较断言失败，**不是本轮 gzip/索引改动造成的回归**。合并前 `e4af4de` 的另外 4 组失败（housing-info、access-point-selftest、core --lesson30、stone-road 旧 V1 用例）已由上游 `3e72205` 清理，当前只剩 `target-projection` 1 个既有基线失败。
+- 7 个改动/新增实验写出脚本 `node --check` 通过；`r6-fixture-lib.writeJson` gzip 写出/解压往返测试通过；全部 23 个跟踪 `.json.gz`可解压并解析为合法 JSON；`git diff --check` 无空白错误。
 
 - **动态模拟重复启动审计**：
-  - `node tools/test-plan.mjs quick --plan`：23 组 50 条命令，估算 105 秒；日常机制/契约回归。含 3 个有界的专项辅助命令（`stone-road-strategy-experiment`、`d-logistics-batch-experiment --seeds=77 --years=1 --modes=l0` 冒烟、`access-point-selftest` 几何契约），都不是多年长实验。
+  - `node tools/test-plan.mjs quick --plan`：23 组 49 条命令，估算 105 秒；日常机制/契约回归。含少量有界专项辅助命令（`stone-road-strategy-experiment`、`d-logistics-batch-experiment --seeds=77 --years=1 --modes=l0` 冒烟）；原 `access-point-selftest` 原型自测已由上游测试清理移除，正式入口覆盖在 `tests/building-access.mjs`。
   - `full` 比 `quick` 多 12 组：`api`、`arena`、`core`、`economy-full`、`fields`、`material-full`、`persistence`、`python-contracts`、`rules`、`site`、`snapshot`、`worker`。
   - `quick` 的 `challenge-contract` 显式跑 `tests/core.mjs --lesson30`；`full` 的 `core` 默认入口不会重复跑 `--lesson30`（`tests/core.mjs` 默认仅跑常规用例），未发现同一次运行中同一长模拟被重复启动。
   - 历史长周期研究（50 人增长、性能矩阵、森林 5–10 年、人口 20→30）不在 quick；本轮没有把研究索引或任何历史研究加入测试计划。索引校验命令为手动 `node tools/research-index-check.mjs`。
 
 ## 四、实验索引与复用清单
 
-`docs/research-index.json` 共 33 条：`production` 5 条、`validated` 13 条、`conditional` 8 条、`negative` 3 条、`unresolved` 1 条、`superseded` 3 条（按条目状态字段精确分类，见 JSON）。索引记录类型、范围、代码/输入/结果提交、报告、脚本、输入输出哈希、关键结论、未解决项与 `supersedes`/`supersededBy`；`research-index-check` 当前通过：`entries=33 commits=33 inputs=16 outputs=22 warnings=0`。
+`docs/research-index.json` 共 35 条：`production` 5 条、`validated` 13 条、`conditional` 10 条、`negative` 3 条、`unresolved` 1 条、`superseded` 3 条（按条目状态字段精确分类，见 JSON）。索引记录类型、范围、代码/输入/结果提交、报告、脚本、输入输出哈希、关键结论、未解决项与 `supersedes`/`supersededBy`；`research-index-check` 当前通过：`entries=35 commits=35 inputs=16 outputs=25 warnings=0`。
 
 优先复用的合法存档与证据：
 
@@ -107,5 +107,5 @@
 
 - 本轮只压了 18 个“最大且无代码读取者”的 raw，仍有 >100KB 的有读者夹具/原始 JSON（如 `fishery-land-economy.json`、`industry-economics/scenarios.json`、`harness/snapshots`、`perf-p6/runs/*`）未压，避免改测试/脚本读接口；若要继续压缩，先逐文件加兼容读取器再批量迁移。
 - 历史报告叙事中的数字未逐篇重写；它们仍是有日期的证据快照，冲突时以 `research-index.json` 的 `status`/`supersededBy`、对应 `summary`/raw 与当前 `src/` 为准。
-- 未对 33 条索引之外的所有旧实验补建记录；索引只收当前有决策价值/被 L0 引用的实验与正式实现，旧废弃实验留在 `docs/` 与 `experiments/` 供追溯。
+- 未对 35 条索引之外的所有旧实验补建记录；索引只收当前有决策价值/被 L0 引用的实验与正式实现，旧废弃实验留在 `docs/` 与 `experiments/` 供追溯。
 - 测试重复扫描是启发式文本扫描，不是完整 JS 覆盖率；已人工核对 quick 计划与 `core --lesson30` 入口，未执行 full/release 全量；本轮只改实验写出脚本与文档/索引，不改生产 `src/` 或测试断言。

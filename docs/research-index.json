@@ -3,7 +3,7 @@
   "kind": "frosthold-research-index",
   "generatedAt": "2027-01-02",
   "repo": "https://github.com/eghrhegpe/frosthold",
-  "snapshotCommit": "e4af4dea50fa77b520bde40ea868de9f505d2257",
+  "snapshotCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
   "schema": {
     "id": "稳定短名，供 research-current.md 与报告互链",
     "status": {
@@ -1088,6 +1088,73 @@
       "unresolved": [
         "s8-query-amplification",
         "dirty-invalidation-scope"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-p2b-warehouse-integration",
+      "kind": "research-audit",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "工业堆场 V1 协调复查与仓储 N 扩展测量；500人/64² 空地与 wood 批次；只做诊断/插桩，不改 src",
+      "codeCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+      "resultCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+      "report": "docs/perf-p2b-warehouse-integration-review-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/p2b-warehouse-scale.mjs",
+        "experiments/fixtures/perf-p2b-2027-01-02/summary.json"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-p2b-2027-01-02/summary.json",
+          "sha256": "549d284c55ab88d00a7fb13013310f7631ce8fbcc910864056bb79fd26123042",
+          "bytes": 13980
+        }
+      ],
+      "keyFindings": {
+        "result": "V1 物资契约/写失效/测试基本合规，但工业库存/预留/容量/来源选择是未进入 storageFacts 且无 tick memo 的并行账；工业批次预留扫描随仓数线性，食物 S8 不经仓库；不建议直接合入仓库专属捷径",
+        "caveat": "N 扩展是单轮诊断/插桩结果，不等于稳定边际成本或已改生产缓存"
+      },
+      "unresolved": [
+        "industrial-warehouse-unified-storage-facts",
+        "industrial-warehouse-reserve-index-or-memo"
+      ],
+      "supersedes": [],
+      "supersededBy": []
+    },
+    {
+      "id": "perf-p6b-real-warehouse-scale",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "experiment-only",
+      "scope": "真实工业堆场 V1 的 W0–W5 规模复查（500人64² 20s / 1000人96² 30s），单轮；不改 src",
+      "codeCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+      "resultCommit": "25bb3ec53ae939481355c62b9d27d2c5a79c249b",
+      "report": "docs/perf-p6b-real-warehouse-w-scale-2027-01-02.md",
+      "scripts": [
+        "experiments/perf/w-real-warehouse-probe.mjs",
+        "experiments/perf/summarize-w-real.mjs"
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/perf-p6b-2027-01-02/w-real-summary.json",
+          "sha256": "49bbf3b68bd64c5b7b5d3e35ff6969439f61121d144e68dc433fe9ac583872cf",
+          "bytes": 17575
+        },
+        {
+          "path": "experiments/fixtures/perf-p6b-2027-01-02/w-real-summary.md",
+          "sha256": "ac86f6ef0ab0542464df97fd1166e254d1677fc1ffe5a05681da604cd192b1d6",
+          "bytes": 7424
+        }
+      ],
+      "keyFindings": {
+        "result": "真实堆场 W0–W5 复测确认预留扫描与仓库查询随仓数放大；W4(N=20/500人20s) reservedTotal groundLots 约1194.9万元素/141.4ms、sim 33.1s；W5(1000人96²30s) 进程约563.8s；W0–W4 每堆场 reservedGroundElements 斜率约59.5万",
+        "caveat": "单轮小样本/机器负载相关，不是稳定边际成本；仅证据，未改生产逻辑"
+      },
+      "unresolved": [
+        "real-warehouse-scale-cost",
+        "industrial-warehouse-routing-topology"
       ],
       "supersedes": [],
       "supersededBy": []
