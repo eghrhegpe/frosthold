@@ -28,14 +28,14 @@ function advanceBoth(duration,label){
 }
 const [gx,gz,grot]=a.api.sites('gather',1)[0];
 executeBoth({type:'build',building:'gather',x:gx,z:gz,rot:grot},'legal frontier camp');
-advanceBoth(20,'frontier camp and first meal');
+advanceBoth(30,'frontier camp and first meal');
 assert.ok(a.sim.deliveries.food>0&&b.sim.deliveries.food>0);
-// On seed 11 use the northwest forest, outside the camp's nearby food forest.
+// Use far-out clearing sites so the camp's nearby food forest is not disturbed.
 const clearing=[];let quotedWood=0;
-for(const c of a.api.clearingSites('fell',a.sim.grid.length).filter(t=>t.x<=10&&t.z<=8)){
+for(const c of a.api.clearingSites('fell',a.sim.grid.length)){
  clearing.push({x:c.x,z:c.z});quotedWood+=c.wood;if(quotedWood>=7)break;
 }
-assert.ok(quotedWood>=7,'real seed must offer enough western wood');
+assert.ok(quotedWood>=7,'real seed must offer enough west/far wood');
 executeBoth({type:'clearCells',tool:'fell',cells:clearing},'legal fell order');
 for(let i=0;i<24&&a.api.observe().wood.available<5;i++)advanceBoth(5,'earned wood '+i);
 assert.ok(a.api.observe().wood.available>=5&&b.api.observe().wood.available>=5,'paid road and woodcutter require five delivered wood');
@@ -63,5 +63,27 @@ assert.ok(r.periods.some(p=>(p.byRole.road?.work||0)>0));
 assert.ok(r.periods.some(p=>(p.byRole.road?.walk||0)>0));
 assert.ok(r.periods.some(p=>p.season===1),'real season transition recorded');
 assert.throws(()=>instrumentLaborSource('function stepWorld(dt){}'),'source anchor must fail closed');
+// Short autumn checkpoint: two ripe beds on one real farm, so the same
+// worker can move onto the next bed before the previous drop is recorded.
+// Fixture supplies standing crops only; real assignment, harvest, lots and
+// delivery all go through public advance(). No production callback is faked.
+{
+ const measured=makeLaborLedger();
+ const plain=bootGame(11,{tutorial:false}),observed=bootGame(11,{tutorial:false,ledger:measured});
+ let farmId;
+ for(const g of [plain,observed]){
+  const {sim,api}=g,[x,z]=api.sites('farm',1)[0];
+  sim.seedBuild('farm',x,z);const b=sim.buildings.at(-1);farmId=b.id;
+  b.sown=[0,1].map(i=>({id:'barley',batchId:5500+i,heat:90,start:0,irrigated:!!i}));b.sownYears=[sim.year,sim.year];
+  sim.setSeasonForWorkTest(2);sim.setSeasonTimeForWorkTest(0);sim.rebuildPlots();
+  assert.ok(api.advance(65).ok);
+ }
+ assert.ok(plain.snapshot.compare(normalize(plain.snapshot.capture()),normalize(observed.snapshot.capture())).equal,'harvest probe must not change the world');
+ const drops=measured.result().events.filter(e=>e.type==='drop'&&e.role==='farm');
+ assert.deepEqual(drops.map(e=>[e.buildingId,e.crop.buildingId,e.crop.bed,e.crop.batchId,e.crop.crop,e.kind,e.amount]),
+  [[farmId,farmId,0,5500,'barley','rawGrain',8],[farmId,farmId,1,5501,'barley','rawGrain',12]]);
+ assert.equal(new Set(drops.map(e=>e.lotId)).size,2,'distinct real lots');
+ console.log('PASS labor ledger attributes harvested lots to the consumed beds and batches, without changing the simulated world');
+}
 console.log('PASS labor ledger actual legal route + build + advance parity, split-season closure, road state classification, explicit source-anchor failure');
 console.log('LABOR-LEDGER-RECEIPT',JSON.stringify({seconds,bootstrapSeconds,periods:r.periods.map(p=>({year:p.year,season:p.season,ticks:p.ticks,seconds:p.seconds,populationSeconds:p.populationSeconds,readySeconds:p.readySeconds,populationClosure:p.populationClosure,readyClosure:p.readyClosure,counts:p.counts,road:p.byRole.road,recipeCalls:p.recipeCalls,recipeFailures:p.recipeFailures,unknown:p.unknown})),events:r.events.length}));

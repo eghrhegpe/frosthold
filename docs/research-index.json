@@ -3211,6 +3211,76 @@
       ],
       "supersedes": [],
       "supersededBy": []
+    },
+    {
+      "id": "agriculture-water-network-pilot-2027-01-02",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "production",
+      "scope": "五层农业试点 Stage A-E：结构化灌溉服务与锁源、河岸水车、水渠四邻 BFS 网络、渠道执行、豆类轮作/休耕地力、产量加法 13（8+4+1）；F4 地形放置与测试级对照已过，32 人 F4 合法存档多臂试验尚未运行，水车/水渠参数为试点假设",
+      "codeCommit": "901faa4d926c7914e66cdf3c52d2c9963f3043ab",
+      "resultCommit": "901faa4d926c7914e66cdf3c52d2c9963f3043ab",
+      "report": "docs/agriculture-water-network-pilot-2027-01-02.md",
+      "scripts": [
+        "tests/agriculture-irrigation.mjs"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "path": "docs/assets/agriculture-channel-2027-01-02.png",
+          "sha256": "824fdb70584ad918c8bdaf4558056b13f1005c55428dea536dc061c8f1959eed",
+          "bytes": 29704
+        },
+        {
+          "path": "docs/assets/agriculture-waterwheel-2027-01-02.png",
+          "sha256": "31a1e222f0f905f4fac22905ed531b3781289eaac147cfe8e5493e9086012609",
+          "bytes": 54422
+        }
+      ],
+      "runParams": {
+        "tests": "AGRICULTURE-IRRIGATION 34 passed (I1-I12,S1-S5,B1-B5,C1-C5,D1-D3,E1-E4)",
+        "core": "533/533 after merging origin/main",
+        "viewer": "VIEWER SMOKE PASS; 38 model modules",
+        "waterwheel": {
+          "cost": {
+            "wood": 5,
+            "stone": 5
+          },
+          "footprint": [
+            1,
+            1
+          ],
+          "jobs": 0,
+          "radius": 6,
+          "baseSeconds": 8,
+          "riverAdjacent": true
+        },
+        "channel": {
+          "carrier": "1x1 building",
+          "cost": {
+            "wood": 1
+          },
+          "jobs": 0,
+          "accessManhattan": 2,
+          "inheritsBaseSeconds": true
+        },
+        "soil": {
+          "stateOwner": "fieldGroup",
+          "beanGrant": true,
+          "sameYearStacks": false,
+          "fallowRecover": true,
+          "splitClonesBonus": false,
+          "yield": "base + irrigation(base*0.5) + soil(1), then existing non-tool multiplier",
+          "barleyIrrigatedFertile": 13
+        }
+      },
+      "keyFindings": {
+        "contract": "irrigation service descriptor + task lock; failure cancels to zero without source switch",
+        "channelGraph": "4-neighbour BFS over completed channel anchors, supplied component + field manhattan<=2, dirty flag rebuild",
+        "soilFsm": "normal -> fertile on actual bean harvest or full fallow year -> normal after next-year crop consumes +1",
+        "verification": "34 agriculture-irrigation tests, core 533/533, F4 terrain integration 10/10, viewer smoke PASS"
+      },
+      "notes": "这是研究试点机制，尚未跑 32 人 F4 合法存档多臂水利/轮作对照；水车成本、水渠建筑载体、渠道继承基础工时与拆分地力归属需后续体验与实验复核。"
     }
   ]
 }

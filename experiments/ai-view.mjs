@@ -5,6 +5,8 @@
 //   node experiments/ai-view.mjs --stats   # 打印 t=0 原始/压缩体积对比
 //   node experiments/ai-view.mjs --check   # 断言压缩视图不丢决策关键字段
 
+import {compactTerritory} from './play-session.mjs';
+
 export function compactViewWithRaw(api) {
   // One trusted observation and its synchronous explanation; retain old adapters and
   // the historical best-effort explanation behavior if the paired query is unavailable.
@@ -43,6 +45,7 @@ export function compactViewWithRaw(api) {
   const ch = api.challenge ? api.challenge.current() : null;
   const view = {
     t: o.time, year: o.year, season: o.season, seasonIndex: o.seasonIndex,
+    ...compactTerritory(o),
     population: o.population,
     resources: o.resources,
     needs: o.needs,
@@ -61,13 +64,23 @@ export function compactViewWithRaw(api) {
 
 export function compactView(api) { return compactViewWithRaw(api).view; }
 
+// Compact build effects are sparse on the wire: exactly these numeric zero
+// defaults can be omitted. Keep all nonzero and unknown effects from GameAPI.
+const BUILD_EFFECT_DEFAULTS = { jobs: 0, beds: 0, annualFoodDemandDelta: 0 };
+export function expandBuildEffects(effects) { return { ...BUILD_EFFECT_DEFAULTS, ...effects }; }
+function compactBuildEffects(effects) {
+  if (!effects) return effects;
+  return Object.fromEntries(Object.entries(effects).filter(([k,v]) =>
+    !Object.hasOwn(BUILD_EFFECT_DEFAULTS,k) || v !== BUILD_EFFECT_DEFAULTS[k]));
+}
+
 export function compactLegalActions(api, options = {}) {
   const raw = api.legalActions(options);
   const actions = raw.actions || [];
   const builds = actions.filter(a => a.type === 'build').map(a => ({
     building: a.building, label: a.label, allowed: a.allowed, reasons: a.reasons || [],
     cost: a.cost, funded: a.funded, hasLegalSite: a.hasLegalSite, shortage: a.shortage || '',
-    siteCount: a.siteCount, effects: a.effects, sites: options.sites === false ? undefined : a.sites,
+    siteCount: a.siteCount, effects: compactBuildEffects(a.effects), sites: options.sites === false ? undefined : a.sites,
   }));
   const management = {};
   const roles = [], workOptions = [];
@@ -80,6 +93,7 @@ export function compactLegalActions(api, options = {}) {
     const row = management[a.type] || (management[a.type] = { total: 0, allowed: 0 });
     row.total++;
     if (a.allowed) row.allowed++;
+    if (a.type === 'unlockTerritory' && a.allowed) (row.targets ??= []).push({tx:a.tx,tz:a.tz});
   }
   return { time: raw.time, builds, management, roles, workOptions, advance };
 }

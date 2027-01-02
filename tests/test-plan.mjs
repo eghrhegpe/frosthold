@@ -34,6 +34,8 @@ test('F4 terrain and mineral suites preserve focused, formal and unknown coverag
  must([source],[id,'core','browser']);
  for(const p of ['src/00-scenario.js','src/00-scene.js'])must([p],[id,'terrain-parity','persistence']);
  assert.deepEqual(ids(['experiments/F4_TERRAIN_INTEGRATION.md']),[]);
+ for(const f of ['experiments/arena-observation.mjs','experiments/play-session.mjs'])assert.deepEqual(ids([f]).sort(),['arena',id].sort());
+ must(['experiments/ai-view.mjs'],[id]);
  const mineral='f4-mineral-oracle',entry2='tests/'+mineral+'.mjs';
  assert.deepEqual(ids([entry2]),[mineral]);
  for(const p of [source,'src/00-scenario.js','src/00-scene.js','src/12b-stone.js','src/12-p2-tools.js','src/61-game-api.js','src/60-persistence-loop.js','experiments/economy-accounting.mjs','experiments/game-api.mjs','tests/balance-contracts.mjs'])must([p],[mineral]);
@@ -600,7 +602,8 @@ test('five consecutive commits stay covered; main integration baseline rejects m
   write('src/35-hud.js','v3');const h7=commit();const after=diffPaths(h5,repo);assert.deepEqual(after.files,['docs/x.md','src/35-hud.js']);const afterChoices=ids(after.files);assert.ok(afterChoices.includes('browser-hud'));assert.ok(!afterChoices.includes('persistence'));assert.ok(!afterChoices.includes('browser-farm'));
   git('checkout','-b','feature/test');const switched=verifyAndAdvanceBaseline({cwd:repo,file:baselineFile,mode:'changed',startDiff:after,baselineAtStart:readBaseline(baselineFile),failed:0});assert.ok(!switched.recorded&&/branch is feature\/test/.test(switched.reason));assert.equal(readBaseline(baselineFile).head,h5);git('checkout','main');
   wtPath=path.join(os.tmpdir(),'frosthold-wt-'+process.pid+'-'+Date.now());git('worktree','add','-b','feature/wt',wtPath,h7);
-  assert.equal(defaultBaselineFile(wtPath),baselineFile,'linked worktree resolves the main baseline path read-only');assert.equal(mainWorktreeRoot(wtPath),repo);
+  const canon=p=>{try{return fs.realpathSync.native(p)}catch{return path.resolve(p)}};
+  assert.equal(canon(defaultBaselineFile(wtPath)),canon(baselineFile),'linked worktree resolves the main baseline path read-only');assert.equal(canon(mainWorktreeRoot(wtPath)),canon(repo));
   const wtStart=diffPaths(h7,wtPath);const wtRes=verifyAndAdvanceBaseline({cwd:wtPath,file:baselineFile,mode:'changed',startDiff:wtStart,baselineAtStart:readBaseline(baselineFile),failed:0});assert.ok(!wtRes.recorded);assert.equal(readBaseline(baselineFile).head,h5);
  }finally{if(wtPath){try{fs.rmSync(wtPath,{recursive:true,force:true});}catch{}}fs.rmSync(repo,{recursive:true,force:true});}
 });
@@ -673,10 +676,11 @@ test('cache diagnostics: shared worktree cache, cold/warm timing, concurrent sin
    execFileSync('bash',['-c',cmd],{cwd:helperDir,env:{...process.env,FIXTURE_COUNT:countFile,...env},stdio:['ignore','pipe','pipe'],encoding:'utf8'});
    return prepared.map(p=>JSON.parse(fs.readFileSync(p.outFile,'utf8')));
   };
+  const canon=p=>{let d=path.resolve(p),tail='';while(!fs.existsSync(d)){tail=path.join(path.basename(d),tail);d=path.dirname(d);}return path.join(fs.realpathSync.native(d),tail)};
   test('shared cache is in Git common dir, baseline is outside shared cache',()=>{
    wtPath=path.join(helperDir,'worktree');git('worktree','add','-b','cache-wt',wtPath,baseHead);
-   assert.equal(defaultCacheDir(wtPath),defaultCacheDir(repo));assert.equal(defaultCacheDir(repo),path.join(repo,'.git','frosthold-test-cache'));
-   assert.equal(defaultBaselineFile(wtPath),defaultBaselineFile(repo));assert.ok(!defaultBaselineFile(repo).startsWith(defaultCacheDir(repo)));
+   assert.equal(canon(defaultCacheDir(wtPath)),canon(defaultCacheDir(repo)));assert.equal(canon(defaultCacheDir(repo)),canon(path.join(repo,'.git','frosthold-test-cache')));
+   assert.equal(canon(defaultBaselineFile(wtPath)),canon(defaultBaselineFile(repo)));assert.ok(!canon(defaultBaselineFile(repo)).startsWith(canon(defaultCacheDir(repo))));
    const g=fixtureGroup('cross-wt');reset();const c0=Date.now();const cold=runJob(repo,g);const coldWall=Date.now()-c0;assert.equal(cold.status,'passed');assert.equal(count(),1);
    const c1=Date.now();const hot=runJob(wtPath,g);const hotWall=Date.now()-c1;assert.equal(hot.status,'reused');assert.equal(count(),1);assert.equal(hot.originalHead,'fixture');
    reset();const timingGroup=fixtureGroup('timing');const d0=Date.now();const dc=executeGroupWithCache(timingGroup,{cwd:repo});const dcMs=Date.now()-d0;const d1=Date.now();const dh=executeGroupWithCache(timingGroup,{cwd:repo});const dhMs=Date.now()-d1;assert.equal(dc.status,'passed');assert.equal(dh.status,'reused');assert.equal(count(),1);assert.ok(dhMs<dcMs,`warm ${dhMs}ms should beat cold ${dcMs}ms`);
@@ -737,6 +741,8 @@ test('cache diagnostics: shared worktree cache, cold/warm timing, concurrent sin
    const rt={id:'runtime-fixture',seconds:2,commands:[['node','run.mjs']],coverage:{}};reset();r=runJob(repo,rt);assert.equal(r.status,'passed');assert.equal(count(),1);
    write('docs/readme.md','d2');commit();r=runJob(repo,rt);assert.equal(r.status,'reused');assert.equal(count(),1);
    write('unrelated.js','u3');commit();r=runJob(repo,rt);assert.equal(r.status,'passed');assert.equal(count(),2);assert.equal(r.cache.reason,'inputs-changed');assert.ok((r.cache.changedInputs||[]).includes('unrelated.js'));
+   write('_analysis/note.md','n1');write('.qoder-input-images/shot.png','png');r=runJob(repo,rt);assert.equal(r.status,'reused');assert.equal(count(),2);
+   write('_analysis/note.md','n2');commit();r=runJob(repo,rt);assert.equal(r.status,'reused');assert.equal(count(),2);
   });
   test('tampered log, failed receipt and changed environment/context never create false reuse',()=>{
    reset();const g=fixtureGroup('guards');let r=runJob(repo,g);assert.equal(r.status,'passed');assert.equal(count(),1);
@@ -809,7 +815,7 @@ test('AI receipt requires all eleven unique contracts, including dorm constructi
 });
 test('Arena selects its short native protocol and requires all ten exact receipts',()=>{
  const cmd=['node','tests/arena.mjs'],rows=Array.from({length:10},(_,i)=>'PASS AR'+(i+1)+' fixture'),summary='ARENA-CONTRACTS 10/10',full=[...rows,summary].join('\n');
- for(const f of ['experiments/arena.mjs','experiments/arena-observation.mjs','experiments/arena-replay.mjs','experiments/arena-observation-evidence.mjs','experiments/play-session.mjs','experiments/fixtures/arena-v1.json','experiments/fixtures/arena-observation-v2.json','experiments/fixtures/arena-observation-v2-legacy.json.gz','experiments/fixtures/arena-observation-v2-compact.json.gz','tests/arena.mjs','tests/snapshot-feedback.mjs'])assert.deepEqual(ids([f]),['arena']);
+ for(const f of ['experiments/arena.mjs','experiments/arena-replay.mjs','experiments/arena-observation-evidence.mjs','experiments/fixtures/arena-v1.json','experiments/fixtures/arena-observation-v2.json','experiments/fixtures/arena-observation-v2-legacy.json.gz','experiments/fixtures/arena-observation-v2-compact.json.gz','tests/arena.mjs','tests/snapshot-feedback.mjs'])assert.deepEqual(ids([f]),['arena']);
  for(const f of ['experiments/game-api.mjs','src/61-game-api.js','src/62-game-snapshot.js','experiments/play-cli.mjs'])must([f],['arena']);
  assert.ok(resultOK(cmd,0,full));assert.ok(!resultOK(cmd,0,[...rows.slice(0,9),summary].join('\n')));assert.ok(!resultOK(cmd,0,full.replace('PASS AR10 fixture','PASS AR9 duplicate')));assert.ok(!resultOK(cmd,0,full+'\n'+summary));
  const fb=['node','tests/snapshot-feedback.mjs'],receipt='PASS SFB1 fixture\nSNAPSHOT-FEEDBACK 1/1';assert.ok(resultOK(fb,0,receipt));assert.ok(!resultOK(fb,0,'SNAPSHOT-FEEDBACK 1/1'));assert.ok(!resultOK(fb,0,receipt+'\n'+receipt));

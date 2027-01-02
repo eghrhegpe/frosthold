@@ -25,6 +25,8 @@ Object.assign(GameAPI,{__depotProbe:{stockpileApproach,foodDeliveryApproach,walk
 `;
 const boot=()=>bootGame(101,{challenge:true,tutorial:false,experimentPatch:PROBE});
 const depotTiles=sim=>Array.from(sim.grid).filter(t=>Math.hypot(t.wx-1.8,t.wz-1.8)<=1.65);
+// 22×22 基准图上的中心区坐标 → 当前世界尺寸的网格坐标（网格中心随 GRID_W/GRID_H 居中）。
+const shiftCells=(sim,list)=>{const dx=(sim.GRID_W-22)/2,dz=(sim.GRID_H-22)/2;return list.map(([x,z])=>`${x+dx},${z+dz}`).sort();};
 // 真实 free 放置并立即按竣工态记账，模拟玩家先建好的建筑。
 function add(h,type,x,z){
  assert.equal(h.sim.placeBuilding(type,x,z,0,true,true),true,`fixture placement ${type}@${x},${z}`);
@@ -43,7 +45,7 @@ test('D1 fresh world: 堆场 8 个交付格全可走，常见首建不受影响'
  const h=boot(),sim=h.sim,p=h.api.__depotProbe;
  const tiles=depotTiles(sim);
  assert.equal(tiles.length,8);
- assert.deepEqual(tiles.map(t=>`${t.x},${t.z}`).sort(),['11,12','11,13','12,11','12,12','12,13','13,11','13,12','13,13']);
+ assert.deepEqual(tiles.map(t=>`${t.x},${t.z}`).sort(),shiftCells(sim,[[11,12],[11,13],[12,11],[12,12],[12,13],[13,11],[13,12],[13,13]]));
  assert.ok(tiles.every(t=>p.walkable(t.x,t.z)),'all 8 depot tiles walkable at start');
  assert.ok(p.stockpileApproach(sim.villagers[0]),'approach exists at start');
  for(const type of ['gather','house','woodcutter','plot','lumber','hunter']){
@@ -56,7 +58,7 @@ test('D1 fresh world: 堆场 8 个交付格全可走，常见首建不受影响'
 test('D2 只剩一格且只连一条施工中的入口格：堵入口的放置被拒绝（seed 101 复现）',()=>{
  const h=nearlySealed(),sim=h.sim;
  const freeTiles=depotTiles(sim).filter(t=>h.api.__depotProbe.walkable(t.x,t.z));
- assert.deepEqual(freeTiles.map(t=>`${t.x},${t.z}`).sort(),['12,11','12,12'],'only plot tile and depot center remain walkable');
+ assert.deepEqual(freeTiles.map(t=>`${t.x},${t.z}`).sort(),shiftCells(sim,[[12,11],[12,12]]),'only plot tile and depot center remain walkable');
  // (2,0) 的 1 格耕地占 (12,10)：它不在 1.65 半径内，却正是通往堆场的唯一入口。
  assert.equal(Math.hypot(1.5-1.8,-0.5-1.8)<=1.65,false);
  const why=sim.placeBlockReason('plot',2,0,0);
@@ -144,17 +146,18 @@ test('D8 守卫与诊断不改变正常世界的 explain 与空间诊断',()=>{
 });
 
 test('D10 远端咽喉反例：不碰交付格四邻、但掐断唯一长走廊的放置同样被拒（旧快速放行会漏判）',()=>{
- const h=boot(),sim=h.sim,p=h.api.__depotProbe,grid=p.grid,W=22;
- // 测试夹具：用不可走隔断把堆场口袋接到一条 4 格长、单格宽的走廊，咽喉 (17,11) 距堆场中心约 4.7 格，不在 1.65 环带也不邻接任何交付格。
- const wall=(x,z)=>{const t=grid[z*W+x];assert.ok(t&&!t.build,'fixture wall cell must be empty');t.build={type:'woodcutter',progress:1,rot:0,x,z};};
+ const h=boot(),sim=h.sim,p=h.api.__depotProbe,grid=p.grid,W=sim.GRID_W,H=sim.GRID_H,d=(W-22)/2,dz=(H-22)/2;
+ // 测试夹具：用不可走隔断把堆场口袋接到一条 4 格长、单格宽的走廊，咽喉距堆场中心约 4.7 格，不在 1.65 环带也不邻接任何交付格。
+ const wall=(x,z)=>{const t=grid[(z+dz)*W+(x+d)];assert.ok(t&&!t.build,'fixture wall cell must be empty');t.build={type:'woodcutter',progress:1,rot:0,x:x+d,z:z+dz};};
  for(const [x,z] of [[11,12],[12,11],[12,12],[12,13],[11,13],[13,12],[13,13],[13,10],[14,10],[14,12],[15,10],[15,12],[16,10],[16,12],[17,10],[17,12]])wall(x,z);
- assert.equal(p.walkable(13,11),true,'single walkable depot tile');
- for(const x of [14,15,16,17,18])assert.equal(p.walkable(x,11),true,'corridor open '+x);
+ assert.equal(p.walkable(13+d,11+dz),true,'single walkable depot tile');
+ for(const x of [14,15,16,17,18])assert.equal(p.walkable(x+d,11+dz),true,'corridor open '+x);
  assert.equal(p.depotSealedNow(),false,'world is deliverable before the choke is blocked');
- const zone=grid[11*W+17];assert.equal(Math.hypot(zone.wx-1.8,zone.wz-1.8)>1.65,true,'choke lies outside the depot ring');
- assert.equal(sim.placeBlockReason('plot',17-10.5,11-10.5,0),SEAL_WHY);
- assert.equal(sim.canPlace('plot',17-10.5,11-10.5,0),false);
- assert.equal(p.refSeal('plot',17-10.5,11-10.5,0),true,'independent full-label oracle agrees');
+ const zone=grid[(11+dz)*W+17+d];assert.equal(Math.hypot(zone.wx-1.8,zone.wz-1.8)>1.65,true,'choke lies outside the depot ring');
+ const lx=(17+d)-(W/2-.5),lz=(11+dz)-(H/2-.5);
+ assert.equal(sim.placeBlockReason('plot',lx,lz,0),SEAL_WHY);
+ assert.equal(sim.canPlace('plot',lx,lz,0),false);
+ assert.equal(p.refSeal('plot',lx,lz,0),true,'independent full-label oracle agrees');
  // 对照：不掐咽喉的无关空地放置依旧合法，守卫没有扩大成“处处禁建”。
  assert.equal(sim.placeBlockReason('plot',2,-1,0),'');
 });
@@ -169,8 +172,8 @@ test('D11 守卫与独立全图参考判据对拍：多种世界/全部 1x1 与 
  let compared=0;
  for(const [name,h] of fixtures){
   const sim=h.sim,p=h.api.__depotProbe;
-  for(let z=0;z<22;z++)for(let x=0;x<22;x++){
-   const t=p.grid[z*22+x];
+  for(let z=0;z<sim.GRID_H;z++)for(let x=0;x<sim.GRID_W;x++){
+   const t=p.grid[z*sim.GRID_W+x];
    for(const [type,wx,wz] of [['plot',t.wx,t.wz],['house',t.wx+0.5,t.wz+0.5]]){
     const ref=p.refSeal(type,wx,wz,0);if(ref===null)continue;
     const why=sim.placeBlockReason(type,wx,wz,0);

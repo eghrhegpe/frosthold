@@ -10,7 +10,7 @@ function world(seed,options={}){
  return {...h,p:h.sim.experimentProbe,act(a){const r=h.api.execute(a);assert.ok(r.ok,JSON.stringify(r));return r},adv(t){assert.ok(h.api.advance(t).ok)}};
 }
 {
- const h=world(11),{sim,api,p,snapshot}=h;
+ const h=world(11,{searchSuffix:'&w=22&h=22'}),{sim,api,p,snapshot}=h;
  h.act({type:'build',building:'gather',x:2,z:3,rot:0});h.adv(4.2);h.adv(15.55);
  const fell=cells=>h.act({type:'clearCells',tool:'fell',cells:cells.map(([x,z])=>({x,z}))});
  fell([[5,8],[5,7]]);h.adv(25);h.adv(24);fell([[7,5],[10,5]]);h.adv(2);

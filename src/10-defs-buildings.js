@@ -217,6 +217,7 @@ function finishBuildingUpgrade(b){
  delete b.upgradeProgress;
  if(b.type==='mill')delete b._wheelMeshes;
  world.add(mesh);shadowDirty=true;
+ if(typeof markChannelNetworkDirty==='function'&&(b.type==='well'||b.type==='waterwheel'||b.type==='channel'))markChannelNetworkDirty('upgrade:'+b.type);
  message(`${upgrade.label}完工，${buildingUpgradeEffect(upgrade)}。`);
 }
 // 旧存档兼容边界：读档时一次性把历史表达（type:'stoneHouse' 或 b.stone=true）
@@ -401,6 +402,19 @@ function placeBlockReason(type,x,z,rot){
  for(const t of cells){const why=spaceCompatReason(kind,t);if(why)return why}
  if(cells.some(t=>t.x===Math.floor(depotCenter.x+HALF_W)&&t.z===Math.floor(depotCenter.z+HALF_H)))return '这里被中央堆场占用';
  if(type==='mill'&&!cells.some(c=>grid.some(t=>t.type==='water'&&Math.abs(t.x-c.x)+Math.abs(t.z-c.z)===1)))return '水磨需要紧邻水域';
+ if(type==='waterwheel'&&!cells.some(c=>grid.some(t=>t.type==='water'&&Math.abs(t.x-c.x)+Math.abs(t.z-c.z)===1)))return '河岸水车需要紧邻实际水域（河岸）';
+ if(type==='channel'){
+  let standing=null;
+  for(const c of cells){
+   if(c.type==='water')return '水渠不能占用或跨越水域';
+   if(c.build)return '水渠不能占用建筑或工地';
+   if(c.road||c.roadSite)return '水渠不能占用道路';
+   if(c.type==='rock')return '水渠不能占用岩石';
+   if(c.clearing||(typeof excavations!=='undefined'&&excavations.some(q=>q.t===c)))return '水渠不能占用正在清理的树石';
+   if(!standing&&typeof standingTrees==='function')standing=standingTrees();
+   if(standing&&standing.has(c))return '水渠不能占用树木';
+  }
+ }
  if(type==='gather'&&forestHabitatCount(x,z)<3)return '采集小屋需要附近有至少 3 片森林';
  let heights=cells.map(c=>c.y);
  if(Math.max(...heights)-Math.min(...heights)>.42)return '地面坡度过大（高差超过 0.42）';

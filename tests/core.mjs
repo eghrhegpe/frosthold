@@ -218,7 +218,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,roadPriceWood,ro
   buildSeqAdvice, buildSeqWarn, buildEntryAvailability, growthBlockReason, SCENARIO,
   stagePlacement, houseOrderBudgetText, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,buildGroups,buildingFact,
-  goalState,siteStatus,buildingInfo,getSiteWorkState,gameApiBuildingBlockers,gameApiBuildingSummary,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
+  goalState,siteStatus,siteOverviewModel,buildingInfo,getSiteWorkState,gameApiBuildingBlockers,gameApiBuildingSummary,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
   foodOutlook,fieldHarvestForecast,admissionPlan,spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   treeRecord, treeSpecies, repackTreeRenderSlots, serializeTreeRecords, plantedTreeSlot, treeLumberYield, treeStateOf,
   get treeIdSeq(){return treeIdSeq}, get plantedTreeIds(){return plantedTreeIds},
@@ -3552,6 +3552,17 @@ if (includeStrategy) {
     && fact('fisher').includes('每批') && fact('fisher').includes('水域季额')
     && fact('gather').includes('共享季额') && fact('hunter').includes('猎场季额'),
     { bakery: fact('bakery'), mill: fact('mill'), fisher: fact('fisher'), gather: fact('gather'), hunter: fact('hunter') });
+  const whSpot = firstSpot(sim, 'warehouse');
+  sim.seedBuild('warehouse', whSpot[0], whSpot[1]);
+  const wh = sim.buildings.at(-1), om = sim.siteOverviewModel(wh);
+  check('T12.1d 工业堆场概况分层：主数值牌只留占地/状态/容量，仓储占用与接收状态结构化，在途/道路/经营诊断降为明细',
+    om.tiles.map(t => t.label).join(',') === '占地,状态,容量'
+    && om.tiles.every(t => t.value && t.sub)
+    && om.breakdown && om.breakdown.title === '仓储占用' && om.breakdown.rows.map(r => r.label).join(',') === '木材,石料,矿石'
+    && om.receiving && om.receiving.title === '接收物资' && om.receiving.rows.every(r => r.value === '接收中')
+    && om.detail.includes('关闭接收不影响已有库存取用') && !om.detail.includes('在途预留')
+    && om.diagnostics.join(' | ').includes('在途预留') && om.hideMeta === true,
+    { tiles: om.tiles, breakdown: om.breakdown, receiving: om.receiving, detail: om.detail, diagnostics: om.diagnostics });
 }
 
 // ---- T12.2 自由经营与挑战共享同一建筑合法性规则（不再靠阶段表解锁） ----
@@ -3644,11 +3655,11 @@ if (includeStrategy) {
 // ---- T12.8 阶段 4：全部建筑迁入 src/buildings 注册表（旧 p2.meshes 钩子清空，makeBuilding 全类型可建）----
 {
  const sim=boot();simCount++;
- const expected=['bakery','barn','blacksmith','dorm','farm','fisher','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','warehouse','watch','well','woodcutter'];
+ const expected=['bakery','barn','blacksmith','channel','dorm','farm','fisher','gather','granary','hall','house','hunter','lumber','market','mill','mine','plot','school','stonePit','tailor','tradingPost','warehouse','watch','waterwheel','well','woodcutter'];
  const registered=sim.listBuildingModels();
  // 面包房/工业堆场已转入正式建筑：不再有“只有模型、没有 buildingDefs”的预览候选。
  const previewCandidates=registered.filter(t=>!expected.includes(t));
- check('T12.8 注册表包含全部 24 个正式建筑类型（含面包房 bakery、渔夫小屋 fisher、工业堆场 warehouse 与水井 well 实验原型，无预览候选）',
+ check('T12.8 注册表包含全部 26 个正式建筑类型（含面包房 bakery、渔夫小屋 fisher、工业堆场 warehouse 与水井/水车/水渠实验原型，无预览候选）',
    expected.every(t=>registered.includes(t))&&registered.length===expected.length&&previewCandidates.length===0,registered);
  check('T12.8 旧 p2.meshes 扩展点已移除（p2.meshes 不存在，模型只走注册表）',sim.p2.meshes===undefined,typeof (sim.p2.meshes));
  const failures=[];

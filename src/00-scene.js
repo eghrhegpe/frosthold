@@ -191,6 +191,7 @@ function territoryOverlayDirty(){
  territoryOverlayRevision++;
  if(typeof shadowDirty!=='undefined')shadowDirty=true;
  if(typeof invalidateMineRockCache==='function')invalidateMineRockCache();
+ if(typeof markChannelNetworkDirty==='function')markChannelNetworkDirty('territory');
 }
 function setF4OwnedTerritories(list){
  if(TERRAIN_VERSION!==TERRAIN_VERSION_F4)return false;
@@ -220,7 +221,9 @@ function territorySnapshot(){
  return {terrainVersion:TERRAIN_VERSION,territorySize:f4?F4Terrain.TERRITORY_SIZE:null,
   initialTerritorySize:f4?22:null,owned,ownedCount:owned.length,totalTerritories:f4?f4TerritoryTotal():0,
   ownedCells:owned.length*F4Terrain.TERRITORY_SIZE*F4Terrain.TERRITORY_SIZE,totalCells:GRID_W*GRID_H,unlockable,
-  overlayVisible:typeof territoryOverlay!=='undefined'?!!territoryOverlay.visible:false};
+  overlayVisible:typeof territoryOverlay!=='undefined'?!!territoryOverlay.visible:false,
+  preview:typeof territoryPreviewKey!=='undefined'&&territoryPreviewKey?territoryPreviewKey:null,
+  previewHighlighted:typeof territoryOverlay!=='undefined'&&territoryOverlay.children.some(o=>o.userData?.territoryRole==='preview')};
 }
 // 按格交通流量：规则网格用稠密 Uint32Array 运行时计数，存档只写非零格。
 let trafficCounts=new Uint32Array(GRID_W*GRID_H),trafficLoaded=new Uint32Array(GRID_W*GRID_H);

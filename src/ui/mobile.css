@@ -398,3 +398,35 @@
 /* 建造分类滑动栏：左右可滑，活动页签自动居中 */
 [data-quick-page=build] .buildTabs{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 [data-quick-page=build] .buildTabs::after{content:"";flex:0 0 2px}
+
+/* F4 responsive territory preview: mobile manager + dedicated detail state (desktop keeps inline card). */
+@media (max-width:600px), (pointer:coarse) and (max-width:1024px){
+ #pagePanel:has([data-mobile-territory-detail]){max-height:min(78dvh,var(--hud-limit))}
+ #pagePanel:has([data-mobile-territory-detail]) #pageContent{padding-bottom:0}
+ [data-mobile-territory-detail] .territoryDetailPage{display:flex;flex-direction:column;min-height:100%}
+ .territoryDetailTop{display:flex;margin:-2px 0 6px}
+ .territoryDetailTop button{min-height:44px;padding:0 10px 0 0;border:0;background:transparent;color:var(--gold);font-size:14px}
+ .territoryDetailHead{display:flex;flex-direction:column;gap:3px;padding:2px 0 9px}
+ .territoryDetailHead b{font-size:16px;color:#fff1cf}
+ .territoryDetailHead small{font-size:12.5px;line-height:1.45;color:#a9c1b7}
+ .territorySummaryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:4px 0 9px}
+ .territorySummaryCard{display:flex;flex-direction:column;gap:1px;padding:10px;border:var(--rim);border-radius:12px;background:linear-gradient(180deg,#20403e,#17302f);min-width:0}
+ .territorySummaryCard small{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#a9c1b7}
+ .territorySummaryCard b{font-size:21px;line-height:1.15;color:#ffe0a0}
+ .territorySummaryCard span{font-size:11.5px;line-height:1.35;color:#bcd2c7;overflow-wrap:anywhere}
+ .territoryDetailFolds{display:flex;flex-direction:column;gap:6px;margin:0 0 9px}
+ .territoryDetailFolds details{border:var(--rim);border-radius:12px;background:#17302f;overflow:hidden}
+ .territoryDetailFolds summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 11px;cursor:pointer;color:#d8e6df;font-size:13px;font-weight:600;list-style:none}
+ .territoryDetailFolds summary::-webkit-details-marker{display:none}
+ .territoryDetailFolds summary::after{content:"＋";color:var(--gold);font-size:15px}
+ .territoryDetailFolds details[open] summary::after{content:"－"}
+ .territoryDetailFolds p{margin:0;padding:0 11px 10px;font-size:12.5px;line-height:1.55;color:#bcd2c7}
+ .territoryDetailFooter{position:sticky;bottom:0;z-index:2;margin:auto -14px 0;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#132c2cf2,#102223);border-top:1px solid #ffffff1f}
+ .territoryDetailFooter .primary{width:100%;min-height:46px}
+ .territoryDetailNote{padding:5px 0;text-align:center;font-size:12.5px;color:#a9c1b7}
+ .territoryManagerNote{margin:0 0 8px;font-size:12.5px;line-height:1.45}
+ .territoryAdjacentList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:9px}
+ .territoryAdjacentList button{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px;padding:0 10px;border-radius:11px;background:#1a3433;border-color:#33504d;text-align:left}
+ .territoryAdjacentList button span{font-size:13px;font-weight:600;color:#e3eee7}
+ .territoryAdjacentList button small{font-size:11.5px;color:#ffe0a0;white-space:nowrap}
+}

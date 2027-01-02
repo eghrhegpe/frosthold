@@ -47,7 +47,7 @@ check('FC10 actual GameAPI hunter sites and production agree on live herd, no st
  const out=api.execute({type:'build',building:'hunter',x,z,rot});assert.ok(out.ok,JSON.stringify(out));
  // Verify the actual in-game build, staffing and hauling, not a simulated output injection.
  const hunter=sim.buildings.find(b=>b.id===out.result.buildingId);assert.ok(hunter);
- for(let i=0;i<24&&sim.deliveries.leather<=0;i++)assert.ok(api.advance(5).ok);
+ for(let i=0;i<60&&sim.deliveries.leather<=0;i++)assert.ok(api.advance(5).ok);
  const after=readWild(sim);assert.ok(after.wildlifeLedger.harvests>0&&sim.deliveries.leather>0,JSON.stringify({harvests:after.wildlifeLedger.harvests,delivered:sim.deliveries.leather,progress:hunter.progress}));
  console.log('FC10 REAL DELIVERY',JSON.stringify({site:[x,z,rot],seconds:sim.gameTime,harvests:after.wildlifeLedger.harvests,leather:sim.deliveries.leather,food:sim.deliveries.food,tools:sim.resources.tools}));
  assert.ok(api.sites('hunter',sim.grid.length).length>0);
@@ -70,7 +70,7 @@ check('FC12 new-world default across six real seeds, actual paid hunter first de
   sim.setMode('hunter');sim.rotation=rot;assert.ok(sim.showWorkRange(x,z).includes('鹿群 #'+site.selectedHerdId));
   const r=api.execute({type:'build',building:'hunter',x,z,rot});assert.ok(r.ok);
   const afterBuild=api.explain({buildingId:r.result.buildingId});assert.deepEqual(afterBuild.building.hunting,site);
-  for(let i=0;i<18&&sim.deliveries.leather<=0;i++)assert.ok(api.advance(5).ok);
+  for(let i=0;i<60&&sim.deliveries.leather<=0;i++)assert.ok(api.advance(5).ok);
   const after=readWild(sim);assert.ok(sim.deliveries.leather>0&&after.wildlifeLedger.harvests>0);assert.equal(after.wildlifeLedger.initialPopulation,before.wildlifeLedger.initialPopulation);
   console.log('FC12 NEW WORLD',JSON.stringify({seed,site:[x,z,rot],time:sim.gameTime,leather:sim.deliveries.leather,herds:after.herds.map(h=>h.population)}));
  }

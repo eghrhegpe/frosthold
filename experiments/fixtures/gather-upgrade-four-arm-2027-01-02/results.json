@@ -1,0 +1,2373 @@
+{
+  "meta": {
+    "save": "experiments/fixtures/wilderness/f3-mid719-32.json",
+    "seed": 719,
+    "warmupSeconds": 120,
+    "windowSeconds": 360,
+    "campId": 29,
+    "nearGranarySite": [
+      8,
+      7,
+      0
+    ],
+    "command": "node experiments/gather-upgrade-four-arm.mjs --warmup=120 --window=360"
+  },
+  "arms": [
+    {
+      "arm": "near-normal",
+      "near": true,
+      "upgraded": false,
+      "isolated": {
+        "off": 45,
+        "failed": 0
+      },
+      "campStart": {
+        "x": 10,
+        "z": 11,
+        "forestCells": 173,
+        "seasonCapacity": 171.5
+      },
+      "nearGranaryBuilt": {
+        "buildingId": 64,
+        "building": "granary",
+        "x": 8,
+        "z": 7,
+        "rot": 0
+      },
+      "upgrade": null,
+      "warmupEnd": {
+        "time": 9270,
+        "season": "冬",
+        "campVariant": null,
+        "cycleMultiplier": 1,
+        "crew": 2,
+        "campCapacity": 171,
+        "forestCells": 173
+      },
+      "toolsAtWarmup": {
+        "stock": 13,
+        "posts": 11,
+        "actualUsers": 3,
+        "actualCoverage": 1,
+        "actualMult": 1
+      },
+      "window": {
+        "from": 9270,
+        "to": 9630,
+        "seconds": 360,
+        "endSeason": "冬"
+      },
+      "batchesGathered": 48.5,
+      "seasonResets": 5,
+      "campEnd": {
+        "seasonCapacity": 161,
+        "seasonUsed": 0,
+        "seasonRemaining": 161,
+        "crew": 2,
+        "status": "工作中 · 在岗 2/2",
+        "variant": null
+      },
+      "personSeconds": {
+        "work": 285.25,
+        "walk": 432.05,
+        "pickup": 249.7,
+        "deliver": 140,
+        "otherBusy": 0
+      },
+      "workers": {
+        "v3": {
+          "work": 12.1,
+          "walk": 15.5,
+          "pickup": 0.8,
+          "deliver": 2.1,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v6": {
+          "work": 6,
+          "walk": 8.7,
+          "pickup": 20,
+          "deliver": 12.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v7": {
+          "work": 12.1,
+          "walk": 13,
+          "pickup": 11.5,
+          "deliver": 3.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v11": {
+          "work": 6.9,
+          "walk": 14.3,
+          "pickup": 9.7,
+          "deliver": 16.5,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v12": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 0,
+          "deliver": 1.6,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v17": {
+          "work": 12.1,
+          "walk": 20.8,
+          "pickup": 2.8,
+          "deliver": 6,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v18": {
+          "work": 12.1,
+          "walk": 13.8,
+          "pickup": 5,
+          "deliver": 3,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v24": {
+          "work": 18.2,
+          "walk": 36.1,
+          "pickup": 20.4,
+          "deliver": 12.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v5": {
+          "work": 18.2,
+          "walk": 17.5,
+          "pickup": 19.9,
+          "deliver": 10,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v15": {
+          "work": 12.1,
+          "walk": 10.7,
+          "pickup": 7.7,
+          "deliver": 5.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v30": {
+          "work": 18.2,
+          "walk": 30.6,
+          "pickup": 1.6,
+          "deliver": 7.5,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v1": {
+          "work": 6,
+          "walk": 4.4,
+          "pickup": 34.1,
+          "deliver": 10.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v19": {
+          "work": 18.2,
+          "walk": 36.1,
+          "pickup": 0.8,
+          "deliver": 1.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v28": {
+          "work": 24.2,
+          "walk": 44.5,
+          "pickup": 1.5,
+          "deliver": 4.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v13": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 14.1,
+          "deliver": 5.4,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v31": {
+          "work": 12.1,
+          "walk": 11.2,
+          "pickup": 0.8,
+          "deliver": 2.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v29": {
+          "work": 12.1,
+          "walk": 24.7,
+          "pickup": 3.5,
+          "deliver": 5,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v9": {
+          "work": 12.1,
+          "walk": 18,
+          "pickup": 5.1,
+          "deliver": 3.7,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v25": {
+          "work": 12.1,
+          "walk": 12.2,
+          "pickup": 7.3,
+          "deliver": 3.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v2": {
+          "work": 12.1,
+          "walk": 22.6,
+          "pickup": 18.5,
+          "deliver": 5,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v26": {
+          "work": 18.2,
+          "walk": 27.7,
+          "pickup": 18.9,
+          "deliver": 3,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v10": {
+          "work": 6,
+          "walk": 5.2,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v20": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 11.8,
+          "deliver": 2.2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v21": {
+          "work": 6,
+          "walk": 7.3,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v0": {
+          "work": 6,
+          "walk": 8.4,
+          "pickup": 2.1,
+          "deliver": 1.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v27": {
+          "work": 6,
+          "walk": 8.7,
+          "pickup": 6,
+          "deliver": 3.2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v4": {
+          "work": 6,
+          "walk": 20.4,
+          "pickup": 9.9,
+          "deliver": 2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v8": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 16.2,
+          "deliver": 2,
+          "otherBusy": 0,
+          "home": null
+        }
+      },
+      "deliveredFood": 44,
+      "deliveredLots": 44,
+      "deliveryEventsSample": [
+        {
+          "t": 9280.3,
+          "since": 9277.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4631
+        },
+        {
+          "t": 9288.85,
+          "since": 9285,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4635
+        },
+        {
+          "t": 9292.15,
+          "since": 9289.4,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4638
+        },
+        {
+          "t": 9302.5,
+          "since": 9299.75,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4642
+        },
+        {
+          "t": 9314.35,
+          "since": 9311.6,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4646
+        },
+        {
+          "t": 9314.65,
+          "since": 9307.1,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4644
+        },
+        {
+          "t": 9340,
+          "since": 9337.4,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4652
+        },
+        {
+          "t": 9343.4,
+          "since": 9323.4,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4648
+        },
+        {
+          "t": 9344.55,
+          "since": 9341.8,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4655
+        },
+        {
+          "t": 9352.35,
+          "since": 9348.6,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4657
+        },
+        {
+          "t": 9368.2,
+          "since": 9363.15,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4665
+        },
+        {
+          "t": 9375,
+          "since": 9368.5,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4666
+        },
+        {
+          "t": 9380.75,
+          "since": 9378.05,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4669
+        },
+        {
+          "t": 9398.55,
+          "since": 9378.1,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4670
+        },
+        {
+          "t": 9399.05,
+          "since": 9389.85,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4675
+        },
+        {
+          "t": 9403.7,
+          "since": 9388.6,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4673
+        },
+        {
+          "t": 9418.85,
+          "since": 9410.05,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4679
+        },
+        {
+          "t": 9427.45,
+          "since": 9413,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4681
+        },
+        {
+          "t": 9440.2,
+          "since": 9433.7,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4688
+        },
+        {
+          "t": 9445.7,
+          "since": 9441,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4690
+        },
+        {
+          "t": 9447.6,
+          "since": 9444,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4691
+        },
+        {
+          "t": 9453.6,
+          "since": 9427.65,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4685
+        },
+        {
+          "t": 9461.7,
+          "since": 9455.7,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4696
+        },
+        {
+          "t": 9470.1,
+          "since": 9455.3,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4695
+        },
+        {
+          "t": 9474.45,
+          "since": 9469.55,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4704
+        },
+        {
+          "t": 9476.75,
+          "since": 9467.8,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4703
+        },
+        {
+          "t": 9495.8,
+          "since": 9492,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4711
+        },
+        {
+          "t": 9498.7,
+          "since": 9478.7,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4705
+        },
+        {
+          "t": 9503.95,
+          "since": 9501.25,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4713
+        },
+        {
+          "t": 9509.45,
+          "since": 9505.6,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4715
+        }
+      ],
+      "deliveryStores": {
+        "granary#64": 44
+      },
+      "popEnd": 32,
+      "foodStockEnd": 368.24,
+      "elapsedMs": 63281,
+      "workSecondsPerBatch": 5.88,
+      "participatingWorkers": 28
+    },
+    {
+      "arm": "near-upgraded",
+      "near": true,
+      "upgraded": true,
+      "isolated": {
+        "off": 45,
+        "failed": 0
+      },
+      "campStart": {
+        "x": 10,
+        "z": 11,
+        "forestCells": 173,
+        "seasonCapacity": 171.5
+      },
+      "nearGranaryBuilt": {
+        "buildingId": 64,
+        "building": "granary",
+        "x": 8,
+        "z": 7,
+        "rot": 0
+      },
+      "upgrade": {
+        "startedAt": 9152,
+        "completedAt": 9192
+      },
+      "warmupEnd": {
+        "time": 9270,
+        "season": "冬",
+        "campVariant": "sortingShelf",
+        "cycleMultiplier": 0.8,
+        "crew": 2,
+        "campCapacity": 170.5,
+        "forestCells": 174
+      },
+      "toolsAtWarmup": {
+        "stock": 13,
+        "posts": 11,
+        "actualUsers": 3,
+        "actualCoverage": 1,
+        "actualMult": 1
+      },
+      "window": {
+        "from": 9270,
+        "to": 9630,
+        "seconds": 360,
+        "endSeason": "冬"
+      },
+      "batchesGathered": 60.5,
+      "seasonResets": 5,
+      "campEnd": {
+        "seasonCapacity": 160,
+        "seasonUsed": 0,
+        "seasonRemaining": 160,
+        "crew": 2,
+        "status": "工作中 · 在岗 2/2",
+        "variant": "sortingShelf"
+      },
+      "personSeconds": {
+        "work": 279.8,
+        "walk": 432.85,
+        "pickup": 450.45,
+        "deliver": 171.85,
+        "otherBusy": 0
+      },
+      "workers": {
+        "v5": {
+          "work": 14.6,
+          "walk": 11.8,
+          "pickup": 15.8,
+          "deliver": 11.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v12": {
+          "work": 4.8,
+          "walk": 7.4,
+          "pickup": 10.9,
+          "deliver": 5.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v14": {
+          "work": 9.7,
+          "walk": 23,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v24": {
+          "work": 14.6,
+          "walk": 19.7,
+          "pickup": 43.5,
+          "deliver": 11.2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v25": {
+          "work": 9.7,
+          "walk": 12.4,
+          "pickup": 7.7,
+          "deliver": 3.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v31": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 40.6,
+          "deliver": 9.6,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v17": {
+          "work": 9.7,
+          "walk": 20.4,
+          "pickup": 41.3,
+          "deliver": 13.2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v29": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 8.5,
+          "deliver": 3.1,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v18": {
+          "work": 9.7,
+          "walk": 15.6,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v27": {
+          "work": 9.7,
+          "walk": 23.5,
+          "pickup": 9.9,
+          "deliver": 8.3,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v28": {
+          "work": 14.6,
+          "walk": 31.1,
+          "pickup": 22.3,
+          "deliver": 5.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v6": {
+          "work": 34,
+          "walk": 12.9,
+          "pickup": 0.8,
+          "deliver": 6,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v8": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 48.3,
+          "deliver": 7.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v3": {
+          "work": 4.8,
+          "walk": 20.6,
+          "pickup": 42.3,
+          "deliver": 8.7,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v4": {
+          "work": 14.6,
+          "walk": 11.6,
+          "pickup": 7.2,
+          "deliver": 7.5,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v11": {
+          "work": 4.8,
+          "walk": 3.5,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v13": {
+          "work": 4.8,
+          "walk": 15.2,
+          "pickup": 23.2,
+          "deliver": 5.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v20": {
+          "work": 9.7,
+          "walk": 14.3,
+          "pickup": 11.8,
+          "deliver": 9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v15": {
+          "work": 19.4,
+          "walk": 26.5,
+          "pickup": 35.7,
+          "deliver": 12,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v1": {
+          "work": 9.7,
+          "walk": 23.5,
+          "pickup": 5.3,
+          "deliver": 3.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v19": {
+          "work": 14.6,
+          "walk": 11.3,
+          "pickup": 17.8,
+          "deliver": 6.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v10": {
+          "work": 4.8,
+          "walk": 4,
+          "pickup": 0.8,
+          "deliver": 2.3,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v9": {
+          "work": 8.2,
+          "walk": 29.2,
+          "pickup": 6.6,
+          "deliver": 6.2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v22": {
+          "work": 9.7,
+          "walk": 15.2,
+          "pickup": 24.4,
+          "deliver": 8.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v26": {
+          "work": 9.7,
+          "walk": 12.8,
+          "pickup": 6.8,
+          "deliver": 2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v21": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 6.1,
+          "deliver": 4.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v23": {
+          "work": 4.8,
+          "walk": 17.6,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v0": {
+          "work": 9.7,
+          "walk": 11.7,
+          "pickup": 5.7,
+          "deliver": 5.1,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v7": {
+          "work": 4.8,
+          "walk": 5.8,
+          "pickup": 6.9,
+          "deliver": 2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v2": {
+          "work": 9.7,
+          "walk": 11,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v16": {
+          "work": 4.8,
+          "walk": 21.6,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        }
+      },
+      "deliveredFood": 56,
+      "deliveredLots": 56,
+      "deliveryEventsSample": [
+        {
+          "t": 9286,
+          "since": 9282.3,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4631
+        },
+        {
+          "t": 9291.35,
+          "since": 9279.3,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4630
+        },
+        {
+          "t": 9304.75,
+          "since": 9299.55,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4640
+        },
+        {
+          "t": 9310.85,
+          "since": 9295.65,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4639
+        },
+        {
+          "t": 9319.5,
+          "since": 9313.4,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4645
+        },
+        {
+          "t": 9324.15,
+          "since": 9321.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4648
+        },
+        {
+          "t": 9330.2,
+          "since": 9327.55,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4651
+        },
+        {
+          "t": 9333.25,
+          "since": 9308.65,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4643
+        },
+        {
+          "t": 9336.8,
+          "since": 9329.3,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4653
+        },
+        {
+          "t": 9341,
+          "since": 9334.2,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4654
+        },
+        {
+          "t": 9342.9,
+          "since": 9335.95,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4655
+        },
+        {
+          "t": 9346.25,
+          "since": 9317.85,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4647
+        },
+        {
+          "t": 9348,
+          "since": 9342.85,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4658
+        },
+        {
+          "t": 9348.8,
+          "since": 9344.85,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4659
+        },
+        {
+          "t": 9355.35,
+          "since": 9352.05,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4662
+        },
+        {
+          "t": 9364.6,
+          "since": 9361.15,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4669
+        },
+        {
+          "t": 9372.35,
+          "since": 9368.35,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4671
+        },
+        {
+          "t": 9373.1,
+          "since": 9370.05,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4673
+        },
+        {
+          "t": 9378.45,
+          "since": 9375.8,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4674
+        },
+        {
+          "t": 9404.3,
+          "since": 9400.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4683
+        },
+        {
+          "t": 9411.8,
+          "since": 9403.5,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4685
+        },
+        {
+          "t": 9414.1,
+          "since": 9393.4,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4679
+        },
+        {
+          "t": 9426.75,
+          "since": 9422.95,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4691
+        },
+        {
+          "t": 9431.1,
+          "since": 9420.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4690
+        },
+        {
+          "t": 9439.6,
+          "since": 9415.4,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4689
+        },
+        {
+          "t": 9441.1,
+          "since": 9436.95,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4696
+        },
+        {
+          "t": 9453.25,
+          "since": 9430.95,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4695
+        },
+        {
+          "t": 9459.65,
+          "since": 9450.65,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4701
+        },
+        {
+          "t": 9461.85,
+          "since": 9440,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4699
+        },
+        {
+          "t": 9464.2,
+          "since": 9461.55,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "granary#64",
+          "lotId": 4704
+        }
+      ],
+      "deliveryStores": {
+        "granary#64": 56
+      },
+      "popEnd": 32,
+      "foodStockEnd": 371.61,
+      "elapsedMs": 61420,
+      "workSecondsPerBatch": 4.62,
+      "participatingWorkers": 31
+    },
+    {
+      "arm": "far-normal",
+      "near": false,
+      "upgraded": false,
+      "isolated": {
+        "off": 45,
+        "failed": 0
+      },
+      "campStart": {
+        "x": 10,
+        "z": 11,
+        "forestCells": 173,
+        "seasonCapacity": 171.5
+      },
+      "nearGranaryBuilt": null,
+      "upgrade": null,
+      "warmupEnd": {
+        "time": 9270,
+        "season": "冬",
+        "campVariant": null,
+        "cycleMultiplier": 1,
+        "crew": 2,
+        "campCapacity": 171,
+        "forestCells": 173
+      },
+      "toolsAtWarmup": {
+        "stock": 13,
+        "posts": 11,
+        "actualUsers": 3,
+        "actualCoverage": 1,
+        "actualMult": 1
+      },
+      "window": {
+        "from": 9270,
+        "to": 9630,
+        "seconds": 360,
+        "endSeason": "冬"
+      },
+      "batchesGathered": 34,
+      "seasonResets": 4,
+      "campEnd": {
+        "seasonCapacity": 166.5,
+        "seasonUsed": 0,
+        "seasonRemaining": 166.5,
+        "crew": 2,
+        "status": "前往岗位 · 在岗 2/2",
+        "variant": null
+      },
+      "personSeconds": {
+        "work": 210.75,
+        "walk": 509,
+        "pickup": 358.55,
+        "deliver": 785.75,
+        "otherBusy": 0
+      },
+      "workers": {
+        "v2": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 7.6,
+          "deliver": 21.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v5": {
+          "work": 6,
+          "walk": 13.8,
+          "pickup": 25.8,
+          "deliver": 74.5,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v8": {
+          "work": 12.1,
+          "walk": 24.2,
+          "pickup": 0.4,
+          "deliver": 39.1,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v23": {
+          "work": 6,
+          "walk": 5.8,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v29": {
+          "work": 11.1,
+          "walk": 8.5,
+          "pickup": 0.8,
+          "deliver": 20.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v31": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 0,
+          "deliver": 19.5,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v0": {
+          "work": 6,
+          "walk": 15.9,
+          "pickup": 29.7,
+          "deliver": 42.1,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v15": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 18.3,
+          "deliver": 21,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v26": {
+          "work": 12.1,
+          "walk": 27,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v20": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 37.7,
+          "deliver": 41.7,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v27": {
+          "work": 12.1,
+          "walk": 28.2,
+          "pickup": 0.8,
+          "deliver": 21,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v6": {
+          "work": 12.1,
+          "walk": 34.9,
+          "pickup": 21.5,
+          "deliver": 20.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v3": {
+          "work": 6,
+          "walk": 16.9,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v16": {
+          "work": 6,
+          "walk": 22.6,
+          "pickup": 25.1,
+          "deliver": 44.2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v18": {
+          "work": 12.1,
+          "walk": 38,
+          "pickup": 32.2,
+          "deliver": 64.5,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v4": {
+          "work": 12.1,
+          "walk": 33,
+          "pickup": 23.4,
+          "deliver": 62.5,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v9": {
+          "work": 6,
+          "walk": 14.6,
+          "pickup": 36.7,
+          "deliver": 64.6,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v7": {
+          "work": 6,
+          "walk": 8.8,
+          "pickup": 20.4,
+          "deliver": 21,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v25": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 31.8,
+          "deliver": 41.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v10": {
+          "work": 12.1,
+          "walk": 33.3,
+          "pickup": 0.8,
+          "deliver": 16.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v14": {
+          "work": 18.2,
+          "walk": 44.5,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v21": {
+          "work": 6,
+          "walk": 16.6,
+          "pickup": 14,
+          "deliver": 21.1,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v11": {
+          "work": 6,
+          "walk": 20.7,
+          "pickup": 18.2,
+          "deliver": 21,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v12": {
+          "work": 6,
+          "walk": 38.6,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v19": {
+          "work": 12.1,
+          "walk": 20.2,
+          "pickup": 1.9,
+          "deliver": 41.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v13": {
+          "work": 6,
+          "walk": 5.1,
+          "pickup": 0.8,
+          "deliver": 21.4,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v22": {
+          "work": 6,
+          "walk": 12,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v24": {
+          "work": 6,
+          "walk": 17.4,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v17": {
+          "work": 6,
+          "walk": 8.6,
+          "pickup": 0.8,
+          "deliver": 20.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v30": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 10.6,
+          "deliver": 21.8,
+          "otherBusy": 0,
+          "home": null
+        }
+      },
+      "deliveredFood": 32,
+      "deliveredLots": 32,
+      "deliveryEventsSample": [
+        {
+          "t": 9314.35,
+          "since": 9275.05,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4631
+        },
+        {
+          "t": 9324.1,
+          "since": 9281.9,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4633
+        },
+        {
+          "t": 9325,
+          "since": 9297.05,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4639
+        },
+        {
+          "t": 9338.75,
+          "since": 9296.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4638
+        },
+        {
+          "t": 9343.35,
+          "since": 9311,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4644
+        },
+        {
+          "t": 9354.3,
+          "since": 9330.9,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4648
+        },
+        {
+          "t": 9354.5,
+          "since": 9320,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4645
+        },
+        {
+          "t": 9368.55,
+          "since": 9345.75,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4653
+        },
+        {
+          "t": 9383.4,
+          "since": 9346.3,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4654
+        },
+        {
+          "t": 9389.1,
+          "since": 9366.6,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4662
+        },
+        {
+          "t": 9407.25,
+          "since": 9370.8,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4665
+        },
+        {
+          "t": 9429.15,
+          "since": 9390.7,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4670
+        },
+        {
+          "t": 9432.9,
+          "since": 9394.8,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4672
+        },
+        {
+          "t": 9443.25,
+          "since": 9421.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4679
+        },
+        {
+          "t": 9447.95,
+          "since": 9417.4,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4678
+        },
+        {
+          "t": 9465.7,
+          "since": 9442.55,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4685
+        },
+        {
+          "t": 9477.8,
+          "since": 9455.6,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4689
+        },
+        {
+          "t": 9486.7,
+          "since": 9444.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4687
+        },
+        {
+          "t": 9493.2,
+          "since": 9465.15,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4691
+        },
+        {
+          "t": 9502.2,
+          "since": 9468.95,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4693
+        },
+        {
+          "t": 9525.9,
+          "since": 9483.15,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4697
+        },
+        {
+          "t": 9531.95,
+          "since": 9510.4,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4705
+        },
+        {
+          "t": 9536.5,
+          "since": 9495.75,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4702
+        },
+        {
+          "t": 9549.55,
+          "since": 9506.55,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4704
+        },
+        {
+          "t": 9564.95,
+          "since": 9533.9,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4713
+        },
+        {
+          "t": 9566.75,
+          "since": 9545.05,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4727
+        },
+        {
+          "t": 9570.3,
+          "since": 9531.05,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4711
+        },
+        {
+          "t": 9578.6,
+          "since": 9556.8,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4731
+        },
+        {
+          "t": 9581.25,
+          "since": 9559.65,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4733
+        },
+        {
+          "t": 9607.25,
+          "since": 9575.65,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4735
+        }
+      ],
+      "deliveryStores": {
+        "central": 32
+      },
+      "popEnd": 32,
+      "foodStockEnd": 256.01,
+      "elapsedMs": 75184,
+      "workSecondsPerBatch": 6.2,
+      "participatingWorkers": 30
+    },
+    {
+      "arm": "far-upgraded",
+      "near": false,
+      "upgraded": true,
+      "isolated": {
+        "off": 45,
+        "failed": 0
+      },
+      "campStart": {
+        "x": 10,
+        "z": 11,
+        "forestCells": 173,
+        "seasonCapacity": 171.5
+      },
+      "nearGranaryBuilt": null,
+      "upgrade": {
+        "startedAt": 9152,
+        "completedAt": 9192
+      },
+      "warmupEnd": {
+        "time": 9270,
+        "season": "冬",
+        "campVariant": "sortingShelf",
+        "cycleMultiplier": 0.8,
+        "crew": 2,
+        "campCapacity": 171.5,
+        "forestCells": 174
+      },
+      "toolsAtWarmup": {
+        "stock": 13,
+        "posts": 11,
+        "actualUsers": 4,
+        "actualCoverage": 1,
+        "actualMult": 1
+      },
+      "window": {
+        "from": 9270,
+        "to": 9630,
+        "seconds": 360,
+        "endSeason": "冬"
+      },
+      "batchesGathered": 38,
+      "seasonResets": 4,
+      "campEnd": {
+        "seasonCapacity": 167,
+        "seasonUsed": 0,
+        "seasonRemaining": 167,
+        "crew": 2,
+        "status": "工作中 · 在岗 2/2",
+        "variant": "sortingShelf"
+      },
+      "personSeconds": {
+        "work": 203.25,
+        "walk": 515.6,
+        "pickup": 406.05,
+        "deliver": 873.35,
+        "otherBusy": 0
+      },
+      "workers": {
+        "v1": {
+          "work": 9.7,
+          "walk": 17.1,
+          "pickup": 8.9,
+          "deliver": 21.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v3": {
+          "work": 8.5,
+          "walk": 6.6,
+          "pickup": 7.5,
+          "deliver": 42.6,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v5": {
+          "work": 4.8,
+          "walk": 12,
+          "pickup": 50.4,
+          "deliver": 65.2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v10": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 4,
+          "deliver": 20.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v24": {
+          "work": 14.6,
+          "walk": 35.3,
+          "pickup": 0.8,
+          "deliver": 20.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v8": {
+          "work": 9.7,
+          "walk": 19.2,
+          "pickup": 8.9,
+          "deliver": 42.1,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v26": {
+          "work": 14.6,
+          "walk": 35.7,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v23": {
+          "work": 9.7,
+          "walk": 24.3,
+          "pickup": 18.1,
+          "deliver": 21,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v14": {
+          "work": 9.7,
+          "walk": 32.5,
+          "pickup": 7.5,
+          "deliver": 42,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v30": {
+          "work": 9.7,
+          "walk": 29.9,
+          "pickup": 6.7,
+          "deliver": 21,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v2": {
+          "work": 4.8,
+          "walk": 21.3,
+          "pickup": 43.1,
+          "deliver": 42,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v15": {
+          "work": 4.8,
+          "walk": 20.6,
+          "pickup": 38.4,
+          "deliver": 76.5,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v21": {
+          "work": 4.8,
+          "walk": 13.8,
+          "pickup": 17.5,
+          "deliver": 42.2,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v7": {
+          "work": 13.6,
+          "walk": 24.3,
+          "pickup": 17.8,
+          "deliver": 41.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v9": {
+          "work": 9.7,
+          "walk": 36.6,
+          "pickup": 37.8,
+          "deliver": 63.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v4": {
+          "work": 4.8,
+          "walk": 8.8,
+          "pickup": 18.4,
+          "deliver": 45.6,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v11": {
+          "work": 4.8,
+          "walk": 20.5,
+          "pickup": 7,
+          "deliver": 42,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v25": {
+          "work": 4.8,
+          "walk": 8.4,
+          "pickup": 15.8,
+          "deliver": 22.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v17": {
+          "work": 1.8,
+          "walk": 13.6,
+          "pickup": 14.2,
+          "deliver": 21.3,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v16": {
+          "work": 4.8,
+          "walk": 6,
+          "pickup": 0.8,
+          "deliver": 20.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v18": {
+          "work": 4.8,
+          "walk": 10.7,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v19": {
+          "work": 4.8,
+          "walk": 15.9,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v28": {
+          "work": 9.7,
+          "walk": 30.1,
+          "pickup": 0.8,
+          "deliver": 20.8,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v20": {
+          "work": 4.8,
+          "walk": 9.9,
+          "pickup": 0.8,
+          "deliver": 21.3,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v29": {
+          "work": 9.7,
+          "walk": 24.5,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v22": {
+          "work": 4.8,
+          "walk": 4.1,
+          "pickup": 0.8,
+          "deliver": 21.4,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v6": {
+          "work": 4.8,
+          "walk": 4.2,
+          "pickup": 36.5,
+          "deliver": 51.4,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v27": {
+          "work": 4.8,
+          "walk": 9.2,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v0": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 6.7,
+          "deliver": 20.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v31": {
+          "work": 4.8,
+          "walk": 20.8,
+          "pickup": 0,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v12": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 21.2,
+          "deliver": 20.9,
+          "otherBusy": 0,
+          "home": null
+        },
+        "v13": {
+          "work": 0,
+          "walk": 0,
+          "pickup": 15.9,
+          "deliver": 0,
+          "otherBusy": 0,
+          "home": null
+        }
+      },
+      "deliveredFood": 38,
+      "deliveredLots": 38,
+      "deliveryEventsSample": [
+        {
+          "t": 9295.8,
+          "since": 9273.65,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4626
+        },
+        {
+          "t": 9316.15,
+          "since": 9276.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4628
+        },
+        {
+          "t": 9317,
+          "since": 9289,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4634
+        },
+        {
+          "t": 9325.2,
+          "since": 9292.8,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4636
+        },
+        {
+          "t": 9347.55,
+          "since": 9305.2,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4637
+        },
+        {
+          "t": 9349.8,
+          "since": 9318.95,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4642
+        },
+        {
+          "t": 9351.9,
+          "since": 9323.85,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4643
+        },
+        {
+          "t": 9356.15,
+          "since": 9331.9,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4644
+        },
+        {
+          "t": 9379.95,
+          "since": 9346.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4649
+        },
+        {
+          "t": 9383.85,
+          "since": 9352.25,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4650
+        },
+        {
+          "t": 9399.3,
+          "since": 9377.55,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4659
+        },
+        {
+          "t": 9404.25,
+          "since": 9368.15,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4658
+        },
+        {
+          "t": 9410.05,
+          "since": 9388.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4665
+        },
+        {
+          "t": 9422.65,
+          "since": 9381.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4662
+        },
+        {
+          "t": 9433.4,
+          "since": 9405.15,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4671
+        },
+        {
+          "t": 9442.1,
+          "since": 9403.95,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4670
+        },
+        {
+          "t": 9460.6,
+          "since": 9424.7,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4677
+        },
+        {
+          "t": 9461.5,
+          "since": 9439.4,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4681
+        },
+        {
+          "t": 9462.25,
+          "since": 9428.5,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4678
+        },
+        {
+          "t": 9470.55,
+          "since": 9448.35,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4684
+        },
+        {
+          "t": 9489.15,
+          "since": 9444.85,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4683
+        },
+        {
+          "t": 9491.8,
+          "since": 9459.75,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4688
+        },
+        {
+          "t": 9503.15,
+          "since": 9481.45,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4694
+        },
+        {
+          "t": 9504.1,
+          "since": 9464.35,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4689
+        },
+        {
+          "t": 9517.65,
+          "since": 9477.7,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4691
+        },
+        {
+          "t": 9519.05,
+          "since": 9491.6,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4697
+        },
+        {
+          "t": 9531.6,
+          "since": 9489.2,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4696
+        },
+        {
+          "t": 9543.75,
+          "since": 9522.15,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4704
+        },
+        {
+          "t": 9544.3,
+          "since": 9505.7,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4698
+        },
+        {
+          "t": 9545.55,
+          "since": 9523.85,
+          "before": 1,
+          "after": 0,
+          "gain": 1,
+          "store": "central",
+          "lotId": 4705
+        }
+      ],
+      "deliveryStores": {
+        "central": 38
+      },
+      "popEnd": 32,
+      "foodStockEnd": 260.02,
+      "elapsedMs": 72954,
+      "workSecondsPerBatch": 5.35,
+      "participatingWorkers": 32
+    }
+  ],
+  "pairs": {
+    "nearUpgradeGainPct": 24.7,
+    "farUpgradeGainPct": 11.8,
+    "nearUpgradeDeliveredGainPct": 27.3,
+    "farUpgradeDeliveredGainPct": 18.8,
+    "nearNormalVsFarNormalPct": 42.6,
+    "nearNormalDeliveredVsFarNormalPct": 37.5,
+    "nearWorkSharePct": 25.8,
+    "farWorkSharePct": 11.3
+  }
+}
