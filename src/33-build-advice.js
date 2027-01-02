@@ -22,6 +22,49 @@ function buildSeqPrereqText(shortage){
  if(shortage.includes('口粮'))out.push('先补食物（采集小屋/耕地）');
  return out.length?'前置行动：'+out.join('；'):'';
 }
+function buildSeqPrereqTool(shortage){
+ if(!shortage)return '';
+ if(shortage.includes('木材'))return 'fell';
+ if(shortage.includes('石料'))return 'quarry';
+ return '';
+}
+// 已关闭的实验建筑（学校/宿舍）不进入建议：建造动作本身会被 buildingFeatureBlockReason 拦下。
+function buildSeqFeatureBlocked(type){
+ try{return typeof buildingFeatureBlockReason==='function'&&!!buildingFeatureBlockReason(type)}catch(e){return false}
+}
+// 仓容利用率只用于决定是否推荐粮仓；不改变建筑合法性或存储规则。
+function buildSeqStorageUtil(){
+ try{
+  const cap=typeof foodCap==='function'?foodCap():0;
+  if(!(cap>0))return 0;
+  return ((Number(resources.food)||0)+(Number(resources.flour)||0))/cap;
+ }catch(e){return 0}
+}
+function buildSeqHunterReady(){
+ try{
+  if(typeof wildlifeEnabled==='function'&&wildlifeEnabled()){
+   const floor=(typeof herdSpecies!=='undefined'&&herdSpecies.deer&&herdSpecies.deer.harvestFloor)||0;
+   if(typeof herds==='undefined'||!Array.isArray(herds))return true;
+   return herds.some(h=>h&&Number(h.population)>floor);
+  }
+  if(typeof forestTrees==='function'&&typeof buildings!=='undefined')
+   return buildings.some(b=>b&&b.type==='gather'&&forestTrees(b).length>=3);
+ }catch(e){}
+ return true;
+}
+// 可选的“每类建一次”只在对应前置/需要出现时推荐，避免粮仓/磨坊/狩猎/裁缝在口粮告急时抢木料。
+function buildSeqOptionalReady(type){
+ if(buildSeqFeatureBlocked(type))return false;
+ if(type==='granary')return buildSeqStorageUtil()>=0.75;
+ if(type==='hunter')return buildSeqHunterReady();
+ if(type==='mill'){const grain=Number(resources.grain)||0;return grain>=Math.max(24,typeof readyFoodReserve==='function'?readyFoodReserve():0);}
+ if(type==='bakery')return buildSeqDone('mill')>0;
+ if(type==='mine')return buildSeqDone('stonePit')>0||(Number(resources.stone)||0)>=(buildingDefs.mine.cost.stone||0);
+ if(type==='blacksmith')return buildSeqDone('mine')>0;
+ if(type==='tailor')return buildSeqDone('hunter')>0||(Number(resources.leather)||0)>0;
+ if(type==='watch'){const ev=Array.isArray(resources.eventLog)?resources.eventLog:[];return ev.some(e=>e&&e.type==='raid_breach');}
+ return true;
+}
 // 春季播种窗只从真实季节时钟与 canSow() 读取；窗关（或没有可播/在建耕地）后 hint 自动清空。
 function buildSpringInfo(){
  const spring=seasonIndex===0;
@@ -46,7 +89,7 @@ function buildSpringInfo(){
 }
 function buildSeqAdviceOptions(blockers=buildSeqGoalBlockers()){
  const out=[],seen=new Set();
- const add=a=>{if(a&&buildingDefs[a.type]&&!seen.has(a.type)){seen.add(a.type);out.push(a)}};
+ const add=a=>{if(a&&buildingDefs[a.type]&&!seen.has(a.type)&&!buildSeqFeatureBlocked(a.type)){seen.add(a.type);out.push(a)}};
  const blockerAdvice=b=>{
   const m=/data-mode="([A-Za-z]+)"/.exec(b?.attr||'');
   return m&&buildingDefs[m[1]]?{type:m[1],title:b.cta,reason:b.title+'：'+b.detail,blocker:b.id}:null;
@@ -58,6 +101,8 @@ function buildSeqAdviceOptions(blockers=buildSeqGoalBlockers()){
  const cap=typeof popCap==='function'?popCap():0;
  const hallReady=typeof hallBuilding!=='function'||(hallBuilding()&&hallBuilding().progress>=1);
  let outlookSafe=true;try{outlookSafe=typeof foodOutlook==='function'?!!foodOutlook().safe:true}catch(e){}
+ let growthCode='';try{growthCode=typeof growthBlockReason==='function'?(growthBlockReason()?.code||''):''}catch(e){}
+ const foodConcern=!outlookSafe||growthCode==='food';
  const spring=buildSpringInfo();
  // 1) 首座免费采集营地：零库存下唯一「零成本、点得动」的开局动作，必须先于任何需要木材的目标。
  if(campFree&&gatherOrders===0)add({type:'gather',id:'free-camp',title:'先建采集营地',reason:'首座采集营地仅一次不耗木材。居民必须先施工、采集并运回第一份食物；不要先砍掉营地周围的森林。'});
@@ -67,20 +112,38 @@ function buildSeqAdviceOptions(blockers=buildSeqGoalBlockers()){
  if(spring.spring&&spring.left>0&&spring.readyPlots===0&&spring.pendingPlots===0)add({type:'plot',id:'spring-plot',title:'赶在春播前建耕地',reason:`春播剩 ${Math.ceil(spring.left)} 秒：耕地要先施工完工再播种，豆类 72 秒成熟；错过只能等明年春季。`});
  // 4) 住房：按真实床位缺口重复推荐（有空床后不再推荐；只在一座民居正在施工时避免重复推荐，已完工的不算）。
  const housePending=buildings.some(b=>b&&b.type==='house'&&!b.removed&&b.progress<1);
- if(pop>=cap&&hallReady&&!housePending)add({type:'house',id:'house',title:'民居',reason:'住房已满：新增床位后才会接纳新居民。'});
+ const houseNeed=pop>=cap&&hallReady&&!housePending;
+ if(houseNeed)add({type:'house',id:'house',title:'民居',reason:'住房已满：新增床位后才会接纳新居民。'});
  // 5) 起步链：各一次。
  if(gatherOrders===0)add({type:'gather',title:buildingDefs.gather.label,reason:buildingDefs.gather.desc});
  for(const type of ['woodcutter','lumber'])if(buildSeqDone(type)===0)add({type,title:buildingDefs[type].label,reason:buildingDefs[type].desc});
  // 6) 春季食物展望不安全时，允许重复推荐耕地（每块地每年按地块产量补口粮且只在春季播下有效）。
  // 已有可播耕地时先把种子播下去（此时 HUD 的 hint 行会提示待播种），不要催着再建一块。
- if(spring.spring&&spring.left>0&&!outlookSafe&&spring.readyPlots>=1&&spring.sowable===0&&spring.pendingPlots===0)add({type:'plot',id:'spring-plot-more',title:'补耕地',reason:'当前食物展望不安全：春季内补播的耕地今年就能收+8；错过要等明年春季。'});
- // 7) 其余建筑沿用原顺序（未建过才推荐）。
- for(const type of BUILD_ADVICE_ORDER)if(buildingDefs[type]&&!BUILD_ADVICE_BOTTLENECK.has(type)&&buildSeqDone(type)===0)add({type,title:buildingDefs[type].label,reason:buildingDefs[type].desc});
- // 8) 其余卡点（原粮富余、工具不足、待运）仍排在最后。
- for(const b of blockers)if(b&&b.id!=='firewood')add(blockerAdvice(b));
+ let springMore=false;
+ const targetPlots=Math.max(2,Math.ceil(pop*1.1));
+ const springWaiting=spring.spring&&spring.left>0&&spring.sowable>0;
+ if(spring.spring&&spring.left>0&&foodConcern&&spring.readyPlots>=1&&spring.sowable===0&&spring.pendingPlots===0&&spring.readyPlots<targetPlots){
+  add({type:'plot',id:'spring-plot-more',title:'补耕地',reason:'当前食物展望不安全：春季内补播的耕地今年就能收+8；错过要等明年春季。'});
+  springMore=true;
+ }
+ // 6b) 口粮瓶颈优先于其它“每类建一次”：第二座采集营地/补耕地先顶上，不把木料推给粮仓、磨坊或禁用建筑。
+ // 耕地按人口设目标（每块地每年约 8 粮）；有耕地在建或春季有待播空畦时先不叠推。
+ if(foodConcern){
+  if(gatherOrders<2)add({type:'gather',id:'food-gather',title:'再建采集营地',reason:'食物展望不安全或存粮偏低：第二座采集营地能就近利用森林补口粮（3 木）。'});
+  if(!springMore&&spring.pendingPlots===0&&!springWaiting&&spring.readyPlots<targetPlots)add({type:'plot',id:'food-plot',title:'补耕地',reason:spring.spring&&spring.left>0
+   ?`食物展望不安全：耕地不足以稳粮，春季剩余 ${Math.ceil(spring.left)} 秒，赶在窗内完工才能今年收成（1 木）。`
+   :'食物展望不安全：趁现在补一块耕地（1 木），来年春季播下就能多收 +8 粮。'});
+ }
+ // 7) 其余建筑沿用原顺序（未建过、且对应前置或真实需要成立时才推荐）。
+ // 口粮告急或住房已满时，不推荐会分走木料/劳力的可选建筑（粮仓/磨坊/裁缝等），先攒资源解决硬瓶颈。
+ if(!houseNeed&&!foodConcern)for(const type of BUILD_ADVICE_ORDER)if(buildingDefs[type]&&!BUILD_ADVICE_BOTTLENECK.has(type)&&buildSeqDone(type)===0&&buildSeqOptionalReady(type))add({type,title:buildingDefs[type].label,reason:buildingDefs[type].desc});
+ // 8) 其余卡点（原粮富余、工具不足、待运）仍排在最后；硬瓶颈未解时不让可选面包链/铁匠铺分走木料。
+ const hardBottleneck=houseNeed||foodConcern;
+ for(const b of blockers)if(b&&b.id!=='firewood'&&!(hardBottleneck&&(b.id==='grain'||b.id==='tools')))add(blockerAdvice(b));
  return out;
 }
 function buildSeqAffordable(type){
+ if(buildSeqFeatureBlocked(type))return false;
  const cost=buildingDefs[type]?.cost||{};
  // 只问 buildingShortage：首座免费采集营地 cost={wood:0}，合法且付得起（旧实现用 (wood+stone)>0 把它永久排除了）。
  return !buildingShortage(cost);
@@ -92,7 +155,7 @@ function buildSeqAdvice(blockers=buildSeqGoalBlockers()){
  const shortage=buildEntryAvailability(pick.type).shortage;
  const cost=pick.type==='gather'&&frontierCampAvailable()?{}:buildingDefs[pick.type].cost||{};
  const spring=buildSpringInfo();
- return {...pick,shortage,affordable:!shortage,prerequisite:buildSeqPrereqText(shortage),hint:spring.hint,springLeft:spring.left,
+ return {...pick,shortage,affordable:!shortage,prerequisite:buildSeqPrereqText(shortage),prereqTool:buildSeqPrereqTool(shortage),hint:spring.hint,springLeft:spring.left,
   action:shortage?null:{kind:'build',type:pick.type,cost:{...cost},funded:true}};
 }
 function buildSeqWarn(blockers=buildSeqGoalBlockers()){
@@ -166,8 +229,10 @@ function buildSeqHudEnsure(){
  hud.id='taskHud';hud.hidden=true;hud.setAttribute('role','region');hud.setAttribute('aria-label','发展建议');
  document.body.appendChild(hud);
  hud.addEventListener('click',ev=>{
-  const b=ev.target.closest('[data-build-advice]');if(!b)return;
-  startBuildEntry(b.dataset.mode);
+  const b=ev.target.closest('[data-build-advice]');
+  if(b){startBuildEntry(b.dataset.mode);return;}
+  const p=ev.target.closest('[data-build-prereq]');
+  if(p){if(typeof setMode==='function')setMode(p.dataset.buildPrereq);if(typeof closePage==='function')closePage();}
  });
  return hud;
 }
@@ -176,11 +241,13 @@ function buildSeqHudHtml(adv,warns=null){
  const shortage=adv?buildEntryAvailability(adv.type).shortage:'';
  const hint=adv&&adv.hint?`<br>${adv.hint}`:'';
  const prereq=adv&&shortage&&adv.prerequisite?`<br>${adv.prerequisite}`:'';
+ const prereqTool=adv&&shortage&&adv.prereqTool?adv.prereqTool:'';
+ const prereqBtn=prereqTool?`<button data-build-prereq="${prereqTool}">去${prereqTool==='fell'?'伐木':'采石'}</button>`:'';
  const warnHtml=(warns??buildSeqWarn()).map(w=>`<div class="taskHudWarn" data-build-warn="1">⚠ ${w.text}</div>`).join('');
  return `<div class="taskHudCard">`+
   `<div class="taskHudHead"><b data-build-guide="1">💡 发展建议</b></div>`+
   `<div class="taskHudRow"><span>${adv?`建议：${buildingDefs[adv.type].label}${row?` · ${buildCostText(adv.type)}`:''}`:'建筑目录全部开放，按当前需要自由选择'}${shortage?`<br>${shortage}`:''}${prereq}${hint}</span>`+
-  (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}"${shortage?' disabled':''}>建${buildingDefs[adv.type].label}</button>`:'')+
+  (adv?`<button class="primary" data-mode="${adv.type}" data-build-advice="${adv.type}"${shortage?' disabled':''}>建${buildingDefs[adv.type].label}</button>${prereqBtn}`:'')+
   `</div>${warnHtml}</div>`;
 }
 function buildSeqRefresh(){
