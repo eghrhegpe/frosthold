@@ -874,11 +874,59 @@ function gameApiClearingForageImpact(jobs,index){
 function gameApiClearingJobInfo(j){
  return {x:j.t.x,z:j.t.z,stone:j.stone||0,wood:clearingJobWood(j)};
 }
+// Independent excavation uses one normalized operation per tree (including
+// saplings) or surface stone. q.progress belongs only to the current unit.
+function gameApiClearingWork(jobs){
+ let cells=0,units=0,remaining=0,claimedCells=0;
+ for(const q of jobs){
+  if(!q?.t)continue;
+  const n=q.trees?.length??(q.t.type==='rock'?surfaceRockRemaining(q.t):0);
+  if(n<=0)continue;
+  cells++;units+=n;remaining+=n-Math.max(0,Math.min(1,q.progress||0));
+  if(q.worker)claimedCells++;
+ }
+ return {cells,units,remainingWorkUnits:gameApiRound(remaining,4),claimedCells,
+  // Full-tools normal-happiness lower bound, and conditional current-state
+  // direct work only. Neither is wall time or a labor reservation.
+  minimumWorkPersonSeconds:gameApiRound(remaining*P2_NORMAL_WORK_INTERVAL,4),
+  atCurrentSpeedPersonSeconds:gameApiRound(remaining*toolSpeedWorkInterval(null),4)};
+}
+function gameApiClearingLaborImpact(jobs){
+ const queued=gameApiClearingWork(excavations),additional=gameApiClearingWork(jobs);
+ const workers={ready:0,idleNow:0,clearing:0,foodProductionOrTravel:0,foodLogistics:0,other:0};
+ const foodBuildings=new Set(),foods=new Set(['food','hunter','rawGrain','flour']);
+ for(const v of villagers){
+  if(!readyWorker(v))continue;
+  workers.ready++;
+  if(v.state==='toRock'||v.state==='workingRock'){workers.clearing++;continue}
+  const job=v.job;
+  if(job&&(v.state==='toWork'||v.state==='working')&&(isField(job)||['gather','fisher','hunter','mill','bakery'].includes(job.type))){
+   workers.foodProductionOrTravel++;foodBuildings.add(job.id);continue;
+  }
+  const lot=carryingLot(v);
+  if(foods.has(lot?.kind)||foods.has(v.state==='return'?v.carry:null)){workers.foodLogistics++;continue}
+  if(v.state==='idle'){workers.idleNow++;continue}
+  workers.other++;
+ }
+ // Short stock-only context: no income, weather or raid predictions, and no
+ // estimate of the change to consumption or delivery caused by an order.
+ const rate=villagers.length*(seasonIndex===3?GRAIN_PROCESS.rationRateWinter:GRAIN_PROCESS.rationRateOther);
+ const seconds=Math.min(30,Math.max(0,FARM_SEASON_SECONDS-seasonTime));
+ const stock=Math.max(0,resources.food||0),need=rate*seconds;
+ const queuePressure=queued.cells-queued.claimedCells+additional.cells>workers.idleNow;
+ return {basis:'currentSnapshotNotDispatchForecast',queued,additional,workers,
+  foodProductionBuildingIds:[...foodBuildings].sort((a,b)=>a-b),
+  queueExceedsIdleNow:queuePressure,
+  displacedFoodWorkers:null,
+  stockOnly:{horizonSeconds:gameApiRound(seconds,2),food:gameApiRound(stock),consumption:gameApiRound(need),balance:gameApiRound(stock-need),
+   status:rate<=0||seconds<=0?'notApplicable':stock<need-1e-8?'shortIfNoDeliveries':'sufficientIfNoDeliveries'},
+  projectedFoodLoss:null};
+}
 function gameApiClearingQuote(tool,cells){
  const q=gameApiClearRequest(tool,cells);if(!q.ok)return q;
  const jobs=[...q.jobs.values()],index=gameApiClearingForageIndex();
  return {ok:true,tool,requestedCells:cells.length,quotedCells:jobs.length,wood:q.wood,stone:q.stone,
-  forageImpact:gameApiClearingForageImpact(jobs,index),cells:jobs.map(j=>({...gameApiClearingJobInfo(j),
+  forageImpact:gameApiClearingForageImpact(jobs,index),laborImpact:gameApiClearingLaborImpact(jobs),cells:jobs.map(j=>({...gameApiClearingJobInfo(j),
    treeCount:j.trees?.length||0,forageImpact:gameApiClearingForageImpact([j],index)}))};
 }
 function gameApiClearingCount(tool='quarry'){
