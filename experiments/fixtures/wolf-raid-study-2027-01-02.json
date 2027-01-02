@@ -1,0 +1,1479 @@
+{
+ "kind": "wolf-raid-study-not-golden",
+ "base": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+ "builtHtmlSha256": "da008782fea8469f50e6a5c621db2a9c8735fa59c0c9db8191d804589a85c96e",
+ "generatedAt": "2027-01-02T04:14:24.900Z",
+ "model": {
+  "source": {
+   "initialRaidTimer": 150,
+   "raidInterval": 190,
+   "wolfSpeed": 0.35,
+   "wolfHp": 16,
+   "breachDistance": 1.2,
+   "watchRange": 9,
+   "watchDps": 3,
+   "raidStealAsked": 12,
+   "mapHalfWidth": 11
+  },
+  "timeline": {
+   "spawnAt": "t=150s 首次生成，之后每 190s 一次（spawn 重置计时）",
+   "approachSeconds": 25.14,
+   "breachAtFirst": 175.14,
+   "breachTimes": [
+    175.14,
+    365.14,
+    555.14
+   ],
+   "watchEnterRangeAfterSpawn": 2.86,
+   "watchKillSeconds": 5.33,
+   "watchKillAtAfterSpawn": 8.19,
+   "note": "哨塔在狼行走路线的 9 格内：生成后约 2.86s 进入射程、再 5.33s 击杀（首杀 t≈158.19s，早于 t≈175.14s 破门）；无哨塔则每 190s 破门一次",
+   "firstYearBreaches": 1,
+   "steadyBreachesPerYear": 1.89
+  },
+  "perYear": {
+   "5": {
+    "pop": 5,
+    "annualFoodDemand": 40,
+    "current_fixed12": {
+     "perBreach": 12,
+     "annualLoss": 22.74,
+     "shareOfDemandPct": 56.84
+    },
+    "limited_scaling": {
+     "perBreach": 6,
+     "annualLoss": 11.37,
+     "shareOfDemandPct": 28.42
+    },
+    "proportional_2_4": {
+     "perBreach": 12,
+     "annualLoss": 22.74,
+     "shareOfDemandPct": 56.84
+    }
+   },
+   "8": {
+    "pop": 8,
+    "annualFoodDemand": 64,
+    "current_fixed12": {
+     "perBreach": 12,
+     "annualLoss": 22.74,
+     "shareOfDemandPct": 35.53
+    },
+    "limited_scaling": {
+     "perBreach": 10,
+     "annualLoss": 18.95,
+     "shareOfDemandPct": 29.61
+    },
+    "proportional_2_4": {
+     "perBreach": 19,
+     "annualLoss": 36,
+     "shareOfDemandPct": 56.25
+    }
+   },
+   "14": {
+    "pop": 14,
+    "annualFoodDemand": 112,
+    "current_fixed12": {
+     "perBreach": 12,
+     "annualLoss": 22.74,
+     "shareOfDemandPct": 20.3
+    },
+    "limited_scaling": {
+     "perBreach": 17,
+     "annualLoss": 32.21,
+     "shareOfDemandPct": 28.76
+    },
+    "proportional_2_4": {
+     "perBreach": 34,
+     "annualLoss": 64.42,
+     "shareOfDemandPct": 57.52
+    }
+   },
+   "20": {
+    "pop": 20,
+    "annualFoodDemand": 160,
+    "current_fixed12": {
+     "perBreach": 12,
+     "annualLoss": 22.74,
+     "shareOfDemandPct": 14.21
+    },
+    "limited_scaling": {
+     "perBreach": 24,
+     "annualLoss": 45.47,
+     "shareOfDemandPct": 28.42
+    },
+    "proportional_2_4": {
+     "perBreach": 48,
+     "annualLoss": 90.95,
+     "shareOfDemandPct": 56.84
+    }
+   },
+   "32": {
+    "pop": 32,
+    "annualFoodDemand": 256,
+    "current_fixed12": {
+     "perBreach": 12,
+     "annualLoss": 22.74,
+     "shareOfDemandPct": 8.88
+    },
+    "limited_scaling": {
+     "perBreach": 24,
+     "annualLoss": 45.47,
+     "shareOfDemandPct": 17.76
+    },
+    "proportional_2_4": {
+     "perBreach": 77,
+     "annualLoss": 145.89,
+     "shareOfDemandPct": 56.99
+    }
+   },
+   "50": {
+    "pop": 50,
+    "annualFoodDemand": 400,
+    "current_fixed12": {
+     "perBreach": 12,
+     "annualLoss": 22.74,
+     "shareOfDemandPct": 5.68
+    },
+    "limited_scaling": {
+     "perBreach": 24,
+     "annualLoss": 45.47,
+     "shareOfDemandPct": 11.37
+    },
+    "proportional_2_4": {
+     "perBreach": 120,
+     "annualLoss": 227.37,
+     "shareOfDemandPct": 56.84
+    }
+   }
+  }
+ },
+ "events": {
+  "note": "eventLog.food 是破门扣粮后的剩余口粮；foodBefore = foodAfter + amount（四舍五入到 0.1 的重建值）。回放不重跑模拟，只比较同一批事件在三种掠夺规则下的扣粮量。",
+  "full": {
+   "file": "full-1800s.json",
+   "arms": {
+    "B": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.9,
+       "foodBefore": 12.9
+      },
+      {
+       "seed": 11,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 5,
+       "foodAfter": 0,
+       "foodBefore": 5
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 11,
+       "foodAfter": 0,
+       "foodBefore": 11
+      },
+      {
+       "seed": 23,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 6.6,
+       "foodAfter": 0,
+       "foodBefore": 6.6
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.1,
+       "foodBefore": 12.1
+      },
+      {
+       "seed": 37,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 4.1,
+       "foodAfter": 0,
+       "foodBefore": 4.1
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 11.9,
+       "foodAfter": 0,
+       "foodBefore": 11.9
+      },
+      {
+       "seed": 88,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 3.3,
+       "foodAfter": 0,
+       "foodBefore": 3.3
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.9,
+       "foodBefore": 12.9
+      },
+      {
+       "seed": 5,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 6,
+       "foodAfter": 0,
+       "foodBefore": 6
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 83.9,
+       "drainedToZero": 7,
+       "eventsLosingLessThan12": 7,
+       "avgSharePerRaidPct": 20.98
+      },
+      "limited_scaling": {
+       "totalLost": 54.4,
+       "drainedToZero": 4,
+       "eventsLosingLessThan12": 10,
+       "avgSharePerRaidPct": 13.6
+      },
+      "proportional_2_4": {
+       "totalLost": 83.9,
+       "drainedToZero": 7,
+       "eventsLosingLessThan12": 7,
+       "avgSharePerRaidPct": 20.98
+      }
+     },
+     "drainedToZero": 7,
+     "breaches": 10
+    },
+    "C": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.8,
+       "foodBefore": 12.8
+      },
+      {
+       "seed": 11,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 4.9,
+       "foodBefore": 16.9
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 3,
+       "foodBefore": 15
+      },
+      {
+       "seed": 23,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 8.1,
+       "foodBefore": 20.1
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 10.8,
+       "foodAfter": 0,
+       "foodBefore": 10.8
+      },
+      {
+       "seed": 37,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 6.6,
+       "foodBefore": 18.6
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.9,
+       "foodBefore": 12.9
+      },
+      {
+       "seed": 88,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 7,
+       "foodBefore": 19
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 1.8,
+       "foodBefore": 13.8
+      },
+      {
+       "seed": 5,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 13.9,
+       "foodBefore": 25.9
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 118.8,
+       "drainedToZero": 1,
+       "eventsLosingLessThan12": 1,
+       "avgSharePerRaidPct": 29.7
+      },
+      "limited_scaling": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 10,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 118.8,
+       "drainedToZero": 1,
+       "eventsLosingLessThan12": 1,
+       "avgSharePerRaidPct": 29.7
+      }
+     },
+     "drainedToZero": 1,
+     "breaches": 10
+    },
+    "D_beans": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 1.9,
+       "foodBefore": 13.9
+      },
+      {
+       "seed": 11,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 12,
+       "foodBefore": 24
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 11.9,
+       "foodAfter": 0,
+       "foodBefore": 11.9
+      },
+      {
+       "seed": 23,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 12.3,
+       "foodBefore": 24.3
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.9,
+       "foodBefore": 12.9
+      },
+      {
+       "seed": 37,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 13.5,
+       "foodBefore": 25.5
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 11.9,
+       "foodAfter": 0,
+       "foodBefore": 11.9
+      },
+      {
+       "seed": 88,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 13.7,
+       "foodBefore": 25.7
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 1.9,
+       "foodBefore": 13.9
+      },
+      {
+       "seed": 5,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 6,
+       "foodBefore": 18
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 119.8,
+       "drainedToZero": 2,
+       "eventsLosingLessThan12": 2,
+       "avgSharePerRaidPct": 29.95
+      },
+      "limited_scaling": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 10,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 119.8,
+       "drainedToZero": 2,
+       "eventsLosingLessThan12": 2,
+       "avgSharePerRaidPct": 29.95
+      }
+     },
+     "drainedToZero": 2,
+     "breaches": 10
+    },
+    "E3": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      },
+      {
+       "seed": 11,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.5,
+       "foodBefore": 32.5
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 21.4,
+       "foodBefore": 33.4
+      },
+      {
+       "seed": 23,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 24.5,
+       "foodBefore": 36.5
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 19.4,
+       "foodBefore": 31.4
+      },
+      {
+       "seed": 37,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 21,
+       "foodBefore": 33
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 18.4,
+       "foodBefore": 30.4
+      },
+      {
+       "seed": 88,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 22.5,
+       "foodBefore": 34.5
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      },
+      {
+       "seed": 5,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 24.5,
+       "foodBefore": 36.5
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 120,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      },
+      "limited_scaling": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 10,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 120,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      }
+     },
+     "drainedToZero": 0,
+     "breaches": 10
+    },
+    "E4": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 21.4,
+       "foodBefore": 33.4
+      },
+      {
+       "seed": 11,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 23,
+       "foodBefore": 35
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      },
+      {
+       "seed": 23,
+       "t": 365.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 23.5,
+       "foodBefore": 35.5
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 19.9,
+       "foodBefore": 31.9
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 21.4,
+       "foodBefore": 33.4
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 84,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      },
+      "limited_scaling": {
+       "totalLost": 42,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 7,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 84,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      }
+     },
+     "drainedToZero": 0,
+     "breaches": 7
+    }
+   }
+  },
+  "screen": {
+   "file": "screen-360s.json",
+   "arms": {
+    "A": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 3,
+       "amount": 0,
+       "foodAfter": 0,
+       "foodBefore": 0
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 3,
+       "amount": 0,
+       "foodAfter": 0,
+       "foodBefore": 0
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 3,
+       "amount": 0,
+       "foodAfter": 0,
+       "foodBefore": 0
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 3,
+       "amount": 0,
+       "foodAfter": 0,
+       "foodBefore": 0
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 3,
+       "amount": 0,
+       "foodAfter": 0,
+       "foodBefore": 0
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 0,
+       "drainedToZero": 5,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 0
+      },
+      "limited_scaling": {
+       "totalLost": 0,
+       "drainedToZero": 5,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 0
+      },
+      "proportional_2_4": {
+       "totalLost": 0,
+       "drainedToZero": 5,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 0
+      }
+     },
+     "drainedToZero": 5,
+     "breaches": 5
+    },
+    "B": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.9,
+       "foodBefore": 12.9
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 11,
+       "foodAfter": 0,
+       "foodBefore": 11
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.1,
+       "foodBefore": 12.1
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 11.9,
+       "foodAfter": 0,
+       "foodBefore": 11.9
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.9,
+       "foodBefore": 12.9
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 58.9,
+       "drainedToZero": 2,
+       "eventsLosingLessThan12": 2,
+       "avgSharePerRaidPct": 29.45
+      },
+      "limited_scaling": {
+       "totalLost": 30,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 58.9,
+       "drainedToZero": 2,
+       "eventsLosingLessThan12": 2,
+       "avgSharePerRaidPct": 29.45
+      }
+     },
+     "drainedToZero": 2,
+     "breaches": 5
+    },
+    "B_delay60": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 9.5,
+       "foodAfter": 0,
+       "foodBefore": 9.5
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 10.6,
+       "foodAfter": 0,
+       "foodBefore": 10.6
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 9.4,
+       "foodAfter": 0,
+       "foodBefore": 9.4
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 9.3,
+       "foodAfter": 0,
+       "foodBefore": 9.3
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 9.4,
+       "foodAfter": 0,
+       "foodBefore": 9.4
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 48.2,
+       "drainedToZero": 5,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 24.1
+      },
+      "limited_scaling": {
+       "totalLost": 30,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 48.2,
+       "drainedToZero": 5,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 24.1
+      }
+     },
+     "drainedToZero": 5,
+     "breaches": 5
+    },
+    "B_delay90": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 7.1,
+       "foodAfter": 0,
+       "foodBefore": 7.1
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 6.5,
+       "foodAfter": 0,
+       "foodBefore": 6.5
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 7.1,
+       "foodAfter": 0,
+       "foodBefore": 7.1
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 8.3,
+       "foodAfter": 0,
+       "foodBefore": 8.3
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 6.8,
+       "foodAfter": 0,
+       "foodBefore": 6.8
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 35.8,
+       "drainedToZero": 5,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 17.9
+      },
+      "limited_scaling": {
+       "totalLost": 30,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 35.8,
+       "drainedToZero": 5,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 17.9
+      }
+     },
+     "drainedToZero": 5,
+     "breaches": 5
+    },
+    "B_delay150": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 3,
+       "amount": 1.6,
+       "foodAfter": 0,
+       "foodBefore": 1.6
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 4,
+       "amount": 1.4,
+       "foodAfter": 0,
+       "foodBefore": 1.4
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 3,
+       "amount": 1.5,
+       "foodAfter": 0,
+       "foodBefore": 1.5
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 3,
+       "amount": 1.5,
+       "foodAfter": 0,
+       "foodBefore": 1.5
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 3,
+       "amount": 1.7,
+       "foodAfter": 0,
+       "foodBefore": 1.7
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 7.7,
+       "drainedToZero": 5,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 6.13
+      },
+      "limited_scaling": {
+       "totalLost": 7.7,
+       "drainedToZero": 5,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 6.13
+      },
+      "proportional_2_4": {
+       "totalLost": 7.7,
+       "drainedToZero": 5,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 6.13
+      }
+     },
+     "drainedToZero": 5,
+     "breaches": 5
+    },
+    "C": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.8,
+       "foodBefore": 12.8
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 3,
+       "foodBefore": 15
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 10.8,
+       "foodAfter": 0,
+       "foodBefore": 10.8
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.9,
+       "foodBefore": 12.9
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 1.8,
+       "foodBefore": 13.8
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 58.8,
+       "drainedToZero": 1,
+       "eventsLosingLessThan12": 1,
+       "avgSharePerRaidPct": 29.4
+      },
+      "limited_scaling": {
+       "totalLost": 30,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 58.8,
+       "drainedToZero": 1,
+       "eventsLosingLessThan12": 1,
+       "avgSharePerRaidPct": 29.4
+      }
+     },
+     "drainedToZero": 1,
+     "breaches": 5
+    },
+    "D_barley": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 11.9,
+       "foodAfter": 0,
+       "foodBefore": 11.9
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.9,
+       "foodBefore": 12.9
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 10.9,
+       "foodAfter": 0,
+       "foodBefore": 10.9
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 11.9,
+       "foodAfter": 0,
+       "foodBefore": 11.9
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 1.9,
+       "foodBefore": 13.9
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 58.7,
+       "drainedToZero": 3,
+       "eventsLosingLessThan12": 3,
+       "avgSharePerRaidPct": 29.35
+      },
+      "limited_scaling": {
+       "totalLost": 30,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 58.7,
+       "drainedToZero": 3,
+       "eventsLosingLessThan12": 3,
+       "avgSharePerRaidPct": 29.35
+      }
+     },
+     "drainedToZero": 3,
+     "breaches": 5
+    },
+    "D_beans": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 1.9,
+       "foodBefore": 13.9
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 11.9,
+       "foodAfter": 0,
+       "foodBefore": 11.9
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 0.9,
+       "foodBefore": 12.9
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 11.9,
+       "foodAfter": 0,
+       "foodBefore": 11.9
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 1.9,
+       "foodBefore": 13.9
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 59.8,
+       "drainedToZero": 2,
+       "eventsLosingLessThan12": 2,
+       "avgSharePerRaidPct": 29.9
+      },
+      "limited_scaling": {
+       "totalLost": 30,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 59.8,
+       "drainedToZero": 2,
+       "eventsLosingLessThan12": 2,
+       "avgSharePerRaidPct": 29.9
+      }
+     },
+     "drainedToZero": 2,
+     "breaches": 5
+    },
+    "E1": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 21.4,
+       "foodBefore": 33.4
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 17.4,
+       "foodBefore": 29.4
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 19.4,
+       "foodBefore": 31.4
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      },
+      "limited_scaling": {
+       "totalLost": 30,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      }
+     },
+     "drainedToZero": 0,
+     "breaches": 5
+    },
+    "E2": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.9,
+       "foodBefore": 32.9
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 18.4,
+       "foodBefore": 30.4
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 19.9,
+       "foodBefore": 31.9
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      },
+      "limited_scaling": {
+       "totalLost": 30,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      }
+     },
+     "drainedToZero": 0,
+     "breaches": 5
+    },
+    "E3": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 21.4,
+       "foodBefore": 33.4
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 19.4,
+       "foodBefore": 31.4
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 18.4,
+       "foodBefore": 30.4
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      },
+      "limited_scaling": {
+       "totalLost": 30,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      }
+     },
+     "drainedToZero": 0,
+     "breaches": 5
+    },
+    "E4": {
+     "runs": 5,
+     "raids": [
+      {
+       "seed": 11,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 21.4,
+       "foodBefore": 33.4
+      },
+      {
+       "seed": 23,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      },
+      {
+       "seed": 37,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 19.9,
+       "foodBefore": 31.9
+      },
+      {
+       "seed": 88,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 21.4,
+       "foodBefore": 33.4
+      },
+      {
+       "seed": 5,
+       "t": 175.2,
+       "pop": 5,
+       "amount": 12,
+       "foodAfter": 20.4,
+       "foodBefore": 32.4
+      }
+     ],
+     "perRule": {
+      "current_fixed12": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      },
+      "limited_scaling": {
+       "totalLost": 30,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 5,
+       "avgSharePerRaidPct": 15
+      },
+      "proportional_2_4": {
+       "totalLost": 60,
+       "drainedToZero": 0,
+       "eventsLosingLessThan12": 0,
+       "avgSharePerRaidPct": 30
+      }
+     },
+     "drainedToZero": 0,
+     "breaches": 5
+    }
+   }
+  }
+ }
+}

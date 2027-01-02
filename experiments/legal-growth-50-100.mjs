@@ -21,6 +21,8 @@ const fixturePath = param('fixture') || path.resolve(import.meta.dirname, 'fixtu
 const seconds = Number(param('seconds') || 3600);
 const target = Number(param('target') || 100);
 const decisionEvery = Number(param('decision') || 5);
+const stableYears = Number(param('stable-years') || 3);
+const YEAR = 360;
 const seed = Number(param('seed') || 2027);
 const outPath = param('out') || path.resolve(import.meta.dirname, 'fixtures/legal-growth-50-100/result.json');
 const useLedger = !flag('no-ledger');
@@ -63,6 +65,9 @@ let warehouseId = null, warehouseDoneAt = null, warehouseWoodClosed = false, roa
 let lastDecision = -Infinity;
 let lastSample = -Infinity;
 let lastProgress = -Infinity;
+let lastPopSeen = startObs.population.count, lastPopChangeTime = startObs.time;
+let stopReason = 'max_seconds';
+let observeMs = 0, advanceMs = 0, decideMs = 0, snapshotMs = 0;
 
 function countsOf(o) {
   const c = {};
@@ -228,14 +233,41 @@ function decide(o) {
   return null;
 }
 
+function stopCheck(now) {
+  if (now.population.count >= target) return 'target_reached';
+  const pending = now.buildings.filter(b => !b.complete || b.upgradeProgress != null);
+  const pendingHouse = pending.some(b => b.type === 'house');
+  const pendingUpgrade = pending.some(b => b.upgradeProgress != null);
+  if (now.population.count < target && now.time - lastPopChangeTime >= stableYears * YEAR && !pendingHouse && !pendingUpgrade) return `stagnant_${stableYears}_years`;
+  if (now.population.count < target && now.population.cap <= now.population.count && !pendingHouse && !pendingUpgrade) {
+    const houseSites = api.sites('house', 1).length;
+    const legalUp = (api.legalActions({types: ['upgradeHouse']}).actions || []);
+    const allowedUp = legalUp.filter(a => a.allowed).length;
+    const woodenHouses = now.buildings.filter(b => b.type === 'house' && b.variant !== 'stone').length;
+    if (houseSites === 0 && allowedUp === 0 && woodenHouses === 0) return 'no_legal_growth_avenue';
+  }
+  return null;
+}
 const t0 = performance.now();
 const startTime = startObs.time;
-while (Math.abs(sim.gameTime - startTime) < seconds - 1e-6) {
+let ended = false;
+while (Math.abs(sim.gameTime - startTime) < seconds - 1e-6 && !ended) {
+  const tO0 = performance.now();
   const o = api.observe();
-  if (o.time - lastDecision >= decisionEvery - 1e-9) { lastDecision = o.time; decide(o); }
+  observeMs += performance.now() - tO0;
+  if (o.population.count !== lastPopSeen) { lastPopSeen = o.population.count; lastPopChangeTime = o.time; }
+  if (o.time - lastDecision >= decisionEvery - 1e-9) {
+    lastDecision = o.time;
+    const tD0 = performance.now(); decide(o); decideMs += performance.now() - tD0;
+  }
   const step = Math.min(5, seconds - (sim.gameTime - startTime));
-  const r = api.advance(step); assert.ok(r.ok, JSON.stringify(r));
+  const tA0 = performance.now();
+  const r = api.advance(step); advanceMs += performance.now() - tA0;
+  assert.ok(r.ok, JSON.stringify(r));
+  const tO1 = performance.now();
   const now = api.observe();
+  observeMs += performance.now() - tO1;
+  if (now.population.count !== lastPopSeen) { lastPopSeen = now.population.count; lastPopChangeTime = now.time; }
   if (now.population.count >= 50 && !milestones['50']) milestones['50'] = {...summary(now, 'milestone-50')};
   if (now.population.count >= 100 && !milestones['100']) {
     milestones['100'] = {...summary(now, 'milestone-100')};
@@ -256,19 +288,25 @@ while (Math.abs(sim.gameTime - startTime) < seconds - 1e-6) {
         'fuel', round(now.firewood.coverage, 2), 'safe', !!now.needs.foodOutlook?.safe, 'idle', now.labor.idle, 'acts', actions.length, 'wall', Math.round((performance.now() - t0) / 1000));
     }
   }
-  if (target <= 50 && now.population.count >= 50 && now.time - startTime > 120) break;
-  if (target <= 100 && now.population.count >= 100) break;
+  if (target <= 50 && now.population.count >= 50 && now.time - startTime > 120) { stopReason = 'target_reached_stable_120s'; ended = true; }
+  else {
+    const sr = stopCheck(now);
+    if (sr) { stopReason = sr; ended = true; }
+  }
+  if (target <= 100 && now.population.count >= 100) { stopReason = 'target_reached'; ended = true; }
 }
 const simEnd = performance.now();
 const end = api.observe();
 samples.push(summary(end, 'final'));
 const endSummary = summary(end, 'final');
 let snapshot = null, finalSavePath = null;
+const tS0 = performance.now();
 try {
   const s = api.snapshot();
   snapshot = {rawSHA: crypto.createHash('sha256').update(s.raw).digest('hex'), bytes: s.raw.length};
   if (param('final-save')) { finalSavePath = path.resolve(param('final-save')); fs.mkdirSync(path.dirname(finalSavePath), {recursive: true}); fs.writeFileSync(finalSavePath, s.raw); }
 } catch (e) { snapshot = {error: e.message}; }
+snapshotMs = Math.round(performance.now() - tS0);
 const ledgerStart = performance.now();
 let laborLedger = null;
 if (useLedger) {
@@ -304,7 +342,7 @@ const wallMs = Math.round(simEnd - t0);
 const result = {
   kind: 'frosthold-legal-growth-50-100-pilot', legal: true,
   fixture: {path: path.basename(fixturePath), sha256: crypto.createHash('sha256').update(raw).digest('hex')},
-  runtime: {build: 'node experiments/legal-growth-50-100.mjs', ledger: useLedger, boots: bootMs, wallMs, ledgerMs},
+  runtime: {build: 'node experiments/legal-growth-50-100.mjs', ledger: useLedger, bootMs, simLoopMs: wallMs, wallMs: Math.round(simEnd - tBoot0), bootWallMs: bootMs, observeMs: Math.round(observeMs), advanceMs: Math.round(advanceMs), decideMs: Math.round(decideMs), snapshotMs, ledgerMs},
   rule: 'Public GameAPI only: legalActions/sites/explain/execute/advance/observe; no resource injection, no spawnVillager, no seedBuild, no rule mutation. Warehouse counters are read-only probes around production functions.',
   target, seconds, decisionEvery, start: init, milestones,
   actionCosts: Object.fromEntries(Object.entries(actionCosts).map(([k, v]) => [k, round(v)])),
@@ -317,7 +355,7 @@ const result = {
   sampleCount: samples.length,
   samples: samples.filter((s, i) => i % 2 === 0 || ['mc', 'final'].includes(s.tag)),
   laborLedger, final: endSummary, snapshot, finalSavePath,
-  outcome: {reached50: true, reached100: !!milestones['100'], finalPop: end.population.count, finalCap: end.population.cap, warehouseId, warehouseDoneAt, warehouseWoodClosed, roadPlanned},
+  outcome: {reached50: true, reached100: !!milestones['100'], finalPop: end.population.count, finalCap: end.population.cap, stopReason, warehouseId, warehouseDoneAt, warehouseWoodClosed, roadPlanned},
 };
 fs.mkdirSync(path.dirname(outPath), {recursive: true});
 fs.writeFileSync(outPath, JSON.stringify(result, null, 2) + '\n');

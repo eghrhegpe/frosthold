@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
+import { BALANCE } from './balance-contracts.mjs';
+import { fixtureSite, prepositionWorkshopWorker, watchWorkshopBatch } from './workshop-batch-fixture.mjs';
 
 // 分料架铁匠铺（sortingRack）：原地升级只扩大单次补料批（1 炉 → 2 炉），
 // 不改建筑对象、占地、炉数/工位、槽位容量与开工所需原料。
 const seed = 37;
 const stoneCost = 2;
 function findSite(sim, api) {
-  return api.sites('blacksmith', sim.grid.length)
-    .filter(([x, z]) => sim.footprintCells('blacksmith', x, z, 0).every(t => t.type === 'grass'))
-    .sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0];
+  return fixtureSite({sim,api},'blacksmith');
 }
 
 // ============ A) 升级生命周期：下单、在途、存档、完工、防重复 ============
@@ -120,6 +120,44 @@ function findSite(sim, api) {
   for (let i = 0; i < 2000 && !upgraded.variant; i++) sim.stepWorld(.05);
   assert.equal(upgraded.variant, 'sortingRack');
   assert.equal(plain.variant, undefined);
+  assert.ok(sim.save());
+  const productionRoot=sim.savedRaw;
+  // Same native world and material recipe, only the existing upgrade differs.
+  const forgeBatch=(id,checkStop=false)=>{
+    const game=bootGame(seed,{nativeRaw:productionRoot}),{sim}=game,b=sim.buildings.find(q=>q.id===id);
+    const expected=BALANCE.recipes.blacksmith;
+    Object.assign(b.inputs,expected.inputs);
+    sim.resources.happiness=100; sim.resources.toolWear=0;
+    b.stopAt=2; // explicit fixture order: one new tool from one stocked tool
+    if(checkStop){
+      sim.resources.tools=2;
+      const v=prepositionWorkshopWorker(game,b),batch=watchWorkshopBatch(game,b,v,'tool');
+      assert.equal(batch.status().reason,'stockReached');
+      assert.throws(()=>batch.runToDrop(1),/stockReached/);
+      batch.tick();
+      assert.notEqual(v.job,b);
+      assert.equal(batch.lots().length,0);
+      for(const [key,amount] of Object.entries(expected.inputs))assert.equal(b.inputs[key],amount);
+    }
+    sim.resources.tools=1;
+    const v=prepositionWorkshopWorker(game,b),batch=watchWorkshopBatch(game,b,v,'tool');
+    const ticks=batch.runToDrop(250),[lot]=batch.lots();
+    assert.equal(batch.lots().length,1);
+    assert.equal(lot.produced,expected.outputs.tools);
+    assert.equal(lot.received,0);
+    assert.equal(sim.resources.tools,1);
+    for(const key of Object.keys(expected.inputs))assert.equal(b.inputs[key],0);
+    const actual=sim.groundLots.find(l=>l.id===lot.id);
+    assert.ok(actual);
+    if(!actual.worker)assert.ok(sim.offerPickup(sim.villagers[1],[actual],new Set(),false,false),'no reachable tool carrier');
+    batch.runToReceipt(lot.id,expected.outputs.tools,1200);
+    assert.equal(sim.resources.tools,1+expected.outputs.tools);
+    assert.ok(!sim.groundLots.some(l=>l.id===lot.id));
+    return ticks;
+  };
+  const normalTicks=forgeBatch(plain.id,true), rackTicks=forgeBatch(upgraded.id);
+  assert.equal(rackTicks,normalTicks,'refill upgrade must not speed up forging');
+  console.log('smithy physical batch+receipt and stock guard OK; work ticks '+normalTicks+' → '+rackTicks);
 
   let vi = 0;
   function clearInputs(b) { b.inputs = { ore: 0, wood: 0 }; sim.groundLots.length = 0; }

@@ -124,7 +124,16 @@ function lessonWatch(){
 }
 function lessonAdvice(f=lessonFlow(),c=lessonCropEta()){
  const seconds=foodHorizon().seconds;
- if(f.edible<=1e-7&&frontierCampAvailable())return ['从零开始：先建营地','首座采集营地仅一次不耗木材。居民必须先施工、采集并运回第一份食物；不要先砍掉营地周围的森林。','danger'];
+ // 共享瓶颈（src/33-build-advice.js）：免费营地、春播窗口与 HUD 发展建议同一份判断；
+ // 这里只把同一条瓶颈的可执行行动改写成诊断文本，不再自己判断资源。
+ const bott=typeof buildSeqAdvice==='function'?buildSeqAdvice():null;
+ if(bott&&bott.id==='free-camp')return ['从零开始：先建营地',bott.reason,'danger'];
+ // 春播窗（无耕地 / 耕地施工中 / 已完工待播种）：由共享瓶颈的 hint 给出倒计时；窗关后 hint 清空即自动停止提示。
+ // 排在「断粮了」之前：刚建好营地的头几十秒口粮本来就是 0，这时唯一可执行的行动是赶春播。
+ if(bott&&bott.springLeft>0&&String(bott.hint||'').startsWith('春播剩')){
+  const tail=bott.shortage?` 现在${bott.shortage}；${bott.prerequisite}`:'';
+  return ['春播窗口',`${bott.hint}。${bott.id&&bott.id.startsWith('spring-plot')?bott.reason+'。':''}${tail}`,bott.springLeft<=30?'danger':'warn'];
+ }
  if(f.edible<=1e-7)return ['断粮了','先抢运即食口粮，暂停下一次入住。林边采集能绕过加工链。','danger'];
  if(f.oldest>=15){
   const full=groundLots.some(l=>!l.worker&&l.foodKind&&!l.mill&&gameTime-l.since>=15&&!storageCanStoreLot(l));

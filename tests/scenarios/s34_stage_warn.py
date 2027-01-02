@@ -38,8 +38,10 @@ FILL_POP_JS = r"""() => {
     F.spawnVillager();
     guard++;
   }
+  // 让春季窗口走完，避免「春播剩余 1 秒」的时间窗建议排在住房缺口之前
+  for (let i = 0; i < 60 && F.seasonIndex === 0; i++) F.stepWorld(0.5);
   F.refreshHUD();
-  return {pop: F.villagers.length, cap: F.popCap(), food: F.resources.food};
+  return {pop: F.villagers.length, cap: F.popCap(), food: F.resources.food, season: F.seasonIndex};
 }"""
 
 HUD_JS = r"""() => {
@@ -113,12 +115,14 @@ def scenario(pw, url):
     page.evaluate("() => { window.__frost.gameSpeed = 0; window.__frost.refreshHUD(); }")
     hud = page.evaluate(HUD_JS)
     print("  desktop initial:", {k: hud.get(k) for k in ("guide", "stagePresent", "btnMode", "btnText", "warns", "box", "hitSelf")})
-    check("S34.1 desktop initial HUD shows development advice without stage/progress fields and has no survival warning",
+    check("S34.1 strict desktop initial HUD shows free-camp advice + spring countdown without stage/progress fields; food=0 truthfully warns",
           hud.get("exists") and not hud.get("hidden") and hud.get("guide") is True
           and hud.get("stagePresent") is False and hud.get("progPresent") is False
-          and "发展建议" in hud.get("text", "") and "建议：民居 · 25 木材" in hud.get("text", "")
-          and hud.get("adviceAttr") == "house" and hud.get("btnMode") == "house"
-          and hud.get("btnText") == "建民居" and hud.get("warns") == []
+          and "发展建议" in hud.get("text", "") and "建议：采集小屋 · 0 木材（首座营地，仅一次）" in hud.get("text", "")
+          and "春播剩 90 秒：尚无耕地" in hud.get("text", "")
+          and hud.get("adviceAttr") == "gather" and hud.get("btnMode") == "gather"
+          and hud.get("btnText") == "建采集小屋" and hud.get("disabled") is False
+          and [w["text"] for w in hud.get("warns", [])] == ["⚠ 存粮告急：口粮 0"]
           and hud.get("hitSelf") is False, hud)
 
     # ---- S34.2 低粮只追加生存警示，不顶替阶段建议；卡片仍点击穿透 -------------------------------
@@ -133,12 +137,12 @@ def scenario(pw, url):
     warn_low = low["warns"][0]["text"] if len(low.get("warns", [])) == 1 else ""
     m_low = re.search(r"口粮 (\d+(?:\.\d+)?)", warn_low)
     # 实时循环在两次 evaluate 之间可能再扣一点口粮（19 -> 18.9），只要求显示值 < 20 且向下取到 0.1。
-    check("S34.2 low food adds a 存粮告急 row while house advice and button mode stay unchanged",
+    check("S34.2 low food keeps exactly one 存粮告急 row (with the current value) while free-camp advice stays unchanged",
           len(low.get("warns", [])) == 1
           and "存粮告急" in warn_low and m_low is not None and 18 <= float(m_low.group(1)) < 20
           and "口粮 20" not in low.get("text", "")
-          and "建议：民居" in low.get("text", "")
-          and low.get("adviceAttr") == "house" and low.get("btnMode") == "house"
+          and "建议：采集小屋" in low.get("text", "")
+          and low.get("adviceAttr") == "gather" and low.get("btnMode") == "gather"
           and low.get("hitSelf") is False, low)
 
     # ---- S34.3 恢复口粮后警示消失，建议仍在 ---------------------------------------------------
@@ -149,8 +153,8 @@ def scenario(pw, url):
     }""")
     recovered = page.evaluate(HUD_JS)
     check("S34.3 restoring food to >=20 removes the warning and keeps the development advice",
-          recovered.get("warns") == [] and "建议：民居" in recovered.get("text", "")
-          and recovered.get("btnMode") == "house", recovered)
+          recovered.get("warns") == [] and "建议：采集小屋" in recovered.get("text", "")
+          and recovered.get("btnMode") == "gather", recovered)
 
     # ---- S34.4 民居/采集建成后建议继续按未建顺序推进到劈柴场，不被阶段或住房 blocker 固定 ----
     progress = page.evaluate(BUILD_TWO_JS)
@@ -159,19 +163,19 @@ def scenario(pw, url):
     print("  population fill:", filled)
     stage2 = page.evaluate(HUD_JS)
     print("  after house+gather:", {k: stage2.get(k) for k in ("guide", "stagePresent", "text", "btnMode", "warns", "box")})
-    check("S34.4 after house+gather and population reaches cap, advice moves to woodcutter with no stage UI or food warning",
+    check("S34.4 after one house fills up again, advice repeats 民居 (same type recommended by real bed shortage) with no stage UI or food warning",
           progress.get("built") == 2
           and filled.get("pop") == filled.get("cap")
           and stage2.get("guide") is True and stage2.get("stagePresent") is False
-          and "建议：劈柴场" in stage2.get("text", "")
-          and stage2.get("adviceAttr") == "woodcutter" and stage2.get("btnMode") == "woodcutter"
-          and stage2.get("btnText") == "建劈柴场" and stage2.get("warns") == []
+          and "建议：民居 · 7 木材" in stage2.get("text", "")
+          and stage2.get("adviceAttr") == "house" and stage2.get("btnMode") == "house"
+          and stage2.get("btnText") == "建民居" and stage2.get("warns") == []
           and stage2.get("hitSelf") is False,
           {"progress": progress, "filled": filled, "hud": stage2})
 
-    page.locator('#taskHud [data-build-advice="woodcutter"]').click(timeout=5000)
-    check("S34.4b woodcutter advice button is actually clickable and enters woodcutter placement",
-          page.evaluate("() => window.__frost.mode") == "woodcutter",
+    page.locator('#taskHud [data-build-advice="house"]').click(timeout=5000)
+    check("S34.4b repeated house advice button is actually clickable and enters house placement",
+          page.evaluate("() => window.__frost.mode") == "house",
           page.evaluate("() => window.__frost.mode"))
     page.evaluate("() => window.__frost.setMode('select')")
 
@@ -183,24 +187,24 @@ def scenario(pw, url):
     }""")
     shortage = page.evaluate(HUD_JS)
     print("  wood shortage:", {k: shortage.get(k) for k in ("text", "btnMode", "disabled", "warns")})
-    check("S34.5 insufficient wood shows the shortage wording from buildingShortage and disables the woodcutter advice button",
-          "建议：劈柴场" in shortage.get("text", "")
-          and "可用木材还差" in shortage.get("text", "")
-          and any(ch.isdigit() for ch in shortage.get("text", "").split("可用木材还差", 1)[1])
-          and shortage.get("adviceAttr") == "woodcutter" and shortage.get("btnMode") == "woodcutter"
+    check("S34.5 insufficient wood shows the shortage wording from buildingShortage and disables the house advice button",
+          "建议：民居 · 7 木材" in shortage.get("text", "")
+          and "可用木材还差 4" in shortage.get("text", "")
+          and "前置行动：清障伐木" in shortage.get("text", "")
+          and shortage.get("adviceAttr") == "house" and shortage.get("btnMode") == "house"
           and shortage.get("disabled") is True, shortage)
-    page.locator('#taskHud [data-build-advice="woodcutter"]').click(force=True, timeout=5000)
+    page.locator('#taskHud [data-build-advice="house"]').click(force=True, timeout=5000)
     check("S34.5b a disabled advice button cannot enter placement while wood is short",
-          page.evaluate("() => window.__frost.mode") != "woodcutter",
+          page.evaluate("() => window.__frost.mode") != "house",
           page.evaluate("() => window.__frost.mode"))
     page.evaluate(r"""() => {
       const F = window.__frost;
       F.resources.wood = 300;
       F.refreshHUD();
     }""")
-    page.locator('#taskHud [data-build-advice="woodcutter"]').click(timeout=5000)
-    check("S34.5c once wood is available the advice button enters woodcutter placement again",
-          page.evaluate("() => window.__frost.mode") == "woodcutter",
+    page.locator('#taskHud [data-build-advice="house"]').click(timeout=5000)
+    check("S34.5c once wood is available the advice button enters house placement again",
+          page.evaluate("() => window.__frost.mode") == "house",
           page.evaluate("() => window.__frost.mode"))
     page.evaluate("() => window.__frost.setMode('select')")
 
@@ -234,9 +238,9 @@ def scenario(pw, url):
     print("  mobile low food:", {k: mobile.get(k) for k in ("guide", "stagePresent", "btnMode", "warns", "box", "card", "doc", "hitSelf")})
     check("S34.7 mobile HUD shows advice and low-food warning inside 360x740 without horizontal overflow",
           mobile_before.get("exists") and not mobile_before.get("hidden")
-          and mobile_before.get("adviceAttr") == "house" and mobile.get("guide") is True
+          and mobile_before.get("adviceAttr") == "gather" and mobile.get("guide") is True
           and mobile.get("stagePresent") is False
-          and mobile.get("adviceAttr") == "house" and mobile.get("btnMode") == "house"
+          and mobile.get("adviceAttr") == "gather" and mobile.get("btnMode") == "gather"
           and len(mobile.get("warns", [])) == 1
           and "存粮告急" in mobile["warns"][0]["text"]
           and mb.get("left", -1) >= 0 and mb.get("top", -1) >= 0

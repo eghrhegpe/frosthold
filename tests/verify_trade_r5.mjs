@@ -5,6 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { BALANCE } from './balance-contracts.mjs';
+const [woodCost, stoneGain]=BALANCE.tradeQuotes.wood_to_stone;
+const [foodCost, woodGain]=BALANCE.tradeQuotes.food_to_wood;
+const tradeSite=BALANCE.buildingCosts.tradingPost;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -134,9 +138,9 @@ function lastLedger(sim) {
 // ── 2. 建造、商队到达、多资源成交、守恒、限额/拒绝、账本 ──────────────────────────────────
 const sim = boot();
 const def = sim.buildingDefs.tradingPost;
-check('贸易站建筑定义为 3×3、35 木 15 石、1 岗位',
+check('贸易站建筑定义为 3×3、契约造价、1 岗位',
   def && def.w === 3 && def.d === 3 && def.jobs === 1
-  && def.cost.wood === 35 && def.cost.stone === 15, def);
+  && def.cost.wood === tradeSite.wood && def.cost.stone === tradeSite.stone, def);
 const spot = firstSpot(sim, 'tradingPost');
 check('能找到贸易站放置点', Array.isArray(spot), spot);
 const placed = spot && sim.placeBuilding('tradingPost', spot[0], spot[1], 0, true);
@@ -155,7 +159,7 @@ check('商队抵达写 merchant_offer 且带 station 标记',
   && offerEvent.amount === 9, offerEvent);
 const panel = sim.p2.trade.panelHtml();
 check('总览贸易面板含标题、报价和批次选择',
-  panel.includes('贸易站') && panel.includes('10 木材 → 3 石料') && panel.includes('data-trade-qty'),
+  panel.includes('贸易站') && panel.includes(`${woodCost} 木材 → ${stoneGain} 石料`) && panel.includes('data-trade-qty'),
   panel.slice(0, 200));
 
 sim.resources.wood = 100;
@@ -168,22 +172,22 @@ sim.resources.ore = 10;
 const foodTypesBefore = { ...sim.resources.foodTypes };
 
 let r = sim.p2.trade.execute('wood_to_stone', 2);
-check('2 批木材换石料成功', r.ok && r.cost === 20 && r.gain === 6, r);
+check('2 批木材换石料成功', r.ok && r.cost === 2*woodCost && r.gain === 2*stoneGain, r);
 check('成交扣木材/加石料且商队库存递减',
-  sim.resources.wood === 80 && sim.resources.stone === 56
+  sim.resources.wood === 100-2*woodCost && sim.resources.stone === 50+2*stoneGain
   && visit.quotes.find(q => q.id === 'wood_to_stone').remaining === 6,
   { wood: sim.resources.wood, stone: sim.resources.stone });
 let ev = lastLedger(sim);
 check('成交账本复用 merchant_trade，字段与 label 正确',
   ev.type === 'merchant_trade' && ev.costKey === 'wood' && ev.gainKey === 'stone'
-  && ev.cost === 20 && ev.gain === 6 && ev.batches === 2
+  && ev.cost === 2*woodCost && ev.gain === 2*stoneGain && ev.batches === 2
   && sim.p2.ledgerTypeLabel(ev.type) === '行商换货'
-  && sim.p2.ledgerDetail(ev).includes('木材 -20')
-  && sim.p2.ledgerDetail(ev).includes('石料 +6'),
+  && sim.p2.ledgerDetail(ev).includes(`木材 -${2*woodCost}`)
+  && sim.p2.ledgerDetail(ev).includes(`石料 +${2*stoneGain}`),
   { ev, detail: sim.p2.ledgerDetail(ev) });
 
 r = sim.p2.trade.execute('food_to_wood', 1);
-check('食物作为输入时走统一食物入口并守恒', r.ok && r.cost === 8 && r.gain === 3, r);
+check('食物作为输入时走统一食物入口并守恒', r.ok && r.cost === foodCost && r.gain === woodGain, r);
 check('食物总量与 foodTypes 之和仍相等',
   near(sim.resources.food, Object.values(sim.resources.foodTypes).reduce((a, b) => a + b, 0)),
   { food: sim.resources.food, types: sim.resources.foodTypes });
@@ -195,9 +199,9 @@ check('皮革换口粮成功', r.ok && sim.resources.leather === 8 && sim.resour
 // 输入不足：失败且不改变库存/报价。
 const woodBeforeFail = sim.resources.wood;
 const remainingBeforeFail = visit.quotes.find(q => q.id === 'wood_to_stone').remaining;
-sim.resources.wood = 5;
+sim.resources.wood = woodCost-1;
 r = sim.p2.trade.execute('wood_to_stone', 1);
-check('木材不足时拒绝成交且无扣减', !r.ok && sim.resources.wood === 5
+check('木材不足时拒绝成交且无扣减', !r.ok && sim.resources.wood === woodCost-1
   && visit.quotes.find(q => q.id === 'wood_to_stone').remaining === remainingBeforeFail, r);
 sim.resources.wood = woodBeforeFail;
 
@@ -228,7 +232,7 @@ sim.resources.wood = 100;
 const remainingBeforeMulti = visit.quotes.find(item => item.id === 'wood_to_stone').remaining;
 r = sim.p2.trade.execute('wood_to_stone', 5);
 check('一次可成交 5 批，库存/输入按批计算',
-  r.ok && sim.resources.wood === 50
+  r.ok && sim.resources.wood === 100-5*woodCost
   && visit.quotes.find(item => item.id === 'wood_to_stone').remaining === remainingBeforeMulti - 5,
   { r, wood: sim.resources.wood });
 const st = sim.p2.trade.state();

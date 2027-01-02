@@ -1,0 +1,2234 @@
+{
+  "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+  "method": "Controlled native assays, seeds as recorded, no whole-year ROI. Material scenarios are 6 work s per finite surface stone, 12 per underground stone, 12 per wood cut+replant, before travel and tool replacement. Missing approach labor remains null; payback when shown excludes unknown costs and assumes actual batches are needed. Output hauling elapsed time is not total person-time, and no net operation claim follows.",
+  "records": [
+    {
+      "type": "mill",
+      "variant": "twinMillstones",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 4,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 30.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 24,
+          "quarryStoneFullTool": 48
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 30.9,
+        "builderApproachSeconds": 2.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每批作业时间缩短 20%",
+        "workSavedPerBatch": 1,
+        "pureWorkPaybackBatches": {
+          "surface": 55,
+          "quarry": 79
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 5.05,
+          "haulElapsedSeconds": 5.3,
+          "produced": 6,
+          "received": 6,
+          "wear": 0.5611,
+          "lotId": 1
+        },
+        "upgrade": {
+          "upgrade": true,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 4.05,
+          "haulElapsedSeconds": 7.05,
+          "produced": 6,
+          "received": 6,
+          "wear": 0.45,
+          "lotId": 1
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 5,
+            "stone": 4
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "site": [
+            8,
+            3,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 34.05,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 5.3,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 84,
+            "quarryStoneFullTool": 108
+          }
+        }
+      },
+      "bottleneck": "downstream bakery demand, usable raw grain, transport",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "pairs": [
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 5.05,
+            "haulElapsedSeconds": 5.3,
+            "produced": 6,
+            "received": 6,
+            "wear": 0.5611,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 4.05,
+            "haulElapsedSeconds": 7.05,
+            "produced": 6,
+            "received": 6,
+            "wear": 0.45,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 8.35,
+            "haulElapsedSeconds": 4.65,
+            "produced": 6,
+            "received": 6,
+            "wear": 0,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 6.7,
+            "haulElapsedSeconds": 7.6,
+            "produced": 6,
+            "received": 6,
+            "wear": 0,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": true,
+            "reason": "noFlourDemand",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": true,
+            "reason": "noFlourDemand",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0
+          }
+        }
+      ],
+      "recommendation": "Speed premium only repays through enough actual productive batches; inventory-saturated arm has zero delivery benefit. New building adds staff/land; do not assume spare labor."
+    },
+    {
+      "type": "woodcutter",
+      "variant": "dryingRack",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 18,
+          "quarryStoneFullTool": 36
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每批作业时间缩短 20%",
+        "workSavedPerBatch": 2.4,
+        "pureWorkPaybackBatches": {
+          "surface": 20,
+          "quarry": 28
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 12,
+          "haulElapsedSeconds": 2.1,
+          "produced": 8,
+          "received": 8,
+          "wear": 1.3333,
+          "lotId": 1
+        },
+        "upgrade": {
+          "upgrade": true,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 9.6,
+          "haulElapsedSeconds": 1.3,
+          "produced": 8,
+          "received": 8,
+          "wear": 1.0667,
+          "lotId": 1
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 4,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "site": [
+            4,
+            1,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 29.45,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 0.7,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 48,
+            "quarryStoneFullTool": 48
+          }
+        }
+      },
+      "bottleneck": "heating/fuel target already reached, local wood and hauling",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "pairs": [
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 12,
+            "haulElapsedSeconds": 2.1,
+            "produced": 8,
+            "received": 8,
+            "wear": 1.3333,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 9.6,
+            "haulElapsedSeconds": 1.3,
+            "produced": 8,
+            "received": 8,
+            "wear": 1.0667,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 20,
+            "haulElapsedSeconds": 2.15,
+            "produced": 8,
+            "received": 8,
+            "wear": 0,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 16,
+            "haulElapsedSeconds": 1.45,
+            "produced": 8,
+            "received": 8,
+            "wear": 0,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": true,
+            "reason": "stockReached",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": true,
+            "reason": "stockReached",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0
+          }
+        }
+      ],
+      "recommendation": "Speed premium only repays through enough actual productive batches; inventory-saturated arm has zero delivery benefit. New building adds staff/land; do not assume spare labor."
+    },
+    {
+      "type": "tailor",
+      "variant": "displayBay",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 2,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 12,
+          "quarryStoneFullTool": 24
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每批作业时间缩短 20%",
+        "workSavedPerBatch": 1.2,
+        "pureWorkPaybackBatches": {
+          "surface": 35,
+          "quarry": 45
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 6.05,
+          "haulElapsedSeconds": 2.55,
+          "produced": 1,
+          "received": 1,
+          "wear": 0.6722,
+          "lotId": 1
+        },
+        "upgrade": {
+          "upgrade": true,
+          "tools": 1,
+          "saturated": false,
+          "workSeconds": 4.85,
+          "haulElapsedSeconds": 0.95,
+          "produced": 1,
+          "received": 1,
+          "wear": 0.5389,
+          "lotId": 1
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 7,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "site": [
+            4,
+            1,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 29.6,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 1.55,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 84,
+            "quarryStoneFullTool": 84
+          }
+        }
+      },
+      "bottleneck": "clothes coverage capped at population; no ongoing demand at full coverage",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "pairs": [
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 6.05,
+            "haulElapsedSeconds": 2.55,
+            "produced": 1,
+            "received": 1,
+            "wear": 0.6722,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": false,
+            "workSeconds": 4.85,
+            "haulElapsedSeconds": 0.95,
+            "produced": 1,
+            "received": 1,
+            "wear": 0.5389,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 10,
+            "haulElapsedSeconds": 2.9,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "lotId": 1
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 0,
+            "saturated": false,
+            "workSeconds": 8.05,
+            "haulElapsedSeconds": 0.85,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "lotId": 1
+          }
+        },
+        {
+          "base": {
+            "upgrade": false,
+            "tools": 1,
+            "saturated": true,
+            "reason": "targetReached",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0.6722
+          },
+          "upgrade": {
+            "upgrade": true,
+            "tools": 1,
+            "saturated": true,
+            "reason": "targetReached",
+            "windowSeconds": 25,
+            "produced": 0,
+            "received": 0,
+            "wear": 0.5389
+          }
+        }
+      ],
+      "recommendation": "Speed premium only repays through enough actual productive batches; inventory-saturated arm has zero delivery benefit. New building adds staff/land; do not assume spare labor."
+    },
+    {
+      "type": "blacksmith",
+      "variant": "sortingRack",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 2,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 12,
+          "quarryStoneFullTool": 24
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "单次补料 1 炉 → 2 炉（铁矿石 2 → 4、木材 1 → 2）",
+        "observedSupplySavingsPerTwoBatches": 0.19999999999999996
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "supply": {
+            "ore": {
+              "loads": [
+                2,
+                2
+              ],
+              "seconds": 1,
+              "states": {
+                "toPickup": 0.1,
+                "return": 0.9000000000000002
+              }
+            },
+            "wood": {
+              "loads": [
+                1,
+                1
+              ],
+              "seconds": 0.2,
+              "states": {
+                "toPickup": 0.1,
+                "return": 0.1
+              }
+            }
+          },
+          "outputs": [
+            {
+              "work": 6.050000000000001,
+              "haul": 3.7,
+              "produced": 1,
+              "received": 1
+            },
+            {
+              "work": 6.050000000000001,
+              "haul": 3.3000000000000003,
+              "produced": 1,
+              "received": 1
+            }
+          ],
+          "remaining": {
+            "ore": 0,
+            "wood": 0
+          },
+          "supplyPersonSeconds": 1.2,
+          "workPersonSeconds": 12.100000000000001,
+          "outputHaulElapsedSeconds": 7,
+          "produced": 2,
+          "received": 2
+        },
+        "upgrade": {
+          "upgrade": true,
+          "supply": {
+            "ore": {
+              "loads": [
+                4
+              ],
+              "seconds": 0.9,
+              "states": {
+                "toPickup": 0.05,
+                "return": 0.8500000000000002
+              }
+            },
+            "wood": {
+              "loads": [
+                2
+              ],
+              "seconds": 0.1,
+              "states": {
+                "toPickup": 0.05,
+                "return": 0.05
+              }
+            }
+          },
+          "outputs": [
+            {
+              "work": 6.050000000000001,
+              "haul": 3.75,
+              "produced": 1,
+              "received": 1
+            },
+            {
+              "work": 6.050000000000001,
+              "haul": 3.85,
+              "produced": 1,
+              "received": 1
+            }
+          ],
+          "remaining": {
+            "ore": 0,
+            "wood": 0
+          },
+          "supplyPersonSeconds": 1,
+          "workPersonSeconds": 12.100000000000001,
+          "outputHaulElapsedSeconds": 7.6,
+          "produced": 2,
+          "received": 2
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 7,
+            "stone": 5
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "site": [
+            4,
+            1,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 29.6,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 1.55,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 114,
+            "quarryStoneFullTool": 144
+          }
+        }
+      },
+      "bottleneck": "full-size supply availability, transport distance and actual demand",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "mechanismEvidence": {
+        "scope": "same native root, variant-only mechanism; all loads and deliveries actually executed in serial",
+        "sourceSha": "5932055f8baa7e9680e8daa66d969eb4436bbdd7",
+        "command": "node experiments/refill-upgrade-roi.mjs"
+      }
+    },
+    {
+      "type": "bakery",
+      "variant": "coveredPrep",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 2,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 32.8,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 12,
+          "quarryStoneFullTool": 24
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 32.8,
+        "builderApproachSeconds": 4.15,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "单次面粉补料 2 → 4",
+        "observedSupplySavingsPerTwoBatches": 8.75,
+        "supplyPaybackTwoBatchGroups": {
+          "surface": 6,
+          "quarry": 7
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "supply": {
+            "flour": {
+              "loads": [
+                2,
+                2
+              ],
+              "seconds": 13.45,
+              "states": {
+                "toPickup": 4.199999999999993,
+                "return": 9.249999999999996
+              }
+            },
+            "firewood": {
+              "loads": [
+                2
+              ],
+              "seconds": 8.75,
+              "states": {
+                "toPickup": 4.149999999999993,
+                "return": 4.599999999999992
+              }
+            }
+          },
+          "outputs": [
+            {
+              "work": 6.050000000000001,
+              "haul": 7.65,
+              "produced": 3,
+              "received": 3
+            },
+            {
+              "work": 6.050000000000001,
+              "haul": 12.8,
+              "produced": 3,
+              "received": 3
+            }
+          ],
+          "remaining": {
+            "flour": 0,
+            "firewood": 0
+          },
+          "supplyPersonSeconds": 22.2,
+          "workPersonSeconds": 12.100000000000001,
+          "outputHaulElapsedSeconds": 20.450000000000003,
+          "produced": 6,
+          "received": 6
+        },
+        "upgrade": {
+          "upgrade": true,
+          "supply": {
+            "flour": {
+              "loads": [
+                4
+              ],
+              "seconds": 4.7,
+              "states": {
+                "toPickup": 0.05,
+                "return": 4.6499999999999915
+              }
+            },
+            "firewood": {
+              "loads": [
+                2
+              ],
+              "seconds": 8.75,
+              "states": {
+                "toPickup": 4.149999999999993,
+                "return": 4.599999999999992
+              }
+            }
+          },
+          "outputs": [
+            {
+              "work": 6.050000000000001,
+              "haul": 8.8,
+              "produced": 3,
+              "received": 3
+            },
+            {
+              "work": 6.050000000000001,
+              "haul": 11.100000000000001,
+              "produced": 3,
+              "received": 3
+            }
+          ],
+          "remaining": {
+            "flour": 0,
+            "firewood": 0
+          },
+          "supplyPersonSeconds": 13.45,
+          "workPersonSeconds": 12.100000000000001,
+          "outputHaulElapsedSeconds": 19.900000000000002,
+          "produced": 6,
+          "received": 6
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 8,
+            "stone": 6
+          },
+          "extraTiles": 9,
+          "extraStaffCapacity": 1,
+          "site": [
+            0,
+            7,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 33.6,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 7.8,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 132,
+            "quarryStoneFullTool": 168
+          }
+        }
+      },
+      "bottleneck": "full-size supply availability, transport distance and actual demand",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "mechanismEvidence": {
+        "scope": "same native root, variant-only mechanism; all loads and deliveries actually executed in serial",
+        "sourceSha": "5932055f8baa7e9680e8daa66d969eb4436bbdd7",
+        "command": "node experiments/refill-upgrade-roi.mjs"
+      }
+    },
+    {
+      "type": "gather",
+      "variant": "sortingShelf",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 2,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 12,
+          "quarryStoneFullTool": 24
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每批作业时间缩短 20%",
+        "workSavedPerBatch": 1.2,
+        "pureWorkPaybackBatches": {
+          "surface": 35,
+          "quarry": 45
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "quota": 4.5,
+          "quotaAfter": 3.5,
+          "productionSec": 6.050000000000001,
+          "haulSec": 2.25,
+          "produced": 1,
+          "received": 1,
+          "foodKind": "vegetable",
+          "amount": 1,
+          "leather": 0,
+          "foodReceipt": 1,
+          "leatherReceipt": 0,
+          "recovery": 0
+        },
+        "upgrade": {
+          "upgrade": true,
+          "quota": 4.5,
+          "quotaAfter": 3.5,
+          "productionSec": 4.8500000000000005,
+          "haulSec": 2.6,
+          "produced": 1,
+          "received": 1,
+          "foodKind": "vegetable",
+          "amount": 1,
+          "leather": 0,
+          "foodReceipt": 1,
+          "leatherReceipt": 0,
+          "recovery": 0
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 3,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 2,
+          "site": [
+            3,
+            4,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 28.75,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0,
+            "siteSupplyPersonSeconds": 0.05,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 36,
+            "quarryStoneFullTool": 36
+          }
+        }
+      },
+      "bottleneck": "shared seasonal ecological quota unchanged",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "mechanismEvidence": {
+        "scope": "isolated variant-only mechanism; paid construction separately measured; no yearly extrapolation",
+        "sourceSha": "5932055f8baa7e9680e8daa66d969eb4436bbdd7",
+        "command": "node experiments/eco-upgrade-roi.mjs"
+      }
+    },
+    {
+      "type": "fisher",
+      "variant": "netShelter",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 30.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 18,
+          "quarryStoneFullTool": 36
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 30.9,
+        "builderApproachSeconds": 2.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每批作业时间缩短 20%",
+        "workSavedPerBatch": 1.2,
+        "pureWorkPaybackBatches": {
+          "surface": 41,
+          "quarry": 56
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "quota": 11,
+          "quotaAfter": 10,
+          "productionSec": 6.050000000000001,
+          "haulSec": 6.300000000000001,
+          "produced": 1,
+          "received": 1,
+          "foodKind": "protein",
+          "amount": 1,
+          "leather": 0,
+          "foodReceipt": 1,
+          "leatherReceipt": 0,
+          "recovery": 0
+        },
+        "upgrade": {
+          "upgrade": true,
+          "quota": 11,
+          "quotaAfter": 10,
+          "productionSec": 4.8500000000000005,
+          "haulSec": 6,
+          "produced": 1,
+          "received": 1,
+          "foodKind": "protein",
+          "amount": 1,
+          "leather": 0,
+          "foodReceipt": 1,
+          "leatherReceipt": 0,
+          "recovery": 0
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 3,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 2,
+          "site": [
+            8,
+            3,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 34.05,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 5.3,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 36,
+            "quarryStoneFullTool": 36
+          }
+        }
+      },
+      "bottleneck": "shared seasonal ecological quota unchanged",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "mechanismEvidence": {
+        "scope": "isolated variant-only mechanism; paid construction separately measured; no yearly extrapolation",
+        "sourceSha": "5932055f8baa7e9680e8daa66d969eb4436bbdd7",
+        "command": "node experiments/eco-upgrade-roi.mjs"
+      }
+    },
+    {
+      "type": "lumber",
+      "variant": "seedlingYard",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 18,
+          "quarryStoneFullTool": 36
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "新补种苗木提前 1 季成材"
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": [
+          {
+            "species": "oak",
+            "upgrade": false,
+            "target": -299,
+            "tid": 130,
+            "plantSec": 6.050000000000001,
+            "maturitySeasons": 6,
+            "states": [
+              [
+                1,
+                5,
+                "sapling"
+              ],
+              [
+                2,
+                4,
+                "sapling"
+              ],
+              [
+                3,
+                3,
+                "sapling"
+              ],
+              [
+                0,
+                2,
+                "sapling"
+              ],
+              [
+                1,
+                1,
+                "sapling"
+              ],
+              [
+                2,
+                0,
+                "mature"
+              ]
+            ],
+            "woodReceipt": 0
+          },
+          {
+            "species": "pine",
+            "upgrade": false,
+            "target": -299,
+            "tid": 130,
+            "plantSec": 6.050000000000001,
+            "maturitySeasons": 4,
+            "states": [
+              [
+                1,
+                3,
+                "sapling"
+              ],
+              [
+                2,
+                2,
+                "sapling"
+              ],
+              [
+                3,
+                1,
+                "sapling"
+              ],
+              [
+                0,
+                0,
+                "mature"
+              ]
+            ],
+            "woodReceipt": 0
+          }
+        ],
+        "upgrade": [
+          {
+            "species": "oak",
+            "upgrade": true,
+            "target": -299,
+            "tid": 130,
+            "plantSec": 6.050000000000001,
+            "maturitySeasons": 5,
+            "states": [
+              [
+                1,
+                4,
+                "sapling"
+              ],
+              [
+                2,
+                3,
+                "sapling"
+              ],
+              [
+                3,
+                2,
+                "sapling"
+              ],
+              [
+                0,
+                1,
+                "sapling"
+              ],
+              [
+                1,
+                0,
+                "mature"
+              ]
+            ],
+            "woodReceipt": 0
+          },
+          {
+            "species": "pine",
+            "upgrade": true,
+            "target": -299,
+            "tid": 130,
+            "plantSec": 6.050000000000001,
+            "maturitySeasons": 3,
+            "states": [
+              [
+                1,
+                2,
+                "sapling"
+              ],
+              [
+                2,
+                1,
+                "sapling"
+              ],
+              [
+                3,
+                0,
+                "mature"
+              ]
+            ],
+            "woodReceipt": 0
+          }
+        ],
+        "newBuild": {
+          "cost": {
+            "wood": 4,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 2,
+          "site": [
+            4,
+            1,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 29.45,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 0.7,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 48,
+            "quarryStoneFullTool": 48
+          }
+        }
+      },
+      "bottleneck": "new sapling maturation only; no measured stable timber increment",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "mechanismEvidence": {
+        "scope": "isolated variant-only mechanism; paid construction separately measured; no yearly extrapolation",
+        "sourceSha": "5932055f8baa7e9680e8daa66d969eb4436bbdd7",
+        "command": "node experiments/eco-upgrade-roi.mjs"
+      }
+    },
+    {
+      "type": "hunter",
+      "variant": "hideFrame",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "common root seeded complete building, explicit stocks; native paid upgrade and legal second order; not long-run经营",
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.9,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 18,
+          "quarryStoneFullTool": 36
+        },
+        "tiles": 0,
+        "jobs": 0,
+        "elapsedSeconds": 29.9,
+        "builderApproachSeconds": 1.25,
+        "siteSupplyPersonSeconds": 0,
+        "ledgerRoleWorkSeconds": 28.6
+      },
+      "effect": {
+        "description": "每产出 4 份猎获皮革，额外回收 1 份"
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "upgrade": false,
+          "before": {
+            "herds": [
+              12
+            ],
+            "harvests": 0
+          },
+          "after": {
+            "herds": [
+              8
+            ],
+            "harvests": 4
+          },
+          "cycles": [
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 1.9000000000000001,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 0
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 4.05,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 0
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 4.2,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 0
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 3.5,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 0
+            }
+          ],
+          "foodReceipt": 10,
+          "leatherReceipt": 4
+        },
+        "upgrade": {
+          "upgrade": true,
+          "before": {
+            "herds": [
+              12
+            ],
+            "harvests": 0
+          },
+          "after": {
+            "herds": [
+              8
+            ],
+            "harvests": 4
+          },
+          "cycles": [
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 1.9000000000000001,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 1
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 4.05,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 2
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 4.2,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 1,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 1,
+              "recovery": 3
+            },
+            {
+              "productionSec": 6.050000000000001,
+              "haulSec": 3.5,
+              "produced": 2.5,
+              "received": 2.5,
+              "foodKind": "protein",
+              "amount": 2.5,
+              "leather": 2,
+              "foodReceipt": 2.5,
+              "leatherReceipt": 2,
+              "recovery": 0
+            }
+          ],
+          "foodReceipt": 10,
+          "leatherReceipt": 5
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 4,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "site": [
+            3,
+            -4,
+            0
+          ],
+          "note": "new base building, not the upgraded variant",
+          "time": {
+            "elapsedSeconds": 32.25,
+            "constructionPersonSeconds": 28.6,
+            "builderApproachSeconds": 0.05,
+            "siteSupplyPersonSeconds": 3.5,
+            "ledgerRoleWorkSeconds": 28.6
+          },
+          "clearedWood": 0,
+          "clearedStone": 0,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 48,
+            "quarryStoneFullTool": 48
+          }
+        }
+      },
+      "bottleneck": "herd regeneration and downstream leather demand",
+      "unknown": [
+        "annual feasible operation demand",
+        "material upstream transport/maintenance",
+        "occupancy opportunity cost"
+      ],
+      "command": "node build.mjs && node experiments/workshop-upgrade-roi.mjs",
+      "mechanismEvidence": {
+        "scope": "isolated variant-only mechanism; paid construction separately measured; no yearly extrapolation",
+        "sourceSha": "5932055f8baa7e9680e8daa66d969eb4436bbdd7",
+        "command": "node experiments/eco-upgrade-roi.mjs"
+      }
+    },
+    {
+      "type": "house",
+      "action": "upgradeHouse",
+      "variant": "stone",
+      "stone": 8,
+      "effect": {
+        "description": "3→5 beds"
+      },
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "established mechanism fixture: seeded building + starting inventory; native GameAPI paid construction/same-root save arms, not legal zero-start or sustained operation",
+      "cost": {
+        "wood": 0,
+        "stone": 8,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.900000000000002,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 48,
+          "quarryStoneFullTool": 96
+        },
+        "tiles": 0,
+        "jobs": 0
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "id": 12,
+          "variant": null,
+          "beds": 3,
+          "capacity": null,
+          "popCap": 8,
+          "foodCap": 270,
+          "occupants": 0,
+          "occupiedWinterBaseHeat": 3.2399999999999998,
+          "fuelCapacity": 4
+        },
+        "during": {
+          "id": 12,
+          "variant": null,
+          "beds": 3,
+          "capacity": null,
+          "popCap": 8,
+          "foodCap": 270,
+          "occupants": 0,
+          "occupiedWinterBaseHeat": 3.2399999999999998,
+          "fuelCapacity": 4
+        },
+        "upgrade": {
+          "id": 12,
+          "variant": "stone",
+          "beds": 5,
+          "capacity": null,
+          "popCap": 10,
+          "foodCap": 270,
+          "occupants": 1,
+          "occupiedWinterBaseHeat": 3.2399999999999998,
+          "fuelCapacity": 4
+        },
+        "newBuild": {
+          "id": 13,
+          "variant": null,
+          "beds": 3,
+          "capacity": null,
+          "popCap": 11,
+          "foodCap": 270,
+          "occupants": 0,
+          "occupiedWinterBaseHeat": 3.2399999999999998,
+          "fuelCapacity": 4,
+          "time": {
+            "wallGameSeconds": 32.1,
+            "buildStatePersonSeconds": 28.6
+          },
+          "cost": {
+            "wood": 7
+          },
+          "extraTiles": 4,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 84,
+            "quarryStoneFullTool": 84
+          }
+        }
+      },
+      "bottleneck": "available housing versus food, heat and household admission",
+      "recommendation": "prefer when land/heat dominate; new house cheaper if land plentiful",
+      "unknown": [
+        "long-term occupancy",
+        "real annual throughput",
+        "upstream material labor and all freight",
+        "market pinned workers are a mechanism assay, not sustained staffing"
+      ],
+      "command": "node build.mjs && node experiments/storage-upgrade-roi.mjs"
+    },
+    {
+      "type": "house",
+      "action": "upgradeApartment",
+      "variant": "apartment",
+      "stone": 10,
+      "effect": {
+        "description": "5→9 beds"
+      },
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "established mechanism fixture: seeded building + starting inventory; native GameAPI paid construction/same-root save arms, not legal zero-start or sustained operation",
+      "cost": {
+        "wood": 0,
+        "stone": 10,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.900000000000002,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 60,
+          "quarryStoneFullTool": 120
+        },
+        "tiles": 0,
+        "jobs": 0
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "id": 12,
+          "variant": "stone",
+          "beds": 5,
+          "capacity": null,
+          "popCap": 10,
+          "foodCap": 270,
+          "occupants": 1,
+          "occupiedWinterBaseHeat": 3.2399999999999998,
+          "fuelCapacity": 4
+        },
+        "during": {
+          "id": 12,
+          "variant": "stone",
+          "beds": 5,
+          "capacity": null,
+          "popCap": 10,
+          "foodCap": 270,
+          "occupants": 1,
+          "occupiedWinterBaseHeat": 3.2399999999999998,
+          "fuelCapacity": 4
+        },
+        "upgrade": {
+          "id": 12,
+          "variant": "apartment",
+          "beds": 9,
+          "capacity": null,
+          "popCap": 14,
+          "foodCap": 270,
+          "occupants": 3,
+          "occupiedWinterBaseHeat": 5.3999999999999995,
+          "fuelCapacity": 6
+        },
+        "newBuild": {
+          "id": 13,
+          "variant": null,
+          "beds": 3,
+          "capacity": null,
+          "popCap": 13,
+          "foodCap": 270,
+          "occupants": 0,
+          "occupiedWinterBaseHeat": 3.2399999999999998,
+          "fuelCapacity": 4,
+          "time": {
+            "wallGameSeconds": 32,
+            "buildStatePersonSeconds": 28.6
+          },
+          "cost": {
+            "wood": 7
+          },
+          "extraTiles": 4,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 84,
+            "quarryStoneFullTool": 84
+          }
+        }
+      },
+      "bottleneck": "available housing versus food, heat and household admission",
+      "recommendation": "prefer dense housing only with actual occupancy and full fuel/food budget",
+      "unknown": [
+        "long-term occupancy",
+        "real annual throughput",
+        "upstream material labor and all freight",
+        "market pinned workers are a mechanism assay, not sustained staffing"
+      ],
+      "command": "node build.mjs && node experiments/storage-upgrade-roi.mjs"
+    },
+    {
+      "type": "granary",
+      "action": "upgradeGranary",
+      "variant": "raised",
+      "stone": 5,
+      "effect": {
+        "description": "120→180 storage"
+      },
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "established mechanism fixture: seeded building + starting inventory; native GameAPI paid construction/same-root save arms, not legal zero-start or sustained operation",
+      "cost": {
+        "wood": 0,
+        "stone": 5,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.900000000000002,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 30,
+          "quarryStoneFullTool": 60
+        },
+        "tiles": 0,
+        "jobs": 0
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "id": 12,
+          "variant": null,
+          "beds": null,
+          "capacity": 120,
+          "popCap": 5,
+          "foodCap": 390,
+          "occupants": null
+        },
+        "during": {
+          "id": 12,
+          "variant": null,
+          "beds": null,
+          "capacity": 120,
+          "popCap": 5,
+          "foodCap": 390,
+          "occupants": null
+        },
+        "upgrade": {
+          "id": 12,
+          "variant": "raised",
+          "beds": null,
+          "capacity": 180,
+          "popCap": 5,
+          "foodCap": 450,
+          "occupants": null
+        },
+        "newBuild": {
+          "id": 13,
+          "variant": null,
+          "beds": null,
+          "capacity": 120,
+          "popCap": 5,
+          "foodCap": 510,
+          "occupants": null,
+          "time": {
+            "wallGameSeconds": 30.900000000000002,
+            "buildStatePersonSeconds": 28.6
+          },
+          "cost": {
+            "wood": 5
+          },
+          "extraTiles": 4,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 60,
+            "quarryStoneFullTool": 60
+          }
+        }
+      },
+      "bottleneck": "local grain storage saturation and hauling",
+      "recommendation": "prefer cheap new granary if land and routes allow; upgrade when local storage/land bind",
+      "unknown": [
+        "long-term occupancy",
+        "real annual throughput",
+        "upstream material labor and all freight",
+        "market pinned workers are a mechanism assay, not sustained staffing"
+      ],
+      "command": "node build.mjs && node experiments/storage-upgrade-roi.mjs"
+    },
+    {
+      "type": "market",
+      "action": "upgradeMarket",
+      "variant": "coveredStalls",
+      "stone": 2,
+      "effect": {
+        "description": "8→9 radius"
+      },
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "established mechanism fixture: seeded building + starting inventory; native GameAPI paid construction/same-root save arms, not legal zero-start or sustained operation",
+      "cost": {
+        "wood": 0,
+        "stone": 2,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 34,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 12,
+          "quarryStoneFullTool": 24
+        },
+        "tiles": 0,
+        "jobs": 0
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "id": 12,
+          "variant": null,
+          "beds": null,
+          "capacity": null,
+          "popCap": 5,
+          "foodCap": 270,
+          "occupants": null,
+          "radius": 8,
+          "jobs": 1,
+          "coverage": {
+            "fixedResidents": 5,
+            "fixedMapCenters": 167,
+            "coveredCurrent": 5,
+            "residents": 5,
+            "coveredMapCenters": 167
+          }
+        },
+        "during": {
+          "id": 12,
+          "variant": null,
+          "beds": null,
+          "capacity": null,
+          "popCap": 5,
+          "foodCap": 270,
+          "occupants": null,
+          "radius": 8,
+          "jobs": 1
+        },
+        "upgrade": {
+          "id": 12,
+          "variant": "coveredStalls",
+          "beds": null,
+          "capacity": null,
+          "popCap": 5,
+          "foodCap": 270,
+          "occupants": null,
+          "radius": 9,
+          "jobs": 1,
+          "coverage": {
+            "fixedResidents": 5,
+            "fixedMapCenters": 199,
+            "coveredCurrent": 3,
+            "residents": 5,
+            "coveredMapCenters": 199
+          }
+        },
+        "newBuild": {
+          "id": 13,
+          "variant": null,
+          "beds": null,
+          "capacity": null,
+          "popCap": 5,
+          "foodCap": 270,
+          "occupants": null,
+          "radius": 8,
+          "jobs": 1,
+          "coverage": {
+            "fixedResidents": 5,
+            "fixedMapCenters": 254,
+            "coveredCurrent": 5,
+            "residents": 5,
+            "coveredMapCenters": 254
+          },
+          "standaloneCoverage": {
+            "fixedResidents": 4,
+            "fixedMapCenters": 101,
+            "coveredCurrent": 2,
+            "residents": 5,
+            "coveredMapCenters": 101
+          },
+          "overlapFixedCells": 14,
+          "fixedSampleCells": 395,
+          "time": {
+            "wallGameSeconds": 35.5,
+            "buildStatePersonSeconds": 28.6
+          },
+          "cost": {
+            "wood": 7,
+            "stone": 3
+          },
+          "extraTiles": 9,
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 102,
+            "quarryStoneFullTool": 120
+          }
+        }
+      },
+      "bottleneck": "uncovered active workers with actual +5% yield eligibility",
+      "recommendation": "upgrade only when radius annulus covers sustained uncovered productive work, not simply more area",
+      "unknown": [
+        "long-term occupancy",
+        "real annual throughput",
+        "upstream material labor and all freight",
+        "market pinned workers are a mechanism assay, not sustained staffing"
+      ],
+      "command": "node build.mjs && node experiments/storage-upgrade-roi.mjs"
+    },
+    {
+      "type": "mine",
+      "variant": "bracedShaft",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "shared native save, seeded building and declared stock; native ticks and receipt",
+      "cost": {
+        "wood": 0,
+        "stone": 4,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 32.75,
+        "builderApproachSeconds": null,
+        "siteSupplyPersonSeconds": null,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 24,
+          "quarryStoneFullTool": 48
+        },
+        "tiles": 0,
+        "jobs": 0
+      },
+      "effect": {
+        "description": "production cycle ×0.8",
+        "workSavedPerBatch": 1.2,
+        "pureWorkPaybackBatches": {
+          "surface": 44,
+          "quarry": 64
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "construction": null,
+          "caseName": "active",
+          "tools": 20,
+          "upgrade": false,
+          "workTicks": 121,
+          "workSeconds": 6.050000000000001,
+          "haulTicks": 174,
+          "haulSeconds": 8.700000000000001,
+          "produced": 1,
+          "received": 1,
+          "wear": 0.6722222222222208,
+          "initialRemaining": null,
+          "remaining": null
+        },
+        "upgrade": {
+          "construction": {
+            "stone": 4,
+            "elapsedSeconds": 32.75,
+            "observedBuilderSeconds": 28.6
+          },
+          "caseName": "active",
+          "tools": 20,
+          "upgrade": true,
+          "workTicks": 97,
+          "workSeconds": 4.8500000000000005,
+          "haulTicks": 105,
+          "haulSeconds": 5.25,
+          "produced": 1,
+          "received": 1,
+          "wear": 0.538888888888888,
+          "initialRemaining": null,
+          "remaining": null
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 5,
+            "stone": 5
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "time": null,
+          "note": "source-declared cost only; no actual alternate build or second-site incremental reserve tested",
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 90,
+            "quarryStoneFullTool": 120
+          }
+        }
+      },
+      "pairs": [
+        {
+          "base": {
+            "construction": null,
+            "caseName": "active",
+            "tools": 20,
+            "upgrade": false,
+            "workTicks": 121,
+            "workSeconds": 6.050000000000001,
+            "haulTicks": 174,
+            "haulSeconds": 8.700000000000001,
+            "produced": 1,
+            "received": 1,
+            "wear": 0.6722222222222208,
+            "initialRemaining": null,
+            "remaining": null
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 4,
+              "elapsedSeconds": 32.75,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "active",
+            "tools": 20,
+            "upgrade": true,
+            "workTicks": 97,
+            "workSeconds": 4.8500000000000005,
+            "haulTicks": 105,
+            "haulSeconds": 5.25,
+            "produced": 1,
+            "received": 1,
+            "wear": 0.538888888888888,
+            "initialRemaining": null,
+            "remaining": null
+          }
+        },
+        {
+          "base": {
+            "construction": null,
+            "caseName": "active",
+            "tools": 0,
+            "upgrade": false,
+            "workTicks": 200,
+            "workSeconds": 10,
+            "haulTicks": 174,
+            "haulSeconds": 8.700000000000001,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "initialRemaining": null,
+            "remaining": null
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 4,
+              "elapsedSeconds": 32.75,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "active",
+            "tools": 0,
+            "upgrade": true,
+            "workTicks": 161,
+            "workSeconds": 8.05,
+            "haulTicks": 95,
+            "haulSeconds": 4.75,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "initialRemaining": null,
+            "remaining": null
+          }
+        },
+        {
+          "base": {
+            "construction": null,
+            "caseName": "saturated",
+            "tools": 20,
+            "upgrade": false,
+            "reason": "stockReached",
+            "produced": 0,
+            "wear": 0
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 4,
+              "elapsedSeconds": 32.75,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "saturated",
+            "tools": 20,
+            "upgrade": true,
+            "reason": "stockReached",
+            "produced": 0,
+            "wear": 0
+          }
+        }
+      ],
+      "bottleneck": "ore demand stock gate",
+      "unknown": [
+        "new-site legal construction/time",
+        "builder approach time",
+        "sustainable delivery demand",
+        "upstream materials/haul/tool costs"
+      ],
+      "command": "node experiments/mineral-upgrade-roi.mjs"
+    },
+    {
+      "type": "stonePit",
+      "variant": "derrickYard",
+      "sourceSha": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+      "scope": "shared native save, seeded building and declared stock; native ticks and receipt",
+      "cost": {
+        "wood": 0,
+        "stone": 3,
+        "constructionPersonSeconds": 28.6,
+        "constructionWaitSeconds": 29.450000000000003,
+        "builderApproachSeconds": null,
+        "siteSupplyPersonSeconds": null,
+        "materialLaborBound": {
+          "surfaceStoneFullTool": 18,
+          "quarryStoneFullTool": 36
+        },
+        "tiles": 0,
+        "jobs": 0
+      },
+      "effect": {
+        "description": "production cycle ×0.8",
+        "workSavedPerBatch": 2.4,
+        "pureWorkPaybackBatches": {
+          "surface": 20,
+          "quarry": 27
+        }
+      },
+      "ab": {
+        "sameRoot": true,
+        "base": {
+          "construction": null,
+          "caseName": "active",
+          "tools": 20,
+          "upgrade": false,
+          "workTicks": 240,
+          "workSeconds": 12,
+          "haulTicks": 73,
+          "haulSeconds": 3.6500000000000004,
+          "produced": 1,
+          "received": 1,
+          "wear": 1.3333333333333297,
+          "initialRemaining": 60,
+          "remaining": 59
+        },
+        "upgrade": {
+          "construction": {
+            "stone": 3,
+            "elapsedSeconds": 29.450000000000003,
+            "observedBuilderSeconds": 28.6
+          },
+          "caseName": "active",
+          "tools": 20,
+          "upgrade": true,
+          "workTicks": 192,
+          "workSeconds": 9.600000000000001,
+          "haulTicks": 54,
+          "haulSeconds": 2.7,
+          "produced": 1,
+          "received": 1,
+          "wear": 1.066666666666664,
+          "initialRemaining": 60,
+          "remaining": 59
+        },
+        "newBuild": {
+          "cost": {
+            "wood": 7,
+            "stone": 0
+          },
+          "extraTiles": 4,
+          "extraStaffCapacity": 1,
+          "time": null,
+          "note": "source-declared cost only; no actual alternate build or second-site incremental reserve tested",
+          "materialCostScenario": {
+            "surfaceStoneFullTool": 84,
+            "quarryStoneFullTool": 84
+          }
+        }
+      },
+      "pairs": [
+        {
+          "base": {
+            "construction": null,
+            "caseName": "active",
+            "tools": 20,
+            "upgrade": false,
+            "workTicks": 240,
+            "workSeconds": 12,
+            "haulTicks": 73,
+            "haulSeconds": 3.6500000000000004,
+            "produced": 1,
+            "received": 1,
+            "wear": 1.3333333333333297,
+            "initialRemaining": 60,
+            "remaining": 59
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 3,
+              "elapsedSeconds": 29.450000000000003,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "active",
+            "tools": 20,
+            "upgrade": true,
+            "workTicks": 192,
+            "workSeconds": 9.600000000000001,
+            "haulTicks": 54,
+            "haulSeconds": 2.7,
+            "produced": 1,
+            "received": 1,
+            "wear": 1.066666666666664,
+            "initialRemaining": 60,
+            "remaining": 59
+          }
+        },
+        {
+          "base": {
+            "construction": null,
+            "caseName": "active",
+            "tools": 0,
+            "upgrade": false,
+            "workTicks": 401,
+            "workSeconds": 20.05,
+            "haulTicks": 42,
+            "haulSeconds": 2.1,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "initialRemaining": 60,
+            "remaining": 59
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 3,
+              "elapsedSeconds": 29.450000000000003,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "active",
+            "tools": 0,
+            "upgrade": true,
+            "workTicks": 321,
+            "workSeconds": 16.05,
+            "haulTicks": 97,
+            "haulSeconds": 4.8500000000000005,
+            "produced": 1,
+            "received": 1,
+            "wear": 0,
+            "initialRemaining": 60,
+            "remaining": 59
+          }
+        },
+        {
+          "base": {
+            "construction": null,
+            "caseName": "saturated",
+            "tools": 20,
+            "upgrade": false,
+            "reason": null,
+            "produced": 1,
+            "wear": 1.3333333333333297,
+            "initialRemaining": 60,
+            "remaining": 59
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 3,
+              "elapsedSeconds": 29.450000000000003,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "saturated",
+            "tools": 20,
+            "upgrade": true,
+            "reason": null,
+            "produced": 1,
+            "wear": 1.066666666666664,
+            "initialRemaining": 60,
+            "remaining": 59
+          }
+        },
+        {
+          "base": {
+            "construction": null,
+            "caseName": "lastStone",
+            "tools": 20,
+            "upgrade": false,
+            "workTicks": 240,
+            "workSeconds": 12,
+            "haulTicks": 73,
+            "haulSeconds": 3.6500000000000004,
+            "produced": 1,
+            "received": 1,
+            "wear": 1.3333333333333297,
+            "initialRemaining": 1,
+            "remaining": 0
+          },
+          "upgrade": {
+            "construction": {
+              "stone": 3,
+              "elapsedSeconds": 29.450000000000003,
+              "observedBuilderSeconds": 28.6
+            },
+            "caseName": "lastStone",
+            "tools": 20,
+            "upgrade": true,
+            "workTicks": 192,
+            "workSeconds": 9.600000000000001,
+            "haulTicks": 54,
+            "haulSeconds": 2.7,
+            "produced": 1,
+            "received": 1,
+            "wear": 1.066666666666664,
+            "initialRemaining": 1,
+            "remaining": 0
+          }
+        }
+      ],
+      "bottleneck": "finite 60 stone reserve per intact 2×2; no stock stop gate",
+      "unknown": [
+        "new-site legal construction/time",
+        "builder approach time",
+        "sustainable delivery demand",
+        "upstream materials/haul/tool costs"
+      ],
+      "command": "node experiments/mineral-upgrade-roi.mjs"
+    }
+  ]
+}

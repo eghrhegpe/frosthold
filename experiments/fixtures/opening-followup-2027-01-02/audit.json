@@ -1,0 +1,1244 @@
+{
+ "base": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+ "arms": {
+  "B": {
+   "seeds": [
+    5,
+    11,
+    23,
+    37,
+    88
+   ],
+   "firstHouseT": [
+    1365.5,
+    954.5,
+    1387.5,
+    957,
+    1289.5
+   ],
+   "firstHouseRange": [
+    954.5,
+    1387.5
+   ],
+   "firstHouseAfterY1": [
+    1365.5,
+    954.5,
+    1387.5,
+    957,
+    1289.5
+   ],
+   "endPop": [
+    8,
+    8,
+    8,
+    7,
+    8
+   ],
+   "meanEndPop": 7.8,
+   "popGe8": 4,
+   "endCap": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "tools": [
+    0,
+    10,
+    0,
+    8,
+    0
+   ],
+   "toolsGe6": 2,
+   "foodZeroSeconds": [
+    28.5,
+    29,
+    29.5,
+    49.5,
+    37.5
+   ],
+   "maxFoodZeroSeconds": 49.5,
+   "lastWait": [
+    "等待在建 blacksmith",
+    "当前没有瓶颈行动"
+   ],
+   "endOutlookSafe": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "endGrowthBlock": [
+    "housing",
+    "housing",
+    "housing",
+    "food",
+    "housing"
+   ]
+  },
+  "C": {
+   "seeds": [
+    5,
+    11,
+    23,
+    37,
+    88
+   ],
+   "firstHouseT": [
+    610,
+    981,
+    1281,
+    1386,
+    992
+   ],
+   "firstHouseRange": [
+    610,
+    1386
+   ],
+   "firstHouseAfterY1": [
+    610,
+    981,
+    1281,
+    1386,
+    992
+   ],
+   "endPop": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "meanEndPop": 8,
+   "popGe8": 5,
+   "endCap": [
+    8,
+    11,
+    11,
+    8,
+    11
+   ],
+   "tools": [
+    10,
+    7,
+    5,
+    0,
+    9
+   ],
+   "toolsGe6": 3,
+   "foodZeroSeconds": [
+    18,
+    18,
+    19,
+    24,
+    17.5
+   ],
+   "maxFoodZeroSeconds": 24,
+   "lastWait": [
+    "当前没有瓶颈行动",
+    "等待在建 blacksmith"
+   ],
+   "endOutlookSafe": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "endGrowthBlock": [
+    "housing",
+    "food",
+    "food",
+    "housing",
+    "food"
+   ]
+  },
+  "D_beans": {
+   "seeds": [
+    5,
+    11,
+    23,
+    37,
+    88
+   ],
+   "firstHouseT": [
+    1390,
+    1316.5,
+    1391,
+    1434,
+    961.5
+   ],
+   "firstHouseRange": [
+    961.5,
+    1434
+   ],
+   "firstHouseAfterY1": [
+    1390,
+    1316.5,
+    1391,
+    1434,
+    961.5
+   ],
+   "endPop": [
+    8,
+    6,
+    8,
+    8,
+    8
+   ],
+   "meanEndPop": 7.6,
+   "popGe8": 4,
+   "endCap": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "tools": [
+    0,
+    0,
+    0,
+    0,
+    8
+   ],
+   "toolsGe6": 1,
+   "foodZeroSeconds": [
+    32.5,
+    18,
+    20,
+    18,
+    25
+   ],
+   "maxFoodZeroSeconds": 32.5,
+   "lastWait": [
+    "等待在建 blacksmith",
+    "当前没有瓶颈行动"
+   ],
+   "endOutlookSafe": [
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "endGrowthBlock": [
+    "housing",
+    "food",
+    "housing",
+    "housing",
+    "housing"
+   ]
+  },
+  "E3": {
+   "seeds": [
+    5,
+    11,
+    23,
+    37,
+    88
+   ],
+   "firstHouseT": [
+    302.5,
+    250,
+    273.5,
+    281,
+    306.5
+   ],
+   "firstHouseRange": [
+    250,
+    306.5
+   ],
+   "firstHouseAfterY1": [],
+   "endPop": [
+    7,
+    8,
+    8,
+    7,
+    8
+   ],
+   "meanEndPop": 7.6,
+   "popGe8": 3,
+   "endCap": [
+    8,
+    11,
+    8,
+    8,
+    11
+   ],
+   "tools": [
+    12,
+    11,
+    10,
+    12,
+    11
+   ],
+   "toolsGe6": 5,
+   "foodZeroSeconds": [
+    115.5,
+    0,
+    0,
+    43.5,
+    0
+   ],
+   "maxFoodZeroSeconds": 115.5,
+   "lastWait": [
+    "当前没有瓶颈行动"
+   ],
+   "endOutlookSafe": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "endGrowthBlock": [
+    "food",
+    "food",
+    "housing",
+    "food",
+    "food"
+   ]
+  },
+  "E4": {
+   "seeds": [
+    5,
+    11,
+    23,
+    37,
+    88
+   ],
+   "firstHouseT": [
+    441,
+    248.5,
+    288.5,
+    444,
+    416.5
+   ],
+   "firstHouseRange": [
+    248.5,
+    444
+   ],
+   "firstHouseAfterY1": [
+    441,
+    444,
+    416.5
+   ],
+   "endPop": [
+    7,
+    8,
+    8,
+    8,
+    8
+   ],
+   "meanEndPop": 7.8,
+   "popGe8": 4,
+   "endCap": [
+    8,
+    11,
+    8,
+    8,
+    11
+   ],
+   "tools": [
+    12,
+    12,
+    11,
+    12,
+    12
+   ],
+   "toolsGe6": 5,
+   "foodZeroSeconds": [
+    118.5,
+    2,
+    0,
+    86.5,
+    105.5
+   ],
+   "maxFoodZeroSeconds": 118.5,
+   "lastWait": [
+    "当前没有瓶颈行动"
+   ],
+   "endOutlookSafe": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "endGrowthBlock": [
+    "food",
+    "food",
+    "housing",
+    "housing",
+    "food"
+   ]
+  }
+ },
+ "challenge": {
+  "B": {
+   "wins": 0,
+   "settle": 0,
+   "stable": 0,
+   "tools6": 2,
+   "pop20": 0,
+   "water16": 0,
+   "endPop": [
+    8,
+    8,
+    8,
+    7,
+    8
+   ],
+   "history": [
+    {
+     "seed": 5,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 16.7,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 10.1,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 4,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 5,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      }
+     ]
+    },
+    {
+     "seed": 11,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 16.05,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 10.9,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 4,
+       "minPop": 6,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 5
+      },
+      {
+       "year": 5,
+       "minPop": 8,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 7
+      }
+     ]
+    },
+    {
+     "seed": 23,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 22.65,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 4.55,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 4,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 5,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      }
+     ]
+    },
+    {
+     "seed": 37,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 23.4,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 25.3,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 4,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 5,
+       "minPop": 7,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 9
+      }
+     ]
+    },
+    {
+     "seed": 88,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 18.8,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 17,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 4,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 5,
+       "minPop": 6,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      }
+     ]
+    }
+   ]
+  },
+  "C": {
+   "wins": 0,
+   "settle": 0,
+   "stable": 0,
+   "tools6": 3,
+   "pop20": 0,
+   "water16": 0,
+   "endPop": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "history": [
+    {
+     "seed": 5,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 15.85,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 1
+      },
+      {
+       "year": 4,
+       "minPop": 7,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 10
+      },
+      {
+       "year": 5,
+       "minPop": 7,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 1
+      }
+     ]
+    },
+    {
+     "seed": 11,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 15.85,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 4,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 5,
+       "minPop": 8,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 8
+      }
+     ]
+    },
+    {
+     "seed": 23,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 17.9,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 4,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 5,
+       "minPop": 6,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 5
+      }
+     ]
+    },
+    {
+     "seed": 37,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 21.75,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 4,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 5,
+       "minPop": 6,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      }
+     ]
+    },
+    {
+     "seed": 88,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 16.3,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 4,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 5,
+       "minPop": 7,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 10
+      }
+     ]
+    }
+   ]
+  },
+  "E4": {
+   "wins": 0,
+   "settle": 0,
+   "stable": 0,
+   "tools6": 5,
+   "pop20": 0,
+   "water16": 0,
+   "endPop": [
+    7,
+    8,
+    8,
+    8,
+    8
+   ],
+   "history": [
+    {
+     "seed": 5,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 2
+      },
+      {
+       "year": 3,
+       "minPop": 7,
+       "dry": 92.45,
+       "cold": 0,
+       "lost": 0,
+       "tools": 10
+      },
+      {
+       "year": 4,
+       "minPop": 7,
+       "dry": 25.45,
+       "cold": 0,
+       "lost": 0,
+       "tools": 2
+      },
+      {
+       "year": 5,
+       "minPop": 7,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 2
+      }
+     ]
+    },
+    {
+     "seed": 11,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 6,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 10
+      },
+      {
+       "year": 4,
+       "minPop": 6,
+       "dry": 2.05,
+       "cold": 0,
+       "lost": 0,
+       "tools": 4
+      },
+      {
+       "year": 5,
+       "minPop": 6,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 2
+      }
+     ]
+    },
+    {
+     "seed": 23,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 6,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 10
+      },
+      {
+       "year": 4,
+       "minPop": 6,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 3
+      },
+      {
+       "year": 5,
+       "minPop": 6,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 2
+      }
+     ]
+    },
+    {
+     "seed": 37,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 7,
+       "dry": 42.2,
+       "cold": 0,
+       "lost": 0,
+       "tools": 11
+      },
+      {
+       "year": 4,
+       "minPop": 7,
+       "dry": 44.8,
+       "cold": 0,
+       "lost": 0,
+       "tools": 2
+      },
+      {
+       "year": 5,
+       "minPop": 7,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 3
+      }
+     ]
+    },
+    {
+     "seed": 88,
+     "history": [
+      {
+       "year": 1,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 2,
+       "minPop": 5,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 0
+      },
+      {
+       "year": 3,
+       "minPop": 7,
+       "dry": 65.25,
+       "cold": 0,
+       "lost": 0,
+       "tools": 11
+      },
+      {
+       "year": 4,
+       "minPop": 7,
+       "dry": 39.85,
+       "cold": 0,
+       "lost": 0,
+       "tools": 3
+      },
+      {
+       "year": 5,
+       "minPop": 7,
+       "dry": 0,
+       "cold": 0,
+       "lost": 0,
+       "tools": 2
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "challengeDry": [
+  {
+   "seed": 5,
+   "dryByYear": [
+    {
+     "year": 1,
+     "dry": 0
+    },
+    {
+     "year": 2,
+     "dry": 0
+    },
+    {
+     "year": 3,
+     "dry": 92.45
+    },
+    {
+     "year": 4,
+     "dry": 25.45
+    },
+    {
+     "year": 5,
+     "dry": 0
+    }
+   ]
+  },
+  {
+   "seed": 11,
+   "dryByYear": [
+    {
+     "year": 1,
+     "dry": 0
+    },
+    {
+     "year": 2,
+     "dry": 0
+    },
+    {
+     "year": 3,
+     "dry": 0
+    },
+    {
+     "year": 4,
+     "dry": 2.05
+    },
+    {
+     "year": 5,
+     "dry": 0
+    }
+   ]
+  },
+  {
+   "seed": 23,
+   "dryByYear": [
+    {
+     "year": 1,
+     "dry": 0
+    },
+    {
+     "year": 2,
+     "dry": 0
+    },
+    {
+     "year": 3,
+     "dry": 0
+    },
+    {
+     "year": 4,
+     "dry": 0
+    },
+    {
+     "year": 5,
+     "dry": 0
+    }
+   ]
+  },
+  {
+   "seed": 37,
+   "dryByYear": [
+    {
+     "year": 1,
+     "dry": 0
+    },
+    {
+     "year": 2,
+     "dry": 0
+    },
+    {
+     "year": 3,
+     "dry": 42.2
+    },
+    {
+     "year": 4,
+     "dry": 44.8
+    },
+    {
+     "year": 5,
+     "dry": 0
+    }
+   ]
+  },
+  {
+   "seed": 88,
+   "dryByYear": [
+    {
+     "year": 1,
+     "dry": 0
+    },
+    {
+     "year": 2,
+     "dry": 0
+    },
+    {
+     "year": 3,
+     "dry": 65.25
+    },
+    {
+     "year": 4,
+     "dry": 39.85
+    },
+    {
+     "year": 5,
+     "dry": 0
+    }
+   ]
+  }
+ ],
+ "corrections": {
+  "firstHouseE4_y2": "E4 首座民居 248.5–444s，其中 3/5 个种子 >360s（第 2 年）",
+  "popGe8": "E4 期末人口 7,8,8,8,8（均值 7.8），≥8 仅 4/5，不是 5/5",
+  "toolsGe6": "E4 tools≥6 为 5/5（这是 5/5 的那一项）",
+  "cHouseRange": "C 首座民居 610–1386s",
+  "foodZero_full_max": "E4 full 1800s 断粮累计（foodZeroSeconds）最长 118.5s",
+  "foodZero_challenge": "挑战 5 年 history.dry 是年结分年统计（seed11 等），与 full 的整局累计不是同一口径：seed5:[y1=0,y2=0,y3=92.45,y4=25.45,y5=0] seed11:[y1=0,y2=0,y3=0,y4=2.05,y5=0] seed23:[y1=0,y2=0,y3=0,y4=0,y5=0] seed37:[y1=0,y2=0,y3=42.2,y4=44.8,y5=0] seed88:[y1=0,y2=0,y3=65.25,y4=39.85,y5=0]",
+  "initialResources": "正式入口（自由经营 ?new=1、挑战 first30=1）均为 strict 零库存；CHALLENGE_SPEC.initial 的 28 木/86 粮/12 柴无引用；7 木/86 粮/12 柴 + 11 栋建筑只出现在 tests 专用的 historicalFrontierFixture"
+ }
+}

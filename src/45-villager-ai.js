@@ -31,7 +31,7 @@ function lumberWork(v,b){
  if(!validTree(v)||(!v.planting&&stockReached(b))){releaseVillager(v);return}
  if(v.planting){
   const id=v.treeId<0?plantedTreeSlot(~v.treeId,b.plantSpecies||'oak'):v.treeId;
-  const rec=treeRecord(id);if(!rec){releaseVillager(v);return false}const sp=treeSpecies[rec.species]||treeSpecies.oak,dur=sp.saplingSeasons||6;
+  const rec=treeRecord(id);if(!rec){releaseVillager(v);return false}const sp=treeSpecies[rec.species]||treeSpecies.oak,dur=Math.max(1,(sp.saplingSeasons||6)-lumberSaplingSeasonReduction(b));
   stumps.delete(id);removedForest.add(id);saplings.set(id,dur);invalidateDispatchForestWork();
   if(rec){rec.state='sapling';rec.growLeft=dur;rec.ageSeasons=0}
   drawRegrowth(id,dur);
@@ -1240,6 +1240,7 @@ function stepVillagersImpl(dt){
    // do not reserve an actor that has not started a real cycle.
    const toolReady=toolWorkReady(v,v.job);
    if(!toolReady){if(!(v.wait>0)||(v.job.type==='gather'&&!gatherForestOk(v.job)))releaseVillager(v);continue}
+   interval*=buildingCycleMultiplier(v.job);
    advanceProductionClock(v,interval,increment);
    p2.toolWearTick?.(v,dt);
    if(isField(v.job)){

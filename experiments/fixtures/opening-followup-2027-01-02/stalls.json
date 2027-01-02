@@ -1,0 +1,534 @@
+{
+ "base": "29ebbdf83c5a4f0453f14743f50802d9f7ea3bb9",
+ "stalls": {
+  "B": [
+   {
+    "seed": 5,
+    "endPop": 8,
+    "endCap": 8,
+    "popMax": 8,
+    "growthBlockAtEnd": "housing",
+    "growthBlockTextAtEnd": "住房已满：8/8，完工新民居后才能继续增长。",
+    "seconds": {
+     "emptyBeds": 147.5,
+     "blockFood": 88.5,
+     "blockHousing": 1652,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1519,
+    "secondsSinceLastGrowth": 281,
+    "plotsAtEnd": 2,
+    "completeHouseCount": 1,
+    "lastWait": "等待在建 blacksmith",
+    "endFood": 27,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 11,
+    "endPop": 8,
+    "endCap": 8,
+    "popMax": 8,
+    "growthBlockAtEnd": "housing",
+    "growthBlockTextAtEnd": "住房已满：8/8，完工新民居后才能继续增长。",
+    "seconds": {
+     "emptyBeds": 236,
+     "blockFood": 177,
+     "blockHousing": 1563.5,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1179.5,
+    "secondsSinceLastGrowth": 620.5,
+    "plotsAtEnd": 4,
+    "completeHouseCount": 1,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 28.63,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 23,
+    "endPop": 8,
+    "endCap": 8,
+    "popMax": 8,
+    "growthBlockAtEnd": "housing",
+    "growthBlockTextAtEnd": "住房已满：8/8，完工新民居后才能继续增长。",
+    "seconds": {
+     "emptyBeds": 118,
+     "blockFood": 59,
+     "blockHousing": 1681.5,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1515,
+    "secondsSinceLastGrowth": 285,
+    "plotsAtEnd": 2,
+    "completeHouseCount": 1,
+    "lastWait": "等待在建 blacksmith",
+    "endFood": 12.28,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 37,
+    "endPop": 7,
+    "endCap": 8,
+    "popMax": 7,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "存粮不足：当前 9，自然增长至少需要 20 食物。",
+    "seconds": {
+     "emptyBeds": 855.5,
+     "blockFood": 796.5,
+     "blockHousing": 944,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1140.5,
+    "secondsSinceLastGrowth": 659.5,
+    "plotsAtEnd": 2,
+    "completeHouseCount": 1,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 9.47,
+    "endNeeds": {
+     "annualFoodDemand": 56,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 2
+   },
+   {
+    "seed": 88,
+    "endPop": 8,
+    "endCap": 8,
+    "popMax": 8,
+    "growthBlockAtEnd": "housing",
+    "growthBlockTextAtEnd": "住房已满：8/8，完工新民居后才能继续增长。",
+    "seconds": {
+     "emptyBeds": 236,
+     "blockFood": 147.5,
+     "blockHousing": 1563.5,
+     "blockOther": 88.5,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1513.5,
+    "secondsSinceLastGrowth": 286.5,
+    "plotsAtEnd": 2,
+    "completeHouseCount": 1,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 13.6,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   }
+  ],
+  "C": [
+   {
+    "seed": 5,
+    "endPop": 8,
+    "endCap": 8,
+    "popMax": 8,
+    "growthBlockAtEnd": "housing",
+    "growthBlockTextAtEnd": "住房已满：8/8，完工新民居后才能继续增长。",
+    "seconds": {
+     "emptyBeds": 914.5,
+     "blockFood": 885,
+     "blockHousing": 885,
+     "blockOther": 29.5,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1557.5,
+    "secondsSinceLastGrowth": 242.5,
+    "plotsAtEnd": 5,
+    "completeHouseCount": 1,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 18.25,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 11,
+    "endPop": 8,
+    "endCap": 11,
+    "popMax": 8,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "预计收成到账仍不足：当前 24，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 82 食物（含安家费用）。",
+    "seconds": {
+     "emptyBeds": 265.5,
+     "blockFood": 206.5,
+     "blockHousing": 1534,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1206,
+    "secondsSinceLastGrowth": 594,
+    "plotsAtEnd": 3,
+    "completeHouseCount": 2,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 24.75,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 23,
+    "endPop": 8,
+    "endCap": 11,
+    "popMax": 8,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "预计收成到账仍不足：当前 31，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 82 食物（含安家费用）。",
+    "seconds": {
+     "emptyBeds": 295,
+     "blockFood": 236,
+     "blockHousing": 1504.5,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1500,
+    "secondsSinceLastGrowth": 300,
+    "plotsAtEnd": 2,
+    "completeHouseCount": 2,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 31.64,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 37,
+    "endPop": 8,
+    "endCap": 8,
+    "popMax": 8,
+    "growthBlockAtEnd": "housing",
+    "growthBlockTextAtEnd": "住房已满：8/8，完工新民居后才能继续增长。",
+    "seconds": {
+     "emptyBeds": 118,
+     "blockFood": 59,
+     "blockHousing": 1681.5,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1505.5,
+    "secondsSinceLastGrowth": 294.5,
+    "plotsAtEnd": 3,
+    "completeHouseCount": 1,
+    "lastWait": "等待在建 blacksmith",
+    "endFood": 49.56,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 88,
+    "endPop": 8,
+    "endCap": 11,
+    "popMax": 8,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "预计收成到账仍不足：当前 34，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 82 食物（含安家费用）。",
+    "seconds": {
+     "emptyBeds": 560.5,
+     "blockFood": 501.5,
+     "blockHousing": 1239,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1469.5,
+    "secondsSinceLastGrowth": 330.5,
+    "plotsAtEnd": 3,
+    "completeHouseCount": 2,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 34.97,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   }
+  ],
+  "E3": [
+   {
+    "seed": 5,
+    "endPop": 7,
+    "endCap": 8,
+    "popMax": 7,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "预计收成到账仍不足：当前 36，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 74 食物（含安家费用）。",
+    "seconds": {
+     "emptyBeds": 1475,
+     "blockFood": 1445.5,
+     "blockHousing": 324.5,
+     "blockOther": 29.5,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1508,
+    "secondsSinceLastGrowth": 292,
+    "plotsAtEnd": 4,
+    "completeHouseCount": 1,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 36.7,
+    "endNeeds": {
+     "annualFoodDemand": 56,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 2
+   },
+   {
+    "seed": 11,
+    "endPop": 8,
+    "endCap": 11,
+    "popMax": 8,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "预计收成到账仍不足：当前 34，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 82 食物（含安家费用）。",
+    "seconds": {
+     "emptyBeds": 1357,
+     "blockFood": 1298,
+     "blockHousing": 442.5,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1568.5,
+    "secondsSinceLastGrowth": 231.5,
+    "plotsAtEnd": 4,
+    "completeHouseCount": 2,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 34.16,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 23,
+    "endPop": 8,
+    "endCap": 8,
+    "popMax": 8,
+    "growthBlockAtEnd": "housing",
+    "growthBlockTextAtEnd": "住房已满：8/8，完工新民居后才能继续增长。",
+    "seconds": {
+     "emptyBeds": 1209.5,
+     "blockFood": 1150.5,
+     "blockHousing": 590,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1524,
+    "secondsSinceLastGrowth": 276,
+    "plotsAtEnd": 3,
+    "completeHouseCount": 1,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 38.92,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 37,
+    "endPop": 7,
+    "endCap": 8,
+    "popMax": 7,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "预计收成到账仍不足：当前 32，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 74 食物（含安家费用）。",
+    "seconds": {
+     "emptyBeds": 1504.5,
+     "blockFood": 1475,
+     "blockHousing": 295,
+     "blockOther": 29.5,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1637,
+    "secondsSinceLastGrowth": 163,
+    "plotsAtEnd": 4,
+    "completeHouseCount": 1,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 32.54,
+    "endNeeds": {
+     "annualFoodDemand": 56,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 2
+   },
+   {
+    "seed": 88,
+    "endPop": 8,
+    "endCap": 11,
+    "popMax": 8,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "预计收成到账仍不足：当前 40，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 82 食物（含安家费用）。",
+    "seconds": {
+     "emptyBeds": 1386.5,
+     "blockFood": 1327.5,
+     "blockHousing": 413,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1564,
+    "secondsSinceLastGrowth": 236,
+    "plotsAtEnd": 4,
+    "completeHouseCount": 2,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 40.46,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   }
+  ],
+  "E4": [
+   {
+    "seed": 5,
+    "endPop": 7,
+    "endCap": 8,
+    "popMax": 7,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "预计收成到账仍不足：当前 39，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 74 食物（含安家费用）。",
+    "seconds": {
+     "emptyBeds": 1357,
+     "blockFood": 1327.5,
+     "blockHousing": 442.5,
+     "blockOther": 29.5,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 473,
+    "secondsSinceLastGrowth": 1327,
+    "plotsAtEnd": 5,
+    "completeHouseCount": 1,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 39.8,
+    "endNeeds": {
+     "annualFoodDemand": 56,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 2
+   },
+   {
+    "seed": 11,
+    "endPop": 8,
+    "endCap": 11,
+    "popMax": 8,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "预计收成到账仍不足：当前 44，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 82 食物（含安家费用）。",
+    "seconds": {
+     "emptyBeds": 1298,
+     "blockFood": 1239,
+     "blockHousing": 501.5,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1512.5,
+    "secondsSinceLastGrowth": 287.5,
+    "plotsAtEnd": 5,
+    "completeHouseCount": 2,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 44.91,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 23,
+    "endPop": 8,
+    "endCap": 8,
+    "popMax": 8,
+    "growthBlockAtEnd": "housing",
+    "growthBlockTextAtEnd": "住房已满：8/8，完工新民居后才能继续增长。",
+    "seconds": {
+     "emptyBeds": 1239,
+     "blockFood": 1150.5,
+     "blockHousing": 560.5,
+     "blockOther": 88.5,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1540,
+    "secondsSinceLastGrowth": 260,
+    "plotsAtEnd": 3,
+    "completeHouseCount": 1,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 35.16,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 37,
+    "endPop": 8,
+    "endCap": 8,
+    "popMax": 8,
+    "growthBlockAtEnd": "housing",
+    "growthBlockTextAtEnd": "住房已满：8/8，完工新民居后才能继续增长。",
+    "seconds": {
+     "emptyBeds": 1121,
+     "blockFood": 1062,
+     "blockHousing": 678.5,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1561.5,
+    "secondsSinceLastGrowth": 238.5,
+    "plotsAtEnd": 4,
+    "completeHouseCount": 1,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 41.23,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   },
+   {
+    "seed": 88,
+    "endPop": 8,
+    "endCap": 11,
+    "popMax": 8,
+    "growthBlockAtEnd": "food",
+    "growthBlockTextAtEnd": "预计收成到账仍不足：当前 58，新增 1 人先扣 10 口粮，约 360 秒预测期最低 0.0；若无新入库，需约 82 食物（含安家费用）。",
+    "seconds": {
+     "emptyBeds": 1209.5,
+     "blockFood": 1150.5,
+     "blockHousing": 590,
+     "blockOther": 59,
+     "outlookUnsafe": 0
+    },
+    "lastGrowthT": 1482,
+    "secondsSinceLastGrowth": 318,
+    "plotsAtEnd": 5,
+    "completeHouseCount": 2,
+    "lastWait": "当前没有瓶颈行动",
+    "endFood": 58.69,
+    "endNeeds": {
+     "annualFoodDemand": 64,
+     "outlookSafe": false
+    },
+    "growthBlockAdvances": 3
+   }
+  ]
+ },
+ "note": "timeline 采样间隔 30s；outlookUnsafe 仅在 timeline 有 needs 字段时统计（旧夹具 timeline 无 needs → 0）"
+}

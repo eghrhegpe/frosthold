@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
+import { BALANCE } from './balance-contracts.mjs';
+import { fixtureSite, prepositionWorkshopWorker, watchWorkshopBatch } from './workshop-batch-fixture.mjs';
 
 const seed = 37;
 const { sim, api } = bootGame(seed);
 function seedAtAvailableSite(game, type) {
-  const [x,z] = game.api.sites(type, game.sim.grid.length)
-    .filter(([x,z]) => game.sim.footprintCells(type, x, z, 0).every(t => t.type === 'grass'))
-    .sort((a,b) => Math.hypot(...a) - Math.hypot(...b))[0];
+  const [x,z] = fixtureSite(game,type);
   game.sim.seedBuild(type, x, z);
   return game.sim.buildings.at(-1);
 }
@@ -19,6 +19,8 @@ assert.equal(api.execute({ ...build, type: 'buildArea', cells: [[x,z]] }).code, 
 const legal = () => api.legalActions({ types: [action.type], sites: false }).actions.find(row => row.buildingId === id);
 const view = game => game.api.observe().buildings.find(b => b.id === id);
 const recipe = JSON.stringify(sim.buildingDefs.bakery.recipe);
+assert.ok(sim.save());
+const beforeUpgrade = sim.savedRaw;
 
 sim.resources.stone = 1;
 assert.equal(legal().cost.stone, 2);
@@ -64,6 +66,50 @@ assert.equal(view(next).maxJobs, 1);
 assert.equal(JSON.stringify(next.sim.buildingDefs.bakery.recipe), recipe);
 assert.ok(next.sim.footprintCells('bakery', x, z, 0).every(t => t.build === restored));
 assert.equal(next.api.execute(action).code, 'blocked');
+assert.ok(next.sim.save());
+const afterUpgrade = next.sim.savedRaw;
+
+// A refill-size upgrade must not change the actual baking batch or cycle.
+// Explicit isolated mechanism setup, separate from the original logistics contracts.
+function bakeBatch(raw, checkFuel=false) {
+  const game=bootGame(seed,{nativeRaw:raw}), {sim}=game, b=sim.buildings.find(q=>q.id===id);
+  const expected=BALANCE.recipes.bakery;
+  sim.resources.food=0; sim.resources.happiness=100; sim.resources.tools=1; sim.resources.toolWear=0;
+  Object.assign(b.inputs,expected.inputs);
+  const demand=sim.productionTargets('firewood').firewood.target;
+  assert.ok(demand>0,'fixture has no heating reserve');
+  if(checkFuel){
+    // Both local inputs are present; the protected fuel outside the bakery is missing.
+    sim.resources.firewood=0;
+    const v=prepositionWorkshopWorker(game,b), batch=watchWorkshopBatch(game,b,v,'food');
+    assert.equal(batch.status().reason,'fuelReserved');
+    assert.throws(()=>batch.runToDrop(1),/fuelReserved/);
+    for(let i=0;i<240;i++)batch.tick();
+    assert.equal(batch.lots().length,0);
+    for(const [key,amount] of Object.entries(expected.inputs))assert.equal(b.inputs[key],amount);
+  }
+  sim.resources.firewood=Math.ceil(demand);
+  const v=prepositionWorkshopWorker(game,b), batch=watchWorkshopBatch(game,b,v,'food');
+  const breadBefore=sim.resources.foodTypes.bread, bakedBefore=sim.resources.breadBaked;
+  const ticks=batch.runToDrop(250), [lot]=batch.lots();
+  assert.equal(batch.lots().length,1);
+  assert.equal(lot.foodKind,'bread');
+  assert.equal(lot.produced,expected.outputs.bread);
+  assert.equal(lot.received,0);
+  assert.equal(sim.resources.foodTypes.bread,breadBefore);
+  assert.equal(sim.resources.breadBaked-bakedBefore,expected.outputs.bread);
+  for(const key of Object.keys(expected.inputs))assert.equal(b.inputs[key],0);
+  const actual=sim.groundLots.find(l=>l.id===lot.id);
+  assert.ok(actual);
+  if(!actual.worker)assert.ok(sim.offerPickup(sim.villagers[1],[actual],new Set(),false,false),'no reachable bread carrier');
+  batch.runToReceipt(lot.id,expected.outputs.bread,1200);
+  assert.equal(sim.resources.foodTypes.bread-breadBefore,expected.outputs.bread);
+  assert.ok(!sim.groundLots.some(l=>l.id===lot.id));
+  return ticks;
+}
+const baseTicks=bakeBatch(beforeUpgrade,true), upgradedTicks=bakeBatch(afterUpgrade);
+assert.equal(upgradedTicks,baseTicks,'refill upgrade must not speed up baking');
+console.log('bakery physical batch+receipt and fuel guard OK; work ticks '+baseTicks+' → '+upgradedTicks);
 
 restored.inputs.flour = 0;
 next.sim.resources.flour = 4;

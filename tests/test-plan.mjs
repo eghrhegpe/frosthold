@@ -121,7 +121,7 @@ test('shared test oracle changes select real short consumers and report pending 
  const rules=matrix.groups.find(g=>g.id==='rules');
  assert.ok(rules.commands.some(a=>JSON.stringify(a)===JSON.stringify(['node','tests/house-upgrade.mjs'])));
  assert.deepEqual(allGroups(['tests/house-upgrade.mjs']),['rules']);
- assert.deepEqual(allGroups([balance]),['production-readiness','economy-quick','industry-graph','rules']);
+ assert.deepEqual(allGroups([balance]),['production-readiness','production-facts','economy-quick','industry-graph','rules']);
  assert.deepEqual(allGroups([accounting]),['selector','economy-quick','labor-ledger','api']); // AC4 now observes real clearing sources through the shared ledger.
  assert.deepEqual(allGroups([ledger]),['economy-quick','labor-ledger','api']);
  assert.deepEqual(allGroups(['experiments/labor-capacity.mjs']),['economy-quick','labor-ledger']);
@@ -724,7 +724,7 @@ test('Arena selects its short native protocol and requires all ten exact receipt
 });
 test('information facts select precise native groups and reject incomplete receipts',()=>{
  const groups=[
-  ['production-facts','PF',7,'PRODUCTION FACTS CONTRACTS 7/7 passed'],
+  ['production-facts','PF',8,'PRODUCTION FACTS CONTRACTS 8/8 passed'],
   ['site-spatial-facts','S',3,'SITE-SPATIAL-FACTS 3/3'],
   ['road-facts','RFI',3,'ROAD-FACTS 3/3'],
   ['food-forecast','FF',4,'FOOD-FORECAST 4/4'],
@@ -739,7 +739,27 @@ test('information facts select precise native groups and reject incomplete recei
   assert.ok(!resultOK(cmd,0,full.replace('PASS '+prefix+n+' fixture','PASS '+prefix+1+' duplicate')));
  }
  must(['src/61-game-api.js'],groups.map(g=>g[0]));
+ assert.deepEqual(ids(['tests/workshop-batch-fixture.mjs']).sort(),['production-facts','rules']);
+ for(const f of ['tests/dense-building-upgrades.mjs','tests/bakery-upgrade.mjs','tests/smithy-upgrade.mjs'])assert.deepEqual(ids([f]),['rules']);
  must(['src/70-pages.js'],['production-facts']);must(['src/31-placement.js'],['site-spatial-facts','road-facts']);
+});
+test('formal warehouse suites are selected, not replaced by prototype receipts',()=>{
+ const id='industrial-warehouse';
+ const paths=['tests/industrial-warehouse.mjs','tests/warehouse-reserved-index.mjs','src/26-industrial-warehouse.js'];
+ for(const p of paths){const plan=select([p]);assert.deepEqual(plan.selected.map(g=>g.id),[id]);assert.deepEqual(plan.unknown,[]);}
+ assert.ok(select([],'full').selected.some(g=>g.id===id));
+ assert.ok(select([],'release').selected.some(g=>g.id===id));
+ assert.ok(select(['src/42-harvest.js']).deferred.some(g=>g.id===id));
+ const group=matrix.groups.find(g=>g.id===id);assert.equal(group.commands.length,2);
+ const [warehouse,index]=group.commands;
+ const rows=Array.from({length:13},(_,i)=>'ok '+(i+1)+' fixture'),summary='industrial warehouse V1 tests passed';
+ assert.ok(resultOK(warehouse,0,[...rows,summary].join('\n')));
+ assert.ok(!resultOK(warehouse,0,[...rows.slice(1),summary].join('\n')));
+ assert.ok(!resultOK(warehouse,0,summary));assert.ok(!resultOK(warehouse,0,'warehouse prototype mechanism tests passed'));
+ const checks=Array.from({length:4},(_,i)=>'PASS fixture '+i),end='WAREHOUSE RESERVED INDEX OK: 4/4 checks';
+ assert.ok(resultOK(index,0,[...checks,end].join('\n')));
+ assert.ok(!resultOK(index,0,[...checks.slice(1),end].join('\n')));
+ assert.ok(!resultOK(index,0,[...checks.slice(0,3),checks[0],end].join('\n')));
 });
 test('wide depot guard selects native oracle and requires complete receipts',()=>{
  const id='depot-wide-guard',cmd=['node','tests/depot-wide-guard.mjs'],rows=[1,2,3,4].map(n=>'PASS DW'+n+' fixture'),summary='DEPOT-WIDE-GUARD 4/4',valid=[...rows,summary].join('\n');

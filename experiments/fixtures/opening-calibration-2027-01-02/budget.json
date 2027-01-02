@@ -1,0 +1,133 @@
+{
+  "kind": "opening-experience-calibration-not-golden",
+  "base": "4fd5c2aebf335bb112ff137b68f643ac041ef583",
+  "builtHtmlSha256": "b07a148053457942103cf87faa42e8ea1cd5f062c3b94aa39eb88fb30bba0c76",
+  "generatedAt": "2027-01-02T02:38:56.064Z",
+  "budget": {
+    "base": "4fd5c2aebf335bb112ff137b68f643ac041ef583",
+    "pop": 5,
+    "seasonSec": 90,
+    "yearSec": 360,
+    "food": {
+      "otherPerPopPerYear": 4.800000000000001,
+      "winterPerPop": 3.2,
+      "pop5": {
+        "other": 24,
+        "winter": 16,
+        "year": 40
+      }
+    },
+    "heat": {
+      "hallWinter": 5.4,
+      "houseWinter": 3.24,
+      "homelessPerPersonWinter": 1.08,
+      "woodPerFirewoodBatch": 1,
+      "firewoodPerWood": 8
+    },
+    "costs": {
+      "plot": {
+        "wood": 1
+      },
+      "house": {
+        "wood": 7
+      },
+      "gather": {
+        "wood": 3,
+        "firstFree": true
+      },
+      "woodcutter": {
+        "wood": 4
+      },
+      "lumber": {
+        "wood": 4
+      },
+      "granary": {
+        "wood": 5
+      },
+      "watch": {
+        "wood": 9,
+        "stone": 5
+      },
+      "mine": {
+        "wood": 5,
+        "stone": 5
+      },
+      "blacksmith": {
+        "wood": 7,
+        "stone": 5
+      }
+    },
+    "campQuota": {
+      "seasonCapacityObserved": 16,
+      "annualMax": 64,
+      "estAnnual": 54,
+      "note": "单营地季配额 16×4=64，预算按 85% 利用估算 54.4"
+    },
+    "buildProgressPerSec": {
+      "plot": 0.3,
+      "frontierCamp": 0.3,
+      "source": "src/45-villager-ai.js:1087",
+      "note": "施工 3.33s，真实耗时在步行/运料"
+    },
+    "crop": {
+      "beans": {
+        "maturity": 72,
+        "yield": 8,
+        "sowWindow": "春季 0–90s",
+        "firstHarvestEtaFromT0": 162
+      },
+      "barley": {
+        "maturity": 90,
+        "yield": 8,
+        "sowWindow": "春季 0–90s",
+        "firstHarvestEtaFromT0": 180
+      }
+    },
+    "raid": {
+      "firstTimer": 150,
+      "interval": 190,
+      "stealPerBreach": 12,
+      "approxPerYear": 22.74
+    },
+    "growth": {
+      "familyFoodMin": 20,
+      "familyHealthMin": 50,
+      "admissionSettleCost": 10,
+      "admissionKeepPerPop": 1.6,
+      "admissionHousehold": 2,
+      "houseBeds": 3,
+      "houseCostWood": 7,
+      "declineHealthMax": 25,
+      "declineEverySec": 40,
+      "healthDriftPerSec": 4,
+      "lowHappiness": 30,
+      "breachHappinessPenalty": 20,
+      "breachWindowSec": 120,
+      "noToolsHappinessPenalty": 15,
+      "toolsHappinessBonus": 5,
+      "coldHappinessPenalty": 25,
+      "warmHappinessBonus": 10
+    },
+    "derive": {
+      "plotsTargetAtPop5OneCamp": 2,
+      "woodBaseYear1": "plots(2) + woodcutter(4) + lumber(4) = 10",
+      "yearsOfFoodToHouseholdGate": "安家 2 人：先扣 20 粮，余粮 ≥ max(12, (7)×2) = 14 且 foodOutlook.safe → 需要 ≥ 34 存粮且预测安全"
+    },
+    "observedAtT0": {
+      "annualFoodDemand": 40,
+      "firewoodWinterTarget": 5.4,
+      "foodOutlookSafe": false,
+      "growthBlock": {
+        "code": "housing",
+        "text": "议事厅施工中：当前可用床位 0，尚有 5 人未入住；完工新增 5 床。"
+      }
+    },
+    "diagnosticsAtT0": {
+      "advice": {
+        "title": "从零开始：先建营地",
+        "note": "首座采集营地仅一次不耗木材。居民必须先施工、采集并运回第一份食物；不要先砍掉营地周围的森林。",
+        "level": "danger"
+      }
+    }
+  }
+}

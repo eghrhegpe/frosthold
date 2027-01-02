@@ -182,17 +182,15 @@ function gameApiBuildingSummary(b,index,facts){
  if(b.type==='house'){
   o.beds=houseCapacity(b);o.variant=houseVariant(b)||null;o.label=resolveBuilding(b.type,o.variant).definition.label;
  }
- if(b.type==='granary'){
-  o.variant=b.variant||null;o.label=b.variant===granaryUpgrade.variant?granaryUpgrade.label:o.label;
-  o.storageCapacity=storageCapacity(b);
- }
- if(b.type==='blacksmith'){
-  o.variant=b.variant||null;o.label=b.variant===blacksmithUpgrade.variant?blacksmithUpgrade.label:o.label;
- }
- if(b.type==='bakery'||b.type==='market'){
+ if(b.type==='granary')o.storageCapacity=storageCapacity(b);
+ const upgrade=buildingUpgrades[b.type];
+ if(upgrade&&b.type!=='house'){
   o.variant=b.variant||null;
-  const upgrade=buildingUpgrades[b.type];
   if(o.variant===upgrade.variant)o.label=upgrade.label;
+  if(upgrade.cycleMultiplier)o.cycleMultiplier=buildingCycleMultiplier(b);
+  if(upgrade.leatherPerBonus&&o.variant===upgrade.variant)
+   o.hideRecovery={baseLeather:b.hideRecovery||0,threshold:upgrade.leatherPerBonus,bonusLeather:1};
+  if(upgrade.saplingSeasonReduction)o.saplingSeasonReduction=lumberSaplingSeasonReduction(b);
  }
  if(b.type==='market'){
   o.market={radius:marketRadius(b),yieldBonus:MARKET_YIELD_BONUS,staffed:marketStaffed(b)};
@@ -320,7 +318,19 @@ function gameApiStateRevision(){
 function gameApiAdvice(){
  if(typeof lessonAdvice!=='function')return null;
  const a=lessonAdvice();
- return a?{title:a[0],note:a[1],level:a[2]}:null;
+ if(!a)return null;
+ const out={title:a[0],note:a[1],level:a[2]};
+ // 与 HUD 发展建议同一个瓶颈对象：建筑类型、可执行行动与前置条件（缺料时 action=null）。
+ const b=typeof buildSeqAdvice==='function'?buildSeqAdvice():null;
+ if(b){
+  out.id=b.id||null;
+  out.building=b.type||null;
+  out.action=b.action||null;
+  out.shortage=b.shortage||'';
+  out.prerequisite=b.prerequisite||'';
+  out.hint=b.hint||'';
+ }
+ return out;
 }
 function gameApiObserve(){
  const clearingIndex=indexSiteClearing();
@@ -957,7 +967,7 @@ const GameAPI={
    label:typeof tutorialGoalTitle==='function'?tutorialGoalTitle(p):p.title,note:typeof tutorialGoalNote==='function'?tutorialGoalNote(p):(p.note||''),
    done:typeof lessonPlanDone==='function'?!!lessonPlanDone(p):false,priority:typeof p.priority==='function'?p.priority(tutorialCtx()):0}));},
   pending(){return typeof lessonPending==='undefined'?[]:lessonPending().map(p=>({id:p.id,category:p.category||null,kind:p.kind||null,type:p.type||null,title:p.title,note:p.note,priority:p.priority}));},
-  advice(){if(typeof lessonAdvice!=='function')return null;const [title,note,level]=lessonAdvice();return {title,note,level};},
+  advice(){return typeof gameApiAdvice==='function'?gameApiAdvice():null;},
   setGoalCopy(id,text){return typeof tutorialSetGoalCopy==='function'&&tutorialSetGoalCopy(id,text);},
   setGoalPriority(id,priority){return typeof tutorialSetGoalPriority==='function'&&tutorialSetGoalPriority(id,priority);},
   setGoalEnabled(id,enabled){return typeof tutorialSetGoalEnabled==='function'&&tutorialSetGoalEnabled(id,enabled);},
