@@ -153,7 +153,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('experiments/zero-start-bootstrap.mjs')){const m=output.match(/^ZERO_START (.+)$/m);try{return !!m&&JSON.parse(m[1]).success===true;}catch{return false;}}
  if(argv.includes('tests/f4-mineral-oracle.mjs')||argv.includes('tests/f4-terrain-integration.mjs')){
   const mineral=argv.includes('tests/f4-mineral-oracle.mjs');
-  const labels=mineral?['F4 geology mine','F4 geology stonePit','legacy geology 1','legacy geology 2']:Array.from({length:9},(_,i)=>'F4.T'+(i+1));
+  const labels=mineral?['F4 geology mine','F4 geology stonePit','legacy geology 1','legacy geology 2']:Array.from({length:10},(_,i)=>'F4.T'+(i+1));
   const title=mineral?'F4 MINERAL ORACLE SUMMARY:':'F4 INTEGRATION SUMMARY:';
   const lines=output.trimEnd().split(/\r?\n/),rows=lines.filter(l=>l.startsWith('PASS '));
   return lines.at(-1)===title+' '+labels.length+'/'+labels.length+' passed'&&lines.filter(l=>l.startsWith(title)).length===1&&rows.length===labels.length&&rows.every((l,i)=>l.startsWith('PASS '+labels[i]+' '));

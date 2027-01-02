@@ -47,13 +47,14 @@ test('F4 terrain and mineral suites preserve focused, formal and unknown coverag
  assert.deepEqual(ids([manifest]),['selector','economy-quick','economy-full']);
  assert.ok(matrix.groups.find(g=>g.id==='selector').cacheInputs.includes(manifest));
  for(const [command,labels,summary] of [
-  [entry,Array.from({length:9},(_,i)=>'F4.T'+(i+1)),'F4 INTEGRATION SUMMARY: 9/9 passed'],
+  [entry,Array.from({length:10},(_,i)=>'F4.T'+(i+1)),'F4 INTEGRATION SUMMARY: 10/10 passed'],
   [entry2,['F4 geology mine','F4 geology stonePit','legacy geology 1','legacy geology 2'],'F4 MINERAL ORACLE SUMMARY: 4/4 passed']
  ]){
   const rows=labels.map(k=>'PASS '+k+' case'),cmd=['node',command];
   const ok=lines=>resultOK(cmd,0,lines.join('\n'));
   assert.ok(ok([...rows,summary]));
   assert.ok(!ok([...rows.slice(1),summary]));
+  if(command===entry)assert.ok(!ok([...rows.slice(0,-1),'F4 INTEGRATION SUMMARY: 9/9 passed']),'obsolete F4 receipt without T10 must fail');
   assert.ok(!ok([rows[0],...rows,summary]));
   assert.ok(!ok([summary,...rows]));
  }

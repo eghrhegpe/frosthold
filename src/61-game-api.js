@@ -50,6 +50,9 @@ function gameApiSiteBaseSignature(){
 }
 function gameApiSiteDependencySignature(type,base){
  let s=base;
+ // Water channels forbid any standing tree, including a seedling restored
+ // into a formerly cut record. Hash occupied tiles, not just removed tree IDs.
+ if(type==='channel')s+='|ST'+[...standingTrees().keys()].filter(Boolean).map(t=>t.z*GRID_W+t.x).sort((a,b)=>a-b).join(',');
  if(type==='gather'||type==='hunter'){
   s+='|FV'+forestPositionsVersion+'|F';const ids=[];for(const id of removedForest)ids.push(id);ids.sort((a,b)=>a-b);s+=ids.join(',');
  }

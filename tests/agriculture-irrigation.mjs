@@ -696,7 +696,7 @@ check('B5 水车原生存档读档后服务恢复，临水校验仍基于地形'
 
 // ── Stage C：水渠图（建筑格节点、四邻 BFS、脏标记重建、实际地形放置、失效事件） ──
 check('C1 水渠定义/模型/目录与实际地形放置：陆地可建，水域/建筑/道路/树石/领土外拒绝', () => {
-  const { sim } = bootF4Large();
+  const { sim,api } = bootF4Large();
   const def = sim.buildingDefs.channel;
   assert.ok(def, 'channel def');
   assert.equal(def.label, '水渠');
@@ -740,6 +740,19 @@ check('C1 水渠定义/模型/目录与实际地形放置：陆地可建，水�
   assert.ok(reasons.rock, 'rock rejected with rock reason');
   assert.ok(reasons.tree, 'standing tree rejected with tree reason');
   assert.ok(reasons.territory, 'outside owned territory rejected');
+  // Actual standing tree at a deterministic owned F4 tile: cut makes exactly
+  // one new site, and a seedling in the same tree record occupies it again.
+  const [x,z]=[-10,-10],treeId=319;
+  const legalCount=()=>api.legalActions({types:['build'],sites:false}).actions.find(a=>a.building==='channel').siteCount;
+  const listed=()=>api.sites('channel',sim.grid.length).some(([xx,zz])=>xx===x&&zz===z);
+  const before=legalCount();assert.ok(!listed());
+  assert.match(sim.placeBlockReason('channel',x,z,0),/树木/);
+  assert.ok(sim.removeTreeInstance(treeId));
+  assert.equal(sim.placeBlockReason('channel',x,z,0),'');
+  assert.equal(legalCount(),before+1,'warm legal site cache follows the actual cleared cell');assert.ok(listed());
+  sim.saplingIds.set(treeId,6);
+  assert.match(sim.placeBlockReason('channel',x,z,0),/树木/);
+  assert.equal(legalCount(),before,'same record planted again invalidates site count');assert.ok(!listed());
 });
 
 check('C2 水渠四邻 BFS 与农田曼哈顿≤2 资格：对角不连、孤立/未接水源无资格、停用断网', () => {
