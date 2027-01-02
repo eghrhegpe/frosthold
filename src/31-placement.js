@@ -49,7 +49,8 @@ function showWorkRange(x,z){
  let points=[],plants=[],label;
  if(watch){
   const st=watchStatsFor('wooden');
-  label=`射程 ${st.range} 格 · 每秒伤害 ${st.dps} · ${watchInterceptText(x,z,'wooden')}`;
+  const existingWatches=buildings.filter(b=>b&&b.type==='watch'&&b.progress>=1&&b.active!==false);
+  label=`射程 ${st.range} 格 · 每秒伤害 ${st.dps} · ${watchInterceptText(x,z,'wooden',existingWatches)}`;
  }else if(lumber){
   const candidates=forestryCandidates(b,{footprint,cut:true,plant:true});
   points=candidates.cut;
