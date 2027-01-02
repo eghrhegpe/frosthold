@@ -379,6 +379,10 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
  // Legacy saves without a valid cursor refresh normally on the next real tick;
  // never inherit a future cursor from the currently loaded world.
  lastFarmCapCheck=Number.isFinite(d.lastFarmCapCheck)&&d.lastFarmCapCheck<=gameTime?d.lastFarmCapCheck:gameTime-1;
+ // The building table has just been replaced. Rebuild the channel graph on
+ // the first read from the saved world (including farm grouping and task
+ // restore); F3/legacy worlds have no territory reset to invalidate it.
+ if(typeof markChannelNetworkDirty==='function')markChannelNetworkDirty('loadBuildingGraph');
  rebuildPlots(new Map(normalizedBuildings.filter(b=>b.type==='plot'&&b.progress>=1).map(b=>[b.id,b])));syncDrops();
  trafficCounts.fill(0);trafficLoaded.fill(0);
  for(const [k,n] of (d.traffic||[]))if(grid[k])trafficCounts[k]=n;

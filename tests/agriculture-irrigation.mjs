@@ -1137,6 +1137,35 @@ check('D2 渠道中途断网：锁定渠道任务后拆除渠格，任务取消�
   assert.notEqual(plot.sown[0].irrigated, true, 'crop not marked irrigated');
 });
 
+check('D2b 同会话读档先恢复水渠网络，再验证跨直供半径的已锁定灌溉任务',()=>{
+ // F4 additionally dirties the network during territory restoration. F3 must
+ // not depend on that separate feature to restore a connected task.
+ for(const dx of [1,-1]){
+ const h=dx===1?boot(2027):bootF4Large(2027),{sim,api}=h,p=sim.experimentProbe;
+ const {v,tick,assign,plantSummerCrop}=prepareChannelWorker(sim);
+ const [x,z]=[1,2];assert.ok(sim.canPlace('plot',x,z,0));
+ sim.seedBuild('plot',x,z);const plot=sim.buildings.at(-1);plantSummerCrop(plot,8201);
+ assert.ok(sim.canPlace('well',x+6*dx,z,0));sim.seedBuild('well',x+6*dx,z);
+ const well=sim.buildings.at(-1),nodes=[];
+ for(let i=5;i>=2;i--){assert.ok(sim.canPlace('channel',x+i*dx,z,0));sim.seedBuild('channel',x+i*dx,z);nodes.push(sim.buildings.at(-1));}
+ const middle=nodes[1],plotId=plot.id;
+ const service=()=>sim.p2.irrigation.irrigationServiceFor(sim.buildings.find(b=>b.id===plotId));
+ assert.ok(service()?.viaChannel);assign(plot);tick(h,20);const elapsed=v.wait,key=String(well.id);
+ assert.ok(elapsed>.9);assert.equal(v.irrigationSourceId,key);
+ sim.save();const raw=sim.savedRaw;
+ assert.ok(api.execute({type:'setActive',buildingId:middle.id,active:false}).ok);
+ assert.equal(service(),null,'warm disconnected network');
+ assert.ok(p.loadOnce(raw));
+ assert.equal(v.wait,elapsed,'connected saved task retains prior work despite stale disconnected cache');
+ assert.equal(v.irrigationSourceId,key);assert.ok(service()?.viaChannel);
+ const broken=JSON.parse(raw);broken.buildings.find(b=>b.id===middle.id).active=false;
+ // Explicitly keep the cycle record while its saved connection is disabled.
+ assert.ok(p.loadOnce(JSON.stringify(broken)));
+ assert.equal(sim.villagers[0].wait,0);assert.equal(sim.villagers[0].irrigationSourceId,undefined);
+ assert.equal(service(),null,'saved disconnected layout cancels lock despite warm connected cache');
+ }
+});
+
 check('D3 水车+水渠执行：河岸水车经渠道送水至半径6外农田，按8秒完成灌溉', () => {
   const { sim } = bootF4(2027);
   const bank = findRiverbank(sim);
