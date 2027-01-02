@@ -153,12 +153,23 @@ function clearIrrigationLock(v){
  delete v.irrigationSourceId;delete v.irrigationSourceType;delete v.irrigationBaseSeconds;delete v.irrigationEffectiveSeconds;
 }
 // 锁定来源后，只有“同一来源仍有效并覆盖该田”才继续；换更优来源不中途漂移，原来源失效则取消重来。
+// 已锁定的 effectiveWorkSeconds 是不可变任务契约：此后工具覆盖率/个人节拍变化不重算本次工时。
 function irrigationLockStillValid(v,b){
  if(!v||v.farmAction!=='irrigate'||v.irrigationSourceId==null)return false;
  const w=irrigationSourceById(v.irrigationSourceId);
  if(!w)return false;
  const service=irrigationSourceService(w,b,{v});
  return !!service&&service.sourceType===v.irrigationSourceType&&service.baseWorkSeconds===v.irrigationBaseSeconds;
+}
+function irrigationLockedInterval(v){
+ if(!v)return null;
+ if(Number.isFinite(v.irrigationEffectiveSeconds)&&v.irrigationEffectiveSeconds>0)return v.irrigationEffectiveSeconds;
+ if(Number.isFinite(v.irrigationBaseSeconds)&&v.irrigationBaseSeconds>0&&typeof irrigationActionDuration==='function'){
+  const locked=+irrigationActionDuration(v,v.irrigationBaseSeconds).toFixed(4);
+  v.irrigationEffectiveSeconds=locked;
+  return locked;
+ }
+ return null;
 }
 function irrigationYieldMult(crop){
  return crop&&crop.irrigated===true?IRRIGATION_YIELD_MULT:1;
@@ -371,6 +382,7 @@ p2.irrigation={
  lockIrrigationTask,
  clearIrrigationLock,
  irrigationLockStillValid,
+ irrigationLockedInterval,
  fieldAction,
  fieldHasIrrigation,
  wellCoversField,

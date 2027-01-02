@@ -342,7 +342,7 @@ check('I12 检查器与 HUD 使用相同的覆盖，待灌数仅统计合格夏�
 });
 
 // ── 供水层 Stage A：服务描述 / 稳定选源 / 任务锁源 / 周期与快照持久化 ──
-function serviceFixture() {
+function serviceFixture(opts = {}) {
   const a = boot(37);
   const { sim } = a;
   sim.seedBuild('well', 2, 1); const well = sim.buildings.at(-1);
@@ -350,7 +350,7 @@ function serviceFixture() {
   plot.sown = [{ id: 'barley', batchId: 7001, heat: 0, start: sim.gameTime, duration: 90 }];
   plot.sownYears = [sim.year];
   sim.setSeasonForWorkTest(1); sim.setSeasonTimeForWorkTest(0);
-  Object.assign(sim.resources, { happiness: 100, tools: 10, toolWear: 0, autoFarm: false });
+  Object.assign(sim.resources, { happiness: 100, tools: opts.tools ?? 10, toolWear: 0, autoFarm: false });
   const v = sim.villagers[0];
   for (const b of sim.buildings) b.workers = [];
   for (const actor of sim.villagers) Object.assign(actor, { state: 'idle', job: null, path: [], retryAt: 0, readyAt: actor === v ? 0 : 10000 });
@@ -1122,6 +1122,72 @@ check('D3 水车+水渠执行：河岸水车经渠道送水至半径6外农田�
   while (!plot.sown[0].irrigated && ticks < 400) { tick({ sim }); t += DT; ticks++; }
   assert.equal(plot.sown[0].irrigated, true);
   assert.ok(Math.abs(t - 8) <= 0.11, `channel waterwheel irrigation ~8s, got ${t.toFixed(2)}`);
+});
+
+check('A1a 任务契约工时：50% 时工具覆盖变化不重算剩余工时，热快照也恢复锁定契约', () => {
+  const { a, sim, plot, v, tick } = serviceFixture();
+  assert.equal(v.irrigationEffectiveSeconds, 12, 'full tools locks 12s at assignment');
+  tick(a, 120); // 6s = 50%
+  assert.ok(Math.abs(v.wait - 6) <= 0.11, `half progress ~6s, got ${v.wait}`);
+  sim.resources.tools = 0;
+  const recomputed = sim.experimentProbe.irrigationServiceFor(plot, { v });
+  assert.ok(recomputed && Math.abs(recomputed.effectiveWorkSeconds - 20) < 0.05, 'new task would recompute to 20s');
+  assert.equal(v.irrigationEffectiveSeconds, 12, 'active task keeps locked 12s contract');
+  const record = sim.experimentProbe.captureProductionCycle(v);
+  assert.equal(record.irrigationEffectiveSeconds, 12, 'cycle snapshot records locked effective seconds');
+  const hot = a.snapshot.capture();
+  const b = boot(37);
+  assert.ok(b.snapshot.restore(hot).ok);
+  const bv = b.sim.villagers[0], bp = b.sim.buildings.find(x => x.id === plot.id);
+  assert.equal(bv.irrigationEffectiveSeconds, 12, 'hot snapshot restores locked effective seconds');
+  assert.equal(bv.wait, v.wait);
+  let elapsed = 6, guard = 0;
+  const bTick = () => {
+    b.sim.stepVillagers(DT);
+    b.sim.setTimeForWorkTest(b.sim.gameTime + DT);
+    b.sim.setSeasonTimeForWorkTest(b.sim.seasonTime + DT);
+  };
+  while ((!plot.sown[0].irrigated || !bp.sown?.[0]?.irrigated) && guard < 400) { tick(a); bTick(); elapsed += DT; guard++; }
+  assert.equal(plot.sown[0].irrigated, true);
+  assert.equal(bp.sown[0].irrigated, true, 'snapshot branch finishes with same contract');
+  assert.ok(Math.abs(elapsed - 12) <= 0.12, `total stays ~12s after tool drop, got ${elapsed}`);
+  assert.ok(Math.abs(b.sim.resources.toolWear - sim.resources.toolWear) < 1e-9, 'snapshot branch matches wear');
+  // 反向负控：低覆盖时锁定 20s，中途恢复满工具也不得加速本次任务
+  const low = serviceFixture({ tools: 0 });
+  assert.ok(Math.abs(low.v.irrigationEffectiveSeconds - 20) < 0.05, 'bare hands locks ~20s');
+  low.tick(low.a, 120);
+  assert.ok(Math.abs(low.v.wait - 6) <= 0.11);
+  low.sim.resources.tools = 10;
+  const faster = low.sim.experimentProbe.irrigationServiceFor(low.plot, { v: low.v });
+  assert.ok(faster && Math.abs(faster.effectiveWorkSeconds - 12) < 0.05, 'new task would recompute to 12s');
+  assert.ok(Math.abs(low.v.irrigationEffectiveSeconds - 20) < 0.05, 'active low-coverage contract stays ~20s');
+  let lowElapsed = 6, lowGuard = 0;
+  while (!low.plot.sown[0].irrigated && lowGuard < 600) { low.tick(low.a); lowElapsed += DT; lowGuard++; }
+  assert.equal(low.plot.sown[0].irrigated, true);
+  assert.ok(Math.abs(lowElapsed - 20) <= 0.16, `total stays ~20s after tool gain, got ${lowElapsed}`);
+});
+
+check('A1b 来源锁负控：50% 时关闭原水车，即使旁边水井仍有效也不自动接管，新任务才改用井', () => {
+  const { a, sim, ww, plot, v, tick, assign } = waterwheelFixture();
+  sim.seedBuild('well', plot.x, plot.z - 2);
+  assert.ok(sim.buildings.some(b => b.type === 'well' && b.id !== ww.id), 'second valid source exists');
+  assert.equal(sim.p2.irrigation.irrigationServiceFor(plot).sourceType, 'waterwheel');
+  assign();
+  assert.equal(v.irrigationSourceType, 'waterwheel');
+  assert.equal(v.irrigationEffectiveSeconds, 8);
+  tick(a, 80); // 4s of 8s = 50%
+  assert.ok(Math.abs(v.wait - 4) <= 0.11, `half progress ~4s, got ${v.wait}`);
+  ww.active = false;
+  tick(a, 1);
+  assert.equal(v.job, null, 'locked source loss cancels task');
+  assert.equal(v.wait, 0, 'progress reset to zero');
+  assert.equal(v.irrigationSourceId, undefined, 'lock cleared');
+  assert.notEqual(plot.sown[0].irrigated, true, 'no auto handover to second source');
+  assert.equal(sim.p2.irrigation.irrigationServiceFor(plot).sourceType, 'well', 'well remains a valid next source');
+  assign();
+  assert.equal(v.irrigationSourceType, 'well');
+  assert.equal(v.irrigationBaseSeconds, 12);
+  assert.equal(v.irrigationEffectiveSeconds, 12);
 });
 
 console.log(`AGRICULTURE-IRRIGATION ${passed} passed`);
