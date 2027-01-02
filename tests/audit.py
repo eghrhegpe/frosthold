@@ -710,10 +710,20 @@ def scenario_staff(pw, url):
     if page.locator('.productionRow').count() == 0 and page.locator('#toolMore').is_visible():
         page.click('#toolMore'); page.wait_for_timeout(150)
     clicks = 0
-    while True:
-        btn = page.locator('.productionRow:has-text("单格耕地") button:has-text("暂停")')
-        if btn.count() == 0 or clicks >= 20: break
-        btn.first.click(); page.wait_for_timeout(80); clicks += 1
+    while clicks < 20:
+        rows = page.locator('.productionRow:has-text("单格耕地")')
+        target = None
+        for i in range(rows.count()):
+            row = rows.nth(i)
+            if "已暂停" not in row.inner_text():
+                target = row.locator('[data-production-detail]')
+                break
+        if target is None or target.count() == 0: break
+        target.click(); page.wait_for_timeout(100)
+        page.click('#inspectTabSettings'); page.wait_for_timeout(80)
+        page.click('#siteToggle'); page.wait_for_timeout(80)
+        page.click('#inspectBack'); page.wait_for_timeout(100)
+        clicks += 1
     page.evaluate("() => window.__frost.fast(10)")
     s3 = page.evaluate("() => window.__frost.snapshot()")
     farmers3 = [v for v in s3["villagers"] if v["job"] == "plot"]

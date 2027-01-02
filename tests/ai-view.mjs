@@ -1,7 +1,7 @@
 // AI 决策视图契约：压缩视图只从公开 GameAPI 派生，不丢决策关键字段、不含重复 fieldCells。
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
-import { compactView, compactViewWithRaw, compactLegalActions, viewStats } from '../experiments/ai-view.mjs';
+import { compactView, compactViewWithRaw, compactLegalActions, expandBuildEffects, viewStats } from '../experiments/ai-view.mjs';
 
 const rawOf = api => api.observe();
 function completedFixture(seed = 11, { plots = 0, wood = 0, stone = 0, food = 0 } = {}) {
@@ -81,21 +81,28 @@ test('AV3 动作后视图反映施工/完工，动作目录保持可执行语义
 test('AV4 compactLegalActions 与原始等价且更小', () => {
   const { api } = completedFixture(11, { plots: 3 });
   const raw = api.legalActions({ sites: false });
-  const c = compactLegalActions(api, { sites: false });
+  const c = JSON.parse(JSON.stringify(compactLegalActions(api, { sites: false })));
   const rawBuilds = raw.actions.filter(a => a.type === 'build');
   assert.equal(c.builds.length, rawBuilds.length);
   for (const a of rawBuilds) {
     const b = c.builds.find(x => x.building === a.building);
     assert.ok(b, '缺 build ' + a.building);
     assert.equal(b.allowed, a.allowed);
-    assert.deepEqual(b.reasons, a.reasons);
-    assert.deepEqual(b.cost, a.cost);
+    assert.deepEqual(b.reasons, Array.from(a.reasons));
+    assert.deepEqual(b.cost, { ...a.cost });
+    assert.deepEqual(expandBuildEffects(b.effects), { ...a.effects }, 'wire defaults must recover every build effect: '+a.building);
+    for(const k of ['funded','hasLegalSite','siteCount','label']) assert.equal(b[k],a[k]);
     assert.equal(b.shortage, a.shortage || '');
   }
   assert.equal(c.roles.length, raw.actions.filter(a => a.type === 'setRoleCap').length);
   assert.ok(c.advance && c.advance.stepSeconds > 0);
-  const ratio = JSON.stringify(raw).length / JSON.stringify(c).length;
-  assert.ok(ratio >= 2, '动作目录应明显变小，实际 ' + ratio.toFixed(2));
+  const r=JSON.stringify(raw),wire=JSON.stringify(c);
+  const ratio=r.length/wire.length, rawBytes=Buffer.byteLength(r), compactBytes=Buffer.byteLength(wire);
+  assert.ok(ratio>=2,'动作目录字符长度压缩比 '+ratio.toFixed(2));
+  assert.ok(rawBytes/compactBytes>=2,'动作目录 UTF-8 字节压缩比 '+(rawBytes/compactBytes).toFixed(2));
+  console.log('LEGAL VIEW SIZE '+JSON.stringify({rawChars:r.length,compactChars:wire.length,rawBytes,compactBytes}));
+  const future=compactLegalActions({legalActions:()=>({time:0,actions:[{type:'build',effects:{jobs:0,beds:2,annualFoodDemandDelta:0,futureBonus:0,penalty:-1}}]})});
+  assert.deepEqual(future.builds[0].effects,{beds:2,futureBonus:0,penalty:-1},'unknown/negative effects are never stripped');
 });
 
 test('AV5 paired observation and explanation match separate public reads, with one real projection', () => {

@@ -163,15 +163,17 @@ p2.jobs.blacksmith={
 // ── 倍率与周期后损耗 ────────────────────────────────────────────────────────────────
 // 非工具产量因素共享一处；它们只改变“每批结算量”，不再混入工具倍率。
 // 所有非服务生产工种（含农田、狩猎、铁匠、水磨/手磨、裁缝、面包房）的工具都只改工时。
-function applyNonToolYieldFactors(v,b,mult=1){
+function workerYieldMult(v){
+  let mult=1;
   if(typeof schoolYieldFactor==='function')mult*=schoolYieldFactor(v);
   if(typeof marketYieldFactor==='function')mult*=marketYieldFactor(v);
-  if(typeof frostYieldFactor==='function')mult*=frostYieldFactor(v,b);
   return mult;
 }
 // 兼容旧调用名：历史 yieldMult 曾把工具倍率乘在产量上；现与 nonToolYieldMult 等价。
-// 新生产代码应直接调用 nonToolYieldMult/fieldYieldMult，明确不含工具。
-p2.nonToolYieldMult=function(v,b){return applyNonToolYieldFactors(v,b)};
+// 旧收割夹具保留消费畦霜标的行为；正式单畦金额统一走只读 fieldHarvestAmount。
+p2.nonToolYieldMult=function(v,b){
+  return workerYieldMult(v)*(b&&isField(b)&&v?.bed!=null?1-consumeFieldFrostLoss(b,v.bed):1);
+};
 p2.yieldMult=p2.nonToolYieldMult;
 p2.fieldYieldMult=p2.nonToolYieldMult;
 p2.afterCycle=(v,b,wear=0,action=null)=>{

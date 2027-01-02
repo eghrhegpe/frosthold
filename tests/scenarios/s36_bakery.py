@@ -242,7 +242,8 @@ def scenario(pw, url):
           all(k in dom["detail"] for k in ("每批消耗 2 面粉 + 1 木柴烘焙 3 面包", "可用面粉 0", "原粮 44", "面包 6", "即食谷物目标 48", "累计出炉 15 面包", "已耗面粉 10 / 木柴 5"))
           and dom["overviewLine"] is not None and "面粉 0.0" in dom["overviewLine"] and "原粮 44.0 + 面包 6.0 = 即食谷物 50.0" in dom["overviewLine"]
           and "目标 48.0" in dom["overviewLine"] and "累计面包出炉 15" in dom["overviewLine"]
-          and dom["overviewBakeryRow"] is not None and dom["prodRow"] is not None and "累计出炉 15 面包" in (dom["prodRow"] or ""),
+          and dom["overviewBakeryRow"] is not None and dom["prodRow"] is not None
+          and all(k in (dom["prodRow"] or "") for k in ("生产目标", "当前库存", "在途任务", "生产诊断", "即食谷物")),
           dom)
 
     # ---- S36.6 真实游戏内截图（移动到面包房旁，显示检视面板） -------------------------------------

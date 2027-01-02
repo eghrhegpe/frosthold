@@ -17,7 +17,6 @@ export function instrumentLaborSource(s) {
  actor=once(actor,'   if(!routeOpen(v))rerouteTrip(v);','   if(!routeOpen(v)){__blocked=true;rerouteTrip(v);}','existing route failure branch');
  actor=once(actor,"     if(!v.job){v.state='idle';continue}","     if(!v.job){v.state='idle';continue}",'existing no-job guard');
  actor=once(actor,'if(productionStockStopped(v.job)||((v.job.type===\'mill\'||v.job.type===\'hall\')&&!jobLimit(v.job))){releaseVillager(v);continue}',"if(productionStockStopped(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){__workCancelled=true;releaseVillager(v);continue}",'production stock stop');
- actor=once(actor,'     const b=v.job;\n     const crop=b.sown[v.bed];\n     // 五层农业·产量加法：基础 + 灌溉增量 + 地力增量，最后乘现有非工具产量因子（不新增乘数链）。\n     const amount=+(fieldYieldRawAmount(b,crop)*p2.fieldYieldMult(v,b)).toFixed(2);\n     b.sown[v.bed]=null;','     const b=v.job;\n     const crop=b.sown[v.bed];\n     // 五层农业·产量加法：基础 + 灌溉增量 + 地力增量，最后乘现有非工具产量因子（不新增乘数链）。\n     const amount=+(fieldYieldRawAmount(b,crop)*p2.fieldYieldMult(v,b)).toFixed(2);\n     __laborProbe.beforeHarvest(v,b,v.bed,b.sown[v.bed]);\n     b.sown[v.bed]=null;','actual harvest source');
  actor=once(actor,'  const tile=grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)];','  }finally{__laborProbe.actorEnd(v,__measurement,__blocked,__workCancelled);}\n  const tile=grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)];','one outcome even on continue');
  actor=once(actor,marker,' __laborProbe.endActors();\n'+marker,'actor end');
  s=s.slice(0,start)+actor+s.slice(end+marker.length);
@@ -55,7 +54,7 @@ function classify(token,blocked,cancelled,failed) {
  return 'other';
 }
 export function makeLaborLedger({recipeObserver=observeJob,sourceObserver=null,onActorTime=null}={}) {
- const periods=[],events=[],identities=new WeakMap(),actors=new Map(),harvest=new WeakMap();
+ const periods=[],events=[],identities=new WeakMap(),actors=new Map();
  let actorSeq=0,sequence=0,sim,active=null,tick=null,fuelBefore=0,heatDemand=0,period=null;
  const initialLots=new Set(), producedLots=new Set();
  const fail=(condition,message)=>assert.ok(condition,message);
@@ -111,6 +110,11 @@ export function makeLaborLedger({recipeObserver=observeJob,sourceObserver=null,o
    fail(tick&&tick.seen&&!tick.seen.has(v)&&!active,'duplicate actor step');
    tick.seen.add(v);const job=v.job,lot=v.lot;
    const token={v,ready,state:v.state,job,lot,x:v.x,z:v.z,role:roleOf(v,v.state,job,lot),retry:v.state==='idle'&&(v.retryAt||0)>sim.gameTime&&!!v.lastBlockReason,wander:v.state==='idle'&&!!v.wandering,pickupYoung:!!lot&&sim.gameTime-lot.since<.75,failed:false};
+   // A successful harvest may retask the worker before dropGoods is called. Keep
+   // the opening bed and its crop, never the mutable worker's post-drop assignment.
+   if(token.state==='working'&&token.role==='farm'){
+    token.fieldBed=v.bed;token.fieldCrop=job.sown?.[v.bed];
+   }
    token.sourceAudit=sourceObserver?.begin(sim,v,token)??null;
    // Receipts clear/mutate the lot before actorEnd: retain the original input recipient.
    if(onActorTime)token.inputBuilding=lot?.dest??lot?.mill;
@@ -138,10 +142,18 @@ export function makeLaborLedger({recipeObserver=observeJob,sourceObserver=null,o
    period.minFood=Math.min(period.minFood,sim.resources.food);period.minHealth=Math.min(period.minHealth,sim.resources.health);period.minPopulation=Math.min(period.minPopulation,sim.villagers.length);period.minPhysicalFuel=Math.min(period.minPhysicalFuel,currentFuel(sim.resources,sim.buildings));
    if(year!==tick.year||season!==tick.season)closePeriod();tick=null;
   },
-  beforeHarvest(v,b,bed,crop){harvest.set(v,{buildingId:b.id,bed,batchId:crop?.batchId??null,crop:crop?.id??'barley',heat:crop?.heat??null});},
   drop(v,b,sourceJob,created,args){
    fail(created.length===1,'dropGoods must create one unique lot');
-   const l=created[0],crop=harvest.get(v);if(crop)harvest.delete(v);fail(!initialLots.has(l.id)&&!producedLots.has(l.id),'duplicate produced lot ID');producedLots.add(l.id);
+   const l=created[0];let crop=null;
+   // Link a real field output to its consumed crop. Clearing a construction
+   // footprint can also drop goods from a field building, but is not a harvest.
+   if(!args[3]&&(b?.type==='plot'||b?.type==='farm')){
+    const t=active;fail(t?.v===v&&t.job===b&&t.fieldCrop&&b.sown?.[t.fieldBed]==null,
+     'field output without a consumed crop on the active actor/bed');
+    const c=t.fieldCrop;crop={buildingId:b.id,bed:t.fieldBed,batchId:c.batchId??null,crop:c.id??'barley',heat:c.heat??null};
+    t.fieldCrop=null; // A second lot for this cut is not another harvest.
+   }
+   fail(!initialLots.has(l.id)&&!producedLots.has(l.id),'duplicate produced lot ID');producedLots.add(l.id);
    const role=crop?'farm':args[3]?'clearing':b?.type??sourceJob?.type??'quarry';
    // Actual new lots only. These quantities are gross and must not be added to recipe net deltas.
    increment(period.commodityProduction,role+':'+l.kind+':'+(l.foodKind||''),l.amount);

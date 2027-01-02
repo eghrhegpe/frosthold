@@ -130,12 +130,28 @@ check('F4.T8 territory expansion: four-neighbour unlock opens placement and reso
  const far=api.execute({type:'unlockTerritory',tx:1,tz:1});assert.equal(far.ok,false);assert.equal(far.code,'notAdjacent');
  const bad=api.execute({type:'unlockTerritory',tx:2,tz:0});assert.equal(bad.ok,false);assert.equal(bad.code,'outOfBounds');
  assert.equal(api.revision(),v0);same(api.sites('house',sim.grid.length),sites0);
+ const roadPt={x:33,z:26};
+ const roadBefore=b.snapshot.capture();
+ for(const stone of [false,true]){
+  const preview=api.roadPath(roadPt,roadPt,{stone});
+  assert.equal(preview.ok,false);assert.match(preview.why,/不在当前领土范围内/);
+  const path=api.execute({type:'planRoad',from:roadPt,to:roadPt,stone});
+  const cells=api.execute({type:'planRoad',cells:[roadPt],stone});
+  assert.equal(path.ok,false);assert.equal(cells.ok,false);
+  assert.equal(path.error,preview.why);assert.equal(cells.error,preview.why);
+ }
+ assert.ok(b.snapshot.compare(roadBefore,b.snapshot.capture()).equal,'denied foreign road is a pure refusal');
  same(coords(actions(api)),t0.unlockable);
  const r=api.execute(chosen);assert.equal(r.ok,true);assert.equal(r.result.ownedCount,5);assert.equal(r.result.ownedCells,605);
  assert.equal(sim.resources.wood,woodBefore);assert.equal(sim.resources.stone,stoneBefore);assert.equal(api.observe().population.count,popBefore);
  const t1=api.observe().territory;
  same(t1.owned,t0.owned.concat([[1,0]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]));assert.equal(t1.unlockable.length,8);
  assert.equal(sim.placeBlockReason('house',13,2,0),'');
+ for(const stone of [false,true]){
+  const preview=api.roadPath(roadPt,roadPt,{stone});
+  same(preview.path,[[roadPt.x,roadPt.z]]);
+  assert.doesNotMatch(preview.why,/不在当前领土范围内/);
+ }
  const a1=api.openingAudit({workers:2,workShare:.6});
  assert.equal(a1.geography.ownedCells,605);assert.ok(a1.geography.forestTrees>a0.geography.forestTrees);
  assert.ok(a1.sites.housing.candidateAnchors>a0.sites.housing.candidateAnchors);

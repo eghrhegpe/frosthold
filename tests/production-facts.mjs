@@ -4,7 +4,7 @@ import {BALANCE} from './balance-contracts.mjs';
 import {fixtureSite,prepositionWorkshopWorker,watchWorkshopBatch} from './workshop-batch-fixture.mjs';
 let passed=0,total=0;
 function check(name,fn){total++;try{fn();passed++;console.log('PASS '+name)}catch(e){console.error('FAIL '+name+' '+e.message);process.exitCode=1}}
-const probe=`globalThis.__experimentProbe={buildingInfo,siteStatTiles,siteFacts,stockReached,flourBufferTarget,flourCommitted,jobLimit,industryResourceSupply,buildingInputIncoming,buildingInputStock,productionTargets};`;
+const probe=`globalThis.__experimentProbe={buildingInfo,siteStatTiles,siteFacts,stockReached,flourBufferTarget,flourCommitted,jobLimit,industryResourceSupply,buildingInputIncoming,buildingInputStock,productionTargets,productionObjectModel,lotLifecycleSummary,dropGoods,reserveLot,collectLot};`;
 function world(seed,options={}){
  const h=bootGame(seed,{tutorial:false,...options,experimentPatch:probe});
  return {...h,p:h.sim.experimentProbe,act(a){const r=h.api.execute(a);assert.ok(r.ok,JSON.stringify(r));return r},adv(t){assert.ok(h.api.advance(t).ok)}};
@@ -96,6 +96,28 @@ function world(seed,options={}){
   assert.ok(p.jobLimit(mill)>0);assert.ok(!m.blockers.some(x=>x.code==='flourBufferFull'));
   assert.equal(hh.building.jobLimit,0);assert.ok(hh.blockers.some(x=>x.code==='flourBufferFull'||x.code==='noMillableGrain'));
   assert.match(p.buildingInfo(mill).state,/等待派工|工作中|前往岗位/);
+  // One physical batch, three real transport states; presentation must not
+  // count known incoming bread as edible stock, or lose an assigned pickup.
+  const g=world(11),q=g.p,ss=g.sim;
+  const [bx,bz,br]=g.api.sites('bakery',1)[0];ss.seedBuild('bakery',bx,bz,br);
+  const b=ss.buildings.at(-1),v=ss.villagers[0];
+  ss.resources.foodTypes.grain=3;ss.resources.foodTypes.bread=1;
+  q.dropGoods(v,b,'food',3,0,false,true,'bread');const lot=ss.groundLots.at(-1);
+  const read=(label,stage)=>{
+   const before=g.snapshot.capture(),m=q.productionObjectModel(b),t=q.productionTargets().bakery,lifecycle=q.lotLifecycleSummary([lot]);
+   assert.equal(lifecycle.pending.lots,1);assert.equal(lifecycle.pending.amount,3);
+   for(const k of ['waitingPickup','toPickup','carrying']){assert.equal(lifecycle[k].lots,k===stage?1:0);assert.equal(lifecycle[k].amount,k===stage?3:0);}
+   assert.equal(m.transit.value,'1');assert.ok(m.transit.sub.includes(label),m.transit.sub);
+   assert.equal(m.current.value,'4');assert.match(m.current.sub,/待入库面包 3/);
+   const tile=q.siteStatTiles(b)[2];assert.equal(tile.value,'4');assert.match(tile.sub,/待入库面包 3/);
+   assert.equal(t.stock,4);assert.equal(t.pending,3);assert.equal(t.target,48);
+   assert.ok(g.snapshot.compare(before,g.snapshot.capture()).equal,'summary and inspector are pure reads');
+  };
+  read('成品待认领 1 批','waitingPickup');
+  assert.ok(q.reserveLot(v,lot,[{x:lot.x,z:lot.z}]));
+  read('待提货 1 批','toPickup');
+  lot.since-=1;q.collectLot(v);assert.equal(v.carry,'food');
+  read('搬运中 1 批','carrying');
  });
 }
 {

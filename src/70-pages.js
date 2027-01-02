@@ -33,8 +33,16 @@ function restoreTerritoryLandScroll(){
 }
 function managedCard(){
  if(!managedBuilding||activePage!=='build')return null;
- const head=managedBuilding.region?.[0]||managedBuilding;
- return $('pageContent').querySelector('[data-inspect="'+buildings.indexOf(head)+'"]')?.closest('.listCard');
+ const head=managedBuilding.region?.[0]||managedBuilding,idx=buildings.indexOf(head),content=$('pageContent');
+ return content.querySelector('[data-production-row="'+idx+'"]')?.closest('.listCard')
+  || content.querySelector('[data-inspect="'+idx+'"]')?.closest('.listCard');
+}
+function openProductionDetail(b){
+ if(!b)return;
+ inspect(b);
+ setInspectReturn('build');
+ if(typeof viewAt==='function')viewAt(b.x,b.z);
+ message('已打开：'+buildingDefs[b.type].label+' 生产管理');
 }
 // R5 UI 降噪：长诊断默认折叠。只保留内存态，不写 resources/localStorage/存档；
 // 1Hz 自动重渲染后按 data-fold 恢复展开状态。
@@ -243,18 +251,22 @@ function renderPage(){
   const wellbeing=p2.wellbeing.targets(),mood=p2.wellbeing.mood();
   content.innerHTML=`<div class="pageActions">${lesson?lessonButton('tab:plan','五年挑战'):lessonButton('enter','附加五年挑战任务')}${pageButton('经济趋势 · 原粮/面粉/面包','page:economy')}</div>${lowFood}${lowHealth}${lowFirewood}${spatialAlert}<div class="statGrid"><div class="statCard"><b>${villagers.length}/${cap}</b><small>人口 / 住房容量 · 已入住 ${totalOccupied()}/${cap}${resources.homeHousesInferred?' · 旧档推断归属':''}</small></div><div class="statCard"><b>${completed}</b><small>已完工建筑</small></div><div class="statCard"><b>${constructing}</b><small>施工中</small></div><div class="statCard"><b>${Math.floor(resources.food)}</b><small>当前食物库存 · 上限 ${foodCap()} · ${foodCoverageText()}</small></div><div class="statCard"><b>${Math.round(resources.health??85)}</b><small>健康 · 营养 ${wellbeing.nutritionPct}%${wellbeing.starving?' · 断粮':''}</small></div><div class="statCard"><b>${Math.round(mood.value)}</b><small>幸福 · ${mood.low?'摸鱼中':'正常'}（工作间隔 ${mood.interval} 秒）</small></div></div>${goalGuideHtml()}${goalBlockersHtml()}<div class="pageSection">开局版本：${strictFrontierEnabled()?'零库存开局 · 首座营地一次性免木':'历史开局 · 保留已有物资和建筑'}；实体材料：每棵成树/每块可见岩石 1 单位</div><div class="pageSection" data-overview-row="stock">全村库存 · 已入库 ${Math.floor(industrialStockTotal('wood'))} 木材（可支用 ${productionNumber(woodPolicy.available())}；施工预留 ${productionNumber(reservedWood())}；玩家保留 ${productionNumber(woodPolicy.playerReserve())}） / ${Math.floor(resources.food)} 即食口粮（原粮 ${totalGrain().toFixed(1)} · 面包 ${Math.max(0,Number(resources.foodTypes?.bread)||0).toFixed(1)}） / ${totalFlour().toFixed(1)} 面粉（非即食） / ${Math.floor(industrialStockTotal('stone'))} 石料 / ${Math.floor(resources.firewood??0)} 木柴</div>${p2.overviewExtraHtml()}<div class="pageSection">当季：${['春','夏','秋','冬'][seasonIndex]}</div><div class="listCard"><div><b>实际交付累计</b><small>木材 ${Math.round(deliveries.wood*10)/10} · 即食食物（原粮另列） ${Math.round(deliveries.food*10)/10} · 原粮 ${Math.round((deliveries.rawGrain||0)*10)/10} · 面粉 ${Math.round((deliveries.flour||0)*10)/10} · 石料 ${deliveries.stone||0} · 木柴 ${Math.round((deliveries.firewood||0)*10)/10}；村民必须携带物资送达堆场或粮仓才会增加库存。</small></div><span class="tag">运输中可见</span></div><div class="pageSection">生产与建设</div>${buildings.map((b,i)=>!groupHead(b)?'':`<div class="listCard"><div><b>${buildingDefs[b.type].label}</b><small>${b.progress<1?`运料 ${Math.floor(b.materialsDelivered||0)}/${b.materialsRequired||0} · 施工 ${Math.floor(b.progress*100)}%`:b.region?`连片 ${b.region.length} 格 · 每格收获基准 ${cropDefinitions.barley.yield} 粮`:b.type==='farm'?`每畦收获基准 ${cropDefinitions.barley.yield} 粮`:b.type==='house'?`${resolveBuilding(b.type,houseVariant(b)).definition.desc} · 入住 ${b.occupants||0}/${houseCapacity(b)}${(b.occupants||0)>=houseCapacity(b)?'（已满）':''}`:buildingDefs[b.type].desc}</small></div><button data-inspect="${i}">查看</button></div>`).join('')}<div class="pageSection">快捷操作</div><div class="pageActions">${pageButton('建筑管理','page:build')}${pageButton('整理土地','page:land',true)}</div>${worldsOverviewHtml()}<div class="pageSection">显示设置</div><div class="listCard"><div><b>作物显示</b><small>隐藏麦株后，生长与收获照常进行。</small></div><button data-action="work:crops" aria-pressed="${workOptions.crops}">${workOptions.crops?'已开启':'已关闭'}</button></div><div class="listCard"><div><b>露天堆场点阵</b><small>按库存显示木材、食物、石料。隐藏后仍可交货。</small></div><button data-action="work:grid" aria-pressed="${workOptions.grid}">${workOptions.grid?'已开启':'已关闭'}</button></div>`; }else if(activePage==='build'){
   const productive=buildings.filter(b=>groupHead(b)&&p2.isProductive(b.type));
-  const clearingIndex=indexSiteClearing();
-  const productionRows=productive.map(b=>{
-   const idx=buildings.indexOf(b),{state,site,crew,target,meta,detail,progress}=buildingInfo(b,clearingIndex);
-   const subtitle=site?meta:`派工 ${crew.length} / ${target} · 优先级 ${b.priority||1}`;
-   const ratio=site?progress:Math.min(1,crew.length/Math.max(1,target));
-   return `<div class="listCard productionRow"><div>
-    <b>${buildingDefs[b.type].label} · ${state}</b><small>${subtitle}</small>
-    ${ratio==null?'':`<div class="meter"><i style="width:${ratio*100}%"></i></div>`}
-    <small style="white-space:pre-line">${detail}</small></div>
-    <div class="rowActions"><button data-action="toggle:${idx}">${b.active===false?'启用':'暂停'}</button><button data-action="priority:${idx}">优先级＋</button><button data-inspect="${idx}"${!site&&b.type==='lumber'?' data-forestry':''}>${!site&&b.type==='lumber'?'林业作业':'定位'}</button></div></div>`}).join('');
-  content.innerHTML=`<div class="pageSection">生产建筑管理 · ${productive.length} 座</div>${productionRows||'<small>尚无生产建筑，先建造农田、护林小屋、劈柴场或采集小屋。</small>'}
-  <p class="pageSub">生产建筑按优先级招募空闲居民，暂停后会释放岗位。哨塔无需守卫，会自动射击靠近的狼群。</p><div class="pageSection">作业</div>
+  const productionModels=productive.map(b=>productionObjectModel(b)).filter(Boolean);
+  const typeCounts={};for(const b of productive)typeCounts[b.type]=(typeCounts[b.type]||0)+1;
+  const attention=productionModels.filter(m=>m.tone==='warn'||m.tone==='paused').length;
+  const running=productionModels.filter(m=>m.tone==='ok').length;
+  const productionRows=productionModels.map(m=>{
+   const label=m.label+(typeCounts[m.b.type]>1?' #'+(m.index+1):'');
+   const alertTone=m.tone==='warn'||m.tone==='paused';
+   const cells=m.chain.map((c,i)=>`<div class="productionCell${i===3&&alertTone?' is-alert':''}"><small>${siteOverviewEsc(c.label)}</small><b>${siteOverviewEsc(c.value)}</b>${c.sub?`<em>${siteOverviewEsc(c.sub)}</em>`:''}</div>`).join('');
+   return `<div class="listCard productionRow" data-production-row="${m.index}" data-production-tone="${m.tone}">
+    <div class="productionCard">
+     <div class="productionHead"><b>${siteOverviewEsc(label)}</b><span class="tag productionState" data-tone="${m.tone}">${siteOverviewEsc(m.state)}</span></div>
+     <div class="productionChain">${cells}</div>
+     <div class="productionFoot"><button type="button" data-production-detail="${m.index}">管理详情 ›</button></div>
+    </div></div>`}).join('');
+  content.innerHTML=`<div class="pageSection">生产设施概览 · ${productive.length} 座</div>${productionRows||'<small>尚无生产建筑，先建造农田、护林小屋、劈柴场或采集小屋。</small>'}
+  <p class="pageSub">运行 ${running} 座 · 需处理 ${attention} 座。摘要只显示生产目标、当前库存、在途任务与生产诊断；点「管理详情」进入单建筑管理，调整岗位、优先级、运行与停产线。</p><div class="pageSection">作业</div>
   <div class="listCard"><div><b>固定伐木岗（实验）</b><small>空闲时支援，完成差事后优先回岗。</small></div><button data-action="work:posts" aria-pressed="${!!workOptions.posts}">${workOptions.posts?'已开启':'已关闭'}</button></div>
   <div class="listCard"><div><b>自动搬运</b><small>空闲居民捡取地面物资，等待 6 秒后优先于普通生产。关闭后由生产者自运，清障物资仍会回收。待取 ${groundLots.filter(l=>!l.worker?.carry).length} 批 · 运输中 ${groundLots.filter(l=>l.worker?.carry).length} 批</small></div><button data-action="work:haul" aria-pressed="${workOptions.haul}">${workOptions.haul?'已开启':'生产者自运'}</button></div>
   <div class="listCard"><div><b>多点作业</b><small>农民沿田边换位，建筑工分阶段换位。走动耗时，关闭后完成当前移动。</small></div><button data-action="work:move" aria-pressed="${workOptions.move}">${workOptions.move?'已开启':'已关闭'}</button></div>
@@ -283,7 +295,7 @@ function renderPage(){
    const shortcut=document.createElement('div');shortcut.className='pageActions';shortcut.innerHTML='<button data-open-build-group="land">打开土地工具</button><button data-traffic-heat="1">'+(trafficHeatOn?'关闭交通热力':'交通热力')+'</button>';
    const stats=content.querySelector('.statGrid');if(stats)stats.after(shortcut);else content.prepend(shortcut);
   }
-  if(tools&&mobileToolDetails)managedCard()?.setAttribute('aria-current','true');
+  if(activePage==='build'&&managedBuilding)managedCard()?.setAttribute('aria-current','true');
  panel.classList.add('open');
 }
 function toggleWorkOption(key){
@@ -305,13 +317,23 @@ function scrollPageTo(el){
 const pagePanel=$('pagePanel');
 function closePage(){
  quickKey='';managedBuilding=null;
- if(territoryPreviewKey!=null){territoryPreviewKey=null;if(typeof territoryOverlay!=='undefined')territoryOverlayRevision++;}
+ clearTerritoryPreview();
  pagePanel.classList.remove('open');
  if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
  markNav('map');
 }
 mobileHUD.addEventListener('change',()=>{
- if(pagePanel.classList.contains('open')){quickKey='';renderPage();}
+ if(!pagePanel.classList.contains('open'))return;
+ const content=$('pageContent'),hadMobileDetail=!!content.querySelector('[data-mobile-territory-detail]');
+ quickKey='';
+ renderPage();
+ // Breakpoint changes rebuild a different layout (mobile manager/detail vs desktop inline),
+ // so start the new layout at the top; entering desktop from mobile detail focuses the preview card.
+ content.scrollTop=0;
+ if(hadMobileDetail&&territoryPreviewKey){
+  const previewCard=content.querySelector('[data-territory-preview]');
+  if(previewCard)scrollPageTo(previewCard);
+ }
 });
 // 地图是默认背景：面板打开时收起面板，否则退出放置/检查并回到地图交互。
 function returnToMap(){
@@ -323,8 +345,11 @@ function openManagementPage(page,item){
  closeInspect();
  if(mode!=='select')setMode('select');
  if(page==='economy'&&item)economyKey=item;
- if(page!=='land'&&territoryPreviewKey!=null){territoryPreviewKey=null;if(typeof territoryOverlay!=='undefined')territoryOverlayRevision++;}
- quickKey='';managedBuilding=null;activePage=page;mobileToolDetails=false;renderPage();resetPageScroll();
+ quickKey='';managedBuilding=null;activePage=page;mobileToolDetails=false;
+ if(page!=='land')clearTerritoryPreview();
+ renderPage();
+ if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
+ resetPageScroll();
 }
 function openQuickItem(key){
  if(activePage==='economy'){economyKey=key;renderPage();return;}
@@ -353,6 +378,20 @@ $('inspectManage').onclick=()=>{
   card.tabIndex=-1;
   card.focus({preventScroll:true});
  }
+};
+$('inspectBack').onclick=()=>{
+ const b=selected,back=inspectReturnPage;
+ setInspectReturn(null);
+ closeInspect();
+ if(back==='build'){
+  managedBuilding=b;activePage='build';mobileToolDetails=true;renderPage();
+  const card=managedCard();
+  if(card){
+   card.scrollIntoView({block:'center'});
+   card.tabIndex=-1;
+   card.focus({preventScroll:true});
+  }
+ }else if(back)openManagementPage(back);
 };
 $('pageContent').addEventListener('click',e=>{
   const openGroup=e.target.closest('[data-open-build-group]');
@@ -409,7 +448,7 @@ $('pageContent').addEventListener('toggle',e=>{
  const fold=e.target.closest&&e.target.closest('details.overview-fold');
  if(fold&&fold.dataset.fold)overviewFoldState[fold.dataset.fold]=fold.open;
 },true);
-$('pageContent').addEventListener('click',e=>{const heat=e.target.closest('[data-traffic-heat]'),m=e.target.closest('[data-mode]'),a=e.target.closest('[data-action]'),v=e.target.closest('[data-inspect]'),w=e.target.closest('[data-villager]'),cr=e.target.closest('[data-cancel-road]');if(heat){trafficHeatOn=!trafficHeatOn;refreshTrafficHeat();message(trafficHeatText());renderPage();return}if(m){setMode(m.dataset.mode);closePage();return}if(cr){const [x,z]=cr.dataset.cancelRoad.split(',').map(Number);if(cancelRoadJobAt(x,z))renderPage();return}if(v){const b=buildings[Number(v.dataset.inspect)];if(b){if(mobileHUD.matches||v.hasAttribute('data-forestry')){closePage();setMode('select')}inspect(b);viewAt(b.x,b.z);message('已定位：'+buildingDefs[b.type].label)}return}if(w){const vv=villagers[Number(w.dataset.villager)];if(vv){if(mobileHUD.matches){closePage();setMode('select')}closeInspect();$('inspectManage').hidden=true;$('rotateInspect').disabled=true;$('inspectTitle').textContent=villagerName(Number(w.dataset.villager))+' · 居民'+(Number(w.dataset.villager)+1);$('residentText').textContent=villagerLine(vv);$('demolish').disabled=true;$('inspect').style.display='block';viewAt(vv.x,vv.z);message('已定位居民：'+villagerName(Number(w.dataset.villager)))}return}if(a){const act=a.dataset.action;
+$('pageContent').addEventListener('click',e=>{const detail=e.target.closest('[data-production-detail]'),row=e.target.closest('[data-production-row]');if(detail||row&&!e.target.closest('button,a')){const idx=Number(detail?detail.dataset.productionDetail:row.dataset.productionRow);openProductionDetail(buildings[idx]);return}const heat=e.target.closest('[data-traffic-heat]'),m=e.target.closest('[data-mode]'),a=e.target.closest('[data-action]'),v=e.target.closest('[data-inspect]'),w=e.target.closest('[data-villager]'),cr=e.target.closest('[data-cancel-road]');if(heat){trafficHeatOn=!trafficHeatOn;refreshTrafficHeat();message(trafficHeatText());renderPage();return}if(m){setMode(m.dataset.mode);closePage();return}if(cr){const [x,z]=cr.dataset.cancelRoad.split(',').map(Number);if(cancelRoadJobAt(x,z))renderPage();return}if(v){const b=buildings[Number(v.dataset.inspect)];if(b){if(mobileHUD.matches||v.hasAttribute('data-forestry')){closePage();setMode('select')}inspect(b);viewAt(b.x,b.z);message('已定位：'+buildingDefs[b.type].label)}return}if(w){const vv=villagers[Number(w.dataset.villager)];if(vv){if(mobileHUD.matches){closePage();setMode('select')}closeInspect();$('inspectManage').hidden=true;$('rotateInspect').disabled=true;$('inspectTitle').textContent=villagerName(Number(w.dataset.villager))+' · 居民'+(Number(w.dataset.villager)+1);$('residentText').textContent=villagerLine(vv);$('demolish').disabled=true;$('inspect').style.display='block';viewAt(vv.x,vv.z);message('已定位居民：'+villagerName(Number(w.dataset.villager)))}return}if(a){const act=a.dataset.action;
  if(act==='mineral-map'){mineralMapOn=!mineralMapOn;setMode('select');closePage();if(mineralMapOn)message('地下矿产 · 金色石料 · 蓝色铁矿');return}
  if(act.startsWith('territory:preview:')){
   const [, ,tx,tz]=act.split(':');

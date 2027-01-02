@@ -1,4 +1,6 @@
-let siteView='',inspectTab='info';
+let siteView='',inspectTab='info',inspectReturnPage=null;
+function updateInspectBack(){const btn=$('inspectBack');if(btn)btn.hidden=!inspectReturnPage}
+function setInspectReturn(page){inspectReturnPage=page||null;updateInspectBack()}
 function siteFactParts(b,production=productionFacts(b),exterior=siteExteriorAccess(b)){
  const facts=siteBaseFacts(b,production);
  const diagnosis=buildingEconomyDiagnosis(b,production,exterior);
@@ -36,6 +38,82 @@ function siteOverviewModel(b){
  }
  return {tiles,detail:parts.facts[3],breakdown:null,receiving:null,diagnostics:parts.diagnostics,diagnosis,
   diagnosticsOpen:!!(exterior?.villageReachable===0||diagnosis?.category),hideMeta:false};
+}
+// 生产对象统一信息模型：生产目标 → 当前库存 → 在途任务 → 生产诊断。
+// 生产管理长列表和单建筑检查面板共用同一组只读事实；这里只组织展示，不改派工、库存或产量规则。
+function productionObjectModel(b){
+ const head=b?.region?.[0]??b;
+ if(!head)return null;
+ const type=head.type,def=buildingDefs[type]||{},idx=buildings.indexOf(head),info=buildingInfo(head);
+ const site=head.progress<1,paused=head.active===false;
+ const facts=site?null:productionFacts(head),exterior=siteExteriorAccess(head),diagnosis=site?null:buildingEconomyDiagnosis(head,facts,exterior);
+ const reason=facts?.reason||null,stop=facts?.stop||null,n=Math.floor,pn=productionNumber;
+ let goal,current,transit,diagValue,diagSub='',alert='',tone='ok';
+ if(site){
+  const work=getSiteWorkState(head),m=work.materials,pct=n(head.progress*100);
+  goal={label:'生产目标',value:'建成',sub:`施工进度 ${pct}%`};
+  current={label:'当前进度',value:`${pct}%`,sub:`木材送达 ${m.delivered}/${m.required}`};
+  transit={label:'在途任务',value:String(m.inTransit||0),sub:m.inTransit?'木材运输中':'无在途木材'};
+  diagValue=info.state;diagSub=info.detail;alert=info.state+' · '+info.detail;
+  tone=paused?'paused':(info.state==='主体施工'?'ok':'warn');
+ }else{
+  const tiles=siteStatTiles(head),key=siteStockKey(type);
+  const inputs=facts?.inputs||[],lotsIn=groundLots.filter(l=>l&&(l.dest===head||l.mill===head));
+  const outLots=isField(head)?fieldGroup(head).flatMap(fieldLots):fieldLots(head);
+  const out=lotLifecycleSummary(outLots);
+  const outWaiting=out.waitingPickup.lots,outPickup=out.toPickup.lots,outCarrying=out.carrying.lots;
+  const inIncoming=inputs.reduce((sum,e)=>sum+(Number(e.incoming)||0),0);
+  const inAssigned=inputs.reduce((sum,e)=>sum+(Number(e.assigned)||0),0);
+  const inCarried=inputs.reduce((sum,e)=>sum+(Number(e.carried)||0),0);
+  const taskCount=lotsIn.length+out.pending.lots,parts=[];
+  if(inputs.length){
+   if(inIncoming>0)parts.push(inputs.filter(e=>Number(e.incoming)>0).map(e=>`${e.label} ${pn(e.incoming)}`).join(' / ')+`（已认领 ${pn(inAssigned)} · 已提货 ${pn(inCarried)}）`);
+   else parts.push(inputs.map(e=>e.label).join('/')+'无在途原料');
+  }
+  if(out.pending.lots)parts.push([outWaiting&&`成品待认领 ${outWaiting} 批`,outPickup&&`待提货 ${outPickup} 批`,outCarrying&&`搬运中 ${outCarrying} 批`].filter(Boolean).join(' · '));
+  const transitSub=parts.join('；')||'无在途任务';
+  if(isField(head)){
+   const planted=tiles[0]||{value:'—',sub:''},ripe=tiles[1]||{value:'—',sub:''},phase=tiles[2]||{value:'—',sub:''};
+   goal={label:'生产目标',value:phase.value,sub:'已播 '+planted.value};
+   current={label:'当前产出',value:String(ripe.value),sub:ripe.sub||'格待收'};
+   const haul=fieldHaulStatus(fieldGroup(head));
+   transit={label:'在途任务',value:String(taskCount),sub:[haul?`待运 ${haul}`:'',outCarrying?`在途 ${outCarrying} 批`:''].filter(Boolean).join(' · ')||'无在途任务'};
+  }else if(type==='bakery'){
+   const t=productionTargets().bakery;
+   goal={label:'生产目标',value:pn(t.target),sub:'即食谷物'+(t.stock+t.pending+1e-7>=t.target?' · 已达标':'')};
+   current={label:'当前库存',value:String(pn(t.stock)),sub:`原粮 ${pn(resources.foodTypes?.grain||0)} + 面包 ${pn(t.bread)}`+(t.pending>0?` · 全村待入库面包 ${pn(t.pending)}`:'')};
+   transit={label:'在途任务',value:String(taskCount),sub:transitSub};
+  }else if(type==='tailor'){
+   goal={label:'生产目标',value:Math.round(p2ClothesCoverage()*100)+'%',sub:'衣物覆盖全村'};
+   current={label:'当前库存',value:String(n(resources.clothes)),sub:`皮革 ${n(resources.leather)} · 全村`};
+   transit={label:'在途任务',value:String(taskCount),sub:transitSub};
+  }else if(key&&tiles.length>=2){
+   goal={label:'生产目标',value:String(tiles[1].value),sub:[tiles[1].label,tiles[1].sub].filter(Boolean).join(' · ')};
+   current={label:'当前库存',value:String(tiles[0].value),sub:[tiles[0].label,tiles[0].sub].filter(Boolean).join(' · ')};
+   transit={label:'在途任务',value:String(taskCount),sub:transitSub};
+  }else{
+   goal={label:'生产目标',value:info.state,sub:'持续运行'};
+   current={label:'当前库存',value:tiles[0]?String(tiles[0].value):'—',sub:tiles[0]?[tiles[0].label,tiles[0].sub].filter(Boolean).join(' · '):''};
+   transit={label:'在途任务',value:String(taskCount),sub:transitSub};
+  }
+  const quiet=['stockReached','targetReached','fallow','seasonIdle','forestOff','handmillIdle'].includes(reason?.code);
+  if(paused){
+   diagValue='已暂停';diagSub=reason?.text||'建筑已暂停';tone='paused';alert='建筑已暂停，暂不派工';
+  }else if(quiet){
+   diagValue=reason.label;diagSub=reason.text||'';tone='muted';alert=reason.label;
+  }else if(diagnosis?.categoryLabel){
+   diagValue=diagnosis.categoryLabel+'限制';
+   diagSub=[reason?.label,reason?.text].filter(Boolean).join('：')||diagnosis.detail||'';
+   tone='warn';alert=diagSub;
+  }else if(reason){
+   diagValue=reason.label;diagSub=reason.text||'';tone='warn';alert=diagSub||reason.label;
+  }else{
+   diagValue=facts?.activity||info.state||'运行中';tone='ok';
+  }
+ }
+ const diagnosisCell={label:'生产诊断',value:diagValue,sub:diagSub};
+ return {b:head,index:idx,label:def.label||type,state:info.state,site,paused,tone,alert,
+  goal,current,transit,diagnosis:diagnosisCell,chain:[goal,current,transit,diagnosisCell],detail:info.detail};
 }
 function siteOverviewEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function siteBaseFacts(b,facts){
@@ -157,10 +235,10 @@ function siteStatTiles(b){
    {label:'面粉',value:storedFlour(b).toFixed(1),sub:reserved>0?'在途预留 '+reserved.toFixed(1):'非即食'}];
  }
  if(t==='bakery'){
-  const tgt=productionTargets().bakery,eff=n(tgt.stock+tgt.pending),flour=n(tgt.flour);
+  const tgt=productionTargets().bakery,flour=n(tgt.flour);
   const fuel=n((resources.firewood||0)+(typeof buildingInputTotal==='function'?buildingInputTotal('firewood')||0:0));
   return [{label:'面粉',value:String(flour),sub:'含建筑缓存'},{label:'木柴',value:String(fuel),sub:'全村可用'},
-   {label:'即食谷物',value:String(eff),sub:'目标 '+n(tgt.target)}];
+   {label:'即食谷物',value:String(n(tgt.stock)),sub:'目标 '+n(tgt.target)+(tgt.pending>0?' · 全村待入库面包 '+n(tgt.pending):'')}];
  }
  if(t==='tailor'){
   const cost=typeof P2_TAILOR_LEATHER_COST==='number'?P2_TAILOR_LEATHER_COST:1;

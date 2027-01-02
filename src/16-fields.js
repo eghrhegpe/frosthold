@@ -100,6 +100,16 @@ function fieldCropYieldAmount(crop,{fertile=false}={}){
 function fieldYieldRawAmount(b,crop,{harvestYear=year}={}){
  return fieldCropYieldAmount(crop,{fertile:fieldSoilBonusActive(b,harvestYear)});
 }
+// 单畦、当前作物与田区状态下的毛收成。只读：不消费地力、霜标，不预计运输。
+// 未指定收割者时不预支教育加成；多畦的未来工人或共享地力可能在下一次实收前改变。
+function fieldHarvestAmount(b,bed,worker=null){
+ const crop=b.sown?.[bed];if(!crop)return 0;
+ return harvestLotAmount(fieldYieldRawAmount(b,crop),workerYieldMult(worker),fieldFrostLoss(b,bed));
+}
+// Pure arithmetic boundary: preserve the production multiplier order and round only the final lot.
+function harvestLotAmount(raw,workerFactor,knownLoss){
+ return +(raw*(workerFactor*(1-knownLoss))).toFixed(2);
+}
 // 只在作物实际收获成功时调用（45-villager-ai.js 收割完成分支）。
 function recordFieldHarvest(b,cropOrDef){
  const cropId=typeof cropOrDef==='string'?cropOrDef:(cropOrDef?.id||fieldCropId(b));
@@ -358,7 +368,7 @@ function farmBaseWorkInterval(v){
  return FARM_ACTION_SEC;
 }
 // 实际执行与岗位估算共用的周期公式：基础工作间隔 / 工具速度 η。
-// 农田工具仅改变播收工时；教育、市集与霜害通过 p2.fieldYieldMult 影响单畦产出。
+// 农田工具仅改变播收工时；单畦产出由 fieldHarvestAmount 结算。
 // 教育不改变周期；不要在这里再乘教育速度，
 // 否则会与现有产出倍率重复。若后续教育改为工作速度，应迁入 p2.workInterval(v)。
 function farmActionDuration(v,speed=farmToolSpeed(),baseSec){

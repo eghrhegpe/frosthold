@@ -54,6 +54,8 @@
 - 实际后果：只读 `legalActions` 的 AI 永远发现不了“采石→水磨/矿场/铁匠铺”这条产业链。这次能建出水磨、矿场、铁匠铺、面包房，是因为策略显式调用了 `clearingSites('quarry')` 并执行 `clearCells`。
 - 压缩后的动作摘要（`compactLegalActions`）从 15.5KB 降到 4.7KB（3.3×），且 build 行的 `allowed/reasons/cost/shortage` 与原始逐项相等（AV4）。
 
+紧凑行动目录的 `builds[].effects` 使用稀疏表示：仅省略数值为 0 的 `jobs`、`beds`、`annualFoodDemandDelta`。可用 `expandBuildEffects(row.effects)` 恢复全部默认值；其他字段（包括未知效果）、实际非零收益与扩地坐标保留。原始 GameAPI 不变。AV4 同时核验 JSON 字符长度和 UTF-8 字节数；这不是模型 token 数或运行时间。
+
 ### 2.3 没有状态版本号，按时间缓存 `legalActions` 会被旧目录坑
 
 - `observe().time` 在同一游戏时刻内不会随动作变化。第一版策略按 `time` 缓存动作目录：t=0 先下单民居后，缓存里民居仍显示 `allowed:true`，连续执行 16 次被拒（“可用木材还差 22”）。

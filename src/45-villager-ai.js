@@ -1037,7 +1037,10 @@ function restoreProductionCycle(v,record){
   :record?.farmAction==null&&record?.cropBatch===null;
  let irrigationMatch=true,irrigationService=null;
  if(field&&farmTask?.action==='irrigate'){
-  irrigationService=typeof irrigationServiceFor==='function'?irrigationServiceFor(target,{v}):null;
+  // A stored cycle belongs to its locked source, not whichever source ranks first now.
+  irrigationService=record?.irrigationSourceId!=null
+   ?irrigationSourceService(irrigationSourceById(record.irrigationSourceId),target,{v})
+   :irrigationServiceFor(target,{v});
   if(!irrigationService)irrigationMatch=false;
   else if(record&&record.irrigationSourceId!=null){
    irrigationMatch=record.irrigationSourceId===irrigationService.sourceId
@@ -1354,8 +1357,8 @@ function stepVillagersImpl(dt){
     if(fieldCrop){
      const b=v.job;
      const crop=b.sown[v.bed];
-     // 五层农业·产量加法：基础 + 灌溉增量 + 地力增量，最后乘现有非工具产量因子（不新增乘数链）。
-     const amount=+(fieldYieldRawAmount(b,crop)*p2.fieldYieldMult(v,b)).toFixed(2);
+     const amount=fieldHarvestAmount(b,v.bed,v);
+     consumeFieldFrostLoss(b,v.bed);
      b.sown[v.bed]=null;
      b.sownYears??=[];
      b.sownYears[v.bed]=year;

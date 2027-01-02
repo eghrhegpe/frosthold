@@ -218,7 +218,7 @@ rerouteTrip, manageProduction, pave,roadLand,roadQuote,roadPath,roadPriceWood,ro
   buildSeqAdvice, buildSeqWarn, buildEntryAvailability, growthBlockReason, SCENARIO,
   stagePlacement, houseOrderBudgetText, confirmPlacement(){ $('mobileConfirm').onclick(); },
   nearestJob,changeRoleCap,roleWorkers,quickItems,canSow,buildGroups,buildingFact,
-  goalState,siteStatus,siteOverviewModel,buildingInfo,getSiteWorkState,gameApiBuildingBlockers,gameApiBuildingSummary,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
+  goalState,siteStatus,siteOverviewModel,productionObjectModel,buildingInfo,getSiteWorkState,gameApiBuildingBlockers,gameApiBuildingSummary,primaryPost,primaryCrew,laborBuckets,builderCount,villagerLine,
   foodOutlook,fieldHarvestForecast,admissionPlan,spawnVillager, foodCap, popCap, moveAlongPath, treePositions, removeTreeInstance, stumps, saplings, growForest,
   treeRecord, treeSpecies, repackTreeRenderSlots, serializeTreeRecords, plantedTreeSlot, treeLumberYield, treeStateOf,
   get treeIdSeq(){return treeIdSeq}, get plantedTreeIds(){return plantedTreeIds},
@@ -3563,6 +3563,17 @@ if (includeStrategy) {
     && om.detail.includes('关闭接收不影响已有库存取用') && !om.detail.includes('在途预留')
     && om.diagnostics.join(' | ').includes('在途预留') && om.hideMeta === true,
     { tiles: om.tiles, breakdown: om.breakdown, receiving: om.receiving, detail: om.detail, diagnostics: om.diagnostics });
+  const wcSpot = firstSpot(sim, 'woodcutter');
+  sim.seedBuild('woodcutter', wcSpot[0], wcSpot[1]);
+  const wc = sim.buildings.at(-1), pm = sim.productionObjectModel(wc);
+  wc.active = false;
+  const pausedPm = sim.productionObjectModel(wc);
+  check('T12.1e 生产对象统一模型按 生产目标→当前库存→在途任务→生产诊断 组织，暂停状态同步到诊断',
+    pm && pm.chain.map(c => c.label).join(',') === '生产目标,当前库存,在途任务,生产诊断'
+    && pm.goal.value && pm.current.value && pm.transit.value && pm.diagnosis.value
+    && pm.tone !== 'paused' && pausedPm.tone === 'paused' && pausedPm.diagnosis.value === '已暂停'
+    && pausedPm.alert.includes('已暂停'),
+    { chain: pm.chain, paused: { tone: pausedPm.tone, diagnosis: pausedPm.diagnosis, alert: pausedPm.alert } });
 }
 
 // ---- T12.2 自由经营与挑战共享同一建筑合法性规则（不再靠阶段表解锁） ----

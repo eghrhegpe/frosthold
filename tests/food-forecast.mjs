@@ -32,12 +32,41 @@ const snap=(h,fn)=>{const before=h.snapshot.capture(),v=fn();assert.ok(h.snapsho
  const h=fresh(),{sim}=h,p=sim.experimentProbe;
  const plots=sim.buildings.filter(b=>b.type==='plot');for(const b of plots){b.sown=[{id:'barley',heat:0,batchId:b.id}];}
  const b=plots[0];b.sown=[{id:'barley',heat:90,batchId:b.id,frostLoss:.5}];b.frostLoss={0:.5};
- const q=snap(h,()=>p.fieldHarvestForecast());const item=q.items.find(x=>x.buildingId===b.id);assert.equal(item.raw,4);assert.equal(b.frostLoss[0],.5);
+ const readBed=()=>snap(h,()=>p.fieldHarvestForecast()).items.find(x=>x.buildingId===b.id).raw;
+ assert.equal(readBed(),4);assert.equal(b.frostLoss[0],.5);
+ delete b.frostLoss[0];assert.equal(readBed(),8,'crop-only mirror cannot impose a second source of damage');
+ b.frostLoss[0]=1;assert.equal(readBed(),8,'invalid bed mark is not a realized loss');b.frostLoss[0]=.5;
  // Read-only geometry is not a schedule. Current manual cap=0 cannot promise any arrivals.
  const head=b.region?.[0]||b;head.manual=true;head.staffLimit=0;
  const z=snap(h,()=>p.foodArrivalSchedule());assert.equal(z.arrivals.length,0);
- console.log('PASS FF3 known frost loss is read-only; manual zero staff excludes estimated delivery');
 }
+// FF3 continued: compare the amount in the forecast against an independent
+// expectation AND the actual new ground lot. The worker is assigned by the
+// real dispatcher; no shortcut calls the production or yield callback.
+for(const [id,wet,fertile,educated,loss,wantBase,want] of [
+ ['barley',false,false,false,0,8,8],
+ ['beans',true,true,true,0,13,15.6],
+ ['beans',true,true,true,.5,6.5,7.8],
+]){
+ const h=bootGame(11,{tutorial:false,experimentPatch:patch}),{sim,api}=h,p=sim.experimentProbe;
+ const [x,z]=api.sites('farm',1)[0];sim.seedBuild('farm',x,z);const b=sim.buildings.at(-1);
+ sim.setSeasonForWorkTest(2);sim.setSeasonTimeForWorkTest(0);sim.rebuildPlots();
+ const crop={id,batchId:5500,heat:90,start:0,irrigated:wet};
+ b.sown=[crop];b.sownYears=[sim.year];if(fertile){b.soilState='fertile';b.soilYear=sim.year-1;}
+ if(loss){b.frostLoss={0:loss};crop.frostLoss=loss;}
+ sim.resources.peopleExperiment=true;for(const v of sim.villagers)v.educated=educated;
+ const read=()=>snap(h,()=>p.fieldHarvestForecast()).items.find(it=>it.buildingId===b.id&&it.bed===0).raw;
+ close(read(),wantBase); // No bonus for an unassigned worker, even if everyone is educated.
+ let w;for(let t=0;t<200&&!w;t++){sim.stepWorld(.05);w=b.workers.find(v=>v.farmAction==='harvest'&&v.cropBatchId===crop.batchId);}
+ assert.ok(w,'native harvester must bind the standing crop');
+ if(educated){w.cropBatchId++;close(read(),wantBase);w.cropBatchId--;} // stale claim cannot boost forecast
+ close(read(),want);close(read(),want);if(loss)assert.equal(b.frostLoss[0],loss);
+ for(let t=0;t<1000&&b.sown[0];t++)sim.stepWorld(.05);
+ assert.equal(b.sown[0],null);assert.equal(b.frostLoss?.[0],undefined);
+ const lot=sim.groundLots.find(l=>l.kind===(id==='beans'?'food':'rawGrain')&&l.fx===b.x&&l.fz===b.z);
+ assert.ok(lot,'real drop from this farm');close(lot.amount,want);
+}
+console.log('PASS FF3 read-only amounts match real harvested lots (8, 15.6, 7.8); frost consumed only at harvest, manual zero staff excludes delivery');
 {
  const base=fresh();base.sim.save();const r=JSON.parse(base.sim.savedRaw);
  r.gameTime=90;r.seasonIndex=1;r.seasonTime=0;r.resources.food=22.5;r.resources.health=85;

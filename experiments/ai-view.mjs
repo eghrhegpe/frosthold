@@ -64,13 +64,23 @@ export function compactViewWithRaw(api) {
 
 export function compactView(api) { return compactViewWithRaw(api).view; }
 
+// Compact build effects are sparse on the wire: exactly these numeric zero
+// defaults can be omitted. Keep all nonzero and unknown effects from GameAPI.
+const BUILD_EFFECT_DEFAULTS = { jobs: 0, beds: 0, annualFoodDemandDelta: 0 };
+export function expandBuildEffects(effects) { return { ...BUILD_EFFECT_DEFAULTS, ...effects }; }
+function compactBuildEffects(effects) {
+  if (!effects) return effects;
+  return Object.fromEntries(Object.entries(effects).filter(([k,v]) =>
+    !Object.hasOwn(BUILD_EFFECT_DEFAULTS,k) || v !== BUILD_EFFECT_DEFAULTS[k]));
+}
+
 export function compactLegalActions(api, options = {}) {
   const raw = api.legalActions(options);
   const actions = raw.actions || [];
   const builds = actions.filter(a => a.type === 'build').map(a => ({
     building: a.building, label: a.label, allowed: a.allowed, reasons: a.reasons || [],
     cost: a.cost, funded: a.funded, hasLegalSite: a.hasLegalSite, shortage: a.shortage || '',
-    siteCount: a.siteCount, effects: a.effects, sites: options.sites === false ? undefined : a.sites,
+    siteCount: a.siteCount, effects: compactBuildEffects(a.effects), sites: options.sites === false ? undefined : a.sites,
   }));
   const management = {};
   const roles = [], workOptions = [];
