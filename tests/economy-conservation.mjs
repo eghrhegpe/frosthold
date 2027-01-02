@@ -28,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import {ZERO, KEYS, snap, sameSnap, addEvent, diffSnap, observeJob, capturePitSource} from '../experiments/economy-accounting.mjs';
 import {BALANCE, TOOL_RULE} from './balance-contracts.mjs';
 import {ECONOMY_RECEIPT_CASES,economyCasesComplete,economyPartitions,economyLabel} from './economy-receipt-contract.mjs';
+import {compileScript} from '../experiments/vm-compile-cache.mjs';
 
 const args=process.argv.slice(2);
 const quickOnly=args.includes('--quick'),longOnly=args.includes('--long-only');
@@ -136,7 +137,7 @@ function boot() {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  new vm.Script(gameSrc + '\n' + HOOK, { filename: 'economy-conservation.js' }).runInContext(sandbox);
+  compileScript(gameSrc + '\n' + HOOK, { filename: 'economy-conservation.js' }).runInContext(sandbox);
   return sandbox.__sim;
 }
 
