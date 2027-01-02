@@ -15,6 +15,10 @@ const rawInputTotal = (bs, key) => bs.reduce((n, b) => {
   if (!b || !b.inputs || b.inputs[key] === undefined) return n;
   return n + rawQty(`building:${b.type || b.id}:inputs.${key}`, b.inputs[key]);
 }, 0);
+// Warehouse stocks remain physical even when reception is disabled or the warehouse is paused.
+const rawWarehouseTotal = (bs, key) => bs.reduce((n, b) =>
+  b?.type === 'warehouse' && !b.removed
+    ? n + rawQty(`warehouse:${b.id}:storage.${key}`, b.storage?.[key]) : n, 0);
 const snap = sim => {
   const r = sim.resources, lots = sim.groundLots, bs = sim.buildings;
   const millGrain = bs.reduce((n, b) => n + (b.type === 'mill' ? rawQty('building:millGrain', b.millGrain) : 0), 0)
@@ -27,16 +31,16 @@ const snap = sim => {
     + lots.reduce((n, l) => n + (l.kind === 'firewood' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
   const tools = rawQty('resources.tools', r.tools) + lots.reduce((n, l) => n + (l.kind === 'tool' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
   const clothes = rawQty('resources.clothes', r.clothes) + lots.reduce((n, l) => n + (l.kind === 'clothes' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
-  const wood = rawQty('resources.wood', r.wood) + rawInputTotal(bs, 'wood')
+  const wood = rawQty('resources.wood', r.wood) + rawInputTotal(bs, 'wood') + rawWarehouseTotal(bs, 'wood')
     + lots.reduce((n, l) => n + (l.kind === 'wood' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0)
     + bs.reduce((n, b) => n + (b && !b.removed && b.progress < 1
       ? rawQty(`building:${b.type || b.id}:materialsInTransit`, b.materialsInTransit)
         + rawQty(`building:${b.type || b.id}:materialsDelivered`, b.materialsDelivered) : 0), 0);
-  const ore = rawQty('resources.ore', r.ore) + rawInputTotal(bs, 'ore')
+  const ore = rawQty('resources.ore', r.ore) + rawInputTotal(bs, 'ore') + rawWarehouseTotal(bs, 'ore')
     + lots.reduce((n, l) => n + (l.kind === 'ore' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
   const leather = rawQty('resources.leather', r.leather) + rawInputTotal(bs, 'leather')
     + lots.reduce((n, l) => n + (l.kind === 'leather' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0) + rawQty(`lot:${l.id}:leather`, l.leather), 0);
-  const stone = rawQty('resources.stone', r.stone) + lots.reduce((n, l) => n + (l.kind === 'stone' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
+  const stone = rawQty('resources.stone', r.stone) + rawWarehouseTotal(bs, 'stone') + lots.reduce((n, l) => n + (l.kind === 'stone' ? rawQty(`lot:${l.id}:amount`, l.amount) : 0), 0);
   const out = { food, flour, firewood, tools, clothes, wood, ore, leather, stone };
   for (const k of KEYS) out[k] = +out[k].toFixed(6);
   return out;

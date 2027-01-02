@@ -812,8 +812,8 @@ function assignProduction(v,region=null,recall=false,tried=null){
    if(job.type==='lumber'&&workOptions.posts&&SCENARIO.policies.labor.fixedPosts)v.post=job;
    if(isField(job)){
     v.bed=bed;
-    v.farmAction=fieldAction(job,bed);
-    v.cropBatchId=job.sown?.[bed]?.batchId??null;
+    const task=fieldTaskAt(job,bed);
+    v.farmAction=task?.action??null;v.cropBatchId=task?.batchId??null;
     if(v.farmPost)v.farmPost=job;
    }
    return true;
@@ -1015,27 +1015,28 @@ function captureProductionCycle(v){
  const basis=v.state==='working'?v.workCycleBasis:resume?.resumeBasis;
  if(!Number.isFinite(wait)||!Number.isFinite(basis)||basis<=0)return null;
  const field=isField(v.job);
- const farmAction=field&&v.bed!=null?fieldAction(v.job,v.bed):null;
- if(field&&!farmAction)return null;
+ const farmTask=field?fieldTaskAt(v.job,v.bed):null;
+ // Saving between crop replacement/maturity and the next worker tick must not
+ // relabel already invested work as a cycle belonging to the new crop/action.
+ if(field&&!fieldTaskStillBound(v,farmTask))return null;
  return {jobId:v.job.id,state:v.state,bed:v.bed??null,treeId:Number.isInteger(v.treeId)?v.treeId:-1,planting:!!v.planting,
-  cropBatch:v.job.sown?.[v.bed]?.batchId??null,farmAction,wait,basis};
+  cropBatch:farmTask?.batchId??null,farmAction:farmTask?.action??null,wait,basis};
 }
 // Native files have never stored actor paths. Restore only a still-bound matching live task;
 // on a cold reopen, normal redispatch remains unchanged. Never inherit a newer timer from an old save.
 function restoreProductionCycle(v,record){
  const target=v.job;
  const field=!!(target&&isField(target));
- const farmAction=field&&v.bed!=null?fieldAction(target,v.bed):null;
- const cropBatch=field?(target.sown?.[v.bed]?.batchId??null):null;
+ const farmTask=field?fieldTaskAt(target,v.bed):null;
  const actionMatch=field
-  ?farmAction!==null&&record&&record.farmAction===farmAction
-  :(!record||record.farmAction==null);
+  ?record&&fieldTaskMatches(farmTask,record.farmAction,record.cropBatch)
+  :record?.farmAction==null&&record?.cropBatch===null;
  const matching=record&&target&&record.jobId===target.id&&record.state===v.state
   &&record.bed===(v.bed??null)&&record.treeId===(Number.isInteger(v.treeId)?v.treeId:-1)&&record.planting===!!v.planting
-  &&record.cropBatch===cropBatch&&actionMatch
+  &&actionMatch
   &&Number.isFinite(record.wait)&&Number.isFinite(record.basis)&&record.basis>0;
  delete v.workCycleBasis;
- if(matching&&field){v.farmAction=farmAction;v.cropBatchId=cropBatch;}
+ if(matching&&field){v.farmAction=farmTask.action;v.cropBatchId=farmTask.batchId;}
  else if(!matching){delete v.farmAction;delete v.cropBatchId;}
  if(v.state==='working'){
   v.wait=matching?record.wait:0;
@@ -1155,10 +1156,7 @@ function stepVillagersImpl(dt){
      if(isField(v.job)){
       v.hoePose=fieldPose(v);
       v.bed??=availableFieldBed(v.job,v);
-      if(v.bed==null){releaseVillager(v);continue}
-      const action=fieldAction(v.job,v.bed),batchId=v.job.sown?.[v.bed]?.batchId??null;
-      if(!action||(v.farmAction&&(v.farmAction!==action||(v.cropBatchId??null)!==batchId))){releaseVillager(v);continue}
-      v.farmAction=action;v.cropBatchId=batchId;
+      if(!matchOrBindFieldTask(v)){releaseVillager(v);continue}
      }
     }
     else if(v.state==='return'){
@@ -1282,6 +1280,11 @@ function stepVillagersImpl(dt){
    else if(processingRule?.cycle)interval=processingRule.cycle;
    else if(typeof isField==='function'&&isField(v.job)&&typeof farmActionDuration==='function')interval=farmActionDuration(v);
    else interval=p2.workInterval(v);
+   // Reject a changed action or crop before it can accrue work time or wear.
+   // Legacy unbound workers may bind once to the current task.
+   const field=isField(v.job);
+   const farmTask=field?matchOrBindFieldTask(v):null;
+   if(field&&!farmTask){releaseVillager(v);continue}
    // No productive time (or tool wear) can accrue while inputs, shared quota,
    // or output space are unavailable. Keep already paid partial work, but
    // do not reserve an actor that has not started a real cycle.
@@ -1290,14 +1293,8 @@ function stepVillagersImpl(dt){
    interval*=buildingCycleMultiplier(v.job);
    advanceProductionClock(v,interval,increment);
    p2.toolWearTick?.(v,dt);
-   if(isField(v.job)){
-    if(v.bed==null){releaseVillager(v);continue}
-    const action=fieldAction(v.job,v.bed),batchId=v.job.sown?.[v.bed]?.batchId??null;
-    // 绑定动作与作物批次：作物成熟/井失效时动作已变，必须释放岗位，不能把灌溉已投入的 wait 继承给收割。
-    // 兼容旧档/测试夹具的“已站在田里但尚无动作绑定”：首次只按当前动作补绑，之后改动作就必须释放。
-    if(!action){releaseVillager(v);continue}
-    if(v.farmAction==null){v.farmAction=action;v.cropBatchId=batchId;}
-    else if(action!==v.farmAction||(v.cropBatchId??null)!==batchId){releaseVillager(v);continue}
+   if(farmTask){
+    const action=farmTask.action;
     if(action==='sow'){
      if(v.wait>=interval){
       delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;
@@ -1317,9 +1314,9 @@ function stepVillagersImpl(dt){
     }
    }
    if(workOptions.move&&v.job.type==='farm'&&v.wait-dt<interval/2&&v.wait>=interval/2)shiftStation(v);
-   const ripe=!isField(v.job)||cropStage(v.job.sown?.[v.bed])===4;
+   const ripe=!field||farmTask.action==='harvest';
    if(v.state==='working'&&v.wait>=interval&&ripe){
-    const fieldCrop=isField(v.job)?cropDefinition(v.job.sown[v.bed]):null;
+    const fieldCrop=field?cropDefinition(v.job.sown[v.bed]):null;
     if(fieldCrop){
      const b=v.job;
      const crop=b.sown[v.bed];

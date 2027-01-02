@@ -96,6 +96,23 @@ function savedFrontierVersion(d){
  if(v!==0&&v!==1)throw new Error('存档开局与地图规则版本不受支持');
  return v;
 }
+// Cold saves rebuild the world at startup; in-process restores may only target the already
+// allocated grid. Archive ID/name are slot metadata, not part of simulation compatibility.
+// Unknown rules throw via the existing readers; known but different identities are reported.
+function worldIdentityMismatch(d,active,hot=false){
+ const label=hot?'快照':'存档',w=d.world||{};
+ const mismatch=(field,error)=>({ok:false,code:'worldMismatch',field,error});
+ for(const [field,read,name] of [['materialVersion',savedMaterialVersion,'材料单位'],['frontierVersion',savedFrontierVersion,'开局地图'],['terrainVersion',savedTerrainVersion,'地形生成版本']]){
+  const actual=read(d),expected=active[field];
+  if(actual!==expected)return mismatch(field,`${label}${name}与当前世界不一致（${actual} ≠ ${expected}）`);
+ }
+ // A missing seed in a historical native save means the world chosen at boot. Preserve
+ // the snapshot-v1 seed semantics (its stored uint32 is compared unconditionally).
+ if((hot||Number.isInteger(w.seed))&&(w.seed>>>0)!==(active.seed>>>0))return mismatch('seed',`${label}世界种子 ${w.seed} 与当前${hot?'世界':'地图'}种子 ${active.seed} 不一致`);
+ const width=w.width??active.width,height=w.height??active.height;
+ if(width!==active.width||height!==active.height)return mismatch('dimensions',`${label}地图尺寸 ${width}×${height} 与当前世界 ${active.width}×${active.height} 不一致`);
+ return null;
+}
 let worldInstanceSeq=0;
 function makeWorldInstanceId(seed){
  worldInstanceSeq++;

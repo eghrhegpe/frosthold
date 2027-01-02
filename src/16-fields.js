@@ -127,6 +127,23 @@ function fieldAction(b,bed){
 function fieldBedReady(b,bed){
  return fieldAction(b,bed)!=null;
 }
+// The job and bed identify the station; action and crop batch identify the work there.
+function fieldTaskAt(b,bed){
+ const action=bed!=null?fieldAction(b,bed):null;
+ return action?{action,batchId:b.sown?.[bed]?.batchId??null}:null;
+}
+function fieldTaskMatches(task,action,batchId){
+ return !!task&&task.action===action&&task.batchId===batchId;
+}
+function fieldTaskStillBound(v,task){
+ return !!task&&(v.farmAction==null||fieldTaskMatches(task,v.farmAction,v.cropBatchId??null));
+}
+function matchOrBindFieldTask(v){
+ const task=fieldTaskAt(v.job,v.bed);
+ if(!fieldTaskStillBound(v,task))return null;
+ v.farmAction=task.action;v.cropBatchId=task.batchId;
+ return task;
+}
 function claims(crew,v,key){
  return new Set(crew.filter(w=>w!==v&&onProduction(w)).map(w=>w[key]));
 }

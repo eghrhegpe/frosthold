@@ -102,9 +102,8 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
   if(rawOverride==null&&rawSave!==null&&WORLD_BOOT.fresh&&!freshBootConsumed)throw new Error('新世界链接不能覆盖已有存档');
   d=parseStoredWorld(rawSave);
   if(overrideIsObject&&d===rawSave){/* 解析对象直接复用；下面预验证/恢复会修改 d，调用方必须传独立副本 */}
-  if(d&&savedMaterialVersion(d)!==MATERIAL_ECONOMY_VERSION)throw new Error('存档材料单位与当前世界不一致');
-  if(d&&savedFrontierVersion(d)!==FRONTIER_VERSION)throw new Error('存档开局地图与当前世界不一致');
-  if(d&&savedTerrainVersion(d)!==TERRAIN_VERSION)throw new Error('存档地形生成版本与当前世界不一致');
+  const mismatch=d&&worldIdentityMismatch(d,WORLD);
+  if(mismatch)throw new Error(mismatch.error);
   if(d&&strictFrontierEnabled()){
    if(typeof d.resources.frontierCampUsed!=='boolean')throw new Error('存档初营地资格无效');
    const camps=d.buildings.filter(b=>b.frontierCamp===true);
@@ -168,7 +167,6 @@ function loadOnce(rawOverride=null){invalidateMineRockCache();
     pendingRoads.add(k);
    }
   }
-  if(d&&d.world&&Number.isInteger(d.world.seed)&&(d.world.seed>>>0)!==WORLD.seed)throw new Error(`存档世界种子 ${d.world.seed} 与当前地图种子 ${WORLD.seed} 不一致`);
   if(d){
    // Bound untrusted allocation by a loose physical maximum: one maximum-size
    // household per map cell, plus the hall. This is not a simulation growth cap.

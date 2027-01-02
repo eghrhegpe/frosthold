@@ -23,6 +23,9 @@
         "package.json",
         "tools/shared-cache.mjs",
         "tools/cpu-budget-exec.mjs",
+        "experiments/staged-growth.mjs",
+        "experiments/stage-1-5-to-8.mjs",
+        "experiments/fixtures/staged-growth-seed11.json",
         "experiments/game-information-audit.mjs",
         "experiments/fixtures/game-information-audit.json",
         "experiments/industry-economics-model.mjs",
@@ -77,6 +80,23 @@
         ]
       },
       "noReuse": true
+    },
+    {
+      "id": "terrain-parity",
+      "seconds": 5,
+      "commands": [
+        [
+          "node",
+          "experiments/f3-production-parity.mjs"
+        ]
+      ],
+      "coverage": {
+        "mode": [
+          "F3 generator parity",
+          "legacy cold save",
+          "explicit 22x22"
+        ]
+      }
     },
     {
       "id": "depot-wide-guard",
@@ -184,6 +204,7 @@
       "id": "industrial-warehouse",
       "seconds": 15,
       "commands": [
+        ["node", "tests/warehouse-economy-accounting.mjs"],
         ["node", "tests/industrial-warehouse.mjs"],
         ["node", "tests/warehouse-reserved-index.mjs"]
       ],
@@ -524,6 +545,7 @@
       "id": "persistence",
       "seconds": 12,
       "commands": [
+        ["node", "tests/world-identity.mjs"],
         [
           "node",
           "tests/persistence-robustness.mjs"
@@ -553,6 +575,7 @@
       "id": "snapshot",
       "seconds": 12,
       "commands": [
+        ["node", "tests/logistics-hot-snapshot.mjs"],
         [
           "node",
           "tests/snapshot.mjs"
@@ -666,6 +689,7 @@
       "id": "fields",
       "seconds": 33,
       "commands": [
+        ["node", "tests/farm-task-binding.mjs"],
         ["node","tests/seasonal-field-handoff.mjs"],
         [
           "node",
@@ -1529,6 +1553,25 @@
   ],
   "rules": [
     {
+      "match": "^src/(00-scenario|00-scene)\\.js$",
+      "groups": ["terrain-parity", "persistence"],
+      "reason": "world identity, defaults and terrain emitters govern native loading and deterministic regeneration"
+    },
+    {
+      "match": "^experiments/((staged-growth|stage-1-5-to-8)\\.mjs|fixtures/staged-growth-seed11\\.json)$",
+      "groups": [
+        "selector"
+      ],
+      "reason": "growth study syntax and receipt provenance only; run the staged simulation explicitly"
+    },
+    {
+      "match": "^experiments/(f3-production-parity|wilderness-variants)\\.mjs$",
+      "groups": [
+        "terrain-parity"
+      ],
+      "reason": "short F3 and legacy terrain parity"
+    },
+    {
       "match": "^(docs/|README\\.md$|REPORT\\.md$|AGENTS\\.md$)",
       "groups": [],
       "reason": "docs only; no simulation"
@@ -1983,6 +2026,7 @@
       "match": "^experiments/economy-accounting\\.mjs$",
       "groups": [
         "selector",
+        "industrial-warehouse",
         "economy-quick",
         "labor-ledger",
         "api"
@@ -2696,6 +2740,7 @@
     "src/14c-p2-fisher.js",
     "src/15-p2-wellbeing.js",
     "src/16-fields.js",
+    "src/16-irrigation.js",
     "src/16-resource-policy.js",
     "src/17-causal-ledger.js",
     "src/17b-feedback-yearbook.js",
