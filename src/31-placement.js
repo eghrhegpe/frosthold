@@ -137,6 +137,7 @@ function clearingQuote(tiles,tool,{clearedCells=null}={}){
  for(const t of tiles){
   const ignored=!!clearedCells?.has(t);
   if(!t||((t.build||t.road||t.roadSite)&&!ignored)||busy.has(t)||jobs.has(t)||t.type==='water')continue;
+  if(typeof tileInOwnedTerritory==='function'&&!tileInOwnedTerritory(t))continue;
   const ids=trees.get(t);
   const job={t,key:t.z*GRID_W+t.x,progress:0,workTime:0,worker:null};
   if(t.type==='rock'&&tool!=='fell'){

@@ -142,3 +142,9 @@ node experiments/search-compare.mjs --seeds=11,23,37 --depth 3 --interval 60 --m
 - 快照目前是内存对象（可 JSON 文本传输但未提供 CLI/磁盘格式封装）；不改变原生存档格式，也不替代原生 `save()/load()`。
 - 上述 P1/P2 已处理：连片耕地基准见 `docs/plot-batch-benchmark.md`；真实管理控件等价场景为 S40（`s39_bridges.py` 已占用 S39 编号）；旧实验 loader 已修复 seed 注入。
 - 搜索评分只是 180 秒 horizon 的加权观察值，不代表全年/五年生存率；MCTS 仍为实验脚本，下一步应优先补更长 horizon 评估与更多候选动作。
+
+### TerrainData 接缝：重建世界与恢复分支不是同一种操作
+
+- 原生冷启动先选择存档的规则、种子及尺寸，再创建一次地形；在已创建的世界内，原生读档和热快照都不得将另一张地图装入现有网格。校验 materialVersion、frontierVersion、terrainVersion、seed、width/height；档案 id/name 不影响模拟兼容性。缺少 terrainVersion 仍解释为 1，缺少 frontierVersion 仍解释为 0；不将 V1 材料单位自动升级为 V2。未知规则属于格式不支持，不是假定为旧版。
+- 热快照额外要求运行时居民、计时器与 RNG，能恢复同一分支未来；冷档按原生协议重建，不承诺与热快照逐 tick 一致。hot 的已知规则不匹配返回 worldMismatch + field，格式/未知版本仍是 badSnapshot。
+- 数据源是现有 `generateWorldTerrain(seed,width,height,frontierVersion,terrainVersion)`；测试和实验显式传五个参数。输出 `{seed,width,height,grid,treePositions,tileBuckets,rngState}`；grid/tileBuckets 以 z*width+x 对齐，树记录、格子占用及生成后的 RNG 状态来自同一遍生成。不要复制一份地形实现。将来改变实体分布或生成随机流需新版本与独立契约；本次既不注册 F4，也不扩大正式地图。测试：`node build.mjs && node tests/world-identity.mjs`。

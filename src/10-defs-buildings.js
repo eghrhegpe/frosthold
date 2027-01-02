@@ -383,6 +383,8 @@ function diagnoseWorldSpatialConflicts(){
 }
 function spaceCompatReason(kind,t,ignore=null){
  if(!t)return '超出地图边界';
+ const territoryWhy=typeof territoryPlacementReason==='function'?territoryPlacementReason(t):'';
+ if(territoryWhy)return territoryWhy;
  const rule=SPACE_RULES[kind]||SPACE_RULES.building;
  if(t.type==='water'&&rule.water==='forbid')return SPACE_REASONS[kind]?.water||'不能占用水域';
  if(t.build&&t.build!==ignore&&rule.building==='forbid')return SPACE_REASONS[kind]?.building||'与已有建筑或工地重叠';
