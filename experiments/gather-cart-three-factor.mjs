@@ -48,6 +48,7 @@ const presets = {
 };
 const dispatchMode = args.dispatch || 'old';
 if(!['old','same-tick'].includes(dispatchMode)) throw new Error('unknown dispatch: ' + dispatchMode);
+const traceEnabled = !!args.trace;
 const preset = presets[args.preset || 'clean'];
 if(!preset) throw new Error('unknown preset: ' + args.preset);
 const savePath = preset.savePath;
@@ -73,6 +74,10 @@ function makeGatherProbe(){
   let deliveredFood = 0, deliveredLots = 0, measureStart = 0;
   let allDeliveredFood = 0, allDeliveredLots = 0;
   const deliveryEvents = [];
+  const allBySourceKind = {};
+  const traceEvents = [], tracePopSamples = [];
+  const tracePrev = new Map(), dropById = new Map();
+  let lastPopSample = -1e9;
   const probe = {
     counting: false,
     debugPriority: {drops:0, marketSamples:0, states:{}, tried:0, won:0},
@@ -83,8 +88,51 @@ function makeGatherProbe(){
     },
     start(t){ counting = true; probe.counting = true; measureStart = t; },
     stop(){ counting = false; probe.counting = false; },
+    onDrop(b, l, v){
+      if(!traceEnabled || !sim) return;
+      const idx = sim.villagers.indexOf(v);
+      const now = round(Number(sim.gameTime) || 0);
+      const market = [];
+      let idleOthers = 0;
+      for(let i = 0; i < sim.villagers.length; i++){
+        const w = sim.villagers[i];
+        if(w !== v && w.state === 'idle' && !w.lot && w.job == null) idleOthers++;
+        if(w.job?.type === 'market') market.push({v: 'v' + i, state: w.state, lot: w.lot ? w.lot.id : null, active: w.job.active !== false});
+      }
+      dropById.set(l.id, {t: now, worker: 'v' + idx});
+      traceEvents.push({t: now, type: 'drop', lotId: l.id, worker: 'v' + idx, amount: round(l.amount), x: round(v.x, 2), z: round(v.z, 2), lotX: round(l.x, 2), lotZ: round(l.z, 2), idleOthers, market});
+    },
     tick(dt){
-      if(!counting || !sim) return;
+      if(!sim) return;
+      if(traceEnabled){
+        const now = round(Number(sim.gameTime) || 0);
+        if(now - lastPopSample >= 60){
+          lastPopSample = now;
+          tracePopSamples.push({t: now, villagers: sim.villagers.length, food: round(Number(sim.resources?.food) || 0)});
+        }
+        for(let i = 0; i < sim.villagers.length; i++){
+          const v = sim.villagers[i];
+          const id = 'v' + i;
+          const onCamp = v.job && v.job.type === 'gather' && v.job.id === targetCampId;
+          const campCat = onCamp ? (v.state === 'toWork' ? 'toWork' : v.state === 'working' ? 'working' : v.state) : 'none';
+          const lotId = v.lot ? v.lot.id : null;
+          const prev = tracePrev.get(id) || {camp: 'none', lot: null};
+          if(campCat !== prev.camp && (campCat !== 'none' || prev.camp !== 'none')){
+            traceEvents.push({t: now, type: 'camp', v: id, from: prev.camp, to: campCat, x: round(v.x, 2), z: round(v.z, 2), job: v.job?.type || null});
+          }
+          if(lotId !== prev.lot){
+            const l = v.lot;
+            if(l && l.source === 'gather' && l.fx === campX && l.fz === campZ){
+              const d = dropById.get(l.id);
+              traceEvents.push({t: now, type: 'claim', v: id, lotId: l.id, cart: !!(v.job?.type === 'market'), state: v.state, x: round(v.x, 2), z: round(v.z, 2), delay: d ? round(now - d.t) : null});
+            }
+            prev.lot = lotId;
+          }
+          prev.camp = campCat;
+          tracePrev.set(id, prev);
+        }
+      }
+      if(!counting) return;
       for(const v of sim.villagers){
         const isMarketJob = v.job && v.job.type === 'market';
         const isCart = isMarketJob && !!v.lot;
@@ -121,7 +169,7 @@ function makeGatherProbe(){
         before: Number(l.amount) || 0, since: Number(l.since) || 0, lotRef: l,
         cart: !!(v.job && v.job.type === 'market' && v.lot),
         store: l.store ? (l.store.type + '#' + l.store.id) : 'central', lotId: l.id,
-        kind: l.kind || null, foodKind: l.foodKind || null,
+        kind: l.kind || null, foodKind: l.foodKind || null, source: l.source || null,
         t: Number(now) || 0,
       };
     },
@@ -132,6 +180,9 @@ function makeGatherProbe(){
       const foodKinds = ['food','flour','rawGrain','hunter'];
       if(gain > 1e-9 && foodKinds.includes(pending.kind)){
         allDeliveredFood += gain; allDeliveredLots += 1;
+        const key = [pending.kind, pending.foodKind || '', pending.source || '', pending.store].join('|');
+        allBySourceKind[key] = round((allBySourceKind[key] || 0) + gain);
+        if(traceEnabled) traceEvents.push({t: round(pending.t), type: 'deliver', v: 'v' + sim.villagers.indexOf(v), lotId: pending.lotId, carrier: pending.cart ? 'cart' : 'foot', kind: pending.kind, foodKind: pending.foodKind, source: pending.source, store: pending.store, gain: round(gain)});
       }
       if(pending.ours && gain > 1e-9){
         deliveredFood += gain; deliveredLots += 1;
@@ -160,7 +211,7 @@ function makeGatherProbe(){
           deliverMedian: d.length ? round(median(d)) : null,
         };
       }
-      return {sec: {...sec}, deliveredFood: round(deliveredFood), deliveredLots, allDeliveredFood: round(allDeliveredFood), allDeliveredLots, stores: {...stores}, workers: workersOut, tripStats, cartWorkerIds: [...cartWorkerIds], deliveryEvents, debugPriority: probe.debugPriority};
+      return {sec: {...sec}, deliveredFood: round(deliveredFood), deliveredLots, allDeliveredFood: round(allDeliveredFood), allDeliveredLots, allBySourceKind: {...allBySourceKind}, stores: {...stores}, workers: workersOut, tripStats, cartWorkerIds: [...cartWorkerIds], deliveryEvents, debugPriority: probe.debugPriority, traceEvents, tracePopSamples};
     },
   };
   return probe;
@@ -176,10 +227,11 @@ function makeSourcePatch(probe, dispatch='old'){
     const finishAnchor = '     finishLot(v);';
     if(source.indexOf(finishAnchor) < 0 || source.indexOf(finishAnchor) !== source.lastIndexOf(finishAnchor)) throw new Error('finishLot anchor changed');
     source = source.replace(finishAnchor, '     if(globalThis.__gatherCartProbe)globalThis.__gatherCartProbe.beforeFinish(v, typeof gameTime === \'number\' ? gameTime : 0);\n' + finishAnchor + '\n     if(globalThis.__gatherCartProbe)globalThis.__gatherCartProbe.afterFinish(v);');
-    if(dispatch === 'same-tick'){
+    if(dispatch === 'same-tick' || traceEnabled){
       const dropAnchor = ' syncDrops();\n if(keepWorker)return;\n releaseVillager(v);';
       if(source.indexOf(dropAnchor) < 0 || source.indexOf(dropAnchor) !== source.lastIndexOf(dropAnchor)) throw new Error('dropGoods anchor changed');
-      const dropPatch = ` syncDrops();
+      const traceHook = `\n if(globalThis.__gatherCartProbe && b?.type === 'gather' && kind === 'food') globalThis.__gatherCartProbe.onDrop(b, l, v);`;
+      const priorityPatch = dispatch === 'same-tick' ? `
  if(globalThis.__gatherCartSameTickPriority && b?.type === 'gather' && kind === 'food' && !keepWorker && l.amount > 0 && !l.worker){
   const __dbg = globalThis.__gatherCartProbe?.counting ? globalThis.__gatherCartProbe.debugPriority : null;
   if(__dbg){
@@ -194,7 +246,8 @@ function makeSourcePatch(probe, dispatch='old'){
    if(offerPickup(w, [l], new Set(), false)){ w.job = market; invalidateDispatchRoleCounts(); if(__dbg) __dbg.won++; break; }
    w.pickupRetry = retry;
   }
- }
+ }` : '';
+      const dropPatch = ` syncDrops();${traceHook}${priorityPatch}
  if(keepWorker)return;
  releaseVillager(v);`;
       source = source.replace(dropAnchor, dropPatch);
@@ -329,9 +382,12 @@ function runArm(arm, dispatch='old'){
     allDeliveredLots: p.allDeliveredLots,
     foodStockStart: round(foodStockStart),
     ordinaryCarrierSeconds: round(p.sec.pickupFoot + p.sec.deliverFoot),
+    allBySourceKind: p.allBySourceKind,
+    villagerCountEnd: sim.villagers.length,
     deliveryLotsByCarrier: {cart: p.tripStats.cart.completedTrips, foot: p.tripStats.foot.completedTrips},
     deliveryEvents: p.deliveryEvents,
     debugPriority: p.debugPriority,
+    ...(traceEnabled ? {trace: {popSamples: p.tracePopSamples, events: p.traceEvents}} : {}),
     tripStats: p.tripStats,
     deliveryStores: p.stores,
     popEnd: oEnd.population.count,

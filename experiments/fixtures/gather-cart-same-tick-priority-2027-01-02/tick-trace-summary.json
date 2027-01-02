@@ -1,0 +1,1583 @@
+{
+  "source": "/home/user/frosthold/_worktrees/cart-same-tick-priority/experiments/fixtures/gather-cart-same-tick-priority-2027-01-02/tick-trace",
+  "arms": [
+    {
+      "arm": "far-cart-normal",
+      "dispatch": "same-tick",
+      "deliveredFood": 79,
+      "deliveredLots": 79,
+      "allDeliveredFood": 179,
+      "allDeliveredLots": 127,
+      "allBySourceKind": {
+        "food|bread|bakery|central": 54,
+        "food|vegetable|gather|central": 79,
+        "flour|flour|mill|central": 20,
+        "flour|flour|hall|central": 4,
+        "food|fruit|gather|central": 22
+      },
+      "allDecomposition": {
+        "targetCampNewLots": 79,
+        "warmupBacklogGatherLotsDeliveredInWindow": 22.0,
+        "otherBread": 54.0,
+        "otherFlourIncludingMillAndHall": 24.0,
+        "woodOrFirewood": 0.0
+      },
+      "ordinaryCarrierSeconds": 161.9,
+      "cartSharePct": 93.7,
+      "personSeconds": {
+        "work": 494,
+        "walk": 1665.4,
+        "pickup": 582.9,
+        "deliver": 686.75,
+        "cartAny": 1107.75
+      },
+      "workSecondsPerBatch": 6.25,
+      "tripStats": {
+        "cart": {
+          "completedTrips": 74,
+          "pickupMean": 7.08,
+          "pickupMedian": 6.9,
+          "deliverMean": 8.04,
+          "deliverMedian": 7.75
+        },
+        "foot": {
+          "completedTrips": 5,
+          "pickupMean": 10.31,
+          "pickupMedian": 0.7,
+          "deliverMean": 17.84,
+          "deliverMedian": 17.65
+        }
+      },
+      "popEnd": 9,
+      "villagersEnd": 9,
+      "foodStockEnd": 0,
+      "popTimeline": [
+        [
+          3240.05,
+          25,
+          160.61
+        ],
+        [
+          3300.05,
+          25,
+          136.94
+        ],
+        [
+          3360.05,
+          25,
+          123.28
+        ],
+        [
+          3420.05,
+          25,
+          109.61
+        ],
+        [
+          3480.05,
+          25,
+          90.94
+        ],
+        [
+          3540.05,
+          25,
+          66.92
+        ],
+        [
+          3600.05,
+          25,
+          18.61
+        ],
+        [
+          3660.05,
+          25,
+          2.94
+        ],
+        [
+          3720.05,
+          24,
+          0.72
+        ],
+        [
+          3780.05,
+          23,
+          0
+        ],
+        [
+          3840.05,
+          21,
+          0
+        ],
+        [
+          3900.05,
+          20,
+          0
+        ],
+        [
+          3960.05,
+          18,
+          0
+        ],
+        [
+          4020.05,
+          17,
+          0
+        ],
+        [
+          4080.05,
+          15,
+          0.8
+        ],
+        [
+          4140.05,
+          14,
+          0
+        ],
+        [
+          4200.05,
+          12,
+          0
+        ],
+        [
+          4260.05,
+          11,
+          0
+        ],
+        [
+          4320.05,
+          9,
+          0.96
+        ],
+        [
+          4380.05,
+          9,
+          0
+        ],
+        [
+          4440.05,
+          9,
+          0
+        ],
+        [
+          4500.05,
+          9,
+          0
+        ]
+      ],
+      "firstZeroFoodSampleT": 3780.05,
+      "traceWindowEndT": 4500.05,
+      "campTrace": {
+        "spells": 79,
+        "walkSum": 1621.4,
+        "workSum": 477.95,
+        "walkMean": 20.52,
+        "workMean": 6.05,
+        "meanCycleWalkPlusWork": 26.57,
+        "nearCampStartSpells": 3,
+        "priorGatherDeliveryWithin90s": 2,
+        "gatherHandoffWithin3s": 1,
+        "carrierReturnWalkMean": 18.07,
+        "byYear": [
+          {
+            "year": 0,
+            "spells": 29,
+            "walk": 556.2,
+            "work": 175.45
+          },
+          {
+            "year": 1,
+            "spells": 24,
+            "walk": 560.0,
+            "work": 145.2
+          },
+          {
+            "year": 2,
+            "spells": 26,
+            "walk": 505.2,
+            "work": 157.3
+          }
+        ]
+      }
+    },
+    {
+      "arm": "far-cart-normal",
+      "dispatch": "old",
+      "deliveredFood": 74,
+      "deliveredLots": 74,
+      "allDeliveredFood": 175,
+      "allDeliveredLots": 122,
+      "allBySourceKind": {
+        "food|bread|bakery|central": 54,
+        "food|vegetable|gather|central": 74,
+        "flour|flour|mill|central": 22,
+        "flour|flour|hall|central": 2,
+        "food|fruit|gather|central": 23
+      },
+      "allDecomposition": {
+        "targetCampNewLots": 74,
+        "warmupBacklogGatherLotsDeliveredInWindow": 23.0,
+        "otherBread": 54.0,
+        "otherFlourIncludingMillAndHall": 24.0,
+        "woodOrFirewood": 0.0
+      },
+      "ordinaryCarrierSeconds": 1898.6,
+      "cartSharePct": 2.7,
+      "personSeconds": {
+        "work": 456.1,
+        "walk": 1703.25,
+        "pickup": 600.35,
+        "deliver": 1348.8,
+        "cartAny": 54
+      },
+      "workSecondsPerBatch": 6.16,
+      "tripStats": {
+        "cart": {
+          "completedTrips": 2,
+          "pickupMean": 9.58,
+          "pickupMedian": 12.1,
+          "deliverMean": 8.12,
+          "deliverMedian": 8.15
+        },
+        "foot": {
+          "completedTrips": 72,
+          "pickupMean": 7.84,
+          "pickupMedian": 0.7,
+          "deliverMean": 17.83,
+          "deliverMedian": 17.6
+        }
+      },
+      "popEnd": 9,
+      "villagersEnd": 9,
+      "foodStockEnd": 0.82,
+      "popTimeline": [
+        [
+          3240.05,
+          25,
+          160.61
+        ],
+        [
+          3300.05,
+          25,
+          136.94
+        ],
+        [
+          3360.05,
+          25,
+          126.28
+        ],
+        [
+          3420.05,
+          25,
+          108.61
+        ],
+        [
+          3480.05,
+          25,
+          85.94
+        ],
+        [
+          3540.05,
+          25,
+          59.92
+        ],
+        [
+          3600.05,
+          25,
+          14.61
+        ],
+        [
+          3660.05,
+          25,
+          0.29
+        ],
+        [
+          3720.05,
+          24,
+          0
+        ],
+        [
+          3780.05,
+          23,
+          0
+        ],
+        [
+          3840.05,
+          21,
+          0.57
+        ],
+        [
+          3900.05,
+          20,
+          0
+        ],
+        [
+          3960.05,
+          18,
+          0.63
+        ],
+        [
+          4020.05,
+          17,
+          0
+        ],
+        [
+          4080.05,
+          15,
+          0
+        ],
+        [
+          4140.05,
+          14,
+          0
+        ],
+        [
+          4200.05,
+          13,
+          0
+        ],
+        [
+          4260.05,
+          13,
+          0
+        ],
+        [
+          4320.05,
+          11,
+          0
+        ],
+        [
+          4380.05,
+          10,
+          0
+        ],
+        [
+          4440.05,
+          9,
+          0
+        ],
+        [
+          4500.05,
+          9,
+          0
+        ]
+      ],
+      "firstZeroFoodSampleT": 3720.05,
+      "traceWindowEndT": 4500.05,
+      "campTrace": {
+        "spells": 74,
+        "walkSum": 1653.55,
+        "workSum": 447.7,
+        "walkMean": 22.35,
+        "workMean": 6.05,
+        "meanCycleWalkPlusWork": 28.4,
+        "nearCampStartSpells": 0,
+        "priorGatherDeliveryWithin90s": 32,
+        "gatherHandoffWithin3s": 0,
+        "carrierReturnWalkMean": 22.73,
+        "byYear": [
+          {
+            "year": 0,
+            "spells": 26,
+            "walk": 566.55,
+            "work": 157.3
+          },
+          {
+            "year": 1,
+            "spells": 26,
+            "walk": 594.15,
+            "work": 157.3
+          },
+          {
+            "year": 2,
+            "spells": 22,
+            "walk": 492.85,
+            "work": 133.1
+          }
+        ]
+      }
+    },
+    {
+      "arm": "far-cart-upgraded",
+      "dispatch": "same-tick",
+      "deliveredFood": 75,
+      "deliveredLots": 75,
+      "allDeliveredFood": 158,
+      "allDeliveredLots": 115,
+      "allBySourceKind": {
+        "food|bread|bakery|central": 45,
+        "food|vegetable|gather|central": 69,
+        "flour|flour|hall|central": 2,
+        "flour|flour|mill|central": 16,
+        "food|fruit|gather|central": 26
+      },
+      "allDecomposition": {
+        "targetCampNewLots": 75,
+        "warmupBacklogGatherLotsDeliveredInWindow": 20.0,
+        "otherBread": 45.0,
+        "otherFlourIncludingMillAndHall": 18.0,
+        "woodOrFirewood": 0.0
+      },
+      "ordinaryCarrierSeconds": 38.4,
+      "cartSharePct": 97.3,
+      "personSeconds": {
+        "work": 368.6,
+        "walk": 1790.85,
+        "pickup": 517.05,
+        "deliver": 633.7,
+        "cartAny": 1112.35
+      },
+      "workSecondsPerBatch": 4.91,
+      "tripStats": {
+        "cart": {
+          "completedTrips": 73,
+          "pickupMean": 6.92,
+          "pickupMedian": 6.85,
+          "deliverMean": 7.88,
+          "deliverMedian": 7.75
+        },
+        "foot": {
+          "completedTrips": 2,
+          "pickupMean": 0.7,
+          "pickupMedian": 0.7,
+          "deliverMean": 18.5,
+          "deliverMedian": 18.5
+        }
+      },
+      "popEnd": 9,
+      "villagersEnd": 9,
+      "foodStockEnd": 0,
+      "popTimeline": [
+        [
+          3240.05,
+          25,
+          160.61
+        ],
+        [
+          3300.05,
+          25,
+          130.94
+        ],
+        [
+          3360.05,
+          25,
+          121.28
+        ],
+        [
+          3420.05,
+          25,
+          102.61
+        ],
+        [
+          3480.05,
+          25,
+          83.94
+        ],
+        [
+          3540.05,
+          25,
+          64.92
+        ],
+        [
+          3600.05,
+          25,
+          15.61
+        ],
+        [
+          3660.05,
+          25,
+          0
+        ],
+        [
+          3720.05,
+          24,
+          0
+        ],
+        [
+          3780.05,
+          22,
+          0
+        ],
+        [
+          3840.05,
+          21,
+          0
+        ],
+        [
+          3900.05,
+          19,
+          0.63
+        ],
+        [
+          3960.05,
+          18,
+          0
+        ],
+        [
+          4020.05,
+          17,
+          0.46
+        ],
+        [
+          4080.05,
+          17,
+          0.94
+        ],
+        [
+          4140.05,
+          17,
+          0.61
+        ],
+        [
+          4200.05,
+          17,
+          0.58
+        ],
+        [
+          4260.05,
+          16,
+          0
+        ],
+        [
+          4320.05,
+          15,
+          0
+        ],
+        [
+          4380.05,
+          13,
+          0
+        ],
+        [
+          4440.05,
+          12,
+          0
+        ],
+        [
+          4500.05,
+          10,
+          0
+        ]
+      ],
+      "firstZeroFoodSampleT": 3660.05,
+      "traceWindowEndT": 4500.05,
+      "campTrace": {
+        "spells": 74,
+        "walkSum": 1676.25,
+        "workSum": 358.9,
+        "walkMean": 22.65,
+        "workMean": 4.85,
+        "meanCycleWalkPlusWork": 27.5,
+        "nearCampStartSpells": 1,
+        "priorGatherDeliveryWithin90s": 1,
+        "gatherHandoffWithin3s": 0,
+        "carrierReturnWalkMean": 23.6,
+        "byYear": [
+          {
+            "year": 0,
+            "spells": 24,
+            "walk": 563.9,
+            "work": 116.4
+          },
+          {
+            "year": 1,
+            "spells": 26,
+            "walk": 588.2,
+            "work": 126.1
+          },
+          {
+            "year": 2,
+            "spells": 24,
+            "walk": 524.15,
+            "work": 116.4
+          }
+        ]
+      }
+    },
+    {
+      "arm": "far-cart-upgraded",
+      "dispatch": "old",
+      "deliveredFood": 79,
+      "deliveredLots": 79,
+      "allDeliveredFood": 165,
+      "allDeliveredLots": 118,
+      "allBySourceKind": {
+        "food|bread|bakery|central": 48,
+        "food|vegetable|gather|central": 74,
+        "flour|flour|hall|central": 2,
+        "flour|flour|mill|central": 18,
+        "food|fruit|gather|central": 23
+      },
+      "allDecomposition": {
+        "targetCampNewLots": 79,
+        "warmupBacklogGatherLotsDeliveredInWindow": 18.0,
+        "otherBread": 48.0,
+        "otherFlourIncludingMillAndHall": 20.0,
+        "woodOrFirewood": 0.0
+      },
+      "ordinaryCarrierSeconds": 1991.95,
+      "cartSharePct": 7.6,
+      "personSeconds": {
+        "work": 392.55,
+        "walk": 1766.95,
+        "pickup": 710.05,
+        "deliver": 1384.25,
+        "cartAny": 114.95
+      },
+      "workSecondsPerBatch": 4.97,
+      "tripStats": {
+        "cart": {
+          "completedTrips": 6,
+          "pickupMean": 6.8,
+          "pickupMedian": 6.8,
+          "deliverMean": 7.77,
+          "deliverMedian": 7.75
+        },
+        "foot": {
+          "completedTrips": 73,
+          "pickupMean": 8.83,
+          "pickupMedian": 0.7,
+          "deliverMean": 17.86,
+          "deliverMedian": 17.6
+        }
+      },
+      "popEnd": 9,
+      "villagersEnd": 9,
+      "foodStockEnd": 0.62,
+      "popTimeline": [
+        [
+          3240.05,
+          25,
+          160.61
+        ],
+        [
+          3300.05,
+          25,
+          130.94
+        ],
+        [
+          3360.05,
+          25,
+          121.28
+        ],
+        [
+          3420.05,
+          25,
+          101.61
+        ],
+        [
+          3480.05,
+          25,
+          84.94
+        ],
+        [
+          3540.05,
+          25,
+          55.92
+        ],
+        [
+          3600.05,
+          25,
+          13.61
+        ],
+        [
+          3660.05,
+          25,
+          0
+        ],
+        [
+          3720.05,
+          24,
+          0
+        ],
+        [
+          3780.05,
+          22,
+          0
+        ],
+        [
+          3840.05,
+          21,
+          0
+        ],
+        [
+          3900.05,
+          19,
+          0
+        ],
+        [
+          3960.05,
+          18,
+          0
+        ],
+        [
+          4020.05,
+          16,
+          0
+        ],
+        [
+          4080.05,
+          16,
+          0
+        ],
+        [
+          4140.05,
+          15,
+          0
+        ],
+        [
+          4200.05,
+          14,
+          0
+        ],
+        [
+          4260.05,
+          14,
+          0
+        ],
+        [
+          4320.05,
+          12,
+          0
+        ],
+        [
+          4380.05,
+          12,
+          0
+        ],
+        [
+          4440.05,
+          11,
+          1.51
+        ],
+        [
+          4500.05,
+          10,
+          0.54
+        ]
+      ],
+      "firstZeroFoodSampleT": 3660.05,
+      "traceWindowEndT": 4500.05,
+      "campTrace": {
+        "spells": 79,
+        "walkSum": 1679.0,
+        "workSum": 383.15,
+        "walkMean": 21.25,
+        "workMean": 4.85,
+        "meanCycleWalkPlusWork": 26.1,
+        "nearCampStartSpells": 2,
+        "priorGatherDeliveryWithin90s": 27,
+        "gatherHandoffWithin3s": 2,
+        "carrierReturnWalkMean": 20.23,
+        "byYear": [
+          {
+            "year": 0,
+            "spells": 26,
+            "walk": 578.35,
+            "work": 126.1
+          },
+          {
+            "year": 1,
+            "spells": 29,
+            "walk": 589.1,
+            "work": 140.65
+          },
+          {
+            "year": 2,
+            "spells": 24,
+            "walk": 511.55,
+            "work": 116.4
+          }
+        ]
+      }
+    },
+    {
+      "arm": "near-cart-normal",
+      "dispatch": "same-tick",
+      "deliveredFood": 74,
+      "deliveredLots": 74,
+      "allDeliveredFood": 161,
+      "allDeliveredLots": 116,
+      "allBySourceKind": {
+        "food|bread|bakery|central": 45,
+        "food|vegetable|gather|granary#44": 67,
+        "food|vegetable|gather|central": 6,
+        "flour|flour|mill|central": 18,
+        "food|fruit|gather|granary#44": 25
+      },
+      "allDecomposition": {
+        "targetCampNewLots": 74,
+        "warmupBacklogGatherLotsDeliveredInWindow": 24.0,
+        "otherBread": 45.0,
+        "otherFlourIncludingMillAndHall": 18.0,
+        "woodOrFirewood": 0.0
+      },
+      "ordinaryCarrierSeconds": 0,
+      "cartSharePct": 100,
+      "personSeconds": {
+        "work": 459.5,
+        "walk": 1700,
+        "pickup": 90.65,
+        "deliver": 63.4,
+        "cartAny": 154.05
+      },
+      "workSecondsPerBatch": 6.21,
+      "tripStats": {
+        "cart": {
+          "completedTrips": 74,
+          "pickupMean": 1.22,
+          "pickupMedian": 0.9,
+          "deliverMean": 0.86,
+          "deliverMedian": 0.9
+        },
+        "foot": {
+          "completedTrips": 0,
+          "pickupMean": null,
+          "pickupMedian": null,
+          "deliverMean": null,
+          "deliverMedian": null
+        }
+      },
+      "popEnd": 9,
+      "villagersEnd": 9,
+      "foodStockEnd": 0,
+      "popTimeline": [
+        [
+          3240.05,
+          25,
+          160.61
+        ],
+        [
+          3300.05,
+          25,
+          135.94
+        ],
+        [
+          3360.05,
+          25,
+          127.28
+        ],
+        [
+          3420.05,
+          25,
+          101.61
+        ],
+        [
+          3480.05,
+          25,
+          89.94
+        ],
+        [
+          3540.05,
+          25,
+          66.92
+        ],
+        [
+          3600.05,
+          25,
+          20.61
+        ],
+        [
+          3660.05,
+          25,
+          0
+        ],
+        [
+          3720.05,
+          24,
+          0
+        ],
+        [
+          3780.05,
+          23,
+          0
+        ],
+        [
+          3840.05,
+          21,
+          0
+        ],
+        [
+          3900.05,
+          20,
+          0
+        ],
+        [
+          3960.05,
+          18,
+          0
+        ],
+        [
+          4020.05,
+          17,
+          0.23
+        ],
+        [
+          4080.05,
+          15,
+          0
+        ],
+        [
+          4140.05,
+          14,
+          0
+        ],
+        [
+          4200.05,
+          13,
+          0
+        ],
+        [
+          4260.05,
+          12,
+          0
+        ],
+        [
+          4320.05,
+          11,
+          0
+        ],
+        [
+          4380.05,
+          10,
+          0.28
+        ],
+        [
+          4440.05,
+          10,
+          0.84
+        ],
+        [
+          4500.05,
+          9,
+          0.85
+        ]
+      ],
+      "firstZeroFoodSampleT": 3660.05,
+      "traceWindowEndT": 4500.05,
+      "campTrace": {
+        "spells": 73,
+        "walkSum": 1605.05,
+        "workSum": 441.65,
+        "walkMean": 21.99,
+        "workMean": 6.05,
+        "meanCycleWalkPlusWork": 28.04,
+        "nearCampStartSpells": 2,
+        "priorGatherDeliveryWithin90s": 0,
+        "gatherHandoffWithin3s": 0,
+        "carrierReturnWalkMean": null,
+        "byYear": [
+          {
+            "year": 0,
+            "spells": 26,
+            "walk": 564.0,
+            "work": 157.3
+          },
+          {
+            "year": 1,
+            "spells": 23,
+            "walk": 522.0,
+            "work": 139.15
+          },
+          {
+            "year": 2,
+            "spells": 24,
+            "walk": 519.05,
+            "work": 145.2
+          }
+        ]
+      }
+    },
+    {
+      "arm": "near-cart-normal",
+      "dispatch": "old",
+      "deliveredFood": 92,
+      "deliveredLots": 92,
+      "allDeliveredFood": 174,
+      "allDeliveredLots": 133,
+      "allBySourceKind": {
+        "food|bread|bakery|central": 42,
+        "food|vegetable|gather|granary#44": 80,
+        "food|vegetable|gather|central": 6,
+        "flour|flour|mill|central": 16,
+        "food|fruit|gather|granary#44": 30
+      },
+      "allDecomposition": {
+        "targetCampNewLots": 92,
+        "warmupBacklogGatherLotsDeliveredInWindow": 24.0,
+        "otherBread": 42.0,
+        "otherFlourIncludingMillAndHall": 16.0,
+        "woodOrFirewood": 0.0
+      },
+      "ordinaryCarrierSeconds": 980.7,
+      "cartSharePct": 6.5,
+      "personSeconds": {
+        "work": 566.8,
+        "walk": 1592.35,
+        "pickup": 779.05,
+        "deliver": 242.55,
+        "cartAny": 40.9
+      },
+      "workSecondsPerBatch": 6.16,
+      "tripStats": {
+        "cart": {
+          "completedTrips": 6,
+          "pickupMean": 5.69,
+          "pickupMedian": 7.05,
+          "deliverMean": 0.85,
+          "deliverMedian": 0.9
+        },
+        "foot": {
+          "completedTrips": 86,
+          "pickupMean": 8.5,
+          "pickupMedian": 0.7,
+          "deliverMean": 2.66,
+          "deliverMedian": 2.05
+        }
+      },
+      "popEnd": 10,
+      "villagersEnd": 10,
+      "foodStockEnd": 0.28,
+      "popTimeline": [
+        [
+          3240.05,
+          25,
+          160.61
+        ],
+        [
+          3300.05,
+          25,
+          135.94
+        ],
+        [
+          3360.05,
+          25,
+          125.28
+        ],
+        [
+          3420.05,
+          25,
+          103.61
+        ],
+        [
+          3480.05,
+          25,
+          89.94
+        ],
+        [
+          3540.05,
+          25,
+          65.92
+        ],
+        [
+          3600.05,
+          25,
+          16.61
+        ],
+        [
+          3660.05,
+          25,
+          0.53
+        ],
+        [
+          3720.05,
+          24,
+          0
+        ],
+        [
+          3780.05,
+          23,
+          0
+        ],
+        [
+          3840.05,
+          21,
+          0
+        ],
+        [
+          3900.05,
+          20,
+          0
+        ],
+        [
+          3960.05,
+          18,
+          0
+        ],
+        [
+          4020.05,
+          17,
+          0.99
+        ],
+        [
+          4080.05,
+          15,
+          0
+        ],
+        [
+          4140.05,
+          15,
+          0
+        ],
+        [
+          4200.05,
+          14,
+          0
+        ],
+        [
+          4260.05,
+          13,
+          0
+        ],
+        [
+          4320.05,
+          12,
+          0
+        ],
+        [
+          4380.05,
+          10,
+          0
+        ],
+        [
+          4440.05,
+          10,
+          0
+        ],
+        [
+          4500.05,
+          10,
+          0.43
+        ]
+      ],
+      "firstZeroFoodSampleT": 3720.05,
+      "traceWindowEndT": 4500.05,
+      "campTrace": {
+        "spells": 91,
+        "walkSum": 1540.4,
+        "workSum": 550.55,
+        "walkMean": 16.93,
+        "workMean": 6.05,
+        "meanCycleWalkPlusWork": 22.98,
+        "nearCampStartSpells": 17,
+        "priorGatherDeliveryWithin90s": 35,
+        "gatherHandoffWithin3s": 8,
+        "carrierReturnWalkMean": 10.41,
+        "byYear": [
+          {
+            "year": 0,
+            "spells": 26,
+            "walk": 547.35,
+            "work": 157.3
+          },
+          {
+            "year": 1,
+            "spells": 34,
+            "walk": 513.1,
+            "work": 205.7
+          },
+          {
+            "year": 2,
+            "spells": 31,
+            "walk": 479.95,
+            "work": 187.55
+          }
+        ]
+      }
+    },
+    {
+      "arm": "near-cart-upgraded",
+      "dispatch": "same-tick",
+      "deliveredFood": 79,
+      "deliveredLots": 79,
+      "allDeliveredFood": 156,
+      "allDeliveredLots": 118,
+      "allBySourceKind": {
+        "food|vegetable|gather|central": 1,
+        "food|bread|bakery|central": 42,
+        "food|vegetable|gather|granary#44": 72,
+        "flour|flour|hall|central": 2,
+        "flour|flour|mill|central": 14,
+        "food|fruit|gather|granary#44": 25
+      },
+      "allDecomposition": {
+        "targetCampNewLots": 79,
+        "warmupBacklogGatherLotsDeliveredInWindow": 19.0,
+        "otherBread": 42.0,
+        "otherFlourIncludingMillAndHall": 16.0,
+        "woodOrFirewood": 0.0
+      },
+      "ordinaryCarrierSeconds": 2.65,
+      "cartSharePct": 98.7,
+      "personSeconds": {
+        "work": 387.8,
+        "walk": 1771.55,
+        "pickup": 92.45,
+        "deliver": 72.4,
+        "cartAny": 169.8
+      },
+      "workSecondsPerBatch": 4.91,
+      "tripStats": {
+        "cart": {
+          "completedTrips": 78,
+          "pickupMean": 1.18,
+          "pickupMedian": 0.9,
+          "deliverMean": 0.9,
+          "deliverMedian": 0.9
+        },
+        "foot": {
+          "completedTrips": 1,
+          "pickupMean": 0.7,
+          "pickupMedian": 0.7,
+          "deliverMean": 1.95,
+          "deliverMedian": 1.95
+        }
+      },
+      "popEnd": 9,
+      "villagersEnd": 9,
+      "foodStockEnd": 0,
+      "popTimeline": [
+        [
+          3240.05,
+          25,
+          160.61
+        ],
+        [
+          3300.05,
+          25,
+          132.94
+        ],
+        [
+          3360.05,
+          25,
+          122.28
+        ],
+        [
+          3420.05,
+          25,
+          98.61
+        ],
+        [
+          3480.05,
+          25,
+          85.94
+        ],
+        [
+          3540.05,
+          25,
+          56.92
+        ],
+        [
+          3600.05,
+          25,
+          13.61
+        ],
+        [
+          3660.05,
+          25,
+          0
+        ],
+        [
+          3720.05,
+          24,
+          0
+        ],
+        [
+          3780.05,
+          22,
+          0
+        ],
+        [
+          3840.05,
+          21,
+          0
+        ],
+        [
+          3900.05,
+          19,
+          0
+        ],
+        [
+          3960.05,
+          18,
+          0
+        ],
+        [
+          4020.05,
+          16,
+          0
+        ],
+        [
+          4080.05,
+          15,
+          0
+        ],
+        [
+          4140.05,
+          14,
+          0
+        ],
+        [
+          4200.05,
+          12,
+          0
+        ],
+        [
+          4260.05,
+          11,
+          0
+        ],
+        [
+          4320.05,
+          9,
+          0.91
+        ],
+        [
+          4380.05,
+          9,
+          0
+        ],
+        [
+          4440.05,
+          9,
+          0.74
+        ],
+        [
+          4500.05,
+          9,
+          0
+        ]
+      ],
+      "firstZeroFoodSampleT": 3660.05,
+      "traceWindowEndT": 4500.05,
+      "campTrace": {
+        "spells": 77,
+        "walkSum": 1687.05,
+        "workSum": 373.45,
+        "walkMean": 21.91,
+        "workMean": 4.85,
+        "meanCycleWalkPlusWork": 26.76,
+        "nearCampStartSpells": 3,
+        "priorGatherDeliveryWithin90s": 0,
+        "gatherHandoffWithin3s": 0,
+        "carrierReturnWalkMean": null,
+        "byYear": [
+          {
+            "year": 0,
+            "spells": 25,
+            "walk": 583.85,
+            "work": 121.25
+          },
+          {
+            "year": 1,
+            "spells": 23,
+            "walk": 566.35,
+            "work": 111.55
+          },
+          {
+            "year": 2,
+            "spells": 29,
+            "walk": 536.85,
+            "work": 140.65
+          }
+        ]
+      }
+    },
+    {
+      "arm": "near-cart-upgraded",
+      "dispatch": "old",
+      "deliveredFood": 94,
+      "deliveredLots": 94,
+      "allDeliveredFood": 171,
+      "allDeliveredLots": 133,
+      "allBySourceKind": {
+        "food|vegetable|gather|central": 1,
+        "food|bread|bakery|central": 42,
+        "food|vegetable|gather|granary#44": 81,
+        "flour|flour|hall|central": 2,
+        "flour|flour|mill|central": 14,
+        "food|fruit|gather|granary#44": 31
+      },
+      "allDecomposition": {
+        "targetCampNewLots": 94,
+        "warmupBacklogGatherLotsDeliveredInWindow": 19.0,
+        "otherBread": 42.0,
+        "otherFlourIncludingMillAndHall": 16.0,
+        "woodOrFirewood": 0.0
+      },
+      "ordinaryCarrierSeconds": 999.9,
+      "cartSharePct": 9.6,
+      "personSeconds": {
+        "work": 465.6,
+        "walk": 1692.4,
+        "pickup": 763.65,
+        "deliver": 266.2,
+        "cartAny": 38.8
+      },
+      "workSecondsPerBatch": 4.95,
+      "tripStats": {
+        "cart": {
+          "completedTrips": 9,
+          "pickupMean": 2.34,
+          "pickupMedian": 0.9,
+          "deliverMean": 0.99,
+          "deliverMedian": 0.9
+        },
+        "foot": {
+          "completedTrips": 85,
+          "pickupMean": 8.42,
+          "pickupMedian": 0.7,
+          "deliverMean": 3.02,
+          "deliverMedian": 2.85
+        }
+      },
+      "popEnd": 9,
+      "villagersEnd": 9,
+      "foodStockEnd": 0.17,
+      "popTimeline": [
+        [
+          3240.05,
+          25,
+          160.61
+        ],
+        [
+          3300.05,
+          25,
+          132.94
+        ],
+        [
+          3360.05,
+          25,
+          121.28
+        ],
+        [
+          3420.05,
+          25,
+          98.61
+        ],
+        [
+          3480.05,
+          25,
+          88.94
+        ],
+        [
+          3540.05,
+          25,
+          59.92
+        ],
+        [
+          3600.05,
+          25,
+          13.61
+        ],
+        [
+          3660.05,
+          25,
+          0
+        ],
+        [
+          3720.05,
+          24,
+          0
+        ],
+        [
+          3780.05,
+          22,
+          0
+        ],
+        [
+          3840.05,
+          21,
+          0
+        ],
+        [
+          3900.05,
+          19,
+          0
+        ],
+        [
+          3960.05,
+          18,
+          0
+        ],
+        [
+          4020.05,
+          16,
+          0
+        ],
+        [
+          4080.05,
+          15,
+          0
+        ],
+        [
+          4140.05,
+          14,
+          0
+        ],
+        [
+          4200.05,
+          13,
+          0
+        ],
+        [
+          4260.05,
+          12,
+          0
+        ],
+        [
+          4320.05,
+          11,
+          0
+        ],
+        [
+          4380.05,
+          10,
+          1.34
+        ],
+        [
+          4440.05,
+          9,
+          0.49
+        ],
+        [
+          4500.05,
+          9,
+          0.48
+        ]
+      ],
+      "firstZeroFoodSampleT": 3660.05,
+      "traceWindowEndT": 4500.05,
+      "campTrace": {
+        "spells": 94,
+        "walkSum": 1624.55,
+        "workSum": 455.9,
+        "walkMean": 17.28,
+        "workMean": 4.85,
+        "meanCycleWalkPlusWork": 22.13,
+        "nearCampStartSpells": 17,
+        "priorGatherDeliveryWithin90s": 48,
+        "gatherHandoffWithin3s": 12,
+        "carrierReturnWalkMean": 12.63,
+        "byYear": [
+          {
+            "year": 0,
+            "spells": 26,
+            "walk": 566.1,
+            "work": 126.1
+          },
+          {
+            "year": 1,
+            "spells": 32,
+            "walk": 569.6,
+            "work": 155.2
+          },
+          {
+            "year": 2,
+            "spells": 36,
+            "walk": 488.85,
+            "work": 174.6
+          }
+        ]
+      }
+    }
+  ]
+}
