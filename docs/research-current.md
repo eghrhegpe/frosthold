@@ -1,6 +1,6 @@
 # Frosthold 当前研究知识（L0）
 
-> 快照：2027-01-02，主线 `e4af4dea50fa77b520bde40ea868de9f505d2257`。
+> 快照：2027-01-02，主线 `25bb3ec53ae939481355c62b9d27d2c5a79c249b`。
 > 本页只保存**当前有效结论、适用边界和未解决问题**，不是规则实现。生产规则以 `src/` 与测试为准；数字细节以对应报告/`summary`/raw 为准；实验元数据见 [`research-index.json`](research-index.json)。
 
 ## 怎么读
@@ -74,8 +74,8 @@
 
 ## 性能与测试门禁
 
-- **性能专项状态**：R1–R5 已进主线（R2 摘要/投影缓存、R3 派工共享与空间索引等）；R6 矩阵与 P2/P3 审计是证据与后续优化输入。500/1000 人压测中首次派工寻路与 S8 仓储查询在突发场景有放大（dirty 失效传播），属于性能问题、未改模拟行为；不要据此宣称 500 人实时预算已达成。[R1–R6 总览](perf-r1-r6-summary-2027-01-02.md) [S8 审计](perf-p2-s8-dirty-audit-2027-01-02.md)
-- **测试门禁分层**：`node tools/test-plan.mjs quick`（23 组 50 条命令）是日常机制/契约回归；`full` 追加 core、persistence、snapshot、api、worker、python-contracts 等；`release` 才跑浏览器与长周期释放门禁。历史经营研究（50 人增长、性能矩阵、森林长期实验）**不进 quick**。quick 当前有 5 个既有基线失败组（详见 `research-assets-2027-01-02.md` 测试记录）；`tests/economy-conservation.mjs` 76/77 是 full 中旧基线问题，均非新回归。
+- **性能专项状态**：R1–R5 已在主线；P1 1000 人/128² 首 tick 14.65–15.29s，主耗时可达性寻路 62.3% 与林业扫描 19.7%；P2 证实 S8 放大来自 R5 并发认领全局 clear 重建（非容量不足）。P2b/P6b 确认工业堆场 V1 部分合规：工业库存/预留/容量/来源选择未进 `storageFacts()` 且无 tick memo，预留扫描随仓数线性（N=20 约 1187.6 万 groundLots 元素/7.63s；真实 W4 20s 进程 61.2s、W5 1000 人 30s 约 563.8s，单轮）；食物 S8 不经仓库。不要加仓库专属捷径，仓储核心改动与 P2/P3 一起评审；仍未达成 500/1000 人实时预算。[P1–P6](perf-p1-p6-summary-2027-01-02.md) [P2b](perf-p2b-warehouse-integration-review-2027-01-02.md) [P6b](perf-p6b-real-warehouse-w-scale-2027-01-02.md) [S8](perf-p2-s8-dirty-audit-2027-01-02.md)
+- **测试门禁分层**：`node tools/test-plan.mjs quick`（当前 23 组 49 条命令，约 105 秒估算）是日常机制/契约回归；`full` 追加 12 组；`release` 才跑浏览器与长周期释放门禁。上游 `3e72205` 已清理 V1 残留测试，当前 quick 仅 `production-target-projection` 是既有基线失败（`25bb3ec` 可复现）；`tests/economy-conservation.mjs` 76/77 仍是 full 旧基线问题；历史经营研究不进 quick。[V1 清理](v1-leftover-test-cleanup-2027-01-02.md) [研究资产](research-assets-2027-01-02.md)
 - **研究资产**：统计与清单见 [`research-assets-2027-01-02.md`](research-assets-2027-01-02.md)。
 
 ## 不能直接外推的结论
