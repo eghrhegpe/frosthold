@@ -1,9 +1,18 @@
 // Shared public state projection and accepted-action replay for play-cli/Arena.
-export function compactStatus(api, pair = api.observeAndExplain()) {
+// F4-only public projection. Coordinates are territory coordinates (tx,tz),
+// never world tiles; the raw observation owns the canonical neighbour list.
+export function compactTerritory(o) {
+  const t=o.territory;
+  return t?.territorySize ? {terrainVersion:o.terrainVersion,territory:{
+    ownedCount:t.ownedCount,totalTerritories:t.totalTerritories,unlockable:t.unlockable,
+  }} : {};
+}
+export function compactStatus(api, pair = api.observeAndExplain(), {includeTerritory=true}={}) {
   const o = pair.observation;
   const ex = pair.explanation;
   return {
     time: o.time, year: o.year, season: o.season, seasonTime: o.seasonTime,
+    ...(includeTerritory?compactTerritory(o):{}),
     population: o.population, resources: o.resources, wood: o.wood, needs: o.needs,
     firewood: o.firewood, tools: o.tools, storage: o.storage, labor: o.labor,
     production: o.production,

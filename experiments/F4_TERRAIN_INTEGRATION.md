@@ -63,7 +63,7 @@ api.openingAudit({workers:2,workShare:.6}); // 实时开局审计：候选选址
   - `gather.laborPerWorkerSeasonBare/FullTool` 与 `example.perSeason`（机械劳动上限，不是实际入库预测）。
 - `experiments/game-api.mjs`：无头宿主 HOOK 增加 `worldBoot` 和 `terrainVersion` 两个只读 getter 供测试使用。
 - 新增测试/实验：
-  - `tests/f4-terrain-integration.mjs`：9 项集成回归（尺寸/嵌套一致/领土/开局审计/存档/F1F3 不变/拒绝非法输入/基础扩张/领土持久化与旧档兼容）。
+  - `tests/f4-terrain-integration.mjs`：10 项集成回归（尺寸/嵌套一致/领土/开局审计/存档/F1F3 不变/拒绝非法输入/基础扩张/领土持久化与旧档兼容/解锁前资源预览）。
   - `experiments/f4-staged-growth.mjs`：真实无头游戏的三阶段经营实验（5→8→11→14），每阶段结束保存合法快照并
     用真实 `bootGame(nativeRaw)` 重载后再继续；记录采集入库、采集工时、批次、食物消耗/净盈余、各移民门槛采样、
     建房木材成本，输出 JSON 和保存的存档文件。
@@ -78,7 +78,7 @@ api.openingAudit({workers:2,workShare:.6}); // 实时开局审计：候选选址
 cd /home/user/worktrees/f4-terrain-integration
 node build.mjs
 node tests/f4-terrain-integration.mjs
-# 预期：F4 INTEGRATION SUMMARY: 9/9 passed
+# 预期：F4 INTEGRATION SUMMARY: 10/10 passed
 
 node tests/f4-world-territory-browser.mjs --out-dir=/tmp/f4-ui-test
 # 预期：PASS F4 world-manager creation (22/44), land territory unlock, overlay visibility, persistence and reload
@@ -102,6 +102,14 @@ node experiments/f4-game-browser-smoke.mjs --out-dir=/tmp/f4-game-smoke
 - **存档**：F4 世界写入 `world.territories:[[tx,tz],...]`；读档校验数组格式、整数坐标、地图边界、初始四块、无重复且与初始四块四邻连通，否则存档读取失败并给出明确中文错误。旧 F4 存档没有该字段时默认中央四块；重新读取旧档会清掉当前内存里多出来的已解锁领土（不泄漏）；比较快照时把缺失字段规范为初始四块。
 - **边界表现**：`src/31-placement.js` 增加领土边界线（已拥有绿色、可解锁四邻金色）；正常经营隐藏，打开「土地」页或建造模式显示。土地页顶部显示 `领土管理 · 已拥有 x/y 块`、可经营/总面积与相邻解锁按钮；地图上点击金色边界的外围领土也会解锁（非相邻则提示只能解锁四邻）。
 - **新增回归**：`tests/f4-terrain-integration.mjs` 扩至 9 项（T8 扩张/建设权限/资源访问/无成本，T9 存档重载/旧档默认/六类篡改拒绝）；`tests/f4-world-territory-browser.mjs` 用真实 Chromium 验证世界管理创建 22/44、土地页解锁、边界显隐（土地/建造显示，聚落与 Esc 隐藏）、保存重载和旧世界保留。
+
+## 3.2 解锁前资源预览（2027-01-02 后续）
+
+- **交互**：土地页相邻领土按钮改为「预览 (tx, tz)」；点击按钮或地图上的外围领土只选中并展示资源预览，不再直接解锁；预览卡顶部提供「解锁此领土（无消耗）」确认按钮。点击已拥有领土仍走查看/操作当前区域流程。非相邻的外围领土也可以点击查看资源，但卡片标明「未相邻 · 暂不可解锁」且不提供解锁按钮。
+- **预览内容**（`GameAPI.surveyTerritory(tx, tz)`，只读）：11×11 格数；森林格/成树/可清木材；地表露岩格与地表石料；地下石料与铁矿石的矿床格数和剩余储量；水域格与河岸格（与水域四邻的陆地格）；草地/干地、3×3 农田候选与单格耕地候选（用正式 `canPlace` 扫描，明确标注候选锚点可能重叠、不是同时建设容量）；解锁成本当前为 0（木材/石料/人口），保留为后续研究而非立即加价。
+- **不变量**：预览临时把目标领土加入所有权集合以复用 `canPlace`，完成后在 `finally` 中恢复，不改 `ownedTerritories`、存档或 `territoryOverlayRevision`；T10 验证了预览统计与解锁后 `openingAudit().geography` 的增量逐项相等（种子 2027 `(1,0)`：水域 28、森林 42、成树 70、河岸 22，解锁前后可经营格 484→605，拥有数仍为 4 直到确认解锁）。
+- **地理决策数据**：新增 `experiments/f4-territory-survey.mjs`（只读、公开 API）输出各种子相邻领土的权衡，不合成任意总分；项目交付 `f4-territory-survey.json`。例如种子 2027 的 `(0,1)` 同时有 92 森林格/179 成树/90 农田候选与 180 石料/90 铁矿，而 `(1,0)` 有 28 格水域/22 格河岸但农田候选只有 41，说明相邻领土确实存在「林业+矿业」与「水岸+农业」的不同选择。
+- **预期测试**：`tests/f4-world-territory-browser.mjs` 现在验证预览按钮 8 个、预览后仍未解锁（4/16、484 格）、资源卡片字段齐全、确认解锁后才变为 5/16、605 格；截图输出 `f4-land-preview.png`。
 
 ## 4. 实验结果摘要（2027-01-02）
 

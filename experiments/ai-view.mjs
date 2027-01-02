@@ -5,6 +5,8 @@
 //   node experiments/ai-view.mjs --stats   # 打印 t=0 原始/压缩体积对比
 //   node experiments/ai-view.mjs --check   # 断言压缩视图不丢决策关键字段
 
+import {compactTerritory} from './play-session.mjs';
+
 export function compactViewWithRaw(api) {
   // One trusted observation and its synchronous explanation; retain old adapters and
   // the historical best-effort explanation behavior if the paired query is unavailable.
@@ -43,6 +45,7 @@ export function compactViewWithRaw(api) {
   const ch = api.challenge ? api.challenge.current() : null;
   const view = {
     t: o.time, year: o.year, season: o.season, seasonIndex: o.seasonIndex,
+    ...compactTerritory(o),
     population: o.population,
     resources: o.resources,
     needs: o.needs,
@@ -80,6 +83,7 @@ export function compactLegalActions(api, options = {}) {
     const row = management[a.type] || (management[a.type] = { total: 0, allowed: 0 });
     row.total++;
     if (a.allowed) row.allowed++;
+    if (a.type === 'unlockTerritory' && a.allowed) (row.targets ??= []).push({tx:a.tx,tz:a.tz});
   }
   return { time: raw.time, builds, management, roles, workOptions, advance };
 }

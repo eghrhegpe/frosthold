@@ -28,6 +28,12 @@
 
 `revision()` 是时间、地图、库存和选定管理状态（如停产线、田地作物/休耕、护林开关/树种）的轻量指纹，不是完整观察的校验值，也不能作为跨动作的目录缓存键。执行动作后重新查询；选址缓存由引擎使用独立的依赖键管理。
 
+### F4 扩地：发现动作后立即重新选址
+
+在 F4 世界，`legalActions({types:['unlockTerritory']}).actions` 返回可直接交给 `execute` 的条目。字段 `tx,tz` 是领土坐标，不是地块坐标。合法扩地同一时刻就更新 `sites`、`siteCount`、建造目录和 `revision`；拒绝操作不会改变这些结果。区域大小相同不代表拥有同一片地。未解锁新地时不改变历史 revision。
+
+紧凑经营视图的 `territory` 给出已拥有/总区域数和可解锁坐标；`compactLegalActions` 在 `management.unlockTerritory.targets` 保留可执行的 `{tx,tz}`，没有可解锁地块时不返回该组。非 F4 世界和历史 Arena legacy 观察保留旧格式。这是已运行 F4 世界的公共接口，不是给只接收种子的 CLI/Arena 启动命令新增地图参数。
+
 ### 工地查询契约
 
 `GameAPI.observe().buildings` 中的未完工建筑和 `GameAPI.explain({buildingId}).building` 都含有 `work`。自动经营可直接读取它，完工后用 `complete` 判断。单栋查询的 `blockers` 包含当前等待原因，空数组并不保证可以施工。

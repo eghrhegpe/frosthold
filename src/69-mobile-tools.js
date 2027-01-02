@@ -249,7 +249,7 @@ function quickPanel(content,page){
  const items=quickItems(page),selected=items.find(i=>i.key===activeKey)||null,item=economy?(selected||items[0]):selected;
  const detailId=economy?'economyDetail':'quickInfo';
  const settlement=page==='overview';
- const territoryKey=page==='land'&&TERRAIN_VERSION===TERRAIN_VERSION_F4?'|T'+territorySnapshot().ownedCount:'';
+ const territoryKey=page==='land'&&TERRAIN_VERSION===TERRAIN_VERSION_F4?'|T'+territorySnapshot().ownedCount+'|P'+(territoryPreviewKey||''):'';
  const keys=items.map(i=>i.key).join(',')+territoryKey;
  if(content.firstElementChild?.dataset.quickPage!==page||content.firstElementChild.dataset.keys!==keys){
    content.innerHTML=`<div data-keys="${keys}" data-quick-page="${page}">
