@@ -341,7 +341,8 @@ function refreshInspect(b){
  $('inspectState').className=site||paused||/^(等待|缺|无|附近无|暂不|岗位关闭)/.test(state)?'pending':'';
  if(b.type==='house')$('inspectTitle').textContent=resolveBuilding(b.type,houseVariant(b)).definition.label;
  if(b.type==='granary')$('inspectTitle').textContent=b.variant===granaryUpgrade.variant?granaryUpgrade.label:buildingDefs.granary.label;
- if(b.type==='market'&&b.variant===marketUpgrade.variant)$('inspectTitle').textContent=marketUpgrade.label;
+ const upgradeSpec=buildingUpgrades[b.type];
+ if(upgradeSpec&&b.variant===upgradeSpec.variant)$('inspectTitle').textContent=upgradeSpec.label;
  if(b.type==='blacksmith')$('inspectTitle').textContent=b.variant===blacksmithUpgrade.variant?blacksmithUpgrade.label:buildingDefs.blacksmith.label;
  $('inspectMeta').textContent=meta;
  $('inspectTabs').hidden=false;

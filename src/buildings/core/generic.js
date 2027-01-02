@@ -1,5 +1,5 @@
 // 通用小屋兜底模型（阶段 4 从 10-defs-buildings.js 的 else 分支迁出）。
-// 市集基础版和工业堆场显式复用这个模型。
+// 市集基础版显式复用这个模型。
 function genericBuildingModel(g, ctx) {
   const { box, roofMesh, roofPart, gable, wood, roof, mats } = ctx;
  let w=1.75,d=1.7,h=1.55;const baseY=.16;g.add(createStonePlinth({width:w+.12,depth:d+.12,height:baseY,material:mats.stone}));box(w,h,d,wood,0,baseY+h/2,0);
