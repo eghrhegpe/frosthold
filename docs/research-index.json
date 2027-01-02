@@ -3443,6 +3443,126 @@
         "a5_split": "beans year -> fertile; demolish joint plot id4 splits 32 into 30 fertile +1 and 1 normal; inspector labels match; no pre-demolish preview",
         "a5_incidental": "yearbook modal primary button 继续经营 has no click listener (only first [data-yb-close] × closes); not fixed in agriculture scope"
       }
+    },
+    {
+      "id": "logistics-network-audit-2027-01-02",
+      "kind": "experiment",
+      "status": "conditional",
+      "implementation": "research-only",
+      "scope": "合法 32 人 F4 基线 + 8 个合法存档：道路接入只读审计（水磨/仓库/粮仓/谷仓/市集/贸易站）与市集物流四臂 2 年实验；不改选址规则、农业产量、市集倍率或生产代码",
+      "codeCommit": "81b7c65c8d412b7f6bf39c305fc12317ba5d401f",
+      "inputCommit": "8306563bacd88f173b90af08bdda8c4b99a316cd",
+      "resultCommit": "81b7c65c8d412b7f6bf39c305fc12317ba5d401f",
+      "report": "docs/logistics-network-audit-2027-01-02.md",
+      "scripts": [
+        "experiments/logistics-network-audit.mjs",
+        "experiments/market-logistics-experiment.mjs"
+      ],
+      "inputs": [
+        {
+          "path": "experiments/fixtures/f4-medium/seed2027-32-baseline.json",
+          "sha256": "d05d76013584463f0304d655346c30d5df931a178095033b00e25d2d29000598",
+          "bytes": 294042
+        },
+        {
+          "path": "experiments/fixtures/legal-growth-77-highdensity/final-save.json",
+          "sha256": "565a53cdf72167bf97c8d5b0e5210b7f5af5b79752e4f3472165f96a917a34aa",
+          "bytes": 220859
+        },
+        {
+          "path": "experiments/fixtures/legal-growth-50-100/final-save.json",
+          "sha256": "ebbcb37ab4b79e6e16fe90d60d2de6dab4d13884c045130f63b76dab89741198",
+          "bytes": 212990
+        },
+        {
+          "path": "experiments/fixtures/food-growth-50/saves/pop50-stable-3y-save-t6480.json",
+          "sha256": "57537b7b579dda86402965ea6b4052603c51eac42bcdc5c929e2f821dc5f6e6b",
+          "bytes": 160787
+        },
+        {
+          "path": "experiments/fixtures/food-growth-50/saves/pop50-reached-save-t5280.json",
+          "sha256": "846b01a7a40b70061851d4e2f38de2329a1afd722ac2a2187108cb399f970a24",
+          "bytes": 161055
+        },
+        {
+          "path": "experiments/fixtures/food-growth-50/pop29-g2-legal-save-4320.json",
+          "sha256": "fde94c20a55f83da18db042c9829775cdc86646f5ffa5f5f039219987dd6f72a",
+          "bytes": 123931
+        },
+        {
+          "path": "experiments/fixtures/winter-fuel-gate/pop25-legal-save-3240.json",
+          "sha256": "40a488db634b870c93f32ee7d370722a883a3115fe6d5b7118ca1897ccec850b",
+          "bytes": 102465
+        },
+        {
+          "path": "experiments/fixtures/warehouse-fixture-seed77-12y.json",
+          "sha256": "ded97f5494a7923ba353ade1e2d2f397754b6c7c1c7c900f194240a708e9a0ff",
+          "bytes": 115906
+        }
+      ],
+      "outputs": [
+        {
+          "path": "experiments/fixtures/logistics-2027-01-02/road-access-audit.json",
+          "sha256": "ecb3e23f3431bb4f211a5d436cb9f6d790fad6a827d3a38e12d50d772c16069a",
+          "bytes": 32304
+        },
+        {
+          "path": "experiments/fixtures/logistics-2027-01-02/market-logistics-arms.json",
+          "sha256": "748c86bb57e61f668e8c372075439582059fea66e23da4fcb28090e8aa40a403",
+          "bytes": 9698947
+        }
+      ],
+      "runParams": {
+        "baseline": "44x44 F4 seed2027 legal 32 pop t=5760 year17 spring; 32 plots; no roads/market/warehouse/granary/mill/tradingPost",
+        "audit": "8 legal saves; completed roads only; 4-neighbour components; main network touches hall boundary; access cells declared when accessPoints exists else boundary geometry",
+        "arms": "no_market, normal_market, cart_priority, cart_instant; shared market at (2,-5,0) built t5760 completes t5812; no_market deactivated t5812; warmup 120s; measure t5880->6600 (2 years, 2 autumn harvests)",
+        "tests": "node --check scripts; node build.mjs; building-access 11/11; logistics-hot-snapshot 2/2; storage-facts-shared 11/11; research-index-check OK"
+      },
+      "keyFindings": {
+        "roadAudit": "32p baseline 0 roads and 0 legal logistics sites touching roads (market/warehouse/barn/tradingPost 257 each, granary 332, mill 17); mill never touches any road in any of 6 saves with mill; only mill declares accessPoints; 77/89p saves 2/6 logistics touch main road (2 granaries), warehouse/mill others none",
+        "backlog": "field rawGrain backlog 1317.709 -> 1707.858..1716.409 (+390.149..398.700) in 2y; harvest 472..480 vs delivered 73.3..89.852; backlogChange matches harvest-delivered",
+        "rawEligibility": "rawGrain needs 12 millOutputHeadroom + min(amount,2) room; 10s snapshots mean 5.58..5.88 eligible of ~196 unclaimed lots (2.84..2.99%), 72/74 snapshots zero; instant arm 74/74 zero; typical raw room -11.74 while foodRoom 14.26 and reserved 14",
+        "queueOrder": "pickupQueueScan sorts kind==food before all others, so 1-unit gathered food claims scarce room first",
+        "arms": {
+          "no_market": {
+            "rawDelivered": 73.3,
+            "allFood": 559.3,
+            "cartHaulSec": 0,
+            "footHaulSec": 12458.95,
+            "idlePct": null,
+            "backlogEnd": 1716.409
+          },
+          "normal_market": {
+            "rawDelivered": 81.703,
+            "rawCartSharePct": 43.9,
+            "allFood": 559.703,
+            "cartHaulSec": 962.3,
+            "footHaulSec": 10609.1,
+            "idlePct": 33.2,
+            "backlogEnd": 1712.006
+          },
+          "cart_priority": {
+            "rawDelivered": 89.852,
+            "rawCartSharePct": 49.7,
+            "allFood": 556.852,
+            "cartHaulSec": 839.7,
+            "footHaulSec": 10761.25,
+            "idlePct": 41.7,
+            "backlogEnd": 1707.858
+          },
+          "cart_instant": {
+            "rawDelivered": 81.994,
+            "rawCartSharePct": 61.4,
+            "allFood": 558.994,
+            "cartHaulSec": 953.55,
+            "footHaulSec": 10926.45,
+            "idlePct": 33.8,
+            "backlogEnd": 1715.716,
+            "instantClaims": 35
+          }
+        },
+        "conclusion": "Market carts save ~7.1% haul person-seconds vs no market at similar food intake, but priority/instant only shift carrier share; backlog is gated by rawGrain storage eligibility/headroom and food-first pickup ordering, not cart claim timing"
+      }
     }
   ]
 }
