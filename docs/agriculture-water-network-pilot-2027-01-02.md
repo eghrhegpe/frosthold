@@ -79,7 +79,7 @@
 
 - `node tests/agriculture-irrigation.mjs`：**34 passed**（I1–I12、S1–S5、B1–B5、C1–C5、D1–D3、E1–E4），运行约 2.3 秒。
 - `node tests/agriculture-cistern.mjs`：**8/8 passed**；`node tests/farm-task-binding.mjs`：**3/3 passed**；`node tests/r10-farm-impl.test.mjs`：**25/25 passed**；`node tests/f4-terrain-integration.mjs`：**10/10 passed**（合并 `origin/main` 后）。
-- `node tests/core.mjs`：**533/533 passed**（合并 `origin/main` 后全量，约 128 秒）；合并前后各跑一次全量均通过。
+- `node tests/core.mjs`：**534/534 passed**（第二次合并 `origin/main` `87dba37` 后全量，约 131 秒）；此前两次合并后全量均通过（533/533）。
 - 预览器：`node tools/build-viewer.mjs` 产出 38 model modules；`python3 tests/building_viewer.py` **VIEWER SMOKE PASS**；水车与渠道截图均由项目截图工具生成并人工看图审查。
   - 水车：`docs/assets/agriculture-waterwheel-2027-01-02.png`（900×700，31 mesh/576 tris/640 render tris；木架、辐条水轮、引水槽；水轮部分被水槽遮挡，已记录）。
   - 水渠：`docs/assets/agriculture-channel-2027-01-02.png`（900×700，10 mesh/120 tris/184 render tris；浅水面、低石边、四角石墩、木板）。
