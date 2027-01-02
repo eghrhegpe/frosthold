@@ -38,6 +38,7 @@ export const BALANCE = deepFreeze({
     school: { wood: 8, stone: 5 },
     dorm: { wood: 5 },
     warehouse: { wood: 8, stone: 5 },
+    well: { wood: 2, stone: 4 },
   },
   tradeQuotes: { wood_to_stone:[3,1], stone_to_wood:[4,1], food_to_wood:[8,1], food_to_stone:[6,1] },
   upgrades: { granary: { stone: 5 }, blacksmith: { stone: 2 }, watch: { stone: 5 }, watchHigh: { stone: 6 } },

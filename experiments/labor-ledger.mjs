@@ -17,7 +17,7 @@ export function instrumentLaborSource(s) {
  actor=once(actor,'   if(!routeOpen(v))rerouteTrip(v);','   if(!routeOpen(v)){__blocked=true;rerouteTrip(v);}','existing route failure branch');
  actor=once(actor,"     if(!v.job){v.state='idle';continue}","     if(!v.job){v.state='idle';continue}",'existing no-job guard');
  actor=once(actor,'if(productionStockStopped(v.job)||((v.job.type===\'mill\'||v.job.type===\'hall\')&&!jobLimit(v.job))){releaseVillager(v);continue}',"if(productionStockStopped(v.job)||((v.job.type==='mill'||v.job.type==='hall')&&!jobLimit(v.job))){__workCancelled=true;releaseVillager(v);continue}",'production stock stop');
- actor=once(actor,'     const b=v.job;\n     b.sown[v.bed]=null;','     const b=v.job;\n     __laborProbe.beforeHarvest(v,b,v.bed,b.sown[v.bed]);\n     b.sown[v.bed]=null;','actual harvest source');
+ actor=once(actor,'     const b=v.job;\n     const crop=b.sown[v.bed];\n     const amount=+(fieldCrop.yield*irrigationYieldMult(crop)*p2.fieldYieldMult(v,b)).toFixed(2);\n     b.sown[v.bed]=null;','     const b=v.job;\n     const crop=b.sown[v.bed];\n     const amount=+(fieldCrop.yield*irrigationYieldMult(crop)*p2.fieldYieldMult(v,b)).toFixed(2);\n     __laborProbe.beforeHarvest(v,b,v.bed,b.sown[v.bed]);\n     b.sown[v.bed]=null;','actual harvest source');
  actor=once(actor,'  const tile=grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)];','  }finally{__laborProbe.actorEnd(v,__measurement,__blocked,__workCancelled);}\n  const tile=grid[Math.floor(v.z+HALF_H)*GRID_W+Math.floor(v.x+HALF_W)];','one outcome even on continue');
  actor=once(actor,marker,' __laborProbe.endActors();\n'+marker,'actor end');
  s=s.slice(0,start)+actor+s.slice(end+marker.length);

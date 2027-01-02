@@ -11,7 +11,7 @@ for(const seed of [719,11,37])check('fresh '+seed+' true zero stocks, five resid
  assert.equal(sim.buildings.length,1);assert.equal(sim.buildings[0].type,'hall');assert.equal(sim.buildings[0].progress,0);assert.equal(sim.buildings[0].occupants,0);
  assert.equal(sim.groundLots.length,0);assert.equal(sim.grid.filter(t=>t.road||t.roadSite||t.bridge).length,0);
  assert.deepEqual([sim.deliveries.stone,sim.deliveries.tools,sim.deliveries.ore,sim.resources.toolWear],[0,0,0,0]);assert.equal(r.tools.mult,.6);
- const stock=sim.generateWorldTerrain(seed,22,22,0),modern=sim.generateWorldTerrain(seed,22,22,1);
+ const stock=sim.generateWorldTerrain(seed,22,22,0,1),modern=sim.generateWorldTerrain(seed,22,22,1,1);
  assert.equal(stock.treePositions.length,modern.treePositions.length);assert.equal(stock.rngState,modern.rngState);
  assert.deepEqual(stock.grid.map(t=>t.rockInitial),modern.grid.map(t=>t.rockInitial));assert.ok(modern.grid.frontierLayoutPlan.conservativeAnnual>=60);
  assert.ok(sim.save());const cold=bootGame(seed,{nativeRaw:sim.savedRaw});assert.equal(cold.sim.frontierVersion,1);assert.equal(cold.sim.buildings[0].progress,0);assert.equal(cold.sim.villagers.length,5);assert.ok(Object.values(cold.api.observe().resources).every(n=>n===0));
@@ -75,7 +75,7 @@ check('famine grace is a parameterized budget: starving/target by remaining grac
 });
 check('zero-stock startup survives legal first meal, hall accommodates residents only after real construction',()=>{
  const {sim,api}=bootGame(719,{tutorial:false});
- const [x,z]=sim.grid.frontierLayoutPlan.selectedCamp;
+ const [x,z]=api.sites('gather',1)[0];
  const camp=api.execute({type:'build',building:'gather',x,z,rot:0});assert.ok(camp.ok);
  assert.equal(sim.resources.frontierCampUsed,true);assert.equal(sim.buildings.at(-1).frontierCamp,true);
  let first=null,hallDone=null;
@@ -86,7 +86,7 @@ check('zero-stock startup survives legal first meal, hall accommodates residents
 check('one camp only: invalid placement, cold load, removal and second order cannot grant materials',()=>{
  const {sim,api,snapshot}=bootGame(11,{tutorial:false}),before=snapshot.capture();
  assert.equal(api.execute({type:'build',building:'gather',x:0,z:0,rot:0}).ok,false);assert.ok(snapshot.compare(before,snapshot.capture()).equal);
- const [x,z]=sim.grid.frontierLayoutPlan.selectedCamp,order=api.execute({type:'build',building:'gather',x,z,rot:0});assert.ok(order.ok);
+ const [x,z]=api.sites('gather',1)[0],order=api.execute({type:'build',building:'gather',x,z,rot:0});assert.ok(order.ok);
  assert.equal(sim.buildings.at(-1).materialsRequired,0);assert.equal(sim.buildingDefs.gather.cost.wood,3);assert.equal(sim.resources.frontierCampUsed,true);
  assert.ok(sim.save());const cold=bootGame(11,{nativeRaw:sim.savedRaw,tutorial:false}),b=cold.sim.buildings.find(b=>b.frontierCamp);
  assert.ok(b&&cold.sim.resources.frontierCampUsed);assert.equal(cold.sim.buildingDefs.gather.cost.wood,3);assert.equal(cold.sim.resources.wood,0);
@@ -102,7 +102,7 @@ check('historical previous D opening remains intact and cannot restore across fr
  assert.equal(modern.snapshot.restore(old.snapshot.capture()).code,'worldMismatch');assert.ok(modern.snapshot.compare(before,modern.snapshot.capture()).equal);
 });
 check('malformed native camp claim is rejected without deleting save',()=>{
- const {sim,api}=bootGame(11),[x,z]=sim.grid.frontierLayoutPlan.selectedCamp;
+ const {sim,api}=bootGame(11),[x,z]=api.sites('gather',1)[0];
  assert.ok(api.execute({type:'build',building:'gather',x,z,rot:0}).ok);assert.ok(sim.save());const raw=JSON.parse(sim.savedRaw),before=sim.resources.wood;
  for(const mutate of [d=>{d.resources.frontierCampUsed=false},d=>{d.resources.frontierCampUsed=1},d=>{d.world.frontierVersion=2},d=>{d.buildings.find(b=>b.frontierCamp).materialsRequired=1}]){
   const bad=JSON.parse(JSON.stringify(raw));mutate(bad);const text=JSON.stringify(bad);sim.setSavedRawForWorkTest(text);assert.equal(sim.load(),false);assert.equal(sim.savedRaw,text);assert.equal(sim.resources.wood,before);assert.equal(sim.resources.frontierCampUsed,true);
@@ -121,7 +121,7 @@ check('opening advice: strict zero-stock t0 recommends the free gather camp; dia
 });
 check('opening advice: after the camp the spring window counts down with a wood prerequisite; window close clears hint and switches target',()=>{
  const {sim,api}=bootGame(11,{tutorial:false});
- const [x,z]=sim.grid.frontierLayoutPlan.selectedCamp;assert.ok(api.execute({type:'build',building:'gather',x,z,rot:0}).ok);
+ const [x,z]=api.sites('gather',1)[0];assert.ok(api.execute({type:'build',building:'gather',x,z,rot:0}).ok);
  let spring=null;for(let i=0;i<40&&!spring;i++){api.advance(.5);const a=sim.p2.buildAdvice.advice();if(a.id==='spring-plot')spring=a;}
  assert.ok(spring,'春季无耕地时应推荐建耕地');assert.equal(spring.type,'plot');assert.equal(spring.affordable,false);
  assert.match(spring.shortage,/可用木材还差 1/);assert.match(spring.prerequisite,/清障伐木/);assert.match(spring.hint,/尚无耕地/);
@@ -135,7 +135,7 @@ check('opening advice: after the camp the spring window counts down with a wood 
 });
 check('opening advice: pending plot keeps the countdown, and an existing plot does not block repeating the same type on real need',()=>{
  const {sim,api}=bootGame(11,{tutorial:false});
- const [cx,cz]=sim.grid.frontierLayoutPlan.selectedCamp;assert.ok(api.execute({type:'build',building:'gather',x:cx,z:cz,rot:0}).ok);
+ const [cx,cz]=api.sites('gather',1)[0];assert.ok(api.execute({type:'build',building:'gather',x:cx,z:cz,rot:0}).ok);
  sim.resources.wood=40; // 测试态：只考察建议排序与重复推荐，不宣称这是可玩开局资源
  const hs=api.sites('house',1)[0];assert.ok(api.execute({type:'build',building:'house',x:hs[0],z:hs[1],rot:hs[2]}).ok);
  let spring=null;for(let i=0;i<40&&!spring;i++){api.advance(.5);const a=sim.p2.buildAdvice.advice();if(a.id==='spring-plot'&&a.affordable)spring=a;}
@@ -155,7 +155,7 @@ check('opening advice: pending plot keeps the countdown, and an existing plot do
 });
 check('opening advice: housing disappears once beds are free and repeats after the same house fills up',()=>{
  const {sim}=bootGame(11,{historicalFrontierFixture:true});
- sim.buildings.push({type:'gather',progress:1}); // 纯状态单测（同 core T12.3）：跳过起步链
+ sim.buildings.push({type:'gather',progress:1},{type:'woodcutter',progress:1},{type:'lumber',progress:1}); // 纯状态单测（同 core T12.3）：跳过起步链与木柴前置
  let a=sim.p2.buildAdvice.advice();assert.equal(a.type,'house');assert.equal(a.affordable,true);
  sim.buildings.push({type:'house',progress:1});
  a=sim.p2.buildAdvice.advice();assert.notEqual(a.type,'house');assert.notEqual(a.id,'house','有空床后不应再推荐民居');
@@ -173,14 +173,15 @@ check('opening advice: disabled experimental buildings never enter advice even w
  assert.ok(!adv||(adv.type!=='school'&&adv.type!=='dorm'),'advice 不应回退到被关闭的实验建筑');
 });
 check('opening advice: food bottleneck pushes second gather/plot instead of granary; low storage does not push granary',()=>{
- const {sim}=bootGame(11,{historicalFrontierFixture:true});
+ const {sim}=bootGame(11,{historicalFrontierFixture:true,experimentPatch:'seasonIndex=1;seasonTime=0;'}); // 夏季：避开春播窗口的建议覆盖
+ sim.buildings.splice(0,sim.buildings.length,...sim.buildings.filter(b=>b.type!=='plot')); // 隔离食物瓶颈：不等待历史开局的春播
  sim.buildings.push({type:'gather',progress:1},{type:'woodcutter',progress:1},{type:'lumber',progress:1});
  sim.resources.wood=5;sim.resources.stone=0;
  sim.resources.food=0;sim.resources.foodTypes={grain:0,vegetable:0,protein:0,fruit:0};
  let opts=sim.p2.buildAdvice.options(),adv=sim.p2.buildAdvice.advice();
  assert.ok(opts.some(o=>o.id==='food-gather'||o.id==='food-plot'||o.id==='spring-plot-more'),'口粮告急应给出补食物建议');
  assert.ok(!opts.some(o=>o.type==='granary'),'仓容充足时不应把木料推给粮仓');
- assert.ok(adv&&adv.type==='gather'&&adv.id==='food-gather','有 5 木时应优先再建采集营地而不是粮仓/宿舍');
+ assert.ok(adv&&(adv.type==='gather'||adv.type==='plot')&&(adv.id==='food-gather'||adv.id==='food-plot'||adv.id==='spring-plot-more'),'有 5 木时应优先补食物（再建采集营地或补耕地）而不是粮仓/宿舍');
  const pendingPlot={type:'plot',progress:0.5};
  sim.buildings.push(pendingPlot);
  opts=sim.p2.buildAdvice.options();

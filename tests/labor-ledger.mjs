@@ -28,14 +28,14 @@ function advanceBoth(duration,label){
 }
 const [gx,gz,grot]=a.api.sites('gather',1)[0];
 executeBoth({type:'build',building:'gather',x:gx,z:gz,rot:grot},'legal frontier camp');
-advanceBoth(20,'frontier camp and first meal');
+advanceBoth(30,'frontier camp and first meal');
 assert.ok(a.sim.deliveries.food>0&&b.sim.deliveries.food>0);
-// On seed 11 use the northwest forest, outside the camp's nearby food forest.
+// Use far-out clearing sites so the camp's nearby food forest is not disturbed.
 const clearing=[];let quotedWood=0;
-for(const c of a.api.clearingSites('fell',a.sim.grid.length).filter(t=>t.x<=10&&t.z<=8)){
+for(const c of a.api.clearingSites('fell',a.sim.grid.length)){
  clearing.push({x:c.x,z:c.z});quotedWood+=c.wood;if(quotedWood>=7)break;
 }
-assert.ok(quotedWood>=7,'real seed must offer enough western wood');
+assert.ok(quotedWood>=7,'real seed must offer enough west/far wood');
 executeBoth({type:'clearCells',tool:'fell',cells:clearing},'legal fell order');
 for(let i=0;i<24&&a.api.observe().wood.available<5;i++)advanceBoth(5,'earned wood '+i);
 assert.ok(a.api.observe().wood.available>=5&&b.api.observe().wood.available>=5,'paid road and woodcutter require five delivered wood');

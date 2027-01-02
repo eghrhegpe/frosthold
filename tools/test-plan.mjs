@@ -279,6 +279,7 @@ if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^
   try{const j=JSON.parse(output);return j.schema===1&&j.kind==='stone-road-strategy-controlled-probe'&&j.speedProbe?.ratios?.stoneVsWood>0&&j.ignoreWarning?.depotSealedNow===true&&j.warningProtectionStone?.after?.depotSealedNow===false;}catch{return false;}
  }
  if(argv.includes('experiments/d-logistics-batch-experiment.mjs'))return /^=== 对照表 ===$/m.test(output)&&/^l0 \| 77 \| 5 \|/m.test(output);
+ if(argv.includes('tests/growth-gate-quote.mjs'))return /^Growth quote: real strict blueprint \+ controlled eligibility chain, crossing cash and dated-harvest boundaries, queries read-only$/m.test(output);
  // Existing self-validating Node/Python programs retain their exit-code assertions.
  // Positive nonempty output rejects no-op commands; explicit FAIL/SKIP/ERROR above cannot be cached.
  return /(?:\bPASS\b|\bpassed\b|\bOK\b|\bRan [1-9]\d* tests?\b)/i.test(output);
@@ -344,7 +345,7 @@ export function verifyAndAdvanceBaseline({cwd=root,file=defaultBaselineFile(cwd)
  if(!startDiff||!startDiff.head||!startDiff.base||!startDiff.tree)return reject('test run did not record a complete diff baseline');
  if(startDiff.dirty)return reject('working tree was dirty at test start');
  if(startDiff.branch!=='main')return reject(`test start branch was ${startDiff.branch||'detached'}, not main`);
- const mainRoot=mainWorktreeRoot(cwd);if(path.resolve(mainRoot)!==path.resolve(cwd))return reject('not the main worktree');
+ const mainRoot=mainWorktreeRoot(cwd);const canonical=p=>{try{return fs.realpathSync.native(p)}catch{return path.resolve(p)}};if(canonical(mainRoot)!==canonical(cwd))return reject('not the main worktree');
  const expectedHead=baselineAtStart?.head||null;
  const lock=acquireFlightLock(baselineLockDir(file),baselineLockKey(file),lockTimeoutMs);
  if(!lock.acquired)return reject(lock.timeout?'main integration baseline lock timeout':'main integration baseline lock busy');

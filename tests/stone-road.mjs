@@ -110,7 +110,8 @@ test('R5 预警→先铺路保留入口：把会围死堆场的 1 格入口铺�
  for(const material of ['wood','stone']){
   const {api,sim}=nearlySealed();
   const before=criticalPlots(sim);
-  assert.equal(before.length,1);assert.equal(JSON.stringify(before[0].cells.map(t=>[t.x,t.z])),'[[12,10]]');
+  const dx=(sim.GRID_W-22)/2,dz=(sim.GRID_H-22)/2;
+  assert.equal(before.length,1);assert.equal(JSON.stringify(Array.from(before[0].cells,t=>[t.x-dx,t.z-dz])),'[[12,10]]');
   assert.equal(sim.placeBlockReason('plot',2,0,0).includes(SEAL_MARK),true);
   assert.equal(api.explain().issues.some(i=>i.code==='depot_sealed'),false);
   assert.ok(sim.stockpileApproach(sim.villagers[0]));
