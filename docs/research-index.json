@@ -3299,8 +3299,8 @@
       "outputs": [
         {
           "path": "experiments/fixtures/new-player-survival-loop.json",
-          "sha256": "60af25920babae2b1127ceaf17a473a1730b4233f12a04b26e421577a06f2804",
-          "bytes": 820858
+          "sha256": "effad5d6c133da7a9b0d1983b6d5c150423eaa8302ccebddb54f186d4df4baeb",
+          "bytes": 696665
         }
       ],
       "runParams": {
