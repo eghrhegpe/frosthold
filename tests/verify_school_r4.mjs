@@ -4,11 +4,12 @@
 // 覆盖：
 //   1) 默认关闭：无 age/educated、无 UI、禁止放置、产量不被教育倍率影响、推进无副作用；
 //   2) 开启：初始年龄分段、年龄随模拟秒推进、新居民成年年龄、超龄退学；
-//   3) 学校：3×3/30木10石/1 岗，成人可任教，教师周期招收并毕业，educated 比例上升；
-//   4) 产量：η工具 ×1.2 叠乘（工具满/零两档），真实木柴周期掉落量 4.8 vs 4.0；
+//   3) 学校：3×3/契约造价/1 岗，成人可任教，教师周期招收并毕业，educated 比例上升；
+//   4) 产量：教育倍率（工具满/零两档），矿产实际产量、固定木柴配方；
 //   5) 存档：开关与 age/educated/enrolled/study 镜像入库，读档自动启用并回填；默认档不启用；
 //   6) 关闭开关：包装/UI/放置拦截全部还原。
 import fs from 'node:fs';
+import { BALANCE } from './balance-contracts.mjs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
@@ -117,7 +118,7 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
     !s.p2.pages.productionTypes.includes('school') &&
     !s.p2.pages.overviewLines.some(f => f.__schoolLine));
   check('R4.1e 静态定义存在但 canAssign 拒绝（关闭）',
-    !!s.buildingDefs.school && s.buildingDefs.school.cost.wood === 30 && s.buildingDefs.school.cost.stone === 10 &&
+    !!s.buildingDefs.school && s.buildingDefs.school.cost.wood === BALANCE.buildingCosts.school.wood && s.buildingDefs.school.cost.stone === BALANCE.buildingCosts.school.stone &&
     s.buildingDefs.school.w === 3 && s.buildingDefs.school.d === 3 && s.buildingDefs.school.jobs === 1 &&
     s.p2.jobs.school.canAssign({ type: 'school' }, s.villagers[0]) === false);
 
@@ -244,37 +245,43 @@ const setSafe = (s) => { s.resources.food = 9999; s.resources.firewood = 9999; s
     approx(s.p2.yieldMult(edu, b), 1.2, 1e-9) && approx(s.p2.yieldMult(plain, b), 1, 1e-9),
     { edu: s.p2.yieldMult(edu, b), plain: s.p2.yieldMult(plain, b) });
 
-  // 真实木柴周期：4 × 倍率；工具满时毕业生一次掉落 4.8。
-  const s2 = boot();
-  s2.p2.peopleEnable();
-  s2.resources.tools = 999;
-  const spot = s2.findSpot('woodcutter');
-  s2.seedBuild('woodcutter', spot[0], spot[1]);
-  const wc = s2.buildings.at(-1); wc.inputs = { wood: 6 }; // 新本地输入缓存：给定一批木材才允许木柴周期
-  const w = s2.villagers[0]; w.educated = true; w.age = 30 * 360;
-  s2.resources.wood = 100; s2.resources.firewood = 0; // 自动目标下默认木柴已满会立即停产，压低木柴才能验证单周期倍率
-  s2.forceWork(wc, w);
-  let captured = null;
-  const restore = s2.setDropSpy((vv, bb, kind, amount) => { if (vv === w && kind === 'firewood') captured = amount; });
-  s2.fast(7);
-  restore();
-  check('R4.4c 真实生产周期掉落量 4.8（4×1.2，经 toFixed(2)）', captured === 4.8, { captured });
-
-  // 对照：未教育工人 4.0。
-  const s3 = boot();
-  s3.p2.peopleEnable();
-  s3.resources.tools = 999;
-  const spot3 = s3.findSpot('woodcutter');
-  s3.seedBuild('woodcutter', spot3[0], spot3[1]);
-  const wc3 = s3.buildings.at(-1); wc3.inputs = { wood: 6 }; // 新本地输入缓存：给定一批木材才允许木柴周期
-  const w3 = s3.villagers[0]; w3.educated = false; w3.age = 30 * 360;
-  s3.resources.wood = 100; s3.resources.firewood = 0; // 同上：压低木柴避免自动停产
-  s3.forceWork(wc3, w3);
-  let captured3 = null;
-  const restore3 = s3.setDropSpy((vv, bb, kind, amount) => { if (vv === w3 && kind === 'firewood') captured3 = amount; });
-  s3.fast(7);
-  restore3();
-  check('R4.4d 对照未教育掉落量 4.0', captured3 === 4.0, { captured3 });
+  // Mechanism fixture, not a zero-stock playtest. Explicit manual target keeps
+  // the mine open even with full tool coverage; real production remains native.
+  function actualBatch(type, educated, kind, maxSeconds) {
+    const t=boot();
+    t.p2.peopleEnable();
+    t.resources.tools=999;
+    t.resources.wood=100;
+    t.resources.firewood=0;
+    t.resources.ore=0;
+    const pos=t.findSpot(type);
+    if(!pos) throw Error('No legal site for '+type);
+    t.seedBuild(type,pos[0],pos[1]);
+    const site=t.buildings.at(-1);
+    const recipe=BALANCE.recipes[type];
+    site.stopAt=type==='mine'?6:8;
+    if(type==='woodcutter')site.inputs={wood:recipe.inputs.wood};
+    const worker=t.villagers[0];
+    worker.educated=educated;worker.age=30*360;
+    t.forceWork(site,worker);
+    let captured=null;
+    const restore=t.setDropSpy((vv,bb,k,amount)=>{
+      if(vv===worker&&bb===site&&k===kind&&captured===null)captured=amount;
+    });
+    try {
+      for(let elapsed=0;captured===null&&elapsed<maxSeconds;elapsed+=.05)t.fast(.05);
+    } finally {restore();}
+    return captured;
+  }
+  const ore=BALANCE.recipes.mine.outputs.ore;
+  const educatedOre=actualBatch('mine',true,'ore',9);
+  const plainOre=actualBatch('mine',false,'ore',9);
+  check('R4.4c 教育提升真实矿产 ×1.2',educatedOre===ore*1.2,{educatedOre});
+  check('R4.4d 未教育矿工产量不变',plainOre===ore,{plainOre});
+  const firewood=BALANCE.recipes.woodcutter.outputs.firewood;
+  const educatedFirewood=actualBatch('woodcutter',true,'firewood',18);
+  const plainFirewood=actualBatch('woodcutter',false,'firewood',18);
+  check('R4.4f 固定劈柴配方不随教育改变',educatedFirewood===firewood&&plainFirewood===firewood,{educatedFirewood,plainFirewood});
 
   // 学校不使用工具：不应计入 12-p2-tools 的“需工具岗位”分母（启用时包装扣除）。
   const s4 = boot();
