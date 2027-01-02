@@ -162,6 +162,78 @@ node experiments/f4-game-browser-smoke.mjs --out-dir=/tmp/f4-game-smoke
   node tests/core.mjs                          # 534/534
   ```
 
+## 3.5 页面转换入口收口与课程导航回归（2027-01-02 后续）
+
+### 动态复现（修复前基线）
+
+用真实 Chromium + F4 44 世界复现：附加五年挑战 → 进入土地页预览 `(-1,-2)` → 点击顶部 `#lessonOpen`（`lessonClick('tab:plan')`）：
+
+- 切到课程页后 50ms：`preview="-1,-2"`、`previewHighlighted=true`、`overlayVisible=true`（overlay 仍高亮）；
+- 350ms 后：10Hz `refreshPlacement()` 才把 `overlayVisible` 置为 false，但 `preview` 仍是 `"-1,-2"`，`previewHighlighted` 仍为 true（overlay 子节点仍保留预览网格）；
+- 再点土地导航返回：直接恢复旧的内嵌预览卡（`inline=true`），没有回到干净的土地管理。
+
+### 最小修复：单一页面切换入口
+
+`src/70-pages.js:36` 新增：
+
+```js
+function transitionPage(page){
+ activePage=page;
+ if(page!=='land')clearTerritoryPreview();
+ renderPage();
+ if(typeof refreshTerritoryOverlay==='function')refreshTerritoryOverlay();
+}
+```
+
+所有直接修改 `activePage` 的入口都改为调用 `transitionPage()`：
+
+- 普通导航：`openManagementPage()`（`src/70-pages.js:357`）；
+- 概览/土地/建筑内跳转：`inspectManage()`、`inspectBack()`、`openGroup`（`:380,393,404`）、`page:` 动作（`:501`）；
+- 课程/五年挑战：`lessonBar()` 的 `lessonStopped`/`lessonRecap`（`src/68-lesson-ui.js:178,181`）、`lessonSwitch()`（`:199,203` 经由 `onChallengeDetached`）、`lessonClick('tab')`（`:220`）、`onChallengeAttached()`/`onChallengeDetached()`（`:240,243`）。
+- `closePage()` / `returnToMap()` 保持关闭面板时调用 `clearTerritoryPreview()` + 刷新 overlay（`src/70-pages.js:326,347`）；`mobileHUD` 断点变化仍保留手机列表↔详情的预览 key 迁移，不经过切页清理。
+
+### 页面转换入口表（防回归）
+
+| 入口 | 触发方式 | 代码路径 | 是否改变 `activePage` | 离开土地页时清理预览 | 刷新 overlay |
+|---|---|---|---|---|---|
+| 底部导航页签 | 点击 `#navPages [data-page]` | `openManagementPage()` → `transitionPage()` | 是 | 是（非 land） | 是 |
+| HUD 资源/人口入口 | 点击 `[data-hud-page]` | `openManagementPage()` → `transitionPage()` | 是 | 是（非 land） | 是 |
+| 关闭面板 / 地图返回 | `#pageClose`、`returnToMap()`、`closePage()`、快捷键数字 | `closePage()` | 否（保留 activePage） | 是（`clearTerritoryPreview()`） | 是 |
+| 快捷键 H | 概览键点击页签 | click 页签 → `openManagementPage('overview')` | 是 | 是 | 是 |
+| 快捷键 1–0 | 建造栏模式 | `closePage()` + `setMode()` | 否 | 是 | 是 |
+| 地图点击外围领土 | 地图 pointer 事件 | `setTerritoryPreview()` + `renderPage()`（同页刷新） | 否 | 否（仅换预览目标） | `setTerritoryPreview` 内刷新 |
+| 预览/收起/解锁 | 页面 `data-action="territory:*"` | `setTerritoryPreview` / `clearTerritoryPreview` | 否 | 收起/成功后清 | 是 |
+| 建筑详情管理/返回 | `#inspectManage` / `#inspectBack`（build） | `transitionPage('build')` | 是 | 是（land→build） | 是 |
+| 建筑分组/土地工具 | `[data-open-build-group]` | 设置 `buildGroup` 后 `transitionPage('build')` | 是 | 是（land→build） | 是 |
+| 概览内 `page:` 按钮 | 概览 `page:economy` 等 | 事件委托 → `transitionPage(next)` | 是 | 是 | 是 |
+| 课程/挑战顶部按钮 | `#lessonOpen` | `lessonClick('tab:*')` → `transitionPage('lesson')` | 是 | 是 | 是 |
+| 快进检查自动暂停 | `lessonCheckStop` → `lessonBar()` | `lessonStopped` → `transitionPage('lesson')` | 是 | 是 | 是 |
+| 五年挑战结算回顾 | 第五年冬末 `lessonRecap=true` → `lessonBar()` | `lessonRecap` → `transitionPage('lesson')` | 是 | 是 | 是 |
+| 附加挑战 | 概览 `data-lesson="enter"` 或存档加载带任务 | `attachChallengeTask` → `onChallengeAttached()` → `transitionPage('lesson')` | 是 | 是 | 是 |
+| 解除挑战 | 课程页 `data-lesson="leave"` | `detachChallengeTask` → `onChallengeDetached()` | 仅在当前为 lesson 时切到 overview；否则保持当前页 | 是（若切页） | 是 |
+| 手机/桌面断点变化 | `mobileHUD` change | 保留 `activePage`，重绘并滚动到顶部/预览卡 | 否 | 否（架构要求保留预览目标） | 沿用当前可见状态 |
+| 1Hz 自动刷新 | `setInterval` | `renderPage()` | 否 | 否 | 不改变 |
+| 初始启动/读档 | `let activePage=lesson?'lesson':'overview'` | 初始化 / 首次 `renderPage()` | 初始化；读档中的挑战回调走 `transitionPage` | 初始 key 为 null；回调切页时清 | 首次渲染后由刷新循环/`setMode` 覆盖 |
+
+**静态防回归**：`tests/f4-preview-boundary-browser.mjs` 启动时扫描 `src/*.js`，要求 `activePage` 只允许出现在声明和 `transitionPage()` 内，任何新入口直接赋值都会使测试失败。
+
+### 新增浏览器验收（P1+P3 同提交）
+
+在既有 `tests/f4-preview-boundary-browser.mjs` 独立桌面非触控 context（1200×900）中追加真实路径：
+
+1. 土地预览 → 点击 `#lessonOpen` → 课程页：断言 `preview=null`、`previewHighlighted=false`、`overlayVisible=false`；点土地导航返回后直接进入干净土地管理（无内嵌预览卡/手机详情）；
+2. 土地预览 → 通过事件委托触发 `data-action="page:economy"` → 经济页同样清空预览，返回土地页是管理器；
+3. 土地预览 → 点击真实「快进 60 秒检查」按钮 → `GameAPI.advance(60)` 触发 `lessonCheckStop` → `lessonBar()` 自动切课程页：同样清空预览，返回土地页是管理器；
+4. 土地预览 → 点击真实「打开土地工具」(`data-open-build-group="land"`) → 建筑页：预览清空、高亮消失（overlay 仍按建筑页规则可见），返回土地页是管理器；
+5. 课程页点击真实「解除挑战」按钮 → 概览页：无残留预览；返回土地页仍是干净管理器。
+
+修复后同一动态复现脚本结果：点击 `#lessonOpen` 后 50ms 即 `preview=null`、`previewHighlighted=false`、`overlayVisible=false`；返回土地页 `inline=false`、`manager=true`。
+
+```bash
+node build.mjs
+node tests/f4-preview-boundary-browser.mjs   # PASS（含页面转换闭合）
+```
+
 ## 4. 实验结果摘要（2027-01-02）
 
 主实验：种子 2027，F4 22×22，自由经营（未启用五年挑战；玩家规则为单线程线性建造/清树，与

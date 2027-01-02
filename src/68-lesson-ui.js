@@ -175,10 +175,10 @@ function lessonBar(){
  if(!lesson)return;
  if(lessonPin&&!lessonPlans.some(p=>p.id===lessonPin&&tutorialState.skipped[p.id]!==true&&lessonPlanDone(p)))lessonMark(null);
  if(lessonStopped&&!lessonRecap){
-  lessonStopped=false;lessonTab='plan';activePage='lesson';renderPage();resetPageScroll();save();
+  lessonStopped=false;lessonTab='plan';transitionPage('lesson');resetPageScroll();save();
  }
  if(lessonRecap){
-  lessonStopped=false;lessonRecap=false;lessonTab='book';activePage='lesson';renderPage();resetPageScroll();save();
+  lessonStopped=false;lessonRecap=false;lessonTab='book';transitionPage('lesson');resetPageScroll();save();
  }
  const next=lessonPending()[0],advice=lessonAdvice();
  const pauseBtn=$('lessonPause'),openBtn=$('lessonOpen');
@@ -196,12 +196,12 @@ function lessonSwitch(enter){
   if(!lesson)attachChallengeTask(null,{pause:gameTime===0});
   lessonPaused=gameTime===0;
   first30=true;save();
-  activePage='lesson';lessonTab='plan';resetPageScroll();
-  startLessonUI();renderPage();refreshHUD();
+  lessonTab='plan';transitionPage('lesson');resetPageScroll();
+  startLessonUI();refreshHUD();
  }else{
   detachChallengeTask();
-  save();activePage='overview';resetPageScroll();
-  stopLessonUI();renderPage();refreshHUD();
+  save();resetPageScroll();
+  stopLessonUI();refreshHUD();
  }
  cleanChallengeQuery();
 }
@@ -217,7 +217,7 @@ function lessonClick(cmd){
   else{lessonStopAt=null;lessonPaused=true}
  }else if(act==='preview')lessonPreview=arg;
  else if(act==='reset'){requestResetCurrentWorld();return}
- else if(act==='tab'){activePage='lesson';lessonTab=arg;resetPageScroll();}
+ else if(act==='tab'){lessonTab=arg;transitionPage('lesson');resetPageScroll();}
  else if(act==='order'){
   if(lessonOrder(arg)){lessonPreview='';lessonMark(null);resetPageScroll()}
  }else if(act==='know'){
@@ -229,7 +229,7 @@ function lessonClick(cmd){
   if(lessonPin&&mobileHUD.matches)closePage();
  }else if(act==='restore')tutorialRestore();
  if(['order','know','skip','restore'].includes(act))save();
- if(act==='tab'||pagePanel.classList.contains('open'))renderPage();
+ if(act!=='tab'&&pagePanel.classList.contains('open'))renderPage();
  lessonBar();refreshHUD();
 }
 $('pageContent').addEventListener('click',ev=>{
@@ -237,10 +237,10 @@ $('pageContent').addEventListener('click',ev=>{
  if(btn)lessonClick(btn.dataset.lesson);
 });
 function onChallengeAttached(){
- startLessonUI();activePage='lesson';lessonTab='plan';resetPageScroll();renderPage();lessonBar();
+ startLessonUI();lessonTab='plan';transitionPage('lesson');resetPageScroll();lessonBar();
 }
 function onChallengeDetached(){
- stopLessonUI();if(activePage==='lesson')activePage='overview';renderPage();
+ stopLessonUI();if(activePage==='lesson')transitionPage('overview');else renderPage();
 }
 function startLessonUI(){
  if(!lesson)return stopLessonUI();
