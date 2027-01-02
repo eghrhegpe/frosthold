@@ -762,7 +762,7 @@ function leaveStation(v){
  v.treeId=v.bed=null;
  if(v.job?.workers)v.job.workers=v.job.workers.filter(w=>w!==v);
 }
-function releaseVillager(v,retryDelay=0){resetWorkStationIndex('releaseVillager');markDispatchDirty('releaseVillager');invalidateDispatchRoleCounts();delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;woodPolicy.cancelDelivery(v);delete v.woodSourceStore;if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
+function releaseVillager(v,retryDelay=0){resetWorkStationIndex('releaseVillager');markDispatchDirty('releaseVillager');invalidateDispatchRoleCounts();delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;if(typeof clearIrrigationLock==='function')clearIrrigationLock(v);woodPolicy.cancelDelivery(v);delete v.woodSourceStore;if(v.forage)v.forage=null;leaveLot(v);leaveStation(v);if(v.job&&v.job.deliveryWorkers)v.job.deliveryWorkers=v.job.deliveryWorkers.filter(w=>w!==v);if(v.job&&v.job.worker===v)v.job.worker=null;v.job=null;v.state='idle';invalidateDispatchRoleCounts();v.path=[];v.wait=0;if(retryDelay)v.retryAt=gameTime+retryDelay}
 
 function roadJobApproach(job,v){
  const t=job?.t||(job?grid[job.z*GRID_W+job.x]:null);if(!t)return null;
@@ -814,6 +814,8 @@ function assignProduction(v,region=null,recall=false,tried=null){
     v.bed=bed;
     const task=fieldTaskAt(job,bed);
     v.farmAction=task?.action??null;v.cropBatchId=task?.batchId??null;
+    if(typeof clearIrrigationLock==='function')clearIrrigationLock(v);
+    if(task?.action==='irrigate'&&typeof lockIrrigationTask==='function')lockIrrigationTask(v,job);
     if(v.farmPost)v.farmPost=job;
    }
    return true;
@@ -1019,8 +1021,10 @@ function captureProductionCycle(v){
  // Saving between crop replacement/maturity and the next worker tick must not
  // relabel already invested work as a cycle belonging to the new crop/action.
  if(field&&!fieldTaskStillBound(v,farmTask))return null;
+ if(field&&farmTask?.action==='irrigate'&&typeof irrigationLockStillValid==='function'&&!irrigationLockStillValid(v,v.job))return null;
  return {jobId:v.job.id,state:v.state,bed:v.bed??null,treeId:Number.isInteger(v.treeId)?v.treeId:-1,planting:!!v.planting,
-  cropBatch:farmTask?.batchId??null,farmAction:farmTask?.action??null,wait,basis};
+  cropBatch:farmTask?.batchId??null,farmAction:farmTask?.action??null,wait,basis,
+  ...(field&&farmTask?.action==='irrigate'?{irrigationSourceId:v.irrigationSourceId??null,irrigationSourceType:v.irrigationSourceType??null,irrigationBaseSeconds:v.irrigationBaseSeconds??null,irrigationEffectiveSeconds:v.irrigationEffectiveSeconds??null}:{})};
 }
 // Native files have never stored actor paths. Restore only a still-bound matching live task;
 // on a cold reopen, normal redispatch remains unchanged. Never inherit a newer timer from an old save.
@@ -1031,13 +1035,33 @@ function restoreProductionCycle(v,record){
  const actionMatch=field
   ?record&&fieldTaskMatches(farmTask,record.farmAction,record.cropBatch)
   :record?.farmAction==null&&record?.cropBatch===null;
+ let irrigationMatch=true,irrigationService=null;
+ if(field&&farmTask?.action==='irrigate'){
+  irrigationService=typeof irrigationServiceFor==='function'?irrigationServiceFor(target,{v}):null;
+  if(!irrigationService)irrigationMatch=false;
+  else if(record&&record.irrigationSourceId!=null){
+   irrigationMatch=record.irrigationSourceId===irrigationService.sourceId
+    &&record.irrigationSourceType===irrigationService.sourceType
+    &&record.irrigationBaseSeconds===irrigationService.baseWorkSeconds;
+  }
+ }
  const matching=record&&target&&record.jobId===target.id&&record.state===v.state
   &&record.bed===(v.bed??null)&&record.treeId===(Number.isInteger(v.treeId)?v.treeId:-1)&&record.planting===!!v.planting
-  &&actionMatch
+  &&actionMatch&&irrigationMatch
   &&Number.isFinite(record.wait)&&Number.isFinite(record.basis)&&record.basis>0;
  delete v.workCycleBasis;
- if(matching&&field){v.farmAction=farmTask.action;v.cropBatchId=farmTask.batchId;}
- else if(!matching){delete v.farmAction;delete v.cropBatchId;}
+ if(matching&&field){
+  v.farmAction=farmTask.action;v.cropBatchId=farmTask.batchId;
+  if(farmTask.action==='irrigate'&&typeof lockIrrigationTask==='function'){
+   if(record.irrigationSourceId!=null&&Number.isFinite(record.irrigationBaseSeconds)){
+    v.irrigationSourceId=record.irrigationSourceId;v.irrigationSourceType=record.irrigationSourceType;
+    v.irrigationBaseSeconds=record.irrigationBaseSeconds;v.irrigationEffectiveSeconds=record.irrigationEffectiveSeconds??irrigationService.effectiveWorkSeconds;
+   }else lockIrrigationTask(v,target);
+  }
+ }else if(!matching){
+  delete v.farmAction;delete v.cropBatchId;
+  if(typeof clearIrrigationLock==='function')clearIrrigationLock(v);
+ }
  if(v.state==='working'){
   v.wait=matching?record.wait:0;
   if(matching)v.workCycleBasis=record.basis;
@@ -1285,6 +1309,9 @@ function stepVillagersImpl(dt){
    const field=isField(v.job);
    const farmTask=field?matchOrBindFieldTask(v):null;
    if(field&&!farmTask){releaseVillager(v);continue}
+   if(field&&farmTask.action==='irrigate'&&typeof irrigationActionDuration==='function'&&Number.isFinite(v.irrigationBaseSeconds)){
+    interval=irrigationActionDuration(v,v.irrigationBaseSeconds);
+   }
    // No productive time (or tool wear) can accrue while inputs, shared quota,
    // or output space are unavailable. Keep already paid partial work, but
    // do not reserve an actor that has not started a real cycle.
@@ -1297,7 +1324,7 @@ function stepVillagersImpl(dt){
     const action=farmTask.action;
     if(action==='sow'){
      if(v.wait>=interval){
-      delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;
+      delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;if(typeof clearIrrigationLock==='function')clearIrrigationLock(v);
       sowBed(v.job,v.bed);
       if(!continueFieldWork(v,v.job))releaseVillager(v);
       continue;
@@ -1307,7 +1334,7 @@ function stepVillagersImpl(dt){
       const crop=v.job.sown?.[v.bed];
       if(!crop||crop.irrigated){releaseVillager(v);continue}
       crop.irrigated=true;
-      delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;
+      delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;if(typeof clearIrrigationLock==='function')clearIrrigationLock(v);
       if(!continueFieldWork(v,v.job))releaseVillager(v);
      }
      continue;
@@ -1324,7 +1351,7 @@ function stepVillagersImpl(dt){
      b.sown[v.bed]=null;
      b.sownYears??=[];
      b.sownYears[v.bed]=year;
-      delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;
+      delete v.workCycleBasis;delete v.farmAction;delete v.cropBatchId;if(typeof clearIrrigationLock==='function')clearIrrigationLock(v);
      completeToolAction(v,b,'harvest');
      const continuing=continueFieldWork(v,b);
      dropGoods(v,b,fieldCrop.goods,amount,0,false,continuing,fieldCrop.foodKind??null);

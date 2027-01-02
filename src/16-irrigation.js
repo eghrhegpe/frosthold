@@ -30,11 +30,96 @@ function wellCoversField(w,b){
 function irrigationRadiusFor(w){
  return w&&w.type==='well'&&w.variant===wellUpgrade.variant?wellUpgrade.radius:IRRIGATION_RADIUS;
 }
-// 水井只提供“具备灌溉资格”：不叠加多口井，也不要求农田临河；是否真的灌完由劳动与批次标记决定。
+// 灌溉服务层：水源只提供结构化服务描述（资格、来源、基础工时、有效工时、产量倍率），
+// 不直接修改作物产量或执行器。多水源不叠加；同效时按距离、来源 key 稳定选择。
+function irrigationSourceKey(w){
+ if(!w)return '';
+ return Number.isFinite(w.id)?String(w.id):`${w.type}@${w.x},${w.z}`;
+}
+function irrigationCompareSourceIds(a,b){
+ const na=Number(a),nb=Number(b);
+ if(Number.isFinite(na)&&Number.isFinite(nb)&&String(na)===String(a)&&String(nb)===String(b))return na-nb;
+ return String(a).localeCompare(String(b));
+}
+function irrigationBaseWorkSecondsFor(w){
+ return w?.type==='well'?FARM_ACTION_SEC:0;
+}
+// 保留现有个人工作节拍（幸福/宿舍）与工具速度，只按设施基础秒数缩放。
+function irrigationActionDuration(v,baseSec=FARM_ACTION_SEC){
+ const base=Number.isFinite(baseSec)&&baseSec>0?baseSec:FARM_ACTION_SEC;
+ const normal=typeof farmActionDuration==='function'?farmActionDuration(v):FARM_ACTION_SEC;
+ return normal*(base/FARM_ACTION_SEC);
+}
+let irrigationServiceEvalDepth=0;
+function irrigationEffectiveWorkSeconds(baseSec,v=null){
+ // 查询工具覆盖率会统计岗位并回问 fieldAction；递归期间只回退基础秒数，
+ // 外层查询仍得到完整有效工时，资格判断不受影响。
+ if(irrigationServiceEvalDepth>0)return baseSec;
+ irrigationServiceEvalDepth++;
+ try{return +irrigationActionDuration(v,baseSec).toFixed(4);}finally{irrigationServiceEvalDepth--;}
+}
+function irrigationSourceService(w,b,{v=null}={}){
+ if(!w||!b||w.removed)return null;
+ if(w.type==='well'){
+  if(!wellCoversField(w,b))return null;
+ }else{
+  return null;
+ }
+ const baseWorkSeconds=irrigationBaseWorkSecondsFor(w);
+ if(!(baseWorkSeconds>0))return null;
+ return {
+  eligible:true,
+  sourceType:w.type,
+  sourceId:irrigationSourceKey(w),
+  baseWorkSeconds,
+  effectiveWorkSeconds:irrigationEffectiveWorkSeconds(baseWorkSeconds,v),
+  irrigationMultiplier:IRRIGATION_YIELD_MULT,
+ };
+}
+function irrigationServiceFor(b,{v=null}={}){
+ if(!b)return null;
+ const candidates=[];
+ for(const w of buildings){
+  const service=irrigationSourceService(w,b,{v});
+  if(!service)continue;
+  const dx=(Number(b.x)||0)-(Number(w.x)||0),dz=(Number(b.z)||0)-(Number(w.z)||0);
+  candidates.push({service,w,distSq:dx*dx+dz*dz});
+ }
+ if(!candidates.length)return null;
+ candidates.sort((a,c)=>a.service.effectiveWorkSeconds-c.service.effectiveWorkSeconds
+  ||a.service.baseWorkSeconds-c.service.baseWorkSeconds
+  ||a.distSq-c.distSq
+  ||irrigationCompareSourceIds(a.service.sourceId,c.service.sourceId));
+ return candidates[0].service;
+}
 function fieldHasIrrigation(b){
- if(!b)return false;
- for(const w of buildings)if(wellCoversField(w,b))return true;
- return false;
+ return !!irrigationServiceFor(b);
+}
+function irrigationSourceById(id){
+ if(id==null)return null;
+ return buildings.find(w=>irrigationSourceKey(w)===String(id))||null;
+}
+function lockIrrigationTask(v,b){
+ if(!v)return null;
+ const service=irrigationServiceFor(b,{v});
+ if(!service)return null;
+ v.irrigationSourceId=service.sourceId;
+ v.irrigationSourceType=service.sourceType;
+ v.irrigationBaseSeconds=service.baseWorkSeconds;
+ v.irrigationEffectiveSeconds=service.effectiveWorkSeconds;
+ return service;
+}
+function clearIrrigationLock(v){
+ if(!v)return;
+ delete v.irrigationSourceId;delete v.irrigationSourceType;delete v.irrigationBaseSeconds;delete v.irrigationEffectiveSeconds;
+}
+// 锁定来源后，只有“同一来源仍有效并覆盖该田”才继续；换更优来源不中途漂移，原来源失效则取消重来。
+function irrigationLockStillValid(v,b){
+ if(!v||v.farmAction!=='irrigate'||v.irrigationSourceId==null)return false;
+ const w=irrigationSourceById(v.irrigationSourceId);
+ if(!w)return false;
+ const service=irrigationSourceService(w,b,{v});
+ return !!service&&service.sourceType===v.irrigationSourceType&&service.baseWorkSeconds===v.irrigationBaseSeconds;
 }
 function irrigationYieldMult(crop){
  return crop&&crop.irrigated===true?IRRIGATION_YIELD_MULT:1;
@@ -78,6 +163,14 @@ p2.irrigation={
  actionSec:FARM_ACTION_SEC,
  cost:{...buildingDefs.well.cost},
  irrigationRadiusFor,
+ irrigationSourceKey,
+ irrigationBaseWorkSecondsFor,
+ irrigationActionDuration,
+ irrigationEffectiveWorkSeconds,
+ irrigationServiceFor,
+ lockIrrigationTask,
+ clearIrrigationLock,
+ irrigationLockStillValid,
  fieldAction,
  fieldHasIrrigation,
  wellCoversField,

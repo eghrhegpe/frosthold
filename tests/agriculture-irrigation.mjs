@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { bootGame } from '../experiments/game-api.mjs';
 
-const PROBE = 'globalThis.__experimentProbe={fieldAction,fieldHasIrrigation,irrigationYieldMult,farmPendingBeds,farmSummerLaborNeed,fieldJobsAtSpeed,maxJobs,farmPhase,irrigationCoveredBeds,growFields,cropStage,captureProductionCycle,restoreProductionCycle,fieldHarvestForecast};';
+const PROBE = 'globalThis.__experimentProbe={fieldAction,fieldHasIrrigation,irrigationServiceFor,irrigationLockStillValid,lockIrrigationTask,irrigationYieldMult,farmPendingBeds,farmSummerLaborNeed,fieldJobsAtSpeed,maxJobs,farmPhase,irrigationCoveredBeds,growFields,cropStage,captureProductionCycle,restoreProductionCycle,fieldHarvestForecast};';
 const boot = (seed = 37) => bootGame(seed, { tutorial: false, experimentPatch: PROBE });
 const DT = 0.05;
 let passed = 0;
@@ -337,6 +337,151 @@ check('I12 检查器与 HUD 使用相同的覆盖，待灌数仅统计合格夏�
   well.active = true;
   sim.setSeasonForWorkTest(0);
   assert.ok(!checkCounts(2, 3).includes('本季待灌溉'));
+});
+
+// ── 供水层 Stage A：服务描述 / 稳定选源 / 任务锁源 / 周期与快照持久化 ──
+function serviceFixture() {
+  const a = boot(37);
+  const { sim } = a;
+  sim.seedBuild('well', 2, 1); const well = sim.buildings.at(-1);
+  sim.seedBuild('plot', 1, 2); const plot = sim.buildings.at(-1);
+  plot.sown = [{ id: 'barley', batchId: 7001, heat: 0, start: sim.gameTime, duration: 90 }];
+  plot.sownYears = [sim.year];
+  sim.setSeasonForWorkTest(1); sim.setSeasonTimeForWorkTest(0);
+  Object.assign(sim.resources, { happiness: 100, tools: 10, toolWear: 0, autoFarm: false });
+  const v = sim.villagers[0];
+  for (const b of sim.buildings) b.workers = [];
+  for (const actor of sim.villagers) Object.assign(actor, { state: 'idle', job: null, path: [], retryAt: 0, readyAt: actor === v ? 0 : 10000 });
+  assert.ok(sim.assignProduction(v, null, false, new Set()));
+  assert.equal(v.job, plot);
+  Object.assign(v, { state: 'working', wait: 0, path: [], x: plot.x + 1, z: plot.z + 1, tx: plot.x + 1, tz: plot.z + 1 });
+  const tick = (game, n = 1) => {
+    for (let i = 0; i < n; i++) {
+      game.sim.stepVillagers(DT);
+      game.sim.setTimeForWorkTest(game.sim.gameTime + DT);
+      game.sim.setSeasonTimeForWorkTest(game.sim.seasonTime + DT);
+    }
+  };
+  return { a, sim, well, plot, v, tick };
+}
+
+check('S1 水井服务描述：资格/来源/基础12秒/有效工时随工具/倍率1.5，范围外无服务', () => {
+  const { sim } = boot();
+  const { irrigationServiceFor, fieldHasIrrigation } = sim.experimentProbe;
+  const keep = sim.buildings.splice(0);
+  try {
+    const well = { id: 42, type: 'well', x: 0, z: 0, progress: 1, active: true };
+    sim.buildings.push(well);
+    sim.resources.tools = 0; sim.resources.toolWear = 0;
+    const inside = { type: 'plot', x: 1, z: 0, progress: 1, active: true, sown: [null] };
+    const svc = irrigationServiceFor(inside);
+    assert.ok(svc, 'well in range gives service');
+    assert.equal(svc.eligible, true);
+    assert.equal(svc.sourceType, 'well');
+    assert.equal(svc.sourceId, '42');
+    assert.equal(svc.baseWorkSeconds, 12);
+    assert.equal(svc.irrigationMultiplier, 1.5);
+    assert.equal(svc.effectiveWorkSeconds, +sim.farmActionDuration(null).toFixed(4), 'effective work uses existing farmActionDuration path');
+    assert.equal(fieldHasIrrigation(inside), true);
+    assert.equal(irrigationServiceFor({ type: 'plot', x: 3.01, z: 0, progress: 1, active: true }), null);
+    well.progress = 0.99;
+    assert.equal(irrigationServiceFor(inside), null, 'unfinished well has no service');
+    well.progress = 1; well.active = false;
+    assert.equal(irrigationServiceFor(inside), null, 'paused well has no service');
+    well.active = true; well.removed = true;
+    assert.equal(irrigationServiceFor(inside), null, 'removed well has no service');
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+check('S2 蓄水井沿用同一服务接口：半径5覆盖、基础工时仍12秒', () => {
+  const { sim } = boot();
+  const { irrigationServiceFor } = sim.experimentProbe;
+  const keep = sim.buildings.splice(0);
+  try {
+    const well = { id: 7, type: 'well', variant: 'cistern', x: 0, z: 0, progress: 1, active: true };
+    sim.buildings.push(well);
+    assert.ok(irrigationServiceFor({ type: 'plot', x: 1, z: 0, progress: 1, active: true }), 'cistern covers near');
+    const svc = irrigationServiceFor({ type: 'plot', x: 4, z: 0, progress: 1, active: true });
+    assert.ok(svc, 'cistern covers distance 4');
+    assert.equal(svc.sourceType, 'well');
+    assert.equal(svc.baseWorkSeconds, 12, 'cistern does not change base work seconds');
+    assert.equal(svc.sourceId, '7');
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+check('S3 多水源不叠加：同效时按距离、再按数字 id 稳定选择', () => {
+  const { sim } = boot();
+  const { irrigationServiceFor } = sim.experimentProbe;
+  const keep = sim.buildings.splice(0);
+  try {
+    const field = { type: 'plot', x: 4, z: 0, progress: 1, active: true };
+    sim.buildings.push(
+      { id: 10, type: 'well', x: 1, z: 0, progress: 1, active: true },
+      { id: 9, type: 'well', x: 3, z: 1, progress: 1, active: true },
+    );
+    assert.equal(irrigationServiceFor(field).sourceId, '9', 'nearer well wins');
+    sim.buildings.length = 0;
+    sim.buildings.push(
+      { id: 10, type: 'well', x: 4, z: -3, progress: 1, active: true },
+      { id: 9, type: 'well', x: 4, z: 3, progress: 1, active: true },
+    );
+    assert.equal(irrigationServiceFor(field).sourceId, '9', 'equal distance picks smaller numeric id');
+  } finally { sim.buildings.length = 0; sim.buildings.push(...keep); }
+});
+
+check('S4 任务开始锁定来源/工时；热快照与原生存档都保留锁', () => {
+  const { a, sim, plot, v, tick } = serviceFixture();
+  const expected = sim.experimentProbe.irrigationServiceFor(plot, { v });
+  assert.equal(v.farmAction, 'irrigate');
+  assert.equal(v.irrigationSourceId, expected.sourceId, 'source locked at assignment');
+  assert.equal(v.irrigationSourceType, 'well');
+  assert.equal(v.irrigationBaseSeconds, 12);
+  assert.equal(v.irrigationEffectiveSeconds, expected.effectiveWorkSeconds);
+  tick(a, 20);
+  assert.ok(v.wait > 0.9, 'work progressed');
+  const record = sim.experimentProbe.captureProductionCycle(v);
+  assert.equal(record.irrigationSourceId, expected.sourceId, 'native cycle records source');
+  assert.equal(record.irrigationBaseSeconds, 12);
+  assert.equal(record.irrigationSourceType, 'well');
+  const hot = a.snapshot.capture();
+  const b = boot(37);
+  assert.ok(b.snapshot.restore(hot).ok);
+  const bv = b.sim.villagers[0];
+  const bp = b.sim.buildings.find(x => x.id === plot.id);
+  assert.equal(bv.job, bp);
+  assert.equal(bv.irrigationSourceId, expected.sourceId, 'hot snapshot restores lock source');
+  assert.equal(bv.irrigationSourceType, 'well');
+  assert.equal(bv.irrigationBaseSeconds, 12);
+  assert.equal(bv.irrigationEffectiveSeconds, expected.effectiveWorkSeconds);
+  assert.equal(bv.wait, v.wait);
+  assert.equal(b.sim.experimentProbe.irrigationLockStillValid(bv, bp), true);
+  tick(a); tick(b);
+  assert.equal(bv.wait, v.wait, 'locked irrigation resumes in lockstep');
+  assert.equal(b.sim.resources.toolWear, sim.resources.toolWear);
+  sim.save();
+  const saved = JSON.parse(sim.savedRaw);
+  const savedCycle = (saved.productionCycles || []).find(r => r?.jobId === plot.id);
+  assert.ok(savedCycle, 'native save includes working cycle');
+  assert.equal(savedCycle.irrigationSourceId, expected.sourceId);
+  assert.equal(savedCycle.irrigationBaseSeconds, 12);
+});
+
+check('S5 停用锁定来源使任务失效并清锁归零；重新启用后重新锁源从零开始', () => {
+  const { a, sim, well, plot, v, tick } = serviceFixture();
+  tick(a, 10);
+  assert.ok(v.wait > 0);
+  well.active = false;
+  tick(a, 1);
+  assert.equal(v.job, null, 'invalid source releases worker');
+  assert.equal(v.wait, 0);
+  assert.equal(v.farmAction, undefined);
+  assert.equal(v.irrigationSourceId, undefined, 'lock cleared on release');
+  well.active = true;
+  assert.ok(sim.assignProduction(v, null, false, new Set()));
+  Object.assign(v, { state: 'working', wait: 0, path: [], x: plot.x + 1, z: plot.z + 1, tx: plot.x + 1, tz: plot.z + 1 });
+  assert.equal(v.farmAction, 'irrigate');
+  assert.ok(v.irrigationSourceId != null, 'reacquires lock');
+  assert.equal(v.wait, 0, 'starts from zero after invalidation');
 });
 
 console.log(`AGRICULTURE-IRRIGATION ${passed} passed`);

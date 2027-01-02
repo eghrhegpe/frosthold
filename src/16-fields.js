@@ -141,6 +141,11 @@ function fieldTaskStillBound(v,task){
 function matchOrBindFieldTask(v){
  const task=fieldTaskAt(v.job,v.bed);
  if(!fieldTaskStillBound(v,task))return null;
+ if(task.action==='irrigate'){
+  const already=v.farmAction==='irrigate'&&v.cropBatchId===task.batchId&&v.irrigationSourceId!=null;
+  if(already){if(typeof irrigationLockStillValid==='function'&&!irrigationLockStillValid(v,v.job))return null;}
+  else if(typeof lockIrrigationTask==='function'&&!lockIrrigationTask(v,v.job))return null;
+ }else if(v.irrigationSourceId!=null&&typeof clearIrrigationLock==='function')clearIrrigationLock(v);
  v.farmAction=task.action;v.cropBatchId=task.batchId;
  return task;
 }
