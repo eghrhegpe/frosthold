@@ -12,8 +12,7 @@
 //
 // 减产如何生效：
 //   霜害发生时在建筑上记录 b.frostLoss[bed]=loss（同时写 crop.frostLoss 便于存档/排查）。
-//   收获结算在 45-villager-ai.js 用 fieldCrop.yield*p2.fieldYieldMult(v,b)，本文件导出
-//   frostYieldFactor，在该畦收获时乘 (1-loss) 并清除标记。已收获（sown[bed]=null）、无作物、
+//   单畦产量只读畦标，实际收割才消费它；作物上的镜像不是第二次减产。已收获、无作物、
 //   已覆盖的畦不受影响；入冬仍未收的作物继续走 16-fields.js 既有 frostFields() 全损流程。
 //
 // 缓解：预警期内（80s<=seasonTime<86s）可花木材「覆盖保温」，每畦 FROST_COVER_WOOD_PER_BED
@@ -130,19 +129,15 @@ function frostCover(){
   return {ok:true,result:{beds:beds.length,woodSpent:q.wood}};
 }
 
-// ── 收获减产因子：由 12-p2-tools 的 p2.fieldYieldMult 显式乘入，只对本季被霜标记的畦生效 ──
-function frostYieldFactor(v,b){
-  try{
-    if(v && b && isField(b) && v.bed!=null && b.frostLoss){
-      const loss=b.frostLoss[v.bed];
-      if(typeof loss==='number' && loss>0 && loss<1){
-        // 收获结算发生在 sown[bed]=null 之后；标记在此消费，避免重复乘算。
-        delete b.frostLoss[v.bed];
-        return 1-loss;
-      }
-    }
-  }catch(e){ /* 倍率因子异常时回退 1，不阻断收获 */ }
-  return 1;
+// 生产标准以建筑的逐畦霜标为准；作物上的镜像仅用于存档/排查。
+function fieldFrostLoss(b,bed){
+  const loss=b.frostLoss?.[bed];
+  return typeof loss==='number'&&loss>0&&loss<1?loss:0;
+}
+function consumeFieldFrostLoss(b,bed){
+  const loss=fieldFrostLoss(b,bed);
+  if(loss)delete b.frostLoss[bed];
+  return loss;
 }
 
 // ── 总览横幅：明确早霜与入冬两个不同截止点 ──
