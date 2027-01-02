@@ -6642,6 +6642,26 @@ simCount+=8;
   sqOk&&tinyOk&&!!bad.worldBoot.error&&/地图尺寸必须为 18~36/.test(bad.worldBoot.error)&&bad.savedRaw===null&&bad.listWorlds().worlds.length===0,
   {sq:sq.world,search:sq.locationSearch,sqOk,tinyOk,badError:bad.worldBoot.error,badWorlds:bad.listWorlds().worlds.length,badRaw:bad.savedRaw});
 }
+
+ {
+  const store36=new Map();
+  const gridSig=s=>s.grid.map(t=>t.type+(t.rockInitial?':'+t.rockInitial:'')+(t.build?'B':'')+(t.road?'R':'')).join('|');
+  const treeSig=s=>s.treePositions.map(t=>[t.id,t.cell,Math.round(t.x*1000),Math.round(t.z*1000),Math.round(t.s*1000)].join(':')).join(';');
+  const f3a=boot(null,false,null,{search:'?new=1&seed=719&size=36',store:store36}); simCount++;
+  const f3b=boot(null,false,null,{search:'?new=1&seed=719&size=36',store:new Map()}); simCount++;
+  const deterministic=f3a.world.terrainVersion===2&&f3b.world.terrainVersion===2&&gridSig(f3a)===gridSig(f3b)&&treeSig(f3a)===treeSig(f3b);
+  const f3MapOk=f3a.grid.length===1296&&f3a.grid.frontierLayoutPlan==null&&f3a.grid.filter(t=>t.type==='forest').length>0&&f3a.buildings.length>0;
+  f3a.save();
+  const savedF3=JSON.parse(f3a.savedRaw);
+  const savedHasVersion=savedF3.world.terrainVersion===2;
+  const reloaded=boot(null,false,null,{savedRaw:f3a.savedRaw,store:store36}); simCount++;
+  const reloadOk=reloaded.load()&&reloaded.world.terrainVersion===2&&gridSig(reloaded)===gridSig(f3a)&&treeSig(reloaded)===treeSig(f3a);
+  const d22=boot(null,false,null,{search:'?new=1&seed=719',store:new Map()}); simCount++;
+  const legacy22=d22.world.terrainVersion===1&&d22.world.width===22&&!!d22.grid.frontierLayoutPlan;
+  check('T63.12 正式地形入口：36×36 使用 F3(terrainVersion=2) 且同种子确定、存档写版本并可读回原图；22×22 缺省继续旧 F 与前沿布局',
+   deterministic&&f3MapOk&&savedHasVersion&&reloadOk&&legacy22,
+   {deterministic,f3MapOk,forest:f3a.grid.filter(t=>t.type==='forest').length,savedVersion:savedF3.world.terrainVersion,reloadOk,legacy22});
+ }
 }
 
 {
