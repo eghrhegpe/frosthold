@@ -79,9 +79,12 @@ export function run(boot,args){
 
 // Fast contracts for the decoupled tutorial/challenge model.
 function contracts(boot){
- const s=boot(11,true);
+ // tests/core.mjs 的默认夹具已切到历史前沿旧布局（开局自带 7 木等材料）。
+ // 本契约验证的是零库存新世界上的 lesson/challenge 解耦，必须显式走新世界的 search。
+ const NEW={search:'?new=1&seed=11&first30=1'};
+ const s=boot(11,true,null,NEW);
  assert(s.lesson&&s.challengeActive);
- const same=boot(11);
+ const same=boot(11,false,null,{search:'?new=1&seed=11'});
  assert(!same.lesson&&!same.challengeActive);
  for(const sim of [s,same]){assert.equal(sim.resources.stone,0);assert.equal(sim.resources.tools,0);assert.equal(sim.resources.wood,0);assert.equal(sim.deliveries.stone,0);assert.equal(sim.deliveries.tools,0);}
  assert(s.saveSlot===same.saveSlot,'task must share the world save slot');
@@ -102,7 +105,7 @@ function contracts(boot){
  // Legacy challenge save: lesson field is read as task, world/buildings preserved.
  const legacy=JSON.parse(JSON.stringify(raw));
  legacy.lesson=legacy.challenge;delete legacy.challenge;
- const old=boot(11,true);
+ const old=boot(11,true,null,NEW);
  old.savedRaw=JSON.stringify(legacy);old.load();
  assert(old.lesson&&old.lesson.years.length===0&&old.buildings.some(b=>b.type==='hall'));
  // Tutorial catalog is condition-driven: no fixed timestamps, categories present, pending is state-derived.
@@ -135,7 +138,7 @@ function contracts(boot){
   else assert(s.lessonSpot(p),'no legal spot for '+p.id);
  }
  // Quarry goal creates ordinary clearing jobs, not any inventory.
- const fresh=boot(11,true),quarry=fresh.lessonPlans.find(p=>p.id==='quarry');
+ const fresh=boot(11,true,null,NEW),quarry=fresh.lessonPlans.find(p=>p.id==='quarry');
  assert.ok(quarry&&!fresh.lessonPlanDone(quarry)&&fresh.lessonOrder(quarry.id));
  assert.equal(fresh.resources.stone,0);assert.equal(fresh.deliveries.stone,0);
  assert.ok(!fresh.lessonPlanDone(quarry));

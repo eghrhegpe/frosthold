@@ -111,10 +111,11 @@ function ignoreWarningProbe(){
  return {depotSealedNow:issues.length>0,issues,approach:!!sim.stockpileApproach(sim.villagers[0])};
 }
 
-// 4) 两种材料世界的报价（只读 legalActions，不执行建造）。
+// 4) V2 材料世界报价（只读 legalActions，不执行建造）。
+// V1 材料经济已移除，旧材料世界报价臂随之删除，只保留 V2 报价。
 function materialPrices(){
  const out={};
- for(const [name,opts] of [['materialV2',{historicalFrontierFixture:true}],['legacyV1',{legacyMaterialFixture:true}]]){
+ for(const [name,opts] of [['materialV2',{historicalFrontierFixture:true}]]){
   const {api}=bootGame(11,opts);
   const row=api.legalActions({types:['planRoad']}).actions[0];
   out[name]={woodPerTile:row.woodPerTile,bridgeWood:row.bridgeWood,stonePerTile:row.stonePerTile};

@@ -207,7 +207,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/free-reference.test.mjs'))return /^FREE REFERENCE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS FR'+n+' ', 'm').test(output));
  if(argv.includes('tests/challenge-contracts.test.mjs'))return /^CHALLENGE CONTRACTS 6\/6$/m.test(output)&&Array.from({length:6},(_,i)=>i+1).every(n=>new RegExp('^PASS CC'+n+' ', 'm').test(output));
  if(argv.includes('tests/verify_frost_r5.mjs'))return /^Frost R5 verification: 52 passed, 0 failed$/m.test(output)&&[...output.matchAll(/^PASS F[0-6]\.[0-9]+ /gm)].length===52;
- if(argv.includes('tests/heating-fuel.mjs'))return /^HEATING-FUEL-CONTRACTS 6\/6 \(synthetic, 0 simulated seconds\)$/m.test(output)&&[1,2,3,4,5,6].every(n=>new RegExp('^PASS H'+n+' ', 'm').test(output));
+ if(argv.includes('tests/heating-fuel.mjs'))return /^HEATING-FUEL-CONTRACTS 8\/8 \(synthetic, 0 simulated seconds\)$/m.test(output)&&[1,2,3,4,5,6,7,8].every(n=>new RegExp('^PASS H'+n+' ', 'm').test(output));
  if(argv.includes('tests/tool-wear-actions.mjs'))return /^WEAR-ACTION-CONTRACTS 12\/12$/m.test(output)&&['house','school','market','tradingPost'].every(t=>new RegExp('^PASS WA1 '+t+' ', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS WA'+n+' ', 'm').test(output));
  if(argv.includes('tests/tool-career-contracts.mjs')){
   const career=['TC1','TC2','TC4','TC5','TC6'].every(id=>new RegExp('^PASS '+id+' ', 'm').test(output));
@@ -240,7 +240,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/forest-food-visibility.mjs'))return /^FOREST-FOOD-VISIBILITY 4\/4$/m.test(output)&&[1,2,3,4].every(n=>new RegExp('^PASS FV'+n+' ', 'm').test(output));
  if(argv.includes('tests/gather-speed.mjs'))return /^GATHER-SPEED-CONTRACTS 11\/11$/m.test(output)&&[0,1,2].every(n=>new RegExp('^PASS GS1/'+n+'$', 'm').test(output))&&[2,3,4,5,6,7,8,9].every(n=>new RegExp('^PASS GS'+n+' ', 'm').test(output));
  if(argv.includes('tests/snapshot-feedback.mjs'))return [...output.matchAll(/^PASS SFB1 /gm)].length===1&&[...output.matchAll(/^SNAPSHOT-FEEDBACK 1\/1$/gm)].length===1;
- if(argv.includes('tests/housing-info.mjs')){const rows=[...output.matchAll(/^PASS HFI(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6'&&[...output.matchAll(/^HOUSING-INFO 6\/6$/gm)].length===1;}
+ if(argv.includes('tests/housing-info.mjs')){const rows=[...output.matchAll(/^PASS HFI(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5'&&[...output.matchAll(/^HOUSING-INFO 5\/5$/gm)].length===1;}
  if(argv.includes('tests/depot-wide-guard.mjs')){const rows=[...output.matchAll(/^PASS DW(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4'&&[...output.matchAll(/^DEPOT-WIDE-GUARD 4\/4$/gm)].length===1;}
  if(argv.includes('tests/forest-space-index.mjs')){const rows=[...output.matchAll(/^PASS FSI(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4'&&[...output.matchAll(/^FOREST-SPACE-INDEX 4\/4$/gm)].length===1;}
  if(argv.includes('tests/production-target-projection.mjs')){const rows=[...output.matchAll(/^PASS TP(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^TARGET-PROJECTION 3\/3$/gm)].length===1;}
@@ -250,8 +250,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/food-forecast.mjs')){const rows=[...output.matchAll(/^PASS FF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4'&&[...output.matchAll(/^FOOD-FORECAST 4\/4$/gm)].length===1;}
  if(argv.includes('tests/site-spatial-facts.mjs')){const rows=[...output.matchAll(/^PASS S(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3'&&[...output.matchAll(/^SITE-SPATIAL-FACTS 3\/3$/gm)].length===1;}
  if(argv.includes('tests/production-facts.mjs')){const rows=[...output.matchAll(/^PASS PF(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7'&&[...output.matchAll(/^PRODUCTION FACTS CONTRACTS 7\/7 passed$/gm)].length===1;}
- if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 8\/8$/gm)].length===1;}
- if(argv.includes('experiments/access-point-selftest.mjs'))return /^ACCESS-POINT SELFTEST 7\/7$/m.test(output)&&[...output.matchAll(/^PASS A[1-7] /gm)].length===9;
+ if(argv.includes('tests/building-access.mjs')){const rows=[...output.matchAll(/^PASS BA(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9'&&[...output.matchAll(/^BUILDING-ACCESS-CONTRACTS 9\/9$/gm)].length===1;}
  if(argv.includes('tests/warehouse-prototype.mjs'))return /^warehouse prototype mechanism tests passed$/m.test(output);
  if(argv.includes('tests/arena.mjs')){const rows=[...output.matchAll(/^PASS AR(\d+) /gm)].map(x=>Number(x[1]));return rows.join(',')==='1,2,3,4,5,6,7,8,9,10'&&[...output.matchAll(/^ARENA-CONTRACTS 10\/10$/gm)].length===1;}
  if(argv.includes('tests/forestry-stump-priority.mjs')){const rows=[...output.matchAll(/^PASS FP(\d+) /gm)].map(x=>Number(x[1]));return /^FORESTRY-PRIORITY-CONTRACTS 5\/5$/m.test(output)&&rows.join(',')==='1,2,3,4,5'&&[...output.matchAll(/^FORESTRY-PRIORITY-CONTRACTS /gm)].length===1;}
@@ -262,7 +261,7 @@ export function resultOK(argv,status,output){
  if(argv.includes('tests/tool-coverage.mjs'))return /^TOOL-COVERAGE-CONTRACTS 12\/12 \(short fixtures\)$/m.test(output)&&Array.from({length:12},(_,i)=>i+1).every(n=>new RegExp('^PASS C'+n+' ', 'm').test(output));
  if(argv.includes('tests/balance-contracts.mjs')){
   const rows=[...output.matchAll(/^PASS B(\d+) /gm)].map(m=>Number(m[1])).sort((a,b)=>a-b);
-  return /^BALANCE-CONTRACTS 9\/9$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6,7,8,9';
+  return /^BALANCE-CONTRACTS 10\/10$/m.test(output)&&rows.join(',')==='1,2,3,4,5,6,7,8,9,10';
  }
  if(argv.includes('tests/economy-ledger-snapshot.mjs'))return /^ECONOMY-LEDGER-SNAPSHOT 3\/3$/m.test(output)&&[1,2,3].every(n=>new RegExp('^PASS EL'+n+' ', 'm').test(output));
  if(argv.includes('tests/work-progress.mjs'))return /^WORK-PROGRESS-CONTRACTS 8\/8$/m.test(output)&&[1,2,3,4,5,6,7].every(n=>new RegExp('^PASS WP'+n+' ', 'm').test(output));

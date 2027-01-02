@@ -110,7 +110,8 @@ try{
 }finally{fs.rmSync(folder,{recursive:true,force:true});}
 pass('real cold CLI subprocess commands produce exactly the same public terminal status');
 
-for(const [legacy,expected] of [[false,[1,2]],[true,[2,6]]]){
+// V1 材料经济已移除：旧材料世界报价臂删除，只保留 V2 历史前沿夹具。
+for(const [legacy,expected] of [[false,[1,2]]]){
  const {api,sim}=bootGame(11,legacy?{legacyMaterialFixture:true}:{historicalFrontierFixture:true});
  const row=api.legalActions({types:['planRoad']}).actions[0];
  assert.deepEqual([row.woodPerTile,row.bridgeWood],expected);
@@ -143,14 +144,14 @@ for(const [legacy,expected] of [[false,[1,2]],[true,[2,6]]]){
  assert.ok(api.execute({type:'demolish',buildingId:b.result.buildingId}).ok);
  assert.equal(api.observe().wood.available,5);
 }
-for(const [legacy,phrase] of [[false,'1 木换 8 柴'],[true,'2 木换 4 柴']]){
+for(const [legacy,phrase] of [[false,'1 木换 8 柴']]){
  // Explicit isolated diagnostic fixture, not a replay or a production outcome.
  const {sim,api}=bootGame(11,legacy?{legacyMaterialFixture:true}:{historicalFrontierFixture:true});
  sim.setSeasonForWorkTest(2);sim.resources.firewood=0;
  assert.equal(sim.buildingDefs.woodcutter.recipe.inputs.wood,legacy?2:1);
  assert.match(api.observe().diagnostics.advice.note,new RegExp(phrase));
 }
-pass('modern and legacy road quote/payment, real wood commitment and recipe-consistent diagnostic');
+pass('modern V2 road quote/payment, real wood commitment and recipe-consistent diagnostic');
 
 const proc=spawnSync(process.execPath,['experiments/arena.mjs'],{encoding:'utf8',input:'not-json\n'+JSON.stringify({id:'init',op:'init',seed:11})+'\n'+JSON.stringify({id:'bad',op:'nope'})+'\n'+JSON.stringify({id:'good',op:'observe'})+'\n'});
 assert.equal(proc.status,0,proc.stderr);
