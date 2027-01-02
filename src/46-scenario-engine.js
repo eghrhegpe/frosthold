@@ -16,8 +16,11 @@ function fieldHarvestForecast(){
    }}
    if(!Number.isFinite(maturityEta)){late++;continue;}
    const source=maturityEta===0?'ready':'growing';
-   // Read known frost damage without consuming the actual harvest's mark.
-   const loss=Number(b.frostLoss?.[bed]??c.frostLoss??0),raw=fieldYieldRawAmount(b,c)*(1-Math.max(0,Math.min(1,Number.isFinite(loss)?loss:0)));
+   // Credit education only when a named worker is already bound to this standing batch.
+   // No assumed future worker, simulated soil transition or delivery guarantee.
+   const worker=source==='ready'&&c.batchId!=null?(b.workers||[]).find(v=>v.job===b&&
+    (v.state==='toWork'||v.state==='working')&&v.bed===bed&&v.farmAction==='harvest'&&v.cropBatchId===c.batchId):null;
+   const raw=fieldHarvestAmount(b,bed,worker);
    eta=Math.min(eta,maturityEta);if(source==='ready')ready+=raw;else growing+=raw;
    items.push({eta:maturityEta,raw,goods:def.goods,foodKind:def.foodKind??null,source,x:b.x,z:b.z,bed,buildingId:b.id,modern:c.heat!=null});
   }

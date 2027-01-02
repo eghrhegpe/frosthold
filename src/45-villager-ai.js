@@ -1347,8 +1347,8 @@ function stepVillagersImpl(dt){
     if(fieldCrop){
      const b=v.job;
      const crop=b.sown[v.bed];
-     // 五层农业·产量加法：基础 + 灌溉增量 + 地力增量，最后乘现有非工具产量因子（不新增乘数链）。
-     const amount=+(fieldYieldRawAmount(b,crop)*p2.fieldYieldMult(v,b)).toFixed(2);
+     const amount=fieldHarvestAmount(b,v.bed,v);
+     consumeFieldFrostLoss(b,v.bed);
      b.sown[v.bed]=null;
      b.sownYears??=[];
      b.sownYears[v.bed]=year;
