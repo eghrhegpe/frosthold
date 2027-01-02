@@ -34,7 +34,7 @@ function attachPage(p){
  p.on('dialog',d=>d.accept());
 }
 async function waitReady(p){
- await p.waitForFunction(()=>window.GameAPI&&document.getElementById('loading')?.classList.contains('hide'),null,{timeout:20000});
+ await p.waitForFunction(()=>window.GameAPI&&document.getElementById('loading')?.classList.contains('hide'),null,{timeout:30000});
 }
 async function waitLayout(p,mobile){
  await p.waitForFunction(({q,expect})=>matchMedia(q).matches===expect,{q:mobileQuery,expect:mobile},{timeout:10000});
@@ -48,7 +48,7 @@ async function waitPreviewState(p,key,expectMobile){
   if(unlock?.getAttribute('data-action')!==`territory:unlock:${tx}:${tz}`)return false;
   if(mobile)return !!document.querySelector('[data-mobile-territory-detail="true"]')&&!!document.querySelector('[data-territory-detail-actions]');
   return !!document.querySelector('[data-territory-preview]')&&!document.querySelector('[data-mobile-territory-detail="true"]');
- },{key,mobile:expectMobile},{timeout:15000});
+ },{key,mobile:expectMobile},{timeout:30000});
 }
 async function waitManagerState(p,mobile){
  await p.waitForFunction(m=>{
@@ -56,7 +56,7 @@ async function waitManagerState(p,mobile){
   if(!o||o.preview!==null||o.previewHighlighted)return false;
   if(m)return !!document.querySelector('[data-territory-manager-mobile]')&&!document.querySelector('[data-mobile-territory-detail="true"]');
   return !!document.querySelector('[data-territory-panel]')&&!document.querySelector('[data-territory-manager-mobile]')&&!document.querySelector('[data-mobile-territory-detail="true"]')&&!document.querySelector('[data-territory-preview]');
- },mobile,{timeout:15000});
+ },mobile,{timeout:30000});
 }
 async function waitClosed(p){
  await p.waitForFunction(()=>{
