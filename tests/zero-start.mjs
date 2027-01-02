@@ -117,6 +117,7 @@ check('opening advice: after the camp the spring window counts down with a wood 
  assert.ok(spring,'春季无耕地时应推荐建耕地');assert.equal(spring.type,'plot');assert.equal(spring.affordable,false);
  assert.match(spring.shortage,/可用木材还差 1/);assert.match(spring.prerequisite,/清障伐木/);assert.match(spring.hint,/尚无耕地/);
  const html=sim.p2.buildAdvice.hudHtml(spring);assert.ok(html.includes('前置行动：清障伐木')&&/data-build-advice="plot" disabled/.test(html));
+ assert.ok(html.includes('data-build-prereq="fell"')&&html.includes('去伐木'),'缺木材时应给出可点的去伐木前置按钮');
  const diag=api.observe().diagnostics.advice;assert.equal(diag.title,'春播窗口');assert.equal(diag.level,'warn');assert.equal(api.tutorial.advice().title,'春播窗口');
  for(let i=0;i<220&&sim.seasonIndex===0;i++)api.advance(.5);
  assert.notEqual(sim.seasonIndex,0);
@@ -152,5 +153,34 @@ check('opening advice: housing disappears once beds are free and repeats after t
  while(sim.villagers.length<sim.popCap())sim.spawnVillager();
  assert.equal(sim.villagers.length,sim.popCap());
  a=sim.p2.buildAdvice.advice();assert.equal(a.type,'house');assert.equal(a.id,'house','已有 1 栋民居但床位再次住满时应重复推荐同类建筑');
+});
+check('opening advice: disabled experimental buildings never enter advice even when they are the only affordable entries',()=>{
+ const {sim}=bootGame(11,{historicalFrontierFixture:true});
+ const done=['gather','house','plot','woodcutter','lumber','granary','mill','bakery','mine','blacksmith','watch','hunter','tailor','stonePit','market','barn','tradingPost'];
+ sim.buildings.push(...done.map(type=>({type,progress:1})));
+ sim.resources.wood=5;sim.resources.stone=0;sim.resources.food=300;
+ const opts=sim.p2.buildAdvice.options(),adv=sim.p2.buildAdvice.advice();
+ assert.ok(opts.every(o=>o.type!=='school'&&o.type!=='dorm'),'options 不应包含被 buildingFeatureBlockReason 关闭的建筑');
+ assert.ok(!adv||(adv.type!=='school'&&adv.type!=='dorm'),'advice 不应回退到被关闭的实验建筑');
+});
+check('opening advice: food bottleneck pushes second gather/plot instead of granary; low storage does not push granary',()=>{
+ const {sim}=bootGame(11,{historicalFrontierFixture:true});
+ sim.buildings.push({type:'gather',progress:1},{type:'woodcutter',progress:1},{type:'lumber',progress:1});
+ sim.resources.wood=5;sim.resources.stone=0;
+ sim.resources.food=0;sim.resources.foodTypes={grain:0,vegetable:0,protein:0,fruit:0};
+ let opts=sim.p2.buildAdvice.options(),adv=sim.p2.buildAdvice.advice();
+ assert.ok(opts.some(o=>o.id==='food-gather'||o.id==='food-plot'||o.id==='spring-plot-more'),'口粮告急应给出补食物建议');
+ assert.ok(!opts.some(o=>o.type==='granary'),'仓容充足时不应把木料推给粮仓');
+ assert.ok(adv&&adv.type==='gather'&&adv.id==='food-gather','有 5 木时应优先再建采集营地而不是粮仓/宿舍');
+ const pendingPlot={type:'plot',progress:0.5};
+ sim.buildings.push(pendingPlot);
+ opts=sim.p2.buildAdvice.options();
+ assert.ok(!opts.some(o=>o.type==='plot'),'已有耕地在建时不应继续叠推新耕地');
+ sim.buildings.pop();
+ sim.buildings.push({type:'house',progress:1}); // 有空床时住房不再是优先瓶颈，才能单独考察粮仓条件
+ sim.resources.food=300;sim.resources.foodTypes={grain:300,vegetable:300,protein:300,fruit:300};
+ opts=sim.p2.buildAdvice.options();adv=sim.p2.buildAdvice.advice();
+ assert.ok(opts.some(o=>o.type==='granary'),'仓容利用率达到阈值后粮仓才进入建议');
+ assert.ok(adv&&adv.type==='granary','仓容紧张且口粮安全时才推荐粮仓');
 });
 console.log('ZERO-START-CONTRACTS',count+'/'+count);
