@@ -179,6 +179,17 @@
       }
     },
     {
+      "id": "industrial-warehouse",
+      "seconds": 15,
+      "commands": [
+        ["node", "tests/industrial-warehouse.mjs"],
+        ["node", "tests/warehouse-reserved-index.mjs"]
+      ],
+      "coverage": {
+        "mode": ["legal production warehouse", "bound goods and shared capacity", "physical conservation and persistence", "routing competition", "reserved index scan oracle"]
+      }
+    },
+    {
       "id": "production-facts",
       "seconds": 8,
       "commands": [
@@ -1444,6 +1455,7 @@
     "road-facts",
     "site-spatial-facts",
     "building-access",
+    "industrial-warehouse",
     "production-facts",
     "food-forecast",
     "budget",
@@ -1901,6 +1913,17 @@
         "building-access"
       ],
       "reason": "production building access faces, weighted candidate cost and declared-only legality; experiment/warehouse prototypes delegate the same geometry"
+    },
+    {
+      "match": "^tests/(industrial-warehouse|warehouse-reserved-index)\\.mjs$|^src/26-industrial-warehouse\\.js$|^src/buildings/storage/warehouse\\.js$",
+      "groups": ["industrial-warehouse"],
+      "reason": "formal warehouse storage, actual paths, physical transfers and reservation index; not experimental warehouse prototype"
+    },
+    {
+      "match": "^src/(12c-building-buffers|25-stockpile|42-harvest|60-persistence-loop|61-game-api)\\.js$",
+      "groups": [],
+      "deferGroups": ["industrial-warehouse"],
+      "reason": "shared transfer and persistence dependencies need warehouse full-mode gate (no new pass claim)"
     },
     {
       "match": "^tests/(production-facts|workshop-batch-fixture)\\.mjs$|^src/(12c-building-buffers|31-site-inspector|34-industry|35-hud|45-villager-ai|47-production-targets|49-economy|61-game-api|70-pages)\\.js$",
@@ -2649,6 +2672,7 @@
     "src/23-trade.js",
     "src/24-frost.js",
     "src/25-stockpile.js",
+    "src/26-industrial-warehouse.js",
     "src/30-bootstrap-input.js",
     "src/31-placement.js",
     "src/31-site-inspector.js",
@@ -2685,6 +2709,7 @@
     "housing-info",
     "road-facts",
     "site-spatial-facts",
+    "industrial-warehouse",
     "production-facts",
     "food-forecast",
     "budget",
